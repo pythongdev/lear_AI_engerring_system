@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-383 **Khung đĩa ở màn dựng đĩa (*Từng món, theo ý bạn*) vẽ bánh cuốn bằng hình, chủ repo thấy xấu; muốn hiện ảnh thật theo số cái bánh** — L1 (tệp HTML mẫu, không đổi hành vi app), chủ repo yêu cầu 2026-11-26; Codex làm trong `../lean_wt/T-383`, Claude duyệt · [chi tiết](#t-383)
 - [x] T-382 **Hộp *Tạo món yêu thích* chỉ là danh sách thẻ để tích; chủ repo muốn khách dựng đĩa từng bước, chạm món thì đũa gắp thả vào đĩa, phiếu cộng tiền ngay bên cạnh như video mẫu** — L1 (tệp HTML mẫu mới, không đổi hành vi app), chủ repo yêu cầu 2026-11-25; Codex làm trong `../lean_wt/T-382`, Claude duyệt; code thật ở `/khach/yeu-thich` để sau khi chủ repo duyệt bản HTML · [chi tiết](#t-382)
 - [x] T-377 **Hộp *Tạo bộ món riêng* ở trang Yêu thích không có ảnh, món và combo trông khác thẻ ở trang đặt món `/ban/[ma]`; tên nút cần đổi thành *Tạo món yêu thích*** — L1 (chỉ FE: chữ và phần nhìn, không đổi dữ liệu, giá hay lời gọi API), chủ repo yêu cầu 2026-11-24 (*"yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-377`, Claude duyệt · [chi tiết](#t-377)
 - [x] KC-14 **Thanh điều hướng chủ quán còn hai trang Kho và Nguyên liệu dù Khoản chi đã làm được hết việc của chúng** — L1 (chỉ FE: menu, chuyển hướng route cũ, mở sẵn nguyên liệu theo `?thu=`), chủ repo yêu cầu 2026-11-24 (*"tiếp tục yêu cầu codex làm các bước tiếp theo bạn kiểm tra"*); Codex làm trong `../lean_wt/KC-14`, Claude duyệt, gate xanh 2026-11-24 · [chi tiết](backlog_KC.md#kc-14)
@@ -688,6 +689,43 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-383"></a>
+### T-383 — Khung đĩa của màn dựng đĩa hiện ảnh bánh cuốn thật theo số cái
+
+Chủ repo yêu cầu 2026-11-26 về khung *TỪNG MÓN, THEO Ý BẠN* / *Đĩa đang chờ bạn* của `dung-dia.html` (T-382): *"có thể để
+sản phẩm theo ảnh dc không hình của bạn xấu quá. ví dụ tôi chọn 1 cái bánh hiên ảnh này docs/private/anh/banh-cuon/1-banh-dep.png
+chọn 2 cái hiện anhr này docs/private/anh/canh-banh-cuon/2-banh-cuon.png nếu lớn hơn 3 cái thì thêm số lượng trên bánh . yêu
+cầu codex làm bạn kiểm tra"*.
+
+Suy luận của Claude, chưa hỏi lại: (1) "lớn hơn 3" đọc là **từ 3 cái trở lên** — 3 cái không có luật nào khác, nên dùng ảnh hai
+cái kèm số; đổi lại chỉ là một hằng số. (2) "cái bánh" là món *Bánh cuốn* (món 1), đếm mọi cái trên đĩa, cả cái nằm trong combo
+và mọi loại nhân — ảnh chỉ có nhân thịt, chưa có ảnh riêng cho nhân khác. (3) Món chưa có ảnh (bánh trứng, giò, canh) không vẽ
+đè lên ảnh: hiện thành hàng ảnh nhỏ có số lượng ở mép khung đĩa, tới khi chủ repo gửi ảnh. Đĩa chưa có bánh cuốn thì giữ
+hình đĩa vẽ như cũ. Ảnh do Claude cắt vuông quanh đĩa và thu nhỏ (`../lean_wt/_claude_logs/T-383/dia-1-banh.jpg`,
+`dia-2-banh.jpg`, 520px, mỗi ảnh dưới 30 KB) rồi nhúng vào tệp, để bản mẫu vẫn tự chứa.
+
+Acceptance viết trước khi làm:
+- A1 — tổng số cái *Bánh cuốn* trên đĩa = 1 thì khung đĩa là ảnh một cái; = 2 là ảnh hai cái; ≥ 3 là ảnh hai cái kèm nhãn số
+  (ví dụ *×3*, *×5*) đặt trên bánh; về 0 thì quay lại đĩa trống *Đĩa đang chờ bạn*. Đổi ảnh có chuyển mờ; đũa vẫn gắp và thả vào
+  khung; `prefers-reduced-motion` đổi thẳng.
+- A2 — món khác trên đĩa hiện ở hàng ảnh nhỏ có số lượng, không đè lên bánh; phiếu bếp, giá, tổng, lưu bộ không đổi.
+- A3 — tệp vẫn tự chứa (không `http://`, `https://`); ảnh có chữ thay thế nói số cái (ví dụ *Đĩa 3 cái bánh cuốn*).
+- A4 — `kiem.cjs` của T-382 thêm ca 1 → 2 → 3 → 5 → bớt về 1 → 0 cái, và combo có 3 cái bánh cuốn; chạy trên Chromium ở 360/430/1280
+  × sáng/tối không lỗi, không tràn ngang; Claude chạy và xem ảnh; `./scripts/gate.sh` xanh.
+
+Phạm vi (`work/scope/T-383.txt`): `docs/product/4-fe/thiet_ke/khach_hang/favourite/dung-dia.html`, `work/backlog.md`. Thi công:
+Codex trong `../lean_wt/T-383`, nhánh `codex/T-383`; phiếu, ảnh và log `../lean_wt/_claude_logs/T-383/`.
+
+**Kết quả 2026-11-26** (thực hiện: Codex, `codex exec -m gpt-6-astra` trong `../lean_wt/T-383`, nền `2d83d3f`; duyệt: Claude, một
+lượt, không vòng sửa). Một tệp `dung-dia.html` (+74 −10): hằng `ANH_DIA` (hai ảnh nhúng), `renderPlatePhoto` (ảnh trong
+`foreignObject` tròn đúng chỗ đĩa vẽ, chuyển mờ 240ms, nhãn `#plate-quantity` nảy 260ms), `plateDescription` (alt và chú thích),
+hàng `#plate-extras` cho món khác; ảnh chỉ đổi sau khi đũa thả. A1 · A2 · A3 — Codex `kiem.cjs --logic` `TONG pass=31 fail=0`,
+`rg 'https?://'` không khớp, ảnh nhúng khớp từng byte với ảnh Claude cắt. A4 — Claude chạy `kiem.cjs` trên Chromium
+(`../_claude_logs/T-383/chay-1.log`): `TONG pass=115 fail=0` ở 360/430/1280 × sáng/tối, gồm mọi ca cũ của T-382 và chuỗi
+1 → 2 → 3 → 5 → 1 → 0 cái, combo *Đầy đủ trứng chín*. Claude xem ảnh (`anh/dia-*`, ghép ở `luoi-1280.png`, `luoi-360.png`): một
+cái và hai cái đúng ảnh, *×5* và *×3* nằm trên bánh, hàng bánh trứng và giò ở mép dưới không đè lên bánh. Còn mở, không chặn:
+vành ảnh tròn lộ một chút mặt bàn quanh đĩa; Claude đọc diff, phần phiếu, giá, lưu bộ không đổi.
 
 <a id="t-382"></a>
 ### T-382 — Bản HTML dựng đĩa món yêu thích từng bước, theo video mẫu
