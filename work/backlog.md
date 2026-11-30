@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-384 **Dev mới (sinh viên) đọc được schema hiện có qua `docs/private/db/nhap-mon-database.md`, nhưng chưa có bài nào giải thích database đã được *thiết kế qua những bước nào và vì sao*** — L1 (tài liệu học trong `docs/private/db/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"hãy yêu cầu codex giải thích các bước thiết kế db trên cho 1 bạn sinh viên dev mới hãy tạo file md và các sơ đồ chi tiết nhất có thể hãy làm backlog"*); Codex làm trong `../lean_wt/T-384`, Claude duyệt · [chi tiết](#t-384)
 - [x] T-383 **Khung đĩa ở màn dựng đĩa (*Từng món, theo ý bạn*) vẽ bánh cuốn bằng hình, chủ repo thấy xấu; muốn hiện ảnh thật theo số cái bánh** — L1 (tệp HTML mẫu, không đổi hành vi app), chủ repo yêu cầu 2026-11-26; Codex làm trong `../lean_wt/T-383`, Claude duyệt · [chi tiết](#t-383)
 - [x] T-382 **Hộp *Tạo món yêu thích* chỉ là danh sách thẻ để tích; chủ repo muốn khách dựng đĩa từng bước, chạm món thì đũa gắp thả vào đĩa, phiếu cộng tiền ngay bên cạnh như video mẫu** — L1 (tệp HTML mẫu mới, không đổi hành vi app), chủ repo yêu cầu 2026-11-25; Codex làm trong `../lean_wt/T-382`, Claude duyệt; code thật ở `/khach/yeu-thich` để sau khi chủ repo duyệt bản HTML · [chi tiết](#t-382)
 - [x] T-377 **Hộp *Tạo bộ món riêng* ở trang Yêu thích không có ảnh, món và combo trông khác thẻ ở trang đặt món `/ban/[ma]`; tên nút cần đổi thành *Tạo món yêu thích*** — L1 (chỉ FE: chữ và phần nhìn, không đổi dữ liệu, giá hay lời gọi API), chủ repo yêu cầu 2026-11-24 (*"yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-377`, Claude duyệt · [chi tiết](#t-377)
@@ -689,6 +690,58 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-384"></a>
+### T-384 — Bài giải thích các bước thiết kế database cho dev mới, kèm sơ đồ
+
+Chủ repo yêu cầu 2026-11-30: *"docs/private/db hãy yêu cầu codex giải thích các bước thiết kế db trên cho 1 bạn sinh viên dev
+mới hãy tạo file md và các sơ đồ chi tiết nhất có thể hãy làm backlog"*.
+
+Suy luận của Claude, chưa hỏi lại: (1) `docs/private/db/` hôm nay chỉ có `nhap-mon-database.md` (2026-10-11), bài ấy nói
+*schema đang có gì*; việc này viết bài **thứ hai** nói *thiết kế đã đi qua những bước nào, theo thứ tự nào, vì sao* — từ dữ kiện
+quán và bất biến của pha 1, qua quy ước dữ liệu và quy ước code, năm lát lược đồ, thứ tự migration, dữ liệu mồi, bộ đối chiếu,
+cổng chất lượng pha 2, tới các lát admin và lát sau — chứ không viết lại bài cũ. (2) Người đọc là sinh viên mới vào: giải thích
+khái niệm trước khi dùng, mỗi bước có ví dụ thật lấy từ repo. (3) Bài là tài liệu học, **không sở hữu** fact nào: tên bảng, cột,
+trạng thái trong sơ đồ phải có thật trong `db/migrations/`; luật, giá, mã `I-0xx`/`YC-xx`/`QD-xx`/`QC-xx`/ADR chỉ được trỏ tới
+owner, không chép luật ra thành câu mới.
+
+Acceptance viết trước khi làm:
+- A1 — có `docs/private/db/cac-buoc-thiet-ke-db.md`, tiếng Việt, đầu bài nói rõ người đọc, ngày biên soạn, nền commit, và câu
+  *không sở hữu fact — lệch thì owner thắng* kèm link owner; bài cũ `nhap-mon-database.md` thêm một dòng trỏ sang bài mới.
+- A2 — mỗi bước thiết kế (đầu vào pha 1 · `P2-01` · `P2-02` · `P2-03` · `P2-12` · `P2-04`…`P2-08` · `P2-09` · `P2-10` ·
+  `P2-11` · `P2-13` · `P2-14` · lane `P2A` và các lát sau) có: mục tiêu, đầu vào, đầu ra (file thật, có link), vì sao làm ở thứ
+  tự ấy, một ví dụ thật từ repo, sai thì hỏng gì, một câu hỏi tự kiểm cho người học.
+- A3 — sơ đồ Mermaid, tối thiểu: quy trình toàn pha 2; một bất biến thật đi qua các tầng bảo vệ (ràng buộc · trigger · query
+  đối chiếu · test); sơ đồ ER cho từng lát bán hàng · menu-giá · đường tiền · sản xuất · người và vết · nhóm admin, có cột khoá
+  chính và khoá ngoại; một sequence diagram giao dịch ghi có khoá ngoại kiểm lúc `COMMIT`; state diagram cho ít nhất hai cột
+  trạng thái đúng `CHECK` trong migration; dòng thời gian migration theo nhóm; quy trình thêm một bảng mới hôm nay.
+- A4 — mọi tên bảng, cột, giá trị trạng thái trong sơ đồ có trong `db/migrations/`, mọi mã `I-`/`YC-`/`QD-`/`QC-`/`ADR-` nhắc
+  tới có trong owner: Codex đưa lệnh kiểm và output (danh sách thiếu rỗng); Claude chạy lại.
+- A5 — mọi sơ đồ vẽ được: Claude vẽ thử bằng Mermaid CLI lúc duyệt, không lỗi cú pháp; `./scripts/gate.sh` xanh.
+
+Phạm vi (`work/scope/T-384.txt`): `docs/private/db/cac-buoc-thiet-ke-db.md`, `docs/private/db/nhap-mon-database.md`,
+`work/backlog.md`. Thi công: Codex trong `../lean_wt/T-384`, nhánh `codex/T-384`, nền `bee52dc`; phiếu và log
+`../lean_wt/_claude_logs/T-384/`.
+
+**Kết quả 2026-11-30** (thực hiện: Codex, `codex exec -m gpt-6-astra` trong `../lean_wt/T-384`, nền `bee52dc`; Codex hết hạn
+mức lúc đang chạy gate nên **không có báo cáo**; Claude duyệt thẳng diff và tự làm nốt). Bài mới
+`docs/private/db/cac-buoc-thiet-ke-db.md` (~2 570 dòng, 28 sơ đồ Mermaid): khuôn bảy phần cho đầu vào pha 1, `P2-01`…`P2-14`,
+lane `P2A`, các lát sau; công thức thêm bảng mới; lỗi người mới hay mắc; sáu bài tập. `nhap-mon-database.md` thêm một dòng trỏ
+sang (§11). Claude sửa một chỗ: S6a/S6b của Codex chỉ có ô trạng thái rời vì Codex không thấy nguồn chuyển tiếp; Claude vẽ lại
+mũi tên từ bảng chuyển tiếp đóng `docs/product/0-ba/ban-hang/05-vong-doi.md` §5.2–§5.3 (nguồn mà `I-016` trỏ tới), mỗi mũi tên
+một dòng của bảng. A1 · A2 — đọc tiêu đề và mục §3.6. A3 — S1…S9 đủ, S3 tách 19 sơ đồ ER theo lát. A4 — Claude rút từ sơ đồ ER
+73 bảng, 538 cặp bảng–cột, 11 mã trạng thái, so với `db/migrations/*.up.sql`: thiếu rỗng (hai cột `order_line.is_combo_line`,
+`parent_is_combo_line` báo nhầm do bộ lọc, có thật ở `20261015120000_ban_combo.up.sql:62-63`); mọi mã `I-`/`YC-`/`QD-`/`QC-`/
+`ADR-`/`P2-`/`P2A-` có trong owner; 203 link mở được; không có số tiền thật. A5 — Claude vẽ thử bằng `mermaid@11.4.1` trên
+Chromium (`../lean_wt/_claude_logs/T-384/ve-thu.cjs`): `TONG khoi=28 fail=0`, xem ảnh S1, S2, S6a, S6b; gate worktree xanh.
+
+**Vòng 2, 2026-11-30** (chủ repo: *"tiếp tục yêu cầu codex làm bạn kiểm tra"*). `codex exec resume` phiên cũ bị OpenAI trả 401
+(phiên `exec` mới vẫn chạy), nên Claude viết phiếu mới `../lean_wt/_claude_logs/T-384/phieu-2.md`: Codex đối chiếu từng mũi tên
+S6a/S6b với từng dòng §5.2–§5.3, rà câu luật và số tiền, rà khuôn bảy phần, chạy lại A4, gate. Báo cáo
+`../lean_wt/_claude_logs/T-384/bao-cao-2.md`: 21 dòng nguồn khớp 20 mũi tên, không thiếu không thừa; 17 bước × 7 phần đủ; A4
+thiếu rỗng (73 bảng, 538 cặp bảng–cột, kiểu cột, mã owner, 77 tên file trong sơ đồ, 223 link). Codex sửa hai câu ở S6a/S6b đang
+phát biểu luật `I-016` thành lời trỏ owner. Claude duyệt: `diff` với bản trước vòng 2 đúng hai chỗ ấy; vẽ lại `TONG khoi=28
+fail=0`; gate worktree xanh; đưa bài về clone chính.
 
 <a id="t-383"></a>
 ### T-383 — Khung đĩa của màn dựng đĩa hiện ảnh bánh cuốn thật theo số cái

@@ -318,6 +318,7 @@ Test luồng, ràng buộc database và đối chiếu bổ sung cho nhau. Khôn
 test SQL trực tiếp trên database chứa dữ liệu cần giữ; dùng script bộ kiểm.
 
 ## 11. Lộ trình đọc cho tuần đầu
+Để hiểu thứ tự thiết kế và lý do của từng bước, đọc [Các bước thiết kế database](cac-buoc-thiet-ke-db.md).
 
 1. Dựng database, liệt kê bảng và xem cấu trúc `sales_order`, `order_line`.
    Mục tiêu là phân biệt database, schema, bảng và ràng buộc trên bảng.
