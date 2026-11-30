@@ -1,0 +1,38 @@
+sequenceDiagram
+    participant C as HTTP client
+    participant R as cmd/server và Routes
+    participant M as Middleware
+    participant H as Handler
+    participant S as Service
+    participant A as authz
+    participant P as postgres.InTx
+    participant Q as Repository và sqlc
+    participant D as PostgreSQL
+    participant E as apierr
+    C->>R: POST /menu-categories
+    R->>M: Chạy chuỗi middleware
+    M->>H: Danh tính trong context
+    H->>H: docYeuCau kiểm JSON
+    H->>S: Them
+    S->>A: Run với NeedOwner
+    A->>P: Mở ranh giới giao dịch
+    P->>D: BEGIN
+    A->>D: Kiểm người và quyền chủ quán
+    A->>S: Chạy callback khi được phép
+    S->>Q: them
+    Q->>D: INSERT menu_category RETURNING id
+    alt Thêm được danh mục
+        D-->>Q: id
+        S->>Q: docDanhMuc
+        Q->>D: Đọc danh mục vừa thêm
+        P->>D: COMMIT
+        S-->>H: DanhMuc
+        H-->>C: HTTP 201 và JSON
+    else Trùng tên đang dùng
+        D-->>Q: menu_category_active_name_key
+        Q-->>S: error
+        P->>D: ROLLBACK
+        S-->>H: error
+        H->>E: WriteError
+        E-->>C: HTTP 409 và menu_category_name_taken
+    end

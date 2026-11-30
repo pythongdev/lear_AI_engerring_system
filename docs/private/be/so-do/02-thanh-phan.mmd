@@ -1,0 +1,18 @@
+flowchart TB
+    C["cmd/server: tạo pool và lắp Routes"] --> M["middleware: nguồn gửi, thông báo, danh tính"]
+    M --> H["handler.go: đọc HTTP và kiểm hình"]
+    H --> S["service.go: tổ chức công việc của miền"]
+    S --> A["authz: kiểm lớp quyền trong giao dịch"]
+    A --> P["platform/postgres: InTx"]
+    S --> R["repository.go: nhận giao dịch"]
+    R --> G["internal/sqlcgen: hàm query của miền"]
+    G --> D["PostgreSQL: dữ liệu và ràng buộc"]
+    P --> D
+    Q["sql: nguồn câu đọc và câu ghi"] -.-> T["sqlc lúc phát triển"]
+    V["db/migrations: nguồn schema"] -.-> T
+    T -.-> G
+    H --> E["apierr: mã lỗi và HTTP"]
+    P --> N["platform/realtime: phát sau COMMIT"]
+    S --> F["platform/anh: tệp ảnh"]
+    X["testhelper: DSN database kiểm"] -.-> Y["Test gọi cửa thật"]
+    Y -.-> H

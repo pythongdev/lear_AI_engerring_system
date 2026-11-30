@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Bộ bài học backend từ mã nguồn Bánh cuốn Bà Thanh, đọc offline.">
+<title>Học backend · Bánh cuốn Bà Thanh</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+</style>
+</head>
+<body>
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục" id="muc-luc"><div class="brand">Học backend từ repo</div><p class="meta">Bánh cuốn Bà Thanh<br>2026-11-30 · nền bee52dc</p><ol><li><a href="#gioi-thieu">Học backend từ repo Bánh cuốn Bà Thanh</a></li><li><a href="#bai-01">01 — Bức tranh tổng quát</a><details open><summary>Sơ đồ trong bài</summary><ul><li><a href="#so-do-01-ngu-canh">S1 — Ngữ cảnh hệ thống</a></li></ul></details></li><li><a href="#bai-02">02 — Stack và cấu trúc thư mục</a><details open><summary>Sơ đồ trong bài</summary><ul><li><a href="#so-do-02-thanh-phan">S2 — Thành phần bên trong BE</a></li><li><a href="#so-do-03-phu-thuoc">S3 — Phụ thuộc rút từ import thật</a></li></ul></details></li><li><a href="#bai-03">03 — Đường đi của một request</a><details open><summary>Sơ đồ trong bài</summary><ul><li><a href="#so-do-04-request-ghi">S4 — Request ghi và hai nhánh kết thúc</a></li></ul></details></li><li><a href="#bai-04">04 — Hợp đồng API và lỗi</a><details open><summary>Sơ đồ trong bài</summary><ul><li><a href="#so-do-06-dich-loi">S6 — Từ tên từ chối tới mã HTTP</a></li></ul></details></li><li><a href="#bai-05">05 — Vai, quyền và phiên</a><details open><summary>Sơ đồ trong bài</summary><ul><li><a href="#so-do-05-phien-quyen">S5 — Đăng nhập và dùng một cửa được bảo vệ</a></li></ul></details></li><li><a href="#bai-06">06 — Cửa ghi và giao dịch</a></li><li><a href="#bai-07">07 — Hàm giá và bản chụp của đơn</a><details open><summary>Sơ đồ trong bài</summary><ul><li><a href="#so-do-16-duong-gia">Ba đường chuẩn và những nơi dùng lại</a></li></ul></details></li><li><a href="#bai-08">08 — Các miền nghiệp vụ và cách chúng nối nhau</a><details open><summary>Sơ đồ trong bài</summary><ul><li><a href="#so-do-07-ban-do-mien">S7 — Miền, endpoint và nhóm bảng</a></li><li><a href="#so-do-08-tai-ban">S8a — Tại bàn: từ QR tới đóng phiên</a></li><li><a href="#so-do-09-mang-di">S8b — Mang đi, giao tận nơi và đặt trước</a></li><li><a href="#so-do-10-duong-tien">S8c — Đường tiền và ký ngày</a></li><li><a href="#so-do-11-nhap-bu">S8d — Nhập bù sau khi ghi giấy</a></li><li><a href="#so-do-12-vong-doi-phien">S9 — Hai vòng đời có bảng cặp chuyển trong code: phiên bàn</a></li><li><a href="#so-do-13-vong-doi-viec">S9 — Hai vòng đời có bảng cặp chuyển trong code: việc bếp</a></li></ul></details></li><li><a href="#bai-09">09 — Test và cổng kiểm</a><details open><summary>Sơ đồ trong bài</summary><ul><li><a href="#so-do-14-test-cong">S10 — Cổng và bằng chứng cần bàn giao</a></li></ul></details></li><li><a href="#bai-10">10 — Công thức thêm một endpoint</a><details open><summary>Sơ đồ trong bài</summary><ul><li><a href="#so-do-15-them-endpoint">S11 — Thứ tự làm và các điểm dừng đúng chỗ</a></li></ul></details></li><li><a href="#bai-11">11 — Lỗi hay gặp và bài tập tự lần nguồn</a></li></ol></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Từ bức tranh tổng quát đến tự nhận việc</div><h1>Đọc hiểu và xây tiếp backend</h1><p>Một lộ trình cho sinh viên mới: theo request thật, lần đúng nguồn và kiểm điều mình đã làm.</p></header>
+<article id="gioi-thieu"><div class="source"><a href="README.md">Mở bài Markdown</a></div>
+<h2 id="gioi-thieu-muc-1">Học backend từ repo Bánh cuốn Bà Thanh</h2>
+<p>Bộ bài dành cho sinh viên dev mới biết lập trình và SQL cơ bản, chưa quen Go, Gin, sqlc, pgx hay giao dịch PostgreSQL. Mục tiêu là đọc được một yêu cầu từ HTTP tới database, nhận ra nơi phải sửa, và tự thi công một task đã được người phụ trách xác định phạm vi.</p>
+<p><strong>Ngày biên soạn: 2026-11-30. Nền commit: <code>bee52dc</code>.</strong> Các danh sách code trong bài là ảnh chụp của nền này, không phải lời hứa cho mọi phiên bản sau.</p>
+<p><strong>bộ bài này không sở hữu fact nào — lệch thì owner thắng</strong>. Owner là tài liệu hoặc mã nguồn có quyền quyết định một loại thông tin. Tra bảng phân công trong <a href="../../../CLAUDE.md#2-source-of-truth">CLAUDE.md §2</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cần biết điều gì</th><th scope="col">Đọc ở đâu</th></tr></thead><tbody>
+<tr><td>Endpoint, hình dữ liệu, mã lỗi</td><td><a href="../../product/3-be/openapi.yaml">openapi.yaml</a></td></tr>
+<tr><td>Cách đọc hợp đồng, quyền và các luồng BE</td><td><a href="../../product/3-be/">docs/product/3-be/</a></td></tr>
+<tr><td>Tên bảng, cột và ràng buộc</td><td><a href="../../../db/migrations/">db/migrations/</a></td></tr>
+<tr><td>Chương trình hiện thực điều đó ra sao</td><td><a href="../../../be/">be/</a></td></tr>
+<tr><td>Luật bất biến cần bảo vệ</td><td><a href="../../../quality/invariants.md">quality/invariants.md</a></td></tr>
+<tr><td>Ai được quyết và làm việc trong repo thế nào</td><td><a href="../../../CLAUDE.md">CLAUDE.md</a></td></tr>
+</tbody></table></div>
+<p>Trong bài, câu mô tả code là lời giải thích để đọc code. Nó không tạo luật nghiệp vụ mới. Khi thấy mã bất biến, hãy mở nguồn được dẫn; đừng lấy phần giải thích này thay cho nguyên văn. Bộ bài không sao chép bảng giá. Con số tiền nếu dùng trong bài tập được ghi rõ là số giả định.</p>
+<h3 id="gioi-thieu-muc-2">Thứ tự đọc</h3>
+<ol>
+<li><a href="#bai-01">01 — Bức tranh tổng quát</a>: quán, hệ thống, pha dự án và cách nhận việc.</li>
+<li><a href="#bai-02">02 — Stack và cấu trúc thư mục</a>: đủ Go để đọc repo, vai trò của từng công cụ, cách chạy máy dev.</li>
+<li><a href="#bai-03">03 — Đường đi một request</a>: theo một thao tác thêm danh mục qua từng tầng.</li>
+<li><a href="#bai-04">04 — Hợp đồng API và lỗi</a>: đọc OpenAPI, dịch lời từ chối và đổi hợp đồng.</li>
+<li><a href="#bai-05">05 — Vai, quyền và phiên</a>: tách danh tính, quyền, trực quầy và tài khoản khách.</li>
+<li><a href="#bai-06">06 — Cửa ghi và giao dịch</a>: ô ghi, khoá, rollback và vết.</li>
+<li><a href="#bai-07">07 — Hàm giá</a>: đầu vào, ảnh chụp và những chỗ gọi lại phép tính chung.</li>
+<li><a href="#bai-08">08 — Các miền nghiệp vụ</a>: tra mọi thư mục trực tiếp trong <code>be/internal/</code>, đọc các luồng nối miền và vòng đời.</li>
+<li><a href="#bai-09">09 — Test và cổng kiểm</a>: PostgreSQL thật, ca từ chối, scenario và ý nghĩa output.</li>
+<li><a href="#bai-10">10 — Công thức thêm endpoint</a>: từ câu hỏi tới bằng chứng bàn giao.</li>
+<li><a href="#bai-11">11 — Lỗi hay gặp và bài tập</a>: thực hành lần nguồn và tự kiểm kết quả.</li>
+</ol>
+<p>Đọc 01–07 theo thứ tự. Bài 08 là chương tra cứu dài: đọc các luồng đầu chương trước, rồi chọn miền của task. Sau đó đọc 09–11 trước lần sửa đầu tiên. Nếu chưa phân biệt bảng, phiên bàn, đơn và hoá đơn, mở <a href="../db/nhap-mon-database.md">bài nhập môn database đã có</a>; bộ bài này không viết lại bài DB.</p>
+<h3 id="gioi-thieu-muc-3">Cách đọc bản HTML và sơ đồ</h3>
+<p>Mở <a href="#gioi-thieu">index.html</a> trực tiếp bằng trình duyệt. Trang chứa toàn bộ bài và CSS trong một file, dùng font hệ thống, không tải thư viện từ mạng. Trên màn rộng, mục lục nằm bên trái; trên điện thoại, nó chuyển lên đầu trang. Mỗi sơ đồ có mục mở mã Mermaid ngay bên dưới ảnh.</p>
+<p>Nguồn sơ đồ nằm trong <a href="so-do/">so-do/</a>, và giống từng byte với khối Mermaid tương ứng trong bài. Ảnh SVG dùng cùng tên với nguồn, chỉ đổi đuôi. SVG đã được vẽ từ <code>.mmd</code> bằng Mermaid 11.4.1. Khi sửa <code>.mmd</code>, cần vẽ lại SVG cùng tên và giữ khối Mermaid trong bài khớp nguồn. Trang đọc dùng các ảnh SVG có sẵn trong repo, không tải mạng.</p>
+<p>Các đường dẫn nguồn trong HTML và Markdown đều tính từ thư mục này. Nên giữ bộ bài trong repo để mở được nguồn. Bản HTML là bản chuyển đổi để đọc; khi nội dung đổi, cần chuyển lại từ Markdown và kiểm tên ảnh, liên kết, mục lục.</p>
+<h3 id="gioi-thieu-muc-4">Cách dùng bộ bài khi nhận việc</h3>
+<p>Bắt đầu bằng <a href="../../../scripts/brief.sh">brief</a>, task và scope thật. Tìm owner, rồi tìm một test gần với thay đổi. Đọc service và SQL trước khi chạm code sinh. Một ca thành công không chứng minh quyền, cạnh tranh hay rollback; bài 09 chỉ cách chọn bằng chứng cho từng câu hỏi.</p>
+<p><a href="../be_feature/">Thư mục be_feature cũ</a> chỉ giúp hiểu lịch sử đề xuất. Không dùng tên endpoint, stack hay tính năng trong đó làm chuẩn cho task mới.</p>
+<h3 id="gioi-thieu-muc-5">Tự kiểm</h3>
+<ol>
+<li>Nếu tên ràng buộc trong bài khác migration, bạn sửa theo nguồn nào?</li>
+<li>Nếu một bài nói có API nhưng hợp đồng chưa có, bạn có tự thêm route không?</li>
+<li>Vì sao mở được HTML chưa chứng minh SVG đã được dựng và test backend đã chạy?</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-01"><div class="source"><a href="01-buc-tranh-tong-quat.md">Mở bài Markdown</a></div>
+<h2 id="bai-01-muc-1">01 — Bức tranh tổng quát</h2>
+<h3 id="bai-01-muc-2">Từ một lượt khách tới nhiều loại dữ liệu</h3>
+<p>Theo <a href="../../../master_plan/shop-facts.md">dữ kiện quán §1–§5</a>, đây là quán bánh cuốn có món, thành phần và lựa chọn, phục vụ qua năm kênh: khách giao tận nơi <code>delivery</code>, khách tới lấy <code>pickup</code>, khách quét mã tại bàn <code>qr_table</code>, nhân viên đặt hộ tại quán <code>staff_pos</code>, và đặt trước qua điện thoại <code>phone_preorder</code>. Đoạn này chỉ để nhận diện kênh khi đọc code; giá, liên hệ cần có và điều kiện nhận từng kênh phải đọc tại nguồn.</p>
+<p>Backend, viết tắt BE, là chương trình nhận yêu cầu của giao diện, kiểm dữ liệu và quyền, thực hiện công việc rồi trả kết quả. Frontend, viết tắt FE, là phần người dùng nhìn và thao tác. Database giữ dữ liệu bền vững, đồng thời từ chối những cách ghi trái ràng buộc. Một request là một lần gọi HTTP; một endpoint là cặp phương thức và đường dẫn mà BE nhận.</p>
+<p>Ví dụ, người dùng thấy một danh mục món mới sau khi FE gọi <code>POST /menu-categories</code>. BE nhận yêu cầu ở <a href="../../../be/internal/danhmuc/handler.go">danhmuc/handler.go</a>, còn câu thêm dòng ở <a href="../../../be/internal/danhmuc/sql/them/them.sql">sql/them/them.sql</a>. Hai file cho thấy giao diện không trực tiếp thêm dòng vào database. Bài 03 sẽ lần hết ví dụ này.</p>
+<p>Cần phân biệt ba câu hỏi trước khi đọc tên gói. Khách đã gọi gì nằm ở miền đơn; bếp cần làm gì và đã làm gì nằm ở miền sản xuất; tiền được ghi thế nào nằm ở miền hoá đơn và két. Một thao tác có thể nối cả ba, nhưng chúng không phải cùng một trạng thái. So sánh <a href="../../../be/internal/don/service.go">don/service.go</a>, <a href="../../../be/internal/sanxuat/service.go">sanxuat/service.go</a> và <a href="../../../be/internal/hoadon/service.go">hoadon/service.go</a>. Ý nghĩa nghiệp vụ xem <a href="../../product/1-system-design/architecture.md">kiến trúc §2</a> và <a href="../../../quality/invariants.md">I-004, I-014</a>.</p>
+<h3 id="bai-01-muc-3">S1 — Ngữ cảnh hệ thống</h3>
+<p>Mũi tên liền là đường tương tác; đường chấm là phụ thuộc vận hành hoặc thao tác của con người. Đây không phải sơ đồ mọi thứ đều có tích hợp API. Đặc biệt, ngân hàng và sổ giấy được đặt cạnh người thao tác. Danh sách và đường suy giảm do <a href="../../product/1-system-design/01-ranh-gioi-he-thong.md">ranh giới hệ thống §2–§3</a> sở hữu. Nguồn nối code là <a href="../../../be/cmd/server/router.go">router.go</a>, <a href="../../../be/internal/taikhoan/smtp.go">SMTP</a>, <a href="../../../be/internal/google/verifier.go">bộ kiểm Google</a> và <a href="../../../be/internal/troly/cau_hinh.go">cấu hình trợ lý</a>.</p>
+<figure id="so-do-01-ngu-canh"><figcaption>S1 — Ngữ cảnh hệ thống</figcaption><div class="diagram"><img src="so-do/01-ngu-canh.svg" alt="S1 — Ngữ cảnh hệ thống" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+    K[&quot;Khách tại bàn hoặc trên web&quot;] --&gt; F[&quot;FE: trang khách&quot;]
+    Q[&quot;Nhân viên đứng quầy&quot;] --&gt; P[&quot;FE: màn quầy&quot;]
+    C[&quot;Chủ quán&quot;] --&gt; A[&quot;FE: quản trị và vận hành&quot;]
+    T[&quot;Người ở trạm&quot;] --&gt; R[&quot;FE: bảng trạm và công việc&quot;]
+    F --&gt; B[&quot;BE Go: HTTP và SSE&quot;]
+    P --&gt; B
+    A --&gt; B
+    R --&gt; B
+    B --&gt; D[&quot;PostgreSQL&quot;]
+    B --&gt; L[&quot;Kho tệp trên nơi hệ thống chạy&quot;]
+    B --&gt; M[&quot;SMTP: thư đặt lại và xác nhận&quot;]
+    F --&gt; G[&quot;Google Identity Services&quot;]
+    B --&gt; J[&quot;Khoá ký công khai của Google&quot;]
+    B -.-&gt; X[&quot;Dịch vụ model: phụ thuộc dự kiến, bản này dùng nhà giả cục bộ&quot;]
+    N[&quot;Ngân hàng: VietQR tĩnh và tin báo có&quot;] -.-&gt; Q
+    N -.-&gt; C
+    S[&quot;Sổ giấy&quot;] -.-&gt; Q
+    Q -.-&gt; S
+    E[&quot;Điện, mạng, thiết bị tại quán&quot;] -.-&gt; P
+    V[&quot;Nơi hệ thống chạy và Internet&quot;] -.-&gt; B
+    B --&gt; U[&quot;SSE báo đọc lại&quot;]
+    U --&gt; P
+    U --&gt; R
+</code></pre></details></figure>
+<p>SSE là kết nối HTTP giữ mở để server báo có thay đổi. Trong repo, tín hiệu dẫn FE đi đọc lại dữ liệu; bài 08 giải thích vì sao nó không thay database. Không suy ra một webhook nhận tiền từ hình trên: giới hạn đó nằm ở <a href="../../product/1-system-design/architecture.md">kiến trúc §7</a>. Cũng không suy ra đã có nhà cung cấp AI thật từ một interface trong Go; kiểm <a href="../../../be/internal/troly/cau_hinh.go">cau_hinh.go</a> và <a href="../../../be/cmd/server/main.go">main.go</a>.</p>
+<h3 id="bai-01-muc-4">Backend chịu phần nào?</h3>
+<p>Theo <a href="../../product/1-system-design/architecture.md">kiến trúc §1.2</a>, các phép giá, quyền và sản xuất có nguồn phía BE. Khi đọc repo, hãy tìm hàm nhận dữ liệu chưa tin cậy, giao dịch bao lần đọc quyết định, rồi kết quả đã tính mà FE được sử dụng. Ví dụ phép giá ở <a href="../../../be/internal/gia/service.go">gia.Tinh</a>, kiểm quyền ở <a href="../../../be/internal/authz/authz.go">authz.RunAs</a>, còn điểm ghép các miền ở <a href="../../../be/cmd/server/router.go">router.go</a>.</p>
+<p>BE không quyết thay chủ quán một điều còn thiếu lời. Nó cũng không sở hữu cách sắp màn hình, schema tự phát ngoài migration, hoặc kế hoạch triển khai production. Những ranh giới này ở <a href="../../../master_plan/BE_master_plan_banh_cuon_ba_thanh.md">kế hoạch BE §3</a>. Với thời gian, đọc <a href="../../product/1-system-design/02-thoi-gian-ngay-ban.md">owner ngày bán</a> trước khi sửa báo cáo; “lúc ghi vào máy” và “ngày dùng để cộng tiền” là hai câu hỏi cần lần nguồn riêng.</p>
+<h3 id="bai-01-muc-5">Các pha và thứ tự xây backend</h3>
+<p>Repo đi từ nghiệp vụ, thiết kế hệ thống, database, backend, frontend tới triển khai. Các nguồn theo pha được liệt kê ở <a href="../../product/00-index.md">mục lục sản phẩm</a>. Pha BE nhận ràng buộc từ database và các vế bảo vệ ở tầng giao dịch, rồi cung cấp hợp đồng cho FE. Pha mới mở theo cổng và chữ ký của người có quyền, không chỉ vì đã có thư mục code.</p>
+<p><a href="../../../master_plan/BE_master_plan_banh_cuon_ba_thanh.md">Kế hoạch pha 3</a> §6 là chỗ đọc thứ tự thật. Có thể học theo các nhóm sau; khi nhận việc phải kiểm lại cột phụ thuộc của từng bước, không coi danh sách học này là lịch giao việc:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Nhóm bước</th><th scope="col">Điều người học cần nhận ra</th></tr></thead><tbody>
+<tr><td>P3-01, P3-02, P3-03</td><td>Chốt nghĩa cửa ghi, cổng ranh giới, stack và khung kiểm trước các lát tính năng.</td></tr>
+<tr><td>P3-04, P3-05</td><td>Hợp đồng và ma trận quyền là đầu vào chung.</td></tr>
+<tr><td>P3-06, P3-07, P3-08</td><td>Hàm giá, tại bàn và ngoài bàn nối vào cùng cửa tạo lượt gọi.</td></tr>
+<tr><td>P3-09, P3-10, P3-11, P3-12</td><td>Đường tiền, sản xuất, vết và nhập bù, realtime và dự phòng.</td></tr>
+<tr><td>P3-13, P3-14</td><td>Diễn scenario, kiểm cổng và rà chéo trước bàn giao pha.</td></tr>
+</tbody></table></div>
+<p>Với admin, <a href="../../../master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md">kế hoạch riêng §4–§5</a> chia theo nhu cầu trang. P3A-01 và P3A-02 là khoản chi và nguyên liệu; P3A-03 đi trước P3A-04 vì đào tạo gắn với việc giao. P3A-05 đi trước P3A-06 và P3A-07; P3A-11 tiếp nối P3A-06 cho phần bán combo. P3A-08 dựa vào sổ nguyên liệu, P3A-10 dựa vào P3A-08; P3A-09 là tổng quan. Mức và phụ thuộc đầy đủ vẫn đọc ở kế hoạch. Các bước chạm hợp đồng, quyền và mã lỗi được làm nối tiếp theo ADR-110 trong <a href="../../decisions.md">sổ quyết định</a>.</p>
+<p>Cổng lịch sử pha 3 được ký ở <a href="../../product/3-be/10-cong-chat-luong-pha-3.md">10-cong-chat-luong-pha-3.md §2</a>. Trạng thái task hiện tại chỉ ở <a href="../../../work/backlog.md">backlog</a>. Bài học không biến một biên bản kiểm ngày trước thành bằng chứng của lần sửa hôm nay.</p>
+<h3 id="bai-01-muc-6">Cách repo tổ chức một việc</h3>
+<p>Một task nêu vấn đề, phạm vi, tiêu chí nghiệm thu và bằng chứng cần chạy. Scope là danh sách file được phép sửa. Gate là chương trình kiểm một phần luật repo. Owner trả lời khi hai nguồn khác nhau. Đọc <a href="../../../CLAUDE.md">CLAUDE.md §2–§7</a> để biết cả bốn thứ làm việc cùng nhau ra sao.</p>
+<p>Trong phiếu do Claude giao, người thi công đọc task, chỉ sửa trong scope, chạy kiểm và báo cáo; người dẫn dắt quyết các câu nghiệp vụ và tích hợp. Ví dụ của bộ bài này chỉ tạo tài liệu trong thư mục hiện tại. Thấy code có điều đáng sửa không tự cấp quyền sửa code. Bài 10 biến quy trình ấy thành các bước có thể làm theo.</p>
+<h3 id="bai-01-muc-7">Tự kiểm</h3>
+<ol>
+<li>Vì sao trạng thái đơn, việc bếp và hoá đơn cần được đọc riêng?</li>
+<li>Bạn mở file nào để biết một endpoint tồn tại, và file nào để biết bảng tồn tại?</li>
+<li>Nếu SSE đứt, bạn tìm đường đọc dự phòng ở đâu?</li>
+<li>Một mục đã có trong kế hoạch admin có tự chứng minh code đã được xây không?</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-02"><div class="source"><a href="02-stack-va-cau-truc-thu-muc.md">Mở bài Markdown</a></div>
+<h2 id="bai-02-muc-1">02 — Stack và cấu trúc thư mục</h2>
+<h3 id="bai-02-muc-2">Mỗi công cụ giải quyết một việc</h3>
+<p>Go biên dịch các gói thành chương trình server. Gin ghép phương thức và đường dẫn HTTP với hàm xử lý. PostgreSQL chạy SQL, giữ dữ liệu và ràng buộc. pgx là driver để Go gửi SQL tới PostgreSQL; pool là nhóm kết nối được dùng lại giữa nhiều request. sqlc đọc SQL và schema, sinh hàm Go có tham số và kiểu kết quả tương ứng. sqlc chạy lúc phát triển, còn pgx làm việc lúc server chạy.</p>
+<p>Nguồn chọn stack là ADR-083 và phần thay thế bởi ADR-093 trong <a href="../../decisions.md">sổ quyết định</a>; quy ước về PostgreSQL, Go, Gin và truy cập SQL lần lượt là <a href="../../product/2-db/10-quy-uoc-code.md">QC-01, QC-11, QC-12, QC-13</a>. Khuôn ba tầng thuộc <a href="../../product/2-db/10-quy-uoc-code.md">QC-14</a>, kết nối đúng vai và múi giờ thuộc <a href="../../product/2-db/10-quy-uoc-code.md">QC-15</a>, còn test trên PostgreSQL thật thuộc <a href="../../product/2-db/10-quy-uoc-code.md">QC-16</a>. Mở <a href="../../../be/go.mod">go.mod</a> để xem bản ghim, <a href="../../../be/sqlc.yaml">sqlc.yaml</a> để thấy schema trỏ thẳng tới migration. Không lấy stack ở đề xuất cũ để thêm một database hay bộ nhớ đệm khác.</p>
+<p>Lợi ích cụ thể của sqlc ở đây là bạn đọc được câu SQL sẽ chạy, còn trình biên dịch kiểm hình gọi hàm. Nó không chứng minh phép tính nghiệp vụ đúng. Ví dụ câu thêm danh mục chỉ hai dòng, nằm ở <a href="../../../be/internal/danhmuc/sql/them/them.sql">them.sql</a>:</p>
+<pre><code class="language-sql">-- name: Them :one
+INSERT INTO menu_category (name) VALUES ($1) RETURNING id;
+</code></pre>
+<p>Dòng chú thích là chỉ dẫn cho sqlc: tên hàm là <code>Them</code>, kết quả là một dòng. <code>$1</code> nhận giá trị tham số, không nối nội dung người dùng vào câu SQL. Mở <a href="../../../be/internal/danhmuc/internal/sqlcgen/them.sql.go">code sinh</a> để thấy nó gọi driver, đọc cột trả về vào một số nguyên và trả lỗi nếu có. Sửa SQL rồi sinh lại, không sửa file sinh bằng tay.</p>
+<h3 id="bai-02-muc-3">Đủ Go để lần một service</h3>
+<p>Một package là nhóm file cùng thư mục chia sẻ tên và phạm vi truy cập. Module là tập package có đường dẫn gốc và khai báo phụ thuộc, ở đây là <a href="../../../be/go.mod">be/go.mod</a>. Tên bắt đầu bằng chữ hoa được package khác dùng; tên chữ thường như <code>newRepository</code> chỉ dùng trong package. Thư mục có tên <code>internal</code> còn đặt giới hạn import: code ngoài cây cha không được dùng package nằm trong đó. Nhờ vậy miền khác không lấy thẳng query đã sinh của <code>danhmuc</code>.</p>
+<p>Đọc ví dụ thực từ <a href="../../../be/internal/danhmuc/repository.go">repository.go</a>:</p>
+<pre><code class="language-go">type repository struct{ q *sqlcgen.Queries }
+
+func newRepository(tx pgx.Tx) repository                                 { return repository{sqlcgen.New(tx)} }
+func (r repository) them(ctx context.Context, ten string) (int64, error) { return r.q.Them(ctx, ten) }
+</code></pre>
+<p><code>struct</code> gom các trường dữ liệu. Dấu <code>*</code> là con trỏ; trường <code>q</code> giữ con trỏ tới đối tượng query. Phần <code>(r repository)</code> trước tên hàm là receiver: hàm đó là method của kiểu này. <code>ten string</code> là tham số chuỗi; <code>(int64, error)</code> là hai giá trị trả về. Lỗi không được ném tự động như exception: bên gọi phải đọc giá trị <code>error</code>. <code>nil</code> biểu thị không có lỗi, hoặc không có giá trị với kiểu cho phép vắng.</p>
+<p><code>pgx.Tx</code> là interface mô tả giao dịch. Interface quy định các method mà giá trị phải có, giúp repository nhận giao dịch của bên gọi mà không tự mở một giao dịch khác. <code>context.Context</code> mang việc huỷ và thời hạn qua các tầng. Truyền context của request giúp câu SQL dừng khi yêu cầu bị huỷ; <a href="../../../be/internal/platform/postgres/bounded.go">bounded.go</a> còn áp thời hạn chung cho các lời gọi trên giao dịch.</p>
+<p>Trong <a href="../../../be/internal/danhmuc/service.go">danhmuc/service.go</a>, <code>:=</code> khai biến cục bộ và suy kiểu; khối <code>if e != nil</code> trả lỗi ngay. Một hàm không tên được truyền vào <code>authz.Run</code> để mô tả phần công việc phải chạy trong giao dịch. Đọc từ ngoài vào: ai mở giao dịch, ai kiểm quyền, rồi callback làm gì. Đừng chỉ đọc tên method cuối cùng.</p>
+<p><code>defer</code> hẹn một lời gọi chạy khi hàm thoát. <a href="../../../be/internal/platform/postgres/postgres.go">postgres.InTx</a> dùng nó để luôn có đường rollback. Sau commit thành công, lời rollback được hẹn không làm mất dữ liệu đã commit. Một pointer trong dữ liệu trả về còn có thể biểu diễn trường nullable; xem <code>sessionID</code> và <code>sessionStatus</code> ở <a href="../../../be/internal/ban/repository.go">ban/repository.go</a>. Không biến mọi <code>NULL</code> trong SQL thành số không: <code>pgtype.Int8.Valid</code> và pointer giữ khác biệt ấy.</p>
+<h3 id="bai-02-muc-4">Cây thư mục và khuôn một miền</h3>
+<p>Cây dưới chỉ mở sâu một miền mẫu; danh sách đầy đủ mọi miền ở bài 08. Mỗi dòng là vị trí có thật trong <a href="../../../be/">be/</a>.</p>
+<pre><code class="language-text">be/
+  go.mod
+  go.sum
+  sqlc.yaml
+  cmd/
+    server/
+    khoitao-chu-quan/
+  internal/
+    danhmuc/
+      handler.go
+      service.go
+      repository.go
+      sql/
+        them/them.sql
+      internal/sqlcgen/
+    platform/
+      postgres/
+      realtime/
+      anh/
+    middleware/
+    apierr/
+    authz/
+    testhelper/
+</code></pre>
+<p>Handler đọc HTTP và kiểm hình dữ liệu. Service tổ chức công việc, quyền và giao dịch. Repository chuyển kiểu và gọi query. SQL là nguồn câu lệnh; code sinh là kết quả của sqlc. Không phải miền nào cũng có endpoint: <a href="../../../be/internal/ngayban/">ngayban</a> và <a href="../../../be/internal/vongdoi/">vongdoi</a> được miền khác gọi trực tiếp trong giao dịch. Quy ước ba tầng là <a href="../../product/2-db/10-quy-uoc-code.md">QC-14</a>, không phải yêu cầu tạo file rỗng cho đủ tên.</p>
+<p><code>cmd/server</code> là nơi lắp các thành phần: tạo kết nối, service, router và middleware. <code>platform/postgres</code> giữ kết nối và giao dịch; <code>platform/realtime</code> giữ bộ phát tín hiệu; <code>platform/anh</code> kiểm và cất ảnh. <code>apierr</code> dịch lỗi, <code>authz</code> kiểm lớp quyền, còn <code>testhelper</code> cấp cấu hình database kiểm. Các ví dụ tương ứng nằm ở <a href="../../../be/cmd/server/router.go">router</a>, <a href="../../../be/internal/platform/">platform</a>, <a href="../../../be/internal/apierr/">apierr</a>, <a href="../../../be/internal/authz/">authz</a>, <a href="../../../be/internal/testhelper/">testhelper</a>.</p>
+<h3 id="bai-02-muc-5">S2 — Thành phần bên trong BE</h3>
+<p>Sơ đồ mô tả vai trò gọi nhau; mũi tên từ migration sang sqlc là đầu vào lúc sinh code, không phải một request HTTP.</p>
+<figure id="so-do-02-thanh-phan"><figcaption>S2 — Thành phần bên trong BE</figcaption><div class="diagram"><img src="so-do/02-thanh-phan.svg" alt="S2 — Thành phần bên trong BE" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    C[&quot;cmd/server: tạo pool và lắp Routes&quot;] --&gt; M[&quot;middleware: nguồn gửi, thông báo, danh tính&quot;]
+    M --&gt; H[&quot;handler.go: đọc HTTP và kiểm hình&quot;]
+    H --&gt; S[&quot;service.go: tổ chức công việc của miền&quot;]
+    S --&gt; A[&quot;authz: kiểm lớp quyền trong giao dịch&quot;]
+    A --&gt; P[&quot;platform/postgres: InTx&quot;]
+    S --&gt; R[&quot;repository.go: nhận giao dịch&quot;]
+    R --&gt; G[&quot;internal/sqlcgen: hàm query của miền&quot;]
+    G --&gt; D[&quot;PostgreSQL: dữ liệu và ràng buộc&quot;]
+    P --&gt; D
+    Q[&quot;sql: nguồn câu đọc và câu ghi&quot;] -.-&gt; T[&quot;sqlc lúc phát triển&quot;]
+    V[&quot;db/migrations: nguồn schema&quot;] -.-&gt; T
+    T -.-&gt; G
+    H --&gt; E[&quot;apierr: mã lỗi và HTTP&quot;]
+    P --&gt; N[&quot;platform/realtime: phát sau COMMIT&quot;]
+    S --&gt; F[&quot;platform/anh: tệp ảnh&quot;]
+    X[&quot;testhelper: DSN database kiểm&quot;] -.-&gt; Y[&quot;Test gọi cửa thật&quot;]
+    Y -.-&gt; H
+</code></pre></details></figure>
+<h3 id="bai-02-muc-6">S3 — Phụ thuộc rút từ import thật</h3>
+<p>Mũi tên đi từ thư mục nhập tới thư mục được nhập. Đồ thị gom theo thư mục trực tiếp dưới <code>be/internal/</code>; các gói con của <code>platform</code> gom vào <code>platform</code>, phần đánh giá trợ lý gom vào <code>troly</code>. Import nội bộ cùng miền, kể cả <code>internal/sqlcgen</code>, không vẽ cạnh tự trỏ; đường ấy đã có ở S2. File test bị loại vì test có thể dựng thêm router và đi ngược hướng code chạy thật. Đây là đồ thị phụ thuộc, không phải thứ tự request.</p>
+<p>Lệnh đọc nguồn đã dùng, chạy từ gốc repo:</p>
+<pre><code class="language-bash">rg -n &#x27;&quot;banhcuon/be/internal/&#x27; be/internal -g &#x27;*.go&#x27; -g &#x27;!**/*_test.go&#x27; -g &#x27;!**/sqlcgen/**&#x27;
+</code></pre>
+<p>Các cạnh ở hình dưới được rút từ khối import của chính các file ấy, không từ tên miền có vẻ liên quan. Ví dụ <code>hoadon</code> dùng <code>don</code> để nhập bù, còn <code>don</code> không import <code>hoadon</code>; thứ tự ghép luồng HTTP không cho phép thêm vòng import. <a href="../../../be/internal/hoadon/nhap_bu.go">hoadon/nhap_bu.go</a> là chỗ đọc cạnh này.</p>
+<figure id="so-do-03-phu-thuoc"><figcaption>S3 — Phụ thuộc rút từ import thật</figcaption><div class="diagram"><img src="so-do/03-phu-thuoc.svg" alt="S3 — Phụ thuộc rút từ import thật" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+    n_apierr[&quot;apierr&quot;]
+    n_authz[&quot;authz&quot;]
+    n_ban[&quot;ban&quot;]
+    n_baonghi[&quot;baonghi&quot;]
+    n_combo[&quot;combo&quot;]
+    n_danhmuc[&quot;danhmuc&quot;]
+    n_daotao[&quot;daotao&quot;]
+    n_dinhdanh[&quot;dinhdanh&quot;]
+    n_don[&quot;don&quot;]
+    n_gia[&quot;gia&quot;]
+    n_giaoviec[&quot;giaoviec&quot;]
+    n_google[&quot;google&quot;]
+    n_hoadon[&quot;hoadon&quot;]
+    n_hoptin[&quot;hoptin&quot;]
+    n_ket[&quot;ket&quot;]
+    n_khach[&quot;khach&quot;]
+    n_khoanchi[&quot;khoanchi&quot;]
+    n_menu[&quot;menu&quot;]
+    n_middleware[&quot;middleware&quot;]
+    n_ngayban[&quot;ngayban&quot;]
+    n_nguoi[&quot;nguoi&quot;]
+    n_nguyenlieu[&quot;nguyenlieu&quot;]
+    n_nhandon[&quot;nhandon&quot;]
+    n_phien[&quot;phien&quot;]
+    n_platform[&quot;platform&quot;]
+    n_qr[&quot;qr&quot;]
+    n_sanxuat[&quot;sanxuat&quot;]
+    n_taikhoan[&quot;taikhoan&quot;]
+    n_testhelper[&quot;testhelper&quot;]
+    n_tongket[&quot;tongket&quot;]
+    n_tongquan[&quot;tongquan&quot;]
+    n_tratruoc[&quot;tratruoc&quot;]
+    n_troly[&quot;troly&quot;]
+    n_vongdoi[&quot;vongdoi&quot;]
+    n_yeuthich[&quot;yeuthich&quot;]
+    n_authz --&gt; n_apierr
+    n_authz --&gt; n_platform
+    n_ban --&gt; n_apierr
+    n_ban --&gt; n_authz
+    n_ban --&gt; n_middleware
+    n_ban --&gt; n_platform
+    n_ban --&gt; n_vongdoi
+    n_baonghi --&gt; n_apierr
+    n_baonghi --&gt; n_authz
+    n_baonghi --&gt; n_middleware
+    n_combo --&gt; n_apierr
+    n_combo --&gt; n_authz
+    n_combo --&gt; n_middleware
+    n_combo --&gt; n_ngayban
+    n_combo --&gt; n_platform
+    n_combo --&gt; n_vongdoi
+    n_danhmuc --&gt; n_apierr
+    n_danhmuc --&gt; n_authz
+    n_danhmuc --&gt; n_middleware
+    n_danhmuc --&gt; n_vongdoi
+    n_daotao --&gt; n_apierr
+    n_daotao --&gt; n_authz
+    n_daotao --&gt; n_middleware
+    n_daotao --&gt; n_vongdoi
+    n_dinhdanh --&gt; n_apierr
+    n_don --&gt; n_apierr
+    n_don --&gt; n_authz
+    n_don --&gt; n_ban
+    n_don --&gt; n_gia
+    n_don --&gt; n_middleware
+    n_don --&gt; n_ngayban
+    n_don --&gt; n_nhandon
+    n_don --&gt; n_platform
+    n_don --&gt; n_sanxuat
+    n_don --&gt; n_vongdoi
+    n_gia --&gt; n_apierr
+    n_gia --&gt; n_platform
+    n_giaoviec --&gt; n_apierr
+    n_giaoviec --&gt; n_authz
+    n_giaoviec --&gt; n_middleware
+    n_giaoviec --&gt; n_vongdoi
+    n_hoadon --&gt; n_apierr
+    n_hoadon --&gt; n_authz
+    n_hoadon --&gt; n_don
+    n_hoadon --&gt; n_gia
+    n_hoadon --&gt; n_middleware
+    n_hoadon --&gt; n_ngayban
+    n_hoadon --&gt; n_phien
+    n_hoadon --&gt; n_platform
+    n_hoadon --&gt; n_tratruoc
+    n_hoadon --&gt; n_vongdoi
+    n_hoptin --&gt; n_apierr
+    n_hoptin --&gt; n_authz
+    n_hoptin --&gt; n_middleware
+    n_hoptin --&gt; n_platform
+    n_ket --&gt; n_apierr
+    n_ket --&gt; n_authz
+    n_ket --&gt; n_middleware
+    n_ket --&gt; n_ngayban
+    n_ket --&gt; n_platform
+    n_ket --&gt; n_vongdoi
+    n_khach --&gt; n_apierr
+    n_khach --&gt; n_authz
+    n_khach --&gt; n_dinhdanh
+    n_khach --&gt; n_don
+    n_khach --&gt; n_gia
+    n_khach --&gt; n_google
+    n_khach --&gt; n_taikhoan
+    n_khoanchi --&gt; n_apierr
+    n_khoanchi --&gt; n_authz
+    n_khoanchi --&gt; n_middleware
+    n_khoanchi --&gt; n_ngayban
+    n_khoanchi --&gt; n_nguyenlieu
+    n_khoanchi --&gt; n_vongdoi
+    n_menu --&gt; n_apierr
+    n_menu --&gt; n_authz
+    n_menu --&gt; n_danhmuc
+    n_menu --&gt; n_middleware
+    n_middleware --&gt; n_apierr
+    n_middleware --&gt; n_authz
+    n_middleware --&gt; n_platform
+    n_ngayban --&gt; n_apierr
+    n_nguoi --&gt; n_apierr
+    n_nguoi --&gt; n_authz
+    n_nguoi --&gt; n_middleware
+    n_nguoi --&gt; n_platform
+    n_nguoi --&gt; n_vongdoi
+    n_nguyenlieu --&gt; n_apierr
+    n_nguyenlieu --&gt; n_authz
+    n_nguyenlieu --&gt; n_middleware
+    n_nguyenlieu --&gt; n_ngayban
+    n_nguyenlieu --&gt; n_vongdoi
+    n_nhandon --&gt; n_apierr
+    n_nhandon --&gt; n_authz
+    n_nhandon --&gt; n_middleware
+    n_nhandon --&gt; n_platform
+    n_nhandon --&gt; n_vongdoi
+    n_phien --&gt; n_apierr
+    n_phien --&gt; n_authz
+    n_phien --&gt; n_middleware
+    n_phien --&gt; n_vongdoi
+    n_platform --&gt; n_apierr
+    n_qr --&gt; n_apierr
+    n_qr --&gt; n_authz
+    n_qr --&gt; n_middleware
+    n_qr --&gt; n_platform
+    n_sanxuat --&gt; n_apierr
+    n_sanxuat --&gt; n_authz
+    n_sanxuat --&gt; n_middleware
+    n_sanxuat --&gt; n_platform
+    n_sanxuat --&gt; n_vongdoi
+    n_taikhoan --&gt; n_apierr
+    n_taikhoan --&gt; n_authz
+    n_taikhoan --&gt; n_dinhdanh
+    n_taikhoan --&gt; n_middleware
+    n_taikhoan --&gt; n_nguoi
+    n_taikhoan --&gt; n_vongdoi
+    n_tongket --&gt; n_apierr
+    n_tongket --&gt; n_authz
+    n_tongket --&gt; n_ket
+    n_tongket --&gt; n_middleware
+    n_tongket --&gt; n_nguyenlieu
+    n_tongquan --&gt; n_apierr
+    n_tongquan --&gt; n_authz
+    n_tongquan --&gt; n_middleware
+    n_tongquan --&gt; n_ngayban
+    n_tongquan --&gt; n_nguyenlieu
+    n_tongquan --&gt; n_phien
+    n_tongquan --&gt; n_platform
+    n_tongquan --&gt; n_sanxuat
+    n_tongquan --&gt; n_vongdoi
+    n_tratruoc --&gt; n_apierr
+    n_tratruoc --&gt; n_authz
+    n_tratruoc --&gt; n_middleware
+    n_tratruoc --&gt; n_ngayban
+    n_troly --&gt; n_apierr
+    n_troly --&gt; n_authz
+    n_troly --&gt; n_daotao
+    n_troly --&gt; n_gia
+    n_troly --&gt; n_giaoviec
+    n_troly --&gt; n_middleware
+    n_troly --&gt; n_nguyenlieu
+    n_troly --&gt; n_sanxuat
+    n_troly --&gt; n_tongquan
+    n_vongdoi --&gt; n_apierr
+    n_vongdoi --&gt; n_authz
+    n_yeuthich --&gt; n_apierr
+    n_yeuthich --&gt; n_authz
+    n_yeuthich --&gt; n_gia
+</code></pre></details></figure>
+<h3 id="bai-02-muc-7">Chạy trên máy phát triển</h3>
+<p>Chuẩn bị Docker đang chạy; bản Go cần dùng được ghim ở <a href="../../product/2-db/10-quy-uoc-code.md">QC-11</a>. Chạy tại gốc repo, theo các target có thật trong <a href="../../../Makefile">Makefile</a>:</p>
+<pre><code class="language-bash">make setup
+make be
+</code></pre>
+<p>Lệnh đầu bật database, áp migration và nạp mồi nếu database chưa có người. Lệnh sau chạy server và giữ terminal đang mở. Muốn cả FE, chuẩn bị phụ thuộc FE theo <a href="../../command/make.md">hướng dẫn lệnh</a>, rồi dùng <code>make dev</code>. Muốn mở SQL để đọc, dùng <code>make psql</code>; xem trạng thái container bằng <code>make status</code>. Hướng dẫn DB đầy đủ ở <a href="../../guideline/chay-database-tren-may.md">chạy database trên máy</a>.</p>
+<p><a href="../../../be/cmd/server/main.go">main.go</a> đọc <code>BANHCUON_DATABASE_URL</code>, <code>BANHCUON_SHOP_TZ</code>, <code>BANHCUON_ORIGIN</code> và <code>BANHCUON_FILE_DIR</code>. Makefile cấp cấu hình dev; gọi trực tiếp chương trình Go thì phải cấp chúng. <code>BANHCUON_ORIGIN</code> là nguồn của FE để middleware kiểm yêu cầu ghi; thư mục tệp phải có để lưu ảnh và hướng dẫn.</p>
+<p>Makefile hiện bật <code>BANHCUON_DEV_BO_GIO_BAN</code> cho máy dev. Muốn kiểm đường giờ bán bình thường, chạy <code>make be BANHCUON_DEV_BO_GIO_BAN=0</code>. Đọc <a href="../../../be/cmd/server/main.go">docBoGioBan trong main.go</a> và <a href="../../../be/internal/don/bo_gio_ban_test.go">test riêng</a>: cờ phát triển có điều kiện cấu hình, không phải thay đổi luật nhận đơn.</p>
+<p>Để sinh query sau khi SQL đổi, vào thư mục <code>be</code> rồi chạy <code>go tool sqlc generate</code>. Không chạy lệnh này khi chỉ đọc bài. Với task code, xem trước diff của file sinh và chạy <a href="../../../scripts/check-sqlcgen.sh">check-sqlcgen</a>. Các lệnh học này không thay quyền của scope.</p>
+<h3 id="bai-02-muc-8">Tự kiểm</h3>
+<ol>
+<li>sqlc và pgx chạy ở hai thời điểm khác nhau thế nào?</li>
+<li>Vì sao repository nhận <code>pgx.Tx</code> thay vì tự mở giao dịch?</li>
+<li>Bạn đọc một method trả <code>(int64, error)</code> thế nào để không bỏ lỗi?</li>
+<li>Vì sao một miền không có <code>handler.go</code> vẫn có thể hoàn chỉnh?</li>
+<li>Cờ bỏ giờ bán của máy dev có nên được dùng làm bằng chứng cho kiểm giờ bán không?</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-03"><div class="source"><a href="03-duong-di-mot-request.md">Mở bài Markdown</a></div>
+<h2 id="bai-03-muc-1">03 — Đường đi của một request</h2>
+<h3 id="bai-03-muc-2">Chọn một việc đủ nhỏ để theo đến cuối</h3>
+<p>Ta lần <code>POST /menu-categories</code>, một endpoint đã có trong <a href="../../product/3-be/openapi.yaml">OpenAPI</a>. Endpoint là cặp phương thức HTTP và đường dẫn: đổi phương thức là đổi thao tác dù đường dẫn giống nhau. Body JSON gửi tên danh mục. Ví dụ dưới dùng tên giả định, không phải dữ liệu mẫu cần thêm vào quán:</p>
+<pre><code class="language-json">{&quot;name&quot;:&quot;Danh mục để học&quot;}
+</code></pre>
+<p>Nguồn hình body và response là <a href="../../../be/internal/danhmuc/handler.go">danhmuc/handler.go</a> và hợp đồng. Muốn thử trên máy dev, đăng nhập bằng luồng có sẵn rồi dùng giao diện hoặc HTTP client giữ cookie. Không chèn thẳng bản ghi để giả làm một request thành công: cách đó bỏ qua các bước mà bài này đang học.</p>
+<h3 id="bai-03-muc-3">Từ socket tới handler</h3>
+<p><a href="../../../be/cmd/server/main.go">main.go</a> đọc cấu hình, mở pool và dựng server. <a href="../../../be/cmd/server/router.go">router.go</a> dùng Gin để lắp middleware và gọi <code>Routes</code> của các miền. Middleware là hàm bao quanh xử lý HTTP, có thể đọc, bổ sung context hoặc kết thúc sớm request. <code>CungNguon</code> kiểm Origin ở những request phù hợp; <code>Realtime</code> gắn nơi nhận thông báo vào context; <code>GanNguoi</code> tìm danh tính từ phiên. Việc gắn danh tính chưa cấp quyền làm nghiệp vụ.</p>
+<p>Trong <a href="../../../be/internal/danhmuc/handler.go">danhmuc/handler.go</a>, <code>Routes</code> nối phương thức và đường dẫn với <code>h.them</code>. Handler dùng <code>docYeuCau</code> để đọc JSON, cắt khoảng trắng và kiểm tên rỗng. Đây là kiểm <strong>hình</strong>: dữ liệu có đọc được không, có trường cần thiết không. Ở endpoint này, kiểm hình chạy trước kiểm quyền, như handler và <a href="../../../be/internal/danhmuc/handler_test.go">test hình danh mục</a> thể hiện. Nguồn quy định thứ tự kiểm phải tra theo từng đường gọi trong <a href="../../product/3-be/01-hop-dong-api.md">hợp đồng API</a> và <a href="../../product/3-be/02-vai-va-quyen.md">vai, quyền</a>, chẳng hạn phần cửa đọc báo nghỉ. <a href="../../product/2-db/10-quy-uoc-code.md">QC-14</a> quy định khuôn handler → service → repository, không quy định thứ tự kiểm hình và quyền. Kiểm hình cũng khác kiểm danh mục có trùng hay không.</p>
+<p>Handler truyền context của request, người gọi và tên đã đọc vào service. <code>gin.Context</code> ở lại tầng HTTP; service nhận <code>context.Context</code>. Hai kiểu này có mục đích khác nhau: kiểu của Gin biết request và response, kiểu chuẩn Go mang huỷ bỏ, thời hạn và dữ liệu ngữ cảnh qua các tầng. Không mang tiện ích ghi JSON xuống repository.</p>
+<h3 id="bai-03-muc-4">Service giữ ranh giới công việc</h3>
+<p><a href="../../../be/internal/danhmuc/service.go">Dòng khai cửa và method Them</a> cho biết cửa <code>danhmuc/them</code> dùng <code>authz.NeedOwner</code>. <code>Service.Them</code> gọi <code>authz.Run</code>; hàm này đi tới <code>postgres.InTx</code>, kiểm quyền trong giao dịch rồi chạy callback. Callback tạo repository với chính <code>pgx.Tx</code> đó, gọi <code>r.them</code> để thêm và <code>r.docDanhMuc</code> để đọc kết quả. Đây là hai câu SQL trong một giao dịch, không phải hai lần mở kết nối độc lập.</p>
+<p>Giao dịch là nhóm thao tác cùng được chấp nhận khi commit hoặc cùng bị lùi khi rollback. Ở <a href="../../../be/internal/platform/postgres/postgres.go">postgres.go</a>, <code>InTx</code> mở giao dịch, đặt đường rollback bằng <code>defer</code>, gọi callback rồi commit. Lỗi trong callback hay ở chính commit đều trả về bên gọi. Khi có bộ phát thông báo và context ghi, thông báo được phát <strong>sau</strong> commit thành công. Người đọc tín hiệu vì thế có thể tải dữ liệu đã được chốt.</p>
+<p>Repository không tự biết HTTP hay quyền chủ quán. <a href="../../../be/internal/danhmuc/repository.go">repository.go</a> gọi hàm sqlc đã sinh với transaction nhận từ service. <a href="../../../be/internal/danhmuc/sql/them/them.sql">SQL thêm</a> dùng tham số <code>$1</code> và <code>RETURNING id</code>. PostgreSQL kiểm ràng buộc, trả ID; query đọc tiếp dựng dữ liệu response. Tham số hoá tránh biến tên do người dùng gửi thành một phần cú pháp SQL.</p>
+<h3 id="bai-03-muc-5">S4 — Request ghi và hai nhánh kết thúc</h3>
+<p>Nhánh thành công dưới đây trả HTTP 201. Nhánh trùng tên đi từ PostgreSQL tới bộ dịch lỗi và trả HTTP 409. Tên ràng buộc lấy từ <a href="../../../db/migrations/">migration danh mục</a>, ánh xạ lấy từ <a href="../../../be/internal/apierr/apierr.go">apierr</a> và OpenAPI; bài 04 sẽ lần riêng chỗ dịch.</p>
+<figure id="so-do-04-request-ghi"><figcaption>S4 — Request ghi và hai nhánh kết thúc</figcaption><div class="diagram"><img src="so-do/04-request-ghi.svg" alt="S4 — Request ghi và hai nhánh kết thúc" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">sequenceDiagram
+    participant C as HTTP client
+    participant R as cmd/server và Routes
+    participant M as Middleware
+    participant H as Handler
+    participant S as Service
+    participant A as authz
+    participant P as postgres.InTx
+    participant Q as Repository và sqlc
+    participant D as PostgreSQL
+    participant E as apierr
+    C-&gt;&gt;R: POST /menu-categories
+    R-&gt;&gt;M: Chạy chuỗi middleware
+    M-&gt;&gt;H: Danh tính trong context
+    H-&gt;&gt;H: docYeuCau kiểm JSON
+    H-&gt;&gt;S: Them
+    S-&gt;&gt;A: Run với NeedOwner
+    A-&gt;&gt;P: Mở ranh giới giao dịch
+    P-&gt;&gt;D: BEGIN
+    A-&gt;&gt;D: Kiểm người và quyền chủ quán
+    A-&gt;&gt;S: Chạy callback khi được phép
+    S-&gt;&gt;Q: them
+    Q-&gt;&gt;D: INSERT menu_category RETURNING id
+    alt Thêm được danh mục
+        D--&gt;&gt;Q: id
+        S-&gt;&gt;Q: docDanhMuc
+        Q-&gt;&gt;D: Đọc danh mục vừa thêm
+        P-&gt;&gt;D: COMMIT
+        S--&gt;&gt;H: DanhMuc
+        H--&gt;&gt;C: HTTP 201 và JSON
+    else Trùng tên đang dùng
+        D--&gt;&gt;Q: menu_category_active_name_key
+        Q--&gt;&gt;S: error
+        P-&gt;&gt;D: ROLLBACK
+        S--&gt;&gt;H: error
+        H-&gt;&gt;E: WriteError
+        E--&gt;&gt;C: HTTP 409 và menu_category_name_taken
+    end
+</code></pre></details></figure>
+<p>Sơ đồ rút gọn callback: <code>authz</code> thực hiện kiểm bên trong callback của <code>InTx</code>, rồi gọi phần công việc service đã truyền. Xem <a href="../../../be/internal/authz/authz.go">authz.go</a> để tránh hiểu rằng service tự chạy trước khi được cấp quyền. Nếu kiểm hình thất bại, handler trả lỗi sớm, chưa đi tới <code>BEGIN</code>. Nếu kiểm quyền thất bại, giao dịch đã mở sẽ rollback. Nếu ràng buộc hoãn kiểm thất bại lúc <code>COMMIT</code>, lỗi vẫn đi về handler, không được trả thành công trước.</p>
+<h3 id="bai-03-muc-6">Khi gỡ lỗi, lần theo dữ liệu nào</h3>
+<p>Bắt đầu ở cặp method + path trong hợp đồng, tìm <code>Routes</code>, tìm hàm handler, tìm method service và <code>authz.Door</code>. Sau đó mở repository, SQL nguồn, cuối cùng migration chứa bảng hoặc tên từ chối. File sqlc sinh giúp xác nhận kiểu Go nhưng không phải nơi sửa câu SQL. Test HTTP cho biết body và mã phản hồi; test service cho biết trạng thái database sau cả thành công lẫn thất bại. Ví dụ gần nhất là <a href="../../../be/internal/danhmuc/handler_test.go">handler_test.go</a> và <a href="../../../be/internal/danhmuc/danhmuc_test.go">danhmuc_test.go</a>.</p>
+<p>Đừng suy ra mọi lỗi HTTP đều đồng nghĩa toàn hệ thống không ghi gì: luồng ngừng nhận đơn có phần ghi dấu mất khả năng theo dõi bằng một giao dịch riêng sau khi giao dịch đặt đơn bị lùi. Đọc <a href="../../../be/internal/don/service.go">don/service.go</a> và <a href="../../../be/internal/nhandon/service.go">nhandon/service.go</a> khi gỡ trường hợp ấy. Phạm vi rollback là giao dịch cụ thể.</p>
+<h3 id="bai-03-muc-7">Tự kiểm</h3>
+<ol>
+<li>Tại sao đọc danh mục vừa thêm dùng cùng <code>pgx.Tx</code> với câu thêm?</li>
+<li>Lỗi commit có được đổi thành HTTP 201 vì callback đã chạy hết không? Tìm dòng trả lỗi trong <code>InTx</code>.</li>
+<li><code>GanNguoi</code> và <code>authz.Run</code> mỗi nơi quyết định điều gì?</li>
+<li>Muốn đổi câu SQL thêm danh mục, bạn sửa file nào và sinh lại phần nào?</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-04"><div class="source"><a href="04-hop-dong-api-va-loi.md">Mở bài Markdown</a></div>
+<h2 id="bai-04-muc-1">04 — Hợp đồng API và lỗi</h2>
+<h3 id="bai-04-muc-2">Hợp đồng là lời hẹn giữa FE và BE</h3>
+<p><a href="../../product/3-be/openapi.yaml">openapi.yaml</a> sở hữu đường dẫn, phương thức, hình request và response, mã lỗi và mã HTTP. Một endpoint chạy được trong Gin chưa đủ để thành endpoint hợp lệ của dự án. Khi đọc hợp đồng, mở mục đường dẫn trước, theo <code>$ref</code> tới schema dùng chung, rồi xem các response và lớp bảo vệ. <code>$ref</code> là tham chiếu tới một định nghĩa khác, giúp nhiều endpoint dùng cùng một hình dữ liệu.</p>
+<p>Chẳng hạn <code>POST /menu-categories</code> nối với <a href="../../../be/internal/danhmuc/handler.go">handler danh mục</a>. Hãy so tên trường JSON và trạng thái thành công trong cả hai nguồn. Đừng suy từ tên Go rằng JSON phải viết giống Go: tag trên struct quyết định tên trường. Kiểu số tiền dùng trong hợp đồng là <code>MoneyVnd</code>; đọc schema để biết miền giá trị, không dùng số thực rồi làm tròn tuỳ ý. Mốc thời gian có offset và ngày bán là hai khái niệm khác nhau, có nguồn riêng ở <a href="../../product/1-system-design/02-thoi-gian-ngay-ban.md">thiết kế thời gian</a>.</p>
+<p>Quy tắc xử lý lệch nguồn là <strong>hợp đồng thắng code; migration thắng hợp đồng về tên ràng buộc</strong>. Nguồn quyết định là ADR-084 trong <a href="../../decisions.md">sổ quyết định</a>, cùng <a href="../../product/3-be/">quy ước lỗi BE</a>. Nếu migration có tên từ chối khác, sửa ánh xạ và hợp đồng theo quy trình được giao; không sửa migration đã commit chỉ để tên trông đẹp hơn.</p>
+<h3 id="bai-04-muc-3">Lỗi có hình nhỏ và ổn định</h3>
+<p><a href="../../../be/internal/apierr/apierr.go">apierr.Error</a> biểu diễn mã công khai và trường liên quan. Hình dưới là ví dụ lỗi kiểm tên trong <a href="../../../be/internal/danhmuc/handler.go">handler danh mục</a>:</p>
+<pre><code class="language-json">{&quot;code&quot;:&quot;invalid_request&quot;,&quot;field&quot;:&quot;name&quot;}
+</code></pre>
+<p><code>code</code> dùng cho xử lý có điều kiện của FE; <code>field</code> là trường tuỳ chọn để chỉ vị trí nhập. Hình lỗi không phải nơi đưa toàn bộ câu SQL, tên bảng hay thông báo nội bộ tới người dùng. FE chọn câu chữ hiển thị từ mã, còn log phía server giúp người phát triển điều tra. Trả đúng JSON nhưng sai mã HTTP vẫn là lệch hợp đồng.</p>
+<p>Ở <a href="../../../be/internal/apierr/http.go">http.go</a>, <code>WriteError</code> dùng <code>errors.As</code> để nhận lỗi API đã được service chủ động tạo. Nếu chưa phải lỗi đó, nó gọi <code>FromDB</code>. Hàm này nhận diện <code>pgconn.PgError</code>, lấy <code>ConstraintName</code> và tra bảng. <code>Status</code> quyết định mã HTTP của lỗi API. Một lỗi không được nhận diện đi về <code>internal_error</code>, HTTP 500; đây là dấu phải điều tra, không phải lời khuyên biến mọi lỗi thành cùng một mã dễ đoán.</p>
+<h3 id="bai-04-muc-4">S6 — Từ tên từ chối tới mã HTTP</h3>
+<p>Những hàng sau là ví dụ <strong>đối chiếu</strong>, không phải bản sao đầy đủ bảng ánh xạ. Danh sách đầy đủ thuộc <code>x-constraint-errors</code>, <code>ErrorCode</code> và <code>x-http-status</code> trong <a href="../../product/3-be/openapi.yaml">OpenAPI</a>; thực thi ở <a href="../../../be/internal/apierr/apierr.go">apierr.go</a>.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Nguồn lỗi cụ thể</th><th scope="col">Mã API</th><th scope="col">HTTP</th></tr></thead><tbody>
+<tr><td>Kiểm hình body tại handler</td><td><code>invalid_request</code></td><td>400</td></tr>
+<tr><td>Chưa có danh tính cần thiết tại authz</td><td><code>unauthenticated</code></td><td>401</td></tr>
+<tr><td>Kiểm quyền chủ quán tại authz</td><td><code>owner_only</code></td><td>403</td></tr>
+<tr><td><code>menu_category_active_name_key</code></td><td><code>menu_category_name_taken</code></td><td>409</td></tr>
+<tr><td><code>bill_parts_equal_due_check</code></td><td><code>payment_parts_mismatch</code></td><td>422</td></tr>
+<tr><td><code>bill_debtor_iff_debt_check</code></td><td><code>debtor_name_mismatch</code></td><td>422</td></tr>
+<tr><td>Lỗi không có ánh xạ công khai</td><td><code>internal_error</code></td><td>500</td></tr>
+</tbody></table></div>
+<figure id="so-do-06-dich-loi"><figcaption>S6 — Từ tên từ chối tới mã HTTP</figcaption><div class="diagram"><img src="so-do/06-dich-loi.svg" alt="S6 — Từ tên từ chối tới mã HTTP" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TD
+    H[&quot;Handler hoặc service tạo apierr.Error&quot;] --&gt; W[&quot;WriteError nhận lỗi API&quot;]
+    D[&quot;PostgreSQL trả pgconn.PgError&quot;] --&gt; F[&quot;FromDB đọc ConstraintName&quot;]
+    F --&gt; N[&quot;menu_category_active_name_key&quot;]
+    N --&gt; C[&quot;menu_category_name_taken&quot;]
+    C --&gt; S[&quot;Status tra mã HTTP 409&quot;]
+    W --&gt; T[&quot;Status tra mã theo ErrorCode&quot;]
+    F --&gt; U[&quot;Tên chưa có ánh xạ công khai&quot;]
+    U --&gt; I[&quot;internal_error và HTTP 500&quot;]
+    S --&gt; J[&quot;JSON có code và field nếu có&quot;]
+    T --&gt; J
+    I --&gt; J
+    O[&quot;openapi.yaml: x-constraint-errors và x-http-status&quot;] -.-&gt; F
+    O -.-&gt; T
+    M[&quot;Migration sở hữu tên từ chối&quot;] -.-&gt; N
+</code></pre></details></figure>
+<p>Ràng buộc có thể là constraint của bảng hoặc trigger chủ động từ chối. Tên từ chối vì vậy cần được đặt và kiểm như một giao diện nội bộ giữa PostgreSQL và Go. <a href="../../../be/internal/apierr/apierr_test.go">apierr_test.go</a> chứa <code>TestQC10_LoiTuChoiTriggerMangTen</code> và <code>TestQC10_MoiTenTuChoiCoDongTrongHopDong</code>: mở test để thấy lỗi thực từ database được đối chiếu, không chỉ so hai chuỗi trong Go. Quy ước tương ứng là <a href="../../product/2-db/10-quy-uoc-code.md">QC-10</a>.</p>
+<h3 id="bai-04-muc-5">Gate 1g biết gì và không biết gì</h3>
+<p><a href="../../../scripts/check-api-contract.sh">check-api-contract.sh</a> đối chiếu route, mã lỗi, trạng thái HTTP, tên từ chối và cửa ghi với các nguồn khai báo. Nó còn kiểm version khi hợp đồng đổi so với nền kiểm của script. Xem header và lệnh trong file để biết phạm vi thực tế trước khi diễn giải chữ PASS. Nó không chứng minh mọi trường của mọi response struct Go khớp schema, cũng không thay test request thật.</p>
+<p>Ví dụ thêm một nhánh lỗi mới vào service cần kiểm ba chỗ: mã công khai có trong hợp đồng, HTTP có ánh xạ, endpoint có mô tả response phù hợp. Nếu xuất phát từ constraint mới, còn có tên migration và ánh xạ từ tên đó. Thay một chuỗi trong <code>apierr</code> để gate xanh mà không kiểm tình huống phát sinh lỗi sẽ để lại một lỗ hổng kiểm thử.</p>
+<h3 id="bai-04-muc-6">Thay hợp đồng trong một việc được giao</h3>
+<p>Đọc quy trình version ở <a href="../../product/3-be/">tài liệu BE</a> trước khi sửa: thay mô tả, mở rộng tương thích và thay đổi phá tương thích không cùng mức version. Cập nhật hợp đồng trong scope được giao, đồng bộ bên dùng API theo kế hoạch của người quyết định, rồi sửa code và test. Nếu scope chỉ có tài liệu học như T-385, phát hiện lệch thì báo lại, không tự sửa owner.</p>
+<p>Bài 10 sẽ xếp các bước này vào một endpoint hoàn chỉnh. Điều cần nhớ ở đây là version biểu thị thay đổi giao diện, không phải một số tăng cho qua gate. <a href="../../../CLAUDE.md#2-source-of-truth">CLAUDE.md §2</a> chỉ rõ nơi sở hữu fact và cách xử lý khi các bản mô tả lệch nhau.</p>
+<h3 id="bai-04-muc-7">Tự kiểm</h3>
+<ol>
+<li>Vì sao không gửi nguyên <code>PgError.Message</code> cho FE?</li>
+<li>Tên từ chối và mã API có bắt buộc giống nhau không? Lần ví dụ danh mục ở bảng trên.</li>
+<li>Gate 1g xanh có chứng minh tất cả trường JSON đúng không? Bạn cần thêm kiểm nào?</li>
+<li>Nếu code và OpenAPI lệch, bạn mở nguồn nào trước khi quyết định sửa?</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-05"><div class="source"><a href="05-vai-quyen-va-phien.md">Mở bài Markdown</a></div>
+<h2 id="bai-05-muc-1">05 — Vai, quyền và phiên</h2>
+<h3 id="bai-05-muc-2">Danh tính, vai và quyền là ba câu hỏi khác nhau</h3>
+<p>Danh tính trả lời “request này gắn với ai”; vai làm việc giúp chọn màn hình; quyền trả lời “ngay lúc giao dịch chạy, người ấy được làm cửa này không”. Nguồn là <a href="../../product/3-be/02-vai-va-quyen.md">vai và quyền</a>, <a href="../../product/3-be/openapi.yaml">OpenAPI</a>, <a href="../../../be/internal/authz/authz.go">authz.go</a> và <a href="../../../be/internal/taikhoan/">taikhoan</a>. Đừng dùng một chuỗi vai từ FE để bỏ qua kiểm quyền trong BE.</p>
+<p>Ví dụ <code>danhmuc/them</code> khai <code>NeedOwner</code>, còn cửa khác có thể đòi đang đứng quầy. <a href="../../../be/internal/authz/authz.go">authz.go</a> đọc <code>person.is_owner</code> và khoảng thời gian trong <code>counter_duty</code> khi kiểm. Vai tài khoản như <code>quay</code>, <code>trang_banh</code>, <code>gap_banh</code>, <code>canh_don_ban</code> không tự thay thế lần kiểm đó. Chủ quán và người đang đứng quầy cũng không phải hai tên của cùng một quyền. Các test <a href="../../../be/internal/authz/authz_test.go">authz_test.go</a> minh hoạ sự khác biệt bằng người thật trong database kiểm.</p>
+<p>Ma trận <strong>cửa × lớp</strong> ở <a href="../../product/3-be/02-vai-va-quyen.md">tài liệu quyền</a> là chỗ tra khi nhận việc. Code biểu diễn một dòng bằng <code>authz.Door{Code, Need}</code>. <code>Code</code> nối với tên cửa trong SQL và tài liệu; <code>Need</code> chọn lớp kiểm. Các giá trị có thể gặp là <code>NeedPublic</code>, <code>NeedCustomer</code>, <code>NeedCounter</code>, <code>NeedOwner</code>, <code>NeedCounterOrOwner</code>, <code>NeedCounterOrCustomer</code>, <code>NeedPerson</code>, <code>NeedCallingDoor</code>; tra khai báo để hiểu chính xác từng lớp, không suy quyền chỉ từ tên tiếng Anh.</p>
+<h3 id="bai-05-muc-3">Phiên nhân viên đi từ cookie tới database</h3>
+<p>HTTP không tự nhớ request trước. Cookie là giá trị trình duyệt gửi lại theo thuộc tính server đặt; session là bản ghi phía server để đối chiếu giá trị đó. <a href="../../../be/internal/taikhoan/handler.go">taikhoan/handler.go</a> nhận <code>POST /sessions</code> với <code>identifier</code>, mật khẩu và lựa chọn <code>tai_quay</code>. <a href="../../../be/internal/taikhoan/service.go">service.go</a> chuẩn hoá định danh, kiểm tài khoản và mật khẩu, rồi tạo phiên; <a href="../../../be/internal/taikhoan/">mật khẩu</a> dùng Argon2id, không lưu mật khẩu rõ.</p>
+<p>Cookie nhân viên tên <code>banhcuon_phien</code>; token ngẫu nhiên được băm SHA-256 trước khi lưu để tra phiên trong <code>login_session</code>. Thuộc tính <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code> được đặt ở handler. <code>HttpOnly</code> ngăn JavaScript trang đọc cookie; <code>Secure</code> giới hạn gửi theo cơ chế kết nối an toàn của trình duyệt; <code>SameSite</code> giới hạn tình huống gửi từ site khác. Chúng không thay kiểm quyền ở service. Đọc <a href="../../../be/internal/middleware/">CungNguon</a> để thấy lớp kiểm Origin bổ sung: request thiếu Origin không bị hàm này từ chối chỉ vì thiếu header.</p>
+<p><code>NewAuthenticator</code> được lắp ở <a href="../../../be/cmd/server/main.go">main.go</a>; <code>GanNguoi</code> gọi nó để gắn người vào context. Ở bước sau, <code>authz.Run</code> mở giao dịch và kiểm người, quyền chủ quán hoặc ca quầy theo cửa. Không diễn đạt bước này thành “mọi cửa đều tra lại login_session trong giao dịch”: đó không phải đường code chung. Các luồng quản lý tài khoản còn có kiểm phiên riêng, cần đọc đúng method đang sửa.</p>
+<h3 id="bai-05-muc-4">S5 — Đăng nhập và dùng một cửa được bảo vệ</h3>
+<figure id="so-do-05-phien-quyen"><figcaption>S5 — Đăng nhập và dùng một cửa được bảo vệ</figcaption><div class="diagram"><img src="so-do/05-phien-quyen.svg" alt="S5 — Đăng nhập và dùng một cửa được bảo vệ" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">sequenceDiagram
+    participant B as Trình duyệt
+    participant H as taikhoan handler
+    participant S as taikhoan service
+    participant D as PostgreSQL
+    participant M as GanNguoi
+    participant A as authz
+    participant W as Service của cửa
+    B-&gt;&gt;H: POST /sessions
+    H-&gt;&gt;S: identifier, mật khẩu, tai_quay
+    S-&gt;&gt;D: Đọc tài khoản và kiểm mật khẩu
+    S-&gt;&gt;D: Tạo login_session trong giao dịch
+    D--&gt;&gt;S: COMMIT thành công
+    H--&gt;&gt;B: Set-Cookie banhcuon_phien
+    B-&gt;&gt;M: Request sau có cookie
+    M-&gt;&gt;D: Tra token băm và phiên
+    M-&gt;&gt;W: Người gọi trong context
+    W-&gt;&gt;A: Run hoặc RunAs với Door
+    A-&gt;&gt;D: BEGIN và kiểm lớp quyền
+    alt Được phép
+        A-&gt;&gt;W: Callback dùng cùng transaction
+        W-&gt;&gt;D: SQL của cửa
+        A-&gt;&gt;D: COMMIT
+        W--&gt;&gt;B: Response thành công qua handler
+    else Không được phép
+        A-&gt;&gt;D: ROLLBACK
+        W--&gt;&gt;B: Handler dùng apierr trả lỗi
+    end
+</code></pre></details></figure>
+<p>Nguồn trình tự là <a href="../../../be/internal/taikhoan/handler.go">handler</a>, <a href="../../../be/internal/taikhoan/service.go">service</a>, <a href="../../../be/internal/middleware/">middleware</a> và <a href="../../../be/internal/authz/authz.go">authz</a>. Sơ đồ lược phần kiểm hình trước service. Đăng xuất dùng <code>POST /sessions/current/end</code>; quản lý tài khoản còn có duyệt, từ chối, khoá và mở khoá. Các trạng thái tài khoản trong code là <code>cho_duyet</code>, <code>hoat_dong</code>, <code>khoa</code>, <code>tu_choi</code>; bài này không vẽ đồ thị chuyển trạng thái vì mỗi cửa còn điều kiện riêng, xem test của <a href="../../../be/internal/taikhoan/">taikhoan</a>.</p>
+<h3 id="bai-05-muc-5">Khách, Google và QR là các lối vào khác</h3>
+<p>Khách có <code>customer_account</code>, <code>customer_session</code> và cookie <code>banhcuon_khach</code>, tách khỏi tài khoản nhân viên. <a href="../../../be/internal/khach/handler.go">khach/handler.go</a> có <code>POST /customer-sessions</code> và <code>POST /customer-sessions/google</code>. <a href="../../../be/internal/google/">google</a> xác minh chữ ký và các claim của ID token; service khách gọi bộ xác minh trước phần ghi database. Có token từ Google chưa đồng nghĩa có quyền chủ quán hay đứng quầy. Không có endpoint đăng nhập nhân viên bằng Google trong nhóm route ấy.</p>
+<p>Khi một cửa cần khách đã đăng nhập, <a href="../../../be/internal/authz/khach.go">CustomerSession</a> đối chiếu token, thời hạn, dấu kết thúc phiên và khoá tài khoản khách trong giao dịch. Khi khách đặt qua QR, <a href="../../../be/internal/authz/qr.go">CurrentTable</a> nối mã còn hiệu lực với bàn. Khi khách đặt online, <code>Caller.Online</code> mô tả đường gọi riêng. <code>Caller</code> và <code>Granted</code> là dữ liệu nội bộ authz, không phải body cho FE tự khai quyền.</p>
+<p>Cửa <code>NeedCallingDoor</code> dành cho lời gọi bên trong một cửa khác. <code>RunAs</code> không cho dùng nó như cách tự mở một request độc lập. Ví dụ một thao tác tiền dùng lại cửa ghi hoá đơn trong transaction đã được cửa ngoài cấp quyền. Nhờ vậy quyền được kiểm ở biên đúng, còn các thành phần dùng chung không mở đường vòng công khai.</p>
+<h3 id="bai-05-muc-6">Cách thêm quyền mà không đoán</h3>
+<p>Bắt đầu bằng dòng tương ứng trong ma trận và lớp của endpoint trong OpenAPI. Đối chiếu <code>Door</code> trong service, kiểm caller được lấy từ cookie/context chứ không tin ID gửi trong body, rồi thêm test cả được phép lẫn bị từ chối. Test nên kiểm database không đổi khi cửa chính bị từ chối, như <a href="../../../be/internal/authz/authz_test.go">authz_test.go</a>. Vết truy người và thời điểm của thao tác chạm tiền tra <a href="../../../quality/invariants.md">I-012</a>; bài học chỉ dẫn bạn tới vị trí thi hành, không tự mở rộng ai được làm gì.</p>
+<h3 id="bai-05-muc-7">Tự kiểm</h3>
+<ol>
+<li>Một tài khoản có vai <code>quay</code> đã đủ để qua mọi cửa <code>NeedCounter</code> chưa? Mở truy vấn <code>counter_duty</code> để trả lời.</li>
+<li>Cookie khách và cookie nhân viên có thay thế nhau được không? Tìm hai hằng tên cookie.</li>
+<li>Khi nào dùng <code>RunAs</code> thay cho <code>Run</code>? Lần một request QR.</li>
+<li>Vì sao không cho client gửi <code>Granted</code> để tránh phải kiểm lại quyền?</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-06"><div class="source"><a href="06-cua-ghi-va-giao-dich.md">Mở bài Markdown</a></div>
+<h2 id="bai-06-muc-1">06 — Cửa ghi và giao dịch</h2>
+<h3 id="bai-06-muc-2">Một cửa ghi là một nơi chịu trách nhiệm sửa dữ liệu</h3>
+<p>“Cửa” ở repo không nhất thiết là endpoint HTTP. Nó là phần công việc được đặt tên, có lớp quyền và có vùng SQL ghi rõ ràng. Nguồn thiết kế là ADR-082, ADR-083 và phần triển khai hiện hành ở ADR-093 trong <a href="../../decisions.md">sổ quyết định</a>; quy ước cụ thể ở <a href="../../product/2-db/10-quy-uoc-code.md">QC-13</a>. Hãy mở <a href="../../../scripts/check-write-paths.sh">check-write-paths.sh</a> để thấy máy kiểm gì, thay vì coi đây chỉ là cách đặt tên thư mục.</p>
+<p>Đơn vị phân quyền ghi là <strong>ô</strong>: thêm dòng vào một bảng, hoặc cập nhật một cột của bảng. Vì vậy hai miền cùng nhắc <code>sales_order</code> không tự động vi phạm. Ví dụ <a href="../../../be/internal/don/sql/">don/sql</a> chứa cửa thêm lượt gọi, còn <a href="../../../be/internal/vongdoi/sql/">vongdoi/sql</a> chứa cửa đổi trạng thái. Muốn biết ai ghi <code>sales_order.status</code>, lần câu <code>UPDATE</code> và bảng phân công cửa trong <a href="../../product/3-be/02-vai-va-quyen.md">tài liệu quyền</a>, không lấy mọi thao tác về gói <code>don</code> chỉ vì tên bảng là đơn.</p>
+<p>Cửa dùng lại nhận transaction của bên gọi. Một service có thể gọi cửa trạng thái, cửa ghi hoá đơn và cửa dùng tiền trả trước để hoàn tất một công việc. Điều cần giữ là chúng tham gia cùng ranh giới commit. <code>NeedCallingDoor</code> ở <a href="../../../be/internal/authz/authz.go">authz</a> biểu diễn lớp gọi nội bộ; nó không tạo thêm endpoint cho FE.</p>
+<h3 id="bai-06-muc-3">Giao dịch giải quyết điều gì</h3>
+<p>Tưởng tượng request A thêm danh mục rồi đọc nó. Nếu câu thêm thành công nhưng câu đọc lỗi, trả thành công cho client sẽ làm câu trả lời và việc đã làm không còn đi cùng nhau. <a href="../../../be/internal/platform/postgres/postgres.go">InTx</a> gom toàn bộ callback thành một đơn vị. <code>BEGIN</code> bắt đầu; <code>COMMIT</code> chấp nhận; <code>ROLLBACK</code> lùi những thay đổi của giao dịch chưa commit. Lỗi ở commit cũng là lỗi của toàn công việc.</p>
+<p>ACID là bốn thuộc tính thường gặp khi học giao dịch: tính nguyên tử, tính nhất quán theo các ràng buộc đã khai, sự cô lập giữa các giao dịch và tính bền vững sau commit theo cấu hình database. Chúng không tự biết nghiệp vụ quán. Nếu code quên kiểm một điều mà database chưa có constraint, transaction vẫn có thể commit kết quả sai. Đọc bài nền ở <a href="../db/nhap-mon-database.md">nhập môn database</a> cho phần cơ chế sâu hơn; bộ bài này tập trung vào cách repo dùng cơ chế ấy.</p>
+<p>Trong Go, repository nhận <code>pgx.Tx</code>, không nhận pool rồi tự mở transaction con. Query sinh từ sqlc được tạo với transaction đó. Pool dùng để lấy kết nối ở biên ngoài; transaction buộc các câu SQL cùng dùng kết nối và cùng trạng thái chưa commit. Xem mẫu nhỏ <a href="../../../be/internal/danhmuc/repository.go">danhmuc/repository.go</a>, rồi so với việc nhiều cửa ở <a href="../../../be/internal/hoadon/service.go">hoadon/service.go</a>.</p>
+<h3 id="bai-06-muc-4">Khoá để hai người không cùng quyết từ dữ liệu cũ</h3>
+<p><code>FOR UPDATE</code> là khoá dòng khi đọc. Khi một giao dịch đang giữ khoá, giao dịch khác muốn khoá cùng dòng phải đợi hoặc đi theo chế độ xử lý đã chọn. Nó hữu ích khi quyết định ghi phụ thuộc vào giá trị vừa đọc, như trạng thái phiên hoặc việc bếp. Nó không có nghĩa toàn database ngừng hoạt động.</p>
+<p>Đọc <a href="../../../be/internal/don/">don</a> và <a href="../../../be/internal/sanxuat/">sanxuat</a> theo thứ tự lấy khoá: phiên bàn, đơn theo ID, việc bếp theo ID ở các luồng tương ứng. Những luồng sửa mẻ còn lấy khoá mẻ trước phần chuỗi liên quan. Thứ tự nhất quán giảm tình huống hai giao dịch giữ khoá mà bên kia cần. Không thêm một câu khoá mới ở giữa luồng chỉ vì muốn “chắc hơn”; lần các cửa gọi chung và test cạnh tranh trước.</p>
+<p>Khoá tư vấn là khoá dùng một khoá định danh do ứng dụng chọn, thay vì khoá một dòng cụ thể. <a href="../../../be/internal/ngayban/">ngayban</a> dùng khoá theo ngày bán: thao tác ghi và thao tác ký ngày dùng các chế độ tương ứng. Xem <code>Khoa</code>, <code>ChoGhi</code>, <code>DaKy</code> cùng SQL của gói này và <a href="../../../be/internal/ket/service.go">ket/service.go</a>. Mốc thời gian của gói này dẫn ADR-089 điểm 3 trong <a href="../../decisions.md">sổ quyết định</a>; comment của <code>Khoa</code> giải thích việc giữ khoá giữa phép tính két và lần ký. Phép đối soát két tra <a href="../../../quality/invariants.md">I-021</a>, còn nghĩa ngày bán và nguồn thời gian thuộc <a href="../../product/1-system-design/02-thoi-gian-ngay-ban.md">owner thời gian</a>. Đừng tự tạo phép kiểm “ngày đã qua trên máy tôi” để thay cửa ngày bán.</p>
+<h3 id="bai-06-muc-5">Ràng buộc hoãn kiểm và lỗi lúc commit</h3>
+<p>Ràng buộc hoãn kiểm cho phép một trạng thái trung gian trong giao dịch, miễn tới thời điểm kiểm nó hợp lệ. Ví dụ <code>table_session_bill_fkey</code> trong <a href="../../../db/migrations/20260928120000_duong_tien.up.sql">migration đường tiền</a> khai <code>DEFERRABLE INITIALLY DEFERRED</code>. Điều này giúp các bản ghi tham chiếu nhau được hoàn tất trong cùng giao dịch. Nó không cho phép commit một tham chiếu hỏng.</p>
+<p>Vì vậy có hai vị trí nhận lỗi từ database: ngay khi chạy câu SQL và lúc commit. <code>InTx</code> phải trả cả hai. Test chỉ kiểm callback không đủ cho tình huống này. Khi cần hiểu lỗi, dùng tên từ chối thật và <a href="../../../be/internal/apierr/apierr.go">apierr</a> như bài 04, không thay bằng một thông báo chung ở giữa service rồi mất nguyên nhân.</p>
+<h3 id="bai-06-muc-6">Vết sửa và nhập bù nằm cùng đường ghi</h3>
+<p>Trong <a href="../../product/3-be/08-vet-va-nhap-bu.md">vết và nhập bù</a>, vết thao tác chạm tiền dẫn tới <a href="../../../quality/invariants.md">I-012</a>, còn bản trước, bản sau, lý do và người sửa khi cập nhật dẫn tới <a href="../../../quality/invariants.md">I-018</a>. Trong code, <a href="../../../be/internal/vongdoi/">vongdoi.CoVet</a> đặt ngữ cảnh lý do cho phần cập nhật, rồi bỏ ngữ cảnh ấy sau callback. <code>authz</code> gắn người thực hiện bằng cấu hình cục bộ của transaction; trigger tạo <code>record_revision</code>. Vết không phải một câu INSERT rời được thêm sau commit để “ghi log cho đủ”.</p>
+<p>Không giả một người nhân viên cho request khách QR để làm trigger im lỗi. Đọc <a href="../../../be/internal/don/vet_qr_test.go">vet_qr_test.go</a> và <a href="../../../be/internal/don/vet_cua_test.go">vet_cua_test.go</a> để thấy những đường này được kiểm riêng. Vết kỹ thuật, log server và hoá đơn là ba loại dữ liệu phục vụ ba việc khác nhau.</p>
+<p>Nhập bù ở <a href="../../../be/internal/hoadon/nhap_bu.go">hoadon/nhap_bu.go</a> đi qua cửa của ngày bán, tính giá ở mốc đã khai và dùng <a href="../../../be/internal/don/nhap_bu.go">don/nhap_bu.go</a> để ghi dữ liệu đơn tương ứng. Đừng gọi nguyên luồng nhận đơn hiện tại rồi vô tình tạo thêm việc bếp cho một việc đã xảy ra. Bài 08 đặt luồng này cạnh đường tiền để bạn thấy các điểm nối.</p>
+<h3 id="bai-06-muc-7">Gate 1f chặn được gì</h3>
+<p><a href="../../../scripts/check-write-paths.sh">check-write-paths.sh</a> đọc SQL và nguồn Go để kiểm đường ghi, vị trí gọi, các ô do migration giữ và khuôn truy cập đã quy ước. Nó là kiểm tĩnh: có thể chặn SQL ghi đặt sai chỗ nhưng không chứng minh thứ tự khoá không bao giờ kẹt, hay số tiền cộng đúng. Vì vậy cửa mới cần cả kiểm tĩnh lẫn test database thật. Khi gate báo một ô có hai chủ ghi, tìm cửa dùng chung trước; không thêm ngoại lệ để né phân công.</p>
+<h3 id="bai-06-muc-8">Tự kiểm</h3>
+<ol>
+<li>Vì sao “mỗi bảng chỉ một package được đụng tới” không mô tả đúng cửa ghi của repo?</li>
+<li><code>FOR UPDATE</code> và <code>DEFERRABLE INITIALLY DEFERRED</code> giải quyết hai vấn đề nào khác nhau?</li>
+<li>Nếu một cửa con tự dùng pool để commit, điều gì xảy ra khi cửa ngoài lỗi?</li>
+<li>Lần một bản ghi <code>record_revision</code> về trigger, người thực hiện và lý do trong transaction.</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-07"><div class="source"><a href="07-ham-gia.md">Mở bài Markdown</a></div>
+<h2 id="bai-07-muc-1">07 — Hàm giá và bản chụp của đơn</h2>
+<h3 id="bai-07-muc-2">Giá là kết quả của một phép tính có đầu vào rõ ràng</h3>
+<p>Nguồn của phần này là <a href="../../product/3-be/03-ham-gia.md">hàm giá</a>, <a href="../../../be/internal/gia/">gia</a> và các mã <a href="../../../quality/invariants.md">I-009, I-010, I-013, I-034</a> cho bản chụp, tổ hợp lựa chọn, tính lại giá và giá combo. Việc đổi thành phần trong giờ bán được dẫn riêng tới <a href="../../../quality/invariants.md">I-011</a>. Bài không sao chép bảng giá hoặc diễn đạt lại các luật ấy. Mục tiêu là biết đường nào tính giá, dữ liệu nào được giữ và sửa ở đâu khi một ca tính sai.</p>
+<p>Đầu vào không phải chuỗi tên món. Nó mô tả món hoặc combo, số lượng, lựa chọn và thành phần theo schema trong <a href="../../product/3-be/openapi.yaml">OpenAPI</a>. Đầu ra chứa chi tiết và số tiền bằng số nguyên. Hãy mở các kiểu <code>DongYeuCau</code>, <code>KetQua</code> và hàm <code>Tinh</code> trong <a href="../../../be/internal/gia/">gia</a> trước khi đọc nhánh tính. Tên Go là kiểu dùng trong BE; hình JSON bên ngoài vẫn do hợp đồng sở hữu.</p>
+<p><code>Tinh</code> nhận context, đối tượng có khả năng query và danh sách dòng; tham số mốc thời gian tuỳ chọn cho phép dùng đường lịch sử. Đối tượng query có thể là transaction của cửa tạo đơn. Hàm đọc dữ liệu, kiểm lựa chọn, tính kết quả và trả lỗi; nó không tự chèn đơn. Sự tách này cho phép cùng cách tính phục vụ xem giá và chốt đơn, mà việc chốt vẫn do cửa có transaction quyết định.</p>
+<h3 id="bai-07-muc-3">Ba đường chuẩn và những nơi dùng lại</h3>
+<p>Ba đường được mô tả trong <a href="../../product/3-be/03-ham-gia.md">tài liệu hàm giá</a> là báo giá <code>POST /price-quotes</code>, dữ liệu <code>GET /menu</code>, và cửa <code>don/tao_luot_goi</code>. Đường xem giúp FE biết giá hiện tại; đường tạo đơn tính lại trong giao dịch để ghi kết quả của lần đặt. Không tin số tổng FE gửi như kết quả tính đã được BE xác nhận.</p>
+<p>Đây không phải khẳng định chỉ có ba vị trí gọi trong toàn bộ cây code. Bản hiện tại còn dùng lại giá cho nhập bù, kiểm món yêu thích và công cụ của trợ lý. Tìm bằng lệnh sau và đọc ngữ cảnh từng chỗ:</p>
+<pre><code class="language-bash">rg -n &#x27;gia\.Tinh|Tinh\(&#x27; be/internal/gia be/internal/don be/internal/hoadon be/internal/yeuthich be/internal/troly -g &#x27;*.go&#x27; -g &#x27;!**/sqlcgen/**&#x27;
+</code></pre>
+<p><a href="../../../be/internal/yeuthich/">yeuthich</a> kiểm nội dung bằng hàm giá nhưng không biến giá lúc lưu yêu thích thành cam kết cho lần đặt sau. <a href="../../../be/internal/hoadon/nhap_bu.go">hoadon/nhap_bu.go</a> truyền mốc lịch sử. Những cách dùng này vẫn giữ một phần tính trung tâm, tránh viết lại phép cộng ở mỗi handler.</p>
+<figure id="so-do-16-duong-gia"><figcaption>Ba đường chuẩn và những nơi dùng lại</figcaption><div class="diagram"><img src="so-do/16-duong-gia.svg" alt="Ba đường chuẩn và những nơi dùng lại" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+    Q[&quot;POST /price-quotes&quot;] --&gt; G[&quot;gia.Tinh&quot;]
+    M[&quot;GET /menu qua service giá&quot;] --&gt; G
+    O[&quot;don/tao_luot_goi trong giao dịch&quot;] --&gt; G
+    B[&quot;Nhập bù với mốc sold_at&quot;] --&gt; G
+    F[&quot;Yêu thích kiểm nội dung&quot;] --&gt; G
+    G --&gt; D[&quot;Menu, lựa chọn và combo từ database&quot;]
+    G --&gt; H[&quot;Đường lịch sử đọc record_revision khi có mốc&quot;]
+    G --&gt; K[&quot;KetQua hoặc lỗi API&quot;]
+    K --&gt; R[&quot;Báo giá cho người gọi&quot;]
+    K --&gt; S[&quot;Cửa tạo đơn ghi bản chụp&quot;]
+    S --&gt; L[&quot;order_line và các dòng thành phần, lựa chọn&quot;]
+</code></pre></details></figure>
+<p>Nguồn của các cạnh là <a href="../../../be/internal/gia/">gia</a>, <a href="../../../be/internal/don/">don</a>, <a href="../../../be/internal/hoadon/">hoadon</a> và <a href="../../../be/internal/yeuthich/">yeuthich</a>. Nhánh nhận kết quả được chọn bởi bên gọi; yêu thích không ghi đơn chỉ vì dùng cùng hàm.</p>
+<h3 id="bai-07-muc-4">Vì sao phải có bản chụp</h3>
+<p>Bản chụp là dữ liệu được giữ tại lúc thực hiện một công việc, để lần đọc sau không phụ thuộc hoàn toàn vào dữ liệu hiện tại. Trong đơn, lần từ <code>priced_at</code>, <code>unit_price_vnd</code>, <code>line_total_vnd</code> tới <code>order_line</code>, <code>order_line_component</code>, <code>order_line_option</code> ở <a href="../../../be/internal/don/sql/">don/sql</a>. Dữ liệu thành phần còn giúp phía sản xuất biết phải làm gì, không chỉ giúp màn hình hiện số tiền.</p>
+<p>Nếu một màn hình cần số của đơn đã chốt, hãy lần query đọc đơn và các bản chụp đó. Không lấy giá menu hiện tại nhân số lượng rồi coi là tổng của đơn cũ. Cách kiểm điều này nằm ở <a href="../../../be/internal/don/don_test.go">don_test.go</a> và các test giá trong <a href="../../../be/internal/gia/">gia</a>. Quy tắc cụ thể thuộc các invariant được dẫn ở đầu bài.</p>
+<p>Đường lịch sử không phải đặt đồng hồ máy về quá khứ. <a href="../../../be/internal/don/gia_tai_moc_test.go">gia_tai_moc_test.go</a> kiểm đường dùng mốc; phần query giá lịch sử lần <code>record_revision</code> và <code>before_image</code> để tái dựng dữ liệu cần thiết. Khi thêm một yếu tố ảnh hưởng giá, phải xét cả giá hiện tại, bản chụp khi đặt và đường mốc lịch sử. Chỉ sửa một nhánh báo giá có thể bỏ sót hai đường còn lại.</p>
+<h3 id="bai-07-muc-5">Bảng ca kiểm để đọc trước khi sửa</h3>
+<p>Bảng này trỏ tới nguồn ca kiểm, không chép giá quán. Nếu tự ghi số tiền trong bài làm, ghi rõ đó là <strong>số giả định</strong> và đừng dùng nó thay fixture được sinh từ owner.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Điều muốn kiểm</th><th scope="col">Nguồn để lần</th><th scope="col">Điều cần quan sát</th></tr></thead><tbody>
+<tr><td>Món và lựa chọn hợp lệ</td><td><a href="../../../be/internal/gia/gia_test.go">gia_test.go</a></td><td>Chi tiết đầu ra, tổng và lựa chọn đã giải thích được</td></tr>
+<tr><td>Thiếu, sai hoặc ẩn lựa chọn</td><td><a href="../../../be/internal/gia/gia_test.go">gia_test.go</a></td><td>Mã lỗi cụ thể, không âm thầm đoán lựa chọn</td></tr>
+<tr><td>Combo và phân bổ thành phần</td><td><a href="../../../be/internal/gia/combo_test.go">combo_test.go</a></td><td>Dòng combo và thành phần được tính cùng một đường</td></tr>
+<tr><td>Đặt xong rồi dữ liệu menu đổi</td><td><a href="../../../be/internal/don/don_test.go">don_test.go</a></td><td>Lần đọc đơn dùng bản chụp đã lưu</td></tr>
+<tr><td>Tính tại một mốc lịch sử</td><td><a href="../../../be/internal/don/gia_tai_moc_test.go">gia_tai_moc_test.go</a></td><td>Giá theo mốc và ảnh trước lần sửa</td></tr>
+<tr><td>Ghi đơn combo</td><td><a href="../../../be/internal/don/combo_test.go">combo_test.go</a></td><td>Bản chụp thành phần đi cùng lần tạo đơn</td></tr>
+</tbody></table></div>
+<p>Lệnh <code>perl db/seed/seed.pl --price-cases-tsv</code> là một nguồn ca giá từ owner tại lúc chạy; xem <a href="../../../db/seed/seed.pl">seed.pl</a>. Không chép output của nó vào tài liệu học làm bảng giá thứ hai. Khi đọc lỗi như <code>menu_item_not_found</code>, <code>menu_option_hidden</code>, <code>option_combination_invalid</code> hoặc <code>combo_portions_mismatch</code>, tra trạng thái HTTP ở <a href="../../product/3-be/openapi.yaml">OpenAPI</a> và nơi tạo lỗi trong <a href="../../../be/internal/gia/">gia</a>.</p>
+<h3 id="bai-07-muc-6">Tự kiểm</h3>
+<ol>
+<li>Báo giá thành công có đồng nghĩa đơn đã được ghi chưa?</li>
+<li>Vì sao cửa tạo đơn truyền transaction vào hàm tính thay vì dùng một kết quả cũ ở FE?</li>
+<li>Một món yêu thích có giữ giá để đặt tháng sau không? Lần SQL lưu của gói ấy.</li>
+<li>Thêm yếu tố ảnh hưởng giá cần đọc những test nào ngoài test báo giá?</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-08"><div class="source"><a href="08-cac-mien-nghiep-vu.md">Mở bài Markdown</a></div>
+<h2 id="bai-08-muc-1">08 — Các miền nghiệp vụ và cách chúng nối nhau</h2>
+<h3 id="bai-08-muc-2">Đọc bản đồ trước khi đọc từng gói</h3>
+<p>Một miền gom công việc có ý nghĩa gần nhau, nhưng một hành trình của người dùng thường qua nhiều miền. Đơn đi qua giá, sản xuất, vòng đời và tiền; báo cáo đọc lại dữ liệu của các miền ấy. Không nối các service bằng nhiều request HTTP nội bộ: code gọi cửa dùng chung với transaction khi cần cùng commit. <a href="../../../be/cmd/server/router.go">router.go</a> cho biết miền nào có lối HTTP; đồ thị import S3 cho biết miền nào dùng miền nào.</p>
+<p>Bài này giữ một file để người mới tìm được mọi thư mục trực tiếp trong <code>be/internal/</code> ở cùng chỗ. Trước hết là các luồng lớn và hai vòng đời; sau đó là danh bạ đủ 35 thư mục. Các bảng route được đối chiếu với <a href="../../product/3-be/openapi.yaml">OpenAPI</a>, không lấy từ đề xuất <a href="../be_feature/">be_feature</a>. Tên tham số trong bảng dùng hình hợp đồng với dấu ngoặc nhọn; Gin dùng dấu hai chấm ở đăng ký route.</p>
+<h3 id="bai-08-muc-3">S7 — Miền, endpoint và nhóm bảng</h3>
+<p>Sơ đồ là bản đồ rút gọn; danh bạ phía sau liệt kê mọi route của từng miền. Cạnh tới bảng chỉ nói miền làm việc với dữ liệu ấy, không trao quyền ghi mọi cột. Phân công ghi vẫn thuộc nguồn ở bài 06.</p>
+<figure id="so-do-07-ban-do-mien"><figcaption>S7 — Miền, endpoint và nhóm bảng</figcaption><div class="diagram"><img src="so-do/07-ban-do-mien.svg" alt="S7 — Miền, endpoint và nhóm bảng" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+    E1[&quot;Nhóm API đặt đơn và phiên bàn&quot;] --&gt; D1[&quot;don, ban, phien, qr&quot;]
+    D1 --&gt; T1[&quot;sales_order, order_line, table_session, dining_table, qr_code&quot;]
+    E2[&quot;Nhóm API menu, giá, danh mục, combo&quot;] --&gt; D2[&quot;gia, menu, danhmuc, combo&quot;]
+    D2 --&gt; T2[&quot;menu_item, menu_option, menu_category, menu_combo&quot;]
+    E3[&quot;Nhóm API mẻ và việc bếp&quot;] --&gt; D3[&quot;sanxuat, vongdoi&quot;]
+    D3 --&gt; T3[&quot;station_job, production_batch, station_job_transfer&quot;]
+    E4[&quot;Nhóm API thu, hoàn, nhập bù, kết và tổng kết&quot;] --&gt; D4[&quot;hoadon, tratruoc, ket, tongket&quot;]
+    D4 --&gt; T4[&quot;bill, prepayment, debt_collection, refund, reconciled_day&quot;]
+    E5[&quot;Nhóm API admin và công việc&quot;] --&gt; D5[&quot;nguyenlieu, khoanchi, giaoviec, daotao, baonghi, nguoi&quot;]
+    D5 --&gt; T5[&quot;supply_item, expense, assigned_task, training_record, leave_notice, person&quot;]
+    E6[&quot;Nhóm API tài khoản và khách&quot;] --&gt; D6[&quot;taikhoan, khach, yeuthich&quot;]
+    D6 --&gt; T6[&quot;account, login_session, customer_account, customer_session, customer_favourite_line&quot;]
+    E7[&quot;Nhóm API quan sát, hộp tin và trợ lý&quot;] --&gt; D7[&quot;nhandon, tongquan, hoptin, troly&quot;]
+    D7 --&gt; T7[&quot;shop_blind_spell, station_message, model_call, workers_present_declaration&quot;]
+    D1 --&gt; V[&quot;vongdoi và ngayban dùng lại trong transaction&quot;]
+    D3 --&gt; V
+    D4 --&gt; V
+</code></pre></details></figure>
+<h3 id="bai-08-muc-4">S8a — Tại bàn: từ QR tới đóng phiên</h3>
+<p>Lần <a href="../../product/3-be/04-luong-tai-ban.md">luồng tại bàn</a>, <a href="../../../be/internal/don/service.go">don/service.go</a>, <a href="../../../be/internal/phien/service.go">phien/service.go</a> và <a href="../../../be/internal/hoadon/service.go">hoadon/service.go</a>. Một lần khách gửi có thể chứa nhiều dòng, một phiên bàn có thể có nhiều lần gọi. <code>submission_code</code> giúp nhận ra lần gửi lại; code đối chiếu cả nội dung trước khi trả đơn cũ. Đừng hiểu nó thành quyền ghi đè đơn cũ.</p>
+<figure id="so-do-08-tai-ban"><figcaption>S8a — Tại bàn: từ QR tới đóng phiên</figcaption><div class="diagram"><img src="so-do/08-tai-ban.svg" alt="S8a — Tại bàn: từ QR tới đóng phiên" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">sequenceDiagram
+    participant K as Khách QR
+    participant Q as Quầy
+    participant D as don
+    participant G as gia
+    participant B as PostgreSQL
+    participant S as sanxuat
+    participant P as phien
+    participant H as hoadon
+    K-&gt;&gt;D: Gửi đơn qua mã QR
+    D-&gt;&gt;B: BEGIN, kiểm mã hiện hành và lần gửi lại
+    D-&gt;&gt;B: Khoá hoặc tạo phiên phù hợp
+    D-&gt;&gt;G: Tinh trong transaction
+    D-&gt;&gt;B: Ghi đơn pending_confirmation và bản chụp
+    D-&gt;&gt;B: COMMIT
+    Q-&gt;&gt;D: Duyệt đơn
+    D-&gt;&gt;B: BEGIN, kiểm quyền và khoá
+    D-&gt;&gt;B: Đổi đơn confirmed và phiên serving
+    D-&gt;&gt;S: NoDon trong cùng transaction
+    S-&gt;&gt;B: Ghi station_job
+    D-&gt;&gt;B: COMMIT
+    Q-&gt;&gt;S: Ghi mẻ và đánh dấu đã ra qua các request
+    S-&gt;&gt;B: Mỗi cửa kiểm và commit riêng
+    Q-&gt;&gt;P: Yêu cầu tính tiền phiên
+    P-&gt;&gt;B: Giao dịch chuyển awaiting_payment và đọc TongTien
+    P--&gt;&gt;Q: Tổng được query tính
+    Q-&gt;&gt;H: Đóng phiên với các phần thanh toán
+    H-&gt;&gt;B: BEGIN, khoá và kiểm dữ liệu tiền trước phần ghi
+    H-&gt;&gt;B: Xử lý việc còn lại, ghi bill, đóng phiên
+    H-&gt;&gt;B: COMMIT
+</code></pre></details></figure>
+<p>Các request cụ thể gồm <code>POST /qr-codes/{code}/orders</code>, <code>POST /orders/{sales_order_id}/approval</code>, <code>POST /table-sessions/{table_session_id}/bill-request</code> và <code>POST /table-sessions/{table_session_id}/closing</code>; contract sở hữu chi tiết body. Nhánh nhân viên nhập tại quầy dùng <code>POST /table-orders</code>, đi vào cùng phần tạo đơn nhưng khác caller và trạng thái đầu. Mở <a href="../../../be/internal/don/tai_ban_test.go">tai_ban_test.go</a>, <a href="../../../be/internal/don/dong_theo_suat_test.go">dong_theo_suat_test.go</a> để hiểu kết quả quan sát được. Tra phiên và bàn ở <a href="../../../quality/invariants.md">I-001, I-002, I-003</a>, sinh việc sau duyệt ở <a href="../../../quality/invariants.md">I-004</a>, phần nợ và suất đem về trong phiên ở <a href="../../../quality/invariants.md">I-005, I-006</a>, điều kiện nhận đơn ở <a href="../../../quality/invariants.md">I-008</a>, và kết quả đóng phiên ở <a href="../../../quality/invariants.md">I-017</a>.</p>
+<h3 id="bai-08-muc-5">S8b — Mang đi, giao tận nơi và đặt trước</h3>
+<p>Nguồn là <a href="../../product/3-be/05-luong-mang-di.md">luồng mang đi</a>. Sơ đồ chọn nhánh khách đặt online đến lấy; giao tận nơi và gọi điện hẹn có điểm khác được chỉ ra ngay sau hình. Cùng một gói <code>don</code> không có nghĩa mọi kênh cùng thời điểm sinh việc bếp hoặc cùng thời điểm ghi hoá đơn.</p>
+<figure id="so-do-09-mang-di"><figcaption>S8b — Mang đi, giao tận nơi và đặt trước</figcaption><div class="diagram"><img src="so-do/09-mang-di.svg" alt="S8b — Mang đi, giao tận nơi và đặt trước" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">sequenceDiagram
+    participant K as Khách online
+    participant Q as Quầy
+    participant D as don
+    participant S as sanxuat
+    participant H as hoadon
+    participant B as PostgreSQL
+    K-&gt;&gt;D: POST /online-orders với kênh pickup
+    D-&gt;&gt;B: Giao dịch kiểm, tính giá và ghi bản chụp
+    B--&gt;&gt;D: Đơn pending_confirmation đã commit
+    Q-&gt;&gt;D: Duyệt đơn
+    D-&gt;&gt;B: BEGIN, kiểm quyền và khoá đơn
+    D-&gt;&gt;B: Chuyển confirmed
+    D-&gt;&gt;S: NoDon
+    S-&gt;&gt;B: Ghi việc bếp từ bản chụp
+    D-&gt;&gt;B: COMMIT
+    Q-&gt;&gt;S: Các cửa ghi mẻ và đã ra
+    S-&gt;&gt;B: Cập nhật qua vongdoi trong giao dịch
+    Q-&gt;&gt;H: Trao đơn và các phần thanh toán
+    H-&gt;&gt;B: BEGIN, kiểm ngày, đơn và tiền
+    H-&gt;&gt;B: Ghi bill, dùng trả trước nếu có
+    H-&gt;&gt;B: Chuyển đơn completed
+    H-&gt;&gt;B: COMMIT
+</code></pre></details></figure>
+<p>Nhánh giao tận nơi dùng <code>POST /orders/{sales_order_id}/departure</code> rồi <code>POST /orders/{sales_order_id}/delivered</code>. <code>RoiQuanDon</code> kiểm tập việc và chuyển trạng thái trong cùng transaction; <code>Trao</code> ở gói hoá đơn xử lý bước hoàn tất tương ứng. Đừng vẽ mũi tên đi thẳng từ bất cứ trạng thái nào tới <code>completed</code>: <a href="../../../be/internal/vongdoi/">vongdoi</a> có cặp cho phép và điều kiện bổ sung.</p>
+<p>Đặt qua điện thoại dùng <code>POST /phone-orders</code>, có đường nhả hẹn <code>POST /preorder-releases</code> và đọc nhắc <code>GET /preorder-reminders</code>. Trong <a href="../../../be/internal/don/service.go">don/service.go</a>, <code>NhaHenDon</code> khoá tập đơn đến lượt bằng query có <code>SKIP LOCKED</code> rồi gọi <code>NoDon</code>. <code>SKIP LOCKED</code> cho phép bỏ qua dòng đã bị giao dịch khác khoá, hữu ích khi hai lần gọi cùng chọn việc. Không tự giả có cron chạy nền nếu chưa lần được nơi gọi. Test chính: <a href="../../../be/internal/don/mang_di_test.go">mang_di_test.go</a>, <a href="../../../be/internal/don/dat_truoc_test.go">dat_truoc_test.go</a>; phần đơn ngoài bàn và liên hệ tra <a href="../../../quality/invariants.md">I-007, I-022</a>, điều kiện nhận đơn tra <a href="../../../quality/invariants.md">I-008</a>, còn tính lại giá tra <a href="../../../quality/invariants.md">I-013</a>. Thời điểm nhả hẹn cần lần chính service và tài liệu luồng mang đi đã dẫn.</p>
+<h3 id="bai-08-muc-6">S8c — Đường tiền và ký ngày</h3>
+<p>Thu tiền, dùng tiền đã nhận, ghi hoá đơn, thu nợ, hoàn tiền và đối soát là các sự kiện khác nhau. Theo <a href="../../product/3-be/06-duong-tien.md">đường tiền</a>, lần từ mỗi endpoint tới bảng sự kiện, rồi tới query báo cáo. Không cộng các bảng chỉ vì đều có cột số tiền: phải hiểu sự kiện nào làm tiền vào, ra hoặc phân bổ lại. Phần nợ khi đóng phiên tra <a href="../../../quality/invariants.md">I-005</a>, vết thao tác tiền tra <a href="../../../quality/invariants.md">I-012</a>, doanh thu ngày tra <a href="../../../quality/invariants.md">I-014</a>, chia phương thức thu tra <a href="../../../quality/invariants.md">I-015</a>, và đối soát két tra <a href="../../../quality/invariants.md">I-021</a>.</p>
+<figure id="so-do-10-duong-tien"><figcaption>S8c — Đường tiền và ký ngày</figcaption><div class="diagram"><img src="so-do/10-duong-tien.svg" alt="S8c — Đường tiền và ký ngày" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">sequenceDiagram
+    participant Q as Quầy hoặc chủ quán theo cửa
+    participant T as tratruoc
+    participant H as hoadon
+    participant K as ket
+    participant N as ngayban
+    participant B as PostgreSQL
+    opt Nhận tiền trước khi trao đơn
+        Q-&gt;&gt;T: Nhận trả trước
+        T-&gt;&gt;N: Kiểm và khoá ngày trong transaction
+        T-&gt;&gt;B: INSERT prepayment rồi COMMIT
+    end
+    Q-&gt;&gt;H: Trao đơn hoặc đóng phiên
+    H-&gt;&gt;N: Kiểm ngày trong transaction
+    H-&gt;&gt;B: Khoá dữ liệu và kiểm các phần tiền
+    H-&gt;&gt;B: Ghi bill
+    H-&gt;&gt;T: Dung trong cùng transaction nếu có trả trước
+    T-&gt;&gt;B: Ghi prepayment_use
+    H-&gt;&gt;B: Chuyển vòng đời và COMMIT
+    opt Có khoản thu nợ về sau
+        Q-&gt;&gt;H: Thu nợ của hoá đơn
+        H-&gt;&gt;B: Giao dịch ghi debt_collection
+    end
+    opt Có khoản hoàn theo cửa được phép
+        Q-&gt;&gt;H: Ghi hoàn tiền
+        H-&gt;&gt;B: Giao dịch ghi refund
+    end
+    Q-&gt;&gt;K: Ghi số đếm và đối soát ngày
+    K-&gt;&gt;N: Khoá ngày theo bước tương ứng
+    K-&gt;&gt;B: Đọc các sự kiện tiền và số đếm
+    Q-&gt;&gt;K: Ký ngày
+    K-&gt;&gt;B: Giao dịch kiểm và ghi reconciled_day
+</code></pre></details></figure>
+<p>Nguồn các lời gọi là <a href="../../../be/internal/tratruoc/service.go">tratruoc/service.go</a>, <a href="../../../be/internal/hoadon/service.go">hoadon/service.go</a>, <a href="../../../be/internal/ket/service.go">ket/service.go</a>. Sơ đồ không có một transaction kéo dài cả ngày: mỗi sự kiện HTTP có transaction riêng; chỉ phần ghi hoá đơn và dùng trả trước ở bước trao/đóng cùng nằm trong một transaction. Mở <a href="../../../be/internal/don/duong_tien_test.go">duong_tien_test.go</a>, <a href="../../../be/internal/don/sua_dem_test.go">sua_dem_test.go</a>, <a href="../../../be/internal/don/so_giay_test.go">so_giay_test.go</a> để xem lỗi được thử và dữ liệu còn lại.</p>
+<h3 id="bai-08-muc-7">S8d — Nhập bù sau khi ghi giấy</h3>
+<figure id="so-do-11-nhap-bu"><figcaption>S8d — Nhập bù sau khi ghi giấy</figcaption><div class="diagram"><img src="so-do/11-nhap-bu.svg" alt="S8d — Nhập bù sau khi ghi giấy" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">sequenceDiagram
+    participant Q as Người có quyền nhập bù
+    participant H as hoadon.NhapGiay
+    participant N as ngayban
+    participant G as gia
+    participant D as don
+    participant B as PostgreSQL
+    Q-&gt;&gt;H: Gửi paper-entries theo ngày bán
+    H-&gt;&gt;B: BEGIN qua cửa quyền
+    H-&gt;&gt;N: Khoá và kiểm ngày được ghi
+    H-&gt;&gt;G: Tinh với mốc sold_at
+    G-&gt;&gt;B: Đọc dữ liệu giá ở mốc
+    H-&gt;&gt;D: GhiNhapBu trong transaction
+    D-&gt;&gt;B: Ghi đơn và bản chụp nhập bù
+    H-&gt;&gt;B: Ghi bill và dữ liệu giấy liên quan
+    H-&gt;&gt;B: COMMIT
+    H--&gt;&gt;Q: Kết quả đã ghi
+</code></pre></details></figure>
+<p>Nguồn là <a href="../../../be/internal/hoadon/nhap_bu.go">nhap_bu.go của hoadon</a>, <a href="../../../be/internal/don/nhap_bu.go">nhap_bu.go của don</a> và <a href="../../../be/internal/don/nhap_bu_test.go">nhap_bu_test.go</a>. Không có cạnh tới <code>sanxuat.NoDon</code> vì đây là ghi lại việc đã xảy ra. Mốc bán và mốc ghi lại cần được đọc theo <a href="../../product/1-system-design/02-thoi-gian-ngay-ban.md">owner thời gian</a>. Vết thao tác tiền tra <a href="../../../quality/invariants.md">I-012</a>; vết của phần cập nhật tra <a href="../../../quality/invariants.md">I-018</a>. Không dùng giờ máy của trình duyệt để suy ngày.</p>
+<h3 id="bai-08-muc-8">S9 — Hai vòng đời có bảng cặp chuyển trong code</h3>
+<p>Một state machine là tập trạng thái và các cặp chuyển cho phép. Sơ đồ giúp thấy đường có thể đi, nhưng không thay mọi điều kiện ở cửa gọi. Dấu bắt đầu trong hai hình biểu diễn chuỗi rỗng ở bảng cặp; không có mũi tên kết thúc tự thêm. Trạng thái giữ nguyên chữ của code.</p>
+<p>Nguồn phiên bàn là <code>CapPhien</code> ở <a href="../../../be/internal/vongdoi/service.go">vongdoi/service.go</a>. Các cửa còn kiểm dữ liệu liên quan trước khi gọi <code>ChuyenPhien</code>.</p>
+<figure id="so-do-12-vong-doi-phien"><figcaption>S9 — Hai vòng đời có bảng cặp chuyển trong code: phiên bàn</figcaption><div class="diagram"><img src="so-do/12-vong-doi-phien.svg" alt="S9 — Hai vòng đời có bảng cặp chuyển trong code: phiên bàn" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; open
+    open --&gt; serving
+    serving --&gt; awaiting_payment
+    awaiting_payment --&gt; serving
+    awaiting_payment --&gt; closed
+    note right of open
+        Cặp khởi tạo lấy từ CapPhien
+    end note
+    note right of awaiting_payment
+        Điều kiện cụ thể còn nằm ở cửa gọi
+    end note
+</code></pre></details></figure>
+<p>Nguồn việc bếp là <code>CapViec</code> ở <a href="../../../be/internal/vongdoi/viec.go">vongdoi/viec.go</a>. Đọc tiếp <code>doiViec</code>, <code>LuiViecCuaMe</code>, <code>NhaNguonChuyen</code>: cùng cặp <code>made</code> về <code>pending</code> còn có ngữ cảnh khác nhau. Chỉ thấy mũi tên chưa đủ để gọi trực tiếp một hàm trong mọi trường hợp.</p>
+<figure id="so-do-13-vong-doi-viec"><figcaption>S9 — Hai vòng đời có bảng cặp chuyển trong code: việc bếp</figcaption><div class="diagram"><img src="so-do/13-vong-doi-viec.svg" alt="S9 — Hai vòng đời có bảng cặp chuyển trong code: việc bếp" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; pending
+    pending --&gt; made
+    made --&gt; served
+    made --&gt; pending
+    pending --&gt; cancelled
+    made --&gt; discarded
+    note right of made
+        Lùi mẻ và chuyển việc có kiểm ngữ cảnh riêng
+    end note
+    note right of served
+        Không thêm đường đi khi chưa có nguồn
+    end note
+</code></pre></details></figure>
+<p>Test <a href="../../../be/internal/vongdoi/vongdoi_test.go">vongdoi_test.go</a> đối chiếu các cặp chuyển. Đơn hàng có vòng đời riêng và đường chốt đơn của phiên ở <code>ChotDonCuaPhien</code>; bài này chủ động không ghép nó với trạng thái phiên thành một sơ đồ dễ gây hiểu nhầm.</p>
+<h3 id="bai-08-muc-9">Realtime và đường dự phòng</h3>
+<p>Realtime ở đây là tín hiệu để client biết nên tải lại dữ liệu, không phải bản sao database chạy trong trình duyệt. <a href="../../../be/internal/platform/realtime/">platform/realtime</a> phát các sự kiện <code>hello</code>, <code>changed</code>, <code>heartbeat</code>; payload có mốc đọc. <a href="../../../be/internal/middleware/realtime.go">middleware/realtime.go</a> nối request với bộ phát, <a href="../../../be/internal/platform/postgres/notify.go">postgres/notify.go</a> mang ngữ cảnh thông báo, và <code>InTx</code> chỉ phát sau commit thành công.</p>
+<p><code>GET /production-board/events</code> và <code>GET /counter/events</code> có cách bảo vệ khác nhau, phải tra <a href="../../product/3-be/openapi.yaml">OpenAPI</a> và handler tương ứng. Polling là tải lại định kỳ khi cần, dùng gợi ý <code>poll_interval_seconds</code> của API; không hardcode một nhịp mới chỉ vì thấy ví dụ trong tài liệu cũ. Khi quán mất khả năng nhìn đơn, đường nhận đơn còn gắn với <code>shop_blind_spell</code>. Đọc <a href="../../product/3-be/09-realtime-du-phong.md">realtime dự phòng</a> và <a href="../../../be/cmd/server/realtime_test.go">realtime_test.go</a>. Test này kiểm cả cửa HTTP và tín hiệu; nó khác test cộng tiền hoặc test giữ khoá.</p>
+<h3 id="bai-08-muc-10">Danh bạ từng thư mục trong internal</h3>
+<p>Mỗi mục dưới nêu vai trò, đường lần chính, bảng nổi bật, route và test. Tên bảng không có nghĩa miền ấy được ghi toàn bộ bảng. Mục invariant chỉ dẫn mã về owner; nơi không có ánh xạ riêng không tự gán thêm một mã cho đủ hình thức. Các gói <code>internal/sqlcgen</code> của từng miền là code sinh, dùng mẫu đã học ở bài 02; không cần học lại chúng như một miền nghiệp vụ mới.</p>
+<h4 id="bai-08-muc-11">apierr — Dịch lỗi ở biên HTTP</h4>
+<p>Hãy đọc Error, FromDB rồi WriteError theo bài 04. Gói nhận lỗi do service chủ động tạo hoặc lỗi PostgreSQL và trả hình công khai; nó không quyết quyền hay tự rollback giao dịch. Khi thêm tên từ chối, lần cả migration và hợp đồng trước khi sửa bảng ánh xạ.</p>
+<p>Điểm đọc: <a href="../../../be/internal/apierr/">mã nguồn apierr</a>.</p>
+<p>Gói không có bảng nghiệp vụ riêng để đọc hoặc ghi trực tiếp qua repository của miền.</p>
+<p>Không đăng ký route HTTP riêng; được gọi từ miền khác hoặc từ phần lắp server/test.</p>
+<p>Test chính: <a href="../../../be/internal/apierr/apierr_test.go">apierr_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Khi lần nhóm lỗi menu và giá trong <a href="../../../be/internal/apierr/apierr.go">apierr.go</a>, tra phần bản chụp ở <a href="../../../quality/invariants.md">I-009</a> và tổ hợp lựa chọn ở <a href="../../../quality/invariants.md">I-010</a>. Đây là các tình huống của miền gọi, không phải hai luật do bộ dịch lỗi sở hữu.</p>
+<h4 id="bai-08-muc-12">authz — Kiểm lớp quyền trong giao dịch</h4>
+<p>Run và RunAs mở đường ghi qua InTx; Read và ReadAs dùng đường đọc. Caller mang danh tính hoặc ngữ cảnh khách, còn Granted là kết quả đã kiểm. Các query ở gói này phục vụ kiểm quyền, không phải cửa cho client sửa người hoặc ca quầy. Mở thêm khach.go và qr.go để thấy khách đăng nhập và khách QR đi hai đường.</p>
+<p>Điểm đọc: <a href="../../../be/internal/authz/">mã nguồn authz</a>.</p>
+<p>Bảng nổi bật: <code>person</code>, <code>counter_duty</code>, <code>customer_account</code>, <code>customer_session</code>, <code>qr_code</code>, <code>dining_table</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Không đăng ký route HTTP riêng; được gọi từ miền khác hoặc từ phần lắp server/test.</p>
+<p>Test chính: <a href="../../../be/internal/authz/authz_test.go">authz_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-13">ban — Đọc bàn và xác nhận dọn</h4>
+<p>Service đọc bàn cùng phiên liên quan để tạo dữ liệu hiển thị. Cửa dọn cập nhật dấu ở thành viên phiên; đừng dùng nó để đổi trạng thái phiên hay ghi hoá đơn. Đọc repository để phân biệt bàn vật lý, phiên và thành viên phiên, rồi so với luồng tại bàn ở đầu bài.</p>
+<p>Điểm đọc: <a href="../../../be/internal/ban/">mã nguồn ban</a>, <a href="../../../be/internal/ban/handler.go">handler.go</a>, <a href="../../../be/internal/ban/service.go">service.go</a>, <a href="../../../be/internal/ban/repository.go">repository.go</a>, <a href="../../../be/internal/ban/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>dining_table</code>, <code>table_session</code>, <code>table_session_member</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /dining-tables</code></td><td>getDiningTables</td></tr>
+<tr><td><code>POST /dining-tables/{dining_table_id}/cleaning</code></td><td>cleanTable</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/don/tai_ban_test.go">tai_ban_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Điều kiện bàn trở lại trống tra <a href="../../../quality/invariants.md">I-003</a>.</p>
+<h4 id="bai-08-muc-14">baonghi — Thông báo nghỉ</h4>
+<p>Báo nghỉ là dữ liệu leave_notice gắn người, có các cửa tạo, sửa, bỏ và xem. Nó không phải một cửa ghi attendance_day. Khi làm UI hoặc báo cáo, lần đúng nguồn từng loại dữ liệu, tránh dùng việc có thông báo nghỉ làm kết luận chấm công mới.</p>
+<p>Điểm đọc: <a href="../../../be/internal/baonghi/">mã nguồn baonghi</a>, <a href="../../../be/internal/baonghi/handler.go">handler.go</a>, <a href="../../../be/internal/baonghi/service.go">service.go</a>, <a href="../../../be/internal/baonghi/repository.go">repository.go</a>, <a href="../../../be/internal/baonghi/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>leave_notice</code>, <code>person</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /leave-notices</code></td><td>createLeaveNotice</td></tr>
+<tr><td><code>POST /leave-notices/{leave_notice_id}/cancel</code></td><td>cancelLeaveNotice</td></tr>
+<tr><td><code>POST /leave-notices/{leave_notice_id}/acknowledge</code></td><td>acknowledgeLeaveNotice</td></tr>
+<tr><td><code>GET /leave-notices/mine</code></td><td>listMyLeaveNotices</td></tr>
+<tr><td><code>GET /leave-notices</code></td><td>listLeaveNotices</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/baonghi/bao_nghi_test.go">bao_nghi_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Quan hệ giữa báo nghỉ và ô chấm công tra <a href="../../../quality/invariants.md">I-039</a>.</p>
+<h4 id="bai-08-muc-15">combo — Quản lý combo và ảnh</h4>
+<p>Service phối hợp bản ghi combo, thành phần và phần phụ thu lựa chọn trong cùng transaction. Ảnh đi qua anh_combo.go và platform/anh; dữ liệu tệp và bản ghi database có cơ chế lưu khác nhau, cần đọc đường lỗi khi đổi ảnh. Giá khi đặt vẫn được tính tại gia, không viết lại ở handler combo.</p>
+<p>Điểm đọc: <a href="../../../be/internal/combo/">mã nguồn combo</a>, <a href="../../../be/internal/combo/handler.go">handler.go</a>, <a href="../../../be/internal/combo/service.go">service.go</a>, <a href="../../../be/internal/combo/repository.go">repository.go</a>, <a href="../../../be/internal/combo/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>menu_combo</code>, <code>menu_combo_item</code>, <code>menu_combo_item_option_surcharge</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /menu-combos</code></td><td>Đọc combo của chủ quán.</td></tr>
+<tr><td><code>POST /menu-combos</code></td><td>Lập combo với một giá riêng.</td></tr>
+<tr><td><code>PUT /menu-combos/{menu_combo_id}</code></td><td>Cập nhật tên, giá và thành phần của một combo.</td></tr>
+<tr><td><code>PUT /menu-combos/{menu_combo_id}/image</code></td><td>Chủ quán cập nhật ảnh combo.</td></tr>
+<tr><td><code>GET /menu-combos/{menu_combo_id}/image</code></td><td>Đọc ảnh hiện hành của combo.</td></tr>
+<tr><td><code>PUT /menu-combos/{menu_combo_id}/price</code></td><td>Đổi giá combo ngoài giờ bán, có lý do.</td></tr>
+<tr><td><code>POST /menu-combos/{menu_combo_id}/hiding</code></td><td>Ẩn combo có lý do.</td></tr>
+<tr><td><code>PUT /menu-combos/{menu_combo_id}/surcharges</code></td><td>Đặt mức phụ thu theo món của combo, ngoài giờ bán, có lý do.</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/combo/muc_test.go">muc_test.go</a>, <a href="../../../be/internal/combo/combo_test.go">combo_test.go</a>, <a href="../../../be/internal/combo/anh_combo_test.go">anh_combo_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Cấu trúc danh mục và combo tra <a href="../../../quality/invariants.md">I-032</a>, giá và suất combo trên đơn tra <a href="../../../quality/invariants.md">I-034</a>, vết cập nhật tra <a href="../../../quality/invariants.md">I-018</a>.</p>
+<h4 id="bai-08-muc-16">danhmuc — Gom món thành danh mục</h4>
+<p>Đây là miền mẫu của bài 03: thêm danh mục, đổi tên, ẩn và xếp món. Repository đọc các món liên quan để trả cấu trúc danh mục. Khi ẩn hay xếp, lần cửa SQL tương ứng và constraint thay vì suy từ chữ ẩn rằng cần DELETE.</p>
+<p>Điểm đọc: <a href="../../../be/internal/danhmuc/">mã nguồn danhmuc</a>, <a href="../../../be/internal/danhmuc/handler.go">handler.go</a>, <a href="../../../be/internal/danhmuc/service.go">service.go</a>, <a href="../../../be/internal/danhmuc/repository.go">repository.go</a>, <a href="../../../be/internal/danhmuc/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>menu_category</code>, <code>menu_item_category</code>, <code>menu_item</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /menu-categories</code></td><td>Đọc toàn bộ món gom theo danh mục.</td></tr>
+<tr><td><code>POST /menu-categories</code></td><td>Thêm danh mục món.</td></tr>
+<tr><td><code>PUT /menu-categories/{menu_category_id}</code></td><td>Đổi tên danh mục có lý do.</td></tr>
+<tr><td><code>POST /menu-categories/{menu_category_id}/hiding</code></td><td>Ẩn danh mục có lý do, kể cả khi còn món.</td></tr>
+<tr><td><code>PUT /menu-items/{menu_item_id}/category</code></td><td>Xếp hoặc chuyển món vào một danh mục.</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/danhmuc/danhmuc_test.go">danhmuc_test.go</a>, <a href="../../../be/internal/danhmuc/handler_test.go">handler_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Quan hệ món và danh mục tra <a href="../../../quality/invariants.md">I-032</a>; vết cập nhật tra <a href="../../../quality/invariants.md">I-018</a>.</p>
+<h4 id="bai-08-muc-17">daotao — Hướng dẫn và ghi nhận đào tạo</h4>
+<p>Gói liên kết hướng dẫn với việc được giao, tiếp nhận tệp và ghi training_record. File vật lý nằm theo BANHCUON_FILE_DIR; backup chỉ database chưa đủ cho các tệp ấy. Đọc service để thấy thứ tự lưu tệp và ghi transaction: không coi rollback PostgreSQL là cơ chế tự xoá một tệp đã được đổi tên trên đĩa.</p>
+<p>Điểm đọc: <a href="../../../be/internal/daotao/">mã nguồn daotao</a>, <a href="../../../be/internal/daotao/handler.go">handler.go</a>, <a href="../../../be/internal/daotao/service.go">service.go</a>, <a href="../../../be/internal/daotao/repository.go">repository.go</a>, <a href="../../../be/internal/daotao/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>assigned_task</code>, <code>assigned_task_guide</code>, <code>training_record</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /assigned-tasks/{assigned_task_id}/guides</code></td><td>Đọc hướng dẫn theo thứ tự gắn.</td></tr>
+<tr><td><code>POST /assigned-tasks/{assigned_task_id}/guides</code></td><td>Gắn chữ, ảnh hoặc video vào việc.</td></tr>
+<tr><td><code>PUT /assigned-task-guides/{assigned_task_guide_id}</code></td><td>Sửa chữ của hướng dẫn, có lý do.</td></tr>
+<tr><td><code>POST /assigned-task-guides/{assigned_task_guide_id}/hiding</code></td><td>Ẩn hướng dẫn, giữ tệp.</td></tr>
+<tr><td><code>GET /assigned-task-guides/{assigned_task_guide_id}/file</code></td><td>Tải tệp của hướng dẫn.</td></tr>
+<tr><td><code>GET /training-records</code></td><td>Đọc ghi nhận theo lúc ghi.</td></tr>
+<tr><td><code>POST /training-records</code></td><td>Ghi nhận đào tạo về một người.</td></tr>
+<tr><td><code>PUT /training-records/{training_record_id}</code></td><td>Thay nhận xét và đánh giá, có lý do.</td></tr>
+<tr><td><code>POST /training-records/{training_record_id}/hiding</code></td><td>Ẩn ghi nhận đào tạo.</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/daotao/daotao_test.go">daotao_test.go</a>, <a href="../../../be/internal/daotao/handler_test.go">handler_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Hướng dẫn và ghi nhận đào tạo tra <a href="../../../quality/invariants.md">I-031</a>; vết cập nhật tra <a href="../../../quality/invariants.md">I-018</a>.</p>
+<h4 id="bai-08-muc-18">dinhdanh — Chuẩn hoá định danh dùng chung</h4>
+<p>ChuanHoa giúp tài khoản nhân viên và khách diễn giải số điện thoại hoặc email thống nhất. Đây là xử lý chuỗi thuần, không phải nơi xác minh quyền sở hữu email. Test các đầu vào rỗng, khoảng trắng và dạng không hợp lệ để hiểu đầu ra trước khi dùng lại.</p>
+<p>Điểm đọc: <a href="../../../be/internal/dinhdanh/">mã nguồn dinhdanh</a>.</p>
+<p>Gói không có bảng nghiệp vụ riêng để đọc hoặc ghi trực tiếp qua repository của miền.</p>
+<p>Không đăng ký route HTTP riêng; được gọi từ miền khác hoặc từ phần lắp server/test.</p>
+<p>Test chính: <a href="../../../be/internal/dinhdanh/dinhdanh_test.go">dinhdanh_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-19">don — Nhận và điều khiển đơn của năm kênh</h4>
+<p>Tao nhận caller cùng yêu cầu, kiểm quyền, lần gửi lại, tình trạng nhận đơn và dữ liệu liên quan rồi gọi gia.Tinh trước khi ghi bản chụp. Chuyen xử lý duyệt hoặc từ chối; HuyDon, RoiQuanDon và NhaHenDon phục vụ các chặng khác. Khi gặp xung đột thuộc danh sách được nhận diện, code thử lại cả transaction với số lần hữu hạn; không bắt mọi lỗi rồi thử lại vô hạn. Cùng submission_code và cùng nội dung có thể trả đơn đã có, còn nội dung khác phải theo lỗi hợp đồng.</p>
+<p>Điểm đọc: <a href="../../../be/internal/don/">mã nguồn don</a>, <a href="../../../be/internal/don/handler.go">handler.go</a>, <a href="../../../be/internal/don/service.go">service.go</a>, <a href="../../../be/internal/don/repository.go">repository.go</a>, <a href="../../../be/internal/don/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>sales_order</code>, <code>order_line</code>, <code>order_line_component</code>, <code>order_line_option</code>, <code>table_session</code>, <code>table_session_member</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /preorder-releases</code></td><td>releasePreorders</td></tr>
+<tr><td><code>GET /preorder-reminders</code></td><td>getPreorderReminders</td></tr>
+<tr><td><code>POST /orders/{sales_order_id}/cancellation</code></td><td>cancelOrder</td></tr>
+<tr><td><code>POST /online-orders</code></td><td>createOnlineOrder</td></tr>
+<tr><td><code>POST /phone-orders</code></td><td>createPhoneOrder</td></tr>
+<tr><td><code>POST /orders/{sales_order_id}/departure</code></td><td>departOrder</td></tr>
+<tr><td><code>POST /table-orders</code></td><td>createTableOrder</td></tr>
+<tr><td><code>POST /qr-codes/{code}/orders</code></td><td>createQrOrder</td></tr>
+<tr><td><code>POST /orders/{sales_order_id}/approval</code></td><td>Quầy hoặc chủ quán duyệt đơn chờ xác nhận</td></tr>
+<tr><td><code>POST /orders/{sales_order_id}/rejection</code></td><td>Quầy hoặc chủ quán từ chối đơn chờ xác nhận</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/don/don_test.go">don_test.go</a>, <a href="../../../be/internal/don/tai_ban_test.go">tai_ban_test.go</a>, <a href="../../../be/internal/don/mang_di_test.go">mang_di_test.go</a>, <a href="../../../be/internal/don/dat_truoc_test.go">dat_truoc_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Quan hệ bàn, phiên và lượt gọi tra <a href="../../../quality/invariants.md">I-001, I-002, I-003</a>, sinh việc sau duyệt tra <a href="../../../quality/invariants.md">I-004</a>, phần nợ và suất đem về của phiên tra <a href="../../../quality/invariants.md">I-005, I-006</a>. Lần gửi lại tra <a href="../../../quality/invariants.md">I-024</a>.</p>
+<h4 id="bai-08-muc-20">gia — Tính giá và dựng menu công khai</h4>
+<p>Đọc bài 07 rồi mở Tinh. Repository đọc menu, lựa chọn, combo và dữ liệu lịch sử khi có mốc. Gói không có cửa INSERT đơn; nơi gọi quyết định dùng kết quả để hiển thị, kiểm đầu vào hay ghi bản chụp.</p>
+<p>Điểm đọc: <a href="../../../be/internal/gia/">mã nguồn gia</a>, <a href="../../../be/internal/gia/handler.go">handler.go</a>, <a href="../../../be/internal/gia/service.go">service.go</a>, <a href="../../../be/internal/gia/repository.go">repository.go</a>, <a href="../../../be/internal/gia/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>menu_item</code>, <code>menu_option</code>, <code>menu_combo</code>, <code>record_revision</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /price-quotes</code></td><td>Tính thử; bỏ qua mọi trường lạ kể cả giá gửi lên</td></tr>
+<tr><td><code>GET /menu</code></td><td>Món đang bán và giá mọi tổ hợp hợp lệ; combo đang bán kèm mức theo món</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/gia/menu_danh_muc_test.go">menu_danh_muc_test.go</a>, <a href="../../../be/internal/gia/combo_test.go">combo_test.go</a>, <a href="../../../be/internal/gia/gia_test.go">gia_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Bản chụp giá tra <a href="../../../quality/invariants.md">I-009</a>, tổ hợp lựa chọn tra <a href="../../../quality/invariants.md">I-010</a>, tính lại giá tra <a href="../../../quality/invariants.md">I-013</a>, danh mục và combo tra <a href="../../../quality/invariants.md">I-032, I-034</a>.</p>
+<h4 id="bai-08-muc-21">giaoviec — Giao việc và đánh dấu thực hiện</h4>
+<p>Service tách việc được giao khỏi các lần đánh dấu và hướng dẫn. Trường due_at cần được đọc như mốc thời gian có ngữ cảnh, không tự biến thành ngày bán. Các test việc của tôi và hạn giúp thấy cùng dữ liệu được lọc theo người gọi và mốc ra sao.</p>
+<p>Điểm đọc: <a href="../../../be/internal/giaoviec/">mã nguồn giaoviec</a>, <a href="../../../be/internal/giaoviec/handler.go">handler.go</a>, <a href="../../../be/internal/giaoviec/service.go">service.go</a>, <a href="../../../be/internal/giaoviec/repository.go">repository.go</a>, <a href="../../../be/internal/giaoviec/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>assigned_task</code>, <code>assigned_task_mark</code>, <code>assigned_task_guide</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /assigned-tasks</code></td><td>Đọc danh sách việc mới nhất trước.</td></tr>
+<tr><td><code>GET /assigned-tasks/mine</code></td><td>Đọc việc chưa ẩn của chính người đang đăng nhập.</td></tr>
+<tr><td><code>POST /assigned-tasks</code></td><td>Tạo việc cho một người.</td></tr>
+<tr><td><code>GET /assigned-tasks/{assigned_task_id}</code></td><td>Đọc một việc kể cả đã ẩn.</td></tr>
+<tr><td><code>PUT /assigned-tasks/{assigned_task_id}</code></td><td>Sửa nội dung và người nhận có lý do.</td></tr>
+<tr><td><code>POST /assigned-tasks/{assigned_task_id}/hiding</code></td><td>Ẩn việc có lý do.</td></tr>
+<tr><td><code>POST /assigned-tasks/{assigned_task_id}/marks</code></td><td>Đánh dấu xong hoặc bỏ đánh dấu.</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/giaoviec/viec_cua_toi_test.go">viec_cua_toi_test.go</a>, <a href="../../../be/internal/giaoviec/han_test.go">han_test.go</a>, <a href="../../../be/internal/giaoviec/giaoviec_test.go">giaoviec_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Việc giao và các lần đánh dấu tra <a href="../../../quality/invariants.md">I-030</a>; vết cập nhật tra <a href="../../../quality/invariants.md">I-018</a>.</p>
+<h4 id="bai-08-muc-22">google — Xác minh ID token của Google</h4>
+<p>Verifier.Verify kiểm token theo cấu hình và khoá công khai, trước khi miền khach quyết định liên kết hoặc tạo phiên. Bộ xác minh không ghi tài khoản và không mở endpoint riêng. Test dùng đầu vào và khoá có kiểm soát; đừng đưa token thật vào fixture hay log.</p>
+<p>Điểm đọc: <a href="../../../be/internal/google/">mã nguồn google</a>.</p>
+<p>Gói không có bảng nghiệp vụ riêng để đọc hoặc ghi trực tiếp qua repository của miền.</p>
+<p>Không đăng ký route HTTP riêng; được gọi từ miền khác hoặc từ phần lắp server/test.</p>
+<p>Test chính: <a href="../../../be/internal/google/verifier_test.go">verifier_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-23">hoadon — Chốt tiền, thu nợ, hoàn và nhập bù</h4>
+<p>Trao và DongPhien phối hợp khoá, kiểm tiền, cửa Ghi và chuyển vòng đời. Ghi dùng transaction do cửa ngoài cấp, có thể dùng tiếp tratruoc.Dung. Thu nợ, hoàn tiền và nhập giấy là các cửa riêng, giữ từng loại sự kiện để ket và tongket đọc lại. Hãy lần kiemPhanTien và lỗi trước khi sửa một phép cộng.</p>
+<p>Điểm đọc: <a href="../../../be/internal/hoadon/">mã nguồn hoadon</a>, <a href="../../../be/internal/hoadon/handler.go">handler.go</a>, <a href="../../../be/internal/hoadon/service.go">service.go</a>, <a href="../../../be/internal/hoadon/repository.go">repository.go</a>, <a href="../../../be/internal/hoadon/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>bill</code>, <code>debt_collection</code>, <code>refund</code>, <code>prepayment</code>, <code>paper_ledger</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /sale-days/{sale_date}/paper-entries</code></td><td>Nhập bù một lượt bán trên sổ giấy</td></tr>
+<tr><td><code>POST /orders/{sales_order_id}/handover</code></td><td>handoverOrder</td></tr>
+<tr><td><code>POST /orders/{sales_order_id}/delivered</code></td><td>deliverOrder</td></tr>
+<tr><td><code>POST /bills/{bill_id}/refunds</code></td><td>refundBill</td></tr>
+<tr><td><code>POST /bills/{bill_id}/debt-collections</code></td><td>collectDebt</td></tr>
+<tr><td><code>POST /prepayments/{prepayment_id}/returns</code></td><td>returnPrepayment</td></tr>
+<tr><td><code>GET /debts</code></td><td>listDebts</td></tr>
+<tr><td><code>POST /table-sessions/{table_session_id}/closing</code></td><td>closeSession</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/don/duong_tien_test.go">duong_tien_test.go</a>, <a href="../../../be/internal/don/dong_theo_suat_test.go">dong_theo_suat_test.go</a>, <a href="../../../be/internal/don/nhap_bu_test.go">nhap_bu_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-24">hoptin — Lời nhắn giữa các vị trí</h4>
+<p>Gói lưu và đọc station_message, dùng dữ liệu người, tài khoản và bàn để xác định ngữ cảnh. Cửa Ghi bên trong được dùng lại; handler công khai có lớp quyền riêng. Gửi một lời nhắn không tự đổi station_job thành đã làm: tiến độ phải đi cửa sản xuất tương ứng. Đọc test gửi lại để hiểu cách tránh ghi lặp.</p>
+<p>Điểm đọc: <a href="../../../be/internal/hoptin/">mã nguồn hoptin</a>, <a href="../../../be/internal/hoptin/handler.go">handler.go</a>, <a href="../../../be/internal/hoptin/service.go">service.go</a>, <a href="../../../be/internal/hoptin/repository.go">repository.go</a>, <a href="../../../be/internal/hoptin/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>station_message</code>, <code>person</code>, <code>account</code>, <code>dining_table</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /station-messages</code></td><td>Gửi tin tới một người.</td></tr>
+<tr><td><code>POST /station-messages/to-counter</code></td><td>Gửi tin về quầy.</td></tr>
+<tr><td><code>GET /station-messages/mine</code></td><td>Đọc hộp tin của chính người đang đăng nhập.</td></tr>
+<tr><td><code>GET /station-messages/counter</code></td><td>Đọc hộp tin của quầy.</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/hoptin/hop_tin_test.go">hop_tin_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Phạm vi tác động và quyền đọc tin tra <a href="../../../quality/invariants.md">I-038</a>.</p>
+<h4 id="bai-08-muc-25">ket — Sổ quỹ và đối soát ngày</h4>
+<p>Các cửa ghi tiền đầu ngày, số đếm, sổ giấy và ký ngày đi qua ngayban. Query đối soát đọc nhiều loại sự kiện tiền; không chuyển phép tính sang FE chỉ để trang dễ triển khai. Đọc trang_thai.go cùng service để hiểu dữ liệu trạng thái trả về mà không nhầm với một cửa mở lại ngày mới chưa được giao.</p>
+<p>Điểm đọc: <a href="../../../be/internal/ket/">mã nguồn ket</a>, <a href="../../../be/internal/ket/handler.go">handler.go</a>, <a href="../../../be/internal/ket/service.go">service.go</a>, <a href="../../../be/internal/ket/repository.go">repository.go</a>, <a href="../../../be/internal/ket/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>opening_float</code>, <code>opening_float_line</code>, <code>cash_count</code>, <code>cash_count_line</code>, <code>paper_ledger</code>, <code>reconciled_day</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /opening-floats</code></td><td>declareOpeningFloat</td></tr>
+<tr><td><code>POST /sale-days/{sale_date}/paper-ledger</code></td><td>declarePaperLedger</td></tr>
+<tr><td><code>POST /cash-counts</code></td><td>recordCashCount</td></tr>
+<tr><td><code>PUT /sale-days/{sale_date}/cash-count</code></td><td>correctReconciledCashCount</td></tr>
+<tr><td><code>POST /sale-days/{sale_date}/reconciliation</code></td><td>reconcileSaleDay</td></tr>
+<tr><td><code>GET /sale-days/{sale_date}/cash-reconciliation</code></td><td>getCashReconciliation</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/don/duong_tien_test.go">duong_tien_test.go</a>, <a href="../../../be/internal/don/sua_dem_test.go">sua_dem_test.go</a>, <a href="../../../be/internal/don/so_giay_test.go">so_giay_test.go</a>, <a href="../../../be/internal/ket/handler_test.go">handler_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-26">khach — Tài khoản và phiên của khách</h4>
+<p>Các cửa đăng ký, đăng nhập, Google, xác minh email, hồ sơ giao hàng, mật khẩu và lịch sử đơn dùng customer_account riêng. Không tạo person chỉ để khách có một ID giống nhân viên. Theo verification.go để thấy mã email được kiểm và tiêu thụ; theo google.go để thấy kết quả xác minh nối với transaction tạo phiên.</p>
+<p>Điểm đọc: <a href="../../../be/internal/khach/">mã nguồn khach</a>, <a href="../../../be/internal/khach/handler.go">handler.go</a>, <a href="../../../be/internal/khach/service.go">service.go</a>, <a href="../../../be/internal/khach/repository.go">repository.go</a>, <a href="../../../be/internal/khach/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>customer_account</code>, <code>customer_session</code>, <code>customer_password</code>, <code>customer_email_verification</code>, <code>customer_google_identity</code>, <code>customer_password_reset</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /customer-email-verifications</code></td><td>verifyCustomerEmail</td></tr>
+<tr><td><code>POST /customer-accounts/current/email-verification</code></td><td>resendCustomerEmailVerification</td></tr>
+<tr><td><code>POST /customer-accounts</code></td><td>registerCustomer</td></tr>
+<tr><td><code>POST /customer-sessions</code></td><td>loginCustomer</td></tr>
+<tr><td><code>POST /customer-sessions/google</code></td><td>loginCustomerGoogle</td></tr>
+<tr><td><code>GET /customer-sessions/current</code></td><td>currentCustomer</td></tr>
+<tr><td><code>POST /customer-sessions/current/end</code></td><td>logoutCustomer</td></tr>
+<tr><td><code>PUT /customer-accounts/current/delivery-profile</code></td><td>saveCustomerDelivery</td></tr>
+<tr><td><code>GET /customer-accounts/current/orders</code></td><td>customerOrders</td></tr>
+<tr><td><code>PUT /customer-accounts/current/password</code></td><td>changeCustomerPassword</td></tr>
+<tr><td><code>POST /customer-password-reset-requests</code></td><td>requestCustomerReset</td></tr>
+<tr><td><code>POST /customer-password-resets</code></td><td>resetCustomerPassword</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/khach/verification_test.go">verification_test.go</a>, <a href="../../../be/internal/khach/google_test.go">google_test.go</a>, <a href="../../../be/internal/khach/service_test.go">service_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-27">khoanchi — Khoản chi và danh mục khoản chi</h4>
+<p>Service và catalog.go quản lý nhóm, mục và khoản chi. Code hiện tại còn phối hợp nguyenlieu trong cùng transaction cho mục theo dõi lượng; đọc các test kc05, kc06 và t248 trước khi đổi liên kết. Bỏ một mục qua cửa nghiệp vụ không đồng nghĩa xoá vật lý mọi dòng lịch sử của mục ấy.</p>
+<p>Điểm đọc: <a href="../../../be/internal/khoanchi/">mã nguồn khoanchi</a>, <a href="../../../be/internal/khoanchi/handler.go">handler.go</a>, <a href="../../../be/internal/khoanchi/service.go">service.go</a>, <a href="../../../be/internal/khoanchi/repository.go">repository.go</a>, <a href="../../../be/internal/khoanchi/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>expense</code>, <code>expense_category</code>, <code>expense_item</code>, <code>supply_item</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /expense-categories</code></td><td>Chủ quán đọc loại chi theo tên.</td></tr>
+<tr><td><code>POST /expense-categories</code></td><td>Chủ quán thêm loại chi, khai rõ nguồn tiền.</td></tr>
+<tr><td><code>POST /expenses</code></td><td>Chủ quán ghi khoản chi.</td></tr>
+<tr><td><code>PUT /expenses/{expense_id}</code></td><td>Chủ quán sửa khoản chi với lý do.</td></tr>
+<tr><td><code>GET /expenses</code></td><td>Chủ quán đọc khoản chi theo khoảng ngày, loại và nguồn.</td></tr>
+<tr><td><code>PUT /expense-categories/{expense_category_id}</code></td><td>Đổi tên mục chi với lý do, giữ nguồn tiền.</td></tr>
+<tr><td><code>DELETE /expense-categories/{expense_category_id}</code></td><td>Xoá mềm mục chi có lý do; còn khoản chi chưa xoá trả expense_category_in_use; mục rỗng xoá mềm cả khoản con trong cùng giao dịch.</td></tr>
+<tr><td><code>POST /expense-items</code></td><td>Thêm khoản con vào mục chi còn hiệu lực.</td></tr>
+<tr><td><code>POST /expense-items/{expense_item_id}/reopen</code></td><td>Dùng lại khoản con nối và thứ đã ngừng, có lý do.</td></tr>
+<tr><td><code>PUT /expense-items/{expense_item_id}/category</code></td><td>Chuyển khoản con nối sang mục cùng cờ theo dõi lượng và cùng nguồn tiền, có lý do.</td></tr>
+<tr><td><code>POST /supply-expense-items</code></td><td>Thêm thứ, khoản con nối, khoản chi và con số mua vào trong một giao dịch.</td></tr>
+<tr><td><code>PUT /expense-items/{expense_item_id}</code></td><td>Đổi tên khoản con có lý do; không đổi tiền và lịch sử.</td></tr>
+<tr><td><code>DELETE /expense-items/{expense_item_id}</code></td><td>Xoá mềm khoản con có lý do; còn khoản chi chưa xoá trả expense_item_in_use, kiểm mọi ngày.</td></tr>
+<tr><td><code>DELETE /expenses/{expense_id}</code></td><td>Xoá mềm có lý do và vết; cả tiền riêng cũng chặn sale_day_reconciled. Khoản đã xoá không vào tổng hoặc két và không sửa được.</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/khoanchi/t248_test.go">t248_test.go</a>, <a href="../../../be/internal/khoanchi/khoanchi_test.go">khoanchi_test.go</a>, <a href="../../../be/internal/khoanchi/kc05_test.go">kc05_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Khoản chi tra <a href="../../../quality/invariants.md">I-029</a>, phần chi từ két trong đối soát tra <a href="../../../quality/invariants.md">I-021</a>, vết cập nhật tra <a href="../../../quality/invariants.md">I-018</a>. Liên kết mục chi với sổ lượng tra <a href="../../../quality/invariants.md">I-046</a>; thao tác và phép cộng trên sổ lượng liên quan tra <a href="../../../quality/invariants.md">I-025, I-026</a>.</p>
+<h4 id="bai-08-muc-28">menu — Sửa món, lựa chọn, thành phần và ảnh</h4>
+<p>Gói này phục vụ quản trị dữ liệu menu; GET /menu ở gói gia dựng dữ liệu công khai có giá. Các quan hệ giữa món, nhóm lựa chọn, điều kiện và trạm sản xuất nằm trong SQL riêng. Khi thay thành phần hãy đọc test them_thanh_phan và topping, đồng thời kiểm tác động tới giá và bản chụp đơn.</p>
+<p>Điểm đọc: <a href="../../../be/internal/menu/">mã nguồn menu</a>, <a href="../../../be/internal/menu/handler.go">handler.go</a>, <a href="../../../be/internal/menu/service.go">service.go</a>, <a href="../../../be/internal/menu/repository.go">repository.go</a>, <a href="../../../be/internal/menu/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>menu_item</code>, <code>menu_component</code>, <code>menu_item_component</code>, <code>menu_item_option_group</code>, <code>menu_option</code>, <code>option_group</code>, <code>option_group_prerequisite</code>, <code>menu_component_station</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /menu-items</code></td><td>Tạo món và thành phần ban đầu trong cùng giao dịch</td></tr>
+<tr><td><code>POST /menu-items/{menu_item_id}/components</code></td><td>Thêm thành phần vào món đang bán, có lý do</td></tr>
+<tr><td><code>PUT /menu-items/{menu_item_id}</code></td><td>Đổi tên món, có lý do</td></tr>
+<tr><td><code>PUT /menu-items/{menu_item_id}/image</code></td><td>Chủ quán cập nhật ảnh sản phẩm.</td></tr>
+<tr><td><code>GET /menu-items/{menu_item_id}/image</code></td><td>Đọc ảnh hiện hành của món.</td></tr>
+<tr><td><code>PUT /menu-components/{menu_component_id}/base-price</code></td><td>Đổi giá gốc thành phần, có lý do</td></tr>
+<tr><td><code>PUT /menu-options/{menu_option_id}/surcharge</code></td><td>Đổi phụ thu, có lý do</td></tr>
+<tr><td><code>PUT /menu-items/{menu_item_id}/components/{menu_component_id}</code></td><td>Đổi số lượng thành phần suất, có lý do</td></tr>
+<tr><td><code>POST /menu-items/{menu_item_id}/discontinuation</code></td><td>Ngừng bán món, giữ nguyên mốc khi ngừng lần nữa</td></tr>
+<tr><td><code>POST /menu-items/{menu_item_id}/resumption</code></td><td>Bán lại món đã ngừng, giữ nguyên món và lịch sử</td></tr>
+<tr><td><code>GET /option-groups</code></td><td>Chủ quán đọc mọi nhóm tuỳ chọn và lựa chọn, kể cả đã ẩn (T-210)</td></tr>
+<tr><td><code>POST /option-groups/{option_group_id}/options</code></td><td>Thêm lựa chọn vào nhóm có sẵn; enables_option_group_ids là các nhóm lựa chọn này mở (luật 3 §4.6, T-210)</td></tr>
+<tr><td><code>POST /menu-options/{menu_option_id}/hiding</code></td><td>Ẩn lựa chọn, có lý do; khách không chọn được nữa, đơn cũ giữ nguyên (T-210)</td></tr>
+<tr><td><code>POST /menu-options/{menu_option_id}/unhiding</code></td><td>Bật lại lựa chọn đã ẩn, có lý do (T-210)</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/menu/topping_test.go">topping_test.go</a>, <a href="../../../be/internal/menu/them_thanh_phan_test.go">them_thanh_phan_test.go</a>, <a href="../../../be/internal/menu/anh_mon_test.go">anh_mon_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Đổi thành phần trong giờ bán tra <a href="../../../quality/invariants.md">I-011</a>, vết thao tác chạm tiền tra <a href="../../../quality/invariants.md">I-012</a>, vết cập nhật tra <a href="../../../quality/invariants.md">I-018</a>. Tác động của dữ liệu menu tới lần tính giá mới tra <a href="../../../quality/invariants.md">I-013</a>.</p>
+<h4 id="bai-08-muc-29">middleware — Các lớp bọc request</h4>
+<p>CungNguon kiểm Origin theo phương thức và header thực nhận. GanNguoi nhận diện phiên và đặt người trong context. Realtime gắn nơi nhận thông báo commit. Cả ba được lắp trong router; kiểm quyền nghiệp vụ vẫn nằm ở authz trong transaction.</p>
+<p>Điểm đọc: <a href="../../../be/internal/middleware/">mã nguồn middleware</a>.</p>
+<p>Gói không có bảng nghiệp vụ riêng để đọc hoặc ghi trực tiếp qua repository của miền.</p>
+<p>Không đăng ký route HTTP riêng; được gọi từ miền khác hoặc từ phần lắp server/test.</p>
+<p>Test chính: <a href="../../../be/internal/middleware/nguoi_test.go">nguoi_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-30">ngayban — Mốc ngày bán và khoá ngày</h4>
+<p>Các hàm trong service lấy mốc database, quy ngày theo cấu hình và phối hợp khoá tư vấn với trạng thái ký. Miền tiền gọi chúng trong transaction đang chạy. Không dùng time.Now ở máy client để quyết định một cửa được ghi vào ngày nào; mở query để hiểu mốc giao dịch dùng nhất quán.</p>
+<p>Điểm đọc: <a href="../../../be/internal/ngayban/">mã nguồn ngayban</a>, <a href="../../../be/internal/ngayban/service.go">service.go</a>, <a href="../../../be/internal/ngayban/repository.go">repository.go</a>, <a href="../../../be/internal/ngayban/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>reconciled_day</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Không đăng ký route HTTP riêng; được gọi từ miền khác hoặc từ phần lắp server/test.</p>
+<p>Test chính: <a href="../../../be/internal/don/duong_tien_test.go">duong_tien_test.go</a>, <a href="../../../be/internal/don/nhap_bu_test.go">nhap_bu_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-31">nguoi — Người của quán và ca đứng quầy</h4>
+<p>Dữ liệu person khác account: người là chủ thể nghiệp vụ, tài khoản là phương tiện đăng nhập. <code>counter_duty</code> lưu khoảng đứng quầy. Route hiện có gồm kết thúc ca; đăng nhập với lựa chọn tai_quay là một đường mở ca trong code hiện tại, không tự dựng thêm endpoint cũ chỉ vì từng thấy trong đề xuất.</p>
+<p>Điểm đọc: <a href="../../../be/internal/nguoi/">mã nguồn nguoi</a>, <a href="../../../be/internal/nguoi/handler.go">handler.go</a>, <a href="../../../be/internal/nguoi/service.go">service.go</a>, <a href="../../../be/internal/nguoi/repository.go">repository.go</a>, <a href="../../../be/internal/nguoi/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>person</code>, <code>counter_duty</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /people</code></td><td>Danh sách người để chọn tên, xếp theo display_name</td></tr>
+<tr><td><code>GET /counter-duty/current</code></td><td>Người đang đứng quầy; không đòi danh tính người đọc</td></tr>
+<tr><td><code>POST /counter-duty/end</code></td><td>Người đang đứng quầy rời quầy — nguoi/roi_quay, lớp quay</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/nguoi/nguoi_test.go">nguoi_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Vết khi sửa dữ liệu người hoặc ca quầy tra <a href="../../../quality/invariants.md">I-018</a>.</p>
+<h4 id="bai-08-muc-32">nguyenlieu — Sổ lượng nguyên liệu và nhắc kiểm</h4>
+<p>Service đọc mục theo dõi, ghi dòng ngày và dữ liệu tồn theo các cửa đã khai. transaction.go cho miền khoản chi dùng lại phần ghi trong cùng transaction. Lượng numeric được truyền theo hình chuỗi ở hợp đồng tương ứng; đừng đổi thành float64 vì tiện tính trên UI mà chưa kiểm độ chính xác và schema.</p>
+<p>Điểm đọc: <a href="../../../be/internal/nguyenlieu/">mã nguồn nguyenlieu</a>, <a href="../../../be/internal/nguyenlieu/handler.go">handler.go</a>, <a href="../../../be/internal/nguyenlieu/service.go">service.go</a>, <a href="../../../be/internal/nguyenlieu/repository.go">repository.go</a>, <a href="../../../be/internal/nguyenlieu/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>supply_item</code>, <code>supply_day_entry</code>, <code>expense_item</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /supply-stock</code></td><td>Chủ quán đọc kho và lời nhắc POS kiểm tra.</td></tr>
+<tr><td><code>GET /supply-check-reminders</code></td><td>Những nguyên liệu POS cần kiểm tra.</td></tr>
+<tr><td><code>GET /supply-items</code></td><td>Chủ quán đọc danh mục theo tên.</td></tr>
+<tr><td><code>PUT /supply-items/{supply_item_id}/reminder-ratio</code></td><td>Chủ quán đặt tỉ lệ nhắc kiểm tra của một nguyên liệu.</td></tr>
+<tr><td><code>POST /supply-items</code></td><td>Chủ quán thêm thứ vào danh mục.</td></tr>
+<tr><td><code>PUT /supply-items/{supply_item_id}/purchase-unit</code></td><td>Chủ quán đặt đơn vị lần đầu.</td></tr>
+<tr><td><code>GET /supply-items/{supply_item_id}</code></td><td>Chủ quán đọc tổng và các con số của một thứ.</td></tr>
+<tr><td><code>POST /supply-day-entries</code></td><td>Chủ quán ghi một con số ngày.</td></tr>
+<tr><td><code>PUT /supply-day-entries/{supply_day_entry_id}</code></td><td>Chủ quán sửa con số có lý do.</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/nguyenlieu/nguyenlieu_test.go">nguyenlieu_test.go</a>, <a href="../../../be/internal/nguyenlieu/kho_test.go">kho_test.go</a>, <a href="../../../be/internal/nguyenlieu/nhac_kiem_test.go">nhac_kiem_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Người nhập con số tra <a href="../../../quality/invariants.md">I-025</a>, phép cộng sổ lượng tra <a href="../../../quality/invariants.md">I-026</a>, vết cập nhật tra <a href="../../../quality/invariants.md">I-018</a>.</p>
+<h4 id="bai-08-muc-33">nhandon — Trạng thái nhận đơn và khả năng nhìn đơn</h4>
+<p>Gói quản lý các khoảng tạm ngừng, khai mất khả năng nhìn đơn, mở lại và hàng đợi quầy. GET /counter/events là luồng SSE có kiểm quyền, không phải bảng đơn mới. Khi khách bị từ chối do quán không nhìn thấy đơn, don có đường ghi dấu qua giao dịch riêng sau rollback của lần đặt; đọc cả hai gói để giải thích dữ liệu còn lại.</p>
+<p>Điểm đọc: <a href="../../../be/internal/nhandon/">mã nguồn nhandon</a>, <a href="../../../be/internal/nhandon/handler.go">handler.go</a>, <a href="../../../be/internal/nhandon/service.go">service.go</a>, <a href="../../../be/internal/nhandon/repository.go">repository.go</a>, <a href="../../../be/internal/nhandon/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>order_intake_pause</code>, <code>shop_blind_spell</code>, <code>sales_order</code>, <code>station_job</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /order-intake/pause</code></td><td>nhandon/tam_dung, lớp chu_quan</td></tr>
+<tr><td><code>POST /order-intake/resume</code></td><td>nhandon/tiep_tuc, lớp chu_quan</td></tr>
+<tr><td><code>POST /shop-blind/declaration</code></td><td>nhandon/bao_mu gọi nhandon/ghi_mu, lớp quay_hoac_chu_quan</td></tr>
+<tr><td><code>POST /shop-blind/reopening</code></td><td>nhandon/mo_lai, lớp quay_hoac_chu_quan</td></tr>
+<tr><td><code>GET /counter/queue</code></td><td>Đơn chờ xác nhận, đơn ngoài bàn đang làm và trạng thái nhận đơn, lớp quay_hoac_chu_quan</td></tr>
+<tr><td><code>GET /counter/events</code></td><td>Tín hiệu đọc lại cho quầy hoặc chủ quán, lớp quay_hoac_chu_quan</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/cmd/server/realtime_test.go">realtime_test.go</a>, <a href="../../../be/internal/nhandon/owner_stream_test.go">owner_stream_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Điều kiện nhận đơn khi tạm dừng hoặc mất kết nối tra <a href="../../../quality/invariants.md">I-008</a>.</p>
+<h4 id="bai-08-muc-34">phien — Yêu cầu tính tiền phiên bàn</h4>
+<p>TinhTien kiểm và đổi trạng thái phiên qua vongdoi rồi dùng TongTien đọc tổng. Hàm đọc tổng được hoadon dùng lại khi đóng, giúp hai đường nhìn cùng cách chọn dữ liệu. Gói không ghi bill; đóng và ghi tiền ở hoadon.</p>
+<p>Điểm đọc: <a href="../../../be/internal/phien/">mã nguồn phien</a>, <a href="../../../be/internal/phien/handler.go">handler.go</a>, <a href="../../../be/internal/phien/service.go">service.go</a>, <a href="../../../be/internal/phien/repository.go">repository.go</a>, <a href="../../../be/internal/phien/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>table_session</code>, <code>sales_order</code>, <code>order_line</code>, <code>station_job</code>, <code>bill</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /table-sessions/{table_session_id}/bill-request</code></td><td>requestBill</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/don/tai_ban_test.go">tai_ban_test.go</a>, <a href="../../../be/internal/don/dong_theo_suat_test.go">dong_theo_suat_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-35">platform — Hạ tầng dùng chung cho các miền</h4>
+<p>Ba gói con đang có là postgres, realtime và anh. <code>postgres.Open</code> kiểm cấu hình pool, vai kết nối và múi giờ; InTx giữ commit và rollback. Realtime giữ bộ phát và khả năng quan sát. Anh kiểm nội dung ảnh và thao tác tệp. Chúng không sở hữu quy tắc tính giá hoặc quyền chủ quán, dù nhiều miền dùng chúng.</p>
+<p>Điểm đọc: <a href="../../../be/internal/platform/">mã nguồn platform</a>.</p>
+<p>Gói không có bảng nghiệp vụ riêng để đọc hoặc ghi trực tiếp qua repository của miền.</p>
+<p>Không đăng ký route HTTP riêng; được gọi từ miền khác hoặc từ phần lắp server/test.</p>
+<p>Test chính: <a href="../../../be/internal/platform/realtime/realtime_test.go">realtime_test.go</a>, <a href="../../../be/internal/platform/postgres/khoi_test.go">khoi_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-36">qr — Cấp mã QR hiện hành</h4>
+<p>Route đọc hoặc cấp lại mã nối với bàn; thao tác phát hành dùng hàm database qr_code_issue. Lần repository để tránh tự viết một INSERT qr_code thứ hai ngoài nơi đã sở hữu việc cấp. Kiểm mã khách gửi khi đặt nằm ở authz.CurrentTable, không ở việc trình duyệt đã từng mở được trang QR.</p>
+<p>Điểm đọc: <a href="../../../be/internal/qr/">mã nguồn qr</a>, <a href="../../../be/internal/qr/handler.go">handler.go</a>, <a href="../../../be/internal/qr/service.go">service.go</a>, <a href="../../../be/internal/qr/repository.go">repository.go</a>, <a href="../../../be/internal/qr/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>qr_code</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /qr-codes/{code}</code></td><td>Bàn mà mã QR hiện hành chỉ tới</td></tr>
+<tr><td><code>POST /dining-tables/{dining_table_id}/qr-code</code></td><td>Cấp mã QR mới cho bàn; mã cũ hết hiện hành cùng mốc</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/qr/qr_test.go">qr_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Mã QR hiện hành và bàn của lượt gọi tra <a href="../../../quality/invariants.md">I-023</a>; vết cập nhật khi đổi mã tra <a href="../../../quality/invariants.md">I-018</a>.</p>
+<h4 id="bai-08-muc-37">sanxuat — Việc bếp, mẻ, đã ra và chuyển việc</h4>
+<p>NoDon nở việc từ bản chụp của đơn đã được phép đi bếp. Một mẻ gom nhiều đơn vị công việc, không đồng nhất với một đơn khách. Các cửa lùi mẻ, chuyển việc và ghi làm sai phải giữ liên hệ giữa đơn vị nguồn, đích và lịch sử mẻ; vongdoi thực hiện phần đổi trạng thái. Đọc <code>khoa_gom_test.go</code> để hiểu cạnh tranh, không chỉ chạy một ca mẻ đơn lẻ.</p>
+<p>Điểm đọc: <a href="../../../be/internal/sanxuat/">mã nguồn sanxuat</a>, <a href="../../../be/internal/sanxuat/handler.go">handler.go</a>, <a href="../../../be/internal/sanxuat/service.go">service.go</a>, <a href="../../../be/internal/sanxuat/repository.go">repository.go</a>, <a href="../../../be/internal/sanxuat/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>station_job</code>, <code>production_batch</code>, <code>production_batch_item</code>, <code>station_job_transfer</code>, <code>wrong_make_note</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /production-batches</code></td><td>makeProductionBatch</td></tr>
+<tr><td><code>POST /production-batches/{id}/rollback</code></td><td>rollbackProductionBatch</td></tr>
+<tr><td><code>POST /served-marks</code></td><td>Quầy hoặc chủ quán ghi đã đem ra cho một bàn</td></tr>
+<tr><td><code>POST /station-job-transfers</code></td><td>transferStationJobs</td></tr>
+<tr><td><code>POST /wrong-make-notes</code></td><td>writeWrongMakeNote</td></tr>
+<tr><td><code>POST /wrong-make-notes/{id}/cancellation</code></td><td>cancelWrongMakeNote</td></tr>
+<tr><td><code>GET /counter/station-jobs</code></td><td>counterStationJobs</td></tr>
+<tr><td><code>GET /production-board</code></td><td>getProductionBoard</td></tr>
+<tr><td><code>GET /production-board/events</code></td><td>Tín hiệu đọc lại cho màn trạm</td></tr>
+<tr><td><code>GET /station-jobs/{id}/transfer-candidates</code></td><td>getTransferCandidates</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/don/san_xuat_test.go">san_xuat_test.go</a>, <a href="../../../be/internal/don/san_xuat_lui_huy_test.go">san_xuat_lui_huy_test.go</a>, <a href="../../../be/internal/sanxuat/khoa_gom_test.go">khoa_gom_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Sinh việc sau duyệt tra <a href="../../../quality/invariants.md">I-004</a>; tổng nhu cầu và phần chia về bàn tra <a href="../../../quality/invariants.md">I-019</a>.</p>
+<h4 id="bai-08-muc-38">taikhoan — Tài khoản nhân viên và xác thực phiên</h4>
+<p>Đăng ký đi qua quy trình duyệt, còn đăng nhập tạo login_session và có thể mở ca quầy theo đầu vào được kiểm. <code>password.go</code> và <code>authenticator.go</code> tách xử lý mật khẩu khỏi tra phiên. <code>smtp.go</code> là adapter gửi email; cấu hình triển khai phải được lần từ main và biến môi trường, không đặt bí mật vào tài liệu hoặc fixture.</p>
+<p>Điểm đọc: <a href="../../../be/internal/taikhoan/">mã nguồn taikhoan</a>, <a href="../../../be/internal/taikhoan/handler.go">handler.go</a>, <a href="../../../be/internal/taikhoan/service.go">service.go</a>, <a href="../../../be/internal/taikhoan/repository.go">repository.go</a>, <a href="../../../be/internal/taikhoan/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>account</code>, <code>account_password</code>, <code>login_session</code>, <code>password_reset</code>, <code>person</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /accounts</code></td><td>Đăng ký người làm bằng số điện thoại hoặc thư — ADR-131</td></tr>
+<tr><td><code>POST /sessions</code></td><td>Đăng nhập bằng số điện thoại hoặc thư — ADR-131</td></tr>
+<tr><td><code>GET /sessions/current</code></td><td>currentSession — ADR-109</td></tr>
+<tr><td><code>POST /sessions/current/end</code></td><td>endSession — ADR-109</td></tr>
+<tr><td><code>POST /accounts/current/password</code></td><td>changePassword — ADR-109</td></tr>
+<tr><td><code>POST /password-reset-requests</code></td><td>requestPasswordReset — ADR-109</td></tr>
+<tr><td><code>POST /password-resets</code></td><td>resetPassword — ADR-109</td></tr>
+<tr><td><code>GET /accounts</code></td><td>listAccounts — ADR-109</td></tr>
+<tr><td><code>POST /accounts/{account_id}/approval</code></td><td>approveAccount — ADR-109</td></tr>
+<tr><td><code>POST /accounts/{account_id}/rejection</code></td><td>rejectAccount — ADR-109</td></tr>
+<tr><td><code>POST /accounts/{account_id}/lock</code></td><td>lockAccount — ADR-109</td></tr>
+<tr><td><code>POST /accounts/{account_id}/unlock</code></td><td>unlockAccount — ADR-109</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/taikhoan/taikhoan_test.go">taikhoan_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Tài khoản, duyệt, mật khẩu và phiên tra <a href="../../../quality/invariants.md">I-033</a>; vết cập nhật tra <a href="../../../quality/invariants.md">I-018</a>.</p>
+<h4 id="bai-08-muc-39">testhelper — Dựng biên kiểm thử bằng database thật</h4>
+<p>AppDSN và OwnerDSN đọc DSN kiểm riêng; thiếu cấu hình cần thiết làm test thất bại để không che một lần chưa kiểm. Session.go dựng phiên và dữ liệu đăng nhập cho test. Những câu SQL trong testdata là fixture được quy ước cho kiểm thử, không phải mẫu cho handler bỏ qua cửa ghi ở production.</p>
+<p>Điểm đọc: <a href="../../../be/internal/testhelper/">mã nguồn testhelper</a>.</p>
+<p>Bảng nổi bật: <code>account</code>, <code>account_password</code>, <code>login_session</code>, <code>person</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Không đăng ký route HTTP riêng; được gọi từ miền khác hoặc từ phần lắp server/test.</p>
+<p>Test chính: <a href="../../../be/internal/testhelper/rieng_test.go">rieng_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-40">tongket — Tổng kết ngày từ dữ liệu đã có</h4>
+<p>Service ghép các phần đọc để trả báo cáo ngày. SQL đọc cả attendance_day cho phần công, nhưng gói không có endpoint ghi chấm công. Các phần ket và nguyên liệu được đọc theo các lời gọi riêng; đừng hứa toàn response là một snapshot duy nhất của mọi bảng nếu chưa thay thiết kế. Khi tối ưu query, test kết quả không đổi giúp giữ nghĩa báo cáo.</p>
+<p>Điểm đọc: <a href="../../../be/internal/tongket/">mã nguồn tongket</a>, <a href="../../../be/internal/tongket/handler.go">handler.go</a>, <a href="../../../be/internal/tongket/service.go">service.go</a>, <a href="../../../be/internal/tongket/repository.go">repository.go</a>, <a href="../../../be/internal/tongket/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>attendance_day</code>, <code>bill</code>, <code>counter_duty</code>, <code>sales_order</code>, <code>record_revision</code>, <code>reconciled_day</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /sale-days/{sale_date}/summary</code></td><td>Chủ quán đọc bốn mục tổng kết của một ngày bán.</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/tongket/query_test.go">query_test.go</a>, <a href="../../../be/internal/tongket/http_test.go">http_test.go</a>, <a href="../../../be/internal/tongket/ket_qua_khong_doi_t347_test.go">ket_qua_khong_doi_t347_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Cách gom nguồn doanh thu ngày tra <a href="../../../quality/invariants.md">I-014</a>.</p>
+<h4 id="bai-08-muc-41">tongquan — Bảng quan sát và khai báo vận hành</h4>
+<p>Gói có tổng quan chủ quán, bảng phục vụ và tiến độ theo QR. Bản hiện tại còn có cửa ghi daily_minimum và workers_present_declaration; mô tả cũ coi cả gói chỉ đọc đã không đủ. Theo minimum.go và workers.go cho phần ghi, theo theo_doi.go và bang_van_hanh.go cho phần chiếu dữ liệu ra màn hình.</p>
+<p>Điểm đọc: <a href="../../../be/internal/tongquan/">mã nguồn tongquan</a>, <a href="../../../be/internal/tongquan/handler.go">handler.go</a>, <a href="../../../be/internal/tongquan/service.go">service.go</a>, <a href="../../../be/internal/tongquan/repository.go">repository.go</a>, <a href="../../../be/internal/tongquan/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>daily_minimum</code>, <code>workers_present_declaration</code>, <code>sales_order</code>, <code>station_job</code>, <code>table_session</code>, <code>production_batch</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /owner-overview</code></td><td>Chủ quán đọc bảy mục tổng quan của shop-facts.md §8.6.</td></tr>
+<tr><td><code>GET /service-board</code></td><td>Tình hình từng phiên bàn và lịch sử đem ra của trang Vận hành.</td></tr>
+<tr><td><code>GET /qr-codes/{code}/progress</code></td><td>Theo dõi món của bàn qua mã QR hiện hành</td></tr>
+<tr><td><code>PUT /daily-minimums/{sale_date}</code></td><td>Chủ quán nhập cả hai số tối thiểu của một ngày bán.</td></tr>
+<tr><td><code>POST /workers-present-declarations</code></td><td>POS khai số người thực tế đang làm ở quán.</td></tr>
+<tr><td><code>GET /workers-present</code></td><td>Quầy đọc lần khai số người mới nhất của ngày bán hiện tại.</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/tongquan/query_test.go">query_test.go</a>, <a href="../../../be/internal/tongquan/theo_doi_test.go">theo_doi_test.go</a>, <a href="../../../be/internal/tongquan/overview_test.go">overview_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Dữ liệu tổng quan nối với phiên tính tiền <a href="../../../quality/invariants.md">I-002</a>, việc sinh sau duyệt <a href="../../../quality/invariants.md">I-004</a>, doanh thu ngày <a href="../../../quality/invariants.md">I-014</a>, và tổng nhu cầu theo bàn <a href="../../../quality/invariants.md">I-019</a>.</p>
+<h4 id="bai-08-muc-42">tratruoc — Nhận và phân bổ tiền trả trước</h4>
+<p>Cửa nhận tạo prepayment, còn Dung được cửa ghi hoá đơn gọi để nối tiền đã nhận với lần chốt qua prepayment_use. Việc trả lại đi qua hoadon và refund. Khi cộng số dư phải lần cả phần dùng và phần trả lại; không lấy tổng nhận làm tiền còn có thể dùng.</p>
+<p>Điểm đọc: <a href="../../../be/internal/tratruoc/">mã nguồn tratruoc</a>, <a href="../../../be/internal/tratruoc/handler.go">handler.go</a>, <a href="../../../be/internal/tratruoc/service.go">service.go</a>, <a href="../../../be/internal/tratruoc/repository.go">repository.go</a>, <a href="../../../be/internal/tratruoc/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>prepayment</code>, <code>prepayment_use</code>, <code>refund</code>, <code>bill</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /orders/{sales_order_id}/prepayment</code></td><td>receivePrepayment</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/don/duong_tien_test.go">duong_tien_test.go</a>, <a href="../../../be/internal/don/dat_truoc_test.go">dat_truoc_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Không gán thêm invariant riêng chỉ từ tên gói; tra <a href="../../../quality/invariants.md">owner invariant</a> cùng cửa gọi khi sửa.</p>
+<h4 id="bai-08-muc-43">troly — Hội thoại, công cụ và giới hạn dữ liệu</h4>
+<p>POST /chat/turns chọn bộ công cụ theo người gọi và kiểm lại quyền khi dùng. Projection ở chieu.go và loc.go chọn dữ liệu được đưa vào lượt chat. <code>model_call</code> ghi phần dự trù và chốt của lượt dùng model. Các công cụ ghi tạo đề xuất để người dùng xác nhận qua endpoint nghiệp vụ bình thường, không cho model tuỳ ý chạy SQL. <code>cau_hinh.go</code> hiện nhận chế độ tat và gia; chưa có nguồn cho một nhà cung cấp LLM thật đã được chọn. Gói con danhgia chạy và chấm các ca đánh giá, không mở route HTTP riêng.</p>
+<p>Điểm đọc: <a href="../../../be/internal/troly/">mã nguồn troly</a>, <a href="../../../be/internal/troly/handler.go">handler.go</a>, <a href="../../../be/internal/troly/service.go">service.go</a>, <a href="../../../be/internal/troly/repository.go">repository.go</a>, <a href="../../../be/internal/troly/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>model_call</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>POST /chat/turns</code></td><td>Hỏi với công cụ đọc do backend chọn theo phiên người làm</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/troly/lop_test.go">lop_test.go</a>, <a href="../../../be/internal/troly/chieu_test.go">chieu_test.go</a>, <a href="../../../be/internal/troly/ghi_nguyen_lieu_test.go">ghi_nguyen_lieu_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Chi phí lượt gọi model tra <a href="../../../quality/invariants.md">I-040</a>, dữ liệu và khả năng đưa ra model tra <a href="../../../quality/invariants.md">I-041</a>. Các nhóm công cụ liên quan trỏ về sổ lượng <a href="../../../quality/invariants.md">I-025, I-026</a>, giao việc <a href="../../../quality/invariants.md">I-030</a> và đào tạo <a href="../../../quality/invariants.md">I-031</a>; các luật ấy vẫn do miền nghiệp vụ thi hành.</p>
+<h4 id="bai-08-muc-44">vongdoi — Tập trung đổi trạng thái và ngữ cảnh vết</h4>
+<p>CapPhien và CapViec là nguồn của hai sơ đồ S9. ChuyenDon, ChuyenPhien, ChuyenViec nhận transaction của cửa gọi, kiểm cặp chuyển rồi đi repository. ChotDonCuaPhien là đường chuyên biệt khi đóng phiên; phải đọc nó trước khi suy toàn bộ đường chốt từ CapDon. CoVet đặt lý do cho phần sửa có người thực hiện.</p>
+<p>Điểm đọc: <a href="../../../be/internal/vongdoi/">mã nguồn vongdoi</a>, <a href="../../../be/internal/vongdoi/service.go">service.go</a>, <a href="../../../be/internal/vongdoi/repository.go">repository.go</a>, <a href="../../../be/internal/vongdoi/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>sales_order</code>, <code>table_session</code>, <code>table_session_member</code>, <code>station_job</code>, <code>production_batch_item</code>, <code>station_job_transfer</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Không đăng ký route HTTP riêng; được gọi từ miền khác hoặc từ phần lắp server/test.</p>
+<p>Test chính: <a href="../../../be/internal/vongdoi/vongdoi_test.go">vongdoi_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Các cặp chuyển trạng thái tra <a href="../../../quality/invariants.md">I-016</a>. Phần đóng phiên liên quan tới điều kiện bàn trở lại trống ở <a href="../../../quality/invariants.md">I-003</a>, phối hợp với cửa dọn của gói ban.</p>
+<h4 id="bai-08-muc-45">yeuthich — Dòng và bộ món yêu thích của khách</h4>
+<p>Gói kiểm customer_session, kiểm nội dung dòng qua gia rồi lưu cấu hình chọn món. Giá không được giữ như giá bán tương lai; lúc đặt vẫn đi qua tính giá hiện tại của cửa đơn. Các cửa bỏ dòng hoặc bộ cần được đọc theo SQL thay vì tự dùng DELETE từ client.</p>
+<p>Điểm đọc: <a href="../../../be/internal/yeuthich/">mã nguồn yeuthich</a>, <a href="../../../be/internal/yeuthich/handler.go">handler.go</a>, <a href="../../../be/internal/yeuthich/service.go">service.go</a>, <a href="../../../be/internal/yeuthich/repository.go">repository.go</a>, <a href="../../../be/internal/yeuthich/sql/">SQL nguồn</a>.</p>
+<p>Bảng nổi bật: <code>customer_favourite_line</code>, <code>customer_favourite_line_option</code>, <code>customer_favourite_set</code>, <code>customer_account</code>. Tên và cột được kiểm trong <a href="../../../db/migrations/">migration</a>.</p>
+<p>Route tại nền biên soạn, đối chiếu <a href="../../product/3-be/openapi.yaml">OpenAPI</a>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Method và path</th><th scope="col">Nội dung trong hợp đồng</th></tr></thead><tbody>
+<tr><td><code>GET /customer-accounts/current/favourites</code></td><td>customerFavourites</td></tr>
+<tr><td><code>POST /customer-accounts/current/favourites</code></td><td>createFavouriteLine</td></tr>
+<tr><td><code>PUT /customer-accounts/current/favourites/{favourite_line_id}</code></td><td>updateFavouriteLine</td></tr>
+<tr><td><code>POST /customer-accounts/current/favourites/{favourite_line_id}/removal</code></td><td>removeFavouriteLine</td></tr>
+<tr><td><code>POST /customer-accounts/current/favourite-sets</code></td><td>createFavouriteSet</td></tr>
+<tr><td><code>PUT /customer-accounts/current/favourite-sets/{favourite_set_id}</code></td><td>updateFavouriteSet</td></tr>
+<tr><td><code>POST /customer-accounts/current/favourite-sets/{favourite_set_id}/removal</code></td><td>removeFavouriteSet</td></tr>
+</tbody></table></div>
+<p>Test chính: <a href="../../../be/internal/yeuthich/http_test.go">http_test.go</a>. Đọc cả dữ liệu dựng và các kiểm sau lỗi, không chỉ tên test.</p>
+<p>Quyền của khách và dữ liệu yêu thích không giữ giá tra <a href="../../../quality/invariants.md">I-045</a>.</p>
+<h3 id="bai-08-muc-46">Chấm công và những khoảng trống phải nhìn đúng</h3>
+<p>Không có thư mục chấm công riêng hay route ghi <code>attendance_day</code> trong router hiện tại. <code>tongket</code> có query đọc bảng ấy; <code>baonghi</code> quản lý thông báo nghỉ, <code>nguoi</code> quản lý ca quầy, còn <code>tongquan</code> có khai báo số người hiện diện. Đây là các nguồn khác nhau. <strong>Chưa có nguồn</strong> cho một endpoint mới gộp chúng thành thao tác chấm công, nên không vẽ hay hướng dẫn tự tạo endpoint đó trong bài. Nếu nhận việc bổ sung, đưa câu hỏi về người quyết định cùng scope và owner liên quan.</p>
+<p>Tương tự, <code>troly</code> có khung và nhà giả để kiểm nhưng chưa có nguồn cho nhà cung cấp LLM thật đã chốt trong code tại nền biên soạn. Sự tồn tại của một interface không chứng minh dịch vụ ngoài đã được triển khai. Những phần kế hoạch admin đã có code phải đọc code và hợp đồng hiện tại; kế hoạch giúp hiểu thứ tự và cổng, không thay schema.</p>
+<h3 id="bai-08-muc-47">Tự kiểm</h3>
+<ol>
+<li>Một đơn, một phiên bàn, một việc bếp và một mẻ khác nhau thế nào? Chọn bốn bảng để lần quan hệ trong migration.</li>
+<li>Trong S8c, đoạn nào cùng transaction và đoạn nào là request khác?</li>
+<li>Vì sao một thông báo <code>changed</code> không đủ để FE tự cộng thêm một món vào dữ liệu đang giữ?</li>
+<li>Tìm một miền không có route nhưng có cửa ghi được dùng lại. Ai cấp transaction và quyền cho nó?</li>
+<li>Nếu nhận việc chấm công, những phần đã có nào bạn sẽ đọc và câu hỏi nào phải đưa người quyết định?</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-09"><div class="source"><a href="09-test-va-cong-kiem.md">Mở bài Markdown</a></div>
+<h2 id="bai-09-muc-1">09 — Test và cổng kiểm</h2>
+<h3 id="bai-09-muc-2">Ba câu hỏi khác nhau khi kiểm backend</h3>
+<p>Biên dịch hỏi code Go có hợp lệ và các kiểu có khớp nhau không. Kiểm tĩnh hỏi code có đi đúng khuôn repo không. Test hành vi hỏi với đầu vào và dữ liệu cụ thể, hệ thống tạo đúng kết quả và từ chối đúng trường hợp không. Không phép nào thay hoàn toàn hai phép còn lại. <a href="../../product/3-be/10-cong-chat-luong-pha-3.md">Cổng chất lượng pha 3</a> là nguồn tiêu chí; script là nơi thực hiện những phần đã tự động hoá.</p>
+<p>Ví dụ endpoint danh mục có <a href="../../../be/internal/danhmuc/handler_test.go">handler_test.go</a> kiểm hình HTTP và <a href="../../../be/internal/danhmuc/danhmuc_test.go">danhmuc_test.go</a> kiểm hành vi với database. <code>TestQC14_HinhDanhMucTruocQuyenVaDatabase</code> bảo vệ thứ tự kiểm hình. <code>TestI032_ChiChuQuanDatDanhMuc</code> kiểm cửa quyền. Tên chứa mã giúp lần về mệnh đề cần bảo vệ, theo <a href="../../product/2-db/10-quy-uoc-code.md">QC-17</a>, nhưng tên đúng không tự chứng minh assertion có giá trị.</p>
+<h3 id="bai-09-muc-3">Database kiểm là PostgreSQL thật</h3>
+<p><a href="../../../scripts/be-check.sh">be-check.sh</a> chạy phép kiểm tên QC-17 trước, dựng một database mẫu đã migrate, rồi tạo database riêng cho từng gói Go có test bằng cơ chế sao từ mẫu. Thiết kế này nằm ở ADR-144 trong <a href="../../decisions.md">sổ quyết định</a>. Các gói không chạy test trực tiếp trên mẫu; dữ liệu fixture của một gói không trở thành tiền đề ngầm cho gói khác. Trong cùng một gói vẫn cần quản lý fixture và cách chọn dữ liệu cẩn thận.</p>
+<p><a href="../../../be/internal/testhelper/testhelper.go">testhelper.go</a> đọc <code>BANHCUON_TEST_APP_DSN</code>, <code>BANHCUON_TEST_OWNER_DSN</code>, <code>BANHCUON_SHOP_TZ</code>. DSN là chuỗi cấu hình kết nối database. <code>AppDSN</code> dành cho đường app; <code>OwnerDSN</code> cho phần dựng hoặc kiểm cần vai chủ trong test. Không đưa DSN chủ vào server để tránh lỗi quyền. Nếu thiếu biến cần thiết, helper gọi <code>t.Fatalf</code>, không âm thầm bỏ test.</p>
+<p>Nhờ PostgreSQL thật, test có thể thấy khoá, trigger, constraint hoãn kiểm, kiểu thời gian và vai database đúng như đường chạy. Một repository giả trả sẵn kết quả không kiểm được những điều ấy. Dù vậy các biên khác vẫn có thể được điều khiển trong test: bộ xác minh Google có test riêng, trợ lý có nhà giả, request HTTP có thể được dựng trong bộ nhớ. “Database thật” không có nghĩa mọi test phải gửi email thật hoặc gọi mạng ngoài.</p>
+<h3 id="bai-09-muc-4">Chạy lệnh nào cho mục đích nào</h3>
+<p>Chạy từ gốc repo. Đây là lệnh hướng dẫn cho người nhận việc BE, không phải tuyên bố T-385 đã chạy tất cả chúng.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Lệnh</th><th scope="col">Mục đích và giới hạn</th></tr></thead><tbody>
+<tr><td><code>./scripts/be-check.sh --names-only</code></td><td>Kiểm tên test theo QC-17; chưa chạy hành vi Go</td></tr>
+<tr><td><code>./scripts/be-check.sh</code></td><td>Dựng PostgreSQL kiểm, migrate và chạy test từng gói với database riêng</td></tr>
+<tr><td><code>./scripts/db-check.sh</code></td><td>Kiểm migration và các phép kiểm database theo script; đọc header cho từng bước</td></tr>
+<tr><td><code>./scripts/check-write-paths.sh</code></td><td>Gate 1f, đường ghi và ô được giao</td></tr>
+<tr><td><code>./scripts/check-api-contract.sh</code></td><td>Gate 1g, hợp đồng, route, lỗi, cửa và version</td></tr>
+<tr><td><code>./scripts/check-gin-imports.sh</code></td><td>Gate 1h, giới hạn nơi import Gin</td></tr>
+<tr><td><code>./scripts/check-sqlcgen.sh</code></td><td>Sinh lại sqlc trong cây tạm và so với code đã lưu</td></tr>
+<tr><td><code>./scripts/verify.sh</code></td><td>Kiểm build và các bộ kiểm theo điều kiện thay đổi</td></tr>
+<tr><td><code>./scripts/gate.sh</code></td><td>Cổng chung của lượt làm, có nhận biết lượt chỉ đổi tài liệu</td></tr>
+</tbody></table></div>
+<p><a href="../../../scripts/verify.sh">verify.sh</a> chạy <code>gofmt</code>, <code>go vet</code>, <code>go build</code> và kiểm sqlc cho BE; bộ test BE đầy đủ được gọi khi các đầu vào liên quan thay đổi. Bộ DB có điều kiện thay đổi riêng. Script còn điều phối kiểm FE và test script; hãy đọc dòng SKIP trước khi nói đã kiểm một phần. Không có Docker khi một bộ kiểm database cần chạy là <strong>FAIL</strong>, không phải một lần kiểm đạt có cảnh báo.</p>
+<p><a href="../../../scripts/check-sqlcgen.sh">check-sqlcgen.sh</a> sao nguồn SQL và cấu hình vào cây tạm, sinh lại bằng công cụ đã ghim và so tập file cùng nội dung. Nó không sửa code sinh trong cây làm việc. Nếu khác, sửa SQL hoặc cấu hình theo việc được giao rồi chạy <code>(cd be &amp;&amp; go tool sqlc generate)</code> để cập nhật bản sinh, sau đó kiểm lại. Đừng sửa file sinh đến khi diff biến mất mà bỏ qua nguồn.</p>
+<h3 id="bai-09-muc-5">S10 — Cổng và bằng chứng cần bàn giao</h3>
+<figure id="so-do-14-test-cong"><figcaption>S10 — Cổng và bằng chứng cần bàn giao</figcaption><div class="diagram"><img src="so-do/14-test-cong.svg" alt="S10 — Cổng và bằng chứng cần bàn giao" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TD
+    C[&quot;Thay đổi trong scope&quot;] --&gt; G[&quot;scripts/gate.sh&quot;]
+    G --&gt; F[&quot;Scope, link, trạng thái tài liệu, ranh giới pha, schema&quot;]
+    F --&gt; W[&quot;Gate 1f: check-write-paths.sh&quot;]
+    W --&gt; A[&quot;Gate 1g: check-api-contract.sh&quot;]
+    A --&gt; I[&quot;Gate 1h: check-gin-imports.sh&quot;]
+    I --&gt; D[&quot;Lượt chỉ đổi tài liệu&quot;]
+    I --&gt; V[&quot;Lượt cần verify.sh&quot;]
+    D --&gt; S[&quot;SKIP verify theo điều kiện&quot;]
+    V --&gt; B[&quot;Go format, vet, build và check-sqlcgen&quot;]
+    B --&gt; T[&quot;be-check khi đầu vào BE đổi&quot;]
+    B --&gt; Q[&quot;db-check khi đầu vào DB đổi&quot;]
+    B --&gt; O[&quot;Các kiểm FE và script theo đầu vào&quot;]
+    T --&gt; R[&quot;PostgreSQL mẫu rồi database riêng từng gói&quot;]
+    R --&gt; P[&quot;Test tên, quyền, SQL, lỗi và kịch bản&quot;]
+    P --&gt; E[&quot;Đọc PASS, FAIL, SKIP, NOTE và exit code&quot;]
+    Q --&gt; E
+    O --&gt; E
+    S --&gt; E
+    E --&gt; H[&quot;Kiểm index, scope và khối commit theo CLAUDE 6.1&quot;]
+    H --&gt; U[&quot;Bàn giao để người có quyền quyết định commit&quot;]
+</code></pre></details></figure>
+<p>Sơ đồ là nhánh công việc, không phải mọi nhánh luôn chạy đồng thời. Nguồn là <a href="../../../scripts/gate.sh">gate.sh</a>, <a href="../../../scripts/verify.sh">verify.sh</a> và các script được link ở bảng. Dòng thất bại chặn lần bàn giao “đã xanh”; sau khi sửa cần chạy lại phần bị ảnh hưởng và cổng chung. Gate chạy trực tiếp không thực hiện kiểm khối commit dựa trên transcript của Gate 7/7b; người thi công phải tự đối chiếu <a href="../../../CLAUDE.md">CLAUDE.md §6.1</a>.</p>
+<h3 id="bai-09-muc-6">Test kịch bản giữ những điểm nối</h3>
+<p><a href="../../../be/internal/don/scenario_test.go">scenario_test.go</a> và nhóm test tại bàn, mang đi, sản xuất, tiền trong <a href="../../../be/internal/don/">don</a> đi qua nhiều cửa. Chúng giúp bắt lỗi mỗi cửa riêng chạy được nhưng nối lại làm mất trạng thái, tiền hoặc vết. Khi đọc, ghi ra ba phần: dữ liệu ban đầu, chuỗi thao tác, kết quả kiểm sau từng chặng. Với ca bị từ chối, kiểm cả mã lỗi và dữ liệu database còn nguyên ở phạm vi transaction cần bảo vệ.</p>
+<p>Test cạnh tranh cần hai tác nhân thực sự chạm cùng tài nguyên, không chỉ gọi tuần tự hai lần rồi đặt tên “đồng thời”. <a href="../../../be/internal/sanxuat/khoa_gom_test.go">khoa_gom_test.go</a> là chỗ bắt đầu khi học khoá mẻ. Test hồi quy tốt tái hiện một sai lệch có ý nghĩa; không thêm test chỉ chép nguyên biểu thức trong implementation rồi so với chính biểu thức ấy.</p>
+<h3 id="bai-09-muc-7">Đọc output và nói đúng mức bằng chứng</h3>
+<p><code>PASS</code> nghĩa phép kiểm đã chạy và đạt trong phạm vi của nó. <code>FAIL</code> nghĩa kiểm đã chạy nhưng không đạt hoặc không có điều kiện cần để chạy. <code>SKIP</code> nghĩa phần đó chưa chạy trong lượt này. <code>NOTE</code> cung cấp thông tin cần đọc, không tự biến thành chứng nhận. Luôn giữ mã thoát cuối cùng và đọc toàn bộ dòng cuối của gate.</p>
+<p>Với T-385 chỉ thêm tài liệu, nếu gate báo bỏ qua verify thì báo đúng như vậy; các phép kiểm riêng của bộ bài kiểm link, tên và sự khớp sơ đồ. Không ghi “toàn bộ test backend xanh” từ kết quả docs-only. Đọc output là một phần công việc kỹ thuật, không phải việc trang trí báo cáo.</p>
+<h3 id="bai-09-muc-8">Tự kiểm</h3>
+<ol>
+<li>Thiếu Docker khi cần chạy be-check sẽ có ý nghĩa gì?</li>
+<li>Database riêng từng gói giải quyết vấn đề nào, còn điều gì vẫn cần giữ trong cùng một gói?</li>
+<li>File sqlc sinh bị sửa tay sẽ bị phép kiểm nào phát hiện?</li>
+<li>Gate trực tiếp xanh còn thiếu bước kiểm nào trước khối commit bàn giao?</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-10"><div class="source"><a href="10-cong-thuc-them-mot-endpoint.md">Mở bài Markdown</a></div>
+<h2 id="bai-10-muc-1">10 — Công thức thêm một endpoint</h2>
+<h3 id="bai-10-muc-2">Bắt đầu từ câu hỏi cần trả lời</h3>
+<p>Một endpoint cần có người gọi, đầu vào, kết quả quan sát được, các trường hợp từ chối và dữ liệu phải giữ. Viết chúng vào task trong phạm vi người dẫn dắt giao, rồi tra owner. Nếu câu hỏi đòi quyết định nghiệp vụ còn thiếu, đưa câu hỏi về Claude; đừng lấy cách triển khai thuận tiện nhất làm câu trả lời của quán. Quy trình chung nằm ở <a href="../../../CLAUDE.md">CLAUDE.md</a>, chi tiết theo pha ở <a href="../../../master_plan/BE_master_plan_banh_cuon_ba_thanh.md">kế hoạch BE</a>.</p>
+<p>Ví dụ xuyên bài là dựng lại đường <strong>đã tồn tại</strong> <code>POST /menu-categories</code> để học, không đề xuất một endpoint mới hay yêu cầu sửa repo trong lượt này. Kết quả cần lần là danh mục vừa tạo; trường hợp đầu vào rỗng, thiếu quyền và tên trùng có nguồn ở <a href="../../product/3-be/openapi.yaml">OpenAPI</a>, <a href="../../../be/internal/danhmuc/service.go">service</a>, <a href="../../../be/internal/danhmuc/handler.go">handler</a>, <a href="../../../be/internal/danhmuc/danhmuc_test.go">test</a>.</p>
+<h3 id="bai-10-muc-3">S11 — Thứ tự làm và các điểm dừng đúng chỗ</h3>
+<figure id="so-do-15-them-endpoint"><figcaption>S11 — Thứ tự làm và các điểm dừng đúng chỗ</figcaption><div class="diagram"><img src="so-do/15-them-endpoint.svg" alt="S11 — Thứ tự làm và các điểm dừng đúng chỗ" loading="lazy"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TD
+    Q[&quot;Câu hỏi nghiệp vụ và người gọi&quot;] --&gt; O[&quot;Tra owner và câu hỏi còn mở&quot;]
+    O --&gt; T[&quot;Task, Acceptance và scope đã giao&quot;]
+    T --&gt; C[&quot;Hợp đồng API, mã lỗi, quyền và version&quot;]
+    C --&gt; M[&quot;Migration mới nếu schema cần đổi&quot;]
+    M --&gt; D[&quot;SQL nguồn trong cửa được phân công&quot;]
+    D --&gt; G[&quot;go tool sqlc generate&quot;]
+    G --&gt; R[&quot;Repository nhận pgx.Tx&quot;]
+    R --&gt; S[&quot;Service phối hợp quyền, khoá và giao dịch&quot;]
+    S --&gt; H[&quot;Handler kiểm hình và trả lỗi&quot;]
+    H --&gt; U[&quot;Routes và lắp trong cmd/server&quot;]
+    U --&gt; P[&quot;Đối chiếu ma trận cửa và lớp quyền&quot;]
+    P --&gt; K[&quot;Test thành công, từ chối và rollback cần thiết&quot;]
+    K --&gt; W[&quot;Gate 1f, 1g, 1h và check-sqlcgen&quot;]
+    W --&gt; B[&quot;be-check và db-check theo phần đổi&quot;]
+    B --&gt; A[&quot;gate.sh, đọc diff và bằng chứng Acceptance&quot;]
+    A --&gt; I[&quot;Đối chiếu git status, index và scope&quot;]
+    I --&gt; F[&quot;Báo cáo và khối commit cho người có quyền&quot;]
+    O -.-&gt; X[&quot;Chưa có nguồn: hỏi người quyết định trước phần phụ thuộc&quot;]
+</code></pre></details></figure>
+<p>Trong sơ đồ, vị trí SQL và ranh giới giao dịch theo <a href="../../product/2-db/10-quy-uoc-code.md">QC-13</a>, còn khuôn handler → service → repository theo <a href="../../product/2-db/10-quy-uoc-code.md">QC-14</a>. Các bước giao diện theo <a href="../../product/3-be/01-hop-dong-api.md">hợp đồng</a> và <a href="../../product/3-be/02-vai-va-quyen.md">ma trận quyền</a>; quy trình kiểm và bàn giao theo các script ở bài 09 cùng <a href="../../../CLAUDE.md">CLAUDE.md §6.1</a>. Chỉ thêm migration nếu thay đổi schema thật sự cần; đọc endpoint có sẵn không có nghĩa phải tạo thêm migration giống nó.</p>
+<h3 id="bai-10-muc-4">Làm mẫu: lần cửa tạo danh mục theo từng lớp</h3>
+<p><strong>Task và scope.</strong> Mô tả hành vi cần đạt rồi liệt kê vùng được sửa. Nếu nhận scope chỉ có <code>docs/private/be/</code>, phần còn lại của công thức là nội dung học, không là quyền sửa code. Người dẫn dắt quyết mức và ranh giới khi việc chạm tiền, dữ liệu hoặc hợp đồng.</p>
+<p><strong>Hợp đồng.</strong> Mở <code>POST /menu-categories</code>, theo schema body tới trường <code>name</code>, theo response thành công và lỗi. Tra lớp chủ quán trong ma trận. Khi thực sự đổi giao diện, cập nhật version theo <a href="../../product/3-be/01-hop-dong-api.md">quy trình đổi hợp đồng</a>; không chỉ thêm route trước rồi chờ tài liệu chạy theo.</p>
+<p><strong>Schema và SQL.</strong> Tra <code>menu_category</code> và <code>menu_category_active_name_key</code> trong <a href="../../../db/migrations/">migration</a>. Với nhu cầu đã có schema phù hợp thì dùng lại. Nếu cần thay schema, thêm migration mới theo <a href="../../product/2-db/10-quy-uoc-code.md">quy ước</a>, không sửa lịch sử đã commit. Cửa thêm dùng <a href="../../../be/internal/danhmuc/sql/them/them.sql">sql/them/them.sql</a>, nơi câu lệnh đặt tên <code>Them</code> cho sqlc. Đăng ký nguồn đúng trong <a href="../../../be/sqlc.yaml">sqlc.yaml</a>, rồi chạy từ gốc repo:</p>
+<pre><code class="language-bash">(cd be &amp;&amp; go tool sqlc generate)
+</code></pre>
+<p>Đây là lệnh ghi lại code sinh, chỉ chạy khi scope của task BE cho phép. Đọc diff của <a href="../../../be/internal/danhmuc/internal/sqlcgen/them.sql.go">them.sql.go</a> để xác nhận hàm và kiểu được sinh từ SQL mới.</p>
+<p><strong>Repository và service.</strong> <a href="../../../be/internal/danhmuc/repository.go">Repository</a> nhận <code>pgx.Tx</code>, gọi query sinh và chuyển dữ liệu cần thiết. <a href="../../../be/internal/danhmuc/service.go">Service</a> khai cửa <code>danhmuc/them</code> với <code>NeedOwner</code>; method <code>Them</code> đặt thao tác trong <code>authz.Run</code>, thêm rồi đọc danh mục trong cùng transaction. Nếu cần dùng một cửa ghi đã có, gọi nó với transaction đang giữ thay vì viết lại SQL của nó.</p>
+<p><strong>Handler và route.</strong> <a href="../../../be/internal/danhmuc/handler.go">Handler</a> đọc JSON, kiểm hình, lấy danh tính từ middleware, gọi service và trả JSON hoặc <code>apierr</code>. <code>Routes</code> đăng ký đường dẫn; <a href="../../../be/cmd/server/router.go">router.go</a> lắp gói vào server. Không import Gin xuống service để lấy cookie cho tiện. Quyền ở service vẫn phải có dù giao diện chỉ hiện nút cho chủ quán.</p>
+<p><strong>Test.</strong> Đọc <a href="../../../be/internal/danhmuc/handler_test.go">TestQC14_HinhDanhMucTruocQuyenVaDatabase</a>, <a href="../../../be/internal/danhmuc/danhmuc_test.go">TestI032_ChiChuQuanDatDanhMuc</a> và ca dữ liệu danh mục trong cùng file. Test cần cho thấy đầu vào sai, người không được phép, tên trùng và thành công có phản hồi cùng dữ liệu đúng. Nếu cửa mới phối hợp nhiều ghi, thêm ca gây lỗi sau một phần thao tác và kiểm chúng cùng bị lùi; mẫu kiểm authz ở <a href="../../../be/internal/authz/authz_test.go">authz_test.go</a>.</p>
+<p><strong>Gate và báo cáo.</strong> Chạy bộ kiểm phù hợp phần đổi, rồi <code>./scripts/gate.sh</code>. Nếu fail ở một bước, đọc tên file và điều kiện máy kiểm; sửa nguyên nhân trong scope rồi chạy lại. Báo cáo ghép từng Acceptance với lệnh và output thật. Việc chưa có nguồn phải được ghi rõ để Claude quyết, không giấu bằng một giá trị mặc định tự chọn.</p>
+<h3 id="bai-10-muc-5">Chuẩn bị bàn giao cho người quyết định commit</h3>
+<p><a href="../../../CLAUDE.md">CLAUDE.md §6.1 và §7.4</a> phân biệt người thi công với người tích hợp. Kiểm cây và index bằng các lệnh chỉ đọc sau:</p>
+<pre><code class="language-bash">git status --short --untracked-files=all
+git diff --name-only
+git diff --cached --name-only
+git diff --check
+</code></pre>
+<p>File mới chưa được track không hiện nội dung trong <code>git diff</code> thông thường; phải mở đọc file và kiểm bằng công cụ tương ứng. Danh sách đưa vào khối commit lấy từ trạng thái Git thật, đối chiếu scope. Nếu index có file của việc khác, nêu rõ trong báo cáo. Khối để người có quyền dán bắt đầu bằng <code>git reset -q</code>, sau đó <code>git add</code> từng đường dẫn cụ thể của việc và <code>git commit</code> với mã task, điều đổi và lý do. Trong chế độ phiếu giao việc, Claude chịu phần tích hợp; Codex không chạy các lệnh ghi Git đó.</p>
+<p>Không dùng <code>git add -A</code> hoặc <code>git add .</code> để “khỏi sót”. Bằng chứng kiểm nằm trong báo cáo, còn quyết định commit vẫn thuộc người có quyền. Với một việc BE thực, cũng cần kiểm phần FE dùng hợp đồng mới theo kế hoạch của task trước khi gọi là đã hoàn tất.</p>
+<h3 id="bai-10-muc-6">Tự kiểm</h3>
+<ol>
+<li>Vì sao bước thêm migration có điều kiện, còn bước đọc migration luôn cần?</li>
+<li>Bạn đặt kiểm JSON rỗng và kiểm quyền chủ quán ở đâu trong ví dụ?</li>
+<li>Nếu một cửa đã sở hữu cột cần sửa, bạn thêm SQL vào miền mới hay dùng lại cửa ấy?</li>
+<li><code>git diff</code> trống có đủ để nói không có file mới chưa kiểm không?</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<article id="bai-11"><div class="source"><a href="11-loi-hay-gap-va-bai-tap.md">Mở bài Markdown</a></div>
+<h2 id="bai-11-muc-1">11 — Lỗi hay gặp và bài tập tự lần nguồn</h2>
+<h3 id="bai-11-muc-2">Khi code chạy được nhưng đi sai đường</h3>
+<p>Người mới thường biết cần thêm một dòng dữ liệu nhưng chưa biết ai sở hữu quyền ghi dòng đó. Vì vậy hãy dùng bảng dưới như chỉ dẫn gỡ lỗi: mỗi hàng nối một sai lầm với nơi repo thực sự kiểm. Có hàng được máy chặn tĩnh, có hàng cần test hoặc người duyệt; không gán khả năng cho một gate mà nó chưa có.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Sai lầm thường gặp</th><th scope="col">Nơi phát hiện hoặc bảo vệ thật</th><th scope="col">Cách đọc để sửa</th></tr></thead><tbody>
+<tr><td>Viết SQL ghi trong handler hoặc gọi database ngoài cửa</td><td><a href="../../../scripts/check-write-paths.sh">Gate 1f</a>, <a href="../../product/2-db/10-quy-uoc-code.md">QC-13</a></td><td>Tra ô đã được giao và cửa dùng lại; đặt SQL đúng nguồn</td></tr>
+<tr><td>Import Gin xuống service hoặc repository</td><td><a href="../../../scripts/check-gin-imports.sh">Gate 1h</a>, <a href="../../product/2-db/10-quy-uoc-code.md">QC-12</a></td><td>Giữ HTTP ở handler; truyền dữ liệu và context chuẩn vào service</td></tr>
+<tr><td>Sửa tay file sqlc sinh</td><td><a href="../../../scripts/check-sqlcgen.sh">check-sqlcgen.sh</a></td><td>Sửa SQL nguồn và sinh lại bằng công cụ đã ghim</td></tr>
+<tr><td>Trả mã lỗi tự đặt hoặc HTTP không khớp</td><td><a href="../../../scripts/check-api-contract.sh">Gate 1g</a>, <a href="../../../be/internal/apierr/apierr_test.go">apierr_test.go</a></td><td>Lần hợp đồng, ánh xạ và tên từ chối migration</td></tr>
+<tr><td>Cộng đơn cũ bằng giá menu hiện tại</td><td><a href="../../../be/internal/don/don_test.go">don_test.go</a>, <a href="../../../be/internal/don/gia_tai_moc_test.go">gia_tai_moc_test.go</a></td><td>Lần bản chụp đơn và đường tính tại mốc; phần giữ giá của đơn đã tạo tra <a href="../../../quality/invariants.md">I-009</a></td></tr>
+<tr><td>Dùng ngày trên máy người gọi làm ngày bán</td><td><a href="../../../be/internal/ngayban/">ngayban</a>, <a href="../../../be/internal/don/duong_tien_test.go">test đường tiền</a>, <a href="../../product/1-system-design/02-thoi-gian-ngay-ban.md">owner thời gian</a></td><td>Truyền và lấy mốc theo cửa thật, không tự gán ngày</td></tr>
+<tr><td>Sửa migration đã commit để sửa một lỗi mới</td><td><a href="../../product/2-db/10-quy-uoc-code.md">QC-05</a>, <a href="../../../scripts/db-check.sh">db-check.sh</a>, review lịch sử Git</td><td>Đọc quy ước migration; bộ kiểm không thay việc so lịch sử đã phát hành</td></tr>
+<tr><td>Quên quyền vì FE đã ẩn nút</td><td><a href="../../../be/internal/authz/authz_test.go">authz_test.go</a>, <a href="../../product/3-be/02-vai-va-quyen.md">ma trận cửa</a>, Gate 1g</td><td>Gọi cửa authz và kiểm request từ người không được phép</td></tr>
+<tr><td>Cửa con tự mở transaction khác</td><td><a href="../../../be/internal/platform/postgres/postgres.go">InTx</a>, <a href="../../../be/internal/authz/authz_test.go">test rollback authz</a>, QC-13</td><td>Truyền cùng transaction và thử lỗi sau một phần công việc</td></tr>
+<tr><td>Trả thành công trước khi commit</td><td><a href="../../../be/internal/platform/postgres/postgres.go">InTx</a>, test constraint database</td><td>Nhận và trả cả lỗi commit, nhất là constraint hoãn kiểm</td></tr>
+<tr><td>Gửi lại request tạo hai đơn</td><td><a href="../../../be/internal/don/don_test.go">don_test.go</a>, <code>submission_code</code> trong <a href="../../../be/internal/don/service.go">service</a></td><td>Kiểm cả mã lần gửi và nội dung; không coi retry là một đơn mới</td></tr>
+<tr><td>Dùng sự kiện SSE như toàn bộ dữ liệu mới</td><td><a href="../../../be/cmd/server/realtime_test.go">realtime_test.go</a>, <a href="../../product/3-be/09-realtime-du-phong.md">owner realtime</a></td><td>Dùng tín hiệu để đọc lại theo API và giữ đường polling</td></tr>
+<tr><td>Coi báo nghỉ là chấm công</td><td><a href="../../../be/internal/baonghi/">baonghi</a>, <a href="../../../be/internal/tongket/sql/">tongket/sql</a>, review hợp đồng</td><td>Lần từng nguồn dữ liệu; không bịa endpoint chấm công</td></tr>
+<tr><td>Nói mọi test xanh từ một lần gate docs-only</td><td><a href="../../../scripts/gate.sh">gate.sh</a>, <a href="../../../scripts/verify.sh">verify.sh</a></td><td>Nêu rõ phần PASS, SKIP và phạm vi kiểm đã chạy</td></tr>
+</tbody></table></div>
+<p>Không phải mỗi lỗi đều cần thêm một lớp abstraction. Ví dụ handler đã có hàm kiểm hình thì dùng khuôn đó; cửa trạng thái đã có thì dùng lại. Trước khi “làm tổng quát” cả miền, kiểm task có thật sự cần thay cấu trúc hay chỉ cần sửa một nhánh nhỏ. Quy tắc scope vẫn áp dụng cho việc được gọi là refactor.</p>
+<h3 id="bai-11-muc-3">Bài tập 1 — Tìm lỗi trước khi mở database</h3>
+<p>Đọc <code>POST /menu-categories</code>, rồi dự đoán request có tên chỉ gồm khoảng trắng đi tới những tầng nào. Viết ra mã lỗi và trường chỉ lỗi theo hợp đồng; không cần chạy hay thêm dữ liệu.</p>
+<p>Gợi ý đáp án: mở <code>docYeuCau</code> ở <a href="../../../be/internal/danhmuc/handler.go">handler.go</a> và <a href="../../../be/internal/danhmuc/handler_test.go">test hình</a>. Tìm thao tác cắt khoảng trắng và đường trả <code>invalid_request</code> với <code>field</code> là <code>name</code>. Nếu bạn đã vẽ <code>INSERT</code> trong đường này, hãy đọc lại vị trí return sớm.</p>
+<h3 id="bai-11-muc-4">Bài tập 2 — Một tên từ chối qua ba nguồn</h3>
+<p>Lần <code>menu_category_active_name_key</code> từ migration tới mã API rồi HTTP. Ghi ba đường dẫn bạn dùng, và chỉ ra nguồn nào thắng nếu tên migration khác tên trong mô tả.</p>
+<p>Gợi ý đáp án: dùng <code>rg</code> với tên ấy trong <a href="../../../db/migrations/">migration</a>, <a href="../../product/3-be/openapi.yaml">OpenAPI</a> và <a href="../../../be/internal/apierr/apierr.go">apierr.go</a>. Mã công khai là <code>menu_category_name_taken</code>, HTTP 409. Quyết định nguồn ở ADR-084 trong <a href="../../decisions.md">sổ quyết định</a>. Không sửa lịch sử migration để hợp với ghi chú của bài học.</p>
+<h3 id="bai-11-muc-5">Bài tập 3 — Kiểm một mũi tên trạng thái</h3>
+<p>Có được vẽ <code>served</code> về <code>pending</code> trong vòng đời việc bếp không? Nếu có người nói “cần làm lại thì cứ chuyển về”, bạn kiểm những file nào và trả lời trong vai người thi công ra sao?</p>
+<p>Gợi ý đáp án: <a href="../../../be/internal/vongdoi/viec.go">CapViec</a> không có cặp ấy. Đọc cửa lùi mẻ và chuyển việc trong <a href="../../../be/internal/sanxuat/">sanxuat</a> để hiểu thao tác hiện có. Nếu nhu cầu vẫn đòi hành vi mới, ghi câu hỏi cho Claude; không thêm mũi tên rồi sửa code cho vừa sơ đồ. Sơ đồ S9 chỉ thể hiện cặp có nguồn.</p>
+<h3 id="bai-11-muc-6">Bài tập 4 — Một hoá đơn dùng trả trước</h3>
+<p>Vẽ trên giấy ranh giới transaction của bước trao đơn có dùng trả trước. Đánh dấu chỗ ghi hoá đơn, chỗ phân bổ trả trước và chỗ chuyển đơn. Sau đó giả định một bước trả lỗi và giải thích những gì phải được lùi trong cùng transaction. Không cần chọn số tiền quán; nếu dùng con số, ghi <strong>số giả định</strong>.</p>
+<p>Gợi ý đáp án: lần <code>Trao</code> và <code>Ghi</code> ở <a href="../../../be/internal/hoadon/service.go">hoadon/service.go</a>, <code>Dung</code> ở <a href="../../../be/internal/tratruoc/service.go">tratruoc/service.go</a>, rồi <a href="../../../be/internal/don/duong_tien_test.go">duong_tien_test.go</a>. Các cửa con nhận cùng <code>pgx.Tx</code>. Việc nhận tiền trước đó qua request khác không bị rollback chỉ vì request trao đơn hôm nay lỗi.</p>
+<h3 id="bai-11-muc-7">Bài tập 5 — Chuẩn bị nhận một việc nhỏ</h3>
+<p>Giả sử được giao bổ sung một trường hiển thị của endpoint đã có. Lập danh sách owner cần đọc, file có thể đổi, bên dùng cần đối chiếu và bằng chứng Acceptance. Chưa sửa code khi chưa có task và scope tương ứng.</p>
+<p>Gợi ý đáp án: bắt đầu từ <a href="../../product/3-be/openapi.yaml">OpenAPI</a>, handler, service, repository và query của endpoint; xác định trường có thể suy từ dữ liệu đã có hay cần migration. Tra ma trận quyền, version và phần FE dùng response. Chọn test có quan sát hành vi, rồi gate theo bài 09. Nếu trường đòi nghĩa nghiệp vụ chưa được quyết định, câu hỏi ấy đi trước phần implementation phụ thuộc.</p>
+<h3 id="bai-11-muc-8">Tự kiểm</h3>
+<ol>
+<li>Kể một lỗi gate tĩnh bắt được và một lỗi cần database thật hoặc review để thấy.</li>
+<li>Khi thiếu nguồn cho một hành vi, bạn ghi gì thay vì tự làm cho đủ bài?</li>
+<li>Nếu bài này lệch code, hợp đồng hoặc invariant, bạn chọn owner theo thứ tự nào?</li>
+<li>Bạn có thể tự lần một endpoint từ route tới SQL và giải thích test bảo vệ nó chưa? Nếu chưa, quay lại ví dụ danh mục ở bài 03.</li>
+</ol>
+<p class="back"><a href="#muc-luc">Về mục lục</a></p></article>
+<footer>Bộ bài này không sở hữu fact nào — lệch thì owner thắng. Các nguồn được dẫn ngay trong từng bài.</footer></main>
+</body>
+</html>

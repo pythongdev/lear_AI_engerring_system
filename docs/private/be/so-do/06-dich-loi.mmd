@@ -1,0 +1,15 @@
+flowchart TD
+    H["Handler hoặc service tạo apierr.Error"] --> W["WriteError nhận lỗi API"]
+    D["PostgreSQL trả pgconn.PgError"] --> F["FromDB đọc ConstraintName"]
+    F --> N["menu_category_active_name_key"]
+    N --> C["menu_category_name_taken"]
+    C --> S["Status tra mã HTTP 409"]
+    W --> T["Status tra mã theo ErrorCode"]
+    F --> U["Tên chưa có ánh xạ công khai"]
+    U --> I["internal_error và HTTP 500"]
+    S --> J["JSON có code và field nếu có"]
+    T --> J
+    I --> J
+    O["openapi.yaml: x-constraint-errors và x-http-status"] -.-> F
+    O -.-> T
+    M["Migration sở hữu tên từ chối"] -.-> N

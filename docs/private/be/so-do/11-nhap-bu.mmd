@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Q as Người có quyền nhập bù
+    participant H as hoadon.NhapGiay
+    participant N as ngayban
+    participant G as gia
+    participant D as don
+    participant B as PostgreSQL
+    Q->>H: Gửi paper-entries theo ngày bán
+    H->>B: BEGIN qua cửa quyền
+    H->>N: Khoá và kiểm ngày được ghi
+    H->>G: Tinh với mốc sold_at
+    G->>B: Đọc dữ liệu giá ở mốc
+    H->>D: GhiNhapBu trong transaction
+    D->>B: Ghi đơn và bản chụp nhập bù
+    H->>B: Ghi bill và dữ liệu giấy liên quan
+    H->>B: COMMIT
+    H-->>Q: Kết quả đã ghi

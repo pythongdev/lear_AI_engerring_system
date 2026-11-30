@@ -1,0 +1,185 @@
+flowchart LR
+    n_apierr["apierr"]
+    n_authz["authz"]
+    n_ban["ban"]
+    n_baonghi["baonghi"]
+    n_combo["combo"]
+    n_danhmuc["danhmuc"]
+    n_daotao["daotao"]
+    n_dinhdanh["dinhdanh"]
+    n_don["don"]
+    n_gia["gia"]
+    n_giaoviec["giaoviec"]
+    n_google["google"]
+    n_hoadon["hoadon"]
+    n_hoptin["hoptin"]
+    n_ket["ket"]
+    n_khach["khach"]
+    n_khoanchi["khoanchi"]
+    n_menu["menu"]
+    n_middleware["middleware"]
+    n_ngayban["ngayban"]
+    n_nguoi["nguoi"]
+    n_nguyenlieu["nguyenlieu"]
+    n_nhandon["nhandon"]
+    n_phien["phien"]
+    n_platform["platform"]
+    n_qr["qr"]
+    n_sanxuat["sanxuat"]
+    n_taikhoan["taikhoan"]
+    n_testhelper["testhelper"]
+    n_tongket["tongket"]
+    n_tongquan["tongquan"]
+    n_tratruoc["tratruoc"]
+    n_troly["troly"]
+    n_vongdoi["vongdoi"]
+    n_yeuthich["yeuthich"]
+    n_authz --> n_apierr
+    n_authz --> n_platform
+    n_ban --> n_apierr
+    n_ban --> n_authz
+    n_ban --> n_middleware
+    n_ban --> n_platform
+    n_ban --> n_vongdoi
+    n_baonghi --> n_apierr
+    n_baonghi --> n_authz
+    n_baonghi --> n_middleware
+    n_combo --> n_apierr
+    n_combo --> n_authz
+    n_combo --> n_middleware
+    n_combo --> n_ngayban
+    n_combo --> n_platform
+    n_combo --> n_vongdoi
+    n_danhmuc --> n_apierr
+    n_danhmuc --> n_authz
+    n_danhmuc --> n_middleware
+    n_danhmuc --> n_vongdoi
+    n_daotao --> n_apierr
+    n_daotao --> n_authz
+    n_daotao --> n_middleware
+    n_daotao --> n_vongdoi
+    n_dinhdanh --> n_apierr
+    n_don --> n_apierr
+    n_don --> n_authz
+    n_don --> n_ban
+    n_don --> n_gia
+    n_don --> n_middleware
+    n_don --> n_ngayban
+    n_don --> n_nhandon
+    n_don --> n_platform
+    n_don --> n_sanxuat
+    n_don --> n_vongdoi
+    n_gia --> n_apierr
+    n_gia --> n_platform
+    n_giaoviec --> n_apierr
+    n_giaoviec --> n_authz
+    n_giaoviec --> n_middleware
+    n_giaoviec --> n_vongdoi
+    n_hoadon --> n_apierr
+    n_hoadon --> n_authz
+    n_hoadon --> n_don
+    n_hoadon --> n_gia
+    n_hoadon --> n_middleware
+    n_hoadon --> n_ngayban
+    n_hoadon --> n_phien
+    n_hoadon --> n_platform
+    n_hoadon --> n_tratruoc
+    n_hoadon --> n_vongdoi
+    n_hoptin --> n_apierr
+    n_hoptin --> n_authz
+    n_hoptin --> n_middleware
+    n_hoptin --> n_platform
+    n_ket --> n_apierr
+    n_ket --> n_authz
+    n_ket --> n_middleware
+    n_ket --> n_ngayban
+    n_ket --> n_platform
+    n_ket --> n_vongdoi
+    n_khach --> n_apierr
+    n_khach --> n_authz
+    n_khach --> n_dinhdanh
+    n_khach --> n_don
+    n_khach --> n_gia
+    n_khach --> n_google
+    n_khach --> n_taikhoan
+    n_khoanchi --> n_apierr
+    n_khoanchi --> n_authz
+    n_khoanchi --> n_middleware
+    n_khoanchi --> n_ngayban
+    n_khoanchi --> n_nguyenlieu
+    n_khoanchi --> n_vongdoi
+    n_menu --> n_apierr
+    n_menu --> n_authz
+    n_menu --> n_danhmuc
+    n_menu --> n_middleware
+    n_middleware --> n_apierr
+    n_middleware --> n_authz
+    n_middleware --> n_platform
+    n_ngayban --> n_apierr
+    n_nguoi --> n_apierr
+    n_nguoi --> n_authz
+    n_nguoi --> n_middleware
+    n_nguoi --> n_platform
+    n_nguoi --> n_vongdoi
+    n_nguyenlieu --> n_apierr
+    n_nguyenlieu --> n_authz
+    n_nguyenlieu --> n_middleware
+    n_nguyenlieu --> n_ngayban
+    n_nguyenlieu --> n_vongdoi
+    n_nhandon --> n_apierr
+    n_nhandon --> n_authz
+    n_nhandon --> n_middleware
+    n_nhandon --> n_platform
+    n_nhandon --> n_vongdoi
+    n_phien --> n_apierr
+    n_phien --> n_authz
+    n_phien --> n_middleware
+    n_phien --> n_vongdoi
+    n_platform --> n_apierr
+    n_qr --> n_apierr
+    n_qr --> n_authz
+    n_qr --> n_middleware
+    n_qr --> n_platform
+    n_sanxuat --> n_apierr
+    n_sanxuat --> n_authz
+    n_sanxuat --> n_middleware
+    n_sanxuat --> n_platform
+    n_sanxuat --> n_vongdoi
+    n_taikhoan --> n_apierr
+    n_taikhoan --> n_authz
+    n_taikhoan --> n_dinhdanh
+    n_taikhoan --> n_middleware
+    n_taikhoan --> n_nguoi
+    n_taikhoan --> n_vongdoi
+    n_tongket --> n_apierr
+    n_tongket --> n_authz
+    n_tongket --> n_ket
+    n_tongket --> n_middleware
+    n_tongket --> n_nguyenlieu
+    n_tongquan --> n_apierr
+    n_tongquan --> n_authz
+    n_tongquan --> n_middleware
+    n_tongquan --> n_ngayban
+    n_tongquan --> n_nguyenlieu
+    n_tongquan --> n_phien
+    n_tongquan --> n_platform
+    n_tongquan --> n_sanxuat
+    n_tongquan --> n_vongdoi
+    n_tratruoc --> n_apierr
+    n_tratruoc --> n_authz
+    n_tratruoc --> n_middleware
+    n_tratruoc --> n_ngayban
+    n_troly --> n_apierr
+    n_troly --> n_authz
+    n_troly --> n_daotao
+    n_troly --> n_gia
+    n_troly --> n_giaoviec
+    n_troly --> n_middleware
+    n_troly --> n_nguyenlieu
+    n_troly --> n_sanxuat
+    n_troly --> n_tongquan
+    n_vongdoi --> n_apierr
+    n_vongdoi --> n_authz
+    n_yeuthich --> n_apierr
+    n_yeuthich --> n_authz
+    n_yeuthich --> n_gia

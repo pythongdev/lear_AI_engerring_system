@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> pending
+    pending --> made
+    made --> served
+    made --> pending
+    pending --> cancelled
+    made --> discarded
+    note right of made
+        Lùi mẻ và chuyển việc có kiểm ngữ cảnh riêng
+    end note
+    note right of served
+        Không thêm đường đi khi chưa có nguồn
+    end note

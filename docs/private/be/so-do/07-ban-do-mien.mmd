@@ -1,0 +1,18 @@
+flowchart LR
+    E1["Nhóm API đặt đơn và phiên bàn"] --> D1["don, ban, phien, qr"]
+    D1 --> T1["sales_order, order_line, table_session, dining_table, qr_code"]
+    E2["Nhóm API menu, giá, danh mục, combo"] --> D2["gia, menu, danhmuc, combo"]
+    D2 --> T2["menu_item, menu_option, menu_category, menu_combo"]
+    E3["Nhóm API mẻ và việc bếp"] --> D3["sanxuat, vongdoi"]
+    D3 --> T3["station_job, production_batch, station_job_transfer"]
+    E4["Nhóm API thu, hoàn, nhập bù, kết và tổng kết"] --> D4["hoadon, tratruoc, ket, tongket"]
+    D4 --> T4["bill, prepayment, debt_collection, refund, reconciled_day"]
+    E5["Nhóm API admin và công việc"] --> D5["nguyenlieu, khoanchi, giaoviec, daotao, baonghi, nguoi"]
+    D5 --> T5["supply_item, expense, assigned_task, training_record, leave_notice, person"]
+    E6["Nhóm API tài khoản và khách"] --> D6["taikhoan, khach, yeuthich"]
+    D6 --> T6["account, login_session, customer_account, customer_session, customer_favourite_line"]
+    E7["Nhóm API quan sát, hộp tin và trợ lý"] --> D7["nhandon, tongquan, hoptin, troly"]
+    D7 --> T7["shop_blind_spell, station_message, model_call, workers_present_declaration"]
+    D1 --> V["vongdoi và ngayban dùng lại trong transaction"]
+    D3 --> V
+    D4 --> V

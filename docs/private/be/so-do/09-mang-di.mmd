@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant K as Khách online
+    participant Q as Quầy
+    participant D as don
+    participant S as sanxuat
+    participant H as hoadon
+    participant B as PostgreSQL
+    K->>D: POST /online-orders với kênh pickup
+    D->>B: Giao dịch kiểm, tính giá và ghi bản chụp
+    B-->>D: Đơn pending_confirmation đã commit
+    Q->>D: Duyệt đơn
+    D->>B: BEGIN, kiểm quyền và khoá đơn
+    D->>B: Chuyển confirmed
+    D->>S: NoDon
+    S->>B: Ghi việc bếp từ bản chụp
+    D->>B: COMMIT
+    Q->>S: Các cửa ghi mẻ và đã ra
+    S->>B: Cập nhật qua vongdoi trong giao dịch
+    Q->>H: Trao đơn và các phần thanh toán
+    H->>B: BEGIN, kiểm ngày, đơn và tiền
+    H->>B: Ghi bill, dùng trả trước nếu có
+    H->>B: Chuyển đơn completed
+    H->>B: COMMIT

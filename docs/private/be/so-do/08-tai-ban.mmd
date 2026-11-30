@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant K as Khách QR
+    participant Q as Quầy
+    participant D as don
+    participant G as gia
+    participant B as PostgreSQL
+    participant S as sanxuat
+    participant P as phien
+    participant H as hoadon
+    K->>D: Gửi đơn qua mã QR
+    D->>B: BEGIN, kiểm mã hiện hành và lần gửi lại
+    D->>B: Khoá hoặc tạo phiên phù hợp
+    D->>G: Tinh trong transaction
+    D->>B: Ghi đơn pending_confirmation và bản chụp
+    D->>B: COMMIT
+    Q->>D: Duyệt đơn
+    D->>B: BEGIN, kiểm quyền và khoá
+    D->>B: Đổi đơn confirmed và phiên serving
+    D->>S: NoDon trong cùng transaction
+    S->>B: Ghi station_job
+    D->>B: COMMIT
+    Q->>S: Ghi mẻ và đánh dấu đã ra qua các request
+    S->>B: Mỗi cửa kiểm và commit riêng
+    Q->>P: Yêu cầu tính tiền phiên
+    P->>B: Giao dịch chuyển awaiting_payment và đọc TongTien
+    P-->>Q: Tổng được query tính
+    Q->>H: Đóng phiên với các phần thanh toán
+    H->>B: BEGIN, khoá và kiểm dữ liệu tiền trước phần ghi
+    H->>B: Xử lý việc còn lại, ghi bill, đóng phiên
+    H->>B: COMMIT

@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant B as Trình duyệt
+    participant H as taikhoan handler
+    participant S as taikhoan service
+    participant D as PostgreSQL
+    participant M as GanNguoi
+    participant A as authz
+    participant W as Service của cửa
+    B->>H: POST /sessions
+    H->>S: identifier, mật khẩu, tai_quay
+    S->>D: Đọc tài khoản và kiểm mật khẩu
+    S->>D: Tạo login_session trong giao dịch
+    D-->>S: COMMIT thành công
+    H-->>B: Set-Cookie banhcuon_phien
+    B->>M: Request sau có cookie
+    M->>D: Tra token băm và phiên
+    M->>W: Người gọi trong context
+    W->>A: Run hoặc RunAs với Door
+    A->>D: BEGIN và kiểm lớp quyền
+    alt Được phép
+        A->>W: Callback dùng cùng transaction
+        W->>D: SQL của cửa
+        A->>D: COMMIT
+        W-->>B: Response thành công qua handler
+    else Không được phép
+        A->>D: ROLLBACK
+        W-->>B: Handler dùng apierr trả lỗi
+    end

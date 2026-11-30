@@ -1,0 +1,21 @@
+flowchart TD
+    C["Thay đổi trong scope"] --> G["scripts/gate.sh"]
+    G --> F["Scope, link, trạng thái tài liệu, ranh giới pha, schema"]
+    F --> W["Gate 1f: check-write-paths.sh"]
+    W --> A["Gate 1g: check-api-contract.sh"]
+    A --> I["Gate 1h: check-gin-imports.sh"]
+    I --> D["Lượt chỉ đổi tài liệu"]
+    I --> V["Lượt cần verify.sh"]
+    D --> S["SKIP verify theo điều kiện"]
+    V --> B["Go format, vet, build và check-sqlcgen"]
+    B --> T["be-check khi đầu vào BE đổi"]
+    B --> Q["db-check khi đầu vào DB đổi"]
+    B --> O["Các kiểm FE và script theo đầu vào"]
+    T --> R["PostgreSQL mẫu rồi database riêng từng gói"]
+    R --> P["Test tên, quyền, SQL, lỗi và kịch bản"]
+    P --> E["Đọc PASS, FAIL, SKIP, NOTE và exit code"]
+    Q --> E
+    O --> E
+    S --> E
+    E --> H["Kiểm index, scope và khối commit theo CLAUDE 6.1"]
+    H --> U["Bàn giao để người có quyền quyết định commit"]

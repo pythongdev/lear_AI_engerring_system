@@ -1,0 +1,12 @@
+flowchart LR
+    Q["POST /price-quotes"] --> G["gia.Tinh"]
+    M["GET /menu qua service giá"] --> G
+    O["don/tao_luot_goi trong giao dịch"] --> G
+    B["Nhập bù với mốc sold_at"] --> G
+    F["Yêu thích kiểm nội dung"] --> G
+    G --> D["Menu, lựa chọn và combo từ database"]
+    G --> H["Đường lịch sử đọc record_revision khi có mốc"]
+    G --> K["KetQua hoặc lỗi API"]
+    K --> R["Báo giá cho người gọi"]
+    K --> S["Cửa tạo đơn ghi bản chụp"]
+    S --> L["order_line và các dòng thành phần, lựa chọn"]

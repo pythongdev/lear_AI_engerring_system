@@ -1,0 +1,24 @@
+flowchart LR
+    K["Khách tại bàn hoặc trên web"] --> F["FE: trang khách"]
+    Q["Nhân viên đứng quầy"] --> P["FE: màn quầy"]
+    C["Chủ quán"] --> A["FE: quản trị và vận hành"]
+    T["Người ở trạm"] --> R["FE: bảng trạm và công việc"]
+    F --> B["BE Go: HTTP và SSE"]
+    P --> B
+    A --> B
+    R --> B
+    B --> D["PostgreSQL"]
+    B --> L["Kho tệp trên nơi hệ thống chạy"]
+    B --> M["SMTP: thư đặt lại và xác nhận"]
+    F --> G["Google Identity Services"]
+    B --> J["Khoá ký công khai của Google"]
+    B -.-> X["Dịch vụ model: phụ thuộc dự kiến, bản này dùng nhà giả cục bộ"]
+    N["Ngân hàng: VietQR tĩnh và tin báo có"] -.-> Q
+    N -.-> C
+    S["Sổ giấy"] -.-> Q
+    Q -.-> S
+    E["Điện, mạng, thiết bị tại quán"] -.-> P
+    V["Nơi hệ thống chạy và Internet"] -.-> B
+    B --> U["SSE báo đọc lại"]
+    U --> P
+    U --> R

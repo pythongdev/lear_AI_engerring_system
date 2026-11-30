@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant Q as Quầy hoặc chủ quán theo cửa
+    participant T as tratruoc
+    participant H as hoadon
+    participant K as ket
+    participant N as ngayban
+    participant B as PostgreSQL
+    opt Nhận tiền trước khi trao đơn
+        Q->>T: Nhận trả trước
+        T->>N: Kiểm và khoá ngày trong transaction
+        T->>B: INSERT prepayment rồi COMMIT
+    end
+    Q->>H: Trao đơn hoặc đóng phiên
+    H->>N: Kiểm ngày trong transaction
+    H->>B: Khoá dữ liệu và kiểm các phần tiền
+    H->>B: Ghi bill
+    H->>T: Dung trong cùng transaction nếu có trả trước
+    T->>B: Ghi prepayment_use
+    H->>B: Chuyển vòng đời và COMMIT
+    opt Có khoản thu nợ về sau
+        Q->>H: Thu nợ của hoá đơn
+        H->>B: Giao dịch ghi debt_collection
+    end
+    opt Có khoản hoàn theo cửa được phép
+        Q->>H: Ghi hoàn tiền
+        H->>B: Giao dịch ghi refund
+    end
+    Q->>K: Ghi số đếm và đối soát ngày
+    K->>N: Khoá ngày theo bước tương ứng
+    K->>B: Đọc các sự kiện tiền và số đếm
+    Q->>K: Ký ngày
+    K->>B: Giao dịch kiểm và ghi reconciled_day

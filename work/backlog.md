@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-385 **Dev mới (sinh viên) chưa có bài nào dẫn từ bức tranh tổng quát tới chi tiết của backend (`be/`) để hiểu và xây tiếp** — L1 (tài liệu học trong `docs/private/be/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"hãy yêu cầu codex giải thích mọi thư về be cho 1 bạn sinh viên dev mới để bạn đó có thể hiểu và tiếp tucj công việc xây be cho hệ thống này hãy làm file .md và các sơ đồ cần thiết hãy đi từ bức tranh tổng quát sau đó đi vào chi tiết"* · *"docs/private/be hãy cho tát ca các file vào folder trên bao gồm cần file .md sở đồ và html"* · *"hãy yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-385`, Claude duyệt · [chi tiết](#t-385); **xong 2026-11-30**: 12 bài, 16 sơ đồ (`.mmd` + SVG), `index.html` ngoại tuyến; gate xanh
 - [x] T-384 **Dev mới (sinh viên) đọc được schema hiện có qua `docs/private/db/nhap-mon-database.md`, nhưng chưa có bài nào giải thích database đã được *thiết kế qua những bước nào và vì sao*** — L1 (tài liệu học trong `docs/private/db/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"hãy yêu cầu codex giải thích các bước thiết kế db trên cho 1 bạn sinh viên dev mới hãy tạo file md và các sơ đồ chi tiết nhất có thể hãy làm backlog"*); Codex làm trong `../lean_wt/T-384`, Claude duyệt · [chi tiết](#t-384)
 - [x] T-383 **Khung đĩa ở màn dựng đĩa (*Từng món, theo ý bạn*) vẽ bánh cuốn bằng hình, chủ repo thấy xấu; muốn hiện ảnh thật theo số cái bánh** — L1 (tệp HTML mẫu, không đổi hành vi app), chủ repo yêu cầu 2026-11-26; Codex làm trong `../lean_wt/T-383`, Claude duyệt · [chi tiết](#t-383)
 - [x] T-382 **Hộp *Tạo món yêu thích* chỉ là danh sách thẻ để tích; chủ repo muốn khách dựng đĩa từng bước, chạm món thì đũa gắp thả vào đĩa, phiếu cộng tiền ngay bên cạnh như video mẫu** — L1 (tệp HTML mẫu mới, không đổi hành vi app), chủ repo yêu cầu 2026-11-25; Codex làm trong `../lean_wt/T-382`, Claude duyệt; code thật ở `/khach/yeu-thich` để sau khi chủ repo duyệt bản HTML · [chi tiết](#t-382)
@@ -690,6 +691,50 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-385"></a>
+### T-385 — Bộ bài giải thích backend cho dev mới, từ tổng quát tới chi tiết, kèm sơ đồ và trang HTML
+
+Chủ repo yêu cầu 2026-11-30 (ba lời liền nhau): *"hãy yêu cầu codex giải thích mọi thư về be cho 1 bạn sinh viên dev mới để
+bạn đó có thể hiểu và tiếp tucj công việc xây be cho hệ thống này hãy làm file .md và các sơ đồ cần thiết hãy đi từ bức tranh
+tổng quát sau đó đi vào chi tiết"* · *"docs/private/be hãy cho tát ca các file vào folder trên bao gồm cần file .md sở đồ và
+html"* · *"hãy yêu cầu codex làm bạn kiểm tra"*.
+
+Suy luận của Claude, chưa hỏi lại: (1) mọi file của việc này nằm trong `docs/private/be/` (thư mục hôm nay rỗng); các bài cũ
+ở `docs/private/be_feature/` (2026-10) là đề xuất trước khi có code, không sửa. (2) Người đọc là sinh viên biết lập trình cơ
+bản, chưa quen Go/Gin/sqlc/PostgreSQL và chưa biết repo; mục tiêu là đọc xong thì tự nhận và làm được một việc backend nhỏ
+theo luật của repo. (3) Bộ bài gồm nhiều file `.md` đánh số, đọc theo thứ tự tổng quát → chi tiết; sơ đồ là Mermaid trong bài
+và cũng có file nguồn `.mmd` trong `docs/private/be/so-do/`; trang `docs/private/be/index.html` là bản đọc một trang, ngoại
+tuyến, dùng ảnh SVG mà Claude vẽ từ `.mmd` lúc duyệt. (4) Bài là tài liệu học, **không sở hữu** fact: endpoint, mã lỗi, vai,
+bảng, cột phải có thật trong owner (`docs/product/3-be/openapi.yaml`, `docs/product/3-be/02-vai-va-quyen.md`,
+`db/migrations/`, code `be/`); luật nghiệp vụ, giá, mã `I-0xx`/`QC-xx`/ADR chỉ trỏ tới owner.
+
+Acceptance viết trước khi làm:
+- A1 — có `docs/private/be/README.md` (người đọc, ngày, nền commit, câu *không sở hữu fact — lệch thì owner thắng* kèm link
+  owner, thứ tự đọc) và các bài đánh số đi từ bức tranh tổng quát (hệ thống, vị trí của BE, stack) qua cấu trúc thư mục, đường
+  đi một request, hợp đồng API và lỗi, vai và quyền, cửa ghi và giao dịch, hàm giá, từng miền nghiệp vụ trong `be/internal/`,
+  test và cổng kiểm, tới công thức thêm một endpoint mới hôm nay và lỗi hay gặp, bài tập.
+- A2 — sơ đồ tối thiểu: ngữ cảnh hệ thống; thành phần (FE · BE · PostgreSQL · dịch vụ ngoài); phụ thuộc giữa các gói
+  `be/internal/`; sequence một request ghi thật từ route tới `COMMIT`; luồng xác thực và kiểm quyền; ánh xạ tên từ chối → mã
+  lỗi; bản đồ miền nghiệp vụ ↔ nhóm bảng; sequence của ít nhất ba luồng chính (tại bàn, mang đi, đường tiền); state diagram
+  cho ít nhất hai vòng đời có trong code; sơ đồ test và cổng; công thức thêm endpoint. Mỗi sơ đồ có bản `.mmd` trong `so-do/`.
+- A3 — mọi route, mã lỗi, tên gói, tên hàm, tên bảng, giá trị trạng thái trong bài và sơ đồ có thật trong owner hay code:
+  Codex đưa lệnh kiểm và output (danh sách thiếu rỗng); Claude chạy lại.
+- A4 — `index.html` mở được ngoại tuyến, không gọi mạng, có mục lục tới mọi bài; mọi sơ đồ vẽ được (Claude vẽ thử bằng
+  Mermaid lúc duyệt, không lỗi cú pháp, SVG đặt vào `so-do/`); mọi link tương đối mở được; `./scripts/gate.sh` xanh.
+
+Phạm vi (`work/scope/T-385.txt`): `docs/private/be/`, `work/backlog.md`. Thi công: Codex trong `../lean_wt/T-385`, nhánh
+`codex/T-385`, nền `bee52dc`; phiếu và log `../lean_wt/_claude_logs/T-385/`.
+
+Bàn giao 2026-11-30 — thực hiện: Codex (phiên `01a22b6e-9ebf-7a42-88e6-b87dc2533512`, nhánh `codex/T-385`, nền
+`bee52dc`); duyệt: Claude. Codex bị ngắt hai lần (phiên Claude đóng; hết hạn mức) và làm tiếp bằng `resume`. Claude vẽ 16 SVG
+từ `.mmd` bằng Mermaid 11.4.1 (16/16 đạt), mở `index.html` trên Chromium ở màn rộng và màn hẹp (ảnh hiện, không request mạng,
+không lỗi console). Vòng duyệt 1 trả 5 điểm: ba mã gán sai nghĩa (khoá ngày bán dẫn `I-018` thay vì `I-021`/ADR-089; "thứ tự
+kiểm hình" dẫn `QC-14`; đường tiền dẫn `I-016`…`I-018`), yêu cầu rà nghĩa mọi mã, và HTML (mục lục/alt không dấu, banner "chờ
+SVG" cũ) — Codex sửa đủ, kèm bảng mã → tiêu đề owner. Claude chạy lại độc lập: 16 khối khớp từng byte với `.mmd`; 148 path đều
+có trong `openapi.yaml`; mọi `I-`/`ADR-`/`QC-`/`QD-` có trong owner; HTML không tài nguyên mạng, không script, mọi ảnh tồn tại;
+`./scripts/gate.sh` xanh ở worktree và ở clone chính. Phép kiểm tên không chấm được nghĩa từng câu: bài là tài liệu học, lệch thì
+owner thắng. Còn lại: dọn worktree `../lean_wt/T-385` và nhánh `codex/T-385` (lệnh xoá — chủ repo chạy).
 
 <a id="t-384"></a>
 ### T-384 — Bài giải thích các bước thiết kế database cho dev mới, kèm sơ đồ

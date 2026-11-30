@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> open
+    open --> serving
+    serving --> awaiting_payment
+    awaiting_payment --> serving
+    awaiting_payment --> closed
+    note right of open
+        Cặp khởi tạo lấy từ CapPhien
+    end note
+    note right of awaiting_payment
+        Điều kiện cụ thể còn nằm ở cửa gọi
+    end note
