@@ -363,7 +363,8 @@ bao giờ chạy Codex với `--dangerously-bypass-approvals-and-sandbox`.
    chạy lại gate** trong worktree; đối chiếu Acceptance → bằng chứng và bảng red
    flag của `quality/review-gate.md`; kiểm Codex có tự quyết điều lẽ ra phải hỏi.
    Chưa đạt thì gửi lại từng lỗi có vị trí và bằng chứng:
-   `codex exec resume --last -C ../lean_wt/T-XXX "Sửa 2 điểm: (1) … (2) …"`.
+   `(cd ../lean_wt/T-XXX && codex exec resume <session id> -m gpt-6-astra -c sandbox_mode=workspace-write "Sửa 2 điểm: (1) … (2) …")`
+   — `resume` của codex-cli 0.157.0 không có cờ `-C`, gọi ngoài repo thì báo *Not inside a trusted directory* (đo 2026-11-25, T-381).
    Tối đa **hai vòng**; vòng ba thì lỗi nằm ở phiếu — Claude tự sửa nốt hoặc viết
    lại phiếu.
 7. **Đưa về và bàn giao:**
