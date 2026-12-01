@@ -54,7 +54,7 @@ describe("T-374 ThanhTabKhach", () => {
 
   it.each([
     ["/dat-mon", true], ["/khach/don", true], ["/khach/donx", true],
-    ["/ban/3", false], ["/thuc-don/mon/1", false], ["/chu-quan", false], ["/khachx/don", false], [null, false],
+    ["/ban/3", true], ["/ban/3/theo-doi", false], ["/ban", false], ["/thuc-don/mon/1", false], ["/chu-quan", false], ["/khachx/don", false], [null, false],
   ])("coThanhTabKhach(%s) = %s", (path, expected) => {
     expect(coThanhTabKhach(path)).toBe(expected);
   });

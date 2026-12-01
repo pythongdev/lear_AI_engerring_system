@@ -1,5 +1,6 @@
 import { backendUrl } from "@/lib/api/backend-url";
 import type { components } from "@/lib/api/schema";
+import { ThanhTabKhach } from "@/components/khach/thanh-tab-khach";
 import { PhieuKhach } from "../_components/phieu-khach";
 
 export default async function BanPage({ params }: { params: Promise<{ ma: string }> }) {
@@ -24,5 +25,8 @@ export default async function BanPage({ params }: { params: Promise<{ ma: string
     }
   } catch { /* Giữ lời lỗi đọc trung tính, không suy ra quán ngừng nhận đơn. */ }
   if (!table || !initialMenu) return <main><p>{loi}</p></main>;
-  return <PhieuKhach ma={ma} nhan={table.label} initialMenu={initialMenu} />;
+  // Thanh tab đáy giống /dat-mon (chủ repo 2026-12-01, T-390); đệm đáy để nút Đặt món không bị che.
+  return <><div className="pb-[calc(9rem+env(safe-area-inset-bottom))]">
+    <PhieuKhach ma={ma} nhan={table.label} initialMenu={initialMenu} />
+  </div><ThanhTabKhach /></>;
 }

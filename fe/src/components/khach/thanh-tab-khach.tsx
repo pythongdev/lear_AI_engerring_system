@@ -15,7 +15,7 @@ export const MUC_TAB_KHACH = [
 ] as const;
 
 export function coThanhTabKhach(path: string | null): boolean {
-  return path === "/dat-mon" || path?.startsWith("/khach/") === true;
+  return path === "/dat-mon" || path?.startsWith("/khach/") === true || /^\/ban\/[^/]+$/.test(path ?? "");
 }
 
 export function ThanhTabKhach() {

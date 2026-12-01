@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-390 **Màn gọi món tại bàn `/ban/[ma]` chưa có thanh tab dưới đáy như `/dat-mon`; chủ repo muốn thêm** — L1 (chỉ FE điều hướng, không đổi route, dữ liệu hay quyền), chủ repo yêu cầu 2026-12-01 và chọn *"Giữ nguyên bốn mục web"* (Đặt món trỏ `/dat-mon`, rời bàn sang luồng web — chủ repo chấp nhận); Claude làm; đổi từ T-389 vì phiên khác đã lấy mã đó · [chi tiết](#t-390); **xong 2026-12-01**: thanh tab ở `/ban/[ma]`, gate xanh
 - [x] T-385 **Dev mới (sinh viên) chưa có bài nào dẫn từ bức tranh tổng quát tới chi tiết của backend (`be/`) để hiểu và xây tiếp** — L1 (tài liệu học trong `docs/private/be/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"hãy yêu cầu codex giải thích mọi thư về be cho 1 bạn sinh viên dev mới để bạn đó có thể hiểu và tiếp tucj công việc xây be cho hệ thống này hãy làm file .md và các sơ đồ cần thiết hãy đi từ bức tranh tổng quát sau đó đi vào chi tiết"* · *"docs/private/be hãy cho tát ca các file vào folder trên bao gồm cần file .md sở đồ và html"* · *"hãy yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-385`, Claude duyệt · [chi tiết](#t-385); **xong 2026-11-30**: 12 bài, 16 sơ đồ (`.mmd` + SVG), `index.html` ngoại tuyến; gate xanh
 - [x] T-384 **Dev mới (sinh viên) đọc được schema hiện có qua `docs/private/db/nhap-mon-database.md`, nhưng chưa có bài nào giải thích database đã được *thiết kế qua những bước nào và vì sao*** — L1 (tài liệu học trong `docs/private/db/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"hãy yêu cầu codex giải thích các bước thiết kế db trên cho 1 bạn sinh viên dev mới hãy tạo file md và các sơ đồ chi tiết nhất có thể hãy làm backlog"*); Codex làm trong `../lean_wt/T-384`, Claude duyệt · [chi tiết](#t-384)
 - [x] T-383 **Khung đĩa ở màn dựng đĩa (*Từng món, theo ý bạn*) vẽ bánh cuốn bằng hình, chủ repo thấy xấu; muốn hiện ảnh thật theo số cái bánh** — L1 (tệp HTML mẫu, không đổi hành vi app), chủ repo yêu cầu 2026-11-26; Codex làm trong `../lean_wt/T-383`, Claude duyệt · [chi tiết](#t-383)
@@ -691,6 +692,17 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-390"></a>
+### T-390 — Thanh tab dưới đáy ở màn gọi món tại bàn
+
+Đảo quyết định 2026-11-24 của T-374 (*không hiện ở màn QR*): chủ repo 2026-12-01 muốn `/ban/[ma]` có `ThanhTabKhach`, giữ nguyên bốn mục web. Chỉ `/ban/[ma]`, không `/ban/[ma]/theo-doi` (chủ repo chỉ nêu trang này).
+
+Acceptance:
+- A1 — `/ban/[ma]` hiện `ThanhTabKhach` với bốn mục y như `/dat-mon`; nội dung có khoảng đệm đáy để nút Đặt món không bị thanh che.
+- A2 — `coThanhTabKhach("/ban/3")` là `true` (nút chat và nút sáng/tối nổi lên trên thanh); `/ban/3/theo-doi` và `/ban` vẫn `false`; `o-chat-khach.test.tsx` đổi ca `/ban/3` sang độ cao có thanh, thêm ca `/ban/3/theo-doi` giữ độ cao cũ.
+- A3 — `docs/product/4-fe/01-khung-fe.md` ghi quyết định mới, ngày và người quyết.
+- A4 — `./scripts/gate.sh` xanh.
 
 <a id="t-385"></a>
 ### T-385 — Bộ bài giải thích backend cho dev mới, từ tổng quát tới chi tiết, kèm sơ đồ và trang HTML
