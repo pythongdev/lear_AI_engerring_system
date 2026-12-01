@@ -36,9 +36,13 @@ export function doiSoLuong(d: DongGui, quantity: number, menu: Menu): DongGui {
 }
 
 export function themVaoGio(lines: Dong[], menu: Menu) {
+  themDongVaoGio(lines.filter((d) => d.available).map(guiDong), menu);
+}
+
+export function themDongVaoGio(lines: DongGui[], menu: Menu) {
   const state = useNhapKhach.getState();
-  const them = lines.filter((d) => d.available).flatMap((d) => {
-    const soan = soanDong(guiDong(d), menu);
+  const them = lines.flatMap((d) => {
+    const soan = soanDong(d, menu);
     return soan ? [soan] : [];
   });
   state.sua("web", [...dungLai(state.gio.web, menu), ...them]);
@@ -108,3 +112,18 @@ export function useGiaCacNhom(groups: { id: string | number; lines: Dong[] }[], 
   }) });
 }
 export type GiaNhom = ReturnType<typeof useGiaCacNhom>[number];
+
+// Mã dòng và số lượng không thuộc hình món; hai nguồn có cùng hình chỉ tạo một hàng.
+export function khoaHinh(d: DongGui) {
+  const portions = new Map<string, { item: number; quantity: number; options: number[] }>();
+  for (const p of d.portions ?? []) {
+    const options = [...p.option_ids].sort((a, b) => a - b);
+    const key = JSON.stringify([p.menu_item_id, options]);
+    const cu = portions.get(key);
+    if (cu) cu.quantity += p.quantity;
+    else portions.set(key, { item: p.menu_item_id, quantity: p.quantity, options });
+  }
+  return JSON.stringify(d.menu_combo_id !== undefined
+    ? { combo: d.menu_combo_id, portions: [...portions.values()].sort((a, b) => a.item - b.item || JSON.stringify(a.options).localeCompare(JSON.stringify(b.options))) }
+    : { item: d.menu_item_id, options: [...(d.option_ids ?? [])].sort((a, b) => a - b) });
+}

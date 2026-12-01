@@ -240,7 +240,7 @@ describe("T-377 thẻ trong hộp món yêu thích", () => {
     const soLanTinhGia = tinhGia(calls).length;
     fireEvent.click(screen.getByRole("button", { name: "Tạo món yêu thích" }));
     const hop = await screen.findByRole("dialog", { name: "Tạo món yêu thích" });
-    for (const card of within(hop).getAllByRole("region")) {
+    for (const card of within(hop).getAllByRole("region", { name: /^Lựa chọn/ })) {
       const ten = within(card).getByRole("heading", { level: 3 }).textContent!;
       expect(within(card).getByRole("img", { name: (name) => name === ten || name === `Chưa có ảnh ${ten}` })).toBeTruthy();
     }
@@ -248,10 +248,12 @@ describe("T-377 thẻ trong hộp món yêu thích", () => {
       expect(within(banh).getByRole("img", { name: "Bánh cuốn" }).getAttribute("src")).toContain("/api/menu-items/1/image");
       expect(within(banh).getByText("từ 30.000đ")).toBeTruthy();
     }
+    fireEvent.click(within(hop).getByRole("button", { name: "Chỉ chọn món kèm →" }));
     const canh = within(hop).getByRole("region", { name: "Lựa chọn Canh" });
     expect(within(canh).getByText("10.000đ")).toBeTruthy();
     expect(within(canh).queryByText(/từ/)).toBeNull();
-    const combo = within(hop).getByRole("region", { name: "Lựa chọn Suất giò" });
+    fireEvent.click(within(hop).getByRole("button", { name: /1\s*Chọn bánh/ }));
+    const combo = within(hop).getAllByRole("region", { name: "Lựa chọn Suất giò" })[0];
     expect(within(combo).getByRole("img", { name: "Suất giò" })).toBeTruthy();
     expect(within(combo).getByText("45.000đ")).toBeTruthy();
     expect(within(hop).getByText("Chưa chọn món")).toBeTruthy();
@@ -263,7 +265,7 @@ describe("T-377 thẻ trong hộp món yêu thích", () => {
     await screen.findByText("99.991đ");
     fireEvent.click(screen.getByRole("button", { name: "Tạo món yêu thích" }));
     const hop = await screen.findByRole("dialog", { name: "Tạo món yêu thích" });
-    const combo = within(hop).getByRole("region", { name: "Lựa chọn Suất giò" });
+    const combo = within(hop).getAllByRole("region", { name: "Lựa chọn Suất giò" })[0];
     const nut = within(combo).getByRole("button", { name: "Thành phần" });
     expect(nut.getAttribute("aria-expanded")).toBe("false");
     expect(within(combo).queryByRole("list")).toBeNull();

@@ -100,6 +100,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 
 - [x] T-390 **Màn gọi món tại bàn `/ban/[ma]` chưa có thanh tab dưới đáy như `/dat-mon`; chủ repo muốn thêm** — L1 (chỉ FE điều hướng, không đổi route, dữ liệu hay quyền), chủ repo yêu cầu 2026-12-01 và chọn *"Giữ nguyên bốn mục web"* (Đặt món trỏ `/dat-mon`, rời bàn sang luồng web — chủ repo chấp nhận); Claude làm; đổi từ T-389 vì phiên khác đã lấy mã đó · [chi tiết](#t-390); **xong 2026-12-01**: thanh tab ở `/ban/[ma]`, gate xanh
+- [x] T-386 **Hộp *Tạo món yêu thích* trên app vẫn là danh sách thẻ để tích; chủ repo chọn đưa màn dựng đĩa bốn bước của bản mẫu `dung-dia.html` vào `/khach/yeu-thich`** — L1 (chỉ FE: phần nhìn và cách chọn; lệnh ghi, giá và luật lưu bộ giữ nguyên), chủ repo chọn 2026-11-30; Codex làm trong `../lean_wt/T-386`, Claude duyệt · [chi tiết](#t-386)
 - [x] T-385 **Dev mới (sinh viên) chưa có bài nào dẫn từ bức tranh tổng quát tới chi tiết của backend (`be/`) để hiểu và xây tiếp** — L1 (tài liệu học trong `docs/private/be/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"hãy yêu cầu codex giải thích mọi thư về be cho 1 bạn sinh viên dev mới để bạn đó có thể hiểu và tiếp tucj công việc xây be cho hệ thống này hãy làm file .md và các sơ đồ cần thiết hãy đi từ bức tranh tổng quát sau đó đi vào chi tiết"* · *"docs/private/be hãy cho tát ca các file vào folder trên bao gồm cần file .md sở đồ và html"* · *"hãy yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-385`, Claude duyệt · [chi tiết](#t-385); **xong 2026-11-30**: 12 bài, 16 sơ đồ (`.mmd` + SVG), `index.html` ngoại tuyến; gate xanh
 - [x] T-384 **Dev mới (sinh viên) đọc được schema hiện có qua `docs/private/db/nhap-mon-database.md`, nhưng chưa có bài nào giải thích database đã được *thiết kế qua những bước nào và vì sao*** — L1 (tài liệu học trong `docs/private/db/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"hãy yêu cầu codex giải thích các bước thiết kế db trên cho 1 bạn sinh viên dev mới hãy tạo file md và các sơ đồ chi tiết nhất có thể hãy làm backlog"*); Codex làm trong `../lean_wt/T-384`, Claude duyệt · [chi tiết](#t-384)
 - [x] T-383 **Khung đĩa ở màn dựng đĩa (*Từng món, theo ý bạn*) vẽ bánh cuốn bằng hình, chủ repo thấy xấu; muốn hiện ảnh thật theo số cái bánh** — L1 (tệp HTML mẫu, không đổi hành vi app), chủ repo yêu cầu 2026-11-26; Codex làm trong `../lean_wt/T-383`, Claude duyệt · [chi tiết](#t-383)
@@ -703,6 +704,79 @@ Acceptance:
 - A2 — `coThanhTabKhach("/ban/3")` là `true` (nút chat và nút sáng/tối nổi lên trên thanh); `/ban/3/theo-doi` và `/ban` vẫn `false`; `o-chat-khach.test.tsx` đổi ca `/ban/3` sang độ cao có thanh, thêm ca `/ban/3/theo-doi` giữ độ cao cũ.
 - A3 — `docs/product/4-fe/01-khung-fe.md` ghi quyết định mới, ngày và người quyết.
 - A4 — `./scripts/gate.sh` xanh.
+
+<a id="t-386"></a>
+### T-386 — Đưa màn dựng đĩa vào hộp Tạo món yêu thích của app
+
+Chủ repo 2026-11-30: *"tiếp tục yêu cầu codex làm bạn kiểm tra"*; Claude hỏi việc nào, chủ repo chọn *"Đưa vào code thật"*
+(thay vì thêm ảnh canh, giò vào bản HTML trước). Nguồn thiết kế: `docs/product/4-fe/thiet_ke/khach_hang/favourite/dung-dia.html`
+(T-382, T-383). Code hiện tại: `HopSuaBo` (`fe/src/components/khach/yeu-thich/hop-bo.tsx`) là hộp thoại liệt kê thẻ món và
+combo có checkbox (T-377).
+
+Suy luận của Claude, chưa hỏi lại: (1) chỉ hộp kind `rieng` (tạo và sửa bộ riêng) đổi thành màn dựng đĩa; hộp *Lưu thành
+bộ* (`da_luu`) giữ nguyên. (2) Dữ liệu là menu đang bán từ `GET /menu`, không phải bản chụp trong HTML; bước 1 là món có nhóm
+lựa chọn tên *Nhân* cùng hàng combo và hàng *món đã thả tim* (hộp cũ cho chọn cả ba, bản mới không được bớt); bước 3 là mọi
+món còn lại. (3) Tiền trên phiếu lấy từ `POST /price-quotes` như hộp cũ, không tra bảng giá ở trình duyệt như bản mẫu. (4) Món
+chưa có ảnh đĩa riêng hiện bằng ảnh thẻ `AnhSanPham` ở hàng nhỏ dưới đĩa, thay cho hình vẽ SVG của bản mẫu — cùng ảnh với
+thực đơn. (5) Hai ảnh đĩa bánh cuốn (ảnh của chủ repo, Claude cắt cho T-383) đặt ở `fe/public/images/san-pham/dia-1-banh.jpg`,
+`dia-2-banh.jpg` — tức là lên trang web công khai.
+
+Acceptance viết trước khi làm:
+- A1 — nút *Tạo món yêu thích* và nút sửa của thẻ bộ riêng mở màn dựng đĩa phủ toàn màn như `dung-dia.html`: đầu màn có nút
+  đóng, thanh bốn bước đánh số (bấm số để quay lại, `aria-current="step"`), cột lựa chọn, khung đĩa *Từng món, theo ý bạn*,
+  phiếu bếp (cột phải từ 1024px, dải gấp ở đáy dưới 1024px). Hộp *Lưu thành bộ* không đổi.
+- A2 — bước 1 món có nhóm *Nhân*, hàng *Hoặc lấy nguyên combo*, hàng món đã thả tim còn bán; bước 2 chọn lựa chọn từng dòng
+  bằng chip như hiện nay, đúng luật nhóm phụ thuộc; bước 3 các món còn lại; bước 4 tên bộ, *Lưu món yêu thích*, *Thêm vào
+  giỏ*. Ảnh thẻ là `AnhSanPham` như thẻ hiện nay. Đi tới, đi lùi được; bước chưa đủ thì nút đi tiếp nói thiếu gì.
+- A3 — khung đĩa theo luật T-383: tổng số cái *Bánh cuốn* (đếm cả trong combo, mọi nhân) 0 → đĩa trống *Đĩa đang chờ bạn*, 1 →
+  `dia-1-banh.jpg`, 2 → `dia-2-banh.jpg`, ≥ 3 → ảnh hai cái kèm nhãn `×N` trên bánh; món khác ở hàng ảnh nhỏ có `×N`; đũa vẽ
+  SVG gắp ảnh thẻ bay vào đĩa; `prefers-reduced-motion` đổi thẳng; chữ thay thế nói đúng số cái.
+- A4 — thành tiền từng dòng và tổng chỉ từ `POST /price-quotes`; đang tính, lỗi và *Thử lại giá* như hộp cũ.
+- A5 — lệnh ghi không đổi: `POST …/favourite-sets` `{kind:"rieng", name, lines}` khi tạo, `PUT …/favourite-sets/{id}`
+  `{name, lines}` khi sửa, cùng hình dòng; giữ luật 1–20 dòng, số lượng 1–99, tên 1–60 ký tự, gộp dòng trùng hình, dòng hết
+  bán phải bỏ trước khi lưu, khoá bấm nhanh, 401 mời đăng nhập, câu lỗi `loiYeuThich`; *Thêm vào giỏ* chép đúng hình dòng như
+  `themVaoGio`.
+- A6 — test cũ của `bo-mon.test.tsx` · `yeu-thich.test.tsx` giữ nguyên kỳ vọng payload và lời gọi API, chỉ đổi cách thao tác
+  (bước, nút), nêu từng chỗ; thêm test cho luật ảnh đĩa 0/1/2/3/5 cái và chuyển bước; `tsc --noEmit` sạch; không sửa
+  `thuc-don-khach.*`, `lua-chon-the.tsx`, `anh-san-pham.tsx`, `bo-soan-mon` (chỉ import).
+- A7 — Claude chạy app thật: tạo và sửa một bộ, đọc lại thấy trong *Bộ món của bạn*; chụp 360/430/1280 × sáng/tối, không tràn
+  ngang, không lỗi console; `./scripts/gate.sh` xanh.
+
+Phạm vi (`work/scope/T-386.txt`): `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/`,
+`fe/src/app/khach/yeu-thich/`, `fe/public/images/san-pham/dia-1-banh.jpg`, `fe/public/images/san-pham/dia-2-banh.jpg`,
+`docs/product/4-fe/01-khung-fe.md` (Claude, dòng `/khach/yeu-thich`), `work/backlog.md`. Thi công: Codex trong
+`../lean_wt/T-386`, nhánh `codex/T-386`; phiếu và log `../lean_wt/_claude_logs/T-386/`.
+
+**Bàn giao 2026-11-30 17:05:** lần gọi Codex đầu (`codex exec -m gpt-6-astra`, phiên `01a22bc9-c5c5-7e23-8b73-603544fe5f1a`,
+log `codex.log`) hết hạn mức tài khoản tới 21:18 trước khi viết báo cáo. Code đã có: `dung-dia.tsx`, `dia.tsx`, `dua-gap.tsx`,
+`phieu-bep.tsx`, `the-chon.tsx`, `hop-bo.tsx` gọn lại, CSS, test `dung-dia.test.tsx`. Claude chạy trên worktree: `tsc` một lỗi
+(`dung-dia.test.tsx` thiếu `image_url` ở combo giả), `vitest src/app/khach src/components/khach` 135 qua · 4 hỏng, đều là test mới
+của `dung-dia.test.tsx`. Chủ repo bảo *"tiếp tục yêu cầu codex làm bạn kiểm tra"*; Claude đặt lệnh nền nối lại phiên lúc 21:20
+với lời nhắn `resume-1.md` (log `codex-2.log`, báo cáo `bao-cao.md`). Nếu phiên Claude đóng trước đó thì chạy tay:
+`(cd ../lean_wt/T-386 && codex exec resume 01a22bc9-c5c5-7e23-8b73-603544fe5f1a -m gpt-6-astra -c sandbox_mode=workspace-write "$(cat ../_claude_logs/T-386/resume-1.md)")`.
+
+**Bàn giao 2026-12-01 06:50:** lệnh nền 21:20 không chạy (phiên Claude đóng trước). Chủ repo bảo tiếp tục; Claude nối lại phiên lúc
+06:15 (`codex-2.log`), Codex sửa xong rồi lại hết hạn mức (tới 11:14) trước báo cáo. Claude chạy trên worktree: `tsc` sạch,
+`vitest src/app/khach src/components/khach` 139/139, `npm run lint` sạch, `git diff --check` sạch; test cũ chỉ đổi cách thao tác,
+kỳ vọng payload giữ nguyên (Claude đọc diff). App thật (`make be` · `make fe` từ worktree, `thu-app.cjs`): **lỗi chặn** — màn
+dựng đĩa lệch nửa khung lên trên và sang trái ở mọi bề rộng vì `DialogContent` còn `-translate-x/y-1/2` (`top = -430` ở 360×860,
+khách không bấm được thẻ; `anh/mo-360.png`). Tiêm tạm `translate:none` thì `thu-app-va.cjs` 76/77 (còn 404 ảnh tải lên do thư mục
+ảnh worktree trống — môi trường): luật ảnh 1 → 5 cái, combo ra ×8, tổng = `POST /price-quotes`, POST và PUT đúng, không tràn
+ngang (`anh-va/`). Vòng sửa 1 gửi Codex: `resume-2.md`, lệnh nền 11:16 (`codex-3.log`); chạy tay nếu phiên Claude đóng:
+`(cd ../lean_wt/T-386 && codex exec resume 01a22bc9-c5c5-7e23-8b73-603544fe5f1a -m gpt-6-astra -c sandbox_mode=workspace-write "$(cat ../_claude_logs/T-386/resume-2.md)")`.
+
+**Kết quả 2026-12-01 (Claude duyệt, Codex làm):** lệnh nền 11:16 treo ở *Reconnecting* từ 12:15; Claude dừng và nối lại lúc 16:01
+(`codex-4.log`). Codex đặt `top/left: 0; translate: none; transform: none` cho `.yt-theme.yt-builder` — test xanh nhưng đo trên
+Chromium vẫn `translate: -50% -50%`: Lightning CSS gộp `translate` và `transform` cùng khối thành một `transform`, bỏ mất
+`translate` (Claude thử thẳng `lightningcss`). Vòng sửa 2 (`resume-3.md`, `codex-5.log`): bỏ `transform: none` khỏi khối, thêm
+`dung-dia-css.test.ts` cho CSS qua Lightning CSS rồi kiểm còn `translate: none` (đỏ trước sửa, xanh sau). Claude chạy lại trên
+worktree: `tsc` sạch, `vitest src/app/khach src/components/khach` 141/141, `npm run lint` sạch, `git diff --check` sạch. App thật
+(worktree ở cổng 3186/8186 vì repo chính đang giữ 3000/8080; database làm việc đã bị dựng lại trống nên Claude chạy `make seed`,
+`make seed-thu` và đăng ký lại khách thử theo `docs/command/tai-khoan-dev.md`): `thu-app-cong.cjs` **77/77** không tiêm gì — A1 màn
+phủ toàn màn, A3 ảnh 1 → 5 cái và combo ×8, A4 tổng = `POST /price-quotes`, A5 POST và PUT đọc lại đúng, A7 không tràn ngang ở
+360/430/1280 × sáng/tối, không lỗi console (`anh-2/`). Claude chép code sang repo chính, so từng file giống worktree;
+`./scripts/gate.sh` ở repo chính: xem khối commit. Phụ: lúc đầu Claude gọi nhầm `POST /accounts`, để lại một tài khoản người làm
+*chờ duyệt* số 0999999368 trong database làm việc — chỉ dữ liệu thử.
 
 <a id="t-385"></a>
 ### T-385 — Bộ bài giải thích backend cho dev mới, từ tổng quát tới chi tiết, kèm sơ đồ và trang HTML

@@ -1,0 +1,51 @@
+"use client";
+
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { tien } from "@/components/shared/dong-mon-da-ghi";
+import type { DongGui, GiaNhom, Menu } from "./du-lieu";
+import { MoTaDong, tenDong } from "./the";
+
+export type DongDia = { dong: DongGui; available: boolean };
+
+export function PhieuBep({ lines, menu, quote, busy, sua, bo, children }: {
+  lines: DongDia[]; menu: Menu; quote: GiaNhom; busy: boolean;
+  sua: (i: number, quantity: number) => void; bo: (i: number) => void; children: ReactNode;
+}) {
+  const id = useId();
+  const [mo, setMo] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const media = window.matchMedia?.("(min-width: 1024px)");
+    const change = () => setMo(!!media?.matches);
+    media?.addEventListener("change", change);
+    return () => media?.removeEventListener("change", change);
+  }, []);
+  const conBan = lines.filter((d) => d.available);
+  const gia = (value?: number) => quote.error ? "Chưa tính được giá. Hãy thử lại." : quote.isPending || quote.isFetching ? "Đang tính giá…" : value !== undefined ? tien(value) : "Chưa tính được giá.";
+  return <aside className="yt-kitchen-ticket" aria-label="Phiếu bếp">
+    <header className="yt-ticket-heading"><p className="yt-eyebrow">BỘ MÓN CỦA BẠN</p><h3>Phiếu bếp</h3>
+      <p className="yt-muted">{lines.length ? `${lines.length} dòng · ${lines.reduce((n, v) => n + v.dong.quantity, 0)} phần` : "Chưa chọn món"}</p>
+    </header>
+    <div id={id} className="yt-ticket-details" hidden={!mo}>
+      {lines.map((v, i) => {
+        const d = v.dong, ten = tenDong(d, menu);
+        return <section key={i} aria-label={`Dòng ${i + 1}: ${ten}`} className="yt-ticket-line">
+          <div className="yt-ticket-row"><h4>{ten}</h4>{v.available && <span className="yt-price">{gia(quote.data?.lines[conBan.indexOf(v)]?.line_total_vnd)}</span>}</div>
+          <MoTaDong dong={d} menu={menu} />
+          {!v.available && <p>Hết bán — bỏ trước khi lưu</p>}
+          <div className="yt-ticket-row"><div className="yt-stepper flex items-center">
+            <Button type="button" variant="ghost" aria-label={`Giảm số lượng ${ten}`} disabled={busy || !v.available || d.quantity <= 1} onClick={() => sua(i, d.quantity - 1)}>−</Button>
+            <output aria-label={`Số lượng ${ten}`}>{d.quantity}</output>
+            <Button type="button" variant="ghost" aria-label={`Tăng số lượng ${ten}`} disabled={busy || !v.available || d.quantity >= 99} onClick={() => sua(i, d.quantity + 1)}>＋</Button>
+          </div><Button type="button" variant="ghost" aria-label={`Bỏ ${ten}`} disabled={busy} onClick={() => bo(i)}>Bỏ</Button></div>
+        </section>;
+      })}
+    </div>
+    <button type="button" className="yt-ticket-toggle" aria-expanded={mo} aria-controls={id} aria-label={mo ? "Gập phiếu bếp" : "Mở chi tiết phiếu bếp"} onClick={() => setMo(!mo)}>
+      <span>Tổng</span><strong className="yt-price">{!lines.length ? "—" : !conBan.length ? "Có món hết bán" : gia(quote.data?.total_vnd)}</strong><span aria-hidden="true">{mo ? "⌄" : "⌃"}</span>
+    </button>
+    {lines.some((d) => !d.available) && conBan.length > 0 && <p className="yt-muted">Giá chỉ gồm các dòng còn bán.</p>}
+    {quote.error && conBan.length > 0 && <Button type="button" variant="outline" disabled={busy} onClick={() => void quote.refetch()}>Thử lại giá</Button>}
+    {children}
+  </aside>;
+}

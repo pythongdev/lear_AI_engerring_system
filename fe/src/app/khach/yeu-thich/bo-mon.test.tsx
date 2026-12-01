@@ -48,33 +48,48 @@ function mo(options: { doc?: () => Dap; ghi?: (g: Goi) => Dap | Promise<Dap>; qu
     doc: () => calls.filter((g) => g.method === "GET" && g.path.endsWith("/favourites")),
   };
 }
+function bam(hop: HTMLElement, name: string) { fireEvent.click(within(hop).getByRole("button", { name })); }
+function chonCanh(hop: HTMLElement) { bam(hop, "Chỉ chọn món kèm →"); bam(hop, "Thêm Canh"); }
+function denLuu(hop: HTMLElement) {
+  const nav = within(hop).getByRole("navigation", { name: "Các bước dựng đĩa" });
+  while (within(nav).getByRole("button", { current: "step" }).textContent !== "4Đặt tên và lưu") {
+    const current = within(nav).getByRole("button", { current: "step" }).textContent;
+    bam(hop, current === "1Chọn bánh" ? "Chọn nhân →" : current === "2Chọn nhân" ? "Món kèm →" : "Đặt tên và lưu →");
+  }
+}
+function moPhieu(hop: HTMLElement) {
+  const nut = within(hop).queryByRole("button", { name: "Mở chi tiết phiếu bếp" });
+  if (nut) fireEvent.click(nut);
+}
 async function tao() {
   fireEvent.click(await screen.findByRole("button", { name: "Tạo món yêu thích" }));
   return screen.findByRole("dialog", { name: "Tạo món yêu thích" });
 }
 
 describe("YT-05 bộ món riêng", () => {
-  it("checkbox trống không cho lưu; chọn một hàng lấy tổng đúng từ price-quotes", async () => {
+  it("đĩa trống không cho đi tiếp; chọn một hàng lấy tổng đúng từ price-quotes", async () => {
     const r = mo(); const hop = await tao();
     expect(within(hop).getByText("Chưa chọn món")).toBeTruthy();
-    expect(within(hop).getByRole("button", { name: "Lưu bộ món" }).hasAttribute("disabled")).toBe(true);
-    fireEvent.click(within(hop).getByRole("checkbox", { name: "Canh" }));
-    expect(within(hop).getByText("1 món · 1 phần")).toBeTruthy();
+    expect(within(hop).getByRole("button", { name: "Chọn nhân →" }).hasAttribute("disabled")).toBe(true);
+    chonCanh(hop);
+    expect(within(hop).getByText("1 dòng · 1 phần")).toBeTruthy();
     await within(hop).findByText("98.765đ");
     expect(r.calls.filter((g) => g.path === "/price-quotes").map((g) => g.body)).toContainEqual({ lines: [{ menu_item_id: 2, option_ids: [], quantity: 1 }] });
   });
   it("tạo gửi kind rieng, tên, lựa chọn theo LuaChon và suất combo mặc định; đọc lại sau ghi", async () => {
     const r = mo(); const hop = await tao();
-    fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: "  Bữa trưa  " } });
-    fireEvent.click(within(hop).getAllByRole("checkbox", { name: "Bánh cuốn" })[0]);
-    const banh = within(hop).getAllByRole("region", { name: "Lựa chọn Bánh cuốn" })[0];
+    fireEvent.click(within(hop).getAllByRole("button", { name: "Thêm Bánh cuốn" })[0]);
+    fireEvent.click(within(hop).getAllByRole("button", { name: "Thêm Bữa sáng" })[0]);
+    bam(hop, "Chọn nhân →");
+    const banh = within(hop).getByRole("region", { name: "Chọn nhân Bánh cuốn" });
     fireEvent.click(within(banh).getByRole("button", { name: "Thịt · Vừa" }));
     fireEvent.click(within(banh).getByRole("radio", { name: "Chay" }));
-    const banhMoi = within(hop).getAllByRole("region", { name: "Lựa chọn Bánh cuốn" })[0];
+    const banhMoi = within(hop).getByRole("region", { name: "Chọn nhân Bánh cuốn" });
     fireEvent.click(within(banhMoi).getByRole("button", { name: "Chay" }));
     expect(within(banhMoi).queryByRole("group", { name: "Lượng nhân:" })).toBeNull();
-    fireEvent.click(within(hop).getAllByRole("checkbox", { name: "Bữa sáng" })[0]);
-    fireEvent.click(within(hop).getByRole("button", { name: "Lưu bộ món" }));
+    denLuu(hop);
+    fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: "  Bữa trưa  " } });
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu món yêu thích" }));
     await waitFor(() => expect(r.doc()).toHaveLength(2));
     expect(r.ghi()).toEqual([{ method: "POST", path: "/customer-accounts/current/favourite-sets", body: {
       kind: "rieng", name: "Bữa trưa", lines: [
@@ -88,9 +103,9 @@ describe("YT-05 bộ món riêng", () => {
 
   it.each(["", "   ", "a".repeat(61)])("tên không hợp lệ (%s) không gửi", async (name) => {
     const r = mo(); const hop = await tao();
+    chonCanh(hop); denLuu(hop);
     fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: name } });
-    fireEvent.click(within(hop).getByRole("checkbox", { name: "Canh" }));
-    fireEvent.click(within(hop).getByRole("button", { name: "Lưu bộ món" }));
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu món yêu thích" }));
     expect(within(hop).getByRole("alert").textContent).toContain("1 đến 60");
     expect(r.ghi()).toHaveLength(0);
   });
@@ -99,11 +114,13 @@ describe("YT-05 bộ món riêng", () => {
     const r = mo();
     fireEvent.click(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByRole("button", { name: "Sửa" }));
     const hop = await screen.findByRole("dialog", { name: "Sửa món yêu thích" });
-    fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: "Bộ mới" } });
-    expect(within(hop).getAllByRole("checkbox", { name: "Bánh cuốn" })[0].getAttribute("checked")).not.toBeNull();
+    expect(hop.querySelector("[data-anh]")?.getAttribute("data-anh")).toBe("2");
+    moPhieu(hop);
     expect(within(hop).getAllByRole("status", { name: "Số lượng Bánh cuốn" })[0].textContent).toBe("2");
     fireEvent.click(within(hop).getAllByRole("button", { name: "Tăng số lượng Bánh cuốn" })[0]);
-    fireEvent.click(within(hop).getByRole("button", { name: "Lưu bộ món" }));
+    denLuu(hop);
+    fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: "Bộ mới" } });
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu món yêu thích" }));
     await waitFor(() => expect(r.doc()).toHaveLength(2));
     expect(r.ghi()).toEqual([{ method: "PUT", path: "/customer-accounts/current/favourite-sets/7", body: { name: "Bộ mới", lines: [{ menu_item_id: 1, option_ids: [11, 22], quantity: 3 }] } }]);
   });
@@ -122,15 +139,15 @@ describe("YT-05 bộ món riêng", () => {
   it("tên bộ rỗng sau khi bỏ khoảng trắng hoặc quá 60 ký tự không gửi; đúng 60 ký tự thì gửi tên đã bỏ khoảng trắng", async () => {
     const r = mo();
     const hop = await tao();
-    fireEvent.click(within(hop).getByRole("checkbox", { name: "Canh" }));
+    chonCanh(hop); denLuu(hop);
     for (const ten of ["   ", "a".repeat(61)]) {
       fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: ten } });
-      fireEvent.click(within(hop).getByRole("button", { name: "Lưu bộ món" }));
+      fireEvent.click(within(hop).getByRole("button", { name: "Lưu món yêu thích" }));
       expect((await within(hop).findByRole("alert")).textContent).toBe("Tên bộ cần từ 1 đến 60 ký tự.");
     }
     expect(r.ghi()).toHaveLength(0);
     fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: ` ${"b".repeat(60)} ` } });
-    fireEvent.click(within(hop).getByRole("button", { name: "Lưu bộ món" }));
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu món yêu thích" }));
     await waitFor(() => expect(r.ghi()).toHaveLength(1));
     expect(r.ghi()[0].body).toMatchObject({ kind: "rieng", name: "b".repeat(60) });
   });
@@ -138,9 +155,9 @@ describe("YT-05 bộ món riêng", () => {
   it("favourite_limit_reached hiện câu tiếng Việt trong hộp, không đọc lại hay gửi ngầm", async () => {
     const r = mo({ ghi: () => ({ status: 422, body: { code: "favourite_limit_reached" } }) });
     const hop = await tao();
+    chonCanh(hop); denLuu(hop);
     fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: "Bộ sáng" } });
-    fireEvent.click(within(hop).getByRole("checkbox", { name: "Canh" }));
-    fireEvent.click(within(hop).getByRole("button", { name: "Lưu bộ món" }));
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu món yêu thích" }));
     expect((await within(hop).findByRole("alert")).textContent).toBe("Đã chạm giới hạn món yêu thích hoặc bộ món. Hãy bớt món hoặc xoá bớt bộ rồi thử lại.");
     expect(r.ghi()).toHaveLength(1); expect(r.doc()).toHaveLength(1);
   });
@@ -237,11 +254,11 @@ describe("YT-05 lọc, giá và phiên", () => {
     const r = mo({ doc: () => ok({ ...data, sets: [{ ...data.sets[0], lines: [dong(3, 1, false)] }] }) });
     fireEvent.click(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByRole("button", { name: "Sửa" }));
     const hop = await screen.findByRole("dialog", { name: "Sửa món yêu thích" });
-    fireEvent.click(within(hop).getByRole("checkbox", { name: "Canh" }));
-    fireEvent.click(within(hop).getByRole("button", { name: "Lưu bộ món" }));
+    chonCanh(hop); denLuu(hop);
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu món yêu thích" }));
     expect(within(hop).getByRole("alert").textContent).toContain("Có món hết bán"); expect(r.ghi()).toHaveLength(0);
-    fireEvent.click(within(hop).getAllByRole("checkbox", { name: "Bánh cuốn" })[0]);
-    fireEvent.click(within(hop).getByRole("button", { name: "Lưu bộ món" }));
+    moPhieu(hop); bam(hop, "Bỏ Bánh cuốn");
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu món yêu thích" }));
     await waitFor(() => expect(r.ghi()).toHaveLength(1));
     expect(r.ghi()[0].body.lines).toEqual([{ menu_item_id: 2, option_ids: [], quantity: 1 }]);
   });
