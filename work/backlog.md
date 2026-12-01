@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-391 **Các trang FE làm theo từng phiếu riêng nên lệch nhau về logic (đọc, ghi, lỗi, tiền) và giao diện (màu, trạng thái, điều hướng); chưa có skill nào bắt Claude và Codex đọc cùng một bộ nguồn và cùng một checklist trước khi sửa hay rà một trang** — L1 (công cụ làm việc, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-01 (*"hãy tao fe skill để đảm tính thống nhất giữa các page của toàn dự án về logch, ui ux. viết yêu cầu codex làm và bạn kiểm tra"*); Codex làm trong `../lean_wt/T-391`, Claude duyệt · [chi tiết](#t-391); **xong 2026-12-01**: skill 72 dòng, 10 mục logic + 8 mục UI/UX trỏ về owner, gate xanh
 - [x] T-390 **Màn gọi món tại bàn `/ban/[ma]` chưa có thanh tab dưới đáy như `/dat-mon`; chủ repo muốn thêm** — L1 (chỉ FE điều hướng, không đổi route, dữ liệu hay quyền), chủ repo yêu cầu 2026-12-01 và chọn *"Giữ nguyên bốn mục web"* (Đặt món trỏ `/dat-mon`, rời bàn sang luồng web — chủ repo chấp nhận); Claude làm; đổi từ T-389 vì phiên khác đã lấy mã đó · [chi tiết](#t-390); **xong 2026-12-01**: thanh tab ở `/ban/[ma]`, gate xanh
 - [x] T-386 **Hộp *Tạo món yêu thích* trên app vẫn là danh sách thẻ để tích; chủ repo chọn đưa màn dựng đĩa bốn bước của bản mẫu `dung-dia.html` vào `/khach/yeu-thich`** — L1 (chỉ FE: phần nhìn và cách chọn; lệnh ghi, giá và luật lưu bộ giữ nguyên), chủ repo chọn 2026-11-30; Codex làm trong `../lean_wt/T-386`, Claude duyệt · [chi tiết](#t-386)
 - [x] T-385 **Dev mới (sinh viên) chưa có bài nào dẫn từ bức tranh tổng quát tới chi tiết của backend (`be/`) để hiểu và xây tiếp** — L1 (tài liệu học trong `docs/private/be/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"hãy yêu cầu codex giải thích mọi thư về be cho 1 bạn sinh viên dev mới để bạn đó có thể hiểu và tiếp tucj công việc xây be cho hệ thống này hãy làm file .md và các sơ đồ cần thiết hãy đi từ bức tranh tổng quát sau đó đi vào chi tiết"* · *"docs/private/be hãy cho tát ca các file vào folder trên bao gồm cần file .md sở đồ và html"* · *"hãy yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-385`, Claude duyệt · [chi tiết](#t-385); **xong 2026-11-30**: 12 bài, 16 sơ đồ (`.mmd` + SVG), `index.html` ngoại tuyến; gate xanh
@@ -693,6 +694,22 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-391"></a>
+### T-391 — Skill FE giữ các trang thống nhất về logic và UI/UX
+
+Chủ repo yêu cầu 2026-12-01. Luật đã có owner (khuôn một màn ở `docs/product/4-fe/01-khung-fe.md` §6, danh mục component §4, phong cách ở `docs/product/4-fe/thiet_ke/styke/style.md`, ADR-100, ADR-102, `scripts/check-fe-rules.sh`) nhưng nằm rải rác, nên mỗi phiếu FE đọc một phần và các trang lệch nhau. Skill **chỉ đường và giữ checklist**, không sở hữu fact nào: mỗi mục trỏ về owner, không chép giá trị (Claude quyết 2026-12-01). Tên `fe-nhat-quan`, ở `.claude/skills/fe-nhat-quan/`, Codex thấy qua `.agents/skills/` và một dòng ở `AGENTS.md` (Claude quyết).
+
+Acceptance:
+- A1 — `.claude/skills/fe-nhat-quan/SKILL.md` có frontmatter `name` và `description` tiếng Việt nói rõ khi nào dùng: mọi thay đổi dưới `fe/` hay `docs/product/4-fe/thiet_ke/`, và khi rà một trang FE.
+- A2 — Chỉ đường, không chép: không mã màu hex, không số `px`/`rem`, không giá, không chép bảng route hay danh mục component; mỗi mục checklist nêu owner và mục của nó.
+- A3 — Ba phần: đọc gì trước khi sửa; checklist thống nhất logic (dữ liệu, khoá truy vấn, lời từ chối, tiền, sau ghi, tải, mất kết nối, giờ) và UI/UX (ba tầng component, primitive shadcn, CSS thường có lớp gốc, token sáng/tối, trạng thái tải/rỗng/lỗi/thành công, accessibility, điều hướng, bề rộng màn); chế độ rà soát ra finding có vị trí và bằng chứng, nói chỗ lệch đi đâu (`U-XXX`, ADR, dòng §2 của `01-khung-fe.md`).
+- A4 — Owner im lặng hay mâu thuẫn ⇒ skill bảo dừng và hỏi, không tự chọn.
+- A5 — `.agents/skills/fe-nhat-quan` là symlink tương đối tới thư mục skill; `AGENTS.md` thêm một dòng trỏ skill khi chạm `fe/`.
+- A6 — Codex dùng chính skill rà nhanh các trang hiện có ở `HEAD`, báo tối đa 15 chỗ lệch có vị trí; không sửa.
+- A7 — `./scripts/gate.sh` xanh (Gate 1b chấm mọi đường dẫn skill nêu).
+
+Bàn giao 2026-12-01 — thực hiện: Codex (worktree `../lean_wt/T-391`, nhánh `codex/T-391` từ `545ae77`), duyệt: Claude. File: `.claude/skills/fe-nhat-quan/SKILL.md` (mới), `.agents/skills/fe-nhat-quan` (symlink, Claude tạo vì sandbox Codex chặn ghi `.agents`), `AGENTS.md` (+1 dòng). Claude kiểm: mọi mục owner skill trỏ tới đều có thật (ADR-101 điểm 3, ADR-102 điểm 1–6 và *Sửa đổi*, `style.md` §1–§8, `01-hop-dong-api.md` §2–§9, `02-vai-va-quyen.md` §1–§3); grep A2 rỗng; thử lại hai chỗ lệch Codex rà được (`quay/san-xuat/san-xuat.tsx:56`, `dat-mon/page.tsx:14`), cả hai đúng. Codex rà theo skill được 10 chỗ lệch ở các trang hiện có; chưa mở task sửa, chờ chủ repo chọn.
 
 <a id="t-390"></a>
 ### T-390 — Thanh tab dưới đáy ở màn gọi món tại bàn
