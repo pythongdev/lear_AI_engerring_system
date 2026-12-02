@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Kiểu dữ liệu và lớp bảo vệ · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 4"><div class="brand">Học database · Bước 4</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-kieu-du-lieu">Đọc ý nghĩa từ kiểu và hậu tố</a></li><li><a href="#02-rang-buoc">Ràng buộc và thời điểm kiểm</a></li><li><a href="#03-vet-va-khong-xoa">Vết sửa và dấu hủy</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 04</div><h1>Kiểu dữ liệu và lớp bảo vệ</h1><p>Database tự chặn sai và giữ lịch sử bằng những cơ chế nào?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 04 — Kiểu dữ liệu và lớp bảo vệ</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Database tự chặn sai và giữ lịch sử bằng những cơ chế nào?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Tên cột và kiểu dữ liệu giúp đọc đúng ý nghĩa của giá trị. Ràng buộc, trigger và giao dịch giữ những phần khác nhau của dữ liệu. Biết giới hạn của từng cơ chế giúp chọn đúng phép kiểm.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 04: Kiểu dữ liệu và lớp bảo vệ"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    write[&quot;Ghi dữ liệu trong giao dịch&quot;] --&gt; check[&quot;NOT NULL, CHECK, UNIQUE&lt;br/&gt;Khóa ngoại không hoãn&quot;]
+    check --&gt; commit[&quot;COMMIT&lt;br/&gt;Kiểm ràng buộc hoãn&quot;]
+    commit --&gt; valid[&quot;Ghi nhận trọn giao dịch&quot;]
+    check --&gt;|&quot;Vi phạm&quot;| rollback[&quot;ROLLBACK&lt;br/&gt;Hủy giao dịch&quot;]
+    commit --&gt;|&quot;Vi phạm&quot;| rollback
+    write --&gt;|&quot;Cập nhật thuộc cơ chế vết&quot;| trigger[&quot;Trigger ghi vết&quot;]
+    trigger --&gt; revision[&quot;record_revision&lt;br/&gt;Trước, sau, lý do, người&quot;]
+    revision -.-&gt;|&quot;Cùng giao dịch&quot;| commit
+</code></pre></details></figure>
+<p>Kiểm ngay và kiểm hoãn có thời điểm khác nhau. Trigger vết cùng cập nhật thuộc một giao dịch; lỗi phải làm hủy công việc trọn vẹn.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-kieu-du-lieu">Đọc ý nghĩa từ kiểu và hậu tố</a>: Tiền, thời điểm, ngày bán và lượng lẻ không dùng chung một cách biểu diễn.</p>
+</li>
+<li>
+<p><a href="#02-rang-buoc">Ràng buộc và thời điểm kiểm</a>: Một câu INSERT đi qua chưa chứng minh cả giao dịch hợp lệ.</p>
+</li>
+<li>
+<p><a href="#03-vet-va-khong-xoa">Vết sửa và dấu hủy</a>: Sửa dữ liệu cần giữ vết; bỏ một đối tượng nghiệp vụ không có nghĩa xóa dòng khỏi database.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-kieu-du-lieu">Đọc ý nghĩa từ kiểu và hậu tố</a></li>
+<li><a href="#02-rang-buoc">Ràng buộc và thời điểm kiểm</a></li>
+<li><a href="#03-vet-va-khong-xoa">Vết sửa và dấu hủy</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-03-mot-luot-khach/00-tong-quan.md">Bước trước: Theo một lượt khách ăn tại bàn</a> · <a href="../buoc-05-tu-doc-database/00-tong-quan.md">Bước sau: Tự đọc database và bộ kiểm</a>.</p>
+</article>
+<article id="01-kieu-du-lieu"><div class="source"><a href="01-kieu-du-lieu.md">Mở bài Markdown: Đọc ý nghĩa từ kiểu và hậu tố</a></div>
+<h2 id="01-kieu-du-lieu-muc-1">Đọc ý nghĩa từ kiểu và hậu tố</h2>
+<p>Tiền, thời điểm, ngày bán và lượng lẻ không dùng chung một cách biểu diễn.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Dạng cột</th>
+<th>Cách hiểu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, hậu tố <code>_id</code></td>
+<td>Khóa chính và khóa ngoại kiểu <code>bigint</code></td>
+</tr>
+<tr>
+<td>Hậu tố <code>_vnd</code></td>
+<td>Tiền nguyên đồng bằng <code>bigint</code>, không dùng số thực</td>
+</tr>
+<tr>
+<td>Hậu tố <code>_at</code></td>
+<td>Thời điểm bằng <code>timestamptz</code></td>
+</tr>
+<tr>
+<td><code>sale_date</code></td>
+<td>Ngày bán bằng <code>date</code>, có ý nghĩa nghiệp vụ riêng</td>
+</tr>
+<tr>
+<td><code>status</code>, <code>code</code>, hậu tố <code>_code</code></td>
+<td>Mã máy đọc dạng <code>text</code>, phân biệt hoa thường</td>
+</tr>
+<tr>
+<td>Hậu tố <code>_measure</code></td>
+<td>Lượng có thể lẻ bằng <code>numeric</code>; không phải kiểu tiền</td>
+</tr>
+<tr>
+<td>Hậu tố <code>_image</code></td>
+<td>Bản chụp dòng dạng <code>jsonb</code> trong vết thay đổi</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>timestamptz</code> biểu diễn một thời điểm; cách hiển thị phụ thuộc múi giờ kết nối.
+<code>sale_date</code> là ngày nghiệp vụ. Đừng mặc định dùng <code>created_at::date</code> cho mọi báo cáo:
+khoản thu nợ hay nhập lại từ sổ giấy có thể có mốc ghi khác ngày mà nghiệp vụ muốn tính.
+Đọc <a href="../../../product/2-db/01-quy-uoc-du-lieu.md">quy ước dữ liệu</a> và <a href="../../../product/1-system-design/02-thoi-gian-ngay-ban.md">thời gian, ngày
+bán</a>.</p>
+<h3 id="01-kieu-du-lieu-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/01-quy-uoc-du-lieu.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 169–186.</p>
+<h3 id="01-kieu-du-lieu-muc-3">Tự kiểm và gợi ý</h3>
+<p>Vì sao created_at::date không luôn là ngày cần cộng tiền?</p>
+<p><strong>Gợi ý trả lời.</strong> created_at là mốc ghi; ngày bán phải theo ý nghĩa nghiệp vụ. Thu nợ hoặc nhập bù có thể cần mốc tính tiền khác.</p>
+</article>
+<article id="02-rang-buoc"><div class="source"><a href="02-rang-buoc.md">Mở bài Markdown: Ràng buộc và thời điểm kiểm</a></div>
+<h2 id="02-rang-buoc-muc-1">Ràng buộc và thời điểm kiểm</h2>
+<p>Một câu INSERT đi qua chưa chứng minh cả giao dịch hợp lệ.</p>
+<p><code>NOT NULL</code> bắt buộc có giá trị. <code>CHECK</code> kiểm điều kiện trên dòng, chẳng hạn số lượng
+phải dương. <code>UNIQUE</code> ngăn trùng; unique index có điều kiện có thể chỉ ngăn trùng ở những
+dòng còn hoạt động. Khóa ngoại buộc dữ liệu liên quan tồn tại và, với khóa nhiều cột,
+buộc cả tổ hợp giá trị khớp nhau.</p>
+<p>Một số khóa ngoại là <code>DEFERRABLE INITIALLY DEFERRED</code>: chúng được kiểm ở lúc <code>COMMIT</code>. Ví
+dụ, dòng món và tập thành phần đầy đủ phải được ghi trong cùng giao dịch. Một câu
+<code>INSERT</code> chạy được chưa chứng minh giao dịch cuối cùng hợp lệ.</p>
+<p><strong>Trigger</strong> là logic PostgreSQL tự chạy khi thêm hoặc sửa dòng. Dự án dùng trigger cho
+các luật vượt quá một <code>CHECK</code>, bao gồm ghi vết và bảo vệ dữ liệu ngày đã đối soát. Vì
+vậy, khi đọc <code>\d</code> của bảng, hãy xem cả phần trigger và hàm mà trigger gọi.</p>
+<p><strong>Khóa khi giao dịch chạy</strong> ở backend giúp các thao tác đồng thời không cùng đọc trạng
+thái cũ rồi ghi kết quả xung đột. Kiểm dữ liệu trước khi ghi ở Go không thay thế được
+ràng buộc database hay khóa cần thiết.</p>
+<p>Các luật bắt buộc có mã <code>I-...</code>, các quy ước dữ liệu có mã <code>QD-...</code>, quy ước code có mã
+<code>QC-...</code>. Đây là mã để lần về tài liệu và phép kiểm, không phải tên bảng. Xem
+<a href="../../../../quality/invariants.md">quality/invariants.md</a> khi cần biết một luật bảo vệ
+điều gì.</p>
+<h3 id="02-rang-buoc-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/03-luoc-do-menu-gia.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 187–211.</p>
+<h3 id="02-rang-buoc-muc-3">Tự kiểm và gợi ý</h3>
+<p>Khóa ngoại hoãn mặc định được kiểm lúc nào?</p>
+<p><strong>Gợi ý trả lời.</strong> DEFERRABLE INITIALLY DEFERRED mặc định kiểm khi COMMIT. Các phần của bản chụp phải cùng hợp lệ khi chốt giao dịch.</p>
+</article>
+<article id="03-vet-va-khong-xoa"><div class="source"><a href="03-vet-va-khong-xoa.md">Mở bài Markdown: Vết sửa và dấu hủy</a></div>
+<h2 id="03-vet-va-khong-xoa-muc-1">Vết sửa và dấu hủy</h2>
+<p>Sửa dữ liệu cần giữ vết; bỏ một đối tượng nghiệp vụ không có nghĩa xóa dòng khỏi database.</p>
+<p><code>record_revision</code> giữ đối tượng bị đổi, bản trước, bản sau, lý do và người thực hiện.
+Migration chế độ nghiêm buộc các lần sửa thuộc cơ chế này khai <code>shop.revision_reason</code> và
+<code>shop.actor_person_id</code> trong giao dịch; nguồn nhập môn nhắc ngoại lệ hẹp của luồng khách
+QR ở thời điểm biên soạn. Phạm vi vết không có người của quán đã được mở rộng sau đó;
+tra <code>record_revision_person_check</code> trong <a href="../../../../db/migrations/20261121090000_yeu_thich.up.sql">migration yêu
+thích</a> để biết danh sách hiện
+hành, không lấy riêng mô tả QR làm toàn bộ ngoại lệ. Đọc <a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">lược đồ người và
+vết</a> và migration liên quan trước khi
+thêm đường ghi.</p>
+<p>Không xoá cứng dữ liệu nghiệp vụ nghĩa là dùng trạng thái hoặc dấu hủy theo từng bảng.
+Nó không có nghĩa mọi bảng đều có <code>deleted_at</code>, và không thay thế cho cơ chế sao lưu.</p>
+<h3 id="03-vet-va-khong-xoa-muc-2">Theo một lần cập nhật</h3>
+<p>Vết cần nhận diện dòng bị đổi và giữ cả hai phía trước, sau.
+Lý do và người thực hiện giải thích vì sao dữ liệu khác đi.</p>
+<p>Đường ghi phải khai thông tin theo cơ chế vết trong giao dịch.
+Đọc migration liên quan trước khi kết luận một trường hợp được miễn người sửa.</p>
+<p>Với thao tác bỏ hoặc hủy, tìm trạng thái hay dấu của chính bảng đó.
+Đừng tạo mặc định <code>deleted_at</code> cho mọi bảng chỉ vì đã gặp nó ở một bảng khác.</p>
+<h3 id="03-vet-va-khong-xoa-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 212–224.</p>
+<h3 id="03-vet-va-khong-xoa-muc-4">Tự kiểm và gợi ý</h3>
+<p>Không xóa cứng có đồng nghĩa mọi bảng đều có deleted_at và đã có sao lưu không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Mỗi bảng dùng trạng thái hoặc dấu phù hợp; giữ dòng không thay cơ chế sao lưu.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-03-mot-luot-khach/index.html">← Bước 3: Theo một lượt khách ăn tại bàn</a><a href="../buoc-05-tu-doc-database/index.html">Bước 5: Tự đọc database và bộ kiểm →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Bán hàng lõi và vòng đời · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 8"><div class="brand">Học database · Bước 8</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-lat-loi">P2-04 — Ranh giới của bán hàng lõi</a></li><li><a href="#02-er-loi">S3a — Các bảng bán hàng lõi</a></li><li><a href="#03-vong-doi-phien">S6a — Vòng đời phiên bàn</a></li><li><a href="#04-vong-doi-don">S6b — Vòng đời đơn</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 08</div><h1>Bán hàng lõi và vòng đời</h1><p>Làm sao nối đúng bàn với đơn và đọc đúng chuyển trạng thái?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 08 — Bán hàng lõi và vòng đời</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Làm sao nối đúng bàn với đơn và đọc đúng chuyển trạng thái?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Phiên và bàn cùng tồn tại chưa đủ chứng minh chúng thuộc cùng một lượt sử dụng. Khóa ghép giữ quan hệ đó. Tập giá trị trạng thái lại khác bảng chuyển tiếp nghiệp vụ, nên cần đọc hai nguồn riêng.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 08: Bán hàng lõi và vòng đời"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    subgraph relation[&quot;Quan hệ bàn, phiên và đơn&quot;]
+        table[&quot;dining_table&quot;] --&gt; member[&quot;table_session_member&quot;]
+        session[&quot;table_session&quot;] --&gt; member
+        member --&gt;|&quot;Cặp phiên và bàn&quot;| order[&quot;sales_order&quot;]
+        order --&gt; line[&quot;order_line&quot;]
+    end
+    subgraph session_life[&quot;Vòng đời phiên&quot;]
+        so[&quot;open&quot;] --&gt;|&quot;Đơn đầu được xác nhận&quot;| ss[&quot;serving&quot;]
+        ss --&gt;|&quot;Ra hóa đơn&quot;| sa[&quot;awaiting_payment&quot;]
+        sa --&gt;|&quot;Gọi thêm&quot;| ss
+        sa --&gt;|&quot;Nhận tiền hoặc cho nợ; đóng phiên&quot;| sc[&quot;closed&quot;]
+    end
+    subgraph order_life[&quot;Vòng đời đơn&quot;]
+        onew[&quot;new&quot;] --&gt;|&quot;Kênh phải duyệt&quot;| op[&quot;pending_confirmation&quot;]
+        onew --&gt;|&quot;Kênh không phải duyệt&quot;| oc[&quot;confirmed&quot;]
+        op --&gt;|&quot;Duyệt&quot;| oc
+        op --&gt;|&quot;Từ chối&quot;| ox[&quot;cancelled&quot;]
+        oc --&gt; oi[&quot;in_progress&quot;]
+        oc --&gt;|&quot;Quầy hủy&quot;| ox
+        oi --&gt; od[&quot;delivering&quot;]
+        oi --&gt; of[&quot;completed&quot;]
+        oi --&gt;|&quot;Quầy hủy&quot;| ox
+        od --&gt;|&quot;Giao xong và thu tiền&quot;| of
+        of --&gt;|&quot;Quầy hủy đơn đã xong&quot;| ox
+    end
+    session -.-&gt;|&quot;status&quot;| so
+    order -.-&gt;|&quot;status&quot;| onew
+</code></pre></details></figure>
+<p>Phần quan hệ nối bàn với phiên qua thành viên rồi tới đơn và dòng món. Hai phần còn lại tách vòng đời phiên và đơn; các đường nét đứt chỉ cột trạng thái đang được giải thích.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-lat-loi">P2-04 — Ranh giới của bán hàng lõi</a>: Lát lõi tách bàn, phiên, lượt gọi và dòng món để các lát khác tham chiếu.</p>
+</li>
+<li>
+<p><a href="#02-er-loi">S3a — Các bảng bán hàng lõi</a>: ER lõi cho thấy quan hệ ghép và các cột được bổ sung qua nhiều migration.</p>
+</li>
+<li>
+<p><a href="#03-vong-doi-phien">S6a — Vòng đời phiên bàn</a>: Phiên có bốn mã trạng thái; trạng thái của bàn được đọc từ chi tiết.</p>
+</li>
+<li>
+<p><a href="#04-vong-doi-don">S6b — Vòng đời đơn</a>: CHECK giữ tập mã đơn, còn bảng vòng đời mới quy định cặp chuyển hợp lệ.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-lat-loi">P2-04 — Ranh giới của bán hàng lõi</a></li>
+<li><a href="#02-er-loi">S3a — Các bảng bán hàng lõi</a></li>
+<li><a href="#03-vong-doi-phien">S6a — Vòng đời phiên bàn</a></li>
+<li><a href="#04-vong-doi-don">S6b — Vòng đời đơn</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-07-ranh-gioi-va-quy-uoc/00-tong-quan.md">Bước trước: Ranh giới, quy ước và DBMS</a> · <a href="../buoc-09-menu-va-ban-chup/00-tong-quan.md">Bước sau: Menu và bản chụp trên đơn</a>.</p>
+</article>
+<article id="01-lat-loi"><div class="source"><a href="01-lat-loi.md">Mở bài Markdown: P2-04 — Ranh giới của bán hàng lõi</a></div>
+<h2 id="01-lat-loi-muc-1">P2-04 — Ranh giới của bán hàng lõi</h2>
+<p>Lát lõi tách bàn, phiên, lượt gọi và dòng món để các lát khác tham chiếu.</p>
+<p><strong>Cần đạt.</strong> Tách các đối tượng có lịch sử riêng: bàn vật lý, phiên bàn, lượt gọi và
+dòng món.</p>
+<p><strong>Đầu vào.</strong> P2-03, P2-12 và các mã được ánh xạ trong lát; lời luật như <strong>I-001</strong>,
+<strong>I-002</strong>, <strong>I-016</strong>, <strong>I-017</strong> đọc tại <a href="../../../../quality/invariants.md">bất biến</a>.</p>
+<p><strong>Đầu ra.</strong> <a href="../../../product/2-db/02-luoc-do-ban-hang.md">02-luoc-do-ban-hang.md</a> và
+<a href="../../../../db/migrations/20260927120000_ban_hang_loi.up.sql">migration lõi</a>. Các cột liên
+hệ, dấu lần gửi và QR được thêm bằng migration sau, thấy trên <a href="../buoc-13-migration-va-nghiem-thu/02-dong-thoi-gian.md">S7</a>.</p>
+<p><strong>Thứ tự.</strong> Đường tiền và sản xuất cần một đối tượng đơn ổn định để tham chiếu. Bảng
+quan hệ phiên với bàn xuất hiện trước các phép đọc ngang lát.</p>
+<p><strong>Ví dụ thật.</strong> <code>sales_order_session_table_fkey</code> trỏ cả cặp phiên và bàn vào
+<code>table_session_member</code>; test
+<a href="../../../../db/tests/i002_table_order_belongs_to_session.sql">i002_table_order_belongs_to_session.sql</a>
+thử liên kết sai. Ý nghĩa nghiệp vụ của phép chặn nằm ở I-002 và lát nguồn.</p>
+<p><strong>Nếu làm sai.</strong> Nếu chỉ có hai khóa ngoại rời, phiên tồn tại và bàn tồn tại chưa chứng
+minh chúng thuộc cùng một cặp hợp lệ.</p>
+<h3 id="01-lat-loi-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/02-luoc-do-ban-hang.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 357–383.</p>
+<h3 id="01-lat-loi-muc-3">Tự kiểm và gợi ý</h3>
+<p>Một bàn vật lý xuất hiện trong lịch sử nhiều phiên thì bảng nào giữ mỗi lần xuất hiện, và cặp nào nối một đơn vào đúng lần ấy?</p>
+<p><strong>Gợi ý trả lời.</strong> table_session_member giữ từng lần bàn thuộc phiên. sales_order_session_table_fkey trỏ cả cặp table_session_id và dining_table_id vào bảng ấy; hai khóa ngoại rời chưa giữ được cặp này.</p>
+</article>
+<article id="02-er-loi"><div class="source"><a href="02-er-loi.md">Mở bài Markdown: S3a — Các bảng bán hàng lõi</a></div>
+<h2 id="02-er-loi-muc-1">S3a — Các bảng bán hàng lõi</h2>
+<p>ER lõi cho thấy quan hệ ghép và các cột được bổ sung qua nhiều migration.</p>
+<h3 id="02-er-loi-muc-2">Cách đọc ví dụ</h3>
+<p>Trong ví dụ lõi, sales_order nối tới table_session_member bằng cả phiên và bàn. Điều cần
+đọc là cặp đó, không chỉ việc hai id đều tồn tại. order_line nối về đơn; dòng combo còn
+có liên kết cha con cùng đơn và dấu mang về. Các bảng chỉ hiện khóa hoặc tên ở mép hình
+giúp nhận diện đích từ lát khác.</p>
+<figure><div class="diagram"><img src="hinh/01-s3a-er-loi.svg" alt="S3a — Các bảng bán hàng lõi"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    dining_table {
+        bigint id PK
+        text label UK
+        timestamptz created_at
+    }
+    table_session {
+        bigint id PK
+        text status
+        boolean is_closed
+        timestamptz created_at
+        bigint id_if_closed FK, UK
+    }
+    table_session_member {
+        bigint id PK
+        bigint table_session_id FK
+        bigint dining_table_id FK
+        boolean session_closed FK
+        timestamptz cleaned_at
+        timestamptz created_at
+        bigint person_id FK
+    }
+    qr_code {
+        bigint id PK
+        bigint dining_table_id FK
+        text code UK
+        timestamptz issued_at
+        timestamptz replaced_at
+        timestamptz created_at
+        bigint person_id FK
+    }
+    sales_order {
+        bigint id PK
+        text channel_code
+        text status
+        bigint table_session_id FK
+        bigint dining_table_id FK
+        timestamptz created_at
+        text handover_code
+        boolean is_door_delivery
+        text customer_phone
+        text delivery_address
+        timestamptz customer_needed_at
+        text customer_name
+        text contact_note
+        text submission_code UK
+        bigint qr_code_id FK
+        bigint id_if_standalone UK
+        bigint id_if_completed_standalone FK
+        bigint id_if_approved UK
+        bigint id_if_cancelled UK
+        bigint customer_account_id FK
+    }
+    order_line {
+        bigint id PK, FK
+        bigint sales_order_id FK
+        integer quantity
+        boolean is_takeaway FK
+        timestamptz created_at
+        bigint menu_item_id FK
+        text item_name
+        bigint unit_price_vnd
+        bigint line_total_vnd
+        timestamptz priced_at
+        integer component_count FK
+        bigint menu_combo_id FK
+        bigint parent_order_line_id FK
+        boolean is_combo_line
+        boolean parent_is_combo_line FK
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    menu_item {
+        bigint id PK
+        text name UK
+    }
+    menu_combo {
+        bigint id PK
+        text name
+    }
+    customer_account {
+        bigint id PK
+        text display_name
+    }
+    table_session ||..o{ table_session_member : &quot;table_session_id và session_closed&quot;
+    dining_table ||..o{ table_session_member : &quot;dining_table_id&quot;
+    person o|..o{ table_session_member : &quot;person_id&quot;
+    table_session_member o|..o{ sales_order : &quot;table_session_id và dining_table_id&quot;
+    qr_code o|..o{ sales_order : &quot;qr_code_id và dining_table_id&quot;
+    customer_account o|..o{ sales_order : &quot;customer_account_id&quot;
+    sales_order ||..o{ order_line : &quot;sales_order_id&quot;
+    menu_item o|..o{ order_line : &quot;menu_item_id&quot;
+    menu_combo o|..o{ order_line : &quot;menu_combo_id&quot;
+    order_line o|..o{ order_line : &quot;parent_order_line_id và sales_order_id và parent_is_combo_line và is_takeaway&quot;
+    dining_table ||..o{ qr_code : &quot;dining_table_id&quot;
+    person ||..o{ qr_code : &quot;person_id&quot;
+</code></pre></details></figure>
+<h3 id="02-er-loi-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/02-luoc-do-ban-hang.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 384–486.</p>
+<h3 id="02-er-loi-muc-4">Tự kiểm và gợi ý</h3>
+<p>Các cột trong ER có phải đều xuất hiện ở migration đầu không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Hình là schema tại nền bài; liên hệ, dấu lần gửi, QR và các cột khác được bổ sung bằng migration sau.</p>
+</article>
+<article id="03-vong-doi-phien"><div class="source"><a href="03-vong-doi-phien.md">Mở bài Markdown: S6a — Vòng đời phiên bàn</a></div>
+<h2 id="03-vong-doi-phien-muc-1">S6a — Vòng đời phiên bàn</h2>
+<p>Phiên có bốn mã trạng thái; trạng thái của bàn được đọc từ chi tiết.</p>
+<p>Có hai nguồn, và bạn nên tách chúng ra khi đọc. <strong>Tập giá trị</strong> của cột lấy từ
+<code>table_session_status_check</code> trong <a href="../../../../db/migrations/20260927120000_ban_hang_loi.up.sql">migration
+lõi</a>. <strong>Mũi tên chuyển</strong> lấy
+từ bảng chuyển tiếp đóng ở <a href="../../../product/0-ba/ban-hang/05-vong-doi.md">vòng đời nghiệp vụ
+§5.3</a>. Bất biến <strong>I-016</strong> trỏ tới bảng ấy.
+Việc ghép mã tiếng Anh với tên tiếng Việt nằm ở <a href="../../../product/2-db/02-luoc-do-ban-hang.md">lát bán hàng
+§4</a>. <code>CHECK</code> chỉ chặn một giá trị lạ. Nó
+<strong>không</strong> biết cặp chuyển nào hợp lệ, nên đừng coi thứ tự các chữ trong <code>CHECK</code> là một
+luồng. Hai trạng thái của <strong>cái bàn</strong> (<em>Bàn cần dọn</em>, <em>Trống</em>) không có mã trong cột
+này. Chúng được đọc ra từ chi tiết (<strong>I-003</strong>), nên sơ đồ không vẽ chúng.</p>
+<figure><div class="diagram"><img src="hinh/02-s6a-vong-doi-phien.svg" alt="S6a — Vòng đời phiên bàn"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; open : lượt gọi đầu tiên ở bàn trống
+    open --&gt; serving : đơn đầu tiên được xác nhận, việc xuống bếp
+    serving --&gt; awaiting_payment : quầy tính tổng cả phiên, ra hoá đơn
+    awaiting_payment --&gt; serving : khách gọi thêm
+    awaiting_payment --&gt; closed : đã nhận tiền hoặc cho nợ, quầy đóng phiên
+    closed --&gt; [*]
+    note right of closed
+        Ca từ chối: xem 05-vong-doi.md mục 5.6
+        Lời luật I-016 ở quality/invariants.md
+        is_closed là cột sinh từ status
+    end note
+    note left of open
+        Mã open serving awaiting_payment closed
+        Tập mã từ table_session_status_check
+        Mũi tên từ 05-vong-doi.md mục 5.3
+    end note
+</code></pre></details></figure>
+<p>Câu hỏi tự kiểm: ghép thêm một bàn trống vào phiên đang <code>serving</code> thì
+<code>table_session.status</code> đổi thành gì? Gợi ý: đọc dòng <em>ghép</em> của §5.3, rồi tìm xem dòng
+ấy ghi vào bảng nào (<code>table_session_member</code>).</p>
+<h3 id="03-vong-doi-phien-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/02-luoc-do-ban-hang.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 487–524.</p>
+<h3 id="03-vong-doi-phien-muc-3">Tự kiểm và gợi ý</h3>
+<p>Ghép bàn vào phiên serving có làm phiên đổi trạng thái không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Phiên giữ serving; dòng ghép thuộc table_session_member. Bàn cần dọn và trống không phải mã table_session.status.</p>
+</article>
+<article id="04-vong-doi-don"><div class="source"><a href="04-vong-doi-don.md">Mở bài Markdown: S6b — Vòng đời đơn</a></div>
+<h2 id="04-vong-doi-don-muc-1">S6b — Vòng đời đơn</h2>
+<p>CHECK giữ tập mã đơn, còn bảng vòng đời mới quy định cặp chuyển hợp lệ.</p>
+<p>Cách đọc này cũng áp cho <code>sales_order_status_check</code>: tập mã lấy từ migration, còn mũi
+tên lấy từ <a href="../../../product/0-ba/ban-hang/05-vong-doi.md">vòng đời nghiệp vụ §5.2</a>. Test
+<a href="../../../../db/tests/i016_status_outside_lifecycle.sql">i016_status_outside_lifecycle.sql</a>
+cho thấy database từ chối một mã <strong>ngoài tập</strong>. Với chuyển tiếp <strong>ngoài bảng</strong>, đọc lời
+luật <strong>I-016</strong> ở <a href="../../../../quality/invariants.md">bất biến</a>, rồi tra tầng bảo vệ trong
+<a href="../../../product/1-system-design/03-bao-ve-invariant.md">thiết kế hệ thống §3</a>.</p>
+<figure><div class="diagram"><img src="hinh/03-s6b-vong-doi-don.svg" alt="S6b — Vòng đời đơn"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; new : khách gửi, hoặc quầy nhập xong
+    new --&gt; pending_confirmation : kênh phải duyệt
+    new --&gt; confirmed : kênh không phải duyệt
+    pending_confirmation --&gt; confirmed : duyệt đơn
+    pending_confirmation --&gt; cancelled : từ chối đơn
+    confirmed --&gt; in_progress : nổ đơn thành việc của từng trạm
+    confirmed --&gt; cancelled : quầy huỷ
+    in_progress --&gt; completed : mọi việc trạm đã tới tay khách
+    in_progress --&gt; delivering : đơn giao tận nơi rời quán
+    in_progress --&gt; cancelled : quầy huỷ
+    delivering --&gt; completed : giao xong và thu tiền
+    completed --&gt; cancelled : quầy huỷ đơn đã xong
+    completed --&gt; [*]
+    cancelled --&gt; [*]
+    note right of pending_confirmation
+        Kênh nào phải duyệt là dữ kiện quán
+        Xem shop-facts.md mục 6.2, bài này không chép
+    end note
+    note left of new
+        Tập mã từ sales_order_status_check
+        Mũi tên từ 05-vong-doi.md mục 5.2
+    end note
+</code></pre></details></figure>
+<p>Câu hỏi tự kiểm: vì sao có mũi tên <code>completed → cancelled</code> mà không có <code>cancelled → confirmed</code>? Gợi ý: đọc phần <em>Why</em> của <strong>I-016</strong> trong
+<a href="../../../../quality/invariants.md">quality/invariants.md</a> và xem lịch sử bảng §5.2 đã thêm
+dòng nào, khi nào.</p>
+<h3 id="04-vong-doi-don-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/02-luoc-do-ban-hang.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 525–564.</p>
+<h3 id="04-vong-doi-don-muc-3">Tự kiểm và gợi ý</h3>
+<p>Vì sao có completed sang cancelled mà không có chiều từ cancelled sang confirmed?</p>
+<p><strong>Gợi ý trả lời.</strong> Bảng vòng đời cho quầy hủy đơn đã xong và không cho phục hồi đơn hủy bằng chuyển ngược. Tập mã hợp lệ không tự tạo quyền chuyển.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-07-ranh-gioi-va-quy-uoc/index.html">← Bước 7: Ranh giới, quy ước và DBMS</a><a href="../buoc-09-menu-va-ban-chup/index.html">Bước 9: Menu và bản chụp trên đơn →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

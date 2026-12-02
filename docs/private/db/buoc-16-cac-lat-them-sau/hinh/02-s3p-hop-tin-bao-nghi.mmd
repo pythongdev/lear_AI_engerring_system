@@ -1,0 +1,37 @@
+erDiagram
+    station_message {
+        bigint id PK
+        bigint sender_person_id FK
+        bigint recipient_person_id FK
+        text work_code
+        text body
+        bigint dining_table_id FK
+        bigint reply_to_message_id FK
+        text submission_code UK
+        timestamptz created_at
+    }
+    leave_notice {
+        bigint id PK
+        bigint person_id FK
+        date leave_date
+        text submission_code
+        timestamptz created_at
+        timestamptz acknowledged_at
+        bigint acknowledged_by_person_id FK
+        timestamptz cancelled_at
+        bigint cancelled_by_person_id FK
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    dining_table {
+        bigint id PK
+    }
+    person ||..o{ station_message : "sender_person_id"
+    person o|..o{ station_message : "recipient_person_id"
+    dining_table o|..o{ station_message : "dining_table_id"
+    station_message o|..o{ station_message : "reply_to_message_id"
+    person ||..o{ leave_notice : "person_id"
+    person o|..o{ leave_notice : "acknowledged_by_person_id"
+    person o|..o{ leave_notice : "cancelled_by_person_id"

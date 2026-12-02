@@ -1,0 +1,25 @@
+erDiagram
+    order_intake_pause {
+        bigint id PK
+        timestamptz started_at
+        bigint started_by_person_id FK
+        timestamptz ended_at
+        bigint ended_by_person_id FK
+        timestamptz created_at
+    }
+    shop_blind_spell {
+        bigint id PK
+        timestamptz started_at
+        bigint declared_by_person_id FK
+        timestamptz ended_at
+        bigint ended_by_person_id FK
+        timestamptz created_at
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person ||..o{ order_intake_pause : "started_by_person_id"
+    person o|..o{ order_intake_pause : "ended_by_person_id"
+    person o|..o{ shop_blind_spell : "declared_by_person_id"
+    person o|..o{ shop_blind_spell : "ended_by_person_id"

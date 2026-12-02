@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph work["Việc và đào tạo"]
+        task["assigned_task"] --> mark["assigned_task_mark"]
+        task --> guide["assigned_task_guide"]
+        person["person"] -->|"Người nhận hoặc người ghi"| task
+        person --> training["training_record"]
+    end
+    subgraph access["Tài khoản và ca quầy"]
+        account["account"] -->|"Có thể gắn theo điều kiện"| person
+        account --> session["login_session"]
+        session -->|"Có thể gắn"| duty["counter_duty"]
+    end
+    subgraph menu["Cấu tạo combo"]
+        combo["menu_combo"] --> item["menu_combo_item"]
+        item --> dish["menu_item"]
+    end

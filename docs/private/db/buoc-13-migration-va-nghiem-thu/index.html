@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Migration và nghiệm thu cả lược đồ · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 13"><div class="brand">Học database · Bước 13</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-duong-lui">P2-09 — Đường tới và đường lùi</a></li><li><a href="#02-dong-thoi-gian">S7 — Thứ tự các file migration</a></li><li><a href="#03-dirty-va-dung-lai">S9 — Xử lý dirty và dựng lại</a></li><li><a href="#04-du-lieu-moi">P2-10 — Dữ liệu mồi từ nguồn</a></li><li><a href="#05-doi-chieu">P2-11 — Query phải từng biết báo lỗi</a></li><li><a href="#06-dien-buoi-ban">P2-13 — Diễn và đọc lại</a></li><li><a href="#07-ra-ranh-gioi">P2-14 — Rà đầu ra và đường trỏ</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 13</div><h1>Migration và nghiệm thu cả lược đồ</h1><p>Làm sao dựng, lùi và chứng minh các lát chạy cùng nhau?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 13 — Migration và nghiệm thu cả lược đồ</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Làm sao dựng, lùi và chứng minh các lát chạy cùng nhau?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Một bảng riêng đúng chưa chứng minh cả buổi bán ghi và đọc lại được. Cần nối migration, mồi, đối chiếu và scenario thành chuỗi bằng chứng. Rà ranh giới và đường trỏ giúp pha sau dùng đúng đầu ra.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 13: Migration và nghiệm thu cả lược đồ"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    slices[&quot;Năm lát lõi&quot;] --&gt; migration[&quot;P2-09&lt;br/&gt;Migration và kiểm đường lùi&quot;]
+    core[&quot;Bán hàng lõi và menu&quot;] --&gt; seed[&quot;P2-10&lt;br/&gt;Mồi đọc từ nguồn quán&quot;]
+    slices --&gt; reconcile[&quot;P2-11&lt;br/&gt;Query và proof lỗi cài&quot;]
+    seed --&gt; reconcile
+    migration --&gt; scenario[&quot;P2-13&lt;br/&gt;Scenario COMMIT rồi đọc ở kết nối khác&quot;]
+    seed --&gt; scenario
+    reconcile --&gt; scenario
+    scenario --&gt; gate[&quot;Chấm cổng bằng output thật&quot;]
+    gate --&gt; boundary[&quot;P2-14&lt;br/&gt;Rà ranh giới và đường trỏ&quot;]
+</code></pre></details></figure>
+<p>Các lát cung cấp nền cho kiểm migration và đối chiếu; mồi đọc từ nguồn quán. Scenario ghi rồi đọc lại ở kết nối khác trước khi chấm cổng và rà đường trỏ.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-duong-lui">P2-09 — Đường tới và đường lùi</a>: Đường lùi chỉ gỡ chỗ còn đủ điều kiện; dirty không mô tả schema thực tế. <a href="#02-dong-thoi-gian">S7 — Thứ tự các file migration</a>: Mốc số đầu tên file quyết định thứ tự áp, còn nhóm trong hình chỉ giúp đọc.</p>
+</li>
+<li>
+<p><a href="#03-dirty-va-dung-lai">S9 — Xử lý dirty và dựng lại</a>: Đọc lỗi và schema thật trước khi chỉnh dấu migration rồi chọn lệnh tiếp theo.</p>
+</li>
+<li>
+<p><a href="#04-du-lieu-moi">P2-10 — Dữ liệu mồi từ nguồn</a>: Dữ liệu mồi đọc owner lúc chạy để không tạo một bản dữ kiện riêng.</p>
+</li>
+<li>
+<p><a href="#05-doi-chieu">P2-11 — Query phải từng biết báo lỗi</a>: Đối chiếu tìm tập sai; proof chứng minh đúng query biết phát hiện lỗi cài.</p>
+</li>
+<li>
+<p><a href="#06-dien-buoi-ban">P2-13 — Diễn và đọc lại</a>: Scenario ghi qua nhiều giao dịch rồi đọc ở kết nối khác để chấm yêu cầu.</p>
+</li>
+<li>
+<p><a href="#07-ra-ranh-gioi">P2-14 — Rà đầu ra và đường trỏ</a>: Đầu ra phải dẫn người đọc tới đúng owner và không quyết hộ pha sau.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-duong-lui">P2-09 — Đường tới và đường lùi</a></li>
+<li><a href="#02-dong-thoi-gian">S7 — Thứ tự các file migration</a></li>
+<li><a href="#03-dirty-va-dung-lai">S9 — Xử lý dirty và dựng lại</a></li>
+<li><a href="#04-du-lieu-moi">P2-10 — Dữ liệu mồi từ nguồn</a></li>
+<li><a href="#05-doi-chieu">P2-11 — Query phải từng biết báo lỗi</a></li>
+<li><a href="#06-dien-buoi-ban">P2-13 — Diễn và đọc lại</a></li>
+<li><a href="#07-ra-ranh-gioi">P2-14 — Rà đầu ra và đường trỏ</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-12-nguoi-thoi-diem-va-vet/00-tong-quan.md">Bước trước: Người, thời điểm và vết sửa</a> · <a href="../buoc-14-quan-tri-so-ngay/00-tong-quan.md">Bước sau: Quản trị: sổ lượng, người và khoản chi</a>.</p>
+</article>
+<article id="01-duong-lui"><div class="source"><a href="01-duong-lui.md">Mở bài Markdown: P2-09 — Đường tới và đường lùi</a></div>
+<h2 id="01-duong-lui-muc-1">P2-09 — Đường tới và đường lùi</h2>
+<p>Đường lùi chỉ gỡ chỗ còn đủ điều kiện; dirty không mô tả schema thực tế.</p>
+<p><strong>Cần đạt.</strong> Dựng được từ đầu, lùi đúng một bước khi điều kiện cho phép, và biết xử lý
+dấu lỗi mà không đoán trạng thái schema.</p>
+<p><strong>Đầu vào.</strong> Cả năm lát P2-04 đến P2-08, công cụ và khuôn tên <strong>QC-05</strong>.</p>
+<p><strong>Đầu ra.</strong> <a href="../../../product/2-db/07-thu-tu-migration.md">07-thu-tu-migration.md</a>, các cặp
+file trong <a href="../../../../db/migrations/">db/migrations/</a> và
+<a href="../../../../scripts/check-schema-names.sh">check-schema-names.sh</a>. Quyết định đường lùi là
+<strong>ADR-065</strong> trong <a href="../../../decisions.md">sổ quyết định</a>.</p>
+<p><strong>Thứ tự.</strong> Phải thấy các liên kết thật mới biết gỡ đối tượng nào trước. Trước khi đưa
+dữ liệu mồi vào để thử, cần phân biệt lỗi chạy migration với việc cố gỡ một chỗ đã giữ
+dữ liệu.</p>
+<p><strong>Ví dụ thật.</strong>
+<a href="../../../../db/migrations/20261103120000_hop_tin.down.sql">20261103120000_hop_tin.down.sql</a>
+lấy khóa bảng, kiểm <code>station_message</code> còn dòng không, rồi mới gỡ trigger và bảng. Đây là
+một ví dụ bổ sung sau pha đầu, dùng lại khuôn P2-09.</p>
+<p><strong>Nếu làm sai.</strong> Một <code>down</code> không kiểm dữ liệu có thể gỡ luôn lịch sử. Một lệnh <code>force</code>
+đoán số có thể làm công cụ tin rằng schema ở phiên bản khác với thực tế; <code>force</code> chỉ sửa
+dấu phiên bản, không chạy bù SQL.</p>
+<h3 id="01-duong-lui-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/07-thu-tu-migration.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1204–1231.</p>
+<h3 id="01-duong-lui-muc-3">Tự kiểm và gợi ý</h3>
+<p>Sau một <code>down</code> bị khóa chặn, schema còn ở bước nào, và vì sao không được lấy số <code>version</code> đang kèm <code>dirty</code> làm đáp án mặc định?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Với ví dụ trong bài, schema vẫn sau bước vừa định gỡ; phải kiểm thực tế trước khi sửa dấu phiên bản.</p>
+</article>
+<article id="02-dong-thoi-gian"><div class="source"><a href="02-dong-thoi-gian.md">Mở bài Markdown: S7 — Thứ tự các file migration</a></div>
+<h2 id="02-dong-thoi-gian-muc-1">S7 — Thứ tự các file migration</h2>
+<p>Mốc số đầu tên file quyết định thứ tự áp, còn nhóm trong hình chỉ giúp đọc.</p>
+<p>Mỗi tên dưới là một file <code>up</code> thật trong <a href="../../../../db/migrations/">db/migrations/</a>, và
+có file <code>down</code> cùng thân tên. Các nhóm chỉ giúp đọc; thứ tự áp vẫn là mốc số ở đầu tên
+file, theo <a href="../../../product/2-db/07-thu-tu-migration.md">sổ migration §1</a>. Dãy này là ảnh
+chụp ngày biên soạn, không thay sổ migration khi thêm bước mới.</p>
+<figure><div class="diagram"><img src="hinh/01-s7-dong-thoi-gian.svg" alt="S7 — Thứ tự các file migration"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">timeline
+    title S7 - Các file up theo thứ tự áp
+    section Lõi và năm lát đầu
+        20260927 : 20260927120000_ban_hang_loi.up.sql
+        20260927 : 20260927140000_menu_gia.up.sql
+        20260928 : 20260928090000_lien_he_don_mang_di.up.sql
+        20260928 : 20260928100000_dau_lan_gui.up.sql
+        20260928 : 20260928110000_ma_qr_ban.up.sql
+        20260928 : 20260928120000_duong_tien.up.sql
+        20260928 : 20260928130000_san_xuat_theo_me.up.sql
+        20260928 : 20260928140000_nguoi_va_vet.up.sql
+    section Admin đầu và phần bổ sung tháng 10
+        20260930 : 20260930100000_so_nguyen_lieu.up.sql
+        20260930 : 20260930110000_cham_cong.up.sql
+        20260930 : 20260930120000_khoan_cua_nguoi.up.sql
+        20261001 : 20261001120000_tra_no_dan.up.sql
+        20261001 : 20261001130000_banh_lam_sai.up.sql
+        20261001 : 20261001140000_khoang_chan_tao_don.up.sql
+        20261001 : 20261001150000_dem_ket_doi_soat.up.sql
+    section Siết vết và đường tiền
+        20261005 : 20261005120000_khoa_so_dem_ngay_da_ky.up.sql
+        20261005 : 20261005130000_vet_them_dong_con.up.sql
+        20261006 : 20261006120000_ten_loi_tu_choi_trigger.up.sql
+        20261009 : 20261009140000_no_don_le_va_doi_soat.up.sql
+        20261010 : 20261010120000_vet_che_do_nghiem.up.sql
+        20261011 : 20261011120000_mac_dinh_lua_chon.up.sql
+        20261012 : 20261012120000_mo_lai_so_dem.up.sql
+        20261013 : 20261013120000_giam_gia_ca_don.up.sql
+    section Admin lượt hai và bán combo
+        20261014 : 20261014140000_giao_viec.up.sql
+        20261014 : 20261014150000_dao_tao.up.sql
+        20261014 : 20261014160000_danh_muc_combo.up.sql
+        20261014 : 20261014170000_tai_khoan.up.sql
+        20261014 : 20261014180000_khoan_chi.up.sql
+        20261015 : 20261015120000_ban_combo.up.sql
+        20261015 : 20261015130000_ti_le_nhac_nguyen_lieu.up.sql
+    section Số khai và khoản con
+        20261018 : 20261018120000_so_toi_thieu.up.sql
+        20261019 : 20261019120000_so_nguoi_dang_lam.up.sql
+        20261019 : 20261019130000_huy_cham_cong_nghiem.up.sql
+        20261019 : 20261019140000_an_lua_chon.up.sql
+        20261022 : 20261022120000_huy_viec_khi_dong_phien.up.sql
+        20261024 : 20261024120000_han_giao_viec.up.sql
+        20261024 : 20261024140000_khoan_chi_chi_tiet.up.sql
+    section Khách và hộp tin
+        20261027 : 20261027120000_tai_khoan_khach.up.sql
+        20261028 : 20261028090000_vet_cua_khach.up.sql
+        20261028 : 20261028120000_khach_google.up.sql
+        20261029 : 20261029120000_xac_nhan_gmail.up.sql
+        20261103 : 20261103120000_hop_tin.up.sql
+        20261104 : 20261104120000_bao_nghi.up.sql
+        20261104 : 20261104180000_so_goi_model.up.sql
+    section Siết đọc ghi và các lát mới
+        20261117 : 20261117120000_chi_muc_duong_doc.up.sql
+        20261119 : 20261119100000_anh_san_pham.up.sql
+        20261120 : 20261120100000_khoa_sua_dong_don.up.sql
+        20261120 : 20261120110000_ngay_ban_khop_moc.up.sql
+        20261121 : 20261121090000_yeu_thich.up.sql
+        20261122 : 20261122120000_gop_kho_khoan_chi.up.sql
+        20261123 : 20261123120000_khoa_ngay_so_dem.up.sql
+        20261124 : 20261124100000_combo_cap_nhat.up.sql
+        20261124 : 20261124110000_anh_combo.up.sql
+</code></pre></details></figure>
+<h3 id="02-dong-thoi-gian-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/07-thu-tu-migration.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1232–1304.</p>
+<h3 id="02-dong-thoi-gian-muc-3">Tự kiểm và gợi ý</h3>
+<p>Có thể dùng S1 thay lịch áp migration không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. S1 nói phụ thuộc công việc; S7 và sổ migration nói thứ tự file SQL. Bản danh sách trong bài là ảnh chụp tại nền nguồn.</p>
+</article>
+<article id="03-dirty-va-dung-lai"><div class="source"><a href="03-dirty-va-dung-lai.md">Mở bài Markdown: S9 — Xử lý dirty và dựng lại</a></div>
+<h2 id="03-dirty-va-dung-lai-muc-1">S9 — Xử lý dirty và dựng lại</h2>
+<p>Đọc lỗi và schema thật trước khi chỉnh dấu migration rồi chọn lệnh tiếp theo.</p>
+<figure><div class="diagram"><img src="hinh/02-s9-dirty-va-dung-lai.svg" alt="S9 — Xử lý dirty và dựng lại"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    before[&quot;Schema trước bước mới&quot;]
+    up[&quot;Chạy up trong giao dịch&lt;br/&gt;db/migrations/20261103120000_hop_tin.up.sql&quot;]
+    after[&quot;Schema sau bước mới&quot;]
+    down[&quot;Chạy down&lt;br/&gt;db/migrations/20261103120000_hop_tin.down.sql&lt;br/&gt;LOCK TABLE rồi kiểm dữ liệu&quot;]
+    empty[&quot;station_message rỗng&quot;]
+    occupied[&quot;station_message còn dòng&quot;]
+    removed[&quot;Gỡ trigger và bảng&lt;br/&gt;Trở về schema trước bước&quot;]
+    dirty_up[&quot;Up lỗi&lt;br/&gt;Giao dịch hủy, schema vẫn trước bước&lt;br/&gt;Dấu dirty ở bước định chạy&quot;]
+    dirty_down[&quot;Down bị từ chối&lt;br/&gt;Schema vẫn sau bước&lt;br/&gt;Dấu dirty ở số bước dưới&quot;]
+    inspect[&quot;Đọc lỗi và kiểm schema thực tế&lt;br/&gt;docs/product/2-db/07-thu-tu-migration.md mục 3&quot;]
+    force[&quot;force về phiên bản schema thực sự đang đứng&lt;br/&gt;Kiểm version sạch rồi mới chạy tiếp&quot;]
+    retry[&quot;Sau khi xử lý nguyên nhân&lt;br/&gt;Chạy lại lệnh phù hợp với schema hiện tại&quot;]
+    new_forward[&quot;Muốn đổi chỗ đã có dữ liệu&lt;br/&gt;Thiết kế migration mới đi tới&quot;]
+    lab[&quot;Database kiểm riêng từ số không&lt;br/&gt;scripts/db-check.sh&quot;]
+    roundtrip[&quot;Xuôi từng bước, chụp schema&lt;br/&gt;Lùi từng bước và so ảnh chụp&lt;br/&gt;Xuôi lại cả dãy&quot;]
+    seed[&quot;Nạp mồi, thử khóa chặn&lt;br/&gt;Gỡ dirty đúng bước, xuôi lại và so schema&quot;]
+    before --&gt; up
+    up --&gt; after
+    up --&gt; dirty_up
+    after --&gt; down
+    down --&gt; empty
+    down --&gt; occupied
+    empty --&gt; removed
+    occupied --&gt; dirty_down
+    dirty_up --&gt; inspect
+    dirty_down --&gt; inspect
+    inspect --&gt; force
+    force --&gt; retry
+    after --&gt; new_forward
+    removed --&gt; up
+    lab --&gt; roundtrip
+    roundtrip --&gt; seed
+    dirty_down -.-&gt; new_forward
+</code></pre></details></figure>
+<p>Trong <a href="../buoc-13-migration-va-nghiem-thu/03-dirty-va-dung-lai.md">S9</a>, nhánh migration mới dành cho thay đổi cần giữ dữ liệu. Sau khi sửa nguyên nhân
+và gỡ dấu lỗi đúng phiên bản, quy trình nguồn cho phép chạy lại lệnh phù hợp với trạng
+thái thực tế. Không dùng sơ đồ làm một lệnh <code>force</code> chung cho mọi lỗi. Dựng lại schema
+từ số không không chứng minh đã khôi phục dữ liệu bán hàng; ranh giới ấy được nói rõ
+trong <a href="../../../product/2-db/07-thu-tu-migration.md">sổ migration §5</a>.</p>
+<h3 id="03-dirty-va-dung-lai-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/07-thu-tu-migration.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1305–1349.</p>
+<h3 id="03-dirty-va-dung-lai-muc-3">Tự kiểm và gợi ý</h3>
+<p>Dựng lại schema từ số không có chứng minh khôi phục được dữ liệu bán hàng không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Đây là bằng chứng về lược đồ và đường lùi, không phải khôi phục dữ liệu bán hàng.</p>
+</article>
+<article id="04-du-lieu-moi"><div class="source"><a href="04-du-lieu-moi.md">Mở bài Markdown: P2-10 — Dữ liệu mồi từ nguồn</a></div>
+<h2 id="04-du-lieu-moi-muc-1">P2-10 — Dữ liệu mồi từ nguồn</h2>
+<p>Dữ liệu mồi đọc owner lúc chạy để không tạo một bản dữ kiện riêng.</p>
+<p><strong>Cần đạt.</strong> Có dữ liệu khởi đầu để thử cấu trúc và các ca giá bằng đúng nguồn của quán,
+không tạo bảng giá thứ hai trong tài liệu học hay SQL viết tay.</p>
+<p><strong>Đầu vào.</strong> P2-04, P2-05 và các mục dữ kiện mà <a href="../../../../master_plan/DB_master_plan_banh_cuon_ba_thanh.md">kế
+hoạch</a> chỉ tới.</p>
+<p><strong>Đầu ra.</strong> <a href="../../../product/2-db/08-du-lieu-moi.md">08-du-lieu-moi.md</a>,
+<a href="../../../../db/seed/seed.pl">seed.pl</a> và
+<a href="../../../../db/seed/ma-qr-so-ban.sql">ma-qr-so-ban.sql</a>.</p>
+<p><strong>Thứ tự.</strong> Danh mục và cấu trúc bản chụp phải có trước khi thử các ca giá. Dữ liệu mồi
+chuẩn còn làm nền cho bộ đối chiếu và scenario.</p>
+<p><strong>Ví dụ thật.</strong> <code>seed.pl</code> đọc nguồn lúc chạy; file tài liệu mồi giải thích cách so danh
+mục và các ca giá với owner. Bộ kiểm dùng <a href="../../../../scripts/db-check.sh">db-check.sh</a> để
+dựng và chấm trên database riêng. Bài này không chép một giá hay danh mục giá nào từ kết
+quả đó.</p>
+<p><strong>Nếu làm sai.</strong> Test có thể xanh với một menu do người viết test tự đặt ra, trong khi
+schema không biểu diễn đủ menu mà dự án thực sự dùng.</p>
+<h3 id="04-du-lieu-moi-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/08-du-lieu-moi.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1350–1375.</p>
+<h3 id="04-du-lieu-moi-muc-3">Tự kiểm và gợi ý</h3>
+<p>Nếu owner đổi dữ kiện, phép kiểm nào sẽ buộc dữ liệu mồi đọc lại nguồn, thay vì giữ một bản sao cũ trong file khác?</p>
+<p><strong>Gợi ý trả lời.</strong> seed.pl đọc shop-facts.md lúc chạy; bộ kiểm so danh mục và các ca với owner trên database riêng.</p>
+</article>
+<article id="05-doi-chieu"><div class="source"><a href="05-doi-chieu.md">Mở bài Markdown: P2-11 — Query phải từng biết báo lỗi</a></div>
+<h2 id="05-doi-chieu-muc-1">P2-11 — Query phải từng biết báo lỗi</h2>
+<p>Đối chiếu tìm tập sai; proof chứng minh đúng query biết phát hiện lỗi cài.</p>
+<p><strong>Cần đạt.</strong> Phát hiện dữ liệu sai đã tồn tại và chứng minh bộ phát hiện thực sự biết
+báo lỗi.</p>
+<p><strong>Đầu vào.</strong> Năm lát P2-04 đến P2-08, dữ liệu mồi P2-10, các tập đối chiếu của pha 1 và
+phép kiểm quy ước từ P2-03.</p>
+<p><strong>Đầu ra.</strong> <a href="../../../product/2-db/09-doi-chieu-bat-bien.md">09-doi-chieu-bat-bien.md</a>,
+<a href="../../../../db/reconcile/">db/reconcile/</a>,
+<a href="../../../../db/reconcile/proof/">db/reconcile/proof/</a> và
+<a href="../../../../scripts/reconcile.sh">reconcile.sh</a>.</p>
+<p><strong>Thứ tự.</strong> Query cần chỗ cất thật để đọc; proof cần dữ liệu đúng làm nền rồi làm sai có
+chủ đích. Nếu chỉ chạy query trên các bảng rỗng, đáp án rỗng có thể không chứng minh
+điều gì.</p>
+<p><strong>Ví dụ thật.</strong> <a href="../buoc-12-nguoi-thoi-diem-va-vet/03-cac-lop-kiem-vet.md">S2</a> nối <a href="../../../../db/reconcile/proof/i018_1.sql">i018_1.sql</a> với
+<a href="../../../../db/reconcile/i018.sql">i018.sql</a>. Mỗi file bất biến có thể chứa nhiều khối <code>-- @@</code>, một khối cho một tập; nhóm <code>QD</code> được kiểm riêng. Header script mô tả phép so danh
+sách mã và xử lý mục chưa có câu hợp lệ.</p>
+<p><strong>Nếu làm sai.</strong> Đếm số query thay vì so mã có thể để hai mã trùng che mất một mã bị
+thiếu. Một câu luôn trả rỗng có thể nhận dấu xanh mãi dù không đọc đúng dữ liệu.</p>
+<h3 id="05-doi-chieu-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/09-doi-chieu-bat-bien.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1376–1404.</p>
+<h3 id="05-doi-chieu-muc-3">Tự kiểm và gợi ý</h3>
+<p>Lỗi cài của bạn làm đúng tập dự kiến báo lỗi không? Phạm vi chưa đối chiếu được đã được ghi trong owner, hay đang im lặng bỏ qua?</p>
+<p><strong>Gợi ý trả lời.</strong> Proof phải làm đúng tập dự kiến báo lỗi; so danh sách mã để mã trùng không che mã thiếu. Phần chưa đối chiếu được phải có ghi nhận trong file 09, không tự im lặng bỏ qua.</p>
+</article>
+<article id="06-dien-buoi-ban"><div class="source"><a href="06-dien-buoi-ban.md">Mở bài Markdown: P2-13 — Diễn và đọc lại</a></div>
+<h2 id="06-dien-buoi-ban-muc-1">P2-13 — Diễn và đọc lại</h2>
+<p>Scenario ghi qua nhiều giao dịch rồi đọc ở kết nối khác để chấm yêu cầu.</p>
+<p><strong>Cần đạt.</strong> Chứng minh các lát ghép được thành chuỗi ghi và đọc, rồi chấm ngược từng
+yêu cầu thay vì chỉ đếm bảng đã tạo.</p>
+<p><strong>Đầu vào.</strong> P2-03 đến P2-12 theo cột phụ thuộc của kế hoạch, cùng scenario nghiệm thu
+được file cổng dẫn về owner.</p>
+<p><strong>Đầu ra.</strong>
+<a href="../../../product/2-db/11-cong-chat-luong-pha-2.md">11-cong-chat-luong-pha-2.md</a> và
+<a href="../../../../db/scenario/">db/scenario/</a>. Nơi quy định các ô cổng là <a href="../../../../master_plan/DB_master_plan_banh_cuon_ba_thanh.md">kế hoạch pha 2
+§9</a>; nơi giữ bằng chứng và ký
+là file cổng, không tick thêm một bản trong bài này.</p>
+<p><strong>Thứ tự.</strong> Cần có ràng buộc, migration, dữ liệu mồi và bộ đối chiếu để kiểm cả quá
+trình. Cổng là lúc tìm chỗ hở; không lặng lẽ thiết kế bù để biến lần chấm thành dấu
+xanh.</p>
+<p><strong>Ví dụ thật.</strong> Ba file <a href="../../../../db/scenario/s1_qr_tai_ban.sql">s1_qr_tai_ban.sql</a>,
+<a href="../../../../db/scenario/s2_ba_don_mang_di.sql">s2_ba_don_mang_di.sql</a>,
+<a href="../../../../db/scenario/s3_doi_gia_giua_buoi.sql">s3_doi_gia_giua_buoi.sql</a> được đọc lại
+qua <a href="../../../../db/scenario/doc_lai.sql">doc_lai.sql</a>, rồi
+<a href="../../../../db/scenario/yc.sql">yc.sql</a> chấm yêu cầu. Header bộ kiểm nói rõ các bước
+scenario được <code>COMMIT</code>, và phần đọc lại ở kết nối khác.</p>
+<p><strong>Nếu làm sai.</strong> Test từng bảng có thể đúng mà chuỗi thao tác vẫn không ghi đủ dữ liệu
+để đóng một lần bán hoặc đọc lại từ phiên kết nối mới.</p>
+<p>Các ô §9 kiểm những nhóm bằng chứng sau: phủ mã bất biến; query biết kêu; ràng buộc tầng
+1 có lời từ chối; yêu cầu dữ liệu có hai câu trả lời; đường lùi chạy thật; dữ liệu mồi
+khớp nguồn; scenario đi hết; mốc tính tiền có nguồn; ranh giới pha; câu nghiệp vụ không
+bị đoán thay; phần nợ pha 1 được xử lý; các owner và mục lục có đường trỏ đúng. Đây là
+cách đọc danh sách cổng, không phải một lần ký mới. Ngay cả khi có đủ bằng chứng, chuyển
+pha vẫn cần người có quyền ký theo <a href="../../../product/2-db/11-cong-chat-luong-pha-2.md">file cổng
+§7</a>.</p>
+<h3 id="06-dien-buoi-ban-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/11-cong-chat-luong-pha-2.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1405–1443.</p>
+<h3 id="06-dien-buoi-ban-muc-3">Tự kiểm và gợi ý</h3>
+<p>Mỗi kết quả trong cổng là output chạy thật nào? Có chỗ nào đang lấy sự tồn tại của file test làm bằng chứng test đã chạy không?</p>
+<p><strong>Gợi ý trả lời.</strong> File tồn tại chưa chứng minh đã chạy. Khi đủ bằng chứng vẫn cần người có quyền ký theo file cổng.</p>
+</article>
+<article id="07-ra-ranh-gioi"><div class="source"><a href="07-ra-ranh-gioi.md">Mở bài Markdown: P2-14 — Rà đầu ra và đường trỏ</a></div>
+<h2 id="07-ra-ranh-gioi-muc-1">P2-14 — Rà đầu ra và đường trỏ</h2>
+<p>Đầu ra phải dẫn người đọc tới đúng owner và không quyết hộ pha sau.</p>
+<p><strong>Cần đạt.</strong> Đảm bảo đầu ra pha 2 được pha sau đọc đúng vai và tìm được đúng nguồn.</p>
+<p><strong>Đầu vào.</strong> P2-13 và toàn bộ đầu ra của pha 2.</p>
+<p><strong>Đầu ra.</strong> Biên bản rà trong <a href="../../../product/2-db/11-cong-chat-luong-pha-2.md">file cổng pha
+2</a>, cùng các pointer được đối chiếu với
+<a href="../../../product/00-index.md">mục lục sản phẩm</a>. Công cụ hỗ trợ là
+<a href="../../../../scripts/check-phase-boundary.sh">check-phase-boundary.sh</a>.</p>
+<p><strong>Thứ tự.</strong> Từng lát có thể đúng riêng nhưng một câu cũ ở pha 1 vẫn trỏ tới đề xuất lịch
+sử, hoặc một đoạn pha 2 tự nhận quyền thiết kế cửa gọi. Rà sau khi các lát đã ghép mới
+thấy các lệch ấy.</p>
+<p><strong>Ví dụ thật.</strong> <a href="../../../../master_plan/DB_master_plan_banh_cuon_ba_thanh.md">Kế hoạch
+P2-14</a> đòi đặt lệnh chưa lọc
+cạnh lệnh đã lọc. Mục đích là phân biệt một tập kết quả rỗng thật với bộ lọc sai khiến
+dữ liệu biến mất.</p>
+<p><strong>Nếu làm sai.</strong> Người viết backend có thể lấy một câu ngoài quyền của pha 2 làm hợp
+đồng đã chốt; người đọc mới có thể mở nhầm bản không sở hữu schema.</p>
+<h3 id="07-ra-ranh-gioi-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/11-cong-chat-luong-pha-2.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1444–1469.</p>
+<h3 id="07-ra-ranh-gioi-muc-3">Tự kiểm và gợi ý</h3>
+<p>Một người chưa đọc cuộc thảo luận có tìm tới migration đang thắng và đúng owner của luật chỉ bằng các link trong tài liệu không?</p>
+<p><strong>Gợi ý trả lời.</strong> Các link phải dẫn tới migration sở hữu schema và đúng owner của luật. Khi rà, đặt kết quả chưa lọc cạnh kết quả đã lọc để phân biệt tập rỗng thật với bộ lọc sai làm dữ liệu biến mất.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-12-nguoi-thoi-diem-va-vet/index.html">← Bước 12: Người, thời điểm và vết sửa</a><a href="../buoc-14-quan-tri-so-ngay/index.html">Bước 14: Quản trị: sổ lượng, người và khoản chi →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

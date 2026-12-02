@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant W as Cửa ghi trong ứng dụng
+    participant D as PostgreSQL
+    participant K as Bộ kiểm ràng buộc của giao dịch
+    W->>D: BEGIN
+    W->>D: Khai shop.actor_person_id và shop.revision_reason khi đường ghi cần
+    W->>D: INSERT INTO sales_order và nhận id
+    D->>K: Kiểm NOT NULL, CHECK và khóa ngoại không hoãn
+    W->>D: INSERT INTO order_line với component_count và giá đã chụp
+    D->>K: Xếp order_line_last_component_fkey để kiểm cuối giao dịch
+    loop Từng vị trí của bản chụp thành phần
+        W->>D: INSERT INTO order_line_component
+        D->>K: Xếp order_line_component_line_fkey và order_line_component_previous_position_fkey
+    end
+    opt Có lựa chọn trên dòng món
+        W->>D: INSERT INTO order_line_option với tên và phụ thu đã chụp
+    end
+    Note over D,K: DEFERRABLE INITIALLY DEFERRED được kiểm khi COMMIT nếu chưa yêu cầu kiểm sớm
+    Note over D,K: db/migrations/20260927140000_menu_gia.up.sql
+    alt Đã ghi đủ chuỗi và mọi ràng buộc đều hợp lệ
+        W->>D: COMMIT
+        D->>K: Kiểm các khóa ngoại hoãn
+        K-->>D: Hợp lệ
+        D-->>W: Giao dịch được ghi nhận
+    else Thiếu vị trí cuối hoặc đứt chuỗi thành phần
+        W->>D: COMMIT
+        D->>K: Kiểm các khóa ngoại hoãn
+        K-->>D: Vi phạm khóa ngoại
+        D-->>W: COMMIT thất bại và giao dịch bị hủy
+        W->>D: ROLLBACK để kết thúc xử lý lỗi nếu giao dịch còn mở
+        Note over W,D: Không giữ lại nửa đơn đã ghi trong giao dịch lỗi
+    end

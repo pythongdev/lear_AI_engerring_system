@@ -1,0 +1,8 @@
+flowchart TB
+    owner["shop_owner"] --> migration["Chạy migration"]
+    migration --> shop["banhcuon · schema shop<br/>Các bảng nghiệp vụ"]
+    migration --> version["public.schema_migrations<br/>version và dirty"]
+    backend["Backend"] --> app["shop_app"]
+    app -->|"Đọc, thêm, sửa"| shop
+    test["Bộ kiểm database"] --> separate["Database kiểm riêng"]
+    shop -.-> groups["Chọn nhóm theo câu hỏi:<br/>bàn, menu, tiền, bếp, người"]

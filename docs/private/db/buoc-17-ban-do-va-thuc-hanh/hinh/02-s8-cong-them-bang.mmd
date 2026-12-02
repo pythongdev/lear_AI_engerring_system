@@ -1,0 +1,35 @@
+flowchart TB
+    question["Câu hỏi nghiệp vụ cần đọc lại"]
+    owner["Tìm YC, I và tầng bảo vệ ở owner"]
+    missing["Chưa có lời hoặc chưa đủ quyền quyết<br/>Gửi người quyết định, chưa dựng phần phụ thuộc"]
+    design["Thiết kế bảng, khóa, kiểu và giao dịch<br/>docs/product/2-db/01-quy-uoc-du-lieu.md<br/>docs/product/2-db/10-quy-uoc-code.md"]
+    review["Thiết kế được duyệt trong task thay đổi DB"]
+    migration["Thêm cặp up và down ở cuối dãy<br/>db/migrations/"]
+    evidence["Test đi qua và từ chối<br/>db/tests/<br/>Query và proof lỗi cài<br/>db/reconcile/<br/>db/reconcile/proof/"]
+    docs["Cập nhật file lát, sổ migration và đường trỏ<br/>docs/product/2-db/07-thu-tu-migration.md"]
+    names["scripts/check-schema-names.sh<br/>So tên bảng hai phía"]
+    dbcheck["scripts/db-check.sh<br/>Dựng riêng, lùi, test, mồi, proof và scenario"]
+    codes["scripts/reconcile.sh --codes<br/>Đối chiếu danh sách mã"]
+    reconcile["scripts/reconcile.sh<br/>Chọn đúng môi trường cần đối chiếu<br/>Query ra tập rỗng"]
+    gate["scripts/gate.sh<br/>Đọc cả PASS, NOTE và SKIP"]
+    fix["Đỏ: đọc nguyên nhân và sửa đúng owner trong scope<br/>Chạy lại phần kiểm bị tác động"]
+    handoff["Diff cùng bằng chứng để người duyệt kiểm"]
+    question --> owner
+    owner --> missing
+    owner --> design
+    design --> review
+    review --> migration
+    migration --> evidence
+    evidence --> docs
+    docs --> names
+    names --> dbcheck
+    dbcheck --> codes
+    codes --> reconcile
+    reconcile --> gate
+    gate --> handoff
+    names --> fix
+    dbcheck --> fix
+    codes --> fix
+    reconcile --> fix
+    gate --> fix
+    fix --> design

@@ -1,0 +1,33 @@
+erDiagram
+    daily_minimum {
+        bigint id PK
+        date sale_date UK
+        integer minimum_banh
+        integer minimum_workers
+        bigint person_id FK
+        timestamptz created_at
+    }
+    workers_present_declaration {
+        bigint id PK
+        date sale_date
+        integer worker_count
+        bigint person_id FK
+        timestamptz created_at
+    }
+    model_call {
+        bigint id PK
+        text provider_code
+        text model_code
+        bigint reserved_microusd
+        timestamptz created_at
+        timestamptz settled_at
+        integer input_token_count
+        integer output_token_count
+        bigint cost_microusd
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person ||..o{ daily_minimum : "person_id"
+    person ||..o{ workers_present_declaration : "person_id"

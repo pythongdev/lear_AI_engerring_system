@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Người, thời điểm và vết sửa · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 12"><div class="brand">Học database · Bước 12</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-lat-nguoi">P2-08 — Gắn người và lịch sử</a></li><li><a href="#02-er-nguoi">S3f — Người, trực quầy, sổ giấy và vết</a></li><li><a href="#03-cac-lop-kiem-vet">S2 — Kiểm vết qua nhiều lớp</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 12</div><h1>Người, thời điểm và vết sửa</h1><p>Dữ liệu nào cho biết ai làm, lúc nào và trước sửa khác sau sửa ra sao?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 12 — Người, thời điểm và vết sửa</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Dữ liệu nào cho biết ai làm, lúc nào và trước sửa khác sau sửa ra sao?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Tên người và mốc cần gắn đúng thao tác. Vết cập nhật phải cùng giao dịch với lần sửa để không kể một việc đã bị hủy. Query đối chiếu đọc được vết đã có, nên bằng chứng của nó có giới hạn.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 12: Người, thời điểm và vết sửa"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    person[&quot;person&lt;br/&gt;Người thực hiện&quot;] --&gt; update[&quot;Cập nhật trong giao dịch&quot;]
+    update --&gt; trigger[&quot;Trigger gọi record_revision_capture&quot;]
+    trigger --&gt; revision[&quot;record_revision&lt;br/&gt;Đối tượng, trước, sau, lý do, người, mốc&quot;]
+    revision --&gt; commit[&quot;COMMIT&lt;br/&gt;Giữ cập nhật và vết&quot;]
+    revision --&gt; rollback[&quot;ROLLBACK&lt;br/&gt;Hủy cập nhật và vết&quot;]
+    revision --&gt; query[&quot;Query đối chiếu&lt;br/&gt;Kiểm hình dạng vết đã có&quot;]
+    proof[&quot;Proof: làm trắng lý do của vết đã có&quot;] --&gt; query
+</code></pre></details></figure>
+<p>Trigger tạo vết trong cùng giao dịch với cập nhật. Query đọc nội dung vết đã có; proof làm trắng lý do để thử khả năng phát hiện của query.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-lat-nguoi">P2-08 — Gắn người và lịch sử</a>: Lát người và vết nối các thao tác đã có với người thực hiện và lịch sử sửa.</p>
+</li>
+<li>
+<p><a href="#02-er-nguoi">S3f — Người, trực quầy, sổ giấy và vết</a>: Người được dùng chung giữa trực quầy, khai sổ giấy và bản ghi thay đổi.</p>
+</li>
+<li>
+<p><a href="#03-cac-lop-kiem-vet">S2 — Kiểm vết qua nhiều lớp</a>: CHECK, trigger, test và proof cung cấp những bằng chứng khác nhau cho vết cập nhật.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-lat-nguoi">P2-08 — Gắn người và lịch sử</a></li>
+<li><a href="#02-er-nguoi">S3f — Người, trực quầy, sổ giấy và vết</a></li>
+<li><a href="#03-cac-lop-kiem-vet">S2 — Kiểm vết qua nhiều lớp</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-11-san-xuat-theo-me/00-tong-quan.md">Bước trước: Sản xuất theo mẻ</a> · <a href="../buoc-13-migration-va-nghiem-thu/00-tong-quan.md">Bước sau: Migration và nghiệm thu cả lược đồ</a>.</p>
+</article>
+<article id="01-lat-nguoi"><div class="source"><a href="01-lat-nguoi.md">Mở bài Markdown: P2-08 — Gắn người và lịch sử</a></div>
+<h2 id="01-lat-nguoi-muc-1">P2-08 — Gắn người và lịch sử</h2>
+<p>Lát người và vết nối các thao tác đã có với người thực hiện và lịch sử sửa.</p>
+<p><strong>Cần đạt.</strong> Để dữ liệu đọc lại được cùng người và lịch sử thay đổi, theo <strong>I-012</strong>,
+<strong>I-018</strong> ở <a href="../../../../quality/invariants.md">bất biến</a>.</p>
+<p><strong>Đầu vào.</strong> P2-03, P2-06, P2-12 và các yêu cầu về người, trực quầy, nhập bù của pha 1.
+Khi thi công, migration còn gắn người vào bảng QR và sản xuất đã có.</p>
+<p><strong>Đầu ra.</strong> <a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">06-luoc-do-nguoi-va-vet.md</a>
+và <a href="../../../../db/migrations/20260928140000_nguoi_va_vet.up.sql">migration người và vết</a>.</p>
+<p><strong>Thứ tự.</strong> Cần biết những thao tác nào được ghi ở các lát trước để gắn dấu người và
+trigger vết vào đúng nơi. Các lát admin sau đó có thể dùng lại <code>person</code> và cơ chế vết,
+thay vì dựng danh sách người thứ hai.</p>
+<p><strong>Ví dụ thật.</strong> <code>record_revision.target_table_code</code> và <code>target_row</code> chỉ đối tượng của
+vết nhưng không có khóa ngoại về dòng gốc. Lý do và phép thử vết sống độc lập có ở
+<a href="../../../../db/tests/i018_revision_before_after.sql">i018_revision_before_after.sql</a>. Đừng
+nhầm <code>target_row</code> với một khóa ngoại bị quên khai.</p>
+<p><strong>Nếu làm sai.</strong> Vết chỉ có nội dung sau sửa sẽ không dựng lại được nội dung trước. Vết
+nằm ngoài giao dịch có thể ghi rằng đã sửa dù lần sửa thực tế bị hủy.</p>
+<h3 id="01-lat-nguoi-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1090–1117.</p>
+<h3 id="01-lat-nguoi-muc-3">Tự kiểm và gợi ý</h3>
+<p>Khi hủy giao dịch, lần cập nhật và vết của nó có cùng biến mất không? Truy vấn đối chiếu thấy được những loại thiếu vết nào?</p>
+<p><strong>Gợi ý trả lời.</strong> Lần cập nhật và vết cùng bị hủy khi giao dịch bị hủy. Query đọc hình dạng vết đã tồn tại, như thiếu lý do hoặc nội dung bắt buộc; nó không tìm được mọi lần sửa vượt database mà không để lại vết.</p>
+</article>
+<article id="02-er-nguoi"><div class="source"><a href="02-er-nguoi.md">Mở bài Markdown: S3f — Người, trực quầy, sổ giấy và vết</a></div>
+<h2 id="02-er-nguoi-muc-1">S3f — Người, trực quầy, sổ giấy và vết</h2>
+<p>Người được dùng chung giữa trực quầy, khai sổ giấy và bản ghi thay đổi.</p>
+<h3 id="02-er-nguoi-muc-2">Cách đọc ví dụ</h3>
+<p>person được dùng lại trong counter_duty, paper_ledger và record_revision. Sổ giấy giữ
+ngày và số lượt khai; vết giữ ảnh trước và ảnh sau của dòng bị sửa. Hình không vẽ khóa
+ngoại từ target_row tới mọi bảng: cơ chế nhận diện đối tượng của vết khác một khóa ngoại
+thường.</p>
+<figure><div class="diagram"><img src="hinh/01-s3f-er-nguoi.svg" alt="S3f — Người, trực quầy, sổ giấy và vết"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    person {
+        bigint id PK
+        text display_name
+        boolean is_owner
+        timestamptz created_at
+    }
+    counter_duty {
+        bigint id PK
+        bigint person_id FK
+        timestamptz started_at
+        timestamptz ended_at
+        timestamptz created_at
+    }
+    paper_ledger {
+        bigint id PK
+        date sale_date UK
+        integer entry_count
+        bigint person_id FK
+        timestamptz declared_at
+        timestamptz created_at
+    }
+    record_revision {
+        bigint id PK
+        text target_table_code
+        bigint target_row
+        jsonb before_image
+        jsonb after_image
+        text reason
+        bigint person_id FK
+        timestamptz revised_at
+        timestamptz created_at
+    }
+    bill {
+        bigint id PK
+        date sale_date FK
+    }
+    person ||..o{ counter_duty : &quot;person_id&quot;
+    person ||..o{ paper_ledger : &quot;person_id&quot;
+    person o|..o{ record_revision : &quot;person_id&quot;
+</code></pre></details></figure>
+<h3 id="02-er-nguoi-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1118–1162.</p>
+<h3 id="02-er-nguoi-muc-4">Tự kiểm và gợi ý</h3>
+<p>record_revision cần giữ những nội dung nào để đọc một lần sửa?</p>
+<p><strong>Gợi ý trả lời.</strong> Đối tượng, bản trước, bản sau, lý do, người và mốc sửa; các trường hợp người được để trống phải theo ràng buộc hiện hành.</p>
+</article>
+<article id="03-cac-lop-kiem-vet"><div class="source"><a href="03-cac-lop-kiem-vet.md">Mở bài Markdown: S2 — Kiểm vết qua nhiều lớp</a></div>
+<h2 id="03-cac-lop-kiem-vet-muc-1">S2 — Kiểm vết qua nhiều lớp</h2>
+<p>CHECK, trigger, test và proof cung cấp những bằng chứng khác nhau cho vết cập nhật.</p>
+<p>Lời luật ở <a href="../../../../quality/invariants.md">I-018</a>; tầng ở <a href="../../../product/1-system-design/03-bao-ve-invariant.md">bảo vệ invariant
+§3</a>. Chọn vế vết cập nhật để thấy
+cả <code>CHECK</code>, trigger, test và proof trong một chuỗi. Không bắt một bất biến phải có mọi
+loại ràng buộc: ví dụ này dùng <code>CHECK</code> và khóa ngoại, không bịa thêm unique index.</p>
+<figure><div class="diagram"><img src="hinh/02-s2-cac-lop-kiem-vet.svg" alt="S2 — Kiểm vết qua nhiều lớp"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    rule[&quot;I-018&lt;br/&gt;quality/invariants.md&quot;]
+    layer[&quot;Tầng và tập đối chiếu&lt;br/&gt;docs/product/1-system-design/03-bao-ve-invariant.md&quot;]
+    shape[&quot;CHECK record_revision_reason_not_blank_check&lt;br/&gt;Khóa ngoại record_revision_person_fkey&lt;br/&gt;db/migrations/20260928140000_nguoi_va_vet.up.sql&quot;]
+    trigger[&quot;Trigger gọi record_revision_capture&lt;br/&gt;db/migrations/20260928140000_nguoi_va_vet.up.sql&quot;]
+    strict[&quot;Thân hàm vết ở chế độ nghiêm&lt;br/&gt;db/migrations/20261010120000_vet_che_do_nghiem.up.sql&quot;]
+    query[&quot;I-018/1 kiểm hình dạng vết đã có&lt;br/&gt;db/reconcile/i018.sql&quot;]
+    proof[&quot;Gỡ CHECK lý do rồi cài lý do trắng&lt;br/&gt;db/reconcile/proof/i018_1.sql&quot;]
+    test[&quot;Thử ràng buộc và cùng giao dịch&lt;br/&gt;db/tests/i018_revision_before_after.sql&quot;]
+    strict_test[&quot;Thử thiếu lý do sửa&lt;br/&gt;db/tests/i018_strict_revision.sql&quot;]
+    runner[&quot;Chạy trên database kiểm&lt;br/&gt;scripts/db-check.sh&quot;]
+    rule --&gt; layer
+    layer --&gt; shape
+    layer --&gt; trigger
+    trigger --&gt; strict
+    layer --&gt; query
+    shape --&gt; test
+    strict --&gt; strict_test
+    proof --&gt; query
+    query --&gt; runner
+    test --&gt; runner
+    strict_test --&gt; runner
+    proof --&gt; runner
+</code></pre></details></figure>
+<p>Proof này chỉ làm mất nội dung lý do của một vết đã có rồi kiểm query phát hiện. Header
+<a href="../../../../db/reconcile/i018.sql">i018.sql</a> tự nêu giới hạn: không thể tìm mọi lần sửa
+vượt database mà chưa từng để lại vết. Ngoài ra, miền <code>person_id</code> được các migration sau
+điều chỉnh cho một số bảng, nên không lấy <code>NOT NULL</code> của migration đầu làm mô tả cuối
+cùng. Vì vậy, đọc cả ràng buộc hiện hành, query và các sửa đổi về vết khách.</p>
+<h3 id="03-cac-lop-kiem-vet-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/09-doi-chieu-bat-bien.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1163–1203.</p>
+<h3 id="03-cac-lop-kiem-vet-muc-3">Tự kiểm và gợi ý</h3>
+<p>Query không thấy lý do trắng có chứng minh mọi lần sửa đều có vết không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Proof i018_1 chỉ thử một vết đã có bị làm trắng lý do; query không thấy lần sửa vượt database mà chưa từng để lại vết.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-11-san-xuat-theo-me/index.html">← Bước 11: Sản xuất theo mẻ</a><a href="../buoc-13-migration-va-nghiem-thu/index.html">Bước 13: Migration và nghiệm thu cả lược đồ →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+flowchart TB
+    subgraph relation["Quan hệ bàn, phiên và đơn"]
+        table["dining_table"] --> member["table_session_member"]
+        session["table_session"] --> member
+        member -->|"Cặp phiên và bàn"| order["sales_order"]
+        order --> line["order_line"]
+    end
+    subgraph session_life["Vòng đời phiên"]
+        so["open"] -->|"Đơn đầu được xác nhận"| ss["serving"]
+        ss -->|"Ra hóa đơn"| sa["awaiting_payment"]
+        sa -->|"Gọi thêm"| ss
+        sa -->|"Nhận tiền hoặc cho nợ; đóng phiên"| sc["closed"]
+    end
+    subgraph order_life["Vòng đời đơn"]
+        onew["new"] -->|"Kênh phải duyệt"| op["pending_confirmation"]
+        onew -->|"Kênh không phải duyệt"| oc["confirmed"]
+        op -->|"Duyệt"| oc
+        op -->|"Từ chối"| ox["cancelled"]
+        oc --> oi["in_progress"]
+        oc -->|"Quầy hủy"| ox
+        oi --> od["delivering"]
+        oi --> of["completed"]
+        oi -->|"Quầy hủy"| ox
+        od -->|"Giao xong và thu tiền"| of
+        of -->|"Quầy hủy đơn đã xong"| ox
+    end
+    session -.->|"status"| so
+    order -.->|"status"| onew

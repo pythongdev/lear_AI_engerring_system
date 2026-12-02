@@ -1,0 +1,1404 @@
+{
+  "sources": {
+    "A": {
+      "file": "nhap-mon-database.md",
+      "sha256": "0772314ec7f695560f5f3972b4fb3a724374a4d2ebea142fa410d4b2f88b9d76"
+    },
+    "B": {
+      "file": "cac-buoc-thiet-ke-db.md",
+      "sha256": "7df35e0bdb57f14f1640ea0d0087a956f1a999492b2f975e8bc5c77e02e63142"
+    }
+  },
+  "steps": [
+    {
+      "number": 1,
+      "slug": "nen-tang",
+      "title": "Database giữ điều gì?",
+      "question": "Vì sao một lần bán cần nhiều loại dữ liệu và nhiều bảng?",
+      "why": "Một lượt khách có thể gọi thêm, trả bằng nhiều cách và nhận món từ nhiều mẻ. Database phải giữ cả hiện trạng lẫn lịch sử. Nắm bảng, khóa và giao dịch giúp bạn đọc được câu chuyện đó trước khi sửa code.",
+      "details": [
+        {
+          "source": "A",
+          "first": 1,
+          "last": 26,
+          "slug": "cau-chuyen-du-lieu",
+          "title": "Ba câu hỏi khi đọc dữ liệu",
+          "summary": "Hãy tách khách gọi gì, bếp làm gì và tiền đi đâu khi đọc một lần bán.",
+          "question": "Hủy đơn có đủ để kết luận khách đã được hoàn tiền không?",
+          "answer": "Không. Đơn và đường tiền có dữ liệu, vòng đời riêng; phải đọc bản ghi hoàn tiền.",
+          "owner": "04-luoc-do-duong-tien.md",
+          "file": "01-cau-chuyen-du-lieu.md"
+        },
+        {
+          "source": "A",
+          "first": 27,
+          "last": 48,
+          "slug": "bang-khoa-giao-dich",
+          "title": "Bảng, khóa và giao dịch",
+          "summary": "Bảng giữ từng loại dữ liệu; khóa nối các dòng; giao dịch giữ nhiều lần ghi cùng thành hoặc cùng hủy.",
+          "question": "Nếu đã tạo đơn nhưng ghi dòng món thất bại, cần giữ lại phần nào?",
+          "answer": "Hủy toàn bộ giao dịch để không còn đơn dở dang. Khóa ngoại giữ quan hệ; nó không thay ranh giới giao dịch.",
+          "owner": "02-luoc-do-ban-hang.md",
+          "file": "02-bang-khoa-giao-dich.md"
+        }
+      ],
+      "folder": "buoc-01-nen-tang"
+    },
+    {
+      "number": 2,
+      "slug": "moi-truong-va-ban-do",
+      "title": "Môi trường và các nhóm bảng",
+      "question": "Mở database nào và bắt đầu tìm bảng ở đâu?",
+      "why": "Database làm việc, schema và vai kết nối là ba khái niệm khác nhau. Biết môi trường giúp bạn đọc đúng nơi. Bản đồ nhóm bảng giúp chọn một lát để học, thay vì đọc hết migration ngay từ đầu.",
+      "details": [
+        {
+          "source": "A",
+          "first": 49,
+          "last": 69,
+          "slug": "moi-truong",
+          "title": "Database, schema và vai kết nối",
+          "summary": "Máy dev dùng PostgreSQL 17, schema shop và hai vai kết nối có nhiệm vụ khác nhau.",
+          "question": "shop_app có phải vai nghiệp vụ của một người trong quán không?",
+          "answer": "Không. Đây là vai PostgreSQL dùng cho kết nối backend. Người trong quán được biểu diễn bằng person và kiểm quyền ở backend.",
+          "owner": "10-quy-uoc-code.md",
+          "file": "01-moi-truong.md"
+        },
+        {
+          "source": "A",
+          "first": 70,
+          "last": 92,
+          "slug": "nhom-bang",
+          "title": "Tìm bảng theo nhóm nghiệp vụ",
+          "summary": "Chọn nhóm bàn, menu, tiền, bếp hoặc người trước khi lần tới bảng cụ thể.",
+          "question": "Muốn tìm phần của một mẻ đã giao cho việc bếp nào, bắt đầu ở nhóm nào?",
+          "answer": "Bắt đầu ở nhóm bếp, đặc biệt production_batch_item nối mẻ và việc bếp. Bản đồ này chỉ chọn bảng đáng đọc trước, không phải toàn schema.",
+          "owner": "05-luoc-do-san-xuat.md",
+          "file": "02-nhom-bang.md"
+        }
+      ],
+      "folder": "buoc-02-moi-truong-va-ban-do"
+    },
+    {
+      "number": 3,
+      "slug": "mot-luot-khach",
+      "title": "Theo một lượt khách ăn tại bàn",
+      "question": "Bàn, phiên, đơn, việc bếp và hóa đơn khác nhau ở đâu?",
+      "why": "Một bàn có nhiều lượt sử dụng theo thời gian. Một phiên lại có thể chứa nhiều lượt gọi. Tách các đối tượng này giúp tránh đếm nhầm lượt khách, hiểu nhầm món đã ra và cộng trùng tiền.",
+      "details": [
+        {
+          "source": "A",
+          "first": 93,
+          "last": 112,
+          "slug": "quan-he",
+          "title": "Bản đồ quan hệ của một lượt khách",
+          "summary": "Quan hệ nối bàn tới phiên, đơn, dòng món, việc bếp và hóa đơn.",
+          "question": "Sơ đồ học này có thay được toàn bộ khóa ngoại của migration không?",
+          "answer": "Không. Nó chỉ chọn quan hệ chính; điều kiện đầy đủ và khóa ghép nằm trong migration.",
+          "owner": "02-luoc-do-ban-hang.md",
+          "file": "01-quan-he.md"
+        },
+        {
+          "source": "A",
+          "first": 113,
+          "last": 132,
+          "slug": "ban-phien-don",
+          "title": "Bàn vật lý, phiên và lượt gọi",
+          "summary": "Bàn là vật lý, phiên là lượt sử dụng, còn đơn là một lượt gọi trong hoặc ngoài phiên.",
+          "question": "Khách gọi thêm tại cùng bàn có nhất thiết tạo phiên mới không?",
+          "answer": "Không. Lượt gọi thêm tạo sales_order khác trong cùng phiên; table_session_member giữ các bàn thuộc phiên.",
+          "owner": "02-luoc-do-ban-hang.md",
+          "file": "02-ban-phien-don.md"
+        },
+        {
+          "source": "A",
+          "first": 133,
+          "last": 141,
+          "slug": "dong-mon-va-bep",
+          "title": "Dòng món và việc bếp",
+          "summary": "Dòng món nói khách gọi gì; việc bếp và mẻ nói phần cần làm và đã làm.",
+          "question": "Đơn tồn tại đã chứng minh món đến tay khách chưa?",
+          "answer": "Chưa. Cần đọc việc bếp, phân bổ mẻ và các dấu phục vụ.",
+          "owner": "05-luoc-do-san-xuat.md",
+          "file": "03-dong-mon-va-bep.md"
+        },
+        {
+          "source": "A",
+          "first": 142,
+          "last": 153,
+          "slug": "don-va-hoa-don",
+          "title": "Đơn gọi và hóa đơn",
+          "summary": "Hóa đơn giữ phần tiền của lần chốt, còn các khoản thu và hoàn có bảng riêng.",
+          "question": "Vì sao không cộng thẳng tiền trả trước với tiền hóa đơn?",
+          "answer": "Phải xét phần trả trước đã dùng qua prepayment_use để không tính cùng khoản hai lần.",
+          "owner": "04-luoc-do-duong-tien.md",
+          "file": "04-don-va-hoa-don.md"
+        },
+        {
+          "source": "A",
+          "first": 154,
+          "last": 168,
+          "slug": "ban-chup",
+          "title": "Tên và giá của lần đặt",
+          "summary": "Dòng đơn giữ tên và giá đã áp, cạnh tham chiếu về món trong menu hiện hành.",
+          "question": "Menu đổi tên hay giá thì đọc lại đơn cũ từ đâu?",
+          "answer": "Đọc item_name, unit_price_vnd, priced_at và các bảng con đã chụp; không lấy giá hiện hành để tính lại lịch sử.",
+          "owner": "03-luoc-do-menu-gia.md",
+          "file": "05-ban-chup.md"
+        }
+      ],
+      "folder": "buoc-03-mot-luot-khach"
+    },
+    {
+      "number": 4,
+      "slug": "kieu-va-bao-ve",
+      "title": "Kiểu dữ liệu và lớp bảo vệ",
+      "question": "Database tự chặn sai và giữ lịch sử bằng những cơ chế nào?",
+      "why": "Tên cột và kiểu dữ liệu giúp đọc đúng ý nghĩa của giá trị. Ràng buộc, trigger và giao dịch giữ những phần khác nhau của dữ liệu. Biết giới hạn của từng cơ chế giúp chọn đúng phép kiểm.",
+      "details": [
+        {
+          "source": "A",
+          "first": 169,
+          "last": 186,
+          "slug": "kieu-du-lieu",
+          "title": "Đọc ý nghĩa từ kiểu và hậu tố",
+          "summary": "Tiền, thời điểm, ngày bán và lượng lẻ không dùng chung một cách biểu diễn.",
+          "question": "Vì sao created_at::date không luôn là ngày cần cộng tiền?",
+          "answer": "created_at là mốc ghi; ngày bán phải theo ý nghĩa nghiệp vụ. Thu nợ hoặc nhập bù có thể cần mốc tính tiền khác.",
+          "owner": "01-quy-uoc-du-lieu.md",
+          "file": "01-kieu-du-lieu.md"
+        },
+        {
+          "source": "A",
+          "first": 187,
+          "last": 211,
+          "slug": "rang-buoc",
+          "title": "Ràng buộc và thời điểm kiểm",
+          "summary": "Một câu INSERT đi qua chưa chứng minh cả giao dịch hợp lệ.",
+          "question": "Khóa ngoại hoãn mặc định được kiểm lúc nào?",
+          "answer": "DEFERRABLE INITIALLY DEFERRED mặc định kiểm khi COMMIT. Các phần của bản chụp phải cùng hợp lệ khi chốt giao dịch.",
+          "owner": "03-luoc-do-menu-gia.md",
+          "file": "02-rang-buoc.md"
+        },
+        {
+          "source": "A",
+          "first": 212,
+          "last": 224,
+          "slug": "vet-va-khong-xoa",
+          "title": "Vết sửa và dấu hủy",
+          "summary": "Sửa dữ liệu cần giữ vết; bỏ một đối tượng nghiệp vụ không có nghĩa xóa dòng khỏi database.",
+          "question": "Không xóa cứng có đồng nghĩa mọi bảng đều có deleted_at và đã có sao lưu không?",
+          "answer": "Không. Mỗi bảng dùng trạng thái hoặc dấu phù hợp; giữ dòng không thay cơ chế sao lưu.",
+          "owner": "06-luoc-do-nguoi-va-vet.md",
+          "file": "03-vet-va-khong-xoa.md"
+        }
+      ],
+      "folder": "buoc-04-kieu-va-bao-ve"
+    },
+    {
+      "number": 5,
+      "slug": "tu-doc-database",
+      "title": "Tự đọc database và bộ kiểm",
+      "question": "Tuần đầu nên mở gì, đọc gì và chạy phép kiểm nào?",
+      "why": "Tự xem cấu trúc bảng giúp nối khái niệm với dữ liệu thật. Các lớp kiểm trả lời những câu hỏi khác nhau. Bạn cần biết dữ liệu nào chỉ để thử trước lần sửa đầu tiên.",
+      "details": [
+        {
+          "source": "A",
+          "first": 225,
+          "last": 284,
+          "slug": "doc-bang",
+          "title": "Mở psql và đọc thử",
+          "summary": "Dựng database dev rồi dùng các truy vấn chỉ đọc để xem cấu trúc và dữ liệu đã chụp.",
+          "question": "Vì sao truy vấn bàn đang dùng kiểm NOT session_closed?",
+          "answer": "Vì phiên đang phục vụ hoặc chờ thanh toán cũng chưa đóng; chỉ lọc open sẽ bỏ sót chúng.",
+          "owner": "02-luoc-do-ban-hang.md",
+          "file": "01-doc-bang.md"
+        },
+        {
+          "source": "A",
+          "first": 285,
+          "last": 319,
+          "slug": "migration-va-kiem",
+          "title": "Phân biệt migration, test và đối chiếu",
+          "summary": "Migration đổi schema; test, proof, scenario và đối chiếu cung cấp các bằng chứng khác nhau.",
+          "question": "Dấu dirty có được sửa bằng cách đoán phiên bản rồi force không?",
+          "answer": "Không. Phải kiểm schema thực tế; force chỉ sửa dấu phiên bản và không sửa schema.",
+          "owner": "07-thu-tu-migration.md",
+          "file": "02-migration-va-kiem.md"
+        },
+        {
+          "source": "A",
+          "first": 320,
+          "last": 340,
+          "slug": "tuan-dau",
+          "title": "Lộ trình tuần đầu",
+          "summary": "Đi từ bảng lõi tới test rồi lần một cửa ghi backend trước khi sửa.",
+          "question": "Trước lần sửa đầu tiên cần trả lời những gì?",
+          "answer": "Xác định bảng, các câu ghi cùng giao dịch, lịch sử và giá cũ cần giữ, cùng test bắt lỗi. Luật chưa rõ phải đưa người phụ trách quyết.",
+          "owner": "11-cong-chat-luong-pha-2.md",
+          "file": "03-tuan-dau.md"
+        }
+      ],
+      "folder": "buoc-05-tu-doc-database"
+    },
+    {
+      "number": 6,
+      "slug": "de-bai-va-phu-thuoc",
+      "title": "Đề bài và thứ tự thiết kế",
+      "question": "Vì sao câu hỏi của quán phải có trước hình bảng?",
+      "why": "Schema cần trả lời được câu hỏi đọc lại và chặn được trạng thái sai. Vì thế pha 1 giao đề bài và tầng bảo vệ trước khi pha 2 chọn nơi cất. Mã bước chỉ định danh; bảng phụ thuộc mới nói việc nào cần xong trước.",
+      "details": [
+        {
+          "source": "B",
+          "first": 1,
+          "last": 36,
+          "slug": "buc-tranh-lon",
+          "title": "Câu hỏi đi trước bảng",
+          "summary": "Bắt đầu từ thông tin cần đọc lại, rồi mới chọn bảng và cột.",
+          "question": "Một cột ngày chung có đủ cho lượt bán nhập lại từ giấy không?",
+          "answer": "Không. Ví dụ YC-08 cần đọc riêng thời điểm nghiệp vụ và thời điểm nhập vào máy.",
+          "owner": "06-luoc-do-nguoi-va-vet.md",
+          "file": "01-buc-tranh-lon.md"
+        },
+        {
+          "source": "B",
+          "first": 37,
+          "last": 137,
+          "slug": "phu-thuoc",
+          "title": "S1 — Phụ thuộc toàn quy trình",
+          "summary": "Cạnh liền của S1 theo cột Cần xong trước; cạnh nét đứt chỉ đường đọc.",
+          "question": "Vì sao P2-12 đứng trước các lát P2-04 đến P2-08?",
+          "answer": "Cần chốt DBMS và công cụ để ràng buộc chạy thật. P2-06 còn cần P2-04; P2-07 cần P2-04; P2-08 cần P2-06. Đây không phải lịch chạy SQL.",
+          "owner": "10-quy-uoc-code.md",
+          "file": "02-phu-thuoc.md"
+        },
+        {
+          "source": "B",
+          "first": 138,
+          "last": 205,
+          "slug": "tu-vung",
+          "title": "Khái niệm của hành trình",
+          "summary": "Bất biến, tầng bảo vệ, ràng buộc và đối chiếu là các khái niệm có vai riêng.",
+          "question": "Test từ chối và proof có cùng mục đích không?",
+          "answer": "Test từ chối thử cửa chặn; proof cài lỗi để thử query phát hiện. Cả hai bổ sung nhau, không chứng minh hệ thống hết lỗi.",
+          "owner": "09-doi-chieu-bat-bien.md",
+          "file": "03-tu-vung.md"
+        },
+        {
+          "source": "B",
+          "first": 206,
+          "last": 251,
+          "slug": "dau-vao",
+          "title": "Đầu vào pha 1 và cách đọc ER",
+          "summary": "Pha 1 nêu điều phải đọc được và phải bảo vệ trước khi pha 2 chọn hình schema.",
+          "question": "Với một trường mới, cần chỉ ra được hai điều nào?",
+          "answer": "Câu yêu cầu cần đọc trường đó và trạng thái sai cần chặn. Ví dụ nhập bù cần hai mốc để không mất thông tin lịch sử.",
+          "owner": "06-luoc-do-nguoi-va-vet.md",
+          "file": "04-dau-vao.md"
+        }
+      ],
+      "folder": "buoc-06-de-bai-va-phu-thuoc"
+    },
+    {
+      "number": 7,
+      "slug": "ranh-gioi-va-quy-uoc",
+      "title": "Ranh giới, quy ước và DBMS",
+      "question": "Cần thống nhất gì trước khi dựng từng lát database?",
+      "why": "Các lát chỉ ghép được nếu dùng cùng nghĩa dữ liệu và cùng cách chấm bằng chứng. Cổng cần nhận đúng nội dung thuộc pha 2. DBMS đã chọn quyết định ràng buộc nào có thể chạy thật.",
+      "details": [
+        {
+          "source": "B",
+          "first": 252,
+          "last": 278,
+          "slug": "bang-chung",
+          "title": "P2-01 — Thống nhất bằng chứng",
+          "summary": "Một vế bất biến phải có bằng chứng đúng tầng được giao giữ nó.",
+          "question": "Có câu if trong ứng dụng đã chứng minh database từ chối chưa?",
+          "answer": "Chưa. Cần test thật ở đúng tầng; các test vết đọc bản trước, bản sau và thử thiếu lý do.",
+          "owner": "06-luoc-do-nguoi-va-vet.md",
+          "file": "01-bang-chung.md"
+        },
+        {
+          "source": "B",
+          "first": 279,
+          "last": 303,
+          "slug": "cong-ranh-gioi",
+          "title": "P2-02 — Cổng hiểu pha 2",
+          "summary": "Cổng phải nhận SQL hợp lệ và phát hiện nội dung thuộc pha sau.",
+          "question": "Bộ lọc in rỗng có đủ chứng minh cổng hiểu đúng không?",
+          "answer": "Chưa. Cần cả mẫu sai làm cổng đỏ và mẫu SQL hợp lệ đi qua.",
+          "owner": "11-cong-chat-luong-pha-2.md",
+          "file": "02-cong-ranh-gioi.md"
+        },
+        {
+          "source": "B",
+          "first": 304,
+          "last": 328,
+          "slug": "quy-uoc",
+          "title": "P2-03 — Từ vựng dữ liệu chung",
+          "summary": "Các lát thống nhất ý nghĩa tiền, mốc, khóa, trạng thái và lịch sử trước khi chọn cột.",
+          "question": "Vì sao không thêm ô thành tiền để ứng dụng ghi bên cạnh đơn giá và số lượng?",
+          "answer": "Cần chỉ ra quy ước và phép kiểm. Trong ví dụ, unit_price_vnd theo QD-20 và line_total_vnd theo QD-22; quan hệ số học trong cùng dòng do database giữ.",
+          "owner": "01-quy-uoc-du-lieu.md",
+          "file": "03-quy-uoc.md"
+        },
+        {
+          "source": "B",
+          "first": 329,
+          "last": 356,
+          "slug": "dbms",
+          "title": "P2-12 — Nền chạy thật",
+          "summary": "Chốt DBMS và công cụ trước khi hứa một ràng buộc thi hành được.",
+          "question": "Lệnh nào xem phiên bản và lệnh nào kiểm trên database riêng?",
+          "answer": "SELECT version() xem phiên bản đang chạy; scripts/db-check.sh dựng database kiểm riêng và chạy bộ kiểm.",
+          "owner": "10-quy-uoc-code.md",
+          "file": "04-dbms.md"
+        }
+      ],
+      "folder": "buoc-07-ranh-gioi-va-quy-uoc"
+    },
+    {
+      "number": 8,
+      "slug": "ban-hang-va-trang-thai",
+      "title": "Bán hàng lõi và vòng đời",
+      "question": "Làm sao nối đúng bàn với đơn và đọc đúng chuyển trạng thái?",
+      "why": "Phiên và bàn cùng tồn tại chưa đủ chứng minh chúng thuộc cùng một lượt sử dụng. Khóa ghép giữ quan hệ đó. Tập giá trị trạng thái lại khác bảng chuyển tiếp nghiệp vụ, nên cần đọc hai nguồn riêng.",
+      "details": [
+        {
+          "source": "B",
+          "first": 357,
+          "last": 383,
+          "slug": "lat-loi",
+          "title": "P2-04 — Ranh giới của bán hàng lõi",
+          "summary": "Lát lõi tách bàn, phiên, lượt gọi và dòng món để các lát khác tham chiếu.",
+          "question": "Hai khóa ngoại riêng tới phiên và bàn có đủ không?",
+          "answer": "table_session_member giữ từng lần bàn thuộc phiên. sales_order_session_table_fkey trỏ cả cặp table_session_id và dining_table_id vào bảng ấy; hai khóa ngoại rời chưa giữ được cặp này.",
+          "owner": "02-luoc-do-ban-hang.md",
+          "file": "01-lat-loi.md"
+        },
+        {
+          "source": "B",
+          "first": 384,
+          "last": 486,
+          "slug": "er-loi",
+          "title": "S3a — Các bảng bán hàng lõi",
+          "summary": "ER lõi cho thấy quan hệ ghép và các cột được bổ sung qua nhiều migration.",
+          "question": "Các cột trong ER có phải đều xuất hiện ở migration đầu không?",
+          "answer": "Không. Hình là schema tại nền bài; liên hệ, dấu lần gửi, QR và các cột khác được bổ sung bằng migration sau.",
+          "owner": "02-luoc-do-ban-hang.md",
+          "file": "02-er-loi.md"
+        },
+        {
+          "source": "B",
+          "first": 487,
+          "last": 524,
+          "slug": "vong-doi-phien",
+          "title": "S6a — Vòng đời phiên bàn",
+          "summary": "Phiên có bốn mã trạng thái; trạng thái của bàn được đọc từ chi tiết.",
+          "question": "Ghép bàn vào phiên serving có làm phiên đổi trạng thái không?",
+          "answer": "Không. Phiên giữ serving; dòng ghép thuộc table_session_member. Bàn cần dọn và trống không phải mã table_session.status.",
+          "owner": "02-luoc-do-ban-hang.md",
+          "file": "03-vong-doi-phien.md"
+        },
+        {
+          "source": "B",
+          "first": 525,
+          "last": 564,
+          "slug": "vong-doi-don",
+          "title": "S6b — Vòng đời đơn",
+          "summary": "CHECK giữ tập mã đơn, còn bảng vòng đời mới quy định cặp chuyển hợp lệ.",
+          "question": "Vì sao có completed sang cancelled mà không có chiều từ cancelled sang confirmed?",
+          "answer": "Bảng vòng đời cho quầy hủy đơn đã xong và không cho phục hồi đơn hủy bằng chuyển ngược. Tập mã hợp lệ không tự tạo quyền chuyển.",
+          "owner": "02-luoc-do-ban-hang.md",
+          "file": "04-vong-doi-don.md"
+        }
+      ],
+      "folder": "buoc-08-ban-hang-va-trang-thai"
+    },
+    {
+      "number": 9,
+      "slug": "menu-va-ban-chup",
+      "title": "Menu và bản chụp trên đơn",
+      "question": "Làm sao đọc lại lần đặt khi menu đã đổi?",
+      "why": "Tham chiếu món cho biết nguồn hiện hành, còn bản chụp giữ dữ liệu của lần đặt. Một dòng cần đủ thành phần khi giao dịch kết thúc. Vì vậy thiết kế bản chụp phải đi cùng cách ghi và phép kiểm cuối giao dịch.",
+      "details": [
+        {
+          "source": "B",
+          "first": 565,
+          "last": 592,
+          "slug": "lat-menu",
+          "title": "P2-05 — Tách hiện hành và lịch sử",
+          "summary": "Bản chụp giữ được tên, giá và cấu tạo đã dùng dù danh mục thay đổi.",
+          "question": "Chỉ giữ tham chiếu hoặc chỉ giữ tổng đã đủ chưa?",
+          "answer": "Đọc item_name, unit_price_vnd, priced_at và các bảng con đã chụp. order_line_last_component_fkey đòi vị trí cuối, cùng hai khóa hoãn trên order_line_component giữ chuỗi; chỉ tham chiếu hoặc chỉ tổng đều chưa đủ.",
+          "owner": "03-luoc-do-menu-gia.md",
+          "file": "01-lat-menu.md"
+        },
+        {
+          "source": "B",
+          "first": 593,
+          "last": 688,
+          "slug": "er-menu",
+          "title": "S3b — Menu, lựa chọn và chuỗi thành phần",
+          "summary": "Bảng cấu tạo menu và bảng chụp của dòng đơn có mục đích khác nhau.",
+          "question": "Hai bảng con nào lưu thành phần và lựa chọn đã áp?",
+          "answer": "order_line_component giữ thành phần, vị trí và dữ liệu chụp; order_line_option giữ tên nhóm, lựa chọn và phụ thu đã chụp.",
+          "owner": "03-luoc-do-menu-gia.md",
+          "file": "02-er-menu.md"
+        },
+        {
+          "source": "B",
+          "first": 689,
+          "last": 737,
+          "slug": "giao-dich",
+          "title": "S5 — Ghi trọn một bản chụp",
+          "summary": "Ghi đơn, dòng món và chuỗi thành phần trong cùng giao dịch rồi kiểm đủ khi chốt.",
+          "question": "Nếu thiếu vị trí cuối thì INSERT đã qua có được giữ lại không?",
+          "answer": "Không. Khóa hoãn làm COMMIT thất bại; giao dịch lỗi không giữ nửa đơn. CHECK khác vẫn có thể từ chối ngay khi INSERT.",
+          "owner": "03-luoc-do-menu-gia.md",
+          "file": "03-giao-dich.md"
+        }
+      ],
+      "folder": "buoc-09-menu-va-ban-chup"
+    },
+    {
+      "number": 10,
+      "slug": "duong-tien",
+      "title": "Đường tiền và ngày bán",
+      "question": "Lần theo một khoản thu hay hoàn thế nào để không đếm trùng?",
+      "why": "Hóa đơn, trả trước, dùng trả trước, thu nợ và hoàn tiền cần đọc riêng. Mốc tính tiền và ngày bán giúp cộng đúng ngày. Nhóm két nối với ngày bằng khóa thật, không chỉ bằng tên cột giống nhau.",
+      "details": [
+        {
+          "source": "B",
+          "first": 738,
+          "last": 765,
+          "slug": "lat-tien",
+          "title": "P2-06 — Giữ riêng từng loại khoản",
+          "summary": "Đường tiền cần giữ nguồn của từng khoản và các mốc có ý nghĩa khác nhau.",
+          "question": "Một refund dẫn về đâu và dùng mốc nào để tính tiền?",
+          "answer": "Nó dẫn về bill hoặc prepayment theo loại hoàn; booked_at là mốc tính tiền của lần hoàn, sale_date là ngày quy theo owner ngày bán.",
+          "owner": "04-luoc-do-duong-tien.md",
+          "file": "01-lat-tien.md"
+        },
+        {
+          "source": "B",
+          "first": 766,
+          "last": 884,
+          "slug": "er-tien",
+          "title": "S3c — Hóa đơn, trả trước, nợ và hoàn",
+          "summary": "Các liên kết giữ được khoản gốc và từng lần sử dụng tiền trả trước.",
+          "question": "Bảng nào nối phần trả trước đã dùng tới hóa đơn hoặc lần hoàn?",
+          "answer": "prepayment_use giữ nguồn trả trước, các phần trước và sau, cùng liên kết tới bill hoặc refund.",
+          "owner": "04-luoc-do-duong-tien.md",
+          "file": "02-er-tien.md"
+        },
+        {
+          "source": "B",
+          "first": 885,
+          "last": 951,
+          "slug": "ket-va-doi-soat",
+          "title": "S3d — Đầu két, đếm két và đối soát",
+          "summary": "Số đầu ngày, số đếm và lần ký hoặc mở lại ngày là những bản ghi riêng.",
+          "question": "Có nên tự thêm trạng thái mở lại vào reconciled_day không?",
+          "answer": "Không. Schema dùng reconciled_day_reopening riêng; các đường theo sale_date là khóa ngoại thật.",
+          "owner": "04-luoc-do-duong-tien.md",
+          "file": "03-ket-va-doi-soat.md"
+        }
+      ],
+      "folder": "buoc-10-duong-tien"
+    },
+    {
+      "number": 11,
+      "slug": "san-xuat-theo-me",
+      "title": "Sản xuất theo mẻ",
+      "question": "Một mẻ phục vụ nhiều đơn mà vẫn lần về từng phần bằng cách nào?",
+      "why": "Nhu cầu món và mẻ làm thực tế không có quan hệ một đơn một mẻ. Phần phân bổ nối hai phía. Khi phần đã làm đổi nơi nhận, dữ liệu phải còn đọc được nguồn ban đầu và lần chuyển.",
+      "details": [
+        {
+          "source": "B",
+          "first": 952,
+          "last": 979,
+          "slug": "lat-san-xuat",
+          "title": "P2-07 — Nhu cầu và phần phân bổ",
+          "summary": "Việc trạm là đích của phần mẻ, dựa trên dữ liệu món đã chụp.",
+          "question": "Khi đổi nơi nhận, cột và bảng nào giữ được lịch sử?",
+          "answer": "made_for_station_job_id giữ việc ban đầu, station_job_id giữ nơi nhận hiện tại, station_job_transfer giữ lần chuyển.",
+          "owner": "05-luoc-do-san-xuat.md",
+          "file": "01-lat-san-xuat.md"
+        },
+        {
+          "source": "B",
+          "first": 980,
+          "last": 1089,
+          "slug": "er-san-xuat",
+          "title": "S3e — Từ việc trạm tới mẻ",
+          "summary": "Sơ đồ sản xuất giữ nhu cầu, mẻ, phân bổ, chuyển phần và ghi nhận làm sai.",
+          "question": "Có thể tự suy mũi tên trạng thái từ ER này không?",
+          "answer": "Không. ER cho cấu trúc và liên kết; ghi chú làm sai và miền trạng thái mở rộng đến từ migration bổ sung, còn chuyển tiếp phải đọc owner vòng đời.",
+          "owner": "05-luoc-do-san-xuat.md",
+          "file": "02-er-san-xuat.md"
+        }
+      ],
+      "folder": "buoc-11-san-xuat-theo-me"
+    },
+    {
+      "number": 12,
+      "slug": "nguoi-thoi-diem-va-vet",
+      "title": "Người, thời điểm và vết sửa",
+      "question": "Dữ liệu nào cho biết ai làm, lúc nào và trước sửa khác sau sửa ra sao?",
+      "why": "Tên người và mốc cần gắn đúng thao tác. Vết cập nhật phải cùng giao dịch với lần sửa để không kể một việc đã bị hủy. Query đối chiếu đọc được vết đã có, nên bằng chứng của nó có giới hạn.",
+      "details": [
+        {
+          "source": "B",
+          "first": 1090,
+          "last": 1117,
+          "slug": "lat-nguoi",
+          "title": "P2-08 — Gắn người và lịch sử",
+          "summary": "Lát người và vết nối các thao tác đã có với người thực hiện và lịch sử sửa.",
+          "question": "Vì sao target_row không có khóa ngoại về dòng bị sửa?",
+          "answer": "Lần cập nhật và vết cùng bị hủy khi giao dịch bị hủy. Query đọc hình dạng vết đã tồn tại, như thiếu lý do hoặc nội dung bắt buộc; nó không tìm được mọi lần sửa vượt database mà không để lại vết.",
+          "owner": "06-luoc-do-nguoi-va-vet.md",
+          "file": "01-lat-nguoi.md"
+        },
+        {
+          "source": "B",
+          "first": 1118,
+          "last": 1162,
+          "slug": "er-nguoi",
+          "title": "S3f — Người, trực quầy, sổ giấy và vết",
+          "summary": "Người được dùng chung giữa trực quầy, khai sổ giấy và bản ghi thay đổi.",
+          "question": "record_revision cần giữ những nội dung nào để đọc một lần sửa?",
+          "answer": "Đối tượng, bản trước, bản sau, lý do, người và mốc sửa; các trường hợp người được để trống phải theo ràng buộc hiện hành.",
+          "owner": "06-luoc-do-nguoi-va-vet.md",
+          "file": "02-er-nguoi.md"
+        },
+        {
+          "source": "B",
+          "first": 1163,
+          "last": 1203,
+          "slug": "cac-lop-kiem-vet",
+          "title": "S2 — Kiểm vết qua nhiều lớp",
+          "summary": "CHECK, trigger, test và proof cung cấp những bằng chứng khác nhau cho vết cập nhật.",
+          "question": "Query không thấy lý do trắng có chứng minh mọi lần sửa đều có vết không?",
+          "answer": "Không. Proof i018_1 chỉ thử một vết đã có bị làm trắng lý do; query không thấy lần sửa vượt database mà chưa từng để lại vết.",
+          "owner": "09-doi-chieu-bat-bien.md",
+          "file": "03-cac-lop-kiem-vet.md"
+        }
+      ],
+      "folder": "buoc-12-nguoi-thoi-diem-va-vet"
+    },
+    {
+      "number": 13,
+      "slug": "migration-va-nghiem-thu",
+      "title": "Migration và nghiệm thu cả lược đồ",
+      "question": "Làm sao dựng, lùi và chứng minh các lát chạy cùng nhau?",
+      "why": "Một bảng riêng đúng chưa chứng minh cả buổi bán ghi và đọc lại được. Cần nối migration, mồi, đối chiếu và scenario thành chuỗi bằng chứng. Rà ranh giới và đường trỏ giúp pha sau dùng đúng đầu ra.",
+      "details": [
+        {
+          "source": "B",
+          "first": 1204,
+          "last": 1231,
+          "slug": "duong-lui",
+          "title": "P2-09 — Đường tới và đường lùi",
+          "summary": "Đường lùi chỉ gỡ chỗ còn đủ điều kiện; dirty không mô tả schema thực tế.",
+          "question": "Down bị khóa chặn thì có được lấy số version kèm dirty làm schema hiện tại không?",
+          "answer": "Không. Với ví dụ trong bài, schema vẫn sau bước vừa định gỡ; phải kiểm thực tế trước khi sửa dấu phiên bản.",
+          "owner": "07-thu-tu-migration.md",
+          "file": "01-duong-lui.md"
+        },
+        {
+          "source": "B",
+          "first": 1232,
+          "last": 1304,
+          "slug": "dong-thoi-gian",
+          "title": "S7 — Thứ tự các file migration",
+          "summary": "Mốc số đầu tên file quyết định thứ tự áp, còn nhóm trong hình chỉ giúp đọc.",
+          "question": "Có thể dùng S1 thay lịch áp migration không?",
+          "answer": "Không. S1 nói phụ thuộc công việc; S7 và sổ migration nói thứ tự file SQL. Bản danh sách trong bài là ảnh chụp tại nền nguồn.",
+          "owner": "07-thu-tu-migration.md",
+          "file": "02-dong-thoi-gian.md"
+        },
+        {
+          "source": "B",
+          "first": 1305,
+          "last": 1349,
+          "slug": "dirty-va-dung-lai",
+          "title": "S9 — Xử lý dirty và dựng lại",
+          "summary": "Đọc lỗi và schema thật trước khi chỉnh dấu migration rồi chọn lệnh tiếp theo.",
+          "question": "Dựng lại schema từ số không có chứng minh khôi phục được dữ liệu bán hàng không?",
+          "answer": "Không. Đây là bằng chứng về lược đồ và đường lùi, không phải khôi phục dữ liệu bán hàng.",
+          "owner": "07-thu-tu-migration.md",
+          "file": "03-dirty-va-dung-lai.md"
+        },
+        {
+          "source": "B",
+          "first": 1350,
+          "last": 1375,
+          "slug": "du-lieu-moi",
+          "title": "P2-10 — Dữ liệu mồi từ nguồn",
+          "summary": "Dữ liệu mồi đọc owner lúc chạy để không tạo một bản dữ kiện riêng.",
+          "question": "Điều gì giữ mồi khỏi trở thành menu do người viết test tự đặt?",
+          "answer": "seed.pl đọc shop-facts.md lúc chạy; bộ kiểm so danh mục và các ca với owner trên database riêng.",
+          "owner": "08-du-lieu-moi.md",
+          "file": "04-du-lieu-moi.md"
+        },
+        {
+          "source": "B",
+          "first": 1376,
+          "last": 1404,
+          "slug": "doi-chieu",
+          "title": "P2-11 — Query phải từng biết báo lỗi",
+          "summary": "Đối chiếu tìm tập sai; proof chứng minh đúng query biết phát hiện lỗi cài.",
+          "question": "Vì sao so mã tốt hơn chỉ đếm query?",
+          "answer": "Proof phải làm đúng tập dự kiến báo lỗi; so danh sách mã để mã trùng không che mã thiếu. Phần chưa đối chiếu được phải có ghi nhận trong file 09, không tự im lặng bỏ qua.",
+          "owner": "09-doi-chieu-bat-bien.md",
+          "file": "05-doi-chieu.md"
+        },
+        {
+          "source": "B",
+          "first": 1405,
+          "last": 1443,
+          "slug": "dien-buoi-ban",
+          "title": "P2-13 — Diễn và đọc lại",
+          "summary": "Scenario ghi qua nhiều giao dịch rồi đọc ở kết nối khác để chấm yêu cầu.",
+          "question": "Có đủ file test và bằng chứng đã chạy thì đã tự chuyển pha được chưa?",
+          "answer": "File tồn tại chưa chứng minh đã chạy. Khi đủ bằng chứng vẫn cần người có quyền ký theo file cổng.",
+          "owner": "11-cong-chat-luong-pha-2.md",
+          "file": "06-dien-buoi-ban.md"
+        },
+        {
+          "source": "B",
+          "first": 1444,
+          "last": 1469,
+          "slug": "ra-ranh-gioi",
+          "title": "P2-14 — Rà đầu ra và đường trỏ",
+          "summary": "Đầu ra phải dẫn người đọc tới đúng owner và không quyết hộ pha sau.",
+          "question": "Vì sao đặt kết quả chưa lọc cạnh kết quả đã lọc?",
+          "answer": "Các link phải dẫn tới migration sở hữu schema và đúng owner của luật. Khi rà, đặt kết quả chưa lọc cạnh kết quả đã lọc để phân biệt tập rỗng thật với bộ lọc sai làm dữ liệu biến mất.",
+          "owner": "11-cong-chat-luong-pha-2.md",
+          "file": "07-ra-ranh-gioi.md"
+        }
+      ],
+      "folder": "buoc-13-migration-va-nghiem-thu"
+    },
+    {
+      "number": 14,
+      "slug": "quan-tri-so-ngay",
+      "title": "Quản trị: sổ lượng, người và khoản chi",
+      "question": "Lane quản trị dùng lại nền dữ liệu thế nào?",
+      "why": "Quản trị tiếp tục cách làm theo yêu cầu, lát, mồi và bằng chứng. Các sổ dùng chung person để truy người ghi. Mối nối giữa khoản chi và sổ lượng cần đọc cùng các migration thêm sau.",
+      "details": [
+        {
+          "source": "B",
+          "first": 1470,
+          "last": 1511,
+          "slug": "lane-quan-tri",
+          "title": "P2A — Hai lượt mở rộng quản trị",
+          "summary": "Mỗi lát quản trị chỉ dựng phần đã đủ đầu vào và dùng lại quy ước, người, vết.",
+          "question": "Hướng dẫn gắn việc ở P2A-12 cần đầu vào riêng nào?",
+          "answer": "Mỗi cột phải trả lời yêu cầu đã có nguồn; không dựng sẵn kỳ lương hay công thức chưa được quyết. Ví dụ phụ thuộc đã có là P2A-12 cần P2A-11 cho vế hướng dẫn gắn việc; không suy thứ tự chỉ từ mã bước.",
+          "owner": "12-luoc-do-nguyen-lieu.md",
+          "file": "01-lane-quan-tri.md"
+        },
+        {
+          "source": "B",
+          "first": 1512,
+          "last": 1546,
+          "slug": "so-nguyen-lieu",
+          "title": "S3g — Nguyên liệu và số nhập theo ngày",
+          "summary": "Sổ nguyên liệu nối mỗi con số ngày với danh mục và người nhập.",
+          "question": "Dấu ngừng dùng trong sơ đồ có từ lát nguyên liệu đầu tiên không?",
+          "answer": "Không. Đó là phần bổ sung của lát gộp kho; cần đọc migration sau cùng.",
+          "owner": "30-luoc-do-gop-kho-khoan-chi.md",
+          "file": "02-so-nguyen-lieu.md"
+        },
+        {
+          "source": "B",
+          "first": 1547,
+          "last": 1569,
+          "slug": "cham-cong",
+          "title": "S3h — Ô chấm công",
+          "summary": "Một dòng chấm công phân biệt người đi làm, người ghi và người hủy.",
+          "question": "worker_person_id và person_id có cùng vai trò không?",
+          "answer": "Không. Cột đầu chỉ người được chấm công; cột sau chỉ người ghi. cancelled_by_person_id giữ người hủy khi có.",
+          "owner": "13-luoc-do-cham-cong.md",
+          "file": "03-cham-cong.md"
+        },
+        {
+          "source": "B",
+          "first": 1570,
+          "last": 1601,
+          "slug": "khoan-cua-nguoi",
+          "title": "S3i — Tạm ứng và thưởng lễ",
+          "summary": "Khoản của người giữ người nhận, người ghi và riêng dấu người duyệt cho tạm ứng.",
+          "question": "Bảng nào trong hình có approver_person_id?",
+          "answer": "staff_advance có người duyệt; holiday_bonus trong hình giữ người nhận và người ghi.",
+          "owner": "14-luoc-do-khoan-cua-nguoi.md",
+          "file": "04-khoan-cua-nguoi.md"
+        },
+        {
+          "source": "B",
+          "first": 1602,
+          "last": 1662,
+          "slug": "khoan-chi",
+          "title": "S3j — Khoản chi nối sổ lượng",
+          "summary": "Khoản con nối danh mục chi với một thứ của sổ lượng theo thiết kế đã có.",
+          "question": "Một đường ER có diễn hết điều kiện đồng bộ tên và dấu ngừng không?",
+          "answer": "Không. Phải đọc khóa ghép và các constraint trigger hoãn trong migration gộp kho.",
+          "owner": "30-luoc-do-gop-kho-khoan-chi.md",
+          "file": "05-khoan-chi.md"
+        }
+      ],
+      "folder": "buoc-14-quan-tri-so-ngay"
+    },
+    {
+      "number": 15,
+      "slug": "quan-tri-cong-viec",
+      "title": "Quản trị: công việc, menu và tài khoản",
+      "question": "Các lát giao việc, đào tạo, combo và tài khoản nối vào đâu?",
+      "why": "Các nhóm này dùng lại người và những đối tượng đã có. Hướng dẫn gắn vào việc giao; danh mục và combo tham chiếu món. Tài khoản có điều kiện gắn người, nên một khóa ngoại không có nghĩa luôn có người được gắn.",
+      "details": [
+        {
+          "source": "B",
+          "first": 1663,
+          "last": 1694,
+          "slug": "giao-viec",
+          "title": "S3k — Việc giao và lần đánh dấu",
+          "summary": "Nội dung việc và các lần đánh dấu được giữ ở hai bảng liên quan.",
+          "question": "Bảng nào giữ dấu gắn với một việc đã giao?",
+          "answer": "assigned_task_mark trỏ assigned_task bằng assigned_task_id và giữ người ghi dấu.",
+          "owner": "16-luoc-do-giao-viec.md",
+          "file": "01-giao-viec.md"
+        },
+        {
+          "source": "B",
+          "first": 1695,
+          "last": 1734,
+          "slug": "dao-tao",
+          "title": "S3l — Hướng dẫn và ghi nhận đào tạo",
+          "summary": "Hướng dẫn gắn một việc, còn ghi nhận đào tạo gắn người được đào tạo.",
+          "question": "assigned_task_guide và training_record khác đích tham chiếu nào?",
+          "answer": "Hướng dẫn có assigned_task_id; ghi nhận đào tạo có trainee_person_id. Cả hai giữ người ghi và dấu ẩn.",
+          "owner": "17-luoc-do-dao-tao.md",
+          "file": "02-dao-tao.md"
+        },
+        {
+          "source": "B",
+          "first": 1735,
+          "last": 1812,
+          "slug": "danh-muc-combo",
+          "title": "S3m — Danh mục và combo",
+          "summary": "Danh mục, cấu tạo combo và phụ thu riêng có các bảng nối riêng.",
+          "question": "retired_at và unique index có điều kiện có nên vẽ thành UK vô điều kiện không?",
+          "answer": "Không. retired_at là bổ sung của migration cập nhật combo; chỉ mục áp cho dòng đang dùng theo điều kiện của nó.",
+          "owner": "18-luoc-do-danh-muc-combo.md",
+          "file": "03-danh-muc-combo.md"
+        },
+        {
+          "source": "B",
+          "first": 1813,
+          "last": 1877,
+          "slug": "tai-khoan",
+          "title": "S3n — Tài khoản của người làm",
+          "summary": "Tài khoản, mật khẩu, phiên đăng nhập và mã đặt lại là các bản ghi khác nhau.",
+          "question": "Khóa ngoại person_id đã chứng minh tài khoản luôn gắn người chưa?",
+          "answer": "Chưa. Cần đọc trạng thái và điều kiện gắn. Băm mã phiên dùng bytea, còn băm mật khẩu dùng text.",
+          "owner": "19-luoc-do-tai-khoan.md",
+          "file": "04-tai-khoan.md"
+        }
+      ],
+      "folder": "buoc-15-quan-tri-cong-viec"
+    },
+    {
+      "number": 16,
+      "slug": "cac-lat-them-sau",
+      "title": "Các lát thêm sau",
+      "question": "Mở rộng schema mà vẫn truy được nguồn bằng cách nào?",
+      "why": "Có thay đổi thêm bảng, có thay đổi nối nhóm cũ hoặc chỉ thêm chỉ mục. Mục đích dữ liệu quyết định hình lưu. Tham chiếu món yêu thích không có cùng ý nghĩa với bản chụp của đơn đã bán.",
+      "details": [
+        {
+          "source": "B",
+          "first": 1878,
+          "last": 1919,
+          "slug": "mo-rong",
+          "title": "Mở rộng mà không viết lại lịch sử",
+          "summary": "Đọc toàn dãy schema hiện hành trước khi chọn thêm bảng, cột hay quan hệ.",
+          "question": "Hai bảng cùng tham chiếu món có cần cùng cột chụp giá không?",
+          "answer": "Chọn từ yêu cầu đã có nguồn và schema hiện hành: có thể cần đối tượng, quan hệ hay chỉ đường đọc mới. Ví dụ đơn giữ lịch sử lần bán, còn yêu thích là cấu hình tham chiếu menu theo ADR-145; cùng tham chiếu món chưa đủ lý do dùng cùng hình bảng.",
+          "owner": "29-luoc-do-yeu-thich.md",
+          "file": "01-mo-rong.md"
+        },
+        {
+          "source": "B",
+          "first": 1920,
+          "last": 1987,
+          "slug": "tai-khoan-khach",
+          "title": "S3o — Khách, Google và xác nhận Gmail",
+          "summary": "Nhóm customer giữ tài khoản khách cùng các bản ghi đăng nhập và xác nhận.",
+          "question": "Có nên vẽ thêm khóa ngoại từ customer_account tới person không?",
+          "answer": "Không. Migration không có khóa ngoại ấy; không trộn tài khoản khách với người làm.",
+          "owner": "23-luoc-do-tai-khoan-khach.md",
+          "file": "02-tai-khoan-khach.md"
+        },
+        {
+          "source": "B",
+          "first": 1988,
+          "last": 2035,
+          "slug": "hop-tin-bao-nghi",
+          "title": "S3p — Hộp tin và báo nghỉ",
+          "summary": "Tin trả lời tự nối bảng tin; phối hợp báo nghỉ với chấm công dùng cơ chế khác.",
+          "question": "leave_notice nối attendance_day bằng một khóa ngoại trực tiếp không?",
+          "answer": "Không. Migration dùng trigger và khóa chung cho phần phối hợp; ER không được tự thêm một cạnh khóa ngoại.",
+          "owner": "27-luoc-do-bao-nghi.md",
+          "file": "03-hop-tin-bao-nghi.md"
+        },
+        {
+          "source": "B",
+          "first": 2036,
+          "last": 2094,
+          "slug": "yeu-thich",
+          "title": "S3q — Món yêu thích và bộ món",
+          "summary": "Yêu thích giữ tham chiếu món và lựa chọn theo tài khoản khách.",
+          "question": "Cạnh cha con đã diễn hết điều kiện cùng khách, cùng bộ chưa?",
+          "answer": "Chưa. Cần đọc các điều kiện ghép và trigger của migration yêu thích.",
+          "owner": "29-luoc-do-yeu-thich.md",
+          "file": "04-yeu-thich.md"
+        },
+        {
+          "source": "B",
+          "first": 2095,
+          "last": 2138,
+          "slug": "so-khai-va-model",
+          "title": "S3r — Các sổ bổ sung nhỏ",
+          "summary": "Số khai theo ngày và sổ gọi model đứng cạnh nhau trong hình nhưng không có khóa ngoại nối chúng.",
+          "question": "Có nên đổi đơn vị sổ model sang hậu tố _vnd cho giống bảng tiền khác không?",
+          "answer": "Không. model_call có trường hợp đơn vị riêng được lát 28 giải thích; không đổi nghĩa dữ liệu khi biên soạn bài học.",
+          "owner": "28-luoc-do-so-goi-model.md",
+          "file": "05-so-khai-va-model.md"
+        },
+        {
+          "source": "B",
+          "first": 2139,
+          "last": 2174,
+          "slug": "ngung-nhan-don",
+          "title": "S3s — Các khoảng ngừng nhận đơn",
+          "summary": "Khoảng tạm dừng và khoảng quán không nhìn được hệ thống là hai loại dữ liệu riêng.",
+          "question": "Hai bảng nào giữ hai loại khoảng này?",
+          "answer": "order_intake_pause giữ tạm dừng; shop_blind_spell giữ khoảng quán không nhìn được hệ thống, cùng các mốc và dấu người được khai trong schema.",
+          "owner": "06-luoc-do-nguoi-va-vet.md",
+          "file": "06-ngung-nhan-don.md"
+        }
+      ],
+      "folder": "buoc-16-cac-lat-them-sau"
+    },
+    {
+      "number": 17,
+      "slug": "ban-do-va-thuc-hanh",
+      "title": "Bản đồ schema và cách thêm bảng",
+      "question": "Hôm nay thêm một bảng thì phải chuẩn bị và chứng minh những gì?",
+      "why": "Bản đồ toàn schema giúp lần qua các lát sau khi đã hiểu từng nhóm. Công thức thêm bảng bắt đầu từ câu hỏi cần đọc lại và điều sai cần chặn. Bài tập giúp tự phân biệt bằng chứng thật với hình vẽ có vẻ hợp lý.",
+      "details": [
+        {
+          "source": "B",
+          "first": 2175,
+          "last": 2382,
+          "slug": "ban-do-schema",
+          "title": "S4 — Bản đồ toàn schema",
+          "summary": "Bản đồ chọn các khóa ngoại chính để nối mọi bảng nghiệp vụ tại nền nguồn.",
+          "question": "Vì sao không có cạnh từ mọi bảng tới record_revision?",
+          "answer": "Trigger ghi vết không phải khóa ngoại. Bảng đứng riêng như model_call vẫn có trong bản đồ; person có tham chiếu cũng chưa chứng minh quyền thao tác.",
+          "owner": "06-luoc-do-nguoi-va-vet.md",
+          "file": "01-ban-do-schema.md"
+        },
+        {
+          "source": "B",
+          "first": 2383,
+          "last": 2426,
+          "slug": "them-bang",
+          "title": "Công thức chuẩn bị một bảng mới",
+          "summary": "Chỉ chọn bảng mới sau khi biết câu hỏi, lịch sử riêng và trạng thái sai cần chặn.",
+          "question": "Chưa có luật thì có nên đặt mặc định để tiếp tục migration không?",
+          "answer": "Không. Gửi phần chưa rõ cho người quyết định; thay đổi schema thật cần task và thiết kế được duyệt.",
+          "owner": "01-quy-uoc-du-lieu.md",
+          "file": "02-them-bang.md"
+        },
+        {
+          "source": "B",
+          "first": 2427,
+          "last": 2474,
+          "slug": "cong-them-bang",
+          "title": "S8 — Đi từ câu hỏi tới bằng chứng",
+          "summary": "Mỗi cổng chấm một phạm vi; đọc cả NOTE và SKIP trước khi bàn giao.",
+          "question": "Gate 1e, db-check và reconcile chứng minh cùng một điều không?",
+          "answer": "Không. Gate 1e so tên bảng; db-check chạy database kiểm; reconcile đọc môi trường được chọn. Gate có thể bỏ qua build và test khi chỉ sửa tài liệu.",
+          "owner": "11-cong-chat-luong-pha-2.md",
+          "file": "03-cong-them-bang.md"
+        },
+        {
+          "source": "B",
+          "first": 2475,
+          "last": 2492,
+          "slug": "loi-hay-gap",
+          "title": "Những lỗi dễ mắc và chỗ chặn",
+          "summary": "Mỗi lỗi cần lần tới đúng owner và phép kiểm, không sửa cho hết thông báo một cách máy móc.",
+          "question": "Thấy hai FK riêng hoặc CHECK trạng thái đã đủ kết luận quan hệ và luồng đúng chưa?",
+          "answer": "Chưa. Quan hệ cùng chủ có thể cần FK ghép; CHECK chỉ giữ tập mã, còn chuyển trạng thái theo bảng vòng đời.",
+          "owner": "02-luoc-do-ban-hang.md",
+          "file": "04-loi-hay-gap.md"
+        },
+        {
+          "source": "B",
+          "first": 2493,
+          "last": 2530,
+          "slug": "bai-tap-nen",
+          "title": "Bài tập 1–3 — Phụ thuộc, bản chụp và vết",
+          "summary": "Ba bài đầu thử khả năng phân biệt lịch công việc, kiểm cuối giao dịch và giới hạn đối chiếu.",
+          "question": "Bạn có giải thích được vì sao INSERT qua nhưng COMMIT vẫn thất bại không?",
+          "answer": "Có thể vì khóa ngoại hoãn đòi đủ chuỗi bản chụp lúc chốt; phần gợi ý từng bài chỉ rõ bằng chứng cần lần.",
+          "owner": "03-luoc-do-menu-gia.md",
+          "file": "05-bai-tap-nen.md"
+        },
+        {
+          "source": "B",
+          "first": 2531,
+          "last": 2569,
+          "slug": "bai-tap-mo-rong",
+          "title": "Bài tập 4–6 — Mục đích dữ liệu và hồ sơ đổi",
+          "summary": "Ba bài cuối yêu cầu chọn cách lưu theo mục đích và giữ đúng ranh giới giao dịch.",
+          "question": "Hồ sơ đề xuất đủ để học có phải quyền sửa schema thật không?",
+          "answer": "Không. Cần đánh dấu phần thiếu nguồn và chuyển người quyết định xem; task thay đổi schema vẫn cần thiết kế được duyệt.",
+          "owner": "30-luoc-do-gop-kho-khoan-chi.md",
+          "file": "06-bai-tap-mo-rong.md"
+        }
+      ],
+      "folder": "buoc-17-ban-do-va-thuc-hanh"
+    }
+  ],
+  "diagrams": [
+    {
+      "title": "Cái nhìn tổng của bước 1",
+      "summary": "Một lượt khách có thể gọi thêm, trả bằng nhiều cách và nhận món từ nhiều mẻ. Database phải giữ cả hiện trạng lẫn lịch sử. Nắm bảng, khóa và giao dịch giúp bạn đọc được câu chuyện đó trước khi sửa code.",
+      "code": "flowchart LR\n    order[\"sales_order<br/>Khách gọi gì?\"] --> line[\"order_line<br/>Từng dòng món\"]\n    order --> job[\"station_job<br/>Bếp cần làm gì?\"]\n    order -->|\"Hóa đơn của đơn độc lập\"| bill[\"bill<br/>Phần tiền của lần chốt\"]\n    bill --> refund[\"refund<br/>Lần hoàn có dữ liệu riêng\"]\n",
+      "path": "buoc-01-nen-tang/hinh/00-tong-quan.mmd",
+      "detail": "buoc-01-nen-tang/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 2",
+      "summary": "Database làm việc, schema và vai kết nối là ba khái niệm khác nhau. Biết môi trường giúp bạn đọc đúng nơi. Bản đồ nhóm bảng giúp chọn một lát để học, thay vì đọc hết migration ngay từ đầu.",
+      "code": "flowchart TB\n    owner[\"shop_owner\"] --> migration[\"Chạy migration\"]\n    migration --> shop[\"banhcuon · schema shop<br/>Các bảng nghiệp vụ\"]\n    migration --> version[\"public.schema_migrations<br/>version và dirty\"]\n    backend[\"Backend\"] --> app[\"shop_app\"]\n    app -->|\"Đọc, thêm, sửa\"| shop\n    test[\"Bộ kiểm database\"] --> separate[\"Database kiểm riêng\"]\n    shop -.-> groups[\"Chọn nhóm theo câu hỏi:<br/>bàn, menu, tiền, bếp, người\"]\n",
+      "path": "buoc-02-moi-truong-va-ban-do/hinh/00-tong-quan.mmd",
+      "detail": "buoc-02-moi-truong-va-ban-do/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "A",
+      "line": 98,
+      "title": "Bản đồ quan hệ của một lượt khách",
+      "summary": "Quan hệ nối bàn tới phiên, đơn, dòng món, việc bếp và hóa đơn.",
+      "path": "buoc-03-mot-luot-khach/hinh/01-a-01-quan-he.mmd",
+      "detail": "buoc-03-mot-luot-khach/01-quan-he.md",
+      "code": "erDiagram\n    dining_table ||--o{ table_session_member : tham_gia\n    table_session ||--o{ table_session_member : gom_ban\n    table_session ||--o{ sales_order : gom_luot_goi\n    sales_order ||--o{ order_line : gom_dong_mon\n    menu_item ||--o{ order_line : mon_goc\n    order_line ||--o{ order_line_component : chup_thanh_phan\n    order_line ||--o{ order_line_option : chup_lua_chon\n    sales_order ||--o{ station_job : viec_bep\n    production_batch ||--o{ production_batch_item : phan_bo\n    station_job ||--o{ production_batch_item : nhan_phan_bo\n    table_session ||--o| bill : hoa_don_phien\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 3",
+      "summary": "Một bàn có nhiều lượt sử dụng theo thời gian. Một phiên lại có thể chứa nhiều lượt gọi. Tách các đối tượng này giúp tránh đếm nhầm lượt khách, hiểu nhầm món đã ra và cộng trùng tiền.",
+      "code": "flowchart LR\n    table[\"dining_table<br/>Bàn vật lý\"] --> member[\"table_session_member<br/>Bàn thuộc phiên nào?\"]\n    session[\"table_session<br/>Lượt sử dụng\"] --> member\n    member -->|\"Cặp bàn và phiên\"| order[\"sales_order<br/>Mỗi lượt gọi\"]\n    order --> line[\"order_line<br/>Món, lượng, dấu mang về\"]\n    order --> job[\"station_job<br/>Việc bếp\"]\n    session --> bill[\"bill<br/>Chốt tiền của phiên\"]\n    menu[\"menu_item<br/>Menu hiện hành\"] -->|\"Chụp dữ liệu lúc đặt\"| line\n",
+      "path": "buoc-03-mot-luot-khach/hinh/00-tong-quan.mmd",
+      "detail": "buoc-03-mot-luot-khach/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 4",
+      "summary": "Tên cột và kiểu dữ liệu giúp đọc đúng ý nghĩa của giá trị. Ràng buộc, trigger và giao dịch giữ những phần khác nhau của dữ liệu. Biết giới hạn của từng cơ chế giúp chọn đúng phép kiểm.",
+      "code": "flowchart TB\n    write[\"Ghi dữ liệu trong giao dịch\"] --> check[\"NOT NULL, CHECK, UNIQUE<br/>Khóa ngoại không hoãn\"]\n    check --> commit[\"COMMIT<br/>Kiểm ràng buộc hoãn\"]\n    commit --> valid[\"Ghi nhận trọn giao dịch\"]\n    check -->|\"Vi phạm\"| rollback[\"ROLLBACK<br/>Hủy giao dịch\"]\n    commit -->|\"Vi phạm\"| rollback\n    write -->|\"Cập nhật thuộc cơ chế vết\"| trigger[\"Trigger ghi vết\"]\n    trigger --> revision[\"record_revision<br/>Trước, sau, lý do, người\"]\n    revision -.->|\"Cùng giao dịch\"| commit\n",
+      "path": "buoc-04-kieu-va-bao-ve/hinh/00-tong-quan.mmd",
+      "detail": "buoc-04-kieu-va-bao-ve/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 5",
+      "summary": "Tự xem cấu trúc bảng giúp nối khái niệm với dữ liệu thật. Các lớp kiểm trả lời những câu hỏi khác nhau. Bạn cần biết dữ liệu nào chỉ để thử trước lần sửa đầu tiên.",
+      "code": "flowchart TB\n    setup[\"make setup\"] --> psql[\"make psql\"]\n    psql --> read[\"Đọc cấu trúc và bản chụp trên đơn\"]\n    read --> migration[\"Đọc migration và test liên quan\"]\n    migration --> tests[\"db-check<br/>Database kiểm riêng\"]\n    migration --> reconcile[\"reconcile<br/>Database làm việc\"]\n    tests --> ready[\"Lần cửa ghi, giao dịch, người và test<br/>trước lần sửa đầu\"]\n    reconcile --> ready\n",
+      "path": "buoc-05-tu-doc-database/hinh/00-tong-quan.mmd",
+      "detail": "buoc-05-tu-doc-database/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 46,
+      "title": "S1 — Phụ thuộc toàn quy trình",
+      "summary": "Cạnh liền của S1 theo cột Cần xong trước; cạnh nét đứt chỉ đường đọc.",
+      "path": "buoc-06-de-bai-va-phu-thuoc/hinh/01-s1-phu-thuoc.mmd",
+      "detail": "buoc-06-de-bai-va-phu-thuoc/02-phu-thuoc.md",
+      "code": "flowchart TB\n    facts[\"Dữ kiện quán<br/>master_plan/shop-facts.md\"]\n    subgraph phase_one[\"Pha 1: đề bài và cách bảo vệ\"]\n        inv[\"Bất biến<br/>quality/invariants.md\"]\n        req[\"Yêu cầu dữ liệu<br/>docs/product/1-system-design/04-yeu-cau-du-lieu.md\"]\n        guard[\"Tầng bảo vệ<br/>docs/product/1-system-design/03-bao-ve-invariant.md\"]\n        day[\"Mốc và ngày bán<br/>docs/product/1-system-design/02-thoi-gian-ngay-ban.md\"]\n        ready[\"Đầu vào pha 1 đã có nguồn\"]\n        inv --> ready\n        req --> ready\n        guard --> ready\n        day --> ready\n    end\n    facts --> inv\n    facts --> req\n    facts --> guard\n    facts --> day\n    subgraph phase_two[\"Pha 2: nơi cất và bằng chứng\"]\n        p01[\"P2-01: ranh giới và từ vựng\"]\n        p02[\"P2-02: Gate 1d hiểu vùng pha 2\"]\n        p03[\"P2-03: quy ước dữ liệu\"]\n        p12[\"P2-12: DBMS và quy ước code\"]\n        subgraph slices[\"Năm lát có phụ thuộc riêng\"]\n            p04[\"P2-04: bán hàng lõi\"]\n            p05[\"P2-05: menu và giá\"]\n            p06[\"P2-06: đường tiền\"]\n            p07[\"P2-07: sản xuất theo mẻ\"]\n            p08[\"P2-08: người và vết\"]\n        end\n        p09[\"P2-09: migration và đường lùi\"]\n        p10[\"P2-10: dữ liệu mồi\"]\n        p11[\"P2-11: bộ đối chiếu\"]\n        p13[\"P2-13: diễn scenario và chấm cổng\"]\n        p14[\"P2-14: rà ranh giới và pointer\"]\n        p01 --> p02\n        p01 --> p03\n        p03 --> p12\n        p03 --> p04\n        p03 --> p05\n        p03 --> p06\n        p03 --> p07\n        p03 --> p08\n        p12 --> p04\n        p12 --> p05\n        p12 --> p06\n        p12 --> p07\n        p12 --> p08\n        p04 --> p06\n        p04 --> p07\n        p06 --> p08\n        p04 --> p09\n        p05 --> p09\n        p06 --> p09\n        p07 --> p09\n        p08 --> p09\n        p04 --> p10\n        p05 --> p10\n        p04 --> p11\n        p05 --> p11\n        p06 --> p11\n        p07 --> p11\n        p08 --> p11\n        p10 --> p11\n        p03 --> p13\n        p04 --> p13\n        p05 --> p13\n        p06 --> p13\n        p07 --> p13\n        p08 --> p13\n        p09 --> p13\n        p10 --> p13\n        p11 --> p13\n        p12 --> p13\n        p13 --> p14\n    end\n    ready -.-> p01\n    ready -.-> p07\n    p14 --> gate[\"Cổng pha 2<br/>docs/product/2-db/11-cong-chat-luong-pha-2.md<br/>Đủ bằng chứng và chủ repo ký chuyển pha\"]\n    gate --> phase_three[\"Pha 3: quyền, cửa ghi và hợp đồng\"]\n    p03 -.-> admin[\"Lane P2A: yêu cầu admin rồi dựng từng lát\"]\n    p08 -.-> admin\n    admin -.-> later[\"Lát thêm sau: tiếp tục cùng quy trình kiểm\"]\n    gate -.-> later\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 6",
+      "summary": "Schema cần trả lời được câu hỏi đọc lại và chặn được trạng thái sai. Vì thế pha 1 giao đề bài và tầng bảo vệ trước khi pha 2 chọn nơi cất. Mã bước chỉ định danh; bảng phụ thuộc mới nói việc nào cần xong trước.",
+      "code": "flowchart TB\n    facts[\"Dữ kiện quán, ranh giới và kiến trúc\"] --> requirement[\"Yêu cầu dữ liệu<br/>Cần đọc được gì?\"]\n    facts --> invariant[\"Bất biến và tầng bảo vệ<br/>Cần ngăn hoặc phát hiện sai gì?\"]\n    requirement --> conventions[\"Quy ước dữ liệu\"]\n    invariant --> conventions\n    conventions --> dbms[\"DBMS và công cụ chạy thật\"]\n    conventions --> slices[\"Các lát schema\"]\n    dbms --> slices\n    slices --> evidence[\"Migration, test, đối chiếu và scenario\"]\n    evidence --> gate[\"Bằng chứng và cổng nghiệm thu\"]\n",
+      "path": "buoc-06-de-bai-va-phu-thuoc/hinh/00-tong-quan.mmd",
+      "detail": "buoc-06-de-bai-va-phu-thuoc/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 7",
+      "summary": "Các lát chỉ ghép được nếu dùng cùng nghĩa dữ liệu và cùng cách chấm bằng chứng. Cổng cần nhận đúng nội dung thuộc pha 2. DBMS đã chọn quyết định ràng buộc nào có thể chạy thật.",
+      "code": "flowchart TB\n    boundary[\"P2-01<br/>Ranh giới và nghĩa của bằng chứng\"] --> gate[\"P2-02<br/>Cổng nhận SQL, chặn nội dung pha sau\"]\n    boundary --> conventions[\"P2-03<br/>Tiền, mốc, khóa, trạng thái, lịch sử\"]\n    conventions --> dbms[\"P2-12<br/>PostgreSQL 17 và bộ kiểm\"]\n    conventions --> slices[\"P2-04 đến P2-08<br/>Thiết kế các lát\"]\n    dbms --> slices\n",
+      "path": "buoc-07-ranh-gioi-va-quy-uoc/hinh/00-tong-quan.mmd",
+      "detail": "buoc-07-ranh-gioi-va-quy-uoc/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 386,
+      "title": "S3a — Các bảng bán hàng lõi",
+      "summary": "ER lõi cho thấy quan hệ ghép và các cột được bổ sung qua nhiều migration.",
+      "path": "buoc-08-ban-hang-va-trang-thai/hinh/01-s3a-er-loi.mmd",
+      "detail": "buoc-08-ban-hang-va-trang-thai/02-er-loi.md",
+      "code": "erDiagram\n    dining_table {\n        bigint id PK\n        text label UK\n        timestamptz created_at\n    }\n    table_session {\n        bigint id PK\n        text status\n        boolean is_closed\n        timestamptz created_at\n        bigint id_if_closed FK, UK\n    }\n    table_session_member {\n        bigint id PK\n        bigint table_session_id FK\n        bigint dining_table_id FK\n        boolean session_closed FK\n        timestamptz cleaned_at\n        timestamptz created_at\n        bigint person_id FK\n    }\n    qr_code {\n        bigint id PK\n        bigint dining_table_id FK\n        text code UK\n        timestamptz issued_at\n        timestamptz replaced_at\n        timestamptz created_at\n        bigint person_id FK\n    }\n    sales_order {\n        bigint id PK\n        text channel_code\n        text status\n        bigint table_session_id FK\n        bigint dining_table_id FK\n        timestamptz created_at\n        text handover_code\n        boolean is_door_delivery\n        text customer_phone\n        text delivery_address\n        timestamptz customer_needed_at\n        text customer_name\n        text contact_note\n        text submission_code UK\n        bigint qr_code_id FK\n        bigint id_if_standalone UK\n        bigint id_if_completed_standalone FK\n        bigint id_if_approved UK\n        bigint id_if_cancelled UK\n        bigint customer_account_id FK\n    }\n    order_line {\n        bigint id PK, FK\n        bigint sales_order_id FK\n        integer quantity\n        boolean is_takeaway FK\n        timestamptz created_at\n        bigint menu_item_id FK\n        text item_name\n        bigint unit_price_vnd\n        bigint line_total_vnd\n        timestamptz priced_at\n        integer component_count FK\n        bigint menu_combo_id FK\n        bigint parent_order_line_id FK\n        boolean is_combo_line\n        boolean parent_is_combo_line FK\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    menu_item {\n        bigint id PK\n        text name UK\n    }\n    menu_combo {\n        bigint id PK\n        text name\n    }\n    customer_account {\n        bigint id PK\n        text display_name\n    }\n    table_session ||..o{ table_session_member : \"table_session_id và session_closed\"\n    dining_table ||..o{ table_session_member : \"dining_table_id\"\n    person o|..o{ table_session_member : \"person_id\"\n    table_session_member o|..o{ sales_order : \"table_session_id và dining_table_id\"\n    qr_code o|..o{ sales_order : \"qr_code_id và dining_table_id\"\n    customer_account o|..o{ sales_order : \"customer_account_id\"\n    sales_order ||..o{ order_line : \"sales_order_id\"\n    menu_item o|..o{ order_line : \"menu_item_id\"\n    menu_combo o|..o{ order_line : \"menu_combo_id\"\n    order_line o|..o{ order_line : \"parent_order_line_id và sales_order_id và parent_is_combo_line và is_takeaway\"\n    dining_table ||..o{ qr_code : \"dining_table_id\"\n    person ||..o{ qr_code : \"person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 501,
+      "title": "S6a — Vòng đời phiên bàn",
+      "summary": "Phiên có bốn mã trạng thái; trạng thái của bàn được đọc từ chi tiết.",
+      "path": "buoc-08-ban-hang-va-trang-thai/hinh/02-s6a-vong-doi-phien.mmd",
+      "detail": "buoc-08-ban-hang-va-trang-thai/03-vong-doi-phien.md",
+      "code": "stateDiagram-v2\n    [*] --> open : lượt gọi đầu tiên ở bàn trống\n    open --> serving : đơn đầu tiên được xác nhận, việc xuống bếp\n    serving --> awaiting_payment : quầy tính tổng cả phiên, ra hoá đơn\n    awaiting_payment --> serving : khách gọi thêm\n    awaiting_payment --> closed : đã nhận tiền hoặc cho nợ, quầy đóng phiên\n    closed --> [*]\n    note right of closed\n        Ca từ chối: xem 05-vong-doi.md mục 5.6\n        Lời luật I-016 ở quality/invariants.md\n        is_closed là cột sinh từ status\n    end note\n    note left of open\n        Mã open serving awaiting_payment closed\n        Tập mã từ table_session_status_check\n        Mũi tên từ 05-vong-doi.md mục 5.3\n    end note\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 534,
+      "title": "S6b — Vòng đời đơn",
+      "summary": "CHECK giữ tập mã đơn, còn bảng vòng đời mới quy định cặp chuyển hợp lệ.",
+      "path": "buoc-08-ban-hang-va-trang-thai/hinh/03-s6b-vong-doi-don.mmd",
+      "detail": "buoc-08-ban-hang-va-trang-thai/04-vong-doi-don.md",
+      "code": "stateDiagram-v2\n    [*] --> new : khách gửi, hoặc quầy nhập xong\n    new --> pending_confirmation : kênh phải duyệt\n    new --> confirmed : kênh không phải duyệt\n    pending_confirmation --> confirmed : duyệt đơn\n    pending_confirmation --> cancelled : từ chối đơn\n    confirmed --> in_progress : nổ đơn thành việc của từng trạm\n    confirmed --> cancelled : quầy huỷ\n    in_progress --> completed : mọi việc trạm đã tới tay khách\n    in_progress --> delivering : đơn giao tận nơi rời quán\n    in_progress --> cancelled : quầy huỷ\n    delivering --> completed : giao xong và thu tiền\n    completed --> cancelled : quầy huỷ đơn đã xong\n    completed --> [*]\n    cancelled --> [*]\n    note right of pending_confirmation\n        Kênh nào phải duyệt là dữ kiện quán\n        Xem shop-facts.md mục 6.2, bài này không chép\n    end note\n    note left of new\n        Tập mã từ sales_order_status_check\n        Mũi tên từ 05-vong-doi.md mục 5.2\n    end note\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 8",
+      "summary": "Phiên và bàn cùng tồn tại chưa đủ chứng minh chúng thuộc cùng một lượt sử dụng. Khóa ghép giữ quan hệ đó. Tập giá trị trạng thái lại khác bảng chuyển tiếp nghiệp vụ, nên cần đọc hai nguồn riêng.",
+      "code": "flowchart TB\n    subgraph relation[\"Quan hệ bàn, phiên và đơn\"]\n        table[\"dining_table\"] --> member[\"table_session_member\"]\n        session[\"table_session\"] --> member\n        member -->|\"Cặp phiên và bàn\"| order[\"sales_order\"]\n        order --> line[\"order_line\"]\n    end\n    subgraph session_life[\"Vòng đời phiên\"]\n        so[\"open\"] -->|\"Đơn đầu được xác nhận\"| ss[\"serving\"]\n        ss -->|\"Ra hóa đơn\"| sa[\"awaiting_payment\"]\n        sa -->|\"Gọi thêm\"| ss\n        sa -->|\"Nhận tiền hoặc cho nợ; đóng phiên\"| sc[\"closed\"]\n    end\n    subgraph order_life[\"Vòng đời đơn\"]\n        onew[\"new\"] -->|\"Kênh phải duyệt\"| op[\"pending_confirmation\"]\n        onew -->|\"Kênh không phải duyệt\"| oc[\"confirmed\"]\n        op -->|\"Duyệt\"| oc\n        op -->|\"Từ chối\"| ox[\"cancelled\"]\n        oc --> oi[\"in_progress\"]\n        oc -->|\"Quầy hủy\"| ox\n        oi --> od[\"delivering\"]\n        oi --> of[\"completed\"]\n        oi -->|\"Quầy hủy\"| ox\n        od -->|\"Giao xong và thu tiền\"| of\n        of -->|\"Quầy hủy đơn đã xong\"| ox\n    end\n    session -.->|\"status\"| so\n    order -.->|\"status\"| onew\n",
+      "path": "buoc-08-ban-hang-va-trang-thai/hinh/00-tong-quan.mmd",
+      "detail": "buoc-08-ban-hang-va-trang-thai/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 595,
+      "title": "S3b — Menu, lựa chọn và chuỗi thành phần",
+      "summary": "Bảng cấu tạo menu và bảng chụp của dòng đơn có mục đích khác nhau.",
+      "path": "buoc-09-menu-va-ban-chup/hinh/01-s3b-er-menu.mmd",
+      "detail": "buoc-09-menu-va-ban-chup/02-er-menu.md",
+      "code": "erDiagram\n    menu_item {\n        bigint id PK\n        text name UK\n        timestamptz discontinued_at\n        timestamptz created_at\n        text image_code\n    }\n    menu_component {\n        bigint id PK\n        text name UK\n        bigint base_price_vnd\n        boolean takes_filling\n        timestamptz created_at\n    }\n    menu_item_component {\n        bigint id PK\n        bigint menu_item_id FK\n        bigint menu_component_id FK\n        integer quantity\n        timestamptz created_at\n    }\n    option_group {\n        bigint id PK\n        text name UK\n        timestamptz created_at\n    }\n    menu_option {\n        bigint id PK\n        bigint option_group_id FK\n        text name\n        bigint surcharge_vnd\n        timestamptz created_at\n        boolean is_default\n        timestamptz hidden_at\n        bigint hidden_by_person_id FK\n    }\n    menu_item_option_group {\n        bigint id PK\n        bigint menu_item_id FK\n        bigint option_group_id FK\n        timestamptz created_at\n    }\n    option_group_prerequisite {\n        bigint id PK\n        bigint option_group_id FK\n        bigint menu_option_id FK\n        timestamptz created_at\n    }\n    order_line_component {\n        bigint id PK\n        bigint order_line_id FK\n        integer position\n        integer line_component_count FK\n        integer previous_position FK\n        bigint menu_component_id FK\n        text component_name\n        integer quantity\n        boolean takes_filling\n        bigint base_price_vnd\n        timestamptz created_at\n    }\n    order_line_option {\n        bigint id PK\n        bigint order_line_id FK\n        bigint menu_option_id FK\n        text option_group_name\n        text option_name\n        bigint surcharge_vnd\n        timestamptz created_at\n    }\n    order_line {\n        bigint id PK, FK\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    menu_item ||..o{ menu_item_component : \"menu_item_id\"\n    menu_component ||..o{ menu_item_component : \"menu_component_id\"\n    option_group ||..o{ menu_option : \"option_group_id\"\n    person o|..o{ menu_option : \"hidden_by_person_id\"\n    menu_item ||..o{ menu_item_option_group : \"menu_item_id\"\n    option_group ||..o{ menu_item_option_group : \"option_group_id\"\n    option_group ||..o{ option_group_prerequisite : \"option_group_id\"\n    menu_option ||..o{ option_group_prerequisite : \"menu_option_id\"\n    order_line ||..o{ order_line_component : \"order_line_id và line_component_count\"\n    menu_component ||..o{ order_line_component : \"menu_component_id\"\n    order_line_component o|..o{ order_line_component : \"order_line_id và previous_position\"\n    order_line ||..o{ order_line_option : \"order_line_id\"\n    menu_option ||..o{ order_line_option : \"menu_option_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 699,
+      "title": "S5 — Ghi trọn một bản chụp",
+      "summary": "Ghi đơn, dòng món và chuỗi thành phần trong cùng giao dịch rồi kiểm đủ khi chốt.",
+      "path": "buoc-09-menu-va-ban-chup/hinh/02-s5-giao-dich.mmd",
+      "detail": "buoc-09-menu-va-ban-chup/03-giao-dich.md",
+      "code": "sequenceDiagram\n    participant W as Cửa ghi trong ứng dụng\n    participant D as PostgreSQL\n    participant K as Bộ kiểm ràng buộc của giao dịch\n    W->>D: BEGIN\n    W->>D: Khai shop.actor_person_id và shop.revision_reason khi đường ghi cần\n    W->>D: INSERT INTO sales_order và nhận id\n    D->>K: Kiểm NOT NULL, CHECK và khóa ngoại không hoãn\n    W->>D: INSERT INTO order_line với component_count và giá đã chụp\n    D->>K: Xếp order_line_last_component_fkey để kiểm cuối giao dịch\n    loop Từng vị trí của bản chụp thành phần\n        W->>D: INSERT INTO order_line_component\n        D->>K: Xếp order_line_component_line_fkey và order_line_component_previous_position_fkey\n    end\n    opt Có lựa chọn trên dòng món\n        W->>D: INSERT INTO order_line_option với tên và phụ thu đã chụp\n    end\n    Note over D,K: DEFERRABLE INITIALLY DEFERRED được kiểm khi COMMIT nếu chưa yêu cầu kiểm sớm\n    Note over D,K: db/migrations/20260927140000_menu_gia.up.sql\n    alt Đã ghi đủ chuỗi và mọi ràng buộc đều hợp lệ\n        W->>D: COMMIT\n        D->>K: Kiểm các khóa ngoại hoãn\n        K-->>D: Hợp lệ\n        D-->>W: Giao dịch được ghi nhận\n    else Thiếu vị trí cuối hoặc đứt chuỗi thành phần\n        W->>D: COMMIT\n        D->>K: Kiểm các khóa ngoại hoãn\n        K-->>D: Vi phạm khóa ngoại\n        D-->>W: COMMIT thất bại và giao dịch bị hủy\n        W->>D: ROLLBACK để kết thúc xử lý lỗi nếu giao dịch còn mở\n        Note over W,D: Không giữ lại nửa đơn đã ghi trong giao dịch lỗi\n    end\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 9",
+      "summary": "Tham chiếu món cho biết nguồn hiện hành, còn bản chụp giữ dữ liệu của lần đặt. Một dòng cần đủ thành phần khi giao dịch kết thúc. Vì vậy thiết kế bản chụp phải đi cùng cách ghi và phép kiểm cuối giao dịch.",
+      "code": "flowchart LR\n    menu[\"Menu hiện hành<br/>menu_item, thành phần, lựa chọn\"] -->|\"Dữ liệu lúc đặt\"| line[\"order_line<br/>Tên, giá, mốc giá\"]\n    subgraph transaction[\"Cùng một giao dịch\"]\n        line --> components[\"order_line_component<br/>Chuỗi thành phần đã chụp\"]\n        line --> options[\"order_line_option<br/>Lựa chọn đã chụp\"]\n        components --> commit[\"COMMIT<br/>Kiểm đủ chuỗi\"]\n        options --> commit\n    end\n    commit --> reread[\"Đọc lại lần đặt từ bản chụp\"]\n    menu --> change[\"Menu đổi về sau\"]\n    change -.->|\"Không dùng giá mới để tính lại đơn cũ\"| reread\n",
+      "path": "buoc-09-menu-va-ban-chup/hinh/00-tong-quan.mmd",
+      "detail": "buoc-09-menu-va-ban-chup/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 768,
+      "title": "S3c — Hóa đơn, trả trước, nợ và hoàn",
+      "summary": "Các liên kết giữ được khoản gốc và từng lần sử dụng tiền trả trước.",
+      "path": "buoc-10-duong-tien/hinh/01-s3c-er-tien.mmd",
+      "detail": "buoc-10-duong-tien/02-er-tien.md",
+      "code": "erDiagram\n    bill {\n        bigint id PK\n        bigint table_session_id FK, UK\n        bigint sales_order_id FK, UK\n        bigint due_vnd\n        bigint cash_vnd\n        bigint transfer_vnd\n        bigint prepaid_cash_vnd\n        bigint prepaid_transfer_vnd\n        bigint debt_vnd\n        text debtor_name\n        bigint id_if_prepaid FK\n        timestamptz booked_at\n        date sale_date FK\n        timestamptz created_at\n        bigint person_id FK\n        bigint paper_ledger_id FK\n        integer paper_entry_count FK\n        integer paper_position\n        text debt_note\n        bigint discount_vnd\n        text discount_customer_name\n    }\n    debt_collection {\n        bigint id PK\n        bigint bill_id FK\n        bigint debt_vnd FK\n        bigint cash_vnd\n        bigint transfer_vnd\n        timestamptz booked_at\n        date sale_date\n        timestamptz created_at\n        bigint person_id FK\n        bigint remaining_before_vnd FK\n        bigint remaining_vnd\n    }\n    prepayment {\n        bigint id PK\n        bigint sales_order_id FK, UK\n        bigint cash_vnd\n        bigint transfer_vnd\n        timestamptz booked_at\n        date sale_date\n        timestamptz created_at\n        bigint person_id FK\n    }\n    prepayment_use {\n        bigint id PK\n        bigint prepayment_id FK\n        bigint sales_order_id FK\n        integer use_no\n        bigint cash_before_vnd FK\n        bigint transfer_before_vnd FK\n        bigint take_cash_vnd FK\n        bigint take_transfer_vnd FK\n        bigint cash_after_vnd\n        bigint transfer_after_vnd\n        bigint take_vnd FK\n        bigint first_prepayment_id FK\n        integer previous_use_no FK\n        bigint bill_id FK, UK\n        bigint refund_id FK, UK\n        timestamptz created_at\n    }\n    refund {\n        bigint id PK\n        bigint bill_id FK\n        bigint prepayment_id FK\n        bigint amount_vnd\n        text method_code\n        text source_method_code\n        text reason\n        bigint id_if_prepayment_return FK\n        timestamptz booked_at\n        date sale_date\n        timestamptz created_at\n        bigint person_id FK\n    }\n    table_session {\n        bigint id PK\n        text status\n    }\n    sales_order {\n        bigint id PK\n        text status\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    paper_ledger {\n        bigint id PK\n        date sale_date UK\n    }\n    table_session o|..o| bill : \"table_session_id\"\n    sales_order o|..o| bill : \"sales_order_id\"\n    prepayment_use o|..o{ bill : \"id_if_prepaid\"\n    person ||..o{ bill : \"person_id\"\n    paper_ledger o|..o{ bill : \"paper_ledger_id và sale_date và paper_entry_count\"\n    bill ||..o{ debt_collection : \"bill_id và debt_vnd\"\n    person ||..o{ debt_collection : \"person_id\"\n    debt_collection o|..o| debt_collection : \"bill_id và remaining_before_vnd\"\n    sales_order ||..o| prepayment : \"sales_order_id\"\n    person ||..o{ prepayment : \"person_id\"\n    bill o|..o{ refund : \"bill_id\"\n    prepayment o|..o{ refund : \"prepayment_id\"\n    prepayment_use ||..o{ refund : \"id_if_prepayment_return\"\n    person ||..o{ refund : \"person_id\"\n    prepayment ||..o{ prepayment_use : \"prepayment_id và sales_order_id\"\n    prepayment o|..o{ prepayment_use : \"first_prepayment_id và sales_order_id và cash_before_vnd và transfer_before_vnd\"\n    prepayment_use o|..o{ prepayment_use : \"prepayment_id và previous_use_no và cash_before_vnd và transfer_before_vnd\"\n    bill o|..o| prepayment_use : \"bill_id và sales_order_id và take_cash_vnd và take_transfer_vnd\"\n    refund o|..o| prepayment_use : \"refund_id và prepayment_id và take_vnd\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 887,
+      "title": "S3d — Đầu két, đếm két và đối soát",
+      "summary": "Số đầu ngày, số đếm và lần ký hoặc mở lại ngày là những bản ghi riêng.",
+      "path": "buoc-10-duong-tien/hinh/02-s3d-ket-va-doi-soat.mmd",
+      "detail": "buoc-10-duong-tien/03-ket-va-doi-soat.md",
+      "code": "erDiagram\n    opening_float {\n        bigint id PK\n        date sale_date UK\n        timestamptz created_at\n        bigint person_id FK\n    }\n    opening_float_line {\n        bigint id PK\n        bigint opening_float_id FK\n        bigint denomination_vnd\n        bigint amount_vnd\n        timestamptz created_at\n    }\n    cash_count {\n        bigint id PK\n        date sale_date UK\n        bigint person_id FK\n        timestamptz created_at\n    }\n    cash_count_line {\n        bigint id PK\n        bigint cash_count_id FK\n        bigint denomination_vnd\n        bigint amount_vnd\n        timestamptz created_at\n    }\n    reconciled_day {\n        bigint id PK\n        date sale_date FK\n        bigint person_id FK\n        timestamptz created_at\n        bigint gap_vnd\n        text gap_explanation\n        bigint previous_reconciled_day_id FK, UK\n    }\n    reconciled_day_reopening {\n        bigint id PK\n        bigint reconciled_day_id FK, UK\n        date sale_date FK\n        text reason\n        bigint person_id FK\n        timestamptz created_at\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    person ||..o{ opening_float : \"person_id\"\n    opening_float ||..o{ opening_float_line : \"opening_float_id\"\n    person ||..o{ cash_count : \"person_id\"\n    cash_count ||..o{ cash_count_line : \"cash_count_id\"\n    cash_count ||..o{ reconciled_day : \"sale_date\"\n    opening_float ||..o{ reconciled_day : \"sale_date\"\n    person ||..o{ reconciled_day : \"person_id\"\n    reconciled_day_reopening o|..o| reconciled_day : \"previous_reconciled_day_id và sale_date\"\n    reconciled_day ||..o| reconciled_day_reopening : \"reconciled_day_id và sale_date\"\n    person ||..o{ reconciled_day_reopening : \"person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 10",
+      "summary": "Hóa đơn, trả trước, dùng trả trước, thu nợ và hoàn tiền cần đọc riêng. Mốc tính tiền và ngày bán giúp cộng đúng ngày. Nhóm két nối với ngày bằng khóa thật, không chỉ bằng tên cột giống nhau.",
+      "code": "flowchart TB\n    prepayment[\"prepayment<br/>Khoản trả trước\"] --> use[\"prepayment_use<br/>Phần đã dùng\"]\n    use -->|\"Dùng cho hóa đơn\"| bill[\"bill\"]\n    use -->|\"Dùng cho hoàn\"| refund[\"refund\"]\n    bill --> debt[\"debt_collection<br/>Thu nợ của hóa đơn\"]\n    bill --> refund\n    prepayment --> refund\n    opening[\"opening_float<br/>Đầu két theo ngày\"] --> day[\"reconciled_day<br/>Dấu đối soát theo sale_date\"]\n    count[\"cash_count<br/>Số đếm theo ngày\"] --> day\n    day --> reopen[\"reconciled_day_reopening<br/>Lần mở lại\"]\n",
+      "path": "buoc-10-duong-tien/hinh/00-tong-quan.mmd",
+      "detail": "buoc-10-duong-tien/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 982,
+      "title": "S3e — Từ việc trạm tới mẻ",
+      "summary": "Sơ đồ sản xuất giữ nhu cầu, mẻ, phân bổ, chuyển phần và ghi nhận làm sai.",
+      "path": "buoc-11-san-xuat-theo-me/hinh/01-s3e-er-san-xuat.mmd",
+      "detail": "buoc-11-san-xuat-theo-me/02-er-san-xuat.md",
+      "code": "erDiagram\n    menu_component_station {\n        bigint id PK\n        bigint menu_component_id FK\n        text station_code\n        timestamptz created_at\n    }\n    station_job {\n        bigint id PK\n        bigint sales_order_id FK\n        bigint order_line_id FK\n        bigint order_line_component_id FK\n        text station_code\n        integer line_quantity FK\n        integer component_quantity FK\n        integer unit_limit\n        integer position\n        text status\n        bigint id_if_made_or_served FK, UK\n        timestamptz created_at\n    }\n    production_batch {\n        bigint id PK\n        timestamptz made_at\n        timestamptz rolled_back_at\n        boolean is_rolled_back\n        timestamptz created_at\n        bigint made_by_person_id FK\n        bigint rolled_back_by_person_id FK\n    }\n    production_batch_item {\n        bigint id PK, FK\n        bigint production_batch_id FK\n        bigint made_for_station_job_id FK\n        bigint station_job_id FK\n        boolean batch_rolled_back FK\n        bigint live_station_job_id FK, UK\n        bigint transferred_station_job_id FK\n        timestamptz created_at\n    }\n    station_job_transfer {\n        bigint id PK\n        bigint production_batch_item_id FK\n        bigint from_station_job_id FK\n        bigint to_station_job_id FK\n        timestamptz transferred_at\n        timestamptz created_at\n        bigint person_id FK\n    }\n    wrong_make_note {\n        bigint id PK\n        bigint station_job_id FK\n        bigint sales_order_id FK\n        bigint live_station_job_id FK, UK\n        text note\n        bigint person_id FK\n        timestamptz created_at\n        timestamptz cancelled_at\n        bigint cancelled_by_person_id FK\n    }\n    menu_component {\n        bigint id PK\n        text name UK\n    }\n    sales_order {\n        bigint id PK\n        text status\n    }\n    order_line {\n        bigint id PK, FK\n    }\n    order_line_component {\n        bigint id PK\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    menu_component ||..o{ menu_component_station : \"menu_component_id\"\n    sales_order ||..o{ station_job : \"sales_order_id\"\n    order_line o|..o{ station_job : \"order_line_id và sales_order_id và line_quantity\"\n    order_line_component o|..o{ station_job : \"order_line_component_id và order_line_id và component_quantity\"\n    production_batch_item o|..o| station_job : \"id_if_made_or_served\"\n    person ||..o{ production_batch : \"made_by_person_id\"\n    person o|..o{ production_batch : \"rolled_back_by_person_id\"\n    production_batch ||..o{ production_batch_item : \"production_batch_id và batch_rolled_back\"\n    station_job ||..o{ production_batch_item : \"made_for_station_job_id\"\n    station_job ||..o{ production_batch_item : \"station_job_id\"\n    station_job_transfer o|..o| production_batch_item : \"id và transferred_station_job_id\"\n    station_job o|..o| production_batch_item : \"live_station_job_id\"\n    production_batch_item ||..o{ station_job_transfer : \"production_batch_item_id\"\n    station_job ||..o{ station_job_transfer : \"from_station_job_id\"\n    station_job ||..o{ station_job_transfer : \"to_station_job_id\"\n    person ||..o{ station_job_transfer : \"person_id\"\n    station_job ||..o{ wrong_make_note : \"station_job_id và sales_order_id\"\n    sales_order ||..o{ wrong_make_note : \"sales_order_id\"\n    person ||..o{ wrong_make_note : \"person_id\"\n    person o|..o{ wrong_make_note : \"cancelled_by_person_id\"\n    station_job o|..o| wrong_make_note : \"live_station_job_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 11",
+      "summary": "Nhu cầu món và mẻ làm thực tế không có quan hệ một đơn một mẻ. Phần phân bổ nối hai phía. Khi phần đã làm đổi nơi nhận, dữ liệu phải còn đọc được nguồn ban đầu và lần chuyển.",
+      "code": "flowchart LR\n    component[\"order_line_component<br/>Thành phần đã chụp\"] --> job[\"station_job<br/>Nhu cầu của việc\"]\n    batch[\"production_batch<br/>Mẻ làm thực tế\"] --> item[\"production_batch_item<br/>Phần của mẻ\"]\n    item -->|\"made_for_station_job_id: việc ban đầu\"| job\n    item -->|\"station_job_id: nơi nhận hiện tại\"| job\n    item --> transfer[\"station_job_transfer<br/>Lần chuyển phần mẻ\"]\n    transfer -->|\"from_station_job_id và to_station_job_id\"| job\n",
+      "path": "buoc-11-san-xuat-theo-me/hinh/00-tong-quan.mmd",
+      "detail": "buoc-11-san-xuat-theo-me/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 1120,
+      "title": "S3f — Người, trực quầy, sổ giấy và vết",
+      "summary": "Người được dùng chung giữa trực quầy, khai sổ giấy và bản ghi thay đổi.",
+      "path": "buoc-12-nguoi-thoi-diem-va-vet/hinh/01-s3f-er-nguoi.mmd",
+      "detail": "buoc-12-nguoi-thoi-diem-va-vet/02-er-nguoi.md",
+      "code": "erDiagram\n    person {\n        bigint id PK\n        text display_name\n        boolean is_owner\n        timestamptz created_at\n    }\n    counter_duty {\n        bigint id PK\n        bigint person_id FK\n        timestamptz started_at\n        timestamptz ended_at\n        timestamptz created_at\n    }\n    paper_ledger {\n        bigint id PK\n        date sale_date UK\n        integer entry_count\n        bigint person_id FK\n        timestamptz declared_at\n        timestamptz created_at\n    }\n    record_revision {\n        bigint id PK\n        text target_table_code\n        bigint target_row\n        jsonb before_image\n        jsonb after_image\n        text reason\n        bigint person_id FK\n        timestamptz revised_at\n        timestamptz created_at\n    }\n    bill {\n        bigint id PK\n        date sale_date FK\n    }\n    person ||..o{ counter_duty : \"person_id\"\n    person ||..o{ paper_ledger : \"person_id\"\n    person o|..o{ record_revision : \"person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 1171,
+      "title": "S2 — Kiểm vết qua nhiều lớp",
+      "summary": "CHECK, trigger, test và proof cung cấp những bằng chứng khác nhau cho vết cập nhật.",
+      "path": "buoc-12-nguoi-thoi-diem-va-vet/hinh/02-s2-cac-lop-kiem-vet.mmd",
+      "detail": "buoc-12-nguoi-thoi-diem-va-vet/03-cac-lop-kiem-vet.md",
+      "code": "flowchart TB\n    rule[\"I-018<br/>quality/invariants.md\"]\n    layer[\"Tầng và tập đối chiếu<br/>docs/product/1-system-design/03-bao-ve-invariant.md\"]\n    shape[\"CHECK record_revision_reason_not_blank_check<br/>Khóa ngoại record_revision_person_fkey<br/>db/migrations/20260928140000_nguoi_va_vet.up.sql\"]\n    trigger[\"Trigger gọi record_revision_capture<br/>db/migrations/20260928140000_nguoi_va_vet.up.sql\"]\n    strict[\"Thân hàm vết ở chế độ nghiêm<br/>db/migrations/20261010120000_vet_che_do_nghiem.up.sql\"]\n    query[\"I-018/1 kiểm hình dạng vết đã có<br/>db/reconcile/i018.sql\"]\n    proof[\"Gỡ CHECK lý do rồi cài lý do trắng<br/>db/reconcile/proof/i018_1.sql\"]\n    test[\"Thử ràng buộc và cùng giao dịch<br/>db/tests/i018_revision_before_after.sql\"]\n    strict_test[\"Thử thiếu lý do sửa<br/>db/tests/i018_strict_revision.sql\"]\n    runner[\"Chạy trên database kiểm<br/>scripts/db-check.sh\"]\n    rule --> layer\n    layer --> shape\n    layer --> trigger\n    trigger --> strict\n    layer --> query\n    shape --> test\n    strict --> strict_test\n    proof --> query\n    query --> runner\n    test --> runner\n    strict_test --> runner\n    proof --> runner\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 12",
+      "summary": "Tên người và mốc cần gắn đúng thao tác. Vết cập nhật phải cùng giao dịch với lần sửa để không kể một việc đã bị hủy. Query đối chiếu đọc được vết đã có, nên bằng chứng của nó có giới hạn.",
+      "code": "flowchart TB\n    person[\"person<br/>Người thực hiện\"] --> update[\"Cập nhật trong giao dịch\"]\n    update --> trigger[\"Trigger gọi record_revision_capture\"]\n    trigger --> revision[\"record_revision<br/>Đối tượng, trước, sau, lý do, người, mốc\"]\n    revision --> commit[\"COMMIT<br/>Giữ cập nhật và vết\"]\n    revision --> rollback[\"ROLLBACK<br/>Hủy cập nhật và vết\"]\n    revision --> query[\"Query đối chiếu<br/>Kiểm hình dạng vết đã có\"]\n    proof[\"Proof: làm trắng lý do của vết đã có\"] --> query\n",
+      "path": "buoc-12-nguoi-thoi-diem-va-vet/hinh/00-tong-quan.mmd",
+      "detail": "buoc-12-nguoi-thoi-diem-va-vet/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 1240,
+      "title": "S7 — Thứ tự các file migration",
+      "summary": "Mốc số đầu tên file quyết định thứ tự áp, còn nhóm trong hình chỉ giúp đọc.",
+      "path": "buoc-13-migration-va-nghiem-thu/hinh/01-s7-dong-thoi-gian.mmd",
+      "detail": "buoc-13-migration-va-nghiem-thu/02-dong-thoi-gian.md",
+      "code": "timeline\n    title S7 - Các file up theo thứ tự áp\n    section Lõi và năm lát đầu\n        20260927 : 20260927120000_ban_hang_loi.up.sql\n        20260927 : 20260927140000_menu_gia.up.sql\n        20260928 : 20260928090000_lien_he_don_mang_di.up.sql\n        20260928 : 20260928100000_dau_lan_gui.up.sql\n        20260928 : 20260928110000_ma_qr_ban.up.sql\n        20260928 : 20260928120000_duong_tien.up.sql\n        20260928 : 20260928130000_san_xuat_theo_me.up.sql\n        20260928 : 20260928140000_nguoi_va_vet.up.sql\n    section Admin đầu và phần bổ sung tháng 10\n        20260930 : 20260930100000_so_nguyen_lieu.up.sql\n        20260930 : 20260930110000_cham_cong.up.sql\n        20260930 : 20260930120000_khoan_cua_nguoi.up.sql\n        20261001 : 20261001120000_tra_no_dan.up.sql\n        20261001 : 20261001130000_banh_lam_sai.up.sql\n        20261001 : 20261001140000_khoang_chan_tao_don.up.sql\n        20261001 : 20261001150000_dem_ket_doi_soat.up.sql\n    section Siết vết và đường tiền\n        20261005 : 20261005120000_khoa_so_dem_ngay_da_ky.up.sql\n        20261005 : 20261005130000_vet_them_dong_con.up.sql\n        20261006 : 20261006120000_ten_loi_tu_choi_trigger.up.sql\n        20261009 : 20261009140000_no_don_le_va_doi_soat.up.sql\n        20261010 : 20261010120000_vet_che_do_nghiem.up.sql\n        20261011 : 20261011120000_mac_dinh_lua_chon.up.sql\n        20261012 : 20261012120000_mo_lai_so_dem.up.sql\n        20261013 : 20261013120000_giam_gia_ca_don.up.sql\n    section Admin lượt hai và bán combo\n        20261014 : 20261014140000_giao_viec.up.sql\n        20261014 : 20261014150000_dao_tao.up.sql\n        20261014 : 20261014160000_danh_muc_combo.up.sql\n        20261014 : 20261014170000_tai_khoan.up.sql\n        20261014 : 20261014180000_khoan_chi.up.sql\n        20261015 : 20261015120000_ban_combo.up.sql\n        20261015 : 20261015130000_ti_le_nhac_nguyen_lieu.up.sql\n    section Số khai và khoản con\n        20261018 : 20261018120000_so_toi_thieu.up.sql\n        20261019 : 20261019120000_so_nguoi_dang_lam.up.sql\n        20261019 : 20261019130000_huy_cham_cong_nghiem.up.sql\n        20261019 : 20261019140000_an_lua_chon.up.sql\n        20261022 : 20261022120000_huy_viec_khi_dong_phien.up.sql\n        20261024 : 20261024120000_han_giao_viec.up.sql\n        20261024 : 20261024140000_khoan_chi_chi_tiet.up.sql\n    section Khách và hộp tin\n        20261027 : 20261027120000_tai_khoan_khach.up.sql\n        20261028 : 20261028090000_vet_cua_khach.up.sql\n        20261028 : 20261028120000_khach_google.up.sql\n        20261029 : 20261029120000_xac_nhan_gmail.up.sql\n        20261103 : 20261103120000_hop_tin.up.sql\n        20261104 : 20261104120000_bao_nghi.up.sql\n        20261104 : 20261104180000_so_goi_model.up.sql\n    section Siết đọc ghi và các lát mới\n        20261117 : 20261117120000_chi_muc_duong_doc.up.sql\n        20261119 : 20261119100000_anh_san_pham.up.sql\n        20261120 : 20261120100000_khoa_sua_dong_don.up.sql\n        20261120 : 20261120110000_ngay_ban_khop_moc.up.sql\n        20261121 : 20261121090000_yeu_thich.up.sql\n        20261122 : 20261122120000_gop_kho_khoan_chi.up.sql\n        20261123 : 20261123120000_khoa_ngay_so_dem.up.sql\n        20261124 : 20261124100000_combo_cap_nhat.up.sql\n        20261124 : 20261124110000_anh_combo.up.sql\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 1307,
+      "title": "S9 — Xử lý dirty và dựng lại",
+      "summary": "Đọc lỗi và schema thật trước khi chỉnh dấu migration rồi chọn lệnh tiếp theo.",
+      "path": "buoc-13-migration-va-nghiem-thu/hinh/02-s9-dirty-va-dung-lai.mmd",
+      "detail": "buoc-13-migration-va-nghiem-thu/03-dirty-va-dung-lai.md",
+      "code": "flowchart TB\n    before[\"Schema trước bước mới\"]\n    up[\"Chạy up trong giao dịch<br/>db/migrations/20261103120000_hop_tin.up.sql\"]\n    after[\"Schema sau bước mới\"]\n    down[\"Chạy down<br/>db/migrations/20261103120000_hop_tin.down.sql<br/>LOCK TABLE rồi kiểm dữ liệu\"]\n    empty[\"station_message rỗng\"]\n    occupied[\"station_message còn dòng\"]\n    removed[\"Gỡ trigger và bảng<br/>Trở về schema trước bước\"]\n    dirty_up[\"Up lỗi<br/>Giao dịch hủy, schema vẫn trước bước<br/>Dấu dirty ở bước định chạy\"]\n    dirty_down[\"Down bị từ chối<br/>Schema vẫn sau bước<br/>Dấu dirty ở số bước dưới\"]\n    inspect[\"Đọc lỗi và kiểm schema thực tế<br/>docs/product/2-db/07-thu-tu-migration.md mục 3\"]\n    force[\"force về phiên bản schema thực sự đang đứng<br/>Kiểm version sạch rồi mới chạy tiếp\"]\n    retry[\"Sau khi xử lý nguyên nhân<br/>Chạy lại lệnh phù hợp với schema hiện tại\"]\n    new_forward[\"Muốn đổi chỗ đã có dữ liệu<br/>Thiết kế migration mới đi tới\"]\n    lab[\"Database kiểm riêng từ số không<br/>scripts/db-check.sh\"]\n    roundtrip[\"Xuôi từng bước, chụp schema<br/>Lùi từng bước và so ảnh chụp<br/>Xuôi lại cả dãy\"]\n    seed[\"Nạp mồi, thử khóa chặn<br/>Gỡ dirty đúng bước, xuôi lại và so schema\"]\n    before --> up\n    up --> after\n    up --> dirty_up\n    after --> down\n    down --> empty\n    down --> occupied\n    empty --> removed\n    occupied --> dirty_down\n    dirty_up --> inspect\n    dirty_down --> inspect\n    inspect --> force\n    force --> retry\n    after --> new_forward\n    removed --> up\n    lab --> roundtrip\n    roundtrip --> seed\n    dirty_down -.-> new_forward\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 13",
+      "summary": "Một bảng riêng đúng chưa chứng minh cả buổi bán ghi và đọc lại được. Cần nối migration, mồi, đối chiếu và scenario thành chuỗi bằng chứng. Rà ranh giới và đường trỏ giúp pha sau dùng đúng đầu ra.",
+      "code": "flowchart TB\n    slices[\"Năm lát lõi\"] --> migration[\"P2-09<br/>Migration và kiểm đường lùi\"]\n    core[\"Bán hàng lõi và menu\"] --> seed[\"P2-10<br/>Mồi đọc từ nguồn quán\"]\n    slices --> reconcile[\"P2-11<br/>Query và proof lỗi cài\"]\n    seed --> reconcile\n    migration --> scenario[\"P2-13<br/>Scenario COMMIT rồi đọc ở kết nối khác\"]\n    seed --> scenario\n    reconcile --> scenario\n    scenario --> gate[\"Chấm cổng bằng output thật\"]\n    gate --> boundary[\"P2-14<br/>Rà ranh giới và đường trỏ\"]\n",
+      "path": "buoc-13-migration-va-nghiem-thu/hinh/00-tong-quan.mmd",
+      "detail": "buoc-13-migration-va-nghiem-thu/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 1514,
+      "title": "S3g — Nguyên liệu và số nhập theo ngày",
+      "summary": "Sổ nguyên liệu nối mỗi con số ngày với danh mục và người nhập.",
+      "path": "buoc-14-quan-tri-so-ngay/hinh/01-s3g-so-nguyen-lieu.mmd",
+      "detail": "buoc-14-quan-tri-so-ngay/02-so-nguyen-lieu.md",
+      "code": "erDiagram\n    supply_item {\n        bigint id PK\n        text name UK\n        text purchase_unit\n        timestamptz created_at\n        numeric reminder_ratio\n        timestamptz deleted_at\n        bigint deleted_by_person_id FK\n    }\n    supply_day_entry {\n        bigint id PK\n        bigint supply_item_id FK\n        date entry_date\n        text kind_code\n        numeric entered_measure\n        bigint person_id FK\n        timestamptz created_at\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    person o|..o{ supply_item : \"deleted_by_person_id\"\n    supply_item ||..o{ supply_day_entry : \"supply_item_id\"\n    person ||..o{ supply_day_entry : \"person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 1549,
+      "title": "S3h — Ô chấm công",
+      "summary": "Một dòng chấm công phân biệt người đi làm, người ghi và người hủy.",
+      "path": "buoc-14-quan-tri-so-ngay/hinh/02-s3h-cham-cong.mmd",
+      "detail": "buoc-14-quan-tri-so-ngay/03-cham-cong.md",
+      "code": "erDiagram\n    attendance_day {\n        bigint id PK\n        bigint worker_person_id FK\n        date work_date\n        bigint person_id FK\n        timestamptz created_at\n        timestamptz cancelled_at\n        bigint cancelled_by_person_id FK\n        text cancel_note\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    person ||..o{ attendance_day : \"worker_person_id\"\n    person ||..o{ attendance_day : \"person_id\"\n    person o|..o{ attendance_day : \"cancelled_by_person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 1572,
+      "title": "S3i — Tạm ứng và thưởng lễ",
+      "summary": "Khoản của người giữ người nhận, người ghi và riêng dấu người duyệt cho tạm ứng.",
+      "path": "buoc-14-quan-tri-so-ngay/hinh/03-s3i-khoan-cua-nguoi.mmd",
+      "detail": "buoc-14-quan-tri-so-ngay/04-khoan-cua-nguoi.md",
+      "code": "erDiagram\n    staff_advance {\n        bigint id PK\n        bigint worker_person_id FK\n        bigint amount_vnd\n        date paid_date\n        bigint approver_person_id FK\n        bigint person_id FK\n        timestamptz created_at\n    }\n    holiday_bonus {\n        bigint id PK\n        bigint worker_person_id FK\n        bigint amount_vnd\n        date paid_date\n        bigint person_id FK\n        timestamptz created_at\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    person ||..o{ staff_advance : \"worker_person_id\"\n    person ||..o{ staff_advance : \"approver_person_id\"\n    person ||..o{ staff_advance : \"person_id\"\n    person ||..o{ holiday_bonus : \"worker_person_id\"\n    person ||..o{ holiday_bonus : \"person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 1604,
+      "title": "S3j — Khoản chi nối sổ lượng",
+      "summary": "Khoản con nối danh mục chi với một thứ của sổ lượng theo thiết kế đã có.",
+      "path": "buoc-14-quan-tri-so-ngay/hinh/04-s3j-khoan-chi.mmd",
+      "detail": "buoc-14-quan-tri-so-ngay/05-khoan-chi.md",
+      "code": "erDiagram\n    expense_category {\n        bigint id PK\n        text name UK\n        boolean paid_from_till\n        timestamptz created_at\n        timestamptz deleted_at\n        bigint deleted_by_person_id FK\n        boolean tracks_supply\n    }\n    expense_item {\n        bigint id PK\n        bigint expense_category_id FK\n        text name\n        timestamptz created_at\n        timestamptz deleted_at\n        bigint deleted_by_person_id FK\n        boolean tracks_supply FK\n        bigint supply_item_id FK, UK\n    }\n    expense {\n        bigint id PK\n        bigint expense_category_id FK\n        bigint amount_vnd\n        date paid_date\n        bigint person_id FK\n        timestamptz created_at\n        bigint expense_item_id FK\n        timestamptz deleted_at\n        bigint deleted_by_person_id FK\n        date received_date\n    }\n    supply_item {\n        bigint id PK\n        text name UK\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    person o|..o{ expense_category : \"deleted_by_person_id\"\n    expense_category ||..o{ expense : \"expense_category_id\"\n    person ||..o{ expense : \"person_id\"\n    person o|..o{ expense : \"deleted_by_person_id\"\n    expense_item o|..o{ expense : \"expense_item_id và expense_category_id\"\n    expense_category ||..o{ expense_item : \"expense_category_id\"\n    person o|..o{ expense_item : \"deleted_by_person_id\"\n    expense_category ||..o{ expense_item : \"expense_category_id và tracks_supply\"\n    supply_item o|..o| expense_item : \"supply_item_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 14",
+      "summary": "Quản trị tiếp tục cách làm theo yêu cầu, lát, mồi và bằng chứng. Các sổ dùng chung person để truy người ghi. Mối nối giữa khoản chi và sổ lượng cần đọc cùng các migration thêm sau.",
+      "code": "flowchart TB\n    subgraph process[\"Lượt đầu quản trị\"]\n        requirements[\"Yêu cầu P2A-01\"] --> slices[\"Các lát P2A-02 đến P2A-05\"]\n        slices --> seed[\"Mồi và đối chiếu\"]\n        seed --> gate[\"Cổng và rà ranh giới\"]\n    end\n    subgraph data[\"Phần nối sổ lượng và khoản chi\"]\n        category[\"expense_category\"] --> expense_item[\"expense_item\"]\n        expense_item --> supply[\"supply_item\"]\n        supply --> entry[\"supply_day_entry\"]\n        category --> expense[\"expense\"]\n        expense_item -->|\"Cùng loại\"| expense\n        person[\"person\"] -->|\"Người nhập\"| entry\n        person -->|\"Người ghi\"| expense\n    end\n",
+      "path": "buoc-14-quan-tri-so-ngay/hinh/00-tong-quan.mmd",
+      "detail": "buoc-14-quan-tri-so-ngay/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 1665,
+      "title": "S3k — Việc giao và lần đánh dấu",
+      "summary": "Nội dung việc và các lần đánh dấu được giữ ở hai bảng liên quan.",
+      "path": "buoc-15-quan-tri-cong-viec/hinh/01-s3k-giao-viec.mmd",
+      "detail": "buoc-15-quan-tri-cong-viec/01-giao-viec.md",
+      "code": "erDiagram\n    assigned_task {\n        bigint id PK\n        text content\n        bigint assignee_person_id FK\n        bigint person_id FK\n        timestamptz created_at\n        timestamptz hidden_at\n        bigint hidden_by_person_id FK\n        timestamptz due_at\n    }\n    assigned_task_mark {\n        bigint id PK\n        bigint assigned_task_id FK\n        text mark_code\n        bigint person_id FK\n        timestamptz created_at\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    person ||..o{ assigned_task : \"assignee_person_id\"\n    person ||..o{ assigned_task : \"person_id\"\n    person o|..o{ assigned_task : \"hidden_by_person_id\"\n    assigned_task ||..o{ assigned_task_mark : \"assigned_task_id\"\n    person ||..o{ assigned_task_mark : \"person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 1697,
+      "title": "S3l — Hướng dẫn và ghi nhận đào tạo",
+      "summary": "Hướng dẫn gắn một việc, còn ghi nhận đào tạo gắn người được đào tạo.",
+      "path": "buoc-15-quan-tri-cong-viec/hinh/02-s3l-dao-tao.mmd",
+      "detail": "buoc-15-quan-tri-cong-viec/02-dao-tao.md",
+      "code": "erDiagram\n    assigned_task_guide {\n        bigint id PK\n        bigint assigned_task_id FK\n        text guide_kind_code\n        text body\n        text file_code\n        bigint person_id FK\n        timestamptz created_at\n        timestamptz hidden_at\n        bigint hidden_by_person_id FK\n    }\n    training_record {\n        bigint id PK\n        bigint trainee_person_id FK\n        text remark\n        text rating_code\n        bigint person_id FK\n        timestamptz created_at\n        timestamptz hidden_at\n        bigint hidden_by_person_id FK\n    }\n    assigned_task {\n        bigint id PK\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    assigned_task ||..o{ assigned_task_guide : \"assigned_task_id\"\n    person ||..o{ assigned_task_guide : \"person_id\"\n    person o|..o{ assigned_task_guide : \"hidden_by_person_id\"\n    person ||..o{ training_record : \"trainee_person_id\"\n    person ||..o{ training_record : \"person_id\"\n    person o|..o{ training_record : \"hidden_by_person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 1737,
+      "title": "S3m — Danh mục và combo",
+      "summary": "Danh mục, cấu tạo combo và phụ thu riêng có các bảng nối riêng.",
+      "path": "buoc-15-quan-tri-cong-viec/hinh/03-s3m-danh-muc-combo.mmd",
+      "detail": "buoc-15-quan-tri-cong-viec/03-danh-muc-combo.md",
+      "code": "erDiagram\n    menu_category {\n        bigint id PK\n        text name\n        bigint person_id FK\n        timestamptz created_at\n        timestamptz hidden_at\n        bigint hidden_by_person_id FK\n    }\n    menu_item_category {\n        bigint id PK\n        bigint menu_item_id FK, UK\n        bigint menu_category_id FK\n        bigint person_id FK\n        timestamptz created_at\n    }\n    menu_combo {\n        bigint id PK\n        text name\n        bigint price_vnd\n        bigint person_id FK\n        timestamptz created_at\n        timestamptz hidden_at\n        bigint hidden_by_person_id FK\n        text image_code\n    }\n    menu_combo_item {\n        bigint id PK\n        bigint menu_combo_id FK\n        bigint menu_item_id FK\n        integer quantity\n        timestamptz created_at\n        timestamptz retired_at\n    }\n    menu_combo_item_option_surcharge {\n        bigint id PK\n        bigint menu_combo_item_id FK\n        bigint menu_option_id FK\n        bigint surcharge_vnd\n        bigint person_id FK\n        timestamptz created_at\n    }\n    menu_item {\n        bigint id PK\n        text name UK\n    }\n    menu_option {\n        bigint id PK\n        text name\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    person ||..o{ menu_category : \"person_id\"\n    person o|..o{ menu_category : \"hidden_by_person_id\"\n    menu_item ||..o| menu_item_category : \"menu_item_id\"\n    menu_category ||..o{ menu_item_category : \"menu_category_id\"\n    person ||..o{ menu_item_category : \"person_id\"\n    person ||..o{ menu_combo : \"person_id\"\n    person o|..o{ menu_combo : \"hidden_by_person_id\"\n    menu_combo ||..o{ menu_combo_item : \"menu_combo_id\"\n    menu_item ||..o{ menu_combo_item : \"menu_item_id\"\n    menu_combo_item ||..o{ menu_combo_item_option_surcharge : \"menu_combo_item_id\"\n    menu_option ||..o{ menu_combo_item_option_surcharge : \"menu_option_id\"\n    person ||..o{ menu_combo_item_option_surcharge : \"person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 1815,
+      "title": "S3n — Tài khoản của người làm",
+      "summary": "Tài khoản, mật khẩu, phiên đăng nhập và mã đặt lại là các bản ghi khác nhau.",
+      "path": "buoc-15-quan-tri-cong-viec/hinh/04-s3n-tai-khoan.mmd",
+      "detail": "buoc-15-quan-tri-cong-viec/04-tai-khoan.md",
+      "code": "erDiagram\n    account {\n        bigint id PK\n        text username UK\n        text email UK\n        text requested_display_name\n        text status\n        bigint person_id FK, UK\n        text role_code\n        timestamptz decided_at\n        bigint decided_by_person_id FK\n        timestamptz created_at\n        text phone UK\n    }\n    account_password {\n        bigint id PK\n        bigint account_id FK\n        text password_hash\n        bigint set_by_person_id FK\n        boolean must_change_password\n        timestamptz created_at\n    }\n    login_session {\n        bigint id PK\n        bigint account_id FK\n        bytea token_hash UK\n        timestamptz created_at\n        timestamptz expires_at\n        timestamptz ended_at\n        text end_reason\n        bigint counter_duty_id FK, UK\n    }\n    password_reset {\n        bigint id PK\n        bigint account_id FK\n        bytea token_hash UK\n        timestamptz created_at\n        timestamptz expires_at\n        timestamptz used_at\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    counter_duty {\n        bigint id PK\n    }\n    person o|..o| account : \"person_id\"\n    person o|..o{ account : \"decided_by_person_id\"\n    account ||..o{ account_password : \"account_id\"\n    person o|..o{ account_password : \"set_by_person_id\"\n    account ||..o{ login_session : \"account_id\"\n    counter_duty o|..o| login_session : \"counter_duty_id\"\n    account ||..o{ password_reset : \"account_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 15",
+      "summary": "Các nhóm này dùng lại người và những đối tượng đã có. Hướng dẫn gắn vào việc giao; danh mục và combo tham chiếu món. Tài khoản có điều kiện gắn người, nên một khóa ngoại không có nghĩa luôn có người được gắn.",
+      "code": "flowchart LR\n    subgraph work[\"Việc và đào tạo\"]\n        task[\"assigned_task\"] --> mark[\"assigned_task_mark\"]\n        task --> guide[\"assigned_task_guide\"]\n        person[\"person\"] -->|\"Người nhận hoặc người ghi\"| task\n        person --> training[\"training_record\"]\n    end\n    subgraph access[\"Tài khoản và ca quầy\"]\n        account[\"account\"] -->|\"Có thể gắn theo điều kiện\"| person\n        account --> session[\"login_session\"]\n        session -->|\"Có thể gắn\"| duty[\"counter_duty\"]\n    end\n    subgraph menu[\"Cấu tạo combo\"]\n        combo[\"menu_combo\"] --> item[\"menu_combo_item\"]\n        item --> dish[\"menu_item\"]\n    end\n",
+      "path": "buoc-15-quan-tri-cong-viec/hinh/00-tong-quan.mmd",
+      "detail": "buoc-15-quan-tri-cong-viec/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 1922,
+      "title": "S3o — Khách, Google và xác nhận Gmail",
+      "summary": "Nhóm customer giữ tài khoản khách cùng các bản ghi đăng nhập và xác nhận.",
+      "path": "buoc-16-cac-lat-them-sau/hinh/01-s3o-tai-khoan-khach.mmd",
+      "detail": "buoc-16-cac-lat-them-sau/02-tai-khoan-khach.md",
+      "code": "erDiagram\n    customer_account {\n        bigint id PK\n        text phone UK\n        text email UK\n        text display_name\n        text delivery_name\n        text delivery_phone\n        text delivery_address\n        timestamptz delivery_updated_at\n        timestamptz created_at\n        text pending_email\n    }\n    customer_password {\n        bigint id PK\n        bigint customer_account_id FK\n        text password_hash\n        timestamptz created_at\n    }\n    customer_session {\n        bigint id PK\n        bigint customer_account_id FK\n        bytea token_hash UK\n        timestamptz created_at\n        timestamptz expires_at\n        timestamptz ended_at\n        text end_reason\n    }\n    customer_password_reset {\n        bigint id PK\n        bigint customer_account_id FK\n        bytea token_hash UK\n        timestamptz created_at\n        timestamptz expires_at\n        timestamptz used_at\n    }\n    customer_google_identity {\n        bigint id PK\n        bigint customer_account_id FK, UK\n        text google_sub_code UK\n        timestamptz created_at\n    }\n    customer_email_verification {\n        bigint id PK\n        bigint customer_account_id FK\n        text email\n        bytea token_hash UK\n        timestamptz created_at\n        timestamptz expires_at\n        timestamptz used_at\n    }\n    sales_order {\n        bigint id PK\n        text status\n    }\n    customer_account ||..o{ customer_password : \"customer_account_id\"\n    customer_account ||..o{ customer_session : \"customer_account_id\"\n    customer_account ||..o{ customer_password_reset : \"customer_account_id\"\n    customer_account ||..o| customer_google_identity : \"customer_account_id\"\n    customer_account ||..o{ customer_email_verification : \"customer_account_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 1990,
+      "title": "S3p — Hộp tin và báo nghỉ",
+      "summary": "Tin trả lời tự nối bảng tin; phối hợp báo nghỉ với chấm công dùng cơ chế khác.",
+      "path": "buoc-16-cac-lat-them-sau/hinh/02-s3p-hop-tin-bao-nghi.mmd",
+      "detail": "buoc-16-cac-lat-them-sau/03-hop-tin-bao-nghi.md",
+      "code": "erDiagram\n    station_message {\n        bigint id PK\n        bigint sender_person_id FK\n        bigint recipient_person_id FK\n        text work_code\n        text body\n        bigint dining_table_id FK\n        bigint reply_to_message_id FK\n        text submission_code UK\n        timestamptz created_at\n    }\n    leave_notice {\n        bigint id PK\n        bigint person_id FK\n        date leave_date\n        text submission_code\n        timestamptz created_at\n        timestamptz acknowledged_at\n        bigint acknowledged_by_person_id FK\n        timestamptz cancelled_at\n        bigint cancelled_by_person_id FK\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    dining_table {\n        bigint id PK\n    }\n    person ||..o{ station_message : \"sender_person_id\"\n    person o|..o{ station_message : \"recipient_person_id\"\n    dining_table o|..o{ station_message : \"dining_table_id\"\n    station_message o|..o{ station_message : \"reply_to_message_id\"\n    person ||..o{ leave_notice : \"person_id\"\n    person o|..o{ leave_notice : \"acknowledged_by_person_id\"\n    person o|..o{ leave_notice : \"cancelled_by_person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 2038,
+      "title": "S3q — Món yêu thích và bộ món",
+      "summary": "Yêu thích giữ tham chiếu món và lựa chọn theo tài khoản khách.",
+      "path": "buoc-16-cac-lat-them-sau/hinh/03-s3q-yeu-thich.mmd",
+      "detail": "buoc-16-cac-lat-them-sau/04-yeu-thich.md",
+      "code": "erDiagram\n    customer_favourite_set {\n        bigint id PK\n        bigint customer_account_id FK\n        text kind\n        text name\n        timestamptz created_at\n        timestamptz removed_at\n    }\n    customer_favourite_line {\n        bigint id PK\n        bigint customer_account_id FK\n        bigint favourite_set_id FK\n        bigint parent_line_id FK\n        bigint menu_item_id FK\n        bigint menu_combo_id FK\n        integer quantity\n        timestamptz created_at\n        timestamptz removed_at\n    }\n    customer_favourite_line_option {\n        bigint id PK\n        bigint favourite_line_id FK\n        bigint menu_option_id FK\n        timestamptz created_at\n    }\n    customer_account {\n        bigint id PK\n        text display_name\n    }\n    menu_item {\n        bigint id PK\n        text name UK\n    }\n    menu_combo {\n        bigint id PK\n        text name\n    }\n    menu_option {\n        bigint id PK\n        text name\n    }\n    customer_account ||..o{ customer_favourite_set : \"customer_account_id\"\n    customer_account ||..o{ customer_favourite_line : \"customer_account_id\"\n    customer_favourite_set o|..o{ customer_favourite_line : \"favourite_set_id và customer_account_id\"\n    customer_favourite_line o|..o{ customer_favourite_line : \"parent_line_id và customer_account_id\"\n    menu_item o|..o{ customer_favourite_line : \"menu_item_id\"\n    menu_combo o|..o{ customer_favourite_line : \"menu_combo_id\"\n    customer_favourite_line ||..o{ customer_favourite_line_option : \"favourite_line_id\"\n    menu_option ||..o{ customer_favourite_line_option : \"menu_option_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 2097,
+      "title": "S3r — Các sổ bổ sung nhỏ",
+      "summary": "Số khai theo ngày và sổ gọi model đứng cạnh nhau trong hình nhưng không có khóa ngoại nối chúng.",
+      "path": "buoc-16-cac-lat-them-sau/hinh/04-s3r-so-khai-va-model.mmd",
+      "detail": "buoc-16-cac-lat-them-sau/05-so-khai-va-model.md",
+      "code": "erDiagram\n    daily_minimum {\n        bigint id PK\n        date sale_date UK\n        integer minimum_banh\n        integer minimum_workers\n        bigint person_id FK\n        timestamptz created_at\n    }\n    workers_present_declaration {\n        bigint id PK\n        date sale_date\n        integer worker_count\n        bigint person_id FK\n        timestamptz created_at\n    }\n    model_call {\n        bigint id PK\n        text provider_code\n        text model_code\n        bigint reserved_microusd\n        timestamptz created_at\n        timestamptz settled_at\n        integer input_token_count\n        integer output_token_count\n        bigint cost_microusd\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    person ||..o{ daily_minimum : \"person_id\"\n    person ||..o{ workers_present_declaration : \"person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 2141,
+      "title": "S3s — Các khoảng ngừng nhận đơn",
+      "summary": "Khoảng tạm dừng và khoảng quán không nhìn được hệ thống là hai loại dữ liệu riêng.",
+      "path": "buoc-16-cac-lat-them-sau/hinh/05-s3s-ngung-nhan-don.mmd",
+      "detail": "buoc-16-cac-lat-them-sau/06-ngung-nhan-don.md",
+      "code": "erDiagram\n    order_intake_pause {\n        bigint id PK\n        timestamptz started_at\n        bigint started_by_person_id FK\n        timestamptz ended_at\n        bigint ended_by_person_id FK\n        timestamptz created_at\n    }\n    shop_blind_spell {\n        bigint id PK\n        timestamptz started_at\n        bigint declared_by_person_id FK\n        timestamptz ended_at\n        bigint ended_by_person_id FK\n        timestamptz created_at\n    }\n    person {\n        bigint id PK\n        text display_name\n    }\n    person ||..o{ order_intake_pause : \"started_by_person_id\"\n    person o|..o{ order_intake_pause : \"ended_by_person_id\"\n    person o|..o{ shop_blind_spell : \"declared_by_person_id\"\n    person o|..o{ shop_blind_spell : \"ended_by_person_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 16",
+      "summary": "Có thay đổi thêm bảng, có thay đổi nối nhóm cũ hoặc chỉ thêm chỉ mục. Mục đích dữ liệu quyết định hình lưu. Tham chiếu món yêu thích không có cùng ý nghĩa với bản chụp của đơn đã bán.",
+      "code": "flowchart TB\n    requirement[\"Yêu cầu và thiết kế đã được duyệt\"] --> current[\"Đọc toàn dãy schema hiện hành\"]\n    current --> object[\"Đối tượng riêng<br/>Tài khoản khách, yêu thích\"]\n    current --> relation[\"Quan hệ mới<br/>Gộp kho với khoản chi\"]\n    current --> read[\"Đường đọc hoặc ràng buộc<br/>Chỉ mục, siết kiểm\"]\n    object --> migration[\"Migration mới ở cuối dãy\"]\n    relation --> migration\n    read --> migration\n    migration --> evidence[\"Test, query và file lát<br/>Truy ngược được nguồn\"]\n",
+      "path": "buoc-16-cac-lat-them-sau/hinh/00-tong-quan.mmd",
+      "detail": "buoc-16-cac-lat-them-sau/00-tong-quan.md",
+      "kind": "mới"
+    },
+    {
+      "source": "B",
+      "line": 2185,
+      "title": "S4 — Bản đồ toàn schema",
+      "summary": "Bản đồ chọn các khóa ngoại chính để nối mọi bảng nghiệp vụ tại nền nguồn.",
+      "path": "buoc-17-ban-do-va-thuc-hanh/hinh/01-s4-ban-do-schema.mmd",
+      "detail": "buoc-17-ban-do-va-thuc-hanh/01-ban-do-schema.md",
+      "code": "erDiagram\n    dining_table\n    table_session\n    table_session_member\n    sales_order\n    order_line\n    menu_component\n    menu_item\n    menu_item_component\n    option_group\n    menu_option\n    menu_item_option_group\n    option_group_prerequisite\n    order_line_component\n    order_line_option\n    qr_code\n    bill\n    debt_collection\n    prepayment\n    refund\n    prepayment_use\n    opening_float\n    opening_float_line\n    menu_component_station\n    station_job\n    production_batch\n    production_batch_item\n    station_job_transfer\n    person\n    counter_duty\n    paper_ledger\n    record_revision\n    supply_item\n    supply_day_entry\n    attendance_day\n    staff_advance\n    holiday_bonus\n    wrong_make_note\n    order_intake_pause\n    shop_blind_spell\n    cash_count\n    cash_count_line\n    reconciled_day\n    reconciled_day_reopening\n    assigned_task\n    assigned_task_mark\n    assigned_task_guide\n    training_record\n    menu_category\n    menu_item_category\n    menu_combo\n    menu_combo_item\n    account\n    account_password\n    login_session\n    password_reset\n    expense_category\n    expense\n    menu_combo_item_option_surcharge\n    daily_minimum\n    workers_present_declaration\n    expense_item\n    customer_account\n    customer_password\n    customer_session\n    customer_password_reset\n    customer_google_identity\n    customer_email_verification\n    station_message\n    leave_notice\n    model_call\n    customer_favourite_set\n    customer_favourite_line\n    customer_favourite_line_option\n    table_session ||..o{ table_session_member : \"table_session_id và session_closed\"\n    dining_table ||..o{ table_session_member : \"dining_table_id\"\n    person o|..o{ table_session_member : \"person_id\"\n    table_session_member o|..o{ sales_order : \"table_session_id và dining_table_id\"\n    qr_code o|..o{ sales_order : \"qr_code_id và dining_table_id\"\n    customer_account o|..o{ sales_order : \"customer_account_id\"\n    sales_order ||..o{ order_line : \"sales_order_id\"\n    menu_item o|..o{ order_line : \"menu_item_id\"\n    menu_combo o|..o{ order_line : \"menu_combo_id\"\n    order_line o|..o{ order_line : \"parent_order_line_id và sales_order_id và parent_is_combo_line và is_takeaway\"\n    menu_item ||..o{ menu_item_component : \"menu_item_id\"\n    menu_component ||..o{ menu_item_component : \"menu_component_id\"\n    option_group ||..o{ menu_option : \"option_group_id\"\n    menu_item ||..o{ menu_item_option_group : \"menu_item_id\"\n    option_group ||..o{ menu_item_option_group : \"option_group_id\"\n    option_group ||..o{ option_group_prerequisite : \"option_group_id\"\n    menu_option ||..o{ option_group_prerequisite : \"menu_option_id\"\n    order_line ||..o{ order_line_component : \"order_line_id và line_component_count\"\n    menu_component ||..o{ order_line_component : \"menu_component_id\"\n    order_line ||..o{ order_line_option : \"order_line_id\"\n    menu_option ||..o{ order_line_option : \"menu_option_id\"\n    dining_table ||..o{ qr_code : \"dining_table_id\"\n    person ||..o{ qr_code : \"person_id\"\n    table_session o|..o| bill : \"table_session_id\"\n    sales_order o|..o| bill : \"sales_order_id\"\n    person ||..o{ bill : \"person_id\"\n    paper_ledger o|..o{ bill : \"paper_ledger_id và sale_date và paper_entry_count\"\n    bill ||..o{ debt_collection : \"bill_id và debt_vnd\"\n    person ||..o{ debt_collection : \"person_id\"\n    debt_collection o|..o| debt_collection : \"bill_id và remaining_before_vnd\"\n    sales_order ||..o| prepayment : \"sales_order_id\"\n    person ||..o{ prepayment : \"person_id\"\n    bill o|..o{ refund : \"bill_id\"\n    prepayment o|..o{ refund : \"prepayment_id\"\n    person ||..o{ refund : \"person_id\"\n    prepayment ||..o{ prepayment_use : \"prepayment_id và sales_order_id\"\n    bill o|..o| prepayment_use : \"bill_id và sales_order_id và take_cash_vnd và take_transfer_vnd\"\n    refund o|..o| prepayment_use : \"refund_id và prepayment_id và take_vnd\"\n    person ||..o{ opening_float : \"person_id\"\n    opening_float ||..o{ opening_float_line : \"opening_float_id\"\n    menu_component ||..o{ menu_component_station : \"menu_component_id\"\n    sales_order ||..o{ station_job : \"sales_order_id\"\n    order_line o|..o{ station_job : \"order_line_id và sales_order_id và line_quantity\"\n    order_line_component o|..o{ station_job : \"order_line_component_id và order_line_id và component_quantity\"\n    person ||..o{ production_batch : \"made_by_person_id\"\n    production_batch ||..o{ production_batch_item : \"production_batch_id và batch_rolled_back\"\n    station_job ||..o{ production_batch_item : \"made_for_station_job_id\"\n    production_batch_item ||..o{ station_job_transfer : \"production_batch_item_id\"\n    station_job ||..o{ station_job_transfer : \"from_station_job_id\"\n    person ||..o{ station_job_transfer : \"person_id\"\n    person ||..o{ counter_duty : \"person_id\"\n    person ||..o{ paper_ledger : \"person_id\"\n    person o|..o{ record_revision : \"person_id\"\n    supply_item ||..o{ supply_day_entry : \"supply_item_id\"\n    person ||..o{ supply_day_entry : \"person_id\"\n    person ||..o{ attendance_day : \"worker_person_id\"\n    person ||..o{ staff_advance : \"worker_person_id\"\n    person ||..o{ holiday_bonus : \"worker_person_id\"\n    station_job ||..o{ wrong_make_note : \"station_job_id và sales_order_id\"\n    sales_order ||..o{ wrong_make_note : \"sales_order_id\"\n    person ||..o{ wrong_make_note : \"person_id\"\n    person ||..o{ order_intake_pause : \"started_by_person_id\"\n    person o|..o{ shop_blind_spell : \"declared_by_person_id\"\n    person ||..o{ cash_count : \"person_id\"\n    cash_count ||..o{ cash_count_line : \"cash_count_id\"\n    cash_count ||..o{ reconciled_day : \"sale_date\"\n    opening_float ||..o{ reconciled_day : \"sale_date\"\n    person ||..o{ reconciled_day : \"person_id\"\n    reconciled_day ||..o| reconciled_day_reopening : \"reconciled_day_id và sale_date\"\n    person ||..o{ reconciled_day_reopening : \"person_id\"\n    person ||..o{ assigned_task : \"assignee_person_id\"\n    assigned_task ||..o{ assigned_task_mark : \"assigned_task_id\"\n    person ||..o{ assigned_task_mark : \"person_id\"\n    assigned_task ||..o{ assigned_task_guide : \"assigned_task_id\"\n    person ||..o{ assigned_task_guide : \"person_id\"\n    person ||..o{ training_record : \"trainee_person_id\"\n    person ||..o{ menu_category : \"person_id\"\n    menu_item ||..o| menu_item_category : \"menu_item_id\"\n    menu_category ||..o{ menu_item_category : \"menu_category_id\"\n    person ||..o{ menu_item_category : \"person_id\"\n    person ||..o{ menu_combo : \"person_id\"\n    menu_combo ||..o{ menu_combo_item : \"menu_combo_id\"\n    menu_item ||..o{ menu_combo_item : \"menu_item_id\"\n    person o|..o| account : \"person_id\"\n    account ||..o{ account_password : \"account_id\"\n    account ||..o{ login_session : \"account_id\"\n    counter_duty o|..o| login_session : \"counter_duty_id\"\n    account ||..o{ password_reset : \"account_id\"\n    expense_category ||..o{ expense : \"expense_category_id\"\n    person ||..o{ expense : \"person_id\"\n    expense_item o|..o{ expense : \"expense_item_id và expense_category_id\"\n    menu_combo_item ||..o{ menu_combo_item_option_surcharge : \"menu_combo_item_id\"\n    menu_option ||..o{ menu_combo_item_option_surcharge : \"menu_option_id\"\n    person ||..o{ menu_combo_item_option_surcharge : \"person_id\"\n    person ||..o{ daily_minimum : \"person_id\"\n    person ||..o{ workers_present_declaration : \"person_id\"\n    expense_category ||..o{ expense_item : \"expense_category_id\"\n    supply_item o|..o| expense_item : \"supply_item_id\"\n    customer_account ||..o{ customer_password : \"customer_account_id\"\n    customer_account ||..o{ customer_session : \"customer_account_id\"\n    customer_account ||..o{ customer_password_reset : \"customer_account_id\"\n    customer_account ||..o| customer_google_identity : \"customer_account_id\"\n    customer_account ||..o{ customer_email_verification : \"customer_account_id\"\n    person ||..o{ station_message : \"sender_person_id\"\n    dining_table o|..o{ station_message : \"dining_table_id\"\n    station_message o|..o{ station_message : \"reply_to_message_id\"\n    person ||..o{ leave_notice : \"person_id\"\n    customer_account ||..o{ customer_favourite_set : \"customer_account_id\"\n    customer_account ||..o{ customer_favourite_line : \"customer_account_id\"\n    customer_favourite_set o|..o{ customer_favourite_line : \"favourite_set_id và customer_account_id\"\n    customer_favourite_line o|..o{ customer_favourite_line : \"parent_line_id và customer_account_id\"\n    menu_item o|..o{ customer_favourite_line : \"menu_item_id\"\n    menu_combo o|..o{ customer_favourite_line : \"menu_combo_id\"\n    customer_favourite_line ||..o{ customer_favourite_line_option : \"favourite_line_id\"\n    menu_option ||..o{ customer_favourite_line_option : \"menu_option_id\"\n",
+      "kind": "gốc"
+    },
+    {
+      "source": "B",
+      "line": 2429,
+      "title": "S8 — Đi từ câu hỏi tới bằng chứng",
+      "summary": "Mỗi cổng chấm một phạm vi; đọc cả NOTE và SKIP trước khi bàn giao.",
+      "path": "buoc-17-ban-do-va-thuc-hanh/hinh/02-s8-cong-them-bang.mmd",
+      "detail": "buoc-17-ban-do-va-thuc-hanh/03-cong-them-bang.md",
+      "code": "flowchart TB\n    question[\"Câu hỏi nghiệp vụ cần đọc lại\"]\n    owner[\"Tìm YC, I và tầng bảo vệ ở owner\"]\n    missing[\"Chưa có lời hoặc chưa đủ quyền quyết<br/>Gửi người quyết định, chưa dựng phần phụ thuộc\"]\n    design[\"Thiết kế bảng, khóa, kiểu và giao dịch<br/>docs/product/2-db/01-quy-uoc-du-lieu.md<br/>docs/product/2-db/10-quy-uoc-code.md\"]\n    review[\"Thiết kế được duyệt trong task thay đổi DB\"]\n    migration[\"Thêm cặp up và down ở cuối dãy<br/>db/migrations/\"]\n    evidence[\"Test đi qua và từ chối<br/>db/tests/<br/>Query và proof lỗi cài<br/>db/reconcile/<br/>db/reconcile/proof/\"]\n    docs[\"Cập nhật file lát, sổ migration và đường trỏ<br/>docs/product/2-db/07-thu-tu-migration.md\"]\n    names[\"scripts/check-schema-names.sh<br/>So tên bảng hai phía\"]\n    dbcheck[\"scripts/db-check.sh<br/>Dựng riêng, lùi, test, mồi, proof và scenario\"]\n    codes[\"scripts/reconcile.sh --codes<br/>Đối chiếu danh sách mã\"]\n    reconcile[\"scripts/reconcile.sh<br/>Chọn đúng môi trường cần đối chiếu<br/>Query ra tập rỗng\"]\n    gate[\"scripts/gate.sh<br/>Đọc cả PASS, NOTE và SKIP\"]\n    fix[\"Đỏ: đọc nguyên nhân và sửa đúng owner trong scope<br/>Chạy lại phần kiểm bị tác động\"]\n    handoff[\"Diff cùng bằng chứng để người duyệt kiểm\"]\n    question --> owner\n    owner --> missing\n    owner --> design\n    design --> review\n    review --> migration\n    migration --> evidence\n    evidence --> docs\n    docs --> names\n    names --> dbcheck\n    dbcheck --> codes\n    codes --> reconcile\n    reconcile --> gate\n    gate --> handoff\n    names --> fix\n    dbcheck --> fix\n    codes --> fix\n    reconcile --> fix\n    gate --> fix\n    fix --> design\n",
+      "kind": "gốc"
+    },
+    {
+      "title": "Cái nhìn tổng của bước 17",
+      "summary": "Bản đồ toàn schema giúp lần qua các lát sau khi đã hiểu từng nhóm. Công thức thêm bảng bắt đầu từ câu hỏi cần đọc lại và điều sai cần chặn. Bài tập giúp tự phân biệt bằng chứng thật với hình vẽ có vẻ hợp lý.",
+      "code": "flowchart TB\n    question[\"Câu hỏi cần đọc lại và trạng thái sai\"] --> owner[\"Tìm YC, I và tầng bảo vệ\"]\n    owner -->|\"Chưa đủ lời luật hoặc quyền quyết\"| ask[\"Gửi người quyết định<br/>Chưa dựng phần phụ thuộc\"]\n    owner -->|\"Đủ đầu vào\"| design[\"Thiết kế khóa, kiểu, giao dịch và vết\"]\n    design --> review[\"Duyệt trong task thay đổi DB\"]\n    review --> migration[\"Migration mới và đường lùi có điều kiện\"]\n    migration --> evidence[\"Test, proof, query và scenario phù hợp\"]\n    evidence --> docs[\"Cập nhật owner và đường trỏ trong scope\"]\n    docs --> checks[\"So tên, db-check, reconcile, gate<br/>Đọc cả NOTE và SKIP\"]\n    checks --> handoff[\"Diff cùng bằng chứng để duyệt\"]\n",
+      "path": "buoc-17-ban-do-va-thuc-hanh/hinh/00-tong-quan.mmd",
+      "detail": "buoc-17-ban-do-va-thuc-hanh/00-tong-quan.md",
+      "kind": "mới"
+    }
+  ]
+}

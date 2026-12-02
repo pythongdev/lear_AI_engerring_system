@@ -1,0 +1,26 @@
+erDiagram
+    supply_item {
+        bigint id PK
+        text name UK
+        text purchase_unit
+        timestamptz created_at
+        numeric reminder_ratio
+        timestamptz deleted_at
+        bigint deleted_by_person_id FK
+    }
+    supply_day_entry {
+        bigint id PK
+        bigint supply_item_id FK
+        date entry_date
+        text kind_code
+        numeric entered_measure
+        bigint person_id FK
+        timestamptz created_at
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person o|..o{ supply_item : "deleted_by_person_id"
+    supply_item ||..o{ supply_day_entry : "supply_item_id"
+    person ||..o{ supply_day_entry : "person_id"

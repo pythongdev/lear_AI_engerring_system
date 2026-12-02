@@ -1,0 +1,58 @@
+erDiagram
+    opening_float {
+        bigint id PK
+        date sale_date UK
+        timestamptz created_at
+        bigint person_id FK
+    }
+    opening_float_line {
+        bigint id PK
+        bigint opening_float_id FK
+        bigint denomination_vnd
+        bigint amount_vnd
+        timestamptz created_at
+    }
+    cash_count {
+        bigint id PK
+        date sale_date UK
+        bigint person_id FK
+        timestamptz created_at
+    }
+    cash_count_line {
+        bigint id PK
+        bigint cash_count_id FK
+        bigint denomination_vnd
+        bigint amount_vnd
+        timestamptz created_at
+    }
+    reconciled_day {
+        bigint id PK
+        date sale_date FK
+        bigint person_id FK
+        timestamptz created_at
+        bigint gap_vnd
+        text gap_explanation
+        bigint previous_reconciled_day_id FK, UK
+    }
+    reconciled_day_reopening {
+        bigint id PK
+        bigint reconciled_day_id FK, UK
+        date sale_date FK
+        text reason
+        bigint person_id FK
+        timestamptz created_at
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person ||..o{ opening_float : "person_id"
+    opening_float ||..o{ opening_float_line : "opening_float_id"
+    person ||..o{ cash_count : "person_id"
+    cash_count ||..o{ cash_count_line : "cash_count_id"
+    cash_count ||..o{ reconciled_day : "sale_date"
+    opening_float ||..o{ reconciled_day : "sale_date"
+    person ||..o{ reconciled_day : "person_id"
+    reconciled_day_reopening o|..o| reconciled_day : "previous_reconciled_day_id và sale_date"
+    reconciled_day ||..o| reconciled_day_reopening : "reconciled_day_id và sale_date"
+    person ||..o{ reconciled_day_reopening : "person_id"

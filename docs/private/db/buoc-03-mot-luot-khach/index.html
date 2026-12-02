@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Theo một lượt khách ăn tại bàn · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 3"><div class="brand">Học database · Bước 3</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-quan-he">Bản đồ quan hệ của một lượt khách</a></li><li><a href="#02-ban-phien-don">Bàn vật lý, phiên và lượt gọi</a></li><li><a href="#03-dong-mon-va-bep">Dòng món và việc bếp</a></li><li><a href="#04-don-va-hoa-don">Đơn gọi và hóa đơn</a></li><li><a href="#05-ban-chup">Tên và giá của lần đặt</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 03</div><h1>Theo một lượt khách ăn tại bàn</h1><p>Bàn, phiên, đơn, việc bếp và hóa đơn khác nhau ở đâu?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 03 — Theo một lượt khách ăn tại bàn</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Bàn, phiên, đơn, việc bếp và hóa đơn khác nhau ở đâu?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Một bàn có nhiều lượt sử dụng theo thời gian. Một phiên lại có thể chứa nhiều lượt gọi. Tách các đối tượng này giúp tránh đếm nhầm lượt khách, hiểu nhầm món đã ra và cộng trùng tiền.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 03: Theo một lượt khách ăn tại bàn"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+    table[&quot;dining_table&lt;br/&gt;Bàn vật lý&quot;] --&gt; member[&quot;table_session_member&lt;br/&gt;Bàn thuộc phiên nào?&quot;]
+    session[&quot;table_session&lt;br/&gt;Lượt sử dụng&quot;] --&gt; member
+    member --&gt;|&quot;Cặp bàn và phiên&quot;| order[&quot;sales_order&lt;br/&gt;Mỗi lượt gọi&quot;]
+    order --&gt; line[&quot;order_line&lt;br/&gt;Món, lượng, dấu mang về&quot;]
+    order --&gt; job[&quot;station_job&lt;br/&gt;Việc bếp&quot;]
+    session --&gt; bill[&quot;bill&lt;br/&gt;Chốt tiền của phiên&quot;]
+    menu[&quot;menu_item&lt;br/&gt;Menu hiện hành&quot;] --&gt;|&quot;Chụp dữ liệu lúc đặt&quot;| line
+</code></pre></details></figure>
+<p>Cặp bàn và phiên được giữ qua bảng thành viên trước khi nối tới đơn. Từ đó lần riêng sang dòng món, việc bếp và hóa đơn; menu cung cấp dữ liệu được chụp lúc đặt.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-quan-he">Bản đồ quan hệ của một lượt khách</a>: Quan hệ nối bàn tới phiên, đơn, dòng món, việc bếp và hóa đơn.</p>
+</li>
+<li>
+<p><a href="#02-ban-phien-don">Bàn vật lý, phiên và lượt gọi</a>: Bàn là vật lý, phiên là lượt sử dụng, còn đơn là một lượt gọi trong hoặc ngoài phiên.</p>
+</li>
+<li>
+<p><a href="#03-dong-mon-va-bep">Dòng món và việc bếp</a>: Dòng món nói khách gọi gì; việc bếp và mẻ nói phần cần làm và đã làm.</p>
+</li>
+<li>
+<p><a href="#04-don-va-hoa-don">Đơn gọi và hóa đơn</a>: Hóa đơn giữ phần tiền của lần chốt, còn các khoản thu và hoàn có bảng riêng.</p>
+</li>
+<li>
+<p><a href="#05-ban-chup">Tên và giá của lần đặt</a>: Dòng đơn giữ tên và giá đã áp, cạnh tham chiếu về món trong menu hiện hành.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-quan-he">Bản đồ quan hệ của một lượt khách</a></li>
+<li><a href="#02-ban-phien-don">Bàn vật lý, phiên và lượt gọi</a></li>
+<li><a href="#03-dong-mon-va-bep">Dòng món và việc bếp</a></li>
+<li><a href="#04-don-va-hoa-don">Đơn gọi và hóa đơn</a></li>
+<li><a href="#05-ban-chup">Tên và giá của lần đặt</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-02-moi-truong-va-ban-do/00-tong-quan.md">Bước trước: Môi trường và các nhóm bảng</a> · <a href="../buoc-04-kieu-va-bao-ve/00-tong-quan.md">Bước sau: Kiểu dữ liệu và lớp bảo vệ</a>.</p>
+</article>
+<article id="01-quan-he"><div class="source"><a href="01-quan-he.md">Mở bài Markdown: Bản đồ quan hệ của một lượt khách</a></div>
+<h2 id="01-quan-he-muc-1">Bản đồ quan hệ của một lượt khách</h2>
+<p>Quan hệ nối bàn tới phiên, đơn, dòng món, việc bếp và hóa đơn.</p>
+<h3 id="01-quan-he-muc-2">Cách đọc ví dụ</h3>
+<p>Theo một phiên tới các lượt gọi, rồi xuống dòng món. Từ đơn nhìn sang việc bếp; từ phiên
+nhìn sang hóa đơn. Một mẻ nối tới các phần phân bổ, mỗi phần lại có việc bếp nhận nó.
+Các nhánh cho thấy gọi món, làm món và chốt tiền liên quan nhưng không phải cùng một bản
+ghi.</p>
+<p>Sơ đồ sau chỉ thể hiện các quan hệ chính để học; xem migration để biết đầy đủ khóa ngoại
+và điều kiện của chúng.</p>
+<figure><div class="diagram"><img src="hinh/01-a-01-quan-he.svg" alt="Bản đồ quan hệ của một lượt khách"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    dining_table ||--o{ table_session_member : tham_gia
+    table_session ||--o{ table_session_member : gom_ban
+    table_session ||--o{ sales_order : gom_luot_goi
+    sales_order ||--o{ order_line : gom_dong_mon
+    menu_item ||--o{ order_line : mon_goc
+    order_line ||--o{ order_line_component : chup_thanh_phan
+    order_line ||--o{ order_line_option : chup_lua_chon
+    sales_order ||--o{ station_job : viec_bep
+    production_batch ||--o{ production_batch_item : phan_bo
+    station_job ||--o{ production_batch_item : nhan_phan_bo
+    table_session ||--o| bill : hoa_don_phien
+</code></pre></details></figure>
+<h3 id="01-quan-he-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/02-luoc-do-ban-hang.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 93–112.</p>
+<h3 id="01-quan-he-muc-4">Tự kiểm và gợi ý</h3>
+<p>Sơ đồ học này có thay được toàn bộ khóa ngoại của migration không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Nó chỉ chọn quan hệ chính; điều kiện đầy đủ và khóa ghép nằm trong migration.</p>
+</article>
+<article id="02-ban-phien-don"><div class="source"><a href="02-ban-phien-don.md">Mở bài Markdown: Bàn vật lý, phiên và lượt gọi</a></div>
+<h2 id="02-ban-phien-don-muc-1">Bàn vật lý, phiên và lượt gọi</h2>
+<p>Bàn là vật lý, phiên là lượt sử dụng, còn đơn là một lượt gọi trong hoặc ngoài phiên.</p>
+<p><code>dining_table</code> là bàn có nhãn trong quán. <code>table_session</code> là một lượt sử dụng bàn cho
+đến lúc đóng phiên. Khi khách khác đến cùng bàn đó, họ dùng phiên khác; lịch sử phiên cũ
+vẫn còn.</p>
+<p><code>table_session_member</code> ghi những bàn thuộc phiên. Nhờ bảng này, ghép hai bàn không cần
+tạo hai lượt thanh toán độc lập. Database có unique index có điều kiện để một bàn không
+thuộc hai phiên chưa đóng cùng lúc.</p>
+<h4 id="02-ban-phien-don-muc-2">Phiên bàn khác đơn gọi món</h4>
+<p>Khách gọi lần đầu tạo một <code>sales_order</code>; gọi thêm tạo một lượt gọi nữa cùng phiên. Trong
+mỗi lượt gọi, <code>order_line</code> giữ món, số lượng và dấu mang về của từng dòng. Vì thế, không
+nên đếm số <code>sales_order</code> rồi coi đó là số lượt khách.</p>
+<p>Các kênh gắn bàn là <code>qr_table</code> và <code>staff_pos</code>. Các kênh <code>delivery</code>, <code>pickup</code>,
+<code>phone_preorder</code> tạo đơn không thuộc phiên bàn. Ràng buộc trên <code>sales_order</code> kiểm việc
+có phiên và bàn phù hợp với kênh.</p>
+<h3 id="02-ban-phien-don-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/02-luoc-do-ban-hang.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 113–132.</p>
+<h3 id="02-ban-phien-don-muc-4">Tự kiểm và gợi ý</h3>
+<p>Khách gọi thêm tại cùng bàn có nhất thiết tạo phiên mới không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Lượt gọi thêm tạo sales_order khác trong cùng phiên; table_session_member giữ các bàn thuộc phiên.</p>
+</article>
+<article id="03-dong-mon-va-bep"><div class="source"><a href="03-dong-mon-va-bep.md">Mở bài Markdown: Dòng món và việc bếp</a></div>
+<h2 id="03-dong-mon-va-bep-muc-1">Dòng món và việc bếp</h2>
+<p>Dòng món nói khách gọi gì; việc bếp và mẻ nói phần cần làm và đã làm.</p>
+<p>Một suất bán có thể gồm nhiều thành phần. <code>station_job</code> biểu diễn nhu cầu bếp theo trạm
+và dữ liệu dòng món; <code>production_batch</code> ghi mẻ làm thực tế. <code>production_batch_item</code> nối
+phần của mẻ với việc bếp nhận nó.</p>
+<p>Không thể suy ra khách đã được phục vụ chỉ từ việc đơn tồn tại. Hãy đọc nhóm sản xuất,
+đặc biệt các ràng buộc số đã làm và số đã ra bàn.</p>
+<h3 id="03-dong-mon-va-bep-muc-2">Theo một suất bán</h3>
+<p>Khách gọi một suất, nhưng suất có thể gồm nhiều thành phần.
+Dòng món giữ điều khách gọi; từng nhu cầu bếp được biểu diễn qua việc trạm.</p>
+<p>Khi bếp làm một mẻ, bản ghi mẻ giữ lần làm thực tế.
+Phần của mẻ được nối tới việc nhận nó bằng <code>production_batch_item</code>.</p>
+<p>Vì vậy, lần theo quan hệ chưa đủ để kết luận món đã tới tay khách.
+Cần đọc các ràng buộc của số đã làm và số đã ra bàn trong lát sản xuất.</p>
+<h3 id="03-dong-mon-va-bep-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/05-luoc-do-san-xuat.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 133–141.</p>
+<h3 id="03-dong-mon-va-bep-muc-4">Tự kiểm và gợi ý</h3>
+<p>Đơn tồn tại đã chứng minh món đến tay khách chưa?</p>
+<p><strong>Gợi ý trả lời.</strong> Chưa. Cần đọc việc bếp, phân bổ mẻ và các dấu phục vụ.</p>
+</article>
+<article id="04-don-va-hoa-don"><div class="source"><a href="04-don-va-hoa-don.md">Mở bài Markdown: Đơn gọi và hóa đơn</a></div>
+<h2 id="04-don-va-hoa-don-muc-1">Đơn gọi và hóa đơn</h2>
+<p>Hóa đơn giữ phần tiền của lần chốt, còn các khoản thu và hoàn có bảng riêng.</p>
+<p><code>sales_order</code> trả lời khách gọi gì; <code>bill</code> trả lời phần tiền của lần chốt. Hóa đơn có
+thể gắn phiên bàn hoặc đơn độc lập theo ràng buộc của schema. <code>prepayment</code> giữ khoản trả
+trước, <code>prepayment_use</code> giữ việc sử dụng khoản đó, <code>debt_collection</code> giữ thu nợ,
+<code>refund</code> giữ hoàn tiền.</p>
+<p>Tiền mặt và chuyển khoản được tách để đối soát. Đừng cộng tiền đặt trước với tiền hóa
+đơn một cách trực tiếp: phải xét phần trả trước đã được sử dụng để không tính hai lần.
+Công thức và ý nghĩa từng khoản ở <a href="../../../product/2-db/04-luoc-do-duong-tien.md">lược đồ đường
+tiền</a>.</p>
+<h3 id="04-don-va-hoa-don-muc-2">Theo một khoản trả trước</h3>
+<p>Đơn vẫn trả lời khách gọi gì, dù khách đã đưa tiền trước.
+Khoản trả trước được giữ ở <code>prepayment</code>.</p>
+<p>Khi dùng khoản ấy, <code>prepayment_use</code> giữ việc sử dụng.
+Phần tiền của lần chốt nằm ở <code>bill</code>.</p>
+<p>Đọc riêng các dòng này giúp nhận ra khoản gốc và phần đã dùng.
+Nếu cộng thẳng cả khoản gốc lẫn phần hóa đơn mà không xét việc sử dụng,
+cùng một khoản có thể bị tính hai lần.</p>
+<h3 id="04-don-va-hoa-don-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/04-luoc-do-duong-tien.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 142–153.</p>
+<h3 id="04-don-va-hoa-don-muc-4">Tự kiểm và gợi ý</h3>
+<p>Vì sao không cộng thẳng tiền trả trước với tiền hóa đơn?</p>
+<p><strong>Gợi ý trả lời.</strong> Phải xét phần trả trước đã dùng qua prepayment_use để không tính cùng khoản hai lần.</p>
+</article>
+<article id="05-ban-chup"><div class="source"><a href="05-ban-chup.md">Mở bài Markdown: Tên và giá của lần đặt</a></div>
+<h2 id="05-ban-chup-muc-1">Tên và giá của lần đặt</h2>
+<p>Dòng đơn giữ tên và giá đã áp, cạnh tham chiếu về món trong menu hiện hành.</p>
+<p><code>menu_item</code> là menu hiện hành. <code>order_line</code> có <code>menu_item_id</code> để biết món gốc, nhưng còn
+giữ <code>item_name</code>, <code>unit_price_vnd</code>, <code>priced_at</code>. Các bảng con giữ bản chụp thành phần và
+lựa chọn lúc đặt.</p>
+<p>Ví dụ giả định: khách đặt món, rồi menu đổi sang mức giá khác. Khi xem lại dòng đơn ấy,
+phải đọc giá đã lưu trên dòng đơn. Nếu join menu hiện tại rồi lấy giá hiện tại, lịch sử
+bán hàng sẽ bị hiểu sai. Đây chỉ là tình huống học, không nêu giá menu của quán.</p>
+<p><code>line_total_vnd</code> là cột sinh tự động từ <code>unit_price_vnd * quantity</code>. Backend không ghi
+tay vào cột này. Khi có nghiệp vụ sửa dòng, phải theo luật khóa giá và ghi vết; bản chụp
+không có nghĩa là mọi dòng bị cấm sửa vĩnh viễn.</p>
+<h3 id="05-ban-chup-muc-2">Theo lần đặt trước khi menu đổi</h3>
+<p>Ở lúc đặt, dòng đơn giữ tên, giá và mốc đã áp.
+Tham chiếu <code>menu_item_id</code> vẫn cho biết món gốc trong danh mục.</p>
+<p>Sau đó menu đổi, nhưng câu hỏi xem lại vẫn là lần đặt cũ đã dùng dữ liệu nào.
+Vì vậy, đọc bản chụp trên dòng và các bảng con của dòng.</p>
+<p>Khi có nghiệp vụ sửa dòng, hãy xét luật khóa giá và vết của lần sửa.
+Giữ lịch sử không đồng nghĩa cấm mọi sửa đổi vĩnh viễn.</p>
+<h3 id="05-ban-chup-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/03-luoc-do-menu-gia.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 154–168.</p>
+<h3 id="05-ban-chup-muc-4">Tự kiểm và gợi ý</h3>
+<p>Menu đổi tên hay giá thì đọc lại đơn cũ từ đâu?</p>
+<p><strong>Gợi ý trả lời.</strong> Đọc item_name, unit_price_vnd, priced_at và các bảng con đã chụp; không lấy giá hiện hành để tính lại lịch sử.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-02-moi-truong-va-ban-do/index.html">← Bước 2: Môi trường và các nhóm bảng</a><a href="../buoc-04-kieu-va-bao-ve/index.html">Bước 4: Kiểu dữ liệu và lớp bảo vệ →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

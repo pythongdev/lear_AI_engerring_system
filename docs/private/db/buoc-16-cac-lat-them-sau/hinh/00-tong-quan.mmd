@@ -1,0 +1,9 @@
+flowchart TB
+    requirement["Yêu cầu và thiết kế đã được duyệt"] --> current["Đọc toàn dãy schema hiện hành"]
+    current --> object["Đối tượng riêng<br/>Tài khoản khách, yêu thích"]
+    current --> relation["Quan hệ mới<br/>Gộp kho với khoản chi"]
+    current --> read["Đường đọc hoặc ràng buộc<br/>Chỉ mục, siết kiểm"]
+    object --> migration["Migration mới ở cuối dãy"]
+    relation --> migration
+    read --> migration
+    migration --> evidence["Test, query và file lát<br/>Truy ngược được nguồn"]

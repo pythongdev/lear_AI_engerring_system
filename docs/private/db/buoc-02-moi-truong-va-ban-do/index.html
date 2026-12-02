@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Môi trường và các nhóm bảng · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 2"><div class="brand">Học database · Bước 2</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-moi-truong">Database, schema và vai kết nối</a></li><li><a href="#02-nhom-bang">Tìm bảng theo nhóm nghiệp vụ</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 02</div><h1>Môi trường và các nhóm bảng</h1><p>Mở database nào và bắt đầu tìm bảng ở đâu?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 02 — Môi trường và các nhóm bảng</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Mở database nào và bắt đầu tìm bảng ở đâu?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Database làm việc, schema và vai kết nối là ba khái niệm khác nhau. Biết môi trường giúp bạn đọc đúng nơi. Bản đồ nhóm bảng giúp chọn một lát để học, thay vì đọc hết migration ngay từ đầu.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 02: Môi trường và các nhóm bảng"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    owner[&quot;shop_owner&quot;] --&gt; migration[&quot;Chạy migration&quot;]
+    migration --&gt; shop[&quot;banhcuon · schema shop&lt;br/&gt;Các bảng nghiệp vụ&quot;]
+    migration --&gt; version[&quot;public.schema_migrations&lt;br/&gt;version và dirty&quot;]
+    backend[&quot;Backend&quot;] --&gt; app[&quot;shop_app&quot;]
+    app --&gt;|&quot;Đọc, thêm, sửa&quot;| shop
+    test[&quot;Bộ kiểm database&quot;] --&gt; separate[&quot;Database kiểm riêng&quot;]
+    shop -.-&gt; groups[&quot;Chọn nhóm theo câu hỏi:&lt;br/&gt;bàn, menu, tiền, bếp, người&quot;]
+</code></pre></details></figure>
+<p>Hai vai kết nối đi vào cùng môi trường dev với nhiệm vụ khác nhau. Công cụ migration giữ dấu phiên bản ở public, còn bộ kiểm dựng database riêng.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-moi-truong">Database, schema và vai kết nối</a>: Máy dev dùng PostgreSQL 17, schema shop và hai vai kết nối có nhiệm vụ khác nhau.</p>
+</li>
+<li>
+<p><a href="#02-nhom-bang">Tìm bảng theo nhóm nghiệp vụ</a>: Chọn nhóm bàn, menu, tiền, bếp hoặc người trước khi lần tới bảng cụ thể.</p>
+</li>
+<li>
+<p>Muốn lần phần mẻ về việc nhận, tìm production_batch_item ở nhóm bếp. <a href="#02-nhom-bang">Bóc tách ý này</a>.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-moi-truong">Database, schema và vai kết nối</a></li>
+<li><a href="#02-nhom-bang">Tìm bảng theo nhóm nghiệp vụ</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-01-nen-tang/00-tong-quan.md">Bước trước: Database giữ điều gì?</a> · <a href="../buoc-03-mot-luot-khach/00-tong-quan.md">Bước sau: Theo một lượt khách ăn tại bàn</a>.</p>
+</article>
+<article id="01-moi-truong"><div class="source"><a href="01-moi-truong.md">Mở bài Markdown: Database, schema và vai kết nối</a></div>
+<h2 id="01-moi-truong-muc-1">Database, schema và vai kết nối</h2>
+<p>Máy dev dùng PostgreSQL 17, schema shop và hai vai kết nối có nhiệm vụ khác nhau.</p>
+<p>Dự án dùng <strong>PostgreSQL 17</strong>, chạy bằng Docker Compose. Cấu hình máy phát triển nằm ở
+<a href="../../../../compose.yaml">compose.yaml</a>.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Database <code>banhcuon</code></td>
+<td>Database làm việc trên máy dev</td>
+</tr>
+<tr>
+<td>Schema <code>shop</code></td>
+<td>Không gian tên chứa bảng nghiệp vụ, ví dụ <code>shop.sales_order</code></td>
+</tr>
+<tr>
+<td>Vai PostgreSQL <code>shop_owner</code></td>
+<td>Chủ schema, dùng chạy migration</td>
+</tr>
+<tr>
+<td>Vai PostgreSQL <code>shop_app</code></td>
+<td>Vai backend dùng đọc, thêm, sửa; không được xoá cứng dữ liệu nghiệp vụ</td>
+</tr>
+<tr>
+<td><code>public.schema_migrations</code></td>
+<td>Công cụ migration ghi phiên bản đã chạy và trạng thái <code>dirty</code></td>
+</tr>
+<tr>
+<td>Cổng <code>127.0.0.1:5433</code></td>
+<td>Cổng mặc định trên máy dev; có thể đổi qua <code>DB_PORT</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Vai PostgreSQL là quyền kết nối database. Nó khác vai nghiệp vụ của người trong quán,
+được biểu diễn qua dữ liệu <code>person</code> và kiểm quyền ở backend.</p>
+<p>Server để UTC; kết nối phải đặt múi giờ của quán tường minh theo <a href="../../../product/2-db/10-quy-uoc-code.md">quy ước
+code</a>, mục <code>QC-06</code>. Database của bộ kiểm được
+dựng riêng, không dùng database làm việc của bạn.</p>
+<h3 id="01-moi-truong-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/10-quy-uoc-code.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 49–69.</p>
+<h3 id="01-moi-truong-muc-3">Tự kiểm và gợi ý</h3>
+<p>shop_app có phải vai nghiệp vụ của một người trong quán không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Đây là vai PostgreSQL dùng cho kết nối backend. Người trong quán được biểu diễn bằng person và kiểm quyền ở backend.</p>
+</article>
+<article id="02-nhom-bang"><div class="source"><a href="02-nhom-bang.md">Mở bài Markdown: Tìm bảng theo nhóm nghiệp vụ</a></div>
+<h2 id="02-nhom-bang-muc-1">Tìm bảng theo nhóm nghiệp vụ</h2>
+<p>Chọn nhóm bàn, menu, tiền, bếp hoặc người trước khi lần tới bảng cụ thể.</p>
+<p>Đọc theo nhóm sẽ dễ hơn đọc mọi migration từ đầu. Bảng dưới đây nêu các bảng đáng xem
+trước, không phải danh mục đầy đủ của schema.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Nhóm</th>
+<th>Bảng nên bắt đầu</th>
+<th>Dữ liệu được giữ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bàn và gọi món</td>
+<td><code>dining_table</code>, <code>table_session</code>, <code>table_session_member</code>, <code>sales_order</code>, <code>order_line</code>, <code>qr_code</code></td>
+<td>Bàn, lượt sử dụng bàn, lượt gọi và dòng món</td>
+</tr>
+<tr>
+<td>Menu và lựa chọn</td>
+<td><code>menu_item</code>, <code>menu_component</code>, <code>menu_item_component</code>, <code>option_group</code>, <code>menu_option</code></td>
+<td>Món bán, thành phần của suất và lựa chọn</td>
+</tr>
+<tr>
+<td>Menu và lựa chọn, phần nối</td>
+<td><code>menu_item_option_group</code>, <code>option_group_prerequisite</code></td>
+<td>Nhóm lựa chọn áp cho món và điều kiện của nhóm</td>
+</tr>
+<tr>
+<td>Bản chụp lúc đặt</td>
+<td><code>order_line_component</code>, <code>order_line_option</code></td>
+<td>Thành phần, tên lựa chọn và phụ thu đã áp cho dòng món</td>
+</tr>
+<tr>
+<td>Tiền</td>
+<td><code>bill</code>, <code>prepayment</code>, <code>prepayment_use</code>, <code>debt_collection</code>, <code>refund</code></td>
+<td>Hóa đơn, trả trước, dùng tiền trả trước, thu nợ và hoàn tiền</td>
+</tr>
+<tr>
+<td>Két theo ngày</td>
+<td><code>opening_float</code>, <code>opening_float_line</code>, <code>cash_count</code>, <code>cash_count_line</code>, <code>reconciled_day</code></td>
+<td>Tiền đầu ngày, đếm két và dấu đối soát</td>
+</tr>
+<tr>
+<td>Bếp</td>
+<td><code>menu_component_station</code>, <code>station_job</code>, <code>production_batch</code>, <code>production_batch_item</code>, <code>station_job_transfer</code>, <code>wrong_make_note</code></td>
+<td>Phân trạm, việc bếp, mẻ, phân bổ mẻ, chuyển chủ và ghi nhận làm sai</td>
+</tr>
+<tr>
+<td>Người và lịch sử</td>
+<td><code>person</code>, <code>counter_duty</code>, <code>paper_ledger</code>, <code>record_revision</code></td>
+<td>Người, ca đứng quầy, sổ giấy và vết thay đổi</td>
+</tr>
+<tr>
+<td>Nguyên liệu</td>
+<td><code>supply_item</code>, <code>supply_day_entry</code></td>
+<td>Danh mục nguyên liệu và số người nhập theo ngày</td>
+</tr>
+<tr>
+<td>Chấm công, khoản của người</td>
+<td><code>attendance_day</code>, <code>staff_advance</code>, <code>holiday_bonus</code></td>
+<td>Ô chấm công, ứng tiền và thưởng lễ</td>
+</tr>
+<tr>
+<td>Gián đoạn nhận đơn</td>
+<td><code>order_intake_pause</code>, <code>shop_blind_spell</code></td>
+<td>Khoảng dừng nhận đơn và khoảng quán không nhìn được hệ thống</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lý do và ràng buộc từng nhóm nằm trong các tài liệu lược đồ ở
+<a href="../../../product/2-db/">docs/product/2-db/</a>. Nguồn nhập môn ngày 2026-10-11 lưu ý mảng
+admin khi ấy còn việc chưa dựng. Đây không phải kết luận về trạng thái hiện tại; hãy
+kiểm migration trước khi cho rằng chức năng dự kiến đã có bảng.</p>
+<h3 id="02-nhom-bang-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/05-luoc-do-san-xuat.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 70–92.</p>
+<h3 id="02-nhom-bang-muc-3">Tự kiểm và gợi ý</h3>
+<p>Muốn tìm phần của một mẻ đã giao cho việc bếp nào, bắt đầu ở nhóm nào?</p>
+<p><strong>Gợi ý trả lời.</strong> Bắt đầu ở nhóm bếp, đặc biệt production_batch_item nối mẻ và việc bếp. Bản đồ này chỉ chọn bảng đáng đọc trước, không phải toàn schema.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-01-nen-tang/index.html">← Bước 1: Database giữ điều gì?</a><a href="../buoc-03-mot-luot-khach/index.html">Bước 3: Theo một lượt khách ăn tại bàn →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

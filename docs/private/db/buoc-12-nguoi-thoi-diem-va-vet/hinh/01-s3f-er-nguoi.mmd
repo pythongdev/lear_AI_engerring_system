@@ -1,0 +1,40 @@
+erDiagram
+    person {
+        bigint id PK
+        text display_name
+        boolean is_owner
+        timestamptz created_at
+    }
+    counter_duty {
+        bigint id PK
+        bigint person_id FK
+        timestamptz started_at
+        timestamptz ended_at
+        timestamptz created_at
+    }
+    paper_ledger {
+        bigint id PK
+        date sale_date UK
+        integer entry_count
+        bigint person_id FK
+        timestamptz declared_at
+        timestamptz created_at
+    }
+    record_revision {
+        bigint id PK
+        text target_table_code
+        bigint target_row
+        jsonb before_image
+        jsonb after_image
+        text reason
+        bigint person_id FK
+        timestamptz revised_at
+        timestamptz created_at
+    }
+    bill {
+        bigint id PK
+        date sale_date FK
+    }
+    person ||..o{ counter_duty : "person_id"
+    person ||..o{ paper_ledger : "person_id"
+    person o|..o{ record_revision : "person_id"

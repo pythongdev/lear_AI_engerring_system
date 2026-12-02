@@ -1,0 +1,11 @@
+flowchart LR
+    menu["Menu hiện hành<br/>menu_item, thành phần, lựa chọn"] -->|"Dữ liệu lúc đặt"| line["order_line<br/>Tên, giá, mốc giá"]
+    subgraph transaction["Cùng một giao dịch"]
+        line --> components["order_line_component<br/>Chuỗi thành phần đã chụp"]
+        line --> options["order_line_option<br/>Lựa chọn đã chụp"]
+        components --> commit["COMMIT<br/>Kiểm đủ chuỗi"]
+        options --> commit
+    end
+    commit --> reread["Đọc lại lần đặt từ bản chụp"]
+    menu --> change["Menu đổi về sau"]
+    change -.->|"Không dùng giá mới để tính lại đơn cũ"| reread

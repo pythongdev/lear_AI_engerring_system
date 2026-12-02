@@ -1,0 +1,10 @@
+flowchart TB
+    question["Câu hỏi cần đọc lại và trạng thái sai"] --> owner["Tìm YC, I và tầng bảo vệ"]
+    owner -->|"Chưa đủ lời luật hoặc quyền quyết"| ask["Gửi người quyết định<br/>Chưa dựng phần phụ thuộc"]
+    owner -->|"Đủ đầu vào"| design["Thiết kế khóa, kiểu, giao dịch và vết"]
+    design --> review["Duyệt trong task thay đổi DB"]
+    review --> migration["Migration mới và đường lùi có điều kiện"]
+    migration --> evidence["Test, proof, query và scenario phù hợp"]
+    evidence --> docs["Cập nhật owner và đường trỏ trong scope"]
+    docs --> checks["So tên, db-check, reconcile, gate<br/>Đọc cả NOTE và SKIP"]
+    checks --> handoff["Diff cùng bằng chứng để duyệt"]

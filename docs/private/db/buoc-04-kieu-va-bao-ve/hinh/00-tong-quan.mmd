@@ -1,0 +1,9 @@
+flowchart TB
+    write["Ghi dữ liệu trong giao dịch"] --> check["NOT NULL, CHECK, UNIQUE<br/>Khóa ngoại không hoãn"]
+    check --> commit["COMMIT<br/>Kiểm ràng buộc hoãn"]
+    commit --> valid["Ghi nhận trọn giao dịch"]
+    check -->|"Vi phạm"| rollback["ROLLBACK<br/>Hủy giao dịch"]
+    commit -->|"Vi phạm"| rollback
+    write -->|"Cập nhật thuộc cơ chế vết"| trigger["Trigger ghi vết"]
+    trigger --> revision["record_revision<br/>Trước, sau, lý do, người"]
+    revision -.->|"Cùng giao dịch"| commit

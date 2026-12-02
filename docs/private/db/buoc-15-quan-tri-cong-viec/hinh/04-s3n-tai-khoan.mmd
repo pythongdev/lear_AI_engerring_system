@@ -1,0 +1,54 @@
+erDiagram
+    account {
+        bigint id PK
+        text username UK
+        text email UK
+        text requested_display_name
+        text status
+        bigint person_id FK, UK
+        text role_code
+        timestamptz decided_at
+        bigint decided_by_person_id FK
+        timestamptz created_at
+        text phone UK
+    }
+    account_password {
+        bigint id PK
+        bigint account_id FK
+        text password_hash
+        bigint set_by_person_id FK
+        boolean must_change_password
+        timestamptz created_at
+    }
+    login_session {
+        bigint id PK
+        bigint account_id FK
+        bytea token_hash UK
+        timestamptz created_at
+        timestamptz expires_at
+        timestamptz ended_at
+        text end_reason
+        bigint counter_duty_id FK, UK
+    }
+    password_reset {
+        bigint id PK
+        bigint account_id FK
+        bytea token_hash UK
+        timestamptz created_at
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    counter_duty {
+        bigint id PK
+    }
+    person o|..o| account : "person_id"
+    person o|..o{ account : "decided_by_person_id"
+    account ||..o{ account_password : "account_id"
+    person o|..o{ account_password : "set_by_person_id"
+    account ||..o{ login_session : "account_id"
+    counter_duty o|..o| login_session : "counter_duty_id"
+    account ||..o{ password_reset : "account_id"

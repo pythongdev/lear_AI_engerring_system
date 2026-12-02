@@ -1,0 +1,8 @@
+flowchart LR
+    table["dining_table<br/>Bàn vật lý"] --> member["table_session_member<br/>Bàn thuộc phiên nào?"]
+    session["table_session<br/>Lượt sử dụng"] --> member
+    member -->|"Cặp bàn và phiên"| order["sales_order<br/>Mỗi lượt gọi"]
+    order --> line["order_line<br/>Món, lượng, dấu mang về"]
+    order --> job["station_job<br/>Việc bếp"]
+    session --> bill["bill<br/>Chốt tiền của phiên"]
+    menu["menu_item<br/>Menu hiện hành"] -->|"Chụp dữ liệu lúc đặt"| line

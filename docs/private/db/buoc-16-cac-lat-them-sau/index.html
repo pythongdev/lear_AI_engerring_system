@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Các lát thêm sau · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 16"><div class="brand">Học database · Bước 16</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-mo-rong">Mở rộng mà không viết lại lịch sử</a></li><li><a href="#02-tai-khoan-khach">S3o — Khách, Google và xác nhận Gmail</a></li><li><a href="#03-hop-tin-bao-nghi">S3p — Hộp tin và báo nghỉ</a></li><li><a href="#04-yeu-thich">S3q — Món yêu thích và bộ món</a></li><li><a href="#05-so-khai-va-model">S3r — Các sổ bổ sung nhỏ</a></li><li><a href="#06-ngung-nhan-don">S3s — Các khoảng ngừng nhận đơn</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 16</div><h1>Các lát thêm sau</h1><p>Mở rộng schema mà vẫn truy được nguồn bằng cách nào?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 16 — Các lát thêm sau</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Mở rộng schema mà vẫn truy được nguồn bằng cách nào?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Có thay đổi thêm bảng, có thay đổi nối nhóm cũ hoặc chỉ thêm chỉ mục. Mục đích dữ liệu quyết định hình lưu. Tham chiếu món yêu thích không có cùng ý nghĩa với bản chụp của đơn đã bán.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 16: Các lát thêm sau"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    requirement[&quot;Yêu cầu và thiết kế đã được duyệt&quot;] --&gt; current[&quot;Đọc toàn dãy schema hiện hành&quot;]
+    current --&gt; object[&quot;Đối tượng riêng&lt;br/&gt;Tài khoản khách, yêu thích&quot;]
+    current --&gt; relation[&quot;Quan hệ mới&lt;br/&gt;Gộp kho với khoản chi&quot;]
+    current --&gt; read[&quot;Đường đọc hoặc ràng buộc&lt;br/&gt;Chỉ mục, siết kiểm&quot;]
+    object --&gt; migration[&quot;Migration mới ở cuối dãy&quot;]
+    relation --&gt; migration
+    read --&gt; migration
+    migration --&gt; evidence[&quot;Test, query và file lát&lt;br/&gt;Truy ngược được nguồn&quot;]
+</code></pre></details></figure>
+<p>Đọc yêu cầu đã duyệt cùng schema hiện hành để chọn thêm đối tượng, quan hệ hay đường đọc. Mọi nhánh đều trở lại migration mới và bằng chứng có nguồn.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-mo-rong">Mở rộng mà không viết lại lịch sử</a>: Đọc toàn dãy schema hiện hành trước khi chọn thêm bảng, cột hay quan hệ.</p>
+</li>
+<li>
+<p><a href="#02-tai-khoan-khach">S3o — Khách, Google và xác nhận Gmail</a>: Nhóm customer giữ tài khoản khách cùng các bản ghi đăng nhập và xác nhận.</p>
+</li>
+<li>
+<p><a href="#03-hop-tin-bao-nghi">S3p — Hộp tin và báo nghỉ</a>: Tin trả lời tự nối bảng tin; phối hợp báo nghỉ với chấm công dùng cơ chế khác.</p>
+</li>
+<li>
+<p><a href="#04-yeu-thich">S3q — Món yêu thích và bộ món</a>: Yêu thích giữ tham chiếu món và lựa chọn theo tài khoản khách.</p>
+</li>
+<li>
+<p><a href="#05-so-khai-va-model">S3r — Các sổ bổ sung nhỏ</a>: Số khai theo ngày và sổ gọi model đứng cạnh nhau trong hình nhưng không có khóa ngoại nối chúng.</p>
+</li>
+<li>
+<p><a href="#06-ngung-nhan-don">S3s — Các khoảng ngừng nhận đơn</a>: Khoảng tạm dừng và khoảng quán không nhìn được hệ thống là hai loại dữ liệu riêng.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-mo-rong">Mở rộng mà không viết lại lịch sử</a></li>
+<li><a href="#02-tai-khoan-khach">S3o — Khách, Google và xác nhận Gmail</a></li>
+<li><a href="#03-hop-tin-bao-nghi">S3p — Hộp tin và báo nghỉ</a></li>
+<li><a href="#04-yeu-thich">S3q — Món yêu thích và bộ món</a></li>
+<li><a href="#05-so-khai-va-model">S3r — Các sổ bổ sung nhỏ</a></li>
+<li><a href="#06-ngung-nhan-don">S3s — Các khoảng ngừng nhận đơn</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-15-quan-tri-cong-viec/00-tong-quan.md">Bước trước: Quản trị: công việc, menu và tài khoản</a> · <a href="../buoc-17-ban-do-va-thuc-hanh/00-tong-quan.md">Bước sau: Bản đồ schema và cách thêm bảng</a>.</p>
+</article>
+<article id="01-mo-rong"><div class="source"><a href="01-mo-rong.md">Mở bài Markdown: Mở rộng mà không viết lại lịch sử</a></div>
+<h2 id="01-mo-rong-muc-1">Mở rộng mà không viết lại lịch sử</h2>
+<p>Đọc toàn dãy schema hiện hành trước khi chọn thêm bảng, cột hay quan hệ.</p>
+<p><strong>Cần đạt.</strong> Cho schema đáp ứng đầu vào mới mà không viết lại lịch sử thiết kế hoặc sửa
+migration cũ đã commit.</p>
+<p><strong>Đầu vào.</strong> Yêu cầu đã được owner cập nhật, thiết kế được duyệt và schema hiện hành.
+Một tính năng mới không tự cho phép đoán thêm luật.</p>
+<p><strong>Đầu ra.</strong> Các lát <a href="../../../product/2-db/20-luoc-do-ban-combo.md">20 bán combo</a>, <a href="../../../product/2-db/21-luoc-do-so-toi-thieu.md">21 số
+tối thiểu</a>, <a href="../../../product/2-db/22-luoc-do-so-nguoi-dang-lam.md">22 số người đang
+làm</a>, <a href="../../../product/2-db/23-luoc-do-tai-khoan-khach.md">23 tài khoản
+khách</a>, <a href="../../../product/2-db/24-luoc-do-khach-google.md">24
+Google</a>, <a href="../../../product/2-db/25-luoc-do-xac-nhan-gmail.md">25 xác nhận
+Gmail</a>, <a href="../../../product/2-db/26-luoc-do-hop-tin.md">26 hộp
+tin</a>, <a href="../../../product/2-db/27-luoc-do-bao-nghi.md">27 báo
+nghỉ</a>, <a href="../../../product/2-db/28-luoc-do-so-goi-model.md">28 sổ gọi
+model</a>, <a href="../../../product/2-db/29-luoc-do-yeu-thich.md">29 yêu
+thích</a> và <a href="../../../product/2-db/30-luoc-do-gop-kho-khoan-chi.md">30 gộp kho vào khoản
+chi</a>, mỗi lát dẫn tới migration và
+bằng chứng liên quan.</p>
+<p><strong>Thứ tự.</strong> Có lát thêm bảng riêng, có lát nối hai nhóm cũ, có lát chỉ siết quyền hoặc
+thêm chỉ mục. Cần xem toàn dãy hiện hành trước khi chọn cách mở rộng, để không khôi phục
+một giả định đã bị migration sau thay thế.</p>
+<p><strong>Ví dụ thật.</strong> Tài khoản khách dùng các bảng <code>customer_*</code>; yêu thích dùng
+<code>customer_favourite_*</code> để tham chiếu menu. So hình cột của chúng với bản chụp trên
+<code>order_line</code> cho thấy hai mục đích lưu dữ liệu khác nhau. Lý do đã được quyết ở
+<strong>ADR-145</strong> trong <a href="../../../decisions.md">sổ quyết định</a>, không được tự coi mọi tham chiếu
+món đều cần một cột giá chụp. Với gộp kho, test
+<a href="../../../../db/tests/kc02_supply_expense_link.sql">kc02_supply_expense_link.sql</a> kiểm quan
+hệ mới và các trigger của nó.</p>
+<p><strong>Nếu làm sai.</strong> Tái dùng một bảng chỉ vì trông giống có thể trộn tài khoản người làm
+với khách, hoặc trộn cấu hình yêu thích với lịch sử đã bán. Thêm liên kết khoản chi mà
+không xét khóa ghép có thể làm hai phía lệch nhau.</p>
+<h3 id="01-mo-rong-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/29-luoc-do-yeu-thich.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1878–1919.</p>
+<h3 id="01-mo-rong-muc-3">Tự kiểm và gợi ý</h3>
+<p>Lát mới của bạn bổ sung một đối tượng thật, một quan hệ mới, hay chỉ một đường đọc? Bằng chứng nào khiến bạn chọn thêm bảng thay vì thêm cột hoặc dùng lại bảng đã có?</p>
+<p><strong>Gợi ý trả lời.</strong> Chọn từ yêu cầu đã có nguồn và schema hiện hành: có thể cần đối tượng, quan hệ hay chỉ đường đọc mới. Ví dụ đơn giữ lịch sử lần bán, còn yêu thích là cấu hình tham chiếu menu theo ADR-145; cùng tham chiếu món chưa đủ lý do dùng cùng hình bảng.</p>
+</article>
+<article id="02-tai-khoan-khach"><div class="source"><a href="02-tai-khoan-khach.md">Mở bài Markdown: S3o — Khách, Google và xác nhận Gmail</a></div>
+<h2 id="02-tai-khoan-khach-muc-1">S3o — Khách, Google và xác nhận Gmail</h2>
+<p>Nhóm customer giữ tài khoản khách cùng các bản ghi đăng nhập và xác nhận.</p>
+<h3 id="02-tai-khoan-khach-muc-2">Cách đọc ví dụ</h3>
+<p>customer_account nối các bản ghi mật khẩu, phiên, đặt lại mật khẩu, định danh Google và
+xác nhận email. google_sub_code nhận diện phía Google trong bảng riêng; pending_email
+nằm trên tài khoản. Không có cạnh khóa ngoại từ nhóm khách tới person trong hình nguồn.</p>
+<figure><div class="diagram"><img src="hinh/01-s3o-tai-khoan-khach.svg" alt="S3o — Khách, Google và xác nhận Gmail"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    customer_account {
+        bigint id PK
+        text phone UK
+        text email UK
+        text display_name
+        text delivery_name
+        text delivery_phone
+        text delivery_address
+        timestamptz delivery_updated_at
+        timestamptz created_at
+        text pending_email
+    }
+    customer_password {
+        bigint id PK
+        bigint customer_account_id FK
+        text password_hash
+        timestamptz created_at
+    }
+    customer_session {
+        bigint id PK
+        bigint customer_account_id FK
+        bytea token_hash UK
+        timestamptz created_at
+        timestamptz expires_at
+        timestamptz ended_at
+        text end_reason
+    }
+    customer_password_reset {
+        bigint id PK
+        bigint customer_account_id FK
+        bytea token_hash UK
+        timestamptz created_at
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    customer_google_identity {
+        bigint id PK
+        bigint customer_account_id FK, UK
+        text google_sub_code UK
+        timestamptz created_at
+    }
+    customer_email_verification {
+        bigint id PK
+        bigint customer_account_id FK
+        text email
+        bytea token_hash UK
+        timestamptz created_at
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    sales_order {
+        bigint id PK
+        text status
+    }
+    customer_account ||..o{ customer_password : &quot;customer_account_id&quot;
+    customer_account ||..o{ customer_session : &quot;customer_account_id&quot;
+    customer_account ||..o{ customer_password_reset : &quot;customer_account_id&quot;
+    customer_account ||..o| customer_google_identity : &quot;customer_account_id&quot;
+    customer_account ||..o{ customer_email_verification : &quot;customer_account_id&quot;
+</code></pre></details></figure>
+<p>Nguồn từng bước và test ở các file 23, 24, 25 được dẫn trên. Không vẽ một quan hệ giữa
+<code>customer_account</code> và <code>person</code> vì migration không có khóa ngoại ấy.</p>
+<h3 id="02-tai-khoan-khach-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/23-luoc-do-tai-khoan-khach.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1920–1987.</p>
+<h3 id="02-tai-khoan-khach-muc-4">Tự kiểm và gợi ý</h3>
+<p>Có nên vẽ thêm khóa ngoại từ customer_account tới person không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Migration không có khóa ngoại ấy; không trộn tài khoản khách với người làm.</p>
+</article>
+<article id="03-hop-tin-bao-nghi"><div class="source"><a href="03-hop-tin-bao-nghi.md">Mở bài Markdown: S3p — Hộp tin và báo nghỉ</a></div>
+<h2 id="03-hop-tin-bao-nghi-muc-1">S3p — Hộp tin và báo nghỉ</h2>
+<p>Tin trả lời tự nối bảng tin; phối hợp báo nghỉ với chấm công dùng cơ chế khác.</p>
+<h3 id="03-hop-tin-bao-nghi-muc-2">Cách đọc ví dụ</h3>
+<p>station_message nối người gửi, người nhận nếu có, bàn nếu có và tin được trả lời.
+leave_notice giữ người báo, ngày nghỉ, dấu xác nhận và dấu hủy. Phần phối hợp với chấm
+công thuộc trigger và khóa chung; việc hai bảng có liên quan nghiệp vụ không tự tạo một
+khóa ngoại.</p>
+<figure><div class="diagram"><img src="hinh/02-s3p-hop-tin-bao-nghi.svg" alt="S3p — Hộp tin và báo nghỉ"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    station_message {
+        bigint id PK
+        bigint sender_person_id FK
+        bigint recipient_person_id FK
+        text work_code
+        text body
+        bigint dining_table_id FK
+        bigint reply_to_message_id FK
+        text submission_code UK
+        timestamptz created_at
+    }
+    leave_notice {
+        bigint id PK
+        bigint person_id FK
+        date leave_date
+        text submission_code
+        timestamptz created_at
+        timestamptz acknowledged_at
+        bigint acknowledged_by_person_id FK
+        timestamptz cancelled_at
+        bigint cancelled_by_person_id FK
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    dining_table {
+        bigint id PK
+    }
+    person ||..o{ station_message : &quot;sender_person_id&quot;
+    person o|..o{ station_message : &quot;recipient_person_id&quot;
+    dining_table o|..o{ station_message : &quot;dining_table_id&quot;
+    station_message o|..o{ station_message : &quot;reply_to_message_id&quot;
+    person ||..o{ leave_notice : &quot;person_id&quot;
+    person o|..o{ leave_notice : &quot;acknowledged_by_person_id&quot;
+    person o|..o{ leave_notice : &quot;cancelled_by_person_id&quot;
+</code></pre></details></figure>
+<p>Quan hệ <code>station_message</code> tự nối lại chính nó biểu diễn tin được trả lời. Phần phối hợp
+giữa <code>leave_notice</code> và <code>attendance_day</code> dùng trigger và khóa chung trong <a href="../../../../db/migrations/20261104120000_bao_nghi.up.sql">migration báo
+nghỉ</a>, không phải một khóa ngoại
+trực tiếp để vẽ thêm tùy ý. Luật tương ứng ở <strong>I-038</strong>, <strong>I-039</strong>, xem <a href="../../../../quality/invariants.md">bất
+biến</a>.</p>
+<h3 id="03-hop-tin-bao-nghi-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/27-luoc-do-bao-nghi.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1988–2035.</p>
+<h3 id="03-hop-tin-bao-nghi-muc-4">Tự kiểm và gợi ý</h3>
+<p>leave_notice nối attendance_day bằng một khóa ngoại trực tiếp không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Migration dùng trigger và khóa chung cho phần phối hợp; ER không được tự thêm một cạnh khóa ngoại.</p>
+</article>
+<article id="04-yeu-thich"><div class="source"><a href="04-yeu-thich.md">Mở bài Markdown: S3q — Món yêu thích và bộ món</a></div>
+<h2 id="04-yeu-thich-muc-1">S3q — Món yêu thích và bộ món</h2>
+<p>Yêu thích giữ tham chiếu món và lựa chọn theo tài khoản khách.</p>
+<h3 id="04-yeu-thich-muc-2">Cách đọc ví dụ</h3>
+<p>customer_favourite_set gom bộ, customer_favourite_line giữ dòng và
+customer_favourite_line_option giữ lựa chọn. Các cặp có customer_account_id giữ liên hệ
+cùng khách trong các khóa được vẽ. Dòng có thể tham chiếu món hoặc combo; quan hệ cha
+con cần đọc thêm điều kiện trong migration, không suy toàn bộ luật từ một cạnh.</p>
+<figure><div class="diagram"><img src="hinh/03-s3q-yeu-thich.svg" alt="S3q — Món yêu thích và bộ món"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    customer_favourite_set {
+        bigint id PK
+        bigint customer_account_id FK
+        text kind
+        text name
+        timestamptz created_at
+        timestamptz removed_at
+    }
+    customer_favourite_line {
+        bigint id PK
+        bigint customer_account_id FK
+        bigint favourite_set_id FK
+        bigint parent_line_id FK
+        bigint menu_item_id FK
+        bigint menu_combo_id FK
+        integer quantity
+        timestamptz created_at
+        timestamptz removed_at
+    }
+    customer_favourite_line_option {
+        bigint id PK
+        bigint favourite_line_id FK
+        bigint menu_option_id FK
+        timestamptz created_at
+    }
+    customer_account {
+        bigint id PK
+        text display_name
+    }
+    menu_item {
+        bigint id PK
+        text name UK
+    }
+    menu_combo {
+        bigint id PK
+        text name
+    }
+    menu_option {
+        bigint id PK
+        text name
+    }
+    customer_account ||..o{ customer_favourite_set : &quot;customer_account_id&quot;
+    customer_account ||..o{ customer_favourite_line : &quot;customer_account_id&quot;
+    customer_favourite_set o|..o{ customer_favourite_line : &quot;favourite_set_id và customer_account_id&quot;
+    customer_favourite_line o|..o{ customer_favourite_line : &quot;parent_line_id và customer_account_id&quot;
+    menu_item o|..o{ customer_favourite_line : &quot;menu_item_id&quot;
+    menu_combo o|..o{ customer_favourite_line : &quot;menu_combo_id&quot;
+    customer_favourite_line ||..o{ customer_favourite_line_option : &quot;favourite_line_id&quot;
+    menu_option ||..o{ customer_favourite_line_option : &quot;menu_option_id&quot;
+</code></pre></details></figure>
+<p>Các quan hệ cùng khách và cùng bộ có điều kiện ghép và trigger được ghi ở <a href="../../../../db/migrations/20261121090000_yeu_thich.up.sql">migration yêu
+thích</a>. Đường cha con trong ER
+không thay cho toàn bộ điều kiện ấy.</p>
+<h3 id="04-yeu-thich-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/29-luoc-do-yeu-thich.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 2036–2094.</p>
+<h3 id="04-yeu-thich-muc-4">Tự kiểm và gợi ý</h3>
+<p>Cạnh cha con đã diễn hết điều kiện cùng khách, cùng bộ chưa?</p>
+<p><strong>Gợi ý trả lời.</strong> Chưa. Cần đọc các điều kiện ghép và trigger của migration yêu thích.</p>
+</article>
+<article id="05-so-khai-va-model"><div class="source"><a href="05-so-khai-va-model.md">Mở bài Markdown: S3r — Các sổ bổ sung nhỏ</a></div>
+<h2 id="05-so-khai-va-model-muc-1">S3r — Các sổ bổ sung nhỏ</h2>
+<p>Số khai theo ngày và sổ gọi model đứng cạnh nhau trong hình nhưng không có khóa ngoại nối chúng.</p>
+<h3 id="05-so-khai-va-model-muc-2">Cách đọc ví dụ</h3>
+<p>daily_minimum và workers_present_declaration đều giữ số khai cùng dấu người. model_call
+đứng riêng với nhà cung cấp, model, phần giữ chỗ, số token và chi phí đã chốt. Việc đặt
+các bảng nhỏ cạnh nhau không nói rằng chúng có khóa ngoại với nhau.</p>
+<figure><div class="diagram"><img src="hinh/04-s3r-so-khai-va-model.svg" alt="S3r — Các sổ bổ sung nhỏ"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    daily_minimum {
+        bigint id PK
+        date sale_date UK
+        integer minimum_banh
+        integer minimum_workers
+        bigint person_id FK
+        timestamptz created_at
+    }
+    workers_present_declaration {
+        bigint id PK
+        date sale_date
+        integer worker_count
+        bigint person_id FK
+        timestamptz created_at
+    }
+    model_call {
+        bigint id PK
+        text provider_code
+        text model_code
+        bigint reserved_microusd
+        timestamptz created_at
+        timestamptz settled_at
+        integer input_token_count
+        integer output_token_count
+        bigint cost_microusd
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person ||..o{ daily_minimum : &quot;person_id&quot;
+    person ||..o{ workers_present_declaration : &quot;person_id&quot;
+</code></pre></details></figure>
+<p><code>model_call</code> không có khóa ngoại về các bảng khai ngày trong hình: đặt cạnh nhau chỉ để
+học những bảng bổ sung nhỏ. Mệnh đề sổ gọi là <strong>I-040</strong>, xem <a href="../../../../quality/invariants.md">bất
+biến</a>; kiểu tiền của sổ này là trường hợp được nói riêng
+trong <a href="../../../product/2-db/28-luoc-do-so-goi-model.md">lát 28</a>. Không áp hậu tố <code>_vnd</code>
+bằng cách đổi tên hoặc đổi đơn vị của nó trong bài học.</p>
+<h3 id="05-so-khai-va-model-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/28-luoc-do-so-goi-model.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 2095–2138.</p>
+<h3 id="05-so-khai-va-model-muc-4">Tự kiểm và gợi ý</h3>
+<p>Có nên đổi đơn vị sổ model sang hậu tố _vnd cho giống bảng tiền khác không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. model_call có trường hợp đơn vị riêng được lát 28 giải thích; không đổi nghĩa dữ liệu khi biên soạn bài học.</p>
+</article>
+<article id="06-ngung-nhan-don"><div class="source"><a href="06-ngung-nhan-don.md">Mở bài Markdown: S3s — Các khoảng ngừng nhận đơn</a></div>
+<h2 id="06-ngung-nhan-don-muc-1">S3s — Các khoảng ngừng nhận đơn</h2>
+<p>Khoảng tạm dừng và khoảng quán không nhìn được hệ thống là hai loại dữ liệu riêng.</p>
+<h3 id="06-ngung-nhan-don-muc-2">Cách đọc ví dụ</h3>
+<p>order_intake_pause giữ mốc và người bật, tắt tạm dừng. shop_blind_spell giữ khoảng quán
+không nhìn thấy hệ thống, cùng dấu khai và người mở lại. Đọc tên cột người ở từng cạnh
+để không gộp hai loại khoảng thành một trạng thái không còn lịch sử.</p>
+<figure><div class="diagram"><img src="hinh/05-s3s-ngung-nhan-don.svg" alt="S3s — Các khoảng ngừng nhận đơn"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    order_intake_pause {
+        bigint id PK
+        timestamptz started_at
+        bigint started_by_person_id FK
+        timestamptz ended_at
+        bigint ended_by_person_id FK
+        timestamptz created_at
+    }
+    shop_blind_spell {
+        bigint id PK
+        timestamptz started_at
+        bigint declared_by_person_id FK
+        timestamptz ended_at
+        bigint ended_by_person_id FK
+        timestamptz created_at
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person ||..o{ order_intake_pause : &quot;started_by_person_id&quot;
+    person o|..o{ order_intake_pause : &quot;ended_by_person_id&quot;
+    person o|..o{ shop_blind_spell : &quot;declared_by_person_id&quot;
+    person o|..o{ shop_blind_spell : &quot;ended_by_person_id&quot;
+</code></pre></details></figure>
+<p>Hai bảng bổ sung này được mô tả ở <a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">lát người và
+vết</a> và <a href="../../../../db/migrations/20261001140000_khoang_chan_tao_don.up.sql">migration khoảng
+chặn</a>. Yêu cầu liên
+quan là <strong>YC-34</strong> trong <a href="../../../product/1-system-design/04-yeu-cau-du-lieu.md">owner pha
+1</a>.</p>
+<h3 id="06-ngung-nhan-don-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 2139–2174.</p>
+<h3 id="06-ngung-nhan-don-muc-4">Tự kiểm và gợi ý</h3>
+<p>Hai bảng nào giữ hai loại khoảng này?</p>
+<p><strong>Gợi ý trả lời.</strong> order_intake_pause giữ tạm dừng; shop_blind_spell giữ khoảng quán không nhìn được hệ thống, cùng các mốc và dấu người được khai trong schema.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-15-quan-tri-cong-viec/index.html">← Bước 15: Quản trị: công việc, menu và tài khoản</a><a href="../buoc-17-ban-do-va-thuc-hanh/index.html">Bước 17: Bản đồ schema và cách thêm bảng →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

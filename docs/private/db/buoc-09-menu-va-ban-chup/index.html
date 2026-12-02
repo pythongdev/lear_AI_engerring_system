@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Menu và bản chụp trên đơn · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 9"><div class="brand">Học database · Bước 9</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-lat-menu">P2-05 — Tách hiện hành và lịch sử</a></li><li><a href="#02-er-menu">S3b — Menu, lựa chọn và chuỗi thành phần</a></li><li><a href="#03-giao-dich">S5 — Ghi trọn một bản chụp</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 09</div><h1>Menu và bản chụp trên đơn</h1><p>Làm sao đọc lại lần đặt khi menu đã đổi?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 09 — Menu và bản chụp trên đơn</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Làm sao đọc lại lần đặt khi menu đã đổi?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Tham chiếu món cho biết nguồn hiện hành, còn bản chụp giữ dữ liệu của lần đặt. Một dòng cần đủ thành phần khi giao dịch kết thúc. Vì vậy thiết kế bản chụp phải đi cùng cách ghi và phép kiểm cuối giao dịch.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 09: Menu và bản chụp trên đơn"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+    menu[&quot;Menu hiện hành&lt;br/&gt;menu_item, thành phần, lựa chọn&quot;] --&gt;|&quot;Dữ liệu lúc đặt&quot;| line[&quot;order_line&lt;br/&gt;Tên, giá, mốc giá&quot;]
+    subgraph transaction[&quot;Cùng một giao dịch&quot;]
+        line --&gt; components[&quot;order_line_component&lt;br/&gt;Chuỗi thành phần đã chụp&quot;]
+        line --&gt; options[&quot;order_line_option&lt;br/&gt;Lựa chọn đã chụp&quot;]
+        components --&gt; commit[&quot;COMMIT&lt;br/&gt;Kiểm đủ chuỗi&quot;]
+        options --&gt; commit
+    end
+    commit --&gt; reread[&quot;Đọc lại lần đặt từ bản chụp&quot;]
+    menu --&gt; change[&quot;Menu đổi về sau&quot;]
+    change -.-&gt;|&quot;Không dùng giá mới để tính lại đơn cũ&quot;| reread
+</code></pre></details></figure>
+<p>Menu cung cấp dữ liệu lúc đặt để ghi bản chụp trong cùng giao dịch. COMMIT kiểm đủ chuỗi; khi đọc đơn cũ phải dùng bản chụp dù menu đã đổi.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-lat-menu">P2-05 — Tách hiện hành và lịch sử</a>: Bản chụp giữ được tên, giá và cấu tạo đã dùng dù danh mục thay đổi.</p>
+</li>
+<li>
+<p><a href="#02-er-menu">S3b — Menu, lựa chọn và chuỗi thành phần</a>: Bảng cấu tạo menu và bảng chụp của dòng đơn có mục đích khác nhau.</p>
+</li>
+<li>
+<p><a href="#03-giao-dich">S5 — Ghi trọn một bản chụp</a>: Ghi đơn, dòng món và chuỗi thành phần trong cùng giao dịch rồi kiểm đủ khi chốt.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-lat-menu">P2-05 — Tách hiện hành và lịch sử</a></li>
+<li><a href="#02-er-menu">S3b — Menu, lựa chọn và chuỗi thành phần</a></li>
+<li><a href="#03-giao-dich">S5 — Ghi trọn một bản chụp</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-08-ban-hang-va-trang-thai/00-tong-quan.md">Bước trước: Bán hàng lõi và vòng đời</a> · <a href="../buoc-10-duong-tien/00-tong-quan.md">Bước sau: Đường tiền và ngày bán</a>.</p>
+</article>
+<article id="01-lat-menu"><div class="source"><a href="01-lat-menu.md">Mở bài Markdown: P2-05 — Tách hiện hành và lịch sử</a></div>
+<h2 id="01-lat-menu-muc-1">P2-05 — Tách hiện hành và lịch sử</h2>
+<p>Bản chụp giữ được tên, giá và cấu tạo đã dùng dù danh mục thay đổi.</p>
+<p><strong>Cần đạt.</strong> Biểu diễn danh mục, cấu tạo món, nhóm lựa chọn và dữ liệu chụp lại cho mỗi
+dòng đơn, với nguồn của luật giá ở <strong>I-009</strong>, <strong>I-010</strong>, <strong>I-011</strong>, <strong>I-013</strong>, xem <a href="../../../../quality/invariants.md">bất
+biến</a>.</p>
+<p><strong>Đầu vào.</strong> P2-03 và P2-12 theo kế hoạch; cấu trúc menu được đọc từ owner dữ kiện. Khi
+thi công migration, file menu còn sửa <code>order_line</code> đã được migration lõi tạo trước; đó
+là phụ thuộc vật lý, không sửa bảng kế hoạch <a href="../buoc-06-de-bai-va-phu-thuoc/02-phu-thuoc.md">S1</a>.</p>
+<p><strong>Đầu ra.</strong> <a href="../../../product/2-db/03-luoc-do-menu-gia.md">03-luoc-do-menu-gia.md</a> và
+<a href="../../../../db/migrations/20260927140000_menu_gia.up.sql">migration menu</a>.</p>
+<p><strong>Thứ tự.</strong> Chọn cách chụp trước khi viết bộ đối chiếu tiền, nếu không phép đọc lịch sử
+có thể vô tình lấy dữ liệu danh mục hôm nay.</p>
+<p><strong>Ví dụ thật.</strong> Test
+<a href="../../../../db/tests/i009_snapshot_survives_menu_change.sql">i009_snapshot_survives_menu_change.sql</a>
+đổi menu rồi đọc lại dòng cũ. <code>order_line_last_component_fkey</code> cùng hai khóa ngoại hoãn
+trên <code>order_line_component</code> kiểm chuỗi bản chụp ở cuối giao dịch. Bài không chép giá
+menu hay công thức giá của owner.</p>
+<p><strong>Nếu làm sai.</strong> Tham chiếu còn nguyên mà giá hoặc tên đọc ra đã đổi không phải là một
+bản chụp. Chỉ lưu tổng cũng không đủ để đọc lại các thành phần.</p>
+<h3 id="01-lat-menu-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/03-luoc-do-menu-gia.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 565–592.</p>
+<h3 id="01-lat-menu-muc-3">Tự kiểm và gợi ý</h3>
+<p>Sau khi menu đổi, trường nào của một dòng cũ được đọc trực tiếp từ bản chụp, và khóa nào phát hiện thiếu một thành phần?</p>
+<p><strong>Gợi ý trả lời.</strong> Đọc item_name, unit_price_vnd, priced_at và các bảng con đã chụp. order_line_last_component_fkey đòi vị trí cuối, cùng hai khóa hoãn trên order_line_component giữ chuỗi; chỉ tham chiếu hoặc chỉ tổng đều chưa đủ.</p>
+</article>
+<article id="02-er-menu"><div class="source"><a href="02-er-menu.md">Mở bài Markdown: S3b — Menu, lựa chọn và chuỗi thành phần</a></div>
+<h2 id="02-er-menu-muc-1">S3b — Menu, lựa chọn và chuỗi thành phần</h2>
+<p>Bảng cấu tạo menu và bảng chụp của dòng đơn có mục đích khác nhau.</p>
+<h3 id="02-er-menu-muc-2">Cách đọc ví dụ</h3>
+<p>Đọc phía danh mục trước: menu_item nối thành phần qua menu_item_component, rồi nối nhóm
+lựa chọn qua menu_item_option_group. Phía dòng đã đặt có order_line_component và
+order_line_option riêng. Chuỗi previous_position giữ liên kết giữa các vị trí thành
+phần; đây là chỗ nối với phép kiểm cuối giao dịch.</p>
+<figure><div class="diagram"><img src="hinh/01-s3b-er-menu.svg" alt="S3b — Menu, lựa chọn và chuỗi thành phần"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    menu_item {
+        bigint id PK
+        text name UK
+        timestamptz discontinued_at
+        timestamptz created_at
+        text image_code
+    }
+    menu_component {
+        bigint id PK
+        text name UK
+        bigint base_price_vnd
+        boolean takes_filling
+        timestamptz created_at
+    }
+    menu_item_component {
+        bigint id PK
+        bigint menu_item_id FK
+        bigint menu_component_id FK
+        integer quantity
+        timestamptz created_at
+    }
+    option_group {
+        bigint id PK
+        text name UK
+        timestamptz created_at
+    }
+    menu_option {
+        bigint id PK
+        bigint option_group_id FK
+        text name
+        bigint surcharge_vnd
+        timestamptz created_at
+        boolean is_default
+        timestamptz hidden_at
+        bigint hidden_by_person_id FK
+    }
+    menu_item_option_group {
+        bigint id PK
+        bigint menu_item_id FK
+        bigint option_group_id FK
+        timestamptz created_at
+    }
+    option_group_prerequisite {
+        bigint id PK
+        bigint option_group_id FK
+        bigint menu_option_id FK
+        timestamptz created_at
+    }
+    order_line_component {
+        bigint id PK
+        bigint order_line_id FK
+        integer position
+        integer line_component_count FK
+        integer previous_position FK
+        bigint menu_component_id FK
+        text component_name
+        integer quantity
+        boolean takes_filling
+        bigint base_price_vnd
+        timestamptz created_at
+    }
+    order_line_option {
+        bigint id PK
+        bigint order_line_id FK
+        bigint menu_option_id FK
+        text option_group_name
+        text option_name
+        bigint surcharge_vnd
+        timestamptz created_at
+    }
+    order_line {
+        bigint id PK, FK
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    menu_item ||..o{ menu_item_component : &quot;menu_item_id&quot;
+    menu_component ||..o{ menu_item_component : &quot;menu_component_id&quot;
+    option_group ||..o{ menu_option : &quot;option_group_id&quot;
+    person o|..o{ menu_option : &quot;hidden_by_person_id&quot;
+    menu_item ||..o{ menu_item_option_group : &quot;menu_item_id&quot;
+    option_group ||..o{ menu_item_option_group : &quot;option_group_id&quot;
+    option_group ||..o{ option_group_prerequisite : &quot;option_group_id&quot;
+    menu_option ||..o{ option_group_prerequisite : &quot;menu_option_id&quot;
+    order_line ||..o{ order_line_component : &quot;order_line_id và line_component_count&quot;
+    menu_component ||..o{ order_line_component : &quot;menu_component_id&quot;
+    order_line_component o|..o{ order_line_component : &quot;order_line_id và previous_position&quot;
+    order_line ||..o{ order_line_option : &quot;order_line_id&quot;
+    menu_option ||..o{ order_line_option : &quot;menu_option_id&quot;
+</code></pre></details></figure>
+<h3 id="02-er-menu-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/03-luoc-do-menu-gia.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 593–688.</p>
+<h3 id="02-er-menu-muc-4">Tự kiểm và gợi ý</h3>
+<p>Hai bảng con nào lưu thành phần và lựa chọn đã áp?</p>
+<p><strong>Gợi ý trả lời.</strong> order_line_component giữ thành phần, vị trí và dữ liệu chụp; order_line_option giữ tên nhóm, lựa chọn và phụ thu đã chụp.</p>
+</article>
+<article id="03-giao-dich"><div class="source"><a href="03-giao-dich.md">Mở bài Markdown: S5 — Ghi trọn một bản chụp</a></div>
+<h2 id="03-giao-dich-muc-1">S5 — Ghi trọn một bản chụp</h2>
+<p>Ghi đơn, dòng món và chuỗi thành phần trong cùng giao dịch rồi kiểm đủ khi chốt.</p>
+<p>Đây là thứ tự SQL rút từ <a href="../../../../db/migrations/20260927140000_menu_gia.up.sql">migration
+menu</a>, <a href="../../../../db/tests/i009_snapshot_survives_menu_change.sql">test bản
+chụp</a> và cách diễn đơn trong
+<a href="../../../../db/scenario/s1_qr_tai_ban.sql">scenario QR</a>. Các dữ liệu bắt buộc khác của đơn
+đã được chuẩn bị hợp lệ. Chọn dòng món thường để học chuỗi bản chụp; đây không phải toàn
+bộ cửa ghi của backend và không phải đoạn SQL để dán chạy trên database thật.</p>
+<figure><div class="diagram"><img src="hinh/02-s5-giao-dich.svg" alt="S5 — Ghi trọn một bản chụp"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">sequenceDiagram
+    participant W as Cửa ghi trong ứng dụng
+    participant D as PostgreSQL
+    participant K as Bộ kiểm ràng buộc của giao dịch
+    W-&gt;&gt;D: BEGIN
+    W-&gt;&gt;D: Khai shop.actor_person_id và shop.revision_reason khi đường ghi cần
+    W-&gt;&gt;D: INSERT INTO sales_order và nhận id
+    D-&gt;&gt;K: Kiểm NOT NULL, CHECK và khóa ngoại không hoãn
+    W-&gt;&gt;D: INSERT INTO order_line với component_count và giá đã chụp
+    D-&gt;&gt;K: Xếp order_line_last_component_fkey để kiểm cuối giao dịch
+    loop Từng vị trí của bản chụp thành phần
+        W-&gt;&gt;D: INSERT INTO order_line_component
+        D-&gt;&gt;K: Xếp order_line_component_line_fkey và order_line_component_previous_position_fkey
+    end
+    opt Có lựa chọn trên dòng món
+        W-&gt;&gt;D: INSERT INTO order_line_option với tên và phụ thu đã chụp
+    end
+    Note over D,K: DEFERRABLE INITIALLY DEFERRED được kiểm khi COMMIT nếu chưa yêu cầu kiểm sớm
+    Note over D,K: db/migrations/20260927140000_menu_gia.up.sql
+    alt Đã ghi đủ chuỗi và mọi ràng buộc đều hợp lệ
+        W-&gt;&gt;D: COMMIT
+        D-&gt;&gt;K: Kiểm các khóa ngoại hoãn
+        K--&gt;&gt;D: Hợp lệ
+        D--&gt;&gt;W: Giao dịch được ghi nhận
+    else Thiếu vị trí cuối hoặc đứt chuỗi thành phần
+        W-&gt;&gt;D: COMMIT
+        D-&gt;&gt;K: Kiểm các khóa ngoại hoãn
+        K--&gt;&gt;D: Vi phạm khóa ngoại
+        D--&gt;&gt;W: COMMIT thất bại và giao dịch bị hủy
+        W-&gt;&gt;D: ROLLBACK để kết thúc xử lý lỗi nếu giao dịch còn mở
+        Note over W,D: Không giữ lại nửa đơn đã ghi trong giao dịch lỗi
+    end
+</code></pre></details></figure>
+<p>Một lỗi <code>CHECK</code> có thể xảy ra ngay ở <code>INSERT</code>, khi đó ứng dụng đi thẳng tới nhánh hủy
+giao dịch. Ba khóa hoãn trong hình chỉ giải quyết việc các phần của bản chụp phải cùng
+có mặt ở cuối, không thay mọi kiểm tra khác.</p>
+<h3 id="03-giao-dich-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/03-luoc-do-menu-gia.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 689–737.</p>
+<h3 id="03-giao-dich-muc-3">Tự kiểm và gợi ý</h3>
+<p>Nếu thiếu vị trí cuối thì INSERT đã qua có được giữ lại không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Khóa hoãn làm COMMIT thất bại; giao dịch lỗi không giữ nửa đơn. CHECK khác vẫn có thể từ chối ngay khi INSERT.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-08-ban-hang-va-trang-thai/index.html">← Bước 8: Bán hàng lõi và vòng đời</a><a href="../buoc-10-duong-tien/index.html">Bước 10: Đường tiền và ngày bán →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

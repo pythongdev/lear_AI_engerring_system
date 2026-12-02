@@ -1,0 +1,34 @@
+flowchart TB
+    before["Schema trước bước mới"]
+    up["Chạy up trong giao dịch<br/>db/migrations/20261103120000_hop_tin.up.sql"]
+    after["Schema sau bước mới"]
+    down["Chạy down<br/>db/migrations/20261103120000_hop_tin.down.sql<br/>LOCK TABLE rồi kiểm dữ liệu"]
+    empty["station_message rỗng"]
+    occupied["station_message còn dòng"]
+    removed["Gỡ trigger và bảng<br/>Trở về schema trước bước"]
+    dirty_up["Up lỗi<br/>Giao dịch hủy, schema vẫn trước bước<br/>Dấu dirty ở bước định chạy"]
+    dirty_down["Down bị từ chối<br/>Schema vẫn sau bước<br/>Dấu dirty ở số bước dưới"]
+    inspect["Đọc lỗi và kiểm schema thực tế<br/>docs/product/2-db/07-thu-tu-migration.md mục 3"]
+    force["force về phiên bản schema thực sự đang đứng<br/>Kiểm version sạch rồi mới chạy tiếp"]
+    retry["Sau khi xử lý nguyên nhân<br/>Chạy lại lệnh phù hợp với schema hiện tại"]
+    new_forward["Muốn đổi chỗ đã có dữ liệu<br/>Thiết kế migration mới đi tới"]
+    lab["Database kiểm riêng từ số không<br/>scripts/db-check.sh"]
+    roundtrip["Xuôi từng bước, chụp schema<br/>Lùi từng bước và so ảnh chụp<br/>Xuôi lại cả dãy"]
+    seed["Nạp mồi, thử khóa chặn<br/>Gỡ dirty đúng bước, xuôi lại và so schema"]
+    before --> up
+    up --> after
+    up --> dirty_up
+    after --> down
+    down --> empty
+    down --> occupied
+    empty --> removed
+    occupied --> dirty_down
+    dirty_up --> inspect
+    dirty_down --> inspect
+    inspect --> force
+    force --> retry
+    after --> new_forward
+    removed --> up
+    lab --> roundtrip
+    roundtrip --> seed
+    dirty_down -.-> new_forward

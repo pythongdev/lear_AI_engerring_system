@@ -1,0 +1,50 @@
+erDiagram
+    customer_favourite_set {
+        bigint id PK
+        bigint customer_account_id FK
+        text kind
+        text name
+        timestamptz created_at
+        timestamptz removed_at
+    }
+    customer_favourite_line {
+        bigint id PK
+        bigint customer_account_id FK
+        bigint favourite_set_id FK
+        bigint parent_line_id FK
+        bigint menu_item_id FK
+        bigint menu_combo_id FK
+        integer quantity
+        timestamptz created_at
+        timestamptz removed_at
+    }
+    customer_favourite_line_option {
+        bigint id PK
+        bigint favourite_line_id FK
+        bigint menu_option_id FK
+        timestamptz created_at
+    }
+    customer_account {
+        bigint id PK
+        text display_name
+    }
+    menu_item {
+        bigint id PK
+        text name UK
+    }
+    menu_combo {
+        bigint id PK
+        text name
+    }
+    menu_option {
+        bigint id PK
+        text name
+    }
+    customer_account ||..o{ customer_favourite_set : "customer_account_id"
+    customer_account ||..o{ customer_favourite_line : "customer_account_id"
+    customer_favourite_set o|..o{ customer_favourite_line : "favourite_set_id và customer_account_id"
+    customer_favourite_line o|..o{ customer_favourite_line : "parent_line_id và customer_account_id"
+    menu_item o|..o{ customer_favourite_line : "menu_item_id"
+    menu_combo o|..o{ customer_favourite_line : "menu_combo_id"
+    customer_favourite_line ||..o{ customer_favourite_line_option : "favourite_line_id"
+    menu_option ||..o{ customer_favourite_line_option : "menu_option_id"

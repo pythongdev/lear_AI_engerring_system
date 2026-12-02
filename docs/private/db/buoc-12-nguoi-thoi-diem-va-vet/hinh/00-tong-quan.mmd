@@ -1,0 +1,8 @@
+flowchart TB
+    person["person<br/>Người thực hiện"] --> update["Cập nhật trong giao dịch"]
+    update --> trigger["Trigger gọi record_revision_capture"]
+    trigger --> revision["record_revision<br/>Đối tượng, trước, sau, lý do, người, mốc"]
+    revision --> commit["COMMIT<br/>Giữ cập nhật và vết"]
+    revision --> rollback["ROLLBACK<br/>Hủy cập nhật và vết"]
+    revision --> query["Query đối chiếu<br/>Kiểm hình dạng vết đã có"]
+    proof["Proof: làm trắng lý do của vết đã có"] --> query

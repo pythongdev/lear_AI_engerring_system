@@ -1,0 +1,7 @@
+flowchart LR
+    component["order_line_component<br/>Thành phần đã chụp"] --> job["station_job<br/>Nhu cầu của việc"]
+    batch["production_batch<br/>Mẻ làm thực tế"] --> item["production_batch_item<br/>Phần của mẻ"]
+    item -->|"made_for_station_job_id: việc ban đầu"| job
+    item -->|"station_job_id: nơi nhận hiện tại"| job
+    item --> transfer["station_job_transfer<br/>Lần chuyển phần mẻ"]
+    transfer -->|"from_station_job_id và to_station_job_id"| job

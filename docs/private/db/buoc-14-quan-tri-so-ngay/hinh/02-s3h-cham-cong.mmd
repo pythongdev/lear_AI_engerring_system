@@ -1,0 +1,18 @@
+erDiagram
+    attendance_day {
+        bigint id PK
+        bigint worker_person_id FK
+        date work_date
+        bigint person_id FK
+        timestamptz created_at
+        timestamptz cancelled_at
+        bigint cancelled_by_person_id FK
+        text cancel_note
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person ||..o{ attendance_day : "worker_person_id"
+    person ||..o{ attendance_day : "person_id"
+    person o|..o{ attendance_day : "cancelled_by_person_id"

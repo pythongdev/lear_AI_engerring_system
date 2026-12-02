@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Đề bài và thứ tự thiết kế · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 6"><div class="brand">Học database · Bước 6</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-buc-tranh-lon">Câu hỏi đi trước bảng</a></li><li><a href="#02-phu-thuoc">S1 — Phụ thuộc toàn quy trình</a></li><li><a href="#03-tu-vung">Khái niệm của hành trình</a></li><li><a href="#04-dau-vao">Đầu vào pha 1 và cách đọc ER</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 06</div><h1>Đề bài và thứ tự thiết kế</h1><p>Vì sao câu hỏi của quán phải có trước hình bảng?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 06 — Đề bài và thứ tự thiết kế</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Vì sao câu hỏi của quán phải có trước hình bảng?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Schema cần trả lời được câu hỏi đọc lại và chặn được trạng thái sai. Vì thế pha 1 giao đề bài và tầng bảo vệ trước khi pha 2 chọn nơi cất. Mã bước chỉ định danh; bảng phụ thuộc mới nói việc nào cần xong trước.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 06: Đề bài và thứ tự thiết kế"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    facts[&quot;Dữ kiện quán, ranh giới và kiến trúc&quot;] --&gt; requirement[&quot;Yêu cầu dữ liệu&lt;br/&gt;Cần đọc được gì?&quot;]
+    facts --&gt; invariant[&quot;Bất biến và tầng bảo vệ&lt;br/&gt;Cần ngăn hoặc phát hiện sai gì?&quot;]
+    requirement --&gt; conventions[&quot;Quy ước dữ liệu&quot;]
+    invariant --&gt; conventions
+    conventions --&gt; dbms[&quot;DBMS và công cụ chạy thật&quot;]
+    conventions --&gt; slices[&quot;Các lát schema&quot;]
+    dbms --&gt; slices
+    slices --&gt; evidence[&quot;Migration, test, đối chiếu và scenario&quot;]
+    evidence --&gt; gate[&quot;Bằng chứng và cổng nghiệm thu&quot;]
+</code></pre></details></figure>
+<p>Câu hỏi cần đọc lại và điều sai cần ngăn dẫn tới quy ước, DBMS, các lát và bằng chứng. Đây là đường thiết kế, không phải lịch chạy SQL.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-buc-tranh-lon">Câu hỏi đi trước bảng</a>: Bắt đầu từ thông tin cần đọc lại, rồi mới chọn bảng và cột.</p>
+</li>
+<li>
+<p><a href="#02-phu-thuoc">S1 — Phụ thuộc toàn quy trình</a>: Cạnh liền của S1 theo cột Cần xong trước; cạnh nét đứt chỉ đường đọc.</p>
+</li>
+<li>
+<p><a href="#03-tu-vung">Khái niệm của hành trình</a>: Bất biến, tầng bảo vệ, ràng buộc và đối chiếu là các khái niệm có vai riêng.</p>
+</li>
+<li>
+<p><a href="#04-dau-vao">Đầu vào pha 1 và cách đọc ER</a>: Pha 1 nêu điều phải đọc được và phải bảo vệ trước khi pha 2 chọn hình schema.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-buc-tranh-lon">Câu hỏi đi trước bảng</a></li>
+<li><a href="#02-phu-thuoc">S1 — Phụ thuộc toàn quy trình</a></li>
+<li><a href="#03-tu-vung">Khái niệm của hành trình</a></li>
+<li><a href="#04-dau-vao">Đầu vào pha 1 và cách đọc ER</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-05-tu-doc-database/00-tong-quan.md">Bước trước: Tự đọc database và bộ kiểm</a> · <a href="../buoc-07-ranh-gioi-va-quy-uoc/00-tong-quan.md">Bước sau: Ranh giới, quy ước và DBMS</a>.</p>
+</article>
+<article id="01-buc-tranh-lon"><div class="source"><a href="01-buc-tranh-lon.md">Mở bài Markdown: Câu hỏi đi trước bảng</a></div>
+<h2 id="01-buc-tranh-lon-muc-1">Câu hỏi đi trước bảng</h2>
+<p>Bắt đầu từ thông tin cần đọc lại, rồi mới chọn bảng và cột.</p>
+<p>Dành cho một bạn sinh viên dev mới vào dự án, đã biết <code>SELECT</code>, <code>INSERT</code> và khóa ngoại
+nhưng chưa từng thiết kế dữ liệu cho một nghiệp vụ thật. Biên soạn ngày <strong>2026-11-30</strong>,
+dựa trên nền commit <strong><code>bee52dc</code></strong>.</p>
+<p><strong>Bài này không sở hữu fact, lệch thì owner thắng.</strong> Tên bảng, cột, kiểu và ràng buộc
+thuộc <a href="../../../../db/migrations/">db/migrations/</a>; ý định và lý do thuộc
+<a href="../../../product/2-db/">docs/product/2-db/</a>; lời bất biến thuộc
+<a href="../../../../quality/invariants.md">quality/invariants.md</a>. Các sơ đồ dưới đây là bản đọc
+để học tại nền commit trên, không phải chỗ sửa schema hay chốt luật. Dữ kiện quán vẫn ở
+<a href="../../../../master_plan/shop-facts.md">shop-facts.md</a>.</p>
+<p><a href="../nhap-mon-database.md">Bài nhập môn database</a> giúp bạn biết <strong>schema có gì</strong>. Bài thiết
+kế hỏi: <strong>vì sao phải thiết kế theo thứ tự ấy, mỗi bước để lại bằng chứng gì, và hôm nay
+thêm một bảng thì phải đi qua những đâu</strong>. Không cần thuộc mọi bảng. Theo một yêu cầu
+tới migration, test và phép đối chiếu của nó.</p>
+<h3 id="01-buc-tranh-lon-muc-2">1. Bức tranh lớn: câu hỏi của quán đi trước hình bảng</h3>
+<p>Nhiều bảng chưa chứng minh đọc lại được một lần thu hay biết ai sửa dữ liệu. Vì vậy,
+repo bắt đầu từ dữ kiện và luồng công việc, sau đó viết yêu cầu dữ liệu và những điều
+cần được bảo vệ. Khi tới pha 2, người thiết kế đã có đề bài và cách chấm, thay vì tự
+đoán luật từ tên màn hình. Cách chia pha có nguồn ở <strong>ADR-035</strong>, còn kế hoạch pha 2 ở
+<strong>ADR-049</strong>, cùng trong <a href="../../../decisions.md">sổ quyết định</a>.</p>
+<p>Ví dụ, hãy mở <strong>YC-08</strong> ở <a href="../../../product/1-system-design/04-yeu-cau-du-lieu.md">yêu cầu dữ liệu pha
+1</a>, rồi đối chiếu <code>bill.booked_at</code>,
+<code>bill.created_at</code> và <code>paper_ledger</code> trong <a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">lát người và
+vết</a>. Câu hỏi đọc lại lịch sử dẫn tới các
+mốc riêng trong schema. Nếu chỉ giữ một cột ngày chung, về sau sẽ thiếu dữ liệu để phân
+biệt hai mốc.</p>
+<h3 id="01-buc-tranh-lon-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1–36.</p>
+<h3 id="01-buc-tranh-lon-muc-4">Tự kiểm và gợi ý</h3>
+<p>Một cột ngày chung có đủ cho lượt bán nhập lại từ giấy không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Ví dụ YC-08 cần đọc riêng thời điểm nghiệp vụ và thời điểm nhập vào máy.</p>
+</article>
+<article id="02-phu-thuoc"><div class="source"><a href="02-phu-thuoc.md">Mở bài Markdown: S1 — Phụ thuộc toàn quy trình</a></div>
+<h2 id="02-phu-thuoc-muc-1">S1 — Phụ thuộc toàn quy trình</h2>
+<p>Cạnh liền của S1 theo cột Cần xong trước; cạnh nét đứt chỉ đường đọc.</p>
+<p>Mũi tên liền giữa các bước pha 2 dưới đây lấy <strong>đúng cột Cần xong trước</strong> của <a href="../../../../master_plan/DB_master_plan_banh_cuon_ba_thanh.md">kế hoạch
+pha 2 §6</a>. Ký hiệu nối từ
+nhiều bước vào một bước nghĩa là phải đủ các đầu vào đó. <code>P2-04</code> tới <code>P2-08</code> ở cột ấy
+được trải thành cả năm cạnh; tương tự, <code>P2-03</code> tới <code>P2-12</code> trước <code>P2-13</code> được trải thành
+mười cạnh. Các cạnh nét đứt chỉ đường đọc hoặc giao sang lane khác, không thêm điều kiện
+vào bảng kế hoạch.</p>
+<figure><div class="diagram"><img src="hinh/01-s1-phu-thuoc.svg" alt="S1 — Phụ thuộc toàn quy trình"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    facts[&quot;Dữ kiện quán&lt;br/&gt;master_plan/shop-facts.md&quot;]
+    subgraph phase_one[&quot;Pha 1: đề bài và cách bảo vệ&quot;]
+        inv[&quot;Bất biến&lt;br/&gt;quality/invariants.md&quot;]
+        req[&quot;Yêu cầu dữ liệu&lt;br/&gt;docs/product/1-system-design/04-yeu-cau-du-lieu.md&quot;]
+        guard[&quot;Tầng bảo vệ&lt;br/&gt;docs/product/1-system-design/03-bao-ve-invariant.md&quot;]
+        day[&quot;Mốc và ngày bán&lt;br/&gt;docs/product/1-system-design/02-thoi-gian-ngay-ban.md&quot;]
+        ready[&quot;Đầu vào pha 1 đã có nguồn&quot;]
+        inv --&gt; ready
+        req --&gt; ready
+        guard --&gt; ready
+        day --&gt; ready
+    end
+    facts --&gt; inv
+    facts --&gt; req
+    facts --&gt; guard
+    facts --&gt; day
+    subgraph phase_two[&quot;Pha 2: nơi cất và bằng chứng&quot;]
+        p01[&quot;P2-01: ranh giới và từ vựng&quot;]
+        p02[&quot;P2-02: Gate 1d hiểu vùng pha 2&quot;]
+        p03[&quot;P2-03: quy ước dữ liệu&quot;]
+        p12[&quot;P2-12: DBMS và quy ước code&quot;]
+        subgraph slices[&quot;Năm lát có phụ thuộc riêng&quot;]
+            p04[&quot;P2-04: bán hàng lõi&quot;]
+            p05[&quot;P2-05: menu và giá&quot;]
+            p06[&quot;P2-06: đường tiền&quot;]
+            p07[&quot;P2-07: sản xuất theo mẻ&quot;]
+            p08[&quot;P2-08: người và vết&quot;]
+        end
+        p09[&quot;P2-09: migration và đường lùi&quot;]
+        p10[&quot;P2-10: dữ liệu mồi&quot;]
+        p11[&quot;P2-11: bộ đối chiếu&quot;]
+        p13[&quot;P2-13: diễn scenario và chấm cổng&quot;]
+        p14[&quot;P2-14: rà ranh giới và pointer&quot;]
+        p01 --&gt; p02
+        p01 --&gt; p03
+        p03 --&gt; p12
+        p03 --&gt; p04
+        p03 --&gt; p05
+        p03 --&gt; p06
+        p03 --&gt; p07
+        p03 --&gt; p08
+        p12 --&gt; p04
+        p12 --&gt; p05
+        p12 --&gt; p06
+        p12 --&gt; p07
+        p12 --&gt; p08
+        p04 --&gt; p06
+        p04 --&gt; p07
+        p06 --&gt; p08
+        p04 --&gt; p09
+        p05 --&gt; p09
+        p06 --&gt; p09
+        p07 --&gt; p09
+        p08 --&gt; p09
+        p04 --&gt; p10
+        p05 --&gt; p10
+        p04 --&gt; p11
+        p05 --&gt; p11
+        p06 --&gt; p11
+        p07 --&gt; p11
+        p08 --&gt; p11
+        p10 --&gt; p11
+        p03 --&gt; p13
+        p04 --&gt; p13
+        p05 --&gt; p13
+        p06 --&gt; p13
+        p07 --&gt; p13
+        p08 --&gt; p13
+        p09 --&gt; p13
+        p10 --&gt; p13
+        p11 --&gt; p13
+        p12 --&gt; p13
+        p13 --&gt; p14
+    end
+    ready -.-&gt; p01
+    ready -.-&gt; p07
+    p14 --&gt; gate[&quot;Cổng pha 2&lt;br/&gt;docs/product/2-db/11-cong-chat-luong-pha-2.md&lt;br/&gt;Đủ bằng chứng và chủ repo ký chuyển pha&quot;]
+    gate --&gt; phase_three[&quot;Pha 3: quyền, cửa ghi và hợp đồng&quot;]
+    p03 -.-&gt; admin[&quot;Lane P2A: yêu cầu admin rồi dựng từng lát&quot;]
+    p08 -.-&gt; admin
+    admin -.-&gt; later[&quot;Lát thêm sau: tiếp tục cùng quy trình kiểm&quot;]
+    gate -.-&gt; later
+</code></pre></details></figure>
+<p>Thứ tự số không phải thứ tự thi công: <code>P2-12</code> đứng trước năm lát vì cần biết DBMS để
+viết ràng buộc chạy thật. Đoạn văn nói về khả năng song song trong kế hoạch được viết
+khái quát hơn bảng phụ thuộc; sơ đồ này theo bảng, chẳng hạn <code>P2-06</code> vẫn cần <code>P2-04</code> và
+<code>P2-08</code> vẫn cần <code>P2-06</code>. Thứ tự migration vật lý còn phụ thuộc bảng mà mỗi file SQL sửa;
+xem <a href="../buoc-13-migration-va-nghiem-thu/02-dong-thoi-gian.md">S7</a>, đừng lấy <a href="../buoc-06-de-bai-va-phu-thuoc/02-phu-thuoc.md">S1</a> làm lệnh chạy SQL.</p>
+<h3 id="02-phu-thuoc-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/10-quy-uoc-code.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 37–137.</p>
+<h3 id="02-phu-thuoc-muc-3">Tự kiểm và gợi ý</h3>
+<p>Vì sao P2-12 đứng trước các lát P2-04 đến P2-08?</p>
+<p><strong>Gợi ý trả lời.</strong> Cần chốt DBMS và công cụ để ràng buộc chạy thật. P2-06 còn cần P2-04; P2-07 cần P2-04; P2-08 cần P2-06. Đây không phải lịch chạy SQL.</p>
+</article>
+<article id="03-tu-vung"><div class="source"><a href="03-tu-vung.md">Mở bài Markdown: Khái niệm của hành trình</a></div>
+<h2 id="03-tu-vung-muc-1">Khái niệm của hành trình</h2>
+<p>Bất biến, tầng bảo vệ, ràng buộc và đối chiếu là các khái niệm có vai riêng.</p>
+<p><strong>Bất biến</strong> là một mệnh đề cần giữ đúng qua các thao tác, có mã để truy nguồn. Bài này
+không phát biểu lại luật: chẳng hạn luật về bản chụp giá ở <strong>I-009</strong>, luật về vết cập
+nhật ở <strong>I-018</strong>, xem <a href="../../../../quality/invariants.md">owner bất biến</a>. <strong>Yêu cầu dữ
+liệu</strong> mang mã <code>YC</code> đặt hai câu hỏi: có đọc ra được thông tin cần thiết không, và có
+dựng được trạng thái sai mà yêu cầu đã nêu không? Đó là đề bài, chưa phải tên bảng.</p>
+<p><strong>Tầng bảo vệ</strong> trả lời ai chịu trách nhiệm giữ một vế của bất biến. Một ràng buộc
+database có thể chặn cấu trúc sai; một giao dịch giữ nhiều lần ghi cùng thành hoặc cùng
+hủy; code nghiệp vụ quyết những việc được giao cho nó; con người và thủ tục cần vết để
+kiểm lại; đối chiếu tìm lỗi đã lọt qua. Năm tầng và nghĩa vụ pha 2 nằm ở <strong>ADR-050</strong>
+trong <a href="../../../decisions.md">sổ quyết định</a>. Đây không phải năm bước SQL chạy lần lượt, và
+một bất biến có thể gồm nhiều vế ở các tầng khác nhau.</p>
+<p><strong>Ràng buộc</strong> là điều PostgreSQL kiểm khi nhận dữ liệu. <code>NOT NULL</code> chặn thiếu giá trị;
+<code>CHECK</code> kiểm biểu thức trên một dòng; <code>UNIQUE</code> chặn trùng; khóa ngoại buộc một tham
+chiếu có đích thật. Khóa ngoại nhiều cột còn giữ cả tổ hợp, như phiên và bàn của một
+đơn. <strong>Unique index có điều kiện</strong> chỉ áp tính duy nhất cho các dòng thỏa điều kiện của
+nó. Ví dụ thật là <code>table_session_member_one_unpaid_session_key</code> trong <a href="../../../../db/migrations/20260927120000_ban_hang_loi.up.sql">migration
+lõi</a>, ánh xạ sang <strong>I-001</strong>
+tại <a href="../../../product/2-db/02-luoc-do-ban-hang.md">lát bán hàng</a>. Không suy thêm luật ngoài
+owner từ tên chỉ mục.</p>
+<p><strong>Ràng buộc hoãn kiểm</strong> cho phép các phần liên quan chưa khớp nhau trong lúc một giao
+dịch đang viết dở, nhưng phải khớp ở thời điểm kiểm cuối. <code>DEFERRABLE INITIALLY DEFERRED</code> đặt mặc định đó ở <code>COMMIT</code>; nếu giao dịch gọi <code>SET CONSTRAINTS ... IMMEDIATE</code>
+thì có thể yêu cầu kiểm sớm. Repo dùng khóa ngoại hoãn cho chuỗi bản chụp thành phần
+trong <a href="../../../../db/migrations/20260927140000_menu_gia.up.sql">migration menu</a>. Nó không
+có nghĩa mọi <code>CHECK</code> và mọi khóa ngoại đều được hoãn.</p>
+<p><strong>Trigger</strong> là logic database tự gọi khi xảy ra sự kiện như thêm hoặc sửa dòng. Trigger
+thường kiểm ngay theo thời điểm khai báo; <strong>constraint trigger</strong> có khai hoãn kiểm có
+thể kiểm ở cuối giao dịch. Trigger vết gọi hàm <code>record_revision_capture()</code> trong
+<a href="../../../../db/migrations/20260928140000_nguoi_va_vet.up.sql">migration người và vết</a>;
+thân hàm được siết sau đó bởi <a href="../../../../db/migrations/20261010120000_vet_che_do_nghiem.up.sql">migration chế độ
+nghiêm</a>. Vì vậy cần đọc
+cả dãy migration, không chỉ file tạo bảng đầu tiên.</p>
+<p><strong>Bản chụp giá</strong> là các giá trị đã lưu cho một dòng đơn, cạnh tham chiếu về menu. Trong
+schema, <code>order_line.unit_price_vnd</code>, <code>item_name</code> và <code>priced_at</code> đi cùng các bảng con
+chụp thành phần và lựa chọn. Bản chụp giúp đọc dữ liệu của lần đặt ấy dù danh mục đã
+đổi. Luật áp dụng, kể cả khi sửa dòng, thuộc <strong>I-009</strong>, xem <a href="../../../../quality/invariants.md">bất
+biến</a> và <a href="../../../product/2-db/03-luoc-do-menu-gia.md">ý định lát
+menu</a>.</p>
+<p><strong>Query đối chiếu</strong> là truy vấn trả về tập dữ liệu đáng lẽ phải rỗng. Có dòng trả về
+nghĩa là tìm thấy trường hợp cần xử lý. <strong>Proof</strong> trong repo là một ca cố tình cài lỗi
+trên database kiểm để chứng minh query biết phát hiện; không phải bằng chứng toán học
+rằng hệ thống hết lỗi. <strong>Test từ chối</strong> lại thử đưa dữ liệu sai qua ràng buộc và mong
+PostgreSQL từ chối. Hai phép kiểm bổ sung nhau: một cái kiểm cửa chặn, cái kia kiểm khả
+năng phát hiện khi cửa chặn bị vượt qua. Cách ghép chúng ở <a href="../../../product/2-db/09-doi-chieu-bat-bien.md">bộ đối
+chiếu</a>.</p>
+<p><strong>Migration</strong> là một bước thay đổi schema có phiên bản. File <code>up</code> đi tới; file <code>down</code>
+chứa đường lùi. <strong>Khóa chặn đường lùi</strong> kiểm dữ liệu đang được chỗ cất đó giữ trước khi
+cho gỡ nó. <strong>Dirty</strong> là dấu công cụ migration báo một lần chạy chưa kết thúc sạch; nó
+không tự mô tả schema thực tế còn ở đâu. Nguồn của các nghĩa này trong repo là <a href="../../../product/2-db/07-thu-tu-migration.md">thứ tự
+migration</a>, không phải một lời hứa rằng chạy
+<code>down</code> sẽ phục hồi dữ liệu đã mất.</p>
+<h3 id="03-tu-vung-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/09-doi-chieu-bat-bien.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 138–205.</p>
+<h3 id="03-tu-vung-muc-3">Tự kiểm và gợi ý</h3>
+<p>Test từ chối và proof có cùng mục đích không?</p>
+<p><strong>Gợi ý trả lời.</strong> Test từ chối thử cửa chặn; proof cài lỗi để thử query phát hiện. Cả hai bổ sung nhau, không chứng minh hệ thống hết lỗi.</p>
+</article>
+<article id="04-dau-vao"><div class="source"><a href="04-dau-vao.md">Mở bài Markdown: Đầu vào pha 1 và cách đọc ER</a></div>
+<h2 id="04-dau-vao-muc-1">Đầu vào pha 1 và cách đọc ER</h2>
+<p>Pha 1 nêu điều phải đọc được và phải bảo vệ trước khi pha 2 chọn hình schema.</p>
+<p>Nguồn thiết kế dùng bảy phần: mục tiêu, đầu vào, đầu ra, thứ tự, ví dụ, hậu quả và tự
+kiểm. Các sơ đồ ER mô tả hình schema tại nền commit của bài, kể cả cột được thêm sau
+bước ban đầu. Chúng không giả vờ rằng tất cả cột ấy đã xuất hiện ngay trong lần thiết kế
+đầu tiên.</p>
+<p>Cách đọc ER: <code>PK</code> là khóa chính; <code>FK</code> đánh dấu cột tham gia khóa ngoại; <code>UK</code> ở đây chỉ
+đánh dấu khóa duy nhất đơn cột không có điều kiện. Các khóa ghép, unique index có điều
+kiện, cột sinh và ràng buộc hoãn phải đọc thêm ở migration được dẫn. <code>||</code> là một, <code>o|</code>
+là không hoặc một, <code>o{</code> là không hoặc nhiều. Nét đứt biểu diễn quan hệ không dùng khóa
+cha làm khóa chính của con. Bảng được nhắc lại từ lát khác có thể chỉ hiện khóa và cột
+nhận diện. Sơ đồ chỉ vẽ các quan hệ được chọn để học; một đường không thay thế toàn bộ
+điều kiện của khóa ngoại ghép. Những cột sinh làm đích kiểm ngược có thể mang nhãn <code>FK</code>
+dù không mang hậu tố <code>_id</code>.</p>
+<h4 id="04-dau-vao-muc-2">3.1. Đầu vào pha 1: biến câu chuyện thành đề bài kiểm được</h4>
+<p><strong>Cần đạt.</strong> Xác định cần giữ thông tin gì và vế nào phải được bảo vệ, trước khi chọn
+bảng để cất nó.</p>
+<p><strong>Đầu vào.</strong> Dữ kiện ở <a href="../../../../master_plan/shop-facts.md">shop-facts.md</a>, ranh giới ở
+<a href="../../../product/1-system-design/01-ranh-gioi-he-thong.md">thiết kế hệ thống</a> và <a href="../../../product/1-system-design/architecture.md">kiến
+trúc</a>.</p>
+<p><strong>Đầu ra.</strong> <a href="../../../../quality/invariants.md">Bất biến</a>, <a href="../../../product/1-system-design/04-yeu-cau-du-lieu.md">yêu cầu dữ
+liệu</a>, <a href="../../../product/1-system-design/03-bao-ve-invariant.md">tầng bảo
+vệ</a> và <a href="../../../product/1-system-design/02-thoi-gian-ngay-ban.md">ngày
+bán</a> là những file thật mà pha 2
+phải đọc cùng nhau.</p>
+<p><strong>Thứ tự.</strong> Tên bảng chưa thể trả lời liệu một thao tác cần lưu một mốc hay hai mốc,
+hoặc ai chịu trách nhiệm khi hai người cùng sửa. Những câu đó phải có nguồn trước khi
+schema chọn hình dạng.</p>
+<p><strong>Ví dụ thật.</strong> Đọc <strong>YC-08</strong> rồi lần sang test
+<a href="../../../../db/tests/yc08_paper_backfill_two_moments.sql">yc08_paper_backfill_two_moments.sql</a>.
+Test giữ và đọc riêng dữ liệu về thời điểm nghiệp vụ và thời điểm nhập lại. Luật của
+trường hợp này vẫn ở YC-08 và owner ngày bán, không ở bài học.</p>
+<p><strong>Nếu làm sai.</strong> Nếu chỉ giữ một mốc, một câu hỏi lịch sử về sau có thể không trả lời
+được dù mọi dòng đều có khóa chính hợp lệ.</p>
+<h3 id="04-dau-vao-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 206–251.</p>
+<h3 id="04-dau-vao-muc-4">Tự kiểm và gợi ý</h3>
+<p>Với mỗi trường bạn muốn thêm, bạn có chỉ được câu yêu cầu cần đọc nó và trường hợp sai cần chặn không?</p>
+<p><strong>Gợi ý trả lời.</strong> Câu yêu cầu cần đọc trường đó và trạng thái sai cần chặn. Ví dụ nhập bù cần hai mốc để không mất thông tin lịch sử.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-05-tu-doc-database/index.html">← Bước 5: Tự đọc database và bộ kiểm</a><a href="../buoc-07-ranh-gioi-va-quy-uoc/index.html">Bước 7: Ranh giới, quy ước và DBMS →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

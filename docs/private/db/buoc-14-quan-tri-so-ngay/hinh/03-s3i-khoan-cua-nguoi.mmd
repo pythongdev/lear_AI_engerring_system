@@ -1,0 +1,27 @@
+erDiagram
+    staff_advance {
+        bigint id PK
+        bigint worker_person_id FK
+        bigint amount_vnd
+        date paid_date
+        bigint approver_person_id FK
+        bigint person_id FK
+        timestamptz created_at
+    }
+    holiday_bonus {
+        bigint id PK
+        bigint worker_person_id FK
+        bigint amount_vnd
+        date paid_date
+        bigint person_id FK
+        timestamptz created_at
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person ||..o{ staff_advance : "worker_person_id"
+    person ||..o{ staff_advance : "approver_person_id"
+    person ||..o{ staff_advance : "person_id"
+    person ||..o{ holiday_bonus : "worker_person_id"
+    person ||..o{ holiday_bonus : "person_id"

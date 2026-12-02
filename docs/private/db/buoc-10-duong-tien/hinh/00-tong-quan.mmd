@@ -1,0 +1,10 @@
+flowchart TB
+    prepayment["prepayment<br/>Khoản trả trước"] --> use["prepayment_use<br/>Phần đã dùng"]
+    use -->|"Dùng cho hóa đơn"| bill["bill"]
+    use -->|"Dùng cho hoàn"| refund["refund"]
+    bill --> debt["debt_collection<br/>Thu nợ của hóa đơn"]
+    bill --> refund
+    prepayment --> refund
+    opening["opening_float<br/>Đầu két theo ngày"] --> day["reconciled_day<br/>Dấu đối soát theo sale_date"]
+    count["cash_count<br/>Số đếm theo ngày"] --> day
+    day --> reopen["reconciled_day_reopening<br/>Lần mở lại"]

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Tự đọc database và bộ kiểm · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 5"><div class="brand">Học database · Bước 5</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-doc-bang">Mở psql và đọc thử</a></li><li><a href="#02-migration-va-kiem">Phân biệt migration, test và đối chiếu</a></li><li><a href="#03-tuan-dau">Lộ trình tuần đầu</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 05</div><h1>Tự đọc database và bộ kiểm</h1><p>Tuần đầu nên mở gì, đọc gì và chạy phép kiểm nào?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 05 — Tự đọc database và bộ kiểm</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Tuần đầu nên mở gì, đọc gì và chạy phép kiểm nào?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Tự xem cấu trúc bảng giúp nối khái niệm với dữ liệu thật. Các lớp kiểm trả lời những câu hỏi khác nhau. Bạn cần biết dữ liệu nào chỉ để thử trước lần sửa đầu tiên.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 05: Tự đọc database và bộ kiểm"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    setup[&quot;make setup&quot;] --&gt; psql[&quot;make psql&quot;]
+    psql --&gt; read[&quot;Đọc cấu trúc và bản chụp trên đơn&quot;]
+    read --&gt; migration[&quot;Đọc migration và test liên quan&quot;]
+    migration --&gt; tests[&quot;db-check&lt;br/&gt;Database kiểm riêng&quot;]
+    migration --&gt; reconcile[&quot;reconcile&lt;br/&gt;Database làm việc&quot;]
+    tests --&gt; ready[&quot;Lần cửa ghi, giao dịch, người và test&lt;br/&gt;trước lần sửa đầu&quot;]
+    reconcile --&gt; ready
+</code></pre></details></figure>
+<p>Đi từ mở môi trường tới đọc dữ liệu, migration và bằng chứng kiểm. Nhánh db-check dùng database riêng; nhánh reconcile đọc database làm việc.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-doc-bang">Mở psql và đọc thử</a>: Dựng database dev rồi dùng các truy vấn chỉ đọc để xem cấu trúc và dữ liệu đã chụp.</p>
+</li>
+<li>
+<p><a href="#02-migration-va-kiem">Phân biệt migration, test và đối chiếu</a>: Migration đổi schema; test, proof, scenario và đối chiếu cung cấp các bằng chứng khác nhau.</p>
+</li>
+<li>
+<p><a href="#03-tuan-dau">Lộ trình tuần đầu</a>: Đi từ bảng lõi tới test rồi lần một cửa ghi backend trước khi sửa.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-doc-bang">Mở psql và đọc thử</a></li>
+<li><a href="#02-migration-va-kiem">Phân biệt migration, test và đối chiếu</a></li>
+<li><a href="#03-tuan-dau">Lộ trình tuần đầu</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-04-kieu-va-bao-ve/00-tong-quan.md">Bước trước: Kiểu dữ liệu và lớp bảo vệ</a> · <a href="../buoc-06-de-bai-va-phu-thuoc/00-tong-quan.md">Bước sau: Đề bài và thứ tự thiết kế</a>.</p>
+</article>
+<article id="01-doc-bang"><div class="source"><a href="01-doc-bang.md">Mở bài Markdown: Mở psql và đọc thử</a></div>
+<h2 id="01-doc-bang-muc-1">Mở psql và đọc thử</h2>
+<p>Dựng database dev rồi dùng các truy vấn chỉ đọc để xem cấu trúc và dữ liệu đã chụp.</p>
+<p>Chạy từ thư mục gốc repo, với Docker đang hoạt động:</p>
+<pre><code class="language-bash">make setup
+make psql
+</code></pre>
+<p><code>make setup</code> bật database, chạy migration và nạp dữ liệu mồi. Cách chạy chi tiết và xử
+lý lỗi ở <a href="../../../guideline/chay-database-tren-may.md">chạy database trên máy</a>. Các ví dụ
+dưới đây chỉ đọc; database mới nạp mồi có thể chưa có đơn bán hàng.</p>
+<p>Trong <code>psql</code>, thử:</p>
+<pre><code class="language-text">\dt shop.*
+\d shop.sales_order
+\d shop.order_line
+\x auto
+</code></pre>
+<p>Xem phiên bản, múi giờ và sổ migration:</p>
+<pre><code class="language-sql">SELECT version();
+SHOW TimeZone;
+SELECT version, dirty FROM public.schema_migrations;
+</code></pre>
+<p>Đọc các dòng món gần đây bằng dữ liệu đã chụp:</p>
+<pre><code class="language-sql">SELECT o.id AS order_id, o.channel_code, o.status,
+       l.id AS line_id, l.item_name, l.quantity,
+       l.unit_price_vnd, l.line_total_vnd, l.priced_at
+FROM shop.sales_order AS o
+JOIN shop.order_line AS l ON l.sales_order_id = o.id
+ORDER BY o.id DESC, l.id
+LIMIT 30;
+</code></pre>
+<p>Xem bàn nào đang thuộc phiên chưa đóng:</p>
+<pre><code class="language-sql">SELECT t.label, s.id AS session_id, s.status
+FROM shop.table_session_member AS m
+JOIN shop.dining_table AS t ON t.id = m.dining_table_id
+JOIN shop.table_session AS s ON s.id = m.table_session_id
+WHERE NOT m.session_closed
+ORDER BY t.label;
+</code></pre>
+<p>Hai truy vấn minh họa các bẫy thường gặp. Truy vấn dòng món không lấy tên từ menu hiện
+tại. Truy vấn bàn đang dùng không chỉ kiểm <code>status = 'open'</code>, vì phiên đang phục vụ hoặc
+chờ thanh toán cũng chưa đóng.</p>
+<p>Gõ <code>\q</code> để thoát. <code>make stop</code> giữ dữ liệu; <code>make reset</code> xoá sạch database làm việc rồi
+dựng lại, nên chỉ dùng khi chủ động muốn bỏ dữ liệu trên máy dev.</p>
+<h3 id="01-doc-bang-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/02-luoc-do-ban-hang.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 225–284.</p>
+<h3 id="01-doc-bang-muc-3">Tự kiểm và gợi ý</h3>
+<p>Vì sao truy vấn bàn đang dùng kiểm NOT session_closed?</p>
+<p><strong>Gợi ý trả lời.</strong> Vì phiên đang phục vụ hoặc chờ thanh toán cũng chưa đóng; chỉ lọc open sẽ bỏ sót chúng.</p>
+</article>
+<article id="02-migration-va-kiem"><div class="source"><a href="02-migration-va-kiem.md">Mở bài Markdown: Phân biệt migration, test và đối chiếu</a></div>
+<h2 id="02-migration-va-kiem-muc-1">Phân biệt migration, test và đối chiếu</h2>
+<p>Migration đổi schema; test, proof, scenario và đối chiếu cung cấp các bằng chứng khác nhau.</p>
+<p><strong>Migration</strong> là một bước thay đổi schema có phiên bản. Dự án dùng golang-migrate; tên
+file có mốc giờ và cặp <code>.up.sql</code> / <code>.down.sql</code>. File <code>up</code> áp thay đổi, file <code>down</code> chứa
+đường lùi có khóa chặn để không gỡ dữ liệu đã có. Migration đã commit phải được thay đổi
+bằng migration mới.</p>
+<p>Để áp migration còn thiếu trên database dev:</p>
+<pre><code class="language-bash">make migrate
+</code></pre>
+<p>Nếu migration báo <code>dirty</code>, đọc <a href="../../../product/2-db/07-thu-tu-migration.md">thứ tự migration và xử lý
+lỗi</a>. <code>force</code> chỉ điều chỉnh dấu phiên bản,
+không tự sửa schema bị sai.</p>
+<p>Các lớp kiểm có mục đích khác nhau:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Lệnh hoặc thư mục</th>
+<th>Giúp chứng minh điều gì?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>db/tests/</code></td>
+<td>Các tình huống đúng và tình huống bị database từ chối</td>
+</tr>
+<tr>
+<td><code>db/seed/seed.pl</code></td>
+<td>Sinh dữ liệu mồi từ nguồn dữ kiện quán</td>
+</tr>
+<tr>
+<td><code>db/reconcile/</code></td>
+<td>Tìm dữ liệu vi phạm trong database đang có</td>
+</tr>
+<tr>
+<td><code>db/reconcile/proof/</code></td>
+<td>Cố tình dựng sai để chứng minh phép đối chiếu biết phát hiện</td>
+</tr>
+<tr>
+<td><code>db/scenario/</code></td>
+<td>Diễn chuỗi nghiệp vụ qua nhiều giao dịch và đọc lại</td>
+</tr>
+<tr>
+<td><code>./scripts/db-check.sh</code></td>
+<td>Dựng database riêng, chạy bộ kiểm database</td>
+</tr>
+<tr>
+<td><code>./scripts/reconcile.sh</code></td>
+<td>Đối chiếu dữ liệu database làm việc; kết quả rỗng của từng phép là đạt</td>
+</tr>
+<tr>
+<td><code>./scripts/be-check.sh</code></td>
+<td>Kiểm backend với database theo khung của repo</td>
+</tr>
+<tr>
+<td><code>./scripts/gate.sh</code></td>
+<td>Chạy các cổng phù hợp với thay đổi; có thể bỏ qua build/test khi chỉ sửa tài liệu</td>
+</tr>
+</tbody>
+</table></div>
+<p>Một phép đối chiếu không thấy lỗi chưa chứng minh mọi luồng ghi đều đúng. Test luồng,
+ràng buộc database và đối chiếu bổ sung cho nhau. Không chạy file test SQL trực tiếp
+trên database chứa dữ liệu cần giữ; dùng script bộ kiểm.</p>
+<h3 id="02-migration-va-kiem-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/07-thu-tu-migration.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 285–319.</p>
+<h3 id="02-migration-va-kiem-muc-3">Tự kiểm và gợi ý</h3>
+<p>Dấu dirty có được sửa bằng cách đoán phiên bản rồi force không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Phải kiểm schema thực tế; force chỉ sửa dấu phiên bản và không sửa schema.</p>
+</article>
+<article id="03-tuan-dau"><div class="source"><a href="03-tuan-dau.md">Mở bài Markdown: Lộ trình tuần đầu</a></div>
+<h2 id="03-tuan-dau-muc-1">Lộ trình tuần đầu</h2>
+<p>Đi từ bảng lõi tới test rồi lần một cửa ghi backend trước khi sửa.</p>
+<p>Để hiểu thứ tự thiết kế và lý do của từng bước, đọc <a href="../cac-buoc-thiet-ke-db.md">Các bước thiết kế
+database</a>.</p>
+<ol>
+<li>Dựng database, liệt kê bảng và xem cấu trúc <code>sales_order</code>, <code>order_line</code>.
+Mục tiêu là phân biệt database, schema, bảng và ràng buộc trên bảng.</li>
+<li>Đọc <a href="../../../product/2-db/02-luoc-do-ban-hang.md">lược đồ bán hàng</a> và
+<a href="../../../product/2-db/03-luoc-do-menu-gia.md">lược đồ menu, giá</a>, rồi lần sang
+migration tương ứng. Tự giải thích vì sao một phiên có nhiều lượt gọi.</li>
+<li>Đọc <a href="../../../product/2-db/04-luoc-do-duong-tien.md">lược đồ tiền</a> và
+<a href="../../../product/2-db/05-luoc-do-san-xuat.md">lược đồ sản xuất</a>.
+Tự phân biệt đơn, việc bếp, mẻ và hóa đơn.</li>
+<li>Chọn một test ở <code>db/tests/</code>, đọc cách dựng dữ liệu và lỗi mong đợi.
+Sau đó chạy bộ kiểm bằng script để thấy ràng buộc được kiểm thật.</li>
+<li>Lần một cửa ghi từ backend trong <a href="../../../../be/internal/">be/internal/</a>:
+tìm giao dịch, câu SQL, dữ liệu người thực hiện và cách xử lý lỗi database.
+Đối chiếu với <a href="../../../product/3-be/02-vai-va-quyen.md">vai và quyền</a>.</li>
+</ol>
+<p>Trước lần sửa đầu tiên, hãy trả lời được: dữ liệu thuộc bảng nào, thao tác cần bao nhiêu
+câu SQL trong cùng giao dịch, có giữ lịch sử và giá cũ không, và test nào sẽ phát hiện
+nếu sửa sai. Nếu cần quyết luật nghiệp vụ còn chưa rõ, hãy hỏi người phụ trách thay vì
+tự lấp chỗ trống bằng code.</p>
+<h3 id="03-tuan-dau-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/11-cong-chat-luong-pha-2.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 320–340.</p>
+<h3 id="03-tuan-dau-muc-3">Tự kiểm và gợi ý</h3>
+<p>Trước lần sửa đầu tiên cần trả lời những gì?</p>
+<p><strong>Gợi ý trả lời.</strong> Xác định bảng, các câu ghi cùng giao dịch, lịch sử và giá cũ cần giữ, cùng test bắt lỗi. Luật chưa rõ phải đưa người phụ trách quyết.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-04-kieu-va-bao-ve/index.html">← Bước 4: Kiểu dữ liệu và lớp bảo vệ</a><a href="../buoc-06-de-bai-va-phu-thuoc/index.html">Bước 6: Đề bài và thứ tự thiết kế →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+erDiagram
+    assigned_task_guide {
+        bigint id PK
+        bigint assigned_task_id FK
+        text guide_kind_code
+        text body
+        text file_code
+        bigint person_id FK
+        timestamptz created_at
+        timestamptz hidden_at
+        bigint hidden_by_person_id FK
+    }
+    training_record {
+        bigint id PK
+        bigint trainee_person_id FK
+        text remark
+        text rating_code
+        bigint person_id FK
+        timestamptz created_at
+        timestamptz hidden_at
+        bigint hidden_by_person_id FK
+    }
+    assigned_task {
+        bigint id PK
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    assigned_task ||..o{ assigned_task_guide : "assigned_task_id"
+    person ||..o{ assigned_task_guide : "person_id"
+    person o|..o{ assigned_task_guide : "hidden_by_person_id"
+    person ||..o{ training_record : "trainee_person_id"
+    person ||..o{ training_record : "person_id"
+    person o|..o{ training_record : "hidden_by_person_id"

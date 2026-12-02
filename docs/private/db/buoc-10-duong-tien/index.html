@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Đường tiền và ngày bán · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 10"><div class="brand">Học database · Bước 10</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-lat-tien">P2-06 — Giữ riêng từng loại khoản</a></li><li><a href="#02-er-tien">S3c — Hóa đơn, trả trước, nợ và hoàn</a></li><li><a href="#03-ket-va-doi-soat">S3d — Đầu két, đếm két và đối soát</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 10</div><h1>Đường tiền và ngày bán</h1><p>Lần theo một khoản thu hay hoàn thế nào để không đếm trùng?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 10 — Đường tiền và ngày bán</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Lần theo một khoản thu hay hoàn thế nào để không đếm trùng?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Hóa đơn, trả trước, dùng trả trước, thu nợ và hoàn tiền cần đọc riêng. Mốc tính tiền và ngày bán giúp cộng đúng ngày. Nhóm két nối với ngày bằng khóa thật, không chỉ bằng tên cột giống nhau.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 10: Đường tiền và ngày bán"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    prepayment[&quot;prepayment&lt;br/&gt;Khoản trả trước&quot;] --&gt; use[&quot;prepayment_use&lt;br/&gt;Phần đã dùng&quot;]
+    use --&gt;|&quot;Dùng cho hóa đơn&quot;| bill[&quot;bill&quot;]
+    use --&gt;|&quot;Dùng cho hoàn&quot;| refund[&quot;refund&quot;]
+    bill --&gt; debt[&quot;debt_collection&lt;br/&gt;Thu nợ của hóa đơn&quot;]
+    bill --&gt; refund
+    prepayment --&gt; refund
+    opening[&quot;opening_float&lt;br/&gt;Đầu két theo ngày&quot;] --&gt; day[&quot;reconciled_day&lt;br/&gt;Dấu đối soát theo sale_date&quot;]
+    count[&quot;cash_count&lt;br/&gt;Số đếm theo ngày&quot;] --&gt; day
+    day --&gt; reopen[&quot;reconciled_day_reopening&lt;br/&gt;Lần mở lại&quot;]
+</code></pre></details></figure>
+<p>Khoản trả trước đi qua lần sử dụng tới hóa đơn hoặc hoàn; hóa đơn còn nối thu nợ và hoàn. Nhóm đối soát ghép đầu két với số đếm theo ngày rồi giữ lần mở lại riêng.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-lat-tien">P2-06 — Giữ riêng từng loại khoản</a>: Đường tiền cần giữ nguồn của từng khoản và các mốc có ý nghĩa khác nhau.</p>
+</li>
+<li>
+<p><a href="#02-er-tien">S3c — Hóa đơn, trả trước, nợ và hoàn</a>: Các liên kết giữ được khoản gốc và từng lần sử dụng tiền trả trước.</p>
+</li>
+<li>
+<p><a href="#03-ket-va-doi-soat">S3d — Đầu két, đếm két và đối soát</a>: Số đầu ngày, số đếm và lần ký hoặc mở lại ngày là những bản ghi riêng.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-lat-tien">P2-06 — Giữ riêng từng loại khoản</a></li>
+<li><a href="#02-er-tien">S3c — Hóa đơn, trả trước, nợ và hoàn</a></li>
+<li><a href="#03-ket-va-doi-soat">S3d — Đầu két, đếm két và đối soát</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-09-menu-va-ban-chup/00-tong-quan.md">Bước trước: Menu và bản chụp trên đơn</a> · <a href="../buoc-11-san-xuat-theo-me/00-tong-quan.md">Bước sau: Sản xuất theo mẻ</a>.</p>
+</article>
+<article id="01-lat-tien"><div class="source"><a href="01-lat-tien.md">Mở bài Markdown: P2-06 — Giữ riêng từng loại khoản</a></div>
+<h2 id="01-lat-tien-muc-1">P2-06 — Giữ riêng từng loại khoản</h2>
+<p>Đường tiền cần giữ nguồn của từng khoản và các mốc có ý nghĩa khác nhau.</p>
+<p><strong>Cần đạt.</strong> Có chỗ đọc riêng hóa đơn, các lần thu, hoàn và dùng trả trước, với ý nghĩa
+nghiệp vụ tra <strong>I-005</strong>, <strong>I-014</strong>, <strong>I-015</strong>, <strong>I-021</strong> ở <a href="../../../../quality/invariants.md">bất
+biến</a>.</p>
+<p><strong>Đầu vào.</strong> P2-03, P2-04, P2-12 và <a href="../../../product/1-system-design/02-thoi-gian-ngay-ban.md">owner ngày
+bán</a>.</p>
+<p><strong>Đầu ra.</strong> <a href="../../../product/2-db/04-luoc-do-duong-tien.md">04-luoc-do-duong-tien.md</a> và
+<a href="../../../../db/migrations/20260928120000_duong_tien.up.sql">migration đường tiền</a>. Nhóm
+đếm két và mở lại ngày ở ER dưới là phần bổ sung được ghi trong <a href="../../../product/2-db/07-thu-tu-migration.md">thứ tự
+migration</a>.</p>
+<p><strong>Thứ tự.</strong> Hóa đơn cần tham chiếu đơn vị đã được lát lõi dựng. Sau khi có chỗ cất từng
+khoản, phép đối chiếu mới có dữ liệu để cộng và so.</p>
+<p><strong>Ví dụ thật.</strong> Test
+<a href="../../../../db/tests/i014_one_unit_and_prepayment.sql">i014_one_unit_and_prepayment.sql</a>
+đi qua các liên kết giữa <code>bill</code>, <code>prepayment</code> và <code>prepayment_use</code>. Các mốc <code>booked_at</code>,
+<code>sale_date</code>, <code>created_at</code> đọc được riêng trong migration.</p>
+<p><strong>Nếu làm sai.</strong> Gộp các loại dòng thành một cột tổng khó truy ngược có thể khiến cùng
+một khoản đi qua hai phép cộng, hoặc mất nguồn của một lần hoàn.</p>
+<h3 id="01-lat-tien-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/04-luoc-do-duong-tien.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 738–765.</p>
+<h3 id="01-lat-tien-muc-3">Tự kiểm và gợi ý</h3>
+<p>Từ một <code>refund</code>, bạn lần được về đâu, và mốc nào là mốc tính tiền của chính lần đó theo owner ngày bán?</p>
+<p><strong>Gợi ý trả lời.</strong> Nó dẫn về bill hoặc prepayment theo loại hoàn; booked_at là mốc tính tiền của lần hoàn, sale_date là ngày quy theo owner ngày bán.</p>
+</article>
+<article id="02-er-tien"><div class="source"><a href="02-er-tien.md">Mở bài Markdown: S3c — Hóa đơn, trả trước, nợ và hoàn</a></div>
+<h2 id="02-er-tien-muc-1">S3c — Hóa đơn, trả trước, nợ và hoàn</h2>
+<p>Các liên kết giữ được khoản gốc và từng lần sử dụng tiền trả trước.</p>
+<h3 id="02-er-tien-muc-2">Cách đọc ví dụ</h3>
+<p>Bắt đầu ở bill rồi lần khoản thu nợ qua debt_collection. Với tiền trả trước, theo
+prepayment tới prepayment_use để thấy phần đã sử dụng và nơi sử dụng. refund có nguồn về
+hóa đơn hoặc khoản trả trước theo ràng buộc. Các cột trước và sau giúp đọc từng lần
+dùng, thay vì chỉ thấy một tổng không truy ngược được.</p>
+<figure><div class="diagram"><img src="hinh/01-s3c-er-tien.svg" alt="S3c — Hóa đơn, trả trước, nợ và hoàn"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    bill {
+        bigint id PK
+        bigint table_session_id FK, UK
+        bigint sales_order_id FK, UK
+        bigint due_vnd
+        bigint cash_vnd
+        bigint transfer_vnd
+        bigint prepaid_cash_vnd
+        bigint prepaid_transfer_vnd
+        bigint debt_vnd
+        text debtor_name
+        bigint id_if_prepaid FK
+        timestamptz booked_at
+        date sale_date FK
+        timestamptz created_at
+        bigint person_id FK
+        bigint paper_ledger_id FK
+        integer paper_entry_count FK
+        integer paper_position
+        text debt_note
+        bigint discount_vnd
+        text discount_customer_name
+    }
+    debt_collection {
+        bigint id PK
+        bigint bill_id FK
+        bigint debt_vnd FK
+        bigint cash_vnd
+        bigint transfer_vnd
+        timestamptz booked_at
+        date sale_date
+        timestamptz created_at
+        bigint person_id FK
+        bigint remaining_before_vnd FK
+        bigint remaining_vnd
+    }
+    prepayment {
+        bigint id PK
+        bigint sales_order_id FK, UK
+        bigint cash_vnd
+        bigint transfer_vnd
+        timestamptz booked_at
+        date sale_date
+        timestamptz created_at
+        bigint person_id FK
+    }
+    prepayment_use {
+        bigint id PK
+        bigint prepayment_id FK
+        bigint sales_order_id FK
+        integer use_no
+        bigint cash_before_vnd FK
+        bigint transfer_before_vnd FK
+        bigint take_cash_vnd FK
+        bigint take_transfer_vnd FK
+        bigint cash_after_vnd
+        bigint transfer_after_vnd
+        bigint take_vnd FK
+        bigint first_prepayment_id FK
+        integer previous_use_no FK
+        bigint bill_id FK, UK
+        bigint refund_id FK, UK
+        timestamptz created_at
+    }
+    refund {
+        bigint id PK
+        bigint bill_id FK
+        bigint prepayment_id FK
+        bigint amount_vnd
+        text method_code
+        text source_method_code
+        text reason
+        bigint id_if_prepayment_return FK
+        timestamptz booked_at
+        date sale_date
+        timestamptz created_at
+        bigint person_id FK
+    }
+    table_session {
+        bigint id PK
+        text status
+    }
+    sales_order {
+        bigint id PK
+        text status
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    paper_ledger {
+        bigint id PK
+        date sale_date UK
+    }
+    table_session o|..o| bill : &quot;table_session_id&quot;
+    sales_order o|..o| bill : &quot;sales_order_id&quot;
+    prepayment_use o|..o{ bill : &quot;id_if_prepaid&quot;
+    person ||..o{ bill : &quot;person_id&quot;
+    paper_ledger o|..o{ bill : &quot;paper_ledger_id và sale_date và paper_entry_count&quot;
+    bill ||..o{ debt_collection : &quot;bill_id và debt_vnd&quot;
+    person ||..o{ debt_collection : &quot;person_id&quot;
+    debt_collection o|..o| debt_collection : &quot;bill_id và remaining_before_vnd&quot;
+    sales_order ||..o| prepayment : &quot;sales_order_id&quot;
+    person ||..o{ prepayment : &quot;person_id&quot;
+    bill o|..o{ refund : &quot;bill_id&quot;
+    prepayment o|..o{ refund : &quot;prepayment_id&quot;
+    prepayment_use ||..o{ refund : &quot;id_if_prepayment_return&quot;
+    person ||..o{ refund : &quot;person_id&quot;
+    prepayment ||..o{ prepayment_use : &quot;prepayment_id và sales_order_id&quot;
+    prepayment o|..o{ prepayment_use : &quot;first_prepayment_id và sales_order_id và cash_before_vnd và transfer_before_vnd&quot;
+    prepayment_use o|..o{ prepayment_use : &quot;prepayment_id và previous_use_no và cash_before_vnd và transfer_before_vnd&quot;
+    bill o|..o| prepayment_use : &quot;bill_id và sales_order_id và take_cash_vnd và take_transfer_vnd&quot;
+    refund o|..o| prepayment_use : &quot;refund_id và prepayment_id và take_vnd&quot;
+</code></pre></details></figure>
+<h3 id="02-er-tien-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/04-luoc-do-duong-tien.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 766–884.</p>
+<h3 id="02-er-tien-muc-4">Tự kiểm và gợi ý</h3>
+<p>Bảng nào nối phần trả trước đã dùng tới hóa đơn hoặc lần hoàn?</p>
+<p><strong>Gợi ý trả lời.</strong> prepayment_use giữ nguồn trả trước, các phần trước và sau, cùng liên kết tới bill hoặc refund.</p>
+</article>
+<article id="03-ket-va-doi-soat"><div class="source"><a href="03-ket-va-doi-soat.md">Mở bài Markdown: S3d — Đầu két, đếm két và đối soát</a></div>
+<h2 id="03-ket-va-doi-soat-muc-1">S3d — Đầu két, đếm két và đối soát</h2>
+<p>Số đầu ngày, số đếm và lần ký hoặc mở lại ngày là những bản ghi riêng.</p>
+<h3 id="03-ket-va-doi-soat-muc-2">Cách đọc ví dụ</h3>
+<p>opening_float và cash_count đều có bảng con giữ số theo mệnh giá. reconciled_day nối hai
+đầu ấy theo sale_date; lần mở lại nằm ở reconciled_day_reopening. Hãy lần cả ngày và
+người trên mỗi nhánh để phân biệt số được nhập với dấu đối soát.</p>
+<figure><div class="diagram"><img src="hinh/02-s3d-ket-va-doi-soat.svg" alt="S3d — Đầu két, đếm két và đối soát"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    opening_float {
+        bigint id PK
+        date sale_date UK
+        timestamptz created_at
+        bigint person_id FK
+    }
+    opening_float_line {
+        bigint id PK
+        bigint opening_float_id FK
+        bigint denomination_vnd
+        bigint amount_vnd
+        timestamptz created_at
+    }
+    cash_count {
+        bigint id PK
+        date sale_date UK
+        bigint person_id FK
+        timestamptz created_at
+    }
+    cash_count_line {
+        bigint id PK
+        bigint cash_count_id FK
+        bigint denomination_vnd
+        bigint amount_vnd
+        timestamptz created_at
+    }
+    reconciled_day {
+        bigint id PK
+        date sale_date FK
+        bigint person_id FK
+        timestamptz created_at
+        bigint gap_vnd
+        text gap_explanation
+        bigint previous_reconciled_day_id FK, UK
+    }
+    reconciled_day_reopening {
+        bigint id PK
+        bigint reconciled_day_id FK, UK
+        date sale_date FK
+        text reason
+        bigint person_id FK
+        timestamptz created_at
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person ||..o{ opening_float : &quot;person_id&quot;
+    opening_float ||..o{ opening_float_line : &quot;opening_float_id&quot;
+    person ||..o{ cash_count : &quot;person_id&quot;
+    cash_count ||..o{ cash_count_line : &quot;cash_count_id&quot;
+    cash_count ||..o{ reconciled_day : &quot;sale_date&quot;
+    opening_float ||..o{ reconciled_day : &quot;sale_date&quot;
+    person ||..o{ reconciled_day : &quot;person_id&quot;
+    reconciled_day_reopening o|..o| reconciled_day : &quot;previous_reconciled_day_id và sale_date&quot;
+    reconciled_day ||..o| reconciled_day_reopening : &quot;reconciled_day_id và sale_date&quot;
+    person ||..o{ reconciled_day_reopening : &quot;person_id&quot;
+</code></pre></details></figure>
+<p>Các đường nối theo <code>sale_date</code> trong <a href="../buoc-10-duong-tien/03-ket-va-doi-soat.md">S3d</a> là khóa ngoại thật theo ngày, không phải phép
+so tên cột bằng mắt. <code>reconciled_day_reopening</code> là bảng riêng, nên không nên tự thêm
+trạng thái tưởng tượng vào <code>reconciled_day</code>.</p>
+<h3 id="03-ket-va-doi-soat-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/04-luoc-do-duong-tien.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 885–951.</p>
+<h3 id="03-ket-va-doi-soat-muc-4">Tự kiểm và gợi ý</h3>
+<p>Có nên tự thêm trạng thái mở lại vào reconciled_day không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Schema dùng reconciled_day_reopening riêng; các đường theo sale_date là khóa ngoại thật.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-09-menu-va-ban-chup/index.html">← Bước 9: Menu và bản chụp trên đơn</a><a href="../buoc-11-san-xuat-theo-me/index.html">Bước 11: Sản xuất theo mẻ →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

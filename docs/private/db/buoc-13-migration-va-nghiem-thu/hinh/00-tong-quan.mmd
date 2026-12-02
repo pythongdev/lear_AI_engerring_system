@@ -1,0 +1,10 @@
+flowchart TB
+    slices["Năm lát lõi"] --> migration["P2-09<br/>Migration và kiểm đường lùi"]
+    core["Bán hàng lõi và menu"] --> seed["P2-10<br/>Mồi đọc từ nguồn quán"]
+    slices --> reconcile["P2-11<br/>Query và proof lỗi cài"]
+    seed --> reconcile
+    migration --> scenario["P2-13<br/>Scenario COMMIT rồi đọc ở kết nối khác"]
+    seed --> scenario
+    reconcile --> scenario
+    scenario --> gate["Chấm cổng bằng output thật"]
+    gate --> boundary["P2-14<br/>Rà ranh giới và đường trỏ"]

@@ -1,0 +1,49 @@
+erDiagram
+    expense_category {
+        bigint id PK
+        text name UK
+        boolean paid_from_till
+        timestamptz created_at
+        timestamptz deleted_at
+        bigint deleted_by_person_id FK
+        boolean tracks_supply
+    }
+    expense_item {
+        bigint id PK
+        bigint expense_category_id FK
+        text name
+        timestamptz created_at
+        timestamptz deleted_at
+        bigint deleted_by_person_id FK
+        boolean tracks_supply FK
+        bigint supply_item_id FK, UK
+    }
+    expense {
+        bigint id PK
+        bigint expense_category_id FK
+        bigint amount_vnd
+        date paid_date
+        bigint person_id FK
+        timestamptz created_at
+        bigint expense_item_id FK
+        timestamptz deleted_at
+        bigint deleted_by_person_id FK
+        date received_date
+    }
+    supply_item {
+        bigint id PK
+        text name UK
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person o|..o{ expense_category : "deleted_by_person_id"
+    expense_category ||..o{ expense : "expense_category_id"
+    person ||..o{ expense : "person_id"
+    person o|..o{ expense : "deleted_by_person_id"
+    expense_item o|..o{ expense : "expense_item_id và expense_category_id"
+    expense_category ||..o{ expense_item : "expense_category_id"
+    person o|..o{ expense_item : "deleted_by_person_id"
+    expense_category ||..o{ expense_item : "expense_category_id và tracks_supply"
+    supply_item o|..o| expense_item : "supply_item_id"

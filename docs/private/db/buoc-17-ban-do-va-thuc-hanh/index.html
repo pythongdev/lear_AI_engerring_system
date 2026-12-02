@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Bản đồ schema và cách thêm bảng · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 17"><div class="brand">Học database · Bước 17</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-ban-do-schema">S4 — Bản đồ toàn schema</a></li><li><a href="#02-them-bang">Công thức chuẩn bị một bảng mới</a></li><li><a href="#03-cong-them-bang">S8 — Đi từ câu hỏi tới bằng chứng</a></li><li><a href="#04-loi-hay-gap">Những lỗi dễ mắc và chỗ chặn</a></li><li><a href="#05-bai-tap-nen">Bài tập 1–3 — Phụ thuộc, bản chụp và vết</a></li><li><a href="#06-bai-tap-mo-rong">Bài tập 4–6 — Mục đích dữ liệu và hồ sơ đổi</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 17</div><h1>Bản đồ schema và cách thêm bảng</h1><p>Hôm nay thêm một bảng thì phải chuẩn bị và chứng minh những gì?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 17 — Bản đồ schema và cách thêm bảng</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Hôm nay thêm một bảng thì phải chuẩn bị và chứng minh những gì?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Bản đồ toàn schema giúp lần qua các lát sau khi đã hiểu từng nhóm. Công thức thêm bảng bắt đầu từ câu hỏi cần đọc lại và điều sai cần chặn. Bài tập giúp tự phân biệt bằng chứng thật với hình vẽ có vẻ hợp lý.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 17: Bản đồ schema và cách thêm bảng"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    question[&quot;Câu hỏi cần đọc lại và trạng thái sai&quot;] --&gt; owner[&quot;Tìm YC, I và tầng bảo vệ&quot;]
+    owner --&gt;|&quot;Chưa đủ lời luật hoặc quyền quyết&quot;| ask[&quot;Gửi người quyết định&lt;br/&gt;Chưa dựng phần phụ thuộc&quot;]
+    owner --&gt;|&quot;Đủ đầu vào&quot;| design[&quot;Thiết kế khóa, kiểu, giao dịch và vết&quot;]
+    design --&gt; review[&quot;Duyệt trong task thay đổi DB&quot;]
+    review --&gt; migration[&quot;Migration mới và đường lùi có điều kiện&quot;]
+    migration --&gt; evidence[&quot;Test, proof, query và scenario phù hợp&quot;]
+    evidence --&gt; docs[&quot;Cập nhật owner và đường trỏ trong scope&quot;]
+    docs --&gt; checks[&quot;So tên, db-check, reconcile, gate&lt;br/&gt;Đọc cả NOTE và SKIP&quot;]
+    checks --&gt; handoff[&quot;Diff cùng bằng chứng để duyệt&quot;]
+</code></pre></details></figure>
+<p>Đi từ câu hỏi tới owner trước khi thiết kế. Nhánh thiếu lời luật dừng để người có quyền quyết; nhánh đủ đầu vào đi qua duyệt, migration và bằng chứng trước khi bàn giao.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-ban-do-schema">S4 — Bản đồ toàn schema</a>: Bản đồ chọn các khóa ngoại chính để nối mọi bảng nghiệp vụ tại nền nguồn.</p>
+</li>
+<li>
+<p><a href="#02-them-bang">Công thức chuẩn bị một bảng mới</a>: Chỉ chọn bảng mới sau khi biết câu hỏi, lịch sử riêng và trạng thái sai cần chặn.</p>
+</li>
+<li>
+<p><a href="#03-cong-them-bang">S8 — Đi từ câu hỏi tới bằng chứng</a>: Mỗi cổng chấm một phạm vi; đọc cả NOTE và SKIP trước khi bàn giao.</p>
+</li>
+<li>
+<p><a href="#04-loi-hay-gap">Những lỗi dễ mắc và chỗ chặn</a>: Mỗi lỗi cần lần tới đúng owner và phép kiểm, không sửa cho hết thông báo một cách máy móc.</p>
+</li>
+<li>
+<p><a href="#05-bai-tap-nen">Bài tập 1–3 — Phụ thuộc, bản chụp và vết</a>: Ba bài đầu thử khả năng phân biệt lịch công việc, kiểm cuối giao dịch và giới hạn đối chiếu.</p>
+</li>
+<li>
+<p><a href="#06-bai-tap-mo-rong">Bài tập 4–6 — Mục đích dữ liệu và hồ sơ đổi</a>: Ba bài cuối yêu cầu chọn cách lưu theo mục đích và giữ đúng ranh giới giao dịch.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-ban-do-schema">S4 — Bản đồ toàn schema</a></li>
+<li><a href="#02-them-bang">Công thức chuẩn bị một bảng mới</a></li>
+<li><a href="#03-cong-them-bang">S8 — Đi từ câu hỏi tới bằng chứng</a></li>
+<li><a href="#04-loi-hay-gap">Những lỗi dễ mắc và chỗ chặn</a></li>
+<li><a href="#05-bai-tap-nen">Bài tập 1–3 — Phụ thuộc, bản chụp và vết</a></li>
+<li><a href="#06-bai-tap-mo-rong">Bài tập 4–6 — Mục đích dữ liệu và hồ sơ đổi</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-16-cac-lat-them-sau/00-tong-quan.md">Bước trước: Các lát thêm sau</a>.</p>
+</article>
+<article id="01-ban-do-schema"><div class="source"><a href="01-ban-do-schema.md">Mở bài Markdown: S4 — Bản đồ toàn schema</a></div>
+<h2 id="01-ban-do-schema-muc-1">S4 — Bản đồ toàn schema</h2>
+<p>Bản đồ chọn các khóa ngoại chính để nối mọi bảng nghiệp vụ tại nền nguồn.</p>
+<p>Đây là một bản đồ gồm tên mọi bảng nghiệp vụ trong các migration tại nền bài. Các cạnh
+là những khóa ngoại chính được chọn để nối các lát; các khóa kiểm ngược, vai người phụ
+và chi tiết khóa ghép xem S3 và migration. Không có cạnh từ mọi bảng tới
+<code>record_revision</code>: trigger ghi vết không phải khóa ngoại. Một bảng đứng riêng như
+<code>model_call</code> vẫn có mặt để người học biết nó không bị bỏ quên. Sổ phiên bản kỹ thuật của
+công cụ migration không thuộc các bảng nghiệp vụ do các file này tạo.</p>
+<figure><div class="diagram"><img src="hinh/01-s4-ban-do-schema.svg" alt="S4 — Bản đồ toàn schema"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    dining_table
+    table_session
+    table_session_member
+    sales_order
+    order_line
+    menu_component
+    menu_item
+    menu_item_component
+    option_group
+    menu_option
+    menu_item_option_group
+    option_group_prerequisite
+    order_line_component
+    order_line_option
+    qr_code
+    bill
+    debt_collection
+    prepayment
+    refund
+    prepayment_use
+    opening_float
+    opening_float_line
+    menu_component_station
+    station_job
+    production_batch
+    production_batch_item
+    station_job_transfer
+    person
+    counter_duty
+    paper_ledger
+    record_revision
+    supply_item
+    supply_day_entry
+    attendance_day
+    staff_advance
+    holiday_bonus
+    wrong_make_note
+    order_intake_pause
+    shop_blind_spell
+    cash_count
+    cash_count_line
+    reconciled_day
+    reconciled_day_reopening
+    assigned_task
+    assigned_task_mark
+    assigned_task_guide
+    training_record
+    menu_category
+    menu_item_category
+    menu_combo
+    menu_combo_item
+    account
+    account_password
+    login_session
+    password_reset
+    expense_category
+    expense
+    menu_combo_item_option_surcharge
+    daily_minimum
+    workers_present_declaration
+    expense_item
+    customer_account
+    customer_password
+    customer_session
+    customer_password_reset
+    customer_google_identity
+    customer_email_verification
+    station_message
+    leave_notice
+    model_call
+    customer_favourite_set
+    customer_favourite_line
+    customer_favourite_line_option
+    table_session ||..o{ table_session_member : &quot;table_session_id và session_closed&quot;
+    dining_table ||..o{ table_session_member : &quot;dining_table_id&quot;
+    person o|..o{ table_session_member : &quot;person_id&quot;
+    table_session_member o|..o{ sales_order : &quot;table_session_id và dining_table_id&quot;
+    qr_code o|..o{ sales_order : &quot;qr_code_id và dining_table_id&quot;
+    customer_account o|..o{ sales_order : &quot;customer_account_id&quot;
+    sales_order ||..o{ order_line : &quot;sales_order_id&quot;
+    menu_item o|..o{ order_line : &quot;menu_item_id&quot;
+    menu_combo o|..o{ order_line : &quot;menu_combo_id&quot;
+    order_line o|..o{ order_line : &quot;parent_order_line_id và sales_order_id và parent_is_combo_line và is_takeaway&quot;
+    menu_item ||..o{ menu_item_component : &quot;menu_item_id&quot;
+    menu_component ||..o{ menu_item_component : &quot;menu_component_id&quot;
+    option_group ||..o{ menu_option : &quot;option_group_id&quot;
+    menu_item ||..o{ menu_item_option_group : &quot;menu_item_id&quot;
+    option_group ||..o{ menu_item_option_group : &quot;option_group_id&quot;
+    option_group ||..o{ option_group_prerequisite : &quot;option_group_id&quot;
+    menu_option ||..o{ option_group_prerequisite : &quot;menu_option_id&quot;
+    order_line ||..o{ order_line_component : &quot;order_line_id và line_component_count&quot;
+    menu_component ||..o{ order_line_component : &quot;menu_component_id&quot;
+    order_line ||..o{ order_line_option : &quot;order_line_id&quot;
+    menu_option ||..o{ order_line_option : &quot;menu_option_id&quot;
+    dining_table ||..o{ qr_code : &quot;dining_table_id&quot;
+    person ||..o{ qr_code : &quot;person_id&quot;
+    table_session o|..o| bill : &quot;table_session_id&quot;
+    sales_order o|..o| bill : &quot;sales_order_id&quot;
+    person ||..o{ bill : &quot;person_id&quot;
+    paper_ledger o|..o{ bill : &quot;paper_ledger_id và sale_date và paper_entry_count&quot;
+    bill ||..o{ debt_collection : &quot;bill_id và debt_vnd&quot;
+    person ||..o{ debt_collection : &quot;person_id&quot;
+    debt_collection o|..o| debt_collection : &quot;bill_id và remaining_before_vnd&quot;
+    sales_order ||..o| prepayment : &quot;sales_order_id&quot;
+    person ||..o{ prepayment : &quot;person_id&quot;
+    bill o|..o{ refund : &quot;bill_id&quot;
+    prepayment o|..o{ refund : &quot;prepayment_id&quot;
+    person ||..o{ refund : &quot;person_id&quot;
+    prepayment ||..o{ prepayment_use : &quot;prepayment_id và sales_order_id&quot;
+    bill o|..o| prepayment_use : &quot;bill_id và sales_order_id và take_cash_vnd và take_transfer_vnd&quot;
+    refund o|..o| prepayment_use : &quot;refund_id và prepayment_id và take_vnd&quot;
+    person ||..o{ opening_float : &quot;person_id&quot;
+    opening_float ||..o{ opening_float_line : &quot;opening_float_id&quot;
+    menu_component ||..o{ menu_component_station : &quot;menu_component_id&quot;
+    sales_order ||..o{ station_job : &quot;sales_order_id&quot;
+    order_line o|..o{ station_job : &quot;order_line_id và sales_order_id và line_quantity&quot;
+    order_line_component o|..o{ station_job : &quot;order_line_component_id và order_line_id và component_quantity&quot;
+    person ||..o{ production_batch : &quot;made_by_person_id&quot;
+    production_batch ||..o{ production_batch_item : &quot;production_batch_id và batch_rolled_back&quot;
+    station_job ||..o{ production_batch_item : &quot;made_for_station_job_id&quot;
+    production_batch_item ||..o{ station_job_transfer : &quot;production_batch_item_id&quot;
+    station_job ||..o{ station_job_transfer : &quot;from_station_job_id&quot;
+    person ||..o{ station_job_transfer : &quot;person_id&quot;
+    person ||..o{ counter_duty : &quot;person_id&quot;
+    person ||..o{ paper_ledger : &quot;person_id&quot;
+    person o|..o{ record_revision : &quot;person_id&quot;
+    supply_item ||..o{ supply_day_entry : &quot;supply_item_id&quot;
+    person ||..o{ supply_day_entry : &quot;person_id&quot;
+    person ||..o{ attendance_day : &quot;worker_person_id&quot;
+    person ||..o{ staff_advance : &quot;worker_person_id&quot;
+    person ||..o{ holiday_bonus : &quot;worker_person_id&quot;
+    station_job ||..o{ wrong_make_note : &quot;station_job_id và sales_order_id&quot;
+    sales_order ||..o{ wrong_make_note : &quot;sales_order_id&quot;
+    person ||..o{ wrong_make_note : &quot;person_id&quot;
+    person ||..o{ order_intake_pause : &quot;started_by_person_id&quot;
+    person o|..o{ shop_blind_spell : &quot;declared_by_person_id&quot;
+    person ||..o{ cash_count : &quot;person_id&quot;
+    cash_count ||..o{ cash_count_line : &quot;cash_count_id&quot;
+    cash_count ||..o{ reconciled_day : &quot;sale_date&quot;
+    opening_float ||..o{ reconciled_day : &quot;sale_date&quot;
+    person ||..o{ reconciled_day : &quot;person_id&quot;
+    reconciled_day ||..o| reconciled_day_reopening : &quot;reconciled_day_id và sale_date&quot;
+    person ||..o{ reconciled_day_reopening : &quot;person_id&quot;
+    person ||..o{ assigned_task : &quot;assignee_person_id&quot;
+    assigned_task ||..o{ assigned_task_mark : &quot;assigned_task_id&quot;
+    person ||..o{ assigned_task_mark : &quot;person_id&quot;
+    assigned_task ||..o{ assigned_task_guide : &quot;assigned_task_id&quot;
+    person ||..o{ assigned_task_guide : &quot;person_id&quot;
+    person ||..o{ training_record : &quot;trainee_person_id&quot;
+    person ||..o{ menu_category : &quot;person_id&quot;
+    menu_item ||..o| menu_item_category : &quot;menu_item_id&quot;
+    menu_category ||..o{ menu_item_category : &quot;menu_category_id&quot;
+    person ||..o{ menu_item_category : &quot;person_id&quot;
+    person ||..o{ menu_combo : &quot;person_id&quot;
+    menu_combo ||..o{ menu_combo_item : &quot;menu_combo_id&quot;
+    menu_item ||..o{ menu_combo_item : &quot;menu_item_id&quot;
+    person o|..o| account : &quot;person_id&quot;
+    account ||..o{ account_password : &quot;account_id&quot;
+    account ||..o{ login_session : &quot;account_id&quot;
+    counter_duty o|..o| login_session : &quot;counter_duty_id&quot;
+    account ||..o{ password_reset : &quot;account_id&quot;
+    expense_category ||..o{ expense : &quot;expense_category_id&quot;
+    person ||..o{ expense : &quot;person_id&quot;
+    expense_item o|..o{ expense : &quot;expense_item_id và expense_category_id&quot;
+    menu_combo_item ||..o{ menu_combo_item_option_surcharge : &quot;menu_combo_item_id&quot;
+    menu_option ||..o{ menu_combo_item_option_surcharge : &quot;menu_option_id&quot;
+    person ||..o{ menu_combo_item_option_surcharge : &quot;person_id&quot;
+    person ||..o{ daily_minimum : &quot;person_id&quot;
+    person ||..o{ workers_present_declaration : &quot;person_id&quot;
+    expense_category ||..o{ expense_item : &quot;expense_category_id&quot;
+    supply_item o|..o| expense_item : &quot;supply_item_id&quot;
+    customer_account ||..o{ customer_password : &quot;customer_account_id&quot;
+    customer_account ||..o{ customer_session : &quot;customer_account_id&quot;
+    customer_account ||..o{ customer_password_reset : &quot;customer_account_id&quot;
+    customer_account ||..o| customer_google_identity : &quot;customer_account_id&quot;
+    customer_account ||..o{ customer_email_verification : &quot;customer_account_id&quot;
+    person ||..o{ station_message : &quot;sender_person_id&quot;
+    dining_table o|..o{ station_message : &quot;dining_table_id&quot;
+    station_message o|..o{ station_message : &quot;reply_to_message_id&quot;
+    person ||..o{ leave_notice : &quot;person_id&quot;
+    customer_account ||..o{ customer_favourite_set : &quot;customer_account_id&quot;
+    customer_account ||..o{ customer_favourite_line : &quot;customer_account_id&quot;
+    customer_favourite_set o|..o{ customer_favourite_line : &quot;favourite_set_id và customer_account_id&quot;
+    customer_favourite_line o|..o{ customer_favourite_line : &quot;parent_line_id và customer_account_id&quot;
+    menu_item o|..o{ customer_favourite_line : &quot;menu_item_id&quot;
+    menu_combo o|..o{ customer_favourite_line : &quot;menu_combo_id&quot;
+    customer_favourite_line ||..o{ customer_favourite_line_option : &quot;favourite_line_id&quot;
+    menu_option ||..o{ customer_favourite_line_option : &quot;menu_option_id&quot;
+</code></pre></details></figure>
+<p>Có thể đi từ <code>customer_account</code> tới <code>sales_order</code>, xuống <code>order_line</code>, rồi nhìn hai
+hướng: bản chụp menu và việc trạm. Từ đơn nhìn sang <code>bill</code> để chuyển sang đường tiền.
+<code>person</code> nối nhiều lát qua dấu người; điều đó không biến mọi người có tham chiếu thành
+người được phép thao tác. Quyền và cửa ghi cần đọc ở owner của pha sau.</p>
+<h3 id="01-ban-do-schema-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/06-luoc-do-nguoi-va-vet.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 2175–2382.</p>
+<h3 id="01-ban-do-schema-muc-3">Tự kiểm và gợi ý</h3>
+<p>Vì sao không có cạnh từ mọi bảng tới record_revision?</p>
+<p><strong>Gợi ý trả lời.</strong> Trigger ghi vết không phải khóa ngoại. Bảng đứng riêng như model_call vẫn có trong bản đồ; person có tham chiếu cũng chưa chứng minh quyền thao tác.</p>
+</article>
+<article id="02-them-bang"><div class="source"><a href="02-them-bang.md">Mở bài Markdown: Công thức chuẩn bị một bảng mới</a></div>
+<h2 id="02-them-bang-muc-1">Công thức chuẩn bị một bảng mới</h2>
+<p>Chỉ chọn bảng mới sau khi biết câu hỏi, lịch sử riêng và trạng thái sai cần chặn.</p>
+<p>Đừng bắt đầu bằng một câu <code>CREATE TABLE</code>. Hãy bắt đầu bằng câu hỏi cần đọc lại sau này
+và trạng thái sai cần chặn. Nếu câu trả lời chưa có trong owner, người thi công đưa câu
+hỏi cho người quyết định; không đặt một mặc định để lấp chỗ trống. Phần sau là quy trình
+học để chuẩn bị một thay đổi DB riêng, không phải quyền sửa các owner trong một task chỉ
+viết tài liệu.</p>
+<ol>
+<li><strong>Truy câu hỏi về nguồn.</strong> Tìm yêu cầu <code>YC</code>, bất biến <code>I</code> và tầng giữ
+liên quan. Nếu thay đổi đòi luật mới, người có quyền cập nhật owner và
+thiết kế trước. Đọc các trường hợp đang để trống trong file lát.</li>
+<li><strong>Xác định thứ có lịch sử riêng.</strong> Viết một ví dụ đọc lại, rồi hỏi bảng
+hiện có đã giữ được chưa. Tách danh mục khỏi sự kiện, bản chụp khỏi tham
+chiếu hiện hành. Chọn một bảng mới phải có lý do dữ liệu, không chỉ vì
+một màn hình mới xuất hiện.</li>
+<li><strong>Thiết kế khóa và các dấu.</strong> Dùng quy ước <code>QD</code> và <code>QC</code> hiện hành để chọn
+<code>id</code>, kiểu, mốc, người, dấu ngừng hay hủy nếu đã có nguồn. Chỉ rõ khóa
+ngoại ghép nào giữ quan hệ cùng chủ, cùng đơn hoặc cùng loại. Xác định
+cột nào được suy ra thay vì cho phép ghi thêm một bản tổng.</li>
+<li><strong>Vẽ giao dịch và quyền ghi.</strong> Chỉ rõ các dòng cùng thành hoặc cùng hủy,
+ràng buộc nào hoãn tới cuối, có cần khóa để hai giao dịch không cùng
+quyết trên dữ liệu cũ không. Gắn cơ chế vết theo <strong>QD-52</strong>; kiểm quyền
+của <code>shop_app</code>, không chỉ chạy thử bằng chủ bảng. Các câu này cần review
+ở task thay đổi dữ liệu tương ứng, không tự hạ thành việc sửa tài liệu.</li>
+<li><strong>Thêm cặp migration mới ở cuối dãy.</strong> Theo <strong>QC-05</strong> và sổ migration,
+không sửa file đã commit, không chèn mốc vào giữa. Nếu bảng cũ đã có dữ
+liệu, thiết kế chuyển dữ liệu cho cột mới bắt buộc; không bịa giá trị
+lịch sử. <code>down</code> có khóa chặn phù hợp, gỡ đúng thứ <code>up</code> thêm. Bước chỉ đổi
+ràng buộc hay chỉ mục cần lý do rõ nếu không có dữ liệu để chặn.</li>
+<li><strong>Viết bằng chứng ngay với lát.</strong> Có test đi qua và test từ chối,
+test hủy giao dịch khi nhiều dòng phụ thuộc nhau, proof cài lỗi cho
+query tương ứng. Với hành vi đồng thời, cần phép thử hai kết nối phù
+hợp thay vì hai lệnh nối tiếp. Đọc
+<a href="../../../product/2-db/09-doi-chieu-bat-bien.md">09-doi-chieu-bat-bien.md</a>
+để xử lý đúng các tập chưa thể đối chiếu, không tự thêm ngoại lệ cho xanh.</li>
+<li><strong>Cập nhật tài liệu sở hữu và đường trỏ trong task được giao.</strong> File lát
+giữ ý định và ánh xạ, sổ migration giữ thứ tự và đường lùi; mục lục và
+bảng owner phải dẫn tới nơi mới nếu có owner mới. Dữ liệu mồi chỉ thêm
+khi có nguồn. Mở rộng scenario khi yêu cầu mới cần một chuỗi nhiều lát.</li>
+<li><strong>Chạy các cổng đúng phạm vi rồi đưa bằng chứng để duyệt.</strong> So tên bảng
+bằng <code>check-schema-names</code>; dựng database kiểm bằng <code>db-check</code>; kiểm mã
+đối chiếu và chạy đối chiếu dữ liệu ở môi trường được chọn; cuối cùng
+chạy <code>gate</code>. Đọc cả <code>NOTE</code> và <code>SKIP</code>, không gọi phần chưa chạy là đã đạt.</li>
+</ol>
+<h3 id="02-them-bang-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/01-quy-uoc-du-lieu.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 2383–2426.</p>
+<h3 id="02-them-bang-muc-3">Tự kiểm và gợi ý</h3>
+<p>Chưa có luật thì có nên đặt mặc định để tiếp tục migration không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Gửi phần chưa rõ cho người quyết định; thay đổi schema thật cần task và thiết kế được duyệt.</p>
+</article>
+<article id="03-cong-them-bang"><div class="source"><a href="03-cong-them-bang.md">Mở bài Markdown: S8 — Đi từ câu hỏi tới bằng chứng</a></div>
+<h2 id="03-cong-them-bang-muc-1">S8 — Đi từ câu hỏi tới bằng chứng</h2>
+<p>Mỗi cổng chấm một phạm vi; đọc cả NOTE và SKIP trước khi bàn giao.</p>
+<figure><div class="diagram"><img src="hinh/02-s8-cong-them-bang.svg" alt="S8 — Đi từ câu hỏi tới bằng chứng"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    question[&quot;Câu hỏi nghiệp vụ cần đọc lại&quot;]
+    owner[&quot;Tìm YC, I và tầng bảo vệ ở owner&quot;]
+    missing[&quot;Chưa có lời hoặc chưa đủ quyền quyết&lt;br/&gt;Gửi người quyết định, chưa dựng phần phụ thuộc&quot;]
+    design[&quot;Thiết kế bảng, khóa, kiểu và giao dịch&lt;br/&gt;docs/product/2-db/01-quy-uoc-du-lieu.md&lt;br/&gt;docs/product/2-db/10-quy-uoc-code.md&quot;]
+    review[&quot;Thiết kế được duyệt trong task thay đổi DB&quot;]
+    migration[&quot;Thêm cặp up và down ở cuối dãy&lt;br/&gt;db/migrations/&quot;]
+    evidence[&quot;Test đi qua và từ chối&lt;br/&gt;db/tests/&lt;br/&gt;Query và proof lỗi cài&lt;br/&gt;db/reconcile/&lt;br/&gt;db/reconcile/proof/&quot;]
+    docs[&quot;Cập nhật file lát, sổ migration và đường trỏ&lt;br/&gt;docs/product/2-db/07-thu-tu-migration.md&quot;]
+    names[&quot;scripts/check-schema-names.sh&lt;br/&gt;So tên bảng hai phía&quot;]
+    dbcheck[&quot;scripts/db-check.sh&lt;br/&gt;Dựng riêng, lùi, test, mồi, proof và scenario&quot;]
+    codes[&quot;scripts/reconcile.sh --codes&lt;br/&gt;Đối chiếu danh sách mã&quot;]
+    reconcile[&quot;scripts/reconcile.sh&lt;br/&gt;Chọn đúng môi trường cần đối chiếu&lt;br/&gt;Query ra tập rỗng&quot;]
+    gate[&quot;scripts/gate.sh&lt;br/&gt;Đọc cả PASS, NOTE và SKIP&quot;]
+    fix[&quot;Đỏ: đọc nguyên nhân và sửa đúng owner trong scope&lt;br/&gt;Chạy lại phần kiểm bị tác động&quot;]
+    handoff[&quot;Diff cùng bằng chứng để người duyệt kiểm&quot;]
+    question --&gt; owner
+    owner --&gt; missing
+    owner --&gt; design
+    design --&gt; review
+    review --&gt; migration
+    migration --&gt; evidence
+    evidence --&gt; docs
+    docs --&gt; names
+    names --&gt; dbcheck
+    dbcheck --&gt; codes
+    codes --&gt; reconcile
+    reconcile --&gt; gate
+    gate --&gt; handoff
+    names --&gt; fix
+    dbcheck --&gt; fix
+    codes --&gt; fix
+    reconcile --&gt; fix
+    gate --&gt; fix
+    fix --&gt; design
+</code></pre></details></figure>
+<p>Nhánh đỏ không có nghĩa cứ sửa query cho hết dòng: phải tìm dữ liệu, luật, lược đồ hay
+chính phép kiểm nào sai. <strong>Gate 1e chỉ so tên bảng</strong> theo các hình mà header
+<a href="../../../../scripts/check-schema-names.sh">check-schema-names.sh</a> nhận, không chứng minh
+cột và sơ đồ trong bài riêng này đúng. <code>db-check</code> chạy đối chiếu trên database kiểm;
+chạy <code>reconcile</code> trên database làm việc lại trả lời câu hỏi về dữ liệu ở database đó.
+<code>gate</code> có thể bỏ qua build và test trong lượt chỉ sửa tài liệu. Đó là ba phạm vi bằng
+chứng khác nhau.</p>
+<h3 id="03-cong-them-bang-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/11-cong-chat-luong-pha-2.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 2427–2474.</p>
+<h3 id="03-cong-them-bang-muc-3">Tự kiểm và gợi ý</h3>
+<p>Gate 1e, db-check và reconcile chứng minh cùng một điều không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Gate 1e so tên bảng; db-check chạy database kiểm; reconcile đọc môi trường được chọn. Gate có thể bỏ qua build và test khi chỉ sửa tài liệu.</p>
+</article>
+<article id="04-loi-hay-gap"><div class="source"><a href="04-loi-hay-gap.md">Mở bài Markdown: Những lỗi dễ mắc và chỗ chặn</a></div>
+<h2 id="04-loi-hay-gap-muc-1">Những lỗi dễ mắc và chỗ chặn</h2>
+<p>Mỗi lỗi cần lần tới đúng owner và phép kiểm, không sửa cho hết thông báo một cách máy móc.</p>
+<p>Bảng này đối chiếu lỗi kỹ thuật với nguồn và phép chặn thật. Nó không thay lời luật
+trong các owner được dẫn.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Lỗi khi thiết kế hoặc đọc dữ liệu</th>
+<th>Chỗ tra và kiểm trong repo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tính lại một dòng đơn cũ bằng giá menu hiện tại.</td>
+<td>Luật <strong>I-009</strong> ở <a href="../../../../quality/invariants.md">bất biến</a>; bản chụp trong <a href="../../../../db/migrations/20260927140000_menu_gia.up.sql">migration menu</a>; test <a href="../../../../db/tests/i009_snapshot_survives_menu_change.sql">đổi menu rồi đọc lại</a>. Các ràng buộc không tự cấm mọi câu <code>SELECT</code> sai.</td>
+</tr>
+<tr>
+<td>Dùng <code>created_at::date</code> như ngày bán trong mọi phép cộng.</td>
+<td>Nghĩa của mốc ở <a href="../../../product/1-system-design/02-thoi-gian-ngay-ban.md">owner ngày bán</a>, <strong>QD-31</strong> và <strong>QD-33</strong> ở <a href="../../../product/2-db/01-quy-uoc-du-lieu.md">quy ước dữ liệu</a>. <a href="../../../../db/migrations/20261120110000_ngay_ban_khop_moc.up.sql">Migration ngày bán</a> thêm CHECK trên bốn bảng tiền; <a href="../../../../db/tests/qd31_sale_date_matches_booked_at.sql">test ngày bán</a> thử chúng. Phạm vi CHECK này không phải mọi bảng có cột ngày.</td>
+</tr>
+<tr>
+<td>Xóa cứng một dòng để sửa nhầm.</td>
+<td><strong>QD-50</strong>, <strong>QD-51</strong> ở <a href="../../../product/2-db/01-quy-uoc-du-lieu.md">quy ước dữ liệu</a>, vai và quyền ở <strong>QC-03</strong> trong <a href="../../../product/2-db/10-quy-uoc-code.md">quy ước code</a>. <a href="../../../../db/tests/t248_expense_items_soft_delete.sql">Test khoản chi</a> kiểm dấu xóa và quyền. Không suy rằng mọi bảng đều có <code>deleted_at</code>.</td>
+</tr>
+<tr>
+<td>Sửa trực tiếp file migration đã commit.</td>
+<td><strong>QC-05</strong> trong <a href="../../../product/2-db/10-quy-uoc-code.md">quy ước code</a> và <a href="../../../product/2-db/07-thu-tu-migration.md">sổ migration §1</a> yêu cầu bước mới ở cuối. Review diff và lịch sử là chỗ kiểm việc này; Gate 1e một mình không chứng minh lịch sử migration không bị sửa.</td>
+</tr>
+<tr>
+<td>Thấy <code>INSERT</code> thành công rồi coi dữ liệu đã hợp lệ.</td>
+<td>Chuỗi FK hoãn trong <a href="../../../../db/migrations/20260927140000_menu_gia.up.sql">migration menu</a> và <a href="../buoc-09-menu-va-ban-chup/03-giao-dich.md">S5</a>. <a href="../../../../db/tests/i009_snapshot_survives_menu_change.sql">Test bản chụp</a> thử phần thiếu; phải xét kết quả cả giao dịch.</td>
+</tr>
+<tr>
+<td>Dùng <code>CHECK status IN (...)</code> như bộ kiểm mọi chuyển trạng thái.</td>
+<td><a href="../../../product/2-db/02-luoc-do-ban-hang.md">Lát bán hàng §3</a> nêu giới hạn; <strong>I-016</strong> ở <a href="../../../../quality/invariants.md">bất biến</a>, <a href="../../../../db/tests/i016_status_outside_lifecycle.sql">test trạng thái</a> và <a href="../../../../db/reconcile/i016.sql">query i016</a> là các dấu để lần tiếp.</td>
+</tr>
+<tr>
+<td>Cho rằng có hai FK riêng là đã giữ quan hệ cùng chủ hoặc cùng loại.</td>
+<td>FK ghép của <a href="../../../../db/migrations/20260927120000_ban_hang_loi.up.sql">migration lõi</a>, <a href="../../../../db/migrations/20261024140000_khoan_chi_chi_tiet.up.sql">migration khoản con</a> và <a href="../../../../db/tests/kc02_supply_expense_link.sql">test gộp kho</a> có ví dụ cụ thể.</td>
+</tr>
+<tr>
+<td>Thấy đối chiếu rỗng trên bảng rỗng rồi dừng.</td>
+<td><a href="../../../product/2-db/09-doi-chieu-bat-bien.md">Bộ đối chiếu §3</a> và <a href="../../../../db/reconcile/proof/">proof</a> dùng ngày mẫu có dữ liệu và lỗi cài. Một phép kiểm cần từng biết báo lỗi đúng chỗ.</td>
+</tr>
+<tr>
+<td>Ghi một tổng bằng tay bên cạnh các dòng chi tiết mà không có lý do đã duyệt.</td>
+<td><strong>QD-22</strong> ở <a href="../../../product/2-db/01-quy-uoc-du-lieu.md">quy ước dữ liệu</a>; ý định <strong>I-019</strong> ở <a href="../../../product/2-db/05-luoc-do-san-xuat.md">lát sản xuất</a>, <strong>I-026</strong> ở <a href="../../../product/2-db/12-luoc-do-nguyen-lieu.md">lát nguyên liệu</a>. <a href="../../../../db/tests/i026_supply_totals_from_day_entries.sql">Test tổng nguyên liệu</a> kiểm phép đọc từ chi tiết.</td>
+</tr>
+<tr>
+<td>Chạy <code>force</code> theo con số lỗi in ra mà không xem schema.</td>
+<td><a href="../../../product/2-db/07-thu-tu-migration.md">Sổ migration §3</a> phân biệt lỗi <code>up</code> và lỗi <code>down</code>. Header <a href="../../../../scripts/db-check.sh">db-check</a> mô tả phép thử khóa chặn và gỡ <code>dirty</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="04-loi-hay-gap-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/02-luoc-do-ban-hang.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 2475–2492.</p>
+<h3 id="04-loi-hay-gap-muc-3">Tự kiểm và gợi ý</h3>
+<p>Thấy hai FK riêng hoặc CHECK trạng thái đã đủ kết luận quan hệ và luồng đúng chưa?</p>
+<p><strong>Gợi ý trả lời.</strong> Chưa. Quan hệ cùng chủ có thể cần FK ghép; CHECK chỉ giữ tập mã, còn chuyển trạng thái theo bảng vòng đời.</p>
+</article>
+<article id="05-bai-tap-nen"><div class="source"><a href="05-bai-tap-nen.md">Mở bài Markdown: Bài tập 1–3 — Phụ thuộc, bản chụp và vết</a></div>
+<h2 id="05-bai-tap-nen-muc-1">Bài tập 1–3 — Phụ thuộc, bản chụp và vết</h2>
+<p>Ba bài đầu thử khả năng phân biệt lịch công việc, kiểm cuối giao dịch và giới hạn đối chiếu.</p>
+<h4 id="05-bai-tap-nen-muc-2">Bài 1. Vì sao số bước lớn hơn lại làm trước?</h4>
+<p>Tự vẽ lại đoạn P2-03, P2-12 và năm lát mà không nhìn <a href="../buoc-06-de-bai-va-phu-thuoc/02-phu-thuoc.md">S1</a>. Sau đó thêm các cạnh riêng của
+P2-06, P2-07, P2-08. Nếu chỉ vẽ một chuỗi từ 01 tới 14, bạn đã lẫn mã định danh với lịch
+chạy.</p>
+<p><strong>Gợi ý đáp án.</strong> So đúng cột phụ thuộc ở <a href="../../../../master_plan/DB_master_plan_banh_cuon_ba_thanh.md">kế hoạch
+§6</a> và <strong>ADR-053</strong> trong <a href="../../../decisions.md">sổ
+quyết định</a>. P2-12 cho DBMS và công cụ để năm lát có thể đưa ra lời
+từ chối thật. Cần phân biệt tiếp với phụ thuộc file ở <a href="../../../product/2-db/07-thu-tu-migration.md">sổ migration
+§1</a>.</p>
+<h4 id="05-bai-tap-nen-muc-3">Bài 2. Một dòng món khai nhiều thành phần nhưng ghi thiếu</h4>
+<p>Giả sử giao dịch đã ghi <code>order_line.component_count</code> là 2 nhưng chỉ thêm bản chụp ở vị
+trí 1. Chưa cần chạy SQL: hãy chỉ ra tên khóa sẽ khiến lần chốt không thành công, và
+giải thích tại sao <code>INSERT</code> dòng đơn có thể đã qua. Các số ở đây là dữ liệu giả định cho
+bài tập, không là cấu tạo món thật của quán.</p>
+<p><strong>Gợi ý đáp án.</strong> <code>order_line_last_component_fkey</code> đòi vị trí cuối; xem <a href="../../../../db/migrations/20260927140000_menu_gia.up.sql">migration
+menu</a>. Hai FK hoãn trên bảng
+thành phần giữ bản soi số lượng và chuỗi vị trí. Đọc <a href="../../../../db/tests/i009_snapshot_survives_menu_change.sql">test
+I-009</a> để xem cách buộc kiểm
+ràng buộc khi thử một trường hợp sai.</p>
+<h4 id="05-bai-tap-nen-muc-4">Bài 3. Vết có đủ cột thì đã đủ tin chưa?</h4>
+<p>Một query tìm vết có lý do trắng trả rỗng. Bạn có thể kết luận mọi lần sửa đều có vết
+không? Hãy tìm một file chứng minh query biết kêu và một dòng nguồn nói rõ điều nó không
+thể phát hiện.</p>
+<p><strong>Gợi ý đáp án.</strong> Không thể kết luận rộng như vậy. Mở <a href="../../../../db/reconcile/proof/i018_1.sql">proof
+i018_1.sql</a>, rồi đọc header
+<a href="../../../../db/reconcile/i018.sql">i018.sql</a>. Test trigger và chế độ nghiêm kiểm đường
+ghi; query này đọc vết đã tồn tại. Xem <a href="../buoc-12-nguoi-thoi-diem-va-vet/03-cac-lop-kiem-vet.md">S2</a> để phân biệt hai bằng chứng.</p>
+<h3 id="05-bai-tap-nen-muc-5">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/03-luoc-do-menu-gia.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 2493–2530.</p>
+<h3 id="05-bai-tap-nen-muc-6">Tự kiểm và gợi ý</h3>
+<p>Bạn có giải thích được vì sao INSERT qua nhưng COMMIT vẫn thất bại không?</p>
+<p><strong>Gợi ý trả lời.</strong> Có thể vì khóa ngoại hoãn đòi đủ chuỗi bản chụp lúc chốt; phần gợi ý từng bài chỉ rõ bằng chứng cần lần.</p>
+</article>
+<article id="06-bai-tap-mo-rong"><div class="source"><a href="06-bai-tap-mo-rong.md">Mở bài Markdown: Bài tập 4–6 — Mục đích dữ liệu và hồ sơ đổi</a></div>
+<h2 id="06-bai-tap-mo-rong-muc-1">Bài tập 4–6 — Mục đích dữ liệu và hồ sơ đổi</h2>
+<p>Ba bài cuối yêu cầu chọn cách lưu theo mục đích và giữ đúng ranh giới giao dịch.</p>
+<p>So <code>customer_favourite_line</code> với <code>order_line</code>: cả hai đều chỉ món, nhưng chỉ một bên có
+các cột chụp giá. Hãy tìm quyết định giải thích khác biệt trước khi đề xuất thêm cột cho
+đồng bộ hình dạng.</p>
+<p><strong>Gợi ý đáp án.</strong> Đọc <a href="../../../product/2-db/29-luoc-do-yeu-thich.md">lát yêu thích</a> và
+<strong>ADR-145</strong> trong <a href="../../../decisions.md">sổ quyết định</a>, rồi so <a href="../../../../db/migrations/20261121090000_yeu_thich.up.sql">migration yêu
+thích</a> với <a href="../../../../db/migrations/20260927140000_menu_gia.up.sql">migration
+menu</a>. Mục đích dữ liệu quyết
+định cần chụp hay tham chiếu; sự giống nhau của tên cột món không đủ để chọn.</p>
+<h4 id="06-bai-tap-mo-rong-muc-2">Bài 5. Đổi tên một khoản con đang nối sổ lượng</h4>
+<p>Bạn định sửa tên ở một bảng rồi <code>COMMIT</code>, sau đó mới sửa bảng bên kia. Hãy tìm nơi khiến
+cách ghi ấy có thể bị từ chối, và phác giao dịch phù hợp mà không phát minh thêm luật
+đổi tên.</p>
+<p><strong>Gợi ý đáp án.</strong> Xem <code>expense_item_supply_name_match_check</code> và constraint trigger hoãn
+trong <a href="../../../../db/migrations/20261122120000_gop_kho_khoan_chi.up.sql">migration gộp
+kho</a>. Đọc <a href="../../../product/2-db/30-luoc-do-gop-kho-khoan-chi.md">lát
+30</a> cùng <a href="../../../../db/tests/kc02_supply_expense_link.sql">test gộp
+kho</a>. Điều cần học là hai thay đổi phải
+được xét trong ranh giới giao dịch mà thiết kế nguồn nêu.</p>
+<h4 id="06-bai-tap-mo-rong-muc-3">Bài 6. Tự chuẩn bị hồ sơ cho một bảng mới</h4>
+<p>Chọn một nhu cầu học giả định nhưng chưa viết migration. Ghi nguồn cần hỏi, phép đọc
+mong muốn, trạng thái sai cần chặn, khóa và mốc dự kiến, ranh giới giao dịch, cách lùi
+không mất dữ liệu, cùng các test và query cần có. Đánh dấu rõ phần chưa có nguồn để
+người quyết định xem.</p>
+<p><strong>Gợi ý đáp án.</strong> Hồ sơ đủ để thảo luận khi đi hết <a href="../buoc-17-ban-do-va-thuc-hanh/03-cong-them-bang.md">S8</a> mà không lấp chỗ chưa có luật bằng
+một cột mặc định. Dùng <a href="../../../product/2-db/01-quy-uoc-du-lieu.md">quy ước dữ liệu</a>, <a href="../../../product/2-db/10-quy-uoc-code.md">quy
+ước code</a>, <a href="../../../product/2-db/07-thu-tu-migration.md">sổ
+migration</a> và <a href="../../../product/2-db/11-cong-chat-luong-pha-2.md">cổng pha
+2</a> để tự chấm. Bài tập dừng ở đề xuất;
+việc thay schema thật cần một task và thiết kế được duyệt.</p>
+<h3 id="06-bai-tap-mo-rong-muc-4">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/30-luoc-do-gop-kho-khoan-chi.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 2531–2569.</p>
+<h3 id="06-bai-tap-mo-rong-muc-5">Tự kiểm và gợi ý</h3>
+<p>Hồ sơ đề xuất đủ để học có phải quyền sửa schema thật không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Cần đánh dấu phần thiếu nguồn và chuyển người quyết định xem; task thay đổi schema vẫn cần thiết kế được duyệt.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-16-cac-lat-them-sau/index.html">← Bước 16: Các lát thêm sau</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

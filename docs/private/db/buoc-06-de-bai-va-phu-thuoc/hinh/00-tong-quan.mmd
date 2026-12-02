@@ -1,0 +1,10 @@
+flowchart TB
+    facts["Dữ kiện quán, ranh giới và kiến trúc"] --> requirement["Yêu cầu dữ liệu<br/>Cần đọc được gì?"]
+    facts --> invariant["Bất biến và tầng bảo vệ<br/>Cần ngăn hoặc phát hiện sai gì?"]
+    requirement --> conventions["Quy ước dữ liệu"]
+    invariant --> conventions
+    conventions --> dbms["DBMS và công cụ chạy thật"]
+    conventions --> slices["Các lát schema"]
+    dbms --> slices
+    slices --> evidence["Migration, test, đối chiếu và scenario"]
+    evidence --> gate["Bằng chứng và cổng nghiệm thu"]

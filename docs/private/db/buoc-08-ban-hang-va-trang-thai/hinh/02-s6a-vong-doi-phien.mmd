@@ -1,0 +1,17 @@
+stateDiagram-v2
+    [*] --> open : lượt gọi đầu tiên ở bàn trống
+    open --> serving : đơn đầu tiên được xác nhận, việc xuống bếp
+    serving --> awaiting_payment : quầy tính tổng cả phiên, ra hoá đơn
+    awaiting_payment --> serving : khách gọi thêm
+    awaiting_payment --> closed : đã nhận tiền hoặc cho nợ, quầy đóng phiên
+    closed --> [*]
+    note right of closed
+        Ca từ chối: xem 05-vong-doi.md mục 5.6
+        Lời luật I-016 ở quality/invariants.md
+        is_closed là cột sinh từ status
+    end note
+    note left of open
+        Mã open serving awaiting_payment closed
+        Tập mã từ table_session_status_check
+        Mũi tên từ 05-vong-doi.md mục 5.3
+    end note

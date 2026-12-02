@@ -1,0 +1,6 @@
+flowchart TB
+    boundary["P2-01<br/>Ranh giới và nghĩa của bằng chứng"] --> gate["P2-02<br/>Cổng nhận SQL, chặn nội dung pha sau"]
+    boundary --> conventions["P2-03<br/>Tiền, mốc, khóa, trạng thái, lịch sử"]
+    conventions --> dbms["P2-12<br/>PostgreSQL 17 và bộ kiểm"]
+    conventions --> slices["P2-04 đến P2-08<br/>Thiết kế các lát"]
+    dbms --> slices

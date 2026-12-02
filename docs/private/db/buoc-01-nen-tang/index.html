@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Database giữ điều gì? · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 1"><div class="brand">Học database · Bước 1</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-cau-chuyen-du-lieu">Ba câu hỏi khi đọc dữ liệu</a></li><li><a href="#02-bang-khoa-giao-dich">Bảng, khóa và giao dịch</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 01</div><h1>Database giữ điều gì?</h1><p>Vì sao một lần bán cần nhiều loại dữ liệu và nhiều bảng?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 01 — Database giữ điều gì?</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Vì sao một lần bán cần nhiều loại dữ liệu và nhiều bảng?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Một lượt khách có thể gọi thêm, trả bằng nhiều cách và nhận món từ nhiều mẻ. Database phải giữ cả hiện trạng lẫn lịch sử. Nắm bảng, khóa và giao dịch giúp bạn đọc được câu chuyện đó trước khi sửa code.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 01: Database giữ điều gì?"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+    order[&quot;sales_order&lt;br/&gt;Khách gọi gì?&quot;] --&gt; line[&quot;order_line&lt;br/&gt;Từng dòng món&quot;]
+    order --&gt; job[&quot;station_job&lt;br/&gt;Bếp cần làm gì?&quot;]
+    order --&gt;|&quot;Hóa đơn của đơn độc lập&quot;| bill[&quot;bill&lt;br/&gt;Phần tiền của lần chốt&quot;]
+    bill --&gt; refund[&quot;refund&lt;br/&gt;Lần hoàn có dữ liệu riêng&quot;]
+</code></pre></details></figure>
+<p>Theo đơn tới dòng món và việc bếp; với đơn độc lập, theo hóa đơn tới lần hoàn. Mỗi nhánh trả lời một câu hỏi khác nhau về lần bán.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-cau-chuyen-du-lieu">Ba câu hỏi khi đọc dữ liệu</a>: Hãy tách khách gọi gì, bếp làm gì và tiền đi đâu khi đọc một lần bán.</p>
+</li>
+<li>
+<p><a href="#02-bang-khoa-giao-dich">Bảng, khóa và giao dịch</a>: Bảng giữ từng loại dữ liệu; khóa nối các dòng; giao dịch giữ nhiều lần ghi cùng thành hoặc cùng hủy.</p>
+</li>
+<li>
+<p>Nếu ghi dòng món thất bại sau khi tạo đơn, hủy cả giao dịch để tránh đơn dở dang. <a href="#02-bang-khoa-giao-dich">Bóc tách ý này</a>.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-cau-chuyen-du-lieu">Ba câu hỏi khi đọc dữ liệu</a></li>
+<li><a href="#02-bang-khoa-giao-dich">Bảng, khóa và giao dịch</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-02-moi-truong-va-ban-do/00-tong-quan.md">Bước sau: Môi trường và các nhóm bảng</a>.</p>
+</article>
+<article id="01-cau-chuyen-du-lieu"><div class="source"><a href="01-cau-chuyen-du-lieu.md">Mở bài Markdown: Ba câu hỏi khi đọc dữ liệu</a></div>
+<h2 id="01-cau-chuyen-du-lieu-muc-1">Ba câu hỏi khi đọc dữ liệu</h2>
+<p>Hãy tách khách gọi gì, bếp làm gì và tiền đi đâu khi đọc một lần bán.</p>
+<p>Bài nhập môn dành cho dev mới: hiểu câu chuyện dữ liệu, tìm bảng và đọc luồng trước khi
+sửa code. Nguồn được biên soạn ngày 2026-10-11 từ cây làm việc khi ấy có một số
+migration chưa commit. Bộ bước này được sắp lại ngày 2026-12-02 trên nền 11a842f.</p>
+<p>Bài học chỉ đường; schema và luật vẫn thuộc owner. Tên bảng, cột, kiểu và ràng buộc phải
+kiểm ở <a href="../../../../db/migrations/">db/migrations/</a>. Ý định thiết kế nằm trong <a href="../../../product/2-db/">tài liệu
+database</a>. Nếu nội dung ở đây lệch nguồn đó, hãy theo nguồn đó và
+cập nhật hướng dẫn này.</p>
+<h3 id="01-cau-chuyen-du-lieu-muc-2">1. Dự án cần database để làm gì?</h3>
+<p>Hệ thống phục vụ bán hàng và quản trị cho một quán ăn. Một lượt khách có thể gọi nhiều
+lần, ghép bàn, chọn thêm tùy chọn, trả bằng tiền mặt và chuyển khoản, hoặc còn nợ. Bếp
+lại làm theo mẻ, nên một mẻ có thể phục vụ nhiều đơn.</p>
+<p>Database cần giữ được cả hiện trạng và lịch sử: khách đã gọi gì, giá nào đã áp, bếp đã
+làm bao nhiêu, ai thu tiền và ai sửa dữ liệu. Vì vậy, đây không chỉ là vài bảng <code>order</code>
+và <code>product</code> như bài tập CRUD.</p>
+<p>Khi đọc, hãy tách ba câu hỏi: <strong>khách gọi gì</strong>, <strong>bếp làm gì</strong>, <strong>tiền đi đâu</strong>. Chúng
+liên quan nhưng có bảng và vòng đời riêng. Ví dụ, hủy đơn không tự có nghĩa là đã hoàn
+tiền cho khách.</p>
+<h3 id="01-cau-chuyen-du-lieu-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/04-luoc-do-duong-tien.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 1–26.</p>
+<h3 id="01-cau-chuyen-du-lieu-muc-4">Tự kiểm và gợi ý</h3>
+<p>Hủy đơn có đủ để kết luận khách đã được hoàn tiền không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Đơn và đường tiền có dữ liệu, vòng đời riêng; phải đọc bản ghi hoàn tiền.</p>
+</article>
+<article id="02-bang-khoa-giao-dich"><div class="source"><a href="02-bang-khoa-giao-dich.md">Mở bài Markdown: Bảng, khóa và giao dịch</a></div>
+<h2 id="02-bang-khoa-giao-dich-muc-1">Bảng, khóa và giao dịch</h2>
+<p>Bảng giữ từng loại dữ liệu; khóa nối các dòng; giao dịch giữ nhiều lần ghi cùng thành hoặc cùng hủy.</p>
+<p>Một <strong>bảng</strong> chứa những bản ghi cùng loại. Một <strong>dòng</strong> là một bản ghi; một <strong>cột</strong> là
+một thuộc tính. <code>dining_table</code> chứa bàn vật lý của quán, còn mỗi dòng trong
+<code>sales_order</code> là một lượt gọi món.</p>
+<p><strong>Khóa chính</strong> (<code>PRIMARY KEY</code>) xác định duy nhất một dòng. Cột <code>id</code> thường là <code>bigint GENERATED ALWAYS AS IDENTITY</code>: PostgreSQL sinh số khi thêm dòng. Đừng suy ra ý nghĩa
+nghiệp vụ hay yêu cầu số liên tục từ <code>id</code>.</p>
+<p><strong>Khóa ngoại</strong> (<code>FOREIGN KEY</code>) nối dữ liệu giữa các bảng. Ví dụ,
+<code>order_line.sales_order_id</code> trỏ đến <code>sales_order.id</code>: một đơn có nhiều dòng món, mỗi
+dòng thuộc một đơn. Bảng nối như <code>table_session_member</code> dùng để biểu diễn một phiên có
+nhiều bàn và một bàn được dùng qua nhiều phiên theo thời gian.</p>
+<p><strong>Giao dịch</strong> (<code>transaction</code>) gom nhiều câu SQL thành một việc trọn vẹn. <code>BEGIN</code> mở giao
+dịch, <code>COMMIT</code> xác nhận, <code>ROLLBACK</code> hủy. Nếu tạo đơn thành công nhưng ghi dòng món thất
+bại, ứng dụng phải hủy cả giao dịch để tránh đơn dở dang.</p>
+<p><code>NULL</code> nghĩa là không có giá trị, khác số <code>0</code> và chuỗi rỗng. Muốn tìm dòng không có
+phiên bàn, dùng <code>IS NULL</code>, không dùng <code>= NULL</code>.</p>
+<h3 id="02-bang-khoa-giao-dich-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/02-luoc-do-ban-hang.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../nhap-mon-database.md">nhap-mon-database.md</a>, dòng 27–48.</p>
+<h3 id="02-bang-khoa-giao-dich-muc-3">Tự kiểm và gợi ý</h3>
+<p>Nếu đã tạo đơn nhưng ghi dòng món thất bại, cần giữ lại phần nào?</p>
+<p><strong>Gợi ý trả lời.</strong> Hủy toàn bộ giao dịch để không còn đơn dở dang. Khóa ngoại giữ quan hệ; nó không thay ranh giới giao dịch.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-02-moi-truong-va-ban-do/index.html">Bước 2: Môi trường và các nhóm bảng →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

@@ -1,0 +1,99 @@
+erDiagram
+    menu_component_station {
+        bigint id PK
+        bigint menu_component_id FK
+        text station_code
+        timestamptz created_at
+    }
+    station_job {
+        bigint id PK
+        bigint sales_order_id FK
+        bigint order_line_id FK
+        bigint order_line_component_id FK
+        text station_code
+        integer line_quantity FK
+        integer component_quantity FK
+        integer unit_limit
+        integer position
+        text status
+        bigint id_if_made_or_served FK, UK
+        timestamptz created_at
+    }
+    production_batch {
+        bigint id PK
+        timestamptz made_at
+        timestamptz rolled_back_at
+        boolean is_rolled_back
+        timestamptz created_at
+        bigint made_by_person_id FK
+        bigint rolled_back_by_person_id FK
+    }
+    production_batch_item {
+        bigint id PK, FK
+        bigint production_batch_id FK
+        bigint made_for_station_job_id FK
+        bigint station_job_id FK
+        boolean batch_rolled_back FK
+        bigint live_station_job_id FK, UK
+        bigint transferred_station_job_id FK
+        timestamptz created_at
+    }
+    station_job_transfer {
+        bigint id PK
+        bigint production_batch_item_id FK
+        bigint from_station_job_id FK
+        bigint to_station_job_id FK
+        timestamptz transferred_at
+        timestamptz created_at
+        bigint person_id FK
+    }
+    wrong_make_note {
+        bigint id PK
+        bigint station_job_id FK
+        bigint sales_order_id FK
+        bigint live_station_job_id FK, UK
+        text note
+        bigint person_id FK
+        timestamptz created_at
+        timestamptz cancelled_at
+        bigint cancelled_by_person_id FK
+    }
+    menu_component {
+        bigint id PK
+        text name UK
+    }
+    sales_order {
+        bigint id PK
+        text status
+    }
+    order_line {
+        bigint id PK, FK
+    }
+    order_line_component {
+        bigint id PK
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    menu_component ||..o{ menu_component_station : "menu_component_id"
+    sales_order ||..o{ station_job : "sales_order_id"
+    order_line o|..o{ station_job : "order_line_id và sales_order_id và line_quantity"
+    order_line_component o|..o{ station_job : "order_line_component_id và order_line_id và component_quantity"
+    production_batch_item o|..o| station_job : "id_if_made_or_served"
+    person ||..o{ production_batch : "made_by_person_id"
+    person o|..o{ production_batch : "rolled_back_by_person_id"
+    production_batch ||..o{ production_batch_item : "production_batch_id và batch_rolled_back"
+    station_job ||..o{ production_batch_item : "made_for_station_job_id"
+    station_job ||..o{ production_batch_item : "station_job_id"
+    station_job_transfer o|..o| production_batch_item : "id và transferred_station_job_id"
+    station_job o|..o| production_batch_item : "live_station_job_id"
+    production_batch_item ||..o{ station_job_transfer : "production_batch_item_id"
+    station_job ||..o{ station_job_transfer : "from_station_job_id"
+    station_job ||..o{ station_job_transfer : "to_station_job_id"
+    person ||..o{ station_job_transfer : "person_id"
+    station_job ||..o{ wrong_make_note : "station_job_id và sales_order_id"
+    sales_order ||..o{ wrong_make_note : "sales_order_id"
+    person ||..o{ wrong_make_note : "person_id"
+    person o|..o{ wrong_make_note : "cancelled_by_person_id"
+    station_job o|..o| wrong_make_note : "live_station_job_id"

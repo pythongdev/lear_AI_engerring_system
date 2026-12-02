@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Học database từng bước từ repo, đọc offline.">
+<title>Quản trị: sổ lượng, người và khoản chi · Học database</title>
+<style>
+:root{color-scheme:light;--ink:#203139;--muted:#53656c;--paper:#fffef9;--line:#d7e2df;--accent:#075b59;--soft:#eef5f1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8;font-size:17px}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{color:#944410}a:focus-visible,summary:focus-visible{outline:3px solid #bf6a25;outline-offset:4px}.skip{position:fixed;left:1rem;top:-8rem;z-index:10;padding:.7rem;background:white}.skip:focus{top:1rem}nav{position:fixed;inset:0 auto 0 0;width:295px;padding:1.5rem 1.3rem;background:var(--soft);border-right:1px solid var(--line);overflow-y:auto;font-size:.86rem;line-height:1.6}nav .brand{font-size:1.05rem;font-weight:750;letter-spacing:.01em}nav .meta{color:var(--muted);font-size:.8rem}nav ol{padding-left:1.3rem}nav li{margin:.65rem 0}nav a{text-decoration:none}nav ul{padding-left:1rem;list-style:disc}nav ul li{margin:.3rem 0;font-size:.8rem}nav details{border:0;background:transparent;padding:0}nav summary{font-size:.78rem;color:var(--muted);padding:.25rem 0}main{margin-left:295px;max-width:1150px;padding:3rem clamp(1.3rem,4vw,4.5rem) 5rem}.masthead{padding-bottom:2rem;border-bottom:2px solid var(--accent)}.eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.04em;margin:.7rem 0}h2{font-size:1.85rem;line-height:1.35;letter-spacing:-.025em;margin-top:0}h3{font-size:1.32rem;line-height:1.4;margin-top:2.4rem}h4{font-size:1.09rem;margin-top:2rem}article{padding:3rem 0;border-bottom:1px solid var(--line);scroll-margin-top:1.5rem}article>.source{font-size:.8rem;color:var(--muted);margin-bottom:1rem}p{margin:1rem 0}li{margin:.35rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#edf2ef;border-radius:4px;padding:.12em .3em;overflow-wrap:anywhere}pre{background:#162d33;color:#edf6ef;border-radius:9px;padding:1.25rem;line-height:1.6;overflow:auto;font-size:.86rem}pre code{padding:0;background:none;border-radius:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.65}th,td{border:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}th{background:var(--soft)}.table-scroll{overflow:auto;margin:1.3rem 0}figure{margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#fff}figcaption{font-size:.85rem;font-weight:650;margin-bottom:1rem;color:var(--accent)}.diagram{overflow:auto;min-height:3rem}.diagram img{display:block;max-width:100%;height:auto;margin:auto}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}summary{cursor:pointer;font-size:.88rem;font-weight:600}details pre{max-height:34rem}.back{font-size:.8rem}footer{padding-top:2rem;color:var(--muted);font-size:.85rem}
+@media(max-width:850px){nav{position:relative;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:1.2rem}nav>ol{columns:2;column-gap:2rem}nav>ol>li{break-inside:avoid}main{margin-left:0;padding:2rem 1.1rem}article{padding:2rem 0}h2{font-size:1.6rem}body{font-size:16px}}
+@media(max-width:520px){nav>ol{columns:1}figure{padding:.65rem;margin-inline:0}th,td{padding:.55rem}pre{padding:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.skip,.back{display:none}main{margin:0;max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap;background:#f0f0f0;color:#111}a{color:inherit}.diagram img{max-height:90vh}details{display:block}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1rem;padding:2rem 0}.card{border:1px solid var(--line);border-radius:10px;padding:1.3rem;background:white}.card h2{font-size:1.3rem;margin:.5rem 0}.card .number{font-weight:750;color:var(--accent)}.pager{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem 0}.home main{margin:auto;max-width:1200px}.home nav{position:static;width:auto;border:0}.source{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body class="">
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<nav aria-label="Mục lục bước 14"><div class="brand">Học database · Bước 14</div><p class="meta">2026-12-02 · nền 11a842f</p><p><a href="../index.html">← Lộ trình</a></p><ol><li><a href="#00-tong-quan">Tổng quan</a></li><li><a href="#01-lane-quan-tri">P2A — Hai lượt mở rộng quản trị</a></li><li><a href="#02-so-nguyen-lieu">S3g — Nguyên liệu và số nhập theo ngày</a></li><li><a href="#03-cham-cong">S3h — Ô chấm công</a></li><li><a href="#04-khoan-cua-nguoi">S3i — Tạm ứng và thưởng lễ</a></li><li><a href="#05-khoan-chi">S3j — Khoản chi nối sổ lượng</a></li></ol><p><a href="notebooklm.md">Nguồn nghe NotebookLM</a></p></nav>
+<main id="noi-dung"><header class="masthead"><div class="eyebrow">Bước 14</div><h1>Quản trị: sổ lượng, người và khoản chi</h1><p>Lane quản trị dùng lại nền dữ liệu thế nào?</p></header>
+<article id="00-tong-quan"><div class="source"><a href="00-tong-quan.md">Mở bài Markdown: Tổng quan</a></div>
+<h2 id="00-tong-quan-muc-1">Bước 14 — Quản trị: sổ lượng, người và khoản chi</h2>
+<h3 id="00-tong-quan-muc-2">Câu hỏi của bước</h3>
+<p>Lane quản trị dùng lại nền dữ liệu thế nào?</p>
+<h3 id="00-tong-quan-muc-3">Vì sao cần</h3>
+<p>Quản trị tiếp tục cách làm theo yêu cầu, lát, mồi và bằng chứng. Các sổ dùng chung person để truy người ghi. Mối nối giữa khoản chi và sổ lượng cần đọc cùng các migration thêm sau.</p>
+<h3 id="00-tong-quan-muc-4">Hình tổng</h3>
+<figure><div class="diagram"><img src="hinh/00-tong-quan.svg" alt="Cái nhìn tổng của bước 14: Quản trị: sổ lượng, người và khoản chi"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">flowchart TB
+    subgraph process[&quot;Lượt đầu quản trị&quot;]
+        requirements[&quot;Yêu cầu P2A-01&quot;] --&gt; slices[&quot;Các lát P2A-02 đến P2A-05&quot;]
+        slices --&gt; seed[&quot;Mồi và đối chiếu&quot;]
+        seed --&gt; gate[&quot;Cổng và rà ranh giới&quot;]
+    end
+    subgraph data[&quot;Phần nối sổ lượng và khoản chi&quot;]
+        category[&quot;expense_category&quot;] --&gt; expense_item[&quot;expense_item&quot;]
+        expense_item --&gt; supply[&quot;supply_item&quot;]
+        supply --&gt; entry[&quot;supply_day_entry&quot;]
+        category --&gt; expense[&quot;expense&quot;]
+        expense_item --&gt;|&quot;Cùng loại&quot;| expense
+        person[&quot;person&quot;] --&gt;|&quot;Người nhập&quot;| entry
+        person --&gt;|&quot;Người ghi&quot;| expense
+    end
+</code></pre></details></figure>
+<p>Đường trên theo quy trình lượt đầu quản trị. Đường dưới lần quan hệ thật giữa khoản con, sổ lượng, khoản chi và người nhập; phần nối này gồm cả bổ sung của lát gộp kho.</p>
+<h3 id="00-tong-quan-muc-5">Ý chính</h3>
+<ul>
+<li>
+<p><a href="#01-lane-quan-tri">P2A — Hai lượt mở rộng quản trị</a>: Mỗi lát quản trị chỉ dựng phần đã đủ đầu vào và dùng lại quy ước, người, vết.</p>
+</li>
+<li>
+<p><a href="#02-so-nguyen-lieu">S3g — Nguyên liệu và số nhập theo ngày</a>: Sổ nguyên liệu nối mỗi con số ngày với danh mục và người nhập.</p>
+</li>
+<li>
+<p><a href="#03-cham-cong">S3h — Ô chấm công</a>: Một dòng chấm công phân biệt người đi làm, người ghi và người hủy.</p>
+</li>
+<li>
+<p><a href="#04-khoan-cua-nguoi">S3i — Tạm ứng và thưởng lễ</a>: Khoản của người giữ người nhận, người ghi và riêng dấu người duyệt cho tạm ứng.</p>
+</li>
+<li>
+<p><a href="#05-khoan-chi">S3j — Khoản chi nối sổ lượng</a>: Khoản con nối danh mục chi với một thứ của sổ lượng theo thiết kế đã có.</p>
+</li>
+</ul>
+<h3 id="00-tong-quan-muc-6">Đọc tiếp</h3>
+<ol>
+<li><a href="#01-lane-quan-tri">P2A — Hai lượt mở rộng quản trị</a></li>
+<li><a href="#02-so-nguyen-lieu">S3g — Nguyên liệu và số nhập theo ngày</a></li>
+<li><a href="#03-cham-cong">S3h — Ô chấm công</a></li>
+<li><a href="#04-khoan-cua-nguoi">S3i — Tạm ứng và thưởng lễ</a></li>
+<li><a href="#05-khoan-chi">S3j — Khoản chi nối sổ lượng</a></li>
+</ol>
+<p><a href="notebooklm.md">Bản nghe NotebookLM</a> · <a href="index.html">Đọc cả bước bằng HTML</a> · <a href="../README.md">Lộ trình</a>.</p>
+<p><a href="../buoc-13-migration-va-nghiem-thu/00-tong-quan.md">Bước trước: Migration và nghiệm thu cả lược đồ</a> · <a href="../buoc-15-quan-tri-cong-viec/00-tong-quan.md">Bước sau: Quản trị: công việc, menu và tài khoản</a>.</p>
+</article>
+<article id="01-lane-quan-tri"><div class="source"><a href="01-lane-quan-tri.md">Mở bài Markdown: P2A — Hai lượt mở rộng quản trị</a></div>
+<h2 id="01-lane-quan-tri-muc-1">P2A — Hai lượt mở rộng quản trị</h2>
+<p>Mỗi lát quản trị chỉ dựng phần đã đủ đầu vào và dùng lại quy ước, người, vết.</p>
+<p><strong>Cần đạt.</strong> Dựng từng lát admin đã đủ đầu vào, dùng lại quy ước và người, không biến
+phần chưa rõ thành cột mặc định có vẻ hợp lý.</p>
+<p><strong>Đầu vào.</strong> <a href="../../../../master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md">Kế hoạch
+admin</a>, yêu cầu pha 1 được
+bổ sung, cùng quy ước và cơ chế người, vết của pha 2.</p>
+<p><strong>Đầu ra.</strong> Các file lược đồ từ <a href="../../../product/2-db/12-luoc-do-nguyen-lieu.md">12 nguyên
+liệu</a>, <a href="../../../product/2-db/13-luoc-do-cham-cong.md">13 chấm
+công</a>, <a href="../../../product/2-db/14-luoc-do-khoan-cua-nguoi.md">14 khoản của
+người</a>, <a href="../../../product/2-db/15-luoc-do-khoan-chi.md">15 khoản
+chi</a>, <a href="../../../product/2-db/16-luoc-do-giao-viec.md">16 giao
+việc</a>, <a href="../../../product/2-db/17-luoc-do-dao-tao.md">17 đào
+tạo</a>, <a href="../../../product/2-db/18-luoc-do-danh-muc-combo.md">18 danh mục và
+combo</a>, tới <a href="../../../product/2-db/19-luoc-do-tai-khoan.md">19 tài
+khoản</a>. Cổng và bộ đối chiếu được mở rộng
+tại hai file chung, không mở một cổng riêng không liên hệ với phần bán hàng.</p>
+<p><strong>Thứ tự.</strong> Lượt đầu P2A-01 làm yêu cầu trước P2A-02 đến P2A-05; P2A-06 làm mồi, P2A-07
+đối chiếu, P2A-08 chấm cổng, P2A-09 rà ranh giới. Lượt hai P2A-10 làm yêu cầu rồi có
+P2A-11 giao việc, P2A-12 đào tạo, P2A-13 danh mục và combo; P2A-14 theo thiết kế tài
+khoản được duyệt riêng. P2A-15 ghép đối chiếu và cổng, P2A-16 rà lại. Cột phụ thuộc
+trong kế hoạch còn chỉ rõ các điều kiện riêng; riêng vế hướng dẫn của P2A-12 cần P2A-11.
+Không lấy số bước làm lời khẳng định tất cả đã chạy nối đuôi nhau.</p>
+<p><strong>Ví dụ thật.</strong> <code>supply_day_entry</code> trỏ <code>person</code>, không dựng một loại người nhập kho
+khác. Test
+<a href="../../../../db/tests/i025_supply_numbers_entered_by_a_person.sql">i025_supply_numbers_entered_by_a_person.sql</a>
+kiểm dấu người; ý nghĩa luật ở <strong>I-025</strong>, xem <a href="../../../../quality/invariants.md">bất
+biến</a>. Hai scenario admin ở
+<a href="../../../../db/scenario/s4_ngay_quan_tri.sql">s4_ngay_quan_tri.sql</a> và
+<a href="../../../../db/scenario/s5_ngay_quan_tri_luot_hai.sql">s5_ngay_quan_tri_luot_hai.sql</a>.</p>
+<p><strong>Nếu làm sai.</strong> Dựng sẵn kỳ lương hoặc công thức chưa có đầu vào sẽ biến một suy đoán
+của người viết schema thành dữ liệu mà pha sau tưởng đã được chốt.</p>
+<h3 id="01-lane-quan-tri-muc-2">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/12-luoc-do-nguyen-lieu.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1470–1511.</p>
+<h3 id="01-lane-quan-tri-muc-3">Tự kiểm và gợi ý</h3>
+<p>Mỗi cột admin của bạn đang trả lời yêu cầu nào? Phần chưa có câu trả lời có thật sự cần chỗ cất ngay hay đang được tự thiết kế hộ?</p>
+<p><strong>Gợi ý trả lời.</strong> Mỗi cột phải trả lời yêu cầu đã có nguồn; không dựng sẵn kỳ lương hay công thức chưa được quyết. Ví dụ phụ thuộc đã có là P2A-12 cần P2A-11 cho vế hướng dẫn gắn việc; không suy thứ tự chỉ từ mã bước.</p>
+</article>
+<article id="02-so-nguyen-lieu"><div class="source"><a href="02-so-nguyen-lieu.md">Mở bài Markdown: S3g — Nguyên liệu và số nhập theo ngày</a></div>
+<h2 id="02-so-nguyen-lieu-muc-1">S3g — Nguyên liệu và số nhập theo ngày</h2>
+<p>Sổ nguyên liệu nối mỗi con số ngày với danh mục và người nhập.</p>
+<h3 id="02-so-nguyen-lieu-muc-2">Cách đọc ví dụ</h3>
+<p>Theo supply_item xuống supply_day_entry để thấy con số của từng ngày, loại số và người
+nhập. Không suy một con số nguyên liệu từ đơn bán. Dấu ngừng ở danh mục là phần thêm
+sau; đọc nó cùng lát gộp kho thay vì chỉ đọc file tạo bảng đầu.</p>
+<figure><div class="diagram"><img src="hinh/01-s3g-so-nguyen-lieu.svg" alt="S3g — Nguyên liệu và số nhập theo ngày"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    supply_item {
+        bigint id PK
+        text name UK
+        text purchase_unit
+        timestamptz created_at
+        numeric reminder_ratio
+        timestamptz deleted_at
+        bigint deleted_by_person_id FK
+    }
+    supply_day_entry {
+        bigint id PK
+        bigint supply_item_id FK
+        date entry_date
+        text kind_code
+        numeric entered_measure
+        bigint person_id FK
+        timestamptz created_at
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person o|..o{ supply_item : &quot;deleted_by_person_id&quot;
+    supply_item ||..o{ supply_day_entry : &quot;supply_item_id&quot;
+    person ||..o{ supply_day_entry : &quot;person_id&quot;
+</code></pre></details></figure>
+<p>Cột dấu ngừng dùng trong hình là bổ sung sau của <a href="../../../product/2-db/30-luoc-do-gop-kho-khoan-chi.md">lát gộp
+kho</a>. Đừng đọc giới hạn lịch sử ở
+file 12 như thể chưa có migration bổ sung.</p>
+<h3 id="02-so-nguyen-lieu-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/30-luoc-do-gop-kho-khoan-chi.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1512–1546.</p>
+<h3 id="02-so-nguyen-lieu-muc-4">Tự kiểm và gợi ý</h3>
+<p>Dấu ngừng dùng trong sơ đồ có từ lát nguyên liệu đầu tiên không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Đó là phần bổ sung của lát gộp kho; cần đọc migration sau cùng.</p>
+</article>
+<article id="03-cham-cong"><div class="source"><a href="03-cham-cong.md">Mở bài Markdown: S3h — Ô chấm công</a></div>
+<h2 id="03-cham-cong-muc-1">S3h — Ô chấm công</h2>
+<p>Một dòng chấm công phân biệt người đi làm, người ghi và người hủy.</p>
+<h3 id="03-cham-cong-muc-2">Cách đọc ví dụ</h3>
+<p>Ba cạnh cùng trỏ person nhưng mang ba nghĩa. worker_person_id là người đi làm; person_id
+là người ghi ô. Khi ô có dấu hủy, cancelled_by_person_id giữ người hủy. Cột work_date
+nói ngày được chấm, còn created_at nói lúc ghi vào máy.</p>
+<figure><div class="diagram"><img src="hinh/02-s3h-cham-cong.svg" alt="S3h — Ô chấm công"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    attendance_day {
+        bigint id PK
+        bigint worker_person_id FK
+        date work_date
+        bigint person_id FK
+        timestamptz created_at
+        timestamptz cancelled_at
+        bigint cancelled_by_person_id FK
+        text cancel_note
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person ||..o{ attendance_day : &quot;worker_person_id&quot;
+    person ||..o{ attendance_day : &quot;person_id&quot;
+    person o|..o{ attendance_day : &quot;cancelled_by_person_id&quot;
+</code></pre></details></figure>
+<h3 id="03-cham-cong-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/13-luoc-do-cham-cong.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1547–1569.</p>
+<h3 id="03-cham-cong-muc-4">Tự kiểm và gợi ý</h3>
+<p>worker_person_id và person_id có cùng vai trò không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Cột đầu chỉ người được chấm công; cột sau chỉ người ghi. cancelled_by_person_id giữ người hủy khi có.</p>
+</article>
+<article id="04-khoan-cua-nguoi"><div class="source"><a href="04-khoan-cua-nguoi.md">Mở bài Markdown: S3i — Tạm ứng và thưởng lễ</a></div>
+<h2 id="04-khoan-cua-nguoi-muc-1">S3i — Tạm ứng và thưởng lễ</h2>
+<p>Khoản của người giữ người nhận, người ghi và riêng dấu người duyệt cho tạm ứng.</p>
+<h3 id="04-khoan-cua-nguoi-muc-2">Cách đọc ví dụ</h3>
+<p>Cả staff_advance và holiday_bonus cùng trỏ về người nhận qua worker_person_id và người
+ghi qua person_id. staff_advance có thêm approver_person_id. Giữ riêng tên vai trò của
+từng cạnh giúp đọc được ai nhận, ai ghi và ai duyệt mà không gộp họ thành một người.</p>
+<figure><div class="diagram"><img src="hinh/03-s3i-khoan-cua-nguoi.svg" alt="S3i — Tạm ứng và thưởng lễ"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    staff_advance {
+        bigint id PK
+        bigint worker_person_id FK
+        bigint amount_vnd
+        date paid_date
+        bigint approver_person_id FK
+        bigint person_id FK
+        timestamptz created_at
+    }
+    holiday_bonus {
+        bigint id PK
+        bigint worker_person_id FK
+        bigint amount_vnd
+        date paid_date
+        bigint person_id FK
+        timestamptz created_at
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person ||..o{ staff_advance : &quot;worker_person_id&quot;
+    person ||..o{ staff_advance : &quot;approver_person_id&quot;
+    person ||..o{ staff_advance : &quot;person_id&quot;
+    person ||..o{ holiday_bonus : &quot;worker_person_id&quot;
+    person ||..o{ holiday_bonus : &quot;person_id&quot;
+</code></pre></details></figure>
+<h3 id="04-khoan-cua-nguoi-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/14-luoc-do-khoan-cua-nguoi.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1570–1601.</p>
+<h3 id="04-khoan-cua-nguoi-muc-4">Tự kiểm và gợi ý</h3>
+<p>Bảng nào trong hình có approver_person_id?</p>
+<p><strong>Gợi ý trả lời.</strong> staff_advance có người duyệt; holiday_bonus trong hình giữ người nhận và người ghi.</p>
+</article>
+<article id="05-khoan-chi"><div class="source"><a href="05-khoan-chi.md">Mở bài Markdown: S3j — Khoản chi nối sổ lượng</a></div>
+<h2 id="05-khoan-chi-muc-1">S3j — Khoản chi nối sổ lượng</h2>
+<p>Khoản con nối danh mục chi với một thứ của sổ lượng theo thiết kế đã có.</p>
+<h3 id="05-khoan-chi-muc-2">Cách đọc ví dụ</h3>
+<p>expense_category gom khoản chi và các khoản con expense_item. Khoản chi có thể trỏ khoản
+con bằng cặp id khoản con và id loại. Khi nối sổ lượng, expense_item còn trỏ
+supply_item; cờ tracks_supply được giữ cùng loại. Tên và dấu ngừng cần trigger kiểm
+hoãn, nên hình ER không diễn hết việc phải ghi trong giao dịch.</p>
+<figure><div class="diagram"><img src="hinh/04-s3j-khoan-chi.svg" alt="S3j — Khoản chi nối sổ lượng"></div><details><summary>Mã nguồn Mermaid</summary><pre><code class="language-mermaid">erDiagram
+    expense_category {
+        bigint id PK
+        text name UK
+        boolean paid_from_till
+        timestamptz created_at
+        timestamptz deleted_at
+        bigint deleted_by_person_id FK
+        boolean tracks_supply
+    }
+    expense_item {
+        bigint id PK
+        bigint expense_category_id FK
+        text name
+        timestamptz created_at
+        timestamptz deleted_at
+        bigint deleted_by_person_id FK
+        boolean tracks_supply FK
+        bigint supply_item_id FK, UK
+    }
+    expense {
+        bigint id PK
+        bigint expense_category_id FK
+        bigint amount_vnd
+        date paid_date
+        bigint person_id FK
+        timestamptz created_at
+        bigint expense_item_id FK
+        timestamptz deleted_at
+        bigint deleted_by_person_id FK
+        date received_date
+    }
+    supply_item {
+        bigint id PK
+        text name UK
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    person o|..o{ expense_category : &quot;deleted_by_person_id&quot;
+    expense_category ||..o{ expense : &quot;expense_category_id&quot;
+    person ||..o{ expense : &quot;person_id&quot;
+    person o|..o{ expense : &quot;deleted_by_person_id&quot;
+    expense_item o|..o{ expense : &quot;expense_item_id và expense_category_id&quot;
+    expense_category ||..o{ expense_item : &quot;expense_category_id&quot;
+    person o|..o{ expense_item : &quot;deleted_by_person_id&quot;
+    expense_category ||..o{ expense_item : &quot;expense_category_id và tracks_supply&quot;
+    supply_item o|..o| expense_item : &quot;supply_item_id&quot;
+</code></pre></details></figure>
+<p><code>expense_item</code> là phần thêm sau lượt dựng hai bảng khoản chi đầu tiên. Liên kết tới
+<code>supply_item</code>, cờ <code>tracks_supply</code> và <code>received_date</code> có nguồn tại <a href="../../../../db/migrations/20261122120000_gop_kho_khoan_chi.up.sql">migration gộp
+kho</a>. Các trigger kiểm
+hoãn tên và dấu ngừng cần được đọc cùng ER, không thể hiện hết bằng một đường nối. Luật
+ở <strong>I-025</strong>, <strong>I-026</strong>, <strong>I-029</strong> và <strong>ADR-147</strong>, xem <a href="../../../../quality/invariants.md">bất
+biến</a> và <a href="../../../decisions.md">quyết định</a>.</p>
+<h3 id="05-khoan-chi-muc-3">Nguồn để đối chiếu</h3>
+<p><a href="../../../product/2-db/30-luoc-do-gop-kho-khoan-chi.md">Owner của ý này</a>. Tên bảng, cột và ràng buộc theo <a href="../../../../db/migrations/">migration</a>.</p>
+<p>Phần gốc: <a href="../cac-buoc-thiet-ke-db.md">cac-buoc-thiet-ke-db.md</a>, dòng 1602–1662.</p>
+<h3 id="05-khoan-chi-muc-4">Tự kiểm và gợi ý</h3>
+<p>Một đường ER có diễn hết điều kiện đồng bộ tên và dấu ngừng không?</p>
+<p><strong>Gợi ý trả lời.</strong> Không. Phải đọc khóa ghép và các constraint trigger hoãn trong migration gộp kho.</p>
+</article>
+<div class="pager"><a href="../index.html">Về lộ trình</a><a href="../buoc-13-migration-va-nghiem-thu/index.html">← Bước 13: Migration và nghiệm thu cả lược đồ</a><a href="../buoc-15-quan-tri-cong-viec/index.html">Bước 15: Quản trị: công việc, menu và tài khoản →</a></div><footer>Bộ bài không sở hữu fact; lệch thì owner thắng. Ảnh SVG và PNG được vẽ từ nguồn Mermaid trong thư mục hinh bằng Mermaid 11.4.1.</footer></main>
+</body>
+</html>

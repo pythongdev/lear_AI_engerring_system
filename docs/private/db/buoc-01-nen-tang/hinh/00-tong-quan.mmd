@@ -1,0 +1,5 @@
+flowchart LR
+    order["sales_order<br/>Khách gọi gì?"] --> line["order_line<br/>Từng dòng món"]
+    order --> job["station_job<br/>Bếp cần làm gì?"]
+    order -->|"Hóa đơn của đơn độc lập"| bill["bill<br/>Phần tiền của lần chốt"]
+    bill --> refund["refund<br/>Lần hoàn có dữ liệu riêng"]

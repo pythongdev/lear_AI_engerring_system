@@ -1,0 +1,91 @@
+erDiagram
+    menu_item {
+        bigint id PK
+        text name UK
+        timestamptz discontinued_at
+        timestamptz created_at
+        text image_code
+    }
+    menu_component {
+        bigint id PK
+        text name UK
+        bigint base_price_vnd
+        boolean takes_filling
+        timestamptz created_at
+    }
+    menu_item_component {
+        bigint id PK
+        bigint menu_item_id FK
+        bigint menu_component_id FK
+        integer quantity
+        timestamptz created_at
+    }
+    option_group {
+        bigint id PK
+        text name UK
+        timestamptz created_at
+    }
+    menu_option {
+        bigint id PK
+        bigint option_group_id FK
+        text name
+        bigint surcharge_vnd
+        timestamptz created_at
+        boolean is_default
+        timestamptz hidden_at
+        bigint hidden_by_person_id FK
+    }
+    menu_item_option_group {
+        bigint id PK
+        bigint menu_item_id FK
+        bigint option_group_id FK
+        timestamptz created_at
+    }
+    option_group_prerequisite {
+        bigint id PK
+        bigint option_group_id FK
+        bigint menu_option_id FK
+        timestamptz created_at
+    }
+    order_line_component {
+        bigint id PK
+        bigint order_line_id FK
+        integer position
+        integer line_component_count FK
+        integer previous_position FK
+        bigint menu_component_id FK
+        text component_name
+        integer quantity
+        boolean takes_filling
+        bigint base_price_vnd
+        timestamptz created_at
+    }
+    order_line_option {
+        bigint id PK
+        bigint order_line_id FK
+        bigint menu_option_id FK
+        text option_group_name
+        text option_name
+        bigint surcharge_vnd
+        timestamptz created_at
+    }
+    order_line {
+        bigint id PK, FK
+    }
+    person {
+        bigint id PK
+        text display_name
+    }
+    menu_item ||..o{ menu_item_component : "menu_item_id"
+    menu_component ||..o{ menu_item_component : "menu_component_id"
+    option_group ||..o{ menu_option : "option_group_id"
+    person o|..o{ menu_option : "hidden_by_person_id"
+    menu_item ||..o{ menu_item_option_group : "menu_item_id"
+    option_group ||..o{ menu_item_option_group : "option_group_id"
+    option_group ||..o{ option_group_prerequisite : "option_group_id"
+    menu_option ||..o{ option_group_prerequisite : "menu_option_id"
+    order_line ||..o{ order_line_component : "order_line_id và line_component_count"
+    menu_component ||..o{ order_line_component : "menu_component_id"
+    order_line_component o|..o{ order_line_component : "order_line_id và previous_position"
+    order_line ||..o{ order_line_option : "order_line_id"
+    menu_option ||..o{ order_line_option : "menu_option_id"

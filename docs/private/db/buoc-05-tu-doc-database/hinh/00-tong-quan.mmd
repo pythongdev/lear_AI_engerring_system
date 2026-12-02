@@ -1,0 +1,8 @@
+flowchart TB
+    setup["make setup"] --> psql["make psql"]
+    psql --> read["Đọc cấu trúc và bản chụp trên đơn"]
+    read --> migration["Đọc migration và test liên quan"]
+    migration --> tests["db-check<br/>Database kiểm riêng"]
+    migration --> reconcile["reconcile<br/>Database làm việc"]
+    tests --> ready["Lần cửa ghi, giao dịch, người và test<br/>trước lần sửa đầu"]
+    reconcile --> ready

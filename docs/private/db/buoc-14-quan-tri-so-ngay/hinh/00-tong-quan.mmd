@@ -1,0 +1,15 @@
+flowchart TB
+    subgraph process["Lượt đầu quản trị"]
+        requirements["Yêu cầu P2A-01"] --> slices["Các lát P2A-02 đến P2A-05"]
+        slices --> seed["Mồi và đối chiếu"]
+        seed --> gate["Cổng và rà ranh giới"]
+    end
+    subgraph data["Phần nối sổ lượng và khoản chi"]
+        category["expense_category"] --> expense_item["expense_item"]
+        expense_item --> supply["supply_item"]
+        supply --> entry["supply_day_entry"]
+        category --> expense["expense"]
+        expense_item -->|"Cùng loại"| expense
+        person["person"] -->|"Người nhập"| entry
+        person -->|"Người ghi"| expense
+    end
