@@ -1,7 +1,7 @@
 <a id="top"></a>
 # Sổ mô tả — backend admin (`P3A-01`…`P3A-11`)
 
-Thứ tự, mức và cổng: [`master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md`](../master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md).
+Thứ tự, mức và cổng: [`master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md`](../../master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md).
 Trạng thái: `work/backlog.md`. Mỗi entry giữ mô tả dài; *Nhận việc* điền khi bước được nhận. Viết 2026-10-14 (T-191,
 Claude Code) — **ADR-110**.
 

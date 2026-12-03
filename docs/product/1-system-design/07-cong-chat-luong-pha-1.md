@@ -23,7 +23,7 @@ sáu mục pha 1 do P1-02 → P1-10 sinh ra — [`01-ranh-gioi-he-thong.md`](01-
 >
 > **Nó không sở hữu một cơ chế nào.** Cột *Cơ chế pha 1 giữ nó* **trỏ** về mục đã viết ra cơ chế
 > ấy. Gặp chỗ không trỏ được, lượt này **ghi** một `F-XXX` — nó **không** thiết kế bù, và đó là
-> ràng buộc cứng của bước này (`work/backlog_SD.md` → P1-11).
+> ràng buộc cứng của bước này (`work/backlog_done/backlog_SD.md` → P1-11).
 >
 > **Nó không sở hữu mười ô cổng.** Lời của mười ô là của kế hoạch pha 1 §9; §7 dưới đây chép
 > **nguyên văn** hình dạng ấy và thêm **bằng chứng** — cùng cách
@@ -244,7 +244,7 @@ kỳ vọng*.
 > §1 giữ nguyên biên bản.
 
 Ba chỗ dưới đây là **phát hiện của lượt này**. Không chỗ nào được lấp ở đây: lượt này **ghi**, và
-việc thiết kế bù thuộc bước hoặc phiên nhận `F-XXX` tương ứng (`work/backlog_SD.md` → P1-11, mục
+việc thiết kế bù thuộc bước hoặc phiên nhận `F-XXX` tương ứng (`work/backlog_done/backlog_SD.md` → P1-11, mục
 *Nói một câu, việc phải làm là gì*).
 
 | Mã | Chỗ hụt | Lộ ra ở bước nào | Nó đắt ở chỗ nào |
@@ -534,7 +534,7 @@ Ai đọc cổng này thì đọc kèm câu đó.
 **Cố ý không nói:**
 
 - **Cách lấp ba chỗ hụt ở §6.** Lượt này ghi `F-036` · `F-037` · `F-038` và dừng; thiết kế bù ngay
-  trong lượt diễn là làm mất chính phép nghiệm thu (`work/backlog_SD.md` → P1-11).
+  trong lượt diễn là làm mất chính phép nghiệm thu (`work/backlog_done/backlog_SD.md` → P1-11).
 - **Một lời nào của ba scenario.** Chúng là **đầu vào**, và sửa đầu vào để nó đi qua được thiết kế
   là chạy phép thử ngược.
 - **Ai nói câu *"được, sang pha 2"***. Mười ô ở §7 nói **cổng đạt tới đâu**; ký là quyền của **chủ

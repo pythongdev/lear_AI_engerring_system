@@ -2,7 +2,7 @@
 
 > **File này là KẾ HOẠCH, không sở hữu sự thật nào.** Nó giữ *thứ tự · mức · đầu ra kiểm chứng được* của các
 > bước `P3A-XX`. Dữ kiện quán ở `master_plan/shop-facts.md` §8; trạng thái từng bước ở `work/backlog.md`; mô tả dài
-> ở `work/backlog_AD_BE.md`; hợp đồng thật ở `docs/product/3-be/openapi.yaml`; lược đồ ở `db/migrations/`
+> ở `work/backlog_done/backlog_AD_BE.md`; hợp đồng thật ở `docs/product/3-be/openapi.yaml`; lược đồ ở `db/migrations/`
 > (`CLAUDE.md` §2).
 >
 > Viết **2026-10-14** (T-191) theo lời chủ repo cùng ngày: *"mở một task lập kế hoạch backend admin rồi làm các
@@ -14,7 +14,7 @@
 
 ## 1. Câu hỏi kế hoạch này trả lời — một dòng
 
-Mỗi trang admin `P4A-01`…`P4A-11` (`work/backlog_FE_AD.md`) cần **những cửa nào** ở backend, cửa ấy đứng trên lát
+Mỗi trang admin `P4A-01`…`P4A-11` (`work/backlog_done/backlog_FE_AD.md`) cần **những cửa nào** ở backend, cửa ấy đứng trên lát
 lược đồ nào đã dựng, và làm theo thứ tự nào để trang nào cũng có cửa trước khi pha 4 dựng nó.
 
 ## 2. Trang → cửa → lát lược đồ — đo 2026-10-14
@@ -34,7 +34,7 @@ lược đồ nào đã dựng, và làm theo thứ tự nào để trang nào c
 | `P4A-03` tổng kết | doanh thu theo ngày bán · món bán chạy · cảnh báo sắp hết · số đếm theo người — **có cửa 2026-10-19**: `GET /sale-days/{sale_date}/summary` | mọi lát + `P3A-08` | `P3A-10` |
 
 **Lát đã dựng mà chưa trang nào cần:** chấm công (`P2A-03`), tạm ứng và thưởng (`P2A-04`). Không bước nào ở đây
-cho chúng — trang của chúng là việc của sổ FE admin, không phải câu hỏi chủ quán (`work/backlog_FE_AD.md`).
+cho chúng — trang của chúng là việc của sổ FE admin, không phải câu hỏi chủ quán (`work/backlog_done/backlog_FE_AD.md`).
 
 ## 3. Ranh giới — kế hoạch này KHÔNG làm gì
 
@@ -71,4 +71,4 @@ chạy gate, rồi bước sau mới dựng worktree.
 1. Test viết trước, đỏ trước code, qua PostgreSQL thật (`scripts/be-check.sh`); tên test mang mã mệnh đề (QC-17).
 2. Gate 1f: mỗi cửa ghi đúng một ô; Gate 1g: mỗi cửa một dòng ma trận, một `authz.Door`, hợp đồng tăng phiên bản phụ.
 3. Mỗi cửa có ở hợp đồng thì dòng của trang ở §2 thêm tên đường — trang `P4A-XX` mở được khi đủ ba điều của
-   `work/backlog_FE_AD.md` *Chung cho cả mười một bước*.
+   `work/backlog_done/backlog_FE_AD.md` *Chung cho cả mười một bước*.

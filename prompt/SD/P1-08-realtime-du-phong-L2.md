@@ -1,7 +1,7 @@
 # P1-08 — Realtime, đường kéo dự phòng, và bốn ràng buộc ẩn có dấu hiệu đo được (L2) · pha 1, bước 8/14
 
 > Bước **8/14** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-08**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-08**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** P1-02 — **đã xong 2026-09-04**
 > (`docs/product/1-system-design/01-ranh-gioi-he-thong.md`).
 > **Không chờ câu hỏi nghiệp vụ nào đang mở** — `U-035`, câu duy nhất từng chặn bước này, đã đóng
@@ -56,7 +56,7 @@ lại từng cái · hệ thống dựa vào cái gì để nói *quán đang m�
 - `docs/product/99-unknowns.md` — **một** gạch đầu dòng mới trong vùng đang mở, nếu bước này mở ra
   một câu hỏi cho chủ quán
 - `work/findings.md` — **chỉ** khối đóng nốt **F-027**
-- `work/backlog.md` (dòng trạng thái P1-08 + entry) · `work/backlog_SD.md` (dòng *Xong ngày…* +
+- `work/backlog.md` (dòng trạng thái P1-08 + entry) · `work/backlog_done/backlog_SD.md` (dòng *Xong ngày…* +
   dòng *Prompt* + ô Mục lục) · `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §8 ·
   `prompt/SD/README.md` (hàng P1-08) · `work/scope.txt` (**thêm** khối của mình)
 

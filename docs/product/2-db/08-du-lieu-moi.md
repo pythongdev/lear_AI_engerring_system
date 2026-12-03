@@ -99,7 +99,7 @@ Các lựa chọn ban đầu ngày 2026-09-28; bổ sung ngày 2026-10-01.
 
 `./scripts/db-check.sh`, 2026-09-28, trên database rỗng dựng từ số 0: dựng xong mọi bảng ở §1 (số dòng từng bảng in
 ở output), mỗi bàn đúng một mã hiện hành; rồi **mọi** ca của §4.8 khớp từng đồng — ca 11 ra *từ chối*, ca 13 ra một dòng 0đ vẫn có
-mặt. Output nguyên văn dán ở `work/backlog_DB.md` → `P2-10` *Bàn giao*.
+mặt. Output nguyên văn dán ở `work/backlog_done/backlog_DB.md` → `P2-10` *Bàn giao*.
 
 Bổ sung `P2A-06` (2026-10-01): bước 4 đối chiếu `perl db/seed/seed.pl --supply-names`
 với tên trong database bằng `comm -3` trên hai danh sách đã `sort`; rỗng mới PASS,
@@ -135,7 +135,7 @@ thử; mặc định luôn là owner):
 | Chỗ trống | Hôm nay đứng thế nào | Ai gỡ |
 |---|---|---|
 | **Người** — bốn vai, chủ quán (`shop-facts.md` §3) | **dựng 2026-09-28 (`P2-08`)**: một người cho mỗi dòng bảng *Vai* của §3, đọc lúc chạy, cộng chủ quán (`is_owner`); tên hiển thị là **tên vai** — quán chưa khai tên ai. Chủ quán là người thao tác lúc cấp mã QR (U-062). *Ai đứng trạm nào* không mồi: chỉ quầy có mốc đổi, và POS khai lúc bán thật | `P2-08` — xong; tên người thật là việc của quán |
-| **Đơn vị mua của các tên chỉ có ở danh sách 2026-09-06** | để trống (`NULL`); câu hỏi ở `work/admin-questions.md` B12. Lời chủ quán 2026-09-30 cho các tên ấy còn là **bản nháp ở B12, chưa về owner** nên bộ dựng không đọc; về bảng *Hàng mua vào* của §8.4 thì lần dựng sau tự mang đơn vị | chủ quán qua owner §8.4 |
+| **Đơn vị mua của các tên chỉ có ở danh sách 2026-09-06** | để trống (`NULL`); câu hỏi ở `work/backlog_done/admin-questions.md` B12. Lời chủ quán 2026-09-30 cho các tên ấy còn là **bản nháp ở B12, chưa về owner** nên bộ dựng không đọc; về bảng *Hàng mua vào* của §8.4 thì lần dựng sau tự mang đơn vị | chủ quán qua owner §8.4 |
 | **Số chỗ ngồi của bàn** (§1) | không cột nào cất; dữ liệu mồi không dựng | — cần thì một migration mới |
 | **Giá giò bán rời** (`S-9`, §7.2) | đã được chủ repo xác nhận 2026-10-23; không còn ô ⚠. Bộ dựng tiếp tục đọc giá từ owner | đã có lời |
 | **Bắt buộc chọn một nhân** (§4.4 · §4.6 luật 7) | không cất (`03-luoc-do-menu-gia.md` §5); cửa của `P3-06` giữ. **Mặc định Thịt · Thường** (luật 8) **dựng từ 2026-10-11** — xem §3 bổ sung `T-169` | `P3-06` · `T-169` |

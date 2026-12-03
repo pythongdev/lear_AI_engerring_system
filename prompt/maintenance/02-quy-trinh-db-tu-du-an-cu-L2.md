@@ -16,7 +16,7 @@
   phải fact (`CLAUDE.md` §2, hàng *Proposals*). Ba chỗ dưới đây được rút ra từ những file đó.
 - **Kế hoạch pha 2:** `master_plan/DB_master_plan_banh_cuon_ba_thanh.md` §5 (bản đồ file, ba hàng
   §2 đổi ở ba bước), §6 (bảng mười bốn bước), §8 (chỗ suy ra), §9 (cổng).
-- **Hồ sơ thực thi:** `work/backlog_DB.md`, gồm các entry P2-03, P2-04…P2-08, P2-09, P2-11, P2-12.
+- **Hồ sơ thực thi:** `work/backlog_done/backlog_DB.md`, gồm các entry P2-03, P2-04…P2-08, P2-09, P2-11, P2-12.
   Trạng thái chỉ nằm ở `work/backlog.md` (**ADR-051**).
 - **Quyết định đang đứng:** **ADR-035** (ranh giới sở hữu theo pha), **ADR-039** (quy ước code sinh
   ở pha 2), **ADR-049** (hình dạng kế hoạch), **ADR-050** (năm tầng dịch sang pha 2), **ADR-051**.
@@ -55,7 +55,7 @@ nhau. Mỗi quy ước dữ liệu của P2-03 phải kèm một phép kiểm ch
   gì và cái gì chứng minh nó còn đúng*), cộng một dòng ở bảng tổng hợp đầu file
 - `master_plan/DB_master_plan_banh_cuon_ba_thanh.md`: §6 (cột *Cần xong trước*, cột *Đầu ra kiểm
   chứng được* của P2-03), §5 (bảng ba hàng §2), §8 (xoá chỗ suy ra nào ADR này đã chốt)
-- `work/backlog_DB.md`: các dòng *Phụ thuộc*, *Cách hoàn thành* và *Bẫy* của P2-03, P2-04…P2-08,
+- `work/backlog_done/backlog_DB.md`: các dòng *Phụ thuộc*, *Cách hoàn thành* và *Bẫy* của P2-03, P2-04…P2-08,
   P2-09, P2-11, P2-12. **Không** điền khối *Nhận việc* (**ADR-051**: chỉ điền khi mọi bước ở *Cần
   xong trước* đã `Done`)
 - `work/backlog.md`: dòng task T-XXX, và dòng *Ready* của P2-03 nếu mô tả ngắn của nó đổi
@@ -73,7 +73,7 @@ Dòng chép vào `work/scope.txt` (thêm khối của mình, đừng ghi đè kh
 ```text
 docs/decisions.md
 master_plan/DB_master_plan_banh_cuon_ba_thanh.md
-work/backlog_DB.md
+work/backlog_done/backlog_DB.md
 work/backlog.md
 ```
 
@@ -112,7 +112,7 @@ work/backlog.md
   chấm việc này).
 - Kế hoạch §6: không lát nào trong P2-04…P2-08 còn có thể bắt đầu trước khi DBMS được chốt. Đọc cột
   *Cần xong trước* là thấy.
-- Entry P2-04…P2-08 trong `work/backlog_DB.md` có dòng *Phụ thuộc* khớp từng chữ với kế hoạch §6.
+- Entry P2-04…P2-08 trong `work/backlog_done/backlog_DB.md` có dòng *Phụ thuộc* khớp từng chữ với kế hoạch §6.
 - Kế hoạch §6, cột *Đầu ra kiểm chứng được* của P2-03, cùng bước 4 và 7 của entry P2-03, đòi **mỗi
   quy ước một phép kiểm chạy được** (một câu truy vấn hoặc một lệnh), và nói phép kiểm ấy được gom
   vào bộ của P2-11.
@@ -129,9 +129,9 @@ work/backlog.md
 
 ```bash
 git diff --stat
-git diff master_plan/DB_master_plan_banh_cuon_ba_thanh.md work/backlog_DB.md | grep -n 'Cần xong trước'
+git diff master_plan/DB_master_plan_banh_cuon_ba_thanh.md work/backlog_done/backlog_DB.md | grep -n 'Cần xong trước'
 grep -n 'P2-04\|P2-05\|P2-06\|P2-07\|P2-08' master_plan/DB_master_plan_banh_cuon_ba_thanh.md | head -20
-git diff -U0 master_plan/ work/backlog_DB.md | grep -nE '^\+.*\b(orders|order_items|table_sessions|payments|products|qr_token|open_key)\b'
+git diff -U0 master_plan/ work/backlog_done/backlog_DB.md | grep -nE '^\+.*\b(orders|order_items|table_sessions|payments|products|qr_token|open_key)\b'
 ./scripts/gate.sh
 ```
 

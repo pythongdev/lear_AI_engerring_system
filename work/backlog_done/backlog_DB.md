@@ -4,7 +4,7 @@
 Mô tả dài của mười bốn bước `P2-01`…`P2-14`. Dựng 2026-09-20 (T-081) theo yêu cầu chủ repo trong
 phiên: **"hãy làm backlog_db.md"**. Quyết định vì sao pha 2 có sổ riêng: `docs/decisions.md`
 **ADR-036** luật 1 (một dãy mã riêng `P2-XX`, một chuỗi việc đọc liền nhau) và **ADR-049**; hình
-dạng của file này chép của `work/backlog_SD.md` (**ADR-034**), sổ mô tả pha 1.
+dạng của file này chép của `work/backlog_done/backlog_SD.md` (**ADR-034**), sổ mô tả pha 1.
 
 > **File này giữ MÔ TẢ, không giữ TRẠNG THÁI.** Bước nào đang *Ready*, *In Progress* hay *Done*
 > đọc ở `work/backlog.md` — đó là file `scripts/brief.sh` đọc và đẩy vào mọi phiên mới
@@ -12,7 +12,7 @@ dạng của file này chép của `work/backlog_SD.md` (**ADR-034**), sổ mô 
 > thấy**.
 >
 > **Nó cũng không giữ thứ tự, mức, hay đầu ra kiểm chứng được của từng bước** — ba thứ đó ở
-> [`master_plan/DB_master_plan_banh_cuon_ba_thanh.md`](../master_plan/DB_master_plan_banh_cuon_ba_thanh.md) §6.
+> [`master_plan/DB_master_plan_banh_cuon_ba_thanh.md`](../../master_plan/DB_master_plan_banh_cuon_ba_thanh.md) §6.
 > Chép về đây là tạo bản thứ hai, và bản thứ hai luôn trôi (`work/findings.md` **F-001**).
 >
 > **Nó tuyệt đối không giữ một dòng lược đồ nào.** Không tên bảng, không tên cột, không khoá
@@ -23,8 +23,8 @@ dạng của file này chép của `work/backlog_SD.md` (**ADR-034**), sổ mô 
 
 | Câu hỏi | Đọc ở |
 |---|---|
-| Pha 2 còn nợ gì · thứ tự · mức · đầu ra kiểm chứng được · cổng sang pha 3 | [`master_plan/DB_master_plan_banh_cuon_ba_thanh.md`](../master_plan/DB_master_plan_banh_cuon_ba_thanh.md) |
-| Bước nào **đang** chạy, xong chưa | [`work/backlog.md`](backlog.md) → *Ready* · *In Progress* · *Done* |
+| Pha 2 còn nợ gì · thứ tự · mức · đầu ra kiểm chứng được · cổng sang pha 3 | [`master_plan/DB_master_plan_banh_cuon_ba_thanh.md`](../../master_plan/DB_master_plan_banh_cuon_ba_thanh.md) |
+| Bước nào **đang** chạy, xong chưa | [`work/backlog.md`](../backlog.md) → *Ready* · *In Progress* · *Done* |
 | **Vì sao** có bước này, hỏng thì mất gì, chạy mười bước thế nào, **xong là thế nào** (Nghiệm thu · Kiểm chứng) | **file này** |
 | Sự thật nghiệp vụ, invariant, quyết định, lược đồ | owner ở `CLAUDE.md` §2 — không file nào ở trên |
 
@@ -96,9 +96,9 @@ số trong câu này (`work/findings.md` **F-003**). Bảng sống ở kế ho�
 — đúng cách `P1-04` xử `I-014` và `P1-07` xử `S-5`. Cái **không** được làm là lấp chỗ trống bằng
 một mặc định rồi chạy tiếp: một lược đồ tự chọn *"bấm theo bàn"* là một lược đồ đã thay chủ quán
 trả lời một câu **chưa ai hỏi**, và cái sai ấy chỉ lộ ra lúc quán dùng thật
-([`04-yeu-cau-du-lieu.md`](../docs/product/1-system-design/04-yeu-cau-du-lieu.md) §6).
+([`04-yeu-cau-du-lieu.md`](../../docs/product/1-system-design/04-yeu-cau-du-lieu.md) §6).
 
-⚠️ **`U-054` không chặn bước nào ở đây.** Nó là câu của lane **admin** (`work/backlog_AD.md`) —
+⚠️ **`U-054` không chặn bước nào ở đây.** Nó là câu của lane **admin** (`work/backlog_done/backlog_AD.md`) —
 hai con số *tổng* của vế nguyên liệu cộng dồn từ mốc nào. Lane admin chạy **song song** pha 2 ở
 nghĩa **thu luật**, không ở nghĩa thi công (`work/backlog.md` → *Thứ tự làm giữa lane admin và các
 pha*, chủ quán chốt 2026-09-20).
@@ -113,7 +113,7 @@ lane pointer **không cổng nào đọc** (**F-007**).
 <a id="p2-01"></a>
 ### P2-01 — Pha 1 viết *"phải do cơ sở dữ liệu giữ"* hai mươi mốt lần, và không chỗ nào nói câu ấy dịch sang pha 2 thành cái gì
 
-**Prompt:** [`prompt/DB/P2-01-ranh-gioi-tu-vung-pha-2-L2.md`](../prompt/DB/P2-01-ranh-gioi-tu-vung-pha-2-L2.md)
+**Prompt:** [`prompt/DB/P2-01-ranh-gioi-tu-vung-pha-2-L2.md`](../../prompt/DB/P2-01-ranh-gioi-tu-vung-pha-2-L2.md)
 (viết 2026-09-22 lúc nhận việc, sáu khối theo `docs/prompt-guideline.md`) ·
 **L2** · bước 1/14 (kế hoạch §6) · **không bị bước nào chặn** — bước duy nhất như vậy của pha 2 ·
 **mở khoá** cả mười ba bước còn lại (§6: `P2-02` và `P2-03` ghi thẳng *Cần xong trước: P2-01*, và
@@ -151,15 +151,15 @@ bình luận rồi coi là đã giữ. **ADR-035** (2026-09-04) đã chốt *ai 
   thanh toán*) tụt tầng ⇒ hai hoá đơn trên một bàn, một trong hai không ai thu.
 
 **Cách hoàn thành — đủ mười bước, 1 tới 10.**
-Luật chung ở [`work/backlog.md` → *Vòng chạy một task L1*](backlog.md#vong-chay); dưới đây là việc
+Luật chung ở [`work/backlog.md` → *Vòng chạy một task L1*](../backlog.md#vong-chay); dưới đây là việc
 riêng của bước này.
 
 1. Đọc kế hoạch §3 (ba câu không được viết), §7 (bảng năm tầng và ba luật), và
-   [`03-bao-ve-invariant.md`](../docs/product/1-system-design/03-bao-ve-invariant.md) §1–§4 — đọc
+   [`03-bao-ve-invariant.md`](../../docs/product/1-system-design/03-bao-ve-invariant.md) §1–§4 — đọc
    **danh sách mã**, đừng đọc một con số đếm (**F-026** · **F-018**). Đọc luôn **ADR-035** và
    **ADR-039**.
 2. Khai `work/scope.txt`: khối `P2-01` — `docs/decisions.md`, `work/backlog.md`,
-   `work/backlog_DB.md`, `prompt/DB/`. **Thêm** khối, không ghi đè khối của phiên khác (**F-010** ·
+   `work/backlog_done/backlog_DB.md`, `prompt/DB/`. **Thêm** khối, không ghi đè khối của phiên khác (**F-010** ·
    **F-014**).
 3. Chuyển dòng `P2-01` từ *Ready* sang *In Progress* ở `work/backlog.md`.
 4. Viết prompt `prompt/DB/P2-01-…-L2.md` theo `docs/prompt-guideline.md` (sáu khối), và **cùng lượt
@@ -209,7 +209,7 @@ pointer viết *"kế hoạch §7"* vẫn đọc được; số hiệu ba luật
 <a id="p2-02"></a>
 ### P2-02 — Cổng duy nhất biết chặn một pha viết hộ pha sau chỉ đọc thư mục pha 1, và bộ mẫu SQL của nó sẽ đỏ với đúng thứ pha 2 phải viết
 
-**Prompt:** [`prompt/DB/P2-02-gate-1d-vung-pha-2-L2.md`](../prompt/DB/P2-02-gate-1d-vung-pha-2-L2.md)
+**Prompt:** [`prompt/DB/P2-02-gate-1d-vung-pha-2-L2.md`](../../prompt/DB/P2-02-gate-1d-vung-pha-2-L2.md)
 (viết 2026-09-24 lúc nhận việc) · **L2** · bước 2/14 (kế hoạch §6) · **cần xong trước:** `P2-01`,
 **đã xong 2026-09-22** · **không** chặn bước nào, nhưng mọi bước viết file pha 2 chạy **mù** cho
 tới khi nó xong · chạy song song được với cả dãy
@@ -246,7 +246,7 @@ và người đứng đọc; lần này pha 2 có mười một file và `P2-14`
    mở đầu), `scripts/check-phase-boundary.test.sh`, `scripts/check-phase-boundary.ignore`, và ADR
    của `P2-01`.
 2. Khai `work/scope.txt`: khối `P2-02` — `scripts/check-phase-boundary.sh`, file test của nó,
-   `work/backlog.md`, `work/backlog_DB.md`, `prompt/DB/`.
+   `work/backlog.md`, `work/backlog_done/backlog_DB.md`, `prompt/DB/`.
 3. Chuyển `P2-02` sang *In Progress*.
 4. Thêm vùng `docs/product/2-db/` với bộ mẫu **riêng**: đỏ với HTTP verb + `/api/`, với JSX-looking
    tag, với hình dạng route; **im lặng** với từ khoá SQL. Giữ nguyên hành vi vùng pha 1.
@@ -312,7 +312,7 @@ Kế hoạch §6 cho phép `P2-04`…`P2-08` chạy **song song** sau bước n�
 khi năm lát dùng chung một từ vựng: `I-014` (*doanh thu một ngày cộng từ đủ hai nguồn*) và `I-021`
 (*két cuối ngày trừ tiền đầu két*) là **phép cộng ngang qua nhiều lát**, và một phép cộng không
 chạy nổi nếu lát tiền cất một kiểu còn lát sản xuất cất kiểu khác.
-[`02-thoi-gian-ngay-ban.md`](../docs/product/1-system-design/02-thoi-gian-ngay-ban.md) §5 giao
+[`02-thoi-gian-ngay-ban.md`](../../docs/product/1-system-design/02-thoi-gian-ngay-ban.md) §5 giao
 thẳng cho pha 2 đúng một câu: *cất mốc **thế nào**, kiểu gì — mục này cố ý không nói*. Đây là chỗ
 trả lời nó.
 
@@ -328,12 +328,12 @@ trả lời nó.
 
 **Cách hoàn thành — đủ mười bước, 1 tới 10.**
 
-1. Đọc ADR của `P2-01`; [`02-thoi-gian-ngay-ban.md`](../docs/product/1-system-design/02-thoi-gian-ngay-ban.md)
+1. Đọc ADR của `P2-01`; [`02-thoi-gian-ngay-ban.md`](../../docs/product/1-system-design/02-thoi-gian-ngay-ban.md)
    §2 · §5; `quality/invariants.md` `I-014` · `I-015` · `I-018` · `I-021`;
-   [`04-yeu-cau-du-lieu.md`](../docs/product/1-system-design/04-yeu-cau-du-lieu.md) `YC-12`…`YC-14`
+   [`04-yeu-cau-du-lieu.md`](../../docs/product/1-system-design/04-yeu-cau-du-lieu.md) `YC-12`…`YC-14`
    và `YC-18`…`YC-20`; `docs/product/00-index.md` → *Luật ghi*.
 2. Khai `work/scope.txt`: khối `P2-03` — `docs/product/2-db/`, `docs/product/00-index.md`,
-   `CLAUDE.md`, `work/backlog.md`, `work/backlog_DB.md`.
+   `CLAUDE.md`, `work/backlog.md`, `work/backlog_done/backlog_DB.md`.
 3. Chuyển `P2-03` sang *In Progress*.
 4. Viết file quy ước: **mỗi quy ước một dòng, mỗi dòng một hậu quả nếu làm khác và một phép kiểm
    chạy được** — một câu truy vấn hoặc một lệnh (**ADR-053** luật 3). DBMS chưa chốt ở bước này
@@ -390,7 +390,7 @@ trả lời nó.
 **Nhận việc** — *điền lúc nhận, khi mọi bước ở* Cần xong trước *đã `Done`* (**ADR-051**):
 - *Phạm vi:* nhận 2026-09-26, Claude Code, nhánh `chatgpt_involve`, base `cf048d4`. Scope:
   `docs/product/2-db/` · `docs/product/00-index.md` · `CLAUDE.md` · `work/backlog.md` ·
-  `work/backlog_DB.md`. **Không** ADR: lựa chọn của phiên nằm ngay trong file quy ước, có nhãn
+  `work/backlog_done/backlog_DB.md`. **Không** ADR: lựa chọn của phiên nằm ngay trong file quy ước, có nhãn
   *phiên chọn* và chờ chủ repo, vì `docs/decisions.md` dành ADR cho quyết định có lời người thật.
 - *Nghiệm thu:* (N1) file quy ước dữ liệu mở `docs/product/2-db/`, mỗi quy ước một mục mang mã
   `QD-XX`, phủ **bảy** chủ đề: đặt tên · khoá · tiền · mốc và múi giờ · trạng thái · không xoá cứng
@@ -407,7 +407,7 @@ trả lời nó.
   `./scripts/gate.sh` xanh, đọc riêng dòng Gate 1d vì lượt này là lượt đầu nó gặp vùng pha 2.
 
 **Bàn giao (2026-09-26):** mở `docs/product/2-db/` bằng
-[`01-quy-uoc-du-lieu.md`](../docs/product/2-db/01-quy-uoc-du-lieu.md) — **mười tám** mục, đếm bằng
+[`01-quy-uoc-du-lieu.md`](../../docs/product/2-db/01-quy-uoc-du-lieu.md) — **mười tám** mục, đếm bằng
 danh sách mã: `QD-01` `QD-02` `QD-03` (đặt tên) · `QD-10` `QD-11` (khoá) · `QD-20` `QD-21` `QD-22`
 (tiền) · `QD-30`…`QD-34` (mốc và múi giờ) · `QD-40` (trạng thái) · `QD-50` `QD-51` (không xoá cứng)
 · `QD-60` `QD-61` (văn bản và định danh). Nghiệm thu → bằng chứng:
@@ -453,7 +453,7 @@ nhãn *phiên chọn* của mục ấy đổi thành *owner*. Claude Code, nhán
 Xong rồi thì bàn, phiên bàn, đơn, dòng đơn, tuỳ chọn đã chọn và suất *đem về* có chỗ cất thật, và
 **cố tình dựng một trạng thái sai thì database từ chối** — không phải một dòng bình luận nói rằng
 nó sẽ từ chối. `YC-05` trả lời được cả hai câu của
-[`04-yeu-cau-du-lieu.md`](../docs/product/1-system-design/04-yeu-cau-du-lieu.md) §7.
+[`04-yeu-cau-du-lieu.md`](../../docs/product/1-system-design/04-yeu-cau-du-lieu.md) §7.
 
 **Nói một câu, việc phải làm là gì:**
 Dựng **lát bán hàng lõi** mang `I-001` `I-002` `I-003` `I-006` `I-007` `I-016` `I-017` và `YC-05`,
@@ -466,14 +466,14 @@ phải là **một**"* là câu pha 2 được viết, *"POST /api/orders"* thì
 trong danh sách trên là bảy câu pha 1 đã chốt tầng cho (`03-bao-ve-invariant.md` §1–§4) và **chưa
 câu nào có chỗ cất**. Cộng thêm một khoản nợ có tên: **`F-038`** (mở 2026-09-08, `P1-11`) — luật
 *"thiếu một trường bắt buộc thì đơn không tạo được"* đã chốt ở pha 0
-([`03-lat-cat.md`](../docs/product/0-ba/ban-hang/03-lat-cat.md) §3.2.1 bước 3 · §3.2.4) nhưng pha 1
+([`03-lat-cat.md`](../../docs/product/0-ba/ban-hang/03-lat-cat.md) §3.2.1 bước 3 · §3.2.4) nhưng pha 1
 **không** có mệnh đề, **không** có tầng, **không** có dòng `YC` nào mang nó. Bước này là chỗ đầu
 tiên cái thiếu ấy thành một lỗ hổng chạy được.
 
 **Không làm thì mất gì:**
 - **Hai phiên chưa thanh toán trên một bàn** — `I-001` không có ràng buộc ⇒ một hoá đơn không ai
   thu, và cái lệch ấy không quy được về một thao tác nào (sổ rủi ro pha 1,
-  [`06-so-rui-ro.md`](../docs/product/1-system-design/06-so-rui-ro.md)).
+  [`06-so-rui-ro.md`](../../docs/product/1-system-design/06-so-rui-ro.md)).
 - **Phiên đóng khi còn đơn chưa xong** (`I-017`) ⇒ bếp làm tiếp một đơn của một bàn đã tính tiền
   xong, và phần ấy không ai trả.
 - **Một đơn `delivery` tạo được mà không có địa chỉ giao** (`F-038`) ⇒ người đi giao cầm đơn không
@@ -515,7 +515,7 @@ tiên cái thiếu ấy thành một lỗ hổng chạy được.
 **Bẫy hay sửa nhầm nhất:**
 - **Đừng thi công đề xuất 16 bảng ngày 2026-08-31** (`master_plan/prompt-fullstack.md` §3.4–§3.7)
   như một lược đồ đã chốt. Nó rẻ, nó chạy được, và
-  [`architecture.md`](../docs/product/1-system-design/architecture.md) §8 đã đo **tám** chỗ nó chưa
+  [`architecture.md`](../../docs/product/1-system-design/architecture.md) §8 đã đo **tám** chỗ nó chưa
   có chỗ cất — đây là **rủi ro lớn nhất của cả pha 2** (kế hoạch §10).
 - **Đừng hạ tầng một hàng dựng không nổi.** Đó là một `F-XXX` gửi ngược pha 1, không phải lý do để
   hàng ấy tụt xuống tầng 3 (kế hoạch §7 luật 1).
@@ -556,9 +556,9 @@ tiên cái thiếu ấy thành một lỗ hổng chạy được.
 lập**.
 
 *Kết quả:* migration
-[`db/migrations/20260927120000_ban_hang_loi.up.sql`](../db/migrations/20260927120000_ban_hang_loi.up.sql)
+[`db/migrations/20260927120000_ban_hang_loi.up.sql`](../../db/migrations/20260927120000_ban_hang_loi.up.sql)
 dựng năm bảng; file lát
-[`docs/product/2-db/02-luoc-do-ban-hang.md`](../docs/product/2-db/02-luoc-do-ban-hang.md) giữ ý định,
+[`docs/product/2-db/02-luoc-do-ban-hang.md`](../../docs/product/2-db/02-luoc-do-ban-hang.md) giữ ý định,
 ánh xạ mệnh đề → ràng buộc → test (§2), phần nợ của ba hàng không phải tầng 1 (§3), bảng ánh xạ
 trạng thái (§4) và tám chỗ trống có tên (§5); bảy test ở `db/tests/`. `CLAUDE.md` §2 hàng *Schema*
 có owner theo **ADR-053** luật 2; `docs/product/00-index.md` thêm một dòng; `F-038` · `F-043` nhận
@@ -738,10 +738,10 @@ không bao giờ được dùng*) đứng trên cùng chỗ cất ấy.
 lập**.
 
 *Kết quả:* migration
-[`db/migrations/20260927140000_menu_gia.up.sql`](../db/migrations/20260927140000_menu_gia.up.sql) —
+[`db/migrations/20260927140000_menu_gia.up.sql`](../../db/migrations/20260927140000_menu_gia.up.sql) —
 bảy bảng menu, ba chỗ cất ảnh chụp (thêm cột vào `order_line`, tạo `order_line_component` ·
 `order_line_option`); file lát
-[`docs/product/2-db/03-luoc-do-menu-gia.md`](../docs/product/2-db/03-luoc-do-menu-gia.md); ba test mới
+[`docs/product/2-db/03-luoc-do-menu-gia.md`](../../docs/product/2-db/03-luoc-do-menu-gia.md); ba test mới
 ở `db/tests/`; test `yc05_…` của `P2-04` sửa **phần dựng dữ liệu** (hai câu nó chứng minh không đổi).
 `02-luoc-do-ban-hang.md` §1 · §5 trỏ sang file mới; `CLAUDE.md` §2 hàng *Schema* thêm tên file;
 `00-index.md` thêm một dòng; `F-036` nhận dòng tình trạng, vẫn **Open**.
@@ -848,7 +848,7 @@ phải làm: đừng quyết *ai được bấm hoàn tiền* — quyền theo v
 bấm để lại đủ vết để hỏi câu ấy sau.
 
 **Vì sao có task này:**
-[`architecture.md`](../docs/product/1-system-design/architecture.md) §8 đo được **tám** chỗ đề xuất
+[`architecture.md`](../../docs/product/1-system-design/architecture.md) §8 đo được **tám** chỗ đề xuất
 16 bảng ngày 2026-08-31 chưa có chỗ cất, và **hai** trong số đó là **vết hoàn tiền** và **khoản
 nợ**. Thiếu hai thứ ấy thì đối soát ngưỡng lệch **0đ** (`master_plan/shop-facts.md` §6.10) —
 cổng chất lượng mạnh nhất của cả dự án — không thực hiện được. §12.3 của cùng file là mục **duy
@@ -972,7 +972,7 @@ phần đã làm xong của đơn huỷ đổi chủ — mang `I-004` `I-019` `I
 **Vì sao có task này:**
 Chủ quán chốt 2026-09-01: **một lần bấm là một mẻ**, và một mẻ đẩy việc của **nhiều bàn** cùng lúc
 (`shop-facts.md` §5.4; lát cắt sản xuất ở
-[`03-lat-cat.md`](../docs/product/0-ba/ban-hang/03-lat-cat.md) §3.4, mở ở `BA-12`). `I-019` biến
+[`03-lat-cat.md`](../../docs/product/0-ba/ban-hang/03-lat-cat.md) §3.4, mở ở `BA-12`). `I-019` biến
 lời ấy thành một mệnh đề đo được: *tổng nhu cầu một thành phần luôn bằng tổng phần chia về từng
 bàn*. Một mệnh đề như thế chỉ đứng được khi **phần của từng bàn** có chỗ cất; nếu chỉ cất con số
 tổng của mẻ, hai vế của `I-019` không bao giờ so được với nhau. Cộng thêm ca chủ quán chốt
@@ -987,7 +987,7 @@ cập nhật — đó là một lần **đổi chủ**, cũng cần chỗ cất.
 - **Phần đã làm xong của một đơn huỷ biến mất** mà không có lần cập nhật nào chuyển nó sang bàn
   khác ⇒ nguyên liệu mất trắng, và lệch ấy không có tên trong bất kỳ bảng nào.
 - **`S-5` bị lấp bằng một mặc định** ⇒ lược đồ đã thay chủ quán trả lời một câu **chưa ai hỏi**, và
-  cái sai chỉ lộ ra lúc quán dùng thật ([`04-yeu-cau-du-lieu.md`](../docs/product/1-system-design/04-yeu-cau-du-lieu.md) §6).
+  cái sai chỉ lộ ra lúc quán dùng thật ([`04-yeu-cau-du-lieu.md`](../../docs/product/1-system-design/04-yeu-cau-du-lieu.md) §6).
 
 **Cách hoàn thành — đủ mười bước, 1 tới 10.**
 
@@ -1088,13 +1088,13 @@ dựng lại được **bản trước, bản sau, lý do, người sửa**; và
 **Nói một câu, việc phải làm là gì:**
 Dựng **lát người · chỗ đứng theo thời điểm · vết**, mang `YC-03` `YC-04` `YC-08` `YC-12`…`YC-17` và
 `I-012` `I-018`. Việc **không** phải làm: đừng dựng chấm công hay tính lương — đó là mảng **con
-người** của lane admin (`work/backlog_AD.md`, `shop-facts.md` §8.7), và lane ấy chạy song song ở
+người** của lane admin (`work/backlog_done/backlog_AD.md`, `shop-facts.md` §8.7), và lane ấy chạy song song ở
 nghĩa **thu luật**, không ở nghĩa thi công.
 
 **Vì sao có task này:**
 `YC-04` chốt một câu làm cả lát này tồn tại: quyền của một thao tác **không** được quyết bởi *chức
 vụ ghi cố định trên hồ sơ một người* — nó gắn với **chỗ đứng tại thời điểm bấm**
-(`shop-facts.md` §6.13, [`architecture.md`](../docs/product/1-system-design/architecture.md) §4).
+(`shop-facts.md` §6.13, [`architecture.md`](../../docs/product/1-system-design/architecture.md) §4).
 Một câu như thế chỉ thi hành được nếu *ai trực trạm nào* là một thứ **đọc được theo thời điểm**
 (`YC-15`), chứ không phải một ô hiện tại bị ghi đè mỗi lần đổi ca. `YC-16` thêm một vế nữa: chủ
 quán vào đứng quầy thì **hai vai cộng vào nhau**, không thay nhau. Và `I-018` · `YC-13` đòi vết của
@@ -1123,7 +1123,7 @@ mỗi lần **cập nhật** — trong một hệ **không có nút hoàn tác**
    `YC-16` (hai vai cộng vào nhau) và `YC-17` (hai trạm `canh` và `dọn bàn` do **chung** một người)
    phải dựng được mà không cần sửa lược đồ.
 5. **Đừng thay lane admin quyết luật nhân sự.** Gặp một chỗ chỉ trả lời được bằng một luật về con
-   người chưa chốt ⇒ `U-XXX`, hoặc một dòng trỏ sang `work/admin-questions.md` §3 (`CLAUDE.md`
+   người chưa chốt ⇒ `U-XXX`, hoặc một dòng trỏ sang `work/backlog_done/admin-questions.md` §3 (`CLAUDE.md`
    §3.5).
 6. Chứng minh, chạy thật và dán output: đọc ra ai trực trạm nào **tại một thời điểm trong quá
    khứ**; dựng lại bản trước/bản sau/lý do/người sửa của một lần sửa; một lượt nhập bù mang hai mốc
@@ -1261,7 +1261,7 @@ cơ chế và bằng chứng ở pha 5 (ADR-057, T-109). Finding đã Fixed, cơ
 **Cách hoàn thành — đủ mười bước, 1 tới 10.**
 
 1. Đọc **ADR-057 và YC-21** ở `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8;
-   [`06-so-rui-ro.md`](../docs/product/1-system-design/06-so-rui-ro.md) dòng `RR-9`; năm file lát
+   [`06-so-rui-ro.md`](../../docs/product/1-system-design/06-so-rui-ro.md) dòng `RR-9`; năm file lát
    `P2-04`…`P2-08`; file quy ước `P2-03`.
 2. Khai `work/scope.txt`: khối `P2-09`.
 3. Chuyển `P2-09` sang *In Progress*.
@@ -1509,7 +1509,7 @@ lại các ca giá (`08-du-lieu-moi.md` §4).
 
 **Goal:**
 Xong rồi thì mỗi phép đối chiếu của
-[`03-bao-ve-invariant.md`](../docs/product/1-system-design/03-bao-ve-invariant.md) là **đúng một**
+[`03-bao-ve-invariant.md`](../../docs/product/1-system-design/03-bao-ve-invariant.md) là **đúng một**
 câu truy vấn chạy được, gom thành **một** lệnh chạy sau khi đóng quán; `comm -3` giữa danh sách mã
 ở `quality/invariants.md` và danh sách mã của bộ truy vấn ⇒ **rỗng**.
 
@@ -1596,7 +1596,7 @@ là lớp cuối cùng của cả hệ thống.
 **Bàn giao** (2026-09-30, Claude Code; reviewer: chưa review độc lập; nhánh `chatgpt_involve`, base
 `d399f6c`):
 
-*Kết quả.* Owner mới [`09-doi-chieu-bat-bien.md`](../docs/product/2-db/09-doi-chieu-bat-bien.md): mỗi
+*Kết quả.* Owner mới [`09-doi-chieu-bat-bien.md`](../../docs/product/2-db/09-doi-chieu-bat-bien.md): mỗi
 tập *"phải rỗng"* của pha 1 là một câu `I-0xx/n` ở `db/reconcile/` hoặc một dòng *chưa có câu* có lý
 do và người nợ (§1 · §2). Một lệnh sau khi đóng quán, `scripts/reconcile.sh`: nhóm `I-0xx` (63 câu,
 24 mã) và nhóm quy ước `QD-XX` (22 câu, 19 mã — bốn phép *dạng lệnh* cũ của `db-check.sh` viết lại
@@ -1767,7 +1767,7 @@ cổng §9 được KÝ**
 
 **Goal:**
 Xong rồi thì ba scenario nghiệm thu
-([`08-scenario.md`](../docs/product/0-ba/ban-hang/08-scenario.md) §8) đi hết được **qua lược đồ**
+([`08-scenario.md`](../../docs/product/0-ba/ban-hang/08-scenario.md) §8) đi hết được **qua lược đồ**
 bằng dữ liệu thật, mỗi dòng `YC-01`…`YC-20` · `YC-22`…`YC-25` được chấm bằng **hai** câu, và các ô cổng §9 có chỗ ký
 với bằng chứng kèm theo.
 
@@ -1780,7 +1780,7 @@ trả lời được thì ghi `F-XXX`/`U-XXX`, **không tự thiết kế bù** 
 Kế hoạch §9 viết sẵn các ô cổng nhưng nói rõ **chúng không được tick ở đó**: kế hoạch không sở hữu
 sự thật nào, và hai bản tick sẽ trôi khỏi nhau (**F-001** · **F-033**). Chỗ ký là một file do bước
 này sinh ra, đúng cách cổng pha 1 được ký ở
-[`07-cong-chat-luong-pha-1.md`](../docs/product/1-system-design/07-cong-chat-luong-pha-1.md) §7.
+[`07-cong-chat-luong-pha-1.md`](../../docs/product/1-system-design/07-cong-chat-luong-pha-1.md) §7.
 Và cách chấm đã được chứng minh: `BA-11` và `P1-11` tìm ra chỗ hụt bằng đúng việc **diễn scenario**
 — `F-036` · `F-037` · `F-038` đều sinh ra từ `P1-11`, không từ một vòng đọc từng mục.
 
@@ -1794,7 +1794,7 @@ Và cách chấm đã được chứng minh: `BA-11` và `P1-11` tìm ra chỗ h
 
 **Cách hoàn thành — đủ mười bước, 1 tới 10.**
 
-1. Đọc [`08-scenario.md`](../docs/product/0-ba/ban-hang/08-scenario.md) §8 (ba scenario);
+1. Đọc [`08-scenario.md`](../../docs/product/0-ba/ban-hang/08-scenario.md) §8 (ba scenario);
    `04-yeu-cau-du-lieu.md` §7 (**phép chấm hai câu**) và cả hai mươi dòng `YC`; kế hoạch §9; cách
    cổng pha 1 được ký ở `07-cong-chat-luong-pha-1.md` §7.
 2. Khai `work/scope.txt`: khối `P2-13`.
@@ -1827,7 +1827,7 @@ Và cách chấm đã được chứng minh: `BA-11` và `P1-11` tìm ra chỗ h
   `docs/product/2-db/11-cong-chat-luong-pha-2.md`, dòng `QC-07` · `QC-08` ở `10-quy-uoc-code.md`, dòng
   mục lục, ADR, finding. **Không** sửa migration, dữ liệu mồi hay bộ đối chiếu: chỗ hụt thành `F-XXX`.
 - *Nghiệm thu:*
-  1. Ba scenario ([`08-scenario.md`](../docs/product/0-ba/ban-hang/08-scenario.md) §8) diễn trên database
+  1. Ba scenario ([`08-scenario.md`](../../docs/product/0-ba/ban-hang/08-scenario.md) §8) diễn trên database
      kiểm **có dữ liệu mồi**, **mỗi bước ở quán một giao dịch được COMMIT** (như cửa pha 3 sẽ ghi); chỉ
      các bước cố ý làm sai bị từ chối.
   2. **Đọc lại ở một kết nối khác, sau COMMIT**: mỗi dòng *Kết quả mong đợi* của ba scenario được kiểm
@@ -1846,7 +1846,7 @@ Và cách chấm đã được chứng minh: `BA-11` và `P1-11` tìm ra chỗ h
 **Bàn giao** — 2026-09-30 · làm: Claude Code · review độc lập: **chưa có** · nhánh `chatgpt_involve`, trên
 `8c50c7c` · chưa commit.
 
-*Kết quả.* File cổng [`11-cong-chat-luong-pha-2.md`](../docs/product/2-db/11-cong-chat-luong-pha-2.md):
+*Kết quả.* File cổng [`11-cong-chat-luong-pha-2.md`](../../docs/product/2-db/11-cong-chat-luong-pha-2.md):
 biên bản ba scenario (§1–§3), tiền cộng tay từ `shop-facts.md` khớp database từng đồng — 96.000 · 95.000 ·
 54.000, cả ngày 245.000 (§4), bảng chấm 24 dòng `YC` (§5), chỗ hở (§6), **mười hai ô: 11 tick kèm bằng
 chứng, ô 9 để trống chờ `P2-14`** (§7). Code ở `db/scenario/` (prelude · mở ngày · s1 · s2 · s3 · đọc lại ·
@@ -1968,7 +1968,7 @@ nên cửa để lọt nhiều hơn.
 `5e5c931` · chưa commit.
 
 *Kết quả.* Không endpoint, route hay component nào nằm trong mười một file pha 2; ô 9 của
-[`11-cong-chat-luong-pha-2.md`](../docs/product/2-db/11-cong-chat-luong-pha-2.md) §7 ký ⇒ cổng pha 2
+[`11-cong-chat-luong-pha-2.md`](../../docs/product/2-db/11-cong-chat-luong-pha-2.md) §7 ký ⇒ cổng pha 2
 **12/12**. Pointer pha 2 → pha 1 sạch; pointer pha 1 → pha 2 có bốn câu nói *"pha 2 chưa mở"* và hai hàng
 bàn giao thiếu đích — sửa bằng ghi chú có ngày ở ba file pha 1 (scope mở thêm cho đúng ba file ấy:
 `02-thoi-gian-ngay-ban.md` · `03-bao-ve-invariant.md` · `04-yeu-cau-du-lieu.md`; không lời nghiệp vụ nào
@@ -2052,7 +2052,7 @@ soát*) · 1e · `db-check` · verify. Lần chạy lúc 20:52 **đỏ** ở `db
 ## Khuôn viết một bước mới của pha 2
 
 Dùng các khối *lập kế hoạch* của **Khuôn L1+** ở
-[`work/backlog.md` → *Task Detail Template*](backlog.md#template) — Goal · vì sao · hỏng thì mất gì
+[`work/backlog.md` → *Task Detail Template*](../backlog.md#template) — Goal · vì sao · hỏng thì mất gì
 · cách hoàn thành · bẫy — kèm năm khác biệt của file này (**ADR-051**, 2026-09-25):
 
 1. Dòng đầu entry là **Phụ thuộc**: *bước N/14*, **cần xong trước**, **chặn**, **chỗ đang chặn** nếu

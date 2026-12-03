@@ -1,7 +1,7 @@
 # P2-02 — Gate 1d học vùng pha 2 (L2) · pha 2, bước 2/14
 
 > Bước **2/14** của pha 2 — `master_plan/DB_master_plan_banh_cuon_ba_thanh.md` §6
-> (`docs/decisions.md` **ADR-049**). Mô tả dài ở `work/backlog_DB.md` → **P2-02**; trạng thái ở
+> (`docs/decisions.md` **ADR-049**). Mô tả dài ở `work/backlog_done/backlog_DB.md` → **P2-02**; trạng thái ở
 > `work/backlog.md`. **Cần xong trước:** `P2-01` — **đã xong 2026-09-22** (**ADR-050**).
 >
 > Bước này **không chặn** bước nào, nhưng mọi bước viết file pha 2 chạy **mù** cho tới khi nó
@@ -34,7 +34,7 @@ và điều đó đúng **trước** khi file pha 2 đầu tiên ra đời.
 Được sửa:
 - `scripts/check-phase-boundary.sh` — thêm vùng `docs/product/2-db/` với bộ mẫu **riêng**
 - `scripts/check-phase-boundary.test.sh` — ca hồi quy mới cho vùng pha 2
-- `work/backlog.md` · `work/backlog_DB.md` — trạng thái và entry
+- `work/backlog.md` · `work/backlog_done/backlog_DB.md` — trạng thái và entry
 - `prompt/DB/` — file prompt này
 
 Không được sửa:

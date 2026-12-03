@@ -1,7 +1,7 @@
 # Danh sách tính năng backend
 
 Tổng hợp ngày **2026-10-05** bởi Codex theo yêu cầu chủ repo, từ
-[backlog BE](../../../work/backlog_BE.md) và [backlog chung](../../../work/backlog.md).
+[backlog BE](../../../work/backlog_done/backlog_BE.md) và [backlog chung](../../../work/backlog.md).
 Đây là bản tra cứu theo tính năng, không phải hợp đồng API hay nơi giữ luật nghiệp vụ.
 Khi có khác biệt, đọc nguồn được dẫn ở từng nhóm và owner được nguồn chỉ tới.
 
@@ -13,8 +13,8 @@ lịch sử hoặc dẫn sang sổ khác không đủ để suy ra toàn bộ th
 
 ## 1. Đăng nhập, danh tính và quyền truy cập
 
-Nguồn: [bước danh tính và quyền](../../../work/backlog_BE.md#p3-05),
-[bước vết sửa và trực quầy](../../../work/backlog_BE.md#p3-11).
+Nguồn: [bước danh tính và quyền](../../../work/backlog_done/backlog_BE.md#p3-05),
+[bước vết sửa và trực quầy](../../../work/backlog_done/backlog_BE.md#p3-11).
 
 | Tính năng | Nội dung / mức xác nhận từ nguồn |
 |---|---|
@@ -29,7 +29,7 @@ Nguồn: [bước danh tính và quyền](../../../work/backlog_BE.md#p3-05),
 
 ## 2. Menu và tính giá
 
-Nguồn: [bước menu và giá](../../../work/backlog_BE.md#p3-06).
+Nguồn: [bước menu và giá](../../../work/backlog_done/backlog_BE.md#p3-06).
 
 | Tính năng | Nội dung trong kế hoạch |
 |---|---|
@@ -44,7 +44,7 @@ Nguồn: [bước menu và giá](../../../work/backlog_BE.md#p3-06).
 
 ## 3. Bàn, phiên ăn và gọi món
 
-Nguồn: [bước luồng tại bàn](../../../work/backlog_BE.md#p3-07).
+Nguồn: [bước luồng tại bàn](../../../work/backlog_done/backlog_BE.md#p3-07).
 Lịch sử ghép bàn và huỷ đơn được ghi ở [backlog chung](../../../work/backlog.md#done)
 qua các việc chốt ghép bàn, quyền huỷ và vòng đời.
 
@@ -64,7 +64,7 @@ qua các việc chốt ghép bàn, quyền huỷ và vòng đời.
 
 ## 4. Đơn mang đi, giao hàng và đặt trước
 
-Nguồn: [bước các kênh ngoài bàn](../../../work/backlog_BE.md#p3-08).
+Nguồn: [bước các kênh ngoài bàn](../../../work/backlog_done/backlog_BE.md#p3-08).
 
 | Tính năng | Nội dung / giới hạn |
 |---|---|
@@ -80,7 +80,7 @@ Nguồn: [bước các kênh ngoài bàn](../../../work/backlog_BE.md#p3-08).
 
 ## 5. Thanh toán, nợ và đối soát
 
-Nguồn: [bước đường tiền](../../../work/backlog_BE.md#p3-09),
+Nguồn: [bước đường tiền](../../../work/backlog_done/backlog_BE.md#p3-09),
 [backlog chung](../../../work/backlog.md#in-progress) cho việc cất số tiền đếm cuối ngày,
 và [lịch sử đã xong](../../../work/backlog.md#done) cho dữ liệu trả nợ dần.
 
@@ -102,8 +102,8 @@ và [lịch sử đã xong](../../../work/backlog.md#done) cho dữ liệu trả
 
 ## 6. Sản xuất, việc trạm và phục vụ
 
-Nguồn: [bước sản xuất theo mẻ](../../../work/backlog_BE.md#p3-10),
-[bước realtime](../../../work/backlog_BE.md#p3-12),
+Nguồn: [bước sản xuất theo mẻ](../../../work/backlog_done/backlog_BE.md#p3-10),
+[bước realtime](../../../work/backlog_done/backlog_BE.md#p3-12),
 [backlog chung](../../../work/backlog.md#done) cho dữ liệu ghi chú bánh làm sai.
 
 | Tính năng | Nội dung / giới hạn |
@@ -120,8 +120,8 @@ Nguồn: [bước sản xuất theo mẻ](../../../work/backlog_BE.md#p3-10),
 
 ## 7. Lịch sử sửa, nhập bù và kết nối
 
-Nguồn: [bước vết sửa](../../../work/backlog_BE.md#p3-11),
-[bước realtime và dự phòng](../../../work/backlog_BE.md#p3-12).
+Nguồn: [bước vết sửa](../../../work/backlog_done/backlog_BE.md#p3-11),
+[bước realtime và dự phòng](../../../work/backlog_done/backlog_BE.md#p3-12).
 
 | Tính năng | Nội dung trong kế hoạch |
 |---|---|
@@ -164,12 +164,12 @@ Nguồn: [lịch sử các lát admin](../../../work/backlog.md#done),
 
 | Năng lực | Nguồn |
 |---|---|
-| Xác định ranh giới tầng nghiệp vụ, cửa ghi và cách dịch lời từ chối DB | [Bước ranh giới BE](../../../work/backlog_BE.md#p3-01) |
-| Kiểm tra tài liệu BE không viết hộ FE | [Bước cổng ranh giới pha](../../../work/backlog_BE.md#p3-02) |
-| Khung Go, kết nối PostgreSQL, múi giờ, vai DB và test thật | [Bước quy ước code BE](../../../work/backlog_BE.md#p3-03) |
-| Khuôn hợp đồng API, định dạng tiền/thời gian, mã lỗi và phiên bản | [Bước hợp đồng API](../../../work/backlog_BE.md#p3-04) |
-| Nghiệm thu scenario qua API và bằng chứng cho cổng pha 3 | [Bước cổng chất lượng](../../../work/backlog_BE.md#p3-13) |
-| Rà ranh giới pha và con trỏ trước bàn giao | [Bước rà cuối pha](../../../work/backlog_BE.md#p3-14) |
+| Xác định ranh giới tầng nghiệp vụ, cửa ghi và cách dịch lời từ chối DB | [Bước ranh giới BE](../../../work/backlog_done/backlog_BE.md#p3-01) |
+| Kiểm tra tài liệu BE không viết hộ FE | [Bước cổng ranh giới pha](../../../work/backlog_done/backlog_BE.md#p3-02) |
+| Khung Go, kết nối PostgreSQL, múi giờ, vai DB và test thật | [Bước quy ước code BE](../../../work/backlog_done/backlog_BE.md#p3-03) |
+| Khuôn hợp đồng API, định dạng tiền/thời gian, mã lỗi và phiên bản | [Bước hợp đồng API](../../../work/backlog_done/backlog_BE.md#p3-04) |
+| Nghiệm thu scenario qua API và bằng chứng cho cổng pha 3 | [Bước cổng chất lượng](../../../work/backlog_done/backlog_BE.md#p3-13) |
+| Rà ranh giới pha và con trỏ trước bàn giao | [Bước rà cuối pha](../../../work/backlog_done/backlog_BE.md#p3-14) |
 | Sao lưu và khôi phục dữ liệu | [Backlog Ready](../../../work/backlog.md#ready): công việc vận hành chờ pha 5, không thuộc lát BE pha 3. |
 
 ## 10. Những mục chưa đủ nguồn để coi là feature đã chốt

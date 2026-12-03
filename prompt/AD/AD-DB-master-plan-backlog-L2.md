@@ -16,8 +16,8 @@
    **ADR-031** nói ba mảng admin đi **sau** bán hàng ở nghĩa thi công.
 3. **Dữ kiện admin của quán:** `master_plan/shop-facts.md` §8 (§8.4 nguyên liệu · §8.5 tiền đầu két ·
    §8.6 tổng quan · §8.7 con người · §8.8 trực quầy · §8.9 sản phẩm · §8.10 tài chính). Các vế còn
-   thiếu: `work/admin-questions.md` §3 và `docs/product/99-unknowns.md`.
-4. **Mô tả nghiệp vụ của 29 việc admin:** `work/backlog_AD.md` (mục *Cổng của cả lane* và entry
+   thiếu: `work/backlog_done/admin-questions.md` §3 và `docs/product/99-unknowns.md`.
+4. **Mô tả nghiệp vụ của 29 việc admin:** `work/backlog_done/backlog_AD.md` (mục *Cổng của cả lane* và entry
    `ADM-10`…`ADM-15`, `ADM-20`…`ADM-24`, `ADM-40`…`ADM-45`, `ADM-50`…`ADM-52`). Ranh giới nghiệp
    vụ: `docs/product/0-ba/admin/01-ranh-gioi.md` §1.6 · `docs/product/1-system-design/architecture.md` §14.
 5. **Pha 2 đang chạy thế nào:** `master_plan/DB_master_plan_banh_cuon_ba_thanh.md` (§3 ranh giới,
@@ -68,7 +68,7 @@ work/                            chỉ file sổ mô tả MỚI của lượt n�
 work/backlog.md
 docs/decisions.md
 docs/product/99-unknowns.md
-work/admin-questions.md
+work/backlog_done/admin-questions.md
 CLAUDE.md
 docs/product/00-index.md
 ```
@@ -76,8 +76,8 @@ docs/product/00-index.md
 Viết dòng cụ thể (tên file thật), không để cả thư mục `master_plan/` hay `work/` mở.
 
 **Không được sửa:** `master_plan/shop-facts.md`, `quality/invariants.md`,
-`docs/product/1-system-design/`, `docs/product/2-db/`, `db/migrations/`, `work/backlog_AD.md`,
-`work/backlog_DB.md`, `master_plan/DB_master_plan_banh_cuon_ba_thanh.md`. Kế hoạch **trỏ** tới
+`docs/product/1-system-design/`, `docs/product/2-db/`, `db/migrations/`, `work/backlog_done/backlog_AD.md`,
+`work/backlog_done/backlog_DB.md`, `master_plan/DB_master_plan_banh_cuon_ba_thanh.md`. Kế hoạch **trỏ** tới
 chúng; việc sửa chúng là **bước** trong kế hoạch, làm ở lượt sau.
 
 ## Constraints
@@ -96,7 +96,7 @@ chúng; việc sửa chúng là **bước** trong kế hoạch, làm ở lượt
    Kế hoạch nói *"ghi được / không xảy ra được"*; tên bảng là đầu ra của lát lược đồ (ADR-035,
    ADR-053). Gate 1d chỉ bắt một phần — tự đọc lại.
 4. **Không tự đặt mã mới trùng nghĩa.** `ADM-XX` là việc tầng nghiệp vụ (luật 5 đầu
-   `work/backlog_AD.md` cấm tên bảng ở đó); `P2-XX` là mười bốn bước đã đóng khung của pha 2.
+   `work/backlog_done/backlog_AD.md` cấm tên bảng ở đó); `P2-XX` là mười bốn bước đã đóng khung của pha 2.
    Mã bước lược đồ admin là một lựa chọn thiết kế ⇒ ghi trong ADR ở Constraint 1 hoặc một ADR
    riêng. Đề xuất mặc định (chủ repo có thể đổi): tiền tố **`P2A-XX`**, sổ mô tả riêng
    `backlog_AD_DB.md` trong thư mục `work/`, trạng thái vẫn chỉ ở `work/backlog.md` (ADR-002).
@@ -129,13 +129,13 @@ chúng; việc sửa chúng là **bước** trong kế hoạch, làm ở lượt
 3. Có **một** file kế hoạch mới trong `master_plan/` cho lược đồ admin, với: bảng *Kết quả kiểm*
    đã **đo lại** ngày chạy; bảng bước sáu cột theo đúng thứ tự Constraint 6; mục *Phần bị chặn*;
    mục cổng chất lượng kiểu §9 pha 2; mục *Chỗ kế hoạch này SUY RA* tách khỏi lời đã chốt (F-004).
-4. Có **một** sổ mô tả mới trong `work/`, mỗi bước một entry theo khuôn `work/backlog_DB.md`
+4. Có **một** sổ mô tả mới trong `work/`, mỗi bước một entry theo khuôn `work/backlog_done/backlog_DB.md`
    (vì sao · hỏng thì mất gì · mười bước chạy); bước có *Cần xong trước* chưa `Done` thì **chưa**
    viết khối *Nhận việc* (T-051, ADR-051).
 5. `work/backlog.md` → *Ready* có dòng cho **đúng** những bước nhận được ngay (thường chỉ bước
    YC/invariant); các bước khác chỉ có mô tả ở sổ mới.
 6. `CLAUDE.md` §2 có hàng cho sổ mô tả mới và kế hoạch mới (nếu là owner mới) — cùng thay đổi.
-7. Mỗi vế chưa có lời mà kế hoạch cần đã có mã: câu `B`/`C`/`E` ở `work/admin-questions.md` §3
+7. Mỗi vế chưa có lời mà kế hoạch cần đã có mã: câu `B`/`C`/`E` ở `work/backlog_done/admin-questions.md` §3
    hoặc `U-XXX` mới ở `docs/product/99-unknowns.md`. Không vế nào chỉ sống trong kế hoạch.
 8. `grep` trên kế hoạch và sổ mới không ra tên bảng, SQL, endpoint, route (dán lệnh và output,
    in cả lệnh chưa lọc cạnh lệnh đã lọc — F-017).

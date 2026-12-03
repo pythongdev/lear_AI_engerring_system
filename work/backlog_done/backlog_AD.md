@@ -20,7 +20,7 @@ chính*. Dựng 2026-09-04 (T-052) theo yêu cầu chủ repo; quyết định v
 > (`docs/decisions.md` ADR-002). Một dòng trạng thái viết ở đây là một dòng **không phiên nào
 > thấy**.
 >
-> **Nó cũng không giữ CÂU HỎI.** Năm mươi lăm câu hỏi chủ quán ở `work/admin-questions.md` §3, và
+> **Nó cũng không giữ CÂU HỎI.** Năm mươi lăm câu hỏi chủ quán ở `work/backlog_done/admin-questions.md` §3, và
 > **chỗ chủ quán viết câu trả lời cũng ở đó**. File này chỉ trỏ tới mã câu (`A5`, `B21`, `C36`…),
 > không chép lại câu hỏi.
 >
@@ -35,7 +35,7 @@ chính*. Dựng 2026-09-04 (T-052) theo yêu cầu chủ repo; quyết định v
 |---|---|
 | **Vì sao** có việc này, hỏng thì mất gì, chạy thế nào | **file này** |
 | Việc nào **đang** chạy, xong chưa | `work/backlog.md` → *Ready* · *In Progress* · *Done* |
-| Câu hỏi cho chủ quán, và **chỗ chủ quán trả lời** | `work/admin-questions.md` §3 |
+| Câu hỏi cho chủ quán, và **chỗ chủ quán trả lời** | `work/backlog_done/admin-questions.md` §3 |
 | Ranh giới · luật nghiệp vụ · dữ kiện quán · quyết định | owner ở `CLAUDE.md` §2 — không file nào ở trên |
 
 ## Luật của file này — sáu câu
@@ -48,12 +48,12 @@ chính*. Dựng 2026-09-04 (T-052) theo yêu cầu chủ repo; quyết định v
    không nằm ở đây — cùng luật với `work/backlog.md` → *Task Detail Template*.
 3. **Việc xong thì entry ở lại đây**, thêm một dòng *Xong ngày…* ở đầu entry; dòng `- [x]` đi vào
    `work/backlog.md` → *Done*. Không có mục *đã xong* riêng ở file này.
-4. **Ranh giới giữa ba sổ là LANE, không phải độ dài** — pha 1 ở `work/backlog_SD.md`, mảng admin ở
+4. **Ranh giới giữa ba sổ là LANE, không phải độ dài** — pha 1 ở `work/backlog_done/backlog_SD.md`, mảng admin ở
    file này, phần còn lại ở `work/backlog.md` (**ADR-036**, sửa luật 3 của **ADR-034**).
 5. **Entry ở đây viết tại tầng NGHIỆP VỤ.** Không một tên bảng · tên cột · endpoint · route ·
    component nào được viết trong file này (**ADR-035**: lược đồ là pha 2, hợp đồng API là pha 3,
    route là pha 4). Chữ *"màn"* trong tên vài việc — *màn tổng quan buổi bán*, *màn đối soát* — là
-   tên gọi tắt của một **năng lực**, thừa kế nguyên văn từ `work/admin-questions.md` §2; nó
+   tên gọi tắt của một **năng lực**, thừa kế nguyên văn từ `work/backlog_done/admin-questions.md` §2; nó
    **không** là một route và không ai được đọc nó thành một route.
 6. **Ba hình dạng entry, và hình dạng do TIỀN ĐỀ quyết định, không do người viết chọn.** Việc
    nhận được ngay có mục *Cách hoàn thành — đủ mười bước*; việc còn chờ chủ quán có mục ***Chặn
@@ -70,7 +70,7 @@ phải kỹ thuật: nó là câu hỏi chưa hỏi được chủ quán. Con s�
 đóng*, đếm lại ở owner chứ đừng tin con số trong câu này (`work/findings.md` **F-003**).
 
 ⚠️ **Nhánh A đóng ngày 2026-09-04 (T-056).** Chủ quán trả lời cả mười câu `A1`…`A10`; lời chốt đã
-về owner và nhóm A đã bị gạch khỏi `work/admin-questions.md` §3. Số câu chưa trả lời đi từ **54**
+về owner và nhóm A đã bị gạch khỏi `work/backlog_done/admin-questions.md` §3. Số câu chưa trả lời đi từ **54**
 xuống **44** (đếm bằng `grep -c '^> \*\*Trả lời:\*\*$'`), và **ADM-01 · ADM-02 chuyển từ loại 1
 sang loại 2**. Bốn vế chủ quán không chạm tới thành **U-038** · **U-039** · **U-040** · **U-041**
 (cả bốn nay đã đóng — `U-041` là câu cuối, đóng 2026-09-08).
@@ -117,7 +117,7 @@ lời).
 
 ✅ **Ngày 2026-09-20, chủ quán TRẢ LỜI `C36`** (ADM-53 hỏi nhân thể) **và lời ấy ĐÃ VỀ OWNER cùng
 ngày** (**ADM-21** ✅ `Done`): máy ghi cả mốc đổi người **ở quầy**, ai vào ai ra lúc mấy giờ. Đọc
-nguyên văn ở `master_plan/shop-facts.md` **§8.8** — **không** đọc ở `work/admin-questions.md` §3
+nguyên văn ở `master_plan/shop-facts.md` **§8.8** — **không** đọc ở `work/backlog_done/admin-questions.md` §3
 nữa, chỗ ấy nay chỉ còn một dòng lịch sử (**F-001**). ⇒ ADM-21 đi **loại 1 → loại 3 → `Done`**
 trong cùng một ngày, và **loại 3 nay RỖNG**: lane này không còn việc nào nhận được ngay, mọi việc
 còn lại chờ chủ quán hoặc chờ pha khác. Con số ba loại: **19 · 8 · 0**, đo 2026-09-20 sau ADM-21
@@ -172,7 +172,7 @@ Con số ba loại **không đổi** (20 · 8 · 1): lời chốt này không đ
 | **2 — luật ĐÃ ĐỦ, thiếu THI CÔNG** | phần nghiệp vụ đã chốt sẵn; cái còn lại thuộc pha 2–4, **không** thuộc lane này | **tám** việc: **ADM-01** · **ADM-02** (2026-09-04 — T-056) · **ADM-03** (mới, 2026-09-06 — U-039/U-040 đóng) · ADM-30 · ADM-31 · ADM-40 · ADM-41 · ADM-50 (ADM-52 nằm một nửa ở đây) |
 | **3 — việc của chính lane** | nhận được ngay, không chờ ai | **RỖNG tính tới 2026-09-20.** **ADM-53** ✅ `Done` 2026-09-20; **ADM-21** thế vào chỗ nó và cũng ✅ `Done` cùng ngày. ⇒ lane này **không còn việc nào nhận được ngay**: mọi việc còn lại chờ một câu của chủ quán (loại 1) hoặc chờ pha 2–4 (loại 2). Việc mở lại loại 3 là **một lượt hỏi chủ quán**, không phải một lượt viết |
 
-Loại 2 là chỗ dễ hiểu nhầm nhất của cả file. `work/admin-questions.md` §2 được viết ngày 2026-09-02
+Loại 2 là chỗ dễ hiểu nhầm nhất của cả file. `work/backlog_done/admin-questions.md` §2 được viết ngày 2026-09-02
 như một danh sách *"những gì chủ quán còn muốn"*, không phải như một ranh giới lane; nên năm việc
 trong đó đã có đủ luật từ trước và chỉ còn chờ người viết mã. Entry của chúng ở dưới **không** có
 mục *Cách hoàn thành*: nó có mục ***Luật đã ở đâu, còn thiếu gì***. Gộp chúng vào lane admin rồi
@@ -197,7 +197,7 @@ ghi **ngoài** quầy (người đi giao `shop-facts.md` §6.7, chủ quán đ�
 
 ## Sáu chỗ lane này CHẠM pha 1 — đọc trước khi nhận bất kỳ việc nào ở đây
 
-Pha 1 đang chạy song song với mười bốn bước `P1-01`…`P1-14` (`work/backlog_SD.md`). Sáu chỗ dưới
+Pha 1 đang chạy song song với mười bốn bước `P1-01`…`P1-14` (`work/backlog_done/backlog_SD.md`). Sáu chỗ dưới
 đây là nơi hai lane viết về **cùng một thứ**, và ở mỗi chỗ **pha 1 đi trước**: nó viết yêu cầu ở
 tầng hệ thống, lane này chỉ được trỏ về, không viết bản thứ hai (**F-001**).
 
@@ -205,7 +205,7 @@ tầng hệ thống, lane này chỉ được trỏ về, không viết bản th
 |---|---|---|---|
 | *một ngày bán* cho phép cộng tiền | **P1-03** — ✅ `Done` 2026-09-04 | ADM-01 — ✅ **hết chạm**: chủ quán chốt quán **không có** mốc vận hành nào nhỏ hơn ngày bán (§6.23, **ADR-038**), nên ADM-01 **trỏ** về định nghĩa của P1-03 chứ không có bản thứ hai | P1-03 (đã xong) |
 | lượt bán ghi **sổ giấy** tính doanh thu ngày nào (`U-032`) | **P1-03** | ADM-52 (nhập bù) | P1-03 |
-| hình dạng *ai đang trực trạm nào* | **P1-07** — ✅ `Done` 2026-09-07 | ~~ADM-21~~ ✅ **`Done` 2026-09-20** | ✅ **hết chạm**: `YC-15` của [`04-yeu-cau-du-lieu.md`](../docs/product/1-system-design/04-yeu-cau-du-lieu.md) viết trước (P1-07), lời `C36` về owner sau (§8.8) và **xác nhận** `YC-15` chứ không thêm yêu cầu nào |
+| hình dạng *ai đang trực trạm nào* | **P1-07** — ✅ `Done` 2026-09-07 | ~~ADM-21~~ ✅ **`Done` 2026-09-20** | ✅ **hết chạm**: `YC-15` của [`04-yeu-cau-du-lieu.md`](../../docs/product/1-system-design/04-yeu-cau-du-lieu.md) viết trước (P1-07), lời `C36` về owner sau (§8.8) và **xác nhận** `YC-15` chứ không thêm yêu cầu nào |
 | hình dạng **vết thao tác** | **P1-07** | ADM-50 | P1-07 |
 | invariant nhóm **TIỀN** + phép đối chiếu | **P1-04** | ADM-41 · ADM-44 | P1-04 |
 | **bảng quầy** bày gì lên đầu | **P1-09** | ADM-02 · ADM-04 | P1-09 |
@@ -223,7 +223,7 @@ mắt người, đúng như **ADR-035** luật 1 đã nói cho ranh giới pha.
 
 **Đừng đọc hai lời ấy từ mục này** — nó chỉ trỏ (`work/findings.md` **F-001**). Cửa mà cả bốn lời
 chốt ngày 2026-09-01 phải đi qua là *chủ quán xác nhận lại → chuyển về owner*; cả bốn đã đi hết, và
-`work/admin-questions.md` §1 nay co lại còn một bảng lịch sử.
+`work/backlog_done/admin-questions.md` §1 nay co lại còn một bảng lịch sử.
 
 ~~**U-034**~~ — mục tổng nhập hàng ngày ghi **con số gì** — **đóng 2026-09-06**: HAI con số, mua
 vào và đã dùng (`master_plan/shop-facts.md` §8.4). Bốn việc nhánh B (**ADM-10**…**ADM-13**) vẫn
@@ -237,7 +237,7 @@ dữ kiện xếp lịch của **repo**, không phải dữ kiện của quán. 
 Chủ quán chốt 2026-09-20 (**Đ-2**, vế mới, hỏi ở ADM-53): lane admin chạy **SONG SONG** với pha 2 —
 *hỏi chủ quán về admin trong khi pha 2 chạy*. Hai nửa của lời ấy, đọc đủ ở owner:
 
-- ✅ **được làm song song: THU LUẬT** — đem các câu `A`…`F` còn mở ở `work/admin-questions.md` §3
+- ✅ **được làm song song: THU LUẬT** — đem các câu `A`…`F` còn mở ở `work/backlog_done/admin-questions.md` §3
   đi hỏi, và chuyển lời về owner. Hai mươi việc *loại 1* của bảng trên vì thế **hết phải chờ pha
   2 đóng**.
 - ⛔ **không làm song song: THI CÔNG** — `docs/decisions.md` **ADR-031** vẫn đứng: ba mảng đi
@@ -254,7 +254,7 @@ này), đừng để bảng này trôi khỏi entry nó tóm tắt (`work/findin
 
 **Mọi mã trong cột ấy đều bấm được** (thêm 2026-09-07): mã `U-XXX` trỏ về
 `docs/product/99-unknowns.md`, mã một chữ cái + số (`B21`, `C36`, `F52`…) trỏ về đúng câu hỏi ở
-`work/admin-questions.md` §3, `ADM-XX` trỏ xuống entry trong chính
+`work/backlog_done/admin-questions.md` §3, `ADM-XX` trỏ xuống entry trong chính
 file này. Link tới hai file kia là **số dòng**, mà số dòng thì trôi khi tài liệu dài ra: sửa một
 hàng thì lấy lại số bằng `grep -n` ngay lượt ấy, đừng chép từ trí nhớ (`CLAUDE.md` §7.3).
 
@@ -262,7 +262,7 @@ hàng thì lấy lại số bằng `grep -n` ngay lượt ấy, đừng chép t�
 |---|---|:--:|:--:|---|
 | [ADM-01](#adm-01) | ca bán | A | 2 | *hết chặn* — chờ thi công pha 2–4 |
 | [ADM-02](#adm-02) | thứ tự bưng | A | 2 | *hết chặn* — chờ thi công pha 2–4 |
-| [ADM-03](#adm-03) | sức chứa | A | 2 | *hết chặn* (đóng 2026-09-06: [`U-039`](../docs/product/99-unknowns.md#L296) [`U-040`](../docs/product/99-unknowns.md#L297)) |
+| [ADM-03](#adm-03) | sức chứa | A | 2 | *hết chặn* (đóng 2026-09-06: [`U-039`](../../docs/product/99-unknowns.md#L296) [`U-040`](../../docs/product/99-unknowns.md#L297)) |
 | [ADM-04](#adm-04) | tổng quan buổi bán | A | 1 | U-054 đã đóng (shop-facts §8.4); U-060 đóng 2026-09-28 (T-118: POS khai và cập nhật số người thực tế; đi giao lúc vắng không thiếu người); còn F52 · F53; owner shop-facts §8.4/§8.6/§8.8 |
 | [ADM-10](#adm-10) | danh mục nguyên liệu | B | 1 | [`B11`](admin-questions.md#L124) [`B12`](admin-questions.md#L127) |
 | [ADM-11](#adm-11) | phiếu nhập hàng | B | 1 | [`B13`](admin-questions.md#L133)…[`B17`](admin-questions.md#L145) |
@@ -287,7 +287,7 @@ hàng thì lấy lại số bằng `grep -n` ngay lượt ấy, đừng chép t�
 | [ADM-45](#adm-45) | bán chạy / giờ cao điểm | E | 1 | E48 đã về shop-facts §8.10; không hỏi lại nhu cầu. Còn đặc tả chỉ tiêu, mốc giờ và phạm vi MVP trước khi thi công. |
 | [ADM-50](#adm-50) | vết thao tác | F | **2 + L3** | Nguồn tên đã có cho quầy (C36) và ngoài quầy (U-057, ghi nhận 2026-09-27), shop-facts §8.8; còn thi công vết theo I-012. |
 | [ADM-51](#adm-51) | phân quyền mảng quản trị | F | 1 | [`F52`](admin-questions.md#L289) [`F53`](admin-questions.md#L292) [`F55`](admin-questions.md#L298) |
-| [ADM-52](#adm-52) | nhập bù (mất điện) | F | 1 | nửa dưới chặn: [`U-032`](../docs/product/99-unknowns.md#L309) [`F54`](admin-questions.md#L295) |
+| [ADM-52](#adm-52) | nhập bù (mất điện) | F | 1 | nửa dưới chặn: [`U-032`](../../docs/product/99-unknowns.md#L309) [`F54`](admin-questions.md#L295) |
 | ~~[ADM-53](#adm-53)~~ | đưa Đ-2 và Đ-4 về owner | F | **3** | ✅ **`Done` 2026-09-20** — cả hai lời đã về owner; `C36` hỏi nhân thể cũng có lời, và [ADM-21](#adm-21) đã đưa nó về owner trong cùng ngày |
 
 **Mã số không đánh lại.** `ADM-05`…`ADM-09`, `ADM-16`…`ADM-19`, `ADM-25`…`ADM-29`, `ADM-34`…`ADM-39`
@@ -552,7 +552,7 @@ làm rõ và đóng; đọc shop-facts §8.4/§8.6/§8.8.
 
 **Tiếp nhận 2026-09-25 — T-089, Codex:** B11/B12 có lời một phần, đã ghi tại
 `master_plan/shop-facts.md` §8.4. Hai tên gõ nhầm đã làm rõ cùng ngày; còn “túi nóng” và đơn vị các tên cũ;
-không coi danh mục hoàn tất. Câu hỏi tiếp ở `work/admin-questions.md` B11/B12.
+không coi danh mục hoàn tất. Câu hỏi tiếp ở `work/backlog_done/admin-questions.md` B11/B12.
 
 **Goal:**
 Xong rồi thì có một danh mục thứ quán mua vào, mỗi thứ một đơn vị tính, và danh mục ấy là **dữ
@@ -772,7 +772,7 @@ thu ngày ghi nợ**, và nợ nhà cung cấp không phải doanh thu theo bấ
 **Vì sao có việc này:**
 `docs/decisions.md` **ADR-012** dựng *Nợ* thành một phần riêng có mục ở cả ba tầng, và
 `docs/product/1-system-design/architecture.md` §12 viết đủ bốn tiểu mục cho nó — **tất cả** là nợ
-của khách. `work/admin-questions.md` §2 đã gọi tên chỗ lệch này ngay lúc mở nhánh B: *"nợ tiền
+của khách. `work/backlog_done/admin-questions.md` §2 đã gọi tên chỗ lệch này ngay lúc mở nhánh B: *"nợ tiền
 hàng, khác hẳn nợ của khách"*.
 
 **Không làm thì mất gì:**
@@ -792,7 +792,7 @@ ghi nợ nhà cung cấp* chặn được mọi phiên sau tự dựng nó.
 ---
 
 ✅ **Lớp chặn THỨ HAI của cả nhánh C đã gỡ, 2026-09-20 (ADM-53).** Lớp ấy là lời chốt **Đ-4** —
-*mảng con người làm cả ba mức* — từng chỉ sống trong `work/admin-questions.md` §1, một file tự khai
+*mảng con người làm cả ba mức* — từng chỉ sống trong `work/backlog_done/admin-questions.md` §1, một file tự khai
 không sở hữu sự thật nào và sẽ bị xoá. Nay nó ở owner: `master_plan/shop-facts.md` **§8.7** ·
 `docs/product/0-ba/admin/01-ranh-gioi.md` §1.6 · `docs/product/1-system-design/architecture.md`
 **§14.4**.
@@ -804,7 +804,7 @@ không sở hữu sự thật nào và sẽ bị xoá. Nay nó ở owner: `maste
 còn chặn bởi các câu `C23`…`C33` của chính chúng.
 
 
-**Cập nhật 2026-09-25 (T-091):** Các lời đáp C24–C35 đã về `master_plan/shop-facts.md` §8.7. Chỉ các vế còn thiếu tại `work/admin-questions.md` §3 tiếp tục chặn; các câu được liệt kê trong phần giải thích bên dưới là nguồn hỏi ban đầu, không có nghĩa tất cả còn trống. Việc ghi nhận lời đáp chưa hoàn thành task triển khai này.
+**Cập nhật 2026-09-25 (T-091):** Các lời đáp C24–C35 đã về `master_plan/shop-facts.md` §8.7. Chỉ các vế còn thiếu tại `work/backlog_done/admin-questions.md` §3 tiếp tục chặn; các câu được liệt kê trong phần giải thích bên dưới là nguồn hỏi ban đầu, không có nghĩa tất cả còn trống. Việc ghi nhận lời đáp chưa hoàn thành task triển khai này.
 
 <a id="adm-20"></a>
 ### ADM-20 — Hệ thống nói về "người đứng quầy" và "người ở bếp" suốt mười ba mục, và không mục nào biết họ là ai
@@ -848,7 +848,7 @@ giữa việc này và ADM-23.
 ### ADM-21 — Quyền huỷ đơn và hoàn tiền gắn với CHỖ ĐỨNG, mà không dữ liệu nào trong hệ thống biết ai đang đứng đâu
 
 **L2** · nhánh C · **loại 3** · ✅ **XONG NGÀY 2026-09-20**
-**Prompt:** [`ADM-21-loi-c36-ve-owner-L2.md`](../prompt/AD/ADM-21-loi-c36-ve-owner-L2.md) — viết
+**Prompt:** [`ADM-21-loi-c36-ve-owner-L2.md`](../../prompt/AD/ADM-21-loi-c36-ve-owner-L2.md) — viết
 2026-09-20, ngay trong lượt nhận việc
 
 **Xong ngày 2026-09-20 — lời `C36` đã về owner, và nó phủ TRẠM QUẦY.** Việc entry này hứa là
@@ -903,7 +903,7 @@ repo:
 Đúng **một** câu chặn nó: `C36` — *người đứng quầy đổi giữa buổi (A đi ăn, B thay) thì quán có muốn
 máy ghi lại mốc đổi ấy không*. **Chủ quán trả lời ngày 2026-09-20** (ADM-53 hỏi nhân thể), và
 **lượt này đã chuyển lời ấy về owner**: đọc ở `master_plan/shop-facts.md` **§8.8**, không đọc ở
-`work/admin-questions.md` §3 nữa — chỗ ấy nay chỉ còn một dòng lịch sử gạch ngang (**F-001**).
+`work/backlog_done/admin-questions.md` §3 nữa — chỗ ấy nay chỉ còn một dòng lịch sử gạch ngang (**F-001**).
 
 ⚠️ **Cái lượt này CỐ Ý KHÔNG làm:** không suy ra một hình dạng dữ liệu nào từ lời `C36` — chỗ cất
 là pha 2 (**ADR-035**); không viết một invariant mới — `quality/invariants.md` **I-012** đã đòi
@@ -919,7 +919,7 @@ nên phép chấm một-đối-một giữa §1 của file ấy và bảng §8 c
 ---
 
 
-**Cập nhật 2026-09-25 (T-091):** Các lời đáp C24–C35 đã về `master_plan/shop-facts.md` §8.7. Chỉ các vế còn thiếu tại `work/admin-questions.md` §3 tiếp tục chặn; các câu được liệt kê trong phần giải thích bên dưới là nguồn hỏi ban đầu, không có nghĩa tất cả còn trống. Việc ghi nhận lời đáp chưa hoàn thành task triển khai này.
+**Cập nhật 2026-09-25 (T-091):** Các lời đáp C24–C35 đã về `master_plan/shop-facts.md` §8.7. Chỉ các vế còn thiếu tại `work/backlog_done/admin-questions.md` §3 tiếp tục chặn; các câu được liệt kê trong phần giải thích bên dưới là nguồn hỏi ban đầu, không có nghĩa tất cả còn trống. Việc ghi nhận lời đáp chưa hoàn thành task triển khai này.
 
 <a id="adm-22"></a>
 ### ADM-22 — Trả lương theo buổi hay theo ngày thì đều phải biết ai đã làm buổi nào, và hôm nay không có chỗ nào ghi
@@ -932,7 +932,7 @@ Xong rồi thì mỗi buổi có một bản ghi ai làm, vào lúc nào, ra lú
 tiền mà không phải hỏi lại ai.
 > ⚠️ *(Cập nhật 2026-10-01, `P2A-09`)* Goal này viết trước lời chủ quán 2026-09-30 (đóng `U-069` · `U-070`, `shop-facts.md` §8.7):
 > mỗi người mỗi ngày **một ô** *có đi làm*, chủ quán tick, không giờ vào · ra, không buổi. Lược đồ theo
-> lời ấy: `P2A-03`, [`13-luoc-do-cham-cong.md`](../docs/product/2-db/13-luoc-do-cham-cong.md). Đọc lời ở owner, không ở Goal này.
+> lời ấy: `P2A-03`, [`13-luoc-do-cham-cong.md`](../../docs/product/2-db/13-luoc-do-cham-cong.md). Đọc lời ở owner, không ở Goal này.
 
 **Nói một câu, việc phải làm là gì:**
 Chốt **luật chấm công**: ai bấm, bấm bằng gì, sửa được không và ai sửa được. Việc **không** phải
@@ -960,7 +960,7 @@ có trừ không, muộn bao nhiêu phút mới tính) · `C30` (nghỉ báo tr�
 ---
 
 
-**Cập nhật 2026-09-25 (T-091):** Các lời đáp C24–C35 đã về `master_plan/shop-facts.md` §8.7. Chỉ các vế còn thiếu tại `work/admin-questions.md` §3 tiếp tục chặn; các câu được liệt kê trong phần giải thích bên dưới là nguồn hỏi ban đầu, không có nghĩa tất cả còn trống. Việc ghi nhận lời đáp chưa hoàn thành task triển khai này.
+**Cập nhật 2026-09-25 (T-091):** Các lời đáp C24–C35 đã về `master_plan/shop-facts.md` §8.7. Chỉ các vế còn thiếu tại `work/backlog_done/admin-questions.md` §3 tiếp tục chặn; các câu được liệt kê trong phần giải thích bên dưới là nguồn hỏi ban đầu, không có nghĩa tất cả còn trống. Việc ghi nhận lời đáp chưa hoàn thành task triển khai này.
 
 <a id="adm-23"></a>
 ### ADM-23 — Lương là khoản chi lớn thứ hai của quán và nó chưa tồn tại trong bất kỳ phép tính nào
@@ -1001,7 +1001,7 @@ một bảng lương thiếu luật tạm ứng là một bảng lương trả t
 ---
 
 
-**Cập nhật 2026-09-25 (T-091):** Các lời đáp C24–C35 đã về `master_plan/shop-facts.md` §8.7. Chỉ các vế còn thiếu tại `work/admin-questions.md` §3 tiếp tục chặn; các câu được liệt kê trong phần giải thích bên dưới là nguồn hỏi ban đầu, không có nghĩa tất cả còn trống. Việc ghi nhận lời đáp chưa hoàn thành task triển khai này.
+**Cập nhật 2026-09-25 (T-091):** Các lời đáp C24–C35 đã về `master_plan/shop-facts.md` §8.7. Chỉ các vế còn thiếu tại `work/backlog_done/admin-questions.md` §3 tiếp tục chặn; các câu được liệt kê trong phần giải thích bên dưới là nguồn hỏi ban đầu, không có nghĩa tất cả còn trống. Việc ghi nhận lời đáp chưa hoàn thành task triển khai này.
 
 <a id="adm-24"></a>
 ### ADM-24 — Bảng lương sẽ nằm trong cùng một hệ thống mà bốn người khác đang dùng mỗi ngày
@@ -1389,14 +1389,14 @@ dữ liệu chưa với tới**, ngay cạnh *"Ai đang trực trạm nào, lúc
 2026-09-27. Lời đã ở shop-facts §8.8, phần thi công theo pha nhận nó.
 
 **Acceptance · Verify:** trong file prompt của **P1-07** và của **ADM-21**
-([`ADM-21-loi-c36-ve-owner-L2.md`](../prompt/AD/ADM-21-loi-c36-ve-owner-L2.md)).
+([`ADM-21-loi-c36-ve-owner-L2.md`](../../prompt/AD/ADM-21-loi-c36-ve-owner-L2.md)).
 
 [↑ đầu file](#top)
 
 ---
 
 
-**Cập nhật 2026-09-25 (T-091):** Các lời đáp C24–C35 đã về `master_plan/shop-facts.md` §8.7. Chỉ các vế còn thiếu tại `work/admin-questions.md` §3 tiếp tục chặn; các câu được liệt kê trong phần giải thích bên dưới là nguồn hỏi ban đầu, không có nghĩa tất cả còn trống. Việc ghi nhận lời đáp chưa hoàn thành task triển khai này.
+**Cập nhật 2026-09-25 (T-091):** Các lời đáp C24–C35 đã về `master_plan/shop-facts.md` §8.7. Chỉ các vế còn thiếu tại `work/backlog_done/admin-questions.md` §3 tiếp tục chặn; các câu được liệt kê trong phần giải thích bên dưới là nguồn hỏi ban đầu, không có nghĩa tất cả còn trống. Việc ghi nhận lời đáp chưa hoàn thành task triển khai này.
 
 <a id="adm-51"></a>
 ### ADM-51 — Mô hình quyền hiện có gắn với CHỖ ĐỨNG, và mảng quản trị đầy những việc làm khi không đứng ở chỗ nào
@@ -1477,7 +1477,7 @@ trả lời hộ `U-032` là viết chồng lên một bước pha 1 đang chờ
 
 **L1** · nhánh F · **loại 3** · ✅ **XONG NGÀY 2026-09-20** — nhánh **B** của *Acceptance* (chủ quán
 trả lời được trong lượt)
-**Prompt:** [`prompt/AD/ADM-53-hai-loi-ve-owner-L1.md`](../prompt/AD/ADM-53-hai-loi-ve-owner-L1.md) — viết 2026-09-04 (T-058)
+**Prompt:** [`prompt/AD/ADM-53-hai-loi-ve-owner-L1.md`](../../prompt/AD/ADM-53-hai-loi-ve-owner-L1.md) — viết 2026-09-04 (T-058)
 
 **Xong ngày 2026-09-20 — ba câu hỏi, ba lời.** Chủ quán trả lời cả ba trong một lượt:
 
@@ -1496,7 +1496,7 @@ trả lời được trong lượt)
 §8.6 đã bị hai lượt khác lấy trong ngày 2026-09-04; số thật lấy theo §8.3 tại thời điểm chạy.
 
 **Goal:**
-Xong rồi thì bốn lời chốt ngày 2026-09-01 đều nằm ở owner của chúng, `work/admin-questions.md` §1
+Xong rồi thì bốn lời chốt ngày 2026-09-01 đều nằm ở owner của chúng, `work/backlog_done/admin-questions.md` §1
 co lại còn một dòng lịch sử, và câu *lane admin chạy song song pha 1 hay chờ pha 1* có lời.
 
 **Nói một câu, việc phải làm là gì:**
@@ -1530,7 +1530,7 @@ BA-13 đều `Done` tính tới 2026-09-04. Nhưng điều kiện đủ không t
 **Cách hoàn thành — đủ mười bước, 1 tới 10.**
 Luật chung ở `work/backlog.md` → *Vòng chạy một task L1*; dưới đây là việc riêng của việc này.
 
-1. Đọc `work/admin-questions.md` §1 (bảng bốn lời) · `master_plan/shop-facts.md` §7.1 nhật ký ·
+1. Đọc `work/backlog_done/admin-questions.md` §1 (bảng bốn lời) · `master_plan/shop-facts.md` §7.1 nhật ký ·
    §8.3 (cách đánh số tiếp) · §8.4 (bản mẫu T-050 đã làm) · `docs/product/0-ba/admin/01-ranh-gioi.md`
    §1.6 · `docs/product/1-system-design/architecture.md` §14 · `docs/decisions.md` **ADR-013** ·
    **ADR-031**.
@@ -1551,7 +1551,7 @@ Luật chung ở `work/backlog.md` → *Vòng chạy một task L1*; dưới đ�
    còn Gate 1b và Gate 1c vẫn chạy.
 8. `grep -rn` cụm *"chưa được xác nhận lại"*, *"Đ-2"*, *"Đ-4"* và *"ADM-53"* — mọi pointer nói
    ngược lời vừa ghi là bug của **lượt này**, không phải task sau (`CLAUDE.md` §7.2).
-9. Gạch `~~ADM-53~~` ở `work/admin-questions.md` §1 và §2, sửa banner trạng thái của file ấy; nếu
+9. Gạch `~~ADM-53~~` ở `work/backlog_done/admin-questions.md` §1 và §2, sửa banner trạng thái của file ấy; nếu
    cả bốn lời đã về owner thì §1 co lại còn một dòng lịch sử trỏ tới owner. Tick ADM-53 ở
    `work/backlog.md` → *Done*; entry này **ở lại đây** kèm một dòng *Xong ngày…* (luật 3 đầu file).
    Xoá pattern của mình trong `work/scope.txt`.
@@ -1581,7 +1581,7 @@ trống), viết đủ hình dạng mà luật 6 quy định cho loại của n�
 
 - **Chỉ thêm một dòng ở `work/backlog.md` → *Ready* nếu nó nhận được ngay** (luật 1). Việc còn chờ
   chủ quán thì **không** có dòng trạng thái nào.
-- **Câu hỏi mới cho chủ quán vào `work/admin-questions.md` §3**, không vào đây, và không vào
+- **Câu hỏi mới cho chủ quán vào `work/backlog_done/admin-questions.md` §3**, không vào đây, và không vào
   `docs/product/99-unknowns.md` — mục ấy chỉ nhận câu **đã hỏi mà chủ quán chưa quyết được**, và
   `brief.sh` cắt nó ở mười hai mục (**F-012**).
 - **Lời giải thì đi về owner ở `CLAUDE.md` §2**, vào **mục riêng có nhãn** của mảng admin

@@ -1,7 +1,7 @@
 # P1-02 — Ranh giới hệ thống: actor · phụ thuộc ngoài · đường suy giảm (L2) · pha 1, bước 2/12
 
 > Bước **2/12** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-02**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-02**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** P1-01 — **đã xong 2026-09-04** (`docs/decisions.md` **ADR-035**).
 > **Không chờ câu hỏi nghiệp vụ nào đang mở.** Chạy song song được với P1-03, P1-05, P1-06, P1-09.
 
@@ -39,7 +39,7 @@ thiết kế như thể mọi thứ luôn sống.
   (bản đồ file ở kế hoạch §5). File sinh ra **cùng** dòng nội dung đầu tiên của nó, không sớm hơn.
 - `docs/product/00-index.md` — **một dòng** vào bảng *Pha 1*, trong **cùng** thay đổi
 - `work/backlog.md` — **chỉ** dòng P1-02 (*In Progress* → *Done*) + entry nếu cần
-- `work/backlog_SD.md` — **chỉ** một dòng *Xong ngày…* ở đầu entry P1-02
+- `work/backlog_done/backlog_SD.md` — **chỉ** một dòng *Xong ngày…* ở đầu entry P1-02
 - `work/scope.txt` — **thêm** khối của mình, không ghi đè khối của phiên khác (**F-010** · **F-014**)
 
 Không được sửa:

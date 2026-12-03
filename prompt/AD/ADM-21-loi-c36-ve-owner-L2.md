@@ -1,8 +1,8 @@
 # ADM-21 — Đưa lời `C36` về owner: **mốc đổi người ở quầy** (L2) · lane admin
 
-> Mô tả dài ở `work/backlog_AD.md` → **ADM-21**; trạng thái ở `work/backlog.md`.
+> Mô tả dài ở `work/backlog_done/backlog_AD.md` → **ADM-21**; trạng thái ở `work/backlog.md`.
 > **Loại 3** — việc duy nhất của lane nhận được ngay kể từ 2026-09-20, khi `ADM-53` `Done`
-> (`work/backlog_AD.md`, mục *Cổng của cả lane*).
+> (`work/backlog_done/backlog_AD.md`, mục *Cổng của cả lane*).
 > **Mở khoá:** chỗ chạm thứ hai giữa hai mảng ở `docs/product/1-system-design/architecture.md`
 > §14.3, và vế *ai* của **ADM-50**.
 >
@@ -22,13 +22,13 @@ ngày luật quyền ra đời**.
 
 | Câu | Lời chủ quán | Hôm nay nằm ở đâu |
 |---|---|---|
-| **`C36`** — người đứng quầy đổi giữa buổi thì máy có ghi lại mốc đổi ấy không | **"Có — ghi cả mốc đổi, ai vào ai ra lúc mấy giờ"** | ❌ **chỉ** `work/admin-questions.md` §3 |
+| **`C36`** — người đứng quầy đổi giữa buổi thì máy có ghi lại mốc đổi ấy không | **"Có — ghi cả mốc đổi, ai vào ai ra lúc mấy giờ"** | ❌ **chỉ** `work/backlog_done/admin-questions.md` §3 |
 
-`work/admin-questions.md` **tự khai ở banner đầu trang rằng nó sẽ bị xoá** khi mọi câu đã chuyển
+`work/backlog_done/admin-questions.md` **tự khai ở banner đầu trang rằng nó sẽ bị xoá** khi mọi câu đã chuyển
 đi. Lời `C36` đang sống trong đúng file ấy, và nó là **tiền đề duy nhất** của mức 1 (*ai đang trực
 trạm nào*) mà `master_plan/shop-facts.md` §8.7 vừa chốt ngày 2026-09-20.
 
-Đọc trước khi viết dòng đầu tiên: `work/admin-questions.md` §3 câu `C36` (nguyên văn lời đáp) ·
+Đọc trước khi viết dòng đầu tiên: `work/backlog_done/admin-questions.md` §3 câu `C36` (nguyên văn lời đáp) ·
 `master_plan/shop-facts.md` §3 (năm trạm, bốn vai) · §7.1 (nhật ký chốt) · §7.2 (chỗ **suy ra**, mã
 `S-X`) · §8.3 (cách đánh số tiếp) · §8.6 (hàng 6 và hàng 7) · §8.7 (mức sâu mảng con người) ·
 `docs/product/0-ba/admin/01-ranh-gioi.md` §1.6 · `docs/product/1-system-design/architecture.md` §4
@@ -37,7 +37,7 @@ trạm nào*) mà `master_plan/shop-facts.md` §8.7 vừa chốt ngày 2026-09-2
 
 ## Goal
 
-Lời `C36` nằm ở owner của nó, `work/admin-questions.md` §3 hết là chỗ duy nhất giữ nó, và luật
+Lời `C36` nằm ở owner của nó, `work/backlog_done/admin-questions.md` §3 hết là chỗ duy nhất giữ nó, và luật
 quyền chốt từ 2026-08-30 lần đầu tiên đứng được trên một dữ kiện thật — **cho trạm `quay`**, đúng
 phạm vi lời chủ quán nói, không rộng hơn một chữ.
 
@@ -51,9 +51,9 @@ phạm vi lời chủ quán nói, không rộng hơn một chữ.
 - `docs/product/1-system-design/architecture.md` — §14 khối **có nhãn**, cộng hàng *Ai đang trực
   trạm nào* của bảng §14.3 và câu cuối §14.4
 - `docs/product/99-unknowns.md` — **những vế chủ quán KHÔNG chạm tới**, mỗi vế một `U-XXX` (tiền lệ:
-  bốn vế của nhóm `A`, `work/admin-questions.md` §3)
-- `work/admin-questions.md` — §3: gạch `C36`, trỏ về owner; banner đầu file
-- `work/backlog.md` · `work/backlog_AD.md` · `prompt/AD/README.md` — trạng thái, entry, mọi pointer
+  bốn vế của nhóm `A`, `work/backlog_done/admin-questions.md` §3)
+- `work/backlog_done/admin-questions.md` — §3: gạch `C36`, trỏ về owner; banner đầu file
+- `work/backlog.md` · `work/backlog_done/backlog_AD.md` · `prompt/AD/README.md` — trạng thái, entry, mọi pointer
   nói *"`C36` chưa về owner"*
 - `docs/private/work-flow-session/guidline/tom_tat_du_an.md` — mục *Công việc sẵn sàng tiếp theo* và danh sách câu
   mở (bản tóm tắt, không sở hữu gì — sửa cho khỏi nói ngược owner)
@@ -72,8 +72,8 @@ Không được sửa:
   lời `C36` là **luật**, không phải hình dạng dữ liệu. Chỗ cất vẫn là pha 2 (**ADR-035**).
 - **`master_plan/shop-facts.md` §1–§7** trừ đúng **một** dòng nhật ký §7.1 — dữ kiện admin chỉ vào
   §8 (§8.3).
-- **Mọi câu hỏi khác ở `work/admin-questions.md` §3** ngoài `C36`.
-- **`work/backlog_AD.md` entry của việc khác ADM-21** — trừ dòng *chặn bởi* ở bảng mục lục, thứ
+- **Mọi câu hỏi khác ở `work/backlog_done/admin-questions.md` §3** ngoài `C36`.
+- **`work/backlog_done/backlog_AD.md` entry của việc khác ADM-21** — trừ dòng *chặn bởi* ở bảng mục lục, thứ
   buộc phải khớp trong cùng lượt (`CLAUDE.md` §7.2).
 
 ## Constraints
@@ -82,7 +82,7 @@ Không được sửa:
   thành luật cho *cả năm trạm* là suy hộ — đúng họ lỗi **F-004**. Bốn trạm còn lại chưa có lời, và
   chỗ hở ấy phải mang một mã `U-XXX`, không được thành một câu văn êm tai.
 - **Vế chủ quán không chạm tới thành CÂU HỎI CÓ MÃ, không thành suy luận.** Tiền lệ đứng sẵn ở
-  `work/admin-questions.md` §3: bốn vế của nhóm `A` thành `U-038`…`U-041`. Mã mới lấy số tiếp theo
+  `work/backlog_done/admin-questions.md` §3: bốn vế của nhóm `A` thành `U-038`…`U-041`. Mã mới lấy số tiếp theo
   trong `docs/product/99-unknowns.md`, viết đúng hợp đồng hình dạng *Cách viết một câu ở đây* — một
   **gạch đầu dòng** trong vùng đang mở, nếu không `scripts/brief.sh` sẽ không thấy nó (**F-008** ·
   **F-012**).
@@ -113,7 +113,7 @@ Không được sửa:
 5. Mọi vế chủ quán không chạm tới có mã riêng ở `docs/product/99-unknowns.md`, mỗi mã là **một gạch
    đầu dòng** trong vùng *Đang mở*, có đủ *vì sao không được suy hộ* · *ai trả lời được* · *đang
    chặn gì* · *cách hỏi*, và mục lục đầu file có dòng tương ứng.
-6. `work/admin-questions.md` §3: `C36` bị **gạch** và trỏ về owner; banner đầu file hết nói *"`C36`
+6. `work/backlog_done/admin-questions.md` §3: `C36` bị **gạch** và trỏ về owner; banner đầu file hết nói *"`C36`
    chưa về owner"*; con số câu để trống đo lại trong lượt này bằng lệnh, không chép
    (**F-003**).
 7. **Không một pointer nào trong repo còn nói `C36` chưa về owner.** Lệnh grep ở *Verify* bước (4)
@@ -122,7 +122,7 @@ Không được sửa:
    từ `C36` sang mã `U-XXX` mới, **không** biến mất.
 9. Không dòng nào viết trong lượt này chứa tên bảng · tên cột · endpoint · route · component; bảng
    §8 của `architecture.md` **không** mất hàng nào.
-10. ADM-21 tick *Done* ở `work/backlog.md`; entry ở `work/backlog_AD.md` **ở lại** kèm dòng *Xong
+10. ADM-21 tick *Done* ở `work/backlog.md`; entry ở `work/backlog_done/backlog_AD.md` **ở lại** kèm dòng *Xong
     ngày…* (luật 3 đầu file ấy); `prompt/AD/README.md` đổi hàng ADM-21 · ADM-50 và bảng ba loại;
     khối pattern của mình đã xoá khỏi `work/scope.txt`.
 11. `./scripts/gate.sh` xanh — kể cả Gate 1c (một mã đóng bị nhắc như còn mở) và Gate 1d (ranh giới

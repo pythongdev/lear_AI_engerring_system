@@ -48,7 +48,7 @@ hồ sơ của chính bước ấy, không cần đọc lại `work/proposals/`.
 ## Scope
 
 Được sửa:
-- `work/backlog_DB.md`: phần *Cách hoàn thành*, *Bẫy hay sửa nhầm nhất* và *Không làm thì mất gì*
+- `work/backlog_done/backlog_DB.md`: phần *Cách hoàn thành*, *Bẫy hay sửa nhầm nhất* và *Không làm thì mất gì*
   của P2-03, P2-04, P2-05, P2-10, P2-12. **Không** điền khối *Nhận việc* (**ADR-051**)
 - `master_plan/DB_master_plan_banh_cuon_ba_thanh.md`: §6 cột *Đầu ra kiểm chứng được* của P2-05
   (dòng 4) và §8 bảng *Đang chặn* (thêm các `F-XXX` mới cùng bước bị chạm)
@@ -66,7 +66,7 @@ Không được sửa:
 
 Dòng chép vào `work/scope.txt` (thêm khối của mình, đừng ghi đè khối phiên khác):
 ```text
-work/backlog_DB.md
+work/backlog_done/backlog_DB.md
 master_plan/DB_master_plan_banh_cuon_ba_thanh.md
 work/findings.md
 work/backlog.md
@@ -95,7 +95,7 @@ work/backlog.md
 - **Mỗi bài học ở đúng một chỗ.** Một bài học xuất hiện ở hai entry (ví dụ dòng 2 ở cả P2-03 và
   P2-12) thì một chỗ nói luật, chỗ kia chỉ **trỏ** sang (**F-001**).
 - Viết trích dẫn bằng chính lời của repo này, không dán nguyên đoạn `nghien-cuu.md`. Mỗi bẫy tối đa
-  ba dòng, cùng giọng với các bẫy đang có trong `work/backlog_DB.md`.
+  ba dòng, cùng giọng với các bẫy đang có trong `work/backlog_done/backlog_DB.md`.
 - Đọc `git status` trước khi sửa. `work/backlog.md` đang mang thay đổi chưa commit của T-094,
   T-095. Không stage và không gộp phần đó (**F-025**, `CLAUDE.md` §6.1).
 
@@ -116,10 +116,10 @@ work/backlog.md
 
 ```bash
 git diff --stat
-git diff -U0 master_plan/ work/backlog_DB.md work/findings.md \
+git diff -U0 master_plan/ work/backlog_done/backlog_DB.md work/findings.md \
   | grep -nE '^\+.*(\b(orders|order_items|table_sessions|payments|products|qr_token|open_key|is_active|is_available)\b|[0-9]\.000|utf8mb4|ascii_bin|CHAR\(|INT UNSIGNED|RANDOM_BYTES|UUID\()'
 # lệnh chưa lọc cạnh lệnh đã lọc (F-017): phải thấy các dòng thêm mới ở đây
-git diff -U0 master_plan/ work/backlog_DB.md work/findings.md | grep -c '^+'
+git diff -U0 master_plan/ work/backlog_done/backlog_DB.md work/findings.md | grep -c '^+'
 grep -n '^### F-' work/findings.md | tail -4
 ./scripts/gate.sh
 ```

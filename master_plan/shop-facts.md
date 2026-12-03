@@ -164,7 +164,7 @@ thể là bất cứ ai pos sẽ chỉ định."*
   chủ quán ghi nhận 2026-09-27: POS khai tên, người giao thực hiện thao tác.
   Luật đầy đủ ở **§8.8**; §6.7 giữ thao tác của người giao tại chỗ khách.
   **E51** (*người đi giao nộp tiền về*) đã nhận 2026-09-25 tại **§8.10**;
-  cách theo dõi còn cần làm rõ tại `work/admin-questions.md` §3.
+  cách theo dõi còn cần làm rõ tại `work/backlog_done/admin-questions.md` §3.
 
 ## 4. Menu, giá và tuỳ chọn
 
@@ -1421,7 +1421,7 @@ giới đã chốt** như bốn ranh giới ở §6.12 — cho máy chia mẻ l�
         vế cuối của `U-042` — câu ấy nay **đóng**). Nguyên văn: *"trả lời nối tiếp 12–15"*.
         ⇒ Danh sách bàn của quán là **1…15**, mỗi cái gọi tên được bằng đúng số của nó — vế mà
         **ADR-027** cần (*chỉ ghép sang bàn trống*, nên phải gọi tên được **từng** bàn) nay **hết
-        hở**, và `work/backlog_AD.md` **ADM-03** (danh sách bàn) cũng vậy.
+        hở**, và `work/backlog_done/backlog_AD.md` **ADM-03** (danh sách bàn) cũng vậy.
         - *Chỗ lời chốt không nói, đừng đọc thêm* (`CLAUDE.md` §3.5): không lời nào nói bàn có
           **tên** nào ngoài số, không lời nào nói bốn bàn mới đặt ở khu nào, và không lời nào gắn
           thứ tự số với vị trí ngồi trong quán.
@@ -1550,12 +1550,12 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-09-08 | **Hoàn tiền trả lại bằng gì cũng không có luật cứng — POS quyết từng ca** (đóng **U-044**) — nguyên văn *"tuỳ vào tình hình thực tế, pos quyết định"* ⇒ khách đã chuyển khoản có thể được hoàn bằng **tiền mặt lấy trong két** hoặc **chuyển khoản lại**, và ngược lại. *Vết hoàn tiền phải ghi thêm **phương thức trả lại** là suy ra từ §6.10, không phải lời chủ quán*; hệ quả cho phép trừ tiền két: **I-021** viết lại, **ADR-046** | **§6.4** · §8.5 |
 | 2026-09-15 | **Lúc một vai rời quán đi giao, NGƯỜI ĐỨNG QUẦY (POS) gánh trạm của người ấy — và khoảng trống ấy KHÔNG là thiếu người** (đóng **U-050**) — nguyên văn *"pos gánh, không thiếu người vì đi ship luc quán vắng."* ⇒ ba trạm riêng có **một** ngoại lệ: `quay` kiêm trạm bị bỏ trống trong lúc có người đi giao; khoảng trống ấy không tính vào số 7 của §8.6 — cách đọc lúc ấy coi “lúc quán vắng” là lý do; chủ quán bổ sung điều kiện chỉ đi giao lúc vắng ngày 2026-09-27 (U-060), xem §3. *Khi chính người đứng quầy đi giao thì ai gánh `quay` — lời chốt va lời `U-049` (*"bất cứ ai"*) ⇒ **U-052*** | **§3** · §8.6 |
 | 2026-09-15 | **KHÔNG có ngưỡng nhắc sắp hết: chủ quán tự đọc hai con số mua vào · đã dùng rồi tự kết luận thiếu hay đủ** (đóng **U-045**) — nguyên văn *"chủ quán tự đọc rôi đưa ra kết luận"* ⇒ máy không kết luận, không nhắc; danh mục §8.4 không mọc cột *ngưỡng*; §8.4 đứng nguyên ở mức sổ ghi tay điện tử. *Mục tổng quan bày gì cho vế nguyên liệu thì lời ấy không nói ⇒ **U-051**; đơn vị tính vẫn ở câu **B12*** | **§8.4** · §8.6 |
-| 2026-09-16 | **Bốn bàn mới đánh số NỐI TIẾP 12 · 13 · 14 · 15 ⇒ danh sách bàn là 1…15** (đóng **U-042**, vế cuối) — nguyên văn *"trả lời nối tiếp 12–15"*. ⇒ mọi bàn gọi tên được bằng đúng số của nó: vế **ADR-027** cần (*chỉ ghép sang bàn trống*) và `work/backlog_AD.md` **ADM-03** hết hở. *Không lời nào nói bàn có tên ngoài số, cũng không lời nào gắn số với vị trí ngồi* | **§1** · §6.25 |
+| 2026-09-16 | **Bốn bàn mới đánh số NỐI TIẾP 12 · 13 · 14 · 15 ⇒ danh sách bàn là 1…15** (đóng **U-042**, vế cuối) — nguyên văn *"trả lời nối tiếp 12–15"*. ⇒ mọi bàn gọi tên được bằng đúng số của nó: vế **ADR-027** cần (*chỉ ghép sang bàn trống*) và `work/backlog_done/backlog_AD.md` **ADM-03** hết hở. *Không lời nào nói bàn có tên ngoài số, cũng không lời nào gắn số với vị trí ngồi* | **§1** · §6.25 |
 | 2026-09-16 | **Web ngừng nhận đơn KHÔNG do đồng hồ: máy BÁO, POS QUYẾT, mở lại bằng NÚT** (đóng **U-043**) — nguyên văn *"hiên thông báo để pos quyết định nếu dừng cần có nut mở lại"* ⇒ không có con số cửa sổ nào; hệ thống hiện thông báo ở quầy, POS quyết dừng ba kênh khách tự bấm, và đã dừng thì không tự mở lại. ⇒ lật luật 1 của `docs/product/1-system-design/05-realtime-va-du-phong.md` §3 và một câu *Verification* của **I-008** (**ADR-047**). *Lúc ấy mở U-053; đã đóng 2026-09-25, xem §6.11.* | **§6.11** · `quality/invariants.md` **I-008** |
 | 2026-09-16 | **Mục tổng quan bày THỜI GIAN NHẬP · TỔNG ĐÃ DÙNG · SỐ THIẾU do máy trừ** (đóng **U-051**) — nguyên văn *"thời gian nhâp sản phẩm và tổng đã sử dụng lấy thiếu bằng tổng đã nhập trừ đi sử dụng"* ⇒ *thiếu = tổng đã nhập − tổng đã dùng*; máy **cộng dồn hộ** nhưng vẫn không có ngưỡng và không kết luận (`U-045` đứng nguyên), §8.4 vẫn ở mức sổ ghi tay điện tử. *Lúc ấy mở U-054; lời bổ sung đã chốt mốc ngày mua sản phẩm, ghi nhận 2026-09-27 tại §8.4.* | **§8.4** · §8.6 (hàng 7) |
 | 2026-09-16 | **NGƯỜI ĐỨNG QUẦY KHÔNG BAO GIỜ ĐI GIAO** (đóng **U-052**) — nguyên văn *"người đứng quầy khônng đi giao"* ⇒ chữ *"bất cứ ai"* của `U-049` hẹp lại còn **ba** vai (`trang_banh` · `gap_banh` · `canh`+`don_ban`); trạm `quay` không bao giờ bỏ trống vì đi giao, nên lời *"pos gánh"* của `U-050` luôn có người gánh. *Lời này không đụng tới chủ quán — §3 vẫn để chủ quán thỉnh thoảng đứng quầy* | **§3** · §8.6 |
-| 2026-09-20 | **Mảng CON NGƯỜI làm tới CẢ BA MỨC: ai đang trực trạm nào · chấm công · tính lương trên máy** (xác nhận lại lời chốt **Đ-4** ngày 2026-09-01; việc đi hỏi: `work/backlog_AD.md` **ADM-53**) — chủ quán chọn *"Đúng, cả ba mức"*. *Lời này chốt **mức sâu**, không chốt một con số nào: đơn giá công, kỳ trả lương, quyền xem lương vẫn là các câu `C23`…`C35` ở `work/admin-questions.md` §3* | **§8.7** |
-| 2026-09-20 | **Mỗi lần ĐỔI NGƯỜI Ở QUẦY là một mốc CÓ GIỜ — ghi cả ai vào, ai ra** (trả lời câu `C36`; hỏi qua `work/backlog_AD.md` **ADM-53**, chuyển về owner qua **ADM-21**, cùng ngày) — nguyên văn *"Có — ghi cả mốc đổi, ai vào ai ra lúc mấy giờ"* ⇒ đơn nào, huỷ nào, hoàn tiền nào cũng truy ra được người đang đứng quầy lúc ấy. Đây là dữ kiện **đầu tiên** đỡ được luật quyền gắn **chỗ đứng** của §6.13 và **ADR-016**. *Lúc ấy mở U-055/U-056/U-057; cập nhật 2026-09-25 ở §8.8: U-055/U-056 đã có lời, U-057 có lời một phần.* | **§8.8** · §8.7 (mức 1) |
+| 2026-09-20 | **Mảng CON NGƯỜI làm tới CẢ BA MỨC: ai đang trực trạm nào · chấm công · tính lương trên máy** (xác nhận lại lời chốt **Đ-4** ngày 2026-09-01; việc đi hỏi: `work/backlog_done/backlog_AD.md` **ADM-53**) — chủ quán chọn *"Đúng, cả ba mức"*. *Lời này chốt **mức sâu**, không chốt một con số nào: đơn giá công, kỳ trả lương, quyền xem lương vẫn là các câu `C23`…`C35` ở `work/backlog_done/admin-questions.md` §3* | **§8.7** |
+| 2026-09-20 | **Mỗi lần ĐỔI NGƯỜI Ở QUẦY là một mốc CÓ GIỜ — ghi cả ai vào, ai ra** (trả lời câu `C36`; hỏi qua `work/backlog_done/backlog_AD.md` **ADM-53**, chuyển về owner qua **ADM-21**, cùng ngày) — nguyên văn *"Có — ghi cả mốc đổi, ai vào ai ra lúc mấy giờ"* ⇒ đơn nào, huỷ nào, hoàn tiền nào cũng truy ra được người đang đứng quầy lúc ấy. Đây là dữ kiện **đầu tiên** đỡ được luật quyền gắn **chỗ đứng** của §6.13 và **ADR-016**. *Lúc ấy mở U-055/U-056/U-057; cập nhật 2026-09-25 ở §8.8: U-055/U-056 đã có lời, U-057 có lời một phần.* | **§8.8** · §8.7 (mức 1) |
 | 2026-09-25 | Chủ quán trả lời C24–C35 về phân công, công, lương và quyền xem (T-091); giữ riêng các vế chưa rõ | §8.7 |
 | 2026-09-25 | Chủ quán sửa B19/B20: cách gọi và việc dùng lại ngày mai; không có người ghi hỏng / đổ / cháy (T-095), thay lời cũ tương ứng của T-090 | §8.4 |
 | 2026-09-25 | Chủ quán trả lời B18–B20/B22: kiểm lại cuối buổi, đồ chưa bán hết, người ghi sự cố và không cần giá vốn một suất (T-090) | §8.4 |
@@ -1792,7 +1792,7 @@ túi chữ T để đựng hộp canh. Không tự hợp nhất các tên khác 
 Chưa có lịch mua cố định được nêu; không suy người đi mua cũng là người duy nhất được nhập liệu.
 “Mua ở nhiều nơi” chưa xác nhận **cùng một mặt hàng** có nhiều nhà cung cấp hay không,
 chủ quán bổ sung cùng ngày: “mua từ chợ các mối”. Vế một mặt hàng/nhiều nguồn vẫn chưa rõ.
-Phần cần hỏi tiếp nằm tại `work/admin-questions.md` B11, B12, B15.
+Phần cần hỏi tiếp nằm tại `work/backlog_done/admin-questions.md` B11, B12, B15.
 Danh mục cũ vẫn giữ: những mặt hàng chưa có đơn vị trong lời đáp này chưa được tự gán đơn vị.
 
 **Kiểm lại cuối buổi và ghi sự cố — chủ quán trả lời B18–B20/B22 ngày
@@ -1815,7 +1815,7 @@ Danh mục cũ vẫn giữ: những mặt hàng chưa có đơn vị trong lời
 “Mua hàng trả ngay và nợ”; chứng từ/trao đổi tiền hàng “qua tin nhắn”. Như vậy có cả
 mua trả ngay và mua ghi nợ; chưa chốt kỳ trả nợ, cách trả từng phần hoặc ai ghi nhận thanh toán.
 Lời đáp không xác nhận có hay không hóa đơn giấy, cũng không yêu cầu hệ thống tự đọc tin nhắn.
-Kỳ trả nợ còn hỏi tại `work/admin-questions.md` B16.
+Kỳ trả nợ còn hỏi tại `work/backlog_done/admin-questions.md` B16.
 
 - **Danh mục đã có một phần đơn vị mua** (2026-09-25, bảng trên); B12 còn hỏi đơn vị của
   những tên cũ chưa được bổ sung. Phần **ngưỡng nhắc sắp hết** không có — chủ quán tự kết luận
@@ -1880,7 +1880,7 @@ vế, và thiếu vế ấy thì máy không biết lúc nào nhắc: **ngưỡn
 `docs/product/99-unknowns.md` **U-087**. **Lượt ba 2026-10-14 (T-183):** hàng mua về thì nhập **khối lượng theo đơn vị
 riêng của từng thứ** (chủ quán chọn *"mỗi thứ một đơn vị riêng"* — kg, lít, chai, quả…; nhập và dùng cùng đơn vị ấy),
 mỗi ngày có người **nhập lượng đã dùng**, và máy **tự trừ** ra phần còn lại — khớp phép trừ `U-051` ở trên. Lời này trả
-vế đơn vị của câu **B12** (`work/admin-questions.md`); ngưỡng thì chưa. **Lượt bốn 2026-10-14 (T-185), đóng `U-087`:** nguyên văn *"Nhắc khi còn dưới một tỉ lệ của lần nhập gần nhất"* —
+vế đơn vị của câu **B12** (`work/backlog_done/admin-questions.md`); ngưỡng thì chưa. **Lượt bốn 2026-10-14 (T-185), đóng `U-087`:** nguyên văn *"Nhắc khi còn dưới một tỉ lệ của lần nhập gần nhất"* —
 máy nhắc POS kiểm tra khi **phần còn lại** của một thứ xuống **dưới một tỉ lệ của khối lượng lần nhập gần nhất** của
 chính thứ ấy. *Lời chọn* của chủ repo trong câu hỏi có sẵn phương án: **mỗi nguyên liệu một tỉ lệ, chủ quán đặt**; thứ
 nào chưa đặt thì **mặc định 20%**. Tỉ lệ là một con số **người nhập**, nên mức sổ ghi tay điện tử đứng nguyên; máy vẫn
@@ -1900,7 +1900,7 @@ nhắc vĩnh viễn). *Cách đọc của phiên:* *chưa có lần nhập* gồ
   (U-030): **không** mảng quản trị nào phải chạy cùng bản bán hàng đầu tiên.
 - **Mở lại được, và có đúng một cửa để mở.** Muốn biết **giá vốn một suất** thì phải chốt định
   lượng từng thành phần, tức lật ngược mức sổ tay ở trên. Chủ quán đã trả lời **“không”**
-  ngày 2026-09-25 (`work/admin-questions.md` câu **B22**). Nếu sau này đổi thành *“có”*
+  ngày 2026-09-25 (`work/backlog_done/admin-questions.md` câu **B22**). Nếu sau này đổi thành *“có”*
   thì mục này phải viết lại, không phải viết thêm.
 
 ### 8.5 Mảng TÀI CHÍNH — tiền đầu két, và tiền nằm trong két tới cuối buổi
@@ -1913,7 +1913,7 @@ lệch **0đ** ở §6.10 đang thiếu, và là đúng chỗ trống mà tài l
 pos khoảng 1 triệu tiêng 50k, 20k, 10k. 100k tiền 5k, 100k tiêng 2k và 1k. để số cố định nhưng có
 thể sửa có những không như thế."*
 
-| Phần | Con số | Loại con số (§0 luật 3 của `work/admin-questions.md`) |
+| Phần | Con số | Loại con số (§0 luật 3 của `work/backlog_done/admin-questions.md`) |
 |---|---|---|
 | mệnh giá 50.000 · 20.000 · 10.000 | **khoảng 1.000.000** | **ước lượng** — chữ *"khoảng"* là của chủ quán, phiên sau được phép hỏi lại |
 | mệnh giá 5.000 | **100.000** | nói thẳng |
@@ -2090,7 +2090,7 @@ máy nhắc POS kiểm tra (§8.4 *Sửa 2026-10-14*), khi phần còn lại dư
 
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 
-**Chủ quán chốt 2026-09-01, xác nhận lại 2026-09-20** (việc đi hỏi: `work/backlog_AD.md` ADM-53).
+**Chủ quán chốt 2026-09-01, xác nhận lại 2026-09-20** (việc đi hỏi: `work/backlog_done/backlog_AD.md` ADM-53).
 Câu hỏi lượt xác nhận: *quán biết ai đang trực ở trạm nào · quán chấm công · quán tính lương trên
 máy — vẫn đúng cả ba chứ?*; chủ quán chọn **"Đúng, cả ba mức"**.
 
@@ -2120,7 +2120,7 @@ máy — vẫn đúng cả ba chứ?*; chủ quán chọn **"Đúng, cả ba m�
 **Phần chưa chốt:** C23 vẫn chưa có tổng đầu người. Không tự đồng nhất “theo buổi /
 theo tuần” ở C26 với “theo ngày / theo tuần” ở C33 thành công thức tính lương;
 cần làm rõ đơn vị tính và kỳ chi trả cùng đơn giá. Các vế còn thiếu được giữ tại
-`work/admin-questions.md` §3, chưa dùng để chốt hành vi phần mềm.
+`work/backlog_done/admin-questions.md` §3, chưa dùng để chốt hành vi phần mềm.
 C25 nói phân công thường lệ; không tự thay luật POS gánh trạm khi người khác đi
 giao (§6.7), cũng không quyết định máy ghi mốc đổi người ngoài quầy; lời U-055 ngày 2026-09-25 chốt không ghi.
 C31 nói chấm công; U-056 ngày 2026-09-25 chốt POS khai mốc đổi người đứng quầy.
@@ -2161,7 +2161,7 @@ riêng (`work/findings.md` **F-001**). Mức 1 cũng chính là chỗ mục tổ
 
 **Mức 1 nay có luật — nhưng chỉ cho TRẠM QUẦY.** *Người đứng quầy đổi giữa buổi thì máy có ghi lại
 mốc đổi không* là câu **`C36`**; nó có lời ngày **2026-09-20**, và lời ấy đã về owner trong cùng
-ngày qua `work/backlog_AD.md` **ADM-21** — đọc ở **§8.8**, không đọc ở đâu khác
+ngày qua `work/backlog_done/backlog_AD.md` **ADM-21** — đọc ở **§8.8**, không đọc ở đâu khác
 (`work/findings.md` **F-001**). Lời ấy phủ **một** trong năm trạm; bốn trạm còn lại không ghi mốc đổi giờ (chủ quán chốt 2026-09-25), số người trên tổng quan là số thực tế đang làm ở quán (§8.6, chủ quán xác nhận 2026-09-27), do **POS** khai và cập nhật (chủ quán chốt 2026-09-28, đóng **`U-060`**).
 
 **Lời này KHÔNG nói mảng con người lưu ở đâu hay bày thế nào.** Chỗ cất dữ liệu là pha 2, màn hình
@@ -2186,7 +2186,7 @@ bản hướng dẫn chung cho một loại công việc.
 
 ### 8.8 Mức 1 của mảng CON NGƯỜI — **mỗi lần đổi người ở QUẦY là một mốc có giờ**
 
-**Chủ quán chốt 2026-09-20** — câu **`C36`**, hỏi qua `work/backlog_AD.md` **ADM-53** và chuyển về
+**Chủ quán chốt 2026-09-20** — câu **`C36`**, hỏi qua `work/backlog_done/backlog_AD.md` **ADM-53** và chuyển về
 owner qua **ADM-21** trong cùng ngày. Câu hỏi: *người đứng quầy đổi giữa buổi (A đi ăn, B thay) —
 quán có muốn máy ghi lại mốc đổi ấy không?* Nguyên văn lời đáp:
 
@@ -2306,7 +2306,7 @@ Chỗ lời chưa phủ — thao tác chủ quán ở trang nhân viên gắn Go
 
 **Lời này KHÔNG chạm chấm công.** *Lúc này ai đứng quầy* và *hôm nay người này làm mấy giờ* là hai
 câu khác nhau; câu thứ hai là mức 2 của §8.7 đã có lời đáp `C30` · `C31` · `C32` ngày 2026-09-25 ở §8.7; các vế còn thiếu
-ở `work/admin-questions.md` §3.
+ở `work/backlog_done/admin-questions.md` §3.
 
 ### 8.9 Sản phẩm — câu trả lời D37–D43
 
@@ -2327,7 +2327,7 @@ rõ bên dưới chưa đủ để chốt cách thực hiện trong phần mềm
 phần mềm hay mở chức năng thêm món của §6.12. D39 không tự thay luật được sửa
 giá giữa buổi (§6.17). D41 mở lại giả định không có giảm giá trong BA §4.11;
 không tự cho khách gửi giá hoặc cho người đứng quầy đặt giá tuỳ ý. D42 chưa đủ
-để xoá suất Đầy đủ. Các vế hỏi tiếp ở `work/admin-questions.md` §3 và
+để xoá suất Đầy đủ. Các vế hỏi tiếp ở `work/backlog_done/admin-questions.md` §3 và
 `docs/product/99-unknowns.md` U-058; vế combo đã xác nhận có, xem §8.9.
 
 **Bổ sung 2026-10-14 — chủ quán CẦN tự quản lý menu trong phần mềm** (đóng `U-082`; lời chủ quán chỉ chép lại câu
@@ -2461,7 +2461,7 @@ cuối buổi, hạn nộp và xử lý thiếu/muộn của người giao. Giò
 là tiền hàng; không suy thành một khoản chi khác để cộng trùng với mua hàng.
 Không suy rằng quán không có khoản chi nào khác ngoài danh sách E44, cũng
 không suy việc có báo thuế thành yêu cầu phần mềm tự kê khai. Các vế hỏi tiếp
-được giữ tại `work/admin-questions.md` §3, nhóm E.
+được giữ tại `work/backlog_done/admin-questions.md` §3, nhóm E.
 
 **Bổ sung 2026-10-14 — CHI PHÍ MARKETING là một khoản chi của mảng tài chính** (chủ quán, đóng `U-085`; nguyên văn
 *"khoản chi marketing"*): quán ghi chi phí marketing trong phần mềm, như một khoản chi cạnh các khoản `E44`, không

@@ -785,7 +785,7 @@ nguyên khối khi yêu cầu thành công cùng nhau được duyệt. Không t
 
 [html]: ../docs/product/4-fe/thiet_ke/chu_quan/khoan-chi/khoan-chi.html
 [lich-su]: backlog.md
-[yt]: backlog_YT.md
+[yt]: backlog_done/backlog_YT.md
 [rules]: ../CLAUDE.md
 [readme]: ../README.md
 [facts]: ../master_plan/shop-facts.md

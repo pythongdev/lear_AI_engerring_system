@@ -693,7 +693,7 @@ két lệch ở **hai** ngày ngược chiều nhau — công thức đầy đ�
 ⚠️ **"Mảng admin" ở mục này KHÁC "mặt admin" ở §9 và §10.** Tiêu đề của cả tài liệu — *mặt quản
 trị* — nói về **toàn bộ** hệ thống nhìn từ ba chỗ đứng (§1); đó là nghĩa của chữ *admin* ở §9 và
 §10. Chữ **mảng admin** ở mục này hẹp hơn hẳn: đúng **ba mảng nghiệp vụ** nguyên liệu · con người ·
-tài chính, theo cách `work/admin-questions.md` gọi tên chúng. Đọc nhầm hai chữ này là đọc nhầm phạm
+tài chính, theo cách `work/backlog_done/admin-questions.md` gọi tên chúng. Đọc nhầm hai chữ này là đọc nhầm phạm
 vi của cả mục.
 
 **Mục này là chỗ duy nhất của tài liệu này nói về ba mảng đó.** §1–§13 mô tả kiến trúc của mảng
@@ -730,7 +730,7 @@ bốn **chưa có luật**:
 | Chỗ chạm | Vì sao nó là chỗ chạm |
 |---|---|
 | Hết nguyên liệu → **tạm dừng nhận đơn** | nút tạm dừng đã có ở §6.2; ai bấm và bấm theo cái gì thì chưa |
-| **Ai đang trực trạm nào** → quyền huỷ đơn / hoàn tiền | §4 nói quyền gắn **chỗ đứng**, mà không dữ liệu nào ghi ai đang đứng đâu (§8 chỗ thiếu). ✅ **Chỗ chạm này CÓ LUẬT từ 2026-09-20** — chủ quán chốt mỗi lần đổi người **ở quầy** là một mốc có giờ (`master_plan/shop-facts.md` **§8.8**, câu `C36` về owner qua `work/backlog_AD.md` **ADM-21**). Luật quyền của §4 **không đổi một chữ**; cái đổi là nó hết rỗng. Xem **§14.5** |
+| **Ai đang trực trạm nào** → quyền huỷ đơn / hoàn tiền | §4 nói quyền gắn **chỗ đứng**, mà không dữ liệu nào ghi ai đang đứng đâu (§8 chỗ thiếu). ✅ **Chỗ chạm này CÓ LUẬT từ 2026-09-20** — chủ quán chốt mỗi lần đổi người **ở quầy** là một mốc có giờ (`master_plan/shop-facts.md` **§8.8**, câu `C36` về owner qua `work/backlog_done/backlog_AD.md` **ADM-21**). Luật quyền của §4 **không đổi một chữ**; cái đổi là nó hết rỗng. Xem **§14.5** |
 | **Sổ chi** → báo cáo lãi lỗ | §6.3 mới cộng doanh thu; chi phí chưa có ở đâu |
 | **Quỹ tiền mặt** → đối soát cuối ngày | §6.4 chốt ngưỡng lệch 0đ; tiền đầu buổi và tiền nộp về chưa nằm trong phép tính đó |
 
@@ -764,7 +764,7 @@ mục này ngày 2026-09-20 còn ghi là *chưa về owner*, **đã về owner c
 
 ### 14.5 Luật ghi *ai đang đứng quầy* — chỗ chạm thứ hai của §14.3 hết rỗng
 
-**Chủ quán chốt 2026-09-20** (câu `C36`; hỏi qua `work/backlog_AD.md` **ADM-53**, về owner qua
+**Chủ quán chốt 2026-09-20** (câu `C36`; hỏi qua `work/backlog_done/backlog_AD.md` **ADM-53**, về owner qua
 **ADM-21**). Dữ kiện đầy đủ — nguyên văn lời đáp, phạm vi của nó, và ba vế nó **không** nói — ở
 `master_plan/shop-facts.md` **§8.8**. Mục này **trỏ**, không chép (`work/findings.md` **F-001**);
 hành vi nghiệp vụ tương ứng ở `docs/product/0-ba/admin/01-ranh-gioi.md` §1.6.

@@ -64,9 +64,9 @@ quả về **hành vi** — thứ mục này sở hữu:
   thêm vai, không đổi luật huỷ đơn hay hoàn tiền.
 - **Lời chốt Đ-4 chốt mức sâu.** C24–C35 được chủ quán bổ sung ngày 2026-09-25
   (T-091), dữ kiện ở `master_plan/shop-facts.md` §8.7; những vế còn thiếu ở
-  `work/admin-questions.md` §3. Không suy đơn giá hoặc công thức tính lương từ kỳ trả.
+  `work/backlog_done/admin-questions.md` §3. Không suy đơn giá hoặc công thức tính lương từ kỳ trả.
 - **Mức *ai đang trực trạm nào* nay có luật, nhưng chỉ cho TRẠM QUẦY** — câu `C36` có lời ngày
-  2026-09-20 và lời ấy đã về owner cùng ngày (`work/backlog_AD.md` **ADM-21**). Dữ kiện đầy đủ ở
+  2026-09-20 và lời ấy đã về owner cùng ngày (`work/backlog_done/backlog_AD.md` **ADM-21**). Dữ kiện đầy đủ ở
   `master_plan/shop-facts.md` **§8.8**; mục này không nhắc lại nó bằng lời của mình (**F-001**).
 
 **Hệ quả về HÀNH VI của lời `C36` — thứ mục này sở hữu, viết 2026-09-20:**

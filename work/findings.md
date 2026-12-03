@@ -2308,7 +2308,7 @@ mà chính phiên P1-09 đang viết dở lúc đó, chưa kịp giao khối com
   sẽ thấy nó dưới một commit nói về F-019.
 - **Phiên P1-09 xác nhận qua `git diff HEAD -- work/findings.md` rỗng** ngay sau khi phát hiện —
   bằng chứng nội dung đã nằm trong `a1832cd`, không cần viết lại. Phần còn thiếu (đặc tả §3.4 ở
-  `architecture.md`, dòng Done ở `work/backlog.md`, dòng trạng thái P1-09 ở `work/backlog_SD.md`)
+  `architecture.md`, dòng Done ở `work/backlog.md`, dòng trạng thái P1-09 ở `work/backlog_done/backlog_SD.md`)
   được tách thành một patch **chỉ chứa đúng khối của P1-09** (`git apply --cached` trên một diff
   tay, vì `work/backlog.md` lúc đó cũng đang mang một khối Done khác của T-047 chưa commit, nằm
   sát ngay cạnh) rồi commit riêng (`53febdd`) — không gộp `work/scope.txt`,
@@ -2424,7 +2424,7 @@ Fixed
 
 **LẦN THỨ NĂM — `b3c7c6e` (2026-09-16), CÙNG MỘT PHIÊN BỊ NHẶT HAI LẦN TRONG HAI NGÀY LIỀN.**
 Commit mang subject **`T-074: U-045 dong — may khong ket luan thieu, chu quan tu doc`** và hai file
-của nó (`work/backlog.md`, `work/backlog_AD.md`) chứa **toàn bộ** phần của **T-075** (đóng `U-050`):
+của nó (`work/backlog.md`, `work/backlog_done/backlog_AD.md`) chứa **toàn bộ** phần của **T-075** (đóng `U-050`):
 dòng `- [x] T-075` ở *Done*, và hai hàng `ADM-04` · `ADM-21` vừa được viết lại. Trước đó vài phút,
 `6db4d44` cũng đã mang đi khối *lần thứ năm của F-014* mà T-075 vừa viết vào `work/findings.md`.
 
@@ -2441,7 +2441,7 @@ dòng `- [x] T-075` ở *Done*, và hai hàng `ADM-04` · `ADM-21` vừa đượ
 Commit mang subject **` chuyển sang pha 2`** và chứa **toàn bộ** việc của **ADM-21** — mười một
 file, từ `master_plan/shop-facts.md` §8.8 (lời `C36` về owner) tới ba mã `U-055` · `U-056` · `U-057`
 mới mở, cộng file prompt `prompt/AD/ADM-21-loi-c36-ve-owner-L2.md`. Phiên ADM-21 đã giao khối commit
-dán được của mình theo `CLAUDE.md` §6.1, kèm câu nói rõ `CLAUDE.md` và `work/backlog_DB.md` **không**
+dán được của mình theo `CLAUDE.md` §6.1, kèm câu nói rõ `CLAUDE.md` và `work/backlog_done/backlog_DB.md` **không**
 thuộc khối ấy; khối đó không bao giờ được dùng.
 
 - **Cái mới so với năm lần trên: cú nhặt mang theo `work/scope.txt` với pattern còn nguyên.** Hai
@@ -2468,7 +2468,7 @@ subject của T-094. ⇒ Kết luận không đổi; đường vá vẫn thuộc
 
 **Lần nữa — 2026-09-28, ghi bởi P2-05 phần *test biết kêu* (Claude Code).** Commit `89ac41b`
 **`P2-06: Dựng lược đồ đường tiền …`** mang theo hai thay đổi chưa commit của P2-05 — dòng `Done` của
-P2-05 ở `work/backlog.md` và khối *Test biết kêu* ở `work/backlog_DB.md` — trong khi hai test và file
+P2-05 ở `work/backlog.md` và khối *Test biết kêu* ở `work/backlog_done/backlog_DB.md` — trong khi hai test và file
 lát của cùng lượt ấy (`db/tests/i009_…` · `i013_…` · `03-luoc-do-menu-gia.md`) ở lại ngoài commit. Hệ
 quả: `HEAD` kể bằng chứng *"bảy lần đỏ"* và *"đã sửa test `I-013`"* trong khi test đã sửa chưa có
 trong `HEAD` — đúng hình lần thứ tư. ⇒ Kết luận không đổi; đường vá vẫn thuộc chủ repo.
@@ -2707,8 +2707,8 @@ Fixed
 ### F-028 — Một dãy mã được đọc thành một phép đếm, và con số ấy đã đứng trong một ADR hai ngày
 
 **Problem:**
-`docs/decisions.md` **ADR-013** (2026-09-02) viết trong mục *Why*: *"`work/admin-questions.md` §2
-đang chờ **52 việc** ADM"*. Đo lại 2026-09-04, lượt dựng `work/backlog_AD.md` (T-052): §2 có
+`docs/decisions.md` **ADR-013** (2026-09-02) viết trong mục *Why*: *"`work/backlog_done/admin-questions.md` §2
+đang chờ **52 việc** ADM"*. Đo lại 2026-09-04, lượt dựng `work/backlog_done/backlog_AD.md` (T-052): §2 có
 **hai mươi chín** việc, không phải năm mươi hai.
 
 Con số 52 đến từ chỗ khác: `ADM-53` là **mã lớn nhất**, và các mục khác của repo gọi lane này bằng
@@ -2734,7 +2734,7 @@ và *"29 việc"* dẫn tới hai câu trả lời khác nhau cho *lane admin ch
 nặng hơn thực tế, và lane trông nặng thì bị hoãn.
 
 **Decision / Fix:**
-`work/backlog_AD.md` là owner mới của danh sách việc ADM (`docs/decisions.md` **ADR-036**), và mục
+`work/backlog_done/backlog_AD.md` là owner mới của danh sách việc ADM (`docs/decisions.md` **ADR-036**), và mục
 *Mục lục* của nó ghi con số đo được **kèm ngày**, kèm câu mời đếm lại — đúng hình thức F-003 đòi.
 Hai chỗ còn lại **không** sửa trong lượt này, và đó là một lựa chọn có lý do:
 
@@ -2750,7 +2750,7 @@ Chỗ **phải** sửa nếu ai đó viết lại: cụm *"ADM-01…ADM-52"* nay
 Tiêu chí đóng là phép đếm có bằng chứng, nơi tra công việc hiện hành đúng owner và không dùng
 “52 việc” làm căn cứ xếp lịch hiện tại; không yêu cầu xoá câu sai trong lịch sử.
 
-Đếm lại bằng hai cấu trúc độc lập trong `work/backlog_AD.md`: **29 tiêu đề `### ADM-`**, **29 hàng
+Đếm lại bằng hai cấu trúc độc lập trong `work/backlog_done/backlog_AD.md`: **29 tiêu đề `### ADM-`**, **29 hàng
 mục lục**, **29 mã duy nhất**, hai tập mã khớp nhau. Đây là số đo ngày 2026-09-27, không phải giới
 hạn số việc; khi danh sách đổi phải đếm lại. Mục *Mã số không đánh lại* ở owner đã giải thích
 khoảng trống và đính chính phép đếm của ADR-013 từ 2026-09-04.
@@ -2762,13 +2762,13 @@ phép đếm hiện hành. Dãy cũ còn trong ADR, hồ sơ task đã xong, b�
 đính chính của sổ admin cũng được giữ theo đúng ngữ cảnh lịch sử.
 
 Chỗ tra cứu còn dùng danh sách cũ ở `docs/product/0-ba/ban-hang/07-pham-vi-mvp.md` §7.6 đã được
-sửa về `work/backlog_AD.md` (mô tả) và `work/backlog.md` (trạng thái, thứ tự làm), bỏ số đếm câu hỏi
+sửa về `work/backlog_done/backlog_AD.md` (mô tả) và `work/backlog.md` (trạng thái, thứ tự làm), bỏ số đếm câu hỏi
 chép tay. Đối chiếu mục *Thứ tự làm giữa lane admin và các pha* trong backlog: căn cứ hiện hành
 là lời chủ quán ngày 2026-09-20 về thu luật song song pha 2, không phải “52 việc”. Không đổi lời
 chốt ấy, luật vào MVP hay nội dung ADR. Bằng chứng và kết quả gate ở task T-106.
 
 **Related task:**
-**T-052** (lượt phát hiện, dựng `work/backlog_AD.md`) · `docs/decisions.md` **ADR-013** · **ADR-031**
+**T-052** (lượt phát hiện, dựng `work/backlog_done/backlog_AD.md`) · `docs/decisions.md` **ADR-013** · **ADR-031**
 · **ADR-036** · **F-003** (cùng gốc, bản gốc) · **F-018** (cùng gốc, lần thứ hai)
 
 **Status:**
@@ -2779,7 +2779,7 @@ Fixed
 ### F-029 — Tiền đề "không tài liệu nào nói X" được viết mà không grep, nên hai việc bị chặn bởi một câu hỏi đã có lời năm ngày trước
 
 **Problem:**
-`work/backlog_AD.md` dựng ngày 2026-09-04 (T-052) mở hai việc trên một tiền đề đo được là **sai**:
+`work/backlog_done/backlog_AD.md` dựng ngày 2026-09-04 (T-052) mở hai việc trên một tiền đề đo được là **sai**:
 
 | Việc | Tiền đề đã viết | Sự thật, đo 2026-09-04 |
 |---|---|---|
@@ -2788,7 +2788,7 @@ Fixed
 
 Cả ba dòng dữ kiện ấy vào repo trong **cùng một commit**, `397a8e9` ngày **2026-08-30** — tức
 **năm ngày** trước lượt viết tiền đề, và **ba ngày** trước khi năm mươi lăm câu hỏi ở
-`work/admin-questions.md` §3 được viết (2026-09-02). Không phải dữ kiện dời chỗ sau đó; nó đã ở đó
+`work/backlog_done/admin-questions.md` §3 được viết (2026-09-02). Không phải dữ kiện dời chỗ sau đó; nó đã ở đó
 suốt.
 
 Hệ quả đi xa hơn hai câu văn: **hai câu hỏi cho chủ quán hỏi lại một dữ kiện đã có chủ.** `A1` hỏi
@@ -2826,7 +2826,7 @@ Và nó khác **F-024** ở chỗ che: F-024 là một **tên task đã chết**
 Sửa hai tiền đề tại chỗ trong lượt phát hiện (T-053) — pointer trỏ vào một sự thật đã có chủ là bug
 của cùng lượt, không phải task sau (`CLAUDE.md` §7.2). Cụ thể: tiêu đề + mục *Vì sao* + mục *Chặn
 bởi* của **ADM-01** và **ADM-03**, mỗi chỗ mang một bảng **hai cột — *đã có chủ* / *còn thiếu*** để
-lần sau đọc là thấy ranh giới; và **A1**, **A7** ở `work/admin-questions.md` §3 mỗi câu mang một
+lần sau đọc là thấy ranh giới; và **A1**, **A7** ở `work/backlog_done/admin-questions.md` §3 mỗi câu mang một
 dòng ⚠️ *ĐÃ CÓ LỜI cho vế…, đừng trả lời lại vế đó*, kèm đường dẫn tới owner. **Câu hỏi không bị
 xoá và không bị viết lại** (§0 luật 4 của file ấy: đừng sửa câu hỏi) — chỉ thêm một dòng chỉ đường,
 và vẫn mời chủ quán nói nếu con số đã đổi.
@@ -2846,8 +2846,8 @@ phủ định này đã được đo chưa"* — nó cần biết owner của m�
 cổng.
 
 **Related task:**
-**T-053** (lượt phát hiện và sửa) · **T-052** (lượt viết ra hai tiền đề) · `work/backlog_AD.md`
-**ADM-01** · **ADM-03** · `work/admin-questions.md` §3 `A1` · `A7` · `master_plan/shop-facts.md` §1
+**T-053** (lượt phát hiện và sửa) · **T-052** (lượt viết ra hai tiền đề) · `work/backlog_done/backlog_AD.md`
+**ADM-01** · **ADM-03** · `work/backlog_done/admin-questions.md` §3 `A1` · `A7` · `master_plan/shop-facts.md` §1
 · §6.8 · `docs/decisions.md` **ADR-027** · **ADR-031** · **F-001** (bản thứ hai luôn trôi) ·
 **F-016** (cùng gốc, chiều ngược) · **F-024** · **F-028** (cùng cơ chế *lane trông nặng thì bị
 hoãn*)
@@ -3080,7 +3080,7 @@ Fixed
 ### F-032 — Mục lục `backlog_SD.md` ghi Trạng thái "Đóng" cho hai bước, dù chính luật của file đòi một dòng mà cả hai đều thiếu
 
 **Problem:**
-Luật 3 đầu `work/backlog_SD.md`: *"Bước xong thì entry ở lại đây, thêm một dòng Xong ngày… ở đầu
+Luật 3 đầu `work/backlog_done/backlog_SD.md`: *"Bước xong thì entry ở lại đây, thêm một dòng Xong ngày… ở đầu
 entry."* Mục *Mục lục* nói rõ hơn: cột **Trạng thái** *"chỉ đọc entry ở file này đã có dòng ✅ Xong
 ngày… / XONG… ở đầu hay chưa"*. Đo 2026-09-07 (lượt P1-06): entry `P1-01`, `P1-02`, `P1-03` đều có
 dòng `✅ Xong ngày…` ngay sau khối *Prompt*; entry `P1-04` và `P1-05` thì **không** — cả hai đi
@@ -3117,7 +3117,7 @@ Mục lục, năm bước còn lại không có dòng nào và ghi *Mở*.
 `scripts/check-doc-status.sh` chỉ chấm `U-XXX`/`GĐ-XXX`/`ADR-XXX`, nên lần trôi sau cũng sẽ xanh
 y hệt lần này. Đây mới là lần **thứ nhất** của dạng lỗi ấy trong sổ mô tả pha 1, nên chưa thêm
 luật hay cổng (`CLAUDE.md` §3.8: hai lần mới đổi cơ chế). Nếu tái phát, đường đã biết: thêm một
-phép so thứ tư vào Gate 1c — đọc cột *Trạng thái* của Mục lục `work/backlog_SD.md` và đối chiếu
+phép so thứ tư vào Gate 1c — đọc cột *Trạng thái* của Mục lục `work/backlog_done/backlog_SD.md` và đối chiếu
 với việc entry cùng mã có dòng `✅ Xong ngày…` / `XONG…` ở đầu hay không, đúng hình dạng "một mã
 định danh, hai chỗ, hai trạng thái" mà cổng ấy đã dựng sẵn.
 
@@ -3127,7 +3127,7 @@ với việc entry cùng mã có dòng `✅ Xong ngày…` / `XONG…` ở đầ
 chính file mình).
 
 *2026-09-25 (T-083): lane pha 2 bỏ hẳn hình dạng này — `docs/decisions.md` **ADR-051** gỡ cột
-Trạng thái của Mục lục và dòng ✅ ở `work/backlog_DB.md`. `work/backlog_SD.md` vẫn giữ hình cũ tới
+Trạng thái của Mục lục và dòng ✅ ở `work/backlog_done/backlog_DB.md`. `work/backlog_done/backlog_SD.md` vẫn giữ hình cũ tới
 khi thí điểm được đánh giá.*
 
 **Status:**
@@ -3369,7 +3369,7 @@ không lượt nào **diễn một đơn thật** đi qua hàng ấy. Đó đún
 **Decision / Fix:**
 Lượt P1-11 **ghi, không lấp** — mục *Không được sửa* của
 `prompt/SD/P1-11-cong-chat-luong-pha-1-L2.md` cấm sửa hàng của bước khác
-(**F-010** · **F-014**), và `work/backlog_SD.md` → P1-11 cấm thiết kế bù ngay trong lượt diễn.
+(**F-010** · **F-014**), và `work/backlog_done/backlog_SD.md` → P1-11 cấm thiết kế bù ngay trong lượt diễn.
 
 Việc còn lại, ba phần, **chưa gán cho ai** — chọn đường là quyết định của **chủ repo**:
 
@@ -3660,7 +3660,7 @@ file**, nên nó phải nối dòng bằng `\` như mọi lệnh shell dài khá
 
 ```bash
 git add master_plan/shop-facts.md docs/product/99-unknowns.md work/backlog.md \
-        work/backlog_AD.md work/admin-questions.md \
+        work/backlog_done/backlog_AD.md work/backlog_done/admin-questions.md \
         docs/product/1-system-design/architecture.md
 ```
 
@@ -3723,7 +3723,7 @@ mang thứ pha 2/3 sở hữu (`docs/decisions.md` **ADR-035**), và **chỉ m�
 **Ngoại lệ có tên không phủ ba chỗ kia, và nó không tự nhận là phủ.** Câu ⚠️ của §12.3 khai đúng hai
 thứ — *tên bảng, tên cột* — và đúng **một** mục: chính nó. Nó không nói gì về **endpoint**, và
 không nói gì về §12.2, §3.1 hay §4. Đọc nó thành *"phần nợ được miễn"* là đúng cái tiền lệ mà
-`work/backlog_SD.md` → P1-12 đã báo trước: *ngoại lệ không có tên thì lần sau thành tiền lệ*.
+`work/backlog_done/backlog_SD.md` → P1-12 đã báo trước: *ngoại lệ không có tên thì lần sau thành tiền lệ*.
 
 **Cả ba sinh cùng một ngày, và ngày ấy TRƯỚC luật.** `git blame` cả bốn dòng ⇒ **`cf8bd83`,
 2026-08-31** (*"T-033: U-012 và U-013 đóng nốt"*). **ADR-035** — cái chốt *lược đồ → pha 2 · hợp
@@ -3735,7 +3735,7 @@ vượt rào: đây là `architecture.md` viết trước khi có ranh giới, v
 **Vì sao đắt:** §12.2 không phải một trích dẫn, nó là một **hợp đồng API được kê ra** trong tài liệu
 mà pha 2 và pha 3 sẽ đọc như đầu vào đã chốt. Đúng ca `F-023` mô tả, chỉ khác chiều.
 
-**Lượt P1-12 cố ý KHÔNG sửa.** Bước này là một **phép đo**; `work/backlog_SD.md` → P1-12 bước 5 viết
+**Lượt P1-12 cố ý KHÔNG sửa.** Bước này là một **phép đo**; `work/backlog_done/backlog_SD.md` → P1-12 bước 5 viết
 thẳng *"chỗ lọt ra trả về bước đã viết nó, không tự sửa hộ ở đây"*, và người viết mục ấy mới biết câu
 đúng phải là gì. Ba đường ra — **không chọn hộ**, đây là quyết định của chủ repo:
 
@@ -3754,7 +3754,7 @@ trống vì đúng ba chỗ trên.
 **Liên quan:**
 **F-041** (cổng lẽ ra phải bắt §12.2 thì mù với nó) · **F-023** (một ADR giao lược đồ/API/route cho
 tài liệu không sở hữu) · **ADR-035** (ranh giới pha) · **ADR-039** (Gate 1d) · **ADR-048** (đường
-ra đã chốt) · `work/backlog_SD.md` → **P1-12** · `work/backlog.md` → **T-079**.
+ra đã chốt) · `work/backlog_done/backlog_SD.md` → **P1-12** · `work/backlog.md` → **T-079**.
 
 **Decision / Fix:**
 Chủ repo chốt **đường 2** ngày **2026-09-20** (**ADR-048**, T-079): cả ba chỗ viết lại bằng **ngôn
@@ -3831,7 +3831,7 @@ vào (không có ca hồi quy thì lần nới sau lại đóng lại), và sử
 
 **Liên quan:**
 **F-040** (vế tài liệu) · **F-035** · **F-039** (cùng hình, cùng tuần) · **ADR-039** (Gate 1d) ·
-**ADR-048** (đường ra đã chốt) · `work/backlog_SD.md` → **P1-12** · `work/backlog.md` → **T-079**.
+**ADR-048** (đường ra đã chốt) · `work/backlog_done/backlog_SD.md` → **P1-12** · `work/backlog.md` → **T-079**.
 
 **Decision / Fix:**
 2026-09-20 (T-079, **ADR-048**) — ba việc, trong cùng một thay đổi:
@@ -3878,7 +3878,7 @@ và chốt tầng, theo **ADR-050** — pha 2 không tự đặt luật, không 
 vế *đổi mã* (in lại mã dán bàn là việc tay của quán). Finding này **không** đề xuất cơ chế.
 
 **Related task:**
-T-097 · `work/backlog_DB.md` → **P2-10** · `master_plan/DB_master_plan_banh_cuon_ba_thanh.md` §8
+T-097 · `work/backlog_done/backlog_DB.md` → **P2-10** · `master_plan/DB_master_plan_banh_cuon_ba_thanh.md` §8
 
 **Fix — 2026-09-28 (T-113, Claude Code, `docs/decisions.md` **ADR-060**):** lối thứ nhất — thêm
 mệnh đề. (1) `quality/invariants.md` **`I-023`**, bốn vế: bàn của lượt gọi QR do hệ thống tra từ mã,
@@ -3920,7 +3920,7 @@ Chưa quyết. Việc của **phiên nhận finding này ở pha 1**: thêm mệ
 Finding này **không** đề xuất tầng bảo vệ.
 
 **Related task:**
-T-097 · `work/backlog_DB.md` → **P2-04** · `master_plan/DB_master_plan_banh_cuon_ba_thanh.md` §8
+T-097 · `work/backlog_done/backlog_DB.md` → **P2-04** · `master_plan/DB_master_plan_banh_cuon_ba_thanh.md` §8
 
 **Tình trạng ở pha 2 — 2026-09-27 (`P2-04`, Claude Code):** lát bán hàng lõi dựng xong **không có
 khoá chống trùng** nào; hai lần gửi giống hệt thành hai đơn và database không chặn. Dòng *chỗ trống
@@ -3977,7 +3977,7 @@ một tập đối chiếu rỗng, trong khi cửa của `P3-10` đã đọc đ�
 `TestI004_HuyDonRutNhuCauViecChuaXong`). `09-doi-chieu-bat-bien.md` ghi tập ấy là phép đọc, không câu.
 
 **Related task:**
-`work/backlog_DB.md` → **P2-07** · `P2-11` (câu truy vấn của tập ấy) · `work/backlog_BE.md` → **P3-10**
+`work/backlog_done/backlog_DB.md` → **P2-07** · `P2-11` (câu truy vấn của tập ấy) · `work/backlog_done/backlog_BE.md` → **P3-10**
 
 **Status:**
 Closed (2026-10-09)
@@ -4013,7 +4013,7 @@ trang `docs/guideline/` đổi cùng lượt. Đo: hai lần chạy cách nhau 6
 được để yên.
 
 **Related task:**
-`work/backlog_DB.md` → **P2-05** (lượt phát hiện) · `P2-12` (`QC-07`, chủ của bộ kiểm)
+`work/backlog_done/backlog_DB.md` → **P2-05** (lượt phát hiện) · `P2-12` (`QC-07`, chủ của bộ kiểm)
 
 **Status:**
 Fixed
@@ -4051,7 +4051,7 @@ mà không khai lý do ⇒ `record_revision_reason_declared_check`; mọi file d
 QR — phần còn mở ở **F-060**. Thiết kế: `docs/decisions.md` **ADR-092**.
 
 **Related task:**
-`work/backlog_DB.md` → **P2-08** · pha 3 · `T-138`
+`work/backlog_done/backlog_DB.md` → **P2-08** · pha 3 · `T-138`
 
 **Status:**
 Fixed
@@ -4082,7 +4082,7 @@ phiên bản nội dung, chẳng hạn) — trigger hiện có chụp nó, và b
 `db/reconcile/` đổi cùng lượt, kèm file lỗi mới ở `db/reconcile/proof/`.
 
 **Related task:**
-`work/backlog_DB.md` → **P2-11** · pha 3 · `work/backlog.md` → **T-137** (lượt sửa)
+`work/backlog_done/backlog_DB.md` → **P2-11** · pha 3 · `work/backlog.md` → **T-137** (lượt sửa)
 
 **Status:**
 Fixed (2026-10-05, T-137) — chủ repo chọn làm ngay ở tầng database, không chờ `P3-11`. Đường (b), vết đặt
@@ -4117,14 +4117,14 @@ Pha 3 dựng cửa *đóng ngày* trên một lược đồ không có chỗ ghi
 một chỗ cất, hoặc để phép đối soát sống ngoài hệ thống — đúng hình `F-034` đã tránh cho dữ liệu bán hàng.
 
 **Decision / Fix:**
-Chưa sửa — `P2-13` là lượt chấm, không thiết kế bù (`work/backlog_DB.md` → P2-13). Việc của **chủ repo**:
+Chưa sửa — `P2-13` là lượt chấm, không thiết kế bù (`work/backlog_done/backlog_DB.md` → P2-13). Việc của **chủ repo**:
 chọn nơi nhận, ví dụ (a) một bước pha 2 mới dựng chỗ cất số đếm két và dấu đối soát xong bằng một
 migration mới, rồi `P2-11` thêm ba câu còn thiếu; (b) giao cho pha 3 cùng cửa đóng ngày, với ràng buộc
 viết trước khi có endpoint; (c) lane admin mảng tài chính. Chọn xong thì hai dòng `CHƯA TRẢ LỜI ĐƯỢC`
 ở `db/scenario/yc.sql` đổi cùng lượt (file ấy tự FAIL khi chỗ cất xuất hiện mà kết cục chưa đổi).
 
 **Related task:**
-`work/backlog_DB.md` → **P2-13** (lượt phát hiện) · `P2-06` · `P2-08` (chỗ trống đã ghi) · `P2-11` ·
+`work/backlog_done/backlog_DB.md` → **P2-13** (lượt phát hiện) · `P2-06` · `P2-08` (chỗ trống đã ghi) · `P2-11` ·
 `work/backlog.md` → **T-133** (lượt sửa)
 
 **Status:**
@@ -4170,7 +4170,7 @@ hình **ít gặp nhất**.
 Cùng hình với **F-041** (mẫu endpoint đòi dấu `/` ngay sau động từ): một script đọc văn bản bằng phép
 lọc hẹp hơn thứ nó phải hiểu, rồi in *"không câu nào đặt tên thứ pha sau sở hữu"*. Hôm nay **không có
 gì lọt**: lượt rà `P2-14` chạy mẫu rộng trên cả mười một file pha 2 và tám file pha 1 không trả về
-dòng vi phạm nào (`work/backlog_DB.md` → P2-14 *Bàn giao*). Cái mất là lớp bảo vệ **từ nay về sau**:
+dòng vi phạm nào (`work/backlog_done/backlog_DB.md` → P2-14 *Bàn giao*). Cái mất là lớp bảo vệ **từ nay về sau**:
 ô 9 của cổng pha 2 dựa vào *`P2-14` cộng Gate 1d*, `P2-14` chỉ chạy một lần, và pha 3 · pha 4 sẽ sửa
 file pha 2 (mỗi chỗ cất mới là một migration và một dòng ở file lát) đúng lúc tên component và route
 bắt đầu tồn tại để mà viết nhầm vào.
@@ -4185,7 +4185,7 @@ người là lựa chọn của người sửa; lượt đo thấy hôm nay mẫ
 2, và dòng ấy là tên một tham số kết nối của database, không phải component.
 
 **Related task:**
-`work/backlog_DB.md` → **P2-14** (lượt phát hiện) · **F-041** · **F-017** · **ADR-039** (Gate 1d) ·
+`work/backlog_done/backlog_DB.md` → **P2-14** (lượt phát hiện) · **F-041** · **F-017** · **ADR-039** (Gate 1d) ·
 `P2-02` (vùng pha 2 của cổng)
 
 **Status:**
@@ -4239,7 +4239,7 @@ pha 3 cùng cửa tạo lượt gọi — khi ấy hàng **Pha 2** ở `05-realt
 cho khớp. Cả hai đường đều cần dòng yêu cầu có mã; khác nhau ở pha nào dựng.
 
 **Related task:**
-`work/backlog_DB.md` → **P2-14** (lượt phát hiện) · `P1-08` (bước viết luật) · `P1-07` · `P2-11`
+`work/backlog_done/backlog_DB.md` → **P2-14** (lượt phát hiện) · `P1-08` (bước viết luật) · `P1-07` · `P2-11`
 (hai hàng `I-008` ở §2 của file đối chiếu) · `P2-13` (lượt chấm `YC`)
 
 **Status:**
@@ -4291,7 +4291,7 @@ fixture mới lấy giờ từ đồng hồ sẽ lặp lại đúng chuyện nà
 ⇒ exit 1 (ở trên).
 
 **Related task:**
-`work/backlog.md` → **T-121** (sửa) · `work/backlog_DB.md` → **P2-14** (lượt phát hiện) · `P2-11` (bước
+`work/backlog.md` → **T-121** (sửa) · `work/backlog_done/backlog_DB.md` → **P2-14** (lượt phát hiện) · `P2-11` (bước
 đưa bộ đối chiếu vào cùng database với các test) · `T-116` (test `I-024`) · **F-045** (họ *cổng đỏ giả*)
 
 **Status:**
@@ -4348,7 +4348,7 @@ repo:** câu của từng mệnh đề viết ở lát của nó (đường (a))
 ghi — cột *ai nợ* hôm nay ghi `P2A-07`.
 
 **Related task:**
-`work/backlog_AD_DB.md` → **P2A-01** (lượt phát hiện) · `P2A-02` · `P2A-07` · `P2-11` · **T-123**
+`work/backlog_done/backlog_AD_DB.md` → **P2A-01** (lượt phát hiện) · `P2A-02` · `P2A-07` · `P2-11` · **T-123**
 (lượt sửa)
 
 **Status:**
@@ -4390,7 +4390,7 @@ PASS force 20260928140000 — dấu dirty gỡ; đã xuôi lại 1 bước rỗn
 ```
 
 **Related task:**
-`work/backlog_AD_DB.md` → **P2A-02** (lượt phát hiện và sửa) · `P2A-04` · `P2A-05` · `work/backlog_DB.md`
+`work/backlog_done/backlog_AD_DB.md` → **P2A-02** (lượt phát hiện và sửa) · `P2A-04` · `P2A-05` · `work/backlog_done/backlog_DB.md`
 → **P2-09** · **T-123**
 
 **Status:**
@@ -4428,10 +4428,10 @@ PASS từ chối qd21_so_am — QD-21 nội dung: 25 cột tiền, cột nào nh
 ```
 
 Lát sau có cột tiền mới phải thêm một dòng của bảng ấy vào ngày mẫu trong cùng thay đổi — đã ghi thành một
-dòng bẫy ở entry `P2A-05` của `work/backlog_AD_DB.md`.
+dòng bẫy ở entry `P2A-05` của `work/backlog_done/backlog_AD_DB.md`.
 
 **Related task:**
-`work/backlog_AD_DB.md` → **P2A-04** (lượt phát hiện và sửa) · `P2A-05` · `work/backlog_DB.md` → **P2-11**
+`work/backlog_done/backlog_AD_DB.md` → **P2A-04** (lượt phát hiện và sửa) · `P2A-05` · `work/backlog_done/backlog_DB.md` → **P2-11**
 
 **Status:**
 Fixed (2026-10-01, P2A-04)
@@ -4460,7 +4460,7 @@ của ô pha 1 trong `reconcile.sh --codes`. Cho tới lúc ấy, bước nào *
 đề đã có câu thì đọc lại hàng của mệnh đề ấy ở file 09 §1 trong cùng thay đổi.
 
 **Related task:**
-`work/backlog_AD_DB.md` → **P2A-07** (lượt phát hiện và chữa) · `work/backlog_archive.md` → T-125
+`work/backlog_done/backlog_AD_DB.md` → **P2A-07** (lượt phát hiện và chữa) · `work/backlog_archive.md` → T-125
 
 **Status:**
 Fixed (2026-10-01, P2A-07) — câu, file lỗi cài và con trỏ ngoài `work/` dùng `I-021/3` · `I-021/7`;

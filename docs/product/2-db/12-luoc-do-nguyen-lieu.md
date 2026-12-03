@@ -109,7 +109,7 @@ viết mã máy đọc nào cho hai con số này nên `QD-02` không áp. Tên 
 
 | Chỗ trống | Lược đồ hôm nay đứng thế nào | Ai gỡ |
 |---|---|---|
-| Đơn vị của các tên cũ, đơn vị ghi lượng đã dùng và quy đổi — `work/admin-questions.md` câu **B12** | `purchase_unit` trống được; cộng trừ đúng con số gõ. Nếu hai con số của một thứ ghi theo hai đơn vị thì vế hiệu số của `I-026` phải viết lại | chủ quán trả lời B12; Claude cập nhật owner |
+| Đơn vị của các tên cũ, đơn vị ghi lượng đã dùng và quy đổi — `work/backlog_done/admin-questions.md` câu **B12** | `purchase_unit` trống được; cộng trừ đúng con số gõ. Nếu hai con số của một thứ ghi theo hai đơn vị thì vế hiệu số của `I-026` phải viết lại | chủ quán trả lời B12; Claude cập nhật owner |
 | Hai tên chỉ khác hoa thường hay khoảng trắng, như *Gạo* · *gạo* | khoá duy nhất so đúng từng chữ, không bắt các biến thể ấy; cùng khuôn danh mục menu. Đây là phiên chọn 2026-09-30 | pha 3 chuẩn hoá ở cửa nhập nếu cần |
 | Con số không âm và hữu hạn | **phiên chọn**, không phải lời chủ quán; theo khuôn `QC-04`: không âm là ràng buộc kiểm của lát. Sửa con số gõ nhầm bằng cập nhật có vết, không bằng số âm | thiết kế ADR-071; cửa nhập pha 3 dùng cùng vết |
 | Ngừng dùng một thứ trong danh mục | chủ quán chưa nói; không cột trạng thái hay cờ nào, không xoá cứng (`QD-50`) | chủ quán; Claude ghi quyết định khi có lời |

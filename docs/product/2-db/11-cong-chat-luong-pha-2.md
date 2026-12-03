@@ -183,7 +183,7 @@ nhầm file lỗi cài ⇒ *kêu: I-012/3→proof/i012_1*.
 
 ## 6. Chỗ hở và chỗ dừng — biên bản của lượt diễn
 
-Lượt này **không sửa lược đồ** (`work/backlog_DB.md` → P2-13, *bẫy*: một lượt vừa chấm vừa sửa là một
+Lượt này **không sửa lược đồ** (`work/backlog_done/backlog_DB.md` → P2-13, *bẫy*: một lượt vừa chấm vừa sửa là một
 lượt tự chấm mình).
 
 **Một chỗ hở mới, có mã từ lượt này — `F-048`** (`work/findings.md`). *Số tiền mặt đếm được cuối ngày* và
@@ -266,7 +266,7 @@ pha là quyền **chủ repo** (kế hoạch §9), và bốn ô tick dưới đ�
   tiền nào nhận giờ từ phía khách. `YC-18` · `YC-19` · `YC-20` ở §5.
 - [x] **9. Không endpoint · route · component nào lọt vào file pha 2** — ký 2026-09-30, `P2-14` (Claude
   Code). Đo trên **cả mười một** file `docs/product/2-db/*.md`, **2753 dòng chưa lọc**, mỗi lượt một
-  cặp *chưa lọc · đã lọc* (**F-017**); lệnh nguyên văn và từng dòng trả về ở `work/backlog_DB.md` →
+  cặp *chưa lọc · đã lọc* (**F-017**); lệnh nguyên văn và từng dòng trả về ở `work/backlog_done/backlog_DB.md` →
   P2-14 *Bàn giao* — không dán ở đây, vì chính file này nằm trong tập bị đo.
 
   | Lượt | Bắt cái gì | Chưa lọc | Đã lọc |
@@ -469,7 +469,7 @@ db-check: FAIL
 
 Rà 2026-10-01: **Codex** chạy lọc trên ảnh `481d1ab` theo phiếu của Claude; **Claude Code** xếp hai dòng
 loại 5, sửa con trỏ lệch và ký ô 7 · 8. Lệnh tái lập, phân loại từng dòng, bảng tên bảng · cột và output
-dòng thử nằm ở `work/backlog_AD_DB.md` → P2A-09 *Bàn giao* — không dán ở đây, vì chính file này nằm trong
+dòng thử nằm ở `work/backlog_done/backlog_AD_DB.md` → P2A-09 *Bàn giao* — không dán ở đây, vì chính file này nằm trong
 tập bị đo (cùng cách ô 9 §7). **`P2A-05` vắng, rà lại khi lát ấy xong.**
 
 | Lượt | Chưa lọc (tài liệu / mã) | Đã lọc (tài liệu / mã) | Kết luận |
@@ -494,7 +494,7 @@ pha 3 mà không đặt vai nào được làm gì ngoài lời mệnh đề. Đ
 **Con trỏ hai chiều:** 27 vùng mở được (10 chiều đi · 17 chiều về); **bảy chỗ lệch, Claude sửa cùng lượt**,
 mỗi chỗ một ghi chú có ngày, không đổi lời nghiệp vụ: `14-luoc-do-khoan-cua-nguoi.md` hai chỗ (nối két đã
 viết lại ở `T-125`), `13-luoc-do-cham-cong.md` (*ba* khoá về người, khớp test), `../00-index.md` (người
-dựng ở `P2-08`), `../1-system-design/architecture.md` §14 (trực quầy đã có chỗ cất), `work/backlog_AD.md`
+dựng ở `P2-08`), `../1-system-design/architecture.md` §14 (trực quầy đã có chỗ cất), `work/backlog_done/backlog_AD.md`
 hai chỗ (Goal chấm công cũ hơn lời một ô mỗi ngày; lược đồ vết đã dựng).
 
 
@@ -649,7 +649,7 @@ Không dòng nào loại 4 (vi phạm), không dòng nào loại 5. **Bảng tê
 `menu_combo_item` · `account` · `account_password` · `login_session` · `password_reset` và cột của chúng — không tên nào
 giữ lương, kỳ trả, nợ nhà cung cấp, kiểm đếm, lãi lỗ, nộp tiền, thuế, quyền xem hay giảm giá.
 
-**Biết kêu.** Bản sao bốn file lát ở thư mục tạm ngoài repo, cài mười dòng vào cuối — một đường gọi HTTP kèm cookie, một lệnh xoá dạng đường gọi, một đường dẫn màn kèm thẻ component và tên file giao diện, một tên kiểu PascalCase và một hàm camelCase, một bảng lương theo kỳ trả, một câu *ai được xem gì*, một câu giảm giá combo, một cột nợ nhà cung cấp, một bảng kiểm đếm, một câu nộp tiền và thuế. Mỗi lượt A1 · A2 · B1 · B2 · B3 · C1 · C2 · D1 và bảy nhóm §6 trả đúng dòng cài của nó. Nguyên văn mười dòng ở `work/backlog_AD_DB.md` mục `P2A-16` (*Bàn giao*) — chép vào đây thì chính Gate 1d kêu.
+**Biết kêu.** Bản sao bốn file lát ở thư mục tạm ngoài repo, cài mười dòng vào cuối — một đường gọi HTTP kèm cookie, một lệnh xoá dạng đường gọi, một đường dẫn màn kèm thẻ component và tên file giao diện, một tên kiểu PascalCase và một hàm camelCase, một bảng lương theo kỳ trả, một câu *ai được xem gì*, một câu giảm giá combo, một cột nợ nhà cung cấp, một bảng kiểm đếm, một câu nộp tiền và thuế. Mỗi lượt A1 · A2 · B1 · B2 · B3 · C1 · C2 · D1 và bảy nhóm §6 trả đúng dòng cài của nó. Nguyên văn mười dòng ở `work/backlog_done/backlog_AD_DB.md` mục `P2A-16` (*Bàn giao*) — chép vào đây thì chính Gate 1d kêu.
 
 **Con trỏ hai chiều — 0 chỗ lệch.** Chiều đi: hàng *Schema* của `CLAUDE.md` §2 nêu `16-` (P2A-11) · `17-` (P2A-12) ·
 `18-` (P2A-13) · `19-` (P2A-14); `docs/product/00-index.md` dòng 96–99; `07-thu-tu-migration.md` bước 24–27; kế hoạch §4

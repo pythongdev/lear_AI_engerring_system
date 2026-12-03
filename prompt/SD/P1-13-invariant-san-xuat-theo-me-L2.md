@@ -1,7 +1,7 @@
 # P1-13 — Bảng ba cột, nhóm SẢN XUẤT THEO MẺ: `I-019` `I-020` (L2) · bước 13/13
 
 > Bước **13/13** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-13**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-13**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** P1-01 — **đã xong 2026-09-04** (`docs/decisions.md` **ADR-035**).
 > **Mở ra vì:** `work/findings.md` **F-026** — `I-019`/`I-020` sinh ở BA-12, 2026-09-03, **sau**
 > khi kế hoạch §6 đã chia ba nhóm ban đầu, nên không nhóm nào nhận chúng. Chủ repo chốt đường thứ
@@ -41,7 +41,7 @@ chiếu**, không ô nào trống, và không còn mồ côi khỏi mọi nhóm 
   mới**. File dùng chung bốn bước — không sửa §0, §1, §2, §3.
 - `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` — §6 (tiêu đề, hàng P1-13, dòng song song,
   cột *Cần xong trước* của P1-07/P1-10) · §7 (tiêu đề) · §9 (câu đầu, bỏ số đếm cứng).
-- `work/backlog_SD.md` — intro, luật 1/3, Mục lục, callout F-026, dòng cảnh báo entry P1-06, entry
+- `work/backlog_done/backlog_SD.md` — intro, luật 1/3, Mục lục, callout F-026, dòng cảnh báo entry P1-06, entry
   P1-13 mới. **Không** sửa nội dung entry của bước khác.
 - `prompt/SD/README.md` — bảng bước, callout F-026, tiêu đề từ vựng năm tầng.
 - `prompt/SD/` — **thêm** file prompt này.
@@ -90,7 +90,7 @@ Không được sửa:
    trạng thái loại trừ nhau.
 5. Kế hoạch §6 có hàng P1-13, tiêu đề "mười ba bước", dòng song song có P1-13; §7 tiêu đề "bốn
    bước"; §9 không còn số đếm cứng.
-6. `work/backlog_SD.md`, `prompt/SD/README.md`, `docs/product/00-index.md` không còn chỗ nào viết
+6. `work/backlog_done/backlog_SD.md`, `prompt/SD/README.md`, `docs/product/00-index.md` không còn chỗ nào viết
    "mười hai bước"/"P1-01…P1-12" như tổng số bước hiện tại của pha 1 ở các đoạn **sống** (không
    tính entry *Done* lịch sử).
 7. `docs/decisions.md` có ADR-042 ghi đủ ba đường F-026 liệt và đường đã chọn.
@@ -114,13 +114,13 @@ grep -n 'máy không ngăn được' docs/product/1-system-design/03-bao-ve-inva
 
 # (4) không còn "mười hai bước" / "P1-01…P1-12" như tổng số hiện tại, ở các file sống
 grep -rn 'mười hai bước\|P1-01.*P1-12' master_plan/SD_master_plan_banh_cuon_ba_thanh.md \
-  work/backlog_SD.md prompt/SD/README.md docs/product/00-index.md
+  work/backlog_done/backlog_SD.md prompt/SD/README.md docs/product/00-index.md
 
 # (5) mệnh đề KHÔNG bị sửa lời ở lượt này
 git diff --stat -- quality/invariants.md            # rỗng
 
 # (6) P1-01…P1-12 không bị renumber — mọi neo cũ vẫn còn
-grep -c '<a id="p1-0[1-9]"></a>\|<a id="p1-1[0-2]"></a>' work/backlog_SD.md   # bằng 12
+grep -c '<a id="p1-0[1-9]"></a>\|<a id="p1-1[0-2]"></a>' work/backlog_done/backlog_SD.md   # bằng 12
 
 # (7) ranh giới pha ADR-035 — in cả lệnh CHƯA lọc cạnh lệnh đã lọc (F-017)
 git diff --unified=0 -- docs/product/1-system-design/ docs/product/00-index.md \

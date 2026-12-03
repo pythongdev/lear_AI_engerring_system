@@ -10,7 +10,7 @@ nhật file trên làm cả phần admin kết hợp với docs/private/fe/PAGES
 > `work/backlog.md` (**ADR-002**).
 >
 > **Nó không giữ thứ tự, mức, hay cột chặn** — ba thứ đó ở
-> [`master_plan/FE_master_plan_banh_cuon_ba_thanh.md`](../master_plan/FE_master_plan_banh_cuon_ba_thanh.md) §6a.
+> [`master_plan/FE_master_plan_banh_cuon_ba_thanh.md`](../../master_plan/FE_master_plan_banh_cuon_ba_thanh.md) §6a.
 >
 > **Nó không giữ một route hay component nào như sự thật, và không giữ lời chủ quán.** Owner route ra đời ở `P4-02`
 > (**ADR-035**); lời chủ quán ở `master_plan/shop-facts.md` §8; câu còn mở ở `docs/product/99-unknowns.md`.
@@ -41,7 +41,7 @@ nhật file trên làm cả phần admin kết hợp với docs/private/fe/PAGES
 
 **Nguồn:** chủ repo 2026-10-13 (**ADR-103**): thêm bước admin **bị chặn**, theo **đúng các trang admin** của
 `docs/private/fe/PAGES_INDEX.md`. Thứ tự, mức và cột *chặn* là của
-[kế hoạch §6a](../master_plan/FE_master_plan_banh_cuon_ba_thanh.md); entry dưới đây chỉ giữ mô tả.
+[kế hoạch §6a](../../master_plan/FE_master_plan_banh_cuon_ba_thanh.md); entry dưới đây chỉ giữ mô tả.
 
 Một bước `P4A-XX` chỉ *Ready* khi đủ ba điều: chủ repo mở kế hoạch backend admin và cửa trang cần đã có trong
 `docs/product/3-be/openapi.yaml`; câu `U-XXX` của bước đã đóng; `P4-04` đã *Done*. Bước admin **không chặn**
@@ -71,11 +71,11 @@ ra đời ở `P4-02` (**ADR-035**).
 
 **Goal:** một khung chung cho các trang `P4A-02`…`P4A-11`: thanh điều hướng giữa các trang admin đã mở được, chỉ hiện với người có lớp `chu_quan`; trang chưa có cửa backend không hiện trong thanh. Backend vẫn là người chặn — khung ẩn trang là tiện, không phải bảo vệ (giống `P4-04`).
 
-**Dữ kiện quán đã có:** ma trận vai [`02-vai-va-quyen.md`](../docs/product/3-be/02-vai-va-quyen.md) (lớp `chu_quan`); danh tính bằng tài khoản mật khẩu riêng (`master_plan/shop-facts.md` §8.8 sửa 2026-10-14, **ADR-104** — thay chọn tên của `T-143`); mảng quản trị đứng riêng khỏi bán hàng (`master_plan/shop-facts.md` §8 mở đầu).
+**Dữ kiện quán đã có:** ma trận vai [`02-vai-va-quyen.md`](../../docs/product/3-be/02-vai-va-quyen.md) (lớp `chu_quan`); danh tính bằng tài khoản mật khẩu riêng (`master_plan/shop-facts.md` §8.8 sửa 2026-10-14, **ADR-104** — thay chọn tên của `T-143`); mảng quản trị đứng riêng khỏi bán hàng (`master_plan/shop-facts.md` §8 mở đầu).
 
 **Không lấy từ PAGES_INDEX:** `AuthGuard` · `RoleGuard minRole=MANAGER` theo JWT và đoạn *mobile bottom bar* đề xuất — quán này nhận danh tính bằng cookie phiên của tài khoản (**ADR-109**, đã chạy từ `P4-04`; `X-Person-Id` gỡ ở `T-190`); vai `MANAGER` không có trong ma trận vai.
 
-**Theo fe_guidance:** nhóm màn **chủ quán** của ADR-102 điểm 1; ba tầng và chiều import — chủ repo chọn 2026-10-19, owner [`01-khung-fe.md`](../docs/product/4-fe/01-khung-fe.md) §4 — khung admin dùng chung shared component với khung chủ quán của `P4-04`, không dựng bộ thứ hai.
+**Theo fe_guidance:** nhóm màn **chủ quán** của ADR-102 điểm 1; ba tầng và chiều import — chủ repo chọn 2026-10-19, owner [`01-khung-fe.md`](../../docs/product/4-fe/01-khung-fe.md) §4 — khung admin dùng chung shared component với khung chủ quán của `P4-04`, không dựng bộ thứ hai.
 
 **Không làm thì mất gì:** mỗi trang admin tự dựng điều hướng và tự kiểm vai, và một trang quên kiểm thì nhân viên thấy nút của chủ quán.
 

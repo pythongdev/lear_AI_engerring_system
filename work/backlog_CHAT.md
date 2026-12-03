@@ -1397,7 +1397,7 @@ chung; gate.
 
 **Goal:** Sau khi có lời, dựng riêng DB báo nghỉ theo thiết kế Claude; chưa làm API hay màn.
 
-**Đứng trên:** L2, Codex; sau CHAT-02. docs/product/99-unknowns.md U-116; work/admin-questions.md C30;
+**Đứng trên:** L2, Codex; sau CHAT-02. docs/product/99-unknowns.md U-116; work/backlog_done/admin-questions.md C30;
 shop-facts §8.7; I-027.
 
 **Bẫy:** C30 còn thiếu vế nghỉ báo trước có trừ tiền không. Không có ô công không có nghĩa đã báo nghỉ; tin nghỉ

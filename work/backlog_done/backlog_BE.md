@@ -4,13 +4,13 @@
 Mô tả dài của mười bốn bước `P3-01`…`P3-14`. Dựng 2026-09-29, cập nhật 2026-10-01 (T-120) theo yêu cầu chủ repo trong
 phiên: **"pha tiếp theo cần master plan, backlog, hay làm tất cả các bước cần thiết để thực hiện"**.
 Vì sao pha 3 có sổ riêng: `docs/decisions.md` **ADR-036** luật 1 (một dãy mã riêng, một chuỗi việc
-đọc liền nhau) và **ADR-076**; hình dạng chép của `work/backlog_DB.md` (**ADR-051**).
+đọc liền nhau) và **ADR-076**; hình dạng chép của `work/backlog_done/backlog_DB.md` (**ADR-051**).
 
 > **File này giữ MÔ TẢ, không giữ TRẠNG THÁI.** Bước nào *Ready*, *In Progress* hay *Done* đọc ở
 > `work/backlog.md` — file `scripts/brief.sh` đọc (**ADR-002**).
 >
 > **Nó không giữ thứ tự, mức, hay đầu ra kiểm chứng được** — ba thứ đó ở
-> [`master_plan/BE_master_plan_banh_cuon_ba_thanh.md`](../master_plan/BE_master_plan_banh_cuon_ba_thanh.md)
+> [`master_plan/BE_master_plan_banh_cuon_ba_thanh.md`](../../master_plan/BE_master_plan_banh_cuon_ba_thanh.md)
 > §6. Chép về đây là bản thứ hai (**F-001**).
 >
 > **Nó không giữ một dòng hợp đồng API nào.** Không tên endpoint, không chữ ký, không quyền của một
@@ -20,12 +20,12 @@ Vì sao pha 3 có sổ riêng: `docs/decisions.md` **ADR-036** luật 1 (một d
 
 | Câu hỏi | Đọc ở |
 |---|---|
-| Pha 3 còn nợ gì · thứ tự · mức · đầu ra · cổng sang pha 4 · lời gọi bắt đầu một phiên | [`master_plan/BE_master_plan_banh_cuon_ba_thanh.md`](../master_plan/BE_master_plan_banh_cuon_ba_thanh.md) |
-| Bước nào **đang** chạy, xong chưa | [`work/backlog.md`](backlog.md) |
+| Pha 3 còn nợ gì · thứ tự · mức · đầu ra · cổng sang pha 4 · lời gọi bắt đầu một phiên | [`master_plan/BE_master_plan_banh_cuon_ba_thanh.md`](../../master_plan/BE_master_plan_banh_cuon_ba_thanh.md) |
+| Bước nào **đang** chạy, xong chưa | [`work/backlog.md`](../backlog.md) |
 | **Vì sao** có bước này, hỏng thì mất gì, làm thế nào, **xong là thế nào** | **file này** |
 | Sự thật nghiệp vụ, invariant, quyết định, lược đồ, hợp đồng | owner ở `CLAUDE.md` §2 |
 
-## Luật của file này — bốn câu, chép luật của `work/backlog_DB.md`
+## Luật của file này — bốn câu, chép luật của `work/backlog_done/backlog_DB.md`
 
 1. **Mô tả cả mười bốn bước viết trước; dòng trạng thái thì không.** Chỉ bước **nhận được ngay** mới
    có dòng ở *Ready* (**F-012**). Từ 2026-10-05 (chủ repo ký chuyển pha, T-136) `P3-01` nhận được; `P3-01` xong cùng ngày (**ADR-082**) ⇒ `P3-02` · `P3-03` nhận được; bước sau theo cột *Cần xong trước*.
@@ -107,7 +107,7 @@ kế hoạch §9 không có định nghĩa để ký.
 
 **Nhận việc** — *điền lúc nhận, khi mọi bước ở* Cần xong trước *đã `Done`* (**ADR-051**):
 - *Phạm vi* (nhận 2026-10-05, Claude Code): `docs/decisions.md` · `master_plan/BE_master_plan_banh_cuon_ba_thanh.md`
-  · `work/backlog.md` · `work/backlog_BE.md` · `work/findings.md` (thêm giữa lượt, cho **F-058**). Không file nào dưới
+  · `work/backlog.md` · `work/backlog_done/backlog_BE.md` · `work/findings.md` (thêm giữa lượt, cho **F-058**). Không file nào dưới
   `docs/product/3-be/` hay `be/`.
 - *Nghiệm thu* (viết trước khi viết ADR): (1) một ADR mới trả lời đủ ba câu của kế hoạch §7, mỗi câu có
   một phép chấm, hoặc tên bước dựng phép chấm ấy; (2) ADR nói cái gì **không** phải biên nhận cho tầng 2 và
@@ -123,7 +123,7 @@ sửa bản nháp ba chỗ: đơn vị *một cửa* là **ô ghi** (bảng × l
 admin §5 ngoài cổng theo **ADR-068**; lời từ chối do trigger cũng phải mang tên — bốn `RAISE EXCEPTION` hôm nay
 không có ⇒ **F-058** (Open, sửa trước `P3-09`, muộn nhất ở `P3-04`). File đổi: `docs/decisions.md` (ADR-082 + dòng
 bảng tổng hợp) · `master_plan/BE_master_plan_banh_cuon_ba_thanh.md` (§7 thành con trỏ; §9 ô một và ba; dòng
-`P3-03` ở §6) · `work/backlog_BE.md` (entry này; bước `P3-03`, `P3-04`, `P3-14` trỏ ADR-082) · `work/findings.md`
+`P3-03` ở §6) · `work/backlog_done/backlog_BE.md` (entry này; bước `P3-03`, `P3-04`, `P3-14` trỏ ADR-082) · `work/findings.md`
 (F-058) · `work/backlog.md`. Kiểm chứng: `ls -d be docs/product/3-be` ⇒ cả hai *No such file*; `./scripts/gate.sh`
 ⇒ `PASS  gate     không cổng nào đỏ`. Còn mở: **F-058**; cách dựng lệnh liệt kê đường ghi là việc của `P3-03`.
 
@@ -148,7 +148,7 @@ gì"*. `F-040` · `F-041` là hai lần một pha viết hộ pha sau mà không
 **Không làm thì mất gì:** mười file pha 3 mang mô tả màn hình, pha 4 đọc nó như đầu vào đã chốt.
 
 **Cách hoàn thành:**
-1. Đọc header `scripts/check-phase-boundary.sh`, entry `P2-02` ở `work/backlog_DB.md` (cách lượt trước
+1. Đọc header `scripts/check-phase-boundary.sh`, entry `P2-02` ở `work/backlog_done/backlog_DB.md` (cách lượt trước
    thêm vùng), **F-017** · **F-040** · **F-041**, ADR của `P3-01` (**ADR-082**).
 2. Khai scope; *In Progress*.
 3. Thêm vùng pha 3 với bộ mẫu riêng; ca hồi quy mới trong `scripts/check-phase-boundary.test.sh`: một
@@ -167,7 +167,7 @@ thử nó trên một đoạn hợp đồng thật trước khi tin.
 **Nhận việc** — *điền lúc nhận, khi mọi bước ở* Cần xong trước *đã `Done`* (**ADR-051**):
 - *Phạm vi* (nhận 2026-10-06, Claude Code; thi công: Codex theo `docs/prompt-guideline.md` §6.1):
   `scripts/check-phase-boundary.sh` · `scripts/check-phase-boundary.test.sh` · `work/backlog.md` ·
-  `work/backlog_BE.md`. Không tạo `docs/product/3-be/` (thư mục ấy sinh cùng dòng nội dung đầu tiên
+  `work/backlog_done/backlog_BE.md`. Không tạo `docs/product/3-be/` (thư mục ấy sinh cùng dòng nội dung đầu tiên
   của pha 3, ADR-035).
 - *Thiết kế* (Claude, 2026-10-06): vùng pha 3 có bộ mẫu thứ ba, **không** có mẫu SQL, **không** có
   mẫu endpoint. Mẫu thẻ dùng lại hình của T-131 nhưng đòi **ký tự đứng trước `<` không phải chữ, số
@@ -249,7 +249,7 @@ lát kia chạy trên bản giả — và bản giả không từ chối gì, n�
 - *Phạm vi* (nhận 2026-10-06, Claude Code; thi công: Codex theo `docs/prompt-guideline.md` §6.1):
   `be/` · `scripts/check-write-paths.sh` · `scripts/check-write-paths.test.sh` · `scripts/be-check.sh` ·
   `scripts/verify.sh` · `scripts/gate.sh` · `scripts/gate.test.sh` · `docs/product/2-db/10-quy-uoc-code.md`
-  · `docs/decisions.md` · `CLAUDE.md` (§5, một dòng Gate 1f) · `work/backlog.md` · `work/backlog_BE.md`.
+  · `docs/decisions.md` · `CLAUDE.md` (§5, một dòng Gate 1f) · `work/backlog.md` · `work/backlog_done/backlog_BE.md`.
   Không tạo `docs/product/3-be/` (sinh ở `P3-04`), không endpoint, không `be/cmd/`.
 - *Thiết kế* (Claude, 2026-10-06; lý do và phương án bị loại: **ADR-083**): Go **1.27.1** ghim ở dòng
   `go` của `be/go.mod`; web bằng thư viện chuẩn `net/http`, không framework; database bằng **pgx v5**,
@@ -346,7 +346,7 @@ chung, tiền và mốc trên dây, dấu lần gửi trên dây; `CLAUDE.md` §
   `CLAUDE.md` (§2 hàng *Hợp đồng API*, §5 dòng Gate 1g) · `docs/product/00-index.md` ·
   `docs/product/2-db/10-quy-uoc-code.md` (`QC-10` vế trigger, `QC-14` dòng `apierr`) ·
   `docs/product/2-db/07-thu-tu-migration.md` (bước 18) · `docs/product/2-db/04-luoc-do-duong-tien.md`
-  (tên lời từ chối) · kế hoạch pha 3 §5 · `work/backlog.md` · `work/backlog_BE.md` · `work/findings.md`.
+  (tên lời từ chối) · kế hoạch pha 3 §5 · `work/backlog.md` · `work/backlog_done/backlog_BE.md` · `work/findings.md`.
   Không một đường gọi nào, không `be/cmd/`.
 - *Thiết kế* (Claude, 2026-10-06; lý do và phương án bị loại: **ADR-084**): hợp đồng máy đọc là **OpenAPI
   3.1** viết YAML, `docs/product/3-be/openapi.yaml`, `paths: {}`; khuôn và luật đọc ở `01-hop-dong-api.md`.
@@ -1367,7 +1367,7 @@ bộ lọc rỗng vì không có lỗi.
 
 **Nhận việc** — Claude Code, 2026-10-13 (`P3-13` Done ở `8ee8b7c`). Mức **L1**: lượt rà, chỉ đọc; chỗ sai ⇒ `F-XXX`,
 không sửa trong lượt rà.
-- *Phạm vi:* `work/findings.md` (chỗ sai) · `docs/product/3-be/10-cong-chat-luong-pha-3.md` (ký ô 10) · `work/backlog_BE.md`
+- *Phạm vi:* `work/findings.md` (chỗ sai) · `docs/product/3-be/10-cong-chat-luong-pha-3.md` (ký ô 10) · `work/backlog_done/backlog_BE.md`
   · `work/backlog.md`.
 - *Nghiệm thu:*
   1. Bộ mẫu pha 3 của Gate 1d (`PATTERN3`, đọc lúc chạy từ `scripts/check-phase-boundary.sh`) chạy trên **mọi** file của

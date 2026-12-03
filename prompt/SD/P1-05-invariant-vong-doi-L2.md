@@ -1,7 +1,7 @@
 # P1-05 — Bảng ba cột, nhóm VÒNG ĐỜI: `I-001` `I-003` `I-004` `I-006` `I-016` `I-017` (L2) · bước 5/12
 
 > Bước **5/12** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-05**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-05**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** P1-01 — **đã xong 2026-09-04** (`docs/decisions.md` **ADR-035**).
 > ⚠️ **`U-031` ĐÃ ĐÓNG 2026-09-04** (T-055, chủ quán trả lời *"pos"*): ca **đơn giao tận nơi** của
 > `I-017` nay viết **thẳng** — quầy bấm mốc *"đã ra bàn"*, không có ngoại lệ. Chỗ còn treo của
@@ -51,7 +51,7 @@ giữ** và **phép đối chiếu**, và không ô nào trống — kể cả c
   (bản đồ file ở kế hoạch §5). File này do **ba** bước cùng viết: P1-04 · P1-05 · P1-06.
   **Chưa có ⇒ tạo, và tạo cùng dòng nội dung đầu tiên. Đã có ⇒ chỉ thêm mục của nhóm mình.**
 - `docs/product/00-index.md` — **một dòng** vào bảng *Pha 1*, **chỉ khi** bước này là bước tạo file
-- `work/backlog.md` · `work/backlog_SD.md` — **chỉ** dòng và entry P1-05
+- `work/backlog.md` · `work/backlog_done/backlog_SD.md` — **chỉ** dòng và entry P1-05
 - `work/scope.txt` — **thêm** khối của mình (**F-010** · **F-014**)
 
 Không được sửa:

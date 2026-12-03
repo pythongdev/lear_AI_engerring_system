@@ -1,7 +1,7 @@
 # P1-03 — Nguồn thời gian và định nghĩa NGÀY BÁN cho mọi phép cộng tiền (L2) · pha 1, bước 3/12
 
 > Bước **3/12** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-03**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-03**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** P1-01 — **đã xong 2026-09-04** (`docs/decisions.md` **ADR-035**).
 > ✅ **Bước này đã CHẠY XONG 2026-09-04** (`docs/product/1-system-design/02-thoi-gian-ngay-ban.md`),
 > và **`U-032` đã đóng cùng ngày** — chủ quán trả lời *"bán"* (T-054 · `master_plan/shop-facts.md`
@@ -51,7 +51,7 @@ Mọi phép cộng tiền trong hệ thống — doanh thu · nợ · hoàn · �
 - `master_plan/shop-facts.md` — **chỉ khi** chủ quán trả lời `U-032` trong lượt này: lời chốt vào
   §6 + một dòng nhật ký §7.1, **trước** khi viết tiếp mục mới
 - `docs/product/99-unknowns.md` — **chỉ** mục `U-032`, và chỉ khi nó có lời giải
-- `work/backlog.md` · `work/backlog_SD.md` — **chỉ** dòng và entry P1-03
+- `work/backlog.md` · `work/backlog_done/backlog_SD.md` — **chỉ** dòng và entry P1-03
 - `work/scope.txt` — **thêm** khối của mình (**F-010** · **F-014**)
 
 Không được sửa:

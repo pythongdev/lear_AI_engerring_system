@@ -34,7 +34,7 @@ cổng chạy đúng — và vì một ví dụ về đường chết vẫn là 
 | Nguồn | Cho cái gì | Ai là nhà thật |
 |---|---|---|
 | `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` | **thứ tự · mức · đầu ra kiểm chứng được** của mười bốn bước, năm tầng bảo vệ (§7), cổng sang pha 2 (§9) | kế hoạch — **không sở hữu sự thật nào** |
-| `work/backlog_SD.md` | **mô tả dài** của từng bước: vì sao có nó, hỏng thì mất gì, mười bước chạy | sổ task pha 1 — không giữ trạng thái |
+| `work/backlog_done/backlog_SD.md` | **mô tả dài** của từng bước: vì sao có nó, hỏng thì mất gì, mười bước chạy | sổ task pha 1 — không giữ trạng thái |
 | `work/backlog.md` | **trạng thái** *Ready* / *In Progress* / *Done* của mọi bước | owner của Tasks (`docs/decisions.md` **ADR-002** · **ADR-034**) |
 
 Dữ kiện quán thì **không** nằm ở ba chỗ trên: `master_plan/shop-facts.md` là nhà duy nhất
@@ -116,7 +116,7 @@ nhóm thứ tư **SẢN XUẤT THEO MẺ** (`docs/decisions.md` **ADR-042**) —
    và ghi thẳng là đang treo. Không tự chọn phương án rộng rồi ghi như đã chốt.
 5. **Gate 1 + 1b + 1c + 3** — `./scripts/gate.sh` (chạy tự động qua Stop hook).
 6. **Gate 2** — soi từng dòng *Acceptance*, chỉ ra bằng chứng.
-7. Xong ⇒ tick *Done* ở `work/backlog.md`, thêm dòng *Xong ngày…* vào entry ở `work/backlog_SD.md`,
+7. Xong ⇒ tick *Done* ở `work/backlog.md`, thêm dòng *Xong ngày…* vào entry ở `work/backlog_done/backlog_SD.md`,
    dọn khối scope của mình, và giao khối `git commit` dán được (`CLAUDE.md` §6.1).
 
 ## Khi bạn viết prompt cho một bước còn lại

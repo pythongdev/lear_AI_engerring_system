@@ -66,18 +66,18 @@ is a bug to fix now.
 | Bản thiết kế tĩnh (đề xuất, số minh hoạ) của trang chủ quán và trang khách, kèm tên từng khối để mô tả chỗ cần sửa — không phải hợp đồng; route và component thật vẫn ở dòng trên | `docs/product/4-fe/thiet_ke/chu_quan/` (T-215) · `docs/product/4-fe/thiet_ke/khach_hang/` (T-216) — 2026-10-20, chủ repo |
 | Tasks — trạng thái của **mọi** task (`Ready`/`In Progress`/`Done`) | `work/backlog.md` |
 | Tasks — mô tả dài của việc **đã xong** (lưu trữ, chỉ thêm, không cập nhật) | `work/backlog_archive.md` (T-086) |
-| Tasks — mô tả dài của **pha 1**, `P1-01`…`P1-14` | `work/backlog_SD.md` |
-| Tasks — mô tả dài của **pha 2**, `P2-01`…`P2-14` | `work/backlog_DB.md` |
-| Tasks — mô tả dài của **pha 3**, `P3-01`…`P3-14` | `work/backlog_BE.md` (ADR-076) |
+| Tasks — mô tả dài của **pha 1**, `P1-01`…`P1-14` | `work/backlog_done/backlog_SD.md` |
+| Tasks — mô tả dài của **pha 2**, `P2-01`…`P2-14` | `work/backlog_done/backlog_DB.md` |
+| Tasks — mô tả dài của **pha 3**, `P3-01`…`P3-14` | `work/backlog_done/backlog_BE.md` (ADR-076) |
 | Tasks — mô tả dài của **pha 4**, `P4-01`…`P4-12` | `work/backlog_FE.md` (ADR-101) |
-| Tasks — mô tả dài của **FE admin**, `P4A-01`…`P4A-11` (đang bị chặn) | `work/backlog_FE_AD.md` (ADR-103) |
-| Tasks — mô tả dài của **mảng admin**, `ADM-01`…`ADM-53` | `work/backlog_AD.md` |
-| Tasks — mô tả dài của **backend admin**, `P3A-01`…`P3A-11` | `work/backlog_AD_BE.md`; thứ tự, mức và cổng: `master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md` (ADR-110) |
+| Tasks — mô tả dài của **FE admin**, `P4A-01`…`P4A-11` (đang bị chặn) | `work/backlog_done/backlog_FE_AD.md` (ADR-103) |
+| Tasks — mô tả dài của **mảng admin**, `ADM-01`…`ADM-53` | `work/backlog_done/backlog_AD.md` |
+| Tasks — mô tả dài của **backend admin**, `P3A-01`…`P3A-11` | `work/backlog_done/backlog_AD_BE.md`; thứ tự, mức và cổng: `master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md` (ADR-110) |
 | Tasks — mô tả dài của **chat với app**, `CHAT-01`…`CHAT-34` (chờ ADR-136) | `work/backlog_CHAT.md`; thứ tự, mức và cổng: `master_plan/CHAT_master_plan_banh_cuon_ba_thanh.md` (T-283) |
-| Tasks — mô tả dài của **trang Yêu thích**, `YT-01`…`YT-07`, kèm thứ tự, mức và ai làm | `work/backlog_YT.md` (T-348) |
+| Tasks — mô tả dài của **trang Yêu thích**, `YT-01`…`YT-07`, kèm thứ tự, mức và ai làm | `work/backlog_done/backlog_YT.md` (T-348) |
 | Tasks — mô tả dài của **trang Khoản chi**, `KC-01`…`KC-14`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_KC.md` (T-363) |
-| Tasks — mô tả dài của **lược đồ admin**, `P2A-01`…`P2A-16` | `work/backlog_AD_DB.md`; thứ tự, mức và cổng: `master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md` (ADR-068) |
-| Câu hỏi cho chủ quán về mảng admin, và chỗ chủ quán trả lời | `work/admin-questions.md` §3 |
+| Tasks — mô tả dài của **lược đồ admin**, `P2A-01`…`P2A-16` | `work/backlog_done/backlog_AD_DB.md`; thứ tự, mức và cổng: `master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md` (ADR-068) |
+| Câu hỏi cho chủ quán về mảng admin, và chỗ chủ quán trả lời | `work/backlog_done/admin-questions.md` §3 |
 | Scope of each task in flight | `work/scope/<ID>.txt` — one file per task, ignored by git (ADR-063) |
 | Recurring problems, lessons | `work/findings.md` |
 | How to write a prompt/task | `docs/prompt-guideline.md` |

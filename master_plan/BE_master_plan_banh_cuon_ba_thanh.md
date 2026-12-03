@@ -11,7 +11,7 @@ bước cần thiết để thực hiện"**. Quyết định về hình dạng 
 > (`CLAUDE.md` §2) — ở đây cố ý không có bản chép thứ hai (`work/findings.md` **F-001**).
 >
 > **Trạng thái của từng bước không nằm ở đây.** Owner của *Tasks* là `work/backlog.md`; mô tả dài và
-> hồ sơ thực thi của từng bước là entry ở [`work/backlog_BE.md`](../work/backlog_BE.md) (**ADR-051**
+> hồ sơ thực thi của từng bước là entry ở [`work/backlog_done/backlog_BE.md`](../work/backlog_done/backlog_BE.md) (**ADR-051**
 > áp sang pha 3). Bảng §6 có sáu cột và **không có cột Trạng thái**.
 >
 > **Pha 3 là L3 ở cấp giai đoạn** — nó là chỗ đầu tiên code thật ghi tiền của quán. **Không bước
@@ -191,7 +191,7 @@ dòng này trong cùng thay đổi.)*
 **Hợp đồng thắng hay code thắng** — đã chốt 2026-10-06 ở `P3-04`: **ADR-084** (hợp đồng thắng code; migration
 thắng hợp đồng về tên ràng buộc; Gate 1g chấm mọi lượt).
 
-**Sổ task và hồ sơ thực thi.** Mô tả dài của mười bốn bước ở [`work/backlog_BE.md`](../work/backlog_BE.md)
+**Sổ task và hồ sơ thực thi.** Mô tả dài của mười bốn bước ở [`work/backlog_done/backlog_BE.md`](../work/backlog_done/backlog_BE.md)
 (**ADR-036** luật 1: dãy mã riêng `P3-XX`, một chuỗi việc đọc liền nhau), có hàng ở `CLAUDE.md` §2.
 Trạng thái chỉ ở `work/backlog.md`, và **chỉ bước nhận được ngay mới có dòng *Ready*** (**F-012**).
 Khối *Nhận việc* của một bước chỉ viết khi mọi bước ở cột *Cần xong trước* đã `Done` (T-051).
@@ -309,12 +309,12 @@ tồn tại riêng để bắt đúng ca này.
 
 ## 11. Cách giao một bước — lời gọi dán được
 
-Hồ sơ thực thi của mỗi bước là entry của nó ở [`work/backlog_BE.md`](../work/backlog_BE.md); không có
+Hồ sơ thực thi của mỗi bước là entry của nó ở [`work/backlog_done/backlog_BE.md`](../work/backlog_done/backlog_BE.md); không có
 file prompt riêng (**ADR-051**). Lời gọi dưới đây là để **bắt đầu** một phiên, không thay entry:
 
 ```text
 Nhận bước P3-XX của pha 3. Đọc CLAUDE.md, chạy ./scripts/brief.sh, rồi đọc entry P3-XX ở
-work/backlog_BE.md và kế hoạch master_plan/BE_master_plan_banh_cuon_ba_thanh.md §4 · §6 · §9.
+work/backlog_done/backlog_BE.md và kế hoạch master_plan/BE_master_plan_banh_cuon_ba_thanh.md §4 · §6 · §9.
 Kiểm cột "Cần xong trước": bước nào chưa Done thì dừng và báo, không làm trước.
 Nếu khối "Nhận việc" còn trống: viết Phạm vi, Nghiệm thu, Kiểm chứng TRƯỚC khi sửa gì, rồi dừng
 cho tôi duyệt. Nếu đã có: khai work/scope/P3-XX.txt, chuyển P3-XX sang In Progress và làm.

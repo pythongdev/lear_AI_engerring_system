@@ -1,7 +1,7 @@
 # P1-09 — Viết lại §3: bảng quầy BỐN con số, và gỡ câu giao việc cho một task đã *Done* (L2) · bước 9/12
 
 > Bước **9/12** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-09**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-09**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** **BA-12** — **đã xong 2026-09-04** (`31fb071`). **Độc lập với cả dãy P1 còn
 > lại**: nó không chờ P1-01…P1-08 và không bước nào chờ nó.
 > ⚠️ **Còn chờ `S-5`** (`master_plan/shop-facts.md` §7.2) và phải **đọc `U-033`** trước khi viết
@@ -47,7 +47,7 @@ còn giao việc cho một mã task đã đóng.
 - `docs/product/1-system-design/architecture.md` — **chỉ §3** (khối bảng quầy + bốn luật của nó,
   §3.1–§3.3 chỉ sửa nếu chúng nói ngược §3 mới) và **câu giao việc ở §11**
 - `work/findings.md` — **chỉ** mục **F-024** (→ *Fixed*, kèm ngày và mã bước đã sửa)
-- `work/backlog.md` · `work/backlog_SD.md` — **chỉ** dòng và entry P1-09
+- `work/backlog.md` · `work/backlog_done/backlog_SD.md` — **chỉ** dòng và entry P1-09
 - `work/scope.txt` — **thêm** khối của mình (**F-010** · **F-014**)
 
 Không được sửa:

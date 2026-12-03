@@ -2,9 +2,9 @@
 # Backlog — pha 4 · FE
 
 Mô tả dài của mười hai bước `P4-01`…`P4-12`. Mười một bước admin `P4A-01`…`P4A-11` (đang bị chặn) có sổ riêng:
-[`work/backlog_FE_AD.md`](backlog_FE_AD.md) (2026-10-13, T-179, **ADR-103**). Dựng 2026-10-13 (T-178) sau khi chủ repo ký mở pha 4 (T-176) và hỏi
+[`work/backlog_done/backlog_FE_AD.md`](backlog_done/backlog_FE_AD.md) (2026-10-13, T-179, **ADR-103**). Dựng 2026-10-13 (T-178) sau khi chủ repo ký mở pha 4 (T-176) và hỏi
 **"backlog của phase 4 đâu"**. Vì sao pha 4 có sổ riêng: `docs/decisions.md` **ADR-036** luật 1 và **ADR-101**;
-hình dạng chép của `work/backlog_BE.md` (**ADR-051**).
+hình dạng chép của `work/backlog_done/backlog_BE.md` (**ADR-051**).
 
 > **File này giữ MÔ TẢ, không giữ TRẠNG THÁI.** Bước nào *Ready*, *In Progress* hay *Done* đọc ở
 > `work/backlog.md` — file `scripts/brief.sh` đọc (**ADR-002**).
@@ -23,7 +23,7 @@ hình dạng chép của `work/backlog_BE.md` (**ADR-051**).
 | Bước nào **đang** chạy, xong chưa | [`work/backlog.md`](backlog.md) |
 | **Vì sao** có bước này, hỏng thì mất gì, làm thế nào, **xong là thế nào** | **file này** |
 
-## Luật của file này — chép luật của `work/backlog_BE.md`
+## Luật của file này — chép luật của `work/backlog_done/backlog_BE.md`
 
 1. **Mô tả cả mười hai bước viết trước; dòng trạng thái thì không.** Chỉ bước nhận được ngay mới có dòng ở
    *Ready* (**F-012**): hôm nay (2026-10-13) là `P4-01`.
@@ -51,7 +51,7 @@ hình dạng chép của `work/backlog_BE.md` (**ADR-051**).
 | P4-10 | [Khách — QR tại bàn và đơn web](#p4-10) |
 | P4-11 | [Chủ quán — két và ngày bán](#p4-11) |
 | P4-12 | [Cổng chất lượng pha 4 và rà ranh giới](#p4-12) |
-| P4A-01…P4A-11 | Mảng admin (`P4A-01`…`P4A-03` mở 2026-10-19) — sổ riêng [`backlog_FE_AD.md`](backlog_FE_AD.md) |
+| P4A-01…P4A-11 | Mảng admin (`P4A-01`…`P4A-03` mở 2026-10-19) — sổ riêng [`backlog_FE_AD.md`](backlog_done/backlog_FE_AD.md) |
 
 **Chỗ đang chặn** — bảng sống ở kế hoạch §4. `P4-04` chờ thiết kế đăng nhập bằng mật khẩu (**ADR-104**, `T-181`); vế giao hàng của `P4-07`
 chờ **S-6**. `P4A-01`…`P4A-03` đã mở 2026-10-19; các `P4A-XX` còn lại chờ backend admin có cửa (**ADR-068**), không câu `U-XXX` nào còn chặn bước admin (kế hoạch §6a,

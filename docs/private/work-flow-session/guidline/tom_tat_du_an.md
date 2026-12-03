@@ -191,7 +191,7 @@ owner — mỗi lần đổi người **ở quầy** là một mốc có giờ, 
 một lượt **hỏi chủ quán**, không phải một lượt viết.
 
 Trạng thái task đọc ở [work/backlog.md](../../../../work/backlog.md); mô tả dài ở
-[work/backlog_AD.md](../../../../work/backlog_AD.md). Hai prompt đã chạy:
+[work/backlog_done/backlog_AD.md](../../../../work/backlog_done/backlog_AD.md). Hai prompt đã chạy:
 [ADM-53](../../../../prompt/AD/ADM-53-hai-loi-ve-owner-L1.md) ·
 [ADM-21](../../../../prompt/AD/ADM-21-loi-c36-ve-owner-L2.md).
 
@@ -247,7 +247,7 @@ kết luận chúng còn mở.
 | Lý do của lựa chọn kiến trúc/quy trình | [docs/decisions.md](../../../decisions.md) |
 | Invariant nghiệp vụ | [quality/invariants.md](../../../../quality/invariants.md) |
 | Trạng thái task | [work/backlog.md](../../../../work/backlog.md) |
-| Mô tả dài task pha 1 / admin | [work/backlog_SD.md](../../../../work/backlog_SD.md) / [work/backlog_AD.md](../../../../work/backlog_AD.md) |
+| Mô tả dài task pha 1 / admin | [work/backlog_done/backlog_SD.md](../../../../work/backlog_done/backlog_SD.md) / [work/backlog_done/backlog_AD.md](../../../../work/backlog_done/backlog_AD.md) |
 | Bài học và lỗi lặp | [work/findings.md](../../../../work/findings.md) |
 | Prompt đã chuẩn bị | [prompt/](../../../../prompt/) — chỉ mô tả task, không sở hữu sự thật nghiệp vụ |
 

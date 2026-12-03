@@ -29,7 +29,7 @@ Mỗi loại file trả lời một câu hỏi khác nhau. Nguyên tắc trung t
 | Còn điều gì chưa biết? | [99-unknowns.md](../../product/99-unknowns.md) | Câu hỏi chưa được trả lời và phần việc bị ảnh hưởng |
 | Làm bước nào trước, đầu ra là gì? | [Kế hoạch DB](../../../master_plan/DB_master_plan_banh_cuon_ba_thanh.md) là một ví dụ | Kế hoạch và phụ thuộc của một pha |
 | Việc nào sẵn sàng, đang làm, đã xong? | [backlog.md](../../../work/backlog.md) | Trạng thái chính thức của mọi task |
-| Một bước DB có ý nghĩa và cách làm gì? | [backlog_DB.md](../../../work/backlog_DB.md) | Mô tả dài của công việc pha DB |
+| Một bước DB có ý nghĩa và cách làm gì? | [backlog_DB.md](../../../work/backlog_done/backlog_DB.md) | Mô tả dài của công việc pha DB |
 | Giao cho AI một việc cụ thể thế nào? | [prompt-guideline.md](../../prompt-guideline.md), [prompt DB](../../../prompt/DB/README.md) | Cách viết và nơi chứa prompt để thực hiện task |
 | Lượt này được sửa file nào? | [scope.txt](../../../work/scope.txt) | Phạm vi thay đổi đang khai báo |
 | Lỗi nào đáng rút kinh nghiệm? | [findings.md](../../../work/findings.md) | Vấn đề và bài học có giá trị cho những lần sau |
@@ -82,7 +82,7 @@ Hãy đọc theo đường sau:
 
 1. Mở [kế hoạch DB](../../../master_plan/DB_master_plan_banh_cuon_ba_thanh.md) để hiểu đầu ra, thứ tự và điều kiện phụ thuộc.
 2. Mở [backlog chính](../../../work/backlog.md) để xem bước đó có sẵn sàng nhận hay không.
-3. Mở [backlog DB](../../../work/backlog_DB.md) để hiểu lý do tồn tại, cách hoàn thành và nguồn phải đọc.
+3. Mở [backlog DB](../../../work/backlog_done/backlog_DB.md) để hiểu lý do tồn tại, cách hoàn thành và nguồn phải đọc.
 4. Theo liên kết đến prompt của bước khi prompt đã được viết; đó là nơi giữ Acceptance và Verify của bước.
 
 Không nên đọc số thứ tự task rồi mặc định cứ tăng dần là làm được. Điều quyết định là quan hệ phụ thuộc trong kế hoạch. Cũng không nên hiểu cột “Mở/Đóng” của mục lục backlog DB như trạng thái Ready/In Progress/Done: phần đầu file giải thích rõ hai cách ghi này có vai trò khác nhau.

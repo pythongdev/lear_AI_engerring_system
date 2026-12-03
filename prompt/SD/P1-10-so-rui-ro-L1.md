@@ -1,7 +1,7 @@
 # P1-10 — Sổ rủi ro pha 1: mỗi rủi ro một cơ chế đã viết ra, một người chịu, một dấu hiệu (L1) · bước 10/14
 
 > Bước **10/14** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-10**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-10**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** P1-04 · P1-05 · P1-06 · P1-13 · P1-14 — **cả năm đã xong** (bảng ba cột
 > `docs/product/1-system-design/03-bao-ve-invariant.md` §1–§4 đã đủ hàng), cộng P1-02 · P1-03 ·
 > P1-08 · P1-09 cho các mục mà cột *Cơ chế chặn* phải trỏ vào.
@@ -46,7 +46,7 @@ xảy ra** đo được bằng thứ quán đã có.
   P1-10**), §8 (một hàng nếu mở câu hỏi mới), §9 (**ô thứ sáu**, bỏ số đếm cứng — cùng đường
   ADR-042 đã đi cho cổng invariant).
 - `prompt/SD/` — thêm file prompt này; `prompt/SD/README.md` — hàng P1-10 của bảng bước.
-- `work/backlog_SD.md` — dòng *Prompt:*, dòng *Xong ngày…* và ô Mục lục của **entry P1-10**.
+- `work/backlog_done/backlog_SD.md` — dòng *Prompt:*, dòng *Xong ngày…* và ô Mục lục của **entry P1-10**.
 - `work/backlog.md` — dòng và entry P1-10.
 - `work/scope.txt` — **thêm** khối của mình (F-010 · F-014).
 

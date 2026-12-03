@@ -1784,11 +1784,11 @@ Hai điều đọc kèm, vì chúng dễ bị nhớ nhầm thành ngược nhau:
   tới"* (§7.5) — có người cần, chỉ là **cần sau**. Chỗ đứng đúng vẫn là mục này, nhưng câu mô tả
   nay đổi: **được phép, chưa có luật, và đã có thứ tự — đi sau bán hàng.**
 
-⇒ **Hệ quả cho việc xếp lịch:** ADM-01…ADM-52 ở `work/admin-questions.md` §2 nay có một mốc để xếp
+⇒ **Hệ quả cho việc xếp lịch:** ADM-01…ADM-52 ở `work/backlog_done/admin-questions.md` §2 nay có một mốc để xếp
 quanh — không phải *"chưa biết bao giờ"* mà là *"sau khi luồng bán hàng chạy được"*. Điều kiện vào
 cửa §7.2 **không đổi**: một mảng chỉ vào MVP khi §1–§6 đã có luật nghiệp vụ cho nó.
 
-`work/admin-questions.md` giữ 55 câu hỏi và danh sách việc ADM-01…ADM-52 cho ba mảng ấy. Đó là
+`work/backlog_done/admin-questions.md` giữ 55 câu hỏi và danh sách việc ADM-01…ADM-52 cho ba mảng ấy. Đó là
 **working state**, không phải phạm vi: một dòng ở đó không vào MVP cho tới khi nó có luật ở §1–§6
 và có tên trong §7.2.
 
@@ -1808,7 +1808,7 @@ mà một mục L1 không được làm.
 **Chỗ thứ năm mới đóng trong ngày, và nó biến thành một chỗ thiếu MÔ TẢ.** **U-025** — sổ giấy:
 ai giữ, ghi gì, nhập lại lúc nào — có lời giải **2026-09-02** (§7.3). Lời giải ấy nói **ai** và
 **lúc nào**, nhưng **chưa** nói một lượt bán ghi tay gồm **những trường nào**, nên đường nhập lại
-vẫn chưa có mô tả đủ để làm. Việc lấp nó là **ADM-52** ở `work/admin-questions.md` §2 — không chặn
+vẫn chưa có mô tả đủ để làm. Việc lấp nó là **ADM-52** ở `work/backlog_done/admin-questions.md` §2 — không chặn
 BA-10 hay BA-12.
 
 ### 7.8 Yêu cầu ngoài hai danh sách này thì làm gì

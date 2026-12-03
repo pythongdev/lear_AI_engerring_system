@@ -1,7 +1,7 @@
 # P1-01 — Chốt ranh giới sở hữu: lược đồ · hợp đồng API · route (L2) · pha 1, bước 1/12
 
 > Bước **1/12** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6 (`docs/decisions.md`
-> **ADR-033**). Mô tả dài của bước ở `work/backlog_SD.md` → **P1-01**; trạng thái ở `work/backlog.md`.
+> **ADR-033**). Mô tả dài của bước ở `work/backlog_done/backlog_SD.md` → **P1-01**; trạng thái ở `work/backlog.md`.
 > Bước này **mở khoá** mười bước còn lại của pha 1 (§6: mười trong mười một bước ghi *Cần xong trước: P1-01*).
 >
 > **Đây là lane prompt đầu tiên của pha 1.** `prompt/BA/` là pha 0, `prompt/maintenance/` là việc
@@ -47,7 +47,7 @@ thứ ấy là *"chưa có owner, sinh ra ở pha N"*.
 - `CLAUDE.md` — **chỉ** bảng §2 và đoạn văn ngay dưới nó
 - `work/findings.md` — **chỉ** mục F-023
 - `work/backlog.md` — **chỉ** dòng P1-01 (*Ready* → *In Progress* → *Done*)
-- `work/backlog_SD.md` — **chỉ** một dòng *Xong ngày…* ở đầu entry P1-01 (luật 3 của file ấy)
+- `work/backlog_done/backlog_SD.md` — **chỉ** một dòng *Xong ngày…* ở đầu entry P1-01 (luật 3 của file ấy)
 - `prompt/SD/` — file prompt này
 - `scripts/check-links.sh` — **một** dòng: `prompt/SD/*` vào tập file Gate 1b chấm
 - `docs/product/1-system-design/architecture.md` — **đúng một câu** ở cuối §8

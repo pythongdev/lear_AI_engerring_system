@@ -19,7 +19,7 @@ dòng `F-XXX`, không lặng lẽ sửa bên nào.
   tầng đã chốt, không nâng, không hạ (**ADR-050** luật 1) — chỗ chưa thi hành đủ từng có tên **F-046**
   (chế độ mềm của vết), gỡ 2026-10-09 ở bước 20 (§3);
 - **mảng con người của quản trị** — chấm công, lương, vai thường lệ của từng người, ai được xem gì
-  (`shop-facts.md` §8.7, `work/backlog_AD.md`). Lát này chỉ dựng **người** và **ai đứng quầy lúc
+  (`shop-facts.md` §8.7, `work/backlog_done/backlog_AD.md`). Lát này chỉ dựng **người** và **ai đứng quầy lúc
   nào** — chỗ giao nhau kế hoạch pha 2 §3 hẹn trước; lane admin dùng lại, không dựng lại;
 - **quyền theo vai** — ai được huỷ, hoàn, đổi mã QR, đổi giá — pha 3 (**ADR-035**). Lát này để lại đủ
   dữ liệu để hỏi câu ấy: người bấm, và người đang đứng quầy lúc bấm;
@@ -174,7 +174,7 @@ Lát này **không** có cột `status` (không dòng ánh xạ `QD-40`) và kh�
 | **Ai bấm *"đã ra bàn"*** | đơn vị bấm của mốc ấy là **số cái từng thứ, cho một bàn** (`S-5`, có lời 2026-10-09 — [`05-luoc-do-san-xuat.md`](05-luoc-do-san-xuat.md) §5) — không có bản ghi lần bấm nào để gắn người; lời không đòi vết từng lần bấm. Lần đổi trạng thái đơn vị có vết khi khai lý do | ~~chủ quán — `S-5`~~ có lời 2026-10-09 |
 | **Người bán của một lượt nhập bù khi hôm ấy quầy không khai ai đứng** | người bán đọc từ `counter_duty` tại giờ bán trên giấy; hôm mất điện có thể không ai khai được mốc đổi | pha 3 đóng mà **không** dựng cửa khai bù khoảng trực (2026-10-19, T-206, **F-070**): **ADR-099** chỉ chốt *người là người nhập bù*; *suy ra từ cột giữa:* không khoảng trực ⇒ người bán đọc ra trống. Cần đọc người bán của lượt giấy ⇒ một câu `U-XXX` cho chủ quán trước khi dựng |
 | ~~**Dấu *ngày đã đối soát xong*** và **số tiền mặt đếm được**~~ — **gỡ 2026-10-05 (`T-133`)** | [`04-luoc-do-duong-tien.md`](04-luoc-do-duong-tien.md) §7 (**ADR-079**) | `T-133` — xong |
-| **Chấm công, lương, vai thường lệ, ai xem được bảng lương** | không dựng | lane admin (`work/backlog_AD.md`, `shop-facts.md` §8.7) |
+| **Chấm công, lương, vai thường lệ, ai xem được bảng lương** | không dựng | lane admin (`work/backlog_done/backlog_AD.md`, `shop-facts.md` §8.7) |
 
 **Tham số của `01-quy-uoc-du-lieu.md` §0:** lát này **không** thêm bảng nào vào `:bang_ky_thuat` (vết
 không được xoá) và không bảng nào vào `:bang_khong_quan_he_so_hoc` — lát không có cột tiền.

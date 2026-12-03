@@ -1189,7 +1189,7 @@ Mệnh đề của **mảng quản trị** — sổ nguyên liệu ở mức *s�
   theo `I-018`; không có đường sửa đè.
 
 **Mệnh đề không nói** ai được phép nhập (đó là quyền, pha 3), một thứ ghi theo đơn vị gì
-(`work/admin-questions.md` câu **B12**), hay con số *đã dùng* có đúng với thực tế không — đó là ước
+(`work/backlog_done/admin-questions.md` câu **B12**), hay con số *đã dùng* có đúng với thực tế không — đó là ước
 lượng của người, máy chỉ chép lại.
 
 **Why:**
@@ -1234,7 +1234,7 @@ Với **mỗi** thứ trong danh mục nguyên liệu (`master_plan/shop-facts.m
   tách làm hai.
 
 **Điều kiện biên:** máy cộng và trừ **đúng con số người gõ**, không quy đổi đơn vị. Đơn vị ghi
-lượng đã dùng chưa có lời (`work/admin-questions.md` câu **B12**); nếu lời ấy nói *mua vào* và *đã
+lượng đã dùng chưa có lời (`work/backlog_done/admin-questions.md` câu **B12**); nếu lời ấy nói *mua vào* và *đã
 dùng* của một thứ ghi theo hai đơn vị khác nhau thì vế hiệu số phải **viết lại**, không phải viết
 thêm.
 

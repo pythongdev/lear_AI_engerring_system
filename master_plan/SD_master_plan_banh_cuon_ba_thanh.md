@@ -208,7 +208,7 @@ và S-5. **P1-14 là ngoại lệ duy nhất**: nó thêm một hàng vào §1 n
 phiên chạy song song thì `work/scope.txt` là **một file, nhiều chủ**: phiên vào sau **thêm** khối
 của mình, không ghi đè (F-010 · F-014).
 
-**Mô tả dài của cả mười bốn bước ở `work/backlog_SD.md`; dòng TRẠNG THÁI thì chỉ tạo lúc nhận
+**Mô tả dài của cả mười bốn bước ở `work/backlog_done/backlog_SD.md`; dòng TRẠNG THÁI thì chỉ tạo lúc nhận
 việc.** *(Đổi 2026-09-04, T-049 · `docs/decisions.md` **ADR-034**, theo yêu cầu chủ repo. Bản đầu
 của đoạn này nói **mô tả** cũng chỉ viết lúc nhận việc — chỗ đó đã hết đúng, và lý do dưới đây là
 lý do vẫn còn nguyên giá trị.)*
@@ -216,10 +216,10 @@ lý do vẫn còn nguyên giá trị.)*
 Cái phải giữ là **danh sách *Ready* mà brief in ra**, không phải chỗ cất mô tả: `scripts/brief.sh`
 cắt *Ready* ở sáu mục, nên mười hai dòng đổ vào đó sẽ đẩy bảy dòng ra ngoài tầm nhìn của mọi phiên
 mới — đúng cơ chế đã làm `U-011` và `BA-12` vô hình (`work/findings.md` **F-012**). Mô tả nằm ở
-`work/backlog_SD.md` thì không chiếm chỗ nào của brief, nên viết trước cả mười hai **không** phá
+`work/backlog_done/backlog_SD.md` thì không chiếm chỗ nào của brief, nên viết trước cả mười hai **không** phá
 luật ấy — và nó trả lại một thứ: đọc một file là thấy hết đường đi của pha.
 
-**Mô tả từng bước — vì sao có nó, hỏng thì mất gì, chạy mười bước thế nào — ở `work/backlog_SD.md`.**
+**Mô tả từng bước — vì sao có nó, hỏng thì mất gì, chạy mười bước thế nào — ở `work/backlog_done/backlog_SD.md`.**
 Bảng trên giữ thứ tự, mức và đầu ra kiểm chứng được; nó không kể lại nội dung entry.
 
 **Mỗi bước có một file prompt viết theo `docs/prompt-guideline.md`** (sáu khối), ở lane

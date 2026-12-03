@@ -97,7 +97,7 @@ pha 3 không nhắc component; pha 4 không đổi hợp đồng API.* Áp vào 
   tầng cho dễ dựng (`prompt-fullstack.md` §6.4 — hai sổ, không bao giờ trộn).
 
 **Mảng admin không nằm trong mười bốn bước dưới đây.** Lược đồ của ba mảng *nguyên liệu · con người
-· tài chính* chạy theo **lane admin** (`ADM-01`…`ADM-53`, `work/backlog_AD.md`, **ADR-036**), và
+· tài chính* chạy theo **lane admin** (`ADM-01`…`ADM-53`, `work/backlog_done/backlog_AD.md`, **ADR-036**), và
 phần lớn lane ấy đang chờ lời chủ quán. Hai chỗ **giao nhau** thì phải hẹn trước chứ không ai lấn:
 **người và chỗ đứng theo thời điểm** (`YC-15`…`YC-17` — `P2-08` dựng, lane admin dùng lại) và
 **quy ước dữ liệu** (`P2-03` — áp cho cả hai lane). Đây là **cách đọc của phiên viết kế hoạch**,
@@ -213,7 +213,7 @@ vẫn chỉ ở `work/backlog.md` (**ADR-002**), và **chỉ bước nào nhận
 `scripts/brief.sh` cắt *Ready* ở sáu mục, nên mười bốn dòng đổ vào đó đẩy tám dòng ra khỏi tầm nhìn
 của mọi phiên mới (**F-012**).
 
-Hồ sơ thực thi của mỗi bước là **entry của nó ở `work/backlog_DB.md`** — không còn file prompt
+Hồ sơ thực thi của mỗi bước là **entry của nó ở `work/backlog_done/backlog_DB.md`** — không còn file prompt
 riêng bắt buộc (**ADR-051**, 2026-09-25; câu cũ ở đây đòi một file ở `prompt/DB/` cho mỗi bước và
 bị sót khi ADR-051 sửa pointer, T-119 sửa 2026-09-28). Lane **`prompt/DB/`** vẫn nằm trong danh
 sách Gate 1b chấm (`scripts/check-links.sh`) cho prompt tái sử dụng được (**F-007**). Và **khối

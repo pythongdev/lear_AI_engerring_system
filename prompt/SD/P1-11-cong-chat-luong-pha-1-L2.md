@@ -1,7 +1,7 @@
 # P1-11 — Diễn ba scenario nghiệm thu BA qua thiết kế, và ký cổng sang pha 2 (L2) · bước 11/14
 
 > Bước **11/14** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-11**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-11**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** P1-02 → P1-10 — **cả chín đã `Done`** (đo ở `work/backlog.md`, không đo ở
 > kế hoạch §2: bảng ấy là ảnh chụp 2026-09-03, `work/findings.md` **F-033**).
 > **Mức L2, không phải L1:** bước này là **cổng** của cả pha — nó quyết định *pha 1 đã đủ để mở
@@ -59,7 +59,7 @@ bằng chứng thật** — ô nào không tick được thì để trống kèm
 - `work/findings.md` — một `F-XXX` cho **mỗi** chỗ không trỏ được, cộng bảng *Mục lục*.
 - `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` — §9: **một** câu trỏ tới chỗ cổng được ký.
 - `prompt/SD/` — thêm file prompt này; `prompt/SD/README.md` — hàng P1-11 của bảng bước.
-- `work/backlog_SD.md` — dòng *Prompt:*, dòng *Xong ngày…* và ô Mục lục của **entry P1-11**.
+- `work/backlog_done/backlog_SD.md` — dòng *Prompt:*, dòng *Xong ngày…* và ô Mục lục của **entry P1-11**.
 - `work/backlog.md` — dòng và entry P1-11.
 - `work/scope.txt` — **thêm** khối của mình (**F-010** · **F-014**).
 

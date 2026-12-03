@@ -198,7 +198,7 @@ file nào phải đọc *trước khi gõ*, file nào đọc lúc cần cũng đ
 
 1. **Brief** (đã có sẵn) — trạng thái hôm nay.
 2. **Entry của task** ở `work/backlog.md`. Mô tả dài có thể nằm ở sổ khác:
-   pha 1 ở `work/backlog_SD.md`, mảng admin ở `work/backlog_AD.md` — nhưng
+   pha 1 ở `work/backlog_done/backlog_SD.md`, mảng admin ở `work/backlog_done/backlog_AD.md` — nhưng
    **trạng thái** thì chỉ `work/backlog.md` giữ.
 3. **File prompt** của task trong `prompt/` nếu có — đọc cả *Constraints* và
    *Unknowns*, không chỉ *Goal*.
@@ -222,8 +222,8 @@ không phải nhà của thứ ấy.
 
 | Khi tôi cần | Mở | Đừng lấy dữ kiện ở đây, và vì sao |
 |---|---|---|
-| **Trạng thái** một task (`Ready`/`In Progress`/`Done`) | `work/backlog.md` | `work/backlog_SD.md`, `work/backlog_AD.md` — hai file ấy chỉ giữ *mô tả dài*; trạng thái viết ở đó là bản sao |
-| **Mô tả dài** của một task pha 1 / admin | `work/backlog_SD.md` · `work/backlog_AD.md` | `work/backlog.md` — ở đó task chỉ có một dòng, đọc một dòng rồi tự suy phần còn lại là cách bịa ra yêu cầu |
+| **Trạng thái** một task (`Ready`/`In Progress`/`Done`) | `work/backlog.md` | `work/backlog_done/backlog_SD.md`, `work/backlog_done/backlog_AD.md` — hai file ấy chỉ giữ *mô tả dài*; trạng thái viết ở đó là bản sao |
+| **Mô tả dài** của một task pha 1 / admin | `work/backlog_done/backlog_SD.md` · `work/backlog_done/backlog_AD.md` | `work/backlog.md` — ở đó task chỉ có một dòng, đọc một dòng rồi tự suy phần còn lại là cách bịa ra yêu cầu |
 | Một **luật của quán** (giá, kênh, phụ thu, luồng) | `master_plan/shop-facts.md` | `master_plan/00-scope.md` là stub chuyển hướng, không sở hữu gì; các file `*_plan_*.md` và `to_do_list.md` là kế hoạch/ảnh chụp, không phải chủ của luật |
 | **Hành vi sản phẩm** theo pha | `docs/product/00-index.md` để định tuyến, rồi đúng file nó chỉ | `docs/product.md` — bản lưu trước khi tách; nó không sở hữu gì và không ai trỏ vào nó |
 | **Vì sao** một thiết kế được chọn | `docs/decisions.md` (ADR) | `architecture.md` nói *hiện trạng*, không nói *vì sao*; suy ngược lý do từ hiện trạng là bịa một ADR |

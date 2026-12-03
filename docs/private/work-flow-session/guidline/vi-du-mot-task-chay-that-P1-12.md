@@ -29,7 +29,7 @@ hỏi ở mỗi bước: *lúc ấy tôi biết gì, tôi quyết cái gì, và 
 | **Mã** | `P1-12` — bước 12/14 của pha 1 |
 | **Bậc** | **L1** |
 | **Prompt** | [`prompt/SD/P1-12-ra-cheo-ranh-gioi-pha-L1.md`](../../../../prompt/SD/P1-12-ra-cheo-ranh-gioi-pha-L1.md) |
-| **Mô tả dài** | [`work/backlog_SD.md`](../../../../work/backlog_SD.md) → `P1-12` |
+| **Mô tả dài** | [`work/backlog_done/backlog_SD.md`](../../../../work/backlog_done/backlog_SD.md) → `P1-12` |
 | **Trạng thái** | [`work/backlog.md`](../../../../work/backlog.md) → *Done* 2026-09-16 |
 | **Commit** | `bf39be5` — 7 file, +438 / −15 |
 | **Đầu ra thật** | ô 10 của [`07-cong-chat-luong-pha-1.md`](../../../product/1-system-design/07-cong-chat-luong-pha-1.md) §7, **để trống kèm lý do** |
@@ -103,7 +103,7 @@ hỏi nào và có quyền quyết định điều gì thì mới dùng được
 
 “Chủ quyền” ở đây là **file được repo giao sở hữu một loại thông tin**, theo
 `CLAUDE.md` §2. Ví dụ, trạng thái task thuộc `work/backlog.md`; mô tả dài của
-task pha 1 thuộc `work/backlog_SD.md`; dữ kiện quán thuộc `master_plan/shop-facts.md`.
+task pha 1 thuộc `work/backlog_done/backlog_SD.md`; dữ kiện quán thuộc `master_plan/shop-facts.md`.
 Một file nhắc đến cùng từ khoá chưa chắc có quyền xác nhận ý nghĩa của từ ấy.
 Nếu bản tóm tắt và owner nói khác nhau, phải đối chiếu owner, không chọn câu
 nghe hợp lý hơn hay file vừa sửa gần nhất.
@@ -175,7 +175,7 @@ Các bước dưới đây giải thích cách áp dụng luật đọc context 
    của `CLAUDE.md`, không gán các quy định được bổ sung sau đó cho phiên cũ.
 
 2. **Đọc đúng task được giao.** Với ca này, tìm dòng `P1-12` trong
-   `work/backlog.md`, đọc entry `P1-12` trong `work/backlog_SD.md`, rồi đọc prompt
+   `work/backlog.md`, đọc entry `P1-12` trong `work/backlog_done/backlog_SD.md`, rồi đọc prompt
    được entry dẫn tới. Đọc `Goal` để hiểu kết quả cần tạo; `Scope` để biết quyền
    sửa; `Constraints` và `Unknowns` để biết giới hạn; `Acceptance` và `Verify`
    để biết phải đưa ra bằng chứng gì. Kết luận cần giữ lại là: đây là phép đo trên
@@ -197,7 +197,7 @@ Các bước dưới đây giải thích cách áp dụng luật đọc context 
    nhiệm vụ.
 
    **Vai trò của ba tài liệu vừa đọc.** `work/backlog.md` xác nhận trạng thái
-   task. Entry `P1-12` trong `work/backlog_SD.md` giải thích vì sao cần làm,
+   task. Entry `P1-12` trong `work/backlog_done/backlog_SD.md` giải thích vì sao cần làm,
    phụ thuộc và liên kết tới prompt. Prompt cụ thể hoá mục tiêu, phạm vi,
    ràng buộc, Acceptance và cách kiểm tra. Đoạn tổng kết lịch sử trong entry
    cho biết chuyện đã xảy ra, nhưng không thay cho bằng chứng của lần chạy mới.
@@ -541,7 +541,7 @@ trong scope, kèm lý do đứng ngay trong file:
 
 ```text
 # Đây là một PHÉP ĐO: bảy file nội dung pha 1 và scripts/ chỉ được ĐỌC, không sửa —
-# chỗ lọt ra trả về bước đã viết nó (work/backlog_SD.md → P1-12, bước 5). Vì thế
+# chỗ lọt ra trả về bước đã viết nó (work/backlog_done/backlog_SD.md → P1-12, bước 5). Vì thế
 # 01…06 + architecture.md + scripts/ KHÔNG có trong scope này, có chủ ý.
 ```
 
@@ -721,7 +721,7 @@ thái phiên, không bao giờ vào commit.
 
 các bước làm cụ thể 
 
-Tôi đã đọc cả ba file trong docs/work-flow-session/. Để chỉ ra được câu lệnh thật chứ không chỉ kể lại, tôi mở thêm những gì ca này để lại: prompt gốc P1-12-ra-cheo-ranh-gioi-pha-L1.md, mô tả dài trong work/backlog_SD.md:1023, commit bf39be5, ô 10 đúng như lúc commit đó ghi, hai finding F-040/F-041, quality/review-gate.md và .claude/settings.json.
+Tôi đã đọc cả ba file trong docs/work-flow-session/. Để chỉ ra được câu lệnh thật chứ không chỉ kể lại, tôi mở thêm những gì ca này để lại: prompt gốc P1-12-ra-cheo-ranh-gioi-pha-L1.md, mô tả dài trong work/backlog_done/backlog_SD.md:1023, commit bf39be5, ô 10 đúng như lúc commit đó ghi, hai finding F-040/F-041, quality/review-gate.md và .claude/settings.json.
 
 Ba file quan hệ với nhau thế này. workflow-phien-lam-viec.md mô tả luồng chung dưới dạng quy tắc. vi-du-mot-task-chay-that-P1-12.md mổ lại một lượt có thật theo đúng luồng ấy. tom_tat_du_an.md là bản tóm tắt dự án chụp ngày 2026-09-20. Không file nào trong ba file sở hữu dữ kiện; luật thật nằm ở CLAUDE.md.
 
@@ -764,8 +764,8 @@ Câu hỏi sai là "file nào liên quan?", vì trong repo này gần như file 
 2. Mô tả dài của task. Không đọc cả file, mà tìm vị trí trước rồi đọc đúng khối:
 
 
-grep -n "P1-12" work/backlog_SD.md        # → entry nằm ở dòng 1023
-sed -n 1023,1095p work/backlog_SD.md
+grep -n "P1-12" work/backlog_done/backlog_SD.md        # → entry nằm ở dòng 1023
+sed -n 1023,1095p work/backlog_done/backlog_SD.md
 Từ khối này lấy ra: Goal, vì sao có task, không làm thì mất gì, danh sách mười bước (bước 5 viết thẳng "chỗ lọt ra trả về bước đã viết nó, không tự sửa hộ ở đây"), và bẫy hay sửa nhầm (F-018: đừng đếm rộng hơn phạm vi).
 
 3. File prompt prompt/SD/P1-12-ra-cheo-ranh-gioi-pha-L1.md. Đọc đủ sáu khối: Context, Goal, Scope, Constraints, Acceptance, Verify. Khối Verify chứa sẵn các lệnh đo. Khối Acceptance có 11 dòng, và đó là thước đo xem lượt này xong hay chưa.
@@ -787,7 +787,7 @@ Claude chuyển dòng P1-12 trong work/backlog.md sang In Progress, rồi thêm 
 
 
 # Đây là một PHÉP ĐO: bảy file nội dung pha 1 và scripts/ chỉ được ĐỌC, không sửa —
-# chỗ lọt ra trả về bước đã viết nó (work/backlog_SD.md → P1-12, bước 5). Vì thế
+# chỗ lọt ra trả về bước đã viết nó (work/backlog_done/backlog_SD.md → P1-12, bước 5). Vì thế
 # 01…06 + architecture.md + scripts/ KHÔNG có trong scope này, có chủ ý.
 Vì sao. Ở ca này, scope chính là hình dạng của task. Nếu architecture.md nằm trong scope, đến chỗ vi phạm thứ ba gần như chắc chắn Claude sẽ "tiện tay sửa luôn", và Gate 3 vẫn xanh vì file ấy đã được khai. Để file đó ngoài scope thì Gate 3 sẽ chặn đúng hành vi này.
 
@@ -926,7 +926,7 @@ git ls-files --others --exclude-standard
 
 git add docs/product/1-system-design/07-cong-chat-luong-pha-1.md \
   master_plan/SD_master_plan_banh_cuon_ba_thanh.md prompt/SD/P1-12-ra-cheo-ranh-gioi-pha-L1.md \
-  prompt/SD/README.md work/backlog.md work/backlog_SD.md work/findings.md
+  prompt/SD/README.md work/backlog.md work/backlog_done/backlog_SD.md work/findings.md
 git commit -m "P1-12: do ranh gioi pha tren ca pha 1 — o 10 khong tick duoc" -m "..."
 Commit thật bf39be5 có đúng 7 file này (+438/−15). Claude chỉ viết khối lệnh; người dùng mới là người chạy git commit.
 

@@ -114,13 +114,13 @@ Với ví dụ P1-12, trước hết tìm đúng dòng task và entry mô tả d
 prompt mà entry dẫn tới. Có thể dùng các lệnh đọc sau:
 
 ```bash
-rg -n 'P1-12' work/backlog.md work/backlog_SD.md
+rg -n 'P1-12' work/backlog.md work/backlog_done/backlog_SD.md
 cat prompt/SD/P1-12-ra-cheo-ranh-gioi-pha-L1.md
 ```
 
 Kết quả tìm kiếm chỉ cho vị trí; cần đọc trọn khối P1-12, không lấy một dòng
 khớp làm toàn bộ context. `work/backlog.md` xác nhận trạng thái, còn
-`work/backlog_SD.md` giải thích nhiệm vụ và lưu kết quả lịch sử. Trong lần
+`work/backlog_done/backlog_SD.md` giải thích nhiệm vụ và lưu kết quả lịch sử. Trong lần
 đọc ngày 2026-10-05, dòng task cho biết P1-12 đã Done ngày 2026-09-16. Do đó
 tài liệu này phân tích task đã chạy, không chuyển nó về In Progress.
 

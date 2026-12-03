@@ -1,7 +1,7 @@
 # P1-12 — Rà chéo ranh giới pha: một PHÉP ĐO trên cả pha 1, không phải một lượt dọn (L1) · bước 12/14
 
 > Bước **12/14** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-12**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-12**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** P1-11 — **đã xong 2026-09-08** (`docs/product/1-system-design/07-cong-chat-luong-pha-1.md`).
 > **Mức L1, không phải L2:** bước này **không quyết định một thiết kế nào** — nó đo, rồi định
 > tuyến cái đo được. Ceremony theo `CLAUDE.md` §3.
@@ -35,7 +35,7 @@ chỗ lọt ra hoặc là **ngoại lệ có tên**, hoặc có **một mã** v�
 Được sửa:
 - `docs/product/1-system-design/07-cong-chat-luong-pha-1.md` — §7 ô 10 (chỗ ký), và **chỉ** ô ấy.
 - `prompt/SD/P1-12-ra-cheo-ranh-gioi-pha-L1.md` — file này; `prompt/SD/README.md` — hàng P1-12.
-- `work/backlog.md` · `work/backlog_SD.md` — dòng và entry P1-12.
+- `work/backlog.md` · `work/backlog_done/backlog_SD.md` — dòng và entry P1-12.
 - `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` — §9 (câu *"ô thứ mười chờ P1-12"*), §6 (ô của
   hàng P1-12), §5 nếu bản đồ file đổi.
 - `docs/product/99-unknowns.md` · `work/findings.md` — mã mở ra trong lượt.

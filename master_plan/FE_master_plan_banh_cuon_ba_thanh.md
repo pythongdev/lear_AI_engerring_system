@@ -94,7 +94,7 @@ xong trong một phiên, bước to (`P4-07`, `P4-08`) được chẻ tiếp ở
 
 **Nguồn:** chủ repo 2026-10-13 (**ADR-103**): thêm bước admin **bị chặn**, theo **đúng các trang admin** của
 `docs/private/fe/PAGES_INDEX.md`. Tên route ở cột hai là **tên nguồn** trong bản ấy, không phải route đã chốt
-(owner route ra đời ở `P4-02`). Mô tả dài của từng bước: [`work/backlog_FE_AD.md`](../work/backlog_FE_AD.md).
+(owner route ra đời ở `P4-02`). Mô tả dài của từng bước: [`work/backlog_done/backlog_FE_AD.md`](../work/backlog_done/backlog_FE_AD.md).
 Cách làm theo **ADR-102**, không theo JWT · WebSocket của `PAGES_INDEX.md`.
 
 **Một bước `P4A-XX` chỉ *Ready* khi đủ ba điều:** (a) chủ repo mở kế hoạch backend admin và cửa trang cần đã có trong

@@ -1,7 +1,7 @@
 # P1-06 — Bảng ba cột, nhóm MENU · GIÁ · VẾT: `I-008` `I-009` `I-010` `I-011` `I-018` (L2) · bước 6/12
 
 > Bước **6/12** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-06**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-06**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** P1-01 — **đã xong 2026-09-04** (`docs/decisions.md` **ADR-035**).
 > **Không chờ câu hỏi nghiệp vụ nào đang mở.** Chạy song song được với P1-04 và P1-05: ba nhóm
 > **không dùng chung mệnh đề nào**.
@@ -51,7 +51,7 @@ Năm mệnh đề — `I-008` `I-009` `I-010` `I-011` `I-018` — có **tầng g
   (bản đồ file ở kế hoạch §5). File này do **ba** bước cùng viết: P1-04 · P1-05 · P1-06.
   **Chưa có ⇒ tạo, và tạo cùng dòng nội dung đầu tiên. Đã có ⇒ chỉ thêm mục của nhóm mình.**
 - `docs/product/00-index.md` — **một dòng** vào bảng *Pha 1*, **chỉ khi** bước này là bước tạo file
-- `work/backlog.md` · `work/backlog_SD.md` — **chỉ** dòng và entry P1-06
+- `work/backlog.md` · `work/backlog_done/backlog_SD.md` — **chỉ** dòng và entry P1-06
 - `work/scope.txt` — **thêm** khối của mình (**F-010** · **F-014**)
 
 Không được sửa:

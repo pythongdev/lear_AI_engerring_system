@@ -110,7 +110,7 @@ route → pha 4 · tầng bảo vệ của từng `I-0xx` → pha 1), **ADR-014*
 `CLAUDE.md` §2 bốn hàng mới, `work/findings.md` **F-023** → *Fixed*. ⇒ **mười một bước còn lại của
 pha 1 hết bị chặn.** Entry ở lại đây theo luật 3 đầu file; dòng `- [x]` ở `work/backlog.md` → *Done*.
 
-**Prompt:** [`prompt/SD/P1-01-ranh-gioi-so-huu-L2.md`](../prompt/SD/P1-01-ranh-gioi-so-huu-L2.md)
+**Prompt:** [`prompt/SD/P1-01-ranh-gioi-so-huu-L2.md`](../../prompt/SD/P1-01-ranh-gioi-so-huu-L2.md)
 (viết 2026-09-04 lúc nhận việc, sáu khối theo `docs/prompt-guideline.md`), **L2** ·
 bước 1/14 của `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6 (ADR-033) ·
 **không bị chỗ nào chặn** ·
@@ -198,7 +198,7 @@ P1-03 → P1-10); ô thứ tư của cổng chất lượng §9 — *mỗi phụ
 Entry ở lại đây theo luật 3 đầu file; dòng `- [x]` ở
 `work/backlog.md` → *Done*.
 
-**Prompt:** [`prompt/SD/P1-02-ranh-gioi-he-thong-L2.md`](../prompt/SD/P1-02-ranh-gioi-he-thong-L2.md)
+**Prompt:** [`prompt/SD/P1-02-ranh-gioi-he-thong-L2.md`](../../prompt/SD/P1-02-ranh-gioi-he-thong-L2.md)
 (viết 2026-09-04, T-051) — **L2** · bước 2/14 (kế hoạch §6) · **cần xong trước:** P1-01, **đã xong
 2026-09-04** · không chờ câu hỏi nào đang mở
 
@@ -289,7 +289,7 @@ ngoại lệ có tên (**ADR-037**), hàng *nhập bù* của bảng §2 hết t
 là lịch sử của lúc ô ấy còn mở.*
 Entry ở lại đây theo luật 3 đầu file; dòng `- [x]` ở `work/backlog.md` → *Done*.
 
-**Prompt:** [`prompt/SD/P1-03-ngay-ban-L2.md`](../prompt/SD/P1-03-ngay-ban-L2.md) (viết 2026-09-04,
+**Prompt:** [`prompt/SD/P1-03-ngay-ban-L2.md`](../../prompt/SD/P1-03-ngay-ban-L2.md) (viết 2026-09-04,
 T-051) — **L2** · bước 3/14 (kế hoạch §6) · **cần xong trước:** P1-01, **đã xong 2026-09-04** ·
 ~~⛔ đang chặn: U-032~~ — **chủ quán trả lời 2026-09-04 (*"bán"*)**, mục *nhập bù* nay có lời;
 `U-037` mở ra từ chính lời chốt ấy (T-054)
@@ -370,10 +370,10 @@ một phép đối chiếu ra rỗng; ba trong bảy chỉ tới được tầng
 `- [x] P1-04` — không chép lại ở đây (**F-001**). *Dòng này viết bù ngày 2026-09-07 (T-065, đóng
 `work/findings.md` **F-032**); ngày ghi ở trên là ngày lượt P1-04 thật sự xong.*
 
-**Prompt:** [`prompt/SD/P1-04-invariant-tien-L2.md`](../prompt/SD/P1-04-invariant-tien-L2.md)
+**Prompt:** [`prompt/SD/P1-04-invariant-tien-L2.md`](../../prompt/SD/P1-04-invariant-tien-L2.md)
 (viết 2026-09-04, T-057) — **L2** · bước 4/14 (kế hoạch §6) · **cần xong trước:** P1-01 · **P1-03**,
 **cả hai đã xong 2026-09-04** (định nghĩa *ngày bán* ở
-[`docs/product/1-system-design/02-thoi-gian-ngay-ban.md`](../docs/product/1-system-design/02-thoi-gian-ngay-ban.md))
+[`docs/product/1-system-design/02-thoi-gian-ngay-ban.md`](../../docs/product/1-system-design/02-thoi-gian-ngay-ban.md))
 · chạy song song được với P1-05, P1-06 · ô `I-014` từng còn **hai** mã đang mở (`U-036` · `U-037`),
 cả hai đã đóng 2026-09-06
 
@@ -431,7 +431,7 @@ chạm tiền, nên chúng đi trước.
 - **`I-014` (doanh thu hai nguồn) có hai vế**: cộng đủ hai nguồn, **và** không khoản nào đứng ở cả
   hai. Vế thứ hai mới là vế database giữ được; vế thứ nhất là một phép cộng, và nó chỉ đúng khi
   *ngày bán* đã có nghĩa — **P1-03 xong 2026-09-04**, định nghĩa ở
-  [`docs/product/1-system-design/02-thoi-gian-ngay-ban.md`](../docs/product/1-system-design/02-thoi-gian-ngay-ban.md)
+  [`docs/product/1-system-design/02-thoi-gian-ngay-ban.md`](../../docs/product/1-system-design/02-thoi-gian-ngay-ban.md)
   §1, và bảng §2 của file ấy còn **một hàng để trống** (`U-036`) ⇒ ô của `I-014` phải
   mang hai mã đó, không tick trơn.
 - **`I-015` (một lần thu chia hai phương thức) đừng gộp với `I-002`.** Một cái nói *tổng các phần
@@ -440,7 +440,7 @@ chạm tiền, nên chúng đi trước.
 
 **Acceptance · Verify:** trong file prompt viết lúc nhận việc.
 
-**XONG 2026-09-06.** Đầu ra: [`docs/product/1-system-design/03-bao-ve-invariant.md`](../docs/product/1-system-design/03-bao-ve-invariant.md)
+**XONG 2026-09-06.** Đầu ra: [`docs/product/1-system-design/03-bao-ve-invariant.md`](../../docs/product/1-system-design/03-bao-ve-invariant.md)
 — file **mới**, mở đầu + **§1 nhóm TIỀN** với **bảy** hàng, ba ô mỗi hàng. Ba ô chỉ tới được tầng 4
 hoặc 5 và đều nói thẳng *"máy không ngăn được"*: `I-012` (chỗ đứng dùng chung) · `I-014` (vế *cộng
 đủ hai nguồn*) · `I-015` (vế *tiền đã thật sự vào tài khoản* — VietQR **tĩnh**). Ô `I-014` mang cả
@@ -465,7 +465,7 @@ thay vì "đang treo"; `S-6` là mã treo duy nhất còn lại của nhóm. To�
 bù ngày 2026-09-07 (T-065, đóng `work/findings.md` **F-032**); ngày ghi ở trên là ngày lượt P1-05
 thật sự xong.*
 
-**Prompt:** [`prompt/SD/P1-05-invariant-vong-doi-L2.md`](../prompt/SD/P1-05-invariant-vong-doi-L2.md)
+**Prompt:** [`prompt/SD/P1-05-invariant-vong-doi-L2.md`](../../prompt/SD/P1-05-invariant-vong-doi-L2.md)
 (viết 2026-09-04, T-051) — **L2** · bước 5/14 (kế hoạch §6) · **cần xong trước:** P1-01, **đã xong
 2026-09-04** · ✅ **F-026 đã đóng hẳn 2026-09-07**: `I-019` · `I-020` sang `P1-13`, `I-021` sang `P1-14` — không mệnh đề nào trong ba cái thuộc bảng này ·
 ⚠️ **U-031 ĐÃ ĐÓNG 2026-09-04** (T-055, *"pos"*) ⇒ ca đơn **giao tận nơi** của `I-017` nay có lời,
@@ -532,7 +532,7 @@ Nhóm này là chỗ *bàn kẹt* và *đơn kẹt*, và nó có hai ca mà mộ
 
 **Acceptance · Verify:** trong file prompt viết lúc nhận việc.
 
-**XONG 2026-09-06.** Đầu ra: [`docs/product/1-system-design/03-bao-ve-invariant.md`](../docs/product/1-system-design/03-bao-ve-invariant.md)
+**XONG 2026-09-06.** Đầu ra: [`docs/product/1-system-design/03-bao-ve-invariant.md`](../../docs/product/1-system-design/03-bao-ve-invariant.md)
 §2 (mới) — **sáu** hàng, ba ô mỗi hàng, không ô nào trống. `I-001` nói được cả ca ghép bàn (ràng buộc
 buộc theo **từng bàn**, không theo từng phiên, nên tự nhiên cho phép một phiên nhiều bàn) và ca chờ
 thanh toán (ràng buộc phải phủ cả trạng thái ấy, không chỉ trạng thái đang mở).
@@ -567,7 +567,7 @@ tên bảng · cột · ràng buộc · endpoint · route · component nào (ADR
 <a id="p1-06"></a>
 ### P1-06 — Năm invariant menu · giá · vết chưa có tầng giữ, và một trong năm là mệnh đề mà máy CỐ Ý không giữ
 
-**Prompt:** [`prompt/SD/P1-06-invariant-menu-gia-vet-L2.md`](../prompt/SD/P1-06-invariant-menu-gia-vet-L2.md)
+**Prompt:** [`prompt/SD/P1-06-invariant-menu-gia-vet-L2.md`](../../prompt/SD/P1-06-invariant-menu-gia-vet-L2.md)
 (viết 2026-09-04, T-051) — **L2** · bước 6/14 (kế hoạch §6) · **cần xong trước:** P1-01, **đã xong
 2026-09-04** · ✅ **F-026 đã đóng hẳn 2026-09-07**: `I-019` · `I-020` nay có nhóm riêng, `P1-13`
 (`#p1-13`); `I-021` vào nhóm TIỀN ở `P1-14` (`#p1-14`) — không cái nào thuộc bảng này · chạy song song được với P1-04, P1-05, P1-13
@@ -646,7 +646,7 @@ P1-06 ✔ · **P1-13** ✔ · **P1-14** ✔ (cả năm xong tính tới 2026-09-
 (**U-031** và **U-033** đều đã đóng; chỗ còn lại của hai ca ấy là **S-6** và ca *không bàn nào
 đang chờ đúng thứ đã làm*)
 
-✅ **Xong ngày 2026-09-07** — [`docs/product/1-system-design/04-yeu-cau-du-lieu.md`](../docs/product/1-system-design/04-yeu-cau-du-lieu.md)
+✅ **Xong ngày 2026-09-07** — [`docs/product/1-system-design/04-yeu-cau-du-lieu.md`](../../docs/product/1-system-design/04-yeu-cau-du-lieu.md)
 (mới, bước 7/14, **một chủ**): **hai mươi** dòng yêu cầu `YC-01`…`YC-20`, mỗi dòng viết bằng đúng
 hai dạng câu *phải ghi lại được X* / *phải không thể xảy ra Y*. §1 khớp **một-đối-một** với bảng
 chỗ thiếu ở `architecture.md` §8, và đó là phép chấm giữ hai danh sách khỏi trôi khỏi nhau; §2 nợ
@@ -660,7 +660,7 @@ lượt** — đúng câu §8 tự dặn. Cả hai là lời chốt của chủ 
 2026-09-01, cộng ca đổi chủ 2026-09-06) và **lượt bán nhập bù từ sổ giấy** (chốt 2026-09-04,
 `ADR-037`). Tiêu đề §8 vì thế **bỏ số đếm cứng** — *Sáu chỗ…* → *Những chỗ…*, gọi tên thay vì đếm
 (`work/findings.md` **F-003** · **F-018**) — và bốn pointer đếm *"sáu"* dọn trong cùng thay đổi
-(`architecture.md` §12.3 · §14.2, kế hoạch pha 1 §4.4 · §6, `work/backlog_AD.md` ADM-21). Hai
+(`architecture.md` §12.3 · §14.2, kế hoạch pha 1 §4.4 · §6, `work/backlog_done/backlog_AD.md` ADM-21). Hai
 pointer chết khác trong `architecture.md` §13 cũng sửa: BA-12 *"chưa viết"* (xong 2026-09-04) và
 một hàng mới trỏ về file của bước này.
 
@@ -728,7 +728,7 @@ suy ra, **vẫn chưa hỏi chủ quán**).
 <a id="p1-08"></a>
 ### P1-08 — Bốn ràng buộc kiến trúc ẩn chỉ sống ở một bản xuất khẩu, và không cái nào có dấu hiệu xem lại đo được
 
-✅ **Xong ngày 2026-09-08** — [`docs/product/1-system-design/05-realtime-va-du-phong.md`](../docs/product/1-system-design/05-realtime-va-du-phong.md)
+✅ **Xong ngày 2026-09-08** — [`docs/product/1-system-design/05-realtime-va-du-phong.md`](../../docs/product/1-system-design/05-realtime-va-du-phong.md)
 (file mới): §1 hai đường xuống trạm · §2 bốn ràng buộc `RB-1`…`RB-4` mỗi cái một **dấu hiệu đo
 được** kèm *ai đo bằng cái gì đã có* · §3 bốn câu luật cho *hệ thống dựa vào cái gì để nói quán
 đang mất kết nối* (đầu vào cho điều kiện thứ ba của `I-008`) · §4 ba chỗ để trống có tên.
@@ -736,7 +736,7 @@ Quyết định: `docs/decisions.md` **ADR-045** — **đóng nốt `work/findin
 (mất tín hiệu bao lâu thì web ngừng nhận đơn — câu của chủ quán) và **F-033** (ảnh chụp *"hôm nay
 có chưa"* của kế hoạch §2 · §4 đã trôi). Phần kết quả đầy đủ ở `work/backlog.md` → *Done*.
 
-**Prompt:** [`prompt/SD/P1-08-realtime-du-phong-L2.md`](../prompt/SD/P1-08-realtime-du-phong-L2.md)
+**Prompt:** [`prompt/SD/P1-08-realtime-du-phong-L2.md`](../../prompt/SD/P1-08-realtime-du-phong-L2.md)
 (viết 2026-09-08, cùng lượt nhận việc) — **L2** · bước 8/14 (kế hoạch §6) · **cần xong trước:**
 P1-02 ✔ · không chờ câu hỏi nào đang mở
 
@@ -803,7 +803,7 @@ thiếu*/*nhu cầu*), §11 hết câu giao việc cho `T-036`. `S-5` vẫn treo
 bàn); `U-033` đã đóng 2026-09-06 trong lúc chờ, nên §3.4 viết luật của nó thẳng thay vì "đang chờ".
 **Đóng F-024.**
 
-**Prompt:** [`prompt/SD/P1-09-bang-quay-bon-con-so-L2.md`](../prompt/SD/P1-09-bang-quay-bon-con-so-L2.md)
+**Prompt:** [`prompt/SD/P1-09-bang-quay-bon-con-so-L2.md`](../../prompt/SD/P1-09-bang-quay-bon-con-so-L2.md)
 (viết 2026-09-04, T-051) — **L2** · bước 9/14 (kế hoạch §6) · **BA-12 đã xong 2026-09-04** ⇒ chỉ còn
 chờ **S-5**, và đọc **U-033** trước khi viết con số thứ tư · độc lập với cả dãy P1 còn lại ·
 đây là con bug **F-024**
@@ -877,7 +877,7 @@ ba đường ra để cho chủ repo chọn. Mở thêm `docs/product/99-unknown
 khoản đã chuyển khoản trả lại bằng gì — chạm điều kiện biên của `I-021`). Kế hoạch §9 ô thứ sáu và
 §6 hàng P1-10 **bỏ số đếm cứng** (**F-018**, cùng đường ADR-042 đã đi cho cổng invariant).
 
-**Prompt:** [`prompt/SD/P1-10-so-rui-ro-L1.md`](../prompt/SD/P1-10-so-rui-ro-L1.md)
+**Prompt:** [`prompt/SD/P1-10-so-rui-ro-L1.md`](../../prompt/SD/P1-10-so-rui-ro-L1.md)
 (viết 2026-09-08, cùng lượt nhận việc) — **L1** · bước 10/14 (kế hoạch §6) · **cần xong trước:**
 P1-04 ✔ · P1-05 ✔ · P1-06 ✔ · **P1-13** ✔ · **P1-14** ✔ (mỗi rủi ro phải chỉ tên được một cơ chế
 đã viết ra)
@@ -934,7 +934,7 @@ ro không có chúng là sổ của một hệ thống khác.
 <a id="p1-11"></a>
 ### P1-11 — Chưa ai diễn ba scenario nghiệm thu BA qua thiết kế, nên không ai biết thiết kế có chạy được nghiệp vụ không
 
-**Prompt:** [`prompt/SD/P1-11-cong-chat-luong-pha-1-L2.md`](../prompt/SD/P1-11-cong-chat-luong-pha-1-L2.md)
+**Prompt:** [`prompt/SD/P1-11-cong-chat-luong-pha-1-L2.md`](../../prompt/SD/P1-11-cong-chat-luong-pha-1-L2.md)
 — **L2** · bước 11/14 (kế hoạch §6) · **cần xong trước:** P1-02 → P1-10 ✔ · đây là **cổng** của cả pha
 
 ✅ **Xong ngày 2026-09-08** — `docs/product/1-system-design/07-cong-chat-luong-pha-1.md` (file
@@ -1036,7 +1036,7 @@ ba đường ra **không chọn hộ**. Cộng **F-041**: `scripts/check-phase-b
 API ấy (mẫu đòi `/` ngay sau động từ) và dòng ignore duy nhất ghi lý do sai mục. **Cổng 9/10, pha 1
 chưa đóng** — ký là quyền chủ repo, không phải hệ quả của một task `Done`.
 
-**Prompt:** [`prompt/SD/P1-12-ra-cheo-ranh-gioi-pha-L1.md`](../prompt/SD/P1-12-ra-cheo-ranh-gioi-pha-L1.md)
+**Prompt:** [`prompt/SD/P1-12-ra-cheo-ranh-gioi-pha-L1.md`](../../prompt/SD/P1-12-ra-cheo-ranh-gioi-pha-L1.md)
 (viết 2026-09-16) — **L1** · bước 12/14 (kế hoạch §6) · **cần xong trước:** P1-11 ✔ ·
 bước cuối, chạy ngay trước khi mở pha 2
 
@@ -1102,7 +1102,7 @@ tên**, không phải như một lỗi — và cũng không được im lặng b
 `P1-01`…`P1-12`, không renumber), `work/findings.md` **F-026** → *Fixed* (phần `I-019`/`I-020`).
 Entry ở lại đây theo luật 3 đầu file; dòng `- [x]` ở `work/backlog.md` → *Done*.
 
-**Prompt:** [`prompt/SD/P1-13-invariant-san-xuat-theo-me-L2.md`](../prompt/SD/P1-13-invariant-san-xuat-theo-me-L2.md)
+**Prompt:** [`prompt/SD/P1-13-invariant-san-xuat-theo-me-L2.md`](../../prompt/SD/P1-13-invariant-san-xuat-theo-me-L2.md)
 (viết 2026-09-07) — **L2** · bước 13/14 (kế hoạch §6) · **cần xong trước:** P1-01 ✔ · **đóng
 F-026** · chạy song song được với P1-04, P1-05, P1-06 (bốn nhóm không dùng chung mệnh đề nào)
 
@@ -1147,7 +1147,7 @@ cột).
    `I-012`/`I-018` cho vết của lần lùi).
 5. Sửa kế hoạch §6 (tiêu đề, hàng P1-13, dòng song song, cột *Cần xong trước* của P1-07/P1-10),
    §7 (tiêu đề — bốn bước, không phải ba), §9 (bỏ số đếm cứng, đối chiếu danh sách mã thay vì đếm).
-6. Sửa `work/backlog_SD.md` (intro, luật 1/3, Mục lục, callout F-026, dòng cảnh báo entry P1-06),
+6. Sửa `work/backlog_done/backlog_SD.md` (intro, luật 1/3, Mục lục, callout F-026, dòng cảnh báo entry P1-06),
    `prompt/SD/README.md` (bảng, callout, tiêu đề từ vựng), `docs/product/00-index.md` (một dòng).
    **Không renumber `P1-01`…`P1-12`** — chỉ đổi mẫu số *"N/12"* → *"N/13"*, giữ nguyên tử số.
 7. Viết `docs/decisions.md` **ADR-042** (ba đường F-026 liệt, đường đã chọn, vì sao) + một hàng
@@ -1233,9 +1233,9 @@ mang một hàng bị trỏ tới mà không tồn tại.
    hàng mới dễ đọc sai. Khối mở đầu đổi *bốn chủ* → *năm chủ*.
 6. Sửa kế hoạch §6 (tiêu đề *mười bốn bước*, hàng P1-14, dòng song song, cột *Cần xong trước* của
    P1-07/P1-10), §7 (tiêu đề — năm bước). **§9 không đổi một chữ**: nó đã bỏ số đếm cứng ở ADR-042.
-7. Sửa pointer ngoài: `work/backlog_SD.md` (intro, Mục lục, callout F-026, hai dòng cảnh báo,
+7. Sửa pointer ngoài: `work/backlog_done/backlog_SD.md` (intro, Mục lục, callout F-026, hai dòng cảnh báo,
    mẫu số *N/13* → *N/14*), `prompt/SD/README.md`, `docs/product/00-index.md`, và hai chỗ P1-13
-   quét sót vẫn viết *"mười hai bước"* (`prompt/AD/README.md`, `work/backlog_AD.md`).
+   quét sót vẫn viết *"mười hai bước"* (`prompt/AD/README.md`, `work/backlog_done/backlog_AD.md`).
 8. Viết `docs/decisions.md` **ADR-044** + một hàng bảng tổng hợp; đóng **F-026** bằng một khối
    *Đóng hẳn* thêm vào cuối mục, **Status: Fixed** — không sửa *Problem*/*Impact* cũ (ADR-008).
 9. `./scripts/gate.sh`; Gate 2 soi từng dòng Acceptance; tick P1-14 → *Done*, dọn khối scope.

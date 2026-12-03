@@ -3,18 +3,18 @@
 
 Mô tả dài của mười sáu bước `P2A-01`…`P2A-16` (bảy bước cuối thêm 2026-10-14, T-184). Dựng 2026-09-30 (T-122) theo lời chủ repo ngày
 2026-09-29: *"tôi muốn làm luôn db cho phần admin"*. Vì sao nó là một sổ riêng và mang mã riêng:
-`docs/decisions.md` **ADR-068**. Hình dạng chép của `work/backlog_DB.md` (**ADR-049** · **ADR-051**).
+`docs/decisions.md` **ADR-068**. Hình dạng chép của `work/backlog_done/backlog_DB.md` (**ADR-049** · **ADR-051**).
 
 > **File này giữ MÔ TẢ, không giữ TRẠNG THÁI.** Bước nào *Ready*, *In Progress* hay *Done* đọc ở
 > `work/backlog.md` (`docs/decisions.md` **ADR-002**).
 >
 > **Nó không giữ thứ tự, mức, hay đầu ra kiểm chứng được** — ba thứ đó ở
-> [`master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md`](../master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md)
+> [`master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md`](../../master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md)
 > §5. Chép về đây là tạo bản thứ hai (`work/findings.md` **F-001**).
 >
 > **Nó không giữ một dòng lược đồ nào, và không giữ lời chủ quán.** Không tên bảng, không tên
-> cột. Lời chủ quán ở `master_plan/shop-facts.md` §8; câu còn mở ở `work/admin-questions.md` §3 và
-> `docs/product/99-unknowns.md`; việc ở tầng nghiệp vụ (`ADM-XX`) ở `work/backlog_AD.md`.
+> cột. Lời chủ quán ở `master_plan/shop-facts.md` §8; câu còn mở ở `work/backlog_done/admin-questions.md` §3 và
+> `docs/product/99-unknowns.md`; việc ở tầng nghiệp vụ (`ADM-XX`) ở `work/backlog_done/backlog_AD.md`.
 
 ## Luật của file này — bốn câu
 
@@ -88,7 +88,7 @@ không có gì để trỏ về.
 6. Với mỗi câu *không xảy ra được*: quyết nó có thành mệnh đề `I-0xx` không. Có ⇒ viết vào
    `quality/invariants.md`, rồi tầng giữ và phép đối chiếu vào `03-bao-ve-invariant.md`.
 7. Vế nào viết tới nửa chừng thì thiếu lời ⇒ **dừng vế ấy**, ghi `U-XXX`, để trống.
-8. `grep -rn` các con trỏ: `work/backlog_AD.md` và kế hoạch có chỗ nào nói *"chưa có yêu cầu"* thì
+8. `grep -rn` các con trỏ: `work/backlog_done/backlog_AD.md` và kế hoạch có chỗ nào nói *"chưa có yêu cầu"* thì
    sửa cùng lượt. `./scripts/gate.sh`.
 9. Tick *Done*; điền **Bàn giao**; đưa `P2A-02` và `P2A-04` lên *Ready* (hai lát không có câu chặn).
 10. Khối commit, liệt kê từng file.
@@ -134,9 +134,9 @@ câu hỏi mở, hành vi, ADR, finding) · duyệt: **Claude Code** · nhánh `
 chưa commit.
 
 *Kết quả.* Tám dòng yêu cầu `YC-26`…`YC-33` ở
-[`04-yeu-cau-du-lieu.md`](../docs/product/1-system-design/04-yeu-cau-du-lieu.md) §9; năm mệnh đề
+[`04-yeu-cau-du-lieu.md`](../../docs/product/1-system-design/04-yeu-cau-du-lieu.md) §9; năm mệnh đề
 `I-025`…`I-029` ở `quality/invariants.md`; tầng và phép đối chiếu của chúng ở
-[`03-bao-ve-invariant.md`](../docs/product/1-system-design/03-bao-ve-invariant.md) §5; hành vi ở
+[`03-bao-ve-invariant.md`](../../docs/product/1-system-design/03-bao-ve-invariant.md) §5; hành vi ở
 `docs/product/0-ba/admin/01-ranh-gioi.md` §1.6; hình dạng ở `docs/decisions.md` **ADR-069** (chủ repo
 đồng ý 2026-09-30). Hai câu
 mới cho chủ quán — **U-067** (tiền tạm ứng, thưởng lấy từ đâu) và **U-068** (nghĩa của *thời gian
@@ -158,7 +158,7 @@ giữ nguyên thiết kế, thêm một câu ở §9.1 và đã có **U-068**.
 
 | Nghiệm thu | Bằng chứng |
 |---|---|
-| 1. đo lại bảng §2 | `git log -1 --format=%ad --date=short -- master_plan/shop-facts.md work/admin-questions.md` ⇒ `2026-09-28`, trước ngày viết kế hoạch ⇒ không vế nào đổi cột. Một vế thêm vào cột phải: nguồn tiền tạm ứng, thưởng (**U-067**) |
+| 1. đo lại bảng §2 | `git log -1 --format=%ad --date=short -- master_plan/shop-facts.md work/backlog_done/admin-questions.md` ⇒ `2026-09-28`, trước ngày viết kế hoạch ⇒ không vế nào đổi cột. Một vế thêm vào cột phải: nguồn tiền tạm ứng, thưởng (**U-067**) |
 | 2. một vế một dòng `YC` | chín vế ở cột giữa: tám dòng mới, vế *trực quầy theo thời điểm* trỏ `YC-04` · `YC-15`. `grep -Ec` hàng `YC-26…33` ⇒ **8**; nhãn *Ghi được* ⇒ **8**; nhãn *Không xảy ra được* ⇒ **8** |
 | 3. trỏ về lời đã chốt | `YC-26`…`YC-29` → `shop-facts.md` §8.4 (dòng 1500) · `YC-30` → `C31` · `C32` (1824 · 1825) · `YC-31` → `C29` (1822) · `YC-32` → `C28` (1821) · `YC-33` → `E44` · `E45` (1935 · 1936). Câu còn mở chỉ đứng ở §9.1, không là nguồn của dòng nào |
 | 4. mệnh đề có đủ ba mục | năm tiêu đề `### I-025`…`### I-029`, mỗi cái có *Invariant* · *Why* · *Verification*; năm chỗ suy ra ghi ở mục *Why* và ở **ADR-069** điểm 6 |
@@ -266,7 +266,7 @@ trước, hai dòng quy ước `QD-03` · `QC-04`, **F-053**) · duyệt: **Clau
 
 *Kết quả.* Hai bảng `supply_item` · `supply_day_entry` ở
 `db/migrations/20260930100000_so_nguyen_lieu.up.sql` (bước thứ chín, có bước lùi có khoá chặn); ý
-định và ánh xạ ở [`12-luoc-do-nguyen-lieu.md`](../docs/product/2-db/12-luoc-do-nguyen-lieu.md). Một
+định và ánh xạ ở [`12-luoc-do-nguyen-lieu.md`](../../docs/product/2-db/12-luoc-do-nguyen-lieu.md). Một
 con số người gõ là một dòng mang người nhập, ngày và lúc gõ của riêng nó; tổng và hiệu số không có
 chỗ cất. Con số là `numeric` đúng như gõ — vai trò cột mới `_measure`.
 
@@ -394,7 +394,7 @@ chưa commit.
 
 *Kết quả.* Một bảng `attendance_day` ở `db/migrations/20260930110000_cham_cong.up.sql` (bước thứ mười,
 có bước lùi có khoá chặn); ý định và ánh xạ ở
-[`13-luoc-do-cham-cong.md`](../docs/product/2-db/13-luoc-do-cham-cong.md). Một ô *có đi làm* là một
+[`13-luoc-do-cham-cong.md`](../../docs/product/2-db/13-luoc-do-cham-cong.md). Một ô *có đi làm* là một
 dòng của một người một ngày, mang người tick và lúc tick; không có dòng là không có ô. Vai ghi của hệ
 thống chỉ chèn được: ô đã tick không đổi, không xoá được cho tới khi `U-070` có lời.
 
@@ -559,7 +559,7 @@ trạng thái chưa commit của clone chính, đã gỡ sau khi đưa về.
 
 *Kết quả.* Hai bảng `staff_advance` · `holiday_bonus` ở
 `db/migrations/20260930120000_khoan_cua_nguoi.up.sql` (bước thứ mười một, có bước lùi có khoá chặn); ý
-định và ánh xạ ở [`14-luoc-do-khoan-cua-nguoi.md`](../docs/product/2-db/14-luoc-do-khoan-cua-nguoi.md).
+định và ánh xạ ở [`14-luoc-do-khoan-cua-nguoi.md`](../../docs/product/2-db/14-luoc-do-khoan-cua-nguoi.md).
 Mỗi khoản một dòng mang người nhận, số tiền lớn hơn 0, ngày, người ghi và lúc ghi; tạm ứng mang thêm
 người duyệt bắt buộc. Vai ghi sửa được đúng số tiền, người nhận và ngày; không xoá được. Không gì nối
 sang két hay doanh thu.
@@ -731,7 +731,7 @@ Cách đọc hai danh sách của §8.4 lúc nhận — **cách đọc của phi
 (`work/findings.md` **F-004**): hai tên **giống hệt nhau khi bỏ hoa thường** là **một** thứ (*gạo* ·
 *Gạo*, *rau mùi tàu* · *Rau mùi tàu*), và mang đơn vị của bảng 2026-09-25; hai tên khác nhau dù chỉ
 một chữ là **hai** thứ (*Mộc nhĩ* ≠ *nhân thịt mộc nhĩ*, *Gạo* ≠ *bột bánh cuốn*) — đó là lệnh *"không
-tự hợp nhất các tên khác"* của owner. Cách đọc ấy khớp với câu **B12** ở `work/admin-questions.md`:
+tự hợp nhất các tên khác"* của owner. Cách đọc ấy khớp với câu **B12** ở `work/backlog_done/admin-questions.md`:
 mười hai tên cũ B12 còn hỏi đơn vị đúng là mười bốn tên cũ trừ hai tên trùng.
 - *Phạm vi:* `work/scope/P2A-06.txt` — `db/seed/seed.pl`, `scripts/db-check.sh`,
   `docs/product/2-db/08-du-lieu-moi.md`, `docs/product/2-db/09-doi-chieu-bat-bien.md` (hai hàng *chờ
@@ -764,7 +764,7 @@ mười hai tên cũ B12 còn hỏi đơn vị đúng là mười bốn tên cũ
   8. `./scripts/db-check.sh` và `./scripts/gate.sh` xanh ở worktree của Codex và ở clone chính.
 - *Kiểm chứng:* `./scripts/db-check.sh` bước 4; các lần chạy trên bản sao hỏng dán ở *Bàn giao*.
 - *Ngoài phạm vi, có tên:* đơn vị của mười hai tên cũ — lời chủ quán 2026-09-30 còn là **bản nháp ở
-  `work/admin-questions.md` B12, chưa về owner**, nên bộ dựng **không** đọc nó; khi lời ấy về §8.4 thì
+  `work/backlog_done/admin-questions.md` B12, chưa về owner**, nên bộ dựng **không** đọc nó; khi lời ấy về §8.4 thì
   lần dựng sau tự mang đơn vị mới nếu nó nằm trong bảng *Hàng mua vào*. Hàng *dữ liệu mồi* ở
   `12-luoc-do-nguyen-lieu.md` §5 — file đang mang thay đổi chưa commit của `P2A-03`, sửa sau khi lát
   ấy commit. Câu đối chiếu `I-025` · `I-026` — `P2A-07`.
@@ -777,7 +777,7 @@ của `P2A-03`; đã gỡ sau khi đưa về.
 
 *Kết quả.* `perl db/seed/seed.pl` in thêm một khối `INSERT INTO supply_item` đọc từ §8.4 lúc chạy;
 `perl db/seed/seed.pl --supply-names` in danh sách tên ấy. Cách gộp là phiên chọn ở
-[`08-du-lieu-moi.md`](../docs/product/2-db/08-du-lieu-moi.md) §2, chưa có lời chủ repo.
+[`08-du-lieu-moi.md`](../../docs/product/2-db/08-du-lieu-moi.md) §2, chưa có lời chủ repo.
 
 *Codex làm gì, Claude duyệt ra sao.* Codex trả đúng năm file của phiếu và chạy thật năm ca bản sao
 hỏng (exit 1, stdout rỗng, lời lỗi gọi chỗ hỏng; thêm một hàng ⇒ 31 tên), nhưng **không chạy được
@@ -1027,7 +1027,7 @@ không lát nào cất thứ thuộc kế hoạch §6, mọi con trỏ sang ch�
 `docs/product/2-db/11-cong-chat-luong-pha-2.md`.
 
 **Nói một câu, việc phải làm là gì:**
-Chạy lại chín lệnh của `P2-14` (`work/backlog_DB.md` → P2-14, khối *Bàn giao*: A1…D) trên tập dưới
+Chạy lại chín lệnh của `P2-14` (`work/backlog_done/backlog_DB.md` → P2-14, khối *Bàn giao*: A1…D) trên tập dưới
 đây, **thêm** một lượt lọc cho §6, rà con trỏ hai chiều, ký hai ô. Đọc `work/findings.md` **F-049**
 trước: Gate 1d hẹp hơn phép rà, nên output của nó không ký được ô 8 một mình.
 
@@ -1046,7 +1046,7 @@ bằng `git log --name-only` của các commit `P2A-01`…`P2A-08`, và tập đ
   lỗi cài, test của các lát trong `db/tests/`, `db/seed/seed.pl`.
 
 **Tập con trỏ, rà hai chiều:** `master_plan/shop-facts.md` §8 (§8.4 · §8.7 · §8.8 · §8.10) ·
-`work/backlog_AD.md` · `docs/product/1-system-design/architecture.md` §14 ·
+`work/backlog_done/backlog_AD.md` · `docs/product/1-system-design/architecture.md` §14 ·
 `docs/product/0-ba/admin/01-ranh-gioi.md` · hàng *Schema* của `CLAUDE.md` §2 ·
 `docs/product/00-index.md` · danh sách file ở kế hoạch §4. Chiều đi: chỗ cũ trỏ sang lát thì đích
 còn nói đúng cái được gán. Chiều về: lát trỏ về `YC` · `I-0xx` · mục `§` thì đích còn đúng.
@@ -1091,7 +1091,7 @@ công: Codex; xếp dòng loại 5 của *luật xếp dòng quyền*, sửa con
   1. **Tập đếm lại** bằng `git log --name-only` của các commit mang subject `P2A-01:` … `P2A-08:`, bỏ file
      trong `work/` (sổ việc, không phải lát); in tập đếm được cạnh danh sách ở trên, tập đếm được thắng.
      `P2A-05` chưa `Done` ⇒ ghi *vắng, rà lại khi lát ấy xong*.
-  2. **Chín lệnh A1…D của `P2-14`** (`work/backlog_DB.md` → P2-14 *Bàn giao*, chạy bằng `bash`, glob, không
+  2. **Chín lệnh A1…D của `P2-14`** (`work/backlog_done/backlog_DB.md` → P2-14 *Bàn giao*, chạy bằng `bash`, glob, không
      biến danh sách) trên các file tài liệu của tập — với file có sẵn chỉ tính đoạn admin thêm vào (in số
      dòng của đoạn). Mỗi lượt dán *chưa lọc · đã lọc*, và mỗi dòng còn lại được xếp loại bằng tên.
   3. **Lượt §6** — mỗi phần của kế hoạch §6 một nhóm từ (danh sách ở trên); mỗi dòng trúng xếp *khai không
@@ -1111,7 +1111,7 @@ gate của nó xanh (*Gate 1d PASS*, chỉ tài liệu đổi). Claude đọc di
 trong chính file cổng — trái tiền lệ ô 9 của `P2-14` — nên Claude rút §9.6 về một bảng gọn và đặt phần đo
 nguyên văn dưới đây. Hai dòng loại 5 xếp loại 3 + 2 (lý do ở §9.6). Bảy con trỏ lệch sửa ở file mang chúng,
 scope mở thêm đúng sáu file: `13-luoc-do-cham-cong.md` · `14-luoc-do-khoan-cua-nguoi.md` · `00-index.md` ·
-`architecture.md` · `work/backlog_AD.md` (và `work/backlog_archive.md` không đổi). Ô 7 · 8 của §9.4 ký;
+`architecture.md` · `work/backlog_done/backlog_AD.md` (và `work/backlog_archive.md` không đổi). Ô 7 · 8 của §9.4 ký;
 `P2A-05` vắng — nó mang việc rà về entry của mình. Chưa review độc lập.
 
 *Phần đo của Codex, nguyên văn* (số dòng là của ảnh `481d1ab`; mục *Bảy chỗ dẫn lệch* ghi *không sửa
@@ -1226,7 +1226,7 @@ for group, f, spans in re.findall(r'^\| (docs|code) \| `([^`]+)` \| ([0-9,-]+) \
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(''.join(lines[n-1] + '\n' for n in nums))
     line_map[str(dest)] = (f, nums)
-text = source('work/backlog_DB.md').split('### P2-14')[1]
+text = source('work/backlog_done/backlog_DB.md').split('### P2-14')[1]
 block = text.split('```bash')[1].split('```')[0]
 commands = dict(re.findall(r'^# (A[123]|B[123]|C[12]|D) —[^\n]*\n(.*?)(?=^# |\Z)', block, re.M | re.S))
 
@@ -1520,7 +1520,7 @@ Trỏ bằng chứng test I-027 nhưng db/tests/i027_attendance_one_box_per_work
 **Lệch 4 — `docs/product/00-index.md:98`**
 
 ```text
-| Dữ liệu mồi — menu thật, bàn và mã QR, trạm của thành phần, danh mục hàng mua vào (P2A-06): sinh lúc chạy từ `master_plan/shop-facts.md` bởi `db/seed/seed.pl`, không cất con giá nào; các ca giá bắt buộc tính lại từ database; *người* là chỗ trống chờ `P2-08` (P2-10) | [2-db/08-du-lieu-moi.md](2-db/08-du-lieu-moi.md) |
+| Dữ liệu mồi — menu thật, bàn và mã QR, trạm của thành phần, danh mục hàng mua vào (P2A-06): sinh lúc chạy từ `master_plan/shop-facts.md` bởi `db/seed/seed.pl`, không cất con giá nào; các ca giá bắt buộc tính lại từ database; *người* là chỗ trống chờ `P2-08` (P2-10) | [2-db/08-du-lieu-moi.md](../../docs/product/2-db/08-du-lieu-moi.md) |
 ```
 
 Đích 08-du-lieu-moi.md:126 ghi người đã dựng ở P2-08; 06-luoc-do-nguoi-va-vet.md §1 có bảng người. Cụm “chỗ trống chờ P2-08” đã cũ.
@@ -1533,7 +1533,7 @@ Trỏ bằng chứng test I-027 nhưng db/tests/i027_attendance_one_box_per_work
 
 Lời dẫn hàng Ai đang trực trạm nào còn nói vẫn thiếu. Đích YC-15 đã có; 06-luoc-do-nguoi-va-vet.md §1 có khoảng trực quầy. Chỉ phần quầy đã dựng, không suy đã có mốc cho mọi trạm.
 
-**Lệch 6 — `work/backlog_AD.md:932`**
+**Lệch 6 — `work/backlog_done/backlog_AD.md:932`**
 
 ```text
 tiền mà không phải hỏi lại ai.
@@ -1542,7 +1542,7 @@ tiền mà không phải hỏi lại ai.
 
 Lời giao ADM-22 còn tả mỗi buổi/vào-ra. Nguồn shop-facts §8.7:1866–1869 và đích YC-30:296, lát 13 §1 đã là mỗi người mỗi ngày một ô, không giữ giờ tới/về.
 
-**Lệch 7 — `work/backlog_AD.md:1370`**
+**Lệch 7 — `work/backlog_done/backlog_AD.md:1370`**
 
 ```text
 | **hình dạng dữ liệu** của cái vết | — | ⏳ **P1-07** của pha 1 viết yêu cầu; pha 2 chốt lược đồ (**ADR-035**) |
@@ -1633,7 +1633,7 @@ thêm, giá combo không đổi giữa buổi) — câu Claude định mở thà
 **Goal:** một việc giao đọc lại được — nội dung, người nhận, ai tạo và lúc nào, ai đánh dấu xong và lúc nào — kể cả
 sau khi bị ẩn.
 
-**Vì sao có task này:** `shop-facts.md` §8.7 lượt ba (U-089 đóng). Trang `P4A-07` của `work/backlog_FE_AD.md` và cửa
+**Vì sao có task này:** `shop-facts.md` §8.7 lượt ba (U-089 đóng). Trang `P4A-07` của `work/backlog_done/backlog_FE_AD.md` và cửa
 backend của nó đứng trên lát này.
 
 **Bị chặn — hỏi gì trước.** Không. Trường của một việc (hạn, ghi chú…) chủ quán giao cho thiết kế — bước chọn và ghi
@@ -1666,7 +1666,7 @@ sqlc) và **Claude Code** (hình lược đồ, test đỏ trước, ánh xạ r
 duyệt: **Claude Code** · nhánh `fe_admin`, trên `dc41c54` · chưa commit.
 
 *Kết quả.* Migration `20261014140000_giao_viec` (hai bảng `assigned_task` · `assigned_task_mark`, bước lùi có khoá
-chặn), file lát [`16-luoc-do-giao-viec.md`](../docs/product/2-db/16-luoc-do-giao-viec.md), test
+chặn), file lát [`16-luoc-do-giao-viec.md`](../../docs/product/2-db/16-luoc-do-giao-viec.md), test
 `db/tests/i030_assigned_task_names_assignee_and_marks.sql`, câu `db/reconcile/i030.sql` với bốn lỗi cài, khối `YC-35`
 ở `db/scenario/yc.sql`; dòng `I-030` và `YC-35` gỡ khỏi hai danh sách chưa có lát; 11 tên ràng buộc mới vào
 `x-constraint-errors` của `docs/product/3-be/openapi.yaml` (khoá chính `internal`, còn lại `unreviewed` — chưa có cửa,
@@ -1739,7 +1739,7 @@ song (`docs/prompt-guideline.md` §6.1).
 chưa commit.
 
 *Kết quả.* Migration `20261014150000_dao_tao` (bước 25: `assigned_task_guide` · `training_record`, lùi có khoá chặn),
-file lát [`17-luoc-do-dao-tao.md`](../docs/product/2-db/17-luoc-do-dao-tao.md), câu `db/reconcile/i031.sql` (`I-031/1`…`/6`)
+file lát [`17-luoc-do-dao-tao.md`](../../docs/product/2-db/17-luoc-do-dao-tao.md), câu `db/reconcile/i031.sql` (`I-031/1`…`/6`)
 với sáu lỗi cài, khối `YC-36` ở `db/scenario/yc.sql`; dòng `I-031` và `YC-36` gỡ khỏi hai danh sách chưa có lát; 18 tên
 ràng buộc mới vào `x-constraint-errors`, hợp đồng lên **0.20.0**.
 
@@ -1810,7 +1810,7 @@ chạy **sau** khi `P2A-12` đưa về clone chính (chung file đối chiếu, 
 
 *Kết quả.* Migration `20261014160000_danh_muc_combo` (bước 26: `menu_category` · `menu_item_category` · `menu_combo` ·
 `menu_combo_item`, trigger ràng buộc hoãn `menu_combo_has_item_check`, lùi có khoá chặn), file lát
-[`18-luoc-do-danh-muc-combo.md`](../docs/product/2-db/18-luoc-do-danh-muc-combo.md), câu `db/reconcile/i032.sql`
+[`18-luoc-do-danh-muc-combo.md`](../../docs/product/2-db/18-luoc-do-danh-muc-combo.md), câu `db/reconcile/i032.sql`
 (`I-032/1`…`/8`) với tám lỗi cài, khối `YC-37`; dòng `I-032` và `YC-37` gỡ khỏi hai danh sách chưa có lát; 25 tên ràng
 buộc mới vào `x-constraint-errors`, hợp đồng lên **0.21.0**. Bảng món, lát menu và hàm giá không đổi.
 
@@ -1895,7 +1895,7 @@ hành vi, hình lược đồ, test đỏ trước, hai chỗ sửa sau `db-chec
 
 *Kết quả.* Migration `20261014170000_tai_khoan` — bốn bảng `account` · `account_password` · `login_session` ·
 `password_reset`, ba trigger từ chối có tên ràng buộc, bước lùi có khoá chặn; file lát
-[`19-luoc-do-tai-khoan.md`](../docs/product/2-db/19-luoc-do-tai-khoan.md); câu `db/reconcile/i033.sql` (`I-033/1`…`/12`)
+[`19-luoc-do-tai-khoan.md`](../../docs/product/2-db/19-luoc-do-tai-khoan.md); câu `db/reconcile/i033.sql` (`I-033/1`…`/12`)
 và 12 lỗi cài; hợp đồng lên **0.22.0**. Codex thêm kiểu `bytea` vào QC-04, giới hạn ở cột hậu tố `_hash` — Claude giữ,
 vì hình giao việc đòi băm 32 byte.
 
@@ -1988,7 +1988,7 @@ mức trước khi sửa một dòng; chủ repo giao *"bạn tự làm P2A-16"*
 lượt biết kêu trên bản sao, con trỏ hai chiều, gate xanh, `git diff` không đổi dòng nghiệp vụ hay lược đồ nào).
 
 **Bàn giao** — 2026-10-14 · thực hiện và duyệt: **Claude Code** · nhánh `fe_admin`, trên `4daf7e1`. Kết quả ở
-[`11-cong-chat-luong-pha-2.md`](../docs/product/2-db/11-cong-chat-luong-pha-2.md) §10.5; ô 7 · 8 của §10.4 ký. 0 dòng vi
+[`11-cong-chat-luong-pha-2.md`](../../docs/product/2-db/11-cong-chat-luong-pha-2.md) §10.5; ô 7 · 8 của §10.4 ký. 0 dòng vi
 phạm, 0 dòng quyền loại 5, 0 con trỏ lệch; mọi lượt kêu đúng dòng cài. Lần chạy đầu bằng biến chuỗi trong zsh in 0 vì
 không đọc file nào (**F-017** lặp lại) — chạy lại bằng `bash` và glob. `git diff` chỉ chạm file cổng và hai file sổ việc.
 Lược đồ admin lượt hai `P2A-10`…`P2A-16` xong; còn `P2A-05` (lượt một) đang làm.

@@ -1,7 +1,7 @@
 # P1-04 — Bảng ba cột, nhóm TIỀN: `I-002` `I-005` `I-007` `I-012` `I-013` `I-014` `I-015` (L2) · bước 4/12
 
 > Bước **4/12** của pha 1 — `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` §6. Mô tả dài ở
-> `work/backlog_SD.md` → **P1-04**; trạng thái ở `work/backlog.md`.
+> `work/backlog_done/backlog_SD.md` → **P1-04**; trạng thái ở `work/backlog.md`.
 > **Cần xong trước:** P1-01 — **đã xong 2026-09-04** (`docs/decisions.md` **ADR-035**) · **P1-03** —
 > **đã xong 2026-09-04**, định nghĩa *một ngày bán* ở
 > `docs/product/1-system-design/02-thoi-gian-ngay-ban.md`.
@@ -75,7 +75,7 @@ không cơ chế nào giữ được**.
   (bản đồ file ở kế hoạch §5). File này do **ba** bước cùng viết: P1-04 · P1-05 · P1-06.
   **Chưa có ⇒ tạo, và tạo cùng dòng nội dung đầu tiên. Đã có ⇒ chỉ thêm mục của nhóm mình.**
 - `docs/product/00-index.md` — **một dòng** vào bảng *Pha 1*, **chỉ khi** bước này là bước tạo file
-- `work/backlog.md` · `work/backlog_SD.md` — **chỉ** dòng và entry P1-04
+- `work/backlog.md` · `work/backlog_done/backlog_SD.md` — **chỉ** dòng và entry P1-04
 - `work/findings.md` — **chỉ** một mục `F-XXX` mới, **nếu** gặp một mệnh đề sai (xem *Constraints*)
 - `work/scope.txt` — **thêm** khối của mình (**F-010** · **F-014**)
 

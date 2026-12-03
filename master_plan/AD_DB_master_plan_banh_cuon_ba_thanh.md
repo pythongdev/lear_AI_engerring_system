@@ -2,7 +2,7 @@
 
 > **File này là KẾ HOẠCH, không sở hữu sự thật nào.** Nó giữ *thứ tự · mức · đầu ra kiểm chứng
 > được* của các bước `P2A-XX` và cổng của chúng. Dữ kiện quán ở `master_plan/shop-facts.md` §8;
-> trạng thái từng bước ở `work/backlog.md`; mô tả dài ở `work/backlog_AD_DB.md`; lược đồ thật ở
+> trạng thái từng bước ở `work/backlog.md`; mô tả dài ở `work/backlog_done/backlog_AD_DB.md`; lược đồ thật ở
 > `db/migrations/` (`CLAUDE.md` §2).
 >
 > Viết **2026-09-30** (T-122) theo lời chủ repo ngày 2026-09-29: *"tôi muốn làm luôn db cho phần
@@ -33,7 +33,7 @@ liệu, dựng theo thứ tự nào, và mỗi bước chứng minh xong bằng 
 | Tài chính · §8.10 | khoản chi ngoài tiền hàng và lương: các loại chủ quán đã kể | ngày bán mà một khoản chi rời két trừ vào (`U-072` — đóng 2026-10-09: ngày người ghi khai; nguồn tiền đã có lời và đã vào `I-021` · `I-029` ở `T-125`, 2026-10-01, **ADR-074**) · chu kỳ wifi, xăng xe (`E45`) · phân bổ chi phí tháng vào lãi/lỗ ngày (`E47`) · ai ghi và xác nhận tiền mang về nhà (`E49`) · báo thuế (`E50`) · hạn nộp và xử lý thiếu/muộn của người giao (`E51`) |
 | Sản phẩm · §8.9 | — không thuộc kế hoạch này: là lát menu và đường tiền của mảng bán hàng | combo chưa có danh mục · giảm giá cả đơn (**U-058**) · món mới, đặc sản (`D37` · `D38`) |
 
-Mã chữ cái (`B12`, `C26`…) là câu ở `work/admin-questions.md` §3; mã `U-XXX` ở
+Mã chữ cái (`B12`, `C26`…) là câu ở `work/backlog_done/admin-questions.md` §3; mã `U-XXX` ở
 `docs/product/99-unknowns.md`.
 
 **Hai điều lớn hơn từng câu hỏi:**
@@ -43,7 +43,7 @@ Mã chữ cái (`B12`, `C26`…) là câu ở `work/admin-questions.md` §3; mã
   liệu, chấm công hay khoản chi. Pha 2 *thi hành* tầng bảo vệ của pha 1 (`docs/decisions.md`
   **ADR-050**), nên với admin chưa có gì để thi hành ⇒ bước `P2A-01` đứng trước mọi lát.
   **Cập nhật 2026-09-30 (`P2A-01`, Claude Code):** câu trên là **ảnh chụp lúc viết kế hoạch**. Bước
-  `P2A-01` đã đo lại bảng này ở owner — `master_plan/shop-facts.md` và `work/admin-questions.md`
+  `P2A-01` đã đo lại bảng này ở owner — `master_plan/shop-facts.md` và `work/backlog_done/admin-questions.md`
   không đổi từ 2026-09-28 nên không vế nào đổi cột — và đã viết tám dòng `YC-26`…`YC-33`
   (`04-yeu-cau-du-lieu.md` §9), năm mệnh đề `I-025`…`I-029` (`quality/invariants.md`) cùng tầng của
   chúng (`03-bao-ve-invariant.md` §5); lý do hình dạng ở `docs/decisions.md` **ADR-069**. Thứ tự
@@ -135,7 +135,7 @@ thái: nó ở `work/backlog.md`.
 | **P2A-06** | **Dữ liệu mồi admin** — danh mục nguyên liệu sinh lúc chạy từ `shop-facts.md` §8.4, không chép danh sách thứ hai | P2A-02 | Số thứ và tên trong database khớp bảng ở §8.4 (`comm -3` rỗng, in cả hai danh sách); thứ chưa có đơn vị thì đơn vị **trống**, không tự gán | Mọi phép kiểm sau chạy trên một danh mục không phải của quán | L1 |
 | **P2A-07** | **Phép đối chiếu của admin vào bộ đối chiếu** — mỗi phép của `P2A-01` thành đúng một câu, vào cùng một lệnh sau khi đóng quán | P2A-02 → P2A-05 · P2A-06 | `comm -3` giữa mã mệnh đề mới ở `quality/invariants.md` và mã của bộ câu ⇒ rỗng; dữ liệu đúng ⇒ 0 dòng; **mỗi** lỗi cài ⇒ đúng câu của nó kêu | Mệnh đề admin chỉ tồn tại trên giấy | L2 |
 | **P2A-08** | **Cổng chất lượng** — diễn **một ngày quản trị** qua lược đồ (nhập sổ nguyên liệu · chấm công · ghi khoản chi · duyệt tạm ứng), chấm ngược từng dòng `YC` mới, ký ô 1–6 của §7 (ô 7 · 8 là của `P2A-09`) | P2A-01 → P2A-07 | Mỗi bước của ngày ấy ghi rồi đọc lại được bằng dữ liệu thật; mỗi dòng `YC` mới trả lời hai câu; chỗ không trả lời được thành `F-XXX`/`U-XXX`, không thiết kế bù | Lược đồ đẹp mà không chạy nổi một ngày của chủ quán | L2 |
-| **P2A-09** | **Rà ranh giới pha và pointer** trên các file lát admin, ký ô 7 · 8 của §7 | P2A-08 | Bộ lọc endpoint · route · component **và** bộ lọc chín phần ở §6 chạy trên mọi file và mọi đoạn lượt admin thêm (tập liệt kê ở entry), in cả lệnh chưa lọc cạnh lệnh đã lọc (**F-017**), mỗi lượt có một dòng cài để chứng minh biết kêu; lát còn vắng có dòng *vắng, rà lại khi lát ấy xong*; pointer từ `shop-facts.md` §8, `work/backlog_AD.md`, `architecture.md` §14, `docs/product/0-ba/admin/01-ranh-gioi.md`, hàng *Schema* của `CLAUDE.md` §2 và `docs/product/00-index.md` sang chỗ mới còn đúng | Pha 3 đọc một dòng hợp đồng do lát admin viết hộ như đầu vào đã chốt | L1 |
+| **P2A-09** | **Rà ranh giới pha và pointer** trên các file lát admin, ký ô 7 · 8 của §7 | P2A-08 | Bộ lọc endpoint · route · component **và** bộ lọc chín phần ở §6 chạy trên mọi file và mọi đoạn lượt admin thêm (tập liệt kê ở entry), in cả lệnh chưa lọc cạnh lệnh đã lọc (**F-017**), mỗi lượt có một dòng cài để chứng minh biết kêu; lát còn vắng có dòng *vắng, rà lại khi lát ấy xong*; pointer từ `shop-facts.md` §8, `work/backlog_done/backlog_AD.md`, `architecture.md` §14, `docs/product/0-ba/admin/01-ranh-gioi.md`, hàng *Schema* của `CLAUDE.md` §2 và `docs/product/00-index.md` sang chỗ mới còn đúng | Pha 3 đọc một dòng hợp đồng do lát admin viết hộ như đầu vào đã chốt | L1 |
 
 | **P2A-10** | **Yêu cầu dữ liệu và invariant của lượt hai** — dòng `YC` và mệnh đề `I-0xx` mới cho đúng các vế ở bảng *lượt hai* §2, cùng tầng giữ và phép đối chiếu; khuôn của `P2A-01` | `P2A-01` | Mỗi vế ở bảng lượt hai có đúng một dòng `YC` hai câu trỏ về mục `shop-facts.md` đã chốt nó; vế còn chờ `T-181` ghi *chờ*, không viết hộ; hành vi ở `docs/product/0-ba/admin/01-ranh-gioi.md` | Bốn lát sau tự quyết *cái gì phải không xảy ra được* | L2 |
 | **P2A-11** | **Lát giao việc** — một việc: nội dung, người nhận, ai tạo, lúc tạo; ai đánh dấu xong và lúc nào; *xoá* là ẩn có vết | P2A-10 | Người không phải chủ quán hay POS tạo · đánh dấu xong ⇒ bị từ chối ở tầng nào `P2A-10` chọn; việc đã ẩn còn đọc lại được kèm ai ẩn; sửa để lại vết theo `P2-08`; có bước lùi, `db-check` xanh | Việc đã giao biến mất không ai biết ai xoá | L2 |
@@ -169,7 +169,7 @@ tiếp dãy `P2A-XX` — không chen vào bước đã có.
 
 | Phần | Chặn bởi | Việc nghiệp vụ tương ứng |
 |---|---|---|
-| Tính lương và kỳ trả lương | `C26` · `C27` · `C28` · `C30` · `C33` · `C23` | `work/backlog_AD.md` ADM-22 · ADM-23 |
+| Tính lương và kỳ trả lương | `C26` · `C27` · `C28` · `C30` · `C33` · `C23` | `work/backlog_done/backlog_AD.md` ADM-22 · ADM-23 |
 | Nợ nhà cung cấp và lần trả nợ | `B16` | ADM-11 · ADM-15 |
 | Lượng kiểm đếm cuối buổi | `B18` · `B19` · `B12` | ADM-12 |
 | Lãi/lỗ theo ngày | `E47`, và đứng sau phần lương | ADM-43 |

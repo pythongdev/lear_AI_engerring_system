@@ -1,7 +1,7 @@
 # P2-01 — Ranh giới và từ vựng của cả pha 2 (L2) · pha 2, bước 1/14
 
 > Bước **1/14** của pha 2 — `master_plan/DB_master_plan_banh_cuon_ba_thanh.md` §6
-> (`docs/decisions.md` **ADR-049**). Mô tả dài ở `work/backlog_DB.md` → **P2-01**; trạng thái ở
+> (`docs/decisions.md` **ADR-049**). Mô tả dài ở `work/backlog_done/backlog_DB.md` → **P2-01**; trạng thái ở
 > `work/backlog.md`. Bước này **mở khoá** mười ba bước còn lại: `P2-02` và `P2-03` ghi thẳng
 > *Cần xong trước: P2-01*, và mọi bước sau đứng trên hai bước ấy.
 >
@@ -48,7 +48,7 @@ thay vì một cảm giác.
 - `scripts/check-links.sh` — thêm `prompt/DB/*` vào danh sách Gate 1b chấm
 - `work/backlog.md` — chuyển `P2-01` sang *In Progress* rồi sang *Done*, thêm dòng *Ready* cho
   `P2-02` và `P2-03`
-- `work/backlog_DB.md` — dòng *✅ Xong ngày…* ở đầu entry `P2-01` + cột *Trạng thái* ở *Mục lục*
+- `work/backlog_done/backlog_DB.md` — dòng *✅ Xong ngày…* ở đầu entry `P2-01` + cột *Trạng thái* ở *Mục lục*
 
 Không được sửa:
 - `quality/invariants.md` — lời mệnh đề có nhà ở đó (**ADR-035** · **F-001**)

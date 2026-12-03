@@ -20,7 +20,7 @@
 > **§3**: **20 câu để trống** (đo 2026-09-25 bằng `grep -c '^> \*\*Trả lời:\*\*$'` — **đếm lại,
 > đừng tin con số này**, `work/findings.md` **F-003**), cộng `B11`, `B12`, `B15`, `B16`, `B19`, `C26`, `C27`, `C28`, `C30`, `C32`, `C33` mới trả lời một phần
 >
-> **2026-09-04 — §2 đã chuyển đi.** Danh sách việc `ADM-01`…`ADM-53` nay ở **`work/backlog_AD.md`**
+> **2026-09-04 — §2 đã chuyển đi.** Danh sách việc `ADM-01`…`ADM-53` nay ở **`work/backlog_done/backlog_AD.md`**
 > (T-052, `docs/decisions.md` **ADR-036**). Sau ADM-53 (2026-09-20) file này chỉ còn **một** việc
 > thật: **§3** — câu hỏi cho chủ quán và chỗ chủ quán trả lời. §1 và §2 nay là hai dòng lịch sử
 > trỏ đi chỗ khác.
@@ -58,9 +58,9 @@ repo**, không phải dữ kiện của quán ⇒ nhà của nó là `work/backl
 
 ---
 
-## 2. Việc đề xuất cho mảng admin → đã chuyển sang `work/backlog_AD.md`
+## 2. Việc đề xuất cho mảng admin → đã chuyển sang `work/backlog_done/backlog_AD.md`
 
-**Danh sách việc `ADM-01`…`ADM-53` không còn ở đây.** Nó chuyển sang **`work/backlog_AD.md`** ngày
+**Danh sách việc `ADM-01`…`ADM-53` không còn ở đây.** Nó chuyển sang **`work/backlog_done/backlog_AD.md`** ngày
 2026-09-04 (T-052, `docs/decisions.md` **ADR-036**), và ở đó mỗi việc có mô tả dài: vì sao có việc,
 không làm thì mất gì, câu hỏi nào đang chặn nó.
 
@@ -74,11 +74,11 @@ chúng. Trả lời hết §3 thì file này bị **xoá**, đúng như banner �
 
 | Câu hỏi | Đọc ở |
 |---|---|
-| Việc `ADM-XX` nào có, vì sao có, chặn bởi câu nào | `work/backlog_AD.md` |
+| Việc `ADM-XX` nào có, vì sao có, chặn bởi câu nào | `work/backlog_done/backlog_AD.md` |
 | Việc nào đang *Ready* · *In Progress* · *Done* | `work/backlog.md` |
 | Câu hỏi cho chủ quán, và chỗ trả lời | **§3 dưới đây** |
 
-⚠️ **Trả lời một câu ở §3 thì đọc `work/backlog_AD.md` để biết lời ấy gỡ việc nào ra.** Bảng
+⚠️ **Trả lời một câu ở §3 thì đọc `work/backlog_done/backlog_AD.md` để biết lời ấy gỡ việc nào ra.** Bảng
 *Cổng của cả lane* ở đầu file đó nối từng mã câu (`A5`, `B21`, `C36`…) với những việc nó đang chặn.
 
 ---
@@ -323,7 +323,7 @@ Không có câu trả lời nào ở lại file này. Bảng đường đi (`CLA
 | Ranh giới hệ thống làm gì / không làm gì | `docs/product/0-ba/admin/01-ranh-gioi.md` **§1.6** + `docs/product/1-system-design/architecture.md` **§14** |
 | Chọn giữa hai phương án đều chạy được | `docs/decisions.md` (ADR) |
 | Luật không bao giờ được vi phạm | `quality/invariants.md` |
-| Việc phải làm | mô tả vào `work/backlog_AD.md`, trạng thái vào `work/backlog.md` |
+| Việc phải làm | mô tả vào `work/backlog_done/backlog_AD.md`, trạng thái vào `work/backlog.md` |
 | Câu hỏi hỏi rồi mà **vẫn chưa có lời giải** | `docs/product/99-unknowns.md`, dạng `U-XXX` |
 
 ⚠️ **Mười một đường dẫn chết đã sửa 2026-09-04 (T-052)** — đếm được hôm ấy, đếm lại nếu bạn nghi (`work/findings.md` **F-003**): **bốn** ở bảng ngay trên, **hai** ở bảng *mục admin* dưới, **ba** ở §1 (hàng Đ-1, hàng Đ-4) và **hai** ở §3 (câu `C36`, câu `D41`). Chúng trỏ về `docs/product.md` và

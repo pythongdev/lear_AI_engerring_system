@@ -1,8 +1,8 @@
 # ADM-53 — Đưa **Đ-2** và **Đ-4** về owner, và hỏi `C36` nhân cùng lượt (L1) · lane admin
 
-> Mô tả dài ở `work/backlog_AD.md` → **ADM-53**; trạng thái ở `work/backlog.md`.
+> Mô tả dài ở `work/backlog_done/backlog_AD.md` → **ADM-53**; trạng thái ở `work/backlog.md`.
 > **Loại 3** — việc duy nhất của lane nhận được ngay, không chờ ai
-> (`work/backlog_AD.md`, mục *Cổng của cả lane*).
+> (`work/backlog_done/backlog_AD.md`, mục *Cổng của cả lane*).
 > **Mở khoá:** cả nhánh C (ADM-20…ADM-24) và câu *lane admin chạy song song pha 1 hay chờ pha 1*.
 >
 > ⚠️ **Việc này có một bước mà AI không làm được một mình: bước hỏi.** Không có lời chủ quán thì
@@ -20,22 +20,22 @@ owner*:
 |---|---|---|
 | **Đ-1** — mở cả ba mảng vào phạm vi | ✅ về owner 2026-09-02 (T-040) | `docs/product/0-ba/ban-hang/01-actors-pham-vi.md` §1.4 · `docs/product/1-system-design/architecture.md` §10 · `master_plan/shop-facts.md` §7.1 |
 | **Đ-3** — nguyên liệu ở mức *sổ ghi tay điện tử* | ✅ về owner 2026-09-04 (T-050) | `master_plan/shop-facts.md` §8.4 · `docs/product/0-ba/admin/01-ranh-gioi.md` §1.6 · mở `U-034` |
-| **Đ-2** — thứ tự làm | ❌ **chưa** | chỉ `work/admin-questions.md` §1 |
-| **Đ-4** — mảng con người làm **cả ba mức** | ❌ **chưa** | chỉ `work/admin-questions.md` §1 |
+| **Đ-2** — thứ tự làm | ❌ **chưa** | chỉ `work/backlog_done/admin-questions.md` §1 |
+| **Đ-4** — mảng con người làm **cả ba mức** | ❌ **chưa** | chỉ `work/backlog_done/admin-questions.md` §1 |
 
-`work/admin-questions.md` **tự khai ở banner đầu trang rằng nó sẽ bị xoá** khi mọi câu đã chuyển đi.
-Hai lời chưa về owner đang sống trong đúng file ấy, và cả nhánh C của `work/backlog_AD.md` lấy
+`work/backlog_done/admin-questions.md` **tự khai ở banner đầu trang rằng nó sẽ bị xoá** khi mọi câu đã chuyển đi.
+Hai lời chưa về owner đang sống trong đúng file ấy, và cả nhánh C của `work/backlog_done/backlog_AD.md` lấy
 *"cả ba mức"* làm tiền đề.
 
 Điều kiện của **Đ-2** — *đóng nốt chuỗi BA trước* — **đã đủ**: BA-08 · BA-09 · BA-10 · BA-11 ·
 BA-12 · BA-13 đều `Done` tính tới 2026-09-04 (`work/backlog.md`). Điều kiện đủ **không** thay được
 lời xác nhận.
 
-Đọc trước khi viết dòng đầu tiên: `work/admin-questions.md` §1 (bảng bốn lời) và §3 câu `C36` ·
+Đọc trước khi viết dòng đầu tiên: `work/backlog_done/admin-questions.md` §1 (bảng bốn lời) và §3 câu `C36` ·
 `master_plan/shop-facts.md` §7.1 (nhật ký chốt) · §8.3 (cách đánh số tiếp) · §8.4 (bản mẫu T-050
 đã làm) · `docs/product/0-ba/admin/01-ranh-gioi.md` §1.6 ·
 `docs/product/1-system-design/architecture.md` §4 · §8 · §14 · `docs/decisions.md` **ADR-013** ·
-**ADR-031** · **ADR-036** · `work/backlog_AD.md` mục *Ba lời đang treo* và *Ba mảng này chưa được
+**ADR-031** · **ADR-036** · `work/backlog_done/backlog_AD.md` mục *Ba lời đang treo* và *Ba mảng này chưa được
 xếp lịch so với pha 1*.
 
 ## Goal
@@ -49,14 +49,14 @@ hay **chờ** pha 1 xong* có một lời viết ra ở một chỗ đọc đư�
 - `master_plan/shop-facts.md` — **Đ-4** vào một **mục con mới của §8**, cộng một dòng nhật ký §7.1
 - `docs/product/0-ba/admin/01-ranh-gioi.md` §1.6 — mục admin, một khối có nhãn (**ADR-013**)
 - `docs/product/1-system-design/architecture.md` §14 — mục admin, một khối có nhãn (**ADR-013**)
-- `work/admin-questions.md` — §1: gạch hàng **Đ-2** · **Đ-4**, sửa banner trạng thái; §3: gạch
+- `work/backlog_done/admin-questions.md` — §1: gạch hàng **Đ-2** · **Đ-4**, sửa banner trạng thái; §3: gạch
   `C36` nếu nó được trả lời trong lượt này
 - `docs/product/99-unknowns.md` — **chỉ khi** lời chủ quán mở ra một câu mới chưa ai hỏi
 
 Được sửa — **trong mọi trường hợp**:
 - `work/backlog.md` — dòng trạng thái ADM-53, và **Đ-2** nếu có lời (nó là dữ kiện **xếp lịch của
   repo**)
-- `work/backlog_AD.md` — dòng *Xong ngày…* ở entry ADM-53, mục *Ba lời đang treo*, mục *Ba mảng này
+- `work/backlog_done/backlog_AD.md` — dòng *Xong ngày…* ở entry ADM-53, mục *Ba lời đang treo*, mục *Ba mảng này
   chưa được xếp lịch so với pha 1*
 - `prompt/AD/README.md` — cột *Prompt* và cột *Mở khoá bằng* của những việc mà lời vừa ghi mở khoá
 - `work/scope.txt` — **thêm** khối của mình (**F-010** · **F-014**)
@@ -64,12 +64,12 @@ hay **chờ** pha 1 xong* có một lời viết ra ở một chỗ đọc đư�
 Không được sửa:
 - **`master_plan/shop-facts.md` §1–§7** — Đ-4 là dữ kiện **admin**, và §8.3 nói rõ dữ kiện admin
   chỉ vào §8. Ngoại lệ duy nhất là **một dòng** nhật ký §7.1.
-- **`work/backlog_AD.md` entry của bất kỳ việc nào khác ADM-53.** Lời Đ-4 mở khoá nhánh C, nhưng
+- **`work/backlog_done/backlog_AD.md` entry của bất kỳ việc nào khác ADM-53.** Lời Đ-4 mở khoá nhánh C, nhưng
   *mở khoá* không phải *viết hộ*: entry ADM-20…ADM-24 đổi hình dạng ở lượt nhận chúng, không ở đây.
 - **`quality/invariants.md` · `docs/decisions.md`** — lượt này chuyển một lời đã chốt về owner, nó
   không quyết định gì mới. Cần một ADR nghĩa là bạn đang tự quyết (§3.5) — dừng lại.
 - **`prompt/SD/` · `prompt/BA/` · `scripts/` · `docs/product/2-*` trở đi** — không thuộc việc này.
-- **Mọi câu hỏi khác ở `work/admin-questions.md` §3** ngoài `C36`. Trả lời được nhóm nào thì đó là
+- **Mọi câu hỏi khác ở `work/backlog_done/admin-questions.md` §3** ngoài `C36`. Trả lời được nhóm nào thì đó là
   một task khác, không gộp vào đây (`docs/prompt-guideline.md` §4 — *nhiều goal trong một prompt*).
 
 ## Constraints
@@ -90,7 +90,7 @@ Không được sửa:
 - **Ranh giới pha (ADR-035):** lời Đ-4 nói mảng con người làm tới **ba mức**, không nói nó lưu ở
   đâu. Viết ở tầng nghiệp vụ; không tên bảng · tên cột · endpoint · route · component.
 - **`C36` hỏi nhân thể, nhưng KHÔNG gộp việc.** Có lời `C36` ⇒ ghi lời ấy vào
-  `work/admin-questions.md` §3 dòng *Trả lời*, và dừng ở đó: chuyển `C36` về owner và thiết kế
+  `work/backlog_done/admin-questions.md` §3 dòng *Trả lời*, và dừng ở đó: chuyển `C36` về owner và thiết kế
   quyền theo nó là **ADM-21** · **P1-07**, không phải lượt này.
 - **Hỏi về CÁI QUÁN, đừng hỏi về cái bảng trong máy.** Câu `S-4` ngày 2026-08-31 hỏi về một cái
   bảng và chủ quán trả lời *"tôi không hiểu"*; hỏi lại ngày 2026-09-01 về cái quán thì được trả lời
@@ -102,11 +102,11 @@ Không được sửa:
 
 **Nhánh A — chủ quán KHÔNG trả lời được trong lượt này:**
 
-1. `work/backlog_AD.md` entry ADM-53 và `work/backlog.md` ghi rõ **đã hỏi ngày nào, hỏi câu nào**,
+1. `work/backlog_done/backlog_AD.md` entry ADM-53 và `work/backlog.md` ghi rõ **đã hỏi ngày nào, hỏi câu nào**,
    và ADM-53 vẫn ở *In Progress* — **không** tick *Done*.
 2. **Không một dòng nào** của `master_plan/shop-facts.md`, `docs/product/0-ba/admin/01-ranh-gioi.md`
    hay `docs/product/1-system-design/architecture.md` bị đổi trong lượt này.
-3. `work/admin-questions.md` §1 vẫn để **Đ-2** và **Đ-4** ở trạng thái *chưa về owner*.
+3. `work/backlog_done/admin-questions.md` §1 vẫn để **Đ-2** và **Đ-4** ở trạng thái *chưa về owner*.
 
 **Nhánh B — chủ quán CÓ trả lời:**
 
@@ -117,13 +117,13 @@ Không được sửa:
    không nhắc lại lời chốt bằng lời của mình (**F-001**).
 6. **Đ-2** — cộng vế mới *song song hay nối tiếp pha 1* — nằm ở `work/backlog.md`, và **không** có
    một chữ nào của nó trong `master_plan/shop-facts.md`.
-7. `work/backlog_AD.md` mục *Ba mảng này chưa được xếp lịch so với pha 1* nay **có** lời, và mục
+7. `work/backlog_done/backlog_AD.md` mục *Ba mảng này chưa được xếp lịch so với pha 1* nay **có** lời, và mục
    *Ba lời đang treo* không còn kể tên Đ-2 · Đ-4 như đang treo.
-8. `work/admin-questions.md`: §1 gạch **Đ-2** · **Đ-4** và banner trạng thái khớp; nếu cả bốn lời
+8. `work/backlog_done/admin-questions.md`: §1 gạch **Đ-2** · **Đ-4** và banner trạng thái khớp; nếu cả bốn lời
    đã về owner thì §1 co lại còn **một dòng lịch sử trỏ tới owner**.
 9. `prompt/AD/README.md`: mọi hàng mà lời vừa ghi mở khoá đã đổi cột *Mở khoá bằng*, trong **cùng**
    lượt (`CLAUDE.md` §7.2).
-10. ADM-53 tick *Done* ở `work/backlog.md`; entry ở `work/backlog_AD.md` **ở lại** kèm dòng
+10. ADM-53 tick *Done* ở `work/backlog.md`; entry ở `work/backlog_done/backlog_AD.md` **ở lại** kèm dòng
     *Xong ngày…* (luật 3 đầu file ấy); khối pattern của mình đã xoá khỏi `work/scope.txt`.
 
 **Cả hai nhánh:**
@@ -179,12 +179,12 @@ Ba câu, và **cả ba đều là câu của chủ quán** — không câu nào 
 lời thì dừng ở bước hỏi.
 
 1. **Đ-4 — mảng con người có làm **cả ba mức** không** (trực trạm + chấm công + tính lương). Chủ
-   quán chốt 2026-09-01; cần xác nhận lại. Nguyên văn ở `work/admin-questions.md` §1, hàng Đ-4.
+   quán chốt 2026-09-01; cần xác nhận lại. Nguyên văn ở `work/backlog_done/admin-questions.md` §1, hàng Đ-4.
 2. **Đ-2 — thứ tự làm, và vế mới: lane admin chạy SONG SONG pha 1 hay CHỜ pha 1 xong.** Vế đầu chốt
    2026-09-01 và điều kiện của nó đã đủ; vế sau **chưa ai hỏi**. `docs/decisions.md` **ADR-031** chỉ
    nói *sau mảng bán hàng*, và mảng bán hàng đóng rồi — nên hôm nay mỗi phiên tự đoán một câu.
 3. **`C36` — người đứng quầy đổi giữa buổi thì máy có ghi lại mốc đổi ấy không.** Nguyên văn ở
-   `work/admin-questions.md` §3. Đây là câu **đòn bẩy lớn nhất của cả lane**:
+   `work/backlog_done/admin-questions.md` §3. Đây là câu **đòn bẩy lớn nhất của cả lane**:
    `docs/product/1-system-design/architecture.md` §4 chốt **quyền gắn chỗ đứng, không gắn chức vụ**,
    còn §8 đo rằng **không dữ liệu nào ghi ai đang đứng đâu**. Chừng nào `C36` chưa có lời, mọi thiết
    kế quyền của pha sau phải gán quyền theo chức vụ — tức **làm ngược một luật đã chốt** — hoặc dừng.
