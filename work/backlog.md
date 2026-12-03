@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-393 **Bản mẫu trang Nhân viên của chủ quán chỉ có duyệt, khoá tài khoản; chủ repo muốn một trang quản lý nhân viên: quán có bao nhiêu người, giờ đến, đánh giá của chủ quán theo ngày · tuần · tháng, tiền công, ghi chú, việc được giao, làm được bao lâu, đã và cần đào tạo gì** — L1 (chỉ bản HTML tĩnh, số minh hoạ; không đổi FE, hợp đồng hay luật nghiệp vụ), chủ repo yêu cầu 2026-12-03; Codex làm trong `../lean_wt/T-393`, Claude duyệt · [chi tiết](#t-393); **xong 2026-12-03**: danh sách và hồ sơ bảy phần, phần chưa có luật mang nhãn U-129 · U-130 · C26
 - [x] T-391 **Các trang FE làm theo từng phiếu riêng nên lệch nhau về logic (đọc, ghi, lỗi, tiền) và giao diện (màu, trạng thái, điều hướng); chưa có skill nào bắt Claude và Codex đọc cùng một bộ nguồn và cùng một checklist trước khi sửa hay rà một trang** — L1 (công cụ làm việc, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-01 (*"hãy tao fe skill để đảm tính thống nhất giữa các page của toàn dự án về logch, ui ux. viết yêu cầu codex làm và bạn kiểm tra"*); Codex làm trong `../lean_wt/T-391`, Claude duyệt · [chi tiết](#t-391); **xong 2026-12-01**: skill 72 dòng, 10 mục logic + 8 mục UI/UX trỏ về owner, gate xanh
 - [x] T-390 **Màn gọi món tại bàn `/ban/[ma]` chưa có thanh tab dưới đáy như `/dat-mon`; chủ repo muốn thêm** — L1 (chỉ FE điều hướng, không đổi route, dữ liệu hay quyền), chủ repo yêu cầu 2026-12-01 và chọn *"Giữ nguyên bốn mục web"* (Đặt món trỏ `/dat-mon`, rời bàn sang luồng web — chủ repo chấp nhận); Claude làm; đổi từ T-389 vì phiên khác đã lấy mã đó · [chi tiết](#t-390); **xong 2026-12-01**: thanh tab ở `/ban/[ma]`, gate xanh
 - [x] T-386 **Hộp *Tạo món yêu thích* trên app vẫn là danh sách thẻ để tích; chủ repo chọn đưa màn dựng đĩa bốn bước của bản mẫu `dung-dia.html` vào `/khach/yeu-thich`** — L1 (chỉ FE: phần nhìn và cách chọn; lệnh ghi, giá và luật lưu bộ giữ nguyên), chủ repo chọn 2026-11-30; Codex làm trong `../lean_wt/T-386`, Claude duyệt · [chi tiết](#t-386)
@@ -694,6 +695,51 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-393"></a>
+### T-393 — Bản mẫu trang Nhân viên thành trang quản lý nhân viên
+
+Chủ repo yêu cầu 2026-12-03 về `docs/product/4-fe/thiet_ke/chu_quan/nhan-vien/nhan-vien.html`: *"tôi muốn page trên có thông
+tin cả cửa hàng bao nhiêu nhân viên, giờ mọi người đến, performance của mỗi người chủ quán đánh giá theo ngày tuần tháng tuỳ vào
+chủ quán quyết định, tiền công, note, công việc giao cho họ là gì, họ là nhân viên làm được bao lâu, đã training gì cần training
+cái gì, bạn cũng có thể đề xuất thêm vào; tôi muốn page để quản lý nhân viên; yêu cầu codex làm bạn kiểm tra"*.
+
+Đối chiếu owner trước khi giao (Claude): bốn vế đã có luật — ngày công là **một ô *có đi làm* mỗi người mỗi ngày, chủ quán
+tick, huỷ có ghi chú** (`master_plan/shop-facts.md` §8.7 *Bổ sung 2026-09-30*); việc giao có hạn ngày giờ, chủ quán và POS
+giao (§8.7 lượt ba, *Bổ sung 2026-10-24*); đào tạo là ghi nhận xét + *làm được việc hay chưa* (§8.7, U-090); tạm ứng và thưởng
+lễ Tết có bảng (`docs/product/2-db/14-luoc-do-khoan-cua-nguoi.md`). Ba vế **chưa có luật** nên bản mẫu chỉ bày là đề xuất:
+(a) **giờ đến** — chấm công không giữ giờ tới, chỉ đăng nhập ở quầy là mốc có giờ (§8.8) ⇒ U-129; (b) **chủ quán tự đánh giá
+từng người theo kỳ** — luật T-182 chỉ cho máy *đếm*, không chấm điểm, không xếp hạng ⇒ U-130; (c) **tiền công** — đơn giá và
+kỳ trả (C26 · C33) chưa chốt, ở `work/admin-questions.md` §3.
+
+Suy luận của Claude, chưa hỏi lại: sửa đúng file ấy, vẫn là bản tĩnh mở từ file, mọi số minh hoạ; FE thật `/chu-quan/nhan-vien`
+(P4A-06) không đổi. Phần duyệt · từ chối · khoá · mở lại tài khoản hiện có **giữ nguyên** vì đó là hợp đồng đang chạy.
+
+Acceptance viết trước khi làm:
+- A1 — đầu trang có số tổng: tổng người làm, hôm nay có đi làm, chờ duyệt tài khoản, cần đào tạo; danh sách nhân viên mỗi người
+  một dòng: tên, vai, ngày bắt đầu và đã làm bao lâu, hôm nay có đi làm (và giờ đến, nhãn *đề xuất*), đánh giá gần nhất, số việc
+  đang giao, tình trạng đào tạo.
+- A2 — chọn một người mở hồ sơ có đủ: chấm công (lịch tháng theo ô *có đi làm*, ô đã huỷ kèm ghi chú), đánh giá của chủ quán với
+  bộ chọn kỳ *Ngày · Tuần · Tháng* do chủ quán chọn (đề xuất), số máy đếm theo T-182 tách riêng khỏi đánh giá và không xếp hạng,
+  tiền công (ngày công, đơn giá *chưa chốt*, tạm ứng, thưởng), việc được giao (hạn ngày giờ, đã xong hay chưa), đào tạo (đã làm
+  được · cần đào tạo), ghi chú của chủ quán, tài khoản.
+- A3 — mỗi phần chưa có luật mang nhãn *đề xuất, chờ chủ quán chốt* kèm mã U-129 / U-130 / C26; không tên, giá, đơn giá bịa
+  thành sự thật; tên vai lấy từ `master_plan/shop-facts.md` §3.
+- A4 — giữ nguyên bảng duyệt · khoá · mở lại tài khoản và ngăn duyệt; khối mới có `data-component` hiện trong công tắc *Hiện tên
+  component* và trong bảng chú giải; điện thoại không tràn ngang ở 390px; mở file không lỗi console.
+- A5 — đề xuất thêm của Codex (nếu có) ghi trong báo cáo, mỗi cái một câu vì sao; `./scripts/gate.sh` xanh; Claude chụp kiểm.
+
+Phạm vi (`work/scope/T-393.txt`): `docs/product/4-fe/thiet_ke/chu_quan/nhan-vien/nhan-vien.html`, `work/backlog.md`,
+`docs/product/99-unknowns.md`. Thi công: Codex trong `../lean_wt/T-393`, nhánh `codex/T-393`, nền `8d7cd2a`; phiếu và log
+`../lean_wt/_claude_logs/T-393/`.
+
+**Bàn giao 2026-12-03:** thực hiện Codex (phiên `01a23ae3-0725-7350-b128-ef8f2a36fb5b`, báo cáo
+`../lean_wt/_claude_logs/T-393/bao-cao.md`), duyệt Claude. File đổi: `nhan-vien.html`. Codex thêm số tổng, danh sách năm người
+phủ bốn vai, hồ sơ bảy phần (thông tin, lịch chấm công tháng, đánh giá của chủ quán theo Ngày · Tuần · Tháng, số máy đếm tách
+riêng, tiền công không tính tổng, việc được giao, đào tạo, ghi chú) và dời bốn bảng tài khoản cùng ngăn duyệt xuống cuối, giữ đủ
+nút và trường; 25 khối có nhãn và dòng chú giải. Claude kiểm: Chromium headless (Playwright) 1440px và 390px, `scrollWidth`
+đúng bằng bề rộng trước và sau khi đổi hồ sơ và kỳ, không lỗi console; đọc ảnh chụp. Gate trong worktree đỏ ở Gate 1b vì
+`docs/private/db/backlog.md` trỏ vào `../lean_wt/HOCDB-01/…` (của HOCDB-01, không thuộc việc này). Còn mở: U-129, U-130, C26.
 
 <a id="t-391"></a>
 ### T-391 — Skill FE giữ các trang thống nhất về logic và UI/UX
