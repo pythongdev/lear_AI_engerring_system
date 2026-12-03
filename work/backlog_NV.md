@@ -1,0 +1,191 @@
+<a id="top"></a>
+# Sổ mô tả — trang Nhân viên quản lý nhân viên (`NV-01`…`NV-13`)
+
+Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-03 bởi T-394**.
+Lane **NV**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
+
+**Lời chủ repo 2026-12-03 (nguyên văn):** *"hãy làm backlog để reflect html trên vào trong code ở dưới
+fe/src/app/chu-quan/nhan-vien"* — "html trên" là bản mẫu [nhan-vien.html][html] sau T-393.
+
+## Lời đã có và cách đọc
+
+Bốn lời chọn của chủ repo cùng ngày ở [shop-facts §8.7 *Lượt 2026-12-03*][facts]: chủ quán tick ô *có đi làm* **kèm
+giờ đến, không bắt buộc** (đóng U-129); chủ quán đánh giá từng người theo kỳ ngày · tuần · tháng, **ba mức Tốt · Đạt ·
+Cần cố gắng + nhận xét, chỉ chủ quán xem** (đóng U-130); **ngày bắt đầu làm do chủ quán nhập, không lưu số điện
+thoại**; **sổ ghi chú riêng, chỉ chủ quán**. Còn hở: đơn giá và cách tính tiền công (C26 · C33, `work/backlog_done/admin-questions.md`
+§3) — lane **không** tính tổng lương.
+
+Cách đọc của Claude, chưa phải lời (F-004):
+
+1. Trang thật là route `/chu-quan/nhan-vien` hiện có ([page][fe-page], `TrangNhanVien` ở
+   [nhan-vien.tsx][fe-comp] + [du-lieu-nhan-vien.ts][fe-data]); phần duyệt · từ chối · khoá · mở lại tài khoản
+   (P4A-06, ADR-109) **giữ nguyên hành vi và test**, chỉ dời xuống cuối trang như bản mẫu.
+2. *Người làm* của danh sách là tập `person` không phải chủ quán (shop-facts §8.7: người của §3, không danh sách thứ
+   hai); vai đọc từ tài khoản (`role_code`). Người chưa có tài khoản vẫn hiện, vai để trống.
+3. *Cần đào tạo* = ghi nhận đào tạo mới nhất của người ấy có `rating_code = not_yet`, nhận xét của nó là "cần đào tạo
+   gì"; không thêm trường kỹ năng. *Đã đào tạo* = ghi nhận `pass`.
+4. *Số máy đếm* trong hồ sơ là dòng của người ấy trong `staff` của `GET /owner-period-summary` (TQ-06) — không viết
+   phép đếm thứ hai; kỳ của nó là kỳ của cửa ấy (hôm nay · tuần này · tháng này), độc lập với kỳ của đánh giá.
+5. Kỳ của một đánh giá do chủ quán chọn lúc viết: một ngày, một tuần (thứ Hai → Chủ nhật, như TQ) hoặc một tháng. Một
+   người một kỳ có nhiều đánh giá hay một là câu NV-01 chốt.
+6. Tạm ứng và thưởng: lane chỉ **đọc** theo người theo khoảng; cửa ghi hai khoản ấy (người duyệt, nối két — ADR-073,
+   ADR-074) là lane khác, chưa có lời chủ repo yêu cầu.
+
+**Chung cho mọi bước.** Đọc `CLAUDE.md`, chạy `./scripts/brief.sh`, đọc entry và owner liên quan trước khi nhận. Bước
+chạm `fe/` hay bản mẫu nạp skill `fe-nhat-quan`. Đụng dữ liệu lưu, hợp đồng hay tiền là ít nhất L2: Claude viết test hồi
+quy **trước**, Codex làm cho xanh trong worktree riêng, Claude đọc diff thật và tự chạy `be-check` · `db-check`
+(sandbox Codex không tới Docker). Không gộp DB · BE · FE trong một bước. Hợp đồng, code và test của một cửa đi **cùng**
+bước (Gate 1g). Phạm vi trong từng entry là dự kiến để Claude lập phiếu, không phải scope của T-394.
+
+## Bảng đối chiếu
+
+Đối chiếu ngày **2026-12-03** trên cây chính (nền `8d7cd2a` cộng thay đổi chưa commit), đọc migration, [hợp đồng][api]
+0.86.0 và `fe/`; **chưa** chạy database hay trình duyệt.
+
+| Khối của bản mẫu | DB | API | FE thật | Thiếu gì → bước |
+|---|---|---|---|---|
+| Số tổng: tổng người, hôm nay đi làm, chờ duyệt, cần đào tạo | `person`, `account`, `attendance_day`, `training_record` có | `GET /people`, `GET /accounts`, `GET /training-records`; **không** cửa đọc chấm công | Chỉ ba số tài khoản | Cửa đọc chấm công → NV-05; khối → NV-09 |
+| Danh sách: tên, vai, ngày bắt đầu + đã làm bao lâu | Không có ngày bắt đầu (`person.created_at` là ngày tạo trên máy) | `Person` chỉ `person_id`, `display_name`, `is_owner` | Chưa có | Cột ngày bắt đầu → NV-03; đọc + sửa → NV-06; khối → NV-09 |
+| Danh sách / hồ sơ: hôm nay có đi làm + giờ đến; lịch công tháng, ô huỷ kèm ghi chú | `attendance_day` (ô, huỷ, ghi chú huỷ); **không** giờ đến | **Không** cửa nào | Chưa có | Cột giờ đến → NV-03; cửa đọc · tick · huỷ → NV-05; khối → NV-10 |
+| Đánh giá của chủ quán theo kỳ (ba mức + nhận xét) | Không có bảng | Không có | Chưa có | Bảng → NV-04; cửa → NV-07; khối → NV-11 |
+| Số máy đếm (ngày công, đơn đứng quầy, đi giao, huỷ, hoàn) | Có | Có: `staff` của `GET /owner-period-summary` | Trang Tổng kết · Tổng quan | Không thiếu; khối trong hồ sơ → NV-11 |
+| Tiền công: ngày công, tạm ứng, thưởng; đơn giá và tổng chờ C26 | `staff_advance`, `holiday_bonus`, `attendance_day` có | **Không** cửa đọc tạm ứng · thưởng | Chưa có | Cửa đọc theo người theo khoảng → NV-08; khối → NV-12 |
+| Việc được giao (hạn, xong, quá hạn) | `assigned_task` có | Có: `GET /assigned-tasks?assignee_person_id=` | Trang Giao việc | Không thiếu; khối → NV-12 |
+| Đào tạo (đã làm được, cần đào tạo, nhận xét) | `training_record` có | Có: `GET /training-records?trainee_person_id=` | Trang Đào tạo | Không thiếu (cách đọc 3); khối → NV-12 |
+| Ghi chú của chủ quán | Không có bảng | Không có | Chưa có | Bảng → NV-04; cửa → NV-07; khối → NV-11 |
+| Tài khoản: chờ duyệt · đang làm · đã khoá · đã từ chối, ngăn duyệt | Có | Có (P4A-06) | Có | Giữ nguyên; dời chỗ → NV-09 |
+| Liên hệ (số điện thoại) trong bản mẫu | — | — | — | **Bỏ** theo lời 2026-12-03 → NV-02 |
+
+## Thứ tự
+
+`NV-01` → (`NV-02` song song) → `NV-03` ‖ `NV-04` → `NV-05` ‖ `NV-06` ‖ `NV-07` ‖ `NV-08` → `NV-09` → `NV-10` ‖
+`NV-11` ‖ `NV-12` → `NV-13`. Các cửa BE song song được khi khác gói và không chạm chung file sinh (`schema.ts`,
+`openapi.yaml`) — Claude đưa về từng cái một, chạy gate sau mỗi lần.
+
+## Các bước
+
+<a id="nv-01"></a>
+### NV-01 — Thiết kế dữ liệu và cửa của trang Nhân viên
+
+**Mức** L3 (dữ liệu lưu, hợp đồng, quyền đọc riêng tư). **Ai** Claude; chủ repo duyệt. **Chờ** —.
+**Làm** ADR mới: kiểu và tên cột giờ đến (`attendance_day`, giờ trong ngày theo múi giờ quán hay mốc đầy đủ) và ngày
+bắt đầu (`person`, `date` cho phép `NULL`); bảng đánh giá (người được đánh giá, loại kỳ `day|week|month`, ngày đầu kỳ,
+mức `good|ok|needs_work`, nhận xét, người viết, ẩn có vết; một hay nhiều đánh giá mỗi kỳ — cách đọc 5); bảng ghi chú
+(người, nội dung, người viết, ẩn có vết); hình các cửa NV-05…NV-08 và lớp quyền mỗi cửa (đánh giá, ghi chú đọc và ghi
+**chỉ chủ quán**; tick · huỷ công chỉ chủ quán theo §8.7); có cần mệnh đề `I-0xx` mới cho *đánh giá chỉ chủ quán đọc*
+không (`quality/invariants.md`). Cập nhật [bản mẫu][html] không thuộc bước này (NV-02).
+**Acceptance** ADR có đủ các mục trên; mỗi dòng bảng đối chiếu có nguồn; chủ repo duyệt.
+
+<a id="nv-02"></a>
+### NV-02 — Sửa bản mẫu theo lời 2026-12-03
+
+**Mức** L1 (HTML tĩnh). **Ai** Codex, Claude duyệt. **Chờ** NV-01 cho tên mức (phần còn lại làm trước được).
+**Làm** trên [nhan-vien.html][html]: bỏ nhãn *đề xuất, chờ chủ quán chốt · U-129 / U-130*, thay bằng lời đã chốt; giờ
+đến là ô tuỳ chọn khi tick; đánh giá ba mức *Tốt · Đạt · Cần cố gắng* + nhận xét, ghi *chỉ chủ quán xem*; bỏ dòng *Liên
+hệ*; ngày bắt đầu là ô chủ quán sửa; tiền công giữ nhãn chờ C26.
+**Acceptance** không còn chữ U-129, U-130 hay số điện thoại; gate xanh; Claude chụp 1440px và 390px.
+
+<a id="nv-03"></a>
+### NV-03 — Cột giờ đến và ngày bắt đầu
+
+**Mức** L2 (dữ liệu lưu). **Ai** Claude viết test trước, Codex migration, Claude chạy `db-check`. **Chờ** NV-01.
+**Làm** migration theo ADR của NV-01: cột giờ đến trên `attendance_day` (cho phép `NULL`, ô đã có giữ `NULL`), cột
+ngày bắt đầu trên `person` (cho phép `NULL`, không sau ngày hôm nay nếu ADR chọn); quyền cột cho vai ghi; tài liệu lát
+mới `docs/product/2-db/32-…` và dòng ở `07-thu-tu-migration.md`; ánh xạ tên ràng buộc mới ở hợp đồng và `apierr.go`.
+**Acceptance** xuôi · lùi · xuôi lại xanh; ô cũ đọc được; Gate 1e, 1g xanh.
+
+<a id="nv-04"></a>
+### NV-04 — Bảng đánh giá và sổ ghi chú
+
+**Mức** L2 (dữ liệu lưu). **Ai** Claude viết test trước, Codex migration, Claude chạy `db-check`. **Chờ** NV-01.
+**Làm** hai bảng theo ADR của NV-01, ẩn thay xoá (QD về không xoá cứng), vết sửa (QD-52), quyền vai ghi; tài liệu lát
+`docs/product/2-db/33-…`; dữ liệu mồi tối thiểu.
+**Acceptance** ràng buộc từ chối mức lạ, nhận xét rỗng, ẩn không người ẩn; Gate 1e xanh.
+
+<a id="nv-05"></a>
+### NV-05 — Cửa chấm công: đọc theo khoảng, tick kèm giờ đến, huỷ có ghi chú
+
+**Mức** L2 (cửa ghi, hợp đồng). **Ai** Claude viết test trước, Codex làm, Claude chạy `be-check`. **Chờ** NV-03.
+**Làm** hợp đồng + dòng ma trận vai + code: đọc ô theo khoảng ngày (mọi người hay một người, gồm ô đã huỷ và ghi chú);
+tick một ô (người, ngày, giờ đến tuỳ chọn) — chủ quán; huỷ một ô với ghi chú bắt buộc — chủ quán (§8.7); từ chối tick
+trùng ô sống và ngày đã báo nghỉ (`attendance_day_on_leave_check`, đang `unreviewed`) bằng mã công khai.
+**Acceptance** test: tick hai lần → mã từ chối; huỷ không ghi chú → từ chối có `field`; người không phải chủ quán →
+`owner_only`; ô huỷ vẫn đọc được; Gate 1f, 1g xanh, version hợp đồng tăng.
+
+<a id="nv-06"></a>
+### NV-06 — Ngày bắt đầu: đọc và sửa
+
+**Mức** L2 (cửa ghi, hợp đồng). **Ai** Claude viết test trước, Codex làm. **Chờ** NV-03.
+**Làm** thêm ngày bắt đầu vào phản hồi đọc người (hình do NV-01 chọn: trường mới của `Person` hay cửa đọc riêng cho
+chủ quán — `Person` đang được nhiều màn dùng) và một cửa sửa — chủ quán, có vết.
+**Acceptance** sửa xong đọc lại thấy ngày; người không phải chủ quán bị từ chối; màn đang dùng `Person` không gãy
+(vitest xanh).
+
+<a id="nv-07"></a>
+### NV-07 — Cửa đánh giá và ghi chú
+
+**Mức** L2 (cửa ghi, hợp đồng, quyền đọc riêng tư). **Ai** Claude viết test trước, Codex làm. **Chờ** NV-04.
+**Làm** đọc (theo người, theo loại kỳ), thêm, sửa, ẩn đánh giá; đọc, thêm, ẩn ghi chú — mọi cửa, kể cả đọc, chỉ chủ
+quán.
+**Acceptance** test: vai trạm đọc đánh giá → `owner_only`; mức lạ → `invalid_request` có `field`; ẩn rồi không còn
+trong danh sách mặc định; Gate 1f, 1g xanh.
+
+<a id="nv-08"></a>
+### NV-08 — Cửa đọc tạm ứng và thưởng theo người
+
+**Mức** L2 (đọc tiền, hợp đồng). **Ai** Claude viết test trước, Codex làm. **Chờ** NV-01.
+**Làm** cửa đọc khoản tạm ứng (số tiền, ngày, người duyệt) và thưởng lễ Tết theo người và khoảng ngày — chủ quán (C34:
+chỉ chủ quán xem bảng lương); không cộng thành lương, không cửa ghi (cách đọc 6).
+**Acceptance** số tiền trả nguyên VND nguyên từ bảng; khoảng rỗng trả `[]`; vai trạm bị từ chối.
+
+<a id="nv-09"></a>
+### NV-09 — Khung trang: số tổng, danh sách nhân viên, chọn hồ sơ, tài khoản dời xuống
+
+**Mức** L1 (FE, chỉ đọc; phần tài khoản giữ nguyên). **Ai** Codex, Claude duyệt. **Chờ** NV-05, NV-06.
+**Làm** tách `nhan-vien.tsx` thành khối; số tổng và danh sách theo bản mẫu đọc các cửa đã có + NV-05 · NV-06; chọn hồ
+sơ qua `?nguoi=` trên URL; bảng tài khoản và ngăn duyệt dời xuống, giữ nguyên test P4A-06; dòng §2 của
+[01-khung-fe.md][khung-fe] cập nhật đường đọc.
+**Acceptance** `nhan-vien.test.tsx` cũ xanh không sửa ca; ca mới cho số tổng, danh sách, `?nguoi=`; `check-fe-rules`
+xanh.
+
+<a id="nv-10"></a>
+### NV-10 — Hồ sơ: chấm công tháng, tick kèm giờ đến, huỷ có ghi chú
+
+**Mức** L2 (FE ghi). **Ai** Codex, Claude duyệt. **Chờ** NV-09, NV-05.
+**Làm** lịch tháng theo ngày bán, giờ Việt Nam; tick (giờ đến tuỳ chọn) và huỷ (ghi chú bắt buộc) theo khuôn gửi một lần,
+không gửi lại ngầm, đọc lại sau ghi (ADR-102).
+**Acceptance** ca bấm lặp, mất phản hồi, lỗi có `field`; ô huỷ hiện ghi chú.
+
+<a id="nv-11"></a>
+### NV-11 — Hồ sơ: đánh giá theo kỳ, số máy đếm, ghi chú
+
+**Mức** L2 (FE ghi). **Ai** Codex, Claude duyệt. **Chờ** NV-09, NV-07.
+**Làm** bộ chọn kỳ *Ngày · Tuần · Tháng* của đánh giá; thêm · sửa · ẩn đánh giá; khối *Số máy đếm* đọc dòng của người ấy
+từ `/owner-period-summary`, tách riêng, không xếp hạng; sổ ghi chú thêm · ẩn.
+**Acceptance** đổi kỳ đổi danh sách; không chữ điểm hay hạng; ca ghi theo khuôn.
+
+<a id="nv-12"></a>
+### NV-12 — Hồ sơ: tiền công, việc được giao, đào tạo
+
+**Mức** L1 (FE, chỉ bày số backend trả). **Ai** Codex, Claude duyệt. **Chờ** NV-09, NV-08.
+**Làm** tiền công: ngày công trong kỳ, tạm ứng, thưởng, đơn giá và tổng ghi *chờ chốt* (C26), không phép cộng tiền ở FE;
+việc được giao và đào tạo đọc cửa đã có, liên kết sang trang Giao việc và Đào tạo.
+**Acceptance** `check-fe-rules` không bắt phép tiền; không ô tổng lương có số.
+
+<a id="nv-13"></a>
+### NV-13 — Nghiệm thu
+
+**Mức** L1. **Ai** Claude. **Chờ** NV-10…NV-12.
+**Làm** chạy dev với dữ liệu mồi, chụp 1440px và 390px, đối chiếu từng khối với [bản mẫu][html]; rà `fe-nhat-quan` toàn
+trang; hỏi chủ repo phần còn hở (C26).
+**Acceptance** ảnh chụp và bảng đối chiếu từng khối; lệch thành task hoặc câu hỏi đúng owner.
+
+[↑ đầu file](#top)
+
+[html]: ../docs/product/4-fe/thiet_ke/chu_quan/nhan-vien/nhan-vien.html
+[facts]: ../master_plan/shop-facts.md
+[api]: ../docs/product/3-be/openapi.yaml
+[fe-page]: ../fe/src/app/chu-quan/nhan-vien/page.tsx
+[fe-comp]: ../fe/src/app/chu-quan/_components/nhan-vien.tsx
+[fe-data]: ../fe/src/app/chu-quan/_components/du-lieu-nhan-vien.ts
+[khung-fe]: ../docs/product/4-fe/01-khung-fe.md

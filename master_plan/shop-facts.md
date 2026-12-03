@@ -1601,6 +1601,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-11-08 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-308): *"Duyệt và tích hợp T-308"* — xác nhận cách triển khai Codex viết cho lời 2026-11-06 *"chủ quán cũng cần nhận được đơn và có quyền điều hành"*: trên trang Vận hành chủ quán **duyệt hoặc từ chối** đơn *Chờ xác nhận*, ghi *đã ra bàn*, bấm **mở lại** nhận đơn; **trang Vận hành của chủ quán đang mở được tính là quán nhìn thấy đơn** (I-008). Huỷ đơn đã xác nhận, hoàn tiền, thu tiền vẫn chỉ ở quầy. Xem **ADR-097** *Sửa đổi* | §5.4 · §6 quy tắc 2 · 13 |
 | 2026-11-08 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-311): *"Sửa chỗ hiện lỗi"* và *"Nói rõ đơn chưa gửi"* — khách bấm gửi bị từ chối vì ngoài giờ thì thấy *"Đơn chưa được gửi. Quán mở cửa 6h–11h sáng"* ngay sát nút đặt. Giờ bán 06:00–11:00 không đổi. *Suy ra của Claude:* giữ nguyên câu *"Quán mở cửa 6h–11h sáng"* làm vế sau | §6 quy tắc 8 |
 | 2026-11-22 | Chủ repo trả lời trong hội thoại (T-363), phần lớn chọn trong câu hỏi có sẵn phương án: nguyên liệu ở Khoản chi và ở sổ nguyên liệu là **cùng một thứ**; trang Khoản chi **thay cả trang Kho lẫn trang Nguyên liệu**; ngày nhập **ghi riêng** trên khoản chi; số còn = **hiệu số máy tính**; máy **hiện ước tính còn dùng N ngày** (chỉ để xem); xoá nguyên liệu đã dùng = **ngừng dùng, giữ lịch sử**; thêm nguyên liệu kèm tiền **một lần bấm** (đóng U-120…U-125) | §8.10 · §8.4 |
+| 2026-12-03 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-394): chủ quán tick công **kèm giờ đến, không bắt buộc** (U-129); chủ quán **đánh giá từng người theo ngày · tuần · tháng, ba mức + nhận xét, chỉ chủ quán xem** (U-130); **ngày bắt đầu do chủ quán nhập, không lưu số điện thoại**; **sổ ghi chú riêng, chỉ chủ quán** | §8.7 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2183,6 +2184,25 @@ công việc chữ · ảnh · video gắn với **từng việc được giao**
 bản hướng dẫn chung cho một loại công việc.
 
 **Bổ sung 2026-10-24 — hạn hoàn thành của việc giao** (chủ repo, T-246): hạn gồm **ngày và giờ**, và **bắt buộc khi giao việc mới**. Nguyên văn hai câu trả lời: “ngày và giờ”, “bắt buộc khi giao việc”. Chủ repo cho phép Codex thực hiện xuyên DB/API/FE trong lượt này. Lời chưa chỉ định hạn cho các việc đã tồn tại, cũng chưa yêu cầu chỉ được chọn hạn tương lai; thiết kế chuyển tiếp và cách lưu ở ADR-127, không coi là lời chủ quán.
+
+**Lượt 2026-12-03 — trang Nhân viên quản lý nhân viên** (chủ repo, T-393 · T-394, chọn trong câu hỏi có sẵn phương án do
+Claude viết; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Lời mở, nói về bản mẫu
+`docs/product/4-fe/thiet_ke/chu_quan/nhan-vien/nhan-vien.html`: *"tôi muốn page trên có thông tin cả cửa hàng bao nhiêu
+nhân viên, giờ mọi người đến, performance của mỗi người chủ quán đánh giá theo ngày tuần tháng tuỳ vào chủ quán quyết
+định, tiền công, note, công việc giao cho họ là gì, họ là nhân viên làm được bao lâu, đã training gì cần training cái
+gì"*. Bốn lời chọn:
+
+1. **Giờ đến:** chủ quán tick ô *có đi làm* **kèm giờ đến, không bắt buộc** (đóng `U-129`). Một ô vẫn là một người một
+   ngày; `C32` (đi muộn không trừ tiền) đứng nguyên, không có ngưỡng đi muộn.
+2. **Đánh giá:** chủ quán đánh giá từng người theo kỳ **ngày · tuần · tháng do chủ quán chọn**; mỗi đánh giá là **ba mức
+   *Tốt · Đạt · Cần cố gắng* kèm nhận xét chữ**, **chỉ chủ quán xem** — người làm không thấy (đóng `U-130`). Vế *máy
+   chỉ đếm, không chấm điểm, không xếp hạng* (§8.6, T-182) đứng nguyên: đánh giá là của chủ quán, không phải máy.
+3. **Ngày bắt đầu làm** do chủ quán nhập; **không lưu số điện thoại** của người làm.
+4. **Ghi chú của chủ quán** về một người là **sổ ghi chú riêng, chỉ chủ quán**, tách khỏi đào tạo và đánh giá.
+
+*Cách đọc của phiên, chưa phải lời* (**F-004**): đánh giá và ghi chú ẩn thay xoá như mọi ghi nhận
+(`docs/product/2-db/01-quy-uoc-du-lieu.md`); *chỉ chủ quán* gồm cả POS không thấy. Đơn giá và cách tính tiền công
+(`C26` · `C33`) vẫn mở. Sổ việc dựng trang: `work/backlog_NV.md`.
 
 ### 8.8 Mức 1 của mảng CON NGƯỜI — **mỗi lần đổi người ở QUẦY là một mốc có giờ**
 

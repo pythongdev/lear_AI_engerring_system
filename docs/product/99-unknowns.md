@@ -14,7 +14,7 @@
      (docs/decisions.md ADR-007 · work/findings.md F-008). Chuyển mấy dòng dưới
      đây xuống dưới tiêu đề ấy là đẻ ra đúng bấy nhiêu câu hỏi ma. -->
 
-- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. Không câu nào về bảng tổng quan: U-097…U-101 mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198).
+- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. Không câu nào về bảng tổng quan: U-097…U-101 mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198). U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394).
 - [Cách viết một câu ở đây](#cach-viet) — hợp đồng hình dạng giữa mục này và `scripts/brief.sh`;
   đọc nó trước khi thêm, sửa hay đóng một câu
 - [Đã có lời giải](#da-co-loi-giai) — câu đã đóng, xếp theo lượt trả lời của chủ quán, kèm nguyên
@@ -183,18 +183,9 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   Gmail là thứ dùng để đăng nhập (ADR-131 điểm 1), nên đổi chúng kéo theo xác nhận lại, trùng với tài khoản khác và phiên đang mở.
   Ai trả lời: chủ quán (có cho đổi không, đổi cái nào), chủ repo (cách xác nhận). Chặn gì: cửa sửa tên · số · Gmail của khách;
   tạm thời nút *Cập nhật thông tin* chỉ sửa bộ thông tin giao, ba trường kia vẫn chỉ đọc.
-<a id="u-129"></a>
-- **U-129** — Máy có cần ghi **giờ mỗi người đến quán** không? (Mở 2026-12-03, Claude, T-393.) Chủ repo muốn trang Nhân viên
-  hiện *giờ mọi người đến*; chấm công hiện là một ô *có đi làm* mỗi người mỗi ngày, chủ quán tick, không giữ giờ tới
-  (`master_plan/shop-facts.md` §8.7 *Bổ sung 2026-09-30*), chỉ lần đăng nhập ở quầy có giờ (§8.8). Ai trả lời: chủ quán (có ghi
-  giờ đến không; ai ghi — chủ quán tick kèm giờ, hay lấy giờ đăng nhập). Chặn gì: cột giờ đến trên trang Nhân viên thật; bản mẫu
-  T-393 chỉ bày nó là đề xuất.
-<a id="u-130"></a>
-- **U-130** — Chủ quán **tự đánh giá từng người** theo ngày, tuần hay tháng thì đánh giá gồm gì? (Mở 2026-12-03, Claude, T-393.)
-  Chủ repo muốn *"performance của mỗi người chủ quán đánh giá theo ngày tuần tháng tuỳ vào chủ quán quyết định"*; luật T-182
-  (§8.6 lượt hai) chỉ cho **máy đếm**, không chấm điểm, không xếp hạng — lời mới là chủ quán tự đánh giá nên không va, nhưng chưa
-  nói thang (mức chữ hay điểm), có kèm nhận xét không, người làm có được xem đánh giá của mình không, và khác gì ghi nhận đào tạo
-  *làm được việc hay chưa* (U-090). Ai trả lời: chủ quán. Chặn gì: lưu và cửa ghi đánh giá; bản mẫu T-393 chỉ bày đề xuất.
+**Ngày 2026-12-03, T-393 mở U-129 và U-130 — đóng cùng ngày (T-394)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
+Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
+
 **Ngày 2026-11-22, T-363 mở U-120…U-125 — đóng cùng ngày** sau ba lượt hỏi chủ repo trong hội thoại. Lời đã vào
 `master_plan/shop-facts.md` §8.10 *Lượt 2026-11-22* và **ADR-103** *Sửa đổi 2026-11-22*. Sáu câu dời xuống
 [Đã có lời giải](#da-co-loi-giai).
@@ -228,6 +219,13 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo chọn 2026-12-03 (T-394), trong câu hỏi có sẵn phương án** — lời đầy đủ ở `master_plan/shop-facts.md` §8.7
+*Lượt 2026-12-03*. Hai câu ghi *ai trả lời: chủ quán* nhưng lời là của chủ repo; chưa có xác nhận lời đến từ chủ quán.
+<a id="u-129"></a>**U-129** — máy có ghi giờ mỗi người đến quán không: *"Chủ quán tick kèm giờ"* — giờ đến điền khi tick ô
+*có đi làm*, không bắt buộc.
+<a id="u-130"></a>**U-130** — chủ quán đánh giá từng người gồm gì: *"Ba mức + nhận xét, chỉ chủ quán xem"* — Tốt · Đạt · Cần
+cố gắng kèm nhận xét, kỳ ngày · tuần · tháng chủ quán chọn, người làm không thấy.
 
 **Chủ repo trả lời 2026-11-22 (T-363), phần lớn chọn trong câu hỏi có sẵn phương án** — lời đầy đủ ở
 `master_plan/shop-facts.md` §8.10 *Lượt 2026-11-22*. Các câu ghi *ai trả lời: chủ quán* nhưng lời là của chủ repo; chưa có

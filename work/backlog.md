@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-394 **Bản mẫu Nhân viên (T-393) chưa có lộ trình dựng thật qua database, backend và giao diện ở `fe/src/app/chu-quan/nhan-vien`** — L1 (mở lane `NV`, chỉ tài liệu và lời chủ repo vào owner), chủ repo yêu cầu 2026-12-03; Claude viết sổ `work/backlog_NV.md`, hỏi chủ repo bốn câu · [chi tiết](#t-394); **xong 2026-12-03**: 13 bước NV-01…NV-13, đóng U-129, U-130
 - [x] T-395 **Sổ mô tả của các lane đã xong hết task vẫn nằm lẫn với sổ đang chạy ở `work/`; năm file đã được chuyển tay vào `work/backlog_done/` nhưng mọi đường dẫn tới chúng chết** — L1 (chỉ chuyển file tài liệu và sửa đường dẫn, không đổi nội dung), chủ repo yêu cầu 2026-12-03 (*"những backlog nào đã làm xong hết task thì chuyển vào trong folder work/backlog_done"*) · [chi tiết](#t-395)
 - [x] T-393 **Bản mẫu trang Nhân viên của chủ quán chỉ có duyệt, khoá tài khoản; chủ repo muốn một trang quản lý nhân viên: quán có bao nhiêu người, giờ đến, đánh giá của chủ quán theo ngày · tuần · tháng, tiền công, ghi chú, việc được giao, làm được bao lâu, đã và cần đào tạo gì** — L1 (chỉ bản HTML tĩnh, số minh hoạ; không đổi FE, hợp đồng hay luật nghiệp vụ), chủ repo yêu cầu 2026-12-03; Codex làm trong `../lean_wt/T-393`, Claude duyệt · [chi tiết](#t-393); **xong 2026-12-03**: danh sách và hồ sơ bảy phần, phần chưa có luật mang nhãn U-129 · U-130 · C26
 - [x] T-391 **Các trang FE làm theo từng phiếu riêng nên lệch nhau về logic (đọc, ghi, lỗi, tiền) và giao diện (màu, trạng thái, điều hướng); chưa có skill nào bắt Claude và Codex đọc cùng một bộ nguồn và cùng một checklist trước khi sửa hay rà một trang** — L1 (công cụ làm việc, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-01 (*"hãy tao fe skill để đảm tính thống nhất giữa các page của toàn dự án về logch, ui ux. viết yêu cầu codex làm và bạn kiểm tra"*); Codex làm trong `../lean_wt/T-391`, Claude duyệt · [chi tiết](#t-391); **xong 2026-12-01**: skill 72 dòng, 10 mục logic + 8 mục UI/UX trỏ về owner, gate xanh
@@ -696,6 +697,34 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-394"></a>
+### T-394 — Mở lane NV: dựng trang Nhân viên từ database tới giao diện
+
+Chủ repo yêu cầu 2026-12-03: *"hãy làm backlog để reflect html trên vào trong code ở dưới fe/src/app/chu-quan/nhan-vien"*
+(html trên là `nhan-vien.html` sau T-393). Claude đối chiếu bản mẫu với migration, hợp đồng 0.86.0 và `fe/`: chấm công,
+tạm ứng và thưởng có bảng nhưng **không cửa API nào**; không có ngày bắt đầu, giờ đến, bảng đánh giá hay sổ ghi chú. Claude
+hỏi chủ repo bốn câu có sẵn phương án; chủ repo chọn cả bốn phương án khuyến nghị (giờ đến tuỳ chọn khi tick; ba mức + nhận
+xét chỉ chủ quán xem; ngày bắt đầu chủ quán nhập, không lưu số điện thoại; sổ ghi chú riêng). Lời vào
+`master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03* và dòng nhật ký; đóng U-129, U-130. Sổ `work/backlog_NV.md` có bảng đối
+chiếu DB · API · FE và 13 bước NV-01…NV-13 kèm mức, người làm, phụ thuộc và Acceptance; dòng §2 của `CLAUDE.md` trỏ tới sổ.
+Thực hiện: Claude, chưa duyệt độc lập.
+
+Acceptance: sổ có bảng đối chiếu mỗi khối bản mẫu → DB · API · FE → bước; mỗi bước có mức, ai, chờ gì, Acceptance; lời chủ
+repo có ngày và người ở owner; câu đã có lời dời xuống mục đã có lời giải; `./scripts/gate.sh` xanh.
+
+### T-395 — Chuyển sổ mô tả đã xong hết task vào `work/backlog_done/`
+
+Chủ repo yêu cầu 2026-12-03: *"những backlog nào đã làm xong hết task thì chuyển vào trong folder work/backlog_done"*.
+Trước phiên, chủ repo đã chuyển tay `backlog_AD.md`, `backlog_AD_BE.md`, `backlog_AD_DB.md`, `backlog_BE.md` và
+`admin-questions.md` vào thư mục ấy; Gate 1b đỏ vì mọi đường dẫn còn trỏ chỗ cũ.
+
+**Acceptance.** (1) Một sổ con chỉ chuyển khi mọi mã task nó mô tả đã tick `[x]` trong file này, hoặc được chính sổ ấy ghi là
+bỏ/gộp; Claude đếm 2026-12-03: `backlog_SD.md` (P1, 14/14), `backlog_DB.md` (P2, 14/14), `backlog_FE_AD.md` (P4A, 11/11),
+`backlog_YT.md` (YT, 7/7) đủ; `backlog_CHAT.md` (CHAT-18…29, 33 chưa mở), `backlog_FE.md` (P4-08, 11, 12), `backlog_KC.md`
+(KC-03) và `backlog_TQ.md` (TQ-09…13) còn việc nên ở lại. (2) Mọi đường dẫn tới chín file trong `work/backlog_done/` trỏ đúng
+chỗ mới, kể cả hàng `CLAUDE.md` §2; link tương đối bên trong các file đã chuyển thêm `../`. (3) `work/backlog_archive.md` không
+sửa (chỉ thêm, §2). (4) `./scripts/gate.sh` xanh.
 
 ### T-395 — Chuyển sổ mô tả đã xong hết task vào `work/backlog_done/`
 
