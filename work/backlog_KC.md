@@ -125,6 +125,7 @@ cần chúng; Claude bỏ bước không cần, cập nhật phụ thuộc rồi
 | [KC-15](#kc-15) | FE: lịch sử sử dụng và lịch sử mua hàng của cả mục, cạnh nhau, Hiện/Ẩn độc lập — **tách từ KC-11 2026-11-23** | L2 | Claude test trước, Codex làm | KC-11 | — |
 | [KC-16](#kc-16) | FE: việc của trang Kho/Nguyên liệu trên trang Khoản chi — ghi/sửa lượng có lý do, đơn vị lần đầu, tỉ lệ nhắc, xếp mục thứ *Chưa xếp mục*, dùng lại thứ đã ngừng — **tách từ KC-11 2026-11-23** | L2 | Claude test trước, Codex làm | KC-11 | — |
 | [KC-17](#kc-17) | FE: bảng nguyên liệu giữ số cũ khi đọc lại lỗi; bỏ hàm hết người dùng sau KC-14; lịch sử sử dụng không bẻ chữ ở 320 px — **mở 2026-11-24 từ phần còn mở của KC-14** | L1 | Codex làm, Claude duyệt | KC-14 | — |
+| [KC-18](#kc-18) | FE: hai nút đầu trang không bị bóp ở màn < 1100 px — **mở 2026-11-25 từ nghiệm thu KC-13** | L1 | Codex làm, Claude duyệt | KC-13 | — |
 | [KC-14](#kc-14) | FE: gỡ trang Kho và Nguyên liệu khỏi menu, đường cũ chuyển về Khoản chi | L1 | Codex làm, Claude duyệt | KC-11, KC-15, KC-16 | — |
 | [KC-13](#kc-13) | Nghiệm thu trang thật với API/database, đối chiếu hình và hồi quy tiền/lượng | L2 | Codex viết kịch bản, Claude chạy và duyệt | KC-09…KC-11, KC-14…KC-17 | — |
 
@@ -763,6 +764,38 @@ từ 204 lên 562 px ở 320 px vì `min-width` của bảng sổ lồng trong �
 sổ tự cuộn trong ngăn (đo lại 204/204). Bằng chứng: `./scripts/gate.sh` ở worktree và ở clone chính PASS; `vitest src/app/chu-quan`
 431/431; 320/390/1440 px không tràn, hộp *Ghi lượng* vừa màn, 0 lỗi JS, 0 lời gọi ghi. Ảnh: `../lean_wt/_claude_logs/KC-16/anh/`.
 Thấy khi xem, ngoài KC-16: ở 320 px khối *Lịch sử sử dụng nguyên liệu* (KC-15) bẻ từng chữ cái tên rất dài vì cột hai quá hẹp.
+
+<a id="kc-18"></a>
+## KC-18 — FE: hai nút đầu trang không bị bóp ở màn hẹp
+
+**Vì sao.** Mở 2026-11-25 từ nghiệm thu KC-13 (chủ repo: *"tiếp tục yêu cầu codex làm bạn kiểm tra"*). Ở 320/360/390 px (và mọi bề
+rộng < 1100 px, nơi `.kc-header` chuyển sang xếp dọc) hai nút *+ Thêm mục chi* và *Ghi khoản chi* nằm trong một khung hẹp, chữ gãy
+ba dòng, chữ *chi* tràn ra dưới nút cam (ảnh `../lean_wt/_claude_logs/KC-13/out/anh/dau-trang-320.png`, `dau-trang-390.png`). Bản
+thiết kế đặt một hàng hai nút dưới câu mô tả, mỗi nút chữ một dòng (`dau-thiet-ke-320.png`). Giả thuyết của Claude, chưa đo: một luật
+`.kc-row{align-items:start}` đứng sau đè `align-items:stretch` của `.kc-header`, nên `.kc-actions` co theo nội dung.
+
+**Acceptance.**
+
+- A1 — Dưới 1100 px: tiêu đề, câu mô tả, rồi một hàng hai nút chiếm trọn bề rộng khối đầu trang; chữ mỗi nút một dòng ở 320/360/390 px,
+  không chữ nào ra ngoài nút. Từ 1100 px giữ như hôm nay (hai nút bên phải tiêu đề).
+- A2 — Không đổi chữ, thứ tự, hành vi hay nút nào khác; trang không tràn ngang ở 320/390/1024/1440 (Claude đo bằng trình duyệt).
+- A3 — Test cũ xanh không đổi điều kiện; `fe-check`, `check-fe-rules`, gate xanh.
+
+**Phạm vi.** `fe/src/app/chu-quan/_components/khoan-chi.css`; `khoan-chi.tsx` chỉ dòng `<header className="kc-row kc-header">` nếu
+CSS thôi không đủ.
+
+**Nhận việc.** Claude Code, 2026-11-25. Thực hiện: Codex trong `../lean_wt/KC-18`, nhánh `codex/KC-18` từ `ea23436` cộng năm tệp KC-17
+chưa commit; duyệt: Claude. Phiếu: `../lean_wt/_claude_logs/KC-18/phieu.md`.
+
+**Kết quả 2026-11-30** (thực hiện: Codex, phiên `01a22bbf-7ad5-7a73-8a7a-b0cf5d31f4c0`; duyệt và tích hợp: Claude). Lượt giao 2026-11-25
+hỏng vì Codex hết hạn mức; giao lại 2026-11-30 trên cùng nền (năm tệp KC-17 vẫn khớp clone chính). Codex thêm một luật trong
+`khoan-chi.css`, chỉ dưới 1100 px và chỉ cho `.kc-header>.kc-actions`: khối rộng 100%, không xuống hàng, hai nút `flex:1 1 0`, chữ
+`nowrap`. Codex đo lại giả thuyết của Claude và bác: không luật `.kc-row` nào đè `align-items:stretch` của `.kc-header`; gốc lỗi là
+khối nút được xuống hàng và chữ nút được gãy dòng. Bằng chứng Claude tự lấy: trang thật (backend `kc13` 8093, FE worktree 3013,
+`../lean_wt/_claude_logs/KC-18/do.cjs`) — 320/360/390/1024/1099 px: đầu trang xếp dọc, khối nút bằng bề rộng đầu trang, hai nút cùng
+hàng, chữ một dòng, không tràn khỏi nút (320 px: 116×44 mỗi nút); 1100/1440 px: xếp ngang như cũ (125 và 108 px); trang không tràn
+ngang ở cả bảy bề rộng; 0 lỗi JS; ảnh `dau-320.png` khớp bản thiết kế. Clone chính sau khi chép tệp (nền khớp byte):
+`vitest src/app/chu-quan` 24 tệp, 436/436.
 
 <a id="kc-17"></a>
 ## KC-17 — FE: giữ số cũ khi đọc lại sổ lỗi, dọn hàm thừa, lịch sử sử dụng ở màn hẹp
