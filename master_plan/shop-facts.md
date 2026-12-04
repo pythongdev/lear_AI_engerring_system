@@ -1601,6 +1601,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-11-08 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-308): *"Duyệt và tích hợp T-308"* — xác nhận cách triển khai Codex viết cho lời 2026-11-06 *"chủ quán cũng cần nhận được đơn và có quyền điều hành"*: trên trang Vận hành chủ quán **duyệt hoặc từ chối** đơn *Chờ xác nhận*, ghi *đã ra bàn*, bấm **mở lại** nhận đơn; **trang Vận hành của chủ quán đang mở được tính là quán nhìn thấy đơn** (I-008). Huỷ đơn đã xác nhận, hoàn tiền, thu tiền vẫn chỉ ở quầy. Xem **ADR-097** *Sửa đổi* | §5.4 · §6 quy tắc 2 · 13 |
 | 2026-11-08 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-311): *"Sửa chỗ hiện lỗi"* và *"Nói rõ đơn chưa gửi"* — khách bấm gửi bị từ chối vì ngoài giờ thì thấy *"Đơn chưa được gửi. Quán mở cửa 6h–11h sáng"* ngay sát nút đặt. Giờ bán 06:00–11:00 không đổi. *Suy ra của Claude:* giữ nguyên câu *"Quán mở cửa 6h–11h sáng"* làm vế sau | §6 quy tắc 8 |
 | 2026-11-22 | Chủ repo trả lời trong hội thoại (T-363), phần lớn chọn trong câu hỏi có sẵn phương án: nguyên liệu ở Khoản chi và ở sổ nguyên liệu là **cùng một thứ**; trang Khoản chi **thay cả trang Kho lẫn trang Nguyên liệu**; ngày nhập **ghi riêng** trên khoản chi; số còn = **hiệu số máy tính**; máy **hiện ước tính còn dùng N ngày** (chỉ để xem); xoá nguyên liệu đã dùng = **ngừng dùng, giữ lịch sử**; thêm nguyên liệu kèm tiền **một lần bấm** (đóng U-120…U-125) | §8.10 · §8.4 |
+| 2026-12-01 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-389): trang Tổng quan tổng kết **Hôm nay · Tuần này · Tháng này** (so kỳ trước cùng độ dài); người làm đếm **ngày công**; máy **gợi ý lượng mua** (chủ quán quyết, số ngày muốn đủ chủ quán đặt); đề xuất cải thiện máy viết theo **luật cố định** chủ quán duyệt (mở U-127, U-128) | §8.6 · §8.4 |
 | 2026-12-03 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-394): chủ quán tick công **kèm giờ đến, không bắt buộc** (U-129); chủ quán **đánh giá từng người theo ngày · tuần · tháng, ba mức + nhận xét, chỉ chủ quán xem** (U-130); **ngày bắt đầu do chủ quán nhập, không lưu số điện thoại**; **sổ ghi chú riêng, chỉ chủ quán** | §8.7 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
@@ -1896,6 +1897,8 @@ nhập** để so — thứ ấy **chưa có lần nhập nào**, hoặc **lần
 *"Luôn nhắc POS kiểm tra"*). Sổ có **ngày dùng trước ngày nhập đầu tiên** mà đã có lần nhập: máy **so tỉ lệ như thường** (lời
 chọn *"Đã có lần nhập thì so tỉ lệ như thường"*, sau khi Claude chỉ ra ngày dùng sớm nằm mãi trong sổ nên *luôn nhắc* thành
 nhắc vĩnh viễn). *Cách đọc của phiên:* *chưa có lần nhập* gồm cả một thứ vừa thêm vào danh mục, chưa có dòng sổ nào.
+**Sửa 2026-12-01 (T-389, chủ repo):** máy được **gợi ý lượng mua** trên trang Tổng quan, chỉ để chủ quán quyết — lời
+và giới hạn ở §8.6 *Lượt 2026-12-01*.
 - **Không nói mảng này có vào bản chạy đầu tiên hay không.** Đó là câu của
   `docs/product/0-ba/ban-hang/07-pham-vi-mvp.md` §7, và câu ấy đã chốt riêng ngày 2026-09-02
   (U-030): **không** mảng quản trị nào phải chạy cùng bản bán hàng đầu tiên.
@@ -2088,6 +2091,27 @@ là cách đọc của phiên. **Hiệu suất nhân viên** — chủ quán b�
 người, theo ngày, máy **chỉ đếm số liệu đã có**, không chấm điểm, không xếp hạng — số ngày công (ô *có đi làm* §8.7),
 số đơn ghi lúc người ấy đứng quầy (§8.8), số lần đi giao, số lần huỷ · hoàn tiền người ấy bấm. **Cảnh báo sắp hết** là
 máy nhắc POS kiểm tra (§8.4 *Sửa 2026-10-14*), khi phần còn lại dưới tỉ lệ chủ quán đặt cho thứ ấy (đóng `U-087`).
+
+**Lượt 2026-12-01 — trang Tổng quan tổng kết theo kỳ** (chủ repo, T-389, chọn trong câu hỏi có sẵn phương án do
+Claude viết; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Lời mở, nói về bản mẫu
+`docs/product/4-fe/thiet_ke/chu_quan/tong_quan/tong-quan.html` (T-388): *"tôi muốn trang này hiên lên thông tin tổng hom
+nay bán dc bao nhiều , nguyên vậy liêu đã dùng còn thiếu những gì cần mua thêm những gì bao nhiêu người làm hiệu quả
+công việc đề xuất cải thiện tổng kết lại tất cả những gì xảy trong 1 ngày 1 tuần 1 tháng"*. Bốn lời chọn:
+
+1. **Kỳ:** *Hôm nay · Tuần này · Tháng này* — tuần từ thứ Hai tới hôm nay, tháng từ mùng 1 tới hôm nay; so với kỳ
+   trước **cùng độ dài**. Mở rộng vế *báo cáo theo ngày* của lượt T-182 ngay trên.
+2. **Người làm:** đếm **ngày công** (ô *có đi làm* §8.7), không giờ công; chấm công giữ nguyên.
+3. **Cần mua:** máy **gợi ý lượng mua** = mức dùng trung bình 7 ngày × số ngày muốn đủ − số còn, nhân giá mua gần
+   nhất; ghi rõ *gợi ý, chủ quán quyết*; **số ngày muốn đủ do chủ quán đặt**. Lời này **nới** vế *máy không kết luận
+   thiếu* của §8.4 (`U-045`) cho riêng lời gợi ý; máy vẫn không tự đặt hàng, không tự tắt món, không cất con số tính
+   ra (`quality/invariants.md` I-025 *Sửa 2026-12-01*).
+4. **Đề xuất cải thiện:** máy viết theo **luật cố định**, mỗi câu có điều kiện rõ và trỏ về con số làm căn cứ; **chủ
+   quán duyệt danh sách luật**. Vế *hiệu suất nhân viên chỉ đếm, không chấm điểm, không xếp hạng* (T-182) đứng nguyên.
+
+*Cách đọc của phiên, chưa phải lời* (**F-004**): ngày trong kỳ là **ngày bán** của
+`docs/product/1-system-design/02-thoi-gian-ngay-ban.md`; *mức dùng trung bình 7 ngày* là cùng phép của `U-123`. Còn hở:
+số ngày muốn đủ là một số cho cả quán hay từng thứ, mặc định bao nhiêu — **U-127**; danh sách luật đề xuất đầu tiên —
+**U-128** (`docs/product/99-unknowns.md`). Lộ trình dựng: `work/backlog_TQ.md`.
 
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 

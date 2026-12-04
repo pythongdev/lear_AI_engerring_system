@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-389 **Bản mẫu Tổng quan theo kỳ (T-388) chưa có lộ trình dựng thật qua database, backend và giao diện** — L1 (mở lane `TQ`, chỉ tài liệu và lời chủ repo vào owner), chủ repo yêu cầu 2026-12-01; Claude viết sổ `work/backlog_TQ.md`, hỏi chủ repo bốn câu · [chi tiết](#t-389); **xong 2026-12-01**: 13 bước, mở U-127, U-128
 - [x] T-388 **Bản mẫu Tổng quan chủ quán chỉ cho thấy lúc này của hôm nay; chủ repo muốn một trang tổng kết hôm nay, tuần, tháng: bán được bao nhiêu, nguyên liệu đã dùng và còn thiếu, cần mua gì bao nhiêu, bao nhiêu người làm, hiệu quả, đề xuất cải thiện** — L1 (chỉ bản HTML tĩnh, số minh hoạ; không đổi FE, hợp đồng hay luật nghiệp vụ), chủ repo yêu cầu 2026-12-01; Codex làm trong `../lean_wt/T-388`, Claude duyệt · [chi tiết](#t-388); **xong 2026-12-01**: bộ chọn kỳ và bảy khối tổng kết, gate xanh
 - [x] T-394 **Bản mẫu Nhân viên (T-393) chưa có lộ trình dựng thật qua database, backend và giao diện ở `fe/src/app/chu-quan/nhan-vien`** — L1 (mở lane `NV`, chỉ tài liệu và lời chủ repo vào owner), chủ repo yêu cầu 2026-12-03; Claude viết sổ `work/backlog_NV.md`, hỏi chủ repo bốn câu · [chi tiết](#t-394); **xong 2026-12-03**: 13 bước NV-01…NV-13, đóng U-129, U-130
 - [x] T-395 **Sổ mô tả của các lane đã xong hết task vẫn nằm lẫn với sổ đang chạy ở `work/`; năm file đã được chuyển tay vào `work/backlog_done/` nhưng mọi đường dẫn tới chúng chết** — L1 (chỉ chuyển file tài liệu và sửa đường dẫn, không đổi nội dung), chủ repo yêu cầu 2026-12-03 (*"những backlog nào đã làm xong hết task thì chuyển vào trong folder work/backlog_done"*) · [chi tiết](#t-395)
@@ -812,6 +813,20 @@ Acceptance:
 - A2 — `coThanhTabKhach("/ban/3")` là `true` (nút chat và nút sáng/tối nổi lên trên thanh); `/ban/3/theo-doi` và `/ban` vẫn `false`; `o-chat-khach.test.tsx` đổi ca `/ban/3` sang độ cao có thanh, thêm ca `/ban/3/theo-doi` giữ độ cao cũ.
 - A3 — `docs/product/4-fe/01-khung-fe.md` ghi quyết định mới, ngày và người quyết.
 - A4 — `./scripts/gate.sh` xanh.
+
+<a id="t-389"></a>
+### T-389 — Mở lane TQ: dựng trang Tổng quan theo kỳ từ database tới giao diện
+
+Chủ repo yêu cầu 2026-12-01: *"hãy lam backlog để chuyển file trên thành hệ thống trong fe làm db, be làm code"* (file trên là
+`tong-quan.html` sau T-388). Claude đối chiếu bản mẫu với migration, hợp đồng 0.82.0 và `fe/`, thấy bản mẫu va ba luật đã chốt
+(máy không kết luận thiếu — `U-045`; hiệu suất chỉ đếm — T-182; báo cáo theo ngày) và hai số không có nguồn (giờ công, hao hụt),
+nên hỏi chủ repo bốn câu có sẵn phương án; chủ repo chọn cả bốn phương án khuyến nghị. Lời vào `master_plan/shop-facts.md` §8.6
+*Lượt 2026-12-01*, §8.4, §7.1; I-025 *Sửa 2026-12-01*; mở U-127 (số ngày muốn đủ) và U-128 (danh sách luật đề xuất). Sổ
+`work/backlog_TQ.md` có bảng đối chiếu DB · API · FE và 13 bước TQ-01…TQ-13 kèm mức, người làm, phụ thuộc và Acceptance; dòng §2
+của `CLAUDE.md` trỏ tới sổ. Thực hiện: Claude, chưa duyệt độc lập.
+
+Acceptance: sổ có bảng đối chiếu mỗi khối bản mẫu → DB · API · FE → bước; mỗi bước có mức, ai, chờ gì, Acceptance; lời chủ repo
+có ngày và người ở owner; câu chưa có lời thành `U-XXX` đúng khuôn; `./scripts/gate.sh` xanh.
 
 <a id="t-388"></a>
 ### T-388 — Trang Tổng quan chủ quán tổng kết hôm nay, tuần, tháng
