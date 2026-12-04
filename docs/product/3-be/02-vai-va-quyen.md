@@ -279,3 +279,13 @@ chỉ tài khoản của phiên khách được đọc và ghi dữ liệu của
 | `yeuthich/tao_bo` | `khach` | ADR-145; YT-04 |
 | `yeuthich/sua_bo` | `khach` | ADR-145; YT-04 |
 | `yeuthich/xoa_bo` | `khach` | ADR-145; YT-04 |
+
+NV-05 (2026-12-04, phiếu Claude; ADR-150 điểm 5 · 9): mọi cửa chấm công chỉ chủ quán.
+Kiểm hình trước quyền và database; không phiên trả `unauthenticated`, người không phải chủ quán,
+kể cả đang đứng quầy, trả `owner_only`. Cửa đọc dùng `authz.Read` với `authz.NeedOwner`.
+
+| Cửa | Lớp | Nguồn |
+|---|---|---|
+| `GET /attendance-days` | `chu_quan` | NV-05; đọc khoảng ngày, gồm ô đã huỷ |
+| `chamcong/ghi` | `chu_quan` | NV-05; `POST /attendance-days`, người tick là người gọi |
+| `chamcong/huy` | `chu_quan` | NV-05; `POST /attendance-days/{attendance_day_id}/cancellation`, người huỷ là người gọi |

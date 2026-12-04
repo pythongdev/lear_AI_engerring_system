@@ -22,6 +22,7 @@ import (
 
 	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/baonghi"
+	"banhcuon/be/internal/chamcong"
 	"banhcuon/be/internal/combo"
 	"banhcuon/be/internal/danhmuc"
 	"banhcuon/be/internal/daotao"
@@ -496,6 +497,22 @@ var cacCaVet = []caVet{
 		id := c.id(t, "INSERT INTO shop.leave_notice(person_id,leave_date,submission_code) VALUES ($1,(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date + 30,$2) RETURNING id", c.chu, t.Name())
 		return dichVet{"leave_notice", id, c.chu, "acknowledged_at", nil, "mốc", func() {
 			status, body := c.goi(t, "POST", fmt.Sprintf("/leave-notices/%d/acknowledge", id), c.chu, nil)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	// Cửa huỷ ô công (NV-05, Claude thêm khi duyệt: TestI018_TapCuaSuaKhopTapCa đòi). Lý do vết là ghi chú huỷ;
+	// người làm riêng và ngày xa để không vướng ô sống hay báo nghỉ của ca khác.
+	{"chamcong/huy", func(t *testing.T, c canh) dichVet {
+		r := gin.New()
+		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+		chamcong.Routes(r, chamcong.NewService(c.pool))
+		srv := httptest.NewServer(r)
+		t.Cleanup(srv.Close)
+		c.srv = srv
+		worker := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, "INSERT INTO shop.attendance_day(worker_person_id,work_date) VALUES ($1,'2190-01-02') RETURNING id", worker)
+		return dichVet{"attendance_day", id, c.chu, "cancelled_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/attendance-days/%d/cancellation", id), c.chu, map[string]any{"cancel_note": "huỷ ô công kiểm vết"})
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},

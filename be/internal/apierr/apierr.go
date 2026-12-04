@@ -15,6 +15,10 @@ import (
 type Code string
 
 const (
+	CodeAttendanceDayAlreadyTicked     Code = "attendance_day_already_ticked"
+	CodeAttendanceDayOnLeave           Code = "attendance_day_on_leave"
+	CodeAttendanceDayNotLive           Code = "attendance_day_not_live"
+	CodeAttendanceDayNotFound          Code = "attendance_day_not_found"
 	CodeFavouriteLineNotFound          Code = "favourite_line_not_found"
 	CodeFavouriteSetNotFound           Code = "favourite_set_not_found"
 	CodeFavouriteLimitReached          Code = "favourite_limit_reached"
@@ -219,6 +223,10 @@ var statusOf = map[Code]int{
 	CodeAssignedTaskGuideFileMissing:   404,
 	CodeFileTooLarge:                   413,
 	CodeMenuItemImageMissing:           404,
+	CodeAttendanceDayAlreadyTicked:     409,
+	CodeAttendanceDayOnLeave:           409,
+	CodeAttendanceDayNotLive:           409,
+	CodeAttendanceDayNotFound:          404,
 	CodeTrainingRecordNotFound:         404,
 	CodeTrainingRecordHidden:           409,
 
@@ -344,6 +352,10 @@ var statusOf = map[Code]int{
 // internal, unreviewed hay chưa từng thấy — là lỗi hệ thống chung, không bao giờ là ghi thành công
 // (ADR-082 điểm 5.3).
 var constraintCodes = map[string]Code{
+	"attendance_day_on_leave_check":              CodeAttendanceDayOnLeave,
+	"attendance_day_one_live_per_worker_day_key": CodeAttendanceDayAlreadyTicked,
+	"attendance_day_worker_person_fkey":          CodePersonNotFound,
+
 	"customer_favourite_line_limit_check":      CodeFavouriteLimitReached,
 	"customer_favourite_set_limit_check":       CodeFavouriteLimitReached,
 	"leave_notice_not_past_check":              CodeLeaveDateInPast,

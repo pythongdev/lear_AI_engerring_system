@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.82.1
+  version: 0.83.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -16,6 +16,8 @@ security:
   - PersonIdentity: []
 # Nhóm trong Swagger UI = gói miền dưới be/internal/ đăng ký đường gọi ấy (chỉ để đọc, không phải luật).
 tags:
+  - name: chamcong
+    description: Đọc, tick và huỷ ô công, chỉ chủ quán (NV-05).
   - name: yeuthich
     description: Dòng tim và bộ món riêng của tài khoản khách (ADR-145; YT-04).
   - name: troly
@@ -1279,6 +1281,122 @@ paths:
               schema:
                 type: string
                 format: binary
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /attendance-days:
+    get:
+      operationId: listAttendanceDays
+      tags: [chamcong]
+      summary: Đọc ô công theo khoảng ngày, gồm ô đã huỷ.
+      description: >-
+        Lớp chu_quan. Kiểm hình trước quyền và database. From và to bắt buộc là ngày YYYY-MM-DD;
+        thiếu hoặc sai from trả invalid_request field=from; thiếu/sai to, to trước from hoặc khoảng
+        quá 62 ngày tính cả hai đầu trả field=to. Worker_person_id tuỳ chọn, có thì phải là số nguyên
+        dương, sai kể cả rỗng trả field=worker_person_id. Xếp work_date rồi attendance_day_id tăng dần;
+        gồm ô đã huỷ và ghi chú huỷ, rỗng trả []. Không phiên trả unauthenticated, không phải chủ quán trả owner_only.
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: worker_person_id
+          in: query
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceDays'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createAttendanceDay
+      tags: [chamcong]
+      summary: Tick một ô công, có thể kèm giờ đến.
+      description: >-
+        Lớp chu_quan. Kiểm hình trước quyền và database, theo thứ tự worker_person_id, work_date,
+        arrived_at; sai trả invalid_request với field tương ứng. Worker_person_id bắt buộc là số
+        nguyên dương; work_date bắt buộc là ngày YYYY-MM-DD. Arrived_at bỏ hoặc null là không giờ,
+        có thì phải là mốc RFC3339 có offset. Sau quyền, từ chối người được tick là chủ quán bằng
+        invalid_request field=worker_person_id; người không có trả person_not_found qua khoá ngoại.
+        Giờ đến phải thuộc work_date theo múi giờ quán và không sau đồng hồ quán, sai trả
+        invalid_request field=arrived_at. Không giới hạn work_date theo ngày hiện tại.
+        Ô sống trùng người/ngày trả attendance_day_already_ticked; ngày có báo nghỉ còn hiệu lực
+        trả attendance_day_on_leave. Người tick và lúc tạo do database cấp. Không phiên trả
+        unauthenticated, không phải chủ quán trả owner_only. Sửa giờ bằng huỷ rồi tick lại.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAttendanceDay'
+      responses:
+        '201':
+          description: Ô vừa tick.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceDay'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /attendance-days/{attendance_day_id}/cancellation:
+    post:
+      operationId: cancelAttendanceDay
+      tags: [chamcong]
+      summary: Huỷ ô công với ghi chú bắt buộc, giữ vết.
+      description: >-
+        Lớp chu_quan. Kiểm hình trước quyền và database. Attendance_day_id phải là số nguyên
+        dương, sai trả invalid_request field=attendance_day_id. Cancel_note bắt buộc là chuỗi,
+        cắt khoảng trắng và không rỗng, sai trả invalid_request field=cancel_note. Khoá dòng;
+        mã ô không có trả attendance_day_not_found, ô đã huỷ trả attendance_day_not_live.
+        Người huỷ là người gọi, lúc huỷ do database cấp, ghi chú dùng làm lý do trong vết sửa.
+        Không phiên trả unauthenticated, không phải chủ quán trả owner_only.
+      parameters:
+        - name: attendance_day_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelAttendanceDay'
+      responses:
+        '200':
+          description: Ô đã huỷ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceDay'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -6629,6 +6747,75 @@ components:
           format: int64
         hidden_by_name:
           type: [string, 'null']
+    AttendanceDay:
+      type: object
+      required: [attendance_day_id, worker_person_id, worker_name, work_date, arrived_at, person_id, person_name, created_at, cancelled_at, cancelled_by_person_id, cancelled_by_name, cancel_note]
+      properties:
+        attendance_day_id:
+          type: integer
+          format: int64
+          minimum: 1
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        worker_name:
+          type: string
+        work_date:
+          type: string
+          format: date
+        arrived_at:
+          type: [string, 'null']
+          format: date-time
+        person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        person_name:
+          type: string
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        cancelled_at:
+          type: [string, 'null']
+          format: date-time
+        cancelled_by_person_id:
+          type: [integer, 'null']
+          format: int64
+        cancelled_by_name:
+          type: [string, 'null']
+        cancel_note:
+          type: [string, 'null']
+    AttendanceDays:
+      type: object
+      required: [attendance_days]
+      properties:
+        attendance_days:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttendanceDay'
+    CreateAttendanceDay:
+      type: object
+      required: [worker_person_id, work_date]
+      properties:
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        work_date:
+          type: string
+          format: date
+        arrived_at:
+          type: [string, 'null']
+          format: date-time
+          description: Bỏ hoặc null là không giờ; có thì thuộc work_date theo múi giờ quán và không sau đồng hồ quán.
+    CancelAttendanceDay:
+      type: object
+      required: [cancel_note]
+      properties:
+        cancel_note:
+          type: string
+          minLength: 1
+          description: Cắt khoảng trắng và không rỗng.
     TrainingRecord:
       type: object
       required: [training_record_id, trainee_person_id, trainee_name, remark, rating, person_id, person_name, created_at, hidden_at, hidden_by_person_id, hidden_by_name]
@@ -9053,6 +9240,10 @@ components:
         - assigned_task_guide_not_text
         - assigned_task_guide_file_missing
         - file_too_large
+        - attendance_day_already_ticked
+        - attendance_day_on_leave
+        - attendance_day_not_live
+        - attendance_day_not_found
         - training_record_not_found
         - training_record_hidden
         - assigned_task_not_found
@@ -9202,6 +9393,10 @@ components:
         assigned_task_guide_not_text: 409
         assigned_task_guide_file_missing: 404
         file_too_large: 413
+        attendance_day_already_ticked: 409
+        attendance_day_on_leave: 409
+        attendance_day_not_live: 409
+        attendance_day_not_found: 404
         training_record_not_found: 404
         training_record_hidden: 409
         assigned_task_not_found: 404
@@ -9951,7 +10146,7 @@ x-constraint-errors:
   model_call_settle_once_check: internal
   model_call_month_budget_check: internal
   model_call_day_budget_check: internal
-  attendance_day_on_leave_check: unreviewed
+  attendance_day_on_leave_check: attendance_day_on_leave
   # YT-04: id/chủ/cha/bộ do cửa cấp; hình và lựa chọn qua gia.Tinh; lượng 1–99.
   # Tên/kind kiểm ở cửa, mốc gỡ chỉ ghi một lần dưới khoá khách; các tên này là internal.
   customer_favourite_line_account_fkey: internal
@@ -10051,16 +10246,19 @@ x-constraint-errors:
   assigned_task_mark_pkey: internal
   assigned_task_person_fkey: internal
   assigned_task_pkey: internal
-  attendance_day_cancel_note_only_when_cancelled_check: unreviewed
-  attendance_day_cancel_note_required_check: unreviewed
-  attendance_day_cancelled_by_owner_check: unreviewed
-  attendance_day_cancelled_after_created_check: unreviewed
-  attendance_day_cancelled_by_iff_cancelled_check: unreviewed
-  attendance_day_cancelled_by_person_fkey: unreviewed
-  attendance_day_one_live_per_worker_day_key: unreviewed
-  attendance_day_person_fkey: unreviewed
+  # NV-05 (2026-12-04, phiếu Claude): các dòng internal đã xét. Handler buộc ghi chú không trắng;
+  # cửa huỷ ghi đủ ba dấu và dùng người đã qua NeedOwner; actor của lần tick cũng đã kiểm quyền.
+  # Mốc tạo/huỷ do database cấp, id tự sinh; client không ghi trực tiếp các trường này.
+  attendance_day_cancel_note_only_when_cancelled_check: internal
+  attendance_day_cancel_note_required_check: internal
+  attendance_day_cancelled_by_owner_check: internal
+  attendance_day_cancelled_after_created_check: internal
+  attendance_day_cancelled_by_iff_cancelled_check: internal
+  attendance_day_cancelled_by_person_fkey: internal
+  attendance_day_one_live_per_worker_day_key: attendance_day_already_ticked
+  attendance_day_person_fkey: internal
   attendance_day_pkey: internal
-  attendance_day_worker_person_fkey: unreviewed
+  attendance_day_worker_person_fkey: person_not_found
   bill_amounts_not_negative_check: internal
   bill_debtor_iff_debt_check: debtor_name_mismatch
   bill_debtor_name_not_blank_check: internal

@@ -386,3 +386,14 @@ sql:
         package: sqlcgen
         out: internal/yeuthich/internal/sqlcgen
         sql_package: pgx/v5
+  - engine: postgresql
+    schema: ../db/migrations
+    queries:
+      - internal/chamcong/sql
+      - internal/chamcong/sql/ghi
+      - internal/chamcong/sql/huy
+    gen:
+      go:
+        package: sqlcgen
+        out: internal/chamcong/internal/sqlcgen
+        sql_package: pgx/v5

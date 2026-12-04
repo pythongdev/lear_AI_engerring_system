@@ -9162,3 +9162,9 @@ lý do. Đánh giá một-mỗi-kỳ nghĩa là đổi ý thì sửa, lịch s�
 
 **Applies to:** `NV-01`…`NV-13` · ADR-072 · ADR-073 · ADR-105 · ADR-149 · QD-03 · QD-30 · QD-50 · QD-52 · `master_plan/shop-facts.md`
 §8.7.
+
+**Sửa đổi 2026-12-04** (Claude Code, `NV-05`; thiết kế hợp đồng, không phải lời chủ quán — không đổi quyết định): làm rõ điểm 5.
+Huỷ một ô công không có ⇒ `attendance_day_not_found` (404), cùng khuôn `*_not_found` của các cửa khác; mã thứ năm ngoài bốn mã
+ở *Consequences*. Người được tick là chủ quán ⇒ `invalid_request`, `field = worker_person_id`. Đọc xếp theo `work_date` rồi id,
+gồm cả ô đã huỷ (FE cần dấu huỷ để hiện). Tick cho `work_date` sau hôm nay của quán **chưa quyết** — cửa để database xét như
+hiện có, test không chạm.
