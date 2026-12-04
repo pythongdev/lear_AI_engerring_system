@@ -89,6 +89,7 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-038` | khoá ngoại vượt ranh giới → `I-038/1` · người gửi trùng người nhận → `I-038/2` · quyền sửa/xoá tin → `I-038/3` · nội dung/nhãn sai miền → `I-038/4`; sửa tay có vết dùng `I-018/1` |
 | `I-039` | ngày vừa có ô vừa báo nghỉ → `I-039/1` · FK ngoài người → `I-039/2` · quyền sửa/xoá vượt giới hạn → `I-039/3` · người ghi dấu sai quyền → `I-039/4`; sửa có vết dùng `I-018/1` |
 | `I-040` | tổng tháng vượt trần → `I-040/1` · FK → `I-040/2` · quyền ghi/xoá vượt giới hạn → `I-040/3` · chốt trước giữ chỗ hoặc thiếu chi phí → `I-040/4`; sửa có vết dùng `I-018/1` |
+| `I-046` | cờ mục, cờ khoản con và nối → `I-046/1` · một thứ nối nhiều khoản con → `I-046/2` · lệch tên → `I-046/3` · lệch trạng thái ngừng → `I-046/4` · ghi mới hoặc sửa/dời con số sau ngừng → `I-046/5`; sửa có vết dùng `I-018/1` |
 
 Vế mà pha 1 đã nói thẳng là **không có tập** (`I-022` vế ngược, `I-023` vế *không đoán được*, hai vế
 của `I-024`) không có dòng nào ở đây: chúng là kịch bản của `quality/invariants.md`, không phải phép
@@ -124,6 +125,14 @@ phần chốt sai mốc/thiếu chi phí. Mỗi câu có file lỗi cùng số, 
 tập khai. Test I-040 giữ trần ngày, biên tháng, dấu một lần và miền cột;
 không lần gọi nào thiếu giữ chỗ, tính giữ chỗ theo bảng giá cấu hình và chốt
 bằng giữ chỗ khi không biết mức dùng thuộc tầng 3, backend CHAT-03.
+
+I-046 (KC-19, 2026-11-30): năm câu trong db/reconcile/i046.sql đọc cờ và nối
+của khoản con với mục chi, số khoản con nối một thứ, tên, trạng thái ngừng và
+con số ghi mới hoặc sửa/dời sau mốc ngừng. Câu cuối đọc `created_at` của con số
+và hai ảnh `supply_item_id` trong `record_revision` khi có lần sửa; thứ đã mở
+lại mất mốc ngừng cũ nên không còn đối chiếu được lần ngừng ấy. Mỗi câu có
+file lỗi cùng số, tập kêu phải đúng tập khai. Test
+`db/tests/kc02_supply_expense_link.sql` kiểm ràng buộc và trigger ở cửa ghi.
 
 ---
 
@@ -222,7 +231,6 @@ của mệnh đề ấy trong cùng thay đổi.
 | `I-043` | chưa có lát | (D) server không cất gói gửi model hay kết quả công cụ, sổ gọi model không có người/phiên (ADR-139 điểm 2 · 5 · 7(a) · 9) — không có dữ liệu để đối chiếu danh sách theo quyền lúc chạy hoặc tên/id lọt ra; giữ ở tầng 3 bằng `TestI043_DanhSachCongCuTheoLop`, `TestI043_CongCuKiemLaiQuyenLucChay`, `TestI043_ChieuTongQuanBoNguoi` trong `be/internal/troly/` | không ai — tầng 3, test backend; khuôn trạng thái chưa có chỗ cho (D), xem `work/findings.md` F-077 |
 | `I-044` | chưa có lát | (D) server không cất lượt chat hay đề xuất (ADR-139 điểm 2; ADR-140 điểm 2), sổ gọi model không có người/phiên (ADR-139 điểm 5) — không thể gắn lần đổi bảng nghiệp vụ với một lượt chat; việc công cụ chỉ dựng đề xuất rồi người bấm gọi cửa màn tay là hành vi (ADR-140 điểm 1 · 2 · 8); giữ ở tầng 3 bằng `TestI044_CongCuGhiChiDungDeXuatVaDungLuot`, `TestI044_DuongHoiGiaoViecKhongGhiKhongLo`, `TestI044_DuongHoiDaoTaoKhongGhiKhongLo`, `TestI044_DuongHoiNguyenLieuKhongGhiKhongLo` trong `be/internal/troly/` | không ai — tầng 3, test backend; khuôn trạng thái chưa có chỗ cho (D), xem `work/findings.md` F-077 |
 | `I-045` | chưa có lát | (D) phần dữ liệu (không cột giá, không trỏ chéo khách, gỡ một lần) đã chặn ở tầng 1 bằng `db/tests/yt03_customer_favourite.sql`; phần còn lại là ai được đọc, sửa — hành vi của cửa theo phiên, không để lại dấu trong bảng để đối chiếu (ADR-145 điểm 1 · 3 · 4); giữ ở tầng 3 bằng `TestI045_*` trong `be/internal/yeuthich/` | không ai — tầng 3, test backend; khuôn trạng thái chưa có chỗ cho (D), xem `work/findings.md` F-077 |
-| `I-046` | chưa có lát | toàn bộ bốn vế đã chặn ở tầng 1 bằng ràng buộc và trigger kiểm hoãn của `20261122120000_gop_kho_khoan_chi`, chứng minh bằng `db/tests/kc02_supply_expense_link.sql`; câu đối chiếu trên dữ liệu (tên lệch, trạng thái lệch, thứ nối hai lần) chưa viết | Claude — viết câu đối chiếu và lỗi cài của `I-046` trước nghiệm thu `KC-13` |
 
 T-263 (2026-10-27) đã có đủ bốn câu cho I-035 theo phiếu lược đồ. Hai dòng trên thêm 2026-11-05 (Claude, CHAT-03).
 

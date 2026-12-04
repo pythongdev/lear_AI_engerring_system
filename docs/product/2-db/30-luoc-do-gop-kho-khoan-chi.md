@@ -44,7 +44,8 @@ dịch đổi tên chen nhau không lọt. Trigger khoá sổ lượng khoá c�
 
 `I-025` đọc lược đồ: danh sách cột `supply_item` thêm đúng hai cột dấu ngừng (ADR-147 sửa ADR-071 điểm 4); khoá ngoại
 `expense_item_supply_item_fkey` và hai hàm kiểm cặp/khoá sổ là danh sách cho phép, không mở đường ghi lượng từ bán hàng.
-Mệnh đề mới của lát là `I-046` (`quality/invariants.md`), dòng của nó ở
+Mệnh đề mới của lát là `I-046` (`quality/invariants.md`); năm câu đọc dữ liệu ở
+`db/reconcile/i046.sql`, ánh xạ tập ở
 [`09-doi-chieu-bat-bien.md`](09-doi-chieu-bat-bien.md).
 
 ## 5. Đường lùi

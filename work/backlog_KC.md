@@ -126,6 +126,7 @@ cần chúng; Claude bỏ bước không cần, cập nhật phụ thuộc rồi
 | [KC-16](#kc-16) | FE: việc của trang Kho/Nguyên liệu trên trang Khoản chi — ghi/sửa lượng có lý do, đơn vị lần đầu, tỉ lệ nhắc, xếp mục thứ *Chưa xếp mục*, dùng lại thứ đã ngừng — **tách từ KC-11 2026-11-23** | L2 | Claude test trước, Codex làm | KC-11 | — |
 | [KC-17](#kc-17) | FE: bảng nguyên liệu giữ số cũ khi đọc lại lỗi; bỏ hàm hết người dùng sau KC-14; lịch sử sử dụng không bẻ chữ ở 320 px — **mở 2026-11-24 từ phần còn mở của KC-14** | L1 | Codex làm, Claude duyệt | KC-14 | — |
 | [KC-18](#kc-18) | FE: hai nút đầu trang không bị bóp ở màn < 1100 px — **mở 2026-11-25 từ nghiệm thu KC-13** | L1 | Codex làm, Claude duyệt | KC-13 | — |
+| [KC-19](#kc-19) | DB: câu đối chiếu dữ liệu của I-046 và lỗi cài — **mở 2026-11-30 từ *Còn nợ* của KC-13** | L2 | Claude viết lỗi cài trước, Codex làm, Claude chạy `db-check` | KC-02, KC-13 | — |
 | [KC-14](#kc-14) | FE: gỡ trang Kho và Nguyên liệu khỏi menu, đường cũ chuyển về Khoản chi | L1 | Codex làm, Claude duyệt | KC-11, KC-15, KC-16 | — |
 | [KC-13](#kc-13) | Nghiệm thu trang thật với API/database, đối chiếu hình và hồi quy tiền/lượng | L2 | Codex viết kịch bản, Claude chạy và duyệt | KC-09…KC-11, KC-14…KC-17 | — |
 
@@ -764,6 +765,52 @@ từ 204 lên 562 px ở 320 px vì `min-width` của bảng sổ lồng trong �
 sổ tự cuộn trong ngăn (đo lại 204/204). Bằng chứng: `./scripts/gate.sh` ở worktree và ở clone chính PASS; `vitest src/app/chu-quan`
 431/431; 320/390/1440 px không tràn, hộp *Ghi lượng* vừa màn, 0 lỗi JS, 0 lời gọi ghi. Ảnh: `../lean_wt/_claude_logs/KC-16/anh/`.
 Thấy khi xem, ngoài KC-16: ở 320 px khối *Lịch sử sử dụng nguyên liệu* (KC-15) bẻ từng chữ cái tên rất dài vì cột hai quá hẹp.
+
+<a id="kc-19"></a>
+## KC-19 — DB: câu đối chiếu dữ liệu của I-046
+
+**Vì sao.** Mở 2026-11-30 từ *Còn nợ* của KC-13 (chủ repo: *"tiếp tục yêu cầu codex làm bạn kiểm tra"*). I-046
+(`quality/invariants.md`) đã chặn bốn vế ở tầng 1 (`20261122120000_gop_kho_khoan_chi`, `db/tests/kc02_supply_expense_link.sql`), nhưng
+dòng §2.1 của `docs/product/2-db/09-doi-chieu-bat-bien.md` vẫn *chưa có lát*: chưa có câu nào soi dữ liệu thật sau khi đóng quán, nên một
+lệnh tắt trigger hay sửa thẳng làm lệch hai bên sẽ không ai báo.
+
+**Thiết kế (Claude, 2026-11-30).** Năm tập phải rỗng, mỗi tập một câu trong `db/reconcile/i046.sql`:
+
+- `I-046/1` — khoản con lệch cờ: `expense_item.tracks_supply` khác cờ của mục, hoặc khác `(supply_item_id IS NOT NULL)`.
+- `I-046/2` — một thứ của sổ đứng dưới hơn một khoản con.
+- `I-046/3` — cặp nối lệch tên (`expense_item.name` ≠ `supply_item.name`).
+- `I-046/4` — cặp nối lệch trạng thái ngừng (một bên có `deleted_at`, bên kia không).
+- `I-046/5` — thứ **đang** ngừng có con số ghi sau mốc ngừng (`supply_day_entry.created_at > supply_item.deleted_at`) hoặc con số bị
+  sửa/dời vào sau mốc ngừng (`record_revision` của `supply_day_entry` có `revised_at > deleted_at`). Giới hạn đã biết: thứ đã mở lại
+  thì mốc ngừng cũ mất, câu không thấy con số ghi trong khoảng ngừng trước đó.
+
+**Acceptance.**
+
+- A1 — Năm lỗi cài của Claude `db/reconcile/proof/i046_1.sql` … `i046_5.sql` (viết trước, không sửa điều kiện) mỗi tệp làm kêu **đúng**
+  tập ở dòng `-- kêu:`; ngày mẫu không câu nào kêu.
+- A2 — `db/reconcile/i046.sql` mở bằng `-- @@ I-046/n — <tập>` như các tệp khác, chỉ đọc.
+- A3 — `09-doi-chieu-bat-bien.md`: thêm dòng `I-046` vào bảng tập → câu và một đoạn ngắn cùng khuôn I-039/I-040 (nêu giới hạn của
+  `/5`); gỡ dòng *chưa có lát* của `I-046` ở §2.1. Chỗ khác còn nói câu đối chiếu I-046 *chưa viết* (`grep -rn "I-046" docs/`) đổi theo.
+- A4 — Claude chạy `./scripts/db-check.sh` xanh (bộ chứng minh nêu đủ năm tệp `i046_*`), `./scripts/reconcile.sh --codes` không còn
+  `NOTE I-046 chưa có lát`, gate xanh.
+
+**Phạm vi.** `db/reconcile/i046.sql`, `db/reconcile/proof/i046_*.sql` (Claude), `docs/product/2-db/09-doi-chieu-bat-bien.md`,
+`docs/product/2-db/30-luoc-do-gop-kho-khoan-chi.md`, `work/backlog.md`, `work/backlog_KC.md` (Claude).
+
+**Nhận việc.** Claude Code, 2026-11-30. Thực hiện: Codex trong `../lean_wt/KC-19`, nhánh `codex/KC-19` từ `6a5641a`; duyệt và
+`db-check`: Claude. Phiếu: `../lean_wt/_claude_logs/KC-19/phieu.md`.
+
+**Kết quả 2026-11-30** (lỗi cài: Claude; câu và tài liệu: Codex, phiên `01a22bed-298a-7783-b920-4f02b9875701`, dừng trước báo cáo; chạy,
+sửa và tích hợp: Claude). Codex viết `db/reconcile/i046.sql` năm câu đúng thiết kế (`/1` còn bắt khoản con trỏ tới thứ không có trong
+sổ; `/5` đọc cả `before_image` lẫn `after_image` của `supply_item_id` trong `record_revision`), thêm dòng `I-046` vào bảng tập → câu, một
+đoạn cùng khuôn I-040 nêu giới hạn của `/5`, gỡ dòng §2.1, sửa §4 của `30-luoc-do-gop-kho-khoan-chi.md`. Claude đọc tay năm câu với năm
+lỗi cài trước khi chạy. Lượt `db-check` đầu đỏ `kêu i046_1 — chỉ 0/168 câu chạy`: lỗi ở **lỗi cài của Claude** (`ALTER TABLE` khi còn sự
+kiện trigger hoãn của lệnh INSERT — `cannot ALTER TABLE "expense_item" because it has pending trigger events`), sửa bằng
+`SET CONSTRAINTS ALL IMMEDIATE` trước `ALTER`, không đổi điều kiện kêu. Bằng chứng: `db-check` trong worktree thoát 0 (367 giây) —
+`PASS kêu i046_1 — I-046/1` … `PASS kêu i046_5 — I-046/5`, `PASS ngày bán mẫu đúng — 168 câu chạy, mọi tập rỗng`, `PASS mọi câu có lỗi
+cài nhắm vào nó — comm -3 rỗng (168 câu, 171 file lỗi)`; clone chính `reconcile.sh --codes`: `39 mã có câu + 0 mã chưa có lát + 5 mã hành
+vi = 44 mã`. Ba chỗ sửa ở `09-doi-chieu-bat-bien.md` áp tay ở clone chính vì §2.1 ở đó có thay đổi chưa commit của T-380; so với bản
+worktree chỉ khác phần của T-380.
 
 <a id="kc-18"></a>
 ## KC-18 — FE: hai nút đầu trang không bị bóp ở màn hẹp
