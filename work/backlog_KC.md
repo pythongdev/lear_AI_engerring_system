@@ -124,8 +124,9 @@ cần chúng; Claude bỏ bước không cần, cập nhật phụ thuộc rồi
 | ~~[KC-12](#kc-12)~~ | ~~FE: hiện ước tính còn dùng~~ — **gộp vào KC-11 2026-11-23**: backend đã trả `usage_estimate` (KC-07), cột ước tính là một cột của bảng KC-11 | — | — | — | — |
 | [KC-15](#kc-15) | FE: lịch sử sử dụng và lịch sử mua hàng của cả mục, cạnh nhau, Hiện/Ẩn độc lập — **tách từ KC-11 2026-11-23** | L2 | Claude test trước, Codex làm | KC-11 | — |
 | [KC-16](#kc-16) | FE: việc của trang Kho/Nguyên liệu trên trang Khoản chi — ghi/sửa lượng có lý do, đơn vị lần đầu, tỉ lệ nhắc, xếp mục thứ *Chưa xếp mục*, dùng lại thứ đã ngừng — **tách từ KC-11 2026-11-23** | L2 | Claude test trước, Codex làm | KC-11 | — |
+| [KC-17](#kc-17) | FE: bảng nguyên liệu giữ số cũ khi đọc lại lỗi; bỏ hàm hết người dùng sau KC-14; lịch sử sử dụng không bẻ chữ ở 320 px — **mở 2026-11-24 từ phần còn mở của KC-14** | L1 | Codex làm, Claude duyệt | KC-14 | — |
 | [KC-14](#kc-14) | FE: gỡ trang Kho và Nguyên liệu khỏi menu, đường cũ chuyển về Khoản chi | L1 | Codex làm, Claude duyệt | KC-11, KC-15, KC-16 | — |
-| [KC-13](#kc-13) | Nghiệm thu trang thật với API/database, đối chiếu hình và hồi quy tiền/lượng | L2 | Codex viết kịch bản, Claude chạy và duyệt | KC-09…KC-11, KC-14…KC-16 | — |
+| [KC-13](#kc-13) | Nghiệm thu trang thật với API/database, đối chiếu hình và hồi quy tiền/lượng | L2 | Codex viết kịch bản, Claude chạy và duyệt | KC-09…KC-11, KC-14…KC-17 | — |
 
 KC-01 là L3 vì gộp hai danh mục đã có dữ liệu và đổi luật xoá: Claude duyệt thiết kế trước code, có thể chia KC-02 thành
 lát nhỏ hơn. Mã KC-14 đứng trước KC-13 trong thứ tự làm; số chỉ là mã, không phải thứ tự.
@@ -717,6 +718,41 @@ từ 204 lên 562 px ở 320 px vì `min-width` của bảng sổ lồng trong �
 sổ tự cuộn trong ngăn (đo lại 204/204). Bằng chứng: `./scripts/gate.sh` ở worktree và ở clone chính PASS; `vitest src/app/chu-quan`
 431/431; 320/390/1440 px không tràn, hộp *Ghi lượng* vừa màn, 0 lỗi JS, 0 lời gọi ghi. Ảnh: `../lean_wt/_claude_logs/KC-16/anh/`.
 Thấy khi xem, ngoài KC-16: ở 320 px khối *Lịch sử sử dụng nguyên liệu* (KC-15) bẻ từng chữ cái tên rất dài vì cột hai quá hẹp.
+
+<a id="kc-17"></a>
+## KC-17 — FE: giữ số cũ khi đọc lại sổ lỗi, dọn hàm thừa, lịch sử sử dụng ở màn hẹp
+
+**Vì sao.** Mở 2026-11-24 từ mục *Còn mở* của KC-14 (Claude Code; chủ repo: *"tiếp tục yêu cầu codex làm bạn kiểm tra"*). Trang Kho cũ
+giữ số đã đọc kèm cảnh báo và mốc giờ khi lần đọc lại lỗi; bảng nguyên liệu của Khoản chi (KC-11) lại thay mọi số bằng `—` — hai ca test
+Kho chưa có ca thay. Sau KC-14, `useKho` · `oLoiKho` · `useThemNguyenLieu` không còn ai gọi. Ở 320 px, khối *Lịch sử sử dụng nguyên liệu*
+(KC-15) bẻ từng chữ cái tên dài vì cột hai quá hẹp (thấy khi duyệt KC-16).
+
+**Acceptance.**
+
+- A1 — `GET /supply-items` lỗi **khi đã có bản đọc trước**: bảng nguyên liệu và ngăn chi tiết giữ số của bản ấy, câu `role="alert"` nói
+  chưa đọc được và *đang hiện bản đọc trước, lúc HH:MM:SS* (cùng khuôn `TrangThai` của trang). Lỗi **lần đầu** (chưa có bản nào) giữ nguyên
+  hành vi KC-11: cột lượng `—`, không số mẫu. Không đổi lời gọi, không tự gửi lại.
+- A2 — Bỏ `useKho`, `oLoiKho` (`du-lieu-kho.ts`) và `useThemNguyenLieu` (`du-lieu-nguyen-lieu.ts`) cùng import thừa; `grep` không còn tên ấy.
+- A3 — Ở 320 px, mỗi tên trong ô *Đã dùng trong ngày* của bảng lịch sử sử dụng xuống dòng theo từ, không có dòng một chữ cái; trang không
+  tràn ngang (Claude đo bằng trình duyệt).
+- A4 — Test mới `kc17.test.tsx` cho A1 (đọc lại lỗi giữ số và mốc; lỗi lần đầu vẫn `—`); test cũ xanh không đổi điều kiện; `fe-check`,
+  `check-fe-rules`, gate xanh.
+
+**Phạm vi.** `fe/src/app/chu-quan/_components/khoan-chi.tsx`, `khoan-chi.css`, `du-lieu-kho.ts`, `du-lieu-nguyen-lieu.ts`,
+`fe/src/app/chu-quan/khoan-chi/` (chỉ thêm `kc17.test.tsx`).
+
+**Nhận việc.** Claude Code, 2026-11-24. Thực hiện: Codex trong `../lean_wt/KC-17`, nhánh `codex/KC-17` từ `6b4ab83`; duyệt: Claude.
+Phiếu: `../lean_wt/_claude_logs/KC-17/phieu.md`.
+
+**Kết quả 2026-11-24** (thực hiện: Codex, duyệt và tích hợp: Claude). Codex: `BangNguyenLieu` và hai nhóm cấp trang dùng `query.data`
+mỗi khi có (bỏ biến `readable`), câu alert *Đang hiện bản đọc trước, lúc …* khi đọc lại lỗi, giữ câu KC-11 khi lỗi lần đầu; bỏ
+`useKho` · `oLoiKho` · `useThemNguyenLieu`; `kc17.test.tsx` hai ca (ép đọc lại bằng một lần *Ghi lượng* thành công rồi `GET /supply-items`
+trả 500). Codex chỉ ra phép `grep` của phiếu sai (`oLoiKho` khớp `oLoiKhoanChi`) — đo lại bằng ranh giới từ: rỗng. Claude sửa thêm hai chỗ:
+CSS chọn bảng bằng tiền tố `aria-label` → lớp `kc-usage-table`; đo ở 320 px thấy ô tên vẫn 52 px (tên 42 ký tự vỡ 12–13 dòng) vì năm lớp
+đệm lồng nhau — thêm luật ≤ 520 px bớt đệm `.kc-category-histories` · `.kc-history-body` · ô bảng lịch sử: ô tên 105 px, 5 dòng ngắt theo
+từ; 390 px 175 px. Bằng chứng: worktree — `vitest src/app/chu-quan` 431/431, lint sạch, gate PASS, `git diff --check` sạch; clone chính
+sau `git apply` — gate PASS, `vitest src/app/chu-quan` 432/432; trang thật (FE worktree 3001, `/api` mẫu, ghi bị chặn) 320/390 px không
+tràn, 0 lỗi JS. Ảnh: `../lean_wt/_claude_logs/KC-17/anh/`.
 
 ## Câu hỏi mở — đã có lời 2026-11-22
 

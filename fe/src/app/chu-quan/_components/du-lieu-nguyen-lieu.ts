@@ -48,10 +48,6 @@ function useGhi<B, R>(gui: (body: B) => Promise<ApiResult<R>>) {
     }
   } });
 }
-export function useThemNguyenLieu() {
-  const api = useApi();
-  return useGhi((body: KieuNguyenLieu["CreateSupplyItem"]) => call(api.POST("/supply-items", { body })));
-}
 export function useDatDonVi(supply_item_id: number) {
   const api = useApi();
   return useGhi((body: KieuNguyenLieu["SetSupplyItemPurchaseUnit"]) => call(api.PUT("/supply-items/{supply_item_id}/purchase-unit", { params: { path: { supply_item_id } }, body })));

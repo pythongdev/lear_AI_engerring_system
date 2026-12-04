@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
@@ -10,14 +10,6 @@ export type DatTiLeKho = components["schemas"]["SetSupplyItemReminderRatio"];
 export const khongConNguyenLieu = (f: ApiFailure) => f.kind === "rejected" && f.code === "supply_item_not_found";
 const daNgungNguyenLieu = (f: ApiFailure) => f.kind === "rejected" && f.code === "supply_item_stopped";
 
-export function useKho() {
-  const api = useApi();
-  return useQuery({ queryKey: ["supply-stock"], queryFn: async () => {
-    const r = await call(api.GET("/supply-stock"));
-    if (!r.ok) throw r.failure;
-    return r.data;
-  } });
-}
 export function useDatTiLeKho(supply_item_id: number) {
   const api = useApi();
   const qc = useQueryClient();
@@ -44,7 +36,4 @@ export function loiKho(f: ApiFailure) {
     case "owner_only": return "Chỉ chủ quán được thực hiện thao tác này.";
     default: return "Không lưu được. Mã: " + f.code;
   }
-}
-export function oLoiKho(f: ApiFailure) {
-  return f.kind === "rejected" && !khongConNguyenLieu(f) ? f.field : undefined;
 }
