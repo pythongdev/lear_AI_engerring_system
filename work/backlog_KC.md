@@ -609,7 +609,52 @@ Lượt này kiểm tích hợp, không dùng làm nơi sửa cùng lúc DB/BE/F
 `work/backlog_KC.md`, `work/backlog.md`, `docs/product/4-fe/01-khung-fe.md` (Claude ghi kết quả/owner).
 Đọc và chạy các script kiểm hiện có; không sửa migration/backend trong bước nghiệm thu.
 
-**Nhận việc.**
+**Nhận việc.** Claude Code, 2026-11-25 (chủ repo: *"yêu cầu codex làm bạn kiểm tra"*). Thực hiện: Codex viết kịch bản trong
+`../lean_wt/KC-13`, nhánh `codex/KC-13` từ `8b34435` cộng năm tệp KC-17 chưa commit (chép nguyên từ clone chính, không commit nào
+sau `6b4ab83` đụng tới chúng); Claude chạy và duyệt. Phiếu: `../lean_wt/_claude_logs/KC-13/phieu.md`.
+
+Cách Claude chốt cho lượt này (suy ra, chưa hỏi lại): *môi trường thử riêng* là một dự án compose riêng (`-p kc13`, database cổng
+5443, backend 8093, FE 3013 từ worktree), dựng từ migration + `seed` + `seed-thu`, nên danh mục giống danh mục quán ở database làm
+việc mà không chạm vào nó; dữ liệu ca khó (A2) ghi qua cửa API thật, chỉ dùng SQL cho trạng thái API không tạo được và nói rõ
+từng chỗ. Kịch bản nằm ngoài repo (`../lean_wt/_claude_logs/KC-13/kich-ban/`, không phải tài liệu nghi thức); trong repo chỉ có
+thể thêm test FE dưới `fe/src/app/chu-quan/khoan-chi/`. Dọn môi trường thử là lệnh xoá ⇒ chủ repo tự chạy.
+
+**Bàn giao 2026-11-25, giữa chừng** (thực hiện: Codex, duyệt: Claude). Codex viết `dung.sh` · `nap.cjs` · `kiem-api.cjs` ·
+`kiem-trang.cjs` · `chay.sh` · `ca.md` trong `kc13-kich-ban/` của worktree rồi hết hạn mức trước báo cáo (phiên
+`01a20fd6-d587-7a83-a42c-8efc76b57a13`). Claude duyệt thẳng trên tệp: đủ ca (a)–(h), hai ca dùng SQL có lý do (ngày nhập NULL của dữ
+liệu cũ; ngày đã ký trong quá khứ vì cửa khai xấp chỉ nhận ngày bán hiện tại); `bash -n`/`node --check` sạch; `DB_PORT=5433 bash dung.sh`
+⇒ `FAIL cổng database phải là 5443…`, exit 2, trước mọi lệnh docker. Claude sửa hai chỗ: `chay.sh` đếm bằng `rg` (chỉ là hàm zsh, bash
+không thấy) → `grep -c`; `run migrate` thiếu `--rm`. Bản sao: `../lean_wt/_claude_logs/KC-13/kich-ban/`. Ca *phiên hết hạn* kiểm bằng xoá
+cookie rồi tải lại, chưa kiểm một lần ghi bị 401 giữa phiên. **Chưa chạy**: Docker Desktop đang chờ hộp thoại cấp quyền trên máy.
+Việc kế: `cd ../lean_wt/KC-13 && OUT=../_claude_logs/KC-13/out THIET_KE=<clone chính>/docs/product/4-fe/thiet_ke/chu_quan/khoan-chi/khoan-chi.html bash kc13-kich-ban/chay.sh`,
+rồi Claude xem ảnh, đối chiếu A1–A4, ghi kết quả.
+
+**Kết quả 2026-11-25** (kịch bản: Codex; chạy, sửa kịch bản và duyệt: Claude). Môi trường `kc13` dựng được (migration đủ tới
+`20261124110000`, `seed`, `seed-thu`, tài khoản thử). Claude sửa thêm sáu chỗ **của kịch bản**, không chỗ nào của trang: ca (d) thiếu
+`SET LOCAL shop.actor_person_id` và mốc ghi theo ngày khoá (ADR-146); ca (d) chạy lại đụng xấp đầu ngày đã có ⇒ dùng lại ngày khoá;
+`kiem-api` so thứ tự khoá JSON (API trả ngày mới trước) ⇒ so không theo thứ tự; `kiem-trang` đếm lẫn tiêu đề bảng con, đọc bảng trước
+khi dữ liệu 7 ngày về, tìm *Lọc ngày* theo tên trong khi tên đổi thành *Lọc ngày · Đang lọc* lúc đã lọc (đúng hành vi), Tab xuôi tới
+*Ẩn khoản con* đứng trước dòng, và ghi dòng dùng trùng ngày lượt trước (409 `supply_day_entry_already_recorded`, đúng luật).
+
+- A1/A2 — `nap.cjs`: `PASS nạp ca` — tám ca (a)–(h), hai ca SQL như trên; ghi vào ngày đã ký ⇒ 409 `sale_day_reconciled`.
+  `kiem-api.cjs`: **53 PASS, 0 FAIL** — tổng kỳ/ngày/số khoản/mục/khoản con/hai nguồn bằng tổng SQL; lịch sử và ngày chi gần nhất
+  ngoài bộ lọc; ghi/sửa/xoá mềm một khoản chỉ đổi đúng dòng ấy và không đổi sổ lượng; ghi sổ lượng không sinh tiền; cửa thêm kèm tiền
+  một khoản + một con số mua `3.25`; bốn thứ: mua/dùng/hiệu số (`-1.75`) và ước tính (`out_by_ledger`, `zero_usage`, `no_usage`) khớp sổ.
+- A3 — `kiem-trang.cjs`: **20 PASS, 0 FAIL, 4 XEM** — không tràn ngang ở 320/390/1024/1440; bảng nguyên liệu ba cột; một ngăn chi
+  tiết mở đúng dòng; mỗi ngày một hàng, khoản nằm ngang; hai lịch sử lọc và Hiện/Ẩn; lọc ngày của mục; bàn phím (Tab 183 lần tới dòng,
+  focus `solid 2px`, Enter mở, Space đóng); tải lại; không chữ mẫu; mạng lỗi giữ số và câu *bản đọc trước* (KC-17); xoá phiên ⇒
+  `/dang-nhap`; 0 lỗi JS. Claude xem ảnh cạnh bản thiết kế (bản ở clone chính): đầu trang, bộ chọn ngày, ô tổng, bảng nguyên liệu,
+  hai lịch sử khớp bố cục. **Lỗi:** ở mọi bề rộng < 1100 px hai nút đầu trang bị bóp, chữ gãy ba dòng, *Ghi khoản chi* tràn khỏi nút
+  (bản thiết kế: một hàng hai nút dưới câu mô tả) ⇒ **KC-18**. **Khác mẫu, giữ:** mỗi khoản trong ô là một thẻ có viền, xếp ngang
+  tự xuống dòng (mẫu là dòng chữ ngăn bằng `·`) — hình đã duyệt từ KC-09/KC-15/KC-17; ngày và số tiền chữ trắng, không chữ cam, không
+  dấu `⌄` cạnh tên nguyên liệu; bảng khoản con 560 px cuộn ngang trong khung ở 390 px như mẫu. **Ngoài lane:** nút *Mở trò chuyện*
+  nổi đè góc phải ở màn hẹp.
+- A4 — kịch bản, log, ảnh: `../lean_wt/_claude_logs/KC-13/` (`kich-ban/`, `out/`). Không sửa code trong bước này; gate tích hợp: lượt
+  này chỉ đổi `work/`. Database thử còn chạy — chủ repo dọn: `bash kc13-kich-ban/dung.sh --tat` rồi `DB_PORT=5443 docker compose -p kc13 down -v`.
+- **Còn nợ** (Claude ghi 2026-11-30, thấy ở `NOTE Gate 1i` khi chạy gate cho KC-18): câu đối chiếu dữ liệu của **I-046** (tên lệch,
+  trạng thái ngừng lệch, một thứ nối hai lần) hẹn viết *trước nghiệm thu KC-13* ở `docs/product/2-db/09-doi-chieu-bat-bien.md` §2.1 vẫn
+  chưa có; KC-13 không kiểm vế ấy trên dữ liệu. Bốn vế đã chặn ở tầng 1 (`kc02_supply_expense_link.sql`), nên đây là lớp kiểm thứ hai còn
+  thiếu, không phải lỗi đang chạy. Mở **KC-19** cùng ngày.
 
 <a id="kc-14"></a>
 ## KC-14 — FE: gỡ trang Kho và Nguyên liệu
