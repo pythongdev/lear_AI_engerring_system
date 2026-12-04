@@ -121,6 +121,13 @@ function FormDatPhuThu({ c, nhom, dong, bao }: { c: Combo; nhom: NhomTopping[]; 
     <OMenu form={form} o="reason" nhan="Lý do" />
   </FormMenu>;
 }
+function ThanhPhanGon({ c }: { c: Combo }) {
+  return <ul className="cb-components cb-components-gon">{c.items.map((mon) => <li key={mon.menu_item_id}>
+    <span className="cb-qty">{mon.quantity} ×</span> {mon.item_name}
+    {mon.discontinued && <span className="cb-badge cb-hidden">Ngừng bán</span>}
+    {mon.surcharges.length > 0 && <small>· {mon.surcharges.length} phụ thu</small>}
+  </li>)}</ul>;
+}
 function ThanhPhan({ c }: { c: Combo }) {
   return <ul className="cb-components">{c.items.map((mon) => <li key={mon.menu_item_id}>
     <span>{mon.item_name} × {mon.quantity}</span>
@@ -164,7 +171,7 @@ export function TrangCombo() {
                 <TableCell><div className="cb-product"><AnhSanPham ten={item.name} imageUrl={item.image_url} anhVersion={query.dataUpdatedAt} combo className="cb-photo" /><span>{item.name}</span></div></TableCell>
                 <TableCell>{item.hidden_at ? <span className="cb-badge cb-hidden">Đã ẩn</span> : "Hiển thị"}</TableCell>
                 <TableCell><span className="cb-price">{tienMenu(item.price_vnd)}</span></TableCell>
-                <TableCell><ThanhPhan c={item} /></TableCell>
+                <TableCell><ThanhPhanGon c={item} /></TableCell>
                 <TableCell><div className="cb-actions"><Button variant="outline" aria-label={`Chi tiết ${item.name}`} onClick={() => { setChon(item.menu_combo_id); dong(); }}>Chi tiết</Button>{item.hidden_at === null && <Button variant="outline" aria-label={`Sửa ${item.name}`} disabled={!mon} onClick={() => { setChon(item.menu_combo_id); setSua("cap-nhat"); }}>Sửa</Button>}</div></TableCell>
               </TableRow>)}</TableBody>
             </Table>

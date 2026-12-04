@@ -34,6 +34,7 @@
 .cb-components li+li{margin-top:5px}
 .cb-components li{overflow-wrap:anywhere}
 .cb-components small{display:block;color:var(--cb-muted);font-size:10px;margin-top:2px}
+.cb-components-gon{min-width:140px}.cb-components-gon li+li{margin-top:2px}.cb-components-gon li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;line-height:1.35}.cb-components-gon small{display:inline;margin:0}.cb-qty{color:var(--cb-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .cb-empty{padding:12px 0;color:var(--cb-muted)}
 .cb-feedback{color:var(--cb-accent);margin:0 0 12px}
 .cb-dialog{background:var(--cb-card);border:1px solid var(--cb-line);border-radius:12px;padding:18px;width:min(540px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 32px);overflow-y:auto}

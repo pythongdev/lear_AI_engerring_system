@@ -110,8 +110,10 @@ describe("trang combo — danh sách", () => {
       .toEqual(["Combo", "Trạng thái", "Giá", "Thành phần", "Thao tác"]);
     expect(day.textContent ?? "").toMatch(/45\.000\s*đ/);
     const mon = within(day).getAllByRole("listitem").map((li) => li.textContent ?? "");
-    expect(mon[0]).toMatch(/Bánh cuốn trứng.*×\s*2/);
-    expect(mon[0]).toMatch(/Nhân.*Thịt.*2\.000\s*đ/);
+    // T-404: hàng bảng gọn — một dòng mỗi món, phụ thu chỉ còn số đếm; chi tiết mức nằm trong khung Chi tiết.
+    expect(mon[0]).toMatch(/2\s*×\s*Bánh cuốn trứng/);
+    expect(mon[0]).toContain("1 phụ thu");
+    expect(mon[0]).not.toMatch(/Nhân.*Thịt/);
     expect(mon[0]).not.toContain("Ngừng bán");
     expect(mon[1]).toContain("Chả quế");
     expect(mon[1]).toContain("Ngừng bán");
@@ -120,6 +122,9 @@ describe("trang combo — danh sách", () => {
     expect(chay.textContent ?? "").toMatch(/30\.000\s*đ/);
     // Không đọc giá món hay tính thử: giá combo là giá riêng backend trả.
     expect(goi.some((g) => g.path === "/price-quotes" || g.path === "/menu")).toBe(false);
+    fireEvent.click(within(day).getByRole("button", { name: "Chi tiết Combo Đầy đủ" }));
+    const khung = await screen.findByRole("dialog");
+    expect(khung.textContent ?? "").toMatch(/Nhân.*Thịt.*2\.000\s*đ/);
   });
 
   it("không có nút xoá, đổi tên, sửa món hay phụ thu rời — chỉnh sửa nằm trong hộp thoại", async () => {

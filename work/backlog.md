@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-404 **Cột *Thành phần* ở bảng `/chu-quan/combo` cao và rối: mỗi món kèm nhiều dòng phụ thu nhỏ** — L1 (giao diện, không đổi hợp đồng hay giá), chủ repo yêu cầu 2026-12-04 (*"cột Thành phần làm gọn lại"*); Claude làm ở repo chính · [chi tiết](#t-404); **xong 2026-12-04**: một dòng mỗi món, test combo xanh
 - [x] T-399 **Lane Khoản chi đã xong hết bước nhưng sổ `work/backlog_KC.md` vẫn nằm ở `work/`, và bảng bước còn ghi KC-03 như việc chưa làm dù đã gộp vào KC-02** — L1 (chỉ chuyển sổ tài liệu và sửa đường dẫn, không đổi nội dung), chủ repo yêu cầu 2026-12-04 (*"tiếp tục làm thêm 1 task nữa"*, sau khi commit KC-13 · 17 · 18 · 19); Codex hết hạn mức nên chủ repo chọn *"Claude tự làm"*; Claude làm trong `../lean_wt/T-399`, chưa duyệt độc lập · [chi tiết](#t-399); **xong 2026-12-04**: KC-03 gạch, sổ ở `work/backlog_done/`, 16 link chi tiết và năm chú thích test trỏ chỗ mới
 - [x] T-398 **Sau T-397, hàng bảng có nút đang mở bị tô nền xám của primitive, và hàng *cộng thử ghép đơn* ở Vận hành mất màu khi rê chuột** — L1 (giao diện, không đổi dữ liệu), thấy 2026-12-04 khi Claude tự rà T-396 · T-397 theo lời chủ repo *"bạn tiếp tục làm không chờ codex"* (Codex hết hạn mức tới 19:08) · [chi tiết](#t-398); **xong 2026-12-04**: luật trung hoà bọc `:where()`, đo trên trình duyệt
 - [x] T-397 **Bảng dữ liệu ở `fe/` là `<table>` tự dựng, chưa dùng primitive `Table` của shadcn (F-086)** — L1 (giao diện tám màn, không đổi dữ liệu hay hợp đồng), chủ repo yêu cầu 2026-12-04 (*"hoàn thành 2 task trên"*); Claude chọn hướng thêm primitive theo ADR-100 thay vì ghi ngoại lệ; Codex hết hạn mức trước khi sửa gì nên chủ repo chọn *"Claude tự làm"* 2026-12-04; Claude làm ở repo chính, chưa có người duyệt độc lập · [chi tiết](#t-397); **xong 2026-12-04**: primitive `Table`, tám màn chuyển, vitest 1092/1092 xanh
@@ -734,6 +735,16 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-404"></a>
+### T-404 — Làm gọn cột Thành phần ở bảng Combo
+
+Chủ repo 2026-12-04: *"http://localhost:3000/chu-quan/combo cột Thành phần làm gọn lại"*. Claude đọc: ở bảng mỗi món một dòng
+`số suất × tên`, nhãn *Ngừng bán* nằm cùng dòng, mức phụ thu chỉ còn số đếm (*N phụ thu*); chi tiết từng mức phụ thu vẫn hiện
+đủ trong khung *Chi tiết* của combo. Không đổi dữ liệu đọc hay ghi. Thực hiện: Claude, chưa duyệt độc lập.
+
+Acceptance: hàng bảng không còn dòng phụ thu chi tiết, mỗi món một dòng có số suất, nhãn ngừng bán và số phụ thu; khung Chi tiết
+vẫn hiện đủ nhóm · lựa chọn · mức phụ thu; test trong `fe/src/app/chu-quan/combo/combo.test.tsx`; `./scripts/gate.sh` xanh.
 
 <a id="t-394"></a>
 ### T-394 — Mở lane NV: dựng trang Nhân viên từ database tới giao diện
