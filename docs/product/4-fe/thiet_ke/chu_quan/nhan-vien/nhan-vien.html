@@ -52,29 +52,29 @@
 <div class="management">
 <section data-component="DanhSachNhanVien" class="card" aria-labelledby="danh-sach-title"><span class="nhan-component">DanhSachNhanVien</span>
 <div class="section-intro"><div><h2 id="danh-sach-title">Danh sách nhân viên</h2><p class="muted">Mỗi người một dòng · Chọn hồ sơ để xem chi tiết.</p></div></div>
-<div class="section-body"><p class="proposal">Giờ đến: đề xuất, chờ chủ quán chốt · U-129. Mốc đăng nhập ở quầy không được coi là giờ đến quán.</p><p class="proposal">Đánh giá của chủ quán: đề xuất, chờ chủ quán chốt · U-130. Các mức và kỳ dưới đây chỉ để thử giao diện.</p></div>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Danh sách nhân viên, cuộn ngang để xem đủ cột"><table class="people-table"><thead><tr><th scope="col">Nhân viên / vai</th><th scope="col">Ngày bắt đầu / đã làm</th><th scope="col">Hôm nay có đi làm</th><th scope="col">Giờ đến · đề xuất U-129</th><th scope="col">Đánh giá gần nhất · đề xuất U-130</th><th scope="col">Việc đang giao / quá hạn</th><th scope="col">Đào tạo</th><th scope="col">Thao tác</th></tr></thead><tbody id="nhan-vien-rows"></tbody></table></div>
+<div class="section-body"><p class="muted">Khi tick có đi làm, chủ quán có thể nhập giờ đến hoặc để trống. Mốc đăng nhập ở quầy không được coi là giờ đến quán.</p><p class="muted">Đánh giá: Tốt · Đạt · Cần cố gắng, kèm nhận xét theo kỳ Ngày · Tuần · Tháng chủ quán chọn.</p><small>Chỉ chủ quán xem — nhân viên không thấy đánh giá.</small></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Danh sách nhân viên, cuộn ngang để xem đủ cột"><table class="people-table"><thead><tr><th scope="col">Nhân viên / vai</th><th scope="col">Ngày bắt đầu / đã làm</th><th scope="col">Hôm nay có đi làm</th><th scope="col">Giờ đến · tuỳ chọn</th><th scope="col">Đánh giá gần nhất</th><th scope="col">Việc đang giao / quá hạn</th><th scope="col">Đào tạo</th><th scope="col">Thao tác</th></tr></thead><tbody id="nhan-vien-rows"></tbody></table></div>
 </section>
 <section id="ho-so" data-component="HoSoNhanVien" class="card" aria-labelledby="ho-so-title"><span class="nhan-component">HoSoNhanVien</span>
 <div class="profile-heading"><p class="eyebrow">HỒ SƠ NHÂN VIÊN</p><h2 id="ho-so-title" tabindex="-1"></h2><p id="ho-so-mo-ta" class="muted"></p></div>
 <div class="profile-grid">
-<section data-component="ThongTinNhanVien" class="card wide" aria-labelledby="thong-tin-title"><span class="nhan-component">ThongTinNhanVien</span><h2 id="thong-tin-title">1. Thông tin</h2><div class="section-body"><dl class="facts" id="thong-tin"></dl></div></section>
+<section data-component="ThongTinNhanVien" class="card wide" aria-labelledby="thong-tin-title"><span class="nhan-component">ThongTinNhanVien</span><h2 id="thong-tin-title">1. Thông tin</h2><div class="section-body"><dl class="facts" id="thong-tin"></dl><div class="actions"><button type="button" id="sua-ngay-bat-dau" aria-expanded="false" aria-controls="form-ngay-bat-dau">Sửa ngày bắt đầu</button></div><form id="form-ngay-bat-dau" class="inline-form" aria-label="Sửa ngày bắt đầu làm" hidden><label class="field">Ngày bắt đầu làm<input type="date" id="ngay-bat-dau" required></label><div class="actions"><button type="submit" class="primary">Lưu vào bản mẫu</button><button type="button" id="huy-ngay-bat-dau">Huỷ</button></div></form></div></section>
 <section data-component="ChamCongThang" class="card wide" aria-labelledby="cham-cong-title"><span class="nhan-component">ChamCongThang</span><h2 id="cham-cong-title">2. Chấm công · Tháng 10/2026</h2>
-<div class="section-body"><p>Mỗi người mỗi ngày một ô <em>có đi làm</em>, do chủ quán tick. Huỷ ô công phải có ghi chú; ô đã huỷ vẫn hiện để kiểm lại.</p><p class="proposal">Giờ đến: đề xuất, chờ chủ quán chốt · U-129. Chưa xác định ai ghi và lấy từ nguồn nào.</p><p class="muted">Chỉ ô hôm nay cho thử tick hoặc huỷ. Chưa mô phỏng tick bù hay tick lại ô đã huỷ vì chưa có luật. Ô chưa ghi nhận không có nghĩa là nghỉ.</p></div>
+<div class="section-body"><p>Mỗi người mỗi ngày một ô <em>có đi làm</em>, do chủ quán tick. Huỷ ô công phải có ghi chú; ô đã huỷ vẫn hiện để kiểm lại.</p><p class="muted">Giờ đến là ô tuỳ chọn khi chủ quán tick có đi làm. Để trống vẫn có công; giờ chưa nhập hiện “—”.</p><p class="muted">Chỉ ô hôm nay cho thử tick hoặc huỷ. Chưa mô phỏng tick bù hay tick lại ô đã huỷ vì chưa có luật. Ô chưa ghi nhận không có nghĩa là nghỉ.</p></div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Lịch công tháng 10 năm 2026"><table class="calendar"><thead><tr><th scope="col">Thứ 2</th><th scope="col">Thứ 3</th><th scope="col">Thứ 4</th><th scope="col">Thứ 5</th><th scope="col">Thứ 6</th><th scope="col">Thứ 7</th><th scope="col">Chủ nhật</th></tr></thead><tbody id="lich-cong"></tbody></table></div>
 </section>
 <section data-component="DanhGiaChuQuan" class="card wide" aria-labelledby="danh-gia-title"><span class="nhan-component">DanhGiaChuQuan</span>
 <div class="section-intro"><h2 id="danh-gia-title">3. Đánh giá của chủ quán</h2><div class="actions"><button type="button" id="them-danh-gia" aria-expanded="false" aria-controls="form-danh-gia">Thêm đánh giá</button></div></div>
-<div class="section-body"><p class="proposal">Đánh giá của chủ quán: đề xuất, chờ chủ quán chốt · U-130. Mức, nhận xét và cách lưu theo kỳ đều là minh hoạ do người nhập; máy không chấm điểm.</p>
+<div class="section-body"><p>Chủ quán chọn Tốt · Đạt · Cần cố gắng kèm nhận xét theo kỳ Ngày · Tuần · Tháng. Không điểm số, không xếp hạng.</p><small>Chỉ chủ quán xem — nhân viên không thấy</small>
 <div class="period-bar" data-component="BoChonKyDanhGia" role="group" aria-label="Chọn kỳ đánh giá"><span class="nhan-component">BoChonKyDanhGia</span><div class="tabs" role="group" aria-label="Loại kỳ"><button type="button" data-period="day" aria-pressed="true">Ngày</button><button type="button" data-period="week" aria-pressed="false">Tuần</button><button type="button" data-period="month" aria-pressed="false">Tháng</button></div><label class="field">Kỳ đang xem<select id="ky-danh-gia"></select></label></div>
 <ul id="danh-gia-list" class="record-list"></ul>
-<form id="form-danh-gia" class="inline-form" aria-label="Thêm đánh giá minh hoạ" hidden><p id="them-vao-ky" class="muted"></p><label class="field">Mức đánh giá (minh hoạ)<select id="muc-danh-gia"><option>Đáp ứng công việc</option><option>Cần hướng dẫn thêm</option><option>Cần trao đổi</option></select></label><label class="field">Nhận xét (bắt buộc trong bản mẫu)<textarea id="nhan-xet" required maxlength="500" aria-describedby="loi-danh-gia"></textarea></label><p id="loi-danh-gia" class="error" role="alert"></p><div class="actions"><button type="submit" class="primary">Thêm vào bản mẫu</button><button type="button" id="huy-danh-gia">Huỷ</button></div></form>
+<form id="form-danh-gia" class="inline-form" aria-label="Thêm đánh giá minh hoạ" hidden><p id="them-vao-ky" class="muted"></p><label class="field">Mức đánh giá<select id="muc-danh-gia"><option>Tốt</option><option>Đạt</option><option>Cần cố gắng</option></select></label><label class="field">Nhận xét (bắt buộc trong bản mẫu)<textarea id="nhan-xet" required maxlength="500" aria-describedby="loi-danh-gia"></textarea></label><p id="loi-danh-gia" class="error" role="alert"></p><div class="actions"><button type="submit" class="primary">Thêm vào bản mẫu</button><button type="button" id="huy-danh-gia">Huỷ</button></div></form>
 </div></section>
 <section data-component="SoMayDem" class="card wide" aria-labelledby="so-dem-title"><span class="nhan-component">SoMayDem</span><h2 id="so-dem-title">Số máy đếm · Riêng ngày 24/10/2026</h2><div class="section-body"><p>Chỉ đếm số liệu của người đang xem theo ngày. Không điểm, không xếp hạng, không so người này với người khác. Bộ chọn kỳ ở trên chỉ đổi đánh giá của chủ quán.</p><dl class="count-grid" id="so-dem"></dl></div></section>
 <section data-component="TienCong" class="card" aria-labelledby="tien-cong-title"><span class="nhan-component">TienCong</span><h2 id="tien-cong-title">4. Tiền công</h2><div class="section-body"><p class="muted">Kỳ minh hoạ: 01–24/10/2026 · Chỉ chủ quán xem.</p><p class="proposal">Đơn giá và tổng tiền công: đề xuất, chờ chủ quán chốt · C26.</p><dl class="money-list" id="tien-cong"></dl><p class="sample-note">Tạm ứng do chủ quán duyệt; tạm ứng và thưởng lễ Tết lấy từ két bán hàng. Khoản mẫu không xác lập đơn giá, kỳ trả hay công thức lương.</p></div></section>
 <section data-component="ViecDuocGiao" class="card" aria-labelledby="viec-title"><span class="nhan-component">ViecDuocGiao</span><h2 id="viec-title">5. Việc được giao</h2><div class="section-body"><p class="muted">Trạng thái tại 24/10/2026 09:30 · Giờ Việt Nam.</p><ul class="record-list" id="viec-list"></ul><a class="text-link" href="../giao-viec/giao-viec.html">Mở trang Giao việc →</a></div></section>
 <section data-component="DaoTaoNguoi" class="card" aria-labelledby="dao-tao-title"><span class="nhan-component">DaoTaoNguoi</span><h2 id="dao-tao-title">6. Đào tạo</h2><div class="section-body" id="dao-tao"></div></section>
-<section data-component="GhiChuChuQuan" class="card" aria-labelledby="ghi-chu-title"><span class="nhan-component">GhiChuChuQuan</span><h2 id="ghi-chu-title">7. Ghi chú của chủ quán</h2><div class="section-body"><ul class="record-list" id="ghi-chu-list"></ul><form id="form-ghi-chu" class="inline-form" aria-label="Thêm ghi chú minh hoạ"><label class="field">Thêm ghi chú<textarea id="ghi-chu-moi" required maxlength="500" aria-describedby="loi-ghi-chu"></textarea></label><p class="error" id="loi-ghi-chu" role="alert"></p><div class="actions"><button type="submit">Thêm ghi chú vào bản mẫu</button></div></form></div></section>
+<section data-component="GhiChuChuQuan" class="card" aria-labelledby="ghi-chu-title"><span class="nhan-component">GhiChuChuQuan</span><h2 id="ghi-chu-title">7. Ghi chú của chủ quán</h2><div class="section-body"><p class="muted">Sổ ghi chú riêng · Chỉ chủ quán xem. Mỗi ghi chú có ngày; nút Ẩn giữ lại nội dung trong bản mẫu.</p><ul class="record-list" id="ghi-chu-list"></ul><form id="form-ghi-chu" class="inline-form" aria-label="Thêm ghi chú minh hoạ"><label class="field">Thêm ghi chú<textarea id="ghi-chu-moi" required maxlength="500" aria-describedby="loi-ghi-chu"></textarea></label><p class="error" id="loi-ghi-chu" role="alert"></p><div class="actions"><button type="submit">Thêm ghi chú vào bản mẫu</button></div></form></div></section>
 </div></section>
 </div>
 <section id="tai-khoan" data-component="TaiKhoanNhanVien" class="account-section" aria-labelledby="tai-khoan-title"><span class="nhan-component">TaiKhoanNhanVien</span><h2 id="tai-khoan-title">Tài khoản</h2><p class="muted">Giữ các nhóm và ngăn duyệt của bản mẫu đang có (P4A-06). Các nút ở mục này chỉ thông báo thao tác minh hoạ.</p>
@@ -104,7 +104,7 @@
 <p class="sample-note">Bản thiết kế tĩnh · Tài khoản và số liệu chỉ để minh hoạ.</p><p id="phan-hoi" class="feedback" role="status" aria-live="polite" aria-atomic="true"></p></main>
 
 </div>
-<section id="chu-giai"><h2>Chú giải component</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Chú giải component"><table><thead><tr><th scope="col">Tên</th><th scope="col">Nó là gì</th><th scope="col">Phạm vi</th></tr></thead><tbody><tr><td><code>BangDuLieu</code></td><td>Bảng dữ liệu có vùng cuộn ngang riêng.</td><td>dùng chung</td></tr><tr><td><code>DauTrang</code></td><td>Tiêu đề trang, lời dẫn và thao tác chính.</td><td>dùng chung</td></tr><tr><td><code>FormMenu</code></td><td>Khuôn form dùng chung cho các trường nhập và nút lưu, huỷ.</td><td>dùng chung</td></tr><tr><td><code>KhungChuQuan</code></td><td>Vỏ trang nối điều hướng với nội dung quản trị.</td><td>dùng chung</td></tr><tr><td><code>NganDuyetTaiKhoan</code></td><td>Ngăn duyệt tài khoản với vai và người trong quán.</td><td>riêng trang</td></tr><tr><td><code>NhomDieuHuong</code></td><td>Một nhóm liên kết đến các trang cùng mảng.</td><td>dùng chung</td></tr><tr><td><code>NhomTuChoi</code></td><td>Nhóm tài khoản đã bị từ chối.</td><td>riêng trang</td></tr><tr><td><code>ThanhDieuHuong</code></td><td>Thanh bên trên máy tính và các liên kết Con người nằm ngang trên điện thoại.</td><td>dùng chung</td></tr><tr><td><code>TrangNhanVien</code></td><td>Nội dung riêng của trang Nhân viên.</td><td>riêng trang</td></tr><tr><td><code>TrangThaiTrong</code></td><td>Lời giải thích khi danh sách chưa có dữ liệu.</td><td>dùng chung</td></tr><tr><td><code>LuuYBanMau</code></td><td>Mốc minh hoạ và giới hạn thao tác của bản tĩnh.</td><td>riêng trang</td></tr><tr><td><code>TongQuanNhanVien</code></td><td>Tổng người theo vai, công hôm nay, tài khoản chờ duyệt và nhu cầu đào tạo.</td><td>riêng trang</td></tr><tr><td><code>DanhSachNhanVien</code></td><td>Danh sách người làm cùng công, đánh giá, việc giao và lối mở hồ sơ.</td><td>riêng trang</td></tr><tr><td><code>HoSoNhanVien</code></td><td>Vùng hồ sơ đổi theo người được chọn, chứa bảy phần quản lý.</td><td>riêng trang</td></tr><tr><td><code>ThongTinNhanVien</code></td><td>Vai, ngày bắt đầu, thâm niên, liên hệ và trạng thái tài khoản.</td><td>riêng trang</td></tr><tr><td><code>ChamCongThang</code></td><td>Lịch mỗi người mỗi ngày một ô công, giữ vết và ghi chú huỷ.</td><td>riêng trang</td></tr><tr><td><code>DanhGiaChuQuan</code></td><td>Nhận xét và mức do chủ quán nhập theo kỳ, đề xuất U-130.</td><td>riêng trang</td></tr><tr><td><code>BoChonKyDanhGia</code></td><td>Chọn ngày, tuần hoặc tháng để xem các đánh giá minh hoạ.</td><td>riêng trang</td></tr><tr><td><code>SoMayDem</code></td><td>Số đếm theo ngày của một người, không chấm điểm hay xếp hạng.</td><td>riêng trang</td></tr><tr><td><code>TienCong</code></td><td>Ngày công và các khoản minh hoạ; đơn giá, tổng chờ C26.</td><td>riêng trang</td></tr><tr><td><code>ViecDuocGiao</code></td><td>Việc của người đang xem, hạn ngày giờ và trạng thái hoàn thành.</td><td>riêng trang</td></tr><tr><td><code>DaoTaoNguoi</code></td><td>Việc làm được, phần cần đào tạo và nhận xét gần nhất.</td><td>riêng trang</td></tr><tr><td><code>GhiChuChuQuan</code></td><td>Ghi chú có ngày và ô thử thêm vào hồ sơ đang xem.</td><td>riêng trang</td></tr><tr><td><code>TaiKhoanNhanVien</code></td><td>Gom nguyên các nhóm tài khoản và ngăn duyệt xuống dưới hồ sơ.</td><td>riêng trang</td></tr><tr><td><code>HuyChamCong</code></td><td>Hộp thử huỷ công có ghi chú bắt buộc, giữ lại ô đã huỷ.</td><td>riêng trang</td></tr></tbody></table></div></section>
+<section id="chu-giai"><h2>Chú giải component</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Chú giải component"><table><thead><tr><th scope="col">Tên</th><th scope="col">Nó là gì</th><th scope="col">Phạm vi</th></tr></thead><tbody><tr><td><code>BangDuLieu</code></td><td>Bảng dữ liệu có vùng cuộn ngang riêng.</td><td>dùng chung</td></tr><tr><td><code>DauTrang</code></td><td>Tiêu đề trang, lời dẫn và thao tác chính.</td><td>dùng chung</td></tr><tr><td><code>FormMenu</code></td><td>Khuôn form dùng chung cho các trường nhập và nút lưu, huỷ.</td><td>dùng chung</td></tr><tr><td><code>KhungChuQuan</code></td><td>Vỏ trang nối điều hướng với nội dung quản trị.</td><td>dùng chung</td></tr><tr><td><code>NganDuyetTaiKhoan</code></td><td>Ngăn duyệt tài khoản với vai và người trong quán.</td><td>riêng trang</td></tr><tr><td><code>NhomDieuHuong</code></td><td>Một nhóm liên kết đến các trang cùng mảng.</td><td>dùng chung</td></tr><tr><td><code>NhomTuChoi</code></td><td>Nhóm tài khoản đã bị từ chối.</td><td>riêng trang</td></tr><tr><td><code>ThanhDieuHuong</code></td><td>Thanh bên trên máy tính và các liên kết Con người nằm ngang trên điện thoại.</td><td>dùng chung</td></tr><tr><td><code>TrangNhanVien</code></td><td>Nội dung riêng của trang Nhân viên.</td><td>riêng trang</td></tr><tr><td><code>TrangThaiTrong</code></td><td>Lời giải thích khi danh sách chưa có dữ liệu.</td><td>dùng chung</td></tr><tr><td><code>LuuYBanMau</code></td><td>Mốc minh hoạ và giới hạn thao tác của bản tĩnh.</td><td>riêng trang</td></tr><tr><td><code>TongQuanNhanVien</code></td><td>Tổng người theo vai, công hôm nay, tài khoản chờ duyệt và nhu cầu đào tạo.</td><td>riêng trang</td></tr><tr><td><code>DanhSachNhanVien</code></td><td>Danh sách người làm cùng công, đánh giá, việc giao và lối mở hồ sơ.</td><td>riêng trang</td></tr><tr><td><code>HoSoNhanVien</code></td><td>Vùng hồ sơ đổi theo người được chọn, chứa bảy phần quản lý.</td><td>riêng trang</td></tr><tr><td><code>ThongTinNhanVien</code></td><td>Vai, ngày bắt đầu có thể nhập/sửa trong hồ sơ, thâm niên và trạng thái tài khoản.</td><td>riêng trang</td></tr><tr><td><code>ChamCongThang</code></td><td>Lịch mỗi người mỗi ngày một ô công; giờ đến tuỳ chọn khi tick, giữ vết và ghi chú huỷ.</td><td>riêng trang</td></tr><tr><td><code>DanhGiaChuQuan</code></td><td>Tốt · Đạt · Cần cố gắng kèm nhận xét theo kỳ Ngày · Tuần · Tháng; chỉ chủ quán xem.</td><td>riêng trang</td></tr><tr><td><code>BoChonKyDanhGia</code></td><td>Chọn ngày, tuần hoặc tháng để xem các đánh giá minh hoạ.</td><td>riêng trang</td></tr><tr><td><code>SoMayDem</code></td><td>Số đếm theo ngày của một người, không chấm điểm hay xếp hạng.</td><td>riêng trang</td></tr><tr><td><code>TienCong</code></td><td>Ngày công và các khoản minh hoạ; đơn giá, tổng chờ C26.</td><td>riêng trang</td></tr><tr><td><code>ViecDuocGiao</code></td><td>Việc của người đang xem, hạn ngày giờ và trạng thái hoàn thành.</td><td>riêng trang</td></tr><tr><td><code>DaoTaoNguoi</code></td><td>Việc làm được, phần cần đào tạo và nhận xét gần nhất.</td><td>riêng trang</td></tr><tr><td><code>GhiChuChuQuan</code></td><td>Sổ ghi chú riêng chỉ chủ quán xem; thêm ghi chú có ngày và ẩn từng ghi chú, giữ lại nội dung.</td><td>riêng trang</td></tr><tr><td><code>TaiKhoanNhanVien</code></td><td>Gom nguyên các nhóm tài khoản và ngăn duyệt xuống dưới hồ sơ.</td><td>riêng trang</td></tr><tr><td><code>HuyChamCong</code></td><td>Hộp thử huỷ công có ghi chú bắt buộc, giữ lại ô đã huỷ.</td><td>riêng trang</td></tr></tbody></table></div></section>
 <dialog id="huy-cong-dialog" data-component="HuyChamCong" aria-labelledby="huy-cong-title"><span class="nhan-component">HuyChamCong</span><h2 id="huy-cong-title">Huỷ ô có đi làm</h2><p id="huy-cong-nguoi"></p><form id="form-huy-cong" aria-label="Ghi chú huỷ công"><label class="field">Ghi chú huỷ (bắt buộc)<textarea id="ly-do-huy" required maxlength="300" aria-describedby="loi-huy" autofocus></textarea></label><p id="loi-huy" class="error" role="alert"></p><p class="sample-note">Chỉ thử trên bản mẫu. Ô đã huỷ và ghi chú vẫn được giữ lại.</p><div class="actions"><button type="submit" class="primary">Xác nhận huỷ công</button><button type="button" id="dong-huy-cong">Giữ ô công</button></div></form></dialog>
 <noscript><p class="demo-banner">Cần bật JavaScript để xem danh sách và đổi hồ sơ minh hoạ. Các bảng tài khoản vẫn ở phía trên.</p></noscript>
 
@@ -120,14 +120,14 @@ const sample = {
   },
   people: {
     ngocAnh: {
-      name:'Ngọc Anh',role:'Người đứng quầy',start:'2025-10-24',tenure:'1 năm',contact:'0900 ••• 101 (minh hoạ)',account:'Đang làm',unpaid:false,
+      name:'Ngọc Anh',role:'Người đứng quầy',start:'2025-10-24',account:'Đang làm',unpaid:false,
       attendance:{19:{time:'05:45'},20:{cancelled:'Tick nhầm người; Ngọc Anh không đi làm hôm đó.'},21:{time:'05:50'},22:{time:'05:48'},23:{time:'05:47'},24:{time:'05:45'}},
       counts:{orders:32,deliveries:0,cancellations:1,refunds:0},
       reviews:[
-        {kind:'day',period:'2026-10-24',date:'24/10/2026',level:'Đáp ứng công việc',comment:'Chuẩn bị quầy đầy đủ; trao đổi rõ với người nhận đơn.'},
-        {kind:'day',period:'2026-10-23',date:'23/10/2026',level:'Cần trao đổi',comment:'Cần nhắc lại cách ghi chú đơn mang đi.'},
-        {kind:'week',period:'2026-W43',date:'24/10/2026',level:'Đáp ứng công việc',comment:'Tuần này phối hợp bàn giao quầy rõ ràng; tiếp tục luyện xử lý hoàn tiền.'},
-        {kind:'month',period:'2026-10',date:'24/10/2026',level:'Cần hướng dẫn thêm',comment:'Tháng này đã quen việc quầy; dành một buổi hướng dẫn xử lý đơn cần hoàn tiền.'}
+        {kind:'day',period:'2026-10-24',date:'24/10/2026',level:'Tốt',comment:'Chuẩn bị quầy đầy đủ; trao đổi rõ với người nhận đơn.'},
+        {kind:'day',period:'2026-10-23',date:'23/10/2026',level:'Cần cố gắng',comment:'Cần nhắc lại cách ghi chú đơn mang đi.'},
+        {kind:'week',period:'2026-W43',date:'24/10/2026',level:'Đạt',comment:'Tuần này phối hợp bàn giao quầy rõ ràng; tiếp tục luyện xử lý hoàn tiền.'},
+        {kind:'month',period:'2026-10',date:'24/10/2026',level:'Cần cố gắng',comment:'Tháng này đã quen việc quầy; dành một buổi hướng dẫn xử lý đơn cần hoàn tiền.'}
       ],
       advance:[{date:'23/10/2026',amount:'300.000 đ',approver:'Chủ quán'}],bonus:[{date:'02/09/2026',amount:'200.000 đ',label:'Thưởng lễ 2/9 · ngoài kỳ minh hoạ'}],
       tasks:[{title:'Kiểm tra nguyên liệu cho ca sáng',due:'2026-10-24T08:00:00+07:00',done:false},{title:'Vệ sinh khu vực quầy và dụng cụ',due:'2026-10-24T11:00:00+07:00',done:false},{title:'Sắp xếp hộp mang đi tại quầy',due:'2026-10-24T06:30:00+07:00',done:true}],
@@ -135,30 +135,30 @@ const sample = {
       notes:[{date:'23/10/2026',text:'Dành thời gian hướng dẫn lại phần hoàn tiền khi quán vắng.'}]
     },
     minhTu: {
-      name:'Minh Tú',role:'Người canh & dọn',start:'2026-04-24',tenure:'6 tháng',contact:'0900 ••• 202 (minh hoạ)',account:'Đang làm',unpaid:true,
+      name:'Minh Tú',role:'Người canh & dọn',start:'2026-04-24',account:'Đang làm',unpaid:true,
       attendance:{19:{time:'06:00'},20:{time:'06:00'},21:{time:'06:05'},22:{time:'06:00'},23:{time:'06:00'},24:{time:'06:00'}},counts:{orders:0,deliveries:1,cancellations:0,refunds:0},
-      reviews:[{kind:'day',period:'2026-10-24',date:'24/10/2026',level:'Đáp ứng công việc',comment:'Dọn bàn và chuẩn bị canh chu đáo.'},{kind:'week',period:'2026-W43',date:'24/10/2026',level:'Đáp ứng công việc',comment:'Tuần này giữ khu vực bàn gọn gàng.'},{kind:'month',period:'2026-10',date:'24/10/2026',level:'Đáp ứng công việc',comment:'Tháng này đã làm được các việc canh và dọn được hướng dẫn.'}],
+      reviews:[{kind:'day',period:'2026-10-24',date:'24/10/2026',level:'Đạt',comment:'Dọn bàn và chuẩn bị canh chu đáo.'},{kind:'week',period:'2026-W43',date:'24/10/2026',level:'Đạt',comment:'Tuần này giữ khu vực bàn gọn gàng.'},{kind:'month',period:'2026-10',date:'24/10/2026',level:'Đạt',comment:'Tháng này đã làm được các việc canh và dọn được hướng dẫn.'}],
       advance:[],bonus:[],tasks:[{title:'Chuẩn bị bàn ghế trước giờ mở cửa',due:'2026-10-24T06:30:00+07:00',done:true}],
       training:{can:['Chuẩn bị canh','Dọn bàn sau khi phiên đóng'],need:[],date:'23/10/2026',comment:'Làm được cả phần canh và dọn bàn.',by:'Chủ quán'},notes:[{date:'20/10/2026',text:'Người nhà làm không lương; vẫn có trong danh sách tiền công (C24).'}]
     },
     thuHa: {
-      name:'Thu Hà',role:'Người gấp bánh',start:'2026-07-24',tenure:'3 tháng',contact:'0900 ••• 303 (minh hoạ)',account:'Đã khoá',unpaid:false,
+      name:'Thu Hà',role:'Người gấp bánh',start:'2026-07-24',account:'Đã khoá',unpaid:false,
       attendance:{19:{time:'05:55'},20:{cancelled:'Chủ quán tick nhầm; giữ lại ghi chú để kiểm.'},21:{time:'05:55'}},counts:{orders:0,deliveries:0,cancellations:0,refunds:0},
-      reviews:[{kind:'day',period:'2026-10-23',date:'23/10/2026',level:'Cần hướng dẫn thêm',comment:'Trao đổi thêm cách xếp đĩa cho đơn mang đi.'},{kind:'week',period:'2026-W43',date:'23/10/2026',level:'Cần hướng dẫn thêm',comment:'Tuần này cần luyện phần xếp đĩa.'},{kind:'month',period:'2026-10',date:'23/10/2026',level:'Cần trao đổi',comment:'Hẹn trao đổi các việc cần hướng dẫn trong tháng.'}],
+      reviews:[{kind:'day',period:'2026-10-23',date:'23/10/2026',level:'Cần cố gắng',comment:'Trao đổi thêm cách xếp đĩa cho đơn mang đi.'},{kind:'week',period:'2026-W43',date:'23/10/2026',level:'Cần cố gắng',comment:'Tuần này cần luyện phần xếp đĩa.'},{kind:'month',period:'2026-10',date:'23/10/2026',level:'Cần cố gắng',comment:'Hẹn trao đổi các việc cần hướng dẫn trong tháng.'}],
       advance:[],bonus:[],tasks:[{title:'Xem hướng dẫn xếp đĩa mang đi',due:'2026-10-24T08:30:00+07:00',done:false}],
       training:{can:['Gấp bánh'],need:['Xếp đĩa mang đi'],date:'23/10/2026',comment:'Gấp bánh đã làm được; xếp đĩa cần luyện thêm.',by:'Chủ quán'},notes:[]
     },
     minhAnh: {
-      name:'Nguyễn Minh Anh',role:'Người tráng bánh',start:'2026-10-22',tenure:'2 ngày',contact:'0900 ••• 404 (minh hoạ)',account:'Đang làm',unpaid:false,newHire:true,
+      name:'Nguyễn Minh Anh',role:'Người tráng bánh',start:'2026-10-22',account:'Đang làm',unpaid:false,newHire:true,
       attendance:{22:{time:'06:15'},23:{time:'06:10'},24:{time:'06:05'}},counts:{orders:0,deliveries:0,cancellations:0,refunds:0},
-      reviews:[{kind:'day',period:'2026-10-24',date:'24/10/2026',level:'Cần hướng dẫn thêm',comment:'Mới vào, cần người hướng dẫn thao tác tráng bánh.'},{kind:'week',period:'2026-W43',date:'24/10/2026',level:'Cần hướng dẫn thêm',comment:'Những ngày đầu đã quen dụng cụ; tiếp tục thực hành có hướng dẫn.'},{kind:'month',period:'2026-10',date:'24/10/2026',level:'Cần trao đổi',comment:'Mới bắt đầu ngày 22/10; nhận xét tháng chỉ ghi nhận giai đoạn làm quen.'}],
+      reviews:[{kind:'day',period:'2026-10-24',date:'24/10/2026',level:'Cần cố gắng',comment:'Mới vào, cần người hướng dẫn thao tác tráng bánh.'},{kind:'week',period:'2026-W43',date:'24/10/2026',level:'Cần cố gắng',comment:'Những ngày đầu đã quen dụng cụ; tiếp tục thực hành có hướng dẫn.'},{kind:'month',period:'2026-10',date:'24/10/2026',level:'Cần cố gắng',comment:'Mới bắt đầu ngày 22/10; nhận xét tháng chỉ ghi nhận giai đoạn làm quen.'}],
       advance:[],bonus:[],tasks:[{title:'Thực hành tráng bánh cùng người hướng dẫn',due:'2026-10-24T10:30:00+07:00',done:false}],
       training:{can:['Chuẩn bị dụng cụ tráng bánh'],need:['Tráng bánh đều tay'],date:'23/10/2026',comment:'Cần luyện thêm thao tác tráng bánh đều tay.',by:'Ngọc Anh'},notes:[{date:'22/10/2026',text:'Người mới vào; bố trí thời gian hướng dẫn thực hành.'}]
     },
     tranThuHa: {
-      name:'Trần Thu Hà',role:'Người tráng bánh',start:'2024-10-24',tenure:'2 năm',contact:'0900 ••• 505 (minh hoạ)',account:'Đang làm',unpaid:false,
+      name:'Trần Thu Hà',role:'Người tráng bánh',start:'2024-10-24',account:'Đang làm',unpaid:false,
       attendance:{19:{time:'05:30'},20:{time:'05:30'},21:{time:'05:35'},22:{time:'05:30'},23:{time:'05:30'},24:{time:'05:30'}},counts:{orders:0,deliveries:0,cancellations:0,refunds:0},
-      reviews:[{kind:'day',period:'2026-10-24',date:'24/10/2026',level:'Đáp ứng công việc',comment:'Chuẩn bị bếp và hướng dẫn người mới cẩn thận.'},{kind:'week',period:'2026-W43',date:'24/10/2026',level:'Đáp ứng công việc',comment:'Tuần này hỗ trợ người mới làm quen dụng cụ.'},{kind:'month',period:'2026-10',date:'24/10/2026',level:'Đáp ứng công việc',comment:'Giữ đều thao tác tráng bánh trong tháng.'}],
+      reviews:[{kind:'day',period:'2026-10-24',date:'24/10/2026',level:'Đạt',comment:'Chuẩn bị bếp và hướng dẫn người mới cẩn thận.'},{kind:'week',period:'2026-W43',date:'24/10/2026',level:'Đạt',comment:'Tuần này hỗ trợ người mới làm quen dụng cụ.'},{kind:'month',period:'2026-10',date:'24/10/2026',level:'Đạt',comment:'Giữ đều thao tác tráng bánh trong tháng.'}],
       advance:[{date:'22/10/2026',amount:'200.000 đ',approver:'Chủ quán'}],bonus:[],tasks:[{title:'Hướng dẫn Nguyễn Minh Anh tráng bánh',due:'2026-10-24T10:30:00+07:00',done:false}],
       training:{can:['Tráng bánh','Làm trứng'],need:[],date:'23/10/2026',comment:'Đã làm được các thao tác đã hướng dẫn.',by:'Chủ quán'},notes:[{date:'22/10/2026',text:'Nhờ hỗ trợ Nguyễn Minh Anh làm quen dụng cụ.'}]
     }
@@ -168,6 +168,16 @@ const $ = id => document.getElementById(id);
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateLabel = value => value.split('-').reverse().join('/');
 const person = () => sample.people[selected];
+const tenureLabel = start => {
+  if (start > sample.today) return 'Chưa bắt đầu';
+  const [year, month, day] = start.split('-').map(Number);
+  const [todayYear, todayMonth, todayDay] = sample.today.split('-').map(Number);
+  const months = (todayYear - year) * 12 + todayMonth - month - (todayDay < day ? 1 : 0);
+  if (months >= 12) return `${Math.floor(months / 12)} năm`;
+  if (months > 0) return `${months} tháng`;
+  return `${Math.round((Date.UTC(todayYear,todayMonth-1,todayDay) - Date.UTC(year,month-1,day)) / 86400000)} ngày`;
+};
+const tenureSummary = p => p.start > sample.today ? 'Chưa bắt đầu' : `Đã làm ${tenureLabel(p.start)}`;
 const present = record => Boolean(record && !record.cancelled);
 const late = task => !task.done && task.due < sample.now;
 const countDays = p => Object.values(p.attendance).filter(present).length;
@@ -179,6 +189,10 @@ function attendanceControl(id, calendar = false) {
   const checked = present(record), cancelled = Boolean(record?.cancelled);
   return `<label class="attendance-choice"><input type="checkbox" data-attend="${id}" ${checked ? 'checked' : ''} ${checked || cancelled ? 'disabled' : ''} aria-label="Có đi làm ngày 24/10/2026: ${escapeHTML(p.name)}">${cancelled ? 'Đã huỷ' : 'Có đi làm'}</label>${checked ? `<button type="button" data-cancel="${id}" data-origin="${calendar ? 'calendar' : 'list'}" aria-haspopup="dialog" aria-controls="huy-cong-dialog" aria-label="Huỷ công ngày 24/10/2026 của ${escapeHTML(p.name)}">Huỷ công</button>` : cancelled ? `<small>Ghi chú huỷ: ${escapeHTML(record.cancelled)}</small>` : '<small>Chưa tick</small>'}`;
 }
+function arrivalControl(id) {
+  const p = sample.people[id], record = p.attendance[24];
+  return `<small>Giờ đến: ${escapeHTML(present(record) && record.time ? record.time : '—')}</small>${present(record) ? `<label class="field">Giờ đến (tuỳ chọn)<input type="time" data-arrival="${id}" value="${escapeHTML(record.time || '')}" aria-label="Giờ đến ngày 24/10/2026 của ${escapeHTML(p.name)} (tuỳ chọn)"></label>` : ''}`;
+}
 function renderPeople() {
   const entries = Object.entries(sample.people);
   $('tong-nguoi').textContent = entries.length;
@@ -187,7 +201,7 @@ function renderPeople() {
   $('tong-dao-tao').textContent = entries.filter(([,p]) => p.training.need.length).length;
   $('nhan-vien-rows').innerHTML = entries.map(([id,p]) => {
     const recent = [...p.reviews].sort((a,b) => b.date.split('/').reverse().join('-').localeCompare(a.date.split('/').reverse().join('-')))[0];
-    return `<tr class="${id === selected ? 'is-selected' : ''}"><td>${escapeHTML(p.name)}${p.newHire ? '<span class="badge">Mới vào</span>' : ''}<small>${escapeHTML(p.role)}</small>${p.unpaid ? '<small>Người nhà · không lương (C24)</small>' : ''}</td><td>${dateLabel(p.start)}<small>Đã làm ${p.tenure}</small></td><td>${attendanceControl(id)}</td><td>${escapeHTML(p.attendance[24]?.time || 'Chưa có giờ đến')}<small>Đề xuất, chờ chủ quán chốt · U-129</small></td><td>${recent ? `${escapeHTML(recent.level)}<small>${recent.date} · Chủ quán</small><small>Kỳ ${sample.periods[recent.kind].find(ky => ky.key === recent.period).label}</small><small>${escapeHTML(recent.comment)}</small>` : 'Chưa có đánh giá'}<small>Đề xuất, chờ chủ quán chốt · U-130</small></td><td>${p.tasks.filter(t => !t.done).length} đang giao<small>${p.tasks.filter(late).length} quá hạn</small></td><td>${p.training.need.length ? `Cần đào tạo ${p.training.need.length} việc` : 'Chưa ghi nhận nhu cầu thêm'}<small>${escapeHTML(p.training.need.join(', '))}</small></td><td><button type="button" data-profile="${id}" aria-controls="ho-so" aria-pressed="${id === selected}" aria-label="Xem hồ sơ ${escapeHTML(p.name)}">Xem hồ sơ</button></td></tr>`;
+    return `<tr class="${id === selected ? 'is-selected' : ''}"><td>${escapeHTML(p.name)}${p.newHire ? '<span class="badge">Mới vào</span>' : ''}<small>${escapeHTML(p.role)}</small>${p.unpaid ? '<small>Người nhà · không lương (C24)</small>' : ''}</td><td>${dateLabel(p.start)}<small>${tenureSummary(p)}</small></td><td>${attendanceControl(id)}</td><td>${arrivalControl(id)}</td><td>${recent ? `${escapeHTML(recent.level)}<small>${recent.date} · Chủ quán</small><small>Kỳ ${sample.periods[recent.kind].find(ky => ky.key === recent.period).label}</small><small>${escapeHTML(recent.comment)}</small>` : 'Chưa có đánh giá'}</td><td>${p.tasks.filter(t => !t.done).length} đang giao<small>${p.tasks.filter(late).length} quá hạn</small></td><td>${p.training.need.length ? `Cần đào tạo ${p.training.need.length} việc` : 'Chưa ghi nhận nhu cầu thêm'}<small>${escapeHTML(p.training.need.join(', '))}</small></td><td><button type="button" data-profile="${id}" aria-controls="ho-so" aria-pressed="${id === selected}" aria-label="Xem hồ sơ ${escapeHTML(p.name)}">Xem hồ sơ</button></td></tr>`;
   }).join('');
 }
 function renderCalendar() {
@@ -198,9 +212,9 @@ function renderCalendar() {
     let content;
     if (date < p.start) content = '<small>Chưa vào làm</small>';
     else if (day > 24) content = '<small>Chưa tới ngày</small>';
-    else if (day === 24) content = attendanceControl(selected, true);
+    else if (day === 24) content = attendanceControl(selected, true) + arrivalControl(selected);
     else content = `<label><input type="checkbox" disabled ${present(record) ? 'checked' : ''} aria-label="Có đi làm ngày ${day}/10/2026: ${escapeHTML(p.name)}">${record?.cancelled ? 'Đã huỷ' : present(record) ? 'Có đi làm' : 'Chưa ghi nhận'}</label>${record?.cancelled ? `<small>Ghi chú huỷ: ${escapeHTML(record.cancelled)}</small>` : ''}`;
-    if (record?.time && !record.cancelled) content += `<small>Giờ đến: ${record.time}<br>Đề xuất · U-129</small>`;
+    if (day !== 24 && present(record)) content += `<small>Giờ đến: ${escapeHTML(record.time || '—')}</small>`;
     cells.push(`<td class="${day === 24 ? 'today ' : ''}${record?.cancelled ? 'cancelled' : ''}"><b>${day}${day === 24 ? ' · Hôm nay' : ''}</b>${content}</td>`);
   }
   while (cells.length % 7) cells.push('<td aria-hidden="true"></td>');
@@ -223,18 +237,26 @@ function renderCountsAndPay() {
   $('tien-cong').innerHTML = `<div><dt>Số ngày công đã ghi trong kỳ</dt><dd>${countDays(p)} ngày · Không gồm ô đã huỷ</dd></div><div><dt>Hình thức</dt><dd>${p.unpaid ? 'Người nhà làm không lương · vẫn có trong bảng (C24)' : 'Có tiền công · chờ chốt cách tính'}</dd></div><div><dt>Đơn giá</dt><dd>[chưa chốt — C26]<span class="proposal">Đề xuất, chờ chủ quán chốt · C26</span></dd></div><div><dt>Tạm ứng đã ghi trong kỳ</dt><dd>${p.advance.length ? p.advance.map(a => `${a.amount} · ${a.date}<br>Người duyệt: ${a.approver}`).join('<br>') : 'Chưa có khoản tạm ứng minh hoạ'}</dd></div><div><dt>Thưởng lễ Tết đã ghi</dt><dd>${p.bonus.length ? p.bonus.map(b => `${b.amount} · ${b.date}<br>${b.label}`).join('<br>') : 'Chưa có khoản thưởng minh hoạ'}</dd></div><div class="total"><dt>Tổng tiền công</dt><dd><strong>Chờ chốt cách tính</strong><span class="proposal">Đề xuất, chờ chủ quán chốt · C26</span></dd></div>`;
 }
 function renderNotes() {
-  $('ghi-chu-list').innerHTML = person().notes.length ? person().notes.map(n => `<li>${escapeHTML(n.text)}<small>${n.date} · Chủ quán</small></li>`).join('') : '<li class="muted">Chưa có ghi chú của chủ quán.</li>';
+  const visibleNotes = person().notes.map((note,index) => ({note,index})).filter(({note}) => !note.hidden);
+  $('ghi-chu-list').innerHTML = visibleNotes.length ? visibleNotes.map(({note,index}) => `<li>${escapeHTML(note.text)}<small>${note.date} · Chủ quán</small><button type="button" data-hide-note="${index}" aria-label="Ẩn ghi chú ${index + 1} ngày ${note.date} của ${escapeHTML(person().name)}">Ẩn</button></li>`).join('') : '<li class="muted">Chưa có ghi chú đang hiển thị.</li>';
 }
 function renderProfile() {
   const p = person();
   $('ho-so-title').textContent = p.name;
-  $('ho-so-mo-ta').textContent = `${p.role} · Đã làm ${p.tenure}${p.unpaid ? ' · Người nhà làm không lương (C24)' : ''}${p.newHire ? ' · Mới vào' : ''}`;
-  $('thong-tin').innerHTML = [['Vai',p.role],['Ngày bắt đầu',dateLabel(p.start)],['Đã làm bao lâu',p.tenure+' (tại 24/10/2026)'],['Liên hệ',p.contact],['Tài khoản',p.account],['Ghi nhận',p.unpaid ? 'Người nhà không lương (C24)' : p.newHire ? 'Người mới vào' : 'Người làm trong quán']].map(([label,value]) => `<div><dt>${label}</dt><dd>${escapeHTML(value)}</dd></div>`).join('');
+  $('ho-so-mo-ta').textContent = `${p.role} · ${tenureSummary(p)}${p.unpaid ? ' · Người nhà làm không lương (C24)' : ''}${p.newHire ? ' · Mới vào' : ''}`;
+  $('thong-tin').innerHTML = [['Vai',p.role],['Ngày bắt đầu',dateLabel(p.start)],['Đã làm bao lâu',tenureLabel(p.start)+' (tại 24/10/2026)'],['Tài khoản',p.account],['Ghi nhận',p.unpaid ? 'Người nhà không lương (C24)' : p.newHire ? 'Người mới vào' : 'Người làm trong quán']].map(([label,value]) => `<div><dt>${label}</dt><dd>${escapeHTML(value)}</dd></div>`).join('');
+  closeStartForm(false);
   renderCalendar(); renderReviews(); renderCountsAndPay(); renderNotes();
   $('viec-list').innerHTML = p.tasks.length ? p.tasks.map(t => `<li><strong>${escapeHTML(t.title)}</strong><small>Hạn: ${dateLabel(t.due.slice(0,10))} ${t.due.slice(11,16)}</small><p>${t.done ? 'Đã xong' : late(t) ? 'Chưa xong · Quá hạn' : 'Chưa xong · Chưa quá hạn'}</p></li>`).join('') : '<li class="muted">Chưa có việc được giao.</li>';
   $('dao-tao').innerHTML = `<h3>Đã làm được</h3><ul>${p.training.can.map(t => `<li>${escapeHTML(t)}</li>`).join('')}</ul><h3>Cần đào tạo</h3>${p.training.need.length ? `<ul>${p.training.need.map(t => `<li>${escapeHTML(t)}</li>`).join('')}</ul>` : '<p class="muted">Chưa ghi nhận việc cần đào tạo thêm.</p>'}<h3>Nhận xét gần nhất</h3><p>${escapeHTML(p.training.comment)}</p><small>${p.training.date} · ${p.training.by}</small><br><a class="text-link" href="../dao_tao/dao-tao.html">Mở trang Đào tạo →</a>`;
   $('form-ghi-chu').reset(); $('loi-ghi-chu').textContent = ''; $('ghi-chu-moi').removeAttribute('aria-invalid');
   closeReviewForm(false);
+}
+function closeStartForm(focus = true) {
+  $('form-ngay-bat-dau').hidden = true;
+  $('sua-ngay-bat-dau').setAttribute('aria-expanded','false');
+  $('ngay-bat-dau').value = person().start;
+  if (focus) $('sua-ngay-bat-dau').focus();
 }
 function closeReviewForm(focus = true) {
   $('form-danh-gia').hidden = true;
@@ -254,6 +276,14 @@ document.addEventListener('click', event => {
     renderPeople(); renderProfile(); $('ho-so-title').focus();
     notify(`Đang xem hồ sơ ${person().name}. Dữ liệu minh hoạ.`);
   }
+  const hideNoteButton = event.target.closest('[data-hide-note]');
+  if (hideNoteButton) {
+    const index = Number(hideNoteButton.dataset.hideNote);
+    person().notes[index].hidden = true;
+    renderNotes();
+    (document.querySelector('#ghi-chu-list [data-hide-note]') || $('ghi-chu-moi')).focus();
+    notify(`Đã ẩn ghi chú của ${person().name}; nội dung vẫn được giữ trong bản mẫu. Chỉ chủ quán xem.`);
+  }
   const button = event.target.closest('[data-cancel]');
   if (button) {
     cancelPerson = button.dataset.cancel; cancelOrigin = button;
@@ -263,15 +293,41 @@ document.addEventListener('click', event => {
   }
 });
 document.addEventListener('change', event => {
+  const arrival = event.target.closest('[data-arrival]');
+  if (arrival) {
+    const id = arrival.dataset.arrival, record = sample.people[id].attendance[24];
+    if (!present(record) || !arrival.checkValidity()) return;
+    record.time = arrival.value;
+    const inCalendar = Boolean(arrival.closest('.calendar'));
+    refreshAttendance();
+    document.querySelector(`${inCalendar ? '#lich-cong' : '#nhan-vien-rows'} [data-arrival="${id}"]`).focus();
+    notify(`Đã thử ${record.time ? 'ghi giờ đến ' + record.time : 'để trống giờ đến'} của ${sample.people[id].name}; ô công vẫn được giữ. Chưa lưu hệ thống.`);
+    return;
+  }
   const input = event.target.closest('[data-attend]');
   if (!input || !input.checked) return;
   const id = input.dataset.attend;
   sample.people[id].attendance[24] = {}; // Tick công không tự sinh giờ đến.
   const inCalendar = Boolean(input.closest('.calendar'));
   refreshAttendance();
-  document.querySelector(`${inCalendar ? '#lich-cong' : '#nhan-vien-rows'} [data-cancel="${id}"]`).focus();
-  notify(`Đã thử tick công của ${sample.people[id].name}; chưa ghi giờ đến, chưa lưu hệ thống.`);
+  document.querySelector(`${inCalendar ? '#lich-cong' : '#nhan-vien-rows'} [data-arrival="${id}"]`).focus();
+  notify(`Đã thử tick công của ${sample.people[id].name}; giờ đến tuỳ chọn, có thể để trống. Chưa lưu hệ thống.`);
 });
+$('sua-ngay-bat-dau').onclick = () => {
+  if (!$('form-ngay-bat-dau').hidden) { closeStartForm(); return; }
+  $('ngay-bat-dau').value = person().start;
+  $('form-ngay-bat-dau').hidden = false;
+  $('sua-ngay-bat-dau').setAttribute('aria-expanded','true');
+  $('ngay-bat-dau').focus();
+};
+$('huy-ngay-bat-dau').onclick = () => closeStartForm();
+$('form-ngay-bat-dau').onsubmit = event => {
+  event.preventDefault();
+  if (!$('ngay-bat-dau').reportValidity()) return;
+  person().start = $('ngay-bat-dau').value;
+  renderPeople(); renderProfile(); $('sua-ngay-bat-dau').focus();
+  notify(`Đã sửa ngày bắt đầu làm của ${person().name} thành ${dateLabel(person().start)} trong bản mẫu. Chưa lưu hệ thống.`);
+};
 $('dong-huy-cong').onclick = () => $('huy-cong-dialog').close();
 $('huy-cong-dialog').addEventListener('close', () => {
   if (cancelOrigin?.isConnected) cancelOrigin.focus();
@@ -300,7 +356,7 @@ $('form-danh-gia').onsubmit = event => {
   event.preventDefault();
   if (!validateText($('nhan-xet'),'loi-danh-gia','Vui lòng nhập nhận xét, không chỉ nhập khoảng trắng.')) return;
   person().reviews.unshift({kind:periodKind,period:$('ky-danh-gia').value,date:'24/10/2026',level:$('muc-danh-gia').value,comment:$('nhan-xet').value.trim()});
-  renderPeople(); renderReviews(); closeReviewForm(); notify(`Đã thêm đánh giá minh hoạ cho ${person().name}. Chưa lưu hệ thống; đề xuất U-130.`);
+  renderPeople(); renderReviews(); closeReviewForm(); notify(`Đã thêm đánh giá minh hoạ cho ${person().name}. Chưa lưu hệ thống.`);
 };
 $('form-ghi-chu').onsubmit = event => {
   event.preventDefault();

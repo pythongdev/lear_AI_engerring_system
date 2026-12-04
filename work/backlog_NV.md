@@ -88,6 +88,13 @@ màn khác; không mệnh đề `I-0xx` mới.
 đến là ô tuỳ chọn khi tick; đánh giá ba mức *Tốt · Đạt · Cần cố gắng* + nhận xét, ghi *chỉ chủ quán xem*; bỏ dòng *Liên
 hệ*; ngày bắt đầu là ô chủ quán sửa; tiền công giữ nhãn chờ C26.
 **Acceptance** không còn chữ U-129, U-130 hay số điện thoại; gate xanh; Claude chụp 1440px và 390px.
+**Nhận việc 2026-12-04:** thực hiện Codex (phiên `01a23ece-1387-7972-9713-d9fbf65127d2`, `../lean_wt/NV-02` nhánh `codex/NV-02` nền
+`d447ed1`; phiếu, log, báo cáo `../lean_wt/_claude_logs/NV-02/`), duyệt Claude. File đổi: `nhan-vien.html` (+86 −30). Codex bỏ
+nhãn U-129/U-130 và mọi dòng liên hệ, đổi đánh giá về ba mức kèm "Chỉ chủ quán xem", thêm ô giờ đến tuỳ chọn khi tick (trống
+hiện "—"), nút *Sửa ngày bắt đầu*, nút *Ẩn* ghi chú; giữ ba nhãn chờ C26. Gate trong worktree đỏ chỉ ở Gate 1b vì liên kết của
+HOCDB-01 trỏ vào `../lean_wt/`. Claude kiểm: Playwright 1440px và 390px, `scrollWidth` bằng bề rộng sau khi đổi hồ sơ và kỳ, không
+lỗi console; đọc ảnh chụp hồ sơ. Còn lệch nhỏ để NV-11 xử lý: khối *Số máy đếm* ghi *riêng ngày 24/10* trong khi ADR-150 điểm 10
+đọc theo kỳ hôm nay · tuần · tháng của `/owner-period-summary`.
 
 <a id="nv-03"></a>
 ### NV-03 — Cột giờ đến và ngày bắt đầu
