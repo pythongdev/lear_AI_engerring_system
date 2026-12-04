@@ -1,4 +1,4 @@
-// Test KC-16 (ADR-147 điểm 2, 4, 9, 12; work/backlog_KC.md#kc-16): việc của trang Kho và Nguyên liệu trên trang Khoản chi,
+// Test KC-16 (ADR-147 điểm 2, 4, 9, 12; work/backlog_done/backlog_KC.md#kc-16): việc của trang Kho và Nguyên liệu trên trang Khoản chi,
 // bằng các cửa `supply-*` và `expense-items` đang có. Claude viết TRƯỚC code; Codex làm cho xanh mà không sửa điều kiện kiểm nào.
 //   - Ngăn chi tiết của một nguyên liệu: hai tổng, lượng nhập gần nhất, tỉ lệ nhắc, lời nhắc; Ghi lượng · Sổ lượng (sửa có lý do)
 //     · Đặt tỉ lệ nhắc · Chuyển mục (chỉ mục cùng theo dõi lượng và cùng nguồn tiền) · Đặt đơn vị (chỉ khi chưa có).

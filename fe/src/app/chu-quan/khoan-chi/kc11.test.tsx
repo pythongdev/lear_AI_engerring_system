@@ -1,4 +1,4 @@
-// Test KC-11 (ADR-147 điểm 2, 8, 9; work/backlog_KC.md#kc-11, chia lại 2026-11-23): bảng nguyên liệu ba cột của mục theo dõi
+// Test KC-11 (ADR-147 điểm 2, 8, 9; work/backlog_done/backlog_KC.md#kc-11, chia lại 2026-11-23): bảng nguyên liệu ba cột của mục theo dõi
 // lượng, chi tiết ngay dưới dòng (một ngăn mở một lúc) và lịch sử sử dụng của từng thứ. Claude viết TRƯỚC code; Codex làm cho
 // xanh mà không sửa điều kiện kiểm nào.
 //   - Nối theo mã: khoản con `supply_item_id` ↔ thứ trong `GET /supply-items`; thứ chưa xếp mục không vào bảng.

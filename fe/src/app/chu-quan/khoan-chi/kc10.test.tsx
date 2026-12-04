@@ -1,4 +1,4 @@
-// Test KC-10 (ADR-147 điểm 1, 4, 5, 7; work/backlog_KC.md#kc-10): các hộp thao tác của trang Khoản chi dùng cửa thật của
+// Test KC-10 (ADR-147 điểm 1, 4, 5, 7; work/backlog_done/backlog_KC.md#kc-10): các hộp thao tác của trang Khoản chi dùng cửa thật của
 // KC-06. Claude viết TRƯỚC code; Codex làm cho xanh mà không sửa điều kiện kiểm nào.
 //   - Thêm mục: bắt buộc chọn theo dõi lượng (không mặc định), hộp liệt kê các mục hiện có.
 //   - Ghi/Sửa khoản chi: ô Ngày nhập hàng chỉ ở mục theo dõi lượng; trống thì không gửi (backend lấy ngày chi).

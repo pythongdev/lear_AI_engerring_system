@@ -1,4 +1,4 @@
-// Test KC-15 (ADR-147 điểm 9–10; work/backlog_KC.md#kc-15): hai lịch sử của cả mục nguyên liệu. Claude viết TRƯỚC code; Codex
+// Test KC-15 (ADR-147 điểm 9–10; work/backlog_done/backlog_KC.md#kc-15): hai lịch sử của cả mục nguyên liệu. Claude viết TRƯỚC code; Codex
 // làm cho xanh mà không sửa điều kiện kiểm nào.
 //   - *Lịch sử sử dụng nguyên liệu*: đọc `GET /supply-items/{id}` của từng thứ trong mục, con số `used`, mỗi ngày một hàng, mới
 //     trước; chọn một thứ hay tất cả; mở chi tiết một thứ (KC-11) thì chọn theo thứ ấy, đóng thì về tất cả. Một lời gọi hỏng thì

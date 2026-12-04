@@ -75,7 +75,7 @@ is a bug to fix now.
 | Tasks — mô tả dài của **backend admin**, `P3A-01`…`P3A-11` | `work/backlog_done/backlog_AD_BE.md`; thứ tự, mức và cổng: `master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md` (ADR-110) |
 | Tasks — mô tả dài của **chat với app**, `CHAT-01`…`CHAT-34` (chờ ADR-136) | `work/backlog_CHAT.md`; thứ tự, mức và cổng: `master_plan/CHAT_master_plan_banh_cuon_ba_thanh.md` (T-283) |
 | Tasks — mô tả dài của **trang Yêu thích**, `YT-01`…`YT-07`, kèm thứ tự, mức và ai làm | `work/backlog_done/backlog_YT.md` (T-348) |
-| Tasks — mô tả dài của **trang Khoản chi**, `KC-01`…`KC-14`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_KC.md` (T-363) |
+| Tasks — mô tả dài của **trang Khoản chi**, `KC-01`…`KC-19`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_done/backlog_KC.md` (T-363) |
 | Tasks — mô tả dài của **trang Tổng quan theo kỳ**, `TQ-01`…`TQ-13`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_TQ.md` (T-389) |
 | Tasks — mô tả dài của **trang Nhân viên**, `NV-01`…`NV-13`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_NV.md` (T-394) |
 | Tasks — mô tả dài của **lược đồ admin**, `P2A-01`…`P2A-16` | `work/backlog_done/backlog_AD_DB.md`; thứ tự, mức và cổng: `master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md` (ADR-068) |

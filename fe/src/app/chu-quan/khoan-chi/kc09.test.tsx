@@ -1,4 +1,4 @@
-// Test KC-09 (ADR-147 điểm 10; work/backlog_KC.md#kc-09): bảng tổng theo ngày, các khoản chi gom theo ngày, bảng khoản
+// Test KC-09 (ADR-147 điểm 10; work/backlog_done/backlog_KC.md#kc-09): bảng tổng theo ngày, các khoản chi gom theo ngày, bảng khoản
 // con ba cột của mục ngoài nguyên liệu, chi tiết ngay dưới dòng và lịch sử chi riêng. Claude viết TRƯỚC code; Codex làm
 // cho xanh mà không sửa điều kiện kiểm nào. Mọi số tiền hiện ra là số backend trả: dữ liệu mẫu cố ý cho tổng backend
 // KHÁC phép cộng các khoản, để FE tự cộng là đỏ.

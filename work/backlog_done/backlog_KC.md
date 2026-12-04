@@ -112,7 +112,7 @@ cần chúng; Claude bỏ bước không cần, cập nhật phụ thuộc rồi
 |---|---|:--:|---|---|---|
 | [KC-01](#kc-01) | Thiết kế và ADR: nối danh mục, ngày nhập, ngừng dùng, cửa gộp, công thức ước tính, gộp ba trang | L3 | Claude, chủ repo duyệt | Bảng đối chiếu; §8.4/§8.10; ADR-071/074/106/128; khung FE | Cách đọc chưa xác nhận ở §8.10 *Lượt 2026-11-22* |
 | [KC-02](#kc-02) | DB: nối khoản con nguyên liệu với `supply_item`, dấu ngừng dùng | L2 | Claude test trước, Codex làm | KC-01 | — |
-| [KC-03](#kc-03) | DB: ngày nhập trên khoản chi | L2 | Claude test trước, Codex làm | KC-01; KC-02 | — |
+| ~~[KC-03](#kc-03)~~ | ~~DB: ngày nhập trên khoản chi~~ — **gộp vào KC-02 2026-11-22**: cột `expense.received_date` đã có trong migration của KC-02, cửa ghi ở KC-06 | — | — | — | — |
 | ~~[KC-04](#kc-04)~~ | ~~DB: dữ liệu gốc của dự tính~~ — **bỏ 2026-11-22**: số còn và mức dùng đều suy từ sổ (U-122, U-123) | — | — | — | — |
 | [KC-05](#kc-05) | BE: tổng tiền theo ngày và cách đọc lịch sử chi độc lập | L2 | Claude test trước, Codex làm | KC-01 phần đọc tiền | — |
 | [KC-06](#kc-06) | BE: danh mục nối sổ lượng, ngày nhập, ngừng dùng, cửa thêm nguyên liệu kèm tiền | L2 | Claude test trước, Codex làm | KC-02, KC-03, KC-05 | — |
@@ -944,34 +944,34 @@ kế giao dịch và cơ chế xử lý kết quả chưa rõ. **Chặn:** KC-01
 KC-10 và nghiệm thu KC-13. **Đề xuất:** dùng hai cửa hiện có nếu chủ repo chấp nhận hai bước; chỉ thêm API
 nguyên khối khi yêu cầu thành công cùng nhau được duyệt. Không tự gửi lại tiền hoặc tự xoá tên đã tạo để che lỗi.
 
-[html]: ../docs/product/4-fe/thiet_ke/chu_quan/khoan-chi/khoan-chi.html
-[lich-su]: backlog.md
-[yt]: backlog_done/backlog_YT.md
-[rules]: ../CLAUDE.md
-[readme]: ../README.md
-[facts]: ../master_plan/shop-facts.md
-[adr]: ../docs/decisions.md
-[api]: ../docs/product/3-be/openapi.yaml
-[luoc-nl]: ../docs/product/2-db/12-luoc-do-nguyen-lieu.md
-[luoc-chi]: ../docs/product/2-db/15-luoc-do-khoan-chi.md
-[khung-fe]: ../docs/product/4-fe/01-khung-fe.md
-[db-chi]: ../db/migrations/20261014180000_khoan_chi.up.sql
-[db-ct]: ../db/migrations/20261024140000_khoan_chi_chi_tiet.up.sql
-[db-nl]: ../db/migrations/20260930100000_so_nguyen_lieu.up.sql
-[db-ti-le]: ../db/migrations/20261015130000_ti_le_nhac_nguyen_lieu.up.sql
-[route-chi]: ../be/internal/khoanchi/handler.go
-[route-nl]: ../be/internal/nguyenlieu/handler.go
-[svc-chi]: ../be/internal/khoanchi/service.go
-[catalog]: ../be/internal/khoanchi/catalog.go
-[sql-chi]: ../be/internal/khoanchi/sql/doc.sql
-[sql-loai]: ../be/internal/khoanchi/sql/doc_loai.sql
-[sql-con]: ../be/internal/khoanchi/sql/doc_khoan_con.sql
-[sql-nl]: ../be/internal/nguyenlieu/sql/doc.sql
-[sql-so]: ../be/internal/nguyenlieu/sql/doc_so.sql
-[page-chi]: ../fe/src/app/chu-quan/khoan-chi/page.tsx
-[fe-chi]: ../fe/src/app/chu-quan/_components/khoan-chi.tsx
-[hook-chi]: ../fe/src/app/chu-quan/_components/du-lieu-khoan-chi.ts
-[css-chi]: ../fe/src/app/chu-quan/_components/khoan-chi.css
-[fe-kho]: ../fe/src/app/chu-quan/_components/kho.tsx
-[fe-nl]: ../fe/src/app/chu-quan/_components/nguyen-lieu.tsx
-[hook-nl]: ../fe/src/app/chu-quan/_components/du-lieu-nguyen-lieu.ts
+[html]: ../../docs/product/4-fe/thiet_ke/chu_quan/khoan-chi/khoan-chi.html
+[lich-su]: ../backlog.md
+[yt]: backlog_YT.md
+[rules]: ../../CLAUDE.md
+[readme]: ../../README.md
+[facts]: ../../master_plan/shop-facts.md
+[adr]: ../../docs/decisions.md
+[api]: ../../docs/product/3-be/openapi.yaml
+[luoc-nl]: ../../docs/product/2-db/12-luoc-do-nguyen-lieu.md
+[luoc-chi]: ../../docs/product/2-db/15-luoc-do-khoan-chi.md
+[khung-fe]: ../../docs/product/4-fe/01-khung-fe.md
+[db-chi]: ../../db/migrations/20261014180000_khoan_chi.up.sql
+[db-ct]: ../../db/migrations/20261024140000_khoan_chi_chi_tiet.up.sql
+[db-nl]: ../../db/migrations/20260930100000_so_nguyen_lieu.up.sql
+[db-ti-le]: ../../db/migrations/20261015130000_ti_le_nhac_nguyen_lieu.up.sql
+[route-chi]: ../../be/internal/khoanchi/handler.go
+[route-nl]: ../../be/internal/nguyenlieu/handler.go
+[svc-chi]: ../../be/internal/khoanchi/service.go
+[catalog]: ../../be/internal/khoanchi/catalog.go
+[sql-chi]: ../../be/internal/khoanchi/sql/doc.sql
+[sql-loai]: ../../be/internal/khoanchi/sql/doc_loai.sql
+[sql-con]: ../../be/internal/khoanchi/sql/doc_khoan_con.sql
+[sql-nl]: ../../be/internal/nguyenlieu/sql/doc.sql
+[sql-so]: ../../be/internal/nguyenlieu/sql/doc_so.sql
+[page-chi]: ../../fe/src/app/chu-quan/khoan-chi/page.tsx
+[fe-chi]: ../../fe/src/app/chu-quan/_components/khoan-chi.tsx
+[hook-chi]: ../../fe/src/app/chu-quan/_components/du-lieu-khoan-chi.ts
+[css-chi]: ../../fe/src/app/chu-quan/_components/khoan-chi.css
+[fe-kho]: ../../fe/src/app/chu-quan/_components/kho.tsx
+[fe-nl]: ../../fe/src/app/chu-quan/_components/nguyen-lieu.tsx
+[hook-nl]: ../../fe/src/app/chu-quan/_components/du-lieu-nguyen-lieu.ts

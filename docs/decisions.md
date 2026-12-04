@@ -7159,7 +7159,7 @@ khoản của người, khoản chi (§8.10) — chưa có bước; thêm hay kh
 
 **Sửa đổi 2026-11-22 (T-363, chủ repo):** vế *trang kho không có dự kiến hết* của điểm 4 không còn đứng. Chủ repo chọn
 cho máy hiện *ước tính còn dùng N ngày* (chỉ để xem, không nhắc, không chặn bán) và gộp trang Kho cùng trang Nguyên liệu
-vào trang Khoản chi — lời ở `master_plan/shop-facts.md` §8.10 *Lượt 2026-11-22*; thiết kế dựng ở `work/backlog_KC.md` KC-01.
+vào trang Khoản chi — lời ở `master_plan/shop-facts.md` §8.10 *Lượt 2026-11-22*; thiết kế dựng ở `work/backlog_done/backlog_KC.md` KC-01.
 
 ### ADR-104 — Lời chủ quán 2026-10-14 lật hai luật đã dựng: tài khoản có mật khẩu thay chọn tên, SSE thay Telegram
 
@@ -9098,7 +9098,7 @@ chi cũ của thứ đã ngừng giữ luật T-248 hiện hành cho khoản con
 lát, trong khi nối bằng khoá ngoại đủ cho cùng hành vi; ghép theo tên lúc migration — chủ repo chọn tự xếp; cộng dồn lượng
 theo từng lần mua — chủ repo không chọn, và phải viết lại I-025 · I-026; cất mức dùng hay số ngày — đều suy được từ sổ.
 
-**Consequences:** thứ tự thi công `KC-02` → `KC-03` → `KC-05` → `KC-06` → `KC-07` → FE (`work/backlog_KC.md`). Hai lát cũ
+**Consequences:** thứ tự thi công `KC-02` → `KC-03` → `KC-05` → `KC-06` → `KC-07` → FE (`work/backlog_done/backlog_KC.md`). Hai lát cũ
 (ADR-071, ADR-106) thêm cột, không đổi cột nào. Trong lúc lane chạy, trang Kho và Nguyên liệu vẫn chạy như cũ trên cùng dữ
 liệu. Lùi: mỗi migration lùi được tới lúc có dòng dùng cột mới (khoá chặn, ADR-065).
 
