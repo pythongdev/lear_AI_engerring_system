@@ -9103,3 +9103,62 @@ theo từng lần mua — chủ repo không chọn, và phải viết lại I-02
 liệu. Lùi: mỗi migration lùi được tới lúc có dòng dùng cột mới (khoá chặn, ADR-065).
 
 **Applies to:** `KC-01`…`KC-14` · `I-025` · `I-026` · `I-029` · ADR-071 · ADR-103 · ADR-106 · T-247 · T-248.
+
+## ADR-150 — Trang Nhân viên: giờ đến là mốc tuỳ chọn trên ô công, ngày bắt đầu là một cột của người, đánh giá và ghi chú là hai bảng riêng chỉ chủ quán đọc, sáu nhóm cửa mới đều lớp chủ quán
+
+**Status:** **Đã chốt** 2026-12-03 — Claude Code thiết kế ở `NV-01` (mức **L3**, lane `work/backlog_NV.md`); chủ repo duyệt
+cùng ngày trong câu hỏi có sẵn phương án, chọn *một đánh giá mỗi kỳ, sửa được* (điểm 3) và *huỷ ô công rồi tick lại* (điểm 1).
+Bốn lời nền là lời chủ repo ở `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03* (đóng U-129, U-130). Mọi điểm dưới là
+thiết kế của Claude, chưa phải lời chủ quán.
+
+**Context:** Bản mẫu `docs/product/4-fe/thiet_ke/chu_quan/nhan-vien/nhan-vien.html` (T-393) bày danh sách và hồ sơ nhân viên.
+Database có `attendance_day` (ADR-072), `staff_advance` và `holiday_bonus` (ADR-073), `training_record`, `assigned_task`,
+nhưng hợp đồng 0.86.0 **không có cửa** chấm công, tạm ứng hay thưởng (`master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md`:
+*lát đã dựng mà chưa trang nào cần*). Không có chỗ lưu giờ đến, ngày bắt đầu, đánh giá hay ghi chú.
+
+**Decision:**
+
+1. **Giờ đến: cột `attendance_day.arrived_at timestamptz NULL`** (QD-30, hậu tố `_at`). Chỉ ghi lúc tick; ô cũ giữ `NULL`.
+   Vai ghi **không** có quyền `UPDATE` cột này: ghi sai giờ thì huỷ ô (ghi chú bắt buộc, ADR-072 điểm 4) rồi tick lại — giữ
+   một đường sửa duy nhất có vết. Backend (tầng 3) từ chối `arrived_at` không rơi vào `work_date` theo múi giờ quán hay ở
+   tương lai, mã `invalid_request`, `field = arrived_at`; database không xét vì phép đổi múi giờ không bất biến.
+2. **Ngày bắt đầu: cột `person.start_date date NULL`** (hậu tố `_date` như `work_date`; QD-03 cấm `_on`). `NULL` = chủ quán
+   chưa nhập; FE không thay bằng `created_at`. Backend từ chối ngày sau hôm nay. Vai ghi được cấp `UPDATE (start_date)`; vết
+   bằng `record_revision_capture` của `person` (QD-52). **Không** thêm số điện thoại (lời 2026-12-03 điểm 3).
+3. **Bảng `staff_review`** — một đánh giá của chủ quán cho một người một kỳ: `worker_person_id` → `person`; `period_code`
+   `day|week|month`; `period_start_date` — ràng buộc kiểm: `week` ⇒ thứ Hai (`isodow = 1`), `month` ⇒ mùng 1; `rating_code`
+   `good|ok|needs_work` (*Tốt · Đạt · Cần cố gắng*); `remark` chữ, `NULL` được, có thì không trắng; người viết `person_id`,
+   `created_at`, `hidden_at`, `hidden_by_person_id` theo khuôn `training_record`. **Một đánh giá sống mỗi người mỗi kỳ**
+   (chỉ mục duy nhất trên `(worker_person_id, period_code, period_start_date) WHERE hidden_at IS NULL`); sửa mức và nhận xét
+   tại chỗ có vết, không xoá. Ba loại kỳ độc lập: một ngày trong tuần có đánh giá ngày lẫn đánh giá tuần là bình thường.
+4. **Bảng `staff_note`** — sổ ghi chú: `worker_person_id`, `body` không trắng, `person_id`, `created_at`, `hidden_at`,
+   `hidden_by_person_id`. Thêm và ẩn; **không sửa** (bản mẫu chỉ có Ẩn), ghi lại là một dòng mới.
+5. **Cửa chấm công**, gói mới `chamcong`: `GET /attendance-days?from&to[&worker_person_id]` (khoảng ≤ 62 ngày, gồm ô đã huỷ
+   kèm ghi chú và người huỷ); `POST /attendance-days` `{worker_person_id, work_date, arrived_at?}`; `POST
+   /attendance-days/{attendance_day_id}/cancellation` `{cancel_note}`. Từ chối: trùng ô sống (`attendance_day_one_live_per_worker_day_key`)
+   ⇒ `attendance_day_already_ticked` (409); ngày đã báo nghỉ (`attendance_day_on_leave_check`, nay `unreviewed`) ⇒
+   `attendance_day_on_leave` (409); huỷ ô đã huỷ ⇒ `attendance_day_not_live` (409); người là chủ quán ⇒ `invalid_request`.
+6. **Cửa hồ sơ và ngày bắt đầu**, gói mới `nhanvien`: `GET /staff-profiles` — mỗi người không phải chủ quán: `person_id`,
+   `display_name`, `start_date`; `PUT /people/{person_id}/start-date` `{start_date: date|null}`. `Person` và `GET /people`
+   **giữ nguyên** (nhiều màn và vai trạm đang dùng; ngày bắt đầu là thông tin của chủ quán).
+7. **Cửa đánh giá và ghi chú**, gói `nhanvien`: `GET /staff-reviews?worker_person_id[&period_code]`, `POST /staff-reviews`,
+   `PUT /staff-reviews/{staff_review_id}` `{rating_code, remark}`, `POST /staff-reviews/{staff_review_id}/hiding`; `GET
+   /staff-notes?worker_person_id`, `POST /staff-notes`, `POST /staff-notes/{staff_note_id}/hiding`. Trùng kỳ ⇒
+   `staff_review_period_taken` (409); kỳ sai thứ Hai / mùng 1 ⇒ `invalid_request`, `field = period_start_date`.
+8. **Cửa đọc tạm ứng và thưởng**, gói `nhanvien`: `GET /staff-payments?worker_person_id&from&to` ⇒ `{advances: [{staff_advance_id,
+   amount_vnd, paid_date, approver_person_id}], holiday_bonuses: [{holiday_bonus_id, amount_vnd, paid_date}]}`, xếp theo
+   `paid_date` rồi id. **Không tổng**, không cửa ghi (cách đọc 6 của sổ NV; C26 · C33 còn mở).
+9. **Quyền: mọi cửa ở điểm 5–8, kể cả đọc, lớp chủ quán (`authz.NeedOwner`)** — lời *chỉ chủ quán xem* (điểm 2, 4 của lượt
+   2026-12-03), C34 (*chỉ chủ quán xem bảng lương*) và §8.7 (*chủ quán tick hết*). Mỗi cửa một dòng ma trận ở
+   `docs/product/3-be/02-vai-va-quyen.md`. **Không** thêm mệnh đề `I-0xx` mới: quyền đọc là luật cửa, test `owner_only` của
+   từng cửa đọc giữ nó (NV-05…NV-08).
+10. **Số máy đếm** trong hồ sơ đọc dòng `staff` của `GET /owner-period-summary` (ADR-149 điểm 5); không cửa đếm thứ hai.
+    **Cần đào tạo** = ghi nhận `training_record` sống mới nhất của người ấy có `rating_code = not_yet` (cách đọc 3 của sổ NV),
+    FE tính từ `GET /training-records?trainee_person_id=`; không cột mới.
+
+**Consequences:** hai migration (NV-03 hai cột, NV-04 hai bảng), hai gói backend mới, 13 đường gọi mới, bốn mã lỗi mới, hợp
+đồng tăng version ở từng bước. Sửa giờ đến phải qua huỷ rồi tick lại — thêm một thao tác, đổi lại không có đường sửa không
+lý do. Đánh giá một-mỗi-kỳ nghĩa là đổi ý thì sửa, lịch sử đổi nằm ở vết chứ không ở danh sách.
+
+**Applies to:** `NV-01`…`NV-13` · ADR-072 · ADR-073 · ADR-105 · ADR-149 · QD-03 · QD-30 · QD-50 · QD-52 · `master_plan/shop-facts.md`
+§8.7.

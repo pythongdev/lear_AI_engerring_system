@@ -75,6 +75,10 @@ mức `good|ok|needs_work`, nhận xét, người viết, ẩn có vết; một 
 **chỉ chủ quán**; tick · huỷ công chỉ chủ quán theo §8.7); có cần mệnh đề `I-0xx` mới cho *đánh giá chỉ chủ quán đọc*
 không (`quality/invariants.md`). Cập nhật [bản mẫu][html] không thuộc bước này (NV-02).
 **Acceptance** ADR có đủ các mục trên; mỗi dòng bảng đối chiếu có nguồn; chủ repo duyệt.
+**Nhận việc 2026-12-03:** Claude. Thiết kế là **ADR-150**, chủ repo duyệt cùng ngày (một đánh giá mỗi kỳ, sửa được; sửa giờ
+đến bằng huỷ ô rồi tick lại). Hệ quả cho các bước sau: tên cột `attendance_day.arrived_at`, `person.start_date`; hai bảng
+`staff_review`, `staff_note`; gói mới `chamcong` (NV-05) và `nhanvien` (NV-06…NV-08); `Person` không đổi nên NV-06 không chạm
+màn khác; không mệnh đề `I-0xx` mới.
 
 <a id="nv-02"></a>
 ### NV-02 — Sửa bản mẫu theo lời 2026-12-03
