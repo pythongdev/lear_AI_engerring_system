@@ -80,6 +80,7 @@ ngược từ dưới lên, **từng bước một**.
 | 52 | `20261124100000_combo_cap_nhat` | `T-315` | `menu_combo_item.retired_at`, chỉ một dòng còn dùng mỗi món, trigger hoãn giữ combo không rỗng và trigger vết thêm món vào combo đã có; lùi từ chối khi đã rút thành phần, rỗng mới trả khoá duy nhất và quyền cũ | 26 · 51 |
 | 53 | `20261124110000_anh_combo` | `T-315` | thêm `menu_combo.image_code`, CHECK khoá tệp ảnh; lùi khoá bảng, từ chối khi còn ảnh đang dùng, rỗng mới gỡ cột | 52 |
 | 55 | `20261204120000_gio_den_ngay_bat_dau` | `NV-03` | thêm giờ đến tuỳ chọn trên `attendance_day` và ngày bắt đầu trên `person` (ADR-150 điểm 1–2); giữ quyền UPDATE ba dấu huỷ của ô công, ngày bắt đầu dùng quyền UPDATE sẵn có của người; lùi khoá cả hai bảng, từ chối khi một trong hai cột còn giá trị, rỗng mới gỡ cột | 8 · 10 |
+| 56 | `20261204130000_danh_gia_ghi_chu` | `NV-04` | `staff_review` · `staff_note`: đánh giá một dòng sống mỗi người mỗi kỳ, sổ ghi chú chỉ thêm/ẩn; quyền UPDATE theo cột và trigger vết (ADR-150 điểm 3–4). Lùi khoá cả hai bảng, từ chối khi có dòng kể cả đã ẩn; rỗng mới gỡ trigger và bảng cùng sequence/quyền/chỉ mục | 8 · 20 |
 
 **Bước 8 gắn trigger vết lên mọi bảng của các bước 1…8** đang có lúc nó chạy. Một bước sau
 thêm bảng mới thì chính bước ấy gắn trigger cho bảng của nó — phép kiểm `QD-52`

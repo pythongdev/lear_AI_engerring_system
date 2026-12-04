@@ -661,6 +661,29 @@ type StaffAdvance struct {
 	CreatedAt        pgtype.Timestamptz
 }
 
+type StaffNote struct {
+	ID               int64
+	WorkerPersonID   int64
+	Body             string
+	PersonID         int64
+	CreatedAt        pgtype.Timestamptz
+	HiddenAt         pgtype.Timestamptz
+	HiddenByPersonID pgtype.Int8
+}
+
+type StaffReview struct {
+	ID               int64
+	WorkerPersonID   int64
+	PeriodCode       string
+	PeriodStartDate  pgtype.Date
+	RatingCode       string
+	Remark           pgtype.Text
+	PersonID         int64
+	CreatedAt        pgtype.Timestamptz
+	HiddenAt         pgtype.Timestamptz
+	HiddenByPersonID pgtype.Int8
+}
+
 type StationJob struct {
 	ID                   int64
 	SalesOrderID         int64

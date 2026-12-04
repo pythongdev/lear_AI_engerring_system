@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.82.0
+  version: 0.82.1
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -10315,6 +10315,25 @@ x-constraint-errors:
   staff_advance_pkey: internal
   staff_advance_positive_amount_check: unreviewed
   staff_advance_worker_person_fkey: unreviewed
+  # NV-04: chưa có cửa dùng hai bảng; NV-07 xét lại các tên này khi dựng cửa.
+  staff_note_body_check: unreviewed
+  staff_note_hidden_after_created_check: unreviewed
+  staff_note_hidden_by_iff_hidden_check: unreviewed
+  staff_note_hidden_by_person_fkey: unreviewed
+  staff_note_person_fkey: unreviewed
+  staff_note_pkey: internal
+  staff_note_worker_person_fkey: unreviewed
+  staff_review_hidden_after_created_check: unreviewed
+  staff_review_hidden_by_iff_hidden_check: unreviewed
+  staff_review_hidden_by_person_fkey: unreviewed
+  staff_review_one_live_per_worker_period_key: unreviewed
+  staff_review_period_code_check: unreviewed
+  staff_review_period_start_check: unreviewed
+  staff_review_person_fkey: unreviewed
+  staff_review_pkey: internal
+  staff_review_rating_code_check: unreviewed
+  staff_review_remark_check: unreviewed
+  staff_review_worker_person_fkey: unreviewed
   station_job_component_columns_check: internal
   station_job_id_if_made_or_served_key: internal
   station_job_id_order_key: internal
