@@ -104,6 +104,14 @@ lỗi console; đọc ảnh chụp hồ sơ. Còn lệch nhỏ để NV-11 xử 
 ngày bắt đầu trên `person` (cho phép `NULL`, không sau ngày hôm nay nếu ADR chọn); quyền cột cho vai ghi; tài liệu lát
 mới `docs/product/2-db/32-…` và dòng ở `07-thu-tu-migration.md`; ánh xạ tên ràng buộc mới ở hợp đồng và `apierr.go`.
 **Acceptance** xuôi · lùi · xuôi lại xanh; ô cũ đọc được; Gate 1e, 1g xanh.
+**Nhận việc 2026-12-04:** thực hiện Codex (phiên `01a23ecf-c644-7d53-ad79-23653d0cf0c3`, `../lean_wt/NV-03` nhánh `codex/NV-03`
+nền `6f77f9b`; phiếu, log, báo cáo `../lean_wt/_claude_logs/NV-03/`), duyệt Claude. Claude viết trước
+`db/tests/nv03_arrival_start_date.sql`. Codex viết migration `20261204120000_gio_den_ngay_bat_dau` (không GRANT mới: `person` đã có
+UPDATE toàn bảng từ `db/init/`, `attendance_day` giữ ba cột UPDATE của lần huỷ), lát 32, dòng bước 55, sinh lại 28 `models.go`; dừng
+đúng luật ở hai chỗ ngoài phiếu. Vòng sửa 1: sinh lại `taikhoan/.../doc_nguoi.sql.go` (kiểu `DocNguoiRow`, code gọi không phải sửa).
+Claude sửa I-027 (*Sửa 2026-12-04*: ô mang giờ đến tuỳ chọn) và danh sách cột của `db/tests/i027_…sql`; thêm lát 32 vào dòng §2 của
+`CLAUDE.md`. Claude chạy trong worktree: `db-check` PASS (54 bước xuôi · lùi · xuôi lại, test NV-03 và I-027 xanh), `be-check` 33/33.
+Đưa về repo chính: chép file mới, chèn dòng 55 sau dòng 54 của TQ-03, sinh lại sqlc trên cây chính (`check-sqlcgen` PASS).
 
 <a id="nv-04"></a>
 ### NV-04 — Bảng đánh giá và sổ ghi chú

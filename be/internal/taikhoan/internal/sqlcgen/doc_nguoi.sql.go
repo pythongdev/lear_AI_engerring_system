@@ -7,15 +7,24 @@ package sqlcgen
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const docNguoi = `-- name: DocNguoi :one
 SELECT id, display_name, is_owner, created_at FROM person WHERE id=$1
 `
 
-func (q *Queries) DocNguoi(ctx context.Context, id int64) (Person, error) {
+type DocNguoiRow struct {
+	ID          int64
+	DisplayName string
+	IsOwner     bool
+	CreatedAt   pgtype.Timestamptz
+}
+
+func (q *Queries) DocNguoi(ctx context.Context, id int64) (DocNguoiRow, error) {
 	row := q.db.QueryRow(ctx, docNguoi, id)
-	var i Person
+	var i DocNguoiRow
 	err := row.Scan(
 		&i.ID,
 		&i.DisplayName,

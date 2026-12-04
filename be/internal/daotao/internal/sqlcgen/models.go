@@ -71,6 +71,7 @@ type AttendanceDay struct {
 	CancelledAt         pgtype.Timestamptz
 	CancelledByPersonID pgtype.Int8
 	CancelNote          pgtype.Text
+	ArrivedAt           pgtype.Timestamptz
 }
 
 type Bill struct {
@@ -508,6 +509,7 @@ type Person struct {
 	DisplayName string
 	IsOwner     bool
 	CreatedAt   pgtype.Timestamptz
+	StartDate   pgtype.Date
 }
 
 type Prepayment struct {

@@ -1292,9 +1292,15 @@ Mệnh đề của mức 2 mảng con người (`master_plan/shop-facts.md` §8.
 **Mệnh đề không nói** huỷ rồi có được **tick lại** đúng người, đúng ngày ấy không: mệnh đề chỉ giữ *nhiều nhất
 một ô còn hiệu lực*, nên một ô mới sau khi ô cũ đã huỷ không bị cấm. Nó không nói chủ quán có được tick **bù cho
 một ngày đã qua** hay không: ngày của ô và lúc tick là hai thứ đọc riêng, mệnh đề không buộc chúng
-trùng nhau. Nó không nói **muộn bao nhiêu phút thì ghi nhận là muộn** — `C32` chưa nêu ngưỡng ấy, và
-một ô ngày không mang giờ tới nên không có gì để so; chưa có lời thì không có chỗ cất để sẵn cho nó
-(kế hoạch lược đồ admin §3 điểm 2). Nó không nói về **ngày nghỉ**: `C30` chốt nghỉ đột xuất không
+trùng nhau. Nó không nói **muộn bao nhiêu phút thì ghi nhận là muộn** — `C32` chưa nêu ngưỡng ấy; ô
+nay mang **giờ đến tuỳ chọn** nhưng không có ngưỡng nào để so, và chưa có lời thì không có chỗ cất để sẵn
+cho ngưỡng (kế hoạch lược đồ admin §3 điểm 2).
+
+*Sửa 2026-12-04 (Claude Code, `NV-03`; lời chủ repo 2026-12-03, đóng U-129, `master_plan/shop-facts.md` §8.7
+*Lượt 2026-12-03*):* một ô **có thể** mang **giờ đến** (`arrived_at`) do chủ quán điền lúc tick, không bắt buộc.
+Giờ đến không đổi mệnh đề: vẫn một người, một ngày, nhiều nhất một ô còn hiệu lực; giờ đến không sinh khoản trừ,
+không sinh nhãn đi muộn; ghi sai giờ thì huỷ ô (ghi chú bắt buộc) rồi tick lại — vai ghi không sửa được giờ
+tại chỗ (ADR-150 điểm 1). Nó không nói về **ngày nghỉ**: `C30` chốt nghỉ đột xuất không
 trừ tiền và chưa rõ vế nghỉ có báo trước, và một ngày không có ô không phải một ngày nghỉ đã ghi. Nó
 cũng không nói một ô ngày đổi ra lương thế nào (`C26` nói *theo buổi và theo tuần*, `C33`).
 

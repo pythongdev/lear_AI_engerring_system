@@ -207,8 +207,8 @@ BEGIN
 
   -- Vế "không ô nào sinh khoản trừ" và "không giờ tới, không ngưỡng đi muộn" (tầng 3, kiểm bằng
   -- ĐỌC LƯỢC ĐỒ): lát có đúng một bảng, và danh sách cột của nó là đúng danh sách dưới đây. Thêm
-  -- một cột — giờ tới, giờ về, buổi, đi muộn, một khoản trừ — là đổi mệnh đề I-027 trước, rồi mới
-  -- đổi dòng này.
+  -- một cột — giờ về, buổi, đi muộn, một khoản trừ — là đổi mệnh đề I-027 trước, rồi mới đổi dòng này.
+  -- arrived_at thêm 2026-12-04 (NV-03) sau khi I-027 ghi Sửa 2026-12-04.
   SELECT string_agg(table_name::text, ',' ORDER BY table_name::text COLLATE "C") INTO cols
   FROM information_schema.tables WHERE table_schema = 'shop' AND table_name LIKE 'attendance%';
   IF cols IS DISTINCT FROM 'attendance_day' THEN
@@ -216,10 +216,10 @@ BEGIN
   END IF;
   SELECT string_agg(column_name::text, ',' ORDER BY column_name::text COLLATE "C") INTO cols
   FROM information_schema.columns WHERE table_schema = 'shop' AND table_name = 'attendance_day';
-  IF cols IS DISTINCT FROM 'cancel_note,cancelled_at,cancelled_by_person_id,created_at,id,person_id,work_date,worker_person_id' THEN
+  IF cols IS DISTINCT FROM 'arrived_at,cancel_note,cancelled_at,cancelled_by_person_id,created_at,id,person_id,work_date,worker_person_id' THEN
     RAISE EXCEPTION 'I-027: cột của attendance_day khác danh sách đã duyệt: %', cols;
   END IF;
-  RAISE NOTICE 'I-027 đọc lược đồ — attendance_day: % — không giờ tới, không buổi, không ngưỡng đi muộn, không khoản trừ', cols;
+  RAISE NOTICE 'I-027 đọc lược đồ — attendance_day: % — giờ đến tuỳ chọn (NV-03), không buổi, không ngưỡng đi muộn, không khoản trừ', cols;
 
   -- Không đường nào đi từ một ô tới thứ khác: không khoá ngoại nào ngoài ba khoá trỏ về người,
   -- không bảng nào trỏ vào ô; không hàm nào của schema nhắc tới ô; không trigger nào ngoài trigger vết.
