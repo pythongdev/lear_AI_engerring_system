@@ -12,7 +12,8 @@
 .kc-page .kc-history-table{min-width:360px}
 .kc-page .kc-data-table thead{display:table-header-group}
 .kc-page .kc-data-table tbody tr{display:table-row;padding:0;border:0}
-.kc-page .kc-data-table th,.kc-page .kc-data-table td{display:table-cell;padding:12px;vertical-align:top;border-bottom:1px solid var(--kc-line);font-size:12px;overflow-wrap:normal}
+.kc-page .kc-data-table tr:hover{background:none}
+.kc-page .kc-data-table th,.kc-page .kc-data-table td{display:table-cell;height:auto;white-space:normal;padding:12px;vertical-align:top;border-bottom:1px solid var(--kc-line);font-size:12px;overflow-wrap:normal}
 .kc-page .kc-data-table th{color:var(--kc-muted);font-size:11px;font-weight:600;white-space:nowrap}
 .kc-page .kc-data-table td:first-child{white-space:nowrap}
 .kc-page .kc-data-table td.kc-amount{display:table-cell;grid-column:auto;grid-row:auto;padding:12px;background:none;color:var(--kc-text);border-radius:0;white-space:nowrap}
@@ -55,10 +56,12 @@
 .kc-history-body>.kc-table-wrap{margin-top:12px}
 .kc-page .kc-history-body .kc-history-table{min-width:0}
 .kc-page .kc-history-body .kc-history-table td:first-child{white-space:normal}
-.kc-history-body .kc-day-list li{flex:1 1 150px}
+.kc-page .kc-history-body .kc-usage-table th:first-child,.kc-page .kc-history-body .kc-usage-table td:first-child{width:1%;white-space:nowrap}
+.kc-page .kc-history-body .kc-usage-table th:nth-child(2),.kc-page .kc-history-body .kc-usage-table td:nth-child(2){width:auto}
+.kc-history-body .kc-day-list li{flex:1 1 150px;overflow-wrap:break-word}
 .kc-page .kc-history-jump{border-color:var(--kc-accent);color:var(--kc-accent)}
 @media(min-width:1024px){.kc-category-histories{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.kc-history-body .kc-day-list li{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}.kc-page .kc-history-body .kc-history-table th{white-space:normal}}
+@media(max-width:520px){.kc-history-body .kc-day-list li{flex:1 1 100%;min-width:0}.kc-page .kc-history-body .kc-history-table th{white-space:normal}}
 .kc-supply-group{margin-top:16px;padding:16px;border:1px solid var(--kc-line);border-radius:12px;background:var(--kc-panel);min-width:0}
 .kc-supply-group ul{list-style:none;margin:10px 0 0;padding:0}
 .kc-supply-group li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 0;border-top:1px solid var(--kc-line);overflow-wrap:anywhere}
@@ -69,3 +72,7 @@
 .kc-page .kc-supply-ledger button{min-height:36px;padding:5px 9px}
 /* KC-16 (Claude): khung cuộn của Sổ lượng không góp bề rộng cho bảng nguyên liệu bên ngoài; bảng sổ tự cuộn ngang trong ngăn chi tiết. */
 .kc-page .kc-item-detail .kc-ledger-wrap{width:0;min-width:100%}
+/* KC-17 (Claude): màn hẹp bớt đệm lồng nhau của hai khối lịch sử để ô tên không còn ~50 px. */
+@media(max-width:520px){.kc-category-histories{padding:8px 0}.kc-history-body{padding:10px 6px}.kc-page .kc-history-body .kc-history-table th,.kc-page .kc-history-body .kc-history-table td{padding-left:6px;padding-right:6px}}
+/* KC-18: hai thao tác đầu trang chia đều chiều rộng khi tiêu đề xếp dọc. */
+@media(max-width:1099.98px){.kc-header>.kc-actions{width:100%;min-width:0;flex-wrap:nowrap}.kc-header>.kc-actions>button{flex:1 1 0;min-width:0;padding-inline:8px;white-space:nowrap}}

@@ -21,7 +21,8 @@
 .cb-toolbar input{width:min(240px,100%)}
 .cb-table-scroll{min-width:0;max-width:100%;overflow-x:auto}
 .combo-shell table{width:100%;border-collapse:collapse;text-align:left;margin-top:6px}
-.combo-shell th,.combo-shell td{padding:8px;border-bottom:1px solid var(--cb-line);vertical-align:top}
+.combo-shell tr:hover{background:none}
+.combo-shell th,.combo-shell td{height:auto;white-space:normal;padding:8px;border-bottom:1px solid var(--cb-line);vertical-align:top}
 .combo-shell th{font-weight:400;color:var(--cb-muted);white-space:nowrap}
 .combo-shell tr:last-child td{border-bottom:0}
 .combo-shell td:last-child,.combo-shell th:last-child{text-align:right}

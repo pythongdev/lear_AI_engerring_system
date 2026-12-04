@@ -5087,11 +5087,13 @@ module theo cách riêng, test chỉ đọc vai và tên truy cập; T-232 ghi *
 T-233 bỏ CSS module ở trang khách, dùng file CSS thường có lớp gốc và lớp Tailwind. Chưa thêm luật chặn `*.module.css` — chờ lần thứ hai
 (`quality/review-gate.md` → *Vòng phản hồi*). Việc giao diện ở `fe/` cần ảnh chụp trình duyệt thật làm bằng chứng, không chỉ test.
 
+*Chữa 2026-11-25 (T-380, Codex làm, Claude duyệt):* chủ repo yêu cầu sửa mọi finding còn mở; `scripts/check-fe-rules.sh` nay đỏ khi có file `*.module.css` dưới `fe/`, lời đỏ nêu tên file và F-075. Không sửa cấu hình Turbopack — luật đo được bằng test, cấu hình chỉ kiểm được bằng mắt.
+
 **Related task:**
 `T-232` · `T-233`
 
 **Status:**
-Open
+Closed 2026-11-25 (T-380)
 
 ### F-076 — `next build` của Next.js 16.4.0 tự dừng cách lượt để nhắc nâng cấp bảo mật, làm Gate 1 lúc đỏ lúc xanh
 
@@ -5141,11 +5143,13 @@ lặp lại cùng chỗ lệch.
 Chưa sửa. Tạm ghi hai dòng `chưa có lát` kèm *vì sao* nêu rõ (D) và chỗ giữ ở tầng 3 (`TestI041_*` · `TestI042_*`). Cách sửa thật: thêm một trạng
 thái cho (D) vào khuôn §2.1 và `scripts/reconcile.sh` (in `NOTE`, không đỏ, đòi chỉ tên test tầng 3) — một task L1 riêng, Claude giao.
 
+*Chữa 2026-11-25 (T-380):* khuôn §2.1 có thêm trạng thái `hành vi — tầng 3`; `scripts/reconcile.sh` in `NOTE` cho dòng ấy và đỏ khi tên `TestI0xx_…` cùng mã không có hàm khớp dưới `be/`. Năm dòng `I-041`…`I-045` đã chuyển sang trạng thái mới.
+
 **Related task:**
 `CHAT-03`
 
 **Status:**
-Open
+Closed 2026-11-25 (T-380)
 
 ### F-078 — `TestI034_DatMuc*` của gói `combo` đỏ một lần ở dữ liệu dựng `counter_duty`, chạy lại thì xanh
 
@@ -5172,11 +5176,13 @@ mở như vậy làm đỏ ít nhất tám gói test khác trong cùng lượt `
 gói `combo` đỏ (1/32). Vì gói `combo` đứng một mình trên database của nó, lần tái diễn kế tiếp của finding này chỉ có thể do chính
 test của `combo` hoặc do đồng hồ — không còn do gói khác để lại ca mở.
 
+*Chữa 2026-11-25 (T-381, Codex làm, Claude duyệt):* `dung` đóng ca tại `greatest(now(), started_at + 1 µs)` và mở ca mới tại mốc đóng lớn nhất, chờ tới khi ca có hiệu lực; ca mở lệch quá một giây vẫn đỏ với lời chẩn đoán. Claude trả câu dựng về bản cũ, giữ test mới: `TestYC15_F078_DungChiuCaMoLechNho` đỏ với đúng lời `counter_duty_ended_after_started_check` của finding; bản sửa xanh, `be-check` 33/33 gói. Nguyên nhân gốc của đồng hồ (cùng mốc hay chỉnh lùi) vẫn chưa đo — test nay chịu được cả hai.
+
 **Related task:**
 `T-310`
 
 **Status:**
-Open
+Closed 2026-11-25 (T-381)
 
 ### F-079 — Hook `commit-msg` nhận biết `--amend` bằng `ps`; nơi nào chặn `ps` thì hai ca `--amend` của test đỏ và gate đỏ giả
 
@@ -5232,11 +5238,13 @@ dòng §2.1* chỉ đọc file (`./scripts/reconcile.sh --codes` chạy không c
 cổng tĩnh chạy mọi lượt (cùng kiểu Gate 1e). Đây là lần đầu ghi; theo
 `quality/review-gate.md` *Vòng phản hồi*, lần hai mới thành cổng.
 
+*Chữa 2026-11-25 (T-380):* `./scripts/reconcile.sh --codes` thành Gate 1i, chạy mọi lượt kể cả lượt chỉ đổi tài liệu (0,17 giây); `CLAUDE.md` §5 ghi cổng. Claude cài thử `I-099` vào bản sao `quality/invariants.md` ⇒ FAIL nêu đúng mã.
+
 **Related task:**
 `T-325` · `T-323`
 
 **Status:**
-Open
+Closed 2026-11-25 (T-380)
 
 ### F-081 — Gate 7b báo động giả khi khối commit được commit trước lúc Stop hook chấm nó
 
@@ -5281,11 +5289,13 @@ một dòng (`grep -q '^CHAT12_TEST_GREEN$'`), nên trượt dù test đã xanh.
 Chưa sửa. Hướng (suy luận của Claude, chưa thử): phép chấm tìm dấu ở bất kỳ vị trí nào trong output (`grep -q 'CHAT12_TEST_GREEN'`),
 hoặc tách stdout khỏi stderr khi chấm. Cần task riêng trong `scripts/db-check.sh`, đang thuộc scope của T-329 và T-336.
 
+*Chữa 2026-11-25 (T-380):* bảy bước dùng chung hàm `db_check_test_green`, nhận dấu ở cuối dòng khi đứng đầu dòng hoặc ngay sau dấu hai chấm (`psql:<stdin>:CHAT12_TEST_GREEN`), không nhận đuôi của chữ khác; ca thử ở `scripts/db-check.test.sh`.
+
 **Related task:**
 `T-339` (nơi thấy) · `T-323`
 
 **Status:**
-Open
+Closed 2026-11-25 (T-380)
 
 ### F-083 — Hai câu đọc của chủ quán chậm dần theo toàn bộ lịch sử bán, không theo ngày đang xem: chỉ mục không cứu được
 
@@ -5320,3 +5330,104 @@ hướng tiếp là cho `lich_su` nối bằng băm — đụng cách `lich_su` 
 
 **Status:**
 Closed 2026-11-20 (T-347)
+
+### F-084 — Khối commit có blob tách sẵn bị dán sau khi `HEAD` đã đi tiếp: commit ghi đè thay đổi của các commit xen giữa
+
+**Problem:**
+2026-11-20 (Claude Code, T-307). §6.1 cho tách một file dùng chung bằng blob `HEAD + phần của task` rồi `git update-index
+--cacheinfo`. Claude dựng blob `work/backlog.md` · `docs/product/4-fe/01-khung-fe.md` trên `b46d5bb`; trước khi chủ repo dán khối,
+năm commit khác (T-351, T-348, YT-01, YT-02, T-352) vào `P4A-01`. Commit `2e0b751` mang blob cũ nên xoá khỏi lịch sử 31 dòng
+backlog (dòng và entry của bốn việc) và dòng route `/khach/yeu-thich` của YT-02. Gate 9 không thấy: file nằm trong scope, chỉ nội
+dung là cũ.
+
+**Impact:**
+Thay đổi đã commit của việc khác biến mất khỏi `HEAD` một cách lặng lẽ; cây làm việc che lỗi vì các phiên vẫn ghi tiếp lên bản
+mới. Mọi khối có `--cacheinfo` đều có cửa sổ này, càng nhiều phiên song song trên một nhánh thì càng dễ trúng.
+
+**Decision / Fix:**
+Commit sửa dựng lại hai file bằng ghép ba chiều (gốc `b46d5bb`, bên này `36242eb`, bên kia `2e0b751`) rồi kiểm bản sửa so với
+`36242eb` chỉ thêm đúng phần T-307. Từ nay khối nào có `--cacheinfo` mở đầu bằng dòng chặn
+`test "$(git rev-parse HEAD)" = <mã HEAD lúc dựng blob> || { echo "HEAD đã đổi — xin Claude dựng lại khối"; exit 1; }`. Đưa dòng
+ấy vào §6.1 và Gate 7 là việc của lần lặp thứ hai (`quality/review-gate.md` → *Vòng phản hồi*).
+
+**Lần lặp thứ hai 2026-11-23** (Claude Code, KC-07 → KC-09). Khối KC-07 dựng trên nền KC-06 chưa commit: `git apply --cached` một bản
+vá tính trên bản KC-06 của mười tệp, rồi `git add`, script stage sổ, `git commit`. Khối **không có dòng chặn HEAD** của F-084 và
+**không dừng khi một lệnh lỗi**. Chủ repo dán khối KC-07 trước khối KC-06: bản vá không áp được lên `HEAD`, khối vẫn chạy tiếp, nên
+`de96e63 KC-07` chỉ mang `kc07_test.go` cùng hai sổ. Commit kế `36e061a KC-06` `git add` cả mười tệp từ cây làm việc, nên gộp luôn mã
+KC-07 (và phần `khoan-chi.tsx`/test của KC-08) vào. `HEAD` vẫn build được, nhưng migration `20261122120000_gop_kho_khoan_chi` của
+KC-02 chưa commit nên test backend của `HEAD` cần nó. Gate 9 không thấy vì mọi tệp đều nằm trong scope của KC-06.
+**Sửa đề xuất, chờ chủ repo duyệt** (đây là lần thứ hai nên tới lúc thành luật): khối nào ngoài `git add` thuần phải mở bằng
+`set -e` và dòng chặn `HEAD`, và khối của việc đứng trên việc chưa commit phải ghi tên việc ấy trong dòng chặn — đưa vào §6.1 của
+`CLAUDE.md` và Gate 7.
+
+**Lần lặp thứ ba 2026-11-25** (Claude Code, T-315). Claude dựng khối T-315 trên `db95076`, có blob `work/backlog.md` nhưng lại
+**quên dòng chặn HEAD** dù finding này đã ghi; chủ repo commit T-377 (`f8883a4`, thêm 53 dòng backlog) rồi mới dán khối, nên
+`8b34435 T-315` xoá khỏi `HEAD` cả mục chi tiết T-377. Code không mất (hai việc không chung tệp nào khác), cây làm việc che lỗi như
+hai lần trước. Sửa: ghép ba chiều gốc `db95076`, bên này `f8883a4`, bên kia `8b34435` — không xung đột, trả đúng 53 dòng, không bớt
+dòng nào của `HEAD`. Lần thứ ba cho thấy dặn trong finding không đủ: người dựng khối quên được, nên chặn phải nằm ở **máy**, không ở
+trí nhớ — vẫn chờ chủ repo duyệt đưa vào §6.1 và Gate 7.
+
+*Chữa 2026-11-25 (T-380):* chủ repo yêu cầu sửa mọi finding còn mở — Claude đọc đó là duyệt luật đề xuất. `CLAUDE.md` §6.1 nay buộc khối có `git update-index --cacheinfo` hay `git apply --cached` mở bằng `set -e` và dòng chặn `HEAD`; Gate 7b (`scripts/check-commit-block.sh`) nhắc khi thiếu một trong hai, ca thử ở `scripts/check-commit-block.test.sh`.
+
+**Related task:**
+`T-307`
+
+**Status:**
+Closed 2026-11-25 (T-380)
+
+### F-085 — Phép chấm dấu xanh của F-082 vẫn trượt khi NOTICE xen vào có cả số dòng và dấu cách: `psql:<stdin>:333: CHAT35_TEST_GREEN`
+
+**Problem:**
+Thấy 2026-12-03 (Claude Code, lúc kiểm TQ-08 ở repo chính): `./scripts/gate.sh` in `FAIL CHAT-35 test I-040 hoặc khoá chặn — lỗi
+khác điều cần chứng minh`, dù output có cả dấu xanh lẫn câu từ chối của đường lùi. Dấu ra thành `psql:<stdin>:333: CHAT35_TEST_GREEN`
+— tiền tố stderr của một NOTICE (có số dòng và dấu cách) chen trước `\echo` ở stdout. `db_check_test_green` (T-380, chữa F-082) chỉ
+nhận dấu ở đầu dòng hoặc **ngay** sau dấu hai chấm (`(^|:)<dấu>_TEST_GREEN$`), nên không khớp. Đã thử lại hàm trên đúng các dòng log
+(`../lean_wt/_claude_logs/main/gate-tq08.log` dòng 24539–24550): *không khớp*. Lượt gate trước đó cùng nền thì xanh.
+
+**Impact:**
+`db-check` đỏ oan cho bất kỳ task nào, tuỳ cách hai luồng xen nhau — họ lỗi "đỏ rồi chạy lại thì xanh" (`T-323`) còn một thành
+viên. Bảy bước dùng hàm này: `CHAT12` · `CHAT30` · `CHAT35` · `T146` · `T175` · `T267` · `T270`.
+
+**Decision / Fix:**
+Chưa sửa. Hướng (suy luận của Claude, chưa thử): nhận cả tiền tố `psql:<stdin>:<số>: ` trước dấu — ví dụ
+`(^|:|: )<dấu>_TEST_GREEN$` — thêm ca thử dòng này vào `scripts/db-check.test.sh`; hoặc tách stdout khỏi stderr khi chấm, như F-082
+đã nêu. Cần task riêng trong `scripts/db-check.sh` (file còn mang thay đổi chưa commit của T-380).
+
+*Chữa 2026-12-04 (T-396, Claude — Codex hết hạn mức, chủ repo chọn Claude tự làm):* `db_check_test_green` nhận thêm đúng tiền tố
+`psql:<stdin>:<số>: ` trước dấu (`(^|:|^psql:[^:]*:[0-9]+: )<dấu>_TEST_GREEN$`), không nới thành chữ bất kỳ; `scripts/db-check.test.sh`
+có ca dòng `psql:<stdin>:333: CHAT35_TEST_GREEN` (nhận) và `foo CHAT12_TEST_GREEN`, `x: CHAT12_TEST_GREEN` (từ chối).
+
+**Related task:**
+`TQ-08` (nơi thấy) · `T-380` · `F-082` · `T-396`
+
+**Status:**
+Closed 2026-12-04 (T-396)
+
+### F-086 — Bảng dữ liệu ở `fe/` là `<table>` tự dựng, chưa có primitive bảng của shadcn như ADR-100 điểm 1 nêu
+
+**Problem:**
+Thấy 2026-12-04 (Codex rà độc lập TQ-10…12, Claude xác nhận): ADR-100 điểm 1 nói primitive giao diện, kể cả *bảng*, lấy từ
+shadcn/ui; nhưng `fe/src/components/ui/` không có `table.tsx`, và tám file đang dựng `<table>` trực tiếp —
+`ban/_components/theo-doi-mon.tsx`, `chu-quan/_components/van-hanh.tsx`, `combo.tsx`, `giao-viec.tsx`, `san-pham.tsx`,
+`khoan-chi.tsx`, `khoi-nguoi-lam-ky.tsx`, `khoi-nguyen-lieu-ky.tsx` (`grep -rln '<table' fe/src/app fe/src/components`).
+
+**Impact:**
+Mỗi trang tự chọn padding, cuộn ngang và kiểu hàng; ở màn 390px bảng nhiều cột dễ dính chữ hay làm thẻ tràn (gặp ở TQ-13 —
+sửa tại chỗ bằng `min-w-[36rem]` và `min-w-0` cho khung khối). `check-fe-rules` không bắt vì chỉ chặn bộ UI ngoài, không chặn
+thẻ HTML.
+
+**Decision / Fix:**
+Chưa sửa. Hướng (suy luận của Claude, chưa thử): thêm primitive `Table` của shadcn vào `fe/src/components/ui/`, ghi một dòng §4
+ở `docs/product/4-fe/01-khung-fe.md`, rồi chuyển tám chỗ trên trong một task riêng; hoặc ghi ngoại lệ vào ADR-100 nếu chủ repo
+chọn giữ `<table>` thuần.
+
+*Chữa 2026-12-04 (T-397, Claude — Codex hết hạn mức, chủ repo chọn Claude tự làm):* Claude chọn hướng thêm primitive (khớp ADR-100,
+không cần ngoại lệ). `fe/src/components/ui/table.tsx` thêm bằng `npx shadcn add table`; tám file chuyển sang `Table…`, `grep '<table'`
+chỉ còn trong primitive. Khung cuộn của primitive lồng trong vùng cuộn nhận focus thì không cuộn (luật `data-slot` ở `globals.css`), để
+phím mũi tên vẫn cuộn được bảng; trang có CSS riêng trung hoà nowrap, chiều cao `th`, nền rê chuột. Dòng `Table` ở `01-khung-fe.md` §4.
+
+**Related task:**
+`TQ-12` (nơi thấy) · `TQ-13` · `T-397`
+
+**Status:**
+Closed 2026-12-04 (T-397)

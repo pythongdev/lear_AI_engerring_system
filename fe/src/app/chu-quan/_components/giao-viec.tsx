@@ -8,6 +8,7 @@ import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger, DialogClose } from "@/components/ui/dialog";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Plus, RotateCw, X } from "lucide-react";
 import "./giao-viec.css";
 import { useNguoi, type Nguoi } from "./du-lieu-nhan-vien";
@@ -119,14 +120,14 @@ function TheViec({ t, nguoi, bao }: { t: Viec; nguoi: Nguoi[]; bao: (s: string) 
       bao(r.ok ? "Đã lưu đánh dấu." : loiGiaoViec(r.failure));
     } finally { chot.current = false; }
   }
-  return <tr className="gv-task">
-    <td className="gv-task-title"><h2>{t.content}</h2><small>CV-{String(t.assigned_task_id).padStart(3, "0")}</small></td>
-    <td><span className="gv-person"><span className="gv-avatar" aria-hidden="true">{t.assignee_name.split(" ").filter(Boolean).map((n) => n[0]).slice(-2).join("")}</span>{t.assignee_name}</span></td>
-    <td>{t.person_name}</td>
-    <td className="gv-time"><p>{luc(t.created_at)}</p><p className="gv-due">Hạn hoàn thành: {t.due_at ? luc(t.due_at) : "Chưa có hạn"}</p></td>
-    <td><span className={`gv-badge ${t.done ? "" : "gv-pending"}`}>{t.done ? "Đã xong" : "Chưa xong"}</span></td>
-    <td className="gv-last-mark">{cuoi ? <>{cuoi.person_name} · {luc(cuoi.created_at)}</> : "—"}</td>
-    <td><div className="gv-task-actions">
+  return <TableRow className="gv-task">
+    <TableCell className="gv-task-title"><h2>{t.content}</h2><small>CV-{String(t.assigned_task_id).padStart(3, "0")}</small></TableCell>
+    <TableCell><span className="gv-person"><span className="gv-avatar" aria-hidden="true">{t.assignee_name.split(" ").filter(Boolean).map((n) => n[0]).slice(-2).join("")}</span>{t.assignee_name}</span></TableCell>
+    <TableCell>{t.person_name}</TableCell>
+    <TableCell className="gv-time"><p>{luc(t.created_at)}</p><p className="gv-due">Hạn hoàn thành: {t.due_at ? luc(t.due_at) : "Chưa có hạn"}</p></TableCell>
+    <TableCell><span className={`gv-badge ${t.done ? "" : "gv-pending"}`}>{t.done ? "Đã xong" : "Chưa xong"}</span></TableCell>
+    <TableCell className="gv-last-mark">{cuoi ? <>{cuoi.person_name} · {luc(cuoi.created_at)}</> : "—"}</TableCell>
+    <TableCell><div className="gv-task-actions">
       <HopThoai mo={sua === "sua"} dong={dong} ten="Sửa công việc" nut={<Button variant="outline" disabled={danhDau.isPending} onClick={() => setSua("sua")} aria-label={`Sửa ${t.content}`}>Sửa</Button>}>
         <FormSua bao={bao} t={t} nguoi={nguoi} dong={dong} daLuu={() => { bao("Đã sửa việc."); dong(); }} />
       </HopThoai>
@@ -134,8 +135,8 @@ function TheViec({ t, nguoi, bao }: { t: Viec; nguoi: Nguoi[]; bao: (s: string) 
       <HopThoai mo={sua === "an"} dong={dong} ten="Xoá công việc" nut={<Button variant="outline" disabled={danhDau.isPending} onClick={() => setSua("an")} aria-label={`Xoá ${t.content}`}>Xoá việc</Button>}>
         <FormAn bao={bao} t={t} dong={dong} daLuu={() => { bao("Đã xoá việc khỏi danh sách."); dong(); }} />
       </HopThoai>
-    </div></td>
-  </tr>;
+    </div></TableCell>
+  </TableRow>;
 }
 
 export function TrangGiaoViec() {
@@ -200,9 +201,9 @@ export function TrangGiaoViec() {
       {query.isFetching && <p role="status">Đang đọc lại danh sách việc…</p>}
       {tasks.length === 0 ? <p className="gv-empty">Chưa có việc nào.</p> : shown.length === 0 ? <p className="gv-empty">Không có công việc phù hợp.</p> : <>
         <div className="gv-table-scroll" tabIndex={0} role="region" aria-label="Danh sách công việc">
-          <table className="gv-table"><thead><tr>
-            {["Nội dung công việc", "Người nhận", "Người giao", "Lúc giao", "Trạng thái", "Đánh dấu gần nhất", "Thao tác"].map((ten) => <th key={ten} scope="col">{ten}</th>)}
-          </tr></thead><tbody>{shown.map((t) => <TheViec key={t.assigned_task_id} t={t} nguoi={nguoi.data?.people ?? []} bao={bao} />)}</tbody></table>
+          <Table className="gv-table"><TableHeader><TableRow>
+            {["Nội dung công việc", "Người nhận", "Người giao", "Lúc giao", "Trạng thái", "Đánh dấu gần nhất", "Thao tác"].map((ten) => <TableHead key={ten} scope="col">{ten}</TableHead>)}
+          </TableRow></TableHeader><TableBody>{shown.map((t) => <TheViec key={t.assigned_task_id} t={t} nguoi={nguoi.data?.people ?? []} bao={bao} />)}</TableBody></Table>
         </div>
       </>}
     </>}

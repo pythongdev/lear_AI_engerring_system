@@ -20,6 +20,7 @@ import { useNguyenLieu, useSoCacNguyenLieu, useSoNguyenLieu, useDatDonVi, useGhi
 import { useDatTiLeKho, loiKho } from "./du-lieu-kho";
 import { useXepNguyenLieu, useDungLaiKhoanCon, useChuyenMucKhoanCon } from "./du-lieu-khoan-chi";
 import "./khoan-chi.css";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 const loi = { loi: loiKhoanChi, oLoi: oLoiKhoanChi };
 const them = z.object({ name: chuMenu, paid_from_till: z.enum(["ket", "rieng"], { error: "Chọn nguồn tiền." }), tracks_supply: z.enum(["co", "khong"], { error: "Chọn có theo dõi lượng hay không." }) });
@@ -279,7 +280,7 @@ function LichSuKhoanCon({ item, opened }: { item: Con; opened: boolean }) {
     {!item.last_paid_date ? <p className="kc-muted">Khoản con này chưa có lần chi nào.</p> : missing ? <p role="alert">Chọn cả Từ ngày và Đến ngày.</p> : invalid ? <p role="alert">Từ ngày phải trước hoặc bằng Đến ngày.</p> : <>
       {query.isError ? <p role="alert">Chưa đọc được lịch sử chi. Hãy thử đọc lại.</p> : query.isPending ? <p role="status">Đang đọc lịch sử chi…</p> : rows.length ? <>
         <p>{rows.length} lần chi từ {ngay(dates.from)} đến {ngay(dates.to)}.</p>
-        <div className="kc-table-wrap"><table className="kc-data-table kc-history-table" aria-label={`Ngày đã chi ${item.name}`}><thead><tr><th>Ngày chi</th><th>Số tiền · người ghi</th></tr></thead><tbody>{rows.map((entry) => <tr key={entry.expense_id}><td>{ngay(entry.paid_date)}</td><td>{money(entry.amount_vnd)} · {entry.person_name}</td></tr>)}</tbody></table></div>
+        <div className="kc-table-wrap"><Table className="kc-data-table kc-history-table" aria-label={`Ngày đã chi ${item.name}`}><TableHeader><TableRow><TableHead>Ngày chi</TableHead><TableHead>Số tiền · người ghi</TableHead></TableRow></TableHeader><TableBody>{rows.map((entry) => <TableRow key={entry.expense_id}><TableCell>{ngay(entry.paid_date)}</TableCell><TableCell>{money(entry.amount_vnd)} · {entry.person_name}</TableCell></TableRow>)}</TableBody></Table></div>
       </> : <p className="kc-muted">Chưa có lần chi nào trong khoảng ngày đã chọn.</p>}
     </>}
   </section>;
@@ -290,16 +291,16 @@ function DongKhoanCon({ item, category, result, entries, mo }: { item: Con; cate
   const id = useId();
   const total = result?.item_totals?.find((t) => t.expense_item_id === item.expense_item_id);
   const count = entries.filter((entry) => entry.expense_item_id === item.expense_item_id).length;
-  return <><tr><td><button type="button" className="kc-item-name" aria-expanded={expanded} aria-controls={`${id}-detail`} onClick={() => setExpanded(!expanded)}>{item.name}</button></td><td>{total?.last_paid_date ? ngay(total.last_paid_date) : "Chưa chi trong kỳ"}</td><td className="kc-amount">{result ? money(total?.total_vnd ?? 0) : "—"}</td></tr>
-    <tr id={`${id}-detail`} className="kc-item-detail-row" hidden={!expanded}><td colSpan={3}>{expanded && <div className="kc-item-detail"><dl><div><dt>Nguồn tiền</dt><dd>{nguonTien(category.paid_from_till)}</dd></div><div><dt>Số lần chi trong kỳ</dt><dd>{count} lần</dd></div><div><dt>Tổng chi trong kỳ</dt><dd>{result ? money(total?.total_vnd ?? 0) : "—"}</dd></div></dl>
+  return <><TableRow><TableCell><button type="button" className="kc-item-name" aria-expanded={expanded} aria-controls={`${id}-detail`} onClick={() => setExpanded(!expanded)}>{item.name}</button></TableCell><TableCell>{total?.last_paid_date ? ngay(total.last_paid_date) : "Chưa chi trong kỳ"}</TableCell><TableCell className="kc-amount">{result ? money(total?.total_vnd ?? 0) : "—"}</TableCell></TableRow>
+    <TableRow id={`${id}-detail`} className="kc-item-detail-row" hidden={!expanded}><TableCell colSpan={3}>{expanded && <div className="kc-item-detail"><dl><div><dt>Nguồn tiền</dt><dd>{nguonTien(category.paid_from_till)}</dd></div><div><dt>Số lần chi trong kỳ</dt><dd>{count} lần</dd></div><div><dt>Tổng chi trong kỳ</dt><dd>{result ? money(total?.total_vnd ?? 0) : "—"}</dd></div></dl>
       {total?.last_paid_date && <small className="kc-muted">Ngày chi gần nhất: {ngay(total.last_paid_date)}</small>}
       <div className="kc-actions"><Button variant="outline" onClick={() => mo({ kind: "ten-con", item })}>Sửa tên</Button><Button variant="outline" className="kc-danger" onClick={() => mo({ kind: "xoa-con", item })}>Xoá</Button><Button variant="outline" onClick={() => mo({ kind: "tao", category: category.expense_category_id, item: item.expense_item_id })}>Ghi chi</Button><Button variant="outline" aria-expanded={historyOpen} aria-controls={`${id}-history`} onClick={() => setHistoryOpen(!historyOpen)}>Lịch sử chi</Button></div>
       <div id={`${id}-history`} hidden={!historyOpen}><LichSuKhoanCon item={item} opened={historyOpen} /></div>
-    </div>}</td></tr></>;
+    </div>}</TableCell></TableRow></>;
 }
 function BangNgayMuc({ category, result }: { category: Loai; result?: DuLieu }) {
   const entries = result?.expenses.filter((entry) => entry.expense_category_id === category.expense_category_id) ?? [];
-  return <div className="kc-table-wrap"><table className="kc-data-table kc-day-table" aria-label={`Chi theo ngày của ${category.name}`}><thead><tr><th>Ngày chi</th><th>Các khoản chi trong ngày</th></tr></thead><tbody>{entries.length ? Array.from(theoNgay(entries), ([date, day]) => <tr key={date}><td>{ngay(date)}</td><td><ul className="kc-day-list">{day.map((entry) => <li key={entry.expense_id}><span>{entry.item_name || "Chưa chọn khoản con"}</span> <strong>{money(entry.amount_vnd)}</strong> <span>· {entry.person_name}</span></li>)}</ul></td></tr>) : <tr><td colSpan={2}>Chưa có khoản chi trong phạm vi này.</td></tr>}</tbody></table></div>;
+  return <div className="kc-table-wrap"><Table className="kc-data-table kc-day-table" aria-label={`Chi theo ngày của ${category.name}`}><TableHeader><TableRow><TableHead>Ngày chi</TableHead><TableHead>Các khoản chi trong ngày</TableHead></TableRow></TableHeader><TableBody>{entries.length ? Array.from(theoNgay(entries), ([date, day]) => <TableRow key={date}><TableCell>{ngay(date)}</TableCell><TableCell><ul className="kc-day-list">{day.map((entry) => <li key={entry.expense_id}><span>{entry.item_name || "Chưa chọn khoản con"}</span> <strong>{money(entry.amount_vnd)}</strong> <span>· {entry.person_name}</span></li>)}</ul></TableCell></TableRow>) : <TableRow><TableCell colSpan={2}>Chưa có khoản chi trong phạm vi này.</TableCell></TableRow>}</TableBody></Table></div>;
 }
 function LichSuSuDung({ item, supplyId }: { item: Con; supplyId: number }) {
   const id = useId();
@@ -319,7 +320,7 @@ function LichSuSuDung({ item, supplyId }: { item: Con; supplyId: number }) {
       <Button variant="outline" onClick={() => setChosen(null)}>Xem lại 7 ngày</Button>
       {!latest ? <p className="kc-muted">Chưa có lần sử dụng nào.</p> : missing ? <p role="alert">Chọn cả Từ ngày và Đến ngày.</p> : invalid ? <p role="alert">Từ ngày phải trước hoặc bằng Đến ngày.</p> : <>
         <p>{rows.length} lần dùng từ {ngay(dates.from)} đến {ngay(dates.to)}.</p>
-        <div className="kc-table-wrap"><table className="kc-data-table kc-history-table" aria-label={`Ngày đã dùng ${item.name}`}><thead><tr><th>Ngày dùng</th><th>Lượng đã dùng</th></tr></thead><tbody>{rows.map((entry) => <tr key={entry.supply_day_entry_id}><td>{ngay(entry.entry_date)}</td><td>{luong(entry.measure)}{query.data.purchase_unit ? ` ${query.data.purchase_unit}` : ""}</td></tr>)}</tbody></table></div>
+        <div className="kc-table-wrap"><Table className="kc-data-table kc-history-table" aria-label={`Ngày đã dùng ${item.name}`}><TableHeader><TableRow><TableHead>Ngày dùng</TableHead><TableHead>Lượng đã dùng</TableHead></TableRow></TableHeader><TableBody>{rows.map((entry) => <TableRow key={entry.supply_day_entry_id}><TableCell>{ngay(entry.entry_date)}</TableCell><TableCell>{luong(entry.measure)}{query.data.purchase_unit ? ` ${query.data.purchase_unit}` : ""}</TableCell></TableRow>)}</TableBody></Table></div>
       </>}
     </>}
   </section>;
@@ -328,9 +329,9 @@ function SoLuong({ supply, mo }: { supply: NguyenLieu; mo: (m: Mo) => void }) {
   const query = useSoNguyenLieu(supply.supply_item_id, true, Infinity);
   return <section className="kc-item-history" aria-label={`Sổ lượng ${supply.name}`}>
     {query.isError ? <p role="alert">Chưa đọc được sổ của {supply.name}. Hãy thử đọc lại.</p> : query.isPending ? <p role="status">Đang đọc sổ của {supply.name}…</p> : query.data.entries.length === 0 ? <p>Chưa ghi con số nào.</p> :
-      <div className="kc-table-wrap kc-ledger-wrap"><table className="kc-data-table kc-supply-ledger" aria-label={`Các con số của ${supply.name}`}><thead><tr><th>Ngày</th><th>Loại</th><th>Con số</th><th>Người ghi</th><th>Sửa</th></tr></thead><tbody>
-        {query.data.entries.map((entry) => <tr key={entry.supply_day_entry_id}><td>{ngay(entry.entry_date)}</td><td>{entry.kind === "purchased" ? "Mua vào" : "Đã dùng"}</td><td>{luong(entry.measure)}{query.data.purchase_unit ? ` ${query.data.purchase_unit}` : ""}</td><td>{entry.person_name}</td><td><Button variant="outline" aria-label={`Sửa con số ${entry.kind === "purchased" ? "Mua vào" : "Đã dùng"} ngày ${ngay(entry.entry_date)}`} onClick={() => mo({ kind: "sua-luong", supply, entry })}>Sửa</Button></td></tr>)}
-      </tbody></table></div>}
+      <div className="kc-table-wrap kc-ledger-wrap"><Table className="kc-data-table kc-supply-ledger" aria-label={`Các con số của ${supply.name}`}><TableHeader><TableRow><TableHead>Ngày</TableHead><TableHead>Loại</TableHead><TableHead>Con số</TableHead><TableHead>Người ghi</TableHead><TableHead>Sửa</TableHead></TableRow></TableHeader><TableBody>
+        {query.data.entries.map((entry) => <TableRow key={entry.supply_day_entry_id}><TableCell>{ngay(entry.entry_date)}</TableCell><TableCell>{entry.kind === "purchased" ? "Mua vào" : "Đã dùng"}</TableCell><TableCell>{luong(entry.measure)}{query.data.purchase_unit ? ` ${query.data.purchase_unit}` : ""}</TableCell><TableCell>{entry.person_name}</TableCell><TableCell><Button variant="outline" aria-label={`Sửa con số ${entry.kind === "purchased" ? "Mua vào" : "Đã dùng"} ngày ${ngay(entry.entry_date)}`} onClick={() => mo({ kind: "sua-luong", supply, entry })}>Sửa</Button></TableCell></TableRow>)}
+      </TableBody></Table></div>}
   </section>;
 }
 function DongNguyenLieu({ item, supply, result, category, expanded, toggle, mo, deepLinkButton }: { item: Con; supply?: NguyenLieu; result?: DuLieu; category: Loai; expanded: boolean; toggle: () => void; mo: (m: Mo) => void; deepLinkButton?: React.Ref<HTMLButtonElement> }) {
@@ -338,8 +339,8 @@ function DongNguyenLieu({ item, supply, result, category, expanded, toggle, mo, 
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const id = useId();
   const itemTotal = result?.item_totals?.find((t) => t.expense_item_id === item.expense_item_id);
-  return <Fragment><tr><td><button ref={deepLinkButton} type="button" className="kc-item-name" aria-expanded={expanded} aria-controls={`${id}-detail`} onClick={toggle}>{item.name}</button></td><td>{supply ? uocTinh(supply) : "—"}</td><td>{supply ? luongCon(supply) : "—"}</td></tr>
-    <tr id={`${id}-detail`} className="kc-item-detail-row" hidden={!expanded}><td colSpan={3}>{expanded && <div className="kc-item-detail"><dl>
+  return <Fragment><TableRow><TableCell><button ref={deepLinkButton} type="button" className="kc-item-name" aria-expanded={expanded} aria-controls={`${id}-detail`} onClick={toggle}>{item.name}</button></TableCell><TableCell>{supply ? uocTinh(supply) : "—"}</TableCell><TableCell>{supply ? luongCon(supply) : "—"}</TableCell></TableRow>
+    <TableRow id={`${id}-detail`} className="kc-item-detail-row" hidden={!expanded}><TableCell colSpan={3}>{expanded && <div className="kc-item-detail"><dl>
       <div><dt>Ngày nhập gần nhất</dt><dd>{supply?.latest_purchase_date ? ngay(supply.latest_purchase_date) : supply ? "Chưa ghi" : "—"}</dd></div>
       <div><dt>Đã dùng gần đây</dt><dd>{supply ? supply.usage_estimate.usage_days === 0 ? "Chưa ghi ngày dùng" : `${luong(supply.usage_estimate.used_in_window)}${supply.purchase_unit ? ` ${supply.purchase_unit}` : ""} trong ${supply.usage_estimate.usage_days} ngày có ghi gần nhất` : "—"}</dd></div>
       <div><dt>Tổng chi trong kỳ</dt><dd>{result ? money(itemTotal?.total_vnd ?? 0) : "—"}</dd></div>
@@ -353,17 +354,18 @@ function DongNguyenLieu({ item, supply, result, category, expanded, toggle, mo, 
       {supply && <div className="kc-actions"><Button variant="outline" onClick={() => mo({ kind: "ghi-luong", supply })}>Ghi lượng</Button><Button variant="outline" aria-expanded={ledgerOpen} aria-controls={`${id}-ledger`} onClick={() => setLedgerOpen(!ledgerOpen)}>Sổ lượng</Button><Button variant="outline" onClick={() => mo({ kind: "dat-ti-le", supply })}>Đặt tỉ lệ nhắc</Button><Button variant="outline" onClick={() => mo({ kind: "chuyen-muc", supply })}>Chuyển mục</Button>{supply.purchase_unit === null && <Button variant="outline" onClick={() => mo({ kind: "dat-don-vi", supply })}>Đặt đơn vị</Button>}</div>}
       <div id={`${id}-history`} hidden={!historyOpen}>{historyOpen && item.supply_item_id && <LichSuSuDung item={item} supplyId={item.supply_item_id} />}</div>
       <div id={`${id}-ledger`} hidden={!ledgerOpen}>{ledgerOpen && supply && <SoLuong supply={supply} mo={mo} />}</div>
-    </div>}</td></tr></Fragment>;
+    </div>}</TableCell></TableRow></Fragment>;
 }
 function BangNguyenLieu({ category, result, visible, id, active, toggle, mo, deepLinkItemId, deepLinkButton }: { category: Loai; result?: DuLieu; visible: boolean; id: string; active: number | null; toggle: (itemId: number) => void; mo: (m: Mo) => void; deepLinkItemId: number | null; deepLinkButton: React.Ref<HTMLButtonElement> }) {
   const query = useNguyenLieu();
   const byId = new Map(query.data?.supply_items.map((supply) => [supply.supply_item_id, supply]));
-  const readable = !query.isPending && !query.isError;
   return <div id={`${id}-items`} hidden={!visible}>
-    {query.isError && <p className="kc-supply-error" role="alert">Chưa đọc được sổ nguyên liệu. Hãy thử đọc lại.</p>}
-    <div className="kc-table-wrap"><table className="kc-data-table kc-item-table kc-supply-table" aria-label={`Nguyên liệu trong ${category.name}`}><thead><tr><th>Nguyên liệu</th><th>Ước tính còn dùng</th><th>Lượng còn lại</th></tr></thead><tbody>
-      {(category.items ?? []).length ? category.items!.map((item) => <DongNguyenLieu key={item.expense_item_id} item={item} supply={readable && item.supply_item_id ? byId.get(item.supply_item_id) : undefined} result={result} category={category} expanded={active === item.expense_item_id} toggle={() => toggle(item.expense_item_id)} mo={mo} deepLinkButton={item.expense_item_id === deepLinkItemId ? deepLinkButton : undefined} />) : <tr><td colSpan={3}>Chưa có khoản con. Thêm để bắt đầu theo dõi.</td></tr>}
-    </tbody></table></div>
+    {query.isError && <p className="kc-supply-error" role="alert">{query.data && query.dataUpdatedAt > 0
+      ? `Chưa đọc được sổ nguyên liệu. Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.`
+      : "Chưa đọc được sổ nguyên liệu. Hãy thử đọc lại."}</p>}
+    <div className="kc-table-wrap"><Table className="kc-data-table kc-item-table kc-supply-table" aria-label={`Nguyên liệu trong ${category.name}`}><TableHeader><TableRow><TableHead>Nguyên liệu</TableHead><TableHead>Ước tính còn dùng</TableHead><TableHead>Lượng còn lại</TableHead></TableRow></TableHeader><TableBody>
+      {(category.items ?? []).length ? category.items!.map((item) => <DongNguyenLieu key={item.expense_item_id} item={item} supply={item.supply_item_id ? byId.get(item.supply_item_id) : undefined} result={result} category={category} expanded={active === item.expense_item_id} toggle={() => toggle(item.expense_item_id)} mo={mo} deepLinkButton={item.expense_item_id === deepLinkItemId ? deepLinkButton : undefined} />) : <TableRow><TableCell colSpan={3}>Chưa có khoản con. Thêm để bắt đầu theo dõi.</TableCell></TableRow>}
+    </TableBody></Table></div>
     <p className="kc-forecast-note">Ước tính tính từ sổ nguyên liệu, chỉ để xem và không thay lời nhắc kiểm hàng.</p>
   </div>;
 }
@@ -400,9 +402,9 @@ function LichSuSuDungMuc({ category, visible, setVisible, selected, setSelected 
       <ChonNguyenLieu items={items} id={`${id}-filter`} value={selected} change={setSelected} />
       {failed.length ? <p role="alert">Chưa đọc được sổ của {failed.map((item) => item.name).join(", ")}. Hãy thử đọc lại.</p>
         : pending ? <p role="status">Đang đọc lịch sử sử dụng nguyên liệu…</p>
-        : days.length ? <div className="kc-table-wrap"><table className="kc-data-table kc-history-table" aria-label={`Ngày dùng nguyên liệu trong ${category.name}`}><thead><tr><th>Ngày dùng</th><th>Đã dùng trong ngày</th></tr></thead><tbody>
-          {days.map(([date, entries]) => <tr key={date}><td>{ngay(date)}</td><td><ul className="kc-day-list">{entries.sort((a, b) => a.item.name.localeCompare(b.item.name, "vi") || a.key - b.key).map((entry) => <li key={`${entry.item.expense_item_id}-${entry.key}`}>{entry.item.name} {luong(entry.measure)}{entry.unit ? ` ${entry.unit}` : ""}</li>)}</ul></td></tr>)}
-        </tbody></table></div>
+        : days.length ? <div className="kc-table-wrap"><Table className="kc-data-table kc-history-table kc-usage-table" aria-label={`Ngày dùng nguyên liệu trong ${category.name}`}><TableHeader><TableRow><TableHead>Ngày dùng</TableHead><TableHead>Đã dùng trong ngày</TableHead></TableRow></TableHeader><TableBody>
+          {days.map(([date, entries]) => <TableRow key={date}><TableCell>{ngay(date)}</TableCell><TableCell><ul className="kc-day-list">{entries.sort((a, b) => a.item.name.localeCompare(b.item.name, "vi") || a.key - b.key).map((entry) => <li key={`${entry.item.expense_item_id}-${entry.key}`}>{entry.item.name} {luong(entry.measure)}{entry.unit ? ` ${entry.unit}` : ""}</li>)}</ul></TableCell></TableRow>)}
+        </TableBody></Table></div>
         : <p className="kc-muted">{selectedName ? `Chưa có ngày dùng nào được ghi cho ${selectedName}.` : "Chưa có ngày dùng nào được ghi."}</p>}
     </div>
   </section>;
@@ -436,9 +438,9 @@ function LichSuMuaHangMuc({ category, visible, setVisible, heading }: { category
         : invalid ? <p role="alert">Từ ngày phải trước hoặc bằng Đến ngày.</p>
         : query.isError ? <p role="alert">Chưa đọc được lịch sử mua hàng. Hãy thử đọc lại.</p>
         : query.isPending ? <p role="status">Đang đọc lịch sử mua hàng…</p>
-        : rows.length ? <div className="kc-table-wrap"><table className="kc-data-table kc-history-table" aria-label={`Các lần mua theo ngày nhập trong ${category.name}`}><thead><tr><th>Ngày nhập hàng</th><th>Các lần mua trong ngày</th></tr></thead><tbody>
-          {Array.from(groups, ([date, entries]) => <tr key={date ?? "none"}><td>{date ? ngay(date) : "Chưa ghi ngày nhập"}</td><td><ul className="kc-day-list">{entries.map((entry) => <li key={entry.expense_id}>{entry.item_name || "Chưa chọn nguyên liệu"} {money(entry.amount_vnd)} Ngày chi: {ngay(entry.paid_date)} · Người ghi: {entry.person_name}</li>)}</ul></td></tr>)}
-        </tbody></table></div>
+        : rows.length ? <div className="kc-table-wrap"><Table className="kc-data-table kc-history-table" aria-label={`Các lần mua theo ngày nhập trong ${category.name}`}><TableHeader><TableRow><TableHead>Ngày nhập hàng</TableHead><TableHead>Các lần mua trong ngày</TableHead></TableRow></TableHeader><TableBody>
+          {Array.from(groups, ([date, entries]) => <TableRow key={date ?? "none"}><TableCell>{date ? ngay(date) : "Chưa ghi ngày nhập"}</TableCell><TableCell><ul className="kc-day-list">{entries.map((entry) => <li key={entry.expense_id}>{entry.item_name || "Chưa chọn nguyên liệu"} {money(entry.amount_vnd)} Ngày chi: {ngay(entry.paid_date)} · Người ghi: {entry.person_name}</li>)}</ul></TableCell></TableRow>)}
+        </TableBody></Table></div>
         : <p className="kc-muted">{selectedName ? `Chưa có lần mua nào được ghi trong khoảng này cho ${selectedName}.` : "Chưa có lần mua nào được ghi trong khoảng này."}</p>}
     </div>
   </section>;
@@ -492,7 +494,7 @@ function MucChi({ category, data, from, to, selectedCategory, source, mo, deepLi
         {!category.tracks_supply && <BangNgayMuc category={category} result={result} />}
         {category.tracks_supply ? <><BangNguyenLieu category={category} result={result} visible={visible} id={id} active={active} toggle={(itemId) => { const next = active === itemId ? null : itemId; setActive(next); setUsageSelected(next === null ? "" : String(next)); }} mo={mo} deepLinkItemId={deepLinkItemId} deepLinkButton={deepLinkButton} />
           <div className="kc-category-histories"><LichSuSuDungMuc category={category} visible={usageVisible} setVisible={setUsageVisible} selected={usageSelected} setSelected={setUsageSelected} />
-            <LichSuMuaHangMuc category={category} visible={purchaseVisible} setVisible={setPurchaseVisible} heading={purchaseHeading} /></div></> : <div id={`${id}-items`} hidden={!visible} className="kc-table-wrap"><table className="kc-data-table kc-item-table" aria-label={`Khoản con trong ${category.name}`}><thead><tr><th>Khoản con</th><th>Ngày chi gần nhất</th><th>Tổng chi trong kỳ</th></tr></thead><tbody>{(category.items ?? []).length ? category.items!.map((item) => <DongKhoanCon key={item.expense_item_id} item={item} category={category} result={result} entries={result?.expenses ?? []} mo={mo} />) : <tr><td colSpan={3}>Chưa có khoản con. Thêm để bắt đầu theo dõi.</td></tr>}</tbody></table></div>}
+            <LichSuMuaHangMuc category={category} visible={purchaseVisible} setVisible={setPurchaseVisible} heading={purchaseHeading} /></div></> : <div id={`${id}-items`} hidden={!visible} className="kc-table-wrap"><Table className="kc-data-table kc-item-table" aria-label={`Khoản con trong ${category.name}`}><TableHeader><TableRow><TableHead>Khoản con</TableHead><TableHead>Ngày chi gần nhất</TableHead><TableHead>Tổng chi trong kỳ</TableHead></TableRow></TableHeader><TableBody>{(category.items ?? []).length ? category.items!.map((item) => <DongKhoanCon key={item.expense_item_id} item={item} category={category} result={result} entries={result?.expenses ?? []} mo={mo} />) : <TableRow><TableCell colSpan={3}>Chưa có khoản con. Thêm để bắt đầu theo dõi.</TableCell></TableRow>}</TableBody></Table></div>}
         <div className="kc-row kc-item-total"><span>Tổng chi trong kỳ</span><strong>{total === undefined && !invalid && matches && (local ? query.isPending || query.isError : !data) ? "—" : money(total ?? 0)}</strong></div><footer><Button variant="outline" onClick={() => mo({ kind: "them-con", category })}>＋ Thêm khoản con</Button></footer>
       </section>
     </div>
@@ -526,7 +528,7 @@ export function TrangKhoanChi() {
     { key: "loai", field: "expense_category_id", label: "Lọc loại chi", value: params.get("loai") }, { key: "nguon", field: "paid_from_till", label: "Lọc nguồn", value: params.get("nguon") }];
   const days = from && to ? Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000) + 1 : 0;
   const categories = loai.data?.expense_categories ?? [];
-  const supplies = !nguyenLieu.isPending && !nguyenLieu.isError ? nguyenLieu.data?.supply_items ?? [] : [];
+  const supplies = nguyenLieu.data?.supply_items ?? [];
   const chuaXep = supplies.filter((s) => s.expense_item_id === null && s.stopped_at === null);
   const daNgung = supplies.filter((s) => s.stopped_at !== null);
   const thu = params.get("thu");
@@ -553,12 +555,12 @@ export function TrangKhoanChi() {
       <div className="kc-filters">{fields.map((f) => { const error = query.error?.kind === "rejected" && query.error.field === f.field ? loiKhoanChi(query.error) : undefined; const props = { id: `${id}-${f.key}`, value: f.value ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => loc({ [f.key]: e.target.value }), "aria-invalid": !!error, "aria-describedby": error ? `${id}-${f.key}-loi` : undefined }; return <Field key={f.key} data-invalid={!!error}><FieldLabel htmlFor={props.id}>{f.label}</FieldLabel>{f.key === "tu" || f.key === "den" ? <Input {...props} type="date" /> : <select {...props}><option value="">Tất cả</option>{f.key === "loai" ? categories.map((l) => <option key={l.expense_category_id} value={l.expense_category_id}>{l.name}</option>) : <><option value="ket">Trả từ két</option><option value="rieng">Tiền riêng</option></>}</select>}{error && <FieldError id={`${id}-${f.key}-loi`}>{error}</FieldError>}</Field>; })}</div>
       {from !== undefined && to !== undefined && <TrangThai query={query} ten="khoản chi" daGhi={bao.startsWith("Đã ")} />}
       <div className="kc-actions"><Button variant="outline" onClick={() => loc({ tu: "", den: "", loai: "", nguon: "" })}>Đặt lại bộ lọc</Button>{from !== undefined && to !== undefined && <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>Đọc lại khoản chi</Button>}</div>
-      {query.data && <div className="kc-table-wrap"><table className="kc-data-table kc-summary-table" aria-label="Tổng chi theo ngày"><thead><tr><th>Ngày chi</th><th>Số khoản chi</th><th>Tổng chi</th></tr></thead><tbody>{query.data.day_totals.length ? query.data.day_totals.map((day) => <tr key={day.paid_date}><td>{ngay(day.paid_date)}</td><td>{day.expense_count} khoản</td><td className="kc-amount">{money(day.total_vnd)}</td></tr>) : <tr><td colSpan={3}>Không có khoản chi trong phạm vi này.</td></tr>}</tbody></table></div>}
+      {query.data && <div className="kc-table-wrap"><Table className="kc-data-table kc-summary-table" aria-label="Tổng chi theo ngày"><TableHeader><TableRow><TableHead>Ngày chi</TableHead><TableHead>Số khoản chi</TableHead><TableHead>Tổng chi</TableHead></TableRow></TableHeader><TableBody>{query.data.day_totals.length ? query.data.day_totals.map((day) => <TableRow key={day.paid_date}><TableCell>{ngay(day.paid_date)}</TableCell><TableCell>{day.expense_count} khoản</TableCell><TableCell className="kc-amount">{money(day.total_vnd)}</TableCell></TableRow>) : <TableRow><TableCell colSpan={3}>Không có khoản chi trong phạm vi này.</TableCell></TableRow>}</TableBody></Table></div>}
       </div>
     </section>
     <section className="kc-ledger" aria-label="Các khoản chi"><div className="kc-row kc-section-head"><h2>Các khoản chi</h2><Button variant="outline" aria-expanded={ledger} aria-controls={`${id}-ledger`} onClick={() => setLedger(!ledger)}>{ledger ? "Ẩn" : "Hiện"}</Button></div><div id={`${id}-ledger`} hidden={!ledger}>
       <p className="kc-muted kc-ledger-unit">Đơn vị: đồng</p>
-      {query.data && (query.data.expenses.length === 0 ? <p className="kc-empty">Không có khoản chi nào trong khoảng này.</p> : <div className="kc-table-wrap"><table className="kc-data-table kc-day-table" aria-label="Các khoản chi theo ngày"><thead><tr><th>Ngày chi</th><th>Các khoản chi trong ngày</th></tr></thead><tbody>{Array.from(grouped, ([date, entries]) => <tr key={date}><td>{ngay(date)}</td><td><ul className="kc-day-list">{entries.map((k) => <li key={k.expense_id}><strong>{k.category_name}: {k.item_name || "Chưa chọn khoản con"}</strong> <span className={`kc-badge${k.paid_from_till ? "" : " kc-personal"}`}>{nguonTien(k.paid_from_till)}</span> <span>{money(k.amount_vnd)}</span> <span>· </span><span>{k.person_name}</span><span className="kc-actions"><Button variant="outline" aria-label={`Sửa ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "sua", entry: k })}>Sửa</Button><Button variant="outline" className="kc-danger" aria-label={`Xoá ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "xoa-chi", entry: k })}>Xoá</Button></span></li>)}</ul></td></tr>)}</tbody></table></div>)}
+      {query.data && (query.data.expenses.length === 0 ? <p className="kc-empty">Không có khoản chi nào trong khoảng này.</p> : <div className="kc-table-wrap"><Table className="kc-data-table kc-day-table" aria-label="Các khoản chi theo ngày"><TableHeader><TableRow><TableHead>Ngày chi</TableHead><TableHead>Các khoản chi trong ngày</TableHead></TableRow></TableHeader><TableBody>{Array.from(grouped, ([date, entries]) => <TableRow key={date}><TableCell>{ngay(date)}</TableCell><TableCell><ul className="kc-day-list">{entries.map((k) => <li key={k.expense_id}><strong>{k.category_name}: {k.item_name || "Chưa chọn khoản con"}</strong> <span className={`kc-badge${k.paid_from_till ? "" : " kc-personal"}`}>{nguonTien(k.paid_from_till)}</span> <span>{money(k.amount_vnd)}</span> <span>· </span><span>{k.person_name}</span><span className="kc-actions"><Button variant="outline" aria-label={`Sửa ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "sua", entry: k })}>Sửa</Button><Button variant="outline" className="kc-danger" aria-label={`Xoá ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "xoa-chi", entry: k })}>Xoá</Button></span></li>)}</ul></TableCell></TableRow>)}</TableBody></Table></div>)}
     </div></section><p role="status" aria-live="polite" className="kc-feedback">{bao}</p>
     <Dialog open={opened !== null} onOpenChange={(v) => { if (!v && !busy) close(); }}><DialogContent showCloseButton={false} className="kc-dialog" aria-describedby={undefined} onCloseAutoFocus={(e) => { e.preventDefault(); (focus.current?.isConnected ? focus.current : heading.current)?.focus(); }} onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => { if (busy) e.preventDefault(); }}>
       {opened && <><div className="kc-row"><DialogTitle>{title(opened)}</DialogTitle><Button variant="ghost" aria-label="Đóng" disabled={busy} onClick={close}>×</Button></div><DialogDescription className="sr-only">Nhập thông tin và lưu thay đổi.</DialogDescription><NoiDungHopThoai key={JSON.stringify(opened)} opened={opened} categories={categories} bao={setBao} dong={close} suaTien={(entry) => setOpened({ kind: "sua", entry })} /></>}

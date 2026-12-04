@@ -128,3 +128,8 @@
     @apply font-sans;
     }
 }
+/* Bảng nằm trong vùng cuộn đã nhận focus bàn phím (role="region" tabindex) thì vùng ấy cuộn, khung của primitive
+   Table không cuộn lần nữa — nếu không, phím mũi tên trên vùng không cuộn được bảng (T-397, F-086). */
+[role="region"][tabindex] > [data-slot="table-container"] {
+  overflow: visible;
+}

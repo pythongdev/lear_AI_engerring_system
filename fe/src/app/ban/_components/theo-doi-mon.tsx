@@ -11,6 +11,7 @@ import { SITE_NAME } from "@/lib/seo";
 import { useTheoDoi, type TienDoBan } from "./du-lieu-theo-doi";
 import "./thuc-don-khach.css";
 import "./theo-doi-mon.css";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 // Cùng luật nhãn với phieu-khach.tsx: nhãn chỉ có số thì đọc "Bàn N".
 const nhanBan = (nhan: string) => /^\d+$/.test(nhan.trim()) ? `Bàn ${nhan.trim()}` : nhan;
@@ -80,14 +81,14 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
           <h2>Số bánh quán đã nhận</h2>
           <label className="td-progress-label" htmlFor={`${id}-tien-do`}>{served} / {ordered} bánh đã ra</label>
           <progress id={`${id}-tien-do`} max={ordered || 1} value={served} />
-          <table aria-label="Số bánh quán đã nhận" aria-describedby={`${id}-ghi-chu`}>
+          <Table aria-label="Số bánh quán đã nhận" aria-describedby={`${id}-ghi-chu`}>
             <colgroup><col className="td-status-col" /><col /><col /><col className="td-egg-col" /><col /><col /><col className="td-money-col" /></colgroup>
-            <thead><tr><th scope="col">Tiến độ</th>{cacCot.map((cot) => <th scope="col" key={cot}>{cot}</th>)}<th scope="col" className="td-money-col">Tiền bánh đã ra</th></tr></thead>
-            <tbody>{([["ordered", "Đặt"], ["served", "Đã ra"], ["missing", "Còn thiếu"]] as const).map(([field, nhan], i) => <tr key={field} className={field === "missing" ? "td-missing" : undefined}>
-              <th scope="row">{nhan}</th>{cacCot.map((cot) => <td key={cot}><SoBanh items={session.items} cot={cot} field={field} /></td>)}
-              {i === 0 && <td rowSpan={3} className="td-money-col td-money">{tien(session.served_amount_vnd)}</td>}
-            </tr>)}</tbody>
-          </table>
+            <TableHeader><TableRow><TableHead scope="col">Tiến độ</TableHead>{cacCot.map((cot) => <TableHead scope="col" key={cot}>{cot}</TableHead>)}<TableHead scope="col" className="td-money-col">Tiền bánh đã ra</TableHead></TableRow></TableHeader>
+            <TableBody>{([["ordered", "Đặt"], ["served", "Đã ra"], ["missing", "Còn thiếu"]] as const).map(([field, nhan], i) => <TableRow key={field} className={field === "missing" ? "td-missing" : undefined}>
+              <TableHead scope="row">{nhan}</TableHead>{cacCot.map((cot) => <TableCell key={cot}><SoBanh items={session.items} cot={cot} field={field} /></TableCell>)}
+              {i === 0 && <TableCell rowSpan={3} className="td-money-col td-money">{tien(session.served_amount_vnd)}</TableCell>}
+            </TableRow>)}</TableBody>
+          </Table>
           <p className="td-money-summary"><span>Tiền bánh đã ra:</span><strong className="td-money">{tien(session.served_amount_vnd)}</strong></p>
           <p id={`${id}-ghi-chu`} className="td-note td-muted">Số bánh gồm bánh cuốn (cái), trứng (quả) và giò (chiếc), không đếm canh. Canh chỉ nằm trong đơn đã đặt.</p>
         </section>}

@@ -16,6 +16,7 @@ import { call, type ApiFailure, type ApiResult } from "@/lib/api/client";
 import { BaoMatKetNoi, TinHieuProvider } from "@/lib/realtime/tin-hieu";
 import { cotVanHanh, tenCot, type CotVanHanh, type ThuVanHanh } from "./cot-van-hanh";
 import { useBangVanHanh, useHangChoChuQuan, loiVanHanh, type BangVanHanh } from "./du-lieu-van-hanh";
+import { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 type Phien = BangVanHanh["sessions"][number];
 type CotHienThi = CotVanHanh | "Giò";
@@ -149,12 +150,12 @@ function HangThieu({ phien, cot, them, demRa }: { phien: Phien; cot: readonly Co
   const id = useId();
   const nhanChuyen = chiTiet ? "Xem đơn đã đặt" : "Chi tiết đem ra";
   return <>
-    <tr className={them ? "dong-ghep" : ""}>
-      <th scope="row">
+    <TableRow className={them ? "dong-ghep" : ""}>
+      <TableHead scope="row">
         <Button className="chon-ban" variant="ghost" aria-expanded={mo} aria-controls={id} onClick={() => setMo(!mo)}>{nhanBan(phien)}</Button>
         <div><Button variant="outline" size="icon" aria-label={`${nhanChuyen} ${nhanBan(phien)}`} aria-pressed={chiTiet} title={nhanChuyen} onClick={() => setChiTiet(!chiTiet)}>{chiTiet ? <ClipboardList aria-hidden="true" /> : <LayoutGrid aria-hidden="true" />}</Button></div>
-      </th>
-      {chiTiet ? cot.map((c) => <td key={c}>{them ? <SoCot items={phien.items} cot={c} /> : (() => {
+      </TableHead>
+      {chiTiet ? cot.map((c) => <TableCell key={c}>{them ? <SoCot items={phien.items} cot={c} /> : (() => {
         const items = thuCot(phien.items, c).filter((i) => i.missing > 0);
         return items.length ? items.map((item, index) => {
           const dong = c === "Giò" ? "" : cotVanHanh(item).dong;
@@ -163,25 +164,25 @@ function HangThieu({ phien, cot, them, demRa }: { phien: Phien; cot: readonly Co
             {demRa && phien.tables.length === 1 ? <Button className="o-so" variant="ghost" aria-label={`Đem ra ${nhanBan(phien)} · ${tenThu(item)}`} onClick={() => demRa({ phien, item, ten: tenThu(item) })}>{chu}</Button> : chu}
           </div>;
         }) : <span className="khong">0</span>;
-      })()}</td>) : <td colSpan={cot.length}><DongMonGon lines={phien.lines} /></td>}
-      <td className="tien">{tien(phien.served_amount_vnd)}</td>
-    </tr>
-    {mo && <tr id={id}><td colSpan={cot.length + 2}><ChiTietBan phien={phien} cot={cot} /></td></tr>}
+      })()}</TableCell>) : <TableCell colSpan={cot.length}><DongMonGon lines={phien.lines} /></TableCell>}
+      <TableCell className="tien">{tien(phien.served_amount_vnd)}</TableCell>
+    </TableRow>
+    {mo && <TableRow id={id}><TableCell colSpan={cot.length + 2}><ChiTietBan phien={phien} cot={cot} /></TableCell></TableRow>}
   </>;
 }
 function BangThieuTheoBan({ serving, chon, cot, demRa }: { serving: Phien[]; chon: Phien[]; cot: readonly CotHienThi[]; demRa?: (chon: ChonDemRa) => void }) {
   return <section aria-label="Tổng thiếu theo bàn" className={khung}>
     <h2 className="text-xl font-semibold">Tổng thiếu theo bàn</h2>
-    <VungBang ten="Bảng tổng thiếu"><table className="bang-tong-thieu w-full text-left">
-      <thead><tr><th scope="col">Bàn</th>{cot.map((c) => <th scope="col" key={c}>{c}</th>)}<th scope="col">Tiền bánh đã ra</th></tr></thead>
-      <tbody>{!serving.length && <tr><td colSpan={cot.length + 2}>Chưa bàn nào đang phục vụ.</td></tr>}
+    <VungBang ten="Bảng tổng thiếu"><Table className="bang-tong-thieu w-full text-left">
+      <TableHeader><TableRow><TableHead scope="col">Bàn</TableHead>{cot.map((c) => <TableHead scope="col" key={c}>{c}</TableHead>)}<TableHead scope="col">Tiền bánh đã ra</TableHead></TableRow></TableHeader>
+      <TableBody>{!serving.length && <TableRow><TableCell colSpan={cot.length + 2}>Chưa bàn nào đang phục vụ.</TableCell></TableRow>}
         {serving.map((p) => <HangThieu key={p.table_session_id} phien={p} cot={cot} them={false} demRa={demRa} />)}
         {chon.map((p) => <HangThieu key={p.table_session_id} phien={p} cot={cot} them />)}
-      </tbody>
-      <tfoot className="border-t font-semibold"><tr><th scope="row">Tổng</th>{cot.map((c) => <td key={c}><SoCot items={serving.flatMap((p) => p.items)} them={chon.flatMap((p) => p.items)} cot={c} /></td>)}
-        <td className="tien">{tien(tongTien(serving, "served_amount_vnd"))}{tongTien(chon, "served_amount_vnd") > 0 && <span className="them">+{tien(tongTien(chon, "served_amount_vnd"))}</span>}</td>
-      </tr></tfoot>
-    </table></VungBang><p className="text-sm">* nhiều nhân</p>
+      </TableBody>
+      <TableFooter className="border-t font-semibold"><TableRow><TableHead scope="row">Tổng</TableHead>{cot.map((c) => <TableCell key={c}><SoCot items={serving.flatMap((p) => p.items)} them={chon.flatMap((p) => p.items)} cot={c} /></TableCell>)}
+        <TableCell className="tien">{tien(tongTien(serving, "served_amount_vnd"))}{tongTien(chon, "served_amount_vnd") > 0 && <span className="them">+{tien(tongTien(chon, "served_amount_vnd"))}</span>}</TableCell>
+      </TableRow></TableFooter>
+    </Table></VungBang><p className="text-sm">* nhiều nhân</p>
     <p>{demRa ? "Bấm biểu tượng ô lưới ở một bàn rồi bấm vào ô số để báo đã đem ra." : "Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra. Các ô này chỉ để xem."}</p>
     {demRa && serving.filter((p) => p.tables.length > 1).map((p) => <p key={p.table_session_id}>{nhanBan(p)}: bàn ghép, ghi đem ra ở màn Sản xuất của quầy.</p>)}
   </section>;
@@ -237,20 +238,20 @@ function CongThuGhepDon({ waiting, chon, doi, bang }: { waiting?: Phien[]; chon:
 function KhoiBanDangPhucVu({ serving, cot }: { serving: Phien[]; cot: readonly CotVanHanh[] }) {
   const hang = (ps: Phien[], nhan: string) => {
     const items = ps.flatMap((p) => p.items);
-    return <tr><th scope="row">{nhan}</th>
-      {([['ordered', 'Đặt'], ['served', 'Đã ra'], ['missing', 'Còn thiếu']] as const).map(([field, label]) => <td data-label={label} key={field}>{cong(items, field)}</td>)}
-      {cot.map((c) => <td data-label={`${c} đặt / đã ra`} key={c}><div className="flex justify-end gap-1"><SoCot items={items} cot={c} field="ordered" /><span> / </span><SoCot items={items} cot={c} field="served" /></div></td>)}
-      <td data-label="Tiền đơn">{tien(tongTien(ps, "order_total_vnd"))}</td><td data-label="Tiền bánh đã ra">{tien(tongTien(ps, "served_amount_vnd"))}</td>
-    </tr>;
+    return <TableRow><TableHead scope="row">{nhan}</TableHead>
+      {([['ordered', 'Đặt'], ['served', 'Đã ra'], ['missing', 'Còn thiếu']] as const).map(([field, label]) => <TableCell data-label={label} key={field}>{cong(items, field)}</TableCell>)}
+      {cot.map((c) => <TableCell data-label={`${c} đặt / đã ra`} key={c}><div className="flex justify-end gap-1"><SoCot items={items} cot={c} field="ordered" /><span> / </span><SoCot items={items} cot={c} field="served" /></div></TableCell>)}
+      <TableCell data-label="Tiền đơn">{tien(tongTien(ps, "order_total_vnd"))}</TableCell><TableCell data-label="Tiền bánh đã ra">{tien(tongTien(ps, "served_amount_vnd"))}</TableCell>
+    </TableRow>;
   };
   return <section aria-label="Bàn đang phục vụ" className={khung}>
     <h2 className="text-xl font-semibold">Bàn đang phục vụ</h2><p><span className="number">{serving.length}</span> bàn đang phục vụ</p>
     {serving.map((p) => <div key={p.table_session_id}><h3 className="font-semibold">{nhanBan(p)}</h3><AnHien ten={nhanBan(p)}><ChiTietBan phien={p} cot={cot} /></AnHien></div>)}
-    <AnHien ten="bàn đang phục vụ" chiTiet><VungBang ten="Bảng đầy đủ"><table className="bang-day-du w-full text-left">
-      <thead><tr>{["Bàn", "Đặt", "Đã ra", "Còn thiếu", ...cot.map((c) => `${c} đặt / đã ra`), "Tiền đơn", "Tiền bánh đã ra"].map((c) => <th scope="col" key={c}>{c}</th>)}</tr></thead>
-      <tbody>{serving.map((p) => <Fragment key={p.table_session_id}>{hang([p], nhanBan(p))}</Fragment>)}</tbody>
-      <tfoot>{hang(serving, `Tổng ${serving.length} bàn`)}</tfoot>
-    </table></VungBang></AnHien>
+    <AnHien ten="bàn đang phục vụ" chiTiet><VungBang ten="Bảng đầy đủ"><Table className="bang-day-du w-full text-left">
+      <TableHeader><TableRow>{["Bàn", "Đặt", "Đã ra", "Còn thiếu", ...cot.map((c) => `${c} đặt / đã ra`), "Tiền đơn", "Tiền bánh đã ra"].map((c) => <TableHead scope="col" key={c}>{c}</TableHead>)}</TableRow></TableHeader>
+      <TableBody>{serving.map((p) => <Fragment key={p.table_session_id}>{hang([p], nhanBan(p))}</Fragment>)}</TableBody>
+      <TableFooter>{hang(serving, `Tổng ${serving.length} bàn`)}</TableFooter>
+    </Table></VungBang></AnHien>
   </section>;
 }
 function SoDoBan({ data }: { data: BangVanHanh }) {
@@ -273,10 +274,10 @@ function LichSuDemRa({ history }: { history: BangVanHanh["serve_history"] }) {
   const lan = (h: typeof history[number]) => moc.get(h.dining_table_id)!.indexOf(Date.parse(h.served_at)) + 1;
   return <section aria-label="Lịch sử phục vụ" className={khung}><h2 className="text-xl font-semibold">Lịch sử phục vụ</h2>
     {!history.length && <p>Chưa có lần đem ra nào hôm nay.</p>}
-    <h3 className="font-semibold">Lịch sử đem ra</h3><AnHien ten="lịch sử đem ra"><VungBang ten="Bảng lịch sử đem ra"><table className="w-full text-left">
-      <thead><tr>{["Giờ", "Bàn", "Món", "Số cái", "Người", "Lần thứ (của bàn)"].map((c) => <th scope="col" key={c}>{c}</th>)}</tr></thead>
-      <tbody>{history.map((h, i) => <tr key={i}><td>{gio(h.served_at)}</td><td>{h.table_label}</td><td>{h.component_name}</td><td>{h.quantity}</td><td>{h.person_name}</td><td>{lan(h)}</td></tr>)}</tbody>
-    </table></VungBang></AnHien>
+    <h3 className="font-semibold">Lịch sử đem ra</h3><AnHien ten="lịch sử đem ra"><VungBang ten="Bảng lịch sử đem ra"><Table className="w-full text-left">
+      <TableHeader><TableRow>{["Giờ", "Bàn", "Món", "Số cái", "Người", "Lần thứ (của bàn)"].map((c) => <TableHead scope="col" key={c}>{c}</TableHead>)}</TableRow></TableHeader>
+      <TableBody>{history.map((h, i) => <TableRow key={i}><TableCell>{gio(h.served_at)}</TableCell><TableCell>{h.table_label}</TableCell><TableCell>{h.component_name}</TableCell><TableCell>{h.quantity}</TableCell><TableCell>{h.person_name}</TableCell><TableCell>{lan(h)}</TableCell></TableRow>)}</TableBody>
+    </Table></VungBang></AnHien>
     <h3 className="font-semibold">Lịch sử theo bàn</h3><AnHien ten="lịch sử theo bàn"><div className="lich-su-ban">{[...new Set(history.map((h) => h.table_label))].map((ban) => <div key={ban}><h4 className="font-semibold">{ban}</h4><ul>{history.filter((h) => h.table_label === ban).map((h, i) => <li key={i}>Lần {lan(h)} · {gio(h.served_at)} · {h.component_name} · {h.quantity} cái · {h.person_name}</li>)}</ul></div>)}</div></AnHien>
   </section>;
 }
@@ -359,10 +360,11 @@ function NoiDungTrangVanHanh() {
       .trang-van-hanh .vh-table-scroll {
         min-width:0; max-width:100%; overflow-x:auto; border:1px solid var(--vh-line); border-radius:8px;
       }
-      .trang-van-hanh .vh-table-scroll:has(> .bang-tong-thieu) { border:0; border-radius:0; }
+      .trang-van-hanh .vh-table-scroll:has(.bang-tong-thieu) { border:0; border-radius:0; }
       .trang-van-hanh table { border-collapse:collapse; font-size:12px; margin:0; }
       .trang-van-hanh th { color:var(--vh-muted); font-weight:400; }
-      .trang-van-hanh th, .trang-van-hanh td { padding:6px; border-bottom:1px solid var(--vh-line); vertical-align:top; }
+      .trang-van-hanh tr:hover { background:none; }
+      .trang-van-hanh th, .trang-van-hanh td { height:auto; white-space:normal; padding:6px; border-bottom:1px solid var(--vh-line); vertical-align:top; }
       .trang-van-hanh td { font-variant-numeric:tabular-nums; }
       .trang-van-hanh tfoot { background:var(--vh-field); font-weight:700; }
       .trang-van-hanh tfoot th { font-weight:700; }

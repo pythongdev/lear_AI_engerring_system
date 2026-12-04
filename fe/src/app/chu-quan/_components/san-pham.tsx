@@ -17,6 +17,7 @@ import { AnhSanPham } from "./anh-san-pham";
 import { FormAnhSanPham } from "./form-anh-san-pham";
 
 import { FormThemThanhPhan } from "./form-them-thanh-phan";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 type GiaQuery = ReturnType<typeof useMenuGia>;
 
@@ -47,15 +48,15 @@ function GiaMon({ mon, gia }: { mon: Mon; gia: GiaQuery }) {
 }
 
 function DongMon({ mon, danhMuc, gia, capNhat, anhVersion }: { mon: Mon; danhMuc: string; gia: GiaQuery; capNhat: (mon: Mon) => void; anhVersion: number }) {
-  return <tr>
-    <td><div className="flex items-center gap-3"><span>{mon.item_name}</span>
+  return <TableRow>
+    <TableCell><div className="flex items-center gap-3"><span>{mon.item_name}</span>
       <AnhSanPham ten={mon.item_name} imageUrl={mon.image_url} anhVersion={anhVersion} className="order-first h-20 w-20" />
-    </div></td><td>{danhMuc}</td>
-    <td>{mon.discontinued ? <span className="sp-badge sp-discontinued">Ngừng bán</span> : "Đang bán"}</td>
-    <td><GiaMon mon={mon} gia={gia} /></td>
-    <td>{(mon.components ?? []).map((c) => <div key={c.menu_component_id}>{c.component_name} ×{c.quantity}</div>)}</td>
-    <td><Button variant="outline" onClick={() => capNhat(mon)} aria-label={`Cập nhật ${mon.item_name}`}>Cập nhật</Button></td>
-  </tr>;
+    </div></TableCell><TableCell>{danhMuc}</TableCell>
+    <TableCell>{mon.discontinued ? <span className="sp-badge sp-discontinued">Ngừng bán</span> : "Đang bán"}</TableCell>
+    <TableCell><GiaMon mon={mon} gia={gia} /></TableCell>
+    <TableCell>{(mon.components ?? []).map((c) => <div key={c.menu_component_id}>{c.component_name} ×{c.quantity}</div>)}</TableCell>
+    <TableCell><Button variant="outline" onClick={() => capNhat(mon)} aria-label={`Cập nhật ${mon.item_name}`}>Cập nhật</Button></TableCell>
+  </TableRow>;
 }
 
 function DanhMuc({ ten, items, gia, capNhat, anhVersion, chuaXep = false }: {
@@ -66,9 +67,9 @@ function DanhMuc({ ten, items, gia, capNhat, anhVersion, chuaXep = false }: {
     <h2 id={id}>{ten}</h2>
     {items.length === 0 ? <p className="sp-empty">Chưa có món</p> :
       <div className="sp-table-scroll" role="region" aria-label={`Bảng món ${ten}`} tabIndex={0}>
-        <table><thead><tr>{["Món", "Danh mục", "Trạng thái", "Giá", "Thành phần", "Thao tác"].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
-          <tbody>{items.map((mon) => <DongMon key={mon.menu_item_id} mon={mon} danhMuc={chuaXep ? "Chưa xếp" : ten} gia={gia} capNhat={capNhat} anhVersion={anhVersion} />)}</tbody>
-        </table>
+        <Table><TableHeader><TableRow>{["Món", "Danh mục", "Trạng thái", "Giá", "Thành phần", "Thao tác"].map((c) => <TableHead key={c} scope="col">{c}</TableHead>)}</TableRow></TableHeader>
+          <TableBody>{items.map((mon) => <DongMon key={mon.menu_item_id} mon={mon} danhMuc={chuaXep ? "Chưa xếp" : ten} gia={gia} capNhat={capNhat} anhVersion={anhVersion} />)}</TableBody>
+        </Table>
       </div>}
   </section>;
 }
@@ -165,7 +166,8 @@ export function TrangSanPham() {
       .trang-san-pham .sp-empty { padding:12px 0; color:var(--sp-muted); }
       .trang-san-pham .sp-table-scroll { min-width:0; max-width:100%; overflow-x:auto; }
       .trang-san-pham table { width:100%; border-collapse:collapse; text-align:left; margin-top:6px; }
-      .trang-san-pham th, .trang-san-pham td { padding:8px; border-bottom:1px solid var(--sp-line); vertical-align:top; }
+      .trang-san-pham tr:hover { background:none; }
+      .trang-san-pham th, .trang-san-pham td { height:auto; white-space:normal; padding:8px; border-bottom:1px solid var(--sp-line); vertical-align:top; }
       .trang-san-pham th { font-weight:400; color:var(--sp-muted); white-space:nowrap; }
       .trang-san-pham tr:last-child td { border-bottom:0; }
       .trang-san-pham td:last-child, .trang-san-pham th:last-child { text-align:right; }
