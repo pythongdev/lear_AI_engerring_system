@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-388 **Bản mẫu Tổng quan chủ quán chỉ cho thấy lúc này của hôm nay; chủ repo muốn một trang tổng kết hôm nay, tuần, tháng: bán được bao nhiêu, nguyên liệu đã dùng và còn thiếu, cần mua gì bao nhiêu, bao nhiêu người làm, hiệu quả, đề xuất cải thiện** — L1 (chỉ bản HTML tĩnh, số minh hoạ; không đổi FE, hợp đồng hay luật nghiệp vụ), chủ repo yêu cầu 2026-12-01; Codex làm trong `../lean_wt/T-388`, Claude duyệt · [chi tiết](#t-388); **xong 2026-12-01**: bộ chọn kỳ và bảy khối tổng kết, gate xanh
 - [x] T-394 **Bản mẫu Nhân viên (T-393) chưa có lộ trình dựng thật qua database, backend và giao diện ở `fe/src/app/chu-quan/nhan-vien`** — L1 (mở lane `NV`, chỉ tài liệu và lời chủ repo vào owner), chủ repo yêu cầu 2026-12-03; Claude viết sổ `work/backlog_NV.md`, hỏi chủ repo bốn câu · [chi tiết](#t-394); **xong 2026-12-03**: 13 bước NV-01…NV-13, đóng U-129, U-130
 - [x] T-395 **Sổ mô tả của các lane đã xong hết task vẫn nằm lẫn với sổ đang chạy ở `work/`; năm file đã được chuyển tay vào `work/backlog_done/` nhưng mọi đường dẫn tới chúng chết** — L1 (chỉ chuyển file tài liệu và sửa đường dẫn, không đổi nội dung), chủ repo yêu cầu 2026-12-03 (*"những backlog nào đã làm xong hết task thì chuyển vào trong folder work/backlog_done"*) · [chi tiết](#t-395)
 - [x] T-393 **Bản mẫu trang Nhân viên của chủ quán chỉ có duyệt, khoá tài khoản; chủ repo muốn một trang quản lý nhân viên: quán có bao nhiêu người, giờ đến, đánh giá của chủ quán theo ngày · tuần · tháng, tiền công, ghi chú, việc được giao, làm được bao lâu, đã và cần đào tạo gì** — L1 (chỉ bản HTML tĩnh, số minh hoạ; không đổi FE, hợp đồng hay luật nghiệp vụ), chủ repo yêu cầu 2026-12-03; Codex làm trong `../lean_wt/T-393`, Claude duyệt · [chi tiết](#t-393); **xong 2026-12-03**: danh sách và hồ sơ bảy phần, phần chưa có luật mang nhãn U-129 · U-130 · C26
@@ -811,6 +812,46 @@ Acceptance:
 - A2 — `coThanhTabKhach("/ban/3")` là `true` (nút chat và nút sáng/tối nổi lên trên thanh); `/ban/3/theo-doi` và `/ban` vẫn `false`; `o-chat-khach.test.tsx` đổi ca `/ban/3` sang độ cao có thanh, thêm ca `/ban/3/theo-doi` giữ độ cao cũ.
 - A3 — `docs/product/4-fe/01-khung-fe.md` ghi quyết định mới, ngày và người quyết.
 - A4 — `./scripts/gate.sh` xanh.
+
+<a id="t-388"></a>
+### T-388 — Trang Tổng quan chủ quán tổng kết hôm nay, tuần, tháng
+
+Chủ repo yêu cầu 2026-12-01 về `docs/product/4-fe/thiet_ke/chu_quan/tong_quan/tong-quan.html`: *"tôi muốn trang này hiên lên
+thông tin tổng hom nay bán dc bao nhiều , nguyên vậy liêu đã dùng còn thiếu những gì cần mua thêm những gì bao nhiêu người làm
+hiệu quả công việc đề xuất cải thiện tổng kết lại tất cả những gì xảy trong 1 ngày 1 tuần 1 tháng. yêu cầu codex làm bạn kiểm
+tra"*.
+
+Suy luận của Claude, chưa hỏi lại: (1) sửa đúng file ấy, vẫn là bản mẫu tĩnh mở từ file, số minh hoạ ghi rõ là minh hoạ; FE thật
+(`/chu-quan`) không đổi trong việc này. (2) Có bộ chọn kỳ *Hôm nay · Tuần này · Tháng này*, đổi kỳ thì mọi khối đổi số theo
+(JavaScript thuần trong file). (3) Bản `tong-ket/tong-ket.html` (tổng kết ngày/tuần/tháng, commit `cb79354`) là nguồn kiểu
+khối và số để khớp; không xoá, không sửa nó. (4) "Hiệu quả" và "đề xuất cải thiện" là **đề xuất trình bày**, không phải luật:
+mỗi cách tính hiện trên trang ghi *cách tính đề xuất, chờ chủ quán chốt*; không thêm luật vào `docs/product/` hay
+`master_plan/shop-facts.md`. (5) Giữ các khối hiện có của T-333 (phục vụ, còn thiếu, số tối thiểu) vì chúng đang đúng nguồn.
+
+Acceptance viết trước khi làm:
+- A1 — bộ chọn kỳ ba nút, mặc định *Hôm nay*; đổi kỳ đổi tiêu đề kỳ và số ở mọi khối mới; mở file trực tiếp không lỗi console.
+- A2 — có đủ bảy khối cho mỗi kỳ: doanh thu (tổng, theo kênh, số đơn, so kỳ trước); nguyên liệu đã dùng; nguyên liệu còn thiếu;
+  danh sách cần mua (tên, lượng, đơn vị, ước tiền); người làm (số người, giờ công); hiệu quả (vd. doanh thu/giờ công, đơn/người,
+  hao hụt); đề xuất cải thiện (mỗi đề xuất trỏ tới con số làm căn cứ); cùng một dòng tóm tắt kỳ ở đầu trang.
+- A3 — tên món, nguyên liệu, kênh, giá lấy từ `master_plan/shop-facts.md` hoặc các bản mẫu chủ quán đã có; không tên hay giá bịa;
+  mọi số đánh dấu minh hoạ; mọi cách tính "hiệu quả" ghi là đề xuất.
+- A4 — khối mới có `data-component` và tên tiếng Việt trong công tắc *Hiện tên các khối*; `component.md` cùng thư mục cập nhật;
+  điện thoại một cột, không tràn ngang ở 390px.
+- A5 — `./scripts/gate.sh` xanh; Claude mở trang ở trình duyệt, đổi ba kỳ và chụp ảnh kiểm.
+
+Phạm vi (`work/scope/T-388.txt`): `docs/product/4-fe/thiet_ke/chu_quan/tong_quan/tong-quan.html`,
+`docs/product/4-fe/thiet_ke/chu_quan/tong_quan/component.md`, `work/backlog.md`. Thi công: Codex trong `../lean_wt/T-388`, nhánh
+`codex/T-388`, nền `160261c`; phiếu và log `../lean_wt/_claude_logs/T-388/`.
+
+**Bàn giao 2026-12-01:** thực hiện Codex (phiên `01a22f31-ed55-7e23-bc2a-5ad7f032deaa`, báo cáo
+`../lean_wt/_claude_logs/T-388/bao-cao.md`), duyệt Claude. File đổi: `tong-quan.html`, `component.md`. Codex thêm bộ chọn kỳ,
+dòng tóm tắt và bảy khối (`DoanhThuKy`, `NguyenLieuDaDung`, `NguyenLieuConThieu`, `CanMuaThem`, `NguoiLamTrongKy`,
+`HieuQuaCongViec`, `DeXuatCaiThien`), giữ nguyên các khối của T-333 dưới tên *Bản chụp phục vụ · 16/11/2026*; tên kênh, vai,
+món lấy từ `shop-facts.md` §2–§4.3, tên và giá mua nguyên liệu từ `tong-ket.html`. Claude kiểm: chạy lại gate trong worktree
+(xanh); chụp Chrome headless 1440px ở ba kỳ (số đổi theo kỳ, không lỗi JS); giả lập 390px bằng iframe, `scrollWidth=390` ở cả ba
+kỳ (A4 đạt — Codex không mở được Chromium trong sandbox). Claude sửa một chỗ: nút *Tuần này / Tháng này* đổi thành *Tuần trước /
+Tháng trước* vì số là tuần 23–29/11 và tháng 11 khi ngày đang xem là 01/12. Còn lại để chủ repo xem: số tuần/tháng là số ngày ×7
+và ×30 nên các tỷ lệ hiệu quả giống nhau giữa kỳ; mọi cách tính hiệu quả chờ chủ quán chốt.
 
 <a id="t-386"></a>
 ### T-386 — Đưa màn dựng đĩa vào hộp Tạo món yêu thích của app

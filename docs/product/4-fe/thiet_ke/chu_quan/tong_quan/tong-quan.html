@@ -22,10 +22,14 @@
 .stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}.lead-stat{max-width:360px;min-height:145px;margin-bottom:28px}.lead-stat .stat-value{font-size:28px;letter-spacing:-.015em}.workers-note{margin:0 0 18px}.workers-note h2{font-size:17px;margin-bottom:5px}.technical-legend{margin:12px 0 18px}.technical-legend summary{cursor:pointer;font-weight:700;color:var(--mint-ink);padding:8px 0}.technical-legend .table-scroll{margin-top:8px}
 @media(max-width:1120px){.stats.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.stats.three{grid-template-columns:1fr}.lead-stat{max-width:none}}
+
+.period-picker{margin-bottom:18px}.period-buttons{display:flex;flex-wrap:wrap;gap:6px;padding:5px;background:#e8eee9;border-radius:13px;width:fit-content}.period-buttons button{background:transparent;color:var(--muted);padding:0 18px}.period-buttons button[aria-pressed=true]{background:var(--forest);color:#fff}.period-note,.report-note{color:var(--muted);font-size:12px;margin:10px 0 0}.period-summary{background:var(--mint);border:1px solid #c5dfcf;border-radius:17px;padding:20px 23px;margin-bottom:18px}.period-summary h2{margin-bottom:8px}.period-summary p{margin:0;max-width:85ch}.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:32px}.report-grid .wide{grid-column:1/-1}.report-grid .panel-head{flex-wrap:wrap;align-items:baseline}.report-grid .panel-head p{margin:0;color:var(--muted);font-size:12px}.report-grid h3{margin:0 0 9px}.report-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.revenue-total{font-size:clamp(28px,3vw,40px);font-weight:800;letter-spacing:-.04em;margin:0 0 4px;color:var(--forest)}.revenue-count{font-weight:700;margin-bottom:12px}.report-list{margin:0}.report-list li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}.report-list li:last-child{border-bottom:0}.report-list small{display:block;color:var(--muted);margin-top:3px}.report-list b{font-variant-numeric:tabular-nums}.report-list .amount{text-align:right;flex-shrink:0}.report-list .amount small{font-weight:400}.badge.danger{background:#fae8e2;color:var(--red)}.report-total{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin:14px 0 0;padding-top:14px;font-weight:800}.efficiency-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.efficiency-item{padding:15px;border:1px solid var(--line);border-radius:12px;min-width:0}.efficiency-item dt{font-weight:700;font-size:13px}.efficiency-item dd{margin:9px 0 0;font-size:24px;font-weight:800;color:var(--forest);font-variant-numeric:tabular-nums}.efficiency-item p{font-size:12px;color:var(--muted);margin:9px 0 0}.proposal-label{display:block;font-size:11px;color:var(--amber-ink);background:var(--amber);border-radius:6px;padding:6px 8px;margin-top:10px}.suggestions{margin:0;padding-left:22px}.suggestions li{padding:8px 0 8px 4px}.suggestions a{color:var(--mint-ink);text-underline-offset:3px}.snapshot-header{border-top:2px solid var(--line);padding-top:25px;margin-bottom:20px}.snapshot-header h2{margin-bottom:8px}.snapshot-header p{color:var(--muted);margin:0;max-width:85ch}[id]{scroll-margin-top:20px}
+@media(max-width:1120px){.report-grid{grid-template-columns:1fr}.report-split{grid-template-columns:1fr}.efficiency-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:599px){.report-grid,.report-split,.efficiency-grid,.stats,.stats.three{grid-template-columns:1fr}.report-grid{gap:12px}.period-buttons{width:100%}.period-buttons button{flex:1;padding:0 8px;font-size:13px}.period-summary{padding:17px}.report-list li{flex-wrap:wrap;gap:8px}.report-list .amount{flex-shrink:1}.report-total{flex-wrap:wrap}.stock-table,.menu-table,.legend table{min-width:0;table-layout:fixed}.stock-table th,.stock-table td,.menu-table th,.menu-table td,.legend th,.legend td{padding:9px 5px;overflow-wrap:anywhere;white-space:normal}.legend code{overflow-wrap:anywhere}.panel-head{flex-wrap:wrap}.date-card{max-width:100%;min-width:0}.date-card b{font-size:17px}.nav-group:nth-last-child(2) .nav-links{left:auto;right:0}}
 </style>
 </head>
 <body>
-<div class="design-bar"><label><input id="show-names" type="checkbox"> Hiện tên các khối</label><strong>Bản thiết kế · số liệu từ máy phát triển</strong><a href="../index.html">Mục lục thiết kế</a></div>
+<div class="design-bar"><label><input id="show-names" type="checkbox"> Hiện tên các khối</label><strong>Bản thiết kế · số liệu minh hoạ</strong><a href="../index.html">Mục lục thiết kế</a></div>
 <div data-component="KhungChuQuan" class="shell"><span class="component-name shell-name">Khung trang chủ quán</span>
 <nav data-component="ThanhDieuHuong" class="sidebar" aria-label="Trang chủ quán"><span class="component-name">Thanh điều hướng</span>
 <a class="brand" href="../index.html"><span class="brand-mark">BT</span><span><b>Bánh cuốn Bà Thanh</b><small>Không gian chủ quán</small></span></a>
@@ -37,7 +41,28 @@
 </div><p class="sidebar-note">Số trên trang này là bản chụp để duyệt thiết kế. Trang thật đọc dữ liệu mới từ hệ thống.</p>
 </nav>
 <main data-component="TrangTongQuan" class="content"><span class="component-name">Trang tổng quan</span>
-<header data-component="DauTrang" class="page-header"><div><span class="component-name">Đầu trang</span><p class="eyebrow">Báo cáo trong ngày</p><h1>Tổng quan</h1><p class="subhead">Theo dõi phục vụ, món còn thiếu và tình hình nguyên liệu.</p></div><div class="date-card"><small>Ngày bán</small><b>16/11/2026</b><span>Đọc lúc 16:21:23</span></div></header>
+<header data-component="DauTrang" class="page-header"><div><span class="component-name">Đầu trang</span><p class="eyebrow">Nhìn lại hoạt động của quán</p><h1>Tổng quan</h1><p class="subhead">Tiền bán, nguyên liệu và người làm trong kỳ đang chọn.</p></div><div class="date-card"><small>Kỳ tổng kết minh hoạ</small><b id="period-title" aria-live="polite">Thứ Ba 01/12/2026</b><span id="period-length">1 ngày</span></div></header>
+<section data-component="BoChonKy" class="period-picker" aria-label="Chọn kỳ tổng quan">
+<span class="component-name">Bộ chọn kỳ</span>
+<div class="period-buttons" role="group" aria-label="Kỳ tổng quan">
+<button type="button" data-period="day" aria-pressed="true" aria-controls="period-report">Hôm nay</button>
+<button type="button" data-period="week" aria-pressed="false" aria-controls="period-report">Tuần trước</button>
+<button type="button" data-period="month" aria-pressed="false" aria-controls="period-report">Tháng trước</button>
+</div><p class="period-note">Số liệu minh hoạ cố định: một ngày, một tuần đủ 7 ngày và một tháng đủ 30 ngày để so bố cục; xem ngày cụ thể ở tiêu đề kỳ.</p>
+</section>
+<noscript><p class="notice">Cần bật JavaScript để xem số liệu minh hoạ và chuyển kỳ tổng kết.</p></noscript>
+<div id="period-report">
+<section data-component="TomTatKy" class="period-summary"><span class="component-name">Tóm tắt kỳ</span><h2>Kỳ này có gì đáng chú ý?</h2><p id="period-summary"></p></section>
+<div class="report-grid">
+<section data-component="DoanhThuKy" class="panel wide" id="revenue-section"><span class="component-name">Doanh thu trong kỳ</span><div class="panel-head"><h2>Doanh thu</h2><p data-period-caption></p></div><div id="revenue-content" class="report-split"></div></section>
+<section data-component="NguyenLieuDaDung" class="panel" id="usage-section"><span class="component-name">Nguyên liệu đã dùng</span><div class="panel-head"><h2>Nguyên liệu đã dùng</h2><p data-period-caption></p></div><ul class="report-list" id="usage-list"></ul><p class="report-note">Lượng ghi dùng trong kỳ, có gồm phần hao hụt minh hoạ. Không suy từ công thức món.</p></section>
+<section data-component="NguyenLieuConThieu" class="panel" id="shortage-section"><span class="component-name">Nguyên liệu còn thiếu</span><div class="panel-head"><h2>Nguyên liệu còn thiếu</h2><p data-period-caption></p></div><ul class="report-list" id="shortage-list"></ul><p class="report-note">Số còn tại mốc cuối kỳ; mức tối thiểu là đề xuất minh hoạ, chờ chủ quán chốt. Không tự kết luận thiếu hàng thực tế.</p></section>
+<section data-component="CanMuaThem" class="panel" id="purchase-section"><span class="component-name">Cần mua thêm</span><div class="panel-head"><h2>Cần mua thêm</h2><p data-period-caption></p></div><span class="badge warning">gợi ý, chủ quán quyết</span><ul class="report-list" id="purchase-list"></ul><p class="report-total"><span>Tổng ước tiền</span><span id="purchase-total"></span></p><p class="report-note">Lượng gợi ý = mức tối thiểu minh hoạ − số còn cuối kỳ, nếu dương. Đây là lượng bù tại một mốc, không nhân theo số ngày. Đơn giá tham khảo từ bản Tổng kết; chưa phải khoản chi đã ghi.</p></section>
+<section data-component="NguoiLamTrongKy" class="panel" id="people-section"><span class="component-name">Người làm trong kỳ</span><div class="panel-head"><h2>Người làm</h2><p data-period-caption></p></div><p id="people-total" class="revenue-count"></p><ul class="report-list" id="people-list"></ul><p class="report-note">Đếm người khác nhau trong kỳ, không cộng thành lượt người mỗi ngày. Mẫu có cùng bốn người, mỗi người một vai; giờ công gồm cả chuẩn bị và dọn dẹp.</p></section>
+<section data-component="HieuQuaCongViec" class="panel wide" id="efficiency-section"><span class="component-name">Hiệu quả công việc</span><div class="panel-head"><h2>Hiệu quả công việc</h2><p data-period-caption></p></div><dl class="efficiency-grid" id="efficiency-list"></dl><p class="report-note">Các phép tính chỉ để duyệt cách trình bày; không dùng để chốt lương hay xếp hạng người làm. Chỉ số được làm tròn khi hiển thị.</p></section>
+<section data-component="DeXuatCaiThien" class="panel wide"><span class="component-name">Đề xuất cải thiện</span><div class="panel-head"><h2>Đề xuất cải thiện</h2><p data-period-caption></p></div><ol class="suggestions" id="suggestion-list"></ol><p class="report-note">Chủ quán xem căn cứ rồi quyết định việc cần làm; các gợi ý không tự thay đổi cách vận hành.</p></section>
+</div></div>
+<div class="snapshot-header"><h2>Bản chụp phục vụ · 16/11/2026</h2><p>Đọc lúc 16:21:23 (giờ Việt Nam) từ máy phát triển. Các khối bên dưới giữ nguyên thông tin của bản chụp này, không đổi theo bộ chọn kỳ phía trên và không cộng vào số tổng kết minh hoạ.</p></div>
 <section data-component="DaiCanDeY" class="notice"><span class="notice-icon" aria-hidden="true">!</span><div><span class="component-name">Dải cần chú ý</span><h2>Hai chỉ số đang chờ dữ liệu</h2><p>Chưa nhập số tối thiểu của ngày và hệ thống bán hàng tại quầy chưa khai số người đang làm. Phần nguyên liệu có mục cần kiểm tra.</p></div></section>
 <section data-component="TheSo" class="stat first lead-stat"><span class="component-name">Thẻ chỉ số</span><p class="stat-kicker">Khách đang được phục vụ</p><p class="stat-value">2 bàn đang phục vụ</p></section>
 <div class="section-heading"><h2>Phần phục vụ</h2></div><div class="two-col">
@@ -120,8 +145,112 @@
 </tbody></table></div></section></div>
 <form data-component="FormToiThieu" class="minimum" aria-label="Số tối thiểu của ngày" onsubmit="event.preventDefault(); document.getElementById('form-note').hidden = false;"><span class="component-name">Biểu mẫu số tối thiểu</span><h2>Số tối thiểu của ngày</h2><p>Hiện chưa nhập số tối thiểu. Nhập hai số để xem cách biểu mẫu hiển thị; bản thiết kế này không lưu dữ liệu.</p><div class="minimum-fields"><label for="minimum-banh">Số bánh tối thiểu<input id="minimum-banh" type="number" min="1" step="1" required placeholder="Từ 1 trở lên"></label><label for="minimum-workers">Số người tối thiểu<input id="minimum-workers" type="number" min="1" step="1" required placeholder="Từ 1 trở lên"></label></div><div class="minimum-actions"><button type="submit">Lưu số tối thiểu</button></div><p id="form-note" role="status" hidden>Đây là bản thiết kế tĩnh. Muốn lưu, mở trang chủ quán đang chạy.</p></form>
 </main></div>
-<section id="chu-giai" class="legend"><h2>Chú giải các khối giao diện</h2><p>Tên tiếng Việt hiện trên trang. Khi cần đối chiếu mã trong nguồn, mở bảng dưới đây.</p><details class="technical-legend"><summary>Xem mã kỹ thuật của các khối</summary><div class="table-scroll"><table><thead><tr><th scope="col">Mã khối</th><th scope="col">Nó là gì</th><th scope="col">Phạm vi</th></tr></thead><tbody><tr><td><code>KhungChuQuan</code></td><td>Vỏ trang nối điều hướng với nội dung quản trị.</td><td>Dùng chung</td></tr><tr><td><code>ThanhDieuHuong</code></td><td>Thanh điều hướng theo nhóm trang.</td><td>Dùng chung</td></tr><tr><td><code>NhomDieuHuong</code></td><td>Một nhóm liên kết cùng mảng.</td><td>Dùng chung</td></tr><tr><td><code>TrangTongQuan</code></td><td>Nội dung riêng của trang Tổng quan.</td><td>Riêng trang</td></tr><tr><td><code>DauTrang</code></td><td>Tiêu đề và mốc đọc.</td><td>Dùng chung</td></tr><tr><td><code>DaiCanDeY</code></td><td>Lời nhắc về các trạng thái chưa có dữ liệu.</td><td>Dùng chung</td></tr><tr><td><code>TheSo</code></td><td>Một chỉ số do hệ thống trả về.</td><td>Dùng chung</td></tr><tr><td><code>BangDuLieu</code></td><td>Danh sách hoặc bảng dữ liệu trong một khối.</td><td>Dùng chung</td></tr><tr><td><code>HuyHieuTrangThai</code></td><td>Nhãn trạng thái trong khối.</td><td>Dùng chung</td></tr><tr><td><code>FormToiThieu</code></td><td>Hai số tối thiểu và nút lưu.</td><td>Riêng trang</td></tr></tbody></table></div></details><p><small>Số liệu chụp từ trang chủ quán trên máy phát triển lúc 16:21:23 ngày 16/11/2026 (giờ Việt Nam). Số có thể khác khi mở trang thật.</small></p></section>
+<section id="chu-giai" class="legend"><h2>Chú giải các khối giao diện</h2><p>Tên tiếng Việt hiện trên trang. Khi cần đối chiếu mã trong nguồn, mở bảng dưới đây.</p><details class="technical-legend"><summary>Xem mã kỹ thuật của các khối</summary><div class="table-scroll"><table><thead><tr><th scope="col">Mã khối</th><th scope="col">Nó là gì</th><th scope="col">Phạm vi</th></tr></thead><tbody><tr><td><code>KhungChuQuan</code></td><td>Vỏ trang nối điều hướng với nội dung quản trị.</td><td>Dùng chung</td></tr><tr><td><code>ThanhDieuHuong</code></td><td>Thanh điều hướng theo nhóm trang.</td><td>Dùng chung</td></tr><tr><td><code>NhomDieuHuong</code></td><td>Một nhóm liên kết cùng mảng.</td><td>Dùng chung</td></tr><tr><td><code>TrangTongQuan</code></td><td>Nội dung riêng của trang Tổng quan.</td><td>Riêng trang</td></tr><tr><td><code>DauTrang</code></td><td>Tiêu đề và kỳ tổng kết minh hoạ.</td><td>Dùng chung</td></tr><tr><td><code>DaiCanDeY</code></td><td>Lời nhắc về các trạng thái chưa có dữ liệu.</td><td>Dùng chung</td></tr><tr><td><code>TheSo</code></td><td>Một chỉ số do hệ thống trả về.</td><td>Dùng chung</td></tr><tr><td><code>BangDuLieu</code></td><td>Danh sách hoặc bảng dữ liệu trong một khối.</td><td>Dùng chung</td></tr><tr><td><code>HuyHieuTrangThai</code></td><td>Nhãn trạng thái trong khối.</td><td>Dùng chung</td></tr><tr><td><code>BoChonKy</code></td><td>Bộ chọn kỳ: Ba nút chọn ngày, tuần và tháng minh hoạ.</td><td>Riêng trang</td></tr><tr><td><code>TomTatKy</code></td><td>Tóm tắt kỳ: Ba câu về tiền bán, điểm đáng chú ý và việc cần làm.</td><td>Riêng trang</td></tr><tr><td><code>DoanhThuKy</code></td><td>Doanh thu trong kỳ: Tổng tiền, đơn, năm kênh, so kỳ trước và món bán chạy.</td><td>Riêng trang</td></tr><tr><td><code>NguyenLieuDaDung</code></td><td>Nguyên liệu đã dùng: Lượng ghi dùng theo tên và đơn vị.</td><td>Riêng trang</td></tr><tr><td><code>NguyenLieuConThieu</code></td><td>Nguyên liệu còn thiếu: Số còn cuối kỳ, mức tối thiểu đề xuất và số lần hết.</td><td>Riêng trang</td></tr><tr><td><code>CanMuaThem</code></td><td>Cần mua thêm: Lượng bù và ước tiền; chủ quán quyết.</td><td>Riêng trang</td></tr><tr><td><code>NguoiLamTrongKy</code></td><td>Người làm trong kỳ: Số người khác nhau và giờ công theo bốn vai.</td><td>Riêng trang</td></tr><tr><td><code>HieuQuaCongViec</code></td><td>Hiệu quả công việc: Bốn chỉ số có công thức và nhãn chờ chốt.</td><td>Riêng trang</td></tr><tr><td><code>DeXuatCaiThien</code></td><td>Đề xuất cải thiện: Bốn gợi ý có liên kết tới số liệu làm căn cứ.</td><td>Riêng trang</td></tr><tr><td><code>FormToiThieu</code></td><td>Hai số tối thiểu và nút lưu.</td><td>Riêng trang</td></tr></tbody></table></div></details><p><small>Phần tổng kết theo kỳ dùng số liệu minh hoạ. Phần phục vụ giữ bản chụp từ máy phát triển lúc 16:21:23 ngày 16/11/2026 (giờ Việt Nam); không dùng để đối chiếu với số minh hoạ phía trên.</small></p></section>
 <script>
+// Nền số liệu: tong-ket.html (6.480.000 đ, 216 suất, 24 giờ công/ngày).
+// Tên kênh và vai: shop-facts.md §2–3. Giá mua: tong-ket.html, không phải giá bán món.
+const channelNames = ['Web giao hàng', 'Web đến lấy', 'Quét QR tại bàn', 'Nhân viên đặt hộ tại quán', 'Đặt trước qua điện thoại'];
+const roleNames = ['Người đứng quầy', 'Người tráng bánh', 'Người gấp bánh', 'Người canh & dọn'];
+const materials = [
+  { name: 'Bột gạo', unit: 'kg', price: 30000 },
+  { name: 'Thịt heo', unit: 'kg', price: 100000 },
+  { name: 'Trứng', unit: 'quả', price: 3000 },
+  { name: 'Giò', unit: 'kg', price: 120000 },
+  { name: 'Hành khô', unit: 'kg', price: 50000 },
+  { name: 'Rau thơm', unit: 'kg', price: 50000 }
+];
+// Ba kỳ là ba bộ số cố định trong cùng một object; không gọi API hay đọc ngày máy.
+// Đơn là lượt đặt minh hoạ, không suy ra số hoá đơn của phiên bàn.
+const periodData = {
+  day: {
+    title: 'Thứ Ba 01/12/2026', days: 1, servings: 216,
+    previous: { title: '30/11/2026', revenue: 6000000 },
+    channels: [{ revenue: 840000, orders: 24 }, { revenue: 900000, orders: 24 }, { revenue: 2010000, orders: 50 }, { revenue: 2370000, orders: 66 }, { revenue: 360000, orders: 16 }],
+    bestSeller: { name: 'Combo “Đầy đủ” trứng chín', quantity: 90 },
+    used: [18, 5.4, 96, 3.6, 1.8, 1.8],
+    stock: [{ material: 0, remaining: 4, minimum: 10, outages: 0 }, { material: 2, remaining: 12, minimum: 30, outages: 0 }, { material: 4, remaining: 0, minimum: 1, outages: 1 }],
+    workers: [{ count: 1, hours: 6 }, { count: 1, hours: 6 }, { count: 1, hours: 6 }, { count: 1, hours: 6 }],
+    waiting: { minutes: 1440, orders: 180 }, flourWaste: 0.36
+  },
+  week: {
+    title: 'Tuần 23/11–29/11/2026', days: 7, servings: 1512,
+    previous: { title: '16/11–22/11/2026', revenue: 42000000 },
+    channels: [{ revenue: 5880000, orders: 168 }, { revenue: 6300000, orders: 168 }, { revenue: 14070000, orders: 350 }, { revenue: 16590000, orders: 462 }, { revenue: 2520000, orders: 112 }],
+    bestSeller: { name: 'Combo “Đầy đủ” trứng chín', quantity: 630 },
+    used: [126, 37.8, 672, 25.2, 12.6, 12.6],
+    stock: [{ material: 0, remaining: 3, minimum: 10, outages: 0 }, { material: 2, remaining: 18, minimum: 30, outages: 0 }, { material: 4, remaining: 0.4, minimum: 1, outages: 2 }],
+    workers: [{ count: 1, hours: 42 }, { count: 1, hours: 42 }, { count: 1, hours: 42 }, { count: 1, hours: 42 }],
+    waiting: { minutes: 10710, orders: 1260 }, flourWaste: 3.78
+  },
+  month: {
+    title: 'Tháng 11/2026', days: 30, servings: 6480,
+    previous: { title: 'Tháng 10/2026 · 31 ngày', revenue: 200880000 },
+    channels: [{ revenue: 25200000, orders: 720 }, { revenue: 27000000, orders: 720 }, { revenue: 60300000, orders: 1500 }, { revenue: 71100000, orders: 1980 }, { revenue: 10800000, orders: 480 }],
+    bestSeller: { name: 'Combo “Đầy đủ” trứng chín', quantity: 2700 },
+    used: [540, 162, 2880, 108, 54, 54],
+    stock: [{ material: 0, remaining: 5, minimum: 10, outages: 0 }, { material: 2, remaining: 24, minimum: 30, outages: 0 }, { material: 4, remaining: 0.2, minimum: 1, outages: 6 }],
+    workers: [{ count: 1, hours: 180 }, { count: 1, hours: 180 }, { count: 1, hours: 180 }, { count: 1, hours: 180 }],
+    waiting: { minutes: 48600, orders: 5400 }, flourWaste: 21.6
+  }
+};
+const byId = id => document.getElementById(id);
+const number = value => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value);
+const money = value => number(Math.round(value)) + ' đ';
+const total = (rows, field) => rows.reduce((sum, row) => sum + row[field], 0);
+const proposalLabel = '<span class="proposal-label">cách tính đề xuất, chờ chủ quán chốt</span>';
+// Chỉ chèn dữ liệu minh hoạ cố định ở trên; không nhận nội dung từ người dùng.
+function renderPeriod(key) {
+  const data = periodData[key];
+  const revenue = total(data.channels, 'revenue');
+  const orders = total(data.channels, 'orders');
+  const people = total(data.workers, 'count');
+  const hours = total(data.workers, 'hours');
+  const change = (revenue - data.previous.revenue) / data.previous.revenue * 100;
+  const comparison = (change >= 0 ? '+' : '−') + number(Math.abs(change)) + '%';
+  const averageWait = data.waiting.minutes / data.waiting.orders;
+  const wasteRate = data.flourWaste / data.used[0] * 100;
+  const purchases = data.stock.map(stock => ({ ...stock, quantity: Math.max(0, stock.minimum - stock.remaining) }));
+  const purchaseTotal = purchases.reduce((sum, item) => sum + item.quantity * materials[item.material].price, 0);
+  const onion = data.stock.find(item => item.material === 4);
+  const flour = data.stock.find(item => item.material === 0);
+
+  byId('period-title').textContent = data.title;
+  byId('period-length').textContent = number(data.days) + ' ngày · số liệu minh hoạ';
+  document.querySelectorAll('[data-period]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.period === key)));
+  document.querySelectorAll('[data-period-caption]').forEach(label => { label.textContent = data.title; });
+  byId('period-summary').textContent = `Trong ${number(data.days)} ngày, quán bán ${number(data.servings)} suất qua ${number(orders)} đơn, đạt ${money(revenue)}, ${change >= 0 ? 'tăng' : 'giảm'} ${number(Math.abs(change))}% so với kỳ trước. Hành khô có ${number(onion.outages)} lần hết trong kỳ, cần chú ý trước lượt chuẩn bị tiếp theo. Việc cần làm ngay là kiểm lại số còn của ${number(purchases.length)} nguyên liệu dưới đây và cân nhắc mua bù, tổng ước ${money(purchaseTotal)}.`;
+
+  byId('revenue-content').innerHTML = `<div><p class="revenue-total" id="revenue-value">${money(revenue)}</p><p class="revenue-count">${number(orders)} đơn · ${number(data.servings)} suất</p><span class="badge ${change < 0 ? 'warning' : ''}">${comparison} so với kỳ trước</span><p class="report-note">Kỳ trước: ${data.previous.title}, ${money(data.previous.revenue)}. So tổng tiền sau hoàn; tháng có thể khác số ngày.</p><p class="report-note">Tổng sau hoàn tiền, cùng mức minh hoạ với trang Tổng kết. “Đơn” là lượt đặt, không phải số hoá đơn tại bàn; phần chia tiền theo năm kênh chỉ là minh hoạ.</p><h3 style="margin-top:20px">Món bán chạy</h3><p id="best-seller">${data.bestSeller.name} · <b>${number(data.bestSeller.quantity)} suất</b></p></div><div><h3>Theo từng kênh bán</h3><ul class="report-list">${data.channels.map((channel, index) => `<li><span>${channelNames[index]}<small>${number(channel.orders)} đơn</small></span><b class="amount">${money(channel.revenue)}</b></li>`).join('')}</ul><p class="report-note">Cộng năm kênh = ${money(revenue)}. Hai kênh tại bàn cộng ${money(data.channels[2].revenue + data.channels[3].revenue)} sau hoàn; đặt trước qua điện thoại vẫn là kênh riêng.</p></div>`;
+  byId('usage-list').innerHTML = materials.map((material, index) => `<li><span>${material.name}</span><b>${number(data.used[index])} ${material.unit}</b></li>`).join('');
+  byId('shortage-list').innerHTML = data.stock.map(stock => {
+    const material = materials[stock.material];
+    const empty = stock.remaining === 0;
+    return `<li id="stock-${stock.material}"><span><b>${material.name}</b><small>Còn ${number(stock.remaining)} ${material.unit} / tối thiểu minh hoạ ${number(stock.minimum)} ${material.unit}</small><small>Đã hết ${number(stock.outages)} lần trong kỳ</small></span><span class="badge ${empty ? 'danger' : 'warning'}">${empty ? 'Hết · cần kiểm tra ngay' : 'Dưới tối thiểu · cần chú ý'}</span></li>`;
+  }).join('');
+  byId('purchase-list').innerHTML = purchases.map(item => {
+    const material = materials[item.material];
+    return `<li><span><b>${material.name}</b><small>Cần mua ${number(item.quantity)} ${material.unit} × ${money(material.price)}/${material.unit}</small></span><b class="amount">${money(item.quantity * material.price)}</b></li>`;
+  }).join('');
+  byId('purchase-total').textContent = money(purchaseTotal);
+  byId('people-total').textContent = `${number(people)} người đã làm · ${number(hours)} giờ công`;
+  byId('people-list').innerHTML = data.workers.map((worker, index) => `<li><span>${roleNames[index]}<small>${number(worker.count)} người</small></span><b>${number(worker.hours)} giờ</b></li>`).join('');
+  const metrics = [
+    ['revenue-per-hour', 'Doanh thu / giờ công', money(revenue / hours), `${money(revenue)} doanh thu ÷ ${number(hours)} giờ công.`],
+    ['orders-per-person', 'Đơn / người', number(orders / people) + ' đơn', `${number(orders)} đơn trong kỳ ÷ ${number(people)} người khác nhau đã làm.`],
+    ['average-wait', 'Thời gian ra món trung bình', number(averageWait) + ' phút', `Tổng ${number(data.waiting.minutes)} phút từ xác nhận đến món đầu ra ÷ ${number(data.waiting.orders)} đơn có đủ mốc.`],
+    ['flour-waste', 'Hao hụt nguyên liệu · bột gạo', number(wasteRate) + '%', `${number(data.flourWaste)} kg bột gạo hao hụt ÷ ${number(data.used[0])} kg bột gạo đã dùng × 100. Chỉ minh hoạ riêng bột gạo, không gộp các đơn vị khác nhau.`]
+  ];
+  byId('efficiency-list').innerHTML = metrics.map(([id, label, value, formula]) => `<div class="efficiency-item" id="${id}"><dt>${label}</dt><dd>${value}</dd><p>${formula}</p>${proposalLabel}</div>`).join('');
+  byId('suggestion-list').innerHTML = [
+    `<a href="#stock-4">Hành khô đã hết ${number(onion.outages)} lần trong kỳ</a>: rà thời điểm kiểm hàng và trao đổi mức dự trữ với chủ quán trước lượt chuẩn bị tiếp theo.`,
+    `<a href="#stock-0">Bột gạo còn ${number(flour.remaining)} kg, dưới mức minh hoạ ${number(flour.minimum)} kg</a>: kiểm lại thực tế rồi cân nhắc <a href="#purchase-section">mua bù ${number(flour.minimum - flour.remaining)} kg</a>.`,
+    `<a href="#average-wait">Món đầu ra trung bình ${number(averageWait)} phút qua ${number(data.waiting.orders)} đơn</a>: xem lại các đơn chờ lâu và trao đổi cách phối hợp giữa quầy, tráng bánh và gấp bánh.`,
+    `<a href="#flour-waste">Bột gạo hao hụt ${number(data.flourWaste)} kg (${number(wasteRate)}%)</a>: cân và ghi riêng phần bỏ đi ở từng lượt chuẩn bị để tìm nguyên nhân.`
+  ].map(suggestion => `<li>${suggestion}</li>`).join('');
+}
+document.querySelectorAll('[data-period]').forEach(button => button.addEventListener('click', () => renderPeriod(button.dataset.period)));
+renderPeriod('day');
+
 const mobileNav = window.matchMedia('(max-width: 700px)');
 function syncNav() { document.querySelectorAll('.nav-group details').forEach((item) => { item.open = !mobileNav.matches; }); }
 syncNav(); mobileNav.addEventListener('change', syncNav);
