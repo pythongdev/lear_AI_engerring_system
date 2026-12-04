@@ -26,6 +26,10 @@
 # trước §8 và ở §9, trừ danh sách YC chưa có lát của file cổng §9.3). Không có Docker, hay database
 # không lên ⇒ FAIL, không bỏ qua: một bộ kiểm im lặng khi thiếu máy là một bộ
 # kiểm không ai biết đã không chạy.
+# F-082: bảy bước CHAT12/CHAT30/CHAT35/T146/T175/T267/T270 dùng chung phép chấm
+# dấu *_TEST_GREEN ở cuối dòng, đứng đầu dòng hoặc ngay sau dấu hai chấm.
+# Output compose exec vẫn gộp stdout/stderr để kiểm lời từ chối và in khi đỏ;
+# nhận cả psql:<stdin>:<dấu> khi NOTICE bị xen, không nhận đuôi của chữ khác.
 set -uo pipefail
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -42,6 +46,12 @@ compose() { docker compose -p "$PROJECT" "$@"; }
 cleanup() { compose down -v --remove-orphans >/dev/null 2>&1; }
 fail() { echo "FAIL $*"; failed=1; }
 time_block() { printf '[time] db-check:%s %ss\n' "$1" "$((SECONDS - $2))"; }
+
+db_check_test_green() {
+  local marker="$1" output="$2"
+  # Dấu đứng đầu dòng, ngay sau `:`, hoặc sau tiền tố NOTICE `psql:<stdin>:<số>: ` (F-082, F-085).
+  grep -qE "(^|:|^psql:[^:]*:[0-9]+: )${marker}_TEST_GREEN$" <<< "$output"
+}
 
 # In <phiên><TAB><file>, theo vòng tròn; tự hạ N về số file, N sai về 1.
 db_check_proof_assign() {
@@ -207,7 +217,7 @@ if [ "$n_mig" -gt 0 ]; then
                   cat db/migrations/20261103120000_hop_tin.down.sql;
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "CHAT-12 đường lùi — không từ chối khi đã có tin"
-      elif printf '%s\n' "$out" | grep -q '^CHAT12_TEST_GREEN$' &&
+      elif db_check_test_green CHAT12 "$out" &&
            printf '%s\n' "$out" | grep -q 'đường lùi từ chối: station_message đang giữ tin đã gửi'; then
         echo "PASS CHAT-12 test I-038 xanh; đường lùi từ chối tin đã gửi"
       else
@@ -224,7 +234,7 @@ if [ "$n_mig" -gt 0 ]; then
                   cat db/migrations/20261104120000_bao_nghi.down.sql;
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "CHAT-30 đường lùi — không từ chối khi đã có báo nghỉ"
-      elif printf '%s\n' "$out" | grep -q '^CHAT30_TEST_GREEN$' &&
+      elif db_check_test_green CHAT30 "$out" &&
            printf '%s\n' "$out" | grep -q 'đường lùi từ chối: leave_notice đang giữ báo nghỉ'; then
         echo "PASS CHAT-30 test I-039 xanh; đường lùi từ chối báo nghỉ đã ghi"
       else
@@ -241,7 +251,7 @@ if [ "$n_mig" -gt 0 ]; then
                   cat db/migrations/20261104180000_so_goi_model.down.sql;
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "CHAT-35 đường lùi — không từ chối khi đã có lần gọi"
-      elif printf '%s\n' "$out" | grep -q '^CHAT35_TEST_GREEN$' &&
+      elif db_check_test_green CHAT35 "$out" &&
            printf '%s\n' "$out" | grep -q 'đường lùi từ chối: model_call đang giữ lần gọi đã ghi'; then
         echo "PASS CHAT-35 test I-040 xanh; đường lùi từ chối lần gọi đã ghi"
       else
@@ -262,7 +272,7 @@ if [ "$n_mig" -gt 0 ]; then
                     cat db/migrations/20261029120000_xac_nhan_gmail.down.sql;
                     echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
           fail "T-270 đường lùi — không từ chối $kind"
-        elif printf '%s\n' "$out" | grep -q '^T270_TEST_GREEN$' &&
+        elif db_check_test_green T270 "$out" &&
              printf '%s\n' "$out" | grep -q 'còn mã xác nhận hoặc Gmail chờ'; then
           echo "PASS T-270 test $kind xanh; đường lùi từ chối dữ liệu đã ghi"
         else
@@ -279,7 +289,7 @@ if [ "$n_mig" -gt 0 ]; then
                   cat db/migrations/20261028120000_khach_google.down.sql;
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "T-267 đường lùi — không từ chối liên kết Google đã ghi"
-      elif printf '%s\n' "$out" | grep -q '^T267_TEST_GREEN$' &&
+      elif db_check_test_green T267 "$out" &&
            printf '%s\n' "$out" | grep -q 'customer_google_identity đang giữ dữ liệu'; then
         echo "PASS T-267 test Google xanh; đường lùi từ chối liên kết đã ghi"
       else
@@ -296,7 +306,7 @@ if [ "$n_mig" -gt 0 ]; then
                     cat db/migrations/20261013120000_giam_gia_ca_don.down.sql;
                     echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
           fail "T-175 đường lùi — không từ chối giảm dương"
-        elif printf '%s\n' "$out" | grep -q '^T175_TEST_GREEN$' &&
+        elif db_check_test_green T175 "$out" &&
              printf '%s\n' "$out" | grep -q 'đường lùi từ chối: đang giữ giảm giá dương'; then
           if d="$(diff "$snap/$v" <(schema_dump))"; then
             echo "PASS T-175 xanh bước 23; đường lùi từ chối giảm dương, lược đồ không đổi"
@@ -315,7 +325,7 @@ if [ "$n_mig" -gt 0 ]; then
                     cat db/migrations/20261012120000_mo_lai_so_dem.down.sql;
                     echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
           fail "T-146 đường lùi — không từ chối lịch sử mở lại"
-        elif printf '%s\n' "$out" | grep -q '^T146_TEST_GREEN$' &&
+        elif db_check_test_green T146 "$out" &&
              printf '%s\n' "$out" | grep -q 'đường lùi từ chối: đang giữ dòng mở lại'; then
           if d="$(diff "$snap/$v" <(schema_dump))"; then
             echo "PASS T-146 xanh bước 22; đường lùi từ chối lịch sử mở lại, lược đồ không đổi"
