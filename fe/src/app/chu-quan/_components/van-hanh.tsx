@@ -363,7 +363,7 @@ function NoiDungTrangVanHanh() {
       .trang-van-hanh .vh-table-scroll:has(.bang-tong-thieu) { border:0; border-radius:0; }
       .trang-van-hanh table { border-collapse:collapse; font-size:12px; margin:0; }
       .trang-van-hanh th { color:var(--vh-muted); font-weight:400; }
-      .trang-van-hanh tr:hover { background:none; }
+      .trang-van-hanh :where(tr:hover, tr:has([aria-expanded="true"])) { background:none; }
       .trang-van-hanh th, .trang-van-hanh td { height:auto; white-space:normal; padding:6px; border-bottom:1px solid var(--vh-line); vertical-align:top; }
       .trang-van-hanh td { font-variant-numeric:tabular-nums; }
       .trang-van-hanh tfoot { background:var(--vh-field); font-weight:700; }

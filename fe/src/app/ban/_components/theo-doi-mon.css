@@ -22,7 +22,7 @@
 [data-component="TheoDoiMon"] .td-egg-col { width: 20%; }
 [data-component="TheoDoiMon"] .td-money-col { width: 26%; }
 [data-component="TheoDoiMon"] th, [data-component="TheoDoiMon"] td { height: auto; white-space: normal; padding: 8px 2px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-[data-component="TheoDoiMon"] tr:hover { background: none; }
+[data-component="TheoDoiMon"] :where(tr:hover, tr:has([aria-expanded="true"])) { background: none; }
 [data-component="TheoDoiMon"] thead th { color: var(--muted); font-size: 11px; font-weight: 500; }
 [data-component="TheoDoiMon"] tbody th { font-size: 12px; font-weight: 500; }
 [data-component="TheoDoiMon"] th:not(:first-child), [data-component="TheoDoiMon"] td { text-align: center; }

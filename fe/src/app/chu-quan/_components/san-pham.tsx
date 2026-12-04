@@ -166,7 +166,7 @@ export function TrangSanPham() {
       .trang-san-pham .sp-empty { padding:12px 0; color:var(--sp-muted); }
       .trang-san-pham .sp-table-scroll { min-width:0; max-width:100%; overflow-x:auto; }
       .trang-san-pham table { width:100%; border-collapse:collapse; text-align:left; margin-top:6px; }
-      .trang-san-pham tr:hover { background:none; }
+      .trang-san-pham :where(tr:hover, tr:has([aria-expanded="true"])) { background:none; }
       .trang-san-pham th, .trang-san-pham td { height:auto; white-space:normal; padding:8px; border-bottom:1px solid var(--sp-line); vertical-align:top; }
       .trang-san-pham th { font-weight:400; color:var(--sp-muted); white-space:nowrap; }
       .trang-san-pham tr:last-child td { border-bottom:0; }

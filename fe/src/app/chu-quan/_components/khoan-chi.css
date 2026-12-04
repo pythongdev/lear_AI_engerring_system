@@ -12,7 +12,7 @@
 .kc-page .kc-history-table{min-width:360px}
 .kc-page .kc-data-table thead{display:table-header-group}
 .kc-page .kc-data-table tbody tr{display:table-row;padding:0;border:0}
-.kc-page .kc-data-table tr:hover{background:none}
+.kc-page .kc-data-table :where(tr:hover,tr:has([aria-expanded="true"])){background:none}
 .kc-page .kc-data-table th,.kc-page .kc-data-table td{display:table-cell;height:auto;white-space:normal;padding:12px;vertical-align:top;border-bottom:1px solid var(--kc-line);font-size:12px;overflow-wrap:normal}
 .kc-page .kc-data-table th{color:var(--kc-muted);font-size:11px;font-weight:600;white-space:nowrap}
 .kc-page .kc-data-table td:first-child{white-space:nowrap}

@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-398 **Sau T-397, hàng bảng có nút đang mở bị tô nền xám của primitive, và hàng *cộng thử ghép đơn* ở Vận hành mất màu khi rê chuột** — L1 (giao diện, không đổi dữ liệu), thấy 2026-12-04 khi Claude tự rà T-396 · T-397 theo lời chủ repo *"bạn tiếp tục làm không chờ codex"* (Codex hết hạn mức tới 19:08) · [chi tiết](#t-398); **xong 2026-12-04**: luật trung hoà bọc `:where()`, đo trên trình duyệt
 - [x] T-397 **Bảng dữ liệu ở `fe/` là `<table>` tự dựng, chưa dùng primitive `Table` của shadcn (F-086)** — L1 (giao diện tám màn, không đổi dữ liệu hay hợp đồng), chủ repo yêu cầu 2026-12-04 (*"hoàn thành 2 task trên"*); Claude chọn hướng thêm primitive theo ADR-100 thay vì ghi ngoại lệ; Codex hết hạn mức trước khi sửa gì nên chủ repo chọn *"Claude tự làm"* 2026-12-04; Claude làm ở repo chính, chưa có người duyệt độc lập · [chi tiết](#t-397); **xong 2026-12-04**: primitive `Table`, tám màn chuyển, vitest 1092/1092 xanh
 - [x] T-396 **Phép chấm dấu xanh của db-check vẫn trượt khi NOTICE có số dòng và dấu cách chen trước dấu (F-085)** — L1 (công cụ kiểm, không đổi dữ liệu), chủ repo yêu cầu 2026-12-04 (*"hoàn thành 2 task trên"*); Codex hết hạn mức trước khi sửa gì nên chủ repo chọn *"Claude tự làm"* 2026-12-04; Claude làm ở repo chính, chưa có người duyệt độc lập · [chi tiết](#t-396); **xong 2026-12-04**: regex nhận tiền tố `psql:<stdin>:<số>: `, ba ca thử mới
 - [x] TQ-14 **Khối *Người làm* của tổng kết theo kỳ không bày được con số căn cứ của đề xuất R4 · R5 (số người POS khai và số tối thiểu từng ngày)** — L2 (hợp đồng), chủ repo chọn *"Thêm bảng từng ngày"* 2026-12-04 khi nghiệm thu TQ-13; Claude viết test trước (`be/internal/tongket/tq14_test.go`, sửa đổi ADR-149 2026-12-04 — cả hai đang ở worktree), Codex làm trong `../lean_wt/TQ-14` (nhánh `codex/TQ-14`, nền là mọi thay đổi chưa commit đã stage), BE và FE là hai bước; **chờ hạn mức Codex** (lần chạy phiếu BE 2026-12-04 hết hạn mức trước khi sửa gì, mở lại 14:07; phiếu `../lean_wt/_claude_logs/TQ-14/phieu.md`) nên chủ repo chọn *"Claude tự làm"* 2026-12-04; Claude làm theo phiếu trong worktree, chưa có người duyệt độc lập · [mô tả](backlog_TQ.md#tq-14); **xong 2026-12-04**: `staffing_days` ở hợp đồng 0.88.0, bảng *Số người từng ngày* ở khối Người làm, gate đầy đủ xanh
@@ -747,6 +748,21 @@ Thực hiện: Claude, chưa duyệt độc lập.
 
 Acceptance: sổ có bảng đối chiếu mỗi khối bản mẫu → DB · API · FE → bước; mỗi bước có mức, ai, chờ gì, Acceptance; lời chủ
 repo có ngày và người ở owner; câu đã có lời dời xuống mục đã có lời giải; `./scripts/gate.sh` xanh.
+
+<a id="t-398"></a>
+### T-398 — Nền hàng bảng sau khi chuyển sang primitive `Table`
+
+Chủ repo 2026-12-04: *"bạn tiếp tục làm không chờ codex"* — Claude tự rà T-396 · T-397 (phiếu rà cho Codex ở
+`../lean_wt/_claude_logs/T-396-397-ra/phieu.md` không chạy được vì hết hạn mức). Rà chụp sáu trang ở 390px và 1440px (ảnh và số đo ở
+thư mục ấy): không trang nào tràn ngang; vùng cuộn nhận focus ở Combo, Giao việc, Sản phẩm cuộn 0 → 80px bằng ArrowRight; T-396
+không thấy lỗi. Hai lỗi của T-397: (1) `TableRow` có `has-aria-expanded:bg-muted/50`, luật trung hoà chỉ bắt `tr:hover` nên hàng có
+nút đang mở (Theo dõi món, Tổng thiếu ở Vận hành, khoản con ở Khoản chi) bị tô xám — trên nền tối của Khoản chi thành dải sáng;
+(2) `.trang-van-hanh tr:hover` (0,2,1) thắng `.dong-ghep` (0,2,0) nên hàng cộng thử mất màu khi rê chuột.
+
+**Acceptance.** Ở sáu phạm vi CSS riêng, luật trung hoà là `<phạm vi> :where(tr:hover, tr:has([aria-expanded="true"]))` (độ ưu tiên
+bằng phạm vi, vẫn thắng lớp tiện ích vì không nằm trong layer). Đo bằng hàng chèn thử trên trình duyệt: hàng có nút mở và hàng rê
+chuột ở Khoản chi, Vận hành, Combo có nền `rgba(0, 0, 0, 0)`; hàng `dong-ghep` giữ `rgb(229, 231, 235)` khi rê chuột. Vitest xanh;
+`./scripts/gate.sh` xanh. Thực hiện: Claude, chưa duyệt độc lập.
 
 <a id="t-397"></a>
 ### T-397 — Bảng dữ liệu ở `fe/` dùng primitive `Table` của shadcn (F-086)
