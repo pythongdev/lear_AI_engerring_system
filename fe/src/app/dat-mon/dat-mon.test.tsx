@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 
-import { CAU_MAT_KET_NOI, CAU_TAM_DUNG, UUID, clientBackend, coGia, guiDi, serverBackend, type Ghi, type TraLoi } from "../ban/mau-khach";
+import { CAU_MAT_KET_NOI, CAU_TAM_DUNG, UUID, clientBackend, coGia, guiDi, menuMau, serverBackend, type Ghi, type TraLoi } from "../ban/mau-khach";
 import DatMonPage from "./page";
 
 vi.mock("next/navigation", () => ({
@@ -155,5 +155,26 @@ describe("đơn web — thông tin và gửi", () => {
     cleanup();
     await mo();
     expect(screen.getByRole("region", { name: "Dòng 1" })).toBeTruthy();
+  });
+});
+
+describe("đơn web — nhắc canh (T-401)", () => {
+  it("giỏ chưa có canh: bấm Đặt đơn hiện hộp nhắc, chưa gửi; Không lấy canh, vẫn đặt thì gửi một lần", async () => {
+    const canh = menuMau.items[1];
+    canh.item_name = "Canh bánh cuốn";
+    try {
+      const { goi } = await mo(() => donXong("pickup"));
+      fireEvent.click(screen.getByRole("radio", { name: "Đến lấy" }));
+      fireEvent.change(screen.getByRole("textbox", { name: "Số điện thoại" }), { target: { value: "0907777777" } });
+      fireEvent.change(screen.getByLabelText("Giờ cần hàng"), { target: { value: "2026-12-05T08:00" } });
+      fireEvent.click(screen.getByRole("button", { name: "Thêm Bánh cuốn" }));
+      await waitFor(() => expect(nutDat().disabled).toBe(false));
+      fireEvent.click(nutDat());
+      expect(screen.getByRole("dialog", { name: "Bạn chưa chọn canh" })).toBeTruthy();
+      expect(guiDi(goi)).toHaveLength(0);
+      fireEvent.click(screen.getByRole("button", { name: "Không lấy canh, vẫn đặt" }));
+      await waitFor(() => expect(guiDi(goi)).toHaveLength(1));
+      expect(guiDi(goi)[0].path).toBe("/online-orders");
+    } finally { canh.item_name = "Canh"; }
   });
 });

@@ -19,6 +19,8 @@ import { ThucDonKhach } from "./thuc-don-khach";
 import "./thuc-don-khach.css";
 import { loiKhach } from "./loi-khach";
 
+const CANH = "Canh bánh cuốn";
+
 type Phieu = { loai: "qr"; ma: string; body: components["schemas"]["QrOrderRequest"] }
   | { loai: "web"; body: components["schemas"]["OnlineOrderRequest"] };
 
@@ -61,6 +63,16 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
   const [dangGui, setDangGui] = useState(false);
   const [choGuiLai, setChoGuiLai] = useState(false);
   const [xacNhan, setXacNhan] = useState(false);
+  // T-401: menu có canh mà giỏ chưa có ⇒ nhắc trước khi gửi; luật 0 bát vẫn hợp lệ (shop-facts §4.5), khách được đặt tiếp.
+  const [nhacCanh, setNhacCanh] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const thieuCanh = menu.data.items.some((m) => m.item_name === CANH) && !lines.some((d) => d.mon?.item_name === CANH);
+  const diTiep = () => { if (web) void gui(); else if (hopLe) setXacNhan(true); };
+  function chonCanh() {
+    setNhacCanh(false);
+    const the = [...(form.current?.querySelectorAll("article h3") ?? [])].find((h) => h.textContent === CANH)?.closest("article");
+    the?.scrollIntoView?.({ block: "center" });
+  }
   const chot = useRef(false);
   const phieu = useRef<Phieu | null>(null);
   const duThongTin = !web || !!(cach && sdt.trim() && (cach === "delivery" ? diaChi.trim() : gioCan));
@@ -120,7 +132,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
     {!web && <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} className="inline-flex min-h-11 items-center text-[var(--accent)] underline">Theo dõi món</Link>}
     </div></header>
     {menu.isError && <p role="alert">Chưa đọc được menu. Đang hiện bản đọc lúc {new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}. <Button onClick={() => void menu.refetch()}>Đọc lại menu</Button></p>}
-    <form onSubmit={(e) => { e.preventDefault(); if (choGuiLai || web) void gui(); else if (hopLe) setXacNhan(true); }}>
+    <form ref={form} onSubmit={(e) => { e.preventDefault(); if (choGuiLai) void gui(); else if (thieuCanh && hopLe) setNhacCanh(true); else diTiep(); }}>
       <fieldset disabled={dangGui || choGuiLai}>
         <ThucDonKhach maBan={ma} items={menu.data.items} categories={menu.data.categories} combos={menu.data.combos} lines={lines} onChange={(ds) => sua(khoaNhap, ds)} quotes={quotesKhach}
           total={duMon && tong.isSuccess && !tong.isFetching ? tong.data.total_vnd : undefined}
@@ -148,6 +160,18 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
         <span aria-hidden="true">{duMon && tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : ""}</span>
       </button>
     </form>
+    <Dialog open={nhacCanh} onOpenChange={setNhacCanh}>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>Bạn chưa chọn canh</DialogTitle>
+          <DialogDescription>Canh bánh cuốn miễn phí, quán múc đúng số bát bạn chọn. Bạn chọn số bát canh trước khi {web ? "đặt đơn" : "đặt món"} nhé.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => { setNhacCanh(false); diTiep(); }}>Không lấy canh, vẫn đặt</Button>
+          <Button type="button" onClick={chonCanh}>Chọn canh</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
     {!web && <Dialog open={xacNhan} onOpenChange={setXacNhan}>
       <DialogContent showCloseButton={false} className="xac-nhan-mon max-h-[88dvh] overflow-y-auto">
         <div className="xac-nhan-mon__header">

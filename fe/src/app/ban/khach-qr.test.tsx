@@ -11,7 +11,7 @@ import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 
 import BanPage from "./[ma]/page";
-import { CAU_MAT_KET_NOI, CAU_TAM_DUNG, QR_BAN_3, UUID, baoGia, clientBackend, coGia, guiDi, serverBackend, sx, tinhThuDi,
+import { CAU_MAT_KET_NOI, CAU_TAM_DUNG, QR_BAN_3, UUID, baoGia, clientBackend, coGia, guiDi, menuMau, serverBackend, sx, tinhThuDi,
   type Ghi, type TraLoi } from "./mau-khach";
 
 vi.mock("next/navigation", () => ({
@@ -201,5 +201,43 @@ describe("khách QR tại bàn — giỏ nháp", () => {
     cleanup();
     await mo("ma-f2");
     expect(screen.queryByRole("region", { name: "Dòng 1" })).toBeNull();
+  });
+});
+
+describe("khách QR tại bàn — nhắc canh (T-401)", () => {
+  it("giỏ chưa có canh: bấm Đặt món hiện hộp nhắc, chưa gửi; Chọn canh đóng hộp; Không lấy canh vẫn tới hộp xác nhận; có canh thì không nhắc", async () => {
+    const canh = menuMau.items[1];
+    canh.item_name = "Canh bánh cuốn";
+    try {
+      const { goi } = await mo("ma-canh", { gui: () => luotXong });
+      fireEvent.click(screen.getByRole("button", { name: "Thêm Bánh cuốn" }));
+      await waitFor(() => expect(nutGui().disabled).toBe(false));
+      fireEvent.click(nutGui());
+      expect(screen.getByRole("dialog", { name: "Bạn chưa chọn canh" })).toBeTruthy();
+      expect(screen.queryByRole("dialog", { name: "Xác nhận đặt món" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Chọn canh" }));
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Bạn chưa chọn canh" })).toBeNull());
+      expect(guiDi(goi)).toHaveLength(0);
+      fireEvent.click(nutGui());
+      fireEvent.click(screen.getByRole("button", { name: "Không lấy canh, vẫn đặt" }));
+      expect(await screen.findByRole("dialog", { name: "Xác nhận đặt món" })).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Không đồng ý" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      fireEvent.click(screen.getByRole("button", { name: "Thêm Canh bánh cuốn" }));
+      await waitFor(() => expect(nutGui().disabled).toBe(false));
+      fireEvent.click(nutGui());
+      expect(screen.queryByRole("dialog", { name: "Bạn chưa chọn canh" })).toBeNull();
+      expect(screen.getByRole("dialog", { name: "Xác nhận đặt món" })).toBeTruthy();
+      expect(guiDi(goi)).toHaveLength(0);
+    } finally { canh.item_name = "Canh"; }
+  });
+
+  it("menu không có canh bánh cuốn thì không nhắc", async () => {
+    await mo("ma-khong-canh");
+    fireEvent.click(screen.getByRole("button", { name: "Thêm Bánh cuốn" }));
+    await waitFor(() => expect(nutGui().disabled).toBe(false));
+    fireEvent.click(nutGui());
+    expect(screen.queryByRole("dialog", { name: "Bạn chưa chọn canh" })).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Xác nhận đặt món" })).toBeTruthy();
   });
 });

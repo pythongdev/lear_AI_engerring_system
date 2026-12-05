@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-401 **Khách bấm Đặt món / Đặt đơn khi giỏ chưa có canh bánh cuốn thì không ai nhắc, dễ quên canh** — L1 (giao diện, không đổi luật *0 bát vẫn hợp lệ* của `master_plan/shop-facts.md` §4.5), chủ repo yêu cầu 2026-12-04; Claude làm ở repo chính · [chi tiết](#t-401); **xong 2026-12-04**: hộp nhắc canh ở QR và web, 3 test T-401 xanh
 - [x] T-400 **Ô số lượng trong *Tóm tắt đơn hàng* (`/ban/[ma]`, `/dat-mon`) chỉ gõ tay được, khách kiểm lại giỏ muốn bấm − / + để sửa nhanh** — L1 (giao diện, không đổi hợp đồng hay giá), chủ repo yêu cầu 2026-12-04 kèm ảnh; Claude làm ở repo chính · [chi tiết](#t-400); **xong 2026-12-04**: nút − / + mỗi dòng, test T-400 xanh
 - [x] T-404 **Cột *Thành phần* ở bảng `/chu-quan/combo` cao và rối: mỗi món kèm nhiều dòng phụ thu nhỏ** — L1 (giao diện, không đổi hợp đồng hay giá), chủ repo yêu cầu 2026-12-04 (*"cột Thành phần làm gọn lại"*); Claude làm ở repo chính · [chi tiết](#t-404); **xong 2026-12-04**: một dòng mỗi món, test combo xanh
 - [x] T-399 **Lane Khoản chi đã xong hết bước nhưng sổ `work/backlog_KC.md` vẫn nằm ở `work/`, và bảng bước còn ghi KC-03 như việc chưa làm dù đã gộp vào KC-02** — L1 (chỉ chuyển sổ tài liệu và sửa đường dẫn, không đổi nội dung), chủ repo yêu cầu 2026-12-04 (*"tiếp tục làm thêm 1 task nữa"*, sau khi commit KC-13 · 17 · 18 · 19); Codex hết hạn mức nên chủ repo chọn *"Claude tự làm"*; Claude làm trong `../lean_wt/T-399`, chưa duyệt độc lập · [chi tiết](#t-399); **xong 2026-12-04**: KC-03 gạch, sổ ở `work/backlog_done/`, 16 link chi tiết và năm chú thích test trỏ chỗ mới
@@ -761,6 +762,20 @@ Thực hiện: Claude, chưa duyệt độc lập.
 
 Acceptance: sổ có bảng đối chiếu mỗi khối bản mẫu → DB · API · FE → bước; mỗi bước có mức, ai, chờ gì, Acceptance; lời chủ
 repo có ngày và người ở owner; câu đã có lời dời xuống mục đã có lời giải; `./scripts/gate.sh` xanh.
+
+<a id="t-401"></a>
+### T-401 — Nhắc chọn canh khi gửi đơn chưa có canh
+
+Chủ repo 2026-12-04: *"khách ấn vào nut đặt món mà chưa chọn số lượng canh haỹ hiện thông báo để khach chọn canh vì chọn canh
+là bắt buộc"*. Câu này lệch lời chủ quán 2026-09-08 (`master_plan/shop-facts.md` §4.5: không chọn canh ⇒ 0 bát, đơn vẫn hợp lệ),
+nên Claude hỏi lại; chủ repo chọn cùng ngày **"Nhắc, vẫn cho đặt"** và **"Cả bàn QR và web"** ⇒ luật 0 bát giữ nguyên, đây chỉ
+là lời nhắc ở FE. Claude quyết: menu có món *Canh bánh cuốn* mà giỏ không có dòng nào của món ấy ⇒ bấm gửi mở hộp nhắc với hai
+nút *Chọn canh* (đóng hộp, cuộn tới thẻ canh) và *Không lấy canh, vẫn đặt* (đi tiếp luồng cũ: QR mở hộp xác nhận, web gửi);
+*Gửi lại* sau mất phản hồi không nhắc. Thực hiện: Claude, chưa duyệt độc lập.
+
+Acceptance: QR và web, giỏ thiếu canh ⇒ hộp nhắc, chưa gọi ghi; *Chọn canh* không gửi; *Không lấy canh, vẫn đặt* đi tiếp; giỏ
+có canh hoặc menu không có canh ⇒ không nhắc; test ở `fe/src/app/ban/khach-qr.test.tsx` và `fe/src/app/dat-mon/dat-mon.test.tsx`;
+`./scripts/gate.sh` xanh.
 
 <a id="t-400"></a>
 ### T-400 — Nút − / + cho cột Số lượng trong Tóm tắt đơn hàng
