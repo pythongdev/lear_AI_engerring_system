@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-405 **Các bản thiết kế tĩnh của từng trang lệch nhau, chưa có một bộ nút, màu primary · secondary chung để mọi trang theo** — L1 (thiết kế tĩnh, đề xuất, không đổi `fe/` hay hợp đồng), chủ repo yêu cầu 2026-12-05 (*"hãy làm ui wire frame và ui prototype cho tất cả các page để align với nhau … mẫu thiết kế button, màu primary, secondary, hãy yêu cầu codex làm bạn kiểm tra"*); Codex làm ở `../lean_wt/T-405`, Claude duyệt · [chi tiết](#t-405); **xong 2026-12-06** theo lời chủ repo (*"không cần dựng lại tất cả, chỉ dựng lại he-thong-thiet-ke.html"*): hệ thiết kế + mục lục + 38 khung wireframe/prototype đã commit; vòng dựng lại 38 prototype dừng
 
 - [x] T-403 **Khách chưa đăng nhập bấm tab *Đơn đã đặt* bị chuyển sang đăng nhập, không xem được đơn vừa đặt** — L2 (cửa đọc mới không cần đăng nhập, hợp đồng, quyền riêng tư), chủ repo chọn 2026-12-04 *"Đơn đặt trên máy này"*; chủ repo 2026-12-05 *"tiếp tục yêu cầu codex làm bạn kiểm tra"*; Claude thiết kế ADR-151 · I-047, Codex thi công ở `../lean_wt/T-403` · [chi tiết](#t-403); **xong 2026-12-05**: cửa tra + đơn trên máy, `TestI047_*` xanh trên PostgreSQL thật
 - [x] T-402 **Hộp *Xác nhận đặt món* liệt kê từng suất con của combo (một combo ×4 ra hàng chục dòng lặp), khó đọc lại** — L1 (giao diện, không đổi dữ liệu gửi), chủ repo yêu cầu 2026-12-04 kèm ảnh; Claude làm ở repo chính · [chi tiết](#t-402); **xong 2026-12-04**: hộp xác nhận một dòng gộp + giá dòng, test T-402 xanh
@@ -741,6 +742,33 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-405"></a>
+### T-405 — Wireframe và prototype dùng chung một hệ thiết kế cho mọi trang
+
+Chủ repo 2026-12-05: *"docs/product/4-fe/thiet_ke/protype — hãy làm ui wire frame và ui prototype cho tất cả các page để
+align với nhau, tôi cần biết mẫu thiết kế button như nào, màu primary, secondary, hãy yêu cầu codex làm bạn kiểm tra"*.
+Claude đọc: mỗi màn trong `docs/product/4-fe/01-khung-fe.md` §1 có một wireframe (đen trắng, chỉ bố cục) và một prototype
+(màu thật, bấm qua lại được), cả hai cùng một file CSS token; một trang hệ thiết kế bày màu primary · secondary · trạng thái,
+các loại nút, cỡ và trạng thái nút. Mặc định Claude chọn (chủ repo chưa nói, đổi được): primary là màu cam `--accent` của
+`docs/product/4-fe/thiet_ke/styke/style.md` vì mọi bản mẫu đã theo nó; secondary là nút trung tính có viền. Chỗ lệch đã thấy:
+`fe/src/app/globals.css` vẫn để `--primary` đen/trắng mặc định shadcn, khác bản mẫu — trang hệ thiết kế ghi bảng đối chiếu,
+task này **không** sửa `fe/`. Thực hiện: Codex (worktree `../lean_wt/T-405`, nhánh `codex/T-405`), người duyệt Claude.
+
+Acceptance: `protype/index.html` liệt kê mọi màn của §1 theo nhóm (khách · xác thực · quầy · trạm · chủ quán), mỗi màn có link
+wireframe và prototype mở được; `protype/he-thong-thiet-ke.html` có màu primary · secondary · destructive · trung tính ở sáng và
+tối, nút primary · secondary · outline · ghost · destructive · link · icon với cỡ và trạng thái (thường, hover, focus, tắt, đang
+gửi), luật dùng nút, bảng đối chiếu với `fe/src/app/globals.css`; mọi prototype dùng chung một file CSS, không mã màu riêng;
+banner *đề xuất, không phải hợp đồng* ở mỗi trang; chữ và số chỉ minh hoạ, không thêm luật quán; ảnh chụp từng trang để Claude
+duyệt; `./scripts/gate.sh` xanh.
+
+Đóng 2026-12-06, chủ repo: *"không cần dựng lại tất cả chỉ dựng lại cái này thôi he-thong-thiet-ke.html … không cần làm
+tiếp"*. Đã có ở commit `8332af0`: `he-thong-thiet-ke.html`, `index.html`, token và thành phần chung, 38 wireframe và 38
+prototype dạng khung. Vòng 2 của Codex (chép nội dung bản mẫu vào 38 prototype, 22 trang đủ nội dung, 16 trang chưa có bản
+mẫu gốc còn `[nội dung]`) nằm ở worktree `../lean_wt/T-405`, **không** đưa vào repo vì còn lỗi bố cục (nút đầu trang vô nghĩa,
+nút Lưu không phải primary, nút tràn bảng, khối lặp). Ngoài repo: bản Figma của hệ thiết kế (file nháp của chủ repo). Còn mở
+cho chủ repo chốt: primary cam đậm sáng / cam sáng chữ đen tối thay cho cam style.md (tương phản AA); đưa `fe/` theo hệ này là
+task riêng.
 
 <a id="t-404"></a>
 ### T-404 — Làm gọn cột Thành phần ở bảng Combo
