@@ -316,3 +316,4 @@ trả `owner_only`. Hai cửa đọc dùng `authz.Read` với `authz.NeedOwner`;
 | `GET /staff-notes` | `chu_quan` | NV-07; đọc ghi chú theo người, mới nhất trước, mặc định bỏ dòng ẩn |
 | `nhanvien/them_ghi_chu` | `chu_quan` | NV-07; `POST /staff-notes`, người viết lấy từ phiên |
 | `nhanvien/an_ghi_chu` | `chu_quan` | NV-07; `POST /staff-notes/{staff_note_id}/hiding`, ẩn có vết |
+| `GET /staff-payments` | `chu_quan` | NV-08 (2026-12-05, phiếu Claude; ADR-150 điểm 8 · 9); đọc tạm ứng và thưởng theo người, khoảng ngày; kiểm hình trước quyền và database, dùng `authz.Read` với `authz.NeedOwner` |

@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.86.0
+  version: 0.87.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -2916,6 +2916,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StaffProfiles'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /staff-payments:
+    get:
+      operationId: listStaffPayments
+      tags: [nhanvien]
+      summary: Chủ quán đọc tạm ứng và thưởng lễ Tết theo người và khoảng ngày.
+      description: |
+        Lớp chu_quan (ADR-150 điểm 8, 9; NV-08). Kiểm hình trước quyền và database:
+        worker_person_id bắt buộc là số nguyên dương, sai trả invalid_request field=worker_person_id;
+        from và to bắt buộc là ngày YYYY-MM-DD, thiếu hoặc sai trả field tương ứng;
+        to trước from trả field=to. Khoảng gồm cả hai đầu. Không phiên trả unauthenticated,
+        người không phải chủ quán trả owner_only. Mỗi mảng xếp paid_date rồi id tăng dần,
+        rỗng trả []. Số tiền nguyên VND đọc từ bảng; không tổng, không cộng thành lương,
+        không cửa ghi (C26, C33 còn mở).
+      parameters:
+        - name: worker_person_id
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Các khoản trong khoảng ngày; mỗi mảng rỗng là [].
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffPayments'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -8303,6 +8349,51 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StaffProfile'
+    StaffAdvance:
+      type: object
+      additionalProperties: false
+      required: [staff_advance_id, amount_vnd, paid_date, approver_person_id]
+      properties:
+        staff_advance_id:
+          type: integer
+          format: int64
+          minimum: 1
+        amount_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+        paid_date:
+          type: string
+          format: date
+        approver_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+    HolidayBonus:
+      type: object
+      additionalProperties: false
+      required: [holiday_bonus_id, amount_vnd, paid_date]
+      properties:
+        holiday_bonus_id:
+          type: integer
+          format: int64
+          minimum: 1
+        amount_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+        paid_date:
+          type: string
+          format: date
+    StaffPayments:
+      type: object
+      additionalProperties: false
+      required: [advances, holiday_bonuses]
+      properties:
+        advances:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffAdvance'
+        holiday_bonuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/HolidayBonus'
     UpdateStartDate:
       type: object
       additionalProperties: false

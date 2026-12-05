@@ -14,6 +14,7 @@ import (
 func Routes(r *gin.Engine, s *Service) {
 	h := handler{s}
 	r.GET("/staff-profiles", h.docHoSo)
+	r.GET("/staff-payments", h.docKhoanCuaNguoi)
 	r.PUT("/people/:person_id/start-date", h.suaNgayBatDau)
 	r.GET("/staff-reviews", h.docDanhGia)
 	r.POST("/staff-reviews", h.themDanhGia)
@@ -44,6 +45,33 @@ func traMa(c *gin.Context, status int, out any, err error) {
 func (h handler) docHoSo(c *gin.Context) {
 	out, err := h.svc.DocHoSo(c.Request.Context(), nguoi(c))
 	tra(c, map[string]any{"staff_profiles": out}, err)
+}
+
+func (h handler) docKhoanCuaNguoi(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Query("worker_person_id"), 10, 64)
+	if err != nil || id <= 0 {
+		sai(c, "worker_person_id")
+		return
+	}
+	var tu, den time.Time
+	for _, param := range []struct {
+		field string
+		date  *time.Time
+	}{{"from", &tu}, {"to", &den}} {
+		value := c.Query(param.field)
+		d, err := time.Parse("2006-01-02", value)
+		if err != nil || d.Year() < 1 || d.Format("2006-01-02") != value {
+			sai(c, param.field)
+			return
+		}
+		*param.date = d
+	}
+	if den.Before(tu) {
+		sai(c, "to")
+		return
+	}
+	out, err := h.svc.DocKhoanCuaNguoi(c.Request.Context(), nguoi(c), id, tu, den)
+	tra(c, out, err)
 }
 
 func (h handler) suaNgayBatDau(c *gin.Context) {

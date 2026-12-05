@@ -36,6 +36,35 @@ func (r repository) docHoSo(ctx context.Context) ([]StaffProfile, error) {
 	return out, nil
 }
 
+func (r repository) docKhoanCuaNguoi(ctx context.Context, worker int64, tu, den time.Time) (StaffPayments, error) {
+	from := pgtype.Date{Time: tu, Valid: true}
+	to := pgtype.Date{Time: den, Valid: true}
+	advances, err := r.q.DocTamUng(ctx, sqlcgen.DocTamUngParams{WorkerPersonID: worker, Column2: from, Column3: to})
+	if err != nil {
+		return StaffPayments{}, err
+	}
+	bonuses, err := r.q.DocThuongLeTet(ctx, sqlcgen.DocThuongLeTetParams{WorkerPersonID: worker, Column2: from, Column3: to})
+	if err != nil {
+		return StaffPayments{}, err
+	}
+	out := StaffPayments{
+		Advances:       make([]StaffAdvance, 0, len(advances)),
+		HolidayBonuses: make([]HolidayBonus, 0, len(bonuses)),
+	}
+	for _, row := range advances {
+		out.Advances = append(out.Advances, StaffAdvance{
+			StaffAdvanceID: row.ID, AmountVnd: row.AmountVnd,
+			PaidDate: row.PaidDate.Time.Format("2006-01-02"), ApproverPersonID: row.ApproverPersonID,
+		})
+	}
+	for _, row := range bonuses {
+		out.HolidayBonuses = append(out.HolidayBonuses, HolidayBonus{
+			HolidayBonusID: row.ID, AmountVnd: row.AmountVnd, PaidDate: row.PaidDate.Time.Format("2006-01-02"),
+		})
+	}
+	return out, nil
+}
+
 func (r repository) khoaNhanVien(ctx context.Context, id int64, field string) error {
 	owner, err := r.q.KhoaNguoi(ctx, id)
 	if errors.Is(err, pgx.ErrNoRows) {

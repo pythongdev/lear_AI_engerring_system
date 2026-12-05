@@ -1567,6 +1567,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc tạm ứng và thưởng lễ Tết theo người và khoảng ngày.
+         * @description Lớp chu_quan (ADR-150 điểm 8, 9; NV-08). Kiểm hình trước quyền và database:
+         *     worker_person_id bắt buộc là số nguyên dương, sai trả invalid_request field=worker_person_id;
+         *     from và to bắt buộc là ngày YYYY-MM-DD, thiếu hoặc sai trả field tương ứng;
+         *     to trước from trả field=to. Khoảng gồm cả hai đầu. Không phiên trả unauthenticated,
+         *     người không phải chủ quán trả owner_only. Mỗi mảng xếp paid_date rồi id tăng dần,
+         *     rỗng trả []. Số tiền nguyên VND đọc từ bảng; không tổng, không cộng thành lương,
+         *     không cửa ghi (C26, C33 còn mở).
+         */
+        get: operations["listStaffPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/people/{person_id}/start-date": {
         parameters: {
             query?: never;
@@ -4277,6 +4303,26 @@ export interface components {
         };
         StaffProfiles: {
             staff_profiles: components["schemas"]["StaffProfile"][];
+        };
+        StaffAdvance: {
+            /** Format: int64 */
+            staff_advance_id: number;
+            amount_vnd: components["schemas"]["MoneyVnd"];
+            /** Format: date */
+            paid_date: string;
+            /** Format: int64 */
+            approver_person_id: number;
+        };
+        HolidayBonus: {
+            /** Format: int64 */
+            holiday_bonus_id: number;
+            amount_vnd: components["schemas"]["MoneyVnd"];
+            /** Format: date */
+            paid_date: string;
+        };
+        StaffPayments: {
+            advances: components["schemas"]["StaffAdvance"][];
+            holiday_bonuses: components["schemas"]["HolidayBonus"][];
         };
         UpdateStartDate: {
             /**
@@ -8422,6 +8468,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffProfiles"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listStaffPayments: {
+        parameters: {
+            query: {
+                worker_person_id: number;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Các khoản trong khoảng ngày; mỗi mảng rỗng là []. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPayments"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
