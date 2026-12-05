@@ -85,6 +85,29 @@ it("thẻ món và combo: thêm dòng mặc định; bớt dòng cuối, bỏ �
   expect((screen.getByRole("button", { name: "Bớt Bánh cuốn" }) as HTMLButtonElement).disabled).toBe(true);
 });
 
+it("T-400: nút − / + ở tóm tắt đổi số lượng dòng, báo giá đọc lại, − tắt ở 1", async () => {
+  await mo(giaTheoDong);
+  click("Thêm Bánh cuốn");
+  click("Thêm combo Đầy đặn");
+  const bot = dong(1).getByRole("button", { name: "Bớt 1 dòng 1" }) as HTMLButtonElement;
+  expect(bot.disabled).toBe(true);
+  fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
+  fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
+  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("3");
+  await waitFor(() => expect(cot(1, "Giá")).toBe("105.000đ"));
+  expect(card("Thêm Bánh cuốn").querySelector("output")?.textContent).toBe("3");
+  expect(bot.disabled).toBe(false);
+  fireEvent.click(bot);
+  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
+  fireEvent.click(dong(2).getByRole("button", { name: "Thêm 1 dòng 2" }));
+  expect((dong(2).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
+  fireEvent.click(dong(2).getByRole("button", { name: "Chi tiết" }));
+  expect(thanhPhan(2)).toEqual(["×4 Bánh cuốn"]);
+  fireEvent.change(dong(1).getByRole("spinbutton"), { target: { value: "" } });
+  fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
+  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("1");
+});
+
 it("tìm tên không phân biệt hoa thường, dấu và đ; không khớp có câu báo", async () => {
   const b = await mo();
   const tim = screen.getByRole("searchbox", { name: "Tìm món nhanh" });

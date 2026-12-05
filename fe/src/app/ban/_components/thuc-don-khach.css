@@ -21,8 +21,15 @@
 .khach-menu .stepper button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: var(--field); font-size: 17px; }
 .khach-menu .stepper button:last-child { background: var(--accent); color: #fff; }
 /* Bảng combo và món lẻ trong tóm tắt: tên | nhân | lượng nhân | số lượng | giá | xoá; màn quá hẹp thì cuộn ngang trong bảng. */
-.khach-menu .combo-row { display: grid; grid-template-columns: minmax(48px, 1fr) 48px 40px 40px 54px 14px; align-items: center; gap: 4px; min-width: 260px; }
-.khach-menu .summary .combo-row .quantity { width: 40px; }
+/* T-400: cột số lượng gồm − | ô | +. */
+.khach-menu .combo-row { display: grid; grid-template-columns: minmax(48px, 1fr) 48px 40px 84px 54px 14px; align-items: center; gap: 4px; min-width: 304px; }
+.khach-menu .summary .combo-row .quantity { width: 32px; text-align: center; }
+.khach-menu .so-luong-dong { display: flex; align-items: center; gap: 3px; }
+.khach-menu .so-luong-dong button { flex: 0 0 auto; width: 23px; height: 23px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: var(--field); font-size: 14px; line-height: 1; }
+.khach-menu .so-luong-dong button:last-child { border-color: var(--accent); background: var(--accent); color: #fff; }
+.khach-menu .so-luong-dong button:disabled { opacity: .4; cursor: not-allowed; }
+.khach-menu .so-luong-dong .quantity { appearance: textfield; -moz-appearance: textfield; }
+.khach-menu .so-luong-dong .quantity::-webkit-inner-spin-button, .khach-menu .so-luong-dong .quantity::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .khach-menu .summary .quantity { width: 48px; height: 23px; padding: 0 3px; border: 1px solid var(--line); border-radius: 5px; background: transparent; font-size: 11px; }
 /* Thẻ món/combo: nửa trái là ảnh, nửa phải là toàn bộ thông tin suất. */
 .khach-menu .card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

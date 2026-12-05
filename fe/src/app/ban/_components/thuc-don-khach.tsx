@@ -175,10 +175,13 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
     const quantity = so(cu) + 1;
     sua(i, { ...cu, quantity, portions: suatKhach(combo, quantity, cu.portions) });
   }
-  const oSoLuong = (dong: DongSoan, i: number) => <label className="shrink-0"><span className="sr-only">Số lượng</span><Input className="quantity" type="number" min={1} step={1} value={Number.isNaN(dong.quantity) ? "" : dong.quantity} onChange={(e) => {
-    const quantity = e.target.valueAsNumber;
-    sua(i, dong.combo ? { ...dong, quantity, portions: suatKhach(dong.combo, quantity, dong.portions) } : { ...dong, quantity });
-  }} /></label>;
+  const doiSo = (dong: DongSoan, i: number, quantity: number) => sua(i, dong.combo ? { ...dong, quantity, portions: suatKhach(dong.combo, quantity, dong.portions) } : { ...dong, quantity });
+  // T-400: − / + quanh ô gõ tay; − tắt ở 1, bỏ dòng vẫn bằng thùng rác.
+  const oSoLuong = (dong: DongSoan, i: number) => <div className="so-luong-dong">
+    <button type="button" aria-label={`Bớt 1 dòng ${i + 1}`} disabled={so(dong) <= 1} onClick={() => doiSo(dong, i, so(dong) - 1)}>−</button>
+    <label className="shrink-0"><span className="sr-only">Số lượng</span><Input className="quantity" type="number" min={1} step={1} value={Number.isNaN(dong.quantity) ? "" : dong.quantity} onChange={(e) => doiSo(dong, i, e.target.valueAsNumber)} /></label>
+    <button type="button" aria-label={`Thêm 1 dòng ${i + 1}`} onClick={() => doiSo(dong, i, so(dong) + 1)}>+</button>
+  </div>;
   const nutXoa = (i: number) => <button className="shrink-0 border-0 p-0 text-[var(--muted)]" type="button" aria-label={`Xoá dòng ${i + 1}`} onClick={() => onChange(lines.filter((_, j) => j !== i))}><Trash2 size={14} aria-hidden="true" /></button>;
   function giaMon(mon: Mon) {
     if (!mon.prices.length) return null;

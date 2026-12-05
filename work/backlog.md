@@ -99,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-400 **Ô số lượng trong *Tóm tắt đơn hàng* (`/ban/[ma]`, `/dat-mon`) chỉ gõ tay được, khách kiểm lại giỏ muốn bấm − / + để sửa nhanh** — L1 (giao diện, không đổi hợp đồng hay giá), chủ repo yêu cầu 2026-12-04 kèm ảnh; Claude làm ở repo chính · [chi tiết](#t-400); **xong 2026-12-04**: nút − / + mỗi dòng, test T-400 xanh
 - [x] T-404 **Cột *Thành phần* ở bảng `/chu-quan/combo` cao và rối: mỗi món kèm nhiều dòng phụ thu nhỏ** — L1 (giao diện, không đổi hợp đồng hay giá), chủ repo yêu cầu 2026-12-04 (*"cột Thành phần làm gọn lại"*); Claude làm ở repo chính · [chi tiết](#t-404); **xong 2026-12-04**: một dòng mỗi món, test combo xanh
 - [x] T-399 **Lane Khoản chi đã xong hết bước nhưng sổ `work/backlog_KC.md` vẫn nằm ở `work/`, và bảng bước còn ghi KC-03 như việc chưa làm dù đã gộp vào KC-02** — L1 (chỉ chuyển sổ tài liệu và sửa đường dẫn, không đổi nội dung), chủ repo yêu cầu 2026-12-04 (*"tiếp tục làm thêm 1 task nữa"*, sau khi commit KC-13 · 17 · 18 · 19); Codex hết hạn mức nên chủ repo chọn *"Claude tự làm"*; Claude làm trong `../lean_wt/T-399`, chưa duyệt độc lập · [chi tiết](#t-399); **xong 2026-12-04**: KC-03 gạch, sổ ở `work/backlog_done/`, 16 link chi tiết và năm chú thích test trỏ chỗ mới
 - [x] T-398 **Sau T-397, hàng bảng có nút đang mở bị tô nền xám của primitive, và hàng *cộng thử ghép đơn* ở Vận hành mất màu khi rê chuột** — L1 (giao diện, không đổi dữ liệu), thấy 2026-12-04 khi Claude tự rà T-396 · T-397 theo lời chủ repo *"bạn tiếp tục làm không chờ codex"* (Codex hết hạn mức tới 19:08) · [chi tiết](#t-398); **xong 2026-12-04**: luật trung hoà bọc `:where()`, đo trên trình duyệt
@@ -760,6 +761,17 @@ Thực hiện: Claude, chưa duyệt độc lập.
 
 Acceptance: sổ có bảng đối chiếu mỗi khối bản mẫu → DB · API · FE → bước; mỗi bước có mức, ai, chờ gì, Acceptance; lời chủ
 repo có ngày và người ở owner; câu đã có lời dời xuống mục đã có lời giải; `./scripts/gate.sh` xanh.
+
+<a id="t-400"></a>
+### T-400 — Nút − / + cho cột Số lượng trong Tóm tắt đơn hàng
+
+Chủ repo 2026-12-04 (ảnh `/ban/3`): *"hãy làm thêm button + và - cho cột số lượng đôi khách hàng muốn sửa lúc kiểm tra tổng
+sản phẩm"*. Claude quyết: ô gõ tay giữ nguyên, kẹp giữa hai nút; − tắt khi dòng còn 1 (bỏ dòng vẫn bằng nút thùng rác, tránh
+bấm nhầm mất dòng); + từ ô trống đặt 1; combo đổi số suất theo cùng hàm như khi gõ. Giá vẫn chỉ lấy từ backend.
+Thực hiện: Claude, chưa duyệt độc lập.
+
+Acceptance: mỗi dòng tóm tắt có nút `Bớt 1 dòng N` / `Thêm 1 dòng N`; bấm đổi số lượng dòng ấy và báo giá đọc lại; − tắt ở 1;
+test trong `fe/src/app/ban/thuc-don-khach.test.tsx`; `./scripts/gate.sh` xanh.
 
 <a id="t-399"></a>
 ### T-399 — Đóng lane Khoản chi: chuyển sổ KC vào `work/backlog_done/`
