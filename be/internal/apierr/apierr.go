@@ -58,6 +58,11 @@ const (
 	CodeMenuItemImageMissing           Code = "menu_item_image_missing"
 	CodeTrainingRecordNotFound         Code = "training_record_not_found"
 	CodeTrainingRecordHidden           Code = "training_record_hidden"
+	CodeStaffReviewPeriodTaken         Code = "staff_review_period_taken"
+	CodeStaffReviewNotFound            Code = "staff_review_not_found"
+	CodeStaffReviewHidden              Code = "staff_review_hidden"
+	CodeStaffNoteNotFound              Code = "staff_note_not_found"
+	CodeStaffNoteHidden                Code = "staff_note_hidden"
 
 	CodeAssignedTaskNotFound    Code = "assigned_task_not_found"
 	CodePersonNotFound          Code = "person_not_found"
@@ -229,6 +234,11 @@ var statusOf = map[Code]int{
 	CodeAttendanceDayNotFound:          404,
 	CodeTrainingRecordNotFound:         404,
 	CodeTrainingRecordHidden:           409,
+	CodeStaffReviewPeriodTaken:         409,
+	CodeStaffReviewNotFound:            404,
+	CodeStaffReviewHidden:              409,
+	CodeStaffNoteNotFound:              404,
+	CodeStaffNoteHidden:                409,
 
 	CodeAssignedTaskNotFound:          404,
 	CodePersonNotFound:                404,
@@ -352,9 +362,17 @@ var statusOf = map[Code]int{
 // internal, unreviewed hay chưa từng thấy — là lỗi hệ thống chung, không bao giờ là ghi thành công
 // (ADR-082 điểm 5.3).
 var constraintCodes = map[string]Code{
-	"attendance_day_on_leave_check":              CodeAttendanceDayOnLeave,
-	"attendance_day_one_live_per_worker_day_key": CodeAttendanceDayAlreadyTicked,
-	"attendance_day_worker_person_fkey":          CodePersonNotFound,
+	"staff_review_one_live_per_worker_period_key": CodeStaffReviewPeriodTaken,
+	"staff_review_worker_person_fkey":             CodePersonNotFound,
+	"staff_review_period_code_check":              CodeInvalidRequest,
+	"staff_review_period_start_check":             CodeInvalidRequest,
+	"staff_review_rating_code_check":              CodeInvalidRequest,
+	"staff_review_remark_check":                   CodeInvalidRequest,
+	"staff_note_worker_person_fkey":               CodePersonNotFound,
+	"staff_note_body_check":                       CodeInvalidRequest,
+	"attendance_day_on_leave_check":               CodeAttendanceDayOnLeave,
+	"attendance_day_one_live_per_worker_day_key":  CodeAttendanceDayAlreadyTicked,
+	"attendance_day_worker_person_fkey":           CodePersonNotFound,
 
 	"customer_favourite_line_limit_check":      CodeFavouriteLimitReached,
 	"customer_favourite_set_limit_check":       CodeFavouriteLimitReached,

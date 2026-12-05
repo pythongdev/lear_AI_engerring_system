@@ -3,6 +3,7 @@ package nhanvien
 import (
 	"encoding/json"
 	"strconv"
+	"strings"
 	"time"
 
 	"banhcuon/be/internal/apierr"
@@ -14,6 +15,13 @@ func Routes(r *gin.Engine, s *Service) {
 	h := handler{s}
 	r.GET("/staff-profiles", h.docHoSo)
 	r.PUT("/people/:person_id/start-date", h.suaNgayBatDau)
+	r.GET("/staff-reviews", h.docDanhGia)
+	r.POST("/staff-reviews", h.themDanhGia)
+	r.PUT("/staff-reviews/:staff_review_id", h.suaDanhGia)
+	r.POST("/staff-reviews/:staff_review_id/hiding", h.anDanhGia)
+	r.GET("/staff-notes", h.docGhiChu)
+	r.POST("/staff-notes", h.themGhiChu)
+	r.POST("/staff-notes/:staff_note_id/hiding", h.anGhiChu)
 }
 
 type handler struct{ svc *Service }
@@ -23,11 +31,14 @@ func sai(c *gin.Context, field string) {
 	apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: field})
 }
 func tra(c *gin.Context, out any, err error) {
+	traMa(c, 200, out, err)
+}
+func traMa(c *gin.Context, status int, out any, err error) {
 	if err != nil {
 		apierr.WriteError(c.Writer, err)
 		return
 	}
-	apierr.JSON(c.Writer, 200, out)
+	apierr.JSON(c.Writer, status, out)
 }
 
 func (h handler) docHoSo(c *gin.Context) {
@@ -66,5 +77,202 @@ func (h handler) suaNgayBatDau(c *gin.Context) {
 		ngay = &d
 	}
 	out, err := h.svc.SuaNgayBatDau(c.Request.Context(), nguoi(c), id, ngay)
+	tra(c, out, err)
+}
+
+func maDuongDan(c *gin.Context, field string) (int64, bool) {
+	id, err := strconv.ParseInt(c.Param(field), 10, 64)
+	if err != nil || id <= 0 {
+		sai(c, field)
+		return 0, false
+	}
+	return id, true
+}
+
+func nguoiDuocGhi(c *gin.Context) (int64, bool) {
+	id, err := strconv.ParseInt(c.Query("worker_person_id"), 10, 64)
+	if err != nil || id <= 0 {
+		sai(c, "worker_person_id")
+		return 0, false
+	}
+	return id, true
+}
+
+func kemAn(c *gin.Context) (bool, bool) {
+	values, co := c.GetQueryArray("include_hidden")
+	if !co {
+		return false, true
+	}
+	if values[0] != "true" && values[0] != "false" {
+		sai(c, "include_hidden")
+		return false, false
+	}
+	return values[0] == "true", true
+}
+
+func kyHopLe(period string) bool {
+	return period == "day" || period == "week" || period == "month"
+}
+
+func docYeuCauDanhGia(c *gin.Context, sua bool) (p YeuCauDanhGia, ok bool) {
+	var raw struct {
+		WorkerPersonID  json.RawMessage `json:"worker_person_id"`
+		PeriodCode      json.RawMessage `json:"period_code"`
+		PeriodStartDate json.RawMessage `json:"period_start_date"`
+		RatingCode      json.RawMessage `json:"rating_code"`
+		Remark          json.RawMessage `json:"remark"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &raw) {
+		return
+	}
+	if !sua {
+		if json.Unmarshal(raw.WorkerPersonID, &p.WorkerPersonID) != nil || p.WorkerPersonID <= 0 {
+			sai(c, "worker_person_id")
+			return
+		}
+		if json.Unmarshal(raw.PeriodCode, &p.PeriodCode) != nil || !kyHopLe(p.PeriodCode) {
+			sai(c, "period_code")
+			return
+		}
+		var value string
+		if json.Unmarshal(raw.PeriodStartDate, &value) != nil {
+			sai(c, "period_start_date")
+			return
+		}
+		day, err := time.Parse("2006-01-02", value)
+		if err != nil || day.Year() < 1 || day.Format("2006-01-02") != value ||
+			(p.PeriodCode == "week" && day.Weekday() != time.Monday) ||
+			(p.PeriodCode == "month" && day.Day() != 1) {
+			sai(c, "period_start_date")
+			return
+		}
+		p.PeriodStartDate = day
+	}
+	if json.Unmarshal(raw.RatingCode, &p.RatingCode) != nil ||
+		(p.RatingCode != "good" && p.RatingCode != "ok" && p.RatingCode != "needs_work") {
+		sai(c, "rating_code")
+		return
+	}
+	if len(raw.Remark) > 0 && string(raw.Remark) != "null" {
+		var value string
+		if json.Unmarshal(raw.Remark, &value) != nil || strings.TrimSpace(value) == "" {
+			sai(c, "remark")
+			return
+		}
+		value = strings.TrimSpace(value)
+		p.Remark = &value
+	}
+	return p, true
+}
+
+func (h handler) docDanhGia(c *gin.Context) {
+	worker, ok := nguoiDuocGhi(c)
+	if !ok {
+		return
+	}
+	var period string
+	if values, co := c.GetQueryArray("period_code"); co {
+		period = values[0]
+		if !kyHopLe(period) {
+			sai(c, "period_code")
+			return
+		}
+	}
+	hidden, ok := kemAn(c)
+	if !ok {
+		return
+	}
+	out, err := h.svc.DocDanhGia(c.Request.Context(), nguoi(c), worker, period, hidden)
+	tra(c, map[string]any{"staff_reviews": out}, err)
+}
+
+func (h handler) themDanhGia(c *gin.Context) {
+	p, ok := docYeuCauDanhGia(c, false)
+	if !ok {
+		return
+	}
+	out, err := h.svc.ThemDanhGia(c.Request.Context(), nguoi(c), p)
+	traMa(c, 201, out, err)
+}
+
+func (h handler) suaDanhGia(c *gin.Context) {
+	id, ok := maDuongDan(c, "staff_review_id")
+	if !ok {
+		return
+	}
+	p, ok := docYeuCauDanhGia(c, true)
+	if !ok {
+		return
+	}
+	out, err := h.svc.SuaDanhGia(c.Request.Context(), nguoi(c), id, p)
+	tra(c, out, err)
+}
+
+func (h handler) anDanhGia(c *gin.Context) {
+	id, ok := maDuongDan(c, "staff_review_id")
+	if !ok {
+		return
+	}
+	var body *struct{}
+	if !apierr.ReadJSON(c.Writer, c.Request, &body) {
+		return
+	}
+	if body == nil {
+		sai(c, "")
+		return
+	}
+	out, err := h.svc.AnDanhGia(c.Request.Context(), nguoi(c), id)
+	tra(c, out, err)
+}
+
+func (h handler) docGhiChu(c *gin.Context) {
+	worker, ok := nguoiDuocGhi(c)
+	if !ok {
+		return
+	}
+	hidden, ok := kemAn(c)
+	if !ok {
+		return
+	}
+	out, err := h.svc.DocGhiChu(c.Request.Context(), nguoi(c), worker, hidden)
+	tra(c, map[string]any{"staff_notes": out}, err)
+}
+
+func (h handler) themGhiChu(c *gin.Context) {
+	var raw struct {
+		WorkerPersonID json.RawMessage `json:"worker_person_id"`
+		Body           json.RawMessage `json:"body"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &raw) {
+		return
+	}
+	var worker int64
+	if json.Unmarshal(raw.WorkerPersonID, &worker) != nil || worker <= 0 {
+		sai(c, "worker_person_id")
+		return
+	}
+	var body string
+	if json.Unmarshal(raw.Body, &body) != nil || strings.TrimSpace(body) == "" {
+		sai(c, "body")
+		return
+	}
+	out, err := h.svc.ThemGhiChu(c.Request.Context(), nguoi(c), worker, strings.TrimSpace(body))
+	traMa(c, 201, out, err)
+}
+
+func (h handler) anGhiChu(c *gin.Context) {
+	id, ok := maDuongDan(c, "staff_note_id")
+	if !ok {
+		return
+	}
+	var body *struct{}
+	if !apierr.ReadJSON(c.Writer, c.Request, &body) {
+		return
+	}
+	if body == nil {
+		sai(c, "")
+		return
+	}
+	out, err := h.svc.AnGhiChu(c.Request.Context(), nguoi(c), id)
 	tra(c, out, err)
 }

@@ -15,7 +15,7 @@ var SuaNgayBatDau = authz.Door{Code: "nhanvien/sua_ngay_bat_dau", Need: authz.Ne
 func (s *Service) SuaNgayBatDau(ctx context.Context, actor, id int64, ngay *time.Time) (out StaffProfile, err error) {
 	err = authz.Run(ctx, s.pool, actor, SuaNgayBatDau, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		if e := r.khoaNhanVien(ctx, id); e != nil {
+		if e := r.khoaNhanVien(ctx, id, "person_id"); e != nil {
 			return e
 		}
 		if ngay != nil {

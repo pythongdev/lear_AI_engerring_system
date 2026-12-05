@@ -36,7 +36,7 @@ func (r repository) docHoSo(ctx context.Context) ([]StaffProfile, error) {
 	return out, nil
 }
 
-func (r repository) khoaNhanVien(ctx context.Context, id int64) error {
+func (r repository) khoaNhanVien(ctx context.Context, id int64, field string) error {
 	owner, err := r.q.KhoaNguoi(ctx, id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return apierr.Error{Code: apierr.CodePersonNotFound}
@@ -45,7 +45,7 @@ func (r repository) khoaNhanVien(ctx context.Context, id int64) error {
 		return err
 	}
 	if owner {
-		return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "person_id"}
+		return apierr.Error{Code: apierr.CodeInvalidRequest, Field: field}
 	}
 	return nil
 }
@@ -58,6 +58,37 @@ func (r repository) khaiLyDo(ctx context.Context) error {
 	return r.q.KhaiLyDo(ctx)
 }
 
+func (r repository) khaiLyDoGhi(ctx context.Context, reason string) error {
+	return r.q.KhaiLyDoGhi(ctx, reason)
+}
+
+func khoaDong(err error, hidden pgtype.Timestamptz, absent, gone apierr.Code) error {
+	if errors.Is(err, pgx.ErrNoRows) {
+		return apierr.Error{Code: absent}
+	}
+	if err != nil {
+		return err
+	}
+	if hidden.Valid {
+		return apierr.Error{Code: gone}
+	}
+	return nil
+}
+
+func textPtr(v pgtype.Text) *string {
+	if !v.Valid {
+		return nil
+	}
+	return &v.String
+}
+
+func textValue(v *string) pgtype.Text {
+	if v == nil {
+		return pgtype.Text{}
+	}
+	return pgtype.Text{String: *v, Valid: true}
+}
+
 func (r repository) suaNgayBatDau(ctx context.Context, id int64, ngay *time.Time) (StaffProfile, error) {
 	var date pgtype.Date
 	if ngay != nil {
@@ -68,4 +99,107 @@ func (r repository) suaNgayBatDau(ctx context.Context, id int64, ngay *time.Time
 		return StaffProfile{}, err
 	}
 	return hoSo(row.ID, row.DisplayName, row.StartDate), nil
+}
+
+func (r repository) khoaDanhGia(ctx context.Context, id int64) error {
+	h, err := r.q.KhoaDanhGia(ctx, id)
+	return khoaDong(err, h, apierr.CodeStaffReviewNotFound, apierr.CodeStaffReviewHidden)
+}
+
+func (r repository) themDanhGia(ctx context.Context, p YeuCauDanhGia) (int64, error) {
+	return r.q.ThemDanhGia(ctx, sqlcgen.ThemDanhGiaParams{
+		WorkerPersonID: p.WorkerPersonID, PeriodCode: p.PeriodCode,
+		PeriodStartDate: pgtype.Date{Time: p.PeriodStartDate, Valid: true},
+		RatingCode:      p.RatingCode, Remark: textValue(p.Remark),
+	})
+}
+
+func (r repository) suaDanhGia(ctx context.Context, id int64, p YeuCauDanhGia) error {
+	return r.q.SuaDanhGia(ctx, sqlcgen.SuaDanhGiaParams{ID: id, RatingCode: p.RatingCode, Remark: textValue(p.Remark)})
+}
+
+func (r repository) anDanhGia(ctx context.Context, id int64) error {
+	return r.q.AnDanhGia(ctx, id)
+}
+
+func (r repository) docDanhGia(ctx context.Context, id, worker int64, period string, hidden bool) ([]StaffReview, error) {
+	rows, err := r.q.DocDanhGia(ctx, sqlcgen.DocDanhGiaParams{Column1: id, Column2: worker, Column3: period, Column4: hidden})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]StaffReview, 0, len(rows))
+	for _, v := range rows {
+		x := StaffReview{
+			StaffReviewID: v.ID, WorkerPersonID: v.WorkerPersonID, PeriodCode: v.PeriodCode,
+			PeriodStartDate: v.PeriodStartDate.Time.Format("2006-01-02"), RatingCode: v.RatingCode,
+			Remark: textPtr(v.Remark), PersonID: v.PersonID, PersonName: v.PersonName,
+			CreatedAt: v.CreatedAt.Time, HiddenByName: textPtr(v.HiddenByName),
+		}
+		if v.HiddenAt.Valid {
+			x.HiddenAt = &v.HiddenAt.Time
+		}
+		if v.HiddenByPersonID.Valid {
+			x.HiddenByPersonID = &v.HiddenByPersonID.Int64
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+func (r repository) danhGia(ctx context.Context, id int64) (StaffReview, error) {
+	rows, err := r.docDanhGia(ctx, id, 0, "", true)
+	if err != nil {
+		return StaffReview{}, err
+	}
+	if len(rows) == 0 {
+		return StaffReview{}, apierr.Error{Code: apierr.CodeStaffReviewNotFound}
+	}
+	return rows[0], nil
+}
+
+func (r repository) khoaGhiChu(ctx context.Context, id int64) error {
+	h, err := r.q.KhoaGhiChu(ctx, id)
+	return khoaDong(err, h, apierr.CodeStaffNoteNotFound, apierr.CodeStaffNoteHidden)
+}
+
+func (r repository) themGhiChu(ctx context.Context, worker int64, body string) (int64, error) {
+	return r.q.ThemGhiChu(ctx, sqlcgen.ThemGhiChuParams{WorkerPersonID: worker, Body: body})
+}
+
+func (r repository) anGhiChu(ctx context.Context, id int64) error {
+	return r.q.AnGhiChu(ctx, id)
+}
+
+func (r repository) docGhiChu(ctx context.Context, id, worker int64, hidden bool) ([]StaffNote, error) {
+	rows, err := r.q.DocGhiChu(ctx, sqlcgen.DocGhiChuParams{Column1: id, Column2: worker, Column3: hidden})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]StaffNote, 0, len(rows))
+	for _, v := range rows {
+		x := StaffNote{
+			StaffNoteID: v.ID, WorkerPersonID: v.WorkerPersonID, Body: v.Body,
+			PersonID: v.PersonID, PersonName: v.PersonName, CreatedAt: v.CreatedAt.Time,
+			HiddenByName: textPtr(v.HiddenByName),
+		}
+		if v.HiddenAt.Valid {
+			x.HiddenAt = &v.HiddenAt.Time
+		}
+		if v.HiddenByPersonID.Valid {
+			x.HiddenByPersonID = &v.HiddenByPersonID.Int64
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+func (r repository) ghiChu(ctx context.Context, id int64) (StaffNote, error) {
+	rows, err := r.docGhiChu(ctx, id, 0, true)
+	if err != nil {
+		return StaffNote{}, err
+	}
+	if len(rows) == 0 {
+		return StaffNote{}, apierr.Error{Code: apierr.CodeStaffNoteNotFound}
+	}
+	return rows[0], nil
 }

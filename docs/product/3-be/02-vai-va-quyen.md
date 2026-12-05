@@ -302,3 +302,17 @@ Kiểm hình trước quyền và database; cửa đọc dùng `authz.Read` vớ
 |---|---|---|
 | `GET /staff-profiles` | `chu_quan` | NV-06; mọi người không phải chủ quán, kèm `start_date` |
 | `nhanvien/sua_ngay_bat_dau` | `chu_quan` | NV-06; `PUT /people/{person_id}/start-date`, có vết, lý do do backend đặt |
+
+NV-07 (2026-12-05, theo phiếu Claude; ADR-150 điểm 3 · 4 · 7 · 9): đánh giá và ghi chú chỉ chủ quán,
+kể cả đọc. Kiểm hình trước quyền và database; không phiên trả `unauthenticated`, người không phải chủ quán
+trả `owner_only`. Hai cửa đọc dùng `authz.Read` với `authz.NeedOwner`; sửa/ẩn đặt lý do cố định để ghi vết QD-52.
+
+| Cửa | Lớp | Nguồn |
+|---|---|---|
+| `GET /staff-reviews` | `chu_quan` | NV-07; đọc đánh giá theo người, loại kỳ, mặc định bỏ dòng ẩn |
+| `nhanvien/them_danh_gia` | `chu_quan` | NV-07; `POST /staff-reviews`, người viết lấy từ phiên |
+| `nhanvien/sua_danh_gia` | `chu_quan` | NV-07; `PUT /staff-reviews/{staff_review_id}`, sửa mức và nhận xét có vết |
+| `nhanvien/an_danh_gia` | `chu_quan` | NV-07; `POST /staff-reviews/{staff_review_id}/hiding`, ẩn có vết |
+| `GET /staff-notes` | `chu_quan` | NV-07; đọc ghi chú theo người, mới nhất trước, mặc định bỏ dòng ẩn |
+| `nhanvien/them_ghi_chu` | `chu_quan` | NV-07; `POST /staff-notes`, người viết lấy từ phiên |
+| `nhanvien/an_ghi_chu` | `chu_quan` | NV-07; `POST /staff-notes/{staff_note_id}/hiding`, ẩn có vết |

@@ -9169,6 +9169,13 @@ Huỷ một ô công không có ⇒ `attendance_day_not_found` (404), cùng khu�
 gồm cả ô đã huỷ (FE cần dấu huỷ để hiện). Tick cho `work_date` sau hôm nay của quán **chưa quyết** — cửa để database xét như
 hiện có, test không chạm.
 
+**Sửa đổi 2026-12-05** (Claude Code, `NV-07`; thiết kế hợp đồng, không phải lời chủ quán — không đổi quyết định): làm rõ điểm 7.
+Ngoài `staff_review_period_taken` thêm bốn mã theo khuôn `training_record_*`: `staff_review_not_found`, `staff_note_not_found`
+(404), `staff_review_hidden`, `staff_note_hidden` (409, sửa hay ẩn một dòng đã ẩn). Hai cửa đọc nhận thêm `include_hidden`
+(`true|false`, mặc định chỉ dòng sống). Đánh giá xếp `period_start_date` giảm dần rồi id giảm dần; ghi chú mới nhất trước.
+Người được đánh giá hay ghi chú là chủ quán ⇒ `invalid_request`, `field = worker_person_id`. Sửa và ẩn đặt lý do vết cố định
+do backend (QD-52).
+
 ---
 
 ## ADR-151 — Khách chưa đăng nhập đọc lại đơn web đặt trên chính máy mình bằng `submission_code` máy đã sinh, qua một cửa tra công khai chỉ mở kênh delivery · pickup

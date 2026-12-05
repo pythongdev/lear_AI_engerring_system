@@ -677,6 +677,42 @@ var cacCaVet = []caVet{
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
+	// Ba cửa sửa/ẩn của NV-07: lý do cố định do backend đặt, trigger ghi đúng một vết.
+	{"nhanvien/sua_danh_gia", func(t *testing.T, c canh) dichVet {
+		c.srv = nhanvienSrv(t, c)
+		worker := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		created := c.post(t, "/staff-reviews", c.chu, map[string]any{
+			"worker_person_id": worker, "period_code": "day", "period_start_date": "2025-10-24", "rating_code": "good",
+		})
+		canDat(t, created, 201)
+		id := created.so(t, "staff_review_id")
+		return dichVet{"staff_review", id, c.chu, "rating_code", "good", "ok", func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/staff-reviews/%d", id), c.chu, map[string]any{"rating_code": "ok", "remark": nil})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"nhanvien/an_danh_gia", func(t *testing.T, c canh) dichVet {
+		c.srv = nhanvienSrv(t, c)
+		worker := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		created := c.post(t, "/staff-reviews", c.chu, map[string]any{
+			"worker_person_id": worker, "period_code": "day", "period_start_date": "2025-10-24", "rating_code": "good",
+		})
+		canDat(t, created, 201)
+		id := created.so(t, "staff_review_id")
+		return dichVet{"staff_review", id, c.chu, "hidden_at", nil, "mốc", func() {
+			canDat(t, c.post(t, fmt.Sprintf("/staff-reviews/%d/hiding", id), c.chu, map[string]any{}), 200)
+		}}
+	}},
+	{"nhanvien/an_ghi_chu", func(t *testing.T, c canh) dichVet {
+		c.srv = nhanvienSrv(t, c)
+		worker := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		created := c.post(t, "/staff-notes", c.chu, map[string]any{"worker_person_id": worker, "body": "Ghi chú kiểm vết"})
+		canDat(t, created, 201)
+		id := created.so(t, "staff_note_id")
+		return dichVet{"staff_note", id, c.chu, "hidden_at", nil, "mốc", func() {
+			canDat(t, c.post(t, fmt.Sprintf("/staff-notes/%d/hiding", id), c.chu, map[string]any{}), 200)
+		}}
+	}},
 	{"nguyenlieu/dat_don_vi", func(t *testing.T, c canh) dichVet {
 		r := gin.New()
 		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
@@ -1049,6 +1085,16 @@ func TestI018_TapCuaSuaKhopTapCa(t *testing.T) {
 		t.Fatalf("cửa UPDATE = %v\nca test = %v", keys(updates), keys(cases))
 	}
 	t.Logf("%d cửa UPDATE khớp %d ca", len(updates), len(cases))
+}
+
+func nhanvienSrv(t *testing.T, c canh) *httptest.Server {
+	t.Helper()
+	r := gin.New()
+	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+	nhanvien.Routes(r, nhanvien.NewService(c.pool))
+	srv := httptest.NewServer(r)
+	t.Cleanup(srv.Close)
+	return srv
 }
 
 // baonghiSrv dựng router riêng cho miền baonghi (CHAT-31), cùng cách nhandonSrv.

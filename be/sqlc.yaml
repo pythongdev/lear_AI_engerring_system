@@ -5,6 +5,11 @@ sql:
     queries:
       - internal/nhanvien/sql
       - internal/nhanvien/sql/sua_ngay_bat_dau
+      - internal/nhanvien/sql/them_danh_gia
+      - internal/nhanvien/sql/sua_danh_gia
+      - internal/nhanvien/sql/an_danh_gia
+      - internal/nhanvien/sql/them_ghi_chu
+      - internal/nhanvien/sql/an_ghi_chu
     gen:
       go:
         package: sqlcgen

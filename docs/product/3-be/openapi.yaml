@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.85.0
+  version: 0.86.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -19,7 +19,7 @@ tags:
   - name: chamcong
     description: Đọc, tick và huỷ ô công, chỉ chủ quán (NV-05).
   - name: nhanvien
-    description: Hồ sơ nhân viên dành cho chủ quán — ngày bắt đầu làm (NV-06, ADR-150).
+    description: Hồ sơ, đánh giá và ghi chú nhân viên dành cho chủ quán (NV-06, NV-07, ADR-150).
   - name: yeuthich
     description: Dòng tim và bộ món riêng của tài khoản khách (ADR-145; YT-04).
   - name: troly
@@ -2956,6 +2956,256 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StaffProfile'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /staff-reviews:
+    get:
+      operationId: listStaffReviews
+      tags: [nhanvien]
+      summary: Chủ quán đọc đánh giá theo người và loại kỳ.
+      description: |
+        Lớp chu_quan (ADR-150 điểm 3, 4, 7, 9; NV-07). Kiểm hình trước quyền và database; lỗi hình trả invalid_request kèm field. Không phiên trả unauthenticated; người không phải chủ quán trả owner_only.
+        worker_person_id bắt buộc là số nguyên dương; period_code tuỳ chọn chỉ nhận day, week, month.
+        include_hidden vắng/false bỏ dòng ẩn, true kèm dòng ẩn, giá trị khác trả field=include_hidden.
+        Xếp period_start_date giảm dần rồi staff_review_id giảm dần; không có dòng trả staff_reviews là [].
+      parameters:
+        - name: worker_person_id
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: period_code
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+        - name: include_hidden
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffReviews'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createStaffReview
+      tags: [nhanvien]
+      summary: Chủ quán thêm đánh giá của một người trong một kỳ.
+      description: |
+        Lớp chu_quan (ADR-150 điểm 3, 4, 7, 9; NV-07). Kiểm hình trước quyền và database; lỗi hình trả invalid_request kèm field. Không phiên trả unauthenticated; người không phải chủ quán trả owner_only.
+        Cửa nhanvien/them_danh_gia. Kiểm lần lượt worker_person_id, period_code, period_start_date, rating_code, remark.
+        Ngày phải là YYYY-MM-DD hợp lệ, tuần bắt đầu thứ Hai, tháng bắt đầu mùng 1; sai trả field=period_start_date.
+        Mức bắt buộc là good, ok hoặc needs_work. remark vắng/null là không nhận xét; có thì cắt khoảng trắng, không được rỗng.
+        Người không có trả person_not_found; người là chủ quán trả invalid_request field=worker_person_id.
+        Một đánh giá sống mỗi người, loại kỳ, ngày đầu kỳ; trùng trả staff_review_period_taken (409).
+        Người viết và lúc viết do database cấp; trả dòng đã đọc lại trong cùng giao dịch.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStaffReview'
+      responses:
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffReview'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /staff-reviews/{staff_review_id}:
+    put:
+      operationId: updateStaffReview
+      tags: [nhanvien]
+      summary: Chủ quán thay mức và nhận xét của đánh giá.
+      description: |
+        Lớp chu_quan (ADR-150 điểm 3, 4, 7, 9; NV-07). Kiểm hình trước quyền và database; lỗi hình trả invalid_request kèm field. Không phiên trả unauthenticated; người không phải chủ quán trả owner_only.
+        Cửa nhanvien/sua_danh_gia. Kiểm staff_review_id nguyên dương trước thân, rồi rating_code, remark.
+        rating_code bắt buộc là good, ok hoặc needs_work; remark vắng/null xoá nhận xét, có thì cắt khoảng trắng và không rỗng.
+        Khoá dòng; không có trả staff_review_not_found (404), đã ẩn trả staff_review_hidden (409).
+        Giữ người được đánh giá, kỳ, người viết và lúc viết. Đặt shop.revision_reason cố định nhanvien/sua_danh_gia
+        để trigger ghi vết QD-52; trả dòng đã đọc lại trong cùng giao dịch.
+      parameters:
+        - name: staff_review_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStaffReview'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffReview'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /staff-reviews/{staff_review_id}/hiding:
+    post:
+      operationId: hideStaffReview
+      tags: [nhanvien]
+      summary: Chủ quán ẩn đánh giá.
+      description: |
+        Lớp chu_quan (ADR-150 điểm 3, 4, 7, 9; NV-07). Kiểm hình trước quyền và database; lỗi hình trả invalid_request kèm field. Không phiên trả unauthenticated; người không phải chủ quán trả owner_only.
+        Cửa nhanvien/an_danh_gia. staff_review_id phải nguyên dương; thân là object rỗng, không nhận lý do từ người gọi.
+        Khoá dòng; không có trả staff_review_not_found (404), đã ẩn trả staff_review_hidden (409).
+        Ghi mốc và người ẩn từ giao dịch, đặt shop.revision_reason cố định nhanvien/an_danh_gia để trigger ghi vết QD-52.
+        Trả dòng đã đọc lại; sau khi ẩn có thể thêm đánh giá mới cho cùng người và kỳ.
+      parameters:
+        - name: staff_review_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HideStaffItem'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffReview'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /staff-notes:
+    get:
+      operationId: listStaffNotes
+      tags: [nhanvien]
+      summary: Chủ quán đọc sổ ghi chú của một người.
+      description: |
+        Lớp chu_quan (ADR-150 điểm 3, 4, 7, 9; NV-07). Kiểm hình trước quyền và database; lỗi hình trả invalid_request kèm field. Không phiên trả unauthenticated; người không phải chủ quán trả owner_only.
+        worker_person_id bắt buộc là số nguyên dương. include_hidden vắng/false bỏ dòng ẩn, true kèm dòng ẩn,
+        giá trị khác trả field=include_hidden. Xếp created_at giảm dần rồi staff_note_id giảm dần; không có dòng trả staff_notes là [].
+      parameters:
+        - name: worker_person_id
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: include_hidden
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffNotes'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createStaffNote
+      tags: [nhanvien]
+      summary: Chủ quán thêm ghi chú về một người.
+      description: |
+        Lớp chu_quan (ADR-150 điểm 3, 4, 7, 9; NV-07). Kiểm hình trước quyền và database; lỗi hình trả invalid_request kèm field. Không phiên trả unauthenticated; người không phải chủ quán trả owner_only.
+        Cửa nhanvien/them_ghi_chu. Kiểm worker_person_id nguyên dương trước body; body bắt buộc là chữ,
+        cắt khoảng trắng và không rỗng. Người không có trả person_not_found; người là chủ quán trả invalid_request field=worker_person_id.
+        Người viết và lúc viết do database cấp; trả dòng đã đọc lại trong cùng giao dịch. Không có cửa sửa ghi chú.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStaffNote'
+      responses:
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffNote'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /staff-notes/{staff_note_id}/hiding:
+    post:
+      operationId: hideStaffNote
+      tags: [nhanvien]
+      summary: Chủ quán ẩn ghi chú.
+      description: |
+        Lớp chu_quan (ADR-150 điểm 3, 4, 7, 9; NV-07). Kiểm hình trước quyền và database; lỗi hình trả invalid_request kèm field. Không phiên trả unauthenticated; người không phải chủ quán trả owner_only.
+        Cửa nhanvien/an_ghi_chu. staff_note_id phải nguyên dương; thân là object rỗng, không nhận lý do từ người gọi.
+        Khoá dòng; không có trả staff_note_not_found (404), đã ẩn trả staff_note_hidden (409).
+        Ghi mốc và người ẩn từ giao dịch, đặt shop.revision_reason cố định nhanvien/an_ghi_chu để trigger ghi vết QD-52;
+        trả dòng đã đọc lại trong cùng giao dịch.
+      parameters:
+        - name: staff_note_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HideStaffItem'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffNote'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -7895,6 +8145,140 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Person'
+    StaffReview:
+      type: object
+      additionalProperties: false
+      required: [staff_review_id, worker_person_id, period_code, period_start_date, rating_code, remark, person_id, person_name, created_at, hidden_at, hidden_by_person_id, hidden_by_name]
+      properties:
+        staff_review_id:
+          type: integer
+          format: int64
+          minimum: 1
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        period_code:
+          type: string
+          enum: [day, week, month]
+        period_start_date:
+          type: string
+          format: date
+        rating_code:
+          type: string
+          enum: [good, ok, needs_work]
+        remark:
+          type: [string, 'null']
+          minLength: 1
+        person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        person_name:
+          type: string
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        hidden_at:
+          type: [string, 'null']
+          format: date-time
+        hidden_by_person_id:
+          type: [integer, 'null']
+          format: int64
+        hidden_by_name:
+          type: [string, 'null']
+    StaffNote:
+      type: object
+      additionalProperties: false
+      required: [staff_note_id, worker_person_id, body, person_id, person_name, created_at, hidden_at, hidden_by_person_id, hidden_by_name]
+      properties:
+        staff_note_id:
+          type: integer
+          format: int64
+          minimum: 1
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        body:
+          type: string
+          minLength: 1
+        person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        person_name:
+          type: string
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        hidden_at:
+          type: [string, 'null']
+          format: date-time
+        hidden_by_person_id:
+          type: [integer, 'null']
+          format: int64
+        hidden_by_name:
+          type: [string, 'null']
+    StaffReviews:
+      type: object
+      additionalProperties: false
+      required: [staff_reviews]
+      properties:
+        staff_reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffReview'
+    StaffNotes:
+      type: object
+      additionalProperties: false
+      required: [staff_notes]
+      properties:
+        staff_notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffNote'
+    CreateStaffReview:
+      type: object
+      required: [worker_person_id, period_code, period_start_date, rating_code]
+      properties:
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        period_code:
+          type: string
+          enum: [day, week, month]
+        period_start_date:
+          type: string
+          format: date
+        rating_code:
+          type: string
+          enum: [good, ok, needs_work]
+        remark:
+          type: [string, 'null']
+          minLength: 1
+    UpdateStaffReview:
+      type: object
+      required: [rating_code]
+      properties:
+        rating_code:
+          type: string
+          enum: [good, ok, needs_work]
+        remark:
+          type: [string, 'null']
+          minLength: 1
+    CreateStaffNote:
+      type: object
+      required: [worker_person_id, body]
+      properties:
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        body:
+          type: string
+          minLength: 1
+    HideStaffItem:
+      type: object
     StaffProfile:
       type: object
       additionalProperties: false
@@ -9391,6 +9775,11 @@ components:
         - attendance_day_not_found
         - training_record_not_found
         - training_record_hidden
+        - staff_review_period_taken
+        - staff_review_not_found
+        - staff_review_hidden
+        - staff_note_not_found
+        - staff_note_hidden
         - assigned_task_not_found
         - person_not_found
         - assigned_task_hidden
@@ -9544,6 +9933,11 @@ components:
         attendance_day_not_found: 404
         training_record_not_found: 404
         training_record_hidden: 409
+        staff_review_period_taken: 409
+        staff_review_not_found: 404
+        staff_review_hidden: 409
+        staff_note_not_found: 404
+        staff_note_hidden: 409
         assigned_task_not_found: 404
         person_not_found: 404
         assigned_task_hidden: 409
@@ -10659,24 +11053,27 @@ x-constraint-errors:
   staff_advance_positive_amount_check: unreviewed
   staff_advance_worker_person_fkey: unreviewed
   # NV-04: chưa có cửa dùng hai bảng; NV-07 xét lại các tên này khi dựng cửa.
-  staff_note_body_check: unreviewed
-  staff_note_hidden_after_created_check: unreviewed
-  staff_note_hidden_by_iff_hidden_check: unreviewed
-  staff_note_hidden_by_person_fkey: unreviewed
-  staff_note_person_fkey: unreviewed
+  # NV-07: pkey do DB sinh; person và hidden_by lấy từ phiên đã kiểm chủ quán.
+  # Cặp mốc/người ẩn do một UPDATE đặt cùng lúc; now() không trước created_at.
+  # Các tên ấy là internal; kiểm hình ánh xạ invalid_request, worker FK ánh xạ person_not_found.
+  staff_note_body_check: invalid_request
+  staff_note_hidden_after_created_check: internal
+  staff_note_hidden_by_iff_hidden_check: internal
+  staff_note_hidden_by_person_fkey: internal
+  staff_note_person_fkey: internal
   staff_note_pkey: internal
-  staff_note_worker_person_fkey: unreviewed
-  staff_review_hidden_after_created_check: unreviewed
-  staff_review_hidden_by_iff_hidden_check: unreviewed
-  staff_review_hidden_by_person_fkey: unreviewed
-  staff_review_one_live_per_worker_period_key: unreviewed
-  staff_review_period_code_check: unreviewed
-  staff_review_period_start_check: unreviewed
-  staff_review_person_fkey: unreviewed
+  staff_note_worker_person_fkey: person_not_found
+  staff_review_hidden_after_created_check: internal
+  staff_review_hidden_by_iff_hidden_check: internal
+  staff_review_hidden_by_person_fkey: internal
+  staff_review_one_live_per_worker_period_key: staff_review_period_taken
+  staff_review_period_code_check: invalid_request
+  staff_review_period_start_check: invalid_request
+  staff_review_person_fkey: internal
   staff_review_pkey: internal
-  staff_review_rating_code_check: unreviewed
-  staff_review_remark_check: unreviewed
-  staff_review_worker_person_fkey: unreviewed
+  staff_review_rating_code_check: invalid_request
+  staff_review_remark_check: invalid_request
+  staff_review_worker_person_fkey: person_not_found
   station_job_component_columns_check: internal
   station_job_id_if_made_or_served_key: internal
   station_job_id_order_key: internal
