@@ -15,7 +15,7 @@ import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 import { dungLai, useNhapKhach } from "@/lib/nhap-khach";
 import { SITE_NAME } from "@/lib/seo";
-import { ThucDonKhach } from "./thuc-don-khach";
+import { ThucDonKhach, luaChonDong } from "./thuc-don-khach";
 import "./thuc-don-khach.css";
 import { loiKhach } from "./loi-khach";
 
@@ -187,10 +187,8 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
           <p className="xac-nhan-mon__section">Món đã chọn <span>{lines.reduce((n, dong) => n + dong.quantity, 0)} món</span></p>
           <ul className="xac-nhan-mon__list">{lines.map((dong, i) => <li key={i} className="xac-nhan-mon__item">
             <div className="xac-nhan-mon__item-heading"><span className="xac-nhan-mon__number" aria-hidden="true">{i + 1}</span><strong>{dong.combo ? dong.combo.name : dong.mon.item_name}</strong><span className="xac-nhan-mon__quantity">×{dong.quantity}</span></div>
-            {(dong.combo ? dong.portions : [dong]).map((suat, j) => {
-              const chon = suat.mon.option_groups.flatMap((nhom) => nhom.options.filter((o) => suat.option_ids.includes(o.menu_option_id)).map((o) => `${nhom.option_group_name}: ${nhom.option_group_name === "Lượng nhân" && o.option_name === "Thường" ? "Vừa" : nhom.option_group_name === "Lượng nhân" && o.option_name === "Nhiều nhân" ? "Nhiều" : o.option_name}`));
-              return chon.length > 0 && <p key={j} className="xac-nhan-mon__option">{dong.combo ? `${suat.mon.item_name} · ` : ""}{chon.join(" · ")}</p>;
-            })}
+            {luaChonDong(dong) && <p className="xac-nhan-mon__option">{luaChonDong(dong)}</p>}
+            <p className="xac-nhan-mon__gia" aria-label={`Giá dòng ${i + 1}`}>{quotesKhach[i]?.isFetching ? "Đang tính…" : quotesKhach[i]?.error ? quotesKhach[i].error!.message : quotesKhach[i]?.data !== undefined ? tien(quotesKhach[i].data!) : "Chưa tính…"}</p>
           </li>)}</ul>
           <p className="xac-nhan-mon__total"><span>Tổng tạm tính</span><strong>{tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : "Đang tính…"}</strong></p>
         </div>

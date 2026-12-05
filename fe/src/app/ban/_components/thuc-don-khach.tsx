@@ -67,6 +67,13 @@ function chonNhan(portions: { mon: { option_groups: Nhom[] }; option_ids: number
     .flatMap((g) => g.options.filter((o) => p.option_ids.includes(o.menu_option_id)).map((o) => o.option_name))));
   return ten.size ? [...ten].join(", ") : "—";
 }
+// T-402: lựa chọn của cả dòng gộp theo nhóm như cột tóm tắt ("Nhân: Thịt · Lượng nhân: Vừa"), không lặp theo từng suất combo.
+export function luaChonDong(dong: DongSoan) {
+  const gop = new Map<string, Set<string>>();
+  for (const p of dong.combo ? dong.portions : [dong]) for (const g of nhanNhom(p.mon.option_groups))
+    for (const o of g.options) if (p.option_ids.includes(o.menu_option_id)) gop.set(g.option_group_name, (gop.get(g.option_group_name) ?? new Set()).add(o.option_name));
+  return [...gop].map(([nhom, ten]) => `${nhom}: ${[...ten].join(", ")}`).join(" · ");
+}
 // Canh bánh cuốn đi kèm bánh, nên nằm cuối danh sách món lẻ (chủ repo 2026-10-26, T-261).
 const cuoiDanhSach = (m: Mon) => m.item_name === "Canh bánh cuốn" ? 1 : 0;
 const timTen = (ten: string) => ten.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();

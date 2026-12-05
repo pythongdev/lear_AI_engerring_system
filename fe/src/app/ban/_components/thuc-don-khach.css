@@ -176,6 +176,8 @@
 .xac-nhan-mon__quantity { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; background: #fff0df; color: #b65312; font-size: 12px; font-weight: 800; }
 .dark .xac-nhan-mon__quantity { background: #4d2d1c; color: #ffad71; }
 .xac-nhan-mon__option { margin: 8px 0 0 34px; color: var(--confirm-muted); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.xac-nhan-mon__gia { margin: 6px 0 0 34px; color: #b65312; font-size: 12px; font-weight: 700; }
+.dark .xac-nhan-mon__gia { color: #ffad71; }
 .xac-nhan-mon__total { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 0; padding: 14px 0 0; border-top: 1px solid var(--confirm-line); background: transparent; color: var(--confirm-text); font-size: 13px; font-weight: 700; }
 .xac-nhan-mon__total strong { flex: 0 0 auto; color: #b65312; font-size: 19px; font-weight: 800; }
 .dark .xac-nhan-mon__total strong { color: #ffad71; }

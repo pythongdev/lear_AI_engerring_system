@@ -92,6 +92,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 
+- [ ] T-403 **Khách chưa đăng nhập bấm tab *Đơn đã đặt* bị chuyển sang đăng nhập, không xem được đơn vừa đặt** — L2 (cửa đọc mới không cần đăng nhập, hợp đồng, quyền riêng tư), chủ repo chọn 2026-12-04 *"Đơn đặt trên máy này"*; chờ NV-06 xong vì cùng sửa `docs/product/3-be/openapi.yaml` và `be/cmd/server/` · [chi tiết](#t-403)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
@@ -99,6 +100,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-402 **Hộp *Xác nhận đặt món* liệt kê từng suất con của combo (một combo ×4 ra hàng chục dòng lặp), khó đọc lại** — L1 (giao diện, không đổi dữ liệu gửi), chủ repo yêu cầu 2026-12-04 kèm ảnh; Claude làm ở repo chính · [chi tiết](#t-402); **xong 2026-12-04**: hộp xác nhận một dòng gộp + giá dòng, test T-402 xanh
 - [x] T-401 **Khách bấm Đặt món / Đặt đơn khi giỏ chưa có canh bánh cuốn thì không ai nhắc, dễ quên canh** — L1 (giao diện, không đổi luật *0 bát vẫn hợp lệ* của `master_plan/shop-facts.md` §4.5), chủ repo yêu cầu 2026-12-04; Claude làm ở repo chính · [chi tiết](#t-401); **xong 2026-12-04**: hộp nhắc canh ở QR và web, 3 test T-401 xanh
 - [x] T-400 **Ô số lượng trong *Tóm tắt đơn hàng* (`/ban/[ma]`, `/dat-mon`) chỉ gõ tay được, khách kiểm lại giỏ muốn bấm − / + để sửa nhanh** — L1 (giao diện, không đổi hợp đồng hay giá), chủ repo yêu cầu 2026-12-04 kèm ảnh; Claude làm ở repo chính · [chi tiết](#t-400); **xong 2026-12-04**: nút − / + mỗi dòng, test T-400 xanh
 - [x] T-404 **Cột *Thành phần* ở bảng `/chu-quan/combo` cao và rối: mỗi món kèm nhiều dòng phụ thu nhỏ** — L1 (giao diện, không đổi hợp đồng hay giá), chủ repo yêu cầu 2026-12-04 (*"cột Thành phần làm gọn lại"*); Claude làm ở repo chính · [chi tiết](#t-404); **xong 2026-12-04**: một dòng mỗi món, test combo xanh
@@ -762,6 +764,33 @@ Thực hiện: Claude, chưa duyệt độc lập.
 
 Acceptance: sổ có bảng đối chiếu mỗi khối bản mẫu → DB · API · FE → bước; mỗi bước có mức, ai, chờ gì, Acceptance; lời chủ
 repo có ngày và người ở owner; câu đã có lời dời xuống mục đã có lời giải; `./scripts/gate.sh` xanh.
+
+<a id="t-403"></a>
+### T-403 — Khách chưa đăng nhập xem được đơn đã đặt trên chính máy mình
+
+Chủ repo 2026-12-04 (ảnh thanh tab ở `/khach/dang-nhap`): *"không cần đăng nhập cũng có thể vào xem đơn đã đặt được"*. Hiện
+`/khach/don` đọc `GET /customer-accounts/current/orders`, 401 chuyển đăng nhập (`docs/product/4-fe/01-khung-fe.md` §2 dòng
+`/khach/don`). Claude hỏi cách nhận ra đơn của khách không tài khoản; chủ repo chọn cùng ngày **"Đơn đặt trên máy này"**: đặt
+xong trình duyệt giữ một mã bí mật của đơn, tab hiện các đơn đặt từ máy ấy; xoá dữ liệu trình duyệt hay đổi máy thì mất; người
+khác không xem được. Loại bỏ: tra theo số điện thoại (lộ đơn và địa chỉ người khác), chỉ mời đăng nhập.
+
+Chưa quyết, Claude thiết kế trước khi làm (ADR): mã bí mật sinh ở backend lúc tạo đơn web và chỉ lưu dạng băm; cửa đọc nhận
+danh sách mã, trả đúng hình đơn như lịch sử tài khoản; đơn QR tại bàn có vào không (liên quan **U-106**, đang mở); giữ mã bao
+lâu; khách đăng nhập sau có gộp đơn trên máy vào tài khoản không. Câu nào là luật quán thì hỏi, không tự chọn.
+
+Acceptance (nháp, chốt khi thiết kế): khách không đăng nhập đặt đơn web rồi mở `/khach/don` thấy đơn ấy; máy khác hay mã sai
+không thấy; khách đã đăng nhập giữ hành vi cũ; test hợp đồng và test màn; `./scripts/gate.sh` xanh.
+
+<a id="t-402"></a>
+### T-402 — Hộp xác nhận đặt món hiện lại đúng thông tin của Tóm tắt đơn hàng
+
+Chủ repo 2026-12-04 (ảnh hộp xác nhận `/ban/3`, *Đầy đủ trứng tái ×2* ra 8 dòng *Bánh cuốn · Nhân: Thịt · Lượng nhân: Vừa*):
+*"chỉ cần hiện lại thông tin trong phần Tóm tắt đơn hàng để khách xác nhận lại 1 lần nữa là dc"*. Claude đọc: mỗi dòng giỏ một
+thẻ như cũ (số thứ tự, tên, ×số lượng) và **một** dòng như các cột của tóm tắt — Nhân, Lượng nhân gộp như cột tóm tắt, nhóm
+khác của món lẻ (Rau của canh) giữ, và giá của dòng do backend tính; không liệt kê từng suất con. Thực hiện: Claude, chưa duyệt độc lập.
+
+Acceptance: combo nhiều suất hiện một dòng lựa chọn gộp, không lặp theo suất; mỗi dòng có giá backend của dòng; tổng giữ
+nguyên; test trong `fe/src/app/ban/khach-qr.test.tsx`; `./scripts/gate.sh` xanh.
 
 <a id="t-401"></a>
 ### T-401 — Nhắc chọn canh khi gửi đơn chưa có canh

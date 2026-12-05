@@ -108,6 +108,27 @@ it("T-400: nút − / + ở tóm tắt đổi số lượng dòng, báo giá đ�
   expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("1");
 });
 
+it("T-402: hộp xác nhận hiện mỗi dòng như tóm tắt — combo nhiều suất một dòng lựa chọn gộp và giá dòng, không lặp từng suất", async () => {
+  await mo(giaTheoDong);
+  click("Thêm combo Đầy đặn");
+  await screen.findByRole("region", { name: "Dòng 1" });
+  fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
+  fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
+  click("Thêm Bánh cuốn");
+  await waitFor(() => expect(cot(2, "Giá")).toBe("35.000đ"));
+  const nut = screen.getByRole("button", { name: "Đặt món" }) as HTMLButtonElement;
+  await waitFor(() => expect(nut.disabled).toBe(false));
+  const giaCombo = cot(1, "Giá");
+  fireEvent.click(nut);
+  const hop = screen.getByRole("dialog", { name: "Xác nhận đặt món" });
+  expect(within(hop).getByText("Đầy đặn")).toBeTruthy();
+  expect(within(hop).getByText("×3")).toBeTruthy();
+  expect(within(hop).getAllByText("Nhân: Thịt · Lượng nhân: Vừa")).toHaveLength(2);
+  expect(within(hop).queryByText(/Bánh cuốn · Nhân/)).toBeNull();
+  expect(within(hop).getByLabelText("Giá dòng 1").textContent).toBe(giaCombo);
+  expect(within(hop).getByLabelText("Giá dòng 2").textContent).toBe("35.000đ");
+});
+
 it("tìm tên không phân biệt hoa thường, dấu và đ; không khớp có câu báo", async () => {
   const b = await mo();
   const tim = screen.getByRole("searchbox", { name: "Tìm món nhanh" });
