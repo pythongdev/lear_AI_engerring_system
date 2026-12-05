@@ -293,3 +293,12 @@ kể cả đang đứng quầy, trả `owner_only`. Cửa đọc dùng `authz.Re
 | `GET /attendance-days` | `chu_quan` | NV-05; đọc khoảng ngày, gồm ô đã huỷ |
 | `chamcong/ghi` | `chu_quan` | NV-05; `POST /attendance-days`, người tick là người gọi |
 | `chamcong/huy` | `chu_quan` | NV-05; `POST /attendance-days/{attendance_day_id}/cancellation`, người huỷ là người gọi |
+
+NV-06 (2026-12-04, phiếu Claude; ADR-150 điểm 2 · 6 · 9): hồ sơ nhân viên và ngày bắt đầu chỉ chủ quán.
+Kiểm hình trước quyền và database; cửa đọc dùng `authz.Read` với `authz.NeedOwner`. `Person` và
+`GET /people` giữ nguyên lớp cũ.
+
+| Cửa | Lớp | Nguồn |
+|---|---|---|
+| `GET /staff-profiles` | `chu_quan` | NV-06; mọi người không phải chủ quán, kèm `start_date` |
+| `nhanvien/sua_ngay_bat_dau` | `chu_quan` | NV-06; `PUT /people/{person_id}/start-date`, có vết, lý do do backend đặt |

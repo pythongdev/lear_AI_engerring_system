@@ -1545,6 +1545,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc hồ sơ mọi người không phải chủ quán, kèm ngày bắt đầu làm.
+         * @description Lớp chu_quan (ADR-150 điểm 2, 6, 9; NV-06). Không phiên trả unauthenticated, người không phải
+         *     chủ quán trả owner_only. Xếp theo display_name rồi person_id. start_date null là chưa nhập,
+         *     không thay bằng ngày tạo. Person và GET /people giữ nguyên.
+         */
+        get: operations["listStaffProfiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/{person_id}/start-date": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Chủ quán sửa ngày bắt đầu làm của một người.
+         * @description Cửa nhanvien/sua_ngay_bat_dau, lớp chu_quan (ADR-150 điểm 2, 9; NV-06). Lỗi hình kiểm trước quyền
+         *     và database: person_id không phải số nguyên dương trả invalid_request field=person_id; start_date
+         *     bắt buộc có mặt, là chuỗi YYYY-MM-DD hoặc null (về chưa nhập), sai trả field=start_date.
+         *     Không phiên trả unauthenticated, người không phải chủ quán trả owner_only. Ngày sau hôm nay
+         *     theo giờ quán trả invalid_request field=start_date; người là chủ quán trả invalid_request
+         *     field=person_id; người không có trả 404 person_not_found. Mỗi lần sửa để lại một dòng vết
+         *     bản trước/sau với người sửa và lý do do backend đặt; trả hồ sơ đã đọc lại trong cùng giao dịch.
+         */
+        put: operations["updateStaffStartDate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/counter-duty/current": {
         parameters: {
             query?: never;
@@ -4015,6 +4063,26 @@ export interface components {
         };
         People: {
             people: components["schemas"]["Person"][];
+        };
+        StaffProfile: {
+            /** Format: int64 */
+            person_id: number;
+            display_name: string;
+            /**
+             * Format: date
+             * @description Ngày bắt đầu làm YYYY-MM-DD; null là chưa nhập.
+             */
+            start_date: string | null;
+        };
+        StaffProfiles: {
+            staff_profiles: components["schemas"]["StaffProfile"][];
+        };
+        UpdateStartDate: {
+            /**
+             * Format: date
+             * @description YYYY-MM-DD, không sau hôm nay theo giờ quán; null để xoá về chưa nhập.
+             */
+            start_date: string | null;
         };
         CurrentCounterDuty: {
             /** Format: int64 */
@@ -8124,6 +8192,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["People"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listStaffProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Danh sách hồ sơ; mảng rỗng nếu chưa có người làm. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffProfiles"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateStaffStartDate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStartDate"];
+            };
+        };
+        responses: {
+            /** @description Hồ sơ đã đọc lại. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffProfile"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */

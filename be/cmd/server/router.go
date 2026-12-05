@@ -31,6 +31,7 @@ import (
 	"banhcuon/be/internal/nguoi"
 	"banhcuon/be/internal/nguyenlieu"
 	"banhcuon/be/internal/nhandon"
+	"banhcuon/be/internal/nhanvien"
 	"banhcuon/be/internal/phien"
 	"banhcuon/be/internal/platform/realtime"
 	"banhcuon/be/internal/qr"
@@ -82,6 +83,7 @@ func routerWithRealtimeBoGioBan(pool *pgxpool.Pool, auth authz.Authenticator, b 
 	ban.Routes(r, ban.NewService(pool))
 	phien.Routes(r, phien.NewService(pool))
 	nguoi.Routes(r, nguoi.NewService(pool))
+	nhanvien.Routes(r, nhanvien.NewService(pool))
 	taikhoan.Routes(r, taikhoan.NewService(pool, taikhoan.SMTPFromEnv()))
 	khach.Routes(r, khachService)
 	yeuthich.Routes(r, yeuthich.NewService(pool))

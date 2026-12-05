@@ -35,6 +35,7 @@ import (
 	"banhcuon/be/internal/nguoi"
 	"banhcuon/be/internal/nguyenlieu"
 	"banhcuon/be/internal/nhandon"
+	"banhcuon/be/internal/nhanvien"
 	"banhcuon/be/internal/platform/realtime"
 	"banhcuon/be/internal/taikhoan"
 	"banhcuon/be/internal/testhelper"
@@ -658,6 +659,21 @@ var cacCaVet = []caVet{
 		return dichVet{"supply_item", id, c.chu, "reminder_ratio", float64(0.2), float64(0.3), func() {
 			status, body := c.goi(t, "PUT", fmt.Sprintf("/supply-items/%d/reminder-ratio", id), c.chu,
 				map[string]any{"reminder_ratio": "0.3", "reason": "đặt tỉ lệ kiểm vết"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	// Cửa sửa ngày bắt đầu (NV-06, Claude thêm: TestI018_TapCuaSuaKhopTapCa đòi). Lý do vết do backend đặt;
+	// người làm riêng để không đụng người của ca khác.
+	{"nhanvien/sua_ngay_bat_dau", func(t *testing.T, c canh) dichVet {
+		r := gin.New()
+		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+		nhanvien.Routes(r, nhanvien.NewService(c.pool))
+		srv := httptest.NewServer(r)
+		t.Cleanup(srv.Close)
+		c.srv = srv
+		id := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		return dichVet{"person", id, c.chu, "start_date", nil, "2025-10-24", func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/people/%d/start-date", id), c.chu, map[string]any{"start_date": "2025-10-24"})
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},

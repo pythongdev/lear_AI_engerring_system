@@ -3,6 +3,16 @@ sql:
   - engine: postgresql
     schema: ../db/migrations
     queries:
+      - internal/nhanvien/sql
+      - internal/nhanvien/sql/sua_ngay_bat_dau
+    gen:
+      go:
+        package: sqlcgen
+        out: internal/nhanvien/internal/sqlcgen
+        sql_package: pgx/v5
+  - engine: postgresql
+    schema: ../db/migrations
+    queries:
       - internal/menu/sql
       - internal/menu/sql/them_mon
       - internal/menu/sql/doi_ten
