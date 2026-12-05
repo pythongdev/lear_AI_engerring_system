@@ -1,0 +1,37 @@
+/* T-405: một nguồn token cho toàn bộ prototype. Giá trị gốc từ style.md §2;
+   --primary, --primary-hover, --on-primary, --accent-text, --danger tối và các màu trạng thái
+   là ĐỀ XUẤT MỚI (đo tương phản ở he-thong-thiet-ke.html §1). */
+:root, .theme-light {
+  color-scheme: light;
+  --bg: #FFFFFF; --card: #F3F4F6; --line: #E5E7EB;
+  --muted: #6B7280; --accent: #EA6A0C; --field: #E5E7EB;
+  --text: #111827; --page: #F3F4F6; --notch: #E5E7EB;
+  --banner: #FDE8D4; --banner-ink: #C2702F; --badge: #FDECDC;
+  --on-accent: #FFFFFF;
+  --primary: #C2410C; --primary-hover: #9A3412; --on-primary: #FFFFFF;
+  --accent-text: #9A3412;
+  --danger: #B42318; --on-danger: #FFFFFF;
+  --success: #027A48; --on-success: #FFFFFF;
+  --warning: #B54708; --on-warning: #FFFFFF;
+  --info: #175CD3; --on-info: #FFFFFF;
+  --focus: #EA6A0C;
+  --shadow: #11182720;
+  --overlay: #000000BB;
+}
+:root[data-theme="dark"], .theme-dark {
+  color-scheme: dark;
+  --bg: #000000; --card: #1F2937; --line: #2D3748;
+  --muted: #9CA3AF; --accent: #FF7A1A; --field: #374151;
+  --text: #F9FAFB; --page: #0A0A0A; --notch: #0F172A;
+  --banner: #3A2310; --banner-ink: #7C4A23; --badge: #3A2A18;
+  --on-accent: #111827;
+  --primary: #FF7A1A; --primary-hover: #FF944A; --on-primary: #111827;
+  --accent-text: #FF7A1A;
+  --danger: #F97066; --on-danger: #111827;
+  --success: #6CE9A6; --on-success: #111827;
+  --warning: #FDB022; --on-warning: #111827;
+  --info: #84CAFF; --on-info: #111827;
+  --focus: #FF7A1A;
+  --shadow: #00000066;
+  --overlay: #000000BB;
+}
