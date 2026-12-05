@@ -322,13 +322,22 @@ func (s *Service) history(ctx context.Context, token string, before int64, limit
 			out.Next = &id
 		}
 		for _, row := range rows {
-			d, e := don.DocDaTao(ctx, tx, row.SubmissionCode)
+			d, e := readOrder(ctx, tx, row.SubmissionCode, row.CreatedAt.Time)
 			if e != nil {
 				return e
 			}
-			out.Orders = append(out.Orders, Order{d.SalesOrderID, row.CreatedAt.Time, d.ChannelCode, d.Status, d.TotalVnd, d.Lines})
+			out.Orders = append(out.Orders, d)
 		}
 		return nil
 	})
 	return out, e
+}
+
+// Hai cửa lịch sử dùng cùng ảnh chụp dòng và tổng; không đưa liên hệ hay mã gửi lên dây.
+func readOrder(ctx context.Context, tx pgx.Tx, code string, createdAt time.Time) (Order, error) {
+	d, err := don.DocDaTao(ctx, tx, code)
+	if err != nil {
+		return Order{}, err
+	}
+	return Order{d.SalesOrderID, createdAt, d.ChannelCode, d.Status, d.TotalVnd, d.Lines}, nil
 }

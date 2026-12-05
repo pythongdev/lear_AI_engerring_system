@@ -1926,3 +1926,19 @@ một phía ⇒ bị bắt lúc kiểm ràng buộc, đổi cả hai trong một
 từ chối, con số và khoản chi cũ không đổi; mở lại ⇒ ghi được và còn vết.
 
 *Viết ở KC-02, 2026-11-22, Claude Code — từ lời chủ repo ở §8.10 và ADR-147.*
+### I-047 — Đơn web chỉ đọc được qua cửa tra bằng đúng `submission_code` của nó; không mã nào mở đơn ngoài kênh delivery · pickup, và thân trả không mang liên hệ hay mã
+
+**Invariant:**
+Thiết kế **ADR-151** (T-403, Claude Code, 2026-12-05; lời nền của chủ repo 2026-12-04). `POST /online-orders/lookup` trả một
+đơn **khi và chỉ khi** `submission_code` của đơn nằm trong thân và kênh của đơn là `delivery` hoặc `pickup`. Cửa không đọc phiên:
+cookie của khách nào cũng không thêm hay bớt đơn nào. Thân trả không chứa `submission_code`, số điện thoại, địa chỉ giao hay
+tài khoản khách. Mã không khớp không làm đổi mã trạng thái.
+
+**Verification:**
+Tầng 3 — `be/cmd/server/i047_don_tren_may_test.go` (`TestI047_*`), viết trước code: hai đơn web ẩn danh đọc lại đúng hai đơn,
+mới nhất trước, mã lạ bị bỏ; mã của đơn QR và đơn điện thoại không mở đơn; cookie khách khác không đổi kết quả; thân sai hình
+⇒ 400 `invalid_request` `field = submission_codes`. Không có dữ liệu để đối chiếu ở tầng 2 — cửa chỉ đọc
+(`docs/product/2-db/09-doi-chieu-bat-bien.md` §2.1).
+
+*Viết ở T-403, 2026-12-05, Claude Code.*
+

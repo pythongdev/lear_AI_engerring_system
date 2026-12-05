@@ -1,14 +1,50 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { useState } from "react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { DongMonDaGhi } from "@/components/shared/dong-mon-da-ghi";
 import { Button } from "@/components/ui/button";
 import { call, type ApiFailure } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
 import { useApi } from "@/lib/api/provider";
-import { hetPhien, useChuyenDangNhap } from "@/lib/khach/session";
+import { maTrenMay } from "@/lib/khach/don-tren-may";
+import { hetPhien } from "@/lib/khach/session";
 import { KhungKhach, LoiDocKhach } from "./khung";
 
 const trangThai: Record<string, string> = { pending_confirmation: "Chờ xác nhận", confirmed: "Đã xác nhận", rejected: "Đã từ chối", cancelled: "Đã huỷ", completed: "Hoàn tất", in_progress: "Đang làm", delivered: "Đã giao" };
+type Don = components["schemas"]["CustomerOrder"];
+
+function KhoiDon({ d }: { d: Don }) {
+  return <section aria-label={`Đơn ${d.sales_order_id}`} className="space-y-2 border-b pb-4">
+    <h2 className="font-semibold">Đơn {d.sales_order_id}</h2>
+    <p><time dateTime={d.created_at}>{new Date(d.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></p>
+    <p>{d.channel_code === "delivery" ? "Giao tận nơi" : d.channel_code === "pickup" ? "Đến lấy" : d.channel_code} · {trangThai[d.status] ?? d.status}</p>
+    <DongMonDaGhi lines={d.lines} total={d.total_vnd} />
+  </section>;
+}
+
+// T-403 (ADR-151 điểm 5): không phiên khách thì đọc đơn web đặt trên máy này bằng mã máy giữ, không chuyển đăng nhập.
+function DonTrenMay() {
+  const api = useApi();
+  const [ma] = useState(maTrenMay);
+  const don = useQuery({ queryKey: ["online-orders", "lookup", ma], enabled: ma.length > 0, retry: false,
+    queryFn: async () => {
+      const r = await call(api.POST("/online-orders/lookup", { body: { submission_codes: ma } }));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    } });
+  const error = don.error as ApiFailure | null;
+  const ds = don.data?.orders ?? [];
+  return <>
+    <p>Đây là các đơn đặt trên máy này. <Link href="/khach/dang-nhap" className="underline">Đăng nhập</Link> để xem đơn của tài khoản.</p>
+    {ma.length > 0 && don.isPending && <p role="status">Đang tải đơn…</p>}
+    {error && <LoiDocKhach error={error} docLai={() => void don.refetch()} readAt={don.dataUpdatedAt || undefined} />}
+    {(ma.length === 0 || (don.isSuccess && ds.length === 0)) && <p>Chưa có đơn nào đặt trên máy này.</p>}
+    {ds.map((d) => <KhoiDon key={d.sales_order_id} d={d} />)}
+  </>;
+}
+
 export function DonKhach() {
   const api = useApi();
   const don = useInfiniteQuery({ queryKey: ["customer-accounts", "current", "orders"], initialPageParam: undefined as number | undefined,
@@ -19,18 +55,13 @@ export function DonKhach() {
     }, getNextPageParam: (p) => p.next_before_id ?? undefined, retry: false,
   });
   const error = don.error as ApiFailure | null;
-  useChuyenDangNhap(hetPhien(error));
   return <KhungKhach title="Đơn đã đặt">
     {don.isPending && <p role="status">Đang tải đơn…</p>}
+    {hetPhien(error) && <DonTrenMay />}
     {error && !hetPhien(error) && <LoiDocKhach error={error} docLai={() => void don.refetch()} readAt={don.dataUpdatedAt} />}
     {!hetPhien(error) && don.data && <>
       {don.data.pages[0].orders.length === 0 && <p>Bạn chưa có đơn nào gắn với tài khoản này.</p>}
-      {don.data.pages.flatMap((p) => p.orders).map((d) => <section key={d.sales_order_id} aria-label={`Đơn ${d.sales_order_id}`} className="space-y-2 border-b pb-4">
-        <h2 className="font-semibold">Đơn {d.sales_order_id}</h2>
-        <p><time dateTime={d.created_at}>{new Date(d.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></p>
-        <p>{d.channel_code === "delivery" ? "Giao tận nơi" : d.channel_code === "pickup" ? "Đến lấy" : d.channel_code} · {trangThai[d.status] ?? d.status}</p>
-        <DongMonDaGhi lines={d.lines} total={d.total_vnd} />
-      </section>)}
+      {don.data.pages.flatMap((p) => p.orders).map((d) => <KhoiDon key={d.sales_order_id} d={d} />)}
       {don.hasNextPage && <Button disabled={don.isFetching} onClick={() => void don.fetchNextPage()}>{don.isFetchingNextPage ? "Đang tải…" : "Xem thêm"}</Button>}
     </>}
   </KhungKhach>;

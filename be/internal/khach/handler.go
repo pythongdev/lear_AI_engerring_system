@@ -3,6 +3,7 @@ package khach
 import (
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/authz"
+	"encoding/json"
 	"github.com/gin-gonic/gin"
 	"net/http"
 	"strconv"
@@ -24,7 +25,26 @@ func Routes(r *gin.Engine, s *Service) {
 	r.POST("/customer-password-resets", h.reset)
 }
 
+// LookupRoute đăng ký trước middleware danh tính: cửa công khai này không đọc phiên nào (ADR-151).
+func LookupRoute(r *gin.Engine, s *Service) {
+	r.POST("/online-orders/lookup", handler{s}.lookup)
+}
+
 type handler struct{ s *Service }
+
+func (h handler) lookup(c *gin.Context) {
+	var raw map[string]json.RawMessage
+	if !apierr.ReadJSON(c.Writer, c.Request, &raw) {
+		return
+	}
+	codes, err := lookupCodes(raw["submission_codes"])
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	out, err := h.s.lookup(c.Request.Context(), codes)
+	result(c, 200, out, err)
+}
 
 func result(c *gin.Context, status int, out any, e error) {
 	if e != nil {

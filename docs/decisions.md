@@ -9168,3 +9168,49 @@ Huỷ một ô công không có ⇒ `attendance_day_not_found` (404), cùng khu�
 ở *Consequences*. Người được tick là chủ quán ⇒ `invalid_request`, `field = worker_person_id`. Đọc xếp theo `work_date` rồi id,
 gồm cả ô đã huỷ (FE cần dấu huỷ để hiện). Tick cho `work_date` sau hôm nay của quán **chưa quyết** — cửa để database xét như
 hiện có, test không chạm.
+
+---
+
+## ADR-151 — Khách chưa đăng nhập đọc lại đơn web đặt trên chính máy mình bằng `submission_code` máy đã sinh, qua một cửa tra công khai chỉ mở kênh delivery · pickup
+
+**Status:** **Đã chốt** 2026-12-05 — Claude Code thiết kế ở `T-403` (mức **L2**). Lời nền: chủ repo 2026-12-04, sau ảnh thanh tab
+ở `/khach/dang-nhap`, *"không cần đăng nhập cũng có thể vào xem đơn đã đặt được"*; hỏi lại cách nhận ra đơn, chủ repo chọn
+**"Đơn đặt trên máy này"** (trình duyệt giữ một mã bí mật của đơn; đổi máy hay xoá dữ liệu trình duyệt thì mất; người khác không
+xem được), bác tra theo số điện thoại và chỉ mời đăng nhập. Mọi điểm dưới là thiết kế của Claude, chưa phải lời chủ quán.
+
+**Context:** `/khach/don` đọc `GET /customer-accounts/current/orders` (ADR-131), không phiên ⇒ 401 ⇒ chuyển đăng nhập. Đơn web
+ẩn danh vẫn được tạo (`POST /online-orders`, cookie thiếu thì `customer_account_id` rỗng — I-035). Mỗi đơn web đã mang
+`sales_order.submission_code`: UUID chữ thường do máy khách sinh (`crypto.randomUUID()`), backend kiểm đúng dạng, giữ duy nhất
+(`sales_order_submission_code_key`), **không cửa nào trả ra**, và gửi lại cùng mã đã trả lại đơn cũ — tức mã đã là chìa khoá của
+riêng máy gửi. Kênh `delivery` · `pickup` chỉ cửa đơn web tạo (`handler.go` `docNgoaiBan`; migration chỉ cho đơn hai kênh ấy
+gắn tài khoản khách).
+
+**Decision:**
+
+1. **Mã đọc là chính `submission_code`.** Không cột, không migration, không mã thứ hai. Máy khách đã giữ mã từ lúc gửi.
+2. **Cửa `POST /online-orders/lookup`**, `security: []`, lớp công khai. Thân `{ submission_codes: [UUID…] }`, 1…50 phần tử, mỗi
+   phần tử đúng dạng `submissionPattern` của cửa tạo đơn; sai ⇒ 400 `invalid_request`, `field = submission_codes`. POST để mã
+   không nằm trên URL hay log truy cập. Cửa **không đọc** cookie khách hay phiên người làm.
+3. **Chỉ trả đơn kênh `delivery` · `pickup`** có `submission_code` nằm trong danh sách; đơn QR, quầy, điện thoại không bao giờ ra,
+   dù mã khớp. Mã không khớp bị bỏ qua lặng lẽ — 200 với danh sách ngắn hơn, không phân biệt *không có* với *không được xem*.
+4. **Hình trả** `{ orders: [...] }`, mỗi phần tử **đúng hình** một đơn của `CustomerOrders` (sales_order_id, created_at,
+   channel_code, status, total_vnd, lines) — tách thành schema có tên dùng chung, không nhân bản. **Không** mang
+   `submission_code`, số điện thoại, địa chỉ hay tài khoản. Xếp `sales_order_id` giảm dần. Tiền là số backend đã ghi.
+5. **FE giữ tối đa 50 mã** trong `localStorage` của máy, mới nhất trước, chỉ ghi sau khi `POST /online-orders` trả 201 hoặc
+   200; mã cũ hơn rơi khỏi danh sách. `/khach/don`: có phiên ⇒ như cũ (đơn của tài khoản); 401 ⇒ **không** chuyển đăng nhập
+   nữa mà đọc cửa tra bằng mã trên máy, kèm câu mời đăng nhập để xem đơn của tài khoản; không có mã ⇒ trạng thái rỗng. Cửa
+   tra lỗi giữ bản cũ kèm mốc và Đọc lại như mọi màn khách.
+6. **Không làm ở đây:** lượt gọi QR (U-106 đang mở; trang Theo dõi món đã có — ADR-148), gộp đơn trên máy vào tài khoản khi
+   đăng nhập, xoá mã khi đăng xuất. Ba điều này cần lời chủ repo trước khi làm.
+
+**Rejected alternatives:**
+- *Mã đọc riêng sinh ở backend, lưu băm* — an toàn ngang (UUID 122 bit ngẫu nhiên, không lộ), thêm migration, cột và một mã nữa
+  phải giữ trên máy; không được gì thêm.
+- *Tra theo số điện thoại* — chủ repo bác: ai biết số là đọc được đơn và địa chỉ người khác.
+- *`GET` với mã trên query* — mã lọt vào log truy cập và lịch sử trình duyệt.
+
+**Consequences:** Ai cầm được mã của một đơn web đọc được món, trạng thái và tổng của đơn ấy (không liên hệ) — đúng bằng người
+đã gửi đơn. Bất biến **I-047** giữ điều này ở tầng 3.
+
+**Applies to:** `T-403` · ADR-131 · ADR-148 · I-035 · I-047 · U-106 · `docs/product/3-be/openapi.yaml` · `docs/product/3-be/02-vai-va-quyen.md` ·
+`docs/product/4-fe/01-khung-fe.md` §2 dòng `/khach/don`

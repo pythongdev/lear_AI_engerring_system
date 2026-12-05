@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 
-- [ ] T-403 **Khách chưa đăng nhập bấm tab *Đơn đã đặt* bị chuyển sang đăng nhập, không xem được đơn vừa đặt** — L2 (cửa đọc mới không cần đăng nhập, hợp đồng, quyền riêng tư), chủ repo chọn 2026-12-04 *"Đơn đặt trên máy này"*; chờ NV-06 xong vì cùng sửa `docs/product/3-be/openapi.yaml` và `be/cmd/server/` · [chi tiết](#t-403)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
@@ -100,6 +99,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 
+- [x] T-403 **Khách chưa đăng nhập bấm tab *Đơn đã đặt* bị chuyển sang đăng nhập, không xem được đơn vừa đặt** — L2 (cửa đọc mới không cần đăng nhập, hợp đồng, quyền riêng tư), chủ repo chọn 2026-12-04 *"Đơn đặt trên máy này"*; chủ repo 2026-12-05 *"tiếp tục yêu cầu codex làm bạn kiểm tra"*; Claude thiết kế ADR-151 · I-047, Codex thi công ở `../lean_wt/T-403` · [chi tiết](#t-403); **xong 2026-12-05**: cửa tra + đơn trên máy, `TestI047_*` xanh trên PostgreSQL thật
 - [x] T-402 **Hộp *Xác nhận đặt món* liệt kê từng suất con của combo (một combo ×4 ra hàng chục dòng lặp), khó đọc lại** — L1 (giao diện, không đổi dữ liệu gửi), chủ repo yêu cầu 2026-12-04 kèm ảnh; Claude làm ở repo chính · [chi tiết](#t-402); **xong 2026-12-04**: hộp xác nhận một dòng gộp + giá dòng, test T-402 xanh
 - [x] T-401 **Khách bấm Đặt món / Đặt đơn khi giỏ chưa có canh bánh cuốn thì không ai nhắc, dễ quên canh** — L1 (giao diện, không đổi luật *0 bát vẫn hợp lệ* của `master_plan/shop-facts.md` §4.5), chủ repo yêu cầu 2026-12-04; Claude làm ở repo chính · [chi tiết](#t-401); **xong 2026-12-04**: hộp nhắc canh ở QR và web, 3 test T-401 xanh
 - [x] T-400 **Ô số lượng trong *Tóm tắt đơn hàng* (`/ban/[ma]`, `/dat-mon`) chỉ gõ tay được, khách kiểm lại giỏ muốn bấm − / + để sửa nhanh** — L1 (giao diện, không đổi hợp đồng hay giá), chủ repo yêu cầu 2026-12-04 kèm ảnh; Claude làm ở repo chính · [chi tiết](#t-400); **xong 2026-12-04**: nút − / + mỗi dòng, test T-400 xanh
@@ -774,12 +774,28 @@ Chủ repo 2026-12-04 (ảnh thanh tab ở `/khach/dang-nhap`): *"không cần �
 xong trình duyệt giữ một mã bí mật của đơn, tab hiện các đơn đặt từ máy ấy; xoá dữ liệu trình duyệt hay đổi máy thì mất; người
 khác không xem được. Loại bỏ: tra theo số điện thoại (lộ đơn và địa chỉ người khác), chỉ mời đăng nhập.
 
-Chưa quyết, Claude thiết kế trước khi làm (ADR): mã bí mật sinh ở backend lúc tạo đơn web và chỉ lưu dạng băm; cửa đọc nhận
-danh sách mã, trả đúng hình đơn như lịch sử tài khoản; đơn QR tại bàn có vào không (liên quan **U-106**, đang mở); giữ mã bao
-lâu; khách đăng nhập sau có gộp đơn trên máy vào tài khoản không. Câu nào là luật quán thì hỏi, không tự chọn.
+**Thiết kế 2026-12-05 (Claude Code):** ADR-151 · I-047 — mã đọc là chính `submission_code` máy khách đã sinh (UUID, duy nhất,
+không cửa nào trả ra), không migration; cửa công khai `POST /online-orders/lookup` nhận 1…50 mã, chỉ trả đơn kênh `delivery` ·
+`pickup`, đúng hình một đơn của `CustomerOrders`, không liên hệ hay mã; FE giữ tối đa 50 mã trong `localStorage`, ghi sau 201/200;
+`/khach/don` có phiên như cũ, 401 thì đọc đơn trên máy kèm lời mời đăng nhập. Ngoài phạm vi (cần lời chủ repo): lượt gọi QR
+(**U-106**), gộp đơn trên máy vào tài khoản, xoá mã khi đăng xuất.
 
-Acceptance (nháp, chốt khi thiết kế): khách không đăng nhập đặt đơn web rồi mở `/khach/don` thấy đơn ấy; máy khác hay mã sai
-không thấy; khách đã đăng nhập giữ hành vi cũ; test hợp đồng và test màn; `./scripts/gate.sh` xanh.
+Acceptance: `TestI047_*` (Claude viết trước, `be/cmd/server/i047_don_tren_may_test.go`) xanh mà không sửa điều kiện kiểm;
+hợp đồng có cửa mới, schema đơn dùng chung, bản tăng, dòng ma trận quyền lớp công khai; FE ghi mã sau đặt đơn web thành công,
+giữ ≤ 50 mới nhất trước; `/khach/don` không phiên hiện đơn trên máy (không chuyển đăng nhập), rỗng thì câu báo, lỗi thì bản
+cũ + Đọc lại; có phiên giữ hành vi cũ; test FE cho ba trạng thái và cho việc ghi mã; `docs/product/4-fe/01-khung-fe.md` §2
+dòng `/khach/don` sửa theo; `./scripts/gate.sh` xanh (Claude chạy `be-check` · `db-check`).
+
+**Bàn giao 2026-12-05:** thực hiện **Codex** rồi **Claude** (`codex exec -m gpt-6-astra`, phiên `01a24358-ec25-79e0-9d9f-acd160e332de`,
+worktree `../lean_wt/T-403`, nhánh `codex/T-403` từ `96f7685`); Codex làm phần backend và hợp đồng rồi **hết hạn mức trước khi viết báo
+cáo**, chủ repo chọn *"Claude tự làm nốt"* — Claude duyệt diff backend, chuyển handler của cửa tra vào `handler.go` (Gate 1h: chỉ
+`handler.go` import Gin), làm toàn bộ FE, gộp ba bên vào clone chính (hợp đồng lên **0.91.0** sau 0.90.0 của lane NV; dòng `I-047`
+theo khuôn *hành vi — tầng 3* của clone chính). Chưa duyệt độc lập. File: `be/internal/khach/` (`lookup.go`, `handler.go`,
+`service.go`, `sql/don_tren_may.sql`, sqlcgen), `be/cmd/server/router.go`, `be/cmd/server/i047_don_tren_may_test.go` (Claude viết
+trước, không sửa), `openapi.yaml` (schema `CustomerOrder` dùng chung, `OnlineOrderLookup*`), `02-vai-va-quyen.md`, `schema.ts`,
+`fe/src/lib/khach/don-tren-may.ts` + test, `phieu-khach.tsx`, `don.tsx`, test `khach` · `dat-mon` · `khach-qr`, `01-khung-fe.md`,
+ADR-151, I-047, `09-doi-chieu-bat-bien.md`. Kiểm: gate trong worktree — `TestI047_*` bốn ca PASS trên PostgreSQL thật, mọi gói
+backend đạt; đỏ còn lại có sẵn ở `HEAD` (đường dẫn TQ, lỗi kiểu `khoi-*-ky.tsx` do T-397 commit trước module của TQ).
 
 <a id="t-402"></a>
 ### T-402 — Hộp xác nhận đặt món hiện lại đúng thông tin của Tóm tắt đơn hàng

@@ -103,8 +103,39 @@ describe("T-265 tài khoản khách", () => {
     expect(calls[1].query.get("before_id")).toBe("9"); expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();
     expect(screen.getAllByRole("region").map((n) => n.getAttribute("aria-label"))).toEqual(["Đơn 9", "Đơn 8"]);
   });
-  it("lịch sử khi 401 chuyển đăng nhập", async () => {
-    mo(<DonKhach />, () => unauthorized); await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
+  describe("T-403 đơn trên máy khi chưa đăng nhập (ADR-151)", () => {
+    const MA1 = "11111111-1111-4111-8111-111111111111", MA2 = "22222222-2222-4222-8222-222222222222";
+    const donMay = { sales_order_id: 7, created_at: "2026-12-05T01:00:00Z", channel_code: "pickup", status: "pending_confirmation", total_vnd: 41000,
+      lines: [{ item_name: "Bánh cuốn", quantity: 1, unit_price_vnd: 41000, line_total_vnd: 41000, options: [], components: [] }] };
+    beforeEach(() => window.localStorage.clear());
+    it("401 có mã trên máy: tra bằng mã, hiện đơn, không chuyển đăng nhập", async () => {
+      window.localStorage.setItem("don-tren-may", JSON.stringify([MA2, MA1]));
+      const calls = mo(<DonKhach />, (g) => g.path === "/online-orders/lookup" ? { status: 200, body: { orders: [donMay] } } : unauthorized);
+      expect(await screen.findByRole("region", { name: "Đơn 7" })).toBeTruthy();
+      expect(screen.getByText(/Đến lấy · Chờ xác nhận/)).toBeTruthy();
+      expect(screen.getByText(/Đây là các đơn đặt trên máy này/)).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
+      const tra = calls.filter((g) => g.path === "/online-orders/lookup");
+      expect(tra).toHaveLength(1);
+      expect(tra[0]).toMatchObject({ method: "POST", body: { submission_codes: [MA2, MA1] } });
+      expect(replace).not.toHaveBeenCalled();
+      expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();
+    });
+    it("401 không mã: câu báo rỗng, không gọi cửa tra, không chuyển đăng nhập", async () => {
+      const calls = mo(<DonKhach />, () => unauthorized);
+      expect(await screen.findByText("Chưa có đơn nào đặt trên máy này.")).toBeTruthy();
+      expect(calls.some((g) => g.path === "/online-orders/lookup")).toBe(false);
+      expect(replace).not.toHaveBeenCalled();
+    });
+    it("cửa tra lỗi: báo lỗi kèm Đọc lại, Đọc lại gọi tra lần nữa", async () => {
+      window.localStorage.setItem("don-tren-may", JSON.stringify([MA1]));
+      let lan = 0;
+      const calls = mo(<DonKhach />, (g) => g.path !== "/online-orders/lookup" ? unauthorized
+        : ++lan === 1 ? { status: 500, body: { code: "internal" } } : { status: 200, body: { orders: [donMay] } });
+      fireEvent.click(await screen.findByRole("button", { name: "Đọc lại" }));
+      expect(await screen.findByRole("region", { name: "Đơn 7" })).toBeTruthy();
+      expect(calls.filter((g) => g.path === "/online-orders/lookup")).toHaveLength(2);
+    });
   });
   it("quên mật khẩu báo rõ tài khoản chỉ có số; luôn cùng câu sau gửi", async () => {
     const calls = mo(<QuenMatKhauKhach />, () => ({ status: 202, body: { status: "ok" } }));

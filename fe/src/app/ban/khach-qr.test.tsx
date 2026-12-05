@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
+import { maTrenMay } from "@/lib/khach/don-tren-may";
 
 import BanPage from "./[ma]/page";
 import { CAU_MAT_KET_NOI, CAU_TAM_DUNG, QR_BAN_3, UUID, baoGia, clientBackend, coGia, guiDi, menuMau, serverBackend, sx, tinhThuDi,
@@ -88,6 +89,8 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
     expect(guiDi(goi)).toHaveLength(0);
     xacNhanDatMon();
     await waitFor(() => expect(guiDi(goi)).toHaveLength(1));
+    expect(await screen.findByText(/Đã gửi lượt gọi/)).toBeTruthy();
+    expect(maTrenMay()).toEqual([]);
   });
 
   it("tổng là total_vnd của POST /price-quotes cho cả giỏ; thân tính thử không giá, không mang về; đổi giỏ thì tính lại", async () => {

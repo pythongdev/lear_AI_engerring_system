@@ -1938,6 +1938,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/online-orders/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Theo ADR-151 (2026-12-05, phiếu Claude, T-403), chỉ đọc đơn delivery · pickup bằng submission_code máy giữ; không đọc cookie hay phiên, không ghi hay tạo vết. Mã trùng được phép; mã không khớp bị bỏ qua. Sai submission_codes trả invalid_request với field submission_codes trước database. */
+        post: operations["lookupOnlineOrders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/preorder-releases": {
         parameters: {
             query?: never;
@@ -2958,17 +2975,24 @@ export interface components {
              * @description ID đơn cuối trang nếu còn đơn cũ hơn; null khi hết.
              */
             next_before_id: number | null;
-            orders: {
-                /** Format: int64 */
-                sales_order_id: number;
-                /** Format: date-time */
-                created_at: string;
-                channel_code: string;
-                status: string;
-                /** Format: int64 */
-                total_vnd: number;
-                lines: components["schemas"]["PriceLine"][];
-            }[];
+            orders: components["schemas"]["CustomerOrder"][];
+        };
+        CustomerOrder: {
+            /** Format: int64 */
+            sales_order_id: number;
+            /** Format: date-time */
+            created_at: string;
+            channel_code: string;
+            status: string;
+            /** Format: int64 */
+            total_vnd: number;
+            lines: components["schemas"]["PriceLine"][];
+        };
+        OnlineOrderLookupRequest: {
+            submission_codes: string[];
+        };
+        OnlineOrderLookupResponse: {
+            orders: components["schemas"]["CustomerOrder"][];
         };
         SaleDaySummary: {
             revenue: components["schemas"]["SummaryRevenue"];
@@ -9477,6 +9501,39 @@ export interface operations {
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    lookupOnlineOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnlineOrderLookupRequest"];
+            };
+        };
+        responses: {
+            /** @description Đơn khớp mã theo sales_order_id giảm dần, không liên hệ hay mã gửi; không khớp trả orders rỗng. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineOrderLookupResponse"];
+                };
+            };
+            /** @description Lỗi theo ErrorCode và x-http-status. */
             default: {
                 headers: {
                     [name: string]: unknown;

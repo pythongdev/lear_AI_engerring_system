@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.83.0
+  version: 0.84.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3991,6 +3991,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /online-orders/lookup:
+    post:
+      operationId: lookupOnlineOrders
+      tags: [khach]
+      security: []
+      description: Theo ADR-151 (2026-12-05, phiếu Claude, T-403), chỉ đọc đơn delivery · pickup bằng submission_code máy giữ; không đọc cookie hay phiên, không ghi hay tạo vết. Mã trùng được phép; mã không khớp bị bỏ qua. Sai submission_codes trả invalid_request với field submission_codes trước database.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnlineOrderLookupRequest'
+      responses:
+        '200':
+          description: Đơn khớp mã theo sales_order_id giảm dần, không liên hệ hay mã gửi; không khớp trả orders rỗng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineOrderLookupResponse'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /preorder-releases:
     post:
       operationId: releasePreorders
@@ -5734,26 +5759,49 @@ components:
         orders:
           type: array
           items:
-            type: object
-            required: [sales_order_id, created_at, channel_code, status, total_vnd, lines]
-            properties:
-              sales_order_id:
-                type: integer
-                format: int64
-              created_at:
-                type: string
-                format: date-time
-              channel_code:
-                type: string
-              status:
-                type: string
-              total_vnd:
-                type: integer
-                format: int64
-              lines:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PriceLine'
+            $ref: '#/components/schemas/CustomerOrder'
+    CustomerOrder:
+      type: object
+      additionalProperties: false
+      required: [sales_order_id, created_at, channel_code, status, total_vnd, lines]
+      properties:
+        sales_order_id:
+          type: integer
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+        channel_code:
+          type: string
+        status:
+          type: string
+        total_vnd:
+          type: integer
+          format: int64
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceLine'
+    OnlineOrderLookupRequest:
+      type: object
+      required: [submission_codes]
+      properties:
+        submission_codes:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: string
+            pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    OnlineOrderLookupResponse:
+      type: object
+      additionalProperties: false
+      required: [orders]
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerOrder'
     SaleDaySummary:
       type: object
       additionalProperties: false

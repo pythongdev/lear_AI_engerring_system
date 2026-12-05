@@ -263,6 +263,10 @@ P3A-08 (2026-10-15, phiếu Claude): `GET /supply-stock` chỉ lớp `chu_quan`;
 
 Hai cửa đọc `GET /customer-sessions/current` và `GET /customer-accounts/current/orders` thuộc lớp `khach`, chỉ đọc phiên khách.
 
+| Cửa | Lớp | Nguồn |
+|---|---|---|
+| `POST /online-orders/lookup` | `cong_khai` | ADR-151; 2026-12-05, theo phiếu Claude, T-403; chỉ đọc đơn delivery · pickup theo mã gửi, không đọc cookie hay phiên, không ghi hay tạo vết |
+
 CHAT-31 (2026-11-04, phiếu Claude): `GET /leave-notices/mine` thuộc lớp `nguoi_quan`,
 chỉ người của phiên, kể cả đã huỷ; không nhận định danh người từ tham số.
 `GET /leave-notices` thuộc lớp `chu_quan`, đọc mọi báo nghỉ trong khoảng ngày, kể cả đã huỷ.

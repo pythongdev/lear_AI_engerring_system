@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 
+import { maTrenMay } from "@/lib/khach/don-tren-may";
 import { CAU_MAT_KET_NOI, CAU_TAM_DUNG, UUID, clientBackend, coGia, guiDi, menuMau, serverBackend, type Ghi, type TraLoi } from "../ban/mau-khach";
 import DatMonPage from "./page";
 
@@ -21,6 +22,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   useNhapKhach.getState().xoaHet();
+  window.localStorage.clear();
 });
 
 async function mo(gui?: Ghi) {
@@ -66,6 +68,7 @@ describe("đơn web — thông tin và gửi", () => {
     const [g] = guiDi(goi);
     expect(g.path).toBe("/online-orders");
     expect(g.body?.submission_code).toMatch(UUID);
+    expect(maTrenMay()).toEqual([g.body?.submission_code]);
     expect(g.body).toMatchObject({ channel_code: "delivery", customer_phone: "0907777777", delivery_address: "5 Lò Sũ", customer_name: "Anh Nam",
       lines: [{ menu_item_id: 2, quantity: 1, option_ids: [] }] });
     expect(g.body?.customer_needed_at ?? null).toBeNull();
@@ -114,6 +117,7 @@ describe("đơn web — thông tin và gửi", () => {
     expect(loi.nextElementSibling).toBe(screen.getByRole("button", { name: "Gửi lại" }));
     await new Promise((r) => setTimeout(r, 50));
     expect(guiDi(goi)).toHaveLength(1);
+    expect(maTrenMay()).toEqual([]);
     const lai = screen.getByRole("button", { name: "Gửi lại" });
     fireEvent.click(lai);
     fireEvent.click(lai);
@@ -122,6 +126,7 @@ describe("đơn web — thông tin và gửi", () => {
     expect(await screen.findByText("Đã đặt đơn 88 · tổng 46.000đ")).toBeTruthy();
     expect(guiDi(goi)).toHaveLength(2);
     expect(guiDi(goi)[1].body).toEqual(guiDi(goi)[0].body);
+    expect(maTrenMay()).toEqual([guiDi(goi)[0].body?.submission_code]);
   });
 
   it("lời từ chối của backend: tạm dừng, ngoài giờ, mất kết nối đúng nguyên văn; phiếu giữ nguyên", async () => {
@@ -140,11 +145,13 @@ describe("đơn web — thông tin và gửi", () => {
       expect(loi.getAttribute("role")).toBe("alert");
       expect(loi.nextElementSibling).toBe(nutDat());
       expect(screen.queryByText(new RegExp(`Mã: ${code}`))).toBeNull();
+      expect(maTrenMay()).toEqual([]);
       expect(screen.getByRole("region", { name: "Dòng 1" })).toBeTruthy();
       expect((screen.getByRole("textbox", { name: "Số điện thoại" }) as HTMLInputElement).value).toBe("0907777777");
       cleanup();
       vi.unstubAllGlobals();
       useNhapKhach.getState().xoaHet();
+      window.localStorage.clear();
     }
   });
 
