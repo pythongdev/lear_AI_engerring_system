@@ -4,14 +4,15 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { ChuyenGiaoDien } from "@/components/shared/chuyen-giao-dien";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { khungCua, type Khung } from "@/lib/auth/khung";
 import { loiTaiKhoan } from "@/lib/auth/messages";
-import { ngheDoiPhien, useDangXuat, usePhien } from "@/lib/auth/session";
+import { ngheDoiPhien, useDangNhap, useDangXuat, usePhien } from "@/lib/auth/session";
+import { taiKhoanVaoThang } from "@/lib/auth/vao-thang";
 
 const TEN_KHUNG: Record<Khung, string> = { "/chu-quan": "Chủ quán", "/quay": "Quầy", "/tram": "Trạm (chỉ xem)" };
 
@@ -19,22 +20,67 @@ export function KhungTheoVai({ khung, children }: { khung: Khung; children: Reac
   const router = useRouter();
   const qc = useQueryClient();
   const [daDoiPhien, setDaDoiPhien] = useState(false);
+  const daThuVaoThang = useRef(false);
+  const daRoiKhung = useRef(false);
+  const [loiVaoThang, setLoiVaoThang] = useState<string | null>(null);
+  useEffect(() => {
+    daRoiKhung.current = false;
+    return () => { daRoiKhung.current = true; };
+  }, []);
   useEffect(() => ngheDoiPhien(() => {
+    daRoiKhung.current = true;
     setDaDoiPhien(true);
     qc.clear();
     router.replace("/dang-nhap");
   }), [qc, router]);
   const phien = usePhien();
+  const dangNhap = useDangNhap();
   const dangXuat = useDangXuat();
+  const { mutateAsync: vao } = dangNhap;
+  const { mutateAsync: ra } = dangXuat;
+  const taiKhoan = taiKhoanVaoThang()?.[khung];
   const r = phien.data;
   const s = r?.ok ? r.data : null;
-  const diDau = r === null ? "/dang-nhap" : s?.must_change_password ? "/doi-mat-khau" : s && khungCua(s) !== khung ? khungCua(s) : null;
+  const canDoiKhung = !!s && khungCua(s) !== khung;
+  const canVaoThang = !!taiKhoan && !s?.must_change_password && (r === null || canDoiKhung);
+  const diDau = s?.must_change_password ? "/doi-mat-khau" : taiKhoan ? null : r === null ? "/dang-nhap" : s && canDoiKhung ? khungCua(s) : null;
+
+  useEffect(() => {
+    if (!canVaoThang || !taiKhoan || daDoiPhien || daRoiKhung.current || daThuVaoThang.current) return;
+    // Chốt trước lần await đầu: cả StrictMode lẫn cache bị xoá đều không gửi lại.
+    daThuVaoThang.current = true;
+    const thongTin = taiKhoan;
+    async function vaoDungKhung() {
+      if (canDoiKhung) {
+        const ketQua = await ra();
+        if (daRoiKhung.current) return;
+        if (!ketQua.ok) {
+          setLoiVaoThang(loiTaiKhoan(ketQua.failure));
+          return;
+        }
+      }
+      const ketQua = await vao(thongTin);
+      if (!ketQua.ok) setLoiVaoThang(loiTaiKhoan(ketQua.failure));
+    }
+    void vaoDungKhung();
+  }, [canVaoThang, canDoiKhung, taiKhoan, daDoiPhien, vao, ra]);
 
   useEffect(() => {
     if (diDau) router.replace(diDau);
   }, [diDau, router]);
 
   if (daDoiPhien || phien.isPending || diDau) return <p className="p-6">Đang mở…</p>;
+  if (loiVaoThang)
+    return (
+      <Alert variant="destructive" className="m-6 w-auto">
+        <AlertDescription>
+          <p>{loiVaoThang}</p>
+          <p>Chạy <code>make tai-khoan-dev</code> để tạo tài khoản thử.</p>
+          <Link href="/dang-nhap" className="underline">Tới trang đăng nhập</Link>
+        </AlertDescription>
+      </Alert>
+    );
+  if (canVaoThang || dangNhap.isPending) return <p className="p-6">Đang mở…</p>;
   if (r && !r.ok)
     return (
       <Alert variant="destructive" className="m-6 w-auto">
@@ -60,6 +106,8 @@ export function KhungTheoVai({ khung, children }: { khung: Khung; children: Reac
             size="sm"
             disabled={dangXuat.isPending}
             onClick={async () => {
+              daThuVaoThang.current = true;
+              daRoiKhung.current = true;
               await dangXuat.mutateAsync();
               router.replace("/dang-nhap");
             }}

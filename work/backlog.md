@@ -25,11 +25,11 @@ tick dòng ấy, ghi rõ *(commit tick Done)*.
 | [Task Detail Template](#template) | khuôn viết một task mới |
 
 **Sáu sổ, một chỗ giữ trạng thái.** Ranh giới giữa chúng là **lane** (`docs/decisions.md`
-**ADR-036**): pha 1 (`P1-01`…`P1-14`) giữ mô tả ở **`work/backlog_done/backlog_SD.md`** (**ADR-034**) · pha 2
-(`P2-01`…`P2-14`) giữ mô tả ở **`work/backlog_done/backlog_DB.md`** (**ADR-049**, dựng 2026-09-20 ở T-081) ·
-pha 3 (`P3-01`…`P3-14`) giữ mô tả ở **`work/backlog_done/backlog_BE.md`** (**ADR-076**, dựng 2026-10-01 ở T-120) ·
-mảng admin (`ADM-01`…`ADM-53`) giữ mô tả ở **`work/backlog_done/backlog_AD.md`** · lược đồ admin
-(`P2A-01`…`P2A-16`) giữ mô tả ở **`work/backlog_done/backlog_AD_DB.md`** (**ADR-068**, dựng 2026-09-30 ở T-122) ·
+**ADR-036**): pha 1 (`P1-01`…`P1-14`) giữ mô tả ở **`work/backlog_SD.md`** (**ADR-034**) · pha 2
+(`P2-01`…`P2-14`) giữ mô tả ở **`work/backlog_DB.md`** (**ADR-049**, dựng 2026-09-20 ở T-081) ·
+pha 3 (`P3-01`…`P3-14`) giữ mô tả ở **`work/backlog_BE.md`** (**ADR-076**, dựng 2026-10-01 ở T-120) ·
+mảng admin (`ADM-01`…`ADM-53`) giữ mô tả ở **`work/backlog_AD.md`** · lược đồ admin
+(`P2A-01`…`P2A-16`) giữ mô tả ở **`work/backlog_AD_DB.md`** (**ADR-068**, dựng 2026-09-30 ở T-122) ·
 mọi thứ còn lại ở file này,
 rồi sang `work/backlog_archive.md` khi xong.
 Dù mô tả nằm ở sổ nào, **file này vẫn là nơi duy nhất giữ trạng thái** — đó là file
@@ -43,7 +43,7 @@ Dù mô tả nằm ở sổ nào, **file này vẫn là nơi duy nhất giữ tr
 quán — nên nó **không** nằm ở `master_plan/shop-facts.md` (`docs/decisions.md` **ADR-001**, và §8.3
 của file ấy chỉ nhận dữ kiện admin của quán).
 
-**Chủ quán chốt 2026-09-01, xác nhận lại và mở rộng 2026-09-20** (việc đi hỏi: `work/backlog_done/backlog_AD.md`
+**Chủ quán chốt 2026-09-01, xác nhận lại và mở rộng 2026-09-20** (việc đi hỏi: `work/backlog_AD.md`
 **ADM-53**):
 
 | Vế | Lời chốt | Trạng thái |
@@ -53,21 +53,21 @@ của file ấy chỉ nhận dữ kiện admin của quán).
 | Vế 2026-09-29 | **chủ repo**: *"tôi muốn làm luôn db cho phần admin"* — nhắc lại 2026-09-30 (*"tiếp tục"*) | **đang hiệu lực** — mở thi công **lược đồ** admin cho phần đã đủ luật; `docs/decisions.md` **ADR-068** |
 | Vế 2026-10-14 | **chủ repo**: *"cập nhật backlog … cho db của admin, tôi sẽ làm be cho admin"* (T-184) | **đang hiệu lực** — lược đồ admin lượt hai `P2A-10`…`P2A-16`; backend admin sẽ làm — kế hoạch mở 2026-10-14 ở `T-191` (**ADR-110**: `P3A-01`…`P3A-10`) |
 | Vế 2026-11-01 | **chủ repo**: *"step by step complete above task request codex to do you check"* (nói về `work/backlog_CHAT.md`) | **đang hiệu lực** — mở lane `CHAT` cho nhánh đã đủ lời; không mở pha 5 (`T-109`) |
-| Vế 2026-11-18 | **chủ repo**: *"hãy đưa ra các step để tạo page trên từ data base, be và fe, hãy tạo backlog riêng … yêu cầu codex làm bạn kiểm tra"*, rồi *"thiết kế giống file html trên. nhưng dữ liệu cần được cập nhật theo database của quán"* (nói về `favourite.html`) | **đang hiệu lực** — mở lane `YT` ở `work/backlog_done/backlog_YT.md` (T-348); bước YT-01 giao Codex ngay |
-| Vế 2026-11-22 | **chủ repo**: *"hãy yêu cầu codex làm backlog cho task trên và bạn kiểm tra từ db, be và fe"* (nói về `khoan-chi.html`) | **đang hiệu lực** — mở lane `KC` ở `work/backlog_done/backlog_KC.md` (T-363); chủ repo trả lời U-120…U-125 cùng ngày (T-364): gộp trang Kho và Nguyên liệu vào Khoản chi; bước kế là KC-01 (thiết kế, L3) |
+| Vế 2026-11-18 | **chủ repo**: *"hãy đưa ra các step để tạo page trên từ data base, be và fe, hãy tạo backlog riêng … yêu cầu codex làm bạn kiểm tra"*, rồi *"thiết kế giống file html trên. nhưng dữ liệu cần được cập nhật theo database của quán"* (nói về `favourite.html`) | **đang hiệu lực** — mở lane `YT` ở `work/backlog_YT.md` (T-348); bước YT-01 giao Codex ngay |
+| Vế 2026-11-22 | **chủ repo**: *"hãy yêu cầu codex làm backlog cho task trên và bạn kiểm tra từ db, be và fe"* (nói về `khoan-chi.html`) | **đang hiệu lực** — mở lane `KC` ở `work/backlog_KC.md` (T-363); chủ repo trả lời U-120…U-125 cùng ngày (T-364): gộp trang Kho và Nguyên liệu vào Khoản chi; bước kế là KC-01 (thiết kế, L3) |
 
 **Vế mới nói chính xác cái gì.** Chủ quán chọn *"Song song: hỏi chủ quán về admin trong khi pha 2
 chạy"*, và phương án ấy nói rõ hai nửa:
 
-- **Được làm song song: THU LUẬT.** Đem các câu `A`…`F` còn mở ở `work/backlog_done/admin-questions.md` §3 đi
+- **Được làm song song: THU LUẬT.** Đem các câu `A`…`F` còn mở ở `work/admin-questions.md` §3 đi
   hỏi chủ quán, và chuyển lời về owner — trong lúc pha 2 (`master_plan/DB_master_plan_banh_cuon_ba_thanh.md`)
   đang thi công lược đồ dữ liệu của mảng bán hàng.
 - **KHÔNG làm song song: THI CÔNG ADMIN.** Lời này **không** cho phép dựng phần admin, cũng không
   cho phép pha 2 gánh luôn lược đồ admin. Việc admin nào cũng vẫn phải qua cổng của lane nó
-  (`work/backlog_done/backlog_AD.md`, mục *Cổng của cả lane*).
+  (`work/backlog_AD.md`, mục *Cổng của cả lane*).
 
 ⇒ Hệ quả đọc được ngay: **23/29 việc của lane admin đang bị chặn bởi câu chưa hỏi** (đo 2026-09-04,
-`work/backlog_done/backlog_AD.md`) nay **được phép gỡ ngay**, không phải chờ pha 2 đóng. Việc *thi công* chúng
+`work/backlog_AD.md`) nay **được phép gỡ ngay**, không phải chờ pha 2 đóng. Việc *thi công* chúng
 thì vẫn chờ.
 
 ⚠️ **`docs/decisions.md` ADR-031 nói *"ba mảng đi SAU mảng bán hàng"*** — lời ngày 2026-09-20
@@ -79,7 +79,7 @@ Hai chữ khác nhau; đừng đọc cái này thành phép thi công admin trư
 (2026-09-30).
 
 - **Nay được làm: LƯỢC ĐỒ admin của phần đã đủ luật** — chín bước `P2A-01`…`P2A-09`, thứ tự và
-  cổng ở `master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md`, mô tả ở `work/backlog_done/backlog_AD_DB.md`.
+  cổng ở `master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md`, mô tả ở `work/backlog_AD_DB.md`.
 - **Vẫn KHÔNG làm:** chỗ cất cho phần còn chờ lời chủ quán (kế hoạch ấy §6), và pha 3 · pha 4 của
   admin. Lời ngày 2026-09-29 nói *db*; nó không nói API hay màn hình.
 - **Thu luật vẫn chạy song song** như vế 2026-09-20.
@@ -98,95 +98,39 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
-- [ ] T-406 **Bốn trang khách chưa có trên Figma để so mẫu: chi tiết combo, Yêu thích, Đơn, Đăng nhập** — L1 (thiết kế đề xuất ngoài repo, không đổi `fe/`), chủ repo yêu cầu 2026-12-07 (*"hãy làm trang page … yêu cầu codex làm bạn kiểm tra"*), chọn *bản gốc + 2 mẫu* mỗi trang và cài Figma cho Codex; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-406/phieu.md` · [chi tiết](#t-406)
-- [x] T-405 **Các bản thiết kế tĩnh của từng trang lệch nhau, chưa có một bộ nút, màu primary · secondary chung để mọi trang theo** — L1 (thiết kế tĩnh, đề xuất, không đổi `fe/` hay hợp đồng), chủ repo yêu cầu 2026-12-05 (*"hãy làm ui wire frame và ui prototype cho tất cả các page để align với nhau … mẫu thiết kế button, màu primary, secondary, hãy yêu cầu codex làm bạn kiểm tra"*); Codex làm ở `../lean_wt/T-405`, Claude duyệt · [chi tiết](#t-405); **xong 2026-12-06** theo lời chủ repo (*"không cần dựng lại tất cả, chỉ dựng lại he-thong-thiet-ke.html"*): hệ thiết kế + mục lục + 38 khung wireframe/prototype đã commit; vòng dựng lại 38 prototype dừng
 
-- [x] T-403 **Khách chưa đăng nhập bấm tab *Đơn đã đặt* bị chuyển sang đăng nhập, không xem được đơn vừa đặt** — L2 (cửa đọc mới không cần đăng nhập, hợp đồng, quyền riêng tư), chủ repo chọn 2026-12-04 *"Đơn đặt trên máy này"*; chủ repo 2026-12-05 *"tiếp tục yêu cầu codex làm bạn kiểm tra"*; Claude thiết kế ADR-151 · I-047, Codex thi công ở `../lean_wt/T-403` · [chi tiết](#t-403); **xong 2026-12-05**: cửa tra + đơn trên máy, `TestI047_*` xanh trên PostgreSQL thật
-- [x] T-402 **Hộp *Xác nhận đặt món* liệt kê từng suất con của combo (một combo ×4 ra hàng chục dòng lặp), khó đọc lại** — L1 (giao diện, không đổi dữ liệu gửi), chủ repo yêu cầu 2026-12-04 kèm ảnh; Claude làm ở repo chính · [chi tiết](#t-402); **xong 2026-12-04**: hộp xác nhận một dòng gộp + giá dòng, test T-402 xanh
-- [x] T-401 **Khách bấm Đặt món / Đặt đơn khi giỏ chưa có canh bánh cuốn thì không ai nhắc, dễ quên canh** — L1 (giao diện, không đổi luật *0 bát vẫn hợp lệ* của `master_plan/shop-facts.md` §4.5), chủ repo yêu cầu 2026-12-04; Claude làm ở repo chính · [chi tiết](#t-401); **xong 2026-12-04**: hộp nhắc canh ở QR và web, 3 test T-401 xanh
-- [x] T-400 **Ô số lượng trong *Tóm tắt đơn hàng* (`/ban/[ma]`, `/dat-mon`) chỉ gõ tay được, khách kiểm lại giỏ muốn bấm − / + để sửa nhanh** — L1 (giao diện, không đổi hợp đồng hay giá), chủ repo yêu cầu 2026-12-04 kèm ảnh; Claude làm ở repo chính · [chi tiết](#t-400); **xong 2026-12-04**: nút − / + mỗi dòng, test T-400 xanh
-- [x] T-404 **Cột *Thành phần* ở bảng `/chu-quan/combo` cao và rối: mỗi món kèm nhiều dòng phụ thu nhỏ** — L1 (giao diện, không đổi hợp đồng hay giá), chủ repo yêu cầu 2026-12-04 (*"cột Thành phần làm gọn lại"*); Claude làm ở repo chính · [chi tiết](#t-404); **xong 2026-12-04**: một dòng mỗi món, test combo xanh
-- [x] T-399 **Lane Khoản chi đã xong hết bước nhưng sổ `work/backlog_KC.md` vẫn nằm ở `work/`, và bảng bước còn ghi KC-03 như việc chưa làm dù đã gộp vào KC-02** — L1 (chỉ chuyển sổ tài liệu và sửa đường dẫn, không đổi nội dung), chủ repo yêu cầu 2026-12-04 (*"tiếp tục làm thêm 1 task nữa"*, sau khi commit KC-13 · 17 · 18 · 19); Codex hết hạn mức nên chủ repo chọn *"Claude tự làm"*; Claude làm trong `../lean_wt/T-399`, chưa duyệt độc lập · [chi tiết](#t-399); **xong 2026-12-04**: KC-03 gạch, sổ ở `work/backlog_done/`, 16 link chi tiết và năm chú thích test trỏ chỗ mới
-- [x] T-398 **Sau T-397, hàng bảng có nút đang mở bị tô nền xám của primitive, và hàng *cộng thử ghép đơn* ở Vận hành mất màu khi rê chuột** — L1 (giao diện, không đổi dữ liệu), thấy 2026-12-04 khi Claude tự rà T-396 · T-397 theo lời chủ repo *"bạn tiếp tục làm không chờ codex"* (Codex hết hạn mức tới 19:08) · [chi tiết](#t-398); **xong 2026-12-04**: luật trung hoà bọc `:where()`, đo trên trình duyệt
-- [x] T-397 **Bảng dữ liệu ở `fe/` là `<table>` tự dựng, chưa dùng primitive `Table` của shadcn (F-086)** — L1 (giao diện tám màn, không đổi dữ liệu hay hợp đồng), chủ repo yêu cầu 2026-12-04 (*"hoàn thành 2 task trên"*); Claude chọn hướng thêm primitive theo ADR-100 thay vì ghi ngoại lệ; Codex hết hạn mức trước khi sửa gì nên chủ repo chọn *"Claude tự làm"* 2026-12-04; Claude làm ở repo chính, chưa có người duyệt độc lập · [chi tiết](#t-397); **xong 2026-12-04**: primitive `Table`, tám màn chuyển, vitest 1092/1092 xanh
-- [x] T-396 **Phép chấm dấu xanh của db-check vẫn trượt khi NOTICE có số dòng và dấu cách chen trước dấu (F-085)** — L1 (công cụ kiểm, không đổi dữ liệu), chủ repo yêu cầu 2026-12-04 (*"hoàn thành 2 task trên"*); Codex hết hạn mức trước khi sửa gì nên chủ repo chọn *"Claude tự làm"* 2026-12-04; Claude làm ở repo chính, chưa có người duyệt độc lập · [chi tiết](#t-396); **xong 2026-12-04**: regex nhận tiền tố `psql:<stdin>:<số>: `, ba ca thử mới
-- [x] TQ-14 **Khối *Người làm* của tổng kết theo kỳ không bày được con số căn cứ của đề xuất R4 · R5 (số người POS khai và số tối thiểu từng ngày)** — L2 (hợp đồng), chủ repo chọn *"Thêm bảng từng ngày"* 2026-12-04 khi nghiệm thu TQ-13; Claude viết test trước (`be/internal/tongket/tq14_test.go`, sửa đổi ADR-149 2026-12-04 — cả hai đang ở worktree), Codex làm trong `../lean_wt/TQ-14` (nhánh `codex/TQ-14`, nền là mọi thay đổi chưa commit đã stage), BE và FE là hai bước; **chờ hạn mức Codex** (lần chạy phiếu BE 2026-12-04 hết hạn mức trước khi sửa gì, mở lại 14:07; phiếu `../lean_wt/_claude_logs/TQ-14/phieu.md`) nên chủ repo chọn *"Claude tự làm"* 2026-12-04; Claude làm theo phiếu trong worktree, chưa có người duyệt độc lập · [mô tả](backlog_TQ.md#tq-14); **xong 2026-12-04**: `staffing_days` ở hợp đồng 0.88.0, bảng *Số người từng ngày* ở khối Người làm, gate đầy đủ xanh
-- [x] TQ-13 **Tổng kết theo kỳ chưa được nghiệm thu trên trình duyệt và chưa rõ số phận trang `/chu-quan/tong-ket`** — L1, chủ repo yêu cầu 2026-12-01; Claude chụp ba kỳ ở 1440px và 390px, chủ repo trả lời ba câu 2026-12-04 (giữ cả hai trang, thêm bảng từng ngày → TQ-14, khối *Cần mua thêm* chỉ hiện thứ cần mua) · [mô tả](backlog_TQ.md#tq-13); **xong 2026-12-04**: lời chủ repo vào owner, khối *Cần mua thêm* gom thứ đã đủ, gate đầy đủ xanh
-- [x] NV-07 **Chủ quán chưa có cửa đánh giá và ghi chú cho từng người** — L2 (cửa ghi, hợp đồng, quyền đọc riêng tư), chủ repo yêu cầu 2026-12-05 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước (`be/internal/nhanvien/nv07_test.go`), Codex làm trong `../lean_wt/NV-07` (nhánh `codex/NV-07`, nền `0038fee`, index stage sẵn NV-06), Claude kiểm; phiếu `../lean_wt/_claude_logs/NV-07/phieu.md` · [mô tả](backlog_NV.md#nv-07); Codex hết hạn mức giữa chừng (mở lại 11:12) nên chủ repo chọn *"Claude làm nốt"* 2026-12-05: Claude sửa test của mình (thứ Hai 12/12/2191, không phải 15/12), gộp hai file repository phụ vào `repository.go` (QC-13), ghi *Sửa đổi 2026-12-05* ADR-150 (bốn mã `staff_review_*`/`staff_note_*` thêm, `include_hidden`), đưa về cây chính ở hợp đồng 0.91.0; **xong 2026-12-05**: be-check 35/35 trong worktree, `./scripts/gate.sh` cây chính xanh
-- [x] NV-09 **Trang Nhân viên thật chỉ có bảng tài khoản, chưa có số tổng, danh sách nhân viên và chỗ chọn hồ sơ** — L1 (FE, chỉ đọc), chủ repo yêu cầu 2026-12-06 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/NV-09` (nhánh `codex/NV-09`, nền `569e92b`, index stage sẵn mọi thay đổi chưa commit của cây chính), Claude duyệt; phiếu `../lean_wt/_claude_logs/NV-09/phieu.md` · [mô tả](backlog_NV.md#nv-09); Codex viết xong code rồi hết hạn mức trước khi viết báo cáo, Claude duyệt diff thật và đưa về cây chính; **xong 2026-12-06**: số tổng, danh sách, hồ sơ chỉ đọc qua `?nguoi=`, tài khoản dời xuống; `fe-check` cây chính xanh (1134 ca, build), `./scripts/gate.sh` xanh
-- [x] NV-08 **Chủ quán chưa đọc được tạm ứng và thưởng của từng người** — L2 (đọc tiền, hợp đồng), chủ repo yêu cầu 2026-12-05 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước (`be/internal/nhanvien/nv08_test.go`), Codex làm trong `../lean_wt/NV-08` (nhánh `codex/NV-08`, nền `0038fee`, index stage sẵn NV-06), Claude kiểm; phiếu `../lean_wt/_claude_logs/NV-08/phieu.md` · [mô tả](backlog_NV.md#nv-08); Claude sửa test của mình (tách hai câu INSERT có tham số), đưa về cây chính ở hợp đồng 0.92.0; **xong 2026-12-05**: be-check 35/35 trong worktree, `./scripts/gate.sh` cây chính xanh
-- [x] NV-06 **Chủ quán chưa đọc và sửa được ngày bắt đầu làm của từng người** — L2 (cửa ghi, hợp đồng), chủ repo yêu cầu 2026-12-04 (*"hãy tiếp tục"*); Claude viết test trước (`be/internal/nhanvien/nhanvien_chung_test.go`, `nv06_test.go`), Codex làm trong `../lean_wt/NV-06` (nhánh `codex/NV-06`, nền `6f77f9b`, index stage sẵn NV-03), Claude chạy `be-check`; phiếu `../lean_wt/_claude_logs/NV-06/phieu.md`; test NV-08 viết sẵn ở `../lean_wt/_claude_logs/NV-08/` · [mô tả](backlog_NV.md#nv-06); Codex hết hạn mức giữa chừng (mở lại 19:08) nên chủ repo chọn *"Claude tự làm nốt"* 2026-12-04: Claude đưa phần Codex đã viết về cây chính, thêm hợp đồng 0.90.0, ma trận vai, ca vết `nhanvien/sua_ngay_bat_dau`, chưa có người duyệt độc lập; **xong 2026-12-04**: `GET /staff-profiles` và `PUT /people/{person_id}/start-date` lớp chủ quán, có vết; `./scripts/gate.sh` xanh (35/35 gói, db-check, fe-check)
-- [x] NV-05 **Chủ quán chưa có cửa đọc ô công theo khoảng ngày, tick kèm giờ đến và huỷ có ghi chú** — L2 (cửa ghi, hợp đồng), chủ repo yêu cầu 2026-12-04 (*"hãy tiếp tục"*); Claude viết test trước (`be/internal/chamcong/nv05_test.go`, `nv05_http_test.go`), Codex làm trong `../lean_wt/NV-05` (nhánh `codex/NV-05`, nền `6f77f9b`, index stage sẵn NV-03), Claude thêm ca vết `chamcong/huy` cho `TestI018_TapCuaSuaKhopTapCa`, ghi *Sửa đổi* ADR-150 (`attendance_day_not_found`), đưa về cây chính 2026-12-04 ở hợp đồng 0.89.0; `./scripts/gate.sh` xanh (34/34 gói, fe-check); phiếu `../lean_wt/_claude_logs/NV-05/phieu.md` · [mô tả](backlog_NV.md#nv-05)
-- [x] NV-04 **Chưa có bảng đánh giá của chủ quán và sổ ghi chú cho trang Nhân viên** — L2 (dữ liệu lưu), chủ repo yêu cầu 2026-12-04 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước (`db/tests/nv04_staff_review_note.sql`), Codex làm trong `../lean_wt/NV-04` trên nền NV-03 đã stage sẵn (cùng sửa `07-thu-tu-migration.md`), Claude chạy `db-check`; Claude đưa về cây chính 2026-12-04: bước 56, lát 33, 18 tên ràng buộc ở hợp đồng 0.88.1, sqlc sinh lại; `./scripts/gate.sh` xanh (56 bước xuôi · lùi · xuôi lại, 33/33 gói) · [mô tả](backlog_NV.md#nv-04)
-- [x] NV-03 **Ô chấm công chưa có giờ đến và người chưa có ngày bắt đầu làm** — L2 (dữ liệu lưu), chủ repo yêu cầu 2026-12-04 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước (`db/tests/nv03_arrival_start_date.sql`), Codex làm trong `../lean_wt/NV-03` (nền `6f77f9b`, bước 55 sau bước 54 của TQ-03 chưa commit), Claude chạy `db-check` · [mô tả](backlog_NV.md#nv-03); **xong 2026-12-04**: hai cột, bước 55, lát 32, I-027 *Sửa 2026-12-04*; `db-check` và `be-check` 33/33 xanh trong worktree
-- [x] NV-02 **Bản mẫu Nhân viên còn nhãn *đề xuất · U-129 / U-130* và dòng số điện thoại dù chủ repo đã chốt bốn lời 2026-12-03** — L1 (HTML tĩnh), chủ repo yêu cầu 2026-12-03 (*"hãy tiếp tục"*); Codex làm trong `../lean_wt/NV-02`, Claude duyệt; lần chạy đầu 2026-12-03 hết hạn mức Codex, chạy lại 2026-12-04 · [mô tả](backlog_NV.md#nv-02); **xong 2026-12-04**: bỏ nhãn U-129/U-130 và số điện thoại, ba mức đánh giá, giờ đến tuỳ chọn, sửa ngày bắt đầu, ghi chú có Ẩn
-- [x] NV-01 **Trang Nhân viên chưa có thiết kế dữ liệu, cửa và quyền cho giờ đến, ngày bắt đầu, đánh giá, ghi chú, chấm công, tạm ứng và thưởng** — L3 (dữ liệu lưu, hợp đồng, quyền đọc riêng tư), chủ repo yêu cầu 2026-12-03 (*"hãy tiếp tục"*); Claude thiết kế · [mô tả](backlog_NV.md#nv-01); **xong 2026-12-03**: ADR-150, chủ repo duyệt
-- [x] T-394 **Bản mẫu Nhân viên (T-393) chưa có lộ trình dựng thật qua database, backend và giao diện ở `fe/src/app/chu-quan/nhan-vien`** — L1 (mở lane `NV`, chỉ tài liệu và lời chủ repo vào owner), chủ repo yêu cầu 2026-12-03; Claude viết sổ `work/backlog_NV.md`, hỏi chủ repo bốn câu · [chi tiết](#t-394); **xong 2026-12-03**: 13 bước NV-01…NV-13, đóng U-129, U-130
-- [x] T-395 **Sổ mô tả của các lane đã xong hết task vẫn nằm lẫn với sổ đang chạy ở `work/`; năm file đã được chuyển tay vào `work/backlog_done/` nhưng mọi đường dẫn tới chúng chết** — L1 (chỉ chuyển file tài liệu và sửa đường dẫn, không đổi nội dung), chủ repo yêu cầu 2026-12-03 (*"những backlog nào đã làm xong hết task thì chuyển vào trong folder work/backlog_done"*) · [chi tiết](#t-395)
-- [x] T-393 **Bản mẫu trang Nhân viên của chủ quán chỉ có duyệt, khoá tài khoản; chủ repo muốn một trang quản lý nhân viên: quán có bao nhiêu người, giờ đến, đánh giá của chủ quán theo ngày · tuần · tháng, tiền công, ghi chú, việc được giao, làm được bao lâu, đã và cần đào tạo gì** — L1 (chỉ bản HTML tĩnh, số minh hoạ; không đổi FE, hợp đồng hay luật nghiệp vụ), chủ repo yêu cầu 2026-12-03; Codex làm trong `../lean_wt/T-393`, Claude duyệt · [chi tiết](#t-393); **xong 2026-12-03**: danh sách và hồ sơ bảy phần, phần chưa có luật mang nhãn U-129 · U-130 · C26
-- [x] T-392 **Skill `fe-nhat-quan` có rồi nhưng chưa luật nào bắt nạp nó khi sửa FE, và chưa có cách cập nhật skill khi owner FE đổi (số mục, ADR mới, component dùng chung mới) nên skill sẽ trỏ lệch dần** — L1 (luật làm việc và công cụ, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-02 (*"cần cập nhật đâu đó có hướng dẫn để khi chỉnh sửa fe thì skill trên cần được nạp và cách thức update skill khi tôi chỉnh sửa dự án"* · *"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-392`, Claude sửa `CLAUDE.md` và duyệt · [chi tiết](#t-392); **xong 2026-12-02**: luật nạp skill ở `CLAUDE.md` §3, mục *Cập nhật skill khi dự án đổi*, hai dòng nhắc
-- [x] T-391 **Các trang FE làm theo từng phiếu riêng nên lệch nhau về logic (đọc, ghi, lỗi, tiền) và giao diện (màu, trạng thái, điều hướng); chưa có skill nào bắt Claude và Codex đọc cùng một bộ nguồn và cùng một checklist trước khi sửa hay rà một trang** — L1 (công cụ làm việc, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-01 (*"hãy tao fe skill để đảm tính thống nhất giữa các page của toàn dự án về logch, ui ux. viết yêu cầu codex làm và bạn kiểm tra"*); Codex làm trong `../lean_wt/T-391`, Claude duyệt · [chi tiết](#t-391); **xong 2026-12-01**: skill 72 dòng, 10 mục logic + 8 mục UI/UX trỏ về owner, gate xanh
-- [x] TQ-12 **Tổng kết theo kỳ trên `/chu-quan` chưa có tóm tắt kỳ và đề xuất cải thiện R1–R6** — L1 (FE, chỉ bày), chủ repo yêu cầu 2026-12-01; Codex hết hạn mức 2026-12-03 nên chủ repo chọn *"Claude tự làm TQ-10…12"*; Claude làm ở repo chính · [mô tả](backlog_TQ.md#tq-12)
-- [x] TQ-11 **Tổng kết theo kỳ trên `/chu-quan` chưa bày nguyên liệu, cần mua và ô đặt số ngày muốn đủ** — L1 (FE, một cửa ghi có sẵn), chủ repo yêu cầu 2026-12-01; Codex hết hạn mức 2026-12-03 nên chủ repo chọn *"Claude tự làm TQ-10…12"*; Claude làm ở repo chính · [mô tả](backlog_TQ.md#tq-11)
-- [x] TQ-10 **Tổng kết theo kỳ trên `/chu-quan` chưa bày doanh thu, kênh, đối soát, món bán chạy, người làm, hiệu quả** — L1 (FE, chỉ bày số backend trả), chủ repo yêu cầu 2026-12-01 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"* 2026-12-03); Codex hết hạn mức 2026-12-03 nên chủ repo chọn *"Claude tự làm TQ-10…12"*; Claude làm ở repo chính · [mô tả](backlog_TQ.md#tq-10)
-- [x] TQ-09 **Trang `/chu-quan` chưa có bộ chọn kỳ và khung tổng kết theo kỳ** — L1 (FE, chỉ đọc), chủ repo yêu cầu 2026-12-01 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"* 2026-12-03); Codex làm trong `../lean_wt/TQ-09` trên nền TQ-03…TQ-08 chưa commit, Claude duyệt · [mô tả](backlog_TQ.md#tq-09)
-- [x] TQ-08 **Tổng kết theo kỳ chưa có đề xuất cải thiện theo sáu luật R1–R6** — L2 (hợp đồng), chủ repo yêu cầu 2026-12-01 (U-128 chọn *"Duyệt R1–R6, ngưỡng cố định"*; *"tiếp tục yêu cầu codex làm bạn kiểm tra"* 2026-12-03); Claude viết bảng ca test trước (`be/internal/tongket/tq08_test.go`) và sửa đổi ADR-149 2026-12-03, Codex làm trong `../lean_wt/TQ-08` trên nền TQ-03…TQ-07 chưa commit · [mô tả](backlog_TQ.md#tq-08)
-- [x] TQ-05 **Tổng kết theo kỳ chưa có phần nguyên liệu và gợi ý mua tính lúc đọc** — L2 (đọc tiền, hợp đồng), chủ repo yêu cầu 2026-12-01 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"* 2026-12-03); Claude viết test trước (`be/internal/tongket/tq05_test.go`), Codex làm trong `../lean_wt/TQ-05` trên nền TQ-03 + TQ-04 + TQ-06 + TQ-07 chưa commit, Claude chạy `be-check` · [mô tả](backlog_TQ.md#tq-05); **xong 2026-12-03**: mảng `supply` với gợi ý mua tính lúc đọc, hợp đồng 0.86.0, gate repo chính xanh
-- [x] TQ-07 **Chủ quán chưa có cửa đặt số ngày muốn đủ cho từng nguyên liệu** — L2 (cửa ghi), chủ repo yêu cầu 2026-12-01; Claude viết test trước (`be/internal/nguyenlieu/tq07_test.go`), Codex làm trong `../lean_wt/TQ-07` song song TQ-06 (khác gói) · [mô tả](backlog_TQ.md#tq-07); **xong 2026-12-03**: cửa `PUT /supply-items/{id}/target-days` (chủ quán, lý do, vết), hợp đồng 0.85.0, gate repo chính xanh
-- [x] TQ-06 **Tổng kết theo kỳ chưa có phần người làm (ngày công) và hiệu quả** — L2 (đọc tiền), chủ repo yêu cầu 2026-12-01 (*"hãy tiếp tục các task khác"* 2026-12-02); Claude viết test trước (`be/internal/tongket/tq06_test.go`), Codex làm trong `../lean_wt/TQ-06` trên nền TQ-03 + TQ-04 chưa commit, Claude chạy `be-check` · [mô tả](backlog_TQ.md#tq-06); **xong 2026-12-03**: ngày công và hiệu quả theo kỳ, hợp đồng 0.84.0, be-check 33/33
-- [x] TQ-04 **Chưa có cửa đọc tổng kết theo kỳ (kỳ, doanh thu theo kênh, món bán chạy)** — L2 (tiền, hợp đồng), chủ repo yêu cầu 2026-12-01; Claude viết test trước (`be/internal/tongket/tq04_test.go`), Codex làm trong `../lean_wt/TQ-04` song song TQ-03, Claude chạy `be-check` · [mô tả](backlog_TQ.md#tq-04); **xong 2026-12-01**: cửa `/owner-period-summary` phần kỳ và doanh thu, hợp đồng 0.83.0, be-check 33/33
-- [x] TQ-03 **Chưa có chỗ lưu số ngày muốn đủ của từng nguyên liệu (U-127)** — L2 (dữ liệu lưu), chủ repo yêu cầu 2026-12-01; Claude viết test trước (`db/tests/tq03_supply_target_days.sql`, sửa test I-025), Codex làm migration trong `../lean_wt/TQ-03`, Claude chạy `db-check` · [mô tả](backlog_TQ.md#tq-03); **xong 2026-12-01**: cột `supply_item.target_days`, db-check 54 bước xanh
-- [x] TQ-01 **Tổng kết theo kỳ chưa có thiết kế backend, còn chờ U-127 (số ngày muốn đủ) và U-128 (luật đề xuất)** — L3 (tiền, hợp đồng), chủ repo yêu cầu 2026-12-01 (*"hãy yêu cầu codex làm lần lượt từng task trên và bạn kiểm tra"*); Claude làm · [mô tả](backlog_TQ.md#tq-01); **xong 2026-12-01**: chủ repo chọn mỗi thứ một số mặc định 3 và R1–R6 ngưỡng cố định, ADR-149
-- [x] TQ-02 **Bản mẫu Tổng quan (T-388) còn giờ công, hao hụt, thời gian ra món và nút *Tuần trước*, lệch bốn lời chủ repo 2026-12-01** — L1 (HTML tĩnh), chủ repo yêu cầu 2026-12-01 (*"tiếp tucj yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/TQ-02` trên nền T-388 chưa commit, Claude duyệt · [mô tả](backlog_TQ.md#tq-02); **xong 2026-12-01**: kỳ đến 17/12, ngày công, gợi ý mua làm tròn lên, luật R1–R6 bản nháp
-- [x] T-389 **Bản mẫu Tổng quan theo kỳ (T-388) chưa có lộ trình dựng thật qua database, backend và giao diện** — L1 (mở lane `TQ`, chỉ tài liệu và lời chủ repo vào owner), chủ repo yêu cầu 2026-12-01; Claude viết sổ `work/backlog_TQ.md`, hỏi chủ repo bốn câu · [chi tiết](#t-389); **xong 2026-12-01**: 13 bước, mở U-127, U-128
-- [x] T-390 **Màn gọi món tại bàn `/ban/[ma]` chưa có thanh tab dưới đáy như `/dat-mon`; chủ repo muốn thêm** — L1 (chỉ FE điều hướng, không đổi route, dữ liệu hay quyền), chủ repo yêu cầu 2026-12-01 và chọn *"Giữ nguyên bốn mục web"* (Đặt món trỏ `/dat-mon`, rời bàn sang luồng web — chủ repo chấp nhận); Claude làm; đổi từ T-389 vì phiên khác đã lấy mã đó · [chi tiết](#t-390); **xong 2026-12-01**: thanh tab ở `/ban/[ma]`, gate xanh
-- [x] T-388 **Bản mẫu Tổng quan chủ quán chỉ cho thấy lúc này của hôm nay; chủ repo muốn một trang tổng kết hôm nay, tuần, tháng: bán được bao nhiêu, nguyên liệu đã dùng và còn thiếu, cần mua gì bao nhiêu, bao nhiêu người làm, hiệu quả, đề xuất cải thiện** — L1 (chỉ bản HTML tĩnh, số minh hoạ; không đổi FE, hợp đồng hay luật nghiệp vụ), chủ repo yêu cầu 2026-12-01; Codex làm trong `../lean_wt/T-388`, Claude duyệt · [chi tiết](#t-388); **xong 2026-12-01**: bộ chọn kỳ và bảy khối tổng kết, gate xanh
-- [x] T-387 **Dev mới chưa có bài nào giải thích từng file trong `scripts/` (gate, test của gate, hook git, script chạy dev) là gì, ai gọi, khi nào chạy, chạy tay ra sao** — L1 (tài liệu học trong `docs/private/script/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"scripts hãy tạo file md giải thích tất cả các file trong folder trên và để file md đó trong đây docs/private/script yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-387`, Claude duyệt · [chi tiết](#t-387)
-- [x] T-386 **Hộp *Tạo món yêu thích* trên app vẫn là danh sách thẻ để tích; chủ repo chọn đưa màn dựng đĩa bốn bước của bản mẫu `dung-dia.html` vào `/khach/yeu-thich`** — L1 (chỉ FE: phần nhìn và cách chọn; lệnh ghi, giá và luật lưu bộ giữ nguyên), chủ repo chọn 2026-11-30; Codex làm trong `../lean_wt/T-386`, Claude duyệt · [chi tiết](#t-386)
-- [x] T-385 **Dev mới (sinh viên) chưa có bài nào dẫn từ bức tranh tổng quát tới chi tiết của backend (`be/`) để hiểu và xây tiếp** — L1 (tài liệu học trong `docs/private/be/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"hãy yêu cầu codex giải thích mọi thư về be cho 1 bạn sinh viên dev mới để bạn đó có thể hiểu và tiếp tucj công việc xây be cho hệ thống này hãy làm file .md và các sơ đồ cần thiết hãy đi từ bức tranh tổng quát sau đó đi vào chi tiết"* · *"docs/private/be hãy cho tát ca các file vào folder trên bao gồm cần file .md sở đồ và html"* · *"hãy yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-385`, Claude duyệt · [chi tiết](#t-385); **xong 2026-11-30**: 12 bài, 16 sơ đồ (`.mmd` + SVG), `index.html` ngoại tuyến; gate xanh
-- [x] T-384 **Dev mới (sinh viên) đọc được schema hiện có qua `docs/private/db/nhap-mon-database.md`, nhưng chưa có bài nào giải thích database đã được *thiết kế qua những bước nào và vì sao*** — L1 (tài liệu học trong `docs/private/db/`, không sở hữu fact, không đổi hành vi), chủ repo yêu cầu 2026-11-30 (*"hãy yêu cầu codex giải thích các bước thiết kế db trên cho 1 bạn sinh viên dev mới hãy tạo file md và các sơ đồ chi tiết nhất có thể hãy làm backlog"*); Codex làm trong `../lean_wt/T-384`, Claude duyệt · [chi tiết](#t-384)
-- [x] T-383 **Khung đĩa ở màn dựng đĩa (*Từng món, theo ý bạn*) vẽ bánh cuốn bằng hình, chủ repo thấy xấu; muốn hiện ảnh thật theo số cái bánh** — L1 (tệp HTML mẫu, không đổi hành vi app), chủ repo yêu cầu 2026-11-26; Codex làm trong `../lean_wt/T-383`, Claude duyệt · [chi tiết](#t-383)
-- [x] T-382 **Hộp *Tạo món yêu thích* chỉ là danh sách thẻ để tích; chủ repo muốn khách dựng đĩa từng bước, chạm món thì đũa gắp thả vào đĩa, phiếu cộng tiền ngay bên cạnh như video mẫu** — L1 (tệp HTML mẫu mới, không đổi hành vi app), chủ repo yêu cầu 2026-11-25; Codex làm trong `../lean_wt/T-382`, Claude duyệt; code thật ở `/khach/yeu-thich` để sau khi chủ repo duyệt bản HTML · [chi tiết](#t-382)
-- [x] T-380 **Năm finding của các script gate còn mở: CSS module không bị chặn, bộ đối chiếu không có trạng thái cho bất biến thuần hành vi, mã `I-0xx` thiếu dòng §2.1 chỉ lộ ở `db-check`, dấu xanh migration bị NOTICE cắt ngang, khối commit có blob tách sẵn không chặn `HEAD` đã đổi** — L1 (chỉ script gate, test của chúng và luật §6.1; không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-11-25 (*"yêu cầu codex sửa các finding còn mở và bạn kiểm tra"*); Codex làm trong `../lean_wt/T-380`, Claude duyệt · [chi tiết](#t-380); **xong 2026-11-25**: gate cây chính xanh (Gate 1i mới, `db-check`, `be-check` 33/33)
-- [x] T-381 **`TestI034_DatMuc*` của gói `combo` đỏ chập chờn ở dữ liệu dựng `counter_duty` (F-078)** — L1 (chỉ test backend, không đổi code chạy thật), chủ repo yêu cầu 2026-11-25 cùng lời T-380; Codex làm trong `../lean_wt/T-381`, Claude chạy `be-check` và duyệt · [chi tiết](#t-381); **xong 2026-11-25**: cài lỗi tái hiện đúng lời đỏ của F-078, bản sửa xanh
 - [x] T-379 **Khi phát triển phải gõ email và mật khẩu ở `/dang-nhap` mỗi lần mở trang chủ quán, quầy hay trạm** — L1 (chỉ FE và Makefile; backend vẫn đòi phiên như cũ), chủ repo yêu cầu 2026-11-25 (*"tạm thời bỏ đăng nhập trong quá trình dev khi vào vận hành thực tế mới sử dụng. yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-379`, Claude duyệt · [chi tiết](#t-379)
-- [x] KC-19 **Bất biến I-046 (khoản con của mục theo dõi lượng nối đúng một thứ của sổ, cùng tên, cùng trạng thái ngừng) chưa có câu đối chiếu trên dữ liệu, dù đã hẹn trước nghiệm thu KC-13** — L2 (lớp kiểm thứ hai của tiền và sổ lượng), mở 2026-11-30 từ *Còn nợ* của KC-13 (chủ repo: *"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết lỗi cài trước, Codex viết câu và tài liệu trong `../lean_wt/KC-19`, Claude chạy `db-check` và duyệt; năm lỗi cài kêu đúng tập, `db-check` xanh 2026-11-30 · [chi tiết](backlog_done/backlog_KC.md#kc-19)
-- [x] KC-18 **Hai nút đầu trang Khoản chi (*Thêm mục chi*, *Ghi khoản chi*) bị bóp hẹp ở màn dưới 1100 px, chữ gãy ba dòng và tràn khỏi nút** — L1 (chỉ CSS), mở 2026-11-25 từ nghiệm thu KC-13 (chủ repo: *"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/KC-18`, Claude duyệt và đo 7 bề rộng, gate xanh 2026-11-30 · [chi tiết](backlog_done/backlog_KC.md#kc-18)
-- [x] KC-13 **Trang Khoản chi chưa được nghiệm thu trên backend và database thật: chưa ai đối chiếu tiền, lượng và hình với bản thiết kế ở bốn bề rộng màn** — L2 (đối chiếu tiền và lượng, không sửa code), chủ repo yêu cầu 2026-11-25 (*"yêu cầu codex làm bạn kiểm tra"*); Codex viết kịch bản trong `../lean_wt/KC-13`, Claude chạy và duyệt; tiền và lượng khớp 53/53, trình duyệt 20/20, một lỗi hình chuyển sang KC-18 · [chi tiết](backlog_done/backlog_KC.md#kc-13)
 - [x] T-377 **Hộp *Tạo bộ món riêng* ở trang Yêu thích không có ảnh, món và combo trông khác thẻ ở trang đặt món `/ban/[ma]`; tên nút cần đổi thành *Tạo món yêu thích*** — L1 (chỉ FE: chữ và phần nhìn, không đổi dữ liệu, giá hay lời gọi API), chủ repo yêu cầu 2026-11-24 (*"yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-377`, Claude duyệt · [chi tiết](#t-377)
-- [x] KC-17 **Bảng nguyên liệu ở Khoản chi xoá hết số khi đọc lại sổ lỗi, còn hàm thừa sau KC-14, và lịch sử sử dụng bẻ từng chữ ở màn 320 px** — L1 (chỉ FE), mở 2026-11-24 từ phần còn mở của KC-14 (chủ repo: *"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/KC-17`, Claude duyệt, gate xanh 2026-11-24 · [chi tiết](backlog_done/backlog_KC.md#kc-17)
-- [x] KC-14 **Thanh điều hướng chủ quán còn hai trang Kho và Nguyên liệu dù Khoản chi đã làm được hết việc của chúng** — L1 (chỉ FE: menu, chuyển hướng route cũ, mở sẵn nguyên liệu theo `?thu=`), chủ repo yêu cầu 2026-11-24 (*"tiếp tục yêu cầu codex làm các bước tiếp theo bạn kiểm tra"*); Codex làm trong `../lean_wt/KC-14`, Claude duyệt, gate xanh 2026-11-24 · [chi tiết](backlog_done/backlog_KC.md#kc-14)
+- [x] KC-14 **Thanh điều hướng chủ quán còn hai trang Kho và Nguyên liệu dù Khoản chi đã làm được hết việc của chúng** — L1 (chỉ FE: menu, chuyển hướng route cũ, mở sẵn nguyên liệu theo `?thu=`), chủ repo yêu cầu 2026-11-24 (*"tiếp tục yêu cầu codex làm các bước tiếp theo bạn kiểm tra"*); Codex làm trong `../lean_wt/KC-14`, Claude duyệt, gate xanh 2026-11-24 · [chi tiết](backlog_KC.md#kc-14)
 - [x] T-376 **Người làm của quán không có chỗ xem mình được giao việc gì và ngày nghỉ của mình** — L1 (chỉ FE, dùng cửa API sẵn có, không đổi dữ liệu hay quyền), chủ repo yêu cầu 2026-11-24; thêm trang Cá nhân ở khung quầy và trạm; Codex làm trong `../lean_wt/T-376`, Claude duyệt · [chi tiết](#t-376)
 - [x] T-375 **Trang Tài khoản khách chưa theo bản thiết kế hồ sơ: không có nút Cập nhật thông tin, không có lối sang Yêu thích** — L1 (chỉ FE, dùng cửa API sẵn có), chủ repo yêu cầu 2026-11-24; sửa tên · số · Gmail chờ U-126; Codex làm trong `../lean_wt/T-375`, Claude duyệt · [chi tiết](#t-375)
 - [x] T-374 **Khách điều hướng bằng một dòng chữ nhỏ trên đầu trang; cần thanh tab dưới đáy Đặt món · Đơn đã đặt · Tài khoản · Yêu thích** — L1 (chỉ FE điều hướng, không đổi route, dữ liệu hay quyền), chủ repo yêu cầu 2026-11-23; Codex làm trong `../lean_wt/T-374`, Claude duyệt · [chi tiết](#t-374)
 - [x] T-373 **Trang Theo dõi món trong app dùng màu xanh lá riêng, trông khác trang đặt món `/ban/[ma]` và căn chưa gọn** — L1 (chỉ FE, không đổi dữ liệu hay chữ), chủ repo yêu cầu 2026-11-23; Codex làm trong `../lean_wt/T-373`, Claude duyệt · [chi tiết](#t-373); **xong 2026-11-24**: cùng khung và màu `.khach-menu` sáng/tối, 8/8 ảnh tràn 0px, vitest 96/96
-- [x] KC-16 **Trang Khoản chi chưa làm được việc của Kho và Nguyên liệu: ghi/sửa lượng có lý do, đơn vị lần đầu, tỉ lệ nhắc, xếp thứ *Chưa xếp mục*, dùng lại thứ đã ngừng, chuyển mục** — L2 (ghi sổ lượng, chuyển mục kéo theo khoản chi), chủ repo yêu cầu 2026-11-23 (*"yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-16`, Claude duyệt, gate xanh 2026-11-24 · [chi tiết](backlog_done/backlog_KC.md#kc-16)
-- [x] KC-15 **Mục nguyên liệu chưa có lịch sử sử dụng và lịch sử mua hàng của cả mục, cạnh nhau, Hiện/Ẩn độc lập** — L2 (đọc sổ lượng và khoản chi ngoài bộ lọc), chủ repo yêu cầu 2026-11-23 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-15`, Claude duyệt, gate xanh 2026-11-23 · [chi tiết](backlog_done/backlog_KC.md#kc-15)
-- [x] KC-11 **Trang Khoản chi chưa có bảng nguyên liệu ba cột (ước tính còn dùng, lượng còn lại), chi tiết dưới dòng và lịch sử sử dụng của từng thứ** — L2 (đọc sổ lượng, ước tính), chủ repo yêu cầu 2026-11-23 (*"tiếp tục yêu codex làm bạn kiểm tra"*); Claude chia lại KC-11 cũ thành KC-11 · KC-15 · KC-16 và gộp KC-12; Claude viết test trước, Codex làm trong `../lean_wt/KC-11`, Claude duyệt, gate xanh 2026-11-23 · [chi tiết](backlog_done/backlog_KC.md#kc-11)
-- [x] T-372 **Khách đặt món ở `/ban/[ma]` xong không có nút theo dõi, và app chưa có trang Theo dõi món** — L2 (đường đọc công khai mới có tiền, ADR-148), chủ repo yêu cầu 2026-11-23; Claude viết ADR và test trước, Codex làm trong `../lean_wt/T-372`, Claude duyệt · [chi tiết](#t-372); **xong 2026-11-23**: `GET /qr-codes/{code}/progress`, `/ban/[ma]/theo-doi`, nút sau gửi và link đầu trang; gate xanh, be-check 33/33
+- [x] KC-16 **Trang Khoản chi chưa làm được việc của Kho và Nguyên liệu: ghi/sửa lượng có lý do, đơn vị lần đầu, tỉ lệ nhắc, xếp thứ *Chưa xếp mục*, dùng lại thứ đã ngừng, chuyển mục** — L2 (ghi sổ lượng, chuyển mục kéo theo khoản chi), chủ repo yêu cầu 2026-11-23 (*"yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-16`, Claude duyệt, gate xanh 2026-11-24 · [chi tiết](backlog_KC.md#kc-16)
+- [x] KC-15 **Mục nguyên liệu chưa có lịch sử sử dụng và lịch sử mua hàng của cả mục, cạnh nhau, Hiện/Ẩn độc lập** — L2 (đọc sổ lượng và khoản chi ngoài bộ lọc), chủ repo yêu cầu 2026-11-23 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-15`, Claude duyệt, gate xanh 2026-11-23 · [chi tiết](backlog_KC.md#kc-15)
+- [x] KC-11 **Trang Khoản chi chưa có bảng nguyên liệu ba cột (ước tính còn dùng, lượng còn lại), chi tiết dưới dòng và lịch sử sử dụng của từng thứ** — L2 (đọc sổ lượng, ước tính), chủ repo yêu cầu 2026-11-23 (*"tiếp tục yêu codex làm bạn kiểm tra"*); Claude chia lại KC-11 cũ thành KC-11 · KC-15 · KC-16 và gộp KC-12; Claude viết test trước, Codex làm trong `../lean_wt/KC-11`, Claude duyệt, gate xanh 2026-11-23 · [chi tiết](backlog_KC.md#kc-11)
+- [x] KC-10 **Các hộp thao tác của trang Khoản chi chưa dùng cửa mới: chọn theo dõi lượng khi thêm mục, ngày nhập hàng, thêm khoản con kèm tiền, sửa tiền đọc ngoài bộ lọc, ngừng dùng thứ nối sổ** — L2 (ghi tiền qua cửa thật), chủ repo yêu cầu 2026-11-23 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-10`, Claude duyệt, gate xanh 2026-11-23 · [chi tiết](backlog_KC.md#kc-10)
 - [x] T-371 **Trang Yêu thích trên app vẫn khác bản thiết kế `favourite.html` ở phần nhìn: màu nhấn cam, thẻ nền xám không viền, giá cạnh lựa chọn, khung viền bao ngoài** — L1 (chỉ kiểu FE, không đổi dữ liệu), chủ repo yêu cầu 2026-11-23; Codex làm trong `../lean_wt/T-371`, Claude duyệt · [chi tiết](#t-371); **xong 2026-11-23**: nút, giá, tab, khối tạo bộ cam (sáng `#EA6A0C`, tối `#FF7A1A`), bỏ khung viền ngoài, 8/8 ảnh 360/430 tràn 0px
-- [x] KC-10 **Các hộp thao tác của trang Khoản chi chưa dùng cửa mới: chọn theo dõi lượng khi thêm mục, ngày nhập hàng, thêm khoản con kèm tiền, sửa tiền đọc ngoài bộ lọc, ngừng dùng thứ nối sổ** — L2 (ghi tiền qua cửa thật), chủ repo yêu cầu 2026-11-23 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-10`, Claude duyệt, gate xanh 2026-11-23 · [chi tiết](backlog_done/backlog_KC.md#kc-10)
-- [x] T-370 **Bản thiết kế Theo dõi món đếm theo thành phần lẻ, chưa đếm số bánh theo cột như bảng của trang Vận hành, và chưa giữ nguyên đơn khách đã đặt** — L1 (sửa bản thiết kế HTML của T-369), chủ repo yêu cầu 2026-11-23; Codex làm trong `../lean_wt/T-370`, Claude duyệt · [chi tiết](#t-370); **xong 2026-11-23**: bảng số bánh Thịt 113 · Trứng 12/20/4 · Giò 26 vừa khung 360/430px, đơn 25 dòng thu gọn, tổng 1.010.000đ
-- [x] T-369 **Khách ngồi bàn chưa có trang theo dõi món: không biết còn bao nhiêu lượt gọi trước mình, đã ra bao nhiêu món, còn thiếu món gì** — L1 (bước 1 chỉ là bản thiết kế HTML tĩnh, không phải hợp đồng), chủ repo yêu cầu 2026-11-23; Codex làm trong `../lean_wt/T-369`, Claude duyệt · [chi tiết](#t-369); **bước 1 xong 2026-11-23**: `theo-doi-mon.html` năm trạng thái, 10/10 ảnh tràn 0px; API · backend · FE mở task mới khi chủ repo duyệt bản HTML
-- [x] KC-09 **Trang Khoản chi chưa có bảng tổng theo ngày, các khoản chi gom theo ngày, bảng khoản con ba cột và lịch sử chi riêng của từng khoản con** — L2 (hiện tiền từ backend), chủ repo yêu cầu 2026-11-23 (*"ok hãy tiếp tục giao cho codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-09`, Claude duyệt và sửa CSS màn hẹp, gate xanh 2026-11-23 · [chi tiết](backlog_done/backlog_KC.md#kc-09)
-- [x] T-367 **Trang Yêu thích trên app lệch bản thiết kế `favourite.html` ở màu, thẻ món, tab lọc và hộp tạo bộ** — L1 (chỉ FE), mở 2026-11-22 từ nghiệm thu YT-07; chủ repo chọn 2026-11-23 sửa điểm 3–6, không sửa màu nhấn và đầu trang; Codex làm, Claude duyệt · [chi tiết](#t-367)
 - [x] T-343 **Trigger giữ số đếm của ngày đã ký không lấy khoá ngày, nên lệnh SQL thẳng chạy cùng lúc với lần ký vẫn lọt** — L3 (ADR-080, I-021), chủ repo yêu cầu 2026-11-16 sau bản đánh giá database; thiết kế được duyệt 2026-11-23 (Sửa đổi ADR-080), Claude viết test, Codex viết migration · [chi tiết](#t-343)
+- [x] T-367 **Trang Yêu thích trên app lệch bản thiết kế `favourite.html` ở màu, thẻ món, tab lọc và hộp tạo bộ** — L1 (chỉ FE), mở 2026-11-22 từ nghiệm thu YT-07; chủ repo chọn 2026-11-23 sửa điểm 3–6, không sửa màu nhấn và đầu trang; Codex làm, Claude duyệt · [chi tiết](#t-367)
+- [x] KC-09 **Trang Khoản chi chưa có bảng tổng theo ngày, các khoản chi gom theo ngày, bảng khoản con ba cột và lịch sử chi riêng của từng khoản con** — L2 (hiện tiền từ backend), chủ repo yêu cầu 2026-11-23 (*"ok hãy tiếp tục giao cho codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-09`, Claude duyệt và sửa CSS màn hẹp, gate xanh 2026-11-23 · [chi tiết](backlog_KC.md#kc-09)
+- [x] T-369 **Khách ngồi bàn chưa có trang theo dõi món: không biết còn bao nhiêu lượt gọi trước mình, đã ra bao nhiêu món, còn thiếu món gì** — L1 (bước 1 chỉ là bản thiết kế HTML tĩnh, không phải hợp đồng), chủ repo yêu cầu 2026-11-23; Codex làm trong `../lean_wt/T-369`, Claude duyệt · [chi tiết](#t-369); **bước 1 xong 2026-11-23**: `theo-doi-mon.html` năm trạng thái, 10/10 ảnh tràn 0px; API · backend · FE mở task mới khi chủ repo duyệt bản HTML
 - [x] T-368 **Tạo tài khoản khách thử để đăng nhập trang Yêu thích trên máy dev** — L1, chủ repo yêu cầu và xong 2026-11-23; tài khoản khách trong database làm việc đăng nhập và đọc Yêu thích đạt, thông tin ở `docs/command/tai-khoan-dev.md` · [chi tiết](#t-368)
-- [x] KC-07 **Backend chưa trả ước tính còn dùng của từng nguyên liệu: mức dùng 7 ngày có ghi, số ngày còn, Hết theo sổ** — L2 (hợp đồng đọc lượng, I-025), chủ repo yêu cầu 2026-11-23 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-07`, Claude duyệt và sửa phép chia, chủ repo xác nhận ba điểm suy ra · [chi tiết](backlog_done/backlog_KC.md#kc-07)
+- [x] KC-07 **Backend chưa trả ước tính còn dùng của từng nguyên liệu: mức dùng 7 ngày có ghi, số ngày còn, Hết theo sổ** — L2 (hợp đồng đọc lượng, I-025), chủ repo yêu cầu 2026-11-23 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-07`, Claude duyệt và sửa phép chia, chủ repo xác nhận ba điểm suy ra · [chi tiết](backlog_KC.md#kc-07)
 - [x] T-366 **Các khối dưới Mua nguyên liệu còn nhiều viền bao** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-22; bỏ viền khung và căn hai lịch sử sát mép nội dung như Mua nguyên liệu · [chi tiết](#t-366)
-- [x] KC-06 **Backend chưa ghi được phần gộp Kho vào Khoản chi: cờ theo dõi lượng, xếp mục, một tên, ngừng dùng và dùng lại, chuyển mục, ngày nhập, ô lượng, thêm thứ kèm tiền** — L2 (cửa ghi tiền và lượng, hợp đồng), chủ repo yêu cầu 2026-11-22 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-06`, Claude duyệt và sửa ba chỗ, gate xanh 2026-11-22 · [chi tiết](backlog_done/backlog_KC.md#kc-06)
-- [x] KC-05 **Backend chưa trả tổng tiền theo ngày, chưa đọc được lịch sử một khoản con và ngày chi gần nhất ngoài bộ lọc** — L2 (hợp đồng đọc tiền), chủ repo yêu cầu 2026-11-22; Claude viết test trước rồi tự làm vì Codex hết hạn mức, chưa ai duyệt độc lập · [chi tiết](backlog_done/backlog_KC.md#kc-05)
-- [x] KC-02 **Database chưa nối mục chi với sổ nguyên liệu: chưa có cờ theo dõi lượng, nối một thứ một khoản con, ngừng dùng, ngày nhập** — L2, chủ repo yêu cầu 2026-11-22; Claude viết test trước, Codex làm migration, Claude làm nốt khi Codex hết hạn mức · [chi tiết](backlog_done/backlog_KC.md#kc-02)
-- [x] KC-01 **Gộp Kho và Nguyên liệu vào Khoản chi chưa có thiết kế chốt: nối danh mục, ngày nhập, ngừng dùng, cửa gộp, ước tính** — L3, chủ repo yêu cầu 2026-11-22 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết ADR, chủ repo duyệt · [chi tiết](backlog_done/backlog_KC.md#kc-01)
-- [x] KC-08 **Trang Khoản chi thật chưa có bố cục gọn của bản HTML: khối chọn ngày, mục xếp dọc, đầu khối có Hiện/Ẩn** — L1 (chỉ FE, dùng API đang có), chủ repo yêu cầu 2026-11-22; Codex làm trong `../lean_wt/KC-08`, Claude duyệt · [chi tiết](backlog_done/backlog_KC.md#kc-08)
+- [x] KC-06 **Backend chưa ghi được phần gộp Kho vào Khoản chi: cờ theo dõi lượng, xếp mục, một tên, ngừng dùng và dùng lại, chuyển mục, ngày nhập, ô lượng, thêm thứ kèm tiền** — L2 (cửa ghi tiền và lượng, hợp đồng), chủ repo yêu cầu 2026-11-22 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết test trước, Codex làm trong `../lean_wt/KC-06`, Claude duyệt và sửa ba chỗ, gate xanh 2026-11-22 · [chi tiết](backlog_KC.md#kc-06)
+- [x] KC-05 **Backend chưa trả tổng tiền theo ngày, chưa đọc được lịch sử một khoản con và ngày chi gần nhất ngoài bộ lọc** — L2 (hợp đồng đọc tiền), chủ repo yêu cầu 2026-11-22; Claude viết test trước rồi tự làm vì Codex hết hạn mức, chưa ai duyệt độc lập · [chi tiết](backlog_KC.md#kc-05)
+- [x] KC-02 **Database chưa nối mục chi với sổ nguyên liệu: chưa có cờ theo dõi lượng, nối một thứ một khoản con, ngừng dùng, ngày nhập** — L2, chủ repo yêu cầu 2026-11-22; Claude viết test trước, Codex làm migration, Claude làm nốt khi Codex hết hạn mức · [chi tiết](backlog_KC.md#kc-02)
+- [x] KC-01 **Gộp Kho và Nguyên liệu vào Khoản chi chưa có thiết kế chốt: nối danh mục, ngày nhập, ngừng dùng, cửa gộp, ước tính** — L3, chủ repo yêu cầu 2026-11-22 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Claude viết ADR, chủ repo duyệt · [chi tiết](backlog_KC.md#kc-01)
+- [x] KC-08 **Trang Khoản chi thật chưa có bố cục gọn của bản HTML: khối chọn ngày, mục xếp dọc, đầu khối có Hiện/Ẩn** — L1 (chỉ FE, dùng API đang có), chủ repo yêu cầu 2026-11-22; Codex làm trong `../lean_wt/KC-08`, Claude duyệt · [chi tiết](backlog_KC.md#kc-08)
 - [x] T-365 **Khung Mua nguyên liệu còn viền ngoài** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-22: bỏ viền khung ngoài riêng mục Mua nguyên liệu · [chi tiết](#t-365)
 - [x] T-364 **Lời chủ repo cho sáu câu của lane Khoản chi chưa vào owner, sổ KC còn các nhánh có điều kiện** — L1 (ghi lời đã nói, chỉ tài liệu), chủ repo yêu cầu và trả lời 2026-11-22: gộp Kho và Nguyên liệu vào Khoản chi; đóng U-120…U-125 · [chi tiết](#t-364)
 - [x] T-363 **Trang Khoản chi theo bản thiết kế chưa có lộ trình dựng thật từ database, backend tới giao diện** — L1 (mở lane, chỉ tài liệu), chủ repo yêu cầu 2026-11-22; Codex viết sổ `work/backlog_KC.md`, Claude kiểm từng bước với database, backend và FE đang có · [chi tiết](#t-363)
-- [x] YT-07 **Trang Yêu thích chưa được nghiệm thu trên app chạy so với bản thiết kế** — L1, sau YT-06; Codex viết kịch bản Playwright trong `../lean_wt/YT-07`, Claude chạy trên app thật và duyệt (nhận 2026-11-22) · [mô tả](backlog_done/backlog_YT.md#yt-07); **xong 2026-11-22**: kịch bản trên app thật `TONG pass=65 fail=0`; lệch so với bản thiết kế ghi thành T-367
+- [x] YT-07 **Trang Yêu thích chưa được nghiệm thu trên app chạy so với bản thiết kế** — L1, sau YT-06; Codex viết kịch bản Playwright trong `../lean_wt/YT-07`, Claude chạy trên app thật và duyệt (nhận 2026-11-22) · [mô tả](backlog_YT.md#yt-07); **xong 2026-11-22**: kịch bản trên app thật `TONG pass=65 fail=0`; lệch so với bản thiết kế ghi thành T-367
 - [x] T-362 **Khối Tổng tiền theo khoảng ngày cần gọn hơn** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-22; rút nội dung và bố cục chọn nhanh · [chi tiết](#t-362)
 - [x] T-361 **Bốn khu khoản chi cần đầu khối gọn và bảng mỗi ngày một hàng** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; áp dụng cho Điện, nước; Đồ dùng cho quán; Sổ khoản chi; Các khoản chi · [chi tiết](#t-361)
 - [x] T-360 **Lịch sử mua hàng cần trình bày giống lịch sử sử dụng nguyên liệu** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; tiêu đề và nút cùng hàng, bảng gộp theo ngày nhập · [chi tiết](#t-360)
-- [x] YT-06 **Thực đơn và trang chi tiết chưa có nút thả tim** — L1, sau YT-05; Codex làm trong `../lean_wt/YT-06`, Claude duyệt (nhận 2026-11-21) · [mô tả](backlog_done/backlog_YT.md#yt-06); **xong 2026-11-21**: `NutTim` trên thực đơn web và trang chi tiết, 22 test, `fe-check` 845/845
+- [x] YT-06 **Thực đơn và trang chi tiết chưa có nút thả tim** — L1, sau YT-05; Codex làm trong `../lean_wt/YT-06`, Claude duyệt (nhận 2026-11-21) · [mô tả](backlog_YT.md#yt-06); **xong 2026-11-21**: `NutTim` trên thực đơn web và trang chi tiết, 22 test, `fe-check` 845/845
 - [x] T-359 **Lịch sử sử dụng nguyên liệu cần liệt kê theo từng ngày** — L1 (chỉ bản HTML xem thử), chủ repo bổ sung và xong 2026-11-21: mỗi ngày một hàng; đầu khối chỉ còn tiêu đề và nút Hiện/Ẩn cùng hàng · [chi tiết](#t-359)
 - [x] T-358 **Bộ lọc ngày của nguyên liệu cần mở bằng nút ngay tại đầu bảng** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; nút Lọc ngày mở hai ô chọn ngày và giữ lọc khi thu gọn · [chi tiết](#t-358)
 - [x] T-357 **Hai lịch sử nguyên liệu cần nằm cùng hàng và có nút Ẩn/Hiện riêng** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; hai khung cạnh nhau trên màn rộng, nút Ẩn/Hiện độc lập · [chi tiết](#t-357)
@@ -197,17 +141,17 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-347 **Trang Vận hành và trang Tổng kết đọc chậm dần theo toàn bộ lịch sử bán (đo được 595 giây và 1,8 giây trên dữ liệu ba năm)** — L2 (câu đọc của I-019 và I-014, kết quả không được đổi), Claude mở 2026-11-18 từ số đo của T-340, làm 2026-11-20 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*): Claude viết test "kết quả không đổi" trước, Codex làm trong `../lean_wt/T-347` · F-083 · [chi tiết](#t-347)
 - [x] T-342 **Ngày bán và mốc ghi tiền không bị buộc khớp nhau ở database, chỉ phát hiện sau bằng bộ đối chiếu** — L2 (QD-31, tiền theo ngày), mở 2026-11-20 song song với T-341 (chủ repo: *"làm song song"*), ADR-146, Claude viết test trước `db/tests/qd31_sale_date_matches_booked_at.sql`, Codex làm trong `../lean_wt/T-342`; chủ repo yêu cầu 2026-11-16 sau bản đánh giá database · [chi tiết](#t-342)
 - [x] T-341 **Vai ứng dụng còn quyền sửa dòng đơn, nên dòng combo sửa được thành hình sai** — L2 (I-034), chủ repo yêu cầu 2026-11-16 sau bản đánh giá database; mở 2026-11-20 (*"tiếp tục yêu cầu codex làm task khác"*), Claude viết test trước `db/tests/i034_order_line_no_app_update.sql`, Codex làm trong `../lean_wt/T-341` · [chi tiết](#t-341)
-- [x] YT-05 **Khách chưa có trang Yêu thích thật trên web** — L2, sau YT-04, theo `favourite.html`; Claude viết test trước `fe/src/app/khach/yeu-thich/yeu-thich.test.tsx`, Codex làm trong `../lean_wt/YT-05` trên nền YT-03 · YT-04 chưa commit (nhận 2026-11-20) · [mô tả](backlog_done/backlog_YT.md#yt-05); **xong 2026-11-21**: trang `/khach/yeu-thich`, 28 test FE, gate đủ ba bước xanh trên `657bfcb` (bước 49, hợp đồng 0.76.0)
+- [x] YT-05 **Khách chưa có trang Yêu thích thật trên web** — L2, sau YT-04, theo `favourite.html`; Claude viết test trước `fe/src/app/khach/yeu-thich/yeu-thich.test.tsx`, Codex làm trong `../lean_wt/YT-05` trên nền YT-03 · YT-04 chưa commit (nhận 2026-11-20) · [mô tả](backlog_YT.md#yt-05); **xong 2026-11-21**: trang `/khach/yeu-thich`, 28 test FE, gate đủ ba bước xanh trên `657bfcb` (bước 49, hợp đồng 0.76.0)
 - [x] T-352 **Bản HTML Khoản chi chưa có lịch sử mua nguyên liệu dễ tìm** — L1 (chỉ bản xem thử), chủ repo yêu cầu và xong 2026-11-20; hiện từng lần mua với ngày nhập, ngày chi, mặt hàng và số tiền · [chi tiết](#t-352)
 - [x] T-351 **Bản HTML Khoản chi chưa có lịch sử nguyên liệu đã dùng theo từng ngày** — L1 (chỉ bản xem thử), chủ repo yêu cầu và xong 2026-11-20; dưới danh mục nguyên liệu có lịch sử theo ngày, lọc từng thứ và trạng thái chưa có lần ghi · [chi tiết](#t-351)
-- [x] YT-04 **Chưa có API đọc và ghi món yêu thích theo tài khoản khách** — L2; Claude viết test trước `be/internal/yeuthich/http_test.go` (9 ca, đỏ 2026-11-20), Codex làm trong `../lean_wt/YT-04` trên nền YT-03 chưa commit · [mô tả](backlog_done/backlog_YT.md#yt-04); **xong trong worktree 2026-11-20**: chín `TestI045_*` và be-check 33/33 đạt, hợp đồng 0.74.0; thêm I-045; đưa về cây chính 2026-11-21 trên `657bfcb` (hợp đồng 0.76.0)
+- [x] YT-04 **Chưa có API đọc và ghi món yêu thích theo tài khoản khách** — L2; Claude viết test trước `be/internal/yeuthich/http_test.go` (9 ca, đỏ 2026-11-20), Codex làm trong `../lean_wt/YT-04` trên nền YT-03 chưa commit · [mô tả](backlog_YT.md#yt-04); **xong trong worktree 2026-11-20**: chín `TestI045_*` và be-check 33/33 đạt, hợp đồng 0.74.0; thêm I-045; đưa về cây chính 2026-11-21 trên `657bfcb` (hợp đồng 0.76.0)
 - [x] T-350 **Bản HTML Khoản chi chưa hiện ngày nhập và ước tính hàng còn dùng được bao nhiêu ngày** — L1 (chỉ bản thiết kế minh hoạ), chủ repo yêu cầu 2026-11-19, xong 2026-11-20; ngày nhập tách ngày chi, số còn và mức tiêu thụ tự nhập, ước tính ngày còn; Codex làm · [chi tiết](#t-350)
 - [x] T-307 **Chủ quán chưa đổi được ảnh món lẻ ở `/chu-quan/san-pham`: ảnh vẫn chọn theo tên món viết cứng trong code** — L2 (cột `menu_item.image_code`, hai cửa API, ghi tệp), chủ repo yêu cầu lại 2026-11-19; hồi sinh bản Codex làm 2026-11-07 ở `../lean_wt/T-307` (chưa ghép, chưa duyệt) lên nền `e69d481` theo ADR-142 điểm 4; Codex làm, Claude duyệt · [chi tiết](#t-307)
 - [x] T-349 **Next.js 16.4.2 dính hai khuyến cáo bảo mật mới, `next build` lại dừng cách lượt** — L1 (đổi phụ thuộc `fe/`), chủ repo yêu cầu 2026-11-19; nâng `next` · `eslint-config-next` lên 16.4.6; Codex làm, Claude duyệt · [chi tiết](#t-349); **xong 2026-11-22**: `npm ls` 16.4.6, audit không còn `next`, `next build` hai lần exit 0
-- [x] YT-03 **Database chưa có chỗ cất món yêu thích và bộ món riêng của khách** — L2; Claude viết test trước `db/tests/yt03_customer_favourite.sql` (đỏ 2026-11-19), Codex làm trong `../lean_wt/YT-03` · [mô tả](backlog_done/backlog_YT.md#yt-03); **xong trong worktree 2026-11-20**: db-check và be-check 32/32 đạt; đưa về cây chính 2026-11-21 trên `657bfcb` (bước 49, hợp đồng 0.75.0)
-- [x] YT-02 **Chưa chốt món yêu thích của khách lưu gì, ở đâu, và món ngừng bán thì hiện ra sao** — L2, xong 2026-11-19: Claude soạn ADR-145, chủ repo chọn *"Duyệt, giao Codex làm"*; U-119 đóng (*"Mời đăng nhập"*); route `/khach/yeu-thich` dự kiến ở `01-khung-fe.md` · [mô tả](backlog_done/backlog_YT.md#yt-02)
-- [x] YT-01 **Bản thiết kế trang Yêu thích còn món bịa, chưa theo menu và giá thật của database quán** — L1 (tệp HTML mẫu, không đổi hành vi app), chủ repo yêu cầu 2026-11-18; dữ liệu chụp từ `GET /menu` và `POST /price-quotes` của app đang chạy, thay phiếu `prompt/t-345.md`; Codex làm, Claude duyệt, xong cùng ngày: 7 món lẻ, 7 combo, 33 ô giá khớp database; trình duyệt 20/20 đạt ở 360px và 430px · [mô tả](backlog_done/backlog_YT.md#yt-01)
-- [x] T-348 **Trang Yêu thích chưa có lộ trình dựng thật từ database, backend tới giao diện** — L1 (mở lane, chỉ tài liệu), chủ repo yêu cầu 2026-11-18; sổ `work/backlog_done/backlog_YT.md` bảy bước, dòng §2 ở `CLAUDE.md`, mở U-119 · [chi tiết](#t-348)
+- [x] YT-03 **Database chưa có chỗ cất món yêu thích và bộ món riêng của khách** — L2; Claude viết test trước `db/tests/yt03_customer_favourite.sql` (đỏ 2026-11-19), Codex làm trong `../lean_wt/YT-03` · [mô tả](backlog_YT.md#yt-03); **xong trong worktree 2026-11-20**: db-check và be-check 32/32 đạt; đưa về cây chính 2026-11-21 trên `657bfcb` (bước 49, hợp đồng 0.75.0)
+- [x] YT-02 **Chưa chốt món yêu thích của khách lưu gì, ở đâu, và món ngừng bán thì hiện ra sao** — L2, xong 2026-11-19: Claude soạn ADR-145, chủ repo chọn *"Duyệt, giao Codex làm"*; U-119 đóng (*"Mời đăng nhập"*); route `/khach/yeu-thich` dự kiến ở `01-khung-fe.md` · [mô tả](backlog_YT.md#yt-02)
+- [x] YT-01 **Bản thiết kế trang Yêu thích còn món bịa, chưa theo menu và giá thật của database quán** — L1 (tệp HTML mẫu, không đổi hành vi app), chủ repo yêu cầu 2026-11-18; dữ liệu chụp từ `GET /menu` và `POST /price-quotes` của app đang chạy, thay phiếu `prompt/t-345.md`; Codex làm, Claude duyệt, xong cùng ngày: 7 món lẻ, 7 combo, 33 ô giá khớp database; trình duyệt 20/20 đạt ở 360px và 430px · [mô tả](backlog_YT.md#yt-01)
+- [x] T-348 **Trang Yêu thích chưa có lộ trình dựng thật từ database, backend tới giao diện** — L1 (mở lane, chỉ tài liệu), chủ repo yêu cầu 2026-11-18; sổ `work/backlog_YT.md` bảy bước, dòng §2 ở `CLAUDE.md`, mở U-119 · [chi tiết](#t-348)
 - [x] T-346 **Bản thiết kế thứ hai cho trang Yêu thích: Mâm quen và món đã thả tim theo nhân, menu thật** — L1 (tệp HTML mẫu mới, không đổi hành vi app), chủ repo yêu cầu 2026-11-18, xong cùng ngày; `favourite/mon-quen.html`, danh mục 13 món khớp §4.9 · §4.3; Codex làm, Claude duyệt và chạy trình duyệt · [chi tiết](#t-346)
 - [x] T-344 **`next build` tự dừng một lần mỗi khi Next.js có khuyến cáo bảo mật mới, làm gate lúc đỏ lúc xanh — lần hai (F-076)** — L1, xong 2026-11-18; `fe-check` nhận ra đúng lời dừng, chạy lại build đúng một lần và in `NOTE` mỗi lượt cho tới khi `next` được nâng; nâng `next` lên 16.4.6 vẫn chờ chủ repo quyết; Codex làm một vòng, Claude duyệt · [chi tiết](#t-344)
 - [x] T-340 **Bảng vết và bốn đường đọc chính chưa có chỉ mục, mỗi lần tính giá quét cả lịch sử sửa** — L2 (lược đồ; không đổi dữ liệu hay hành vi), chủ repo yêu cầu 2026-11-16 sau bản đánh giá database; Codex làm song song với T-339 từ 2026-11-17 (scope không chạm nhau), Claude duyệt · [chi tiết](#t-340)
@@ -433,74 +377,74 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-205 **Địa chỉ và giờ mở trên Google (hai vế của U-094)** — shop-facts §1 có địa chỉ và *trừ Tết âm lịch*; JSON-LD trang chủ có `address` · `openingHoursSpecification` 06:00–11:00 mọi ngày; U-094 hẹp lại còn tên miền và câu mô tả — L1 — 2026-10-19 · Claude Code theo lời chủ repo trong hội thoại · [chi tiết](#t-205)
 - [x] T-204 **Ba lúc chưa có mốc vẫn nhắc POS kiểm tra (U-102)** — chưa có lần nhập · lần nhập gần nhất ghi 0 ⇒ `check_reminder: true`, POS thấy tên thứ ấy ở `GET /supply-check-reminders`; dùng trước ngày nhập đầu ⇒ so tỉ lệ như thường; hợp đồng 0.42.0 (cờ thôi `null`); trang kho và tổng quan nói *Nhắc POS kiểm tra* kèm lý do — L1 — mở và nhận 2026-10-19 · Claude Code theo lời chủ repo chọn *"Luôn nhắc POS kiểm tra"*, vế 3 *"Đã có lần nhập thì so tỉ lệ như thường"* — 2026-10-19 · [chi tiết](#t-204)
 - [x] T-203 **Cửa duyệt không trao cờ chủ quán (F-071)** — `POST /accounts/{account_id}/approval` từ chối `person_id` của người mang cờ chủ quán bằng `409 account_person_is_owner` (`field: person_id`); hợp đồng 0.41.0; trang nhân viên nói đúng lời; vế mới của `I-033` — L2 — mở 2026-10-19 · Claude Code (dẫn, test trước, duyệt), Codex thi công theo lời chủ repo *"hãy yêu cầu codex làm f-071. đồng ý với đề xuất của bạn"* — 2026-10-19; Codex thi công, Claude duyệt và chạy thật · [chi tiết](#t-203)
-- [x] P4A-11 **Trang đào tạo của chủ quán** — ghi nhận xét và đánh giá *làm được · chưa* về một người, sửa · ẩn có lý do (`/training-records*`); hướng dẫn chữ · ảnh · video gắn từng việc được giao, sửa chữ · ẩn có lý do (`/assigned-tasks/{assigned_task_id}/guides` · `/assigned-task-guides*`); POS làm từ quầy chưa có màn — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt, chạy thật), Codex thi công kể cả test theo cùng lời — 2026-10-19; Codex hết hạn mức giữa chừng, Claude làm nốt · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-11)
-- [x] P4A-10 **Trang khoản chi của chủ quán (chi phí marketing là một loại chi)** — loại chi khai rõ nguồn két · tiền riêng (`/expense-categories`), ghi · sửa có lý do khoản chi, lọc theo khoảng ngày · loại · nguồn, tổng do backend cộng (`/expenses*`); không ngân sách, không chiến dịch — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt, chạy thật), Codex thi công kể cả test theo cùng lời — 2026-10-19; Codex hết hạn mức giữa chừng, Claude làm nốt · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-10)
-- [x] P4A-09 **Trang kho của chủ quán** — đọc `GET /supply-stock`: hai tổng, số thiếu theo phép trừ §8.4, lần nhập gần nhất, tỉ lệ nhắc và cờ nhắc POS kiểm tra đúng như backend trả; đặt tỉ lệ có lý do (`PUT /supply-items/{supply_item_id}/reminder-ratio`); không *dự kiến hết*, không so ngưỡng hay trừ ở trình duyệt — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt, chạy thật), Codex thi công kể cả test theo lời chủ repo *"hãy yêu cầu codex làm nốt 3 task trên nếu codex hết token bẹn làm nốt"* — 2026-10-19; Codex hết hạn mức giữa chừng, Claude làm nốt · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-09)
-- [x] P4A-08 **Trang nguyên liệu của chủ quán** — danh mục nguyên liệu (`/supply-items`), thêm thứ, đặt đơn vị lần đầu, sổ ngày của từng thứ: ghi con số mua vào · đã dùng, sửa có lý do (`/supply-day-entries*`); không bày số thiếu, tỉ lệ hay lời nhắc (thuộc `P4A-09`), không tính ở trình duyệt — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt, chạy thật), Codex thi công kể cả test theo lời chủ repo *"hãy yêu cầu codex làm 2 task trên bạn kiểm tra"* — 2026-10-19 · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-08)
-- [x] P4A-07 **Trang giao việc của chủ quán** — danh sách việc mới nhất trước, lọc theo người nhận (`GET /assigned-tasks`), giao việc, sửa có lý do, đánh dấu xong · bỏ đánh dấu, xoá là ẩn có lý do (`/assigned-tasks*`); không hướng dẫn (thuộc `P4A-11`), không hạn — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt, chạy thật), Codex thi công kể cả test theo cùng lời — 2026-10-19; còn POS giao việc từ quầy (chưa có bước) · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-07)
-- [x] P4A-06 **Trang nhân viên của chủ quán** — danh sách tài khoản theo trạng thái (`GET /accounts`), duyệt kèm vai và người trong quán, từ chối, khoá, mở lại kèm mật khẩu tạm (`/accounts/{account_id}/approval|rejection|lock|unlock`); không bày mật khẩu, không xoá — L2 — mở và nhận 2026-10-19 · Claude Code (dẫn, test trước, thi công, chưa review độc lập) theo lời chủ repo *"hãy đọc kĩ và làm task trên"* — 2026-10-19; mở **F-071** (backend gắn được người chủ quán khi duyệt) · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-06)
-- [x] P4A-05 **Trang danh mục và trang combo của chủ quán** — danh mục: xem, thêm, đổi tên · ẩn có lý do, xếp · chuyển món (`/menu-categories*`, `PUT /menu-items/{menu_item_id}/category`); combo: xem, lập với **giá riêng**, đổi giá ngoài giờ bán · ẩn có lý do (`/menu-combos*`); mức phụ thu theo món chỉ đọc; **topping chưa có cửa thêm** nên không làm — L2 — mở và nhận 2026-10-19 · Claude Code (dẫn, test trước, duyệt), Codex thi công theo lời chủ repo *"yêu cầu codex làm bạn kiểm tra"* — 2026-10-19; còn đặt phụ thu combo và topping · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-05)
-- [x] P4A-04 **Trang sản phẩm của chủ quán** — xem mọi món theo danh mục (`GET /menu-categories`), thêm món kèm thành phần (`POST /menu-items`), đổi tên món có lý do (`PUT /menu-items/{menu_item_id}`); không sửa giá, không ngừng bán (thuộc `P4-05`), không tự tính giá — L2 — mở và nhận 2026-10-19 · Claude Code (dẫn, test trước, duyệt), Codex thi công theo lời chủ repo *"yêu cầu codex làm bạn kiểm tra"* — 2026-10-19 · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-04)
-- [x] P4A-03 **Trang tổng kết theo ngày bán** — bốn mục từ `GET /sale-days/{sale_date}/summary`, ngày mặc định do backend trả, ngày xem trên URL, nhắc kho là kết quả hiện tại — L2 — mở 2026-10-19, **cần xong trước:** `P4A-01` · nhận 2026-10-19 · Claude Code (dẫn, test trước, duyệt), Codex thi công theo lời chủ repo *"yêu cầu codex làm bạn kiểm tra"* — 2026-10-19 · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-03)
-- [x] P4A-02 **Trang tổng quan của chủ quán** — bảy mục §8.6 từ `GET /owner-overview`, ô nhập hai số tối thiểu (`PUT /daily-minimums/{sale_date}`), không kéo theo chu kỳ, bày `read_at`, tạm tính không giống doanh thu — L2 — mở 2026-10-19, **cần xong trước:** `P4A-01` · nhận 2026-10-19 · Claude Code (dẫn, test trước, duyệt), Codex thi công — 2026-10-19 · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-02)
-- [x] P4A-01 **Khung admin dưới `/chu-quan`** — layout chung có gác theo phiên và thanh điều hướng đọc từ một danh sách; `/chu-quan` là trang Tổng quan, `/chu-quan/tong-ket` là Tổng kết; không khung `/admin` thứ hai, không bảng quyền thứ hai — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt), Codex thi công theo lời chủ repo *"yêu cầu codex làm tiếp bạn kiểm tra"* — 2026-10-19 · [chi tiết](backlog_done/backlog_FE_AD.md#p4a-01)
+- [x] P4A-11 **Trang đào tạo của chủ quán** — ghi nhận xét và đánh giá *làm được · chưa* về một người, sửa · ẩn có lý do (`/training-records*`); hướng dẫn chữ · ảnh · video gắn từng việc được giao, sửa chữ · ẩn có lý do (`/assigned-tasks/{assigned_task_id}/guides` · `/assigned-task-guides*`); POS làm từ quầy chưa có màn — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt, chạy thật), Codex thi công kể cả test theo cùng lời — 2026-10-19; Codex hết hạn mức giữa chừng, Claude làm nốt · [chi tiết](backlog_FE_AD.md#p4a-11)
+- [x] P4A-10 **Trang khoản chi của chủ quán (chi phí marketing là một loại chi)** — loại chi khai rõ nguồn két · tiền riêng (`/expense-categories`), ghi · sửa có lý do khoản chi, lọc theo khoảng ngày · loại · nguồn, tổng do backend cộng (`/expenses*`); không ngân sách, không chiến dịch — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt, chạy thật), Codex thi công kể cả test theo cùng lời — 2026-10-19; Codex hết hạn mức giữa chừng, Claude làm nốt · [chi tiết](backlog_FE_AD.md#p4a-10)
+- [x] P4A-09 **Trang kho của chủ quán** — đọc `GET /supply-stock`: hai tổng, số thiếu theo phép trừ §8.4, lần nhập gần nhất, tỉ lệ nhắc và cờ nhắc POS kiểm tra đúng như backend trả; đặt tỉ lệ có lý do (`PUT /supply-items/{supply_item_id}/reminder-ratio`); không *dự kiến hết*, không so ngưỡng hay trừ ở trình duyệt — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt, chạy thật), Codex thi công kể cả test theo lời chủ repo *"hãy yêu cầu codex làm nốt 3 task trên nếu codex hết token bẹn làm nốt"* — 2026-10-19; Codex hết hạn mức giữa chừng, Claude làm nốt · [chi tiết](backlog_FE_AD.md#p4a-09)
+- [x] P4A-08 **Trang nguyên liệu của chủ quán** — danh mục nguyên liệu (`/supply-items`), thêm thứ, đặt đơn vị lần đầu, sổ ngày của từng thứ: ghi con số mua vào · đã dùng, sửa có lý do (`/supply-day-entries*`); không bày số thiếu, tỉ lệ hay lời nhắc (thuộc `P4A-09`), không tính ở trình duyệt — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt, chạy thật), Codex thi công kể cả test theo lời chủ repo *"hãy yêu cầu codex làm 2 task trên bạn kiểm tra"* — 2026-10-19 · [chi tiết](backlog_FE_AD.md#p4a-08)
+- [x] P4A-07 **Trang giao việc của chủ quán** — danh sách việc mới nhất trước, lọc theo người nhận (`GET /assigned-tasks`), giao việc, sửa có lý do, đánh dấu xong · bỏ đánh dấu, xoá là ẩn có lý do (`/assigned-tasks*`); không hướng dẫn (thuộc `P4A-11`), không hạn — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt, chạy thật), Codex thi công kể cả test theo cùng lời — 2026-10-19; còn POS giao việc từ quầy (chưa có bước) · [chi tiết](backlog_FE_AD.md#p4a-07)
+- [x] P4A-06 **Trang nhân viên của chủ quán** — danh sách tài khoản theo trạng thái (`GET /accounts`), duyệt kèm vai và người trong quán, từ chối, khoá, mở lại kèm mật khẩu tạm (`/accounts/{account_id}/approval|rejection|lock|unlock`); không bày mật khẩu, không xoá — L2 — mở và nhận 2026-10-19 · Claude Code (dẫn, test trước, thi công, chưa review độc lập) theo lời chủ repo *"hãy đọc kĩ và làm task trên"* — 2026-10-19; mở **F-071** (backend gắn được người chủ quán khi duyệt) · [chi tiết](backlog_FE_AD.md#p4a-06)
+- [x] P4A-05 **Trang danh mục và trang combo của chủ quán** — danh mục: xem, thêm, đổi tên · ẩn có lý do, xếp · chuyển món (`/menu-categories*`, `PUT /menu-items/{menu_item_id}/category`); combo: xem, lập với **giá riêng**, đổi giá ngoài giờ bán · ẩn có lý do (`/menu-combos*`); mức phụ thu theo món chỉ đọc; **topping chưa có cửa thêm** nên không làm — L2 — mở và nhận 2026-10-19 · Claude Code (dẫn, test trước, duyệt), Codex thi công theo lời chủ repo *"yêu cầu codex làm bạn kiểm tra"* — 2026-10-19; còn đặt phụ thu combo và topping · [chi tiết](backlog_FE_AD.md#p4a-05)
+- [x] P4A-04 **Trang sản phẩm của chủ quán** — xem mọi món theo danh mục (`GET /menu-categories`), thêm món kèm thành phần (`POST /menu-items`), đổi tên món có lý do (`PUT /menu-items/{menu_item_id}`); không sửa giá, không ngừng bán (thuộc `P4-05`), không tự tính giá — L2 — mở và nhận 2026-10-19 · Claude Code (dẫn, test trước, duyệt), Codex thi công theo lời chủ repo *"yêu cầu codex làm bạn kiểm tra"* — 2026-10-19 · [chi tiết](backlog_FE_AD.md#p4a-04)
+- [x] P4A-03 **Trang tổng kết theo ngày bán** — bốn mục từ `GET /sale-days/{sale_date}/summary`, ngày mặc định do backend trả, ngày xem trên URL, nhắc kho là kết quả hiện tại — L2 — mở 2026-10-19, **cần xong trước:** `P4A-01` · nhận 2026-10-19 · Claude Code (dẫn, test trước, duyệt), Codex thi công theo lời chủ repo *"yêu cầu codex làm bạn kiểm tra"* — 2026-10-19 · [chi tiết](backlog_FE_AD.md#p4a-03)
+- [x] P4A-02 **Trang tổng quan của chủ quán** — bảy mục §8.6 từ `GET /owner-overview`, ô nhập hai số tối thiểu (`PUT /daily-minimums/{sale_date}`), không kéo theo chu kỳ, bày `read_at`, tạm tính không giống doanh thu — L2 — mở 2026-10-19, **cần xong trước:** `P4A-01` · nhận 2026-10-19 · Claude Code (dẫn, test trước, duyệt), Codex thi công — 2026-10-19 · [chi tiết](backlog_FE_AD.md#p4a-02)
+- [x] P4A-01 **Khung admin dưới `/chu-quan`** — layout chung có gác theo phiên và thanh điều hướng đọc từ một danh sách; `/chu-quan` là trang Tổng quan, `/chu-quan/tong-ket` là Tổng kết; không khung `/admin` thứ hai, không bảng quyền thứ hai — L1 — mở và nhận 2026-10-19 · Claude Code (dẫn, duyệt), Codex thi công theo lời chủ repo *"yêu cầu codex làm tiếp bạn kiểm tra"* — 2026-10-19 · [chi tiết](backlog_FE_AD.md#p4a-01)
 - [x] T-202 **Khớp FE với ADR-102 trước `P4-05`** — QueryClient đang tắt đọc lại khi quay lại cửa sổ (trái ADR-102 điểm 3); ADR-102 điểm 4 · 7 còn nói chọn tên và `X-Person-Id` dù ADR-109 đã thay; hai việc ADR-102 giao cho `P4-03` · `P4-04` (accessibility, nhiều tab) bị rơi; vài đề xuất `fe_guidance` chưa có bước nhận — L1 — mở 2026-10-19 từ lượt rà `fe_guidance` (Claude Code), nhận 2026-10-19 · Claude Code (dẫn), Codex thi công phần code theo lời chủ repo *"hãy làm theo đề xuất của bạn yêu cầu codex làm bạn kiểm tra"* — 2026-10-19 · [chi tiết](backlog_archive.md#t-202)
-- [x] T-197 **Chỗ cất số người đang làm do POS khai** — mở 2026-10-16 từ P3A-09; nhận 2026-10-19 · Claude Code (dẫn), Codex thi công và viết test theo lời chủ repo *"hãy làm t-197 giao cho codex làm bạn kiểm tra"* — L2. **Thiết kế: ADR-121.** *Acceptance:* (1) migration bước 32 bảng `workers_present_declaration` — mỗi lần khai một dòng (`worker_count` nguyên dương, `sale_date`, lúc khai — cột `created_at` theo QD-34, hợp đồng trả `declared_at` —, người khai), không sửa không xoá cho vai ghi, có trigger vết, lùi chặn khi có dòng; file `docs/product/2-db/22-luoc-do-so-nguoi-dang-lam.md`, dòng 32 ở `07-thu-tu-migration.md`, test database (số ≤ 0 bị từ chối, thiếu người khai bị từ chối, vai ghi không UPDATE · DELETE được); (2) `POST /workers-present-declarations` lớp `quay` — không phiên ⇒ `unauthenticated`, ngoài quầy (kể cả chủ quán không đứng quầy) ⇒ `not_on_counter_duty`, `worker_count` thiếu · ≤ 0 · không nguyên ⇒ `invalid_request`; trả dòng vừa ghi; (3) `GET /workers-present` lớp `quay_hoac_chu_quan` trả lần khai mới nhất của ngày bán hiện tại hoặc `null`; (4) `GET /owner-overview`: `workers_present` có số khi ngày bán hiện tại có lần khai (lần mới nhất thắng, lần của ngày trước không dùng), không có ⇒ *chưa có* `workers_present_missing`; `shortages.workers` có số khi có cả lần khai và `minimum_workers` — `short` = khai < tối thiểu, `missing_workers` = phần thiếu (0 khi đủ) — thiếu lần khai ⇒ `workers_present_missing`, có lần khai mà chưa nhập tối thiểu ⇒ `daily_minimum_missing`; (5) hợp đồng tăng phiên bản phụ, `schema.ts` sinh lại, ma trận thêm một dòng cho cửa ghi; test mới đỏ trước khi có code; db-check · be-check · `./scripts/gate.sh` xanh do Claude tự chạy — **xong 2026-10-19**: Codex viết test trước (đỏ vì chưa có bảng · cửa), Claude Code thi công phần còn lại; hợp đồng 0.40.0; be-check · db-check · gate xanh · [ADR-121](../docs/decisions.md) · [chi tiết](backlog_done/backlog_AD_BE.md#t-197)
-- [x] P3A-10 **Đọc tổng kết** — `GET /sale-days/{sale_date}/summary` chỉ chủ quán, package `tongket`: doanh thu ngày bán từ hai nguồn trừ hoàn ngày hoàn, kèm trạng thái đối soát và lượt giấy chưa nhập (`ket.DocTrangThaiNgay` mới, không cần số đếm két); món bán chạy (suất con theo món, combo riêng); nhắc kho bằng `nguyenlieu.DocNhacKiemTra`; số đếm theo người không điểm không hạng; hợp đồng 0.39.0 (**ADR-120**). Codex thi công cả test, Claude duyệt, sửa dữ liệu dựng của một test và thử đột biến; be-check · gate xanh ở clone chính — 2026-10-19 — L2 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-10)
+- [x] T-197 **Chỗ cất số người đang làm do POS khai** — mở 2026-10-16 từ P3A-09; nhận 2026-10-19 · Claude Code (dẫn), Codex thi công và viết test theo lời chủ repo *"hãy làm t-197 giao cho codex làm bạn kiểm tra"* — L2. **Thiết kế: ADR-121.** *Acceptance:* (1) migration bước 32 bảng `workers_present_declaration` — mỗi lần khai một dòng (`worker_count` nguyên dương, `sale_date`, lúc khai — cột `created_at` theo QD-34, hợp đồng trả `declared_at` —, người khai), không sửa không xoá cho vai ghi, có trigger vết, lùi chặn khi có dòng; file `docs/product/2-db/22-luoc-do-so-nguoi-dang-lam.md`, dòng 32 ở `07-thu-tu-migration.md`, test database (số ≤ 0 bị từ chối, thiếu người khai bị từ chối, vai ghi không UPDATE · DELETE được); (2) `POST /workers-present-declarations` lớp `quay` — không phiên ⇒ `unauthenticated`, ngoài quầy (kể cả chủ quán không đứng quầy) ⇒ `not_on_counter_duty`, `worker_count` thiếu · ≤ 0 · không nguyên ⇒ `invalid_request`; trả dòng vừa ghi; (3) `GET /workers-present` lớp `quay_hoac_chu_quan` trả lần khai mới nhất của ngày bán hiện tại hoặc `null`; (4) `GET /owner-overview`: `workers_present` có số khi ngày bán hiện tại có lần khai (lần mới nhất thắng, lần của ngày trước không dùng), không có ⇒ *chưa có* `workers_present_missing`; `shortages.workers` có số khi có cả lần khai và `minimum_workers` — `short` = khai < tối thiểu, `missing_workers` = phần thiếu (0 khi đủ) — thiếu lần khai ⇒ `workers_present_missing`, có lần khai mà chưa nhập tối thiểu ⇒ `daily_minimum_missing`; (5) hợp đồng tăng phiên bản phụ, `schema.ts` sinh lại, ma trận thêm một dòng cho cửa ghi; test mới đỏ trước khi có code; db-check · be-check · `./scripts/gate.sh` xanh do Claude tự chạy — **xong 2026-10-19**: Codex viết test trước (đỏ vì chưa có bảng · cửa), Claude Code thi công phần còn lại; hợp đồng 0.40.0; be-check · db-check · gate xanh · [ADR-121](../docs/decisions.md) · [chi tiết](backlog_AD_BE.md#t-197)
+- [x] P3A-10 **Đọc tổng kết** — `GET /sale-days/{sale_date}/summary` chỉ chủ quán, package `tongket`: doanh thu ngày bán từ hai nguồn trừ hoàn ngày hoàn, kèm trạng thái đối soát và lượt giấy chưa nhập (`ket.DocTrangThaiNgay` mới, không cần số đếm két); món bán chạy (suất con theo món, combo riêng); nhắc kho bằng `nguyenlieu.DocNhacKiemTra`; số đếm theo người không điểm không hạng; hợp đồng 0.39.0 (**ADR-120**). Codex thi công cả test, Claude duyệt, sửa dữ liệu dựng của một test và thử đột biến; be-check · gate xanh ở clone chính — 2026-10-19 — L2 · [chi tiết](backlog_AD_BE.md#p3a-10)
 - [x] T-200 **Ba chỗ hở sau khi duyệt lại P3A-07…09** — mở 2026-10-18 · Claude Code (duyệt lại commit `34d0d2c`) — L1. (1) `POST /menu-items` · `PUT /menu-items/{id}` cắt khoảng trắng tên trước khi ghi như cửa danh mục · combo · nguyên liệu (`be/internal/menu/handler.go`), thêm test tên chỉ khác khoảng trắng ⇒ `menu_item_name_conflict`, và test tạo món vào danh mục đã ẩn ⇒ `menu_category_hidden` · danh mục không có ⇒ `menu_category_not_found`, không để lại món. (2) `GET /owner-overview` mục `shortages.supplies` đọc một lần bằng `nguyenlieu.Doc`, bỏ vòng `DocChiTiet` từng thứ (mỗi thứ một giao dịch, trả cả sổ ngày từ trước tới nay); hợp đồng đổi schema ⇒ tăng phiên bản. **Vế (2) làm sau khi `T-199` vào `main`** — `T-199` đang sửa cùng `be/internal/tongquan/service.go`. (3) Ba ca biên của cờ nhắc kho (`no_purchase` · `latest_purchase_zero` · `usage_before_first_purchase`, đang là văn xuôi ở `docs/product/3-be/01-hop-dong-api.md` mục P3A-08) thành một câu `U-XXX` dưới *Đang mở* của `docs/product/99-unknowns.md`, hỏi chủ quán. **Đang làm 2026-10-18:** vế (3) xong — **U-102** (Claude); vế (1) xong — thực hiện Codex (nhánh `codex/T-200` từ `0f9be2d`, Codex viết cả test theo lời chủ repo *"yêu cầu codex làm nốt"*), duyệt Claude: `be/internal/menu/handler.go` cắt tên món, tên thành phần, lý do; test `TestI032_ThemMonCatTenVaTrungTen` · `TestI032_DoiTenMonCatTenVaTrungTen` · `TestI032_ThemMonDanhMucSaiLuiGiaoDich` — Claude chạy đỏ trên handler cũ (`them_mon_test.go:208` tên lưu chưa cắt) rồi xanh, be-check · gate xanh ở clone chính; vế (2) xong 2026-10-19 — thực hiện Codex (nhánh `codex/T-200b` từ `7310cbb`), duyệt Claude: `tongquan.Service.Doc` dùng một lần `nguyenlieu.Doc`, bỏ vòng `DocChiTiet`; `shortages.supplies.items` là schema `SupplyItem`, không còn `entries`; hợp đồng 0.38.0. Bằng chứng: `TestQC14_BayMucVaPhanRaBan` đỏ trên code cũ (Codex: JSON còn `entries`) rồi xanh; `TestQC14_TongQuanNguyenLieuBangSupplyStockKhongCoSoNgay` so nguyên danh sách với `GET /supply-stock` — Claude chạy be-check, gate xanh trong worktree. *Acceptance:* ba vế trên, test mới đỏ trước khi sửa, `./scripts/gate.sh` xanh, Claude tự chạy be-check.
 - [x] T-201 **Lời nhắc kiểm tra kho tới được POS** — mở 2026-10-18 · Claude Code (duyệt lại P3A-08) — L2. Chủ quán chốt người nhận nhắc là **POS** (`master_plan/shop-facts.md` §8.4 *Sửa 2026-10-14*), nhưng `GET /supply-stock` chỉ lớp `chu_quan` đọc. **Thiết kế: ADR-119** (Claude, 2026-10-18). **Bàn giao 2026-10-19:** thực hiện Codex (nhánh `codex/T-201` từ `b51af15`, Codex viết cả test theo lời chủ repo *"yêu cầu codex làm nốt"*), duyệt Claude Code. `GET /supply-check-reminders` (`nguyenlieu.DocNhacKiemTra`) lọc kết quả `repository.doc`, không chép phép so sánh; hợp đồng 0.37.0, `schema.ts` sinh lại; hai câu P3A-08 ở `01-hop-dong-api.md` trỏ U-102 và đường mới. Bằng chứng: `TestI025_NhacKiemTraCoDuongDoc` đỏ trên code cũ (Codex) rồi xanh; `TestI025_NhacKiemTraQuyenVaCungTapKho` (401 · 403 · 200 cho chủ quán và người đứng quầy, POS vẫn `owner_only` ở `/supply-stock`, dưới · bằng · trên ngưỡng, ba ca U-102, tập thứ bằng tập cờ bật của kho, `items=[]`) — Claude chạy be-check, gate xanh trong worktree và clone chính. Ghi nhận: cuối test ghi một lần nhập lớn cho mọi thứ đang nhắc trong database thử — chấp nhận vì be-check dựng database mới mỗi lần. Còn lại: màn quầy `P4` gọi đường này khi nhận `changed`. *Acceptance:* `GET /supply-check-reminders` lớp `quay_hoac_chu_quan` — người đang đứng quầy và chủ quán đọc được, người thường ngoài quầy ⇒ `not_on_counter_duty`, không phiên ⇒ `unauthenticated`; chỉ trả `supply_item_id` · `name` · `purchase_unit` của thứ có cờ nhắc bật, kèm `read_at`; thứ ở ba trạng thái **U-102** không xuất hiện; cùng một phép tính cờ với `GET /supply-stock` (test: hai đường cho cùng tập thứ); không cửa ghi mới; hợp đồng tăng phiên bản, `schema.ts` sinh lại; câu *Câu hỏi chuyển Claude* ở `01-hop-dong-api.md` mục P3A-08 trỏ sang U-102; `./scripts/gate.sh` xanh; Claude tự chạy be-check.
-- [x] T-199 **Mục tổng quan đủ số** — bảng `daily_minimum` (bước 31, khoá theo ngày, hai số dương, sửa có vết, khoá chặn lùi), `PUT /daily-minimums/{sale_date}` chỉ chủ quán; `GET /owner-overview` trả số bàn đang phục vụ, đã ra · còn thiếu tách `in_store` · `online`, tiến độ bánh so với tối thiểu, tạm tính theo đơn vị bán đã ra hết, thiếu món; thiếu người *chưa có* chờ `T-197`; hợp đồng 0.36.0 (ADR-118). Codex thi công cả test, Claude duyệt hai vòng (vòng 1 phiên trước: đếm trùng bánh ở hai trạm, hai test đỏ; vòng 2 phiên này kiểm và đưa về); be-check · db-check · gate xanh ở clone chính — 2026-10-19 · [chi tiết](backlog_done/backlog_AD_BE.md#t-199)
+- [x] T-199 **Mục tổng quan đủ số** — bảng `daily_minimum` (bước 31, khoá theo ngày, hai số dương, sửa có vết, khoá chặn lùi), `PUT /daily-minimums/{sale_date}` chỉ chủ quán; `GET /owner-overview` trả số bàn đang phục vụ, đã ra · còn thiếu tách `in_store` · `online`, tiến độ bánh so với tối thiểu, tạm tính theo đơn vị bán đã ra hết, thiếu món; thiếu người *chưa có* chờ `T-197`; hợp đồng 0.36.0 (ADR-118). Codex thi công cả test, Claude duyệt hai vòng (vòng 1 phiên trước: đếm trùng bánh ở hai trạm, hai test đỏ; vòng 2 phiên này kiểm và đưa về); be-check · db-check · gate xanh ở clone chính — 2026-10-19 · [chi tiết](backlog_AD_BE.md#t-199)
 - [x] T-198 **Ghi lời chủ quán cho năm câu của mục tổng quan** — đóng U-097…U-101 vào `master_plan/shop-facts.md` §8.6 (số bàn · số bánh tối thiểu · giá phần đã ra · tách online/offline · số người tối thiểu riêng), nhật ký §7.1, mở S-10 (chữ *offline*) — L1 — Claude Code, 2026-10-16
-- [x] P3A-08 **Đọc kho và nhắc POS** (gộp `T-186`, cột tỉ lệ nhắc) — migration bước 30 `reminder_ratio numeric` mặc định 0.2, miền 0…1, khoá chặn lùi; `GET /supply-stock` trả nhập gần nhất · tổng nhập · tổng dùng · hiệu số · cờ *nhắc kiểm tra* (không kết luận thiếu); `PUT /supply-items/{id}/reminder-ratio` chỉ chủ quán, có vết; QC-04 thêm hậu tố `_ratio` (chủ repo chọn 2026-10-16); hợp đồng 0.35.0. Codex thi công, Claude duyệt và sửa nốt; be-check · db-check · gate xanh — 2026-10-16 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-08)
-- [x] P3A-09 **Đọc tổng quan cho chủ quán** — `GET /owner-overview` (chỉ chủ quán), package `tongquan`; có số: phần đã ra bàn · còn thiếu · nguyên liệu; *chưa có* có tên: khách, tiến độ, tạm tính, số người đang làm, thiếu người · món — mở U-097…U-101, số người chờ `T-197`. Codex thi công, Claude duyệt; be-check · gate xanh — 2026-10-16 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-09)
-- [x] P3A-07 **Thêm và sửa thông tin món** — `POST /menu-items` (món + danh mục + thành phần trong một giao dịch, không có món rỗng), `PUT /menu-items/{id}` đổi tên có lý do; chỉ chủ quán; không cửa thứ hai sửa giá. Codex thi công, Claude duyệt và thêm ca vết `menu/doi_ten`; be-check · gate xanh — 2026-10-16 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-07)
+- [x] P3A-08 **Đọc kho và nhắc POS** (gộp `T-186`, cột tỉ lệ nhắc) — migration bước 30 `reminder_ratio numeric` mặc định 0.2, miền 0…1, khoá chặn lùi; `GET /supply-stock` trả nhập gần nhất · tổng nhập · tổng dùng · hiệu số · cờ *nhắc kiểm tra* (không kết luận thiếu); `PUT /supply-items/{id}/reminder-ratio` chỉ chủ quán, có vết; QC-04 thêm hậu tố `_ratio` (chủ repo chọn 2026-10-16); hợp đồng 0.35.0. Codex thi công, Claude duyệt và sửa nốt; be-check · db-check · gate xanh — 2026-10-16 · [chi tiết](backlog_AD_BE.md#p3a-08)
+- [x] P3A-09 **Đọc tổng quan cho chủ quán** — `GET /owner-overview` (chỉ chủ quán), package `tongquan`; có số: phần đã ra bàn · còn thiếu · nguyên liệu; *chưa có* có tên: khách, tiến độ, tạm tính, số người đang làm, thiếu người · món — mở U-097…U-101, số người chờ `T-197`. Codex thi công, Claude duyệt; be-check · gate xanh — 2026-10-16 · [chi tiết](backlog_AD_BE.md#p3a-09)
+- [x] P3A-07 **Thêm và sửa thông tin món** — `POST /menu-items` (món + danh mục + thành phần trong một giao dịch, không có món rỗng), `PUT /menu-items/{id}` đổi tên có lý do; chỉ chủ quán; không cửa thứ hai sửa giá. Codex thi công, Claude duyệt và thêm ca vết `menu/doi_ten`; be-check · gate xanh — 2026-10-16 · [chi tiết](backlog_AD_BE.md#p3a-07)
 
-- [x] P3A-11 **Bán combo** — bốn lát `T-193`…`T-196` xong: combo bán được ở cả năm kênh và nhập bù; giá = giá combo tại mốc + mức chủ quán đặt theo món, mỗi suất một lần, chưa đặt 0đ; **ADR-117** (chủ repo duyệt 2026-10-15), mệnh đề `I-034`, `U-096` đóng; Claude làm cả bốn lát vì Codex hết hạn mức ngay lát đầu; gate xanh — 2026-10-15 — L3 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-11)
-- [x] T-196 **Ghi đơn mang combo** — cửa tạo lượt gọi và nhập bù ghi dòng combo rồi suất con trong cùng giao dịch; đọc đơn lồng suất dưới combo; gửi lại cùng dấu so cả suất; bếp nhận việc theo suất con; bảy dòng `order_line_*` của `x-constraint-errors` xét là nội bộ; **ADR-117** điểm 2 · 5 · 7; Claude làm; be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-11)
-- [x] T-195 **Hàm giá học combo** — `gia.Tinh` nhận dòng combo (mã combo, số combo, các suất), bốn bước kiểm mới, giá = giá combo tại mốc + mức mỗi suất, chưa đặt mức 0đ; tính thử và `GET /menu` bày combo đang bán; hợp đồng 0.32.0, mã `combo_portions_mismatch`; `03-ham-gia.md` §1.1; **ADR-117** điểm 4 · 5; Claude làm (Codex hết hạn mức); be-check xanh — 2026-10-15 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-11)
-- [x] T-194 **Cửa đặt mức phụ thu trong combo** — `PUT /menu-combos/{id}/surcharges`, cửa `combo/dat_muc` lớp `chu_quan`, ngoài giờ bán, có lý do và vết; `GET /menu-combos` trả mức theo món; hợp đồng 0.31.0, hai mã lỗi mới; **ADR-117** điểm 6; Claude làm (Codex hết hạn mức); be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-11)
-- [x] T-193 **Lát lược đồ bán combo** — `menu_combo_item_option_surcharge`; dòng combo và dòng suất con trong `order_line` (bước 29, `20261015120000_ban_combo`); đối chiếu `I-034/1`…`/7` kèm bảy lỗi cài; I-013 · I-009/2 bỏ qua dòng combo; **ADR-117**; Claude làm (Codex hết hạn mức); db-check · be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-11)
-- [x] P3A-06 **Cửa combo của chủ quán** — package `combo`: lập combo một lần đủ món (có thật, chưa ngừng bán, số phần nguyên dương) với giá chủ quán đặt, đổi giá có lý do và có vết — bị từ chối trong giờ bán, ẩn, đọc kèm món; chỉ chủ quán, cả đọc; phép giờ bán dời về `ngayban`; hợp đồng 0.30.0; **ADR-116**; bán combo là `P3A-11`. Codex thi công, Claude viết test trước và duyệt; be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-06)
-- [x] P3A-05 **Cửa danh mục món** — package `danhmuc`: thêm · đổi tên · ẩn danh mục (ẩn được khi còn món, món về nhóm *chưa xếp*), xếp và chuyển món (chuyển đòi lý do, có vết), đọc mọi món gom theo danh mục ở `GET /menu-categories`; chỉ chủ quán, cả đọc; `GET /menu` không đổi; hợp đồng 0.29.0; **ADR-115**. Codex thi công, Claude viết test trước và duyệt; be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-05)
-- [x] P3A-04 **Cửa đào tạo** — package `daotao`: hướng dẫn chữ · ảnh · video gắn một việc giao (tệp ở kho `BANHCUON_FILE_DIR`, database cất khoá, loại nhận bằng nội dung, không tệp mồ côi), sửa chữ · ẩn có lý do, phát tệp; ghi nhận *đạt · chưa* kèm nhận xét về một người, sửa · ẩn, đọc theo lúc ghi; lớp `quay_hoac_chu_quan` cả đọc; hợp đồng 0.28.0; **ADR-114**. Codex thi công, Claude viết test trước và duyệt; be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-04)
-- [x] P3A-03 **Cửa giao việc** — package `giaoviec`: tạo · sửa · ẩn có lý do · đánh dấu xong và bỏ đánh dấu (mỗi lần một sự kiện, *đã xong* đọc ra từ sự kiện mới nhất, đánh dấu thừa bị từ chối) · đọc theo người nhận; lớp `quay_hoac_chu_quan` cả đọc; hợp đồng 0.27.0; **ADR-113**. Codex thi công, Claude viết test trước và duyệt; be-check · db-check · gate xanh — 2026-10-15 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-03)
-- [x] P3A-02 **Cửa sổ nguyên liệu** — package `nguyenlieu`: thêm thứ, đặt đơn vị một lần, ghi con số *mua vào · đã dùng* của một ngày, sửa có lý do, đọc tổng và hiệu số từ một câu SQL; con số là chuỗi thập phân; chỉ chủ quán; hợp đồng 0.26.0; **ADR-112**. Codex thi công, Claude viết test trước và duyệt; be-check · db-check · fe-check · gate xanh — 2026-10-15 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-02)
-- [x] P3A-01 **Cửa khoản chi** — package `khoanchi`: thêm loại (bắt buộc khai nguồn), ghi · sửa có lý do · đọc theo khoảng ngày, loại, nguồn, tổng do backend cộng; mọi đường chỉ chủ quán (U-095); khoản từ két không vào ngày đã đối soát; cửa đọc két nay trừ khoản chi từ két, khớp bộ đối chiếu; hợp đồng 0.25.0; **ADR-111**. Codex thi công, Claude viết test trước và duyệt; be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_done/backlog_AD_BE.md#p3a-01)
+- [x] P3A-11 **Bán combo** — bốn lát `T-193`…`T-196` xong: combo bán được ở cả năm kênh và nhập bù; giá = giá combo tại mốc + mức chủ quán đặt theo món, mỗi suất một lần, chưa đặt 0đ; **ADR-117** (chủ repo duyệt 2026-10-15), mệnh đề `I-034`, `U-096` đóng; Claude làm cả bốn lát vì Codex hết hạn mức ngay lát đầu; gate xanh — 2026-10-15 — L3 · [chi tiết](backlog_AD_BE.md#p3a-11)
+- [x] T-196 **Ghi đơn mang combo** — cửa tạo lượt gọi và nhập bù ghi dòng combo rồi suất con trong cùng giao dịch; đọc đơn lồng suất dưới combo; gửi lại cùng dấu so cả suất; bếp nhận việc theo suất con; bảy dòng `order_line_*` của `x-constraint-errors` xét là nội bộ; **ADR-117** điểm 2 · 5 · 7; Claude làm; be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_AD_BE.md#p3a-11)
+- [x] T-195 **Hàm giá học combo** — `gia.Tinh` nhận dòng combo (mã combo, số combo, các suất), bốn bước kiểm mới, giá = giá combo tại mốc + mức mỗi suất, chưa đặt mức 0đ; tính thử và `GET /menu` bày combo đang bán; hợp đồng 0.32.0, mã `combo_portions_mismatch`; `03-ham-gia.md` §1.1; **ADR-117** điểm 4 · 5; Claude làm (Codex hết hạn mức); be-check xanh — 2026-10-15 · [chi tiết](backlog_AD_BE.md#p3a-11)
+- [x] T-194 **Cửa đặt mức phụ thu trong combo** — `PUT /menu-combos/{id}/surcharges`, cửa `combo/dat_muc` lớp `chu_quan`, ngoài giờ bán, có lý do và vết; `GET /menu-combos` trả mức theo món; hợp đồng 0.31.0, hai mã lỗi mới; **ADR-117** điểm 6; Claude làm (Codex hết hạn mức); be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_AD_BE.md#p3a-11)
+- [x] T-193 **Lát lược đồ bán combo** — `menu_combo_item_option_surcharge`; dòng combo và dòng suất con trong `order_line` (bước 29, `20261015120000_ban_combo`); đối chiếu `I-034/1`…`/7` kèm bảy lỗi cài; I-013 · I-009/2 bỏ qua dòng combo; **ADR-117**; Claude làm (Codex hết hạn mức); db-check · be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_AD_BE.md#p3a-11)
+- [x] P3A-06 **Cửa combo của chủ quán** — package `combo`: lập combo một lần đủ món (có thật, chưa ngừng bán, số phần nguyên dương) với giá chủ quán đặt, đổi giá có lý do và có vết — bị từ chối trong giờ bán, ẩn, đọc kèm món; chỉ chủ quán, cả đọc; phép giờ bán dời về `ngayban`; hợp đồng 0.30.0; **ADR-116**; bán combo là `P3A-11`. Codex thi công, Claude viết test trước và duyệt; be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_AD_BE.md#p3a-06)
+- [x] P3A-05 **Cửa danh mục món** — package `danhmuc`: thêm · đổi tên · ẩn danh mục (ẩn được khi còn món, món về nhóm *chưa xếp*), xếp và chuyển món (chuyển đòi lý do, có vết), đọc mọi món gom theo danh mục ở `GET /menu-categories`; chỉ chủ quán, cả đọc; `GET /menu` không đổi; hợp đồng 0.29.0; **ADR-115**. Codex thi công, Claude viết test trước và duyệt; be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_AD_BE.md#p3a-05)
+- [x] P3A-04 **Cửa đào tạo** — package `daotao`: hướng dẫn chữ · ảnh · video gắn một việc giao (tệp ở kho `BANHCUON_FILE_DIR`, database cất khoá, loại nhận bằng nội dung, không tệp mồ côi), sửa chữ · ẩn có lý do, phát tệp; ghi nhận *đạt · chưa* kèm nhận xét về một người, sửa · ẩn, đọc theo lúc ghi; lớp `quay_hoac_chu_quan` cả đọc; hợp đồng 0.28.0; **ADR-114**. Codex thi công, Claude viết test trước và duyệt; be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_AD_BE.md#p3a-04)
+- [x] P3A-03 **Cửa giao việc** — package `giaoviec`: tạo · sửa · ẩn có lý do · đánh dấu xong và bỏ đánh dấu (mỗi lần một sự kiện, *đã xong* đọc ra từ sự kiện mới nhất, đánh dấu thừa bị từ chối) · đọc theo người nhận; lớp `quay_hoac_chu_quan` cả đọc; hợp đồng 0.27.0; **ADR-113**. Codex thi công, Claude viết test trước và duyệt; be-check · db-check · gate xanh — 2026-10-15 · [chi tiết](backlog_AD_BE.md#p3a-03)
+- [x] P3A-02 **Cửa sổ nguyên liệu** — package `nguyenlieu`: thêm thứ, đặt đơn vị một lần, ghi con số *mua vào · đã dùng* của một ngày, sửa có lý do, đọc tổng và hiệu số từ một câu SQL; con số là chuỗi thập phân; chỉ chủ quán; hợp đồng 0.26.0; **ADR-112**. Codex thi công, Claude viết test trước và duyệt; be-check · db-check · fe-check · gate xanh — 2026-10-15 · [chi tiết](backlog_AD_BE.md#p3a-02)
+- [x] P3A-01 **Cửa khoản chi** — package `khoanchi`: thêm loại (bắt buộc khai nguồn), ghi · sửa có lý do · đọc theo khoảng ngày, loại, nguồn, tổng do backend cộng; mọi đường chỉ chủ quán (U-095); khoản từ két không vào ngày đã đối soát; cửa đọc két nay trừ khoản chi từ két, khớp bộ đối chiếu; hợp đồng 0.25.0; **ADR-111**. Codex thi công, Claude viết test trước và duyệt; be-check · gate xanh — 2026-10-15 · [chi tiết](backlog_AD_BE.md#p3a-01)
 - [x] T-192 **Ghi lời chủ repo lượt sáu, đóng U-095** — chỉ chủ quán ghi (và sửa) khoản chi; mức nhắc sắp hết theo từng thứ, chủ quán ghi — xác nhận vế *lời chọn* của U-087, mặc định 20% đứng nguyên; `P3A-01` · `T-186` đổi theo — L1 — Claude Code — 2026-10-15 · [chi tiết](../docs/product/99-unknowns.md#u-095)
 - [x] P4-04 **Màn đăng ký · đăng nhập · đổi và đặt lại mật khẩu, khung theo vai** — lát (c) của **ADR-109**: tầng chuyển tiếp mang cookie phiên và Origin, thôi `X-Person-Id`; năm màn tài khoản; khung `/quay` · `/chu-quan` · `/tram` có gác và đăng xuất; 40 test FE, chạy thật trọn luồng đăng ký → duyệt → đăng nhập tại quầy → đăng xuất khép trực. Claude Code làm và duyệt (Codex hết hạn mức), chưa review độc lập — 2026-10-14 · [chi tiết](backlog_FE.md#p4-04)
 - [x] T-190 **Backend đăng nhập bằng tài khoản** — package `taikhoan`: đăng ký · đăng nhập (cờ `at_counter` mở trực quầy cùng giao dịch) · đăng xuất (khép trực của chính phiên) · đổi · đặt lại mật khẩu qua thư (cùng một câu, 3 thư/giờ, mã 30 phút một lần) · chủ quán duyệt · từ chối · khoá · mở lại kèm mật khẩu tạm; argon2id, phiên là cookie `banhcuon_phien` băm SHA-256; cửa ghi khác nguồn bị chặn; gỡ `authz.ChonTen` · `X-Person-Id` · `POST /counter-duty`; lệnh `be/cmd/khoitao-chu-quan`; hợp đồng 0.24.0 (63 cửa); câu `I-033/14` · `/15`. Codex thi công, hết hạn mức giữa chừng, Claude làm nốt và duyệt; be-check · db-check (140 lỗi cài) · gate xanh — 2026-10-14 · [chi tiết](#t-190)
-- [x] T-191 **Kế hoạch backend admin** — mỗi trang `P4A-XX` ứng các cửa nó cần và lát lược đồ nó đứng trên; mười bước `P3A-01`…`P3A-10` (nối tiếp, cùng chạm hợp đồng) ở `master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md` và sổ `work/backlog_done/backlog_AD_BE.md`; trang vỏ và trang nhân viên lấy cửa của `T-190`; **ADR-110** ghi lời chủ repo; mở `U-095` (ai ghi khoản chi, cửa tạm `chu_quan`). Claude Code, chưa review độc lập; gate xanh — 2026-10-14 · [kế hoạch](../master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md)
-- [x] P2A-05 **Lát khoản chi** — `expense_category` (cờ nguồn `paid_from_till` bắt buộc, không sửa được) · `expense` (loại, số tiền, ngày khai, người ghi; sửa có vết, không xoá) theo **ADR-106** (bước migration 28); phép trừ két cộng khoản của loại trả từ két; câu `I-029` và ba lỗi cài, bước S4.10, `YC-33` chấm đọc + sai, dữ liệu mồi năm loại đúng nguồn §8.10; lược đồ admin hết lát *vắng*. Codex thi công, Claude viết test trước, chạy database, gửi lại một lỗi `QD-34`; `db-check` 138 lỗi cài, gate xanh — 2026-10-14 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-05)
-- [x] P2A-16 **Rà ranh giới pha và pointer lượt hai** — khuôn `P2A-09` trên bốn file lát `16-`…`19-`, bốn migration, câu đối chiếu, test và S5 (53 file · 2826 dòng) cùng đoạn lượt hai trong file có sẵn: 0 endpoint · route · component, 0 dòng cất thứ thuộc §6, 0 dòng quyền loại 5, 0 con trỏ lệch, mỗi lượt kêu đúng dòng cài; ô 7 · 8 ký. Codex hết hạn mức, Claude tự làm theo lời chủ repo, chưa review độc lập — 2026-10-14 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-16)
-- [x] P2A-15 **Đối chiếu và cổng lượt hai** — ngày quản trị lượt hai `s5` chín bước (đăng ký · duyệt · đăng nhập quầy · giao việc · đánh dấu · đào tạo · danh mục và combo · đăng xuất · đặt lại mật khẩu), đọc lại ở kết nối khác, đối chiếu trên ngày diễn rỗng, tiền ba scenario không đổi; năm tập ngang lát Claude quyết — câu mới `I-033/13`, `I-032/8` đọc thêm xếp món, hai tập để lát backend; ô 1–6 ký. Codex thi công, Claude chạy database và duyệt; `db-check` 135 lỗi cài, gate xanh — 2026-10-14 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-15)
-- [x] P2A-14 **Lát tài khoản đăng nhập** — bốn bảng `account` · `account_password` · `login_session` · `password_reset` (bước migration 27, lùi có khoá chặn) theo **ADR-109**: bốn trạng thái có hình, mật khẩu argon2id chỉ thêm, phiên và mã đặt lại băm 32 byte có hạn, đăng nhập ở quầy gắn đúng khoảng trực của chính người ấy; thi hành `I-033` · `YC-38`, dòng `PT-7`; 12 câu đối chiếu và lỗi cài, hợp đồng 0.22.0; phép kiểm `QD-33` thu về cột mốc, parser ánh xạ `QD-40` nhận trạng thái ngoài vòng đời bán hàng. Codex thi công, Claude viết test trước và duyệt; `db-check` · gate xanh — 2026-10-14 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-14)
+- [x] T-191 **Kế hoạch backend admin** — mỗi trang `P4A-XX` ứng các cửa nó cần và lát lược đồ nó đứng trên; mười bước `P3A-01`…`P3A-10` (nối tiếp, cùng chạm hợp đồng) ở `master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md` và sổ `work/backlog_AD_BE.md`; trang vỏ và trang nhân viên lấy cửa của `T-190`; **ADR-110** ghi lời chủ repo; mở `U-095` (ai ghi khoản chi, cửa tạm `chu_quan`). Claude Code, chưa review độc lập; gate xanh — 2026-10-14 · [kế hoạch](../master_plan/AD_BE_master_plan_banh_cuon_ba_thanh.md)
+- [x] P2A-05 **Lát khoản chi** — `expense_category` (cờ nguồn `paid_from_till` bắt buộc, không sửa được) · `expense` (loại, số tiền, ngày khai, người ghi; sửa có vết, không xoá) theo **ADR-106** (bước migration 28); phép trừ két cộng khoản của loại trả từ két; câu `I-029` và ba lỗi cài, bước S4.10, `YC-33` chấm đọc + sai, dữ liệu mồi năm loại đúng nguồn §8.10; lược đồ admin hết lát *vắng*. Codex thi công, Claude viết test trước, chạy database, gửi lại một lỗi `QD-34`; `db-check` 138 lỗi cài, gate xanh — 2026-10-14 · [chi tiết](backlog_AD_DB.md#p2a-05)
+- [x] P2A-16 **Rà ranh giới pha và pointer lượt hai** — khuôn `P2A-09` trên bốn file lát `16-`…`19-`, bốn migration, câu đối chiếu, test và S5 (53 file · 2826 dòng) cùng đoạn lượt hai trong file có sẵn: 0 endpoint · route · component, 0 dòng cất thứ thuộc §6, 0 dòng quyền loại 5, 0 con trỏ lệch, mỗi lượt kêu đúng dòng cài; ô 7 · 8 ký. Codex hết hạn mức, Claude tự làm theo lời chủ repo, chưa review độc lập — 2026-10-14 · [chi tiết](backlog_AD_DB.md#p2a-16)
+- [x] P2A-15 **Đối chiếu và cổng lượt hai** — ngày quản trị lượt hai `s5` chín bước (đăng ký · duyệt · đăng nhập quầy · giao việc · đánh dấu · đào tạo · danh mục và combo · đăng xuất · đặt lại mật khẩu), đọc lại ở kết nối khác, đối chiếu trên ngày diễn rỗng, tiền ba scenario không đổi; năm tập ngang lát Claude quyết — câu mới `I-033/13`, `I-032/8` đọc thêm xếp món, hai tập để lát backend; ô 1–6 ký. Codex thi công, Claude chạy database và duyệt; `db-check` 135 lỗi cài, gate xanh — 2026-10-14 · [chi tiết](backlog_AD_DB.md#p2a-15)
+- [x] P2A-14 **Lát tài khoản đăng nhập** — bốn bảng `account` · `account_password` · `login_session` · `password_reset` (bước migration 27, lùi có khoá chặn) theo **ADR-109**: bốn trạng thái có hình, mật khẩu argon2id chỉ thêm, phiên và mã đặt lại băm 32 byte có hạn, đăng nhập ở quầy gắn đúng khoảng trực của chính người ấy; thi hành `I-033` · `YC-38`, dòng `PT-7`; 12 câu đối chiếu và lỗi cài, hợp đồng 0.22.0; phép kiểm `QD-33` thu về cột mốc, parser ánh xạ `QD-40` nhận trạng thái ngoài vòng đời bán hàng. Codex thi công, Claude viết test trước và duyệt; `db-check` · gate xanh — 2026-10-14 · [chi tiết](backlog_AD_DB.md#p2a-14)
 - [x] T-181 **Thiết kế đăng nhập bằng tài khoản mật khẩu** — **ADR-109**: tài khoản tách khỏi `person`, bốn trạng thái, chủ quán duyệt và gán vai (vai không mở quyền); argon2id; phiên cookie mã ngẫu nhiên băm ở database, 7 ngày; đăng nhập `tai_quay` mở trực quầy qua `nguoi/vao_quay`; đặt lại qua thư 30 phút một lần (`PT-7`); gỡ `X-Person-Id`; ba lát `P2A-14` → backend → `P4-04`. Chủ repo duyệt nguyên bản kèm năm điểm suy ra — L3 — Claude Code — 2026-10-14 · [chi tiết](../docs/decisions.md)
 - [x] T-189 **Tối ưu SEO nền cho frontend** — mặc định mọi route `noindex`, trang công khai bật bằng một danh sách duy nhất ở `fe/src/lib/seo.ts`; metadata chung (tiêu đề, mô tả, Open Graph), `robots.txt` chặn `/api/`, `sitemap.xml` sinh từ danh sách ấy, JSON-LD `Restaurant` chỉ với dữ kiện đã có; báo cáo `docs/product/4-fe/02-toi-uu-seo.md`; địa chỉ, ngày mở cửa, tên miền chờ `U-094` — L1 — Codex thi công, Claude duyệt, sửa một lỗi lint và tích hợp; gate xanh, 20 test fe qua — 2026-10-14 · [chi tiết](#t-189)
-- [x] P2A-13 **Lát danh mục món và combo** — danh mục, món nhiều nhất một danh mục, combo có giá riêng không đổi giữa buổi; thi hành `I-032` · `YC-37`, câu đối chiếu viết ở lát (**ADR-105** điểm 6); không sửa hàm giá — **ADR-108**: bốn bảng cạnh lát menu, combo giá riêng, *ít nhất một món* hoãn tới cuối giao dịch; tám câu đối chiếu, hợp đồng 0.21.0. Codex thi công, Claude viết test trước và duyệt; `db-check` · gate xanh — 2026-10-14 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-13)
-- [x] P2A-12 **Lát đào tạo** — hướng dẫn chữ · ảnh · video gắn đúng một việc giao (`P2A-11` đã dựng), ghi nhận *đạt · chưa* về một người; thi hành `I-031` · `YC-36`, câu đối chiếu viết ở lát (**ADR-105** điểm 6); chỗ giữ tệp ảnh · video là quyết định của bước, có ADR — **ADR-107**: tệp trong kho trên nơi hệ thống chạy, database cất `file_code`; hai bảng, sáu câu đối chiếu, hợp đồng 0.20.0. Codex thi công, Claude viết test trước và duyệt; `db-check` · gate xanh — 2026-10-14 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-12)
-- [x] P2A-11 **Lát giao việc** — hai bảng `assigned_task` · `assigned_task_mark` (bước migration 24, lùi có khoá chặn); đánh dấu là sự kiện chỉ thêm, *đã xong* đọc từ sự kiện mới nhất, *xoá* là ẩn có người và lúc; thi hành `I-030` · `YC-35`, **ADR-105**; câu đối chiếu và bốn lỗi cài; hợp đồng 0.19.0 ánh xạ 11 ràng buộc. Codex thi công, Claude viết test trước và duyệt; `db-check` · `be-check` · gate xanh — 2026-10-14 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-11)
-- [x] P2A-10 **Yêu cầu dữ liệu và invariant lượt hai** — mệnh đề `I-030` (giao việc) · `I-031` (hướng dẫn, đào tạo) · `I-032` (danh mục món, combo), loại marketing vào `I-029`; `YC-35`…`YC-37`, marketing vào `YC-33`, tài khoản *chờ `T-181`*; hành vi ở `01-ranh-gioi.md` §1.6; **ADR-105**. Codex thi công hai file pha 1, Claude viết mệnh đề và duyệt; `db-check` xanh, gate xanh — 2026-10-14 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-10)
+- [x] P2A-13 **Lát danh mục món và combo** — danh mục, món nhiều nhất một danh mục, combo có giá riêng không đổi giữa buổi; thi hành `I-032` · `YC-37`, câu đối chiếu viết ở lát (**ADR-105** điểm 6); không sửa hàm giá — **ADR-108**: bốn bảng cạnh lát menu, combo giá riêng, *ít nhất một món* hoãn tới cuối giao dịch; tám câu đối chiếu, hợp đồng 0.21.0. Codex thi công, Claude viết test trước và duyệt; `db-check` · gate xanh — 2026-10-14 · [chi tiết](backlog_AD_DB.md#p2a-13)
+- [x] P2A-12 **Lát đào tạo** — hướng dẫn chữ · ảnh · video gắn đúng một việc giao (`P2A-11` đã dựng), ghi nhận *đạt · chưa* về một người; thi hành `I-031` · `YC-36`, câu đối chiếu viết ở lát (**ADR-105** điểm 6); chỗ giữ tệp ảnh · video là quyết định của bước, có ADR — **ADR-107**: tệp trong kho trên nơi hệ thống chạy, database cất `file_code`; hai bảng, sáu câu đối chiếu, hợp đồng 0.20.0. Codex thi công, Claude viết test trước và duyệt; `db-check` · gate xanh — 2026-10-14 · [chi tiết](backlog_AD_DB.md#p2a-12)
+- [x] P2A-11 **Lát giao việc** — hai bảng `assigned_task` · `assigned_task_mark` (bước migration 24, lùi có khoá chặn); đánh dấu là sự kiện chỉ thêm, *đã xong* đọc từ sự kiện mới nhất, *xoá* là ẩn có người và lúc; thi hành `I-030` · `YC-35`, **ADR-105**; câu đối chiếu và bốn lỗi cài; hợp đồng 0.19.0 ánh xạ 11 ràng buộc. Codex thi công, Claude viết test trước và duyệt; `db-check` · `be-check` · gate xanh — 2026-10-14 · [chi tiết](backlog_AD_DB.md#p2a-11)
+- [x] P2A-10 **Yêu cầu dữ liệu và invariant lượt hai** — mệnh đề `I-030` (giao việc) · `I-031` (hướng dẫn, đào tạo) · `I-032` (danh mục món, combo), loại marketing vào `I-029`; `YC-35`…`YC-37`, marketing vào `YC-33`, tài khoản *chờ `T-181`*; hành vi ở `01-ranh-gioi.md` §1.6; **ADR-105**. Codex thi công hai file pha 1, Claude viết mệnh đề và duyệt; `db-check` xanh, gate xanh — 2026-10-14 · [chi tiết](backlog_AD_DB.md#p2a-10)
 - [x] T-188 **Ghi ba lời chủ repo** — duyệt **ADR-074** (gỡ chặn `P2A-05`); phụ thu tuỳ chọn trong combo cộng thêm vào giá combo; giá combo không đổi giữa buổi (`shop-facts.md` §8.9) — L1 — Claude Code — 2026-10-14 · [chi tiết](../master_plan/shop-facts.md)
 - [x] T-187 **Ghi lời lượt năm, đóng U-091…U-093** — hướng dẫn gắn từng việc giao; giá combo đặt riêng; marketing trả bằng tiền riêng; gỡ chặn `P2A-12` · `P2A-13` và loại chi marketing của `P2A-05` — L1 — Claude Code — 2026-10-14 · [chi tiết](../docs/product/99-unknowns.md#da-co-loi-giai)
 - [x] T-185 **Ghi lời chủ quán lượt bốn, đóng U-087** — máy nhắc POS kiểm tra khi phần còn lại dưới tỉ lệ của lần nhập gần nhất; mỗi nguyên liệu một tỉ lệ, chủ quán đặt, mặc định 20%; sửa `I-025` vế 3; cột tỉ lệ để cho `T-186` — L1 — Claude Code — 2026-10-14 · [chi tiết](../docs/product/99-unknowns.md#da-co-loi-giai)
-- [x] T-184 **Lược đồ admin lượt hai** — lời chủ quán 2026-10-14 thành bước `P2A-10`…`P2A-16` ở kế hoạch lược đồ admin và sổ mô tả; mở câu chặn mới; chủ repo nói sẽ làm backend admin — L1 — Claude Code — 2026-10-14 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-10)
+- [x] T-184 **Lược đồ admin lượt hai** — lời chủ quán 2026-10-14 thành bước `P2A-10`…`P2A-16` ở kế hoạch lược đồ admin và sổ mô tả; mở câu chặn mới; chủ repo nói sẽ làm backend admin — L1 — Claude Code — 2026-10-14 · [chi tiết](backlog_AD_DB.md#p2a-10)
 - [x] T-183 **Ghi lời chủ quán lượt ba cho U-087…U-090** — chủ quán và POS tạo · sửa · xoá việc giao và đánh dấu xong (đóng U-089); chủ quán hoặc POS ghi nhận xét và đánh giá đạt · chưa (đóng U-090); nguyên liệu nhập theo đơn vị riêng từng thứ, máy tự trừ phần còn lại; U-087 chỉ còn vế ngưỡng sắp hết — L1 — Claude Code — 2026-10-14 · [chi tiết](../docs/product/99-unknowns.md#da-co-loi-giai)
 - [x] T-182 **Ghi lời chủ quán lượt hai cho U-087…U-090** — báo cáo theo ngày; hiệu suất nhân viên là số đếm, không chấm điểm; máy nhắc POS kiểm tra khi sắp hết (lật một phần U-045, ngưỡng còn ở U-087); tài khoản tự đăng ký, chủ quán duyệt, Gmail để đặt lại, đăng nhập ở quầy là mốc đổi người (đóng U-088, ADR-104 *Sửa đổi*, `T-181` hết chờ); chỉ chủ quán và POS giao việc; hướng dẫn chữ · ảnh · video theo việc — L1 — Claude Code — 2026-10-14 · [chi tiết](../docs/product/99-unknowns.md#da-co-loi-giai)
 - [x] T-180 **Ghi lời chủ quán cho U-080…U-086** — đóng bảy câu: báo đơn web bằng SSE thay Telegram, trang tổng kết bốn thứ, chủ quán tự quản lý menu, tài khoản mật khẩu riêng thay chọn tên (**ADR-104**, `P4-04` dừng), có giao việc, marketing là khoản chi, có đào tạo; mở `U-087`…`U-090`; sổ `backlog_FE_AD.md` và §6a kế hoạch pha 4 đổi cột chặn — L1 — Claude Code — 2026-10-14 · [chi tiết](../docs/product/99-unknowns.md#da-co-loi-giai)
 - [x] P4-03 **Cổng frontend** — `verify.sh` chạy `scripts/check-fe-rules.sh` (bốn phép chặn tĩnh: cộng tiền, bộ UI ngoài shadcn, cache của Next, ghi tay cache dữ liệu server) và `scripts/fe-check.sh` (npm ci, lint, kiểm kiểu, test, build, type sinh lệch hợp đồng ⇒ đỏ) khi `fe/` hay hợp đồng đổi; mỗi phép một ca hồi quy biết đỏ — L2 — Codex thi công (worktree `../lean_wt/P4-03`), Claude viết test trước, duyệt, sửa luật `cong-tien`, cài lỗi và tích hợp — 2026-10-14 · [chi tiết](backlog_FE.md#p4-03)
-- [x] T-179 **Mảng admin vào sổ pha 4 dưới dạng bước bị chặn** — mười một bước `P4A-01`…`P4A-11` theo trang admin của `docs/private/fe/PAGES_INDEX.md` vào sổ riêng `work/backlog_done/backlog_FE_AD.md`, §6a kế hoạch pha 4, **ADR-103**, mở `U-081`…`U-086`; không mở backend admin; phần owner sót khỏi commit đầu gộp lại 2026-10-14 — L1 — Claude Code quyết và duyệt, Codex viết mô tả — 2026-10-14 · [chi tiết](backlog_done/backlog_FE_AD.md#top)
+- [x] T-179 **Mảng admin vào sổ pha 4 dưới dạng bước bị chặn** — mười một bước `P4A-01`…`P4A-11` theo trang admin của `docs/private/fe/PAGES_INDEX.md` vào sổ riêng `work/backlog_FE_AD.md`, §6a kế hoạch pha 4, **ADR-103**, mở `U-081`…`U-086`; không mở backend admin; phần owner sót khỏi commit đầu gộp lại 2026-10-14 — L1 — Claude Code quyết và duyệt, Codex viết mô tả — 2026-10-14 · [chi tiết](backlog_FE_AD.md#top)
 - [x] P4-02 **Dựng `fe/` và mở `docs/product/4-fe/`** — khung Next.js 16.4 + shadcn (Radix, `radix-nova`), mọi phụ thuộc ghim số chính xác; type sinh từ `openapi.yaml` (`npm run gen:api`); một lớp gọi API đọc `Error.code` thành ba hình thất bại; tầng chuyển tiếp cùng origin không cache, không đệm SSE, đo trên backend thật; `QC-18`; hàng §2 *Route, component* → `docs/product/4-fe/01-khung-fe.md` — L1 — Claude Code — 2026-10-13 · [chi tiết](backlog_FE.md#p4-02)
 - [x] P4-01 **Ranh giới, từ vựng và nền của pha 4** — **ADR-102**: bảng bốn nhóm người dùng (cách lấy dữ liệu · ghi xong đọc lại · mất kết nối · dữ liệu chạm tiền), state ba chỗ, bốn phần mở của ADR-100 và ba phần nền; danh tính SSE quầy qua fetch đọc luồng, không `F-XXX`; commit `f14f2b1`; thư mục `fe/` rỗng làm đỏ `QC-09` được `P4-02` lấp — L2 — Claude Code — 2026-10-13 · [chi tiết](backlog_FE.md#p4-01)
 - [x] T-178 **Kế hoạch và backlog pha 4** — `master_plan/FE_master_plan_banh_cuon_ba_thanh.md` (mười hai bước `P4-01`…`P4-12`, cổng sang pha 5), `work/backlog_FE.md`, hàng `CLAUDE.md` §2; **ADR-101** (hình dạng kế hoạch; trang thử *Menu & giá* đi trước màn quầy) và **ADR-100** (chủ repo yêu cầu dùng shadcn/ui, *"yêu cầu dung shadcn"*); cách chia chờ chủ repo xác nhận — L2 — Claude Code — 2026-10-13
 - [x] T-176 **Chủ repo ký chuyển sang pha 4** (*"mở phase 4"*, 2026-10-13) khi cổng pha 3 đứng 10/12 — ghi ở `docs/product/3-be/10-cong-chat-luong-pha-3.md` §2 và kế hoạch pha 3; `F-068` mang sang Open; câu Telegram của `F-070` thành **U-080**; tài liệu tham khảo pha 4 ở `docs/private/fe/fe_guidance/` sửa link lệch tầng, bản chép dự án khác (`docs/private/fe/shared/`, `docs/private/be_feature/`) vào `scripts/check-links.ignore` chờ kế hoạch pha 4 — L1 — Claude Code — 2026-10-13
-- [x] P3-14 **Rà ranh giới pha và pointer** — bộ mẫu Gate 1d trên mọi file pha 3 (chưa lọc cạnh đã lọc), hợp đồng là nguồn duy nhất, mọi câu hứa *việc của pha 3* trỏ được vào dòng thật; chỗ sai ⇒ F-XXX — ký ô 10 (cổng 10/12); F-069 · F-070 — L1 — Claude Code — 2026-10-13 · [chi tiết](backlog_done/backlog_BE.md#p3-14)
-- [x] P3-13 **Cổng chất lượng pha 3** — ba scenario `0-ba/ban-hang/08-scenario.md` §8 diễn qua API thật (`be/internal/don/scenario_test.go`, Codex viết) và một ngày bán giả qua cửa đối soát 0đ; Claude chạy, chấm và ký từng ô kế hoạch pha 3 §9 ở `docs/product/3-be/10-cong-chat-luong-pha-3.md`; ký chuyển pha 4 là quyền chủ repo — ký 9/12 ô (trống: ô 1 · 2 — F-068, ô 10 — chờ P3-14) — L2 — Codex viết bộ diễn (worktree `../lean_wt/P3-13`, hai lượt), Claude chạy, cài lỗi, chấm và ký — 2026-10-13 · [chi tiết](backlog_done/backlog_BE.md#p3-13)
+- [x] P3-14 **Rà ranh giới pha và pointer** — bộ mẫu Gate 1d trên mọi file pha 3 (chưa lọc cạnh đã lọc), hợp đồng là nguồn duy nhất, mọi câu hứa *việc của pha 3* trỏ được vào dòng thật; chỗ sai ⇒ F-XXX — ký ô 10 (cổng 10/12); F-069 · F-070 — L1 — Claude Code — 2026-10-13 · [chi tiết](backlog_BE.md#p3-14)
+- [x] P3-13 **Cổng chất lượng pha 3** — ba scenario `0-ba/ban-hang/08-scenario.md` §8 diễn qua API thật (`be/internal/don/scenario_test.go`, Codex viết) và một ngày bán giả qua cửa đối soát 0đ; Claude chạy, chấm và ký từng ô kế hoạch pha 3 §9 ở `docs/product/3-be/10-cong-chat-luong-pha-3.md`; ký chuyển pha 4 là quyền chủ repo — ký 9/12 ô (trống: ô 1 · 2 — F-068, ô 10 — chờ P3-14) — L2 — Codex viết bộ diễn (worktree `../lean_wt/P3-13`, hai lượt), Claude chạy, cài lỗi, chấm và ký — 2026-10-13 · [chi tiết](backlog_BE.md#p3-13)
 - [x] T-174 **Cửa nhập bù hoá đơn từ sổ giấy** — gõ lại từng món kèm bàn (phiên đã đóng) hoặc mang đi, ngày bán và mốc bán là của giấy, giá lúc bán trên giấy dựng lại từ vết sửa giá; người nhập bù là người đã qua quyền (lời **U-079**, `shop-facts.md` §6 quy tắc 11; lược đồ `paper_ledger` · `bill.paper_*` có sẵn, ADR-095 điểm 5) — **ADR-099** — L2 — Codex thi công (worktree `../lean_wt/T-174`, hai lượt do hạn mức), Claude thiết kế, sửa đổi ADR, viết test nghiệm thu, duyệt, cài lỗi và tích hợp — 2026-10-13 · [chi tiết](#t-174)
 - [x] T-175 **Giảm giá cả đơn** — migration bước 23 `bill.discount_vnd` · `discount_customer_name`, phần trả + giảm = tổng dòng; ba cửa trao tiền nhận giảm giá chỉ khi người là chủ quán, kèm tên khách, không trần, không lý do; câu doanh thu ở `db/reconcile/` trừ giảm; gỡ `order_discount_undecided`; hợp đồng 0.17.0 (lời U-058) — **ADR-098** — L2 — Codex thi công (worktree `../lean_wt/T-175`), Claude thiết kế, duyệt, cài lỗi và tích hợp — 2026-10-13 · [chi tiết](#t-175)
-- [x] P3-12 **Realtime và dự phòng** — bộ phát SSE một tiến trình (`platform/realtime`), luồng `GET /production-board/events` · `GET /counter/events`, phát sau COMMIT; đường kéo `GET /counter/queue` và `GET /production-board` trả `read_at` · `poll_interval_seconds` 20; miền mới `nhandon` (tạm dừng · tiếp tục · báo mù · mở lại, cửa dùng chung `nhandon/ghi_mu`); đơn tự bấm khi không luồng quầy ⇒ khoảng mù + `shop_not_seeing_orders`; cắt thử PT-1…PT-6 ở `09-realtime-du-phong.md`; hợp đồng 0.16.0 — **ADR-097** — L2 — Codex thi công (worktree `../lean_wt/P3-12`, ba lượt do hạn mức, không kịp viết báo cáo), Claude thiết kế, duyệt, sửa test, cài lỗi và tích hợp — 2026-10-12 · [chi tiết](backlog_done/backlog_BE.md#p3-12)
+- [x] P3-12 **Realtime và dự phòng** — bộ phát SSE một tiến trình (`platform/realtime`), luồng `GET /production-board/events` · `GET /counter/events`, phát sau COMMIT; đường kéo `GET /counter/queue` và `GET /production-board` trả `read_at` · `poll_interval_seconds` 20; miền mới `nhandon` (tạm dừng · tiếp tục · báo mù · mở lại, cửa dùng chung `nhandon/ghi_mu`); đơn tự bấm khi không luồng quầy ⇒ khoảng mù + `shop_not_seeing_orders`; cắt thử PT-1…PT-6 ở `09-realtime-du-phong.md`; hợp đồng 0.16.0 — **ADR-097** — L2 — Codex thi công (worktree `../lean_wt/P3-12`, ba lượt do hạn mức, không kịp viết báo cáo), Claude thiết kế, duyệt, sửa test, cài lỗi và tích hợp — 2026-10-12 · [chi tiết](backlog_BE.md#p3-12)
 - [x] T-146 **Sửa số đếm két của ngày đã ký** — migration bước 22 `reconciled_day_reopening` + dấu nối chuỗi (`previous_reconciled_day_id`, khoá duy nhất từng phần); khoá ADR-080 cho sửa số đếm khi dấu mới nhất đã mở lại, tiền đầu két vẫn khoá; cửa `ket/sua_dem` (`PUT /sale-days/{sale_date}/cash-count`, lớp `chu_quan`, lý do bắt buộc) và cửa dùng chung `ket/ghi_dong_dem` (`theo_cua_goi`); ký lại nối dấu; đường đọc trả chuỗi dấu; cửa tiền khác vẫn coi ngày từng ký là đóng; hợp đồng 0.15.0 — **ADR-096** — L2 — Codex thi công (worktree `../lean_wt/T-146`, ba lượt do hạn mức), Claude thiết kế, duyệt, cài lỗi và tích hợp — 2026-10-12 · [chi tiết](#t-146)
 - [x] T-173 Ghi lời chủ quán cho **U-079** (nhập bù gõ lại từng món kèm bàn hoặc mang đi; giá lúc bán trên giấy — lời chọn) và **U-058** (giảm giá cả đơn: có trong bản đầu, không trần, không bắt lý do — lời chọn) vào owner — `99-unknowns.md` (đóng, không còn câu đang mở), `shop-facts.md` §6 quy tắc 11 · §4.6 · §8.9 D41 · nhật ký; con trỏ ở `3-be/06` · `3-be/08` · `0-ba/ban-hang/04` · `2-db/04` · kế hoạch pha 3; mở `T-174` · `T-175` — L1 — Claude Code — 2026-10-12
-- [x] P3-11 **Vết sửa · sổ giấy · F-060** — `TestI018_MoiCuaSuaCoVet` (mười hai cửa sửa, đủ hai ảnh · lý do · người) và `TestI018_TapCuaSuaKhopTapCa`; đối chiếu `I-016` tha khoảng hở *Chờ thanh toán → Đang phục vụ* chỉ khi có đơn `qr_table` trong khoảng (**F-060** Fixed, hướng (b)); cửa `ket/khai_so_giay` (`POST /sale-days/{sale_date}/paper-ledger`, mã `paper_ledger_already_declared`); cửa ký ngày đọc chung phép *còn N*, `GET …/cash-reconciliation` trả hai trường sổ giấy; hợp đồng 0.14.0; cửa nhập bù hoá đơn chờ **U-079** — **ADR-095** — L2 — Claude thiết kế, duyệt, cài lỗi và tích hợp, Codex thi công (worktree `../lean_wt/P3-11`) — 2026-10-12 · [chi tiết](backlog_done/backlog_BE.md#p3-11)
+- [x] P3-11 **Vết sửa · sổ giấy · F-060** — `TestI018_MoiCuaSuaCoVet` (mười hai cửa sửa, đủ hai ảnh · lý do · người) và `TestI018_TapCuaSuaKhopTapCa`; đối chiếu `I-016` tha khoảng hở *Chờ thanh toán → Đang phục vụ* chỉ khi có đơn `qr_table` trong khoảng (**F-060** Fixed, hướng (b)); cửa `ket/khai_so_giay` (`POST /sale-days/{sale_date}/paper-ledger`, mã `paper_ledger_already_declared`); cửa ký ngày đọc chung phép *còn N*, `GET …/cash-reconciliation` trả hai trường sổ giấy; hợp đồng 0.14.0; cửa nhập bù hoá đơn chờ **U-079** — **ADR-095** — L2 — Claude thiết kế, duyệt, cài lỗi và tích hợp, Codex thi công (worktree `../lean_wt/P3-11`) — 2026-10-12 · [chi tiết](backlog_BE.md#p3-11)
 - [x] T-166 **Đổi stack · bước 09 — rà chéo**: `--list` 1f · 1g ở `be25683` khớp nền `f70dfb3` (khác duy nhất là dòng ánh xạ của T-169); 27 commit không mất tên test (124 → 136); hai câu owner lệch cây thật sửa ở `QC-13` · `QC-14`; **F-067** (sáu task L2 không duyệt độc lập) — L1 — Claude Code — 2026-10-12 · [chi tiết](#t-149)
 - [x] T-165 **Đổi stack · bước 08 — dọn**: `router.go` bỏ `ServeMux` · `gin.WrapH` · `NoRoute`; Gate 1g đỏ ở `.HandleFunc(` · `.Handle(`; Gate 1f đòi mục `sqlc.yaml` và `-- name:` cho mọi miền; `QC-12` · `QC-13` · `QC-14` bỏ vế chuyển tiếp, thêm ba phép kiểm — L1 — Claude thi công và cài lỗi; chưa ai duyệt độc lập — 2026-10-12 · [chi tiết](#t-149)
 - [x] T-164 **Đổi stack · bước 07 — miền `don`** — `handler.go` · `service.go` · `repository.go` + `sqlcgen`; mười đường lên Gin, sáu cửa giữ mã và lớp, `Tao` · `DongHo` giữ chữ ký; `router.go` không còn đường nào sau `NoRoute` — L2 — Claude thi công, cài lỗi và tích hợp; chưa ai duyệt độc lập — 2026-10-12 · [chi tiết](#t-149)
@@ -532,17 +476,17 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-144 **Cửa đã ra bàn đòi đủ trường của từng mục** — một mục thiếu `menu_component_id` hay có `filling_option_ids` null từng được đọc thành nước chấm và ghi *đã ra bàn* thật (đo trên code `880b741`: việc trạm 317 ⇒ 200); nay `invalid_request` field `items`; thêm test đơn có bàn bấm theo mã đơn ⇒ `invalid_request` field `sales_order_id`. Phát hiện bởi Codex duyệt độc lập (chỉ đọc) phần S-5 của `P3-10` — L1 — Claude Code — 2026-10-10. Bằng chứng: test mới đỏ trên code cũ (`san_xuat_test.go:662: muốn 400 … nhận 200 … station_job_ids:[317]`), xanh sau sửa (`be-check: PASS`)
 - [x] T-142 **Đơn đặt trước nổ việc theo giờ nhắc** — `phone_preorder` không nổ lúc tạo; nhắc POS và bếp trước giờ khách cần 20 và 10 phút (U-077); cửa nhả đơn hẹn máy POS tự gọi — **ADR-091**, ADR-090 điểm 1 *Sửa đổi* — L2 — Claude thiết kế và viết test đỏ, Codex thi công (worktree `../lean_wt/T-142`) — 2026-10-10 · [chi tiết](#t-142)
 - [x] T-140 **Đường tiền theo lời 2026-10-09** — nợ trên đơn lẻ được ghi kèm ghi chú, người đi giao ghi nợ tại chỗ (gỡ `standalone_debt_undecided`, U-076); chỉ chủ quán bấm đối soát xong, mọi ngày, ngày lệch bắt giải thích (gỡ `cash_day_not_balanced`, đổi lớp cửa, U-073); ngày két của tạm ứng · thưởng · khoản chi là ngày khai (gỡ `cash_day_expense_date_undecided`, bỏ dấu `cho_u072` của bộ đối chiếu, U-072); con trỏ ở `docs/product/2-db/04` · `09` · `3-be/06` và ADR-089 *Sửa đổi*. Đường sửa số đã ký chờ **U-078** — **ADR-089** *Sửa đổi* — L2 — Claude thiết kế và viết test đỏ, Codex thi công (worktree `../lean_wt/T-140`) — 2026-10-10 · [chi tiết](#t-140)
-- [x] P3-10 **Sản xuất theo mẻ** — duyệt (và lượt gọi của người) nổ đơn trong cùng giao dịch; một lần bấm một mẻ, lùi trả mọi bàn; *đã ra bàn* nhận một bàn (hoặc một đơn không bàn) + số cái từng thứ theo lời **S-5** 2026-10-09; đơn huỷ: đổi chủ phần đã làm do quầy chọn, ghi chú bánh làm sai; một hàm gom cho bảng nhu cầu; ba trạm bếp không cửa ghi nào; hợp đồng 0.7.0; gỡ **F-044** — **ADR-090** — L2 — Claude thiết kế, viết test đỏ, duyệt và tích hợp, Codex thi công — 2026-10-09 · [chi tiết](backlog_done/backlog_BE.md#p3-10)
+- [x] P3-10 **Sản xuất theo mẻ** — duyệt (và lượt gọi của người) nổ đơn trong cùng giao dịch; một lần bấm một mẻ, lùi trả mọi bàn; *đã ra bàn* nhận một bàn (hoặc một đơn không bàn) + số cái từng thứ theo lời **S-5** 2026-10-09; đơn huỷ: đổi chủ phần đã làm do quầy chọn, ghi chú bánh làm sai; một hàm gom cho bảng nhu cầu; ba trạm bếp không cửa ghi nào; hợp đồng 0.7.0; gỡ **F-044** — **ADR-090** — L2 — Claude thiết kế, viết test đỏ, duyệt và tích hợp, Codex thi công — 2026-10-09 · [chi tiết](backlog_BE.md#p3-10)
 - [x] T-139 Ghi lời chủ quán cho bảy câu `U-071` … `U-077` vào owner — `shop-facts.md` §5.2 · §6.10 · §6.14 · §8.7 · §8.8 · §8.10 · §7.1, `I-021` · `I-027` · `I-028` · `I-029`, con trỏ trong `docs/product/`; mở **U-078**; code và lược đồ đi theo ở `T-140` … `T-143` — L1 — Claude Code — 2026-10-09 · [chi tiết](#t-139)
-- [x] P3-09 **Đường tiền** — hoá đơn đơn lẻ qua hai cửa trao (`/orders/{id}/handover` lớp `quay` · `/orders/{id}/delivered` lớp `nguoi_quan`), trả trước nhận · trả lại · thành doanh thu theo chuỗi, hoàn có đủ vết, thu nợ dần (ADR-075), tiền đầu két · đếm két · đối soát xong ngày (lớp mới `quay_hoac_chu_quan`); ba ô ghi dùng chung qua cửa `theo_cua_goi`; một đồng hồ ngày bán; không ghi tiền vào ngày đã ký; ngày lệch, giảm giá, nợ đơn lẻ từ chối kèm mã (U-073 · U-058 · U-076); một ngày bán giả qua cửa ⇒ 0đ lệch ở cửa và bộ đối chiếu; mở **F-061** — **ADR-089** — L2 — Codex thi công, Claude thiết kế, duyệt và chạy mọi test trên PostgreSQL — 2026-10-09 · [chi tiết](backlog_done/backlog_BE.md#p3-09)
-- [x] P3-08 **Luồng mang đi · giao · đặt trước** — ba kênh không gắn bàn (bốn hình liên hệ) qua **chính** cửa `don/tao_luot_goi`: khách web `POST /online-orders`, hotline `POST /phone-orders`, lớp đổi thành `quay_hoac_khach`; thiếu liên hệ ⇒ `invalid_request` theo trường (`I-022`); đơn không phiên, dấu chéo đường bị từ chối (`I-007`); gửi lại trước I-008 (`I-024`); I-008 tạm dừng → giờ bán → quán mù cho **cả năm** kênh tại `now()` của giao dịch; cửa `don/roi_quan` (Đang giao) từ chối `delivery_served_mark_undecided` khi còn việc chưa ra bàn (**S-6**) — **ADR-088** — L2 — Codex thi công, Claude thiết kế, duyệt và chạy mọi test trên PostgreSQL — 2026-10-09 · [chi tiết](backlog_done/backlog_BE.md#p3-08)
-- [x] P3-07 **Luồng tại bàn từng bước** — lượt gọi đặt hộ (`POST /table-orders`) và khách QR (`POST /qr-codes/{code}/orders`) qua **một** cửa `don/tao_luot_goi` (lớp `quay_hoac_ma_ban`), phiên do cửa tìm từ bàn, mở ở lượt gọi đầu, tầng 1 chặn hai phiên và cửa chạy lại; gửi lại cùng dấu ⇒ một đơn; duyệt · từ chối · tính tiền · đóng (`hoadon/dong`, một giao dịch, nợ không chặn) · dọn bàn; mỗi cột trạng thái một cửa chuyển `vongdoi/…`, bảng chuyển so với §5.2 · §5.3 lúc chạy; mở **F-060** — **ADR-087** — L2 — Codex thi công, Claude thiết kế, duyệt và chạy mọi test trên PostgreSQL — 2026-10-09 · [chi tiết](backlog_done/backlog_BE.md#p3-07)
-- [x] P3-06 **Hàm tính giá duy nhất và menu của chủ quán** — một hàm `gia.Tinh` cho tính thử (`POST /price-quotes`), menu (`GET /menu`, giá mọi tổ hợp) và cửa `don/tao_luot_goi` (lớp `quay`, chưa đường gọi HTTP — `P3-07` · `P3-08` thêm phần kênh); tổ hợp sai bị từ chối, không tự điền mặc định (**F-059**); bốn cửa sửa menu lớp `chu_quan`, bắt buộc lý do, để vết; mười ba ca §4.8 đọc lúc chạy, khớp qua cả hai đường — **ADR-086** — L2 — Codex thi công, Claude thiết kế và duyệt — 2026-10-06 · [chi tiết](backlog_done/backlog_BE.md#p3-06)
-- [x] P3-05 **Danh tính · vai · quyền theo chỗ đứng** — quyền là một lớp của cửa (`quay` · `chu_quan`), kiểm tại mốc giao dịch của cửa bằng `authz.Run`, người thao tác là người đã kiểm; ma trận `docs/product/3-be/02-vai-va-quyen.md`, Gate 1g so thư mục cửa ↔ ma trận ↔ `authz.Door`; khách QR qua mã hiện hành; cửa `qr/doi_ma` chỉ chủ quán; cách đăng nhập chờ **U-075** — **ADR-085** — L2 — Claude thi công (Codex không chạy được), chưa review độc lập — 2026-10-06 · [chi tiết](backlog_done/backlog_BE.md#p3-05)
-- [x] P3-04 **Khuôn hợp đồng API — mở `docs/product/3-be/`** — OpenAPI 3.1 `openapi.yaml` rỗng đường gọi + khuôn `01-hop-dong-api.md`; hình lỗi `{code, field?}`, mã kèm status; bảng tên từ chối → mã phủ 290 tên migration; Gate 1g `scripts/check-api-contract.sh` so hợp đồng ↔ code ↔ migration mọi lượt; hợp đồng thắng code (**ADR-084**); migration bước 18 đóng **F-058** — L2 — 2026-10-06 · [chi tiết](backlog_done/backlog_BE.md#p3-04)
-- [x] P3-03 **Quy ước code backend — dựng `be/`** — Go 1.27.1 · `net/http` · pgx v5 với câu ghi trong file `.sql` của một cửa (ADR-083); `QC-11`…`QC-17`; Gate 1f `scripts/check-write-paths.sh` liệt kê ô ghi → cửa, có ca hồi quy đường ghi thứ hai; `scripts/be-check.sh` chạy `go test` trên PostgreSQL thật — L2 — 2026-10-06 · [chi tiết](backlog_done/backlog_BE.md#p3-03)
-- [x] P3-02 **Gate 1d học vùng pha 3** — `scripts/check-phase-boundary.sh` soát thêm `docs/product/3-be/` với bộ mẫu riêng: đỏ với thẻ JSX (ký tự trước `<` không phải chữ/số, tách khỏi generic), route màn hình, đuôi `.jsx`/`.tsx`/`.vue`; im với endpoint, SQL, generic; ca hồi quy 20–25 — L2 — 2026-10-06 · [chi tiết](backlog_done/backlog_BE.md#p3-02)
-- [x] P3-01 **Ranh giới và từ vựng pha 3** — *ô ghi* · *cửa ghi*, phép chấm tầng 2 · tầng 3, lệnh liệt kê đường ghi dựng ở `P3-03`, cổng đếm §1–§4 (admin ngoài), lời từ chối của database tới người dùng qua tên — **ADR-082**; mở **F-058** — L2 — 2026-10-05 · [chi tiết](backlog_done/backlog_BE.md#p3-01)
+- [x] P3-09 **Đường tiền** — hoá đơn đơn lẻ qua hai cửa trao (`/orders/{id}/handover` lớp `quay` · `/orders/{id}/delivered` lớp `nguoi_quan`), trả trước nhận · trả lại · thành doanh thu theo chuỗi, hoàn có đủ vết, thu nợ dần (ADR-075), tiền đầu két · đếm két · đối soát xong ngày (lớp mới `quay_hoac_chu_quan`); ba ô ghi dùng chung qua cửa `theo_cua_goi`; một đồng hồ ngày bán; không ghi tiền vào ngày đã ký; ngày lệch, giảm giá, nợ đơn lẻ từ chối kèm mã (U-073 · U-058 · U-076); một ngày bán giả qua cửa ⇒ 0đ lệch ở cửa và bộ đối chiếu; mở **F-061** — **ADR-089** — L2 — Codex thi công, Claude thiết kế, duyệt và chạy mọi test trên PostgreSQL — 2026-10-09 · [chi tiết](backlog_BE.md#p3-09)
+- [x] P3-08 **Luồng mang đi · giao · đặt trước** — ba kênh không gắn bàn (bốn hình liên hệ) qua **chính** cửa `don/tao_luot_goi`: khách web `POST /online-orders`, hotline `POST /phone-orders`, lớp đổi thành `quay_hoac_khach`; thiếu liên hệ ⇒ `invalid_request` theo trường (`I-022`); đơn không phiên, dấu chéo đường bị từ chối (`I-007`); gửi lại trước I-008 (`I-024`); I-008 tạm dừng → giờ bán → quán mù cho **cả năm** kênh tại `now()` của giao dịch; cửa `don/roi_quan` (Đang giao) từ chối `delivery_served_mark_undecided` khi còn việc chưa ra bàn (**S-6**) — **ADR-088** — L2 — Codex thi công, Claude thiết kế, duyệt và chạy mọi test trên PostgreSQL — 2026-10-09 · [chi tiết](backlog_BE.md#p3-08)
+- [x] P3-07 **Luồng tại bàn từng bước** — lượt gọi đặt hộ (`POST /table-orders`) và khách QR (`POST /qr-codes/{code}/orders`) qua **một** cửa `don/tao_luot_goi` (lớp `quay_hoac_ma_ban`), phiên do cửa tìm từ bàn, mở ở lượt gọi đầu, tầng 1 chặn hai phiên và cửa chạy lại; gửi lại cùng dấu ⇒ một đơn; duyệt · từ chối · tính tiền · đóng (`hoadon/dong`, một giao dịch, nợ không chặn) · dọn bàn; mỗi cột trạng thái một cửa chuyển `vongdoi/…`, bảng chuyển so với §5.2 · §5.3 lúc chạy; mở **F-060** — **ADR-087** — L2 — Codex thi công, Claude thiết kế, duyệt và chạy mọi test trên PostgreSQL — 2026-10-09 · [chi tiết](backlog_BE.md#p3-07)
+- [x] P3-06 **Hàm tính giá duy nhất và menu của chủ quán** — một hàm `gia.Tinh` cho tính thử (`POST /price-quotes`), menu (`GET /menu`, giá mọi tổ hợp) và cửa `don/tao_luot_goi` (lớp `quay`, chưa đường gọi HTTP — `P3-07` · `P3-08` thêm phần kênh); tổ hợp sai bị từ chối, không tự điền mặc định (**F-059**); bốn cửa sửa menu lớp `chu_quan`, bắt buộc lý do, để vết; mười ba ca §4.8 đọc lúc chạy, khớp qua cả hai đường — **ADR-086** — L2 — Codex thi công, Claude thiết kế và duyệt — 2026-10-06 · [chi tiết](backlog_BE.md#p3-06)
+- [x] P3-05 **Danh tính · vai · quyền theo chỗ đứng** — quyền là một lớp của cửa (`quay` · `chu_quan`), kiểm tại mốc giao dịch của cửa bằng `authz.Run`, người thao tác là người đã kiểm; ma trận `docs/product/3-be/02-vai-va-quyen.md`, Gate 1g so thư mục cửa ↔ ma trận ↔ `authz.Door`; khách QR qua mã hiện hành; cửa `qr/doi_ma` chỉ chủ quán; cách đăng nhập chờ **U-075** — **ADR-085** — L2 — Claude thi công (Codex không chạy được), chưa review độc lập — 2026-10-06 · [chi tiết](backlog_BE.md#p3-05)
+- [x] P3-04 **Khuôn hợp đồng API — mở `docs/product/3-be/`** — OpenAPI 3.1 `openapi.yaml` rỗng đường gọi + khuôn `01-hop-dong-api.md`; hình lỗi `{code, field?}`, mã kèm status; bảng tên từ chối → mã phủ 290 tên migration; Gate 1g `scripts/check-api-contract.sh` so hợp đồng ↔ code ↔ migration mọi lượt; hợp đồng thắng code (**ADR-084**); migration bước 18 đóng **F-058** — L2 — 2026-10-06 · [chi tiết](backlog_BE.md#p3-04)
+- [x] P3-03 **Quy ước code backend — dựng `be/`** — Go 1.27.1 · `net/http` · pgx v5 với câu ghi trong file `.sql` của một cửa (ADR-083); `QC-11`…`QC-17`; Gate 1f `scripts/check-write-paths.sh` liệt kê ô ghi → cửa, có ca hồi quy đường ghi thứ hai; `scripts/be-check.sh` chạy `go test` trên PostgreSQL thật — L2 — 2026-10-06 · [chi tiết](backlog_BE.md#p3-03)
+- [x] P3-02 **Gate 1d học vùng pha 3** — `scripts/check-phase-boundary.sh` soát thêm `docs/product/3-be/` với bộ mẫu riêng: đỏ với thẻ JSX (ký tự trước `<` không phải chữ/số, tách khỏi generic), route màn hình, đuôi `.jsx`/`.tsx`/`.vue`; im với endpoint, SQL, generic; ca hồi quy 20–25 — L2 — 2026-10-06 · [chi tiết](backlog_BE.md#p3-02)
+- [x] P3-01 **Ranh giới và từ vựng pha 3** — *ô ghi* · *cửa ghi*, phép chấm tầng 2 · tầng 3, lệnh liệt kê đường ghi dựng ở `P3-03`, cổng đếm §1–§4 (admin ngoài), lời từ chối của database tới người dùng qua tên — **ADR-082**; mở **F-058** — L2 — 2026-10-05 · [chi tiết](backlog_BE.md#p3-01)
 - [x] T-137 Thêm một dòng con vào bản ghi đã có (món vào đơn · thành phần vào suất · xấp vào tiền đầu két) để lại vết trên bản ghi cha — migration bước 17 `20261005130000_vet_them_dong_con` (trigger `AFTER INSERT`, chế độ mềm như vết sửa); câu `I-024/3` · `I-011/1` · `I-021/7` chỉ kêu lần thêm không vết; khoá chặn đường lùi theo vết; **F-047** đóng — **ADR-081** — L2 — 2026-10-05 · [chi tiết](backlog_archive.md#t-137)
 - [x] T-136 Chủ repo ký chuyển sang pha 3 và xác nhận cách chia mười bốn bước — ghi ở cổng pha 2 §7, kế hoạch pha 3, ADR-076 *Sửa đổi*; `P3-01` vào *Ready* — 2026-10-05 · [chi tiết](backlog_archive.md#t-136)
 - [x] T-134 Ngày đã đối soát xong thì số đếm và tiền đầu két đứng yên với mọi vai, và dấu không đứng trên số rỗng — migration bước 16 `20261005120000_khoa_so_dem_ngay_da_ky` (trigger chặn thêm · sửa · xoá · `TRUNCATE`; dấu cần dòng mệnh giá ở cả hai vế); sáu file `db/reconcile/proof/` tắt khoá trong chính lỗi cài; không dựng đường sửa số đã ký (**U-074**), không đòi lệch 0 (**U-073**); **F-056** · **F-057** đóng — **ADR-080** — Codex thi công, Claude duyệt — 2026-10-05 · [chi tiết](backlog_archive.md#t-134)
@@ -550,37 +494,37 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-133 Số tiền mặt đếm cuối ngày và dấu *ngày đã đối soát xong* có chỗ cất — migration bước 15 `20261001150000_dem_ket_doi_soat`: `cash_count` · `cash_count_line` cùng hình tiền đầu két, `reconciled_day` khoá ngoại về số đếm và tiền đầu két, không đòi lệch 0 (**U-073**); câu `I-021/1` · `I-012/2` · `I-014/5` mỗi câu một lỗi cài; `YC-03` · `YC-08` sang *GỌI TÊN*; ngày chờ `U-072` không kết luận; **F-048** đóng — **ADR-079** — 2026-10-05 · [chi tiết](backlog_archive.md#t-133)
 - [x] T-132 Vết của mỗi lần *quán đang mù* và mỗi lần *tạm dừng nhận đơn* có dòng yêu cầu và chỗ cất — `YC-34` cặp với một dòng `architecture.md` §8; migration bước 14 dựng `order_intake_pause` · `shop_blind_spell` (không chồng nhau, kết thúc phải có người, chỉ khép được — **ADR-078**); câu `I-008/2` · `I-008/3` có lỗi cài, `YC-34` chấm đọc + sai; tập 5 còn chờ lý do huỷ máy đọc được; **F-050** *Fixed* — 2026-10-01 · [chi tiết](backlog_archive.md#t-132)
 - [x] T-127 Thứ đã làm của đơn huỷ mà không bàn nào chờ có chỗ ghi *bánh làm sai* — bảng `wrong_make_note` (bước migration 13, đường lùi có khoá chặn): một ghi chú một dòng trên đúng một thứ đã làm của đơn đã Huỷ, người ghi · lúc ghi · chữ tuỳ chọn, ghi nhầm huỷ tại chỗ; `I-004/6` loại thứ đã ghi chú — **ADR-077** — 2026-10-01 · [chi tiết](backlog_archive.md#t-127)
-- [x] T-120 Pha 3 có kế hoạch `master_plan/BE_master_plan_banh_cuon_ba_thanh.md` và sổ `work/backlog_done/backlog_BE.md`: mười bốn bước `P3-01`…`P3-14`, admin ngoài pha 3, `P3-01` chờ chủ repo ký chuyển pha — **ADR-076** — 2026-10-01 · [chi tiết](backlog_archive.md#t-120)
-- [x] P2A-09 Rà ranh giới pha và pointer trên file lát admin — chín lượt `P2-14` và chín nhóm §6 trên 18 file tài liệu · 36 file mã: 0 endpoint · route · component, 0 dòng *cất* thứ bị chặn, mỗi lượt có dòng thử kêu đúng; hai dòng *quyền* loại 5 Claude xếp loại 3 + 2; bảy con trỏ lệch sửa cùng lượt; ô 7 · 8 ký ⇒ cổng lược đồ admin **8/8** trừ lát `P2A-05` vắng; Codex lọc, Claude duyệt và ký — 2026-10-01 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-09)
-- [x] P2A-08 Cổng chất lượng lược đồ admin — `db/scenario/s4_ngay_quan_tri.sql` diễn chín bước một ngày quản trị (sổ nguyên liệu, chấm công có huỷ, tạm ứng có duyệt, thưởng), mỗi bước trỏ một dòng `shop-facts.md` §8; đọc lại ở kết nối khác; `YC-26`…`YC-32` chấm đọc + sai, `db-check` đòi cả mã §9 trừ danh sách *YC chưa có lát* tự hết hạn (§9.3, khuôn ADR-070); ô 1–6 ký kèm output, `P2A-05` · `YC-33` vắng chờ ADR-074; Codex thi công, Claude chạy database, sửa một lỗi tên biến và ký — 2026-10-01 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-08)
+- [x] T-120 Pha 3 có kế hoạch `master_plan/BE_master_plan_banh_cuon_ba_thanh.md` và sổ `work/backlog_BE.md`: mười bốn bước `P3-01`…`P3-14`, admin ngoài pha 3, `P3-01` chờ chủ repo ký chuyển pha — **ADR-076** — 2026-10-01 · [chi tiết](backlog_archive.md#t-120)
+- [x] P2A-09 Rà ranh giới pha và pointer trên file lát admin — chín lượt `P2-14` và chín nhóm §6 trên 18 file tài liệu · 36 file mã: 0 endpoint · route · component, 0 dòng *cất* thứ bị chặn, mỗi lượt có dòng thử kêu đúng; hai dòng *quyền* loại 5 Claude xếp loại 3 + 2; bảy con trỏ lệch sửa cùng lượt; ô 7 · 8 ký ⇒ cổng lược đồ admin **8/8** trừ lát `P2A-05` vắng; Codex lọc, Claude duyệt và ký — 2026-10-01 · [chi tiết](backlog_AD_DB.md#p2a-09)
+- [x] P2A-08 Cổng chất lượng lược đồ admin — `db/scenario/s4_ngay_quan_tri.sql` diễn chín bước một ngày quản trị (sổ nguyên liệu, chấm công có huỷ, tạm ứng có duyệt, thưởng), mỗi bước trỏ một dòng `shop-facts.md` §8; đọc lại ở kết nối khác; `YC-26`…`YC-32` chấm đọc + sai, `db-check` đòi cả mã §9 trừ danh sách *YC chưa có lát* tự hết hạn (§9.3, khuôn ADR-070); ô 1–6 ký kèm output, `P2A-05` · `YC-33` vắng chờ ADR-074; Codex thi công, Claude chạy database, sửa một lỗi tên biến và ký — 2026-10-01 · [chi tiết](backlog_AD_DB.md#p2a-08)
 - [x] T-126 Khách trả nợ dần — migration `20261001120000_tra_no_dan`: mỗi lần trả một dòng mang số còn thiếu trước · sau, chuỗi giữ bằng khoá ngoại và khoá duy nhất (**ADR-075**); `YC-02` viết lại; test hồi quy viết trước (chín lời từ chối, đọc lại năm ngày); hạng tử nợ cũ thu của `I-005/3` · `I-012/1` đọc mức nợ giảm; khoá chặn bước lùi thử thật; Claude thiết kế và viết test, Codex thi công, Claude chạy database và duyệt — 2026-10-01 · [chi tiết](backlog_archive.md#t-126)
 - [x] T-131 Gate 1d bắt thẻ component có thuộc tính và thẻ đóng — `PAT_FE` nới, 12 ca hồi quy (sáu hình × hai vùng) và một ca văn xuôi không kêu oan; hai hình *tên trong backtick* để mắt người, lý do ở header; `F-049` *Fixed*; Codex thi công, Claude duyệt — 2026-10-01 · [chi tiết](backlog_archive.md#t-131)
 - [x] T-130 Đề bài `P2A-09` giao được cho Codex — kế hoạch §7: ô 1–6 ký ở `P2A-08`, ô 7 · 8 ở `P2A-09`; entry `P2A-09` có tập file và tập con trỏ, lượt lọc cho chín phần §6, luật xếp dòng *quyền* (cách đọc của phiên, chờ chủ repo), dòng lát vắng (`P2A-05` mang việc rà về mình); không rà, không đổi lời quán hay lược đồ — 2026-10-01 · [chi tiết](backlog_archive.md#t-130)
-- [x] P2A-07 Phép đối chiếu của admin vào bộ đối chiếu — mười hai câu mới trong `db/reconcile/i025.sql` … `i028.sql`, mỗi câu một lỗi cài kêu đúng mã; tập không thành câu (`I-026` tập 1 · 2, `I-028` tập 5 · 6, `I-021` tập 2) có dòng vì sao ở `09-doi-chieu-bat-bien.md` §2; hai câu *chuỗi vết đứt* đọc lần sửa mất vết dưới chế độ mềm (**F-046**) trên dòng đã có vết; ngày bán mẫu thêm dữ liệu admin, mọi câu vẫn rỗng; `I-029` *vắng*, người nợ `P2A-05`; câu `I-021` đánh số lại theo bảy tập (**F-055** đóng); Codex thi công, Claude thiết kế và duyệt; `db-check` 97 câu · 97 lỗi cài, gate xanh — 2026-10-01 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-07)
+- [x] P2A-07 Phép đối chiếu của admin vào bộ đối chiếu — mười hai câu mới trong `db/reconcile/i025.sql` … `i028.sql`, mỗi câu một lỗi cài kêu đúng mã; tập không thành câu (`I-026` tập 1 · 2, `I-028` tập 5 · 6, `I-021` tập 2) có dòng vì sao ở `09-doi-chieu-bat-bien.md` §2; hai câu *chuỗi vết đứt* đọc lần sửa mất vết dưới chế độ mềm (**F-046**) trên dòng đã có vết; ngày bán mẫu thêm dữ liệu admin, mọi câu vẫn rỗng; `I-029` *vắng*, người nợ `P2A-05`; câu `I-021` đánh số lại theo bảy tập (**F-055** đóng); Codex thi công, Claude thiết kế và duyệt; `db-check` 97 câu · 97 lỗi cài, gate xanh — 2026-10-01 · [chi tiết](backlog_AD_DB.md#p2a-07)
 - [x] T-128 Hai lần chạy `db-check` song song không gỡ database của nhau — mỗi lần chạy một compose project `banhcuon_check_<PID>_…`, `cleanup` chỉ gỡ của mình, project của lần chạy đã chết (hỏi `ps -p`) được lần sau dọn, tên cũ và `banhcuon` không bị đụng; `QC-07` và hai trang `docs/guideline/` đổi cùng lượt; **F-045** *Fixed*. Codex thi công, Claude duyệt, sửa một chỗ (`kill -0` → `ps -p`) và đo bằng Docker: hai lần chồng nhau đều PASS, `kill -9` được dọn — 2026-10-01 · [chi tiết](backlog_archive.md#t-128)
-- [x] P2A-06 Dữ liệu mồi admin — `db/seed/seed.pl` đọc lúc chạy hai danh sách của `master_plan/shop-facts.md` §8.4 (danh sách 2026-09-06 và bảng *Hàng mua vào*) vào `supply_item`: tên bằng nhau khi bỏ hoa thường là một dòng mang đơn vị của bảng, tên khác nhau giữ riêng; thứ chưa có đơn vị để NULL; 30 hàng · 12 chưa có đơn vị trên owner hôm nay; `db-check` bước 4 đối chiếu tên owner ↔ database bằng `comm -3`; Codex thi công, Claude viết nghiệm thu và duyệt; đơn vị của mười hai tên cũ còn ở bản nháp B12 — 2026-10-01 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-06)
+- [x] P2A-06 Dữ liệu mồi admin — `db/seed/seed.pl` đọc lúc chạy hai danh sách của `master_plan/shop-facts.md` §8.4 (danh sách 2026-09-06 và bảng *Hàng mua vào*) vào `supply_item`: tên bằng nhau khi bỏ hoa thường là một dòng mang đơn vị của bảng, tên khác nhau giữ riêng; thứ chưa có đơn vị để NULL; 30 hàng · 12 chưa có đơn vị trên owner hôm nay; `db-check` bước 4 đối chiếu tên owner ↔ database bằng `comm -3`; Codex thi công, Claude viết nghiệm thu và duyệt; đơn vị của mười hai tên cũ còn ở bản nháp B12 — 2026-10-01 · [chi tiết](backlog_AD_DB.md#p2a-06)
 - [x] T-125 Tiền RA khỏi két trong ngày thành một hạng tử *chi từ két* của `I-021`; `I-028` · `I-029` có vế nối két, mỗi loại chi mang nguồn tiền; `YC-31`…`YC-33`, tầng bảo vệ, công thức `architecture.md` §6.4 viết lại theo cùng lời; **ADR-074**; chủ repo trả lời *tiền rời két trong ngày, trước lúc đếm két* (ghi ở `shop-facts.md` §8.10), mở `U-072` (trừ vào két ngày bán nào); chỉ tài liệu, không code; chủ repo **chưa duyệt** thiết kế — 2026-10-01 · [chi tiết](backlog_archive.md#t-125)
-- [x] P2A-04 Lát khoản của người — hai bảng `staff_advance` · `holiday_bonus` (bước migration thứ mười một, có bước lùi có khoá chặn): mỗi khoản một dòng mang người nhận, số tiền lớn hơn 0, ngày, người ghi và lúc ghi; tạm ứng có người duyệt bắt buộc; vai ghi chỉ sửa số tiền · người nhận · ngày, không xoá; không gì nối sang két (chờ `T-125`); thi hành `I-028` · `YC-31` · `YC-32`, **ADR-073**; **F-054** tìm ra và sửa (ngày bán mẫu thêm một khoản mỗi loại); Codex thi công, Claude thiết kế, viết test trước và duyệt; câu đối chiếu của `I-028` còn nợ ở `P2A-07` — 2026-10-01 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-04)
-- [x] P2A-03 Lát chấm công — một bảng `attendance_day` (bước migration thứ mười, có bước lùi có khoá chặn): một ô *có đi làm* là một dòng của một người một ngày, mang người tick và lúc tick; ô tick nhầm **huỷ** được tại chỗ (lúc huỷ, ai huỷ, ghi chú) và ở lại để kiểm, tick lại được; vai ghi không đổi người hay ngày, không xoá; không giờ tới, buổi, ngưỡng đi muộn hay khoản trừ; thi hành `I-027` · `YC-30` (cả hai viết lại theo lời chủ quán đóng `U-069`: chủ quán tick hết, mỗi người mỗi ngày một ô), **ADR-072**; cùng lượt ghi lời chủ quán đóng `U-070` (nút huỷ, có ghi chú) · `U-068` (*thời gian nhập* là lúc hàng mua về), `U-058` nhận lại lời cũ lần thứ năm, vẫn mở; mở `U-071` (ghi chú huỷ có bắt buộc không, ai được huỷ); Codex thi công, Claude ghi lời chủ quán, thiết kế, viết test trước và duyệt; câu đối chiếu của `I-027` còn nợ ở `P2A-07` — 2026-09-30 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-03)
-- [x] P2A-02 Lát sổ nguyên liệu — hai bảng `supply_item` · `supply_day_entry` (bước migration thứ chín, có bước lùi có khoá chặn): một con số người gõ là một dòng mang người nhập, ngày và lúc gõ; tổng và hiệu số không có chỗ cất, đọc ra bằng phép cộng; con số là `numeric` đúng như gõ (vai trò cột mới `_measure`, `QD-03` · `QC-04`); thi hành `I-025` · `I-026`, **ADR-071**; bước khoá chặn của `db-check` lùi qua bước còn rỗng (**F-053**, ghi và chữa cùng lượt). Codex thi công, Claude thiết kế, viết test trước và duyệt; `db-check` 9 bước · 28 file test xanh, gate xanh. Còn nợ có tên: buổi bán đủ năm kênh (`P2A-08`), câu đối chiếu (`P2A-07`), vết mềm (`F-046`) — 2026-09-30 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-02)
+- [x] P2A-04 Lát khoản của người — hai bảng `staff_advance` · `holiday_bonus` (bước migration thứ mười một, có bước lùi có khoá chặn): mỗi khoản một dòng mang người nhận, số tiền lớn hơn 0, ngày, người ghi và lúc ghi; tạm ứng có người duyệt bắt buộc; vai ghi chỉ sửa số tiền · người nhận · ngày, không xoá; không gì nối sang két (chờ `T-125`); thi hành `I-028` · `YC-31` · `YC-32`, **ADR-073**; **F-054** tìm ra và sửa (ngày bán mẫu thêm một khoản mỗi loại); Codex thi công, Claude thiết kế, viết test trước và duyệt; câu đối chiếu của `I-028` còn nợ ở `P2A-07` — 2026-10-01 · [chi tiết](backlog_AD_DB.md#p2a-04)
+- [x] P2A-03 Lát chấm công — một bảng `attendance_day` (bước migration thứ mười, có bước lùi có khoá chặn): một ô *có đi làm* là một dòng của một người một ngày, mang người tick và lúc tick; ô tick nhầm **huỷ** được tại chỗ (lúc huỷ, ai huỷ, ghi chú) và ở lại để kiểm, tick lại được; vai ghi không đổi người hay ngày, không xoá; không giờ tới, buổi, ngưỡng đi muộn hay khoản trừ; thi hành `I-027` · `YC-30` (cả hai viết lại theo lời chủ quán đóng `U-069`: chủ quán tick hết, mỗi người mỗi ngày một ô), **ADR-072**; cùng lượt ghi lời chủ quán đóng `U-070` (nút huỷ, có ghi chú) · `U-068` (*thời gian nhập* là lúc hàng mua về), `U-058` nhận lại lời cũ lần thứ năm, vẫn mở; mở `U-071` (ghi chú huỷ có bắt buộc không, ai được huỷ); Codex thi công, Claude ghi lời chủ quán, thiết kế, viết test trước và duyệt; câu đối chiếu của `I-027` còn nợ ở `P2A-07` — 2026-09-30 · [chi tiết](backlog_AD_DB.md#p2a-03)
+- [x] P2A-02 Lát sổ nguyên liệu — hai bảng `supply_item` · `supply_day_entry` (bước migration thứ chín, có bước lùi có khoá chặn): một con số người gõ là một dòng mang người nhập, ngày và lúc gõ; tổng và hiệu số không có chỗ cất, đọc ra bằng phép cộng; con số là `numeric` đúng như gõ (vai trò cột mới `_measure`, `QD-03` · `QC-04`); thi hành `I-025` · `I-026`, **ADR-071**; bước khoá chặn của `db-check` lùi qua bước còn rỗng (**F-053**, ghi và chữa cùng lượt). Codex thi công, Claude thiết kế, viết test trước và duyệt; `db-check` 9 bước · 28 file test xanh, gate xanh. Còn nợ có tên: buổi bán đủ năm kênh (`P2A-08`), câu đối chiếu (`P2A-07`), vết mềm (`F-046`) — 2026-09-30 · [chi tiết](backlog_AD_DB.md#p2a-02)
 - [x] T-124 Lời chủ quán 2026-09-30 cho sáu câu hỏi về owner: đóng `U-067` · `U-066` (tiền từ két bán hàng), `U-065` (một ô *có đi làm* do chủ quán tick), `U-064` (POS ghi chú bánh làm sai), `U-063` (khách nợ được trả dần); `U-058` nhận lại lời cũ lần thứ tư, vẫn mở; mở `U-069` (lời `U-065` va với `C31`); hệ quả chưa làm thành `T-125` · `T-126` · `T-127` — 2026-09-30 · [chi tiết](backlog_archive.md#t-124)
 - [x] T-123 Phép so mã của bộ đối chiếu nhận danh sách *mệnh đề chưa có lát* có tên, tự hết hạn — chữa `F-052` theo đường (b), **ADR-070**; danh sách ở `09-doi-chieu-bat-bien.md` §2.1, `scripts/reconcile.sh` đọc lúc chạy; `--codes` exit 0 với năm `NOTE`, `scripts/reconcile.test.sh` 21 ca, `db-check` xanh; Codex thi công, Claude thiết kế và duyệt; còn chờ chủ repo: câu viết ở lát hay dồn về `P2A-07` — 2026-09-30 · [chi tiết](backlog_archive.md#t-123)
-- [x] P2A-01 Yêu cầu dữ liệu và invariant của phần admin đã đủ luật — tám dòng `YC-26`…`YC-33`, năm mệnh đề `I-025`…`I-029` cùng tầng và phép đối chiếu (nhóm QUẢN TRỊ), hành vi ở `01-ranh-gioi.md` §1.6, **ADR-069**; Codex thi công hai file pha 1, Claude viết mệnh đề và duyệt; mở `U-067` · `U-068`; chỗ hở mới `F-052` (mã mệnh đề có trước câu đối chiếu) — 2026-09-30 · [chi tiết](backlog_done/backlog_AD_DB.md#p2a-01)
+- [x] P2A-01 Yêu cầu dữ liệu và invariant của phần admin đã đủ luật — tám dòng `YC-26`…`YC-33`, năm mệnh đề `I-025`…`I-029` cùng tầng và phép đối chiếu (nhóm QUẢN TRỊ), hành vi ở `01-ranh-gioi.md` §1.6, **ADR-069**; Codex thi công hai file pha 1, Claude viết mệnh đề và duyệt; mở `U-067` · `U-068`; chỗ hở mới `F-052` (mã mệnh đề có trước câu đối chiếu) — 2026-09-30 · [chi tiết](backlog_AD_DB.md#p2a-01)
 - [x] T-122 Lược đồ admin có kế hoạch và sổ việc: chín bước `P2A-01`…`P2A-09` cho phần đã đủ luật, chín phần còn chặn mỗi phần một dòng; lời chủ repo 2026-09-29 mở cổng ghi ở mục *Thứ tự làm* và **ADR-068**; mở `U-065` · `U-066` — 2026-09-30 · [chi tiết](backlog_archive.md#t-122)
-- [x] P2-14 Rà chéo ranh giới pha và pointer — chín lượt lọc endpoint · route · component trên mười một file pha 2 (2753 dòng), mỗi lượt một cặp chưa lọc · đã lọc, bộ lọc chứng minh biết kêu trên bản sao có cài lỗi; ô 9 ký ⇒ cổng pha 2 **12/12**; pointer hai chiều rà xong, bốn câu *"pha 2 chưa mở"* của pha 1 nhận ghi chú có ngày; chỗ hở mới `F-049` (Gate 1d hẹp) · `F-050` (vết *quán đang mù* chưa có dòng yêu cầu). **Ký chuyển pha 3 là quyền chủ repo** — 2026-09-30 · [chi tiết](backlog_done/backlog_DB.md#p2-14)
+- [x] P2-14 Rà chéo ranh giới pha và pointer — chín lượt lọc endpoint · route · component trên mười một file pha 2 (2753 dòng), mỗi lượt một cặp chưa lọc · đã lọc, bộ lọc chứng minh biết kêu trên bản sao có cài lỗi; ô 9 ký ⇒ cổng pha 2 **12/12**; pointer hai chiều rà xong, bốn câu *"pha 2 chưa mở"* của pha 1 nhận ghi chú có ngày; chỗ hở mới `F-049` (Gate 1d hẹp) · `F-050` (vết *quán đang mù* chưa có dòng yêu cầu). **Ký chuyển pha 3 là quyền chủ repo** — 2026-09-30 · [chi tiết](backlog_DB.md#p2-14)
 - [x] T-121 `db-check` hết đỏ theo giờ trong ngày — đơn mà test `I-024` để lại sau COMMIT nay khai lúc tạo trong giờ bán thay vì lấy đồng hồ; không phép chấm nào đổi. `./scripts/db-check.sh` lúc 20:59 ⇒ exit 0, cùng lệnh trên `HEAD` lúc 20:55 ⇒ exit 1 (`I-008/1`); `work/findings.md` **F-051** *Fixed*. L1, làm trước vì chặn `P2-14` — 2026-09-30
-- [x] P2-13 Cổng chất lượng pha 2 — ba scenario diễn qua lược đồ (mỗi bước một giao dịch COMMIT, đọc lại ở kết nối khác, đối chiếu rỗng trên ngày ấy), 24 dòng `YC` chấm hai câu, 11/12 ô cổng ký kèm bằng chứng, ô 9 chờ `P2-14`; chỗ hở mới `F-048` — 2026-09-30 · [chi tiết](backlog_done/backlog_DB.md#p2-13)
-- [x] P2-11 Bộ query đối chiếu bất biến — 63 câu `I-0xx/n` + 22 câu `QD`, một lệnh `scripts/reconcile.sh`; ngày mẫu đúng ⇒ 0 dòng, 85 lỗi cài kêu đúng tập khai; 29 tập chưa có câu có tên — 2026-09-30 · [chi tiết](backlog_done/backlog_DB.md#p2-11)
-- [x] P2-09 Thứ tự migration và đường lùi — mỗi bước một file lùi có khoá chặn, `db-check` xuôi · lùi · xuôi lại từng bước; tên bảng `.md` ↔ migration là Gate 1e — 2026-09-30 · [chi tiết](backlog_done/backlog_DB.md#p2-09)
+- [x] P2-13 Cổng chất lượng pha 2 — ba scenario diễn qua lược đồ (mỗi bước một giao dịch COMMIT, đọc lại ở kết nối khác, đối chiếu rỗng trên ngày ấy), 24 dòng `YC` chấm hai câu, 11/12 ô cổng ký kèm bằng chứng, ô 9 chờ `P2-14`; chỗ hở mới `F-048` — 2026-09-30 · [chi tiết](backlog_DB.md#p2-13)
+- [x] P2-11 Bộ query đối chiếu bất biến — 63 câu `I-0xx/n` + 22 câu `QD`, một lệnh `scripts/reconcile.sh`; ngày mẫu đúng ⇒ 0 dòng, 85 lỗi cài kêu đúng tập khai; 29 tập chưa có câu có tên — 2026-09-30 · [chi tiết](backlog_DB.md#p2-11)
+- [x] P2-09 Thứ tự migration và đường lùi — mỗi bước một file lùi có khoá chặn, `db-check` xuôi · lùi · xuôi lại từng bước; tên bảng `.md` ↔ migration là Gate 1e — 2026-09-30 · [chi tiết](backlog_DB.md#p2-09)
 - [x] T-087 `CLAUDE.md` chỉ giữ luật và con trỏ — 607 còn 412 dòng; cơ chế về header script, lý do về ADR-064 — 2026-09-29 · [chi tiết](backlog_archive.md#t-087)
-- [x] P2-08 Lược đồ người · chỗ đứng theo thời điểm · vết — trực quầy theo khoảng, *ai bấm* bắt buộc, vết cập nhật bản trước / bản sau, sổ giấy nhập bù — 2026-09-28 · `8e5a77e` · [chi tiết](backlog_done/backlog_DB.md#p2-08)
+- [x] P2-08 Lược đồ người · chỗ đứng theo thời điểm · vết — trực quầy theo khoảng, *ai bấm* bắt buộc, vết cập nhật bản trước / bản sau, sổ giấy nhập bù — 2026-09-28 · `8e5a77e` · [chi tiết](backlog_DB.md#p2-08)
 - [x] T-119 Đo lại thí điểm lane pha 2 (ADR-051): mục tiêu đạt, ba trên bảy bước có dấu *Done* trong commit của task khác — 2026-09-28 · [chi tiết](backlog_archive.md#t-119)
 - [x] T-086 `work/backlog.md` chỉ giữ trạng thái — mỗi việc đã xong một dòng; chi tiết sang `work/backlog_archive.md` — 2026-09-28 · [chi tiết](backlog_archive.md#t-086)
 - [x] T-085 Mỗi task một file scope `work/scope/<MÃ>.txt`; Gate 7b chấm theo task trong subject — 2026-09-28 · `2ab82bc` · [chi tiết](backlog_archive.md#t-085)
 - [x] T-084 Gate in lẫn "OK" · "xanh" · "skipping" · "note:", nên "đã kiểm và đạt" trông giống "không kiểm" — 2026-09-28 · `5d64e6c` · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P2-10 Dữ liệu mồi — menu thật, bàn và mã QR, trạm của thành phần; mười ba ca giá §4.8 khớp từng đồng — 2026-09-28 · `f385fc0` · [chi tiết](backlog_done/backlog_DB.md#p2-10)
-- [x] P2-07 Lược đồ sản xuất theo mẻ — việc trạm một dòng một đơn vị, mẻ và lần lùi mẻ, phần của từng bàn… — 2026-09-28 · `3701e1a` · [chi tiết](backlog_done/backlog_DB.md#p2-07)
-- [x] P2-06 Lược đồ đường tiền — hoá đơn, thu chia phương thức, nợ, hoàn tiền, trả trước, tiền đầu két… — 2026-09-28 · `89ac41b` · [chi tiết](backlog_done/backlog_DB.md#p2-06)
+- [x] P2-10 Dữ liệu mồi — menu thật, bàn và mã QR, trạm của thành phần; mười ba ca giá §4.8 khớp từng đồng — 2026-09-28 · `f385fc0` · [chi tiết](backlog_DB.md#p2-10)
+- [x] P2-07 Lược đồ sản xuất theo mẻ — việc trạm một dòng một đơn vị, mẻ và lần lùi mẻ, phần của từng bàn… — 2026-09-28 · `3701e1a` · [chi tiết](backlog_DB.md#p2-07)
+- [x] P2-06 Lược đồ đường tiền — hoá đơn, thu chia phương thức, nợ, hoàn tiền, trả trước, tiền đầu két… — 2026-09-28 · `89ac41b` · [chi tiết](backlog_DB.md#p2-06)
 - [x] T-114 Migration giữ `I-023` — bảng `qr_code` giữ mã hiện hành và mọi mã đã thay, một cửa sinh mã… — 2026-09-28 · `3768250` · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-118 Ghi lời chủ quán đóng U-062 (ai đổi mã QR, khi nào) và U-060 (ai cập nhật số người thực tế)… — 2026-09-28 · `3768250` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-116 Migration giữ `I-024` — dấu lần gửi trên mọi đơn và mọi lượt gọi, bắt buộc và duy nhất không… — 2026-09-28 · `82a1587` · [dòng gốc](backlog_archive.md#done-nguyen-van)
@@ -596,13 +540,13 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-105 Mọi điều AI truyền đạt cho chủ repo viết bằng văn xuôi tiếng Việt — 2026-09-27 · `92b4f76` · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-103 F-036: phép đối chiếu phủ mọi vế — hai hàng thiếu vế và năm hàng cùng hình — 2026-09-27 · `a70467b` · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-104 Đóng F-019 — nghiệm thu đếm chữ trong tiêu đề sau lượt tách file — 2026-09-27 · `71f8705` · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P2-05 Lược đồ menu · giá · ảnh chụp giá lúc đặt — `I-009` tầng 1 thành ràng buộc thật, `F-036` là… — 2026-09-27 · `71f8705` (commit tick *Done*) · [chi tiết](backlog_done/backlog_DB.md#p2-05)
+- [x] P2-05 Lược đồ menu · giá · ảnh chụp giá lúc đặt — `I-009` tầng 1 thành ràng buộc thật, `F-036` là… — 2026-09-27 · `71f8705` (commit tick *Done*) · [chi tiết](backlog_DB.md#p2-05)
 - [x] T-102 Ghi lời xác nhận số người thực tế và giảm giá cả đơn — 2026-09-28 · `066c94a` · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P2-04 Lược đồ lát bán hàng lõi — bảy mệnh đề thành ràng buộc thật, `F-038` · `F-043` là chỗ trống có… — 2026-09-27 · `a99d3ef` · [chi tiết](backlog_done/backlog_DB.md#p2-04)
+- [x] P2-04 Lược đồ lát bán hàng lõi — bảy mệnh đề thành ràng buộc thật, `F-038` · `F-043` là chỗ trống có… — 2026-09-27 · `a99d3ef` · [chi tiết](backlog_DB.md#p2-04)
 - [x] T-101 Codex được sửa thêm vài file khi chủ repo giao thẳng task nhỏ — 2026-09-27 · `598d7ee` · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P2-12 Quy ước code — DBMS là PostgreSQL 17 — 2026-09-27 · `6bf8f97` · [chi tiết](backlog_done/backlog_DB.md#p2-12)
+- [x] P2-12 Quy ước code — DBMS là PostgreSQL 17 — 2026-09-27 · `6bf8f97` · [chi tiết](backlog_DB.md#p2-12)
 - [x] T-100 Áp dụng chia vai Claude quyết, Codex thi công — 2026-09-27 · `5ca8c96` · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P2-03 Quy ước dữ liệu — mở `docs/product/2-db/` — 2026-09-27 · `70ecefc` · [chi tiết](backlog_done/backlog_DB.md#p2-03)
+- [x] P2-03 Quy ước dữ liệu — mở `docs/product/2-db/` — 2026-09-27 · `70ecefc` · [chi tiết](backlog_DB.md#p2-03)
 - [x] T-097 Mười một bài học lược đồ của dự án cũ vào đúng bước pha 2 — 2026-09-25 · `cf048d4` · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-096 Ba lỗ quy trình pha 2 rút từ dự án cũ: DBMS chốt trước lát lược đồ · bản nào thắng khi có… — 2026-09-25 · `b4b603e` · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-094 Ghi nhận lời đáp U-053–U-059 — 2026-09-25 · `1480aba` · [dòng gốc](backlog_archive.md#done-nguyen-van)
@@ -615,18 +559,18 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-090 Ghi nhận B18/B19/B22 và làm rõ B20 — 2026-09-25 · `3dde852` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-089 Ghi nhận câu trả lời B11–B17 — 2026-09-25 · `b85afc9` · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-088 Claude Code và Codex dùng chung luật và bàn giao — 2026-09-25 · `3dde852` (commit tick *Done*) · [chi tiết](backlog_archive.md#t-088)
-- [x] T-083 Lane pha 2: entry ở `work/backlog_done/backlog_DB.md` là hồ sơ thực thi duy nhất, trạng thái chỉ ở file này — 2026-09-25 · `8e319c1` · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P2-02 Gate 1d nay chấm CẢ vùng pha 2, với một bộ mẫu riêng im lặng với SQL — 2026-09-24 · `d57cf4f` · [chi tiết](backlog_done/backlog_DB.md#p2-02)
-- [x] P2-01 Ranh giới và từ vựng của cả pha 2 có owner: `docs/decisions.md` ADR-050 — 2026-09-24 · `0715382` · [chi tiết](backlog_done/backlog_DB.md#p2-01)
+- [x] T-083 Lane pha 2: entry ở `work/backlog_DB.md` là hồ sơ thực thi duy nhất, trạng thái chỉ ở file này — 2026-09-25 · `8e319c1` · [dòng gốc](backlog_archive.md#done-nguyen-van)
+- [x] P2-02 Gate 1d nay chấm CẢ vùng pha 2, với một bộ mẫu riêng im lặng với SQL — 2026-09-24 · `d57cf4f` · [chi tiết](backlog_DB.md#p2-02)
+- [x] P2-01 Ranh giới và từ vựng của cả pha 2 có owner: `docs/decisions.md` ADR-050 — 2026-09-24 · `0715382` · [chi tiết](backlog_DB.md#p2-01)
 - [x] T-082 Món nợ trạng thái scope lần thứ BA, và lần thứ SÁU một phiên song song nhặt việc của phiên khác — 2026-09-22 · `d4bb50f` · [chi tiết](backlog_archive.md#t-082)
-- [x] T-081 Pha 2 có sổ mô tả riêng: `work/backlog_done/backlog_DB.md`, mười bốn entry `P2-01`…`P2-14` — 2026-09-20 · `04c5a64` (commit tick *Done*) · [chi tiết](backlog_archive.md#t-081)
-- [x] ADM-21 Lời `C36` đã về owner: mỗi lần đổi người Ở QUẦY là một mốc có giờ — 2026-09-20 · `04c5a64` (commit tick *Done*) · [chi tiết](backlog_done/backlog_AD.md#adm-21)
-- [x] ADM-53 Hai lời chủ quán chốt 2026-09-01 đã về owner — và `C36` có lời — 2026-09-20 · `e1ecbaf` · [chi tiết](backlog_done/backlog_AD.md#adm-53)
+- [x] T-081 Pha 2 có sổ mô tả riêng: `work/backlog_DB.md`, mười bốn entry `P2-01`…`P2-14` — 2026-09-20 · `04c5a64` (commit tick *Done*) · [chi tiết](backlog_archive.md#t-081)
+- [x] ADM-21 Lời `C36` đã về owner: mỗi lần đổi người Ở QUẦY là một mốc có giờ — 2026-09-20 · `04c5a64` (commit tick *Done*) · [chi tiết](backlog_AD.md#adm-21)
+- [x] ADM-53 Hai lời chủ quán chốt 2026-09-01 đã về owner — và `C36` có lời — 2026-09-20 · `e1ecbaf` · [chi tiết](backlog_AD.md#adm-53)
 - [x] T-080 Pha 2 có kế hoạch còn sống: mười bốn bước `P2-01`…`P2-14`, và một cổng mỗi ô kèm cách chứng… — 2026-09-20 · `3f18bf3` · [chi tiết](backlog_archive.md#t-080)
 - [x] T-079 Ô 10 của cổng pha 1 tick — cổng lên 10/10 — 2026-09-20 · `20f7822` · [chi tiết](backlog_archive.md#t-079)
 - [x] T-078 Chủ quán trả lời BỐN câu trong một lượt — `U-042` · `U-043` · `U-051` · `U-052` — và hai lời… — 2026-09-20 · `711d4fd` · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-077 `docs/product/99-unknowns.md` có mục lục — file hơn bốn trăm dòng, ba tiêu đề `###`, không có… — 2026-09-16 · `bd9e42e` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P1-12 Ranh giới pha được ĐO lần đầu trên cả pha 1 — và câu trả lời là KHÔNG: ba chỗ lọt ra, chỉ một… — 2026-09-16 · `bf39be5` · [chi tiết](backlog_done/backlog_SD.md#p1-12)
+- [x] P1-12 Ranh giới pha được ĐO lần đầu trên cả pha 1 — và câu trả lời là KHÔNG: ba chỗ lọt ra, chỉ một… — 2026-09-16 · `bf39be5` · [chi tiết](backlog_SD.md#p1-12)
 - [x] T-073 Chủ quán đóng `U-044`: hoàn tiền trả lại bằng gì cũng KHÔNG có luật cứng — POS quyết từng ca… — 2026-09-16 · `14203ae` · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-072 Chủ quán đóng `U-048` — KHÔNG suất nào bưng kèm canh, nên con số khách chọn trên dòng canh là… — 2026-09-16 · `b3c7c6e` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-075 Chủ quán đóng `U-050` — NGƯỜI ĐỨNG QUẦY gánh trạm của người đi giao, và khoảng trống ấy KHÔNG… — 2026-09-16 · `f1bf975` · [dòng gốc](backlog_archive.md#done-nguyen-van)
@@ -635,41 +579,41 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-070 Gate 7b chặn một khối bàn giao HỢP LỆ vì một "file" tên `\` — và cùng phép lọc ấy đang bỏ qua… — 2026-09-16 · `bafd656` · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-076 Vế NGƯỜI của `U-041` cuối cùng cũng có tập để trỏ vào — bảng phân vai §3 — và lộ ra rằng con… — 2026-09-15 · `66798b8` · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-069 Chủ quán đóng `U-046` và `U-047` trong một lượt — menu đi từ BỐN lên SÁU dòng, và một trong… — 2026-09-15 · `66798b8` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P1-11 Ba scenario nghiệm thu BA nay đã được diễn qua thiết kế, và cổng sang pha 2 ký 9/10 — cả chín… — 2026-09-16 · `63b5eb2` · [chi tiết](backlog_done/backlog_SD.md#p1-11)
+- [x] P1-11 Ba scenario nghiệm thu BA nay đã được diễn qua thiết kế, và cổng sang pha 2 ký 9/10 — cả chín… — 2026-09-16 · `63b5eb2` · [chi tiết](backlog_SD.md#p1-11)
 - [x] T-068 Chủ quán đọc ra MENU thành một danh sách — bảy tên khớp đúng bảng giá đang có, hai tên là thứ… — 2026-09-08 · `0b61b4d` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-067 Chủ quán đóng `U-041`: vế *"còn thiếu gì không"* của mục tổng quan là thiếu NGUYÊN LIỆU — và… — 2026-09-08 · `0b61b4d` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P1-10 Năm rủi ro lớn nhất nay là CHÍN, và mỗi dòng chỉ tên được một cơ chế đã viết ra — trừ một dòng… — 2026-09-08 · `0b61b4d` · [chi tiết](backlog_done/backlog_SD.md#p1-10)
-- [x] P1-08 Bốn ràng buộc quyết định hình dạng cả hệ thống nay có nhà trong pha 1, mỗi cái một dấu hiệu ĐO… — 2026-09-08 · `54c0924` (commit tick *Done*) · [chi tiết](backlog_done/backlog_SD.md#p1-08)
+- [x] P1-10 Năm rủi ro lớn nhất nay là CHÍN, và mỗi dòng chỉ tên được một cơ chế đã viết ra — trừ một dòng… — 2026-09-08 · `0b61b4d` · [chi tiết](backlog_SD.md#p1-10)
+- [x] P1-08 Bốn ràng buộc quyết định hình dạng cả hệ thống nay có nhà trong pha 1, mỗi cái một dấu hiệu ĐO… — 2026-09-08 · `54c0924` (commit tick *Done*) · [chi tiết](backlog_SD.md#p1-08)
 - [x] T-066 Chủ quán trả lời NỬA câu `U-042`: bốn bàn mới cũng 4 chỗ/bàn — vế ĐÁNH SỐ vẫn chưa có lời, nên… — 2026-09-08 · `54c0924` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P1-07 Pha 2 nay có một DANH SÁCH YÊU CẦU để tự chấm lược đồ, và `architecture.md` §8 hết đếm cứng ở… — 2026-09-08 · `54c0924` (commit tick *Done*) · [chi tiết](backlog_done/backlog_SD.md#p1-07)
-- [x] T-065 Hai bước đã xong của pha 1 nay có dòng *Xong ngày…* mà chính luật 3 của `work/backlog_done/backlog_SD.md`… — 2026-09-08 · `54c0924` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P1-09 Bảng quầy `architecture.md` §3 nay có BỐN con số, và §11 hết giao việc cho một task đã *Done*… — 2026-09-07 · `53febdd` · [chi tiết](backlog_done/backlog_SD.md#p1-09)
+- [x] P1-07 Pha 2 nay có một DANH SÁCH YÊU CẦU để tự chấm lược đồ, và `architecture.md` §8 hết đếm cứng ở… — 2026-09-08 · `54c0924` (commit tick *Done*) · [chi tiết](backlog_SD.md#p1-07)
+- [x] T-065 Hai bước đã xong của pha 1 nay có dòng *Xong ngày…* mà chính luật 3 của `work/backlog_SD.md`… — 2026-09-08 · `54c0924` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
+- [x] P1-09 Bảng quầy `architecture.md` §3 nay có BỐN con số, và §11 hết giao việc cho một task đã *Done*… — 2026-09-07 · `53febdd` · [chi tiết](backlog_SD.md#p1-09)
 - [x] T-047 Bản đã commit của `work/scope.txt` chỉ còn chứa comment, đóng F-020 — 2026-09-03 · `3ee8420` · [chi tiết](backlog_archive.md#t-047)
 - [x] T-064 Sửa banner `shop-facts.md` hết tự khai "không trỏ đi đâu", đóng phần còn lại của F-016 — 2026-09-07 · `ffada33` · [chi tiết](backlog_archive.md#t-064)
 - [x] T-035 Đổi lời cảnh báo "scope bẩn" của `scripts/brief.sh`, đóng F-014 — 2026-09-07 · `b4d91ea` · [chi tiết](backlog_archive.md#t-035)
 - [x] T-063 F-030 đóng: Gate 1c hết coi mã U-XXX được TRÍCH DẪN trong một gạch đầu dòng đang mở là mã đang… — 2026-09-07 · `9cf9f9a` · [chi tiết](backlog_archive.md#t-063)
-- [x] P1-06 Năm mệnh đề menu · giá · vết nay mỗi mệnh đề có một TẦNG giữ nó và một phép đối chiếu ra rỗng… — 2026-09-07 · `2a39826` (commit tick *Done*) · [chi tiết](backlog_done/backlog_SD.md#p1-06)
-- [x] P1-14 Mệnh đề mồ côi thứ ba `I-021` nay là hàng thứ tám của nhóm TIỀN, và ô `I-015` hết trỏ tới một… — 2026-09-08 · `54c0924` (commit tick *Done*) · [chi tiết](backlog_done/backlog_SD.md#p1-14)
-- [x] P1-13 Hai mệnh đề sinh SAU khi kế hoạch chia nhóm nay có nhóm thứ tư của riêng chúng — SẢN XUẤT THEO… — 2026-09-07 · `2a39826` · [chi tiết](backlog_done/backlog_SD.md#p1-13)
+- [x] P1-06 Năm mệnh đề menu · giá · vết nay mỗi mệnh đề có một TẦNG giữ nó và một phép đối chiếu ra rỗng… — 2026-09-07 · `2a39826` (commit tick *Done*) · [chi tiết](backlog_SD.md#p1-06)
+- [x] P1-14 Mệnh đề mồ côi thứ ba `I-021` nay là hàng thứ tám của nhóm TIỀN, và ô `I-015` hết trỏ tới một… — 2026-09-08 · `54c0924` (commit tick *Done*) · [chi tiết](backlog_SD.md#p1-14)
+- [x] P1-13 Hai mệnh đề sinh SAU khi kế hoạch chia nhóm nay có nhóm thứ tư của riêng chúng — SẢN XUẤT THEO… — 2026-09-07 · `2a39826` · [chi tiết](backlog_SD.md#p1-13)
 - [x] T-062 Chủ repo đặt tên chủ cho hai phụ thuộc mà F-027 đo được là chưa có owner — đường báo đơn về… — 2026-09-07 · `7ffabb7` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-061 Danh mục nguyên liệu bắt đầu có TÊN — chủ quán liệt kê mười bốn thứ đầu tiên, còn bổ sung dần — 2026-09-07 · `0159d2e` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-060 Chủ quán trả lời BẢY câu cuối cùng còn mở ở `docs/product/99-unknowns.md` trong một lượt, và… — 2026-09-06 · `f2d86e5` · [chi tiết](backlog_archive.md#t-060)
-- [x] P1-05 Sáu mệnh đề vòng đời nay mỗi mệnh đề có một TẦNG giữ nó và một phép đối chiếu ra rỗng — và một… — 2026-09-06 · `f01a5bd` · [chi tiết](backlog_done/backlog_SD.md#p1-05)
+- [x] P1-05 Sáu mệnh đề vòng đời nay mỗi mệnh đề có một TẦNG giữ nó và một phép đối chiếu ra rỗng — và một… — 2026-09-06 · `f01a5bd` · [chi tiết](backlog_SD.md#p1-05)
 - [x] T-059 Gate 1d chấm máy phần phổ biến nhất của ranh giới pha; `CLAUDE.md` hết ba chỗ mục nát mà một… — 2026-09-06 · `ba4bafb` · [chi tiết](backlog_archive.md#t-059)
-- [x] P1-04 Bảy mệnh đề chạm tiền nay mỗi mệnh đề có một TẦNG giữ nó và một phép đối chiếu ra rỗng — và ba… — 2026-09-07 · `0159d2e` · `8bea106` · [chi tiết](backlog_done/backlog_SD.md#p1-04)
+- [x] P1-04 Bảy mệnh đề chạm tiền nay mỗi mệnh đề có một TẦNG giữ nó và một phép đối chiếu ra rỗng — và ba… — 2026-09-07 · `0159d2e` · `8bea106` · [chi tiết](backlog_SD.md#p1-04)
 - [x] T-056 Chủ quán trả lời CẢ MƯỜI câu nhóm A trong một lượt, và một trong mười lời LÀM MẤT NỬA CÂU HỎI… — 2026-09-06 · `8a9ae2b` (commit tick *Done*) · [chi tiết](backlog_archive.md#t-056)
 - [x] T-057 Bước 4/12 của pha 1 nay có prompt, và nó là bước DUY NHẤT hôm nay đủ tiền đề để có một. — 2026-09-06 · `8a9ae2b` · [chi tiết](backlog_archive.md#t-057)
 - [x] T-058 Lane admin có lane prompt riêng: `prompt/AD/` — 2026-09-06 · `8a9ae2b` (commit tick *Done*) · [chi tiết](backlog_archive.md#t-058)
 - [x] T-055 Chủ quán đóng `U-031` bằng một từ, và trả lời MỘT NỬA `U-034` — 2026-09-06 · `8a9ae2b` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
 - [x] T-054 Chủ quán trả lời HAI câu trong một lượt, và cả hai đi cùng một hướng: quán không dừng bán… — 2026-09-06 · `8a9ae2b` (commit tick *Done*) · [dòng gốc](backlog_archive.md#done-nguyen-van)
-- [x] P1-03 Mọi phép cộng tiền của hệ thống nay đứng trên cùng MỘT định nghĩa *một ngày bán*, và định… — 2026-09-04 · `625739e` · [chi tiết](backlog_done/backlog_SD.md#p1-03)
+- [x] P1-03 Mọi phép cộng tiền của hệ thống nay đứng trên cùng MỘT định nghĩa *một ngày bán*, và định… — 2026-09-04 · `625739e` · [chi tiết](backlog_SD.md#p1-03)
 - [x] T-053 Hai việc bị chặn bởi một câu hỏi mà `shop-facts.md` đã trả lời năm ngày trước — 2026-09-04 · `625739e` (commit tick *Done*) · [chi tiết](backlog_archive.md#t-053)
-- [x] T-052 Mảng admin có sổ task riêng: `work/backlog_done/backlog_AD.md` — 2026-09-04 · `be4f488` · [chi tiết](backlog_archive.md#t-052)
-- [x] P1-02 Pha 1 nay kể tên những thứ NGOÀI hệ thống mà hệ thống đang dựa vào, và nói mất từng thứ thì… — 2026-09-04 · `cfaa725` · [chi tiết](backlog_done/backlog_SD.md#p1-02)
+- [x] T-052 Mảng admin có sổ task riêng: `work/backlog_AD.md` — 2026-09-04 · `be4f488` · [chi tiết](backlog_archive.md#t-052)
+- [x] P1-02 Pha 1 nay kể tên những thứ NGOÀI hệ thống mà hệ thống đang dựa vào, và nói mất từng thứ thì… — 2026-09-04 · `cfaa725` · [chi tiết](backlog_SD.md#p1-02)
 - [x] T-051 Lane `prompt/SD/` nay có sáu file, không phải một. — 2026-09-04 · `508356f` · [chi tiết](backlog_archive.md#t-051)
-- [x] P1-01 Ranh giới sở hữu của pha 1 đã có một câu trả lời, và không tài liệu nào còn nói ngược nó. — 2026-09-04 · `da7dd2f` · [chi tiết](backlog_done/backlog_SD.md#p1-01)
+- [x] P1-01 Ranh giới sở hữu của pha 1 đã có một câu trả lời, và không tài liệu nào còn nói ngược nó. — 2026-09-04 · `da7dd2f` · [chi tiết](backlog_SD.md#p1-01)
 - [x] T-050 Đ-3 về owner — 2026-09-04 · `4a6c1cd` · [chi tiết](backlog_archive.md#t-050)
-- [x] T-049 Pha 1 có sổ task riêng: `work/backlog_done/backlog_SD.md` — mười hai entry `P1-01`…`P1-12` viết đủ bảy khối… — 2026-09-04 · `da7dd2f` (commit tick *Done*) · [chi tiết](backlog_archive.md#t-049)
+- [x] T-049 Pha 1 có sổ task riêng: `work/backlog_SD.md` — mười hai entry `P1-01`…`P1-12` viết đủ bảy khối… — 2026-09-04 · `da7dd2f` (commit tick *Done*) · [chi tiết](backlog_archive.md#t-049)
 - [x] BA-12 `docs/product/0-ba/ban-hang/03-lat-cat.md` §3.4 — lát cắt sản xuất theo mẻ, và §3 nay là bốn… — 2026-09-04 · `31fb071` · [chi tiết](backlog_archive.md#ba-12)
 - [x] T-048 Pha 1 nay có kế hoạch còn sống: `master_plan/SD_master_plan_banh_cuon_ba_thanh.md` — mười hai… — 2026-09-03 · `faacc38` · [chi tiết](backlog_archive.md#t-048)
 - [x] BA-13 Năm chỗ hai mục đã chốt nói lệch nhau đã dọn, và cổng chất lượng BA nay 9/9 bằng tick thật ⇒… — 2026-09-03 · `39ca608` · `1b9d238` · [chi tiết](backlog_archive.md#ba-13)
@@ -744,758 +688,6 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
-
-<a id="t-405"></a>
-### T-405 — Wireframe và prototype dùng chung một hệ thiết kế cho mọi trang
-
-Chủ repo 2026-12-05: *"docs/product/4-fe/thiet_ke/protype — hãy làm ui wire frame và ui prototype cho tất cả các page để
-align với nhau, tôi cần biết mẫu thiết kế button như nào, màu primary, secondary, hãy yêu cầu codex làm bạn kiểm tra"*.
-Claude đọc: mỗi màn trong `docs/product/4-fe/01-khung-fe.md` §1 có một wireframe (đen trắng, chỉ bố cục) và một prototype
-(màu thật, bấm qua lại được), cả hai cùng một file CSS token; một trang hệ thiết kế bày màu primary · secondary · trạng thái,
-các loại nút, cỡ và trạng thái nút. Mặc định Claude chọn (chủ repo chưa nói, đổi được): primary là màu cam `--accent` của
-`docs/product/4-fe/thiet_ke/styke/style.md` vì mọi bản mẫu đã theo nó; secondary là nút trung tính có viền. Chỗ lệch đã thấy:
-`fe/src/app/globals.css` vẫn để `--primary` đen/trắng mặc định shadcn, khác bản mẫu — trang hệ thiết kế ghi bảng đối chiếu,
-task này **không** sửa `fe/`. Thực hiện: Codex (worktree `../lean_wt/T-405`, nhánh `codex/T-405`), người duyệt Claude.
-
-Acceptance: `protype/index.html` liệt kê mọi màn của §1 theo nhóm (khách · xác thực · quầy · trạm · chủ quán), mỗi màn có link
-wireframe và prototype mở được; `protype/he-thong-thiet-ke.html` có màu primary · secondary · destructive · trung tính ở sáng và
-tối, nút primary · secondary · outline · ghost · destructive · link · icon với cỡ và trạng thái (thường, hover, focus, tắt, đang
-gửi), luật dùng nút, bảng đối chiếu với `fe/src/app/globals.css`; mọi prototype dùng chung một file CSS, không mã màu riêng;
-banner *đề xuất, không phải hợp đồng* ở mỗi trang; chữ và số chỉ minh hoạ, không thêm luật quán; ảnh chụp từng trang để Claude
-duyệt; `./scripts/gate.sh` xanh.
-
-Đóng 2026-12-06, chủ repo: *"không cần dựng lại tất cả chỉ dựng lại cái này thôi he-thong-thiet-ke.html … không cần làm
-tiếp"*. Đã có ở commit `8332af0`: `he-thong-thiet-ke.html`, `index.html`, token và thành phần chung, 38 wireframe và 38
-prototype dạng khung. Vòng 2 của Codex (chép nội dung bản mẫu vào 38 prototype, 22 trang đủ nội dung, 16 trang chưa có bản
-mẫu gốc còn `[nội dung]`) nằm ở worktree `../lean_wt/T-405`, **không** đưa vào repo vì còn lỗi bố cục (nút đầu trang vô nghĩa,
-nút Lưu không phải primary, nút tràn bảng, khối lặp). Ngoài repo: bản Figma của hệ thiết kế (file nháp của chủ repo). Còn mở
-cho chủ repo chốt: primary cam đậm sáng / cam sáng chữ đen tối thay cho cam style.md (tương phản AA); đưa `fe/` theo hệ này là
-task riêng.
-
-<a id="t-404"></a>
-### T-404 — Làm gọn cột Thành phần ở bảng Combo
-
-Chủ repo 2026-12-04: *"http://localhost:3000/chu-quan/combo cột Thành phần làm gọn lại"*. Claude đọc: ở bảng mỗi món một dòng
-`số suất × tên`, nhãn *Ngừng bán* nằm cùng dòng, mức phụ thu chỉ còn số đếm (*N phụ thu*); chi tiết từng mức phụ thu vẫn hiện
-đủ trong khung *Chi tiết* của combo. Không đổi dữ liệu đọc hay ghi. Thực hiện: Claude, chưa duyệt độc lập.
-
-Acceptance: hàng bảng không còn dòng phụ thu chi tiết, mỗi món một dòng có số suất, nhãn ngừng bán và số phụ thu; khung Chi tiết
-vẫn hiện đủ nhóm · lựa chọn · mức phụ thu; test trong `fe/src/app/chu-quan/combo/combo.test.tsx`; `./scripts/gate.sh` xanh.
-
-<a id="t-406"></a>
-### T-406 — Bốn trang khách lên Figma, mỗi trang bản gốc và hai mẫu
-
-Chủ repo 2026-12-07 đưa file Figma `x4GNdTWzRdCTLPam1Oe5yU` (hệ thiết kế T-405, trang *Thành phần · Màn Menu*) và bốn
-trang localhost: `/thuc-don/combo/1?ban=3`, rồi đăng nhập và làm `/khach/yeu-thich`, `/khach/don`, `/khach/dang-nhap`;
-*"yêu cầu codex làm bạn kiểm tra"*. Chủ repo chọn: mỗi trang **bản gốc + 2 mẫu**; cài Figma MCP cho Codex
-(`codex mcp add figma`, chủ repo tự `codex mcp login figma`). Claude đọc: bản gốc là trang đang chạy chụp lại; hai mẫu chỉ
-đổi trình bày, dùng biến và component đã có trong file Figma; chữ, số, trường dữ liệu theo đúng thứ trang thật đang hiện —
-thứ gì trang chưa có (dữ liệu, tính năng) mà mẫu muốn thêm thì gắn nhãn *đề xuất*, không phải luật quán. Tài khoản khách:
-máy dev không có seed khách, Codex tự đăng ký một tài khoản thử trên localhost. Không sửa `fe/`; code lại mẫu được chọn là
-task sau. Thực hiện: Codex (chạy ở cây chính, chỉ đọc repo), người duyệt Claude.
-
-Acceptance: trong file Figma có trang *T-406 · Trang khách*; mỗi trang trong bốn trang có ba khung điện thoại 390 rộng đặt
-cạnh nhau, tên `<route> · Gốc`, `· Mẫu A`, `· Mẫu B`, kèm một dòng ghi hướng của mẫu; khung Gốc khớp ảnh chụp trang thật;
-mẫu dùng biến màu/kích thước của file (không mã màu rời), mỗi vùng tối đa một nút primary; nhãn *đề xuất* ở mọi chỗ thêm
-thứ trang thật không có; ảnh chụp trang thật và ảnh chụp các khung Figma nằm ở `../lean_wt/_claude_logs/T-406/` để Claude
-duyệt; repo không đổi file nào ngoài `work/backlog.md`; `./scripts/gate.sh` xanh.
-
-Bàn giao 2026-12-07 12:35 (Claude). Codex vòng 1 chụp xong bốn trang (`../lean_wt/_claude_logs/T-406/anh/`, tài khoản thử
-`tai-khoan-thu.txt`, báo cáo `bao-cao-vong1.md`; ghi `use_figma` bị chặn vì approval policy `never`). Vòng 2 (`--approve-for-me`)
-tạo trang T-406, một section và 12 khung rỗng 390 rộng rồi hết hạn mức tới 17:10 (`codex2.log`), chưa báo cáo. Ghi nhận trang
-thật: Đơn rỗng vì backend trả 409 *"Quán tạm chưa nhận đơn qua web"*; nút trợ lý và nút đổi giao diện che mép dưới combo và
-Yêu thích. **Chủ repo 2026-12-07: *"bạn hãy làm tiếp"*** — ngoại lệ cho task này: Claude tự dựng nội dung 12 khung trên Figma
-(không chờ Codex). Việc tiếp: đọc trang T-406 bằng `get_metadata`, dùng lại 12 khung, dựng Gốc theo ảnh, Mẫu A/B theo phiếu
-`phieu.md` (Đơn: Gốc rỗng thật, mẫu có đơn minh hoạ gắn nhãn *đề xuất · dữ liệu minh hoạ*), chụp khung vào `figma/`, so với
-`anh/`, rồi báo cáo và khối commit (backlog có dòng của task khác chưa commit — tách phần T-406).
-
-Bàn giao 2026-12-07 (Claude, vòng 3). Đọc được file: section `34:726` *T-406 · Trang khách* nằm trên trang *Thành phần · Màn*
-(`2:152`), **không phải trang riêng** như Acceptance ghi; 12 khung `34:727`…`34:738`. Ba khung đăng nhập (`34:730`–`34:732`)
-đã có nội dung do Codex dựng (script `build-login.js`), chưa ai chụp hay duyệt; combo, Yêu thích, Đơn còn rỗng. Trong file
-không có ảnh món nào (chỉ có ảnh chụp màn), nên khối ảnh hiện là khung xám `PHOTO:`. **Chặn:** lệnh `use_figma` thứ hai bị Figma
-từ chối — tài khoản gói Starter, ghế `View`, đã hết lượt gọi MCP. Việc tiếp khi có hạn mức (hoặc nâng gói / ghế Full): chụp ba
-khung đăng nhập để duyệt, chạy `build-combo.js` (đã soạn sẵn, cần ghép `common-figma.js` ở đầu), dựng Yêu thích và Đơn, chụp
-12 khung vào `figma/`. Mỗi lần gọi đều tốn lượt — gộp nhiều khung vào một lệnh.
-
-<a id="t-394"></a>
-### T-394 — Mở lane NV: dựng trang Nhân viên từ database tới giao diện
-
-Chủ repo yêu cầu 2026-12-03: *"hãy làm backlog để reflect html trên vào trong code ở dưới fe/src/app/chu-quan/nhan-vien"*
-(html trên là `nhan-vien.html` sau T-393). Claude đối chiếu bản mẫu với migration, hợp đồng 0.86.0 và `fe/`: chấm công,
-tạm ứng và thưởng có bảng nhưng **không cửa API nào**; không có ngày bắt đầu, giờ đến, bảng đánh giá hay sổ ghi chú. Claude
-hỏi chủ repo bốn câu có sẵn phương án; chủ repo chọn cả bốn phương án khuyến nghị (giờ đến tuỳ chọn khi tick; ba mức + nhận
-xét chỉ chủ quán xem; ngày bắt đầu chủ quán nhập, không lưu số điện thoại; sổ ghi chú riêng). Lời vào
-`master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03* và dòng nhật ký; đóng U-129, U-130. Sổ `work/backlog_NV.md` có bảng đối
-chiếu DB · API · FE và 13 bước NV-01…NV-13 kèm mức, người làm, phụ thuộc và Acceptance; dòng §2 của `CLAUDE.md` trỏ tới sổ.
-Thực hiện: Claude, chưa duyệt độc lập.
-
-Acceptance: sổ có bảng đối chiếu mỗi khối bản mẫu → DB · API · FE → bước; mỗi bước có mức, ai, chờ gì, Acceptance; lời chủ
-repo có ngày và người ở owner; câu đã có lời dời xuống mục đã có lời giải; `./scripts/gate.sh` xanh.
-
-<a id="t-403"></a>
-### T-403 — Khách chưa đăng nhập xem được đơn đã đặt trên chính máy mình
-
-Chủ repo 2026-12-04 (ảnh thanh tab ở `/khach/dang-nhap`): *"không cần đăng nhập cũng có thể vào xem đơn đã đặt được"*. Hiện
-`/khach/don` đọc `GET /customer-accounts/current/orders`, 401 chuyển đăng nhập (`docs/product/4-fe/01-khung-fe.md` §2 dòng
-`/khach/don`). Claude hỏi cách nhận ra đơn của khách không tài khoản; chủ repo chọn cùng ngày **"Đơn đặt trên máy này"**: đặt
-xong trình duyệt giữ một mã bí mật của đơn, tab hiện các đơn đặt từ máy ấy; xoá dữ liệu trình duyệt hay đổi máy thì mất; người
-khác không xem được. Loại bỏ: tra theo số điện thoại (lộ đơn và địa chỉ người khác), chỉ mời đăng nhập.
-
-**Thiết kế 2026-12-05 (Claude Code):** ADR-151 · I-047 — mã đọc là chính `submission_code` máy khách đã sinh (UUID, duy nhất,
-không cửa nào trả ra), không migration; cửa công khai `POST /online-orders/lookup` nhận 1…50 mã, chỉ trả đơn kênh `delivery` ·
-`pickup`, đúng hình một đơn của `CustomerOrders`, không liên hệ hay mã; FE giữ tối đa 50 mã trong `localStorage`, ghi sau 201/200;
-`/khach/don` có phiên như cũ, 401 thì đọc đơn trên máy kèm lời mời đăng nhập. Ngoài phạm vi (cần lời chủ repo): lượt gọi QR
-(**U-106**), gộp đơn trên máy vào tài khoản, xoá mã khi đăng xuất.
-
-Acceptance: `TestI047_*` (Claude viết trước, `be/cmd/server/i047_don_tren_may_test.go`) xanh mà không sửa điều kiện kiểm;
-hợp đồng có cửa mới, schema đơn dùng chung, bản tăng, dòng ma trận quyền lớp công khai; FE ghi mã sau đặt đơn web thành công,
-giữ ≤ 50 mới nhất trước; `/khach/don` không phiên hiện đơn trên máy (không chuyển đăng nhập), rỗng thì câu báo, lỗi thì bản
-cũ + Đọc lại; có phiên giữ hành vi cũ; test FE cho ba trạng thái và cho việc ghi mã; `docs/product/4-fe/01-khung-fe.md` §2
-dòng `/khach/don` sửa theo; `./scripts/gate.sh` xanh (Claude chạy `be-check` · `db-check`).
-
-**Bàn giao 2026-12-05:** thực hiện **Codex** rồi **Claude** (`codex exec -m gpt-6-astra`, phiên `01a24358-ec25-79e0-9d9f-acd160e332de`,
-worktree `../lean_wt/T-403`, nhánh `codex/T-403` từ `96f7685`); Codex làm phần backend và hợp đồng rồi **hết hạn mức trước khi viết báo
-cáo**, chủ repo chọn *"Claude tự làm nốt"* — Claude duyệt diff backend, chuyển handler của cửa tra vào `handler.go` (Gate 1h: chỉ
-`handler.go` import Gin), làm toàn bộ FE, gộp ba bên vào clone chính (hợp đồng lên **0.91.0** sau 0.90.0 của lane NV; dòng `I-047`
-theo khuôn *hành vi — tầng 3* của clone chính). Chưa duyệt độc lập. File: `be/internal/khach/` (`lookup.go`, `handler.go`,
-`service.go`, `sql/don_tren_may.sql`, sqlcgen), `be/cmd/server/router.go`, `be/cmd/server/i047_don_tren_may_test.go` (Claude viết
-trước, không sửa), `openapi.yaml` (schema `CustomerOrder` dùng chung, `OnlineOrderLookup*`), `02-vai-va-quyen.md`, `schema.ts`,
-`fe/src/lib/khach/don-tren-may.ts` + test, `phieu-khach.tsx`, `don.tsx`, test `khach` · `dat-mon` · `khach-qr`, `01-khung-fe.md`,
-ADR-151, I-047, `09-doi-chieu-bat-bien.md`. Kiểm: gate trong worktree — `TestI047_*` bốn ca PASS trên PostgreSQL thật, mọi gói
-backend đạt; đỏ còn lại có sẵn ở `HEAD` (đường dẫn TQ, lỗi kiểu `khoi-*-ky.tsx` do T-397 commit trước module của TQ).
-
-<a id="t-402"></a>
-### T-402 — Hộp xác nhận đặt món hiện lại đúng thông tin của Tóm tắt đơn hàng
-
-Chủ repo 2026-12-04 (ảnh hộp xác nhận `/ban/3`, *Đầy đủ trứng tái ×2* ra 8 dòng *Bánh cuốn · Nhân: Thịt · Lượng nhân: Vừa*):
-*"chỉ cần hiện lại thông tin trong phần Tóm tắt đơn hàng để khách xác nhận lại 1 lần nữa là dc"*. Claude đọc: mỗi dòng giỏ một
-thẻ như cũ (số thứ tự, tên, ×số lượng) và **một** dòng như các cột của tóm tắt — Nhân, Lượng nhân gộp như cột tóm tắt, nhóm
-khác của món lẻ (Rau của canh) giữ, và giá của dòng do backend tính; không liệt kê từng suất con. Thực hiện: Claude, chưa duyệt độc lập.
-
-Acceptance: combo nhiều suất hiện một dòng lựa chọn gộp, không lặp theo suất; mỗi dòng có giá backend của dòng; tổng giữ
-nguyên; test trong `fe/src/app/ban/khach-qr.test.tsx`; `./scripts/gate.sh` xanh.
-
-<a id="t-401"></a>
-### T-401 — Nhắc chọn canh khi gửi đơn chưa có canh
-
-Chủ repo 2026-12-04: *"khách ấn vào nut đặt món mà chưa chọn số lượng canh haỹ hiện thông báo để khach chọn canh vì chọn canh
-là bắt buộc"*. Câu này lệch lời chủ quán 2026-09-08 (`master_plan/shop-facts.md` §4.5: không chọn canh ⇒ 0 bát, đơn vẫn hợp lệ),
-nên Claude hỏi lại; chủ repo chọn cùng ngày **"Nhắc, vẫn cho đặt"** và **"Cả bàn QR và web"** ⇒ luật 0 bát giữ nguyên, đây chỉ
-là lời nhắc ở FE. Claude quyết: menu có món *Canh bánh cuốn* mà giỏ không có dòng nào của món ấy ⇒ bấm gửi mở hộp nhắc với hai
-nút *Chọn canh* (đóng hộp, cuộn tới thẻ canh) và *Không lấy canh, vẫn đặt* (đi tiếp luồng cũ: QR mở hộp xác nhận, web gửi);
-*Gửi lại* sau mất phản hồi không nhắc. Thực hiện: Claude, chưa duyệt độc lập.
-
-Acceptance: QR và web, giỏ thiếu canh ⇒ hộp nhắc, chưa gọi ghi; *Chọn canh* không gửi; *Không lấy canh, vẫn đặt* đi tiếp; giỏ
-có canh hoặc menu không có canh ⇒ không nhắc; test ở `fe/src/app/ban/khach-qr.test.tsx` và `fe/src/app/dat-mon/dat-mon.test.tsx`;
-`./scripts/gate.sh` xanh.
-
-<a id="t-400"></a>
-### T-400 — Nút − / + cho cột Số lượng trong Tóm tắt đơn hàng
-
-Chủ repo 2026-12-04 (ảnh `/ban/3`): *"hãy làm thêm button + và - cho cột số lượng đôi khách hàng muốn sửa lúc kiểm tra tổng
-sản phẩm"*. Claude quyết: ô gõ tay giữ nguyên, kẹp giữa hai nút; − tắt khi dòng còn 1 (bỏ dòng vẫn bằng nút thùng rác, tránh
-bấm nhầm mất dòng); + từ ô trống đặt 1; combo đổi số suất theo cùng hàm như khi gõ. Giá vẫn chỉ lấy từ backend.
-Thực hiện: Claude, chưa duyệt độc lập.
-
-Acceptance: mỗi dòng tóm tắt có nút `Bớt 1 dòng N` / `Thêm 1 dòng N`; bấm đổi số lượng dòng ấy và báo giá đọc lại; − tắt ở 1;
-test trong `fe/src/app/ban/thuc-don-khach.test.tsx`; `./scripts/gate.sh` xanh.
-
-<a id="t-399"></a>
-### T-399 — Đóng lane Khoản chi: chuyển sổ KC vào `work/backlog_done/`
-
-Chủ repo 2026-12-04: *"tiếp tục làm thêm 1 task nữa"*. Bốn bước cuối của lane (KC-13, KC-17, KC-18, KC-19) đã commit cùng ngày
-(`e92ac33` … `ed2d850`); T-395 để lại `work/backlog_KC.md` vì KC-03 chưa tick. KC-03 không có dòng ở file này vì đã **gộp vào
-KC-02 2026-11-22** (mục KC-03 của sổ ghi rõ: cột `expense.received_date` ở migration của KC-02), nhưng bảng bước của sổ còn ghi
-KC-03 như bước thường, không gạch như KC-04 và KC-12. Claude đếm 2026-12-04: KC-01, 02, 05…11, 13…19 tick `[x]`; KC-03, KC-12 gộp;
-KC-04 bỏ ⇒ lane đủ điều kiện chuyển theo luật (1) của T-395.
-
-**Acceptance.** (1) Dòng KC-03 của bảng bước gạch và ghi *gộp vào KC-02 2026-11-22* cùng khuôn với KC-12. (2) Sổ ở
-`work/backlog_done/backlog_KC.md`; link tương đối bên trong sổ thêm `../`, không đổi chữ nào khác. (3) Mọi đường dẫn tới sổ trỏ chỗ
-mới: dòng §2 của `CLAUDE.md` (kèm `KC-01`…`KC-19`), hai chỗ ở `docs/decisions.md`, vế 2026-11-22 ở bảng lời chốt của file này,
-chú thích đầu năm file test `fe/src/app/chu-quan/khoan-chi/kc{09,10,11,15,16}.test.tsx`; phần mô tả lịch sử của task cũ trong file
-này và `work/backlog_archive.md` giữ nguyên. (4) `./scripts/gate.sh` xanh. Thực hiện: Codex, duyệt: Claude.
-
-**Bàn giao 2026-12-04.** Lượt Codex bị từ chối vì hết hạn mức (mở lại 19:08, log `../lean_wt/_claude_logs/T-399/codex.log`), chủ
-repo chọn *"Claude tự làm"*; thực hiện Claude trong `../lean_wt/T-399` (nhánh `codex/T-399`, nền `ed2d850`), chưa duyệt độc lập.
-Sổ chuyển bằng `git mv`; diff nội dung chỉ là dòng KC-03 và 31 định nghĩa link (thêm `../`, `backlog_done/backlog_YT.md` thành
-`backlog_YT.md`). Hai đích `kho.tsx`, `nguyen-lieu.tsx` đã chết từ KC-14, giữ nguyên làm vết. Ngoài phiếu: 16 link `[chi tiết]` của
-các dòng KC trong file này cũng trỏ chỗ mới. Đưa về repo chính bằng cùng lệnh thay thế (patch không áp vì dòng kề đã đổi ở việc khác).
-
-<a id="t-398"></a>
-### T-398 — Nền hàng bảng sau khi chuyển sang primitive `Table`
-
-Chủ repo 2026-12-04: *"bạn tiếp tục làm không chờ codex"* — Claude tự rà T-396 · T-397 (phiếu rà cho Codex ở
-`../lean_wt/_claude_logs/T-396-397-ra/phieu.md` không chạy được vì hết hạn mức). Rà chụp sáu trang ở 390px và 1440px (ảnh và số đo ở
-thư mục ấy): không trang nào tràn ngang; vùng cuộn nhận focus ở Combo, Giao việc, Sản phẩm cuộn 0 → 80px bằng ArrowRight; T-396
-không thấy lỗi. Hai lỗi của T-397: (1) `TableRow` có `has-aria-expanded:bg-muted/50`, luật trung hoà chỉ bắt `tr:hover` nên hàng có
-nút đang mở (Theo dõi món, Tổng thiếu ở Vận hành, khoản con ở Khoản chi) bị tô xám — trên nền tối của Khoản chi thành dải sáng;
-(2) `.trang-van-hanh tr:hover` (0,2,1) thắng `.dong-ghep` (0,2,0) nên hàng cộng thử mất màu khi rê chuột.
-
-**Acceptance.** Ở sáu phạm vi CSS riêng, luật trung hoà là `<phạm vi> :where(tr:hover, tr:has([aria-expanded="true"]))` (độ ưu tiên
-bằng phạm vi, vẫn thắng lớp tiện ích vì không nằm trong layer). Đo bằng hàng chèn thử trên trình duyệt: hàng có nút mở và hàng rê
-chuột ở Khoản chi, Vận hành, Combo có nền `rgba(0, 0, 0, 0)`; hàng `dong-ghep` giữ `rgb(229, 231, 235)` khi rê chuột. Vitest xanh;
-`./scripts/gate.sh` xanh. Thực hiện: Claude, chưa duyệt độc lập.
-
-<a id="t-397"></a>
-### T-397 — Bảng dữ liệu ở `fe/` dùng primitive `Table` của shadcn (F-086)
-
-Chủ repo yêu cầu 2026-12-04: *"hoàn thành 2 task trên"* (F-085, F-086). ADR-100 điểm 1 nói primitive kể cả bảng lấy từ shadcn;
-`fe/src/components/ui/` chưa có `table.tsx` và tám file dựng `<table>` trực tiếp. Claude chọn hướng thứ nhất của F-086 (thêm
-primitive, chuyển tám chỗ) vì nó khớp ADR-100 đã chốt; hướng ghi ngoại lệ cần chủ repo quyết nên không chọn.
-
-**Acceptance.** (1) `fe/src/components/ui/table.tsx` là primitive `Table` của shadcn (style `radix-nova` theo `fe/components.json`),
-khung cuộn ngang nằm trong primitive. (2) `grep -rn '<table' fe/src/app fe/src/components` chỉ còn trong `components/ui/table.tsx`.
-(3) Chữ, cột, thứ tự hàng và mọi test hiện có không đổi; test nào tìm theo vai `table`/`row`/`cell` vẫn xanh. (4) `01-khung-fe.md`
-§4 có một dòng cho `Table`. (5) `./scripts/gate.sh` xanh. Thực hiện: Claude (Codex hết hạn mức), chưa duyệt độc lập; chưa xem trên trình duyệt.
-
-<a id="t-396"></a>
-### T-396 — db-check nhận dấu xanh khi NOTICE có số dòng chen trước (F-085)
-
-Chủ repo yêu cầu 2026-12-04: *"hoàn thành 2 task trên"*. `db_check_test_green` trong `scripts/db-check.sh` chỉ nhận dấu ở đầu
-dòng hoặc ngay sau `:`, nên dòng `psql:<stdin>:333: CHAT35_TEST_GREEN` làm bảy bước đỏ oan.
-
-**Acceptance.** (1) Dòng `psql:<stdin>:333: CHAT35_TEST_GREEN` được nhận là xanh; ca thử đúng dòng ấy ở `scripts/db-check.test.sh`.
-(2) Các ca từ chối cũ vẫn từ chối: đuôi chữ khác (`XCHAT12_TEST_GREEN`), dấu không ở cuối dòng, dấu của bước khác; thêm ca
-`foo CHAT12_TEST_GREEN` (chữ thường trước dấu cách, không phải tiền tố psql) phải từ chối. (3) `scripts/db-check.test.sh` xanh;
-`./scripts/gate.sh` xanh; Claude chạy `scripts/db-check.sh` đầy đủ. Thực hiện: Claude (Codex hết hạn mức), chưa duyệt độc lập.
-
-### T-395 — Chuyển sổ mô tả đã xong hết task vào `work/backlog_done/`
-
-Chủ repo yêu cầu 2026-12-03: *"những backlog nào đã làm xong hết task thì chuyển vào trong folder work/backlog_done"*.
-Trước phiên, chủ repo đã chuyển tay `backlog_AD.md`, `backlog_AD_BE.md`, `backlog_AD_DB.md`, `backlog_BE.md` và
-`admin-questions.md` vào thư mục ấy; Gate 1b đỏ vì mọi đường dẫn còn trỏ chỗ cũ.
-
-**Acceptance.** (1) Một sổ con chỉ chuyển khi mọi mã task nó mô tả đã tick `[x]` trong file này, hoặc được chính sổ ấy ghi là
-bỏ/gộp; Claude đếm 2026-12-03: `backlog_SD.md` (P1, 14/14), `backlog_DB.md` (P2, 14/14), `backlog_FE_AD.md` (P4A, 11/11),
-`backlog_YT.md` (YT, 7/7) đủ; `backlog_CHAT.md` (CHAT-18…29, 33 chưa mở), `backlog_FE.md` (P4-08, 11, 12), `backlog_KC.md`
-(KC-03) và `backlog_TQ.md` (TQ-09…13) còn việc nên ở lại. (2) Mọi đường dẫn tới chín file trong `work/backlog_done/` trỏ đúng
-chỗ mới, kể cả hàng `CLAUDE.md` §2; link tương đối bên trong các file đã chuyển thêm `../`. (3) `work/backlog_archive.md` không
-sửa (chỉ thêm, §2). (4) `./scripts/gate.sh` xanh.
-
-<a id="t-393"></a>
-### T-393 — Bản mẫu trang Nhân viên thành trang quản lý nhân viên
-
-Chủ repo yêu cầu 2026-12-03 về `docs/product/4-fe/thiet_ke/chu_quan/nhan-vien/nhan-vien.html`: *"tôi muốn page trên có thông
-tin cả cửa hàng bao nhiêu nhân viên, giờ mọi người đến, performance của mỗi người chủ quán đánh giá theo ngày tuần tháng tuỳ vào
-chủ quán quyết định, tiền công, note, công việc giao cho họ là gì, họ là nhân viên làm được bao lâu, đã training gì cần training
-cái gì, bạn cũng có thể đề xuất thêm vào; tôi muốn page để quản lý nhân viên; yêu cầu codex làm bạn kiểm tra"*.
-
-Đối chiếu owner trước khi giao (Claude): bốn vế đã có luật — ngày công là **một ô *có đi làm* mỗi người mỗi ngày, chủ quán
-tick, huỷ có ghi chú** (`master_plan/shop-facts.md` §8.7 *Bổ sung 2026-09-30*); việc giao có hạn ngày giờ, chủ quán và POS
-giao (§8.7 lượt ba, *Bổ sung 2026-10-24*); đào tạo là ghi nhận xét + *làm được việc hay chưa* (§8.7, U-090); tạm ứng và thưởng
-lễ Tết có bảng (`docs/product/2-db/14-luoc-do-khoan-cua-nguoi.md`). Ba vế **chưa có luật** nên bản mẫu chỉ bày là đề xuất:
-(a) **giờ đến** — chấm công không giữ giờ tới, chỉ đăng nhập ở quầy là mốc có giờ (§8.8) ⇒ U-129; (b) **chủ quán tự đánh giá
-từng người theo kỳ** — luật T-182 chỉ cho máy *đếm*, không chấm điểm, không xếp hạng ⇒ U-130; (c) **tiền công** — đơn giá và
-kỳ trả (C26 · C33) chưa chốt, ở `work/backlog_done/admin-questions.md` §3.
-
-Suy luận của Claude, chưa hỏi lại: sửa đúng file ấy, vẫn là bản tĩnh mở từ file, mọi số minh hoạ; FE thật `/chu-quan/nhan-vien`
-(P4A-06) không đổi. Phần duyệt · từ chối · khoá · mở lại tài khoản hiện có **giữ nguyên** vì đó là hợp đồng đang chạy.
-
-Acceptance viết trước khi làm:
-- A1 — đầu trang có số tổng: tổng người làm, hôm nay có đi làm, chờ duyệt tài khoản, cần đào tạo; danh sách nhân viên mỗi người
-  một dòng: tên, vai, ngày bắt đầu và đã làm bao lâu, hôm nay có đi làm (và giờ đến, nhãn *đề xuất*), đánh giá gần nhất, số việc
-  đang giao, tình trạng đào tạo.
-- A2 — chọn một người mở hồ sơ có đủ: chấm công (lịch tháng theo ô *có đi làm*, ô đã huỷ kèm ghi chú), đánh giá của chủ quán với
-  bộ chọn kỳ *Ngày · Tuần · Tháng* do chủ quán chọn (đề xuất), số máy đếm theo T-182 tách riêng khỏi đánh giá và không xếp hạng,
-  tiền công (ngày công, đơn giá *chưa chốt*, tạm ứng, thưởng), việc được giao (hạn ngày giờ, đã xong hay chưa), đào tạo (đã làm
-  được · cần đào tạo), ghi chú của chủ quán, tài khoản.
-- A3 — mỗi phần chưa có luật mang nhãn *đề xuất, chờ chủ quán chốt* kèm mã U-129 / U-130 / C26; không tên, giá, đơn giá bịa
-  thành sự thật; tên vai lấy từ `master_plan/shop-facts.md` §3.
-- A4 — giữ nguyên bảng duyệt · khoá · mở lại tài khoản và ngăn duyệt; khối mới có `data-component` hiện trong công tắc *Hiện tên
-  component* và trong bảng chú giải; điện thoại không tràn ngang ở 390px; mở file không lỗi console.
-- A5 — đề xuất thêm của Codex (nếu có) ghi trong báo cáo, mỗi cái một câu vì sao; `./scripts/gate.sh` xanh; Claude chụp kiểm.
-
-Phạm vi (`work/scope/T-393.txt`): `docs/product/4-fe/thiet_ke/chu_quan/nhan-vien/nhan-vien.html`, `work/backlog.md`,
-`docs/product/99-unknowns.md`. Thi công: Codex trong `../lean_wt/T-393`, nhánh `codex/T-393`, nền `8d7cd2a`; phiếu và log
-`../lean_wt/_claude_logs/T-393/`.
-
-**Bàn giao 2026-12-03:** thực hiện Codex (phiên `01a23ae3-0725-7350-b128-ef8f2a36fb5b`, báo cáo
-`../lean_wt/_claude_logs/T-393/bao-cao.md`), duyệt Claude. File đổi: `nhan-vien.html`. Codex thêm số tổng, danh sách năm người
-phủ bốn vai, hồ sơ bảy phần (thông tin, lịch chấm công tháng, đánh giá của chủ quán theo Ngày · Tuần · Tháng, số máy đếm tách
-riêng, tiền công không tính tổng, việc được giao, đào tạo, ghi chú) và dời bốn bảng tài khoản cùng ngăn duyệt xuống cuối, giữ đủ
-nút và trường; 25 khối có nhãn và dòng chú giải. Claude kiểm: Chromium headless (Playwright) 1440px và 390px, `scrollWidth`
-đúng bằng bề rộng trước và sau khi đổi hồ sơ và kỳ, không lỗi console; đọc ảnh chụp. Gate trong worktree đỏ ở Gate 1b vì
-`docs/private/db/backlog.md` trỏ vào `../lean_wt/HOCDB-01/…` (của HOCDB-01, không thuộc việc này). Còn mở: U-129, U-130, C26.
-
-<a id="t-392"></a>
-### T-392 — Luật nạp skill FE và cách cập nhật skill khi dự án đổi
-
-Chủ repo yêu cầu 2026-12-02, nối T-391. Claude quyết 2026-12-02: luật *nạp* ở `CLAUDE.md` (§2 một hàng owner quy trình FE, §3 bước Context một câu) vì đó là luật chung cho cả hai công cụ — Claude sửa, Codex không được sửa file này; *cách cập nhật* nằm ngay trong skill (skill tự giữ luật bảo trì của mình), có dòng nhắc ở nơi thay đổi xảy ra (`docs/product/4-fe/01-khung-fe.md` đầu file) và ở mẫu phiếu (`docs/prompt-guideline.md` §6.1). Không thêm gate mới — skill chưa trỏ lệch lần nào (`CLAUDE.md` §3.8).
-
-Acceptance:
-- A1 — `CLAUDE.md` §2 có hàng owner *quy trình và checklist làm/rà một trang FE* → `.claude/skills/fe-nhat-quan/SKILL.md`; §3 bước 1 nói chạm `fe/` hay `docs/product/4-fe/thiet_ke/` ⇒ nạp skill trước lần sửa đầu (Claude: Skill tool; Codex: đọc file).
-- A2 — `SKILL.md` có mục *Cập nhật skill khi dự án đổi*: bảng thay đổi nào ở owner ⇒ dòng nào của skill phải xem lại; thủ tục (cùng lượt với thay đổi owner, ai làm, mức); lệnh kiểm tay các tham chiếu mục còn đúng; skill vẫn không chép fact.
-- A3 — Mẫu phiếu ở `docs/prompt-guideline.md` §6.1, bước *Bắt đầu*, có dòng: phiếu chạm FE thì Codex đọc skill.
-- A4 — `docs/product/4-fe/01-khung-fe.md` đầu file có một dòng: đổi số hay tên mục §1–§6, hàng §6, hay thêm component điều hướng ⇒ xem lại skill cùng lượt.
-- A5 — `SKILL.md` vẫn ≤ 160 dòng, grep A2 của T-391 vẫn rỗng; `./scripts/gate.sh` xanh.
-
-Bàn giao 2026-12-02 — thực hiện: Codex (worktree `../lean_wt/T-392`, nhánh `codex/T-392` từ `11a842f`) cho `SKILL.md`, `docs/prompt-guideline.md`, `docs/product/4-fe/01-khung-fe.md`; Claude sửa `CLAUDE.md` (A1) và thêm dòng trống trước `---` ở `01-khung-fe.md`; duyệt: Claude. Claude kiểm: `SKILL.md` 106 dòng, grep A2 rỗng, tự chạy lệnh kiểm tay của skill (77 tham chiếu, ba ADR khớp heading); gate worktree xanh.
-
-<a id="t-391"></a>
-### T-391 — Skill FE giữ các trang thống nhất về logic và UI/UX
-
-Chủ repo yêu cầu 2026-12-01. Luật đã có owner (khuôn một màn ở `docs/product/4-fe/01-khung-fe.md` §6, danh mục component §4, phong cách ở `docs/product/4-fe/thiet_ke/styke/style.md`, ADR-100, ADR-102, `scripts/check-fe-rules.sh`) nhưng nằm rải rác, nên mỗi phiếu FE đọc một phần và các trang lệch nhau. Skill **chỉ đường và giữ checklist**, không sở hữu fact nào: mỗi mục trỏ về owner, không chép giá trị (Claude quyết 2026-12-01). Tên `fe-nhat-quan`, ở `.claude/skills/fe-nhat-quan/`, Codex thấy qua `.agents/skills/` và một dòng ở `AGENTS.md` (Claude quyết).
-
-Acceptance:
-- A1 — `.claude/skills/fe-nhat-quan/SKILL.md` có frontmatter `name` và `description` tiếng Việt nói rõ khi nào dùng: mọi thay đổi dưới `fe/` hay `docs/product/4-fe/thiet_ke/`, và khi rà một trang FE.
-- A2 — Chỉ đường, không chép: không mã màu hex, không số `px`/`rem`, không giá, không chép bảng route hay danh mục component; mỗi mục checklist nêu owner và mục của nó.
-- A3 — Ba phần: đọc gì trước khi sửa; checklist thống nhất logic (dữ liệu, khoá truy vấn, lời từ chối, tiền, sau ghi, tải, mất kết nối, giờ) và UI/UX (ba tầng component, primitive shadcn, CSS thường có lớp gốc, token sáng/tối, trạng thái tải/rỗng/lỗi/thành công, accessibility, điều hướng, bề rộng màn); chế độ rà soát ra finding có vị trí và bằng chứng, nói chỗ lệch đi đâu (`U-XXX`, ADR, dòng §2 của `01-khung-fe.md`).
-- A4 — Owner im lặng hay mâu thuẫn ⇒ skill bảo dừng và hỏi, không tự chọn.
-- A5 — `.agents/skills/fe-nhat-quan` là symlink tương đối tới thư mục skill; `AGENTS.md` thêm một dòng trỏ skill khi chạm `fe/`.
-- A6 — Codex dùng chính skill rà nhanh các trang hiện có ở `HEAD`, báo tối đa 15 chỗ lệch có vị trí; không sửa.
-- A7 — `./scripts/gate.sh` xanh (Gate 1b chấm mọi đường dẫn skill nêu).
-
-Bàn giao 2026-12-01 — thực hiện: Codex (worktree `../lean_wt/T-391`, nhánh `codex/T-391` từ `545ae77`), duyệt: Claude. File: `.claude/skills/fe-nhat-quan/SKILL.md` (mới), `.agents/skills/fe-nhat-quan` (symlink, Claude tạo vì sandbox Codex chặn ghi `.agents`), `AGENTS.md` (+1 dòng). Claude kiểm: mọi mục owner skill trỏ tới đều có thật (ADR-101 điểm 3, ADR-102 điểm 1–6 và *Sửa đổi*, `style.md` §1–§8, `01-hop-dong-api.md` §2–§9, `02-vai-va-quyen.md` §1–§3); grep A2 rỗng; thử lại hai chỗ lệch Codex rà được (`quay/san-xuat/san-xuat.tsx:56`, `dat-mon/page.tsx:14`), cả hai đúng. Codex rà theo skill được 10 chỗ lệch ở các trang hiện có; chưa mở task sửa, chờ chủ repo chọn.
-
-<a id="t-390"></a>
-### T-390 — Thanh tab dưới đáy ở màn gọi món tại bàn
-
-Đảo quyết định 2026-11-24 của T-374 (*không hiện ở màn QR*): chủ repo 2026-12-01 muốn `/ban/[ma]` có `ThanhTabKhach`, giữ nguyên bốn mục web. Chỉ `/ban/[ma]`, không `/ban/[ma]/theo-doi` (chủ repo chỉ nêu trang này).
-
-Acceptance:
-- A1 — `/ban/[ma]` hiện `ThanhTabKhach` với bốn mục y như `/dat-mon`; nội dung có khoảng đệm đáy để nút Đặt món không bị thanh che.
-- A2 — `coThanhTabKhach("/ban/3")` là `true` (nút chat và nút sáng/tối nổi lên trên thanh); `/ban/3/theo-doi` và `/ban` vẫn `false`; `o-chat-khach.test.tsx` đổi ca `/ban/3` sang độ cao có thanh, thêm ca `/ban/3/theo-doi` giữ độ cao cũ.
-- A3 — `docs/product/4-fe/01-khung-fe.md` ghi quyết định mới, ngày và người quyết.
-- A4 — `./scripts/gate.sh` xanh.
-
-<a id="t-389"></a>
-### T-389 — Mở lane TQ: dựng trang Tổng quan theo kỳ từ database tới giao diện
-
-Chủ repo yêu cầu 2026-12-01: *"hãy lam backlog để chuyển file trên thành hệ thống trong fe làm db, be làm code"* (file trên là
-`tong-quan.html` sau T-388). Claude đối chiếu bản mẫu với migration, hợp đồng 0.82.0 và `fe/`, thấy bản mẫu va ba luật đã chốt
-(máy không kết luận thiếu — `U-045`; hiệu suất chỉ đếm — T-182; báo cáo theo ngày) và hai số không có nguồn (giờ công, hao hụt),
-nên hỏi chủ repo bốn câu có sẵn phương án; chủ repo chọn cả bốn phương án khuyến nghị. Lời vào `master_plan/shop-facts.md` §8.6
-*Lượt 2026-12-01*, §8.4, §7.1; I-025 *Sửa 2026-12-01*; mở U-127 (số ngày muốn đủ) và U-128 (danh sách luật đề xuất). Sổ
-`work/backlog_TQ.md` có bảng đối chiếu DB · API · FE và 13 bước TQ-01…TQ-13 kèm mức, người làm, phụ thuộc và Acceptance; dòng §2
-của `CLAUDE.md` trỏ tới sổ. Thực hiện: Claude, chưa duyệt độc lập.
-
-Acceptance: sổ có bảng đối chiếu mỗi khối bản mẫu → DB · API · FE → bước; mỗi bước có mức, ai, chờ gì, Acceptance; lời chủ repo
-có ngày và người ở owner; câu chưa có lời thành `U-XXX` đúng khuôn; `./scripts/gate.sh` xanh.
-
-<a id="t-388"></a>
-### T-388 — Trang Tổng quan chủ quán tổng kết hôm nay, tuần, tháng
-
-Chủ repo yêu cầu 2026-12-01 về `docs/product/4-fe/thiet_ke/chu_quan/tong_quan/tong-quan.html`: *"tôi muốn trang này hiên lên
-thông tin tổng hom nay bán dc bao nhiều , nguyên vậy liêu đã dùng còn thiếu những gì cần mua thêm những gì bao nhiêu người làm
-hiệu quả công việc đề xuất cải thiện tổng kết lại tất cả những gì xảy trong 1 ngày 1 tuần 1 tháng. yêu cầu codex làm bạn kiểm
-tra"*.
-
-Suy luận của Claude, chưa hỏi lại: (1) sửa đúng file ấy, vẫn là bản mẫu tĩnh mở từ file, số minh hoạ ghi rõ là minh hoạ; FE thật
-(`/chu-quan`) không đổi trong việc này. (2) Có bộ chọn kỳ *Hôm nay · Tuần này · Tháng này*, đổi kỳ thì mọi khối đổi số theo
-(JavaScript thuần trong file). (3) Bản `tong-ket/tong-ket.html` (tổng kết ngày/tuần/tháng, commit `cb79354`) là nguồn kiểu
-khối và số để khớp; không xoá, không sửa nó. (4) "Hiệu quả" và "đề xuất cải thiện" là **đề xuất trình bày**, không phải luật:
-mỗi cách tính hiện trên trang ghi *cách tính đề xuất, chờ chủ quán chốt*; không thêm luật vào `docs/product/` hay
-`master_plan/shop-facts.md`. (5) Giữ các khối hiện có của T-333 (phục vụ, còn thiếu, số tối thiểu) vì chúng đang đúng nguồn.
-
-Acceptance viết trước khi làm:
-- A1 — bộ chọn kỳ ba nút, mặc định *Hôm nay*; đổi kỳ đổi tiêu đề kỳ và số ở mọi khối mới; mở file trực tiếp không lỗi console.
-- A2 — có đủ bảy khối cho mỗi kỳ: doanh thu (tổng, theo kênh, số đơn, so kỳ trước); nguyên liệu đã dùng; nguyên liệu còn thiếu;
-  danh sách cần mua (tên, lượng, đơn vị, ước tiền); người làm (số người, giờ công); hiệu quả (vd. doanh thu/giờ công, đơn/người,
-  hao hụt); đề xuất cải thiện (mỗi đề xuất trỏ tới con số làm căn cứ); cùng một dòng tóm tắt kỳ ở đầu trang.
-- A3 — tên món, nguyên liệu, kênh, giá lấy từ `master_plan/shop-facts.md` hoặc các bản mẫu chủ quán đã có; không tên hay giá bịa;
-  mọi số đánh dấu minh hoạ; mọi cách tính "hiệu quả" ghi là đề xuất.
-- A4 — khối mới có `data-component` và tên tiếng Việt trong công tắc *Hiện tên các khối*; `component.md` cùng thư mục cập nhật;
-  điện thoại một cột, không tràn ngang ở 390px.
-- A5 — `./scripts/gate.sh` xanh; Claude mở trang ở trình duyệt, đổi ba kỳ và chụp ảnh kiểm.
-
-Phạm vi (`work/scope/T-388.txt`): `docs/product/4-fe/thiet_ke/chu_quan/tong_quan/tong-quan.html`,
-`docs/product/4-fe/thiet_ke/chu_quan/tong_quan/component.md`, `work/backlog.md`. Thi công: Codex trong `../lean_wt/T-388`, nhánh
-`codex/T-388`, nền `160261c`; phiếu và log `../lean_wt/_claude_logs/T-388/`.
-
-**Bàn giao 2026-12-01:** thực hiện Codex (phiên `01a22f31-ed55-7e23-bc2a-5ad7f032deaa`, báo cáo
-`../lean_wt/_claude_logs/T-388/bao-cao.md`), duyệt Claude. File đổi: `tong-quan.html`, `component.md`. Codex thêm bộ chọn kỳ,
-dòng tóm tắt và bảy khối (`DoanhThuKy`, `NguyenLieuDaDung`, `NguyenLieuConThieu`, `CanMuaThem`, `NguoiLamTrongKy`,
-`HieuQuaCongViec`, `DeXuatCaiThien`), giữ nguyên các khối của T-333 dưới tên *Bản chụp phục vụ · 16/11/2026*; tên kênh, vai,
-món lấy từ `shop-facts.md` §2–§4.3, tên và giá mua nguyên liệu từ `tong-ket.html`. Claude kiểm: chạy lại gate trong worktree
-(xanh); chụp Chrome headless 1440px ở ba kỳ (số đổi theo kỳ, không lỗi JS); giả lập 390px bằng iframe, `scrollWidth=390` ở cả ba
-kỳ (A4 đạt — Codex không mở được Chromium trong sandbox). Claude sửa một chỗ: nút *Tuần này / Tháng này* đổi thành *Tuần trước /
-Tháng trước* vì số là tuần 23–29/11 và tháng 11 khi ngày đang xem là 01/12. Còn lại để chủ repo xem: số tuần/tháng là số ngày ×7
-và ×30 nên các tỷ lệ hiệu quả giống nhau giữa kỳ; mọi cách tính hiệu quả chờ chủ quán chốt.
-
-<a id="t-387"></a>
-### T-387 — Bài giải thích từng file trong `scripts/` cho dev mới
-
-Chủ repo yêu cầu 2026-11-30: *"scripts hãy tạo file md giải thích tất cả các file trong folder trên và để file md đó trong đây
-docs/private/script yêu cầu codex làm bạn kiểm tra"*.
-
-Suy luận của Claude, chưa hỏi lại: (1) một file duy nhất `docs/private/script/giai-thich-scripts.md` (thư mục hôm nay rỗng);
-"tất cả các file" là mọi file git theo dõi trong `scripts/` và `scripts/hooks/` — 49 file ngày 2026-11-30, gồm script, test
-`*.test.sh`, file `*.ignore` và ba hook git. (2) Người đọc là dev mới vào repo, cùng người đọc với `docs/private/db/` và
-`docs/private/be/`. (3) Bài mô tả script **như trong cây chính hôm nay** — mười file trong `scripts/` đang có thay đổi chưa
-commit của việc khác, nên Codex đọc script ở clone chính, không ở worktree. (4) Bài **không sở hữu** fact: cách một gate làm
-việc thuộc header của chính script đó (`CLAUDE.md` §5), lý do thuộc ADR; bài trỏ tới, không chép luật ra thành câu mới.
-
-Acceptance viết trước khi làm:
-- A1 — có `docs/private/script/giai-thich-scripts.md`, tiếng Việt, đầu bài nói người đọc, ngày, nền commit, câu *không sở hữu
-  fact — header của script và `CLAUDE.md` §5 thắng* kèm link; phần tổng quan nói các nhóm file và đọc theo thứ tự nào.
-- A2 — sơ đồ Mermaid ai gọi ai: hook `SessionStart` → `brief.sh`; hook `Stop` → `gate.sh` → từng gate theo đúng thứ tự trong
-  `gate.sh` → `verify.sh` → `be-check` · `db-check` · `fe-check` · `check-sqlcgen` · `check-fe-rules` · `*.test.sh`; git →
-  ba hook; `install-hooks.sh`; lệnh `make` gọi script. Mỗi mũi tên có dòng code thật làm bằng chứng.
-- A3 — mỗi file trong `git ls-files scripts` có mục riêng (tiêu đề chứa đúng tên file): làm gì, vì sao có (trỏ ADR/QC/F),
-  ai gọi và khi nào, đọc gì, in gì và mã thoát, cách chạy tay (lệnh thật), file test và file ignore đi kèm. Lệnh so danh sách
-  file với danh sách tiêu đề: thiếu rỗng cả hai chiều.
-- A4 — mọi cờ, biến môi trường, đường dẫn, mã ADR/QC/F/T nhắc tới có thật trong script hay owner: Codex đưa lệnh kiểm và
-  output; Claude chạy lại và vẽ thử sơ đồ (không lỗi cú pháp); `./scripts/gate.sh` xanh.
-
-Phạm vi (`work/scope/T-387.txt`): `docs/private/script/`, `work/backlog.md`. Thi công: Codex trong `../lean_wt/T-387`, nhánh
-`codex/T-387`, nền `6a5641a`; phiếu và log `../lean_wt/_claude_logs/T-387/`.
-
-**Bàn giao 2026-11-30 17:33:** lần gọi Codex đầu (`codex exec -m gpt-6-astra`, phiên `01a22c03-4384-7713-bdae-7a8114b1f507`,
-log `codex.log`) bị từ chối vì tài khoản hết hạn mức tới 22:03; worktree chưa có thay đổi nào. Gọi lại sau giờ ấy bằng đúng phiếu:
-`cd ../lean_wt && codex exec -C T-387 -m gpt-6-astra -s workspace-write -o _claude_logs/T-387/bao-cao.md - < _claude_logs/T-387/phieu.md > _claude_logs/T-387/codex-2.log 2>&1`.
-
-**Bàn giao 2026-12-01 06:25:** lần gọi thứ hai (phiên `01a22ebc-7326-7d50-88cb-1b334d55bc8b`, log `codex-2.log`) viết được
-`docs/private/script/giai-thich-scripts.md` tới hết mục `reconcile.sh` (phần mở đầu, bốn sơ đồ, 10/49 mục) rồi hết hạn mức tới
-11:14, chưa có báo cáo. Claude duyệt phần ấy: đạt (thứ tự gate khớp `scripts/gate.sh` dòng 192-214). Codex ghi nhận đúng một chỗ
-lệch giữa owner và code: `CLAUDE.md` §5 nói dòng ignore hết hạn làm 1b, 1c, 1d đỏ, nhưng `scripts/check-phase-boundary.sh`
-dòng 125-134 chỉ trừ dòng khớp, không phát hiện dòng hết hạn — chưa mở `F-XXX`, chờ chủ repo. Lời nhắn nối phiên:
-`../lean_wt/_claude_logs/T-387/resume-1.md` (39 mục còn thiếu, các neo đã được link). Chạy tay sau 11:14:
-`(cd ../lean_wt/T-387 && codex exec resume 01a22ebc-7326-7d50-88cb-1b334d55bc8b -m gpt-6-astra -c sandbox_mode=workspace-write -o ../_claude_logs/T-387/bao-cao.md "$(cat ../_claude_logs/T-387/resume-1.md)" > ../_claude_logs/T-387/codex-3.log 2>&1)`.
-
-**Kết quả 2026-12-01** (thực hiện: Codex, nối phiên `01a22ebc-…` lúc 08:07 với `resume-1.md`, log `codex-3.log`, báo cáo
-`../lean_wt/_claude_logs/T-387/bao-cao.md`; duyệt: Claude). Bài `docs/private/script/giai-thich-scripts.md` (602 dòng): phần
-khái niệm, năm sơ đồ Mermaid (ai gọi ai, nhánh của `verify.sh`, hook git, lệnh `make`, một lượt của Claude tới Gate 7), 49 mục
-theo nhóm, bảng tra, *khi gate đỏ thì làm gì*, câu hỏi tự kiểm. Codex tự khai A1–A5 đạt (49 cạnh sơ đồ ↔ `file:dòng`, 21 cờ,
-42 biến, 50 mã, 154 đường dẫn, thiếu rỗng). Claude chạy lại độc lập: 49/49 file có đúng một mục, mọi neo `](#…)` có `id`, mọi
-link tương đối mở được, không số tiền; vẽ thử bằng `../lean_wt/_claude_logs/T-384/ve-thu.cjs` → `TONG khoi=5 fail=0`; đối chiếu
-tay thứ tự gate (`scripts/gate.sh` dòng 192-214), nhánh `--check` của `scripts/install-hooks.sh` dòng 30-35, điều kiện chọn nhánh
-của `verify.sh`: khớp. Bài ghi ba chỗ lệch giữa header/luật và thân script (không sửa script — ngoài phạm vi): Gate 1d không phát
-hiện ignore hết hạn dù `CLAUDE.md` §5 nói có; `install-hooks.sh --check` không kiểm quyền chạy của `post-commit`; vài header test
-nói verify chạy mọi test trong khi verify chọn theo đầu vào. Chưa mở `F-XXX`, chờ chủ repo.
-
-<a id="t-386"></a>
-### T-386 — Đưa màn dựng đĩa vào hộp Tạo món yêu thích của app
-
-Chủ repo 2026-11-30: *"tiếp tục yêu cầu codex làm bạn kiểm tra"*; Claude hỏi việc nào, chủ repo chọn *"Đưa vào code thật"*
-(thay vì thêm ảnh canh, giò vào bản HTML trước). Nguồn thiết kế: `docs/product/4-fe/thiet_ke/khach_hang/favourite/dung-dia.html`
-(T-382, T-383). Code hiện tại: `HopSuaBo` (`fe/src/components/khach/yeu-thich/hop-bo.tsx`) là hộp thoại liệt kê thẻ món và
-combo có checkbox (T-377).
-
-Suy luận của Claude, chưa hỏi lại: (1) chỉ hộp kind `rieng` (tạo và sửa bộ riêng) đổi thành màn dựng đĩa; hộp *Lưu thành
-bộ* (`da_luu`) giữ nguyên. (2) Dữ liệu là menu đang bán từ `GET /menu`, không phải bản chụp trong HTML; bước 1 là món có nhóm
-lựa chọn tên *Nhân* cùng hàng combo và hàng *món đã thả tim* (hộp cũ cho chọn cả ba, bản mới không được bớt); bước 3 là mọi
-món còn lại. (3) Tiền trên phiếu lấy từ `POST /price-quotes` như hộp cũ, không tra bảng giá ở trình duyệt như bản mẫu. (4) Món
-chưa có ảnh đĩa riêng hiện bằng ảnh thẻ `AnhSanPham` ở hàng nhỏ dưới đĩa, thay cho hình vẽ SVG của bản mẫu — cùng ảnh với
-thực đơn. (5) Hai ảnh đĩa bánh cuốn (ảnh của chủ repo, Claude cắt cho T-383) đặt ở `fe/public/images/san-pham/dia-1-banh.jpg`,
-`dia-2-banh.jpg` — tức là lên trang web công khai.
-
-Acceptance viết trước khi làm:
-- A1 — nút *Tạo món yêu thích* và nút sửa của thẻ bộ riêng mở màn dựng đĩa phủ toàn màn như `dung-dia.html`: đầu màn có nút
-  đóng, thanh bốn bước đánh số (bấm số để quay lại, `aria-current="step"`), cột lựa chọn, khung đĩa *Từng món, theo ý bạn*,
-  phiếu bếp (cột phải từ 1024px, dải gấp ở đáy dưới 1024px). Hộp *Lưu thành bộ* không đổi.
-- A2 — bước 1 món có nhóm *Nhân*, hàng *Hoặc lấy nguyên combo*, hàng món đã thả tim còn bán; bước 2 chọn lựa chọn từng dòng
-  bằng chip như hiện nay, đúng luật nhóm phụ thuộc; bước 3 các món còn lại; bước 4 tên bộ, *Lưu món yêu thích*, *Thêm vào
-  giỏ*. Ảnh thẻ là `AnhSanPham` như thẻ hiện nay. Đi tới, đi lùi được; bước chưa đủ thì nút đi tiếp nói thiếu gì.
-- A3 — khung đĩa theo luật T-383: tổng số cái *Bánh cuốn* (đếm cả trong combo, mọi nhân) 0 → đĩa trống *Đĩa đang chờ bạn*, 1 →
-  `dia-1-banh.jpg`, 2 → `dia-2-banh.jpg`, ≥ 3 → ảnh hai cái kèm nhãn `×N` trên bánh; món khác ở hàng ảnh nhỏ có `×N`; đũa vẽ
-  SVG gắp ảnh thẻ bay vào đĩa; `prefers-reduced-motion` đổi thẳng; chữ thay thế nói đúng số cái.
-- A4 — thành tiền từng dòng và tổng chỉ từ `POST /price-quotes`; đang tính, lỗi và *Thử lại giá* như hộp cũ.
-- A5 — lệnh ghi không đổi: `POST …/favourite-sets` `{kind:"rieng", name, lines}` khi tạo, `PUT …/favourite-sets/{id}`
-  `{name, lines}` khi sửa, cùng hình dòng; giữ luật 1–20 dòng, số lượng 1–99, tên 1–60 ký tự, gộp dòng trùng hình, dòng hết
-  bán phải bỏ trước khi lưu, khoá bấm nhanh, 401 mời đăng nhập, câu lỗi `loiYeuThich`; *Thêm vào giỏ* chép đúng hình dòng như
-  `themVaoGio`.
-- A6 — test cũ của `bo-mon.test.tsx` · `yeu-thich.test.tsx` giữ nguyên kỳ vọng payload và lời gọi API, chỉ đổi cách thao tác
-  (bước, nút), nêu từng chỗ; thêm test cho luật ảnh đĩa 0/1/2/3/5 cái và chuyển bước; `tsc --noEmit` sạch; không sửa
-  `thuc-don-khach.*`, `lua-chon-the.tsx`, `anh-san-pham.tsx`, `bo-soan-mon` (chỉ import).
-- A7 — Claude chạy app thật: tạo và sửa một bộ, đọc lại thấy trong *Bộ món của bạn*; chụp 360/430/1280 × sáng/tối, không tràn
-  ngang, không lỗi console; `./scripts/gate.sh` xanh.
-
-Phạm vi (`work/scope/T-386.txt`): `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/`,
-`fe/src/app/khach/yeu-thich/`, `fe/public/images/san-pham/dia-1-banh.jpg`, `fe/public/images/san-pham/dia-2-banh.jpg`,
-`docs/product/4-fe/01-khung-fe.md` (Claude, dòng `/khach/yeu-thich`), `work/backlog.md`. Thi công: Codex trong
-`../lean_wt/T-386`, nhánh `codex/T-386`; phiếu và log `../lean_wt/_claude_logs/T-386/`.
-
-**Bàn giao 2026-11-30 17:05:** lần gọi Codex đầu (`codex exec -m gpt-6-astra`, phiên `01a22bc9-c5c5-7e23-8b73-603544fe5f1a`,
-log `codex.log`) hết hạn mức tài khoản tới 21:18 trước khi viết báo cáo. Code đã có: `dung-dia.tsx`, `dia.tsx`, `dua-gap.tsx`,
-`phieu-bep.tsx`, `the-chon.tsx`, `hop-bo.tsx` gọn lại, CSS, test `dung-dia.test.tsx`. Claude chạy trên worktree: `tsc` một lỗi
-(`dung-dia.test.tsx` thiếu `image_url` ở combo giả), `vitest src/app/khach src/components/khach` 135 qua · 4 hỏng, đều là test mới
-của `dung-dia.test.tsx`. Chủ repo bảo *"tiếp tục yêu cầu codex làm bạn kiểm tra"*; Claude đặt lệnh nền nối lại phiên lúc 21:20
-với lời nhắn `resume-1.md` (log `codex-2.log`, báo cáo `bao-cao.md`). Nếu phiên Claude đóng trước đó thì chạy tay:
-`(cd ../lean_wt/T-386 && codex exec resume 01a22bc9-c5c5-7e23-8b73-603544fe5f1a -m gpt-6-astra -c sandbox_mode=workspace-write "$(cat ../_claude_logs/T-386/resume-1.md)")`.
-
-**Bàn giao 2026-12-01 06:50:** lệnh nền 21:20 không chạy (phiên Claude đóng trước). Chủ repo bảo tiếp tục; Claude nối lại phiên lúc
-06:15 (`codex-2.log`), Codex sửa xong rồi lại hết hạn mức (tới 11:14) trước báo cáo. Claude chạy trên worktree: `tsc` sạch,
-`vitest src/app/khach src/components/khach` 139/139, `npm run lint` sạch, `git diff --check` sạch; test cũ chỉ đổi cách thao tác,
-kỳ vọng payload giữ nguyên (Claude đọc diff). App thật (`make be` · `make fe` từ worktree, `thu-app.cjs`): **lỗi chặn** — màn
-dựng đĩa lệch nửa khung lên trên và sang trái ở mọi bề rộng vì `DialogContent` còn `-translate-x/y-1/2` (`top = -430` ở 360×860,
-khách không bấm được thẻ; `anh/mo-360.png`). Tiêm tạm `translate:none` thì `thu-app-va.cjs` 76/77 (còn 404 ảnh tải lên do thư mục
-ảnh worktree trống — môi trường): luật ảnh 1 → 5 cái, combo ra ×8, tổng = `POST /price-quotes`, POST và PUT đúng, không tràn
-ngang (`anh-va/`). Vòng sửa 1 gửi Codex: `resume-2.md`, lệnh nền 11:16 (`codex-3.log`); chạy tay nếu phiên Claude đóng:
-`(cd ../lean_wt/T-386 && codex exec resume 01a22bc9-c5c5-7e23-8b73-603544fe5f1a -m gpt-6-astra -c sandbox_mode=workspace-write "$(cat ../_claude_logs/T-386/resume-2.md)")`.
-
-**Kết quả 2026-12-01 (Claude duyệt, Codex làm):** lệnh nền 11:16 treo ở *Reconnecting* từ 12:15; Claude dừng và nối lại lúc 16:01
-(`codex-4.log`). Codex đặt `top/left: 0; translate: none; transform: none` cho `.yt-theme.yt-builder` — test xanh nhưng đo trên
-Chromium vẫn `translate: -50% -50%`: Lightning CSS gộp `translate` và `transform` cùng khối thành một `transform`, bỏ mất
-`translate` (Claude thử thẳng `lightningcss`). Vòng sửa 2 (`resume-3.md`, `codex-5.log`): bỏ `transform: none` khỏi khối, thêm
-`dung-dia-css.test.ts` cho CSS qua Lightning CSS rồi kiểm còn `translate: none` (đỏ trước sửa, xanh sau). Claude chạy lại trên
-worktree: `tsc` sạch, `vitest src/app/khach src/components/khach` 141/141, `npm run lint` sạch, `git diff --check` sạch. App thật
-(worktree ở cổng 3186/8186 vì repo chính đang giữ 3000/8080; database làm việc đã bị dựng lại trống nên Claude chạy `make seed`,
-`make seed-thu` và đăng ký lại khách thử theo `docs/command/tai-khoan-dev.md`): `thu-app-cong.cjs` **77/77** không tiêm gì — A1 màn
-phủ toàn màn, A3 ảnh 1 → 5 cái và combo ×8, A4 tổng = `POST /price-quotes`, A5 POST và PUT đọc lại đúng, A7 không tràn ngang ở
-360/430/1280 × sáng/tối, không lỗi console (`anh-2/`). Claude chép code sang repo chính, so từng file giống worktree;
-`./scripts/gate.sh` ở repo chính: xem khối commit. Phụ: lúc đầu Claude gọi nhầm `POST /accounts`, để lại một tài khoản người làm
-*chờ duyệt* số 0999999368 trong database làm việc — chỉ dữ liệu thử.
-
-<a id="t-385"></a>
-### T-385 — Bộ bài giải thích backend cho dev mới, từ tổng quát tới chi tiết, kèm sơ đồ và trang HTML
-
-Chủ repo yêu cầu 2026-11-30 (ba lời liền nhau): *"hãy yêu cầu codex giải thích mọi thư về be cho 1 bạn sinh viên dev mới để
-bạn đó có thể hiểu và tiếp tucj công việc xây be cho hệ thống này hãy làm file .md và các sơ đồ cần thiết hãy đi từ bức tranh
-tổng quát sau đó đi vào chi tiết"* · *"docs/private/be hãy cho tát ca các file vào folder trên bao gồm cần file .md sở đồ và
-html"* · *"hãy yêu cầu codex làm bạn kiểm tra"*.
-
-Suy luận của Claude, chưa hỏi lại: (1) mọi file của việc này nằm trong `docs/private/be/` (thư mục hôm nay rỗng); các bài cũ
-ở `docs/private/be_feature/` (2026-10) là đề xuất trước khi có code, không sửa. (2) Người đọc là sinh viên biết lập trình cơ
-bản, chưa quen Go/Gin/sqlc/PostgreSQL và chưa biết repo; mục tiêu là đọc xong thì tự nhận và làm được một việc backend nhỏ
-theo luật của repo. (3) Bộ bài gồm nhiều file `.md` đánh số, đọc theo thứ tự tổng quát → chi tiết; sơ đồ là Mermaid trong bài
-và cũng có file nguồn `.mmd` trong `docs/private/be/so-do/`; trang `docs/private/be/index.html` là bản đọc một trang, ngoại
-tuyến, dùng ảnh SVG mà Claude vẽ từ `.mmd` lúc duyệt. (4) Bài là tài liệu học, **không sở hữu** fact: endpoint, mã lỗi, vai,
-bảng, cột phải có thật trong owner (`docs/product/3-be/openapi.yaml`, `docs/product/3-be/02-vai-va-quyen.md`,
-`db/migrations/`, code `be/`); luật nghiệp vụ, giá, mã `I-0xx`/`QC-xx`/ADR chỉ trỏ tới owner.
-
-Acceptance viết trước khi làm:
-- A1 — có `docs/private/be/README.md` (người đọc, ngày, nền commit, câu *không sở hữu fact — lệch thì owner thắng* kèm link
-  owner, thứ tự đọc) và các bài đánh số đi từ bức tranh tổng quát (hệ thống, vị trí của BE, stack) qua cấu trúc thư mục, đường
-  đi một request, hợp đồng API và lỗi, vai và quyền, cửa ghi và giao dịch, hàm giá, từng miền nghiệp vụ trong `be/internal/`,
-  test và cổng kiểm, tới công thức thêm một endpoint mới hôm nay và lỗi hay gặp, bài tập.
-- A2 — sơ đồ tối thiểu: ngữ cảnh hệ thống; thành phần (FE · BE · PostgreSQL · dịch vụ ngoài); phụ thuộc giữa các gói
-  `be/internal/`; sequence một request ghi thật từ route tới `COMMIT`; luồng xác thực và kiểm quyền; ánh xạ tên từ chối → mã
-  lỗi; bản đồ miền nghiệp vụ ↔ nhóm bảng; sequence của ít nhất ba luồng chính (tại bàn, mang đi, đường tiền); state diagram
-  cho ít nhất hai vòng đời có trong code; sơ đồ test và cổng; công thức thêm endpoint. Mỗi sơ đồ có bản `.mmd` trong `so-do/`.
-- A3 — mọi route, mã lỗi, tên gói, tên hàm, tên bảng, giá trị trạng thái trong bài và sơ đồ có thật trong owner hay code:
-  Codex đưa lệnh kiểm và output (danh sách thiếu rỗng); Claude chạy lại.
-- A4 — `index.html` mở được ngoại tuyến, không gọi mạng, có mục lục tới mọi bài; mọi sơ đồ vẽ được (Claude vẽ thử bằng
-  Mermaid lúc duyệt, không lỗi cú pháp, SVG đặt vào `so-do/`); mọi link tương đối mở được; `./scripts/gate.sh` xanh.
-
-Phạm vi (`work/scope/T-385.txt`): `docs/private/be/`, `work/backlog.md`. Thi công: Codex trong `../lean_wt/T-385`, nhánh
-`codex/T-385`, nền `bee52dc`; phiếu và log `../lean_wt/_claude_logs/T-385/`.
-
-Bàn giao 2026-11-30 — thực hiện: Codex (phiên `01a22b6e-9ebf-7a42-88e6-b87dc2533512`, nhánh `codex/T-385`, nền
-`bee52dc`); duyệt: Claude. Codex bị ngắt hai lần (phiên Claude đóng; hết hạn mức) và làm tiếp bằng `resume`. Claude vẽ 16 SVG
-từ `.mmd` bằng Mermaid 11.4.1 (16/16 đạt), mở `index.html` trên Chromium ở màn rộng và màn hẹp (ảnh hiện, không request mạng,
-không lỗi console). Vòng duyệt 1 trả 5 điểm: ba mã gán sai nghĩa (khoá ngày bán dẫn `I-018` thay vì `I-021`/ADR-089; "thứ tự
-kiểm hình" dẫn `QC-14`; đường tiền dẫn `I-016`…`I-018`), yêu cầu rà nghĩa mọi mã, và HTML (mục lục/alt không dấu, banner "chờ
-SVG" cũ) — Codex sửa đủ, kèm bảng mã → tiêu đề owner. Claude chạy lại độc lập: 16 khối khớp từng byte với `.mmd`; 148 path đều
-có trong `openapi.yaml`; mọi `I-`/`ADR-`/`QC-`/`QD-` có trong owner; HTML không tài nguyên mạng, không script, mọi ảnh tồn tại;
-`./scripts/gate.sh` xanh ở worktree và ở clone chính. Phép kiểm tên không chấm được nghĩa từng câu: bài là tài liệu học, lệch thì
-owner thắng. Còn lại: dọn worktree `../lean_wt/T-385` và nhánh `codex/T-385` (lệnh xoá — chủ repo chạy).
-
-<a id="t-384"></a>
-### T-384 — Bài giải thích các bước thiết kế database cho dev mới, kèm sơ đồ
-
-Chủ repo yêu cầu 2026-11-30: *"docs/private/db hãy yêu cầu codex giải thích các bước thiết kế db trên cho 1 bạn sinh viên dev
-mới hãy tạo file md và các sơ đồ chi tiết nhất có thể hãy làm backlog"*.
-
-Suy luận của Claude, chưa hỏi lại: (1) `docs/private/db/` hôm nay chỉ có `nhap-mon-database.md` (2026-10-11), bài ấy nói
-*schema đang có gì*; việc này viết bài **thứ hai** nói *thiết kế đã đi qua những bước nào, theo thứ tự nào, vì sao* — từ dữ kiện
-quán và bất biến của pha 1, qua quy ước dữ liệu và quy ước code, năm lát lược đồ, thứ tự migration, dữ liệu mồi, bộ đối chiếu,
-cổng chất lượng pha 2, tới các lát admin và lát sau — chứ không viết lại bài cũ. (2) Người đọc là sinh viên mới vào: giải thích
-khái niệm trước khi dùng, mỗi bước có ví dụ thật lấy từ repo. (3) Bài là tài liệu học, **không sở hữu** fact nào: tên bảng, cột,
-trạng thái trong sơ đồ phải có thật trong `db/migrations/`; luật, giá, mã `I-0xx`/`YC-xx`/`QD-xx`/`QC-xx`/ADR chỉ được trỏ tới
-owner, không chép luật ra thành câu mới.
-
-Acceptance viết trước khi làm:
-- A1 — có `docs/private/db/cac-buoc-thiet-ke-db.md`, tiếng Việt, đầu bài nói rõ người đọc, ngày biên soạn, nền commit, và câu
-  *không sở hữu fact — lệch thì owner thắng* kèm link owner; bài cũ `nhap-mon-database.md` thêm một dòng trỏ sang bài mới.
-- A2 — mỗi bước thiết kế (đầu vào pha 1 · `P2-01` · `P2-02` · `P2-03` · `P2-12` · `P2-04`…`P2-08` · `P2-09` · `P2-10` ·
-  `P2-11` · `P2-13` · `P2-14` · lane `P2A` và các lát sau) có: mục tiêu, đầu vào, đầu ra (file thật, có link), vì sao làm ở thứ
-  tự ấy, một ví dụ thật từ repo, sai thì hỏng gì, một câu hỏi tự kiểm cho người học.
-- A3 — sơ đồ Mermaid, tối thiểu: quy trình toàn pha 2; một bất biến thật đi qua các tầng bảo vệ (ràng buộc · trigger · query
-  đối chiếu · test); sơ đồ ER cho từng lát bán hàng · menu-giá · đường tiền · sản xuất · người và vết · nhóm admin, có cột khoá
-  chính và khoá ngoại; một sequence diagram giao dịch ghi có khoá ngoại kiểm lúc `COMMIT`; state diagram cho ít nhất hai cột
-  trạng thái đúng `CHECK` trong migration; dòng thời gian migration theo nhóm; quy trình thêm một bảng mới hôm nay.
-- A4 — mọi tên bảng, cột, giá trị trạng thái trong sơ đồ có trong `db/migrations/`, mọi mã `I-`/`YC-`/`QD-`/`QC-`/`ADR-` nhắc
-  tới có trong owner: Codex đưa lệnh kiểm và output (danh sách thiếu rỗng); Claude chạy lại.
-- A5 — mọi sơ đồ vẽ được: Claude vẽ thử bằng Mermaid CLI lúc duyệt, không lỗi cú pháp; `./scripts/gate.sh` xanh.
-
-Phạm vi (`work/scope/T-384.txt`): `docs/private/db/cac-buoc-thiet-ke-db.md`, `docs/private/db/nhap-mon-database.md`,
-`work/backlog.md`. Thi công: Codex trong `../lean_wt/T-384`, nhánh `codex/T-384`, nền `bee52dc`; phiếu và log
-`../lean_wt/_claude_logs/T-384/`.
-
-**Kết quả 2026-11-30** (thực hiện: Codex, `codex exec -m gpt-6-astra` trong `../lean_wt/T-384`, nền `bee52dc`; Codex hết hạn
-mức lúc đang chạy gate nên **không có báo cáo**; Claude duyệt thẳng diff và tự làm nốt). Bài mới
-`docs/private/db/cac-buoc-thiet-ke-db.md` (~2 570 dòng, 28 sơ đồ Mermaid): khuôn bảy phần cho đầu vào pha 1, `P2-01`…`P2-14`,
-lane `P2A`, các lát sau; công thức thêm bảng mới; lỗi người mới hay mắc; sáu bài tập. `nhap-mon-database.md` thêm một dòng trỏ
-sang (§11). Claude sửa một chỗ: S6a/S6b của Codex chỉ có ô trạng thái rời vì Codex không thấy nguồn chuyển tiếp; Claude vẽ lại
-mũi tên từ bảng chuyển tiếp đóng `docs/product/0-ba/ban-hang/05-vong-doi.md` §5.2–§5.3 (nguồn mà `I-016` trỏ tới), mỗi mũi tên
-một dòng của bảng. A1 · A2 — đọc tiêu đề và mục §3.6. A3 — S1…S9 đủ, S3 tách 19 sơ đồ ER theo lát. A4 — Claude rút từ sơ đồ ER
-73 bảng, 538 cặp bảng–cột, 11 mã trạng thái, so với `db/migrations/*.up.sql`: thiếu rỗng (hai cột `order_line.is_combo_line`,
-`parent_is_combo_line` báo nhầm do bộ lọc, có thật ở `20261015120000_ban_combo.up.sql:62-63`); mọi mã `I-`/`YC-`/`QD-`/`QC-`/
-`ADR-`/`P2-`/`P2A-` có trong owner; 203 link mở được; không có số tiền thật. A5 — Claude vẽ thử bằng `mermaid@11.4.1` trên
-Chromium (`../lean_wt/_claude_logs/T-384/ve-thu.cjs`): `TONG khoi=28 fail=0`, xem ảnh S1, S2, S6a, S6b; gate worktree xanh.
-
-**Vòng 2, 2026-11-30** (chủ repo: *"tiếp tục yêu cầu codex làm bạn kiểm tra"*). `codex exec resume` phiên cũ bị OpenAI trả 401
-(phiên `exec` mới vẫn chạy), nên Claude viết phiếu mới `../lean_wt/_claude_logs/T-384/phieu-2.md`: Codex đối chiếu từng mũi tên
-S6a/S6b với từng dòng §5.2–§5.3, rà câu luật và số tiền, rà khuôn bảy phần, chạy lại A4, gate. Báo cáo
-`../lean_wt/_claude_logs/T-384/bao-cao-2.md`: 21 dòng nguồn khớp 20 mũi tên, không thiếu không thừa; 17 bước × 7 phần đủ; A4
-thiếu rỗng (73 bảng, 538 cặp bảng–cột, kiểu cột, mã owner, 77 tên file trong sơ đồ, 223 link). Codex sửa hai câu ở S6a/S6b đang
-phát biểu luật `I-016` thành lời trỏ owner. Claude duyệt: `diff` với bản trước vòng 2 đúng hai chỗ ấy; vẽ lại `TONG khoi=28
-fail=0`; gate worktree xanh; đưa bài về clone chính.
-
-<a id="t-383"></a>
-### T-383 — Khung đĩa của màn dựng đĩa hiện ảnh bánh cuốn thật theo số cái
-
-Chủ repo yêu cầu 2026-11-26 về khung *TỪNG MÓN, THEO Ý BẠN* / *Đĩa đang chờ bạn* của `dung-dia.html` (T-382): *"có thể để
-sản phẩm theo ảnh dc không hình của bạn xấu quá. ví dụ tôi chọn 1 cái bánh hiên ảnh này docs/private/anh/banh-cuon/1-banh-dep.png
-chọn 2 cái hiện anhr này docs/private/anh/canh-banh-cuon/2-banh-cuon.png nếu lớn hơn 3 cái thì thêm số lượng trên bánh . yêu
-cầu codex làm bạn kiểm tra"*.
-
-Suy luận của Claude, chưa hỏi lại: (1) "lớn hơn 3" đọc là **từ 3 cái trở lên** — 3 cái không có luật nào khác, nên dùng ảnh hai
-cái kèm số; đổi lại chỉ là một hằng số. (2) "cái bánh" là món *Bánh cuốn* (món 1), đếm mọi cái trên đĩa, cả cái nằm trong combo
-và mọi loại nhân — ảnh chỉ có nhân thịt, chưa có ảnh riêng cho nhân khác. (3) Món chưa có ảnh (bánh trứng, giò, canh) không vẽ
-đè lên ảnh: hiện thành hàng ảnh nhỏ có số lượng ở mép khung đĩa, tới khi chủ repo gửi ảnh. Đĩa chưa có bánh cuốn thì giữ
-hình đĩa vẽ như cũ. Ảnh do Claude cắt vuông quanh đĩa và thu nhỏ (`../lean_wt/_claude_logs/T-383/dia-1-banh.jpg`,
-`dia-2-banh.jpg`, 520px, mỗi ảnh dưới 30 KB) rồi nhúng vào tệp, để bản mẫu vẫn tự chứa.
-
-Acceptance viết trước khi làm:
-- A1 — tổng số cái *Bánh cuốn* trên đĩa = 1 thì khung đĩa là ảnh một cái; = 2 là ảnh hai cái; ≥ 3 là ảnh hai cái kèm nhãn số
-  (ví dụ *×3*, *×5*) đặt trên bánh; về 0 thì quay lại đĩa trống *Đĩa đang chờ bạn*. Đổi ảnh có chuyển mờ; đũa vẫn gắp và thả vào
-  khung; `prefers-reduced-motion` đổi thẳng.
-- A2 — món khác trên đĩa hiện ở hàng ảnh nhỏ có số lượng, không đè lên bánh; phiếu bếp, giá, tổng, lưu bộ không đổi.
-- A3 — tệp vẫn tự chứa (không `http://`, `https://`); ảnh có chữ thay thế nói số cái (ví dụ *Đĩa 3 cái bánh cuốn*).
-- A4 — `kiem.cjs` của T-382 thêm ca 1 → 2 → 3 → 5 → bớt về 1 → 0 cái, và combo có 3 cái bánh cuốn; chạy trên Chromium ở 360/430/1280
-  × sáng/tối không lỗi, không tràn ngang; Claude chạy và xem ảnh; `./scripts/gate.sh` xanh.
-
-Phạm vi (`work/scope/T-383.txt`): `docs/product/4-fe/thiet_ke/khach_hang/favourite/dung-dia.html`, `work/backlog.md`. Thi công:
-Codex trong `../lean_wt/T-383`, nhánh `codex/T-383`; phiếu, ảnh và log `../lean_wt/_claude_logs/T-383/`.
-
-**Kết quả 2026-11-26** (thực hiện: Codex, `codex exec -m gpt-6-astra` trong `../lean_wt/T-383`, nền `2d83d3f`; duyệt: Claude, một
-lượt, không vòng sửa). Một tệp `dung-dia.html` (+74 −10): hằng `ANH_DIA` (hai ảnh nhúng), `renderPlatePhoto` (ảnh trong
-`foreignObject` tròn đúng chỗ đĩa vẽ, chuyển mờ 240ms, nhãn `#plate-quantity` nảy 260ms), `plateDescription` (alt và chú thích),
-hàng `#plate-extras` cho món khác; ảnh chỉ đổi sau khi đũa thả. A1 · A2 · A3 — Codex `kiem.cjs --logic` `TONG pass=31 fail=0`,
-`rg 'https?://'` không khớp, ảnh nhúng khớp từng byte với ảnh Claude cắt. A4 — Claude chạy `kiem.cjs` trên Chromium
-(`../_claude_logs/T-383/chay-1.log`): `TONG pass=115 fail=0` ở 360/430/1280 × sáng/tối, gồm mọi ca cũ của T-382 và chuỗi
-1 → 2 → 3 → 5 → 1 → 0 cái, combo *Đầy đủ trứng chín*. Claude xem ảnh (`anh/dia-*`, ghép ở `luoi-1280.png`, `luoi-360.png`): một
-cái và hai cái đúng ảnh, *×5* và *×3* nằm trên bánh, hàng bánh trứng và giò ở mép dưới không đè lên bánh. Còn mở, không chặn:
-vành ảnh tròn lộ một chút mặt bàn quanh đĩa; Claude đọc diff, phần phiếu, giá, lưu bộ không đổi.
-
-<a id="t-382"></a>
-### T-382 — Bản HTML dựng đĩa món yêu thích từng bước, theo video mẫu
-
-Chủ repo yêu cầu 2026-11-25, đang mở `favourite.html`: *"hãy yêu câu codex làm file htm cho khach hàng.
-docs/product/4-fe/thiet_ke/khach_hang/favourite/favourite.html kết hợp html trên với video. video trên sẽ là lúc khách hàng
-chọn món. có làm code trong fe/src/app/khach/yeu-thich luôn không hay làm html trước bạn tụ quết … nhất định phải là dc yêu
-cầu codex làm bạn kiểm tra"*. Video: `docs/private/video/ScreenRecording_11-25-2026 12-03-25_1.MP4` (22 giây, quay màn hình
-một trang web nước ngoài): tô nhìn từ trên xuống ở giữa, bốn bước đánh số trên đầu, cột lựa chọn bên trái có ảnh, chạm hoặc
-kéo một món thì bàn tay cầm đũa gắp món đó thả vào tô, cột phải là phiếu bếp in từng dòng và cộng tổng, nút dưới phiếu đổi
-chữ theo bước.
-
-Claude quyết 2026-11-25 (chủ repo giao *"bạn tự quyết"*): làm **bản HTML trước**, chưa sửa `fe/src/app/khach/yeu-thich`.
-Vì: kiểu tương tác này mới với cả hệ thống (bước, hoạt ảnh, kéo thả), chủ repo cần nhìn và chọn trước khi sửa trang thật
-đang có 122 test; tiền lệ YT-01 → YT-05. Bước sau, khi chủ repo duyệt: một task L1 đưa hộp này vào `HopSuaBo`
-(`fe/src/components/khach/yeu-thich/`), giữ nguyên lời gọi API và luật lưu bộ của ADR-145.
-
-Suy luận của Claude, chưa hỏi lại: video chỉ là mẫu **cách chọn món**, không lấy tên, chữ, màu hay hình của trang trong
-video — nhận diện giữ của `favourite.html`. Tô mì đổi thành đĩa bánh cuốn; bốn bước đổi theo menu thật của quán: chọn bánh
-→ chọn nhân và lượng nhân → thêm món kèm (giò, canh) → đặt tên và lưu. Chỉ dùng món, lựa chọn và giá có trong
-`MENU_SNAPSHOT` của `favourite.html`; không thêm topping, nước chấm hay giá nào ngoài đó.
-
-Acceptance viết trước khi làm:
-- A1 — tệp mới `docs/product/4-fe/thiet_ke/khach_hang/favourite/dung-dia.html`, tự chứa (không tải gì từ mạng), cùng màu sáng
-  /tối, phông và khung điện thoại của `favourite.html`; `favourite.html` không bị sửa.
-- A2 — trang Yêu thích như `favourite.html`, nhưng nút *Tạo món yêu thích* mở màn **dựng đĩa** bốn bước có thanh bước
-  đánh số: (1) chọn bánh — bốn loại bánh của menu, kèm hàng phụ *lấy nguyên combo* với bảy combo và giá báo sẵn trong
-  `favourite.html` (hộp cũ cho chọn combo, bản mới không được bớt); (2) chọn nhân và lượng nhân đúng luật của menu (nhân *Chay* không có
-  lượng nhân); (3) món kèm — giò, canh (canh chọn rau); (4) đặt tên bộ và lưu, hoặc thêm vào giỏ minh hoạ. Đi lùi, đi tới
-  và chọn lại bước được.
-- A3 — chạm (hoặc kéo trên máy có chuột) một lựa chọn thì một đôi đũa vẽ bằng SVG/CSS gắp món ấy vào đĩa nhìn từ trên
-  xuống; mỗi món một hình riêng, chạm thêm thì thêm một cái lên đĩa, bỏ thì món rời khỏi đĩa. Có `prefers-reduced-motion`:
-  bỏ hoạt ảnh, món hiện thẳng trên đĩa.
-- A4 — phiếu bếp hiện từng dòng (tên, lựa chọn, số lượng, thành tiền) và tổng, cập nhật ngay khi chọn; giá tra từ bảng giá
-  của `MENU_SNAPSHOT`, không tự tính hay làm tròn khác. Ở 360/430px phiếu là dải gấp được ở đáy màn; từ 1024px trở lên
-  phiếu là cột bên phải như video.
-- A5 — bộ lưu ra giữ luật của `favourite.html` (tối đa 20 dòng, số lượng 1–99, dòng trùng món và lựa chọn thì gộp) và hiện
-  lại trong *Bộ món của bạn*; mọi nút dùng được bằng bàn phím, có nhãn đọc màn hình.
-- A6 — không tràn ngang ở 360, 430 và 1280px, sáng và tối, kể cả màn dựng đĩa; không lỗi JS. Claude chạy trình duyệt và
-  chụp ảnh (sandbox Codex chặn Chromium); `./scripts/gate.sh` xanh.
-
-Phạm vi (`work/scope/T-382.txt`): `docs/product/4-fe/thiet_ke/khach_hang/favourite/dung-dia.html`, `work/backlog.md`.
-Thi công: Codex trong `../lean_wt/T-382`, nhánh `codex/T-382`; phiếu và log `../lean_wt/_claude_logs/T-382/`.
-
-**Kết quả 2026-11-25** (thực hiện: Codex, `codex exec -m gpt-6-astra` trong `../lean_wt/T-382`, nền `ea23436`, phiên
-`01a21125-6bc3-7992-b224-74d279587e0a`; duyệt: Claude, một lượt, không vòng sửa). Một tệp mới `dung-dia.html` (591 dòng, vẽ đĩa,
-bánh, giò, bát canh, tay và đũa bằng SVG trong tệp); `favourite.html` không đổi. A1 — `rg 'http://|https://|@import|<link'`
-không khớp. A2 · A4 · A5 — Codex trích hàm từ tệp chạy bằng `node` (`kiem.cjs --logic`) `TONG pass=19 fail=0`: 7 món, 7 combo,
-Chay không có lượng nhân ở cả bốn bánh; sáu dòng giá khớp bảng `prices` (Bánh cuốn Thịt Thường ×3 = 12.000đ, Bánh trứng chín
-Chay = 8.000đ, Bánh trứng vàng Mộc nhĩ Nhiều nhân ×2 = 20.000đ, Giò = 9.000đ, Canh Ít rau = 0đ, combo *Đầy đủ trứng chín* =
-30.000đ, tổng 79.000đ); 1–99, gộp 98+1, chặn 21 dòng. A3 · A6 — Claude chạy `kiem.cjs` trên Chromium thật
-(`../_claude_logs/T-382/chay-1.log`): `TONG pass=43 fail=0` ở 360/430/1280 × sáng/tối, gồm đi đủ bốn bước, không tràn ngang,
-lưu bộ hiện trong *Bộ món của bạn*, reduced-motion, kéo thả Pointer Events và bàn phím ở 1280, không lỗi console. Claude xem
-ảnh `../_claude_logs/T-382/anh/`: đũa đang gắp cuốn bánh, đĩa và phiếu bếp đúng bố cục; bát canh thứ hai trong ảnh 1280 tối là
-hoạt ảnh bát vừa bỏ đang rời đĩa — chạy riêng thấy 1,5 giây sau đĩa còn đúng số món của phiếu.
-
-Còn mở, không chặn: (1) câu Codex nêu — *lấy nguyên combo* giữ lựa chọn và giá báo sẵn, chưa cho đổi nhân trong combo; trang
-thật hiện cũng không cho, nên giữ vậy tới khi chủ repo muốn khác. (2) Menu có cả *Canh bánh cuốn* lẫn *canh* (0đ, chữ thường)
-— dữ liệu thật của database, bản mẫu hiện đúng như vậy. (3) Bước sau khi chủ repo duyệt: đưa màn dựng đĩa vào `HopSuaBo`.
-
-<a id="t-380"></a>
-### T-380 — Chữa năm finding còn mở của các script gate
-
-Chủ repo yêu cầu 2026-11-25: *"yêu cầu codex sửa các finding còn mở và bạn kiểm tra"*. Năm finding cùng nằm ở script gate nên gom
-một task; F-078 ở `be/` tách sang T-381. Lời yêu cầu này Claude đọc là chủ repo **duyệt** cách sửa F-084 đang chờ (đưa chặn `HEAD`
-vào §6.1 và Gate 7) — suy luận của Claude, ghi ở đây để chủ repo sửa nếu sai. Với F-075, Claude chọn chặn bằng luật tĩnh thay vì
-sửa cấu hình Turbopack, vì luật đo được bằng test còn cấu hình chỉ kiểm được bằng mắt trên trình duyệt.
-
-Acceptance viết trước khi làm:
-- A1 (F-075) — `scripts/check-fe-rules.sh` đỏ khi có file `*.module.css` dưới `fe/`, lời đỏ nêu tên file và F-075; ca thử trong
-  `scripts/check-fe-rules.test.sh` (một ca đỏ, cây hiện tại xanh).
-- A2 (F-077) — khuôn §2.1 của `docs/product/2-db/09-doi-chieu-bat-bien.md` có thêm trạng thái cho bất biến thuần hành vi (lý do D),
-  dòng mang nó phải chỉ tên một test `TestI0xx_` có thật trong `be/`; `scripts/reconcile.sh --codes` in `NOTE` (không đỏ) cho dòng
-  ấy, và đỏ khi tên test không có trong `be/`. Hai dòng `I-041`, `I-042` chuyển sang trạng thái mới. Ca thử trong
-  `scripts/reconcile.test.sh`.
-- A3 (F-080) — `./scripts/reconcile.sh --codes` chạy ở **mọi** lượt gate (cùng nhóm cổng tĩnh 1b…1h), kể cả lượt chỉ đổi tài liệu;
-  thêm một mã `I-0xx` vào `quality/invariants.md` mà không có câu hay dòng §2.1 thì gate đỏ ngay lượt ấy. Ca thử trong
-  `scripts/gate.test.sh`.
-- A4 (F-082) — bảy phép chấm dấu xanh trong `scripts/db-check.sh` không còn trượt khi dấu bị chen vào giữa một dòng NOTICE; ca thử
-  trong `scripts/db-check.test.sh` dựng output có dấu dính sau `psql:<stdin>:` mà vẫn được chấm xanh, và output không có dấu vẫn đỏ.
-- A5 (F-084) — Gate 7b đỏ khi khối commit của lượt có `git update-index --cacheinfo` hoặc `git apply --cached` mà thiếu `set -e`
-  hoặc thiếu dòng chặn `test "$(git rev-parse HEAD)" = <mã>`; khối chỉ `git reset -q` · `git add` · `git commit` không bị đòi.
-  Ca thử trong `scripts/check-commit-block.test.sh`. Claude sửa §6.1 của `CLAUDE.md` cho khớp, và §5 cho cổng của A3.
-- A6 — `./scripts/gate.sh` xanh; mọi `scripts/*.test.sh` xanh; Claude tự chạy `db-check` thật một lượt cho A4.
-
-Phạm vi (`work/scope/T-380.txt`): `scripts/check-fe-rules.sh` · `scripts/check-fe-rules.test.sh` · `scripts/reconcile.sh` ·
-`scripts/reconcile.test.sh` · `scripts/gate.sh` · `scripts/gate.test.sh` · `scripts/db-check.sh` · `scripts/db-check.test.sh` ·
-`scripts/check-commit-block.sh` · `scripts/check-commit-block.test.sh` · `docs/product/2-db/09-doi-chieu-bat-bien.md` · `CLAUDE.md`
-(Claude) · `work/findings.md` (Claude) · `work/backlog.md`. Thi công: Codex, worktree `../lean_wt/T-380`, nhánh `codex/T-380`, nền
-`ea23436`. Duyệt: Claude.
-
-Bàn giao 2026-11-25 (Claude). Codex làm cả mười một file trong scope rồi hết hạn mức trước khi viết báo cáo, nên không có lời tự
-khai; Claude đọc diff thật từng file và mang về cây chính bằng `git apply`. Claude tự sửa thêm: chuyển ba dòng `I-043` · `I-044` ·
-`I-045` của §2.1 sang `hành vi — tầng 3` (cùng lý do D, phiếu chỉ nêu hai dòng — sót của phiếu), và §5 · §6.1 của `CLAUDE.md`.
-Bằng chứng: hai mươi file `scripts/*.test.sh` xanh trong worktree; `fe-check.test.sh` đỏ ở worktree vì CLI giả gọi `rg` không có trên
-`PATH` khi `fe/node_modules` chưa cài — có sẵn từ trước, không do T-380, ở cây chính xanh. `./scripts/reconcile.sh --codes` ở cây
-chính: 38 mã có câu + 1 chưa có lát + 5 hành vi = 44, 0,17 giây. Cài lỗi: thêm `I-099` vào bản sao `quality/invariants.md` ⇒ FAIL
-nêu `I-099`; đổi `TestI045_*` thành `TestI045_KhongCo` ⇒ FAIL nêu `I-045`.
-
-<a id="t-381"></a>
-### T-381 — `TestI034_DatMuc*` của gói `combo` đỏ chập chờn ở dữ liệu dựng `counter_duty`
-
-Chủ repo yêu cầu 2026-11-25 cùng lời T-380. F-078: câu `UPDATE shop.counter_duty SET ended_at = now() WHERE ended_at IS NULL` trong
-dữ liệu dựng `dung` (`be/internal/combo/combo_test.go`) đôi khi vi phạm `counter_duty_ended_after_started_check`
-(`ended_at > started_at`, so **nghiêm ngặt**). Giả thuyết của Claude, chưa đo: ca do test trước mở có `started_at` bằng hoặc sau
-`now()` của giao dịch sau — hai giao dịch nối tiếp cùng mốc micro giây, hoặc đồng hồ máy ảo Docker bị chỉnh lùi.
-
-Acceptance viết trước khi làm:
-- B1 — dữ liệu dựng của `combo` đóng ca đang mở và mở ca mới mà không phụ thuộc `now()` lớn hơn `started_at` của ca cũ: đóng tại
-  `greatest(now(), started_at + interval '1 microsecond')` và mở ca mới tại mốc không chồng khoảng với ca vừa đóng (ràng buộc
-  `counter_duty_one_at_a_time_excl`). Lời đỏ chẩn đoán của T-323 giữ nguyên.
-- B2 — một ca thử cài lỗi chứng minh: dựng sẵn một ca mở có `started_at = now() + 1 giờ` thì dữ liệu dựng vẫn qua (trước sửa đỏ).
-- B3 — không đổi code chạy thật ngoài thư mục test; `go vet` sạch; Claude chạy `./scripts/be-check.sh` xanh.
-- *Sửa B1 · B2 2026-11-25 (Claude, sau vòng một của Codex):* vòng một Codex dừng đúng — mở ca mới sau một ca lệch một giờ thì ca mới
-  không qua `kiemQuay` (`be/internal/authz/authz.go`, khoảng ca phải chứa `now()`), mà test dùng ca ấy để chứng minh người **đang trực**
-  vẫn bị `owner_only`. Thay bằng: ca mở lệch quá một giây ⇒ vẫn đỏ kèm lời chẩn đoán (lệch xa là lỗi khác); lệch nhỏ ⇒ đóng tại
-  `greatest(now(), started_at + 1 µs)`, mở ca mới tại mốc đóng lớn nhất, chờ tới khi ca có hiệu lực. Phép cài lỗi: ca lệch 200 ms ⇒
-  qua và ca mới có hiệu lực; ca lệch một giờ ⇒ đỏ có lời chẩn đoán.
-
-Phạm vi (`work/scope/T-381.txt`): `be/internal/combo/*_test.go` · `work/findings.md` (Claude) · `work/backlog.md`. Thi công: Codex,
-worktree `../lean_wt/T-381`, nhánh `codex/T-381`, nền `ea23436`. Duyệt: Claude.
-
-Bàn giao 2026-11-25 (Claude). Vòng hai Codex sửa `be/internal/combo/combo_test.go` (tách `dungCa`, thêm `caiCaLech` và hai test
-`TestYC15_F078_DungChiuCaMoLechNho` · `TestYC15_F078_DungTuChoiCaMoLechXa`) rồi hết hạn mức trước khi báo cáo; Claude đọc diff thật.
-Bằng chứng (Claude, Docker): `./scripts/be-check.sh` ở worktree — `be-check: PASS … (33/33 gói, 33 database)`, bốn test F078 và
-`TestI034_DatMuc*` đều `--- PASS`. Cài lỗi trong `../lean_wt/_kiem-T381`: trả câu đóng/mở ca về `now()` cũ, giữ test mới ⇒
-`TestYC15_F078_DungChiuCaMoLechNho` đỏ với `counter_duty_ended_after_started_check` — đúng lời của F-078. Log ở
-`../lean_wt/_claude_logs/T-381/`.
 
 <a id="t-379"></a>
 ### T-379 — Vào thẳng trang người làm khi chạy dev, bằng tài khoản thử đúng vai
@@ -1777,53 +969,6 @@ thị không đổi. A1 — `grep "td-paper\|1e6b50\|e8f1ec\|14432f\|--td-"` r�
 (`#ea6a0c` / `#ff7a1a`), trang và khung bảng tràn 0 cả 8 ảnh. Gate của Codex đỏ vì sandbox không chạy Go/build; gate clone
 chính đỏ riêng ở `kc16.test.tsx` (test viết trước của KC-16 đang làm, không thuộc việc này), mọi test khác xanh.
 
-<a id="t-372"></a>
-### T-372 — Trang Theo dõi món chạy thật và nút mở nó sau khi đặt
-
-Chủ repo yêu cầu 2026-11-23 (*"http://localhost:3000/ban/3 sau khi đặt món tôi không nhìn thấy button để tracking"*): đây là
-bước làm thật của T-369/T-370 — bản HTML `docs/product/4-fe/thiet_ke/khach_hang/theo-doi-mon.html` là đề xuất, lời chủ repo
-ở T-369 (bốn điểm) và T-370 (bảng số bánh, đơn đã đặt thu gọn). Thiết kế: **ADR-148**. Mức L2: thêm một đường đọc công khai
-có tiền; Claude viết test trước (`be/internal/tongquan/theo_doi_test.go`, `testdata/theo_doi.sql`), Codex làm cho xanh.
-
-Acceptance viết trước khi làm:
-- A1 — `GET /qr-codes/{code}/progress` (không cần phiên) có trong `openapi.yaml` (bản 0.81.0) và code; mã cũ hoặc lạ →
-  404 `qr_code_not_current`; bàn không có phiên mở → 200, `session: null`.
-- A2 — `items`, `lines`, `lines_total_vnd`, `served_amount_vnd` của phiên **bằng đúng** phiên ấy trong `GET /service-board`
-  (cùng `docBang`, không chép SQL); bàn ghép trả cả hai nhãn.
-- A3 — đơn chờ duyệt nằm trong `pending_lines`, không vào `items`, `lines`, tiền.
-- A4 — `orders_ahead` đúng định nghĩa ADR-148 điểm 3 (mọi kênh, đơn đã duyệt còn việc chưa ra, tạo trước); `null` khi bàn
-  không còn đơn đã duyệt nào đang chờ.
-- A5 — phản hồi không có tên người, id người, bàn khác, lịch sử đem ra.
-- A6 — trang `/ban/[ma]/theo-doi` theo bản HTML T-370: lượt gọi trước, bảng số bánh Thịt · Mộc nhĩ · Trứng · Chay · Giò ×
-  Đặt · Đã ra · Còn thiếu, tiền bánh đã ra, món chờ xác nhận, đơn đã đặt thu gọn với tổng tiền luôn hiện, gọi thêm món;
-  tự đọc lại mỗi 15 giây; trạng thái chưa gọi món và mã QR đã đổi.
-- A7 — `/ban/[ma]`: sau khi gửi lượt gọi thành công hiện nút **Theo dõi món** ngay dưới lời báo; đầu trang có link
-  *Theo dõi món* luôn hiện ở chế độ QR (không hiện ở `/dat-mon`).
-- A8 — test Go của Claude xanh không sửa kỳ vọng; test handler và test FE mới; `./scripts/gate.sh` xanh (Claude chạy
-  `be-check`); Claude chạy app thật, đặt món ở `/ban/3`, bấm nút, chụp 360/430.
-
-Phạm vi (`work/scope/T-372.txt`): `be/internal/tongquan/`, `be/cmd/server/`, `docs/product/3-be/openapi.yaml`,
-`docs/product/4-fe/01-khung-fe.md`, `fe/src/app/ban/`, `fe/src/lib/api/`, `docs/decisions.md`, `work/backlog.md`.
-Thi công: Codex trong `../lean_wt/T-372`, nhánh `codex/T-372`; phiếu và log `../lean_wt/_claude_logs/T-372/`.
-
-**Kết quả 2026-11-23** (thực hiện: Codex rồi Claude, duyệt: Claude). Mã T-371 định dùng trước đó trùng với việc Yêu thích của
-phiên khác mở cùng lúc; lệnh tạo worktree hỏng nhưng các lệnh sau `;` vẫn chạy và ghi đè hai file scope T-371 (repo chính và
-worktree của phiên kia) — Claude khôi phục ngay theo phiếu/backlog của phiên kia rồi đổi mã sang T-372. Codex dựng xong
-backend (`tongquan/theo_doi.go` đọc `docBang` rồi lọc phiên, sqlc `LuotTruoc` · `DongChoDuyet`), hợp đồng 0.81.0 (`TableProgress`),
-route doc, trang `/ban/[ma]/theo-doi`, nút và link ở `phieu-khach.tsx` (chỉ vùng header và lời báo), test handler và test FE,
-rồi **hết hạn mức trước báo cáo** (mở lại 18:38). Claude làm nốt: đổi tên test theo QC-17 và tách theo mệnh đề (`TestI020_` số
-món · `TestI002_` tiền · `TestI004_` chờ duyệt và lượt trước — lượt trước không có bất biến riêng · `TestI023_` mã và không lộ
-bàn khác; kỳ vọng giữ nguyên); sửa INSERT của dữ liệu test theo ràng buộc bảng (`qr_code.person_id`, `handover_code`, dòng
-thành phần cho dòng chờ duyệt, `bill` cho đơn đã xong — kể cả test handler của Codex); nhãn bàn số đọc *Bàn N* như trang đặt
-món. Gate trong worktree đỏ 1f/1g ở `be/internal/khoanchi/` của nền (migration KC-02 chưa commit), nên kiểm ở clone chính sau
-`git apply`. Bằng chứng: A1–A5 — `be-check` 33/33 gói, gồm 6 test Claude + `TestI023_TheoDoiHandlerKhongDangNhap`; A6–A7 —
-`vitest src/app/ban src/app/chu-quan/van-hanh` 96/96, `tsc` sạch; app thật (`make dev`, `localhost`): link *Theo dõi món* ở
-`/ban/3` mở `/ban/3/theo-doi`, bảng `Đặt 9 0 3 chín 0 4`, *Không còn lượt nào gọi trước bạn*, *Tổng tiền đơn 99.000đ*, đơn
-5 dòng thu gọn mở được, mã lạ mời quét lại, 360/430px trang và bảng tràn 0 (ảnh `../lean_wt/_claude_logs/T-372/anh/`). **Chưa
-chạy trên app thật:** nút sau khi gửi thành công — database dev đang *tạm ngừng nhận đơn* (409), Claude không tự bật lại; vế
-này chỉ có test FE `lien-ket-theo-doi.test.tsx`. Ghi nhận: dev server Next chặn origin `127.0.0.1` (JS khách không chạy), dùng
-`localhost`. `./scripts/gate.sh` ở clone chính: `PASS gate không cổng nào đỏ`.
-
 <a id="t-371"></a>
 ### T-371 — Trang Yêu thích: đưa phần nhìn về bản thiết kế
 
@@ -1864,46 +1009,6 @@ nhầm cam). Bằng chứng Claude tự lấy ở clone chính sau `git apply`: 
 `../lean_wt/_claude_logs/T-371/anh/`. Ghi nhận, không sửa: nút nhỏ hơn 44px như bản thiết kế; một `console.error` 401 ở trang
 đăng nhập trước khi có phiên (có từ trước); kịch bản chụp thả tim lại hai món của tài khoản thử nên số lượng trong database làm
 việc tăng. Gate trong worktree đỏ 1f/1g ở `be/internal/khoanchi/` của nền, không thuộc việc này.
-
-<a id="t-370"></a>
-### T-370 — Theo dõi món: bảng số bánh theo cột và đơn đã đặt thu gọn
-
-Chủ repo yêu cầu 2026-11-23, sau T-369: quán **không lấy bánh ra theo suất** mà theo số bánh, nên trang khách cần (1) giữ
-nguyên **đơn khách đã đặt** theo từng dòng suất, **ẩn mặc định**, khách bấm mới mở ra kiểm; (2) thêm **bảng số bánh** cùng
-hình bảng *Tổng thiếu theo bàn* của `/chu-quan/van-hanh` — cột Thịt · Mộc nhĩ · Trứng (chín / tái / vàng) · Chay · Giò ·
-Tiền bánh đã ra. Chủ repo đưa đơn mẫu 25 dòng (1 bánh cuốn thịt thường, rồi hai lần cùng một khối 12 dòng) và bảng mẫu quy ra
-Thịt 113 · Trứng 12 chín / 20 tái / 4 vàng · Giò 26.
-
-*Claude tự kiểm phép quy đổi theo `master_plan/shop-facts.md` §4.3–§4.5 (2026-11-23):* một khối = bánh 9 + 12 + 12 + 12 + 8 + 3
-= 56, trứng chín 3 + 3 = 6, tái 4 + 3 + 3 = 10, vàng 2, giò 3 + 4 + 3 + 3 = 13, canh 10; hai khối cộng 1 bánh = bánh 113, chín
-12, tái 20, vàng 4, giò 26, canh 20 — khớp bảng mẫu. Tiền theo giá thịt thường: một khối 503.000đ, cả đơn 1.010.000đ.
-*Suy ra, chưa hỏi:* nhân không ghi ở dòng nào thì là thịt thường (đúng với bảng mẫu: Mộc nhĩ 0, Chay 0); bảng số bánh không
-có cột canh, giống bảng Vận hành — canh vẫn nằm trong đơn đã đặt.
-
-Acceptance viết trước khi làm:
-- A1 — `ServeProgress` thay bằng bảng số bánh: cột Thịt · Mộc nhĩ · Trứng · Chay · Giò · Tiền bánh đã ra; ba hàng Đặt ·
-  Đã ra · Còn thiếu; ô Trứng ghi từng dòng *N chín / N tái / N vàng* như Vận hành; số mẫu là đơn 25 dòng của chủ repo.
-- A2 — Đặt = Đã ra + Còn thiếu ở mọi ô; *Đã ra* minh hoạ chọn sao cho mỗi dòng suất hoặc ra hết hoặc chưa ra, và *Tiền bánh
-  đã ra* = tổng giá các dòng đã ra hết (ADR-125: suất ra dở không tính tiền).
-- A3 — `OrderSummary` giữ đủ 25 dòng đúng thứ tự khách đặt, không gộp dòng trùng, mỗi dòng có tên suất, lựa chọn, ×số lượng,
-  giá; **thu gọn mặc định**, mở bằng một nút; tổng 1.010.000đ luôn hiện kể cả khi thu gọn.
-- A4 — giữ nguyên các khối và năm trạng thái khác của T-369; trạng thái *đã đủ món* có Đã ra = Đặt, Còn thiếu 0, Tiền bánh
-  đã ra = 1.010.000đ.
-- A5 — không tràn ngang ở 360px và 430px (Claude chụp); `./scripts/gate.sh` xanh.
-
-Phạm vi (`work/scope/T-370.txt`): `docs/product/4-fe/thiet_ke/khach_hang/theo-doi-mon.html`, `work/backlog.md`. Thi công:
-Codex trong `../lean_wt/T-370`, nhánh `codex/T-370`, nền `ec8e12f`; phiếu và log `../lean_wt/_claude_logs/T-370/`.
-
-**Kết quả 2026-11-23** (thực hiện: Codex, duyệt: Claude; một vòng sửa). Lượt đầu bị ngắt trước báo cáo do phiên đăng nhập
-Codex hết hạn (401); `codex exec resume` viết báo cáo, diff đã đủ. `ServeProgress` thành bảng số bánh Thịt · Mộc nhĩ · Trứng ·
-Chay · Giò × Đặt · Đã ra · Còn thiếu; `OrderSummary` thành *Đơn đã đặt* 25 dòng thu gọn bằng nút `aria-expanded`. Vòng sửa
-(Claude): ảnh 360/430 cho thấy bảng bị cắt trong khung cuộn (chỉ thấy tới Mộc nhĩ / Trứng) dù trang không tràn — Codex chỉ
-đo trang; sửa: ô 13px, cột gọn, *Tiền bánh đã ra* thành dòng dưới bảng khi < 480px. Bằng chứng Claude tự lấy: A1 — hàng Đặt
-`113 0 12 chín 20 tái 4 vàng 0 26`; A2 — Đã ra = dòng 1–13 `57 0 6/10/2 0 13`, tiền 4.000 + 503.000 = 507.000đ, Còn thiếu
-`56 0 6/10/2 0 13`; A3 — 25 dòng trong mã đúng thứ tự và giá, tổng 1.010.000đ hiện khi thu gọn; A4 — *đã đủ*: 175/175 bánh,
-thiếu 0, 1.010.000đ; A5 — Playwright 360/430 × năm trạng thái: trang tràn 0 và `.table-scroll` tràn 0 (ảnh
-`../lean_wt/_claude_logs/T-370/anh/`). Gate ở clone chính sau `git apply`: Gate 3, 1b, 1c, 1f, 1g chạy riêng đều xanh; trong
-worktree 1f/1g đỏ ở `be/internal/khoanchi/` của nền, không thuộc việc này.
 
 <a id="t-369"></a>
 ### T-369 — Trang theo dõi món cho khách ngồi bàn
@@ -2269,9 +1374,9 @@ chỗ `QC-18` đổi sang `16.4.6`. A5: ba file, `./scripts/gate.sh` ở cây ch
 
 Chủ repo yêu cầu 2026-11-18 (nguyên văn ở bảng lời chốt đầu file, *Vế 2026-11-18*): đưa các bước dựng trang `favourite.html` từ database, backend tới FE, backlog riêng, dữ liệu theo database quán đang chạy, Codex làm và Claude kiểm. Mức L1: chỉ thêm tài liệu kế hoạch và một câu hỏi mở, không đổi code, hợp đồng hay dữ liệu.
 
-Acceptance: A1 — `work/backlog_done/backlog_YT.md` có bảy bước DB → BE → FE kèm mức, ai làm, đứng trên và chặn bởi; cách Claude đọc lời chủ repo ghi riêng, có nhãn *suy ra*. A2 — `CLAUDE.md` §2 có dòng owner cho sổ mới. A3 — `docs/product/99-unknowns.md` có U-119 đúng khuôn một gạch dưới `### Đang mở`, brief đọc ra. A4 — `./scripts/gate.sh` xanh.
+Acceptance: A1 — `work/backlog_YT.md` có bảy bước DB → BE → FE kèm mức, ai làm, đứng trên và chặn bởi; cách Claude đọc lời chủ repo ghi riêng, có nhãn *suy ra*. A2 — `CLAUDE.md` §2 có dòng owner cho sổ mới. A3 — `docs/product/99-unknowns.md` có U-119 đúng khuôn một gạch dưới `### Đang mở`, brief đọc ra. A4 — `./scripts/gate.sh` xanh.
 
-Phạm vi (`work/scope/T-348.txt`): `work/backlog_done/backlog_YT.md`, `CLAUDE.md`, `docs/product/99-unknowns.md`, `work/backlog.md`. Claude làm.
+Phạm vi (`work/scope/T-348.txt`): `work/backlog_YT.md`, `CLAUDE.md`, `docs/product/99-unknowns.md`, `work/backlog.md`. Claude làm.
 
 [↑ đầu file](#top)
 
@@ -5738,14 +4843,14 @@ câu nghiệp vụ nào. *Đánh số lại 2026-10-10:* bước 19 nay là củ
 [↑ đầu file](#top)
 
 <a id="p1-01"></a>
-### Mười hai bước của pha 1 — mô tả dài ở `work/backlog_done/backlog_SD.md`
+### Mười hai bước của pha 1 — mô tả dài ở `work/backlog_SD.md`
 
-**`P1-01`…`P1-12` không có mô tả ở file này.** Chúng nằm ở **`work/backlog_done/backlog_SD.md`** — sổ task
+**`P1-01`…`P1-12` không có mô tả ở file này.** Chúng nằm ở **`work/backlog_SD.md`** — sổ task
 riêng của pha 1, dựng 2026-09-04 (T-049, `docs/decisions.md` **ADR-034**). Neo `#p1-01` giữ lại ở
 đây vì dòng *Ready* của P1-01 trỏ qua nó; đọc entry thật ở file kia.
 
 **Chia việc giữa ba file, một câu:** file này giữ **trạng thái** (*Ready* · *In Progress* · *Done*
-— thứ `scripts/brief.sh` đọc và đẩy vào mọi phiên mới) · `work/backlog_done/backlog_SD.md` giữ **mô tả** (vì sao
+— thứ `scripts/brief.sh` đọc và đẩy vào mọi phiên mới) · `work/backlog_SD.md` giữ **mô tả** (vì sao
 có bước, hỏng thì mất gì, chạy mười bước thế nào) · `master_plan/SD_master_plan_banh_cuon_ba_thanh.md`
 §6 giữ **thứ tự · mức · đầu ra kiểm chứng được**. Ba chỗ, ba việc, không chỗ nào chép chỗ nào
 (`work/findings.md` **F-001**).
@@ -5756,14 +4861,14 @@ khỏi tầm nhìn của mọi phiên mới — `brief.sh` cắt *Ready* ở sá
 [↑ đầu file](#top)
 
 <a id="adm-53"></a>
-### Hai mươi chín việc của mảng admin — mô tả dài ở `work/backlog_done/backlog_AD.md`
+### Hai mươi chín việc của mảng admin — mô tả dài ở `work/backlog_AD.md`
 
-**`ADM-01`…`ADM-53` không có mô tả ở file này.** Chúng nằm ở **`work/backlog_done/backlog_AD.md`** — sổ task
+**`ADM-01`…`ADM-53` không có mô tả ở file này.** Chúng nằm ở **`work/backlog_AD.md`** — sổ task
 riêng của mảng admin, dựng 2026-09-04 (T-052, `docs/decisions.md` **ADR-036**). Neo `#adm-53` giữ
 ở đây vì dòng trạng thái của ADM-53 trỏ qua nó; đọc entry thật ở file kia.
 
-**Chia việc giữa bốn file, một câu:** file này giữ **trạng thái** · `work/backlog_done/backlog_AD.md` giữ **mô
-tả** (vì sao có việc, hỏng thì mất gì, chặn bởi câu hỏi nào) · `work/backlog_done/admin-questions.md` §3 giữ
+**Chia việc giữa bốn file, một câu:** file này giữ **trạng thái** · `work/backlog_AD.md` giữ **mô
+tả** (vì sao có việc, hỏng thì mất gì, chặn bởi câu hỏi nào) · `work/admin-questions.md` §3 giữ
 **câu hỏi cho chủ quán và chỗ chủ quán trả lời** · lời giải đi về **owner** ở `CLAUDE.md` §2, vào
 mục riêng có nhãn của mảng admin (**ADR-013**). Bốn chỗ, bốn việc, không chỗ nào chép chỗ nào
 (`work/findings.md` **F-001**).
@@ -5773,11 +4878,11 @@ Chủ quán trả lời `C36` trong lượt ADM-53, nên ADM-21 đi **loại 1 �
 ngày: lời ấy nay ở owner (`master_plan/shop-facts.md` **§8.8**). Những việc khác vẫn chờ câu trả
 lời của chủ quán, và một nhóm đã đủ luật từ trước — phần còn lại của chúng thuộc pha 2–4, không
 thuộc lane này. ⇒ **Việc mở lại lane này là một lượt HỎI CHỦ QUÁN, không phải một lượt viết.**
-**Ba loại và con số của chúng đọc ở mục *Cổng của cả lane* đầu `work/backlog_done/backlog_AD.md`** — đó là
+**Ba loại và con số của chúng đọc ở mục *Cổng của cả lane* đầu `work/backlog_AD.md`** — đó là
 owner, đừng đếm ở đây (`work/findings.md` **F-003**).
 
 **Từ 2026-09-20, lane này được chạy SONG SONG pha 2 ở nghĩa *thu luật*; từ 2026-09-29 phần đã đủ
-luật được dựng LƯỢC ĐỒ** (`P2A-XX`, `work/backlog_done/backlog_AD_DB.md`). Đọc đủ ở mục
+luật được dựng LƯỢC ĐỒ** (`P2A-XX`, `work/backlog_AD_DB.md`). Đọc đủ ở mục
 *[Thứ tự làm giữa lane admin và các pha](#thu-tu-lane)*.
 
 [↑ đầu file](#top)
@@ -5830,7 +4935,7 @@ bảng file/dòng phải sửa · mục *Acceptance* · mục *Verify* · giá v
 Chép là tạo bản thứ hai, và bản thứ hai luôn trôi — `work/findings.md` F-001.
 
 **Ngoại lệ thí điểm — lane pha 2** (`docs/decisions.md` **ADR-051**, 2026-09-25): entry ở
-`work/backlog_done/backlog_DB.md` là hồ sơ **duy nhất**, Nghiệm thu và Kiểm chứng nằm trong khối *Nhận việc* của
+`work/backlog_DB.md` là hồ sơ **duy nhất**, Nghiệm thu và Kiểm chứng nằm trong khối *Nhận việc* của
 nó, không có file prompt. Khuôn riêng ở cuối file ấy. Các lane khác giữ luật số một cho tới khi thí
 điểm được đánh giá.
 
@@ -6615,9 +5720,9 @@ Còn lại: worktree `../lean_wt/T-284` và nhánh `codex/T-284` chờ chủ rep
 
 Chủ repo trả lời 2026-11-03 trong phiên, nguyên văn: *"có thể dung deep seek, chat gpt plus hoặc claude sonet cần kiểm tra thực tế"* (`U-112`) và *"nhân viên báo cho chủ quán trước ngày. cần dc chủ quán duyệt, cắt lương."* (`U-116`), rồi chọn bảy vế trong hai lượt câu hỏi có sẵn phương án do Claude hỏi. Mức **L1**: ghi lời, không đổi code. Claude làm, chưa có người duyệt thứ hai.
 
-Acceptance ghi trước: A1 — lời nguyên văn và các vế đã chọn nằm ở `master_plan/shop-facts.md` §8.11, phần suy ra tách riêng (F-004). A2 — `U-116` chuyển sang *Đã có lời giải*, `U-112` hẹp lại còn ba ứng viên và chờ số đo. A3 — dòng `C30` ở §8.7 và `work/backlog_done/admin-questions.md` trỏ tới lời thay thế. A4 — tham chiếu còn ghi `U-116` là đang mở được sửa, trừ dòng có ngày là lịch sử. A5 — `./scripts/gate.sh` không thêm cổng đỏ mới.
+Acceptance ghi trước: A1 — lời nguyên văn và các vế đã chọn nằm ở `master_plan/shop-facts.md` §8.11, phần suy ra tách riêng (F-004). A2 — `U-116` chuyển sang *Đã có lời giải*, `U-112` hẹp lại còn ba ứng viên và chờ số đo. A3 — dòng `C30` ở §8.7 và `work/admin-questions.md` trỏ tới lời thay thế. A4 — tham chiếu còn ghi `U-116` là đang mở được sửa, trừ dòng có ngày là lịch sử. A5 — `./scripts/gate.sh` không thêm cổng đỏ mới.
 
-Đã làm: §8.11 điểm 5 thêm ba ứng viên, điểm 7 mới cho báo nghỉ; dòng `C30` §8.7; `C30` ở `work/backlog_done/admin-questions.md`; `docs/product/99-unknowns.md`; dòng *Báo nghỉ* §2 của kế hoạch CHAT; đầu sổ CHAT; dòng `CHAT-34` ở đây. Giữ nguyên vì có ngày: ADR-137 *Status*, dòng Done `CHAT-01`, các dòng *Chờ U-116* trong entry 30…32 (đầu sổ ghi chúng là lịch sử). *Lời đổi luật cũ:* `C30` là lời chủ quán 2026-09-25 rằng nghỉ đột xuất không trừ tiền; chủ repo chọn *"Cũng cắt như báo trước"* sau khi Claude đọc lại lời cũ trong câu hỏi. Chưa có xác nhận từ chủ quán. Còn lại: thiết kế báo nghỉ (vế chặn tick chạm chấm công) là bước Claude, trước `CHAT-30`.
+Đã làm: §8.11 điểm 5 thêm ba ứng viên, điểm 7 mới cho báo nghỉ; dòng `C30` §8.7; `C30` ở `work/admin-questions.md`; `docs/product/99-unknowns.md`; dòng *Báo nghỉ* §2 của kế hoạch CHAT; đầu sổ CHAT; dòng `CHAT-34` ở đây. Giữ nguyên vì có ngày: ADR-137 *Status*, dòng Done `CHAT-01`, các dòng *Chờ U-116* trong entry 30…32 (đầu sổ ghi chúng là lịch sử). *Lời đổi luật cũ:* `C30` là lời chủ quán 2026-09-25 rằng nghỉ đột xuất không trừ tiền; chủ repo chọn *"Cũng cắt như báo trước"* sau khi Claude đọc lại lời cũ trong câu hỏi. Chưa có xác nhận từ chủ quán. Còn lại: thiết kế báo nghỉ (vế chặn tick chạm chấm công) là bước Claude, trước `CHAT-30`.
 
 [↑ đầu file](#top)
 
