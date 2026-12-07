@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.87.0
+  version: 0.92.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -615,6 +615,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SaleDaySummary'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-period-summary:
+    get:
+      operationId: getOwnerPeriodSummary
+      tags: [tongket]
+      summary: Chủ quán đọc tổng kết kỳ hiện tại và kỳ trước tới cùng số ngày.
+      description: >-
+        Lớp chu_quan; không phiên trả 401 unauthenticated, người khác kể cả POS trả 403 owner_only.
+        Thiếu hoặc sai period trả 400 invalid_request, field period trước quyền và database.
+        Hôm nay lấy từ đồng hồ giao dịch, quy ngày bằng múi giờ quán. Không nhận ngày lịch sử.
+        day là hôm nay, week từ thứ Hai, month từ mùng 1 tới hôm nay, gồm cả hai đầu.
+        Kỳ trước là hôm qua, thứ Hai tuần trước hoặc mùng 1 tháng trước tới cùng số ngày;
+        kỳ tháng trước cắt ở cuối tháng trước. days là số ngày của kỳ hiện tại.
+        Cả hai kỳ dùng cùng phép tổng kết một ngày: bill theo ngày bill, hoàn có bill_id theo ngày hoàn.
+        order_count đếm bill; một phiên bàn là một bill. by_channel luôn đủ bốn nhóm theo thứ tự
+        table_session, delivery, pickup, phone_preorder; bill phiên bàn gộp qr_table và staff_pos,
+        bill đơn lẻ lấy sales_order.channel_code. Hoàn trừ vào nhóm của bill gốc dù bill ngoài kỳ.
+        Món bán chạy giữ cách đếm và sắp xếp của tổng kết một ngày trên khoảng ngày bill.
+        Kỳ rỗng trả tiền và order_count bằng 0, món bán chạy là [], các nhóm kênh vẫn đủ với tiền 0.
+        unreconciled_dates là ngày trong kỳ hiện tại có trạng thái két khác reconciled, gồm cả chưa có dấu
+        và reopened; xếp tăng dần, không có trả []. Dùng phép đọc trạng thái sẵn có của ket từng ngày.
+        supply ở cấp trên trả các thứ chưa ngừng dùng, theo supply_item_id tăng dần; rỗng là [].
+        Tổng mua và dùng lấy trong kỳ hiện tại; số còn, cờ nhắc, ước tính và số ngày muốn đủ dùng nguyên phép đọc nguyenlieu.
+        Lượng mua và tiền dự kiến là gợi ý, chủ quán quyết; tính lúc đọc, không cất, không tự đặt hàng hay tắt món.
+        proposals là các đề xuất R1 đến R6 cho kỳ hiện tại, theo thứ tự mã; mỗi luật nhiều nhất một mục,
+        không luật nào bật trả []. Câu chữ do FE ghép; không mang người; gợi ý, chủ quán quyết.
+        Hai kỳ, tổng nguyên liệu theo kỳ và số người làm từng ngày đọc cùng giao dịch; trạng thái két và sổ nguyên liệu đọc riêng sau đó,
+        không là ảnh nguyên tử xuyên nguồn.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            $ref: '#/components/schemas/SummaryPeriodCode'
+      responses:
+        '200':
+          description: Hai kỳ, các ngày chưa đối soát, gợi ý mua nguyên liệu và đề xuất; kỳ chưa có dữ liệu vẫn trả 200.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodSummary'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -6202,6 +6248,285 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomerOrder'
+    SummaryPeriodCode:
+      type: string
+      enum: [day, week, month]
+    SummaryPeriod:
+      type: object
+      additionalProperties: false
+      required: [code, from, to, previous_from, previous_to, days]
+      properties:
+        code:
+          $ref: '#/components/schemas/SummaryPeriodCode'
+        from:
+          $ref: '#/components/schemas/SaleDate'
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        previous_from:
+          $ref: '#/components/schemas/SaleDate'
+        previous_to:
+          $ref: '#/components/schemas/SaleDate'
+        days:
+          type: integer
+          minimum: 1
+          maximum: 31
+    PeriodRevenue:
+      type: object
+      additionalProperties: false
+      required: [table_session_vnd, standalone_vnd, refunds_vnd, total_vnd]
+      properties:
+        table_session_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+        standalone_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+        refunds_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+        total_vnd:
+          type: integer
+          format: int64
+          description: Đồng; table_session_vnd + standalone_vnd - refunds_vnd, có thể âm.
+    ChannelRevenue:
+      type: object
+      additionalProperties: false
+      required: [group_code, total_vnd]
+      properties:
+        group_code:
+          type: string
+          enum: [table_session, delivery, pickup, phone_preorder]
+        total_vnd:
+          type: integer
+          format: int64
+          description: Tiền bill trừ hoàn của bill thuộc nhóm, có thể âm.
+    PeriodSummaryStaff:
+      type: object
+      additionalProperties: false
+      required: [person_id, display_name, worked, work_days, counter_orders, deliveries, cancellations, refunds]
+      properties:
+        person_id:
+          type: integer
+          format: int64
+        display_name:
+          type: string
+        worked:
+          type: boolean
+          description: work_days > 0.
+        work_days:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Số dòng attendance_day chưa huỷ trong khoảng ngày bán, gồm cả hai đầu.
+        counter_orders:
+          type: integer
+          format: int64
+          minimum: 0
+        deliveries:
+          type: integer
+          format: int64
+          minimum: 0
+        cancellations:
+          type: integer
+          format: int64
+          minimum: 0
+        refunds:
+          type: integer
+          format: int64
+          minimum: 0
+    PeriodSummaryNumbers:
+      type: object
+      additionalProperties: false
+      required: [revenue, order_count, by_channel, best_sellers, staff, people, work_days, revenue_per_work_day_vnd, orders_per_person]
+      properties:
+        revenue:
+          $ref: '#/components/schemas/PeriodRevenue'
+        order_count:
+          type: integer
+          format: int64
+          minimum: 0
+        by_channel:
+          type: array
+          minItems: 4
+          maxItems: 4
+          description: Đúng thứ tự table_session, delivery, pickup, phone_preorder; mỗi nhóm xuất hiện một lần.
+          items:
+            $ref: '#/components/schemas/ChannelRevenue'
+        best_sellers:
+          $ref: '#/components/schemas/SummaryBestSellers'
+        staff:
+          type: array
+          description: Xếp theo person_id tăng dần; không điểm, không hạng; rỗng là [].
+          items:
+            $ref: '#/components/schemas/PeriodSummaryStaff'
+        people:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Số người có work_days > 0 trong kỳ.
+        work_days:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Tổng work_days của mọi người trong kỳ.
+        revenue_per_work_day_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: total_vnd chia work_days, làm tròn xuống tới đồng, có thể âm; work_days = 0 trả null.
+        orders_per_person:
+          type: [string, 'null']
+          pattern: '^[0-9]+\.[0-9]$'
+          description: order_count chia people, làm tròn xuống một chữ số thập phân, luôn đúng một chữ số sau dấu chấm; people = 0 trả null.
+    PeriodSupplyItem:
+      type: object
+      additionalProperties: false
+      required: [supply_item_id, name, purchase_unit, purchased_in_period, used_in_period, balance, check_reminder, usage_estimate, target_days, target_days_is_default, suggested_quantity, unit_price_vnd, estimated_cost_vnd]
+      description: Gợi ý, chủ quán quyết; tính lúc đọc, không cất (ADR-149 điểm 6–8). Không tự đặt hàng hay tắt món.
+      properties:
+        supply_item_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        purchase_unit:
+          type: [string, 'null']
+        purchased_in_period:
+          $ref: '#/components/schemas/Measure'
+          description: Tổng mua vào trong khoảng kỳ hiện tại gồm cả hai đầu; không có trả "0".
+        used_in_period:
+          $ref: '#/components/schemas/Measure'
+          description: Tổng đã dùng trong khoảng kỳ hiện tại gồm cả hai đầu; không có trả "0".
+        balance:
+          $ref: '#/components/schemas/Measure'
+          description: Số còn mọi ngày, lấy nguyên từ nguyenlieu, có thể âm.
+        check_reminder:
+          type: boolean
+          description: Cờ nhắc kiểm tra lấy nguyên từ nguyenlieu, độc lập với gợi ý mua.
+        usage_estimate:
+          $ref: '#/components/schemas/SupplyUsageEstimate'
+        target_days:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Lấy nguyên số ngày đã áp mặc định từ nguyenlieu; mặc định theo SupplyItem.target_days.
+        target_days_is_default:
+          type: boolean
+          description: Lấy nguyên cờ từ nguyenlieu; đặt riêng bằng số mặc định vẫn là false.
+        suggested_quantity:
+          type: [string, 'null']
+          pattern: '^(0|[1-9][0-9]*)(\.[1-9])?$'
+          description: >-
+            max(0, used_in_window / usage_days × target_days - max(balance, 0)), tính bằng số hữu tỉ,
+            làm tròn lên một chữ số thập phân, không đuôi 0 thừa; đã đủ trả "0".
+            usage_days = 0 hoặc mức dùng = 0 trả null.
+        unit_price_vnd:
+          type: [integer, 'null']
+          format: int64
+          minimum: 0
+          description: >-
+            Ngày D muộn nhất có con số purchased > 0 và khoản chi chưa xoá của khoản con nối thứ ấy,
+            received_date = D (không giới hạn trong kỳ). Tổng amount_vnd các khoản ấy chia con số mua vào,
+            làm tròn nửa lên tới đồng bằng numeric; không có ngày phù hợp trả null.
+        estimated_cost_vnd:
+          type: [integer, 'null']
+          format: int64
+          minimum: 0
+          description: Đơn giá nhân lượng gợi ý đã làm tròn, làm tròn nửa lên tới đồng; thiếu đơn giá hoặc lượng gợi ý trả null.
+    PeriodProposal:
+      type: object
+      additionalProperties: false
+      required: [rule_code, params]
+      description: >-
+        Câu chữ do FE ghép từ rule_code và params; không mang người (tên hay id);
+        gợi ý, chủ quán quyết. Tính lúc đọc trên kỳ hiện tại, không cất.
+        R1 tổng kỳ trước > 0 và giảm ít nhất 10%; R2 nhóm kỳ trước > 0 và giảm ít nhất 20%.
+        R3 days_left có giá trị và nhỏ hơn target_days, so bằng số hữu tỉ.
+        R4 ngày có số tối thiểu và số khai gần nhất nhỏ hơn minimum_workers; chưa khai không bật.
+        Khai gần nhất theo created_at muộn nhất, trùng thì id lớn hơn.
+        R5 ngày không có daily_minimum, gồm cả hôm nay.
+        R6 ngày chưa đối soát trước hôm nay (period.to).
+      properties:
+        rule_code:
+          type: string
+          enum: [R1, R2, R3, R4, R5, R6]
+        params:
+          type: object
+          additionalProperties: false
+          required: [group_codes, supply_item_ids, dates]
+          description: Luôn đủ ba mảng; mảng không dùng là []; không lặp số tiền của current/previous.
+          properties:
+            group_codes:
+              type: array
+              description: Các nhóm bật R2, giữ thứ tự của by_channel; luật khác trả [].
+              items:
+                type: string
+                enum: [table_session, delivery, pickup, phone_preorder]
+            supply_item_ids:
+              type: array
+              description: Các thứ bật R3, giữ thứ tự của supply; luật khác trả [].
+              items:
+                type: integer
+                format: int64
+            dates:
+              type: array
+              description: Các ngày bật R4, R5 hoặc R6, tăng dần; luật khác trả [].
+              items:
+                $ref: '#/components/schemas/SaleDate'
+    OwnerPeriodSummary:
+      type: object
+      additionalProperties: false
+      required: [period, current, previous, unreconciled_dates, supply, proposals, staffing_days]
+      properties:
+        period:
+          $ref: '#/components/schemas/SummaryPeriod'
+        current:
+          $ref: '#/components/schemas/PeriodSummaryNumbers'
+        previous:
+          $ref: '#/components/schemas/PeriodSummaryNumbers'
+        proposals:
+          type: array
+          maxItems: 6
+          description: Theo thứ tự R1 đến R6, mỗi luật nhiều nhất một mục; không luật nào bật là []. Gợi ý, chủ quán quyết.
+          items:
+            $ref: '#/components/schemas/PeriodProposal'
+        supply:
+          type: array
+          description: Các thứ chưa ngừng dùng, xếp theo supply_item_id tăng dần; rỗng là []. Gợi ý, chủ quán quyết; tính lúc đọc, không cất.
+          items:
+            $ref: '#/components/schemas/PeriodSupplyItem'
+        staffing_days:
+          type: array
+          maxItems: 31
+          description: >-
+            Mỗi ngày bán của kỳ này from đến to một dòng, tăng dần, đúng period.days dòng. Cùng nguồn với R4 và R5
+            (số tối thiểu của ngày, số khai gần nhất), là căn cứ để bày cạnh đề xuất; chỉ đọc, không tính thêm.
+          items:
+            $ref: '#/components/schemas/PeriodStaffingDay'
+        unreconciled_dates:
+          type: array
+          maxItems: 31
+          uniqueItems: true
+          description: Ngày chưa đối soát trong kỳ hiện tại, tăng dần; rỗng là [].
+          items:
+            $ref: '#/components/schemas/SaleDate'
+    PeriodStaffingDay:
+      type: object
+      additionalProperties: false
+      required: [sale_date, minimum_workers, declared_workers]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        minimum_workers:
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+          maximum: 2147483647
+          description: Số người tối thiểu đặt cho ngày ấy; null là chưa đặt, không phải 0.
+        declared_workers:
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+          maximum: 2147483647
+          description: >-
+            Số người POS khai gần nhất của ngày (created_at muộn nhất, trùng thì id lớn hơn); null là chưa khai,
+            không phải 0.
     SaleDaySummary:
       type: object
       additionalProperties: false

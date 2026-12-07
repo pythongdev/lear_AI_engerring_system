@@ -65,7 +65,8 @@ func TestI014_TongKetKetQuaKhongDoiT347(t *testing.T) {
 				if err := tx.QueryRow(ctx, docTruocT347, d).Scan(&rawCu); err != nil {
 					t.Fatalf("trước T-347, ngày %s: %v", d, err)
 				}
-				if err := tx.QueryRow(ctx, string(moi), d).Scan(&rawMoi); err != nil {
+				// TQ-04 (ADR-149 điểm 3): truy vấn nhận khoảng; một ngày là from = to.
+				if err := tx.QueryRow(ctx, string(moi), d, d).Scan(&rawMoi); err != nil {
 					t.Fatalf("hiện hành, ngày %s: %v", d, err)
 				}
 				var cu, sau map[string]any
@@ -74,6 +75,13 @@ func TestI014_TongKetKetQuaKhongDoiT347(t *testing.T) {
 				}
 				if err := json.Unmarshal(rawMoi, &sau); err != nil {
 					t.Fatal(err)
+				}
+				// Hai trường TQ-04 thêm chỉ cửa theo kỳ đọc; cửa một ngày bỏ qua khi unmarshal vào Summary.
+				delete(sau, "order_count")
+				delete(sau, "by_channel")
+				// TQ-06: cửa một ngày bỏ work_days khi unmarshal vào Staff cũ.
+				for _, nguoi := range sau["staff"].([]any) {
+					delete(nguoi.(map[string]any), "work_days")
 				}
 				if !reflect.DeepEqual(cu, sau) {
 					t.Fatalf("ngày %s: tổng kết đổi kết quả sau khi viết lại\n--- trước T-347\n%s\n--- hiện hành\n%s", d, rawCu, rawMoi)

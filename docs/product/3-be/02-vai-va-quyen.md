@@ -64,6 +64,11 @@ nó thêm, **cùng lượt**: một dòng ở bảng này kèm nguồn, một h�
 
 **Cửa đọc tổng kết (P3A-10, 2026-10-19):** `GET /sale-days/{sale_date}/summary` thuộc lớp `chu_quan`; không phiên trả unauthenticated, người khác kể cả đang đứng quầy trả owner_only (phiếu Claude, ADR-120).
 
+**Cửa đọc tổng kết theo kỳ (TQ-04, 2026-12-01, phiếu Claude):** `GET /owner-period-summary`
+thuộc lớp `chu_quan` theo ADR-149 điểm 1; `authz.Read` với `authz.NeedOwner` kiểm trước khi đọc.
+Không phiên trả unauthenticated; người khác, kể cả đang đứng quầy, trả owner_only.
+Thiếu hoặc sai `period` trả invalid_request, field period trước quyền và database.
+
 **Cửa đọc tổng quan (P3A-09, 2026-10-15):** `GET /owner-overview` thuộc lớp
 `chu_quan`, theo `master_plan/shop-facts.md` §8.6 và phiếu P3A-09.
 `authz.Read` kiểm trước khi đọc các nguồn; POS không phải chủ quán bị `owner_only`,

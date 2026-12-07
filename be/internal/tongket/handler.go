@@ -10,9 +10,25 @@ import (
 func Routes(r *gin.Engine, svc *Service) {
 	h := handler{svc: svc}
 	r.GET("/sale-days/:sale_date/summary", h.doc)
+	r.GET("/owner-period-summary", h.docKy)
 }
 
 type handler struct{ svc *Service }
+
+func (h handler) docKy(c *gin.Context) {
+	period := c.Query("period")
+	if err := kiemPeriod(period); err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	id, _ := middleware.Nguoi(c)
+	out, err := h.svc.DocKy(c.Request.Context(), id, period)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, 200, out)
+}
 
 func (h handler) doc(c *gin.Context) {
 	ngay := c.Param("sale_date")

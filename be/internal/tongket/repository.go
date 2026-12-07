@@ -4,17 +4,111 @@ import (
 	"banhcuon/be/internal/tongket/internal/sqlcgen"
 	"context"
 	"encoding/json"
+	"fmt"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
+	"math/big"
+	"time"
 )
 
 type repository struct{ q *sqlcgen.Queries }
 
 func newRepository(tx pgx.Tx) repository { return repository{q: sqlcgen.New(tx)} }
 func (r repository) doc(ctx context.Context, ngay string) (out Summary, err error) {
-	raw, err := r.q.DocTongKet(ctx, ngay)
+	// Cửa một ngày giữ nguyên hình Summary, cùng phép đọc khoảng với hai đầu bằng nhau.
+	raw, err := r.q.DocTongKet(ctx, sqlcgen.DocTongKetParams{Column1: ngay, Column2: ngay})
 	if err != nil {
 		return out, err
 	}
 	err = json.Unmarshal(raw, &out)
 	return out, err
+}
+
+func (r repository) docKhoang(ctx context.Context, from, to string) (out KySo, err error) {
+	raw, err := r.q.DocTongKet(ctx, sqlcgen.DocTongKetParams{Column1: from, Column2: to})
+	if err != nil {
+		return out, err
+	}
+	if err = json.Unmarshal(raw, &out); err != nil {
+		return out, err
+	}
+	for _, nguoi := range out.Staff {
+		if nguoi.WorkDays > 0 {
+			out.People++
+		}
+		out.WorkDays += nguoi.WorkDays
+	}
+	if out.WorkDays > 0 {
+		vnd := out.Revenue.TotalVnd / out.WorkDays
+		// Go chia số nguyên về 0; doanh thu âm có dư phải giảm 1 để làm tròn xuống.
+		if out.Revenue.TotalVnd%out.WorkDays < 0 {
+			vnd--
+		}
+		out.RevenuePerWorkDayVnd = &vnd
+	}
+	if out.People > 0 {
+		// Nhân phần dư bằng big.Int để không tràn int64, không qua số thực.
+		phanLe := big.NewInt(out.OrderCount % out.People)
+		phanLe.Mul(phanLe, big.NewInt(10))
+		phanLe.Quo(phanLe, big.NewInt(out.People))
+		soDon := fmt.Sprintf("%d.%s", out.OrderCount/out.People, phanLe.String())
+		out.OrdersPerPerson = &soDon
+	}
+	return out, nil
+}
+
+func (r repository) ngay(ctx context.Context, moc time.Time) (string, error) {
+	return r.q.NgayTongKet(ctx, pgtype.Timestamptz{Time: moc, Valid: true})
+}
+
+func (r repository) docNgayNguoiLam(ctx context.Context, from, to string) ([]NgayNguoiLam, error) {
+	rows, err := r.q.DocNgayNguoiLam(ctx, sqlcgen.DocNgayNguoiLamParams{Column1: from, Column2: to})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]NgayNguoiLam, 0, len(rows))
+	for _, row := range rows {
+		ngay := NgayNguoiLam{SaleDate: row.SaleDate}
+		if row.MinimumWorkers.Valid {
+			ngay.MinimumWorkers = &row.MinimumWorkers.Int32
+		}
+		if row.DeclaredWorkers.Valid {
+			ngay.DeclaredWorkers = &row.DeclaredWorkers.Int32
+		}
+		out = append(out, ngay)
+	}
+	return out, nil
+}
+
+type SoNguyenLieuKy struct {
+	SupplyItemID int64
+	Name         string
+	Purchased    string
+	Used         string
+	TargetDays   *int32
+	UnitPriceVnd *int64
+}
+
+func (r repository) docSoNguyenLieuKy(ctx context.Context, from, to string) ([]SoNguyenLieuKy, error) {
+	rows, err := r.q.DocSoNguyenLieuKy(ctx, sqlcgen.DocSoNguyenLieuKyParams{Column1: from, Column2: to})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]SoNguyenLieuKy, 0, len(rows))
+	for _, row := range rows {
+		so := SoNguyenLieuKy{SupplyItemID: row.SupplyItemID, Name: row.Name, Purchased: row.Purchased, Used: row.Used}
+		if row.TargetDays.Valid {
+			days := row.TargetDays.Int32
+			so.TargetDays = &days
+		}
+		price, err := row.UnitPriceVnd.Int64Value()
+		if err != nil {
+			return nil, err
+		}
+		if price.Valid {
+			so.UnitPriceVnd = &price.Int64
+		}
+		out = append(out, so)
+	}
+	return out, nil
 }

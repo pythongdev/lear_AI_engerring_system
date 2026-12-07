@@ -9163,6 +9163,20 @@ vài ngày cuối tháng 3, 5, 7…; FE hiện đúng `previous_from`–`previou
 
 **Applies to:** `TQ-01`…`TQ-14` · ADR-089 · ADR-120 · ADR-147 · I-014 · I-018 · I-025 · `master_plan/shop-facts.md` §8.6.
 
+**Sửa đổi 2026-12-03** (Claude Code, `TQ-08`; thiết kế, không phải lời chủ quán): làm rõ điểm 9. Phản hồi thêm `proposals` ở cấp
+trên, tính trên kỳ này `[from, to]`. `params` luôn đủ ba mảng `group_codes`, `supply_item_ids`, `dates` (rỗng khi luật không
+dùng); số tiền không lặp vào `params` vì FE đã có ở `current`/`previous`. Ngưỡng so bằng số nguyên: R1 bật khi
+`(trước − nay) × 10 ≥ trước`, R2 khi `(trước − nay) × 5 ≥ trước`, đúng 10% / 20% là bật. R3 so `days_left` bằng số hữu tỉ, thiếu
+`days_left` thì không bật. R4: *khai gần nhất* = dòng `workers_present_declaration` của ngày có `created_at` muộn nhất, trùng thì
+`id` lớn hơn; ngày có số tối thiểu mà **chưa ai khai** thì R4 không bật — máy không đoán là thiếu người. R5 gồm cả hôm nay như
+chữ của điểm 9.
+
+**Sửa đổi 2026-12-04** (Claude Code, `TQ-14`; chủ repo chọn *"Thêm bảng từng ngày"* khi nghiệm thu `TQ-13`, hình mảng là thiết kế
+của Claude): phản hồi thêm `staffing_days` ở cấp trên — mỗi ngày bán của kỳ này `[from, to]` một dòng, tăng dần, đúng `days`
+dòng: `{sale_date, minimum_workers, declared_workers}`. Nguồn là **chính** truy vấn R4 · R5 đọc (số tối thiểu của
+`daily_minimum`, khai gần nhất như sửa đổi trên), nên bảng FE bày và luật không thể lệch nhau. Không đặt / chưa khai ⇒ `null`,
+không phải 0. Không thêm phép tính nào; chỉ đọc. FE bày bảng trong khối `ky-nguoi-lam` làm căn cứ của R4 · R5.
+
 ## ADR-150 — Trang Nhân viên: giờ đến là mốc tuỳ chọn trên ô công, ngày bắt đầu là một cột của người, đánh giá và ghi chú là hai bảng riêng chỉ chủ quán đọc, sáu nhóm cửa mới đều lớp chủ quán
 
 **Status:** **Đã chốt** 2026-12-03 — Claude Code thiết kế ở `NV-01` (mức **L3**, lane `work/backlog_NV.md`); chủ repo duyệt

@@ -1,4 +1,4 @@
-// Package tongket chỉ đọc tổng kết một ngày bán (P3A-10, ADR-120).
+// Package tongket chỉ đọc tổng kết ngày bán và khoảng ngày bán (ADR-120, ADR-149).
 package tongket
 
 import (

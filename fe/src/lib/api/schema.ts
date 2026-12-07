@@ -276,6 +276,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-period-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc tổng kết kỳ hiện tại và kỳ trước tới cùng số ngày.
+         * @description Lớp chu_quan; không phiên trả 401 unauthenticated, người khác kể cả POS trả 403 owner_only. Thiếu hoặc sai period trả 400 invalid_request, field period trước quyền và database. Hôm nay lấy từ đồng hồ giao dịch, quy ngày bằng múi giờ quán. Không nhận ngày lịch sử. day là hôm nay, week từ thứ Hai, month từ mùng 1 tới hôm nay, gồm cả hai đầu. Kỳ trước là hôm qua, thứ Hai tuần trước hoặc mùng 1 tháng trước tới cùng số ngày; kỳ tháng trước cắt ở cuối tháng trước. days là số ngày của kỳ hiện tại. Cả hai kỳ dùng cùng phép tổng kết một ngày: bill theo ngày bill, hoàn có bill_id theo ngày hoàn. order_count đếm bill; một phiên bàn là một bill. by_channel luôn đủ bốn nhóm theo thứ tự table_session, delivery, pickup, phone_preorder; bill phiên bàn gộp qr_table và staff_pos, bill đơn lẻ lấy sales_order.channel_code. Hoàn trừ vào nhóm của bill gốc dù bill ngoài kỳ. Món bán chạy giữ cách đếm và sắp xếp của tổng kết một ngày trên khoảng ngày bill. Kỳ rỗng trả tiền và order_count bằng 0, món bán chạy là [], các nhóm kênh vẫn đủ với tiền 0. unreconciled_dates là ngày trong kỳ hiện tại có trạng thái két khác reconciled, gồm cả chưa có dấu và reopened; xếp tăng dần, không có trả []. Dùng phép đọc trạng thái sẵn có của ket từng ngày. supply ở cấp trên trả các thứ chưa ngừng dùng, theo supply_item_id tăng dần; rỗng là []. Tổng mua và dùng lấy trong kỳ hiện tại; số còn, cờ nhắc, ước tính và số ngày muốn đủ dùng nguyên phép đọc nguyenlieu. Lượng mua và tiền dự kiến là gợi ý, chủ quán quyết; tính lúc đọc, không cất, không tự đặt hàng hay tắt món. proposals là các đề xuất R1 đến R6 cho kỳ hiện tại, theo thứ tự mã; mỗi luật nhiều nhất một mục, không luật nào bật trả []. Câu chữ do FE ghép; không mang người; gợi ý, chủ quán quyết. Hai kỳ, tổng nguyên liệu theo kỳ và số người làm từng ngày đọc cùng giao dịch; trạng thái két và sổ nguyên liệu đọc riêng sau đó, không là ảnh nguyên tử xuyên nguồn.
+         */
+        get: operations["getOwnerPeriodSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/daily-minimums/{sale_date}": {
         parameters: {
             query?: never;
@@ -3229,6 +3249,157 @@ export interface components {
         OnlineOrderLookupResponse: {
             orders: components["schemas"]["CustomerOrder"][];
         };
+        /** @enum {string} */
+        SummaryPeriodCode: "day" | "week" | "month";
+        SummaryPeriod: {
+            code: components["schemas"]["SummaryPeriodCode"];
+            from: components["schemas"]["SaleDate"];
+            to: components["schemas"]["SaleDate"];
+            previous_from: components["schemas"]["SaleDate"];
+            previous_to: components["schemas"]["SaleDate"];
+            days: number;
+        };
+        PeriodRevenue: {
+            table_session_vnd: components["schemas"]["MoneyVnd"];
+            standalone_vnd: components["schemas"]["MoneyVnd"];
+            refunds_vnd: components["schemas"]["MoneyVnd"];
+            /**
+             * Format: int64
+             * @description Đồng; table_session_vnd + standalone_vnd - refunds_vnd, có thể âm.
+             */
+            total_vnd: number;
+        };
+        ChannelRevenue: {
+            /** @enum {string} */
+            group_code: "table_session" | "delivery" | "pickup" | "phone_preorder";
+            /**
+             * Format: int64
+             * @description Tiền bill trừ hoàn của bill thuộc nhóm, có thể âm.
+             */
+            total_vnd: number;
+        };
+        PeriodSummaryStaff: {
+            /** Format: int64 */
+            person_id: number;
+            display_name: string;
+            /** @description work_days > 0. */
+            worked: boolean;
+            /**
+             * Format: int64
+             * @description Số dòng attendance_day chưa huỷ trong khoảng ngày bán, gồm cả hai đầu.
+             */
+            work_days: number;
+            /** Format: int64 */
+            counter_orders: number;
+            /** Format: int64 */
+            deliveries: number;
+            /** Format: int64 */
+            cancellations: number;
+            /** Format: int64 */
+            refunds: number;
+        };
+        PeriodSummaryNumbers: {
+            revenue: components["schemas"]["PeriodRevenue"];
+            /** Format: int64 */
+            order_count: number;
+            /** @description Đúng thứ tự table_session, delivery, pickup, phone_preorder; mỗi nhóm xuất hiện một lần. */
+            by_channel: components["schemas"]["ChannelRevenue"][];
+            best_sellers: components["schemas"]["SummaryBestSellers"];
+            /** @description Xếp theo person_id tăng dần; không điểm, không hạng; rỗng là []. */
+            staff: components["schemas"]["PeriodSummaryStaff"][];
+            /**
+             * Format: int64
+             * @description Số người có work_days > 0 trong kỳ.
+             */
+            people: number;
+            /**
+             * Format: int64
+             * @description Tổng work_days của mọi người trong kỳ.
+             */
+            work_days: number;
+            /**
+             * Format: int64
+             * @description total_vnd chia work_days, làm tròn xuống tới đồng, có thể âm; work_days = 0 trả null.
+             */
+            revenue_per_work_day_vnd: number | null;
+            /** @description order_count chia people, làm tròn xuống một chữ số thập phân, luôn đúng một chữ số sau dấu chấm; people = 0 trả null. */
+            orders_per_person: string | null;
+        };
+        /** @description Gợi ý, chủ quán quyết; tính lúc đọc, không cất (ADR-149 điểm 6–8). Không tự đặt hàng hay tắt món. */
+        PeriodSupplyItem: {
+            /** Format: int64 */
+            supply_item_id: number;
+            name: string;
+            purchase_unit: string | null;
+            /** @description Tổng mua vào trong khoảng kỳ hiện tại gồm cả hai đầu; không có trả "0". */
+            purchased_in_period: components["schemas"]["Measure"];
+            /** @description Tổng đã dùng trong khoảng kỳ hiện tại gồm cả hai đầu; không có trả "0". */
+            used_in_period: components["schemas"]["Measure"];
+            /** @description Số còn mọi ngày, lấy nguyên từ nguyenlieu, có thể âm. */
+            balance: components["schemas"]["Measure"];
+            /** @description Cờ nhắc kiểm tra lấy nguyên từ nguyenlieu, độc lập với gợi ý mua. */
+            check_reminder: boolean;
+            usage_estimate: components["schemas"]["SupplyUsageEstimate"];
+            /**
+             * Format: int32
+             * @description Lấy nguyên số ngày đã áp mặc định từ nguyenlieu; mặc định theo SupplyItem.target_days.
+             */
+            target_days: number;
+            /** @description Lấy nguyên cờ từ nguyenlieu; đặt riêng bằng số mặc định vẫn là false. */
+            target_days_is_default: boolean;
+            /** @description max(0, used_in_window / usage_days × target_days - max(balance, 0)), tính bằng số hữu tỉ, làm tròn lên một chữ số thập phân, không đuôi 0 thừa; đã đủ trả "0". usage_days = 0 hoặc mức dùng = 0 trả null. */
+            suggested_quantity: string | null;
+            /**
+             * Format: int64
+             * @description Ngày D muộn nhất có con số purchased > 0 và khoản chi chưa xoá của khoản con nối thứ ấy, received_date = D (không giới hạn trong kỳ). Tổng amount_vnd các khoản ấy chia con số mua vào, làm tròn nửa lên tới đồng bằng numeric; không có ngày phù hợp trả null.
+             */
+            unit_price_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Đơn giá nhân lượng gợi ý đã làm tròn, làm tròn nửa lên tới đồng; thiếu đơn giá hoặc lượng gợi ý trả null.
+             */
+            estimated_cost_vnd: number | null;
+        };
+        /** @description Câu chữ do FE ghép từ rule_code và params; không mang người (tên hay id); gợi ý, chủ quán quyết. Tính lúc đọc trên kỳ hiện tại, không cất. R1 tổng kỳ trước > 0 và giảm ít nhất 10%; R2 nhóm kỳ trước > 0 và giảm ít nhất 20%. R3 days_left có giá trị và nhỏ hơn target_days, so bằng số hữu tỉ. R4 ngày có số tối thiểu và số khai gần nhất nhỏ hơn minimum_workers; chưa khai không bật. Khai gần nhất theo created_at muộn nhất, trùng thì id lớn hơn. R5 ngày không có daily_minimum, gồm cả hôm nay. R6 ngày chưa đối soát trước hôm nay (period.to). */
+        PeriodProposal: {
+            /** @enum {string} */
+            rule_code: "R1" | "R2" | "R3" | "R4" | "R5" | "R6";
+            /** @description Luôn đủ ba mảng; mảng không dùng là []; không lặp số tiền của current/previous. */
+            params: {
+                /** @description Các nhóm bật R2, giữ thứ tự của by_channel; luật khác trả []. */
+                group_codes: ("table_session" | "delivery" | "pickup" | "phone_preorder")[];
+                /** @description Các thứ bật R3, giữ thứ tự của supply; luật khác trả []. */
+                supply_item_ids: number[];
+                /** @description Các ngày bật R4, R5 hoặc R6, tăng dần; luật khác trả []. */
+                dates: components["schemas"]["SaleDate"][];
+            };
+        };
+        OwnerPeriodSummary: {
+            period: components["schemas"]["SummaryPeriod"];
+            current: components["schemas"]["PeriodSummaryNumbers"];
+            previous: components["schemas"]["PeriodSummaryNumbers"];
+            /** @description Theo thứ tự R1 đến R6, mỗi luật nhiều nhất một mục; không luật nào bật là []. Gợi ý, chủ quán quyết. */
+            proposals: components["schemas"]["PeriodProposal"][];
+            /** @description Các thứ chưa ngừng dùng, xếp theo supply_item_id tăng dần; rỗng là []. Gợi ý, chủ quán quyết; tính lúc đọc, không cất. */
+            supply: components["schemas"]["PeriodSupplyItem"][];
+            /** @description Mỗi ngày bán của kỳ này from đến to một dòng, tăng dần, đúng period.days dòng. Cùng nguồn với R4 và R5 (số tối thiểu của ngày, số khai gần nhất), là căn cứ để bày cạnh đề xuất; chỉ đọc, không tính thêm. */
+            staffing_days: components["schemas"]["PeriodStaffingDay"][];
+            /** @description Ngày chưa đối soát trong kỳ hiện tại, tăng dần; rỗng là []. */
+            unreconciled_dates: components["schemas"]["SaleDate"][];
+        };
+        PeriodStaffingDay: {
+            sale_date: components["schemas"]["SaleDate"];
+            /**
+             * Format: int32
+             * @description Số người tối thiểu đặt cho ngày ấy; null là chưa đặt, không phải 0.
+             */
+            minimum_workers: number | null;
+            /**
+             * Format: int32
+             * @description Số người POS khai gần nhất của ngày (created_at muộn nhất, trùng thì id lớn hơn); null là chưa khai, không phải 0.
+             */
+            declared_workers: number | null;
+        };
         SaleDaySummary: {
             revenue: components["schemas"]["SummaryRevenue"];
             best_sellers: components["schemas"]["SummaryBestSellers"];
@@ -5903,6 +6074,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaleDaySummary"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerPeriodSummary: {
+        parameters: {
+            query: {
+                period: components["schemas"]["SummaryPeriodCode"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Hai kỳ, các ngày chưa đối soát, gợi ý mua nguyên liệu và đề xuất; kỳ chưa có dữ liệu vẫn trả 200. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPeriodSummary"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -11945,6 +12147,10 @@ export const chatTurnRequestHistoryRoleValues: ReadonlyArray<FlattenedDeepRequir
 export const leaveNoticeNotice_kindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LeaveNotice"]["notice_kind"]> = ["bao_truoc", "dot_xuat"];
 export const stationWorkCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StationWorkCode"]> = ["canh", "don_ban", "trang_banh", "gap_banh", "khac"];
 export const customerOKStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CustomerOK"]["status"]> = ["ok"];
+export const summaryPeriodCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SummaryPeriodCode"]> = ["day", "week", "month"];
+export const channelRevenueGroup_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChannelRevenue"]["group_code"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
+export const periodProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PeriodProposal"]["rule_code"]> = ["R1", "R2", "R3", "R4", "R5", "R6"];
+export const periodProposalParamsGroup_codesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PeriodProposal"]["params"]["group_codes"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
 export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceBoardSession"]["service_group"]> = ["serving", "waiting", "no_order"];
 export const overviewUnavailableReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewUnavailable"]["reason"]> = ["daily_minimum_missing", "workers_present_missing"];
 export const overviewPortionGroupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewPortion"]["group"]> = ["in_store", "online"];

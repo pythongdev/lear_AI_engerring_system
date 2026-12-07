@@ -115,6 +115,13 @@ trước cùng độ dài; doanh thu, hoàn, số đơn, theo kênh, so kỳ tr�
 `getSaleDaySummary`, không viết phép tiền thứ hai. Cờ cho biết kỳ có ngày chưa đối soát.
 **Acceptance** tổng kỳ = tổng `getSaleDaySummary` từng ngày (test so); tuần bắt đầu thứ Hai, tháng mùng 1; kỳ rỗng trả
 0 và `[]`; Gate 1g xanh, version hợp đồng tăng.
+**Nhận việc 2026-12-01:** thực hiện Codex (`../lean_wt/TQ-04`, nhánh `codex/TQ-04` nền `9af04c3`, song song TQ-03; log và
+báo cáo `../lean_wt/_claude_logs/TQ-04/`), duyệt Claude. Claude viết trước `be/internal/tongket/tq04_test.go`. Codex đổi
+`DocTongKet` sang khoảng `[from, to]` (cửa một ngày gọi from = to), thêm `order_count`, `by_channel`, cửa
+`GET /owner-period-summary`, `ky.go`, test HTTP, hợp đồng 0.83.0, dòng ma trận vai, `schema.ts`; dừng đúng luật ở hai lỗi
+của Claude. Claude sửa: tên test theo QC-17 (`TestI014_*`, `TestQC14_*`), test T-347 gọi truy vấn với hai đầu bằng nhau và
+bỏ hai trường mới trước khi so. Claude chạy gate trong worktree: `be-check` 33/33 (gói `tongket` đạt), vitest 1004/1004;
+`next build` đỏ chỉ vì `fe/node_modules` là liên kết tạm của worktree — build chạy lại ở repo chính.
 
 <a id="tq-05"></a>
 ### TQ-05 — Phần nguyên liệu và gợi ý mua
@@ -124,6 +131,15 @@ trước cùng độ dài; doanh thu, hoàn, số đơn, theo kênh, so kỳ tr�
 còn dùng (gọi lại phép KC-07), gợi ý lượng mua và ước tiền theo TQ-01. Tính lúc đọc, không cất.
 **Acceptance** test I-025: đọc cửa không sinh dòng `supply_day_entry`; gợi ý = công thức trên dữ liệu mồi; thứ thiếu
 mức dùng hay giá thì trả `null`, không đoán.
+**Nhận việc 2026-12-03:** thực hiện Codex (`../lean_wt/TQ-05`, nhánh `codex/TQ-05` nền `da6e424` + TQ-03/04/06/07 chưa
+commit; log và báo cáo `../lean_wt/_claude_logs/TQ-05/`), duyệt Claude. Claude viết trước `be/internal/tongket/tq05_test.go`.
+Codex thêm hàm thuần `goiYMua` (`big.Rat`/`big.Int`, làm tròn lên một chữ số, tiền nửa lên), truy vấn `nguyen_lieu.sql`
+(tổng trong khoảng, giá mua gần nhất), mảng `supply` ở cửa `/owner-period-summary` lấy nguyên `usage_estimate`, `balance`,
+`target_days` từ `nguyenlieu.Doc` sau khi giao dịch tổng kết đóng, hợp đồng 0.86.0, test HTTP `nguyen_lieu_http_test.go`.
+Claude sửa `gofmt` file test của mình và thêm `supply` vào danh sách trường cấp trên ở `tq04_http_test.go`; `be-check` 33/33
+trong worktree. Còn để ý: hai lần đọc tách nhau nên một thứ bị ngừng đúng lúc giữa hai lần đọc làm cửa trả 500 — đọc lại là qua.
+**Áp vào repo chính 2026-12-03 (Claude):** `./scripts/gate.sh` ở repo chính xanh toàn bộ — be-check 33/33 gói, db-check
+đủ, Gate 1g hợp đồng 0.86.0 (log `../lean_wt/_claude_logs/main/gate-tq05-b.log`); tick TQ-05.
 
 <a id="tq-06"></a>
 ### TQ-06 — Phần người làm và hiệu quả
@@ -132,6 +148,12 @@ mức dùng hay giá thì trả `null`, không đoán.
 **Làm** số người khác nhau, ngày công (`attendance_day` chưa huỷ trong khoảng), số đếm từng người như `SummaryStaff`
 cộng trên khoảng; doanh thu / ngày công, đơn / người. Xếp theo `person_id`, không điểm, không hạng (§8.6 T-182).
 **Acceptance** ngày công huỷ không tính; 0 ngày công trả `null` cho phép chia; không trường nào là điểm hay hạng.
+**Nhận việc 2026-12-02 → 2026-12-03:** thực hiện Codex (`../lean_wt/TQ-06`, nhánh `codex/TQ-06` nền `11a842f` + TQ-03/TQ-04
+chưa commit; log và báo cáo `../lean_wt/_claude_logs/TQ-06/`), duyệt Claude. Claude viết trước
+`be/internal/tongket/tq06_test.go`. Codex đổi CTE `work` thành đếm ngày công trong `DocTongKet`, thêm `NguoiKy`, `people`,
+`work_days`, `revenue_per_work_day_vnd`, `orders_per_person` (chia nguyên, `null` khi mẫu 0), hợp đồng 0.84.0, `schema.ts`;
+sửa T-347 bỏ `work_days` và danh sách trường ở `tq04_http_test.go`. Lần chạy đầu bị Codex hết hạn mức. Claude sửa fixture
+của mình (thêm `SET CONSTRAINTS ALL DEFERRED` vì fixture doanh thu chạy trước đã bật IMMEDIATE); `be-check` 33/33.
 
 <a id="tq-07"></a>
 ### TQ-07 — Cửa ghi số ngày muốn đủ
@@ -155,6 +177,16 @@ chính hợp đồng thành 0.85.0 (TQ-06 đã lấy 0.84.0). `./scripts/gate.sh
 **Làm** hàm thuần nhận số của kỳ, trả danh sách đề xuất: mã luật, câu, khoá con số căn cứ. Đúng danh sách luật chủ
 quán duyệt; không luật nào nhắc tên người để so người với người.
 **Acceptance** mỗi luật một ca bật, một ca không bật; thứ tự ổn định.
+
+**Nhận việc 2026-12-03:** thực hiện Codex (`../lean_wt/TQ-08`, nhánh `codex/TQ-08` nền `da6e424` + TQ-03…TQ-07 chưa commit;
+log, phiếu, báo cáo `../lean_wt/_claude_logs/TQ-08/`), duyệt Claude. Claude viết trước `tq08_test.go` và sửa đổi ADR-149
+2026-12-03; Codex thêm `de_xuat.go` (hằng ngưỡng có tên, `big.Int` cho R1/R2, `big.Rat` cho R3, không float, ba mảng `params`
+không nil), truy vấn chỉ đọc `sql/nguoi_lam.sql` (`generate_series`, khai gần nhất theo `created_at`, `id`) gọi trong giao dịch
+đọc sẵn có, `proposals` ở `/owner-period-summary`, schema `PeriodProposal`, hợp đồng 0.87.0, test `de_xuat_test.go` và
+`de_xuat_http_test.go` (bật R4/R5/R6, đếm `daily_minimum`, `workers_present_declaration` trước–sau). Claude sửa test của mình
+(helper `kenh` trùng `tq04_test.go` → `kenhSo`, `gofmt`). Áp vào repo chính: gate xanh mọi cổng, be-check 33/33, Gate 1g 0.87.0;
+db-check đỏ một lần ở CHAT-35 vì F-085 (phép chấm dấu xanh, không do TQ-08), chạy lại `./scripts/db-check.sh` xanh (log
+`../lean_wt/_claude_logs/main/gate-tq08.log`, `db-check-tq08.log`).
 
 <a id="tq-09"></a>
 ### TQ-09 — FE: lớp gọi API, bộ chọn kỳ, khung trang
