@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — trang Tổng quan tổng kết theo kỳ (`TQ-01`…`TQ-13`)
+# Sổ mô tả — trang Tổng quan tổng kết theo kỳ (`TQ-01`…`TQ-14`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-01 bởi T-389**.
 Lane **TQ**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
@@ -59,7 +59,7 @@ từng entry là dự kiến để Claude lập phiếu, không phải scope c�
 ## Thứ tự
 
 `TQ-01` → (`TQ-02` song song) → `TQ-03` → `TQ-04` → `TQ-05` ‖ `TQ-06` → `TQ-07` → `TQ-08` → `TQ-09` → `TQ-10` ‖
-`TQ-11` ‖ `TQ-12` → `TQ-13`. TQ-03 và TQ-07 bỏ nếu U-127 chọn một hằng số không sửa trên app.
+`TQ-11` ‖ `TQ-12` → `TQ-13` → `TQ-14`. TQ-03 và TQ-07 bỏ nếu U-127 chọn một hằng số không sửa trên app.
 
 ## Các bước
 
@@ -72,6 +72,9 @@ ngày bán và kỳ trước, cách gom kênh, nguồn từng khối theo bảng
 dùng như KC-07; giá mua gần nhất của khoản chi nối thứ ấy; thứ không có giá thì không có ước tiền), chỗ lưu số ngày
 muốn đủ, bản nháp 4–6 luật đề xuất có ngưỡng để chủ quán duyệt (U-128). Câu sửa I-025 đã có (T-389); ADR ghi cơ chế.
 **Acceptance** ADR có đủ các mục trên; mỗi khối của bảng đối chiếu có nguồn; chủ repo duyệt; U-127, U-128 đóng.
+**Nhận việc 2026-12-01:** Claude. Chủ repo chọn *"Mỗi thứ một số, mặc định 3"* (U-127) và *"Duyệt R1–R6, ngưỡng cố định"*
+(U-128); lời vào shop-facts §8.6, hai câu đóng, thiết kế là **ADR-149**. Hệ quả cho các bước sau: TQ-03 chỉ thêm cột
+`supply_item.target_days` (không chỗ lưu ngưỡng); TQ-07 giữ; TQ-08 không còn chờ câu hỏi nào.
 
 <a id="tq-02"></a>
 ### TQ-02 — Sửa bản mẫu theo lời 2026-12-01

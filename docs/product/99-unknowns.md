@@ -14,7 +14,7 @@
      (docs/decisions.md ADR-007 · work/findings.md F-008). Chuyển mấy dòng dưới
      đây xuống dưới tiêu đề ấy là đẻ ra đúng bấy nhiêu câu hỏi ma. -->
 
-- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. Không câu nào về bảng tổng quan: U-097…U-101 mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198). U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394).
+- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394).
 - [Cách viết một câu ở đây](#cach-viet) — hợp đồng hình dạng giữa mục này và `scripts/brief.sh`;
   đọc nó trước khi thêm, sửa hay đóng một câu
 - [Đã có lời giải](#da-co-loi-giai) — câu đã đóng, xếp theo lượt trả lời của chủ quán, kèm nguyên
@@ -183,14 +183,6 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   Gmail là thứ dùng để đăng nhập (ADR-131 điểm 1), nên đổi chúng kéo theo xác nhận lại, trùng với tài khoản khác và phiên đang mở.
   Ai trả lời: chủ quán (có cho đổi không, đổi cái nào), chủ repo (cách xác nhận). Chặn gì: cửa sửa tên · số · Gmail của khách;
   tạm thời nút *Cập nhật thông tin* chỉ sửa bộ thông tin giao, ba trường kia vẫn chỉ đọc.
-<a id="u-127"></a>
-- **U-127** — Số ngày muốn đủ của gợi ý mua là **một số cho cả quán hay từng nguyên liệu**, và mặc định bao nhiêu? (Mở
-  2026-12-01, Claude, T-389.) Lời `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-01* vế 3 nói số ngày muốn đủ do chủ quán
-  đặt, chưa nói đặt ở mức nào. Ai trả lời: chủ quán. Chặn gì: chỗ lưu và cửa ghi số ngày muốn đủ, phép gợi ý mua của lane `TQ`.
-<a id="u-128"></a>
-- **U-128** — Danh sách **luật đề xuất cải thiện đầu tiên** gồm những luật nào, ngưỡng bao nhiêu? (Mở 2026-12-01, Claude,
-  T-389.) Lời §8.6 *Lượt 2026-12-01* vế 4 nói máy viết đề xuất theo luật cố định, chủ quán duyệt danh sách luật. Ai trả lời:
-  chủ quán. Chặn gì: hàm luật đề xuất và khối đề xuất của lane `TQ`.
 **Ngày 2026-12-03, T-393 mở U-129 và U-130 — đóng cùng ngày (T-394)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
 Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 
@@ -234,6 +226,14 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 *có đi làm*, không bắt buộc.
 <a id="u-130"></a>**U-130** — chủ quán đánh giá từng người gồm gì: *"Ba mức + nhận xét, chỉ chủ quán xem"* — Tốt · Đạt · Cần
 cố gắng kèm nhận xét, kỳ ngày · tuần · tháng chủ quán chọn, người làm không thấy.
+
+**Chủ repo chọn 2026-12-01 (TQ-01), trong câu hỏi có sẵn phương án** — lời đầy đủ ở `master_plan/shop-facts.md` §8.6
+*Lượt 2026-12-01*, cơ chế ở **ADR-149**. Hai câu ghi *ai trả lời: chủ quán* nhưng lời là của chủ repo; chưa có xác nhận lời
+đến từ chủ quán.
+<a id="u-127"></a>**U-127** — số ngày muốn đủ của gợi ý mua: *"Mỗi thứ một số, mặc định 3"* — mỗi nguyên liệu một số do chủ
+quán sửa trên app, thứ chưa đặt dùng 3 ngày.
+<a id="u-128"></a>**U-128** — luật đề xuất cải thiện đầu tiên: *"Duyệt R1–R6, ngưỡng cố định"* — đúng sáu luật bản nháp TQ-02,
+ngưỡng ghi trong code, không sửa trên app; đổi ngưỡng là một task mới.
 
 **Chủ repo trả lời 2026-11-22 (T-363), phần lớn chọn trong câu hỏi có sẵn phương án** — lời đầy đủ ở
 `master_plan/shop-facts.md` §8.10 *Lượt 2026-11-22*. Các câu ghi *ai trả lời: chủ quán* nhưng lời là của chủ repo; chưa có

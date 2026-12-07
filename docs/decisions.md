@@ -9104,6 +9104,65 @@ liệu. Lùi: mỗi migration lùi được tới lúc có dòng dùng cột m�
 
 **Applies to:** `KC-01`…`KC-14` · `I-025` · `I-026` · `I-029` · ADR-071 · ADR-103 · ADR-106 · T-247 · T-248.
 
+## ADR-149 — Tổng kết theo kỳ của chủ quán: một cửa đọc cộng trên khoảng ngày bán bằng chính truy vấn tổng kết một ngày, gợi ý mua tính lúc đọc, sáu luật đề xuất cố định
+
+**Status:** **Đã chốt** 2026-12-01 — Claude Code thiết kế ở `TQ-01` (mức **L3**, lane `work/backlog_TQ.md`). Bốn lời nền là
+lời chủ repo ở `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-01*; số ngày muốn đủ (U-127) và danh sách luật (U-128) chủ repo
+chọn cùng ngày trong câu hỏi có sẵn phương án. Cách tính (điểm 2–8) là thiết kế của Claude, chưa phải lời chủ quán.
+
+**Context:** Bản mẫu `docs/product/4-fe/thiet_ke/chu_quan/tong_quan/tong-quan.html` (T-388, TQ-02) bày tổng kết *Hôm nay ·
+Tuần này · Tháng này*. Backend chỉ có `GET /sale-day-summary` cho một ngày (ADR-120, gói `tongket`) và `GET /supply-stock`
+cho tổng mọi lúc kèm ước tính còn dùng (ADR-147 điểm 8). Viết phép tiền thứ hai cho khoảng ngày sẽ lệch với tổng một ngày.
+
+**Decision:**
+
+1. **Một cửa đọc `GET /owner-period-summary?period=day|week|month`**, gói `tongket`, lớp chủ quán (`authz.NeedOwner`), không
+   ghi gì. Thiếu hay sai `period` ⇒ lỗi kiểm đầu vào. Không nhận ngày lịch sử: kỳ luôn tính tới **ngày bán hôm nay**.
+2. **Khoảng ngày bán.** Hôm nay = ngày bán theo đồng hồ giao dịch và múi giờ quán (gói `ngayban`, ADR-089). `day`: hôm nay;
+   `week`: thứ Hai của tuần → hôm nay; `month`: mùng 1 → hôm nay. Số ngày `n` = số ngày của khoảng. Kỳ trước: `day` ⇒ hôm
+   qua; `week` ⇒ thứ Hai tuần trước + `n` ngày; `month` ⇒ mùng 1 tháng trước + `n` ngày, **cắt ở ngày cuối tháng trước** (31/3
+   so với 1/2–28/2). Phản hồi trả `from`, `to`, `previous_from`, `previous_to`, `days`.
+3. **Doanh thu một nguồn.** Truy vấn `DocTongKet` của `tongket` đổi từ một `sale_date` sang khoảng `[from, to]`; cửa
+   `/sale-day-summary` gọi nó với `from = to`, phản hồi của nó giữ nguyên từng byte (test T-347 đứng nguyên). Kỳ và kỳ trước
+   là hai lần gọi cùng truy vấn. Thêm vào phần doanh thu của cửa mới: `order_count` = số bill trong khoảng (một phiên bàn là
+   một bill), và `by_channel`: nhóm `table_session` (bill của phiên — gộp `qr_table` và `staff_pos`, không chia) cùng ba kênh
+   mang đi `delivery` · `pickup` · `phone_preorder` theo `sales_order.channel_code` của bill đơn lẻ; hoàn trừ vào nhóm của bill
+   bị hoàn. Mỗi nhóm có tiền kỳ này và kỳ trước. Phép tính phần trăm thay đổi để FE.
+4. **Đối soát.** `unreconciled_dates` = danh sách tăng dần các ngày trong khoảng mà trạng thái ngày của `ket` chưa phải
+   `reconciled` (đọc từng ngày bằng `ket.DocTrangThaiNgay`, tối đa 31 lần), gồm cả hôm nay. FE chỉ được viết *đã đối soát*
+   khi danh sách rỗng.
+5. **Món bán chạy** và **người làm** cộng trên khoảng bằng cùng truy vấn: mỗi người thêm `work_days` = số dòng
+   `attendance_day` chưa huỷ trong khoảng; `worked` giữ nghĩa cũ (có ít nhất một ngày công). Tổng: `people` = số người có ít
+   nhất một ngày công, `work_days` = tổng ngày công. Hiệu quả: `revenue_per_work_day_vnd` = `total_vnd` ÷ `work_days` làm
+   tròn xuống tới đồng; `orders_per_person` = `order_count` ÷ `people` làm tròn xuống một chữ số thập phân, chuỗi như
+   `days_left`; mẫu số 0 ⇒ `null`. Xếp theo `person_id`; không điểm, không hạng (§8.6 T-182).
+6. **Nguyên liệu theo kỳ**, mỗi thứ chưa ngừng dùng: `purchased` và `used` = tổng `supply_day_entry` có `entry_date` trong
+   khoảng; số còn, cờ nhắc và `usage_estimate` lấy **nguyên** từ phép của `nguyenlieu` (ADR-147 điểm 8), không chép SQL.
+7. **Số ngày muốn đủ: cột `supply_item.target_days integer NULL`**, ràng buộc `> 0`; `NULL` nghĩa là mặc định **3** — hằng số
+   trong backend, phản hồi trả `target_days` đã áp mặc định kèm `target_days_is_default`. Sửa qua một cửa ghi riêng của gói
+   `nguyenlieu`, chủ quán, kèm lý do, vết bằng trigger `record_revision_capture` sẵn có của `supply_item` (I-018); đặt lại về
+   mặc định là ghi `NULL`.
+8. **Gợi ý mua tính lúc đọc, không cất** (I-025 *Sửa 2026-12-01*). Mức dùng ngày = `used_in_window ÷ usage_days` của điểm 6.
+   `suggested_quantity` = max(0, mức dùng × `target_days` − max(số còn, 0)), **làm tròn lên một chữ số thập phân**, chuỗi
+   không đuôi 0 thừa (`"7"`, `"0.8"`); sổ âm (*Hết theo sổ*) coi số còn là 0; mức dùng chưa tính được ⇒ `null`. Tính bằng số
+   hữu tỉ, không qua số thực. Giá mua gần nhất = ngày `D` muộn nhất có cả con số *mua vào* > 0 của thứ ấy và khoản chi chưa xoá
+   của khoản con nối thứ ấy có `received_date = D`; đơn giá = tổng tiền các khoản ấy ÷ con số, làm tròn nửa lên tới đồng. Không có
+   ⇒ `unit_price_vnd` và `estimated_cost_vnd` `null`. `estimated_cost_vnd` = đơn giá × lượng gợi ý, làm tròn nửa lên tới đồng. Phản hồi
+   luôn kèm nghĩa *gợi ý, chủ quán quyết*; máy không đặt hàng, không tắt món.
+9. **Sáu luật đề xuất, ngưỡng là hằng số trong code** (U-128): hàm thuần trong `tongket` nhận số của kỳ, trả danh sách
+   `{rule_code, params}` theo thứ tự R1→R6, mỗi luật bật nhiều nhất một mục (R2, R3 gom các kênh / các thứ vào `params`).
+   R1: kỳ trước > 0 và tổng giảm ≥ 10%. R2: nhóm kênh có kỳ trước > 0 và giảm ≥ 20%. R3: `days_left` < `target_days`. R4:
+   ngày có `daily_minimum` mà khai `workers_present_declaration` **gần nhất** của ngày ấy nhỏ hơn `minimum_workers`. R5: ngày
+   trong khoảng không có dòng `daily_minimum`. R6: `unreconciled_dates` có ngày **trước hôm nay** (hôm nay đang bán thì chưa đối soát là thường). Câu chữ do FE ghép từ `rule_code` và `params`;
+   không luật nào mang tên hay id người.
+
+**Consequences:** một migration nhỏ (TQ-03), một cửa đọc và một cửa ghi mới, hợp đồng tăng version ở từng bước. Phép tiền
+vẫn một chỗ; đổi `DocTongKet` phải giữ nguyên phản hồi một ngày. Phần trăm, câu tóm tắt và câu đề xuất chỉ ghép ở FE từ số
+backend trả. Đổi ngưỡng luật hay mặc định 3 ngày là sửa hằng số kèm task mới. Cắt kỳ trước ở cuối tháng làm kỳ trước ngắn hơn
+vài ngày cuối tháng 3, 5, 7…; FE hiện đúng `previous_from`–`previous_to`.
+
+**Applies to:** `TQ-01`…`TQ-14` · ADR-089 · ADR-120 · ADR-147 · I-014 · I-018 · I-025 · `master_plan/shop-facts.md` §8.6.
+
 ## ADR-150 — Trang Nhân viên: giờ đến là mốc tuỳ chọn trên ô công, ngày bắt đầu là một cột của người, đánh giá và ghi chú là hai bảng riêng chỉ chủ quán đọc, sáu nhóm cửa mới đều lớp chủ quán
 
 **Status:** **Đã chốt** 2026-12-03 — Claude Code thiết kế ở `NV-01` (mức **L3**, lane `work/backlog_NV.md`); chủ repo duyệt

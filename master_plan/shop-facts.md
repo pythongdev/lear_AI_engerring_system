@@ -2113,6 +2113,13 @@ công việc đề xuất cải thiện tổng kết lại tất cả những g�
 số ngày muốn đủ là một số cho cả quán hay từng thứ, mặc định bao nhiêu — **U-127**; danh sách luật đề xuất đầu tiên —
 **U-128** (`docs/product/99-unknowns.md`). Lộ trình dựng: `work/backlog_TQ.md`.
 
+**Bổ sung cùng ngày 2026-12-01 (chủ repo, TQ-01, chọn trong câu hỏi có sẵn phương án; đóng U-127, U-128).**
+*Số ngày muốn đủ:* **"Mỗi thứ một số, mặc định 3"** — mỗi nguyên liệu một số, chủ quán sửa trên app; thứ chưa đặt dùng 3
+ngày. *Luật đề xuất:* **"Duyệt R1–R6, ngưỡng cố định"** — sáu luật: R1 doanh thu kỳ giảm từ 10% so kỳ trước; R2 một kênh
+giảm từ 20%; R3 một thứ còn dùng ít hơn số ngày muốn đủ của nó; R4 có ngày số người POS khai dưới số tối thiểu; R5 có ngày
+chưa nhập số tối thiểu; R6 có ngày chưa đối soát. Ngưỡng không sửa trên app; không luật nào nêu tên người hay so người với
+người. Cơ chế: `docs/decisions.md` ADR-149.
+
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 
 **Chủ quán chốt 2026-09-01, xác nhận lại 2026-09-20** (việc đi hỏi: `work/backlog_done/backlog_AD.md` ADM-53).
