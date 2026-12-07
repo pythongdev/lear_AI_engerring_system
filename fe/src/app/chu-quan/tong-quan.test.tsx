@@ -14,6 +14,8 @@ import Page from "./page";
 type OwnerOverview = components["schemas"]["OwnerOverview"];
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => "/chu-quan" }));
+// TQ-09: ca ở đây chỉ kiểm phần Lúc này; phần tổng kết theo kỳ có test riêng ở tong-ket-ky.test.tsx.
+vi.mock("./_components/tong-ket-ky", () => ({ TongKetKy: () => null }));
 
 beforeEach(() => focusManager.setFocused(undefined));
 afterEach(() => {
@@ -50,17 +52,20 @@ function tongQuan(p: Partial<OwnerOverview> = {}): OwnerOverview {
         status: "available",
         items: [
           {
-            supply_item_id: 1, name: "Bột gạo", purchase_unit: "kg", purchased_total: "10", used_total: "9", balance: "1",
+            supply_item_id: 1, expense_item_id: null, expense_category_id: null, stopped_at: null, name: "Bột gạo", purchase_unit: "kg", purchased_total: "10", used_total: "9", balance: "1",
+            usage_estimate: { status: "ready", usage_days: 1, used_in_window: "9", days_left: "0.1" },
             reminder_ratio: "0.2", latest_purchase_date: "2026-10-18", latest_purchase_measure: "10",
             reminder_status: "ready", check_reminder: true,
           },
           {
-            supply_item_id: 2, name: "Mộc nhĩ", purchase_unit: "kg", purchased_total: "0", used_total: "0", balance: "0",
+            supply_item_id: 2, expense_item_id: null, expense_category_id: null, stopped_at: null, name: "Mộc nhĩ", purchase_unit: "kg", purchased_total: "0", used_total: "0", balance: "0",
+            usage_estimate: { status: "out_by_ledger", usage_days: 0, used_in_window: "0", days_left: null },
             reminder_ratio: "0.2", latest_purchase_date: null, latest_purchase_measure: null,
             reminder_status: "no_purchase", check_reminder: true,
           },
           {
-            supply_item_id: 3, name: "Hành tây", purchase_unit: "kg", purchased_total: "10", used_total: "2", balance: "8",
+            supply_item_id: 3, expense_item_id: null, expense_category_id: null, stopped_at: null, name: "Hành tây", purchase_unit: "kg", purchased_total: "10", used_total: "2", balance: "8",
+            usage_estimate: { status: "ready", usage_days: 1, used_in_window: "2", days_left: "4.0" },
             reminder_ratio: "0.2", latest_purchase_date: "2026-10-18", latest_purchase_measure: "10",
             reminder_status: "ready", check_reminder: false,
           },

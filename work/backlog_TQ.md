@@ -196,11 +196,26 @@ db-check đỏ một lần ở CHAT-35 vì F-085 (phép chấm dấu xanh, khôn
 bản mẫu TQ-02, giữ phần ảnh hiện tại; cập nhật [01-khung-fe.md][khung-fe].
 **Acceptance** đổi kỳ gọi đúng tham số; tải / lỗi / rỗng có chữ; `fe-check` xanh.
 
+**Nhận việc 2026-12-03:** thực hiện Codex (`../lean_wt/TQ-09`, nhánh `codex/TQ-09` nền `da6e424` + TQ-03…TQ-08 và FE chưa
+commit; phiếu, báo cáo `../lean_wt/_claude_logs/TQ-09/`), duyệt Claude. Codex thêm `du-lieu-tong-ket-ky.ts` (khoá
+`["owner-period-summary", period]`, chỉ đọc, không kéo chu kỳ), `tong-ket-ky.tsx` (`BoChonKy` ba `Button` theo `?ky=`,
+`router.replace`, `aria-pressed`; kỳ chỉ lấy từ `period` backend; tải · lỗi có/không bản cũ · rỗng có chữ), tách phần cũ thành
+*Lúc này* trong `tong-quan.tsx`, test `tong-ket-ky.test.tsx` (14 ca), dòng §2 và §4 ở `01-khung-fe.md`. Claude giả
+`TongKetKy` trong `tong-quan.test.tsx` và `chu-quan.test.tsx` (ca cũ chỉ kiểm phần Lúc này / khung). Repo chính: vitest 73 file
+1068 ca xanh; `./scripts/gate.sh` xanh mọi cổng (log `../lean_wt/_claude_logs/main/gate-tq09-b.log`).
+
 <a id="tq-10"></a>
 ### TQ-10 — FE: doanh thu, món bán chạy, người làm, hiệu quả
 
 **Mức** L1 (chỉ bày số backend trả). **Ai** Codex. **Chờ** TQ-06, TQ-09.
 **Acceptance** không phép tiền nào ở trình duyệt; chữ *đã đối soát* chỉ hiện khi cờ cho phép; test component.
+
+**Nhận việc 2026-12-03:** Codex hết hạn mức ngay lúc nhận phiếu (`../lean_wt/_claude_logs/TQ-10/phieu.md`), chủ repo chọn
+*"Claude tự làm TQ-10…12"*; Claude làm ở repo chính theo đúng phiếu, chưa có người duyệt độc lập. Thêm `phan-tram-doi.ts`
+(phép duy nhất trên tiền ở trình duyệt, ADR-149 điểm 3, kỳ trước ≤ 0 không so, nửa xa 0), `khoi-doanh-thu-ky.tsx` (doanh thu,
+kênh ghép theo `group_code`, đối soát, món bán chạy), `khoi-nguoi-lam-ky.tsx` (người làm theo thứ tự backend, hiệu quả `null` ⇒
+*Chưa tính được*), sáu id khối cố định; test `tong-ket-ky-doanh-thu.test.tsx` (6 ca); dòng §2, §4 ở `01-khung-fe.md`.
+`check-fe-rules` PASS, `fe-check` PASS 74 file 1074 ca (log `../lean_wt/_claude_logs/main/fe-check-tq10.log`).
 
 <a id="tq-11"></a>
 ### TQ-11 — FE: nguyên liệu, còn thiếu, cần mua, ô số ngày muốn đủ
@@ -208,11 +223,27 @@ bản mẫu TQ-02, giữ phần ảnh hiện tại; cập nhật [01-khung-fe.md
 **Mức** L1. **Ai** Codex. **Chờ** TQ-05, TQ-07, TQ-09.
 **Acceptance** nhãn *gợi ý, chủ quán quyết* luôn hiện cạnh lượng mua; `null` hiện *chưa tính được*; ô chỉ chủ quán thấy.
 
+**Nhận việc 2026-12-03:** Claude làm ở repo chính (Codex hết hạn mức, chủ repo chọn *"Claude tự làm TQ-10…12"*), chưa có người
+duyệt độc lập. Thêm `khoi-nguyen-lieu-ky.tsx` (bảng nguyên liệu trong kỳ, khối cần mua bày nguyên số backend, `null` ⇒ *Chưa tính
+được* / *Chưa có giá*, nhãn *gợi ý, chủ quán quyết* cạnh mỗi lượng, không cộng tiền các dòng; hộp thoại số ngày muốn đủ theo khuôn
+P4-05 với nút *Về mặc định* gửi `null`), `useDatSoNgay` + `loiDatSoNgay` ở `du-lieu-tong-ket-ky.ts` (làm mất hiệu lực
+`owner-period-summary`, `supply-items`, `supply-stock`); test `tong-ket-ky-nguyen-lieu.test.tsx` (7 ca; cài lỗi bỏ đọc lại làm 2
+ca đỏ); dòng §2, §4 ở `01-khung-fe.md`. Ô chỉ chủ quán thấy vì cả `/chu-quan` sau `KhungTheoVai` và cửa là `owner_only`.
+`fe-check` PASS 75 file 1081 ca (log `../lean_wt/_claude_logs/main/fe-check-tq11.log`).
+
 <a id="tq-12"></a>
 ### TQ-12 — FE: tóm tắt kỳ và đề xuất
 
 **Mức** L1. **Ai** Codex. **Chờ** TQ-08, TQ-09.
 **Acceptance** tóm tắt chỉ ghép số đã có; mỗi đề xuất bấm được tới khối chứa con số căn cứ.
+
+**Nhận việc 2026-12-03:** Claude làm ở repo chính (Codex hết hạn mức, chủ repo chọn *"Claude tự làm TQ-10…12"*), chưa có người
+duyệt độc lập. Thêm `khoi-de-xuat-ky.tsx`: `TomTatKy` (ghép tổng, phần trăm qua `chuPhanTram`, số đơn, người, ngày công, số ngày
+chưa đối soát — không kết luận thêm) và `KhoiDeXuatKy` (câu theo `rule_code` + `params`, thứ tự backend, nhãn *Gợi ý, chủ quán
+quyết.*, liên kết tới id khối căn cứ, không nhắc người); test `tong-ket-ky-de-xuat.test.tsx` (3 ca, kiểm mọi `href` trỏ tới
+phần tử có thật); dòng §2, §4 ở `01-khung-fe.md`. **Còn hở:** R4 · R5 chỉ có ngày trong `params`, phản hồi không có số người POS
+khai và số tối thiểu từng ngày, nên khối *Người làm* không bày được con số căn cứ của hai luật này — câu đề xuất tự liệt kê các
+ngày. `fe-check` PASS 76 file 1084 ca (log `../lean_wt/_claude_logs/main/fe-check-tq12.log`).
 
 <a id="tq-13"></a>
 ### TQ-13 — Nghiệm thu và số phận trang Tổng kết
@@ -221,6 +252,52 @@ bản mẫu TQ-02, giữ phần ảnh hiện tại; cập nhật [01-khung-fe.md
 **Làm** chạy dev với dữ liệu mồi, chụp ba kỳ ở 1440px và 390px, so với bản mẫu; hỏi chủ repo giữ hay gộp
 `/chu-quan/tong-ket`.
 **Acceptance** ảnh chụp và đối chiếu từng khối; câu trả lời của chủ repo vào owner.
+
+**Nhận việc 2026-12-03…04:** Claude làm ở repo chính. Chụp ba kỳ ở 1440px và 390px (`../lean_wt/_claude_logs/TQ-13/`), sửa
+những gì ảnh lộ ra: `phanTramDoi` tính bằng `BigInt` (số lớn không lệch, thêm ca), hộp thoại số ngày nhận tới 2147483647 (int32),
+bảng ở 390px cuộn ngang trong khối thay vì đẩy trang, câu tóm tắt không lặp *so so* khi kỳ trước bằng 0; ghi F-086 (bảng tự dựng
+lệch ADR-100). **Lời chủ repo 2026-12-04**, ba câu hỏi khi nghiệm thu:
+1. Trang `/chu-quan/tong-ket`: *"Giữ cả hai"* — trang Tổng kết một ngày ở lại song song với phần kỳ trên `/chu-quan`, không gộp,
+   không bỏ (ghi ở dòng §2 `/chu-quan` của [01-khung-fe.md][khung-fe]).
+2. R4 · R5 không có con số căn cứ: *"Thêm bảng từng ngày"* — mở [TQ-14](#tq-14).
+3. Khối *Cần mua thêm* (`ky-can-mua`): *"Chỉ hiện thứ cần mua"*. Cách đọc của Claude (F-004): thứ có `suggested_quantity` khác
+   `"0"` hiện thẳng, kể cả `null` (*chưa tính được* — chưa biết là đủ); thứ có gợi ý `"0"` gom vào mục mở/đóng *Xem các thứ đã
+   đủ*, đóng sẵn; thứ R3 nhắc luôn nằm trong phần hiện thẳng. Làm trong TQ-13.
+
+Đã làm câu 3 (2026-12-04, Claude): `khoi-nguyen-lieu-ky.tsx` chia *Thứ cần mua* / *Thứ đã đủ* (`<details>` đóng sẵn như trang
+*Sản phẩm*), câu *Chưa cần mua thêm thứ nào.* khi mọi thứ đã đủ; test `tong-ket-ky-nguyen-lieu.test.tsx` thêm 3 ca (12 ca; cài
+lỗi bỏ ngoại lệ R3 làm 1 ca đỏ). `./scripts/gate.sh` xanh mọi cổng — be-check 33/33, db-check 55 bước, fe-check (log
+`../lean_wt/_claude_logs/main/gate-tq13.log`). Chưa có người duyệt độc lập.
+
+<a id="tq-14"></a>
+### TQ-14 — Bảng từng ngày cho đề xuất R4 · R5 ở khối Người làm
+
+**Mức** L2 (hợp đồng). **Ai** Codex, Claude viết test trước và duyệt. **Chờ** TQ-08, TQ-10. Mở 2026-12-04 theo lời chủ repo
+*"Thêm bảng từng ngày"* ở TQ-13.
+**Vì sao** R4 (số người POS khai gần nhất ít hơn số tối thiểu) và R5 (ngày chưa đặt số tối thiểu) chỉ trả ngày trong `params`; phản hồi kỳ không có số người POS khai
+và số tối thiểu của từng ngày, nên khối `ky-nguoi-lam` không bày được căn cứ — câu đề xuất phải tự liệt kê ngày.
+**Làm** hai bước, không gộp:
+1. **BE** — `GET /owner-period-summary` trả thêm mảng theo từng ngày bán của kỳ: ngày, `minimum_workers` (số tối thiểu đặt cho
+   ngày ấy, `null` nếu không đặt) và số người POS khai gần nhất trong ngày (`null` nếu không khai) — cùng nguồn và cùng phép
+   chọn *khai gần nhất* với truy vấn R4/R5 đang có (`docNgayNguoiLam` ở `be/internal/tongket`), để bảng và luật không lệch
+   nhau. Hợp đồng bump bản phụ; sửa đổi ADR-149 nếu cần ghi hình mảng mới. Test viết trước: số trong mảng khớp ngày R4/R5
+   nêu, ngày không khai và không đặt ra `null`, đủ số ngày của kỳ, thứ tự ngày tăng.
+2. **FE** — khối `ky-nguoi-lam` bày bảng từng ngày (ngày, số tối thiểu, số người khai), đánh dấu ngày R4/R5 nêu; bày nguyên số
+   backend, `null` có chữ; cập nhật dòng §2/§4 [01-khung-fe.md][khung-fe].
+**Acceptance** mọi ngày trong `params` của R4/R5 có dòng trong bảng với hai con số căn cứ; Gate 1g xanh với bản hợp đồng mới;
+`be-check` và `fe-check` xanh.
+
+**Nhận việc 2026-12-04:** Claude viết trước `be/internal/tongket/tq14_test.go` (`TestQC14_BangNgayNguoiLamKhopLuatR4R5`: đủ
+`period.days` dòng tăng dần, đúng ba trường, `null` viết ra, khai gần nhất theo `created_at` rồi `id`, mọi ngày R4 · R5 nêu có căn
+cứ) và *Sửa đổi 2026-12-04* của ADR-149, lập phiếu (`../lean_wt/_claude_logs/TQ-14/phieu.md`) trong `../lean_wt/TQ-14` (nhánh
+`codex/TQ-14`, nền là mọi thay đổi chưa commit đã stage). Codex hết hạn mức ngay khi nhận nên chủ repo chọn *"Claude tự làm"*;
+Claude làm theo phiếu, chưa có người duyệt độc lập. **BE:** `NgayNguoiLam` thêm thẻ JSON, `PeriodSummary.StaffingDays` gán đúng
+slice `deXuat` dùng — không truy vấn mới, không phép tính; ba test HTTP cũ thêm `staffing_days` vào danh sách trường; hợp đồng
+0.88.0 với schema `PeriodStaffingDay`; `schema.ts` sinh lại (patch `../lean_wt/_claude_logs/TQ-14/tq14-be.patch`, chép về repo
+chính). **FE:** khối `ky-nguoi-lam` bày bảng *Số người từng ngày*; cột *Đề xuất* chỉ đọc ngày trong `params.dates` của R4 · R5;
+test `tong-ket-ky-doanh-thu.test.tsx` thêm 2 ca (một ca cố ý có khai < tối thiểu mà R4 không nêu ⇒ không đánh dấu), bốn bản mẫu
+test thêm `staffing_days: []`; vitest `chu-quan` 28 file 474 ca xanh. `./scripts/gate.sh` xanh mọi cổng — Gate 1g 0.88.0, be-check 33/33 gồm
+`TestQC14_BangNgayNguoiLamKhopLuatR4R5`, db-check 55 bước, fe-check (log `../lean_wt/_claude_logs/main/gate-tq14.log`).
 
 [↑ đầu file](#top)
 

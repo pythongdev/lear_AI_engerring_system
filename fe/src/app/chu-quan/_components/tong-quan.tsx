@@ -10,6 +10,7 @@ import type { components } from "@/lib/api/schema";
 
 import { useTongQuan } from "./du-lieu-tong-quan";
 import { FormToiThieu } from "./form-toi-thieu";
+import { TongKetKy } from "./tong-ket-ky";
 
 // Múi giờ quán: master_plan/shop-facts.md §1.
 const MUI_GIO_QUAN = "Asia/Ho_Chi_Minh";
@@ -49,10 +50,19 @@ function CacPhan({ data }: { data: components["schemas"]["OverviewPortions"] }) 
 }
 
 export function TrangTongQuan() {
-  const query = useTongQuan();
-  const data = query.data;
   return <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
     <h1 className="text-2xl font-semibold">Tổng quan</h1>
+    <LucNay />
+    <TongKetKy />
+  </div>;
+}
+
+function LucNay() {
+  const id = useId();
+  const query = useTongQuan();
+  const data = query.data;
+  return <section aria-labelledby={id} className="space-y-6">
+    <h2 id={id} className="text-xl font-semibold">Lúc này</h2>
     {query.isPending && <p role="status">Đang đọc tổng quan…</p>}
     {query.isError && <Alert role="alert"><AlertDescription>
       {data ? `Không đọc được bản mới. Đang hiện bản đọc lúc ${dinhDangGio(data.read_at)} của ngày bán ${ngayBan(data.sale_date)}.` : "Không đọc được tổng quan."}
@@ -90,5 +100,5 @@ export function TrangTongQuan() {
       </div>
       <FormToiThieu key={data.sale_date} data={data} />
     </>}
-  </div>;
+  </section>;
 }

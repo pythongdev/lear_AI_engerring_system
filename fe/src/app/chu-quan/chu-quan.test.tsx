@@ -15,6 +15,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
   usePathname: () => duongDan,
 }));
+// TQ-09: ca ở đây kiểm khung và điều hướng; phần tổng kết theo kỳ có test riêng ở tong-ket-ky.test.tsx.
+vi.mock("./_components/tong-ket-ky", () => ({ TongKetKy: () => null }));
 
 beforeEach(() => {
   replace.mockReset();
