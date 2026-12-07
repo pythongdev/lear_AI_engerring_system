@@ -61,6 +61,9 @@ function moTrang(tl: { doc?: (lan: number) => TraLoi; nguoi?: () => TraLoi; ghi?
       return tl.doc ? tl.doc(lan) : { status: 200, body: mauTaiKhoan };
     }
     if (g.method === "GET" && g.path === "/people") return tl.nguoi ? tl.nguoi() : { status: 200, body: mauNguoi };
+    if (g.method === "GET" && g.path === "/staff-profiles") return { status: 200, body: { staff_profiles: [] } };
+    if (g.method === "GET" && g.path === "/attendance-days") return { status: 200, body: { attendance_days: [] } };
+    if (g.method === "GET" && g.path === "/training-records") return { status: 200, body: { training_records: [] } };
     if (g.method === "GET" && g.path === "/sessions/current") return { status: 200, body: phien };
     if (g.method !== "GET") return tl.ghi ? tl.ghi(g) : { status: 599, body: { code: "khong_co_trong_hop_dong" } };
     return { status: 599, body: { code: "khong_co_trong_hop_dong" } };

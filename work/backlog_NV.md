@@ -166,12 +166,20 @@ sơ qua `?nguoi=` trên URL; bảng tài khoản và ngăn duyệt dời xuống
 [01-khung-fe.md][khung-fe] cập nhật đường đọc.
 **Acceptance** `nhan-vien.test.tsx` cũ xanh không sửa ca; ca mới cho số tổng, danh sách, `?nguoi=`; `check-fe-rules`
 xanh.
+**Nhận việc** 2026-12-06 (Claude, theo phiếu `../lean_wt/_claude_logs/NV-09/phieu.md`): *hôm nay* là ngày lịch giờ Việt
+Nam trên máy (khuôn `bao-nghi.tsx`, ngày bán là ngày lịch — `02-thoi-gian-ngay-ban.md` §1); cột *Đánh giá gần nhất* để
+NV-11 và *Việc đang giao / quá hạn* để NV-12 (cần gọi theo từng người); hồ sơ ở NV-09 chỉ có tiêu đề và khối *Thông tin*
+đọc. Nút *Sửa ngày bắt đầu* (`PUT /people/{person_id}/start-date`, NV-06) chưa thuộc bước FE nào — dời vào NV-10.
+**Xong** 2026-12-06 (Codex làm, Claude duyệt): `nhan-vien.tsx` ghép bốn khối, `nhan-vien-danh-sach.tsx`,
+`nhan-vien-tai-khoan.tsx` (phần P4A-06 dời nguyên), `nhan-vien-hien-thi.ts` (ngày Việt Nam, *đã làm bao lâu*, *cần đào
+tạo*); test cũ chỉ thêm ba đường giả, không sửa khẳng định; 33 ca mới ở `nhan-vien-danh-sach.test.tsx`. Hai điểm để NV-13
+xem trên trình duyệt: *đã làm* tròn năm hiện *1 năm 0 tháng*; bốn nhóm tài khoản vẫn là h2 nằm dưới h2 *Tài khoản*.
 
 <a id="nv-10"></a>
 ### NV-10 — Hồ sơ: chấm công tháng, tick kèm giờ đến, huỷ có ghi chú
 
 **Mức** L2 (FE ghi). **Ai** Codex, Claude duyệt. **Chờ** NV-09, NV-05.
-**Làm** lịch tháng theo ngày bán, giờ Việt Nam; tick (giờ đến tuỳ chọn) và huỷ (ghi chú bắt buộc) theo khuôn gửi một lần,
+**Làm** sửa ngày bắt đầu trong khối *Thông tin* (dời từ NV-09, 2026-12-06); lịch tháng theo ngày bán, giờ Việt Nam; tick (giờ đến tuỳ chọn) và huỷ (ghi chú bắt buộc) theo khuôn gửi một lần,
 không gửi lại ngầm, đọc lại sau ghi (ADR-102).
 **Acceptance** ca bấm lặp, mất phản hồi, lỗi có `field`; ô huỷ hiện ghi chú.
 

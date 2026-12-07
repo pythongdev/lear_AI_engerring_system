@@ -12,6 +12,13 @@ export type TaiKhoan = components["schemas"]["Accounts"]["accounts"][number];
 export type Nguoi = components["schemas"]["Person"];
 export type Duyet = { role_code: string; person_id?: number };
 export type MoLai = { temporary_password: string };
+export const nhomTaiKhoan = [
+  { status: "cho_duyet", ten: "Chờ duyệt" },
+  { status: "hoat_dong", ten: "Đang làm" },
+  { status: "khoa", ten: "Đã khoá" },
+  { status: "tu_choi", ten: "Đã từ chối" },
+] as const;
+
 type KetQua = components["schemas"]["AccountResult"];
 
 // Bốn vai trạm duyệt được (shop-facts.md §3); `owner` chỉ lệnh khởi tạo đặt được (ADR-109 điểm 3, Sửa đổi).
@@ -25,7 +32,7 @@ export const tenVai = (ma: string | null) => ma === "owner" ? "Chủ quán" : va
 
 export function useTaiKhoan() {
   const api = useApi();
-  return useQuery({ queryKey: ["accounts"], queryFn: async () => {
+  return useQuery<components["schemas"]["Accounts"], ApiFailure>({ queryKey: ["accounts"], queryFn: async () => {
     const r = await call(api.GET("/accounts"));
     if (!r.ok) throw r.failure;
     return r.data;
@@ -69,8 +76,9 @@ export function useMoLai(account_id: number) {
   return useGhiTaiKhoan((body: MoLai) => call(api.POST("/accounts/{account_id}/unlock", { ...duong(account_id), body })));
 }
 
-export function loiNhanVien(failure: ApiFailure) {
+export function loiNhanVien(failure: ApiFailure, doc = false) {
   if (failure.kind !== "rejected") return "Chưa xác nhận được kết quả. Hãy đọc lại danh sách để kiểm tra.";
+  if (doc && failure.code !== "unauthenticated" && failure.code !== "owner_only") return "Không đọc được. Mã: " + failure.code;
   switch (failure.code) {
     case "account_not_pending":
     case "account_not_active":
@@ -86,4 +94,22 @@ export function loiNhanVien(failure: ApiFailure) {
 export function oLoiNhanVien(failure: ApiFailure) {
   if (failure.kind !== "rejected") return undefined;
   return failure.field ?? (failure.code === "password_too_short" ? "temporary_password" : undefined);
+}
+
+// NV-09: mỗi cửa đọc một khoá; dùng mặc định đọc lại khi mở màn, quay lại cửa sổ và mạng về của ApiProvider.
+export function useHoSoNhanVien() {
+  const api = useApi();
+  return useQuery<components["schemas"]["StaffProfiles"], ApiFailure>({ queryKey: ["staff-profiles"], queryFn: async () => {
+    const r = await call(api.GET("/staff-profiles"));
+    if (!r.ok) throw r.failure;
+    return r.data;
+  } });
+}
+export function useCongNhanVien(from: string, to: string) {
+  const api = useApi();
+  return useQuery<components["schemas"]["AttendanceDays"], ApiFailure>({ queryKey: ["attendance-days", from, to], queryFn: async () => {
+    const r = await call(api.GET("/attendance-days", { params: { query: { from, to } } }));
+    if (!r.ok) throw r.failure;
+    return r.data;
+  } });
 }
