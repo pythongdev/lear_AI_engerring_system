@@ -1,103 +1,145 @@
 # Các khối giao diện của trang Tổng quan
 
 Bản thiết kế nằm ở [tong-quan.html](tong-quan.html), mở trực tiếp từ file và
-không kết nối hệ thống. Phần tổng kết theo kỳ dùng **số liệu minh hoạ**; phần
-phục vụ giữ bản chụp từ máy phát triển ngày 16/11/2026 lúc 16:21:23 (giờ Việt
-Nam). Đường dẫn và các khối giao diện thật vẫn do
+không kết nối hệ thống. Cập nhật **2026-12-01 theo phiếu TQ-02 do Claude giao**,
+dựa trên nền T-388 và bốn lời chủ repo chọn ngày 2026-12-01. Đây là bản mẫu với
+số minh hoạ; không chốt luật nghiệp vụ, không đọc API và không lưu dữ liệu.
+Đường dẫn và các khối giao diện thật vẫn do
 [01-khung-fe.md](../../../01-khung-fe.md) cùng `fe/` nắm.
+
+## Thứ tự trang và phần Lúc này
+
+Sau đầu trang là **Lúc này**, trước bộ chọn kỳ và toàn bộ tổng kết. Mốc đọc
+ghi rõ **16:21:23 ngày 16/11/2026, giờ Việt Nam**, giữ từ bản chụp máy phát
+triển của nền T-388. Không đổi mốc nguồn thành ngày minh hoạ, không cộng các
+số này vào tổng kết theo kỳ.
+
+Nội dung từ dải cần chú ý đến biểu mẫu số tối thiểu giữ nguyên HTML của nền:
+số bàn đang phục vụ; *Đã ra* và *Còn thiếu*, mỗi bảng có mười một dòng tại
+quán đúng thứ tự, kể cả tên lặp, cùng nhóm giao hàng trực tuyến đang trống;
+tiến độ bán, tiền bán tạm tính và người đang làm. Những lý do chưa có số liệu
+vẫn nguyên. *Còn thiếu gì* giữ ba mươi nguyên liệu, trạng thái thiếu người,
+mười món với số khách đặt/đã ra. Không thêm đơn vị cho mục nguồn chưa có.
+Biểu mẫu *Số tối thiểu của ngày* thử nhập được và không lưu dữ liệu.
 
 ## Tổng kết theo kỳ
 
-Cập nhật 2026-12-01 theo phiếu việc T-388 do Claude giao: bộ chọn *Hôm nay ·
-Tuần trước · Tháng trước* mặc định ở *Hôm nay*. Ba bộ số cố định nằm trong object
-`periodData` ngay trong HTML; JavaScript thuần cập nhật tiêu đề, tóm tắt và
-cả bảy khối khi đổi kỳ. Không tải thư viện, không đọc API hay lưu dữ liệu.
+Ba nút **Hôm nay · Tuần này · Tháng này**, mặc định *Hôm nay*. Ngày đang xem
+minh hoạ là **Thứ Năm 17/12/2026**; không đọc ngày của máy.
 
-Ngày minh hoạ là 01/12/2026; tuần là 23–29/11/2026 (thứ Hai đến Chủ nhật);
-tháng là 11/2026 — tức tuần và tháng đã trọn trước ngày đang xem, nên nút ghi
-*Tuần trước*, *Tháng trước* (Claude đổi từ *Tuần này*, *Tháng này* khi duyệt). Đây là các kỳ mẫu đủ 1, 7 và 30
-ngày, không tự xác định tuần/tháng hiện tại theo đồng hồ. Tiêu đề và lời dẫn
-trên trang nói rõ kỳ thực tế đang minh hoạ.
+| Kỳ | Khoảng đang xem | Kỳ trước cùng độ dài |
+|---|---|---|
+| Hôm nay | 17/12/2026, 1 ngày | 16/12/2026, 1 ngày |
+| Tuần này | Thứ Hai 14/12–Thứ Năm 17/12/2026, 4 ngày | 07/12–10/12/2026, 4 ngày |
+| Tháng này | 01/12–17/12/2026, 17 ngày | 01/11–17/11/2026, 17 ngày |
+
+JavaScript thuần trong HTML cộng các dòng của `dailyData` thành `periodData`.
+Tiền, đơn, suất, lượng nhập/dùng, ngày công và các lượt hoạt động dao động theo
+ngày; tuần là bốn ngày cuối của tháng, hôm nay là ngày cuối của tuần. Số tháng
+đối chiếu cũng có 17 dòng riêng. Không nhân số ngày bằng một ngày mẫu. Chuyển
+kỳ cập nhật tiêu đề, tóm tắt và cả bảy khối; số nhập/dùng trong khối nguyên
+liệu và mua thêm đổi theo kỳ.
+
+Cả ba kỳ cùng kết thúc 17/12 nên **số còn, TB 7 ngày gần nhất và gợi ý mua
+cùng một mốc**, không đổi chỉ vì người xem đổi kỳ. Mỗi dòng mua thêm có cả
+lượng đã nhập và đã dùng trong kỳ để phân biệt dòng chảy trong kỳ với số còn.
+Mẫu lấy 7 ngày có ghi dùng 11/12–17/12, gồm cả ngày đang xem; đây là giả định
+cho số minh hoạ, không chốt mốc đọc của hệ thống thật.
+
+## Danh mục khối và bảng mã
+
+Bảng cuối HTML liệt kê đúng các mã `data-component` dưới đây. Công tắc
+*Hiện tên các khối* mặc định tắt; bật lên thấy tên tiếng Việt. Bảng mã kỹ
+thuật mặc định đóng. Khối nguyên liệu cần để ý thay mã và nội dung của khối
+nguyên liệu cũ. Hai chỉ số ngoài phạm vi đã được gỡ cả dữ liệu, công thức và
+liên kết; khối hiệu quả còn hai chỉ số.
 
 | Mã `data-component` | Tên tiếng Việt khi bật công tắc | Nội dung |
 |---|---|---|
-| `BoChonKy` | Bộ chọn kỳ | Ba nút chọn ngày, tuần và tháng minh hoạ. |
-| `TomTatKy` | Tóm tắt kỳ | Ba câu về tiền bán, điểm đáng chú ý và việc cần làm. |
-| `DoanhThuKy` | Doanh thu trong kỳ | Tổng tiền, đơn, năm kênh, so kỳ trước và món bán chạy. |
-| `NguyenLieuDaDung` | Nguyên liệu đã dùng | Lượng ghi dùng theo tên và đơn vị. |
-| `NguyenLieuConThieu` | Nguyên liệu còn thiếu | Số còn cuối kỳ, mức tối thiểu đề xuất và số lần hết. |
-| `CanMuaThem` | Cần mua thêm | Lượng bù và ước tiền; chủ quán quyết. |
-| `NguoiLamTrongKy` | Người làm trong kỳ | Số người khác nhau và giờ công theo bốn vai. |
-| `HieuQuaCongViec` | Hiệu quả công việc | Bốn chỉ số có công thức và nhãn chờ chốt. |
-| `DeXuatCaiThien` | Đề xuất cải thiện | Bốn gợi ý có liên kết tới số liệu làm căn cứ. |
+| `KhungChuQuan` | Khung trang chủ quán | Vỏ trang nối điều hướng và nội dung. |
+| `ThanhDieuHuong` | Thanh điều hướng | Điều hướng theo nhóm trang, giữ các liên kết. |
+| `NhomDieuHuong` | Nhóm điều hướng | Một nhóm liên kết cùng mảng. |
+| `TrangTongQuan` | Trang tổng quan | Lúc này đứng trước tổng kết theo kỳ. |
+| `DauTrang` | Đầu trang | Tiêu đề chung Tổng quan. |
+| `DaiCanDeY` | Dải cần chú ý | Các lý do chưa có dữ liệu của bản chụp. |
+| `TheSo` | Thẻ chỉ số | Bàn đang phục vụ, tiến độ, tạm tính, người đang làm. |
+| `BangDuLieu` | Bảng dữ liệu | Danh sách, bảng của bản chụp. |
+| `HuyHieuTrangThai` | Nhãn trạng thái | Nhãn trong bản chụp. |
+| `FormToiThieu` | Biểu mẫu số tối thiểu | Hai số tối thiểu và nút lưu minh hoạ. |
+| `BoChonKy` | Bộ chọn kỳ | Ba nút và tiêu đề kỳ, mặc định Hôm nay. |
+| `TomTatKy` | Tóm tắt kỳ | Tiền bán, người làm và số ngày chưa đối soát. |
+| `DoanhThuKy` | Doanh thu trong kỳ | Tổng sau hoàn, đơn, năm kênh, so kỳ trước, món bán chạy, trạng thái đối soát từng ngày. |
+| `NguyenLieuDaDung` | Nguyên liệu đã dùng | Nhập và dùng trong kỳ theo từng thứ, cùng đơn vị. |
+| `NguyenLieuCanDeY` | Nguyên liệu cần để ý | Hiệu số nhập − dùng cộng dồn, ước tính ngày còn dùng, nhắc POS theo tỉ lệ. |
+| `CanMuaThem` | Cần mua thêm | Gợi ý lượng và ước tiền theo công thức, nhãn chờ quyết. |
+| `NguoiLamTrongKy` | Người làm trong kỳ | Người khác nhau, ngày công, năm số đếm mỗi người; căn cứ POS/tối thiểu từng ngày. |
+| `HieuQuaCongViec` | Hiệu quả công việc | Doanh thu / ngày công và đơn / người; công thức có nhãn chờ chốt. |
+| `DeXuatCaiThien` | Đề xuất cải thiện | Chỉ luật R1–R6 đang bật, mỗi câu có mã và liên kết tới số căn cứ. |
 
-### Số liệu và nguồn đối chiếu
+## Công thức và nguồn số minh hoạ
 
-- [Tổng kết](../tong-ket/tong-ket.html) cung cấp kiểu nút chọn kỳ, khối tiền và
-  mức nền mỗi ngày: 6.480.000 đ sau hoàn, 216 suất, 24 giờ công. Tuần/tháng lần
-  lượt nhân 7/30 cho tiền, đơn, suất, lượng dùng và giờ công. Các tỷ lệ có thể
-  giữ nguyên khi tử và mẫu cùng tăng; số người vẫn là bốn người khác nhau.
-- `master_plan/shop-facts.md` §2 cung cấp năm kênh. Chữ trên trang lần lượt là
-  Web giao hàng (`delivery`), Web đến lấy (`pickup`), Quét QR tại bàn
-  (`qr_table`), Nhân viên đặt hộ tại quán (`staff_pos`), Đặt trước qua điện
-  thoại (`phone_preorder`). Tiền chia năm kênh là minh hoạ, không định nghĩa
-  cách phân bổ tiền của phiên bàn. Hai kênh tại bàn cộng 4.380.000 đ/ngày
-  sau hoàn, khớp 4.440.000 đ trừ 60.000 đ của Tổng kết; đến lấy và điện thoại
-  cộng 1.260.000 đ; giao hàng 840.000 đ. Đơn đếm lượt đặt, không phải hoá đơn.
-- `master_plan/shop-facts.md` §4.3 cung cấp tên món bán chạy Combo “Đầy đủ”
-  trứng chín. Không thêm hoặc đặt lại giá bán món. Những tên món của bản chụp
-  cũ được giữ nguyên.
-- [Tổng kết](../tong-ket/tong-ket.html) cung cấp tên, đơn vị và giá mua minh
-  hoạ: Bột gạo 30.000 đ/kg, Thịt heo 100.000 đ/kg, Trứng 3.000 đ/quả, Giò
-  120.000 đ/kg, Hành khô 50.000 đ/kg, Rau thơm 50.000 đ/kg. Bảng mua bù chỉ
-  dùng Bột gạo, Trứng và Hành khô. Trứng/quả và Giò/kg cũng có trong
-  [Nguyên liệu](../nguyen-lieu/nguyen-lieu.html); Bột gạo, Thịt heo và Hành
-  khô có ở [Khoản chi](../khoan-chi/khoan-chi.html). Không đổi đơn vị của
-  bản chụp cũ (ví dụ Trứng/vỉ và Giò/cái), không tự quy đổi chúng.
-- `master_plan/shop-facts.md` §3 và [Nhân viên](../nhan-vien/nhan-vien.html)
-  cung cấp bốn vai: Người đứng quầy, Người tráng bánh, Người gấp bánh,
-  Người canh & dọn. Mẫu giữ cùng bốn người trong cả ba kỳ; giờ công gồm
-  chuẩn bị và dọn dẹp, không đặt thêm giờ mở cửa hay vai đi giao riêng.
+Tên và giá mua giữ từ nền T-388, không thêm tên món, kênh hay nguyên liệu:
 
-Số tồn chỉ là số tại mốc cuối kỳ; không nhân số tồn theo ngày. Các mức tối
-thiểu (10 kg bột, 30 quả trứng, 1 kg hành khô), số lần hết, đơn, món bán chạy,
-thời gian ra món và hao hụt đều là giả định để duyệt bố cục. Lượng mua bù =
-max(0, tối thiểu minh hoạ − còn); tổng ước tiền cộng đúng từng dòng, chưa là
-khoản chi. Trang ghi **gợi ý, chủ quán quyết**, mức tối thiểu chờ chốt.
+- Năm kênh: Web giao hàng, Web đến lấy, Quét QR tại bàn, Nhân viên đặt hộ tại
+  quán, Đặt trước qua điện thoại. “Đơn” là lượt đặt, không phải số hoá đơn của
+  phiên bàn. Cộng tiền năm kênh khớp tổng sau hoàn; phân chia tiền phiên bàn
+  vẫn chỉ là minh hoạ, cách gom chính thức chờ thiết kế của Claude.
+- Món bán chạy minh hoạ: Combo “Đầy đủ” trứng chín. Không đặt lại giá bán món.
+- Bột gạo 30.000 đ/kg, Thịt heo 100.000 đ/kg, Trứng 3.000 đ/quả, Giò
+  120.000 đ/kg, Hành khô 50.000 đ/kg. Rau thơm vẫn dùng kg, nhưng minh hoạ
+  tình huống **chưa ghi giá mua gần nhất** để hiện *chưa có giá*; không bịa giá
+  thay thế. Không đổi đơn vị Trứng/vỉ, Giò/cái của bản chụp phục vụ.
+- Người 1–4 lần lượt mang vai Người đứng quầy, Người tráng bánh, Người gấp
+  bánh, Người canh & dọn. Một người có đi làm một ngày = **1 ngày công**.
+  Mỗi người hiện ngày công, đơn ghi lúc đứng quầy, lần đi giao, lần huỷ, lần
+  hoàn. Thứ tự cố định theo số người; không điểm, không hạng. Số POS khai là
+  dữ liệu riêng, không tính từ số người chấm công hay số vai.
 
-Bốn chỉ số hiệu quả đều ghi **cách tính đề xuất, chờ chủ quán chốt** ngay dưới
-công thức: doanh thu / tổng giờ công; đơn / người khác nhau; tổng phút từ xác
-nhận đến món đầu ra / đơn có đủ mốc; kg bột hao hụt / kg bột đã dùng × 100.
-Lượng đã dùng có gồm phần hao minh hoạ; không gộp kg và quả để tính tỷ lệ.
-So kỳ trước lấy chênh lệch tổng doanh thu / doanh thu kỳ trước × 100; tháng
-10 có 31 ngày, tháng 11 có 30 ngày nên chênh lệch tổng không nói riêng năng
-suất mỗi ngày. Mỗi đề xuất liên kết tới con số đang hiển thị, không đặt luật
-đổi giá, giờ bán hay lương.
+Số còn = tổng đã nhập − tổng đã dùng, gồm cộng dồn trước 01/12 và các dòng
+đến 17/12. Mức dùng trung bình = lượng dùng của 7 ngày có ghi dùng gần nhất
+chia 7; còn dùng khoảng N ngày = số còn / mức dùng ấy. Mỗi dòng hiện lượng
+nhập gần nhất, ngày nhập và tỉ lệ nhắc; mẫu dùng mặc định **20%**. Chỉ khi số
+còn **nhỏ hơn** lượng nhập gần nhất × tỉ lệ mới có nhãn **Nhắc POS kiểm tra**,
+không kết luận tình trạng nguyên liệu thay người đọc.
 
-## Thông tin hiện có được giữ
+Lượng gợi ý = max(0, mức dùng TB 7 ngày × số ngày muốn đủ − số còn).
+Ước tiền = lượng gợi ý × giá mua gần nhất. Công thức xuất hiện một lần trong
+khối mua thêm, cùng nhãn **gợi ý, chủ quán quyết**. Mẫu dùng **3 ngày — chờ
+chủ quán đặt (U-127)**, không coi 3 là mặc định nghiệp vụ. Dòng không có giá
+hiện *chưa có giá*, không tính là 0 đồng; tạm cộng chỉ các dòng có giá.
+Dòng gợi ý bằng 0 vẫn hiện để đối chiếu phép max. Lượng gợi ý **làm tròn lên** theo đơn vị mua (quả: số nguyên; kg: 0,1 kg),
+rồi mới nhân giá; Claude thêm khi duyệt TQ-02 vì không mua được 0,29 quả trứng. Các số khác chỉ làm tròn khi hiển thị.
 
-Phần *Bản chụp phục vụ · 16/11/2026* ghi mốc riêng và không đổi theo bộ chọn
-kỳ. Nó giữ số bàn đang phục vụ; *Đã ra* và *Còn thiếu*, mỗi bảng có mười một
-dòng tại quán đúng thứ tự, kể cả những tên xuất hiện hai lần, cùng nhóm giao
-hàng trực tuyến đang trống. Tiếp đó là tiến độ bán, tiền bán tạm tính và số
-người đang làm. Các lý do chưa có số liệu giữ nguyên, không thay bằng số mẫu.
+Hiệu quả chỉ có **doanh thu / tổng ngày công** và **đơn / số người khác nhau
+đã làm**. Cả hai có công thức và nhãn **cách tính đề xuất, chờ chủ quán chốt**;
+mẫu số 0 thì hiện *Chưa tính được*. Chênh lệch doanh thu = (kỳ này − kỳ
+trước) / kỳ trước × 100. Có ngày chưa đối soát thì tổng và tóm tắt ghi
+*doanh thu kỳ chưa chắc*, kèm số ngày và danh sách trạng thái từng ngày.
 
-Phần *Còn thiếu gì* giữ cả ba mươi nguyên liệu, trạng thái thiếu người và mười
-món với số khách đặt và đã ra. Không gắn thêm đơn vị cho mục nguồn chưa có đơn
-vị. Biểu mẫu *Số tối thiểu của ngày* vẫn thử nhập được và không lưu dữ liệu.
+## Đề xuất theo bản nháp luật
 
-Các mã cũ vẫn giữ trong bảng cuối HTML: `KhungChuQuan`, `ThanhDieuHuong`,
-`NhomDieuHuong`, `TrangTongQuan`, `DauTrang`, `DaiCanDeY`, `TheSo`,
-`BangDuLieu`, `HuyHieuTrangThai`, `FormToiThieu`.
+Khối ghi **bản nháp luật, chờ chủ quán duyệt (U-128)**. Hàm `suggestionsFor`
+chỉ phát câu của sáu luật trong phiếu, không tạo luật mới, không nêu tên người
+hay so người với người. Một luật có thể hiện nhiều dòng cho nhiều thứ/kênh.
 
-## Bố cục và tên khối
+| Mã | Điều kiện bật | Con số được liên kết trên trang |
+|---|---|---|
+| R1 | Doanh thu giảm từ 10% | Tổng doanh thu, chênh lệch, tiền kỳ trước cùng độ dài. |
+| R2 | Một kênh giảm từ 20% | Tiền kênh và tiền kênh của kỳ trước. |
+| R3 | Một thứ còn dùng ít hơn số ngày muốn đủ | Số còn, mức dùng và gợi ý mua của thứ ấy cho 3 ngày. |
+| R4 | Có ngày POS khai số người dưới tối thiểu | Số ngày và chi tiết POS/tối thiểu từng ngày. |
+| R5 | Có ngày chưa nhập số tối thiểu | Số ngày và chi tiết các ngày chưa có mốc. |
+| R6 | Có ngày chưa đối soát | Số ngày và trạng thái đối soát từng ngày. |
 
-Giữ màu xanh, nền giấy, font hệ thống và thanh điều hướng của trang cũ. Trên
-máy tính điều hướng ở bên trái; trên điện thoại ở đáy màn hình. Dưới 600px,
-các khối nội dung và chỉ số xếp một cột; bảng cũ và bảng mã ngắt dòng để vừa
-390px. Bộ chọn kỳ vẫn là ba nút cạnh nhau, dùng bàn phím được và có
-`aria-pressed`; tiêu đề kỳ thông báo thay đổi qua `aria-live`.
+Luật không bật không hiện câu. Các kỳ có ít nhất hai mã luật bật và không
+bật hết cả sáu. Đây vẫn là danh sách chờ chủ quán duyệt, không phải quyết
+định nghiệp vụ của người thi công.
 
-Công tắc *Hiện tên các khối* mặc định tắt, bật lên thì mỗi khối mới hiện tên
-tiếng Việt. Mã PascalCase không dấu nằm ở `data-component`; bảng mã cuối
-trang mặc định đóng và liệt kê cả mã cũ lẫn mã mới.
+## Bố cục và thao tác
+
+Giữ màu xanh, nền giấy, font hệ thống và thanh điều hướng của nền. Trên máy
+tính điều hướng bên trái; trên điện thoại ở đáy màn hình. Dưới 600px, nội
+dung, chỉ số, biểu mẫu và số đếm từng người xếp một cột. Bảng cũ và bảng mã
+ngắt dòng. Ba nút kỳ cạnh nhau, dùng bàn phím được và có `aria-pressed`;
+tiêu đề kỳ thông báo thay đổi bằng `aria-live`. Các mục căn cứ từng ngày
+mở/đóng bằng `details`; liên kết đề xuất trỏ tới số hiện sẵn ngoài `details`.

@@ -84,6 +84,12 @@ muốn đủ, bản nháp 4–6 luật đề xuất có ngưỡng để chủ qu
 *giờ công* → *ngày công*; bỏ *thời gian ra món* và *hao hụt*; *Còn thiếu* dùng nhắc tỉ lệ và *còn dùng N ngày*; *Cần
 mua* theo công thức TQ-01; đề xuất theo bản nháp luật; ảnh hiện tại lên đầu trang. Cập nhật `component.md`.
 **Acceptance** ba kỳ đổi số; không chữ *giờ công* / *hao hụt*; gate xanh; Claude chụp 1440px và 390px.
+**Nhận việc 2026-12-01:** thực hiện Codex (phiên log `../lean_wt/_claude_logs/TQ-02/codex.log`, báo cáo `bao-cao.md` cùng thư
+mục), worktree `../lean_wt/TQ-02` nhánh `codex/TQ-02` trên nền T-388 chưa commit; duyệt Claude. Ngày minh hoạ đổi sang Thứ Năm
+17/12/2026 để *Tháng này* khác *Hôm nay*; phần *Lúc này* lên đầu; bỏ giờ công, hao hụt, thời gian ra món; *Nguyên liệu cần để ý*
+thay *còn thiếu*; luật đề xuất R1–R6 là bản nháp của Claude chờ U-128. Claude kiểm: gate trong worktree xanh; chụp Chrome headless
+1440px ba kỳ, không lỗi JS; iframe 390px `scrollWidth=390` ba kỳ. Claude sửa một chỗ: lượng gợi ý mua **làm tròn lên** theo đơn vị
+(quả số nguyên, kg 0,1) trước khi nhân giá — bản Codex ra 240,29 quả trứng; sau sửa 241 quả, tổng có giá 3.201.000 đ.
 
 <a id="tq-03"></a>
 ### TQ-03 — Chỗ lưu số ngày muốn đủ
