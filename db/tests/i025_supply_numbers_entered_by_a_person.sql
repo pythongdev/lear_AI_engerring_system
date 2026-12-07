@@ -164,7 +164,8 @@ BEGIN
 
   -- Vế "máy không giữ thứ gì để tự tính" (tầng 3, kiểm bằng ĐỌC LƯỢC ĐỒ): danh sách cột của hai
   -- bảng là đúng danh sách dưới đây. T-186 cho phép reminder_ratio theo I-025 sửa 2026-10-14;
-  -- KC-02, ADR-147 điểm 4 thêm cặp dấu ngừng; vẫn không cất định lượng suất, tổng hay kết luận thiếu.
+  -- KC-02, ADR-147 điểm 4 thêm cặp dấu ngừng; TQ-03, ADR-149 điểm 7 thêm số ngày muốn đủ chủ quán đặt;
+  -- vẫn không cất định lượng suất, tổng, gợi ý mua hay kết luận thiếu.
   SELECT string_agg(table_name::text, ',' ORDER BY table_name::text COLLATE "C") INTO cols
   FROM information_schema.tables WHERE table_schema = 'shop' AND table_name LIKE 'supply%';
   IF cols IS DISTINCT FROM 'supply_day_entry,supply_item' THEN
@@ -172,7 +173,7 @@ BEGIN
   END IF;
   SELECT string_agg(column_name::text, ',' ORDER BY column_name::text COLLATE "C") INTO cols
   FROM information_schema.columns WHERE table_schema = 'shop' AND table_name = 'supply_item';
-  IF cols IS DISTINCT FROM 'created_at,deleted_at,deleted_by_person_id,id,name,purchase_unit,reminder_ratio' THEN
+  IF cols IS DISTINCT FROM 'created_at,deleted_at,deleted_by_person_id,id,name,purchase_unit,reminder_ratio,target_days' THEN
     RAISE EXCEPTION 'I-025: cột của supply_item khác danh sách đã duyệt: %', cols;
   END IF;
   RAISE NOTICE 'I-025 đọc lược đồ — supply_item: %', cols;

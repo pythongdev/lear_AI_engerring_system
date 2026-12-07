@@ -11206,6 +11206,7 @@ x-constraint-errors:
   supply_item_pkey: internal
   supply_item_purchase_unit_not_blank_check: internal
   supply_item_reminder_ratio_range_check: invalid_request
+  supply_item_target_days_positive_check: invalid_request
   table_session_bill_fkey: internal
   table_session_id_closed_key: internal
   table_session_id_if_closed_key: internal

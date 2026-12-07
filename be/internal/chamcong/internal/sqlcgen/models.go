@@ -739,6 +739,7 @@ type SupplyItem struct {
 	ReminderRatio     pgtype.Numeric
 	DeletedAt         pgtype.Timestamptz
 	DeletedByPersonID pgtype.Int8
+	TargetDays        pgtype.Int4
 }
 
 type TableSession struct {

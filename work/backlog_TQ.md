@@ -99,6 +99,12 @@ thay *còn thiếu*; luật đề xuất R1–R6 là bản nháp của Claude ch
 sửa có vết (I-018); tài liệu lát mới `docs/product/2-db/31-…` và `07-thu-tu-migration.md`. Theo ADR-149 điểm 7: cột
 `supply_item.target_days` cho phép `NULL` (mặc định 3 ở backend); ngưỡng luật cố định nên không có chỗ lưu ngưỡng.
 **Acceptance** migration xuôi · lùi · xuôi lại xanh; ràng buộc từ chối 0 và âm; Gate 1e xanh.
+**Nhận việc 2026-12-01:** thực hiện Codex (`../lean_wt/TQ-03`, nhánh `codex/TQ-03` nền `9af04c3`, log và báo cáo
+`../lean_wt/_claude_logs/TQ-03/`), duyệt Claude. Claude viết trước `db/tests/tq03_supply_target_days.sql` và thêm `target_days`
+vào danh sách cột của test I-025. Codex viết migration `20261201120000_so_ngay_muon_du`, tài liệu lát 31, dòng bước 54; dừng
+đúng luật khi gate đòi file ngoài phiếu. Phiếu thiếu, Claude làm nốt: danh sách cột YC-26 trong `db/scenario/yc.sql`, ánh xạ
+`supply_item_target_days_positive_check → invalid_request` ở hợp đồng (0.82.1) và `apierr.go`, sinh lại 28 `models.go`, dòng
+§2 của `CLAUDE.md`. Claude chạy gate trong worktree: xanh, `db-check` 54 bước xuôi · lùi · xuôi lại, `be-check` 33/33.
 
 <a id="tq-04"></a>
 ### TQ-04 — Cửa đọc tổng kết theo kỳ: kỳ, doanh thu, món bán chạy

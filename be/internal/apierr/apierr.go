@@ -418,6 +418,7 @@ var constraintCodes = map[string]Code{
 	"assigned_task_assignee_person_fkey":               CodePersonNotFound,
 	"assigned_task_mark_assigned_task_fkey":            CodeAssignedTaskNotFound,
 	"supply_item_reminder_ratio_range_check":           CodeInvalidRequest,
+	"supply_item_target_days_positive_check":           CodeInvalidRequest,
 	"supply_item_name_key":                             CodeSupplyItemNameTaken,
 	"supply_day_entry_one_kind_per_item_day_key":       CodeSupplyDayEntryAlreadyRecorded,
 	"supply_day_entry_supply_item_fkey":                CodeSupplyItemNotFound,
