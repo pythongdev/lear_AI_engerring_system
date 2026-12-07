@@ -116,7 +116,8 @@ export function KhungTheoVai({ khung, children }: { khung: Khung; children: Reac
           </Button>
         </div>
       </header>
-      <main className="p-6">{children}</main>
+      {/* T-409: khung chủ quán không lề ngang dưới sm — từng màn tự đặt lề (01-khung-fe.md §6 hàng *Bề rộng điện thoại*). */}
+      <main className={khung === "/chu-quan" ? "py-6 sm:p-6" : "p-6"}>{children}</main>
     </div>
   );
 }

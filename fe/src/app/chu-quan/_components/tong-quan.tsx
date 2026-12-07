@@ -13,6 +13,7 @@ import type { components } from "@/lib/api/schema";
 import { CanChuY, khoiLucNay, lyDoChuaCo } from "./can-chu-y";
 import { useTongQuan } from "./du-lieu-tong-quan";
 import { FormToiThieu } from "./form-toi-thieu";
+import { leChu, theSatMep, voTrang } from "./khung-trang";
 import { TongKetKy } from "./tong-ket-ky";
 
 // Múi giờ quán: master_plan/shop-facts.md §1.
@@ -25,7 +26,7 @@ function ngayBan(ngay: string) { return ngay.split("-").reverse().join("/"); }
 function Muc({ ten, id, canChuY = false, children }: { ten: string; id?: string; canChuY?: boolean; children: ReactNode }) {
   const tieuDe = useId();
   return <section id={id} aria-labelledby={tieuDe} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
-    <Card className={canChuY ? "h-full border-destructive/40 bg-destructive/5" : "h-full"}>
+    <Card className={`h-full ${theSatMep} ${canChuY ? "ring-destructive/40 bg-destructive/5 max-sm:border-destructive/40" : ""}`}>
       <CardHeader><CardTitle className="flex flex-wrap items-center gap-2">
         <h2 id={tieuDe} className="text-sm font-medium text-muted-foreground">{ten}</h2>
         {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
@@ -60,8 +61,8 @@ function CacPhan({ data }: { data: components["schemas"]["OverviewPortions"] }) 
 }
 
 export function TrangTongQuan() {
-  return <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
-    <h1 className="text-2xl font-semibold">Tổng quan</h1>
+  return <div className={`${voTrang} max-w-6xl space-y-6`}>
+    <h1 className={`text-2xl font-semibold ${leChu}`}>Tổng quan</h1>
     <Suspense fallback={<p role="status">Đang đọc…</p>}><CanChuY /></Suspense>
     <LucNay />
     <TongKetKy />
@@ -78,16 +79,16 @@ function LucNay() {
   const conThieuGi = !!data && (kiemTra.length > 0 || data.shortages.menu_items.items.length > 0
     || thieuNguoi?.status === "unavailable" || (thieuNguoi?.status === "available" && thieuNguoi.short));
   return <section aria-labelledby={id} className="space-y-4">
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 ${leChu}`}>
       <h2 id={id} className="text-xl font-semibold">Lúc này</h2>
       {data && <p className="text-sm text-muted-foreground">Ngày bán {ngayBan(data.sale_date)} · Đọc lúc {dinhDangGio(data.read_at)}</p>}
     </div>
-    {query.isPending && <p role="status">Đang đọc tổng quan…</p>}
+    {query.isPending && <p role="status" className={leChu}>Đang đọc tổng quan…</p>}
     {query.isError && <Alert role="alert"><AlertDescription>
       {data ? `Không đọc được bản mới. Đang hiện bản đọc lúc ${dinhDangGio(data.read_at)} của ngày bán ${ngayBan(data.sale_date)}.` : "Không đọc được tổng quan."}
     </AlertDescription></Alert>}
     {data && <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         <Muc ten={data.provisional_sales.name}>
           <So>{tien.format(data.provisional_sales.amount_vnd)} đ</So>
           <p className="text-sm text-muted-foreground">Tiền bán tạm tính, chưa đối soát.</p>
@@ -104,7 +105,7 @@ function LucNay() {
             : <ChuaCo muc={data.workers_present} />}
         </Muc>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
         <Muc ten="Đã ra"><CacPhan data={data.served_portions} /></Muc>
         <Muc ten="Còn thiếu" id={khoiLucNay.conThieu} canChuY={data.missing_portions.rows.some((row) => row.quantity > 0)}>
           <CacPhan data={data.missing_portions} />
@@ -143,7 +144,7 @@ function LucNay() {
           </div>
         </div>
       </Muc>
-      <section id={khoiLucNay.toiThieu} aria-label="Nhập số tối thiểu" className="scroll-mt-4"><Card><CardContent>
+      <section id={khoiLucNay.toiThieu} aria-label="Nhập số tối thiểu" className="scroll-mt-4"><Card className={theSatMep}><CardContent>
         <FormToiThieu key={data.sale_date} data={data} />
       </CardContent></Card></section>
     </>}

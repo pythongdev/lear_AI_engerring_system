@@ -13,6 +13,7 @@ import type { components } from "@/lib/api/schema";
 
 import { useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
 import { useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
+import { theSatMep } from "./khung-trang";
 import { canCu, cauDeXuat } from "./khoi-de-xuat-ky";
 import { kyTheoUrl, tenKy } from "./tong-ket-ky";
 
@@ -96,7 +97,7 @@ export function CanChuY() {
   const dangDoc = tongQuan.isPending || ky.isPending;
 
   return <section id="can-chu-y" aria-labelledby={id} className="scroll-mt-4">
-    <Card className={tong > 0 ? "border-destructive/40 bg-destructive/5" : undefined}>
+    <Card className={`${theSatMep} ${tong > 0 ? "ring-destructive/40 bg-destructive/5 max-sm:border-destructive/40" : ""}`}>
       <CardHeader><CardTitle className="flex flex-wrap items-center gap-2">
         <h2 id={id} className="text-lg">Cần chú ý</h2>
         {tong > 0 && <Badge variant="destructive">{tong} mục</Badge>}

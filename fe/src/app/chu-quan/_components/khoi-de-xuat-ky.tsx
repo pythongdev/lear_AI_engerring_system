@@ -6,6 +6,7 @@
 import type { components } from "@/lib/api/schema";
 
 import { dinhDangTien, khoiCuaLuat, KhoiKy, ngayBanKy, tenKenh } from "./khoi-doanh-thu-ky";
+import { leChu } from "./khung-trang";
 import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
@@ -17,7 +18,7 @@ export function TomTatKy({ data }: { data: TongKet }) {
   const nay = data.current;
   const truoc = data.previous;
   const chuaDoiSoat = data.unreconciled_dates.length;
-  return <section id="ky-tom-tat" aria-label="Tóm tắt kỳ" className="space-y-1">
+  return <section id="ky-tom-tat" aria-label="Tóm tắt kỳ" className={`space-y-1 ${leChu}`}>
     <p>Doanh thu {dinhDangTien(nay.revenue.total_vnd)} ({phanTramDoi(nay.revenue.total_vnd, truoc.revenue.total_vnd) === null
       ? "kỳ trước không có doanh thu để so" : `${chuPhanTram(nay.revenue.total_vnd, truoc.revenue.total_vnd)} so với kỳ trước`}),
       {" "}{nay.order_count} đơn.</p>

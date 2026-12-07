@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { components } from "@/lib/api/schema";
 
+import { theSatMep } from "./khung-trang";
 import { chuPhanTram } from "./phan-tram-doi";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
@@ -46,7 +47,7 @@ export const tenKenh: Record<MaKenh, string> = {
 export function KhoiKy({ id, ten, canChuY = false, children }: { id: string; ten: string; canChuY?: boolean; children: ReactNode }) {
   const tieuDe = useId();
   return <section id={id} aria-labelledby={tieuDe} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
-    <Card className={canChuY ? "h-full border-destructive/40 bg-destructive/5 ring-destructive/30" : "h-full"}>
+    <Card className={`h-full ${theSatMep} ${canChuY ? "ring-destructive/40 bg-destructive/5 max-sm:border-destructive/40" : ""}`}>
     <CardHeader><CardTitle className="flex flex-wrap items-center gap-2"><h3 id={tieuDe}>{ten}</h3>
       {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}</CardTitle></CardHeader>
     <CardContent className="space-y-3">{children}</CardContent>
@@ -67,7 +68,7 @@ export function KhoiDoanhThuKy({ data }: { data: TongKet }) {
   const truocTheoKenh = new Map(truoc.by_channel.map((k) => [k.group_code, k.total_vnd]));
   const banChay = nay.best_sellers;
   const co = khoiCanChuY(data);
-  return <div className="grid gap-4 md:grid-cols-2">
+  return <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
     <KhoiKy id="ky-doanh-thu" ten="Doanh thu trong kỳ" canChuY={co.has("ky-doanh-thu")}>
       <p className="text-3xl font-semibold tracking-tight">{dinhDangTien(nay.revenue.total_vnd)}</p>
       <p>Kỳ trước: {dinhDangTien(truoc.revenue.total_vnd)} · {chuPhanTram(nay.revenue.total_vnd, truoc.revenue.total_vnd)}</p>

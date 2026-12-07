@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-409 **Trang chủ quán trên điện thoại chừa lề hai bên nên hiện ít thông tin** — L1 (FE chỉ bày + luật khuôn §6 + skill `fe-nhat-quan`), chủ repo yêu cầu 2026-12-07 (*"update lại ui ux skill dạng mobile thì bỏ khoảng cách giữa viền ngoài và component để cho hiện nhiều thông tin hơn"*); Claude làm · [chi tiết](#t-409)
 - [x] T-408 **Trang Tổng quan trống số trên máy dev và chưa làm nổi chỗ chủ quán cần chú ý** — L1 (FE chỉ bày + dữ liệu thử máy dev, không đổi hợp đồng, backend, migration), chủ repo yêu cầu 2026-12-07 (*"hãy đưa dữ liệu giả … sửa lại cho đẹp hơn và highlight những điểm mà chủ quán cần chú ý"*); Codex hết hạn mức tới 17:10, chủ repo chọn *"Claude làm luôn"* 2026-12-07 15:59 — Claude làm ở cây chính; phiếu `../lean_wt/_claude_logs/T-408/phieu.md` · [chi tiết](#t-408)
 - [x] T-407 **Tổng quan và Tổng kết lặp nhau, không dẫn qua lại; Tổng kết một ngày cũ vẫn bày *Cảnh báo sắp hết* của lúc này** — L1 (FE chỉ bày, đổi phạm vi hiển thị dòng route P4A-03), chủ repo yêu cầu 2026-12-07 (*"hãy thực hiện 3 đề xuất trên"*, §6.4 của `docs/product/4-fe/thiet_ke/chu_quan/danh-gia-cac-trang.md`); Claude làm · [chi tiết](#t-407)
 
@@ -692,6 +693,27 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 ## Chi tiết — việc cần làm
 
 <a id="t-379"></a>
+### T-409 — Điện thoại: thẻ sát mép màn hình trên trang chủ quán
+
+Chủ repo 2026-12-07, sau khi xem ảnh 390px của T-408: *"update lại ui ux skill dạng mobile thì bỏ khoảng cách giữa viền ngoài
+và component để cho hiện nhiều thông tin hơn"*. Claude đọc: "ui ux skill" là `fe-nhat-quan` (repo không có skill tên khác);
+skill không giữ luật nên luật vào owner `docs/product/4-fe/01-khung-fe.md` §6 (hàng mới *Bề rộng điện thoại*), skill U8 trỏ
+tới; phạm vi là trang **chủ quán** (trang khách theo mẫu điện thoại riêng ở `style.md`); áp ngay cho Tổng quan, màn khác áp
+khi được sửa lần tới — Claude chọn, chủ repo có thể yêu cầu quét hết. Thực hiện: Claude; người duyệt: chưa.
+
+Acceptance:
+1. `01-khung-fe.md` §6 có hàng *Bề rộng điện thoại*: dưới `sm` vỏ trang không lề ngang, thẻ không bo góc và không viền hai bên,
+   chữ ngoài thẻ giữ lề nhỏ; từ `sm` giữ như cũ; có ngày, người quyết, nơi để lớp dùng chung.
+2. Skill `fe-nhat-quan` mục U8 hỏi luật ấy và trỏ đúng hàng §6.
+3. `/chu-quan` ở 390px: thẻ chạm hai mép (ảnh chụp), không cuộn ngang; 1440px không đổi.
+4. Test Tổng quan cũ xanh; `./scripts/gate.sh` xanh.
+
+Bàn giao 2026-12-07 (Claude). Luật ở `01-khung-fe.md` §6 hàng *Bề rộng điện thoại* và hàng §4 `KhungTheoVai`; skill U8 trỏ tới.
+Lớp chung `fe/src/app/chu-quan/_components/khung-trang.ts`; `KhungTheoVai` bỏ lề ngang dưới `sm` chỉ ở `/chu-quan` (màn chủ quán
+khác còn lề `p-4` của chính nó). Đo ở 390px: thẻ *Cần chú ý* `x=0`, trang không cuộn ngang; 1440px `scrollWidth` 1440. Ảnh
+`../lean_wt/_claude_logs/T-408/t409-*.png`. 733 ca vitest (`tai-khoan`, `chu-quan`, `quay`, `tram`) xanh; `tsc`, `eslint`,
+`check-fe-rules` xanh; `./scripts/gate.sh` xanh (log `gate-t409.log`). Chưa người duyệt; màn chủ quán khác chưa áp.
+
 ### T-408 — Dữ liệu bán thử cho máy dev và làm nổi chỗ cần chú ý trên Tổng quan
 
 Chủ repo 2026-12-07 mở `http://localhost:3000/chu-quan`: *"hãy đưa dữ liệu giả hãy dùng skill ui ux để sửa lại cho đẹp
