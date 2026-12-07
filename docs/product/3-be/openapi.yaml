@@ -1811,6 +1811,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /supply-items/{supply_item_id}/target-days:
+    put:
+      operationId: setSupplyItemTargetDays
+      tags: [nguyenlieu]
+      summary: Chủ quán đặt số ngày muốn đủ của một nguyên liệu.
+      description: |
+        Cửa nguyenlieu/dat_so_ngay, lớp chu_quan (ADR-149 điểm 7).
+        target_days bắt buộc có mặt: số nguyên dương để đặt riêng, null để về mặc định 3.
+        Thiếu khóa, 0, âm, số lẻ, chuỗi hoặc bool trả 400 invalid_request field=target_days.
+        reason cắt khoảng trắng và bắt buộc không rỗng; sai trả invalid_request field=reason.
+        Kiểm đầu vào trước quyền như cửa reminder-ratio; không phiên trả unauthenticated,
+        người không phải chủ quán trả owner_only. Mã thứ không có trả 404 supply_item_not_found.
+        Cập nhật có vết bản trước/sau, người đặt và lý do; trả thứ đã đọc lại trong cùng giao dịch.
+      parameters:
+        - name: supply_item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetSupplyItemTargetDays'
+      responses:
+        '200':
+          description: Nguyên liệu đã đọc lại, số ngày đã áp mặc định và cờ cho biết có dùng mặc định.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyItem'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /supply-items:
     get:
       operationId: listSupplyItems
@@ -7596,7 +7636,7 @@ components:
       examples: ['1.75', '10', '0', '-4']
     SupplyItem:
       type: object
-      required: [supply_item_id, name, purchase_unit, purchased_total, used_total, balance, usage_estimate, reminder_ratio, latest_purchase_date, latest_purchase_measure, reminder_status, check_reminder, expense_item_id, expense_category_id, stopped_at]
+      required: [supply_item_id, name, purchase_unit, purchased_total, used_total, balance, usage_estimate, target_days, target_days_is_default, reminder_ratio, latest_purchase_date, latest_purchase_measure, reminder_status, check_reminder, expense_item_id, expense_category_id, stopped_at]
       properties:
         supply_item_id:
           type: integer
@@ -7622,6 +7662,14 @@ components:
           $ref: '#/components/schemas/Measure'
         usage_estimate:
           $ref: '#/components/schemas/SupplyUsageEstimate'
+        target_days:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Số ngày muốn đủ của thứ; đã áp mặc định 3 khi chưa đặt riêng (ADR-149 điểm 7).
+        target_days_is_default:
+          type: boolean
+          description: true khi target_days trong sổ là NULL và phản hồi dùng mặc định; đặt riêng 3 vẫn là false.
         reminder_ratio:
           type: string
           pattern: '^(0(\.[0-9]+)?|1(\.0+)?)$'
@@ -7754,6 +7802,18 @@ components:
         reminder_ratio:
           type: string
           pattern: '^(0(\.[0-9]{1,6})?|1(\.0{1,6})?)$'
+        reason:
+          type: string
+          minLength: 1
+    SetSupplyItemTargetDays:
+      type: object
+      required: [target_days, reason]
+      properties:
+        target_days:
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+          description: Số nguyên dương; null để ghi NULL và về mặc định 3. Không được thiếu khóa.
         reason:
           type: string
           minLength: 1

@@ -1,5 +1,6 @@
 -- name: Doc :many
 SELECT i.id, i.name, i.purchase_unit, linked.id AS expense_item_id, linked.expense_category_id, i.deleted_at AS stopped_at,
+       i.target_days,
        trim_scale(t.purchased)::text AS purchased_total,
        trim_scale(t.used)::text AS used_total,
        trim_scale(t.purchased - t.used)::text AS balance,

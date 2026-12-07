@@ -18,6 +18,13 @@ func (r repository) them(ctx context.Context, ten, donVi string) (int64, error) 
 func (r repository) datTiLe(ctx context.Context, id int64, ratio string) error {
 	return r.q.DatTiLe(ctx, sqlcgen.DatTiLeParams{ID: id, Column2: ratio})
 }
+func (r repository) datSoNgay(ctx context.Context, id int64, targetDays *int32) error {
+	var days pgtype.Int4
+	if targetDays != nil {
+		days = pgtype.Int4{Int32: *targetDays, Valid: true}
+	}
+	return r.q.DatSoNgay(ctx, sqlcgen.DatSoNgayParams{ID: id, TargetDays: days})
+}
 func (r repository) dat(ctx context.Context, id int64, donVi string) error {
 	return r.q.DatDonVi(ctx, sqlcgen.DatDonViParams{ID: id, Column2: donVi})
 }
@@ -56,6 +63,11 @@ func (r repository) doc(ctx context.Context, id int64, moc time.Time) ([]Thu, er
 			ReminderRatio: v.ReminderRatio, ReminderStatus: v.ReminderStatus, CheckReminder: v.CheckReminder,
 			ExpenseItemID: idPointer(v.ExpenseItemID), ExpenseCategoryID: idPointer(v.ExpenseCategoryID)}
 		item.UsageEstimate = UocTinh{Status: v.UsageStatus, UsageDays: v.UsageDays, UsedInWindow: v.UsedInWindow}
+		item.TargetDays = v.TargetDays.Int32
+		item.TargetDaysIsDefault = !v.TargetDays.Valid
+		if item.TargetDaysIsDefault {
+			item.TargetDays = SoNgayMuonDuMacDinh
+		}
 		if v.DaysLeft != "" {
 			d := v.DaysLeft
 			item.UsageEstimate.DaysLeft = &d

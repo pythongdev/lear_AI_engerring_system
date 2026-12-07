@@ -920,6 +920,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/supply-items/{supply_item_id}/target-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Chủ quán đặt số ngày muốn đủ của một nguyên liệu.
+         * @description Cửa nguyenlieu/dat_so_ngay, lớp chu_quan (ADR-149 điểm 7).
+         *     target_days bắt buộc có mặt: số nguyên dương để đặt riêng, null để về mặc định 3.
+         *     Thiếu khóa, 0, âm, số lẻ, chuỗi hoặc bool trả 400 invalid_request field=target_days.
+         *     reason cắt khoảng trắng và bắt buộc không rỗng; sai trả invalid_request field=reason.
+         *     Kiểm đầu vào trước quyền như cửa reminder-ratio; không phiên trả unauthenticated,
+         *     người không phải chủ quán trả owner_only. Mã thứ không có trả 404 supply_item_not_found.
+         *     Cập nhật có vết bản trước/sau, người đặt và lý do; trả thứ đã đọc lại trong cùng giao dịch.
+         */
+        put: operations["setSupplyItemTargetDays"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/supply-items": {
         parameters: {
             query?: never;
@@ -3925,6 +3951,13 @@ export interface components {
             used_total: components["schemas"]["Measure"];
             balance: components["schemas"]["Measure"];
             usage_estimate: components["schemas"]["SupplyUsageEstimate"];
+            /**
+             * Format: int32
+             * @description Số ngày muốn đủ của thứ; đã áp mặc định 3 khi chưa đặt riêng (ADR-149 điểm 7).
+             */
+            target_days: number;
+            /** @description true khi target_days trong sổ là NULL và phản hồi dùng mặc định; đặt riêng 3 vẫn là false. */
+            target_days_is_default: boolean;
             /** @description Tỉ phần theo từng thứ; mặc định 0.2, tức 20%. */
             reminder_ratio: string;
             /**
@@ -3996,6 +4029,14 @@ export interface components {
         };
         SetSupplyItemReminderRatio: {
             reminder_ratio: string;
+            reason: string;
+        };
+        SetSupplyItemTargetDays: {
+            /**
+             * Format: int32
+             * @description Số nguyên dương; null để ghi NULL và về mặc định 3. Không được thiếu khóa.
+             */
+            target_days: number | null;
             reason: string;
         };
         SetSupplyItemPurchaseUnit: {
@@ -7121,6 +7162,41 @@ export interface operations {
         };
         responses: {
             /** @description Nguyên liệu với tỉ lệ và lời nhắc đã tính lại. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyItem"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    setSupplyItemTargetDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supply_item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSupplyItemTargetDays"];
+            };
+        };
+        responses: {
+            /** @description Nguyên liệu đã đọc lại, số ngày đã áp mặc định và cờ cho biết có dùng mặc định. */
             200: {
                 headers: {
                     [name: string]: unknown;

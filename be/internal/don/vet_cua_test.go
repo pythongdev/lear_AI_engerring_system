@@ -677,6 +677,21 @@ var cacCaVet = []caVet{
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
+	{"nguyenlieu/dat_so_ngay", func(t *testing.T, c canh) dichVet {
+		r := gin.New()
+		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+		nguyenlieu.Routes(r, nguyenlieu.NewService(c.pool))
+		srv := httptest.NewServer(r)
+		t.Cleanup(srv.Close)
+		c.srv = srv
+		id := c.id(t, "INSERT INTO shop.supply_item(name) VALUES ($1) RETURNING id", t.Name())
+		// TQ-07, ADR-149 điểm 7: NULL (mặc định 3) → 5.
+		return dichVet{"supply_item", id, c.chu, "target_days", nil, float64(5), func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/supply-items/%d/target-days", id), c.chu,
+				map[string]any{"target_days": 5, "reason": "đặt số ngày muốn đủ kiểm vết"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
 	// Ba cửa sửa/ẩn của NV-07: lý do cố định do backend đặt, trigger ghi đúng một vết.
 	{"nhanvien/sua_danh_gia", func(t *testing.T, c canh) dichVet {
 		c.srv = nhanvienSrv(t, c)

@@ -78,3 +78,37 @@ func TestQC14_TiLeNhacSaiTruocQuyenVaDatabase(t *testing.T) {
 		})
 	}
 }
+
+// Không phiên, pool nil: thứ tự kiểm mã, số ngày, lý do phải đứng trước quyền và database.
+func TestQC14_SoNgayMuonDuSaiTruocQuyenVaDatabase(t *testing.T) {
+	r := gin.New()
+	nguyenlieu.Routes(r, nguyenlieu.NewService(nil))
+	cases := []struct{ path, body, field string }{
+		{"/supply-items/0/target-days", `{}`, "supply_item_id"},
+		{"/supply-items/nope/target-days", `{}`, "supply_item_id"},
+		{"/supply-items/1/target-days", `{}`, "target_days"},
+		{"/supply-items/1/target-days", `{"reason":"thiếu khóa"}`, "target_days"},
+		{"/supply-items/1/target-days", `{"target_days":null}`, "reason"},
+		{"/supply-items/1/target-days", `{"target_days":null,"reason":" \t"}`, "reason"},
+		{"/supply-items/1/target-days", `{"target_days":1,"reason":" \t"}`, "reason"},
+		{"/supply-items/1/target-days", `{"target_days":2147483647}`, "reason"},
+	}
+	for _, raw := range []string{`0`, `-1`, `1.5`, `"5"`, `true`, `false`, `[]`, `{}`, `2147483648`} {
+		cases = append(cases, struct{ path, body, field string }{
+			"/supply-items/1/target-days", `{"target_days":` + raw + `,"reason":"test"}`, "target_days",
+		})
+	}
+	for _, c := range cases {
+		t.Run(c.path+c.body, func(t *testing.T) {
+			w := httptest.NewRecorder()
+			r.ServeHTTP(w, httptest.NewRequest("PUT", c.path, strings.NewReader(c.body)))
+			var out struct{ Code, Field string }
+			if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil {
+				t.Fatal(err)
+			}
+			if w.Code != 400 || out.Code != "invalid_request" || out.Field != c.field {
+				t.Fatalf("muốn 400 invalid_request field=%s; nhận %d %s", c.field, w.Code, w.Body.String())
+			}
+		})
+	}
+}

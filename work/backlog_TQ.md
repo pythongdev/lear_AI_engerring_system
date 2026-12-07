@@ -139,6 +139,14 @@ cộng trên khoảng; doanh thu / ngày công, đơn / người. Xếp theo `pe
 **Mức** L2 (cửa ghi). **Ai** Codex, Claude duyệt. **Chờ** TQ-03.
 **Làm** một cửa ghi (Gate 1f một cửa mỗi ô), quyền `chu_quan`, sửa có lý do và vết, dòng ma trận vai.
 **Acceptance** POS và người làm bị từ chối; sửa để lại bản trước / sau; Gate 1f, 1g xanh.
+**Nhận việc 2026-12-02 → 2026-12-03:** thực hiện Codex (`../lean_wt/TQ-07`, nhánh `codex/TQ-07` nền `11a842f` + TQ-03
+chưa commit; log và báo cáo `../lean_wt/_claude_logs/TQ-07/`), duyệt Claude. Claude viết trước
+`be/internal/nguyenlieu/tq07_test.go`. Codex thêm cửa `nguyenlieu/dat_so_ngay` (`PUT /supply-items/{supply_item_id}/target-days`,
+`null` = về mặc định, lý do bắt buộc, vết qua `vongdoi.CoVet`), hằng `SoNgayMuonDuMacDinh = 3`, hai trường `target_days`,
+`target_days_is_default` ở nguyên liệu, `be/sqlc.yaml`, dòng ma trận vai. Claude thêm ca vết ở `be/internal/don/vet_cua_test.go`,
+danh sách trường ở `be/internal/tongquan/handler_test.go`, và hai trường mới vào mẫu của năm test Khoản chi (`kc11`, `kc14`–`kc17`;
+`kc17.test.tsx` là file chưa commit của KC-17 — commit KC-17 trước TQ-07 thì typecheck lệch ở commit giữa). Khi đưa về repo
+chính hợp đồng thành 0.85.0 (TQ-06 đã lấy 0.84.0). `./scripts/gate.sh` repo chính xanh 2026-12-03 (be-check 33/33, db-check, fe-check).
 
 <a id="tq-08"></a>
 ### TQ-08 — Đề xuất cải thiện theo luật

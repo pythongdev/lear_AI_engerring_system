@@ -19,9 +19,13 @@ var ThemThu = authz.Door{Code: "nguyenlieu/them_thu", Need: authz.NeedOwner}
 var DatDonVi = authz.Door{Code: "nguyenlieu/dat_don_vi", Need: authz.NeedOwner}
 var GhiSo = authz.Door{Code: "nguyenlieu/ghi_so", Need: authz.NeedOwner}
 var DatTiLe = authz.Door{Code: "nguyenlieu/dat_ti_le", Need: authz.NeedOwner}
+var DatSoNgay = authz.Door{Code: "nguyenlieu/dat_so_ngay", Need: authz.NeedOwner}
 var SuaSo = authz.Door{Code: "nguyenlieu/sua_so", Need: authz.NeedOwner}
 var DoiTenThu = authz.Door{Code: "nguyenlieu/doi_ten_thu", Need: authz.NeedCallingDoor}
 var NgungThu = authz.Door{Code: "nguyenlieu/ngung_thu", Need: authz.NeedCallingDoor}
+
+// SoNgayMuonDuMacDinh áp dụng khi thứ chưa đặt số ngày riêng (ADR-149 điểm 7).
+const SoNgayMuonDuMacDinh = 3
 
 var measurePattern = regexp.MustCompile(`^(0|[1-9][0-9]{0,8})(\.[0-9]{1,3})?$`)
 
@@ -43,6 +47,8 @@ type Thu struct {
 	UsedTotal             string     `json:"used_total"`
 	Balance               string     `json:"balance"`
 	UsageEstimate         UocTinh    `json:"usage_estimate"`
+	TargetDays            int32      `json:"target_days"`
+	TargetDaysIsDefault   bool       `json:"target_days_is_default"`
 }
 type UocTinh struct {
 	Status       string  `json:"status"`
@@ -198,6 +204,30 @@ func (s *Service) DatTiLe(ctx context.Context, nguoi, id int64, ratio, reason st
 			return e
 		}
 		if e = vongdoi.CoVet(ctx, tx, reason, func() error { return repo.datTiLe(ctx, id, ratio) }); e != nil {
+			return e
+		}
+		moc, e := ngayban.DongHo(ctx, tx)
+		if e != nil {
+			return e
+		}
+		out, e = repo.docThu(ctx, id, moc)
+		return e
+	})
+	return
+}
+
+// DatSoNgay ghi số ngày muốn đủ; nil đặt lại về mặc định, có vết chung (I-018).
+func (s *Service) DatSoNgay(ctx context.Context, nguoi, id int64, targetDays *int32, reason string) (out Thu, err error) {
+	err = authz.Run(ctx, s.pool, nguoi, DatSoNgay, func(tx pgx.Tx) error {
+		repo := newRepository(tx)
+		_, e := repo.khoaThu(ctx, id)
+		if errors.Is(e, pgx.ErrNoRows) {
+			return apierr.Error{Code: apierr.CodeSupplyItemNotFound}
+		}
+		if e != nil {
+			return e
+		}
+		if e = vongdoi.CoVet(ctx, tx, reason, func() error { return repo.datSoNgay(ctx, id, targetDays) }); e != nil {
 			return e
 		}
 		moc, e := ngayban.DongHo(ctx, tx)

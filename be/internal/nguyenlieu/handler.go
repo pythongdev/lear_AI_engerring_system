@@ -3,6 +3,7 @@ package nguyenlieu
 import (
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/middleware"
+	"encoding/json"
 	"github.com/gin-gonic/gin"
 	"regexp"
 	"strconv"
@@ -16,6 +17,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.GET("/supply-check-reminders", h.nhacKiemTra)
 	r.GET("/supply-items", h.doc)
 	r.PUT("/supply-items/:supply_item_id/reminder-ratio", h.datTiLe)
+	r.PUT("/supply-items/:supply_item_id/target-days", h.datSoNgay)
 	r.POST("/supply-items", h.them)
 	r.PUT("/supply-items/:supply_item_id/purchase-unit", h.dat)
 	r.GET("/supply-items/:supply_item_id", h.chiTiet)
@@ -176,6 +178,33 @@ func (h handler) datTiLe(c *gin.Context) {
 		return
 	}
 	out, err := h.svc.DatTiLe(c.Request.Context(), nguoi(c), id, p.Ratio, p.Reason)
+	tra(c, 200, out, err)
+}
+
+func (h handler) datSoNgay(c *gin.Context) {
+	id, ok := ma(c, "supply_item_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		TargetDays json.RawMessage `json:"target_days"`
+		Reason     string          `json:"reason"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	// RawMessage phân biệt thiếu khóa với null; int32 khớp cột integer của database.
+	var days *int32
+	if len(p.TargetDays) == 0 || json.Unmarshal(p.TargetDays, &days) != nil || (days != nil && *days <= 0) {
+		sai(c, "target_days")
+		return
+	}
+	p.Reason = strings.TrimSpace(p.Reason)
+	if p.Reason == "" {
+		sai(c, "reason")
+		return
+	}
+	out, err := h.svc.DatSoNgay(c.Request.Context(), nguoi(c), id, days, p.Reason)
 	tra(c, 200, out, err)
 }
 

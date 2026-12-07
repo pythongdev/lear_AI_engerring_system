@@ -13,6 +13,7 @@ import (
 
 const doc = `-- name: Doc :many
 SELECT i.id, i.name, i.purchase_unit, linked.id AS expense_item_id, linked.expense_category_id, i.deleted_at AS stopped_at,
+       i.target_days,
        trim_scale(t.purchased)::text AS purchased_total,
        trim_scale(t.used)::text AS used_total,
        trim_scale(t.purchased - t.used)::text AS balance,
@@ -77,6 +78,7 @@ type DocRow struct {
 	ExpenseItemID         pgtype.Int8
 	ExpenseCategoryID     pgtype.Int8
 	StoppedAt             pgtype.Timestamptz
+	TargetDays            pgtype.Int4
 	PurchasedTotal        string
 	UsedTotal             string
 	Balance               string
@@ -107,6 +109,7 @@ func (q *Queries) Doc(ctx context.Context, arg DocParams) ([]DocRow, error) {
 			&i.ExpenseItemID,
 			&i.ExpenseCategoryID,
 			&i.StoppedAt,
+			&i.TargetDays,
 			&i.PurchasedTotal,
 			&i.UsedTotal,
 			&i.Balance,

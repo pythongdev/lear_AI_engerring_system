@@ -35,7 +35,7 @@ type UT = K["SupplyUsageEstimate"];
 const thu = (id: number, name: string, unit: string | null, mua: string, dung: string, con: string, uoc: UT, extra: Partial<K["SupplyItem"]> = {}): K["SupplyItem"] => ({
   supply_item_id: id, name, purchase_unit: unit, purchased_total: mua, used_total: dung, balance: con, usage_estimate: uoc,
   reminder_ratio: "0.2", latest_purchase_date: mua === "0" ? null : "2026-10-17", latest_purchase_measure: mua === "0" ? null : mua,
-  reminder_status: mua === "0" ? "no_purchase" : "ready", check_reminder: false,
+  reminder_status: mua === "0" ? "no_purchase" : "ready", check_reminder: false, target_days: 3, target_days_is_default: true,
   expense_item_id: id === 70 ? null : 30 + [7, 8, 9, 10, 12, 13].indexOf(id) + 1, expense_category_id: id === 70 ? null : 3, stopped_at: null, ...extra,
 });
 // Thứ tự cố ý khác thứ tự khoản con; thứ 70 chưa xếp mục, không được hiện trong bảng.

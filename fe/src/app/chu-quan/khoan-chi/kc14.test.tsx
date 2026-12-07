@@ -19,7 +19,7 @@ const loai: K["ExpenseCategory"][] = [
 const thu = (id: number, name: string, extra: Partial<K["SupplyItem"]> = {}): K["SupplyItem"] => ({
   supply_item_id: id, name, expense_item_id: null, expense_category_id: null, stopped_at: null, purchase_unit: "kg",
   purchased_total: "20", used_total: "7", balance: "13", usage_estimate: { status: "ready", usage_days: 2, used_in_window: "7", days_left: "3.7" },
-  reminder_ratio: "0.2", latest_purchase_date: "2026-10-17", latest_purchase_measure: "20", reminder_status: "ready", check_reminder: false, ...extra,
+  reminder_ratio: "0.2", latest_purchase_date: "2026-10-17", latest_purchase_measure: "20", reminder_status: "ready", check_reminder: false, target_days: 3, target_days_is_default: true, ...extra,
 });
 const so: K["SupplyItem"][] = [thu(7, "Bột gạo", { expense_item_id: 31, expense_category_id: 3 }), thu(8, "Hành khô", { expense_item_id: 32, expense_category_id: 3 }), thu(9, "Chưa xếp"), thu(10, "Đã ngừng", { expense_item_id: 33, expense_category_id: 3, stopped_at: "2026-10-20T00:00:00Z" })];
 const detail = (id: number): K["SupplyItemDetail"] => ({ ...so.find((s) => s.supply_item_id === id)!, entries: [{ supply_day_entry_id: id, supply_item_id: id, entry_date: "2026-10-17", kind: "used", measure: "2.5", person_id: 1, person_name: "Hoa", created_at: "2026-10-17T01:00:00Z" }] });

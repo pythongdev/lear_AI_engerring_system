@@ -32,7 +32,7 @@ const loai: K["ExpenseCategory"][] = [{ expense_category_id: 3, name: "Nguyên l
 const uoc: K["SupplyUsageEstimate"] = { status: "no_usage", usage_days: 0, used_in_window: "0", days_left: null };
 const thu = (id: number, name: string, unit: string | null, item: number): K["SupplyItem"] => ({ supply_item_id: id, name, purchase_unit: unit, purchased_total: "10",
   used_total: "1", balance: "9", usage_estimate: uoc, reminder_ratio: "0.2", latest_purchase_date: "2026-10-17", latest_purchase_measure: "10",
-  reminder_status: "ready", check_reminder: false, expense_item_id: item, expense_category_id: 3, stopped_at: null });
+  reminder_status: "ready", check_reminder: false, target_days: 3, target_days_is_default: true, expense_item_id: item, expense_category_id: 3, stopped_at: null });
 const so = [thu(7, "Bột gạo", "kg", 31), thu(8, "Hành khô", null, 32), thu(9, "Trứng", "quả", 33)];
 const dong = (id: number, thuId: number, ngay: string, kind: "purchased" | "used", measure: string): K["SupplyDayEntry"] => ({
   supply_day_entry_id: id, supply_item_id: thuId, entry_date: ngay, kind, measure, person_id: 1, person_name: "Hoa", created_at: `${ngay}T01:00:00Z` });

@@ -192,6 +192,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `nguyenlieu/dat_don_vi` | `chu_quan` | `shop-facts.md` §8.4 — chủ quán tự nhập số liệu (2026-09-04); kế hoạch AD_BE §4; phiếu P3A-02 |
 | `nguyenlieu/ghi_so` | `chu_quan` | `shop-facts.md` §8.4 — chủ quán tự nhập số liệu (2026-09-04); kế hoạch AD_BE §4; phiếu P3A-02 |
 | `nguyenlieu/dat_ti_le` | `chu_quan` | `shop-facts.md` §8.4 — chủ quán đặt tỉ lệ theo từng thứ (T-185, T-192); phiếu P3A-08 |
+| `nguyenlieu/dat_so_ngay` | `chu_quan` | `shop-facts.md` §8.6 *Lượt 2026-12-01*, bổ sung TQ-01, U-127 — chủ quán đặt số ngày muốn đủ theo từng thứ, mặc định 3; ADR-149 điểm 7; phiếu TQ-07 |
 | `nguyenlieu/sua_so` | `chu_quan` | `shop-facts.md` §8.4 — chủ quán tự nhập số liệu (2026-09-04); kế hoạch AD_BE §4; phiếu P3A-02 |
 | `nguyenlieu/doi_ten_thu` | `theo_cua_goi` | `shop-facts.md` §8.10, lượt 2026-11-22; ADR-147 điểm 3: khoản con nối và thứ cùng tên. |
 | `nguyenlieu/ngung_thu` | `theo_cua_goi` | `shop-facts.md` §8.10, lượt 2026-11-22; ADR-147 điểm 4: ngừng và mở lại thứ cùng khoản con. |

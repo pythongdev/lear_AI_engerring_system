@@ -35,7 +35,7 @@ const loaiDu: K["ExpenseCategory"][] = [
 const uoc: K["SupplyUsageEstimate"] = { status: "ready", usage_days: 2, used_in_window: "7", days_left: "3.7" };
 const thu = (id: number, name: string, extra: Partial<K["SupplyItem"]> = {}): K["SupplyItem"] => ({
   supply_item_id: id, name, purchase_unit: "kg", purchased_total: "20", used_total: "7", balance: "13", usage_estimate: uoc,
-  reminder_ratio: "0.2", latest_purchase_date: "2026-10-17", latest_purchase_measure: "20", reminder_status: "ready", check_reminder: false,
+  reminder_ratio: "0.2", latest_purchase_date: "2026-10-17", latest_purchase_measure: "20", reminder_status: "ready", check_reminder: false, target_days: 3, target_days_is_default: true,
   expense_item_id: null, expense_category_id: null, stopped_at: null, ...extra,
 });
 const soDu: K["SupplyItem"][] = [

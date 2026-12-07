@@ -257,7 +257,8 @@ func TestQC14_TongQuanNguyenLieuBangSupplyStockKhongCoSoNgay(t *testing.T) {
 		t.Fatal(err)
 	}
 	fields := []string{"supply_item_id", "name", "purchase_unit", "purchased_total", "used_total", "balance", "reminder_ratio", "latest_purchase_date", "latest_purchase_measure", "reminder_status", "check_reminder",
-		"expense_item_id", "expense_category_id", "stopped_at", "usage_estimate"} // KC-07: SupplyItem thêm ước tính lúc đọc
+		"expense_item_id", "expense_category_id", "stopped_at", "usage_estimate", // KC-07: SupplyItem thêm ước tính lúc đọc
+		"target_days", "target_days_is_default"} // TQ-07: số ngày muốn đủ đã áp mặc định
 	found := false
 	for _, row := range overview.Shortages.Supplies.Items {
 		if _, ok := row["entries"]; ok {
