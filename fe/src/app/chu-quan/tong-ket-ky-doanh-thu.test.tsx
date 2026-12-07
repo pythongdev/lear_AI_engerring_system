@@ -116,6 +116,8 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
       ["06/02/2024", "4", "1", ""],
       ["07/02/2024", "Chưa đặt", "Chưa khai", "Chưa đặt số tối thiểu"],
     ]);
+    // T-407: mỗi ngày dẫn sang sổ của đúng ngày ấy.
+    expect(bang.getByRole("link", { name: "06/02/2024" }).getAttribute("href")).toBe("/chu-quan/tong-ket?ngay=2024-02-06");
   });
 
   it("staffing_days rỗng: không bày bảng từng ngày", () => {
@@ -133,6 +135,8 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
     const doiSoat = within(screen.getByRole("region", { name: "Đối soát" }));
     expect(doiSoat.getByText("Doanh thu kỳ chưa chắc: 2 ngày chưa đối soát.")).toBeTruthy();
     expect(doiSoat.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["06/02/2024", "07/02/2024"]);
+    expect(doiSoat.getAllByRole("link").map((a) => a.getAttribute("href")))
+      .toEqual(["/chu-quan/tong-ket?ngay=2024-02-06", "/chu-quan/tong-ket?ngay=2024-02-07"]);
     const lienKet = within(screen.getByRole("region", { name: "Doanh thu trong kỳ" })).getByRole("link");
     expect(lienKet.getAttribute("href")).toBe("#ky-doi-soat");
   });

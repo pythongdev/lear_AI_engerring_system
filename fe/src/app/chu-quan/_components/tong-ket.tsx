@@ -1,8 +1,11 @@
 "use client";
 // Trang Tổng kết của chủ quán (P4A-03, shop-facts §8.6). Ngày xem đi trên URL, mặc định là sale_date backend trả —
 // không dựng từ đồng hồ máy; mọi số là số backend trả, không cộng trừ (ADR-086); món và người giữ thứ tự backend.
+// T-407 (chủ repo 2026-12-07): không bày supply_reminders — đó là số của lúc này, không của ngày đang xem; thay bằng
+// dòng dẫn sang Còn thiếu gì / Cần mua thêm ở Tổng quan, và có lối về tổng quan kỳ.
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, type ReactNode } from "react";
 
@@ -18,10 +21,6 @@ import { useTongQuan } from "./du-lieu-tong-quan";
 
 type TongKet = components["schemas"]["SaleDaySummary"];
 const tien = new Intl.NumberFormat("vi-VN");
-const gio = new Intl.DateTimeFormat("vi-VN", {
-  timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-});
-function ngayBan(ngay: string) { return ngay.split("-").reverse().join("/"); }
 
 function Muc({ ten, children }: { ten: string; children: ReactNode }) {
   const id = useId();
@@ -51,11 +50,14 @@ export function TrangTongKet() {
   });
   const loiNgay = query.error?.kind === "rejected" && query.error.status === 400 && query.error.code === "invalid_request";
   const data = loiNgay ? undefined : query.data;
-  // Lỗi tổng quan chỉ chặn trang khi cần nó để biết ngày; có ngày trên URL thì chỉ mục nhắc kiểm tra thiếu đối chiếu.
+  // Lỗi tổng quan chỉ chặn trang khi cần nó để biết ngày.
   const loi = query.isError || (ngay === undefined && tongQuan.isError);
 
   return <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
-    <h1 className="text-2xl font-semibold">Tổng kết</h1>
+    <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <h1 className="text-2xl font-semibold">Tổng kết</h1>
+      <Link href="/chu-quan" className="text-sm underline">Về tổng quan kỳ</Link>
+    </div>
     <div className="space-y-2">
       <Label htmlFor="ngay-ban">Ngày bán</Label>
       <Input id="ngay-ban" type="date" value={ngay ?? ""} className="w-auto"
@@ -103,13 +105,10 @@ export function TrangTongKet() {
           <p>Lần hoàn tiền: {person.refunds}</p>
         </li>)}</ul>
       </Muc>
-      <Muc ten="Cảnh báo sắp hết">
-        <p>Kết quả hiện tại, đọc lúc {gio.format(new Date(data.supply_reminders.read_at))}.
-          {tongQuan.data && ngay !== tongQuan.data.sale_date && ` Đây không phải của ngày ${ngayBan(ngay!)}.`}</p>
-        {!tongQuan.data && <p>Chưa đọc được ngày bán hiện tại để đối chiếu với ngày đang xem.</p>}
-        {data.supply_reminders.items.length === 0 ? <p>Máy chưa nhắc kiểm tra nguyên liệu nào.</p>
-          : <ul>{data.supply_reminders.items.map((item) => <li key={item.supply_item_id}>{item.name}</li>)}</ul>}
-      </Muc>
     </div>}
+    {data && <p className="text-sm text-muted-foreground">
+      Nguyên liệu sắp hết là số của lúc này, không theo ngày đang xem: xem <Link href="/chu-quan" className="underline">Còn thiếu gì</Link>
+      {" "}và <Link href="/chu-quan#ky-can-mua" className="underline">Cần mua thêm</Link> ở Tổng quan.
+    </p>}
   </div>;
 }

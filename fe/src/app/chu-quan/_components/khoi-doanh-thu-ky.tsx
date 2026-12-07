@@ -3,6 +3,7 @@
 // trình duyệt chỉ định dạng, riêng phần trăm thay đổi đi qua phanTramDoi (ADR-149 điểm 3). Chữ *đã đối soát* chỉ hiện khi
 // unreconciled_dates rỗng (ADR-149 điểm 4).
 
+import Link from "next/link";
 import { useId, type ReactNode } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +17,8 @@ type MaKenh = components["schemas"]["ChannelRevenue"]["group_code"];
 const so = new Intl.NumberFormat("vi-VN");
 export function dinhDangTien(vnd: number) { return `${so.format(vnd)} đ`; }
 export function ngayBanKy(ngay: string) { return ngay.split("-").reverse().join("/"); }
+// T-407: mỗi ngày bán trong kỳ dẫn sang sổ một ngày; ngày đi nguyên chuỗi backend trả.
+export function duongSoNgay(ngay: string) { return `/chu-quan/tong-ket?ngay=${ngay}`; }
 
 export const tenKenh: Record<MaKenh, string> = {
   table_session: "Tại bàn (quét QR và nhân viên đặt hộ)",
@@ -36,7 +39,7 @@ function DoiSoat({ ngay }: { ngay: string[] }) {
   if (ngay.length === 0) return <p>Đã đối soát mọi ngày trong kỳ.</p>;
   return <>
     <p>Doanh thu kỳ chưa chắc: {ngay.length} ngày chưa đối soát.</p>
-    <ul className="list-disc pl-5">{ngay.map((d) => <li key={d}>{ngayBanKy(d)}</li>)}</ul>
+    <ul className="list-disc pl-5">{ngay.map((d) => <li key={d}><Link href={duongSoNgay(d)} className="underline">{ngayBanKy(d)}</Link></li>)}</ul>
   </>;
 }
 

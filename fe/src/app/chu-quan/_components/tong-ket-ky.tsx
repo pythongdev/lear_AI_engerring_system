@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useId } from "react";
 
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 
 import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-tong-ket-ky";
 import { KhoiDeXuatKy, TomTatKy } from "./khoi-de-xuat-ky";
-import { KhoiDoanhThuKy } from "./khoi-doanh-thu-ky";
+import { duongSoNgay, KhoiDoanhThuKy } from "./khoi-doanh-thu-ky";
 import { KhoiNguoiLamKy } from "./khoi-nguoi-lam-ky";
 import { KhoiNguyenLieuKy } from "./khoi-nguyen-lieu-ky";
 
@@ -55,6 +56,9 @@ function NoiDungTongKetKy() {
         <p className="text-sm text-muted-foreground">Kỳ trước: {ngayBan(ky.previous_from)} – {ngayBan(ky.previous_to)}</p>
       </>}
     </div>
+    {ky && period === "day" && <p className="text-sm">
+      <Link href={duongSoNgay(ky.from)} className="underline">Xem sổ ngày này</Link>
+    </p>}
     {data?.current.order_count === 0 && <p>Kỳ này chưa có đơn nào.</p>}
     {data && <TomTatKy data={data} />}
     {data && <KhoiDoanhThuKy data={data} />}

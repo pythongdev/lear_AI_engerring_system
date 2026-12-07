@@ -2,9 +2,10 @@
 // TQ-10: người làm và hiệu quả của tổng kết theo kỳ. Thứ tự người theo backend (person_id); không điểm, không hạng, không
 // tô ai (ADR-149 điểm 5, shop-facts §8.6). Hiệu quả là số backend trả; null ⇒ chưa tính được.
 
+import Link from "next/link";
 import type { components } from "@/lib/api/schema";
 
-import { dinhDangTien, KhoiKy, ngayBanKy } from "./khoi-doanh-thu-ky";
+import { dinhDangTien, duongSoNgay, KhoiKy, ngayBanKy } from "./khoi-doanh-thu-ky";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from "@/components/ui/table";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
@@ -52,7 +53,7 @@ function BangTungNgay({ data }: { data: TongKet }) {
       <TableHead scope="col">Ngày</TableHead><TableHead scope="col">Số tối thiểu</TableHead><TableHead scope="col">Số người POS khai</TableHead><TableHead scope="col">Đề xuất</TableHead>
     </TableRow></TableHeader>
     <TableBody>{data.staffing_days.map((d) => <TableRow key={d.sale_date}>
-      <TableHead scope="row" className="text-left font-normal">{ngayBanKy(d.sale_date)}</TableHead>
+      <TableHead scope="row" className="text-left font-normal"><Link href={duongSoNgay(d.sale_date)} className="underline">{ngayBanKy(d.sale_date)}</Link></TableHead>
       <TableCell>{d.minimum_workers ?? "Chưa đặt"}</TableCell>
       <TableCell>{d.declared_workers ?? "Chưa khai"}</TableCell>
       <TableCell>{[r4.has(d.sale_date) && "Khai ít hơn số tối thiểu", r5.has(d.sale_date) && "Chưa đặt số tối thiểu"].filter(Boolean).join(" · ")}</TableCell>

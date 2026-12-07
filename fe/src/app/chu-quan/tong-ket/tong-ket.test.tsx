@@ -2,7 +2,8 @@
 // Giữ: ngày xem là ngày bán — mặc định lấy sale_date backend trả, ngày chọn đi trên URL, không suy từ đồng hồ máy
 // (01-khung-fe.md §2, 02-thoi-gian-ngay-ban.md); mọi số tiền là số backend trả, frontend không cộng trừ (ADR-086);
 // món và người giữ đúng thứ tự backend, người làm là số đếm — không chấm điểm, không xếp hạng (shop-facts §8.6);
-// nhắc kiểm tra nguyên liệu là kết quả hiện tại, không phải ảnh của ngày đang xem (hợp đồng 0.40.0).
+// nhắc kiểm tra nguyên liệu là kết quả hiện tại, không phải ảnh của ngày đang xem (hợp đồng 0.40.0) — vì thế T-407
+// (chủ repo 2026-12-07) bỏ khối ấy khỏi sổ một ngày, thay bằng dòng dẫn sang Tổng quan, và thêm lối về tổng quan kỳ.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -161,22 +162,20 @@ describe("trang tổng kết theo ngày bán", () => {
     expect(chu).not.toMatch(/hạng|điểm|top|#\s?\d/i);
   });
 
-  it("nhắc kiểm tra nguyên liệu: là kết quả hiện tại có mốc đọc, nói rõ khi ngày xem không phải hôm nay", async () => {
+  it("T-407: không bày nhắc nguyên liệu của lúc này trên sổ một ngày, chỉ dẫn sang Còn thiếu gì và Cần mua thêm", async () => {
     thamSo = "ngay=2026-10-15";
     moTrang();
-    const muc = await screen.findByRole("region", { name: "Cảnh báo sắp hết" });
-    expect(within(muc).getByText(/Bột gạo/)).toBeTruthy();
-    const chu = muc.textContent ?? "";
-    expect(chu).toMatch(/hiện tại/i);
-    expect(chu).toMatch(/14:05:09/);
-    expect(chu).toMatch(/không phải của ngày 15\/10\/2026/);
+    await screen.findByRole("region", { name: "Doanh thu" });
+    expect(screen.queryByRole("region", { name: "Cảnh báo sắp hết" })).toBeNull();
+    expect(document.body.textContent ?? "").not.toMatch(/Bột gạo/);
+    expect(screen.getByRole("link", { name: "Còn thiếu gì" }).getAttribute("href")).toBe("/chu-quan");
+    expect(screen.getByRole("link", { name: "Cần mua thêm" }).getAttribute("href")).toBe("/chu-quan#ky-can-mua");
   });
 
-  it("nhắc kiểm tra khi xem hôm nay: không có câu 'không phải của ngày'", async () => {
+  it("T-407: có lối về tổng quan kỳ", async () => {
     moTrang();
-    const muc = await screen.findByRole("region", { name: "Cảnh báo sắp hết" });
-    expect(muc.textContent ?? "").toMatch(/hiện tại/i);
-    expect(muc.textContent ?? "").not.toMatch(/không phải của ngày/);
+    await screen.findByRole("region", { name: "Doanh thu" });
+    expect(screen.getByRole("link", { name: "Về tổng quan kỳ" }).getAttribute("href")).toBe("/chu-quan");
   });
 
   it("ngày trên URL sai: backend từ chối, trang báo ngày không hợp lệ", async () => {

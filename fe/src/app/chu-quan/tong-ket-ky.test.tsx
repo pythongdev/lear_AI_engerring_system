@@ -145,6 +145,24 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
     expect(vungKy().textContent).not.toMatch(/2031/);
   });
 
+  it("T-407: kỳ Hôm nay dẫn sang sổ của ngày ấy; kỳ tháng không có lối này", async () => {
+    voiBackend(() => ({ status: 200, body: tongKet({ period: {
+      code: "day", from: "2024-03-05", to: "2024-03-05", days: 1,
+      previous_from: "2024-03-04", previous_to: "2024-03-04",
+    } }) }));
+    const lienKet = await within(vungKy()).findByRole("link", { name: "Xem sổ ngày này" });
+    expect(lienKet.getAttribute("href")).toBe("/chu-quan/tong-ket?ngay=2024-03-05");
+    cleanup();
+
+    thamSo = "ky=thang";
+    voiBackend(() => ({ status: 200, body: tongKet({ period: {
+      code: "month", from: "2024-03-01", to: "2024-03-31", days: 31,
+      previous_from: "2024-02-01", previous_to: "2024-02-29",
+    } }) }));
+    await screen.findByText("Kỳ: 01/03/2024 – 31/03/2024 · 31 ngày");
+    expect(within(vungKy()).queryByRole("link", { name: "Xem sổ ngày này" })).toBeNull();
+  });
+
   it("lời hứa chưa giải: hiện status Đang đọc tổng kết kỳ, vẫn có Lúc này ở trước", async () => {
     const { cho, tra } = doiPhanHoi();
     voiBackend(() => cho);

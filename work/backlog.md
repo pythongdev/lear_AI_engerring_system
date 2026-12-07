@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-407 **Tổng quan và Tổng kết lặp nhau, không dẫn qua lại; Tổng kết một ngày cũ vẫn bày *Cảnh báo sắp hết* của lúc này** — L1 (FE chỉ bày, đổi phạm vi hiển thị dòng route P4A-03), chủ repo yêu cầu 2026-12-07 (*"hãy thực hiện 3 đề xuất trên"*, §6.4 của `docs/product/4-fe/thiet_ke/chu_quan/danh-gia-cac-trang.md`); Claude làm · [chi tiết](#t-407)
 
 - [x] T-379 **Khi phát triển phải gõ email và mật khẩu ở `/dang-nhap` mỗi lần mở trang chủ quán, quầy hay trạm** — L1 (chỉ FE và Makefile; backend vẫn đòi phiên như cũ), chủ repo yêu cầu 2026-11-25 (*"tạm thời bỏ đăng nhập trong quá trình dev khi vào vận hành thực tế mới sử dụng. yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-379`, Claude duyệt · [chi tiết](#t-379)
 - [x] T-377 **Hộp *Tạo bộ món riêng* ở trang Yêu thích không có ảnh, món và combo trông khác thẻ ở trang đặt món `/ban/[ma]`; tên nút cần đổi thành *Tạo món yêu thích*** — L1 (chỉ FE: chữ và phần nhìn, không đổi dữ liệu, giá hay lời gọi API), chủ repo yêu cầu 2026-11-24 (*"yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-377`, Claude duyệt · [chi tiết](#t-377)
@@ -690,6 +691,29 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 ## Chi tiết — việc cần làm
 
 <a id="t-379"></a>
+### T-407 — Nối Tổng quan với Tổng kết, bỏ cảnh báo hiện tại khỏi sổ một ngày, sửa mẫu Tổng kết
+
+Chủ repo 2026-12-07: *"hãy thực hiện 3 đề xuất trên"* — ba việc ở §6.4 của
+`docs/product/4-fe/thiet_ke/chu_quan/danh-gia-cac-trang.md`. Việc 2 cho hai lựa chọn (bỏ, hoặc thay bằng dòng dẫn); Claude
+chọn **thay bằng dòng dẫn** để chủ quán vẫn biết chỗ xem nguyên liệu sắp hết. Việc 3 chỉ sửa bộ chọn và tiêu đề của mẫu;
+các khối mới của mẫu (thời tiết, ghi chú, thời gian ăn, nhịp theo giờ) **không** làm và không mở câu hỏi — chủ repo chưa nói
+muốn làm. Không đổi hợp đồng, không đổi backend. Thực hiện: Claude; người duyệt: chưa.
+
+Acceptance:
+1. Tổng quan, kỳ *Hôm nay*: có liên kết *Xem sổ ngày này* tới `/chu-quan/tong-ket?ngay=<period.from>`; kỳ tuần/tháng không có.
+2. Mỗi ngày trong danh sách *Đối soát* và mỗi ngày (cột Ngày) trong bảng *Số người từng ngày* là liên kết tới
+   `/chu-quan/tong-ket?ngay=<sale_date>`, ngày lấy nguyên từ backend.
+3. Tổng kết có lối *Về tổng quan kỳ* tới `/chu-quan`.
+4. Tổng kết không còn khối *Cảnh báo sắp hết* và không bày `supply_reminders`; thay bằng một dòng nói nguyên liệu sắp hết là
+   số của lúc này, dẫn tới `/chu-quan` (*Còn thiếu gì*) và `/chu-quan#ky-can-mua` (*Cần mua thêm*).
+5. Dòng route `/chu-quan/tong-ket` và `/chu-quan` ở `docs/product/4-fe/01-khung-fe.md` §2 ghi thay đổi, có ngày và người quyết.
+6. Mẫu `tong-ket/tong-ket.html` không còn bộ chọn Ngày · Tuần · Tháng; tiêu đề nói sổ một ngày bán.
+7. `./scripts/gate.sh` xanh.
+
+Bàn giao 2026-12-07 (Claude). Acceptance 1–2: `tong-ket-ky.test.tsx` *T-407: kỳ Hôm nay dẫn sang sổ của ngày ấy…*,
+`tong-ket-ky-doanh-thu.test.tsx` (bảng số người từng ngày, đối soát). 3–4: `tong-ket/tong-ket.test.tsx` hai ca *T-407*.
+5–6: đọc diff. 7: `./scripts/gate.sh` xanh, `./scripts/fe-check.sh` PASS. Chưa người duyệt; chưa thử trên trình duyệt.
+
 ### T-379 — Vào thẳng trang người làm khi chạy dev, bằng tài khoản thử đúng vai
 
 Chủ repo yêu cầu 2026-11-25 về `http://localhost:3000/dang-nhap`: *"tạm thời bỏ đăng nhập trong quá trình dev khi vào vận hành
