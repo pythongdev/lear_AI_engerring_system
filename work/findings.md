@@ -5431,3 +5431,31 @@ phím mũi tên vẫn cuộn được bảng; trang có CSS riêng trung hoà no
 
 **Status:**
 Closed 2026-12-04 (T-397)
+
+---
+
+### F-087 — Khối commit có `set -e` và dòng chặn `exit 1` (F-084) dán thẳng vào terminal tương tác thì đóng luôn terminal
+
+**Problem:**
+2026-12-07 (Claude Code, NV-10…NV-14). Khối §6.1 mở bằng `set -e` và
+`test "$(git rev-parse HEAD)" = <sha> || { …; exit 1; }` (F-084). Chủ repo dán khối vào terminal zsh của VS Code; HEAD đã đi
+tiếp (lane TQ được commit sau khi khối dựng), dòng chặn chạy `exit 1` và **đóng chính shell tương tác**: *"The terminal process
+"/bin/zsh '-l'" terminated with exit code: 1"*. `set -e` cũng làm vậy khi bất kỳ lệnh nào lỗi. Chủ repo: *"mắc nhiều lần lỗi này
+rồi"*.
+
+**Impact:**
+Không mất dữ liệu (khối dừng trước `git commit`), nhưng lời báo *HEAD đã đổi* biến mất cùng cửa sổ, người dán không biết vì sao
+hỏng; `set -e` còn để lại trạng thái shell lạ nếu terminal không đóng. Mọi khối có `--cacheinfo` đều dính, vì Gate 7b bắt buộc
+hai dòng ấy.
+
+**Decision / Fix:**
+Khối bọc trong subshell: dòng đầu `(`, dòng cuối `)`; `set -e` và `exit 1` chỉ thoát subshell, terminal sống và lời báo còn trên
+màn hình (thử `zsh -i -c '( set -e; …; exit 1 ); echo sống'` in *sống*). zsh cũng chờ đủ `)` rồi mới chạy, nên dán dở không chạy
+nửa khối. Hai dòng chặn của §6.1 giữ nguyên, Gate 7b vẫn khớp vì chúng vẫn là dòng riêng. Áp từ khối NV-10…NV-14. Còn mở: ghi
+*"bọc khối trong `( … )`"* vào `CLAUDE.md` §6.1 (và ví dụ của Gate 7b) — cần chủ repo đồng ý vì sửa luật của 2026-11-25.
+
+**Related task:**
+`NV-10` · `NV-11` · `NV-12` · `NV-14` (nơi thấy) · `F-084`
+
+**Status:**
+Open
