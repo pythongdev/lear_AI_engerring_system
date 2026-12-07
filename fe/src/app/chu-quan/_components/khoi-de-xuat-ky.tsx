@@ -5,7 +5,7 @@
 
 import type { components } from "@/lib/api/schema";
 
-import { dinhDangTien, KhoiKy, ngayBanKy, tenKenh } from "./khoi-doanh-thu-ky";
+import { dinhDangTien, khoiCuaLuat, KhoiKy, ngayBanKy, tenKenh } from "./khoi-doanh-thu-ky";
 import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
@@ -26,16 +26,12 @@ export function TomTatKy({ data }: { data: TongKet }) {
   </section>;
 }
 
-const canCu: Record<DeXuat["rule_code"], { href: string; ten: string }> = {
-  R1: { href: "#ky-doanh-thu", ten: "Xem doanh thu" },
-  R2: { href: "#ky-kenh", ten: "Xem theo kênh" },
-  R3: { href: "#ky-can-mua", ten: "Xem cần mua thêm" },
-  R4: { href: "#ky-nguoi-lam", ten: "Xem người làm" },
-  R5: { href: "#ky-nguoi-lam", ten: "Xem người làm" },
-  R6: { href: "#ky-doi-soat", ten: "Xem đối soát" },
+const tenCanCu: Record<DeXuat["rule_code"], string> = {
+  R1: "Xem doanh thu", R2: "Xem theo kênh", R3: "Xem cần mua thêm", R4: "Xem người làm", R5: "Xem người làm", R6: "Xem đối soát",
 };
+export function canCu(ma: DeXuat["rule_code"]) { return { href: `#${khoiCuaLuat[ma]}`, ten: tenCanCu[ma] }; }
 
-function cauDeXuat(d: DeXuat, data: TongKet): string {
+export function cauDeXuat(d: DeXuat, data: TongKet): string {
   const p = d.params;
   switch (d.rule_code) {
     case "R1": return `Doanh thu kỳ này ${chuPhanTram(data.current.revenue.total_vnd, data.previous.revenue.total_vnd)} so với kỳ trước.`;
@@ -51,12 +47,12 @@ function cauDeXuat(d: DeXuat, data: TongKet): string {
 }
 
 export function KhoiDeXuatKy({ data }: { data: TongKet }) {
-  return <KhoiKy id="ky-de-xuat" ten="Đề xuất cải thiện">
+  return <KhoiKy id="ky-de-xuat" ten="Đề xuất cải thiện" canChuY={data.proposals.length > 0}>
     <p className="text-sm font-medium">Gợi ý, chủ quán quyết.</p>
     {data.proposals.length === 0 ? <p>Không có đề xuất nào trong kỳ này.</p> : <ul className="space-y-2">
       {data.proposals.map((d) => <li key={d.rule_code}>
         <span className="text-muted-foreground">{d.rule_code}</span> {cauDeXuat(d, data)}{" "}
-        <a href={canCu[d.rule_code].href} className="underline">{canCu[d.rule_code].ten}</a>
+        <a href={canCu(d.rule_code).href} className="underline">{canCu(d.rule_code).ten}</a>
       </li>)}
     </ul>}
   </KhoiKy>;

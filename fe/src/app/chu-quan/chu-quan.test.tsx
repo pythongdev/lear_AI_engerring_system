@@ -17,6 +17,8 @@ vi.mock("next/navigation", () => ({
 }));
 // TQ-09: ca ở đây kiểm khung và điều hướng; phần tổng kết theo kỳ có test riêng ở tong-ket-ky.test.tsx.
 vi.mock("./_components/tong-ket-ky", () => ({ TongKetKy: () => null }));
+// T-408: vùng Cần chú ý có test riêng ở can-chu-y.test.tsx.
+vi.mock("./_components/can-chu-y", async (goc) => ({ ...(await goc<typeof import("./_components/can-chu-y")>()), CanChuY: () => null }));
 
 beforeEach(() => {
   replace.mockReset();

@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-408 **Trang Tổng quan trống số trên máy dev và chưa làm nổi chỗ chủ quán cần chú ý** — L1 (FE chỉ bày + dữ liệu thử máy dev, không đổi hợp đồng, backend, migration), chủ repo yêu cầu 2026-12-07 (*"hãy đưa dữ liệu giả … sửa lại cho đẹp hơn và highlight những điểm mà chủ quán cần chú ý"*); Codex hết hạn mức tới 17:10, chủ repo chọn *"Claude làm luôn"* 2026-12-07 15:59 — Claude làm ở cây chính; phiếu `../lean_wt/_claude_logs/T-408/phieu.md` · [chi tiết](#t-408)
 - [x] T-407 **Tổng quan và Tổng kết lặp nhau, không dẫn qua lại; Tổng kết một ngày cũ vẫn bày *Cảnh báo sắp hết* của lúc này** — L1 (FE chỉ bày, đổi phạm vi hiển thị dòng route P4A-03), chủ repo yêu cầu 2026-12-07 (*"hãy thực hiện 3 đề xuất trên"*, §6.4 của `docs/product/4-fe/thiet_ke/chu_quan/danh-gia-cac-trang.md`); Claude làm · [chi tiết](#t-407)
 
 - [x] T-379 **Khi phát triển phải gõ email và mật khẩu ở `/dang-nhap` mỗi lần mở trang chủ quán, quầy hay trạm** — L1 (chỉ FE và Makefile; backend vẫn đòi phiên như cũ), chủ repo yêu cầu 2026-11-25 (*"tạm thời bỏ đăng nhập trong quá trình dev khi vào vận hành thực tế mới sử dụng. yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-379`, Claude duyệt · [chi tiết](#t-379)
@@ -691,6 +692,38 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 ## Chi tiết — việc cần làm
 
 <a id="t-379"></a>
+### T-408 — Dữ liệu bán thử cho máy dev và làm nổi chỗ cần chú ý trên Tổng quan
+
+Chủ repo 2026-12-07 mở `http://localhost:3000/chu-quan`: *"hãy đưa dữ liệu giả hãy dùng skill ui ux để sửa lại cho đẹp
+hơn và highlight những điểm mà chủ quán cần chú ý. page tổng quan"*. Repo không có skill tên *ui ux*; Claude dùng
+`fe-nhat-quan` (owner giao diện) và đọc yêu cầu thành hai phần. (1) **Dữ liệu thử máy dev**: một lệnh `make` riêng nạp đơn bán
+thử cho hôm nay và các ngày trước trong tháng — giống `make seed-thu`, không phải sự thật của quán, ghi qua lược đồ như
+`db/scenario/prelude.sql`, không đổi migration hay backend. (2) **Trình bày**: đẹp hơn và làm nổi chỗ cần chú ý, nhưng *"cần
+chú ý"* chỉ lấy từ cờ và danh sách backend đã trả (status `unavailable`, `short`, `check_reminder`, món còn thiếu,
+`unreconciled_dates`, `proposals`) — FE không tự đặt ngưỡng hay tự so hai số (ADR-149, dòng route `/chu-quan`). Thực hiện:
+Codex chạy phiếu `../lean_wt/_claude_logs/T-408/phieu.md` nhưng hết hạn mức ngay (`codex.log`, chưa sửa gì); chủ repo chọn
+*"Claude làm luôn"* 2026-12-07 15:59 — ngoại lệ cho task này, Claude làm ở cây chính theo đúng phiếu ấy; người duyệt: chưa.
+
+Acceptance:
+1. `make seed-ban-thu` (tên Codex có thể đề xuất khác) chạy sau `make setup` + `make seed-thu`, nạp đơn của hôm nay và ít nhất
+   bảy ngày trước, đủ bốn nhóm kênh, có ngày đã đối soát và ngày chưa, có số tối thiểu và số người khai ở vài ngày, có nguyên
+   liệu nhắc kiểm tra; chạy lần hai không nhân đôi; mọi ràng buộc database giữ nguyên. Ghi ở `docs/command/make.md`.
+2. Trên `/chu-quan` có một vùng *Cần chú ý* ở đầu trang gom các cờ backend trên, mỗi mục dẫn tới khối căn cứ; không có cờ nào
+   thì nói *Chưa có gì cần chú ý*.
+3. Các khối có cờ được làm nổi bằng token màu sẵn có (không mã màu rời), sáng và tối đều đọc được; chữ không đổi nghĩa.
+4. Test: mỗi cờ dẫn vào *Cần chú ý* có ca; ca không cờ; test cũ của Tổng quan và tổng kết kỳ vẫn xanh.
+5. `01-khung-fe.md` dòng route `/chu-quan` ghi vùng *Cần chú ý* và nguồn của từng mục, có ngày và người quyết.
+6. `./scripts/gate.sh` xanh; Claude chụp `/chu-quan` 1440 và 390 với dữ liệu thử để chủ repo xem.
+
+Bàn giao 2026-12-07 (Claude). Đã làm: `db/seed/du-lieu-ban-thu.sql` + `make seed-ban-thu` (nối `db/scenario/prelude.sql`, một
+giao dịch dưới `shop_app`), đã nạp vào database dev: 670 hoá đơn, 672 đơn, 33 ngày đã đối soát, 01/11–07/12/2026; chạy lần
+hai in *bỏ qua*. FE: `can-chu-y.tsx` (vùng Cần chú ý), `tong-quan.tsx` bố cục lại, `KhoiKy` nhận `canChuY`, `Badge` shadcn.
+Acceptance 1: output hai lần chạy ở trên. 2–4: `can-chu-y.test.tsx` (7 ca), `tong-quan.test.tsx` ca *T-408*, cả
+`src/app/chu-quan` 624 ca xanh; `tsc`, `eslint`, `check-fe-rules`, `fe-check` xanh. 5: dòng route `/chu-quan` và hai hàng §4
+ở `01-khung-fe.md`. 6: `./scripts/gate.sh` xanh (log `../lean_wt/_claude_logs/T-408/gate.log`); ảnh `truoc-*` và `sau-*`
+1440 · 390 ở `../lean_wt/_claude_logs/T-408/`, trang không cuộn ngang. Chưa kiểm bằng mắt giao diện tối; chưa người duyệt.
+Worktree `../lean_wt/T-408` (nhánh `codex/T-408`) không dùng tới — chủ repo gỡ khi muốn.
+
 ### T-407 — Nối Tổng quan với Tổng kết, bỏ cảnh báo hiện tại khỏi sổ một ngày, sửa mẫu Tổng kết
 
 Chủ repo 2026-12-07: *"hãy thực hiện 3 đề xuất trên"* — ba việc ở §6.4 của

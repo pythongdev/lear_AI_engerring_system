@@ -19,6 +19,12 @@ const cacKy = [
   { ky: "thang", period: "month", ten: "Tháng này" },
 ] as const;
 
+// Kỳ đang xem đọc từ `?ky=` — thiếu hay lạ ⇒ day. Dùng chung với vùng Cần chú ý để hai nơi cùng một khoá đọc.
+export function kyTheoUrl(ky: string | null): SummaryPeriodCode {
+  return cacKy.find((muc) => muc.ky === ky)?.period ?? "day";
+}
+export function tenKy(period: SummaryPeriodCode) { return cacKy.find((muc) => muc.period === period)?.ten ?? ""; }
+
 // SaleDate đã là ngày bán của quán: chỉ đổi cách viết, không tính khoảng ngày.
 function ngayBan(ngay: string) { return ngay.split("-").reverse().join("/"); }
 
@@ -33,7 +39,7 @@ export function BoChonKy({ period }: { period: SummaryPeriodCode }) {
 
 function NoiDungTongKetKy() {
   const thamSo = useSearchParams();
-  const period = cacKy.find((muc) => muc.ky === thamSo.get("ky"))?.period ?? "day";
+  const period = kyTheoUrl(thamSo.get("ky"));
   const query = useTongKetKy(period);
   const data = query.data;
   const ky = data?.period;
@@ -52,7 +58,7 @@ function NoiDungTongKetKy() {
     </AlertDescription></Alert>}
     <div aria-live="polite" aria-atomic="true">
       {ky && <>
-        <h3 className="font-medium">Kỳ: {ngayBan(ky.from)} – {ngayBan(ky.to)} · {ky.days} ngày</h3>
+        <h3 className="text-lg font-medium">Kỳ: {ngayBan(ky.from)} – {ngayBan(ky.to)} · {ky.days} ngày</h3>
         <p className="text-sm text-muted-foreground">Kỳ trước: {ngayBan(ky.previous_from)} – {ngayBan(ky.previous_to)}</p>
       </>}
     </div>
@@ -70,7 +76,7 @@ function NoiDungTongKetKy() {
 
 export function TongKetKy() {
   const id = useId();
-  return <section aria-labelledby={id} className="space-y-4">
+  return <section aria-labelledby={id} className="space-y-4 border-t pt-6">
     <h2 id={id} className="text-xl font-semibold">Tổng kết theo kỳ</h2>
     <Suspense fallback={<p role="status">Đang đọc tổng kết kỳ…</p>}><NoiDungTongKetKy /></Suspense>
   </section>;

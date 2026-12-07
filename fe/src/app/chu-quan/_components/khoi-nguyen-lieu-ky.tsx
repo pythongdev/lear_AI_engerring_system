@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import type { components } from "@/lib/api/schema";
 
 import { loiDatSoNgay, useDatSoNgay } from "./du-lieu-tong-ket-ky";
-import { dinhDangTien, KhoiKy } from "./khoi-doanh-thu-ky";
+import { dinhDangTien, khoiCanChuY, KhoiKy } from "./khoi-doanh-thu-ky";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
@@ -49,12 +49,12 @@ export function KhoiNguyenLieuKy({ data }: { data: TongKet }) {
             <TableCell>{luong(thu.used_in_period, thu.purchase_unit)}</TableCell>
             <TableCell>{luong(thu.balance, thu.purchase_unit)}</TableCell>
             <TableCell>{uocTinh(thu)}</TableCell>
-            <TableCell>{thu.check_reminder ? "Nhắc POS kiểm tra" : ""}</TableCell>
+            <TableCell className={thu.check_reminder ? "font-medium text-destructive" : undefined}>{thu.check_reminder ? "Nhắc POS kiểm tra" : ""}</TableCell>
           </TableRow>)}</TableBody>
         </Table>}
       <p className="text-sm text-muted-foreground">Số còn và ước tính tính tới hôm nay, không đổi theo kỳ đang xem.</p>
     </KhoiKy>
-    <KhoiKy id="ky-can-mua" ten="Cần mua thêm">
+    <KhoiKy id="ky-can-mua" ten="Cần mua thêm" canChuY={khoiCanChuY(data).has("ky-can-mua")}>
       <p className="text-sm font-medium">Gợi ý, chủ quán quyết.</p>
       {data.supply.length === 0 ? <p>Chưa có nguyên liệu nào đang dùng.</p> : <CanMua data={data} />}
     </KhoiKy>

@@ -16,6 +16,8 @@ type OwnerOverview = components["schemas"]["OwnerOverview"];
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => "/chu-quan" }));
 // TQ-09: ca ở đây chỉ kiểm phần Lúc này; phần tổng kết theo kỳ có test riêng ở tong-ket-ky.test.tsx.
 vi.mock("./_components/tong-ket-ky", () => ({ TongKetKy: () => null }));
+// T-408: vùng Cần chú ý có test riêng ở can-chu-y.test.tsx.
+vi.mock("./_components/can-chu-y", async (goc) => ({ ...(await goc<typeof import("./_components/can-chu-y")>()), CanChuY: () => null }));
 
 beforeEach(() => focusManager.setFocused(undefined));
 afterEach(() => {
@@ -129,6 +131,17 @@ describe("trang tổng quan của chủ quán", () => {
     const hanh = within(thieuGi).getByText(/Hành tây/).closest("li") as HTMLElement;
     expect(within(hanh).getByText(/Còn 8 kg/)).toBeTruthy();
     expect(within(hanh).queryByText(/Nên kiểm tra/)).toBeNull();
+  });
+
+  it("T-408: khối có cờ backend mang nhãn Cần chú ý; khối không cờ thì không; thứ nhắc kiểm tra hiện thẳng, thứ khác gom lại", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
+    const thieuGi = await screen.findByRole("region", { name: "Còn thiếu gì" });
+    expect(within(thieuGi).getByText("Cần chú ý")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Còn thiếu" })).getByText("Cần chú ý")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Tiền bán tạm tính" })).queryByText("Cần chú ý")).toBeNull();
+    expect(within(within(thieuGi).getByRole("list", { name: "Nên kiểm tra" })).getAllByRole("listitem").map((li) => li.querySelector("p")?.textContent))
+      .toEqual(["Bột gạo", "Mộc nhĩ"]);
+    expect(within(thieuGi).getByText(/Các thứ khác \(1\)/).closest("details")?.textContent).toMatch(/Hành tây · Còn 8 kg/);
   });
 
   it("thiếu số tối thiểu · POS chưa khai: nói đúng lý do backend trả, không bày số nào", async () => {

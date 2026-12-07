@@ -5,7 +5,7 @@
 import Link from "next/link";
 import type { components } from "@/lib/api/schema";
 
-import { dinhDangTien, duongSoNgay, KhoiKy, ngayBanKy } from "./khoi-doanh-thu-ky";
+import { dinhDangTien, duongSoNgay, khoiCanChuY, KhoiKy, ngayBanKy } from "./khoi-doanh-thu-ky";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from "@/components/ui/table";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
@@ -16,7 +16,7 @@ function soThapPhan(chuoi: string) { return chuoi.replace(".", ","); }
 export function KhoiNguoiLamKy({ data }: { data: TongKet }) {
   const nay = data.current;
   return <div className="grid gap-4 md:grid-cols-2">
-    <KhoiKy id="ky-nguoi-lam" ten="Người làm trong kỳ">
+    <KhoiKy id="ky-nguoi-lam" ten="Người làm trong kỳ" canChuY={khoiCanChuY(data).has("ky-nguoi-lam")}>
       <p>{nay.people} người · {nay.work_days} ngày công</p>
       <p className="text-sm text-muted-foreground">Một người đi làm một ngày là 1 ngày công.</p>
       {nay.staff.length === 0 ? <p>Chưa có ai trong kỳ.</p> : <Table className="min-w-[36rem] [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1">
@@ -56,7 +56,7 @@ function BangTungNgay({ data }: { data: TongKet }) {
       <TableHead scope="row" className="text-left font-normal"><Link href={duongSoNgay(d.sale_date)} className="underline">{ngayBanKy(d.sale_date)}</Link></TableHead>
       <TableCell>{d.minimum_workers ?? "Chưa đặt"}</TableCell>
       <TableCell>{d.declared_workers ?? "Chưa khai"}</TableCell>
-      <TableCell>{[r4.has(d.sale_date) && "Khai ít hơn số tối thiểu", r5.has(d.sale_date) && "Chưa đặt số tối thiểu"].filter(Boolean).join(" · ")}</TableCell>
+      <TableCell className={r4.has(d.sale_date) || r5.has(d.sale_date) ? "font-medium text-destructive" : undefined}>{[r4.has(d.sale_date) && "Khai ít hơn số tối thiểu", r5.has(d.sale_date) && "Chưa đặt số tối thiểu"].filter(Boolean).join(" · ")}</TableCell>
     </TableRow>)}</TableBody>
   </Table>;
 }

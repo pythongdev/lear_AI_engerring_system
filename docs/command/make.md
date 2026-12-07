@@ -15,6 +15,7 @@ make help             # giống hệt lệnh trên
 ```bash
 make setup            # bật database + tạo bảng + nạp dữ liệu mồi, một lệnh là xong
 make seed-thu         # sau make seed: thêm dữ liệu thử máy dev; đã có danh mục thì bỏ qua
+make seed-ban-thu     # chỉ máy dev: đơn bán thử từ đầu tháng trước tới hôm nay cho Tổng quan · Tổng kết; đã có hoá đơn thì bỏ qua
 make tai-khoan-dev    # bật make be ở cửa sổ khác trước; tạo tài khoản thử cho chủ quán và bốn nhân viên, đã có thì bỏ qua
 make ma-qr-so-ban     # chỉ máy dev: mã QR mỗi bàn = số bàn, mở http://localhost:3000/ban/1
 make psql             # vào xem

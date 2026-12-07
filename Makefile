@@ -54,7 +54,7 @@ if ! kill -0 "$$be_pid" 2>/dev/null; then wait "$$be_pid"; else wait "$$fe_pid";
 endef
 
 .DEFAULT_GOAL := help
-.PHONY: help setup up migrate seed seed-thu tai-khoan-dev ma-qr-so-ban psql shell status stop stop-dev reset swagger swagger-stop check-tz dev dev-iphone dev-iphone-serve be fe check-go check-fe dev-files
+.PHONY: help setup up migrate seed seed-thu seed-ban-thu tai-khoan-dev ma-qr-so-ban psql shell status stop stop-dev reset swagger swagger-stop check-tz dev dev-iphone dev-iphone-serve be fe check-go check-fe dev-files
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -109,6 +109,10 @@ seed: check-tz ## Nạp dữ liệu mồi — tự bỏ qua nếu database đã 
 seed-thu: check-tz ## Nạp dữ liệu thử máy dev sau make seed — đã có danh mục thì bỏ qua
 	@sql="$$(perl db/seed/du-lieu-thu.pl)" && \
 	  printf '%s\n' "$$sql" | docker compose exec -T -e PGTZ=$(SHOP_TZ) db \
+	    psql -X -q -v ON_ERROR_STOP=1 -U shop_owner -d banhcuon
+
+seed-ban-thu: check-tz ## Nạp đơn bán thử máy dev (T-408) cho Tổng quan · Tổng kết — đã có hoá đơn thì bỏ qua
+	@cat db/scenario/prelude.sql db/seed/du-lieu-ban-thu.sql | docker compose exec -T -e PGTZ=$(SHOP_TZ) db \
 	    psql -X -q -v ON_ERROR_STOP=1 -U shop_owner -d banhcuon
 
 tai-khoan-dev: check-tz check-go ## Tạo tài khoản thử máy dev — tài khoản đã có thì bỏ qua
