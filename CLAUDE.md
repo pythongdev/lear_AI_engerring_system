@@ -252,13 +252,18 @@ per-level review, cold-context review — are in `quality/review-gate.md`.
   worktree, stash, container/volume…) **và `git commit`** — hai loại này chủ repo
   tự chạy. Chặn ở `.claude/settings.json` (`permissions.deny`) và
   `.codex/rules/no-delete-commit.rules`; cần xoá thì đưa lệnh cho chủ repo.
+- **Claude được commit** (2026-12-08, chủ repo, T-410 — sửa điểm trên): Claude
+  tự chạy khối §6.1 của task mình khi gate xanh, thay vì chỉ đưa khối; báo lại
+  hash commit. Vẫn một task một commit, không gộp việc của người khác, không
+  `--no-verify`, không push. Codex vẫn không commit; lệnh xoá vẫn của chủ repo.
 - One task per commit. Subject: `T-XXX: what changed` (imperative, ≤ 72 chars).
 - Scope is session state and never reaches a commit: `work/scope/` is ignored by
   git and `work/scope.txt` is a comment-only stub (F-020, ADR-063).
 
 ### 6.1 Hand over the commit, ready to paste
 
-You do not run `git commit`; you **write** it. Only the session knows which task
+You **write** the commit (Claude also runs it since 2026-12-08, §6; Codex never
+does). Only the session knows which task
 this was, which files it touched, and what the gate printed. So the closing
 report of **every task**, and of **every session** for whatever is still
 uncommitted, ends with:
@@ -425,8 +430,8 @@ Codex implements a work order inside its own worktree and scope, runs the gate,
 and reports with evidence; it never decides a business question, never edits
 task status or those owners, never commits — an unclear rule stops that part and
 goes into the report. Claude integrates by re-reading the real diff and rerunning
-the gate: Codex's report is a claim, not evidence (§5). `git commit` stays the
-repo owner's (§6). Procedure and work-order template: `docs/prompt-guideline.md`
+the gate: Codex's report is a claim, not evidence (§5). `git commit` is the
+repo owner's or Claude's, never Codex's (§6, 2026-12-08). Procedure and work-order template: `docs/prompt-guideline.md`
 §6.
 
 **Small tasks without Claude** (2026-09-27, repo owner; ADR-054 *Sửa đổi*). An

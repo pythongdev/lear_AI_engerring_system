@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-410 **Claude chưa được tự chạy `git commit`** — L1 (luật làm việc), chủ repo cho quyền 2026-12-08 (*"tôi cho bạn quyền commit"*): sửa `CLAUDE.md` §6 · §6.1 · §7.4, *Sửa đổi* ADR-004, gỡ hai dòng chặn commit ở `.claude/settings.json`; Codex vẫn không commit. Bằng chứng: `./scripts/gate.sh` xanh, commit do Claude chạy.
 - [x] T-409 **Trang chủ quán trên điện thoại chừa lề hai bên nên hiện ít thông tin** — L1 (FE chỉ bày + luật khuôn §6 + skill `fe-nhat-quan`), chủ repo yêu cầu 2026-12-07 (*"update lại ui ux skill dạng mobile thì bỏ khoảng cách giữa viền ngoài và component để cho hiện nhiều thông tin hơn"*); Claude làm · [chi tiết](#t-409)
 - [x] T-408 **Trang Tổng quan trống số trên máy dev và chưa làm nổi chỗ chủ quán cần chú ý** — L1 (FE chỉ bày + dữ liệu thử máy dev, không đổi hợp đồng, backend, migration), chủ repo yêu cầu 2026-12-07 (*"hãy đưa dữ liệu giả … sửa lại cho đẹp hơn và highlight những điểm mà chủ quán cần chú ý"*); Codex hết hạn mức tới 17:10, chủ repo chọn *"Claude làm luôn"* 2026-12-07 15:59 — Claude làm ở cây chính; phiếu `../lean_wt/_claude_logs/T-408/phieu.md` · [chi tiết](#t-408)
 - [x] T-407 **Tổng quan và Tổng kết lặp nhau, không dẫn qua lại; Tổng kết một ngày cũ vẫn bày *Cảnh báo sắp hết* của lúc này** — L1 (FE chỉ bày, đổi phạm vi hiển thị dòng route P4A-03), chủ repo yêu cầu 2026-12-07 (*"hãy thực hiện 3 đề xuất trên"*, §6.4 của `docs/product/4-fe/thiet_ke/chu_quan/danh-gia-cac-trang.md`); Claude làm · [chi tiết](#t-407)

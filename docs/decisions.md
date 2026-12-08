@@ -19,7 +19,7 @@ có câu trả lời mới từ người.
 | ADR-001 | `master_plan/shop-facts.md` là nhà duy nhất của mọi dữ kiện quán | Đã chốt | — | — |
 | ADR-002 | Trạng thái hệ thống được **đẩy** vào mỗi phiên (brief) | Đã chốt | — | — |
 | ADR-003 | Gate 3 chỉ chặn file git đang theo dõi | Đã chốt | — | — |
-| ADR-004 | Nội dung commit do phiên viết; Gate 7 chặn khi quên | Đã chốt | — | — |
+| ADR-004 | Nội dung commit do phiên viết; Gate 7 chặn khi quên; **Claude tự chạy commit từ 2026-12-08** | Đã chốt; *Sửa đổi* 2026-12-08 (T-410) | — | — |
 | ADR-005 | Tài liệu cũng bị máy chấm: mọi pointer phải mở được | Đã chốt | — | — |
 | ADR-006 | Scope chấm ở hai chỗ: brief kêu khi quên dọn, Gate 7b đọc khối commit | Đã chốt | — | — |
 | ADR-007 | Mục *Unknowns* có hình dạng máy đọc được | Đã chốt | — | — |
@@ -372,6 +372,13 @@ thay đổi đi vào git mà không có nội dung commit, ghi finding và siế
 `scripts/check-commit-block.sh` (mới) · `scripts/check-commit-block.test.sh` (mới) ·
 `scripts/gate.sh` · `scripts/verify.sh` · `CLAUDE.md` §2 (cây thư mục) · §5 · §6.1 · §7.3 · §8 ·
 `quality/review-gate.md` Gate 7 · `README.md` · `work/backlog.md` T-017, T-018.
+
+**Sửa đổi 2026-12-08 (T-410):** chủ repo: *"tôi cho bạn quyền commit"*. Từ đây **Claude** tự chạy
+khối §6.1 của task mình khi gate xanh và báo hash; luật *"Chỉ nhắc, không tự commit"* vẫn đúng với
+**hook** (hook không commit) và với **Codex**. Gỡ `Bash(git commit:*)` · `Bash(git -C * commit*)`
+khỏi `.claude/settings.json`; `.codex/rules/no-delete-commit.rules` giữ nguyên. Gate 8, Gate 9 vẫn
+chặn ở git, không `--no-verify`. Phạm vi "tự commit sau mỗi task" là cách đọc của Claude từ câu
+trên, chủ repo có thể thu hẹp.
 
 ---
 
