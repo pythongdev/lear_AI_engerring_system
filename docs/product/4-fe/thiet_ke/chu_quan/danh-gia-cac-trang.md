@@ -99,10 +99,9 @@ nguyên liệu), để rút kinh nghiệm cho hôm sau.
 mẫu ghi "cần được duyệt trước khi triển khai"; hệ thống chưa có chỗ lưu chúng. Đây là câu
 hỏi nghiệp vụ, không phải việc giao diện.
 
-**Lời khuyên.** Chọn một trong hai: (a) Tổng kết là nơi **duy nhất** nhìn lại (ngày ·
-tuần · tháng), Tổng quan chỉ còn *Lúc này*; hoặc (b) Tổng kết chỉ là "nhật ký một ngày"
-và bỏ bộ chọn kỳ khỏi mẫu. Cách (a) gọn hơn cho chủ quán. Muốn có thời tiết và ghi chú
-thì hỏi chủ quán trước rồi mới thiết kế lưu trữ.
+**Lời khuyên.** Giữ trang là "sổ một ngày" như chủ repo đã chốt, bỏ bộ chọn kỳ khỏi bản
+mẫu; chi tiết ở §6. Muốn có thời tiết và ghi chú thì hỏi chủ quán trước rồi mới thiết kế
+lưu trữ.
 
 ### 2.4 Sản phẩm (`/chu-quan/san-pham`)
 
@@ -252,7 +251,8 @@ nghiệp vụ cần chủ quán quyết trước.
 
 1. **Lối đi từ cảnh báo tới chỗ xử lý.** Tổng quan báo vấn đề nhưng chưa dẫn người xem tới
    đúng trang, đúng dòng.
-2. **Một nơi duy nhất để nhìn lại theo kỳ** (2.1 và 2.3 đang chồng nhau).
+2. **Ranh rõ giữa Tổng quan theo kỳ và Tổng kết một ngày**, cùng lối đi qua lại giữa
+   hai trang (§6).
 3. **Ngày nghỉ của nhân viên.** Nhân viên báo nghỉ ở trang Cá nhân; phía chủ quán mới thấy
    trong phần chấm công của hồ sơ. Chưa có góc nhìn "tuần tới ai nghỉ ngày nào" để chủ quán
    xếp người.
@@ -279,6 +279,120 @@ mục lưu trữ hoặc xoá (việc xoá do chủ repo tự chạy):
 
 1. Dọn thư mục và thống nhất tên điều hướng (rẻ, giảm nhầm ngay).
 2. Thêm hạn hoàn thành vào mẫu Giao việc (mẫu đang lệch với trang thật).
-3. Chốt ranh Tổng quan ↔ Tổng kết.
+3. Làm ba việc nhỏ ở §6.4 để Tổng quan và Tổng kết bổ sung nhau thay vì lặp nhau.
 4. Chốt có gộp Sản phẩm + Menu & giá (+ Danh mục) thành trang Món hay không.
 5. Tách hai ngăn trong Khoản chi; rút hồ sơ Nhân viên về tóm tắt + lối dẫn.
+
+## 6. Tổng quan và Tổng kết — từng khối, và hai trang bổ sung nhau thế nào
+
+Viết thêm 2026-12-07 (Claude Code, theo câu hỏi của chủ repo). Nguồn đã đọc: dòng route
+của hai trang ở `docs/product/4-fe/01-khung-fe.md` §2, code thật
+`fe/src/app/chu-quan/_components/tong-quan.tsx`, `tong-ket-ky.tsx`, `khoi-*-ky.tsx`,
+`form-toi-thieu.tsx`, `tong-ket.tsx`, và hai bản mẫu `tong_quan/tong-quan.html`,
+`tong-ket/tong-ket.html`.
+
+**Đã chốt, không bàn lại ở đây:** trang Tổng kết một ngày `/chu-quan/tong-ket` ở lại
+song song với phần kỳ trên `/chu-quan` — chủ repo chọn *"Giữ cả hai"* ngày 2026-12-04
+(TQ-13, `work/backlog_TQ.md`). Mục này vì thế không đề nghị gộp, mà chỉ ra mỗi trang trả
+lời câu hỏi nào để hai trang bớt lặp.
+
+### 6.1 Ba câu hỏi, ba chỗ trả lời
+
+Chủ quán có ba câu hỏi khác nhau, mỗi câu hợp với một chỗ:
+
+| Câu hỏi của chủ quán | Chỗ trả lời | Nhịp đọc |
+|---|---|---|
+| "Ngay lúc này quán có ổn không, có gì cần xử lý?" | Tổng quan → **Lúc này** | mới từng lần mở, sau mỗi lần ghi |
+| "Hôm nay / tuần này / tháng này đi lên hay đi xuống, cần làm gì khác?" | Tổng quan → **Tổng kết theo kỳ** | khi đổi kỳ hay bấm Đọc lại |
+| "Riêng ngày X đã xảy ra chuyện gì, ai làm gì, tiền khớp chưa?" | trang **Tổng kết** (`?ngay=`) | một ngày bất kỳ, kể cả ngày đã qua |
+
+Tóm một câu: **Tổng quan nhìn xu hướng và việc cần làm; Tổng kết là sổ của một ngày để đối
+chiếu.**
+
+### 6.2 Trang Tổng quan (`/chu-quan`) — từng khối
+
+**Chức năng cả trang.** Màn đầu tiên chủ quán thấy khi vào khu quản trị. Trên là tình hình
+tức thời, dưới là con số theo kỳ có so với kỳ trước và câu đề xuất. Mục đích là phát hiện
+vấn đề, không phải đọc chi tiết.
+
+**Phần A — Lúc này** (đọc `GET /owner-overview`, mốc *Đọc lúc* riêng, không cộng vào kỳ)
+
+| Khối | Cho chủ quán biết | Vì sao cần |
+|---|---|---|
+| Ngày bán · Đọc lúc | Số đang xem là của ngày bán nào, đọc lúc mấy giờ | Tránh nhầm bản cũ với bản mới khi mạng chập chờn |
+| Dải cần chú ý | Những số chưa có và lý do (chưa nhập số tối thiểu, POS chưa khai số người) | Biết ngay số nào đang trống để đi bổ sung |
+| Khách đang được phục vụ | Số bàn đang ăn | Đo độ đông lúc này |
+| Đã ra | Số phần đã ra theo thành phần, tách tại quán và giao hàng | Biết bếp đã làm được bao nhiêu |
+| Còn thiếu | Số phần khách đặt mà chưa ra | Biết bếp đang nợ bao nhiêu — nối sang Vận hành để xử lý theo bàn |
+| Tiến độ bán | Số bánh đã ra / số bánh tối thiểu của ngày | Hôm nay đã đạt mức tối thiểu chưa |
+| Tiền bán tạm tính | Tiền bán đến giờ, **chưa đối soát** | Cảm giác doanh thu trong ngày; con số chốt ở Tổng kết |
+| Người đang làm | Số người POS khai đang làm | So với số người tối thiểu |
+| Còn thiếu gì | Nguyên liệu sắp hết (và *Nên kiểm tra*), thiếu bao nhiêu người, món khách đặt so với đã ra | Gom mọi chỗ thiếu vào một nơi |
+| Số tối thiểu của ngày (form) | Nhập số bánh và số người tối thiểu cho ngày bán | Cái mốc để *Tiến độ bán* và *thiếu người* có nghĩa |
+
+**Phần B — Tổng kết theo kỳ** (đọc `GET /owner-period-summary`, kỳ *Hôm nay · Tuần này ·
+Tháng này* trên URL `?ky=`)
+
+| Khối | Cho chủ quán biết | Vì sao cần |
+|---|---|---|
+| Bộ chọn kỳ + tiêu đề kỳ | Đang xem từ ngày nào tới ngày nào, mấy ngày | Mọi số bên dưới đều theo khoảng này |
+| Tóm tắt kỳ | Một câu ghép các số chính | Đọc lướt trong năm giây |
+| Doanh thu trong kỳ | Tổng sau hoàn, số đơn, % so kỳ trước | Đang lên hay xuống |
+| Theo kênh | Doanh thu từng kênh trong năm kênh | Kênh nào kéo, kênh nào yếu |
+| Đối soát | Ngày nào trong kỳ chưa đối soát | Biết con số kỳ đã đáng tin chưa |
+| Món bán chạy | Món và combo bán nhiều nhất trong kỳ | Quyết món nên đẩy, món nên bỏ |
+| Nguyên liệu trong kỳ | Nhập và dùng theo từng thứ trong kỳ | Xem hao hụt, dùng nhiều bất thường |
+| Cần mua thêm | Lượng gợi ý, ước tiền, nhãn *gợi ý, chủ quán quyết*; sửa số ngày muốn đủ có lý do | Đi chợ đúng lượng; đây là chỗ ghi duy nhất của phần kỳ |
+| Người làm trong kỳ | Số người, ngày công, bảng *Số người từng ngày* (tối thiểu so với POS khai) | Ngày nào thiếu người |
+| Hiệu quả công việc | Doanh thu trên ngày công, đơn trên người | Xếp người có hợp với lượng khách không |
+| Đề xuất cải thiện | Câu theo sáu luật R1–R6, mỗi câu dẫn tới khối căn cứ | Biến số thành việc cần làm |
+
+### 6.3 Trang Tổng kết (`/chu-quan/tong-ket?ngay=…`) — từng khối
+
+**Chức năng cả trang.** Sổ của **một ngày bán** bất kỳ, kể cả ngày đã qua (thiếu `?ngay=`
+thì lấy ngày bán hiện tại). Dùng để đối chiếu tiền, xem từng người đã làm gì, và quay lại
+một ngày cụ thể khi có chuyện cần hỏi.
+
+**Trang thật hiện có** (đọc `GET /sale-days/{sale_date}/summary`):
+
+| Khối | Cho chủ quán biết | Vì sao cần — điều Tổng quan không có |
+|---|---|---|
+| Chọn ngày | Ngày đang xem | Tổng quan chỉ có kỳ tính tới hôm nay; ở đây mở được **bất kỳ ngày nào** |
+| Doanh thu | Tách *Phiên bàn* · *Đơn lẻ* · *Hoàn tiền* · *Tổng*; trạng thái đối soát; số mục sổ giấy còn chờ | Kỳ chỉ có tổng và theo kênh; đây là bảng tách để **đối chiếu với két và sổ giấy** |
+| Món bán chạy | Món và combo bán trong ngày ấy | Cùng loại số với kỳ, nhưng của đúng một ngày đã chọn |
+| Hiệu suất nhân viên | Từng người: có đi làm không, số đơn ghi ở quầy, lần đi giao, lần huỷ, lần hoàn tiền | Kỳ chỉ có số gộp; đây là **từng người, từng việc** — để hỏi lại khi có huỷ hay hoàn bất thường |
+| Cảnh báo sắp hết | Nguyên liệu máy đang nhắc, **kết quả hiện tại**, không phải của ngày đang xem | — (xem 6.4 điểm 2) |
+
+**Bản mẫu đề xuất thêm** (chưa có trong hợp đồng, chính mẫu ghi cần duyệt): nhịp bán theo
+giờ, tiền thu & chi, khách & thời gian ăn, hiệu quả làm việc theo suất/giờ công, bảng chi
+tiết theo giờ, diễn biến trong ngày, thời tiết & ghi chú. Mẫu còn vẽ bộ chọn *Ngày · Tuần ·
+Tháng* — **lệch** với trang thật và với quyết định "giữ cả hai", vì kỳ đã ở Tổng quan.
+
+### 6.4 Chỗ hai trang lặp nhau và lời khuyên
+
+Khi Tổng quan đang ở kỳ *Hôm nay*, bốn thứ xuất hiện ở cả hai nơi:
+
+| Thứ lặp | Ở Tổng quan | Ở Tổng kết | Nên giữ thế nào |
+|---|---|---|---|
+| Doanh thu ngày | Tổng + % so kỳ trước + theo kênh | Tổng tách phiên bàn · đơn lẻ · hoàn tiền | Giữ cả hai vì góc nhìn khác (xu hướng ↔ đối chiếu); thêm liên kết "Xem sổ ngày này" từ Tổng quan sang Tổng kết |
+| Món bán chạy | Theo kỳ | Theo ngày | Giữ cả hai; số ngày là dữ liệu nền của số kỳ |
+| Người làm | Số gộp, ngày công, bảng thiếu người theo ngày | Từng người, từng việc | Giữ cả hai; mỗi ngày trong bảng *Số người từng ngày* nên dẫn sang Tổng kết của ngày đó |
+| Nguyên liệu sắp hết | *Còn thiếu gì* (Lúc này) và *Cần mua thêm* (kỳ) | *Cảnh báo sắp hết* — kết quả **hiện tại** | Đây là chỗ lặp thật sự, và dễ gây hiểu lầm vì nó nằm trên trang của một ngày cũ |
+
+Ba việc nhỏ đề nghị làm — **đã làm ở `T-407`** (chủ repo yêu cầu 2026-12-07; việc 2 chọn *thay bằng dòng
+dẫn*; việc 3 chỉ sửa bộ chọn và tiêu đề, các khối mới của mẫu chưa làm và chưa mở câu hỏi):
+
+1. **Nối hai trang bằng liên kết hai chiều.** Từ Tổng quan: tiêu đề kỳ *Hôm nay*, mỗi ngày
+   trong *Đối soát* và *Số người từng ngày* dẫn sang `/chu-quan/tong-ket?ngay=…`. Từ Tổng
+   kết: một lối "Về tổng quan kỳ". Chủ quán thấy bất thường ở kỳ thì bấm vào là thấy chi
+   tiết ngày.
+2. **Bỏ *Cảnh báo sắp hết* khỏi Tổng kết**, hoặc thay bằng một dòng dẫn sang *Còn thiếu
+   gì* / *Cần mua thêm*. Lý do: trên trang một ngày cũ, khối này không nói về ngày ấy — chính
+   code phải ghi chú *"Đây không phải của ngày …"*. Đây là đổi phạm vi hiển thị đã ghi ở dòng
+   route (P4A-03), nên cần chủ repo quyết.
+3. **Sửa bản mẫu `tong-ket/tong-ket.html`**: bỏ bộ chọn *Ngày · Tuần · Tháng*, đổi tiêu đề
+   thành sổ một ngày. Các khối mới của mẫu (thời tiết, ghi chú, thời gian ăn, nhịp theo giờ)
+   là ý nghiệp vụ mới: muốn làm thì mở câu hỏi cho chủ quán trước, vì hệ thống chưa lưu những
+   thứ này.
+
+Sau ba việc này, hai trang có vai rõ: **Tổng quan phát hiện, Tổng kết giải thích.**
