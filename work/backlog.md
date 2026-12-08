@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] T-406 **Bốn trang khách chưa có trên Figma để so mẫu: chi tiết combo, Yêu thích, Đơn, Đăng nhập** — L1 (thiết kế đề xuất ngoài repo, không đổi `fe/`), chủ repo yêu cầu 2026-12-07 (*"hãy làm trang page … yêu cầu codex làm bạn kiểm tra"*), chọn *bản gốc + 2 mẫu* mỗi trang và cài Figma cho Codex; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-406/phieu.md` · [chi tiết](#t-406)
 - [x] T-410 **Skill `fe-nhat-quan` chỉ có dạng chữ, chủ repo chưa xem trực quan được để sửa** — L1 (bản vẽ ngoài repo trên Figma, không đổi skill), chủ repo yêu cầu 2026-12-08 (*"hãy vẽ skill ui ux lên figma để tôi xem trực quan skill như nào rồi tôi sẽ sửa trên đó hãy làm 1 page riêng"*), chọn *"Giao Codex"*; Figma hết lượt gói Starter ngay lần gọi thứ hai, chủ repo đổi sang bản HTML ngoài repo (*"làm trên htm cũng dc nhưng cần ghi rõ tên compoent và khoảng tên khoảng cách tên màu để tỗi dẽ sửa"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-410/phieu-html.md` · [chi tiết](#t-410)
 - [x] T-410 **Claude chưa được tự chạy `git commit`** — L1 (luật làm việc), chủ repo cho quyền 2026-12-08 (*"tôi cho bạn quyền commit"*): sửa `CLAUDE.md` §6 · §6.1 · §7.4, *Sửa đổi* ADR-004, gỡ hai dòng chặn commit ở `.claude/settings.json`; Codex vẫn không commit. Bằng chứng: `./scripts/gate.sh` xanh, commit do Claude chạy.
 - [x] T-409 **Trang chủ quán trên điện thoại chừa lề hai bên nên hiện ít thông tin** — L1 (FE chỉ bày + luật khuôn §6 + skill `fe-nhat-quan`), chủ repo yêu cầu 2026-12-07 (*"update lại ui ux skill dạng mobile thì bỏ khoảng cách giữa viền ngoài và component để cho hiện nhiều thông tin hơn"*); Claude làm · [chi tiết](#t-409)
@@ -693,6 +694,47 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-406"></a>
+### T-406 — Bốn trang khách lên Figma, mỗi trang bản gốc và hai mẫu
+
+Chủ repo 2026-12-07 đưa file Figma `x4GNdTWzRdCTLPam1Oe5yU` (hệ thiết kế T-405, trang *Thành phần · Màn Menu*) và bốn
+trang localhost: `/thuc-don/combo/1?ban=3`, rồi đăng nhập và làm `/khach/yeu-thich`, `/khach/don`, `/khach/dang-nhap`;
+*"yêu cầu codex làm bạn kiểm tra"*. Chủ repo chọn: mỗi trang **bản gốc + 2 mẫu**; cài Figma MCP cho Codex
+(`codex mcp add figma`, chủ repo tự `codex mcp login figma`). Claude đọc: bản gốc là trang đang chạy chụp lại; hai mẫu chỉ
+đổi trình bày, dùng biến và component đã có trong file Figma; chữ, số, trường dữ liệu theo đúng thứ trang thật đang hiện —
+thứ gì trang chưa có (dữ liệu, tính năng) mà mẫu muốn thêm thì gắn nhãn *đề xuất*, không phải luật quán. Tài khoản khách:
+máy dev không có seed khách, Codex tự đăng ký một tài khoản thử trên localhost. Không sửa `fe/`; code lại mẫu được chọn là
+task sau. Thực hiện: Codex (chạy ở cây chính, chỉ đọc repo), người duyệt Claude.
+
+Acceptance: trong file Figma có trang *T-406 · Trang khách*; mỗi trang trong bốn trang có ba khung điện thoại 390 rộng đặt
+cạnh nhau, tên `<route> · Gốc`, `· Mẫu A`, `· Mẫu B`, kèm một dòng ghi hướng của mẫu; khung Gốc khớp ảnh chụp trang thật;
+mẫu dùng biến màu/kích thước của file (không mã màu rời), mỗi vùng tối đa một nút primary; nhãn *đề xuất* ở mọi chỗ thêm
+thứ trang thật không có; ảnh chụp trang thật và ảnh chụp các khung Figma nằm ở `../lean_wt/_claude_logs/T-406/` để Claude
+duyệt; repo không đổi file nào ngoài `work/backlog.md`; `./scripts/gate.sh` xanh.
+
+Bàn giao 2026-12-07 12:35 (Claude). Codex vòng 1 chụp xong bốn trang (`../lean_wt/_claude_logs/T-406/anh/`, tài khoản thử
+`tai-khoan-thu.txt`, báo cáo `bao-cao-vong1.md`; ghi `use_figma` bị chặn vì approval policy `never`). Vòng 2 (`--approve-for-me`)
+tạo trang T-406, một section và 12 khung rỗng 390 rộng rồi hết hạn mức tới 17:10 (`codex2.log`), chưa báo cáo. Ghi nhận trang
+thật: Đơn rỗng vì backend trả 409 *"Quán tạm chưa nhận đơn qua web"*; nút trợ lý và nút đổi giao diện che mép dưới combo và
+Yêu thích. **Chủ repo 2026-12-07: *"bạn hãy làm tiếp"*** — ngoại lệ cho task này: Claude tự dựng nội dung 12 khung trên Figma
+(không chờ Codex). Việc tiếp: đọc trang T-406 bằng `get_metadata`, dùng lại 12 khung, dựng Gốc theo ảnh, Mẫu A/B theo phiếu
+`phieu.md` (Đơn: Gốc rỗng thật, mẫu có đơn minh hoạ gắn nhãn *đề xuất · dữ liệu minh hoạ*), chụp khung vào `figma/`, so với
+`anh/`, rồi báo cáo và khối commit (backlog có dòng của task khác chưa commit — tách phần T-406).
+
+Bàn giao 2026-12-07 (Claude, vòng 3). Đọc được file: section `34:726` *T-406 · Trang khách* nằm trên trang *Thành phần · Màn*
+(`2:152`), **không phải trang riêng** như Acceptance ghi; 12 khung `34:727`…`34:738`. Ba khung đăng nhập (`34:730`–`34:732`)
+đã có nội dung do Codex dựng (script `build-login.js`), chưa ai chụp hay duyệt; combo, Yêu thích, Đơn còn rỗng. Trong file
+không có ảnh món nào (chỉ có ảnh chụp màn), nên khối ảnh hiện là khung xám `PHOTO:`. **Chặn:** lệnh `use_figma` thứ hai bị Figma
+từ chối — tài khoản gói Starter, ghế `View`, đã hết lượt gọi MCP. Việc tiếp khi có hạn mức (hoặc nâng gói / ghế Full): chụp ba
+khung đăng nhập để duyệt, chạy `build-combo.js` (đã soạn sẵn, cần ghép `common-figma.js` ở đầu), dựng Yêu thích và Đơn, chụp
+12 khung vào `figma/`. Mỗi lần gọi đều tốn lượt — gộp nhiều khung vào một lệnh.
+
+Bàn giao 2026-12-08 (Claude, sau Codex vòng 4 — `chay4.sh`, `codex4.log`, `bao-cao.md`). Codex không có công cụ Figma
+trong phiên dù `codex mcp list` vẫn ghi `figma … enabled OAuth` — nhiều khả năng phiên đăng nhập OAuth đã hết, chủ repo chạy
+lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js` (Đơn A/B có nhãn *đề xuất · dữ liệu minh hoạ*) và
+`cat-section.py`; mỗi script ghép sau `common-figma.js` là một lệnh `use_figma`. Khi Figma có lượt lại: ba lệnh ghi (combo,
+yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-410"></a>
 ### T-410 — Vẽ skill `fe-nhat-quan` thành một page Figma để chủ repo sửa
