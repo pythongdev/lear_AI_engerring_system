@@ -202,6 +202,10 @@ từ `/owner-period-summary`, tách riêng, không xếp hạng; sổ ghi chú t
 **Làm** tiền công: ngày công trong kỳ, tạm ứng, thưởng, đơn giá và tổng ghi *chờ chốt* (C26), không phép cộng tiền ở FE;
 việc được giao và đào tạo đọc cửa đã có, liên kết sang trang Giao việc và Đào tạo.
 **Acceptance** `check-fe-rules` không bắt phép tiền; không ô tổng lương có số.
+**Xong** 2026-12-07 (Codex làm, Claude duyệt và ráp; phiếu `../lean_wt/_claude_logs/NV-12/phieu.md`): `nhan-vien-tien-cong*.tsx`
+(kỳ mùng 1 → hôm nay; ngày công đếm ô sống; từng khoản tạm ứng và thưởng, không tổng — C26), `nhan-vien-viec.tsx` (dùng lại
+`useViec`, quá hạn là hàm nhận `now`), `nhan-vien-dao-tao.tsx` (dùng lại `useGhiNhan`, `canDaoTao`). Ráp ba bước làm 14 ca
+đỏ vì backend giả thiếu đường và phép đếm quá rộng; Codex sửa riêng test (`../lean_wt/_claude_logs/NV-rap/`), không đổi code.
 
 <a id="nv-13"></a>
 ### NV-13 — Nghiệm thu

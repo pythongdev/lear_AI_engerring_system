@@ -21,6 +21,14 @@ const cong = (id: number, ngay: string, huy = false): Cong => ({
   cancelled_at: huy ? "2026-12-02T01:00:00Z" : null, cancelled_by_person_id: huy ? 1 : null,
   cancelled_by_name: huy ? "Chủ Lan" : null, cancel_note: huy ? "Ghi nhầm giờ" : null,
 });
+function laLichThang(url: URL) {
+  // Tiền công cũng lọc người, nhưng chỉ đọc từ mùng 1 tới hôm nay.
+  const from = url.searchParams.get("from") ?? "";
+  if (!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(from)) return false;
+  const [nam, thang] = from.split("-").map(Number);
+  const cuoiThang = new Date(Date.UTC(nam, thang, 0)).toISOString().slice(0, 10);
+  return url.searchParams.has("worker_person_id") && url.searchParams.get("to") === cuoiThang;
+}
 function mo(opts: { rows?: Cong[]; ghi?: (g: Goi) => Reply | Promise<Reply>; doc?: (lan: number) => Reply | Promise<Reply> } = {}) {
   const calls: Goi[] = []; let lan = 0;
   const ui = () => <ApiProvider fetch={async (req: Request) => {
@@ -28,13 +36,14 @@ function mo(opts: { rows?: Cong[]; ghi?: (g: Goi) => Reply | Promise<Reply>; doc
     const g = { method: req.method, url, body: raw ? JSON.parse(raw) : undefined }; calls.push(g);
     let r: Reply;
     if (req.method !== "GET") r = await opts.ghi?.(g) ?? { status: 201, body: cong(10, "2026-12-03") };
-    else if (url.pathname.endsWith("/attendance-days")) r = url.searchParams.has("worker_person_id")
+    else if (url.pathname.endsWith("/attendance-days")) r = laLichThang(url)
       ? await opts.doc?.(++lan) ?? { status: 200, body: { attendance_days: opts.rows ?? [] } }
       : { status: 200, body: { attendance_days: [] } };
     else {
       const bodies: Record<string, unknown> = {
         "/staff-profiles": { staff_profiles: [{ person_id: 3, display_name: "Hoa", start_date: "2024-10-06" }, { person_id: 4, display_name: "Mai", start_date: null }] },
         "/accounts": { accounts: [] }, "/training-records": { training_records: [] }, "/people": { people: [] },
+        "/assigned-tasks": { assigned_tasks: [] }, "/staff-payments": { advances: [], holiday_bonuses: [] },
         "/sessions/current": { person_id: 1, display_name: "Chủ Lan", role_code: "owner", is_owner: true, must_change_password: false, counter_duty_id: 0 },
       }; r = { status: 200, body: bodies[url.pathname.replace(/^\/api/, "")] };
     }
@@ -44,7 +53,8 @@ function mo(opts: { rows?: Cong[]; ghi?: (g: Goi) => Reply | Promise<Reply>; doc
   return { calls, rerender: () => view.rerender(ui()) };
 }
 const writes = (calls: Goi[]) => calls.filter((g) => g.method !== "GET");
-const reads = (calls: Goi[], thang = true) => calls.filter((g) => g.method === "GET" && g.url.pathname.endsWith("/attendance-days") && g.url.searchParams.has("worker_person_id") === thang);
+const reads = (calls: Goi[], thang = true) => calls.filter((g) => g.method === "GET" && g.url.pathname.endsWith("/attendance-days")
+  && (thang ? laLichThang(g.url) : !g.url.searchParams.has("worker_person_id")));
 const ngay = (n: string) => within(screen.getByRole("region", { name: `Ngày ${n}/12/2026` }));
 async function tick(n = "03") {
   fireEvent.click(await screen.findByRole("button", { name: `Tick có đi làm Hoa ngày ${n}/12/2026` }));
@@ -179,7 +189,9 @@ describe("NV-10 — chấm công tháng", () => {
     expect(writes(calls)).toHaveLength(1); expect(reads(calls)).toHaveLength(2);
   });
   it.each([[401, "unauthenticated", "Phiên đăng nhập đã hết"], [403, "owner_only", "Chỉ chủ quán"], [401, "internal_error", "Mã: internal_error"]])("lỗi đọc %s/%s theo code, không suy thành ô trống có nút tick", async (status, code, message) => {
-    mo({ doc: () => ({ status, body: { code } }) }); await screen.findByText(new RegExp(message));
+    mo({ doc: () => ({ status, body: { code } }) });
+    const lich = await screen.findByRole("region", { name: "Chấm công · Tháng 12/2026" });
+    await within(lich).findByText(new RegExp(message));
     expect(screen.queryByRole("button", { name: /Tick có đi làm/ })).toBeNull();
   });
 });

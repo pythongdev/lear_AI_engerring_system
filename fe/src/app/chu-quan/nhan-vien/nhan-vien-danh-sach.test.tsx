@@ -56,7 +56,7 @@ function moTrang(overrides: Record<string, () => Reply | Promise<Reply>> = {}) {
   const calls: URL[] = [];
   const bodies: Record<string, unknown> = {
     "/staff-profiles": profiles, "/attendance-days": attendance, "/training-records": records, "/accounts": accounts,
-    "/people": { people: [] },
+    "/people": { people: [] }, "/assigned-tasks": { assigned_tasks: [] },
     "/sessions/current": { person_id: 1, display_name: "Chủ Lan", role_code: "owner", is_owner: true, must_change_password: false, counter_duty_id: 0 },
   };
   const fetch = async (request: Request) => {
@@ -127,7 +127,8 @@ describe("NV-09 — số tổng và danh sách", () => {
     expect(within(rows[1]).getByText("Cần đào tạo")).toBeTruthy();
     expect(within(rows[2]).getByText("Chưa tick")).toBeTruthy();
     expect(within(rows[2]).getAllByRole("cell")[3].textContent).toBe("—");
-    expect(table().queryByRole("columnheader", { name: /Đánh giá|Việc đang giao/ })).toBeNull();
+    expect(table().getByRole("columnheader", { name: "Việc đang giao / quá hạn" })).toBeTruthy();
+    expect(table().queryByRole("columnheader", { name: /Đánh giá/ })).toBeNull();
     expect(screen.getByRole("region", { name: /cuộn ngang/ }).getAttribute("tabindex")).toBe("0");
   });
 
