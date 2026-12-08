@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-410 **Skill `fe-nhat-quan` chỉ có dạng chữ, chủ repo chưa xem trực quan được để sửa** — L1 (bản vẽ ngoài repo trên Figma, không đổi skill), chủ repo yêu cầu 2026-12-08 (*"hãy vẽ skill ui ux lên figma để tôi xem trực quan skill như nào rồi tôi sẽ sửa trên đó hãy làm 1 page riêng"*), chọn *"Giao Codex"*; Figma hết lượt gói Starter ngay lần gọi thứ hai, chủ repo đổi sang bản HTML ngoài repo (*"làm trên htm cũng dc nhưng cần ghi rõ tên compoent và khoảng tên khoảng cách tên màu để tỗi dẽ sửa"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-410/phieu-html.md` · [chi tiết](#t-410)
 - [x] T-410 **Claude chưa được tự chạy `git commit`** — L1 (luật làm việc), chủ repo cho quyền 2026-12-08 (*"tôi cho bạn quyền commit"*): sửa `CLAUDE.md` §6 · §6.1 · §7.4, *Sửa đổi* ADR-004, gỡ hai dòng chặn commit ở `.claude/settings.json`; Codex vẫn không commit. Bằng chứng: `./scripts/gate.sh` xanh, commit do Claude chạy.
 - [x] T-409 **Trang chủ quán trên điện thoại chừa lề hai bên nên hiện ít thông tin** — L1 (FE chỉ bày + luật khuôn §6 + skill `fe-nhat-quan`), chủ repo yêu cầu 2026-12-07 (*"update lại ui ux skill dạng mobile thì bỏ khoảng cách giữa viền ngoài và component để cho hiện nhiều thông tin hơn"*); Claude làm · [chi tiết](#t-409)
 - [x] T-408 **Trang Tổng quan trống số trên máy dev và chưa làm nổi chỗ chủ quán cần chú ý** — L1 (FE chỉ bày + dữ liệu thử máy dev, không đổi hợp đồng, backend, migration), chủ repo yêu cầu 2026-12-07 (*"hãy đưa dữ liệu giả … sửa lại cho đẹp hơn và highlight những điểm mà chủ quán cần chú ý"*); Codex hết hạn mức tới 17:10, chủ repo chọn *"Claude làm luôn"* 2026-12-07 15:59 — Claude làm ở cây chính; phiếu `../lean_wt/_claude_logs/T-408/phieu.md` · [chi tiết](#t-408)
@@ -692,6 +693,47 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-410"></a>
+### T-410 — Vẽ skill `fe-nhat-quan` thành một page Figma để chủ repo sửa
+
+Chủ repo 2026-12-08: *"hãy vẽ skill ui ux lên figma để tôi xem trực quan skill như nào rồi tôi sẽ sửa trên đó hãy làm 1 page
+riêng"*; chọn *"Giao Codex"* (Claude nêu: lần chạy cuối của T-406 Codex chưa kết nối được Figma, gói Starter ít lượt gọi). Claude
+đọc: "skill ui ux" là `.claude/skills/fe-nhat-quan/SKILL.md` (bản trong cây làm việc); file Figma là `x4GNdTWzRdCTLPam1Oe5yU`
+(hệ thiết kế T-405), thêm **một page mới**; chữ trên bản vẽ chép nguyên từ skill, mỗi mục một khung đặt tên theo mã (L1…L10,
+U1…U8, bước) để chủ repo sửa và Claude đối chiếu ngược về `SKILL.md` — bản vẽ không phải owner, sửa trên Figma chỉ thành luật khi
+Claude đưa vào owner (CLAUDE.md §2, skill tự nói *"Luật mới phải vào owner trước"*). Không đổi file nào trong repo ngoài backlog.
+Thực hiện: Codex; người duyệt: Claude.
+
+**Đổi hướng 2026-12-08** (chủ repo): Codex dừng ở lần gọi Figma thứ hai vì gói Starter hết lượt (báo cáo
+`../lean_wt/_claude_logs/T-410/bao-cao.md`); chủ repo chọn *"làm trên htm cũng dc nhưng cần ghi rõ tên compoent và khoảng tên
+khoảng cách tên màu để tỗi dẽ sửa"*. Bản vẽ thành một file HTML ngoài repo `../lean_wt/_claude_logs/T-410/skill-fe-nhat-quan.html`
+(không thêm bản sao chữ của skill vào repo — một fact một owner). Claude đọc *"tên component, tên khoảng cách, tên màu"* là tên
+**thật** của FE: component trong `fe/src/components/ui/`, lớp khoảng cách Tailwind (`p-4`, `gap-2`…), token màu trong
+`fe/src/app/globals.css` (`card`, `muted-foreground`, `destructive`…) — mỗi khối trên trang hiện nhãn ghi ba thứ ấy. Acceptance
+dưới đây thay Acceptance Figma bên dưới nữa (giữ lại làm lịch sử).
+
+**Bàn giao 2026-12-08**: Codex làm (phiếu `../lean_wt/_claude_logs/T-410/phieu-html.md`, báo cáo `bao-cao-html.md`), Claude
+duyệt: tự chụp 1440 và 390 (`../lean_wt/_claude_logs/T-410/duyet/`), so chữ L1, L3, L5, L8, U2, U4, U8 với `SKILL.md` khớp
+nguyên văn, 35 `id` đủ B1–B6, L1–L10, U1–U8, không cuộn ngang ở 390. Chủ repo sửa bằng cách chỉ mã khối và nhãn; Claude đưa vào
+owner rồi vào skill (task mới).
+
+Acceptance (HTML):
+1. File HTML tự đứng (không tải gì từ mạng), mở được bằng trình duyệt; có đủ các vùng của Acceptance Figma 1 (đầu trang, Trước
+   khi sửa, Khuôn để đối chiếu, L1–L10, U1–U8 kèm hình U8 trước/sau, Chế độ rà soát, Cập nhật skill) và mọi mục khác của skill.
+2. Mỗi khối có `id` đúng mã (`L1`, `U8`, `B3`…) và một nhãn nhỏ ghi: tên component FE tương ứng, lớp khoảng cách, token màu
+   dùng; màu lấy từ biến CSS chép từ `globals.css` (cùng tên), có bảng chú giải token màu và thang khoảng cách ở đầu trang.
+3. Nhãn *Máy chặn* / *Mắt người* phân biệt bằng chữ, không chỉ màu; chữ khớp `SKILL.md` (Claude so ít nhất 5 mục).
+4. Claude chụp 1440 và 390; repo không đổi ngoài `work/backlog.md`; `./scripts/gate.sh` xanh.
+
+Acceptance:
+1. File Figma có page *Skill · fe-nhat-quan (T-410)* với sáu vùng: đầu trang (mục đích, nguồn, ngày), *Trước khi sửa* (6 bước
+   nối mũi tên), *Khuôn để đối chiếu*, *Checklist Logic* L1–L10, *Checklist UI/UX* U1–U8 (U8 kèm hình điện thoại 390 trước/sau
+   T-409), *Chế độ rà soát* (5 bước) và *Cập nhật skill khi dự án đổi*.
+2. Mỗi mục checklist một khung tên đúng mã, có câu hỏi, owner, cách kiểm; cách kiểm có nhãn *Máy chặn* / *Mắt người* phân biệt.
+3. Chữ khớp `SKILL.md` (Claude so ngẫu nhiên ít nhất 5 mục); dùng biến màu và component có sẵn của file, không mã màu rời.
+4. Ảnh chụp page ở `../lean_wt/_claude_logs/T-410/figma/`; báo cáo `bao-cao.md` có id page, id từng vùng.
+5. Repo không đổi ngoài `work/backlog.md`; `./scripts/gate.sh` xanh.
 
 <a id="t-379"></a>
 ### T-409 — Điện thoại: thẻ sát mép màn hình trên trang chủ quán
