@@ -87,7 +87,7 @@ export function BoChonKyDanhGia() {
   const router = useRouter();
   const ky = docKyDanhGia(params.get("ky_dg"));
   return <div role="group" aria-label="Chọn kỳ đánh giá" className="flex flex-wrap gap-2">{cacKyDanhGia.map((k) =>
-    <Button key={k.code} variant="outline" aria-pressed={k.code === ky.code} onClick={() => {
+    <Button key={k.code} variant={k.code === ky.code ? "default" : "outline"} aria-pressed={k.code === ky.code} onClick={() => {
       const next = new URLSearchParams(params.toString()); next.set("ky_dg", k.url);
       router.replace(`/chu-quan/nhan-vien?${next}`, { scroll: false });
     }}>{k.ten}</Button>)}</div>;

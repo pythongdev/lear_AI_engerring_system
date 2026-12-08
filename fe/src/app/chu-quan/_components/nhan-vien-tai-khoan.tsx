@@ -91,7 +91,7 @@ function TheTaiKhoan({ t, chinhMinh, nguoiTrong, bao }: { t: TaiKhoan; chinhMinh
   const nut = (ma: Exclude<Sua, null>, chu: string) =>
     <Button variant="outline" aria-label={`${chu} ${t.display_name}`} onClick={() => setSua(ma)}>{chu}</Button>;
   return <li className="space-y-3 border-b py-4 last:border-0">
-    <h3 className="font-medium">{t.display_name}</h3>
+    <h4 className="font-medium">{t.display_name}</h4>
     <p className="text-sm text-muted-foreground">
       Số điện thoại: {t.phone ?? "Chưa có"} · Gmail: {t.email ?? "Chưa có"}{t.role_code && ` · Vai: ${tenVai(t.role_code)}`} · Đăng ký ngày {ngay(t.created_at)}
     </p>
@@ -116,7 +116,7 @@ function Nhom({ ten, ds, chinhMinh, nguoiTrong, bao }: {
 }) {
   const id = useId();
   return <section aria-labelledby={id}><Card><CardContent className="space-y-2">
-    <h2 id={id} className="text-lg font-semibold">{ten}</h2>
+    <h3 id={id} className="text-lg font-semibold">{ten}</h3>
     {ds.length === 0 ? <p>Không có tài khoản nào.</p> : <ul>{ds.map((t) =>
       <TheTaiKhoan key={t.account_id} t={t} chinhMinh={t.person_id !== null && t.person_id === chinhMinh}
         nguoiTrong={nguoiTrong} bao={bao} />)}</ul>}

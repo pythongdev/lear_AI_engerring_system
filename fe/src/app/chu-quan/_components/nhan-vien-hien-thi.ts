@@ -19,7 +19,8 @@ export function daLamBaoLau(start: string | null, today: string) {
   const soThang = (namNay - nam) * 12 + thangNay - thang - (ngayNay < ngay ? 1 : 0);
   if (soThang < 1) return "dưới 1 tháng";
   if (soThang < 12) return `${soThang} tháng`;
-  return `${Math.floor(soThang / 12)} năm ${soThang % 12} tháng`;
+  const soNam = `${Math.floor(soThang / 12)} năm`;
+  return soThang % 12 === 0 ? soNam : `${soNam} ${soThang % 12} tháng`;
 }
 
 // Backend đã xếp created_at rồi id tăng: dòng sống cuối của mỗi người thắng, kể cả rating null.

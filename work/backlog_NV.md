@@ -218,6 +218,24 @@ việc được giao và đào tạo đọc cửa đã có, liên kết sang tra
 **Làm** chạy dev với dữ liệu mồi, chụp 1440px và 390px, đối chiếu từng khối với [bản mẫu][html]; rà `fe-nhat-quan` toàn
 trang; hỏi chủ repo phần còn hở (C26).
 **Acceptance** ảnh chụp và bảng đối chiếu từng khối; lệch thành task hoặc câu hỏi đúng owner.
+<a id="nv-14"></a>
+### NV-14 — Bốn chỗ lệch nhỏ của hồ sơ thấy lúc nghiệm thu
+
+**Mức** L1 (FE, chỉ bày). **Ai** Codex, Claude duyệt. **Chờ** NV-13.
+**Làm** bộ chọn kỳ đánh giá tô nút đang chọn theo khuôn `tong-ket-ky.tsx`; khối Tiền công một nút *Đọc lại* chung cho hai
+nguồn; *đã làm* tròn năm hiện *N năm*; bốn nhóm tài khoản là h3 dưới h2 *Tài khoản*.
+**Acceptance** ca test cho từng chỗ; test P4A-06 xanh (chỉ đổi cấp tiêu đề nếu ca nào hỏi cấp); `check-fe-rules` xanh.
+**Xong** 2026-12-07 (Claude tự làm theo lời chủ repo vì Codex hết hạn mức; chưa ai duyệt độc lập): `nhan-vien-danh-gia.tsx`
+nút kỳ đang chọn `variant="default"`; `TrangThaiDocNhanVien` thêm `docLai` (mặc định bật, Việc và Đào tạo giữ nút riêng),
+Tiền công tắt nút từng nguồn và có một nút *Đọc lại tiền công* đọc lại cả hai; `daLamBaoLau` tròn năm trả *N năm*; nhóm tài
+khoản h3, tên tài khoản h4 (để thứ bậc không có h3 trong h3; bộ chọn `tenTrong` của test P4A-06 đổi `h3` → `h4`). Ca test:
+*NV-14: nút kỳ đang chọn tô khác…* (`nhan-vien-danh-gia.test.tsx`), *lỗi nguồn %s độc lập; một nút Đọc lại tiền công…*
+(`nhan-vien-tien-cong.test.tsx`), hai ca `1 năm` (`nhan-vien-danh-sach.test.tsx`), khẳng định cấp tiêu đề trong ca chia bốn
+nhóm (`nhan-vien.test.tsx`). Hai câu §2 và §4 của `01-khung-fe.md` sửa theo.
+**Thứ tự commit** (Claude, 2026-12-07): NV-10 → NV-12 → NV-11 → NV-14, dựng trên nền lane TQ đã commit (`d2a69e5`)
+vì `nhan-vien-so-dem.tsx` đọc qua `du-lieu-tong-ket-ky.ts` (TQ-09); script `../lean_wt/_claude_logs/NV-commit-14/build.py`.
+Phần ráp của test Việc đi cùng NV-11 (cột *Đánh giá gần nhất* thêm chữ *Chưa đọc được* vào bảng); của test chấm công và test
+trang (tiện ích `duLieuNhanVienRong`) đi cùng NV-14.
 
 [↑ đầu file](#top)
 

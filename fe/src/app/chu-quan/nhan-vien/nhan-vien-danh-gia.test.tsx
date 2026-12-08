@@ -58,6 +58,11 @@ describe("NV-11 — đánh giá", () => {
     expect(Object.fromEntries(calls[0].query)).toEqual({ worker_person_id: "3", period_code: "week" });
     expect(screen.getByRole("button", { name: "Tuần" }).getAttribute("aria-pressed")).toBe("true");
   });
+  it("NV-14: nút kỳ đang chọn tô khác nút còn lại (default/outline)", async () => {
+    nav.search = "nguoi=3&ky_dg=thang"; mo(); await screen.findByText("Chuẩn bị chu đáo");
+    expect(["Ngày", "Tuần", "Tháng"].map((ten) => screen.getByRole("button", { name: ten }).getAttribute("data-variant")))
+      .toEqual(["outline", "outline", "default"]);
+  });
   it("giữ thứ tự backend, mức trung tính, người viết và giờ Việt Nam", async () => {
     mo({ doc: () => ok({ staff_reviews: [danhGia({ remark: "Dòng trước" }), danhGia({ staff_review_id: 12, remark: "Dòng sau", rating_code: "needs_work", period_start_date: "2026-11-30" })] }) });
     const list = await screen.findByRole("list", { name: "Danh sách đánh giá" });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { Button } from "@/components/ui/button";
 import { ngayHien, ngayVietNam } from "./nhan-vien-hien-thi";
 import { useKhoanNhanVien, useNgayCongTrongKy } from "./nhan-vien-tien-cong-du-lieu";
 import { TrangThaiDocNhanVien } from "./nhan-vien-tien-cong-trang-thai";
@@ -17,11 +18,11 @@ export function TienCong({ nguoi }: { nguoi: number }) {
     <p className="text-sm text-muted-foreground">Kỳ {ngayHien(from).slice(0, 5)}–{ngayHien(to)} · Chỉ chủ quán xem.</p>
     <section aria-label="Ngày công" className="space-y-2">
       <h4 className="font-medium">Ngày công</h4>
-      <TrangThaiDocNhanVien query={cong} />
+      <TrangThaiDocNhanVien query={cong} docLai={false} />
       {soNgay !== undefined && <p>{soNgay} ngày</p>}
     </section>
     <section aria-label="Tạm ứng và thưởng lễ Tết" className="space-y-3">
-      <TrangThaiDocNhanVien query={khoan} />
+      <TrangThaiDocNhanVien query={khoan} docLai={false} />
       {khoan.data && <div className="grid gap-4 sm:grid-cols-2">
         <section aria-label="Tạm ứng" className="space-y-2">
           <h4 className="font-medium">Tạm ứng</h4>
@@ -39,5 +40,7 @@ export function TienCong({ nguoi }: { nguoi: number }) {
     </section>
     <p>Đơn giá và tổng tiền công: chờ chủ quán chốt (C26).</p>
     <p className="text-sm text-muted-foreground">Tạm ứng do chủ quán duyệt; tạm ứng và thưởng lễ Tết lấy từ két bán hàng.</p>
+    <Button variant="outline" disabled={cong.isFetching || khoan.isFetching}
+      onClick={() => { void cong.refetch(); void khoan.refetch(); }}>Đọc lại tiền công</Button>
   </section>;
 }

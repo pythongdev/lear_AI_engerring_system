@@ -66,7 +66,7 @@ describe("NV-12 — tiền công", () => {
     expect(await screen.findByText("0 ngày")).toBeTruthy();
     expect(screen.getAllByText("Không có khoản nào trong kỳ.")).toHaveLength(2);
   });
-  it.each(["/staff-payments", "/attendance-days"])("lỗi nguồn %s độc lập, Đọc lại chỉ gọi nguồn đó", async (path) => {
+  it.each(["/staff-payments", "/attendance-days"])("lỗi nguồn %s độc lập; một nút Đọc lại tiền công đọc lại cả hai nguồn", async (path) => {
     let fail = true;
     const g = mo({ [path]: () => ({ status: fail ? 500 : 200,
       body: fail ? { code: "internal_error" } : path === "/staff-payments" ? payments : attendance }) });
@@ -75,16 +75,17 @@ describe("NV-12 — tiền công", () => {
     expect(source.queryByText("0 ngày")).toBeNull();
     expect(await screen.findByText(path === "/staff-payments" ? "2 ngày" : "123.456 đ")).toBeTruthy();
     expect(g.calls.filter((u) => u.pathname.endsWith(path))).toHaveLength(1);
-    fail = false; fireEvent.click(source.getByRole("button", { name: "Đọc lại" }));
+    expect(screen.getAllByRole("button", { name: /^Đọc lại/ }).map((b) => b.textContent)).toEqual(["Đọc lại tiền công"]);
+    fail = false; fireEvent.click(screen.getByRole("button", { name: "Đọc lại tiền công" }));
     await waitFor(() => expect(source.queryByRole("alert")).toBeNull());
     expect(g.calls.filter((u) => u.pathname.endsWith(path))).toHaveLength(2);
-    expect(g.calls.filter((u) => !u.pathname.endsWith(path))).toHaveLength(1);
+    expect(g.calls.filter((u) => !u.pathname.endsWith(path))).toHaveLength(2);
   });
   it("đọc lại lỗi giữ khoản cũ kèm cảnh báo và mốc, không gọi ngầm", async () => {
     let count = 0;
     mo({ "/staff-payments": () => ++count === 1 ? { status: 200, body: payments } : { status: 500, body: { code: "internal_error" } } });
     await screen.findByText("123.456 đ");
-    fireEvent.click(region("Tạm ứng và thưởng lễ Tết").getByRole("button", { name: "Đọc lại" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đọc lại tiền công" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("bản đọc trước, lúc"));
     expect(screen.getByText("123.456 đ")).toBeTruthy(); expect(count).toBe(2);
   });
@@ -101,7 +102,7 @@ describe("NV-12 — tiền công", () => {
     expect(source.queryByText("Không có khoản nào trong kỳ.")).toBeNull();
     await act(async () => done({ status: 200, body: payments }));
     await screen.findByText("123.456 đ");
-    fireEvent.click(source.getByRole("button", { name: "Đọc lại" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đọc lại tiền công" }));
     await waitFor(() => expect(source.getByRole("status").textContent).toBe("Đang cập nhật…"));
     expect(screen.getByText("123.456 đ")).toBeTruthy();
     await act(async () => done({ status: 200, body: payments }));

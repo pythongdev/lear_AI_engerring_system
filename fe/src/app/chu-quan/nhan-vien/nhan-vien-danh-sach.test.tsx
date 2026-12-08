@@ -220,9 +220,9 @@ describe("NV-09 — hàm thuần", () => {
   it.each([
     [null, "2026-12-06", "Chưa nhập"], ["2026-12-06", "2026-12-06", "dưới 1 tháng"],
     ["2026-11-07", "2026-12-06", "dưới 1 tháng"], ["2026-11-06", "2026-12-06", "1 tháng"],
-    ["2026-01-06", "2026-12-06", "11 tháng"], ["2025-12-06", "2026-12-06", "1 năm 0 tháng"],
+    ["2026-01-06", "2026-12-06", "11 tháng"], ["2025-12-06", "2026-12-06", "1 năm"],
     ["2024-10-06", "2026-12-06", "2 năm 2 tháng"], ["2024-02-29", "2025-02-28", "11 tháng"],
-    ["2024-02-29", "2025-03-01", "1 năm 0 tháng"], ["2026-01-31", "2026-02-28", "dưới 1 tháng"],
+    ["2024-02-29", "2025-03-01", "1 năm"], ["2026-01-31", "2026-02-28", "dưới 1 tháng"],
   ])("đã làm từ %s tới %s: %s", (start, today, expected) => expect(daLamBaoLau(start, today)).toBe(expected));
   it("cần đào tạo lấy dòng sống cuối theo thứ tự backend, gồm rating null và dòng ẩn", () => {
     expect([...canDaoTao(records.training_records)]).toEqual([9]);

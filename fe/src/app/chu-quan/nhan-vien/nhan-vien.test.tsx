@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { voiBackend, type GoiDen } from "@/components/tai-khoan/test-utils";
 import type { components } from "@/lib/api/schema";
+import { duLieuNhanVienRong } from "./nhan-vien-danh-gia-test-utils";
 
 import Page from "./page";
 
@@ -55,16 +56,15 @@ const phien = { person_id: 1, display_name: "Chủ Lan", role_code: "owner", is_
 type TraLoi = { status: number; body?: unknown };
 function moTrang(tl: { doc?: (lan: number) => TraLoi; nguoi?: () => TraLoi; ghi?: (g: GoiDen) => TraLoi } = {}) {
   let lan = 0;
+  const bodies: Record<string, unknown> = duLieuNhanVienRong();
   return voiBackend(<Page />, (g) => {
     if (g.method === "GET" && g.path === "/accounts") {
       lan += 1;
       return tl.doc ? tl.doc(lan) : { status: 200, body: mauTaiKhoan };
     }
     if (g.method === "GET" && g.path === "/people") return tl.nguoi ? tl.nguoi() : { status: 200, body: mauNguoi };
-    if (g.method === "GET" && g.path === "/staff-profiles") return { status: 200, body: { staff_profiles: [] } };
-    if (g.method === "GET" && g.path === "/attendance-days") return { status: 200, body: { attendance_days: [] } };
-    if (g.method === "GET" && g.path === "/training-records") return { status: 200, body: { training_records: [] } };
     if (g.method === "GET" && g.path === "/sessions/current") return { status: 200, body: phien };
+    if (g.method === "GET" && bodies[g.path]) return { status: 200, body: bodies[g.path] };
     if (g.method !== "GET") return tl.ghi ? tl.ghi(g) : { status: 599, body: { code: "khong_co_trong_hop_dong" } };
     return { status: 599, body: { code: "khong_co_trong_hop_dong" } };
   });
@@ -82,7 +82,7 @@ async function mo(nhanNut: string) {
   return screen.getByRole("form", { name: nhanNut });
 }
 const nhom = (ten: string) => screen.findByRole("region", { name: ten });
-const tenTrong = (vung: HTMLElement) => within(vung).getAllByRole("listitem").map((li) => li.querySelector("h3")?.textContent);
+const tenTrong = (vung: HTMLElement) => within(vung).getAllByRole("listitem").map((li) => li.querySelector("h4")?.textContent);
 
 describe("trang nhân viên — danh sách", () => {
   it("đọc mọi tài khoản một lần, chia bốn nhóm theo thứ tự, giữ thứ tự backend trong nhóm", async () => {
@@ -92,6 +92,9 @@ describe("trang nhân viên — danh sách", () => {
     const khoa = screen.getByRole("region", { name: "Đã khoá" });
     const tuChoi = screen.getByRole("region", { name: "Đã từ chối" });
     expect(tenTrong(cho)).toEqual(["Minh", "Bình"]);
+    // NV-14: bốn nhóm là h3 dưới h2 Tài khoản, tên tài khoản là h4.
+    for (const ten of ["Chờ duyệt", "Đang làm", "Đã khoá", "Đã từ chối"]) expect(screen.getByRole("heading", { name: ten, level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Tài khoản", level: 2 })).toBeTruthy();
     expect(tenTrong(dangLam)).toEqual(["Chủ Lan", "Hoa"]);
     expect(tenTrong(khoa)).toEqual(["Tuấn"]);
     expect(tenTrong(tuChoi)).toEqual(["Nam"]);

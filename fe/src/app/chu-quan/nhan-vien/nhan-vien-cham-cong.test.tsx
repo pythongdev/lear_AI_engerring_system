@@ -3,6 +3,7 @@ import { focusManager, onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
+import { duLieuNhanVienRong } from "./nhan-vien-danh-gia-test-utils";
 import Page from "./page";
 
 type Cong = components["schemas"]["AttendanceDay"];
@@ -41,9 +42,8 @@ function mo(opts: { rows?: Cong[]; ghi?: (g: Goi) => Reply | Promise<Reply>; doc
       : { status: 200, body: { attendance_days: [] } };
     else {
       const bodies: Record<string, unknown> = {
+        ...duLieuNhanVienRong(),
         "/staff-profiles": { staff_profiles: [{ person_id: 3, display_name: "Hoa", start_date: "2024-10-06" }, { person_id: 4, display_name: "Mai", start_date: null }] },
-        "/accounts": { accounts: [] }, "/training-records": { training_records: [] }, "/people": { people: [] },
-        "/assigned-tasks": { assigned_tasks: [] }, "/staff-payments": { advances: [], holiday_bonuses: [] },
         "/sessions/current": { person_id: 1, display_name: "Chủ Lan", role_code: "owner", is_owner: true, must_change_password: false, counter_duty_id: 0 },
       }; r = { status: 200, body: bodies[url.pathname.replace(/^\/api/, "")] };
     }
