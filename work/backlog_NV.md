@@ -182,6 +182,10 @@ xem trên trình duyệt: *đã làm* tròn năm hiện *1 năm 0 tháng*; bốn
 **Làm** sửa ngày bắt đầu trong khối *Thông tin* (dời từ NV-09, 2026-12-06); lịch tháng theo ngày bán, giờ Việt Nam; tick (giờ đến tuỳ chọn) và huỷ (ghi chú bắt buộc) theo khuôn gửi một lần,
 không gửi lại ngầm, đọc lại sau ghi (ADR-102).
 **Acceptance** ca bấm lặp, mất phản hồi, lỗi có `field`; ô huỷ hiện ghi chú.
+**Xong** 2026-12-07 (Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/NV-10/phieu.md`): `nhan-vien-ngay-bat-dau*.tsx`
+(sửa và xoá ngày bắt đầu), `nhan-vien-cham-cong*.tsx` (lịch tháng theo `?thang=YYYY-MM`, tick kèm giờ đến gửi `+07:00`, huỷ
+bằng hộp thoại có ghi chú bắt buộc); không có nút tick cho ngày sau hôm nay vì tick ngày tương lai chưa quyết (ADR-150
+*Sửa đổi 2026-12-04*); 33 ca test mới, test NV-09 không đổi.
 
 <a id="nv-11"></a>
 ### NV-11 — Hồ sơ: đánh giá theo kỳ, số máy đếm, ghi chú

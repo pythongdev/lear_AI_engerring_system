@@ -10,6 +10,8 @@ import type { components } from "@/lib/api/schema";
 import type { useGhiNhan } from "./du-lieu-dao-tao";
 import { loiNhanVien, nhomTaiKhoan, tenVai, vaiTram, type useCongNhanVien, type useHoSoNhanVien, type useTaiKhoan } from "./du-lieu-nhan-vien";
 import { daLamBaoLau, gioVietNam, ngayHien, type HoSo } from "./nhan-vien-hien-thi";
+import { ChamCongThang } from "./nhan-vien-cham-cong";
+import { SuaNgayBatDau } from "./nhan-vien-ngay-bat-dau";
 
 type DuLieu = {
   hoSo: ReturnType<typeof useHoSoNhanVien>;
@@ -140,5 +142,7 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, dong }: ChiTiet & { dong
       <Button variant="outline" onClick={dong}>Đóng hồ sơ</Button>
     </div>
     <ThongTinNhanVien nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} />
+    <SuaNgayBatDau key={nguoi.person_id} nguoi={nguoi} />
+    <ChamCongThang nguoi={nguoi} />
   </CardContent></Card></section>;
 }
