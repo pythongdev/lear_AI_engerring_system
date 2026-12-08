@@ -12,6 +12,10 @@ import { loiNhanVien, nhomTaiKhoan, tenVai, vaiTram, type useCongNhanVien, type 
 import { daLamBaoLau, gioVietNam, ngayHien, type HoSo } from "./nhan-vien-hien-thi";
 import { ChamCongThang } from "./nhan-vien-cham-cong";
 import { SuaNgayBatDau } from "./nhan-vien-ngay-bat-dau";
+import { DanhGiaChuQuan, DanhGiaGanNhat } from "./nhan-vien-danh-gia";
+import { useDanhGiaGanNhat } from "./nhan-vien-danh-gia-du-lieu";
+import { GhiChuChuQuan } from "./nhan-vien-ghi-chu";
+import { SoMayDem } from "./nhan-vien-so-dem";
 import { useViec } from "./du-lieu-giao-viec";
 import { TienCong } from "./nhan-vien-tien-cong";
 import { OViecNhanVien, ViecDuocGiao } from "./nhan-vien-viec";
@@ -87,6 +91,7 @@ export function DanhSachNhanVien({ hoSo, cong, daoTao, taiKhoan, oCong, canHoc, 
   const viec = useViec();
   const now = new Date();
   const profiles = hoSo.data?.staff_profiles;
+  const danhGia = useDanhGiaGanNhat(profiles ?? []);
   const accounts = taiKhoan.data?.accounts;
   return <section aria-labelledby={id} className="min-w-0 space-y-3">
     <h2 id={id} className="text-xl font-semibold">Danh sách nhân viên</h2>
@@ -94,10 +99,10 @@ export function DanhSachNhanVien({ hoSo, cong, daoTao, taiKhoan, oCong, canHoc, 
     {profiles?.length === 0 && <p>Chưa có người làm nào.</p>}
     {!!profiles?.length && <div role="region" aria-label="Danh sách nhân viên, cuộn ngang để xem đủ cột" tabIndex={0}
       className="max-w-full overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-ring">
-      <Table aria-label="Danh sách nhân viên" className="min-w-[1000px]">
-        <TableHeader><TableRow>{["Nhân viên / vai", "Ngày bắt đầu / đã làm", "Hôm nay có đi làm", "Giờ đến", "Việc đang giao / quá hạn", "Đào tạo", "Thao tác"].map((ten) =>
+      <Table aria-label="Danh sách nhân viên" className="min-w-[1100px]">
+        <TableHeader><TableRow>{["Nhân viên / vai", "Ngày bắt đầu / đã làm", "Hôm nay có đi làm", "Giờ đến", "Đánh giá gần nhất", "Việc đang giao / quá hạn", "Đào tạo", "Thao tác"].map((ten) =>
           <TableHead scope="col" key={ten}>{ten}</TableHead>)}</TableRow></TableHeader>
-        <TableBody>{profiles.map((p) => {
+        <TableBody>{profiles.map((p, index) => {
           const account = accounts?.find((t) => t.person_id === p.person_id);
           const o = oCong?.find((c) => c.worker_person_id === p.person_id);
           return <TableRow key={p.person_id} data-state={chon === p.person_id ? "selected" : undefined}>
@@ -106,6 +111,7 @@ export function DanhSachNhanVien({ hoSo, cong, daoTao, taiKhoan, oCong, canHoc, 
             <TableCell>{ngayHien(p.start_date)}{p.start_date && <span className="block text-sm text-muted-foreground">{daLamBaoLau(p.start_date, homNay)}</span>}</TableCell>
             <TableCell>{cong.isError || !oCong ? chuaDoc(cong) : o ? "Có" : "Chưa tick"}</TableCell>
             <TableCell>{cong.isError || !oCong ? chuaDoc(cong) : o ? o.arrived_at ? gioVietNam(o.arrived_at) : "Không ghi giờ" : "—"}</TableCell>
+            <TableCell><DanhGiaGanNhat query={danhGia[index]} /></TableCell>
             <TableCell><OViecNhanVien query={viec} nguoi={p.person_id} now={now} /></TableCell>
             <TableCell>{daoTao.isError || !daoTao.data ? chuaDoc(daoTao) : canHoc.has(p.person_id) ? "Cần đào tạo" : "—"}</TableCell>
             <TableCell><Button variant="link" asChild><a href={duongHoSo(p.person_id)} aria-label={`Xem hồ sơ ${p.display_name}`}
@@ -151,8 +157,11 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, dong }: ChiTiet & { dong
     <ThongTinNhanVien nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} />
     <SuaNgayBatDau key={nguoi.person_id} nguoi={nguoi} />
     <ChamCongThang nguoi={nguoi} />
+    <DanhGiaChuQuan worker_person_id={nguoi.person_id} />
+    <SoMayDem worker_person_id={nguoi.person_id} />
     <TienCong nguoi={nguoi.person_id} />
     <ViecDuocGiao nguoi={nguoi.person_id} />
     <DaoTaoNguoi nguoi={nguoi.person_id} />
+    <GhiChuChuQuan worker_person_id={nguoi.person_id} />
   </CardContent></Card></section>;
 }

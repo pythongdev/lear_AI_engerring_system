@@ -194,6 +194,10 @@ bằng hộp thoại có ghi chú bắt buộc); không có nút tick cho ngày 
 **Làm** bộ chọn kỳ *Ngày · Tuần · Tháng* của đánh giá; thêm · sửa · ẩn đánh giá; khối *Số máy đếm* đọc dòng của người ấy
 từ `/owner-period-summary`, tách riêng, không xếp hạng; sổ ghi chú thêm · ẩn.
 **Acceptance** đổi kỳ đổi danh sách; không chữ điểm hay hạng; ca ghi theo khuôn.
+**Xong** 2026-12-07 (Codex làm, Claude duyệt và ráp; phiếu `../lean_wt/_claude_logs/NV-11/phieu.md`): `nhan-vien-danh-gia*.tsx`
+(bộ chọn kỳ `?ky_dg=`, mặc định tuần; thêm · sửa · ẩn; đầu kỳ thứ Hai · mùng 1 là hàm có test), `nhan-vien-so-dem.tsx`
+(`useTongKetKy("day")`, dòng của người), `nhan-vien-ghi-chu.tsx`; cột *Đánh giá gần nhất* gọi `GET /staff-reviews` theo từng
+người. Không chữ điểm hay hạng.
 
 <a id="nv-12"></a>
 ### NV-12 — Hồ sơ: tiền công, việc được giao, đào tạo

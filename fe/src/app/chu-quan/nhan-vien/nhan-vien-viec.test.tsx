@@ -4,6 +4,7 @@ import { ApiProvider } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 import { ViecDuocGiao, trangThaiViec } from "../_components/nhan-vien-viec";
 import { TrangNhanVien } from "../_components/nhan-vien";
+import { duLieuNhanVienRong } from "./nhan-vien-danh-gia-test-utils";
 
 type K = components["schemas"];
 const nav = vi.hoisted(() => ({ query: "" }));
@@ -25,10 +26,9 @@ function mo(page = false, response?: () => { status: number; body: unknown }) {
     const u = new URL(req.url); calls.push(u);
     const path = u.pathname.replace(/^\/api/, "");
     const bodies: Record<string, unknown> = {
+      ...duLieuNhanVienRong(),
       "/staff-profiles": { staff_profiles: [{ person_id: 3, display_name: "Hoa", start_date: null },
         { person_id: 9, display_name: "Mai", start_date: null }, { person_id: 4, display_name: "Tuấn", start_date: null }] },
-      "/attendance-days": { attendance_days: [] }, "/training-records": { training_records: [] },
-      "/accounts": { accounts: [] }, "/people": { people: [] }, "/staff-payments": { advances: [], holiday_bonuses: [] },
       "/sessions/current": { person_id: 1, display_name: "Lan", role_code: "owner", is_owner: true, must_change_password: false, counter_duty_id: 0 },
     };
     const r = path === "/assigned-tasks" ? response?.() ?? { status: 200, body: { assigned_tasks: tasks } } : { status: 200, body: bodies[path] };
@@ -93,8 +93,10 @@ describe("NV-12 — việc được giao", () => {
     let fail = true;
     mo(true, () => ({ status: fail ? 500 : 200, body: fail ? { code: "internal_error" } : { assigned_tasks: tasks } }));
     const table = await screen.findByRole("table", { name: "Danh sách nhân viên" });
-    await waitFor(() => expect(within(table).getAllByText("Chưa đọc được")).toHaveLength(3));
-    fail = false; fireEvent.click(within(table).getAllByRole("button", { name: "Đọc lại" })[0]);
+    const index = within(table).getAllByRole("columnheader").findIndex((h) => h.textContent === "Việc đang giao / quá hạn");
+    const cells = within(table).getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[index]);
+    await waitFor(() => expect(cells.flatMap((cell) => within(cell).queryAllByText("Chưa đọc được"))).toHaveLength(3));
+    fail = false; fireEvent.click(within(cells[0]).getByRole("button", { name: "Đọc lại" }));
     expect(await within(table).findByText("3 đang giao · 1 quá hạn")).toBeTruthy();
   });
   it("hồ sơ gắn Tiền công → Việc được giao → Đào tạo ở cuối Thông tin", async () => {
