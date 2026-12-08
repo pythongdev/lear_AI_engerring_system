@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-411 **Chủ repo chưa thấy trang chủ quán trên điện thoại đang dùng lề, cỡ chữ, chiều cao bao nhiêu để sửa** — L1 (bản xem trong `thiet_ke/`, không đổi `fe/`), chủ repo yêu cầu 2026-12-08; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-411/phieu.md` · [chi tiết](#t-411)
 - [x] NV-14 **Hồ sơ nhân viên còn bốn chỗ lệch nhỏ thấy lúc nghiệm thu: bộ chọn kỳ đánh giá không hiện kỳ đang chọn, hai nút *Đọc lại* liền nhau ở Tiền công, *1 năm 0 tháng*, nhóm tài khoản cùng cấp tiêu đề với *Tài khoản*** — L1 (FE, chỉ bày), Claude mở 2026-12-07 từ NV-13; Codex làm trong `../lean_wt/NV-14` (nền `2b0bff2` + mọi thay đổi chưa commit), Claude duyệt; phiếu `../lean_wt/_claude_logs/NV-14/phieu.md` · [mô tả](backlog_NV.md#nv-14); Codex hết hạn mức ngay khi nhận phiếu (chưa sửa dòng nào, mở lại 17:10), chủ repo chọn *"Lần này Claude tự sửa"* 2026-12-07; **xong 2026-12-07**: nút kỳ đang chọn tô `default`, một nút *Đọc lại tiền công*, *N năm* khi tròn năm, nhóm tài khoản h3 và tên tài khoản h4; `vitest src/app/chu-quan` 615/615 xanh
 - [x] NV-10 **Hồ sơ nhân viên chưa có chấm công tháng, tick kèm giờ đến, huỷ có ghi chú và sửa ngày bắt đầu** — L2 (FE ghi), chủ repo yêu cầu 2026-12-07 (*"tiếp tục yêu cầu codex làm bạn kiểm tra hãy làm hết task"*); Codex làm trong `../lean_wt/NV-10` (nhánh `codex/NV-10`, nền `6657a11`, index stage sẵn mọi thay đổi chưa commit gồm NV-09), song song NV-10 ‖ NV-11 ‖ NV-12 theo sổ, Claude duyệt và ráp; phiếu `../lean_wt/_claude_logs/NV-10/phieu.md` · [mô tả](backlog_NV.md#nv-10); Codex viết xong code rồi hết hạn mức trước khi viết báo cáo, Claude duyệt diff thật, nối lại một dòng bảng §4 của `01-khung-fe.md` bị dòng trống tách; **xong 2026-12-07**: sửa ngày bắt đầu, lịch tháng `?thang=`, tick kèm giờ đến `+07:00`, huỷ có ghi chú, không tick ngày sau hôm nay; `fe-check` cây chính xanh (1167 ca, build)
 - [x] NV-11 **Hồ sơ nhân viên chưa có đánh giá theo kỳ, số máy đếm và sổ ghi chú** — L2 (FE ghi), chủ repo yêu cầu 2026-12-07 (*"tiếp tục yêu cầu codex làm bạn kiểm tra hãy làm hết task"*); Codex làm trong `../lean_wt/NV-11` (nhánh `codex/NV-11`, nền `6657a11`, index stage sẵn mọi thay đổi chưa commit gồm NV-09), song song NV-10 ‖ NV-11 ‖ NV-12 theo sổ, Claude duyệt và ráp; phiếu `../lean_wt/_claude_logs/NV-11/phieu.md` · [mô tả](backlog_NV.md#nv-11); Codex hết hạn mức 2026-12-07 06:00 khi code gần xong, còn đỏ ở test NV-09 (cột mới, backend giả thiếu đường); Claude cho phép sửa `nhan-vien-danh-sach.test.tsx` đúng hai chỗ ấy; chủ repo chọn *"Chờ Codex 10:53"*; Codex mở lại 10:54 làm xong; Claude ráp ba bước NV-10…12 vào cây chính (gộp tay khung hồ sơ, bảng danh sách, `01-khung-fe.md`), Codex sửa riêng test ráp ở `../lean_wt/NV-rap`; **xong 2026-12-07**: đánh giá theo kỳ `?ky_dg=` (thêm · sửa · ẩn), số máy đếm hôm nay, sổ ghi chú (thêm · ẩn), cột *Đánh giá gần nhất*; `fe-check` cây chính xanh (1241 ca, build)
@@ -739,6 +740,30 @@ trong phiên dù `codex mcp list` vẫn ghi `figma … enabled OAuth` — nhiề
 lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js` (Đơn A/B có nhãn *đề xuất · dữ liệu minh hoạ*) và
 `cat-section.py`; mỗi script ghép sau `common-figma.js` là một lệnh `use_figma`. Khi Figma có lượt lại: ba lệnh ghi (combo,
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
+
+<a id="t-411"></a>
+### T-411 — Bản xem lề, cỡ chữ, kích cỡ của trang chủ quán trên điện thoại
+
+Chủ repo 2026-12-08 (sau T-410): *"tôi muốn biết cách bạn thiết kế cho mobile app như nào padding kich cỡ chữ ... để tôi sửa hoạc
+có thể làm file html riêng cũng dc"*. Claude đọc: "mobile app" là các trang chủ quán ở bề rộng điện thoại (T-409 vừa đổi);
+trang khách đã có bảng chữ, khoảng cách ở `docs/product/4-fe/thiet_ke/styke/style.md` §2 nên chỉ trỏ tới, không vẽ lại. Hiện
+chưa owner nào ghi thang cỡ chữ và lề của trang chủ quán: giá trị nằm rải trong lớp Tailwind của từng màn và mặc định shadcn
+(`fe/src/components/ui/`); luật duy nhất là §6 hàng *Bề rộng điện thoại* của `docs/product/4-fe/01-khung-fe.md`. Vì vậy bản
+xem **chỉ đo code đang có**, mỗi giá trị ghi `file:dòng` nguồn; không đặt giá trị mới. Chủ repo sửa trên bản xem là đề xuất;
+thành luật thì Claude ghi vào owner ở task sau. File: `docs/product/4-fe/thiet_ke/styke/dien-thoai-chu-quan.html`.
+
+**Bàn giao 2026-12-08**: Codex làm (phiếu và báo cáo `../lean_wt/_claude_logs/T-411/`), Claude duyệt: xem ảnh 390 và
+1440, tự so 7 giá trị với code (main `py-6 sm:p-6`, mục điều hướng `min-h-9`, Input `h-8 text-base`, Badge `h-5`, lưới thẻ
+`gap-3 sm:gap-4`, CardTitle `text-base leading-snug`, Button lg `h-9`) đều khớp. Chỗ đáng xem lại Codex đo được (nút 28–32px,
+mục điều hướng 36px, 48px lề ở 640) là số đo, chưa phải luật; chủ repo quyết thì ghi vào owner ở task sau.
+
+Acceptance:
+1. HTML tự đứng; có khung điện thoại 390 dựng lại trang Tổng quan `/chu-quan` (dữ liệu minh hoạ) với lớp đo bật/tắt được: mỗi
+   khối ghi tên component, lề (`px-3` = 12px…), cỡ chữ (`text-sm` = 14px / dòng 20px), đậm, màu token, chiều cao điều khiển.
+2. Bảng tổng hợp: thang chữ đang dùng (h1, h2, tiêu đề thẻ, số lớn, chữ thường, chữ phụ, nhãn), lề và khoảng cách (vỏ trang,
+   thẻ, trong thẻ, giữa thẻ), bo góc, chiều cao nút/ô nhập/badge, thanh điều hướng — mỗi dòng có lớp Tailwind, px, và `file:dòng`.
+3. Một mục *Chỗ đáng xem lại* chỉ nêu điều đo được (ví dụ nút cao dưới 44px) kèm số đo, không tự sửa code.
+4. Claude chụp 390 và 1440, so ít nhất 5 giá trị với code; `./scripts/gate.sh` xanh.
 
 <a id="t-410"></a>
 ### T-410 — Vẽ skill `fe-nhat-quan` thành một page Figma để chủ repo sửa
