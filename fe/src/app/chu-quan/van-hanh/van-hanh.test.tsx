@@ -63,118 +63,15 @@ function mo(doc: (n: number) => TraLoi | Promise<TraLoi> = () => ({ status: 200,
   render(<ApiProvider fetch={fetch}><Page /></ApiProvider>);
   return goi;
 }
-const bang = async () => within(await screen.findByRole("region", { name: "Bảng tổng thiếu" }));
+const bang = async () => within(await screen.findByRole("region", { name: "Tổng thiếu theo bàn" }));
 const cells = (r: HTMLElement) => within(r).getAllByRole("cell").map((x) => x.textContent);
+// VH-05: Tổng thiếu là thẻ năm ô — ô theo data-cot, số lớn trong <strong>, dòng nhỏ trong <small>, cộng thử trong <em>.
+const o = (g: HTMLElement, cot: string) => g.querySelector(`[data-cot="${cot}"]`) as HTMLElement;
+const so = (g: HTMLElement, cot: string) => o(g, cot).querySelector("strong")?.textContent;
 const nut = (name: string) => screen.getByRole("button", { name });
 const vungAn = (b: HTMLElement) => document.getElementById(b.getAttribute("aria-controls")!)!;
 
 describe("Vận hành", () => {
-  it.each(["serving", "waiting"] as const)("T-314: hàng %s mặc định hiện đơn, chuyển cột riêng từng bàn rồi về đơn", async (nhom) => {
-    mo(() => ({ status: 200, body: { ...data, sessions: [
-      { ...phien(21, nhom, "Bàn X"), lines: dongCuaBan, lines_total_vnd: 63000 },
-      { ...phien(22, "serving", "Bàn Y"), lines: [dong("Món bàn Y")], lines_total_vnd: 7000 },
-    ] } }), undefined, true);
-    const b = await bang();
-    await screen.findByText("Bấm biểu tượng ô lưới ở một bàn rồi bấm vào ô số để báo đã đem ra.");
-    if (nhom === "waiting") fireEvent.click(screen.getByRole("checkbox", { name: "Bàn X · 79.123đ" }));
-    const nhan = b.getByRole("button", { name: "Bàn X" });
-    const hang = nhan.closest("tr")!;
-    const hangKhac = b.getByRole("button", { name: "Bàn Y" }).closest("tr")!;
-    const donKhac = cells(hangKhac);
-    const cot = b.getAllByRole("columnheader").map((c) => c.textContent);
-    const tong = cells(b.getAllByRole("row").at(-1)!);
-    const tienDaRa = nhom === "serving" ? "23.123đ" : "0đ";
-    const kiemDon = () => {
-      const o = within(hang).getAllByRole("cell");
-      expect(o).toHaveLength(2);
-      expect(o[0].getAttribute("colspan")).toBe(String(cot.length - 2));
-      expect(Array.from(o[0].querySelectorAll("p")).map((p) => p.textContent)).toEqual(["2 combo bữa sáng", "1 trứng chín", "2 canh thêm"]);
-      expect(o[1].textContent).toBe(tienDaRa);
-      expect(within(hang).queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(0);
-    };
-    kiemDon();
-    expect(b.queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(0);
-    const chuyen = within(hang).getByRole("button", { name: "Chi tiết đem ra Bàn X" });
-    const kiemIcon = (title: string, icon: string) => {
-      expect(chuyen.getAttribute("data-size")).toBe("icon");
-      expect(chuyen.getAttribute("data-variant")).toBe("outline");
-      expect(chuyen.getAttribute("title")).toBe(title);
-      expect(chuyen.textContent).toBe("");
-      expect(chuyen.children).toHaveLength(1);
-      expect(chuyen.querySelector(`svg.lucide-${icon}`)?.getAttribute("aria-hidden")).toBe("true");
-    };
-    expect(chuyen.closest("th")).toBe(nhan.closest("th"));
-    kiemIcon("Chi tiết đem ra", "layout-grid");
-    expect(chuyen.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(chuyen);
-    expect(within(hang).getByRole("button", { name: "Xem đơn đã đặt Bàn X" })).toBe(chuyen);
-    kiemIcon("Xem đơn đã đặt", "clipboard-list");
-    expect(chuyen.getAttribute("aria-pressed")).toBe("true");
-    expect(nhan.getAttribute("aria-expanded")).toBe("false");
-    expect(cells(hang)).toEqual(["7*", "0", "0", "0", "0", tienDaRa]);
-    if (nhom === "serving") expect(within(hang).getByRole("button", { name: "Đem ra Bàn X · Thịt nhiều" })).toBeTruthy();
-    else expect(within(hang).queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(0);
-    expect(cells(hangKhac)).toEqual(donKhac);
-    expect(within(hangKhac).getByRole("button", { name: "Chi tiết đem ra Bàn Y" }).getAttribute("aria-pressed")).toBe("false");
-    expect(b.getAllByRole("columnheader").map((c) => c.textContent)).toEqual(cot);
-    expect(cells(b.getAllByRole("row").at(-1)!)).toEqual(tong);
-    expect(screen.getByText("* nhiều nhân")).toBeTruthy();
-    fireEvent.click(chuyen);
-    expect(within(hang).getByRole("button", { name: "Chi tiết đem ra Bàn X" }).getAttribute("aria-pressed")).toBe("false");
-    kiemIcon("Chi tiết đem ra", "layout-grid");
-    kiemDon();
-    expect(cells(hangKhac)).toEqual(donKhac);
-    expect(cells(b.getAllByRole("row").at(-1)!)).toEqual(tong);
-  });
-  it.each(["serving", "waiting"] as const)("T-316: dòng món %s hiện gọn cho nhân viên, không giá, không suất, không tổng", async (nhom) => {
-    const chon = (option_name: string) => ({ menu_option_id: 1, option_group_name: "Rau", option_name, surcharge_vnd: 0 });
-    const lines: Dong[] = [
-      dong("Giò bán rời", { quantity: 1, line_total_vnd: 9000 }),
-      { menu_combo_id: 3, item_name: "Đầy đủ trứng chín", quantity: 3, unit_price_vnd: 26000, line_total_vnd: 78000, components: [], options: [],
-        portions: [dong("Bánh cuốn", { quantity: 9, options: [chon("Thịt"), chon("Thường")] }), dong("Bánh trứng chín", { quantity: 3 }), dong("Giò bán rời", { quantity: 3 })] },
-      dong("Canh bánh cuốn", { quantity: 1, line_total_vnd: 0, options: [chon("Không rau")] }),
-      dong("Canh bánh cuốn", { quantity: 2, line_total_vnd: 0, options: [chon("Ít rau")] }),
-      dong("Canh bánh cuốn", { quantity: 2, line_total_vnd: 0, options: [chon("Nhiều rau")] }),
-    ];
-    mo(() => ({ status: 200, body: { ...data, sessions: [{ ...phien(21, nhom, "Bàn X"), lines, lines_total_vnd: 99000 }] } }), undefined, true);
-    const b = await bang();
-    const vi = ["1 giò", "3 đầy đủ trứng chín", "1 canh không rau", "2 canh ít rau", "2 canh nhiều rau"];
-    const kiem = (o: Element) => {
-      expect(Array.from(o.querySelectorAll("p")).map((p) => p.textContent)).toEqual(vi);
-      expect(o.textContent).not.toMatch(/\dđ|Số suất|Số lượng|Tổng/);
-    };
-    if (nhom === "waiting") {
-      const chon = within(screen.getByRole("region", { name: "Cộng thử ghép đơn" })).getByRole("checkbox", { name: "Bàn X · 79.123đ" });
-      kiem(chon.closest(".choice")!.querySelector("div")!);
-      fireEvent.click(chon);
-    }
-    kiem(within(b.getByRole("button", { name: "Bàn X" }).closest("tr")!).getAllByRole("cell")[0]);
-  });
-  it.each(["nút Đọc lại", "tín hiệu changed"])("T-314: %s giữ chế độ từng hàng đang phục vụ và ghép thử", async (cachDoc) => {
-    const goi = mo((n) => ({ status: 200, body: n === 1 ? data : { ...data, sessions: data.sessions.map((p) => ({
-      ...p, items: p.items.map((i) => ({ ...i, missing: 3 })), lines: [dong("Món đọc lại")], lines_total_vnd: 9001,
-    })) } }), undefined, true);
-    const b = await bang();
-    await screen.findByText("Bấm biểu tượng ô lưới ở một bàn rồi bấm vào ô số để báo đã đem ra.");
-    fireEvent.click(screen.getByRole("checkbox", { name: "C · 79.123đ" }));
-    for (const ten of ["D", "C"]) fireEvent.click(b.getByRole("button", { name: `Chi tiết đem ra ${ten}` }));
-    if (cachDoc === "nút Đọc lại") fireEvent.click(nut("Đọc lại tình hình bàn"));
-    else {
-      await waitFor(() => expect(luong).toHaveLength(1));
-      await act(async () => luong[0].gui("changed"));
-    }
-    const hangDon = b.getByRole("button", { name: "A + B" }).closest("tr")!;
-    expect(await within(hangDon).findByText("1 món đọc lại")).toBeTruthy();
-    expect(within(hangDon).getByRole("button", { name: "Chi tiết đem ra A + B" }).getAttribute("aria-pressed")).toBe("false");
-    for (const ten of ["D", "C"]) {
-      const hang = b.getByRole("button", { name: ten }).closest("tr")!;
-      expect(within(hang).getByRole("button", { name: `Xem đơn đã đặt ${ten}` }).getAttribute("aria-pressed")).toBe("true");
-      expect(cells(hang)[0]).toBe(ten === "D" ? "3*" : "3");
-    }
-    expect(b.getByRole("button", { name: "Đem ra D · Thịt nhiều" }).textContent).toBe("3*");
-    expect(b.queryAllByRole("button", { name: /^Đem ra C/ })).toHaveLength(0);
-    expect(goi.filter((g) => g.path === "/service-board")).toHaveLength(2);
-  });
   it("chủ quán không đứng quầy thấy đơn QR, duyệt rồi đọc lại; luồng nhận đơn là counter/events", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 77, channel_code: "qr_table", dining_table_id: 3,
       created_at: data.read_at, customer_phone: null, customer_needed_at: null, total_vnd: 8000,
@@ -193,7 +90,7 @@ describe("Vận hành", () => {
     await waitFor(() => expect(goi.some((g) => g.method === "POST" && g.path === "/orders/77/approval")).toBe(true));
     await waitFor(() => expect(vung.queryByRole("article", { name: "Đơn 77" })).toBeNull());
     expect(vung.getByRole("checkbox", { name: "3 · 79.123đ" })).toBeTruthy();
-    fireEvent.click(nut("Chi tiết đem ra D"));
+    fireEvent.click(nut("Báo đem ra D"));
     expect(screen.getByRole("button", { name: /Đem ra D/ })).toBeTruthy();
   });
   it("chủ quán mở lại trạng thái mù bằng nút và từ chối đơn qua bước xác nhận", async () => {
@@ -311,55 +208,116 @@ describe("Vận hành", () => {
     expect(signal.aborted).toBe(true);
     expect(goi.every((g) => g.method === "GET")).toBe(true);
   });
+  it("VH-05: mặc định không nút đem ra; Báo đem ra của một bàn chỉ mở ô bàn ấy; bàn ghép và bàn cộng thử không có nút", async () => {
+    mo(undefined, undefined, true);
+    const b = await bang();
+    await screen.findByText(/ở một bàn rồi bấm ô còn thiếu/);
+    expect(b.queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(0);
+    fireEvent.click(screen.getByRole("checkbox", { name: "C · 79.123đ" }));
+    const d = b.getByRole("button", { name: "Báo đem ra D" });
+    expect(d.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(d);
+    expect(b.getByRole("button", { name: "Xong báo đem ra D" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(b.getByRole("group", { name: "D" })).getByRole("button", { name: "Đem ra D · Thịt nhiều" }).textContent).toBe("7*");
+    fireEvent.click(b.getByRole("button", { name: "Báo đem ra A + B" }));
+    expect(within(b.getByRole("group", { name: "A + B" })).queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(0);
+    expect(within(b.getByRole("group", { name: "C · cộng thử" })).queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(0);
+    expect(b.queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(1);
+    expect(screen.getByText("* nhiều nhân")).toBeTruthy();
+    expect(screen.getByText(/A \+ B: bàn ghép, ghi đem ra ở màn Sản xuất của quầy/)).toBeTruthy();
+  });
+  it("VH-05: Tổng còn thiếu cộng missing theo năm cột cố định, dòng nhỏ là đặt, trứng theo loại, cộng thử +N; không Canh, Khác, không cộng tiền", async () => {
+    mo(); const b = await bang();
+    const tong = b.getByRole("group", { name: "Tổng còn thiếu" });
+    expect(Array.from(tong.querySelectorAll("[data-cot]")).map((x) => x.getAttribute("data-cot"))).toEqual(["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò"]);
+    expect(["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò"].map((c) => so(tong, c))).toEqual(["14*", "7", "14", "7", "7"]);
+    expect(o(tong, "Thịt").textContent).toContain("đặt 26");
+    expect(o(tong, "Trứng").textContent).toContain("tái 7 · chín 7");
+    expect(tong.textContent).toContain("Khách đặt 91 · đã ra 42 · còn thiếu 49");
+    expect(tong.textContent).toContain("2 bàn đang phục vụ");
+    expect(metadata.title).toBe("Vận hành"); expect(screen.getByText(/Ngày bán 03\/02\/2025 · đọc lúc/).textContent).toContain("10:17:29");
+    expect(tong.textContent).not.toMatch(/\dđ(?!ặ)/);
+    const ab = b.getByRole("group", { name: "A + B" });
+    expect(ab.textContent).toContain("Tiền đơn 79.123đ · bánh đã ra 23.123đ");
+    expect(o(ab, "Thịt").className).toContain("nhieu");
+    fireEvent.click(screen.getByRole("checkbox", { name: "C · 79.123đ" }));
+    expect(so(tong, "Thịt")).toBe("25*"); expect(o(tong, "Thịt").querySelector("em")!.textContent).toBe("+11");
+    expect(tong.textContent).toContain("cộng thử 1 bàn");
+    fireEvent.click(nut("Bỏ chọn hết"));
+    expect(so(tong, "Thịt")).toBe("14*"); expect(o(tong, "Thịt").querySelector("em")).toBeNull();
+  });
+  it("VH-05 (T-326 A2): ô Giò chỉ đếm thành phần tên đúng Giò; bàn hết thiếu có Đủ món và không nút Báo đem ra", async () => {
+    mo(() => ({ status: 200, body: { ...data, sessions: [
+      phien(21, "serving", "A", [thu("Giò"), thu("Canh bánh cuốn", undefined, { missing: 19 }), thu("Nước chấm"), thu("Giò bán rời"), thu("Giò "), thu("giò")]),
+      phien(22, "serving", "B", [thu("Giò", undefined, { ordered: 2, served: 0, missing: 2 })]),
+      phien(23, "serving", "C", [thu("Giò", undefined, { served: 13, missing: 0 })]),
+      phien(31, "waiting", "E", [thu("Giò", undefined, { ordered: 3, served: 0, missing: 3 }), thu("Canh bánh cuốn")]),
+      phien(41, "no_order", "F", [thu("Giò")]),
+    ] } }), undefined, true);
+    const b = await bang();
+    for (const [ten, n] of [["A", "7"], ["B", "2"], ["C", "0"]]) expect(so(b.getByRole("group", { name: ten }), "Giò")).toBe(n);
+    const c = b.getByRole("group", { name: "C" });
+    expect(within(c).getByText("✓ Đủ món")).toBeTruthy();
+    expect(within(c).queryByRole("button", { name: /Báo đem ra/ })).toBeNull();
+    const tong = b.getByRole("group", { name: "Tổng còn thiếu" });
+    expect(so(tong, "Giò")).toBe("9");
+    fireEvent.click(screen.getByRole("checkbox", { name: "E · 79.123đ" }));
+    expect(so(tong, "Giò")).toBe("12"); expect(o(tong, "Giò").querySelector("em")!.textContent).toBe("+3");
+    expect(so(b.getByRole("group", { name: "E · cộng thử" }), "Giò")).toBe("3");
+  });
+  it("VH-05: Hiện món đã đặt mở dòng gốc đã ghi của đúng bàn, đóng lại được; số ô không đổi", async () => {
+    mo(() => ({ status: 200, body: { ...data, sessions: data.sessions.map((p) => ({ ...p, lines: dongCuaBan, lines_total_vnd: 63000 })) } }));
+    const b = await bang();
+    const ab = b.getByRole("group", { name: "A + B" });
+    const truoc = so(ab, "Thịt");
+    const btn = within(ab).getByRole("button", { name: "Hiện món đã đặt A + B" });
+    expect(btn.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(btn);
+    const ct = within(document.getElementById(btn.getAttribute("aria-controls")!)!);
+    expect(ct.getByText("Combo bữa sáng · · Số lượng 2 · 40.000đ")).toBeTruthy();
+    expect(ct.getByText("Tổng 63.000đ")).toBeTruthy();
+    expect(within(b.getByRole("group", { name: "D" })).getByRole("button", { name: "Hiện món đã đặt D" }).getAttribute("aria-expanded")).toBe("false");
+    expect(so(ab, "Thịt")).toBe(truoc);
+    fireEvent.click(within(ab).getByRole("button", { name: "Ẩn món đã đặt A + B" }));
+    expect(document.getElementById(btn.getAttribute("aria-controls")!)).toBeNull();
+  });
+  it.each(["nút Đọc lại", "tín hiệu changed"])("VH-05 (T-314): %s giữ chế độ Báo đem ra từng bàn và bàn cộng thử, số ô theo bản đọc mới", async (cachDoc) => {
+    const goi = mo((n) => ({ status: 200, body: n === 1 ? data : { ...data, sessions: data.sessions.map((p) => ({
+      ...p, items: p.items.map((i) => ({ ...i, missing: 3 })),
+    })) } }), undefined, true);
+    const b = await bang();
+    fireEvent.click(screen.getByRole("checkbox", { name: "C · 79.123đ" }));
+    fireEvent.click(b.getByRole("button", { name: "Báo đem ra D" }));
+    if (cachDoc === "nút Đọc lại") fireEvent.click(nut("Đọc lại tình hình bàn"));
+    else {
+      await waitFor(() => expect(luong).toHaveLength(1));
+      await act(async () => luong[0].gui("changed"));
+    }
+    await waitFor(() => expect(b.getByRole("button", { name: "Đem ra D · Thịt nhiều" }).textContent).toBe("3*"));
+    expect(b.getByRole("button", { name: "Xong báo đem ra D" }).getAttribute("aria-pressed")).toBe("true");
+    expect(b.getByRole("button", { name: "Báo đem ra A + B" }).getAttribute("aria-pressed")).toBe("false");
+    expect(so(b.getByRole("group", { name: "C · cộng thử" }), "Thịt")).toBe("3");
+    expect(goi.filter((g) => g.path === "/service-board")).toHaveLength(2);
+  });
+  it("VH-05: tick bàn chờ chỉ đọc, không ghi trình duyệt hay gọi ghi", async () => {
+    const set = vi.spyOn(Storage.prototype, "setItem"); const remove = vi.spyOn(Storage.prototype, "removeItem");
+    const g = mo(); await bang();
+    fireEvent.click(screen.getByRole("checkbox", { name: "C · 79.123đ" }));
+    expect(screen.getByText("Đã chọn 1 bàn.")).toBeTruthy();
+    fireEvent.click(nut("Bỏ chọn hết")); expect(screen.getByText("Đã chọn 0 bàn.")).toBeTruthy();
+    expect(g.every((x) => x.method === "GET")).toBe(true);
+    expect(set).not.toHaveBeenCalled(); expect(remove).not.toHaveBeenCalled();
+  });
   it("ánh xạ mỗi thứ đúng một cột, giữ chính xác tên; Khác chỉ ở Bàn đang phục vụ, không ở Tổng thiếu (T-318)", async () => {
     expect(items.map(cotVanHanh)).toEqual([{ cot: "Thịt", dong: "" }, { cot: "Mộc nhĩ", dong: "" }, { cot: "Chay", dong: "" }, { cot: "Trứng", dong: "tái" }, { cot: "Trứng", dong: "chín" }, { cot: "Canh", dong: "" }, { cot: "Khác", dong: "Giò" }]);
     for (const i of [thu("Bánh cuốn ", "Thịt"), thu("Bánh cuốn", "Thit"), thu("Bánh cuốn", " Thịt"), thu("Món đổi tên"), thu("Nước chấm")]) expect(cotVanHanh(i).cot).toBe("Khác");
     mo((n) => ({ status: 200, body: n === 1 ? data : { ...data, sessions: data.sessions.map((p) => ({ ...p, items: p.items.filter((i) => i.component_name !== "Giò") })) } }));
-    const b = await bang();
-    expect(b.queryByRole("columnheader", { name: "Khác" })).toBeNull();
+    await bang();
+    expect(document.querySelector('#vh-thieu [data-cot="Khác"]')).toBeNull();
     expect(screen.getByRole("columnheader", { name: "Khác đặt / đã ra", hidden: true })).toBeTruthy();
     fireEvent.click(nut("Đọc lại tình hình bàn"));
     await waitFor(() => expect(screen.queryByRole("columnheader", { name: "Khác đặt / đã ra", hidden: true })).toBeNull());
-    expect(b.queryByRole("columnheader", { name: "Khác" })).toBeNull();
-  });
-  it("chỉ serving, ghép A + B, xếp theo mã bàn, cộng missing và tiền backend, đánh dấu nhiều", async () => {
-    mo(); const b = await bang(); const rows = b.getAllByRole("row");
-    fireEvent.click(nut("Chi tiết đem ra A + B"));
-    expect(rows).toHaveLength(4);
-    expect(rows[1].textContent).toContain("A + B"); expect(rows[2].textContent).toContain("D");
-    expect(cells(rows[1])).toEqual(["7*", "7", "7 tái7 chín", "7", "7", "23.123đ"]);
-    expect(cells(rows[3])).toEqual(["14*", "7", "7 tái7 chín", "7", "7", "46.246đ"]);
-    expect(b.getByRole("columnheader", { name: "Giò" })).toBeTruthy();
-    expect(within(rows[1]).queryByText(/Giò/)).toBeNull();
-    expect(rows[1].querySelector(".nhieu")).toBeTruthy();
-    expect(b.queryByRole("button", { name: "C" })).toBeNull();
-    expect(metadata.title).toBe("Vận hành"); expect(screen.getByText(/Ngày bán 03\/02\/2025 · đọc lúc/).textContent).toContain("10:17:29");
-  });
-  it("T-326 A3: bấm nhãn bàn mở chi tiết có Giò, không Canh, giữ tổng, đã ra, thiếu, tiền đơn rồi đóng", async () => {
-    mo(); const b = await bang(); const btn = b.getByRole("button", { name: "A + B" });
-    fireEvent.click(btn); expect(btn.getAttribute("aria-expanded")).toBe("true");
-    const detail = btn.closest("tr")!.nextElementSibling! as HTMLElement;
-    expect(detail.id).toBe(btn.getAttribute("aria-controls"));
-    expect(within(detail).getAllByText("tổng")).toHaveLength(5); expect(within(detail).getAllByText("đã ra")).toHaveLength(5); expect(within(detail).getAllByText("thiếu")).toHaveLength(5);
-    expect(within(detail).queryByRole("heading", { name: "Khác" })).toBeNull();
-    expect(within(detail).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò"]);
-    const gio = within(detail).getByRole("heading", { name: "Giò" }).parentElement!;
-    expect(Array.from(gio.children).slice(1).map((d) => d.textContent)).toEqual(["tổng13", "đã ra6", "thiếu7"]);
-    expect(detail.textContent).toContain("Tiền đơn: 79.123đ");
-    fireEvent.click(btn); expect(btn.getAttribute("aria-expanded")).toBe("false"); expect(document.getElementById(detail.id)).toBeNull();
-  });
-  it("tick thêm hàng đỏ và tổng x+y, bỏ chọn gỡ; chỉ GET service-board và sessions/current, không ghi trình duyệt", async () => {
-    const set = vi.spyOn(Storage.prototype, "setItem"); const remove = vi.spyOn(Storage.prototype, "removeItem"); const clear = vi.spyOn(Storage.prototype, "clear");
-    const g = mo(); const b = await bang();
-    fireEvent.click(screen.getByRole("checkbox", { name: "C · 79.123đ" }));
-    fireEvent.click(nut("Chi tiết đem ra C"));
-    const row = b.getByRole("button", { name: "C" }).closest("tr")!;
-    expect(row.className).toContain("dong-ghep"); expect(cells(row)[0]).toBe("11"); expect(cells(row).at(-1)).toBe("0đ");
-    expect(cells(b.getAllByRole("row").at(-1)!)[0]).toBe("14+11*");
-    expect(b.getByText("+11").className).toContain("them"); expect(screen.getByText("Đã chọn 1 bàn.")).toBeTruthy();
-    fireEvent.click(nut("Bỏ chọn hết")); expect(b.queryByRole("button", { name: "C" })).toBeNull(); expect(screen.getByText("Đã chọn 0 bàn.")).toBeTruthy();
-    expect(g.filter(({ path }) => path !== "/counter/events").map(({ method, path }) => ({ method, path })).sort((a, b) => a.path.localeCompare(b.path))).toEqual([{ method: "GET", path: "/counter/queue" }, { method: "GET", path: "/service-board" }, { method: "GET", path: "/sessions/current" }].sort((a, b) => a.path.localeCompare(b.path)));
-    expect(set).not.toHaveBeenCalled(); expect(remove).not.toHaveBeenCalled(); expect(clear).not.toHaveBeenCalled();
+    expect(document.querySelector('#vh-thieu [data-cot="Khác"]')).toBeNull();
   });
   it("T-313/T-316: thẻ cộng thử hiện dòng món gọn, giữ chọn bàn", async () => {
     mo(() => ({ status: 200, body: { ...data, sessions: data.sessions.map((p) => p.service_group === "waiting" ? { ...p, lines: dongCuaBan, lines_total_vnd: 63000 } : p) } }));
@@ -372,33 +330,10 @@ describe("Vận hành", () => {
     expect(the.textContent).not.toContain("Thịt:");
     fireEvent.click(chon);
     expect(congThu.getByText("Đã chọn 1 bàn.")).toBeTruthy();
-    fireEvent.click(nut("Chi tiết đem ra C"));
-    expect(cells(b.getByRole("button", { name: "C" }).closest("tr")!)[0]).toBe("11");
+    expect(so(b.getByRole("group", { name: "C · cộng thử" }), "Thịt")).toBe("11");
     fireEvent.click(congThu.getByRole("button", { name: "Bỏ chọn hết" }));
     expect(congThu.getByText("Đã chọn 0 bàn.")).toBeTruthy();
-    expect(b.queryByRole("button", { name: "C" })).toBeNull();
-  });
-  it("T-313: chi tiết hàng đang phục vụ và bàn chờ đã chọn hiện dòng món dưới cột, giữ tiền đơn và tổng thiếu", async () => {
-    mo(() => ({ status: 200, body: { ...data, sessions: data.sessions.map((p) => ({ ...p, lines: dongCuaBan, lines_total_vnd: 63000 })) } }));
-    const b = await bang();
-    fireEvent.click(screen.getByRole("checkbox", { name: "C · 79.123đ" }));
-    const tongTruoc = cells(b.getAllByRole("row").at(-1)!);
-    for (const name of ["A + B", "C"]) {
-      const btn = b.getByRole("button", { name });
-      const hangTruoc = cells(btn.closest("tr")!);
-      fireEvent.click(btn);
-      const detail = document.getElementById(btn.getAttribute("aria-controls")!)!;
-      const ct = within(detail);
-      expect(ct.getByText("Combo bữa sáng · · Số lượng 2 · 40.000đ")).toBeTruthy();
-      expect(ct.getByText("Bánh cuốn thịt · Nhiều nhân · Số suất 2")).toBeTruthy();
-      expect(ct.getByText("Trứng chín · · Số lượng 1 · 7.000đ")).toBeTruthy();
-      expect(ct.getByText("Tổng 63.000đ")).toBeTruthy();
-      expect(ct.getByText("Tiền đơn: 79.123đ")).toBeTruthy();
-      expect(ct.getAllByText("thiếu")).toHaveLength(5);
-      expect(detail.textContent!.indexOf("Combo bữa sáng")).toBeGreaterThan(detail.textContent!.lastIndexOf("thiếu"));
-      expect(cells(btn.closest("tr")!)).toEqual(hangTruoc);
-    }
-    expect(cells(b.getAllByRole("row").at(-1)!)).toEqual(tongTruoc);
+    expect(b.queryByRole("group", { name: "C · cộng thử" })).toBeNull();
   });
   it("đọc lại bỏ tick phiên hết waiting và không tự chọn lại khi nó quay về", async () => {
     mo((n) => ({ status: 200, body: n === 2 ? { ...data, sessions: data.sessions.map((p) => p.table_session_id === 31 ? { ...p, service_group: "serving" } : p) } : data }));
@@ -443,59 +378,16 @@ describe("Vận hành", () => {
   });
   it("lỗi đọc lại giữ bản cũ và giờ read_at backend", async () => {
     mo((n) => n === 1 ? { status: 200, body: data } : { status: 403, body: { code: "not_on_counter_duty" } }); await bang(); fireEvent.click(nut("Đọc lại tình hình bàn"));
-    expect((await screen.findByRole("alert")).textContent).toContain(`lúc ${new Date(data.read_at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false })}.`); expect(nut("A + B")).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toContain(`lúc ${new Date(data.read_at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false })}.`); expect(screen.getByRole("group", { name: "A + B" })).toBeTruthy();
   });
   it("tiền lấy từ backend hoặc tổng dòng đã chụp, số thành phần đổi không đổi tiền, số tiền không là nút", async () => {
     mo(() => ({ status: 200, body: { ...data, sessions: data.sessions.map((p) => ({ ...p, items: p.items.map((i) => ({ ...i, ordered: 107, served: 101, missing: 6 })) })) } }));
-    await bang(); fireEvent.click(nut("A + B")); fireEvent.click(nut("Chi tiết bàn đang phục vụ"));
+    await bang(); fireEvent.click(nut("Hiện món đã đặt A + B")); fireEvent.click(nut("Chi tiết bàn đang phục vụ"));
     const values = Array.from(document.querySelectorAll("td, p, label")).flatMap((el) => el.children.length && el.tagName === "TD" ? [] : el.textContent!.match(/[\d.]+đ/g) ?? []);
     expect(values.length).toBeGreaterThan(5);
     expect(values.every((v) => ["79.123đ", "23.123đ", "46.246đ", "158.246đ", "0đ"].includes(v))).toBe(true);
     expect(screen.getAllByRole("button").every((b) => !/[\d.]+đ/.test(b.textContent!))).toBe(true);
     expect(document.body.textContent).toContain("Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra. Các ô này chỉ để xem.");
-  });
-  it("không đánh dấu nhiều khi không thiếu, Tổng thiếu không có cột Khác cả khi phiên no_order có giò", async () => {
-    mo(() => ({ status: 200, body: { ...data, sessions: [phien(21, "serving", "A", [thu("Bánh cuốn", "Thịt", { extra_filling: true, missing: 0, served: 13 })]), phien(41, "no_order", "E", [thu("Giò")])] } }));
-    const b = await bang();
-    fireEvent.click(nut("Chi tiết đem ra A"));
-    expect(cells(b.getAllByRole("row")[1])[0]).toBe("0"); expect(b.queryByRole("columnheader", { name: "Khác" })).toBeNull();
-    expect(b.getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["Bàn", "Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò", "Tiền bánh đã ra"]);
-  });
-  it.each([
-    ["có giò", data.sessions],
-    ["không phiên nào có giò", data.sessions.map((p) => ({ ...p, items: p.items.filter((i) => i.component_name !== "Giò") }))],
-    ["không có phiên", []],
-  ])("T-326 A1: tiêu đề bảng tổng thiếu cố định khi %s", async (_ten, sessions) => {
-    mo(() => ({ status: 200, body: { ...data, sessions } }));
-    const b = await bang();
-    expect(b.getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["Bàn", "Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò", "Tiền bánh đã ra"]);
-    expect(b.queryByRole("columnheader", { name: "Canh" })).toBeNull();
-  });
-  it("T-326 A2: cột Giò chỉ đếm đúng tên, hiện số thiếu hoặc 0 và cộng thử +N vào tổng", async () => {
-    mo(() => ({ status: 200, body: { ...data, sessions: [
-      phien(21, "serving", "A", [thu("Giò"), thu("Canh bánh cuốn", undefined, { missing: 19 }), thu("Nước chấm"), thu("Giò bán rời"), thu("Giò "), thu("giò")]),
-      phien(22, "serving", "B", [thu("Giò", undefined, { ordered: 2, served: 0, missing: 2 })]),
-      phien(23, "serving", "C", [thu("Giò", undefined, { served: 13, missing: 0 })]),
-      phien(24, "serving", "D", [thu("Canh bánh cuốn")]),
-      phien(31, "waiting", "E", [thu("Giò", undefined, { ordered: 3, served: 0, missing: 3 }), thu("Canh bánh cuốn")]),
-      phien(41, "no_order", "F", [thu("Giò")]),
-    ] } }));
-    const b = await bang();
-    const oGio = (ten: string) => within(b.getByRole("button", { name: ten }).closest("tr")!).getAllByRole("cell")[4];
-    for (const [ten, so] of [["A", "7"], ["B", "2"], ["C", "0"], ["D", "0"]]) {
-      fireEvent.click(b.getByRole("button", { name: `Chi tiết đem ra ${ten}` }));
-      expect(oGio(ten).textContent).toBe(so);
-      expect(within(oGio(ten)).queryByRole("button")).toBeNull();
-    }
-    expect(cells(b.getAllByRole("row").at(-1)!)[4]).toBe("9");
-    fireEvent.click(screen.getByRole("checkbox", { name: "E · 79.123đ" }));
-    fireEvent.click(b.getByRole("button", { name: "Chi tiết đem ra E" }));
-    expect(oGio("E").textContent).toBe("3");
-    expect(within(oGio("E")).queryByRole("button")).toBeNull();
-    expect(cells(b.getAllByRole("row").at(-1)!)[4]).toBe("9+3");
-    expect(b.getByText("+3").className).toContain("them");
-    fireEvent.click(nut("Bỏ chọn hết"));
-    expect(cells(b.getAllByRole("row").at(-1)!)[4]).toBe("9");
   });
   it("T-326 A4: Bàn đang phục vụ giữ Canh và Khác chứa giò ở bảng đầy đủ và chi tiết", async () => {
     mo(); await bang();

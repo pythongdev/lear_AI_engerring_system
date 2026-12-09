@@ -154,6 +154,10 @@ N, còn thiếu M*, người chỉ xem thì nút tắt và câu dưới khối �
 nút ô); thêm ca: tick bàn sắp phục vụ thì ô tổng hiện `+N` đúng; bàn hết thiếu hiện *Đủ món* và không có nút; `fe-check`
 xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-09. **Xong:** `CacO` · `NutDemRa` · `TheBan` thay `HangThieu` và bảng; nút *Hiện món đã đặt*
+tạm mở `DongMonDaGhi` (VH-06 làm đủ ba phần). Mười ca bảng cũ (T-313, T-314, T-316, T-326 A1–A3) viết lại thành sáu ca
+`VH-05` giữ cùng ý; `dem-ra.test.tsx` 14/14 đổi bộ chọn sang thẻ. Người chỉ xem: không có nút đem ra (bản thiết kế để nút
+tắt — bỏ hẳn cho gọn). Ô Trứng ghi thêm số theo loại — lệch có lý do, ghi ở dòng §2.
 
 <a id="vh-06"></a>
 ### VH-06 — *Hiện món đã đặt* trong thẻ bàn

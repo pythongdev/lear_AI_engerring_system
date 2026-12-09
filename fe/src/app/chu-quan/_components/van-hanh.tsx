@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ClipboardList, LayoutGrid, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -148,47 +148,80 @@ function HopDemRa({ chon, dong, bao, docLai }: {
     </DialogContent>
   </Dialog>;
 }
-function HangThieu({ phien, cot, them, demRa }: { phien: Phien; cot: readonly CotHienThi[]; them: boolean; demRa?: (chon: ChonDemRa) => void }) {
-  const [mo, setMo] = useState(false);
-  const [chiTiet, setChiTiet] = useState(false);
+// VH-05: Tổng thiếu theo bàn là thẻ năm ô (bản thiết kế BangThieuTheoBan → thẻ 5 ô). Số lớn = missing backend trả, dòng nhỏ
+// = ordered; màn chỉ cộng đếm theo cột, không tính tiền. Trứng ghi thêm số theo loại (tái · chín) vì bếp cần biết — lệch có lý
+// do so với bản thiết kế, ghi ở dòng §2. Ô có nhiều thứ (trứng hai loại, thịt thường + nhiều nhân) tách thành nhiều nút đem ra.
+const demCot = (items: ThuVanHanh[], f: "ordered" | "served" | "missing") => cotTongThieu.reduce((n, c) => n + cong(thuCot(items, c), f), 0);
+function CacO({ items, them = [], dat = true, demRa, phien }: {
+  items: ThuVanHanh[]; them?: ThuVanHanh[]; dat?: boolean; phien?: Phien; demRa?: (chon: ChonDemRa) => void;
+}) {
+  return <div className="vh-cells">{cotTongThieu.map((c) => {
+    const its = thuCot(items, c), phu = cong(thuCot(them, c), "missing");
+    const v = cong(its, "missing") + phu, soDat = cong(its, "ordered");
+    const nhieu = its.some((i) => i.extra_filling && i.missing > 0);
+    const loai = c === "Trứng" ? its.filter((i) => i.missing > 0).map((i) => `${cotVanHanh(i).dong} ${i.missing}`).join(" · ") : "";
+    const conThieu = its.filter((i) => i.missing > 0);
+    const banHien = phien ? nhanBan(phien) : "";
+    const nut = phien && demRa && conThieu.length > 0;
+    return <div key={c} data-cot={c} className={`vh-o${v || soDat ? "" : " zero"}${nhieu ? " nhieu" : ""}${nut ? " tap" : ""}`}>
+      <span>{c}</span>
+      {nut ? conThieu.map((item) => <NutDemRa key={`${item.menu_component_id}-${item.filling_option_ids.join(",")}-${item.component_name}`} phien={phien} item={item}
+        demRa={demRa} nhan={`${conThieu.length > 1 ? `${c === "Trứng" ? cotVanHanh(item).dong : item.extra_filling ? "nhiều" : "thường"} ` : ""}${item.missing}${item.extra_filling ? "*" : ""}`} ban={banHien} />)
+        : <strong>{v}{nhieu && "*"}</strong>}
+      {phu > 0 ? <em>+{phu}</em> : dat && <small>đặt {soDat}</small>}
+      {loai && !nut && <small>{loai}</small>}
+    </div>;
+  })}</div>;
+}
+function NutDemRa({ phien, item, nhan, ban, demRa }: { phien: Phien; item: ThuVanHanh; nhan: string; ban: string; demRa: (chon: ChonDemRa) => void }) {
   const id = useId();
-  const nhanChuyen = chiTiet ? "Xem đơn đã đặt" : "Chi tiết đem ra";
   return <>
-    <TableRow className={them ? "dong-ghep" : ""}>
-      <TableHead scope="row">
-        <Button className="chon-ban" variant="ghost" aria-expanded={mo} aria-controls={id} onClick={() => setMo(!mo)}>{nhanBan(phien)}</Button>
-        <div><Button variant="outline" size="icon" aria-label={`${nhanChuyen} ${nhanBan(phien)}`} aria-pressed={chiTiet} title={nhanChuyen} onClick={() => setChiTiet(!chiTiet)}>{chiTiet ? <ClipboardList aria-hidden="true" /> : <LayoutGrid aria-hidden="true" />}</Button></div>
-      </TableHead>
-      {chiTiet ? cot.map((c) => <TableCell key={c}>{them ? <SoCot items={phien.items} cot={c} /> : (() => {
-        const items = thuCot(phien.items, c).filter((i) => i.missing > 0);
-        return items.length ? items.map((item, index) => {
-          const dong = c === "Giò" ? "" : cotVanHanh(item).dong;
-          const chu = `${item.missing}${dong ? ` ${dong}` : ""}${item.extra_filling ? "*" : ""}`;
-          return <div key={index} className={item.extra_filling ? "nhieu" : ""}>
-            {demRa && phien.tables.length === 1 ? <Button className="o-so" variant="ghost" aria-label={`Đem ra ${nhanBan(phien)} · ${tenThu(item)}`} onClick={() => demRa({ phien, item, ten: tenThu(item) })}>{chu}</Button> : chu}
-          </div>;
-        }) : <span className="khong">0</span>;
-      })()}</TableCell>) : <TableCell colSpan={cot.length}><DongMonGon lines={phien.lines} /></TableCell>}
-      <TableCell className="tien">{tien(phien.served_amount_vnd)}</TableCell>
-    </TableRow>
-    {mo && <TableRow id={id}><TableCell colSpan={cot.length + 2}><ChiTietBan phien={phien} cot={cot} /></TableCell></TableRow>}
+    <Button className="o-so" variant="ghost" aria-label={`Đem ra ${ban} · ${tenThu(item)}`} aria-describedby={id}
+      onClick={() => demRa({ phien, item, ten: tenThu(item) })}>{nhan}</Button>
+    <span id={id} className="sr-only">khách đặt {item.ordered}, còn thiếu {item.missing}</span>
   </>;
 }
-function BangThieuTheoBan({ serving, chon, cot, demRa }: { serving: Phien[]; chon: Phien[]; cot: readonly CotHienThi[]; demRa?: (chon: ChonDemRa) => void }) {
+function TheBan({ phien, demRa }: { phien: Phien; demRa?: (chon: ChonDemRa) => void }) {
+  const [baoDem, setBaoDem] = useState(false);
+  const [moMon, setMoMon] = useState(false);
+  const id = useId();
+  const ban = nhanBan(phien);
+  const ghep = phien.tables.length > 1;
+  const thieu5 = demCot(phien.items, "missing") > 0;
+  const duMon = !phien.items.some((i) => i.missing > 0);
+  return <div className="vh-need" role="group" aria-label={ban}>
+    <div className="vh-need-head"><h3>{ban}</h3>
+      {duMon && <span className="vh-badge ok">✓ Đủ món</span>}
+      {thieu5 && <Button variant="outline" size="sm" className="vh-sm" aria-pressed={baoDem} aria-label={`${baoDem ? "Xong báo đem ra" : "Báo đem ra"} ${ban}`} onClick={() => setBaoDem(!baoDem)}>{baoDem ? "Xong" : "Báo đem ra"}</Button>}
+    </div>
+    <p className="vh-need-sub">Khách đặt <b>{demCot(phien.items, "ordered")}</b> · đã ra <b>{demCot(phien.items, "served")}</b> · còn thiếu <b>{demCot(phien.items, "missing")}</b>
+      <span>Tiền đơn <b>{tien(phien.order_total_vnd)}</b> · bánh đã ra <b>{tien(phien.served_amount_vnd)}</b></span></p>
+    <CacO items={phien.items} phien={baoDem && !ghep ? phien : undefined} demRa={demRa} />
+    <Button variant="ghost" size="sm" className="vh-sm vh-mon-btn" aria-expanded={moMon} aria-controls={id} aria-label={`${moMon ? "Ẩn" : "Hiện"} món đã đặt ${ban}`} onClick={() => setMoMon(!moMon)}>
+      {moMon ? "Ẩn món đã đặt" : "Hiện món đã đặt"}</Button>
+    {moMon && <div id={id} className="vh-mon"><DongMonDaGhi lines={phien.lines} total={phien.lines_total_vnd} /></div>}
+  </div>;
+}
+function BangThieuTheoBan({ serving, chon, demRa }: { serving: Phien[]; chon: Phien[]; demRa?: (chon: ChonDemRa) => void }) {
+  const tatCa = serving.flatMap((p) => p.items), them = chon.flatMap((p) => p.items);
   return <section id="vh-thieu" aria-label="Tổng thiếu theo bàn" className={`${khung} vh-khoi`}>
-    <h2 className="text-xl font-semibold">Tổng thiếu theo bàn</h2>
-    <VungBang ten="Bảng tổng thiếu"><Table className="bang-tong-thieu w-full text-left">
-      <TableHeader><TableRow><TableHead scope="col">Bàn</TableHead>{cot.map((c) => <TableHead scope="col" key={c}>{c}</TableHead>)}<TableHead scope="col">Tiền bánh đã ra</TableHead></TableRow></TableHeader>
-      <TableBody>{!serving.length && <TableRow><TableCell colSpan={cot.length + 2}>Chưa bàn nào đang phục vụ.</TableCell></TableRow>}
-        {serving.map((p) => <HangThieu key={p.table_session_id} phien={p} cot={cot} them={false} demRa={demRa} />)}
-        {chon.map((p) => <HangThieu key={p.table_session_id} phien={p} cot={cot} them />)}
-      </TableBody>
-      <TableFooter className="border-t font-semibold"><TableRow><TableHead scope="row">Tổng</TableHead>{cot.map((c) => <TableCell key={c}><SoCot items={serving.flatMap((p) => p.items)} them={chon.flatMap((p) => p.items)} cot={c} /></TableCell>)}
-        <TableCell className="tien">{tien(tongTien(serving, "served_amount_vnd"))}{tongTien(chon, "served_amount_vnd") > 0 && <span className="them">+{tien(tongTien(chon, "served_amount_vnd"))}</span>}</TableCell>
-      </TableRow></TableFooter>
-    </Table></VungBang><p className="text-sm">* nhiều nhân</p>
-    <p>{demRa ? "Bấm biểu tượng ô lưới ở một bàn rồi bấm vào ô số để báo đã đem ra." : "Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra. Các ô này chỉ để xem."}</p>
-    {demRa && serving.filter((p) => p.tables.length > 1).map((p) => <p key={p.table_session_id}>{nhanBan(p)}: bàn ghép, ghi đem ra ở màn Sản xuất của quầy.</p>)}
+    <div className="vh-sec-head"><h2>Tổng thiếu theo bàn</h2><a className="vh-hop" href="#vh-cong-thu">Cộng thử</a></div>
+    <p className="vh-note">Mỗi ô: số lớn là còn thiếu, dòng nhỏ là khách đặt từ đầu.</p>
+    <div className="vh-need sum" role="group" aria-label="Tổng còn thiếu">
+      <div className="vh-need-head"><h3>Tổng còn thiếu</h3><span className="vh-muted">{chon.length ? `cộng thử ${chon.length} bàn` : `${serving.length} bàn đang phục vụ`}</span></div>
+      <p className="vh-need-sub">Khách đặt <b>{demCot(tatCa, "ordered")}</b> · đã ra <b>{demCot(tatCa, "served")}</b> · còn thiếu <b>{demCot(tatCa, "missing")}</b></p>
+      <CacO items={tatCa} them={them} />
+    </div>
+    {chon.map((p) => <div key={p.table_session_id} className="vh-need trial" role="group" aria-label={`${nhanBan(p)} · cộng thử`}>
+      <div className="vh-need-head"><h3>{nhanBan(p)}</h3><span className="vh-badge info">Cộng thử</span></div>
+      <p className="vh-need-sub">Khách đặt <b>{demCot(p.items, "ordered")}</b> · chưa ra món</p>
+      <CacO items={p.items} dat={false} />
+    </div>)}
+    {!serving.length && <p>Chưa bàn nào đang phục vụ.</p>}
+    {serving.map((p) => <TheBan key={p.table_session_id} phien={p} demRa={demRa} />)}
+    <p className="vh-note">* nhiều nhân</p>
+    <p className="vh-note">{demRa ? <>Bấm <b>Báo đem ra</b> ở một bàn rồi bấm ô còn thiếu để ghi số đã đem ra.</> : "Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra. Các ô này chỉ để xem."}</p>
+    {demRa && serving.filter((p) => p.tables.length > 1).map((p) => <p key={p.table_session_id} className="vh-note">{nhanBan(p)}: bàn ghép, ghi đem ra ở màn Sản xuất của quầy.</p>)}
   </section>;
 }
 function CongThuGhepDon({ waiting, chon, doi, bang }: { waiting?: Phien[]; chon: number[]; doi: (ids: number[]) => void; bang?: BangVanHanh }) {
@@ -295,7 +328,7 @@ function NoiDung({ data, demRa }: { data?: BangVanHanh; demRa?: (chon: ChonDemRa
   const cot = tenCot.filter((c) => c !== "Khác" || data?.sessions.some((p) => p.items.some((i) => cotVanHanh(i).cot === "Khác")));
   return <>
     {/* T-318 bỏ cột Khác (2026-11-11), T-326 thay cột Canh bằng cột Giò (2026-11-12) — chủ repo; Bàn đang phục vụ giữ tenCot. */}
-    {data && <BangThieuTheoBan serving={serving} chon={waiting.filter((p) => chon.includes(p.table_session_id))} cot={cotTongThieu} demRa={demRa} />}
+    {data && <BangThieuTheoBan serving={serving} chon={waiting.filter((p) => chon.includes(p.table_session_id))} demRa={demRa} />}
     <CongThuGhepDon waiting={data ? waiting : undefined} chon={chon} doi={doi} bang={data} />
     {data && <><KhoiBanDangPhucVu serving={serving} cot={cot} /><SoDoBan data={data} /><LichSuDemRa history={data.serve_history} /></>}
   </>;

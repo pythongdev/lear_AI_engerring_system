@@ -50,7 +50,7 @@ function mo({ quay = 3 as number | null, chu = true, bang = () => ({ status: 200
     return { status: 404, body: { code: "not_found" } };
   });
 }
-const vung = async () => within(await screen.findByRole("region", { name: "Bảng tổng thiếu" }));
+const vung = async () => within(await screen.findByRole("region", { name: "Tổng thiếu theo bàn" }));
 const posts = (g: GoiDen[]) => g.filter((x) => x.method === "POST");
 async function chon(ten: string, so: string) {
   fireEvent.click((await vung()).getByRole("button", { name: ten }));
@@ -63,10 +63,10 @@ describe("Vận hành — bấm ô số ghi đã đem ra (T-228)", () => {
   it("T-326 A2: ô Giò chỉ hiện số, mở hộp đem ra và gửi đúng thành phần giò", async () => {
     const g = mo({ bang: () => ({ status: 200, body: { ...board, rows: [hang("tram_gio_thu", gio, [part(21, 3)])] } }) });
     const b = await vung();
-    fireEvent.click(b.getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click(b.getByRole("button", { name: "Báo đem ra Bàn 01" }));
     const nut = b.getByRole("button", { name: "Đem ra Bàn 01 · Giò" });
     expect(nut.textContent).toBe("4");
-    expect(nut.closest("td")!.textContent).toBe("4");
+    expect(nut.closest("[data-cot]")!.getAttribute("data-cot")).toBe("Giò");
     await chon("Đem ra Bàn 01 · Giò", "3");
     const xn = await screen.findByRole("dialog", { name: "Xác nhận đem ra" });
     expect(xn.textContent).toContain("Quán đã đem ra 3 cái Giò cho Bàn 01. Còn thiếu sẽ từ 4 xuống 1.");
@@ -79,11 +79,11 @@ describe("Vận hành — bấm ô số ghi đã đem ra (T-228)", () => {
   });
   it("T-313: mở chi tiết thấy dòng món rồi vẫn bấm ô đem ra và chọn số được", async () => {
     const g = mo(); const b = await vung();
-    const btn = b.getByRole("button", { name: "Bàn 01" });
+    const btn = b.getByRole("button", { name: "Hiện món đã đặt Bàn 01" });
     fireEvent.click(btn);
     const detail = document.getElementById(btn.getAttribute("aria-controls")!)!;
     expect(within(detail).getByText("Bánh cuốn đã ghi · · Số lượng 5 · 50.000đ")).toBeTruthy();
-    fireEvent.click((await vung()).getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click((await vung()).getByRole("button", { name: "Báo đem ra Bàn 01" }));
     await chon("Đem ra Bàn 01 · Thịt", "2");
     const xn = await screen.findByRole("dialog", { name: "Xác nhận đem ra" });
     expect(xn.textContent).toContain("Còn thiếu sẽ từ 4 xuống 2.");
@@ -93,36 +93,36 @@ describe("Vận hành — bấm ô số ghi đã đem ra (T-228)", () => {
   });
   it("đứng quầy: mỗi thứ còn thiếu của phiên một bàn là một nút riêng; thịt thường và thịt nhiều tách dòng", async () => {
     mo(); const b = await vung();
-    fireEvent.click(b.getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click(b.getByRole("button", { name: "Báo đem ra Bàn 01" }));
     for (const ten of ["Đem ra Bàn 01 · Thịt", "Đem ra Bàn 01 · Thịt nhiều", "Đem ra Bàn 01 · Trứng tái", "Đem ra Bàn 01 · Giò"]) expect(b.getByRole("button", { name: ten })).toBeTruthy();
-    expect(screen.getByText("Bấm biểu tượng ô lưới ở một bàn rồi bấm vào ô số để báo đã đem ra.")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Tổng thiếu theo bàn" }).textContent).toContain("Bấm Báo đem ra ở một bàn rồi bấm ô còn thiếu để ghi số đã đem ra.");
   });
   it("chủ quán không đứng quầy vẫn có nút ghi đem ra", async () => {
     const g = mo({ quay: null }); const b = await vung();
-    fireEvent.click(b.getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click(b.getByRole("button", { name: "Báo đem ra Bàn 01" }));
     await waitFor(() => expect(b.getByRole("button", { name: "Đem ra Bàn 01 · Thịt" })).toBeTruthy());
     expect(b.getByRole("button", { name: "Đem ra Bàn 01 · Giò" }).textContent).toBe("4");
     expect(posts(g)).toHaveLength(0);
   });
   it("người không phải chủ quán và không đứng quầy chỉ được xem", async () => {
     const g = mo({ quay: null, chu: false }); const b = await vung();
-    fireEvent.click(b.getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
-    fireEvent.click(b.getByRole("button", { name: "Chi tiết đem ra Bàn 02 + Bàn 03" }));
+    fireEvent.click(b.getByRole("button", { name: "Báo đem ra Bàn 01" }));
+    fireEvent.click(b.getByRole("button", { name: "Báo đem ra Bàn 02 + Bàn 03" }));
     await waitFor(() => expect(screen.getByText(/Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra/)).toBeTruthy());
-    expect(within(b.getByRole("button", { name: "Bàn 01" }).closest("tr")!).getAllByRole("cell")[4].textContent).toBe("4");
+    expect(b.getByRole("group", { name: "Bàn 01" }).querySelector('[data-cot="Giò"] strong')!.textContent).toBe("4");
     expect(b.queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(0);
     expect(posts(g)).toHaveLength(0);
   });
   it("phiên ghép nhiều bàn: ô chỉ đọc, có câu chỉ sang màn Sản xuất của quầy", async () => {
     mo(); const b = await vung();
-    fireEvent.click(b.getByRole("button", { name: "Chi tiết đem ra Bàn 02 + Bàn 03" }));
-    expect(within(b.getByRole("button", { name: "Bàn 02 + Bàn 03" }).closest("tr")!).getAllByRole("cell")[4].textContent).toBe("4");
+    fireEvent.click(b.getByRole("button", { name: "Báo đem ra Bàn 02 + Bàn 03" }));
+    expect(b.getByRole("group", { name: "Bàn 02 + Bàn 03" }).querySelector('[data-cot="Giò"] strong')!.textContent).toBe("4");
     expect(b.queryByRole("button", { name: /^Đem ra Bàn 02 \+ Bàn 03/ })).toBeNull();
     expect(screen.getByText(/Bàn 02 \+ Bàn 03.*màn Sản xuất của quầy/)).toBeTruthy();
   });
   it("ô chọn đọc bảng sản xuất lúc bấm: số lớn nhất = min(thiếu, đã làm ở từng trạm của bàn ấy) và nói phần chưa làm xong", async () => {
     const g = mo();
-    fireEvent.click((await vung()).getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click((await vung()).getByRole("button", { name: "Báo đem ra Bàn 01" }));
     fireEvent.click((await vung()).getByRole("button", { name: "Đem ra Bàn 01 · Thịt" }));
     const hop = await screen.findByRole("dialog", { name: "Bàn 01 · Thịt: đã đem ra mấy?" });
     expect(within(hop).getAllByRole("button").map((x) => x.textContent)).toEqual(["0", "1", "2"]);
@@ -131,7 +131,7 @@ describe("Vận hành — bấm ô số ghi đã đem ra (T-228)", () => {
   });
   it("chọn 0 đóng ô, không ghi; chọn số rồi Huỷ ở hộp xác nhận cũng không ghi", async () => {
     const g = mo();
-    fireEvent.click((await vung()).getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click((await vung()).getByRole("button", { name: "Báo đem ra Bàn 01" }));
     await chon("Đem ra Bàn 01 · Thịt", "0");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await chon("Đem ra Bàn 01 · Thịt", "2");
@@ -142,7 +142,7 @@ describe("Vận hành — bấm ô số ghi đã đem ra (T-228)", () => {
   });
   it("xác nhận nhắc lại số cái, bàn, thiếu trước → sau; gửi một hàng mỗi trạm của đúng khoá gom và đọc lại bảng", async () => {
     const g = mo();
-    fireEvent.click((await vung()).getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click((await vung()).getByRole("button", { name: "Báo đem ra Bàn 01" }));
     await chon("Đem ra Bàn 01 · Thịt", "2");
     const xn = await screen.findByRole("dialog", { name: "Xác nhận đem ra" });
     expect(xn.textContent).toContain("Quán đã đem ra 2 cái Thịt cho Bàn 01. Còn thiếu sẽ từ 4 xuống 2.");
@@ -158,7 +158,7 @@ describe("Vận hành — bấm ô số ghi đã đem ra (T-228)", () => {
   });
   it("hàng nhiều nhân gửi đúng khoá gom của nó, không lẫn hàng thịt thường", async () => {
     const g = mo();
-    fireEvent.click((await vung()).getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click((await vung()).getByRole("button", { name: "Báo đem ra Bàn 01" }));
     await chon("Đem ra Bàn 01 · Thịt nhiều", "1");
     fireEvent.click(within(await screen.findByRole("dialog", { name: "Xác nhận đem ra" })).getByRole("button", { name: "Xác nhận" }));
     await waitFor(() => expect(posts(g)).toHaveLength(1));
@@ -169,7 +169,7 @@ describe("Vận hành — bấm ô số ghi đã đem ra (T-228)", () => {
   });
   it("bấm Xác nhận hai lần chỉ gửi một lần", async () => {
     const g = mo();
-    fireEvent.click((await vung()).getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click((await vung()).getByRole("button", { name: "Báo đem ra Bàn 01" }));
     await chon("Đem ra Bàn 01 · Thịt", "1");
     const nut = within(await screen.findByRole("dialog", { name: "Xác nhận đem ra" })).getByRole("button", { name: "Xác nhận" });
     fireEvent.click(nut); fireEvent.click(nut);
@@ -181,7 +181,7 @@ describe("Vận hành — bấm ô số ghi đã đem ra (T-228)", () => {
     ["not_on_counter_duty", 403, "chưa đứng quầy", false],
   ])("cửa từ chối %s: báo theo mã, không báo đã ghi", async (code, status, text, docLai) => {
     const g = mo({ ghi: () => ({ status, body: { code, message: "x" } }) });
-    fireEvent.click((await vung()).getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click((await vung()).getByRole("button", { name: "Báo đem ra Bàn 01" }));
     await chon("Đem ra Bàn 01 · Thịt", "1");
     const truoc = g.filter((x) => x.path === "/service-board").length;
     fireEvent.click(within(await screen.findByRole("dialog", { name: "Xác nhận đem ra" })).getByRole("button", { name: "Xác nhận" }));
@@ -191,7 +191,7 @@ describe("Vận hành — bấm ô số ghi đã đem ra (T-228)", () => {
   });
   it("đọc bảng sản xuất lỗi: ô chọn báo lỗi, không có nút số nào ngoài đóng", async () => {
     mo({ bang: () => ({ status: 500, body: { code: "internal", message: "x" } }) });
-    fireEvent.click((await vung()).getByRole("button", { name: "Chi tiết đem ra Bàn 01" }));
+    fireEvent.click((await vung()).getByRole("button", { name: "Báo đem ra Bàn 01" }));
     fireEvent.click((await vung()).getByRole("button", { name: "Đem ra Bàn 01 · Thịt" }));
     const hop = await screen.findByRole("dialog", { name: "Bàn 01 · Thịt: đã đem ra mấy?" });
     expect((await within(hop).findByRole("alert")).textContent).toContain("Chưa đọc được số đã làm");
