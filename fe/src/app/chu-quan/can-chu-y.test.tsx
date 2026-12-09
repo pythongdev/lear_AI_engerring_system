@@ -121,6 +121,60 @@ describe("T-408 — mục Cần chú ý chỉ từ cờ backend", () => {
   });
 });
 
+describe("T-412 — liên kết tới trang xử lý", () => {
+  it("một nguyên liệu nhắc kiểm tra dẫn tới đúng id; nhiều nguyên liệu dẫn tới trang Khoản chi", () => {
+    const mot = mucLucNay(tongQuan({
+      shortages: { ...tongQuan().shortages, supplies: { status: "available", items: [thu(7, "Gạo", false), thu(12, "Hành", true)] } },
+    }));
+    expect(mot.find((m) => m.khoa === "nguyen-lieu")?.xuLy).toEqual({ href: "/chu-quan/khoan-chi?thu=12", ten: "Mở Khoản chi" });
+
+    const nhieu = mucLucNay(tongQuan({
+      shortages: { ...tongQuan().shortages, supplies: { status: "available", items: [thu(12, "Hành", true), thu(13, "Mộc nhĩ", true)] } },
+    }));
+    expect(nhieu.find((m) => m.khoa === "nguyen-lieu")?.xuLy).toEqual({ href: "/chu-quan/khoan-chi", ten: "Mở Khoản chi" });
+  });
+
+  it("thiếu người, món chưa ra và phần bếp chưa ra dẫn tới đúng trang xử lý", () => {
+    const muc = mucLucNay(tongQuan({
+      missing_portions: { status: "available", read_at: "2026-10-19T06:21:37Z", rows: [
+        { group: "in_store", station_code: "banh", menu_component_id: 2, component_name: "Bánh cuốn", filling_option_ids: [], quantity: 2 },
+      ] },
+      shortages: { ...tongQuan().shortages,
+        workers: { status: "available", name: "Thiếu người", worker_count: 3, minimum_workers: 5, short: true, missing_workers: 2 },
+        menu_items: { status: "available", items: [{ menu_item_id: 2, menu_combo_id: null, name: "Bánh cuốn", ordered: 8, served: 3 }] },
+      },
+    }));
+    expect(muc.map((m) => [m.khoa, m.xuLy])).toEqual([
+      ["thieu-nguoi", { href: "/chu-quan/nhan-vien", ten: "Mở Nhân viên" }],
+      ["mon", { href: "/chu-quan/van-hanh", ten: "Mở Vận hành" }],
+      ["phan", { href: "/chu-quan/van-hanh", ten: "Mở Vận hành" }],
+    ]);
+  });
+
+  it("các mục chưa có trang xử lý chỉ giữ liên kết neo", () => {
+    const lucNay = mucLucNay(tongQuan({
+      sales_progress: { status: "unavailable", name: "Tiến độ bán", reason: "daily_minimum_missing" },
+      workers_present: { status: "unavailable", name: "Người đang làm", reason: "workers_present_missing" },
+      shortages: { ...tongQuan().shortages, workers: { status: "unavailable", name: "Thiếu người", reason: "workers_present_missing" } },
+    }));
+    const ky = mucKy(tongKet({
+      unreconciled_dates: ["2026-10-19"],
+      proposals: ["R1", "R2", "R3", "R4", "R5"].map((rule_code) => ({ rule_code, params: ngay(["2026-10-19"]) })) as TongKet["proposals"],
+    }));
+    expect(lucNay.map((m) => [m.khoa, m.href, m.xuLy])).toEqual([
+      ["tien-do", "#ln-so-toi-thieu", undefined],
+      ["nguoi-dang-lam", "#ln-nguoi-dang-lam", undefined],
+    ]);
+    const thieuNguoiChuaCo = mucLucNay(tongQuan({
+      shortages: { ...tongQuan().shortages, workers: { status: "unavailable", name: "Thiếu người", reason: "workers_present_missing" } },
+    }));
+    expect(thieuNguoiChuaCo.map((m) => [m.khoa, m.href, m.xuLy])).toEqual([
+      ["thieu-nguoi", "#ln-con-thieu-gi", undefined],
+    ]);
+    expect(ky.map((m) => m.xuLy)).toEqual(Array(6).fill(undefined));
+  });
+});
+
 function voiBackend(lucNay: TraLoi, ky: TraLoi) {
   const fetch = async (req: Request) => {
     const path = new URL(req.url).pathname.replace(/^\/api/, "");
@@ -148,6 +202,7 @@ describe("T-408 — vùng Cần chú ý trên trang", () => {
     const ky = await screen.findByRole("group", { name: "Kỳ hôm nay" });
     expect(within(ky).getByRole("link", { name: "Xem đối soát" }).getAttribute("href")).toBe("#ky-doi-soat");
     expect(within(vung()).getByText("2 mục")).toBeTruthy();
+    expect(within(vung()).getAllByRole("link")).toHaveLength(2);
   });
 
   it("một nguồn lỗi: nói chưa đọc được phần ấy, vẫn hiện mục của nguồn kia", async () => {
@@ -155,5 +210,27 @@ describe("T-408 — vùng Cần chú ý trên trang", () => {
     expect(await screen.findByText(/Chưa đọc được phần Lúc này/)).toBeTruthy();
     expect(await screen.findByRole("link", { name: "Xem đối soát" })).toBeTruthy();
     expect(screen.queryByText("Chưa có gì cần chú ý.")).toBeNull();
+  });
+});
+
+describe("T-412 — bày hai liên kết trong mỗi mục được chọn", () => {
+  it("giữ neo cũ cạnh liên kết có nhãn và đích xử lý", async () => {
+    voiBackend({ status: 200, body: tongQuan({
+      shortages: { ...tongQuan().shortages,
+        supplies: { status: "available", items: [thu(12, "Hành", true)] },
+        workers: { status: "available", name: "Thiếu người", worker_count: 3, minimum_workers: 5, short: true, missing_workers: 2 },
+        menu_items: { status: "available", items: [{ menu_item_id: 2, menu_combo_id: null, name: "Bánh cuốn", ordered: 8, served: 3 }] },
+      },
+      missing_portions: { status: "available", read_at: "2026-10-19T06:21:37Z", rows: [
+        { group: "in_store", station_code: "banh", menu_component_id: 2, component_name: "Bánh cuốn", filling_option_ids: [], quantity: 2 },
+      ] },
+    }) }, { status: 200, body: tongKet() });
+    const lucNay = await screen.findByRole("group", { name: "Lúc này" });
+    expect(within(lucNay).getAllByRole("listitem").map((item) => within(item).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]))).toEqual([
+      [["Xem còn thiếu gì", "#ln-con-thieu-gi"], ["Mở Nhân viên", "/chu-quan/nhan-vien"]],
+      [["Xem còn thiếu gì", "#ln-con-thieu-gi"], ["Mở Khoản chi", "/chu-quan/khoan-chi?thu=12"]],
+      [["Xem còn thiếu gì", "#ln-con-thieu-gi"], ["Mở Vận hành", "/chu-quan/van-hanh"]],
+      [["Xem còn thiếu", "#ln-con-thieu"], ["Mở Vận hành", "/chu-quan/van-hanh"]],
+    ]);
   });
 });

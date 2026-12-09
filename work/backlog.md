@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-412 **Vùng *Cần chú ý* trên Tổng quan chỉ nhảy trong trang, chưa dẫn tới trang xử lý** — L1 (FE chỉ bày, không đổi hợp đồng), chủ repo yêu cầu 2026-12-09 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*, điểm 1 §3 của `docs/product/4-fe/thiet_ke/chu_quan/danh-gia-cac-trang.md`); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-412/phieu.md` · [chi tiết](#t-412)
 - [x] T-411 **Chủ repo chưa thấy trang chủ quán trên điện thoại đang dùng lề, cỡ chữ, chiều cao bao nhiêu để sửa** — L1 (bản xem trong `thiet_ke/`, không đổi `fe/`), chủ repo yêu cầu 2026-12-08; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-411/phieu.md` · [chi tiết](#t-411)
 - [x] NV-14 **Hồ sơ nhân viên còn bốn chỗ lệch nhỏ thấy lúc nghiệm thu: bộ chọn kỳ đánh giá không hiện kỳ đang chọn, hai nút *Đọc lại* liền nhau ở Tiền công, *1 năm 0 tháng*, nhóm tài khoản cùng cấp tiêu đề với *Tài khoản*** — L1 (FE, chỉ bày), Claude mở 2026-12-07 từ NV-13; Codex làm trong `../lean_wt/NV-14` (nền `2b0bff2` + mọi thay đổi chưa commit), Claude duyệt; phiếu `../lean_wt/_claude_logs/NV-14/phieu.md` · [mô tả](backlog_NV.md#nv-14); Codex hết hạn mức ngay khi nhận phiếu (chưa sửa dòng nào, mở lại 17:10), chủ repo chọn *"Lần này Claude tự sửa"* 2026-12-07; **xong 2026-12-07**: nút kỳ đang chọn tô `default`, một nút *Đọc lại tiền công*, *N năm* khi tròn năm, nhóm tài khoản h3 và tên tài khoản h4; `vitest src/app/chu-quan` 615/615 xanh
 - [x] NV-10 **Hồ sơ nhân viên chưa có chấm công tháng, tick kèm giờ đến, huỷ có ghi chú và sửa ngày bắt đầu** — L2 (FE ghi), chủ repo yêu cầu 2026-12-07 (*"tiếp tục yêu cầu codex làm bạn kiểm tra hãy làm hết task"*); Codex làm trong `../lean_wt/NV-10` (nhánh `codex/NV-10`, nền `6657a11`, index stage sẵn mọi thay đổi chưa commit gồm NV-09), song song NV-10 ‖ NV-11 ‖ NV-12 theo sổ, Claude duyệt và ráp; phiếu `../lean_wt/_claude_logs/NV-10/phieu.md` · [mô tả](backlog_NV.md#nv-10); Codex viết xong code rồi hết hạn mức trước khi viết báo cáo, Claude duyệt diff thật, nối lại một dòng bảng §4 của `01-khung-fe.md` bị dòng trống tách; **xong 2026-12-07**: sửa ngày bắt đầu, lịch tháng `?thang=`, tick kèm giờ đến `+07:00`, huỷ có ghi chú, không tick ngày sau hôm nay; `fe-check` cây chính xanh (1167 ca, build)
@@ -742,6 +743,35 @@ lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js`
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-411"></a>
+### T-412 — Cần chú ý dẫn thẳng tới trang xử lý
+
+Chủ repo 2026-12-09: *"tiếp tục yêu cầu codex làm bạn kiểm tra"* về năm điểm §3 của bản rà trang chủ quán; điểm 1 là
+*"Tổng quan báo vấn đề nhưng chưa dẫn người xem tới đúng trang, đúng dòng"*. Từ T-408 mỗi mục của `CanChuY`
+(`fe/src/app/chu-quan/_components/can-chu-y.tsx`) chỉ có một liên kết neo `#…` trong chính trang. Claude chọn (2026-12-09):
+giữ nguyên liên kết neo, **thêm** một liên kết thứ hai tới trang xử lý cho những mục có trang xử lý riêng — nguyên liệu
+nên kiểm tra → `/chu-quan/khoan-chi?thu=<supply_item_id>` khi đúng một thứ, `/chu-quan/khoan-chi` khi nhiều thứ (KC-14
+đọc `?thu=`); thiếu người → `/chu-quan/nhan-vien`; món chưa ra đủ và phần bếp chưa ra → `/chu-quan/van-hanh`. Mục chưa
+nhập số tối thiểu, POS chưa khai số người, đối soát và đề xuất R1–R5 giữ một liên kết như cũ vì chỗ xử lý nằm ngay trên
+Tổng quan hoặc ở quầy (chủ quán không khai thay). Không đổi hợp đồng, không thêm lời gọi API.
+
+Acceptance:
+1. Mục nguyên liệu có đúng một thứ `check_reminder` mang liên kết thứ hai `href="/chu-quan/khoan-chi?thu=<id>"`; hai thứ trở
+   lên thì `href="/chu-quan/khoan-chi"`. Ca test trong `fe/src/app/chu-quan/can-chu-y.test.tsx`.
+2. Mục thiếu người (`short` true) có liên kết `/chu-quan/nhan-vien`; mục món chưa ra và mục phần bếp chưa ra có liên kết
+   `/chu-quan/van-hanh`. Ca test cùng file.
+3. Liên kết neo cũ của mọi mục còn nguyên (test T-408 cũ vẫn xanh); các mục không có trang xử lý không có liên kết thứ hai.
+4. Liên kết thứ hai có tên đọc được rõ đích, ví dụ *Mở Khoản chi*, *Mở Nhân viên*, *Mở Vận hành*; ở 390px hai liên kết
+   không tràn ngang (ảnh 390 và 1440 trong `../lean_wt/_claude_logs/T-412/anh/`).
+5. Dòng `CanChuY` ở `docs/product/4-fe/01-khung-fe.md` §4 ghi thêm đích của liên kết thứ hai (Claude sửa).
+6. `./scripts/gate.sh` xanh.
+
+**Bàn giao 2026-12-09**: Codex làm trên cây chính (phiếu, log `../lean_wt/_claude_logs/T-412/`), Claude duyệt diff hai file
+và tự chạy lại. Acceptance 1–3: `can-chu-y.test.tsx` khối *T-412 — liên kết tới trang xử lý* (3 ca) và *T-412 — bày hai liên
+kết…* (1 ca); `npx vitest run can-chu-y.test.tsx tong-quan.test.tsx` 21/21 xanh. 5: dòng `CanChuY` §4 (Claude). 6:
+`./scripts/gate.sh` xanh (`../lean_wt/_claude_logs/T-412/gate.log`). **4 chưa kiểm bằng mắt**: sandbox Codex chặn mở cổng
+dev server, máy không có dev server chạy; chỉ đọc code — hai liên kết nằm trong hàng `flex-wrap`, câu `min-w-0 break-words`.
+Chụp 390 khi mở dev lần tới.
+
 ### T-411 — Bản xem lề, cỡ chữ, kích cỡ của trang chủ quán trên điện thoại
 
 Chủ repo 2026-12-08 (sau T-410): *"tôi muốn biết cách bạn thiết kế cho mobile app như nào padding kich cỡ chữ ... để tôi sửa hoạc

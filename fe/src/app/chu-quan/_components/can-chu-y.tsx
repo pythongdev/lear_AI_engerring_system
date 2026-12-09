@@ -4,6 +4,7 @@
 // FE không đặt ngưỡng, không tự so hai số (ADR-149). Câu đề xuất dùng lại cauDeXuat; R6 không nhắc lại vì mục đối soát
 // đã nói ngày chưa đối soát của cả kỳ. Hai nguồn đọc độc lập: nguồn này lỗi không giấu mục của nguồn kia.
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId } from "react";
 
@@ -17,7 +18,7 @@ import { theSatMep } from "./khung-trang";
 import { canCu, cauDeXuat } from "./khoi-de-xuat-ky";
 import { kyTheoUrl, tenKy } from "./tong-ket-ky";
 
-type MucChuY = { khoa: string; cau: string; href: string; xem: string };
+type MucChuY = { khoa: string; cau: string; href: string; xem: string; xuLy?: { href: string; ten: string } };
 
 export const lyDoChuaCo: Record<components["schemas"]["OverviewUnavailable"]["reason"], string> = {
   daily_minimum_missing: "Chưa nhập số tối thiểu của ngày",
@@ -46,17 +47,17 @@ export function mucLucNay(d: TongQuan): MucChuY[] {
   const nguoi = d.shortages.workers;
   if (nguoi.status === "unavailable") chuaCo("thieu-nguoi", nguoi, khoiLucNay.conThieuGi);
   else if (nguoi.short) {
-    ra.push({ khoa: "thieu-nguoi", cau: `Thiếu ${nguoi.missing_workers} người so với số tối thiểu.`, href: `#${khoiLucNay.conThieuGi}`, xem: "Xem còn thiếu gì" });
+    ra.push({ khoa: "thieu-nguoi", cau: `Thiếu ${nguoi.missing_workers} người so với số tối thiểu.`, href: `#${khoiLucNay.conThieuGi}`, xem: "Xem còn thiếu gì", xuLy: { href: "/chu-quan/nhan-vien", ten: "Mở Nhân viên" } });
   }
   const kiemTra = d.shortages.supplies.items.filter((thu) => thu.check_reminder);
   if (kiemTra.length > 0) {
-    ra.push({ khoa: "nguyen-lieu", cau: `Nên kiểm tra nguyên liệu: ${kiemTra.map((thu) => thu.name).join(", ")}.`, href: `#${khoiLucNay.conThieuGi}`, xem: "Xem còn thiếu gì" });
+    ra.push({ khoa: "nguyen-lieu", cau: `Nên kiểm tra nguyên liệu: ${kiemTra.map((thu) => thu.name).join(", ")}.`, href: `#${khoiLucNay.conThieuGi}`, xem: "Xem còn thiếu gì", xuLy: { href: kiemTra.length === 1 ? `/chu-quan/khoan-chi?thu=${kiemTra[0].supply_item_id}` : "/chu-quan/khoan-chi", ten: "Mở Khoản chi" } });
   }
   if (d.shortages.menu_items.items.length > 0) {
-    ra.push({ khoa: "mon", cau: `Món khách đặt chưa ra đủ: ${d.shortages.menu_items.items.map((m) => m.name).join(", ")}.`, href: `#${khoiLucNay.conThieuGi}`, xem: "Xem còn thiếu gì" });
+    ra.push({ khoa: "mon", cau: `Món khách đặt chưa ra đủ: ${d.shortages.menu_items.items.map((m) => m.name).join(", ")}.`, href: `#${khoiLucNay.conThieuGi}`, xem: "Xem còn thiếu gì", xuLy: { href: "/chu-quan/van-hanh", ten: "Mở Vận hành" } });
   }
   if (d.missing_portions.rows.some((row) => row.quantity > 0)) {
-    ra.push({ khoa: "phan", cau: "Bếp còn phần khách đặt chưa ra.", href: `#${khoiLucNay.conThieu}`, xem: "Xem còn thiếu" });
+    ra.push({ khoa: "phan", cau: "Bếp còn phần khách đặt chưa ra.", href: `#${khoiLucNay.conThieu}`, xem: "Xem còn thiếu", xuLy: { href: "/chu-quan/van-hanh", ten: "Mở Vận hành" } });
   }
   return ra;
 }
@@ -79,8 +80,11 @@ function DanhSach({ ten, muc }: { ten: string; muc: MucChuY[] }) {
     <h3 className="text-sm font-medium text-muted-foreground">{ten}</h3>
     <ul className="space-y-2">{muc.map((m) => <li key={m.khoa}
       className="flex flex-col gap-1 rounded-md border-l-4 border-destructive bg-background px-3 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-      <span>{m.cau}</span>
-      <a href={m.href} className="shrink-0 text-sm underline">{m.xem}</a>
+      <span className="min-w-0 break-words">{m.cau}</span>
+      <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1 sm:justify-end">
+        <a href={m.href} className="shrink-0 text-sm underline">{m.xem}</a>
+        {m.xuLy && <Link href={m.xuLy.href} className="shrink-0 text-sm underline">{m.xuLy.ten}</Link>}
+      </span>
     </li>)}</ul>
   </div>;
 }
