@@ -94,6 +94,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-420 **Chưa có `ThanhHanhDongDay` dùng chung cho nút của form dài trên điện thoại** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/menu-gia` và `/khach/tai-khoan`
 - [ ] T-421 **Bảng Combo và Khoản chi phải cuộn ngang ở 390 px; chưa có `DongDanhSachDiDong`** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/combo` và `/chu-quan/khoan-chi`
+- [ ] T-423 **Khoá ngoại mới không bị buộc quyết chuyện chỉ mục: chưa quy ước, chưa phép kiểm** — L1 (thêm test và quy ước, không đổi schema), đề xuất DB-B của `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`, mở 2026-12-09 theo yêu cầu chủ repo; **chờ chủ repo chọn chỗ đặt danh sách miễn** trước khi làm · [chi tiết](#t-423)
+- [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] YEUTHICH-01 **Trang Món yêu thích tự khai bảng màu riêng `--yt-*`, lệch token chung sáng/tối** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-01)
 - [ ] YEUTHICH-02 **Màu nhấn cam chưa đủ 4.5:1 cho chữ trắng trên nút** — L1; **chờ chủ repo chọn** cách sửa token (ADR-152), lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-02)
 - [ ] YEUTHICH-03 **Lời mở và khối Tạo món yêu thích chưa theo bản thiết kế ui-ux-pro-max** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-03)
@@ -721,6 +723,49 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-423"></a>
+### T-423 — Phép kiểm: khoá ngoại mới phải có chỉ mục hoặc có lý do
+
+Nguồn: đề xuất DB-B, mục 3.2 của `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`. Không quy ước `QC-XX` nào nói
+một khoá ngoại mới có cần chỉ mục không, và không gate nào nhắc. T-340 (2026-11-17) và T-422 (2026-12-09) là hai lần sửa cùng
+một loại thiếu sót, đủ điều kiện *"đã tốn hai lần"* của `CLAUDE.md` §3.8 để thêm phép kiểm. Sau T-422, catalog còn 99 khoá
+ngoại không có chỉ mục nào đứng đầu bằng cột của khoá (108 trừ chín) — Claude đếm lại khi bắt đầu.
+
+**Chờ chủ repo quyết một câu trước khi làm:** danh sách khoá ngoại được miễn đặt ngay trong file test (gọn, một chỗ), hay trong
+một file `*.ignore` có lý do giống gate 1b · 1c · 1d (cùng khuôn với phần còn lại của repo; dòng miễn hết khớp thì đỏ).
+
+Acceptance (viết 2026-12-09, trước thay đổi đầu tiên):
+1. Một test SQL trong `db/tests/` (ví dụ `qc_fk_has_index_or_reason.sql`) đọc catalog: mọi khoá ngoại của schema `shop`
+   hoặc có chỉ mục đứng đầu bằng một cột của khoá, hoặc tên ràng buộc nằm trong danh sách miễn. Danh sách miễn ban đầu là
+   mọi khoá còn thiếu hôm bắt đầu, mỗi dòng một lý do ngắn (*chỉ đọc theo chiều về cha*, *không câu nào lọc theo*, *bảng
+   lớn theo số người, đo ở T-422*…). Dòng miễn trỏ tới khoá không còn tồn tại hay đã có chỉ mục cũng làm test đỏ.
+2. Cài lỗi: thêm tạm một khoá ngoại không chỉ mục, không lý do → test đỏ, in tên khoá; gỡ → xanh. Dán output cả hai lượt.
+3. Một quy ước mới trong `docs/product/2-db/10-quy-uoc-code.md` (mã `QC-XX` kế tiếp) nói luật, lý do (PostgreSQL không tự tạo
+   chỉ mục cho khoá ngoại; không xoá cứng nên chỉ còn giá đọc) và trỏ tới test. Một ADR ngắn trong `docs/decisions.md` vì đây
+   là luật cho mọi lát lược đồ sau.
+4. `./scripts/db-check.sh` chạy test mới; `./scripts/gate.sh` xanh.
+
+Phạm vi dự kiến: `db/tests/qc_fk_has_index_or_reason.sql` (và file miễn nếu chọn cách ấy), `docs/product/2-db/10-quy-uoc-code.md`,
+`docs/decisions.md`, `work/backlog.md`. Chưa bắt đầu.
+
+<a id="t-425"></a>
+### T-425 — Đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật
+
+Nguồn: đề xuất DB-C của `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`. T-422 chọn chỉ mục bằng `grep` câu SQL và
+dữ liệu giả do Claude ước; đường đọc `grep` không thấy và độ lớn thật của từng bảng chỉ biết khi quán đã bán. **Không nhặt**
+trước khi pha 5 (T-109) mở và có ít nhất một tháng dữ liệu thật.
+
+Acceptance:
+1. Trên một bản sao dữ liệu thật (không chạy trên database đang bán): `pg_stat_user_tables` (`seq_scan`, `idx_scan`,
+   `n_live_tup`) và `pg_stat_statements` nếu đã bật, xếp các câu theo tổng thời gian.
+2. Mỗi bảng có `seq_scan` cao mà một khoá ngoại không chỉ mục nằm trong câu đọc của nó: đo `EXPLAIN (ANALYZE)` có và không có
+   chỉ mục như T-422 (script mẫu `../lean_wt/_claude_logs/T-422/do-explain.sh`). Cái nào có lợi thì thêm bằng một migration
+   mới, khuôn T-340 · T-422; nếu T-423 đã có thì gỡ dòng miễn tương ứng.
+3. Chỉ mục nào của T-340 · T-422 có `idx_scan` bằng 0 sau một tháng thì ghi lại, cân nhắc gỡ ở task riêng.
+4. `db-check`, `be-check`, `./scripts/gate.sh` xanh.
+
+Phạm vi dự kiến: `db/migrations/*`, `docs/product/2-db/07-thu-tu-migration.md`, `work/backlog.md`. Chưa bắt đầu.
 
 <a id="t-426"></a>
 ### T-426 — Mở lane YEUTHICH: sửa trang Món yêu thích theo bản thiết kế ui-ux-pro-max
