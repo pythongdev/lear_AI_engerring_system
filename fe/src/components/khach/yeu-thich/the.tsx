@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Heart, Minus, Plus, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
@@ -54,30 +54,36 @@ export function TheDong({ dong, query, index, menu, moiDangNhap, them }: ThaoTac
   const api = useApi(); const ghi = useGhiYeuThich(moiDangNhap);
   const d = guiDong(dong); const ten = tenDong(d, menu);
   const mon = menu.items.find((m) => m.menu_item_id === dong.menu_item_id);
+  const combo = menu.combos.find((m) => m.menu_combo_id === dong.menu_combo_id);
   const params = { path: { favourite_line_id: dong.favourite_line_id } };
   const sua = (quantity: number) => ghi.gui(() => call(api.PUT("/customer-accounts/current/favourites/{favourite_line_id}", { params, body: doiSoLuong(d, quantity, menu) })));
-  return <article aria-label={ten} className="menu-card">
-    <div className="menu-photo"><AnhSanPham ten={ten} combo={dong.menu_combo_id !== null} imageUrl={mon?.image_url} className="menu-image" /></div>
-    <div className="menu-card-body">
-      <div className="menu-card-heading"><h3>{ten}</h3>
-        <div className="menu-price">{dong.available ? <Gia query={query} index={index} /> : <p>Hết bán</p>}</div>
-      </div>
-      <div className="yt-item-meta"><span className="yt-kind">{dong.menu_combo_id === null ? "Món lẻ" : "Combo"}</span>
-        <Button variant="ghost" className="yt-heart" aria-label={`Bỏ yêu thích ${ten}`} disabled={ghi.busy}
-          onClick={() => void ghi.gui(() => call(api.POST("/customer-accounts/current/favourites/{favourite_line_id}/removal", { params })))}>♥</Button>
-      </div>
-    <div className="yt-card-description"><MoTaDong dong={d} menu={menu} /></div>
-    {dong.available && mon && mon.option_groups.length > 0 && <LuaChonDanhSach groups={mon.option_groups} ids={d.option_ids ?? []} name={ten} disabled={ghi.busy} onChange={(option_ids) => void ghi.gui(() => call(api.PUT("/customer-accounts/current/favourites/{favourite_line_id}", { params, body: { ...d, option_ids } })))} />}
-    <div className="menu-quantity">
-      <div className="yt-stepper flex items-center">
-        <Button variant="ghost" aria-label={`Giảm ${ten}`} disabled={ghi.busy || !dong.available || dong.quantity <= 1} onClick={() => void sua(dong.quantity - 1)}>−</Button>
-        <output aria-label={`Số lượng ${ten}`} className="min-w-6 text-center">{dong.quantity}</output>
-        <Button variant="ghost" aria-label={`Tăng ${ten}`} disabled={ghi.busy || !dong.available || dong.quantity >= 99} onClick={() => void sua(dong.quantity + 1)}>＋</Button>
-      </div>
-      {dong.available && <Button variant="outline" aria-label={`Thêm ${ten} vào giỏ`} onClick={() => them([dong], ten)}>＋ Giỏ</Button>}
+  return <article aria-label={ten} className="yt-favourite-card" data-available={dong.available}>
+    <div className="yt-photo">
+      <AnhSanPham ten={ten} combo={dong.menu_combo_id !== null} imageUrl={mon?.image_url ?? combo?.image_url} className="yt-photo-image" />
+      <Button variant="ghost" className="yt-heart" aria-label={`Bỏ ${ten} khỏi yêu thích`} disabled={ghi.busy}
+        onClick={() => void ghi.gui(() => call(api.POST("/customer-accounts/current/favourites/{favourite_line_id}/removal", { params })))}><Heart aria-hidden="true" /></Button>
     </div>
+    <div className="yt-body">
+      <div className="yt-top"><h3>{ten}</h3>
+        <span className="yt-line-badge" data-kind={!dong.available ? "off" : dong.menu_combo_id === null ? "mon" : "combo"}>
+          {!dong.available ? "Tạm hết" : dong.menu_combo_id === null ? "Món lẻ" : "Combo"}
+        </span>
+      </div>
+      {dong.menu_combo_id !== null ? <ThanhPhanDong dong={d} menu={menu} /> : <MoTaDong dong={d} menu={menu} />}
+      {dong.available && mon && mon.option_groups.length > 0 && <LuaChonDanhSach groups={mon.option_groups} ids={d.option_ids ?? []} name={ten} disabled={ghi.busy} onChange={(option_ids) => void ghi.gui(() => call(api.PUT("/customer-accounts/current/favourites/{favourite_line_id}", { params, body: { ...d, option_ids } })))} />}
+      <div className="yt-line-foot">
+        {dong.available ? <Gia query={query} index={index} /> : <p className="yt-no-price">Không tính giá</p>}
+        <div className="yt-line-quantity" role="group" aria-label={`Số lượng ${ten}`}>
+          <Button variant="ghost" aria-label={`Giảm ${ten}`} disabled={ghi.busy || !dong.available || dong.quantity <= 1} onClick={() => void sua(dong.quantity - 1)}><Minus aria-hidden="true" /></Button>
+          <output aria-label={`Số lượng ${ten}`} aria-live="polite">{dong.quantity}</output>
+          <Button variant="ghost" aria-label={`Tăng ${ten}`} disabled={ghi.busy || !dong.available || dong.quantity >= 99} onClick={() => void sua(dong.quantity + 1)}><Plus aria-hidden="true" /></Button>
+        </div>
+      </div>
+    </div>
+    <Button className="yt-line-add" aria-label={dong.available ? `Thêm ${ten} vào giỏ` : `Tạm hết hôm nay: ${ten}`} disabled={!dong.available} onClick={() => them([dong], ten)}>
+      <ShoppingCart aria-hidden="true" />{dong.available ? "Thêm vào giỏ" : "Tạm hết hôm nay"}
+    </Button>
     <div className="yt-card-feedback">{ghi.busy && <p role="status">Đang lưu…</p>}{ghi.loi && <p role="alert">{ghi.loi}</p>}{ghi.bao && <p role="status">{ghi.bao}</p>}</div>
-    </div>
   </article>;
 }
 

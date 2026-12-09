@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Heart, Plus, ShoppingCart, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
+import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
@@ -32,15 +35,27 @@ export function YeuThichKhach() {
   const docLai = () => { void doc.refetch(); void menu.refetch(); };
   return <KhungKhach title="Yêu thích" vien={false}>
     <div className="yt-theme yt-page min-w-0 space-y-6">
-    <header className="space-y-2"><p className="yt-eyebrow">MÓN QUEN, LUÔN Ở ĐÂY</p>
-      <h2 className="text-xl font-semibold">Hôm nay ăn món mình thích ♥</h2><p className="yt-muted">Lưu món ngon, chọn lại thật nhanh cho bữa sau.</p>
+    <header className="yt-hero"><p className="yt-eyebrow">MÓN QUEN, LUÔN Ở ĐÂY</p>
+      <h2>Hôm nay ăn món mình thích <Heart aria-hidden="true" /></h2><p className="yt-muted">Lưu món ngon, chọn lại thật nhanh cho bữa sau.</p>
     </header>
-    {canDangNhap ? <section className="space-y-3"><p>Đăng nhập để xem và lưu món yêu thích của bạn.</p><Link className="underline" href="/khach/dang-nhap">Đăng nhập</Link></section> : <>
-      {(doc.isPending || menu.isPending) && <p role="status">Đang tải món yêu thích…</p>}
-      {loiDoc && <LoiDocKhach error={loiDoc} docLai={docLai} readAt={doc.dataUpdatedAt} />}
-      {loiMenu && <LoiDocKhach error={loiMenu} docLai={docLai} readAt={menu.dataUpdatedAt} />}
+    {canDangNhap ? <section className="yt-create yt-guest">
+      <Heart aria-hidden="true" />
+      <h2>Đăng nhập để giữ món yêu thích</h2>
+      <p className="yt-muted">Đăng nhập để xem và lưu món yêu thích của bạn.</p>
+      <Button asChild className="yt-create-button"><Link href="/khach/dang-nhap">Đăng nhập</Link></Button>
+    </section> : <>
+      <KhoiTrangThaiDoc dangTaiLanDau={doc.isPending || menu.isPending}
+        chuTai={<span className="sr-only">Đang tải món yêu thích…</span>}
+        khungXuong={<div aria-hidden="true" className="yt-loading-cards">{Array.from({ length: 4 }, (_, i) =>
+          <div key={i} className="yt-favourite-card">
+            <div className="yt-photo yt-skeleton" />
+            <div className="yt-body"><div className="yt-skeleton yt-skeleton-title" /><div className="yt-skeleton yt-skeleton-text" /><div className="yt-skeleton yt-skeleton-quantity" /></div>
+            <div className="yt-skeleton yt-skeleton-action" />
+          </div>)}</div>}
+        dangCapNhat={!!doc.data && !!menu.data && (doc.isFetching || menu.isFetching)} chuCapNhat="Đang cập nhật…" />
+      {loiDoc && <div className="yt-read-error"><TriangleAlert aria-hidden="true" /><LoiDocKhach error={loiDoc} docLai={docLai} readAt={doc.dataUpdatedAt} /></div>}
+      {loiMenu && <div className="yt-read-error"><TriangleAlert aria-hidden="true" /><LoiDocKhach error={loiMenu} docLai={docLai} readAt={menu.dataUpdatedAt} /></div>}
       {(doc.data && menu.data) && <>
-        {(doc.isFetching || menu.isFetching) && <p role="status">Đang cập nhật…</p>}
         <NoiDung data={doc.data} menu={menu.data} readAt={doc.dataUpdatedAt} menuReadAt={menu.dataUpdatedAt} moiDangNhap={() => setMatPhien(true)} />
       </>}
     </>}
@@ -62,26 +77,28 @@ function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
   const theBo = (bo: components["schemas"]["FavouriteSet"]) => <TheBo key={bo.favourite_set_id} bo={bo} menu={menu}
     query={queries[data.sets.indexOf(bo) + 1]} moiDangNhap={moiDangNhap} them={them} sua={() => setHop({ kind: "rieng", bo })} />;
   return <>
-    <section className="yt-create space-y-3">
+    <section className="yt-create">
       <p className="yt-eyebrow">THEO KHẨU VỊ CỦA BẠN</p><h2 className="text-lg font-semibold">Một bộ món, đúng ý mình</h2>
-      <p className="yt-muted">Tự chọn món quen, đặt tên riêng và lưu lại cho lần sau.</p><Button className="min-h-11 w-full" onClick={() => setHop({ kind: "rieng" })}>Tạo món yêu thích</Button>
+      <p className="yt-muted">Tự chọn món quen, đặt tên riêng và lưu lại cho lần sau.</p><Button className="yt-create-button" onClick={() => setHop({ kind: "rieng" })}><Plus aria-hidden="true" />Tạo món yêu thích</Button>
     </section>
     <section aria-label="Bộ món của bạn" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold">Bộ món của bạn</h2><span className="yt-muted">{boRieng.length} bộ</span></div>
       {boRieng.length ? boRieng.map(theBo) : <p className="yt-empty">Chưa có bộ món riêng. Tạo bộ món đầu tiên để lần sau chọn món nhanh hơn.</p>}
     </section>
-    <div className="flex flex-wrap items-center justify-between gap-2"><span className="yt-muted">{data.lines.length} món yêu thích</span><Button variant="outline" onClick={() => setMoBo(true)}>Bộ đã lưu ({boLuu.length})</Button></div>
-    <nav aria-label="Lọc món yêu thích" className="yt-tabs flex flex-wrap gap-2">{([["all", "Tất cả", data.lines.length], ["mon", "Món lẻ", soMonLe], ["combo", "Combo", soCombo]] as const).map(([value, label, count]) =>
-      <Button key={value} variant={tab === value ? "secondary" : "outline"} className="min-w-0 flex-1 whitespace-nowrap" aria-pressed={tab === value} onClick={() => setTab(value)}>{label} ({count})</Button>)}</nav>
+    <div className="yt-favourite-heading"><h2>{data.lines.length} món yêu thích</h2><Button variant="outline" onClick={() => setMoBo(true)}>Bộ đã lưu ({boLuu.length})</Button></div>
+    <BoChonLocCham nhan="Lọc món yêu thích" className="yt-tabs" dangChon={tab} chon={setTab}
+      cacMuc={[{ ma: "all", ten: `Tất cả (${data.lines.length})` }, { ma: "mon", ten: `Món lẻ (${soMonLe})` }, { ma: "combo", ten: `Combo (${soCombo})` }]} />
     <section aria-label="Món yêu thích" className="space-y-3">
       {data.lines.filter((d) => tab === "all" || (tab === "mon" ? d.menu_combo_id === null : d.menu_combo_id !== null)).map((d) =>
         <TheDong key={d.favourite_line_id} dong={d} query={queries[0]} index={conBan.indexOf(d)} menu={menu} moiDangNhap={moiDangNhap} them={them} />)}
-      {!data.lines.length && <p>Bạn chưa lưu món yêu thích. <Link className="underline" href="/dat-mon">Xem thực đơn</Link></p>}
+      {!data.lines.length && <div className="yt-empty yt-empty-favourites"><Heart aria-hidden="true" /><p>Bạn chưa lưu món yêu thích.</p>
+        <Button asChild variant="outline"><Link href="/dat-mon">Xem thực đơn</Link></Button>
+      </div>}
     </section>
-    <footer className="yt-footer space-y-3">
-      <div className="flex flex-wrap justify-between gap-2"><span>{conBan.reduce((n, d) => n + d.quantity, 0)} phần đã chọn</span>{conBan.length > 0 ? <Gia query={queries[0]} /> : <span>Chưa có món còn bán</span>}</div>
-      <Button className="min-h-12 w-full" disabled={!conBan.length} onClick={() => them(conBan, "các món yêu thích")}>Thêm tất cả vào giỏ</Button>
-      <div className="flex flex-wrap items-center justify-between gap-2"><span className="yt-muted">Giữ lại lựa chọn cho lần sau</span><Button variant="outline" disabled={!conBan.length} onClick={() => setHop({ kind: "da_luu", lines: data.lines })}>Lưu thành bộ</Button></div>
+    <footer className="yt-footer">
+      <div className="yt-total-row"><span className="yt-muted">{conBan.reduce((n, d) => n + d.quantity, 0)} phần đã chọn</span>{conBan.length > 0 ? <Gia query={queries[0]} /> : <span>Chưa có món còn bán</span>}</div>
+      <Button className="yt-add-all" disabled={!conBan.length} onClick={() => them(conBan, "các món yêu thích")}><ShoppingCart aria-hidden="true" />Thêm tất cả vào giỏ</Button>
+      <div className="yt-save-row"><span className="yt-muted">Giữ lại lựa chọn cho lần sau</span><Button variant="outline" disabled={!conBan.length} onClick={() => setHop({ kind: "da_luu", lines: data.lines })}>Lưu thành bộ</Button></div>
     </footer>
     {bao && <p role="status">{bao} <Link className="underline" href="/dat-mon">Xem giỏ hàng</Link></p>}
     {hop && <HopSuaBo hop={hop} menu={menu} yeuThich={data.lines} moiDangNhap={moiDangNhap} dong={() => setHop(null)} />}

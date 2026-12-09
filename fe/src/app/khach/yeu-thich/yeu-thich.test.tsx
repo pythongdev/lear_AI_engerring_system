@@ -10,8 +10,8 @@
 //     (check-fe-rules cong-tien). Bảng giá trong GET /menu và price_vnd của combo không bao giờ hiện ra.
 //   - Số tiền hiện thành một nút chữ riêng, đúng `tien()` của `dong-mon-da-ghi` (ví dụ "81.001đ"), không dính chữ khác.
 //   - Mỗi dòng là một <article aria-label="{tên món hoặc combo}">; dòng có món không còn trên thực đơn mang tên
-//     "Món không còn trên thực đơn". Dòng available=false hiện "Hết bán", không giá, không nút "Thêm vào giỏ".
-//   - Nút: "Bỏ yêu thích {tên}", "Tăng {tên}", "Thêm vào giỏ" (trong thẻ dòng và thẻ bộ), "Thêm tất cả vào giỏ", "Lưu thành bộ"
+//     "Món không còn trên thực đơn". YEUTHICH-04: dòng available=false hiện "Tạm hết", "Không tính giá" và nút "Tạm hết hôm nay" bị khoá.
+//   - Nút: "Bỏ {tên} khỏi yêu thích", "Tăng {tên}", "Thêm vào giỏ" (trong thẻ dòng và thẻ bộ), "Thêm tất cả vào giỏ", "Lưu thành bộ"
 //     → hộp có ô "Tên bộ" và nút "Lưu bộ", nút mở "Bộ đã lưu". Bộ `rieng` nằm trong vùng "Bộ món của bạn"; bộ `da_luu` chỉ hiện
 //     sau khi mở "Bộ đã lưu". Mỗi bộ là <article aria-label="{tên bộ}">.
 //   - Thêm vào giỏ = chép dòng vào giỏ nháp chung `useNhapKhach` khoá "web" (dòng combo: mỗi suất một phần tử, như
@@ -104,6 +104,42 @@ const sxSuat = (lines: unknown) => (lines as Record<string, unknown>[]).map((d) 
   ? { ...d, portions: (d.portions as Suat[]).map((p) => `${p.menu_item_id}:${[...p.option_ids].sort((a, b) => a - b).join(",")}`).sort() } : d);
 
 describe("YT-05 trang Yêu thích — đọc và giá", () => {
+  it("YEUTHICH-04: bộ lọc có số dòng và trạng thái chọn, không đổi tổng hay gọi ghi", async () => {
+    const { calls } = mo();
+    await screen.findByText("99.991đ");
+    const loc = screen.getByRole("group", { name: "Lọc món yêu thích" });
+    expect(within(loc).getByRole("button", { name: "Tất cả (3)", pressed: true })).toBeTruthy();
+    const mon = within(loc).getByRole("button", { name: "Món lẻ (2)", pressed: false });
+    fireEvent.click(mon);
+    expect(mon.getAttribute("aria-pressed")).toBe("true");
+    const list = screen.getByRole("region", { name: "Món yêu thích" });
+    expect(within(list).getAllByRole("article")).toHaveLength(2);
+    expect(within(list).getByText("Tạm hết")).toBeTruthy();
+    fireEvent.click(within(loc).getByRole("button", { name: "Combo (1)" }));
+    expect(within(list).getAllByRole("article")).toHaveLength(1);
+    expect(within(list).getByRole("article", { name: "Suất giò" })).toBeTruthy();
+    expect(screen.getByText("99.991đ")).toBeTruthy();
+    expect(calls.filter((g) => g.method !== "GET" && g.path !== "/price-quotes")).toHaveLength(0);
+  });
+  it("YEUTHICH-04: Thành phần của thẻ combo gập/mở, thêm giỏ vẫn chép đúng dòng", async () => {
+    const { calls } = mo();
+    const combo = await the("Suất giò");
+    const nut = within(combo).getByRole("button", { name: "Thành phần" });
+    expect(nut.getAttribute("aria-expanded")).toBe("false");
+    expect(within(combo).queryByRole("list")).toBeNull();
+    fireEvent.click(nut);
+    expect(nut.getAttribute("aria-expanded")).toBe("true");
+    expect(within(combo).getByRole("list").id || within(combo).getByRole("list").closest("[id]")?.id).toBe(nut.getAttribute("aria-controls"));
+    expect(within(combo).getByText("×2 Bánh cuốn · Thịt · Thường")).toBeTruthy();
+    fireEvent.click(nut);
+    expect(nut.getAttribute("aria-expanded")).toBe("false");
+    expect(within(combo).queryByRole("list")).toBeNull();
+    fireEvent.click(within(combo).getByRole("button", { name: "Thêm Suất giò vào giỏ" }));
+    expect(sxSuat(useNhapKhach.getState().gio.web)).toEqual(sxSuat([
+      { menu_combo_id: 5, quantity: 1, portions: [{ menu_item_id: 1, option_ids: [11, 21] }, { menu_item_id: 1, option_ids: [11, 21] }, { menu_item_id: 2, option_ids: [] }] },
+    ]));
+    expect(calls.filter((g) => g.method !== "GET" && g.path !== "/price-quotes")).toHaveLength(0);
+  });
   it("giá dòng và tổng là đúng số price-quotes trả, không lấy từ menu hay dữ liệu yêu thích", async () => {
     const { calls } = mo();
     const banh = await the("Bánh cuốn");
@@ -116,11 +152,18 @@ describe("YT-05 trang Yêu thích — đọc và giá", () => {
     expect(gui).toContainEqual(guiTim);
     for (const tu of ["favourite_line_id", "available", "null", "price", "vnd"]) expect(JSON.stringify(gui)).not.toContain(tu);
   });
-  it("món hết bán: nhãn Hết bán, không giá, không nút thêm, không gửi đi tính giá", async () => {
+  it("món hết bán: nhãn Tạm hết, không tính giá, nút thêm bị khoá, không gửi đi tính giá", async () => {
     const { calls } = mo();
     const het = await the("Món không còn trên thực đơn");
-    expect(within(het).getByText("Hết bán")).toBeTruthy();
-    expect(within(het).queryByRole("button", { name: "Thêm vào giỏ" })).toBeNull();
+    expect(within(het).getByText("Tạm hết")).toBeTruthy();
+    expect(within(het).getByText("Không tính giá")).toBeTruthy();
+    const nutThem = within(het).getByRole("button", { name: "Tạm hết hôm nay: Món không còn trên thực đơn" });
+    expect(nutThem.textContent).toBe("Tạm hết hôm nay");
+    expect(nutThem.hasAttribute("disabled")).toBe(true);
+    fireEvent.click(nutThem);
+    expect(useNhapKhach.getState().gio.web ?? []).toHaveLength(0);
+    expect(within(het).getByRole("button", { name: "Tăng Món không còn trên thực đơn" }).hasAttribute("disabled")).toBe(true);
+    expect(within(het).getByRole("button", { name: "Giảm Món không còn trên thực đơn" }).hasAttribute("disabled")).toBe(true);
     expect(within(het).queryByText(/\d+\.\d{3}đ/)).toBeNull();
     await screen.findByText("99.991đ");
     expect(JSON.stringify(tinhGia(calls).map((g) => g.body))).not.toContain("\"menu_item_id\":9");
@@ -182,7 +225,7 @@ describe("YT-05 trang Yêu thích — ghi", () => {
     const anh = within(banh).getByRole("img", { name: "Bánh cuốn" });
     expect(anh.getAttribute("src")).toContain("/api/menu-items/1/image");
     expect(within(await the("Suất giò")).getByRole("img", { name: "Suất giò" })).toBeTruthy();
-    expect(within(banh).getByRole("button", { name: "Thêm Bánh cuốn vào giỏ" }).textContent).toBe("＋ Giỏ");
+    expect(within(banh).getByRole("button", { name: "Thêm Bánh cuốn vào giỏ" }).textContent).toBe("Thêm vào giỏ");
     fireEvent.click(within(banh).getByRole("button", { name: "Thịt · Nhiều" }));
     expect(within(banh).getByRole("group", { name: "Lượng nhân:" })).toBeTruthy();
     fireEvent.click(within(banh).getByRole("radio", { name: "Chay" }));
@@ -201,13 +244,19 @@ describe("YT-05 trang Yêu thích — ghi", () => {
     let boDi = false;
     const { calls } = mo((g) => { boDi = true; return g.path.endsWith("/101/removal") ? { status: 200, body: { status: "ok" } } : { status: 599 }; },
       () => ({ status: 200, body: boDi ? { ...yeuThich, lines: yeuThich.lines.slice(1) } : yeuThich }));
-    fireEvent.click(within(await the("Bánh cuốn")).getByRole("button", { name: "Bỏ yêu thích Bánh cuốn" }));
+    const nutTim = within(await the("Bánh cuốn")).getByRole("button", { name: "Bỏ Bánh cuốn khỏi yêu thích" });
+    expect(nutTim.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    fireEvent.click(nutTim);
     await waitFor(() => expect(screen.queryByRole("article", { name: "Bánh cuốn" })).toBeNull());
+    const loc = screen.getByRole("group", { name: "Lọc món yêu thích" });
+    expect(within(loc).getByRole("button", { name: "Tất cả (2)" })).toBeTruthy();
+    expect(within(loc).getByRole("button", { name: "Món lẻ (1)" })).toBeTruthy();
+    expect(within(loc).getByRole("button", { name: "Combo (1)" })).toBeTruthy();
     expect(calls.filter((g) => g.method === "POST" && g.path !== "/price-quotes").map((g) => g.path)).toEqual(["/customer-accounts/current/favourites/101/removal"]);
   });
   it("mất phản hồi khi ghi: báo chưa rõ, không gửi lại ngầm", async () => {
     const { calls } = mo(() => "mat-mang");
-    fireEvent.click(within(await the("Bánh cuốn")).getByRole("button", { name: "Bỏ yêu thích Bánh cuốn" }));
+    fireEvent.click(within(await the("Bánh cuốn")).getByRole("button", { name: "Bỏ Bánh cuốn khỏi yêu thích" }));
     expect((await screen.findByRole("alert")).textContent).toContain("chưa rõ");
     await new Promise((r) => setTimeout(r, 50));
     expect(calls.filter((g) => g.path.endsWith("/removal"))).toHaveLength(1);
@@ -219,6 +268,9 @@ describe("YT-05 trang Yêu thích — phiên và lỗi đọc", () => {
     const { calls } = mo(undefined, () => ({ status: 401, body: { code: "unauthenticated" } }));
     const link = await screen.findByRole("link", { name: /Đăng nhập/ });
     expect(link.getAttribute("href")).toBe("/khach/dang-nhap");
+    expect(link.getAttribute("data-slot")).toBe("button");
+    expect(link.closest("section")?.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    expect(screen.getByText("Đăng nhập để xem và lưu món yêu thích của bạn.")).toBeTruthy();
     await new Promise((r) => setTimeout(r, 50));
     expect(replace).not.toHaveBeenCalled();
     expect(tinhGia(calls)).toHaveLength(0);

@@ -30,13 +30,13 @@ const data = { lines: [dong(1), combo], sets: [{ favourite_set_id: 7, kind: "rie
 type Goi = { method: string; path: string; body: Record<string, unknown> };
 type Dap = { status: number; body: unknown };
 const ok = (body: unknown = { status: "ok" }): Dap => ({ status: 200, body });
-function mo(options: { doc?: () => Dap; ghi?: (g: Goi) => Dap | Promise<Dap>; quote?: () => Dap } = {}) {
+function mo(options: { doc?: () => Dap | Promise<Dap>; ghi?: (g: Goi) => Dap | Promise<Dap>; quote?: () => Dap } = {}) {
   const calls: Goi[] = [];
   const fetch = vi.fn(async (req: Request) => {
     const raw = await req.text();
     const g = { method: req.method, path: new URL(req.url).pathname.replace(/^\/api/, ""), body: raw ? JSON.parse(raw) : undefined };
     calls.push(g);
-    const r = g.path === "/menu" ? ok(menu) : g.method === "GET" ? (options.doc?.() ?? ok(data)) : g.path === "/price-quotes"
+    const r = g.path === "/menu" ? ok(menu) : g.method === "GET" ? await (options.doc?.() ?? ok(data)) : g.path === "/price-quotes"
       ? options.quote?.() ?? ok({ total_vnd: 98765, lines: g.body.lines.map(() => ({ line_total_vnd: 12345 })) })
       : await (options.ghi?.(g) ?? ok());
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
@@ -164,11 +164,34 @@ describe("YT-05 bộ món riêng", () => {
 });
 
 describe("YT-05 lọc, giá và phiên", () => {
+  it("YEUTHICH-07: lần đọc đầu giữ khung xương, thông báo tải và chỉ bày thẻ khi đọc xong", async () => {
+    let tra!: (r: Dap) => void;
+    const cho = new Promise<Dap>((resolve) => { tra = resolve; });
+    mo({ doc: () => cho });
+    const tai = screen.getByText("Đang tải món yêu thích…").closest('[role="status"]');
+    expect(tai).toBeTruthy();
+    expect(tai?.querySelector('[aria-hidden="true"]')).toBeTruthy();
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tạo món yêu thích" })).toBeNull();
+    tra(ok(data));
+    expect(await screen.findByRole("article", { name: "Bánh cuốn" })).toBeTruthy();
+    expect(screen.queryByText("Đang tải món yêu thích…")).toBeNull();
+  });
+  it("YEUTHICH-07: danh sách rỗng giữ câu mời và liên kết Xem thực đơn", async () => {
+    const r = mo({ doc: () => ok({ lines: [], sets: [] }) });
+    const loiMoi = await screen.findByText("Bạn chưa lưu món yêu thích.");
+    expect(loiMoi.parentElement?.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Xem thực đơn" });
+    expect(link.getAttribute("href")).toBe("/dat-mon");
+    expect(link.getAttribute("data-slot")).toBe("button");
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(r.calls.filter((g) => g.path === "/price-quotes")).toHaveLength(0);
+  });
   it("ba tab đếm dòng tim; thẻ bộ và chân trang đếm phần, không hiện nút đọc lại thường trực", async () => {
     mo({ doc: () => ok({ ...data, lines: [...data.lines, dong(9, 4, false)] }) });
     await screen.findAllByRole("article", { name: "Bánh cuốn" });
-    const tabs = screen.getByRole("navigation", { name: "Lọc món yêu thích" });
-    expect(within(tabs).getByRole("button", { name: "Tất cả (3)" })).toBeTruthy();
+    const tabs = screen.getByRole("group", { name: "Lọc món yêu thích" });
+    expect(within(tabs).getByRole("button", { name: "Tất cả (3)", pressed: true })).toBeTruthy();
     expect(within(tabs).getByRole("button", { name: "Món lẻ (2)" })).toBeTruthy();
     expect(within(tabs).getByRole("button", { name: "Combo (1)" })).toBeTruthy();
     expect(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByText("2 phần")).toBeTruthy();
@@ -202,17 +225,24 @@ describe("YT-05 lọc, giá và phiên", () => {
 
   it("đọc lại lỗi giữ bản cũ kèm mốc và nút Đọc lại", async () => {
     let loi = false;
-    mo({ doc: () => loi ? { status: 503, body: { code: "internal" } } : ok(data) });
+    const r = mo({ doc: () => loi ? { status: 503, body: { code: "internal" } } : ok(data) });
     await screen.findByRole("article", { name: "Bánh cuốn" }); loi = true;
     fireEvent.click(within(screen.getByRole("article", { name: "Bánh cuốn" })).getByRole("button", { name: "Tăng Bánh cuốn" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Đang hiện bản đọc lúc");
+    const canhBao = await screen.findByRole("alert");
+    expect(canhBao.textContent).toContain("Đang hiện bản đọc lúc");
+    expect(canhBao.parentElement?.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
     expect(screen.getByRole("button", { name: "Đọc lại" })).toBeTruthy();
+    expect(screen.getByRole("article", { name: "Bánh cuốn" })).toBeTruthy();
+    loi = false;
+    fireEvent.click(screen.getByRole("button", { name: "Đọc lại" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(r.doc()).toHaveLength(3);
     expect(screen.getByRole("article", { name: "Bánh cuốn" })).toBeTruthy();
   });
 
   it("401 khi ghi mời đăng nhập, bỏ các thẻ, không lưu trình duyệt", async () => {
     const r = mo({ ghi: () => ({ status: 401, body: { code: "unauthenticated" } }) });
-    fireEvent.click(within(await screen.findByRole("article", { name: "Bánh cuốn" })).getByRole("button", { name: "Bỏ yêu thích Bánh cuốn" }));
+    fireEvent.click(within(await screen.findByRole("article", { name: "Bánh cuốn" })).getByRole("button", { name: "Bỏ Bánh cuốn khỏi yêu thích" }));
     expect((await screen.findByRole("link", { name: "Đăng nhập" })).getAttribute("href")).toBe("/khach/dang-nhap");
     expect(screen.queryByRole("article")).toBeNull();
     expect(r.ghi()).toHaveLength(1);

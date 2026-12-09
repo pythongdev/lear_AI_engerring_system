@@ -59,7 +59,7 @@ màu viết thẳng, có nhánh tối nền `#000000` riêng — đúng bẫy *C
 
 **Scope.** `fe/src/components/khach/yeu-thich/yeu-thich.css`, `fe/src/components/khach/yeu-thich/*.tsx` (chỉ tên lớp),
 `fe/src/app/khach/yeu-thich/`. **Đứng trên:** `docs/decisions.md` ADR-102 điểm 5, ADR-152; `01-khung-fe.md` §6.
-**Nhận việc:**
+**Nhận việc:** xem YEUTHICH-04 (cùng commit).
 
 <a id="yeuthich-02"></a>
 ## YEUTHICH-02 — Màu nhấn cam chưa đủ tương phản cho chữ trắng
@@ -85,7 +85,7 @@ chữ trắng ≈ 2.6:1, lời chọn chỉ nói chế độ sáng.
 - A3 — Không đổi chữ, không đổi hành vi mở màn dựng đĩa; test hiện có xanh.
 
 **Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/yeu-thich.css`,
-`fe/src/app/khach/yeu-thich/`. **Đứng trên:** bản thiết kế khối `LoiMoYeuThich`, `TaoMonYeuThich`. **Nhận việc:**
+`fe/src/app/khach/yeu-thich/`. **Đứng trên:** bản thiết kế khối `LoiMoYeuThich`, `TaoMonYeuThich`. **Nhận việc:** xem YEUTHICH-04 (cùng commit).
 
 <a id="yeuthich-04"></a>
 ## YEUTHICH-04 — Thẻ món yêu thích, nút lọc, khối tổng
@@ -101,7 +101,11 @@ chữ trắng ≈ 2.6:1, lời chọn chỉ nói chế độ sáng.
 - A5 — Đường gọi, khoá query, cách thêm giỏ không đổi; test ghi và đọc lại hiện có xanh.
 
 **Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/the.tsx`,
-`fe/src/components/khach/yeu-thich/yeu-thich.css`, `fe/src/app/khach/yeu-thich/`. **Nhận việc:**
+`fe/src/components/khach/yeu-thich/yeu-thich.css`, `fe/src/app/khach/yeu-thich/`. **Nhận việc:** Codex lượt A 2026-12-09 (worktree `../lean_wt/YEUTHICH`, nhánh `codex/YEUTHICH`, nền `410aeef`; phiếu, báo cáo,
+diff gộp ở `../lean_wt/_claude_logs/YEUTHICH/`) · duyệt: Claude 2026-12-09, đọc diff thật, đưa về cây chính, chạy
+`./scripts/gate.sh`. **Bốn bước 01 · 03 · 04 · 07 đi chung một commit** (subject `YEUTHICH-04`): bản vá tách từng bước
+Codex ghi ở `/private/tmp` bị dọn khi phiên mở lại, chỉ còn diff gộp — lệch luật *một task một commit*, ghi để biết.
+Ảnh 390 px sáng/tối (A2 của 01, A3 của 04) dồn sang YEUTHICH-10.
 
 <a id="yeuthich-05"></a>
 ## YEUTHICH-05 — Nút chuyển dạng xem Thẻ · Danh sách · Gọn
@@ -150,7 +154,7 @@ dữ liệu và cách bày mỗi dạng do màn cấp) **trước** khi Codex l�
 - A4 — Rỗng: icon tim, câu hiện có, nút *Xem thực đơn*. Test trạng thái hiện có xanh.
 
 **Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/yeu-thich.css`,
-`fe/src/app/khach/yeu-thich/`. **Nhận việc:**
+`fe/src/app/khach/yeu-thich/`. **Nhận việc:** xem YEUTHICH-04 (cùng commit).
 
 <a id="yeuthich-08"></a>
 ## YEUTHICH-08 — Màn dựng bộ món: thanh tiến trình, phiếu bếp gập ở đáy
