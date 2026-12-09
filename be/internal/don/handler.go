@@ -28,6 +28,17 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.POST("/qr-codes/:code/orders", h.taoQR)
 	r.POST("/orders/:sales_order_id/approval", h.duyet)
 	r.POST("/orders/:sales_order_id/rejection", h.tuChoi)
+	r.GET("/order-intake/status", h.trangThaiNhan)
+}
+
+// trangThaiNhan: đường đọc công khai của ADR-153 điểm 2, không cần phiên.
+func (h handler) trangThaiNhan(c *gin.Context) {
+	out, err := h.svc.TrangThaiNhanDon(c.Request.Context())
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, http.StatusOK, out)
 }
 
 type handler struct{ svc *Service }

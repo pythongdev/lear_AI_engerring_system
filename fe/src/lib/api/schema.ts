@@ -1494,6 +1494,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/order-intake/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Quán có đang nhận lượt gọi QR lúc này không
+         * @description Gọi chính phép xét của cửa tạo lượt gọi với kênh qr_table, trong một giao dịch, theo đồng hồ server: cùng mốc thì cùng kết quả với lần gửi QR. Thứ tự lý do: tạm dừng, ngoài giờ bán, quán mù. Không ghi, không cần phiên.
+         */
+        get: operations["getIntakeStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/order-intake/pause": {
         parameters: {
             query?: never;
@@ -4758,6 +4778,12 @@ export interface components {
                 /** Format: int64 */
                 unserved_jobs: number;
             }[];
+        };
+        IntakeStatus: {
+            accepting_orders: boolean;
+            /** @description null khi đang nhận; nếu không là đúng mã từ chối mà lần gửi QR cùng mốc sẽ nhận. */
+            reason: ("order_intake_paused" | "outside_selling_hours" | "shop_not_seeing_orders") | null;
+            read_at: components["schemas"]["Instant"];
         };
         IntakeSpell: {
             /** Format: int64 */
@@ -8603,6 +8629,35 @@ export interface operations {
             };
         };
     };
+    getIntakeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trạng thái nhận đơn tại mốc đọc. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeStatus"];
+                };
+            };
+            /** @description Lỗi nội bộ. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     pauseIntake: {
         parameters: {
             query?: never;
@@ -12195,6 +12250,7 @@ export const counterQueueOrdersChannel_codeValues: ReadonlyArray<FlattenedDeepRe
 export const counterQueueActive_ordersChannel_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CounterQueue"]["active_orders"]["channel_code"]> = ["delivery", "pickup", "phone_preorder"];
 export const counterQueueActive_ordersHandover_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CounterQueue"]["active_orders"]["handover_code"]> = ["door_delivery", "shop_pickup"];
 export const counterQueueActive_ordersStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CounterQueue"]["active_orders"]["status"]> = ["confirmed", "in_progress", "delivering"];
+export const intakeStatusReasonOneOf0Values: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["IntakeStatus"]["reason"]> = ["order_intake_paused", "outside_selling_hours", "shop_not_seeing_orders"];
 export const onlineOrderRequestChannel_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OnlineOrderRequest"]["channel_code"]> = ["delivery", "pickup"];
 export const phoneOrderRequestHandover_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PhoneOrderRequest"]["handover_code"]> = ["door_delivery", "shop_pickup"];
 export const takeawayOrderChannel_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TakeawayOrder"]["channel_code"]> = ["delivery", "pickup", "phone_preorder"];

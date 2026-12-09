@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.93.0
+  version: 0.94.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -2879,6 +2879,30 @@ paths:
                 $ref: '#/components/schemas/CounterQueue'
         default:
           description: Lời từ chối theo ErrorCode.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  # QR-03, ADR-153 điểm 2 — đường đọc công khai cho huy hiệu Đang mở của trang QR.
+  /order-intake/status:
+    get:
+      operationId: getIntakeStatus
+      tags:
+        - nhandon
+      security: []
+      summary: Quán có đang nhận lượt gọi QR lúc này không
+      description: >-
+        Gọi chính phép xét của cửa tạo lượt gọi với kênh qr_table, trong một giao dịch, theo đồng hồ server: cùng mốc thì
+        cùng kết quả với lần gửi QR. Thứ tự lý do: tạm dừng, ngoài giờ bán, quán mù. Không ghi, không cần phiên.
+      responses:
+        '200':
+          description: Trạng thái nhận đơn tại mốc đọc.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntakeStatus'
+        default:
+          description: Lỗi nội bộ.
           content:
             application/json:
               schema:
@@ -9293,6 +9317,21 @@ components:
                 type: integer
                 format: int64
                 minimum: 0
+    IntakeStatus:
+      type: object
+      additionalProperties: false
+      required: [accepting_orders, reason, read_at]
+      properties:
+        accepting_orders:
+          type: boolean
+        reason:
+          description: null khi đang nhận; nếu không là đúng mã từ chối mà lần gửi QR cùng mốc sẽ nhận.
+          oneOf:
+            - type: string
+              enum: [order_intake_paused, outside_selling_hours, shop_not_seeing_orders]
+            - type: 'null'
+        read_at:
+          $ref: '#/components/schemas/Instant'
     IntakeSpell:
       type: object
       required: [id, started_at, started_by_person_id, ended_at, ended_by_person_id]

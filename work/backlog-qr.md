@@ -121,6 +121,13 @@ test cũ của `tongquan` PASS; `check-api-contract`, `check-sqlcgen` PASS; `tsc
 **Làm** cửa đọc không cần đăng nhập trả *đang nhận đơn* hay không và lý do (ngoài giờ · tạm dừng) theo đồng hồ server.
 **Acceptance** test ba ca: trong giờ, ngoài giờ, đang tạm dừng; gate xanh.
 **Nhận việc**
+Claude viết test trước 2026-12-09: `be/internal/don/trang_thai_nhan_don_test.go` (bốn ca mở · ngoài giờ · tạm dừng · quán
+mù, mỗi ca đối chiếu lần gửi QR cùng mốc; đọc không ghi). Làm sau QR-02 vì chung `openapi.yaml`; phiếu
+`../lean_wt/_claude_logs/QR/QR-03-phieu.md`.
+**Claude tự làm** cùng ngày (Codex hết hạn mức), chưa có người duyệt độc lập: `GET /order-intake/status` ở gói `don`
+(`trang_thai_nhan_don.go`) gọi chính `xetNhanDon(…, "qr_table")` trong `InTx`, đổi lỗi thành `reason`; hợp đồng 0.93.0 →
+0.94.0 (`IntakeStatus`), `schema.ts` sinh lại, một câu ở `02-vai-va-quyen.md`. **Bằng chứng:** `be-check` 35/35 —
+`TestI008_TrangThaiNhanDonCungPhepXetVoiGuiQR`, `TestI008_TrangThaiNhanDonKhongGhi` PASS; Gate 1f · 1g · 1h, `tsc` sạch. **Xong.**
 
 <a id="qr-04"></a>
 ### QR-04 — Khung trang: đầu trang, dải ba bước, ô tìm và danh mục dính

@@ -273,6 +273,10 @@ Hai cửa đọc `GET /customer-sessions/current` và `GET /customer-accounts/cu
 |---|---|---|
 | `POST /online-orders/lookup` | `cong_khai` | ADR-151; 2026-12-05, theo phiếu Claude, T-403; chỉ đọc đơn delivery · pickup theo mã gửi, không đọc cookie hay phiên, không ghi hay tạo vết |
 
+Đường đọc `GET /order-intake/status` là **công khai**, không vào ma trận cửa × lớp: không đọc cookie hay phiên, không
+ghi, chỉ gọi phép xét nhận đơn của cửa `don/tao_luot_goi` với kênh `qr_table` để trang QR biết quán đang nhận lượt gọi
+hay không (ADR-153 điểm 2 · 4; 2026-12-09, Claude, QR-03).
+
 CHAT-31 (2026-11-04, phiếu Claude): `GET /leave-notices/mine` thuộc lớp `nguoi_quan`,
 chỉ người của phiên, kể cả đã huỷ; không nhận định danh người từ tham số.
 `GET /leave-notices` thuộc lớp `chu_quan`, đọc mọi báo nghỉ trong khoảng ngày, kể cả đã huỷ.
