@@ -760,3 +760,35 @@ repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; cá
   rồi sinh lại type vào thư mục tạm và so với file sinh đã commit. Giới hạn của từng phép: header của hai script.
 - **Nguồn:** phiên chọn 2026-10-13 (Claude Code, `P4-02`) trên lựa chọn của **ADR-100** · **ADR-102** — bản ghim,
   tắt hai cờ cache của Next, nén, font hệ thống; số bản tra từ npm cùng ngày.
+
+---
+
+## 11. Chỉ mục trong database — `QC-19`
+
+### QC-19 — Mỗi khoá ngoại có chỉ mục đứng đầu bằng một cột của nó, hoặc có một dòng miễn kèm lý do
+
+- **Quy ước:** PostgreSQL **không** tự tạo chỉ mục cho cột khoá ngoại. Mỗi khoá ngoại của schema `shop` hoặc có một
+  chỉ mục (kể cả chỉ mục duy nhất, chỉ mục từng phần) mà cột **đầu tiên** là một cột của khoá, hoặc có đúng một dòng
+  `<tên ràng buộc>  # <lý do>` trong `scripts/db-check-fk-index.ignore`. Thêm khoá ngoại mới thì trong cùng migration
+  hoặc thêm chỉ mục, hoặc thêm dòng miễn; chỉ mục thêm vì một đường đọc thì đo `EXPLAIN (ANALYZE)` có và không có nó
+  trước, theo khuôn `T-340` · `T-422` (chỉ mục không đổi kế hoạch hay làm chậm thì không thêm). Dòng miễn **có hạn**:
+  khoá đã có chỉ mục, đổi tên hay đã gỡ thì dòng ấy phải xoá. Danh sách đầu (95 + 2 dòng, 2026-12-09) và bốn nhóm lý
+  do: header của file miễn.
+- **Hậu quả nếu làm khác:** không xoá cứng (`QD-50`) nên khoá ngoại thiếu chỉ mục không làm chậm lệnh xoá dòng cha;
+  cái giá còn lại là **đọc** — một câu tìm dòng con theo khoá phải quét cả bảng con, và chậm dần theo số dòng đã ghi
+  mà không gate nào thấy. Đã tốn hai lần: `T-340` (bảng vết, bốn đường đọc chính) và `T-422` (câu *việc của tôi* đo
+  4 321 ms trên ba năm dữ liệu giả, 14 ms khi có chỉ mục). Không buộc ghi lý do thì khoá ngoại thứ 164 lại lặng lẽ
+  vào nhóm thiếu.
+- **Phép kiểm:** hàm `db_check_fk_index_compare` và bước *2b* của `scripts/db-check.sh`: sau khi migration lên đỉnh,
+  đọc catalog lấy mọi khoá ngoại không có chỉ mục nào đứng đầu bằng một cột của khoá, so với file miễn; đỏ khi một
+  khoá thiếu dòng, một dòng hết khớp, một dòng không có lý do hay một dòng lặp. Ca của hàm (không cần Docker):
+  `scripts/db-check.test.sh`. Khối dưới kiểm rằng bước ấy còn được gọi:
+  ```sh
+  grep -q '^db_check_fk_index_compare() {$' scripts/db-check.sh || echo "scripts/db-check.sh thiếu hàm db_check_fk_index_compare (QC-19)"
+  grep -q 'db_check_fk_index_compare "$fk_missing" scripts/db-check-fk-index.ignore' scripts/db-check.sh || echo "scripts/db-check.sh không gọi phép kiểm QC-19"
+  [ -f scripts/db-check-fk-index.ignore ] || echo "thiếu scripts/db-check-fk-index.ignore (QC-19)"
+  grep -q 'db_check_fk_index_compare' scripts/db-check.test.sh || echo "scripts/db-check.test.sh không test hàm của QC-19"
+  ```
+- **Nguồn:** phiên chọn 2026-12-09 (Claude Code, `T-423`, **ADR-154**) — đề xuất DB-B của
+  `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`; chủ repo giao Claude chọn chỗ đặt danh sách miễn
+  (*"hãy chọn cách nào tốt nhất theo ý của bạn"*), Claude chọn file `*.ignore` theo khuôn `scripts/check-links.ignore`.

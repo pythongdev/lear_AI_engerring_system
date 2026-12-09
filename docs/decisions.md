@@ -9418,3 +9418,43 @@ chủ repo chọn lúc ấy). Câu đơn giao 07:00–09:00 đã có lời cùng
 
 **Applies to:** `QR-01` · `QR-02` · `QR-03` · `QR-10` · `QR-11` · ADR-148 · ADR-097 · I-023 · `master_plan/shop-facts.md` §1,
 §6.8 · `docs/product/4-fe/01-khung-fe.md` §2.
+
+## ADR-154 — Mỗi khoá ngoại có chỉ mục đứng đầu bằng một cột của nó hoặc một dòng miễn có lý do; danh sách miễn là file `*.ignore`, phép kiểm là một bước của `db-check`
+
+**Status:** **Đã chốt** (2026-12-09, Claude Code viết ở `T-423`, mức **L1**; chủ repo giao Claude chọn chỗ đặt danh sách miễn —
+*"hãy chọn cách nào tốt nhất theo ý của bạn"* — nên phần chọn ấy là của Claude, chưa có lời duyệt riêng).
+
+**Context:** PostgreSQL không tự tạo chỉ mục cho cột khoá ngoại. Bản rà 2026-12-09 theo checklist plugin `database-design`
+(`work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`) đếm 108 trên 163 khoá ngoại của schema `shop` không có chỉ mục
+nào đứng đầu bằng một cột của khoá. Không xoá cứng (`QD-50`) nên giá khi xoá dòng cha bằng không; giá còn lại là đọc. Hai
+lần sửa cùng loại: `T-340` (bảy chỉ mục đường đọc) và `T-422` (chín chỉ mục; câu *việc của tôi* 4 321 → 14 ms trên ba năm
+dữ liệu giả) — đủ điều kiện *"đã tốn hai lần"* của `CLAUDE.md` §3.8. Không quy ước hay gate nào buộc khoá ngoại mới tính tới
+chỉ mục.
+
+**Decision:**
+
+1. **Luật `QC-19`** (`docs/product/2-db/10-quy-uoc-code.md` §11): mỗi khoá ngoại của schema `shop` có một chỉ mục (kể cả
+   duy nhất, từng phần) mà cột đầu là một cột của khoá, hoặc có đúng một dòng `<tên ràng buộc>  # <lý do>` trong
+   `scripts/db-check-fk-index.ignore`. Thêm chỉ mục vì một đường đọc thì đo `EXPLAIN (ANALYZE)` có/không trước (khuôn T-340 ·
+   T-422); không tự động thêm chỉ mục cho mọi khoá.
+2. **Danh sách miễn là file `*.ignore`, không nằm trong file test.** Cùng khuôn `scripts/check-links.ignore` ·
+   `check-doc-status.ignore` · `check-phase-boundary.ignore`: mỗi dòng một lý do, dòng hết khớp làm đỏ cho tới khi xoá. Tách
+   dữ liệu miễn khỏi code kiểm, và người đọc repo đã quen một khuôn.
+3. **Phép kiểm là bước *2b* của `scripts/db-check.sh`**, chạy sau khi migration lên đỉnh, không phải file `db/tests/*.sql`:
+   câu SQL chạy trong container không đọc được file của repo. Phần so sánh là hàm thuần `db_check_fk_index_compare` để
+   `scripts/db-check.test.sh` test bốn hướng lệch (thiếu dòng, dòng thừa, dòng không lý do, dòng lặp) mà không cần Docker.
+4. **"Có chỉ mục" nghĩa là cột đầu của một chỉ mục nằm trong các cột của khoá** — đủ cho câu tìm dòng con theo một cột của
+   khoá nhiều cột. Chỉ mục từng phần cũng tính: nó là một lựa chọn đã đo (hai chỉ mục phiên của T-422).
+5. **Danh sách đầu** do Claude lập 2026-12-09 từ catalog sau bước 57: 97 khoá, bốn nhóm lý do ghi ở header file miễn. Hai
+   nhóm *chưa đo* chỉ dựa vào `grep` câu SQL dưới `be/internal/`, không phải số đo — xét lại trên dữ liệu thật ở `T-425`.
+
+**Rejected alternatives:**
+- *Danh sách miễn ngay trong một file `db/tests/*.sql`.* Gọn một chỗ, nhưng lệch khuôn ba gate có `*.ignore`, và trộn dữ liệu
+  miễn vào câu kiểm.
+- *Chỉ mục cho mọi khoá ngoại.* 97 chỉ mục phần lớn không câu nào đọc; mỗi lần ghi phải cập nhật thêm, và T-422 đã đo được
+  trường hợp có chỉ mục còn chậm hơn (tạm ứng, thưởng lễ tết).
+- *Một khối `sql` dưới `### QC-19` liệt kê tên miễn trong `VALUES`.* Đặt dữ liệu miễn vào tài liệu quy ước; mỗi lần thêm khoá
+  phải sửa owner tài liệu thay vì một file dữ liệu.
+
+**Applies to:** `QC-19` · `T-422` · `T-423` · `T-425` · `QD-50` · `scripts/db-check.sh` · `scripts/db-check.test.sh` ·
+`scripts/db-check-fk-index.ignore`.

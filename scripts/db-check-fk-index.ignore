@@ -1,0 +1,115 @@
+# Ngoại lệ của bước "khoá ngoại có chỉ mục" trong scripts/db-check.sh (QC-19, ADR-154, T-423).
+#
+# Một dòng: <tên ràng buộc khoá ngoại>  # <vì sao không cần chỉ mục>
+# Khoá ngoại của schema `shop` mà không chỉ mục nào đứng đầu bằng một cột của khoá phải có
+# một dòng ở đây; không có thì db-check ĐỎ. Thêm khoá ngoại mới thì hoặc thêm chỉ mục cho nó
+# trong cùng migration, hoặc thêm một dòng ở đây kèm lý do.
+#
+# Ngoại lệ ở đây CÓ HẠN: dòng nào không còn khớp — khoá đã có chỉ mục, đã đổi tên hay đã gỡ —
+# thì db-check ĐỎ cho tới khi dòng đó bị xoá. Dòng không có lý do sau dấu # cũng đỏ.
+#
+# Danh sách đầu do Claude lập 2026-12-09 (T-423) từ catalog sau migration bước 57. Lý do của
+# từng dòng thuộc một trong bốn nhóm; "grep" là grep câu SQL dưới be/internal/, không phải đo:
+#   đo T-422            — đã đo EXPLAIN có/không ở T-422: bảng lớn theo số người, quét nhanh hơn
+#   không câu lọc       — grep không thấy câu backend nào lọc hay nối theo cột này
+#   trỏ person, chưa đo — cột trỏ tới person (ai ghi, ai ẩn, người được ghi…); grep thấy câu nhắc tới, chưa đo
+#   chưa đo             — grep thấy câu nhắc tới cột, chưa đo
+# Hai nhóm "chưa đo" được xét lại trên dữ liệu bán thật ở T-425.
+
+account_decided_by_person_fkey                       # trỏ person, chưa đo — account.decided_by_person_id
+account_password_account_fkey                        # chưa đo — account_password.account_id → account
+account_password_set_by_person_fkey                  # không câu lọc — account_password.set_by_person_id
+assigned_task_guide_hidden_by_person_fkey            # trỏ person, chưa đo — assigned_task_guide.hidden_by_person_id
+assigned_task_guide_person_fkey                      # trỏ person, chưa đo — assigned_task_guide.person_id
+assigned_task_hidden_by_person_fkey                  # trỏ person, chưa đo — assigned_task.hidden_by_person_id
+assigned_task_mark_person_fkey                       # trỏ person, chưa đo — assigned_task_mark.person_id
+assigned_task_person_fkey                            # trỏ person, chưa đo — assigned_task.person_id
+attendance_day_cancelled_by_person_fkey              # trỏ person, chưa đo — attendance_day.cancelled_by_person_id
+attendance_day_person_fkey                           # trỏ person, chưa đo — attendance_day.person_id
+bill_person_fkey                                     # trỏ person, chưa đo — bill.person_id
+bill_prepayment_use_fkey                             # không câu lọc — bill.id_if_prepaid
+cash_count_person_fkey                               # không câu lọc — cash_count.person_id
+counter_duty_person_fkey                             # trỏ person, chưa đo — counter_duty.person_id
+customer_email_verification_account_fkey             # chưa đo — customer_email_verification.customer_account_id → customer_account
+customer_favourite_line_menu_combo_fkey              # không câu lọc — customer_favourite_line.menu_combo_id
+customer_favourite_line_menu_item_fkey               # không câu lọc — customer_favourite_line.menu_item_id
+customer_favourite_line_option_option_fkey           # không câu lọc — customer_favourite_line_option.menu_option_id
+customer_password_account_fkey                       # chưa đo — customer_password.customer_account_id → customer_account
+customer_password_reset_account_fkey                 # chưa đo — customer_password_reset.customer_account_id → customer_account
+daily_minimum_person_fkey                            # không câu lọc — daily_minimum.person_id
+debt_collection_person_fkey                          # không câu lọc — debt_collection.person_id
+expense_category_deleted_by_person_fkey              # trỏ person, chưa đo — expense_category.deleted_by_person_id
+expense_deleted_by_person_fkey                       # trỏ person, chưa đo — expense.deleted_by_person_id
+expense_item_deleted_by_person_fkey                  # trỏ person, chưa đo — expense_item.deleted_by_person_id
+expense_person_fkey                                  # trỏ person, chưa đo — expense.person_id
+holiday_bonus_person_fkey                            # trỏ person, chưa đo — holiday_bonus.person_id
+holiday_bonus_worker_person_fkey                     # đo T-422 — bảng lớn theo số người, quét nhanh hơn dùng chỉ mục
+leave_notice_acknowledged_by_person_fkey             # trỏ person, chưa đo — leave_notice.acknowledged_by_person_id
+leave_notice_cancelled_by_person_fkey                # trỏ person, chưa đo — leave_notice.cancelled_by_person_id
+menu_category_hidden_by_person_fkey                  # trỏ person, chưa đo — menu_category.hidden_by_person_id
+menu_category_person_fkey                            # trỏ person, chưa đo — menu_category.person_id
+menu_combo_hidden_by_person_fkey                     # trỏ person, chưa đo — menu_combo.hidden_by_person_id
+menu_combo_item_menu_item_fkey                       # chưa đo — menu_combo_item.menu_item_id → menu_item
+menu_combo_item_option_surcharge_menu_option_fkey    # chưa đo — menu_combo_item_option_surcharge.menu_option_id → menu_option
+menu_combo_item_option_surcharge_person_fkey         # trỏ person, chưa đo — menu_combo_item_option_surcharge.person_id
+menu_combo_person_fkey                               # trỏ person, chưa đo — menu_combo.person_id
+menu_item_category_menu_category_fkey                # chưa đo — menu_item_category.menu_category_id → menu_category
+menu_item_category_person_fkey                       # trỏ person, chưa đo — menu_item_category.person_id
+menu_item_component_menu_component_fkey              # chưa đo — menu_item_component.menu_component_id → menu_component
+menu_item_option_group_option_group_fkey             # chưa đo — menu_item_option_group.option_group_id → option_group
+menu_option_hidden_by_person_fkey                    # trỏ person, chưa đo — menu_option.hidden_by_person_id
+opening_float_person_fkey                            # không câu lọc — opening_float.person_id
+option_group_prerequisite_menu_option_fkey           # không câu lọc — option_group_prerequisite.menu_option_id
+order_intake_pause_ended_by_person_fkey              # trỏ person, chưa đo — order_intake_pause.ended_by_person_id
+order_intake_pause_started_by_person_fkey            # không câu lọc — order_intake_pause.started_by_person_id
+order_line_component_menu_component_fkey             # chưa đo — order_line_component.menu_component_id → menu_component
+order_line_menu_combo_fkey                           # chưa đo — order_line.menu_combo_id → menu_combo
+order_line_menu_item_fkey                            # chưa đo — order_line.menu_item_id → menu_item
+order_line_option_menu_option_fkey                   # chưa đo — order_line_option.menu_option_id → menu_option
+paper_ledger_person_fkey                             # không câu lọc — paper_ledger.person_id
+password_reset_account_fkey                          # chưa đo — password_reset.account_id → account
+prepayment_person_fkey                               # không câu lọc — prepayment.person_id
+prepayment_use_first_fkey                            # không câu lọc — prepayment_use.first_prepayment_id
+production_batch_item_made_for_station_job_fkey      # không câu lọc — production_batch_item.made_for_station_job_id
+production_batch_item_station_job_fkey               # chưa đo — production_batch_item.station_job_id → station_job
+production_batch_made_by_person_fkey                 # không câu lọc — production_batch.made_by_person_id
+production_batch_rolled_back_by_person_fkey          # trỏ person, chưa đo — production_batch.rolled_back_by_person_id
+qr_code_person_fkey                                  # không câu lọc — qr_code.person_id
+reconciled_day_person_fkey                           # không câu lọc — reconciled_day.person_id
+reconciled_day_reopening_person_fkey                 # không câu lọc — reconciled_day_reopening.person_id
+record_revision_person_fkey                          # trỏ person, chưa đo — record_revision.person_id
+refund_bill_fkey                                     # chưa đo — refund.bill_id → bill
+refund_person_fkey                                   # trỏ person, chưa đo — refund.person_id
+refund_prepayment_fkey                               # không câu lọc — refund.prepayment_id
+refund_prepayment_use_fkey                           # không câu lọc — refund.id_if_prepayment_return
+sales_order_bill_fkey                                # không câu lọc — sales_order.id_if_completed_standalone
+sales_order_customer_account_fkey                    # chưa đo — sales_order.customer_account_id → customer_account
+sales_order_qr_code_table_fkey                       # chưa đo — sales_order.qr_code_id → qr_code
+shop_blind_spell_declared_by_person_fkey             # không câu lọc — shop_blind_spell.declared_by_person_id
+shop_blind_spell_ended_by_person_fkey                # trỏ person, chưa đo — shop_blind_spell.ended_by_person_id
+staff_advance_approver_person_fkey                   # không câu lọc — staff_advance.approver_person_id
+staff_advance_person_fkey                            # trỏ person, chưa đo — staff_advance.person_id
+staff_advance_worker_person_fkey                     # đo T-422 — bảng lớn theo số người, quét nhanh hơn dùng chỉ mục
+staff_note_hidden_by_person_fkey                     # trỏ person, chưa đo — staff_note.hidden_by_person_id
+staff_note_person_fkey                               # trỏ person, chưa đo — staff_note.person_id
+staff_note_worker_person_fkey                        # trỏ person, chưa đo — staff_note.worker_person_id
+staff_review_hidden_by_person_fkey                   # trỏ person, chưa đo — staff_review.hidden_by_person_id
+staff_review_person_fkey                             # trỏ person, chưa đo — staff_review.person_id
+station_job_transfer_from_station_job_fkey           # chưa đo — station_job_transfer.from_station_job_id → station_job
+station_job_transfer_person_fkey                     # không câu lọc — station_job_transfer.person_id
+station_job_transfer_to_station_job_fkey             # chưa đo — station_job_transfer.to_station_job_id → station_job
+station_message_dining_table_fkey                    # không câu lọc — station_message.dining_table_id
+station_message_recipient_person_fkey                # trỏ person, chưa đo — station_message.recipient_person_id
+station_message_reply_to_message_fkey                # không câu lọc — station_message.reply_to_message_id
+station_message_sender_person_fkey                   # trỏ person, chưa đo — station_message.sender_person_id
+supply_day_entry_person_fkey                         # trỏ person, chưa đo — supply_day_entry.person_id
+supply_item_deleted_by_person_fkey                   # trỏ person, chưa đo — supply_item.deleted_by_person_id
+table_session_member_person_fkey                     # trỏ person, chưa đo — table_session_member.person_id
+training_record_hidden_by_person_fkey                # trỏ person, chưa đo — training_record.hidden_by_person_id
+training_record_person_fkey                          # trỏ person, chưa đo — training_record.person_id
+training_record_trainee_person_fkey                  # trỏ person, chưa đo — training_record.trainee_person_id
+workers_present_declaration_person_fkey              # trỏ person, chưa đo — workers_present_declaration.person_id
+wrong_make_note_cancelled_by_person_fkey             # trỏ person, chưa đo — wrong_make_note.cancelled_by_person_id
+wrong_make_note_cancelled_order_fkey                 # chưa đo — wrong_make_note.sales_order_id → sales_order
+wrong_make_note_person_fkey                          # trỏ person, chưa đo — wrong_make_note.person_id
+wrong_make_note_station_job_order_fkey               # chưa đo — wrong_make_note.station_job_id → station_job

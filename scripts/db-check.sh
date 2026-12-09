@@ -90,6 +90,24 @@ db_check_kept() {
   [ -f "$kept_dir/$project" ]
 }
 
+# QC-19 (T-423, ADR-154): so danh sách khoá ngoại thiếu chỉ mục (một tên mỗi dòng, lấy từ
+# catalog) với file miễn (`<tên>  # <lý do>`). In một dòng cho mỗi chỗ lệch, rỗng khi khớp.
+db_check_fk_index_compare() {
+  local missing="$1" ignore="$2"
+  awk '
+    FNR == NR { if ($1 != "") miss[$1] = 1; next }
+    /^[[:space:]]*(#|$)/ { next }
+    {
+      name = $1; reason = $0; sub(/^[^#]*#?/, "", reason); gsub(/^[[:space:]]+|[[:space:]]+$/, "", reason)
+      if (index($0, "#") == 0 || reason == "") print "dòng miễn thiếu lý do sau #: " name
+      if (name in seen) print "dòng miễn lặp: " name
+      seen[name] = 1
+      if (!(name in miss)) print "dòng miễn hết khớp (khoá đã có chỉ mục hay không còn) — xoá dòng: " name
+    }
+    END { for (n in miss) if (!(n in seen)) print "khoá ngoại thiếu chỉ mục, không có dòng miễn: " n }
+  ' "$missing" "$ignore" | LC_ALL=C sort
+}
+
 cleanup_stale() {
   local project pid kept_dir
   kept_dir="$(git rev-parse --git-common-dir)/lean-ai-kept-db"
@@ -442,6 +460,29 @@ done < "$blocks"
 [ "$n_blocks" -gt 0 ] || fail "không tìm thấy khối kiểm nào trong $DOCS/*.md"
 rm -f "$blocks"
 time_block qc-docs "$block_started"
+
+# --- 2b. khoá ngoại có chỉ mục hoặc có lý do (QC-19, T-423) ------------------
+# Khoá ngoại không có chỉ mục nào đứng đầu bằng một cột của khoá phải có một dòng
+# trong scripts/db-check-fk-index.ignore; dòng miễn hết khớp cũng đỏ.
+block_started=$SECONDS
+fk_missing="$(mktemp)"
+if psql_q -c "SELECT k.conname FROM pg_constraint k
+    WHERE k.contype = 'f' AND k.connamespace = 'shop'::regnamespace
+      AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = k.conrelid
+        AND (string_to_array(i.indkey::text, ' ')::int2[])[1] = ANY (k.conkey))
+    ORDER BY 1" > "$fk_missing" 2>&1; then
+  out="$(db_check_fk_index_compare "$fk_missing" scripts/db-check-fk-index.ignore)"
+  if [ -z "$out" ]; then
+    echo "PASS QC-19 khoá ngoại — $(grep -c . "$fk_missing") khoá thiếu chỉ mục, mỗi khoá một dòng miễn có lý do"
+  else
+    fail "QC-19 khoá ngoại — $(printf '%s\n' "$out" | wc -l | tr -d ' ') chỗ lệch với scripts/db-check-fk-index.ignore:"
+    printf '%s\n' "$out" | sed 's/^/     /'
+  fi
+else
+  fail "QC-19 khoá ngoại — câu đọc catalog không chạy được:"; sed 's/^/     /' "$fk_missing"
+fi
+rm -f "$fk_missing"
+time_block fk-index "$block_started"
 
 # --- 3. db/tests/*.sql --------------------------------------------------------
 block_started=$SECONDS

@@ -94,7 +94,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-421 **Bảng Combo và Khoản chi phải cuộn ngang ở 390 px; chưa có `DongDanhSachDiDong`** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/combo` và `/chu-quan/khoan-chi`
-- [ ] T-423 **Khoá ngoại mới không bị buộc quyết chuyện chỉ mục: chưa quy ước, chưa phép kiểm** — L1 (thêm test và quy ước, không đổi schema), đề xuất DB-B của `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`, mở 2026-12-09 theo yêu cầu chủ repo; **chờ chủ repo chọn chỗ đặt danh sách miễn** trước khi làm · [chi tiết](#t-423)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] YEUTHICH-08 **Màn dựng bộ món chưa có thanh tiến trình và phiếu bếp gập ở đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-08)
 - [ ] YEUTHICH-09 **Canh bánh cuốn chưa đếm được bát theo từng mức rau, dòng 0đ chưa hiện Miễn phí** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-09)
@@ -130,6 +129,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-423 **Khoá ngoại mới không bị buộc quyết chuyện chỉ mục: chưa quy ước, chưa phép kiểm** — L1 (thêm test và quy ước, không đổi schema), đề xuất DB-B của `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`, mở 2026-12-09 theo yêu cầu chủ repo; chủ repo giao Claude chọn chỗ đặt danh sách miễn 2026-12-09, Claude chọn file `*.ignore`; Claude làm · [chi tiết](#t-423)
 - [x] YEUTHICH-06 **Bộ đã lưu và Lưu thành bộ chưa thành ngăn đáy ở điện thoại** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-06); **xong 2026-12-09**: Claude làm, hai hộp thoại thành ngăn đáy dưới `sm`, ảnh 390 sáng/tối
 - [x] T-429 **Bản thiết kế trang Vận hành `/chu-quan/van-hanh` (ui-ux-pro-max) chưa có lộ trình chuyển thành code** — L1 (mở lane `VH`, chỉ tài liệu), chủ repo yêu cầu 2026-12-09; Claude viết sổ `work/backlog-van-hanh.md` · [chi tiết](#t-429); **xong 2026-12-09**: 11 bước VH-01…VH-11
 - [x] YEUTHICH-05 **Ba danh sách của trang Món yêu thích chưa có nút chuyển dạng Thẻ · Danh sách · Gọn** — L1, Claude thêm dòng §4, Codex làm, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-05); **xong 2026-12-09**: Claude làm (Codex hết hạn mức, chủ repo chọn *"Claude tự làm"*), `ChuyenDangXem` + dòng §4
@@ -838,22 +838,47 @@ một khoá ngoại mới có cần chỉ mục không, và không gate nào nh�
 một loại thiếu sót, đủ điều kiện *"đã tốn hai lần"* của `CLAUDE.md` §3.8 để thêm phép kiểm. Sau T-422, catalog còn 99 khoá
 ngoại không có chỉ mục nào đứng đầu bằng cột của khoá (108 trừ chín) — Claude đếm lại khi bắt đầu.
 
-**Chờ chủ repo quyết một câu trước khi làm:** danh sách khoá ngoại được miễn đặt ngay trong file test (gọn, một chỗ), hay trong
-một file `*.ignore` có lý do giống gate 1b · 1c · 1d (cùng khuôn với phần còn lại của repo; dòng miễn hết khớp thì đỏ).
+**Quyết định chỗ đặt danh sách miễn** (2026-12-09): chủ repo trả lời *"hãy chọn cách nào tốt nhất theo ý của bạn"*; Claude
+chọn file `scripts/db-check-fk-index.ignore` theo khuôn `scripts/check-links.ignore` (mỗi dòng một lý do, dòng hết khớp thì
+đỏ) — cùng kiểu với ba gate 1b · 1c · 1d, và tách dữ liệu miễn khỏi code kiểm. Phép kiểm là một bước của `scripts/db-check.sh`,
+không phải file `db/tests/*.sql`, vì SQL chạy trong container không đọc được file của repo; phần so sánh là một hàm thuần để
+`scripts/db-check.test.sh` test được không cần Docker (cùng khuôn bốn hàm đã có ở đó).
 
-Acceptance (viết 2026-12-09, trước thay đổi đầu tiên):
-1. Một test SQL trong `db/tests/` (ví dụ `qc_fk_has_index_or_reason.sql`) đọc catalog: mọi khoá ngoại của schema `shop`
-   hoặc có chỉ mục đứng đầu bằng một cột của khoá, hoặc tên ràng buộc nằm trong danh sách miễn. Danh sách miễn ban đầu là
-   mọi khoá còn thiếu hôm bắt đầu, mỗi dòng một lý do ngắn (*chỉ đọc theo chiều về cha*, *không câu nào lọc theo*, *bảng
-   lớn theo số người, đo ở T-422*…). Dòng miễn trỏ tới khoá không còn tồn tại hay đã có chỉ mục cũng làm test đỏ.
-2. Cài lỗi: thêm tạm một khoá ngoại không chỉ mục, không lý do → test đỏ, in tên khoá; gỡ → xanh. Dán output cả hai lượt.
-3. Một quy ước mới trong `docs/product/2-db/10-quy-uoc-code.md` (mã `QC-XX` kế tiếp) nói luật, lý do (PostgreSQL không tự tạo
-   chỉ mục cho khoá ngoại; không xoá cứng nên chỉ còn giá đọc) và trỏ tới test. Một ADR ngắn trong `docs/decisions.md` vì đây
-   là luật cho mọi lát lược đồ sau.
-4. `./scripts/db-check.sh` chạy test mới; `./scripts/gate.sh` xanh.
+Acceptance (viết lại 2026-12-09 sau quyết định trên, trước thay đổi đầu tiên):
+1. `scripts/db-check.sh` có hàm thuần `db_check_fk_index_compare <danh sách khoá thiếu chỉ mục> <file miễn>` in một dòng cho mỗi
+   (a) khoá thiếu chỉ mục mà không có trong file miễn, (b) dòng miễn trỏ tới khoá không còn thiếu (đã có chỉ mục hay không còn),
+   (c) dòng miễn không có lý do sau `#`; in rỗng khi khớp. Một bước mới của `db-check` lấy danh sách từ catalog sau khi
+   migration xuôi lên đỉnh (khoá ngoại của schema `shop` không có chỉ mục nào đứng đầu bằng một cột của khoá), gọi hàm, và
+   FAIL khi hàm in gì.
+2. `scripts/db-check-fk-index.ignore`: mọi khoá còn thiếu hôm nay, mỗi dòng `<tên ràng buộc>  # <lý do>`; lý do lấy từ bốn nhóm
+   có căn cứ (*đã đo ở T-422*, *không câu backend nào lọc theo — grep 2026-12-09*, *có câu nhắc tới, chưa đo — đo ở T-425*…).
+3. `scripts/db-check.test.sh` thêm ca cho hàm: khớp ⇒ rỗng; thiếu dòng miễn ⇒ in tên khoá; dòng miễn thừa ⇒ in; dòng không
+   lý do ⇒ in. Chạy `./scripts/db-check.test.sh`, dán output. Thay cho *cài một khoá ngoại tạm* của bản Acceptance đầu: ca
+   *thiếu dòng miễn* đi cùng đường code với một khoá ngoại mới, mà không cần dựng lại database.
+4. `QC-19` trong `docs/product/2-db/10-quy-uoc-code.md`: luật, lý do, và một khối `sh` kiểm `db-check.sh` còn gọi hàm ấy;
+   `ADR-154` trong `docs/decisions.md`. `./scripts/gate.sh` xanh (gồm `db-check` thật trên 57 bước).
 
-Phạm vi dự kiến: `db/tests/qc_fk_has_index_or_reason.sql` (và file miễn nếu chọn cách ấy), `docs/product/2-db/10-quy-uoc-code.md`,
-`docs/decisions.md`, `work/backlog.md`. Chưa bắt đầu.
+Phạm vi (`work/scope/T-423.txt`): `scripts/db-check.sh`, `scripts/db-check.test.sh`, `scripts/db-check-fk-index.ignore`,
+`docs/product/2-db/10-quy-uoc-code.md`, `docs/decisions.md`, `work/backlog.md`. Claude làm, bắt đầu 2026-12-09.
+
+**Kết quả** (2026-12-09, Claude Code làm; chưa có người duyệt độc lập). `scripts/db-check.sh` thêm hàm thuần
+`db_check_fk_index_compare` và bước *2b* chạy sau khi migration lên đỉnh; `scripts/db-check-fk-index.ignore` có **97** dòng miễn
+(95 khoá còn thiếu trên database dev sau bước 57, cộng `staff_advance_worker_person_fkey` · `holiday_bonus_worker_person_fkey`
+mà database dev còn chỉ mục của bản đầu bước 57 — bản đã commit không có hai chỉ mục ấy), bốn nhóm lý do ở header. `QC-19` ở
+`10-quy-uoc-code.md` §11 mới, `ADR-154` ở `docs/decisions.md`.
+
+Bằng chứng: A1 · A2 — `./scripts/db-check.sh` chạy thẳng, `exit=0`: `PASS QC-19 (sh) — rỗng`, `PASS QC-19 khoá ngoại — 97 khoá
+thiếu chỉ mục, mỗi khoá một dòng miễn có lý do`, `db-check: PASS — 57 bước xuôi · lùi · xuôi lại, 20 khối kiểm QC…`. A3 —
+`./scripts/db-check.test.sh`: tám ca mới `ok` (khớp ⇒ rỗng · khoá mới thiếu dòng miễn · dòng miễn hết khớp · không lý do · lý
+do trắng · dòng lặp · cả hai rỗng · file miễn thật tự khớp), `db-check: tất cả ca đều qua.` A4 — `./scripts/gate.sh` toàn cây
+**đỏ ở hai chỗ không thuộc việc này**: Gate 1b `docs/decisions.md :: _components/loi-khach.ts` (đường dẫn trong ADR-153 của
+`QR-01`) và `be-check` gói `tongquan` (`TestI002_TheoDoiLuotCuaBan`, `TestI002_TheoDoiLuotKhopTruongPhang` — lượt gọi của bàn,
+lane QR đang dở); lượt gate ấy không chạy `db-check`, nên `db-check` được chạy riêng như trên. Log:
+`../lean_wt/_claude_logs/T-423/` (`gate.log`, `dbcheck.log`, `fk-thieu.txt`, `fk-usage.txt`).
+
+Lưu ý: database dev `banhcuon-db-1` đang mang bản đầu của bước 57 (11 chỉ mục, hai chỉ mục phiên loại cả cột) — ai đó đã chạy
+migration lên dev giữa lúc T-422 còn đo. Bản đã commit (`3aaa403`) có 9 chỉ mục; muốn dev khớp thì lùi một bước rồi xuôi lại.
+
 
 <a id="t-425"></a>
 ### T-425 — Đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật
