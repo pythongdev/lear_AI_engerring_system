@@ -39,7 +39,7 @@ describe("T-374 ThanhTabKhach", () => {
     const active = screen.getAllByRole("link", { current: "page" });
     expect(active).toHaveLength(1);
     expect(active[0].textContent).toBe(nhan);
-    expect(active[0].className).toContain("text-[#EA6A0C] dark:text-[#FF7A1A]");
+    expect(active[0].classList.contains("text-brand")).toBe(true);
     for (const link of screen.getAllByRole("link").filter((link) => link !== active[0])) {
       expect(link.hasAttribute("aria-current")).toBe(false);
       expect(link.classList.contains("text-muted-foreground")).toBe(true);

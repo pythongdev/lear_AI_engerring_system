@@ -26,7 +26,7 @@ export function ThanhTabKhach() {
       {MUC_TAB_KHACH.map(({ nhan, href, bieuTuong: BieuTuong, tienTo }) => {
         const dangMo = tienTo.some((p) => path === p || path?.startsWith(`${p}/`));
         return <Link key={href} href={href} aria-current={dangMo ? "page" : undefined}
-          className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] ${dangMo ? "text-[#EA6A0C] dark:text-[#FF7A1A]" : "text-muted-foreground"}`}>
+          className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] ${dangMo ? "text-brand" : "text-muted-foreground"}`}>
           <BieuTuong className="size-5" aria-hidden="true" />
           <span>{nhan}</span>
         </Link>;

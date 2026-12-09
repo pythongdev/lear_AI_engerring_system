@@ -151,12 +151,12 @@ export function TrangSanPham() {
     <style>{`
       .trang-san-pham {
         --sp-bg:#FFFFFF; --sp-card:#F3F4F6; --sp-line:#E5E7EB; --sp-muted:#6B7280;
-        --sp-accent:#EA6A0C; --sp-field:#E5E7EB; --sp-text:#111827; --sp-badge:#FDECDC; --sp-on-accent:#fff;
+        --sp-accent:var(--brand); --sp-field:#E5E7EB; --sp-text:#111827; --sp-badge:#FDECDC; --sp-on-accent:#fff;
         background:var(--sp-bg); color:var(--sp-text); font-size:12px; line-height:1.45;
       }
       .dark .trang-san-pham {
         --sp-bg:#000000; --sp-card:#1F2937; --sp-line:#2D3748; --sp-muted:#9CA3AF;
-        --sp-accent:#FF7A1A; --sp-field:#374151; --sp-text:#F9FAFB; --sp-badge:#3a2a18;
+        --sp-accent:var(--brand); --sp-field:#374151; --sp-text:#F9FAFB; --sp-badge:#3a2a18;
       }
       .trang-san-pham h1 { font-size:20px; font-weight:600; }
       .trang-san-pham h2 { font-size:14px; font-weight:500; }

@@ -326,7 +326,7 @@ function NoiDungTrangVanHanh() {
       /* DialogContent is portalled, so it also carries the page token scope. */
       .trang-van-hanh {
         --vh-bg:#FFFFFF; --vh-card:#F3F4F6; --vh-line:#E5E7EB;
-        --vh-muted:#6B7280; --vh-accent:#EA6A0C; --vh-field:#E5E7EB;
+        --vh-muted:#6B7280; --vh-accent:var(--brand); --vh-field:#E5E7EB;
         --vh-text:#111827; --vh-on-accent:#fff;
         --vh-serving-bg:#E8F1EC; --vh-serving-ink:#24543A;
         --vh-warning-bg:#F5EED6; --vh-warning-ink:#66551D;
@@ -335,7 +335,7 @@ function NoiDungTrangVanHanh() {
       }
       .dark .trang-van-hanh {
         --vh-bg:#000000; --vh-card:#1F2937; --vh-line:#2D3748;
-        --vh-muted:#9CA3AF; --vh-accent:#FF7A1A; --vh-field:#374151;
+        --vh-muted:#9CA3AF; --vh-accent:var(--brand); --vh-field:#374151;
         --vh-text:#F9FAFB; --vh-serving-bg:#18352A; --vh-serving-ink:#B7D9C5;
         --vh-warning-bg:#38321E; --vh-warning-ink:#E2D398;
       }

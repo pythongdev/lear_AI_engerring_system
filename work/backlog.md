@@ -102,6 +102,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-417 **Màu cam nhấn `#EA6A0C`/`#FF7A1A` viết thẳng ở nhiều file, chưa là token** — L1 (đổi lớp màu, hình không đổi), ADR-152 điểm 9, chủ repo đồng ý 2026-12-09; Codex làm, Claude duyệt · [chi tiết](#t-417)
 - [x] T-416 **Trang Tổng quan thật chưa theo triết lý nhìn gọn: chữ ngoài năm bậc, lề lẻ, nút dưới 44 px** — L1 (FE chỉ bày, không đổi dữ liệu), ADR-152, chủ repo đồng ý 2026-12-09 (*"tôi đông ý tiếp tục làm yêu cầu codex làm bạn kiểm tra"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-416/phieu.md` · [chi tiết](#t-416)
 - [x] T-415 **Triết lý nhìn gọn và bốn component điện thoại chưa thành luật** — L2 (luật giao diện mọi trang chủ quán), chủ repo đồng ý 2026-12-09 sau T-413/T-414: Claude ghi ADR-152, §6 hàng *Nhìn gọn (chủ quán)* của `docs/product/4-fe/01-khung-fe.md`, câu kiểm U9 của skill `fe-nhat-quan` · [chi tiết](#t-415)
 - [x] T-414 **Phần chủ quán chưa có triết lý thiết kế chung để các trang gọn, sạch, dễ nhìn như nhau** — L1 (bản đề xuất trong `thiet_ke/`, không đổi `fe/` hay owner), chủ repo yêu cầu 2026-12-09 (*"hãy đưa ra triết lý thiết kế cho toàn phần chủ quản. tôi muốn thiết kế gọn gàn và sạch sẽ dễ nhìn. yêu cầu codex làm bạn kiểm tra … dùng tong-quan.html để làm ví dụ"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-414/phieu.md` · [chi tiết](#t-414)
@@ -751,6 +752,39 @@ lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js`
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-411"></a>
+### T-417 — Màu cam nhấn thành token `--brand`
+
+ADR-152 điểm 9. Thêm token `--brand` vào `fe/src/app/globals.css`: sáng `#EA6A0C`, tối `#FF7A1A`, khai ở `:root`, `.dark` và
+`@theme` thành `--color-brand`. Mọi chỗ trong `fe/src` đang viết thẳng hai mã ấy chuyển sang token. Hình phải giữ nguyên.
+
+Acceptance:
+1. `grep -rniE 'EA6A0C|FF7A1A' fe/src` chỉ còn khớp trong `fe/src/app/globals.css`.
+2. Biến cục bộ (`--vh-accent`, `--sp-accent`, `--yt-accent`, `--accent` của `thuc-don-khach.css`, …) trỏ về `var(--brand)`.
+   Lớp Tailwind `text-[#EA6A0C]` đổi thành `text-brand`. Không đổi màu nào khác.
+3. Test `thanh-tab-khach.test.tsx` kiểm lớp mới. `./scripts/gate.sh` xanh. Claude chụp 390 sáng/tối thấy tab khách và nút chat
+   cùng màu như trước.
+
+**Bàn giao 2026-12-09**: Codex làm (phiếu, báo cáo ở `../lean_wt/_claude_logs/T-417/`), Claude duyệt.
+
+Thay đổi:
+- `globals.css` thêm `--brand` (`:root`, `.dark`) và `--color-brand`.
+- Bảy file chuyển về `var(--brand)` / `text-brand`: `thuc-don-khach.css`, `combo.css`, `giao-viec.css`, `san-pham.tsx`,
+  `van-hanh.tsx`, `yeu-thich.css`, `thanh-tab-khach.tsx`.
+
+Bằng chứng:
+- Test sửa trước, đỏ rồi xanh 41/41.
+- Claude chạy `./scripts/gate.sh` xanh, gồm `fe-check`.
+- Claude đo màu tính ra trên `make dev` ở 390, kết quả trùng mã cũ, hình không đổi:
+  - sáng: tab khách, Combo, Giao việc, Vận hành, Sản phẩm = `rgb(234,106,12)`;
+  - tối: = `rgb(255,122,26)`.
+
+**Còn hai chỗ viết thẳng, cố ý để nguyên** (Acceptance 1 có ngoại lệ, Claude quyết 2026-12-09). Cả hai dùng một màu cho cả
+sáng lẫn tối; đổi sang token sẽ đổi hình:
+- `fe/src/app/chu-quan/_components/khoan-chi.css` có bảng màu tối cố định, không theo theme. Sửa khi làm trang Khoản chi theo
+  checklist ADR-152.
+- `fe/src/components/shared/o-chat-khach.tsx:30`: nút chat `#EA6A0C`, hover `#C95A0A`. Chủ repo chọn có cho nút sáng lên ở chế
+  độ tối hay không.
+
 ### T-416 — Tổng quan thật theo triết lý nhìn gọn
 
 ADR-152 điểm 1–7, áp vào trang `/chu-quan` thật trước, vì chủ repo chọn Tổng quan làm ví dụ. Code đã sát triết lý; số lớp

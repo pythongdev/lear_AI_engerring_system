@@ -1,6 +1,6 @@
 /* Màu và bố cục theo HTML Giao việc; giới hạn vào trang và portal của trang. */
-.gv-page,.gv-dialog{--gv-bg:#fff;--gv-panel:#f3f4f6;--gv-field:#e5e7eb;--gv-line:#e5e7eb;--gv-muted:#6b7280;--gv-accent:#ea6a0c;--gv-badge:#fdecdc;color:#111827;font-size:12px;line-height:1.45}
-.dark .gv-page,.dark .gv-dialog{--gv-bg:#000;--gv-panel:#1f2937;--gv-field:#374151;--gv-line:#2d3748;--gv-muted:#9ca3af;--gv-accent:#ff7a1a;--gv-badge:#3a2a18;color:#f9fafb}
+.gv-page,.gv-dialog{--gv-bg:#fff;--gv-panel:#f3f4f6;--gv-field:#e5e7eb;--gv-line:#e5e7eb;--gv-muted:#6b7280;--gv-accent:var(--brand);--gv-badge:#fdecdc;color:#111827;font-size:12px;line-height:1.45}
+.dark .gv-page,.dark .gv-dialog{--gv-bg:#000;--gv-panel:#1f2937;--gv-field:#374151;--gv-line:#2d3748;--gv-muted:#9ca3af;--gv-accent:var(--brand);--gv-badge:#3a2a18;color:#f9fafb}
 .gv-page{width:100%;max-width:1450px;min-width:0;margin:0 auto;padding:24px 14px 60px}
 .gv-header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:28px}
 .gv-eyebrow{color:var(--gv-accent);font-size:10px;letter-spacing:1.6px;margin-bottom:8px}

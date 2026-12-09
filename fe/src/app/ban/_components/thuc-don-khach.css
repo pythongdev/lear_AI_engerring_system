@@ -1,11 +1,11 @@
 .khach-menu {
   --bg: #FFFFFF; --card: #F3F4F6; --line: #E5E7EB; --muted: #6B7280;
-  --accent: #EA6A0C; --field: #E5E7EB; --text: #111827; --page: #F3F4F6; --badge: #FDECDC;
+  --accent: var(--brand); --field: #E5E7EB; --text: #111827; --page: #F3F4F6; --badge: #FDECDC;
   color-scheme: light;
 }
 .khach-menu:where(.dark *) {
   --bg: #000000; --card: #1F2937; --line: #2D3748; --muted: #9CA3AF;
-  --accent: #FF7A1A; --field: #374151; --text: #F9FAFB; --page: #0a0a0a; --badge: #3a2a18;
+  --accent: var(--brand); --field: #374151; --text: #F9FAFB; --page: #0a0a0a; --badge: #3a2a18;
   color-scheme: dark;
 }
 .khach-menu button { cursor: pointer; }

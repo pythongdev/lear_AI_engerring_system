@@ -4,7 +4,7 @@
   --yt-card: #F3F4F6;
   --yt-line: #E5E7EB;
   --yt-muted: #6B7280;
-  --yt-accent: #EA6A0C;
+  --yt-accent: var(--brand);
   --yt-field: #E5E7EB;
   --yt-text: #111827;
   --yt-banner: #FDE8D4;
@@ -22,7 +22,7 @@
   --yt-card: #1F2937;
   --yt-line: #2D3748;
   --yt-muted: #9CA3AF;
-  --yt-accent: #FF7A1A;
+  --yt-accent: var(--brand);
   --yt-field: #374151;
   --yt-text: #F9FAFB;
   --yt-banner: #3a2310;
