@@ -179,3 +179,31 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = fk.conrelid
   AND (string_to_array(i.indkey::text, ' ')::int2[])[1] = ANY (fk.conkey))
 ORDER BY 1;
 ```
+
+## 6. Lượt rà thứ ba — 2026-12-10
+
+Claude Code, theo lời chủ repo *"tiếp tục improve database"* rồi *"bạn hãy làm tiếp"*. DB-A…DB-D đã xong (T-422, T-423,
+T-424); DB-C là T-425, chờ pha 5. Lượt này đọc catalog của database dev (75 bảng) và đọc code backend, chỉ đọc, xét những loại
+chưa xét ở hai lượt trước: chỉ mục trùng, độ dài chữ, quyền, thời hạn, độ lớn bảng vết.
+
+- **Chỉ mục trùng hay thừa:** không có cái nào (không chỉ mục không duy nhất nào là tiền tố của chỉ mục khác cùng bảng).
+- **Thời hạn câu lệnh và giao dịch:** vai `shop_app` có `statement_timeout`, `lock_timeout`,
+  `idle_in_transaction_session_timeout` đều bằng 0, nhưng **không cần sửa**: mọi lượt đọc ghi của backend đi qua
+  `postgres.InTx` với hạn 5 giây (`be/internal/platform/postgres/postgres.go`, ADR-082 điểm 2), pgx huỷ câu và đóng kết nối
+  khi hết hạn nên giao dịch treo không giữ khoá mãi. Claude đã nêu nhầm điều này với chủ repo ở lượt đầu, sửa lại cùng ngày.
+
+### DB-E — Thân JSON không bị giới hạn kích thước (L1) → **T-431**
+
+Chỉ ba cửa tải tệp bọc thân bằng `http.MaxBytesReader`; mọi cửa JSON khác, kể cả cửa công khai tạo đơn web và lượt gọi QR,
+đọc thân không giới hạn. Một middleware giới hạn thân không phải multipart là lớp chặn thô, rẻ, không đổi hợp đồng.
+
+### DB-F — Chữ người gõ không có độ dài tối đa (L2) → **T-432**
+
+76 cột `text` không có CHECK độ dài; hợp đồng có `maxLength` ở 4 trường (đều của chat); backend chỉ kiểm độ dài câu chat, tin
+hộp tin, tên bộ Yêu thích. `sales_order.customer_name` và `sales_order.contact_note` không có CHECK nào. Mỗi lần sửa dòng, cả
+chuỗi bị chụp hai lần vào `record_revision`. Cần chủ repo chọn con số trước khi làm.
+
+### DB-G — Bảng vết phình chủ yếu vì trạng thái bánh (ghi vào T-425)
+
+`record_revision` 48 MB trên dev; 20,6 / 24,6 nghìn dòng là `station_job` đổi trạng thái. Chưa có cách giữ hay gom vết, và
+bảng giữ bản chụp dữ liệu cá nhân (U-108). Không sửa trên dữ liệu mẫu; đo cùng T-425.

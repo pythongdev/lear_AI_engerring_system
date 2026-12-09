@@ -78,7 +78,7 @@ chung, không thuộc luật nào:
 | Mã | Status | Khi nào |
 |---|:--:|---|
 | `internal_error` | 500 | mọi lời từ chối của database mà bảng §4 không ánh xạ ra mã công khai, và mọi lỗi không lường trước. Không bao giờ là *đã ghi* — cửa trả mã này thì giao dịch đã lùi (**ADR-082** điểm 5.3). |
-| `invalid_request` | 400 | yêu cầu sai hình: JSON hỏng, thiếu trường bắt buộc, sai kiểu — kể cả tiền không phải số nguyên (§5) hay mốc thiếu độ lệch múi giờ (§6) |
+| `invalid_request` | 400 | yêu cầu sai hình: JSON hỏng, thiếu trường bắt buộc, sai kiểu — kể cả tiền không phải số nguyên (§5) hay mốc thiếu độ lệch múi giờ (§6), và thân không phải multipart dài quá 64 KiB (T-431, 2026-12-10, Claude) |
 
 **Mã của một luật do lát dựng cửa của luật ấy thêm**, cùng lượt, kèm test từ chối qua cửa **kiểm đúng
 mã ấy** (**ADR-082** điểm 2). Mã viết snake_case tiếng Anh, nói *luật nào chặn*, không nói *màn nào

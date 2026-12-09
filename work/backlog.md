@@ -93,6 +93,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## Ready
 
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
+- [ ] T-432 **Chữ người gõ (tên khách, ghi chú, địa chỉ giao, lý do, nhận xét…) không có độ dài tối đa ở database, hợp đồng lẫn backend** — L2 (lược đồ và hợp đồng công khai), mở 2026-12-10 từ lượt rà database thứ ba (`work/proposals/improve/data-base/danh-gia-db-2026-12-09.md` §6, DB-F), chủ repo bảo *"bạn hãy làm tiếp"*; **chờ chủ repo chọn con số độ dài** trước khi viết ADR · [chi tiết](#t-432)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
 - [ ] T-428 **Đơn giao đặt trên web từ 07:00 đến 09:00 chưa báo khách là giao sau 9h** — L2 (câu báo theo giờ server, có thể chạm hợp đồng), chủ repo chọn *"Vẫn nhận, báo giao sau 9h"* 2026-12-09 (đóng U-131); Claude thiết kế nguồn giờ, Codex làm · [chi tiết](#t-428)
@@ -121,6 +122,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-431 **Thân JSON gửi lên không bị giới hạn kích thước: trang công khai gửi được một tên khách vài MB và database ghi nguyên** — L1 (thêm middleware, không đổi hợp đồng: thân quá lớn trả `invalid_request` như mọi JSON hỏng), mở 2026-12-10 từ lượt rà database thứ ba (DB-E), chủ repo bảo *"bạn hãy làm tiếp"*; Claude làm · [chi tiết](#t-431); **xong 2026-12-10**: `middleware.GioiHanThan` 64 KiB gắn đầu router; đơn web tên 100 000 chữ trước 201, nay 400 `invalid_request`, không ghi; be-check 35/35, db-check xanh trong worktree `../lean_wt/T-431`
 - [x] VH-03 **Đầu trang Vận hành chưa có trạng thái luồng và nút đọc lại biểu tượng; báo khoảng mù chưa ở đầu; trang tự khai màu `--vh-*`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-03); **xong 2026-12-09**: Claude tự làm (Codex hết hạn mức)
 - [x] VH-04 **Vận hành chưa có dải bốn thẻ số và thanh nhảy dính** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-04); **xong 2026-12-09**: Claude tự làm
 - [x] VH-05 **Tổng thiếu theo bàn còn là bảng, chưa thành thẻ năm ô có Báo đem ra và thẻ Cộng thử** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-05); **xong 2026-12-09**: Claude tự làm
@@ -753,6 +755,54 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
 
+<a id="t-431"></a>
+### T-431 — Giới hạn chung cho kích thước thân JSON
+
+Nguồn: lượt rà database thứ ba, `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md` §6 (DB-E). Chỉ ba cửa tải tệp
+(ảnh món, ảnh combo, video đào tạo) bọc thân bằng `http.MaxBytesReader`; mọi cửa JSON còn lại đọc thân không giới hạn, kể cả
+các cửa công khai tạo đơn web và lượt gọi QR. Đây là lớp chặn thô, rẻ; giới hạn từng trường là T-432.
+
+Quyết định của task (Claude, 2026-12-10): 64 KiB cho mọi thân không phải `multipart/form-data`. Thân lớn nhất hợp lệ hôm nay
+là lượt chat (12 tin × 500 chữ) và đơn nhiều dòng, đều dưới 64 KiB nhiều lần. Thân quá giới hạn làm bộ đọc JSON lỗi ⇒
+`invalid_request` 400 như mọi JSON hỏng (`01-hop-dong-api.md` §3), nên không thêm mã lỗi, không đổi `openapi.yaml`.
+Thân multipart giữ giới hạn riêng của từng cửa tải tệp.
+
+Acceptance (viết trước khi sửa):
+1. Test `be/internal/middleware/gioi_han_than_test.go` (`TestQC12_…`): thân JSON đúng 64 KiB đọc được trọn; 64 KiB + 1 byte thì bộ đọc
+   nhận lỗi `*http.MaxBytesError`; thân `multipart/form-data` lớn hơn 64 KiB không bị middleware cắt; test đỏ trước khi có
+   middleware.
+2. Middleware `GioiHanThan` gắn ở `be/cmd/server/router.go` trước mọi route; test cấp server: `POST` một đơn web có
+   `customer_name` dài 100 000 chữ ⇒ 400 `invalid_request`, không có dòng nào được ghi.
+3. `docs/product/3-be/01-hop-dong-api.md` dòng `invalid_request` nói thêm *thân JSON quá 64 KiB*.
+4. `./scripts/gate.sh` xanh (be-check chạy mọi gói Go).
+
+Phạm vi: `be/internal/middleware/`, `be/cmd/server/router.go`, `be/cmd/server/gioi_han_than_test.go`,
+`docs/product/3-be/01-hop-dong-api.md`, `docs/product/2-db/10-quy-uoc-code.md` (`QC-12`: tên test mang mã `QC12` theo
+`QC-17`, thêm khi gate đòi), `work/backlog.md`, `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`.
+
+<a id="t-432"></a>
+### T-432 — Độ dài tối đa cho chữ người gõ
+
+Nguồn: lượt rà database thứ ba (DB-F). 76 cột `text` không có ràng buộc độ dài; hợp đồng chỉ có `maxLength` ở bốn trường
+chat; backend chỉ kiểm độ dài câu chat, tin hộp tin và tên bộ Yêu thích. `sales_order.customer_name` và
+`sales_order.contact_note` còn không có CHECK nào (cột chữ khác đều có ít nhất luật không rỗng). Mỗi lần sửa một dòng, cả
+chuỗi bị chụp hai lần vào `record_revision`. T-431 chặn thân quá 64 KiB; task này đặt giới hạn đúng cỡ cho từng trường.
+
+**Chờ chủ repo:** con số độ dài cho từng nhóm. Claude đề nghị: tên người và tên món 100 chữ, số điện thoại 20, địa chỉ giao
+300, ghi chú, lý do, nhận xét 500, nội dung hướng dẫn đào tạo 5 000. Mã máy sinh (`*_code`, băm) đã có CHECK hình dạng, không
+thuộc task này.
+
+Acceptance dự kiến (chốt khi có con số):
+1. Quy ước mới `QD-XX` ở `docs/product/2-db/01-quy-uoc-du-lieu.md`, kèm ADR.
+2. Migration thêm `CHECK (char_length(col) <= N)` cho từng cột chữ người gõ; test database từ chối chuỗi N + 1, nhận chuỗi N;
+   `db-check` xuôi · lùi · xuôi lại xanh. Trước khi thêm, đo dữ liệu dev không có dòng nào vượt.
+3. `openapi.yaml` thêm `maxLength` đúng số, tăng phiên bản phụ, `schema.ts` sinh lại; tên ràng buộc mới ánh xạ
+   `invalid_request` kèm `field`.
+4. `db-check`, `be-check`, `fe-check`, `./scripts/gate.sh` xanh.
+
+Phạm vi dự kiến: `db/migrations/*`, `db/tests/*`, `docs/product/2-db/`, `docs/product/3-be/openapi.yaml`,
+`fe/src/lib/api/schema.ts`, `docs/decisions.md`, `work/backlog.md`. Chưa bắt đầu.
+
 <a id="t-428"></a>
 <a id="t-429"></a>
 ### T-429 — Mở lane VH: chuyển bản thiết kế trang Vận hành thành code
@@ -896,6 +946,10 @@ Acceptance:
    mới, khuôn T-340 · T-422; nếu T-423 đã có thì gỡ dòng miễn tương ứng.
 3. Chỉ mục nào của T-340 · T-422 có `idx_scan` bằng 0 sau một tháng thì ghi lại, cân nhắc gỡ ở task riêng.
 4. `db-check`, `be-check`, `./scripts/gate.sh` xanh.
+
+Thêm 2026-12-10 (lượt rà thứ ba, DB-G): cùng lần đo, xem độ lớn `record_revision` theo `target_table_code`. Trên dữ liệu dev
+2026-12-09, 20,6 / 24,6 nghìn dòng (≈ 17 / 21 MB) là các lần `station_job` đổi trạng thái. Nếu tốc độ phình trên dữ liệu thật
+đáng lo, mở task riêng cho cách giữ hay gom vết; bảng này còn giữ bản chụp dữ liệu cá nhân của khách (U-108).
 
 Phạm vi dự kiến: `db/migrations/*`, `docs/product/2-db/07-thu-tu-migration.md`, `work/backlog.md`. Chưa bắt đầu.
 

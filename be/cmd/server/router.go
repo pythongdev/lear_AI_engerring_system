@@ -55,6 +55,7 @@ func routerWithRealtime(pool *pgxpool.Pool, auth authz.Authenticator, b *realtim
 
 func routerWithRealtimeBoGioBan(pool *pgxpool.Pool, auth authz.Authenticator, b *realtime.Broker, boGioBan bool, chat ...troly.CauHinh) *gin.Engine {
 	r := gin.New()
+	r.Use(middleware.GioiHanThan(middleware.ThanToiDa))
 	r.Use(middleware.CungNguon(os.Getenv("BANHCUON_ORIGIN")))
 	r.Use(middleware.Realtime(b))
 	// Đường Gin giữ hành vi của ServeMux hôm nay (QC-12): khác phương thức ⇒ 405 kèm Allow, dấu / cuối ⇒ 404.

@@ -470,6 +470,9 @@ repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; cá
     trong một tham số như `ServeMux` (Claude chốt 2026-10-11, `T-153` — giữ hành vi, không ghi quyết định đổi; test
     `TestQC12_RouterHEADLenDuongGinChayNhuGET` · `TestQC12_RouterGiuDauGachMaHoaTrongThamSo`). `TestQC12_RouterHEADChayNhuGET`
     chấm đường đọc menu của `gia` (`T-154`) và không được sửa cho xanh.
+  - Router gắn `middleware.GioiHanThan(middleware.ThanToiDa)` đầu tiên: mọi thân không phải `multipart/form-data` bị cắt ở
+    64 KiB, vượt thì bộ đọc JSON lỗi ⇒ `invalid_request`; cửa tải tệp giữ giới hạn riêng (Claude chốt 2026-12-10, `T-431`;
+    test `TestQC12_ThanJSONToiDa64KiB` · `TestQC12_ThanMultipartKhongBiCat` · `TestQC12_DonWebThanQuaLonBiTuChoiKhongGhi`).
   - Không `http.ServeMux`, không `gin.WrapH` · `gin.WrapF`, không `NoRoute` chuyển yêu cầu sang bộ định tuyến khác:
     giai đoạn chuyển tiếp (`T-149`…`T-164`) kết thúc ở `T-165` (2026-10-12), mọi miền đăng ký thẳng trên Gin. Gate 1g
     đỏ ở `.HandleFunc(` · `.Handle(` (khuôn `ServeMux` cũ), kể cả khi mẫu nêu phương thức và khớp hợp đồng.
