@@ -197,3 +197,14 @@
 /* QR-04: ô tìm + danh mục dính ngay dưới thanh giỏ (cao 50px, dính top 0); chỉ màn QR, trang web giữ nguyên. */
 .khach-menu .loc-dinh { position: sticky; top: 50px; z-index: 4; background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .khach-menu .qr-buoc li { transition: none; } }
+/* QR-05: ba dạng xem của menu QR. Danh sách = ảnh 76 px bên trái; Gọn = bỏ ảnh. Món nào cũng ở lại, chỉ đổi cách bày. */
+.khach-menu .menu-card.co-trong-gio { border-color: var(--accent); }
+.khach-menu .menu-so-trong-gio { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+.khach-menu .menu-card.dang-danh-sach { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: 0 12px; padding: 12px; margin-bottom: 10px; }
+.khach-menu .menu-card.dang-danh-sach .menu-photo { width: 76px; height: 76px; border-radius: 12px; }
+.khach-menu .menu-card.dang-danh-sach .menu-photo-caption { display: none; }
+.khach-menu .menu-card.dang-danh-sach .menu-card-body, .khach-menu .menu-card.dang-gon .menu-card-body { padding: 0; }
+.khach-menu .menu-card.dang-danh-sach .menu-card-heading, .khach-menu .menu-card.dang-gon .menu-card-heading { margin-bottom: 6px; align-items: center; }
+.khach-menu .menu-card.dang-danh-sach .menu-card-heading h3, .khach-menu .menu-card.dang-gon .menu-card-heading h3 { flex: 1; font-size: 15px; }
+.khach-menu .menu-card.dang-gon { padding: 10px 12px; margin-bottom: 8px; }
+.khach-menu .menu-card.dang-gon .menu-photo { display: none; }

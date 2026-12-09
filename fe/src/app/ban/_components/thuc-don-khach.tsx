@@ -10,6 +10,7 @@ import { chonNhom, dongGui, soSuat, type DongSoan, useGiaCombo } from "@/compone
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import type { components } from "@/lib/api/schema";
 import { ChevronDown, Trash2 } from "lucide-react";
+import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
 
 type Mon = components["schemas"]["MenuItem"];
 type Combo = components["schemas"]["MenuSaleCombo"];
@@ -89,6 +90,11 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
   const summary = useRef<HTMLElement>(null);
   const [danhMuc, setDanhMuc] = useState<number | "all" | "other" | "combo">("all");
   const [tim, setTim] = useState("");
+  // QR-05: chỉ màn QR có ba dạng; mặc định Danh sách để thấy nhiều món một màn. Web giữ thẻ ảnh to.
+  const [dang, setDang] = useState<DangXem>("danh-sach");
+  const lopThe = (n: number) => `menu-card${maBan === undefined ? "" : ` dang-${dang}`}${maBan !== undefined && n > 0 ? " co-trong-gio" : ""}`;
+  const huyHieu = (n: number, ten: string) => maBan !== undefined && n > 0 && <span className="menu-so-trong-gio" aria-label={`${ten}: ${n} trong giỏ`}>{n}</span>;
+  const soTrongGio = (khop: (d: DongSoan) => boolean) => lines.filter(khop).reduce((n, d) => n + so(d), 0);
   const [luaChon, setLuaChon] = useState<Record<string, number[]>>({});
   const [honHop, setHonHop] = useState<Record<number, boolean>>({});
   const [chiTietMo, setChiTietMo] = useState<Record<number, boolean>>({});
@@ -206,17 +212,18 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
       {coDanhMuc && <nav aria-label="Danh mục" className="tabs" data-component="CategoryTabs">
         {the.map((t) => <button type="button" key={t.key} aria-pressed={dangChon === t.key} onClick={() => setDanhMuc(t.key)}>{t.name}</button>)}
       </nav>}
+      {maBan !== undefined && <ChuyenDangXem nhan="Dạng xem menu" dangChon={dang} chon={setDang} className="mb-2" />}
     </div>
     {!khoiMon.length && !comboLoc.length && <p>Không có món nào khớp.</p>}
     {comboLoc.length > 0 && <section data-component="ComboSection" className="menu-section">
       <h2 className="menu-section-title">COMBO</h2>
-      {comboLoc.map((combo) => <article className="menu-card" data-component="ComboCard" key={combo.menu_combo_id}>
+      {comboLoc.map((combo) => { const n = soTrongGio((d) => d.combo?.menu_combo_id === combo.menu_combo_id); return <article className={lopThe(n)} data-component="ComboCard" key={combo.menu_combo_id}>
         <Link href={chiTiet("combo", combo.menu_combo_id)} aria-label={`Xem chi tiết combo ${combo.name}`} className="menu-photo">
           <AnhSanPham ten={combo.name} imageUrl={combo.image_url} combo anhMenu="/images/san-pham/combo-menu.png" className="menu-image" />
           <span className="menu-photo-caption">Xem chi tiết ảnh</span>
         </Link>
         <div className="menu-card-body">
-          <div className="menu-card-heading"><h3>{combo.name}</h3><span className="menu-price">{tien(combo.price_vnd)}</span></div>
+          <div className="menu-card-heading"><h3>{combo.name}</h3>{huyHieu(n, combo.name)}<span className="menu-price">{tien(combo.price_vnd)}</span></div>
           {maBan === undefined && <NutTim ten={combo.name} dong={{ menu_combo_id: combo.menu_combo_id, portions: dongGui({ combo, quantity: 1, is_takeaway: false, portions: soSuat(combo, 1) }).portions }} />}
           <button type="button" className="menu-chip menu-details" aria-expanded={!!chiTietMo[combo.menu_combo_id]} aria-controls={`${id}-ct-${combo.menu_combo_id}`} onClick={() => setChiTietMo((cu) => ({ ...cu, [combo.menu_combo_id]: !cu[combo.menu_combo_id] }))}>Thành phần <ChevronDown aria-hidden="true" size={12} /></button>
           {nhomCombo(combo).length > 0 && boChon(`combo-${combo.menu_combo_id}`, nhomCombo(combo), combo)}
@@ -225,24 +232,24 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
           </div></div>
           {stepper(combo.name, (d) => d.combo?.menu_combo_id === combo.menu_combo_id, () => themCombo(combo), true)}
         </div>
-      </article>)}
+      </article>; })}
     </section>}
     {khoiMon.map((k) => <section key={k.key} aria-labelledby={coDanhMuc ? `${id}-category-${k.key}` : undefined} data-component="ProductList" className="menu-section">
       <h2 id={`${id}-category-${k.key}`} className="menu-section-title">{k.name}</h2>
-      {k.items.map((mon) => <article className="menu-card" data-component="ProductCard" key={mon.menu_item_id}>
+      {k.items.map((mon) => { const n = soTrongGio((d) => d.mon?.menu_item_id === mon.menu_item_id); return <article className={lopThe(n)} data-component="ProductCard" key={mon.menu_item_id}>
         <Link href={chiTiet("mon", mon.menu_item_id)} aria-label={`Xem chi tiết món ${mon.item_name}`} className="menu-photo">
           <AnhSanPham ten={mon.item_name} imageUrl={mon.image_url} className="menu-image" />
           <span className="menu-photo-caption">Xem chi tiết ảnh</span>
         </Link>
         <div className="menu-card-body">
-          <div className="menu-card-heading"><h3>{mon.item_name}</h3><div className="menu-price">{giaMon(mon)}</div></div>
+          <div className="menu-card-heading"><h3>{mon.item_name}</h3>{huyHieu(n, mon.item_name)}<div className="menu-price">{giaMon(mon)}</div></div>
           {maBan === undefined && <NutTim ten={mon.item_name} dong={{ menu_item_id: mon.menu_item_id, option_ids: chonNhom(mon.option_groups, []) }} />}
           {mon.item_name === "Canh bánh cuốn" && mon.option_groups.some((g) => g.option_group_name === "Rau")
             ? chonSoBatCanh(mon)
             : <>{mon.option_groups.length > 0 && boChon(`mon-${mon.menu_item_id}`, mon.option_groups)}
               {stepper(mon.item_name, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => onChange([...lines, { mon, quantity: 1, is_takeaway: false, option_ids: daChon(`mon-${mon.menu_item_id}`, mon.option_groups) }]))}</>}
         </div>
-      </article>)}
+      </article>; })}
     </section>)}
     {thongTin}
     <section ref={summary} tabIndex={-1} className="summary mt-3 scroll-mt-16 rounded-[10px] border border-[var(--line)] bg-[var(--card)] p-3" data-component="OrderSummary">

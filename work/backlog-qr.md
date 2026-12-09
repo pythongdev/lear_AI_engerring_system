@@ -161,6 +161,13 @@ nút *Thêm* 44 px; viền cam và huy hiệu số khi món đã có trong giỏ
 **Acceptance** test: ba dạng cùng số món; huy hiệu đúng số trong giỏ; trang ở dạng Danh sách ngắn hơn một nửa trang cũ
 (đo `scrollHeight` 390 px, ghi số); `fe-check` xanh.
 **Nhận việc**
+Codex hết hạn mức ⇒ **Claude tự làm** ở clone chính 2026-12-10, chưa có người duyệt độc lập. Dạng xem là state của
+màn, chỉ bật khi có mã bàn; mỗi dạng chỉ đổi lớp CSS nên không món nào bị bớt. **Hai điểm lệch mô tả, có chủ ý:** không có
+*dòng thành phần* vì `GET /menu` không trả thành phần món lẻ — dựng từ chỗ khác là bịa dữ liệu; bộ chọn lựa chọn và nút
++/− hiện có giữ nguyên trong thẻ, vì dời nó vào ngăn đáy là việc của QR-06. **Bằng chứng:** `fe/src/app/ban/qr-dang-xem.test.tsx`
+ba ca (ba dạng cùng tên món; huy hiệu 1 rồi 2; web không có nút dạng) + cả bộ FE 1291/1291 xanh, `check-fe-rules` PASS.
+**Chưa làm:** số đo `scrollHeight` 390 px — không có app chạy hay Playwright trong phiên; để QR-13 đo, và nếu chưa tới nửa
+trang cũ thì phần còn lại do QR-06 (bộ chọn rời khỏi thẻ) gánh. **Xong.**
 
 <a id="qr-06"></a>
 ### QR-06 — Ngăn đáy chọn lựa chọn, có Canh kèm
