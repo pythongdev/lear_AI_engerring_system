@@ -70,7 +70,10 @@ mọi trang (ADR-152 *màu nhấn cam thành token*), nên không đổi riêng 
 
 **Việc.** Claude đưa chủ repo hai cách: (a) đổi `--brand` sáng sang cam đậm cho cả app; (b) giữ `--brand`, thêm một
 token chữ/nền nút đậm hơn dùng ở nút có chữ trắng. Ghi lựa chọn vào ADR-152 phần *Sửa đổi*; phần sửa code là task
-riêng theo lựa chọn ấy. **Acceptance.** A1 — lời chọn của chủ repo, có ngày, ở ADR-152. **Nhận việc:**
+riêng theo lựa chọn ấy. **Acceptance.** A1 — lời chọn của chủ repo, có ngày, ở ADR-152. **Nhận việc:** Claude
+2026-12-09. Chủ repo chọn (a) *"Đổi --brand cả app"*; ghi ở ADR-152 *Sửa đổi 2026-12-09*. Vì phần code chỉ là một dòng token
+cộng nút chat đang viết thẳng mã cũ, Claude làm luôn trong bước này thay vì mở task riêng. Còn mở: mã tối `#FF7A1A` với
+chữ trắng ≈ 2.6:1, lời chọn chỉ nói chế độ sáng.
 
 <a id="yeuthich-03"></a>
 ## YEUTHICH-03 — Lời mở và khối *Tạo món yêu thích*

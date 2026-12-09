@@ -27,7 +27,7 @@ function VoOChatKhach() {
   function dong() { setMo(false); nutMo.current?.focus(); }
   return <>
     <button ref={nutMo} type="button"
-      className={`fixed right-4 ${coThanhTab ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1rem+env(safe-area-inset-bottom))]"} z-50 flex size-14 items-center justify-center rounded-full bg-[#EA6A0C] text-white shadow-lg hover:bg-[#C95A0A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA6A0C]`}
+      className={`fixed right-4 ${coThanhTab ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1rem+env(safe-area-inset-bottom))]"} z-50 flex size-14 items-center justify-center rounded-full bg-brand text-white shadow-lg hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
       aria-label="Trợ lý bánh cuốn" title="Trợ lý bánh cuốn" aria-expanded={mo}
       aria-controls={mo ? `${id}-bang` : undefined} onClick={() => { if (mo) dong(); else { setDaMo(true); setMo(true); } }}>
       {mo ? <X className="size-7" aria-hidden="true" /> : <MessageCircle className="size-7" aria-hidden="true" />}

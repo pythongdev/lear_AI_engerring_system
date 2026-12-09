@@ -9350,3 +9350,11 @@ Tailwind của từng màn. Bản đo T-411 thấy nút cao 24–36 px và mục
 chạm thành phép kiểm mắt người của skill `fe-nhat-quan` (U4, U8); máy chưa chặn.
 
 **Applies to:** T-413 · T-414 · ADR-100 · ADR-102 · `docs/product/4-fe/01-khung-fe.md` §4, §6 hàng *Nhìn gọn (chủ quán)*
+
+**Sửa đổi 2026-12-09** (Claude Code, `YEUTHICH-02`; chủ repo chọn *"Đổi --brand cả app"* trong câu hỏi có hai phương án):
+điểm 9 đổi mã sáng của `--brand` từ `#EA6A0C` sang cam đậm `#C2410C`, như bản thiết kế
+`docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max.html`. Lý do: chữ trắng trên `#EA6A0C` chỉ khoảng 3.2:1, dưới
+mức 4.5:1 cho chữ thường; trên `#C2410C` khoảng 5.2:1. Một token cho cả app, không thêm token thứ hai (phương án bị bỏ:
+giữ `--brand` và thêm token nút đậm — hai token phải nhớ chọn đúng). Nút mở trợ lý chat (`o-chat-khach.tsx`) đang viết
+thẳng `#EA6A0C` chuyển sang token cùng lượt. **Chưa quyết** (suy ra của Claude, không phải lời chủ repo): mã tối
+`#FF7A1A` với chữ trắng chỉ khoảng 2.6:1; lời chọn này chỉ nói về chế độ sáng.

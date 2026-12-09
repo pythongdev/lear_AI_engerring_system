@@ -97,7 +97,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-423 **Khoá ngoại mới không bị buộc quyết chuyện chỉ mục: chưa quy ước, chưa phép kiểm** — L1 (thêm test và quy ước, không đổi schema), đề xuất DB-B của `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`, mở 2026-12-09 theo yêu cầu chủ repo; **chờ chủ repo chọn chỗ đặt danh sách miễn** trước khi làm · [chi tiết](#t-423)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] YEUTHICH-01 **Trang Món yêu thích tự khai bảng màu riêng `--yt-*`, lệch token chung sáng/tối** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-01)
-- [ ] YEUTHICH-02 **Màu nhấn cam chưa đủ 4.5:1 cho chữ trắng trên nút** — L1; **chờ chủ repo chọn** cách sửa token (ADR-152), lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-02)
 - [ ] YEUTHICH-03 **Lời mở và khối Tạo món yêu thích chưa theo bản thiết kế ui-ux-pro-max** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-03)
 - [ ] YEUTHICH-04 **Thẻ món yêu thích, nút lọc và khối tổng chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-04)
 - [ ] YEUTHICH-05 **Ba danh sách của trang Món yêu thích chưa có nút chuyển dạng Thẻ · Danh sách · Gọn** — L1, Claude thêm dòng §4, Codex làm, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-05)
@@ -125,6 +124,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] YEUTHICH-02 **Màu nhấn cam chưa đủ 4.5:1 cho chữ trắng trên nút** — L1; chủ repo chọn đổi `--brand` cả app 2026-12-09, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-02); **xong 2026-12-09**: ADR-152 *Sửa đổi 2026-12-09*, `--brand` sáng `#C2410C`, nút chat dùng token
 - [x] T-427 **Bản thiết kế trang gọi món QR `/ban/[ma]` (ui-ux-pro-max) chưa có lộ trình chuyển thành code** — L1 (mở lane `QR`, chỉ tài liệu), chủ repo yêu cầu 2026-12-09; Claude viết sổ `work/backlog-qr.md` · [chi tiết](#t-427); **xong 2026-12-09**: 13 bước QR-01…QR-13
 - [x] T-424 **Chưa xác nhận 30 chỉ mục duy nhất cho phép NULL và 5 boolean cho phép NULL: cố ý hay sót** — L0 (chỉ đọc migration; sửa nếu có thì thành task riêng), đề xuất DB-D, mở 2026-12-09 · [chi tiết](#t-424)
 - [x] T-426 **Bản thiết kế Món yêu thích (ui-ux-pro-max) chưa có backlog để sửa code** — L1 (mở lane `YEUTHICH`, chỉ tài liệu), chủ repo yêu cầu 2026-12-09; Claude viết sổ `work/backlog_mon_yeu_thich.md` · [chi tiết](#t-426); **xong 2026-12-09**: 10 bước YEUTHICH-01…YEUTHICH-10, dòng §2 của `CLAUDE.md`
