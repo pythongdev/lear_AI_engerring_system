@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ClipboardList, LayoutGrid } from "lucide-react";
+import { ClipboardList, LayoutGrid, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,16 +13,20 @@ import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 import { loiRaBan } from "@/app/quay/san-xuat/du-lieu-ra-ban";
 import { call, type ApiFailure, type ApiResult } from "@/lib/api/client";
-import { BaoMatKetNoi, TinHieuProvider } from "@/lib/realtime/tin-hieu";
+import { BaoMatKetNoi, TinHieuProvider, useTrangThaiTinHieu } from "@/lib/realtime/tin-hieu";
 import { cotVanHanh, tenCot, type CotVanHanh, type ThuVanHanh } from "./cot-van-hanh";
 import { useBangVanHanh, useHangChoChuQuan, loiVanHanh, type BangVanHanh } from "./du-lieu-van-hanh";
 import { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import "./van-hanh.css";
 
 type Phien = BangVanHanh["sessions"][number];
 type CotHienThi = CotVanHanh | "Giò";
 const cotTongThieu = ["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò"] as const;
 const nhanBan = (p: Phien) => p.tables.map((b) => b.label).join(" + ");
 const gio = (s: string) => new Date(s).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false });
+const gioPhut = (s: string) => gio(s).slice(0, 5);
+// sale_date là ngày bán backend trả (YYYY-MM-DD); chỉ đảo thứ tự chữ, không qua Date để khỏi lệch múi giờ.
+const ngayBan = (d: string) => d.split("-").reverse().join("/");
 const cong = (items: ThuVanHanh[], field: "ordered" | "served" | "missing") => items.reduce((n, i) => n + i[field], 0);
 const thuCot = (items: ThuVanHanh[], cot: CotHienThi) => items.filter((i) => {
   const viTri = cotVanHanh(i);
@@ -196,16 +200,15 @@ function CongThuGhepDon({ waiting, chon, doi, bang }: { waiting?: Phien[]; chon:
   const [tuChoi, setTuChoi] = useState<number | null>(null);
   const [bao, setBao] = useState("");
   const tenBan = (id: number | null) => bang?.sessions.flatMap((p) => p.tables).find((b) => b.dining_table_id === id)?.label ?? (id == null ? "" : `#${id}`);
-  async function gui(loai: "duyet" | "tu-choi" | "mo-lai", id?: number) {
+  async function gui(loai: "duyet" | "tu-choi", id: number) {
     if (chot.current) return;
     chot.current = true; setDangGhi(true); setBao("");
     try {
-      const r = loai === "mo-lai" ? await call(api.POST("/shop-blind/reopening"))
-        : loai === "duyet" ? await call(api.POST("/orders/{sales_order_id}/approval", { params: { path: { sales_order_id: id! } } }))
-          : await call(api.POST("/orders/{sales_order_id}/rejection", { params: { path: { sales_order_id: id! } } }));
+      const r = loai === "duyet" ? await call(api.POST("/orders/{sales_order_id}/approval", { params: { path: { sales_order_id: id } } }))
+        : await call(api.POST("/orders/{sales_order_id}/rejection", { params: { path: { sales_order_id: id } } }));
       if (r.ok) {
         setTuChoi(null);
-        setBao(loai === "mo-lai" ? "Đã mở lại nhận đơn." : `Đã ${loai === "duyet" ? "duyệt" : "từ chối"} đơn ${id}.`);
+        setBao(`Đã ${loai === "duyet" ? "duyệt" : "từ chối"} đơn ${id}.`);
       } else setBao(loiVanHanh(r.failure));
       await qc.invalidateQueries();
     } finally { chot.current = false; setDangGhi(false); }
@@ -215,8 +218,6 @@ function CongThuGhepDon({ waiting, chon, doi, bang }: { waiting?: Phien[]; chon:
     {bao && <p role="status">{bao}</p>}
     {hang.isPending && <p role="status">Đang đọc đơn chờ…</p>}
     {hang.isError && <p role="alert">Chưa đọc được đơn chờ. {loiVanHanh(hang.error as unknown as ApiFailure)} <Button variant="outline" onClick={() => void hang.refetch()}>Đọc lại đơn chờ</Button></p>}
-    {hang.data?.paused_since && <p role="alert">Quán đang tạm dừng nhận đơn từ {gio(hang.data.paused_since)}.</p>}
-    {hang.data?.blind_since && <div role="alert" className="space-y-2"><p>Quán đang không thấy đơn từ {gio(hang.data.blind_since)}. Cần người bấm mở lại trước khi khách đặt món.</p><Button disabled={dangGhi} onClick={() => void gui("mo-lai")}>Mở lại nhận đơn</Button></div>}
     {hang.data?.orders.length === 0 && waiting?.length === 0 && <p>Không có đơn chờ xác nhận hoặc bàn sắp phục vụ.</p>}
     <div className="grid gap-2 sm:grid-cols-2">{hang.data?.orders.map((don) => <article key={`don-${don.sales_order_id}`} aria-label={`Đơn ${don.sales_order_id}`} className="rounded-lg border border-[var(--vh-line)] p-3">
       <h3 className="font-semibold">Đơn {don.sales_order_id} · {don.channel_code === "qr_table" ? `Bàn ${tenBan(don.dining_table_id)}` : don.channel_code === "delivery" ? "Giao tận nơi" : "Khách đến lấy"}</h3>
@@ -301,9 +302,42 @@ function NoiDung({ data, demRa }: { data?: BangVanHanh; demRa?: (chon: ChonDemRa
 }
 export function TrangVanHanh() {
   return <TinHieuProvider duong="/counter/events">
-    <BaoMatKetNoi />
     <NoiDungTrangVanHanh />
   </TinHieuProvider>;
+}
+
+function ChamTinHieu() {
+  const trangThai = useTrangThaiTinHieu();
+  const dut = trangThai === "dut";
+  return <span className={`vh-live${dut ? " off" : ""}`}><i aria-hidden="true" /><span>{trangThai === "song" ? "Đang nhận tín hiệu" : dut ? "Đang nối lại…" : "Đang nối…"}</span></span>;
+}
+
+// Báo đầu trang về nhận đơn (VH-03): đọc cùng khoá hàng chờ với Cộng thử ghép đơn, không thêm lời đọc thứ hai.
+function BaoNhanDon() {
+  const hang = useHangChoChuQuan();
+  const api = useApi();
+  const qc = useQueryClient();
+  const chot = useRef(false);
+  const [dangGhi, setDangGhi] = useState(false);
+  const [bao, setBao] = useState("");
+  async function moLai() {
+    if (chot.current) return;
+    chot.current = true; setDangGhi(true); setBao("");
+    try {
+      const r = await call(api.POST("/shop-blind/reopening"));
+      setBao(r.ok ? "Đã mở lại nhận đơn." : loiVanHanh(r.failure));
+      await qc.invalidateQueries();
+    } finally { chot.current = false; setDangGhi(false); }
+  }
+  return <>
+    {hang.data?.paused_since && <Alert className="vh-bao" role="alert"><AlertDescription><b className="block">Quán đang tạm dừng nhận đơn từ {gioPhut(hang.data.paused_since)}</b></AlertDescription></Alert>}
+    {hang.data?.blind_since && <Alert className="vh-bao" role="alert"><AlertDescription>
+      <b className="block">Quán đang không thấy đơn từ {gioPhut(hang.data.blind_since)}</b>
+      <span className="block">Cần người bấm mở lại trước khi khách đặt món.</span>
+      <Button className="vh-primary vh-bao-nut" disabled={dangGhi} onClick={() => void moLai()}>Mở lại nhận đơn</Button>
+    </AlertDescription></Alert>}
+    {bao && <p role="status">{bao}</p>}
+  </>;
 }
 
 function NoiDungTrangVanHanh() {
@@ -314,97 +348,20 @@ function NoiDungTrangVanHanh() {
   const [ketQua, setKetQua] = useState("");
   // Lề âm bù khoảng đệm p-6 của khung chung dùng cho cả quầy và trạm; không lề âm trên vì thanh điều hướng nằm ngay trên.
   return <div className="trang-van-hanh -mx-3 -mb-3 sm:-mx-2 sm:-mb-2 min-w-0 max-w-7xl space-y-1.5">
-    <header className="space-y-0.5"><h1 className="text-2xl font-semibold">Vận hành</h1>{query.data && <p>Ngày bán: {query.data.sale_date} · Giờ đọc: <time dateTime={query.data.read_at}>{gio(query.data.read_at)}</time></p>}</header>
-    <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>Đọc lại</Button>
+    <header className="vh-dau">
+      <div className="min-w-0 flex-1">
+        <h1>Vận hành</h1>
+        <p>{query.data && <span>Ngày bán {ngayBan(query.data.sale_date)} · đọc lúc <time dateTime={query.data.read_at}>{gio(query.data.read_at)}</time></span>}<ChamTinHieu /></p>
+      </div>
+      <Button variant="outline" size="icon" className="vh-icon-btn" aria-label="Đọc lại tình hình bàn" aria-busy={query.isFetching} disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw aria-hidden="true" /></Button>
+    </header>
+    <BaoMatKetNoi className="vh-bao-dut" tieuDe={query.data ? `Mất kết nối — đang hiện bản đọc lúc ${gioPhut(query.data.read_at)}` : "Mất kết nối"} moTa="Máy tự nối lại. Số trên màn có thể đã cũ." />
+    <BaoNhanDon />
     {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc tình hình bàn…"}</p>}
     {query.isError && <Alert className="vh-alert" role="alert"><AlertDescription>Chưa đọc được tình hình bàn. {loiVanHanh(query.error as unknown as ApiFailure)}{query.data && ` Đang hiện bản đọc trước, lúc ${gio(query.data.read_at)}.`}</AlertDescription></Alert>}
     {query.data && query.isFetching && <p role="status">Đang đọc lại tình hình bàn…</p>}
     <NoiDung data={query.data} demRa={duocGhi ? (chon) => { setKetQua(""); setChonDemRa(chon); } : undefined} />
     {ketQua && <p role="status" aria-label="Kết quả đem ra">{ketQua}</p>}
     {chonDemRa && duocGhi && <HopDemRa chon={chonDemRa} dong={() => setChonDemRa(null)} bao={setKetQua} docLai={() => { void query.refetch(); }} />}
-    <style>{`
-      /* DialogContent is portalled, so it also carries the page token scope. */
-      .trang-van-hanh {
-        --vh-bg:#FFFFFF; --vh-card:#F3F4F6; --vh-line:#E5E7EB;
-        --vh-muted:#6B7280; --vh-accent:var(--brand); --vh-field:#E5E7EB;
-        --vh-text:#111827; --vh-on-accent:#fff;
-        --vh-serving-bg:#E8F1EC; --vh-serving-ink:#24543A;
-        --vh-warning-bg:#F5EED6; --vh-warning-ink:#66551D;
-        --vh-vacant-bg:var(--vh-bg); --vh-vacant-ink:var(--vh-muted);
-        background:var(--vh-bg); color:var(--vh-text); font-size:12px; line-height:1.45;
-      }
-      .dark .trang-van-hanh {
-        --vh-bg:#000000; --vh-card:#1F2937; --vh-line:#2D3748;
-        --vh-muted:#9CA3AF; --vh-accent:var(--brand); --vh-field:#374151;
-        --vh-text:#F9FAFB; --vh-serving-bg:#18352A; --vh-serving-ink:#B7D9C5;
-        --vh-warning-bg:#38321E; --vh-warning-ink:#E2D398;
-      }
-      .trang-van-hanh .vh-card {
-        min-width:0; background:var(--vh-card); border:1px solid var(--vh-line);
-        border-radius:10px; padding:8px;
-      }
-      .trang-van-hanh h1 { font-size:20px; font-weight:600; text-transform:uppercase; }
-      .trang-van-hanh h2, .trang-van-hanh h3 { font-size:14px; font-weight:500; }
-      .trang-van-hanh header p, .trang-van-hanh .vh-muted,
-      .trang-van-hanh .vh-card > p { color:var(--vh-muted); }
-      .trang-van-hanh button {
-        border:1px solid var(--vh-line); border-radius:7px; background:transparent;
-        color:inherit; font:inherit; padding:6px 10px; box-shadow:none;
-      }
-      .trang-van-hanh button:hover { filter:brightness(1.15); }
-      .trang-van-hanh :focus-visible { outline:2px solid var(--vh-accent); outline-offset:3px; box-shadow:none; }
-      .trang-van-hanh .vh-primary, .trang-van-hanh .vh-checkbox[data-state="checked"] {
-        background:var(--vh-accent); border-color:var(--vh-accent); color:var(--vh-on-accent);
-      }
-      .trang-van-hanh .vh-checkbox { width:18px; height:18px; padding:0; border-radius:4px; flex-shrink:0; }
-      .trang-van-hanh .vh-table-scroll {
-        min-width:0; max-width:100%; overflow-x:auto; border:1px solid var(--vh-line); border-radius:8px;
-      }
-      .trang-van-hanh .vh-table-scroll:has(.bang-tong-thieu) { border:0; border-radius:0; }
-      .trang-van-hanh table { border-collapse:collapse; font-size:12px; margin:0; }
-      .trang-van-hanh th { color:var(--vh-muted); font-weight:400; }
-      .trang-van-hanh :where(tr:hover, tr:has([aria-expanded="true"])) { background:none; }
-      .trang-van-hanh th, .trang-van-hanh td { height:auto; white-space:normal; padding:6px; border-bottom:1px solid var(--vh-line); vertical-align:top; }
-      .trang-van-hanh td { font-variant-numeric:tabular-nums; }
-      .trang-van-hanh tfoot { background:var(--vh-field); font-weight:700; }
-      .trang-van-hanh tfoot th { font-weight:700; }
-      .trang-van-hanh .bang-tong-thieu td { text-align:center; white-space:nowrap; font-size:16px; }
-      .trang-van-hanh .khong { color:var(--vh-muted); }
-      .trang-van-hanh .nhieu { background:var(--vh-warning-bg); color:var(--vh-warning-ink); border-radius:4px; padding:0 4px; }
-      .trang-van-hanh .dong-ghep { background:var(--vh-field); color:var(--vh-text); }
-      .trang-van-hanh .them { color:var(--vh-text); font-weight:700; }
-      .trang-van-hanh .tien { color:var(--vh-accent); font-weight:700; }
-      .trang-van-hanh .chon-ban {
-        min-height:44px; padding:0 4px; border:0; color:var(--vh-text);
-        font-weight:700; text-decoration:underline; text-underline-offset:3px;
-      }
-      .trang-van-hanh .chon-ban[aria-expanded="true"] { color:var(--vh-accent); background:var(--vh-field); text-decoration:none; }
-      .trang-van-hanh .o-so, .trang-van-hanh.vh-dialog button { min-height:36px; min-width:44px; }
-      .trang-van-hanh .choice { padding:8px; border:1px solid var(--vh-line); border-radius:10px; }
-      .trang-van-hanh .choice label { cursor:pointer; font-weight:600; }
-      .trang-van-hanh .choice:has([role="checkbox"][data-state="checked"]) { background:var(--vh-field); border-color:var(--vh-accent); }
-      .trang-van-hanh .number { display:inline-block; font-size:28px; font-weight:600; line-height:1.2; margin:0; color:var(--vh-text); }
-      .trang-van-hanh .table-map { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:4px; }
-      .trang-van-hanh .table-tile { border:1px solid var(--vh-line); border-radius:10px; padding:6px 4px; text-align:center; overflow-wrap:anywhere; }
-      .trang-van-hanh .serving { background:var(--vh-serving-bg); color:var(--vh-serving-ink); }
-      .trang-van-hanh .waiting { background:var(--vh-warning-bg); color:var(--vh-warning-ink); }
-      .trang-van-hanh .vacant { background:var(--vh-vacant-bg); color:var(--vh-vacant-ink); }
-      .trang-van-hanh .lich-su-ban { display:grid; gap:4px; }
-      .trang-van-hanh .lich-su-ban > div { border:1px solid var(--vh-line); border-radius:10px; background:var(--vh-card); padding:6px 8px; }
-      .trang-van-hanh .lich-su-ban h4 { margin-bottom:4px; }
-      .trang-van-hanh .lich-su-ban li { padding:4px 0; border-top:1px solid var(--vh-line); font-size:14px; }
-      .trang-van-hanh .border { border-color:var(--vh-line); }
-      .trang-van-hanh .vh-alert, .trang-van-hanh.vh-dialog { background:var(--vh-card); color:var(--vh-text); border:1px solid var(--vh-line); box-shadow:none; }
-      .trang-van-hanh.vh-dialog { border-radius:12px; }
-      @media (max-width: 640px) {
-        .trang-van-hanh .table-map { grid-template-columns:repeat(3,minmax(0,1fr)); }
-        .trang-van-hanh .bang-day-du, .trang-van-hanh .bang-day-du tbody, .trang-van-hanh .bang-day-du tfoot { display:block; width:100%; }
-        .trang-van-hanh .bang-day-du thead { display:none; }
-        .trang-van-hanh .bang-day-du tr { display:block; border-bottom:1px solid var(--vh-line); padding:6px; }
-        .trang-van-hanh .bang-day-du th { display:block; text-align:left; }
-        .trang-van-hanh .bang-day-du td { display:flex; justify-content:space-between; gap:8px; }
-        .trang-van-hanh .bang-day-du td::before { content:attr(data-label); font-weight:400; color:var(--vh-muted); }
-      }
-    `}</style>
   </div>;
 }

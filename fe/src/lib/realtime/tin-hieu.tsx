@@ -10,7 +10,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useApi } from "@/lib/api/provider";
 
-type TrangThai = "dang-noi" | "song" | "dut";
+export type TrangThai = "dang-noi" | "song" | "dut";
 const TinHieu = createContext<TrangThai>("dang-noi");
 const choNoiLai = (lan: number) => Math.min(1000 * 2 ** (lan - 1), 10_000);
 
@@ -121,9 +121,20 @@ export function TinHieuProvider({ children, duong, noiLaiSauMs = choNoiLai, hetH
   return <TinHieu.Provider value={trangThai}>{children}</TinHieu.Provider>;
 }
 
-export function BaoMatKetNoi() {
+// Trạng thái luồng để màn bày chữ "đang nhận tín hiệu / đang nối lại" (VH-03); chỉ đọc, không đổi hành vi provider.
+export function useTrangThaiTinHieu(): TrangThai {
+  return useContext(TinHieu);
+}
+
+// Mặc định giữ chữ và chỗ dính của quầy, trạm. Màn truyền tieuDe + moTa thì bày hai dòng tại chỗ (VH-03, /chu-quan/van-hanh).
+export function BaoMatKetNoi({ tieuDe, moTa, className }: { tieuDe?: string; moTa?: string; className?: string } = {}) {
   const trangThai = useContext(TinHieu);
   if (trangThai !== "dut") return null;
+  if (tieuDe) return (
+    <Alert variant="destructive" className={className}>
+      <AlertDescription><b className="block">{tieuDe}</b>{moTa && <span className="block">{moTa}</span>}</AlertDescription>
+    </Alert>
+  );
   return (
     <Alert variant="destructive" className="sticky top-0 z-50">
       <AlertDescription>Mất kết nối trực tiếp. Đang tự nối lại.</AlertDescription>

@@ -1,0 +1,102 @@
+/* Trang Vận hành (/chu-quan/van-hanh) — CSS thường có lớp gốc .trang-van-hanh (01-khung-fe §4, khuôn ThucDonKhach).
+   VH-03 (2026-12-09): mọi màu qua token globals.css, không mã màu viết thẳng (ADR-152 điểm 4); tối đổi theo .dark của token.
+   DialogContent được portal ra ngoài, nên hộp thoại cũng mang lớp .trang-van-hanh để nhận các biến dưới. */
+.trang-van-hanh {
+  --vh-bg:var(--background); --vh-card:var(--card); --vh-line:var(--border);
+  --vh-muted:var(--muted-foreground); --vh-accent:var(--brand); --vh-field:var(--muted);
+  --vh-text:var(--foreground); --vh-on-accent:var(--primary-foreground);
+  --vh-serving-bg:var(--muted); --vh-serving-ink:var(--foreground);
+  --vh-warning-bg:color-mix(in oklch, var(--brand) 12%, var(--background)); --vh-warning-ink:var(--foreground);
+  --vh-vacant-bg:var(--vh-bg); --vh-vacant-ink:var(--vh-muted);
+  background:var(--vh-bg); color:var(--vh-text); font-size:12px; line-height:1.45;
+}
+.trang-van-hanh .vh-card {
+  min-width:0; background:var(--vh-card); border:1px solid var(--vh-line);
+  border-radius:10px; padding:8px;
+}
+.trang-van-hanh h2, .trang-van-hanh h3 { font-size:14px; font-weight:500; }
+.trang-van-hanh .vh-muted,
+.trang-van-hanh .vh-card > p { color:var(--vh-muted); }
+.trang-van-hanh button {
+  border:1px solid var(--vh-line); border-radius:7px; background:transparent;
+  color:inherit; font:inherit; padding:6px 10px; box-shadow:none;
+}
+.trang-van-hanh button:hover { filter:brightness(1.15); }
+.trang-van-hanh :focus-visible { outline:2px solid var(--vh-accent); outline-offset:3px; box-shadow:none; }
+.trang-van-hanh .vh-primary, .trang-van-hanh .vh-checkbox[data-state="checked"] {
+  background:var(--vh-accent); border-color:var(--vh-accent); color:var(--vh-on-accent);
+}
+.trang-van-hanh .vh-checkbox { width:18px; height:18px; padding:0; border-radius:4px; flex-shrink:0; }
+.trang-van-hanh .vh-table-scroll {
+  min-width:0; max-width:100%; overflow-x:auto; border:1px solid var(--vh-line); border-radius:8px;
+}
+.trang-van-hanh .vh-table-scroll:has(.bang-tong-thieu) { border:0; border-radius:0; }
+.trang-van-hanh table { border-collapse:collapse; font-size:12px; margin:0; }
+.trang-van-hanh th { color:var(--vh-muted); font-weight:400; }
+.trang-van-hanh :where(tr:hover, tr:has([aria-expanded="true"])) { background:none; }
+.trang-van-hanh th, .trang-van-hanh td { height:auto; white-space:normal; padding:6px; border-bottom:1px solid var(--vh-line); vertical-align:top; }
+.trang-van-hanh td { font-variant-numeric:tabular-nums; }
+.trang-van-hanh tfoot { background:var(--vh-field); font-weight:700; }
+.trang-van-hanh tfoot th { font-weight:700; }
+.trang-van-hanh .bang-tong-thieu td { text-align:center; white-space:nowrap; font-size:16px; }
+.trang-van-hanh .khong { color:var(--vh-muted); }
+.trang-van-hanh .nhieu { background:var(--vh-warning-bg); color:var(--vh-warning-ink); border-radius:4px; padding:0 4px; }
+.trang-van-hanh .dong-ghep { background:var(--vh-field); color:var(--vh-text); }
+.trang-van-hanh .them { color:var(--vh-text); font-weight:700; }
+.trang-van-hanh .tien { color:var(--vh-accent); font-weight:700; }
+.trang-van-hanh .chon-ban {
+  min-height:44px; padding:0 4px; border:0; color:var(--vh-text);
+  font-weight:700; text-decoration:underline; text-underline-offset:3px;
+}
+.trang-van-hanh .chon-ban[aria-expanded="true"] { color:var(--vh-accent); background:var(--vh-field); text-decoration:none; }
+.trang-van-hanh .o-so, .trang-van-hanh.vh-dialog button { min-height:36px; min-width:44px; }
+.trang-van-hanh .choice { padding:8px; border:1px solid var(--vh-line); border-radius:10px; }
+.trang-van-hanh .choice label { cursor:pointer; font-weight:600; }
+.trang-van-hanh .choice:has([role="checkbox"][data-state="checked"]) { background:var(--vh-field); border-color:var(--vh-accent); }
+.trang-van-hanh .number { display:inline-block; font-size:28px; font-weight:600; line-height:1.2; margin:0; color:var(--vh-text); }
+.trang-van-hanh .table-map { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:4px; }
+.trang-van-hanh .table-tile { border:1px solid var(--vh-line); border-radius:10px; padding:6px 4px; text-align:center; overflow-wrap:anywhere; }
+.trang-van-hanh .serving { background:var(--vh-serving-bg); color:var(--vh-serving-ink); }
+.trang-van-hanh .waiting { background:var(--vh-warning-bg); color:var(--vh-warning-ink); }
+.trang-van-hanh .vacant { background:var(--vh-vacant-bg); color:var(--vh-vacant-ink); }
+.trang-van-hanh .lich-su-ban { display:grid; gap:4px; }
+.trang-van-hanh .lich-su-ban > div { border:1px solid var(--vh-line); border-radius:10px; background:var(--vh-card); padding:6px 8px; }
+.trang-van-hanh .lich-su-ban h4 { margin-bottom:4px; }
+.trang-van-hanh .lich-su-ban li { padding:4px 0; border-top:1px solid var(--vh-line); font-size:14px; }
+.trang-van-hanh .border { border-color:var(--vh-line); }
+.trang-van-hanh .vh-alert, .trang-van-hanh.vh-dialog { background:var(--vh-card); color:var(--vh-text); border:1px solid var(--vh-line); box-shadow:none; }
+.trang-van-hanh.vh-dialog { border-radius:12px; }
+@media (max-width: 640px) {
+  .trang-van-hanh .table-map { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .trang-van-hanh .bang-day-du, .trang-van-hanh .bang-day-du tbody, .trang-van-hanh .bang-day-du tfoot { display:block; width:100%; }
+  .trang-van-hanh .bang-day-du thead { display:none; }
+  .trang-van-hanh .bang-day-du tr { display:block; border-bottom:1px solid var(--vh-line); padding:6px; }
+  .trang-van-hanh .bang-day-du th { display:block; text-align:left; }
+  .trang-van-hanh .bang-day-du td { display:flex; justify-content:space-between; gap:8px; }
+  .trang-van-hanh .bang-day-du td::before { content:attr(data-label); font-weight:400; color:var(--vh-muted); }
+}
+
+/* Đầu trang dính (bản thiết kế .appbar): thanh điều hướng chủ quán không dính nên top:0 không đè nó. */
+.trang-van-hanh .vh-dau {
+  position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:8px 12px;
+  background:color-mix(in oklch, var(--vh-bg) 92%, transparent); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--vh-line);
+}
+.trang-van-hanh .vh-dau h1 { font-size:24px; font-weight:600; line-height:1.2; letter-spacing:-.02em; margin:0; }
+.trang-van-hanh .vh-dau p {
+  margin:2px 0 0; font-size:14px; color:var(--vh-muted); display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px;
+}
+.trang-van-hanh .vh-live { display:inline-flex; align-items:center; gap:5px; font-weight:600; color:var(--vh-text); }
+.trang-van-hanh .vh-live i { width:8px; height:8px; border-radius:50%; background:var(--vh-text); }
+.trang-van-hanh .vh-live.off { color:var(--destructive); }
+.trang-van-hanh .vh-live.off i { background:var(--destructive); border-radius:1px; }
+.trang-van-hanh .vh-icon-btn { width:44px; height:44px; min-width:44px; padding:0; display:grid; place-items:center; border-radius:12px; }
+.trang-van-hanh .vh-icon-btn svg { width:20px; height:20px; }
+.trang-van-hanh .vh-icon-btn[aria-busy="true"] svg { animation:vh-quay .8s linear infinite; }
+@keyframes vh-quay { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .trang-van-hanh .vh-icon-btn[aria-busy="true"] svg { animation:none; } }
+/* Báo đầu trang: khoảng mù, tạm dừng (nền cam nhạt + chữ, không chỉ màu); mất kết nối dùng biến thể destructive. */
+.trang-van-hanh .vh-bao, .trang-van-hanh .vh-bao-dut { margin:0 12px; font-size:14px; }
+.trang-van-hanh .vh-bao { background:var(--vh-warning-bg); color:var(--vh-warning-ink); border:1px solid color-mix(in oklch, var(--brand) 35%, transparent); }
+.trang-van-hanh .vh-bao b, .trang-van-hanh .vh-bao-dut b { font-size:16px; }
+.trang-van-hanh .vh-bao-nut { margin-top:8px; min-height:44px; }

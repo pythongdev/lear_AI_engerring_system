@@ -118,6 +118,12 @@ chấm trạng thái luồng có chữ *Đang nhận tín hiệu* / *Đang nối
 Tổng thiếu và nút mở lại vẫn gọi đúng cửa; `grep -nE '#[0-9A-Fa-f]{3,8}\b' fe/src/app/chu-quan/_components/van-hanh.tsx` không ra dòng nào; `fe-check`
 xanh.
 **Nhận việc**
+Claude giao Codex 2026-12-09, worktree `../lean_wt/VH-03`, nhánh `codex/VH-03` từ `4d68560`; phiếu và báo cáo ở
+`../lean_wt/_claude_logs/VH/`. Codex hết hạn mức; chủ repo 2026-12-09 *"tự làm"* — Claude Code làm ở clone chính.
+**Xong 2026-12-09:** đầu trang dính, chữ trạng thái luồng (`useTrangThaiTinHieu`), nút biểu tượng đọc lại, báo mất kết nối
+hai dòng, báo tạm dừng + khoảng mù dời lên đầu trang; CSS sang `van-hanh.css` qua token. Test: hai ca `VH-03:` trong
+`van-hanh.test.tsx`; `fe-check` 1292 test xanh; gate chỉ đỏ ở `be-check` gói `don` (test viết trước của QR-03).
+Lệch nhỏ có chủ ý: lúc chưa nối lần đầu chữ là *Đang nối…* (bản thiết kế chỉ có hai trạng thái).
 
 <a id="vh-04"></a>
 ### VH-04 — Dải bốn thẻ số và thanh nhảy dính
