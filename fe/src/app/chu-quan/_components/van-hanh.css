@@ -157,3 +157,15 @@
 .trang-van-hanh .vh-o .o-so { min-height:44px; width:100%; font-size:20px; font-weight:700; padding:0 2px; }
 .trang-van-hanh .vh-mon-btn { justify-self:start; }
 .trang-van-hanh .vh-mon { border-top:1px solid var(--vh-line); padding-top:8px; font-size:14px; }
+/* VH-06: ba phần của Hiện món đã đặt — Khách gọi (khung nhấn nhẹ), Tách theo thành phần, Đã đem ra. */
+.trang-van-hanh .vh-mon h4 { font-size:14px; font-weight:600; margin:8px 0 4px; }
+.trang-van-hanh .vh-mon ul { list-style:none; margin:0; padding:0; }
+.trang-van-hanh .vh-mon li > b { min-width:24px; text-align:right; font-size:16px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-mon small { display:block; font-size:14px; color:var(--vh-muted); }
+.trang-van-hanh .mon-goc { padding:4px 12px; border-radius:8px; background:color-mix(in srgb, var(--vh-accent) 8%, var(--card)); border:1px solid color-mix(in srgb, var(--vh-accent) 25%, transparent); }
+.trang-van-hanh .mon-goc li { display:flex; gap:12px; padding:4px 0; }
+.trang-van-hanh .mon-goc li + li { border-top:1px dashed var(--vh-line); }
+.trang-van-hanh .mon-list li { display:flex; align-items:center; gap:12px; min-height:44px; padding:4px 0; border-bottom:1px solid var(--vh-line); }
+.trang-van-hanh .mon-list li:last-child { border-bottom:0; }
+.trang-van-hanh .mon-list .r { margin-left:auto; }
+.trang-van-hanh .mon-ra li { padding:4px 0; font-variant-numeric:tabular-nums; }

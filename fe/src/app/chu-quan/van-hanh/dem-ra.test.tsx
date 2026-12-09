@@ -82,7 +82,7 @@ describe("Vận hành — bấm ô số ghi đã đem ra (T-228)", () => {
     const btn = b.getByRole("button", { name: "Hiện món đã đặt Bàn 01" });
     fireEvent.click(btn);
     const detail = document.getElementById(btn.getAttribute("aria-controls")!)!;
-    expect(within(detail).getByText("Bánh cuốn đã ghi · · Số lượng 5 · 50.000đ")).toBeTruthy();
+    expect(detail.querySelector(".mon-goc li")!.textContent).toBe("5Bánh cuốn đã ghi");
     fireEvent.click((await vung()).getByRole("button", { name: "Báo đem ra Bàn 01" }));
     await chon("Đem ra Bàn 01 · Thịt", "2");
     const xn = await screen.findByRole("dialog", { name: "Xác nhận đem ra" });
