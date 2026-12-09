@@ -181,6 +181,15 @@ Gộp dòng giỏ như T-268 (cùng món, cùng lựa chọn).
 **Acceptance** test: Chay ẩn Lượng nhân; thêm món kèm 2 bát *Ít rau* ra hai dòng giỏ đúng `option_ids`; focus trả về nút
 *Thêm*; `fe-check` xanh.
 **Nhận việc**
+Codex hết hạn mức ⇒ **Claude tự làm** ở clone chính 2026-12-10, chưa có người duyệt độc lập. Ngăn là `Dialog` của bộ UI
+(gỡ khỏi DOM khi đóng nên không có lỗi ngăn đóng lộ ra), mang lớp `khach-menu` để có biến màu. Chỉ màn QR; `/dat-mon` vẫn
+chọn trên thẻ và thêm thẳng. **Hai quyết định của Claude:** thẻ *Canh bánh cuốn* không mở ngăn (ngăn của nó sẽ lặp lại chính
+khối canh) — vẫn là ba bộ đếm theo rau như T-261; nhãn *miễn phí* lấy từ giá menu bằng 0 (shop-facts: bát canh 0đ), giá khác
+0 thì hiện giá. Test cũ của màn QR bấm *Thêm* rồi chờ món vào giỏ ⇒ thêm bước *Thêm vào giỏ*; các ca chọn trên thẻ ở
+`thuc-don-khach.test.tsx` chạy dạng web, năm ca cần mã bàn chạy dạng QR; một ca đổi câu kiểm vì nay gộp vào dòng sẵn có.
+**Bằng chứng:** `fe/src/app/ban/qr-ngan-chon.test.tsx` bốn ca (Chay ẩn Lượng nhân; 2 bát *Ít rau* ra hai dòng
+`[11,21]×2` · `[32]×2`; `Esc` không thêm và trả focus; web không mở ngăn) + cả bộ FE 1300/1300, `check-fe-rules` PASS.
+**Chưa làm:** ảnh chụp 390 px của ngăn — để QR-13. **Xong.**
 
 <a id="qr-07"></a>
 ### QR-07 — Thanh giỏ dính và ngăn *Xem lại*

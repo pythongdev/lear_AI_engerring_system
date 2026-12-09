@@ -11,11 +11,18 @@ function mo(ma?: string) {
   const backend = clientBackend(undefined, () => ({ status: 201, body: { total_vnd: 71000, sales_order_id: 70 } }));
   render(<ApiProvider fetch={backend.fetch}><PhieuKhach ma={ma} nhan="4" initialMenu={menuMau} /></ApiProvider>);
 }
+// QR-06: ở màn QR, Thêm mở ngăn đáy; xác nhận bằng Thêm vào giỏ với lựa chọn mặc định. Trang web thêm thẳng.
+const them = (name: string) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+  const ngan = screen.queryByRole("dialog");
+  if (ngan?.getAttribute("data-component") === "NganChonMon") fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
+};
+
 it("T372: QR có link ở header, gửi thành công thêm link ngay dưới lời báo", async () => {
   mo("ma-4");
   const header = screen.getByRole("heading", { name: "Bàn 4" }).closest("header")!;
   expect(within(header).getByRole("link", { name: "Theo dõi món" }).getAttribute("href")).toBe("/ban/ma-4/theo-doi");
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
+  them("Thêm Canh");
   const gui = screen.getByRole("button", { name: "Đặt món" }) as HTMLButtonElement;
   await waitFor(() => expect(gui.disabled).toBe(false));
   fireEvent.click(gui);
@@ -27,7 +34,7 @@ it("T372: QR có link ở header, gửi thành công thêm link ngay dưới l�
 it("T372: chế độ /dat-mon không có link Theo dõi món cả trước và sau khi gửi", async () => {
   mo();
   expect(screen.queryByRole("link", { name: "Theo dõi món" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
+  them("Thêm Canh");
   fireEvent.click(screen.getByRole("radio", { name: "Giao tận nơi" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Số điện thoại" }), { target: { value: "0900000000" } });
   fireEvent.change(screen.getByRole("textbox", { name: "Địa chỉ giao" }), { target: { value: "Địa chỉ thử" } });

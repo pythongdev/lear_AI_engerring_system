@@ -24,6 +24,13 @@ afterEach(() => {
 const buocDangO = () => within(screen.getByRole("list", { name: "Các bước gọi món", hidden: true })).getAllByRole("listitem", { hidden: true })
   .filter((li) => li.getAttribute("aria-current") === "step").map((li) => li.textContent?.replace(/^\d/, ""));
 
+// QR-06: ở màn QR, Thêm mở ngăn đáy; xác nhận bằng Thêm vào giỏ với lựa chọn mặc định. Trang web thêm thẳng.
+const them = (name: string) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+  const ngan = screen.queryByRole("dialog");
+  if (ngan?.getAttribute("data-component") === "NganChonMon") fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
+};
+
 it("QR-04: dải bước ở Chọn món, mở Xem lại là bước 2, đóng thì về bước 1, đang gửi là bước 3", async () => {
   let tra!: (r: TraLoi) => void;
   serverBackend(QR_BAN_3);
@@ -31,7 +38,7 @@ it("QR-04: dải bước ở Chọn món, mở Xem lại là bước 2, đóng t
   const b = clientBackend(undefined, () => new Promise<TraLoi>((r) => { tra = r; }));
   render(<ApiProvider fetch={b.fetch}>{trang}</ApiProvider>);
   expect(buocDangO()).toEqual(["Chọn món"]);
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
+  them("Thêm Canh");
   const datMon = () => screen.getByRole("button", { name: /Đặt món|Đang gửi/ }) as HTMLButtonElement;
   await waitFor(() => expect(datMon().disabled).toBe(false));
   fireEvent.click(datMon());

@@ -53,6 +53,13 @@ const nut = (ten: string) => within(theDanhMuc()).getByRole("button", { name: te
 const tieuDe2 = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.trim());
 const monTrong = (vung: string) => within(screen.getByRole("region", { name: vung })).getAllByRole("heading", { level: 3 }).map((h) => h.textContent?.trim());
 
+// QR-06: ở màn QR, Thêm mở ngăn đáy; xác nhận bằng Thêm vào giỏ với lựa chọn mặc định. Trang web thêm thẳng.
+const them = (name: string) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+  const ngan = screen.queryByRole("dialog");
+  if (ngan?.getAttribute("data-component") === "NganChonMon") fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
+};
+
 it("D1 hàng thẻ theo đúng thứ tự API, Tất cả bấm sẵn và bày mọi khối theo danh mục", () => {
   mo(menuCoDanhMuc());
   const nhan = within(theDanhMuc()).getAllByRole("button").map((b) => b.textContent?.trim());
@@ -104,7 +111,7 @@ it("D3 tìm món lọc trong thẻ đang bấm; không còn gì thì báo không
 it("D4 đổi thẻ không làm mất giỏ", () => {
   mo(menuCoDanhMuc());
   fireEvent.click(nut("Ăn kèm"));
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Chả quế" }));
+  them("Thêm Chả quế");
   expect(screen.getByRole("button", { name: "1 món" })).toBeTruthy();
   fireEvent.click(nut("Bánh cuốn"));
   expect(screen.getByRole("button", { name: "1 món" })).toBeTruthy();

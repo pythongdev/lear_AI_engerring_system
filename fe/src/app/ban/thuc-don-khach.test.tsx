@@ -8,7 +8,8 @@ import type { components } from "@/lib/api/schema";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); useNhapKhach.getState().xoaHet(); });
 
-async function mo(tinhThu?: (...a: Parameters<Ghi>) => Promise<TraLoi>, suaMenu?: (menu: components["schemas"]["Menu"]) => void) {
+// QR-06: chọn lựa chọn ngay trên thẻ chỉ còn ở trang web, nên mặc định dựng dạng web; ca cần mã bàn truyền `qr`.
+async function mo(tinhThu?: (...a: Parameters<Ghi>) => Promise<TraLoi>, suaMenu?: (menu: components["schemas"]["Menu"]) => void, qr = false) {
   serverBackend();
   const menu: components["schemas"]["Menu"] = await (await fetch("http://localhost/menu")).json();
   menu.items[0].option_groups[0].options.push({ menu_option_id: 13, option_name: "Thịt + mộc nhĩ", is_default: false });
@@ -26,10 +27,15 @@ async function mo(tinhThu?: (...a: Parameters<Ghi>) => Promise<TraLoi>, suaMenu?
     if (new URL(url).pathname.replace(/^\/api/, "") === "/menu") return Response.json(menu);
     return b.fetch(input instanceof Request ? input : new Request(input));
   };
-  render(<ApiProvider fetch={fetchMenu}><PhieuKhach ma="test-menu" nhan="3" initialMenu={menu} /></ApiProvider>);
+  render(<ApiProvider fetch={fetchMenu}>{qr ? <PhieuKhach ma="test-menu" nhan="3" initialMenu={menu} /> : <PhieuKhach initialMenu={menu} />}</ApiProvider>);
   return b;
 }
-const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+// Ở màn QR, Thêm mở ngăn đáy (QR-06): xác nhận luôn bằng Thêm vào giỏ với lựa chọn mặc định.
+const click = (name: string) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+  const ngan = screen.queryByRole("dialog");
+  if (ngan?.getAttribute("data-component") === "NganChonMon") fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
+};
 const dong = (n: number) => within(screen.getByRole("region", { name: `Dòng ${n}` }));
 // Thành phần combo đã gộp trong tóm tắt, ví dụ "×2 Bánh cuốn".
 const thanhPhan = (n: number) => [...screen.getByRole("region", { name: `Dòng ${n}` }).querySelectorAll("li")].map((li) => li.textContent?.replace(/\s+/g, " ").trim());
@@ -109,7 +115,7 @@ it("T-400: nút − / + ở tóm tắt đổi số lượng dòng, báo giá đ�
 });
 
 it("T-402: hộp xác nhận hiện mỗi dòng như tóm tắt — combo nhiều suất một dòng lựa chọn gộp và giá dòng, không lặp từng suất", async () => {
-  await mo(giaTheoDong);
+  await mo(giaTheoDong, undefined, true);
   click("Thêm combo Đầy đặn");
   await screen.findByRole("region", { name: "Dòng 1" });
   fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
@@ -236,7 +242,7 @@ it("thêm cùng combo cùng lựa chọn thì gom một dòng cộng số lượ
 });
 
 it("ảnh thẻ dẫn đúng chi tiết combo/món và giữ mã bàn", async () => {
-  await mo();
+  await mo(undefined, undefined, true);
   expect(within(card("Thêm combo Đầy đặn")).getByRole("link", { name: "Xem chi tiết combo Đầy đặn" }).getAttribute("href")).toBe("/thuc-don/combo/99?ban=test-menu");
   expect(within(card("Thêm Bánh cuốn")).getByRole("link", { name: "Xem chi tiết món Bánh cuốn" }).getAttribute("href")).toBe("/thuc-don/mon/1?ban=test-menu");
 });
@@ -265,7 +271,7 @@ it("canh bánh cuốn có ba bộ đếm theo Rau, chỉ đổi đúng mức đ�
     { option_group_id: 7, option_group_name: "Rau", prerequisite_option_ids: [], options: [
       { menu_option_id: 31, option_name: "Không rau", is_default: false }, { menu_option_id: 32, option_name: "Ít rau", is_default: true },
       { menu_option_id: 33, option_name: "Nhiều rau", is_default: false }] },
-  ], prices: [{ option_ids: [31], unit_price_vnd: 0 }, { option_ids: [32], unit_price_vnd: 0 }, { option_ids: [33], unit_price_vnd: 0 }], menu_category_id: null }));
+  ], prices: [{ option_ids: [31], unit_price_vnd: 0 }, { option_ids: [32], unit_price_vnd: 0 }, { option_ids: [33], unit_price_vnd: 0 }], menu_category_id: null }), true);
   const list = screen.getByRole("heading", { name: "MÓN LẺ" }).closest("section")!;
   expect([...list.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Bánh cuốn", "Canh bánh cuốn"]);
   expect(screen.queryByRole("button", { name: "Thêm Canh" })).toBeNull();
@@ -310,7 +316,7 @@ it("canh bánh cuốn có ba bộ đếm theo Rau, chỉ đổi đúng mức đ�
 
 
 it("món không lựa chọn gộp số lượng; xoá dòng gộp bỏ toàn bộ số lượng", async () => {
-  const b = await mo();
+  const b = await mo(undefined, undefined, true);
   click("Thêm Canh"); click("Thêm Canh");
   expect(screen.queryByRole("region", { name: "Dòng 2" })).toBeNull();
   expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
@@ -344,7 +350,7 @@ it("nháp cũ gộp cùng tập lựa chọn dù đảo thứ tự; khác món h
       { menu_option_id: 31, option_name: "Ít rau", is_default: true },
       { menu_option_id: 32, option_name: "Nhiều rau", is_default: false },
     ] },
-  ], prices: [{ option_ids: [31], unit_price_vnd: 0 }, { option_ids: [32], unit_price_vnd: 0 }], menu_category_id: null }));
+  ], prices: [{ option_ids: [31], unit_price_vnd: 0 }, { option_ids: [32], unit_price_vnd: 0 }], menu_category_id: null }), true);
   expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("3");
   expect((dong(2).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
   expect(dong(3).getByRole("heading", { name: "Canh bánh cuốn" })).toBeTruthy();
@@ -352,9 +358,10 @@ it("nháp cũ gộp cùng tập lựa chọn dù đảo thứ tự; khác món h
   expect(screen.queryByRole("region", { name: "Dòng 5" })).toBeNull();
   await waitFor(() => expect(cot(1, "Giá")).toBe("105.000đ"));
   fireEvent.change(dong(1).getByRole("spinbutton"), { target: { value: "" } });
+  // QR-06: ngăn đáy gộp cùng món, cùng lựa chọn vào dòng sẵn có (ô trống đếm 0 ⇒ thành 1), không thêm dòng 5.
   click("Thêm Bánh cuốn");
-  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("");
-  expect((dong(5).getByRole("spinbutton") as HTMLInputElement).value).toBe("1");
+  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("1");
+  expect(screen.queryByRole("region", { name: "Dòng 5" })).toBeNull();
 });
 
 it("thanh cam dùng giá dòng API và chờ báo giá, không nhân giá gốc combo", async () => {

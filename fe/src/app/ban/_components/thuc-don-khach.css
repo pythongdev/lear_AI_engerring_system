@@ -208,3 +208,20 @@
 .khach-menu .menu-card.dang-danh-sach .menu-card-heading h3, .khach-menu .menu-card.dang-gon .menu-card-heading h3 { flex: 1; font-size: 15px; }
 .khach-menu .menu-card.dang-gon { padding: 10px 12px; margin-bottom: 8px; }
 .khach-menu .menu-card.dang-gon .menu-photo { display: none; }
+/* QR-06: ngăn đáy chọn món. Hộp thoại Radix ở portal (ngoài .khach-menu của trang) nên tự mang lớp khach-menu để có biến màu;
+   hai lớp để thắng vị trí giữa màn của DialogContent. Đóng là gỡ khỏi DOM, không có ngăn đóng lộ ra (skill ui-ux-dien-thoai §4.8). */
+.khach-menu.ngan-chon { top: auto; bottom: 0; left: 50%; translate: -50% 0; width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto; gap: 12px; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--bg); color: var(--text); }
+.khach-menu .ngan-chon__than { display: grid; gap: 14px; }
+.khach-menu .ngan-chon__muc { margin: 0; padding: 0; border: 0; }
+.khach-menu .ngan-chon__muc legend { margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+.khach-menu .ngan-chon__so { display: inline-flex; align-items: center; gap: 8px; }
+.khach-menu .ngan-chon__so button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field); font-size: 18px; }
+.khach-menu .ngan-chon__so button:last-child { border-color: var(--accent); background: var(--accent); color: #fff; }
+.khach-menu .ngan-chon__so output { min-width: 28px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.khach-menu .ngan-chon__canh { padding-top: 14px; border-top: 1px solid var(--line); }
+.khach-menu .ngan-chon__mien-phi { margin-left: 6px; padding: 2px 8px; border-radius: 10px; background: var(--badge); color: var(--accent); font-size: 11px; font-weight: 600; }
+.khach-menu .ngan-chon__mien-phi p { display: inline; margin: 0; font-size: 11px; }
+.khach-menu .ngan-chon__goi-y { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+.khach-menu .ngan-chon__canh ul { display: grid; gap: 6px; }
+.khach-menu .ngan-chon__canh li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.khach-menu .ngan-chon__them { min-height: 48px; width: 100%; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; }

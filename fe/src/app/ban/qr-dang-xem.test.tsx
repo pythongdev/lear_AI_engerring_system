@@ -30,6 +30,13 @@ async function moQR() {
   render(<ApiProvider fetch={clientBackend().fetch}>{trang}</ApiProvider>);
 }
 
+// QR-06: ở màn QR, Thêm mở ngăn đáy; xác nhận bằng Thêm vào giỏ với lựa chọn mặc định. Trang web thêm thẳng.
+const them = (name: string) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+  const ngan = screen.queryByRole("dialog");
+  if (ngan?.getAttribute("data-component") === "NganChonMon") fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
+};
+
 it("QR-05: mặc định Danh sách; ba dạng cùng một danh sách món, chỉ đổi lớp bày", async () => {
   await moQR();
   const nhom = screen.getByRole("group", { name: "Dạng xem menu" });
@@ -50,10 +57,10 @@ it("QR-05: món trong giỏ có viền cam và huy hiệu đúng số, cộng m�
   const canh = () => the().find((t) => t.querySelector("h3")?.textContent === "Canh")!;
   expect(canh().classList.contains("co-trong-gio")).toBe(false);
   expect(screen.queryByLabelText("Canh: 1 trong giỏ")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
+  them("Thêm Canh");
   expect(canh().classList.contains("co-trong-gio")).toBe(true);
   expect(screen.getByLabelText("Canh: 1 trong giỏ").textContent).toBe("1");
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
+  them("Thêm Canh");
   expect(screen.getByLabelText("Canh: 2 trong giỏ").textContent).toBe("2");
 });
 
