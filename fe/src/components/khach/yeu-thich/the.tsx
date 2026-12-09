@@ -33,6 +33,17 @@ export function MoTaDong({ dong: d, menu, thanhPhan = false }: { dong: DongGui; 
     : <p className="yt-description">{tenLuaChon(d.menu_item_id!, d.option_ids ?? [])}</p>;
 }
 
+// Một dòng chữ ngắn cho dạng Danh sách: lựa chọn của món lẻ, hay các phần của combo.
+export function moTaNgan(d: DongGui, menu: Menu) {
+  const combo = menu.combos.find((c) => c.menu_combo_id === d.menu_combo_id);
+  const tenMon = (id: number) => menu.items.find((m) => m.menu_item_id === id) ?? combo?.items.find((m) => m.menu_item_id === id);
+  const tenLuaChon = (id: number, ids: number[]) => ids.map((v) => tenMon(id)?.option_groups.flatMap((g) => g.options)
+    .find((o) => o.menu_option_id === v)?.option_name ?? "Lựa chọn không còn trên thực đơn").join(" · ");
+  return d.menu_combo_id !== undefined
+    ? (d.portions ?? []).map((p) => `${p.quantity} × ${tenMon(p.menu_item_id)?.item_name ?? "Món không còn trên thực đơn"}`).join(" · ")
+    : tenLuaChon(d.menu_item_id!, d.option_ids ?? []);
+}
+
 export function ThanhPhanDong({ dong, menu }: { dong: DongGui; menu: Menu }) {
   const [mo, setMo] = useState(false); const id = useId();
   return <>
@@ -85,6 +96,37 @@ export function TheDong({ dong, query, index, menu, moiDangNhap, them }: ThaoTac
     </Button>
     <div className="yt-card-feedback">{ghi.busy && <p role="status">Đang lưu…</p>}{ghi.loi && <p role="alert">{ghi.loi}</p>}{ghi.bao && <p role="status">{ghi.bao}</p>}</div>
   </article>;
+}
+
+// Dạng Danh sách / Gọn của một món yêu thích: cùng dữ liệu, cùng giá backend, cùng hàm thêm giỏ như thẻ.
+export function DongMon({ dong, query, index, menu, them, gon }: Omit<ThaoTac, "moiDangNhap"> & { dong: Dong; query: GiaNhom; index: number; gon: boolean }) {
+  const d = guiDong(dong); const ten = tenDong(d, menu);
+  const mon = menu.items.find((m) => m.menu_item_id === dong.menu_item_id);
+  const combo = menu.combos.find((m) => m.menu_combo_id === dong.menu_combo_id);
+  const moTa = moTaNgan(d, menu);
+  return <li className="yt-row-item" aria-label={ten} data-available={dong.available}>
+    {!gon && <div className="yt-thumb"><AnhSanPham ten={ten} combo={dong.menu_combo_id !== null} imageUrl={mon?.image_url ?? combo?.image_url} className="yt-photo-image" /></div>}
+    <div className="yt-row-main">
+      <p className="yt-row-name">{ten} {gon && <span className="yt-muted">×{dong.quantity}</span>}</p>
+      {!gon && <p className="yt-row-sub">{!dong.available && <span className="yt-line-badge" data-kind="off">Tạm hết</span>} {moTa}{moTa ? " · " : ""}×{dong.quantity}</p>}
+    </div>
+    <div className="yt-row-end">{dong.available ? <Gia query={query} index={index} /> : gon ? <span className="yt-line-badge" data-kind="off">Tạm hết</span> : null}</div>
+    <Button size="icon" className="yt-row-add" aria-label={`Thêm ${ten} vào giỏ`} disabled={!dong.available} onClick={() => them([dong], ten)}><Plus aria-hidden="true" /></Button>
+  </li>;
+}
+
+// Dạng Danh sách / Gọn của một bộ món; tổng là số backend của nhóm giá.
+export function DongBo({ bo, query, menu, them, gon }: Omit<ThaoTac, "moiDangNhap"> & { bo: Bo; query: GiaNhom; gon: boolean }) {
+  const coMon = bo.lines.some((d) => d.available);
+  return <li className="yt-row-item" aria-label={bo.name}>
+    {!gon && <div className="yt-thumb yt-thumb-set"><Heart aria-hidden="true" /></div>}
+    <div className="yt-row-main">
+      <p className="yt-row-name">{bo.name}</p>
+      {!gon && <p className="yt-row-sub">{bo.lines.map((d) => `${d.quantity} × ${tenDong(guiDong(d), menu)}${d.available ? "" : " (Tạm hết)"}`).join(" · ")}</p>}
+    </div>
+    <div className="yt-row-end">{coMon ? <Gia query={query} /> : <span className="yt-line-badge" data-kind="off">Tạm hết</span>}</div>
+    <Button size="icon" className="yt-row-add" aria-label={`Thêm ${bo.name} vào giỏ`} disabled={!coMon} onClick={() => them(bo.lines, bo.name)}><Plus aria-hidden="true" /></Button>
+  </li>;
 }
 
 export function TheBo({ bo, query, menu, moiDangNhap, them, sua }: ThaoTac & { bo: Bo; query: GiaNhom; sua: () => void }) {

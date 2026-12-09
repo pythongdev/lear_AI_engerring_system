@@ -126,7 +126,10 @@ dữ liệu và cách bày mỗi dạng do màn cấp) **trước** khi Codex l�
 
 **Scope.** `docs/product/4-fe/01-khung-fe.md` (Claude), `fe/src/components/shared/chuyen-dang-xem.tsx`,
 `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/`, `fe/src/app/khach/yeu-thich/`.
-**Đứng trên:** skill `ui-ux-dien-thoai` §3.1. **Nhận việc:**
+**Đứng trên:** skill `ui-ux-dien-thoai` §3.1. **Nhận việc:** Claude 2026-12-09 (Codex hết hạn mức tới 20:44; chủ repo chọn *"Claude tự làm"*). Dòng §4
+`ChuyenDangXem` thêm trước code; ghi ngoại lệ ADR-102 điểm 8 (một trang, ba danh sách). *Bộ món của bạn* và *Bộ đã lưu* dùng
+chung một dạng như bản thiết kế. Test: `chuyen-dang-xem.test.tsx`, ba ca `YEUTHICH-05` ở `yeu-thich.test.tsx`. Ảnh 390 px
+dồn sang YEUTHICH-10.
 
 <a id="yeuthich-06"></a>
 ## YEUTHICH-06 — *Bộ đã lưu* và *Lưu thành bộ* thành ngăn đáy ở điện thoại

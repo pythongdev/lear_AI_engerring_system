@@ -164,6 +164,30 @@
 .yt-read-error [data-slot="alert-description"] { color: var(--foreground); font-size: 14px; line-height: 1.5; }
 .yt-theme .yt-read-error [data-slot="button"] { display: flex; min-height: 44px; margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: var(--card); font-size: 14px; font-weight: 600; }
 @keyframes yt-loading { from { opacity: 1; } to { opacity: .5; } }
+/* YEUTHICH-05: nút chuyển dạng và hai dạng dòng (Danh sách · Gọn), theo bản thiết kế ui-ux-pro-max. */
+.yt-theme .yt-views { margin-bottom: 12px; }
+.yt-theme .yt-views [data-slot="button"] { min-height: 44px; border: 0; border-radius: 9px; padding: 6px 8px; font-size: 14px; font-weight: 600; justify-content: center; }
+.yt-theme .yt-views [data-slot="button"] svg { width: 16px; height: 16px; }
+.yt-theme .yt-views [aria-pressed="false"] { background: transparent; color: var(--muted-foreground); }
+.yt-theme .yt-views [aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 3px #1c191724; } /* Bóng đổ trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
+.dark .yt-theme .yt-views [aria-pressed="true"] { background: var(--brand); color: var(--primary-foreground); }
+.yt-rows { list-style: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.yt-rows .yt-row-item { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.yt-rows .yt-row-item:last-child { border-bottom: 0; }
+.yt-rows .yt-row-item[data-available="false"] .yt-row-name { color: var(--muted-foreground); }
+.yt-rows .yt-thumb { position: relative; display: grid; flex: none; place-items: center; width: 48px; height: 48px; overflow: hidden; border-radius: 10px; background: var(--muted); color: var(--muted-foreground); }
+.yt-rows .yt-thumb .yt-photo-image { width: 100%; height: 100%; }
+.yt-rows .yt-thumb-set svg { width: 20px; height: 20px; color: var(--brand); fill: currentColor; }
+.yt-rows .yt-row-main { flex: 1; min-width: 0; }
+.yt-rows .yt-row-name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.yt-rows .yt-row-sub { font-size: 13px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.yt-rows .yt-row-end { flex: none; max-width: 40%; text-align: right; font-size: 14px; font-weight: 700; }
+.yt-rows .yt-row-end .yt-price p { font-size: 14px; }
+.yt-theme .yt-rows .yt-row-add { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 12px; justify-content: center; }
+.yt-theme .yt-rows .yt-row-add svg { width: 20px; height: 20px; }
+.yt-theme .yt-rows .yt-row-add:disabled { opacity: .35; }
+.yt-group-heading { margin: 12px 0 8px; color: var(--muted-foreground); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+
 @media (prefers-reduced-motion: reduce) { .yt-skeleton { animation: none; } }
 
 .yt-tabs {

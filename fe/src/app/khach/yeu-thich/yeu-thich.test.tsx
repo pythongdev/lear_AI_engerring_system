@@ -332,3 +332,53 @@ describe("T-377 thẻ trong hộp món yêu thích", () => {
     expect(calls.filter((g) => g.method !== "GET" && g.path !== "/price-quotes")).toHaveLength(0);
   });
 });
+
+describe("YEUTHICH-05 chuyển dạng xem Thẻ · Danh sách · Gọn", () => {
+  it("đổi dạng danh sách tim giữ đủ số mục, cùng thứ tự; Tạm hết hiện ở cả ba dạng", async () => {
+    const { calls } = mo();
+    await screen.findByText("99.991đ");
+    const vung = screen.getByRole("region", { name: "Món yêu thích" });
+    const dang = within(vung).getByRole("group", { name: "Dạng hiển thị món yêu thích" });
+    expect(within(dang).getByRole("button", { name: "Thẻ", pressed: true })).toBeTruthy();
+    const ten = ["Bánh cuốn", "Suất giò", "Món không còn trên thực đơn"];
+    expect(within(vung).getAllByRole("article").map((a) => a.getAttribute("aria-label"))).toEqual(ten);
+    expect(within(vung).getByText("Tạm hết")).toBeTruthy();
+
+    fireEvent.click(within(dang).getByRole("button", { name: "Danh sách" }));
+    expect(within(vung).queryAllByRole("article")).toHaveLength(0);
+    expect(within(vung).getAllByRole("listitem").map((a) => a.getAttribute("aria-label"))).toEqual(ten);
+    expect(within(vung).getByText("Tạm hết")).toBeTruthy();
+    expect(within(vung).getByText("81.001đ")).toBeTruthy();
+
+    fireEvent.click(within(dang).getByRole("button", { name: "Gọn" }));
+    expect(within(vung).getByRole("list", { name: "Còn bán (2)" })).toBeTruthy();
+    const het = within(vung).getByRole("list", { name: "Tạm hết (1)" });
+    expect(within(het).getAllByRole("listitem").map((a) => a.getAttribute("aria-label"))).toEqual(["Món không còn trên thực đơn"]);
+    expect(within(vung).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(het).getByRole("button", { name: "Thêm Món không còn trên thực đơn vào giỏ" }).hasAttribute("disabled")).toBe(true);
+    expect(calls.filter((g) => g.method !== "GET" && g.path !== "/price-quotes")).toHaveLength(0);
+  });
+
+  it("nút thêm giỏ ở dạng Danh sách chép đúng dòng như dạng Thẻ", async () => {
+    mo();
+    await screen.findByText("99.991đ");
+    const vung = screen.getByRole("region", { name: "Món yêu thích" });
+    fireEvent.click(within(vung).getByRole("button", { name: "Danh sách" }));
+    const combo = within(vung).getByRole("listitem", { name: "Suất giò" });
+    fireEvent.click(within(combo).getByRole("button", { name: "Thêm Suất giò vào giỏ" }));
+    expect(sxSuat(useNhapKhach.getState().gio.web)).toEqual(sxSuat([
+      { menu_combo_id: 5, quantity: 1, portions: [{ menu_item_id: 1, option_ids: [11, 21] }, { menu_item_id: 1, option_ids: [11, 21] }, { menu_item_id: 2, option_ids: [] }] },
+    ]));
+  });
+
+  it("bộ món ở dạng Danh sách: tổng là total_vnd của bộ, nút thêm đổ đúng các dòng", async () => {
+    mo();
+    const vung = await screen.findByRole("region", { name: "Bộ món của bạn" });
+    await within(vung).findByText("30.009đ");
+    fireEvent.click(within(vung).getByRole("button", { name: "Danh sách" }));
+    const bo = within(vung).getByRole("listitem", { name: "Bữa sáng của mình" });
+    expect(within(bo).getByText("30.009đ")).toBeTruthy();
+    fireEvent.click(within(bo).getByRole("button", { name: "Thêm Bữa sáng của mình vào giỏ" }));
+    expect(useNhapKhach.getState().gio.web).toEqual([{ menu_item_id: 2, option_ids: [], quantity: 3 }]);
+  });
+});
