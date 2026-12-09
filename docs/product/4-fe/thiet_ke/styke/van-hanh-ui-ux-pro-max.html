@@ -178,6 +178,20 @@ details.list[open] summary svg.chev{transform:rotate(180deg)}
 .cells small.dat{font-size:11px;line-height:1.2;color:var(--muted-fg)}
 .cells button small.dat{color:inherit;opacity:.8}
 .need.sum .cells small.dat{color:inherit;opacity:.75}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mon-btn{width:100%;margin-top:var(--s2);color:var(--primary)}
+.mon-btn svg{width:16px;height:16px;transition:transform var(--t)}
+.mon-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.mon{margin-top:var(--s2);border-top:1px solid var(--border);padding-top:var(--s2)}
+.mon h4{font-size:14px;margin:var(--s2) 0 4px}
+.mon-list,.mon-ra{list-style:none;margin:0;padding:0}
+.mon-list li{display:flex;align-items:center;gap:var(--s3);min-height:44px;padding:4px 0;border-bottom:1px solid var(--border);font-size:15px}
+.mon-list li:last-child{border-bottom:0}
+.mon-list li>b{min-width:24px;text-align:right;font-size:17px}
+.mon-list li small{display:block;font-size:13px;color:var(--muted-fg)}
+.mon-list .r{margin-left:auto}
+.mon-ra li{font-size:14px;padding:4px 0}
+.mon p{margin:0;font-size:14px}
 .need-lines{font-size:13px;color:var(--muted-fg);margin:var(--s2) 0 0}
 
 /* Bàn đang phục vụ */
@@ -386,19 +400,33 @@ const waiting = [
   {id:'w8',ban:'Bàn 08',tien:'27.000đ',gon:'5 chay · 1 giò · 2 canh',them:{Thịt:0,'Mộc nhĩ':0,Trứng:0,Chay:5,Giò:1}}
 ];
 let serving = [
-  {ban:'Bàn 01',tien:'54.000đ',ra:'32.000đ',c:{Thịt:[4,2,2],'Mộc nhĩ':[2,2,0],Trứng:[2,1,1],Chay:[0,0,0],Giò:[1,0,1],Canh:[2,1,1]}},
-  {ban:'Bàn 02',tien:'36.000đ',ra:'20.000đ',c:{Thịt:[3,3,0],'Mộc nhĩ':[3,1,2],Trứng:[0,0,0],Chay:[0,0,0],Giò:[0,0,0],Canh:[2,2,0]}},
-  {ban:'Bàn 03',tien:'42.000đ',ra:'12.000đ',c:{Thịt:[3,0,3],'Mộc nhĩ':[2,0,2],Trứng:[1,0,1],Chay:[2,1,1],Giò:[1,0,1],Canh:[3,1,2]}},
-  {ban:'Bàn 04',tien:'24.000đ',ra:'24.000đ',c:{Thịt:[2,2,0],'Mộc nhĩ':[0,0,0],Trứng:[1,1,0],Chay:[3,3,0],Giò:[0,0,0],Canh:[2,2,0]}},
-  {ban:'Bàn 05 + 06',tien:'72.000đ',ra:'28.000đ',c:{Thịt:[6,2,4],'Mộc nhĩ':[4,2,2],Trứng:[2,0,2],Chay:[2,1,1],Giò:[2,1,1],Canh:[5,2,3]}},
-  {ban:'Bàn 11',tien:'18.000đ',ra:'0đ',c:{Thịt:[2,0,2],'Mộc nhĩ':[0,0,0],Trứng:[0,0,0],Chay:[2,0,2],Giò:[0,0,0],Canh:[1,0,1]}}
+  {ban:'Bàn 01',trung:'chín',goi:'11:05',tien:'54.000đ',ra:'32.000đ',c:{Thịt:[4,2,2],'Mộc nhĩ':[2,2,0],Trứng:[2,1,1],Chay:[0,0,0],Giò:[1,0,1],Canh:[2,1,1]}},
+  {ban:'Bàn 02',trung:'chín',goi:'11:10',tien:'36.000đ',ra:'20.000đ',c:{Thịt:[3,3,0],'Mộc nhĩ':[3,1,2],Trứng:[0,0,0],Chay:[0,0,0],Giò:[0,0,0],Canh:[2,2,0]}},
+  {ban:'Bàn 03',trung:'tái',goi:'11:22',tien:'42.000đ',ra:'12.000đ',c:{Thịt:[3,0,3],'Mộc nhĩ':[2,0,2],Trứng:[1,0,1],Chay:[2,1,1],Giò:[1,0,1],Canh:[3,1,2]}},
+  {ban:'Bàn 04',trung:'tái',goi:'11:02',tien:'24.000đ',ra:'24.000đ',c:{Thịt:[2,2,0],'Mộc nhĩ':[0,0,0],Trứng:[1,1,0],Chay:[3,3,0],Giò:[0,0,0],Canh:[2,2,0]}},
+  {ban:'Bàn 05 + 06',trung:'1 tái · 1 chín',goi:'11:15',tien:'72.000đ',ra:'28.000đ',c:{Thịt:[6,2,4],'Mộc nhĩ':[4,2,2],Trứng:[2,0,2],Chay:[2,1,1],Giò:[2,1,1],Canh:[5,2,3]}},
+  {ban:'Bàn 11',trung:'chín',goi:'11:39',tien:'18.000đ',ra:'0đ',c:{Thịt:[2,0,2],'Mộc nhĩ':[0,0,0],Trứng:[0,0,0],Chay:[2,0,2],Giò:[0,0,0],Canh:[1,0,1]}}
 ];
 const tables = {1:'serving',2:'serving',3:'serving',4:'serving',5:'serving',6:'serving',7:'waiting',8:'waiting',9:'open',10:'waiting',11:'serving',12:'empty',13:'empty',14:'empty',15:'empty'};
 let hist = [
   ['11:36','Bàn 01','Thịt',2,'Lan',2],['11:33','Bàn 05 + 06','Mộc nhĩ',2,'Hùng',1],['11:30','Bàn 02','Thịt',3,'Lan',1],
   ['11:27','Bàn 04','Chay',3,'Hùng',2],['11:24','Bàn 03','Chay',1,'Lan',1],['11:20','Bàn 01','Mộc nhĩ',2,'Lan',1]
 ];
-let picked = new Set(), detail = new Set(), readOnly = false;
+let picked = new Set(), detail = new Set(), moMon = new Set(), readOnly = false;
+const TEN = {Thịt:'Bánh cuốn thịt','Mộc nhĩ':'Bánh cuốn thịt + mộc nhĩ',Chay:'Bánh cuốn chay',Giò:'Giò bán rời',Canh:'Canh bánh cuốn'};
+const MON = ['Thịt','Mộc nhĩ','Chay','Trứng','Giò','Canh'];
+function chiTietMon(s, i){
+  const dong = MON.filter(c => s.c[c][0]).map(c => {
+    const [d,r,t] = s.c[c]; const ten = c==='Trứng' ? `Trứng ${s.trung}` : TEN[c];
+    return `<li><b class="num">${d}</b><div>${ten}<small>đã ra ${r}${t?` · còn ${t}`:''}</small></div>
+      <span class="r">${t?`<span class="badge warn">◆ Còn ${t}</span>`:'<span class="badge ok">✓ Đủ</span>'}</span></li>`;
+  }).join('');
+  const ra = hist.filter(h => h[1]===s.ban);
+  return `<div class="mon" id="mon-${i}">
+    <h4>Khách đặt <span class="muted">· gọi lúc <span class="num">${s.goi}</span></span></h4><ul class="mon-list">${dong}</ul>
+    <h4>Đã đem ra</h4>${ra.length ? `<ul class="mon-ra">${ra.map(([g,,m,n,p,l])=>`<li><span class="num">${g}</span> · ${n} ${m==='Trứng'?`trứng ${s.trung}`:(TEN[m]||m).toLowerCase()} · ${p} <span class="muted">(lần ${l})</span></li>`).join('')}</ul>` : '<p class="muted">Chưa đem ra món nào.</p>'}
+  </div>`;
+}
 
 const ICON = {
   qr:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
@@ -455,7 +483,10 @@ function renderNeed(){
       ${left?'':'<span class="badge ok">✓ Đủ món</span>'}
       ${left?`<button class="btn-ghost sm" type="button" data-detail="${i}" aria-pressed="${on}" aria-label="${on?'Xong báo đem ra':'Báo đem ra'} ${s.ban}">${on?'Xong':'Báo đem ra'}</button>`:''}</div>
       <p class="need-sub">Khách đặt <b class="num">${tong(s,0)}</b> · đã ra <b class="num">${tong(s,1)}</b> · còn thiếu <b class="num">${tong(s,2)}</b><span>Tiền đơn <b class="num">${s.tien}</b> · bánh đã ra <b class="num">${s.ra}</b></span></p>
-      ${cells(c=>({v:s.c[c][2],dat:s.c[c][0]}), on ? {tap:true,i,ban:s.ban} : {})}</div>`;
+      ${cells(c=>({v:s.c[c][2],dat:s.c[c][0]}), on ? {tap:true,i,ban:s.ban} : {})}
+      <button class="btn-ghost sm mon-btn" type="button" data-mon="${i}" aria-expanded="${moMon.has(i)}" aria-controls="mon-${i}">
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>${moMon.has(i)?'Ẩn món đã đặt':'Hiện món đã đặt'}<span class="sr-only"> ${s.ban}</span></button>
+      ${moMon.has(i) ? chiTietMon(s,i) : ''}</div>`;
   }).join('');
   $('#need').innerHTML = html;
   $('#need-hint').innerHTML = readOnly ? 'Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra. Các ô này chỉ để xem.' : 'Bấm <b>Báo đem ra</b> ở một bàn rồi bấm ô còn thiếu để ghi số đã đem ra.';
@@ -496,6 +527,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-close]') || t.id==='scrim') return closeSheet();
   const d = t.closest('[data-duyet]'); if (d){ d.disabled = true; const id=+d.dataset.duyet; orders = orders.filter(o=>o.id!==id); renderOrders(); toast(`Đã duyệt đơn ${id} (minh hoạ).`); return; }
   const r = t.closest('[data-tc]'); if (r){ tc = +r.dataset.tc; $('#sh-tc-t').textContent = `Từ chối đơn ${tc}`; return openSheet('#sh-tc', r); }
+  const mo = t.closest('[data-mon]'); if (mo){ const i=+mo.dataset.mon; moMon.has(i)?moMon.delete(i):moMon.add(i); renderNeed(); $(`[data-mon="${i}"]`).focus(); return; }
   const x = t.closest('[data-detail]'); if (x){ const i=+x.dataset.detail; detail.has(i)?detail.delete(i):detail.add(i); renderNeed(); $(`[data-detail="${i}"]`).focus(); return; }
   const m = t.closest('[data-dem]'); if (m){
     const [i,c] = m.dataset.dem.split('|'); const s = serving[+i]; const thieu = s.c[c][2]; const made = Math.max(1, thieu - (c==='Thịt'?1:0));
