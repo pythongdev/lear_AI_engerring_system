@@ -9301,3 +9301,52 @@ gắn tài khoản khách).
 
 **Applies to:** `T-403` · ADR-131 · ADR-148 · I-035 · I-047 · U-106 · `docs/product/3-be/openapi.yaml` · `docs/product/3-be/02-vai-va-quyen.md` ·
 `docs/product/4-fe/01-khung-fe.md` §2 dòng `/khach/don`
+
+## ADR-152 — Trang chủ quán nhìn gọn theo bảy nguyên tắc đo được; màu nhấn cam thành token; bốn component dùng chung cho điện thoại
+
+**Status:** **Đã chốt** 2026-12-09 — chủ repo đồng ý (*"tôi đông ý tiếp tục làm"*) sau khi xem hai bản đề xuất:
+`docs/product/4-fe/thiet_ke/chu_quan/triet-ly-thiet-ke.html` (T-414) và
+`docs/product/4-fe/thiet_ke/styke/component-dung-chung.html` (T-413). Claude đọc lời đồng ý là đồng ý mọi điểm hai bản **đã
+đề xuất cụ thể**. Ba câu hai bản chỉ hỏi mà không đề xuất thì giữ hiện trạng; đó là suy luận của Claude, không phải lời chủ
+repo, xem điểm 8. Mức **L2**: đổi luật giao diện của mọi trang chủ quán.
+
+**Context:** Chủ repo muốn trang chủ quán *"gọn gàng và sạch sẽ dễ nhìn"*, ưu tiên điện thoại. Trước ADR này chỉ có §6 hàng
+*Bề rộng điện thoại* của `docs/product/4-fe/01-khung-fe.md` (T-409). Thang chữ, thang lề và vùng chạm nằm rải trong lớp
+Tailwind của từng màn. Bản đo T-411 thấy nút cao 24–36 px và mục điều hướng 36 px. Bản đo T-413 thấy mã màu cam
+`#EA6A0C`/`#FF7A1A` viết thẳng ở nhiều file, trái ADR-102 điểm 5.
+
+**Decision:**
+
+1. **Việc trước số.** Trên mỗi trang chủ quán, việc cần xử lý (cờ, cảnh báo, việc chờ) đứng trước khối số liệu.
+2. **Chữ năm bậc.** Cỡ chữ do màn đặt chỉ lấy `text-sm` 14/20 · `text-base` 16/24 · `text-xl` 20/28 · `text-2xl` 24/32 ·
+   `text-3xl` 30/36. Cỡ riêng của primitive shadcn (vd `Badge` `text-xs`) giữ nguyên theo ADR-100. Ô nhập trên điện thoại giữ
+   16 px.
+3. **Lề năm bậc.** Padding, gap và `space-*` do màn đặt chỉ lấy 4/8/12/16/24 px (`1`·`2`·`3`·`4`·`6`). Hai lớp chung
+   `leChu` và `theSatMep` giữ nguyên.
+4. **Màu có nghĩa.** Nền, thẻ và chữ dùng token trung tính. Màu báo (`destructive` hay màu nhấn) chỉ dành cho trạng thái cần
+   chú ý, và luôn đi kèm chữ. Gọn không có nghĩa là xoá tín hiệu cảnh báo. Mã màu viết thẳng không được thêm mới.
+5. **Một kiểu thẻ.** Dùng `Card` shadcn phẳng, không bóng. Dưới `sm` dùng `theSatMep`; từ `sm` bo và viền như primitive.
+6. **Chạm đủ rộng.** Điều khiển chính trên trang chủ quán phải có hộp chạm ≥ 44 CSS px (`min-h-11`) ở mọi bề rộng: nút, ô
+   nhập, mục điều hướng, nút trong hàng. Lớp này đặt ở nơi dùng hoặc trong component tầng 2; **không** sửa size của primitive
+   (ADR-100). Mốc 44 px lấy theo Apple HIG, chỉ là tham khảo ngoài.
+7. **Gọn mà đủ dòng.** Làm gọn chỉ đổi cách bày: không bớt dòng, không đổi thứ tự backend, không gộp hay ẩn khối nghiệp vụ.
+   Muốn bỏ hay gộp khối phải hỏi chủ repo trước.
+8. **Giữ hiện trạng ở ba câu chưa có đề xuất** (suy luận của Claude): khối Tổng quan không gộp, lề cộng dồn 48 px từ `sm`
+   giữ nguyên, bản mẫu `tong_quan/tong-quan.html` không sửa theo code.
+9. **Màu nhấn cam thành token.** Thêm cặp token `--brand` (sáng `#EA6A0C`, tối `#FF7A1A`, đúng hai mã đang có) vào
+   `fe/src/app/globals.css` (`:root`, `.dark`, `@theme`). Mọi nơi đang viết thẳng hai mã ấy chuyển sang token.
+10. **Bốn component tầng 2** ở `fe/src/components/shared/`. Tên lấy theo bản T-413: `KhoiTrangThaiDoc` (tải lần đầu / lỗi +
+    Đọc lại / rỗng, theo §6), `BoChonLocCham` (nhóm nút chọn có `aria-pressed`), `ThanhHanhDongDay` (nút của form dài),
+    `DongDanhSachDiDong` (dòng thay bảng dưới `sm`). Mỗi cái làm cùng lượt với **hai** màn đầu dùng nó (ADR-102 điểm 8) và
+    thêm dòng §4 cùng lượt.
+
+**Rejected alternatives:**
+- *Sửa size mặc định của `Button`/`Input` lên 44 px* — sửa tay primitive, trái ADR-100. Nó còn đổi cả trang khách vốn có mẫu
+  riêng (`style.md`).
+- *Giữ cam dưới dạng biến cục bộ của từng màn* (`--vh-accent`, `--sp-accent`, …) — cùng một màu khai ở nhiều chỗ, đổi một
+  chỗ là lệch.
+
+**Consequences:** Màn chủ quán đang có sẽ được sửa từng màn theo checklist của T-414. Màn mới làm theo ngay. Chữ, lề và vùng
+chạm thành phép kiểm mắt người của skill `fe-nhat-quan` (U4, U8); máy chưa chặn.
+
+**Applies to:** T-413 · T-414 · ADR-100 · ADR-102 · `docs/product/4-fe/01-khung-fe.md` §4, §6 hàng *Nhìn gọn (chủ quán)*

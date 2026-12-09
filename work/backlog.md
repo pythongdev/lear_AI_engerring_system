@@ -92,12 +92,17 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 
+- [ ] T-418 **Chưa có `KhoiTrangThaiDoc` dùng chung: tải lần đầu, lỗi + Đọc lại, rỗng mỗi màn tự ghép** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/menu-gia` và Tổng kết kỳ trên `/chu-quan`; làm sau T-416
+- [ ] T-419 **Chưa có `BoChonLocCham` dùng chung: nhóm nút chọn kỳ, lọc cao 32 px, mỗi màn tự dựng** — L1, ADR-152 điểm 10; hai màn đầu `BoChonKy` trên `/chu-quan` và khoảng ngày `/chu-quan/khoan-chi`; làm sau T-418
+- [ ] T-420 **Chưa có `ThanhHanhDongDay` dùng chung cho nút của form dài trên điện thoại** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/menu-gia` và `/khach/tai-khoan`
+- [ ] T-421 **Bảng Combo và Khoản chi phải cuộn ngang ở 390 px; chưa có `DongDanhSachDiDong`** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/combo` và `/chu-quan/khoan-chi`
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-415 **Triết lý nhìn gọn và bốn component điện thoại chưa thành luật** — L2 (luật giao diện mọi trang chủ quán), chủ repo đồng ý 2026-12-09 sau T-413/T-414: Claude ghi ADR-152, §6 hàng *Nhìn gọn (chủ quán)* của `docs/product/4-fe/01-khung-fe.md`, câu kiểm U9 của skill `fe-nhat-quan` · [chi tiết](#t-415)
 - [x] T-414 **Phần chủ quán chưa có triết lý thiết kế chung để các trang gọn, sạch, dễ nhìn như nhau** — L1 (bản đề xuất trong `thiet_ke/`, không đổi `fe/` hay owner), chủ repo yêu cầu 2026-12-09 (*"hãy đưa ra triết lý thiết kế cho toàn phần chủ quản. tôi muốn thiết kế gọn gàn và sạch sẽ dễ nhìn. yêu cầu codex làm bạn kiểm tra … dùng tong-quan.html để làm ví dụ"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-414/phieu.md` · [chi tiết](#t-414)
 - [x] T-413 **Chưa có bản xem các component dùng chung trên điện thoại để chủ repo sửa và chọn** — L1 (bản thiết kế đề xuất trong `thiet_ke/`, không đổi `fe/`), chủ repo yêu cầu 2026-12-09 (*"hãy làm thêm các shared component sử dụng ui ux design … yêu cầu codex làm bạn kiểm tra . ưu tiên làm cho phần mobile trước"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-413/phieu.md` · [chi tiết](#t-413)
 - [x] T-412 **Vùng *Cần chú ý* trên Tổng quan chỉ nhảy trong trang, chưa dẫn tới trang xử lý** — L1 (FE chỉ bày, không đổi hợp đồng), chủ repo yêu cầu 2026-12-09 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*, điểm 1 §3 của `docs/product/4-fe/thiet_ke/chu_quan/danh-gia-cac-trang.md`); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-412/phieu.md` · [chi tiết](#t-412)
@@ -745,6 +750,25 @@ lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js`
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-411"></a>
+### T-415 — Ghi triết lý nhìn gọn thành luật
+
+Chủ repo 2026-12-09, sau khi xem T-413 và T-414: *"tôi đông ý tiếp tục làm yêu cầu codex làm bạn kiểm tra"*. Claude đọc lời này là đồng ý mọi điểm hai bản đã đề xuất cụ thể. Ba câu
+hai bản chỉ hỏi mà không đề xuất thì giữ hiện trạng (ADR-152 điểm 8, suy luận của Claude).
+
+Đã làm 2026-12-09:
+- `docs/decisions.md` ADR-152.
+- `docs/product/4-fe/01-khung-fe.md` §6 hàng *Nhìn gọn (chủ quán)*.
+- `.claude/skills/fe-nhat-quan/SKILL.md` câu kiểm U9, và dòng ADR trong bảng *Cập nhật skill*.
+
+Việc tiếp:
+- Codex: T-416 (Tổng quan), T-417 (token cam), rồi T-418…T-421 (bốn component).
+- Mười một trang chủ quán còn lại: mỗi trang một task theo checklist cuối `triet-ly-thiet-ke.html`, mở khi tới lượt.
+
+Acceptance:
+1. ADR-152 nêu đủ bảy nguyên tắc, token cam, bốn component và ba điểm giữ hiện trạng. Có ghi rõ chỗ nào là lời chủ repo, chỗ
+   nào là suy luận.
+2. Hàng §6 trỏ ADR-152. U9 trỏ hàng §6. `./scripts/gate.sh` xanh.
+
 ### T-414 — Triết lý thiết kế cho phần chủ quán, lấy Tổng quan làm ví dụ
 
 Chủ repo 2026-12-09: *"hãy đưa ra triết lý thiết kế cho toàn phần chủ quản. tôi muốn thiết kế gọn gàn và sạch sẽ dễ nhìn.
