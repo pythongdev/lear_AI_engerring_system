@@ -53,6 +53,15 @@ func (r repository) bang(ctx context.Context, ngay string) (out BangVanHanh, err
 	return
 }
 
+// gioGoi: VH-02 — null khi phiên chưa có đơn đã duyệt, chưa huỷ.
+func (r repository) gioGoi(ctx context.Context, sessionID int64) (*time.Time, error) {
+	moc, err := r.q.GioGoiPhien(ctx, sessionID)
+	if err != nil || !moc.Valid {
+		return nil, err
+	}
+	return &moc.Time, nil
+}
+
 // luotCuaPhien: ADR-153 điểm 1 — mỗi đơn chưa huỷ của phiên một lượt; dòng chờ duyệt suy từ đây (ADR-148 điểm 4).
 func (r repository) luotCuaPhien(ctx context.Context, sessionID int64) ([]donCuaPhien, error) {
 	rows, err := r.q.LuotCuaPhien(ctx, pgtype.Int8{Int64: sessionID, Valid: true})

@@ -20,7 +20,7 @@ const gio = thu(84, "Giò", null);
 const phien = (id: number, tables: { dining_table_id: number; label: string }[], items: ThuVanHanh[]): BangVanHanh["sessions"][number] => ({
   table_session_id: id, session_status: "open", service_group: "serving", tables, order_total_vnd: 50000, served_amount_vnd: 10000, items,
   lines: [{ menu_item_id: 1, item_name: "Bánh cuốn đã ghi", quantity: 5, unit_price_vnd: 10000, line_total_vnd: 50000, components: [], options: [] }],
-  lines_total_vnd: 50000,
+  lines_total_vnd: 50000, first_ordered_at: null,
 });
 const data: BangVanHanh = {
   sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z",

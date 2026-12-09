@@ -28,6 +28,7 @@ type PhienBan struct {
 	Items           []ThuCuaBan     `json:"items"`
 	Lines           json.RawMessage `json:"lines"`
 	LinesTotalVnd   int64           `json:"lines_total_vnd"`
+	FirstOrderedAt  *time.Time      `json:"first_ordered_at"`
 }
 
 type BanTrong struct {
@@ -89,6 +90,11 @@ func docBang(ctx context.Context, tx pgx.Tx, saleDate string) (BangVanHanh, erro
 	}
 	for i := range out.Sessions {
 		out.Sessions[i].OrderTotalVnd, err = phien.TongTien(ctx, tx, out.Sessions[i].TableSessionID)
+		if err != nil {
+			return out, err
+		}
+		// VH-02: giờ khách gọi đọc riêng để câu bảng (T-347, so từng byte) không đổi.
+		out.Sessions[i].FirstOrderedAt, err = newRepository(tx).gioGoi(ctx, out.Sessions[i].TableSessionID)
 		if err != nil {
 			return out, err
 		}

@@ -104,6 +104,12 @@ Claude Code, 2026-12-09. Chủ repo trả lời cùng ngày: (a) *"Thêm vào ba
 `fe/src/lib/api/schema.ts`. Không đổi các trường đang có.
 **Acceptance** test BE: phiên hai đơn trả đúng mốc; phiên `no_order` trả `null`; `be-check` và `./scripts/gate.sh` xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-10 (lời *"tự làm"*). Nghĩa Claude chốt: `first_ordered_at` = `created_at` sớm nhất của đơn đã
+duyệt, chưa huỷ của phiên — cùng tập đơn với `lines`; `null` khi không có. **Xong:** câu sqlc riêng `GioGoiPhien` gọi trong
+`docBang` (không đụng `bang_van_hanh.sql`, để ca T-347 so từng byte vẫn đúng); hợp đồng `0.96.0`; `schema.ts` sinh lại;
+fixture FE thêm `first_ordered_at: null`. Test viết trước `TestI009_BangVanHanhGioGoiPhien` (đơn huỷ −60', đơn QR chờ duyệt
+−90' không tính; phiên chưa đơn ra `null` trong JSON) xanh; gói `tongquan` xanh; gate chỉ đỏ ở
+`TestYC22_LienHeDonWebCoTranDoDai` — test viết trước của T-432, không thuộc lane.
 
 <a id="vh-03"></a>
 ### VH-03 — Đầu trang, báo đầu trang và token chung

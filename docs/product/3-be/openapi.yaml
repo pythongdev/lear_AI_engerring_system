@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.95.0
+  version: 0.96.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -6801,7 +6801,7 @@ components:
     ServiceBoardSession:
       type: object
       additionalProperties: false
-      required: [table_session_id, session_status, service_group, tables, order_total_vnd, served_amount_vnd, items, lines, lines_total_vnd]
+      required: [table_session_id, session_status, service_group, tables, order_total_vnd, served_amount_vnd, items, lines, lines_total_vnd, first_ordered_at]
       properties:
         table_session_id:
           type: integer
@@ -6830,6 +6830,12 @@ components:
             $ref: '#/components/schemas/PriceLine'
         lines_total_vnd:
           $ref: '#/components/schemas/MoneyVnd'
+        first_ordered_at:
+          type: [string, 'null']
+          format: date-time
+          description: >-
+            Giờ khách gọi của phiên (VH-02, 2026-12-10): created_at sớm nhất của các đơn đã duyệt, chưa huỷ — cùng tập đơn
+            với lines; null khi phiên chưa có đơn như thế. Đơn chờ duyệt và đơn huỷ không tính.
     ServiceBoardTable:
       type: object
       additionalProperties: false

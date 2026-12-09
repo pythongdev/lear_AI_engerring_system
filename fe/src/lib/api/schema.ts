@@ -3549,6 +3549,11 @@ export interface components {
             items: components["schemas"]["ServiceBoardItem"][];
             lines: components["schemas"]["PriceLine"][];
             lines_total_vnd: components["schemas"]["MoneyVnd"];
+            /**
+             * Format: date-time
+             * @description Giờ khách gọi của phiên (VH-02, 2026-12-10): created_at sớm nhất của các đơn đã duyệt, chưa huỷ — cùng tập đơn với lines; null khi phiên chưa có đơn như thế. Đơn chờ duyệt và đơn huỷ không tính.
+             */
+            first_ordered_at: string | null;
         };
         ServiceBoardTable: {
             /** Format: int64 */
