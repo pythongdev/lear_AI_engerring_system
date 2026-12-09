@@ -18,7 +18,7 @@ import { MoTaDong, tenDong } from "./the";
 import { coNhan, Dia } from "./dia";
 import { useDuaGap } from "./dua-gap";
 import { PhieuBep, type DongDia } from "./phieu-bep";
-import { TheChon } from "./the-chon";
+import { demTheoLuaChon, KhungDemLuaChon, TheChon } from "./the-chon";
 
 const buoc = ["Chọn bánh", "Chọn nhân", "Món kèm", "Đặt tên và lưu"];
 const nhanBuoc = ["Chọn bánh", "Chọn nhân", "Món kèm", "Đặt tên"];
@@ -121,7 +121,21 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
               {!available && <p>Hết bán — bỏ trước khi lưu</p>}{options(d, i)}{d.menu_combo_id !== undefined && <MoTaDong dong={d} menu={menu} />}
             </section>;
           })}{!lines.some((v) => v.dong.menu_combo_id !== undefined || menu.items.find((m) => m.menu_item_id === v.dong.menu_item_id)?.option_groups.length) && <p className="yt-muted">Các món đã chọn không có lựa chọn nhân.</p>}</>}
-          {step === 2 && <div className="yt-food-grid">{menu.items.filter((m) => !coNhan(m)).map((m) => card(monMacDinh(m), m.menu_item_id))}</div>}
+          {step === 2 && <>
+            <div className="yt-food-grid">{menu.items.filter((m) => !coNhan(m) && !demTheoLuaChon(m)).map((m) => card(monMacDinh(m), m.menu_item_id))}</div>
+            {menu.items.filter((m) => !coNhan(m) && demTheoLuaChon(m)).map((m) => {
+              const dongCua = (option_id: number): DongGui => ({ menu_item_id: m.menu_item_id, option_ids: [option_id], quantity: 1 });
+              const dem = (option_id: number) => { const i = timDong(dongCua(option_id)); return i < 0 ? 0 : lines[i].dong.quantity; };
+              return <KhungDemLuaChon key={m.menu_item_id} mon={m} dem={dem}
+                disabled={(option_id, tang) => ghi.busy || (tang && (dem(option_id) >= 99 || (dem(option_id) === 0 && lines.length >= 20)))}
+                doi={(option_id, tang) => {
+                  if (tang) { them(dongCua(option_id)); return; }
+                  const i = timDong(dongCua(option_id)); if (i < 0) return;
+                  setLoi(""); const q = lines[i].dong.quantity;
+                  setLines(q <= 1 ? lines.filter((_, j) => j !== i) : lines.map((v, j) => j === i ? { ...v, dong: { ...v.dong, quantity: q - 1 } } : v));
+                }} />;
+            })}
+          </>}
           {step === 3 && <div className="yt-name-panel"><label htmlFor={`${id}-ten`}>Tên bộ món</label>
             <Input id={`${id}-ten`} value={name} disabled={ghi.busy} onChange={(e) => setName(e.target.value)} autoComplete="off" aria-invalid={kiemTra && !!loiTen} aria-describedby={`${id}-thieu`} />
             <p className="yt-muted">Lưu lại trong Bộ món của bạn, để lần sau chọn món nhanh hơn.</p><p className="yt-finished-note">Một đĩa bánh,<br />đúng ý mình.</p>

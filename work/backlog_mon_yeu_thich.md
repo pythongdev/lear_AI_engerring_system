@@ -205,7 +205,12 @@ thành nút *Phiếu bếp · n dòng · n phần*. Ảnh: `../lean_wt/_claude_l
 
 **Scope.** `fe/src/components/khach/yeu-thich/dung-dia.tsx`, `phieu-bep.tsx`, `the-chon.tsx`, `the.tsx`,
 `yeu-thich.css`, `fe/src/app/khach/yeu-thich/`. **Đứng trên:** [shop-facts §4][facts-rau] nhóm *Rau*; `01-khung-fe.md`
-§6 hàng *Số tiền*. **Nhận việc:**
+§6 hàng *Số tiền*. **Nhận việc:** Claude 2026-12-09 (Codex hết hạn mức). **Suy ra của Claude, chưa phải lời chủ repo (F-004):** hợp đồng
+không có cờ đánh dấu nhóm *Rau*, nên khung đếm áp cho món kèm có **đúng một** nhóm lựa chọn và nhóm ấy không có điều kiện
+trước (`demTheoLuaChon`); trên `GET /menu` ngày 2026-12-09 chỉ *Canh bánh cuốn* khớp. Chữ *bát* lấy từ bản thiết kế và lời
+chủ repo; tên mức trong câu đọc từ tên nhóm. Thêm món kèm mới có một nhóm lựa chọn thì nó cũng thành khung đếm — khi đó xem lại.
+*Miễn phí* chỉ thay chữ của **giá dòng** bằng 0 (`tienDong`), tổng giữ `tien()`. Test: hai ca `YEUTHICH-09` ở
+`dung-dia.test.tsx`. Ảnh: `../lean_wt/_claude_logs/YEUTHICH/anh-09/`.
 
 <a id="yeuthich-10"></a>
 ## YEUTHICH-10 — Nghiệm thu trên app chạy

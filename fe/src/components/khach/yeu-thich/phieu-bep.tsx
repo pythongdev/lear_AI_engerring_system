@@ -5,7 +5,7 @@ import { ChevronUp, Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import type { DongGui, GiaNhom, Menu } from "./du-lieu";
-import { MoTaDong, tenDong } from "./the";
+import { MoTaDong, tenDong, tienDong } from "./the";
 
 export type DongDia = { dong: DongGui; available: boolean };
 
@@ -22,7 +22,7 @@ export function PhieuBep({ lines, menu, quote, busy, sua, bo, children }: {
     return () => media?.removeEventListener("change", change);
   }, []);
   const conBan = lines.filter((d) => d.available);
-  const gia = (value?: number) => quote.error ? "Chưa tính được giá. Hãy thử lại." : quote.isPending || quote.isFetching ? "Đang tính giá…" : value !== undefined ? tien(value) : "Chưa tính được giá.";
+  const gia = (value?: number, dong = false) => quote.error ? "Chưa tính được giá. Hãy thử lại." : quote.isPending || quote.isFetching ? "Đang tính giá…" : value !== undefined ? (dong ? tienDong(value) : tien(value)) : "Chưa tính được giá.";
   return <aside className="yt-kitchen-ticket" aria-label="Phiếu bếp">
     <button type="button" className="yt-ticket-toggle" aria-expanded={mo} aria-controls={id} onClick={() => setMo(!mo)}>
       <span className="yt-ticket-label"><b>Phiếu bếp</b>{lines.length ? `${lines.length} dòng · ${lines.reduce((n, v) => n + v.dong.quantity, 0)} phần` : "Chưa chọn món"}</span>
@@ -32,7 +32,7 @@ export function PhieuBep({ lines, menu, quote, busy, sua, bo, children }: {
       {lines.map((v, i) => {
         const d = v.dong, ten = tenDong(d, menu);
         return <section key={i} aria-label={`Dòng ${i + 1}: ${ten}`} className="yt-ticket-line">
-          <div className="yt-ticket-row"><h4>{ten}</h4>{v.available && <span className="yt-price">{gia(quote.data?.lines[conBan.indexOf(v)]?.line_total_vnd)}</span>}</div>
+          <div className="yt-ticket-row"><h4>{ten}</h4>{v.available && <span className="yt-price">{gia(quote.data?.lines[conBan.indexOf(v)]?.line_total_vnd, true)}</span>}</div>
           <MoTaDong dong={d} menu={menu} />
           {!v.available && <p>Hết bán — bỏ trước khi lưu</p>}
           <div className="yt-ticket-row"><div className="yt-stepper flex items-center">

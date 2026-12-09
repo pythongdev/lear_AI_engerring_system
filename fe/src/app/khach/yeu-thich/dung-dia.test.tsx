@@ -92,7 +92,7 @@ describe("T-386 A1/A2 màn dựng đĩa và các bước", () => {
     expect(screen.queryByRole("button", { name: "Thêm Canh" })).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: /Thêm BÁNH CUỐN/i })[1]);
     bam("Chọn nhân"); expect(screen.getByRole("radio", { name: "Chay" })).toBeTruthy();
-    bam("Món kèm"); bam("Thêm Canh"); fireEvent.click(screen.getByRole("radio", { name: "Ngót" }));
+    bam("Món kèm"); bam("Thêm một bát canh ngót");
     await waitFor(() => expect(r.calls.map((g) => g.body)).toContainEqual({ lines: [
       { menu_item_id: 17, option_ids: [12], quantity: 1 }, { menu_item_id: 20, option_ids: [22], quantity: 1 },
     ] }));
@@ -238,5 +238,40 @@ describe("YEUTHICH-08 thanh tiến trình, ô chọn, phiếu bếp gập và h�
     expect(within(nhom()).getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Quay lại", "Chọn nhân"]);
     denLuu();
     expect(within(nhom()).getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Quay lại", "Vào giỏ", "Lưu"]);
+  });
+});
+
+describe("YEUTHICH-09 món kèm đếm theo từng lựa chọn, dòng 0đ hiện Miễn phí", () => {
+  const canh0 = { ...menu.items[3], prices: [{ option_ids: [21], unit_price_vnd: 0 }, { option_ids: [22], unit_price_vnd: 0 }] };
+  const thucDon = { ...menu, items: [menu.items[0], menu.items[1], menu.items[2], canh0] };
+  // Giá giả của backend: dòng canh 0đ, dòng khác 12.345đ; tổng là số backend trả, không cộng ở đây.
+  const respond = (g: Goi) => ({ body: { total_vnd: 12345, lines: g.body?.lines?.map((d) => ({ line_total_vnd: d.menu_item_id === 20 ? 0 : 12345 })) ?? [] } });
+  it("+1 Cải, +2 Ngót thành hai dòng đúng option_ids; −1 về 0 bỏ dòng; dòng 0đ hiện Miễn phí, tổng vẫn là tiền", async () => {
+    const r = mo({ thucDon, respond }); banh(); bam("Chọn nhân"); bam("Món kèm");
+    const khung = screen.getByRole("region", { name: "Canh" });
+    expect(within(khung).getByText("Miễn phí")).toBeTruthy();
+    expect(within(khung).getByText("Chọn bao nhiêu bát cũng được, mỗi bát một mức rau.")).toBeTruthy();
+    expect(within(khung).getByText("(mặc định)").closest("li")?.textContent).toContain("Cải");
+    expect(within(khung).getByRole("button", { name: "Bớt một bát canh cải" }).hasAttribute("disabled")).toBe(true);
+    bam("Thêm một bát canh cải"); bam("Thêm một bát canh ngót"); bam("Thêm một bát canh ngót");
+    expect(within(khung).getByText("Tổng: 3 bát")).toBeTruthy();
+    await waitFor(() => expect(r.calls.at(-1)?.body?.lines).toEqual([
+      { menu_item_id: 17, option_ids: [11], quantity: 1 }, { menu_item_id: 20, option_ids: [21], quantity: 1 }, { menu_item_id: 20, option_ids: [22], quantity: 2 },
+    ]));
+    expect(screen.getByRole("button", { name: /^Phiếu bếp/ }).textContent).toContain("3 dòng · 4 phần");
+    bam(/^Phiếu bếp/);
+    const dongCanh = await screen.findAllByRole("region", { name: /Dòng [23]: Canh/ });
+    for (const d of dongCanh) expect(await within(d).findByText("Miễn phí")).toBeTruthy();
+    expect(within(screen.getByRole("button", { name: /^Phiếu bếp/ })).getByText("12.345đ")).toBeTruthy();
+    bam("Bớt một bát canh cải");
+    expect(screen.getByRole("button", { name: /^Phiếu bếp/ }).textContent).toContain("2 dòng · 3 phần");
+    await waitFor(() => expect(r.calls.at(-1)?.body?.lines).toEqual([
+      { menu_item_id: 17, option_ids: [11], quantity: 1 }, { menu_item_id: 20, option_ids: [22], quantity: 2 },
+    ]));
+  });
+  it("ô món ở bước chọn hiện Miễn phí khi mọi giá backend của món là 0", () => {
+    const giaKhong = { ...menu.items[2], prices: [{ option_ids: [], unit_price_vnd: 0 }] };
+    mo({ thucDon: { ...menu, items: [menu.items[0], giaKhong] } }); bam("Chỉ chọn món kèm →");
+    expect(within(screen.getByRole("region", { name: "Lựa chọn Giò bán rời" })).getByText("Miễn phí")).toBeTruthy();
   });
 });

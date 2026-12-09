@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import type { DongGui, Menu } from "./du-lieu";
@@ -23,5 +24,34 @@ export function TheChon({ dong, menu, disabled, quantity, them, children, daThic
     </button>
     {combo ? <ThanhPhanDong dong={dong} menu={menu} /> : daThich && <MoTaDong dong={dong} menu={menu} />}
     {children}
+  </section>;
+}
+
+// YEUTHICH-09: món kèm có đúng một nhóm lựa chọn không điều kiện (thực đơn hiện tại: canh, nhóm Rau) đếm theo từng lựa chọn;
+// mỗi lựa chọn có số > 0 là một dòng phiếu. Tên món, tên nhóm, tên lựa chọn đều đọc từ GET /menu.
+export const demTheoLuaChon = (m: Menu["items"][number]) => m.option_groups.length === 1 && !m.option_groups[0].prerequisite_option_ids.length;
+
+export function KhungDemLuaChon({ mon, dem, disabled, doi }: {
+  mon: Menu["items"][number]; dem: (option_id: number) => number; disabled: (option_id: number, tang: boolean) => boolean;
+  doi: (option_id: number, tang: boolean) => void;
+}) {
+  const nhom = mon.option_groups[0];
+  const mienPhi = mon.prices.length > 0 && mon.prices.every((p) => p.unit_price_vnd === 0);
+  const thuong = (v: string) => v.toLocaleLowerCase("vi");
+  const tong = nhom.options.reduce((n, o) => n + dem(o.menu_option_id), 0);
+  return <section className="yt-count-frame" aria-label={mon.item_name}>
+    <div className="yt-count-head"><span className="yt-count-thumb"><AnhSanPham ten={mon.item_name} imageUrl={mon.image_url} className="yt-food-image" /></span>
+      <div><h3>{mon.item_name}</h3>{mienPhi && <span className="yt-line-badge" data-kind="mon">Miễn phí</span>}</div></div>
+    {mienPhi && <p className="yt-muted">Chọn bao nhiêu bát cũng được, mỗi bát một mức {thuong(nhom.option_group_name)}.</p>}
+    <ul aria-label={`${nhom.option_group_name} của ${mon.item_name}`}>{nhom.options.map((o) => {
+      const n = dem(o.menu_option_id), ten = `${thuong(mon.item_name)} ${thuong(o.option_name)}`;
+      return <li key={o.menu_option_id}>
+        <span className="yt-count-name">{o.option_name}{o.is_default && <span className="yt-muted"> (mặc định)</span>}</span>
+        <Button type="button" variant="outline" size="icon" aria-label={`Bớt một bát ${ten}`} disabled={n === 0 || disabled(o.menu_option_id, false)} onClick={() => doi(o.menu_option_id, false)}><Minus aria-hidden="true" /></Button>
+        <output aria-live="polite" aria-label={`Số bát ${ten}`}>{n}</output>
+        <Button type="button" variant="outline" size="icon" aria-label={`Thêm một bát ${ten}`} disabled={disabled(o.menu_option_id, true)} onClick={() => doi(o.menu_option_id, true)}><Plus aria-hidden="true" /></Button>
+      </li>;
+    })}</ul>
+    <p className="yt-count-total">Tổng: {tong} bát</p>
   </section>;
 }

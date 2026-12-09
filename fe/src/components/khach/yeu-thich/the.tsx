@@ -15,10 +15,14 @@ export function tenDong(d: DongGui, menu: Menu) {
     : menu.items.find((m) => m.menu_item_id === d.menu_item_id)?.item_name) ?? "Món không còn trên thực đơn";
 }
 
+// Dòng có giá backend bằng 0 hiện "Miễn phí"; tổng vẫn hiện số tiền (YEUTHICH-09). Chỉ đổi cách hiện, không tính giá.
+export const tienDong = (v: number) => v === 0 ? "Miễn phí" : tien(v);
+
 // Giá thực đơn chỉ để xem trong hộp; giá dòng và tổng vẫn dùng price-quotes.
 export function giaMon(mon: Menu["items"][number]) {
   if (!mon.prices.length) return null;
   const min = Math.min(...mon.prices.map((p) => p.unit_price_vnd));
+  if (mon.prices.every((p) => p.unit_price_vnd === 0)) return "Miễn phí";
   return `${mon.prices.every((p) => p.unit_price_vnd === min) ? "" : "từ "}${tien(min)}`;
 }
 
@@ -56,7 +60,7 @@ export function ThanhPhanDong({ dong, menu }: { dong: DongGui; menu: Menu }) {
 
 export function Gia({ query, index }: { query: GiaNhom; index?: number }) {
   const value = index === undefined ? query.data?.total_vnd : query.data?.lines[index]?.line_total_vnd;
-  return <div className="yt-price min-w-0"><p className="break-words font-semibold">{query.error ? query.error.message : query.isFetching || query.isPending ? "Đang tính giá…" : value !== undefined ? tien(value) : "Chưa tính được giá."}</p>
+  return <div className="yt-price min-w-0"><p className="break-words font-semibold">{query.error ? query.error.message : query.isFetching || query.isPending ? "Đang tính giá…" : value !== undefined ? (index === undefined ? tien(value) : tienDong(value)) : "Chưa tính được giá."}</p>
     {query.error && <Button type="button" variant="outline" className="mt-1 min-h-11" onClick={() => void query.refetch()}>Thử lại giá</Button>}</div>;
 }
 
