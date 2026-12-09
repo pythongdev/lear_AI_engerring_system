@@ -100,6 +100,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-422 **Khoá ngoại của các đường đọc tìm dòng con chưa có chỉ mục: khoản chi, phiên đăng nhập, Yêu thích, giao việc, khoản của người** — L1 (chỉ thêm chỉ mục, không đổi dữ liệu hay hợp đồng), chủ repo đồng ý mở 2026-12-09; đề xuất DB-A ở `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`; Codex làm, Claude đo và duyệt · [chi tiết](#t-422)
 - [x] T-419 **Chưa có `BoChonLocCham` dùng chung: nhóm nút chọn kỳ, lọc mỗi màn tự dựng, Khoản chi chỉ cao 36 px** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu `BoChonKy` trên `/chu-quan` và khoảng ngày `/chu-quan/khoan-chi`; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-419/phieu.md` · [chi tiết](#t-419)
 - [x] T-418 **Chưa có `KhoiTrangThaiDoc` dùng chung: tải lần đầu, lỗi + Đọc lại, rỗng mỗi màn tự ghép** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu `/chu-quan/menu-gia` và Tổng kết kỳ trên `/chu-quan`; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-418/phieu.md` · [chi tiết](#t-418)
 - [x] T-417 **Màu cam nhấn `#EA6A0C`/`#FF7A1A` viết thẳng ở nhiều file, chưa là token** — L1 (đổi lớp màu, hình không đổi), ADR-152 điểm 9, chủ repo đồng ý 2026-12-09; Codex làm, Claude duyệt · [chi tiết](#t-417)
@@ -709,6 +710,70 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-422"></a>
+### T-422 — Chỉ mục cho khoá ngoại trên các đường đọc tìm dòng con
+
+Nguồn: đánh giá database 2026-12-09 theo checklist plugin `database-design` (Claude, chủ repo yêu cầu), mục 3.1 và đề xuất DB-A
+của `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`. Catalog dev ngày 2026-12-09: 108 trên 163 khoá ngoại của schema
+`shop` không có chỉ mục nào đứng đầu bằng một cột của khoá. Không xoá cứng (`QD-50`) nên cái giá khi xoá dòng cha không có; còn lại là
+đọc. `grep` câu SQL trong `be/` cho thấy 11 đường tìm dòng con theo đúng cột khoá ngoại mà chưa có chỉ mục (Claude suy ra, chưa đo
+từng câu):
+
+- `expense (expense_item_id)`: `khoanchi/sql/khoa_cac_khoan.sql` · `khoan_con_dang_dung.sql` · `doc_khoan_con.sql` · `tongket/sql/nguyen_lieu.sql`
+- `expense (expense_category_id)`: `khoanchi/sql/loai_dang_dung.sql` · `doc_loai.sql`
+- `login_session (account_id)`: `taikhoan/sql/ket_thuc_phien/khep.sql`
+- `customer_session (customer_account_id)`: `khach/sql/ket_thuc_phien/khep.sql`
+- `customer_favourite_line (customer_account_id)`: `yeuthich/sql/doc_dong.sql` · `bo_tim/go_dong.sql`
+- `customer_favourite_set (customer_account_id)`: `yeuthich/sql/doc_bo.sql`
+- `assigned_task_mark (assigned_task_id)` và `assigned_task_guide (assigned_task_id)`: `giaoviec/sql/doc.sql` · `doc_cua_toi.sql`
+- `assigned_task (assignee_person_id)`: `giaoviec/sql/doc_cua_toi.sql`
+- `staff_advance (worker_person_id)`: `nhanvien/sql/doc_khoan_cua_nguoi.sql`
+- `holiday_bonus (worker_person_id)`: `nhanvien/sql/doc_thuong_le_tet.sql`
+
+Không thuộc việc này: `record_revision (person_id)` (chỉ `GROUP BY` sau lọc theo bảng đích, đã có chỉ mục T-340), `production_batch_item
+(station_job_id)` (backend đọc qua `live_station_job_id`), các cột *ai ẩn / ai huỷ / ai xoá*. Phép kiểm buộc khoá ngoại mới có chỉ mục
+(DB-B của đề xuất) là việc riêng, chờ chủ repo quyết chỗ đặt danh sách miễn.
+
+Acceptance (viết 2026-12-09, trước thay đổi đầu tiên):
+1. Đo trước: mỗi đường ở trên chạy `EXPLAIN (ANALYZE)` **câu thật** trong `be/` trên một container được bơm đủ dữ liệu (đề nghị
+   10 000 dòng bảng con, 100 tài khoản / việc / người). Đường nào có chỉ mục mà kế hoạch không đổi thì bỏ khỏi task, ghi lý do và số đo
+   vào mục này.
+2. Một migration mới `db/migrations/<mốc>_chi_muc_khoa_ngoai.up.sql` tạo các chỉ mục không duy nhất còn lại sau bước 1, tên theo
+   `QC-10` (`<bảng>_<ý>_idx`), `CREATE INDEX` thường (`QC-05`), mỗi chỉ mục một dòng chú thích trỏ tới file SQL đọc nó. File
+   `.down.sql` gỡ đúng các chỉ mục ấy theo thứ tự ngược.
+3. `docs/product/2-db/07-thu-tu-migration.md` có bước mới và đường lùi.
+4. Đo sau: cùng câu, cùng dữ liệu, kế hoạch dùng chỉ mục (`Index Scan` hoặc `Bitmap Index Scan`); bản EXPLAIN trước và sau ghi vào log
+   ngoài repo `../lean_wt/_claude_logs/T-422/`, số tóm tắt ghi vào mục này.
+5. `./scripts/db-check.sh` (xuôi · lùi · xuôi lại), `./scripts/be-check.sh` và `./scripts/gate.sh` xanh.
+
+Phạm vi dự kiến (`work/scope/T-422.txt`): `db/migrations/*_chi_muc_khoa_ngoai.*`, `docs/product/2-db/07-thu-tu-migration.md`,
+`work/backlog.md`. Bắt đầu 2026-12-09. Phiếu đầu giao Codex trong worktree `../lean_wt/T-422`; chủ repo đổi giữa chừng
+(*"tạm thời không dùng codex bạn tự làm hết"*), Codex bị dừng trước khi sửa file nào, Claude tự làm trên cây chính.
+
+**Kết quả** (2026-12-09, Claude Code làm và tự đo; chưa có người duyệt độc lập). Migration bước 57
+`20261209120000_chi_muc_khoa_ngoai` tạo **chín** chỉ mục không duy nhất, mỗi cái một chú thích nói câu nào đọc nó. Đo
+`EXPLAIN (ANALYZE)` câu thật trên container tạm `lean-t422-do` (57 migration, dữ liệu giả cỡ ba năm do Claude ước: 30 000
+khoản chi, 33 000 phiên nhân viên, 25 000 phiên khách, 50 000 dòng yêu thích, 30 000 việc giao, 60 000 dấu, 30 000 hướng
+dẫn), có và không có chỉ mục (DROP trong giao dịch, ROLLBACK):
+
+| Câu đọc | Không chỉ mục | Có chỉ mục |
+|---|---|---|
+| `giaoviec/sql/doc_cua_toi.sql` (ba chỉ mục giao việc) | 4 321 ms, ba `Seq Scan` lặp 1 500 lần | 14 ms, `Index Scan` |
+| `khoanchi/sql/doc_khoan_con.sql` | 406 ms | 14 ms |
+| `khoanchi/sql/doc_loai.sql` | 33 ms | 7 ms |
+| `khoanchi/sql/khoa_cac_khoan.sql` | 1,9 ms | 1,4 ms |
+| `yeuthich/sql/doc_dong.sql` · `doc_bo.sql` | 1,3 ms · 0,8 ms | 0,11 ms · 0,03 ms |
+| `taikhoan` · `khach` `ket_thuc_phien/khep.sql` | 2,9 ms · 1,7 ms | 1,9 ms · 0,36 ms, `Index Scan` đọc đúng 1 dòng |
+
+Hai điều chỉnh so với Acceptance 2, quyết khi đo: (a) **bỏ** `staff_advance (worker_person_id)` và `holiday_bonus
+(worker_person_id)` — có chỉ mục thì kế hoạch đổi nhưng chậm hơn (0,08 → 0,13 ms; 0,02 → 0,05 ms), vì hai bảng lớn theo
+số người làm, không theo số đơn; (b) hai chỉ mục phiên là **từng phần** `WHERE ended_at IS NULL` — bản cả cột vẫn đọc
+1 101 phiên đã khép của một tài khoản và không nhanh hơn quét bảng (5,1 so với 2,7 ms). `loai_dang_dung.sql` không đổi
+kế hoạch (dừng ở dòng đầu khi có), nhưng `doc_loai.sql` cần chỉ mục loại. Script, câu đọc và EXPLAIN đầy đủ:
+`../lean_wt/_claude_logs/T-422/` (`do-explain.sh`, `cau-doc.sql`, `explain.txt`, `tom-tat.txt`). Container
+`lean-t422-do` đã dừng, chưa gỡ (gỡ là lệnh xoá của chủ repo: `docker rm lean-t422-do`); worktree `../lean_wt/T-422` và
+nhánh `codex/T-422` không có thay đổi, gỡ cũng là việc của chủ repo.
 
 <a id="t-406"></a>
 ### T-406 — Bốn trang khách lên Figma, mỗi trang bản gốc và hai mẫu
