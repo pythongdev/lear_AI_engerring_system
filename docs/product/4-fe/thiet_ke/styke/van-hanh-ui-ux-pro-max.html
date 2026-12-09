@@ -171,6 +171,13 @@ details.list[open] summary svg.chev{transform:rotate(180deg)}
 .cells button span{color:inherit}
 .cells button:active{filter:brightness(.95)}
 .cells button:disabled{background:var(--bg);color:var(--muted-fg);outline:0;cursor:default}
+.need-sub{margin:-4px 0 var(--s2);font-size:13px;color:var(--muted-fg)}
+.need-sub b{color:var(--fg);font-weight:700}
+.need-sub span{display:block}
+.need.sum .need-sub,.need.sum .need-sub b{color:inherit}
+.cells small.dat{font-size:11px;line-height:1.2;color:var(--muted-fg)}
+.cells button small.dat{color:inherit;opacity:.8}
+.need.sum .cells small.dat{color:inherit;opacity:.75}
 .need-lines{font-size:13px;color:var(--muted-fg);margin:var(--s2) 0 0}
 
 /* Bàn đang phục vụ */
@@ -295,7 +302,8 @@ details.list[open] summary svg.chev{transform:rotate(180deg)}
       <!-- 2. Tổng thiếu theo bàn -->
       <section id="s-thieu" aria-labelledby="h-thieu" data-component="BangThieuTheoBan">
         <div class="cn">BangThieuTheoBan → thẻ 5 ô</div>
-        <div class="sec-head"><h2 id="h-thieu">Tổng thiếu theo bàn</h2><small>Số = còn thiếu</small></div>
+        <div class="sec-head"><h2 id="h-thieu">Tổng thiếu theo bàn</h2></div>
+        <p class="note" style="margin-top:-6px">Mỗi ô: số lớn là còn thiếu, dòng nhỏ là khách đặt từ đầu.</p>
         <div id="need"></div>
         <p class="note" id="need-hint">Bấm <b>Báo đem ra</b> ở một bàn rồi bấm ô còn thiếu để ghi số đã đem ra.</p>
       </section>
@@ -422,28 +430,32 @@ function renderWaiting(){
 }
 function cells(get, opts = {}){
   return `<div class="cells">${COT.map(c => {
-    const {v, plus} = get(c);
-    if (opts.tap && v > 0) return `<button type="button" data-dem="${opts.i}|${c}" ${readOnly?'disabled':''} aria-label="Đem ra ${opts.ban} · ${c}, còn thiếu ${v}"><span>${c}</span><strong class="num">${v}</strong></button>`;
-    return `<div class="${v||plus?'':'zero'}"><span>${c}</span><strong class="num">${v}</strong>${plus?`<em class="plus num">+${plus}</em>`:''}</div>`;
+    const {v, plus, dat} = get(c);
+    const d = dat === undefined ? '' : `<small class="dat num">đặt ${dat}</small>`;
+    if (opts.tap && v > 0) return `<button type="button" data-dem="${opts.i}|${c}" ${readOnly?'disabled':''} aria-label="Đem ra ${opts.ban} · ${c}, khách đặt ${dat}, còn thiếu ${v}"><span>${c}</span><strong class="num">${v}</strong>${d}</button>`;
+    return `<div class="${v||plus||dat?'':'zero'}"><span>${c}</span><strong class="num">${v}</strong>${plus?`<em class="plus num">+${plus}</em>`:d}</div>`;
   }).join('')}</div>`;
 }
 function renderNeed(){
   const trial = waiting.filter(w => picked.has(w.id));
   const sumOf = c => serving.reduce((a,s)=>a+s.c[c][2],0);
   const plusOf = c => trial.reduce((a,w)=>a+w.them[c],0);
+  const datOf = c => serving.reduce((a,s)=>a+s.c[c][0],0);
+  const tong = (s,k) => COT.reduce((a,c)=>a+s.c[c][k],0);
   const banh = COT.slice(0,4).reduce((a,c)=>a+sumOf(c),0);
   $('#k-thieu').textContent = banh;
   let html = `<div class="need sum" aria-label="Tổng còn thiếu">
       <div class="need-head"><h3>Tổng còn thiếu</h3><span class="money">${trial.length?`cộng thử ${trial.length} bàn`:'6 bàn đang phục vụ'}</span></div>
-      ${cells(c => ({v: sumOf(c) + plusOf(c), plus: plusOf(c)}))}</div>`;
-  html += trial.map(w => `<div class="need trial"><div class="need-head"><h3>${w.ban}</h3><span class="badge info">Cộng thử</span></div>${cells(c=>({v:w.them[c]}))}</div>`).join('');
+      <p class="need-sub">Khách đặt <b class="num">${COT.reduce((a,c)=>a+datOf(c),0)}</b> · đã ra <b class="num">${serving.reduce((a,s)=>a+tong(s,1),0)}</b> · còn thiếu <b class="num">${serving.reduce((a,s)=>a+tong(s,2),0)}</b></p>
+      ${cells(c => ({v: sumOf(c) + plusOf(c), plus: plusOf(c), dat: datOf(c)}))}</div>`;
+  html += trial.map(w => `<div class="need trial"><div class="need-head"><h3>${w.ban}</h3><span class="badge info">Cộng thử</span></div><p class="need-sub">Khách đặt <b class="num">${COT.reduce((a,c)=>a+w.them[c],0)}</b> · chưa ra món</p>${cells(c=>({v:w.them[c],dat:w.them[c]}))}</div>`).join('');
   html += serving.map((s,i) => {
     const on = detail.has(i), left = COT.some(c=>s.c[c][2]>0);
     return `<div class="need"><div class="need-head"><h3>${s.ban}</h3>
       ${left?'':'<span class="badge ok">✓ Đủ món</span>'}
-      <span class="money">đã ra <b class="num">${s.ra}</b></span>
       ${left?`<button class="btn-ghost sm" type="button" data-detail="${i}" aria-pressed="${on}" aria-label="${on?'Xong báo đem ra':'Báo đem ra'} ${s.ban}">${on?'Xong':'Báo đem ra'}</button>`:''}</div>
-      ${cells(c=>({v:s.c[c][2]}), on ? {tap:true,i,ban:s.ban} : {})}</div>`;
+      <p class="need-sub">Khách đặt <b class="num">${tong(s,0)}</b> · đã ra <b class="num">${tong(s,1)}</b> · còn thiếu <b class="num">${tong(s,2)}</b><span>Tiền đơn <b class="num">${s.tien}</b> · bánh đã ra <b class="num">${s.ra}</b></span></p>
+      ${cells(c=>({v:s.c[c][2],dat:s.c[c][0]}), on ? {tap:true,i,ban:s.ban} : {})}</div>`;
   }).join('');
   $('#need').innerHTML = html;
   $('#need-hint').innerHTML = readOnly ? 'Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra. Các ô này chỉ để xem.' : 'Bấm <b>Báo đem ra</b> ở một bàn rồi bấm ô còn thiếu để ghi số đã đem ra.';
