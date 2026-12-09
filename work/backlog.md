@@ -94,12 +94,23 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-420 **Chưa có `ThanhHanhDongDay` dùng chung cho nút của form dài trên điện thoại** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/menu-gia` và `/khach/tai-khoan`
 - [ ] T-421 **Bảng Combo và Khoản chi phải cuộn ngang ở 390 px; chưa có `DongDanhSachDiDong`** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/combo` và `/chu-quan/khoan-chi`
+- [ ] YEUTHICH-01 **Trang Món yêu thích tự khai bảng màu riêng `--yt-*`, lệch token chung sáng/tối** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-01)
+- [ ] YEUTHICH-02 **Màu nhấn cam chưa đủ 4.5:1 cho chữ trắng trên nút** — L1; **chờ chủ repo chọn** cách sửa token (ADR-152), lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-02)
+- [ ] YEUTHICH-03 **Lời mở và khối Tạo món yêu thích chưa theo bản thiết kế ui-ux-pro-max** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-03)
+- [ ] YEUTHICH-04 **Thẻ món yêu thích, nút lọc và khối tổng chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-04)
+- [ ] YEUTHICH-05 **Ba danh sách của trang Món yêu thích chưa có nút chuyển dạng Thẻ · Danh sách · Gọn** — L1, Claude thêm dòng §4, Codex làm, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-05)
+- [ ] YEUTHICH-06 **Bộ đã lưu và Lưu thành bộ chưa thành ngăn đáy ở điện thoại** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-06)
+- [ ] YEUTHICH-07 **Trạng thái tải, lỗi và mời đăng nhập của trang Món yêu thích còn là chữ trơn** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-07)
+- [ ] YEUTHICH-08 **Màn dựng bộ món chưa có thanh tiến trình và phiếu bếp gập ở đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-08)
+- [ ] YEUTHICH-09 **Canh bánh cuốn chưa đếm được bát theo từng mức rau, dòng 0đ chưa hiện Miễn phí** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-09)
+- [ ] YEUTHICH-10 **Trang Món yêu thích sau khi sửa chưa được nghiệm thu trên app chạy** — L1, Claude, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-10)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-426 **Bản thiết kế Món yêu thích (ui-ux-pro-max) chưa có backlog để sửa code** — L1 (mở lane `YEUTHICH`, chỉ tài liệu), chủ repo yêu cầu 2026-12-09; Claude viết sổ `work/backlog_mon_yeu_thich.md` · [chi tiết](#t-426); **xong 2026-12-09**: 10 bước YEUTHICH-01…YEUTHICH-10, dòng §2 của `CLAUDE.md`
 - [x] T-422 **Khoá ngoại của các đường đọc tìm dòng con chưa có chỉ mục: khoản chi, phiên đăng nhập, Yêu thích, giao việc, khoản của người** — L1 (chỉ thêm chỉ mục, không đổi dữ liệu hay hợp đồng), chủ repo đồng ý mở 2026-12-09; đề xuất DB-A ở `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`; Codex làm, Claude đo và duyệt · [chi tiết](#t-422)
 - [x] T-419 **Chưa có `BoChonLocCham` dùng chung: nhóm nút chọn kỳ, lọc mỗi màn tự dựng, Khoản chi chỉ cao 36 px** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu `BoChonKy` trên `/chu-quan` và khoảng ngày `/chu-quan/khoan-chi`; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-419/phieu.md` · [chi tiết](#t-419)
 - [x] T-418 **Chưa có `KhoiTrangThaiDoc` dùng chung: tải lần đầu, lỗi + Đọc lại, rỗng mỗi màn tự ghép** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu `/chu-quan/menu-gia` và Tổng kết kỳ trên `/chu-quan`; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-418/phieu.md` · [chi tiết](#t-418)
@@ -710,6 +721,14 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-426"></a>
+### T-426 — Mở lane YEUTHICH: sửa trang Món yêu thích theo bản thiết kế ui-ux-pro-max
+
+**Lời chủ repo 2026-12-09:** *"chốt ý tưởng trên hãy làm backlog để sửa code và đặt tên không viết tắt nhé back log món
+yeu thich"* — bản thiết kế `docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max.html`. **Acceptance:** sổ
+`work/backlog_mon_yeu_thich.md` có 10 bước kèm mức, người làm, phụ thuộc, Acceptance và Scope; mười dòng Ready ở đây;
+dòng §2 của `CLAUDE.md` trỏ tới sổ; gate xanh. Lane chỉ sửa cách bày ở `fe/`, không đổi DB, BE hay hợp đồng.
 
 <a id="t-422"></a>
 ### T-422 — Chỉ mục cho khoá ngoại trên các đường đọc tìm dòng con
