@@ -264,6 +264,30 @@ describe("Vận hành", () => {
     await act(async () => tra());
     await waitFor(() => expect(btn.getAttribute("aria-busy")).toBe("false"));
   });
+  it("VH-04: bốn thẻ số đếm từ backend, Bánh còn thiếu chỉ Thịt · Mộc nhĩ · Chay; thẻ và thanh nhảy trỏ đúng khối", async () => {
+    const don: HangChoChuQuan["orders"][number] = { sales_order_id: 80, channel_code: "pickup", dining_table_id: null,
+      created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 0, lines: [] };
+    mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [don] } }));
+    await bang();
+    const nhom = within(screen.getByRole("group", { name: "Tóm tắt lúc này" }));
+    const the = (nhan: string) => nhom.getByText(nhan).closest("a")!;
+    await waitFor(() => expect(the("Đơn chờ duyệt").textContent).toContain("1"));
+    expect(the("Bánh còn thiếu").querySelector("strong")!.textContent).toBe("28");
+    expect(the("Bàn đang phục vụ").textContent).toContain("trên 6 bàn");
+    expect(the("Bàn đang phục vụ").querySelector("strong")!.textContent).toBe("2");
+    expect(the("Bàn sắp phục vụ").querySelector("strong")!.textContent).toBe("1");
+    const nav = within(screen.getByRole("navigation", { name: "Đi tới khối" }));
+    for (const a of [...nhom.getAllByRole("link"), ...nav.getAllByRole("link")]) expect(document.getElementById(a.getAttribute("href")!.slice(1))).toBeTruthy();
+    expect(nav.getByRole("link", { name: /Cộng thử/ }).textContent).toBe("Cộng thử1");
+    expect(nav.getByRole("link", { name: "Tổng thiếu" }).getAttribute("aria-current")).toBe("true");
+  });
+  it("VH-04: hàng chờ lỗi thì thẻ Đơn chờ duyệt hiện –, không hiện 0", async () => {
+    mo(undefined, () => ({ status: 403, body: { code: "not_on_counter_duty" } }));
+    await bang();
+    const nhom = within(screen.getByRole("group", { name: "Tóm tắt lúc này" }));
+    await screen.findByText(/Chưa đọc được đơn chờ/);
+    expect(nhom.getByText("Đơn chờ duyệt").closest("a")!.querySelector("strong")!.textContent).toBe("–");
+  });
   it("luồng đứt báo mất kết nối; nối lại nhận hello thì đọc bảng mới", async () => {
     const moi = { ...data, sessions: [...data.sessions, phien(3, "waiting", "3")] };
     const goi = mo((n) => ({ status: 200, body: n === 1 ? data : moi }));

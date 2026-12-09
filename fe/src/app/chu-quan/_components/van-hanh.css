@@ -100,3 +100,29 @@
 .trang-van-hanh .vh-bao { background:var(--vh-warning-bg); color:var(--vh-warning-ink); border:1px solid color-mix(in oklch, var(--brand) 35%, transparent); }
 .trang-van-hanh .vh-bao b, .trang-van-hanh .vh-bao-dut b { font-size:16px; }
 .trang-van-hanh .vh-bao-nut { margin-top:8px; min-height:44px; }
+
+/* VH-04 — dải bốn thẻ số (bản thiết kế .kpis) và thanh nhảy dính (.jump) dưới đầu trang. */
+.trang-van-hanh .vh-kpis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:0 12px; }
+@media (min-width: 768px) { .trang-van-hanh .vh-kpis { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.trang-van-hanh .vh-kpi {
+  display:flex; flex-direction:column; gap:2px; min-height:44px; padding:12px; border:1px solid var(--vh-line);
+  border-radius:12px; background:var(--vh-card); color:var(--vh-text); text-decoration:none;
+}
+.trang-van-hanh .vh-kpi span { font-size:14px; color:var(--vh-muted); }
+.trang-van-hanh .vh-kpi strong { font-size:30px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-kpi small { font-size:14px; color:var(--vh-muted); }
+.trang-van-hanh .vh-kpi.lead { border-color:var(--vh-accent); background:var(--vh-warning-bg); }
+.trang-van-hanh .vh-kpi.lead strong { color:var(--vh-accent); }
+.trang-van-hanh .vh-jump {
+  position:sticky; top:var(--vh-dau-h, 72px); z-index:4; display:flex; gap:8px; overflow-x:auto; padding:8px 12px;
+  background:color-mix(in oklch, var(--vh-bg) 92%, transparent); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--vh-line); scrollbar-width:none;
+}
+.trang-van-hanh .vh-jump a {
+  flex:none; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border:1px solid var(--vh-line);
+  border-radius:999px; font-size:14px; font-weight:600; color:var(--vh-text); text-decoration:none; white-space:nowrap;
+}
+.trang-van-hanh .vh-jump a[aria-current="true"] { background:var(--vh-text); color:var(--vh-bg); border-color:var(--vh-text); }
+.trang-van-hanh .vh-jump b { min-width:20px; padding:0 6px; border-radius:999px; background:var(--vh-accent); color:var(--vh-on-accent); text-align:center; font-size:14px; }
+.trang-van-hanh .vh-khoi { scroll-margin-top:calc(var(--vh-dau-h, 72px) + 64px); }
+@media (prefers-reduced-motion: no-preference) { html:has(.trang-van-hanh) { scroll-behavior:smooth; } }

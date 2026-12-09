@@ -136,6 +136,9 @@ Thanh nhảy năm mục dính ngay dưới đầu trang, mục *Cộng thử* k�
 **Acceptance** test: bốn số đúng với dữ liệu giả; mục thanh nhảy trỏ đúng `id` khối; ảnh 390 px không cuộn ngang; `fe-check`
 xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-09 (chủ repo *"tự làm"*). **Xong:** `TheSo` + `ThanhNhay`, `id` `vh-*` cho năm khối,
+`scroll-margin` theo chiều cao đầu trang đo bằng ResizeObserver. Test: hai ca `VH-04:` trong `van-hanh.test.tsx` (65/65 xanh),
+`tsc`, `eslint`, `check-fe-rules` xanh. Ảnh 390 px để VH-11 chụp.
 
 <a id="vh-05"></a>
 ### VH-05 — Tổng thiếu theo bàn thành thẻ năm ô, có thẻ Cộng thử

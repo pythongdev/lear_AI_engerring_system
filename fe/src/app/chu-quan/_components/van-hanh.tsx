@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ClipboardList, LayoutGrid, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -175,7 +175,7 @@ function HangThieu({ phien, cot, them, demRa }: { phien: Phien; cot: readonly Co
   </>;
 }
 function BangThieuTheoBan({ serving, chon, cot, demRa }: { serving: Phien[]; chon: Phien[]; cot: readonly CotHienThi[]; demRa?: (chon: ChonDemRa) => void }) {
-  return <section aria-label="Tổng thiếu theo bàn" className={khung}>
+  return <section id="vh-thieu" aria-label="Tổng thiếu theo bàn" className={`${khung} vh-khoi`}>
     <h2 className="text-xl font-semibold">Tổng thiếu theo bàn</h2>
     <VungBang ten="Bảng tổng thiếu"><Table className="bang-tong-thieu w-full text-left">
       <TableHeader><TableRow><TableHead scope="col">Bàn</TableHead>{cot.map((c) => <TableHead scope="col" key={c}>{c}</TableHead>)}<TableHead scope="col">Tiền bánh đã ra</TableHead></TableRow></TableHeader>
@@ -213,7 +213,7 @@ function CongThuGhepDon({ waiting, chon, doi, bang }: { waiting?: Phien[]; chon:
       await qc.invalidateQueries();
     } finally { chot.current = false; setDangGhi(false); }
   }
-  return <section aria-label="Cộng thử ghép đơn" className={khung}>
+  return <section id="vh-cong-thu" aria-label="Cộng thử ghép đơn" className={`${khung} vh-khoi`}>
     <h2 className="text-xl font-semibold">Cộng thử ghép đơn</h2>
     {bao && <p role="status">{bao}</p>}
     {hang.isPending && <p role="status">Đang đọc đơn chờ…</p>}
@@ -245,7 +245,7 @@ function KhoiBanDangPhucVu({ serving, cot }: { serving: Phien[]; cot: readonly C
       <TableCell data-label="Tiền đơn">{tien(tongTien(ps, "order_total_vnd"))}</TableCell><TableCell data-label="Tiền bánh đã ra">{tien(tongTien(ps, "served_amount_vnd"))}</TableCell>
     </TableRow>;
   };
-  return <section aria-label="Bàn đang phục vụ" className={khung}>
+  return <section id="vh-phuc-vu" aria-label="Bàn đang phục vụ" className={`${khung} vh-khoi`}>
     <h2 className="text-xl font-semibold">Bàn đang phục vụ</h2><p><span className="number">{serving.length}</span> bàn đang phục vụ</p>
     {serving.map((p) => <div key={p.table_session_id}><h3 className="font-semibold">{nhanBan(p)}</h3><AnHien ten={nhanBan(p)}><ChiTietBan phien={p} cot={cot} /></AnHien></div>)}
     <AnHien ten="bàn đang phục vụ" chiTiet><VungBang ten="Bảng đầy đủ"><Table className="bang-day-du w-full text-left">
@@ -258,7 +258,7 @@ function KhoiBanDangPhucVu({ serving, cot }: { serving: Phien[]; cot: readonly C
 function SoDoBan({ data }: { data: BangVanHanh }) {
   const trangThai = { serving: ["Đang phục vụ", "serving"], waiting: ["Sắp phục vụ", "waiting"], no_order: ["Đã mở, chưa gọi", "vacant"], empty: ["Còn trống", "vacant"] } as const;
   const ban = [...data.sessions.flatMap((p) => p.tables.map((b) => ({ ...b, nhom: p.service_group }))), ...data.empty_tables.map((b) => ({ ...b, nhom: "empty" as const }))].sort((a, b) => a.dining_table_id - b.dining_table_id);
-  return <section aria-label="Sơ đồ bàn" className={khung}><h2 className="text-xl font-semibold">Sơ đồ bàn</h2><AnHien ten="sơ đồ bàn">
+  return <section id="vh-so-do" aria-label="Sơ đồ bàn" className={`${khung} vh-khoi`}><h2 className="text-xl font-semibold">Sơ đồ bàn</h2><AnHien ten="sơ đồ bàn">
     <ul aria-label="Các bàn" className="table-map">{ban.map((b) => <li key={b.dining_table_id} className={`table-tile ${trangThai[b.nhom][1]}`}><strong>{b.label}</strong><p>{trangThai[b.nhom][0]}</p></li>)}</ul>
   </AnHien></section>;
 }
@@ -273,7 +273,7 @@ function LichSuDemRa({ history }: { history: BangVanHanh["serve_history"] }) {
   }
   for (const ds of moc.values()) ds.sort((a, b) => a - b);
   const lan = (h: typeof history[number]) => moc.get(h.dining_table_id)!.indexOf(Date.parse(h.served_at)) + 1;
-  return <section aria-label="Lịch sử phục vụ" className={khung}><h2 className="text-xl font-semibold">Lịch sử phục vụ</h2>
+  return <section id="vh-lich-su" aria-label="Lịch sử phục vụ" className={`${khung} vh-khoi`}><h2 className="text-xl font-semibold">Lịch sử phục vụ</h2>
     {!history.length && <p>Chưa có lần đem ra nào hôm nay.</p>}
     <h3 className="font-semibold">Lịch sử đem ra</h3><AnHien ten="lịch sử đem ra"><VungBang ten="Bảng lịch sử đem ra"><Table className="w-full text-left">
       <TableHeader><TableRow>{["Giờ", "Bàn", "Món", "Số cái", "Người", "Lần thứ (của bàn)"].map((c) => <TableHead scope="col" key={c}>{c}</TableHead>)}</TableRow></TableHeader>
@@ -300,6 +300,43 @@ function NoiDung({ data, demRa }: { data?: BangVanHanh; demRa?: (chon: ChonDemRa
     {data && <><KhoiBanDangPhucVu serving={serving} cot={cot} /><SoDoBan data={data} /><LichSuDemRa history={data.serve_history} /></>}
   </>;
 }
+// Dải bốn thẻ số (VH-04): việc trước số — thẻ đơn chờ đứng đầu và nhấn. Chỉ đếm số backend trả, không tính tiền.
+// Bánh còn thiếu = tổng missing của Thịt · Mộc nhĩ · Chay ở bàn đang phục vụ (chủ repo, VH-01 c, 2026-12-09).
+const cotBanh: readonly CotVanHanh[] = ["Thịt", "Mộc nhĩ", "Chay"];
+function TheSo({ data }: { data?: BangVanHanh }) {
+  const hang = useHangChoChuQuan();
+  const serving = data?.sessions.filter((p) => p.service_group === "serving") ?? [];
+  const waiting = data?.sessions.filter((p) => p.service_group === "waiting") ?? [];
+  const banhThieu = serving.flatMap((p) => p.items).filter((i) => cotBanh.includes(cotVanHanh(i).cot)).reduce((n, i) => n + i.missing, 0);
+  const soBan = data ? data.sessions.reduce((n, p) => n + p.tables.length, 0) + data.empty_tables.length : 0;
+  const so = (v: number | undefined) => v === undefined ? "–" : String(v);
+  const the: { nhan: string; so: string; phu: string; den: string; nhan_manh?: boolean }[] = [
+    { nhan: "Đơn chờ duyệt", so: so(hang.data?.orders.length), phu: "Duyệt trước khi bếp làm", den: "#vh-cong-thu", nhan_manh: true },
+    { nhan: "Bánh còn thiếu", so: so(data && banhThieu), phu: "Ở bàn đang phục vụ", den: "#vh-thieu" },
+    { nhan: "Bàn đang phục vụ", so: so(data && serving.length), phu: data ? `trên ${soBan} bàn` : "", den: "#vh-phuc-vu" },
+    { nhan: "Bàn sắp phục vụ", so: so(data && waiting.length), phu: "Chưa ra món", den: "#vh-cong-thu" },
+  ];
+  return <div className="vh-kpis" role="group" aria-label="Tóm tắt lúc này">
+    {the.map((t) => <a key={t.nhan} href={t.den} className={`vh-kpi${t.nhan_manh ? " lead" : ""}`}><span>{t.nhan}</span><strong>{t.so}</strong><small>{t.phu}</small></a>)}
+  </div>;
+}
+
+// Thanh nhảy dính ngay dưới đầu trang; aria-current theo khối đang xem (IntersectionObserver, bỏ qua nếu trình duyệt không có).
+const mucNhay = [["vh-thieu", "Tổng thiếu"], ["vh-cong-thu", "Cộng thử"], ["vh-phuc-vu", "Đang phục vụ"], ["vh-so-do", "Sơ đồ"], ["vh-lich-su", "Lịch sử"]] as const;
+function ThanhNhay({ coBang }: { coBang: boolean }) {
+  const hang = useHangChoChuQuan();
+  const [dangXem, setDangXem] = useState<string>(mucNhay[0][0]);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setDangXem(e.target.id); }), { rootMargin: "-140px 0px -60% 0px" });
+    mucNhay.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, [coBang]);
+  return <nav className="vh-jump" aria-label="Đi tới khối">
+    {mucNhay.map(([id, nhan]) => <a key={id} href={`#${id}`} aria-current={dangXem === id ? "true" : undefined}>{nhan}{id === "vh-cong-thu" && hang.data && <b>{hang.data.orders.length}</b>}</a>)}
+  </nav>;
+}
+
 export function TrangVanHanh() {
   return <TinHieuProvider duong="/counter/events">
     <NoiDungTrangVanHanh />
@@ -347,8 +384,17 @@ function NoiDungTrangVanHanh() {
   const [chonDemRa, setChonDemRa] = useState<ChonDemRa | null>(null);
   const [ketQua, setKetQua] = useState("");
   // Lề âm bù khoảng đệm p-6 của khung chung dùng cho cả quầy và trạm; không lề âm trên vì thanh điều hướng nằm ngay trên.
-  return <div className="trang-van-hanh -mx-3 -mb-3 sm:-mx-2 sm:-mb-2 min-w-0 max-w-7xl space-y-1.5">
-    <header className="vh-dau">
+  const dau = useRef<HTMLElement>(null);
+  const [caoDau, setCaoDau] = useState(72);
+  useEffect(() => {
+    const el = dau.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setCaoDau(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return <div className="trang-van-hanh -mx-3 -mb-3 sm:-mx-2 sm:-mb-2 min-w-0 max-w-7xl space-y-1.5" style={{ "--vh-dau-h": `${caoDau}px` } as CSSProperties}>
+    <header ref={dau} className="vh-dau">
       <div className="min-w-0 flex-1">
         <h1>Vận hành</h1>
         <p>{query.data && <span>Ngày bán {ngayBan(query.data.sale_date)} · đọc lúc <time dateTime={query.data.read_at}>{gio(query.data.read_at)}</time></span>}<ChamTinHieu /></p>
@@ -357,6 +403,8 @@ function NoiDungTrangVanHanh() {
     </header>
     <BaoMatKetNoi className="vh-bao-dut" tieuDe={query.data ? `Mất kết nối — đang hiện bản đọc lúc ${gioPhut(query.data.read_at)}` : "Mất kết nối"} moTa="Máy tự nối lại. Số trên màn có thể đã cũ." />
     <BaoNhanDon />
+    <TheSo data={query.data} />
+    <ThanhNhay coBang={!!query.data} />
     {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc tình hình bàn…"}</p>}
     {query.isError && <Alert className="vh-alert" role="alert"><AlertDescription>Chưa đọc được tình hình bàn. {loiVanHanh(query.error as unknown as ApiFailure)}{query.data && ` Đang hiện bản đọc trước, lúc ${gio(query.data.read_at)}.`}</AlertDescription></Alert>}
     {query.data && query.isFetching && <p role="status">Đang đọc lại tình hình bàn…</p>}
