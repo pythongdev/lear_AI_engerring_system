@@ -16,6 +16,7 @@ import { FormMenu, OMenu, chuMenu, soMenu } from "./form-menu";
 import { FormAnhCombo } from "./form-anh-combo";
 import { AnhSanPham } from "./anh-san-pham";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { DongDanhSachDiDong, useDuoiSm } from "@/components/shared/dong-danh-sach-di-dong";
 
 type Combo = KieuMenu["MenuCombo"];
 type Bao = (message: string) => void;
@@ -150,6 +151,14 @@ export function TrangCombo() {
   const c = combos.find((item) => item.menu_combo_id === chon);
   const mon = sanPham.data && [...sanPham.data.categories.flatMap((c) => c.items), ...sanPham.data.uncategorized_items].filter((m) => !m.discontinued);
   const dong = () => setSua(null);
+  const duoiSm = useDuoiSm();
+  // Phần thân của một combo dùng chung cho dòng bảng và dòng danh sách điện thoại (T-421), không chép đôi JSX.
+  const phan = (item: Combo) => ({
+    ten: <div className="cb-product"><AnhSanPham ten={item.name} imageUrl={item.image_url} anhVersion={query.dataUpdatedAt} combo className="cb-photo" /><span>{item.name}</span></div>,
+    trangThai: item.hidden_at ? <span className="cb-badge cb-hidden">Đã ẩn</span> : "Hiển thị",
+    gia: <span className="cb-price">{tienMenu(item.price_vnd)}</span>,
+    nut: <div className="cb-actions"><Button variant="outline" aria-label={`Chi tiết ${item.name}`} onClick={() => { setChon(item.menu_combo_id); dong(); }}>Chi tiết</Button>{item.hidden_at === null && <Button variant="outline" aria-label={`Sửa ${item.name}`} disabled={!mon} onClick={() => { setChon(item.menu_combo_id); setSua("cap-nhat"); }}>Sửa</Button>}</div>,
+  });
   return <div className="combo-shell">
     <header className="cb-header"><h1>Combo {data && <span className="cb-badge">{combos.length} combo</span>}</h1>
       <div className="cb-actions"><Button variant="outline" disabled={query.isFetching || sanPham.isFetching} onClick={() => { void query.refetch(); void sanPham.refetch(); void topping.refetch(); }}>Đọc lại danh sách</Button><Button disabled={!mon} onClick={() => { setChon(null); setSua("lap"); }}>＋ Lập combo</Button></div>
@@ -165,15 +174,17 @@ export function TrangCombo() {
       <section className="cb-panel" aria-label="Danh sách combo">
         <div className="cb-toolbar"><div className="cb-tabs" aria-label="Lọc combo">{[["all", "Tất cả"], ["visible", "Hiển thị"], ["hidden", "Đã ẩn"]].map(([id, ten]) => <button key={id} aria-pressed={loc === id} onClick={() => setLoc(id)}>{ten}</button>)}</div><input type="search" aria-label="Tìm tên combo" placeholder="Tìm tên combo…" value={tim} onChange={(e) => setTim(e.target.value)} /></div>
         {hien.length === 0 ? <p className="cb-empty">{combos.length === 0 ? "Chưa có combo." : "Không có combo phù hợp."}</p> :
+          duoiSm ? <ul className="cb-mobile-list" aria-label="Danh sách combo">{hien.map((item) => { const p = phan(item);
+            return <DongDanhSachDiDong key={item.menu_combo_id} tieuDe={p.ten} so={p.gia} phu={<>{p.trangThai}<ThanhPhanGon c={item} /></>} hanhDong={p.nut} />; })}</ul> :
           <div className="cb-table-scroll" role="region" aria-label="Bảng combo" tabIndex={0}>
             <Table><TableHeader><TableRow><TableHead scope="col">Combo</TableHead><TableHead scope="col">Trạng thái</TableHead><TableHead scope="col">Giá</TableHead><TableHead scope="col">Thành phần</TableHead><TableHead scope="col">Thao tác</TableHead></TableRow></TableHeader>
-              <TableBody>{hien.map((item) => <TableRow key={item.menu_combo_id}>
-                <TableCell><div className="cb-product"><AnhSanPham ten={item.name} imageUrl={item.image_url} anhVersion={query.dataUpdatedAt} combo className="cb-photo" /><span>{item.name}</span></div></TableCell>
-                <TableCell>{item.hidden_at ? <span className="cb-badge cb-hidden">Đã ẩn</span> : "Hiển thị"}</TableCell>
-                <TableCell><span className="cb-price">{tienMenu(item.price_vnd)}</span></TableCell>
+              <TableBody>{hien.map((item) => { const p = phan(item); return <TableRow key={item.menu_combo_id}>
+                <TableCell>{p.ten}</TableCell>
+                <TableCell>{p.trangThai}</TableCell>
+                <TableCell>{p.gia}</TableCell>
                 <TableCell><ThanhPhanGon c={item} /></TableCell>
-                <TableCell><div className="cb-actions"><Button variant="outline" aria-label={`Chi tiết ${item.name}`} onClick={() => { setChon(item.menu_combo_id); dong(); }}>Chi tiết</Button>{item.hidden_at === null && <Button variant="outline" aria-label={`Sửa ${item.name}`} disabled={!mon} onClick={() => { setChon(item.menu_combo_id); setSua("cap-nhat"); }}>Sửa</Button>}</div></TableCell>
-              </TableRow>)}</TableBody>
+                <TableCell>{p.nut}</TableCell>
+              </TableRow>; })}</TableBody>
             </Table>
           </div>}
       </section>

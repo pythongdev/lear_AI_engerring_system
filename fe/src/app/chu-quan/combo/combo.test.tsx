@@ -530,3 +530,18 @@ describe("T-315 — sửa combo và ảnh", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("T-421 dưới sm bảng combo thành danh sách", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("có list đúng nhãn, không có bảng, đủ dòng; nút Chi tiết giữ nhãn và mở khung", async () => {
+    vi.stubGlobal("matchMedia", vi.fn((q: string) => ({ matches: q === "(max-width: 639.98px)", media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    moTrang();
+    const list = await screen.findByRole("list", { name: "Danh sách combo" });
+    expect(screen.queryByRole("table")).toBeNull();
+    const dong = within(list).getAllByRole("listitem").filter((li) => li.parentElement === list);
+    expect(dong).toHaveLength(within(list).getAllByRole("button", { name: /^Chi tiết / }).length);
+    expect(dong[0].textContent ?? "").toMatch(/45\.000\s*đ/);
+    fireEvent.click(within(dong[0]).getByRole("button", { name: "Chi tiết Combo Đầy đủ" }));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+});

@@ -256,3 +256,21 @@ describe("KC-09 — lịch sử chi riêng của khoản con", () => {
     expect(within(muc("Điện")).getByRole("button", { name: "Sửa đồng hồ" }).getAttribute("aria-expanded")).toBe("true");
   });
 });
+
+describe("T-421 dưới sm hai bảng theo ngày thành danh sách", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("Tổng chi theo ngày và Các khoản chi theo ngày là list đúng nhãn, đủ dòng, số backend; nút Sửa giữ nhãn và mở form", async () => {
+    vi.stubGlobal("matchMedia", vi.fn((q: string) => ({ matches: q === "(max-width: 639.98px)", media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    nav.search = "tu=2026-10-18&den=2026-10-19";
+    mo();
+    const tong = await screen.findByRole("list", { name: "Tổng chi theo ngày" });
+    expect(screen.queryByRole("table", { name: "Tổng chi theo ngày" })).toBeNull();
+    const ngayTong = within(tong).getAllByRole("listitem");
+    expect(ngayTong.map((li) => li.textContent)).toEqual(["19/10/2026777.777 đ2 khoản", "18/10/2026333.333 đ1 khoản"]);
+    const ds = screen.getByRole("list", { name: "Các khoản chi theo ngày" });
+    expect(screen.queryByRole("table", { name: "Các khoản chi theo ngày" })).toBeNull();
+    expect(within(ds).getAllByRole("listitem").filter((li) => li.parentElement === ds)).toHaveLength(2);
+    fireEvent.click(within(ds).getByRole("button", { name: "Sửa Hoá đơn tháng 10 ngày 19/10/2026" }));
+    expect(screen.getByRole("form", { name: "Sửa khoản chi" })).toBeTruthy();
+  });
+});

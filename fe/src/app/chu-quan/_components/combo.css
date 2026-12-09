@@ -62,3 +62,5 @@
 @media(max-width:640px){.cb-header .cb-actions{width:100%}.cb-toolbar input{width:100%}.cb-table-scroll{margin:0 -12px;padding:0 12px}.combo-shell table{min-width:640px}}
 
 .cb-edit-sections{display:grid;gap:24px}.cb-edit-sections>section+section{border-top:1px solid var(--cb-line);padding-top:24px}.cb-edit-sections h3{font-size:15px;font-weight:600;margin:0 0 12px}.cb-preview{width:100%;height:auto;max-height:260px;object-fit:contain;border-radius:8px}
+/* T-421: dưới sm bảng combo thành danh sách DongDanhSachDiDong (màn chọn một cách bày, không ẩn bằng CSS). */
+.cb-mobile-list{list-style:none;margin:0;padding:0}.cb-mobile-list [data-o=hanh-dong] button{min-height:44px}.cb-mobile-list .cb-components-gon{margin-top:6px}.cb-mobile-list [data-o=phu]{color:var(--cb-muted)}

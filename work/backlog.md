@@ -93,7 +93,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## Ready
 
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
-- [ ] T-421 **Bảng Combo và Khoản chi phải cuộn ngang ở 390 px; chưa có `DongDanhSachDiDong`** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/combo` và `/chu-quan/khoan-chi`
+- [x] T-421 **Bảng Combo và Khoản chi phải cuộn ngang ở 390 px; chưa có `DongDanhSachDiDong`** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/combo` và `/chu-quan/khoan-chi`; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-421/phieu.md` · [chi tiết](#t-421); **xong 2026-12-09**: Claude làm theo phiếu (Codex hết hạn mức), ảnh 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-430 **Nút đổi sáng/tối ở đầu trang khách chỉ cao 32 px, dưới mức 44 px** — L1 (FE chỉ bày), mở 2026-12-09 khi nghiệm thu YEUTHICH-10: `do-dien-thoai` đo *Chuyển sang giao diện tối/sáng* cao 32 px ở `/khach/yeu-thich` 390 và 430 px, sáng lẫn tối; nút là `ChuyenGiaoDien` (`fe/src/components/shared/chuyen-giao-dien.tsx`, `01-khung-fe.md` §4) dùng chung mọi trang khách nên không sửa trong lane YEUTHICH. Số đo: `../lean_wt/_claude_logs/YEUTHICH-10/so-do-390.json`
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
@@ -1013,6 +1013,43 @@ lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js`
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-411"></a>
+### T-421 — `DongDanhSachDiDong` dùng chung
+
+ADR-152 điểm 10 và điểm 3 (không cuộn ngang ở 390). Claude chọn hai màn đầu ngày 2026-12-09:
+- bảng danh sách combo (`fe/src/app/chu-quan/_components/combo.tsx` dòng 169–175). `combo.css` dòng 62 ép bảng rộng 640 px dưới 640 px màn;
+- hai bảng của phần lọc theo khoảng ngày trên Khoản chi (`khoan-chi.tsx` dòng 562 *Tổng chi theo ngày* và dòng 567 *Các khoản chi theo ngày*).
+  `khoan-chi.css` dòng 9–10 ép chúng rộng 420 và 560 px.
+
+Bảy bảng khác của Khoản chi (trong từng hạng mục) để lại cho task áp checklist trang Khoản chi.
+
+Thiết kế: màn chọn **một** trong hai cách bày bằng hook đọc `matchMedia`. Không có `matchMedia` (jsdom, SSR) thì bày bảng như cũ. Dưới `sm`
+thì bày `<ul>` gồm các `DongDanhSachDiDong`. Lý do: DOM chỉ có một bản, nên test hiện có (kiểm vai `row`/`cell`) giữ nguyên, và trình
+đọc màn hình đọc đúng danh sách trên điện thoại. Ẩn bảng bằng CSS rồi bày bản thứ hai thì jsdom thấy cả hai bản.
+
+Acceptance:
+1. Có `fe/src/components/shared/dong-danh-sach-di-dong.tsx` kèm test riêng, gồm:
+   - component `<li>` có các ô do màn truyền: tiêu đề, dòng phụ, con số căn phải, hàng nút;
+   - hook báo đang dưới `sm`.
+
+   Component không tự đặt chữ, không tính tiền, không đặt màu chữ hay màu nền (kế thừa màn). Nút trong hàng nút cao ≥ 44 px.
+2. Ở 390 px, ba bảng nêu trên thành danh sách. Danh sách có `aria-label` bằng nhãn của bảng cũ, giữ đủ thông tin và đủ nút
+   (`aria-label` của nút không đổi). `document.documentElement.scrollWidth` ≤ 390 trên `/chu-quan/combo` và `/chu-quan/khoan-chi`
+   (khi đã chọn khoảng 7 ngày).
+3. Từ `sm` trở lên bảng như cũ. Test hiện có của hai màn xanh và không sửa câu kiểm. Mỗi màn có thêm ít nhất một ca giả
+   `matchMedia` dưới `sm`, kiểm danh sách và nút.
+4. Thêm dòng §4 của `docs/product/4-fe/01-khung-fe.md` sau dòng `ThanhHanhDongDay`. `./scripts/gate.sh` xanh. Claude chụp hai màn ở 390,
+   cả sáng lẫn tối.
+
+**Bàn giao 2026-12-09** (Claude làm thay Codex, phiếu như trên). `DongDanhSachDiDong` + `useDuoiSm` (`useSyncExternalStore`,
+chịu được `matchMedia` giả thiếu `addEventListener`). Combo: danh sách `aria-label="Danh sách combo"` (bảng cũ không có nhãn bảng,
+chỉ vùng *Bảng combo*); Khoản chi: hai danh sách cùng nhãn bảng cũ, thân danh sách khoản trong ngày tách thành `khoanTrongNgay`
+dùng chung. CSS thêm: `combo.css` `.cb-mobile-list` (nút 44 px, vì luật của trang thắng lớp Tailwind), `khoan-chi.css`
+`.kc-mobile-list` (nút *Sửa/Xoá* 44 px); không xoá `min-width` của bảng. Test cũ không sửa câu kiểm; thêm ca dưới `sm` ở
+`combo.test.tsx` và `kc09.test.tsx`. Ảnh và số đo: `../lean_wt/_claude_logs/T-421/anh/` — `scrollWidth` 390, nút trong danh sách
+≥ 44 px, không `pageerror`, sáng/tối; Khoản chi chụp với ba khoản chi thử ghi vào database dev qua API. Còn ngoài phạm vi:
+thanh điều hướng chủ quán 36 px và nút thanh công cụ combo 32 px (đo được, chưa có task); bảy bảng trong mục chi của Khoản chi.
+
+<a id="t-420"></a>
 ### T-420 — `ThanhHanhDongDay` dùng chung
 
 ADR-152 điểm 10. Hai màn đầu được chọn khác bản đề xuất T-413 (bản ấy ghi `/khach/tai-khoan`). Đây là lựa chọn của Claude
