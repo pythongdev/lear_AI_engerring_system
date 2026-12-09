@@ -188,3 +188,12 @@
 .xac-nhan-mon .xac-nhan-mon__confirm:hover:not(:disabled) { background: #c74f08; }
 .xac-nhan-mon :focus-visible { outline: 2px solid #ff9a4d; outline-offset: 2px; }
 @media (max-width: 340px) { .xac-nhan-mon__footer { grid-template-columns: 1fr; } }
+/* QR-04: dải ba bước của màn QR (bản thiết kế ban-qr-ui-ux-pro-max.html, khối .steps). */
+.khach-menu .qr-buoc { display: flex; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.khach-menu .qr-buoc li { flex: 1; display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.khach-menu .qr-buoc li b { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--field); color: var(--muted); font-size: 12px; }
+.khach-menu .qr-buoc li[aria-current=step] { color: var(--text); font-weight: 600; }
+.khach-menu .qr-buoc li[aria-current=step] b { background: var(--accent); color: var(--bg); }
+/* QR-04: ô tìm + danh mục dính ngay dưới thanh giỏ (cao 50px, dính top 0); chỉ màn QR, trang web giữ nguyên. */
+.khach-menu .loc-dinh { position: sticky; top: 50px; z-index: 4; background: var(--bg); }
+@media (prefers-reduced-motion: reduce) { .khach-menu .qr-buoc li { transition: none; } }

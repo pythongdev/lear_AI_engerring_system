@@ -67,6 +67,8 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
   // T-401: menu có canh mà giỏ chưa có ⇒ nhắc trước khi gửi; luật 0 bát vẫn hợp lệ (shop-facts §4.5), khách được đặt tiếp.
   const [nhacCanh, setNhacCanh] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  // QR-04: dải ba bước — đang gửi là bước 3, hộp Xem lại mở là bước 2, còn lại bước 1.
+  const buoc = dangGui ? 3 : xacNhan ? 2 : 1;
   const thieuCanh = menu.data.items.some((m) => m.item_name === CANH) && !lines.some((d) => d.mon?.item_name === CANH);
   const diTiep = () => { if (web) void gui(); else if (hopLe) setXacNhan(true); };
   function chonCanh() {
@@ -123,16 +125,26 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
     } finally { chot.current = false; setDangGui(false); }
   }
   return <main className="khach-menu min-h-dvh bg-[var(--page)] text-[12px] leading-[1.45] text-[var(--text)]"><div className="phone mx-auto max-w-[472px] bg-[var(--bg)] px-[15px] pb-4">
-    <header data-component="MenuHeader" className="border-b border-[var(--line)] py-3"><div><span className="block text-center text-[26px] font-bold leading-tight tracking-tight text-[var(--text)]">{SITE_NAME}</span>
-    {!web && <Link href={`/gioi-thieu?ban=${encodeURIComponent(ma!)}`} aria-label="Xem giới thiệu về quán Bánh cuốn Bà Thanh" className="mt-2 block overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
-      <Image src="/images/gioi-thieu/banh-cuon-ba-thanh.png" alt="Minh họa đĩa bánh cuốn cùng bát canh và rau ăn kèm" width={1264} height={841} priority className="h-36 w-full object-cover object-center" />
-    </Link>}
-    <h1 className="flex items-center gap-2 text-[20px] font-semibold">
-      {!web && <QrCode aria-hidden="true" />}
-      {web ? "Đặt món" : /^\d+$/.test(nhan?.trim() ?? "") ? `Bàn ${nhan!.trim()}` : nhan}
-    </h1>
-    {!web && <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} className="inline-flex min-h-11 items-center text-[var(--accent)] underline">Theo dõi món</Link>}
+    {web ? <header data-component="MenuHeader" className="border-b border-[var(--line)] py-3"><div><span className="block text-center text-[26px] font-bold leading-tight tracking-tight text-[var(--text)]">{SITE_NAME}</span>
+    <h1 className="flex items-center gap-2 text-[20px] font-semibold">Đặt món</h1>
     </div></header>
+    : <header data-component="PhieuKhachDau" className="qr-dau border-b border-[var(--line)] py-3">
+      <div className="flex items-center gap-3">
+        <Link href={`/gioi-thieu?ban=${encodeURIComponent(ma!)}`} aria-label="Xem giới thiệu về quán Bánh cuốn Bà Thanh" className="block size-12 shrink-0 overflow-hidden rounded-xl">
+          <Image src="/images/gioi-thieu/banh-cuon-ba-thanh.png" alt="Minh họa đĩa bánh cuốn cùng bát canh và rau ăn kèm" width={1264} height={841} priority className="size-12 object-cover object-center" />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <span className="block truncate text-[20px] font-semibold leading-tight text-[var(--text)]">{SITE_NAME}</span>
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="flex items-center gap-2 text-[16px] font-bold text-[var(--accent)]"><QrCode aria-hidden="true" size={18} />{/^\d+$/.test(nhan?.trim() ?? "") ? `Bàn ${nhan!.trim()}` : nhan}</h1>
+            <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} className="inline-flex min-h-11 items-center whitespace-nowrap text-[14px] font-semibold text-[var(--accent)]">Theo dõi món</Link>
+          </div>
+        </div>
+      </div>
+      <ol className="qr-buoc" aria-label="Các bước gọi món">
+        {["Chọn món", "Xem lại", "Gửi bếp"].map((ten, i) => <li key={ten} aria-current={buoc === i + 1 ? "step" : undefined}><b aria-hidden="true">{i + 1}</b>{ten}</li>)}
+      </ol>
+    </header>}
     {menu.isError && <p role="alert">Chưa đọc được menu. Đang hiện bản đọc lúc {new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}. <Button onClick={() => void menu.refetch()}>Đọc lại menu</Button></p>}
     <form ref={form} onSubmit={(e) => { e.preventDefault(); if (choGuiLai) void gui(); else if (thieuCanh && hopLe) setNhacCanh(true); else diTiep(); }}>
       <fieldset disabled={dangGui || choGuiLai}>

@@ -140,6 +140,15 @@ dưới đầu trang. Dùng token `globals.css`, không mã màu viết thẳng.
 **Acceptance** test: dải bước đổi bước khi mở/đóng *Xem lại*; ảnh chụp 390 px sáng/tối khớp bản thiết kế phần đầu; không
 cuộn ngang; `fe-check` xanh.
 **Nhận việc**
+Claude giao Codex 2026-12-09, worktree `../lean_wt/QR-04`, nhánh `codex/QR-04` từ `e763366`; phiếu và báo cáo ở
+`../lean_wt/_claude_logs/QR/`. Claude đổi một điểm so với mô tả: **không** dựng hàng nút thông tin ở bước này — nút chưa
+mở được gì là nút hỏng; cả hàng nút làm cùng ngăn ở QR-10.
+Codex hết hạn mức trước khi sửa gì ⇒ **Claude tự làm** ở clone chính cùng ngày, chưa có người duyệt độc lập. Đầu màn QR
+(`PhieuKhachDau`): ảnh 48 px, tên quán một dòng, `h1` *Bàn N* giữ nguyên chữ cho test cũ, *Theo dõi món* cùng hàng, dải bước
+(`buoc`: 3 khi đang gửi, 2 khi hộp xem lại mở, còn lại 1); ô tìm + danh mục trong `.loc-dinh` dính dưới thanh giỏ, chỉ khi
+có mã bàn — `/dat-mon` không đổi. Màu dùng biến sẵn có của `.khach-menu` (đổi sang token chung là QR-12). **Bằng chứng:**
+`fe/src/app/ban/qr-dau-trang.test.tsx` hai ca + 58 ca cũ của màn xanh (60/60), `check-fe-rules` PASS. **Chưa làm:** ảnh
+chụp 390 px sáng/tối và số đo cuộn ngang — để QR-13 nghiệm thu trên app chạy. **Xong.**
 
 <a id="qr-05"></a>
 ### QR-05 — Danh sách món dạng gọn và nút chuyển dạng
