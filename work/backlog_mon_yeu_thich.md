@@ -222,7 +222,24 @@ chủ repo; tên mức trong câu đọc từ tên nhóm. Thêm món kèm mới 
 - A3 — So từng khối với bản thiết kế; chỗ lệch có lý do ghi vào dòng `/khach/yeu-thich` ở `01-khung-fe.md` §2, chỗ lỗi
   mở task mới. Checklist `fe-nhat-quan` U1–U8 ghi đạt/lệch kèm bằng chứng.
 
-**Nhận việc:**
+**Nhận việc:** Claude 2026-12-09, trên app `make dev` của cây chính. Kịch bản `../lean_wt/_claude_logs/YEUTHICH/chup.cjs`
+(tạo tài khoản khách thử qua API, mồi ba dòng tim, một bộ riêng, một bộ đã lưu); ảnh và số đo ở
+`../lean_wt/_claude_logs/YEUTHICH-10/` (24 khung mỗi bề rộng: trang, Danh sách, Gọn, hai ngăn đáy, bốn bước dựng, canh,
+phiếu mở).
+
+- A1, A2 — 390 và 430 px, sáng và tối: `scrollWidth` bằng bề rộng ở mọi khung, không `pageerror`, Esc trả focus về *Bộ
+  đã lưu*. Điều khiển < 44 px: lần đo đầu bắt nút *Bộ đã lưu* 32 px (lỗi của YEUTHICH-06 — `DialogTrigger` đổi
+  `data-slot` nên luật CSS không còn khớp), sửa trong bước này và đo lại sạch. Còn nút đổi sáng/tối 32 px của khung trang
+  khách, ngoài lane ⇒ mở **T-430**.
+- A3 — So từng khối với bản thiết kế: lời mở, tạo bộ, *Bộ món của bạn*, số món + *Bộ đã lưu*, lọc (đang chọn nền chữ đậm
+  như mẫu), danh sách tim, tổng, thanh tab khớp thứ tự và cách bày. Lệch có chủ ý ghi ở dòng `/khach/yeu-thich` của
+  `01-khung-fe.md` §2 (đĩa minh hoạ lớn của màn dựng; quy tắc khung đếm). Chế độ tối: nút cam `#FF7A1A` với chữ sáng còn
+  dưới 4.5:1 — đã ghi *chưa quyết* ở ADR-152 *Sửa đổi 2026-12-09*.
+- Checklist `fe-nhat-quan`: U1 đạt (`ChuyenDangXem`, `ThanhHanhDongDay`, `BoChonLocCham`, `KhoiTrangThaiDoc` đúng tầng 2) ·
+  U2 đạt (chỉ primitive shadcn; chip nhân là radio thật) · U3 đạt (CSS thường, lớp gốc `yt-theme`) · U4 đạt (token, đổi
+  theo `.dark`; mã viết thẳng chỉ còn bóng đổ trong suốt có ghi lý do) · U5 đạt (tải, lỗi giữ bản cũ, rỗng, mời đăng nhập có
+  test) · U6 đạt (nhãn động từ + tên, `aria-pressed`, `aria-expanded`, `aria-current="step"`, focus vào/ra hộp thoại có
+  test) · U7 đạt (`ThanhTabKhach` giữ, mục *Yêu thích* đang mở) · U8 lệch một chỗ ngoài lane (T-430), còn lại đạt.
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max.html
 [facts-rau]: ../master_plan/shop-facts.md

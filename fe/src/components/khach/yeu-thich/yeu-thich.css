@@ -270,7 +270,7 @@
 
 .yt-favourite-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .yt-favourite-heading h2 { font-size: 18px; font-weight: 700; }
-.yt-theme .yt-favourite-heading [data-slot="button"] { min-height: 44px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.yt-theme .yt-favourite-heading :is([data-slot="button"], [data-slot="dialog-trigger"]) { min-height: 44px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; }
 .yt-favourite-card {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr);
