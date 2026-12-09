@@ -4,9 +4,9 @@
 
 import { useState } from "react";
 import { useIsFetching } from "@tanstack/react-query";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 import { khoaMenuGia, tienGia, useDocLaiMenuGia, useMenuGia, useNhomGia, useThanhPhanGia, type MonGia } from "./du-lieu-menu-gia";
 import { HopThoaiSuaCoLyDo } from "./hop-thoai-sua-co-ly-do";
 
@@ -41,11 +41,12 @@ export function TrangMenuGia() {
   const [thongBao, bao] = useState<string | null>(null);
   return <div className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
     <h1 className="text-2xl font-semibold">Menu &amp; giá</h1>
-    {menu.isPending && <div role="status" className="space-y-3"><p>Đang tải menu…</p><div aria-hidden className="h-40 animate-pulse rounded-xl bg-muted" /></div>}
-    {menu.isError && <Alert role="alert"><AlertDescription>Chưa đọc được menu.{menu.data ? ` Đang hiện bản đọc trước, lúc ${new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử đọc lại."}</AlertDescription></Alert>}
-    {nhom.isError && <Alert role="alert"><AlertDescription>Chưa đọc được nhóm lựa chọn.{nhom.data ? ` Đang hiện bản đọc trước, lúc ${new Date(nhom.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử đọc lại."}</AlertDescription></Alert>}
+    <KhoiTrangThaiDoc dangTaiLanDau={menu.isPending} chuTai="Đang tải menu…"
+      khungXuong={<div aria-hidden className="h-40 animate-pulse rounded-xl bg-muted" />} classNameTai="space-y-3"
+      loi={menu.isError ? <>Chưa đọc được menu.{menu.data ? ` Đang hiện bản đọc trước, lúc ${new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử đọc lại."}</> : undefined} />
+    <KhoiTrangThaiDoc loi={nhom.isError ? <>Chưa đọc được nhóm lựa chọn.{nhom.data ? ` Đang hiện bản đọc trước, lúc ${new Date(nhom.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử đọc lại."}</> : undefined} />
     <Button variant="outline" className="min-h-11" disabled={dangDoc} onClick={() => void docLai()}>Đọc lại menu</Button>
-    {menu.data && dangDoc && <p role="status">Đang cập nhật…</p>}
+    <KhoiTrangThaiDoc dangCapNhat={!!menu.data && dangDoc} chuCapNhat="Đang cập nhật…" />
     {thongBao && <p role="status">{thongBao}</p>}
     {menu.data?.items.length === 0 && <p>Chưa có món đang bán.</p>}
     {menu.data?.items.map((mon) => <KhoiMonGia key={mon.menu_item_id} mon={mon} bao={bao} />)}

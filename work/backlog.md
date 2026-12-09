@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 
-- [ ] T-418 **Chưa có `KhoiTrangThaiDoc` dùng chung: tải lần đầu, lỗi + Đọc lại, rỗng mỗi màn tự ghép** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/menu-gia` và Tổng kết kỳ trên `/chu-quan`; làm sau T-416
 - [ ] T-419 **Chưa có `BoChonLocCham` dùng chung: nhóm nút chọn kỳ, lọc cao 32 px, mỗi màn tự dựng** — L1, ADR-152 điểm 10; hai màn đầu `BoChonKy` trên `/chu-quan` và khoảng ngày `/chu-quan/khoan-chi`; làm sau T-418
 - [ ] T-420 **Chưa có `ThanhHanhDongDay` dùng chung cho nút của form dài trên điện thoại** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/menu-gia` và `/khach/tai-khoan`
 - [ ] T-421 **Bảng Combo và Khoản chi phải cuộn ngang ở 390 px; chưa có `DongDanhSachDiDong`** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/combo` và `/chu-quan/khoan-chi`
@@ -102,6 +101,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-418 **Chưa có `KhoiTrangThaiDoc` dùng chung: tải lần đầu, lỗi + Đọc lại, rỗng mỗi màn tự ghép** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu `/chu-quan/menu-gia` và Tổng kết kỳ trên `/chu-quan`; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-418/phieu.md` · [chi tiết](#t-418)
 - [x] T-417 **Màu cam nhấn `#EA6A0C`/`#FF7A1A` viết thẳng ở nhiều file, chưa là token** — L1 (đổi lớp màu, hình không đổi), ADR-152 điểm 9, chủ repo đồng ý 2026-12-09; Codex làm, Claude duyệt · [chi tiết](#t-417)
 - [x] T-416 **Trang Tổng quan thật chưa theo triết lý nhìn gọn: chữ ngoài năm bậc, lề lẻ, nút dưới 44 px** — L1 (FE chỉ bày, không đổi dữ liệu), ADR-152, chủ repo đồng ý 2026-12-09 (*"tôi đông ý tiếp tục làm yêu cầu codex làm bạn kiểm tra"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-416/phieu.md` · [chi tiết](#t-416)
 - [x] T-415 **Triết lý nhìn gọn và bốn component điện thoại chưa thành luật** — L2 (luật giao diện mọi trang chủ quán), chủ repo đồng ý 2026-12-09 sau T-413/T-414: Claude ghi ADR-152, §6 hàng *Nhìn gọn (chủ quán)* của `docs/product/4-fe/01-khung-fe.md`, câu kiểm U9 của skill `fe-nhat-quan` · [chi tiết](#t-415)
@@ -752,6 +752,41 @@ lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js`
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-411"></a>
+### T-418 — `KhoiTrangThaiDoc` dùng chung
+
+ADR-152 điểm 10. Hiện `fe/src/app/chu-quan/_components/menu-gia.tsx` (khoảng dòng 44–50) và `tong-ket-ky.tsx` (khoảng dòng
+50–60) mỗi file tự ghép ba trạng thái đọc theo §6 của `docs/product/4-fe/01-khung-fe.md` (hàng *Chỉ báo tải*, *Mất kết nối*):
+- tải lần đầu `role="status"`;
+- đang cập nhật khi còn bản cũ;
+- lỗi kèm `Alert`, giờ của bản cũ và nút *Đọc lại*.
+
+Gom về một component tầng 2 ở `fe/src/components/shared/khoi-trang-thai-doc.tsx`. **Chữ do màn truyền vào**: component không
+đặt chữ nghiệp vụ mới.
+
+Acceptance:
+1. Có `KhoiTrangThaiDoc`, kèm test riêng cho bốn trạng thái: tải lần đầu, đang cập nhật còn bản cũ, lỗi còn bản cũ, lỗi chưa có
+   bản. Test kiểm `role="status"`, `Alert`, và *Đọc lại* có `min-h-11`, gọi đúng hàm một lần.
+2. *Menu & giá* và *Tổng kết kỳ* dùng nó. Chữ hiển thị, thứ tự, số lời gọi và khoá query không đổi. Test hiện có của hai màn
+   xanh mà không sửa câu kiểm chữ.
+3. Có thêm dòng `KhoiTrangThaiDoc` (tầng 2) ở §4 của `docs/product/4-fe/01-khung-fe.md`.
+4. `./scripts/gate.sh` xanh. Claude chụp hai màn ở 390.
+
+**Bàn giao 2026-12-09**: Codex làm (phiếu, báo cáo, ảnh ở `../lean_wt/_claude_logs/T-418/`), Claude duyệt.
+
+Thay đổi:
+- `KhoiTrangThaiDoc` chỉ bày `role="status"`, `Alert` và nút *Đọc lại* `min-h-11`; mọi chữ do màn truyền.
+- *Menu & giá* dùng ba chỗ. Nút *Đọc lại menu* vẫn đứng ngoài `Alert` như cũ.
+- *Tổng kết kỳ* dùng một chỗ.
+- Thêm dòng §4.
+
+Bằng chứng:
+- Test component viết trước, đỏ 4/4 rồi xanh. Bảy file test xanh 81/81, không sửa câu kiểm chữ của màn.
+- Claude chạy `./scripts/gate.sh` xanh.
+- Claude chụp `/chu-quan/menu-gia` và Tổng kết kỳ ở 390: `scrollWidth` = 390, không lỗi JS.
+
+Còn ngoài scope: *Menu & giá* chưa theo §6 *Bề rộng điện thoại* (vỏ `p-4`, thẻ bo góc). Sửa khi áp checklist ADR-152 cho trang
+ấy.
+
 ### T-417 — Màu cam nhấn thành token `--brand`
 
 ADR-152 điểm 9. Thêm token `--brand` vào `fe/src/app/globals.css`: sáng `#EA6A0C`, tối `#FF7A1A`, khai ở `:root`, `.dark` và

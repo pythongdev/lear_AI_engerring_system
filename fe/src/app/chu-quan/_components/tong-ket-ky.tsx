@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useId } from "react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 
 import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-tong-ket-ky";
 import { KhoiDeXuatKy, TomTatKy } from "./khoi-de-xuat-ky";
@@ -47,16 +47,16 @@ function NoiDungTongKetKy() {
 
   return <div className="space-y-3">
     <BoChonKy period={period} />
-    {query.isPending && <p role="status" className={leChu}>Đang đọc tổng kết kỳ…</p>}
-    {data && query.isFetching && <p role="status" className={`text-sm text-muted-foreground ${leChu}`}>Đang cập nhật…</p>}
-    {query.isError && <Alert><AlertDescription>
-      <p>{ky
-        ? `Không đọc được tổng kết kỳ mới. Đang hiện kỳ ${ngayBan(ky.from)} – ${ngayBan(ky.to)}.`
-        : "Không đọc được tổng kết kỳ."}</p>
-      <p>{loiTongKetKy(query.error)}</p>
-      <Button type="button" variant="outline" className="min-h-11" disabled={query.isFetching}
-        onClick={() => void query.refetch()}>Đọc lại</Button>
-    </AlertDescription></Alert>}
+    <KhoiTrangThaiDoc dangTaiLanDau={query.isPending} chuTai="Đang đọc tổng kết kỳ…"
+      dangCapNhat={!!data && query.isFetching} chuCapNhat="Đang cập nhật…"
+      className={leChu} classNameCapNhat="text-sm text-muted-foreground"
+      loi={query.isError ? <>
+        <p>{ky
+          ? `Không đọc được tổng kết kỳ mới. Đang hiện kỳ ${ngayBan(ky.from)} – ${ngayBan(ky.to)}.`
+          : "Không đọc được tổng kết kỳ."}</p>
+        <p>{loiTongKetKy(query.error)}</p>
+      </> : undefined}
+      docLai={() => void query.refetch()} chuDocLai="Đọc lại" dangDocLai={query.isFetching} />
     <div aria-live="polite" aria-atomic="true" className={leChu}>
       {ky && <>
         <h3 className="text-base font-semibold">Kỳ: {ngayBan(ky.from)} – {ngayBan(ky.to)} · {ky.days} ngày</h3>
