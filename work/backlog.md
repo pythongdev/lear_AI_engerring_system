@@ -114,12 +114,24 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] QR-11 **Trang QR chưa có thẻ Bàn đã gọi và ngăn Theo lượt · Tổng món** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-11)
 - [ ] QR-12 **Trạng thái và sáng/tối của trang QR chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-12)
 - [ ] QR-13 **Trang QR sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-13)
+- [ ] VH-01 **Ba chỗ bản thiết kế Vận hành cần lời: mốc *lúc* khách gọi, che số liên hệ, thẻ Bánh còn thiếu đếm cột nào** — L1, Claude hỏi, chủ repo trả lời, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-01)
+- [ ] VH-02 **`GET /service-board` chưa trả mốc gọi của phiên (chỉ làm nếu VH-01 chọn)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-02)
+- [ ] VH-03 **Đầu trang Vận hành chưa có trạng thái luồng và nút đọc lại biểu tượng; báo khoảng mù chưa ở đầu; trang tự khai màu `--vh-*`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-03)
+- [ ] VH-04 **Vận hành chưa có dải bốn thẻ số và thanh nhảy dính** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-04)
+- [ ] VH-05 **Tổng thiếu theo bàn còn là bảng, chưa thành thẻ năm ô có Báo đem ra và thẻ Cộng thử** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-05)
+- [ ] VH-06 **Thẻ bàn ở Tổng thiếu chưa có nút Hiện món đã đặt (khách gọi, tách thành phần, đã đem ra)** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-06)
+- [ ] VH-07 **Đem ra và Từ chối đơn còn là hộp giữa màn, chưa thành ngăn đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-07)
+- [ ] VH-08 **Cộng thử ghép đơn chưa có thẻ đơn chờ theo kênh và khối so sánh trước/sau khi cộng** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-08)
+- [ ] VH-09 **Bàn đang phục vụ, Sơ đồ bàn, Lịch sử còn là bảng, chưa thành danh sách gập** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-09)
+- [ ] VH-10 **Trạng thái và sáng/tối của trang Vận hành chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-10)
+- [ ] VH-11 **Trang Vận hành sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-11)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-429 **Bản thiết kế trang Vận hành `/chu-quan/van-hanh` (ui-ux-pro-max) chưa có lộ trình chuyển thành code** — L1 (mở lane `VH`, chỉ tài liệu), chủ repo yêu cầu 2026-12-09; Claude viết sổ `work/backlog-van-hanh.md` · [chi tiết](#t-429); **xong 2026-12-09**: 11 bước VH-01…VH-11
 - [x] YEUTHICH-05 **Ba danh sách của trang Món yêu thích chưa có nút chuyển dạng Thẻ · Danh sách · Gọn** — L1, Claude thêm dòng §4, Codex làm, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-05); **xong 2026-12-09**: Claude làm (Codex hết hạn mức, chủ repo chọn *"Claude tự làm"*), `ChuyenDangXem` + dòng §4
 - [x] YEUTHICH-01 **Trang Món yêu thích tự khai bảng màu riêng `--yt-*`, lệch token chung sáng/tối** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-01); **xong 2026-12-09**: chung commit `YEUTHICH-04`
 - [x] YEUTHICH-03 **Lời mở và khối Tạo món yêu thích chưa theo bản thiết kế ui-ux-pro-max** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-03); **xong 2026-12-09**: chung commit `YEUTHICH-04`
@@ -741,6 +753,17 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 ## Chi tiết — việc cần làm
 
 <a id="t-428"></a>
+<a id="t-429"></a>
+### T-429 — Mở lane VH: chuyển bản thiết kế trang Vận hành thành code
+
+**Lời chủ repo 2026-12-09:** *"chốt ý tưởng trên hãy taọ backlog để chuyển thành code trên
+http://localhost:3000/chu-quan/van-hanh. tên file là backlog-van-hanh.md"* và *"hãy đảm bảo code dc rèlect đúng dung thiết
+kế trên"* — bản thiết kế `docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max.html`. **Acceptance:** sổ
+`work/backlog-van-hanh.md` có bảng đối chiếu từng khối với API · FE, 11 bước kèm mức, người làm, phụ thuộc và Acceptance,
+liên kết tới bản thiết kế; mười một dòng Ready ở đây; dòng §2 của `CLAUDE.md` trỏ tới sổ; chú thích cũ *Cộng thử lên
+trước* trong bản thiết kế sửa theo thứ tự đã chốt; gate tài liệu xanh. Ba chỗ cần lời (mốc gọi của phiên, che số liên hệ,
+cột của thẻ Bánh còn thiếu) để VH-01 hỏi, không tự quyết.
+
 ### T-428 — Báo giao sau 9h cho đơn giao đặt từ 07:00 đến 09:00
 
 **Lời chủ repo 2026-12-09:** chọn *"Vẫn nhận, báo giao sau 9h"* cho câu U-131 (shop-facts §1 dòng *Giờ nhận ship*): quán chỉ

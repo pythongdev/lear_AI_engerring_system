@@ -80,6 +80,7 @@ is a bug to fix now.
 | Tasks — mô tả dài của **trang Nhân viên**, `NV-01`…`NV-13`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_NV.md` (T-394) |
 | Tasks — mô tả dài của **sửa trang Món yêu thích** theo bản thiết kế ui-ux-pro-max, `YEUTHICH-01`…`YEUTHICH-10`, kèm thứ tự, mức và ai làm | `work/backlog_mon_yeu_thich.md` (T-426) |
 | Tasks — mô tả dài của **trang gọi món QR** `/ban/[ma]` theo bản thiết kế ui-ux-pro-max, `QR-01`…`QR-13`, kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog-qr.md` (T-427) |
+| Tasks — mô tả dài của **trang Vận hành** `/chu-quan/van-hanh` theo bản thiết kế ui-ux-pro-max, `VH-01`…`VH-11`, kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog-van-hanh.md` (T-429) |
 | Tasks — mô tả dài của **lược đồ admin**, `P2A-01`…`P2A-16` | `work/backlog_done/backlog_AD_DB.md`; thứ tự, mức và cổng: `master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md` (ADR-068) |
 | Câu hỏi cho chủ quán về mảng admin, và chỗ chủ quán trả lời | `work/backlog_done/admin-questions.md` §3 |
 | Scope of each task in flight | `work/scope/<ID>.txt` — one file per task, ignored by git (ADR-063) |
