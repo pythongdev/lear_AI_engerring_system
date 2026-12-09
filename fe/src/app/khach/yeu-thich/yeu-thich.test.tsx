@@ -382,3 +382,40 @@ describe("YEUTHICH-05 chuyển dạng xem Thẻ · Danh sách · Gọn", () => {
     expect(useNhapKhach.getState().gio.web).toEqual([{ menu_item_id: 2, option_ids: [], quantity: 3 }]);
   });
 });
+
+describe("YEUTHICH-06 Bộ đã lưu và Lưu thành bộ là ngăn đáy", () => {
+  it("Bộ đã lưu: focus vào trong, Esc đóng, trả focus về nút mở, đóng rồi không còn trong DOM", async () => {
+    mo();
+    await screen.findByText("99.991đ");
+    const nutMo = screen.getByRole("button", { name: "Bộ đã lưu (1)" });
+    nutMo.focus(); fireEvent.click(nutMo);
+    const hop = await screen.findByRole("dialog", { name: "Bộ đã lưu" });
+    expect(hop.classList.contains("yt-sheet")).toBe(true);
+    await waitFor(() => expect(hop.contains(document.activeElement)).toBe(true));
+    expect(within(hop).getByRole("button", { name: "Đóng Bộ đã lưu" })).toBeTruthy();
+    fireEvent.keyDown(hop, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(nutMo));
+    fireEvent.click(nutMo);
+    fireEvent.click(within(await screen.findByRole("dialog", { name: "Bộ đã lưu" })).getByRole("button", { name: "Đóng Bộ đã lưu" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("Lưu thành bộ: lỗi tên trống ngay dưới ô, hàng Huỷ · Lưu bộ là một nhóm, không gửi gì", async () => {
+    const { calls } = mo();
+    await screen.findByText("99.991đ");
+    fireEvent.click(screen.getByRole("button", { name: "Lưu thành bộ" }));
+    const hop = await screen.findByRole("dialog", { name: "Lưu bộ yêu thích" });
+    expect(hop.classList.contains("yt-sheet")).toBe(true);
+    const nhom = within(hop).getByRole("group", { name: "Huỷ hoặc lưu bộ" });
+    expect(within(nhom).getAllByRole("button").map((b) => b.textContent)).toEqual(["Huỷ", "Lưu bộ"]);
+    fireEvent.click(within(nhom).getByRole("button", { name: "Lưu bộ" }));
+    const o = within(hop).getByLabelText("Tên bộ");
+    await waitFor(() => expect(o.getAttribute("aria-invalid")).toBe("true"));
+    const loi = document.getElementById(o.getAttribute("aria-describedby") ?? "");
+    expect(loi?.textContent).toBe("Tên bộ cần từ 1 đến 60 ký tự.");
+    expect(calls.filter((g) => g.method !== "GET" && g.path !== "/price-quotes")).toHaveLength(0);
+    fireEvent.click(within(nhom).getByRole("button", { name: "Huỷ" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});

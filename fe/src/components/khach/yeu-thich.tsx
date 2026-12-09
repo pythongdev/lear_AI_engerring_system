@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, Plus, ShoppingCart, TriangleAlert } from "lucide-react";
+import { Heart, Plus, ShoppingCart, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
 import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
@@ -96,7 +96,14 @@ function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold">Bộ món của bạn</h2><span className="yt-muted">{boRieng.length} bộ</span></div>
       {boRieng.length ? dsBo(boRieng, "bộ món của bạn") : <p className="yt-empty">Chưa có bộ món riêng. Tạo bộ món đầu tiên để lần sau chọn món nhanh hơn.</p>}
     </section>
-    <div className="yt-favourite-heading"><h2>{data.lines.length} món yêu thích</h2><Button variant="outline" onClick={() => setMoBo(true)}>Bộ đã lưu ({boLuu.length})</Button></div>
+    <div className="yt-favourite-heading"><h2>{data.lines.length} món yêu thích</h2><Dialog open={moBo} onOpenChange={setMoBo}>
+      <DialogTrigger asChild><Button variant="outline">Bộ đã lưu ({boLuu.length})</Button></DialogTrigger><DialogContent showCloseButton={false} className="yt-theme yt-dialog yt-sheet max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto">
+      <div className="yt-sheet-head"><DialogTitle>Bộ đã lưu</DialogTitle>
+        <Button type="button" variant="ghost" size="icon" className="yt-sheet-close" aria-label="Đóng Bộ đã lưu" onClick={() => setMoBo(false)}><X aria-hidden="true" /></Button></div>
+      <DialogDescription>Các bộ món đã lưu từ danh sách yêu thích.</DialogDescription>
+      {boLuu.length ? dsBo(boLuu, "bộ đã lưu") : <p>Bạn chưa lưu bộ nào.</p>}
+      {bao && <p role="status">{bao} <Link className="underline" href="/dat-mon">Xem giỏ hàng</Link></p>}
+    </DialogContent></Dialog></div>
     <BoChonLocCham nhan="Lọc món yêu thích" className="yt-tabs" dangChon={tab} chon={setTab}
       cacMuc={[{ ma: "all", ten: `Tất cả (${data.lines.length})` }, { ma: "mon", ten: `Món lẻ (${soMonLe})` }, { ma: "combo", ten: `Combo (${soCombo})` }]} />
     <section aria-label="Món yêu thích" className="space-y-3">
@@ -119,11 +126,6 @@ function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
     </footer>
     {bao && <p role="status">{bao} <Link className="underline" href="/dat-mon">Xem giỏ hàng</Link></p>}
     {hop && <HopSuaBo hop={hop} menu={menu} yeuThich={data.lines} moiDangNhap={moiDangNhap} dong={() => setHop(null)} />}
-    <Dialog open={moBo} onOpenChange={setMoBo}><DialogContent showCloseButton={false} className="yt-theme yt-dialog max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto">
-      <DialogTitle>Bộ đã lưu</DialogTitle><DialogDescription>Các bộ món đã lưu từ danh sách yêu thích.</DialogDescription>
-      {boLuu.length ? dsBo(boLuu, "bộ đã lưu") : <p>Bạn chưa lưu bộ nào.</p>}
-      {bao && <p role="status">{bao} <Link className="underline" href="/dat-mon">Xem giỏ hàng</Link></p>}
-      <Button variant="outline" className="min-h-11" onClick={() => setMoBo(false)}>Đóng</Button>
-    </DialogContent></Dialog>
+
   </>;
 }

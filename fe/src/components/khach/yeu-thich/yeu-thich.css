@@ -188,6 +188,20 @@
 .yt-theme .yt-rows .yt-row-add:disabled { opacity: .35; }
 .yt-group-heading { margin: 12px 0 8px; color: var(--muted-foreground); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 
+/* YEUTHICH-06: dưới sm hai hộp thoại Bộ đã lưu · Lưu thành bộ trượt lên từ đáy; vẫn là Dialog (focus, Tab, Esc, trả focus). */
+.yt-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.yt-theme .yt-sheet-close { flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 12px; }
+.yt-theme .yt-sheet-close svg { width: 20px; height: 20px; }
+.yt-sheet-subhead { color: var(--muted-foreground); font-size: 13px; font-weight: 700; }
+.yt-theme .yt-sheet-actions { bottom: -22px; margin: 0 -22px -22px; padding: 12px 22px calc(12px + env(safe-area-inset-bottom)); background: var(--background); }
+@keyframes yt-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@media (max-width: 639.98px) {
+  .yt-theme.yt-dialog.yt-sheet { top: auto; bottom: 0; left: 0; translate: none; width: 100%; max-width: none; max-height: 85dvh; border-bottom: 0; border-radius: 20px 20px 0 0; animation: yt-sheet-in 220ms ease-out; }
+}
+@media (min-width: 640px) {
+  .yt-theme .yt-sheet-actions { margin: 0; padding: 0; background: transparent; justify-content: flex-end; }
+}
+
 @media (prefers-reduced-motion: reduce) { .yt-skeleton { animation: none; } }
 
 .yt-tabs {
@@ -622,6 +636,7 @@
   .yt-theme .yt-food-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .yt-theme.yt-sheet { animation: none; }
   .yt-theme .yt-flight-layer { display: none; }
   .yt-theme.yt-builder *, .yt-theme.yt-builder *::before, .yt-theme.yt-builder *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

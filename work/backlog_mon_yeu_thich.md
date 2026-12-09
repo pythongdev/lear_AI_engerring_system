@@ -142,7 +142,11 @@ dồn sang YEUTHICH-10.
 - A3 — Ngăn đóng không lộ ở đáy và không nhận Tab (skill `ui-ux-dien-thoai` §4.8); test hộp thoại hiện có xanh.
 
 **Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/hop-bo.tsx`,
-`fe/src/components/khach/yeu-thich/yeu-thich.css`, `fe/src/app/khach/yeu-thich/`. **Nhận việc:**
+`fe/src/components/khach/yeu-thich/yeu-thich.css`, `fe/src/app/khach/yeu-thich/`. **Nhận việc:** Claude 2026-12-09 (Codex hết hạn mức). Ngăn đáy bằng lớp `yt-sheet` của chính `DialogContent`
+(CSS dưới 640 px); Radix gỡ hộp khỏi DOM khi đóng nên không có lỗi ngăn đóng lộ ra (§4.8). Nút *Bộ đã lưu* thành
+`DialogTrigger` để trả focus; nút *Đóng* cuối hộp thành nút X 44 px ở đầu như bản thiết kế. Chờ T-420 commit trước (thanh
+nút dùng chung). Ảnh và số đo: `../lean_wt/_claude_logs/YEUTHICH/anh-06/` — hộp sát đáy, bo 20 px, không điều khiển < 44 px,
+`scrollWidth` 390, không `pageerror`, sáng và tối.
 
 <a id="yeuthich-07"></a>
 ## YEUTHICH-07 — Trạng thái tải, lỗi giữ bản cũ, mời đăng nhập
