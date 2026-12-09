@@ -1,0 +1,228 @@
+<a id="top"></a>
+# Sổ mô tả — trang gọi món QR `/ban/[ma]` theo bản thử ui-ux-pro-max (`QR-01`…`QR-13`)
+
+Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-09 bởi T-427**.
+Lane **QR**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
+
+**Lời chủ repo 2026-12-09 (nguyên văn):** *"chốt ý tưởng hãy làm backlog để chuyển thành code và tên của back log sẽ là
+backlog-qr.md trong backlog có link tới docs/product/4-fe/thiet_ke/styke/ban-qr-ui-ux-pro-max.html. hãy đảm bảo code đúng
+như design trên"* — bản thiết kế là [ban-qr-ui-ux-pro-max.html][html] ở commit `5026328`. Đích của lane: trang thật
+`/ban/[ma]` **giống bản thiết kế từng khối**, ở 390 px, sáng và tối; khác chỗ nào thì chỗ ấy phải có lý do ghi ở dòng
+`/ban/[ma]` của [01-khung-fe.md][khung] §2.
+
+## Lời đã có và cách đọc
+
+Lời chủ repo trong lượt thiết kế cùng ngày (2026-12-09), đã ghi vào owner:
+
+- Giờ bán 06:00–11:00, hotline 0382688666, địa chỉ — có sẵn ở [shop-facts §1][facts].
+- Wifi `banhcuonbathanh5g` / `0282688666`; khách liên hệ được qua Zalo; nhận ship **trước 07:00 và sau 09:00** — ghi
+  [shop-facts §1][facts] cùng ngày. Hai chỗ còn là suy ra: Zalo dùng chính số hotline (ghi ở dòng *Gọi ship · Zalo*),
+  và web có chặn đơn giao 07:00–09:00 không — **U-131** ([99-unknowns][u131]). Lane này **chỉ hiện** giờ nhận ship
+  như thông tin, không chặn gì.
+- Ngăn chọn món có thêm khối *Canh kèm*; *Xem lại* có mục gập *Xem tổng số bánh, giò, trứng* dưới tiêu đề, mặc định
+  đóng; có dải *Yêu thích của bạn*, ngăn *Giới thiệu quán*, thẻ *Bàn đã gọi* với hai tab *Theo lượt · Tổng món*.
+
+Cách đọc của Claude, chưa phải lời (F-004):
+
+1. *Chốt ý tưởng* = chủ repo nhận ba đề xuất ghi ở đầu bản thiết kế: danh sách gọn có ảnh nhỏ làm dạng mặc định, nhóm
+   lựa chọn dời vào ngăn đáy, ô tìm + danh mục + thanh giỏ dính. Các luật đang có của màn **giữ nguyên**: tổng chỉ lấy
+   từ `POST /price-quotes`, gửi giữ dấu, *Gửi lại* sau mất phản hồi, nhắc canh của T-401, hộp xem lại trước khi gửi
+   của T-302 (nay là ngăn đáy), mã cũ mời quét lại.
+2. Số minh hoạ trong bản thiết kế (giá, số bánh mỗi suất, giờ lượt gọi) **không** được chép vào code: giá và tổng từ
+   backend; số bánh mỗi suất từ `components` / `portions` của `PriceLine` mà backend trả; giờ, trạng thái lượt từ cửa
+   theo dõi bàn.
+3. *Quy ra số bánh* là **đếm** thành phần backend trả (cộng `quantity`), không phải tính tiền — không chạm luật *Số tiền*
+   của [01-khung-fe.md][khung] §6.
+4. Dải *Yêu thích* chỉ là lối thêm nhanh vào **giỏ của bàn**; lượt gọi QR vẫn không gắn tài khoản khách. Khách chưa đăng
+   nhập (`401`) thấy lời mời đăng nhập, không phải lỗi.
+5. Thông tin quán tĩnh (giờ, wifi, số, Zalo, giờ nhận ship, địa chỉ) là hằng số FE đặt cạnh `SHOP_ADDRESS` ·
+   `SHOP_OPENING_HOURS` của `fe/src/lib/seo.ts`, chép từ [shop-facts §1][facts] — trừ khi QR-01 chọn khác.
+6. Huy hiệu *Đang mở* **không** được suy từ đồng hồ máy khách ([01-khung-fe.md][khung] §2 *Ngày bán không suy từ đồng hồ
+   máy*). Nguồn của nó là câu QR-01 phải chốt.
+
+**Chung cho mọi bước.** Đọc `CLAUDE.md`, chạy `./scripts/brief.sh`, đọc entry và owner liên quan trước khi nhận. Bước
+chạm `fe/` nạp skill `fe-nhat-quan` và đối chiếu [bản thiết kế][html] ở 390 px. Đụng hợp đồng là ít nhất L2: Claude viết
+test hồi quy **trước**, Codex làm cho xanh trong worktree riêng, Claude đọc diff thật và tự chạy `be-check`. Không gộp
+BE · FE trong một bước. Mỗi bước FE sửa dòng `/ban/[ma]` (§2) và hàng `PhieuKhach` · `ThucDonKhach` (§4) của
+[01-khung-fe.md][khung] **cùng** bước. Test hiện có của màn (`fe/src/app/ban/khach-qr.test.tsx`,
+`thuc-don-khach.test.tsx`, `danh-muc-khach.test.tsx`, `lien-ket-theo-doi.test.tsx`) chỉ được sửa ở chỗ bày thay đổi,
+không được bỏ ca gửi trùng, mất phản hồi, mã cũ hay nhắc canh.
+
+## Bảng đối chiếu
+
+Đối chiếu ngày **2026-12-09** trên cây chính (nền `5026328`), đọc [hợp đồng][api], `fe/src/app/ban/` và trang đang chạy
+`http://localhost:3000/ban/3` (chụp 390 px: một cột thẻ ảnh to, nhóm lựa chọn mở sẵn trong thẻ, trang dài ≈ 6.100 px).
+
+| Khối của bản thiết kế | API | FE thật | Thiếu gì → bước |
+|---|---|---|---|
+| Đầu trang: ảnh quán, tên, *Bàn N*, *Theo dõi món*; dải ba bước Chọn món → Xem lại → Gửi bếp | `GET /qr-codes/{code}` | `PhieuKhach` có tên, `Bàn N`, liên kết theo dõi; chưa có dải bước | Bố cục + dải bước → QR-04 |
+| Hàng nút *Đang mở · 6:00–11:00* · *Wifi* · *Ship trước 7h · sau 9h* · *Giới thiệu quán* + ngăn Giới thiệu quán | **Không** cửa công khai báo quán đang nhận đơn | Trang `/gioi-thieu` riêng, hằng số trong `seo.ts`; chưa có wifi, Zalo, giờ nhận ship | Nguồn *Đang mở* → QR-01 · QR-03; ngăn → QR-10 |
+| Ô tìm + danh mục dính khi cuộn | `GET /menu` | Có ô tìm, hàng danh mục; không dính | → QR-04 |
+| Danh sách gọn có ảnh nhỏ, nút chuyển Thẻ · Danh sách · Gọn, huy hiệu số đã có trong giỏ | `GET /menu` | Thẻ ảnh to; chưa có `ChuyenDangXem` (YEUTHICH-05 tạo) | → QR-05 |
+| Ngăn đáy chọn Nhân, Lượng nhân (ẩn khi Chay), số lượng, Canh kèm | `MenuOptionGroup.prerequisite_option_ids`, menu canh | Nhóm lựa chọn mở sẵn trong thẻ (`LuaChonThe`) | → QR-06 |
+| Thanh giỏ dính trên thanh tab: số món, số bát canh, tổng | `POST /price-quotes` | Tóm tắt cuối trang + nút Đặt món | → QR-07 |
+| Ngăn *Xem lại*: dòng giỏ có − / + / xoá, nhắc canh, tổng, *Gửi bếp* / *Gửi lại* | `POST /price-quotes`, `POST /qr-codes/{code}/orders` | Hộp xem lại T-302, nhắc canh T-401 | Đổi thành ngăn đáy, giữ luồng → QR-07 |
+| Mục gập *Xem tổng số bánh, giò, trứng* dưới tiêu đề Xem lại | `PriceLine.components` · `portions` có `quantity` | Chưa có | → QR-08 |
+| Dải *Yêu thích của bạn*, thêm một chạm; chưa đăng nhập thì mời | `GET /customer-accounts/current/favourites` (`option_ids`, `portions`, `available`) | Chỉ có ở `/khach/yeu-thich` | → QR-09 |
+| Thẻ *Bàn N đã gọi X lượt* + ngăn *Theo lượt* (giờ, trạng thái, dòng, tiền mỗi lượt) | `GET /qr-codes/{code}/progress` trả `lines` và `pending_lines` **phẳng**, không có mốc, trạng thái hay tổng **mỗi lượt** | Màn `/ban/[ma]/theo-doi` riêng | Nhóm theo lượt → QR-01 · QR-02; khối → QR-11 |
+| Tab *Tổng món*: số bánh cả bàn, trứng chín · tái · vàng, theo món, tạm tính | `progress.items` (`ordered` mỗi thành phần), `lines`, `lines_total_vnd` | Bảng số bánh ở `/theo-doi` (`cotVanHanh`) | Không thiếu dữ liệu; khối → QR-11 |
+| Sáu trạng thái: bình thường, giỏ trống, đang tính, gửi mất phản hồi, đã gửi, mã cũ | Có | Có (chữ trơn) | Bày theo bản thiết kế → QR-07 · QR-12 |
+
+## Thứ tự
+
+`QR-01` → `QR-02` ‖ `QR-03` (BE, từng cái một vì chung `openapi.yaml` · `schema.ts`) ‖ `QR-04` → `QR-05` (chờ
+YEUTHICH-05) ‖ `QR-06` → `QR-07` → `QR-08` ‖ `QR-09` ‖ `QR-10` (chờ QR-03 cho huy hiệu) ‖ `QR-11` (chờ QR-02) → `QR-12`
+→ `QR-13`. Các bước FE đều chạm `phieu-khach.tsx` · `thuc-don-khach.tsx` nên Claude giao tuần tự hoặc ráp tay; không chạy
+song song hai phiếu FE trên cùng file.
+
+## Các bước
+
+<a id="qr-01"></a>
+### QR-01 — Thiết kế: lượt gọi của bàn, nguồn *Đang mở*, chỗ giữ thông tin quán
+
+**Mức** L3 (hợp đồng công khai không cần đăng nhập, dữ liệu của bàn). **Ai** Claude; chủ repo duyệt. **Chờ** —.
+**Làm** ADR mới: (a) mở rộng `TableProgressSession` bằng danh sách lượt — mỗi lượt có mốc tạo, đã duyệt hay chờ quầy
+duyệt, dòng gốc (`PriceLine`), tổng lượt, và trạng thái bếp suy từ việc của lượt (*Bếp đã làm xong · Bếp đang làm · Chờ
+quầy duyệt* như bản thiết kế); có giữ `lines` · `pending_lines` phẳng cho `/theo-doi` không; đơn bị huỷ có hiện không;
+không lộ người hay bàn khác (luật mô tả cửa hiện nay). (b) Nguồn huy hiệu *Đang mở*: cửa công khai đọc *đang nhận đơn*
+(trong giờ bán theo đồng hồ server và không *Tạm dừng nhận đơn*, shop-facts mục 8 về nút tạm dừng) hay bỏ huy hiệu, chỉ
+hiện giờ tĩnh. (c) Thông tin quán: hằng số FE (cách đọc 5) hay cửa đọc. (d) Lớp quyền mỗi cửa mới trong
+`docs/product/3-be/02-vai-va-quyen.md`.
+**Acceptance** ADR có đủ (a)–(d); mỗi dòng bảng đối chiếu có nguồn; chủ repo duyệt; câu chưa có lời → `U-XXX`.
+**Nhận việc**
+
+<a id="qr-02"></a>
+### QR-02 — Cửa theo dõi bàn trả danh sách lượt
+
+**Mức** L2 (hợp đồng). **Ai** Claude viết test trước, Codex làm, Claude duyệt. **Chờ** QR-01.
+**Làm** theo ADR của QR-01: thêm trường lượt vào `GET /qr-codes/{code}/progress` (hợp đồng, code, test cùng bước — Gate 1g),
+tăng phiên bản hợp đồng, sinh lại `fe/src/lib/api/schema.ts`. Không đổi kết quả các trường đang có.
+**Acceptance** test BE: bàn hai lượt (một đã duyệt, một chờ duyệt) trả đúng mốc, trạng thái, dòng, tổng mỗi lượt; tổng
+các lượt đã duyệt bằng `lines_total_vnd`; mã cũ vẫn `404 qr_code_not_current`; `be-check` và `./scripts/gate.sh` xanh.
+**Nhận việc**
+
+<a id="qr-03"></a>
+### QR-03 — Cửa công khai *đang nhận đơn* (nếu QR-01 chọn)
+
+**Mức** L2. **Ai** Claude viết test trước, Codex làm, Claude duyệt. **Chờ** QR-01; bỏ bước nếu ADR chọn giờ tĩnh.
+**Làm** cửa đọc không cần đăng nhập trả *đang nhận đơn* hay không và lý do (ngoài giờ · tạm dừng) theo đồng hồ server.
+**Acceptance** test ba ca: trong giờ, ngoài giờ, đang tạm dừng; gate xanh.
+**Nhận việc**
+
+<a id="qr-04"></a>
+### QR-04 — Khung trang: đầu trang, dải ba bước, ô tìm và danh mục dính
+
+**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** —.
+**Làm** theo [bản thiết kế][html] khối `PhieuKhach · đầu màn QR` và `ThucDonKhach · tìm + danh mục (dính)`: ảnh quán dẫn
+`/gioi-thieu?ban=` như T-288, tên quán một dòng, `Bàn N` kèm biểu tượng QR, *Theo dõi món* cùng hàng; hàng nút thông tin
+(chỉ khung, mở ngăn ở QR-10); dải bước có `aria-current="step"` đổi theo ngăn đang mở; ô tìm + danh mục `position: sticky`
+dưới đầu trang. Dùng token `globals.css`, không mã màu viết thẳng.
+**Acceptance** test: dải bước đổi bước khi mở/đóng *Xem lại*; ảnh chụp 390 px sáng/tối khớp bản thiết kế phần đầu; không
+cuộn ngang; `fe-check` xanh.
+**Nhận việc**
+
+<a id="qr-05"></a>
+### QR-05 — Danh sách món dạng gọn và nút chuyển dạng
+
+**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** YEUTHICH-05 (tạo `ChuyenDangXem`).
+**Làm** mỗi món một dòng: ảnh 76 px (`AnhSanPham`), tên, giá (*từ …* khi có phụ thu), dòng thành phần, lựa chọn mặc định,
+nút *Thêm* 44 px; viền cam và huy hiệu số khi món đã có trong giỏ. `ChuyenDangXem` ba dạng, mặc định *Danh sách*; dạng
+*Thẻ* ảnh 16:9, dạng *Gọn* bỏ ảnh và dòng thành phần — đổi dạng không bớt món hay tín hiệu *Tạm hết*. Liên kết tới
+`/thuc-don/[loai]/[id]` giữ `ban` như T-232.
+**Acceptance** test: ba dạng cùng số món; huy hiệu đúng số trong giỏ; trang ở dạng Danh sách ngắn hơn một nửa trang cũ
+(đo `scrollHeight` 390 px, ghi số); `fe-check` xanh.
+**Nhận việc**
+
+<a id="qr-06"></a>
+### QR-06 — Ngăn đáy chọn lựa chọn, có Canh kèm
+
+**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** QR-05.
+**Làm** bấm *Thêm* ở **mọi** món mở ngăn đáy (`role="dialog"`, nhận và trả focus, `Esc` đóng): nhóm lựa chọn lấy từ menu,
+ẩn nhóm khi `prerequisite_option_ids` không thoả (Chay ẩn Lượng nhân), mặc định theo `is_default`; số lượng − / + (− tắt ở
+1); khối *Canh bánh cuốn · miễn phí* với ba mức rau, câu *Giỏ chưa có canh…* / *Giỏ đang có N bát canh…*; nút đổi chữ
+*Thêm vào giỏ · kèm N bát canh*. Món không có nhóm lựa chọn chỉ có Số lượng + Canh. Bỏ nhóm lựa chọn mở sẵn trong thẻ.
+Gộp dòng giỏ như T-268 (cùng món, cùng lựa chọn).
+**Acceptance** test: Chay ẩn Lượng nhân; thêm món kèm 2 bát *Ít rau* ra hai dòng giỏ đúng `option_ids`; focus trả về nút
+*Thêm*; `fe-check` xanh.
+**Nhận việc**
+
+<a id="qr-07"></a>
+### QR-07 — Thanh giỏ dính và ngăn *Xem lại*
+
+**Mức** L1 (giữ nguyên luồng gửi). **Ai** Codex, Claude duyệt. **Chờ** QR-06.
+**Làm** thanh giỏ dính trên `ThanhTabKhach`: *N món · M bát canh* và tổng từ báo giá (*Đang tính…* khi chưa có), giỏ trống
+thì viền đứt và nút tắt. *Xem lại* là ngăn đáy thay hộp T-302: dòng giỏ có − / + / xoá, nhắc canh T-401 nằm đầu ngăn, tổng
+backend, chân ngăn *Chọn thêm* · *Gửi bếp*; *Gửi lại* sau mất phản hồi giữ thân và dấu. Báo *đã gửi* và *mã cũ* bày như bản
+thiết kế (`role="status"`).
+**Acceptance** mọi ca cũ của `khach-qr.test.tsx` (gửi trùng, mất phản hồi, nhắc canh, mã cũ) còn xanh; thêm ca: giỏ trống
+tắt nút, đóng ngăn giữ giỏ; `fe-check` xanh.
+**Nhận việc**
+
+<a id="qr-08"></a>
+### QR-08 — Mục gập *Xem tổng số bánh, giò, trứng* trong Xem lại
+
+**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** QR-07.
+**Làm** ngay dưới tiêu đề *Xem lại · Bàn N*: `<details>` đóng sẵn, nền cam nhạt viền cam, ô biểu tượng cam, dòng phụ
+*X bánh cuốn · Y trứng · Z giò*; mở ra ba ô số, trứng tách chín · tái · vàng, số bát canh, mỗi dòng giỏ quy ra bao nhiêu.
+Đếm từ `components` (món) và `portions[].components` (combo) của báo giá, nhân `quantity` — không chép số bánh mỗi suất.
+**Acceptance** test: giỏ 2 *Đầy đủ trứng chín* + 1 *Suất giò* (dữ liệu giả theo hình `PriceQuote`) ra đúng số; mục đóng
+tới khi bấm; đổi số lượng thì số cập nhật mà mục giữ trạng thái; `fe-check` xanh.
+**Nhận việc**
+
+<a id="qr-09"></a>
+### QR-09 — Dải *Yêu thích của bạn*
+
+**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** QR-06.
+**Làm** khối trên Combo, chỉ hiện ở danh mục *Tất cả* và khi ô tìm trống: thẻ 148 px trượt ngang (ảnh, tim, tên, lựa chọn đã
+lưu, giá, nút +), *Xem hết* dẫn `/khach/yeu-thich`. Bấm + thêm một dòng giỏ đúng `option_ids` / `portions` đã lưu;
+`available = false` thì tắt nút kèm lý do. `401` → thẻ mời đăng nhập; lỗi khác → giữ menu, khối báo không đọc được.
+**Acceptance** test ba ca: có yêu thích, chưa đăng nhập, món tạm hết; dòng giỏ thêm từ yêu thích gửi đúng `option_ids`;
+`fe-check` xanh.
+**Nhận việc**
+
+<a id="qr-10"></a>
+### QR-10 — Ngăn *Giới thiệu quán*
+
+**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** QR-04; huy hiệu *Đang mở* chờ QR-03 (hoặc theo ADR QR-01).
+**Làm** bốn nút ở đầu trang mở cùng một ngăn: ảnh quán; giờ mở cửa + nghỉ Tết; wifi tên + mật khẩu kèm nút *Chép* (báo
+*Đã chép mật khẩu wifi*); gọi ship `tel:` kèm dòng *Nhận ship trước 7:00 và sau 9:00*; *Mở Zalo*; địa chỉ. Giá trị lấy từ
+một chỗ (cách đọc 5) — `/gioi-thieu` và SEO dùng chung, không chép lần hai.
+**Acceptance** test: bốn nút mở ngăn; nút Chép gọi clipboard; không còn chuỗi số điện thoại hay giờ viết thẳng trong
+component; `fe-check` xanh.
+**Nhận việc**
+
+<a id="qr-11"></a>
+### QR-11 — Thẻ *Bàn đã gọi* và ngăn *Theo lượt · Tổng món*
+
+**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** QR-02.
+**Làm** thẻ dưới đầu trang *Bàn N đã gọi X lượt · Y món · Z bát canh · tiền*, ẩn khi phiên chưa có lượt; ngăn hai tab
+(`role="tablist"`): *Theo lượt* mới nhất trên cùng, mỗi lượt giờ (giờ Việt Nam), nhãn trạng thái có chữ, dòng, tiền lượt;
+*Tổng món* ba–bốn ô số bánh, trứng tách loại, bảng theo món, tạm tính cả bàn. Đọc bằng cùng khoá Query với `/theo-doi`;
+gửi lượt mới xong thì đọc lại (invalidate), không ghi tay cache. Chân ngăn *Gọi thêm* · *Theo dõi món*.
+**Acceptance** test: hai lượt hiện đúng thứ tự và tiền; gửi xong số lượt tăng sau đọc lại; lỗi đọc giữ số cũ và báo; `fe-check`
+xanh.
+**Nhận việc**
+
+<a id="qr-12"></a>
+### QR-12 — Trạng thái và sáng/tối theo bản thiết kế
+
+**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** QR-07…QR-11.
+**Làm** rà từng trạng thái bản thiết kế có (giỏ trống, đang tính, gửi mất phản hồi, đã gửi, mã cũ, chưa đăng nhập, bàn chưa
+gọi) ở sáng và tối; mọi màu qua token; vùng chạm ≥ 44 px; `prefers-reduced-motion` tắt chuyển động ngăn.
+**Acceptance** bảng trạng thái → ca test hoặc ảnh chụp; `./scripts/check-fe-rules.sh` xanh.
+**Nhận việc**
+
+<a id="qr-13"></a>
+### QR-13 — Nghiệm thu: so trang thật với bản thiết kế
+
+**Mức** L1. **Ai** Claude. **Chờ** QR-12.
+**Làm** chạy dev với dữ liệu mồi (bàn có hai lượt, khách có yêu thích), chụp `/ban/3` và [bản thiết kế][html] ở 390 px
+sáng/tối cùng trạng thái, đặt cạnh nhau từng khối của bảng đối chiếu; rà checklist `fe-nhat-quan` toàn trang.
+**Acceptance** bảng *khối → khớp / lệch* kèm ảnh; mỗi lệch thành bước mới hoặc lý do ở dòng §2; câu chưa có lời → `U-XXX`.
+**Nhận việc**
+
+[html]: ../docs/product/4-fe/thiet_ke/styke/ban-qr-ui-ux-pro-max.html
+[khung]: ../docs/product/4-fe/01-khung-fe.md
+[facts]: ../master_plan/shop-facts.md
+[api]: ../docs/product/3-be/openapi.yaml
+[u131]: ../docs/product/99-unknowns.md

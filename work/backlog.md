@@ -106,12 +106,26 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] YEUTHICH-08 **Màn dựng bộ món chưa có thanh tiến trình và phiếu bếp gập ở đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-08)
 - [ ] YEUTHICH-09 **Canh bánh cuốn chưa đếm được bát theo từng mức rau, dòng 0đ chưa hiện Miễn phí** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-09)
 - [ ] YEUTHICH-10 **Trang Món yêu thích sau khi sửa chưa được nghiệm thu trên app chạy** — L1, Claude, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-10)
+- [ ] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-01)
+- [ ] QR-02 **Cửa theo dõi bàn chưa trả danh sách lượt (giờ, trạng thái, tiền mỗi lượt)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-02)
+- [ ] QR-03 **Chưa có cửa công khai báo quán *đang nhận đơn* cho huy hiệu Đang mở** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-03)
+- [ ] QR-04 **Đầu trang QR chưa có dải ba bước, ô tìm và danh mục chưa dính** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-04)
+- [ ] QR-05 **Menu QR là thẻ ảnh to, chưa có dạng Danh sách gọn và nút chuyển dạng** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-05)
+- [ ] QR-06 **Nhóm lựa chọn mở sẵn trong thẻ, chưa thành ngăn đáy có Canh kèm** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-06)
+- [ ] QR-07 **Chưa có thanh giỏ dính; Xem lại còn là hộp, chưa là ngăn đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-07)
+- [ ] QR-08 **Xem lại chưa có mục gập quy ra tổng số bánh, giò, trứng** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-08)
+- [ ] QR-09 **Trang QR chưa có dải Yêu thích của bạn** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-09)
+- [ ] QR-10 **Trang QR chưa có ngăn Giới thiệu quán (giờ, wifi, gọi ship, Zalo)** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-10)
+- [ ] QR-11 **Trang QR chưa có thẻ Bàn đã gọi và ngăn Theo lượt · Tổng món** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-11)
+- [ ] QR-12 **Trạng thái và sáng/tối của trang QR chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-12)
+- [ ] QR-13 **Trang QR sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-13)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-427 **Bản thiết kế trang gọi món QR `/ban/[ma]` (ui-ux-pro-max) chưa có lộ trình chuyển thành code** — L1 (mở lane `QR`, chỉ tài liệu), chủ repo yêu cầu 2026-12-09; Claude viết sổ `work/backlog-qr.md` · [chi tiết](#t-427); **xong 2026-12-09**: 13 bước QR-01…QR-13
 - [x] T-424 **Chưa xác nhận 30 chỉ mục duy nhất cho phép NULL và 5 boolean cho phép NULL: cố ý hay sót** — L0 (chỉ đọc migration; sửa nếu có thì thành task riêng), đề xuất DB-D, mở 2026-12-09 · [chi tiết](#t-424)
 - [x] T-426 **Bản thiết kế Món yêu thích (ui-ux-pro-max) chưa có backlog để sửa code** — L1 (mở lane `YEUTHICH`, chỉ tài liệu), chủ repo yêu cầu 2026-12-09; Claude viết sổ `work/backlog_mon_yeu_thich.md` · [chi tiết](#t-426); **xong 2026-12-09**: 10 bước YEUTHICH-01…YEUTHICH-10, dòng §2 của `CLAUDE.md`
 - [x] T-422 **Khoá ngoại của các đường đọc tìm dòng con chưa có chỉ mục: khoản chi, phiên đăng nhập, Yêu thích, giao việc, khoản của người** — L1 (chỉ thêm chỉ mục, không đổi dữ liệu hay hợp đồng), chủ repo đồng ý mở 2026-12-09; đề xuất DB-A ở `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`; Codex làm, Claude đo và duyệt · [chi tiết](#t-422)
@@ -724,6 +738,15 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-427"></a>
+### T-427 — Mở lane QR: chuyển bản thiết kế trang gọi món QR thành code
+
+**Lời chủ repo 2026-12-09:** *"chốt ý tưởng hãy làm backlog để chuyển thành code và tên của back log sẽ là backlog-qr.md
+trong backlog có link tới docs/product/4-fe/thiet_ke/styke/ban-qr-ui-ux-pro-max.html. hãy đảm bảo code đúng như design
+trên"*. **Acceptance:** sổ `work/backlog-qr.md` có bảng đối chiếu từng khối với API · FE, 13 bước kèm mức, người làm, phụ
+thuộc và Acceptance, liên kết tới bản thiết kế; mười ba dòng Ready ở đây; dòng §2 của `CLAUDE.md` trỏ tới sổ; gate tài liệu
+xanh. Hai chỗ thiếu dữ liệu (lượt gọi theo từng lượt, nguồn *Đang mở*) để QR-01 thiết kế, không tự quyết.
 
 <a id="t-424"></a>
 ### T-424 — 30 chỉ mục duy nhất cho phép NULL và 5 boolean cho phép NULL
