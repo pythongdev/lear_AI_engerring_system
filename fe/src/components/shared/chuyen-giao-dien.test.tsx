@@ -86,6 +86,7 @@ it("nút ở thanh đầu không nổi; nút nổi tự ẩn khi trang có nút 
   expect(dau.className).not.toContain("fixed");
   expect(noi.dataset.giaoDien).toBe("noi");
   expect(noi.className).toContain("fixed");
+  expect(noi.className).toContain("size-11"); // T-430: vùng chạm 44 px ở trang khách
   expect(noi.className).toContain("[body:has([data-giao-dien=dau])_&]:hidden");
   expect(noi.className).toContain("[body:has([data-component=ThanhTabKhach])_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]");
 });
