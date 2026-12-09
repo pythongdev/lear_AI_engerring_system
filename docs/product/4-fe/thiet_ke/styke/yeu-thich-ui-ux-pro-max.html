@@ -20,6 +20,8 @@
   Khối DungBoMon (nút "Tạo món yêu thích" và nút Sửa của bộ riêng): màn toàn khung, 4 bước theo
   luồng ../khach_hang/favourite/dung-dia.html (Chọn bánh · Chọn nhân · Món kèm · Đặt tên và lưu),
   thanh tiến trình bấm lùi được, phiếu bếp gập ở đáy, giữ Tab trong hộp thoại, Esc đóng và trả focus.
+  Canh bánh cuốn 0đ (hiện "Miễn phí"), khách chọn số bát theo từng mức rau Không/Ít/Nhiều rau,
+  mặc định Ít rau — shop-facts §4 (chủ repo giữ "Ít rau" 2026-12-09).
   Luật lưu bộ (≤ 20 dòng, 1–99 phần, tên ≤ 60 ký tự) chép từ bản dung-dia, không phải luật mới.
   Mọi danh sách có nút chuyển dạng Thẻ · Danh sách · Gọn (skill ui-ux-dien-thoai §3.1); lớp riêng
   trang có tiền tố yt- (§4.9).
@@ -154,6 +156,7 @@ section{padding:var(--s4) var(--s4) 0}
 .badge.combo{background:var(--brand-soft);color:var(--brand-ink)}
 .badge.mon{background:var(--muted);color:var(--muted-fg)}
 .badge.off{background:var(--danger-bg);color:var(--danger)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
 
 /* Dạng Danh sách và Gọn */
 .yt-rows{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
@@ -292,6 +295,17 @@ section{padding:var(--s4) var(--s4) 0}
 .db-hint:empty{display:none}
 .db-nav{display:grid;grid-template-columns:auto 1fr;gap:var(--s2)}
 .db-nav.end{grid-template-columns:auto 1fr 1fr}
+.db-canh{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3) var(--s4);margin-top:var(--s3)}
+.db-canh-h{display:flex;align-items:center;gap:var(--s3)}
+.db-canh-h .thumb{width:44px;height:44px;border-radius:10px;background:var(--muted);display:grid;place-items:center;color:var(--muted-fg);flex:none}
+.db-canh-h div{flex:1;min-width:0}
+.db-canh-h b{display:block;font-size:15px}
+.db-canh-h div span{font-size:13px;color:var(--muted-fg)}
+.db-canh ul{list-style:none;margin:var(--s2) 0;padding:0}
+.db-canh li{display:flex;align-items:center;gap:var(--s2);padding:6px 0;border-bottom:1px solid var(--border)}
+.db-canh li:last-child{border-bottom:0}
+.db-canh .nm{flex:1;font-weight:600;font-size:15px}
+.db-canh .nm .muted{font-weight:400;font-size:13px}
 </style>
 </head>
 <body>
@@ -384,15 +398,16 @@ const FAVS0=[
  {id:2,type:'combo',name:'Suất giò',parts:['4 × Bánh cuốn · Thịt','1 × Giò bán rời'],unit:30000,qty:1,img:'suat-gio.jpeg',avail:true},
  {id:3,type:'mon',name:'Bánh trứng chín',opts:'Thịt · Nhiều nhân',unit:10000,qty:1,img:'trung.jpeg',avail:true},
  {id:4,type:'combo',name:'Đầy đủ trứng chín',parts:['3 × Bánh cuốn · Chay','1 × Bánh trứng chín · Chay'],unit:25000,qty:1,img:'suat-day-du-trung-chin.png',avail:true},
- {id:5,type:'mon',name:'Canh bánh cuốn',opts:'Nhiều rau',unit:5000,qty:1,img:'',avail:false}
+ {id:5,type:'mon',name:'Canh bánh cuốn',opts:'Nhiều rau',unit:0,qty:2,img:'',avail:true}
 ];
 const SETS0=[
- {id:'r1',kind:'rieng',name:'Bữa sáng của mình',lines:['2 × Bánh cuốn · Thịt · Thường','1 × Canh bánh cuốn · Ít rau'],total:25000,draft:[{id:1,qty:2,nhan:'Thịt',luong:'Thường'},{id:3,qty:1,rau:'Ít rau'}]},
- {id:'r2',kind:'rieng',name:'Cả nhà cuối tuần',lines:['2 × Suất giò','1 × Đầy đủ trứng chín','2 × Canh bánh cuốn · Nhiều rau'],total:95000,draft:[{id:'c4',qty:2},{id:'c1',qty:1},{id:3,qty:2,rau:'Nhiều rau'}]},
+ {id:'r1',kind:'rieng',name:'Bữa sáng của mình',lines:['2 × Bánh cuốn · Thịt · Thường','1 × Canh bánh cuốn · Ít rau'],total:20000,draft:[{id:1,qty:2,nhan:'Thịt',luong:'Thường'},{id:3,qty:1,rau:'Ít rau'}]},
+ {id:'r2',kind:'rieng',name:'Cả nhà cuối tuần',lines:['2 × Suất giò','1 × Đầy đủ trứng chín','2 × Canh bánh cuốn · Nhiều rau'],total:85000,draft:[{id:'c4',qty:2},{id:'c1',qty:1},{id:3,qty:2,rau:'Nhiều rau'}]},
  {id:'s1',kind:'da_luu',name:'Sáng thứ Bảy',lines:['2 × Bánh cuốn · Thịt + mộc nhĩ','1 × Suất giò'],total:50000}
 ];
 const $=s=>document.querySelector(s);
 const money=n=>new Intl.NumberFormat('vi-VN').format(n)+'đ';
+const gia=n=>n===0?'Miễn phí':money(n); /* dòng 0đ (canh) — shop-facts §4: bát canh 0đ, khách chọn số bát */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={
  heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
@@ -415,7 +430,7 @@ function photo(f){
 }
 function priceHtml(f){
   if(!f.avail)return '<span class="yt-price wait">Không tính giá</span>';
-  return pricing.has(f.id)?'<span class="yt-price wait" role="status">Đang tính giá…</span>':`<span class="yt-price num">${money(f.unit*f.qty)}</span>`;
+  return pricing.has(f.id)?'<span class="yt-price wait" role="status">Đang tính giá…</span>':`<span class="yt-price num">${gia(f.unit*f.qty)}</span>`;
 }
 function viewToggle(key,label){
   const opts=[['card','Thẻ',ICON.card],['list','Danh sách',ICON.list],['compact','Gọn',ICON.compact]];
@@ -444,8 +459,8 @@ function cardMon(f){
 }
 function rowMon(f,compact){
   const addBtn=`<button class="add-btn" type="button" data-add="${f.id}" aria-label="Thêm ${esc(f.name)} vào giỏ" ${f.avail?'':'disabled'}>${ICON.plus}</button>`;
-  if(compact)return `<li><div class="row-main"><div class="row-name">${esc(f.name)} <span class="muted num">×${f.qty}</span></div></div><div class="row-end">${f.avail?(pricing.has(f.id)?'…':money(f.unit*f.qty)):'<span class="badge off">Tạm hết</span>'}</div>${addBtn}</li>`;
-  return `<li><div class="thumb">${photo(f)}</div><div class="row-main"><div class="row-name">${esc(f.name)}</div><div class="row-sub">${f.avail?'':'<span class="badge off">Tạm hết</span> '}${esc(sub(f))} · ×${f.qty}</div></div><div class="row-end">${f.avail?(pricing.has(f.id)?'…':money(f.unit*f.qty)):''}</div>${addBtn}</li>`;
+  if(compact)return `<li><div class="row-main"><div class="row-name">${esc(f.name)} <span class="muted num">×${f.qty}</span></div></div><div class="row-end">${f.avail?(pricing.has(f.id)?'…':gia(f.unit*f.qty)):'<span class="badge off">Tạm hết</span>'}</div>${addBtn}</li>`;
+  return `<li><div class="thumb">${photo(f)}</div><div class="row-main"><div class="row-name">${esc(f.name)}</div><div class="row-sub">${f.avail?'':'<span class="badge off">Tạm hết</span> '}${esc(sub(f))} · ×${f.qty}</div></div><div class="row-end">${f.avail?(pricing.has(f.id)?'…':gia(f.unit*f.qty)):''}</div>${addBtn}</li>`;
 }
 function setCard(s){
   return `<li class="set-card" aria-label="${esc(s.name)}"><span class="badge combo">${ICON.heart.replace('<svg','<svg style="width:12px;height:12px;fill:currentColor"')} Bộ món riêng</span><h3>${esc(s.name)}</h3>
@@ -576,11 +591,11 @@ const MENU={
     {id:'c5',name:'Suất trứng chín',unit:30000,img:'suat-trung.jpeg',parts:'4 Bánh cuốn · 1 Bánh trứng chín'}],
   kem:[
     {id:2,name:'Giò bán rời',unit:9000,img:'gio.jpeg'},
-    {id:3,name:'Canh bánh cuốn',unit:5000,img:'',rau:true}]
+    {id:3,name:'Canh bánh cuốn',unit:0,img:'',rau:true}]
 };
 const NHAN=['Chay','Thịt','Mộc nhĩ','Thịt + mộc nhĩ'],LUONG=['Thường','Nhiều nhân'],RAU=['Không rau','Ít rau','Nhiều rau'];
 const STEPS=['Chọn bánh','Chọn nhân','Món kèm','Đặt tên'];
-const STEP_DESC=['Chạm để thêm một cái, chạm tiếp để thêm nữa. Hoặc lấy nguyên combo.','Chọn nhân cho từng dòng bánh trên đĩa.','Thêm món bạn thích, hoặc bỏ qua nếu đã đủ.','Đĩa đã sẵn sàng. Đặt một cái tên để dễ tìm lần sau.'];
+const STEP_DESC=['Chạm để thêm một cái, chạm tiếp để thêm nữa. Hoặc lấy nguyên combo.','Chọn nhân cho từng dòng bánh trên đĩa.','Thêm giò, chọn số bát canh, hoặc bỏ qua nếu đã đủ.','Đĩa đã sẵn sàng. Đặt một cái tên để dễ tìm lần sau.'];
 const allMenu=()=>[...MENU.banh,...MENU.combo,...MENU.kem];
 const menuOf=id=>allMenu().find(m=>m.id===id);
 let db={step:0,lines:[],name:'',editing:null,ticket:false,pricing:false,opener:null,seq:0};
@@ -612,7 +627,7 @@ function dbTile(m){
   const c=dbCount(m.id);
   return `<button type="button" class="db-tile" data-pick="${m.id}" data-count="${c}" aria-label="Thêm một ${esc(m.name)}${c?`, đang có ${c}`:''}">
     <span class="ph">${dbImg(m)}<span class="db-count num" aria-hidden="true">${c}</span><span class="db-plus" aria-hidden="true">${ICON.plus}</span></span>
-    <span class="tx"><b>${esc(m.name)}</b><span class="num">${money(m.unit)}${m.parts?' · '+esc(m.parts):''}</span></span></button>`;
+    <span class="tx"><b>${esc(m.name)}</b><span class="num">${gia(m.unit)}${m.parts?' · '+esc(m.parts):''}</span></span></button>`;
 }
 function dbChips(l,field,values,label){
   return `<fieldset><legend>${label}</legend><div class="db-opts" role="radiogroup" aria-label="${label} cho ${esc(menuOf(l.id).name)}">${values.map(v=>`<button type="button" role="radio" aria-checked="${l[field]===v}" data-opt="${l.key}" data-field="${field}" data-val="${esc(v)}">${CHECK}${esc(v)}</button>`).join('')}</div></fieldset>`;
@@ -625,7 +640,22 @@ function dbLineCard(l){
 function dbPlate(){
   const imgs=[...new Set(db.lines.map(l=>menuOf(l.id).img).filter(Boolean))].slice(0,3);
   return `<div class="db-plate" aria-label="Đĩa của bạn"><span class="db-dish" aria-hidden="true">${imgs.length?imgs.map(i=>`<img src="${IMG+i}" alt="" onerror="this.remove()">`).join(''):ICON.bowl}</span>
-    <p>${db.lines.length?`<b>Đĩa của bạn · ${dbParts()} phần</b>${esc(db.lines.map(l=>menuOf(l.id).name+' ×'+l.qty).join(', '))}`:'<b>Đĩa đang chờ bạn</b>Chạm một món bên dưới để đặt lên đĩa.'}</p></div>`;
+    <p>${db.lines.length?`<b>Đĩa của bạn · ${dbParts()} phần</b>${esc(Object.entries(db.lines.reduce((m,l)=>(m[menuOf(l.id).name]=(m[menuOf(l.id).name]||0)+l.qty,m),{})).map(([n,q])=>n+' ×'+q).join(', '))}`:'<b>Đĩa đang chờ bạn</b>Chạm một món bên dưới để đặt lên đĩa.'}</p></div>`;
+}
+function dbCanhQty(rau){return db.lines.filter(l=>l.id===3&&l.rau===rau).reduce((n,l)=>n+l.qty,0)}
+function dbCanhSet(rau,d){
+  const l=db.lines.find(x=>x.id===3&&x.rau===rau);
+  if(l){l.qty=Math.min(99,l.qty+d);if(l.qty<1)db.lines=db.lines.filter(x=>x!==l)}
+  else if(d>0)db.lines.push({key:++db.seq,id:3,qty:1,rau});
+  dbQuote();dbRenderBody();document.querySelector(`[data-canh="${rau}"][data-d="${d}"]`)?.focus();
+}
+function dbCanh(){
+  const tong=RAU.reduce((n,r)=>n+dbCanhQty(r),0);
+  return `<div class="db-canh" role="group" aria-labelledby="canh-t"><div class="cn">ChonCanh</div>
+    <div class="db-canh-h"><span class="thumb" aria-hidden="true">${ICON.bowl}</span><div><b id="canh-t">Canh bánh cuốn</b><span>Chọn bao nhiêu bát cũng được, mỗi bát một mức rau.</span></div><span class="badge ok">Miễn phí</span></div>
+    <ul>${RAU.map(r=>{const q=dbCanhQty(r);return `<li><span class="nm">${r}${r===RAU[1]?' <span class="muted">(mặc định)</span>':''}</span>
+      <span class="qty" role="group" aria-label="Số bát canh ${r.toLowerCase()}"><button type="button" data-canh="${r}" data-d="-1" aria-label="Bớt một bát canh ${r.toLowerCase()}" ${q?'':'disabled'}>${ICON.minus}</button><output class="num" aria-live="polite">${q}</output><button type="button" data-canh="${r}" data-d="1" aria-label="Thêm một bát canh ${r.toLowerCase()}" ${q>=99?'disabled':''}>${ICON.plus}</button></span></li>`}).join('')}</ul>
+    <p class="db-note">${tong?`Tổng ${tong} bát canh · 0đ`:'Chưa chọn bát canh nào.'}</p></div>`;
 }
 function dbRenderSteps(){
   $('#db-steps').innerHTML=STEPS.map((t,i)=>{
@@ -637,7 +667,7 @@ function dbRenderBody(){
     <p class="yt-eyebrow">BƯỚC ${db.step+1} / 4</p><h3 id="db-step-title" tabindex="-1">${STEPS[db.step]==='Đặt tên'?'Đặt tên và lưu':STEPS[db.step]==='Món kèm'?'Thêm món kèm':STEPS[db.step]}</h3><p class="db-desc">${STEP_DESC[db.step]}</p>`+dbPlate();
   if(db.step===0)h+=`<div class="db-grid">${MENU.banh.map(dbTile).join('')}</div><p class="db-sub">Hoặc lấy nguyên combo</p><div class="db-grid">${MENU.combo.map(dbTile).join('')}</div>`;
   if(db.step===1){const ls=db.lines.filter(l=>menuOf(l.id).nhan||menuOf(l.id).parts);h+=ls.length?ls.map(dbLineCard).join(''):'<div class="yt-empty">Chọn bánh ở bước 1 để chọn nhân.</div>'}
-  if(db.step===2){h+=`<div class="db-grid">${MENU.kem.map(dbTile).join('')}</div>`;const ls=db.lines.filter(l=>menuOf(l.id).rau);if(ls.length)h+='<p class="db-sub">Tuỳ chọn món kèm</p>'+ls.map(dbLineCard).join('')}
+  if(db.step===2)h+=`<div class="db-grid">${MENU.kem.filter(m=>!m.rau).map(dbTile).join('')}</div>`+dbCanh();
   if(db.step===3)h+=`<div class="field"><label for="db-name">Tên bộ món</label><input id="db-name" maxlength="60" autocomplete="off" placeholder="Ví dụ: Bữa sáng của mình" value="${esc(db.name)}" aria-describedby="db-name-help"><span class="muted" id="db-name-help" style="font-size:13px">Lưu trong <b>Bộ món của bạn</b>, để lần sau chọn món nhanh hơn. Tối đa 60 ký tự.</span></div>
     <div class="db-done">${ICON.heart}<span>Một đĩa bánh, đúng ý mình.</span></div>`;
   b.innerHTML=h;dbRenderSteps();dbRenderFoot();
@@ -667,6 +697,7 @@ function dbClose(){$('#db').classList.remove('on');if(db.opener&&document.body.c
 $('#db').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='db-close'){dbClose();return}
+  if(t.dataset.canh){dbCanhSet(t.dataset.canh,+t.dataset.d);return}
   if(t.dataset.pick){const v=t.dataset.pick;dbAdd(isNaN(v)?v:+v);return}
   if(t.dataset.opt){const l=db.lines.find(x=>x.key===+t.dataset.opt);l[t.dataset.field]=t.dataset.val;
     const twin=db.lines.find(x=>x!==l&&x.id===l.id&&x.nhan===l.nhan&&x.luong===l.luong&&x.rau===l.rau);if(twin){twin.qty+=l.qty;db.lines=db.lines.filter(x=>x!==l)}
