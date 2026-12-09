@@ -197,6 +197,21 @@ details.list[open] summary svg.chev{transform:rotate(180deg)}
 .mon-goc small{display:block;font-size:13px;color:var(--muted-fg)}
 .mon-ra li{font-size:14px;padding:4px 0}
 .mon p{margin:0;font-size:14px}
+.hop{text-decoration:none;color:var(--primary);flex:none}
+.hop svg{width:16px;height:16px}
+.so-sanh{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3);margin:var(--s2) 0}
+.so-sanh>p{margin:0;font-size:14px}
+.ss-row{display:grid;grid-template-columns:72px repeat(5,1fr) 44px;gap:2px;align-items:center;min-height:36px;text-align:center;font-size:16px}
+.ss-row+.ss-row{border-top:1px solid var(--border)}
+.ss-h{min-height:24px;font-size:11px;color:var(--muted-fg)}
+.ss-l{text-align:left;font-size:12px;line-height:1.2;color:var(--muted-fg)}
+.ss-t{font-weight:800}
+.ss-add{color:var(--primary)}
+.ss-add .ss-l{color:var(--primary);font-weight:600}
+.ss-after{background:color-mix(in srgb,var(--primary) 8%,var(--card));border-radius:8px;font-size:18px}
+.ss-after .ss-l{color:var(--fg);font-weight:700}
+.ss-note{margin:var(--s2) 0 0;font-size:13px;color:var(--muted-fg)}
+.ss-note a{color:var(--primary)}
 .need-lines{font-size:13px;color:var(--muted-fg);margin:var(--s2) 0 0}
 
 /* Bàn đang phục vụ */
@@ -300,31 +315,33 @@ details.list[open] summary svg.chev{transform:rotate(180deg)}
       </div>
 
       <nav class="jump" aria-label="Đi tới khối" id="jump">
-        <a href="#s-cho" aria-current="true">Đơn chờ <b id="j-cho">3</b></a>
-        <a href="#s-thieu">Tổng thiếu</a>
+        <a href="#s-thieu" aria-current="true">Tổng thiếu</a>
+        <a href="#s-cho">Cộng thử <b id="j-cho">3</b></a>
         <a href="#s-phuc-vu">Đang phục vụ</a>
         <a href="#s-so-do">Sơ đồ</a>
         <a href="#s-lich-su">Lịch sử</a>
       </nav>
 
-      <!-- 1. Cộng thử ghép đơn -->
-      <section id="s-cho" aria-labelledby="h-cho" data-component="CongThuGhepDon">
-        <div class="cn">CongThuGhepDon</div>
-        <div class="sec-head"><h2 id="h-cho">Cộng thử ghép đơn</h2><small>Hàng chờ kéo lại mỗi 20 giây</small></div>
-        <div id="orders"></div>
-        <h3 style="font-size:15px;margin:var(--s3) 0 var(--s2)">Bàn sắp phục vụ <span class="muted" style="font-weight:400">· tick để cộng thử vào Tổng thiếu</span></h3>
-        <div id="waiting"></div>
-        <div class="pick-bar"><p role="status" aria-atomic="true" id="picked">Đã chọn 0 bàn.</p><button class="btn-ghost sm" type="button" id="clear">Bỏ chọn hết</button></div>
-        <p class="note">Cộng thử chỉ trên màn hình, không ghi gì vào đơn.</p>
-      </section>
-
-      <!-- 2. Tổng thiếu theo bàn -->
+      <!-- 1. Tổng thiếu theo bàn -->
       <section id="s-thieu" aria-labelledby="h-thieu" data-component="BangThieuTheoBan">
         <div class="cn">BangThieuTheoBan → thẻ 5 ô</div>
-        <div class="sec-head"><h2 id="h-thieu">Tổng thiếu theo bàn</h2></div>
+        <div class="sec-head"><h2 id="h-thieu">Tổng thiếu theo bàn</h2><a class="btn-ghost sm hop" href="#s-cho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Cộng thử</a></div>
         <p class="note" style="margin-top:-6px">Mỗi ô: số lớn là còn thiếu, dòng nhỏ là khách đặt từ đầu.</p>
         <div id="need"></div>
         <p class="note" id="need-hint">Bấm <b>Báo đem ra</b> ở một bàn rồi bấm ô còn thiếu để ghi số đã đem ra.</p>
+      </section>
+
+      <!-- 2. Cộng thử ghép đơn -->
+      <section id="s-cho" aria-labelledby="h-cho" data-component="CongThuGhepDon">
+        <div class="cn">CongThuGhepDon</div>
+        <div class="sec-head"><h2 id="h-cho">Cộng thử ghép đơn</h2><a class="btn-ghost sm hop" href="#s-thieu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Tổng thiếu</a></div>
+        <p class="note" style="margin-top:-6px">Hàng chờ kéo lại mỗi 20 giây.</p>
+        <div id="orders"></div>
+        <h3 style="font-size:15px;margin:var(--s3) 0 var(--s2)">Bàn sắp phục vụ <span class="muted" style="font-weight:400">· tick để cộng thử vào Tổng thiếu</span></h3>
+        <div id="waiting"></div>
+        <div id="so-sanh" class="so-sanh" role="status" aria-live="polite"></div>
+        <div class="pick-bar"><p role="status" aria-atomic="true" id="picked">Đã chọn 0 bàn.</p><button class="btn-ghost sm" type="button" id="clear">Bỏ chọn hết</button></div>
+        <p class="note">Cộng thử chỉ trên màn hình, không ghi gì vào đơn.</p>
       </section>
 
       <!-- 3. Bàn đang phục vụ -->
@@ -510,6 +527,7 @@ function renderNeed(){
       ${moMon.has(i) ? chiTietMon(s,i) : ''}</div>`;
   }).join('');
   $('#need').innerHTML = html;
+  renderCompare();
   $('#need-hint').innerHTML = readOnly ? 'Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra. Các ô này chỉ để xem.' : 'Bấm <b>Báo đem ra</b> ở một bàn rồi bấm ô còn thiếu để ghi số đã đem ra.';
 }
 function renderSvc(){
@@ -533,6 +551,18 @@ function renderHist(){
   $('#hist').innerHTML = hist.map(([g,b,m,n,p,l]) => `<li><span class="num">${g}</span><div>${b} · ${m}<small>${p} · lần ${l} của bàn</small></div><span class="r num"><b>${n}</b> cái</span></li>`).join('');
   const by = {}; hist.forEach(h => (by[h[1]] ||= []).push(h));
   $('#hist-ban').innerHTML = Object.entries(by).map(([b,hs]) => `<li style="display:block"><b>${b}</b>${hs.map(([g,,m,n,p,l])=>`<small>Lần ${l} · ${g} · ${m} · ${n} cái · ${p}</small>`).join('')}</li>`).join('');
+}
+function renderCompare(){
+  const trial = waiting.filter(w => picked.has(w.id));
+  if (!trial.length){ $('#so-sanh').innerHTML = '<p class="muted">Tick một bàn để xem tổng thiếu trước khi cộng, phần thêm vào và tổng sau khi cộng.</p>'; return; }
+  const truoc = c => serving.reduce((a,s)=>a+s.c[c][2],0), them = c => trial.reduce((a,w)=>a+w.them[c],0);
+  const sum = f => COT.reduce((a,c)=>a+f(c),0);
+  const row = (nhan, f, cls, dau='') => `<div class="ss-row ${cls}"><span class="ss-l">${nhan}</span>${COT.map(c=>`<b class="num">${f(c)?dau+f(c):(dau?'–':0)}</b>`).join('')}<b class="num ss-t">${dau}${sum(f)}</b></div>`;
+  $('#so-sanh').innerHTML = `<div class="ss-row ss-h"><span class="ss-l"></span>${COT.map(c=>`<span>${c}</span>`).join('')}<span class="ss-t">Cộng</span></div>
+    ${row('Trước khi cộng', truoc, '')}
+    ${row(`Thêm ${trial.map(w=>w.ban.replace('Bàn ','B')).join(' + ')}`, them, 'ss-add', '+')}
+    ${row('Sau khi cộng', c=>truoc(c)+them(c), 'ss-after')}
+    <p class="ss-note">Tổng thiếu từ <b class="num">${sum(truoc)}</b> lên <b class="num">${sum(c=>truoc(c)+them(c))}</b> (+${sum(them)}) nếu nhận ${trial.length} bàn này. <a href="#s-thieu">Xem ở Tổng thiếu</a></p>`;
 }
 function renderAll(){ renderOrders(); renderWaiting(); renderNeed(); renderSvc(); renderMap(); renderHist(); }
 
