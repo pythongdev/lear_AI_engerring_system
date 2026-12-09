@@ -25,6 +25,49 @@ type PhienTheoDoi struct {
 	ServedAmountVnd int64           `json:"served_amount_vnd"`
 	PendingLines    json.RawMessage `json:"pending_lines"`
 	OrdersAhead     *int64          `json:"orders_ahead"`
+	Rounds          []LuotGoi       `json:"rounds"`
+}
+
+// LuotGoi: ADR-153 điểm 1 — một đơn chưa huỷ của phiên; không mang id đơn, người hay bàn.
+type LuotGoi struct {
+	RoundNo   int             `json:"round_no"`
+	CreatedAt time.Time       `json:"created_at"`
+	Status    string          `json:"status"`
+	Lines     json.RawMessage `json:"lines"`
+	TotalVnd  int64           `json:"total_vnd"`
+}
+
+// donCuaPhien: một đơn chưa huỷ của phiên như repository đọc ra.
+type donCuaPhien struct {
+	CreatedAt     time.Time
+	Approved      bool
+	HasPendingJob bool
+	Lines         json.RawMessage
+	TotalVnd      int64
+}
+
+// chiaLuot đánh số lượt và nối dòng các lượt chưa duyệt thành pending_lines (cùng hình lines, rỗng là []).
+func chiaLuot(rows []donCuaPhien) ([]LuotGoi, json.RawMessage, error) {
+	luot := make([]LuotGoi, 0, len(rows))
+	cho := []json.RawMessage{}
+	for i, r := range rows {
+		status := "kitchen_done"
+		switch {
+		case !r.Approved:
+			status = "awaiting_counter"
+			var ds []json.RawMessage
+			if err := json.Unmarshal(r.Lines, &ds); err != nil {
+				return nil, nil, err
+			}
+			cho = append(cho, ds...)
+		case r.HasPendingJob:
+			status = "in_kitchen"
+		}
+		luot = append(luot, LuotGoi{RoundNo: i + 1, CreatedAt: r.CreatedAt, Status: status,
+			Lines: r.Lines, TotalVnd: r.TotalVnd})
+	}
+	pending, err := json.Marshal(cho)
+	return luot, pending, err
 }
 
 // TheoDoi chỉ đọc; mã hiện hành là lối vào công khai, không cần danh tính.
@@ -61,7 +104,11 @@ func theoDoi(ctx context.Context, tx pgx.Tx, ngay, code string) (TheoDoiBan, err
 				continue
 			}
 			repo := newRepository(tx)
-			pending, err := repo.dongChoDuyet(ctx, phien.TableSessionID)
+			rows, err := repo.luotCuaPhien(ctx, phien.TableSessionID)
+			if err != nil {
+				return out, err
+			}
+			rounds, pending, err := chiaLuot(rows)
 			if err != nil {
 				return out, err
 			}
@@ -76,7 +123,7 @@ func theoDoi(ctx context.Context, tx pgx.Tx, ngay, code string) (TheoDoiBan, err
 			out.Session = &PhienTheoDoi{
 				Tables: labels, Items: phien.Items, Lines: phien.Lines,
 				LinesTotalVnd: phien.LinesTotalVnd, ServedAmountVnd: phien.ServedAmountVnd,
-				PendingLines: pending, OrdersAhead: ahead,
+				PendingLines: pending, OrdersAhead: ahead, Rounds: rounds,
 			}
 			return out, nil
 		}

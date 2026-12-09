@@ -1,12 +1,12 @@
--- ADR-148: ảnh dòng chờ duyệt của đúng phiên, cùng hình PriceLine.
--- name: DongChoDuyet :one
-WITH dong AS (
- SELECT l.id, l.sales_order_id, l.parent_order_line_id, l.menu_combo_id, l.menu_item_id,
-   l.item_name, l.quantity, l.unit_price_vnd, l.line_total_vnd
- FROM order_line l JOIN sales_order o ON o.id = l.sales_order_id
- WHERE o.table_session_id = $1 AND o.id_if_approved IS NULL AND o.status <> 'cancelled'
+-- ADR-148 điểm 4 · ADR-153 điểm 1 (QR-02): mỗi đơn chưa huỷ của phiên là một lượt, theo created_at rồi id đơn. Dòng gốc là
+-- ảnh PriceLine đã chụp, không tính lại giá; pending_lines của cửa theo dõi = nối dòng các lượt chưa duyệt.
+-- name: LuotCuaPhien :many
+WITH don AS (
+ SELECT o.id, o.created_at, (o.id_if_approved IS NOT NULL)::boolean AS approved,
+   EXISTS (SELECT 1 FROM station_job j WHERE j.sales_order_id = o.id AND j.status = 'pending')::boolean AS has_pending_job
+ FROM sales_order o
+ WHERE o.table_session_id = $1 AND o.status <> 'cancelled'
 ), anh AS (
- -- Ảnh PriceLine của từng dòng chờ, chưa tính lại giá hay gom việc trạm.
  SELECT l.id, l.sales_order_id, l.parent_order_line_id, l.menu_combo_id,
    jsonb_strip_nulls(jsonb_build_object(
      'menu_item_id', l.menu_item_id, 'menu_combo_id', l.menu_combo_id,
@@ -21,10 +21,15 @@ WITH dong AS (
        FROM order_line_option WHERE order_line_id = l.id
      ) p), '[]'::jsonb)
    )) AS body
- FROM dong l
+ FROM order_line l JOIN don d ON d.id = l.sales_order_id
 )
-SELECT coalesce(jsonb_agg(
- a.body || CASE WHEN a.menu_combo_id IS NULL THEN '{}'::jsonb ELSE jsonb_build_object(
-   'portions', coalesce((SELECT jsonb_agg(k.body ORDER BY k.id) FROM anh k WHERE k.parent_order_line_id = a.id), '[]'::jsonb)
- ) END ORDER BY a.sales_order_id, a.id
-), '[]'::jsonb)::jsonb AS result FROM anh a WHERE a.parent_order_line_id IS NULL;
+SELECT d.created_at, d.approved, d.has_pending_job,
+ coalesce((SELECT jsonb_agg(
+   a.body || CASE WHEN a.menu_combo_id IS NULL THEN '{}'::jsonb ELSE jsonb_build_object(
+     'portions', coalesce((SELECT jsonb_agg(k.body ORDER BY k.id) FROM anh k WHERE k.parent_order_line_id = a.id), '[]'::jsonb)
+   ) END ORDER BY a.id)
+   FROM anh a WHERE a.sales_order_id = d.id AND a.parent_order_line_id IS NULL), '[]'::jsonb)::jsonb AS lines,
+ -- Cùng cách cộng lines_total_vnd của bang_van_hanh.sql: mọi dòng của đơn, kể cả dòng suất.
+ coalesce((SELECT sum(l.line_total_vnd) FROM order_line l WHERE l.sales_order_id = d.id), 0)::bigint AS total_vnd
+FROM don d
+ORDER BY d.created_at, d.id;

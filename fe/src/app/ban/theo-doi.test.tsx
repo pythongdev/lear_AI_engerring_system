@@ -20,7 +20,7 @@ function mau(overrides: Partial<NonNullable<TienDoBan["session"]>> = {}): TienDo
     items: [item("Bánh cuốn", 9, 3, "Thịt"), item("Bánh cuốn", 3, 1, "Thịt"), item("Bánh cuốn", 8, 2, "Thịt + mộc nhĩ"),
       item("Trứng chín", 4, 1), item("Trứng tái", 3, 2), item("Trứng vàng", 2, 1), item("Bánh cuốn", 5, 4, "Chay"), item("Giò", 6, 2),
       item("Canh bánh cuốn", 99, 50), item("nước chấm", 88, 44)],
-    lines: [line("Đơn đã nhận")], pending_lines: [], served_amount_vnd: 123456, lines_total_vnd: 789012, ...overrides,
+    lines: [line("Đơn đã nhận")], pending_lines: [], served_amount_vnd: 123456, lines_total_vnd: 789012, rounds: [], ...overrides,
   } };
 }
 function mo(data = mau(), fetch = vi.fn<(req: Request) => Promise<Response>>(async () => Response.json(data))) {

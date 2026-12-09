@@ -105,6 +105,14 @@ tăng phiên bản hợp đồng, sinh lại `fe/src/lib/api/schema.ts`. Không 
 **Acceptance** test BE: bàn hai lượt (một đã duyệt, một chờ duyệt) trả đúng mốc, trạng thái, dòng, tổng mỗi lượt; tổng
 các lượt đã duyệt bằng `lines_total_vnd`; mã cũ vẫn `404 qr_code_not_current`; `be-check` và `./scripts/gate.sh` xanh.
 **Nhận việc**
+Claude viết test trước 2026-12-09: `be/internal/tongquan/theo_doi_luot_test.go` + `testdata/theo_doi_luot.sql` (bàn G ba lượt
+*kitchen_done · in_kitchen · awaiting_counter* và một đơn huỷ; phép kiểm tổng lượt đã duyệt = `lines_total_vnd`, nối dòng =
+`lines` / `pending_lines` trên bốn bàn). Codex hết hạn mức, chủ repo bảo *"claude làm tiếp"* ⇒ **Claude tự làm** cùng ngày, chưa có người duyệt độc lập. Câu
+`DongChoDuyet` thành `LuotCuaPhien` (mỗi đơn chưa huỷ một dòng: mốc, đã duyệt, còn việc `pending`, dòng, tổng — cộng
+mọi dòng của đơn kể cả dòng suất, như `lines_total_vnd`); `pending_lines` = nối dòng các lượt chưa duyệt, không thêm bản
+chép đoạn SQL dựng dòng. Hợp đồng 0.92.0 → 0.93.0 (`TableProgressRound`), `schema.ts` sinh lại, mẫu `theo-doi.test.tsx`
+thêm `rounds: []`. **Bằng chứng:** `be-check` — `TestI002_TheoDoiLuotCuaBan`, `TestI002_TheoDoiLuotKhopTruongPhang` và mọi
+test cũ của `tongquan` PASS; `check-api-contract`, `check-sqlcgen` PASS; `tsc --noEmit` sạch. **Xong.**
 
 <a id="qr-03"></a>
 ### QR-03 — Cửa công khai *đang nhận đơn* (nếu QR-01 chọn)

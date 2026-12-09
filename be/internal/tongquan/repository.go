@@ -53,8 +53,15 @@ func (r repository) bang(ctx context.Context, ngay string) (out BangVanHanh, err
 	return
 }
 
-func (r repository) dongChoDuyet(ctx context.Context, sessionID int64) (json.RawMessage, error) {
-	return r.q.DongChoDuyet(ctx, pgtype.Int8{Int64: sessionID, Valid: true})
+// luotCuaPhien: ADR-153 điểm 1 — mỗi đơn chưa huỷ của phiên một lượt; dòng chờ duyệt suy từ đây (ADR-148 điểm 4).
+func (r repository) luotCuaPhien(ctx context.Context, sessionID int64) ([]donCuaPhien, error) {
+	rows, err := r.q.LuotCuaPhien(ctx, pgtype.Int8{Int64: sessionID, Valid: true})
+	out := make([]donCuaPhien, 0, len(rows))
+	for _, x := range rows {
+		out = append(out, donCuaPhien{CreatedAt: x.CreatedAt.Time, Approved: x.Approved,
+			HasPendingJob: x.HasPendingJob, Lines: json.RawMessage(x.Lines), TotalVnd: x.TotalVnd})
+	}
+	return out, err
 }
 
 func (r repository) luotTruoc(ctx context.Context, sessionID int64, ngay string) (*int64, error) {

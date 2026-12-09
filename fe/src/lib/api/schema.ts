@@ -3484,13 +3484,31 @@ export interface components {
             lines: components["schemas"]["PriceLine"][];
             lines_total_vnd: components["schemas"]["MoneyVnd"];
             served_amount_vnd: components["schemas"]["MoneyVnd"];
-            /** @description Dòng gốc của đơn chưa duyệt chưa huỷ trong phiên, theo đơn rồi id dòng; combo có portions. Rỗng là []. */
+            /** @description Dòng gốc của đơn chưa duyệt chưa huỷ trong phiên — nối lines của các lượt awaiting_counter theo thứ tự rounds, rồi id dòng; combo có portions. Rỗng là []. */
             pending_lines: components["schemas"]["PriceLine"][];
             /**
              * Format: int64
              * @description Mốc là created_at sớm nhất của đơn đã duyệt chưa huỷ trong phiên còn việc pending hoặc made; không có mốc thì null. Đếm đơn khác phiên, mọi kênh, đã duyệt, không cancelled/delivering/completed, còn việc pending hoặc made, created_at trước hẳn mốc và thuộc ngày bán hiện tại của service-board (quy created_at bằng múi giờ giao dịch).
              */
             orders_ahead: number | null;
+            /** @description ADR-153 điểm 1 (QR-02): mỗi đơn chưa huỷ của phiên là một lượt, theo created_at rồi id đơn tăng dần. Tổng total_vnd các lượt khác awaiting_counter bằng lines_total_vnd. Rỗng là []. */
+            rounds: components["schemas"]["TableProgressRound"][];
+        };
+        TableProgressRound: {
+            /**
+             * Format: int32
+             * @description Số thứ tự 1, 2, 3… trong rounds; không phải id đơn.
+             */
+            round_no: number;
+            created_at: components["schemas"]["Instant"];
+            /**
+             * @description awaiting_counter là chưa duyệt; in_kitchen là đã duyệt và còn ít nhất một việc trạm pending; kitchen_done là đã duyệt và không còn việc pending (việc cancelled, discarded không tính).
+             * @enum {string}
+             */
+            status: "awaiting_counter" | "in_kitchen" | "kitchen_done";
+            /** @description Dòng gốc của đơn, cùng hình PriceLine với lines và pending_lines; combo có portions. */
+            lines: components["schemas"]["PriceLine"][];
+            total_vnd: components["schemas"]["MoneyVnd"];
         };
         ServiceBoard: {
             sale_date: components["schemas"]["SaleDate"];
@@ -12151,6 +12169,7 @@ export const summaryPeriodCodeValues: ReadonlyArray<FlattenedDeepRequired<compon
 export const channelRevenueGroup_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChannelRevenue"]["group_code"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
 export const periodProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PeriodProposal"]["rule_code"]> = ["R1", "R2", "R3", "R4", "R5", "R6"];
 export const periodProposalParamsGroup_codesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PeriodProposal"]["params"]["group_codes"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
+export const tableProgressRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableProgressRound"]["status"]> = ["awaiting_counter", "in_kitchen", "kitchen_done"];
 export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceBoardSession"]["service_group"]> = ["serving", "waiting", "no_order"];
 export const overviewUnavailableReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewUnavailable"]["reason"]> = ["daily_minimum_missing", "workers_present_missing"];
 export const overviewPortionGroupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewPortion"]["group"]> = ["in_store", "online"];
