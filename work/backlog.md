@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-414 **Phần chủ quán chưa có triết lý thiết kế chung để các trang gọn, sạch, dễ nhìn như nhau** — L1 (bản đề xuất trong `thiet_ke/`, không đổi `fe/` hay owner), chủ repo yêu cầu 2026-12-09 (*"hãy đưa ra triết lý thiết kế cho toàn phần chủ quản. tôi muốn thiết kế gọn gàn và sạch sẽ dễ nhìn. yêu cầu codex làm bạn kiểm tra … dùng tong-quan.html để làm ví dụ"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-414/phieu.md` · [chi tiết](#t-414)
 - [x] T-413 **Chưa có bản xem các component dùng chung trên điện thoại để chủ repo sửa và chọn** — L1 (bản thiết kế đề xuất trong `thiet_ke/`, không đổi `fe/`), chủ repo yêu cầu 2026-12-09 (*"hãy làm thêm các shared component sử dụng ui ux design … yêu cầu codex làm bạn kiểm tra . ưu tiên làm cho phần mobile trước"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-413/phieu.md` · [chi tiết](#t-413)
 - [x] T-412 **Vùng *Cần chú ý* trên Tổng quan chỉ nhảy trong trang, chưa dẫn tới trang xử lý** — L1 (FE chỉ bày, không đổi hợp đồng), chủ repo yêu cầu 2026-12-09 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*, điểm 1 §3 của `docs/product/4-fe/thiet_ke/chu_quan/danh-gia-cac-trang.md`); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-412/phieu.md` · [chi tiết](#t-412)
 - [x] T-411 **Chủ repo chưa thấy trang chủ quán trên điện thoại đang dùng lề, cỡ chữ, chiều cao bao nhiêu để sửa** — L1 (bản xem trong `thiet_ke/`, không đổi `fe/`), chủ repo yêu cầu 2026-12-08; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-411/phieu.md` · [chi tiết](#t-411)
@@ -744,6 +745,44 @@ lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js`
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-411"></a>
+### T-414 — Triết lý thiết kế cho phần chủ quán, lấy Tổng quan làm ví dụ
+
+Chủ repo 2026-12-09: *"hãy đưa ra triết lý thiết kế cho toàn phần chủ quản. tôi muốn thiết kế gọn gàn và sạch sẽ dễ nhìn.
+yêu cầu codex làm bạn kiểm tra hãy dung docs/product/4-fe/thiet_ke/chu_quan/tong_quan/tong-quan.html để làm ví dụ"*.
+Claude đọc (2026-12-09) như sau:
+- Sản phẩm là một file HTML đề xuất `docs/product/4-fe/thiet_ke/chu_quan/triet-ly-thiet-ke.html`. Nó gồm một số nguyên tắc
+  ngắn; mỗi nguyên tắc có phép kiểm đo được và hình đúng/sai, rồi áp vào bản mẫu Tổng quan, điện thoại 390 trước.
+- Bản này là đề xuất, không phải owner. Chủ repo duyệt nguyên tắc nào thì Claude ghi nguyên tắc đó thành luật ở
+  `docs/product/4-fe/01-khung-fe.md` §6, ở task sau.
+- Ví dụ chỉ đổi cách bày, không thêm hay bớt khối hoặc số nghiệp vụ. Muốn bỏ thông tin thì đó là câu hỏi cho chủ repo, không
+  tự quyết.
+- Số đo hiện tại lấy từ T-411 (`docs/product/4-fe/thiet_ke/styke/dien-thoai-chu-quan.html`), đối chiếu lại với code.
+
+Acceptance:
+1. HTML tự đứng, token từ `fe/src/app/globals.css`, có công tắc sáng/tối. Ở 390 px không cuộn ngang. Đầu trang ghi ngày,
+   T-414 và câu "đề xuất, không phải owner".
+2. Có 5–8 nguyên tắc. Mỗi nguyên tắc gồm:
+   - một câu luật;
+   - lý do gắn với người dùng là chủ quán bận, xem trên điện thoại;
+   - phép kiểm đo được (số, ví dụ số cỡ chữ, bậc lề, số màu);
+   - một cặp hình *nên / không nên* lấy từ chính `tong-quan.html`.
+3. Có hệ thống gọn: thang chữ, thang lề, cách dùng màu, một kiểu thẻ, chiều cao điều khiển. Mỗi giá trị ghi so với số đang
+   có (nguồn `file:dòng` hoặc T-411), không đặt luật trái ADR-100/ADR-102.
+4. Mục ví dụ đặt cạnh nhau Tổng quan *hiện tại* (theo `tong-quan.html`) và Tổng quan *theo triết lý*, ở 390 trước, rồi một
+   khung rộng. Có danh sách từng chỗ đổi, mỗi chỗ trỏ về nguyên tắc nào. Cùng khối và cùng dữ liệu minh hoạ, không thêm hay bớt
+   thông tin nghiệp vụ.
+5. Có checklist ngắn để áp cho 11 trang chủ quán còn lại (tên trang theo `danh-gia-cac-trang.md` §1), không vẽ lại các trang
+   ấy.
+6. Chỉ một file mới. `fe/`, owner và `tong-quan.html` không đổi. `./scripts/gate.sh` xanh.
+
+**Bàn giao 2026-12-09**: Codex làm hai vòng, Claude duyệt (phiếu, báo cáo, ảnh ở `../lean_wt/_claude_logs/T-414/`).
+Vòng 2 sửa ba điểm Claude tìm thấy khi xem ảnh. Một là hình "không nên" vẽ sai màu mẫu. Hai là bản đề xuất làm mất tín hiệu
+cảnh báo; nay giữ Badge *Cần chú ý*. Ba là ví dụ thêm phần đầu *Tổng kết theo kỳ*. Claude chụp lại ở 390 và 1440:
+`scrollWidth` 390 = 390, không lỗi JS, không request ngoài. Bảy nguyên tắc: `#viec-truoc-so`, `#chu-nam-bac`, `#le-nam-bac`,
+`#mau-co-nghia`, `#mot-kieu-the`, `#cham-du`, `#giu-du-dong`. Còn mở, chờ chủ repo chọn (mục câu hỏi cuối file): chốt năm
+bậc chữ và lề, vùng chạm 44 px, lề 48 px cộng dồn từ `sm`. Thêm một câu: cập nhật bản mẫu `tong-quan.html` theo code hay giữ
+làm hướng riêng.
+
 ### T-413 — Bản xem component dùng chung trên điện thoại
 
 Chủ repo 2026-12-09, đang mở `docs/product/4-fe/thiet_ke/styke/skill-fe-nhat-quan.html`: *"hãy làm thêm các shared component
