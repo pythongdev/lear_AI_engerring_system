@@ -98,6 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-413 **Chưa có bản xem các component dùng chung trên điện thoại để chủ repo sửa và chọn** — L1 (bản thiết kế đề xuất trong `thiet_ke/`, không đổi `fe/`), chủ repo yêu cầu 2026-12-09 (*"hãy làm thêm các shared component sử dụng ui ux design … yêu cầu codex làm bạn kiểm tra . ưu tiên làm cho phần mobile trước"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-413/phieu.md` · [chi tiết](#t-413)
 - [x] T-412 **Vùng *Cần chú ý* trên Tổng quan chỉ nhảy trong trang, chưa dẫn tới trang xử lý** — L1 (FE chỉ bày, không đổi hợp đồng), chủ repo yêu cầu 2026-12-09 (*"tiếp tục yêu cầu codex làm bạn kiểm tra"*, điểm 1 §3 của `docs/product/4-fe/thiet_ke/chu_quan/danh-gia-cac-trang.md`); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-412/phieu.md` · [chi tiết](#t-412)
 - [x] T-411 **Chủ repo chưa thấy trang chủ quán trên điện thoại đang dùng lề, cỡ chữ, chiều cao bao nhiêu để sửa** — L1 (bản xem trong `thiet_ke/`, không đổi `fe/`), chủ repo yêu cầu 2026-12-08; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-411/phieu.md` · [chi tiết](#t-411)
 - [x] NV-14 **Hồ sơ nhân viên còn bốn chỗ lệch nhỏ thấy lúc nghiệm thu: bộ chọn kỳ đánh giá không hiện kỳ đang chọn, hai nút *Đọc lại* liền nhau ở Tiền công, *1 năm 0 tháng*, nhóm tài khoản cùng cấp tiêu đề với *Tài khoản*** — L1 (FE, chỉ bày), Claude mở 2026-12-07 từ NV-13; Codex làm trong `../lean_wt/NV-14` (nền `2b0bff2` + mọi thay đổi chưa commit), Claude duyệt; phiếu `../lean_wt/_claude_logs/NV-14/phieu.md` · [mô tả](backlog_NV.md#nv-14); Codex hết hạn mức ngay khi nhận phiếu (chưa sửa dòng nào, mở lại 17:10), chủ repo chọn *"Lần này Claude tự sửa"* 2026-12-07; **xong 2026-12-07**: nút kỳ đang chọn tô `default`, một nút *Đọc lại tiền công*, *N năm* khi tròn năm, nhóm tài khoản h3 và tên tài khoản h4; `vitest src/app/chu-quan` 615/615 xanh
@@ -743,6 +744,47 @@ lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js`
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-411"></a>
+### T-413 — Bản xem component dùng chung trên điện thoại
+
+Chủ repo 2026-12-09, đang mở `docs/product/4-fe/thiet_ke/styke/skill-fe-nhat-quan.html`: *"hãy làm thêm các shared component
+sử dụng ui ux design bạn có thể làm thêm file html hoặc thêm vào file html trên đều dược . yêu cầu codex làm bạn kiểm tra .
+ưu tiền làm cho phần mobile trước"*. Claude đọc (2026-12-09): một **file HTML mới**
+`docs/product/4-fe/thiet_ke/styke/component-dung-chung.html` (file skill đã 85 KB, giữ nó chỉ cho skill), bày các component
+dùng chung ở bề rộng điện thoại 390 trước, mỗi cái có tên thật trong code, đường dẫn, tầng (`docs/product/4-fe/01-khung-fe.md`
+§4), số đo và token để chủ repo sửa trên đó. Hai phần tách rõ: **Đang có** (đo code, `file:dòng`, như T-411) và **Đề xuất**
+(component dùng chung mới cho điện thoại, ghép từ primitive shadcn theo ADR-100, mỗi cái nêu vấn đề đo được và ≥ 2 màn sẽ
+dùng theo ADR-102 điểm 8). Bản xem là đề xuất, không phải owner; chủ repo chọn cái nào thì Claude ghi vào §4 rồi mới làm code
+ở task sau. Không đặt chữ nghiệp vụ mới: chữ trong mẫu lấy từ code hoặc ghi *(minh hoạ)*.
+
+Acceptance:
+1. HTML tự đứng (CSS/JS trong file, không tải mạng), dùng token của `fe/src/app/globals.css`, có công tắc sáng/tối và công tắc
+   nhãn đo như `skill-fe-nhat-quan.html`; ở 390 px không cuộn ngang.
+2. Phần **Đang có** bày ở khung 390 ít nhất: `Button` (mọi variant và size), `Input` + `Label` + `Field` có lỗi, `Checkbox`,
+   `Card`, `Badge`, `Alert`, `Separator`, `Dialog`, `Table` cuộn ngang, `ChuyenGiaoDien`, `ThanhTabKhach`, thanh đầu
+   `KhungTheoVai`, `ThanhDieuHuong`, nút nổi `OChatKhach`, `NutTim`, `DongMonDaGhi`; mỗi cái ghi tên, tầng, đường dẫn, lề,
+   cỡ chữ/dòng, chiều cao, bo góc, token màu, và nguồn `file:dòng` đã đối chiếu.
+3. Mỗi component đang có bày các trạng thái mà code có (mặc định, focus-visible, disabled, đang gửi, lỗi) — trạng thái code
+   không có thì ghi *không có trong code*, không vẽ như thật.
+4. Phần **Đề xuất** có 4–6 component dùng chung mới cho điện thoại, mỗi cái: tên đề xuất, vấn đề đo được ở code hiện tại
+   (`file:dòng`), các màn sẽ dùng (≥ 2), primitive shadcn ghép thành, số đo, yêu cầu accessibility (vai, nhãn, focus, vùng chạm),
+   và các trạng thái tải · rỗng · lỗi · mất kết nối theo `docs/product/4-fe/01-khung-fe.md` §6. Mỗi khối mang nhãn *Đề xuất*.
+5. Mỗi component có `id` cố định và mục lục, để chủ repo nói "sửa #…"; đầu trang ghi ngày, T-413, và câu "bản xem, không phải
+   owner".
+6. Chỉ một file mới trong repo; `fe/` và owner không đổi. `./scripts/gate.sh` xanh.
+7. (Chủ repo thêm 2026-12-09 sau khi xem bản đầu: *"cho thêm màu sắc , padding giữa viền màn hình điện thoại và component
+   đầu tiên"*.) Mỗi khung 390 có vỏ trang với lề thật của khung chứa nó (khách, chủ quán, quầy/trạm; mục `#le-man-hinh`),
+   kèm px và `file:dòng`. Lớp đo tô màu padding, lề và gap, có chú giải. Mỗi component có ô màu cho từng token nó dùng, giá
+   trị sáng/tối lấy từ `globals.css`. Mục `#bang-mau` liệt kê mọi token và các mã màu viết thẳng trong code; mã viết thẳng
+   mang nhãn lệch ADR-102 điểm 5. Màu đề xuất chỉ nằm ở phần Đề xuất.
+
+**Bàn giao 2026-12-09**: Codex làm hai vòng, Claude duyệt (phiếu, báo cáo, ảnh ở `../lean_wt/_claude_logs/T-413/`).
+Vòng 2 thêm Acceptance 7 theo lời chủ repo. Claude tự chụp Playwright ở 390 và 1440 vì sandbox Codex không mở được
+Chromium. Kết quả: `scrollWidth` 390 = 390, không lỗi JS, không request ngoài, hai công tắc chạy, 23 liên kết mục lục đủ
+đích. Claude đối chiếu với code: `button.tsx:23-27`, `hop-thoai-sua-co-ly-do.tsx:91-92`, `combo.tsx:169-175`,
+`khung-trang.ts:6-10`, `tong-quan.tsx:64-65`, `thanh-tab-khach.tsx:29`, `globals.css:31,58`, đều khớp. Còn mở, chờ chủ repo
+chọn: bốn đề xuất (`#thanh-hanh-dong-day`, `#dong-danh-sach-di-dong`, `#khoi-trang-thai-doc`, `#bo-chon-loc-cham`), mốc
+chạm 44 px, và màu cam viết thẳng ở `ThanhTabKhach`/`OChatKhach` lệch ADR-102 điểm 5.
+
 ### T-412 — Cần chú ý dẫn thẳng tới trang xử lý
 
 Chủ repo 2026-12-09: *"tiếp tục yêu cầu codex làm bạn kiểm tra"* về năm điểm §3 của bản rà trang chủ quán; điểm 1 là
