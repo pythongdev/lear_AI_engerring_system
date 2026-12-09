@@ -29,7 +29,8 @@
         - Dải "Yêu thích của bạn" trên Combo: món khách đã lưu, bấm + là thêm đúng lựa chọn đã lưu;
           chưa đăng nhập thì mời đăng nhập. Nguồn thật: trang Yêu thích (work/backlog_done/backlog_YT.md).
         - Ngăn "Giới thiệu quán": giờ mở 06:00–11:00 và hotline lấy ở master_plan/shop-facts.md §1;
-          tên/mật khẩu wifi và Zalo chủ repo nói 2026-12-09 (ghi vào shop-facts §1 cùng lượt).
+          tên/mật khẩu wifi, Zalo và giờ nhận ship (trước 7h, sau 9h) chủ repo nói 2026-12-09 (shop-facts §1);
+          web có chặn đơn giao 7h–9h không còn chờ U-131 — ở đây chỉ hiện như thông tin.
         - Thẻ "Bàn 3 đã gọi" + ngăn hai tab Theo lượt · Tổng món: mỗi lượt gọi kèm giờ, trạng thái, tiền;
           Tổng món gộp mọi lượt theo món và theo số bánh. Trang thật đọc từ GET /qr-codes/{code}/progress
           (màn /ban/[ma]/theo-doi, ADR-148); ở đây là số minh hoạ.
@@ -310,7 +311,7 @@ legend{font-weight:700;margin-bottom:var(--s2)}
       <div class="info-row">
         <button class="info-chip open-now" data-about><span class="dot" aria-hidden="true"></span>Đang mở · 6:00–11:00</button>
         <button class="info-chip" data-about><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></svg>Wifi</button>
-        <button class="info-chip" data-about><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Gọi ship</button>
+        <button class="info-chip" data-about><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Ship trước 7h · sau 9h</button>
         <button class="info-chip" data-about><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>Giới thiệu quán</button>
       </div>
       <ol class="steps" aria-label="Các bước gọi món">
@@ -417,7 +418,7 @@ legend{font-weight:700;margin-bottom:var(--s2)}
         <div class="tx"><small>Wifi</small><b>banhcuonbathanh5g</b><br><small>Mật khẩu</small><b class="num" id="wifi-pw">0282688666</b></div>
         <button class="mini" data-copy="0282688666" aria-label="Chép mật khẩu wifi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>Chép</button></div>
       <div class="kv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>
-        <div class="tx"><small>Gọi ship, đặt trước</small><b class="num">0382 688 666</b></div>
+        <div class="tx"><small>Gọi ship, đặt trước</small><b class="num">0382 688 666</b><br><small>Nhận ship <b>trước 7:00</b> và <b>sau 9:00</b></small></div>
         <a class="mini pri" href="tel:0382688666">Gọi</a></div>
       <div class="kv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
         <div class="tx"><small>Nhắn Zalo</small><b class="num">0382 688 666</b></div>

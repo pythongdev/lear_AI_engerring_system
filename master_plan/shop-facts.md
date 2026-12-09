@@ -26,6 +26,7 @@
 | Giờ bán | **06:00 – 11:00**, tất cả các ngày trừ **Tết âm lịch** — ngày nghỉ Tết chủ quán báo mỗi năm (2026-10-19, T-205) |
 | Wifi cho khách | Tên `banhcuonbathanh5g` · mật khẩu `0282688666` — hiện cho khách ở trang gọi món (2026-12-09, chủ repo) |
 | Gọi ship · Zalo | Gọi ship qua hotline `0382688666`; khách **có thể liên hệ qua Zalo** (2026-12-09, chủ repo). *Suy ra, chưa xác nhận:* Zalo dùng chính số hotline — chủ repo chỉ nói "có thể liên hệ qua zalo" |
+| Giờ nhận ship | **Trước 07:00 và sau 09:00** (2026-12-09, chủ repo: *"nhận ship trước 7h và sau 9h"*). *Suy ra, chưa xác nhận:* trong giờ bán 06:00–11:00 nghĩa là hai khung 06:00–07:00 và 09:00–11:00, khớp với lời *"đi ship lúc quán vắng"* ở §3. Web có chặn đơn `delivery` từ 07:00 đến 09:00 không: **U-131** |
 | Địa chỉ | **Số 14B6, ngõ 332 Hoàng Công Chất, Phú Diễn, Bắc Từ Liêm, Hà Nội** (2026-10-19, T-205) |
 | Múi giờ | `Asia/Ho_Chi_Minh` |
 | Số bàn | **15** |

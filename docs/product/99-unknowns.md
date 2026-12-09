@@ -183,6 +183,12 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   Gmail là thứ dùng để đăng nhập (ADR-131 điểm 1), nên đổi chúng kéo theo xác nhận lại, trùng với tài khoản khác và phiên đang mở.
   Ai trả lời: chủ quán (có cho đổi không, đổi cái nào), chủ repo (cách xác nhận). Chặn gì: cửa sửa tên · số · Gmail của khách;
   tạm thời nút *Cập nhật thông tin* chỉ sửa bộ thông tin giao, ba trường kia vẫn chỉ đọc.
+<a id="u-131"></a>
+- **U-131** — Quán chỉ **nhận ship trước 07:00 và sau 09:00** (`master_plan/shop-facts.md` §1, 2026-12-09). Từ 07:00 đến 09:00 thì
+  trang web làm gì với đơn giao tận nơi (`delivery`): **khoá nút đặt** kèm câu báo giờ nhận ship, **vẫn nhận** nhưng báo giao chậm,
+  hay **chỉ hiện thông tin** để khách tự biết? Đơn hotline giờ ấy có nhận không? (Mở 2026-12-09, Claude, bản thử /ban/3.)
+  Ai trả lời: chủ quán. Chặn gì: luật giờ của cửa `POST` đơn web `delivery` và câu báo trên `/dat-mon`; bản thử /ban/3 chỉ hiện
+  giờ nhận ship như thông tin.
 **Ngày 2026-12-03, T-393 mở U-129 và U-130 — đóng cùng ngày (T-394)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
 Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 
