@@ -32,7 +32,9 @@
           tên/mật khẩu wifi, Zalo và giờ nhận ship (trước 7h, sau 9h) chủ repo nói 2026-12-09 (shop-facts §1);
           web có chặn đơn giao 7h–9h không còn chờ U-131 — ở đây chỉ hiện như thông tin.
         - Thẻ "Bàn 3 đã gọi" + ngăn hai tab Theo lượt · Tổng món: mỗi lượt gọi kèm giờ, trạng thái, tiền;
-          Tổng món gộp mọi lượt theo món và theo số bánh. Trang thật đọc từ GET /qr-codes/{code}/progress
+          Tổng món gộp mọi lượt theo món và theo số bánh.
+        - Trong Xem lại có mục gập "Xem tổng số bánh, giò, trứng" (mặc định đóng): cộng gộp số bánh cuốn,
+          trứng, giò của cả giỏ và mỗi dòng quy ra bao nhiêu. Số bánh mỗi suất là minh hoạ; trang thật lấy từ backend. Trang thật đọc từ GET /qr-codes/{code}/progress
           (màn /ban/[ma]/theo-doi, ADR-148); ở đây là số minh hoạ.
     3. Hàng danh mục + ô tìm dính trên đầu khi cuộn; thanh giỏ dính trên thanh tab.
 -->
@@ -261,6 +263,19 @@ legend{font-weight:700;margin-bottom:var(--s2)}
 .bar b{display:block;font-size:20px}
 .bar small{font-size:12px;color:var(--muted-fg)}
 
+/* Quy ra số bánh trong Xem lại */
+.qr-banh{margin-top:var(--s3);border:1px solid var(--border);border-radius:var(--r);background:var(--bg)}
+.qr-banh summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:0 var(--s4);font-weight:600;cursor:pointer}
+.qr-banh summary::-webkit-details-marker{display:none}
+.qr-banh summary svg{transition:transform var(--t-fast)}
+.qr-banh[open] summary svg{transform:rotate(180deg)}
+.qr-banh > div{padding:0 var(--s4) var(--s3)}
+.qr-banh .bars{grid-template-columns:repeat(3,1fr)}
+.qr-src{list-style:none;margin:var(--s2) 0 0;padding:0;font-size:13px}
+.qr-src li{padding:6px 0;border-top:1px dashed var(--border)}
+.qr-src li span{display:block;font-weight:600}
+.qr-src small{display:block;color:var(--muted-fg)}
+
 /* Báo trạng thái */
 .banner{display:flex;gap:10px;align-items:flex-start;margin:var(--s3) var(--s4) 0;padding:var(--s3);border-radius:12px;font-size:14px}
 .banner.warn{background:var(--warn-bg);color:var(--warn)}
@@ -451,6 +466,9 @@ legend{font-weight:700;margin-bottom:var(--s2)}
       <div id="soup-remind"></div>
       <div id="rv-lines"></div>
       <div class="total"><span>Tổng</span><b class="num" id="rv-total"></b></div>
+      <details class="qr-banh" id="rv-banh"><summary><div class="cn">Quy ra số bánh · ẩn, khách bấm mới mở</div>
+        <span>Xem tổng số bánh, giò, trứng</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div id="rv-banh-body"></div></details>
       <p class="hint">Tổng do quán tính. Bấm Gửi bếp thì bếp nhận lượt gọi này; Đóng thì giỏ vẫn giữ.</p>
     </div>
     <div class="sheet-foot"><button class="cta ghost" data-close>Chọn thêm</button><button class="cta block" id="send">Gửi bếp</button></div>
@@ -655,6 +673,16 @@ function renderReview(){
       <button class="trash" data-del="${i}" aria-label="Bỏ ${m.ten} khỏi giỏ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></div>`}).join('')
     + (soupCount()?`<div class="rv-line"><div><h3>Canh bánh cuốn</h3><p>${MENU.canh.filter(k=>soup[k.id]).map(k=>soup[k.id]+' '+k.ten.toLowerCase()).join(' · ')}</p></div><b class="num">0đ</b></div>`:'');
   $('#rv-total').textContent = vnd(total());
+  const b={bc:0,tc:0,tt:0,tv:0,gio:0};
+  cart.forEach(l=>Object.entries(BANH[l.id]).forEach(([k,v])=>b[k]+=v*l.qty));
+  const trung=b.tc+b.tt+b.tv, nguon=cart.map(l=>{const m=ALL.find(x=>x.id===l.id);const p=Object.entries(BANH[l.id]).map(([k,v])=>v*l.qty+' '+{bc:'bánh cuốn',tc:'trứng chín',tt:'trứng tái',tv:'trứng vàng',gio:'giò'}[k]).join(' + ');return `<li><span>${l.qty} × ${m.ten}</span><small>${p}</small></li>`}).join('');
+  $('#rv-banh-body').innerHTML = `<div class="bars num" style="margin-bottom:var(--s2)">
+      <div class="bar"><b>${b.bc}</b><small>Bánh cuốn</small></div>
+      <div class="bar"><b>${trung}</b><small>Trứng</small></div>
+      <div class="bar"><b>${b.gio}</b><small>Giò</small></div></div>
+    ${trung?`<p class="hint">Trứng: ${[b.tc&&b.tc+' chín',b.tt&&b.tt+' tái',b.tv&&b.tv+' vàng'].filter(Boolean).join(' · ')}</p>`:''}
+    ${soupCount()?`<p class="hint">Canh: ${soupCount()} bát</p>`:''}
+    <ul class="qr-src">${nguon}</ul>`;
   $('#soup-remind').innerHTML = soupCount()?'':`<div class="banner warn" style="margin:0 0 var(--s3)"><div><p><b>Chưa chọn canh.</b> Canh bánh cuốn miễn phí — bạn có muốn lấy không?</p>
     <button class="cta ghost" data-goto-soup>Chọn canh</button></div></div>`;
   const s=$('#send');
