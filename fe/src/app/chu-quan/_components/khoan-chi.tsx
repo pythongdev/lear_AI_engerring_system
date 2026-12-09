@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { useRouter, useSearchParams } from "next/navigation";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -541,7 +542,10 @@ export function TrangKhoanChi() {
     <header className="kc-row kc-header"><div><p className="kc-eyebrow">HÀNG &amp; TIỀN</p><h1 ref={heading} tabIndex={-1}>Khoản chi</h1><p className="kc-muted">Theo dõi từng khoản, rõ từng nguồn tiền.</p></div><div className="kc-actions"><Button variant="outline" onClick={() => open({ kind: "them-loai" })}>＋ Thêm mục chi</Button><Button disabled={!categories.length} onClick={() => open({ kind: "tao" })}>Ghi khoản chi</Button></div></header>
     <section className="kc-period" aria-label="Tổng tiền theo khoảng ngày">
       <div className="kc-period-top"><h2>Tổng tiền theo khoảng ngày</h2><p className="kc-muted" aria-live="polite">{days > 0 && from && to ? `${ngay(from)} – ${ngay(to)} · ${days} ngày` : "Chọn khoảng ngày hợp lệ để xem tổng tiền."}</p></div>
-      <div className="kc-period-buttons" role="group" aria-label="Chọn nhanh khoảng ngày, tính cả ngày kết thúc">{[7, 10, 14, 30].map((n) => <Button key={n} variant="outline" disabled={!to || Number.isNaN(Date.parse(`${to}T00:00:00Z`))} aria-pressed={days === n} onClick={() => { if (!to) return; const d = new Date(`${to}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - n + 1); loc({ tu: d.toISOString().slice(0, 10), den: to }); }}>{n} ngày</Button>)}</div>
+      <BoChonLocCham nhan="Chọn nhanh khoảng ngày, tính cả ngày kết thúc" className="kc-period-buttons"
+        cacMuc={[7, 10, 14, 30].map((n) => ({ ma: String(n), ten: `${n} ngày`, disabled: !to || Number.isNaN(Date.parse(`${to}T00:00:00Z`)) }))}
+        dangChon={days > 0 ? String(days) : null} bienTheChon="outline"
+        chon={(ma) => { if (!to) return; const n = Number(ma); const d = new Date(`${to}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - n + 1); loc({ tu: d.toISOString().slice(0, 10), den: to }); }} />
     </section>
     <section className="kc-overview" aria-label="Tổng chi trong kỳ"><small>Tổng chi trong kỳ</small><strong>{query.data ? money(query.data.total_vnd) : "—"}</strong><small>{query.data ? `${query.data.expenses.length} khoản chi theo bộ lọc` : "Đang chờ dữ liệu"}</small></section>
     <section className="kc-categories" aria-label="Loại chi"><div className="kc-row"><div><h2>Mục chi &amp; sản phẩm</h2><p className="kc-muted">Chọn từng nguyên liệu hoặc sản phẩm khi ghi khoản chi.</p></div><Button variant="outline" disabled={loai.isFetching} onClick={() => void loai.refetch()}>Đọc lại loại chi</Button></div><TrangThai query={loai} ten="loại chi" daGhi={bao.startsWith("Đã ")} />

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useId } from "react";
 
 import { Button } from "@/components/ui/button";
+import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 
 import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-tong-ket-ky";
@@ -31,11 +32,10 @@ function ngayBan(ngay: string) { return ngay.split("-").reverse().join("/"); }
 
 export function BoChonKy({ period }: { period: SummaryPeriodCode }) {
   const router = useRouter();
-  return <div role="group" aria-label="Chọn kỳ tổng kết" className={`flex flex-wrap gap-2 ${leChu}`}>
-    {cacKy.map((muc) => <Button key={muc.period} type="button" className="min-h-11"
-      variant={period === muc.period ? "default" : "outline"} aria-pressed={period === muc.period}
-      onClick={() => router.replace(`/chu-quan?ky=${muc.ky}`)}>{muc.ten}</Button>)}
-  </div>;
+  return <BoChonLocCham nhan="Chọn kỳ tổng kết" className={`flex flex-wrap gap-2 ${leChu}`}
+    cacMuc={cacKy.map((muc) => ({ ma: muc.ky, ten: muc.ten }))}
+    dangChon={cacKy.find((muc) => muc.period === period)?.ky ?? null}
+    chon={(ky) => router.replace(`/chu-quan?ky=${ky}`)} />;
 }
 
 function NoiDungTongKetKy() {

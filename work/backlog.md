@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 
-- [ ] T-419 **Chưa có `BoChonLocCham` dùng chung: nhóm nút chọn kỳ, lọc cao 32 px, mỗi màn tự dựng** — L1, ADR-152 điểm 10; hai màn đầu `BoChonKy` trên `/chu-quan` và khoảng ngày `/chu-quan/khoan-chi`; làm sau T-418
 - [ ] T-420 **Chưa có `ThanhHanhDongDay` dùng chung cho nút của form dài trên điện thoại** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/menu-gia` và `/khach/tai-khoan`
 - [ ] T-421 **Bảng Combo và Khoản chi phải cuộn ngang ở 390 px; chưa có `DongDanhSachDiDong`** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/combo` và `/chu-quan/khoan-chi`
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
@@ -101,6 +100,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-419 **Chưa có `BoChonLocCham` dùng chung: nhóm nút chọn kỳ, lọc mỗi màn tự dựng, Khoản chi chỉ cao 36 px** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu `BoChonKy` trên `/chu-quan` và khoảng ngày `/chu-quan/khoan-chi`; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-419/phieu.md` · [chi tiết](#t-419)
 - [x] T-418 **Chưa có `KhoiTrangThaiDoc` dùng chung: tải lần đầu, lỗi + Đọc lại, rỗng mỗi màn tự ghép** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu `/chu-quan/menu-gia` và Tổng kết kỳ trên `/chu-quan`; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-418/phieu.md` · [chi tiết](#t-418)
 - [x] T-417 **Màu cam nhấn `#EA6A0C`/`#FF7A1A` viết thẳng ở nhiều file, chưa là token** — L1 (đổi lớp màu, hình không đổi), ADR-152 điểm 9, chủ repo đồng ý 2026-12-09; Codex làm, Claude duyệt · [chi tiết](#t-417)
 - [x] T-416 **Trang Tổng quan thật chưa theo triết lý nhìn gọn: chữ ngoài năm bậc, lề lẻ, nút dưới 44 px** — L1 (FE chỉ bày, không đổi dữ liệu), ADR-152, chủ repo đồng ý 2026-12-09 (*"tôi đông ý tiếp tục làm yêu cầu codex làm bạn kiểm tra"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-416/phieu.md` · [chi tiết](#t-416)
@@ -752,6 +752,41 @@ lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js`
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-411"></a>
+### T-419 — `BoChonLocCham` dùng chung
+
+ADR-152 điểm 10 và 6. Có hai nhóm nút chọn đang tự dựng:
+- `BoChonKy` (`fe/src/app/chu-quan/_components/tong-ket-ky.tsx`, khoảng dòng 32–38): đã có `role="group"`, `aria-pressed`,
+  `min-h-11`; nút đang chọn dùng `variant="default"`.
+- Khoảng ngày của Khoản chi (`fe/src/app/chu-quan/_components/khoan-chi.tsx` dòng 544): nút đang chọn vẫn là `outline`,
+  `khoan-chi.css` tô theo `aria-pressed` và ép `min-height:36px`.
+
+Gom về `fe/src/components/shared/bo-chon-loc-cham.tsx`. Màn truyền nhãn nhóm, các mục và biến thể của nút đang chọn.
+
+Acceptance:
+1. Có `BoChonLocCham`, kèm test riêng:
+   - `role="group"` có nhãn;
+   - mỗi nút có `aria-pressed` đúng;
+   - mỗi nút có `min-h-11`;
+   - bấm một nút gọi hàm chọn đúng một lần với đúng mã;
+   - nút `disabled` không gọi.
+2. `BoChonKy` và khoảng ngày Khoản chi dùng nó. Chữ, thứ tự, URL hay hàm được gọi, và test hiện có của hai màn không đổi.
+3. Khoản chi: nút chọn khoảng ngày cao ≥ 44 px. Chỉ sửa đúng luật `.kc-period-buttons button` trong `khoan-chi.css`; màu và
+   kiểu nút giữ như cũ.
+4. Thêm dòng `BoChonLocCham` (tầng 2) ở §4 của `docs/product/4-fe/01-khung-fe.md`. `./scripts/gate.sh` xanh. Claude chụp hai màn
+   ở 390.
+
+**Bàn giao 2026-12-09**: Codex làm (phiếu, báo cáo, ảnh ở `../lean_wt/_claude_logs/T-419/`), Claude duyệt.
+
+Thay đổi:
+- `BoChonLocCham` có `role="group"`, `aria-pressed`, `min-h-11`, và `bienTheChon` để Khoản chi giữ kiểu `outline`.
+- Logic tính ngày của Khoản chi được chép nguyên; `aria-pressed` cho kết quả tương đương bản cũ.
+- `khoan-chi.css` chỉ đổi `min-height` 36 → 44.
+
+Bằng chứng:
+- Test component viết trước, đỏ rồi xanh. 14 file test, 207/207 ca.
+- Claude chạy `./scripts/gate.sh` xanh.
+- Claude đo trên `make dev` ở 390: bảy nút cao 44 px, chữ không bị cắt, `scrollWidth` = 390.
+
 ### T-418 — `KhoiTrangThaiDoc` dùng chung
 
 ADR-152 điểm 10. Hiện `fe/src/app/chu-quan/_components/menu-gia.tsx` (khoảng dòng 44–50) và `tong-ket-ky.tsx` (khoảng dòng
