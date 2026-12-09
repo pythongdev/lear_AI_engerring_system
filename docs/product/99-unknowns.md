@@ -183,12 +183,8 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   Gmail là thứ dùng để đăng nhập (ADR-131 điểm 1), nên đổi chúng kéo theo xác nhận lại, trùng với tài khoản khác và phiên đang mở.
   Ai trả lời: chủ quán (có cho đổi không, đổi cái nào), chủ repo (cách xác nhận). Chặn gì: cửa sửa tên · số · Gmail của khách;
   tạm thời nút *Cập nhật thông tin* chỉ sửa bộ thông tin giao, ba trường kia vẫn chỉ đọc.
-<a id="u-131"></a>
-- **U-131** — Quán chỉ **nhận ship trước 07:00 và sau 09:00** (`master_plan/shop-facts.md` §1, 2026-12-09). Từ 07:00 đến 09:00 thì
-  trang web làm gì với đơn giao tận nơi (`delivery`): **khoá nút đặt** kèm câu báo giờ nhận ship, **vẫn nhận** nhưng báo giao chậm,
-  hay **chỉ hiện thông tin** để khách tự biết? Đơn hotline giờ ấy có nhận không? (Mở 2026-12-09, Claude, bản thử /ban/3.)
-  Ai trả lời: chủ quán. Chặn gì: luật giờ của cửa `POST` đơn web `delivery` và câu báo trên `/dat-mon`; bản thử /ban/3 chỉ hiện
-  giờ nhận ship như thông tin.
+**Ngày 2026-12-09, bản thử /ban/3 mở U-131 — đóng cùng ngày (QR-01)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
+Lời đã vào `master_plan/shop-facts.md` §1 dòng *Giờ nhận ship*. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-03, T-393 mở U-129 và U-130 — đóng cùng ngày (T-394)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
 Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 
@@ -225,6 +221,12 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo chọn 2026-12-09 (QR-01), trong câu hỏi có sẵn phương án** — lời ở `master_plan/shop-facts.md` §1 dòng *Giờ
+nhận ship*. Câu ghi *ai trả lời: chủ quán* nhưng lời là của chủ repo; chưa có xác nhận lời đến từ chủ quán.
+<a id="u-131"></a>**U-131** — đơn giao tận nơi (`delivery`) đặt trên web từ 07:00 đến 09:00: *"Vẫn nhận, báo giao sau 9h"* —
+web không khoá nút đặt, báo khách đơn sẽ được giao sau 09:00. Phần *đơn hotline giờ ấy* không được hỏi trong lượt này, vẫn để
+ngỏ. Làm ở T-428.
 
 **Chủ repo chọn 2026-12-03 (T-394), trong câu hỏi có sẵn phương án** — lời đầy đủ ở `master_plan/shop-facts.md` §8.7
 *Lượt 2026-12-03*. Hai câu ghi *ai trả lời: chủ quán* nhưng lời là của chủ repo; chưa có xác nhận lời đến từ chủ quán.

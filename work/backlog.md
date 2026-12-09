@@ -105,7 +105,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] YEUTHICH-08 **Màn dựng bộ món chưa có thanh tiến trình và phiếu bếp gập ở đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-08)
 - [ ] YEUTHICH-09 **Canh bánh cuốn chưa đếm được bát theo từng mức rau, dòng 0đ chưa hiện Miễn phí** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-09)
 - [ ] YEUTHICH-10 **Trang Món yêu thích sau khi sửa chưa được nghiệm thu trên app chạy** — L1, Claude, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-10)
-- [ ] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-01)
+- [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
+- [ ] T-428 **Đơn giao đặt trên web từ 07:00 đến 09:00 chưa báo khách là giao sau 9h** — L2 (câu báo theo giờ server, có thể chạm hợp đồng), chủ repo chọn *"Vẫn nhận, báo giao sau 9h"* 2026-12-09 (đóng U-131); Claude thiết kế nguồn giờ, Codex làm · [chi tiết](#t-428)
 - [ ] QR-02 **Cửa theo dõi bàn chưa trả danh sách lượt (giờ, trạng thái, tiền mỗi lượt)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-02)
 - [ ] QR-03 **Chưa có cửa công khai báo quán *đang nhận đơn* cho huy hiệu Đang mở** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-03)
 - [ ] QR-04 **Đầu trang QR chưa có dải ba bước, ô tìm và danh mục chưa dính** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-04)
@@ -738,6 +739,17 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-428"></a>
+### T-428 — Báo giao sau 9h cho đơn giao đặt từ 07:00 đến 09:00
+
+**Lời chủ repo 2026-12-09:** chọn *"Vẫn nhận, báo giao sau 9h"* cho câu U-131 (shop-facts §1 dòng *Giờ nhận ship*): quán chỉ
+nhận ship trước 07:00 và sau 09:00; đơn giao đặt trên web trong khung ấy vẫn nhận, khách được báo đơn giao sau 09:00.
+**Cách đọc, chưa phải lời:** câu báo hiện ở `/dat-mon` khi khách chọn giao tận nơi, và sau khi gửi thành công; *trong khung
+07:00–09:00* phải xét theo đồng hồ **server** (01-khung-fe §2) — nguồn có thể là một trường thêm vào `GET /order-intake/status`
+của ADR-153 điểm 2 (cần một dòng *Sửa đổi* của ADR-153) hoặc lời báo trong phản hồi gửi đơn. Đơn hotline giờ ấy chưa có lời.
+**Acceptance (dự kiến, Claude chốt khi nhận):** thiết kế nguồn giờ ghi vào ADR; test ba mốc 06:59 · 07:30 · 09:00 theo giờ
+server; câu báo không chặn nút đặt; gate xanh.
 
 <a id="t-427"></a>
 ### T-427 — Mở lane QR: chuyển bản thiết kế trang gọi món QR thành code

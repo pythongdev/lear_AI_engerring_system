@@ -9358,3 +9358,63 @@ mức 4.5:1 cho chữ thường; trên `#C2410C` khoảng 5.2:1. Một token cho
 giữ `--brand` và thêm token nút đậm — hai token phải nhớ chọn đúng). Nút mở trợ lý chat (`o-chat-khach.tsx`) đang viết
 thẳng `#EA6A0C` chuyển sang token cùng lượt. **Chưa quyết** (suy ra của Claude, không phải lời chủ repo): mã tối
 `#FF7A1A` với chữ trắng chỉ khoảng 2.6:1; lời chọn này chỉ nói về chế độ sáng.
+
+## ADR-153 — Trang gọi món QR: cửa theo dõi bàn trả thêm danh sách lượt, huy hiệu *Đang mở* đọc từ chính phép xét nhận đơn của server, thông tin quán tĩnh là hằng số FE một chỗ
+
+**Status:** **Đã chốt** (2026-12-09, Claude Code viết ở `QR-01`, mức **L3**; chủ repo duyệt cùng ngày khi chọn *"Thêm cửa
+backend"* cho huy hiệu *Đang mở* và *"Đủ như thiết kế"* cho ngăn *Theo lượt* trong câu hỏi có sẵn phương án).
+
+**Context:** Bản thiết kế `docs/product/4-fe/thiet_ke/styke/ban-qr-ui-ux-pro-max.html` (chủ repo *chốt ý tưởng* 2026-12-09,
+lane `work/backlog-qr.md`) có ba khối mà dữ liệu hiện nay không nuôi được: ngăn *Theo lượt* (mỗi lượt gọi một giờ, một nhãn
+*Bếp đã làm xong · Bếp đang làm · Chờ quầy duyệt*, các dòng và tiền của lượt), huy hiệu *Đang mở*, và ngăn *Giới thiệu quán*
+(giờ, wifi, gọi ship, Zalo, giờ nhận ship). `GET /qr-codes/{code}/progress` (ADR-148) trả `lines` và `pending_lines`
+**phẳng**, không mốc, không trạng thái mỗi lượt. Không có cửa công khai nào nói quán đang nhận đơn; FE chỉ biết khi bị từ
+chối `order_intake_paused` · `outside_selling_hours` · `shop_not_seeing_orders` lúc gửi. `01-khung-fe.md` §2 cấm suy ngày bán
+hay giờ bán từ đồng hồ máy khách.
+
+**Decision:**
+
+1. **Một lượt = một đơn của phiên chưa huỷ.** `TableProgressSession` thêm trường bắt buộc `rounds` (mảng, rỗng là `[]`), theo
+   `created_at` rồi id đơn **tăng dần** — FE tự đảo để lượt mới nhất lên trên. Mỗi phần tử:
+   - `round_no` — số thứ tự 1, 2, 3… trong mảng này (không phải id đơn; không lộ id);
+   - `created_at` — mốc tạo đơn (`Instant`), FE hiện giờ Việt Nam;
+   - `status` — enum `awaiting_counter` (chưa duyệt) · `in_kitchen` (đã duyệt, còn ít nhất một việc trạm `pending`) ·
+     `kitchen_done` (đã duyệt, không còn việc `pending`; việc `cancelled` · `discarded` không tính);
+   - `lines` — `PriceLine[]` của đơn, cùng hình và cùng nguồn với `lines` / `pending_lines` hiện nay;
+   - `total_vnd` — tổng `line_total_vnd` các dòng của lượt.
+   Đơn huỷ **không** hiện (giống `lines` hiện nay). Hai trường phẳng `lines` · `pending_lines` **giữ nguyên** để
+   `/ban/[ma]/theo-doi` không đổi; phép kiểm: tổng `total_vnd` các lượt khác `awaiting_counter` = `lines_total_vnd`, và nối
+   `lines` của các lượt `awaiting_counter` = `pending_lines`. Không thêm người, bàn khác hay lịch sử đem ra — luật điểm 5 của
+   ADR-148 giữ nguyên. Thêm trường là đổi **cộng thêm** ⇒ hợp đồng tăng bậc phụ (0.92.0 → 0.93.0).
+2. **Huy hiệu *Đang mở* đọc từ server, không từ đồng hồ máy.** Một cửa đọc công khai mới `GET /order-intake/status`
+   (không cần phiên, không ghi) trả `{accepting_orders: boolean, reason: null | "order_intake_paused" |
+   "outside_selling_hours" | "shop_not_seeing_orders", read_at}`. Nó gọi **chính** hàm `xetNhanDon` của gói `don` với kênh
+   `qr_table` trong một giao dịch chỉ đọc, rồi đổi lỗi trả về thành `reason` — một phép xét cho cả đường gửi lẫn đường đọc,
+   nên huy hiệu không thể nói *mở* trong khi gửi bị từ chối (cùng mốc thì cùng kết quả). Thứ tự ưu tiên vì thế là thứ tự
+   của `xetNhanDon`: tạm dừng thắng giờ bán (shop-facts §6.8), rồi ngoài giờ, rồi quán mù. Lý do là mã đã có trong
+   `ErrorCode`, không thêm tên mới. FE đọc lại theo nhịp kéo đang có của trang (không thêm SSE cho khách).
+3. **Thông tin quán tĩnh là hằng số FE, đúng một chỗ:** giờ bán, hotline, wifi (tên, mật khẩu), Zalo, giờ nhận ship, địa
+   chỉ nằm cạnh `SHOP_ADDRESS` · `SHOP_OPENING_HOURS` trong `fe/src/lib/seo.ts`, chép từ `master_plan/shop-facts.md` §1 kèm
+   ghi chú trỏ về đó. Ngăn *Giới thiệu quán*, `/gioi-thieu`, SEO và hai câu `CAU_TAM_DUNG` (đang chép hotline hai lần ở
+   `fe/src/app/ban/mau-khach.ts` và `fe/src/app/ban/_components/loi-khach.ts`) đọc từ chỗ ấy — gộp ở QR-10.
+4. **Lớp quyền.** Cả hai đường ở điểm 1 · 2 là **đường đọc công khai**, không phải cửa ghi, nên không thêm dòng vào ma trận
+   cửa × lớp; `docs/product/3-be/02-vai-va-quyen.md` thêm một câu văn xuôi cho `GET /order-intake/status` (như các câu
+   *cửa đọc* đã có ở file ấy) cùng bước QR-03. Đường progress giữ lớp cũ: mã phải hiện hành (`I-023`).
+
+**Rejected alternatives:**
+- *Suy *Đang mở* từ đồng hồ máy khách và hằng số giờ bán.* Trái `01-khung-fe.md` §2, và nói sai khi chủ quán bấm tạm dừng —
+  đúng lúc khách cần biết nhất.
+- *Bỏ huy hiệu, chỉ hiện giờ tĩnh `6:00–11:00`.* Rẻ nhất, nhưng bản thiết kế đã chốt có huy hiệu; giữ làm đường lùi nếu chủ
+  repo không muốn thêm cửa.
+- *Viết lại phép xét giờ bán · tạm dừng trong cửa đọc mới.* Hai bản của một luật sẽ lệch; gọi chung `xetNhanDon` thì không.
+- *Thay `lines` · `pending_lines` bằng `rounds`.* Gọn hơn nhưng là đổi phá vỡ `/theo-doi`; để dành khi FE thôi dùng hai trường.
+- *Cửa đọc thông tin quán từ database.* Chưa có màn nào cho chủ quán sửa wifi hay giờ; thêm bảng là xây trước nhu cầu.
+
+**Consequences:** QR-02 là L2 trong gói `tongquan` (truy vấn lượt theo phiên, test hai lượt một duyệt một chờ). QR-03 là L2 ở
+gói `don` (tách `xetNhanDon` thành dùng được trong giao dịch chỉ đọc, test bốn ca: mở, tạm dừng, ngoài giờ, quán mù). Còn
+mở, không chặn ADR này: chữ của huy hiệu khi **không** nhận đơn (đề xuất ở QR-10: *Tạm dừng nhận đơn* / *Ngoài giờ bán*,
+chủ repo chọn lúc ấy). Câu đơn giao 07:00–09:00 đã có lời cùng ngày (*vẫn nhận, báo giao sau 9h* — shop-facts §1); câu báo
+ấy trên `/dat-mon` là việc **T-428**, ngoài lane QR; trang QR chỉ hiện giờ nhận ship.
+
+**Applies to:** `QR-01` · `QR-02` · `QR-03` · `QR-10` · `QR-11` · ADR-148 · ADR-097 · I-023 · `master_plan/shop-facts.md` §1,
+§6.8 · `docs/product/4-fe/01-khung-fe.md` §2.

@@ -16,9 +16,9 @@ Lời chủ repo trong lượt thiết kế cùng ngày (2026-12-09), đã ghi v
 
 - Giờ bán 06:00–11:00, hotline 0382688666, địa chỉ — có sẵn ở [shop-facts §1][facts].
 - Wifi `banhcuonbathanh5g` / `0282688666`; khách liên hệ được qua Zalo; nhận ship **trước 07:00 và sau 09:00** — ghi
-  [shop-facts §1][facts] cùng ngày. Hai chỗ còn là suy ra: Zalo dùng chính số hotline (ghi ở dòng *Gọi ship · Zalo*),
-  và web có chặn đơn giao 07:00–09:00 không — **U-131** ([99-unknowns][u131]). Lane này **chỉ hiện** giờ nhận ship
-  như thông tin, không chặn gì.
+  [shop-facts §1][facts] cùng ngày. Chủ repo chọn tiếp cùng ngày: Zalo dùng **chính số hotline**; đơn giao web đặt
+  07:00–09:00 **vẫn nhận, báo giao sau 9h** (đóng U-131, [99-unknowns][u131]) — câu báo ấy ở `/dat-mon` là T-428, ngoài
+  lane. Lane này **chỉ hiện** giờ nhận ship như thông tin, không chặn gì.
 - Ngăn chọn món có thêm khối *Canh kèm*; *Xem lại* có mục gập *Xem tổng số bánh, giò, trứng* dưới tiêu đề, mặc định
   đóng; có dải *Yêu thích của bạn*, ngăn *Giới thiệu quán*, thẻ *Bàn đã gọi* với hai tab *Theo lượt · Tổng món*.
 
@@ -90,6 +90,11 @@ hiện giờ tĩnh. (c) Thông tin quán: hằng số FE (cách đọc 5) hay c�
 `docs/product/3-be/02-vai-va-quyen.md`.
 **Acceptance** ADR có đủ (a)–(d); mỗi dòng bảng đối chiếu có nguồn; chủ repo duyệt; câu chưa có lời → `U-XXX`.
 **Nhận việc**
+Claude Code, 2026-12-09, nhánh `P4A-01`. Đã viết **ADR-153** ([decisions][adr153]) ở trạng thái *Đề xuất*: (a) trường
+`rounds` cộng thêm, giữ `lines` · `pending_lines`; (b) cửa đọc công khai `GET /order-intake/status` gọi chính `xetNhanDon`;
+(c) hằng số FE cạnh `seo.ts`; (d) hai đường đọc công khai, không thêm dòng ma trận. Không có câu nghiệp vụ mới cần `U-XXX`
+(U-131 đã có). **Xong 2026-12-09:** chủ repo chọn *"Thêm cửa backend"* và *"Đủ như thiết kế"* — khớp phương án của
+ADR-153, Status đổi thành *Đã chốt*; QR-02 · QR-03 nhận được.
 
 <a id="qr-02"></a>
 ### QR-02 — Cửa theo dõi bàn trả danh sách lượt
@@ -226,3 +231,4 @@ sáng/tối cùng trạng thái, đặt cạnh nhau từng khối của bảng �
 [facts]: ../master_plan/shop-facts.md
 [api]: ../docs/product/3-be/openapi.yaml
 [u131]: ../docs/product/99-unknowns.md
+[adr153]: ../docs/decisions.md
