@@ -23,6 +23,8 @@
     1. Thẻ ảnh to (≈ 6.100 px cả trang) → mặc định dạng Danh sách gọn có ảnh nhỏ (≈ 1.500 px), vẫn có nút
        chuyển Thẻ · Danh sách · Gọn.
     2. Nhóm lựa chọn (Nhân, Lượng nhân) không mở sẵn trong từng thẻ mà mở trong ngăn đáy khi bấm Thêm.
+    2b. Ngăn chọn có thêm khối Canh kèm (Không rau · Ít rau · Nhiều rau) để gọi canh cùng lúc thêm món
+       (2026-12-09, chủ repo yêu cầu); món không có lựa chọn (Giò bán rời) cũng mở ngăn này.
     3. Hàng danh mục + ô tìm dính trên đầu khi cuộn; thanh giỏ dính trên thanh tab.
 -->
 <style>
@@ -175,6 +177,10 @@ legend{font-weight:700;margin-bottom:var(--s2)}
 .seg input:checked+span{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-strong)}
 .seg input:focus-visible+span{outline:3px solid var(--ring);outline-offset:2px}
 .seg input:disabled+span{opacity:.4}
+.ks-sep{border:0;border-top:1px solid var(--border);margin:0 0 var(--s3)}
+.ks legend{display:flex;align-items:center;gap:8px}
+.free{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+.ks .soup-row{min-height:48px}
 
 /* Xem lại */
 .rv-line{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:var(--s3) 0;border-top:1px solid var(--border)}
@@ -194,7 +200,7 @@ legend{font-weight:700;margin-bottom:var(--s2)}
 .banner.ok{background:var(--ok-bg);color:var(--ok)}
 .banner p{margin:0}
 .banner .cta{min-height:44px;font-size:14px;margin-top:8px}
-.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--tab-h) + 84px);z-index:10;background:var(--fg);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:opacity var(--t-fast),transform var(--t-fast);pointer-events:none}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--tab-h) + 84px);z-index:7;background:var(--fg);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:opacity var(--t-fast),transform var(--t-fast);pointer-events:none}
 .toast.show{opacity:1;transform:none}
 .stale{padding:var(--s5) var(--s4);text-align:center}
 .stale svg{width:48px;height:48px;color:var(--accent)}
@@ -301,13 +307,18 @@ legend{font-weight:700;margin-bottom:var(--s2)}
     <div class="sheet-head"><div style="flex:1"><div class="cn">LuaChonThe · ngăn chọn trước khi thêm</div><h2 id="opt-title">Món</h2><p class="hint num" id="opt-parts"></p></div>
       <button class="icon-btn" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="sheet-body">
-      <fieldset><legend>Nhân</legend><div class="seg" id="opt-nhan"></div></fieldset>
+      <fieldset id="fs-nhan"><legend>Nhân</legend><div class="seg" id="opt-nhan"></div></fieldset>
       <fieldset id="fs-luong"><legend>Lượng nhân</legend><div class="seg">
         <label><input type="radio" name="luong" value="Vừa" checked><span>Vừa</span></label>
         <label><input type="radio" name="luong" value="Nhiều"><span>Nhiều</span></label></div>
         <p class="hint">Nhân chay không chọn lượng nhân.</p></fieldset>
       <fieldset><legend>Số lượng</legend>
         <div class="stepper" style="width:max-content"><button id="opt-minus" aria-label="Bớt một" disabled>−</button><output id="opt-qty" class="num">1</output><button id="opt-plus" aria-label="Thêm một">+</button></div></fieldset>
+      <hr class="ks-sep">
+      <fieldset class="ks"><div class="cn">Canh kèm · gọi luôn trong ngăn này</div>
+        <legend>Canh bánh cuốn <span class="free">miễn phí</span></legend>
+        <p class="hint" id="ks-now"></p>
+        <div id="opt-soup"></div></fieldset>
     </div>
     <div class="sheet-foot"><button class="cta block" id="opt-add">Thêm vào giỏ</button></div>
   </div>
@@ -422,13 +433,26 @@ function setStep(n){[1,2,3].forEach(i=>$('#b'+i).toggleAttribute('aria-current',
 let cur=null, qty=1;
 function openOpt(id){
   cur = ALL.find(m=>m.id===id);
-  if(!cur.opt){addLine(cur.id,null,null,1);return}
+  $('#fs-nhan').hidden = !cur.opt;
+  ksAdd={k1:0,k2:0,k3:0};renderKs();
   qty=1;$('#opt-qty').textContent=1;$('#opt-minus').disabled=true;
   $('#opt-title').textContent=cur.ten;$('#opt-parts').textContent=cur.parts+' · '+(cur.tu?'từ ':'')+vnd(cur.gia);
-  $('#opt-nhan').innerHTML = NHAN.filter(n=>cur.id[0]==='c'||n!=='Mộc nhĩ và thịt').map(n=>`<label><input type="radio" name="nhan" value="${n}" ${n==='Thịt'?'checked':''}><span>${n}</span></label>`).join('');
+  if(cur.opt) $('#opt-nhan').innerHTML = NHAN.filter(n=>cur.id[0]==='c'||n!=='Mộc nhĩ và thịt').map(n=>`<label><input type="radio" name="nhan" value="${n}" ${n==='Thịt'?'checked':''}><span>${n}</span></label>`).join('');
   syncLuong();open('#sheet-opt');
 }
+let ksAdd={k1:0,k2:0,k3:0};
+function renderKs(){
+  const n=soupCount();
+  $('#ks-now').textContent = n ? `Giỏ đang có ${n} bát canh. Chọn thêm nếu cần.` : 'Giỏ chưa có canh. Chọn luôn ở đây cho tiện.';
+  $('#opt-soup').innerHTML = MENU.canh.map(k=>`<div class="soup-row"><span>${k.ten}</span>
+    <div class="stepper"><button data-ks="${k.id}" data-d="-1" aria-label="Bớt một bát ${k.ten}" ${ksAdd[k.id]?'':'disabled'}>−</button>
+    <output class="num" aria-label="Số bát ${k.ten} thêm">${ksAdd[k.id]}</output>
+    <button data-ks="${k.id}" data-d="1" aria-label="Thêm một bát ${k.ten}">+</button></div></div>`).join('');
+  const b=Object.values(ksAdd).reduce((a,x)=>a+x,0);
+  $('#opt-add').textContent = b ? `Thêm vào giỏ · kèm ${b} bát canh` : 'Thêm vào giỏ';
+}
 function syncLuong(){
+  if(!cur.opt){$('#fs-luong').hidden=true;return}
   const chay = document.querySelector('input[name=nhan]:checked')?.value==='Chay';
   $('#fs-luong').hidden = chay;
 }
@@ -482,7 +506,8 @@ document.addEventListener('click',e=>{
   else if(t.closest('.view-toggle')){document.querySelectorAll('.view-toggle button').forEach(c=>c.setAttribute('aria-pressed',c===t));view=t.dataset.view;renderMenu()}
   else if(t.id==='opt-minus'){qty=Math.max(1,qty-1);$('#opt-qty').textContent=qty;t.disabled=qty===1}
   else if(t.id==='opt-plus'){qty++;$('#opt-qty').textContent=qty;$('#opt-minus').disabled=false}
-  else if(t.id==='opt-add'){const n=document.querySelector('input[name=nhan]:checked').value;const l=n==='Chay'?null:document.querySelector('input[name=luong]:checked').value;close();addLine(cur.id,n,l,qty)}
+  else if(t.dataset.ks){ksAdd[t.dataset.ks]=Math.max(0,ksAdd[t.dataset.ks]+ +t.dataset.d);renderKs();document.querySelector(`[data-ks=${t.dataset.ks}][data-d="${t.dataset.d}"]`).focus()}
+  else if(t.id==='opt-add'){const n=cur.opt?document.querySelector('input[name=nhan]:checked').value:null;const l=(!n||n==='Chay')?null:document.querySelector('input[name=luong]:checked').value;Object.keys(ksAdd).forEach(k=>soup[k]+=ksAdd[k]);close();addLine(cur.id,n,l,qty)}
   else if(t.id==='open-review'||t.dataset.reopen!==undefined){renderReview();setStep(2);open('#sheet-review')}
   else if(t.dataset.rv){const l=cart[+t.dataset.rv];l.qty=Math.max(1,l.qty+ +t.dataset.d);renderReview();renderMenu();renderCart()}
   else if(t.dataset.del){cart.splice(+t.dataset.del,1);renderMenu();renderCart();cart.length?renderReview():close()}
