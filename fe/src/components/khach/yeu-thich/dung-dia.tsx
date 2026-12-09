@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ChevronLeft, ChevronRight, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
@@ -11,7 +13,7 @@ import { chonNhom, dongGui, soSuat } from "@/components/shared/bo-soan-mon";
 import { call } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import { doiSoLuong, guiDong, khoaHinh, themDongVaoGio, useGhiYeuThich, type Bo, type Dong, type DongGui, type Menu } from "./du-lieu";
-import { LuaChonDanhSach } from "./lua-chon";
+import { LuaChonChip } from "./lua-chon";
 import { MoTaDong, tenDong } from "./the";
 import { coNhan, Dia } from "./dia";
 import { useDuaGap } from "./dua-gap";
@@ -19,6 +21,7 @@ import { PhieuBep, type DongDia } from "./phieu-bep";
 import { TheChon } from "./the-chon";
 
 const buoc = ["Chọn bánh", "Chọn nhân", "Món kèm", "Đặt tên và lưu"];
+const nhanBuoc = ["Chọn bánh", "Chọn nhân", "Món kèm", "Đặt tên"];
 const moTa = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng món trên đĩa.", "Thêm món bạn thích, hoặc tiếp tục nếu đã đủ.", "Đặt một cái tên để dễ tìm lại lần sau."];
 
 export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
@@ -83,7 +86,7 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   }
   const options = (d: DongGui, i: number) => {
     const mon = menu.items.find((m) => m.menu_item_id === d.menu_item_id);
-    return mon && mon.option_groups.length > 0 && <LuaChonDanhSach groups={mon.option_groups} ids={d.option_ids ?? []} name={mon.item_name} disabled={ghi.busy || !lines[i].available} onChange={(ids) => suaLuaChon(i, ids)} />;
+    return mon && mon.option_groups.length > 0 && <LuaChonChip groups={mon.option_groups} ids={d.option_ids ?? []} name={mon.item_name} disabled={ghi.busy || !lines[i].available} onChange={(ids) => suaLuaChon(i, ids)} />;
   };
   const card = (d: DongGui, key: string | number, daThich = false) => {
     const i = timDong(d), q = i < 0 ? 0 : lines[i].dong.quantity;
@@ -94,10 +97,12 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   return <Dialog open onOpenChange={(open) => { if (!open && !ghi.busy) dong(); }}>
     <DialogContent aria-modal="true" showCloseButton={false} className="yt-theme yt-builder" onEscapeKeyDown={(e) => { if (ghi.busy) e.preventDefault(); }}>
       <header className="yt-builder-header"><div><p className="yt-eyebrow">THEO KHẨU VỊ CỦA BẠN</p><DialogTitle>{bo ? "Sửa món yêu thích" : "Tạo món yêu thích"}</DialogTitle></div>
-        <Button type="button" variant="ghost" aria-label="Đóng màn dựng đĩa" disabled={ghi.busy} onClick={dong}>✕</Button>
+        <Button type="button" variant="ghost" aria-label="Đóng màn dựng đĩa" disabled={ghi.busy} onClick={dong}><X aria-hidden="true" /></Button>
       </header>
       <DialogDescription className="sr-only">Chọn món bạn thích và lưu thành bộ món của mình qua bốn bước.</DialogDescription>
-      <nav className="yt-builder-steps" aria-label="Các bước dựng đĩa">{buoc.map((b, i) => <button key={b} type="button" disabled={ghi.busy || i > daQua} aria-current={step === i ? "step" : undefined} onClick={() => sang(i)}><span>{i + 1}</span>{b}</button>)}</nav>
+      <nav className="yt-builder-steps" aria-label="Các bước dựng đĩa"><ol>{nhanBuoc.map((b, i) => <li key={b}>
+        <button type="button" data-da-qua={i < step || undefined} disabled={ghi.busy || i > daQua} aria-current={step === i ? "step" : undefined} onClick={() => sang(i)}><i aria-hidden="true" />{i + 1}. {b}</button>
+      </li>)}</ol></nav>
       <div className="yt-builder-workspace">
         <section className="yt-builder-choices" aria-labelledby={`${id}-buoc`}>
           <p className="yt-eyebrow">BƯỚC {step + 1} / 4</p><h2 ref={title} tabIndex={-1} id={`${id}-buoc`}>{buoc[step]}</h2><p className="yt-muted yt-step-description">{moTa[step]}</p>
@@ -133,11 +138,12 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
         <PhieuBep lines={lines} menu={menu} quote={quote} busy={ghi.busy} sua={(i, q) => { setLoi(""); setLines(lines.map((v, j) => j === i ? { ...v, dong: doiSoLuong(v.dong, q, menu) } : v)); }} bo={(i) => { setLoi(""); setLines(lines.filter((_, j) => j !== i)); }}>
           <p id={`${id}-thieu`} className="yt-step-hint yt-muted" role={step === 3 && thieu ? "alert" : undefined}>{thieu}</p>
           {loi && <p role="alert">{loi}</p>}{ghi.loi && <p role="alert">{ghi.loi}</p>}
-          <div className="yt-builder-actions"><Button type="button" variant="outline" disabled={ghi.busy || step === 0} onClick={() => sang(step - 1)}>← Quay lại</Button>
-            {step < 3 ? <Button type="button" disabled={ghi.busy || !!thieu} aria-describedby={`${id}-thieu`} onClick={() => sang(step + 1)}>{buoc[step + 1]} →</Button>
-              : <Button type="button" disabled={ghi.busy || !!thieu} aria-describedby={`${id}-thieu`} onClick={() => void luu()}>{ghi.busy ? "Đang lưu…" : "Lưu món yêu thích"}</Button>}
-          </div>
-          {step === 3 && <Button type="button" variant="outline" disabled={ghi.busy || !quoteLines.length} onClick={() => { themDongVaoGio(quoteLines, menu); setBao(`Đã thêm ${ten || "các món đã chọn"} vào giỏ hàng.`); }}>Thêm vào giỏ</Button>}
+          <ThanhHanhDongDay nhan="Chuyển bước dựng bộ món" className={`yt-builder-actions${step === 3 ? " yt-builder-actions-end" : ""}`}>
+            <Button type="button" variant="outline" size="icon" aria-label="Quay lại" disabled={ghi.busy || step === 0} onClick={() => sang(step - 1)}><ChevronLeft aria-hidden="true" /></Button>
+            {step === 3 && <Button type="button" variant="outline" disabled={ghi.busy || !quoteLines.length} onClick={() => { themDongVaoGio(quoteLines, menu); setBao(`Đã thêm ${ten || "các món đã chọn"} vào giỏ hàng.`); }}><ShoppingCart aria-hidden="true" />Vào giỏ</Button>}
+            {step < 3 ? <Button type="button" disabled={ghi.busy || !!thieu} aria-describedby={`${id}-thieu`} onClick={() => sang(step + 1)}>{nhanBuoc[step + 1]}<ChevronRight aria-hidden="true" /></Button>
+              : <Button type="button" disabled={ghi.busy || !!thieu} aria-describedby={`${id}-thieu`} onClick={() => void luu()}>{ghi.busy ? "Đang lưu…" : "Lưu"}</Button>}
+          </ThanhHanhDongDay>
           {bao && <p role="status">{bao} <Link className="underline" href="/dat-mon">Xem giỏ hàng</Link></p>}
         </PhieuBep>
       </div>

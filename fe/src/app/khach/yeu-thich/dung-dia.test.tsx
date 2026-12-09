@@ -50,7 +50,7 @@ function mo({ hop = { kind: "rieng" }, thucDon = menu, favourites = [tim], respo
 }
 const bam = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const banh = () => fireEvent.click(screen.getAllByRole("button", { name: /Thêm BÁNH CUỐN/i })[0]);
-function denLuu() { bam("Chọn nhân →"); bam("Món kèm →"); bam("Đặt tên và lưu →"); }
+function denLuu() { bam("Chọn nhân"); bam("Món kèm"); bam("Đặt tên"); }
 const anh = (dialog: HTMLElement) => dialog.querySelector("img[data-anh]")!;
 
 describe("T-386 A1/A2 màn dựng đĩa và các bước", () => {
@@ -73,26 +73,26 @@ describe("T-386 A1/A2 màn dựng đĩa và các bước", () => {
   });
   it("bốn bước đi tới, lùi và bấm số đã qua; thiếu món/tên thì đi tiếp mờ và có lý do", () => {
     mo();
-    expect(screen.getByRole("button", { name: "Chọn nhân →" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "Chọn nhân" }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByText("Hãy chọn ít nhất một món để tiếp tục.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /4\s*Đặt tên và lưu/ }).hasAttribute("disabled")).toBe(true);
-    banh(); bam("Chọn nhân →");
-    expect(screen.getByRole("button", { current: "step" }).textContent).toBe("2Chọn nhân");
-    bam("← Quay lại"); expect(screen.getByRole("button", { current: "step" }).textContent).toBe("1Chọn bánh");
-    bam(/2\s*Chọn nhân/); bam("Món kèm →"); bam("Đặt tên và lưu →");
-    expect(screen.getByRole("button", { name: "Lưu món yêu thích" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: /4\.\s*Đặt tên/ }).hasAttribute("disabled")).toBe(true);
+    banh(); bam("Chọn nhân");
+    expect(screen.getByRole("button", { current: "step" }).textContent).toBe("2. Chọn nhân");
+    bam("Quay lại"); expect(screen.getByRole("button", { current: "step" }).textContent).toBe("1. Chọn bánh");
+    bam(/2\.\s*Chọn nhân/); bam("Món kèm"); bam("Đặt tên");
+    expect(screen.getByRole("button", { name: "Lưu" }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByText("Tên bộ cần từ 1 đến 60 ký tự.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Tên bộ món"), { target: { value: "Bữa sáng" } });
-    expect(screen.getByRole("button", { name: "Lưu món yêu thích" }).hasAttribute("disabled")).toBe(false);
-    bam(/1\s*Chọn bánh/); expect(screen.getByRole("button", { current: "step" }).textContent).toBe("1Chọn bánh");
+    expect(screen.getByRole("button", { name: "Lưu" }).hasAttribute("disabled")).toBe(false);
+    bam(/1\.\s*Chọn bánh/); expect(screen.getByRole("button", { current: "step" }).textContent).toBe("1. Chọn bánh");
   });
   it("nhóm Nhân bỏ dấu/hoa thường; món kèm có chip ngay dưới, dòng thả tim giữ đúng lựa chọn", async () => {
     const r = mo();
     expect(screen.getByRole("button", { name: "Thêm Bánh trứng chín" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Thêm Canh" })).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: /Thêm BÁNH CUỐN/i })[1]);
-    bam("Chọn nhân →"); expect(screen.getByRole("button", { name: "Chay" })).toBeTruthy();
-    bam("Món kèm →"); bam("Thêm Canh"); bam("Cải"); fireEvent.click(screen.getByRole("radio", { name: "Ngót" }));
+    bam("Chọn nhân"); expect(screen.getByRole("radio", { name: "Chay" })).toBeTruthy();
+    bam("Món kèm"); bam("Thêm Canh"); fireEvent.click(screen.getByRole("radio", { name: "Ngót" }));
     await waitFor(() => expect(r.calls.map((g) => g.body)).toContainEqual({ lines: [
       { menu_item_id: 17, option_ids: [12], quantity: 1 }, { menu_item_id: 20, option_ids: [22], quantity: 1 },
     ] }));
@@ -114,7 +114,7 @@ describe("T-386 A3 ảnh đĩa", () => {
     expect(anh(dialog).getAttribute("data-anh")).toBe("2");
     expect(anh(dialog).getAttribute("alt")).toBe("Đĩa 3 cái bánh cuốn, kèm 1 giò bán rời");
     expect(within(screen.getByRole("list", { name: "Món kèm trên đĩa" })).getByRole("listitem", { name: "1 Giò bán rời" })).toBeTruthy();
-    bam("Mở chi tiết phiếu bếp"); bam("Tăng số lượng Combo ba bánh");
+    bam(/^Phiếu bếp/); bam("Tăng số lượng Combo ba bánh");
     expect(anh(dialog).getAttribute("alt")).toBe("Đĩa 6 cái bánh cuốn, kèm 2 giò bán rời");
     bam("Giảm số lượng Combo ba bánh"); expect(dialog.querySelector(".yt-plate-quantity")?.textContent).toBe("×3");
     bam("Bỏ Combo ba bánh"); expect(anh(dialog).getAttribute("data-anh")).toBe("");
@@ -122,9 +122,8 @@ describe("T-386 A3 ảnh đĩa", () => {
   it("đếm mọi hình bánh, gộp dòng khi đổi nhân trùng; bánh trứng vẫn nằm ở hàng món khác", () => {
     const { dialog } = mo(); banh();
     fireEvent.click(screen.getAllByRole("button", { name: /Thêm BÁNH CUỐN/i })[1]);
-    bam("Thêm Bánh trứng chín"); bam("Chọn nhân →");
+    bam("Thêm Bánh trứng chín"); bam("Chọn nhân");
     const dongChay = screen.getAllByRole("region", { name: /Chọn nhân BÁNH CUỐN/i })[1];
-    fireEvent.click(within(dongChay).getByRole("button", { name: "Chay" }));
     fireEvent.click(within(dongChay).getByRole("radio", { name: "Thịt" }));
     expect(screen.getByText("2 dòng · 3 phần")).toBeTruthy();
     expect(anh(dialog).getAttribute("alt")).toBe("Đĩa 2 cái bánh cuốn, kèm 1 bánh trứng chín");
@@ -157,31 +156,31 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
     let resolve!: (v: Dap) => void, lan = 0;
     const r = mo({ respond: () => ++lan === 1 ? new Promise((r) => { resolve = r; }) : { body: { total_vnd: 98765, lines: [{ line_total_vnd: 12345 }] } } });
     banh();
-    const tong = screen.getByRole("button", { name: "Mở chi tiết phiếu bếp" });
+    const tong = screen.getByRole("button", { name: /^Phiếu bếp/ });
     expect(within(tong).getByText("Đang tính giá…")).toBeTruthy();
     await waitFor(() => expect(r.calls).toHaveLength(1));
     await act(async () => resolve({ status: 503, body: { code: "internal" } }));
     expect(await within(tong).findByText("Chưa tính được giá. Hãy thử lại.")).toBeTruthy();
-    bam("Thử lại giá"); await screen.findByText("98.765đ"); bam("Mở chi tiết phiếu bếp");
+    bam("Thử lại giá"); await screen.findByText("98.765đ"); bam(/^Phiếu bếp/);
     expect(screen.getByText("12.345đ")).toBeTruthy();
     expect(r.calls).toEqual(Array.from({ length: 2 }, () => ({ method: "POST", path: "/price-quotes", body: { lines: [{ menu_item_id: 17, option_ids: [11], quantity: 1 }] } })));
   });
   it("dòng hết bán vẫn trên phiếu, không gửi giá; ánh xạ giá các dòng còn bán, phải bỏ mới lưu", async () => {
     const r = mo({ hop: bo([{ ...tim, available: false }, { ...tim, favourite_line_id: 2, menu_item_id: 19, option_ids: [], quantity: 2 }]) });
-    bam("Mở chi tiết phiếu bếp");
+    bam(/^Phiếu bếp/);
     const het = screen.getByRole("region", { name: /Dòng 1:/ });
     expect(within(het).getByText("Hết bán — bỏ trước khi lưu")).toBeTruthy();
     const con = screen.getByRole("region", { name: /Dòng 2:/ }); await within(con).findByText("12.345đ");
     expect(within(het).queryByText("12.345đ")).toBeNull();
     expect(r.calls[0].body).toEqual({ lines: [{ menu_item_id: 19, option_ids: [], quantity: 2 }] });
-    denLuu(); expect(screen.getByRole("button", { name: "Lưu món yêu thích" }).hasAttribute("disabled")).toBe(true);
-    bam(/Bỏ BÁNH CUỐN/i); bam("Lưu món yêu thích");
+    denLuu(); expect(screen.getByRole("button", { name: "Lưu" }).hasAttribute("disabled")).toBe(true);
+    bam(/Bỏ BÁNH CUỐN/i); bam("Lưu");
     await waitFor(() => expect(r.writes()).toHaveLength(1));
     expect(r.writes()[0]).toEqual({ method: "PUT", path: "/customer-accounts/current/favourite-sets/7", body: { name: "Bộ của tôi", lines: [{ menu_item_id: 19, option_ids: [], quantity: 2 }] } });
   });
   it("thêm vào giỏ chép các dòng còn bán, suất combo và báo link; không gửi lệnh ghi", () => {
     useNhapKhach.setState({ gio: { web: [{ menu_item_id: 19, option_ids: [], quantity: 1 }] } });
-    const r = mo(); bam("Thêm Combo ba bánh"); denLuu(); bam("Thêm vào giỏ");
+    const r = mo(); bam("Thêm Combo ba bánh"); denLuu(); bam("Vào giỏ");
     expect(useNhapKhach.getState().gio.web).toEqual([
       { menu_item_id: 19, option_ids: [], quantity: 1 },
       { menu_combo_id: 5, quantity: 1, portions: [
@@ -198,7 +197,7 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
     mo({ hop: bo(lines), thucDon: { ...menu, items } }); bam("Chỉ chọn món kèm →");
     expect(screen.getByRole("button", { name: "Thêm Món 21" }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByText("Mỗi bộ chỉ có tối đa 20 dòng món.")).toBeTruthy();
-    bam("Mở chi tiết phiếu bếp");
+    bam(/^Phiếu bếp/);
     expect(screen.getByRole("button", { name: "Tăng số lượng Món 1" }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("button", { name: "Giảm số lượng Món 2" }).hasAttribute("disabled")).toBe(true);
     bam("Bỏ Món 20"); expect(screen.getByRole("button", { name: "Thêm Món 21" }).hasAttribute("disabled")).toBe(false);
@@ -207,11 +206,37 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
     let resolve!: (r: Dap) => void;
     const r = mo({ respond: (g) => g.path === "/price-quotes" ? { body: { total_vnd: 2, lines: [{ line_total_vnd: 1 }] } } : new Promise((r) => { resolve = r; }) });
     banh(); denLuu(); fireEvent.change(screen.getByLabelText("Tên bộ món"), { target: { value: "  Bữa sáng  " } });
-    const save = screen.getByRole("button", { name: "Lưu món yêu thích" }); fireEvent.click(save); fireEvent.click(save);
+    const save = screen.getByRole("button", { name: "Lưu" }); fireEvent.click(save); fireEvent.click(save);
     await waitFor(() => expect(r.writes()).toHaveLength(1));
     bam("Đóng màn dựng đĩa"); fireEvent.keyDown(document, { key: "Escape" }); expect(r.dong).not.toHaveBeenCalled();
     expect(r.writes()[0]).toEqual({ method: "POST", path: "/customer-accounts/current/favourite-sets", body: { kind: "rieng", name: "Bữa sáng", lines: [{ menu_item_id: 17, option_ids: [11], quantity: 1 }] } });
     await act(async () => resolve({ status: 401, body: { code: "unauthenticated" } }));
     expect(r.moiDangNhap).toHaveBeenCalledTimes(1); expect(r.dong).not.toHaveBeenCalled();
+  });
+});
+
+describe("YEUTHICH-08 thanh tiến trình, ô chọn, phiếu bếp gập và hàng nút", () => {
+  it("bốn vạch có chữ, chỉ bước đã qua bấm được; ô chọn hiện số đã chọn", () => {
+    mo();
+    const nav = screen.getByRole("navigation", { name: "Các bước dựng đĩa" });
+    expect(within(nav).getAllByRole("button").map((b) => b.textContent)).toEqual(["1. Chọn bánh", "2. Chọn nhân", "3. Món kèm", "4. Đặt tên"]);
+    expect(within(nav).getAllByRole("button").map((b) => b.hasAttribute("disabled"))).toEqual([false, true, true, true]);
+    const o = screen.getAllByRole("region", { name: /Lựa chọn BÁNH CUỐN/i })[0];
+    expect(o.getAttribute("data-count")).toBe("0");
+    banh(); banh();
+    expect(o.getAttribute("data-count")).toBe("2");
+    expect(within(o).getByText("2")).toBeTruthy();
+  });
+  it("phiếu bếp là một hàng gập/mở; hàng nút là nhóm Quay lại · bước tiếp, bước 4 là Quay lại · Vào giỏ · Lưu", () => {
+    mo(); banh();
+    const phieu = screen.getByRole("button", { name: /^Phiếu bếp/ });
+    expect(phieu.textContent).toContain("1 dòng · 1 phần");
+    expect(phieu.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(phieu); expect(phieu.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: /^Bỏ /i })).toBeTruthy();
+    const nhom = () => screen.getByRole("group", { name: "Chuyển bước dựng bộ món" });
+    expect(within(nhom()).getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Quay lại", "Chọn nhân"]);
+    denLuu();
+    expect(within(nhom()).getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Quay lại", "Vào giỏ", "Lưu"]);
   });
 });

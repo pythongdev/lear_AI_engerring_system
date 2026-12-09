@@ -178,7 +178,12 @@ nút dùng chung). Ảnh và số đo: `../lean_wt/_claude_logs/YEUTHICH/anh-06/
 - A5 — Luật bước, luật lưu (≤ 20 dòng, 1–99, tên ≤ 60) và đường ghi không đổi; `dung-dia.test.tsx` xanh.
 
 **Scope.** `fe/src/components/khach/yeu-thich/dung-dia.tsx`, `phieu-bep.tsx`, `the-chon.tsx`, `lua-chon.tsx`, `dia.tsx`,
-`yeu-thich.css` (cùng thư mục), `fe/src/app/khach/yeu-thich/`. **Nhận việc:**
+`yeu-thich.css` (cùng thư mục), `fe/src/app/khach/yeu-thich/`. **Nhận việc:** Claude 2026-12-09 (Codex hết hạn mức). Giữ bố cục đáp ứng có sẵn (đĩa · lựa chọn · phiếu), chỉ đổi
+các phần acceptance nêu. Chip nhân là `LuaChonChip` mới trong `lua-chon.tsx` (radio thật, ẩn khỏi mắt, tick + màu), không
+sửa `LuaChonThe` dùng chung với `/ban`. Hàng nút dùng `ThanhHanhDongDay` nhưng tắt phần dính đáy của nó vì phiếu bếp đã
+dính đáy. Nhãn đổi theo bản thiết kế, test sửa theo: bước *1. Chọn bánh*…*4. Đặt tên*, nút tiếp *Chọn nhân* (bỏ mũi tên
+chữ), *Quay lại* thành icon có `aria-label`, *Lưu món yêu thích* → *Lưu*, *Thêm vào giỏ* ở bước 4 → *Vào giỏ*, hàng tổng
+thành nút *Phiếu bếp · n dòng · n phần*. Ảnh: `../lean_wt/_claude_logs/YEUTHICH/anh-08/`.
 
 <a id="yeuthich-09"></a>
 ## YEUTHICH-09 — Canh bánh cuốn: đếm bát theo từng mức rau, dòng 0đ hiện *Miễn phí*

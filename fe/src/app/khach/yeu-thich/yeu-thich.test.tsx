@@ -304,7 +304,7 @@ describe("T-377 thẻ trong hộp món yêu thích", () => {
     const canh = within(hop).getByRole("region", { name: "Lựa chọn Canh" });
     expect(within(canh).getByText("10.000đ")).toBeTruthy();
     expect(within(canh).queryByText(/từ/)).toBeNull();
-    fireEvent.click(within(hop).getByRole("button", { name: /1\s*Chọn bánh/ }));
+    fireEvent.click(within(hop).getByRole("button", { name: /1\.\s*Chọn bánh/ }));
     const combo = within(hop).getAllByRole("region", { name: "Lựa chọn Suất giò" })[0];
     expect(within(combo).getByRole("img", { name: "Suất giò" })).toBeTruthy();
     expect(within(combo).getByText("45.000đ")).toBeTruthy();
