@@ -112,6 +112,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-424 **Chưa xác nhận 30 chỉ mục duy nhất cho phép NULL và 5 boolean cho phép NULL: cố ý hay sót** — L0 (chỉ đọc migration; sửa nếu có thì thành task riêng), đề xuất DB-D, mở 2026-12-09 · [chi tiết](#t-424)
 - [x] T-426 **Bản thiết kế Món yêu thích (ui-ux-pro-max) chưa có backlog để sửa code** — L1 (mở lane `YEUTHICH`, chỉ tài liệu), chủ repo yêu cầu 2026-12-09; Claude viết sổ `work/backlog_mon_yeu_thich.md` · [chi tiết](#t-426); **xong 2026-12-09**: 10 bước YEUTHICH-01…YEUTHICH-10, dòng §2 của `CLAUDE.md`
 - [x] T-422 **Khoá ngoại của các đường đọc tìm dòng con chưa có chỉ mục: khoản chi, phiên đăng nhập, Yêu thích, giao việc, khoản của người** — L1 (chỉ thêm chỉ mục, không đổi dữ liệu hay hợp đồng), chủ repo đồng ý mở 2026-12-09; đề xuất DB-A ở `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`; Codex làm, Claude đo và duyệt · [chi tiết](#t-422)
 - [x] T-419 **Chưa có `BoChonLocCham` dùng chung: nhóm nút chọn kỳ, lọc mỗi màn tự dựng, Khoản chi chỉ cao 36 px** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu `BoChonKy` trên `/chu-quan` và khoảng ngày `/chu-quan/khoan-chi`; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-419/phieu.md` · [chi tiết](#t-419)
@@ -723,6 +724,53 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-424"></a>
+### T-424 — 30 chỉ mục duy nhất cho phép NULL và 5 boolean cho phép NULL
+
+Nguồn: đề xuất DB-D, mục 3.3 của `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`. Checklist `postgresql-table-design`
+cảnh báo: `UNIQUE` cho nhiều NULL trừ khi có `NULLS NOT DISTINCT`, và boolean nên `NOT NULL` trừ khi cần ba trạng thái. Catalog
+dev 2026-12-09 có 30 chỉ mục duy nhất trên cột cho phép NULL (không có điều kiện `WHERE`, không `NULLS NOT DISTINCT`) và 5 cột
+boolean cho phép NULL: `table_session.is_closed`, `sales_order.is_door_delivery`, `production_batch.is_rolled_back`,
+`order_line.is_combo_line`, `order_line.parent_is_combo_line`. Claude đoán phần lớn theo mẫu cột `id_if_…` / cột phụ làm đích
+khoá ngoại có điều kiện (nhiều NULL là ý muốn) — **mới suy từ tên cột, chưa đọc migration**.
+
+Acceptance:
+1. Với mỗi chỉ mục và mỗi cột: tìm migration tạo nó (`grep -n`), ghi một dòng *cố ý — vì …* (trích chú thích hay ADR) hoặc
+   *không thấy lý do*. Kết quả ghi vào mục này.
+2. Cái nào *không thấy lý do* thì mở một `F-XXX` trong `work/findings.md`, kèm kịch bản hỏng cụ thể (hai dòng NULL lọt qua
+   khoá duy nhất thì sai gì). Không sửa schema trong task này; sửa là task L1 riêng có test từ chối trong `db/tests/`.
+3. `./scripts/gate.sh` xanh.
+
+Phạm vi (`work/scope/T-424.txt`): `work/backlog.md`. Không cần `work/findings.md` vì không mục nào *không thấy lý do*.
+
+**Kết quả** (2026-12-09, Claude Code; đọc migration và catalog dev, không sửa schema; chưa có người duyệt độc lập). Cả 30 chỉ
+mục và 5 cột đều **cố ý hoặc vô hại**; không mở `F-XXX`. Năm nhóm (đếm 7 + 7 + 9 + 2 + 5 = 30):
+
+1. **Cột tự tính `id_if_…` / `live_…`** — rỗng nghĩa là *không ở trạng thái ấy*, nhiều dòng rỗng là ý muốn; cột là đích khoá
+   ngoại có điều kiện: `table_session_id_if_closed_key`, `sales_order_id_if_standalone_key`, `sales_order_id_if_approved_key`,
+   `sales_order_id_if_cancelled_key`, `station_job_id_if_made_or_served_key`, `production_batch_item_live_key`,
+   `wrong_make_note_live_key` (`20260928120000_duong_tien`, `20260928130000_san_xuat_theo_me`, `20261001130000_banh_lam_sai`).
+2. **Đích khoá ngoại nhiều cột có chứa khoá chính** — `id` đã duy nhất nên NULL ở cột khác không cho trùng được:
+   `table_session_id_closed_key`, `order_line_id_component_count_key`, `production_batch_id_rolled_back_key`,
+   `refund_id_prepayment_amount_key`, `bill_id_order_prepaid_key`, `order_line_combo_parent_key`; `prepayment_use_chain_key`
+   chứa `(prepayment_id, use_no)` vốn đã duy nhất qua `prepayment_use_no_key`. Mỗi cái có chú thích *"Đích của khoá ngoại…"*.
+3. **"Nhiều nhất một" trên khoá ngoại tuỳ chọn** — rỗng là *không gắn*, nhiều dòng không gắn là đúng: `bill_one_per_session_key`
+   · `bill_one_per_order_key` (đúng một trong hai có giá trị, `bill_one_unit_check`), `prepayment_use_one_per_bill_key` ·
+   `prepayment_use_one_per_refund_key`, `login_session_counter_duty_key`, `expense_item_supply_item_key`, `account_person_key`,
+   `bill_paper_position_key` (ba cột giấy cùng có hoặc cùng rỗng), `station_job_position_key` (`order_line_component_id` rỗng
+   là phần nước chấm, đã có chỉ mục từng phần `station_job_one_sauce_per_order_key` chặn một phần mỗi đơn).
+4. **Đầu chuỗi rỗng, có chỉ mục từng phần chặn hai đầu** — chỗ duy nhất đáng ngờ khi đọc lướt, đã kiểm:
+   `debt_collection_before_key` (lần thu đầu `remaining_before_vnd` rỗng) được `debt_collection_first_payment_key ON
+   (bill_id) WHERE remaining_before_vnd IS NULL` chặn; `reconciled_day_previous_key` được `reconciled_day_one_per_day_key ON
+   (sale_date) WHERE previous_reconciled_day_id IS NULL` chặn.
+5. **Định danh liên lạc tuỳ chọn** — không phải ai cũng khai: `account_username_key`, `account_email_key`, `account_phone_key`,
+   `customer_account_phone_key`, `customer_account_email_key`.
+
+Năm cột boolean đều là **cột tự tính `GENERATED ALWAYS AS … STORED`** (catalog `attgenerated = 's'`): PostgreSQL không tự đánh
+dấu cột tự tính là `NOT NULL`. `is_closed` (từ `status NOT NULL`) và `is_rolled_back`, `is_combo_line` (từ `IS NOT NULL`)
+không bao giờ rỗng; `is_door_delivery` và `parent_is_combo_line` rỗng khi cột nguồn rỗng (đơn không có cách giao, dòng không
+có cha), và khi đó khoá ngoại nhiều cột dùng chúng bỏ qua kiểm tra — đúng nghĩa *không áp dụng*. Không đổi gì.
 
 <a id="t-423"></a>
 ### T-423 — Phép kiểm: khoá ngoại mới phải có chỉ mục hoặc có lý do
