@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>T-411 · Bản đo trang chủ quán trên điện thoại</title>
+  <title>Điện thoại chủ quán · tổng quan và bản đo</title>
   <style>
     /* Màu và radius chép từ fe/src/app/globals.css:51-75,86-104; chỉ dùng cho bản đo. */
     :root{--background:oklch(1 0 0);--foreground:oklch(.145 0 0);--card:oklch(1 0 0);--card-foreground:oklch(.145 0 0);--primary:oklch(.205 0 0);--primary-foreground:oklch(.985 0 0);--muted:oklch(.97 0 0);--muted-foreground:oklch(.556 0 0);--destructive:oklch(.577 .245 27.325);--border:oklch(.922 0 0);--input:oklch(.922 0 0);--radius:10px;--pad-mark:rgba(44,151,216,.16);--gap-mark:rgba(242,159,54,.25)}
@@ -17,18 +17,92 @@
     @media(max-width:1060px){.comparison{flex-wrap:wrap}.sample.wide{width:min(640px,100%)}.sample{width:min(390px,100%)}}
     @media(max-width:700px){.page{padding:0}.intro,.data-panel{border-left:0;border-right:0;border-radius:0}.intro{margin-bottom:12px}.comparison{display:block}.sample{width:min(390px,100%);margin:0 auto 18px}.sample.wide{width:100%;max-width:100%;margin:0}.wide-scroll{overflow-x:auto;width:100%;padding-bottom:4px}.wide .phone{width:640px}.phone{border-left:0;border-right:0;border-radius:0}.layout{display:block}.data-panel{margin-top:18px}.measure-table{font-size:11px}}
   </style>
+  <style>
+    /* Tổng quan mới (2026-12-09). Lớp t-* để không đụng CSS bản đo gốc bên dưới. */
+    .t-wrap{max-width:560px;margin:0 auto;padding:0 0 32px}
+    .t-bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:8px 12px;background:color-mix(in oklch,var(--background) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--border)}
+    .t-btn{min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:10px;background:var(--background);color:var(--foreground);font-size:14px;line-height:20px;font-weight:500}
+    .t-btn:focus-visible,.t-item summary:focus-visible,.t-goc>summary:focus-visible{outline:2px solid var(--foreground);outline-offset:2px}
+    .t-btn.t-grow{flex:1}
+    .t-head{padding:24px 12px 16px}
+    .t-eyebrow{font-size:12px;line-height:16px;letter-spacing:.08em;color:var(--muted-foreground);font-weight:600}
+    .t-head h1{font-size:24px;line-height:32px;font-weight:600;margin:8px 0}
+    .t-lead{font-size:16px;line-height:24px}
+    .t-sec{margin-top:24px}
+    .t-sec>h2{font-size:20px;line-height:28px;font-weight:600;padding:0 12px;margin-bottom:12px}
+    .t-sec>h2 small{font-size:14px;font-weight:400;color:var(--muted-foreground);margin-left:8px}
+    .t-list{border-top:1px solid var(--border)}
+    .t-item{border-bottom:1px solid var(--border);background:var(--card)}
+    .t-item summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:12px;cursor:pointer}
+    .t-item summary::-webkit-details-marker{display:none}
+    .t-item summary .t-title{flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:500}
+    .t-item summary .t-title small{display:block;font-size:14px;line-height:20px;font-weight:400;color:var(--muted-foreground)}
+    .t-item summary:after{content:"Chi tiết";flex:none;font-size:14px;line-height:20px;color:var(--muted-foreground);border:1px solid var(--border);border-radius:8px;padding:4px 8px}
+    .t-item[open] summary:after{content:"Ẩn"}
+    .t-body{padding:0 12px 16px;font-size:14px;line-height:20px}
+    .t-body>*+*{margin-top:8px}
+    .t-body ul{list-style:disc;padding-left:20px}
+    .t-body code{font-size:13px}
+    .t-pill{flex:none;font-size:12px;line-height:16px;font-weight:600;padding:4px 8px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
+    .t-pill.can{color:var(--destructive);border-color:color-mix(in oklch,var(--destructive) 45%,transparent);background:color-mix(in oklch,var(--destructive) 8%,transparent)}
+    .t-pill.dang{background:var(--muted)}
+    .t-pill.xong{color:var(--muted-foreground)}
+    .t-item summary:has(.t-title small){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pill nut" "tieu nut";row-gap:4px;column-gap:12px}
+    .t-item summary:has(.t-title small)>.t-pill{grid-area:pill;justify-self:start}
+    .t-item summary:has(.t-title small)>.t-title{grid-area:tieu}
+    .t-item summary:has(.t-title small):after{grid-area:nut;align-self:center}
+    .t-pill.so{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--muted-foreground)}
+    .t-item.can{box-shadow:inset 4px 0 0 var(--destructive)}
+    .t-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px}
+    .t-stat{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--card);min-width:0}
+    .t-stat b{display:block;font-size:24px;line-height:32px;font-weight:600;font-variant-numeric:tabular-nums}
+    .t-stat span{font-size:12px;line-height:16px;color:var(--muted-foreground)}
+    .t-meter{height:4px;border-radius:2px;background:var(--muted);margin-top:8px;overflow:hidden}
+    .t-meter i{display:block;height:100%;background:var(--foreground)}
+    .t-scale{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px}
+    .t-scale span{font-size:14px;line-height:20px;border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums}
+    .t-note{font-size:14px;line-height:20px;color:var(--muted-foreground);padding:12px}
+    .t-goc{margin-top:24px;border-top:1px solid var(--border)}
+    .t-goc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px;cursor:pointer;font-size:16px;line-height:24px;font-weight:600}
+    .t-goc>summary::-webkit-details-marker{display:none}
+    .t-goc>summary:after{content:"Hiện bản đo";flex:none;font-size:14px;font-weight:500;border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+    .t-goc[open]>summary:after{content:"Ẩn bản đo"}
+    .t-goc>summary small{display:block;font-size:14px;line-height:20px;font-weight:400;color:var(--muted-foreground)}
+    @media(min-width:700px){.t-wrap{padding-top:16px}.t-list{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:0 12px}.t-item:last-child{border-bottom:0}}
+  </style>
 </head>
-<body class="show-spec">
+<body class="hide-spec">
+<div class="t-bar" role="toolbar" aria-label="Điều khiển trang">
+  <button class="t-btn t-grow" type="button" id="t-mo-het" aria-pressed="false">Hiện hết chi tiết</button>
+  <button class="t-btn" type="button" id="t-toi" aria-pressed="false">Tối</button>
+</div>
+<main class="t-wrap">
+  <header class="t-head">
+    <p class="t-eyebrow">TRANG CHỦ QUÁN · 390 PX · 2026-12-09</p>
+    <h1>Điện thoại chủ quán đang ở đâu</h1>
+    <p class="t-lead">Luật nhìn gọn đã chốt (ADR-152). Tổng quan đạt; còn <strong>11 trang</strong> chờ áp checklist. Năm việc dưới đây là chỗ cần xem trước.</p>
+  </header>
+  <div class="t-stats" aria-label="Tiến độ">
+    <div class="t-stat"><b>1/12</b><span>trang đã áp checklist</span><div class="t-meter"><i style="width:8%"></i></div></div>
+    <div class="t-stat"><b>2/4</b><span>component đã commit</span><div class="t-meter"><i style="width:50%"></i></div></div>
+    <div class="t-stat"><b>3</b><span>điều khiển dưới 44 px ở khung chung</span></div>
+  </div>
+  <section class="t-sec" aria-labelledby="t-can"><h2 id="t-can">Cần xem <small>bấm để mở</small></h2><div class="t-list"><details class="t-item can"><summary><span class="t-pill can">Cần làm</span><span class="t-title">Còn ba điều khiển dưới 44 px<small>Thanh điều hướng 36 · đăng xuất 28 · chuyển giao diện 32</small></span></summary><div class="t-body"><p>ADR-152 điểm 6: mọi điều khiển chính ≥ 44 px (<code>min-h-11</code>), đặt ở nơi dùng, không sửa size <code>Button</code>.</p><ul><li><code>thanh-dieu-huong.tsx:17,88</code> — <code>min-h-9</code> (36 px).</li><li><code>khung-theo-vai.tsx</code> — nút Đăng xuất <code>size="sm"</code> (28 px).</li><li>Nút chuyển giao diện 32 px (đo 2026-12-09).</li></ul><p>Cả ba nằm ở khung chung, nên sửa một lần là mọi trang chủ quán đều đổi.</p></div></details><details class="t-item dang"><summary><span class="t-pill dang">Đang sửa</span><span class="t-title">Thanh nút hộp thoại đè ô nhập<small>T-420 · ThanhHanhDongDay</small></span></summary><div class="t-body"><p>Ở 390 px, thanh nút <code>sticky bottom-0</code> lấn lề <code>p-4</code> của hộp thoại. Chrome tính mép dính theo mép trong phần lề nên đẩy thanh lên 16 px, đè nửa dưới ô <em>Lý do</em> và để trống 16 px dưới thanh.</p><p>Sửa: <code>-bottom-4</code>. Đã thử trên trình duyệt bằng cách ép kiểu: thanh sát đáy, ô nhập hiện đủ. Test kiểm tên lớp không bắt được; chỉ ảnh chụp bắt được.</p></div></details><details class="t-item can"><summary><span class="t-pill can">Cần làm</span><span class="t-title">Bảng Combo và Khoản chi cuộn ngang<small>T-421 · DongDanhSachDiDong</small></span></summary><div class="t-body"><p><code>combo.css:62</code> ép bảng 640 px; <code>khoan-chi.css:9-10</code> ép 420 và 560 px. Dưới <code>sm</code> đổi thành dòng danh sách.</p><p>Mỗi màn chỉ bày <strong>một</strong> bản (bảng hoặc danh sách) bằng hook <code>matchMedia</code>; không bày cả hai rồi ẩn bằng CSS.</p></div></details><details class="t-item can"><summary><span class="t-pill can">Cần làm</span><span class="t-title">Khoản chi có bảng màu tối cố định<small>khoan-chi.css dòng 1</small></span></summary><div class="t-body"><p><code>.kc-page</code> tự khai <code>--kc-bg:#101010</code> và nhiều mã màu viết thẳng, nên trang luôn tối, trái ADR-152 điểm 4. Sửa khi áp checklist trang Khoản chi.</p></div></details><details class="t-item can"><summary><span class="t-pill can">Cần làm</span><span class="t-title">Menu &amp; giá chưa sát mép<small>§6 hàng Bề rộng điện thoại</small></span></summary><div class="t-body"><p>Thẻ của Menu &amp; giá dưới <code>sm</code> chưa dùng lớp chung <code>theSatMep</code>. Sửa khi áp checklist trang Menu &amp; giá.</p></div></details></div></section>
+  <section class="t-sec" aria-labelledby="t-comp"><h2 id="t-comp">Bốn component điện thoại</h2><div class="t-list"><details class="t-item xong"><summary><span class="t-pill xong">Xong</span><span class="t-title">KhoiTrangThaiDoc<small>T-418 · tải lần đầu, lỗi + Đọc lại, rỗng</small></span></summary><div class="t-body"><p>Màn đầu: Menu &amp; giá, Tổng kết kỳ.</p></div></details><details class="t-item xong"><summary><span class="t-pill xong">Xong</span><span class="t-title">BoChonLocCham<small>T-419 · nhóm nút chọn có aria-pressed</small></span></summary><div class="t-body"><p>Màn đầu: bộ chọn kỳ Tổng quan, khoảng ngày Khoản chi; nút lên 44 px.</p></div></details><details class="t-item dang"><summary><span class="t-pill dang">Chờ commit</span><span class="t-title">ThanhHanhDongDay<small>T-420 · hàng nút cuối hộp thoại</small></span></summary><div class="t-body"><p>Màn đầu: hộp sửa có lý do (Menu &amp; giá), hộp số ngày muốn đủ (Tổng quan). Còn vòng sửa <code>-bottom-4</code>.</p></div></details><details class="t-item can"><summary><span class="t-pill can">Chưa làm</span><span class="t-title">DongDanhSachDiDong<small>T-421 · dòng thay bảng dưới sm</small></span></summary><div class="t-body"><p>Màn đầu: Combo, Khoản chi (hai bảng lọc theo ngày).</p></div></details></div><p class="t-note">Dòng của từng cái: <code>docs/product/4-fe/01-khung-fe.md</code> §4.</p></section>
+  <section class="t-sec" aria-labelledby="t-thang"><h2 id="t-thang">Thang đo</h2><div class="t-scale"><span>Chữ 14 · 16 · 20 · 24 · 30</span><span>Lề 4 · 8 · 12 · 16 · 24</span><span>Chạm ≥ 44</span><span>Cuộn ngang 0</span></div></section>
+  <section class="t-sec" aria-labelledby="t-nt"><h2 id="t-nt">Bảy nguyên tắc <small>ADR-152</small></h2><div class="t-list"><details class="t-item"><summary><span class="t-pill so">1</span><span class="t-title">Việc trước số</span></summary><div class="t-body"><p>Cờ, cảnh báo, việc chờ đứng trước khối số liệu.</p></div></details><details class="t-item"><summary><span class="t-pill so">2</span><span class="t-title">Chữ năm bậc</span></summary><div class="t-body"><p>14/20 · 16/24 · 20/28 · 24/32 · 30/36; ô nhập trên điện thoại 16 px.</p></div></details><details class="t-item"><summary><span class="t-pill so">3</span><span class="t-title">Lề năm bậc</span></summary><div class="t-body"><p>4 · 8 · 12 · 16 · 24 px.</p></div></details><details class="t-item"><summary><span class="t-pill so">4</span><span class="t-title">Màu có nghĩa</span></summary><div class="t-body"><p>Token trung tính; màu báo luôn kèm chữ; không thêm mã màu viết thẳng; cam là token <code>--brand</code> (T-417).</p></div></details><details class="t-item"><summary><span class="t-pill so">5</span><span class="t-title">Một kiểu thẻ</span></summary><div class="t-body"><p>Card phẳng; dưới <code>sm</code> sát mép bằng <code>theSatMep</code>.</p></div></details><details class="t-item"><summary><span class="t-pill so">6</span><span class="t-title">Chạm đủ rộng</span></summary><div class="t-body"><p>≥ 44 px ở mọi bề rộng; đặt ở nơi dùng hoặc component tầng 2.</p></div></details><details class="t-item"><summary><span class="t-pill so">7</span><span class="t-title">Gọn mà đủ dòng</span></summary><div class="t-body"><p>Chỉ đổi cách bày; muốn bỏ hay gộp khối phải hỏi chủ repo.</p></div></details></div>
+    <p class="t-note">Checklist từng trang: <a href="../chu_quan/triet-ly-thiet-ke.html">triet-ly-thiet-ke.html</a>. Đo lại: skill <code>ui-ux-dien-thoai</code> §5; cách dùng trong repo: <a href="skill-fe-nhat-quan.html#dung-cung-ui-ux">skill-fe-nhat-quan.html</a>.</p></section>
+  <details class="t-goc" id="t-ban-do"><summary><span>Bản đo gốc 2026-12-08 (T-411)<small>Khung 390 và 640 px, bảng tổng hợp chữ, lề, bo góc, chiều cao. Số đo trước ADR-152.</small></span></summary>
 <div class="page">
   <header class="intro">
     <p class="eyebrow">T-411 · 2026-12-08 · /chu-quan</p>
     <h1>Bản đo trang chủ quán trên điện thoại</h1>
     <p>Nhìn trực tiếp lề, khoảng cách, cỡ chữ, bo góc và chiều cao mà trang Tổng quan đang dùng. Khung 390 px mô phỏng dưới <code>sm</code>; khung 640 px cho thấy lớp <code>sm</code> bật lại. Các con số trong màn hình đều <strong>(minh hoạ)</strong>.</p>
-    <p class="notice">Bản đo code ngày 2026-12-08, không phải owner. Sửa ở đây là đề xuất; Claude đưa vào docs/product/4-fe/01-khung-fe.md rồi mới sửa code.</p><p class="notice">Cập nhật 2026-12-09: ADR-152 đã chốt luật nhìn gọn. Hai khung mẫu bên dưới <strong>vẫn là số đo ngày 2026-12-08</strong>, không vẽ lại; phần <a href="#update-title">Sau ADR-152</a> ở cột phải ghi chỗ nào đã đổi.</p>
+    <p class="notice">Bản đo code ngày 2026-12-08, không phải owner. Sửa ở đây là đề xuất; Claude đưa vào docs/product/4-fe/01-khung-fe.md rồi mới sửa code.</p>
     <p style="margin-top:10px">Trang khách có bảng riêng tại <a href="style.md#2-design-tokens-lấy-từ-nguồn">style.md §2</a>; bản này chỉ đo trang chủ quán.</p>
     <div class="controls">
-      <label class="switch"><input id="show-spec" type="checkbox" checked> Hiện nhãn đo</label>
-      <label class="switch"><input id="dark-toggle" type="checkbox"> Giao diện tối</label>
+      <label class="switch"><input id="show-spec" type="checkbox"> Hiện nhãn đo</label>
+      
       <span class="legend">Vùng tô: <i class="blue"></i>lề trong <i class="orange"></i>khoảng cách giữa khối. Màu tô chỉ để đọc bản đo.</span>
     </div>
   </header>
@@ -106,14 +180,18 @@
       <tr><td>Card từ sm</td><td><code>ring-1 ring-foreground/10</code></td><td>vòng viền 1</td><td><code>card.tsx:14</code></td></tr>
       <tr><td>nav / phần kỳ</td><td><code>border-b / border-t</code></td><td>1</td><td><code>thanh-dieu-huong.tsx:48</code>; <code>tong-ket-ky.tsx:80</code></td></tr>
       <tr><td>Input / Button outline</td><td><code>border border-input / border-border</code></td><td>1</td><td><code>input.tsx:10</code>; <code>button.tsx:7,13</code></td></tr>
-    </tbody></table></div><section class="review" aria-labelledby="review-title"><h2 id="review-title">Chỗ đáng xem lại</h2><p><strong>Nút và vùng chạm:</strong> nút form và bộ chọn kỳ cao 32 px; nút đăng xuất size <code>sm</code> cao 28 px; mục điều hướng tối thiểu 36 px (<code>button.tsx:24,26</code>, <code>form-toi-thieu.tsx:72</code>, <code>tong-ket-ky.tsx:35-37</code>, <code>khung-theo-vai.tsx:103-107</code>, <code>thanh-dieu-huong.tsx:17</code>). <a href="https://developer.apple.com/design/human-interface-guidelines/buttons">Apple HIG nêu vùng chạm 44 × 44 pt</a> để tham khảo bên ngoài, không phải luật repo; pt và CSS px là hai đơn vị khác nhau, và chiều cao nhìn thấy chưa chứng minh kích thước vùng chạm thực tế.</p><p><strong>Cỡ chữ nhập:</strong> ô <code>Input</code> dùng 16 px dưới <code>md</code> và 14 px từ <code>md</code>; màn mẫu 390 px thuộc nhánh 16 px (<code>input.tsx:10</code>). Đây là số đo theo breakpoint, chưa kết luận hành vi tự phóng của trình duyệt.</p><p><strong>Lề từ sm:</strong> ở 640 px, <code>main sm:p-6</code> và <code>voTrang sm:p-6</code> cộng thành 48 px mỗi bên, trước lề trong Card 16 px (<code>khung-theo-vai.tsx:120</code>, <code>khung-trang.ts:6</code>, <code>card.tsx:27,75</code>).</p></section><section class="review" aria-labelledby="update-title"><h2 id="update-title">Sau ADR-152 (2026-12-09)</h2><p><strong>Vùng chạm:</strong> ADR-152 điểm 6 đặt mọi điều khiển chính ≥ 44 px (<code>min-h-11</code>) ở nơi dùng hoặc component tầng 2, không sửa size của <code>Button</code>/<code>Input</code>. Đã làm: Tổng quan (T-416), bộ chọn kỳ và khoảng ngày qua <code>BoChonLocCham</code> (T-419). Hai hộp thoại dùng <code>ThanhHanhDongDay</code> (T-420) chưa commit. <strong>Còn lại:</strong> mục điều hướng <code>ThanhDieuHuong</code> vẫn 36 px; nút đăng xuất 28 px (<code>khung-theo-vai.tsx</code>, <code>size="sm"</code>); nút chuyển giao diện 32 px (đo 2026-12-09).</p><p><strong>Cỡ chữ nhập:</strong> giữ 16 px trên điện thoại (ADR-152 điểm 2). <strong>Lề từ sm:</strong> 48 px mỗi bên giữ nguyên (ADR-152 điểm 8, suy luận của Claude, chưa có đề xuất đổi).</p><p><strong>Thang:</strong> chữ năm bậc 14/20 · 16/24 · 20/28 · 24/32 · 30/36; lề năm bậc 4/8/12/16/24 px. Hai dòng <code>text-lg</code> 18 px trong bảng trái nằm ngoài thang; ở Tổng quan đã bỏ (T-416), màn khác sửa theo từng task. <strong>Màu cam:</strong> thành token <code>--brand</code> (T-417).</p><p><strong>Bốn component tầng 2:</strong> <code>KhoiTrangThaiDoc</code> (T-418, xong), <code>BoChonLocCham</code> (T-419, xong), <code>ThanhHanhDongDay</code> (T-420, chờ commit), <code>DongDanhSachDiDong</code> (T-421, chưa làm). Dòng của từng cái: <code>docs/product/4-fe/01-khung-fe.md</code> §4.</p><p><strong>Hai bẫy mới thấy khi đo:</strong> (1) thanh nút <code>sticky bottom-0</code> lấn lề <code>p-4</code> của hộp thoại bị Chrome đẩy lên 16 px, đè ô nhập; cần <code>-bottom-4</code>. Test không bắt được, chỉ ảnh chụp bắt được. (2) Bảng Combo và Khoản chi có <code>min-width</code> 420–640 px nên cuộn ngang ở 390; T-421 đổi sang dòng danh sách, mỗi màn chỉ bày một bản.</p><p><strong>Đo lại:</strong> dùng skill cấp người dùng <code>ui-ux-dien-thoai</code> §5 (script <code>do-dien-thoai.js</code>, 390 px, sáng và tối); cách dùng trong repo này: <a href="skill-fe-nhat-quan.html#dung-cung-ui-ux">skill-fe-nhat-quan.html</a>. Checklist mỗi trang: <a href="../chu_quan/triet-ly-thiet-ke.html">triet-ly-thiet-ke.html</a>.</p></section></aside>
+    </tbody></table></div><section class="review" aria-labelledby="review-title"><h2 id="review-title">Chỗ đáng xem lại</h2><p><strong>Nút và vùng chạm:</strong> nút form và bộ chọn kỳ cao 32 px; nút đăng xuất size <code>sm</code> cao 28 px; mục điều hướng tối thiểu 36 px (<code>button.tsx:24,26</code>, <code>form-toi-thieu.tsx:72</code>, <code>tong-ket-ky.tsx:35-37</code>, <code>khung-theo-vai.tsx:103-107</code>, <code>thanh-dieu-huong.tsx:17</code>). <a href="https://developer.apple.com/design/human-interface-guidelines/buttons">Apple HIG nêu vùng chạm 44 × 44 pt</a> để tham khảo bên ngoài, không phải luật repo; pt và CSS px là hai đơn vị khác nhau, và chiều cao nhìn thấy chưa chứng minh kích thước vùng chạm thực tế.</p><p><strong>Cỡ chữ nhập:</strong> ô <code>Input</code> dùng 16 px dưới <code>md</code> và 14 px từ <code>md</code>; màn mẫu 390 px thuộc nhánh 16 px (<code>input.tsx:10</code>). Đây là số đo theo breakpoint, chưa kết luận hành vi tự phóng của trình duyệt.</p><p><strong>Lề từ sm:</strong> ở 640 px, <code>main sm:p-6</code> và <code>voTrang sm:p-6</code> cộng thành 48 px mỗi bên, trước lề trong Card 16 px (<code>khung-theo-vai.tsx:120</code>, <code>khung-trang.ts:6</code>, <code>card.tsx:27,75</code>).</p></section></aside>
   </main>
 </div>
+  </details>
+</main>
 <script>
-  const showSpec = document.getElementById('show-spec');
-  const darkToggle = document.getElementById('dark-toggle');
-  showSpec.addEventListener('change', () => { document.body.classList.toggle('hide-spec', !showSpec.checked); document.body.classList.toggle('show-spec', showSpec.checked); });
-  darkToggle.addEventListener('change', () => document.documentElement.classList.toggle('dark', darkToggle.checked));
+  const showSpec=document.getElementById('show-spec');
+  showSpec.addEventListener('change',()=>{document.body.classList.toggle('hide-spec',!showSpec.checked);document.body.classList.toggle('show-spec',showSpec.checked);});
+  const toi=document.getElementById('t-toi');
+  toi.addEventListener('click',()=>{const on=document.documentElement.classList.toggle('dark');toi.setAttribute('aria-pressed',on);toi.textContent=on?'Sáng':'Tối';});
+  const moHet=document.getElementById('t-mo-het');
+  moHet.addEventListener('click',()=>{const mo=moHet.getAttribute('aria-pressed')!=='true';document.querySelectorAll('.t-item,.t-goc').forEach(d=>d.open=mo);moHet.setAttribute('aria-pressed',mo);moHet.textContent=mo?'Ẩn hết chi tiết':'Hiện hết chi tiết';});
 </script>
 </body>
 </html>
