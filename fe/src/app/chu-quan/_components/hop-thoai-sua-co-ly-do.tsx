@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
 import { canDocLaiGia, loiMenuGia, useDocLaiMenuGia, useLenhGia, type LenhGia } from "./du-lieu-menu-gia";
 
 const cauHinh = {
@@ -71,7 +72,7 @@ export function HopThoaiSuaCoLyDo({ lenh, ten, hienTai, bao }: {
     setMo(open);
   }}>
     <DialogTrigger asChild><Button variant="outline" className="min-h-11" aria-label={`${c.dong} ${ten}`}>{c.dong}</Button></DialogTrigger>
-    <DialogContent showCloseButton={false}>
+    <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-h-none sm:overflow-visible">
       <DialogTitle>{c.dong} {ten}</DialogTitle>
       <DialogDescription>{lenh.loai === "so-luong" ? "Nếu quán đang trong giờ bán, số lượng mới áp ngay cho các lượt gọi sau khi lưu; đơn đã đặt giữ số cũ." : "Nhập lý do cho thay đổi này."}</DialogDescription>
       <form onSubmit={gui} noValidate className="space-y-4">
@@ -87,10 +88,10 @@ export function HopThoaiSuaCoLyDo({ lenh, ten, hienTai, bao }: {
           })}
         </fieldset>
         {thongBao && <p role="alert">{thongBao}</p>}
-        <div className="flex gap-2">
+        <ThanhHanhDongDay nhan={lenh.loai === "ngung" ? "Ngừng bán hoặc huỷ" : "Lưu hoặc huỷ"}>
           <Button type="submit" disabled={ban} className="min-h-11">{ban && <LoaderCircle aria-hidden className="animate-spin" />}{ban ? "Đang lưu…" : lenh.loai === "ngung" ? "Ngừng bán" : "Lưu"}</Button>
           <Button type="button" variant="outline" disabled={ban} className="min-h-11" onClick={() => setMo(false)}>Huỷ</Button>
-        </div>
+        </ThanhHanhDongDay>
       </form>
     </DialogContent>
   </Dialog>;

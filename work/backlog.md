@@ -92,7 +92,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 
-- [ ] T-420 **Chưa có `ThanhHanhDongDay` dùng chung cho nút của form dài trên điện thoại** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/menu-gia` và `/khach/tai-khoan`
+- [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-421 **Bảng Combo và Khoản chi phải cuộn ngang ở 390 px; chưa có `DongDanhSachDiDong`** — L1, ADR-152 điểm 10; hai màn đầu `/chu-quan/combo` và `/chu-quan/khoan-chi`
 - [ ] T-423 **Khoá ngoại mới không bị buộc quyết chuyện chỉ mục: chưa quy ước, chưa phép kiểm** — L1 (thêm test và quy ước, không đổi schema), đề xuất DB-B của `work/proposals/improve/data-base/danh-gia-db-2026-12-09.md`, mở 2026-12-09 theo yêu cầu chủ repo; **chờ chủ repo chọn chỗ đặt danh sách miễn** trước khi làm · [chi tiết](#t-423)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
@@ -964,6 +964,71 @@ lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js`
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-411"></a>
+### T-420 — `ThanhHanhDongDay` dùng chung
+
+ADR-152 điểm 10. Hai màn đầu được chọn khác bản đề xuất T-413 (bản ấy ghi `/khach/tai-khoan`). Đây là lựa chọn của Claude
+2026-12-09, với hai lý do:
+- trang khách có `ThanhTabKhach` cố định ở đáy, một thanh dính đáy sẽ chồng lên nó;
+- ADR-152 là luật cho trang chủ quán.
+
+Vì vậy dùng hai hộp thoại cùng khuôn:
+- `HopThoaiSuaCoLyDo` (`fe/src/app/chu-quan/_components/hop-thoai-sua-co-ly-do.tsx`, khoảng dòng 89–92), nút *Lưu/Ngừng bán* ·
+  *Huỷ*;
+- `HopThoaiSoNgay` (`khoi-nguyen-lieu-ky.tsx`, khoảng dòng 167–172), nút *Lưu* · *Về mặc định* · *Huỷ*.
+
+Acceptance:
+1. Có `fe/src/components/shared/thanh-hanh-dong-day.tsx` kèm test riêng. Nó bọc các nút do màn truyền, giữ thứ tự, có
+   `role="group"` với nhãn do màn đặt.
+   - Dưới `sm`: các nút chia đều bề ngang, mỗi nút cao ≥ 44 px, dính đáy vùng cuộn của hộp thoại (`sticky bottom-0`), nền
+     `bg-background`, kẻ trên.
+   - Từ `sm`: một hàng nút như cũ.
+2. Hai hộp thoại dùng nó. Chữ, thứ tự nút, kiểu `submit`/`button`, trạng thái tắt khi đang gửi và test hiện có không đổi.
+3. Thêm dòng §4 của `docs/product/4-fe/01-khung-fe.md`. `./scripts/gate.sh` xanh. Claude mở hai hộp thoại ở 390 và chụp lại.
+
+**Bàn giao giữa chừng 2026-12-09** (Claude, hết context).
+
+Đã xong:
+- Codex làm hai vòng (phiếu, báo cáo ở `../lean_wt/_claude_logs/T-420/`).
+- Vòng 2 sửa `bg-background` → `bg-popover` và thêm `rounded-b-xl`.
+- Test 40/40 và `check-fe-rules` xanh.
+- Claude đã đọc diff: lề âm `-mx-4 -mb-4` khớp `p-4` của `DialogContent`. Hai `DialogContent` thêm
+  `max-h-[calc(100dvh-2rem)] overflow-y-auto` dưới `sm`.
+
+Gate đã chạy, log ở `../lean_wt/_claude_logs/T-420/gate.log`.
+
+Còn lại:
+1. Đọc kết quả gate.
+2. Chụp hai hộp thoại ở 390, cả sáng lẫn tối.
+3. Tick task.
+4. Commit tách riêng dòng backlog của T-420 (backlog có nhiều dòng chưa commit của task khác).
+
+**Vòng 3** (2026-12-09, Claude chụp ở 390). Gate chạy lại xanh, nhưng ảnh cho thấy thanh nút đè lên nửa dưới ô *Lý do* ở cả hai
+hộp thoại, sáng lẫn tối, và để trống 16 px dưới thanh. Hộp thoại không cuộn (`scrollHeight` 304 = `clientHeight`).
+
+Nguyên nhân: Chrome tính `sticky bottom-0` theo mép trong phần lề `p-4` của vùng cuộn. Thanh nút lấn lề bằng `-mb-4`, nên bị đẩy lên
+16 px. Sửa: `bottom-0` → `-bottom-4`, khớp với lượng lề đã lấn. Acceptance 1 đọc *dính đáy* theo nghĩa đó. Test chỉ kiểm lớp, nên
+lỗi này chỉ ảnh chụp mới bắt được.
+
+**Bàn giao 2026-12-09 12:20** (Claude, hết context):
+- Phiếu vòng 3: `../lean_wt/_claude_logs/T-420/phieu-vong3.md`. Lần chạy Codex đầu dừng vì hết hạn mức (mở lại khoảng 13:05)
+  và chưa sửa file nào (`codex-vong3.log`).
+- Claude đã thử `bottom:-1rem` bằng `addStyleTag`: thanh 501–574, đáy hộp 574, ô *Lý do* kết thúc ở 485, không còn đè.
+  Script: `chup.js` (chụp và đo bốn ảnh) và `thu-sua.js` trong cùng thư mục.
+- Gate lần 2 trước vòng 3 xanh (`gate2.log`).
+
+Còn lại:
+1. Giao vòng 3.
+2. Đọc diff.
+3. Chạy `gate.sh` (tắt `make dev` trước).
+4. Chụp lại bằng `chup.js`.
+5. Tick và commit (blob backlog = HEAD + đúng dòng T-420).
+
+**Vòng 3 xong 2026-12-09 18:2x** (Claude, phiên YEUTHICH — T-420 chặn YEUTHICH-06/08 vì chúng dùng `ThanhHanhDongDay`). Codex hết
+hạn mức nên Claude tự áp bản sửa đã thử: `sticky bottom-0` → `sticky -bottom-4` (test lớp sửa theo). Chụp lại bằng `chup.js`, ảnh ở
+`../lean_wt/_claude_logs/T-420/anh-vong3/`: thanh đáy 574 / 596 trùng đáy hộp, ô *Lý do* không còn bị đè, mọi nút cao 44 px,
+`scrollWidth` 390, không `pageerror`, sáng và tối. Test 40/40 của ba file. Gate đầy đủ vòng 2 xanh (`gate2.log`); sau vòng 3 chạy
+`check-fe-rules` và `fe-check` (xem commit).
+
 ### T-419 — `BoChonLocCham` dùng chung
 
 ADR-152 điểm 10 và 6. Có hai nhóm nút chọn đang tự dựng:

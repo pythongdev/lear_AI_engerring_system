@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
 import type { components } from "@/lib/api/schema";
 
 import { loiDatSoNgay, useDatSoNgay } from "./du-lieu-tong-ket-ky";
@@ -148,7 +149,7 @@ function HopThoaiSoNgay({ thu }: { thu: Thu }) {
       setMo(open);
     }}>
       <DialogTrigger asChild><Button variant="outline" className="min-h-11" aria-label={`Đặt số ngày muốn đủ ${thu.name}`}>Đặt số ngày muốn đủ</Button></DialogTrigger>
-      <DialogContent showCloseButton={false}>
+      <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-h-none sm:overflow-visible">
         <DialogTitle>Đặt số ngày muốn đủ {thu.name}</DialogTitle>
         <DialogDescription>Lượng gợi ý mua tính để đủ dùng trong số ngày này. Đây là gợi ý, chủ quán quyết.</DialogDescription>
         <form onSubmit={gui} noValidate className="space-y-4">
@@ -164,12 +165,12 @@ function HopThoaiSoNgay({ thu }: { thu: Thu }) {
             })}
           </fieldset>
           {thongBao && <p role="alert">{thongBao}</p>}
-          <div className="flex flex-wrap gap-2">
+          <ThanhHanhDongDay nhan="Lưu, về mặc định hoặc huỷ" className="sm:flex-wrap">
             <Button type="submit" disabled={ban} className="min-h-11">{ban && <LoaderCircle aria-hidden className="animate-spin" />}{ban ? "Đang lưu…" : "Lưu"}</Button>
             <Button type="submit" variant="outline" disabled={ban || thu.target_days_is_default} className="min-h-11"
               onClick={() => { veMacDinh.current = true; }}>Về mặc định</Button>
             <Button type="button" variant="outline" disabled={ban} className="min-h-11" onClick={() => setMo(false)}>Huỷ</Button>
-          </div>
+          </ThanhHanhDongDay>
         </form>
       </DialogContent>
     </Dialog>
