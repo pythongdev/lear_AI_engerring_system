@@ -38,3 +38,7 @@ func (r repository) daKy(ctx context.Context, ngay string) (bool, error) {
 func (r repository) ngoaiGio(ctx context.Context, moc time.Time) (bool, error) {
 	return r.q.NgoaiGio(ctx, pgtype.Timestamptz{Time: moc, Valid: true})
 }
+
+func (r repository) hoanGiao(ctx context.Context, moc time.Time) (bool, error) {
+	return r.q.HoanGiao(ctx, pgtype.Timestamptz{Time: moc, Valid: true})
+}

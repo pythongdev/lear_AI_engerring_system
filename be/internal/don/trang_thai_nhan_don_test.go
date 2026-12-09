@@ -8,6 +8,12 @@ package don_test
 
 import (
 	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -32,8 +38,11 @@ func canTrangThai(t *testing.T, r traLoi, nhan bool, lyDo any) {
 	if s := r.chu("read_at"); s == "" {
 		t.Fatalf("thiếu read_at: %v", r.body)
 	}
-	if len(r.body) != 3 {
-		t.Fatalf("chỉ trả đúng ba khoá accepting_orders, reason, read_at; có %v", r.body)
+	if _, ok := r.body["delivery_deferred"].(bool); !ok {
+		t.Fatalf("thiếu delivery_deferred (boolean, T-428): %v", r.body)
+	}
+	if len(r.body) != 4 {
+		t.Fatalf("chỉ trả đúng bốn khoá accepting_orders, reason, read_at, delivery_deferred; có %v", r.body)
 	}
 }
 
@@ -80,5 +89,83 @@ func TestI008_TrangThaiNhanDonKhongGhi(t *testing.T) {
 	}
 	if sau := n.demTatCa(t); sau != truoc {
 		t.Fatalf("đọc trạng thái mà ghi: %s → %s", truoc, sau)
+	}
+}
+
+// T-428 (ADR-153 Sửa đổi 2026-12-10, Claude viết TRƯỚC code): delivery_deferred = giờ quán của mốc đọc nằm trong
+// [mốc đầu, mốc cuối) của dòng "Giờ nhận ship" ở shop-facts §1 ("Trước 07:00 và sau 09:00"). Độc lập với accepting_orders:
+// không chặn, không đổi lời từ chối nào; đơn giao trong khung vẫn được nhận. Codex làm cho xanh, KHÔNG sửa kỳ vọng.
+
+// gioNhanShip đọc hai mốc của dòng "Giờ nhận ship" — không gõ lại con số.
+func gioNhanShip(t *testing.T) (dau, cuoi time.Duration) {
+	t.Helper()
+	goc, err := exec.Command("git", "rev-parse", "--show-toplevel").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(strings.TrimSpace(string(goc)), "master_plan", "shop-facts.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?m)^\| Giờ nhận ship \| \*\*Trước (\d{2}):(\d{2}) và sau (\d{2}):(\d{2})\*\*`).FindStringSubmatch(string(raw))
+	if m == nil {
+		t.Fatal("không đọc được dòng Giờ nhận ship ở master_plan/shop-facts.md §1")
+	}
+	var so [4]int
+	for i := range so {
+		so[i], _ = strconv.Atoi(m[i+1])
+	}
+	return time.Duration(so[0])*time.Hour + time.Duration(so[1])*time.Minute, time.Duration(so[2])*time.Hour + time.Duration(so[3])*time.Minute
+}
+
+func hoan(t *testing.T, r traLoi) bool {
+	t.Helper()
+	v, ok := r.body["delivery_deferred"].(bool)
+	if !ok {
+		t.Fatalf("delivery_deferred phải là boolean: %v", r.body)
+	}
+	return v
+}
+
+// Bốn mốc quanh hai đầu khung: trước đầu một phút ⇒ false; đúng đầu ⇒ true; giữa ⇒ true; đúng cuối ⇒ false.
+func TestI008_HoanGiaoTheoGioNhanShip(t *testing.T) {
+	n := dungNgoai(t)
+	dau, cuoi := gioNhanShip(t)
+	for i, ca := range []struct {
+		lech time.Duration
+		muon bool
+	}{{dau - time.Minute, false}, {dau, true}, {dau + (cuoi-dau)/2, true}, {cuoi, false}} {
+		datDongHo(t, n.luc(13+i, ca.lech))
+		r := n.trangThai(t)
+		if r.status != http.StatusOK {
+			t.Fatalf("mốc %v: muốn 200; có %d %v", ca.lech, r.status, r.body)
+		}
+		if got := hoan(t, r); got != ca.muon {
+			t.Fatalf("mốc %v: delivery_deferred muốn %v; có %v", ca.lech, ca.muon, r.body)
+		}
+	}
+}
+
+// Độc lập với accepting_orders: tạm dừng trong khung vẫn báo hoãn; không tạm dừng thì đơn giao trong khung vẫn được nhận.
+func TestI008_HoanGiaoKhongChanDon(t *testing.T) {
+	n := dungNgoai(t)
+	dau, cuoi := gioNhanShip(t)
+	giua := dau + (cuoi-dau)/2
+
+	datDongHo(t, n.luc(20, giua))
+	r := n.trangThai(t)
+	canTrangThai(t, r, true, nil)
+	if !hoan(t, r) {
+		t.Fatalf("giữa khung phải báo hoãn: %v", r.body)
+	}
+	canDat(t, n.taoKenh(t, "delivery"), http.StatusCreated)
+
+	bat := n.luc(21, giua)
+	n.tamDung(t, bat.Add(-time.Minute), bat.Add(time.Hour))
+	datDongHo(t, bat)
+	r = n.trangThai(t)
+	canTrangThai(t, r, false, "order_intake_paused")
+	if !hoan(t, r) {
+		t.Fatalf("tạm dừng không làm mất cờ hoãn giao: %v", r.body)
 	}
 }

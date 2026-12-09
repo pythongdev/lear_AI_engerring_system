@@ -51,3 +51,8 @@ func ChoGhi(ctx context.Context, tx pgx.Tx) (time.Time, string, error) {
 func NgoaiGio(ctx context.Context, tx pgx.Tx, moc time.Time) (bool, error) {
 	return newRepository(tx).ngoaiGio(ctx, moc)
 }
+
+// HoanGiao dùng múi giờ phiên kết nối; chỉ báo hoãn giao, không chặn nhận đơn.
+func HoanGiao(ctx context.Context, tx pgx.Tx, moc time.Time) (bool, error) {
+	return newRepository(tx).hoanGiao(ctx, moc)
+}

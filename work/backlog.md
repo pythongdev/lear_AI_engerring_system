@@ -96,7 +96,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-432 **Chữ người gõ (tên khách, ghi chú, địa chỉ giao, lý do, nhận xét…) không có độ dài tối đa ở database, hợp đồng lẫn backend** — L2 (lược đồ và hợp đồng công khai), mở 2026-12-10 từ lượt rà database thứ ba (`work/proposals/improve/data-base/danh-gia-db-2026-12-09.md` §6, DB-F), chủ repo bảo *"bạn hãy làm tiếp"*; **chờ chủ repo chọn con số độ dài** trước khi viết ADR · [chi tiết](#t-432)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
-- [ ] T-428 **Đơn giao đặt trên web từ 07:00 đến 09:00 chưa báo khách là giao sau 9h** — L2 (câu báo theo giờ server, có thể chạm hợp đồng), chủ repo chọn *"Vẫn nhận, báo giao sau 9h"* 2026-12-09 (đóng U-131); Claude thiết kế nguồn giờ, Codex làm · [chi tiết](#t-428)
 - [x] QR-02 **Cửa theo dõi bàn chưa trả danh sách lượt (giờ, trạng thái, tiền mỗi lượt)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-02); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `rounds` trong cửa theo dõi bàn, hợp đồng 0.93.0
 - [x] QR-03 **Chưa có cửa công khai báo quán *đang nhận đơn* cho huy hiệu Đang mở** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-03); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `GET /order-intake/status`, hợp đồng 0.94.0
 - [x] QR-04 **Đầu trang QR chưa có dải ba bước, ô tìm và danh mục chưa dính** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-04); **xong 2026-12-09** (Claude làm): đầu màn, dải ba bước, ô tìm + danh mục dính; ảnh 390 px để QR-13
@@ -122,6 +121,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-428 **Đơn giao đặt trên web từ 07:00 đến 09:00 chưa báo khách là giao sau 9h** — L2 (câu báo theo giờ server, có thể chạm hợp đồng), chủ repo chọn *"Vẫn nhận, báo giao sau 9h"* 2026-12-09 (đóng U-131); Claude thiết kế nguồn giờ, Codex làm · [chi tiết](#t-428); **xong 2026-12-10**: `delivery_deferred` ở `GET /order-intake/status`, câu báo ở `/dat-mon`, hợp đồng 0.95.0
 - [x] T-431 **Thân JSON gửi lên không bị giới hạn kích thước: trang công khai gửi được một tên khách vài MB và database ghi nguyên** — L1 (thêm middleware, không đổi hợp đồng: thân quá lớn trả `invalid_request` như mọi JSON hỏng), mở 2026-12-10 từ lượt rà database thứ ba (DB-E), chủ repo bảo *"bạn hãy làm tiếp"*; Claude làm · [chi tiết](#t-431); **xong 2026-12-10**: `middleware.GioiHanThan` 64 KiB gắn đầu router; đơn web tên 100 000 chữ trước 201, nay 400 `invalid_request`, không ghi; be-check 35/35, db-check xanh trong worktree `../lean_wt/T-431`
 - [x] VH-03 **Đầu trang Vận hành chưa có trạng thái luồng và nút đọc lại biểu tượng; báo khoảng mù chưa ở đầu; trang tự khai màu `--vh-*`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-03); **xong 2026-12-09**: Claude tự làm (Codex hết hạn mức)
 - [x] VH-04 **Vận hành chưa có dải bốn thẻ số và thanh nhảy dính** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-04); **xong 2026-12-09**: Claude tự làm
@@ -822,9 +822,24 @@ nhận ship trước 07:00 và sau 09:00; đơn giao đặt trên web trong khun
 **Cách đọc, chưa phải lời:** câu báo hiện ở `/dat-mon` khi khách chọn giao tận nơi, và sau khi gửi thành công; *trong khung
 07:00–09:00* phải xét theo đồng hồ **server** (01-khung-fe §2) — nguồn có thể là một trường thêm vào `GET /order-intake/status`
 của ADR-153 điểm 2 (cần một dòng *Sửa đổi* của ADR-153) hoặc lời báo trong phản hồi gửi đơn. Đơn hotline giờ ấy chưa có lời.
-**Acceptance (dự kiến, Claude chốt khi nhận):** thiết kế nguồn giờ ghi vào ADR; test ba mốc 06:59 · 07:30 · 09:00 theo giờ
-server; câu báo không chặn nút đặt; gate xanh.
+**Acceptance (Claude chốt 2026-12-10 khi nhận, thiết kế ở ADR-153 *Sửa đổi 2026-12-10*):**
+1. `GET /order-intake/status` trả thêm `delivery_deferred` (bắt buộc, boolean). Test backend viết trước
+   (`be/internal/don/trang_thai_nhan_don_test.go`, `TestI008_HoanGiao*` — tên mang mã I-008 theo QC-17): bốn mốc giờ quán 06:59 → `false`, 07:00 → `true`, 07:30 →
+   `true`, 09:00 → `false`, mốc đọc từ dòng *Giờ nhận ship* của shop-facts; khi tạm dừng trong 07:30 vẫn `true` (độc lập với
+   `accepting_orders`); gửi đơn `delivery` lúc 07:30 vẫn 201. Đúng bốn khoá trả về.
+2. Hợp đồng `IntakeStatus` thêm trường, `info.version` tăng bậc phụ, `schema.ts` sinh lại; `check-api-contract` xanh.
+3. `/dat-mon`: test FE viết trước (`fe/src/app/dat-mon/t428.test.tsx`) — `true` thì có câu báo `role="status"` chứa giờ từ
+   `SHOP_DELIVERY_HOURS`, nút *Đặt đơn* không bị khoá vì câu ấy; `false` hay lỗi đọc thì không có câu; không sửa
+   `fe/src/app/ban/_components/phieu-khach.tsx`.
+4. `./scripts/gate.sh` xanh phần của task; Claude chụp `/dat-mon` ở 390 sáng/tối với `delivery_deferred` giả `true`.
 
+
+**Bàn giao 2026-12-10.** Thực hiện: Codex (worktree `../lean_wt/T-428`, nhánh `codex/T-428`; phiếu, báo cáo, gate, ảnh ở
+`../lean_wt/_claude_logs/T-428/`). Duyệt: Claude — đọc diff, đưa về cây chính, `./scripts/gate.sh` xanh đủ (be-check 35/35 gói trên
+PostgreSQL thật gồm `TestI008_HoanGiao*`, db-check, check-api-contract 0.95.0, fe-check). Test đổi tên từ `TestT428_*` sang
+`TestI008_*` theo QC-17. Ảnh `/dat-mon` 390 sáng/tối với `delivery_deferred` giả `true` (chặn đường ở trình duyệt vì backend dev
+đang chạy là bản cũ): câu báo hiện, `scrollWidth` 390, không `pageerror`. Không sửa `fe/src/app/ban/`. Còn mở: đơn hotline trong
+khung 07:00–09:00 chưa có lời (ghi ở ADR-153 *Sửa đổi 2026-12-10*).
 <a id="t-427"></a>
 ### T-427 — Mở lane QR: chuyển bản thiết kế trang gọi món QR thành code
 

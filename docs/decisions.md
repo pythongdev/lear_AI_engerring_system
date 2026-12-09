@@ -9419,6 +9419,19 @@ chủ repo chọn lúc ấy). Câu đơn giao 07:00–09:00 đã có lời cùng
 **Applies to:** `QR-01` · `QR-02` · `QR-03` · `QR-10` · `QR-11` · ADR-148 · ADR-097 · I-023 · `master_plan/shop-facts.md` §1,
 §6.8 · `docs/product/4-fe/01-khung-fe.md` §2.
 
+**Sửa đổi 2026-12-10** (Claude Code, `T-428`, mức L2; theo lời chủ repo 2026-12-09 *"Vẫn nhận, báo giao sau 9h"* ở
+`master_plan/shop-facts.md` §1 dòng *Giờ nhận ship*; phần dưới đây là thiết kế của Claude, không phải lời chủ repo):
+`IntakeStatus` thêm trường bắt buộc `delivery_deferred: boolean` — `true` khi giờ quán của `read_at` nằm trong
+**[07:00, 09:00)**, khung quán không đi ship. Luật giờ đặt ở file SQL `hoan_giao.sql` của gói `ngayban` (`HoanGiao`), cạnh
+`ngoai_gio.sql`, cùng phép đổi múi giờ theo phiên kết nối; test đọc hai mốc từ dòng *Giờ nhận ship* của shop-facts, không gõ
+lại số. Trường **độc lập** với `accepting_orders` (chỉ nói giờ, không nói kênh): không chặn, không đổi lời từ chối nào, đơn
+giao trong khung vẫn được nhận. `/dat-mon` đọc cửa này lúc mở trang, khi quay lại cửa sổ và mỗi 60 giây; `true` thì hiện một câu
+báo phía trên phiếu (không trong `PhieuKhach` dùng chung với trang QR), không khoá nút đặt, câu còn đó sau khi gửi xong. Chữ
+giờ trong câu đọc từ hằng số `SHOP_DELIVERY_HOURS` ở `fe/src/lib/seo.ts` (điểm 3). Hợp đồng cộng thêm ⇒ bậc phụ.
+**Suy ra, chưa phải lời:** đúng 07:00 tính là trong khung, đúng 09:00 là *sau 9h* (ngoài khung); câu chỉ báo cho đơn **web**
+— đơn hotline giờ ấy chưa có lời. *Bị bỏ:* báo trong phản hồi gửi đơn (không báo được trước khi khách đặt); suy từ đồng hồ
+máy khách (trái `01-khung-fe.md` §2).
+
 ## ADR-154 — Mỗi khoá ngoại có chỉ mục đứng đầu bằng một cột của nó hoặc một dòng miễn có lý do; danh sách miễn là file `*.ignore`, phép kiểm là một bước của `db-check`
 
 **Status:** **Đã chốt** (2026-12-09, Claude Code viết ở `T-423`, mức **L1**; chủ repo giao Claude chọn chỗ đặt danh sách miễn —

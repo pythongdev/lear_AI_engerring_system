@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.94.0
+  version: 0.95.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -9320,7 +9320,7 @@ components:
     IntakeStatus:
       type: object
       additionalProperties: false
-      required: [accepting_orders, reason, read_at]
+      required: [accepting_orders, reason, read_at, delivery_deferred]
       properties:
         accepting_orders:
           type: boolean
@@ -9332,6 +9332,9 @@ components:
             - type: 'null'
         read_at:
           $ref: '#/components/schemas/Instant'
+        delivery_deferred:
+          type: boolean
+          description: true khi giờ quán của read_at nằm trong [07:00, 09:00), độc lập với accepting_orders và không chặn đặt đơn.
     IntakeSpell:
       type: object
       required: [id, started_at, started_by_person_id, ended_at, ended_by_person_id]

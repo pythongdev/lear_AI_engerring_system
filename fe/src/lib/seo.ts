@@ -38,6 +38,9 @@ export const SHOP_OPENING_HOURS = {
   closes: "11:00",
 } as const;
 
+// Giờ nhận ship: master_plan/shop-facts.md §1, dòng Giờ nhận ship (ADR-153 điểm 3).
+export const SHOP_DELIVERY_HOURS = { truoc: "07:00", sau: "09:00" } as const;
+
 export function restaurantJsonLd(baseUrl: string | undefined): string {
   return JSON.stringify({
     "@context": "https://schema.org",

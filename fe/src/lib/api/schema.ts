@@ -4784,6 +4784,8 @@ export interface components {
             /** @description null khi đang nhận; nếu không là đúng mã từ chối mà lần gửi QR cùng mốc sẽ nhận. */
             reason: ("order_intake_paused" | "outside_selling_hours" | "shop_not_seeing_orders") | null;
             read_at: components["schemas"]["Instant"];
+            /** @description true khi giờ quán của read_at nằm trong [07:00, 09:00), độc lập với accepting_orders và không chặn đặt đơn. */
+            delivery_deferred: boolean;
         };
         IntakeSpell: {
             /** Format: int64 */
