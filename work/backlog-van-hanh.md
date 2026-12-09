@@ -91,12 +91,14 @@ tuần tự; VH-02 là BE, chạy song song được với VH-03…VH-05.
 ba cột bánh.
 **Acceptance** ba câu có lời ghi ngày và người, hoặc là `U-XXX` mở; VH-02 được nhận hay bỏ rõ ràng.
 **Nhận việc**
+Claude Code, 2026-12-09. Chủ repo trả lời cùng ngày: (a) *"Thêm vào backend"* → VH-02 được nhận; (b) *"Hiện đủ số"*;
+(c) *"Thịt · Mộc nhĩ · Chay"*. Ghi vào dòng `/chu-quan/van-hanh` §2 của [01-khung-fe.md][khung]. **Xong.**
 
 <a id="vh-02"></a>
 ### VH-02 — `GET /service-board` trả mốc gọi của phiên (nếu VH-01 chọn)
 
-**Mức** L2 (hợp đồng). **Ai** Claude viết test trước, Codex làm, Claude duyệt. **Chờ** VH-01; bỏ bước nếu chủ repo chọn bỏ
-chữ *lúc*.
+**Mức** L2 (hợp đồng). **Ai** Claude viết test trước, Codex làm, Claude duyệt. **Chờ** VH-01 (đã chọn thêm, 2026-12-09); QR-02 · QR-03 đã về clone chính, vì chung `openapi.yaml` ·
+`schema.ts`.
 **Làm** thêm trường mốc (ví dụ mốc tạo đơn đã duyệt sớm nhất của phiên — Claude chốt nghĩa trong phiếu) vào
 `ServiceBoardSession`; hợp đồng, code, test cùng bước (Gate 1g); tăng phiên bản hợp đồng; sinh lại
 `fe/src/lib/api/schema.ts`. Không đổi các trường đang có.
@@ -120,7 +122,7 @@ xanh.
 <a id="vh-04"></a>
 ### VH-04 — Dải bốn thẻ số và thanh nhảy dính
 
-**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** VH-03; thẻ *Bánh còn thiếu* chờ VH-01 (c).
+**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** VH-03; thẻ *Bánh còn thiếu* cộng `missing` của Thịt · Mộc nhĩ · Chay (VH-01 c).
 **Làm** khối `TheSo`: bốn thẻ là liên kết neo tới khối (thẻ *Đơn chờ duyệt* nhấn màu, dòng phụ như bản thiết kế); số đơn
 chờ từ hàng chờ, số bàn từ `service_group`, *trên N bàn* từ cách đọc 4; hàng chờ lỗi thì thẻ hiện `–`, không hiện 0.
 Thanh nhảy năm mục dính ngay dưới đầu trang, mục *Cộng thử* kèm số đơn chờ, `aria-current` theo khối đang xem
@@ -174,7 +176,7 @@ và nút *Xác nhận đem ra* mới bật. *Từ chối đơn {id}*: *Giữ đ�
 <a id="vh-08"></a>
 ### VH-08 — Cộng thử ghép đơn: thẻ đơn chờ, bàn sắp phục vụ, khối so sánh
 
-**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** VH-07; số liên hệ chờ VH-01 (b).
+**Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** VH-07; số liên hệ hiện đủ, không che (VH-01 b).
 **Làm** khối `CongThuGhepDon`: câu *Hàng chờ kéo lại mỗi 20 giây.* (lấy từ `poll_interval_seconds`, không viết số); thẻ đơn
 chờ có biểu tượng theo `channel_code`, tiêu đề *Đơn {id} · Bàn N / Giao tận nơi / Khách đến lấy*, *◆ Chờ duyệt*, *Nhận lúc*,
 *Số liên hệ*, dòng món gọn, *Tổng đơn* (`total_vnd`), hàng hai nút *Từ chối* · *Duyệt đơn* có `aria-label` kèm số đơn; hàng
