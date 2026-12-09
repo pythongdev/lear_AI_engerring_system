@@ -48,7 +48,7 @@ function BangTungNgay({ data }: { data: TongKet }) {
   const r4 = ngayCua("R4");
   const r5 = ngayCua("R5");
   return <Table className="caption-top min-w-[28rem] [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1">
-    <TableCaption className="mt-0 text-left font-medium text-foreground">Số người từng ngày</TableCaption>
+    <TableCaption className="mt-1 text-left font-medium text-foreground">Số người từng ngày</TableCaption>
     <TableHeader><TableRow className="text-left">
       <TableHead scope="col">Ngày</TableHead><TableHead scope="col">Số tối thiểu</TableHead><TableHead scope="col">Số người POS khai</TableHead><TableHead scope="col">Đề xuất</TableHead>
     </TableRow></TableHeader>

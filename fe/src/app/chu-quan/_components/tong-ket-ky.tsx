@@ -32,7 +32,7 @@ function ngayBan(ngay: string) { return ngay.split("-").reverse().join("/"); }
 export function BoChonKy({ period }: { period: SummaryPeriodCode }) {
   const router = useRouter();
   return <div role="group" aria-label="Chọn kỳ tổng kết" className={`flex flex-wrap gap-2 ${leChu}`}>
-    {cacKy.map((muc) => <Button key={muc.period} type="button"
+    {cacKy.map((muc) => <Button key={muc.period} type="button" className="min-h-11"
       variant={period === muc.period ? "default" : "outline"} aria-pressed={period === muc.period}
       onClick={() => router.replace(`/chu-quan?ky=${muc.ky}`)}>{muc.ten}</Button>)}
   </div>;
@@ -54,17 +54,17 @@ function NoiDungTongKetKy() {
         ? `Không đọc được tổng kết kỳ mới. Đang hiện kỳ ${ngayBan(ky.from)} – ${ngayBan(ky.to)}.`
         : "Không đọc được tổng kết kỳ."}</p>
       <p>{loiTongKetKy(query.error)}</p>
-      <Button type="button" variant="outline" disabled={query.isFetching}
+      <Button type="button" variant="outline" className="min-h-11" disabled={query.isFetching}
         onClick={() => void query.refetch()}>Đọc lại</Button>
     </AlertDescription></Alert>}
     <div aria-live="polite" aria-atomic="true" className={leChu}>
       {ky && <>
-        <h3 className="text-lg font-medium">Kỳ: {ngayBan(ky.from)} – {ngayBan(ky.to)} · {ky.days} ngày</h3>
+        <h3 className="text-base font-semibold">Kỳ: {ngayBan(ky.from)} – {ngayBan(ky.to)} · {ky.days} ngày</h3>
         <p className="text-sm text-muted-foreground">Kỳ trước: {ngayBan(ky.previous_from)} – {ngayBan(ky.previous_to)}</p>
       </>}
     </div>
     {ky && period === "day" && <p className={`text-sm ${leChu}`}>
-      <Link href={duongSoNgay(ky.from)} className="underline">Xem sổ ngày này</Link>
+      <Link href={duongSoNgay(ky.from)} className="inline-flex min-h-11 items-center underline">Xem sổ ngày này</Link>
     </p>}
     {data?.current.order_count === 0 && <p className={leChu}>Kỳ này chưa có đơn nào.</p>}
     {data && <TomTatKy data={data} />}

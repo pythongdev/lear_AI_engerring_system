@@ -58,7 +58,7 @@ function DoiSoat({ ngay }: { ngay: string[] }) {
   if (ngay.length === 0) return <p>Đã đối soát mọi ngày trong kỳ.</p>;
   return <>
     <p>Doanh thu kỳ chưa chắc: {ngay.length} ngày chưa đối soát.</p>
-    <ul className="list-disc pl-5">{ngay.map((d) => <li key={d}><Link href={duongSoNgay(d)} className="underline">{ngayBanKy(d)}</Link></li>)}</ul>
+    <ul className="list-disc pl-4">{ngay.map((d) => <li key={d}><Link href={duongSoNgay(d)} className="underline">{ngayBanKy(d)}</Link></li>)}</ul>
   </>;
 }
 

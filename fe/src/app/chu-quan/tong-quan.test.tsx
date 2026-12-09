@@ -84,6 +84,15 @@ const doc = (g: GoiDen[]) => g.filter((x) => x.method === "GET" && x.path === "/
 const ghi = (g: GoiDen[]) => g.filter((x) => x.method === "PUT");
 
 describe("trang tổng quan của chủ quán", () => {
+  it("T-416: nút lưu và hai ô số tối thiểu có vùng chạm ít nhất 44 px", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
+    const form = await screen.findByRole("form", { name: "Số tối thiểu của ngày" });
+    expect(within(form).getByRole("button", { name: "Lưu số tối thiểu" }).classList.contains("min-h-11")).toBe(true);
+    for (const nhan of ["Số bánh tối thiểu", "Số người tối thiểu"]) {
+      expect(within(form).getByRole("spinbutton", { name: nhan }).classList.contains("min-h-11")).toBe(true);
+    }
+  });
+
   it("bày ngày bán và mốc đọc do backend trả, không theo đồng hồ máy", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2031-01-01T00:00:00Z"));

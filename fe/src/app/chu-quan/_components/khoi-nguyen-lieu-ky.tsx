@@ -157,7 +157,7 @@ function HopThoaiSoNgay({ thu }: { thu: Thu }) {
               const loi = form.formState.errors[o]?.message;
               return <Field key={o} data-invalid={!!loi}>
                 <FieldLabel htmlFor={`${id}-${o}`}>{o === "so" ? "Số ngày muốn đủ" : "Lý do"}</FieldLabel>
-                <Input id={`${id}-${o}`} inputMode={o === "so" ? "numeric" : undefined} aria-invalid={!!loi}
+                <Input id={`${id}-${o}`} inputMode={o === "so" ? "numeric" : undefined} className="min-h-11" aria-invalid={!!loi}
                   aria-describedby={loi ? `${id}-${o}-loi` : undefined} {...form.register(o)} />
                 {loi && <FieldError id={`${id}-${o}-loi`}>{loi}</FieldError>}
               </Field>;

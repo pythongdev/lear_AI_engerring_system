@@ -107,6 +107,14 @@ function doiPhanHoi() {
 }
 
 describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
+  it("T-416: ba nút chọn kỳ có vùng chạm ít nhất 44 px", () => {
+    voiBackend();
+    const boChon = screen.getByRole("group", { name: "Chọn kỳ tổng kết" });
+    for (const nhan of ["Hôm nay", "Tuần này", "Tháng này"]) {
+      expect(within(boChon).getByRole("button", { name: nhan }).classList.contains("min-h-11")).toBe(true);
+    }
+  });
+
   it.each([
     ["", "day", "Hôm nay"], ["ky=tuan", "week", "Tuần này"], ["ky=xyz", "day", "Hôm nay"],
   ])("URL '%s' gọi period=%s và chọn nút %s", async (url, period, nhan) => {

@@ -82,8 +82,8 @@ function DanhSach({ ten, muc }: { ten: string; muc: MucChuY[] }) {
       className="flex flex-col gap-1 rounded-md border-l-4 border-destructive bg-background px-3 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
       <span className="min-w-0 break-words">{m.cau}</span>
       <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1 sm:justify-end">
-        <a href={m.href} className="shrink-0 text-sm underline">{m.xem}</a>
-        {m.xuLy && <Link href={m.xuLy.href} className="shrink-0 text-sm underline">{m.xuLy.ten}</Link>}
+        <a href={m.href} className="inline-flex min-h-11 shrink-0 items-center text-sm underline">{m.xem}</a>
+        {m.xuLy && <Link href={m.xuLy.href} className="inline-flex min-h-11 shrink-0 items-center text-sm underline">{m.xuLy.ten}</Link>}
       </span>
     </li>)}</ul>
   </div>;
@@ -103,7 +103,7 @@ export function CanChuY() {
   return <section id="can-chu-y" aria-labelledby={id} className="scroll-mt-4">
     <Card className={`${theSatMep} ${tong > 0 ? "ring-destructive/40 bg-destructive/5 max-sm:border-destructive/40" : ""}`}>
       <CardHeader><CardTitle className="flex flex-wrap items-center gap-2">
-        <h2 id={id} className="text-lg">Cần chú ý</h2>
+        <h2 id={id} className="text-xl">Cần chú ý</h2>
         {tong > 0 && <Badge variant="destructive">{tong} mục</Badge>}
       </CardTitle></CardHeader>
       <CardContent className="space-y-4">

@@ -55,13 +55,13 @@ export function FormToiThieu({ data }: { data: TongQuan }) {
 
   return (
     <form onSubmit={gui} noValidate className="flex max-w-lg flex-col gap-4" aria-label="Số tối thiểu của ngày">
-      <h2 className="text-lg font-semibold">Số tối thiểu của ngày</h2>
+      <h2 className="text-xl font-semibold">Số tối thiểu của ngày</h2>
       {([ ["minimum_banh", "Số bánh tối thiểu"], ["minimum_workers", "Số người tối thiểu"] ] as const).map(([ten, nhan]) => {
         const loi = form.formState.errors[ten]?.message;
         return (
           <Field key={ten} data-invalid={loi ? true : undefined}>
             <FieldLabel htmlFor={ten}>{nhan}</FieldLabel>
-            <Input id={ten} type="number" min={1} step={1} aria-invalid={loi ? true : undefined}
+            <Input id={ten} type="number" min={1} step={1} className="min-h-11" aria-invalid={loi ? true : undefined}
               aria-describedby={loi ? `${ten}-loi` : undefined}
               {...form.register(ten, { valueAsNumber: true })} />
             {loi && <FieldError id={`${ten}-loi`}>{loi}</FieldError>}
@@ -69,7 +69,7 @@ export function FormToiThieu({ data }: { data: TongQuan }) {
         );
       })}
       {thongBao && <Alert role="status"><AlertDescription>{thongBao}</AlertDescription></Alert>}
-      <Button type="submit" disabled={form.formState.isSubmitting || luu.isPending}>
+      <Button type="submit" className="min-h-11" disabled={form.formState.isSubmitting || luu.isPending}>
         {form.formState.isSubmitting || luu.isPending ? "Đang lưu…" : "Lưu số tối thiểu"}
       </Button>
     </form>

@@ -102,6 +102,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-416 **Trang Tổng quan thật chưa theo triết lý nhìn gọn: chữ ngoài năm bậc, lề lẻ, nút dưới 44 px** — L1 (FE chỉ bày, không đổi dữ liệu), ADR-152, chủ repo đồng ý 2026-12-09 (*"tôi đông ý tiếp tục làm yêu cầu codex làm bạn kiểm tra"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-416/phieu.md` · [chi tiết](#t-416)
 - [x] T-415 **Triết lý nhìn gọn và bốn component điện thoại chưa thành luật** — L2 (luật giao diện mọi trang chủ quán), chủ repo đồng ý 2026-12-09 sau T-413/T-414: Claude ghi ADR-152, §6 hàng *Nhìn gọn (chủ quán)* của `docs/product/4-fe/01-khung-fe.md`, câu kiểm U9 của skill `fe-nhat-quan` · [chi tiết](#t-415)
 - [x] T-414 **Phần chủ quán chưa có triết lý thiết kế chung để các trang gọn, sạch, dễ nhìn như nhau** — L1 (bản đề xuất trong `thiet_ke/`, không đổi `fe/` hay owner), chủ repo yêu cầu 2026-12-09 (*"hãy đưa ra triết lý thiết kế cho toàn phần chủ quản. tôi muốn thiết kế gọn gàn và sạch sẽ dễ nhìn. yêu cầu codex làm bạn kiểm tra … dùng tong-quan.html để làm ví dụ"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-414/phieu.md` · [chi tiết](#t-414)
 - [x] T-413 **Chưa có bản xem các component dùng chung trên điện thoại để chủ repo sửa và chọn** — L1 (bản thiết kế đề xuất trong `thiet_ke/`, không đổi `fe/`), chủ repo yêu cầu 2026-12-09 (*"hãy làm thêm các shared component sử dụng ui ux design … yêu cầu codex làm bạn kiểm tra . ưu tiên làm cho phần mobile trước"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-413/phieu.md` · [chi tiết](#t-413)
@@ -750,6 +751,30 @@ lại `codex mcp login figma`. Codex soạn sẵn `build-fav.js`, `build-don.js`
 yêu thích, đơn) + một `get_screenshot` cho section `34:726` → `figma/section.png` → `cat-section.py`.
 
 <a id="t-411"></a>
+### T-416 — Tổng quan thật theo triết lý nhìn gọn
+
+ADR-152 điểm 1–7, áp vào trang `/chu-quan` thật trước, vì chủ repo chọn Tổng quan làm ví dụ. Code đã sát triết lý; số lớp
+lệch Claude đếm 2026-12-09 trên `tong-quan.tsx`, `can-chu-y.tsx`, `tong-ket-ky.tsx`, `khoi-*-ky.tsx`, `form-toi-thieu.tsx` là:
+`text-lg` ×3, `text-xs` ×1, `space-y-0.5` ×1, `pl-5` ×1, và các `Button` chưa có `min-h-11` (chỉ 5 chỗ có).
+
+Acceptance:
+1. Trong các file trên, cỡ chữ do màn đặt chỉ còn năm bậc của ADR-152 điểm 2; lề chỉ còn bậc 1·2·3·4·6. Mỗi chỗ đổi ghi trong
+   báo cáo: trước → sau, theo vai trò.
+2. Mọi `Button`, `Input` và liên kết dạng nút trên `/chu-quan` có `min-h-11`. Có ca test kiểm điều này cho bộ chọn kỳ, form số
+   tối thiểu và liên kết của *Cần chú ý*.
+3. Không đổi dữ liệu, thứ tự, khối, chữ hay lời gọi API. Các test Tổng quan hiện có xanh.
+4. `./scripts/gate.sh` xanh. Claude chụp `/chu-quan` ở 390 và 1440 bằng dữ liệu dev, so với trước.
+
+**Bàn giao 2026-12-09**: Codex làm (phiếu, báo cáo, ảnh ở `../lean_wt/_claude_logs/T-416/`), Claude duyệt. Diff gồm 10 file,
++46/−16. Thay đổi: `text-lg`→`text-xl` hoặc `text-base font-semibold`, `text-xs`→`text-sm`, `space-y-0.5`→`1`, `pl-5`→`4`,
+`mt-0`→`mt-1`; thêm `min-h-11` cho các nút chọn kỳ, Đọc lại, form số tối thiểu, ô trong hộp thoại số ngày, liên kết *Cần chú
+ý*, *Xem sổ ngày này* và `summary`.
+
+Bằng chứng: Codex viết ba ca test trước (đỏ 3/63, xanh 63/63). Claude chạy `./scripts/gate.sh` xanh, gồm `fe-check` và
+`fe-rules`. Claude chụp `/chu-quan` thật ở 390 và 1440 (`make dev`): `scrollWidth` 390 = 390, khối và dòng giữ nguyên.
+
+Còn ngoài scope: `ThanhDieuHuong` vẫn có mục cao 36 px (T-411). Sẽ sửa khi làm trang chủ quán theo checklist.
+
 ### T-415 — Ghi triết lý nhìn gọn thành luật
 
 Chủ repo 2026-12-09, sau khi xem T-413 và T-414: *"tôi đông ý tiếp tục làm yêu cầu codex làm bạn kiểm tra"*. Claude đọc lời này là đồng ý mọi điểm hai bản đã đề xuất cụ thể. Ba câu

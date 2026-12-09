@@ -214,6 +214,19 @@ describe("T-408 — vùng Cần chú ý trên trang", () => {
 });
 
 describe("T-412 — bày hai liên kết trong mỗi mục được chọn", () => {
+  it("T-416: cả liên kết neo lẫn liên kết Mở có vùng chạm ít nhất 44 px", async () => {
+    voiBackend({ status: 200, body: tongQuan({
+      shortages: { ...tongQuan().shortages, supplies: { status: "available", items: [thu(12, "Hành", true)] } },
+    }) }, { status: 200, body: tongKet({ unreconciled_dates: ["2026-10-19"] }) });
+    const vungChuY = vung();
+    await within(vungChuY).findByRole("link", { name: "Mở Khoản chi" });
+    const lienKet = within(vungChuY).getAllByRole("link");
+    expect(lienKet.map((link) => link.textContent)).toEqual(["Xem còn thiếu gì", "Mở Khoản chi", "Xem đối soát"]);
+    for (const link of lienKet) {
+      expect(link.classList.contains("min-h-11")).toBe(true);
+    }
+  });
+
   it("giữ neo cũ cạnh liên kết có nhãn và đích xử lý", async () => {
     voiBackend({ status: 200, body: tongQuan({
       shortages: { ...tongQuan().shortages,

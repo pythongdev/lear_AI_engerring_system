@@ -46,12 +46,12 @@ function ChuaCo({ muc }: { muc: components["schemas"]["OverviewUnavailable"] }) 
 
 function CacPhan({ data }: { data: components["schemas"]["OverviewPortions"] }) {
   return <>
-    <p className="text-xs text-muted-foreground">Mốc nguồn: {dinhDangGio(data.read_at)}</p>
+    <p className="text-sm text-muted-foreground">Mốc nguồn: {dinhDangGio(data.read_at)}</p>
     <div className="grid gap-4 sm:grid-cols-2">
       {([ ["in_store", "Tại quán"], ["online", "Giao hàng online"] ] as const).map(([nhom, ten]) => (
         <div role="group" aria-label={ten} key={nhom}>
           <h3 className="mb-1 text-sm font-medium">{ten}</h3>
-          <ul className="space-y-0.5 text-sm">{data.rows.filter((row) => row.group === nhom).map((row, index) => (
+          <ul className="space-y-1 text-sm">{data.rows.filter((row) => row.group === nhom).map((row, index) => (
             <li key={index} className={row.quantity > 0 ? "" : "text-muted-foreground"}>{row.component_name} × {row.quantity}</li>
           ))}</ul>
         </div>
@@ -122,7 +122,7 @@ function LucNay() {
               <p className="text-sm font-medium text-destructive">Nên kiểm tra</p>
             </li>)}</ul>}
             {conLai.length > 0 && <details>
-              <summary className="cursor-pointer text-sm">{kiemTra.length > 0 ? `Các thứ khác (${conLai.length})` : `Xem nguyên liệu (${conLai.length})`}</summary>
+              <summary className="min-h-11 cursor-pointer py-2 text-sm">{kiemTra.length > 0 ? `Các thứ khác (${conLai.length})` : `Xem nguyên liệu (${conLai.length})`}</summary>
               <ul className="mt-2 space-y-1 text-sm">{conLai.map((item) => <li key={item.supply_item_id}>
                 {item.name} · Còn {item.balance} {item.purchase_unit}
               </li>)}</ul>
