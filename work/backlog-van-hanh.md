@@ -263,6 +263,28 @@ Sáng/tối: màu chỉ qua token nên tối đổi theo `.dark`; ảnh hai ch�
 nhau từng khối của bảng đối chiếu; rà checklist `fe-nhat-quan` toàn trang.
 **Acceptance** bảng *khối → khớp / lệch* kèm ảnh; mỗi lệch thành bước mới hoặc lý do ở dòng §2; câu chưa có lời → `U-XXX`.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. Chạy `make dev`, đăng nhập chủ quán dev, chặn `GET /service-board` và `GET /counter/queue`
+bằng dữ liệu mồi đúng mô tả (bàn 1 có combo, bàn 5 + 6 ghép, bàn 7 và 8 sắp phục vụ, đơn QR · giao · đến lấy, ba lần đem
+ra), chụp bằng Playwright ở 390 px sáng và tối cùng bản thiết kế; ảnh và script ở `../lean_wt/_claude_logs/VH/VH-11/` (ngoài
+repo). Số đo lần đầu: `scrollWidth` 402 trên khung 390 — gốc trang còn lề âm `-mx-3` nên mọi khối tràn 12 px mỗi bên, chữ
+ngoài thẻ dính mép → bước mới **VH-12**; sau VH-12 đo lại `scrollWidth` 390 cả hai chế độ, không lỗi trang.
+
+| Khối | Kết quả |
+|---|---|
+| Đầu trang dính | khớp; chấm trạng thái màu chữ thay vì xanh → lý do ở dòng §2 (token) |
+| Báo tạm dừng · khoảng mù | khớp, ảnh `that-*-bao.png` |
+| Bốn thẻ số | khớp số và chữ; thẻ nhấn nền nhạt thay vì cam đặc → lý do ở dòng §2 (token) |
+| Thanh nhảy dính | khớp, cuộn ngang, mục đang xem đảo màu |
+| Tổng thiếu theo bàn | khớp; *Tổng còn thiếu* viền nhấn thay vì nền tối, *Cộng thử* là link chữ → lý do ở dòng §2 |
+| Hiện món đã đặt | khớp ba phần |
+| Ngăn *đã đem ra mấy?* | khớp, ảnh `that-*-ngan-dem-ra.png` |
+| Cộng thử ghép đơn | khớp; link *Xem ở Tổng thiếu* trong câu cao 17 px → lý do ở dòng §2 (link trong câu) |
+| Bàn đang phục vụ · Sơ đồ · Lịch sử | khớp, danh sách gập |
+| Thanh tab đáy của bản thiết kế | không làm: điều hướng chủ quán là `ThanhDieuHuong` → lý do ở dòng §2 |
+| Bề rộng 390 px | lệch → VH-12, đã sửa |
+
+Checklist `fe-nhat-quan` toàn trang: U8 lệch rồi sửa ở VH-12; các mục khác đã rà ở từng bước VH-03…VH-10, không thấy lệch
+mới. Không có câu chữ nào chưa có lời nên không mở `U-XXX`. Ô tick 22 px nằm trong nhãn cả dòng cao ≥ 44 px.
 
 <a id="vh-12"></a>
 ### VH-12 — Tràn ngang và chữ dính mép ở 390 px
