@@ -218,6 +218,9 @@ hàng × năm cột + *Cộng* và câu *Tổng thiếu từ A lên B (+C) nếu
 **Acceptance** ca duyệt, từ chối, hàng chờ khi bảng lỗi của `van-hanh.test.tsx` còn xanh; thêm ca: tick hai bàn ra đúng ba
 hàng so sánh và câu *từ A lên B*; bỏ chọn hết đưa về câu mời; `fe-check` xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. **Xong:** `CongThuGhepDon` theo bản thiết kế, `SoSanhCongThu` (bảng ARIA ba hàng), `demGon`
+đếm `ordered` theo cột thay `DongMonGon` (đã bỏ). Hai câu rỗng tách riêng cho đơn chờ và bàn chờ. Test: hai ca `VH-08:` thay ca
+T-313/T-316 của thẻ cộng thử; hai ca cũ đổi chữ mong đợi sang dòng gọn mới; 48/48 xanh.
 
 <a id="vh-09"></a>
 ### VH-09 — Bàn đang phục vụ, Sơ đồ bàn, Lịch sử thành danh sách gập

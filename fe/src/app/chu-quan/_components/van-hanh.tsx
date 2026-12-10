@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
+import { QrCode, RefreshCw, ShoppingBag, Truck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,7 +15,7 @@ import { loiRaBan } from "@/app/quay/san-xuat/du-lieu-ra-ban";
 import { call, type ApiFailure, type ApiResult } from "@/lib/api/client";
 import { BaoMatKetNoi, TinHieuProvider, useTrangThaiTinHieu } from "@/lib/realtime/tin-hieu";
 import { cotVanHanh, tenCot, type CotVanHanh, type ThuVanHanh } from "./cot-van-hanh";
-import { useBangVanHanh, useHangChoChuQuan, loiVanHanh, type BangVanHanh } from "./du-lieu-van-hanh";
+import { useBangVanHanh, useHangChoChuQuan, loiVanHanh, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import "./van-hanh.css";
 
@@ -71,14 +71,6 @@ function ChiTietBan({ phien, cot }: { phien: Phien; cot: readonly CotHienThi[] }
     <DongMonDaGhi lines={phien.lines} total={phien.lines_total_vnd} />
     <p>Tiền đơn: {tien(phien.order_total_vnd)}</p>
   </div>;
-}
-// T-316: Tổng thiếu theo bàn và Cộng thử ghép đơn — nhân viên đã thuộc món — chỉ số, tên ngắn, lựa chọn. Tên ngắn theo tên đã chụp, suy ra của Claude 2026-11-11, chờ chủ repo.
-const tenNgan: Record<string, string> = { "Giò bán rời": "giò", "Canh bánh cuốn": "canh" };
-const dongGon = (d: Phien["lines"][number]) =>
-  [String(d.quantity), tenNgan[d.item_name] ?? d.item_name.toLowerCase(), d.options.map((o) => o.option_name.toLowerCase()).join(", ")]
-    .filter(Boolean).join(" ");
-function DongMonGon({ lines }: { lines: Phien["lines"] }) {
-  return <div className="space-y-0.5">{lines.map((d, i) => <p key={i}>{dongGon(d)}</p>)}</div>;
 }
 type ChonDemRa = { phien: Phien; item: ThuVanHanh; ten: string };
 function tenThu(item: ThuVanHanh) {
@@ -252,7 +244,47 @@ function BangThieuTheoBan({ serving, chon, history, demRa }: { serving: Phien[];
     {demRa && serving.filter((p) => p.tables.length > 1).map((p) => <p key={p.table_session_id} className="vh-note">{nhanBan(p)}: bàn ghép, ghi đem ra ở màn Sản xuất của quầy.</p>)}
   </section>;
 }
-function CongThuGhepDon({ waiting, chon, doi, bang }: { waiting?: Phien[]; chon: number[]; doi: (ids: number[]) => void; bang?: BangVanHanh }) {
+// VH-08: dòng gọn của bàn sắp phục vụ đếm `ordered` theo cột (bản thiết kế: "6 thịt · 4 mộc nhĩ · 2 trứng chín"), thay dòng
+// món gọn theo lines của T-316 — chủ repo chốt bản thiết kế 2026-12-09. Chỉ đếm, không tính tiền.
+function demGon(items: ThuVanHanh[]) {
+  const dem = new Map<string, number>();
+  for (const c of tenCot) for (const i of items) {
+    const { cot, dong } = cotVanHanh(i);
+    if (cot !== c || i.ordered === 0) continue;
+    const nhan = cot === "Khác" ? dong.toLowerCase() : cot === "Trứng" ? `trứng ${dong}` : cot.toLowerCase();
+    dem.set(nhan, (dem.get(nhan) ?? 0) + i.ordered);
+  }
+  return [...dem].map(([nhan, n]) => `${n} ${nhan}`).join(" · ");
+}
+const tenKenh = (don: HangChoChuQuan["orders"][number], tenBan: (id: number | null) => string) =>
+  don.channel_code === "qr_table" ? `Bàn ${tenBan(don.dining_table_id)}` : don.channel_code === "delivery" ? "Giao tận nơi" : "Khách đến lấy";
+function BieuTuongKenh({ kenh }: { kenh: string }) {
+  const Icon = kenh === "qr_table" ? QrCode : kenh === "delivery" ? Truck : ShoppingBag;
+  return <Icon aria-hidden="true" className="vh-kenh" />;
+}
+// Khối so sánh: cùng phép cộng đếm `missing` theo năm cột với thẻ Tổng còn thiếu (cách đọc 5); chỉ trên màn.
+function SoSanhCongThu({ serving, chon }: { serving: Phien[]; chon: Phien[] }) {
+  if (!chon.length) return <div className="vh-so-sanh" role="status"><p className="vh-muted">Tick một bàn để xem tổng thiếu trước khi cộng, phần thêm vào và tổng sau khi cộng.</p></div>;
+  const truoc = (c: CotHienThi) => cong(thuCot(serving.flatMap((p) => p.items), c), "missing");
+  const them = (c: CotHienThi) => cong(thuCot(chon.flatMap((p) => p.items), c), "missing");
+  const sau = (c: CotHienThi) => truoc(c) + them(c);
+  const tong = (f: (c: CotHienThi) => number) => cotTongThieu.reduce((n, c) => n + f(c), 0);
+  const hang = (nhan: string, f: (c: CotHienThi) => number, lop: string, dau = "") => <div className={`ss-row ${lop}`} role="row">
+    <span className="ss-l" role="rowheader">{nhan}</span>
+    {cotTongThieu.map((c) => <b key={c} role="cell" data-cot={c}>{f(c) ? `${dau}${f(c)}` : dau ? "–" : 0}</b>)}
+    <b className="ss-t" role="cell" data-cot="Cộng">{dau}{tong(f)}</b>
+  </div>;
+  return <div className="vh-so-sanh" role="status">
+    <div role="table" aria-label="So sánh tổng thiếu khi cộng thử">
+      <div className="ss-row ss-h" role="row"><span className="ss-l" role="columnheader" />{cotTongThieu.map((c) => <span key={c} role="columnheader">{c}</span>)}<span className="ss-t" role="columnheader">Cộng</span></div>
+      {hang("Trước khi cộng", truoc, "")}
+      {hang(`Thêm ${chon.map(nhanBan).join(" + ")}`, them, "ss-add", "+")}
+      {hang("Sau khi cộng", sau, "ss-after")}
+    </div>
+    <p className="ss-note">Tổng thiếu từ <b>{tong(truoc)}</b> lên <b>{tong(sau)}</b> (+{tong(them)}) nếu nhận {chon.length} bàn này. <a href="#vh-thieu">Xem ở Tổng thiếu</a></p>
+  </div>;
+}
+function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien[]; serving: Phien[]; chon: number[]; doi: (ids: number[]) => void; bang?: BangVanHanh }) {
   const hang = useHangChoChuQuan();
   const api = useApi();
   const qc = useQueryClient();
@@ -274,23 +306,39 @@ function CongThuGhepDon({ waiting, chon, doi, bang }: { waiting?: Phien[]; chon:
       await qc.invalidateQueries();
     } finally { chot.current = false; setDangGhi(false); }
   }
+  const banChon = waiting?.filter((p) => chon.includes(p.table_session_id)) ?? [];
   return <section id="vh-cong-thu" aria-label="Cộng thử ghép đơn" className={`${khung} vh-khoi`}>
-    <h2 className="text-xl font-semibold">Cộng thử ghép đơn</h2>
+    <div className="vh-sec-head"><h2>Cộng thử ghép đơn</h2><a className="vh-hop" href="#vh-thieu">Tổng thiếu</a></div>
+    {hang.data && <p className="vh-note">Hàng chờ kéo lại mỗi {hang.data.poll_interval_seconds} giây.</p>}
     {bao && <p role="status">{bao}</p>}
     {hang.isPending && <p role="status">Đang đọc đơn chờ…</p>}
     {hang.isError && <p role="alert">Chưa đọc được đơn chờ. {loiVanHanh(hang.error as unknown as ApiFailure)} <Button variant="outline" onClick={() => void hang.refetch()}>Đọc lại đơn chờ</Button></p>}
-    {hang.data?.orders.length === 0 && waiting?.length === 0 && <p>Không có đơn chờ xác nhận hoặc bàn sắp phục vụ.</p>}
-    <div className="grid gap-2 sm:grid-cols-2">{hang.data?.orders.map((don) => <article key={`don-${don.sales_order_id}`} aria-label={`Đơn ${don.sales_order_id}`} className="rounded-lg border border-[var(--vh-line)] p-3">
-      <h3 className="font-semibold">Đơn {don.sales_order_id} · {don.channel_code === "qr_table" ? `Bàn ${tenBan(don.dining_table_id)}` : don.channel_code === "delivery" ? "Giao tận nơi" : "Khách đến lấy"}</h3>
-      <p>Nhận lúc {gio(don.created_at)}</p>
-      {don.customer_phone && <p>Số liên hệ: {don.customer_phone}</p>}
-      <DongMonDaGhi lines={don.lines} total={don.total_vnd} />
-      <div className="flex gap-2"><Button disabled={dangGhi} onClick={() => void gui("duyet", don.sales_order_id)}>Duyệt đơn {don.sales_order_id}</Button><Button variant="outline" disabled={dangGhi} onClick={() => setTuChoi(don.sales_order_id)}>Từ chối đơn {don.sales_order_id}</Button></div>
-    </article>)}{waiting?.map((p) => <div key={`ban-${p.table_session_id}`} className="choice space-y-1">
-      <label className="flex items-center gap-2"><Checkbox className="vh-checkbox" checked={chon.includes(p.table_session_id)} onCheckedChange={(checked) => doi(checked ? [...chon, p.table_session_id] : chon.filter((id) => id !== p.table_session_id))} />{nhanBan(p)} · {tien(p.order_total_vnd)}</label>
-      <DongMonGon lines={p.lines} />
-    </div>)}</div>
-    {waiting && <><p role="status">Đã chọn {chon.length} bàn.</p><Button variant="outline" onClick={() => doi([])}>Bỏ chọn hết</Button></>}
+    {hang.data?.orders.length === 0 && <p className="vh-need vh-muted">Không có đơn chờ xác nhận.</p>}
+    {hang.data?.orders.map((don) => <article key={`don-${don.sales_order_id}`} aria-label={`Đơn ${don.sales_order_id}`} className="vh-don">
+      <div className="vh-don-head"><BieuTuongKenh kenh={don.channel_code} /><h3>Đơn {don.sales_order_id} · {tenKenh(don, tenBan)}</h3><span className="vh-badge warn">◆ Chờ duyệt</span></div>
+      <p className="vh-need-sub">Nhận lúc <time dateTime={don.created_at}>{gioPhut(don.created_at)}</time>{don.customer_phone && <> · Số liên hệ <span className="so">{don.customer_phone}</span></>}</p>
+      <ul className="vh-don-mon">{don.lines.map((d, i) => <li key={i}><b>{d.quantity}</b>{[d.item_name, chuLuaChon(d.options)].filter(Boolean).join(" · ")}</li>)}</ul>
+      <p className="vh-don-tong"><span>Tổng đơn</span><b>{tien(don.total_vnd)}</b></p>
+      <div className="vh-act2">
+        <Button variant="outline" disabled={dangGhi} aria-label={`Từ chối đơn ${don.sales_order_id}`} onClick={() => setTuChoi(don.sales_order_id)}>Từ chối</Button>
+        <Button className="vh-primary" disabled={dangGhi} aria-label={`Duyệt đơn ${don.sales_order_id}`} onClick={() => void gui("duyet", don.sales_order_id)}>Duyệt đơn</Button>
+      </div>
+    </article>)}
+    {waiting && <>
+      <h3 className="vh-sub-h">Bàn sắp phục vụ <span className="vh-muted">· tick để cộng thử vào Tổng thiếu</span></h3>
+      {!waiting.length && <p className="vh-muted">Chưa có bàn sắp phục vụ.</p>}
+      {waiting.map((p) => {
+        const id = `vh-chon-${p.table_session_id}`;
+        return <label key={`ban-${p.table_session_id}`} className="choice vh-pick">
+          <Checkbox className="vh-checkbox" aria-labelledby={`${id}-t`} aria-describedby={`${id}-g`} checked={chon.includes(p.table_session_id)}
+            onCheckedChange={(checked) => doi(checked ? [...chon, p.table_session_id] : chon.filter((x) => x !== p.table_session_id))} />
+          <span><strong id={`${id}-t`}>{nhanBan(p)} · {tien(p.order_total_vnd)}</strong><span id={`${id}-g`} className="vh-gon">{demGon(p.items)}</span></span>
+        </label>;
+      })}
+      <SoSanhCongThu serving={serving} chon={banChon} />
+      <div className="vh-pick-bar"><p role="status">Đã chọn {chon.length} bàn.</p><Button variant="outline" size="sm" className="vh-sm" disabled={!chon.length} onClick={() => doi([])}>Bỏ chọn hết</Button></div>
+      <p className="vh-note">Cộng thử chỉ trên màn hình, không ghi gì vào đơn.</p>
+    </>}
     <NganDay open={tuChoi !== null} onOpenChange={(open) => { if (!open && !dangGhi) setTuChoi(null); }} className="trang-van-hanh"
       tieuDe={`Từ chối đơn ${tuChoi ?? ""}`} moTa="Đơn chưa xác nhận sẽ bị huỷ. Bạn có muốn tiếp tục?" nhanChan="Từ chối đơn"
       chan={<><Button variant="outline" disabled={dangGhi} onClick={() => setTuChoi(null)}>Giữ đơn</Button>
@@ -360,7 +408,7 @@ function NoiDung({ data, demRa }: { data?: BangVanHanh; demRa?: (chon: ChonDemRa
   return <>
     {/* T-318 bỏ cột Khác (2026-11-11), T-326 thay cột Canh bằng cột Giò (2026-11-12) — chủ repo; Bàn đang phục vụ giữ tenCot. */}
     {data && <BangThieuTheoBan serving={serving} chon={waiting.filter((p) => chon.includes(p.table_session_id))} history={data.serve_history} demRa={demRa} />}
-    <CongThuGhepDon waiting={data ? waiting : undefined} chon={chon} doi={doi} bang={data} />
+    <CongThuGhepDon waiting={data ? waiting : undefined} serving={serving} chon={chon} doi={doi} bang={data} />
     {data && <><KhoiBanDangPhucVu serving={serving} cot={cot} /><SoDoBan data={data} /><LichSuDemRa history={data.serve_history} /></>}
   </>;
 }

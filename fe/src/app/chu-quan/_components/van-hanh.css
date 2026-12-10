@@ -177,3 +177,34 @@
 .trang-van-hanh .vh-so-chon button { min-height:44px; min-width:48px; font-size:16px; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .vh-so-chon button[aria-pressed="true"] { background:var(--vh-accent); border-color:var(--vh-accent); color:var(--vh-on-accent); }
 .trang-van-hanh .vh-danger { background:var(--destructive); border-color:var(--destructive); color:var(--primary-foreground); }
+/* VH-08: Cộng thử ghép đơn — thẻ đơn chờ viền trái nhấn, thẻ chọn bàn ≥ 56 px, khối so sánh năm cột + Cộng không cuộn ngang. */
+.trang-van-hanh .vh-don { background:var(--vh-card); border:1px solid var(--vh-line); border-left:4px solid var(--vh-accent); border-radius:10px; padding:8px 12px; font-size:14px; }
+.trang-van-hanh .vh-don-head { display:flex; align-items:center; gap:8px; }
+.trang-van-hanh .vh-don-head h3 { flex:1; margin:0; font-size:16px; font-weight:600; }
+.trang-van-hanh .vh-kenh { width:20px; height:20px; flex:none; color:var(--vh-muted); }
+.trang-van-hanh .vh-don-mon { list-style:none; margin:4px 0; padding:0; }
+.trang-van-hanh .vh-don-mon li { display:flex; gap:8px; padding:2px 0; }
+.trang-van-hanh .vh-don-mon b { min-width:24px; text-align:right; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-don-tong { display:flex; justify-content:space-between; margin:0; padding-top:8px; border-top:1px dashed var(--vh-line); }
+.trang-van-hanh .vh-don-tong b { font-size:16px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-act2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.trang-van-hanh .vh-act2 button { min-height:44px; }
+.trang-van-hanh .vh-sub-h { font-size:16px; font-weight:600; margin:12px 0 4px; }
+.trang-van-hanh .vh-sub-h span { font-weight:400; font-size:14px; }
+.trang-van-hanh .vh-pick { display:flex; gap:12px; align-items:flex-start; min-height:56px; padding:8px 12px; font-size:14px; }
+.trang-van-hanh .vh-pick .vh-checkbox { width:22px; height:22px; margin-top:2px; }
+.trang-van-hanh .vh-pick strong { display:block; }
+.trang-van-hanh .vh-gon { color:var(--vh-muted); }
+.trang-van-hanh .vh-so-sanh { background:var(--vh-card); border:1px solid var(--vh-line); border-radius:10px; padding:8px; font-size:14px; }
+.trang-van-hanh .vh-so-sanh > p { margin:0; }
+.trang-van-hanh .ss-row { display:grid; grid-template-columns:72px repeat(5, minmax(0,1fr)) 44px; gap:2px; align-items:center; min-height:36px; text-align:center; font-size:16px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .ss-row + .ss-row { border-top:1px solid var(--vh-line); }
+.trang-van-hanh .ss-h { min-height:24px; font-size:12px; color:var(--vh-muted); }
+.trang-van-hanh .ss-l { text-align:left; font-size:12px; line-height:1.2; color:var(--vh-muted); overflow-wrap:anywhere; }
+.trang-van-hanh .ss-t { font-weight:700; }
+.trang-van-hanh .ss-add, .trang-van-hanh .ss-add .ss-l { color:var(--vh-accent); font-weight:600; }
+.trang-van-hanh .ss-after { background:var(--vh-field); border-radius:8px; font-size:20px; }
+.trang-van-hanh .ss-after .ss-l { color:var(--vh-text); font-weight:700; }
+.trang-van-hanh .ss-note { margin:8px 0 0; color:var(--vh-muted); }
+.trang-van-hanh .vh-pick-bar { display:flex; align-items:center; gap:12px; font-size:14px; }
+.trang-van-hanh .vh-pick-bar p { flex:1; margin:0; }
