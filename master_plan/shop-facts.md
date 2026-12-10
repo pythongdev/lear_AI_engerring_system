@@ -1395,6 +1395,25 @@ giới đã chốt** như bốn ranh giới ở §6.12 — cho máy chia mẻ l�
       §6.4 đã gọi tên — *chỗ nào người quyết từng ca thay cho luật cứng, chỗ đó phải truy ngược
       được*. Áp luật để-lại-vết ấy cho lần đảo thứ tự bưng là **suy ra**, không phải lời chốt.
       Chủ quán chưa được hỏi câu này.
+    - **Lượt 2026-12-10 — trang theo dõi đơn khách** (chủ repo trả lời trong hội thoại, `DKL-01` ở
+      `work/backlog-don-khach-luot.md`; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Ba câu, nguyên văn:
+      - **Đơn web bị từ chối hay huỷ:** *"hãy nói cảm ơn khách hàng. và thống báo lại cho pos và chủ quản 1 trong 2 sẽ
+        gọi điện để làm việc với với khách."* ⇒ trang của khách **cảm ơn** khách; **người đứng quầy và chủ quán** được
+        báo, và **một trong hai người gọi điện** cho khách. Câu cũ của bản thiết kế *"Bạn chưa phải trả tiền cho đơn
+        này"* không có trong lời. Chỗ hở: báo qua đâu, báo cho ca nào — **U-137**.
+      - **Thứ tự cho đơn web:** *"ai tới trước ăn trước cơ bản là như thế nhưng sẽ có những đơn urgen hoặc khách bận
+        chưa lấy dc ngay hãy làm fundtion cho 2 trường hợ trên."* ⇒ luật cơ sở ở trên **áp cả cho đơn web** (giao tận
+        nơi, đến lấy), không chỉ khách đã ngồi bàn; và máy cần **hai chức năng mới**: đơn **gấp** (*urgent*) và đơn
+        **khách bận chưa lấy được ngay**. Chỗ hở: ai đánh dấu gấp, gấp đứng trước đến đâu — **U-135**; đơn khách bận thì
+        máy làm gì — **U-136**.
+      - **Đơn đặt trước cho ngày khác** (§6.26): *"ghi lượt đầu tiên và có nhắc về thời gian hoặc có thể khi khách đặt
+        trước nhưng lấy muộn khi khách đến sẽ chuyển đơn thành urgen và dc ưu tiên làm trước."* ⇒ đơn đặt trước được
+        ghi là **lượt đầu tiên** của ngày nó thuộc về, kèm **lời nhắc giờ**; khách đặt trước mà tới lấy **muộn** thì khi
+        khách tới, đơn **chuyển thành gấp** và được làm trước.
+      - *Suy ra của Claude, chưa ai xác nhận* (**F-004**): *"urgen"* là cùng ý với *khách vội* ở trên, nay thành một dấu
+        trên đơn thay cho việc người đứng quầy nhớ; *"hoặc"* ở câu thứ ba đọc là **cả hai** vế cùng áp. Câu *"máy KHÔNG
+        tự xếp thứ tự bưng thay người"* ở trên **chưa** bị lời này sửa: dấu gấp vẫn có thể do người bấm — xem U-135 trước
+        khi thiết kế. Thiết kế chức năng gấp · khách bận là task **T-442** (`work/backlog.md`), mức L3, ADR trước code.
 
 25. **Khách tự chọn bàn, và đôi khi nhân viên xếp chỗ — cả hai đều đúng; đông khách thì ngoài đời
     CÓ người đứng chờ và quán xếp hàng chờ** (chủ quán chốt 2026-09-04, trả lời `A8` và `A9`).
@@ -1607,6 +1626,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-01 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-389): trang Tổng quan tổng kết **Hôm nay · Tuần này · Tháng này** (so kỳ trước cùng độ dài); người làm đếm **ngày công**; máy **gợi ý lượng mua** (chủ quán quyết, số ngày muốn đủ chủ quán đặt); đề xuất cải thiện máy viết theo **luật cố định** chủ quán duyệt (mở U-127, U-128) | §8.6 · §8.4 |
 | 2026-12-03 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-394): chủ quán tick công **kèm giờ đến, không bắt buộc** (U-129); chủ quán **đánh giá từng người theo ngày · tuần · tháng, ba mức + nhận xét, chỉ chủ quán xem** (U-130); **ngày bắt đầu do chủ quán nhập, không lưu số điện thoại**; **sổ ghi chú riêng, chỉ chủ quán** | §8.7 |
 | 2026-12-10 | Chủ repo trả lời trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-435, đóng **U-107**, **U-108**, **U-126**): khách **tự đổi tên, số, Gmail** — số và Gmail kiểm trùng, đổi phải gõ mật khẩu, Gmail mới xác nhận qua thư; khách **tự xoá tài khoản**, máy giữ trong database ghi *chủ tài khoản đã xoá*, số và Gmail được đăng ký mới; mỗi tài khoản **nhớ tối đa 5 địa chỉ giao**, khách chọn một cái mặc định. Thay vế *nhớ một bộ* đang tạm dùng ở ADR-131 điểm 6 | §8.8 (lượt bảy) |
+| 2026-12-10 | Chủ repo trả lời trong hội thoại (DKL-01, trang theo dõi đơn khách): đơn web bị từ chối/huỷ thì **cảm ơn khách, báo POS và chủ quán, một trong hai gọi điện cho khách**; *ai tới trước ăn trước* **áp cả cho đơn web**, kèm hai chức năng mới **đơn gấp** và **khách bận chưa lấy được ngay**; đơn đặt trước ghi **lượt đầu tiên** kèm nhắc giờ, tới lấy muộn thì **chuyển thành gấp** (mở U-135, U-136, U-137) | §6.24 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 

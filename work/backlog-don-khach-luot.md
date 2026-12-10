@@ -115,6 +115,12 @@ khách khi đơn bị từ chối/huỷ; đánh dấu đơn *gấp* (urgent) đ�
 lấy muộn chuyển thành *gấp* khi khách tới — chạm shop-facts §6.24 (*máy không xếp thứ tự thay người*), ADR-153 điểm 3 và
 cách đếm `orders_ahead` của DKL-02 ⇒ mức L3, thiết kế + ADR trước code. Phiên sau: ghi lời vào shop-facts (§7.2, tách *lời*
 với *suy luận*), mở `U-XXX` cho chỗ lời còn hở, thêm bước vào lane hoặc lane riêng, rồi mới nhận DKL-02.
+**Xong 2026-12-10** (Claude): lời vào `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10* (nguyên văn, suy ra tách riêng) và
+nhật ký §7; mở **U-135** (đơn gấp), **U-136** (đơn khách bận), **U-137** (báo POS · chủ quán gọi lại) ở
+`docs/product/99-unknowns.md`; đơn gấp · khách bận thành **T-442** (L3, `work/backlog.md`), ngoài lane này. Hệ quả cho lane:
+(a) chữ của DKL-05 · DKL-08 khi đơn bị từ chối/huỷ là **lời cảm ơn** và câu *quán sẽ gọi điện cho bạn*, bỏ *"Bạn chưa phải trả
+tiền"*; (b) DKL-02 đếm **cả đơn web** theo *ai tới trước*, chưa tính dấu gấp; (c) đơn cho ngày khác hiện **lượt đầu tiên** của
+ngày ấy kèm lời nhắc giờ.
 
 <a id="dkl-02"></a>
 ### DKL-02 — `CustomerOrder` trả `orders_ahead`
