@@ -7,7 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DongMonDaGhi, tien } from "@/components/shared/dong-mon-da-ghi";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { NganDay } from "@/components/shared/ngan-day";
 import { usePhien } from "@/lib/auth/session";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
@@ -131,22 +131,20 @@ function HopDemRa({ chon, dong, bao, docLai }: {
       }
     } finally { chot.current = false; setBan(false); }
   }
-  return <Dialog open onOpenChange={(open) => { if (!open && !chot.current) dong(); }}>
-    <DialogContent showCloseButton={false} className="trang-van-hanh vh-dialog max-h-[90vh] overflow-y-auto">
-      <DialogTitle>{so === null ? `${nhanBan(phien)} · ${ten}: đã đem ra mấy?` : "Xác nhận đem ra"}</DialogTitle>
-      <DialogDescription className="vh-muted">{so === null ? "Chọn số cái đã đem ra; chọn 0 để đóng." :
-        `Quán đã đem ra ${so} cái ${ten} cho ${nhanBan(phien)}. Còn thiếu sẽ từ ${item.missing} xuống ${item.missing - so}.`}</DialogDescription>
-      {so === null ? <>
-        {loiDoc ? <><p role="alert">Chưa đọc được số đã làm.</p><Button onClick={dong}>Đóng</Button></> : bang ? <>
-          <div className="flex flex-wrap gap-2">{Array.from({ length: bang.max + 1 }, (_, n) => <Button key={n} variant="outline" onClick={() => n === 0 ? dong() : setSo(n)}>{n}</Button>)}</div>
-          {bang.max < item.missing && <p>Còn {item.missing - bang.max} cái chưa làm xong.</p>}
-        </> : <p role="status">Đang đọc số đã làm…</p>}
-      </> : <>
-        {loi && <p role="alert">{loi}</p>}
-        <div className="flex gap-2"><Button variant="outline" disabled={ban} onClick={dong}>Huỷ</Button><Button className="vh-primary" disabled={ban} onClick={() => void gui()}>Xác nhận</Button></div>
-      </>}
-    </DialogContent>
-  </Dialog>;
+  // VH-07: ngăn đáy theo bản thiết kế — một ngăn từ đầu tới lúc ghi; nút số chọn (aria-pressed), 0 là đóng; Xác nhận tắt tới khi chọn.
+  return <NganDay open onOpenChange={(open) => { if (!open && !chot.current) dong(); }} className="trang-van-hanh"
+    tieuDe={`${nhanBan(phien)} · ${ten}: đã đem ra mấy?`} nhanChan="Ghi đem ra"
+    chan={<><Button variant="outline" disabled={ban} onClick={dong}>Huỷ</Button>
+      <Button className="vh-primary" disabled={ban || so === null || !bang} aria-busy={ban} onClick={() => void gui()}>Xác nhận đem ra</Button></>}>
+    {loiDoc ? <p role="alert">Chưa đọc được số đã làm.</p> : bang ? <>
+      <p className="vh-muted">Chọn số cái đã đem ra; chọn 0 để đóng.</p>
+      <div className="vh-so-chon" role="group" aria-label="Số cái đã đem ra">{Array.from({ length: bang.max + 1 }, (_, n) =>
+        <Button key={n} variant="outline" aria-pressed={n === 0 ? undefined : so === n} disabled={ban} onClick={() => n === 0 ? dong() : setSo(n)}>{n === 0 ? "0 · Đóng" : n}</Button>)}</div>
+      {bang.max < item.missing && <p>Còn {item.missing - bang.max} cái chưa làm xong.</p>}
+      {so !== null && <p role="status">Quán đã đem ra {so} cái {ten} cho {nhanBan(phien)}. Còn thiếu sẽ từ {item.missing} xuống {item.missing - so}.</p>}
+    </> : <p role="status">Đang đọc số đã làm…</p>}
+    {loi && <p role="alert">{loi}</p>}
+  </NganDay>;
 }
 // VH-05: Tổng thiếu theo bàn là thẻ năm ô (bản thiết kế BangThieuTheoBan → thẻ 5 ô). Số lớn = missing backend trả, dòng nhỏ
 // = ordered; màn chỉ cộng đếm theo cột, không tính tiền. Trứng ghi thêm số theo loại (tái · chín) vì bếp cần biết — lệch có lý
@@ -293,10 +291,10 @@ function CongThuGhepDon({ waiting, chon, doi, bang }: { waiting?: Phien[]; chon:
       <DongMonGon lines={p.lines} />
     </div>)}</div>
     {waiting && <><p role="status">Đã chọn {chon.length} bàn.</p><Button variant="outline" onClick={() => doi([])}>Bỏ chọn hết</Button></>}
-    <Dialog open={tuChoi !== null} onOpenChange={(open) => { if (!open && !dangGhi) setTuChoi(null); }}><DialogContent className="trang-van-hanh vh-dialog" showCloseButton={false}>
-      <DialogTitle>Từ chối đơn {tuChoi}</DialogTitle><DialogDescription>Đơn chưa xác nhận sẽ bị huỷ. Bạn có muốn tiếp tục?</DialogDescription>
-      <div className="flex gap-2"><Button disabled={dangGhi} onClick={() => void gui("tu-choi", tuChoi!)}>Xác nhận từ chối</Button><Button variant="outline" disabled={dangGhi} onClick={() => setTuChoi(null)}>Giữ đơn</Button></div>
-    </DialogContent></Dialog>
+    <NganDay open={tuChoi !== null} onOpenChange={(open) => { if (!open && !dangGhi) setTuChoi(null); }} className="trang-van-hanh"
+      tieuDe={`Từ chối đơn ${tuChoi ?? ""}`} moTa="Đơn chưa xác nhận sẽ bị huỷ. Bạn có muốn tiếp tục?" nhanChan="Từ chối đơn"
+      chan={<><Button variant="outline" disabled={dangGhi} onClick={() => setTuChoi(null)}>Giữ đơn</Button>
+        <Button className="vh-danger" disabled={dangGhi} aria-busy={dangGhi} onClick={() => void gui("tu-choi", tuChoi!)}>Xác nhận từ chối</Button></>} />
   </section>;
 }
 function KhoiBanDangPhucVu({ serving, cot }: { serving: Phien[]; cot: readonly CotVanHanh[] }) {

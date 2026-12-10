@@ -107,7 +107,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] QR-11 **Trang QR chưa có thẻ Bàn đã gọi và ngăn Theo lượt · Tổng món** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-11)
 - [ ] QR-12 **Trạng thái và sáng/tối của trang QR chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-12)
 - [ ] QR-13 **Trang QR sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-13)
-- [ ] VH-07 **Đem ra và Từ chối đơn còn là hộp giữa màn, chưa thành ngăn đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-07)
 - [ ] VH-08 **Cộng thử ghép đơn chưa có thẻ đơn chờ theo kênh và khối so sánh trước/sau khi cộng** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-08)
 - [ ] VH-09 **Bàn đang phục vụ, Sơ đồ bàn, Lịch sử còn là bảng, chưa thành danh sách gập** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-09)
 - [ ] VH-10 **Trạng thái và sáng/tối của trang Vận hành chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-10)
@@ -118,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] VH-07 **Đem ra và Từ chối đơn còn là hộp giữa màn, chưa thành ngăn đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-07); **xong 2026-12-10**: Claude tự làm, nâng `NganDay` dùng chung
 - [x] VH-02 **`GET /service-board` chưa trả mốc gọi của phiên (chủ repo chọn thêm 2026-12-09)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-02); **xong 2026-12-10**: Claude, `first_ordered_at` ở hợp đồng 0.96.0
 - [x] VH-06 **Thẻ bàn ở Tổng thiếu chưa có nút Hiện món đã đặt (khách gọi, tách thành phần, đã đem ra)** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-06); **xong 2026-12-10**: Claude tự làm, ba phần; chữ *lúc* thêm sau VH-02
 - [x] QR-06 **Nhóm lựa chọn mở sẵn trong thẻ, chưa thành ngăn đáy có Canh kèm** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-06)

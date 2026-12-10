@@ -1,6 +1,6 @@
 /* Trang Vận hành (/chu-quan/van-hanh) — CSS thường có lớp gốc .trang-van-hanh (01-khung-fe §4, khuôn ThucDonKhach).
    VH-03 (2026-12-09): mọi màu qua token globals.css, không mã màu viết thẳng (ADR-152 điểm 4); tối đổi theo .dark của token.
-   DialogContent được portal ra ngoài, nên hộp thoại cũng mang lớp .trang-van-hanh để nhận các biến dưới. */
+   DialogContent được portal ra ngoài, nên ngăn đáy (NganDay) cũng mang lớp .trang-van-hanh để nhận các biến dưới. */
 .trang-van-hanh {
   --vh-bg:var(--background); --vh-card:var(--card); --vh-line:var(--border);
   --vh-muted:var(--muted-foreground); --vh-accent:var(--brand); --vh-field:var(--muted);
@@ -49,7 +49,7 @@
   font-weight:700; text-decoration:underline; text-underline-offset:3px;
 }
 .trang-van-hanh .chon-ban[aria-expanded="true"] { color:var(--vh-accent); background:var(--vh-field); text-decoration:none; }
-.trang-van-hanh .o-so, .trang-van-hanh.vh-dialog button { min-height:36px; min-width:44px; }
+.trang-van-hanh .o-so { min-height:36px; min-width:44px; }
 .trang-van-hanh .choice { padding:8px; border:1px solid var(--vh-line); border-radius:10px; }
 .trang-van-hanh .choice label { cursor:pointer; font-weight:600; }
 .trang-van-hanh .choice:has([role="checkbox"][data-state="checked"]) { background:var(--vh-field); border-color:var(--vh-accent); }
@@ -64,8 +64,7 @@
 .trang-van-hanh .lich-su-ban h4 { margin-bottom:4px; }
 .trang-van-hanh .lich-su-ban li { padding:4px 0; border-top:1px solid var(--vh-line); font-size:14px; }
 .trang-van-hanh .border { border-color:var(--vh-line); }
-.trang-van-hanh .vh-alert, .trang-van-hanh.vh-dialog { background:var(--vh-card); color:var(--vh-text); border:1px solid var(--vh-line); box-shadow:none; }
-.trang-van-hanh.vh-dialog { border-radius:12px; }
+.trang-van-hanh .vh-alert { background:var(--vh-card); color:var(--vh-text); border:1px solid var(--vh-line); box-shadow:none; }
 @media (max-width: 640px) {
   .trang-van-hanh .table-map { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .trang-van-hanh .bang-day-du, .trang-van-hanh .bang-day-du tbody, .trang-van-hanh .bang-day-du tfoot { display:block; width:100%; }
@@ -169,3 +168,12 @@
 .trang-van-hanh .mon-list li:last-child { border-bottom:0; }
 .trang-van-hanh .mon-list .r { margin-left:auto; }
 .trang-van-hanh .mon-ra li { padding:4px 0; font-variant-numeric:tabular-nums; }
+/* VH-07: ngăn đáy Đem ra · Từ chối đơn (NganDay). Chữ thân 14 px; nút số và nút chân ≥ 44 px; nút đỏ qua token --destructive
+   vì luật button chung của trang đặt nền trong suốt mạnh hơn lớp Tailwind. */
+.trang-van-hanh.ngan-day { font-size:14px; background:var(--vh-card); }
+.trang-van-hanh.ngan-day h2 { font-size:16px; font-weight:600; }
+.trang-van-hanh.ngan-day [aria-label="Đóng"] { border-color:transparent; }
+.trang-van-hanh .vh-so-chon { display:flex; flex-wrap:wrap; gap:8px; }
+.trang-van-hanh .vh-so-chon button { min-height:44px; min-width:48px; font-size:16px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-so-chon button[aria-pressed="true"] { background:var(--vh-accent); border-color:var(--vh-accent); color:var(--vh-on-accent); }
+.trang-van-hanh .vh-danger { background:var(--destructive); border-color:var(--destructive); color:var(--primary-foreground); }

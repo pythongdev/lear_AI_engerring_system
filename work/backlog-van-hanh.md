@@ -196,6 +196,13 @@ và nút *Xác nhận đem ra* mới bật. *Từ chối đơn {id}*: *Giữ đ�
 **Acceptance** ca gửi trùng, mất phản hồi, đọc lại sau ghi và lỗi đọc số đã làm của `dem-ra.test.tsx` còn xanh; thêm ca:
 `Esc` đóng và focus trả về ô đã bấm; nút xác nhận tắt tới khi chọn số; `fe-check` xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. **Xong:** nâng `NganDay` (tầng 2, `fe/src/components/shared/ngan-day.tsx`, dòng §4) theo cách đọc
+6 — Yêu thích (`yt-sheet`) và QR (`NganChonMon`) đã là hai bản CSS riêng; hai bản ấy chưa chuyển (không dời hàng loạt). Gặp và
+sửa một lỗi thật: ngăn mở bằng state thì Radix trả focus về `DialogTrigger` rỗng, focus rơi về `body` — `NganDay` nhớ phần tử
+có focus lúc mở và trả về. Bỏ hộp xác nhận thứ hai của *Đem ra* (bản thiết kế dùng một ngăn). Chưa dùng `ThanhHanhDongDay` cho
+chân ngăn vì nó dính đáy vùng cuộn của hộp, còn ngăn đã có chân riêng ngoài vùng cuộn. Toast `role="status"` giữ như cũ. Test:
+`ngan-day.test.tsx` 3 ca; `dem-ra.test.tsx` thêm hai ca `VH-07:` và đổi bộ chọn; `van-hanh.test.tsx` thêm ca `VH-07:` ngăn từ
+chối; 47/47 ca của trang xanh.
 
 <a id="vh-08"></a>
 ### VH-08 — Cộng thử ghép đơn: thẻ đơn chờ, bàn sắp phục vụ, khối so sánh

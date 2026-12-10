@@ -107,6 +107,23 @@ describe("Vận hành", () => {
     fireEvent.click(screen.getByRole("button", { name: "Xác nhận từ chối" }));
     await waitFor(() => expect(goi.some((g) => g.path === "/orders/78/rejection" && g.method === "POST")).toBe(true));
   });
+  it("VH-07: Từ chối đơn là ngăn đáy — Giữ đơn đóng không gửi, focus về nút Từ chối; nút xác nhận mang lớp đỏ", async () => {
+    const don: HangChoChuQuan["orders"][number] = { sales_order_id: 80, channel_code: "delivery", dining_table_id: null,
+      created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 0, lines: [] };
+    const goi = mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [don] } }), true);
+    await bang();
+    const vung = within(screen.getByRole("region", { name: "Cộng thử ghép đơn" }));
+    const nutTc = await vung.findByRole("button", { name: "Từ chối đơn 80" });
+    nutTc.focus(); fireEvent.click(nutTc);
+    const ngan = await screen.findByRole("dialog", { name: "Từ chối đơn 80" });
+    expect(ngan.getAttribute("data-component")).toBe("NganDay");
+    expect(ngan.textContent).toContain("Đơn chưa xác nhận sẽ bị huỷ. Bạn có muốn tiếp tục?");
+    expect(within(ngan).getByRole("button", { name: "Xác nhận từ chối" }).className).toContain("vh-danger");
+    fireEvent.click(within(ngan).getByRole("button", { name: "Giữ đơn" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(nutTc));
+    expect(goi.some((g) => g.path === "/orders/80/rejection")).toBe(false);
+  });
   it("bảng phục vụ lỗi vẫn duyệt được đơn chờ trong Cộng thử ghép đơn", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 79, channel_code: "delivery", dining_table_id: null,
       created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 7000, lines: [dong("Canh bánh cuốn")] };
