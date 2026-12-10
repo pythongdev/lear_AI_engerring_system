@@ -560,7 +560,7 @@ function renderCompare(){
   const row = (nhan, f, cls, dau='') => `<div class="ss-row ${cls}"><span class="ss-l">${nhan}</span>${COT.map(c=>`<b class="num">${f(c)?dau+f(c):(dau?'–':0)}</b>`).join('')}<b class="num ss-t">${dau}${sum(f)}</b></div>`;
   $('#so-sanh').innerHTML = `<div class="ss-row ss-h"><span class="ss-l"></span>${COT.map(c=>`<span>${c}</span>`).join('')}<span class="ss-t">Cộng</span></div>
     ${row('Trước khi cộng', truoc, '')}
-    ${row(`Thêm ${trial.map(w=>w.ban.replace('Bàn ','B')).join(' + ')}`, them, 'ss-add', '+')}
+    ${trial.map(w=>row(`Thêm ${w.ban.replace('Bàn ','B')}`, c=>w.them[c], 'ss-add', '+')).join('')}
     ${row('Sau khi cộng', c=>truoc(c)+them(c), 'ss-after')}
     <p class="ss-note">Tổng thiếu từ <b class="num">${sum(truoc)}</b> lên <b class="num">${sum(c=>truoc(c)+them(c))}</b> (+${sum(them)}) nếu nhận ${trial.length} bàn này. <a href="#s-thieu">Xem ở Tổng thiếu</a></p>`;
 }
