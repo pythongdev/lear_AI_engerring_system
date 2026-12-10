@@ -33,6 +33,8 @@
   từ đơn thật; câu nhắc do chủ quán soạn + sổ ghi nhanh (ghi âm nếu làm được) + nhắc lại cuối buổi;
   tiền công máy chỉ nhắc, chủ quán tự điền số, mỗi người trả theo ngày hoặc theo tháng (ngày nhắc
   của người trả tháng còn mở U-133). Các ô thời tiết để tick là đề xuất, không phải lời.
+  Lượt 3 cùng ngày — đóng U-132: tin đi khi chủ quán bấm Gửi; người chưa xác nhận thì app báo CHỦ QUÁN
+  mỗi giờ một lần. Đóng U-133: người trả công theo tháng, nhắc chủ quán mỗi thứ Bảy.
 -->
 <style>
 :root{
@@ -468,6 +470,7 @@ body.ro .ro-note{display:block}
         <div class="sec-head"><h2 id="h-nguoi">Người làm hôm nay</h2>
           <button class="btn-ghost sm" type="button" data-open="sh-gui"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Gửi giờ đến</button></div>
         <p class="note" style="margin-top:-6px">Ba bước của mỗi người: chủ quán gửi giờ qua hộp tin → người ấy bấm xác nhận → chủ quán tick có đi làm. Xác nhận không thay ô có đi làm.</p>
+        <p class="note" style="margin-top:-6px">Tin chỉ đi khi chủ quán bấm <b>Gửi</b>. Ai chưa xác nhận, app báo chủ quán <b>mỗi giờ một lần</b> tới khi người ấy xác nhận.</p>
         <ul class="ppl" id="ppl"></ul>
 
         <h3 style="font-size:15px;margin:var(--s3) 0 var(--s2)">Bố trí trạm</h3>
@@ -577,8 +580,8 @@ body.ro .ro-note{display:block}
         <div class="sec-head"><h2 id="h-ask">Lời 10/12 và chỗ còn mở</h2><small>shop-facts §8.12</small></div>
         <ul class="ask">
           <li class="ok"><b>Đã có lời</b>Gửi giờ đến qua hộp tin, người làm xác nhận · thời tiết chủ quán tự ghi cho mai · giờ đông máy tự tính · câu nhắc chủ quán soạn, có ghi nhanh và nhắc lại cuối buổi · tiền công chủ quán tự điền, trả theo ngày hoặc tháng.</li>
-          <li><b>U-132 · Giờ gửi và giờ nhắc lại</b>Tin giờ đến gửi lúc nào, chưa xác nhận tới mấy giờ thì nhắc? Tới khi có lời, chủ quán tự bấm Gửi và Nhắc lại.</li>
-          <li><b>U-133 · Người trả theo tháng</b>Nhắc chủ quán điền tiền công vào ngày nào trong tháng?</li>
+          <li class="ok"><b>Lượt hai</b>Tin giờ đến đi khi chủ quán bấm Gửi; người chưa xác nhận thì app báo chủ quán mỗi giờ một lần · người trả theo tháng: nhắc chủ quán mỗi thứ Bảy.</li>
+          <li><b>Lời chưa nói</b>Thứ Bảy nhắc điền số của tuần hay của cả tháng; máy có nhắc chính người làm chưa xác nhận hay không (bản thử giữ nút Nhắc lại cho chủ quán tự bấm).</li>
           <li><b>Đề xuất, chưa phải lời</b>Năm ô thời tiết để tick; việc ghi thời tiết đặt ở bước Cuối buổi.</li>
         </ul>
       </section>
@@ -707,7 +710,7 @@ let chips = ['Ngâm thêm mộc nhĩ','Dựng bạt hiên — trời mưa','Đeo
 /* ---------- Việc cần làm bây giờ theo lúc mở trang ---------- */
 const NOW = {
   truoc:{chip:'Trước giờ mở',sub:'trước 06:00',items:[
-    ['warn',I.bell,'Chị Mai chưa xem tin giờ đến','Hẹn 05:30 · gửi 20:00 hôm qua','Nhắc lại','#s-nguoi'],
+    ['warn',I.bell,'Chị Mai chưa xác nhận giờ đến','Hẹn 05:30 · app báo bạn mỗi giờ, lần gần nhất 05:00','Xem','#s-nguoi'],
     ['danger',I.box,'Mộc nhĩ và thịt chỉ đủ dưới 1 ngày','Mộc nhĩ còn 0,3 kg · thịt 3,2 kg','Xem','#s-nl'],
     ['info',I.rain,'Hôm nay mưa — chủ quán ghi tối qua','Dựng bạt hiên trước 06:30','Xem','#s-viec'],
     ['info',I.user,'Chưa tick có đi làm cho 3 người','Anh Hùng đã tới 04:58','Tick','#s-nguoi']]},
@@ -716,7 +719,7 @@ const NOW = {
     ['info',I.send,'Có thể cho Cô Hoa đi giao 2 đơn chờ','Người đứng quầy gánh trạm canh','Mở Vận hành','van-hanh-ui-ux-pro-max.html'],
     ['warn',I.box,'Thịt đã dùng 3,1 kg — còn 0,1 kg','Báo bếp bán nốt, ghi mua thêm','Xem','#s-nl']]},
   cuoi:{chip:'Cuối buổi',sub:'11:15 · đã nghỉ bán',items:[
-    ['warn',I.cash,'Điền tiền công cho 2 người trả theo ngày','Máy không tính — chủ quán tự điền','Điền','#pay-wrap'],
+    ['warn',I.cash,'Điền tiền công cho 3 người trả theo ngày','Máy không tính — chủ quán tự điền','Điền','#pay-wrap'],
     ['warn',I.bell,'2 ghi nhanh chưa xong','1 chữ · 1 ghi âm','Xem','#s-ghi'],
     ['info',I.rain,'Ghi thời tiết ngày mai','Hiện ở việc giao ngày mai','Ghi','#s-tt'],
     ['warn',I.cash,'Cô Hoa xin tạm ứng 200.000 đ','Duyệt trước khi đếm két','Xem','#pay-wrap'],
@@ -761,7 +764,7 @@ function renderPeople(){
     if (p.xn) xn++;
     const t = ticked.has(p.id);
     const s1 = step('done', I.send, 'Đã gửi', p.gui);
-    const s2 = p.xn ? step('done', I.check, 'Đã xác nhận', p.xn) : step('wait', p.xem===false?I.eye:I.clock, p.xem===false?'Chưa xem':'Chưa xác nhận', 'nhắc lại được');
+    const s2 = p.xn ? step('done', I.check, 'Đã xác nhận', p.xn) : step('wait', p.xem===false?I.eye:I.clock, p.xem===false?'Chưa xem':'Chưa xác nhận', 'báo bạn mỗi giờ');
     const s3 = t ? step('done', I.check, 'Có đi làm', p.den?`đến ${p.den}`:'đã tick') : step('', I.user, 'Chưa tick', p.den?`đã tới ${p.den}`:'chưa tới');
     return `<li class="person" data-component="TheNguoi">
       <div class="p-head"><span class="ava" aria-hidden="true">${p.ten.split(' ').pop()[0]}</span>
@@ -855,15 +858,15 @@ function renderClose(){
   $('#pay').innerHTML = people.map(p => nhip[p.id]==='ngay'
     ? `<li><div class="tx"><b>${p.ten}</b><small>trả theo ngày · ${ticked.has(p.id)?'hôm nay đã tick':'hôm nay chưa tick'}</small></div>
         <span class="amt"><input inputmode="numeric" data-luong="${p.id}" value="${luong[p.id]||''}" placeholder="Số tiền" aria-label="Tiền công hôm nay của ${p.ten}, đồng"><span>đ</span></span></li>`
-    : `<li><div class="tx"><b>${p.ten}</b><small>trả theo tháng · tháng này <span class="num">9</span> ngày công</small></div>
-        <span class="badge info">Chưa đặt ngày nhắc</span></li>`).join('');
+    : `<li><div class="tx"><b>${p.ten}</b><small>trả theo tháng · nhắc điền mỗi thứ Bảy · lần tới 13/12</small></div>
+        <span class="amt"><input inputmode="numeric" data-luong="${p.id}" value="${luong[p.id]||''}" placeholder="Số tiền" aria-label="Tiền công của ${p.ten}, đồng"><span>đ</span></span></li>`).join('');
 }
 
 /* ---------- Ngăn gửi giờ đến ---------- */
 function renderSend(){
   const mai = [['lan','Chị Lan','05:30',true],['hung','Anh Hùng','05:00',true],['mai','Chị Mai · báo nghỉ','—',false],['hoa','Cô Hoa','05:45',true]];
   $('#send-list').innerHTML = mai.map(([id,ten,gio,on]) => `<li><input type="checkbox" id="s-${id}" ${on?'checked':'disabled'}><label for="s-${id}" style="flex:1">${ten}</label>${on?`<input type="time" value="${gio}" aria-label="Giờ đến của ${ten}">`:'<span class="muted" style="margin-left:auto">nghỉ</span>'}</li>`).join('');
-  $('#g-preview').innerHTML = '<b>Tin sẽ gửi:</b> “Mai Thứ Sáu 12/12 bạn vào lúc 05:30. Bấm <b>Xác nhận</b> để chủ quán biết.”<br><span class="muted">Gửi vào hộp tin trên app; người làm bấm Xác nhận ngay trong tin.</span>';
+  $('#g-preview').innerHTML = '<b>Tin sẽ gửi:</b> “Mai Thứ Sáu 12/12 bạn vào lúc 05:30. Bấm <b>Xác nhận</b> để chủ quán biết.”<br><span class="muted">Tin đi ngay khi bấm Gửi, vào hộp tin trên app; người làm bấm Xác nhận ngay trong tin. Ai chưa xác nhận, app báo bạn mỗi giờ một lần.</span>';
 }
 
 /* ---------- Ngăn đáy + toast ---------- */

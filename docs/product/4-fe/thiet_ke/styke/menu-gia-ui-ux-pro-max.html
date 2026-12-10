@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menu &amp; giá · bản thử ui-ux-pro-max · điện thoại</title>
+<!--
+  BẢN THỬ — đề xuất, số minh hoạ, không phải hợp đồng.
+  2026-12-09, chủ repo yêu cầu: làm trang Menu theo skill ui-ux-dien-thoai + mẫu
+  tong-quan-ui-ux-pro-max.html. CSS nền chép từ Tổng quan, ngăn đáy từ Kho, nút chuyển
+  dạng từ Nhân viên; lớp riêng trang có tiền tố mg- (skill §4.9).
+  Khối: ../chu_quan/menu-gia.html. Phạm vi và bốn lệnh sửa: 01-khung-fe.md dòng
+  /chu-quan/menu-gia (giá mỗi tổ hợp · thành phần · phụ thu; đổi giá gốc · phụ thu · số lượng
+  thành phần có lý do, ngừng bán; không thêm món, không xoá). Món lẻ thôi — combo có trang riêng.
+  Số minh hoạ chép từ master_plan/shop-facts.md §4.2–§4.4; trang thật chỉ định dạng số backend,
+  bản này KHÔNG tự tính lại giá sau khi sửa.
+-->
+<style>
+:root{
+  --primary:#2563EB;--on-primary:#fff;--secondary:#3B82F6;
+  --accent:#EA580C;--on-accent:#000;
+  --bg:#F8FAFC;--fg:#1E293B;--card:#fff;--muted:#E9EFF8;--muted-fg:#475569;
+  --border:#E2E8F0;--danger:#DC2626;--danger-bg:#FEF2F2;
+  --warn:#9A3412;--warn-bg:#FFF7ED;--ok:#15803D;--ok-bg:#F0FDF4;
+  --ring:#2563EB;
+  --r:12px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;
+  --t-fast:150ms;--t:220ms;
+  --nav-h:64px;
+}
+.dark{
+  --primary:#60A5FA;--on-primary:#0B1220;--secondary:#93C5FD;
+  --accent:#FB923C;--on-accent:#0B1220;
+  --bg:#0B1220;--fg:#E2E8F0;--card:#111A2E;--muted:#1B2740;--muted-fg:#A3B1C6;
+  --border:#24324D;--danger:#F87171;--danger-bg:#2A1416;
+  --warn:#FDBA74;--warn-bg:#2A1A0E;--ok:#4ADE80;--ok-bg:#0F2418;
+  --ring:#93C5FD;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#CBD5E1;color:var(--fg);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.dark body,body.dark{background:#020617}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Thanh công cụ của bản thiết kế (ngoài khung máy) */
+.design-bar{max-width:820px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px;color:#0F172A}
+.dark .design-bar{color:#CBD5E1}
+.design-bar label{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.design-bar b{font-weight:700}
+
+/* Khung điện thoại 390 px — trên máy thật thì tràn hết màn */
+.phone{width:390px;max-width:100%;margin:0 auto 40px;background:var(--bg);border-radius:36px;overflow:hidden;overflow:clip;box-shadow:0 24px 60px rgba(15,23,42,.25);position:relative;height:844px;display:flex;flex-direction:column;border:8px solid #0F172A}
+@media (max-width:430px){body{background:var(--bg)}.design-bar{display:none}.phone{width:100%;height:100dvh;border:0;border-radius:0;margin:0;box-shadow:none}}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s4))}
+
+/* Tên khối khi bật công tắc */
+.cn{display:none;font:10px/1.2 ui-monospace,Menlo,monospace;background:#0F172A;color:#fff;border-radius:4px;padding:2px 5px;margin-bottom:6px;width:max-content;max-width:100%}
+body.show-names .cn{display:block}
+
+/* Đầu trang dính */
+.appbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(8px);padding:calc(env(safe-area-inset-top) + 12px) var(--s4) var(--s3);border-bottom:1px solid var(--border)}
+.appbar-row{display:flex;align-items:center;gap:var(--s3)}
+.appbar h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.02em;flex:1}
+.appbar p{margin:2px 0 0;font-size:13px;color:var(--muted-fg)}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);background:var(--card);border-radius:12px;cursor:pointer;transition:background var(--t-fast)}
+.icon-btn:active{background:var(--muted)}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Phần */
+section{padding:var(--s4) var(--s4) 0}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);margin:var(--s2) 0 var(--s3)}
+.sec-head h2{font-size:18px;line-height:1.3;margin:0;letter-spacing:-.01em}
+.sec-head small{font-size:13px;color:var(--muted-fg)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s4);margin-bottom:var(--s3)}
+.card h3{font-size:16px;margin:0 0 var(--s2)}
+.muted{color:var(--muted-fg)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Dải cần chú ý — màu kèm chữ và icon */
+.alert{display:flex;gap:var(--s3);background:var(--warn-bg);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:var(--r);padding:var(--s3) var(--s4);margin-bottom:var(--s3);font-size:14px}
+.alert b{display:block;font-size:15px}
+.alert ul{margin:4px 0 0;padding-left:18px}
+
+/* Dải KPI 2×2 */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-bottom:var(--s3)}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3) var(--s4);min-height:104px;display:flex;flex-direction:column;gap:2px}
+.kpi.lead{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.kpi.lead .muted{color:color-mix(in srgb,var(--on-primary) 80%,transparent)}
+.kpi span{font-size:13px}
+.kpi strong{font-size:24px;line-height:1.2;letter-spacing:-.02em}
+.kpi .bar{height:6px;border-radius:3px;background:var(--muted);margin-top:auto;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+
+/* Danh sách thay bảng (không cuộn ngang ở 390 px) */
+details.list{background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:var(--s3);overflow:hidden}
+details.list summary{list-style:none;display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:0 var(--s4);cursor:pointer;font-weight:600}
+details.list summary::-webkit-details-marker{display:none}
+details.list summary .count{margin-left:auto;font-weight:500;color:var(--muted-fg);font-size:14px}
+details.list summary svg.chev{transition:transform var(--t)}
+details.list[open] summary svg.chev{transform:rotate(180deg)}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.rows li{display:flex;align-items:center;gap:var(--s3);min-height:48px;padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);font-size:15px}
+.rows li:last-child{border-bottom:0}
+.rows li .r{margin-left:auto;text-align:right}
+.rows li small{display:block;font-size:13px;color:var(--muted-fg)}
+.empty{padding:var(--s4);color:var(--muted-fg);font-size:14px;border-top:1px solid var(--border)}
+
+/* Nhãn trạng thái — có chữ, không chỉ màu */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:999px;white-space:nowrap}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.danger{background:var(--danger-bg);color:var(--danger)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.info{background:var(--muted);color:var(--muted-fg)}
+
+/* Form số tối thiểu */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--s3)}
+.field label{font-size:14px;font-weight:600}
+.field input{min-height:48px;border:1px solid var(--border);border-radius:10px;padding:0 var(--s3);background:var(--bg)}
+.field .hint{font-size:13px;color:var(--muted-fg)}
+.btn{min-height:48px;width:100%;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:700;cursor:pointer;transition:filter var(--t-fast),transform var(--t-fast)}
+.btn:active{filter:brightness(.92);transform:scale(.99)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:14px;margin-top:var(--s2);min-height:21px}
+
+/* Bộ chọn kỳ — segmented, dính dưới appbar */
+.period{position:sticky;top:73px;z-index:4;background:var(--bg);padding:var(--s3) var(--s4);border-bottom:1px solid var(--border)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--muted);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:15px;cursor:pointer;color:var(--muted-fg);transition:background var(--t-fast),color var(--t-fast)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.dark .seg button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+.period p{margin:var(--s2) 0 0;font-size:13px;color:var(--muted-fg);text-align:center}
+
+/* Tóm tắt kỳ */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.sum div{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3)}
+.sum span{display:block;font-size:12px;color:var(--muted-fg)}
+.sum strong{font-size:17px}
+.delta{font-size:13px;font-weight:600}
+.delta.up{color:var(--ok)}.delta.down{color:var(--danger)}
+
+/* Thanh kênh — ngang, có số, không chỉ màu */
+.chan{display:grid;gap:var(--s3)}
+.chan-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:14px}
+.chan-row .track{grid-column:1/-1;height:8px;border-radius:4px;background:var(--muted);overflow:hidden}
+.chan-row .track i{display:block;height:100%;background:var(--primary)}
+
+/* Đề xuất */
+.tip{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--border);font-size:15px}
+.tip:first-of-type{border-top:0;padding-top:0}
+.tip code{font:600 12px ui-monospace,Menlo,monospace;background:var(--muted);border-radius:4px;padding:2px 5px;height:max-content}
+.tip a{color:var(--primary);text-underline-offset:3px}
+
+/* Thanh tab dưới — 5 mục, có chữ */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);z-index:6}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;text-decoration:none;color:var(--muted-fg);min-height:44px}
+.tabbar a[aria-current=page]{color:var(--primary)}
+.tabbar a[aria-current=page] svg{stroke-width:2.4}
+.foot{padding:var(--s5) var(--s4);font-size:12px;color:var(--muted-fg)}
+</style>
+<style>
+/* Phần riêng Kho + ngăn đáy dùng chung */
+.top-action{padding:var(--s3) var(--s4) 0}
+.sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.sum3 div{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3)}
+.sum3 span{display:block;font-size:12px;color:var(--muted-fg)}
+.sum3 strong{font-size:20px}
+.item{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s4);margin-bottom:var(--s3)}
+.item-head{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s3)}
+.item-head h3{margin:0;font-size:17px;flex:1}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin-bottom:var(--s3)}
+.flow div{background:var(--bg);border-radius:10px;padding:var(--s2) var(--s3)}
+.flow span{display:block;font-size:12px;color:var(--muted-fg)}
+.flow strong{font-size:16px}
+.flow .left{background:color-mix(in srgb,var(--primary) 10%,var(--card))}
+.meta{display:flex;justify-content:space-between;gap:var(--s2);font-size:14px;color:var(--muted-fg);padding:var(--s2) 0;border-top:1px solid var(--border)}
+.meta b{color:var(--fg);font-weight:600}
+.actions2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s3)}
+.btn-ghost{min-height:44px;border:1px solid var(--border);background:var(--card);border-radius:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background var(--t-fast)}
+.btn-ghost:active{background:var(--muted)}
+.btn-primary{min-height:48px;width:100%;border:0;border-radius:12px;background:var(--primary);color:var(--on-primary);font-weight:700;cursor:pointer}
+/* Ngăn đáy (sheet) — header, thân cuộn, chân dính ngoài vùng cuộn */
+.scrim{position:absolute;inset:0;background:rgba(15,23,42,.45);z-index:20;opacity:0;pointer-events:none;transition:opacity var(--t)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:88%;display:flex;flex-direction:column;background:var(--card);border-radius:20px 20px 0 0;transform:translateY(105%);visibility:hidden;transition:transform var(--t) cubic-bezier(.2,.8,.2,1),visibility 0s linear var(--t);box-shadow:0 -8px 30px rgba(15,23,42,.2)}
+.sheet.on{transform:none;visibility:visible;transition:transform var(--t) cubic-bezier(.2,.8,.2,1)}
+.sheet-head{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s4) var(--s3);border-bottom:1px solid var(--border)}
+.sheet-head::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--border)}
+.sheet-head h2{flex:1;margin:12px 0 0;font-size:18px}
+.sheet-head .icon-btn{margin-top:8px}
+.sheet-body{overflow-y:auto;padding:var(--s4)}
+.sheet-foot{display:grid;grid-template-columns:1fr 2fr;gap:var(--s2);padding:var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--card)}
+.field textarea{min-height:88px;border:1px solid var(--border);border-radius:10px;padding:var(--s3);background:var(--bg);resize:vertical}
+.field .err{font-size:13px;color:var(--danger);display:none}
+.field.bad input,.field.bad textarea{border-color:var(--danger)}
+.field.bad .err{display:block}
+.ctx{background:var(--bg);border-radius:10px;padding:var(--s3);margin-bottom:var(--s4);font-size:14px}
+.ctx b{display:block;font-size:16px}
+.toast{position:absolute;left:var(--s4);right:var(--s4);bottom:calc(var(--nav-h) + 12px);z-index:30;background:var(--fg);color:var(--bg);border-radius:12px;padding:var(--s3) var(--s4);font-size:14px;opacity:0;transform:translateY(8px);transition:opacity var(--t),transform var(--t);pointer-events:none}
+.toast.on{opacity:1;transform:none}
+</style>
+<style>/* Nút chuyển dạng xem + hai dạng Danh sách, Gọn */
+.view-seg{margin-bottom:var(--s3)}
+.view-seg button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.view-seg svg{width:16px;height:16px}
+.plist,.clist{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:var(--s3)}
+.plist li,.clist li{display:flex;align-items:center;border-bottom:1px solid var(--border)}
+.plist li:last-child,.clist li:last-child{border-bottom:0}
+.row-btn{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s3);min-height:72px;padding:var(--s2) 0 var(--s2) var(--s4);border:0;background:none;text-align:left;cursor:pointer;transition:background var(--t-fast)}
+.clist .row-btn{min-height:52px}
+.row-btn:active{background:var(--muted)}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.row-main b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-main small{font-size:13px;color:var(--muted-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-main small.row-meta{white-space:normal}
+.row-side{flex:none}
+.avatar.sm{width:40px;height:40px;font-size:14px}
+.switch.mini{padding:0 var(--s4) 0 var(--s3);min-height:44px;min-width:44px}
+.txt-danger{color:var(--danger);font-weight:600}
+.cgroup h3{font-size:14px;margin:var(--s2) 0;color:var(--muted-fg);font-weight:600}
+</style>
+<style>
+.tabs{position:sticky;top:73px;z-index:4;background:var(--bg);padding:var(--s3) var(--s4);border-bottom:1px solid var(--border)}
+.tabs .seg{grid-template-columns:1fr 1fr}
+.mg-note{font-size:13px;color:var(--muted-fg);background:var(--muted);border-radius:10px;padding:var(--s3);margin-bottom:var(--s3)}
+.mg-ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent)}
+.mg-ic svg{width:20px;height:20px}
+.mg-group-title{font-size:14px;color:var(--muted-fg);font-weight:600;margin:var(--s4) 0 var(--s2)}
+.mg-price{font-size:18px;font-weight:700}
+.mg-sub{font-size:13px;color:var(--muted-fg)}
+.mg-block{border-top:1px solid var(--border);padding-top:var(--s3);margin-top:var(--s3)}
+.mg-block h4{font-size:14px;margin:0 0 var(--s2);color:var(--muted-fg);font-weight:600}
+.mg-combos{list-style:none;margin:0;padding:0}
+.mg-combos li{display:flex;justify-content:space-between;gap:var(--s2);min-height:36px;align-items:center;font-size:15px;border-bottom:1px dashed var(--border)}
+.mg-combos li:last-child{border-bottom:0}
+.mg-comp{background:var(--bg);border-radius:10px;padding:var(--s3)}
+.mg-comp-row{display:flex;justify-content:space-between;gap:var(--s2);font-size:15px}
+.mg-comp .actions2{margin-top:var(--s2)}
+.mg-stop{width:100%;margin-top:var(--s3);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--border))}
+.mg-off{opacity:.6}
+.mg-opt{display:flex;align-items:center;gap:var(--s3);min-height:56px;border-bottom:1px solid var(--border)}
+.mg-opt:last-child{border-bottom:0}
+.mg-opt-main{flex:1;min-width:0}
+.mg-opt-main b{display:block;font-size:15px}
+.mg-opt .btn-ghost{padding:0 var(--s3)}
+.mg-warn{display:flex;gap:var(--s2);background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:var(--s3);font-size:14px;margin-bottom:var(--s4)}
+.mg-pending{font-size:12px}
+#dishes .row-main b{white-space:normal}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="design-bar">
+  <b>Bản thử ui-ux-pro-max · Menu &amp; giá · 390 px</b>
+  <label><input type="checkbox" id="show-names"> Hiện tên các khối</label>
+  <label><input type="checkbox" id="dark"> Chế độ tối</label>
+  <span>Đề xuất, số minh hoạ — không đọc API, không lưu.</span>
+</div>
+
+<div class="phone" data-component="KhungChuQuan">
+  <div class="scroll" id="scroll">
+
+    <header class="appbar" data-component="DauTrang">
+      <div class="cn">DauTrang</div>
+      <div class="appbar-row">
+        <div style="flex:1">
+          <h1>Menu &amp; giá</h1>
+          <p>Thực đơn · đọc lúc 09:30 · 24/10/2026</p>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Đọc lại menu" data-toast="Đọc lại menu (minh hoạ).">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <div class="seg" role="tablist" aria-label="Phần của trang">
+        <button type="button" role="tab" id="t-mon" aria-selected="true" aria-pressed="true" aria-controls="p-mon">Món &amp; giá</button>
+        <button type="button" role="tab" id="t-pt" aria-selected="false" aria-pressed="false" aria-controls="p-pt">Phụ thu</button>
+      </div>
+    </div>
+
+    <main data-component="TrangMenuGia">
+      <div class="cn" style="margin:8px 16px 0">TrangMenuGia</div>
+      <section>
+        <p class="mg-note">Trang chỉ đổi giá và ngừng bán, mỗi thay đổi có lý do. Không thêm món, không xoá món. Combo ở trang Combo.</p>
+        <div class="seg view-seg" role="group" aria-label="Dạng hiển thị danh sách">
+          <button type="button" data-view="card" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>Thẻ</button>
+          <button type="button" data-view="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="5" cy="18" r="1.5"/><path d="M10 6h11M10 12h11M10 18h11"/></svg>Danh sách</button>
+          <button type="button" data-view="compact" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 9h16M4 13h16M4 17h16"/></svg>Gọn</button>
+        </div>
+      </section>
+
+      <!-- ===== MÓN & GIÁ ===== -->
+      <section id="p-mon" role="tabpanel" aria-labelledby="t-mon" data-component="BangDuLieu" style="padding-top:0">
+        <div class="cn">BangDuLieu → danh sách món</div>
+        <div id="dishes"></div>
+      </section>
+
+      <!-- ===== PHỤ THU ===== -->
+      <section id="p-pt" role="tabpanel" aria-labelledby="t-pt" hidden data-component="BangDuLieu" style="padding-top:0">
+        <div class="cn">BangDuLieu → nhóm phụ thu</div>
+        <div id="groups"></div>
+      </section>
+
+      <p class="foot">Bản thử theo skill ui-ux-dien-thoai + mẫu Tổng quan (plugin ui-ux-pro-max), 09/12/2026. Số minh hoạ theo shop-facts §4.2–§4.4; khối theo ../chu_quan/menu-gia.html.</p>
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Điều hướng chủ quán" data-component="ThanhDieuHuong">
+    <a href="tong-quan-ui-ux-pro-max.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/></svg>Tổng quan</a>
+    <a href="#" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu</a>
+    <a href="kho-ui-ux-pro-max.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M6 7v13h12V7"/></svg>Kho</a>
+    <a href="nhan-vien-ui-ux-pro-max.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M17 11a3 3 0 1 0 0-6M21 20c0-2.5-1.5-4-4-4.5"/></svg>Nhân viên</a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>Thêm</a>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+
+  <!-- Ngăn: chi tiết món (mở từ dạng Danh sách / Gọn) -->
+  <div class="sheet" id="sh-dish" role="dialog" aria-modal="true" aria-labelledby="dd-t">
+    <div class="sheet-head"><h2 id="dd-t"></h2><button class="icon-btn" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="sheet-body" id="dd-body"></div>
+  </div>
+
+  <!-- Ngăn: sửa có lý do (một ngăn cho bốn lệnh) -->
+  <div class="sheet" id="sh-edit" role="dialog" aria-modal="true" aria-labelledby="ed-t" data-component="HopThoaiSuaCoLyDo">
+    <div class="sheet-head"><h2 id="ed-t"></h2><button class="icon-btn" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <form class="sheet-body" id="f-edit" novalidate data-component="FormGiaGoc">
+      <div class="cn">HopThoaiSuaCoLyDo · FormGiaGoc</div>
+      <div class="ctx"><span class="muted" id="ed-ctx-k"></span><b id="ed-ctx-v"></b><span class="muted" id="ed-ctx-now"></span></div>
+      <div class="mg-warn" id="ed-warn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><span>Nếu quán đang trong giờ bán, số lượng mới áp ngay cho các lượt gọi sau khi lưu; đơn đã đặt giữ số cũ.</span></div>
+      <div class="field" id="ed-num-f"><label for="ed-num" id="ed-num-l"></label><input id="ed-num" inputmode="numeric" autocomplete="off" aria-describedby="ed-num-err"><span class="err" id="ed-num-err"></span></div>
+      <div class="field"><label for="ed-why">Lý do</label><textarea id="ed-why" placeholder="Nhập lý do cho thay đổi này." aria-describedby="ed-why-err"></textarea><span class="err" id="ed-why-err">Nhập lý do.</span></div>
+    </form>
+    <div class="sheet-foot"><button class="btn-ghost" type="button" data-close>Huỷ</button><button class="btn" type="submit" form="f-edit" id="ed-go">Lưu</button></div>
+  </div>
+
+  <div class="toast" role="status" id="toast"></div>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const vnd = n => n.toLocaleString('vi-VN') + 'đ';
+const IC = {
+  banh:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 8v8M16 8v8"/></svg>',
+  trung:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 0 7 6 7 10a7 7 0 0 1-14 0c0-4 3-10 7-10z"/></svg>',
+  gio:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M7 9h10M7 15h10"/></svg>',
+  canh:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 4c0 2 2 2 2 4M14 4c0 2 2 2 2 4"/></svg>'
+};
+// Số minh hoạ — shop-facts §4.2 (giá thành phần), §4.3 (giá suất). Thứ tự món theo §4.9 nhóm Món lẻ.
+const NHAN = ['Chay','Thịt · thường','Thịt · nhiều','Thịt + mộc nhĩ · thường','Thịt + mộc nhĩ · nhiều','Mộc nhĩ · thường','Mộc nhĩ · nhiều'];
+const tohop = (c,t,n) => NHAN.map(k => [k, k==='Chay'?c:k.endsWith('nhiều')?n:t]);
+const dishes = [
+  {id:'bc',ic:'banh',name:'Bánh cuốn',sub:'giá theo cái · khách gọi bao nhiêu tuỳ',combos:tohop(3000,4000,5000),comps:[{id:'c-bc',name:'Bánh cuốn',qty:1,base:3000}]},
+  {id:'btc',ic:'trung',name:'Bánh trứng chín',sub:'một quả trứng, không kèm bánh',combos:tohop(8000,9000,10000),comps:[{id:'c-tc',name:'Trứng chín',qty:1,base:8000}]},
+  {id:'btt',ic:'trung',name:'Bánh trứng tái',sub:'một quả trứng, không kèm bánh',combos:tohop(8000,9000,10000),comps:[{id:'c-tt',name:'Trứng tái',qty:1,base:8000}]},
+  {id:'btv',ic:'trung',name:'Bánh trứng vàng',sub:'một quả trứng, không kèm bánh',combos:tohop(8000,9000,10000),comps:[{id:'c-tv',name:'Trứng vàng',qty:1,base:8000}]},
+  {id:'gio',ic:'gio',name:'Giò bán rời',sub:'không chọn nhân',combos:[['Một giá',9000]],comps:[{id:'c-gio',name:'Giò',qty:1,base:9000}]},
+  {id:'canh',ic:'canh',name:'Canh bánh cuốn',sub:'không tính tiền · chọn rau',combos:[['Không rau',0],['Ít rau',0],['Nhiều rau',0]],comps:[{id:'c-canh',name:'Bát canh',qty:1,base:0}]}
+];
+// shop-facts §4.4 — phụ thu món lẻ
+const groups = [
+  {name:'Nhân',rule:'bắt buộc chọn 1',opts:[['o-chay','Chay',0],['o-thit','Thịt',1000],['o-tmn','Thịt + mộc nhĩ',1000],['o-mn','Mộc nhĩ',1000]]},
+  {name:'Lượng nhân',rule:'chỉ hiện khi nhân khác Chay',opts:[['o-thuong','Thường',0],['o-nhieu','Nhiều nhân',1000]]},
+  {name:'Rau',rule:'chỉ cho canh bánh cuốn · mặc định Ít rau',opts:[['o-kr','Không rau',0],['o-ir','Ít rau',0],['o-nr','Nhiều rau',0]]}
+];
+const off = new Set(); const pending = new Set();
+let view = 'card', tab = 'mon';
+
+const range = d => { const v = d.combos.map(c=>c[1]); const lo=Math.min(...v), hi=Math.max(...v); return lo===hi?vnd(lo):`${vnd(lo)} – ${vnd(hi)}`; };
+const status = d => off.has(d.id) ? '<span class="badge danger">Ngừng bán</span>' : '<span class="badge ok">Đang bán</span>';
+const pend = d => pending.has(d.id) ? '<span class="badge warn mg-pending">Chờ đọc lại giá</span>' : '';
+
+function dishDetail(d){
+  return `<div class="mg-block" style="border-top:0;margin-top:0;padding-top:0">
+      <h4>Giá mỗi tổ hợp · ${d.combos.length}</h4>
+      <ul class="mg-combos">${d.combos.map(([k,v])=>`<li><span>${k}</span><b class="num">${vnd(v)}</b></li>`).join('')}</ul></div>
+    <div class="mg-block"><h4>Thành phần</h4>${d.comps.map(c=>`<div class="mg-comp">
+      <div class="mg-comp-row"><b>${c.name}</b><span class="num">×${c.qty} · giá gốc <b>${vnd(c.base)}</b></span></div>
+      <div class="actions2">
+        <button class="btn-ghost" type="button" data-edit="base" data-d="${d.id}" data-c="${c.id}" ${off.has(d.id)?'disabled':''} aria-label="Đổi giá gốc ${c.name}">Đổi giá gốc</button>
+        <button class="btn-ghost" type="button" data-edit="qty" data-d="${d.id}" data-c="${c.id}" ${off.has(d.id)?'disabled':''} aria-label="Đổi số lượng ${c.name} trong ${d.name}">Đổi số lượng</button>
+      </div></div>`).join('')}</div>
+    ${off.has(d.id)?'<p class="mg-sub" style="margin:12px 0 0">Món đã ngừng bán.</p>':`<button class="btn-ghost mg-stop" type="button" data-edit="stop" data-d="${d.id}" aria-label="Ngừng bán ${d.name}">Ngừng bán</button>`}`;
+}
+
+// Dạng 1 — Thẻ (đầy đủ)
+const cardHTML = d => `<article class="item ${off.has(d.id)?'mg-off':''}" aria-labelledby="dn-${d.id}">
+  <div class="item-head"><span class="mg-ic">${IC[d.ic]}</span><div style="flex:1;min-width:0"><h3 id="dn-${d.id}">${d.name}</h3><span class="mg-sub">${d.sub}</span></div>${status(d)}</div>
+  <div class="mg-price num">${range(d)} ${pend(d)}</div>${dishDetail(d)}</article>`;
+// Dạng 2 — Danh sách: một dòng, chạm mở chi tiết
+const listHTML = () => `<ul class="plist">${dishes.map(d=>`<li class="${off.has(d.id)?'mg-off':''}"><button type="button" class="row-btn" data-open="${d.id}" aria-label="Xem giá và thành phần ${d.name}">
+  <span class="mg-ic">${IC[d.ic]}</span><span class="row-main"><b>${d.name}</b><small>${d.combos.length} tổ hợp giá</small><small class="row-meta">${off.has(d.id)?'<span class="txt-danger">Ngừng bán</span>':'Đang bán'}${pending.has(d.id)?' · <span class="txt-danger">chờ đọc lại giá</span>':''}</small></span>
+  <span class="row-side num" style="padding-right:16px;font-weight:700">${range(d)}</span></button></li>`).join('')}</ul>`;
+// Dạng 3 — Gọn: chia nhóm Đang bán / Ngừng bán, tên + giá
+const compactHTML = () => [['Đang bán', dishes.filter(d=>!off.has(d.id))],['Ngừng bán', dishes.filter(d=>off.has(d.id))]].map(([t,l])=>
+  `<div class="cgroup"><h3>${t} <span class="muted num">· ${l.length}</span></h3>${l.length?`<ul class="clist">${l.map(d=>`<li><button type="button" class="row-btn" data-open="${d.id}" aria-label="Xem giá và thành phần ${d.name}"><span class="row-main"><b>${d.name}</b></span><span class="row-side num" style="padding-right:16px">${range(d)}</span></button></li>`).join('')}</ul>`:'<p class="muted" style="margin:0 0 12px">Không có món nào.</p>'}</div>`).join('');
+
+// Phụ thu — ba dạng
+const optBtn = (o,g) => `<button class="btn-ghost" type="button" data-edit="sur" data-o="${o[0]}" aria-label="Đổi phụ thu ${g.name} ${o[1]}">Đổi phụ thu</button>`;
+function groupsHTML(){
+  if (view==='compact') return groups.map(g=>`<div class="cgroup"><h3>${g.name} <span class="muted num">· ${g.opts.length}</span></h3><ul class="clist">${g.opts.map(o=>`<li><button type="button" class="row-btn" data-edit="sur" data-o="${o[0]}" aria-label="Đổi phụ thu ${g.name} ${o[1]}"><span class="row-main"><b>${o[1]}</b></span><span class="row-side num" style="padding-right:16px">+${vnd(o[2])}</span></button></li>`).join('')}</ul></div>`).join('');
+  if (view==='list') return groups.map(g=>`<p class="mg-group-title">${g.name} · <span style="font-weight:400">${g.rule}</span></p><ul class="plist">${g.opts.map(o=>`<li><button type="button" class="row-btn" data-edit="sur" data-o="${o[0]}" aria-label="Đổi phụ thu ${g.name} ${o[1]}"><span class="row-main"><b>${o[1]}</b><small>chạm để đổi phụ thu</small></span><span class="row-side num" style="padding-right:16px;font-weight:700">+${vnd(o[2])}</span></button></li>`).join('')}</ul>`).join('');
+  return groups.map(g=>`<article class="item"><div class="item-head"><h3>${g.name}</h3><span class="badge info">${g.opts.length} lựa chọn</span></div><p class="mg-sub" style="margin:-8px 0 8px">${g.rule}</p>
+    ${g.opts.map(o=>`<div class="mg-opt"><div class="mg-opt-main"><b>${o[1]}</b><span class="mg-sub num">phụ thu +${vnd(o[2])}</span></div>${optBtn(o,g)}</div>`).join('')}</article>`).join('');
+}
+
+function render(){
+  $('#dishes').innerHTML = view==='list' ? listHTML() : view==='compact' ? compactHTML() : dishes.map(cardHTML).join('');
+  $('#groups').innerHTML = groupsHTML();
+}
+
+// Ngăn đáy (chồng được: chi tiết món → sửa)
+let stack = [], openers = [];
+function openSheet(id, from){ const s=$(id); stack.push(s); openers.push(from); $('#scrim').classList.add('on'); s.classList.add('on'); setTimeout(()=>s.querySelector('input,textarea,button').focus(),50); }
+function closeSheet(){ const s=stack.pop(); if(!s) return; const o=openers.pop(); s.classList.remove('on'); s.querySelectorAll('.field.bad').forEach(f=>f.classList.remove('bad')); if(!stack.length) $('#scrim').classList.remove('on'); o && document.contains(o) && o.focus(); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2400); }
+const check = (f, ok) => (f.classList.toggle('bad', !ok), ok);
+
+let editing = null;
+function openDish(id, from){ const d = dishes.find(x=>x.id===id); $('#dd-t').textContent = d.name; $('#dd-body').innerHTML = `<p class="mg-price num" style="margin-top:0">${range(d)} ${pend(d)}</p>${dishDetail(d)}`; openSheet('#sh-dish', from); }
+function openEdit(b){
+  const kind = b.dataset.edit, d = dishes.find(x=>x.id===b.dataset.d), c = d && d.comps.find(x=>x.id===b.dataset.c);
+  const o = kind==='sur' && groups.flatMap(g=>g.opts.map(x=>[g,x])).find(([,x])=>x[0]===b.dataset.o);
+  editing = {kind,d,c,o};
+  const T = {base:['Đổi giá gốc', 'Thành phần', c&&`${c.name} · ${d.name}`, c&&`Giá gốc hiện tại: ${vnd(c.base)}`, 'Giá gốc mới (đồng)', 'Lưu'],
+             qty:['Đổi số lượng', 'Thành phần trong suất', c&&`${c.name} · ${d.name}`, c&&`Số lượng hiện tại: ${c.qty}`, 'Số lượng mới', 'Lưu'],
+             sur:['Đổi phụ thu', o&&`Nhóm ${o[0].name}`, o&&o[1][1], o&&`Phụ thu hiện tại: +${vnd(o[1][2])}`, 'Phụ thu mới (đồng)', 'Lưu'],
+             stop:['Ngừng bán', 'Món', d&&d.name, 'Khách sẽ không gọi được món này nữa. Trang này không có đường bán lại.', null, 'Ngừng bán']}[kind];
+  $('#ed-t').textContent = T[0]; $('#ed-ctx-k').textContent = T[1]; $('#ed-ctx-v').textContent = T[2]; $('#ed-ctx-now').textContent = T[3];
+  $('#ed-num-f').hidden = !T[4]; $('#ed-num-l').textContent = T[4] || ''; $('#ed-num').value = '';
+  $('#ed-num-err').textContent = kind==='qty' ? 'Nhập số nguyên từ 1 trở lên.' : 'Nhập số tiền là số nguyên, từ 0 trở lên.';
+  $('#ed-warn').hidden = kind!=='qty';
+  $('#ed-why').value = ''; $('#ed-go').textContent = T[5];
+  $('#ed-go').style.cssText = kind==='stop' ? 'background:var(--danger);color:#fff' : '';
+  openSheet('#sh-edit', b);
+}
+$('#f-edit').addEventListener('submit', e => {
+  e.preventDefault();
+  const {kind,d,c,o} = editing, raw = $('#ed-num').value.trim();
+  const okNum = kind==='stop' || (kind==='qty' ? /^[1-9]\d*$/.test(raw) : /^\d+$/.test(raw));
+  const okWhy = $('#ed-why').value.trim().length > 0;
+  check($('#ed-num-f'), okNum); check($('#ed-why').closest('.field'), okWhy);
+  if (!okNum) return $('#ed-num').focus(); if (!okWhy) return $('#ed-why').focus();
+  if (kind==='base'){ c.base = +raw; pending.add(d.id); toast('Đã lưu giá gốc. Giá mỗi tổ hợp sẽ đọc lại từ máy chủ (minh hoạ: không tự tính).'); }
+  if (kind==='qty'){ c.qty = +raw; pending.add(d.id); toast('Đã lưu số lượng (minh hoạ). Giá đọc lại từ máy chủ.'); }
+  if (kind==='sur'){ o[1][2] = +raw; toast('Đã lưu phụ thu (minh hoạ).'); }
+  if (kind==='stop'){ off.add(d.id); toast('Món đã ngừng bán. Đang đọc lại menu.'); }
+  closeSheet(); if (stack.length) closeSheet(); render();
+});
+
+document.addEventListener('click', e => {
+  const q = s => e.target.closest(s);
+  if (q('[data-close]') || e.target.id==='scrim') return closeSheet();
+  if (q('[data-toast]')) toast(q('[data-toast]').dataset.toast);
+  if (q('[data-open]')) openDish(q('[data-open]').dataset.open, q('[data-open]'));
+  if (q('[data-edit]') && !q('[data-edit]').disabled) openEdit(q('[data-edit]'));
+  if (q('[data-view]')){ const b=q('[data-view]'); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); view=b.dataset.view; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeSheet(); });
+function showTab(k){ tab=k;
+  [['mon','#t-mon','#p-mon'],['pt','#t-pt','#p-pt']].forEach(([n,t,p])=>{ $(t).setAttribute('aria-selected',n===k); $(t).setAttribute('aria-pressed',n===k); $(p).hidden = n!==k; });
+  $('#scroll').scrollTo(0,0); }
+$('#t-mon').addEventListener('click', ()=>showTab('mon'));
+$('#t-pt').addEventListener('click', ()=>showTab('pt'));
+
+render();
+$('#show-names').addEventListener('change', e => document.body.classList.toggle('show-names', e.target.checked));
+$('#dark').addEventListener('change', e => document.documentElement.classList.toggle('dark', e.target.checked));
+if (matchMedia('(prefers-color-scheme: dark)').matches){ document.documentElement.classList.add('dark'); $('#dark').checked = true; }
+</script>
+</body>
+</html>
