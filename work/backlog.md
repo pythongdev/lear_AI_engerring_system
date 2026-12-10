@@ -107,7 +107,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] QR-11 **Trang QR chưa có thẻ Bàn đã gọi và ngăn Theo lượt · Tổng món** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-11)
 - [ ] QR-12 **Trạng thái và sáng/tối của trang QR chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-12)
 - [ ] QR-13 **Trang QR sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-13)
-- [ ] VH-09 **Bàn đang phục vụ, Sơ đồ bàn, Lịch sử còn là bảng, chưa thành danh sách gập** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-09)
 - [ ] VH-10 **Trạng thái và sáng/tối của trang Vận hành chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-10)
 - [ ] VH-11 **Trang Vận hành sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-11)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
@@ -116,6 +115,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] VH-09 **Bàn đang phục vụ, Sơ đồ bàn, Lịch sử còn là bảng, chưa thành danh sách gập** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-09); **xong 2026-12-10**: Claude tự làm
 - [x] VH-08 **Cộng thử ghép đơn chưa có thẻ đơn chờ theo kênh và khối so sánh trước/sau khi cộng** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-08); **xong 2026-12-10**: Claude tự làm
 - [x] VH-07 **Đem ra và Từ chối đơn còn là hộp giữa màn, chưa thành ngăn đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-07); **xong 2026-12-10**: Claude tự làm, nâng `NganDay` dùng chung
 - [x] VH-02 **`GET /service-board` chưa trả mốc gọi của phiên (chủ repo chọn thêm 2026-12-09)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-02); **xong 2026-12-10**: Claude, `first_ordered_at` ở hợp đồng 0.96.0

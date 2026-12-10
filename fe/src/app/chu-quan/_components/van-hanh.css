@@ -27,10 +27,6 @@
   background:var(--vh-accent); border-color:var(--vh-accent); color:var(--vh-on-accent);
 }
 .trang-van-hanh .vh-checkbox { width:18px; height:18px; padding:0; border-radius:4px; flex-shrink:0; }
-.trang-van-hanh .vh-table-scroll {
-  min-width:0; max-width:100%; overflow-x:auto; border:1px solid var(--vh-line); border-radius:8px;
-}
-.trang-van-hanh .vh-table-scroll:has(.bang-tong-thieu) { border:0; border-radius:0; }
 .trang-van-hanh table { border-collapse:collapse; font-size:12px; margin:0; }
 .trang-van-hanh th { color:var(--vh-muted); font-weight:400; }
 .trang-van-hanh :where(tr:hover, tr:has([aria-expanded="true"])) { background:none; }
@@ -53,26 +49,16 @@
 .trang-van-hanh .choice { padding:8px; border:1px solid var(--vh-line); border-radius:10px; }
 .trang-van-hanh .choice label { cursor:pointer; font-weight:600; }
 .trang-van-hanh .choice:has([role="checkbox"][data-state="checked"]) { background:var(--vh-field); border-color:var(--vh-accent); }
-.trang-van-hanh .number { display:inline-block; font-size:28px; font-weight:600; line-height:1.2; margin:0; color:var(--vh-text); }
 .trang-van-hanh .table-map { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:4px; }
 .trang-van-hanh .table-tile { border:1px solid var(--vh-line); border-radius:10px; padding:6px 4px; text-align:center; overflow-wrap:anywhere; }
 .trang-van-hanh .serving { background:var(--vh-serving-bg); color:var(--vh-serving-ink); }
 .trang-van-hanh .waiting { background:var(--vh-warning-bg); color:var(--vh-warning-ink); }
-.trang-van-hanh .vacant { background:var(--vh-vacant-bg); color:var(--vh-vacant-ink); }
-.trang-van-hanh .lich-su-ban { display:grid; gap:4px; }
-.trang-van-hanh .lich-su-ban > div { border:1px solid var(--vh-line); border-radius:10px; background:var(--vh-card); padding:6px 8px; }
-.trang-van-hanh .lich-su-ban h4 { margin-bottom:4px; }
-.trang-van-hanh .lich-su-ban li { padding:4px 0; border-top:1px solid var(--vh-line); font-size:14px; }
+.trang-van-hanh .vacant, .trang-van-hanh .open { background:var(--vh-vacant-bg); color:var(--vh-vacant-ink); }
+.trang-van-hanh .table-tile.open { border-style:dashed; }
 .trang-van-hanh .border { border-color:var(--vh-line); }
 .trang-van-hanh .vh-alert { background:var(--vh-card); color:var(--vh-text); border:1px solid var(--vh-line); box-shadow:none; }
 @media (max-width: 640px) {
   .trang-van-hanh .table-map { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .trang-van-hanh .bang-day-du, .trang-van-hanh .bang-day-du tbody, .trang-van-hanh .bang-day-du tfoot { display:block; width:100%; }
-  .trang-van-hanh .bang-day-du thead { display:none; }
-  .trang-van-hanh .bang-day-du tr { display:block; border-bottom:1px solid var(--vh-line); padding:6px; }
-  .trang-van-hanh .bang-day-du th { display:block; text-align:left; }
-  .trang-van-hanh .bang-day-du td { display:flex; justify-content:space-between; gap:8px; }
-  .trang-van-hanh .bang-day-du td::before { content:attr(data-label); font-weight:400; color:var(--vh-muted); }
 }
 
 /* Đầu trang dính (bản thiết kế .appbar): thanh điều hướng chủ quán không dính nên top:0 không đè nó. */
@@ -208,3 +194,32 @@
 .trang-van-hanh .ss-note { margin:8px 0 0; color:var(--vh-muted); }
 .trang-van-hanh .vh-pick-bar { display:flex; align-items:center; gap:12px; font-size:14px; }
 .trang-van-hanh .vh-pick-bar p { flex:1; margin:0; }
+/* VH-09: danh sách gập của Bàn đang phục vụ, Sơ đồ bàn, Lịch sử — tóm tắt ≥ 56 px, mũi tên xoay khi mở. */
+.trang-van-hanh .vh-list { background:var(--vh-card); border:1px solid var(--vh-line); border-radius:10px; overflow:hidden; }
+.trang-van-hanh .vh-list > summary { list-style:none; display:flex; align-items:center; gap:12px; min-height:56px; padding:0 12px; cursor:pointer; font-weight:600; }
+.trang-van-hanh .vh-list > summary::-webkit-details-marker { display:none; }
+.trang-van-hanh .vh-list > summary h2, .trang-van-hanh .vh-list > summary h3 { margin:0; font-size:16px; font-weight:600; }
+.trang-van-hanh .vh-dem { margin-left:auto; font-size:14px; font-weight:400; color:var(--vh-muted); }
+.trang-van-hanh .vh-chev { width:20px; height:20px; flex:none; transition:transform 200ms; }
+.trang-van-hanh .vh-list[open] > summary .vh-chev { transform:rotate(180deg); }
+.trang-van-hanh .vh-svc { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; padding:8px 12px; border-top:1px solid var(--vh-line); }
+.trang-van-hanh .vh-svc dt { font-size:14px; color:var(--vh-muted); }
+.trang-van-hanh .vh-svc dd { margin:0; font-size:16px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-svc .rong { grid-column:span 2; }
+.trang-van-hanh .vh-svc-cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; list-style:none; margin:0; padding:0 12px 8px; }
+.trang-van-hanh .vh-svc-cols li { display:flex; justify-content:space-between; gap:4px; padding:4px 8px; border-radius:8px; background:var(--vh-bg); font-size:14px; }
+.trang-van-hanh .vh-svc-cols b { display:flex; gap:4px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-list > .vh-note { padding:0 12px 8px; margin:0; }
+.trang-van-hanh .table-map { list-style:none; padding:8px 12px; margin:0; }
+.trang-van-hanh .table-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:64px; }
+.trang-van-hanh .table-tile strong { font-size:16px; }
+.trang-van-hanh .table-tile i { font-style:normal; font-size:14px; line-height:1; }
+.trang-van-hanh .table-tile span { font-size:12px; line-height:1.15; }
+.trang-van-hanh .vh-legend { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0 12px 12px; }
+.trang-van-hanh .vh-rows { list-style:none; margin:0; padding:0; }
+.trang-van-hanh .vh-rows li { display:flex; align-items:center; gap:12px; min-height:44px; padding:6px 12px; border-top:1px solid var(--vh-line); font-size:14px; }
+.trang-van-hanh .vh-rows li.khoi { display:block; }
+.trang-van-hanh .vh-rows small { display:block; color:var(--vh-muted); font-size:14px; }
+.trang-van-hanh .vh-rows time { font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-rows .r { margin-left:auto; white-space:nowrap; }
+@media (prefers-reduced-motion: reduce) { .trang-van-hanh .vh-chev { transition:none; } }

@@ -233,6 +233,9 @@ chữ, chú giải bốn nhãn. `LichSuDemRa`: hai `<details>` — *Lịch sử 
 bàn*, *N cái*) và *Lịch sử theo bàn · N bàn*; rỗng → *Chưa có lần đem ra nào hôm nay.* Bỏ các `Table` còn lại của màn.
 **Acceptance** test: số lần và số bàn ở tóm tắt đúng dữ liệu giả; trạng thái bàn có chữ, không chỉ màu; `fe-check` xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. **Xong:** `MucGap` (`<details>` + `ChevronDown`) cho ba khối; bỏ `AnHien`, `VungBang`,
+`ChiTietBan`, `tongTien` và mọi `Table` của màn. Hàng *Tổng N bàn* của bảng cũ cộng tiền ở FE — bỏ theo §6 *Số tiền*. Test: ba
+ca bảng/nút *Hiện* cũ viết lại thành ca `VH-09:` và hai ca sơ đồ, lịch sử; T-318 và T-326 A4 đổi bộ chọn sang ô cột; 48/48 xanh.
 
 <a id="vh-10"></a>
 ### VH-10 — Trạng thái, sáng/tối, vùng chạm
