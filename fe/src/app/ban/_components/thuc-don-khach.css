@@ -213,3 +213,22 @@
 .khach-menu .xem-lai__dem-o b { color: var(--accent); font-size: 20px; font-variant-numeric: tabular-nums; }
 .khach-menu .xem-lai__dem-dong li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px dashed var(--line); }
 @media (prefers-reduced-motion: reduce) { .khach-menu .xem-lai__dem-mui { transition: none; } }
+/* QR-09: dải Yêu thích của bạn — thẻ 148 px trượt ngang, ảnh 84 px, tim trang trí, nút + 44 px. */
+.khach-menu .dai-yt__dau { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.khach-menu .dai-yt__het, .khach-menu .dai-yt__dang-nhap { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 13px; font-weight: 600; }
+.khach-menu .dai-yt__hang { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.khach-menu .dai-yt__hang::-webkit-scrollbar { display: none; }
+.khach-menu .dai-yt__the { position: relative; flex: none; width: 148px; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); scroll-snap-align: start; }
+.khach-menu .dai-yt__the[data-available=false] { opacity: .6; }
+.khach-menu .dai-yt__anh { width: 100%; height: 84px; border-radius: 10px; }
+.khach-menu .dai-yt__tim { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--bg); color: var(--accent); }
+.khach-menu .dai-yt__tim svg { fill: currentColor; }
+.khach-menu .dai-yt__the h3 { margin: 6px 0 0; overflow: hidden; font-size: 14px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.khach-menu .dai-yt__mo-ta { margin: 0; overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.khach-menu .dai-yt__chan { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 4px; }
+.khach-menu .dai-yt__chan b { min-width: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.khach-menu .dai-yt__them { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; }
+.khach-menu .dai-yt__moi { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px dashed var(--accent); border-radius: 12px; background: var(--badge); font-size: 13px; }
+.khach-menu .dai-yt__moi svg { flex: none; color: var(--accent); }
+.khach-menu .dai-yt__loi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 13px; }
+.khach-menu .dai-yt__loi button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--bg); }

@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { Heart, Plus } from "lucide-react";
+import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
+import { guiDong, KHOA, soanDong, useGiaCacNhom, type Menu } from "@/components/khach/yeu-thich/du-lieu";
+import { moTaNgan, tenDong, tienDong } from "@/components/khach/yeu-thich/the";
+import type { DongSoan } from "@/components/shared/bo-soan-mon";
+import { call, type ApiFailure } from "@/lib/api/client";
+import { useApi } from "@/lib/api/provider";
+import { hetPhien } from "@/lib/khach/session";
+
+// QR-09: dải "Yêu thích của bạn" trên Combo của màn QR. Đọc cùng khoá với trang Yêu thích và nút tim nên dùng chung cache;
+// giá mỗi thẻ là line_total_vnd của báo giá backend cho đúng dòng đã lưu. Bấm + thêm một dòng giỏ đúng option_ids /
+// portions và số lượng đã lưu. 401 ⇒ thẻ mời đăng nhập; lỗi khác ⇒ menu vẫn dùng được, dải chỉ báo không đọc được.
+export function DaiYeuThich({ menu, menuReadAt, them }: { menu: Menu; menuReadAt: number; them: (dong: DongSoan) => void }) {
+  const api = useApi();
+  const doc = useQuery({ queryKey: KHOA, retry: false, queryFn: async () => {
+    const r = await call(api.GET("/customer-accounts/current/favourites"));
+    if (!r.ok) throw r.failure;
+    return r.data;
+  } });
+  const lines = doc.data?.lines ?? [];
+  const [gia] = useGiaCacNhom([{ id: "qr-tim", lines }], doc.dataUpdatedAt, menuReadAt);
+  const conBan = lines.filter((d) => d.available);
+  const loi = doc.error as ApiFailure | null;
+  if (doc.isSuccess && !lines.length) return null;
+  return <section data-component="DaiYeuThich" className="menu-section dai-yt" aria-labelledby="dai-yt-tieu-de">
+    <div className="dai-yt__dau"><h2 id="dai-yt-tieu-de" className="menu-section-title">Yêu thích của bạn</h2>
+      {doc.isSuccess && <Link href="/khach/yeu-thich" className="dai-yt__het">Xem hết</Link>}</div>
+    {hetPhien(loi) ? <div className="dai-yt__moi"><Heart aria-hidden="true" size={18} />
+      <span>Đăng nhập để thấy món bạn hay gọi và thêm nhanh một chạm.</span>
+      <Link href="/khach/dang-nhap" className="dai-yt__dang-nhap">Đăng nhập</Link></div>
+    : loi ? <p className="dai-yt__loi">Chưa đọc được món yêu thích. Thực đơn bên dưới vẫn gọi được bình thường.
+      <button type="button" onClick={() => void doc.refetch()}>Đọc lại</button></p>
+    : doc.isPending ? <p className="dai-yt__loi">Đang tải món yêu thích…</p>
+    : <ul className="dai-yt__hang">{lines.map((dong) => {
+      const d = guiDong(dong);
+      const ten = tenDong(d, menu);
+      const moTa = moTaNgan(d, menu);
+      const anh = dong.menu_combo_id !== null ? menu.combos.find((c) => c.menu_combo_id === dong.menu_combo_id)?.image_url
+        : menu.items.find((m) => m.menu_item_id === dong.menu_item_id)?.image_url;
+      const i = conBan.indexOf(dong);
+      const tienDongNay = i < 0 ? undefined : gia.data?.lines[i]?.line_total_vnd;
+      const soan = dong.available ? soanDong(d, menu) : undefined;
+      return <li key={dong.favourite_line_id} className="dai-yt__the" data-available={dong.available}>
+        <AnhSanPham ten={ten} combo={dong.menu_combo_id !== null} imageUrl={anh} className="dai-yt__anh" />
+        <span className="dai-yt__tim" aria-hidden="true"><Heart size={14} /></span>
+        <h3>{ten}</h3>
+        <p className="dai-yt__mo-ta">{moTa || " "}{dong.quantity > 1 ? ` · ×${dong.quantity}` : ""}</p>
+        <div className="dai-yt__chan">
+          <b>{!dong.available ? "Tạm hết hôm nay" : gia.error ? "Chưa tính được giá" : tienDongNay === undefined ? "Đang tính…" : tienDong(tienDongNay)}</b>
+          <button type="button" className="dai-yt__them" disabled={!soan}
+            aria-label={soan ? `Thêm ${ten}${moTa ? ` ${moTa}` : ""} từ yêu thích` : `Tạm hết hôm nay: ${ten}`}
+            onClick={() => soan && them(soan)}><Plus aria-hidden="true" size={18} /></button>
+        </div>
+      </li>;
+    })}</ul>}
+  </section>;
+}

@@ -85,8 +85,8 @@ const timTen = (ten: string) => ten.normalize("NFD").replace(/[\u0300-\u036f]/g,
 
 // Ô số lượng bị xoá trống là NaN; đếm như 0 để thẻ và dải giỏ không hiện NaN.
 const so = (d: DongSoan) => Number.isFinite(d.quantity) ? d.quantity : 0;
-export function ThucDonKhach({ items, combos = [], categories = [], lines, onChange, quotes, total, thongTin, tong, maBan }: {
-  maBan?: string; items: Mon[]; combos?: Combo[]; categories?: components["schemas"]["MenuSaleCategory"][]; lines: DongSoan[]; onChange: (lines: DongSoan[]) => void;
+export function ThucDonKhach({ items, combos = [], categories = [], lines, onChange, quotes, total, thongTin, tong, maBan, yeuThich }: {
+  maBan?: string; yeuThich?: ReactNode; items: Mon[]; combos?: Combo[]; categories?: components["schemas"]["MenuSaleCategory"][]; lines: DongSoan[]; onChange: (lines: DongSoan[]) => void;
   quotes: ReturnType<typeof useGiaCombo>; total?: number; thongTin: ReactNode; tong: ReactNode;
 }) {
   const chiTiet = (loai: "combo" | "mon", ma: number) => `/thuc-don/${loai}/${ma}${maBan === undefined ? "" : `?ban=${encodeURIComponent(maBan)}`}`;
@@ -240,6 +240,8 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
       </nav>}
       {maBan !== undefined && <ChuyenDangXem nhan="Dạng xem menu" dangChon={dang} chon={setDang} className="mb-2" />}
     </div>
+    {/* QR-09: dải Yêu thích chỉ ở danh mục Tất cả khi ô tìm trống. */}
+    {dangChon === "all" && !tim.trim() && yeuThich}
     {!khoiMon.length && !comboLoc.length && <p>Không có món nào khớp.</p>}
     {comboLoc.length > 0 && <section data-component="ComboSection" className="menu-section">
       <h2 className="menu-section-title">COMBO</h2>

@@ -60,13 +60,14 @@ const them = (name: string) => {
   if (ngan?.getAttribute("data-component") === "NganChonMon") fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
 };
 
+// QR-09: màn QR có dải "Yêu thích của bạn" trên COMBO ở Tất cả (backend giả không có cửa yêu thích ⇒ dải báo không đọc được).
 it("D1 hàng thẻ theo đúng thứ tự API, Tất cả bấm sẵn và bày mọi khối theo danh mục", () => {
   mo(menuCoDanhMuc());
   const nhan = within(theDanhMuc()).getAllByRole("button").map((b) => b.textContent?.trim());
   expect(nhan).toEqual(["Tất cả", "Bánh cuốn", "Ăn kèm", "Món khác", "Combo"]);
   expect(nut("Tất cả").getAttribute("aria-pressed")).toBe("true");
   for (const ten of ["Bánh cuốn", "Ăn kèm", "Món khác", "Combo"]) expect(nut(ten).getAttribute("aria-pressed")).toBe("false");
-  expect(tieuDe2()).toEqual(["COMBO", "Bánh cuốn", "Ăn kèm", "Món khác", "Tóm tắt đơn hàng"]);
+  expect(tieuDe2()).toEqual(["Yêu thích của bạn", "COMBO", "Bánh cuốn", "Ăn kèm", "Món khác", "Tóm tắt đơn hàng"]);
   expect(monTrong("Bánh cuốn")).toEqual(["Bánh cuốn"]);
   expect(new Set(monTrong("Ăn kèm"))).toEqual(new Set(["Canh", "Chả quế"]));
   expect(monTrong("Món khác")).toEqual(["Nước chanh"]);
@@ -90,7 +91,7 @@ it("D2 chọn một thẻ chỉ bày khối của thẻ ấy; Tất cả trả l
   expect(monTrong("Món khác")).toEqual(["Nước chanh"]);
 
   fireEvent.click(nut("Tất cả"));
-  expect(tieuDe2()).toEqual(["COMBO", "Bánh cuốn", "Ăn kèm", "Món khác", "Tóm tắt đơn hàng"]);
+  expect(tieuDe2()).toEqual(["Yêu thích của bạn", "COMBO", "Bánh cuốn", "Ăn kèm", "Món khác", "Tóm tắt đơn hàng"]);
 });
 
 it("D3 tìm món lọc trong thẻ đang bấm; không còn gì thì báo không khớp", () => {

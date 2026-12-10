@@ -243,6 +243,15 @@ lưu, giá, nút +), *Xem hết* dẫn `/khach/yeu-thich`. Bấm + thêm một d
 **Acceptance** test ba ca: có yêu thích, chưa đăng nhập, món tạm hết; dòng giỏ thêm từ yêu thích gửi đúng `option_ids`;
 `fe-check` xanh.
 **Nhận việc**
+Codex hết hạn mức ⇒ **Claude tự làm** ở clone chính 2026-12-10, chưa có người duyệt độc lập. Dùng lại hàm của trang Yêu
+thích (`guiDong`, `soanDong`, `useGiaCacNhom`, `tenDong`, `moTaNgan`, `hetPhien`) — không viết lại cách dựng dòng hay tính
+giá. Bấm + thêm **đúng số lượng đã lưu**. **Hai quyết định của Claude:** danh sách yêu thích trống thì ẩn cả dải (bản thiết
+kế không có trạng thái trống); nút *Đăng nhập* dẫn `/khach/dang-nhap` không kèm đường quay lại vì trang đăng nhập chưa nhận
+tham số ấy. Lời báo lỗi đọc là chữ thường, không `role="alert"`, vì menu vẫn dùng được. Hai ca D1/D2 của
+`danh-muc-khach.test.tsx` thêm tiêu đề *Yêu thích của bạn* vào danh sách chờ. **Bằng chứng:**
+`fe/src/app/ban/qr-yeu-thich.test.tsx` bốn ca (có yêu thích: giá backend, + thêm `{menu_item_id:1, option_ids:[12]}` và
+thân gửi đúng như thế, món tạm hết tắt nút; 401 mời đăng nhập; mất mạng giữ menu; ẩn khi tìm hay danh sách trống) + `src/app/ban`
+76/76, `check-fe-rules` PASS. **Xong.**
 
 <a id="qr-10"></a>
 ### QR-10 — Ngăn *Giới thiệu quán*

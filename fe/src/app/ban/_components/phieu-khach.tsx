@@ -17,6 +17,7 @@ import { dungLai, useNhapKhach } from "@/lib/nhap-khach";
 import { ghiMaTrenMay } from "@/lib/khach/don-tren-may";
 import { SITE_NAME } from "@/lib/seo";
 import { NganDay } from "@/components/shared/ngan-day";
+import { DaiYeuThich } from "./dai-yeu-thich";
 import { demDong, demGio, type SoThanhPhan } from "./dem-thanh-phan";
 import { ThucDonKhach, doiSoDong, luaChonDong } from "./thuc-don-khach";
 import "./thuc-don-khach.css";
@@ -161,6 +162,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
     <form ref={form} onSubmit={(e) => { e.preventDefault(); if (choGuiLai) void gui(); else if (!web) { if (lines.length) setXacNhan(true); } else if (thieuCanh && hopLe) setNhacCanh(true); else diTiep(); }}>
       <fieldset disabled={dangGui || choGuiLai}>
         <ThucDonKhach maBan={ma} items={menu.data.items} categories={menu.data.categories} combos={menu.data.combos} lines={lines} onChange={(ds) => sua(khoaNhap, ds)} quotes={quotesKhach}
+          yeuThich={!web && <DaiYeuThich menu={menu.data} menuReadAt={menu.dataUpdatedAt} them={(d) => sua(khoaNhap, [...lines, d])} />}
           total={duMon && tong.isSuccess && !tong.isFetching ? tong.data.total_vnd : undefined}
           thongTin={web && <div className="space-y-4">
           <fieldset className="flex flex-wrap gap-4"><legend>Cách nhận hàng</legend>
