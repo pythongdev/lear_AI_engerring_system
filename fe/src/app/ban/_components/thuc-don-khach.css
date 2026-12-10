@@ -252,3 +252,29 @@
 .khach-menu .gioi-thieu-quan__nhan { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 10px; background: var(--field); font-size: 12px; font-weight: 600; }
 .khach-menu .gioi-thieu-quan__nhan[data-trang-thai=mo] { background: color-mix(in srgb, #16a34a 18%, var(--bg)); color: #15803d; }
 .khach-menu .gioi-thieu-quan__bao { display: block; color: var(--accent); font-size: 13px; }
+/* QR-11: thẻ Bàn đã gọi dưới đầu màn và ngăn Theo lượt · Tổng món. */
+.khach-menu .ban-da-goi { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-align: left; }
+.khach-menu .ban-da-goi > svg:first-child { flex: none; color: var(--accent); }
+.khach-menu .ban-da-goi__chu { display: grid; flex: 1; min-width: 0; }
+.khach-menu .ban-da-goi__chu b { font-size: 14px; }
+.khach-menu .ban-da-goi__chu small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.khach-menu .ban-da-goi__loi { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.khach-menu.ban-da-goi-ngan { background: var(--bg); color: var(--text); }
+.khach-menu .ban-da-goi__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--field); }
+.khach-menu .ban-da-goi__tabs button { min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 600; }
+.khach-menu .ban-da-goi__tabs button[aria-selected=true] { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px #0000001a; }
+.khach-menu .ban-da-goi__luot, .khach-menu .ban-da-goi__tong { display: grid; gap: 12px; }
+.khach-menu .ban-da-goi__mot-luot { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.khach-menu .ban-da-goi__dau-luot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 14px; }
+.khach-menu .ban-da-goi__nhan { flex: none; padding: 2px 8px; border-radius: 10px; background: var(--field); font-size: 12px; font-weight: 600; }
+.khach-menu .ban-da-goi__nhan[data-trang-thai=in_kitchen] { background: var(--badge); color: var(--accent); }
+.khach-menu .ban-da-goi__mot-luot li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; }
+.khach-menu .ban-da-goi__mot-luot li small { color: var(--muted); }
+.khach-menu .ban-da-goi__tien-luot { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 14px; }
+.khach-menu .ban-da-goi__tien-luot b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.khach-menu .ban-da-goi__o { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.khach-menu .ban-da-goi__bang { width: 100%; border-collapse: collapse; font-size: 13px; }
+.khach-menu .ban-da-goi__bang th { color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; }
+.khach-menu .ban-da-goi__bang th:last-child, .khach-menu .ban-da-goi__bang td:last-child { text-align: right; }
+.khach-menu .ban-da-goi__bang td { padding: 6px 0; border-top: 1px solid var(--line); }
+.khach-menu .ban-da-goi__ghi-chu { margin: 4px 0 0; font-size: 13px; color: var(--muted); }

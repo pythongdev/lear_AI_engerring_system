@@ -287,6 +287,16 @@ gửi lượt mới xong thì đọc lại (invalidate), không ghi tay cache. C
 **Acceptance** test: hai lượt hiện đúng thứ tự và tiền; gửi xong số lượt tăng sau đọc lại; lỗi đọc giữ số cũ và báo; `fe-check`
 xanh.
 **Nhận việc**
+Codex hết hạn mức ⇒ **Claude tự làm** ở clone chính 2026-12-10, chưa có người duyệt độc lập. `ban-da-goi.tsx` đọc
+`session.rounds` qua `useTheoDoi` (khoá `["qr-codes", ma, "progress"]`, chung với `/theo-doi`); `PhieuKhach` gắn thẻ dưới
+đầu màn và sau khi gửi lượt QR thì invalidate khoá đó. Ngăn dùng `NganDay`. Tab *Tổng món* đếm bằng `demGio` của QR-08
+(trứng tách loại khi có). **Quyết định của Claude:** tiền cả bàn đọc `lines_total_vnd` của server, không cộng `total_vnd` các
+lượt ở FE (luật `cong-tien`, ADR-102 điểm 3) — theo hợp đồng số này chỉ gồm lượt quầy đã duyệt, nên khi còn lượt
+*Chờ quầy duyệt* thẻ ghi *… đã duyệt* và tab *Tổng món* thêm câu *Chưa gồm lượt đang chờ quầy duyệt.*; tiền từng lượt vẫn
+là `total_vnd` của lượt. **Bằng chứng:** `fe/src/app/ban/qr-ban-da-goi.test.tsx` bốn ca (chưa có lượt thì không có thẻ;
+hai lượt: thẻ *2 lượt · 3 món · 2 bát canh · 72.000đ đã duyệt*, *Lượt 2* trên *Lượt 1*, giờ *07:31*, nhãn trạng thái, tiền lượt, tab
+*Tổng món*; gửi xong đọc lại thành *3 lượt*; đọc lại lỗi giữ *2 lượt* và báo số có thể đã cũ) + cả bộ FE 1331/1331, tsc
+sạch. **Xong.**
 
 <a id="qr-12"></a>
 ### QR-12 — Trạng thái và sáng/tối theo bản thiết kế

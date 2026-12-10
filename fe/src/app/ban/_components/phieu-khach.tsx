@@ -17,6 +17,7 @@ import { dungLai, useNhapKhach } from "@/lib/nhap-khach";
 import { ghiMaTrenMay } from "@/lib/khach/don-tren-may";
 import { SITE_NAME } from "@/lib/seo";
 import { NganDay } from "@/components/shared/ngan-day";
+import { BanDaGoi } from "./ban-da-goi";
 import { DaiYeuThich } from "./dai-yeu-thich";
 import { GioiThieuQuan } from "./gioi-thieu-quan";
 import { demDong, demGio, type SoThanhPhan } from "./dem-thanh-phan";
@@ -134,6 +135,8 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
       setChoGuiLai(false);
       sua(khoaNhap, []);
       if (web) { setCach(""); setSdt(""); setDiaChi(""); setGioCan(""); setTen(""); setGhiChu(""); }
+      // QR-11: thẻ Bàn đã gọi đọc lại tiến độ bàn từ server (cùng khoá với /theo-doi), không ghi tay cache.
+      if (p.loai === "qr") void qc.invalidateQueries({ queryKey: ["qr-codes", p.ma, "progress"] });
       try { await qc.invalidateQueries({ queryKey: ["menu"] }, { throwOnError: true }); }
       catch { setLoi("Đã lưu nhưng chưa đọc lại được menu. Bạn vui lòng đọc lại menu."); }
     } finally { chot.current = false; setDangGui(false); }
@@ -160,6 +163,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
         {["Chọn món", "Xem lại", "Gửi bếp"].map((ten, i) => <li key={ten} aria-current={buoc === i + 1 ? "step" : undefined}><b aria-hidden="true">{i + 1}</b>{ten}</li>)}
       </ol>
     </header>}
+    {!web && <BanDaGoi ma={ma!} nhanBan={nhanBan} />}
     {menu.isError && <p role="alert">Chưa đọc được menu. Đang hiện bản đọc lúc {new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}. <Button onClick={() => void menu.refetch()}>Đọc lại menu</Button></p>}
     <form ref={form} onSubmit={(e) => { e.preventDefault(); if (choGuiLai) void gui(); else if (!web) { if (lines.length) setXacNhan(true); } else if (thieuCanh && hopLe) setNhacCanh(true); else diTiep(); }}>
       <fieldset disabled={dangGui || choGuiLai}>
