@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { SHOP_DIA_CHI, SHOP_HOTLINE, SHOP_OPENING_HOURS, hienSoDienThoai } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Giới thiệu quán",
-  description: "Bánh cuốn Bà Thanh Cao Bằng tại Phú Diễn, Bắc Từ Liêm, Hà Nội. Giờ bán 06:00–11:00.",
+  description: `Bánh cuốn Bà Thanh Cao Bằng tại Phú Diễn, Bắc Từ Liêm, Hà Nội. Giờ bán ${SHOP_OPENING_HOURS.opens}–${SHOP_OPENING_HOURS.closes}.`,
 };
 
 export default async function GioiThieuPage({ searchParams }: {
@@ -25,14 +26,14 @@ export default async function GioiThieuPage({ searchParams }: {
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <section className="rounded-2xl bg-[#f8f2e9] p-5 dark:bg-[#382d26]">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-[#9a4c25] dark:text-[#ffc091]">Địa chỉ</h2>
-              <p className="mt-2 leading-6">Số 14B6, ngõ 332 Hoàng Công Chất, Phú Diễn, Bắc Từ Liêm, Hà Nội.</p>
+              <p className="mt-2 leading-6">{SHOP_DIA_CHI}.</p>
             </section>
             <section className="rounded-2xl bg-[#f8f2e9] p-5 dark:bg-[#382d26]">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-[#9a4c25] dark:text-[#ffc091]">Giờ bán</h2>
-              <p className="mt-2 leading-6">06:00–11:00 hằng ngày, trừ dịp Tết âm lịch. Quán sẽ thông báo ngày nghỉ Tết từng năm.</p>
+              <p className="mt-2 leading-6">{SHOP_OPENING_HOURS.opens}–{SHOP_OPENING_HOURS.closes} hằng ngày, trừ dịp Tết âm lịch. Quán sẽ thông báo ngày nghỉ Tết từng năm.</p>
             </section>
           </div>
-          <p className="mt-7 text-sm text-[#5b4a3e] dark:text-[#ddd0c3]">Liên hệ quán: <a href="tel:0382688666" className="font-semibold text-[#9a4c25] underline underline-offset-4 dark:text-[#ffc091]">0382 688 666</a></p>
+          <p className="mt-7 text-sm text-[#5b4a3e] dark:text-[#ddd0c3]">Liên hệ quán: <a href={`tel:${SHOP_HOTLINE}`} className="font-semibold text-[#9a4c25] underline underline-offset-4 dark:text-[#ffc091]">{hienSoDienThoai(SHOP_HOTLINE)}</a></p>
           <p className="mt-4 text-xs text-[#806e61] dark:text-[#c6b4a3]">Ảnh minh họa món ăn.</p>
           <Link href={veMenu} className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#ac5223] px-6 font-semibold text-white hover:bg-[#8d4019] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ac5223]">Xem thực đơn</Link>
         </div>

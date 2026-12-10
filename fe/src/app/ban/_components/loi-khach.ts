@@ -1,8 +1,9 @@
 import { loiCombo } from "@/components/shared/bo-soan-mon";
 import type { ApiFailure } from "@/lib/api/client";
+import { SHOP_HOTLINE } from "@/lib/seo";
 
-export const CAU_TAM_DUNG = "Quán đang tạm dừng nhận đơn. Bạn vui lòng quay lại sau ít phút hoặc gọi hotline 0382688666 để đặt.";
-export const CAU_MAT_KET_NOI = "Quán tạm chưa nhận đơn qua web. Bạn vui lòng gọi hotline 0382688666 để đặt.";
+export const CAU_TAM_DUNG = `Quán đang tạm dừng nhận đơn. Bạn vui lòng quay lại sau ít phút hoặc gọi hotline ${SHOP_HOTLINE} để đặt.`;
+export const CAU_MAT_KET_NOI = `Quán tạm chưa nhận đơn qua web. Bạn vui lòng gọi hotline ${SHOP_HOTLINE} để đặt.`;
 export const CAU_NGOAI_GIO = "Đơn chưa được gửi. Quán mở cửa 6h–11h sáng";
 export const QUET_LAI = "Bạn vui lòng quét lại mã trên bàn.";
 export function loiKhach(f: ApiFailure) {

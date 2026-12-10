@@ -232,3 +232,23 @@
 .khach-menu .dai-yt__moi svg { flex: none; color: var(--accent); }
 .khach-menu .dai-yt__loi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 13px; }
 .khach-menu .dai-yt__loi button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--bg); }
+/* QR-10: hàng nút thông tin ở đầu màn QR (trượt ngang) và ngăn Giới thiệu quán. */
+.khach-menu .qr-thong-tin { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding: 2px; scrollbar-width: none; }
+.khach-menu .qr-thong-tin::-webkit-scrollbar { display: none; }
+.khach-menu .qr-thong-tin__nut { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); color: var(--text); font-size: 13px; white-space: nowrap; }
+.khach-menu .qr-thong-tin__cham { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.khach-menu .qr-thong-tin__nut[data-trang-thai=mo] { border-color: color-mix(in srgb, #16a34a 45%, var(--line)); }
+.khach-menu .qr-thong-tin__nut[data-trang-thai=mo] .qr-thong-tin__cham { background: #16a34a; }
+.khach-menu.gioi-thieu-quan { background: var(--bg); color: var(--text); }
+.khach-menu .gioi-thieu-quan__anh { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 14px; object-fit: cover; }
+.khach-menu .gioi-thieu-quan__ds { display: grid; gap: 0; margin: 0; }
+.khach-menu .gioi-thieu-quan__ds > div { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.khach-menu .gioi-thieu-quan__ds dt { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.khach-menu .gioi-thieu-quan__ds dt svg { color: var(--accent); }
+.khach-menu .gioi-thieu-quan__ds dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.khach-menu .gioi-thieu-quan__ds small { color: var(--muted); font-size: 12px; }
+.khach-menu .gioi-thieu-quan__nut { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; margin-right: 8px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font-size: 14px; font-weight: 600; }
+.khach-menu .gioi-thieu-quan__nut--chinh { border-color: var(--accent); background: var(--accent); color: #fff; }
+.khach-menu .gioi-thieu-quan__nhan { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 10px; background: var(--field); font-size: 12px; font-weight: 600; }
+.khach-menu .gioi-thieu-quan__nhan[data-trang-thai=mo] { background: color-mix(in srgb, #16a34a 18%, var(--bg)); color: #15803d; }
+.khach-menu .gioi-thieu-quan__bao { display: block; color: var(--accent); font-size: 13px; }

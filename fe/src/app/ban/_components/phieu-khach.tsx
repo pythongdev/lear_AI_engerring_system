@@ -18,6 +18,7 @@ import { ghiMaTrenMay } from "@/lib/khach/don-tren-may";
 import { SITE_NAME } from "@/lib/seo";
 import { NganDay } from "@/components/shared/ngan-day";
 import { DaiYeuThich } from "./dai-yeu-thich";
+import { GioiThieuQuan } from "./gioi-thieu-quan";
 import { demDong, demGio, type SoThanhPhan } from "./dem-thanh-phan";
 import { ThucDonKhach, doiSoDong, luaChonDong } from "./thuc-don-khach";
 import "./thuc-don-khach.css";
@@ -154,6 +155,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
           </div>
         </div>
       </div>
+      <GioiThieuQuan />
       <ol className="qr-buoc" aria-label="Các bước gọi món">
         {["Chọn món", "Xem lại", "Gửi bếp"].map((ten, i) => <li key={ten} aria-current={buoc === i + 1 ? "step" : undefined}><b aria-hidden="true">{i + 1}</b>{ten}</li>)}
       </ol>

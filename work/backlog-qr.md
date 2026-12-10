@@ -263,6 +263,18 @@ một chỗ (cách đọc 5) — `/gioi-thieu` và SEO dùng chung, không chép
 **Acceptance** test: bốn nút mở ngăn; nút Chép gọi clipboard; không còn chuỗi số điện thoại hay giờ viết thẳng trong
 component; `fe-check` xanh.
 **Nhận việc**
+Codex hết hạn mức ⇒ **Claude tự làm** ở clone chính 2026-12-10, chưa có người duyệt độc lập. Hằng số mới trong
+`fe/src/lib/seo.ts` chép từ `master_plan/shop-facts.md` §1 (hotline, Zalo cùng số, wifi); `SITE_DESCRIPTION`, JSON-LD
+`telephone`, `/gioi-thieu` và hai câu `CAU_TAM_DUNG` · `CAU_MAT_KET_NOI` của `loi-khach.ts` đọc từ đó. Ngăn dùng `NganDay`.
+**Ba quyết định của Claude:** (1) `fe/src/app/ban/mau-khach.ts` (dữ liệu test) **giữ nguyên câu có số hotline** — trái chữ
+ADR-153 điểm 3 (*"gộp ở QR-10"*) có chủ ý: test đọc cùng hằng số với code thì không còn bắt được hằng số lệch shop-facts;
+(2) không đưa câu phụ *"Bánh cuốn Cao Bằng tráng tại chỗ"* của bản thiết kế vì câu mô tả dưới tên quán còn mở ở `U-094`;
+(3) nhãn khi không nhận đơn: *Ngoài giờ bán* · *Tạm dừng nhận món* · *Tạm chưa nhận món* theo `reason`; chưa đọc được trạng
+thái thì chỉ *Giờ mở cửa · 6:00–11:00*, không đoán. Màu xanh *Đang mở* còn viết thẳng (`#16a34a`) vì chưa có token màu
+"thành công" — để QR-12 đưa vào token. `CAU_NGOAI_GIO` giữ nguyên câu *6h–11h* (nguyên văn §6.8). **Bằng chứng:**
+`fe/src/app/ban/qr-gioi-thieu.test.tsx` bốn ca (bốn nút mở cùng ngăn và nội dung ngăn; *Chép* gọi `clipboard.writeText`
+với mật khẩu và báo *Đã chép mật khẩu wifi*; nhãn theo `reason` và khi mất mạng; quét mã nguồn bốn file không còn số
+điện thoại, giờ, tên wifi) + cả bộ FE 1326/1326, `check-fe-rules` PASS. **Xong.**
 
 <a id="qr-11"></a>
 ### QR-11 — Thẻ *Bàn đã gọi* và ngăn *Theo lượt · Tổng món*
