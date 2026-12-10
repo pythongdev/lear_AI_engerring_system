@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tổng quan · bản thử ui-ux-pro-max · điện thoại</title>
+<!--
+  BẢN THỬ — đề xuất, số minh hoạ, không phải hợp đồng.
+  Sinh 2026-12-09 theo yêu cầu chủ repo: thử plugin ui-ux-pro-max (nextlevelbuilder)
+  cho trang Tổng quan, ưu tiên điện thoại.
+  Lệnh plugin đã chạy:
+    search.py "restaurant owner operations dashboard mobile" --design-system --density 7
+  Plugin gợi ý: kiểu Minimalism & Swiss, mẫu "dải KPI + danh sách", bảng màu xanh
+  dương #2563EB + cam #EA580C, nền #F8FAFC. Font plugin gợi ý (Playfair Display SC /
+  Karla) KHÔNG dùng: Karla thiếu dấu tiếng Việt — giữ font hệ thống.
+  Khối và thứ tự lấy từ ../chu_quan/tong_quan/component.md; route, component thật
+  vẫn do docs/product/4-fe/01-khung-fe.md nắm. Màu ở đây lệch token --brand của
+  ADR-152 — cố ý, để so với bản hiện có.
+-->
+<style>
+:root{
+  --primary:#2563EB;--on-primary:#fff;--secondary:#3B82F6;
+  --accent:#EA580C;--on-accent:#000;
+  --bg:#F8FAFC;--fg:#1E293B;--card:#fff;--muted:#E9EFF8;--muted-fg:#475569;
+  --border:#E2E8F0;--danger:#DC2626;--danger-bg:#FEF2F2;
+  --warn:#9A3412;--warn-bg:#FFF7ED;--ok:#15803D;--ok-bg:#F0FDF4;
+  --ring:#2563EB;
+  --r:12px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;
+  --t-fast:150ms;--t:220ms;
+  --nav-h:64px;
+}
+.dark{
+  --primary:#60A5FA;--on-primary:#0B1220;--secondary:#93C5FD;
+  --accent:#FB923C;--on-accent:#0B1220;
+  --bg:#0B1220;--fg:#E2E8F0;--card:#111A2E;--muted:#1B2740;--muted-fg:#A3B1C6;
+  --border:#24324D;--danger:#F87171;--danger-bg:#2A1416;
+  --warn:#FDBA74;--warn-bg:#2A1A0E;--ok:#4ADE80;--ok-bg:#0F2418;
+  --ring:#93C5FD;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#CBD5E1;color:var(--fg);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.dark body,body.dark{background:#020617}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Thanh công cụ của bản thiết kế (ngoài khung máy) */
+.design-bar{max-width:820px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px;color:#0F172A}
+.dark .design-bar{color:#CBD5E1}
+.design-bar label{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.design-bar b{font-weight:700}
+
+/* Khung điện thoại 390 px — trên máy thật thì tràn hết màn */
+.phone{width:390px;max-width:100%;margin:0 auto 40px;background:var(--bg);border-radius:36px;overflow:hidden;overflow:clip;box-shadow:0 24px 60px rgba(15,23,42,.25);position:relative;height:844px;display:flex;flex-direction:column;border:8px solid #0F172A}
+@media (max-width:430px){body{background:var(--bg)}.design-bar{display:none}.phone{width:100%;height:100dvh;border:0;border-radius:0;margin:0;box-shadow:none}}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s4))}
+
+/* Tên khối khi bật công tắc */
+.cn{display:none;font:10px/1.2 ui-monospace,Menlo,monospace;background:#0F172A;color:#fff;border-radius:4px;padding:2px 5px;margin-bottom:6px;width:max-content;max-width:100%}
+body.show-names .cn{display:block}
+
+/* Đầu trang dính */
+.appbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(8px);padding:calc(env(safe-area-inset-top) + 12px) var(--s4) var(--s3);border-bottom:1px solid var(--border)}
+.appbar-row{display:flex;align-items:center;gap:var(--s3)}
+.appbar h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.02em;flex:1}
+.appbar p{margin:2px 0 0;font-size:13px;color:var(--muted-fg)}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);background:var(--card);border-radius:12px;cursor:pointer;transition:background var(--t-fast)}
+.icon-btn:active{background:var(--muted)}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Phần */
+section{padding:var(--s4) var(--s4) 0}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);margin:var(--s2) 0 var(--s3)}
+.sec-head h2{font-size:18px;line-height:1.3;margin:0;letter-spacing:-.01em}
+.sec-head small{font-size:13px;color:var(--muted-fg)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s4);margin-bottom:var(--s3)}
+.card h3{font-size:16px;margin:0 0 var(--s2)}
+.muted{color:var(--muted-fg)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Dải cần chú ý — màu kèm chữ và icon */
+.alert{display:flex;gap:var(--s3);background:var(--warn-bg);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:var(--r);padding:var(--s3) var(--s4);margin-bottom:var(--s3);font-size:14px}
+.alert b{display:block;font-size:15px}
+.alert ul{margin:4px 0 0;padding-left:18px}
+
+/* Dải KPI 2×2 */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-bottom:var(--s3)}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3) var(--s4);min-height:104px;display:flex;flex-direction:column;gap:2px}
+.kpi.lead{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.kpi.lead .muted{color:color-mix(in srgb,var(--on-primary) 80%,transparent)}
+.kpi span{font-size:13px}
+.kpi strong{font-size:24px;line-height:1.2;letter-spacing:-.02em}
+.kpi .bar{height:6px;border-radius:3px;background:var(--muted);margin-top:auto;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+
+/* Danh sách thay bảng (không cuộn ngang ở 390 px) */
+details.list{background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:var(--s3);overflow:hidden}
+details.list summary{list-style:none;display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:0 var(--s4);cursor:pointer;font-weight:600}
+details.list summary::-webkit-details-marker{display:none}
+details.list summary .count{margin-left:auto;font-weight:500;color:var(--muted-fg);font-size:14px}
+details.list summary svg.chev{transition:transform var(--t)}
+details.list[open] summary svg.chev{transform:rotate(180deg)}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.rows li{display:flex;align-items:center;gap:var(--s3);min-height:48px;padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);font-size:15px}
+.rows li:last-child{border-bottom:0}
+.rows li .r{margin-left:auto;text-align:right}
+.rows li small{display:block;font-size:13px;color:var(--muted-fg)}
+.empty{padding:var(--s4);color:var(--muted-fg);font-size:14px;border-top:1px solid var(--border)}
+
+/* Nhãn trạng thái — có chữ, không chỉ màu */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:999px;white-space:nowrap}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.danger{background:var(--danger-bg);color:var(--danger)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.info{background:var(--muted);color:var(--muted-fg)}
+
+/* Form số tối thiểu */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--s3)}
+.field label{font-size:14px;font-weight:600}
+.field input{min-height:48px;border:1px solid var(--border);border-radius:10px;padding:0 var(--s3);background:var(--bg)}
+.field .hint{font-size:13px;color:var(--muted-fg)}
+.btn{min-height:48px;width:100%;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:700;cursor:pointer;transition:filter var(--t-fast),transform var(--t-fast)}
+.btn:active{filter:brightness(.92);transform:scale(.99)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:14px;margin-top:var(--s2);min-height:21px}
+
+/* Bộ chọn kỳ — segmented, dính dưới appbar */
+.period{position:sticky;top:73px;z-index:4;background:var(--bg);padding:var(--s3) var(--s4);border-bottom:1px solid var(--border)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--muted);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:15px;cursor:pointer;color:var(--muted-fg);transition:background var(--t-fast),color var(--t-fast)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.dark .seg button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+.period p{margin:var(--s2) 0 0;font-size:13px;color:var(--muted-fg);text-align:center}
+
+/* Tóm tắt kỳ */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.sum div{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3)}
+.sum span{display:block;font-size:12px;color:var(--muted-fg)}
+.sum strong{font-size:17px}
+.delta{font-size:13px;font-weight:600}
+.delta.up{color:var(--ok)}.delta.down{color:var(--danger)}
+
+/* Thanh kênh — ngang, có số, không chỉ màu */
+.chan{display:grid;gap:var(--s3)}
+.chan-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:14px}
+.chan-row .track{grid-column:1/-1;height:8px;border-radius:4px;background:var(--muted);overflow:hidden}
+.chan-row .track i{display:block;height:100%;background:var(--primary)}
+
+/* Đề xuất */
+.tip{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--border);font-size:15px}
+.tip:first-of-type{border-top:0;padding-top:0}
+.tip code{font:600 12px ui-monospace,Menlo,monospace;background:var(--muted);border-radius:4px;padding:2px 5px;height:max-content}
+.tip a{color:var(--primary);text-underline-offset:3px}
+
+/* Thanh tab dưới — 5 mục, có chữ */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);z-index:6}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;text-decoration:none;color:var(--muted-fg);min-height:44px}
+.tabbar a[aria-current=page]{color:var(--primary)}
+.tabbar a[aria-current=page] svg{stroke-width:2.4}
+.foot{padding:var(--s5) var(--s4);font-size:12px;color:var(--muted-fg)}
+</style>
+</head>
+<body>
+
+<div class="design-bar">
+  <b>Bản thử ui-ux-pro-max · Tổng quan · 390 px</b>
+  <label><input type="checkbox" id="show-names"> Hiện tên các khối</label>
+  <label><input type="checkbox" id="dark"> Chế độ tối</label>
+  <span>Đề xuất, số minh hoạ — không đọc API, không lưu.</span>
+</div>
+
+<div class="phone" data-component="KhungChuQuan">
+  <div class="scroll" id="scroll">
+
+    <header class="appbar" data-component="DauTrang">
+      <div class="cn">DauTrang</div>
+      <div class="appbar-row">
+        <div style="flex:1">
+          <h1>Tổng quan</h1>
+          <p>Đọc lúc 16:21:23 · 16/11/2026 · giờ Việt Nam</p>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Đọc lại số liệu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main data-component="TrangTongQuan">
+      <div class="cn" style="margin:8px 16px 0">TrangTongQuan</div>
+
+      <!-- ===== LÚC NÀY ===== -->
+      <section aria-labelledby="h-luc-nay">
+        <div class="sec-head"><h2 id="h-luc-nay">Lúc này</h2><small>không cộng vào kỳ</small></div>
+
+        <!-- Lối vào trang Quản lý hôm nay (bản thử 2026-12-10): người, việc giao, nguyên liệu, cuối buổi -->
+        <a class="card" href="quan-ly-ngay-ui-ux-pro-max.html" data-component="LoiVaoQuanLyNgay" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-height:56px">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h3"/></svg>
+          <span style="flex:1"><b style="display:block">Quản lý hôm nay</b><span class="muted" style="font-size:13px">Người làm · việc giao · nguyên liệu · cuối buổi</span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+
+        <div class="alert" role="status" data-component="DaiCanDeY">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <div><div class="cn">DaiCanDeY</div><b>3 việc cần để ý</b>
+            <ul><li>Thiếu 1 người ca chiều</li><li>4 nguyên liệu dưới mức tối thiểu</li><li>Giao hàng trực tuyến chưa có số liệu</li></ul>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi lead" data-component="TheSo"><div class="cn">TheSo</div><span class="muted">Bàn đang phục vụ</span><strong class="num">7</strong><span class="muted">/ 12 bàn</span></div>
+          <div class="kpi" data-component="TheSo"><span class="muted">Tiền bán tạm tính</span><strong class="num">3.480.000 đ</strong><span class="muted">chưa đối soát</span></div>
+          <div class="kpi" data-component="TheSo"><span class="muted">Tiến độ bán</span><strong class="num">62%</strong><div class="bar" role="img" aria-label="Đã bán 62% mục tiêu"><i style="width:62%"></i></div></div>
+          <div class="kpi" data-component="TheSo"><span class="muted">Người đang làm</span><strong class="num">5</strong><span class="badge warn" style="width:max-content">Thiếu 1 người</span></div>
+        </div>
+
+        <details class="list" open data-component="BangDuLieu">
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Đã ra · tại quán<span class="count num">11 món</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <ul class="rows" id="da-ra"></ul>
+        </details>
+        <details class="list" data-component="BangDuLieu">
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Còn thiếu · tại quán<span class="count num">11 món</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <ul class="rows" id="con-thieu"></ul>
+        </details>
+        <details class="list" data-component="BangDuLieu">
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l-1.5-7h-11z"/><circle cx="8" cy="20" r="1"/><circle cx="16" cy="20" r="1"/></svg>Giao hàng trực tuyến<span class="count">trống</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="empty">Chưa có đơn giao hàng trực tuyến lúc này.</p>
+        </details>
+
+        <details class="list" data-component="NguyenLieuCanDeY">
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M6 7v13h12V7M9 4h6"/></svg>Còn thiếu gì<span class="count"><span class="badge danger">4 dưới mức</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <ul class="rows" id="thieu-nl"></ul>
+        </details>
+
+        <div class="card" data-component="FormToiThieu">
+          <div class="cn">FormToiThieu</div>
+          <h3>Số tối thiểu của ngày</h3>
+          <form id="f-min" novalidate>
+            <div class="field"><label for="min-nguoi">Số người tối thiểu</label><input id="min-nguoi" type="number" inputmode="numeric" min="0" value="6" aria-describedby="h1"><span class="hint" id="h1">Dưới số này, thẻ Người đang làm báo thiếu.</span></div>
+            <div class="field"><label for="min-suat">Số suất tối thiểu</label><input id="min-suat" type="number" inputmode="numeric" min="0" value="180"></div>
+            <button class="btn" type="submit">Lưu số tối thiểu</button>
+            <div class="status" role="status" id="f-status"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== TỔNG KẾT THEO KỲ ===== -->
+      <div class="period" data-component="BoChonKy">
+        <div class="cn">BoChonKy</div>
+        <div class="seg" role="group" aria-label="Chọn kỳ">
+          <button type="button" data-k="ngay" aria-pressed="true">Hôm nay</button>
+          <button type="button" data-k="tuan" aria-pressed="false">Tuần này</button>
+          <button type="button" data-k="thang" aria-pressed="false">Tháng này</button>
+        </div>
+        <p id="k-range">Thứ Năm 17/12/2026 · so với 16/12</p>
+      </div>
+
+      <section aria-labelledby="h-ky">
+        <h2 id="h-ky" class="sec-head" style="font-size:18px">Tổng kết kỳ</h2>
+        <div class="sum" data-component="TomTatKy">
+          <div><span>Tiền bán</span><strong class="num" id="s-tien">–</strong><span class="delta" id="s-delta"></span></div>
+          <div><span>Người làm</span><strong class="num" id="s-nguoi">–</strong><span class="muted" style="font-size:13px" id="s-cong"></span></div>
+          <div><span>Chưa đối soát</span><strong class="num" id="s-ds">–</strong><span class="muted" style="font-size:13px">ngày</span></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="card" data-component="DoanhThuKy">
+          <div class="cn">DoanhThuKy</div>
+          <h3>Doanh thu trong kỳ</h3>
+          <p class="muted" style="margin:0 0 12px;font-size:14px">Sau hoàn · <span class="num" id="d-don"></span> đơn</p>
+          <div class="chan" id="d-kenh"></div>
+          <h3 style="margin-top:16px">Món bán chạy</h3>
+          <ol class="rows" id="d-mon" style="border-top:0"></ol>
+        </div>
+
+        <details class="list" data-component="NguyenLieuDaDung">
+          <summary>Nguyên liệu đã dùng<span class="count">nhập / dùng</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <ul class="rows" id="nl-dung"></ul>
+        </details>
+
+        <details class="list" open data-component="CanMuaThem">
+          <summary>Cần mua thêm<span class="count"><span class="badge info">chờ quyết</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <ul class="rows" id="mua"></ul>
+        </details>
+
+        <details class="list" data-component="NguoiLamTrongKy">
+          <summary>Người làm trong kỳ<span class="count num" id="nguoi-count"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <ul class="rows" id="nguoi"></ul>
+        </details>
+
+        <div class="card" data-component="HieuQuaCongViec">
+          <div class="cn">HieuQuaCongViec</div>
+          <h3>Hiệu quả công việc <span class="badge info">công thức chờ chốt</span></h3>
+          <ul class="rows" style="border-top:0">
+            <li>Doanh thu / ngày công<span class="r num" id="hq1"></span></li>
+            <li>Đơn / người<span class="r num" id="hq2"></span></li>
+          </ul>
+        </div>
+
+        <div class="card" data-component="DeXuatCaiThien">
+          <div class="cn">DeXuatCaiThien</div>
+          <h3>Đề xuất cải thiện</h3>
+          <div class="tip"><code>R1</code><span>Bột gạo còn đủ khoảng 1,5 ngày — cân nhắc nhập trước thứ Bảy. <a href="#mua">Xem số căn cứ</a></span></div>
+          <div class="tip"><code>R3</code><span>Ca chiều thiếu người 3 ngày trong kỳ. <a href="#nguoi">Xem người làm</a></span></div>
+        </div>
+      </section>
+
+      <p class="foot">Bản thử sinh bằng plugin ui-ux-pro-max ngày 09/12/2026. Số minh hoạ; khối theo ../chu_quan/tong_quan/component.md.</p>
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Điều hướng chủ quán" data-component="ThanhDieuHuong">
+    <a href="#" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/></svg>Tổng quan</a>
+    <a href="menu-gia-ui-ux-pro-max.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu</a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M6 7v13h12V7"/></svg>Kho</a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M17 11a3 3 0 1 0 0-6M21 20c0-2.5-1.5-4-4-4.5"/></svg>Nhân viên</a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>Thêm</a>
+  </nav>
+</div>
+
+<script>
+const vnd = n => n.toLocaleString('vi-VN') + ' đ';
+const $ = s => document.querySelector(s);
+
+// Lúc này — số minh hoạ
+const mon = ['Bánh cuốn nhân thịt','Bánh cuốn trứng','Bánh cuốn chay','Chả quế','Bánh cuốn nhân thịt','Canh rau','Giò lụa','Bánh cuốn trứng','Nem chua rán','Trà đá','Bánh cuốn nhân thịt'];
+$('#da-ra').innerHTML = mon.map((m,i)=>`<li><span class="num muted" style="width:20px">${i+1}</span>${m}<span class="r"><small>Bàn ${1+(i*5)%12}</small></span></li>`).join('');
+$('#con-thieu').innerHTML = mon.slice().reverse().map((m,i)=>`<li><span class="num muted" style="width:20px">${i+1}</span>${m}<span class="r"><span class="badge ${i<3?'warn':'info'}">${i<3?'chờ > 10 phút':'đang làm'}</span></span></li>`).join('');
+const nl = [['Bột gạo','4 kg','min 10 kg',1],['Thịt nạc vai','1,2 kg','min 3 kg',1],['Hành phi','0,3 kg','min 1 kg',1],['Nước mắm','0,8 l','min 2 l',1],['Mộc nhĩ','0,6 kg','min 0,5 kg',0],['Trứng gà','42 quả','min 30 quả',0]];
+$('#thieu-nl').innerHTML = nl.map(([t,c,m,b])=>`<li>${t}<span class="r num">${c}<small>${m}</small></span>${b?'<span class="badge danger">dưới mức</span>':'<span class="badge ok">đủ</span>'}</li>`).join('');
+
+$('#f-min').addEventListener('submit', e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button'); btn.disabled = true;
+  $('#f-status').textContent = 'Đang lưu…';
+  setTimeout(()=>{ btn.disabled=false; $('#f-status').textContent='Đã lưu (minh hoạ, không gửi đi).'; }, 700);
+});
+
+// Tổng kết theo kỳ — số minh hoạ đã cộng sẵn
+const K = {
+  ngay:{range:'Thứ Năm 17/12/2026 · so với 16/12',tien:4120000,prev:3870000,nguoi:6,cong:6,ds:0,don:96,
+    kenh:[['Tại quán',2380000],['Mang đi',620000],['Giao hàng',540000],['Đặt trước',380000],['Trực tuyến',200000]],
+    mon:[['Bánh cuốn nhân thịt',58],['Bánh cuốn trứng',31],['Chả quế',22]],
+    dung:[['Bột gạo','10 / 12 kg'],['Thịt nạc vai','3 / 3,4 kg'],['Trứng gà','60 / 48 quả']],
+    nguoiDs:[['Chị Lan',1,'bếp'],['Anh Hùng',1,'quầy'],['Chị Mai',1,'phục vụ'],['Em Tú',1,'phục vụ'],['Anh Sơn',1,'giao'],['Chị Hoa',1,'bếp']]},
+  tuan:{range:'14/12–17/12/2026 (4 ngày) · so với 07/12–10/12',tien:15960000,prev:16400000,nguoi:7,cong:23,ds:1,don:371,
+    kenh:[['Tại quán',9120000],['Mang đi',2510000],['Giao hàng',2190000],['Đặt trước',1430000],['Trực tuyến',710000]],
+    mon:[['Bánh cuốn nhân thịt',221],['Bánh cuốn trứng',127],['Chả quế',90]],
+    dung:[['Bột gạo','40 / 46 kg'],['Thịt nạc vai','12 / 13,1 kg'],['Trứng gà','240 / 198 quả']],
+    nguoiDs:[['Chị Lan',4,'bếp'],['Anh Hùng',4,'quầy'],['Chị Mai',4,'phục vụ'],['Em Tú',3,'phục vụ'],['Anh Sơn',4,'giao'],['Chị Hoa',3,'bếp'],['Em Nam',1,'phục vụ']]},
+  thang:{range:'01/12–17/12/2026 (17 ngày) · so với 01/11–17/11',tien:66840000,prev:61250000,nguoi:8,cong:97,ds:2,don:1548,
+    kenh:[['Tại quán',38200000],['Mang đi',10480000],['Giao hàng',9150000],['Đặt trước',6020000],['Trực tuyến',2990000]],
+    mon:[['Bánh cuốn nhân thịt',934],['Bánh cuốn trứng',529],['Chả quế',371]],
+    dung:[['Bột gạo','170 / 188 kg'],['Thịt nạc vai','50 / 54,6 kg'],['Trứng gà','990 / 842 quả']],
+    nguoiDs:[['Chị Lan',17,'bếp'],['Anh Hùng',16,'quầy'],['Chị Mai',15,'phục vụ'],['Em Tú',12,'phục vụ'],['Anh Sơn',14,'giao'],['Chị Hoa',13,'bếp'],['Em Nam',6,'phục vụ'],['Chị Thu',4,'bếp']]}
+};
+const mua = [['Bột gạo','15 kg','≈ 450.000 đ','còn ~1,5 ngày'],['Thịt nạc vai','4 kg','≈ 520.000 đ','còn ~1 ngày'],['Hành phi','1 kg','≈ 120.000 đ','còn ~2 ngày']];
+$('#mua').innerHTML = mua.map(([t,l,g,n])=>`<li>${t}<small style="margin-left:4px">${n}</small><span class="r num">${l}<small>${g}</small></span></li>`).join('');
+
+function render(k){
+  const d = K[k];
+  $('#k-range').textContent = d.range;
+  $('#s-tien').textContent = (d.tien/1e6).toLocaleString('vi-VN',{maximumFractionDigits:2})+' tr';
+  const pct = ((d.tien-d.prev)/d.prev*100);
+  const el = $('#s-delta'); el.className = 'delta ' + (pct>=0?'up':'down');
+  el.textContent = (pct>=0?'▲ +':'▼ ') + pct.toFixed(1).replace('.',',') + '%';
+  el.setAttribute('aria-label', (pct>=0?'Tăng ':'Giảm ') + Math.abs(pct).toFixed(1) + ' phần trăm so kỳ trước');
+  $('#s-nguoi').textContent = d.nguoi; $('#s-cong').textContent = d.cong + ' ngày công';
+  $('#s-ds').textContent = d.ds;
+  $('#d-don').textContent = d.don.toLocaleString('vi-VN');
+  const max = Math.max(...d.kenh.map(x=>x[1]));
+  $('#d-kenh').innerHTML = d.kenh.map(([t,v])=>`<div class="chan-row"><span>${t}</span><span class="num">${vnd(v)}</span><div class="track" aria-hidden="true"><i style="width:${v/max*100}%"></i></div></div>`).join('');
+  $('#d-mon').innerHTML = d.mon.map(([t,n],i)=>`<li><span class="num muted" style="width:20px">${i+1}</span>${t}<span class="r num">${n} suất</span></li>`).join('');
+  $('#nl-dung').innerHTML = d.dung.map(([t,v])=>`<li>${t}<span class="r num">${v}</span></li>`).join('');
+  $('#nguoi-count').textContent = d.nguoiDs.length + ' người';
+  $('#nguoi').innerHTML = d.nguoiDs.map(([t,c,v])=>`<li>${t}<small style="margin-left:4px">${v}</small><span class="r num">${c} công</span></li>`).join('');
+  $('#hq1').textContent = vnd(Math.round(d.tien/d.cong/1000)*1000);
+  $('#hq2').textContent = (d.don/d.nguoi).toFixed(1).replace('.',',');
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x===b));
+  render(b.dataset.k);
+}));
+render('ngay');
+
+$('#show-names').addEventListener('change', e => document.body.classList.toggle('show-names', e.target.checked));
+$('#dark').addEventListener('change', e => document.documentElement.classList.toggle('dark', e.target.checked));
+if (matchMedia('(prefers-color-scheme: dark)').matches){ document.documentElement.classList.add('dark'); $('#dark').checked = true; }
+</script>
+</body>
+</html>
