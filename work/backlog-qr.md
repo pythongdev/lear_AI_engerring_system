@@ -379,6 +379,17 @@ trang — thanh giỏ dính (QR-07) và ngăn *Xem lại* đã làm hai việc �
 lỗi hay nút nào mà ngăn *Xem lại* chưa có; có thì chuyển, không bớt tín hiệu.
 **Acceptance** test: trang QR không còn pill và khối tóm tắt; trang web còn nguyên; gửi QR vẫn qua ngăn *Xem lại*; `fe-check` xanh.
 **Nhận việc**
+Claude làm 2026-12-10, chưa có người duyệt độc lập. `ThucDonKhach` chỉ bày `MiniCartStrip` và `OrderSummary` khi không có
+`maBan` (trang web); khối dính `.loc-dinh` lên `top: 0`. **Tín hiệu đã chuyển, không bớt:** lỗi tính tổng (`POST /price-quotes`
+cả giỏ) trước chỉ hiện ở khối tóm tắt kèm *Tính lại* — nay thanh giỏ ghi *Chưa tính được tổng* và ngăn *Xem lại* có lời lỗi
+`role="alert"` + nút *Tính lại* 44 px, ô tổng ghi *Chưa tính được* thay vì *Đang tính…* mãi. Ô số lượng gõ tay của khối tóm tắt
+không còn trên trang QR — đổi số bằng − / + trong ngăn (QR-07). **Test cũ đổi chỗ đọc, giữ ý:** 4 ca `thuc-don-khach.test.tsx`
+(T-402 thêm ba lần combo thay nút + của tóm tắt; canh theo rau, gộp món không lựa chọn, nháp cũ gộp — đọc ngăn *Xem lại*),
+4 ca `khach-qr.test.tsx` (tổng đọc ở thanh giỏ; giỏ giữ đọc lớp `thanh-gio--trong`; nháp đọc ngăn), `danh-muc-khach.test.tsx`
+bỏ tiêu đề *Tóm tắt đơn hàng* ở trang QR. **Bằng chứng:** `fe/src/app/ban/qr-bo-tom-tat.test.tsx` ba ca (QR không dải, không
+khối, thanh giỏ đếm; web giữ cả hai; lỗi tổng báo ở thanh giỏ và trong ngăn, *Tính lại* xong hiện tổng) + 92/92 test
+`src/app/ban`, tsc sạch, `check-fe-rules` PASS; chụp 390 px sáng/tối `qr14-sang-dau.png` · `qr14-toi-dau.png`: không dải, không
+khối, `scrollWidth` 390, không `pageerror`. **Xong.**
 
 <a id="qr-15"></a>
 ### QR-15 — Thanh giỏ không bị nút chat và nút đổi giao diện đè

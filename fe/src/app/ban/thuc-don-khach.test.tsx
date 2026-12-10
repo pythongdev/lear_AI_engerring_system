@@ -49,6 +49,15 @@ const giaTheoDong = async (...[g, lan]: Parameters<Ghi>): Promise<TraLoi> => {
   return gia === undefined || tra === "mat-mang" ? tra : { ...tra, body: { ...(tra.body as object), lines: [{ line_total_vnd: gia }] } };
 };
 const card = (name: string) => screen.getByRole("button", { name }).closest("article")!;
+// QR-14: màn QR không còn khối tóm tắt; dòng giỏ đọc ở ngăn Xem lại (QR-07). Đóng ngăn bằng Chọn thêm trước khi bấm thẻ.
+const xemLai = async () => {
+  const nut = screen.getByRole("button", { name: "Xem lại" }) as HTMLButtonElement;
+  await waitFor(() => expect(nut.disabled).toBe(false));
+  fireEvent.click(nut);
+  return within(screen.getByRole("dialog", { name: /^Xem lại/ }));
+};
+const dongNgan = () => fireEvent.click(within(screen.getByRole("dialog", { name: /^Xem lại/ })).getByRole("button", { name: "Chọn thêm" }));
+const tenTrongNgan = (hop: ReturnType<typeof within>) => [...hop.getByRole("list", { name: "Món trong giỏ" }).querySelectorAll("li")].map((li) => li.querySelector(".xem-lai__ten")?.textContent);
 
 it("thẻ món và combo: thêm dòng mặc định; bớt dòng cuối, bỏ ở 0 và tắt; output cộng số lượng", async () => {
   await mo(giaTheoDong);
@@ -116,17 +125,14 @@ it("T-400: nút − / + ở tóm tắt đổi số lượng dòng, báo giá đ�
 
 it("T-402: hộp xác nhận hiện mỗi dòng như tóm tắt — combo nhiều suất một dòng lựa chọn gộp và giá dòng, không lặp từng suất", async () => {
   await mo(giaTheoDong, undefined, true);
-  click("Thêm combo Đầy đặn");
-  await screen.findByRole("region", { name: "Dòng 1" });
-  fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
-  fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
+  // QR-14: ba lần thêm cùng combo cùng lựa chọn gom một dòng ×3 (thay nút + của khối tóm tắt đã bỏ).
+  click("Thêm combo Đầy đặn"); click("Thêm combo Đầy đặn"); click("Thêm combo Đầy đặn");
   click("Thêm Bánh cuốn");
-  await waitFor(() => expect(cot(2, "Giá")).toBe("35.000đ"));
-  const nut = screen.getByRole("button", { name: "Xem lại" }) as HTMLButtonElement;
-  await waitFor(() => expect(nut.disabled).toBe(false));
-  const giaCombo = cot(1, "Giá");
-  fireEvent.click(nut);
-  const hop = screen.getByRole("dialog", { name: /^Xem lại/ });
+  const hop = (await xemLai()).getByRole("list", { name: "Món trong giỏ" }).closest<HTMLElement>("[role=dialog]")!;
+  await waitFor(() => expect(within(hop).getByLabelText("Giá dòng 2").textContent).toBe("35.000đ"));
+  // Giá dòng combo là chữ của báo giá dòng ấy (backend giả không định giá combo nên là lời lỗi), không phải số FE tự nhân.
+  await waitFor(() => expect(within(hop).getByLabelText("Giá dòng 1").textContent).not.toMatch(/Đang tính|Chưa tính…/));
+  const giaCombo = within(hop).getByLabelText("Giá dòng 1").textContent;
   expect(within(hop).getByText("Đầy đặn")).toBeTruthy();
   expect(within(hop).getByLabelText("Số lượng dòng 1").textContent).toBe("3");
   expect(within(hop).getAllByText("Nhân: Thịt · Lượng nhân: Vừa")).toHaveLength(2);
@@ -292,16 +298,21 @@ it("canh bánh cuốn có ba bộ đếm theo Rau, chỉ đổi đúng mức đ�
   them("Nhiều rau");
   await waitFor(() => expect(b.goi.some((g) => g.path === "/price-quotes" && JSON.stringify(g.body).includes('"option_ids":[33]'))).toBe(true));
   expect([dem("Không rau"), dem("Ít rau"), dem("Nhiều rau")]).toEqual(["1", "1", "1"]);
-  expect([1, 2, 3].map((n) => cot(n, "Số bát canh và rau"))).toEqual([
-    "1 bát · Rau: Ít rau", "1 bát · Rau: Không rau", "1 bát · Rau: Nhiều rau",
-  ]);
-  fireEvent.change(dong(2).getByRole("spinbutton"), { target: { value: "2" } });
-  expect(cot(2, "Số bát canh và rau")).toBe("2 bát · Rau: Không rau");
-  expect(cot(1, "Số bát canh và rau")).toBe("1 bát · Rau: Ít rau");
+  let hop = await xemLai();
+  expect(tenTrongNgan(hop)).toEqual(["Canh bánh cuốnRau: Ít rau", "Canh bánh cuốnRau: Không rau", "Canh bánh cuốnRau: Nhiều rau"]);
+  expect([1, 2, 3].map((n) => hop.getByLabelText(`Số lượng dòng ${n}`).textContent)).toEqual(["1", "1", "1"]);
+  fireEvent.click(hop.getByRole("button", { name: "Thêm một, dòng 2" }));
+  expect(hop.getByLabelText("Số lượng dòng 2").textContent).toBe("2");
+  expect(hop.getByLabelText("Số lượng dòng 1").textContent).toBe("1");
+  dongNgan();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect([dem("Không rau"), dem("Ít rau"), dem("Nhiều rau")]).toEqual(["2", "1", "1"]);
   bot("Nhiều rau");
   expect([dem("Không rau"), dem("Ít rau"), dem("Nhiều rau")]).toEqual(["2", "1", "0"]);
-  expect(screen.queryByRole("region", { name: "Dòng 3" })).toBeNull();
+  hop = await xemLai();
+  expect(hop.queryByLabelText("Số lượng dòng 3")).toBeNull();
+  dongNgan();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   bot("Không rau");
   expect([dem("Không rau"), dem("Ít rau"), dem("Nhiều rau")]).toEqual(["1", "1", "0"]);
   const gui = screen.getByRole("button", { name: "Xem lại" }) as HTMLButtonElement;
@@ -318,13 +329,16 @@ it("canh bánh cuốn có ba bộ đếm theo Rau, chỉ đổi đúng mức đ�
 it("món không lựa chọn gộp số lượng; xoá dòng gộp bỏ toàn bộ số lượng", async () => {
   const b = await mo(undefined, undefined, true);
   click("Thêm Canh"); click("Thêm Canh");
-  expect(screen.queryByRole("region", { name: "Dòng 2" })).toBeNull();
-  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
   await waitFor(() => expect(b.goi.some((g) => JSON.stringify(g.body?.lines) === JSON.stringify([
     { menu_item_id: 2, quantity: 2, option_ids: [] },
   ]))).toBe(true));
-  click("Xoá dòng 1");
-  expect(screen.queryByRole("region", { name: "Dòng 1" })).toBeNull();
+  const hop = await xemLai();
+  expect(hop.queryByLabelText("Số lượng dòng 2")).toBeNull();
+  expect(hop.getByLabelText("Số lượng dòng 1").textContent).toBe("2");
+  fireEvent.click(hop.getByRole("button", { name: "Xoá Canh, dòng 1" }));
+  expect(hop.queryByLabelText("Số lượng dòng 1")).toBeNull();
+  dongNgan();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(card("Thêm Canh").querySelector("output")?.textContent).toBe("0");
   click("Thêm Canh"); click("Thêm Canh");
   const gui = screen.getByRole("button", { name: "Xem lại" }) as HTMLButtonElement;
@@ -351,17 +365,18 @@ it("nháp cũ gộp cùng tập lựa chọn dù đảo thứ tự; khác món h
       { menu_option_id: 32, option_name: "Nhiều rau", is_default: false },
     ] },
   ], prices: [{ option_ids: [31], unit_price_vnd: 0 }, { option_ids: [32], unit_price_vnd: 0 }], menu_category_id: null }), true);
-  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("3");
-  expect((dong(2).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
-  expect(dong(3).getByRole("heading", { name: "Canh bánh cuốn" })).toBeTruthy();
-  expect(dong(4).getByRole("heading", { name: "Canh bánh cuốn" })).toBeTruthy();
-  expect(screen.queryByRole("region", { name: "Dòng 5" })).toBeNull();
-  await waitFor(() => expect(cot(1, "Giá")).toBe("105.000đ"));
-  fireEvent.change(dong(1).getByRole("spinbutton"), { target: { value: "" } });
-  // QR-06: ngăn đáy gộp cùng món, cùng lựa chọn vào dòng sẵn có (ô trống đếm 0 ⇒ thành 1), không thêm dòng 5.
+  let hop = await xemLai();
+  expect([1, 2].map((n) => hop.getByLabelText(`Số lượng dòng ${n}`).textContent)).toEqual(["3", "2"]);
+  expect(tenTrongNgan(hop).slice(2).map((t) => t?.startsWith("Canh bánh cuốn"))).toEqual([true, true]);
+  expect(hop.queryByLabelText("Số lượng dòng 5")).toBeNull();
+  await waitFor(() => expect(hop.getByLabelText("Giá dòng 1").textContent).toBe("105.000đ"));
+  dongNgan();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  // QR-06: ngăn đáy gộp cùng món, cùng lựa chọn vào dòng sẵn có, không thêm dòng 5.
   click("Thêm Bánh cuốn");
-  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("1");
-  expect(screen.queryByRole("region", { name: "Dòng 5" })).toBeNull();
+  hop = await xemLai();
+  expect(hop.getByLabelText("Số lượng dòng 1").textContent).toBe("4");
+  expect(hop.queryByLabelText("Số lượng dòng 5")).toBeNull();
 });
 
 it("thanh cam dùng giá dòng API và chờ báo giá, không nhân giá gốc combo", async () => {

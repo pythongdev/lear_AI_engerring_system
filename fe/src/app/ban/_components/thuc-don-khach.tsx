@@ -228,11 +228,12 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
     return <p className="mb-[6px] whitespace-nowrap text-[14px] text-[var(--accent)]">{mon.prices.every((p) => p.unit_price_vnd === min) ? "" : "từ "}{tien(min)}</p>;
   }
   return <>
-    <div data-component="MiniCartStrip" className="sticky top-0 z-5 flex h-[50px] items-center gap-2 border-b border-[var(--line)] bg-[var(--bg)]">
+    {/* QR-14: trang QR đã có thanh giỏ dính và ngăn Xem lại nên bỏ dải đếm và khối tóm tắt; trang web giữ nguyên. */}
+    {maBan === undefined && <div data-component="MiniCartStrip" className="sticky top-0 z-5 flex h-[50px] items-center gap-2 border-b border-[var(--line)] bg-[var(--bg)]">
       <button className="shrink-0 rounded-[20px] border-0 bg-[var(--accent)] px-[9px] py-1 text-[11px] whitespace-nowrap text-[var(--on-accent)]" type="button" onClick={() => { summary.current?.scrollIntoView({ block: "start" }); summary.current?.focus(); }}>{lines.reduce((n, d) => n + so(d), 0)} món</button>
       <div className="chips flex min-w-0 flex-1 gap-[6px] overflow-auto">{lines.map((d, i) => <span className="rounded-2xl bg-[var(--field)] px-2 py-1 text-[10px] whitespace-nowrap" key={i}>{d.combo ? d.combo.name : d.mon.item_name} ×{so(d)}</span>)}</div>
       <span className="mb-[6px] whitespace-nowrap text-[14px] text-[var(--accent)]">{total === undefined ? "" : tien(total)}</span>
-    </div>
+    </div>}
     <div data-component="LocDinh" className={maBan === undefined ? undefined : "loc-dinh"}>
       <input data-component="SearchBar" className="my-[14px] h-[34px] w-full rounded-lg border-0 bg-[var(--field)] px-3" type="search" aria-label="Tìm món nhanh" placeholder="🔍   Tìm món nhanh..." value={tim} onChange={(e) => setTim(e.target.value)} />
       {coDanhMuc && <nav aria-label="Danh mục" className="tabs" data-component="CategoryTabs">
@@ -281,7 +282,7 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
       </article>; })}
     </section>)}
     {thongTin}
-    <section ref={summary} tabIndex={-1} className="summary mt-3 scroll-mt-16 rounded-[10px] border border-[var(--line)] bg-[var(--card)] p-3" data-component="OrderSummary">
+    {maBan === undefined && <section ref={summary} tabIndex={-1} className="summary mt-3 scroll-mt-16 rounded-[10px] border border-[var(--line)] bg-[var(--card)] p-3" data-component="OrderSummary">
       <h2 className="text-[14px] font-medium">Tóm tắt đơn hàng</h2>
       {[true, false].filter((comboGroup) => lines.some((d) => !!d.combo === comboGroup)).map((comboGroup) => <div key={String(comboGroup)} className="overflow-x-auto">
         <div className="combo-row mt-3 text-[10px] text-[var(--muted)]"><h3 className="text-[12px]">{comboGroup ? "COMBO" : "MÓN LẺ"}</h3><span aria-hidden="true">Nhân</span><span aria-hidden="true">Lượng nhân</span><span aria-hidden="true">Số lượng</span><span aria-hidden="true">Giá</span><span /></div>
@@ -306,7 +307,7 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
         </section>)}
       </div>)}
       <div className="mt-3 border-t border-[var(--line)] pt-[10px] text-[13px]">{tong}</div>
-    </section>
+    </section>}
     <Dialog open={ngan !== null} onOpenChange={(mo) => { if (!mo) setNgan(null); }}>
       {ngan && <DialogContent data-component="NganChonMon" className="khach-menu ngan-chon motion-reduce:animate-none" showCloseButton
         onCloseAutoFocus={(e) => { if (nutMo.current?.isConnected) { e.preventDefault(); nutMo.current.focus(); } }}>

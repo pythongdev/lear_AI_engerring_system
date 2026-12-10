@@ -60,14 +60,14 @@ const them = (name: string) => {
   if (ngan?.getAttribute("data-component") === "NganChonMon") fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
 };
 
-// QR-09: màn QR có dải "Yêu thích của bạn" trên COMBO ở Tất cả (backend giả không có cửa yêu thích ⇒ dải báo không đọc được).
+// QR-09: màn QR có dải "Yêu thích của bạn" trên COMBO ở Tất cả (backend giả không có cửa yêu thích ⇒ dải báo không đọc được). QR-14: màn QR không còn khối "Tóm tắt đơn hàng" (thanh giỏ đếm thay).
 it("D1 hàng thẻ theo đúng thứ tự API, Tất cả bấm sẵn và bày mọi khối theo danh mục", () => {
   mo(menuCoDanhMuc());
   const nhan = within(theDanhMuc()).getAllByRole("button").map((b) => b.textContent?.trim());
   expect(nhan).toEqual(["Tất cả", "Bánh cuốn", "Ăn kèm", "Món khác", "Combo"]);
   expect(nut("Tất cả").getAttribute("aria-pressed")).toBe("true");
   for (const ten of ["Bánh cuốn", "Ăn kèm", "Món khác", "Combo"]) expect(nut(ten).getAttribute("aria-pressed")).toBe("false");
-  expect(tieuDe2()).toEqual(["Yêu thích của bạn", "COMBO", "Bánh cuốn", "Ăn kèm", "Món khác", "Tóm tắt đơn hàng"]);
+  expect(tieuDe2()).toEqual(["Yêu thích của bạn", "COMBO", "Bánh cuốn", "Ăn kèm", "Món khác"]);
   expect(monTrong("Bánh cuốn")).toEqual(["Bánh cuốn"]);
   expect(new Set(monTrong("Ăn kèm"))).toEqual(new Set(["Canh", "Chả quế"]));
   expect(monTrong("Món khác")).toEqual(["Nước chanh"]);
@@ -79,19 +79,19 @@ it("D2 chọn một thẻ chỉ bày khối của thẻ ấy; Tất cả trả l
   fireEvent.click(nut("Ăn kèm"));
   expect(nut("Ăn kèm").getAttribute("aria-pressed")).toBe("true");
   expect(nut("Tất cả").getAttribute("aria-pressed")).toBe("false");
-  expect(tieuDe2()).toEqual(["Ăn kèm", "Tóm tắt đơn hàng"]);
+  expect(tieuDe2()).toEqual(["Ăn kèm"]);
   expect(new Set(monTrong("Ăn kèm"))).toEqual(new Set(["Canh", "Chả quế"]));
 
   fireEvent.click(nut("Combo"));
-  expect(tieuDe2()).toEqual(["COMBO", "Tóm tắt đơn hàng"]);
+  expect(tieuDe2()).toEqual(["COMBO"]);
   expect(screen.getByRole("heading", { level: 3, name: "Đầy đặn" })).toBeTruthy();
 
   fireEvent.click(nut("Món khác"));
-  expect(tieuDe2()).toEqual(["Món khác", "Tóm tắt đơn hàng"]);
+  expect(tieuDe2()).toEqual(["Món khác"]);
   expect(monTrong("Món khác")).toEqual(["Nước chanh"]);
 
   fireEvent.click(nut("Tất cả"));
-  expect(tieuDe2()).toEqual(["Yêu thích của bạn", "COMBO", "Bánh cuốn", "Ăn kèm", "Món khác", "Tóm tắt đơn hàng"]);
+  expect(tieuDe2()).toEqual(["Yêu thích của bạn", "COMBO", "Bánh cuốn", "Ăn kèm", "Món khác"]);
 });
 
 it("D3 tìm món lọc trong thẻ đang bấm; không còn gì thì báo không khớp", () => {
@@ -106,16 +106,16 @@ it("D3 tìm món lọc trong thẻ đang bấm; không còn gì thì báo không
   // Ở "Tất cả", danh mục không có món khớp thì ẩn cả khối. Combo vẫn chỉ tìm theo tên combo như màn cũ
   // ("Đầy đặn" không khớp "bánh" dù có món Bánh cuốn bên trong) — sửa 2026-11-04 khi duyệt, Claude.
   fireEvent.click(nut("Tất cả"));
-  expect(tieuDe2()).toEqual(["Bánh cuốn", "Tóm tắt đơn hàng"]);
+  expect(tieuDe2()).toEqual(["Bánh cuốn"]);
 });
 
 it("D4 đổi thẻ không làm mất giỏ", () => {
   mo(menuCoDanhMuc());
   fireEvent.click(nut("Ăn kèm"));
   them("Thêm Chả quế");
-  expect(screen.getByRole("button", { name: "1 món" })).toBeTruthy();
+  expect(document.querySelector('[data-component="ThanhGio"] .thanh-gio__tom b')?.textContent).toBe("1 món"); // QR-14: đếm ở thanh giỏ
   fireEvent.click(nut("Bánh cuốn"));
-  expect(screen.getByRole("button", { name: "1 món" })).toBeTruthy();
+  expect(document.querySelector('[data-component="ThanhGio"] .thanh-gio__tom b')?.textContent).toBe("1 món"); // QR-14: đếm ở thanh giỏ
   fireEvent.click(nut("Ăn kèm"));
   expect(screen.getByRole("button", { name: "Bớt Chả quế" })).toBeTruthy();
 });

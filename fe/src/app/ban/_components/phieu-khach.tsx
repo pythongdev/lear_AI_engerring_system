@@ -194,7 +194,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
         <span aria-hidden="true">{duMon && tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : ""}</span>
       </button> : <div data-component="ThanhGio" className={`thanh-gio${lines.length ? "" : " thanh-gio--trong"}`}>
         <p className="thanh-gio__tom"><b>{lines.length ? `${soMon} món${soCanh ? ` · ${soCanh} bát canh` : ""}` : "Giỏ đang trống"}</b>
-          <small>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : ""}</small></p>
+          <small>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : tong.isError ? "Chưa tính được tổng" : ""}</small></p>
         <button type="submit" className="thanh-gio__nut" disabled={dangGui || (!choGuiLai && !lines.length)}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}</button>
       </div>}
     </form>
@@ -238,7 +238,9 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
         <p className="xem-lai__gia" aria-label={`Giá dòng ${i + 1}`}>{quotesKhach[i]?.isFetching ? "Đang tính…" : quotesKhach[i]?.error ? quotesKhach[i].error!.message : quotesKhach[i]?.data !== undefined ? tien(quotesKhach[i].data!) : "Chưa tính…"}</p>
         <button type="button" className="xem-lai__xoa" aria-label={`Xoá ${ten}, dòng ${i + 1}`} onClick={() => sua(khoaNhap, lines.filter((_, j) => j !== i))}><Trash2 aria-hidden="true" size={16} /></button>
       </li>; })}</ul>
-      <p className="xem-lai__tong"><span>Tổng tạm tính</span><strong>{!duMon ? "—" : tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : "Đang tính…"}</strong></p>
+      <p className="xem-lai__tong"><span>Tổng tạm tính</span><strong>{!duMon ? "—" : tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : tong.isError && !tong.isFetching ? "Chưa tính được" : "Đang tính…"}</strong></p>
+      {/* QR-14: lỗi tính tổng trước nằm ở khối tóm tắt cuối trang; nay báo ngay trong ngăn Xem lại. */}
+      {duMon && tong.isError && !tong.isFetching && <p role="alert" className="xem-lai__loi">{tong.error.message} <Button type="button" variant="outline" className="min-h-11" onClick={() => void tong.refetch()}>Tính lại</Button></p>}
     </NganDay>}
   </div></main>;
 }

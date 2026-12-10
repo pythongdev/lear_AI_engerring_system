@@ -173,7 +173,7 @@
 .khach-menu .qr-buoc li[aria-current=step] { color: var(--text); font-weight: 600; }
 .khach-menu .qr-buoc li[aria-current=step] b { background: var(--accent); color: var(--bg); }
 /* QR-04: ô tìm + danh mục dính ngay dưới thanh giỏ (cao 50px, dính top 0); chỉ màn QR, trang web giữ nguyên. */
-.khach-menu .loc-dinh { position: sticky; top: 50px; z-index: 4; background: var(--bg); }
+.khach-menu .loc-dinh { position: sticky; top: 0; /* QR-14: không còn dải đếm 50 px phía trên */ z-index: 4; background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .khach-menu .qr-buoc li { transition: none; } }
 /* QR-05: ba dạng xem của menu QR. Danh sách = ảnh 76 px bên trái; Gọn = bỏ ảnh. Món nào cũng ở lại, chỉ đổi cách bày. */
 .khach-menu .menu-card.co-trong-gio { border-color: var(--accent); }

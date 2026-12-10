@@ -101,7 +101,7 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
     expect(guiDi(goi)).toHaveLength(0);
     fireEvent.click(within(hop).getByRole("button", { name: "Chọn thêm" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("region", { name: "Dòng 1" })).toBeTruthy();
+    expect(thanhGio()?.classList.contains("thanh-gio--trong")).toBe(false); // QR-14: giỏ còn, đọc ở thanh giỏ
     expect(guiDi(goi)).toHaveLength(0);
     await xacNhanDatMon();
     await waitFor(() => expect(guiDi(goi)).toHaveLength(1));
@@ -113,7 +113,8 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
     const { goi } = await mo("ma-b1");
     them("Thêm Bánh cuốn");
     them("Thêm Canh");
-    expect(await screen.findByText(/Tổng tạm tính 52\.000đ/)).toBeTruthy();
+    // QR-14: tổng đọc ở thanh giỏ dính (khối tóm tắt cuối trang đã bỏ).
+    await waitFor(() => expect(thanhGio()?.querySelector("small")?.textContent).toBe("52.000đ"));
     const ca = tinhThuDi(goi).find((g) => (g.body?.lines as unknown[]).length === 2)!;
     const lines = ca.body?.lines as { menu_item_id: number; quantity: number; option_ids: number[] }[];
     expect(Object.keys(ca.body!)).toEqual(["lines"]);
@@ -123,9 +124,12 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
     ]);
     expect(coGia(ca.body)).toBe(false);
     expect(JSON.stringify(ca.body)).not.toMatch(/is_takeaway/);
-    fireEvent.change(within(screen.getByRole("region", { name: "Dòng 2" })).getByRole("spinbutton", { name: "Số lượng" }), { target: { value: "3" } });
-    expect(await screen.findByText(/Tổng tạm tính 63\.000đ/)).toBeTruthy();
-    expect(screen.queryByText(/Tổng tạm tính 52\.000đ/)).toBeNull();
+    fireEvent.click(nutGui());
+    const hop = within(screen.getByRole("dialog", { name: /^Xem lại/ }));
+    fireEvent.click(hop.getByRole("button", { name: "Thêm một, dòng 2" }));
+    fireEvent.click(hop.getByRole("button", { name: "Thêm một, dòng 2" }));
+    await waitFor(() => expect(thanhGio()?.querySelector("small")?.textContent).toBe("63.000đ"));
+    await waitFor(() => expect(hop.getByText("Tổng tạm tính").nextElementSibling?.textContent).toBe("63.000đ"));
   });
 
   it("đang tính thử thì chưa gửi được; xong thì gửi POST /qr-codes/{ma}/orders đúng thân, không bàn, không giá", async () => {
@@ -199,7 +203,7 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
       expect(loi.getAttribute("role")).toBe("alert");
       expect(loi.nextElementSibling).toBe(thanhGio());
       expect(screen.queryByText(new RegExp(`Mã: ${code}`))).toBeNull();
-      expect(screen.getByRole("region", { name: "Dòng 1" })).toBeTruthy();
+      expect(thanhGio()?.classList.contains("thanh-gio--trong")).toBe(false); // QR-14: giỏ giữ nguyên
       cleanup();
       vi.unstubAllGlobals();
     }
@@ -215,14 +219,16 @@ describe("khách QR tại bàn — giỏ nháp", () => {
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Thêm vào giỏ" }));
     cleanup();
     await mo("ma-f1");
-    const d = screen.getByRole("region", { name: "Dòng 1" });
-    expect(within(d).getByText("Chay")).toBeTruthy();
-    expect(within(d).queryByRole("radio")).toBeNull();
+    // QR-14: dòng giỏ đọc ở ngăn Xem lại — lựa chọn hiện là chữ, không còn ô chọn.
+    fireEvent.click(nutGui());
+    const d = within(screen.getByRole("list", { name: "Món trong giỏ" }));
+    expect(d.getByText(/Chay/)).toBeTruthy();
+    expect(d.queryByRole("radio")).toBeNull();
     expect(JSON.stringify(useNhapKhach.getState())).toContain("12");
     expect(coGia(useNhapKhach.getState())).toBe(false);
     cleanup();
     await mo("ma-f2");
-    expect(screen.queryByRole("region", { name: "Dòng 1" })).toBeNull();
+    expect(thanhGio()?.classList.contains("thanh-gio--trong")).toBe(true);
   });
 });
 
