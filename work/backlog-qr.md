@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — trang gọi món QR `/ban/[ma]` theo bản thử ui-ux-pro-max (`QR-01`…`QR-13`)
+# Sổ mô tả — trang gọi món QR `/ban/[ma]` theo bản thử ui-ux-pro-max (`QR-01`…`QR-17`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-09 bởi T-427**.
 Lane **QR**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
@@ -72,7 +72,7 @@ không được bỏ ca gửi trùng, mất phản hồi, mã cũ hay nhắc can
 
 `QR-01` → `QR-02` ‖ `QR-03` (BE, từng cái một vì chung `openapi.yaml` · `schema.ts`) ‖ `QR-04` → `QR-05` (chờ
 YEUTHICH-05) ‖ `QR-06` → `QR-07` → `QR-08` ‖ `QR-09` ‖ `QR-10` (chờ QR-03 cho huy hiệu) ‖ `QR-11` (chờ QR-02) → `QR-12`
-→ `QR-13`. Các bước FE đều chạm `phieu-khach.tsx` · `thuc-don-khach.tsx` nên Claude giao tuần tự hoặc ráp tay; không chạy
+→ `QR-13` → `QR-14` ‖ `QR-15` ‖ `QR-16` → `QR-17` (mở ở QR-13). Các bước FE đều chạm `phieu-khach.tsx` · `thuc-don-khach.tsx` nên Claude giao tuần tự hoặc ráp tay; không chạy
 song song hai phiếu FE trên cùng file.
 
 ## Các bước
@@ -340,6 +340,73 @@ riêng (nút *Thêm vào giỏ · kèm N bát canh* toàn bề ngang) và bộ t
 **Làm** chạy dev với dữ liệu mồi (bàn có hai lượt, khách có yêu thích), chụp `/ban/3` và [bản thiết kế][html] ở 390 px
 sáng/tối cùng trạng thái, đặt cạnh nhau từng khối của bảng đối chiếu; rà checklist `fe-nhat-quan` toàn trang.
 **Acceptance** bảng *khối → khớp / lệch* kèm ảnh; mỗi lệch thành bước mới hoặc lý do ở dòng §2; câu chưa có lời → `U-XXX`.
+**Nhận việc**
+Claude làm 2026-12-10 trên clone chính, dev đang chạy từ chính cây làm việc (`make dev`, bàn 3 mã `3`). Chụp bằng
+Playwright 390 × 844: trang thật sáng/tối qua khoá `giao-dien` (`sang`/`toi`), bản thiết kế sáng và tối (bật ô `#dk-toi`).
+Ảnh nằm ngoài repo ở `../lean_wt/_claude_logs/QR/anh-qr13/`: `canh-dau-sang.png` · `canh-dau-toi.png` (màn đầu, thiết kế
+trái · thật phải), `canh-danh-sach-sang.png` (danh sách Combo · Món lẻ), `_ban_3-sang-390.png` · `_ban_3-toi-390.png` (cả
+trang), `do.json` (số đo). Số đo: `scrollWidth` 390 ở cả sáng lẫn tối, không `pageerror`.
+**Dữ liệu dev không dựng được hai trạng thái** của bản thiết kế: quán dev đang *Tạm chưa nhận món* (`shop_not_seeing_orders`
+— chưa ai mở màn nhận đơn) nên bàn 3 không gửi được lượt ⇒ không chụp được thẻ *Bàn đã gọi* và huy hiệu xanh *Đang mở*;
+khách chưa đăng nhập nên dải *Yêu thích* ở trạng thái mời đăng nhập. Ba khối ấy dựa vào test (`qr-ban-da-goi.test.tsx`,
+`qr-gioi-thieu.test.tsx`, `qr-yeu-thich.test.tsx`) cho tới khi có người chụp với quán đang nhận đơn.
+**Một lệch đã sửa ngay ở QR-12**: nút chuyển dạng xem mất chữ *Thẻ* · *Gọn* vì `bg-muted` đọc `--muted` (màu chữ) của
+`.khach-menu`.
+
+| Khối | Khớp / lệch | → |
+|---|---|---|
+| Đầu trang: ảnh quán, tên, *Bàn 3* có QR, *Theo dõi món*; dải ba bước | Khớp | — |
+| Hàng nút thông tin *giờ · Wifi · Ship · Giới thiệu quán* | Khớp bố cục; nhãn *Tạm chưa nhận món* đúng trạng thái server | — |
+| Thẻ *Bàn N đã gọi* | Không chụp được (dữ liệu dev, xem trên) | test QR-11 |
+| Hàng pill *0 món* dính dưới dải bước + khối *Tóm tắt đơn hàng* cuối trang | **Lệch** — thiết kế không có; trùng việc với thanh giỏ và ngăn *Xem lại* | QR-14 |
+| Ô tìm | **Lệch** — cao 34 px (thiết kế ≈ 48 px, có kính lúp, chữ gợi ý *gõ không dấu cũng được*) | QR-16 |
+| Danh mục + nút chuyển dạng | **Lệch** — thật: tab gạch chân và nhóm ba nút có chữ ở hàng riêng (khối dính cao 161 px); thiết kế: chip viên *Tất cả · Combo · Món lẻ* và ba nút chỉ biểu tượng cùng một hàng | QR-16 |
+| Dải *Yêu thích của bạn* | Khớp trạng thái chưa đăng nhập; tiêu đề thiết kế in hoa có *Xem hết* | test QR-09 |
+| Thẻ món dạng *Danh sách* | **Lệch** — thật giữ thanh cam *Thêm vào giỏ − 0 +* và chip *Thành phần*; thiết kế: nút *+ Thêm* 44 px, huy hiệu số trên ảnh, dòng lựa chọn *Thịt · Vừa* | QR-17 |
+| Dòng thành phần *3 bánh cuốn · 1 trứng chín · 1 giò* | Lệch có lý do ở QR-05 (menu chưa trả dữ liệu ấy) | QR-17 xét lại |
+| Thanh giỏ dính | **Lệch** — nút chat và nút đổi giao diện (cố định) đè lên thanh giỏ ở 390 px; thiết kế: thanh tối toàn bề ngang ngay trên thanh tab | QR-15 |
+| Canh bánh cuốn (ba mức rau, ± ) | Khớp; ± 36 px nới vùng chạm 44 px (QR-12) | — |
+| Thanh tab đáy, sáng/tối | Khớp; tối dùng token `.khach-menu:where(.dark *)` | — |
+
+Không câu nghiệp vụ mới nào phải hỏi (mọi lệch là bày, không phải luật) ⇒ không thêm `U-XXX`. **Xong.**
+
+<a id="qr-14"></a>
+### QR-14 — Bỏ pill *0 món* và khối *Tóm tắt đơn hàng* trên trang QR
+
+**Mức** L1. **Ai** Claude (hoặc Codex, Claude duyệt). **Chờ** QR-13.
+**Làm** trên trang QR (không đụng `/dat-mon`) bỏ hàng pill đếm món nhảy xuống tóm tắt và khối *Tóm tắt đơn hàng* cuối
+trang — thanh giỏ dính (QR-07) và ngăn *Xem lại* đã làm hai việc ấy. Trước khi bỏ, đọc xem khối tóm tắt có giữ `form`,
+lỗi hay nút nào mà ngăn *Xem lại* chưa có; có thì chuyển, không bớt tín hiệu.
+**Acceptance** test: trang QR không còn pill và khối tóm tắt; trang web còn nguyên; gửi QR vẫn qua ngăn *Xem lại*; `fe-check` xanh.
+**Nhận việc**
+
+<a id="qr-15"></a>
+### QR-15 — Thanh giỏ không bị nút chat và nút đổi giao diện đè
+
+**Mức** L1. **Ai** Claude (hoặc Codex, Claude duyệt). **Chờ** QR-13.
+**Làm** ở 390 px nút chat nổi và nút đổi giao diện (cố định) đè lên thanh giỏ dính (đo: thanh 718–780, chat 708–764, nút
+giao diện 720–764). Khi trang có thanh giỏ thì đẩy hai nút nổi lên trên thanh (hoặc cách khác không che), không đổi trang
+khác. Thanh giỏ theo thiết kế: nền tối toàn bề ngang, *N món · M bát canh* và tổng bên trái, *Xem lại* bên phải.
+**Acceptance** số đo Playwright 390 px: không phần tử cố định nào chồng thanh giỏ, sáng và tối; ảnh kèm.
+**Nhận việc**
+
+<a id="qr-16"></a>
+### QR-16 — Ô tìm và hàng danh mục theo thiết kế
+
+**Mức** L1. **Ai** Claude (hoặc Codex, Claude duyệt). **Chờ** QR-13.
+**Làm** ô tìm cao ≥ 44 px có biểu tượng kính lúp và chữ gợi ý của thiết kế; danh mục thành chip viên, nút chuyển dạng
+chỉ biểu tượng (giữ `aria-label` và `aria-pressed`) cùng một hàng; khối dính thấp lại. Chỉ trên trang QR.
+**Acceptance** test nhãn và `aria-pressed` giữ nguyên; số đo: ô tìm ≥ 44 px, khối dính ≤ 120 px; ảnh sáng/tối.
+**Nhận việc**
+
+<a id="qr-17"></a>
+### QR-17 — Thẻ món dạng *Danh sách* theo thiết kế
+
+**Mức** L1. **Ai** Claude (hoặc Codex, Claude duyệt). **Chờ** QR-16.
+**Làm** dạng *Danh sách* trên trang QR: nút *+ Thêm* 44 px mở ngăn chọn (QR-06), huy hiệu số đã có trong giỏ trên ảnh,
+dòng phụ là lựa chọn mặc định; bỏ thanh *Thêm vào giỏ − 0 +* ở dạng này (dạng *Thẻ* giữ). Xét lại dòng thành phần
+combo: nếu `GET /menu` có số thành phần của combo thì hiện, không có thì giữ lý do QR-05.
+**Acceptance** test nút *Thêm* mở ngăn, huy hiệu đổi theo giỏ; ảnh 390 px so với `canh-danh-sach-sang.png`.
 **Nhận việc**
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/ban-qr-ui-ux-pro-max.html

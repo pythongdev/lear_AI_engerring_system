@@ -91,6 +91,10 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
+- [ ] QR-14 **Trang QR còn pill *0 món* và khối *Tóm tắt đơn hàng* thiết kế không có** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-14)
+- [ ] QR-15 **Nút chat và nút đổi giao diện đè lên thanh giỏ của trang QR ở 390 px** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-15)
+- [ ] QR-16 **Ô tìm và hàng danh mục của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-16)
+- [ ] QR-17 **Thẻ món dạng *Danh sách* của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-17)
 
 - [ ] T-442 **Đơn gấp và đơn khách bận chưa lấy được ngay chưa có trong máy** — L3 (thứ tự đơn, hợp đồng công khai, số *lượt trước bạn*), mở 2026-12-10 ở DKL-01 theo lời `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*; chờ U-135, U-136; Claude thiết kế + ADR trước code · [chi tiết](#t-442)
 - [ ] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
@@ -109,7 +113,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] QR-03 **Chưa có cửa công khai báo quán *đang nhận đơn* cho huy hiệu Đang mở** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-03); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `GET /order-intake/status`, hợp đồng 0.94.0
 - [x] QR-04 **Đầu trang QR chưa có dải ba bước, ô tìm và danh mục chưa dính** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-04); **xong 2026-12-09** (Claude làm): đầu màn, dải ba bước, ô tìm + danh mục dính; ảnh 390 px để QR-13
 - [x] QR-05 **Menu QR là thẻ ảnh to, chưa có dạng Danh sách gọn và nút chuyển dạng** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-05)
-- [ ] QR-13 **Trang QR sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-13)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 - [ ] VH-15 **Ô cột ở Bàn đang phục vụ của trang Vận hành vỡ dòng (*Khác 1 / 0* rồi *Giò Giò*)** — L1, Claude, mở 2026-12-10 ở T-443 · [mô tả](backlog-van-hanh.md#vh-15)
 - [ ] VH-16 **Nhãn bàn ở Vận hành là *7* thay vì *Bàn 07* như bản thiết kế** — L1, Claude, mở 2026-12-10 ở T-443 · [mô tả](backlog-van-hanh.md#vh-16)
@@ -126,6 +129,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] QR-13 **Trang QR sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-13)
 - [x] QR-12 **Trạng thái và sáng/tối của trang QR chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-12)
 - [x] DKL-01 **Bản thiết kế trang theo dõi đơn khách cần lời ba chỗ: câu khi đơn bị từ chối, số lượt trước bạn cho đơn web, đơn cho ngày khác** — L1, Claude hỏi chủ repo, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-01); **xong 2026-12-10**: lời vào shop-facts §6.24, mở U-135…U-137 và T-442
 - [x] T-440 **Bản thiết kế trang theo dõi đơn khách `/khach/don` (ui-ux-pro-max) chưa có lộ trình chuyển thành code** — L1 (mở lane `DKL`, chỉ tài liệu), chủ repo yêu cầu 2026-12-10; Claude viết sổ `work/backlog-don-khach-luot.md` · [chi tiết](#t-440); **xong 2026-12-10**: 9 bước DKL-01…DKL-09
