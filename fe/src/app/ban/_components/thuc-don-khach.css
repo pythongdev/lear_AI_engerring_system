@@ -196,3 +196,20 @@
 .khach-menu .ngan-chon__canh ul { display: grid; gap: 6px; }
 .khach-menu .ngan-chon__canh li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
 .khach-menu .ngan-chon__them { min-height: 48px; width: 100%; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; }
+/* QR-08: mục gập quy giỏ ra số bánh, trứng, giò — nền cam nhạt viền cam, đóng sẵn. */
+.khach-menu .xem-lai__dem { border: 1px solid var(--accent); border-radius: 12px; background: var(--badge); }
+.khach-menu .xem-lai__dem summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; cursor: pointer; list-style: none; }
+.khach-menu .xem-lai__dem summary::-webkit-details-marker { display: none; }
+.khach-menu .xem-lai__dem-ic { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: #fff; }
+.khach-menu .xem-lai__dem-chu { display: grid; flex: 1; min-width: 0; }
+.khach-menu .xem-lai__dem-chu b { font-size: 13px; }
+.khach-menu .xem-lai__dem-chu small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.khach-menu .xem-lai__dem-mui { flex: none; transition: transform .2s; }
+.khach-menu .xem-lai__dem[open] .xem-lai__dem-mui { transform: rotate(180deg); }
+.khach-menu .xem-lai__dem-than { display: grid; gap: 8px; padding: 0 12px 12px; font-size: 12px; }
+.khach-menu .xem-lai__dem-than p { margin: 0; }
+.khach-menu .xem-lai__dem-o { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.khach-menu .xem-lai__dem-o li { display: grid; justify-items: center; padding: 8px 4px; border-radius: 10px; background: var(--bg); }
+.khach-menu .xem-lai__dem-o b { color: var(--accent); font-size: 20px; font-variant-numeric: tabular-nums; }
+.khach-menu .xem-lai__dem-dong li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px dashed var(--line); }
+@media (prefers-reduced-motion: reduce) { .khach-menu .xem-lai__dem-mui { transition: none; } }

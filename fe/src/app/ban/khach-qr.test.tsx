@@ -91,8 +91,10 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
     fireEvent.click(nutGui());
     const hop = screen.getByRole("dialog", { name: /^Xem lại/ });
     expect(within(hop).getByText("Bàn 3")).toBeTruthy();
-    expect(within(hop).getByText("Canh")).toBeTruthy();
-    expect(within(hop).getByText("Bánh cuốn")).toBeTruthy();
+    // QR-08: mục gập đếm thành phần cũng có chữ "Bánh cuốn" ⇒ đọc tên món trong danh sách giỏ.
+    const dsGio = within(within(hop).getByRole("list", { name: "Món trong giỏ" }));
+    expect(dsGio.getByText("Canh")).toBeTruthy();
+    expect(dsGio.getByText("Bánh cuốn")).toBeTruthy();
     expect(within(hop).getAllByLabelText(/^Số lượng dòng/).map((o) => o.textContent)).toEqual(["1", "1"]);
     expect(within(hop).getByText("Nhân: Thịt · Lượng nhân: Vừa")).toBeTruthy();
     expect(within(hop).getByText("52.000đ")).toBeTruthy();

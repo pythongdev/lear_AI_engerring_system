@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { QrCode, Trash2 } from "lucide-react";
+import { Calculator, ChevronDown, QrCode, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { dongGui, giaDong, useGiaCombo } from "@/components/shared/bo-soan-mon";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
@@ -17,6 +17,7 @@ import { dungLai, useNhapKhach } from "@/lib/nhap-khach";
 import { ghiMaTrenMay } from "@/lib/khach/don-tren-may";
 import { SITE_NAME } from "@/lib/seo";
 import { NganDay } from "@/components/shared/ngan-day";
+import { demDong, demGio, type SoThanhPhan } from "./dem-thanh-phan";
 import { ThucDonKhach, doiSoDong, luaChonDong } from "./thuc-don-khach";
 import "./thuc-don-khach.css";
 import { loiKhach } from "./loi-khach";
@@ -86,6 +87,10 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
   const soCanh = lines.filter((d) => d.mon?.item_name === CANH).reduce((n, d) => n + soLuong(d), 0);
   const soMon = lines.reduce((n, d) => n + soLuong(d), 0) - soCanh;
   const nhanBan = /^\d+$/.test(nhan?.trim() ?? "") ? `Bàn ${nhan!.trim()}` : nhan;
+  // QR-08: số bánh, trứng, giò quy từ báo giá cả giỏ; đang tính lại thì chờ, không đoán.
+  const baoGiaXong = duMon && tong.isSuccess && !tong.isFetching ? tong.data : null;
+  const dem = baoGiaXong ? demGio(baoGiaXong.lines) : null;
+  const tachDem = (d: SoThanhPhan) => [[d.banh, "bánh cuốn"], [d.trung, "trứng"], [d.gio, "giò"]].filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ") || "Không có bánh, trứng, giò";
   const suaDong = (i: number, quantity: number) => sua(khoaNhap, lines.map((d, j) => j === i ? doiSoDong(d, quantity) : d));
 
   async function gui() {
@@ -200,11 +205,22 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
     {!web && <NganDay open={xacNhan} onOpenChange={setXacNhan} className="khach-menu xem-lai" tieuDe={<>Xem lại · <span>{nhanBan}</span></>} nhanChan="Gửi lượt gọi"
       chan={<><Button type="button" variant="outline" onClick={() => setXacNhan(false)}>Chọn thêm</Button>
         <Button type="button" disabled={!hopLe || dangGui} onClick={() => { setXacNhan(false); void gui(); }}>{thieuCanh ? "Không lấy canh, vẫn gửi" : "Gửi bếp"}</Button></>}>
+      {lines.length > 0 && <details className="xem-lai__dem" data-component="DemThanhPhan">
+        <summary><span className="xem-lai__dem-ic" aria-hidden="true"><Calculator size={18} /></span>
+          <span className="xem-lai__dem-chu"><b>Xem tổng số bánh, giò, trứng</b><small>{dem ? `${dem.banh} bánh cuốn · ${dem.trung} trứng · ${dem.gio} giò` : "Đang tính…"}</small></span>
+          <ChevronDown aria-hidden="true" size={16} className="xem-lai__dem-mui" /></summary>
+        {dem && baoGiaXong && <div className="xem-lai__dem-than">
+          <ul className="xem-lai__dem-o">{([[dem.banh, "Bánh cuốn"], [dem.trung, "Trứng"], [dem.gio, "Giò"]] as const).map(([n, t]) => <li key={t} aria-label={`${t}: ${n}`}><b>{n}</b><small>{t}</small></li>)}</ul>
+          {dem.trung > 0 && <p aria-label="Trứng theo loại">Trứng: {Object.entries(dem.trungTheoLoai).map(([loai, n]) => `${n} ${loai}`).join(" · ")}</p>}
+          <p>Canh: {soCanh} bát</p>
+          <ul className="xem-lai__dem-dong">{baoGiaXong.lines.map((l, i) => <li key={i} aria-label={`Quy đổi dòng ${i + 1}`}><span>{l.item_name} ×{l.quantity}</span><span>{tachDem(demDong(l))}</span></li>)}</ul>
+        </div>}
+      </details>}
       {/* T-401 dời vào đầu ngăn: nhắc canh nhưng 0 bát vẫn gửi được (shop-facts §4.5). */}
       {thieuCanh && <div className="xem-lai__nhac"><p><b>Chưa chọn canh.</b> Canh bánh cuốn miễn phí — bạn có muốn lấy không?</p>
         <Button type="button" variant="outline" onClick={() => { setXacNhan(false); chonCanh(); }}>Chọn canh</Button></div>}
       {!lines.length && <p className="xem-lai__trong">Giỏ đang trống. Bấm <b>Chọn thêm</b> để gọi món.</p>}
-      <ul className="xem-lai__ds">{lines.map((dong, i) => { const ten = dong.combo ? dong.combo.name : dong.mon.item_name; return <li key={i} className="xem-lai__dong">
+      <ul className="xem-lai__ds" aria-label="Món trong giỏ">{lines.map((dong, i) => { const ten = dong.combo ? dong.combo.name : dong.mon.item_name; return <li key={i} className="xem-lai__dong">
         <div className="xem-lai__ten"><strong>{ten}</strong>{luaChonDong(dong) && <p>{luaChonDong(dong)}</p>}</div>
         <div className="xem-lai__so">
           <button type="button" aria-label={`Bớt một, dòng ${i + 1}`} disabled={soLuong(dong) <= 1} onClick={() => suaDong(i, soLuong(dong) - 1)}>−</button>

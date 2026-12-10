@@ -224,6 +224,14 @@ kiểm: gửi trùng, mất phản hồi, *Gửi lại* giữ dấu, lời từ 
 **Acceptance** test: giỏ 2 *Đầy đủ trứng chín* + 1 *Suất giò* (dữ liệu giả theo hình `PriceQuote`) ra đúng số; mục đóng
 tới khi bấm; đổi số lượng thì số cập nhật mà mục giữ trạng thái; `fe-check` xanh.
 **Nhận việc**
+Codex hết hạn mức ⇒ **Claude tự làm** ở clone chính 2026-12-10, chưa có người duyệt độc lập. Hàm đếm thuần ở
+`fe/src/app/ban/_components/dem-thanh-phan.ts`; nhận diện thành phần theo tên (*Bánh cuốn*, *Giò*, *Trứng …*) — tên ấy do
+`db/seed/seed.pl` sinh từ bảng §4.2 của shop-facts, nên đổi tên ở đó thì phải đổi ở đây (**suy luận của Claude**, chưa có
+mã loại thành phần trong hợp đồng). Số bát canh đếm từ giỏ như thanh giỏ, không từ báo giá. Mục chỉ hiện khi giỏ có món;
+`components` thiếu (báo giá giả ở test cũ) thì coi như rỗng. Một ca cũ của `khach-qr.test.tsx` đọc tên món trong danh sách
+`Món trong giỏ` vì ô đếm cũng có chữ *Bánh cuốn*. **Bằng chứng:** `fe/src/app/ban/qr-dem-thanh-phan.test.tsx` hai ca
+(2 *Đầy đủ trứng chín* + 1 *Suất giò* ⇒ 10 bánh · 2 trứng · 3 giò, mục đóng tới khi bấm, quy đổi từng dòng; thêm một combo
+⇒ 13 · 3 · 4 mà mục vẫn mở) + cả bộ FE 1318/1318, `check-fe-rules` PASS. **Xong.**
 
 <a id="qr-09"></a>
 ### QR-09 — Dải *Yêu thích của bạn*
