@@ -499,7 +499,7 @@ function NoiDungTrangVanHanh() {
   const duocGhi = !phien.isError && !!phien.data?.ok && (phien.data.data.is_owner || phien.data.data.counter_duty_id != null);
   const [chonDemRa, setChonDemRa] = useState<ChonDemRa | null>(null);
   const [ketQua, setKetQua] = useState("");
-  // Lề âm bù khoảng đệm p-6 của khung chung dùng cho cả quầy và trạm; không lề âm trên vì thanh điều hướng nằm ngay trên.
+  // Lề âm chỉ từ sm: khung chủ quán dưới sm không lề ngang (01-khung-fe §6 *Bề rộng điện thoại*), từ sm là p-6 (VH-12).
   const dau = useRef<HTMLElement>(null);
   const [caoDau, setCaoDau] = useState(72);
   useEffect(() => {
@@ -509,7 +509,7 @@ function NoiDungTrangVanHanh() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return <div className="trang-van-hanh -mx-3 -mb-3 sm:-mx-2 sm:-mb-2 min-w-0 max-w-7xl space-y-2" style={{ "--vh-dau-h": `${caoDau}px` } as CSSProperties}>
+  return <div className="trang-van-hanh -mb-3 sm:-mx-2 sm:-mb-2 min-w-0 max-w-7xl space-y-2" style={{ "--vh-dau-h": `${caoDau}px` } as CSSProperties}>
     <header ref={dau} className="vh-dau">
       <div className="min-w-0 flex-1">
         <h1>Vận hành</h1>

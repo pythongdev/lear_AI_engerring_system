@@ -20,3 +20,12 @@ it("VH-10: không mã màu viết thẳng; ô đem ra cao 44 px", () => {
   expect(css.match(/#[0-9a-fA-F]{3,8}\b/g)).toBeNull();
   expect(css).toMatch(/\.o-so \{[^}]*min-height:44px/);
 });
+// VH-12 (01-khung-fe §6 *Bề rộng điện thoại*): khung chủ quán dưới sm không lề ngang, nên gốc trang không được lề âm ngang
+// ở điện thoại (từng tràn 12 px mỗi bên ở 390 px), và thẻ khối sát hai mép dưới sm.
+it("VH-12: gốc trang chỉ lề âm ngang từ sm; thẻ sát mép dưới sm", () => {
+  const tsx = readFileSync(join(__dirname, "../_components/van-hanh.tsx"), "utf8");
+  const goc = tsx.match(/className="(trang-van-hanh [^"]*)"/)?.[1] ?? "";
+  expect(goc).not.toBe("");
+  expect(goc.split(/\s+/).filter((c) => /^-?m[xlr]-/.test(c))).toEqual([]);
+  expect(css).toMatch(/@media \(max-width: 639px\) \{\s*\.trang-van-hanh \.vh-card \{[^}]*border-radius:0/);
+});

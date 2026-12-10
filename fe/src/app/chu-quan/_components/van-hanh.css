@@ -109,6 +109,11 @@
 }
 .trang-van-hanh .vh-jump a[aria-current="true"] { background:var(--vh-text); color:var(--vh-bg); border-color:var(--vh-text); }
 .trang-van-hanh .vh-jump b { min-width:20px; padding:0 8px; border-radius:999px; background:var(--vh-accent); color:var(--vh-on-accent); text-align:center; font-size:14px; }
+/* VH-12 — dưới sm thẻ khối sát hai mép: bỏ bo góc và viền hai bên, giữ kẻ trên dưới; chữ trong thẻ lề 12 px
+   (01-khung-fe §6 *Bề rộng điện thoại*, cùng ý với theSatMep/leChu của khung-trang.ts). */
+@media (max-width: 639px) {
+  .trang-van-hanh .vh-card { border-radius:0; border-left:0; border-right:0; padding:8px 12px; }
+}
 .trang-van-hanh .vh-khoi { scroll-margin-top:calc(var(--vh-dau-h, 72px) + 64px); }
 @media (prefers-reduced-motion: no-preference) { html:has(.trang-van-hanh) { scroll-behavior:smooth; } }
 

@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — trang Vận hành `/chu-quan/van-hanh` theo bản thử ui-ux-pro-max (`VH-01`…`VH-11`)
+# Sổ mô tả — trang Vận hành `/chu-quan/van-hanh` theo bản thử ui-ux-pro-max (`VH-01`…`VH-12`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-09 bởi T-429**.
 Lane **VH**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
@@ -263,6 +263,18 @@ Sáng/tối: màu chỉ qua token nên tối đổi theo `.dark`; ảnh hai ch�
 nhau từng khối của bảng đối chiếu; rà checklist `fe-nhat-quan` toàn trang.
 **Acceptance** bảng *khối → khớp / lệch* kèm ảnh; mỗi lệch thành bước mới hoặc lý do ở dòng §2; câu chưa có lời → `U-XXX`.
 **Nhận việc**
+
+<a id="vh-12"></a>
+### VH-12 — Tràn ngang và chữ dính mép ở 390 px
+
+**Mức** L1. **Ai** Claude. **Mở** 2026-12-10 ở nghiệm thu VH-11.
+**Làm** khung chủ quán dưới `sm` không lề ngang (T-409) nhưng gốc trang Vận hành còn `-mx-3` bù `p-6` cũ, nên trang rộng 414
+px trên khung 390: bỏ lề âm ngang dưới `sm`, thẻ khối sát hai mép, chữ trong thẻ lề 12 px (01-khung-fe §6 *Bề rộng điện thoại*).
+**Acceptance** `scrollWidth` = 390 ở 390 px sáng và tối; ca `VH-12: gốc trang chỉ lề âm ngang từ sm…` trong
+`van-hanh-css.test.ts`.
+**Nhận việc**
+Claude Code tự làm 2026-12-10. Bỏ `-mx-3` ở gốc (giữ `sm:-mx-2`), thêm luật `max-width: 639px` cho `.vh-card`; ca test mới
+xanh (53/53 ca của Vận hành); đo lại bằng Playwright: `scrollWidth` 390 cả sáng và tối.
 
 [↑ đầu file](#top)
 
