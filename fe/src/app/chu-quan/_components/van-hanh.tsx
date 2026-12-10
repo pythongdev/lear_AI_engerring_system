@@ -33,20 +33,6 @@ const thuCot = (items: ThuVanHanh[], cot: CotHienThi) => items.filter((i) => {
 });
 const khung = "vh-card space-y-2";
 
-function SoCot({ items, cot, field = "missing", them = [] }: { items: ThuVanHanh[]; cot: CotHienThi; field?: "ordered" | "served" | "missing"; them?: ThuVanHanh[] }) {
-  const goc = thuCot(items, cot), phu = thuCot(them, cot);
-  const cacDong = cot === "Trứng" || cot === "Khác"
-    ? [...new Set([...goc, ...phu].map((i) => cotVanHanh(i).dong))] : [""];
-  if (!cacDong.length) return <span className="khong">0</span>;
-  return <>{cacDong.map((dong) => {
-    const a = goc.filter((i) => cot === "Giò" || cotVanHanh(i).dong === dong), b = phu.filter((i) => cot === "Giò" || cotVanHanh(i).dong === dong);
-    const nhieu = [...a, ...b].some((i) => i.extra_filling && i.missing > 0);
-    const themSo = cong(b, field);
-    return <div key={dong} className={nhieu ? "nhieu" : cong(a, field) === 0 && themSo === 0 ? "khong" : ""}>
-      {cong(a, field)}{themSo > 0 && <span className="them">+{themSo}</span>}{dong && ` ${dong}`}{nhieu && "*"}
-    </div>;
-  })}</>;
-}
 type ChonDemRa = { phien: Phien; item: ThuVanHanh; ten: string };
 function tenThu(item: ThuVanHanh) {
   const { cot, dong } = cotVanHanh(item);
@@ -358,6 +344,18 @@ function MucGap({ tom, dem, children, className = "" }: { tom: ReactNode; dem: R
     {children}
   </details>;
 }
+// VH-15: chip một dòng cho mỗi thứ trong cột — Trứng tách tái/chín, Khác ghi tên thứ (Giò) — để nhãn và số không vỡ dòng.
+function ChipCot({ items, c }: { items: ThuVanHanh[]; c: CotVanHanh }) {
+  const goc = thuCot(items, c).filter((i) => i.ordered > 0);
+  const nhom = c === "Trứng" || c === "Khác" ? [...new Set(goc.map((i) => cotVanHanh(i).dong))] : [""];
+  return <>{nhom.map((dong) => {
+    const a = goc.filter((i) => !dong || cotVanHanh(i).dong === dong);
+    const nhieu = a.some((i) => i.extra_filling && i.missing > 0);
+    return <li key={dong} data-cot={c} data-dong={dong || undefined} className={nhieu ? "nhieu" : undefined}>
+      <span>{c === "Khác" ? dong : dong ? `${c} ${dong}` : c}</span><b>{cong(a, "ordered")}{nhieu && "*"} / {cong(a, "served")}</b>
+    </li>;
+  })}</>;
+}
 function KhoiBanDangPhucVu({ serving, cot }: { serving: Phien[]; cot: readonly CotVanHanh[] }) {
   return <section id="vh-phuc-vu" aria-label="Bàn đang phục vụ" className={`${khung} vh-khoi`}>
     <div className="vh-sec-head"><h2>Bàn đang phục vụ</h2><span className="vh-muted">{serving.length} bàn</span></div>
@@ -370,7 +368,7 @@ function KhoiBanDangPhucVu({ serving, cot }: { serving: Phien[]; cot: readonly C
           <div className="rong"><dt>Tiền bánh đã ra</dt><dd>{tien(p.served_amount_vnd)}</dd></div>
         </dl>
         <ul className="vh-svc-cols" aria-label={`${nhanBan(p)} · đặt / đã ra theo cột`}>{cot.filter((c) => cong(thuCot(p.items, c), "ordered") > 0).map((c) =>
-          <li key={c} data-cot={c}><span>{c}</span><b><SoCot items={p.items} cot={c} field="ordered" /> / <SoCot items={p.items} cot={c} field="served" /></b></li>)}</ul>
+          <ChipCot key={c} items={p.items} c={c} />)}</ul>
         <p className="vh-note">Mỗi ô: đặt / đã ra.</p>
       </MucGap>;
     })}

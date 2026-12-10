@@ -369,6 +369,10 @@ giữ dấu `*`.
 **Acceptance** ảnh 390 px sáng/tối: không chip nào xuống dòng giữa nhãn và số; ca test VH-09 của khối vẫn đọc được
 `#vh-phuc-vu [data-cot]`.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. Nguyên nhân: ô dùng chung `SoCot`, với Trứng và Khác trả nhiều dòng nên số *đặt* và *đã ra*
+xuống dòng lệch nhau. Sửa: `ChipCot` vẽ một chip cho mỗi thứ (nhãn *Trứng tái* / *Trứng chín* / tên thứ ở Khác, số *đặt / đã
+ra*, `*` khi nhiều nhân còn thiếu), lưới thành hàng chip co theo chữ. Ca *T-326 A4* đổi theo (nhãn *Giò*, số *13 / 6*, mọi
+chip một dòng); 54/54 ca Vận hành xanh. Ảnh 390 px sáng/tối: không chip nào vỡ dòng, *Trứng chín* không bị cắt.
 
 <a id="vh-16"></a>
 ### VH-16 — Nhãn bàn *Bàn 07* ở mọi khối

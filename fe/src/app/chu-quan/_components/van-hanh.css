@@ -218,9 +218,10 @@
 .trang-van-hanh .vh-svc dt { font-size:14px; color:var(--vh-muted); }
 .trang-van-hanh .vh-svc dd { margin:0; font-size:16px; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .vh-svc .rong { grid-column:span 2; }
-.trang-van-hanh .vh-svc-cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; list-style:none; margin:0; padding:0 12px 8px; }
-.trang-van-hanh .vh-svc-cols li { display:flex; justify-content:space-between; gap:4px; padding:4px 8px; border-radius:8px; background:var(--vh-bg); font-size:14px; }
-.trang-van-hanh .vh-svc-cols b { display:flex; gap:4px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-svc-cols { display:flex; flex-wrap:wrap; gap:4px; list-style:none; margin:0; padding:0 12px 8px; }
+.trang-van-hanh .vh-svc-cols li { flex:1 0 auto; min-width:96px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 8px; border-radius:8px; background:var(--vh-field); font-size:14px; }
+.trang-van-hanh .vh-svc-cols li span { white-space:nowrap; }
+.trang-van-hanh .vh-svc-cols b { flex:none; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .vh-list > .vh-note { padding:0 12px 8px; margin:0; }
 .trang-van-hanh .table-map { list-style:none; padding:8px 12px; margin:0; }
 .trang-van-hanh .table-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:64px; }

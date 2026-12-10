@@ -505,7 +505,11 @@ describe("Vận hành", () => {
     const cot = Object.fromEntries(Array.from(ab.querySelectorAll(".vh-svc-cols li")).map((li) => [li.getAttribute("data-cot"), li.querySelector("b")!.textContent]));
     expect(Object.keys(cot)).toEqual(["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Canh", "Khác"]);
     expect(cot["Canh"]).toBe("13 / 6");
-    expect(cot["Khác"]).toBe("13 Giò / 6 Giò");
+    // VH-15: mỗi thứ một chip một dòng — cột Khác ghi tên thứ làm nhãn, số chỉ "đặt / đã ra".
+    expect(cot["Khác"]).toBe("13 / 6");
+    expect(ab.querySelector('.vh-svc-cols li[data-cot="Khác"] span')!.textContent).toBe("Giò");
+    expect(Array.from(ab.querySelectorAll('.vh-svc-cols li[data-cot="Trứng"] span')).every((x) => /^Trứng (tái|chín)$/.test(x.textContent!))).toBe(true);
+    expect(Array.from(ab.querySelectorAll(".vh-svc-cols li b")).every((b) => /^\d+\*? \/ \d+$/.test(b.textContent!))).toBe(true);
     expect(cot["Giò"]).toBeUndefined();
   });
 });
