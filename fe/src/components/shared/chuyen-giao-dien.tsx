@@ -13,7 +13,7 @@ const docGiaoDien = () => document.documentElement.classList.contains("dark");
 const giaoDienServer = () => false;
 
 // `noi`: nút nổi góc dưới của root layout, tự ẩn khi trang có nút ở thanh đầu (T-230), nâng lên trên thanh tab khách (T-374);
-// vùng chạm 44 px (`size-11`, T-430) — không sửa cỡ `icon` của primitive (ADR-100).
+// vùng chạm 44 px (`size-11`, T-430; bản `dau` ở thanh đầu khung theo vai, T-441) — không sửa cỡ `icon` của primitive (ADR-100).
 export function ChuyenGiaoDien({ noi = false }: { noi?: boolean }) {
   const toi = useSyncExternalStore(theoDoi, docGiaoDien, giaoDienServer);
   useEffect(() => {
@@ -27,7 +27,7 @@ export function ChuyenGiaoDien({ noi = false }: { noi?: boolean }) {
       variant="outline"
       size={noi ? "icon" : "icon-sm"}
       data-giao-dien={noi ? "noi" : "dau"}
-      className={noi ? "fixed bottom-4 left-4 z-40 size-11 shadow-sm [body:has([data-giao-dien=dau])_&]:hidden [body:has([data-component=ThanhTabKhach])_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]" : undefined}
+      className={noi ? "fixed bottom-4 left-4 z-40 size-11 shadow-sm [body:has([data-giao-dien=dau])_&]:hidden [body:has([data-component=ThanhTabKhach])_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "size-11"}
       aria-label={toi ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
       onClick={doiGiaoDien}
     >

@@ -104,6 +104,7 @@ export function KhungTheoVai({ khung, children }: { khung: Khung; children: Reac
             type="button"
             variant="outline"
             size="sm"
+            className="min-h-11"
             disabled={dangXuat.isPending}
             onClick={async () => {
               daThuVaoThang.current = true;

@@ -108,6 +108,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-441 **Nút đổi sáng/tối và *Đăng xuất* ở thanh đầu khung chủ quán chỉ cao 28 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-439 (`fe/src/components/tai-khoan/khung-theo-vai.tsx`); ADR-152; Claude làm (Codex hết hạn mức) · [chi tiết](#t-441); **xong 2026-12-10**
 - [x] QR-11 **Trang QR chưa có thẻ Bàn đã gọi và ngăn Theo lượt · Tổng món** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-11)
 - [x] QR-10 **Trang QR chưa có ngăn Giới thiệu quán (giờ, wifi, gọi ship, Zalo)** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-10)
 - [x] T-439 **Tiêu đề và nút đầu trang Combo dính mép trái ở 390 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-433/T-434 (chưa áp lớp chung `khung-trang.ts` (§6 hàng *Bề rộng điện thoại*)); ADR-152; Codex làm, Claude duyệt · [chi tiết](#t-439); **xong 2026-12-10**
@@ -764,6 +765,21 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-441"></a>
+### T-441 — Nút ở thanh đầu khung theo vai cao 44 px
+
+Số đo 2026-12-10 ở 390 px (`../lean_wt/_claude_logs/T-439/so-do.json`): nút đổi sáng/tối (`ChuyenGiaoDien` bản `dau`, cỡ `icon-sm`)
+và nút *Đăng xuất* (`Button` cỡ `sm`) ở thanh đầu `fe/src/components/tai-khoan/khung-theo-vai.tsx` cao 28 px, có ở mọi trang chủ quán
+(và quầy, trạm). Vùng chạm 44 px: ADR-152.
+Acceptance: 1. Hai nút cao ≥ 44 px bằng lớp ở chỗ dùng (`size-11`, `min-h-11`), không sửa primitive `fe/src/components/ui/`
+(ADR-100); giữ chữ, `aria-label`, hành vi; nút nổi (`noi`) giữ như cũ. 2. Thanh đầu vẫn một hàng ở 390 px. 3. Test của
+`KhungTheoVai` xanh, thêm một ca kiểm lớp chiều cao; `check-fe-rules`, `fe-check` xanh. 4. Claude đo lại ở 390 sáng/tối.
+Scope: `fe/src/components/tai-khoan/khung-theo-vai.tsx`, `fe/src/components/shared/chuyen-giao-dien.tsx`,
+`fe/src/components/tai-khoan/vao-thang.test.tsx`, `work/backlog.md`.
+
+**Bàn giao.** Claude làm 2026-12-10 (Codex hết hạn mức): `ChuyenGiaoDien` bản `dau` thêm `size-11`, nút *Đăng xuất* thêm `min-h-11`; ca `T-441` ở `vao-thang.test.tsx` (23/23 xanh). `check-fe-rules` xanh; `fe-check` đỏ một ca quá hạn 5 giây ở `fe/src/app/ban/` (khác ca mỗi lần, chạy riêng 89/89 xanh — test của lane QR khi chạy cả bộ). Đo 390 sáng/tối (`../lean_wt/_claude_logs/T-441/so-do.json`): hai nút 44 px, thanh đầu một hàng cao 69 px, `scrollWidth` 390.
+
 
 <a id="t-439"></a>
 ### T-439 — Trang Combo theo lớp bề rộng điện thoại chung

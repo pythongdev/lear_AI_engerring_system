@@ -43,6 +43,15 @@ function DocLaiPhien() {
 }
 
 describe("khung vào thẳng khi dev", () => {
+  it("T-441: nút đổi sáng/tối và Đăng xuất ở thanh đầu có vùng chạm 44 px", async () => {
+    voiBackend(<KhungTheoVai khung="/chu-quan">nội dung riêng</KhungTheoVai>, () => ({ status: 200, body: phien("/chu-quan") }));
+    await screen.findByText("nội dung riêng");
+    const giaoDien = screen.getByRole("button", { name: /Chuyển sang giao diện/ });
+    expect(giaoDien.className.split(" ")).toContain("size-11");
+    expect(giaoDien.className.split(" ")).not.toContain("size-7");
+    expect(screen.getByRole("button", { name: "Đăng xuất" }).className.split(" ")).toContain("min-h-11");
+  });
+
   it.each(cacKhung)("401 ở $khung ⇒ đăng nhập đúng một lần rồi đọc lại phiên trong StrictMode", async ({ khung, identifier, password, tai_quay }) => {
     let daDangNhap = false;
     const goi = voiBackend(<StrictMode><KhungTheoVai khung={khung}>nội dung riêng</KhungTheoVai></StrictMode>, (g) => {
