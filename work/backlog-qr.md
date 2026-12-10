@@ -306,6 +306,32 @@ sạch. **Xong.**
 gọi) ở sáng và tối; mọi màu qua token; vùng chạm ≥ 44 px; `prefers-reduced-motion` tắt chuyển động ngăn.
 **Acceptance** bảng trạng thái → ca test hoặc ảnh chụp; `./scripts/check-fe-rules.sh` xanh.
 **Nhận việc**
+Codex hết hạn mức ⇒ **Claude tự làm** ở clone chính 2026-12-10, chưa có người duyệt độc lập. Màu còn viết thẳng trong
+`thuc-don-khach.css` (xanh *Đang mở* của QR-10, chữ trắng trên nền cam, bóng, nền chữ trên ảnh, vệt sáng viền) thành token
+`--on-accent` · `--ok` · `--ok-dot` · `--glow` · `--scrim` · `--on-photo` · `--photo-pill` · `--photo-btn` · `--shadow`, khai cả ở
+khối sáng `.khach-menu` lẫn khối tối `.khach-menu:where(.dark *)` (tối: xanh sáng hơn, bóng đậm hơn). Nút ± trên thẻ món
+(32 px), ± canh (36 px) và chip lựa chọn (cao 32 px) **giữ hình của bản thiết kế, nới vùng chạm bằng `::after`** tới 44 px;
+tab danh mục cao tối thiểu 44 px. **Lỗi thật bắt được khi chụp 390 px:** `ChuyenDangXem` (QR-05) tô nền nhóm bằng `bg-muted`,
+mà trong `.khach-menu` biến `--muted` là màu **chữ** xám ⇒ nền nhóm xám đậm, chữ *Thẻ* · *Gọn* chìm; trang QR truyền
+`bg-[var(--field)]` (đo lại: nền nhóm `rgb(229, 231, 235)`). Đo trên Chromium: chạm cách mép trên nút ± thẻ món, chip, ± canh
+3–5 px vẫn trúng nút. Ngăn chọn món (QR-06) thêm `motion-reduce:animate-none` như `NganDay`, và CSS tắt
+`animation` của ngăn và vệt sáng viền khi máy xin giảm chuyển động. **Không chuyển** ngăn chọn món sang `NganDay`: bố cục
+riêng (nút *Thêm vào giỏ · kèm N bát canh* toàn bề ngang) và bộ test QR-06 không cần đổi để đạt yêu cầu này. Dải giỏ của
+**trang web** (`CartBottomBar`, `phieu-khach.tsx`) còn hai màu viết thẳng — ngoài lane QR, để nguyên.
+
+| Trạng thái bản thiết kế | Bằng chứng |
+|---|---|
+| Giỏ trống | `qr-xem-lai.test.tsx` — *giỏ trống thì thanh viền đứt, nút Xem lại tắt* |
+| Đang tính | `khach-qr.test.tsx` — *đang tính thử thì chưa gửi được* · `qr-xem-lai.test.tsx` — *tổng chờ báo giá* |
+| Gửi mất phản hồi | `khach-qr.test.tsx` — *mất phản hồi: chưa rõ kết quả, không tự gửi lại; Gửi lại giữ nguyên dấu* |
+| Đã gửi | `khach-qr.test.tsx` — *xong thì gửi POST /qr-codes/{ma}/orders* · `qr-ban-da-goi.test.tsx` — *gửi xong đọc lại, số lượt tăng* |
+| Mã cũ | `khach-qr.test.tsx` — *mã không còn hiện hành … mời quét lại* và *mã QR cũ mời quét lại; giỏ giữ nguyên* |
+| Chưa đăng nhập | `qr-yeu-thich.test.tsx` — *chưa đăng nhập (401) — thẻ mời đăng nhập* |
+| Bàn chưa gọi | `qr-ban-da-goi.test.tsx` — *phiên chưa có lượt thì không có thẻ* |
+| Sáng / tối, token, 44 px, giảm chuyển động | `qr-mau-token.test.ts` năm ca (màu thẳng chỉ ở khai báo token; khối sáng và tối cùng bộ token; component không viết màu thẳng; vùng chạm và `prefers-reduced-motion`; nút chuyển dạng không đọc `bg-muted`) |
+
+Ảnh chụp 390 px sáng/tối của từng trạng thái để QR-13 (nghiệm thu so với bản thiết kế). **Bằng chứng:** cả bộ FE 1336/1336,
+`check-fe-rules` PASS, tsc sạch. **Xong.**
 
 <a id="qr-13"></a>
 ### QR-13 — Nghiệm thu: so trang thật với bản thiết kế

@@ -1,11 +1,16 @@
 .khach-menu {
   --bg: #FFFFFF; --card: #F3F4F6; --line: #E5E7EB; --muted: #6B7280;
   --accent: var(--brand); --field: #E5E7EB; --text: #111827; --page: #F3F4F6; --badge: #FDECDC;
+  /* QR-12: màu còn viết thẳng đưa vào token, mỗi token một giá trị sáng và một giá trị tối. */
+  --on-accent: #FFFFFF; --ok: #15803D; --ok-dot: #16A34A; --glow: #FFE2C2; --scrim: #00000099;
+  --on-photo: #FFFFFF; --photo-pill: #FFFFFF26; --photo-btn: #FFFFFF33; --shadow: #0000001A;
   color-scheme: light;
 }
 .khach-menu:where(.dark *) {
   --bg: #000000; --card: #1F2937; --line: #2D3748; --muted: #9CA3AF;
   --accent: var(--brand); --field: #374151; --text: #F9FAFB; --page: #0a0a0a; --badge: #3a2a18;
+  --on-accent: #FFFFFF; --ok: #4ADE80; --ok-dot: #22C55E; --glow: #FDBA74; --scrim: #000000B3;
+  --on-photo: #FFFFFF; --photo-pill: #FFFFFF26; --photo-btn: #FFFFFF33; --shadow: #00000066;
   color-scheme: dark;
 }
 .khach-menu button { cursor: pointer; }
@@ -19,14 +24,14 @@
 .khach-menu .chips { scrollbar-width: none; }
 .khach-menu .chips::-webkit-scrollbar { display: none; }
 .khach-menu .stepper button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: var(--field); font-size: 17px; }
-.khach-menu .stepper button:last-child { background: var(--accent); color: #fff; }
+.khach-menu .stepper button:last-child { background: var(--accent); color: var(--on-accent); }
 /* Bảng combo và món lẻ trong tóm tắt: tên | nhân | lượng nhân | số lượng | giá | xoá; màn quá hẹp thì cuộn ngang trong bảng. */
 /* T-400: cột số lượng gồm − | ô | +. */
 .khach-menu .combo-row { display: grid; grid-template-columns: minmax(48px, 1fr) 48px 40px 84px 54px 14px; align-items: center; gap: 4px; min-width: 304px; }
 .khach-menu .summary .combo-row .quantity { width: 32px; text-align: center; }
 .khach-menu .so-luong-dong { display: flex; align-items: center; gap: 3px; }
 .khach-menu .so-luong-dong button { flex: 0 0 auto; width: 23px; height: 23px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: var(--field); font-size: 14px; line-height: 1; }
-.khach-menu .so-luong-dong button:last-child { border-color: var(--accent); background: var(--accent); color: #fff; }
+.khach-menu .so-luong-dong button:last-child { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .khach-menu .so-luong-dong button:disabled { opacity: .4; cursor: not-allowed; }
 .khach-menu .so-luong-dong .quantity { appearance: textfield; -moz-appearance: textfield; }
 .khach-menu .so-luong-dong .quantity::-webkit-inner-spin-button, .khach-menu .so-luong-dong .quantity::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
@@ -42,7 +47,7 @@
 .khach-menu .choice-trigger {
   display: inline-block; max-width: 100%; padding: 3px 10px; border: 1px solid transparent; border-radius: 999px;
   background: linear-gradient(var(--card), var(--card)) padding-box,
-    conic-gradient(from var(--vien-goc), var(--accent) 0 70%, #FFE2C2 82%, var(--accent) 94%) border-box;
+    conic-gradient(from var(--vien-goc), var(--accent) 0 70%, var(--glow) 82%, var(--accent) 94%) border-box;
   box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent);
   color: var(--accent); font-size: 11px; line-height: 1.4; text-align: left;
   animation: vien-sang 2.4s linear infinite;
@@ -84,14 +89,14 @@
 .khach-menu .menu-section { margin-top: 16px; }
 .khach-menu .menu-section-title { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
 .khach-menu .menu-section-title::after { content: ""; height: 1px; flex: 1; background: var(--line); }
-.khach-menu .menu-card { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); box-shadow: 0 1px 3px #0000000d; }
+.khach-menu .menu-card { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow) 50%, transparent); }
 .khach-menu .menu-card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .khach-menu .menu-photo { display: block; position: relative; height: 220px; overflow: hidden; background: var(--field); }
 .khach-menu .menu-image { width: 100%; height: 100%; border-radius: 0; }
 .khach-menu .menu-image img { object-fit: contain; }
 /* T-292 chỉ xoay tệp ảnh tĩnh Suất giò; ảnh chủ quán tải lên (T-315, /api/menu-combos/…) không bao giờ bị xoay. */
 .khach-menu .menu-image img[alt="Suất giò"][src*="suat-gio"] { transform: rotate(180deg); }
-.khach-menu .menu-photo-caption { position: absolute; top: 8px; right: 8px; padding: 4px 8px; border-radius: 8px; background: #0009; color: white; font-size: 10px; }
+.khach-menu .menu-photo-caption { position: absolute; top: 8px; right: 8px; padding: 4px 8px; border-radius: 8px; background: var(--scrim); color: var(--on-photo); font-size: 10px; }
 .khach-menu .menu-card-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; padding: 16px; }
 .khach-menu .menu-card-heading { grid-column: 1 / -1; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .khach-menu .menu-card-heading h3 { min-width: 0; overflow-wrap: anywhere; font-size: 16px; line-height: 1.4; font-weight: 700; }
@@ -122,27 +127,29 @@
 .khach-menu .menu-option:has(input:checked) { border-color: var(--accent); background: var(--badge); color: var(--accent); font-weight: 600; }
 .khach-menu .menu-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .khach-menu .menu-ingredients { display: grid; gap: 4px; color: var(--muted); }
-.khach-menu .menu-quantity { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 16px; padding: 6px 6px 6px 20px; border-radius: 24px; background: var(--accent); color: white; box-shadow: 0 4px 6px #0000001a; }
+.khach-menu .menu-quantity { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 16px; padding: 6px 6px 6px 20px; border-radius: 24px; background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 6px var(--shadow); }
 .khach-menu .menu-quantity-text { min-width: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-.khach-menu .menu-quantity .stepper { flex-shrink: 0; padding: 4px; border-radius: 24px; background: #ffffff26; }
-.khach-menu .menu-quantity .stepper button { width: 32px; height: 32px; border-radius: 50%; background: #fff3; color: white; }
+.khach-menu .menu-quantity .stepper { flex-shrink: 0; padding: 4px; border-radius: 24px; background: var(--photo-pill); }
+.khach-menu .menu-quantity .stepper button { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--photo-btn); color: var(--on-accent); }
+/* QR-12: giữ hình 32 px của bản thiết kế, vùng chạm nới ra 44 px. */
+.khach-menu .menu-quantity .stepper button::after { content: ""; position: absolute; inset: -6px; }
 .khach-menu .menu-quantity output { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .khach-menu .menu-panel, .khach-menu .menu-chip svg, .khach-menu .menu-image img { transition: none; }
 }
 
 .khach-menu .tabs { display: flex; gap: 17px; border-bottom: 1px solid var(--line); overflow: auto; white-space: nowrap; }
-.khach-menu .tabs button { border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 10px 0; font-size: 12px; }
+.khach-menu .tabs button { min-height: 44px; border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 10px 0; font-size: 12px; }
 .khach-menu .tabs button[aria-pressed=true] { color: var(--accent); border-bottom: 3px solid var(--accent); }
 @media (max-width: 480px) { .khach-menu .tabs { gap: 14px; } }
 
 /* QR-07: thanh giỏ dính ngay trên ThanhTabKhach (cố định đáy, cao 3.5rem + vùng an toàn); giỏ trống viền đứt, nút tắt. */
-.khach-menu .thanh-gio { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px); z-index: 6; display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 8px 8px 8px 14px; border: 1px solid var(--accent); border-radius: 16px; background: var(--bg); box-shadow: 0 6px 20px #0000001f; }
+.khach-menu .thanh-gio { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px); z-index: 6; display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 8px 8px 8px 14px; border: 1px solid var(--accent); border-radius: 16px; background: var(--bg); box-shadow: 0 6px 20px var(--shadow); }
 .khach-menu .thanh-gio--trong { border-style: dashed; border-color: var(--line); box-shadow: none; }
 .khach-menu .thanh-gio__tom { display: grid; flex: 1; min-width: 0; margin: 0; }
 .khach-menu .thanh-gio__tom b { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .khach-menu .thanh-gio__tom small { color: var(--accent); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.khach-menu .thanh-gio__nut { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.khach-menu .thanh-gio__nut { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 700; white-space: nowrap; }
 /* Ngăn Xem lại: NganDay ở portal mang lớp khach-menu để có biến màu của màn. */
 .khach-menu.xem-lai { background: var(--bg); color: var(--text); }
 .khach-menu .xem-lai__nhac { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--badge); font-size: 13px; }
@@ -170,7 +177,7 @@
 @media (prefers-reduced-motion: reduce) { .khach-menu .qr-buoc li { transition: none; } }
 /* QR-05: ba dạng xem của menu QR. Danh sách = ảnh 76 px bên trái; Gọn = bỏ ảnh. Món nào cũng ở lại, chỉ đổi cách bày. */
 .khach-menu .menu-card.co-trong-gio { border-color: var(--accent); }
-.khach-menu .menu-so-trong-gio { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+.khach-menu .menu-so-trong-gio { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
 .khach-menu .menu-card.dang-danh-sach { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: 0 12px; padding: 12px; margin-bottom: 10px; }
 .khach-menu .menu-card.dang-danh-sach .menu-photo { width: 76px; height: 76px; border-radius: 12px; }
 .khach-menu .menu-card.dang-danh-sach .menu-photo-caption { display: none; }
@@ -187,7 +194,7 @@
 .khach-menu .ngan-chon__muc legend { margin-bottom: 8px; font-size: 13px; font-weight: 700; }
 .khach-menu .ngan-chon__so { display: inline-flex; align-items: center; gap: 8px; }
 .khach-menu .ngan-chon__so button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field); font-size: 18px; }
-.khach-menu .ngan-chon__so button:last-child { border-color: var(--accent); background: var(--accent); color: #fff; }
+.khach-menu .ngan-chon__so button:last-child { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .khach-menu .ngan-chon__so output { min-width: 28px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
 .khach-menu .ngan-chon__canh { padding-top: 14px; border-top: 1px solid var(--line); }
 .khach-menu .ngan-chon__mien-phi { margin-left: 6px; padding: 2px 8px; border-radius: 10px; background: var(--badge); color: var(--accent); font-size: 11px; font-weight: 600; }
@@ -195,12 +202,12 @@
 .khach-menu .ngan-chon__goi-y { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
 .khach-menu .ngan-chon__canh ul { display: grid; gap: 6px; }
 .khach-menu .ngan-chon__canh li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
-.khach-menu .ngan-chon__them { min-height: 48px; width: 100%; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; }
+.khach-menu .ngan-chon__them { min-height: 48px; width: 100%; border: 0; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 700; }
 /* QR-08: mục gập quy giỏ ra số bánh, trứng, giò — nền cam nhạt viền cam, đóng sẵn. */
 .khach-menu .xem-lai__dem { border: 1px solid var(--accent); border-radius: 12px; background: var(--badge); }
 .khach-menu .xem-lai__dem summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; cursor: pointer; list-style: none; }
 .khach-menu .xem-lai__dem summary::-webkit-details-marker { display: none; }
-.khach-menu .xem-lai__dem-ic { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: #fff; }
+.khach-menu .xem-lai__dem-ic { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: var(--on-accent); }
 .khach-menu .xem-lai__dem-chu { display: grid; flex: 1; min-width: 0; }
 .khach-menu .xem-lai__dem-chu b { font-size: 13px; }
 .khach-menu .xem-lai__dem-chu small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -227,7 +234,7 @@
 .khach-menu .dai-yt__mo-ta { margin: 0; overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .khach-menu .dai-yt__chan { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 4px; }
 .khach-menu .dai-yt__chan b { min-width: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
-.khach-menu .dai-yt__them { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; }
+.khach-menu .dai-yt__them { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); }
 .khach-menu .dai-yt__moi { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px dashed var(--accent); border-radius: 12px; background: var(--badge); font-size: 13px; }
 .khach-menu .dai-yt__moi svg { flex: none; color: var(--accent); }
 .khach-menu .dai-yt__loi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 13px; }
@@ -237,8 +244,8 @@
 .khach-menu .qr-thong-tin::-webkit-scrollbar { display: none; }
 .khach-menu .qr-thong-tin__nut { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); color: var(--text); font-size: 13px; white-space: nowrap; }
 .khach-menu .qr-thong-tin__cham { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-.khach-menu .qr-thong-tin__nut[data-trang-thai=mo] { border-color: color-mix(in srgb, #16a34a 45%, var(--line)); }
-.khach-menu .qr-thong-tin__nut[data-trang-thai=mo] .qr-thong-tin__cham { background: #16a34a; }
+.khach-menu .qr-thong-tin__nut[data-trang-thai=mo] { border-color: color-mix(in srgb, var(--ok-dot) 45%, var(--line)); }
+.khach-menu .qr-thong-tin__nut[data-trang-thai=mo] .qr-thong-tin__cham { background: var(--ok-dot); }
 .khach-menu.gioi-thieu-quan { background: var(--bg); color: var(--text); }
 .khach-menu .gioi-thieu-quan__anh { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 14px; object-fit: cover; }
 .khach-menu .gioi-thieu-quan__ds { display: grid; gap: 0; margin: 0; }
@@ -248,9 +255,9 @@
 .khach-menu .gioi-thieu-quan__ds dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
 .khach-menu .gioi-thieu-quan__ds small { color: var(--muted); font-size: 12px; }
 .khach-menu .gioi-thieu-quan__nut { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; margin-right: 8px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font-size: 14px; font-weight: 600; }
-.khach-menu .gioi-thieu-quan__nut--chinh { border-color: var(--accent); background: var(--accent); color: #fff; }
+.khach-menu .gioi-thieu-quan__nut--chinh { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .khach-menu .gioi-thieu-quan__nhan { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 10px; background: var(--field); font-size: 12px; font-weight: 600; }
-.khach-menu .gioi-thieu-quan__nhan[data-trang-thai=mo] { background: color-mix(in srgb, #16a34a 18%, var(--bg)); color: #15803d; }
+.khach-menu .gioi-thieu-quan__nhan[data-trang-thai=mo] { background: color-mix(in srgb, var(--ok-dot) 18%, var(--bg)); color: var(--ok); }
 .khach-menu .gioi-thieu-quan__bao { display: block; color: var(--accent); font-size: 13px; }
 /* QR-11: thẻ Bàn đã gọi dưới đầu màn và ngăn Theo lượt · Tổng món. */
 .khach-menu .ban-da-goi { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-align: left; }
@@ -262,7 +269,7 @@
 .khach-menu.ban-da-goi-ngan { background: var(--bg); color: var(--text); }
 .khach-menu .ban-da-goi__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--field); }
 .khach-menu .ban-da-goi__tabs button { min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 600; }
-.khach-menu .ban-da-goi__tabs button[aria-selected=true] { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px #0000001a; }
+.khach-menu .ban-da-goi__tabs button[aria-selected=true] { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px var(--shadow); }
 .khach-menu .ban-da-goi__luot, .khach-menu .ban-da-goi__tong { display: grid; gap: 12px; }
 .khach-menu .ban-da-goi__mot-luot { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
 .khach-menu .ban-da-goi__dau-luot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 14px; }
@@ -278,3 +285,11 @@
 .khach-menu .ban-da-goi__bang th:last-child, .khach-menu .ban-da-goi__bang td:last-child { text-align: right; }
 .khach-menu .ban-da-goi__bang td { padding: 6px 0; border-top: 1px solid var(--line); }
 .khach-menu .ban-da-goi__ghi-chu { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+/* QR-12: vùng chạm ≥ 44 px cho chip lựa chọn và nút ± canh, giữ hình nhỏ của bản thiết kế. */
+.khach-menu .menu-chip, .khach-menu .menu-canh-stepper button { position: relative; }
+.khach-menu .menu-chip::after { content: ""; position: absolute; inset: -6px 0; }
+.khach-menu .menu-canh-stepper button::after { content: ""; position: absolute; inset: -4px; }
+/* QR-12: tắt chuyển động mở/đóng ngăn và nhịp sáng viền khi máy xin giảm chuyển động. */
+@media (prefers-reduced-motion: reduce) {
+  .khach-menu.ngan-chon, .khach-menu .choice-trigger { animation: none; }
+}

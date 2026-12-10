@@ -5459,3 +5459,31 @@ nửa khối. Hai dòng chặn của §6.1 giữ nguyên, Gate 7b vẫn khớp v
 
 **Status:**
 Open
+
+### F-088 — Nhiều phiên chạy `gate.sh` cùng lúc thì test backend hết giờ và Docker hết dải mạng; gate đỏ không do thay đổi
+
+**Problem:**
+2026-12-10 (Claude Code, QR-12). Cùng một cây làm việc (chỉ đổi `fe/`; `be/` có `combo_test.go` của phiên khác nên be-check
+vẫn chạy), bốn lần chạy `./scripts/gate.sh` liền nhau đỏ bốn kiểu khác nhau khi tải máy 20–50 (có lúc 40 tiến trình
+`gate.sh`): gói `don` · `troly` hết giờ (`timeout: context deadline exceeded`, `service-board` trả 500, mỗi ca 6–60 s; gói
+ấy xanh ở lần chạy trước và lần sau; lần thứ năm, tải chỉ ≈ 7, `TestI002_DongPhienThuSuatDaRa` vẫn hết giờ ở `service-board` —
+cửa vừa đổi ở `eee8745` VH-02 sáng cùng ngày, nên có thể phép đọc ấy vốn chậm sát ngưỡng chứ không chỉ do tải); test FE vượt 5 s (`thuc-don-khach.test.tsx` 8,2 s, chạy riêng 575 ms; lần khác là
+`khach-qr` và hai test Nhân viên); và hook Stop báo `be-check — database không lên` vì Docker *"all predefined address pools
+have been fully subnetted"* — 25 mạng `banhcuon_check_*` của các lần chạy khác còn giữ dải.
+
+**Impact:**
+Gate là bằng chứng duy nhất (§5) và luật commit đòi gate xanh, nên một task đã xong bị giữ lại hàng giờ, mỗi lần chạy lại
+10–20 phút và lại cộng thêm tải cho phiên khác. Đỏ do tải trông giống hệt đỏ do lỗi thật: phải đọc log mới phân biệt được.
+
+**Decision / Fix:**
+Chưa sửa. Hướng cần chủ repo chọn: (1) giới hạn số gate chạy đồng thời (khoá file quanh `be-check`/`fe-check`); (2) gate
+dọn mạng compose của chính nó cả khi bị ngắt; (3) nới `testTimeout` FE và hạn chờ của server trong test BE khi tải cao. Trong
+lúc chờ: đọc log, đối chiếu tên test đỏ giữa các lần chạy, chạy lại khi tải thấp; không commit khi gate chưa xanh một lần
+trọn vẹn. Lệnh xoá mạng Docker còn sót là của chủ repo. Thêm: be-check chạy cho một lượt chỉ đổi `fe/` là vì `be/internal/combo/combo_test.go`
+đang sửa dở của phiên khác — đỏ của phiên này chặn commit của phiên kia.
+
+**Related task:**
+`QR-12` (nơi thấy)
+
+**Status:**
+Open
