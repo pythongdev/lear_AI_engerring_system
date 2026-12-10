@@ -266,7 +266,8 @@ describe("Vận hành", () => {
     expect(so(b.getByRole("group", { name: "E · cộng thử" }), "Giò")).toBe("3");
   });
   it("VH-06: Hiện món đã đặt có ba phần — Khách gọi (dòng gốc, combo có gồm), Tách theo thành phần khớp items, Đã đem ra của bàn", async () => {
-    mo(() => ({ status: 200, body: { ...data, sessions: data.sessions.map((p) => ({ ...p, lines: dongCuaBan, lines_total_vnd: 63000 })) } }));
+    mo(() => ({ status: 200, body: { ...data, sessions: data.sessions.map((p) => ({ ...p, lines: dongCuaBan, lines_total_vnd: 63000,
+      first_ordered_at: p.table_session_id === 21 ? "2025-02-03T02:05:00Z" : null })) } }));
     const b = await bang();
     const ab = b.getByRole("group", { name: "A + B" });
     const truoc = so(ab, "Thịt");
@@ -274,7 +275,7 @@ describe("Vận hành", () => {
     expect(btn.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(btn);
     const vung = document.getElementById(btn.getAttribute("aria-controls")!)!;
-    expect(Array.from(vung.querySelectorAll("h4")).map((h) => h.textContent)).toEqual(["Khách gọi", "Tách theo thành phần · để theo dõi đã ra", "Đã đem ra"]);
+    expect(Array.from(vung.querySelectorAll("h4")).map((h) => h.textContent)).toEqual(["Khách gọi · lúc 09:05", "Tách theo thành phần · để theo dõi đã ra", "Đã đem ra"]);
     expect(Array.from(vung.querySelectorAll(".mon-goc li")).map((li) => li.textContent)).toEqual([
       "2Combo bữa sánggồm 2 bánh cuốn thịt nhiều nhân + 2 canh combo", "1Trứng chín", "2Canh thêm"]);
     expect(vung.querySelector(".mon-goc strong")!.textContent).toBe("Combo bữa sáng");
@@ -291,6 +292,7 @@ describe("Vận hành", () => {
     fireEvent.click(d);
     const vd = document.getElementById(d.getAttribute("aria-controls")!)!;
     expect(vd.textContent).toContain("Chưa đem ra lần nào.");
+    expect(vd.querySelector("h4")!.textContent).toBe("Khách gọi");
     expect(vd.querySelectorAll(".mon-list li")).toHaveLength(1);
     fireEvent.click(within(ab).getByRole("button", { name: "Ẩn món đã đặt A + B" }));
     expect(document.getElementById(btn.getAttribute("aria-controls")!)).toBeNull();

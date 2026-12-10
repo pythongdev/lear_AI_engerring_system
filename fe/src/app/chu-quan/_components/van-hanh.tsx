@@ -202,8 +202,8 @@ function TheBan({ phien, history, demRa }: { phien: Phien; history: BangVanHanh[
     {moMon && <MonDaDat id={id} phien={phien} history={history} />}
   </div>;
 }
-// VH-06: ba phần của Hiện món đã đặt theo bản thiết kế. Không hiện tiền (bản thiết kế không có); chữ *lúc HH:MM* của Khách gọi
-// chờ trường giờ gọi backend thêm ở VH-02 — chưa có thì không hiện, không suy ở FE (VH-01 a).
+// VH-06: ba phần của Hiện món đã đặt theo bản thiết kế. Không hiện tiền (bản thiết kế không có); *lúc HH:MM* của Khách gọi là
+// first_ordered_at backend trả (VH-02), null thì không hiện — không suy ở FE (VH-01 a).
 const chuLuaChon = (os: { option_name: string }[]) => os.map((o) => o.option_name.toLowerCase()).join(" · ");
 function gomCua(d: Phien["lines"][number]) {
   if (d.portions?.length) return "gồm " + d.portions.map((p) => [p.quantity, p.item_name.toLowerCase(), chuLuaChon(p.options)].filter(Boolean).join(" ")).join(" + ");
@@ -216,7 +216,7 @@ function MonDaDat({ id, phien, history }: { id: string; phien: Phien; history: B
   const ra = history.filter((h) => maBan.has(h.dining_table_id));
   const lan = lanCuaBan(history);
   return <div id={id} className="vh-mon">
-    <h4>Khách gọi</h4>
+    <h4>Khách gọi{phien.first_ordered_at && <span className="vh-muted"> · lúc <time dateTime={phien.first_ordered_at}>{gioPhut(phien.first_ordered_at)}</time></span>}</h4>
     {phien.lines.length ? <ul className="mon-goc">{phien.lines.map((d, i) => {
       const gom = gomCua(d), chon = chuLuaChon(d.options);
       return <li key={i}><b>{d.quantity}</b><div><strong>{d.item_name}</strong>{chon && ` · ${chon}`}{gom && <small>{gom}</small>}</div></li>;

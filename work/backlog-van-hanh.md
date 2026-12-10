@@ -181,6 +181,7 @@ Claude Code tự làm 2026-12-10 (lời *"tự làm"* của chủ repo vẫn áp
 trong thẻ bàn; `lanCuaBan` tách ra dùng chung với Lịch sử. Không hiện tiền trong khối (bản thiết kế không có). VH-02 chưa làm
 (`openapi.yaml` · `schema.ts` đang có thay đổi chưa commit của T-428) nên chưa có chữ *lúc HH:MM* — thêm khi VH-02 xong. Test:
 hai ca `VH-06:` trong `van-hanh.test.tsx` thay ca `VH-05` cũ của nút; `dem-ra.test.tsx` T-313 đổi bộ chọn; 44/44 xanh.
+Bổ sung cùng ngày sau VH-02: *Khách gọi · lúc HH:MM* từ `first_ordered_at`, `null` thì không hiện (ca VH-06 kiểm cả hai).
 
 <a id="vh-07"></a>
 ### VH-07 — Ngăn đáy *Đem ra* và *Từ chối đơn*
