@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — trang Vận hành `/chu-quan/van-hanh` theo bản thử ui-ux-pro-max (`VH-01`…`VH-14`)
+# Sổ mô tả — trang Vận hành `/chu-quan/van-hanh` theo bản thử ui-ux-pro-max (`VH-01`…`VH-24`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-09 bởi T-429**.
 Lane **VH**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
@@ -324,6 +324,138 @@ Claude Code tự làm 2026-12-10. Code: `NutAnHien` trong `van-hanh.tsx` (nút `
 `hidden`), CSS `.vh-an-hien` cao 44 px; ca test mới, 54/54 ca Vận hành xanh, `tsc` và `eslint` sạch. Bản thiết kế: nút
 `data-an` cùng một bộ xử lý bấm, tập `anVung` giữ trạng thái qua lần vẽ lại; Playwright 390 px sáng/tối bấm đủ ba nút, vùng
 ẩn/hiện đúng, không lỗi script, `scrollWidth` 390.
+
+<a id="dot-2"></a>
+## Đợt 2 — chép nốt bản thiết kế lên trang thật (mở 2026-12-10 bởi T-443)
+
+**Lời chủ repo 2026-12-10 (nguyên văn):** *"hãy tạo backlog để update html kia lên http://localhost:3000/chu-quan/van-hanh"*.
+Cùng lượt, chủ repo chọn ở hai câu Claude hỏi: **bảng màu — giữ ADR-152** (màu trung tính + một màu nhấn cam `--brand`;
+không thêm xanh dương, xanh lá, nền tối xanh đậm của bản thiết kế) và **thanh tab đáy — không làm ở lane này** (giữ
+`ThanhDieuHuong` trên). Vậy đợt 2 chép **bố cục, cỡ, hình khối, chữ** của bản thiết kế; màu của bản thiết kế quy về token
+trung tính / `--brand` / `--destructive`.
+
+**Cách lập danh sách** (Claude, 2026-12-10): chụp từng khối trang thật (dữ liệu mồi của VH-11) cạnh khối cùng tên của
+[bản thiết kế][html] ở 390 px sáng và tối, sau VH-14; ảnh ở `../lean_wt/_claude_logs/VH/VH-15/cap-*.png` (ngoài repo). Chỗ
+khác do **dữ liệu mồi** (số bàn, số món) không tính. Chỗ khác đã có lý do ở dòng §2 mà vẫn giữ: ô Trứng ghi thêm *tái ·
+chín* (bếp cần), số liên hệ hiện đủ không che (VH-01), link *Xem ở Tổng thiếu* trong câu.
+
+| Khối | Bản thiết kế | Trang thật | Bước |
+|---|---|---|---|
+| Bàn đang phục vụ · ô cột | Chip *Thịt 4 / 1* lưới ba cột, một dòng | Nhãn, số, chữ phụ (*tái*, *Giò*) rơi lệch dòng: *Khác 1 / 0* rồi *Giò Giò* ở dòng dưới | VH-15 (lỗi) |
+| Nhãn bàn mọi khối | *Bàn 07*, *Bàn 01 · Thịt*, *Thêm B07* | *7*, *1 · Bánh cuốn*, *Thêm 7* | VH-16 |
+| Đầu trang · bốn thẻ số | Thẻ nhấn tô đặc, số cỡ vừa, nút đọc lại biểu tượng mũi tên tròn | Thẻ nhấn nền nhạt viền cam, số 30 px | VH-17 |
+| Thanh nhảy | Viên nền xám nhạt không viền, mục đang xem nền đậm | Viên viền trắng | VH-18 |
+| Tổng thiếu | Nút viền *↓ Cộng thử*; thẻ *Tổng còn thiếu* đảo màu, ô gọn, *+N* nghiêng; thẻ cộng thử viền đứt nền nhạt, ô có *đặt N* | Link chữ; thẻ viền cam; ô cao; thẻ cộng thử không *đặt N* | VH-19 |
+| Thẻ bàn trong Tổng thiếu | Nút *Hiện / Ẩn món đã đặt* rộng hết thẻ, có mũi tên | Nút nhỏ không mũi tên | VH-20 |
+| Cộng thử ghép đơn | Nút viền *↑ Tổng thiếu*; nhãn *◆ Chờ duyệt* nền nhạt không viền; tên món liền *Bánh cuốn thịt*; ô tick đã chọn nền nhạt | Link chữ; nhãn có viền; *Bánh cuốn · thịt* | VH-21 |
+| Sơ đồ bàn | Năm cột ở 390 px, ô gọn, chú giải dạng viên | Ba cột, ô cao | VH-22 |
+| Lịch sử đem ra | Giờ *HH:MM*; món theo cột (*Thịt*, *Mộc nhĩ*) | Giờ *HH:MM:SS*; tên thành phần (*Bánh cuốn*) | VH-23 (giờ) · VH-24 (tên lựa chọn, BE) |
+| Màu xanh dương · xanh lá · nền tối xanh đậm | Có | Không | Không làm — giữ ADR-152 (chủ repo 2026-12-10) |
+| Thanh tab đáy | Có | Không | Không làm ở lane này (chủ repo 2026-12-10) |
+
+**Thứ tự:** VH-15 (lỗi, làm trước) → VH-16 → VH-17 → VH-18 → VH-19 → VH-20 → VH-21 → VH-22 → VH-23 ‖ VH-24 (BE, song song
+được) → nghiệm thu lại nằm trong Acceptance của từng bước (ảnh 390 px sáng/tối cạnh bản thiết kế). Cùng chạm
+`van-hanh.tsx` / `van-hanh.css` nên đi tuần tự. **Ai:** Claude làm (chủ repo cho lane VH tự làm, 2026-12-10), trừ khi chủ
+repo giao Codex. Mọi bước: chữ 14/16/20/24/30 px, lề 4/8/12/16/24 px, điều khiển ≥ 44 px, màu chỉ qua token (ADR-152) —
+`van-hanh-css.test.ts` giữ; dòng `/chu-quan/van-hanh` của [01-khung-fe.md][khung] §2 ghi câu mới của từng bước.
+
+<a id="vh-15"></a>
+### VH-15 — Ô cột ở *Bàn đang phục vụ* vỡ dòng
+
+**Mức** L1. **Ai** Claude.
+**Làm** ô mỗi cột trong mục gập của từng bàn (`ul.vh-svc-cols`) thành chip một dòng *Tên  đặt / đã ra* theo bản thiết kế,
+lưới ba cột ở 390 px; chữ phụ (*tái*, *chín*, tên thứ ở cột Khác như *Giò*) nằm cùng chip, không tách khỏi số; số nhiều nhân
+giữ dấu `*`.
+**Acceptance** ảnh 390 px sáng/tối: không chip nào xuống dòng giữa nhãn và số; ca test VH-09 của khối vẫn đọc được
+`#vh-phuc-vu [data-cot]`.
+**Nhận việc**
+
+<a id="vh-16"></a>
+### VH-16 — Nhãn bàn *Bàn 07* ở mọi khối
+
+**Mức** L1. **Ai** Claude.
+**Làm** một hàm hiện nhãn bàn: *Bàn* + nhãn backend trả (`tables[].label`, đệm hai chữ số khi nhãn là một chữ số, như Sơ
+đồ đã làm); bàn ghép *Bàn 05 + 06*. Dùng ở thẻ Tổng thiếu, thẻ cộng thử, ô tick bàn chờ, ngăn *đã đem ra mấy?*, Bàn đang
+phục vụ, Lịch sử; hàng so sánh dùng dạng ngắn *Thêm B07*. Chỉ là cách hiện — không đổi nhãn lưu ở database.
+**Acceptance** ca test đổi theo nhãn mới; ảnh 390 px.
+**Nhận việc**
+
+<a id="vh-17"></a>
+### VH-17 — Đầu trang và bốn thẻ số theo bản thiết kế
+
+**Mức** L1. **Ai** Claude.
+**Làm** nút *Đọc lại tình hình bàn* dùng biểu tượng mũi tên tròn của bản thiết kế; thẻ *Đơn chờ duyệt* tô đặc `--brand`,
+chữ `--primary-foreground` (chữ vẫn nói nghĩa, ADR-152 điểm 4); số trong thẻ 24 px, nhãn và dòng phụ 14 px như bản thiết
+kế. Chấm *Đang nhận tín hiệu* giữ màu chữ (không xanh lá — chủ repo 2026-12-10).
+**Acceptance** ảnh 390 px sáng/tối cạnh bản thiết kế; tương phản chữ trên nền `--brand` ≥ 4.5:1 cả hai chế độ.
+**Nhận việc**
+
+<a id="vh-18"></a>
+### VH-18 — Thanh nhảy dạng viên nền nhạt
+
+**Mức** L1. **Ai** Claude.
+**Làm** mục thanh nhảy nền `--muted`, không viền; mục đang xem (`aria-current`) nền `--foreground`, chữ `--background`; số
+đơn trong viên giữ `--brand`.
+**Acceptance** ảnh 390 px sáng/tối; ca `aria-current` hiện có vẫn xanh.
+**Nhận việc**
+
+<a id="vh-19"></a>
+### VH-19 — Tổng thiếu: nút nhảy, thẻ *Tổng còn thiếu* đảo màu, thẻ cộng thử
+
+**Mức** L1. **Ai** Claude.
+**Làm** *Cộng thử* ở đầu khối thành nút viền có mũi tên xuống, cao 44 px; thẻ *Tổng còn thiếu* đảo màu bằng token trung
+tính (nền `--foreground`, chữ `--background`, ô nền trong suốt nhẹ), ô gọn — số 20 px, nhãn và *đặt N* 14 px, *+N* dưới số;
+thẻ cộng thử viền đứt, nền `--muted`, nhãn *Cộng thử* trung tính, ô có *đặt N* như bản thiết kế.
+**Acceptance** ảnh 390 px sáng/tối; ca VH-05 và VH-13 vẫn xanh.
+**Nhận việc**
+
+<a id="vh-20"></a>
+### VH-20 — Nút *Hiện / Ẩn món đã đặt* rộng hết thẻ
+
+**Mức** L1. **Ai** Claude.
+**Làm** nút ở từng thẻ bàn rộng hết thẻ, căn giữa, có mũi tên quay theo `aria-expanded`, cao 44 px; giữ tên cho trình đọc
+màn hình kèm tên bàn.
+**Acceptance** ảnh 390 px; ca VH-06 vẫn xanh.
+**Nhận việc**
+
+<a id="vh-21"></a>
+### VH-21 — Cộng thử ghép đơn: nút nhảy, nhãn chờ duyệt, tên món, ô tick
+
+**Mức** L1. **Ai** Claude.
+**Làm** *Tổng thiếu* ở đầu khối thành nút viền có mũi tên lên (cạnh nút *Ẩn* của VH-14); nhãn *◆ Chờ duyệt* nền cam nhạt
+không viền; dòng món đơn chờ ghi liền *Bánh cuốn thịt + mộc nhĩ* (tên + lựa chọn, không dấu ·) như bản thiết kế; ô tick
+bàn chờ đã chọn nền `--muted` viền `--brand`.
+**Acceptance** ảnh 390 px sáng/tối; ca VH-08 đổi theo chữ dòng món.
+**Nhận việc**
+
+<a id="vh-22"></a>
+### VH-22 — Sơ đồ bàn năm cột
+
+**Mức** L1. **Ai** Claude.
+**Làm** lưới ô bàn năm cột ở 390 px như bản thiết kế (bỏ luật ba cột dưới 640 px), ô gọn: số 20 px, hình, chữ trạng thái
+14 px tối đa hai dòng; chú giải thành viên có hình + chữ. Màu trạng thái giữ token hiện có.
+**Acceptance** ảnh 390 px: 15 bàn vừa ba hàng, không cuộn ngang, chữ không tràn ô.
+**Nhận việc**
+
+<a id="vh-23"></a>
+### VH-23 — Lịch sử đem ra: giờ *HH:MM*
+
+**Mức** L1. **Ai** Claude.
+**Làm** cột giờ của *Lịch sử đem ra* và *Lịch sử theo bàn* hiện *HH:MM* (giờ Việt Nam) như bản thiết kế; cách đếm *lần N*
+vẫn theo mốc đầy đủ của backend, không theo phút.
+**Acceptance** ca VH-09 đổi theo giờ; hai lần cùng phút của một bàn vẫn là hai lần.
+**Nhận việc**
+
+<a id="vh-24"></a>
+### VH-24 — Lịch sử ghi món theo lựa chọn (*Thịt*, *Mộc nhĩ*)
+
+**Mức** L1 (đổi hợp đồng thêm trường, như VH-02). **Ai** Claude.
+**Làm** `serve_history` của `GET /service-board` hiện chỉ có `component_name` và `filling_option_ids`, không có tên lựa
+chọn, nên FE không ghi được *Bàn 01 · Thịt* mà không tự suy. Thêm trường tên lựa chọn đã chụp (cùng nguồn với `items[].options`)
+vào `ServiceBoardHistory`, bump hợp đồng, sinh lại `schema.ts`; FE ghi *tên thành phần · lựa chọn* như dòng *Tách theo thành
+phần*.
+**Acceptance** test backend cho trường mới; Gate 1g xanh; ca FE của Lịch sử đổi theo.
+**Nhận việc**
 
 [↑ đầu file](#top)
 
