@@ -110,6 +110,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-438 **Nút *Xếp … vào mục* và *Dùng lại* ở Khoản chi chỉ cao 36 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-433/T-434 (`khoan-chi.css` dòng 69); ADR-152; Codex làm, Claude duyệt · [chi tiết](#t-438); **xong 2026-12-10**
 - [x] T-437 **Nút *Mở trò chuyện* của chat chủ quán và nhân viên chỉ cao 32 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-433/T-434 (`fe/src/components/shared/o-chat.tsx` dùng chung); ADR-152; Codex làm, Claude duyệt · [chi tiết](#t-437); **xong 2026-12-10**
 - [x] QR-09 **Trang QR chưa có dải Yêu thích của bạn** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-09)
 - [x] T-435 **Ba câu về tài khoản khách (U-107, U-108, U-126) chưa có lời, bản thử trang tài khoản còn theo lời cũ** — L1 (ghi lời chốt vào owner, không đổi code), chủ repo trả lời 2026-12-10 · [chi tiết](#t-435); **xong 2026-12-10**
@@ -761,6 +762,18 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-438"></a>
+### T-438 — Nút trong nhóm nguyên liệu ở Khoản chi cao 44 px
+
+Số đo 2026-12-10 ở 390 px: 30 nút *Xếp … vào mục* (khối *Nguyên liệu chưa xếp mục*) cao 36 px; nút *Dùng lại* cùng khối
+`.kc-supply-group`. Nguyên nhân: `fe/src/app/chu-quan/_components/khoan-chi.css` dòng 69 `.kc-supply-group button{min-height:36px}`.
+Acceptance: 1. Nút trong `.kc-supply-group` cao ≥ 44 px ở 390 và 1280 px; không đổi chữ, `aria-label`, hành vi. 2. Test Khoản chi
+(`fe/src/app/chu-quan/khoan-chi/`) xanh, không sửa câu kiểm; `check-fe-rules`, `fe-check` xanh. 3. Claude đo lại ở 390 sáng/tối.
+Scope: `fe/src/app/chu-quan/_components/khoan-chi.css`, `work/backlog.md`.
+
+**Bàn giao.** Claude làm 2026-12-10 (Codex hết hạn mức): `khoan-chi.css` dòng 69 `min-height:36px` → `44px`. Đo lại 390 sáng/tối: 30 nút *Xếp … vào mục* không còn < 44 px.
+
 
 <a id="t-437"></a>
 ### T-437 — Nút mở chat cao 44 px
