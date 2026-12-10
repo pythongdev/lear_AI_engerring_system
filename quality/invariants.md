@@ -1695,8 +1695,8 @@ kế `docs/decisions.md` **ADR-131**, chủ repo duyệt cùng ngày). Năm vế
 - **Mỗi tài khoản, của người làm hay của khách, mang ít nhất một trong hai: số điện thoại hoặc Gmail.**
 - **Số điện thoại chỉ được cất ở dạng đã chuẩn hoá** — mười hoặc mười một chữ số, bắt đầu bằng `0` rồi một chữ số khác
   `0`; Gmail cất viết thường. Hai cách gõ một số (`0912 345 678`, `+84912345678`) là **một** số.
-- **Trong cùng một loại tài khoản, mỗi số điện thoại và mỗi Gmail đứng một lần.** Hai loại tách nhau: một số có thể vừa
-  là tài khoản người làm vừa là tài khoản khách.
+- **Trong cùng một loại tài khoản, mỗi số điện thoại và mỗi Gmail đứng một lần** — với khách, **trong các tài khoản
+  chưa xoá** (sửa 2026-12-10, ADR-156). Hai loại tách nhau: một số có thể vừa là tài khoản người làm vừa là tài khoản khách.
 - **Tài khoản khách không bao giờ là, và không trỏ tới, một người của quán**; phiên khách không gắn trực quầy. Mật khẩu,
   mã phiên và mã đặt lại của khách theo đúng luật cất băm và có hạn của `I-033` (argon2id; băm 32 byte; phiên ≤ 7 ngày;
   mã đặt lại ≤ 30 phút, dùng một lần).
@@ -1743,6 +1743,16 @@ nào cho phép phiên khách chạm bảng người làm hay trực quầy. Kị
 `google_sub_code`, `COLLATE "C"` sai, hai dòng cùng `sub` cho hai `account`, một `account` có hai liên kết Google,
 dòng thiếu `created_by_account_id` ⇒ **bị từ chối** (Lát A, `T-281`, viết test `db/tests/i037_staff_google_identity.sql`
 trước lược đồ).
+
+*Sửa 2026-12-10 (TKK-01, Claude Code, **ADR-156**; lời `master_plan/shop-facts.md` §8.8 *lượt bảy*):* khách tự xoá tài
+khoản thì máy **giữ dòng**: số, Gmail dời sang `deleted_phone` · `deleted_email`, cột sống rỗng, `sub` Google được nhả —
+nên số, Gmail và `sub` ấy **đăng ký được tài khoản mới**. Thêm một vế: **tài khoản khách đã xoá không giữ số, Gmail hay
+`sub` sống nào, không mở lại và không sửa được nữa**; chủ quán ghi *đã biết* đúng một lần cho mỗi tài khoản đã xoá.
+Kịch bản âm thêm: đổi sang số của tài khoản chưa xoá khác; đã xoá mà còn số sống, chưa xoá mà có `deleted_*`, đã xoá mà
+không còn dấu liên lạc nào; sửa hay mở lại tài khoản đã xoá; ghi lại mốc nhả `sub`; một `sub` cho hai tài khoản chưa
+nhả; *đã biết* cho tài khoản chưa xoá, *đã biết* hai lần, vai ghi sửa dòng *đã biết* ⇒ **bị từ chối**. Dương: đổi số
+của mình; xoá dời số · Gmail, nhả `sub`, khép phiên `xoa_tai_khoan`; tài khoản mới dùng lại số · Gmail · `sub`; vết người
+sửa rỗng. Test hồi quy `db/tests/i035_customer_deletion.sql` viết trước lược đồ.
 
 *Viết ở T-262, 2026-10-27, Claude Code — từ lời §8.8 lượt ba và thiết kế **ADR-131** chủ repo duyệt. Test hồi quy
 `i035_customer_account_apart_from_staff` viết trước lược đồ, vào `db/tests/` cùng lát `T-263`.*
@@ -1942,3 +1952,32 @@ mới nhất trước, mã lạ bị bỏ; mã của đơn QR và đơn điện 
 
 *Viết ở T-403, 2026-12-05, Claude Code.*
 
+### I-048 — Mỗi tài khoản khách giữ TỐI ĐA 5 địa chỉ giao chưa bỏ và NHIỀU NHẤT MỘT địa chỉ mặc định; địa chỉ chỉ thuộc một khách, đã bỏ thì không mặc định và không bỏ lại
+
+**Invariant:**
+Lời `master_plan/shop-facts.md` §8.8 *lượt bảy* (2026-12-10, chủ repo): mỗi tài khoản nhớ **tối đa 5 địa chỉ giao**, khách
+tự thêm, sửa, bỏ, và **chọn một địa chỉ làm mặc định**. Thiết kế **ADR-156** điểm 8. Bốn vế:
+
+- Số địa chỉ **chưa bỏ** của một tài khoản khách không vượt **5**; tài khoản đã xoá không thêm được địa chỉ.
+- Trong các địa chỉ chưa bỏ của một tài khoản, **nhiều nhất một** địa chỉ mặc định. Địa chỉ đã bỏ không mặc định; mốc
+  bỏ ghi một lần (`QD-50`: bỏ là một mốc, không xoá).
+- Tên gợi nhớ và địa chỉ không rỗng sau khi cắt khoảng trắng, có trần độ dài (40 · 300; tên người nhận tuỳ chọn ≤ 100 —
+  ADR-155); số người nhận ở dạng đã chuẩn hoá của `I-035`.
+- Mỗi địa chỉ thuộc đúng một tài khoản khách, không đổi chủ, không trỏ người của quán.
+
+**Mệnh đề không nói** *ít nhất một* mặc định khi sổ không trống, hay địa chỉ nào thành mặc định khi khách bỏ địa chỉ đang
+mặc định (lời: địa chỉ thêm sớm nhất còn lại) — đó là hành vi của cửa ghi, giữ ở tầng 3 bằng test backend của TKK-02.
+Nó không nói form đặt món dùng địa chỉ thế nào: đơn chép chữ của riêng nó, sửa ở form chỉ cho đơn ấy.
+
+**Why:**
+Hai máy của cùng một khách bấm *Thêm* cùng lúc là chuyện thường; trần chỉ ở backend thì lọt thành 6. Hai mặc định thì form
+đặt món không biết điền cái nào. Địa chỉ giao là dữ liệu riêng của khách, không được lẫn sang khách khác.
+
+**Verification:**
+Kịch bản âm: địa chỉ chưa bỏ thứ sáu; hai mặc định chưa bỏ; bỏ mà còn mặc định; bỏ lần hai; vai ghi đổi chủ địa chỉ;
+tên gợi nhớ rỗng hay dài hơn 40; địa chỉ rỗng hay dài hơn 300; tên người nhận dài hơn 100; số người nhận mang `+84`;
+thêm địa chỉ cho tài khoản đã xoá ⇒ **bị từ chối**. Dương: năm địa chỉ một mặc định; đổi mặc định trong một giao dịch;
+bỏ một rồi thêm một; sửa tại chỗ để lại vết người sửa rỗng. Kiểm ngược: sổ địa chỉ chỉ trỏ tài khoản khách. Test hồi quy
+`db/tests/i048_delivery_address.sql` viết trước lược đồ.
+
+*Viết ở TKK-01, 2026-12-10, Claude Code — từ lời §8.8 lượt bảy và thiết kế **ADR-156** chủ repo duyệt.*
