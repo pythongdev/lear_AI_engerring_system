@@ -91,6 +91,10 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
+- [ ] TKK-01 **Lược đồ chưa có dấu đã xoá, đổi số và sổ 5 địa chỉ của tài khoản khách** — L2, Claude viết bất biến và test hồi quy trước, Codex làm migration, lane mở 2026-12-10 ở T-436 (ADR-156) · [mô tả](#tkk-01)
+- [ ] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Codex làm, Claude duyệt, sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
+- [ ] TKK-03 **Trang tài khoản khách và form đặt món chưa dùng sổ địa chỉ, chưa đổi được số · Gmail, chưa xoá được tài khoản** — L2, Codex làm, Claude duyệt và đo, sau TKK-02, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-03)
+- [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 - [ ] QR-16 **Ô tìm và hàng danh mục của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-16)
 - [ ] QR-17 **Thẻ món dạng *Danh sách* của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-17)
 
@@ -104,7 +108,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] DKL-07 **`/khach/don` chưa có Thông tin đơn, mục *Đơn đang chờ* và *Đơn trước*** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-07)
 - [ ] DKL-08 **Trạng thái và sáng/tối của `/khach/don` chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-08)
 - [ ] DKL-09 **Trang theo dõi đơn sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-09)
-- [ ] T-436 **Tài khoản khách chưa làm theo lời 2026-12-10: đổi tên · số · Gmail, tự xoá tài khoản, nhớ tối đa 5 địa chỉ** — L3 (lược đồ, hợp đồng công khai, dữ liệu cá nhân), mở 2026-12-10 ở T-435; Claude thiết kế và tách lane trước khi giao · [chi tiết](#t-436)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
@@ -122,6 +125,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-436 **Tài khoản khách chưa làm theo lời 2026-12-10: đổi tên · số · Gmail, tự xoá tài khoản, nhớ tối đa 5 địa chỉ** — L3 (lược đồ, hợp đồng công khai, dữ liệu cá nhân), mở 2026-12-10 ở T-435; Claude thiết kế và tách lane trước khi giao; **xong 2026-12-10**: ADR-156 chủ repo duyệt, tách thành `TKK-01`…`TKK-04` · [chi tiết](#t-436)
 - [x] QR-15 **Nút chat và nút đổi giao diện đè lên thanh giỏ của trang QR ở 390 px** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-15)
 - [x] QR-14 **Trang QR còn pill *0 món* và khối *Tóm tắt đơn hàng* thiết kế không có** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-14)
 - [x] T-444 **Ba câu về đơn gấp, đơn khách bận và báo gọi lại (U-135, U-136, U-137) chưa có lời** — L1 (ghi lời chốt vào owner, không đổi code), chủ repo trả lời 2026-12-10 · [chi tiết](#t-444); **xong 2026-12-10**
@@ -924,7 +928,104 @@ Lời: `master_plan/shop-facts.md` §8.8 *lượt bảy*; điểm thiết kế b
 điểm 6 (nhớ một bộ). Ba việc chạm lược đồ (`customer_account`, sổ địa chỉ mới, dấu đã xoá — `QD-50` không xoá cứng),
 hợp đồng công khai và dữ liệu cá nhân, nên L3: Claude viết ADR (ràng buộc duy nhất chỉ trên tài khoản chưa xoá, đổi
 Gmail giữ Gmail cũ tới khi xác nhận, xoá kết thúc mọi phiên), duyệt thiết kế, rồi tách thành các bước L1/L2 theo
-DB → BE → FE. Bản thử giao diện: `docs/product/4-fe/thiet_ke/styke/tai-khoan-khach-ui-ux-pro-max.html`. Chưa nhặt.
+DB → BE → FE. Bản thử giao diện: `docs/product/4-fe/thiet_ke/styke/tai-khoan-khach-ui-ux-pro-max.html`.
+
+**Bàn giao 2026-12-10.** Thực hiện: Claude Code (thiết kế, không đổi code). ADR-156 (`docs/decisions.md`) — chủ repo chọn
+*"Duyệt như đề xuất"*; cùng lượt xác nhận bốn cách đọc của lượt bảy, chọn *bấm lại nút Google* cho tài khoản không mật
+khẩu và *địa chỉ cũ nhất thành mặc định* — ghi ở `master_plan/shop-facts.md` §8.8 *lượt bảy*. Mở rồi đóng cùng ngày `U-134`
+(chủ repo chọn *"Báo bật lên cho chủ quán"*; ADR-156 *Sửa đổi 2026-12-10 (U-134)*). Đã đổi: `docs/decisions.md`, `master_plan/shop-facts.md`,
+`docs/product/99-unknowns.md`, `work/backlog.md`. Kiểm: `./scripts/gate.sh` — các cổng tài liệu xanh; Gate 1 `be-check`
+đỏ ở hai gói `don`, `troly` không thuộc việc này (xem báo cáo phiên). Việc tiếp: TKK-01.
+
+<a id="tkk-01"></a>
+#### TKK-01 — Lược đồ: dấu đã xoá, đổi số, nhả Google, sổ địa chỉ (L2)
+
+Claude viết trước: sửa `I-035` vế 3 và thêm vế tài khoản đã xoá; bất biến mới `I-048` cho sổ địa chỉ (ADR-156 điểm 11);
+test hồi quy `db/tests/i035_customer_deletion.sql` và `db/tests/i048_delivery_address.sql` đỏ trên lược đồ hiện tại. Rồi
+giao Codex migration (phiếu theo `docs/prompt-guideline.md` §6).
+
+Acceptance:
+1. `customer_account` có `deleted_at`, `deleted_phone`, `deleted_email`, CHECK `customer_account_deleted_check` và
+   `customer_account_contact_check` mới đúng ADR-156 điểm 1; trigger `customer_account_deleted_guard` từ chối mọi UPDATE
+   trên dòng đã có `deleted_at`; `customer_account_phone_key` và `customer_account_email_key` giữ nguyên; `shop_app` được
+   UPDATE (`phone`, `deleted_at`, `deleted_phone`, `deleted_email`); `customer_session_end_reason_check` nhận
+   `xoa_tai_khoan`.
+2. `customer_google_identity` có `released_at` ghi một lần; `customer_google_identity_sub_key` là chỉ mục duy nhất
+   `WHERE released_at IS NULL` cùng tên; `shop_app` được UPDATE (`released_at`).
+3. Bảng `customer_delivery_address` đúng ADR-156 điểm 8: trigger `customer_delivery_address_limit_check` (khoá dòng
+   tài khoản rồi đếm; từ chối dòng thứ 6 chưa bỏ và tài khoản đã xoá), chỉ mục `customer_delivery_address_default_key`,
+   CHECK đã bỏ ⇒ không mặc định, mốc bỏ ghi một lần, CHECK độ dài `<bảng>_<cột>_length_check` (ADR-155), trigger vết,
+   `record_revision_person_check` thêm bảng, chỉ mục khoá ngoại (ADR-154), quyền ghi theo cột.
+4. Migration chép bộ `delivery_*` khác rỗng thành một địa chỉ mặc định nhãn *Nhà*; **không** thu quyền `delivery_*`.
+4b. Bảng `deleted_customer_ack` và chỉ mục `customer_account_deleted_idx` đúng ADR-156 *Sửa đổi (U-134)*: chỉ thêm,
+   một dòng mỗi tài khoản, từ chối tài khoản chưa xoá, `shop_app` không UPDATE.
+5. Hai test hồi quy của Claude xanh; `db-check`, `check-schema-names`, `check-sqlcgen` xanh; down migration dựng lại từ
+   số không được (`07-thu-tu-migration.md` có dòng của bước, khoá chặn khi đã có dòng xoá hay địa chỉ).
+
+Scope: `db/migrations/`, `db/tests/i035_customer_deletion.sql`, `db/tests/i048_delivery_address.sql`,
+`docs/product/2-db/34-luoc-do-doi-xoa-tai-khoan-khach.md` (mới), `docs/product/2-db/07-thu-tu-migration.md`,
+`docs/product/2-db/09-doi-chieu-bat-bien.md`, `be/internal/khach/internal/sqlcgen/`, `quality/invariants.md` (Claude),
+`CLAUDE.md` §2 dòng Schema (Claude), `work/backlog.md`.
+
+<a id="tkk-02"></a>
+#### TKK-02 — Backend và hợp đồng: chín cửa của ADR-156 điểm 10 (L2)
+
+Acceptance:
+1. `openapi.yaml` thêm chín đường gọi, hai mã `delivery_address_limit_reached` (422) · `delivery_address_not_found`
+   (404), trường thay thế `google_credential`; tăng `MINOR`; `02-vai-va-quyen.md` mỗi cửa ghi một dòng lớp `khach`.
+2. Đổi số, đổi Gmail, xoá nhận **đúng một** trong `current_password` · `google_credential`; sai mật khẩu ⇒
+   `login_failed`, token sai hay `sub` khác ⇒ `google_token_invalid`; tài khoản có mật khẩu gửi token ⇒ từ chối.
+3. Xoá: một giao dịch dời số/Gmail, nhả `sub`, khép mọi phiên `xoa_tai_khoan`, xoá cookie; sau đó đăng nhập bằng số,
+   Gmail hay Google cũ ⇒ không vào tài khoản đã xoá; đăng ký mới bằng cùng số, Gmail, Google ⇒ được, tài khoản trống.
+   `authz.CustomerSession` từ chối phiên của tài khoản đã xoá; đặt lại mật khẩu bằng mã cũ ⇒ `reset_token_invalid`.
+4. Đổi Gmail ghi `pending_email` + mã 24 giờ + thư; Gmail cũ vẫn đăng nhập tới khi xác nhận; hạn 3 mã một giờ.
+5. Sổ địa chỉ: địa chỉ đầu tự mặc định; đặt mặc định đổi đúng một dòng; bỏ địa chỉ mặc định ⇒ địa chỉ thêm sớm nhất còn
+   lại thành mặc định; id của khách khác ⇒ `delivery_address_not_found`; dòng thứ 6 ⇒ `delivery_address_limit_reached`.
+6. Cửa đệm `PUT …/delivery-profile` ghi địa chỉ mặc định; `CustomerProfile.delivery_*` đọc từ địa chỉ mặc định; test
+   FE hiện có vẫn xanh.
+6b. Hai cửa lớp chủ quán `GET /customer-account-deletions` và `POST /customer-account-deletions/acknowledgements`
+   đúng ADR-156 *Sửa đổi (U-134)*; người đứng quầy và khách gọi ⇒ bị từ chối như mọi cửa lớp chủ quán.
+7. Mỗi vế trên một test Go mang mã `I-035`/`I-048` (QC-17); `be-check`, Gate 1f, 1g xanh.
+
+Scope: `be/internal/khach/`, `be/internal/authz/`, `be/internal/apierr/`, `be/cmd/server/`,
+`docs/product/3-be/openapi.yaml`, `docs/product/3-be/02-vai-va-quyen.md`, `fe/src/lib/api/schema.ts` (sinh lại),
+`work/backlog.md`.
+
+<a id="tkk-03"></a>
+#### TKK-03 — Giao diện: trang tài khoản khách và form đặt món (L2)
+
+Theo bản thử `docs/product/4-fe/thiet_ke/styke/tai-khoan-khach-ui-ux-pro-max.html` (tên trường trong bản thử là minh hoạ;
+tên thật theo hợp đồng TKK-02). Nạp skill `fe-nhat-quan` trước khi sửa.
+
+Acceptance:
+1. Trang tài khoản: đổi tên; đổi số và Gmail có ô mật khẩu hiện tại (tài khoản không mật khẩu thì nút Google); Gmail chờ
+   hiện *Đang đổi sang …* kèm gửi lại thư; lỗi trùng hiện dưới ô qua hàm dịch mã lỗi.
+2. Sổ địa chỉ: danh sách `n/5`, thêm · sửa · bỏ · đặt mặc định; đủ 5 thì nút thêm khoá kèm lời; hộp xác nhận trước khi bỏ.
+3. Xoá tài khoản: hộp xác nhận có lời của bản thử và ô mật khẩu (hoặc nút Google); xong về trang khách chưa đăng nhập.
+4. Form đặt món (`fe/src/app/ban/_components/phieu-khach.tsx`): điền sẵn địa chỉ mặc định, cho chọn địa chỉ khác đã nhớ;
+   sửa ở form chỉ cho đơn ấy, không gọi cửa sổ địa chỉ.
+4b. Khung trang chủ quán: có tài khoản đã xoá chưa biết thì bật hộp thoại liệt kê tên, số, Gmail cũ, giờ xoá; *Đã biết*
+   ghi đúng các id đang hiện rồi đóng; không có thì không hiện gì.
+5. Test của `fe/src/components/khach/`, `fe/src/app/dat-mon/` và khung chủ quán xanh, thêm ca cho các vế trên; `check-fe-rules`,
+   `fe-check` xanh; Claude đo 390 px sáng/tối: điều khiển ≥ 44 px, `scrollWidth` 390.
+
+Scope: `fe/src/components/khach/`, `fe/src/app/khach/`, `fe/src/app/dat-mon/`, `fe/src/app/ban/_components/phieu-khach.tsx`,
+`fe/src/app/chu-quan/layout.tsx` và `fe/src/app/chu-quan/_components/` (hộp thoại),
+`docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`.
+
+<a id="tkk-04"></a>
+#### TKK-04 — Dọn cửa đệm và cột cũ (L1)
+
+Acceptance:
+1. `grep -rn "delivery-profile\|delivery_name\|delivery_phone\|delivery_address" fe/src be/internal/khach` không còn
+   chỗ nào đọc ba trường của `CustomerProfile` hay gọi cửa đệm (cột `delivery_address` của đơn không tính).
+2. Bỏ `PUT …/delivery-profile`, ba trường `delivery_*` của `CustomerProfile`, `CustomerDelivery`; tăng `MINOR`.
+3. Migration bỏ bốn cột `delivery_*` của `customer_account` cùng CHECK và quyền của chúng; down dựng lại cột rỗng.
+4. Gate xanh toàn bộ.
+
+Scope: `db/migrations/`, `docs/product/2-db/34-luoc-do-doi-xoa-tai-khoan-khach.md`, `docs/product/2-db/07-thu-tu-migration.md`,
+`be/internal/khach/`, `docs/product/3-be/openapi.yaml`, `docs/product/3-be/02-vai-va-quyen.md`, `fe/src/lib/api/schema.ts`,
+`fe/src/components/khach/`, `work/backlog.md`.
 
 <a id="t-434"></a>
 ### T-434 — Mục của thanh điều hướng chủ quán cao 44 px

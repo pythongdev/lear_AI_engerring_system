@@ -8233,7 +8233,7 @@ lại **cho khách** — thiết kế ở **ADR-132**. Người làm và chủ q
 điểm này chưa có: khách tự đổi tên · số · Gmail (kiểm trùng, gõ mật khẩu, Gmail mới xác nhận qua thư) và khách tự xoá
 tài khoản (giữ dòng, ghi đã xoá, số và Gmail được đăng ký mới — chạm luật *mỗi số, mỗi Gmail đứng một lần* của điểm 3).
 Code hiện tại vẫn theo điểm 6 cũ cho tới khi thi công; thiết kế lược đồ và hợp đồng cho ba việc ấy là việc của **T-436**,
-chưa chọn ở đây.
+chưa chọn ở đây — đã chốt ở **ADR-156** (2026-12-10).
 
 ## ADR-132 — Khách đăng ký và đăng nhập bằng nút Google
 
@@ -9518,3 +9518,159 @@ bộ Yêu thích. `sales_order.customer_name` và `sales_order.contact_note` kh�
 - *Một CHECK gộp mọi cột của một bảng.* Tên từ chối không còn nói cột nào quá dài.
 
 **Applies to:** `QD-60` · `QD-62` · `QC-04` · `QC-10` · `T-431` · `T-432` · `I-018` · `openapi.yaml` `x-constraint-errors`.
+
+## ADR-156 — Khách tự đổi số · Gmail, tự xoá tài khoản bằng cách dời số và Gmail sang cột *đã xoá*, và giữ tối đa 5 địa chỉ giao ở một bảng riêng
+
+**Status:** **Đã chốt** 2026-12-10 — Claude Code thiết kế (task `T-436`, mức **L3**); chủ repo chọn *"Duyệt như đề
+xuất"* trong câu hỏi có sẵn phương án cùng ngày, chọn **(a)** ở điểm 7 và xác nhận mọi chỗ đánh dấu *(lời xác nhận)*
+bên dưới. Lời quán: `master_plan/shop-facts.md` §8.8 *lượt bảy* (chủ repo trả lời `U-107`, `U-108`, `U-126`, chọn ba
+vế, rồi xác nhận cách đọc). Mọi cơ chế dưới đây là thiết kế của phiên.
+
+**Context:** ADR-131 điểm 3 cho mỗi số, mỗi Gmail đứng **một lần** trong tài khoản khách (`UNIQUE` thường:
+`customer_account_phone_key`, `customer_account_email_key`), điểm 6 nhớ **một** bộ giao (`delivery_*` trên
+`customer_account`, cửa `PUT /customer-accounts/current/delivery-profile`). Vai ghi `shop_app` hiện **không** có quyền
+UPDATE cột `phone`; mọi truy vấn tìm theo định danh (`DinhDanh`: `WHERE phone=$1 OR email=$1`, `:one`) giả định một
+định danh chỉ trúng một dòng. `customer_google_identity.google_sub_code` là `UNIQUE` thường. ADR-133 đã có đúng hình
+*Gmail đã xác nhận ở `email`, Gmail chờ ở `pending_email` không giữ chỗ*. Lời mới: đổi tên · số · Gmail; xoá tài khoản
+mà giữ dòng, ghi đã xoá, số và Gmail đăng ký lại được; tối đa 5 địa chỉ, một cái mặc định.
+
+**Decision:**
+
+1. **Dấu đã xoá = dời số và Gmail sang cột riêng** (chọn **B**, bác **A** ở *Rejected*). `customer_account` thêm
+   `deleted_at`, `deleted_phone`, `deleted_email`. Xoá là một giao dịch: `deleted_phone` ← `phone`, `deleted_email` ←
+   `email`, rồi `phone`, `email`, `pending_email` ← rỗng, `deleted_at` ← `now()`. Hai `UNIQUE` cũ **giữ nguyên tên và
+   hình** — dòng đã xoá không còn giữ số hay Gmail nào ở cột sống, nên số và Gmail ấy tự rảnh cho tài khoản mới, và
+   mọi truy vấn tìm theo định danh hiện có (đăng nhập, quên mật khẩu, nút Google, xác nhận Gmail) **tự** không thấy tài
+   khoản đã xoá mà không phải sửa câu nào. CHECK mới `customer_account_deleted_check`: chưa xoá ⇒ hai cột `deleted_*`
+   rỗng; đã xoá ⇒ `phone`, `email`, `pending_email` rỗng và ít nhất một cột `deleted_*` có giá trị.
+   `customer_account_contact_check` thêm vế `deleted_at IS NOT NULL OR …`. Trigger `customer_account_deleted_guard`:
+   dòng có `deleted_at` thì **không cột nào sửa được nữa** — *không mở lại được* do database giữ, không do cửa.
+   Chủ quán đọc dấu ấy qua `deleted_at` và hai cột `deleted_*` (chỗ hiện cho chủ quán xem: điểm 9).
+2. **Nút Google của tài khoản đã xoá cũng rảnh.** `customer_google_identity` thêm `released_at` (ghi một lần, trong
+   cùng giao dịch xoá); `customer_google_identity_sub_key` đổi từ `UNIQUE` thường sang chỉ mục duy nhất **có điều kiện**
+   `WHERE released_at IS NULL` (giữ tên, nên ánh xạ lỗi không đổi); truy vấn `GoogleAccount` thêm `released_at IS NULL`
+   — đây là truy vấn duy nhất tìm theo `sub`. `customer_google_identity_account_key` giữ nguyên: tài khoản đã xoá không
+   nối lại. *(Lời xác nhận 2026-12-10: xoá xong, cùng tài khoản Google tạo được tài khoản mới.)*
+3. **Xoá kết thúc mọi thứ đang sống của tài khoản, không chạm dữ liệu đã có.** Cùng giao dịch với điểm 1: mọi phiên
+   chưa đóng ⇒ `end_reason = 'xoa_tai_khoan'` (mở rộng `customer_session_end_reason_check`); cookie khách bị xoá ở
+   phản hồi. Lớp thứ hai: `authz.CustomerSession` chỉ nhận phiên của tài khoản `deleted_at IS NULL`. Mã đặt lại mật khẩu
+   chưa dùng: cửa `POST /customer-password-resets` từ chối `reset_token_invalid` khi tài khoản đã xoá. Mã xác nhận Gmail
+   chưa dùng tự hỏng vì `pending_email` đã rỗng (luật sẵn của ADR-133 điểm 4). Món yêu thích (ADR-145 điểm 7), sổ địa
+   chỉ, mật khẩu băm và đơn cũ **ở nguyên** — lời *"vẫn lưu trong database"*; không còn phiên nào đọc được chúng. Đơn cũ
+   giữ `customer_account_id` (trigger bất biến của `sales_order` sẵn có) và tên · số · địa chỉ của riêng đơn.
+   *(Lời xác nhận 2026-12-10: xoá phải gõ mật khẩu hiện tại và đăng xuất mọi máy.)*
+4. **Đổi tên:** cửa riêng, không cần mật khẩu, không kiểm trùng *(lời xác nhận 2026-12-10)*. Luật độ dài như cũ (≤ 100, không rỗng sau btrim).
+5. **Đổi số điện thoại:** gõ mật khẩu hiện tại; chuẩn hoá bằng `be/internal/dinhdanh` (ADR-131 điểm 1); trùng số của
+   tài khoản khách chưa xoá khác ⇒ `phone_taken` (409, từ chính `customer_account_phone_key`); có hiệu lực **ngay** —
+   không có OTP (lời lượt ba). Thêm số cho tài khoản chỉ có Gmail đi cùng cửa này. **Không cho bỏ trống** số đã có
+   (mặc định hẹp — lời nói *đổi*, không nói *bỏ*; bỏ thì `invalid_request` trường `phone`). GRANT UPDATE (`phone`).
+6. **Đổi Gmail = dùng lại `pending_email` của ADR-133, không thêm cột.** Gõ mật khẩu hiện tại; Gmail mới chuẩn hoá;
+   trùng `email` đã xác nhận của tài khoản chưa xoá khác ⇒ `email_taken` ngay (kiểm lại lúc xác nhận như cũ);
+   ghi vào `pending_email`, tạo mã 24 giờ, gửi thư sau khi giao dịch xong (gửi hỏng không làm hỏng cửa — PT-7); tính
+   chung hạn mức 3 mã một giờ (`verification_rate_limited`). Trong lúc chờ, `email` cũ **vẫn đăng nhập và nhận thư đặt
+   lại**; bấm link thì cửa `POST /customer-email-verifications` **không đổi** làm `email` ← `pending_email`. Đổi lần
+   nữa trước khi xác nhận thì Gmail chờ cũ bị thay và mã của nó tự hỏng (luật sẵn). Gõ đúng Gmail đang dùng ⇒ bỏ Gmail
+   chờ (huỷ lần đổi). Tài khoản nối Google đổi Gmail: nối theo `sub` nên nút Google vẫn vào đúng tài khoản; Gmail mới
+   vẫn qua thư *(lời xác nhận 2026-12-10)*.
+7. **Tài khoản không có mật khẩu** (tạo bằng nút Google, ADR-132 điểm 4) không gõ được *mật khẩu hiện tại* cho điểm
+   3, 5, 6. Chủ repo chọn **(a)** *"Bấm lại nút Google"* 2026-12-10: **(a)** gửi kèm một ID token Google mới, backend kiểm bằng bộ kiểm sẵn có và
+   so `sub` với dòng nối — không cơ chế mới ngoài một trường thay thế `google_credential`; **(b)** bắt khách tự đặt mật
+   khẩu trước qua đường quên mật khẩu (thư về Gmail Google) — bị bác: xoá tài khoản thành ba bước. Mỗi cửa của điểm
+   3, 5, 6 nhận **đúng một** trong `current_password` · `google_credential`; tài khoản có mật khẩu vẫn phải gõ mật
+   khẩu; token sai hay `sub` khác dòng nối ⇒ `google_token_invalid`.
+8. **Sổ địa chỉ: bảng mới `customer_delivery_address`** — `customer_account_id`, `label` (tên gợi nhớ, 1–40),
+   `recipient_name` (tuỳ chọn, ≤ 100), `recipient_phone` (chuẩn hoá như điểm 5), `address` (1–300), `is_default`,
+   `created_at`, `removed_at`; CHECK độ dài đặt tên theo ADR-155. Khách **thêm, sửa, bỏ** (bỏ = `removed_at`, QD-50;
+   sửa tại chỗ, trigger vết QD-52 giữ bản trước; đơn cũ không đổi vì đơn chép chữ của riêng nó).
+   - **Trần 5 chặn ở database:** trigger `customer_delivery_address_limit_check` BEFORE INSERT khoá dòng
+     `customer_account` (`FOR NO KEY UPDATE`) rồi đếm dòng chưa bỏ — đúng khuôn trần yêu thích của ADR-145 điểm 8, hai
+     lần ghi song song không lọt thành 6. Cùng trigger từ chối thêm vào tài khoản đã xoá. Cửa ánh xạ
+     `delivery_address_limit_reached` (422).
+   - **Nhiều nhất một mặc định chặn ở database:** chỉ mục duy nhất có điều kiện `customer_delivery_address_default_key`
+     trên `(customer_account_id) WHERE is_default AND removed_at IS NULL`, CHECK *đã bỏ thì không mặc định*.
+     **Ít nhất một mặc định khi sổ không trống** do cửa ghi giữ: địa chỉ đầu tiên tự thành mặc định; chọn mặc định là
+     một giao dịch bỏ cờ cũ rồi đặt cờ mới; bỏ địa chỉ đang mặc định thì địa chỉ **thêm sớm nhất còn lại** thành mặc
+     định *(lời chủ repo 2026-12-10, "Địa chỉ cũ nhất thành mặc định")*. Database không giữ vế *ít nhất một* vì CHECK một dòng không thấy dòng khác và
+     trigger hoãn tới cuối giao dịch là cơ chế chưa dùng ở repo; test cửa ghi giữ nó.
+   - Form đặt món điền sẵn địa chỉ mặc định, cho chọn địa chỉ khác đã nhớ; sửa ở form **chỉ cho đơn ấy**, không ghi
+     ngược vào sổ *(lời xác nhận 2026-12-10; giữ cách của ADR-131 điểm 6)*. `POST /online-orders` **không đổi**.
+   - Vết: `record_revision_person_check` thêm `customer_delivery_address` (khách tự sửa, người sửa rỗng như bốn bảng
+     khách — ADR-131 *Sửa đổi 2026-10-28*).
+9. **Chủ quán biết tài khoản đã xoá bằng thông báo bật lên** — xem *Sửa đổi 2026-12-10 (U-134)* cuối ADR.
+10. **Chuyển hợp đồng không gãy FE đang chạy — cửa cũ thành lớp đệm rồi mới bỏ.** Lát BE thêm cửa mới (bảng dưới) và
+    giữ `PUT …/delivery-profile` làm **lớp đệm**: ghi vào địa chỉ mặc định (chưa có thì thêm, ba chuỗi rỗng thì bỏ địa
+    chỉ mặc định); `CustomerProfile.delivery_*` đọc từ địa chỉ mặc định. Migration lát DB chép bộ `delivery_*` đang có
+    thành một địa chỉ mặc định nhãn *Nhà*, **chưa** thu quyền ba cột ấy — backend cũ còn ghi chúng cho tới khi lát BE
+    vào (chưa triển khai, nên lần ghi giữa hai lát chỉ là dữ liệu máy dev). Lát FE chuyển sang cửa mới. **Lát dọn** cuối
+    bỏ cửa đệm, ba trường `delivery_*` của `CustomerProfile` và các cột `delivery_*` của `customer_account`. `MAJOR`
+    còn `0` nên mỗi lát tăng `MINOR` (`01-hop-dong-api.md` §7).
+
+    | Cửa | Mã cửa | Trả | Từ chối mới hoặc dùng lại |
+    |---|---|---|---|
+    | `PUT /customer-accounts/current/display-name` | `khach/doi_ten` | 200 `CustomerProfile` | `invalid_request` |
+    | `PUT /customer-accounts/current/phone` | `khach/doi_so` | 200 `CustomerProfile` | `phone_taken` · `identifier_invalid` · `login_failed` (sai mật khẩu, như đổi mật khẩu) · `google_token_invalid` |
+    | `PUT /customer-accounts/current/email` | `khach/doi_gmail` | 202 `CustomerProfile` | `email_taken` · `identifier_invalid` · `verification_rate_limited` · `login_failed` · `google_token_invalid` |
+    | `POST /customer-accounts/current/deletion` | `khach/xoa_tai_khoan` | 200, xoá cookie | `login_failed` · `google_token_invalid` |
+    | `GET /customer-accounts/current/delivery-addresses` | — (đọc) | 200 danh sách | — |
+    | `POST /customer-accounts/current/delivery-addresses` | `khach/them_dia_chi` | 201 | **`delivery_address_limit_reached`** (mới) |
+    | `PUT /customer-accounts/current/delivery-addresses/{id}` | `khach/sua_dia_chi` | 200 | **`delivery_address_not_found`** (mới; cũng cho id của khách khác — không lộ) |
+    | `POST /customer-accounts/current/delivery-addresses/{id}/removal` | `khach/bo_dia_chi` | 200 | `delivery_address_not_found` |
+    | `POST /customer-accounts/current/delivery-addresses/{id}/default` | `khach/dat_mac_dinh` | 200 | `delivery_address_not_found` |
+
+    Mọi cửa lớp `khach`, chỉ đọc cookie khách, chỉ chạm dữ liệu của tài khoản của phiên — mỗi cửa một dòng ở
+    `docs/product/3-be/02-vai-va-quyen.md`. Đường dưới `/customer-accounts/current/` theo khuôn yêu thích (ADR-145).
+11. **Bất biến:** `I-035` vế 3 đổi thành *mỗi số, mỗi Gmail đứng một lần **trong các tài khoản khách chưa xoá***, thêm
+    vế *tài khoản đã xoá không giữ số, Gmail, `sub` sống nào, không có phiên mở, không sửa được nữa*; bất biến mới cho
+    sổ địa chỉ (≤ 5 chưa bỏ, ≤ 1 mặc định, chỉ chủ đọc và ghi). Claude viết cả hai cùng test hồi quy **trước** lược đồ,
+    ở lát DB.
+12. **Bốn lát nối tiếp:** DB (L2) → BE + hợp đồng (L2) → FE (L2) → dọn cửa đệm và cột cũ (L1). Mỗi lát một dòng
+    backlog có Acceptance và scope; lát sau giao khi lát trước đã vào nhánh.
+
+**Why:** dời số và Gmail sang cột `deleted_*` biến *tài khoản đã xoá không đăng nhập được và không giữ chỗ* thành
+**hình của dữ liệu** thay vì một bộ lọc mỗi truy vấn phải nhớ; các câu tìm theo định danh hiện có đúng luôn. Dùng lại
+`pending_email` vì ADR-133 đã đúng luật lời mới đòi (Gmail cũ đăng nhập tới khi Gmail mới được xác nhận, Gmail chờ không
+giữ chỗ). Trần 5 và *một mặc định* ở database vì hai máy của cùng khách bấm song song là chuyện thường, và repo đã có
+khuôn khoá-rồi-đếm. Lớp đệm vì repo chưa triển khai nhưng FE trên `main` đang gọi cửa cũ giữa hai lát.
+
+**Rejected alternatives:**
+- **A — giữ số và Gmail tại chỗ, đổi `UNIQUE` thành chỉ mục duy nhất có điều kiện `WHERE deleted_at IS NULL`.** Đúng
+  ở database, nhưng mọi truy vấn tìm theo số, Gmail hay xác nhận Gmail phải thêm `deleted_at IS NULL`; quên một câu là
+  tài khoản đã xoá đăng nhập lại được, hoặc `DinhDanh :one` gặp hai dòng và vỡ. Lợi duy nhất — dấu ở một cột — không
+  đáng đổi lấy một luật mỗi câu SQL phải nhớ.
+- **Thêm cột `new_email` riêng cho lần đổi Gmail.** Trùng nghĩa với `pending_email`; hai đường chờ cho một việc.
+- **Con trỏ `default_delivery_address_id` trên `customer_account`.** Giữ *nhiều nhất một* bằng hình, nhưng phải khoá
+  ngoại ghép để không trỏ địa chỉ của khách khác, phải dọn con trỏ khi bỏ địa chỉ, và thêm một cột ghi được trên bảng
+  tài khoản; chỉ mục có điều kiện ngắn hơn và cùng sức.
+- **Trần 5 chỉ ở backend.** Hai lần thêm song song lọt; repo đã chọn database cho trần yêu thích.
+- **Thay hợp đồng một lần trong lát BE.** FE trên `main` gọi `PUT …/delivery-profile` gãy cho tới khi lát FE vào.
+- **Xoá cứng hoặc xoá trắng dữ liệu cá nhân của tài khoản đã xoá.** Trái lời *"vẫn lưu trong database"* và QD-50.
+
+**Consequences:** `I-035` đổi một vế và thêm vế; một bất biến mới; `docs/product/2-db/` thêm một file ý định lược đồ
+cho lát DB; hợp đồng tăng `MINOR` hai lần (thêm, rồi bỏ đệm); `02-vai-va-quyen.md` thêm tám dòng cửa. Rủi ro còn lại:
+một phiên khách bị lộ cookie đoán được mật khẩu qua cửa đổi số — cùng mức rủi ro của cửa đổi mật khẩu hiện có (không
+chặn sau N lần sai ở cửa khách đã đăng nhập); không mở rộng ở đây. Lùi: down migration trả `UNIQUE` thường cho `sub`, bỏ
+bảng sổ địa chỉ và ba cột mới — khoá chặn khi đã có tài khoản xoá hay địa chỉ thật (`07-thu-tu-migration.md`).
+
+**Applies to:** `T-436` và các lát tách ra · ADR-131 điểm 3, 6 · ADR-132 · ADR-133 · ADR-145 điểm 7 · ADR-155 ·
+`QD-50` · `QD-52` · `I-035` · `U-134` · `be/internal/khach/` · `be/internal/authz/` · `docs/product/3-be/openapi.yaml` ·
+`fe/src/components/khach/` · `fe/src/app/ban/_components/phieu-khach.tsx`.
+
+**Sửa đổi 2026-12-10 (T-436; chủ repo đóng `U-134`, chọn *"Báo bật lên cho chủ quán"*).** Thay điểm 9. Lời:
+`master_plan/shop-facts.md` §8.8 *lượt bảy*. Cơ chế dưới đây là thiết kế của phiên; phần *ai thấy, tới khi nào, ghi gì*
+là cách đọc chưa xác nhận ghi ở chỗ ấy.
+
+- **Đã biết cất ở bảng riêng `deleted_customer_ack`**, không ở `customer_account`: dòng đã xoá đứng yên (trigger điểm 1),
+  và bảng tên `customer_%` không được trỏ người của quán (kiểm ngược `I-035`). Cột: `customer_account_id` (duy nhất, khoá
+  ngoại), `acknowledged_by_person_id` (khoá ngoại tới người của quán), `acknowledged_at`; chỉ thêm, không UPDATE; trigger
+  từ chối dòng cho tài khoản chưa xoá. Thêm chỉ mục có điều kiện `customer_account_deleted_idx (deleted_at) WHERE
+  deleted_at IS NOT NULL` cho phép tìm *đã xoá chưa biết*.
+- **Hai cửa lớp chủ quán:** `GET /customer-account-deletions` — tài khoản đã xoá chưa có dòng *đã biết*, mới nhất trước,
+  tối đa 50, mỗi dòng tên, `deleted_phone`, `deleted_email`, `deleted_at`; `POST /customer-account-deletions/acknowledgements`
+  `{customer_account_ids}` — ghi *đã biết* cho từng id; id đã có dòng thì bỏ qua (hai thẻ trình duyệt bấm cùng lúc không
+  lỗi); id chưa xoá hay không có ⇒ `invalid_request` trường `customer_account_ids`.
+- **FE:** khung trang chủ quán đọc cửa GET khi mở trang và khi thẻ được nhìn lại; có dòng thì bật hộp thoại liệt kê,
+  nút *Đã biết* gọi cửa POST với đúng các id đang hiện. Không đẩy tin thời gian thực, không gửi ra ngoài app.
+- **Bác:** *cột `deletion_seen_at` trên `customer_account`* — phải mở lỗ trong trigger đóng băng dòng đã xoá và không ghi
+  được ai đã biết; *dùng hộp tin `station_message` (ADR-137)* — hộp tin là tin giữa người của quán, khách không phải người
+  gửi; *chỉ đếm ở localStorage* — đổi máy là hiện lại hoặc mất.
+- Lát: bảng và chỉ mục vào TKK-01, hai cửa vào TKK-02, hộp thoại vào TKK-03.

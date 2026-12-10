@@ -1635,6 +1635,8 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-01 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-389): trang Tổng quan tổng kết **Hôm nay · Tuần này · Tháng này** (so kỳ trước cùng độ dài); người làm đếm **ngày công**; máy **gợi ý lượng mua** (chủ quán quyết, số ngày muốn đủ chủ quán đặt); đề xuất cải thiện máy viết theo **luật cố định** chủ quán duyệt (mở U-127, U-128) | §8.6 · §8.4 |
 | 2026-12-03 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-394): chủ quán tick công **kèm giờ đến, không bắt buộc** (U-129); chủ quán **đánh giá từng người theo ngày · tuần · tháng, ba mức + nhận xét, chỉ chủ quán xem** (U-130); **ngày bắt đầu do chủ quán nhập, không lưu số điện thoại**; **sổ ghi chú riêng, chỉ chủ quán** | §8.7 |
 | 2026-12-10 | Chủ repo trả lời trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-435, đóng **U-107**, **U-108**, **U-126**): khách **tự đổi tên, số, Gmail** — số và Gmail kiểm trùng, đổi phải gõ mật khẩu, Gmail mới xác nhận qua thư; khách **tự xoá tài khoản**, máy giữ trong database ghi *chủ tài khoản đã xoá*, số và Gmail được đăng ký mới; mỗi tài khoản **nhớ tối đa 5 địa chỉ giao**, khách chọn một cái mặc định. Thay vế *nhớ một bộ* đang tạm dùng ở ADR-131 điểm 6 | §8.8 (lượt bảy) |
+| 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-436): xác nhận bốn cách đọc của lượt bảy (tên đổi tự do; xoá phải gõ mật khẩu và đăng xuất mọi máy; sửa ở form chỉ cho đơn ấy; xoá xong Google tạo mới được, Gmail mới qua thư); tài khoản không mật khẩu **bấm lại nút Google** thay mật khẩu; bỏ địa chỉ mặc định thì **địa chỉ cũ nhất** thành mặc định | §8.8 (lượt bảy) |
+| 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-436, đóng **U-134**): khách tự xoá tài khoản thì **trang chủ quán hiện thông báo bật lên** | §8.8 (lượt bảy) |
 | 2026-12-10 | Chủ repo trả lời trong hội thoại (DKL-01, trang theo dõi đơn khách): đơn web bị từ chối/huỷ thì **cảm ơn khách, báo POS và chủ quán, một trong hai gọi điện cho khách**; *ai tới trước ăn trước* **áp cả cho đơn web**, kèm hai chức năng mới **đơn gấp** và **khách bận chưa lấy được ngay**; đơn đặt trước ghi **lượt đầu tiên** kèm nhắc giờ, tới lấy muộn thì **chuyển thành gấp** (mở U-135, U-136, U-137) | §6.24 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-444, đóng U-135 · U-136 · U-137): đơn gấp do **quầy hoặc chủ quán** bấm, đứng đầu hàng và **được đếm** vào *lượt trước bạn*; đơn khách bận **tạm gác tới giờ hẹn**; đơn web bị từ chối/huỷ vào danh sách **Cần gọi lại** ở Vận hành, ghi người gọi và giờ gọi | §6.24 |
 
@@ -2410,10 +2412,23 @@ chưa có xác nhận lời đến từ chủ quán). Nguyên văn:
    hay người thân. Khách **chọn một địa chỉ làm mặc định**; form đặt món điền sẵn địa chỉ mặc định và cho đổi sang địa chỉ
    khác đã nhớ. Phương án đã chọn có nêu mỗi địa chỉ một **tên gợi nhớ** (*Nhà*, *Con gái*…) cùng người nhận, số, địa chỉ.
 
-*Cách đọc của phiên, chưa ai xác nhận:* tên tài khoản đổi tự do, không kiểm trùng (lời chỉ nói *email hay số điện
-thoại*); khách đổi Gmail lấy từ nút Google thì Gmail mới vẫn qua thư xác nhận; xoá tài khoản cũng kết thúc mọi phiên của
-nó và hỏi lại mật khẩu trước khi xoá; sửa địa chỉ ở form đặt chỉ cho đơn ấy, không tự ghi ngược vào sổ địa chỉ (giữ cách
-của ADR-131 điểm 6), muốn nhớ thì khách thêm ở trang tài khoản.
+*Cách đọc của phiên* — **chủ repo xác nhận cả bốn cùng ngày** (T-436, chọn trong câu hỏi có sẵn phương án do Claude
+viết, hai lượt): tên tài khoản đổi tự do, không cần mật khẩu, không kiểm trùng; khách đổi Gmail lấy từ nút Google thì
+Gmail mới vẫn qua thư xác nhận, và xoá xong thì cùng tài khoản Google ấy **tạo được tài khoản mới** (*"Tạo mới được;
+Gmail mới qua thư"*); xoá tài khoản phải **gõ mật khẩu hiện tại** và **đăng xuất mọi máy** (*"Gõ mật khẩu, đăng xuất mọi
+máy"*); sửa địa chỉ ở form đặt **chỉ cho đơn ấy**, không ghi ngược vào sổ — muốn nhớ thì khách thêm ở trang tài khoản
+(*"Chỉ cho đơn ấy"*).
+
+**Hai vế thêm cùng lượt T-436 (chủ repo chọn):** tài khoản tạo bằng nút Google không có mật khẩu thì đổi số, đổi Gmail
+hay xoá tài khoản bằng cách **bấm lại nút Google** thay cho gõ mật khẩu (*"Bấm lại nút Google"*); khách bỏ địa chỉ đang
+là mặc định mà sổ còn địa chỉ khác thì **địa chỉ thêm sớm nhất còn lại thành mặc định** (*"Địa chỉ cũ nhất thành mặc
+định"*). Thiết kế: `docs/decisions.md` **ADR-156**.
+
+**Chủ quán biết khách đã xoá tài khoản** (đóng `U-134`, cùng ngày, T-436; chủ repo viết *"thêm pop update để xoá"* rồi chọn
+*"Báo bật lên cho chủ quán"* trong câu hỏi có sẵn phương án do Claude viết): khi một khách tự xoá tài khoản, **trang chủ
+quán hiện một thông báo bật lên** cho biết khách ấy đã xoá. *Cách đọc của phiên, chưa ai xác nhận:* thông báo hiện ở mọi
+trang chủ quán cho tới khi chủ quán bấm *Đã biết*, chỉ chủ quán thấy (không người đứng quầy), ghi tên khách, số và Gmail
+cũ, giờ xoá; máy không đẩy tin ra ngoài app.
 
 **Lời này KHÔNG chạm chấm công.** *Lúc này ai đứng quầy* và *hôm nay người này làm mấy giờ* là hai
 câu khác nhau; câu thứ hai là mức 2 của §8.7 đã có lời đáp `C30` · `C31` · `C32` ngày 2026-09-25 ở §8.7; các vế còn thiếu
