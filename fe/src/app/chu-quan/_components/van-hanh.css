@@ -122,11 +122,20 @@
 /* VH-05 — Tổng thiếu theo bàn thành thẻ năm ô (bản thiết kế .need, .cells). Ô số 0 mờ; ô có nút đem ra có viền nhấn. */
 .trang-van-hanh .vh-sec-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .trang-van-hanh .vh-sec-head h2 { font-size:20px; font-weight:600; margin:0; }
-.trang-van-hanh .vh-hop { display:inline-flex; align-items:center; min-height:44px; padding:0 12px; font-size:14px; font-weight:600; color:var(--vh-accent); text-decoration:none; }
+/* VH-19: nút nhảy giữa Tổng thiếu và Cộng thử là nút viền có mũi tên như bản thiết kế (btn-ghost sm hop). */
+.trang-van-hanh .vh-hop { display:inline-flex; align-items:center; gap:4px; flex:none; min-height:44px; padding:0 12px; border:1px solid var(--vh-line); border-radius:12px; background:var(--vh-card); font-size:14px; font-weight:600; color:var(--vh-accent); text-decoration:none; }
+.trang-van-hanh .vh-hop svg { width:16px; height:16px; }
 .trang-van-hanh .vh-note { font-size:14px; color:var(--vh-muted); }
 .trang-van-hanh .vh-need { border:1px solid var(--vh-line); border-radius:12px; padding:12px; background:var(--vh-bg); display:grid; gap:8px; }
-.trang-van-hanh .vh-need.sum { border-color:var(--vh-accent); }
-.trang-van-hanh .vh-need.trial { border-style:dashed; border-color:var(--vh-accent); background:var(--vh-warning-bg); }
+/* VH-19: Tổng còn thiếu đảo màu bằng token trung tính; thẻ cộng thử viền đứt nền nhạt (bản thiết kế .need.sum / .need.trial). */
+.trang-van-hanh .vh-need.sum { background:var(--vh-text); color:var(--vh-bg); border-color:var(--vh-text); }
+.trang-van-hanh .vh-need.sum .vh-need-sub, .trang-van-hanh .vh-need.sum .vh-need-sub b, .trang-van-hanh .vh-need.sum .vh-muted { color:inherit; }
+.trang-van-hanh .vh-need.sum .vh-o { background:color-mix(in oklch, var(--vh-bg) 14%, transparent); color:inherit; }
+.trang-van-hanh .vh-need.sum .vh-o > span, .trang-van-hanh .vh-need.sum .vh-o small, .trang-van-hanh .vh-need.sum .vh-o em { color:inherit; }
+.trang-van-hanh .vh-need.sum .vh-o.nhieu { background:var(--vh-warning-bg); color:var(--vh-warning-ink); }
+.trang-van-hanh .vh-need.trial { border-style:dashed; border-color:var(--vh-muted); background:var(--vh-field); }
+.trang-van-hanh .vh-need.trial .vh-o { background:var(--vh-card); }
+.trang-van-hanh .vh-need.trial .vh-badge.info { background:var(--vh-card); }
 .trang-van-hanh .vh-need-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .trang-van-hanh .vh-need-head h3 { font-size:16px; font-weight:600; margin:0; flex:1; min-width:0; }
 .trang-van-hanh .vh-need-sub { font-size:14px; color:var(--vh-muted); margin:0; }
@@ -135,17 +144,17 @@
 .trang-van-hanh .vh-badge { display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:0 12px; border-radius:999px; font-size:14px; font-weight:600; border:1px solid var(--vh-line); }
 .trang-van-hanh .vh-badge.ok { background:var(--vh-field); }
 .trang-van-hanh .vh-badge.warn { background:var(--vh-warning-bg); border-color:var(--vh-accent); }
-.trang-van-hanh .vh-badge.info { background:var(--vh-bg); }
+.trang-van-hanh .vh-badge.info { background:var(--vh-field); border-color:transparent; color:var(--vh-text); }
 .trang-van-hanh .vh-sm { min-height:44px; }
 .trang-van-hanh .vh-cells { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
-.trang-van-hanh .vh-o { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; padding:8px 4px; border:1px solid var(--vh-line); border-radius:10px; background:var(--vh-card); text-align:center; }
+.trang-van-hanh .vh-o { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; min-width:0; min-height:52px; padding:4px; border:0; border-radius:8px; background:var(--vh-field); text-align:center; }
 .trang-van-hanh .vh-o > span { font-size:14px; color:var(--vh-muted); overflow-wrap:anywhere; }
-.trang-van-hanh .vh-o strong { font-size:24px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-o strong { font-size:20px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .vh-o small, .trang-van-hanh .vh-o em { font-size:14px; color:var(--vh-muted); font-style:normal; font-variant-numeric:tabular-nums; }
-.trang-van-hanh .vh-o em { color:var(--vh-accent); font-weight:700; }
+.trang-van-hanh .vh-o em { color:var(--vh-accent); font-weight:700; font-style:italic; }
 .trang-van-hanh .vh-o.zero { opacity:.5; }
 .trang-van-hanh .vh-o.nhieu { background:var(--vh-warning-bg); }
-.trang-van-hanh .vh-o.tap { border-color:var(--vh-accent); }
+.trang-van-hanh .vh-o.tap { outline:1px solid var(--vh-accent); outline-offset:-1px; }
 .trang-van-hanh .vh-o .o-so { min-height:44px; width:100%; font-size:20px; font-weight:700; padding:0 4px; }
 .trang-van-hanh .vh-mon-btn { justify-self:start; }
 .trang-van-hanh .vh-mon { border-top:1px solid var(--vh-line); padding-top:8px; font-size:14px; }

@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, QrCode, RotateCw, ShoppingBag, Truck } from "lucide-react";
+import { ArrowDown, ChevronDown, QrCode, RotateCw, ShoppingBag, Truck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -191,7 +191,7 @@ function BangThieuTheoBan({ serving, chon, history, demRa }: { serving: Phien[];
   const tatCa = serving.flatMap((p) => p.items), them = chon.flatMap((p) => p.items);
   const [moBan, setMoBan] = useState(true);
   return <section id="vh-thieu" aria-label="Tổng thiếu theo bàn" className={`${khung} vh-khoi`}>
-    <div className="vh-sec-head"><h2>Tổng thiếu theo bàn</h2><a className="vh-hop" href="#vh-cong-thu">Cộng thử</a></div>
+    <div className="vh-sec-head"><h2>Tổng thiếu theo bàn</h2><a className="vh-hop" href="#vh-cong-thu"><ArrowDown aria-hidden="true" />Cộng thử</a></div>
     <p className="vh-note">Mỗi ô: số lớn là còn thiếu, dòng nhỏ là khách đặt từ đầu.</p>
     <div className="vh-need sum" role="group" aria-label="Tổng còn thiếu">
       <div className="vh-need-head"><h3>Tổng còn thiếu</h3><span className="vh-muted">{chon.length ? `cộng thử ${chon.length} bàn` : `${serving.length} bàn đang phục vụ`}</span></div>
@@ -201,7 +201,7 @@ function BangThieuTheoBan({ serving, chon, history, demRa }: { serving: Phien[];
     {chon.map((p) => <div key={p.table_session_id} className="vh-need trial" role="group" aria-label={`${nhanBan(p)} · cộng thử`}>
       <div className="vh-need-head"><h3>{nhanBan(p)}</h3><span className="vh-badge info">Cộng thử</span></div>
       <p className="vh-need-sub">Khách đặt <b>{demCot(p.items, "ordered")}</b> · chưa ra món</p>
-      <CacO items={p.items} dat={false} />
+      <CacO items={p.items} />
     </div>)}
     {!serving.length && <p>Chưa bàn nào đang phục vụ.</p>}
     {serving.length > 0 && <div className="vh-sub-head"><h3 className="vh-sub-h">Bàn đang phục vụ <span className="vh-muted">· {serving.length} bàn</span></h3>

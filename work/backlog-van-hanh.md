@@ -422,6 +422,10 @@ tính (nền `--foreground`, chữ `--background`, ô nền trong suốt nhẹ),
 thẻ cộng thử viền đứt, nền `--muted`, nhãn *Cộng thử* trung tính, ô có *đặt N* như bản thiết kế.
 **Acceptance** ảnh 390 px sáng/tối; ca VH-05 và VH-13 vẫn xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. TSX: mũi tên `ArrowDown` trong nút *Cộng thử*; thẻ cộng thử gọi `CacO` có *đặt N*. CSS: `.vh-hop`
+thành nút viền (dùng chung với *Tổng thiếu* của khối Cộng thử — VH-21 thêm mũi tên lên), `.vh-need.sum` đảo màu, `.vh-o` gọn
+(nền `--vh-field`, số 20 px, cao tối thiểu 52 px), `.vh-need.trial` viền đứt `--vh-muted` nền `--vh-field`, nhãn trên nền thẻ.
+55/55 ca Vận hành xanh; ảnh 390 px sáng/tối cạnh bản thiết kế.
 
 <a id="vh-20"></a>
 ### VH-20 — Nút *Hiện / Ẩn món đã đặt* rộng hết thẻ
