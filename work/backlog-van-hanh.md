@@ -383,6 +383,10 @@ chip một dòng); 54/54 ca Vận hành xanh. Ảnh 390 px sáng/tối: không c
 phục vụ, Lịch sử; hàng so sánh dùng dạng ngắn *Thêm B07*. Chỉ là cách hiện — không đổi nhãn lưu ở database.
 **Acceptance** ca test đổi theo nhãn mới; ảnh 390 px.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. Một chỗ đặt nhãn trong `van-hanh.tsx`: `soBan` (đệm hai chữ số), `tenBanHien` (*Bàn …*, không
+thêm lần hai nếu nhãn đã có *Bàn*), `nhanBan` (phiên, bàn ghép nối *+*), `nhanBanNgan` (*B07*, nhãn chữ giữ nguyên). Đơn QR và
+Lịch sử dùng cùng hàm. Các ca test đổi theo nhãn mới; ca mới `VH-16: nhãn số…`; 55/55 ca Vận hành xanh, `tsc` và `eslint` sạch.
+Ảnh 390 px: *Bàn 07*, *Bàn 01*, *Đơn 1043 · Bàn 09*, *Thêm B07*.
 
 <a id="vh-17"></a>
 ### VH-17 — Đầu trang và bốn thẻ số theo bản thiết kế

@@ -21,7 +21,11 @@ import "./van-hanh.css";
 type Phien = BangVanHanh["sessions"][number];
 type CotHienThi = CotVanHanh | "Giò";
 const cotTongThieu = ["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò"] as const;
-const nhanBan = (p: Phien) => p.tables.map((b) => b.label).join(" + ");
+// VH-16: nhãn bàn theo bản thiết kế — "Bàn 07", bàn ghép "Bàn 05 + 06"; hàng so sánh "B07". Chỉ là cách hiện nhãn backend trả.
+const soBan = (nhan: string) => /^\d$/.test(nhan.trim()) ? nhan.trim().padStart(2, "0") : nhan.trim();
+const tenBanHien = (nhan: string) => /^bàn\b/i.test(nhan.trim()) ? nhan.trim() : `Bàn ${soBan(nhan)}`;
+const nhanBan = (p: Phien) => tenBanHien(p.tables.map((b) => soBan(b.label)).join(" + "));
+const nhanBanNgan = (p: Phien) => p.tables.map((b) => /^\d+$/.test(b.label.trim()) ? `B${soBan(b.label)}` : b.label.trim()).join(" + ");
 const gio = (s: string) => new Date(s).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false });
 const gioPhut = (s: string) => gio(s).slice(0, 5);
 // sale_date là ngày bán backend trả (YYYY-MM-DD); chỉ đảo thứ tự chữ, không qua Date để khỏi lệch múi giờ.
@@ -222,8 +226,8 @@ function demGon(items: ThuVanHanh[]) {
   }
   return [...dem].map(([nhan, n]) => `${n} ${nhan}`).join(" · ");
 }
-const tenKenh = (don: HangChoChuQuan["orders"][number], tenBan: (id: number | null) => string) =>
-  don.channel_code === "qr_table" ? `Bàn ${tenBan(don.dining_table_id)}` : don.channel_code === "delivery" ? "Giao tận nơi" : "Khách đến lấy";
+const tenKenh = (don: HangChoChuQuan["orders"][number], tenBan: (id: number | null) => string | undefined) =>
+  don.channel_code === "qr_table" ? tenBanHien(tenBan(don.dining_table_id) ?? (don.dining_table_id == null ? "" : `#${don.dining_table_id}`)) : don.channel_code === "delivery" ? "Giao tận nơi" : "Khách đến lấy";
 function BieuTuongKenh({ kenh }: { kenh: string }) {
   const Icon = kenh === "qr_table" ? QrCode : kenh === "delivery" ? Truck : ShoppingBag;
   return <Icon aria-hidden="true" className="vh-kenh" />;
@@ -250,7 +254,7 @@ function SoSanhCongThu({ serving, chon }: { serving: Phien[]; chon: Phien[] }) {
     <div role="table" aria-label="So sánh tổng thiếu khi cộng thử">
       <div className="ss-row ss-h" role="row"><span className="ss-l" role="columnheader" />{cotTongThieu.map((c) => <span key={c} role="columnheader">{c}</span>)}<span className="ss-t" role="columnheader">Cộng</span></div>
       {hang("Trước khi cộng", truoc, "")}
-      {chon.map((p) => <Fragment key={p.table_session_id}>{hang(`Thêm ${nhanBan(p)}`, (c) => cong(thuCot(p.items, c), "missing"), "ss-add", "+")}</Fragment>)}
+      {chon.map((p) => <Fragment key={p.table_session_id}>{hang(`Thêm ${nhanBanNgan(p)}`, (c) => cong(thuCot(p.items, c), "missing"), "ss-add", "+")}</Fragment>)}
       {hang("Sau khi cộng", sau, "ss-after")}
     </div>
     <p className="ss-note">Tổng thiếu từ <b>{tong(truoc)}</b> lên <b>{tong(sau)}</b> (+{tong(them)}) nếu nhận {chon.length} bàn này. <a href="#vh-thieu">Xem ở Tổng thiếu</a></p>
@@ -265,7 +269,7 @@ function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien
   const [tuChoi, setTuChoi] = useState<number | null>(null);
   const [bao, setBao] = useState("");
   const [moKhoi, setMoKhoi] = useState(true), [moCho, setMoCho] = useState(true);
-  const tenBan = (id: number | null) => bang?.sessions.flatMap((p) => p.tables).find((b) => b.dining_table_id === id)?.label ?? (id == null ? "" : `#${id}`);
+  const tenBan = (id: number | null) => bang?.sessions.flatMap((p) => p.tables).find((b) => b.dining_table_id === id)?.label;
   async function gui(loai: "duyet" | "tu-choi", id: number) {
     if (chot.current) return;
     chot.current = true; setDangGhi(true); setBao("");
@@ -379,7 +383,6 @@ const trangThaiBan = {
   no_order: ["Đã mở, chưa gọi", "open", "◌"], empty: ["Còn trống", "vacant", "○"],
 } as const;
 // Nhãn bàn chỉ gồm chữ số thì đệm hai chữ số như bản thiết kế; nhãn khác giữ nguyên.
-const soBan = (nhan: string) => /^\d$/.test(nhan.trim()) ? nhan.trim().padStart(2, "0") : nhan;
 function SoDoBan({ data }: { data: BangVanHanh }) {
   const ban = [...data.sessions.flatMap((p) => p.tables.map((b) => ({ ...b, nhom: p.service_group }))), ...data.empty_tables.map((b) => ({ ...b, nhom: "empty" as const }))].sort((a, b) => a.dining_table_id - b.dining_table_id);
   return <section id="vh-so-do" aria-label="Sơ đồ bàn" className={`${khung} vh-khoi`}>
@@ -396,18 +399,19 @@ function LichSuDemRa({ history }: { history: BangVanHanh["serve_history"] }) {
   const lan = lanCuaBan(history);
   const soLan = new Set(history.map((h) => `${h.dining_table_id}@${Date.parse(h.served_at)}`)).size;
   const theoBan = [...new Set(history.map((h) => h.table_label))];
+  const banLs = (nhan: string) => tenBanHien(nhan);
   return <section id="vh-lich-su" aria-label="Lịch sử phục vụ" className={`${khung} vh-khoi`}>
     <div className="vh-sec-head"><h2>Lịch sử phục vụ</h2></div>
     {!history.length ? <p className="vh-muted">Chưa có lần đem ra nào hôm nay.</p> : <>
       <MucGap tom={<h3>Lịch sử đem ra</h3>} dem={`${soLan} lần`}>
         <ul className="vh-rows" aria-label="Lịch sử đem ra">{history.map((h, i) => <li key={i}>
           <time dateTime={h.served_at}>{gio(h.served_at)}</time>
-          <div>{h.table_label} · {h.component_name}<small>{h.person_name} · lần {lan(h)} của bàn</small></div>
+          <div>{banLs(h.table_label)} · {h.component_name}<small>{h.person_name} · lần {lan(h)} của bàn</small></div>
           <span className="r"><b>{h.quantity}</b> cái</span>
         </li>)}</ul>
       </MucGap>
       <MucGap tom={<h3>Lịch sử theo bàn</h3>} dem={`${theoBan.length} bàn`}>
-        <ul className="vh-rows" aria-label="Lịch sử theo bàn">{theoBan.map((ban) => <li key={ban} className="khoi"><b>{ban}</b>
+        <ul className="vh-rows" aria-label="Lịch sử theo bàn">{theoBan.map((ban) => <li key={ban} className="khoi"><b>{banLs(ban)}</b>
           {history.filter((h) => h.table_label === ban).map((h, i) => <small key={i}>Lần {lan(h)} · {gio(h.served_at)} · {h.component_name} · {h.quantity} cái · {h.person_name}</small>)}
         </li>)}</ul>
       </MucGap>
