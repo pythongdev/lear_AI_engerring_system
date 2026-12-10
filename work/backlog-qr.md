@@ -400,6 +400,16 @@ giao diện 720–764). Khi trang có thanh giỏ thì đẩy hai nút nổi lê
 khác. Thanh giỏ theo thiết kế: nền tối toàn bề ngang, *N món · M bát canh* và tổng bên trái, *Xem lại* bên phải.
 **Acceptance** số đo Playwright 390 px: không phần tử cố định nào chồng thanh giỏ, sáng và tối; ảnh kèm.
 **Nhận việc**
+Claude làm 2026-12-10, chưa có người duyệt độc lập. Phạm vi nới sang hai component dùng chung `fe/src/components/shared/o-chat-khach.tsx`
+và `chuyen-giao-dien.tsx`: chúng vốn đã tự nâng khi trang có `ThanhTabKhach` (`body:has(…)`), nay thêm biến thể
+`body:has(ThanhTabKhach):has(ThanhGio)` (đặc hiệu cao hơn nên thắng) nâng nút chat và nút giao diện lên `8.75rem`, bảng chat lên
+`13.25rem` — chỉ trang có `ThanhGio` (trang QR) bị ảnh hưởng. Thanh giỏ có món theo bản thiết kế: nền `var(--text)` chữ
+`var(--bg)` (tối ở sáng, sáng ở tối), biểu tượng giỏ, dòng *N món* nhỏ ở trên, tổng 18 px ở dưới, *Xem lại ›*; giỏ trống nền thẻ
+viền đứt. **Bằng chứng:** `../lean_wt/_claude_logs/QR/do-noi.js` đo 390 px sáng/tối ở đầu trang và cuộn 1500 px: thanh giỏ
+718–780, danh sách phần tử cố định chồng lên nó **rỗng** ở cả bốn lần (trước sửa: nút chat 708–764, nút giao diện 720–764 chồng);
+ảnh `qr15-sang.png` · `qr15-toi.png` · `qr15-gio.png` (thanh có món, sáng `rgb(17, 24, 39)` chữ trắng, tối `rgb(249, 250, 251)`
+chữ đen); `fe/src/app/ban/qr-thanh-gio-noi.test.ts` hai ca (lớp nâng ở hai component; CSS và biểu tượng `aria-hidden` của thanh
+giỏ) + 92/92 test `src/app/ban`, tsc sạch, `check-fe-rules` PASS. **Xong.**
 
 <a id="qr-16"></a>
 ### QR-16 — Ô tìm và hàng danh mục theo thiết kế

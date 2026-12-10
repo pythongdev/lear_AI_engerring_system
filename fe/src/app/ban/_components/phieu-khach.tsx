@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Calculator, ChevronDown, QrCode, Trash2 } from "lucide-react";
+import { Calculator, ChevronDown, ChevronRight, QrCode, ShoppingCart, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { dongGui, giaDong, useGiaCombo } from "@/components/shared/bo-soan-mon";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
@@ -193,9 +193,10 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
         <span>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : web ? "Đặt đơn" : "Đặt món"}</span>
         <span aria-hidden="true">{duMon && tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : ""}</span>
       </button> : <div data-component="ThanhGio" className={`thanh-gio${lines.length ? "" : " thanh-gio--trong"}`}>
+        <ShoppingCart className="thanh-gio__ic" size={22} aria-hidden="true" />
         <p className="thanh-gio__tom"><b>{lines.length ? `${soMon} món${soCanh ? ` · ${soCanh} bát canh` : ""}` : "Giỏ đang trống"}</b>
           <small>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : tong.isError ? "Chưa tính được tổng" : ""}</small></p>
-        <button type="submit" className="thanh-gio__nut" disabled={dangGui || (!choGuiLai && !lines.length)}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}</button>
+        <button type="submit" className="thanh-gio__nut" disabled={dangGui || (!choGuiLai && !lines.length)}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}<ChevronRight size={18} aria-hidden="true" /></button>
       </div>}
     </form>
     <Dialog open={nhacCanh} onOpenChange={setNhacCanh}>

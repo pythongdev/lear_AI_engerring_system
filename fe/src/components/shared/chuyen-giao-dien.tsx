@@ -27,7 +27,7 @@ export function ChuyenGiaoDien({ noi = false }: { noi?: boolean }) {
       variant="outline"
       size={noi ? "icon" : "icon-sm"}
       data-giao-dien={noi ? "noi" : "dau"}
-      className={noi ? "fixed bottom-4 left-4 z-40 size-11 shadow-sm [body:has([data-giao-dien=dau])_&]:hidden [body:has([data-component=ThanhTabKhach])_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "size-11"}
+      className={noi ? "fixed bottom-4 left-4 z-40 size-11 shadow-sm [body:has([data-giao-dien=dau])_&]:hidden [body:has([data-component=ThanhTabKhach])_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))] [body:has([data-component=ThanhTabKhach]):has([data-component=ThanhGio])_&]:bottom-[calc(8.75rem+env(safe-area-inset-bottom))]" : "size-11"}
       aria-label={toi ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
       onClick={doiGiaoDien}
     >

@@ -1,0 +1,25 @@
+// QR-15 (work/backlog-qr.md): nút chat và nút đổi giao diện (cố định) không đè thanh giỏ dính của trang QR; thanh giỏ có món
+// theo bản thiết kế (nền đảo màu chữ, biểu tượng giỏ). jsdom không áp CSS nên kiểm lớp ở mã nguồn; số đo chồng thật ở
+// ../lean_wt/_claude_logs/QR/do-noi.js (Playwright 390 px).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, it } from "vitest";
+
+const doc = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
+const KHI_CO_GIO = "[body:has([data-component=ThanhTabKhach]):has([data-component=ThanhGio])_&]";
+
+it("QR-15: nút chat, bảng chat và nút đổi giao diện lên trên thanh giỏ khi trang có ThanhGio", () => {
+  const chat = doc("src/components/shared/o-chat-khach.tsx");
+  expect(chat).toContain(`${KHI_CO_GIO}:bottom-[calc(8.75rem+env(safe-area-inset-bottom))]`);
+  expect(chat).toContain(`${KHI_CO_GIO}:bottom-[calc(13.25rem+env(safe-area-inset-bottom))]`);
+  expect(doc("src/components/shared/chuyen-giao-dien.tsx")).toContain(`${KHI_CO_GIO}:bottom-[calc(8.75rem+env(safe-area-inset-bottom))]`);
+});
+
+it("QR-15: thanh giỏ có món nền var(--text) chữ var(--bg); giỏ trống nền thẻ viền đứt; biểu tượng ẩn với trình đọc màn hình", () => {
+  const css = doc("src/app/ban/_components/thuc-don-khach.css");
+  expect(css).toMatch(/\.khach-menu \.thanh-gio \{[^}]*background: var\(--text\); color: var\(--bg\);/);
+  expect(css).toMatch(/\.khach-menu \.thanh-gio--trong \{[^}]*border-style: dashed;[^}]*background: var\(--card\);/);
+  const ma = doc("src/app/ban/_components/phieu-khach.tsx");
+  expect(ma).toContain('<ShoppingCart className="thanh-gio__ic" size={22} aria-hidden="true" />');
+  expect(ma).toContain('"Xem lại"}<ChevronRight size={18} aria-hidden="true" /></button>');
+});
