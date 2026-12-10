@@ -110,6 +110,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-439 **Tiêu đề và nút đầu trang Combo dính mép trái ở 390 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-433/T-434 (chưa áp lớp chung `khung-trang.ts` (§6 hàng *Bề rộng điện thoại*)); ADR-152; Codex làm, Claude duyệt · [chi tiết](#t-439); **xong 2026-12-10**
 - [x] T-438 **Nút *Xếp … vào mục* và *Dùng lại* ở Khoản chi chỉ cao 36 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-433/T-434 (`khoan-chi.css` dòng 69); ADR-152; Codex làm, Claude duyệt · [chi tiết](#t-438); **xong 2026-12-10**
 - [x] T-437 **Nút *Mở trò chuyện* của chat chủ quán và nhân viên chỉ cao 32 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-433/T-434 (`fe/src/components/shared/o-chat.tsx` dùng chung); ADR-152; Codex làm, Claude duyệt · [chi tiết](#t-437); **xong 2026-12-10**
 - [x] QR-09 **Trang QR chưa có dải Yêu thích của bạn** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-09)
@@ -762,6 +763,23 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-439"></a>
+### T-439 — Trang Combo theo lớp bề rộng điện thoại chung
+
+Ảnh 2026-12-10 ở 390 px (`../lean_wt/_claude_logs/T-434/anh/combo-sang-390.png`): tiêu đề *Combo*, huy hiệu số và hai nút *Đọc lại
+danh sách* · *＋ Lập combo* dính mép trái. `docs/product/4-fe/01-khung-fe.md` §6 hàng *Bề rộng điện thoại*: dưới `sm` vỏ trang không lề,
+thẻ sát mép, chữ ngoài thẻ giữ lề nhỏ, dùng lớp chung `voTrang` · `theSatMep` · `leChu` ở `fe/src/app/chu-quan/_components/khung-trang.ts`.
+Acceptance: 1. `/chu-quan/combo` dùng các lớp ấy cho vỏ, khối danh sách (thẻ sát mép) và đầu trang (chữ có lề); bỏ luật CSS riêng
+trùng việc (ví dụ lề âm của `.cb-table-scroll` nếu thừa). Từ `sm` trở lên trông như cũ. 2. Thêm `Combo` vào câu *Đã áp* của hàng §6.
+3. Test Combo xanh, không sửa câu kiểm; `check-fe-rules`, `fe-check` xanh. 4. Claude chụp lại ở 390 sáng/tối và 1280: chữ ngoài thẻ
+không dính mép, `scrollWidth` 390.
+Scope: `fe/src/app/chu-quan/_components/combo.tsx`, `fe/src/app/chu-quan/_components/combo.css`, `docs/product/4-fe/01-khung-fe.md`,
+`work/backlog.md`.
+
+
+**Bàn giao.** Claude làm 2026-12-10 (Codex hết hạn mức): vỏ `voTrang`, đầu trang và các dòng trạng thái `leChu`; khối danh sách sát mép dưới `sm` bằng luật CSS trong `combo.css` (ghi lý do: luật `.cb-panel` của trang thắng lớp Tailwind `theSatMep`); §6 thêm Combo vào *Đã áp*. Ảnh 390 sáng/tối và 1280 ở `../lean_wt/_claude_logs/T-439/anh/`. Đo toàn trang lộ thêm nút đổi sáng/tối và *Đăng xuất* 28 px ở thanh đầu khung chủ quán — chưa có task.
+
 
 <a id="t-438"></a>
 ### T-438 — Nút trong nhóm nguyên liệu ở Khoản chi cao 44 px

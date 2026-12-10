@@ -15,6 +15,7 @@ import { useTopping, type NhomTopping } from "./du-lieu-topping";
 import { FormMenu, OMenu, chuMenu, soMenu } from "./form-menu";
 import { FormAnhCombo } from "./form-anh-combo";
 import { AnhSanPham } from "./anh-san-pham";
+import { leChu, voTrang } from "./khung-trang";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { DongDanhSachDiDong, useDuoiSm } from "@/components/shared/dong-danh-sach-di-dong";
 
@@ -159,18 +160,18 @@ export function TrangCombo() {
     gia: <span className="cb-price">{tienMenu(item.price_vnd)}</span>,
     nut: <div className="cb-actions"><Button variant="outline" aria-label={`Chi tiết ${item.name}`} onClick={() => { setChon(item.menu_combo_id); dong(); }}>Chi tiết</Button>{item.hidden_at === null && <Button variant="outline" aria-label={`Sửa ${item.name}`} disabled={!mon} onClick={() => { setChon(item.menu_combo_id); setSua("cap-nhat"); }}>Sửa</Button>}</div>,
   });
-  return <div className="combo-shell">
-    <header className="cb-header"><h1>Combo {data && <span className="cb-badge">{combos.length} combo</span>}</h1>
+  return <div className={`combo-shell ${voTrang}`}>
+    <header className={`cb-header ${leChu}`}><h1>Combo {data && <span className="cb-badge">{combos.length} combo</span>}</h1>
       <div className="cb-actions"><Button variant="outline" disabled={query.isFetching || sanPham.isFetching} onClick={() => { void query.refetch(); void sanPham.refetch(); void topping.refetch(); }}>Đọc lại danh sách</Button><Button disabled={!mon} onClick={() => { setChon(null); setSua("lap"); }}>＋ Lập combo</Button></div>
     </header>
-    {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách combo…"}</p>}
+    {query.isPending && <p role="status" className={leChu}>{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách combo…"}</p>}
     {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách combo.
       {data ? ` Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử lại."}
       {thongBao && " Đã ghi, chưa cập nhật được dữ liệu."}
     </AlertDescription></Alert>}
-    {thongBao && <p className="cb-feedback" role="status">{thongBao}</p>}
+    {thongBao && <p className={`cb-feedback ${leChu}`} role="status">{thongBao}</p>}
     {data && <>
-      {query.isFetching && <p role="status">Đang đọc lại danh sách combo…</p>}
+      {query.isFetching && <p role="status" className={leChu}>Đang đọc lại danh sách combo…</p>}
       <section className="cb-panel" aria-label="Danh sách combo">
         <div className="cb-toolbar"><div className="cb-tabs" aria-label="Lọc combo">{[["all", "Tất cả"], ["visible", "Hiển thị"], ["hidden", "Đã ẩn"]].map(([id, ten]) => <button key={id} aria-pressed={loc === id} onClick={() => setLoc(id)}>{ten}</button>)}</div><input type="search" aria-label="Tìm tên combo" placeholder="Tìm tên combo…" value={tim} onChange={(e) => setTim(e.target.value)} /></div>
         {hien.length === 0 ? <p className="cb-empty">{combos.length === 0 ? "Chưa có combo." : "Không có combo phù hợp."}</p> :
@@ -189,7 +190,7 @@ export function TrangCombo() {
           </div>}
       </section>
     </>}
-    {sanPham.isPending && <p role="status">{sanPham.fetchStatus === "paused" ? "Đang chờ kết nối để đọc món." : "Đang đọc danh sách món…"}</p>}
+    {sanPham.isPending && <p role="status" className={leChu}>{sanPham.fetchStatus === "paused" ? "Đang chờ kết nối để đọc món." : "Đang đọc danh sách món…"}</p>}
     {sanPham.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách món.
       {sanPham.data && ` Đang hiện bản đọc trước, lúc ${new Date(sanPham.dataUpdatedAt).toLocaleTimeString("vi-VN")}.`}
     </AlertDescription></Alert>}
