@@ -168,6 +168,24 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   ngoài không? (Mở 2026-11-04, Claude, CHAT-02 lượt hai.) Lời §8.11 điểm 5 cấm gửi dữ liệu cá nhân ra ngoài; bộ lọc của ADR-139 điểm 7 ẩn được
   số điện thoại và địa chỉ thư, **không** nhận ra tên hay địa chỉ gõ tự do. Ai trả lời: chủ repo (chấp nhận chỗ hở, hay chỉ cho dùng model
   chạy trong máy quán, hay chặn câu nghi có tên). Chặn gì: cắm hãng thật vào lane `CHAT`; không chặn thi công với nhà cung cấp giả.
+**Ngày 2026-12-10, bản thử *Quản lý hôm nay* mở U-132 và U-133** khi chuyển năm lời của chủ repo về
+`master_plan/shop-facts.md` §8.12. Lời nói *có làm*, chưa nói tới mốc giờ.
+
+<a id="u-132"></a>
+- **U-132** — Tin **giờ đến** gửi cho người làm qua hộp tin của app thì **gửi lúc nào** (tối hôm trước? giờ cố định?),
+  và người chưa xác nhận thì **tới mấy giờ máy nhắc lại**? (Mở 2026-12-10, Claude, §8.12 điểm 1.) Ai trả lời: chủ quán
+  hoặc chủ repo. Chặn gì: tự động gửi và tự động nhắc lại; bản thử để chủ quán tự bấm *Gửi* và *Nhắc lại*.
+<a id="u-133"></a>
+- **U-133** — Người **trả công theo tháng** thì máy nhắc chủ quán điền số tiền **vào ngày nào** (cuối tháng, mùng 1, hay
+  ngày chủ quán đặt cho từng người)? (Mở 2026-12-10, Claude, §8.12 điểm 5.) Ai trả lời: chủ quán hoặc chủ repo. Chặn gì:
+  lời nhắc tiền công cho người trả theo tháng; người trả theo ngày được nhắc mỗi cuối buổi.
+**Ngày 2026-12-10, T-436 mở U-134** khi thiết kế lời §8.8 *lượt bảy* (`docs/decisions.md` **ADR-156** điểm 9).
+
+<a id="u-134"></a>
+- **U-134** — Khách tự xoá tài khoản thì chủ quán **xem dấu *chủ tài khoản đã xoá* ở đâu**: một danh sách tài khoản
+  khách ở trang chủ quán, một nhãn cạnh đơn cũ của tài khoản ấy, hay chỉ cần có trong database? (Mở 2026-12-10, Claude,
+  T-436; lời `master_plan/shop-facts.md` §8.8 *lượt bảy* nói *"để tôi biết"*, chưa nói màn nào.) Ai trả lời: chủ quán
+  hoặc chủ repo. Chặn gì: màn hiện tài khoản đã xoá cho chủ quán; lát DB · BE · FE của T-436 vẫn chạy, dấu cất ở database.
 **Ngày 2026-12-09, bản thử /ban/3 mở U-131 — đóng cùng ngày (QR-01)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
 Lời đã vào `master_plan/shop-facts.md` §1 dòng *Giờ nhận ship*. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-03, T-393 mở U-129 và U-130 — đóng cùng ngày (T-394)** khi chủ repo chọn trong câu hỏi có sẵn phương án.

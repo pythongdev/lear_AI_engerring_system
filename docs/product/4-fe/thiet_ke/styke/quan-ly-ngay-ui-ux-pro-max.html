@@ -27,9 +27,12 @@
   báo nghỉ trước 3 ngày, không từ chối, không trả lương ngày nghỉ (§8.11 điểm 7); giao việc có hạn
   ngày + giờ bắt buộc, chủ quán và POS giao (§8.7); gợi ý mua = TB 7 ngày × số ngày muốn đủ − còn,
   máy chỉ gợi ý (§8.6 lượt T-389); hiệu suất máy chỉ đếm, không chấm điểm, không xếp hạng (§8.6).
-  Chưa có lời — chỉ là đề xuất của bản thử, xem khối "Chỗ cần chủ quán quyết" cuối trang:
-  gửi thông báo giờ đến và người làm bấm xác nhận; dự báo thời tiết (phụ thuộc ngoài mới);
-  giờ đông tính từ đơn 4 tuần; mẫu nhắc nhở; đơn giá và cách tính tiền công (C26 · C33 còn mở).
+  Lượt 2 cùng ngày — chủ repo trả lời năm chỗ để ngỏ, ghi ở master_plan/shop-facts.md §8.12:
+  gửi giờ đến qua hộp tin + người làm xác nhận (có làm; mốc giờ còn mở U-132); thời tiết do chủ quán
+  tự tick cho ngày mai, hiện ở việc giao ngày mai — KHÔNG dùng dịch vụ ngoài; giờ đông máy tự tính
+  từ đơn thật; câu nhắc do chủ quán soạn + sổ ghi nhanh (ghi âm nếu làm được) + nhắc lại cuối buổi;
+  tiền công máy chỉ nhắc, chủ quán tự điền số, mỗi người trả theo ngày hoặc theo tháng (ngày nhắc
+  của người trả tháng còn mở U-133). Các ô thời tiết để tick là đề xuất, không phải lời.
 -->
 <style>
 :root{
@@ -296,6 +299,46 @@ body.ro .ro-note{display:block}
 .ask li{border-left:3px solid var(--primary);background:var(--card);border-radius:0 var(--r) var(--r) 0;padding:var(--s2) var(--s3);margin-bottom:var(--s2);font-size:14px}
 .ask li b{display:block}
 
+/* Thời tiết tự ghi */
+.wx-pick{border:0;margin:0;padding:0}
+.wx-pick legend{font-weight:700;font-size:15px;margin-bottom:var(--s2)}
+.wx-opts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wx-opts label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;border:1px solid var(--border);border-radius:12px;background:var(--bg);font-size:13px;font-weight:600;cursor:pointer;transition:border-color var(--t-fast),background var(--t-fast)}
+.wx-opts input{position:absolute;opacity:0;pointer-events:none}
+.wx-opts label:has(input:checked){border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--card));color:var(--primary)}
+.wx-opts label:has(input:focus-visible){outline:3px solid var(--ring);outline-offset:2px}
+.wx-today{display:flex;gap:var(--s3);align-items:center;background:color-mix(in srgb,var(--primary) 8%,var(--card));border:1px solid color-mix(in srgb,var(--primary) 25%,var(--border));border-radius:var(--r);padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
+.wx-today b{display:block;font-size:15px}
+.wx-today small{font-size:13px;color:var(--muted-fg)}
+.wx-ic{color:var(--primary);display:grid}
+.chip.del{border-style:dashed}
+.chip.del::after{content:" ×";color:var(--danger);font-weight:700}
+.chip-add{display:flex;gap:var(--s2);align-items:flex-end;margin-bottom:var(--s3)}
+.chip-add[hidden]{display:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Ghi nhanh */
+.note-in{display:flex;gap:var(--s2);align-items:flex-start}
+.note-in textarea{flex:1;min-height:56px;border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px;resize:vertical}
+.mic{width:56px;height:56px;border-radius:50%;border:0;background:var(--muted);color:var(--primary);display:grid;place-items:center;cursor:pointer;flex:none;transition:background var(--t-fast)}
+.mic[aria-pressed=true]{background:var(--danger);color:#fff;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--danger) 20%,transparent)}}
+.rec{margin:var(--s2) 0 0;font-size:13px;color:var(--danger);font-weight:600;min-height:20px}
+.notes{list-style:none;margin:0 0 var(--s2);padding:0}
+.notes li{display:flex;gap:var(--s3);align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3) var(--s4);margin-bottom:var(--s2)}
+.notes input{width:22px;height:22px;margin-top:2px;accent-color:var(--ok);flex:none}
+.notes .tx{flex:1;min-width:0;font-size:15px}
+.notes .tx small{display:block;font-size:13px;color:var(--muted-fg)}
+.notes li:has(input:checked) .tx>span{text-decoration:line-through;color:var(--muted-fg)}
+.audio{display:flex;width:max-content;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--primary);background:var(--muted);border-radius:999px;padding:4px 10px}
+.audio svg{width:14px;height:14px}
+.ask li.ok{border-left-color:var(--ok)}
+
+/* Tiền công tự điền */
+.pay .amt{display:flex;align-items:center;gap:4px}
+.pay .amt input{width:112px;min-height:44px;border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px;text-align:right}
+.pay .amt span{font-size:13px;color:var(--muted-fg)}
+
 /* Tabbar · ngăn đáy · toast */
 .tabbar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);z-index:6}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;text-decoration:none;color:var(--muted-fg);min-height:44px}
@@ -375,7 +418,7 @@ body.ro .ro-note{display:block}
       <a class="kpi lead" href="#s-nguoi"><span>Đã xác nhận giờ đến</span><strong class="num" id="k-xn">2/4</strong><small id="k-xn-s">1 chưa xem · 1 báo nghỉ mai</small></a>
       <a class="kpi" href="#s-nl"><span>Nguyên liệu cần để ý</span><strong class="num">2</strong><small>đủ dưới 1 ngày</small></a>
       <a class="kpi" href="#s-viec"><span>Việc giao hôm nay</span><strong class="num" id="k-viec">0/5</strong><small>xong / tổng</small></a>
-      <a class="kpi" href="#s-tt"><span>Thời tiết sáng nay</span><strong class="num">18°</strong><small>mưa nhẹ từ 07:00</small></a>
+      <a class="kpi" href="#s-viec"><span>Thời tiết hôm nay</span><strong>Mưa</strong><small>chủ quán ghi tối qua</small></a>
     </div>
 
     <nav class="jump" aria-label="Đi tới khối" id="jump">
@@ -384,6 +427,7 @@ body.ro .ro-note{display:block}
       <a href="#s-nguoi">Người làm</a>
       <a href="#s-nl">Nguyên liệu</a>
       <a href="#s-viec">Việc giao</a>
+      <a href="#s-ghi">Ghi nhanh</a>
       <a href="#s-hq">Hiệu quả</a>
       <a href="#s-cuoi">Cuối buổi</a>
     </nav>
@@ -401,7 +445,7 @@ body.ro .ro-note{display:block}
       <!-- 2. Nhịp ngày: giờ đông, giờ vắng, khung nhận ship, việc lúc vắng -->
       <section id="s-nhip" aria-labelledby="h-nhip" data-component="NhipNgay" data-k="nhip">
         <div class="cn">NhipNgay</div>
-        <div class="sec-head"><h2 id="h-nhip">Nhịp ngày</h2><small>đơn TB 4 thứ Năm gần nhất</small></div>
+        <div class="sec-head"><h2 id="h-nhip">Nhịp ngày</h2><small>máy tính từ đơn đã bán</small></div>
         <div class="rhythm">
           <div class="bars" role="img" id="bars" aria-label="Số đơn trung bình theo nửa giờ"></div>
           <div class="lane hours" id="hours" aria-hidden="true"></div>
@@ -413,7 +457,8 @@ body.ro .ro-note{display:block}
             <span><i style="background:var(--muted)"></i>Việc lúc vắng</span>
           </div>
           <p class="rh-say"><b>Đông nhất 07:00–08:30</b> (trung bình 26–34 đơn mỗi nửa giờ): giữ đủ bốn trạm, chưa cho ai đi giao.
-            <b>Vắng từ 09:30</b>: lúc cho một người đi giao và làm việc dọn dẹp. Trời mưa sáng nay — các thứ Năm mưa trước đây đơn giao nhiều hơn khoảng ⅓.</p>
+            <b>Vắng từ 09:30</b>: lúc cho một người đi giao và làm việc dọn dẹp. </p>
+          <p class="note" style="margin:var(--s2) 0 0">Máy tự tính từ đơn đã bán thật, chủ quán không phải đặt. Số trên cột là đơn trung bình mỗi nửa giờ.</p>
         </div>
       </section>
 
@@ -422,7 +467,7 @@ body.ro .ro-note{display:block}
         <div class="cn">NguoiLamHomNay → TheNguoi ×4 + BoTriTram</div>
         <div class="sec-head"><h2 id="h-nguoi">Người làm hôm nay</h2>
           <button class="btn-ghost sm" type="button" data-open="sh-gui"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Gửi giờ đến</button></div>
-        <p class="note" style="margin-top:-6px">Ba bước của mỗi người: đã gửi giờ → người ấy xác nhận → chủ quán tick có đi làm.</p>
+        <p class="note" style="margin-top:-6px">Ba bước của mỗi người: chủ quán gửi giờ qua hộp tin → người ấy bấm xác nhận → chủ quán tick có đi làm. Xác nhận không thay ô có đi làm.</p>
         <ul class="ppl" id="ppl"></ul>
 
         <h3 style="font-size:15px;margin:var(--s3) 0 var(--s2)">Bố trí trạm</h3>
@@ -439,14 +484,18 @@ body.ro .ro-note{display:block}
         </details>
       </section>
 
-      <!-- 4. Thời tiết -->
-      <section id="s-tt" aria-labelledby="h-tt" data-component="ThoiTiet" data-k="tt">
-        <div class="cn">ThoiTiet · nguồn ngoài, mất nguồn thì ẩn thẻ</div>
-        <div class="sec-head"><h2 id="h-tt">Thời tiết sáng nay</h2><small>Phú Diễn · cập nhật 05:00</small></div>
+      <!-- 4. Thời tiết: chủ quán tự ghi cho ngày mai, không lấy dịch vụ ngoài (§8.12 điểm 2) -->
+      <section id="s-tt" aria-labelledby="h-tt" data-component="ThoiTietNgayMai" data-k="tt">
+        <div class="cn">ThoiTietNgayMai · chủ quán tick, hiện ở việc giao ngày mai</div>
+        <div class="sec-head"><h2 id="h-tt">Thời tiết ngày mai</h2><small>chủ quán tự ghi</small></div>
         <div class="card">
-          <div class="wx" id="wx"></div>
-          <p style="margin:var(--s2) 0 0;font-size:14px"><b>Mưa nhẹ 07:00–09:00.</b> Nhắc dựng bạt hiên trước 06:30, lau sàn cửa sau giờ đông; chuẩn bị thêm túi giữ nhiệt cho đơn giao.</p>
-          <p class="note" style="margin:var(--s2) 0 0">Câu nhắc theo luật cố định (mưa ⇒ bạt, lau sàn, túi giao). Không có dự báo thì thẻ này ẩn, trang vẫn dùng được.</p>
+          <fieldset class="wx-pick" aria-describedby="tt-hint">
+            <legend>Mai Thứ Sáu 12/12 trời thế nào?</legend>
+            <div class="wx-opts" id="wx-opts"></div>
+          </fieldset>
+          <div class="field" style="margin:var(--s3) 0 0"><label for="tt-note">Ghi thêm (không bắt buộc)</label><input id="tt-note" maxlength="200" placeholder="Ví dụ: mưa to buổi sáng, gió mạnh"></div>
+          <p class="note" id="tt-hint" style="margin:var(--s2) 0 0">Điều đã tick hiện ở đầu mục Việc giao của ngày mai, kèm các câu nhắc chủ quán gắn với kiểu trời ấy.</p>
+          <p role="status" class="note" id="tt-status" style="margin:var(--s2) 0 0;color:var(--ok);font-weight:600"></p>
         </div>
       </section>
 
@@ -468,15 +517,31 @@ body.ro .ro-note{display:block}
         <div class="cn">ViecGiaoHomNay + NhacNhanh</div>
         <div class="sec-head"><h2 id="h-viec">Việc giao &amp; nhắc nhở</h2>
           <button class="btn-ghost sm" type="button" data-open="sh-viec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Giao việc</button></div>
+        <div class="wx-today" data-component="ThoiTietHomNay"><span class="wx-ic" aria-hidden="true"></span>
+          <div><b>Hôm nay: Mưa</b><small>Chủ quán ghi lúc 20:15 hôm qua · “mưa nhẹ buổi sáng”</small></div></div>
         <div id="tasks"></div>
-        <h3 style="font-size:15px;margin:var(--s3) 0 var(--s2)">Nhắc nhanh cho cả quán</h3>
-        <div class="chips" id="chips">
-          <button class="chip" type="button">Ngâm thêm mộc nhĩ</button>
-          <button class="chip" type="button">Dựng bạt hiên — trời mưa</button>
-          <button class="chip" type="button">Đeo găng khi gấp bánh</button>
-          <button class="chip" type="button">Kiểm gas trước 06:00</button>
+        <div class="sec-head" style="margin-top:var(--s3)"><h3 style="font-size:15px;margin:0">Nhắc nhanh cho cả quán</h3><button class="btn-ghost sm" type="button" id="chip-edit" aria-pressed="false">Sửa danh sách</button></div>
+        <div class="chips" id="chips"></div>
+        <div class="chip-add" id="chip-add" hidden><div class="field" style="margin:0;flex:1"><label for="chip-new" class="sr-only">Câu nhắc mới</label><input id="chip-new" maxlength="80" placeholder="Soạn câu nhắc mới"></div><button class="btn-ghost" type="button" id="chip-save">Thêm</button></div>
+        <p class="note">Danh sách do chủ quán soạn; máy không tự sinh câu. Bấm một câu để gửi vào hộp tin của mọi người đang làm.</p>
+      </section>
+
+      <!-- 6b. Ghi nhanh của chủ quán (§8.12 điểm 4) -->
+      <section id="s-ghi" aria-labelledby="h-ghi" data-component="GhiNhanh" data-k="ghi">
+        <div class="cn">GhiNhanh · chữ hoặc ghi âm, nhắc lại cuối buổi</div>
+        <div class="sec-head"><h2 id="h-ghi">Ghi nhanh</h2><small>chỉ chủ quán · nhắc lại cuối buổi</small></div>
+        <div class="card">
+          <div class="note-in">
+            <label for="ghi-tx" class="sr-only">Ghi chú nhanh</label>
+            <textarea id="ghi-tx" maxlength="500" rows="2" placeholder="Nghĩ gì ghi nấy…"></textarea>
+            <button class="mic" type="button" id="mic" aria-pressed="false" aria-label="Ghi âm ghi chú">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+          </div>
+          <p class="rec" id="rec" role="status" aria-live="polite"></p>
+          <button class="btn" type="button" id="ghi-ok" style="margin-top:var(--s2)">Lưu ghi chú</button>
         </div>
-        <p class="note">Bấm một câu để gửi vào hộp tin của mọi người đang làm. Tin nhắc không ghi gì vào việc giao.</p>
+        <ul class="notes" id="notes"></ul>
+        <p class="note">Ghi âm làm khi được (lời chủ repo: “nếu dc”). Mọi ghi chú chưa xong sẽ hiện lại ở bước Cuối buổi.</p>
       </section>
 
       <!-- 7. Hiệu quả hôm nay -->
@@ -495,7 +560,8 @@ body.ro .ro-note{display:block}
         <p class="note" style="margin-top:var(--s2)">Tiền tạm ứng và tiền công lấy từ két phải chi <b>trước</b> lúc đếm két, nên đứng ở bước 3.</p>
 
         <div class="owner-only" id="pay-wrap">
-          <h3 style="font-size:15px;margin:var(--s4) 0 var(--s2)">Tiền công hôm nay</h3>
+          <h3 style="font-size:15px;margin:var(--s4) 0 var(--s2)">Tiền công — chủ quán tự điền</h3>
+          <p class="note" style="margin-top:-4px">Máy không tính tiền công; chỉ nhắc điền và giữ số chủ quán ghi.</p>
           <ul class="pay" id="pay"></ul>
           <div class="card" style="margin-top:var(--s2)">
             <h3>Xin tạm ứng</h3>
@@ -506,19 +572,18 @@ body.ro .ro-note{display:block}
         </div>
       </section>
 
-      <!-- 9. Chỗ cần chủ quán quyết (chỉ có ở bản thử) -->
+      <!-- 9. Lời đã có và chỗ còn mở (chỉ có ở bản thử) -->
       <section aria-labelledby="h-ask" data-k="ask">
-        <div class="sec-head"><h2 id="h-ask">Chỗ cần chủ quán quyết</h2><small>trước khi thành code</small></div>
+        <div class="sec-head"><h2 id="h-ask">Lời 10/12 và chỗ còn mở</h2><small>shop-facts §8.12</small></div>
         <ul class="ask">
-          <li><b>Gửi giờ đến và người làm bấm xác nhận</b>Gửi qua hộp tin của app (đã có ở chat)? Gửi lúc nào — tối hôm trước? Chưa xác nhận tới mấy giờ thì nhắc lại?</li>
-          <li><b>Thời tiết</b>Lấy dự báo từ dịch vụ ngoài là một phụ thuộc mới; mất nguồn thì ẩn thẻ.</li>
-          <li><b>Giờ đông · giờ vắng</b>Máy tính từ đơn 4 tuần cùng thứ trong tuần, hay chủ quán tự đặt?</li>
-          <li><b>Tiền công</b>Đơn giá và cách tính theo buổi / ngày / tuần vẫn chưa có — khối tiền công chỉ đếm ngày công.</li>
-          <li><b>Nhắc nhanh</b>Danh sách câu nhắc do chủ quán soạn sẵn hay máy sinh theo luật?</li>
+          <li class="ok"><b>Đã có lời</b>Gửi giờ đến qua hộp tin, người làm xác nhận · thời tiết chủ quán tự ghi cho mai · giờ đông máy tự tính · câu nhắc chủ quán soạn, có ghi nhanh và nhắc lại cuối buổi · tiền công chủ quán tự điền, trả theo ngày hoặc tháng.</li>
+          <li><b>U-132 · Giờ gửi và giờ nhắc lại</b>Tin giờ đến gửi lúc nào, chưa xác nhận tới mấy giờ thì nhắc? Tới khi có lời, chủ quán tự bấm Gửi và Nhắc lại.</li>
+          <li><b>U-133 · Người trả theo tháng</b>Nhắc chủ quán điền tiền công vào ngày nào trong tháng?</li>
+          <li><b>Đề xuất, chưa phải lời</b>Năm ô thời tiết để tick; việc ghi thời tiết đặt ở bước Cuối buổi.</li>
         </ul>
       </section>
 
-      <p class="foot">Bản thử theo mẫu Vận hành · Tổng quan (plugin ui-ux-pro-max), 10/12/2026. Số và tên minh hoạ. Dữ kiện đã có lời: master_plan/shop-facts.md §1, §3, §8.6, §8.7, §8.10, §8.11. Chưa có route trong docs/product/4-fe/01-khung-fe.md.</p>
+      <p class="foot">Bản thử theo mẫu Vận hành · Tổng quan (plugin ui-ux-pro-max), 10/12/2026. Số và tên minh hoạ. Dữ kiện đã có lời: master_plan/shop-facts.md §1, §3, §8.6, §8.7, §8.10, §8.11, §8.12. Chưa có route trong docs/product/4-fe/01-khung-fe.md.</p>
     </main>
   </div>
 
@@ -617,36 +682,50 @@ const eff = [
 ];
 let rating = {};
 const close = [
-  {nd:'Tick có đi làm cho từng người', sub:'kèm giờ đến nếu muốn', to:'#s-nguoi'},
-  {nd:'Đánh dấu việc giao đã xong', sub:'việc chưa xong chuyển sang mai hay bỏ', to:'#s-viec'},
-  {nd:'Chi tạm ứng, tiền công từ két', sub:'trước khi đếm két', to:'#pay-wrap'},
-  {nd:'Đếm két và đối soát ngày', sub:'mở màn Đối soát', to:'#'},
-  {nd:'Ghi nguyên liệu nhập hôm nay', sub:'Kho → Nhập', to:'kho-ui-ux-pro-max.html'},
-  {nd:'Đặt số tối thiểu cho mai', sub:'bánh và người', to:'tong-quan-ui-ux-pro-max.html'},
-  {nd:'Gửi giờ đến ngày mai', sub:'thiếu Chị Mai (báo nghỉ)', to:'#gui'}
+  {k:'tick', nd:'Tick có đi làm cho từng người', sub:'kèm giờ đến nếu muốn', to:'#s-nguoi'},
+  {k:'viec', nd:'Đánh dấu việc giao đã xong', sub:'việc chưa xong chuyển sang mai hay bỏ', to:'#s-viec'},
+  {k:'ghi',  nd:'Xem lại ghi nhanh hôm nay', sub:'', to:'#s-ghi'},
+  {k:'luong',nd:'Điền tiền công, chi tạm ứng từ két', sub:'trước khi đếm két', to:'#pay-wrap'},
+  {k:'ket',  nd:'Đếm két và đối soát ngày', sub:'mở màn Đối soát', to:'#'},
+  {k:'nl',   nd:'Ghi nguyên liệu nhập hôm nay', sub:'Kho → Nhập', to:'kho-ui-ux-pro-max.html'},
+  {k:'tt',   nd:'Ghi thời tiết ngày mai', sub:'hiện ở việc giao ngày mai', to:'#s-tt'},
+  {k:'min',  nd:'Đặt số tối thiểu cho mai', sub:'bánh và người', to:'tong-quan-ui-ux-pro-max.html'},
+  {k:'gui',  nd:'Gửi giờ đến ngày mai', sub:'thiếu Chị Mai (báo nghỉ)', to:'#gui'}
 ];
+// Ghi nhanh minh hoạ; nhip: 'ngay' | 'thang' — mỗi người một nhịp trả (§8.12 điểm 5)
+let notes = [
+  {id:1, tx:'Hỏi mối thịt giá tuần sau', gio:'05:12', am:null, xong:false},
+  {id:2, tx:'', gio:'08:47', am:'0:14', xong:false},
+  {id:3, tx:'Thay bóng đèn bàn 7', gio:'07:05', am:null, xong:true}
+];
+const nhip = {lan:'ngay', hung:'thang', mai:'ngay', hoa:'ngay'};
+let luong = {mai:'250000'};
+const WX = [['nang','Nắng',I.sun],['mua','Mưa',I.rain],['ret','Rét','<path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7"/>'],['nom','Nồm','<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>'],['gio','Gió to','<path d="M3 8h10a3 3 0 1 0-3-3M3 16h14a3 3 0 1 1-3 3M3 12h17"/>']];
+let wxMai = null;
+let chips = ['Ngâm thêm mộc nhĩ','Dựng bạt hiên — trời mưa','Đeo găng khi gấp bánh','Kiểm gas trước 06:00'], chipEdit = false;
 
 /* ---------- Việc cần làm bây giờ theo lúc mở trang ---------- */
 const NOW = {
   truoc:{chip:'Trước giờ mở',sub:'trước 06:00',items:[
     ['warn',I.bell,'Chị Mai chưa xem tin giờ đến','Hẹn 05:30 · gửi 20:00 hôm qua','Nhắc lại','#s-nguoi'],
     ['danger',I.box,'Mộc nhĩ và thịt chỉ đủ dưới 1 ngày','Mộc nhĩ còn 0,3 kg · thịt 3,2 kg','Xem','#s-nl'],
-    ['info',I.rain,'Mưa nhẹ 07:00–09:00','Dựng bạt hiên trước 06:30','Nhắc','#s-tt'],
+    ['info',I.rain,'Hôm nay mưa — chủ quán ghi tối qua','Dựng bạt hiên trước 06:30','Xem','#s-viec'],
     ['info',I.user,'Chưa tick có đi làm cho 3 người','Anh Hùng đã tới 04:58','Tick','#s-nguoi']]},
   dang:{chip:'Đang bán · vắng',sub:'09:35 · quán đã vắng',items:[
     ['info',I.clock,'Quán đã vắng — giao việc dọn dẹp','3 việc hạn 09:45–10:45 chưa bắt đầu','Xem','#s-viec'],
     ['info',I.send,'Có thể cho Cô Hoa đi giao 2 đơn chờ','Người đứng quầy gánh trạm canh','Mở Vận hành','van-hanh-ui-ux-pro-max.html'],
     ['warn',I.box,'Thịt đã dùng 3,1 kg — còn 0,1 kg','Báo bếp bán nốt, ghi mua thêm','Xem','#s-nl']]},
   cuoi:{chip:'Cuối buổi',sub:'11:15 · đã nghỉ bán',items:[
-    ['warn',I.check,'Còn 5 bước đóng ngày','Tick đi làm · chi tạm ứng · đếm két…','Làm','#s-cuoi'],
+    ['warn',I.cash,'Điền tiền công cho 2 người trả theo ngày','Máy không tính — chủ quán tự điền','Điền','#pay-wrap'],
+    ['warn',I.bell,'2 ghi nhanh chưa xong','1 chữ · 1 ghi âm','Xem','#s-ghi'],
+    ['info',I.rain,'Ghi thời tiết ngày mai','Hiện ở việc giao ngày mai','Ghi','#s-tt'],
     ['warn',I.cash,'Cô Hoa xin tạm ứng 200.000 đ','Duyệt trước khi đếm két','Xem','#pay-wrap'],
-    ['info',I.box,'Gợi ý mua cho mai: 4 thứ','≈ 1.830.000 đ · chủ quán quyết','Xem','#s-nl'],
-    ['info',I.user,'Mai thiếu người gấp bánh','Chị Mai báo nghỉ thứ Sáu','Xem','#s-nguoi']]}
+    ['info',I.box,'Gợi ý mua cho mai: 4 thứ','≈ 1.830.000 đ · chủ quán quyết','Xem','#s-nl']]}
 };
 const ORDER = {
-  truoc:['now','nguoi','tt','nl','viec','nhip','hq','cuoi','ask'],
-  dang: ['now','nhip','viec','nl','nguoi','tt','hq','cuoi','ask'],
-  cuoi: ['now','cuoi','hq','nl','viec','nguoi','nhip','tt','ask']
+  truoc:['now','nguoi','viec','nl','ghi','nhip','hq','cuoi','tt','ask'],
+  dang: ['now','nhip','viec','ghi','nl','nguoi','hq','cuoi','tt','ask'],
+  cuoi: ['now','cuoi','ghi','tt','hq','nl','viec','nguoi','nhip','ask']
 };
 let phase = 'truoc';
 
@@ -700,10 +779,21 @@ function renderPeople(){
   $('#stations').innerHTML = st.map(([tram,ai,ghi,sw]) => `<div class="st ${sw?'swap':''}"><span>${tram}</span><b>${ai}</b><small>${ghi}</small></div>`).join('');
 }
 
-/* ---------- Thời tiết ---------- */
-function renderWx(){
-  const w = [['06h',I.cloud,'19°','10%'],['07h',I.rain,'18°','60%'],['08h',I.rain,'18°','70%'],['09h',I.rain,'19°','40%'],['10h',I.cloud,'20°','20%'],['11h',I.sun,'21°','5%']];
-  $('#wx').innerHTML = w.map(([h,ic,t,m],i)=>`<div class="${i>=1&&i<=3?'rain':''}" aria-label="${h}: ${t}, khả năng mưa ${m}"><small>${h}</small>${svg(ic)}<strong class="num">${t}</strong><small>mưa ${m}</small></div>`).join('');
+/* ---------- Thời tiết ngày mai: chủ quán tick ---------- */
+function renderWxPick(){
+  $('#wx-opts').innerHTML = WX.map(([k,t,ic]) => `<label><input type="radio" name="wx" value="${k}" ${wxMai===k?'checked':''}>${svg(ic)}${t}</label>`).join('');
+}
+function renderChips(){
+  $('#chips').innerHTML = chips.map((c,i)=>`<button class="chip ${chipEdit?'del':''}" type="button" data-chip="${i}" aria-label="${chipEdit?'Bỏ câu: ':'Gửi nhắc: '}${c}">${c}</button>`).join('');
+  $('#chip-add').hidden = !chipEdit;
+  $('#chip-edit').setAttribute('aria-pressed', String(chipEdit)); $('#chip-edit').textContent = chipEdit ? 'Xong' : 'Sửa danh sách';
+}
+function renderNotes(){
+  const mic = svg('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/>');
+  $('#notes').innerHTML = notes.map(n => `<li><input type="checkbox" data-note="${n.id}" ${n.xong?'checked':''} aria-label="Đã làm: ${n.tx||'ghi âm lúc '+n.gio}">
+    <div class="tx"><span>${n.tx || '<i class="muted">Ghi âm</i>'}</span>${n.am?`<span class="audio">${mic}Nghe · <span class="num">${n.am}</span></span>`:''}<small>ghi lúc <span class="num">${n.gio}</span></small></div></li>`).join('');
+  const con = notes.filter(n=>!n.xong).length;
+  const c = close.find(x=>x.k==='ghi'); c.sub = con ? `${con} ghi chú chưa xong` : 'không còn ghi chú';
 }
 
 /* ---------- Nguyên liệu ---------- */
@@ -753,14 +843,20 @@ function renderEff(){
 }
 
 /* ---------- Cuối buổi + lương ---------- */
-let closeDone = new Set([4]);
+let closeDone = new Set(['nl']);
 function renderClose(){
-  if (ticked.size === people.length) closeDone.add(0); else closeDone.delete(0);
-  if (tasks.every(t=>t.xong)) closeDone.add(1); else closeDone.delete(1);
-  $('#close').innerHTML = close.map((c,i)=>`<li class="${closeDone.has(i)?'done':''}"><div class="tx"><b>${c.nd}</b><small>${c.sub}</small></div><a href="${c.to}" ${c.to==='#gui'?'data-open="sh-gui"':''}>${closeDone.has(i)?'Xem':'Làm'}</a></li>`).join('');
+  const set = (k,v) => v ? closeDone.add(k) : closeDone.delete(k);
+  set('tick', ticked.size === people.length);
+  set('viec', tasks.every(t=>t.xong));
+  set('ghi', notes.every(n=>n.xong));
+  set('tt', !!wxMai);
+  $('#close').innerHTML = close.map(c=>`<li class="${closeDone.has(c.k)?'done':''}"><div class="tx"><b>${c.nd}</b><small>${c.sub}</small></div><a href="${c.to}" ${c.to==='#gui'?'data-open="sh-gui"':''}>${closeDone.has(c.k)?'Xem':'Làm'}</a></li>`).join('');
   $('#cuoi-sub').textContent = `sau 11:00 · ${closeDone.size}/${close.length} xong`;
-  $('#pay').innerHTML = people.map(p => `<li><div class="tx"><b>${p.ten}</b><small>tuần này <span class="num">${p.id==='mai'?3:4}</span> ngày công · ${ticked.has(p.id)?'hôm nay đã tick':'hôm nay chưa tick'}</small></div>
-      <span class="badge info">Chưa có đơn giá</span></li>`).join('');
+  $('#pay').innerHTML = people.map(p => nhip[p.id]==='ngay'
+    ? `<li><div class="tx"><b>${p.ten}</b><small>trả theo ngày · ${ticked.has(p.id)?'hôm nay đã tick':'hôm nay chưa tick'}</small></div>
+        <span class="amt"><input inputmode="numeric" data-luong="${p.id}" value="${luong[p.id]||''}" placeholder="Số tiền" aria-label="Tiền công hôm nay của ${p.ten}, đồng"><span>đ</span></span></li>`
+    : `<li><div class="tx"><b>${p.ten}</b><small>trả theo tháng · tháng này <span class="num">9</span> ngày công</small></div>
+        <span class="badge info">Chưa đặt ngày nhắc</span></li>`).join('');
 }
 
 /* ---------- Ngăn gửi giờ đến ---------- */
@@ -782,10 +878,18 @@ document.addEventListener('click', e => {
   const n = e.target.closest('[data-nhac]'); if (n){ const p = people.find(x=>x.id===n.dataset.nhac); n.disabled = true; toast(`Đã nhắc lại ${p.ten} lúc 05:21.`); return; }
   const tb = e.target.closest('.seg button'); if (tb){ setTab(tb.dataset.tab); return; }
   const r = e.target.closest('[data-rate]'); if (r){ const [id,v] = r.dataset.rate.split('|'); rating[id] = rating[id]===v ? undefined : v; renderEff(); return; }
-  const c = e.target.closest('.chip'); if (c){ toast(`Đã gửi “${c.textContent}” cho 4 người đang làm.`); return; }
+  const c = e.target.closest('[data-chip]'); if (c){ const i=+c.dataset.chip; if (chipEdit){ chips.splice(i,1); renderChips(); toast('Đã bỏ câu nhắc.'); } else toast(`Đã gửi “${chips[i]}” vào hộp tin của 4 người đang làm.`); return; }
+  if (e.target.id==='chip-edit'){ chipEdit=!chipEdit; renderChips(); if (chipEdit) $('#chip-new').focus(); return; }
+  if (e.target.id==='chip-save'){ const v=$('#chip-new').value.trim(); if(!v){ $('#chip-new').focus(); return; } chips.push(v); $('#chip-new').value=''; renderChips(); return; }
+  const mic = e.target.closest('#mic'); if (mic){ const on = mic.getAttribute('aria-pressed')!=='true'; mic.setAttribute('aria-pressed', String(on)); mic.setAttribute('aria-label', on?'Dừng ghi âm':'Ghi âm ghi chú');
+    clearInterval(window._rt); if (on){ let t=0; $('#rec').textContent='Đang ghi âm 0:00 — bấm lần nữa để dừng'; window._rt=setInterval(()=>{t++; $('#rec').textContent=`Đang ghi âm 0:${String(t).padStart(2,'0')} — bấm lần nữa để dừng`;},1000); window._rs=Date.now(); }
+    else { const sec=Math.max(1,Math.round((Date.now()-window._rs)/1000)); window._am=`0:${String(sec).padStart(2,'0')}`; $('#rec').textContent=`Đã ghi âm ${window._am} — bấm Lưu ghi chú`; } return; }
+  if (e.target.id==='ghi-ok'){ const tx=$('#ghi-tx').value.trim(); if(!tx && !window._am){ $('#ghi-tx').focus(); toast('Ghi chữ hoặc ghi âm trước khi lưu.'); return; }
+    notes.unshift({id:Date.now(), tx, gio: phase==='cuoi'?'11:16':phase==='dang'?'09:36':'05:21', am: window._am||null, xong:false}); window._am=null; $('#ghi-tx').value=''; $('#rec').textContent='';
+    renderNotes(); renderClose(); toast('Đã lưu — sẽ nhắc lại cuối buổi.'); return; }
   if (e.target.id==='bn-ok'){ e.target.disabled = true; e.target.textContent = 'Đã biết ✓'; return; }
-  if (e.target.id==='adv-ok'){ e.target.disabled = true; $('#adv-later').disabled = true; e.target.textContent = 'Đã duyệt · ghi rời két'; closeDone.add(2); renderClose(); toast('Đã duyệt tạm ứng 200.000 đ cho Cô Hoa.'); return; }
-  if (e.target.id==='g-ok'){ const b=e.target; b.disabled=true; b.textContent='Đang gửi…'; setTimeout(()=>{ b.disabled=false; b.textContent='Gửi cho 3 người'; closeSheets(); closeDone.add(6); renderClose(); toast('Đã gửi giờ đến ngày mai cho 3 người.'); },700); return; }
+  if (e.target.id==='adv-ok'){ e.target.disabled = true; $('#adv-later').disabled = true; e.target.textContent = 'Đã duyệt · ghi rời két'; closeDone.add('luong'); renderClose(); toast('Đã duyệt tạm ứng 200.000 đ cho Cô Hoa.'); return; }
+  if (e.target.id==='g-ok'){ const b=e.target; b.disabled=true; b.textContent='Đang gửi…'; setTimeout(()=>{ b.disabled=false; b.textContent='Gửi cho 3 người'; closeSheets(); closeDone.add('gui'); renderClose(); toast('Đã gửi giờ đến ngày mai cho 3 người.'); },700); return; }
   if (e.target.id==='v-ok'){
     const nd=$('#v-nd'), gio=$('#v-gio'); let bad=false;
     $('#fv-nd').classList.toggle('bad', !nd.value.trim()); nd.setAttribute('aria-invalid', String(!nd.value.trim())); bad ||= !nd.value.trim();
@@ -799,20 +903,24 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.tick){ t.checked ? ticked.add(t.dataset.tick) : ticked.delete(t.dataset.tick); renderPeople(); renderClose(); toast(t.checked?'Đã tick có đi làm.':'Huỷ tick cần ghi chú — mở trang Nhân viên.'); }
   if (t.dataset.task){ const k = tasks.find(x=>x.id==t.dataset.task); k.xong = t.checked; renderTasks(); renderClose(); }
+  if (t.dataset.note){ notes.find(n=>n.id==t.dataset.note).xong = t.checked; renderNotes(); renderClose(); }
+  if (t.name==='wx'){ wxMai = t.value; const w = WX.find(x=>x[0]===t.value); $('#tt-status').textContent = `Đã ghi: mai ${w[1].toLowerCase()} — sẽ hiện ở Việc giao ngày mai.`; renderClose(); }
+  if (t.dataset.luong){ luong[t.dataset.luong] = t.value; }
   if (t.name==='phase'){ phase = t.value; renderNow(); renderRhythm(); $('#scroll').scrollTop = 0; }
 });
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeSheets(); });
 
 $('#show-names').onchange = e => document.body.classList.toggle('show-names', e.target.checked);
 $('#dark').onchange = e => { document.documentElement.classList.toggle('dark', e.target.checked); document.body.classList.toggle('dark', e.target.checked); };
-$('#st-off').onchange = e => { $('#al-off').hidden = !e.target.checked; $$('[data-open],[data-nhac],[data-tick],.chip,#adv-ok').forEach(b=>b.disabled=e.target.checked); };
+$('#st-off').onchange = e => { $('#al-off').hidden = !e.target.checked; $$('[data-open],[data-nhac],[data-tick],.chip,#adv-ok,#ghi-ok,#chip-edit').forEach(b=>b.disabled=e.target.checked); };
 $('#st-ro').onchange = e => document.body.classList.toggle('ro', e.target.checked);
 
 // Thanh nhảy khối: đánh dấu khối đang xem
 const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting){ $$('#jump a').forEach(a=>a.setAttribute('aria-current', String(a.getAttribute('href')==='#'+x.target.id))); } }), {root:$('#scroll'), rootMargin:'-140px 0px -60% 0px'});
 $$('main section[id]').forEach(s => io.observe(s));
 
-renderPeople(); renderWx(); renderTasks(); renderEff(); renderClose(); renderSend(); renderNow(); renderRhythm();
+$('.wx-ic').innerHTML = svg(I.rain);
+renderPeople(); renderWxPick(); renderChips(); renderNotes(); renderTasks(); renderEff(); renderClose(); renderSend(); renderNow(); renderRhythm();
 </script>
 </body>
 </html>

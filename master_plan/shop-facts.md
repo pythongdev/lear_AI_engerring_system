@@ -2591,3 +2591,32 @@ entry `T-283`.
      sau ngày nghỉ.
    - Máy **chặn tick ngay khi nhân viên báo**; nút *đã biết* của chủ quán chỉ ghi lại là chủ đã thấy, không đổi gì khác.
    - **Không ghi hộ:** chỉ nhân viên báo nghỉ cho chính mình; báo miệng thì chủ quán không tick ngày ấy.
+
+### 8.12 Quản lý một ngày — lời 2026-12-10 (bản thử *Quản lý hôm nay*)
+
+**Chủ repo trả lời trong hội thoại 2026-12-10**, về năm chỗ bản thử
+`docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html` để ngỏ; lời của chủ repo, chưa có xác nhận lời đến từ
+chủ quán. Nguyên văn đặt trong ngoặc kép; phần sau dấu ⇒ là cách viết lại của phiên.
+
+1. **Gửi giờ đến và người làm bấm xác nhận — có làm.** Nguyên văn: *"gửi qua hộp tin của app, gửi lúc nào, chưa xác
+   nhận tới mấy giờ thì nhắc lại. có làm."* ⇒ chủ quán gửi giờ đến cho từng người qua **hộp tin của app** (§8.11), người
+   làm bấm **xác nhận** trong tin, ai chưa xác nhận thì được nhắc lại. Lời **không** nói gửi lúc nào và chưa xác nhận tới
+   mấy giờ thì nhắc — **U-132**. Xác nhận giờ đến **không** thay ô *có đi làm*: chủ quán vẫn tự tick (§8.7).
+2. **Thời tiết — chủ quán tự ghi, không lấy từ dịch vụ ngoài.** Nguyên văn: *"hãy làm task để chủ quan kiểm tra và xác
+   nhận. chủ quản sẽ tụ tick vào ô thời tiết ngày mai thế nào và hiện trong mục giao việc ngày mai."* ⇒ máy tạo cho chủ
+   quán một **việc kiểm tra thời tiết ngày mai**; chủ quán tự tick thời tiết mai thế nào; điều đã tick **hiện trong mục
+   giao việc của ngày mai**. Không thêm phụ thuộc ngoài nào. *Suy ra, chưa xác nhận* (**F-004**): các ô để tick (nắng,
+   mưa, rét…) và việc ấy nằm ở bước cuối buổi là đề xuất của bản thử, không phải lời.
+3. **Giờ đông · giờ vắng — máy tự tính.** Nguyên văn: *"tự tính dựa vào tình hình thực tế."* ⇒ máy tính giờ đông, giờ
+   vắng từ đơn đã bán thật; chủ quán không tự đặt. *Suy ra, chưa xác nhận:* lấy bao nhiêu tuần và có tách theo thứ trong
+   tuần hay không là thiết kế, không phải lời.
+4. **Câu nhắc nhanh — chủ quán soạn sẵn; thêm sổ ghi nhanh và nhắc lại cuối buổi.** Nguyên văn: *"chủ quán soạn sẵn hãy
+   tạo mục note để chủ quán có thể ghi nhanh nếu dc thì có phần ghi âm và cuối buổi có mục nhắc lại để chủ quán nhớ
+   làm."* ⇒ (a) danh sách câu nhắc do **chủ quán soạn**, máy không sinh câu; (b) một **mục ghi nhanh** của chủ quán, có
+   **ghi âm nếu làm được** (lời để ngỏ: *"nếu dc"*); (c) **cuối buổi** máy **nhắc lại** các ghi chú ấy để chủ quán nhớ làm.
+5. **Tiền công — máy nhắc, chủ quán tự điền số.** Nguyên văn: *"tiền công chỉ cần nhắc chủ quán điền số chủ quán tự điền
+   vào cuối buổi có người trả công theo ngày có người trả công theo tháng."* ⇒ máy **không** tự tính tiền công; cuối buổi
+   máy **nhắc chủ quán điền số tiền**, chủ quán tự điền. **Mỗi người một nhịp trả: theo ngày hoặc theo tháng.** Lời này
+   hẹp câu đơn giá còn mở của `C26` · `C33` (§8.7): không cần đơn giá trên máy. *Suy ra, chưa xác nhận:* *"theo tháng"*
+   ở đây thay chữ *"theo tuần"* của `C26` · `C33`, và mức 3 *tính lương trên máy* (§8.7) nay đọc là *giữ số tiền chủ
+   quán điền trên máy*. Người trả theo tháng thì nhắc điền vào ngày nào — **U-133**.
