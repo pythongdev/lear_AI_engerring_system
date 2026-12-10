@@ -110,6 +110,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-437 **Nút *Mở trò chuyện* của chat chủ quán và nhân viên chỉ cao 32 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-433/T-434 (`fe/src/components/shared/o-chat.tsx` dùng chung); ADR-152; Codex làm, Claude duyệt · [chi tiết](#t-437); **xong 2026-12-10**
 - [x] QR-09 **Trang QR chưa có dải Yêu thích của bạn** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-09)
 - [x] T-435 **Ba câu về tài khoản khách (U-107, U-108, U-126) chưa có lời, bản thử trang tài khoản còn theo lời cũ** — L1 (ghi lời chốt vào owner, không đổi code), chủ repo trả lời 2026-12-10 · [chi tiết](#t-435); **xong 2026-12-10**
 - [x] QR-08 **Xem lại chưa có mục gập quy ra tổng số bánh, giò, trứng** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-08)
@@ -760,6 +761,19 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-437"></a>
+### T-437 — Nút mở chat cao 44 px
+
+Số đo 2026-12-10 ở 390 px (`../lean_wt/_claude_logs/T-434/so-do.json`): nút *Mở trò chuyện* nổi góc dưới phải cao 32 px, có ở mọi
+trang chủ quán. Nút là `Button` cỡ mặc định trong `fe/src/components/shared/o-chat.tsx`. Vùng chạm 44 px: ADR-152.
+Acceptance: 1. Nút mở (và nút đóng/gửi trong bảng chat nếu < 44 px) cao ≥ 44 px bằng lớp ở chỗ dùng (`min-h-11`…), không sửa
+primitive (ADR-100); giữ chữ, `aria-*`, vị trí. 2. Test hiện có của `o-chat` xanh, thêm một ca kiểm lớp. `check-fe-rules`, `fe-check`
+xanh. 3. Claude đo lại ở 390 sáng/tối.
+Scope: `fe/src/components/shared/o-chat.tsx`, `fe/src/components/shared/o-chat.test.tsx`, `work/backlog.md`.
+
+**Bàn giao.** Claude làm 2026-12-10 (Codex hết hạn mức tới 13/12): `min-h-11` cho nút mở, nút *Đóng* và ba thẻ của `OChat`; thêm ca `T-437` ở `o-chat.test.tsx`. Đo lại 390 sáng/tối (`../lean_wt/_claude_logs/T-439/so-do.json`): nút chat không còn < 44 px.
+
 
 <a id="t-435"></a>
 ### T-435 — Ghi lời chốt về tài khoản khách và sửa bản thử trang tài khoản

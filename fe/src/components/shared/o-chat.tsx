@@ -41,7 +41,7 @@ function VoOChat({ khung, personId, nguoiBam }: { khung: Khung; personId: number
       <Button
         ref={nutMo}
         type="button"
-        className="fixed right-4 bottom-4 z-40"
+        className="fixed right-4 bottom-4 z-40 min-h-11"
         aria-expanded={mo}
         aria-controls={mo ? `${id}-bang` : undefined}
         onClick={() => { setDaMo(true); setMo(true); }}
@@ -66,14 +66,14 @@ function VoOChat({ khung, personId, nguoiBam }: { khung: Khung; personId: number
         >
           <div className="flex items-center justify-between gap-3">
             <h2 id={`${id}-tieu-de`} className="font-semibold">Trò chuyện</h2>
-            <Button type="button" variant="ghost" onClick={dong} aria-label="Đóng trò chuyện">
+            <Button type="button" variant="ghost" className="min-h-11" onClick={dong} aria-label="Đóng trò chuyện">
               Đóng
             </Button>
           </div>
           <div role="tablist" aria-label="Mục trò chuyện" className="flex flex-wrap gap-2">
-            <Button type="button" role="tab" id={`${id}-the-tin`} aria-selected={muc === "tin"} aria-controls={`${id}-tin`} onClick={() => setMuc("tin")}>Tin nhắn</Button>
-            <Button type="button" role="tab" id={`${id}-the-nghi`} aria-selected={muc === "nghi"} aria-controls={`${id}-nghi`} onClick={() => { setDaMoBaoNghi(true); setMuc("nghi"); }}>Báo nghỉ</Button>
-            <Button type="button" role="tab" id={`${id}-the-hoi`} aria-selected={muc === "hoi"} aria-controls={`${id}-hoi`} onClick={() => { setDaMoHoi(true); setMuc("hoi"); }}>Hỏi quán</Button>
+            <Button type="button" role="tab" className="min-h-11" id={`${id}-the-tin`} aria-selected={muc === "tin"} aria-controls={`${id}-tin`} onClick={() => setMuc("tin")}>Tin nhắn</Button>
+            <Button type="button" role="tab" className="min-h-11" id={`${id}-the-nghi`} aria-selected={muc === "nghi"} aria-controls={`${id}-nghi`} onClick={() => { setDaMoBaoNghi(true); setMuc("nghi"); }}>Báo nghỉ</Button>
+            <Button type="button" role="tab" className="min-h-11" id={`${id}-the-hoi`} aria-selected={muc === "hoi"} aria-controls={`${id}-hoi`} onClick={() => { setDaMoHoi(true); setMuc("hoi"); }}>Hỏi quán</Button>
           </div>
           <div role="tabpanel" id={`${id}-tin`} aria-labelledby={`${id}-the-tin`} hidden={muc !== "tin"}>
             <HopTin khung={khung} personId={personId} mo={mo} />

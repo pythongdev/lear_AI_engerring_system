@@ -90,6 +90,15 @@ describe("CHAT-04 — vỏ ô chat", () => {
     expect(document.activeElement).toBe(nut);
   });
 
+  it("T-437 nút mở, nút đóng và ba thẻ của chat có vùng chạm 44 px", async () => {
+    dung();
+    const nut = await moChat();
+    const bang = screen.getByRole("dialog", { name: "Trò chuyện" });
+    for (const n of [nut, within(bang).getByRole("button", { name: nhanDong }), ...within(bang).getAllByRole("tab")]) {
+      expect(n.classList.contains("min-h-11")).toBe(true);
+    }
+  });
+
   it("A1 bảng mở vẫn bấm và gõ ngoài bảng; Esc bên ngoài không đóng chat", async () => {
     const bam = vi.fn();
     dung(<><OChat khung="/tram" /><button onClick={bam}>Nút ngoài</button><input aria-label="Ô ngoài" /></>);
