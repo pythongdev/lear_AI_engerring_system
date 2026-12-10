@@ -28,7 +28,8 @@
     - Nhãn các bước lấy từ status của CustomerOrder (bảng trangThai trong fe/src/components/khach/don.tsx).
   2026-12-10, chủ repo yêu cầu: khối "Món bạn đã đặt" theo đúng khuôn "Xem lại" của ban-qr-ui-ux-pro-max.html
   (mục gập cam Xem tổng số bánh, giò, trứng · dòng rv-line · Tổng có vạch đậm); thay nút tăng/giảm bằng ô Số lượng
-  chỉ xem vì đơn đã gửi. Số bánh/trứng/giò trong mục gập là số backend trả (đề xuất), FE không tự quy.
+  chỉ xem vì đơn đã gửi. Số bánh/trứng/giò trong mục gập đếm từ components của lines (PriceLine) như QR-08
+  (demGio) — đếm số cái, không tính tiền; sửa 2026-12-10 ở T-440, lane DKL: work/backlog-don-khach-luot.md.
   Tiền chỉ là số backend trả (line_total_vnd, total_vnd); bản thử không cộng.
   Không thêm: Huỷ đơn, Đặt lại, bản đồ shipper, giờ dự kiến.
 -->
@@ -380,8 +381,8 @@ function veLuot(d){
 }
 function veMon(d){
   /* Dòng món: cùng hình rv-line của Xem lại bên QR; số lượng chỉ để xem (đơn đã gửi, không sửa).
-     Canh gộp một dòng như QR. Mục gập "Xem tổng số bánh, giò, trứng": số do backend trả (đề xuất),
-     FE không tự quy từ PriceLine. */
+     Canh gộp một dòng như QR. Mục gập "Xem tổng số bánh, giò, trứng": đếm từ components của PriceLine
+     bằng demGio như QR-08 (số minh hoạ ở d.banh). */
   const mon = d.lines.filter(l=>l.item_name!=='Canh bánh cuốn');
   const canh = d.lines.filter(l=>l.item_name==='Canh bánh cuốn');
   const b = d.banh;

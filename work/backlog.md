@@ -92,6 +92,15 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 
+- [ ] DKL-01 **Bản thiết kế trang theo dõi đơn khách cần lời ba chỗ: câu khi đơn bị từ chối, số lượt trước bạn cho đơn web, đơn cho ngày khác** — L1, Claude hỏi chủ repo, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-01)
+- [ ] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
+- [ ] DKL-03 **Đặt đơn web xong vẫn ở `/dat-mon`, chưa chuyển sang trang theo dõi `/khach/don`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-03)
+- [ ] DKL-04 **`/khach/don` chưa có đầu trang *Đơn của bạn*, chưa tự đọc lại 15 giây, chưa chọn đơn đang theo dõi** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-04)
+- [ ] DKL-05 **`/khach/don` chưa có thẻ *Còn N lượt trước bạn* và bốn bước của đơn** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-05)
+- [ ] DKL-06 ***Món bạn đã đặt* chưa theo khuôn *Xem lại* của trang QR (mục gập số bánh, dòng món, Tổng)** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-06)
+- [ ] DKL-07 **`/khach/don` chưa có Thông tin đơn, mục *Đơn đang chờ* và *Đơn trước*** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-07)
+- [ ] DKL-08 **Trạng thái và sáng/tối của `/khach/don` chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-08)
+- [ ] DKL-09 **Trang theo dõi đơn sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-09)
 - [ ] T-436 **Tài khoản khách chưa làm theo lời 2026-12-10: đổi tên · số · Gmail, tự xoá tài khoản, nhớ tối đa 5 địa chỉ** — L3 (lược đồ, hợp đồng công khai, dữ liệu cá nhân), mở 2026-12-10 ở T-435; Claude thiết kế và tách lane trước khi giao · [chi tiết](#t-436)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
@@ -108,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-440 **Bản thiết kế trang theo dõi đơn khách `/khach/don` (ui-ux-pro-max) chưa có lộ trình chuyển thành code** — L1 (mở lane `DKL`, chỉ tài liệu), chủ repo yêu cầu 2026-12-10; Claude viết sổ `work/backlog-don-khach-luot.md` · [chi tiết](#t-440); **xong 2026-12-10**: 9 bước DKL-01…DKL-09
 - [x] T-441 **Nút đổi sáng/tối và *Đăng xuất* ở thanh đầu khung chủ quán chỉ cao 28 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-439 (`fe/src/components/tai-khoan/khung-theo-vai.tsx`); ADR-152; Claude làm (Codex hết hạn mức) · [chi tiết](#t-441); **xong 2026-12-10**
 - [x] QR-11 **Trang QR chưa có thẻ Bàn đã gọi và ngăn Theo lượt · Tổng món** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-11)
 - [x] QR-10 **Trang QR chưa có ngăn Giới thiệu quán (giờ, wifi, gọi ship, Zalo)** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-10)
@@ -765,6 +775,18 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-440"></a>
+### T-440 — Mở lane DKL: chuyển bản thiết kế trang theo dõi đơn khách thành code
+
+**Lời chủ repo 2026-12-10:** *"hãy backlog để chuyển thành code tên backlog là backlog-don-khach-luot. hãy
+docs/product/4-fe/thiet_ke/styke/don-khach-luot-ui-ux-pro-max.html vào backlog và đảm bảo code giống hoàn toàn với design"*;
+cùng ngày, hai lượt trước: `/khach/don` là trang **theo dõi đơn** — đặt xong ở trang menu thì chuyển sang, xem món, tiền,
+bao giờ tới lượt mình; *Món bạn đã đặt* theo khuôn *Xem lại* của trang QR. **Acceptance:** sổ `work/backlog-don-khach-luot.md`
+có bảng đối chiếu từng khối với API · FE, 9 bước kèm mức, người làm, phụ thuộc và Acceptance, liên kết tới bản thiết kế;
+chín dòng Ready ở đây; dòng §2 của `CLAUDE.md` trỏ tới sổ; chú thích đầu bản thiết kế sửa *số bánh do backend trả* thành
+*đếm từ `components` như QR-08* (`PriceLine` đã có `components`); gate tài liệu xanh. Ba chỗ cần lời (câu khi bị từ chối,
+số lượt cho đơn web vì §6.24 chỉ nói khách đã ngồi bàn, đơn cho ngày khác) để DKL-01 hỏi, không tự quyết.
 
 <a id="t-441"></a>
 ### T-441 — Nút ở thanh đầu khung theo vai cao 44 px
