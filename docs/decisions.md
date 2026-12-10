@@ -8228,6 +8228,13 @@ I-018 ghi sửa đổi cùng ngày.
 **Sửa đổi 2026-10-28 (T-267; chủ repo chọn *"đồng ý đổi"*).** Phương án bị loại *nút Đăng nhập với Google* được lấy
 lại **cho khách** — thiết kế ở **ADR-132**. Người làm và chủ quán vẫn theo điểm 2, không có nút Google.
 
+**Sửa đổi 2026-12-10 (T-435; chủ repo trả lời `U-107`, `U-108`, `U-126`).** Lời ở `master_plan/shop-facts.md` §8.8
+*lượt bảy* **thay mặc định hẹp của điểm 6** (nhớ một bộ → tối đa 5 địa chỉ, khách chọn một cái mặc định) và mở hai việc
+điểm này chưa có: khách tự đổi tên · số · Gmail (kiểm trùng, gõ mật khẩu, Gmail mới xác nhận qua thư) và khách tự xoá
+tài khoản (giữ dòng, ghi đã xoá, số và Gmail được đăng ký mới — chạm luật *mỗi số, mỗi Gmail đứng một lần* của điểm 3).
+Code hiện tại vẫn theo điểm 6 cũ cho tới khi thi công; thiết kế lược đồ và hợp đồng cho ba việc ấy là việc của **T-436**,
+chưa chọn ở đây.
+
 ## ADR-132 — Khách đăng ký và đăng nhập bằng nút Google
 
 **Status:** **Đã chốt** 2026-10-29 — Claude Code thiết kế (task `T-267`, mức **L2**), chủ repo duyệt trong hội

@@ -14,7 +14,7 @@
      (docs/decisions.md ADR-007 · work/findings.md F-008). Chuyển mấy dòng dưới
      đây xuống dưới tiêu đề ấy là đẻ ra đúng bấy nhiêu câu hỏi ma. -->
 
-- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394).
+- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435).
 - [Cách viết một câu ở đây](#cach-viet) — hợp đồng hình dạng giữa mục này và `scripts/brief.sh`;
   đọc nó trước khi thêm, sửa hay đóng một câu
 - [Đã có lời giải](#da-co-loi-giai) — câu đã đóng, xếp theo lượt trả lời của chủ quán, kèm nguyên
@@ -139,7 +139,7 @@ phạm vi của nó ở `master_plan/shop-facts.md` **§8.8**.
   (`SITE_DESCRIPTION`). Ai trả lời: chủ repo (1), chủ quán (2). Chặn gì: chưa có canonical và `sitemap.xml` cho tới khi
   đặt `BANHCUON_SITE_URL`; câu mô tả vẫn là bản nháp. Không chặn bán hàng.
 
-**Ngày 2026-10-27, T-262 mở bốn câu** khi chuyển lời *đăng nhập bằng số điện thoại hoặc Gmail, khách cũng có tài khoản*
+**Ngày 2026-10-27, T-262 mở bốn câu** (U-107, U-108 đóng 2026-12-10, T-435) khi chuyển lời *đăng nhập bằng số điện thoại hoặc Gmail, khách cũng có tài khoản*
 (`master_plan/shop-facts.md` §8.8 lượt ba) về thiết kế **ADR-131**. Lời nói khách được gì, chưa nói tới mép của nó.
 
 <a id="u-105"></a>
@@ -151,14 +151,6 @@ phạm vi của nó ở `master_plan/shop-facts.md` **§8.8**.
 - **U-106** — *"Xem lại đơn đã đặt"* gồm những đơn nào: chỉ đơn **web** (giao tận nơi, đến lấy) đặt lúc đã đăng nhập,
   hay cả **lượt gọi tại bàn qua QR**; và xem lùi bao lâu? Ai trả lời: chủ quán. Chặn gì: lịch sử tạm chỉ gồm đơn web đặt
   lúc đã đăng nhập, không giới hạn thời gian; lượt gọi QR không gắn vào tài khoản.
-<a id="u-107"></a>
-- **U-107** — *"Nhớ tên, số điện thoại, địa chỉ giao"*: nhớ **một** bộ hay **nhiều** địa chỉ; máy tự lưu theo đơn gần
-  nhất hay khách tự sửa ở trang tài khoản? Ai trả lời: chủ quán. Chặn gì: tạm nhớ **một** bộ do khách tự sửa ở trang
-  tài khoản; form đặt điền sẵn, khách sửa cho riêng đơn ấy không ghi ngược vào bộ đã nhớ.
-<a id="u-108"></a>
-- **U-108** — Khách muốn **xoá tài khoản** hay xoá số điện thoại, địa chỉ đã nhớ thì sao? Repo không xoá cứng (`QD-50`),
-  còn đây là dữ liệu cá nhân của người ngoài quán. Ai trả lời: chủ quán (luật), chủ repo (cách làm). Chặn gì: chưa có
-  cửa xoá tài khoản khách; khách xoá được địa chỉ đã nhớ bằng cách để trống.
 
 **Ngày 2026-11-01, T-283 mở sáu câu** khi chủ repo đề xuất tính năng chat với app (lời nguyên văn và cách đọc ở
 `work/backlog.md` entry `T-283`, thiết kế đề xuất ở **ADR-136**). Lời nêu mong muốn, chưa nói tới mép của nó; hai
@@ -176,13 +168,6 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   ngoài không? (Mở 2026-11-04, Claude, CHAT-02 lượt hai.) Lời §8.11 điểm 5 cấm gửi dữ liệu cá nhân ra ngoài; bộ lọc của ADR-139 điểm 7 ẩn được
   số điện thoại và địa chỉ thư, **không** nhận ra tên hay địa chỉ gõ tự do. Ai trả lời: chủ repo (chấp nhận chỗ hở, hay chỉ cho dùng model
   chạy trong máy quán, hay chặn câu nghi có tên). Chặn gì: cắm hãng thật vào lane `CHAT`; không chặn thi công với nhà cung cấp giả.
-<a id="u-126"></a>
-- **U-126** — Khách có được **tự đổi tên, số điện thoại hay Gmail của tài khoản** không? (Mở 2026-11-24, Claude, T-375.) Chủ repo
-  muốn trang tài khoản khách có nút *cập nhật thông tin khi khách muốn sửa*; hợp đồng hiện chỉ có cửa sửa **bộ thông tin giao đã
-  nhớ** (`PUT /customer-accounts/current/delivery-profile`, ADR-131 điểm 6), còn tên · số · Gmail của tài khoản chỉ đọc. Số và
-  Gmail là thứ dùng để đăng nhập (ADR-131 điểm 1), nên đổi chúng kéo theo xác nhận lại, trùng với tài khoản khác và phiên đang mở.
-  Ai trả lời: chủ quán (có cho đổi không, đổi cái nào), chủ repo (cách xác nhận). Chặn gì: cửa sửa tên · số · Gmail của khách;
-  tạm thời nút *Cập nhật thông tin* chỉ sửa bộ thông tin giao, ba trường kia vẫn chỉ đọc.
 **Ngày 2026-12-09, bản thử /ban/3 mở U-131 — đóng cùng ngày (QR-01)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
 Lời đã vào `master_plan/shop-facts.md` §1 dòng *Giờ nhận ship*. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-03, T-393 mở U-129 và U-130 — đóng cùng ngày (T-394)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
@@ -221,6 +206,16 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo trả lời 2026-12-10 (T-435), bằng lời tự do rồi chọn ba vế trong câu hỏi có sẵn phương án** — lời đầy đủ ở
+`master_plan/shop-facts.md` §8.8 *Lượt bảy*. Ba câu ghi *ai trả lời: chủ quán* nhưng lời là của chủ repo; chưa có xác nhận
+lời đến từ chủ quán.
+<a id="u-126"></a>**U-126** — khách có được tự đổi tên, số, Gmail: *"được quyền đổi nhưng cần phải kiểm tra với hệ thống .
+xem email hay số điẹn thoại bị trùng hay không."*; vế chọn *"Nhập mật khẩu + xác nhận Gmail"*.
+<a id="u-108"></a>**U-108** — khách muốn xoá tài khoản: *"để hoj xoá nhưng vẫn lưu trong databáse để tôi biết cần note lại là
+chủ tài khoản đã xoá."*; vế chọn *"Được đăng ký mới"* — số và Gmail của tài khoản đã xoá được đăng ký tài khoản mới.
+<a id="u-107"></a>**U-107** — nhớ một hay nhiều địa chỉ giao: *"nhớ nhiều địa chỉ giao và họ có thể chọn đôi khi họ ship cho
+con hoặc người thân của họ hãy để cho khách cập nhật thêm điều đó"*; vế chọn *"Tối đa 5, khách chọn mặc định"*.
 
 **Chủ repo chọn 2026-12-09 (QR-01), trong câu hỏi có sẵn phương án** — lời ở `master_plan/shop-facts.md` §1 dòng *Giờ
 nhận ship*. Câu ghi *ai trả lời: chủ quán* nhưng lời là của chủ repo; chưa có xác nhận lời đến từ chủ quán.

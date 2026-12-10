@@ -1606,6 +1606,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-11-22 | Chủ repo trả lời trong hội thoại (T-363), phần lớn chọn trong câu hỏi có sẵn phương án: nguyên liệu ở Khoản chi và ở sổ nguyên liệu là **cùng một thứ**; trang Khoản chi **thay cả trang Kho lẫn trang Nguyên liệu**; ngày nhập **ghi riêng** trên khoản chi; số còn = **hiệu số máy tính**; máy **hiện ước tính còn dùng N ngày** (chỉ để xem); xoá nguyên liệu đã dùng = **ngừng dùng, giữ lịch sử**; thêm nguyên liệu kèm tiền **một lần bấm** (đóng U-120…U-125) | §8.10 · §8.4 |
 | 2026-12-01 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-389): trang Tổng quan tổng kết **Hôm nay · Tuần này · Tháng này** (so kỳ trước cùng độ dài); người làm đếm **ngày công**; máy **gợi ý lượng mua** (chủ quán quyết, số ngày muốn đủ chủ quán đặt); đề xuất cải thiện máy viết theo **luật cố định** chủ quán duyệt (mở U-127, U-128) | §8.6 · §8.4 |
 | 2026-12-03 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-394): chủ quán tick công **kèm giờ đến, không bắt buộc** (U-129); chủ quán **đánh giá từng người theo ngày · tuần · tháng, ba mức + nhận xét, chỉ chủ quán xem** (U-130); **ngày bắt đầu do chủ quán nhập, không lưu số điện thoại**; **sổ ghi chú riêng, chỉ chủ quán** | §8.7 |
+| 2026-12-10 | Chủ repo trả lời trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-435, đóng **U-107**, **U-108**, **U-126**): khách **tự đổi tên, số, Gmail** — số và Gmail kiểm trùng, đổi phải gõ mật khẩu, Gmail mới xác nhận qua thư; khách **tự xoá tài khoản**, máy giữ trong database ghi *chủ tài khoản đã xoá*, số và Gmail được đăng ký mới; mỗi tài khoản **nhớ tối đa 5 địa chỉ giao**, khách chọn một cái mặc định. Thay vế *nhớ một bộ* đang tạm dùng ở ADR-131 điểm 6 | §8.8 (lượt bảy) |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2328,7 +2329,8 @@ giữ nguyên cho người làm.
 5. Khách đã đăng nhập được: **xem lại đơn đã đặt**, và máy **nhớ tên, số điện thoại, địa chỉ giao** để khỏi gõ lại.
 
 Chỗ lời chưa phủ — người chỉ khai số điện thoại quên mật khẩu, đơn nào vào lịch sử, nhớ một hay nhiều địa chỉ, khách
-muốn xoá tài khoản — là `U-105` … `U-108` ở `docs/product/99-unknowns.md`. Thiết kế: `docs/decisions.md` **ADR-131**.
+muốn xoá tài khoản — là `U-105` … `U-108` ở `docs/product/99-unknowns.md`; `U-107` và `U-108` đã đóng ở *lượt bảy*
+bên dưới (2026-12-10). Thiết kế: `docs/decisions.md` **ADR-131**.
 
 **Lượt bốn 2026-10-28 — KHÁCH được đăng ký và đăng nhập bằng nút Google** (T-267; chủ repo chọn trong câu hỏi có sẵn
 phương án: đặt nút *"chỉ trang khách"*, *"đồng ý đổi"* quyết định cũ). **Thay vế 1 lượt ba ở chỗ *"không phải nút Đăng
@@ -2357,6 +2359,31 @@ Ba điều lời chốt nói, và không điều nào rộng hơn:
 3. **Nút Google ở `/dang-nhap` không mở trực quầy** — vế 4 lượt hai (2026-10-14, *đăng nhập ở quầy là mốc đổi người*) giữ nguyên: chỉ form mật khẩu có checkbox *tại quầy* nên tài khoản `account` muốn đứng quầy vẫn đăng nhập bằng mật khẩu. Người làm chỉ có Google thì đặt mật khẩu trước (qua đường quên mật khẩu bằng Gmail đã có, hoặc đường tự đặt khi đang có phiên khi mở lát sau).
 
 Chỗ lời chưa phủ — thao tác chủ quán ở trang nhân viên gắn Google vào `account` lấy sub bằng cách nào (chủ quán nhập sub tay, hay mời nhân viên bấm nút Google ngay tại máy chủ quán), chủ quán muốn gắn Google của chính mình để khỏi cần mật khẩu, Gmail chưa xác nhận có được chấp nhận gắn không — là một ADR phụ khi mở cửa gắn ấy; cho tới đó cửa chưa thi công, chủ quán đăng nhập bằng mật khẩu. Thiết kế toàn luồng: `docs/decisions.md` **ADR-135**.
+
+**Lượt bảy 2026-12-10 — KHÁCH tự đổi thông tin đăng nhập, tự xoá tài khoản, nhớ NHIỀU địa chỉ giao** (T-435; chủ
+repo trả lời `U-126`, `U-108`, `U-107` trong hội thoại khi xem bản thử trang tài khoản khách, rồi chọn ba vế thi công
+trong câu hỏi có sẵn phương án — phương án do Claude viết sẵn; câu ghi *ai trả lời: chủ quán* nhưng lời là của chủ repo,
+chưa có xác nhận lời đến từ chủ quán). Nguyên văn:
+
+> `U-126`: *"được quyền đổi nhưng cần phải kiểm tra với hệ thống . xem email hay số điẹn thoại bị trùng hay không."*
+> `U-108`: *"để hoj xoá nhưng vẫn lưu trong databáse để tôi biết cần note lại là chủ tài khoản đã xoá."*
+> `U-107`: *"nhớ nhiều địa chỉ giao và họ có thể chọn đôi khi họ ship cho con hoặc người thân của họ hãy để cho khách cập nhật thêm điều đó"*
+> Ba vế chọn: *"Nhập mật khẩu + xác nhận Gmail"* · *"Được đăng ký mới"* · *"Tối đa 5, khách chọn mặc định"*.
+
+1. **Khách tự đổi tên, số điện thoại và Gmail của tài khoản.** Số và Gmail mới **không được trùng** với tài khoản khách
+   khác. Đổi số hay Gmail phải **gõ mật khẩu hiện tại**. Gmail mới nhận **thư xác nhận, link 24 giờ** như lúc đăng ký
+   (lượt năm); trong lúc chờ, **Gmail cũ vẫn dùng đăng nhập**. Số điện thoại không có OTP (lượt ba) nên chỉ kiểm trùng.
+2. **Khách tự xoá tài khoản.** Máy **không xoá khỏi database**: tài khoản ở lại, **ghi rõ chủ tài khoản đã xoá** để chủ
+   quán biết. Tài khoản đã xoá **không mở lại được**; số và Gmail của nó **được dùng đăng ký một tài khoản mới, trống**.
+   Đơn cũ vẫn ở trong sổ của quán.
+3. **Mỗi tài khoản nhớ tối đa 5 địa chỉ giao**, khách **tự thêm, sửa, bỏ** ở trang tài khoản — để giao cho mình, cho con
+   hay người thân. Khách **chọn một địa chỉ làm mặc định**; form đặt món điền sẵn địa chỉ mặc định và cho đổi sang địa chỉ
+   khác đã nhớ. Phương án đã chọn có nêu mỗi địa chỉ một **tên gợi nhớ** (*Nhà*, *Con gái*…) cùng người nhận, số, địa chỉ.
+
+*Cách đọc của phiên, chưa ai xác nhận:* tên tài khoản đổi tự do, không kiểm trùng (lời chỉ nói *email hay số điện
+thoại*); khách đổi Gmail lấy từ nút Google thì Gmail mới vẫn qua thư xác nhận; xoá tài khoản cũng kết thúc mọi phiên của
+nó và hỏi lại mật khẩu trước khi xoá; sửa địa chỉ ở form đặt chỉ cho đơn ấy, không tự ghi ngược vào sổ địa chỉ (giữ cách
+của ADR-131 điểm 6), muốn nhớ thì khách thêm ở trang tài khoản.
 
 **Lời này KHÔNG chạm chấm công.** *Lúc này ai đứng quầy* và *hôm nay người này làm mấy giờ* là hai
 câu khác nhau; câu thứ hai là mức 2 của §8.7 đã có lời đáp `C30` · `C31` · `C32` ngày 2026-09-25 ở §8.7; các vế còn thiếu

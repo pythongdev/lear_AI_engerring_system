@@ -11,3 +11,8 @@
 # là điểm F-015 ghi lại). Giữ nguyên văn ở đây là cố ý: mất câu gốc thì mục
 # Lỗ hổng không còn là bằng chứng nữa. Gỡ dòng này khi bảng ấy được viết lại.
 docs/product/0-ba/ban-hang/08-scenario.md :: *"**không cần** đường `Hoàn thành → Huỷ`"*
+
+# Phiếu giao việc T-346 (2026-11-19) là bản lưu của lời giao lúc ấy, khi U-107 và
+# U-108 còn mở; hai câu đóng 2026-12-10 (T-435). Sửa phiếu là viết lại lịch sử
+# của một lượt giao đã xong. Gỡ dòng này nếu phiếu được viết lại.
+docs/product/4-fe/thiet_ke/khach_hang/favourite/prompt/t-346.md :: U-107, U-108 còn mở

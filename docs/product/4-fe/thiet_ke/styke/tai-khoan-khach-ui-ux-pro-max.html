@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tài khoản của tôi · bản thử ui-ux-pro-max · điện thoại</title>
+<!--
+  BẢN THỬ — đề xuất, số minh hoạ, không phải hợp đồng.
+  2026-12-10, chủ repo yêu cầu: dùng plugin ui-ux-pro-max thiết kế lại trang khách /khach/tai-khoan
+  thành file HTML để kiểm tra trước, cùng bộ với don-khach-ui-ux-pro-max.html (khung điện thoại,
+  thanh thiết kế, hiện tên khối, sáng/tối).
+  Lượt hai cùng ngày (T-435): theo lời chủ repo ở master_plan/shop-facts.md §8.8 lượt bảy — khách tự đổi
+  tên · số · Gmail (kiểm trùng, gõ mật khẩu, Gmail mới xác nhận qua thư, Gmail cũ dùng tới khi xác nhận),
+  tự xoá tài khoản (máy giữ, ghi đã xoá; số và Gmail được đăng ký mới), nhớ tối đa 5 địa chỉ giao có
+  một địa chỉ mặc định. Ba việc ấy CHƯA có lược đồ hay hợp đồng: thi công ở T-436 (work/backlog.md),
+  nên tên trường của sổ địa chỉ ở đây (label, is_default…) là minh hoạ, không phải tên thật.
+  Phần đã có hợp đồng: CustomerProfile, PUT delivery-profile (sẽ bị thay), PUT password,
+  POST email-verification, POST sessions/current/end ở docs/product/3-be/openapi.yaml; route và
+  lúc đọc lại do docs/product/4-fe/01-khung-fe.md nắm (dòng /khach/tai-khoan).
+  Từ plugin lấy: kiểu tối giản Swiss (nhóm cài đặt dạng danh sách), tiết lộ dần (mọi việc sửa mở ở
+  ngăn đáy), nhãn luôn hiện trên ô, lỗi ngay dưới ô, nút hiện/ẩn mật khẩu, bàn phím đúng loại,
+  xác nhận trước việc không lùi được (xoá tài khoản, đăng xuất), điều khiển ≥ 44 px, icon SVG.
+  Không lấy: bảng màu navy/vàng và font IBM Plex — giữ cam của quán (sáng #C2410C, tối #FF7A1A).
+  Chữ lỗi (trùng số, sai mật khẩu…) là ví dụ; chữ thật đi qua hàm dịch lỗi theo code.
+  Thử: số 0987 111 222 hay Gmail trung@gmail.com ⇒ báo trùng; mật khẩu "sai" ⇒ sai mật khẩu.
+-->
+<style>
+:root{
+  --accent:#C2410C;--on-accent:#fff;--accent-text:#C2410C;--accent-soft:#FFF1E8;
+  --bg:#F8FAFC;--fg:#1E293B;--card:#fff;--muted:#EEF2F7;--muted-fg:#475569;
+  --border:#E2E8F0;--danger:#B91C1C;--danger-bg:#FEF2F2;
+  --warn:#9A3412;--warn-bg:#FFF7ED;--ok:#15803D;--ok-bg:#F0FDF4;--info:#1D4ED8;--info-bg:#EFF6FF;
+  --ring:#C2410C;
+  --r:12px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;
+  --t-fast:150ms;--t:220ms;
+  --nav-h:60px;
+}
+.dark{
+  --accent:#FF7A1A;--on-accent:#0B1220;--accent-text:#FDBA74;--accent-soft:#2A1A0E;
+  --bg:#0B1220;--fg:#E2E8F0;--card:#111A2E;--muted:#1B2740;--muted-fg:#A3B1C6;
+  --border:#24324D;--danger:#F87171;--danger-bg:#2A1416;
+  --warn:#FDBA74;--warn-bg:#2A1A0E;--ok:#4ADE80;--ok-bg:#0F2418;--info:#93C5FD;--info-bg:#0F1E3A;
+  --ring:#FDBA74;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#CBD5E1;color:var(--fg);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.dark body,body.dark{background:#020617}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.design-bar{max-width:820px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px;color:#0F172A}
+.dark .design-bar{color:#CBD5E1}
+.design-bar label{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.design-bar b{font-weight:700;width:100%}
+.design-bar select{min-height:36px;font:inherit}
+
+.phone{width:390px;max-width:100%;margin:0 auto 40px;background:var(--bg);border-radius:36px;overflow:hidden;overflow:clip;box-shadow:0 24px 60px rgba(15,23,42,.25);position:relative;height:844px;display:flex;flex-direction:column;border:8px solid #0F172A}
+@media (max-width:430px){body{background:var(--bg)}.design-bar{display:none}.phone{width:100%;height:100dvh;border:0;border-radius:0;margin:0;box-shadow:none}}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s5))}
+
+.cn{display:none;font:10px/1.2 ui-monospace,Menlo,monospace;background:#0F172A;color:#fff;border-radius:4px;padding:2px 5px;margin-bottom:6px;width:max-content;max-width:100%}
+body.show-names .cn{display:block}
+
+/* Thanh đầu */
+.appbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(8px);padding:calc(env(safe-area-inset-top) + 14px) var(--s4) var(--s3);border-bottom:1px solid var(--border)}
+.appbar h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.02em}
+.appbar p{margin:2px 0 0;font-size:13px;color:var(--muted-fg)}
+
+.wrap{padding:var(--s4) var(--s4) 0}
+.muted{color:var(--muted-fg)}
+
+/* Hồ sơ */
+.hero{display:flex;align-items:center;gap:var(--s4);background:var(--card);border:1px solid var(--border);border-radius:16px;padding:var(--s4);margin-bottom:var(--s3)}
+.avatar{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text);font-size:24px;font-weight:700;letter-spacing:.02em;flex:none}
+.hero-main{min-width:0;flex:1}
+.hero-main h2{margin:0;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.hero-main p{margin:2px 0 0;font-size:14px;color:var(--muted-fg);overflow-wrap:anywhere}
+
+/* Báo */
+.alert{display:flex;gap:var(--s3);border-radius:var(--r);padding:var(--s3) var(--s4);margin-bottom:var(--s3);font-size:14px;border:1px solid}
+.alert > div{min-width:0}
+.alert b{display:block;font-size:15px;overflow-wrap:anywhere}
+.alert p{margin:2px 0 0;overflow-wrap:anywhere}
+.alert.warn{background:var(--warn-bg);color:var(--fg);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.alert.warn > svg{color:var(--warn)}
+.alert.ok{background:var(--ok-bg);color:var(--fg);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.alert.ok > svg{color:var(--ok)}
+.alert.danger{background:var(--danger-bg);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,transparent)}
+.alert .btn-ghost{margin-top:var(--s2)}
+
+/* Nhóm dòng */
+.group{margin-bottom:var(--s5)}
+.group-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 var(--s1) var(--s2)}
+.group h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg);margin:0;font-weight:700}
+.group-h small{font-size:13px;color:var(--muted-fg);font-variant-numeric:tabular-nums}
+.group > h2{margin:0 0 var(--s2) var(--s1)}
+.rows{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.rows > li + li{border-top:1px solid var(--border)}
+.row{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:56px;padding:var(--s2) var(--s4);border:0;background:transparent;text-align:left;text-decoration:none;cursor:pointer;transition:background var(--t-fast)}
+.row:hover{background:color-mix(in srgb,var(--muted) 60%,transparent)}
+.row:active{background:var(--muted)}
+.row-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--muted);color:var(--muted-fg)}
+.row-ic.hot{background:var(--accent-soft);color:var(--accent-text)}
+.row-main{flex:1;min-width:0}
+.row-main small{display:block;font-size:13px;color:var(--muted-fg)}
+.row-main span{display:block;font-size:15px;overflow-wrap:anywhere}
+.row-main span.empty-val{color:var(--muted-fg);font-style:italic}
+.row-main em{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:12px;font-weight:600;color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:2px 8px;margin-top:2px}
+.row-end{color:var(--muted-fg);display:flex;align-items:center;gap:4px;font-size:13px}
+.row-end svg{width:18px;height:18px}
+
+/* Sổ địa chỉ */
+.addr{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3) var(--s4);margin-bottom:var(--s2)}
+.addr.def{border-color:color-mix(in srgb,var(--accent) 55%,var(--border));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
+.addr-top{display:flex;align-items:center;gap:var(--s2);margin-bottom:4px}
+.addr-top b{font-size:16px;flex:1;min-width:0;overflow-wrap:anywhere}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);white-space:nowrap}
+.tag svg{width:13px;height:13px}
+.addr p{margin:0;font-size:14px;color:var(--muted-fg);overflow-wrap:anywhere}
+.addr p.who{color:var(--fg);font-size:15px}
+.addr-act{display:flex;gap:var(--s2);margin-top:var(--s2);border-top:1px dashed var(--border);padding-top:var(--s2)}
+.chip{min-height:44px;padding:0 var(--s3);border:1px solid var(--border);background:transparent;border-radius:10px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background var(--t-fast)}
+.chip:active{background:var(--muted)}
+.chip svg{width:16px;height:16px}
+.addr-empty{display:flex;gap:var(--s3);align-items:center;color:var(--muted-fg);font-size:15px;background:var(--card);border:1px dashed var(--border);border-radius:var(--r);padding:var(--s4);margin-bottom:var(--s2)}
+.add-btn{width:100%;min-height:48px;border:1.5px dashed color-mix(in srgb,var(--accent) 60%,var(--border));background:transparent;color:var(--accent-text);border-radius:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.add-btn:disabled{color:var(--muted-fg);border-color:var(--border);cursor:not-allowed}
+.group-note{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted-fg);margin:var(--s2) var(--s1) 0}
+.group-note svg{width:15px;height:15px;margin-top:2px}
+
+/* Nút */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 var(--s5);border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;cursor:pointer;transition:filter var(--t-fast)}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-ghost{min-height:48px;width:100%;border:1px solid var(--border);background:var(--card);border-radius:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 var(--s3);transition:background var(--t-fast)}
+.btn-ghost:active{background:var(--muted)}
+.btn-ghost:disabled{opacity:.6;cursor:not-allowed}
+.btn-ghost.sm{min-height:44px;width:auto;font-size:14px;background:transparent;color:inherit;border-color:currentColor}
+.btn-out{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--border))}
+.btn-danger{background:var(--danger);color:#fff}
+.dark .btn-danger{color:#1A0606}
+.link-danger{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:var(--s3);border:0;background:transparent;color:var(--danger);font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link-danger svg{width:16px;height:16px}
+.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Khung tải */
+.skel{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s4);margin-bottom:var(--s3)}
+.skel i{display:block;height:12px;border-radius:6px;background:var(--muted);margin-bottom:10px;animation:pulse 1.2s ease-in-out infinite}
+.skel.hero-sk{display:flex;gap:var(--s4);align-items:center}
+.skel.hero-sk b{width:64px;height:64px;border-radius:20px;background:var(--muted);animation:pulse 1.2s ease-in-out infinite;flex:none}
+.skel.hero-sk div{flex:1}
+.skel i:last-child{margin-bottom:0;width:60%}
+@keyframes pulse{50%{opacity:.5}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Thanh tab khách */
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr)}
+.tabbar a{min-height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted-fg);text-decoration:none}
+.tabbar a[aria-current=page]{color:var(--accent-text);font-weight:700}
+.tabbar a[aria-current=page] svg{stroke-width:2.4}
+
+/* Ngăn đáy */
+.scrim{position:absolute;inset:0;z-index:8;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;transition:opacity var(--t)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-radius:20px 20px 0 0;max-height:90%;display:flex;flex-direction:column;transform:translateY(105%);visibility:hidden;transition:transform var(--t) ease-out,visibility 0s linear var(--t)}
+.sheet.on{transform:none;visibility:visible;transition:transform var(--t) ease-out,visibility 0s}
+.sheet-grip{width:40px;height:4px;border-radius:2px;background:var(--border);margin:8px auto 0}
+.sheet-head{display:flex;align-items:flex-start;gap:var(--s2);padding:var(--s3) var(--s4);border-bottom:1px solid var(--border)}
+.sheet-head > div{flex:1}
+.sheet-head h2{margin:0;font-size:18px}
+.sheet-head p{margin:2px 0 0;font-size:13px;color:var(--muted-fg)}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);background:var(--card);border-radius:12px;cursor:pointer;flex:none}
+.sheet-body{overflow-y:auto;padding:var(--s4) var(--s4) var(--s2)}
+.sheet-foot{display:flex;gap:var(--s2);padding:var(--s3) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom));border-top:1px solid var(--border)}
+.sheet-foot > *{flex:1;white-space:nowrap}
+.sheet-foot > .btn{flex:2;padding:0 var(--s3)}
+
+/* Ô nhập */
+.field{margin-bottom:var(--s4)}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.field .hint{display:block;font-size:13px;color:var(--muted-fg);margin-top:4px}
+.input-wrap{position:relative;display:flex}
+.input{width:100%;min-height:48px;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:0 var(--s3);font-size:16px;transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.input[aria-invalid=true]{border-color:var(--danger)}
+.input-wrap .input{padding-right:52px}
+.eye{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:transparent;border-radius:10px;display:grid;place-items:center;color:var(--muted-fg);cursor:pointer}
+.err{display:flex;gap:4px;align-items:flex-start;color:var(--danger);font-size:13px;margin:4px 0 0}
+.err svg{width:15px;height:15px;margin-top:2px}
+.check{display:flex;align-items:center;gap:var(--s3);min-height:48px;font-size:15px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+.sheet-note{font-size:14px;color:var(--muted-fg);background:var(--muted);border-radius:10px;padding:var(--s2) var(--s3);margin:0 0 var(--s4);display:flex;gap:var(--s2)}
+.sheet-note svg{width:18px;height:18px;margin-top:1px}
+.sheet-note.danger{background:var(--danger-bg);color:var(--fg)}
+.sheet-note.danger svg{color:var(--danger)}
+.sheet-note ul{margin:0;padding-left:18px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{min-height:36px;padding:0 12px;border:1px solid var(--border);background:transparent;border-radius:999px;font-size:13px;cursor:pointer}
+.quick button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-text);border-color:color-mix(in srgb,var(--accent) 50%,var(--border));font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="design-bar" role="group" aria-label="Điều khiển bản thử">
+  <b>Bản thử /khach/tai-khoan — ui-ux-pro-max · lời 2026-12-10 · số minh hoạ</b>
+  <label>Trạng thái màn
+    <select id="state">
+      <option value="full">Đủ thông tin · hai địa chỉ</option>
+      <option value="nodeliv">Chưa nhớ địa chỉ nào</option>
+      <option value="max">Đã đủ 5 địa chỉ</option>
+      <option value="pending">Gmail mới đang chờ xác nhận</option>
+      <option value="phone">Chỉ có số điện thoại, tên dài</option>
+      <option value="loading">Đang tải lần đầu</option>
+      <option value="error">Lỗi đọc (giữ bản cũ)</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="show-names"> Hiện tên các khối</label>
+  <label><input type="checkbox" id="dark"> Chế độ tối</label>
+</div>
+
+<div class="phone">
+  <div class="scroll" id="scroll">
+    <header class="appbar">
+      <span class="cn">KhungKhach · tiêu đề</span>
+      <h1>Tài khoản của tôi</h1>
+      <p>Lưu thông tin, đặt món thuận tiện hơn.</p>
+    </header>
+    <main class="wrap" id="main" aria-busy="false"></main>
+    <p class="sr" role="status" id="live"></p>
+  </div>
+
+  <nav class="tabbar" aria-label="Điều hướng khách">
+    <a href="#dat-mon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg><span>Đặt món</span></a>
+    <a href="#don"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Đơn đã đặt</span></a>
+    <a href="#tai-khoan" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span>Tài khoản</span></a>
+    <a href="#yeu-thich"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Yêu thích</span></a>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+
+  <!-- Sửa tên · số · Gmail -->
+  <section class="sheet" id="sh-field" role="dialog" aria-modal="true" aria-labelledby="sf-title">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div><span class="cn">NganSuaDangNhap · chưa có cửa (T-436)</span><h2 id="sf-title"></h2><p id="sf-sub"></p></div>
+      <button type="button" class="icon-btn" data-close aria-label="Đóng"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form class="sheet-body" id="f-field" novalidate>
+      <p class="sheet-note" id="sf-note"></p>
+      <div class="field"><label for="f-val" id="f-val-label"></label><input class="input" id="f-val" aria-describedby="f-val-err"><p class="err" id="f-val-err" hidden></p></div>
+      <div class="field" id="f-pw-box"><label for="f-pw">Mật khẩu hiện tại</label>
+        <div class="input-wrap"><input class="input" id="f-pw" type="password" autocomplete="current-password" aria-describedby="f-pw-hint f-pw-err"><button type="button" class="eye" data-eye="f-pw" aria-label="Hiện mật khẩu hiện tại" aria-pressed="false"></button></div>
+        <span class="hint" id="f-pw-hint">Để chắc đúng là bạn đổi thông tin đăng nhập.</span><p class="err" id="f-pw-err" hidden></p></div>
+    </form>
+    <div class="sheet-foot">
+      <button type="button" class="btn-ghost" data-close>Huỷ</button>
+      <button type="submit" form="f-field" class="btn" id="f-save">Lưu</button>
+    </div>
+  </section>
+
+  <!-- Thêm / sửa một địa chỉ giao -->
+  <section class="sheet" id="sh-addr" role="dialog" aria-modal="true" aria-labelledby="sa-title">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div><span class="cn">NganDiaChiGiao · sổ địa chỉ (T-436)</span><h2 id="sa-title">Thêm địa chỉ giao</h2><p>Giao cho mình, cho con hay người thân.</p></div>
+      <button type="button" class="icon-btn" data-close aria-label="Đóng"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form class="sheet-body" id="f-addr" novalidate>
+      <div class="field"><label for="a-label">Tên gợi nhớ</label><input class="input" id="a-label" aria-describedby="a-label-err">
+        <div class="quick" role="group" aria-label="Chọn nhanh tên gợi nhớ"><button type="button" data-q="Nhà">Nhà</button><button type="button" data-q="Cơ quan">Cơ quan</button><button type="button" data-q="Con">Con</button><button type="button" data-q="Bố mẹ">Bố mẹ</button></div>
+        <p class="err" id="a-label-err" hidden></p></div>
+      <div class="field"><label for="a-name">Tên người nhận</label><input class="input" id="a-name" autocomplete="name" aria-describedby="a-name-err"><p class="err" id="a-name-err" hidden></p></div>
+      <div class="field"><label for="a-phone">Số điện thoại người nhận</label><input class="input" id="a-phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="a-phone-err"><p class="err" id="a-phone-err" hidden></p></div>
+      <div class="field"><label for="a-addr">Địa chỉ giao</label><input class="input" id="a-addr" autocomplete="street-address" aria-describedby="a-addr-hint a-addr-err"><span class="hint" id="a-addr-hint">Số nhà, ngõ, đường, phường.</span><p class="err" id="a-addr-err" hidden></p></div>
+      <label class="check" id="a-def-box"><input type="checkbox" id="a-def"> Dùng làm địa chỉ mặc định khi đặt món</label>
+      <button type="button" class="link-danger" id="a-remove" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Bỏ địa chỉ này</button>
+    </form>
+    <div class="sheet-foot">
+      <button type="button" class="btn-ghost" data-close>Huỷ</button>
+      <button type="submit" form="f-addr" class="btn" id="a-save">Lưu địa chỉ</button>
+    </div>
+  </section>
+
+  <!-- Đổi mật khẩu -->
+  <section class="sheet" id="sh-pass" role="dialog" aria-modal="true" aria-labelledby="sp-title">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div><span class="cn">NganDoiMatKhau · PUT password</span><h2 id="sp-title">Đổi mật khẩu</h2><p>Các phiên khác sẽ kết thúc; máy này vẫn giữ đăng nhập.</p></div>
+      <button type="button" class="icon-btn" data-close aria-label="Đóng đổi mật khẩu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form class="sheet-body" id="f-pass" novalidate>
+      <div class="field"><label for="p-cur">Mật khẩu hiện tại</label>
+        <div class="input-wrap"><input class="input" id="p-cur" type="password" autocomplete="current-password" aria-describedby="p-cur-err"><button type="button" class="eye" data-eye="p-cur" aria-label="Hiện mật khẩu hiện tại" aria-pressed="false"></button></div>
+        <p class="err" id="p-cur-err" hidden></p></div>
+      <div class="field"><label for="p-new">Mật khẩu mới</label>
+        <div class="input-wrap"><input class="input" id="p-new" type="password" autocomplete="new-password" aria-describedby="p-new-hint p-new-err"><button type="button" class="eye" data-eye="p-new" aria-label="Hiện mật khẩu mới" aria-pressed="false"></button></div>
+        <span class="hint" id="p-new-hint">Ít nhất 8 ký tự.</span><p class="err" id="p-new-err" hidden></p></div>
+    </form>
+    <div class="sheet-foot">
+      <button type="button" class="btn-ghost" data-close>Huỷ</button>
+      <button type="submit" form="f-pass" class="btn" id="p-save">Đổi mật khẩu</button>
+    </div>
+  </section>
+
+  <!-- Xoá tài khoản -->
+  <section class="sheet" id="sh-del" role="alertdialog" aria-modal="true" aria-labelledby="sx-title" aria-describedby="sx-desc">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div><span class="cn">NganXoaTaiKhoan · chưa có cửa (T-436)</span><h2 id="sx-title">Xoá tài khoản?</h2><p>Việc này không lùi lại được.</p></div>
+      <button type="button" class="icon-btn" data-close aria-label="Đóng xoá tài khoản"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form class="sheet-body" id="f-del" novalidate>
+      <div class="sheet-note danger" id="sx-desc"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>
+        <ul><li>Bạn sẽ đăng xuất trên mọi máy và không mở lại được tài khoản này.</li><li>Sổ địa chỉ và món yêu thích không còn dùng được.</li><li>Đơn đã đặt vẫn nằm trong sổ của quán.</li><li>Số điện thoại và Gmail này dùng đăng ký tài khoản mới được.</li></ul></div>
+      <div class="field"><label for="x-pw">Mật khẩu hiện tại</label>
+        <div class="input-wrap"><input class="input" id="x-pw" type="password" autocomplete="current-password" aria-describedby="x-pw-err"><button type="button" class="eye" data-eye="x-pw" aria-label="Hiện mật khẩu hiện tại" aria-pressed="false"></button></div>
+        <p class="err" id="x-pw-err" hidden></p></div>
+    </form>
+    <div class="sheet-foot">
+      <button type="button" class="btn-ghost" data-close>Giữ tài khoản</button>
+      <button type="submit" form="f-del" class="btn btn-danger" id="x-yes">Xoá tài khoản</button>
+    </div>
+  </section>
+
+  <!-- Hỏi lại khi đăng xuất -->
+  <section class="sheet" id="sh-out" role="alertdialog" aria-modal="true" aria-labelledby="so-title" aria-describedby="so-desc">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div><span class="cn">HoiDangXuat · POST sessions/current/end</span><h2 id="so-title">Đăng xuất khỏi máy này?</h2><p id="so-desc">Lần sau đăng nhập lại để xem đơn và địa chỉ đã nhớ.</p></div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn-ghost" data-close>Ở lại</button>
+      <button type="button" class="btn btn-danger" id="o-yes">Đăng xuất</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const IC = {
+  user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  chev:'<path d="m9 18 6-6-6-6"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1Z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:'<path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.7 2.7M6.6 6.6A13 13 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20M14.1 14.1a3 3 0 1 1-4.2-4.2"/>',
+};
+const svg = (k, cls='') => `<svg aria-hidden="true" viewBox="0 0 24 24" class="${cls}">${IC[k]}</svg>`;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TRAN = 5; /* lời 2026-12-10: tối đa 5 địa chỉ */
+
+/* Số minh hoạ. Tên trường của sổ địa chỉ là minh hoạ — lược đồ thật ở T-436. */
+const A = (id,label,name,phone,addr,def=false) => ({id,label,name,phone,addr,def});
+const SO = [
+  A(1,'Nhà','Thu Hà','0912 345 678','Số 12 ngõ 45 Trần Duy Hưng, Trung Hoà, Cầu Giấy',true),
+  A(2,'Con gái','Minh Anh','0934 222 111','Ký túc xá B2, 144 Xuân Thuỷ, Cầu Giấy'),
+  A(3,'Bố mẹ','Ông Bình','0243 856 789','Số 7 Hàng Bông, Hoàn Kiếm'),
+  A(4,'Cơ quan','Thu Hà','0912 345 678','Tầng 9, 54 Liễu Giai, Ba Đình'),
+  A(5,'Em trai','Đức','0977 888 999','Ngõ 102 Trường Chinh, Đống Đa'),
+];
+const MAU = {
+  full:{display_name:'Nguyễn Thu Hà', phone:'0912 345 678', email:'thuha.nguyen@gmail.com', pending_email:null, so:SO.slice(0,2)},
+  nodeliv:{display_name:'Nguyễn Thu Hà', phone:'0912 345 678', email:'thuha.nguyen@gmail.com', pending_email:null, so:[]},
+  max:{display_name:'Nguyễn Thu Hà', phone:'0912 345 678', email:'thuha.nguyen@gmail.com', pending_email:null, so:SO.slice()},
+  pending:{display_name:'Trần Minh', phone:'0987 111 222', email:'minh.cu@gmail.com', pending_email:'minh.tran.banhcuon@gmail.com', so:[A(1,'Nhà','Anh Minh','0987 111 222','Tầng 3, 88 Láng Hạ, Đống Đa',true)]},
+  phone:{display_name:'Phạm Thị Ngọc Bích Hoàng Lan Phương', phone:'0901 000 999', email:null, pending_email:null, so:[A(1,'Nhà của bà ngoại ở quê lên chơi','Bà Phương','0901 000 999','Số 1 đường rất dài tên Nguyễn Văn Huyên kéo dài, Nghĩa Đô, Cầu Giấy, Hà Nội',true)]},
+};
+const TRUNG = {phone:'0987111222', email:'trung@gmail.com'}; /* minh hoạ: đã có tài khoản khác dùng */
+let state='full', p=null, notice=null, busy=false, opener=null, guiLaiLan=0, dangSua=null, sheetMo=null;
+
+const chuCai = ten => ten.trim().split(/\s+/).filter(t => /^\p{L}/u.test(t)).slice(-2).map(t => t[0]).join('').toLocaleUpperCase('vi-VN') || 'KH';
+const val = v => v ? `<span>${esc(v)}</span>` : `<span class="empty-val">Chưa có</span>`;
+const soChuan = s => s.replace(/[\s.()-]/g,'').replace(/^\+?84/,'0');
+
+function ve(){
+  const main = $('#main');
+  main.setAttribute('aria-busy', state === 'loading');
+  if (state === 'loading'){
+    main.innerHTML = `<span class="cn">Đang tải lần đầu</span>
+      <div class="skel hero-sk" aria-hidden="true"><b></b><div><i style="width:55%;height:16px"></i><i></i></div></div>
+      <div class="skel" aria-hidden="true"><i style="width:30%"></i><i style="width:80%"></i><i></i></div>
+      <div class="skel" aria-hidden="true"><i style="width:30%"></i><i style="width:90%"></i><i></i></div>`;
+    $('#live').textContent = 'Đang tải tài khoản…'; return;
+  }
+  const ten = p.display_name.trim();
+  let h = '';
+  if (state === 'error') h += `<span class="cn">LoiDocKhach</span><div class="alert danger" role="alert">${svg('alert')}<div><b>Chưa đọc được tài khoản mới</b><p>Đang hiện bản đọc lúc 11:40. Kiểm tra mạng rồi đọc lại.</p><button type="button" class="btn-ghost sm" id="retry">${svg('refresh')}Đọc lại</button></div></div>`;
+  if (notice) h += `<span class="cn">Bao · sau ghi</span><div class="alert ${notice.loai}" role="status">${svg(notice.loai === 'ok' ? 'ok' : 'alert')}<div><b>${notice.tieuDe}</b>${notice.chu ? `<p>${notice.chu}</p>` : ''}</div></div>`;
+
+  h += `<span class="cn">HoSo</span>
+    <section class="hero" aria-label="Thông tin hồ sơ">
+      <div class="avatar" aria-hidden="true">${chuCai(ten)}</div>
+      <div class="hero-main"><h2>${esc(ten || 'Khách hàng')}</h2><p>${esc(p.phone || p.email || 'Chưa có')}</p></div>
+    </section>`;
+
+  if (p.pending_email) h += `<span class="cn">XacNhanGmail · pending_email</span>
+    <section class="alert warn" aria-label="Xác nhận Gmail">${svg('mail')}<div>
+      <b>Gmail ${esc(p.pending_email)} đang chờ xác nhận</b>
+      <p>Mở thư và bấm link trong 24 giờ.${p.email ? ` Tới lúc đó bạn vẫn đăng nhập bằng ${esc(p.email)}.` : ''}</p>
+      <button type="button" class="btn-ghost sm" id="resend" ${busy?'disabled aria-busy="true"':''}>${busy ? svg('refresh','spin')+'Đang gửi…' : svg('send')+'Gửi lại thư xác nhận'}</button>
+    </div></section>`;
+
+  /* Thông tin đăng nhập: mỗi dòng bấm để sửa (lời 2026-12-10, U-126). */
+  const dong = (k, ic, nhan, v, them='') => `<li><button type="button" class="row" data-field="${k}" aria-label="Sửa ${nhan.toLowerCase()}${v ? ', hiện là ' + esc(v) : ', chưa có'}"><span class="row-ic">${svg(ic)}</span><span class="row-main"><small>${nhan}</small>${val(v)}${them}</span><span class="row-end">${svg('edit')}</span></button></li>`;
+  h += `<section class="group" aria-labelledby="g-ca-nhan"><span class="cn">ThongTinDangNhap · sửa được</span>
+    <h2 id="g-ca-nhan">Thông tin cá nhân</h2>
+    <ul class="rows">
+      ${dong('name','user','Tên',ten)}
+      ${dong('phone','phone','Số điện thoại',p.phone)}
+      ${dong('email','mail','Gmail',p.email, p.pending_email ? `<em>${svg('clock')}Đang đổi sang ${esc(p.pending_email)}</em>` : '')}
+    </ul>
+  </section>`;
+
+  /* Sổ địa chỉ giao (U-107): tối đa 5, một cái mặc định. */
+  const n = p.so.length, du = n >= TRAN;
+  h += `<section class="group" aria-labelledby="g-giao"><span class="cn">SoDiaChiGiao · tối đa ${TRAN}</span>
+    <div class="group-h"><h2 id="g-giao">Địa chỉ giao đã nhớ</h2><small>${n}/${TRAN}</small></div>`;
+  h += n ? p.so.slice().sort((a,b)=>b.def-a.def).map(a => `<article class="addr${a.def?' def':''}" aria-label="Địa chỉ ${esc(a.label)}${a.def?', mặc định':''}">
+      <div class="addr-top"><b>${esc(a.label)}</b>${a.def ? `<span class="tag">${svg('star')}Mặc định</span>` : ''}</div>
+      <p class="who">${esc(a.name)} · ${esc(a.phone)}</p>
+      <p>${esc(a.addr)}</p>
+      <div class="addr-act">
+        <button type="button" class="chip" data-addr="${a.id}" aria-label="Sửa địa chỉ ${esc(a.label)}">${svg('edit')}Sửa</button>
+        ${a.def ? '' : `<button type="button" class="chip" data-def="${a.id}" aria-label="Đặt ${esc(a.label)} làm mặc định">${svg('star')}Đặt mặc định</button>`}
+      </div>
+    </article>`).join('')
+    : `<div class="addr-empty">${svg('pin')}<span>Chưa nhớ địa chỉ nào. Lưu địa chỉ của mình, của con hay người thân để lần sau khỏi gõ lại.</span></div>`;
+  h += `<button type="button" class="add-btn" data-addr="new" ${du?'disabled aria-describedby="g-giao-du"':''}>${svg('plus')}Thêm địa chỉ</button>
+    ${du ? `<p class="group-note" id="g-giao-du">${svg('info')}<span>Đã đủ ${TRAN} địa chỉ. Bỏ một địa chỉ cũ để thêm địa chỉ mới.</span></p>`
+         : `<p class="group-note">${svg('info')}<span>Khi đặt món, máy điền sẵn địa chỉ mặc định; bạn đổi sang địa chỉ khác được.</span></p>`}
+  </section>`;
+
+  h += `<section class="group" aria-labelledby="g-cua-toi"><span class="cn">CuaToi</span>
+    <h2 id="g-cua-toi">Của tôi</h2>
+    <ul class="rows">
+      <li><a class="row" href="#yeu-thich"><span class="row-ic hot">${svg('heart')}</span><span class="row-main"><span>Yêu thích</span><small>Những món bạn đã lưu</small></span><span class="row-end">${svg('chev')}</span></a></li>
+      <li><a class="row" href="#don"><span class="row-ic">${svg('receipt')}</span><span class="row-main"><span>Đơn đã đặt</span><small>Xem lại các đơn đã đặt</small></span><span class="row-end">${svg('chev')}</span></a></li>
+    </ul>
+  </section>`;
+
+  h += `<section class="group" aria-labelledby="g-bao-mat"><span class="cn">BaoMat</span>
+    <h2 id="g-bao-mat">Bảo mật</h2>
+    <ul class="rows">
+      <li><button type="button" class="row" data-sheet="sh-pass" aria-haspopup="dialog"><span class="row-ic">${svg('key')}</span><span class="row-main"><span>Đổi mật khẩu</span><small>Đăng xuất các máy khác, giữ máy này</small></span><span class="row-end">${svg('chev')}</span></button></li>
+    </ul>
+  </section>`;
+
+  h += `<span class="cn">DangXuat · XoaTaiKhoan</span><button type="button" class="btn-ghost btn-out" data-sheet="sh-out" aria-haspopup="dialog">${svg('logout')}Đăng xuất</button>
+    <button type="button" class="link-danger" data-sheet="sh-del" aria-haspopup="dialog">${svg('trash')}Xoá tài khoản</button>`;
+  main.innerHTML = h;
+}
+
+function datTrangThai(s){
+  state = s; busy = false; guiLaiLan = 0; notice = null;
+  p = s === 'loading' ? null : structuredClone(MAU[s === 'error' ? 'full' : s]);
+  ve();
+}
+
+/* Ngăn đáy: nhận focus khi mở, trả focus khi đóng, Esc đóng, Tab không rời ngăn. */
+function moNgan(id, btn){
+  opener = btn; sheetMo = $('#'+id);
+  sheetMo.querySelectorAll('.err').forEach(e => { e.hidden = true; });
+  sheetMo.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
+  sheetMo.querySelectorAll('[data-eye]').forEach(b => { const i = $('#'+b.dataset.eye); i.value = ''; i.type = 'password'; b.setAttribute('aria-pressed','false'); b.innerHTML = svg('eye'); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^Ẩn /,'Hiện ')); });
+  sheetMo.classList.add('on'); $('#scrim').classList.add('on');
+  setTimeout(() => (sheetMo.querySelector('input:not([type=checkbox])') || sheetMo.querySelector('[data-close]')).focus(), 50);
+}
+function dongNgan(){
+  if (!sheetMo) return;
+  sheetMo.classList.remove('on'); $('#scrim').classList.remove('on'); sheetMo = null;
+  if (opener?.isConnected) opener.focus(); opener = null;
+}
+function loiO(id, chu){
+  const e = $('#'+id+'-err'), i = $('#'+id);
+  if (chu){ e.hidden = false; e.innerHTML = svg('alert') + chu; i.setAttribute('aria-invalid','true'); }
+  else { e.hidden = true; e.textContent = ''; i.removeAttribute('aria-invalid'); }
+  return !chu;
+}
+function dangGui(btn, on, chu){ btn.disabled = on; btn.innerHTML = on ? svg('refresh','spin') + chu : btn.dataset.label; on ? btn.setAttribute('aria-busy','true') : btn.removeAttribute('aria-busy'); }
+const xong = (tieuDe, chu, loai='ok') => { notice = {loai, tieuDe, chu}; dongNgan(); ve(); $('#live').textContent = tieuDe; $('#scroll').scrollTo({top:0}); };
+const giaLapGui = (btn, chu, fn) => { dangGui(btn, true, chu); setTimeout(() => { dangGui(btn, false); fn(); }, 700); };
+
+/* Sửa tên · số · Gmail */
+const FIELD = {
+  name:{tieuDe:'Sửa tên', sub:'Tên hiện ở hồ sơ và gợi ý tên người nhận.', nhan:'Tên', type:'text', ac:'name', note:null, pw:false},
+  phone:{tieuDe:'Đổi số điện thoại', sub:'Số này dùng để đăng nhập.', nhan:'Số điện thoại mới', type:'tel', ac:'tel', pw:true,
+    note:'Máy kiểm số mới chưa có tài khoản khác dùng. Đổi xong, bạn đăng nhập bằng số mới.'},
+  email:{tieuDe:'Đổi Gmail', sub:'Gmail dùng để đăng nhập và lấy lại mật khẩu.', nhan:'Gmail mới', type:'email', ac:'email', pw:true,
+    note:'Máy gửi thư xác nhận tới Gmail mới, link sống 24 giờ. Tới khi bạn bấm link, Gmail cũ vẫn dùng đăng nhập.'},
+};
+function moSua(k, btn){
+  dangSua = k; const f = FIELD[k];
+  $('#sf-title').textContent = f.tieuDe; $('#sf-sub').textContent = f.sub;
+  $('#sf-note').hidden = !f.note; $('#sf-note').innerHTML = f.note ? svg('info') + `<span>${f.note}</span>` : '';
+  $('#f-val-label').textContent = f.nhan;
+  const i = $('#f-val'); i.type = f.type; i.autocomplete = f.ac; i.inputMode = f.type === 'tel' ? 'tel' : f.type === 'email' ? 'email' : 'text';
+  i.value = k === 'name' ? p.display_name : '';
+  $('#f-pw-box').hidden = !f.pw;
+  $('#f-save').dataset.label = $('#f-save').innerHTML = k === 'email' ? 'Gửi thư xác nhận' : 'Lưu';
+  moNgan('sh-field', btn);
+}
+$('#f-field').addEventListener('submit', e => {
+  e.preventDefault();
+  const k = dangSua, f = FIELD[k], v = $('#f-val').value.trim();
+  let ok = true;
+  if (k === 'name') ok = loiO('f-val', v ? null : 'Nhập tên.');
+  if (k === 'phone') ok = loiO('f-val', /^0[1-9]\d{8,9}$/.test(soChuan(v)) ? null : 'Số điện thoại chưa đúng. Ví dụ: 0912 345 678.');
+  if (k === 'email') ok = loiO('f-val', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : 'Gmail chưa đúng. Ví dụ: ten@gmail.com.');
+  if (f.pw) ok = loiO('f-pw', $('#f-pw').value ? null : 'Nhập mật khẩu hiện tại.') && ok;
+  if (!ok){ sheetMo.querySelector('[aria-invalid=true]').focus(); return; }
+  giaLapGui($('#f-save'), k === 'email' ? 'Đang gửi…' : 'Đang lưu…', () => {
+    if (f.pw && $('#f-pw').value === 'sai'){ loiO('f-pw','Mật khẩu hiện tại chưa đúng.'); $('#f-pw').focus(); return; }
+    if ((k === 'phone' && soChuan(v) === TRUNG.phone) || (k === 'email' && v.toLowerCase() === TRUNG.email)){
+      loiO('f-val', k === 'phone' ? 'Số này đã có tài khoản khác dùng. Nhập số khác.' : 'Gmail này đã có tài khoản khác dùng. Nhập Gmail khác.');
+      $('#f-val').focus(); return;
+    }
+    if (k === 'name'){ p.display_name = v; xong('Đã lưu tên'); }
+    if (k === 'phone'){ p.phone = v; xong('Đã đổi số điện thoại', 'Lần sau đăng nhập bằng số mới.'); }
+    if (k === 'email'){ p.pending_email = v.toLowerCase(); guiLaiLan = 0; xong('Đã gửi thư xác nhận', `Mở thư ở ${esc(p.pending_email)} và bấm link trong 24 giờ.`); }
+  });
+});
+
+/* Sổ địa chỉ */
+function moDiaChi(id, btn){
+  dangSua = id === 'new' ? null : p.so.find(a => a.id === +id);
+  const a = dangSua;
+  $('#sa-title').textContent = a ? `Sửa địa chỉ ${a.label}` : 'Thêm địa chỉ giao';
+  $('#a-label').value = a?.label || ''; $('#a-name').value = a?.name || ''; $('#a-phone').value = a?.phone || ''; $('#a-addr').value = a?.addr || '';
+  $('#a-def').checked = a ? a.def : p.so.length === 0;
+  $('#a-def-box').hidden = !!a?.def; /* đang là mặc định thì không bỏ tick được: phải chọn cái khác */
+  $('#a-remove').hidden = !a;
+  capNhatNhanh();
+  moNgan('sh-addr', btn);
+}
+function capNhatNhanh(){ document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === $('#a-label').value)); }
+$('#a-label').addEventListener('input', capNhatNhanh);
+$('#f-addr').addEventListener('submit', e => {
+  e.preventDefault();
+  let ok = loiO('a-label', $('#a-label').value.trim() ? null : 'Đặt một tên gợi nhớ, ví dụ Nhà.');
+  ok = loiO('a-name', $('#a-name').value.trim() ? null : 'Nhập tên người nhận.') && ok;
+  ok = loiO('a-phone', /^0[1-9]\d{8,9}$/.test(soChuan($('#a-phone').value)) ? null : 'Số điện thoại chưa đúng. Ví dụ: 0912 345 678.') && ok;
+  ok = loiO('a-addr', $('#a-addr').value.trim() ? null : 'Nhập địa chỉ giao.') && ok;
+  if (!ok){ sheetMo.querySelector('[aria-invalid=true]').focus(); return; }
+  giaLapGui($('#a-save'), 'Đang lưu…', () => {
+    const moi = {label:$('#a-label').value.trim(), name:$('#a-name').value.trim(), phone:$('#a-phone').value.trim(), addr:$('#a-addr').value.trim()};
+    let a = dangSua;
+    if (a) Object.assign(a, moi); else { a = {id:Date.now(), def:false, ...moi}; p.so.push(a); }
+    if ($('#a-def').checked || p.so.length === 1) p.so.forEach(x => x.def = x === a);
+    xong(dangSua ? `Đã lưu địa chỉ ${esc(a.label)}` : `Đã thêm địa chỉ ${esc(a.label)}`);
+  });
+});
+$('#a-remove').addEventListener('click', () => {
+  const a = dangSua; if (!a) return;
+  if (!confirm(`Bỏ địa chỉ "${a.label}"? (Bản thử dùng hộp hỏi của trình duyệt; trang thật dùng ngăn hỏi lại.)`)) return;
+  p.so = p.so.filter(x => x !== a);
+  if (a.def && p.so.length) p.so[0].def = true;
+  xong(`Đã bỏ địa chỉ ${esc(a.label)}`, a.def && p.so.length ? `${esc(p.so[0].label)} thành địa chỉ mặc định.` : null);
+});
+function datMacDinh(id){
+  p.so.forEach(x => x.def = x.id === +id);
+  const a = p.so.find(x => x.def); xong(`${esc(a.label)} là địa chỉ mặc định`);
+}
+
+/* Đổi mật khẩu */
+$('#f-pass').addEventListener('submit', e => {
+  e.preventDefault();
+  let ok = loiO('p-cur', $('#p-cur').value ? null : 'Nhập mật khẩu hiện tại.');
+  ok = loiO('p-new', $('#p-new').value.length >= 8 ? null : 'Mật khẩu mới cần ít nhất 8 ký tự.') && ok;
+  if (!ok){ sheetMo.querySelector('[aria-invalid=true]').focus(); return; }
+  giaLapGui($('#p-save'), 'Đang đổi…', () => {
+    if ($('#p-cur').value === 'sai'){ loiO('p-cur','Mật khẩu hiện tại chưa đúng.'); $('#p-cur').focus(); return; }
+    xong('Đã đổi mật khẩu', 'Các phiên khác đã kết thúc; phiên này vẫn được giữ.');
+  });
+});
+
+/* Xoá tài khoản (U-108) */
+$('#f-del').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!loiO('x-pw', $('#x-pw').value ? null : 'Nhập mật khẩu hiện tại để xoá.')){ $('#x-pw').focus(); return; }
+  giaLapGui($('#x-yes'), 'Đang xoá…', () => {
+    if ($('#x-pw').value === 'sai'){ loiO('x-pw','Mật khẩu hiện tại chưa đúng.'); $('#x-pw').focus(); return; }
+    dongNgan(); $('#live').textContent = 'Đã xoá tài khoản.';
+    alert('Bản thử: trang thật báo "Đã xoá tài khoản" rồi chuyển sang trang đặt món, như khách chưa đăng nhập.');
+  });
+});
+$('#o-yes').addEventListener('click', () => giaLapGui($('#o-yes'), 'Đang đăng xuất…', () => { dongNgan(); alert('Bản thử: trang thật chuyển sang /khach/dang-nhap.'); }));
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const fd = t.closest('[data-field]'); if (fd) return moSua(fd.dataset.field, fd);
+  const ad = t.closest('[data-addr]'); if (ad) return moDiaChi(ad.dataset.addr, ad);
+  const df = t.closest('[data-def]'); if (df) return datMacDinh(df.dataset.def);
+  const q = t.closest('[data-q]'); if (q){ $('#a-label').value = q.dataset.q; capNhatNhanh(); loiO('a-label', null); return; }
+  const s = t.closest('[data-sheet]'); if (s) return moNgan(s.dataset.sheet, s);
+  if (t.closest('[data-close]') || t.id === 'scrim') return dongNgan();
+  const eye = t.closest('[data-eye]');
+  if (eye){
+    const i = $('#'+eye.dataset.eye), hien = i.type === 'password';
+    i.type = hien ? 'text' : 'password'; i.dataset.pw = '';
+    eye.setAttribute('aria-pressed', hien); eye.innerHTML = svg(hien ? 'eyeOff' : 'eye');
+    eye.setAttribute('aria-label', (hien ? 'Ẩn ' : 'Hiện ') + eye.getAttribute('aria-label').replace(/^(Hiện|Ẩn) /,''));
+    return;
+  }
+  if (t.closest('#retry')){
+    const b = t.closest('#retry'); b.disabled = true; b.innerHTML = svg('refresh','spin') + 'Đang đọc lại…';
+    setTimeout(() => { state = 'full'; notice = null; $('#state').value = 'full'; ve(); $('#live').textContent = 'Đã đọc lại tài khoản.'; }, 700);
+    return;
+  }
+  if (t.closest('#resend')){
+    busy = true; ve();
+    setTimeout(() => {
+      busy = false; guiLaiLan++;
+      notice = guiLaiLan > 2 ? {loai:'warn', tieuDe:'Đã gửi nhiều lần, thử lại sau một giờ.'}
+        : {loai:'ok', tieuDe:'Đã gửi lại thư xác nhận', chu:`Mở thư ở ${esc(p.pending_email)} và bấm link trong 24 giờ.`};
+      ve(); $('#live').textContent = notice.tieuDe;
+    }, 700);
+  }
+});
+['f-save','a-save','p-save','x-yes','o-yes'].forEach(id => $('#'+id).dataset.label = $('#'+id).innerHTML);
+document.querySelectorAll('[data-eye]').forEach(b => b.innerHTML = svg('eye'));
+document.addEventListener('keydown', e => {
+  if (!sheetMo) return;
+  if (e.key === 'Escape') return dongNgan();
+  if (e.key === 'Tab'){
+    const f = [...sheetMo.querySelectorAll('button:not([disabled]),input')].filter(x => x.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)){ e.preventDefault(); f[0].focus(); }
+  }
+});
+
+$('#state').addEventListener('change', e => datTrangThai(e.target.value));
+$('#show-names').addEventListener('change', e => document.body.classList.toggle('show-names', e.target.checked));
+$('#dark').addEventListener('change', e => document.documentElement.classList.toggle('dark', e.target.checked));
+if (matchMedia('(prefers-color-scheme: dark)').matches){ document.documentElement.classList.add('dark'); $('#dark').checked = true; }
+datTrangThai('full');
+</script>
+</body>
+</html>

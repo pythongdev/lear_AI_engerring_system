@@ -92,6 +92,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 
+- [ ] T-436 **Tài khoản khách chưa làm theo lời 2026-12-10: đổi tên · số · Gmail, tự xoá tài khoản, nhớ tối đa 5 địa chỉ** — L3 (lược đồ, hợp đồng công khai, dữ liệu cá nhân), mở 2026-12-10 ở T-435; Claude thiết kế và tách lane trước khi giao · [chi tiết](#t-436)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
@@ -110,6 +111,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-435 **Ba câu về tài khoản khách (U-107, U-108, U-126) chưa có lời, bản thử trang tài khoản còn theo lời cũ** — L1 (ghi lời chốt vào owner, không đổi code), chủ repo trả lời 2026-12-10 · [chi tiết](#t-435); **xong 2026-12-10**
 - [x] QR-08 **Xem lại chưa có mục gập quy ra tổng số bánh, giò, trứng** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-08)
 - [x] T-434 **Mục của thanh điều hướng chủ quán chỉ cao 36 px, dưới mức 44 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-421; `ThanhDieuHuong` dùng cho mọi trang chủ quán; Codex làm, Claude duyệt · [chi tiết](#t-434); **xong 2026-12-10**
 - [x] T-433 **Nút và ô của trang Combo chỉ cao 32 px, dưới mức 44 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-421 (`../lean_wt/_claude_logs/T-421/chup.js`); ADR-152 nguyên tắc vùng chạm; Codex làm, Claude duyệt · [chi tiết](#t-433); **xong 2026-12-10**
@@ -758,6 +760,35 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-435"></a>
+### T-435 — Ghi lời chốt về tài khoản khách và sửa bản thử trang tài khoản
+
+Chủ repo xem bản thử `docs/product/4-fe/thiet_ke/styke/tai-khoan-khach-ui-ux-pro-max.html` (L0, cùng ngày) rồi trả lời
+`U-126`, `U-108`, `U-107` bằng lời tự do và chọn ba vế thi công trong câu hỏi có sẵn phương án (2026-12-10).
+
+Acceptance:
+1. Nguyên văn lời và ba vế chọn ở `master_plan/shop-facts.md` §8.8 *lượt bảy*, tách phần suy ra của phiên; một dòng ở §7.1.
+2. Ba câu rời vùng *Đang mở* xuống *Đã có lời giải* của `docs/product/99-unknowns.md`, mục lục sửa cùng lượt.
+3. Con trỏ theo lời cũ được sửa: ADR-131 *Sửa đổi 2026-12-10*, dòng `/khach/tai-khoan` ở `docs/product/4-fe/01-khung-fe.md`
+   §1; phiếu lưu `t-346.md` khai ngoại lệ ở `scripts/check-doc-status.ignore` thay vì viết lại.
+4. Bản thử trang tài khoản có: sửa tên · số · Gmail (ô mật khẩu, báo trùng, Gmail chờ xác nhận), sổ tối đa 5 địa chỉ có
+   mặc định, xoá tài khoản có hỏi lại; Playwright 390 px sáng/tối không tràn ngang, không lỗi JS.
+5. `./scripts/check-doc-status.sh` xanh.
+
+Scope: `work/scope/T-435.txt`. Không đổi code, lược đồ hay hợp đồng — đó là T-436.
+
+**Bàn giao.** Thực hiện: Claude 2026-12-10. Gate 1–1i xanh; Gate 1 đỏ do `TestYC22_LienHeDonWebCoTranDoDai` của T-432 đang làm dở,
+không thuộc việc này.
+
+<a id="t-436"></a>
+### T-436 — Thi công lời 2026-12-10 về tài khoản khách
+
+Lời: `master_plan/shop-facts.md` §8.8 *lượt bảy*; điểm thiết kế bị thay: ADR-131 điểm 3 (mỗi số, mỗi Gmail một lần) và
+điểm 6 (nhớ một bộ). Ba việc chạm lược đồ (`customer_account`, sổ địa chỉ mới, dấu đã xoá — `QD-50` không xoá cứng),
+hợp đồng công khai và dữ liệu cá nhân, nên L3: Claude viết ADR (ràng buộc duy nhất chỉ trên tài khoản chưa xoá, đổi
+Gmail giữ Gmail cũ tới khi xác nhận, xoá kết thúc mọi phiên), duyệt thiết kế, rồi tách thành các bước L1/L2 theo
+DB → BE → FE. Bản thử giao diện: `docs/product/4-fe/thiet_ke/styke/tai-khoan-khach-ui-ux-pro-max.html`. Chưa nhặt.
 
 <a id="t-434"></a>
 ### T-434 — Mục của thanh điều hướng chủ quán cao 44 px
