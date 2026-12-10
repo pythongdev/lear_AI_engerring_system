@@ -94,10 +94,11 @@
   border-radius:12px; background:var(--vh-card); color:var(--vh-text); text-decoration:none;
 }
 .trang-van-hanh .vh-kpi span { font-size:14px; color:var(--vh-muted); }
-.trang-van-hanh .vh-kpi strong { font-size:30px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-kpi strong { font-size:24px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .vh-kpi small { font-size:14px; color:var(--vh-muted); }
-.trang-van-hanh .vh-kpi.lead { border-color:var(--vh-accent); background:var(--vh-warning-bg); }
-.trang-van-hanh .vh-kpi.lead strong { color:var(--vh-accent); }
+/* VH-17: thẻ nhấn tô đặc như bản thiết kế — cùng cặp màu với nút chính (.vh-primary); chữ vẫn nói nghĩa (ADR-152 điểm 4). */
+.trang-van-hanh .vh-kpi.lead { border-color:var(--vh-accent); background:var(--vh-accent); color:var(--vh-on-accent); }
+.trang-van-hanh .vh-kpi.lead span, .trang-van-hanh .vh-kpi.lead small, .trang-van-hanh .vh-kpi.lead strong { color:inherit; }
 .trang-van-hanh .vh-jump {
   position:sticky; top:var(--vh-dau-h, 72px); z-index:4; display:flex; gap:8px; overflow-x:auto; padding:8px 12px;
   background:color-mix(in oklch, var(--vh-bg) 92%, transparent); backdrop-filter:blur(8px);

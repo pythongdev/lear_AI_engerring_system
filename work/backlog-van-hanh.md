@@ -397,6 +397,9 @@ chữ `--primary-foreground` (chữ vẫn nói nghĩa, ADR-152 điểm 4); số 
 kế. Chấm *Đang nhận tín hiệu* giữ màu chữ (không xanh lá — chủ repo 2026-12-10).
 **Acceptance** ảnh 390 px sáng/tối cạnh bản thiết kế; tương phản chữ trên nền `--brand` ≥ 4.5:1 cả hai chế độ.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. CSS: `.vh-kpi.lead` nền `--vh-accent` chữ `--vh-on-accent` (cặp của `.vh-primary`), số 24 px;
+TSX: `RefreshCw` → `RotateCw` (khớp đường vẽ của bản thiết kế). Tương phản tính từ token: sáng `#C2410C` / `oklch(0.985)`
+4,96:1, tối `#FF7A1A` / `oklch(0.205)` 6,87:1. 55/55 ca Vận hành, `tsc` và `eslint` sạch; ảnh 390 px sáng/tối cạnh bản thiết kế.
 
 <a id="vh-18"></a>
 ### VH-18 — Thanh nhảy dạng viên nền nhạt
