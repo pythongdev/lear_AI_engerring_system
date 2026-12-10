@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, QrCode, RefreshCw, ShoppingBag, Truck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -237,7 +237,7 @@ function BieuTuongKenh({ kenh }: { kenh: string }) {
   const Icon = kenh === "qr_table" ? QrCode : kenh === "delivery" ? Truck : ShoppingBag;
   return <Icon aria-hidden="true" className="vh-kenh" />;
 }
-// Khối so sánh: cùng phép cộng đếm `missing` theo năm cột với thẻ Tổng còn thiếu (cách đọc 5); chỉ trên màn.
+// Khối so sánh: mỗi bàn đã tick một hàng *Thêm* riêng (VH-13, chủ repo 2026-12-10); cùng phép cộng đếm `missing` theo năm cột với thẻ Tổng còn thiếu (cách đọc 5); chỉ trên màn.
 function SoSanhCongThu({ serving, chon }: { serving: Phien[]; chon: Phien[] }) {
   if (!chon.length) return <div className="vh-so-sanh" role="status"><p className="vh-muted">Tick một bàn để xem tổng thiếu trước khi cộng, phần thêm vào và tổng sau khi cộng.</p></div>;
   const truoc = (c: CotHienThi) => cong(thuCot(serving.flatMap((p) => p.items), c), "missing");
@@ -253,7 +253,7 @@ function SoSanhCongThu({ serving, chon }: { serving: Phien[]; chon: Phien[] }) {
     <div role="table" aria-label="So sánh tổng thiếu khi cộng thử">
       <div className="ss-row ss-h" role="row"><span className="ss-l" role="columnheader" />{cotTongThieu.map((c) => <span key={c} role="columnheader">{c}</span>)}<span className="ss-t" role="columnheader">Cộng</span></div>
       {hang("Trước khi cộng", truoc, "")}
-      {hang(`Thêm ${chon.map(nhanBan).join(" + ")}`, them, "ss-add", "+")}
+      {chon.map((p) => <Fragment key={p.table_session_id}>{hang(`Thêm ${nhanBan(p)}`, (c) => cong(thuCot(p.items, c), "missing"), "ss-add", "+")}</Fragment>)}
       {hang("Sau khi cộng", sau, "ss-after")}
     </div>
     <p className="ss-note">Tổng thiếu từ <b>{tong(truoc)}</b> lên <b>{tong(sau)}</b> (+{tong(them)}) nếu nhận {chon.length} bàn này. <a href="#vh-thieu">Xem ở Tổng thiếu</a></p>

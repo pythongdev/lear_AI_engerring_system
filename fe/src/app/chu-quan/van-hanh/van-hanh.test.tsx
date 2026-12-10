@@ -381,8 +381,9 @@ describe("Vận hành", () => {
     fireEvent.click(chonC); fireEvent.click(chonG);
     const hang = within(ss()).getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell").map((x) => x.textContent));
     // Trước: D (1 thứ, thịt nhiều 7) + A+B (Thịt 7, Mộc nhĩ 7, Trứng 14, Chay 7, Giò 7) — cùng phép đếm với thẻ Tổng còn thiếu.
-    expect(within(ss()).getAllByRole("rowheader").map((x) => x.textContent)).toEqual(["Trước khi cộng", "Thêm C + G", "Sau khi cộng"]);
-    expect(hang).toEqual([["14", "7", "14", "7", "7", "49"], ["+11", "–", "+2", "+5", "+1", "+19"], ["25", "7", "16", "12", "8", "68"]]);
+    expect(within(ss()).getAllByRole("rowheader").map((x) => x.textContent)).toEqual(["Trước khi cộng", "Thêm C", "Thêm G", "Sau khi cộng"]);
+    // VH-13 (chủ repo 2026-12-10): tick bao nhiêu bàn thì bấy nhiêu hàng Thêm, mỗi hàng chỉ của một bàn.
+    expect(hang).toEqual([["14", "7", "14", "7", "7", "49"], ["+11", "–", "–", "–", "–", "+11"], ["–", "–", "+2", "+5", "+1", "+8"], ["25", "7", "16", "12", "8", "68"]]);
     expect(congThu.getByText(/Tổng thiếu từ/).textContent).toBe("Tổng thiếu từ 49 lên 68 (+19) nếu nhận 2 bàn này. Xem ở Tổng thiếu");
     expect(so(b.getByRole("group", { name: "Tổng còn thiếu" }), "Thịt")).toBe("25*");
     expect(congThu.getByText("Đã chọn 2 bàn.")).toBeTruthy();

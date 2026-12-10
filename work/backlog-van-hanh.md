@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — trang Vận hành `/chu-quan/van-hanh` theo bản thử ui-ux-pro-max (`VH-01`…`VH-12`)
+# Sổ mô tả — trang Vận hành `/chu-quan/van-hanh` theo bản thử ui-ux-pro-max (`VH-01`…`VH-13`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-09 bởi T-429**.
 Lane **VH**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
@@ -297,6 +297,18 @@ px trên khung 390: bỏ lề âm ngang dưới `sm`, thẻ khối sát hai mép
 **Nhận việc**
 Claude Code tự làm 2026-12-10. Bỏ `-mx-3` ở gốc (giữ `sm:-mx-2`), thêm luật `max-width: 639px` cho `.vh-card`; ca test mới
 xanh (53/53 ca của Vận hành); đo lại bằng Playwright: `scrollWidth` 390 cả sáng và tối.
+
+<a id="vh-13"></a>
+### VH-13 — Mỗi bàn đã tick một hàng *Thêm* trong khối so sánh
+
+**Mức** L1. **Ai** Claude. **Mở** 2026-12-10, chủ repo yêu cầu: *"hàng thêm 1+2 hãy làm thành 2 hàng … tick vào bao nhiêu
+Bàn sắp phục vụ … hãy để bấy nhiêu hàng sau đó tôi sẽ lựa chọn phục vụ bàn nào"*.
+**Làm** khối so sánh của Cộng thử ghép đơn: thay hàng gộp *Thêm A + B* bằng một hàng *Thêm {bàn}* cho mỗi bàn đã tick, mỗi
+hàng chỉ đếm `missing` của bàn đó; *Trước khi cộng*, *Sau khi cộng* và câu tổng giữ nguyên.
+**Acceptance** ca `VH-08: Cộng thử ghép đơn…` trong `van-hanh.test.tsx` thấy hàng *Thêm C*, *Thêm G* với số riêng từng bàn.
+**Nhận việc**
+Claude Code tự làm 2026-12-10. `SoSanhCongThu` vẽ một hàng cho mỗi bàn trong `chon`; ca test đổi theo, 53/53 ca Vận hành
+xanh, `tsc` và `eslint` sạch.
 
 [↑ đầu file](#top)
 
