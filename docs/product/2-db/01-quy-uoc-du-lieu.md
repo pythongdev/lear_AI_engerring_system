@@ -545,7 +545,7 @@ nào, kiểu gì* (§5). Năm mục dưới đây là câu trả lời.
 
 ---
 
-## 7. Văn bản và định danh — `QD-60`…`QD-61`
+## 7. Văn bản và định danh — `QD-60`…`QD-62`
 
 Cách so và sắp xếp chuỗi (collation) chọn **theo vai trò cột**, không một cách cho mọi cột. Đổi cách
 so **sau khi đã có dữ liệu** là dựng lại cả bảng lẫn mọi chỉ mục của nó, trên dữ liệu bán hàng thật
@@ -593,6 +593,36 @@ so **sau khi đã có dữ liệu** là dựng lại cả bảng lẫn mọi ch�
     AND COALESCE(collation_name, :collation_mac_dinh) NOT IN (:collation_so_byte);
   ```
 - **Nguồn:** phiên chọn 2026-09-26, bài học dự án cũ đưa vào ở T-097.
+
+### QD-62 — Văn bản người gõ có trần độ dài, đặt bằng một ràng buộc kiểm có tên
+
+- **Quy ước:** mỗi cột văn bản cho người đọc (`QD-60`) có một CHECK tên `<bảng>_<cột>_length_check`, định nghĩa đúng
+  `char_length(<cột>) <= N` — chữ là ký tự Unicode, không phải byte. N theo năm nhóm chủ repo chọn 2026-12-10: tên 100 ·
+  số điện thoại gõ tự do 20 · địa chỉ giao 300 · ghi chú, lý do, nhận xét, nội dung việc giao 500 · hướng dẫn đào tạo bằng
+  chữ 5 000; thêm thư điện tử 254 (giới hạn kỹ thuật RFC 5321, Claude suy ra — **ADR-155**). Cột đã bị chặn bởi CHECK dạng
+  danh sách giá trị trên chính nó (`<cột> = ANY (ARRAY[…])`) hay biểu thức chính quy neo hai đầu có độ dài (`'^…{m,n}$'`)
+  thì không cần thêm.
+- **Hậu quả nếu làm khác:** kiểu `text` không có độ dài tối đa (`QC-04`); một ô công khai nhận một tên vài chục nghìn chữ,
+  database ghi nguyên, `record_revision` chụp nó hai lần mỗi lần sửa dòng, và màn quầy phải dựng nó.
+- **Phép kiểm:**
+  ```sql
+  SELECT c.table_name, c.column_name
+  FROM information_schema.columns c
+  WHERE c.table_schema = :schema
+    AND c.data_type IN ('text', 'character varying', 'character')
+    AND c.column_name NOT LIKE '%code' AND c.column_name NOT LIKE '%!_hash' ESCAPE '!'
+    AND c.column_name <> 'status'
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_constraint k
+      JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = ANY (k.conkey)
+      WHERE k.contype = 'c' AND k.conrelid = format('%I.%I', c.table_schema, c.table_name)::regclass
+        AND a.attname = c.column_name
+        AND pg_get_constraintdef(k.oid) ~ ('char_length\(' || c.column_name || '\) <= [0-9]+'
+                                          || '|\(' || c.column_name || ' = ANY \(ARRAY\['
+                                          || '|\(\(' || c.column_name || ' COLLATE "C"\) ~ ''\^[^'']*\{[0-9]+,[0-9]+\}\$'''));
+  ```
+  Một dòng ra là một cột văn bản người gõ chưa có trần.
+- **Nguồn:** **ADR-155** (2026-12-10, `T-432`); con số do chủ repo chọn 2026-12-10 (*"Theo đề nghị"*).
 
 ---
 

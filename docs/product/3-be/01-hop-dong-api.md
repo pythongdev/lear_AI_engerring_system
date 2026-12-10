@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**T-432 (2026-12-10, theo phiếu Claude, ADR-155):** tăng MINOR `0.96.0` → `0.97.0`; thêm 43 tên ràng buộc độ dài ánh xạ `invalid_request` và `maxLength` cho trường thân request ghi vào các cột chữ tương ứng. Sinh lại type FE.
+
 **T-315 (2026-11-24, theo phiếu Claude, ADR-142):** tăng MINOR `0.81.0` → `0.82.0`; thêm cửa sửa tên, giá và thành phần combo ngoài giờ bán, cửa tải và đọc ảnh combo; thêm mã từ chối tương ứng và trường `image_url` cho combo. Sinh lại type FE.
 
 **CHAT-17 (2026-11-10, theo phiếu Claude, ADR-140):** tăng MINOR `0.71.0` → `0.72.0`; mô tả `askChat` ghi nhóm công cụ nguyên liệu đã mở sau nhóm giao việc và đào tạo, chỉ cho lớp `chu_quan`, chỉ dựng đề xuất tới năm cửa `createSupplyItem` · `setSupplyItemPurchaseUnit` · `createSupplyDayEntry` · `updateSupplyDayEntry` · `setSupplyItemReminderRatio`. Con số giữ nguyên chuỗi người nhập, kèm ngày, loại và đơn vị khớp đơn vị đã đặt; sửa con số và đặt tỉ lệ nhắc cần lý do. Không đổi hình dữ liệu; không thêm đường gọi hay mã lỗi.

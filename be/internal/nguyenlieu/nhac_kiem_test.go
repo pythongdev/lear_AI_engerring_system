@@ -11,7 +11,7 @@ import (
 
 func TestI025_KC06_ThuDaNgungKhongVaoNhacKiemPOS(t *testing.T) {
 	k := dung(t)
-	thu := k.thu(t, "test-kc06-nhắc-"+t.Name(), "kg")
+	thu := k.thu(t, "test-kc06-nhắc", "kg")
 	loai := k.so(t, "INSERT INTO shop.expense_category(name,paid_from_till,tracks_supply) VALUES ($1,false,true) RETURNING id", "test-kc06-nhắc-"+t.Name())
 	con := k.so(t, "INSERT INTO shop.expense_item(expense_category_id,name,tracks_supply,supply_item_id) SELECT $1,name,true,id FROM shop.supply_item WHERE id=$2 RETURNING id", loai, thu)
 	if k.kho(t, thu)["check_reminder"] != true {

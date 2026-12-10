@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.96.0
+  version: 0.97.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -908,6 +908,7 @@ paths:
               required: [reason, file]
               properties:
                 reason:
+                  maxLength: 500
                   type: string
                   minLength: 1
                 file:
@@ -2480,8 +2481,10 @@ paths:
                 phone:
                   type: string
                 email:
+                  maxLength: 254
                   type: string
                 display_name:
+                  maxLength: 100
                   type: string
                 password:
                   type: string
@@ -4158,6 +4161,7 @@ paths:
               required: [reason, file]
               properties:
                 reason:
+                  maxLength: 500
                   type: string
                   minLength: 1
                 file:
@@ -6131,10 +6135,12 @@ components:
       description: Cần ít nhất phone hoặc email; chuẩn hoá ADR-131, thiếu cả hai trả contact_required. Gmail form vào pending_email, gửi thư xác nhận sau giao dịch; chỉ email đã xác nhận giữ chỗ (ADR-133).
       properties:
         display_name:
+          maxLength: 100
           type: string
         phone:
           type: string
         email:
+          maxLength: 254
           type: string
         password:
           type: string
@@ -6182,10 +6188,13 @@ components:
       description: Chuỗi rỗng xoá giá trị đã nhớ; delivery_phone chuẩn hoá số điện thoại ADR-131.
       properties:
         delivery_name:
+          maxLength: 100
           type: string
         delivery_phone:
+          maxLength: 20
           type: string
         delivery_address:
+          maxLength: 300
           type: string
     CustomerPassword:
       type: object
@@ -7221,9 +7230,11 @@ components:
       required: [name, reason]
       properties:
         name:
+          maxLength: 100
           type: string
           minLength: 1
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     MenuItemCreate:
@@ -7232,6 +7243,7 @@ components:
       required: [name, menu_category_id, components]
       properties:
         name:
+          maxLength: 100
           type: string
           minLength: 1
         menu_category_id:
@@ -7246,6 +7258,7 @@ components:
             required: [name, base_price_vnd, quantity, takes_filling]
             properties:
               name:
+                maxLength: 100
                 type: string
                 minLength: 1
               base_price_vnd:
@@ -7297,6 +7310,7 @@ components:
       required: [reason, surcharges]
       properties:
         reason:
+          maxLength: 500
           type: string
           minLength: 1
         surcharges:
@@ -7381,6 +7395,7 @@ components:
       required: [name, price_vnd, items]
       properties:
         name:
+          maxLength: 100
           type: string
           minLength: 1
         price_vnd:
@@ -7409,6 +7424,7 @@ components:
       required: [name, price_vnd, items, reason]
       properties:
         name:
+          maxLength: 100
           type: string
           minLength: 1
         price_vnd:
@@ -7421,6 +7437,7 @@ components:
           items:
             $ref: '#/components/schemas/CreateMenuComboItem'
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     UpdateMenuComboPrice:
@@ -7432,6 +7449,7 @@ components:
           format: int64
           minimum: 1
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     HideMenuCombo:
@@ -7439,6 +7457,7 @@ components:
       required: [reason]
       properties:
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     MenuItemImageUpdate:
@@ -7520,6 +7539,7 @@ components:
       required: [name]
       properties:
         name:
+          maxLength: 100
           type: string
           minLength: 1
     UpdateMenuCategory:
@@ -7527,9 +7547,11 @@ components:
       required: [name, reason]
       properties:
         name:
+          maxLength: 100
           type: string
           minLength: 1
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     HideMenuCategory:
@@ -7537,6 +7559,7 @@ components:
       required: [reason]
       properties:
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     AssignMenuItemCategory:
@@ -7548,6 +7571,7 @@ components:
           format: int64
           minimum: 1
         reason:
+          maxLength: 500
           type: string
           description: Bắt buộc không rỗng sau cắt khoảng trắng khi chuyển danh mục; không lưu khi xếp lần đầu.
     AssignedTaskGuide:
@@ -7650,6 +7674,7 @@ components:
       required: [cancel_note]
       properties:
         cancel_note:
+          maxLength: 500
           type: string
           minLength: 1
           description: Cắt khoảng trắng và không rỗng.
@@ -7713,6 +7738,7 @@ components:
           type: string
           enum: [text, image, video]
         body:
+          maxLength: 5000
           type: string
           minLength: 1
         file:
@@ -7723,9 +7749,11 @@ components:
       required: [body, reason]
       properties:
         body:
+          maxLength: 5000
           type: string
           minLength: 1
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     OptionGroupsAdmin:
@@ -7787,6 +7815,7 @@ components:
       required: [name, surcharge_vnd]
       properties:
         name:
+          maxLength: 100
           type: string
           minLength: 1
         surcharge_vnd:
@@ -7820,6 +7849,7 @@ components:
       required: [reason]
       properties:
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     MenuOptionRef:
@@ -7835,6 +7865,7 @@ components:
       required: [reason]
       properties:
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     CreateTrainingRecord:
@@ -7847,6 +7878,7 @@ components:
           format: int64
           minimum: 1
         remark:
+          maxLength: 500
           type: [string, 'null']
           minLength: 1
         rating:
@@ -7858,12 +7890,14 @@ components:
       required: [reason]
       properties:
         remark:
+          maxLength: 500
           type: [string, 'null']
           minLength: 1
         rating:
           type: [string, 'null']
           enum: [pass, not_yet, null]
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     AssignedTaskMark:
@@ -7981,6 +8015,7 @@ components:
         due_at:
           $ref: '#/components/schemas/Instant'
         content:
+          maxLength: 500
           type: string
           minLength: 1
         assignee_person_id:
@@ -7995,6 +8030,7 @@ components:
         due_at:
           $ref: '#/components/schemas/Instant'
         content:
+          maxLength: 500
           type: string
           minLength: 1
         assignee_person_id:
@@ -8002,6 +8038,7 @@ components:
           format: int64
           minimum: 1
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     HideAssignedTask:
@@ -8009,6 +8046,7 @@ components:
       required: [reason]
       properties:
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     MarkAssignedTask:
@@ -8179,9 +8217,11 @@ components:
       required: [name]
       properties:
         name:
+          maxLength: 100
           type: string
           minLength: 1
         purchase_unit:
+          maxLength: 100
           type: [string, 'null']
           minLength: 1
     SetSupplyItemReminderRatio:
@@ -8192,6 +8232,7 @@ components:
           type: string
           pattern: '^(0(\.[0-9]{1,6})?|1(\.0{1,6})?)$'
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     SetSupplyItemTargetDays:
@@ -8204,6 +8245,7 @@ components:
           minimum: 1
           description: Số nguyên dương; null để ghi NULL và về mặc định 3. Không được thiếu khóa.
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     SetSupplyItemPurchaseUnit:
@@ -8211,6 +8253,7 @@ components:
       required: [purchase_unit]
       properties:
         purchase_unit:
+          maxLength: 100
           type: string
           minLength: 1
     CreateSupplyDayEntry:
@@ -8237,6 +8280,7 @@ components:
           $ref: '#/components/schemas/Measure'
           pattern: '^(0|[1-9][0-9]{0,8})(\.[0-9]{1,3})?$'
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     ExpenseReason:
@@ -8244,6 +8288,7 @@ components:
       required: [reason]
       properties:
         reason:
+          maxLength: 500
           type: string
           minLength: 1
           description: Lý do cắt khoảng trắng, bắt buộc không rỗng.
@@ -8254,6 +8299,7 @@ components:
           required: [name]
           properties:
             name:
+              maxLength: 100
               type: string
               minLength: 1
     CreateExpenseItem:
@@ -8265,6 +8311,7 @@ components:
           format: int64
           minimum: 1
         name:
+          maxLength: 100
           type: string
           minLength: 1
           description: Chỉ gửi cho mục thường; mục theo dõi lượng lấy tên từ thứ trong sổ.
@@ -8282,6 +8329,7 @@ components:
           format: int64
           minimum: 1
         reason:
+          maxLength: 500
           type: string
           minLength: 1
     CreateSupplyExpense:
@@ -8305,9 +8353,11 @@ components:
           format: int64
           minimum: 1
         name:
+          maxLength: 100
           type: string
           minLength: 1
         purchase_unit:
+          maxLength: 100
           type: string
           minLength: 1
         expense:
@@ -8375,6 +8425,7 @@ components:
       required: [name, paid_from_till, tracks_supply]
       properties:
         name:
+          maxLength: 100
           type: string
           minLength: 1
           description: Cắt khoảng trắng hai đầu, không được rỗng.
@@ -8442,6 +8493,7 @@ components:
           pattern: '^(0|[1-9][0-9]{0,8})(\.[0-9]{1,3})?$'
           description: Chỉ khi tạo khoản chi của khoản con nối; đặt con số mua vào của ngày nhập.
         reason:
+          maxLength: 500
           type: string
           description: Bắt buộc khi purchased_measure sửa một con số đã có và khác.
     UpdateExpense:
@@ -8465,6 +8517,7 @@ components:
         received_date:
           $ref: '#/components/schemas/SaleDate'
         reason:
+          maxLength: 500
           type: string
           minLength: 1
           description: Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa.
@@ -8749,6 +8802,7 @@ components:
           type: string
           enum: [good, ok, needs_work]
         remark:
+          maxLength: 500
           type: [string, 'null']
           minLength: 1
     UpdateStaffReview:
@@ -8759,6 +8813,7 @@ components:
           type: string
           enum: [good, ok, needs_work]
         remark:
+          maxLength: 500
           type: [string, 'null']
           minLength: 1
     CreateStaffNote:
@@ -8770,6 +8825,7 @@ components:
           format: int64
           minimum: 1
         body:
+          maxLength: 500
           type: string
           minLength: 1
     HideStaffItem:
@@ -9091,6 +9147,7 @@ components:
           format: 'int64'
           minimum: 1
         note:
+          maxLength: 500
           type: 'string'
           minLength: 1
           description: 'Nếu có phải còn chữ sau khi bỏ khoảng trắng; giữ nguyên từng byte.'
@@ -9531,6 +9588,7 @@ components:
             required: [delivery_address]
             properties:
               delivery_address:
+                maxLength: 300
                 type: string
                 minLength: 1
         - if:
@@ -9549,17 +9607,21 @@ components:
           type: string
           enum: [delivery, pickup]
         customer_phone:
+          maxLength: 20
           type: string
           minLength: 1
         delivery_address:
+          maxLength: 300
           type: [string, 'null']
         customer_needed_at:
           type: [string, 'null']
           format: date-time
           description: RFC 3339 có độ lệch; bắt buộc khi pickup.
         customer_name:
+          maxLength: 100
           type: [string, 'null']
         contact_note:
+          maxLength: 500
           type: [string, 'null']
         lines:
           type: array
@@ -9587,6 +9649,7 @@ components:
             required: [delivery_address]
             properties:
               delivery_address:
+                maxLength: 300
                 type: string
                 minLength: 1
       properties:
@@ -9596,15 +9659,19 @@ components:
           type: string
           enum: [door_delivery, shop_pickup]
         customer_phone:
+          maxLength: 20
           type: string
           minLength: 1
         delivery_address:
+          maxLength: 300
           type: [string, 'null']
         customer_needed_at:
           $ref: '#/components/schemas/Instant'
         customer_name:
+          maxLength: 100
           type: [string, 'null']
         contact_note:
+          maxLength: 500
           type: [string, 'null']
         lines:
           type: array
@@ -9749,6 +9816,7 @@ components:
           $ref: '#/components/schemas/MoneyVnd'
           description: Số giảm cả đơn, mặc định 0, không vượt tổng dòng; chỉ chủ quán nhập.
         discount_customer_name:
+          maxLength: 100
           type: [string, 'null']
           description: Tên khách không trắng khi giảm dương; không giảm chỉ nhận vắng hoặc null.
         cash_vnd:
@@ -9758,6 +9826,7 @@ components:
         debt_vnd:
           $ref: '#/components/schemas/MoneyVnd'
         debtor_name:
+          maxLength: 100
           type: string
           pattern: '\S'
     BillCreated:
@@ -9840,12 +9909,15 @@ components:
           $ref: '#/components/schemas/MoneyVnd'
           description: Số giảm cả đơn, mặc định 0, không vượt tổng dòng; chỉ chủ quán nhập.
         discount_customer_name:
+          maxLength: 100
           type: [string, 'null']
           description: Tên khách không trắng khi giảm dương; không giảm chỉ nhận vắng hoặc null.
         debtor_name:
+          maxLength: 100
           type: string
           pattern: '\S'
         debt_note:
+          maxLength: 500
           type: [string, 'null']
           description: Bắt buộc không trắng khi có nợ; cắt khoảng trắng hai đầu. Không nợ chỉ nhận vắng hoặc null.
     RefundRequest:
@@ -9864,6 +9936,7 @@ components:
           type: string
           enum: [cash, transfer]
         reason:
+          maxLength: 500
           type: string
           pattern: '\S'
     PrepaymentReturnRequest:
@@ -9880,6 +9953,7 @@ components:
         take_transfer_vnd:
           $ref: '#/components/schemas/MoneyVnd'
         reason:
+          maxLength: 500
           type: string
           pattern: '\S'
     CashLine:
@@ -9999,6 +10073,7 @@ components:
           required: [reason]
           properties:
             reason:
+              maxLength: 500
               type: string
               minLength: 1
               description: Bắt buộc không trắng; cắt khoảng trắng hai đầu, dùng cho dòng mở lại và vết sửa.
@@ -10007,6 +10082,7 @@ components:
       additionalProperties: true
       properties:
         gap_explanation:
+          maxLength: 500
           type: [string, 'null']
           description: Ngày lệch bắt buộc giải thích không trắng; cắt khoảng trắng hai đầu, không gõ cất null. Chỉ chủ quán được ký.
     DayReconciled:
@@ -10163,6 +10239,7 @@ components:
             required: [delivery_address]
             properties:
               delivery_address:
+                maxLength: 300
                 type: string
                 pattern: '\S'
       properties:
@@ -10193,15 +10270,19 @@ components:
           type: string
           enum: [shop_pickup, door_delivery]
         customer_phone:
+          maxLength: 20
           type: string
           pattern: '\S'
         customer_needed_at:
           $ref: '#/components/schemas/Instant'
         delivery_address:
+          maxLength: 300
           type: [string, 'null']
         customer_name:
+          maxLength: 100
           type: [string, 'null']
         contact_note:
+          maxLength: 500
           type: [string, 'null']
         cash_vnd:
           $ref: '#/components/schemas/MoneyVnd'
@@ -10210,12 +10291,15 @@ components:
         debt_vnd:
           $ref: '#/components/schemas/MoneyVnd'
         debtor_name:
+          maxLength: 100
           type: [string, 'null']
         debt_note:
+          maxLength: 500
           type: [string, 'null']
         discount_vnd:
           $ref: '#/components/schemas/MoneyVnd'
         discount_customer_name:
+          maxLength: 100
           type: [string, 'null']
         prepaid_cash_vnd:
           type: integer
@@ -11063,6 +11147,7 @@ components:
         base_price_vnd:
           $ref: '#/components/schemas/MoneyVnd'
         reason:
+          maxLength: 500
           type: string
           minLength: 1
           description: Sau khi bỏ khoảng trắng đầu cuối phải còn nội dung.
@@ -11084,6 +11169,7 @@ components:
         surcharge_vnd:
           $ref: '#/components/schemas/MoneyVnd'
         reason:
+          maxLength: 500
           type: string
           minLength: 1
           description: Sau khi bỏ khoảng trắng đầu cuối phải còn nội dung.
@@ -11107,6 +11193,7 @@ components:
           format: int32
           minimum: 1
         reason:
+          maxLength: 500
           type: string
           minLength: 1
           description: Sau khi bỏ khoảng trắng đầu cuối phải còn nội dung.
@@ -11143,6 +11230,7 @@ components:
           format: int32
           minimum: 1
         reason:
+          maxLength: 500
           type: string
           minLength: 1
           pattern: '\S'
@@ -11155,6 +11243,7 @@ components:
           required: [name, base_price_vnd, takes_filling, station_code]
           properties:
             name:
+              maxLength: 100
               type: string
               minLength: 1
               pattern: '\S'
@@ -11186,6 +11275,7 @@ components:
       additionalProperties: true
       properties:
         reason:
+          maxLength: 500
           type: string
           minLength: 1
           description: Sau khi bỏ khoảng trắng đầu cuối phải còn nội dung.
@@ -11205,6 +11295,7 @@ components:
       additionalProperties: true
       properties:
         reason:
+          maxLength: 500
           type: string
           minLength: 1
           description: Sau khi bỏ khoảng trắng đầu cuối phải còn nội dung.
@@ -11220,6 +11311,50 @@ components:
 # internal (không bao giờ là luật người dùng chạm tới) hoặc unreviewed (chưa lát nào xét — chạy như
 # internal_error). Lát dựng cửa chạm một bảng thì xét lại dòng của bảng ấy (01-hop-dong-api.md §4).
 x-constraint-errors:
+  # T-432 (ADR-155): trần độ dài chữ người gõ.
+  account_email_length_check: invalid_request
+  account_requested_display_name_length_check: invalid_request
+  assigned_task_content_length_check: invalid_request
+  assigned_task_guide_body_length_check: invalid_request
+  attendance_day_cancel_note_length_check: invalid_request
+  bill_debt_note_length_check: invalid_request
+  bill_debtor_name_length_check: invalid_request
+  bill_discount_customer_name_length_check: invalid_request
+  customer_account_delivery_address_length_check: invalid_request
+  customer_account_delivery_name_length_check: invalid_request
+  customer_account_delivery_phone_length_check: invalid_request
+  customer_account_display_name_length_check: invalid_request
+  customer_account_email_length_check: invalid_request
+  customer_account_pending_email_length_check: invalid_request
+  customer_email_verification_email_length_check: invalid_request
+  dining_table_label_length_check: invalid_request
+  expense_category_name_length_check: invalid_request
+  expense_item_name_length_check: invalid_request
+  menu_category_name_length_check: invalid_request
+  menu_combo_name_length_check: invalid_request
+  menu_component_name_length_check: invalid_request
+  menu_item_name_length_check: invalid_request
+  menu_option_name_length_check: invalid_request
+  option_group_name_length_check: invalid_request
+  order_line_item_name_length_check: invalid_request
+  order_line_component_component_name_length_check: invalid_request
+  order_line_option_option_group_name_length_check: invalid_request
+  order_line_option_option_name_length_check: invalid_request
+  person_display_name_length_check: invalid_request
+  reconciled_day_gap_explanation_length_check: invalid_request
+  reconciled_day_reopening_reason_length_check: invalid_request
+  record_revision_reason_length_check: invalid_request
+  refund_reason_length_check: invalid_request
+  sales_order_contact_note_length_check: invalid_request
+  sales_order_customer_name_length_check: invalid_request
+  sales_order_customer_phone_length_check: invalid_request
+  sales_order_delivery_address_length_check: invalid_request
+  staff_note_body_length_check: invalid_request
+  staff_review_remark_length_check: invalid_request
+  supply_item_name_length_check: invalid_request
+  supply_item_purchase_unit_length_check: invalid_request
+  training_record_remark_length_check: invalid_request
+  wrong_make_note_note_length_check: invalid_request
   # KC-06: id/cờ/dấu cặp do cửa cấp trong một giao dịch; tên, trạng thái cặp do trigger giữ.
   expense_category_id_tracks_supply_key: internal
   expense_item_category_tracks_supply_fkey: internal

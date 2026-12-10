@@ -1,0 +1,46 @@
+-- T-432 — gỡ đúng 43 ràng buộc độ dài theo thứ tự ngược bước xuôi.
+-- Không có khoá chặn "đường lùi từ chối": ràng buộc không cất dữ liệu,
+-- nên luật 2 của 07-thu-tu-migration.md cho phép gỡ mà không xoá dòng đã ghi.
+ALTER TABLE wrong_make_note DROP CONSTRAINT wrong_make_note_note_length_check;
+ALTER TABLE training_record DROP CONSTRAINT training_record_remark_length_check;
+ALTER TABLE supply_item DROP CONSTRAINT supply_item_purchase_unit_length_check;
+ALTER TABLE supply_item DROP CONSTRAINT supply_item_name_length_check;
+ALTER TABLE staff_review DROP CONSTRAINT staff_review_remark_length_check;
+ALTER TABLE staff_note DROP CONSTRAINT staff_note_body_length_check;
+ALTER TABLE sales_order DROP CONSTRAINT sales_order_delivery_address_length_check;
+ALTER TABLE sales_order DROP CONSTRAINT sales_order_customer_phone_length_check;
+ALTER TABLE sales_order DROP CONSTRAINT sales_order_customer_name_length_check;
+ALTER TABLE sales_order DROP CONSTRAINT sales_order_contact_note_length_check;
+ALTER TABLE refund DROP CONSTRAINT refund_reason_length_check;
+ALTER TABLE record_revision DROP CONSTRAINT record_revision_reason_length_check;
+ALTER TABLE reconciled_day_reopening DROP CONSTRAINT reconciled_day_reopening_reason_length_check;
+ALTER TABLE reconciled_day DROP CONSTRAINT reconciled_day_gap_explanation_length_check;
+ALTER TABLE person DROP CONSTRAINT person_display_name_length_check;
+ALTER TABLE order_line_option DROP CONSTRAINT order_line_option_option_name_length_check;
+ALTER TABLE order_line_option DROP CONSTRAINT order_line_option_option_group_name_length_check;
+ALTER TABLE order_line_component DROP CONSTRAINT order_line_component_component_name_length_check;
+ALTER TABLE order_line DROP CONSTRAINT order_line_item_name_length_check;
+ALTER TABLE option_group DROP CONSTRAINT option_group_name_length_check;
+ALTER TABLE menu_option DROP CONSTRAINT menu_option_name_length_check;
+ALTER TABLE menu_item DROP CONSTRAINT menu_item_name_length_check;
+ALTER TABLE menu_component DROP CONSTRAINT menu_component_name_length_check;
+ALTER TABLE menu_combo DROP CONSTRAINT menu_combo_name_length_check;
+ALTER TABLE menu_category DROP CONSTRAINT menu_category_name_length_check;
+ALTER TABLE expense_item DROP CONSTRAINT expense_item_name_length_check;
+ALTER TABLE expense_category DROP CONSTRAINT expense_category_name_length_check;
+ALTER TABLE dining_table DROP CONSTRAINT dining_table_label_length_check;
+ALTER TABLE customer_email_verification DROP CONSTRAINT customer_email_verification_email_length_check;
+ALTER TABLE customer_account DROP CONSTRAINT customer_account_pending_email_length_check;
+ALTER TABLE customer_account DROP CONSTRAINT customer_account_email_length_check;
+ALTER TABLE customer_account DROP CONSTRAINT customer_account_display_name_length_check;
+ALTER TABLE customer_account DROP CONSTRAINT customer_account_delivery_phone_length_check;
+ALTER TABLE customer_account DROP CONSTRAINT customer_account_delivery_name_length_check;
+ALTER TABLE customer_account DROP CONSTRAINT customer_account_delivery_address_length_check;
+ALTER TABLE bill DROP CONSTRAINT bill_discount_customer_name_length_check;
+ALTER TABLE bill DROP CONSTRAINT bill_debtor_name_length_check;
+ALTER TABLE bill DROP CONSTRAINT bill_debt_note_length_check;
+ALTER TABLE attendance_day DROP CONSTRAINT attendance_day_cancel_note_length_check;
+ALTER TABLE assigned_task_guide DROP CONSTRAINT assigned_task_guide_body_length_check;
+ALTER TABLE assigned_task DROP CONSTRAINT assigned_task_content_length_check;
+ALTER TABLE account DROP CONSTRAINT account_requested_display_name_length_check;
+ALTER TABLE account DROP CONSTRAINT account_email_length_check;

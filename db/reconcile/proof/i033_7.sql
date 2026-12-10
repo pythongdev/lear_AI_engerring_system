@@ -1,4 +1,4 @@
--- kêu: I-033/7
+-- kêu: I-033/7 QD-62
 DO $$ BEGIN
   PERFORM set_config('shop.actor_person_id', pg_temp.bc_nguoi('Chủ quán')::text, true);
   PERFORM set_config('shop.revision_reason', 'lỗi cài I-033', true);

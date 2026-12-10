@@ -9471,3 +9471,43 @@ chỉ mục.
 
 **Applies to:** `QC-19` · `T-422` · `T-423` · `T-425` · `QD-50` · `scripts/db-check.sh` · `scripts/db-check.test.sh` ·
 `scripts/db-check-fk-index.ignore`.
+
+## ADR-155 — Chữ người gõ có trần độ dài theo năm nhóm; trần đặt ở database bằng CHECK tên `<bảng>_<cột>_length_check`, ánh xạ `invalid_request`, hợp đồng mang `maxLength`
+
+**Status:** **Đã chốt** (2026-12-10, Claude Code viết ở `T-432`, mức **L2**; chủ repo chọn con số *"Theo đề nghị"* 2026-12-10).
+
+**Context:** Lượt rà database thứ ba (`work/proposals/improve/data-base/danh-gia-db-2026-12-09.md` §6, DB-F) đếm 76 cột `text`
+không có ràng buộc độ dài; hợp đồng chỉ có `maxLength` ở bốn trường chat; backend chỉ kiểm độ dài câu chat, tin hộp tin, tên
+bộ Yêu thích. `sales_order.customer_name` và `sales_order.contact_note` không có CHECK nào. T-431 đã chặn thô thân request quá
+64 KiB, nhưng một tên 60 000 chữ vẫn lọt, rồi bị chụp hai lần vào `record_revision` mỗi lần sửa dòng và hiện lên màn quầy.
+
+**Decision:**
+
+1. **Năm nhóm, con số chủ repo chọn 2026-12-10:** tên (người, món, loại, đơn vị mua, nhãn bàn) **100** chữ · số điện thoại
+   người gõ tự do **20** · địa chỉ giao **300** · ghi chú, lý do, nhận xét, nội dung việc giao **500** · nội dung hướng dẫn
+   đào tạo bằng chữ **5 000**. Thêm một nhóm Claude suy ra, không phải lời chủ repo: **thư điện tử 254** — giới hạn kỹ thuật
+   của địa chỉ thư (RFC 5321), không phải quyết định kinh doanh. Xếp *nội dung việc giao* vào nhóm 500 là suy luận của Claude.
+2. **"Chữ" là ký tự Unicode, đo bằng `char_length`**, không phải byte — khớp `maxLength` của JSON Schema và
+   `utf8.RuneCountInString` mà backend đã dùng.
+3. **Trần đặt ở database** bằng một CHECK riêng mỗi cột, tên `<bảng>_<cột>_length_check` (`QC-10`), định nghĩa đúng
+   `char_length(<cột>) <= N`. Cột đã có CHECK khác giữ nguyên; trần là ràng buộc thứ hai, để tên từ chối chỉ đúng một lý do.
+   Database là lớp duy nhất mọi đường ghi đều qua (cửa, trợ lý chat, nhập tay) — đặt ở đây thì không đường nào lọt.
+4. **Mỗi tên mới ánh xạ `invalid_request`** ở `x-constraint-errors` của `openapi.yaml`; không thêm kiểm độ dài vào từng
+   handler. Hệ quả có tên: lời từ chối đi qua database **không mang `field`** (khuôn `FromDB` hôm nay). Giao diện tự chặn trước
+   bằng `maxLength` của hợp đồng nên người dùng thường không gặp lời này.
+5. **Hợp đồng mang `maxLength`** đúng số ở mọi trường thân request ghi vào các cột ấy; tăng phiên bản phụ, sinh lại
+   `schema.ts`. Ô nhập ở `fe/` dùng số ấy là việc riêng sau task này.
+6. **Quy ước `QD-62`** (`docs/product/2-db/01-quy-uoc-du-lieu.md` §7) giữ luật cho cột về sau: mỗi cột văn bản cho người đọc
+   (`QD-60`) có trần độ dài, hoặc được chặn bởi CHECK dạng danh sách giá trị hay biểu thức chính quy có độ dài; phép kiểm chạy
+   trong `db-check` như mọi `QD`.
+7. **Ngoài phạm vi, có tên:** mã máy sinh mà máy khách gửi (`submission_code` của đơn, báo nghỉ, tin hộp tin) chưa có trần —
+   chúng theo `QD-61`, không theo nhóm chữ người gõ; cột chép tên lúc bán (`order_line.item_name`…) được trần 100 vì chép từ
+   tên menu đã có trần.
+
+**Rejected alternatives:**
+- *Đổi cột sang `varchar(N)`.* Cùng tác dụng nhưng lệch `QC-04` (một vai trò cột một kiểu `text`), đổi kiểu là viết lại bảng,
+  và lời từ chối `string_data_right_truncation` không mang tên ràng buộc để ánh xạ.
+- *Chỉ kiểm ở backend.* Phải sửa từng handler và từng công cụ ghi của trợ lý chat; đường ghi mới quên kiểm thì lọt.
+- *Một CHECK gộp mọi cột của một bảng.* Tên từ chối không còn nói cột nào quá dài.
+
+**Applies to:** `QD-60` · `QD-62` · `QC-04` · `QC-10` · `T-431` · `T-432` · `I-018` · `openapi.yaml` `x-constraint-errors`.

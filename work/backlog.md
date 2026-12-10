@@ -93,7 +93,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## Ready
 
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
-- [ ] T-432 **Chữ người gõ (tên khách, ghi chú, địa chỉ giao, lý do, nhận xét…) không có độ dài tối đa ở database, hợp đồng lẫn backend** — L2 (lược đồ và hợp đồng công khai), mở 2026-12-10 từ lượt rà database thứ ba (`work/proposals/improve/data-base/danh-gia-db-2026-12-09.md` §6, DB-F), chủ repo bảo *"bạn hãy làm tiếp"*; **chờ chủ repo chọn con số độ dài** trước khi viết ADR · [chi tiết](#t-432)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
 - [x] QR-02 **Cửa theo dõi bàn chưa trả danh sách lượt (giờ, trạng thái, tiền mỗi lượt)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-02); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `rounds` trong cửa theo dõi bàn, hợp đồng 0.93.0
@@ -114,6 +113,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-432 **Chữ người gõ (tên khách, ghi chú, địa chỉ giao, lý do, nhận xét…) không có độ dài tối đa ở database, hợp đồng lẫn backend** — L2 (lược đồ và hợp đồng công khai), mở 2026-12-10 từ lượt rà database thứ ba (DB-F); chủ repo chọn con số *"Theo đề nghị"* 2026-12-10 → **ADR-155**, `QD-62`; Claude viết test trước, Codex làm trong `../lean_wt/T-432`, Claude chạy `db-check` · `be-check` · `fe-check` và duyệt · [chi tiết](#t-432); **xong 2026-12-10**: bước 58, 43 trần, hợp đồng 0.97.0; Codex làm, Claude duyệt, sửa `gofmt`, dữ liệu test KC-06 quá 100 chữ, khai QD-62 cho năm lỗi cài và thêm lỗi cài `qd62`; db-check · be-check 35/35 xanh trong worktree
 - [x] VH-10 **Trạng thái và sáng/tối của trang Vận hành chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-10); **xong 2026-12-10**: Claude tự làm, thang ADR-152 + test CSS
 - [x] VH-09 **Bàn đang phục vụ, Sơ đồ bàn, Lịch sử còn là bảng, chưa thành danh sách gập** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-09); **xong 2026-12-10**: Claude tự làm
 - [x] VH-08 **Cộng thử ghép đơn chưa có thẻ đơn chờ theo kênh và khối so sánh trước/sau khi cộng** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-08); **xong 2026-12-10**: Claude tự làm
@@ -785,23 +785,39 @@ Phạm vi: `be/internal/middleware/`, `be/cmd/server/router.go`, `be/cmd/server/
 
 Nguồn: lượt rà database thứ ba (DB-F). 76 cột `text` không có ràng buộc độ dài; hợp đồng chỉ có `maxLength` ở bốn trường
 chat; backend chỉ kiểm độ dài câu chat, tin hộp tin và tên bộ Yêu thích. `sales_order.customer_name` và
-`sales_order.contact_note` còn không có CHECK nào (cột chữ khác đều có ít nhất luật không rỗng). Mỗi lần sửa một dòng, cả
-chuỗi bị chụp hai lần vào `record_revision`. T-431 chặn thân quá 64 KiB; task này đặt giới hạn đúng cỡ cho từng trường.
+`sales_order.contact_note` còn không có CHECK nào. Mỗi lần sửa một dòng, cả chuỗi bị chụp hai lần vào `record_revision`.
+T-431 chặn thân quá 64 KiB; task này đặt trần đúng cỡ cho từng cột.
 
-**Chờ chủ repo:** con số độ dài cho từng nhóm. Claude đề nghị: tên người và tên món 100 chữ, số điện thoại 20, địa chỉ giao
-300, ghi chú, lý do, nhận xét 500, nội dung hướng dẫn đào tạo 5 000. Mã máy sinh (`*_code`, băm) đã có CHECK hình dạng, không
-thuộc task này.
+Chủ repo chọn con số 2026-12-10 (*"Theo đề nghị"*): tên 100 · số điện thoại 20 · địa chỉ giao 300 · ghi chú, lý do, nhận xét
+500 · hướng dẫn đào tạo 5 000; Claude thêm thư điện tử 254 (RFC 5321). Thiết kế: **ADR-155**; luật cho cột về sau: `QD-62`.
+Danh sách 43 cột là output phép kiểm `QD-62` trên database dev, chép vào `db/tests/t432_text_length.sql`.
 
-Acceptance dự kiến (chốt khi có con số):
-1. Quy ước mới `QD-XX` ở `docs/product/2-db/01-quy-uoc-du-lieu.md`, kèm ADR.
-2. Migration thêm `CHECK (char_length(col) <= N)` cho từng cột chữ người gõ; test database từ chối chuỗi N + 1, nhận chuỗi N;
-   `db-check` xuôi · lùi · xuôi lại xanh. Trước khi thêm, đo dữ liệu dev không có dòng nào vượt.
-3. `openapi.yaml` thêm `maxLength` đúng số, tăng phiên bản phụ, `schema.ts` sinh lại; tên ràng buộc mới ánh xạ
-   `invalid_request` kèm `field`.
-4. `db-check`, `be-check`, `fe-check`, `./scripts/gate.sh` xanh.
+Acceptance (viết trước khi sửa, Claude 2026-12-10):
+1. `db/tests/t432_text_length.sql` (Claude viết, đỏ trước migration trên dev: *43 cột thiếu hay sai trần độ dài*) xanh: 43
+   CHECK `<bảng>_<cột>_length_check` đúng `char_length(<cột>) <= N`; 100 chữ có dấu nhận, 101 từ chối khi thêm và khi sửa.
+2. Phép kiểm `QD-62` trong `db-check` ra rỗng; `db-check` xuôi · lùi · xuôi lại xanh qua bước 58.
+3. `be/cmd/server/yc22_do_dai_chu_test.go` `TestYC22_LienHeDonWebCoTranDoDai` (Claude viết) xanh: đơn web đúng trần ⇒ 201;
+   tên 101, ghi chú 501, địa chỉ 301 chữ ⇒ 400 `invalid_request`, không ghi đơn.
+4. `openapi.yaml`: 43 tên mới ở `x-constraint-errors` là `invalid_request`; mọi trường thân **request** ghi vào 43 cột mang
+   `maxLength` đúng số; phiên bản phụ tăng; `fe/src/lib/api/schema.ts` sinh lại; Gate 1g xanh.
+5. `07-thu-tu-migration.md` có dòng bước 58; `./scripts/gate.sh` xanh (db-check, be-check, fe-check).
 
-Phạm vi dự kiến: `db/migrations/*`, `db/tests/*`, `docs/product/2-db/`, `docs/product/3-be/openapi.yaml`,
-`fe/src/lib/api/schema.ts`, `docs/decisions.md`, `work/backlog.md`. Chưa bắt đầu.
+Ngoài phạm vi (ADR-155 điểm 7): `submission_code` máy khách gửi; ô nhập `fe/` dùng `maxLength` là việc sau.
+
+Bàn giao 2026-12-10: thực hiện Codex (`codex exec`, worktree `../lean_wt/T-432`, nhánh `codex/T-432`, nền `7c33d93`;
+phiếu và báo cáo ở `../lean_wt/_claude_logs/T-432/`) · duyệt Claude: đối chiếu 43 câu migration với bảng cột bằng script,
+chạy `gofmt` cho `apierr.go`; `TestI025_KC06_…` đỏ vì tên thứ test ghép hai lần `t.Name()` thành 104 chữ — rút tiền tố, không
+đổi điều kiện kiểm; năm lỗi cài (`i033_7`, `i035_2`, `i038_4`, `qd01`, `qd60`) gỡ trần hay dựng cột chữ mới nên khai thêm
+`QD-62`, thêm lỗi cài `qd62`; hợp đồng đặt lại trên HEAD thành `0.97.0` vì VH-02 đã lấy `0.96.0`. Bằng chứng: `db-check` PASS
+(58 bước, 70 file test, 169 câu · 172 lỗi cài); `be-check` 35/35; `fe-check` apigen, typecheck, 1 295 test xanh, `next build`
+đỏ vì `node_modules` là symlink trong worktree (môi trường); Gate 1b đỏ trong worktree vì file chưa track của việc khác.
+Còn lại: ô nhập `fe/` dùng `maxLength` (ADR-155 điểm 5); `submission_code` chưa có trần (điểm 7).
+
+Phạm vi: `db/migrations/20261210120000_tran_do_dai_chu.*`, `db/tests/t432_text_length.sql`, `db/reconcile/proof/`,
+`be/internal/apierr/apierr.go`, `be/internal/nguyenlieu/nhac_kiem_test.go`,
+`docs/product/2-db/01-quy-uoc-du-lieu.md`, `docs/product/2-db/07-thu-tu-migration.md`, `docs/product/3-be/openapi.yaml`,
+`docs/product/3-be/01-hop-dong-api.md`, `fe/src/lib/api/schema.ts`, `be/cmd/server/yc22_do_dai_chu_test.go`,
+`docs/decisions.md`, `work/backlog.md`.
 
 <a id="t-428"></a>
 <a id="t-429"></a>
