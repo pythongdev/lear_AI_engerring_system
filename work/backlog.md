@@ -96,7 +96,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] QR-16 **Ô tìm và hàng danh mục của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-16)
 - [ ] QR-17 **Thẻ món dạng *Danh sách* của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-17)
 
-- [ ] T-442 **Đơn gấp và đơn khách bận chưa lấy được ngay chưa có trong máy** — L3 (thứ tự đơn, hợp đồng công khai, số *lượt trước bạn*), mở 2026-12-10 ở DKL-01 theo lời `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*; chờ U-135, U-136; Claude thiết kế + ADR trước code · [chi tiết](#t-442)
+- [ ] T-445 **Đơn web bị từ chối hay huỷ chưa vào danh sách *Cần gọi lại* ở trang Vận hành** — L2 (lược đồ, hợp đồng, ghi người gọi), mở 2026-12-10 ở T-444 theo lời shop-facts §6.24 *lượt hai*; Claude thiết kế trước khi giao · [chi tiết](#t-445)
+- [ ] T-442 **Đơn gấp và đơn khách bận chưa lấy được ngay chưa có trong máy** — L3 (thứ tự đơn, hợp đồng công khai, số *lượt trước bạn*), mở 2026-12-10 ở DKL-01 theo lời `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*; U-135 · U-136 có lời 2026-12-10 (T-444); Claude thiết kế + ADR trước code · [chi tiết](#t-442)
 - [ ] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
 - [ ] DKL-03 **Đặt đơn web xong vẫn ở `/dat-mon`, chưa chuyển sang trang theo dõi `/khach/don`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-03)
 - [ ] DKL-04 **`/khach/don` chưa có đầu trang *Đơn của bạn*, chưa tự đọc lại 15 giây, chưa chọn đơn đang theo dõi** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-04)
@@ -125,6 +126,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-444 **Ba câu về đơn gấp, đơn khách bận và báo gọi lại (U-135, U-136, U-137) chưa có lời** — L1 (ghi lời chốt vào owner, không đổi code), chủ repo trả lời 2026-12-10 · [chi tiết](#t-444); **xong 2026-12-10**
 - [x] QR-13 **Trang QR sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-13)
 - [x] QR-12 **Trạng thái và sáng/tối của trang QR chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-12)
 - [x] DKL-01 **Bản thiết kế trang theo dõi đơn khách cần lời ba chỗ: câu khi đơn bị từ chối, số lượt trước bạn cho đơn web, đơn cho ngày khác** — L1, Claude hỏi chủ repo, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-01); **xong 2026-12-10**: lời vào shop-facts §6.24, mở U-135…U-137 và T-442
@@ -804,6 +806,27 @@ chín dòng Ready ở đây; dòng §2 của `CLAUDE.md` trỏ tới sổ; chú 
 *đếm từ `components` như QR-08* (`PriceLine` đã có `components`); gate tài liệu xanh. Ba chỗ cần lời (câu khi bị từ chối,
 số lượt cho đơn web vì §6.24 chỉ nói khách đã ngồi bàn, đơn cho ngày khác) để DKL-01 hỏi, không tự quyết.
 
+<a id="t-444"></a>
+### T-444 — Ghi lời U-135 · U-136 · U-137
+
+Ba câu DKL-01 mở 2026-12-10 về đơn gấp, đơn khách bận và báo gọi lại khách. Chủ repo chọn trong câu hỏi có sẵn phương án cùng
+ngày. Acceptance: 1. Lời vào `master_plan/shop-facts.md` §6.24 *lượt hai* (lời tách với suy ra) và nhật ký §7. 2. Ba câu dời
+xuống *Đã có lời giải* của `docs/product/99-unknowns.md`, mục lục cập nhật. 3. T-442 bỏ *chờ*; danh sách *Cần gọi lại* thành
+T-445. 4. `./scripts/gate.sh` xanh.
+Scope: `master_plan/shop-facts.md`, `docs/product/99-unknowns.md`, `work/backlog.md`.
+
+**Bàn giao.** Claude làm 2026-12-10: bốn điểm Acceptance đã làm; `check-doc-status` xanh, brief không còn in U-135…U-137.
+
+<a id="t-445"></a>
+### T-445 — Danh sách *Cần gọi lại* ở trang Vận hành
+
+Lời chủ repo 2026-12-10 (`master_plan/shop-facts.md` §6.24 *lượt 2026-12-10* và *lượt hai*): đơn web bị từ chối hay huỷ thì cảm
+ơn khách, báo người đứng quầy và chủ quán; trang Vận hành có mục *Cần gọi lại* kèm số điện thoại khách, ai gọi xong bấm *Đã
+gọi*, máy ghi người gọi và giờ gọi. Chạm lược đồ (dấu đã gọi + người + giờ), hợp đồng (đọc danh sách, cửa ghi *Đã gọi*, quyền
+của quầy và chủ quán) và trang Vận hành ⇒ **L2**: Claude thiết kế, ghi ADR nếu có lựa chọn, tách lát DB · BE · FE.
+Chỗ lời còn hở, hỏi ở bước thiết kế: danh sách gồm cả đơn khách tự huỷ hay chỉ đơn quán từ chối; mục rời danh sách khi nào.
+Acceptance (bước thiết kế): 1. Thiết kế + ADR nếu cần. 2. Lát DB · BE · FE thành task có Acceptance và test.
+
 <a id="t-442"></a>
 ### T-442 — Đơn gấp và đơn khách bận chưa lấy được ngay
 
@@ -811,8 +834,9 @@ Lời chủ repo 2026-12-10 (`master_plan/shop-facts.md` §6.24 *lượt 2026-12
 đơn web, kèm hai chức năng **đơn gấp** và **khách bận chưa lấy được ngay**; đơn đặt trước tới lấy muộn **chuyển thành gấp** khi
 khách tới. Chạm §6.24 gốc (*máy không tự xếp thứ tự bưng thay người*), ADR-153 điểm 3 (cách đếm lượt) và `orders_ahead` của
 DKL-02 ⇒ **L3**: thiết kế, ADR, duyệt thiết kế trước mọi dòng code, rồi tách lát L1/L2.
-**Chờ** U-135 (ai đánh dấu gấp, gấp đứng trước đơn nào) và U-136 (máy làm gì với đơn khách bận) — `docs/product/99-unknowns.md`.
-U-137 (báo POS · chủ quán gọi lại khách) có thể thành task riêng sau khi có lời.
+**Lời đã có** (T-444, 2026-12-10, shop-facts §6.24 *lượt hai*): quầy hoặc chủ quán bấm *Gấp*, đơn gấp đứng đầu hàng và được đếm vào
+*lượt trước bạn*; đơn khách bận tạm gác tới giờ hẹn. Chỗ lời còn hở (phút *gần giờ hẹn*, ai ghi giờ hẹn, mốc *tới lấy muộn*)
+hỏi lại ở bước thiết kế. Danh sách *Cần gọi lại* (U-137) là **T-445**, không thuộc task này.
 Acceptance (bước thiết kế): 1. Một ADR chọn chỗ lưu dấu gấp/khách bận, ai bấm, vết ai bấm lúc nào, và cách số *lượt trước bạn*
 tính khi có hai dấu ấy. 2. Lát DB · BE · FE tách thành task L1/L2 có Acceptance. 3. Không đổi §6.24 gốc khi U-135 chưa có lời.
 

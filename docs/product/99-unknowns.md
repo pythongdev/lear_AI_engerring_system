@@ -14,7 +14,7 @@
      (docs/decisions.md ADR-007 · work/findings.md F-008). Chuyển mấy dòng dưới
      đây xuống dưới tiêu đề ấy là đẻ ra đúng bấy nhiêu câu hỏi ma. -->
 
-- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435).
+- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444).
 - [Cách viết một câu ở đây](#cach-viet) — hợp đồng hình dạng giữa mục này và `scripts/brief.sh`;
   đọc nó trước khi thêm, sửa hay đóng một câu
 - [Đã có lời giải](#da-co-loi-giai) — câu đã đóng, xếp theo lượt trả lời của chủ quán, kèm nguyên
@@ -186,27 +186,8 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   khách ở trang chủ quán, một nhãn cạnh đơn cũ của tài khoản ấy, hay chỉ cần có trong database? (Mở 2026-12-10, Claude,
   T-436; lời `master_plan/shop-facts.md` §8.8 *lượt bảy* nói *"để tôi biết"*, chưa nói màn nào.) Ai trả lời: chủ quán
   hoặc chủ repo. Chặn gì: màn hiện tài khoản đã xoá cho chủ quán; lát DB · BE · FE của T-436 vẫn chạy, dấu cất ở database.
-**Ngày 2026-12-10, DKL-01 mở U-135, U-136 và U-137** khi ghi lời chủ repo về trang theo dõi đơn khách vào
-`master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*: lời nói **cần** chức năng, chưa nói ai bấm và máy làm gì.
-
-<a id="u-135"></a>
-- **U-135** — Đơn **gấp** (*urgent*) do **ai đánh dấu** (khách khi đặt, người đứng quầy, chủ quán, hay máy tự chuyển khi khách
-  đặt trước tới lấy muộn), và đơn gấp **đứng trước những đơn nào** (mọi đơn đang chờ, hay chỉ đơn cùng kênh)? Khách khác có thấy
-  số *lượt trước bạn* của mình tăng lên khi một đơn gấp chen trước không? (Mở 2026-12-10, Claude, DKL-01; lời §6.24 *lượt
-  2026-12-10* nói *"hãy làm fundtion"*, còn §6.24 gốc nói *máy không tự xếp thứ tự bưng thay người*.) Ai trả lời: chủ quán hoặc
-  chủ repo. Chặn gì: thiết kế T-442 và cách đếm `orders_ahead` của DKL-02 khi có đơn gấp; DKL-02 vẫn làm được phần đếm theo
-  *ai tới trước*.
-<a id="u-136"></a>
-- **U-136** — Đơn **khách bận chưa lấy được ngay** thì máy làm gì: **tạm gác** đơn (không tính vào lượt của người khác cho tới
-  khi khách tới), vẫn làm món ngay rồi để chờ, hay chỉ ghi chú cho người đứng quầy? Ai đánh dấu — khách khi đặt (chọn *lấy lúc
-  …*) hay người đứng quầy? (Mở 2026-12-10, Claude, DKL-01; lời §6.24 *lượt 2026-12-10*.) Ai trả lời: chủ quán hoặc chủ repo.
-  Chặn gì: thiết kế T-442; số *lượt trước bạn* có trừ đơn tạm gác hay không.
-<a id="u-137"></a>
-- **U-137** — Đơn web bị từ chối hay huỷ thì người đứng quầy và chủ quán **được báo qua đâu** (hộp tin của app, chuông ở trang
-  Vận hành, hay chỉ danh sách *cần gọi lại*), báo cho **những ca nào** (quán từ chối, khách tự huỷ, máy huỷ đơn chưa duyệt), và
-  máy có **ghi lại ai đã gọi** cho khách không? (Mở 2026-12-10, Claude, DKL-01; lời §6.24 *lượt 2026-12-10* nói *"thống báo lại
-  cho pos và chủ quản 1 trong 2 sẽ gọi điện"*.) Ai trả lời: chủ quán hoặc chủ repo. Chặn gì: chức năng báo gọi lại; **không**
-  chặn câu cảm ơn trên trang khách (DKL-05 · DKL-08).
+**Ngày 2026-12-10, DKL-01 mở U-135, U-136 và U-137 — đóng cùng ngày** khi chủ repo chọn trong câu hỏi có sẵn phương án.
+Lời đã vào `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*. Ba câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-09, bản thử /ban/3 mở U-131 — đóng cùng ngày (QR-01)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
 Lời đã vào `master_plan/shop-facts.md` §1 dòng *Giờ nhận ship*. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-03, T-393 mở U-129 và U-130 — đóng cùng ngày (T-394)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
@@ -245,6 +226,17 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo trả lời 2026-12-10 (T-444), chọn trong câu hỏi có sẵn phương án do Claude viết** — lời ở
+`master_plan/shop-facts.md` §6.24 *lượt 2026-12-10* (lượt hai). Ba câu ghi *ai trả lời: chủ quán hoặc chủ repo*; lời là của
+chủ repo, chưa có xác nhận lời đến từ chủ quán.
+<a id="u-135"></a>**U-135** — ai đánh dấu đơn gấp, gấp đứng trước đến đâu: chọn *"Quầy và chủ quán"* — người đứng quầy hoặc
+chủ quán bấm *Gấp*, máy tự chuyển thành gấp khi khách đặt trước tới lấy muộn, khách không tự chọn; và *"Có, đếm cả đơn gấp"*
+— đơn gấp đứng đầu hàng, số *lượt trước bạn* của khách khác tăng theo.
+<a id="u-136"></a>**U-136** — đơn khách bận: chọn *"Tạm gác tới giờ hẹn"* — đơn ghi *lấy lúc …*, không tính vào lượt của người
+khác cho tới gần giờ ấy rồi mới vào hàng.
+<a id="u-137"></a>**U-137** — báo gọi lại khách: chọn *"Danh sách 'Cần gọi lại'"* — trang Vận hành có mục *Cần gọi lại* kèm số
+điện thoại khách; ai gọi xong bấm *Đã gọi*, máy ghi người gọi và giờ gọi.
 
 **Chủ repo trả lời 2026-12-10 (T-435), bằng lời tự do rồi chọn ba vế trong câu hỏi có sẵn phương án** — lời đầy đủ ở
 `master_plan/shop-facts.md` §8.8 *Lượt bảy*. Ba câu ghi *ai trả lời: chủ quán* nhưng lời là của chủ repo; chưa có xác nhận

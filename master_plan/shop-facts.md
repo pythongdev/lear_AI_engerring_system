@@ -1414,6 +1414,15 @@ giới đã chốt** như bốn ranh giới ở §6.12 — cho máy chia mẻ l�
         trên đơn thay cho việc người đứng quầy nhớ; *"hoặc"* ở câu thứ ba đọc là **cả hai** vế cùng áp. Câu *"máy KHÔNG
         tự xếp thứ tự bưng thay người"* ở trên **chưa** bị lời này sửa: dấu gấp vẫn có thể do người bấm — xem U-135 trước
         khi thiết kế. Thiết kế chức năng gấp · khách bận là task **T-442** (`work/backlog.md`), mức L3, ADR trước code.
+      - **Lượt hai cùng ngày** (đóng `U-135` · `U-136` · `U-137`; chủ repo chọn trong câu hỏi có sẵn phương án do Claude
+        viết, T-444): **đơn gấp do người đứng quầy hoặc chủ quán bấm** — khách không tự chọn; máy tự chuyển thành gấp chỉ ở
+        ca khách đặt trước tới lấy muộn (câu thứ ba ở trên). **Đơn gấp đứng đầu hàng, và số *lượt trước bạn* của khách khác
+        đếm cả đơn gấp.** **Đơn khách bận được tạm gác tới giờ hẹn**: đơn ghi *lấy lúc …*, không tính vào lượt của người
+        khác cho tới gần giờ ấy rồi mới vào hàng. **Đơn web bị từ chối hay huỷ vào danh sách *Cần gọi lại* ở trang Vận
+        hành**, kèm số điện thoại khách; ai gọi xong bấm *Đã gọi*, máy ghi người gọi và giờ gọi.
+        ⇒ Câu *máy KHÔNG tự xếp thứ tự bưng thay người* ở trên vẫn đứng: dấu gấp là **người** bấm, máy chỉ bày thứ tự theo
+        dấu ấy. *Chưa có lời, đừng tự điền:* *gần giờ hẹn* là bao nhiêu phút; ai ghi giờ hẹn (khách khi đặt hay người đứng
+        quầy); *tới lấy muộn* tính từ mốc nào; danh sách *Cần gọi lại* gồm cả đơn khách tự huỷ hay chỉ đơn quán từ chối.
 
 25. **Khách tự chọn bàn, và đôi khi nhân viên xếp chỗ — cả hai đều đúng; đông khách thì ngoài đời
     CÓ người đứng chờ và quán xếp hàng chờ** (chủ quán chốt 2026-09-04, trả lời `A8` và `A9`).
@@ -1627,6 +1636,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-03 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-394): chủ quán tick công **kèm giờ đến, không bắt buộc** (U-129); chủ quán **đánh giá từng người theo ngày · tuần · tháng, ba mức + nhận xét, chỉ chủ quán xem** (U-130); **ngày bắt đầu do chủ quán nhập, không lưu số điện thoại**; **sổ ghi chú riêng, chỉ chủ quán** | §8.7 |
 | 2026-12-10 | Chủ repo trả lời trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-435, đóng **U-107**, **U-108**, **U-126**): khách **tự đổi tên, số, Gmail** — số và Gmail kiểm trùng, đổi phải gõ mật khẩu, Gmail mới xác nhận qua thư; khách **tự xoá tài khoản**, máy giữ trong database ghi *chủ tài khoản đã xoá*, số và Gmail được đăng ký mới; mỗi tài khoản **nhớ tối đa 5 địa chỉ giao**, khách chọn một cái mặc định. Thay vế *nhớ một bộ* đang tạm dùng ở ADR-131 điểm 6 | §8.8 (lượt bảy) |
 | 2026-12-10 | Chủ repo trả lời trong hội thoại (DKL-01, trang theo dõi đơn khách): đơn web bị từ chối/huỷ thì **cảm ơn khách, báo POS và chủ quán, một trong hai gọi điện cho khách**; *ai tới trước ăn trước* **áp cả cho đơn web**, kèm hai chức năng mới **đơn gấp** và **khách bận chưa lấy được ngay**; đơn đặt trước ghi **lượt đầu tiên** kèm nhắc giờ, tới lấy muộn thì **chuyển thành gấp** (mở U-135, U-136, U-137) | §6.24 |
+| 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-444, đóng U-135 · U-136 · U-137): đơn gấp do **quầy hoặc chủ quán** bấm, đứng đầu hàng và **được đếm** vào *lượt trước bạn*; đơn khách bận **tạm gác tới giờ hẹn**; đơn web bị từ chối/huỷ vào danh sách **Cần gọi lại** ở Vận hành, ghi người gọi và giờ gọi | §6.24 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
