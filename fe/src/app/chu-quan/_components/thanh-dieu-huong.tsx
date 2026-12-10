@@ -14,7 +14,7 @@ const nhomQuanLy = [
   { ma: "kho_chi", nhan: "Kho & chi" },
 ] as const;
 type MaNhom = typeof nhomQuanLy[number]["ma"];
-const lopMuc = "inline-flex min-h-9 items-center gap-1 rounded-lg px-3 py-1.5 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2";
+const lopMuc = "inline-flex min-h-11 items-center gap-1 rounded-lg px-3 py-1.5 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2";
 
 export function ThanhDieuHuong() {
   const duongDan = usePathname();
@@ -85,7 +85,7 @@ export function ThanhDieuHuong() {
           <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
             {mucChuQuan.filter((muc) => muc.nhom === nhom.ma).map((muc) => <li key={muc.route} className="min-w-0">
               <Link href={muc.route} aria-current={duongDan === muc.route ? "page" : undefined} onClick={() => setMo(null)}
-                className="block min-h-9 rounded-md px-2 py-2 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-muted aria-[current=page]:font-semibold">
+                className="block min-h-11 rounded-md px-2 py-2 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-muted aria-[current=page]:font-semibold">
                 {muc.nhan}
               </Link>
             </li>)}

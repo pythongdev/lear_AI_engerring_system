@@ -112,6 +112,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-434 **Mục của thanh điều hướng chủ quán chỉ cao 36 px, dưới mức 44 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-421; `ThanhDieuHuong` dùng cho mọi trang chủ quán; Codex làm, Claude duyệt · [chi tiết](#t-434); **xong 2026-12-10**
 - [x] T-433 **Nút và ô của trang Combo chỉ cao 32 px, dưới mức 44 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-421 (`../lean_wt/_claude_logs/T-421/chup.js`); ADR-152 nguyên tắc vùng chạm; Codex làm, Claude duyệt · [chi tiết](#t-433); **xong 2026-12-10**
 - [x] QR-07 **Chưa có thanh giỏ dính; Xem lại còn là hộp, chưa là ngăn đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-07)
 - [x] T-432 **Chữ người gõ (tên khách, ghi chú, địa chỉ giao, lý do, nhận xét…) không có độ dài tối đa ở database, hợp đồng lẫn backend** — L2 (lược đồ và hợp đồng công khai), mở 2026-12-10 từ lượt rà database thứ ba (DB-F); chủ repo chọn con số *"Theo đề nghị"* 2026-12-10 → **ADR-155**, `QD-62`; Claude viết test trước, Codex làm trong `../lean_wt/T-432`, Claude chạy `db-check` · `be-check` · `fe-check` và duyệt · [chi tiết](#t-432); **xong 2026-12-10**: bước 58, 43 trần, hợp đồng 0.97.0; Codex làm, Claude duyệt, sửa `gofmt`, dữ liệu test KC-06 quá 100 chữ, khai QD-62 cho năm lỗi cài và thêm lỗi cài `qd62`; db-check · be-check 35/35 xanh trong worktree
@@ -755,6 +756,26 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-434"></a>
+### T-434 — Mục của thanh điều hướng chủ quán cao 44 px
+
+Số đo 2026-12-10 ở 390 px: các mục *Tổng quan · Vận hành · Tổng kết · Bán hàng · Nhân sự · Kho & chi* của `ThanhDieuHuong`
+(`fe/src/app/chu-quan/_components/thanh-dieu-huong.tsx`) cao 36 px; mục trong bảng con dùng `min-h-9`. Thanh này có ở mọi trang chủ
+quán. Nguyên tắc vùng chạm 44 px: ADR-152; skill `fe-nhat-quan` U9.
+
+Acceptance:
+1. Mọi mục bấm được của thanh (mục trực tiếp, nút mở nhóm, link trong bảng con) cao ≥ 44 px ở 390 và 1280 px; giữ `aria-current`,
+   `aria-expanded`, thứ tự và chữ. Thanh ở 390 px không cuộn ngang (`scrollWidth` 390) và không cao quá ba hàng.
+2. Test hiện có của thanh (`grep -rl ThanhDieuHuong fe/src --include=*.test.tsx`) xanh, không sửa câu kiểm; thêm một ca kiểm lớp
+   chiều cao tối thiểu của mục. `check-fe-rules` và `fe-check` xanh.
+3. Claude đo lại ở 390 sáng/tối trên `/chu-quan/combo` và `/chu-quan/khoan-chi`.
+
+Scope: `fe/src/app/chu-quan/_components/thanh-dieu-huong.tsx`, test của nó dưới `fe/src/app/chu-quan/`, `work/backlog.md`.
+
+
+**Bàn giao.** Thực hiện: Codex (worktree `../lean_wt/T-434`, nhánh `codex/T-434`); duyệt: Claude 2026-12-10 — `min-h-9` → `min-h-11` cho mục trực tiếp, nút nhóm và link bảng con; thêm ca kiểm lớp ở `chu-quan.test.tsx`. Đo lại 390 sáng/tối trên Combo và Khoản chi: mục thanh không còn < 44 px, thanh hai hàng, `scrollWidth` 390. Còn ngoài phạm vi: nút *Mở trò chuyện* 32 px (chat dùng chung) và nút *Xếp … vào mục* 36 px ở Khoản chi — chưa có task.
+
 
 <a id="t-433"></a>
 ### T-433 — Nút và ô của trang Combo cao 44 px

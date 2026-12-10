@@ -136,6 +136,22 @@ describe("khung chủ quán", () => {
     expect(within(nav).getByRole("button", { name: "Bán hàng" }).getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("mọi mục trực tiếp, nút nhóm và link trong bảng con có lớp chiều cao tối thiểu 44 px", async () => {
+    moKhung(200, phien(true));
+    const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
+    const nutNhom = within(nav).getAllByRole("button");
+
+    for (const muc of [...within(nav).getAllByRole("link"), ...nutNhom]) {
+      expect(muc.classList.contains("min-h-11")).toBe(true);
+    }
+    for (const nut of nutNhom) {
+      fireEvent.click(nut);
+      for (const muc of within(nav).getAllByRole("link")) {
+        expect(muc.classList.contains("min-h-11")).toBe(true);
+      }
+    }
+  });
+
   it("Escape, bấm ngoài và chọn trang đều thu nhóm", async () => {
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
