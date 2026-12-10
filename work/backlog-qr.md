@@ -202,6 +202,17 @@ thiết kế (`role="status"`).
 **Acceptance** mọi ca cũ của `khach-qr.test.tsx` (gửi trùng, mất phản hồi, nhắc canh, mã cũ) còn xanh; thêm ca: giỏ trống
 tắt nút, đóng ngăn giữ giỏ; `fe-check` xanh.
 **Nhận việc**
+Codex hết hạn mức ⇒ **Claude tự làm** ở clone chính 2026-12-10, chưa có người duyệt độc lập. Ngăn dùng `NganDay` dùng chung
+(VH-07) với lớp `khach-menu` để có biến màu; luồng gửi `gui()` không đổi (dấu giữ qua `phieu`, chốt bấm hai lần). **Đổi hành
+vi có chủ ý:** nút *Xem lại* bật khi giỏ có món kể cả lúc đang tính giá — *Gửi bếp* trong ngăn mới chờ báo giá xong, nên
+vẫn không gửi được khi chưa có tổng. Hộp nhắc canh riêng của màn QR bỏ, lời nhắc nằm đầu ngăn và nút gửi đổi chữ thành
+*Không lấy canh, vẫn gửi*; `/dat-mon` giữ hộp nhắc. CSS `xac-nhan-mon` hết chỗ dùng nên thay bằng CSS thanh giỏ + ngăn.
+Test cũ đổi tên nút (*Đặt món* → *Xem lại*, *Đồng ý đặt món* → *Gửi bếp*, *Không đồng ý* → *Chọn thêm*), giữ mọi điều kiện
+kiểm: gửi trùng, mất phản hồi, *Gửi lại* giữ dấu, lời từ chối, mã cũ, nhắc canh. **Bằng chứng:**
+`fe/src/app/ban/qr-xem-lai.test.tsx` ba ca (giỏ trống tắt nút; đếm *2 món · 1 bát canh* và tổng chờ báo giá; − / + / xoá,
+*Chọn thêm* và `Esc` giữ giỏ) + `khach-qr.test.tsx` 14/14 + cả bộ FE 1310/1310, `check-fe-rules` PASS. **Chưa làm:** báo
+*đã gửi* và *mã cũ* vẫn dạng câu cũ (`role="status"` / `alert`), chưa bày lại như bản thiết kế — để QR-12 (trạng thái) làm;
+ảnh 390 px để QR-13. **Xong.**
 
 <a id="qr-08"></a>
 ### QR-08 — Mục gập *Xem tổng số bánh, giò, trứng* trong Xem lại

@@ -39,14 +39,14 @@ it("QR-04: dải bước ở Chọn món, mở Xem lại là bước 2, đóng t
   render(<ApiProvider fetch={b.fetch}>{trang}</ApiProvider>);
   expect(buocDangO()).toEqual(["Chọn món"]);
   them("Thêm Canh");
-  const datMon = () => screen.getByRole("button", { name: /Đặt món|Đang gửi/ }) as HTMLButtonElement;
+  const datMon = () => screen.getByRole("button", { name: /Xem lại|Đang gửi/ }) as HTMLButtonElement;
   await waitFor(() => expect(datMon().disabled).toBe(false));
   fireEvent.click(datMon());
   expect(buocDangO()).toEqual(["Xem lại"]);
-  fireEvent.click(screen.getByRole("button", { name: "Không đồng ý" }));
+  fireEvent.click(screen.getByRole("button", { name: "Chọn thêm" }));
   expect(buocDangO()).toEqual(["Chọn món"]);
   fireEvent.click(datMon());
-  fireEvent.click(screen.getByRole("button", { name: "Đồng ý đặt món" }));
+  fireEvent.click(screen.getByRole("button", { name: "Gửi bếp" }));
   await waitFor(() => expect(buocDangO()).toEqual(["Gửi bếp"]));
   tra({ status: 201, body: { sales_order_id: 70, table_session_id: 9, dining_table_id: 3, channel_code: "qr_table", status: "in_progress", total_vnd: 1, lines: [] } });
   await waitFor(() => expect(buocDangO()).toEqual(["Chọn món"]));

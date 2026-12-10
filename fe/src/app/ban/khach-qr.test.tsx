@@ -33,8 +33,15 @@ async function mo(ma: string, opts: { tinhThu?: Ghi; gui?: Ghi; qr?: { status: n
   render(<ApiProvider fetch={b.fetch}>{trang}</ApiProvider>);
   return { server, goi: b.goi };
 }
-const nutGui = () => screen.getByRole("button", { name: "Đặt món" }) as HTMLButtonElement;
-const xacNhanDatMon = () => { fireEvent.click(nutGui()); fireEvent.click(screen.getByRole("button", { name: "Đồng ý đặt món" })); };
+const nutGui = () => screen.getByRole("button", { name: "Xem lại" }) as HTMLButtonElement;
+// QR-07: Xem lại mở ngăn; Gửi bếp trong ngăn chỉ bật khi báo giá cả giỏ đã xong.
+const nutGuiBep = () => within(screen.getByRole("dialog", { name: /^Xem lại/ })).getByRole("button", { name: /^(Gửi bếp|Không lấy canh, vẫn gửi)$/ }) as HTMLButtonElement;
+const xacNhanDatMon = async () => {
+  fireEvent.click(nutGui());
+  await waitFor(() => expect(nutGuiBep().disabled).toBe(false));
+  fireEvent.click(nutGuiBep());
+};
+const thanhGio = () => document.querySelector('[data-component="ThanhGio"]');
 const luotXong = { status: 201, body: { sales_order_id: 70, table_session_id: 9, dining_table_id: 3, channel_code: "qr_table", status: "in_progress",
   total_vnd: 71000, lines: [] } };
 
@@ -82,19 +89,19 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
     them("Thêm Bánh cuốn");
     await waitFor(() => expect(nutGui().disabled).toBe(false));
     fireEvent.click(nutGui());
-    const hop = screen.getByRole("dialog", { name: "Xác nhận đặt món" });
+    const hop = screen.getByRole("dialog", { name: /^Xem lại/ });
     expect(within(hop).getByText("Bàn 3")).toBeTruthy();
     expect(within(hop).getByText("Canh")).toBeTruthy();
     expect(within(hop).getByText("Bánh cuốn")).toBeTruthy();
-    expect(within(hop).getAllByText("×1")).toHaveLength(2);
+    expect(within(hop).getAllByLabelText(/^Số lượng dòng/).map((o) => o.textContent)).toEqual(["1", "1"]);
     expect(within(hop).getByText("Nhân: Thịt · Lượng nhân: Vừa")).toBeTruthy();
     expect(within(hop).getByText("52.000đ")).toBeTruthy();
     expect(guiDi(goi)).toHaveLength(0);
-    fireEvent.click(within(hop).getByRole("button", { name: "Không đồng ý" }));
+    fireEvent.click(within(hop).getByRole("button", { name: "Chọn thêm" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("region", { name: "Dòng 1" })).toBeTruthy();
     expect(guiDi(goi)).toHaveLength(0);
-    xacNhanDatMon();
+    await xacNhanDatMon();
     await waitFor(() => expect(guiDi(goi)).toHaveLength(1));
     expect(await screen.findByText(/Đã gửi lượt gọi/)).toBeTruthy();
     expect(maTrenMay()).toEqual([]);
@@ -124,13 +131,15 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
     const { goi } = await mo("ma-c1", { tinhThu: () => new Promise<TraLoi>((r) => { xong = r; }), gui: () => luotXong });
     them("Thêm Canh");
     await waitFor(() => expect(tinhThuDi(goi).length).toBeGreaterThan(0));
-    expect(nutGui().disabled).toBe(true);
+    // QR-07: giỏ có món thì mở Xem lại được, nhưng Gửi bếp tắt tới khi báo giá xong.
+    fireEvent.click(nutGui());
+    expect(nutGuiBep().disabled).toBe(true);
     await act(async () => xong(baoGia(41000)));
-    await waitFor(() => expect(nutGui().disabled).toBe(false));
-    xacNhanDatMon();
+    await waitFor(() => expect(nutGuiBep().disabled).toBe(false));
+    fireEvent.click(nutGuiBep());
     const bao = await screen.findByText("Đã gửi lượt gọi · tổng 71.000đ");
     expect(bao.getAttribute("role")).toBe("status");
-    expect(bao.nextElementSibling).toBe(nutGui());
+    expect(bao.nextElementSibling).toBe(thanhGio());
     const [g] = guiDi(goi);
     expect(g.path).toBe("/qr-codes/ma-c1/orders");
     expect(g.body?.submission_code).toMatch(UUID);
@@ -144,7 +153,7 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
     for (let i = 0; i < 2; i++) {
       them("Thêm Canh");
       await waitFor(() => expect(nutGui().disabled).toBe(false));
-      xacNhanDatMon();
+      await xacNhanDatMon();
       await waitFor(() => expect(guiDi(goi)).toHaveLength(i + 1));
       await screen.findByText("Đã gửi lượt gọi · tổng 71.000đ");
     }
@@ -156,10 +165,10 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
     const { goi } = await mo("ma-d1", { gui: (_g, lan) => (lan === 1 ? "mat-mang" : new Promise<TraLoi>((r) => { xong = r; })) });
     them("Thêm Canh");
     await waitFor(() => expect(nutGui().disabled).toBe(false));
-    xacNhanDatMon();
+    await xacNhanDatMon();
     const loi = await screen.findByText(/Chưa xác nhận được kết quả/);
     expect(loi.getAttribute("role")).toBe("alert");
-    expect(loi.nextElementSibling).toBe(screen.getByRole("button", { name: "Gửi lại" }));
+    expect(loi.nextElementSibling).toBe(screen.getByRole("button", { name: "Gửi lại" }).closest('[data-component="ThanhGio"]'));
     await new Promise((r) => setTimeout(r, 50));
     expect(guiDi(goi)).toHaveLength(1);
     const lai = screen.getByRole("button", { name: "Gửi lại" });
@@ -183,10 +192,10 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
       await mo(`ma-e-${code}`, { gui: () => ({ status, body: { code, message: "x" } }) });
       them("Thêm Canh");
       await waitFor(() => expect(nutGui().disabled).toBe(false));
-      xacNhanDatMon();
+      await xacNhanDatMon();
       const loi = await screen.findByText(chu);
       expect(loi.getAttribute("role")).toBe("alert");
-      expect(loi.nextElementSibling).toBe(nutGui());
+      expect(loi.nextElementSibling).toBe(thanhGio());
       expect(screen.queryByText(new RegExp(`Mã: ${code}`))).toBeNull();
       expect(screen.getByRole("region", { name: "Dòng 1" })).toBeTruthy();
       cleanup();
@@ -216,29 +225,27 @@ describe("khách QR tại bàn — giỏ nháp", () => {
 });
 
 describe("khách QR tại bàn — nhắc canh (T-401)", () => {
-  it("giỏ chưa có canh: bấm Đặt món hiện hộp nhắc, chưa gửi; Chọn canh đóng hộp; Không lấy canh vẫn tới hộp xác nhận; có canh thì không nhắc", async () => {
+  it("giỏ chưa có canh: Xem lại có lời nhắc đầu ngăn và nút Không lấy canh, vẫn gửi; Chọn canh đóng ngăn, chưa gửi; có canh thì không nhắc", async () => {
     const canh = menuMau.items[1];
     canh.item_name = "Canh bánh cuốn";
     try {
       const { goi } = await mo("ma-canh", { gui: () => luotXong });
       them("Thêm Bánh cuốn");
+      // QR-07: lời nhắc T-401 nằm đầu ngăn Xem lại; nút gửi nói rõ là gửi không canh.
       await waitFor(() => expect(nutGui().disabled).toBe(false));
       fireEvent.click(nutGui());
-      expect(screen.getByRole("dialog", { name: "Bạn chưa chọn canh" })).toBeTruthy();
-      expect(screen.queryByRole("dialog", { name: "Xác nhận đặt món" })).toBeNull();
-      fireEvent.click(screen.getByRole("button", { name: "Chọn canh" }));
-      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Bạn chưa chọn canh" })).toBeNull());
-      expect(guiDi(goi)).toHaveLength(0);
-      fireEvent.click(nutGui());
-      fireEvent.click(screen.getByRole("button", { name: "Không lấy canh, vẫn đặt" }));
-      expect(await screen.findByRole("dialog", { name: "Xác nhận đặt món" })).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "Không đồng ý" }));
+      const ngan = () => within(screen.getByRole("dialog", { name: /^Xem lại/ }));
+      expect(ngan().getByText("Chưa chọn canh.")).toBeTruthy();
+      expect(ngan().getByRole("button", { name: "Không lấy canh, vẫn gửi" })).toBeTruthy();
+      expect(ngan().queryByRole("button", { name: "Gửi bếp" })).toBeNull();
+      fireEvent.click(ngan().getByRole("button", { name: "Chọn canh" }));
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(guiDi(goi)).toHaveLength(0);
       fireEvent.click(screen.getByRole("button", { name: "Thêm Canh bánh cuốn" }));
       await waitFor(() => expect(nutGui().disabled).toBe(false));
       fireEvent.click(nutGui());
-      expect(screen.queryByRole("dialog", { name: "Bạn chưa chọn canh" })).toBeNull();
-      expect(screen.getByRole("dialog", { name: "Xác nhận đặt món" })).toBeTruthy();
+      expect(ngan().queryByText("Chưa chọn canh.")).toBeNull();
+      await waitFor(() => expect(ngan().getByRole("button", { name: "Gửi bếp" })).toBeTruthy());
       expect(guiDi(goi)).toHaveLength(0);
     } finally { canh.item_name = "Canh"; }
   });
@@ -248,7 +255,6 @@ describe("khách QR tại bàn — nhắc canh (T-401)", () => {
     them("Thêm Bánh cuốn");
     await waitFor(() => expect(nutGui().disabled).toBe(false));
     fireEvent.click(nutGui());
-    expect(screen.queryByRole("dialog", { name: "Bạn chưa chọn canh" })).toBeNull();
-    expect(screen.getByRole("dialog", { name: "Xác nhận đặt món" })).toBeTruthy();
+    expect(within(screen.getByRole("dialog", { name: /^Xem lại/ })).queryByText("Chưa chọn canh.")).toBeNull();
   });
 });

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { QrCode, ShoppingBag } from "lucide-react";
+import { QrCode, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { dongGui, giaDong, useGiaCombo } from "@/components/shared/bo-soan-mon";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
@@ -16,7 +16,8 @@ import type { components } from "@/lib/api/schema";
 import { dungLai, useNhapKhach } from "@/lib/nhap-khach";
 import { ghiMaTrenMay } from "@/lib/khach/don-tren-may";
 import { SITE_NAME } from "@/lib/seo";
-import { ThucDonKhach, luaChonDong } from "./thuc-don-khach";
+import { NganDay } from "@/components/shared/ngan-day";
+import { ThucDonKhach, doiSoDong, luaChonDong } from "./thuc-don-khach";
 import "./thuc-don-khach.css";
 import { loiKhach } from "./loi-khach";
 
@@ -80,6 +81,12 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
   const phieu = useRef<Phieu | null>(null);
   const duThongTin = !web || !!(cach && sdt.trim() && (cach === "delivery" ? diaChi.trim() : gioCan));
   const hopLe = duMon && duThongTin && tong.isSuccess && !tong.isFetching;
+  // QR-07: thanh giỏ đếm món và bát canh riêng; tổng chỉ là total_vnd của báo giá backend.
+  const soLuong = (d: (typeof lines)[number]) => Number.isFinite(d.quantity) ? d.quantity : 0;
+  const soCanh = lines.filter((d) => d.mon?.item_name === CANH).reduce((n, d) => n + soLuong(d), 0);
+  const soMon = lines.reduce((n, d) => n + soLuong(d), 0) - soCanh;
+  const nhanBan = /^\d+$/.test(nhan?.trim() ?? "") ? `Bàn ${nhan!.trim()}` : nhan;
+  const suaDong = (i: number, quantity: number) => sua(khoaNhap, lines.map((d, j) => j === i ? doiSoDong(d, quantity) : d));
 
   async function gui() {
     if (chot.current || (!phieu.current && !hopLe)) return;
@@ -146,7 +153,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
       </ol>
     </header>}
     {menu.isError && <p role="alert">Chưa đọc được menu. Đang hiện bản đọc lúc {new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}. <Button onClick={() => void menu.refetch()}>Đọc lại menu</Button></p>}
-    <form ref={form} onSubmit={(e) => { e.preventDefault(); if (choGuiLai) void gui(); else if (thieuCanh && hopLe) setNhacCanh(true); else diTiep(); }}>
+    <form ref={form} onSubmit={(e) => { e.preventDefault(); if (choGuiLai) void gui(); else if (!web) { if (lines.length) setXacNhan(true); } else if (thieuCanh && hopLe) setNhacCanh(true); else diTiep(); }}>
       <fieldset disabled={dangGui || choGuiLai}>
         <ThucDonKhach maBan={ma} items={menu.data.items} categories={menu.data.categories} combos={menu.data.combos} lines={lines} onChange={(ds) => sua(khoaNhap, ds)} quotes={quotesKhach}
           total={duMon && tong.isSuccess && !tong.isFetching ? tong.data.total_vnd : undefined}
@@ -168,11 +175,15 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
       </fieldset>
       {bao && <p role="status">{bao}{!web && <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} className="mt-2 flex min-h-11 items-center justify-center rounded-xl border border-[var(--accent)] px-3 text-[var(--accent)]">Theo dõi món</Link>}</p>}
       {loi && <p role="alert">{loi}</p>}
-      <button data-component="CartBottomBar" className="mt-3 flex h-[52px] w-full items-center justify-between gap-2 rounded-xl border-0 bg-[var(--accent)] px-3 text-[15px] text-[#fff]" type="submit" disabled={dangGui || (!choGuiLai && !hopLe)}>
+      {web ? <button data-component="CartBottomBar" className="mt-3 flex h-[52px] w-full items-center justify-between gap-2 rounded-xl border-0 bg-[var(--accent)] px-3 text-[15px] text-[#fff]" type="submit" disabled={dangGui || (!choGuiLai && !hopLe)}>
         <span aria-hidden="true" className="rounded-md bg-[#ff9a4d] px-[9px] py-[3px] text-[12px]">{lines.reduce((n, d) => n + (Number.isFinite(d.quantity) ? d.quantity : 0), 0)}</span>
         <span>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : web ? "Đặt đơn" : "Đặt món"}</span>
         <span aria-hidden="true">{duMon && tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : ""}</span>
-      </button>
+      </button> : <div data-component="ThanhGio" className={`thanh-gio${lines.length ? "" : " thanh-gio--trong"}`}>
+        <p className="thanh-gio__tom"><b>{lines.length ? `${soMon} món${soCanh ? ` · ${soCanh} bát canh` : ""}` : "Giỏ đang trống"}</b>
+          <small>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : ""}</small></p>
+        <button type="submit" className="thanh-gio__nut" disabled={dangGui || (!choGuiLai && !lines.length)}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}</button>
+      </div>}
     </form>
     <Dialog open={nhacCanh} onOpenChange={setNhacCanh}>
       <DialogContent showCloseButton={false}>
@@ -186,31 +197,24 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    {!web && <Dialog open={xacNhan} onOpenChange={setXacNhan}>
-      <DialogContent showCloseButton={false} className="xac-nhan-mon max-h-[88dvh] overflow-y-auto">
-        <div className="xac-nhan-mon__header">
-          <div className="xac-nhan-mon__icon"><ShoppingBag aria-hidden="true" size={24} /></div>
-          <DialogHeader>
-            <p className="xac-nhan-mon__eyebrow">ĐƠN CỦA BẠN</p>
-            <DialogTitle>Xác nhận đặt món</DialogTitle>
-            <DialogDescription>Vui lòng xem lại món và tổng tiền trước khi gửi cho quán.</DialogDescription>
-          </DialogHeader>
-          <p className="xac-nhan-mon__ban">{/^\d+$/.test(nhan?.trim() ?? "") ? `Bàn ${nhan!.trim()}` : nhan}</p>
+    {!web && <NganDay open={xacNhan} onOpenChange={setXacNhan} className="khach-menu xem-lai" tieuDe={<>Xem lại · <span>{nhanBan}</span></>} nhanChan="Gửi lượt gọi"
+      chan={<><Button type="button" variant="outline" onClick={() => setXacNhan(false)}>Chọn thêm</Button>
+        <Button type="button" disabled={!hopLe || dangGui} onClick={() => { setXacNhan(false); void gui(); }}>{thieuCanh ? "Không lấy canh, vẫn gửi" : "Gửi bếp"}</Button></>}>
+      {/* T-401 dời vào đầu ngăn: nhắc canh nhưng 0 bát vẫn gửi được (shop-facts §4.5). */}
+      {thieuCanh && <div className="xem-lai__nhac"><p><b>Chưa chọn canh.</b> Canh bánh cuốn miễn phí — bạn có muốn lấy không?</p>
+        <Button type="button" variant="outline" onClick={() => { setXacNhan(false); chonCanh(); }}>Chọn canh</Button></div>}
+      {!lines.length && <p className="xem-lai__trong">Giỏ đang trống. Bấm <b>Chọn thêm</b> để gọi món.</p>}
+      <ul className="xem-lai__ds">{lines.map((dong, i) => { const ten = dong.combo ? dong.combo.name : dong.mon.item_name; return <li key={i} className="xem-lai__dong">
+        <div className="xem-lai__ten"><strong>{ten}</strong>{luaChonDong(dong) && <p>{luaChonDong(dong)}</p>}</div>
+        <div className="xem-lai__so">
+          <button type="button" aria-label={`Bớt một, dòng ${i + 1}`} disabled={soLuong(dong) <= 1} onClick={() => suaDong(i, soLuong(dong) - 1)}>−</button>
+          <output aria-label={`Số lượng dòng ${i + 1}`}>{soLuong(dong)}</output>
+          <button type="button" aria-label={`Thêm một, dòng ${i + 1}`} onClick={() => suaDong(i, soLuong(dong) + 1)}>+</button>
         </div>
-        <div className="xac-nhan-mon__body">
-          <p className="xac-nhan-mon__section">Món đã chọn <span>{lines.reduce((n, dong) => n + dong.quantity, 0)} món</span></p>
-          <ul className="xac-nhan-mon__list">{lines.map((dong, i) => <li key={i} className="xac-nhan-mon__item">
-            <div className="xac-nhan-mon__item-heading"><span className="xac-nhan-mon__number" aria-hidden="true">{i + 1}</span><strong>{dong.combo ? dong.combo.name : dong.mon.item_name}</strong><span className="xac-nhan-mon__quantity">×{dong.quantity}</span></div>
-            {luaChonDong(dong) && <p className="xac-nhan-mon__option">{luaChonDong(dong)}</p>}
-            <p className="xac-nhan-mon__gia" aria-label={`Giá dòng ${i + 1}`}>{quotesKhach[i]?.isFetching ? "Đang tính…" : quotesKhach[i]?.error ? quotesKhach[i].error!.message : quotesKhach[i]?.data !== undefined ? tien(quotesKhach[i].data!) : "Chưa tính…"}</p>
-          </li>)}</ul>
-          <p className="xac-nhan-mon__total"><span>Tổng tạm tính</span><strong>{tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : "Đang tính…"}</strong></p>
-        </div>
-        <DialogFooter className="xac-nhan-mon__footer">
-          <Button type="button" variant="outline" className="xac-nhan-mon__cancel" onClick={() => setXacNhan(false)}>Không đồng ý</Button>
-          <Button type="button" className="xac-nhan-mon__confirm" disabled={!hopLe || dangGui} onClick={() => { setXacNhan(false); void gui(); }}>Đồng ý đặt món</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>}
+        <p className="xem-lai__gia" aria-label={`Giá dòng ${i + 1}`}>{quotesKhach[i]?.isFetching ? "Đang tính…" : quotesKhach[i]?.error ? quotesKhach[i].error!.message : quotesKhach[i]?.data !== undefined ? tien(quotesKhach[i].data!) : "Chưa tính…"}</p>
+        <button type="button" className="xem-lai__xoa" aria-label={`Xoá ${ten}, dòng ${i + 1}`} onClick={() => sua(khoaNhap, lines.filter((_, j) => j !== i))}><Trash2 aria-hidden="true" size={16} /></button>
+      </li>; })}</ul>
+      <p className="xem-lai__tong"><span>Tổng tạm tính</span><strong>{!duMon ? "—" : tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : "Đang tính…"}</strong></p>
+    </NganDay>}
   </div></main>;
 }

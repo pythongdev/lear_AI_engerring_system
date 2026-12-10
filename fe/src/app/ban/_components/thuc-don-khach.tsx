@@ -31,6 +31,9 @@ function suatKhach(combo: Combo, quantity: number, cu: ReturnType<typeof soSuat>
     return chon ? { ...p, option_ids: [...chon.option_ids] } : p;
   });
 }
+// QR-07: đổi số lượng một dòng giỏ — combo kéo theo suất giữ lựa chọn cũ; dùng chung cho tóm tắt và ngăn Xem lại.
+export const doiSoDong = (dong: DongSoan, quantity: number): DongSoan =>
+  dong.combo ? { ...dong, quantity, portions: suatKhach(dong.combo, quantity, dong.portions) } : { ...dong, quantity };
 // Chia trong một combo, tính cả bánh trứng; mọi mã lựa chọn đọc từ menu.
 function nhanRieng(mon: Combo["items"][number], ten: string) {
   return mon.option_groups.find((g) => g.option_group_name === "Nhân")?.options.find((o) => o.option_name === ten)?.menu_option_id;
@@ -211,7 +214,7 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
     onChange(ds);
     setNgan(null);
   }
-  const doiSo = (dong: DongSoan, i: number, quantity: number) => sua(i, dong.combo ? { ...dong, quantity, portions: suatKhach(dong.combo, quantity, dong.portions) } : { ...dong, quantity });
+  const doiSo = (dong: DongSoan, i: number, quantity: number) => sua(i, doiSoDong(dong, quantity));
   // T-400: − / + quanh ô gõ tay; − tắt ở 1, bỏ dòng vẫn bằng thùng rác.
   const oSoLuong = (dong: DongSoan, i: number) => <div className="so-luong-dong">
     <button type="button" aria-label={`Bớt 1 dòng ${i + 1}`} disabled={so(dong) <= 1} onClick={() => doiSo(dong, i, so(dong) - 1)}>−</button>

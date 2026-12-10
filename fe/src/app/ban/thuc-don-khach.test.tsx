@@ -122,13 +122,13 @@ it("T-402: hộp xác nhận hiện mỗi dòng như tóm tắt — combo nhiề
   fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
   click("Thêm Bánh cuốn");
   await waitFor(() => expect(cot(2, "Giá")).toBe("35.000đ"));
-  const nut = screen.getByRole("button", { name: "Đặt món" }) as HTMLButtonElement;
+  const nut = screen.getByRole("button", { name: "Xem lại" }) as HTMLButtonElement;
   await waitFor(() => expect(nut.disabled).toBe(false));
   const giaCombo = cot(1, "Giá");
   fireEvent.click(nut);
-  const hop = screen.getByRole("dialog", { name: "Xác nhận đặt món" });
+  const hop = screen.getByRole("dialog", { name: /^Xem lại/ });
   expect(within(hop).getByText("Đầy đặn")).toBeTruthy();
-  expect(within(hop).getByText("×3")).toBeTruthy();
+  expect(within(hop).getByLabelText("Số lượng dòng 1").textContent).toBe("3");
   expect(within(hop).getAllByText("Nhân: Thịt · Lượng nhân: Vừa")).toHaveLength(2);
   expect(within(hop).queryByText(/Bánh cuốn · Nhân/)).toBeNull();
   expect(within(hop).getByLabelText("Giá dòng 1").textContent).toBe(giaCombo);
@@ -304,10 +304,10 @@ it("canh bánh cuốn có ba bộ đếm theo Rau, chỉ đổi đúng mức đ�
   expect(screen.queryByRole("region", { name: "Dòng 3" })).toBeNull();
   bot("Không rau");
   expect([dem("Không rau"), dem("Ít rau"), dem("Nhiều rau")]).toEqual(["1", "1", "0"]);
-  const gui = screen.getByRole("button", { name: "Đặt món" }) as HTMLButtonElement;
+  const gui = screen.getByRole("button", { name: "Xem lại" }) as HTMLButtonElement;
   await waitFor(() => expect(gui.disabled).toBe(false));
   fireEvent.click(gui);
-  fireEvent.click(screen.getByRole("button", { name: "Đồng ý đặt món" }));
+  fireEvent.click(screen.getByRole("button", { name: "Gửi bếp" }));
   await waitFor(() => expect(b.goi.find((g) => g.path === "/qr-codes/test-menu/orders")?.body?.lines).toEqual([
     { menu_item_id: 3, quantity: 1, option_ids: [32] },
     { menu_item_id: 3, quantity: 1, option_ids: [31] },
@@ -327,10 +327,10 @@ it("món không lựa chọn gộp số lượng; xoá dòng gộp bỏ toàn b�
   expect(screen.queryByRole("region", { name: "Dòng 1" })).toBeNull();
   expect(card("Thêm Canh").querySelector("output")?.textContent).toBe("0");
   click("Thêm Canh"); click("Thêm Canh");
-  const gui = screen.getByRole("button", { name: "Đặt món" }) as HTMLButtonElement;
+  const gui = screen.getByRole("button", { name: "Xem lại" }) as HTMLButtonElement;
   await waitFor(() => expect(gui.disabled).toBe(false));
   fireEvent.click(gui);
-  fireEvent.click(screen.getByRole("button", { name: "Đồng ý đặt món" }));
+  fireEvent.click(screen.getByRole("button", { name: "Gửi bếp" }));
   await waitFor(() => expect(b.goi.find((g) => g.path === "/qr-codes/test-menu/orders")?.body?.lines).toEqual([
     { menu_item_id: 2, quantity: 2, option_ids: [] },
   ]));

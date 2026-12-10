@@ -23,10 +23,10 @@ it("T372: QR có link ở header, gửi thành công thêm link ngay dưới l�
   const header = screen.getByRole("heading", { name: "Bàn 4" }).closest("header")!;
   expect(within(header).getByRole("link", { name: "Theo dõi món" }).getAttribute("href")).toBe("/ban/ma-4/theo-doi");
   them("Thêm Canh");
-  const gui = screen.getByRole("button", { name: "Đặt món" }) as HTMLButtonElement;
+  const gui = screen.getByRole("button", { name: "Xem lại" }) as HTMLButtonElement;
   await waitFor(() => expect(gui.disabled).toBe(false));
   fireEvent.click(gui);
-  fireEvent.click(screen.getByRole("button", { name: "Đồng ý đặt món" }));
+  fireEvent.click(screen.getByRole("button", { name: "Gửi bếp" }));
   const bao = await screen.findByText("Đã gửi lượt gọi · tổng 71.000đ");
   expect(within(bao).getByRole("link", { name: "Theo dõi món" }).getAttribute("href")).toBe("/ban/ma-4/theo-doi");
   expect(screen.getAllByRole("link", { name: "Theo dõi món" })).toHaveLength(2);

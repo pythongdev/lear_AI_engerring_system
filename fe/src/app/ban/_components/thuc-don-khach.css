@@ -136,58 +136,29 @@
 .khach-menu .tabs button[aria-pressed=true] { color: var(--accent); border-bottom: 3px solid var(--accent); }
 @media (max-width: 480px) { .khach-menu .tabs { gap: 14px; } }
 
-/* Hộp xác nhận được Radix đưa ra ngoài .khach-menu, nên tự mang màu sáng/tối. */
-.xac-nhan-mon {
-  --confirm-paper: #fffaf5; --confirm-card: #fff; --confirm-text: #24201c;
-  --confirm-muted: #756b63; --confirm-line: #f3dfca;
-  width: min(440px, calc(100vw - 28px)); max-width: none; padding: 0; gap: 0;
-  overflow-x: hidden; overflow-y: auto; border: 1px solid #f4cda9; border-radius: 24px;
-  background: var(--confirm-paper); color: var(--confirm-text);
-  box-shadow: 0 24px 70px #4d250329, 0 8px 22px #4d25031c;
-}
-.dark .xac-nhan-mon {
-  --confirm-paper: #191512; --confirm-card: #27201b; --confirm-text: #fff6ee;
-  --confirm-muted: #c2aea0; --confirm-line: #493327;
-  border-color: #6d3d24;
-}
-.xac-nhan-mon__header {
-  position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px;
-  padding: 22px 22px 20px; border-bottom: 1px solid var(--confirm-line);
-  background: var(--confirm-paper); color: var(--confirm-text);
-}
-.xac-nhan-mon__icon { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--confirm-line); border-radius: 16px; background: var(--confirm-card); color: #b65312; }
-.dark .xac-nhan-mon__icon { color: #ffad71; }
-.xac-nhan-mon__header [data-slot="dialog-header"] { gap: 4px; }
-.xac-nhan-mon__eyebrow { margin: 0; color: #b65312; font-size: 10px; font-weight: 800; letter-spacing: .17em; }
-.dark .xac-nhan-mon__eyebrow { color: #ffad71; }
-.xac-nhan-mon__header [data-slot="dialog-title"] { color: var(--confirm-text); font-size: 20px; font-weight: 800; line-height: 1.2; }
-.xac-nhan-mon__header [data-slot="dialog-description"] { color: var(--confirm-muted); font-size: 12px; line-height: 1.45; }
-.xac-nhan-mon__ban { grid-column: 1 / -1; justify-self: start; margin: 5px 0 0; padding: 6px 12px; border: 1px solid var(--confirm-line); border-radius: 999px; background: var(--confirm-card); color: var(--confirm-text); font-size: 12px; font-weight: 700; }
-.xac-nhan-mon__body { display: grid; gap: 12px; padding: 18px 20px 16px; }
-.xac-nhan-mon__section { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: var(--confirm-text); font-size: 13px; font-weight: 800; }
-.xac-nhan-mon__section span { color: #b65312; font-size: 12px; font-weight: 700; }
-.dark .xac-nhan-mon__section span { color: #ffaf72; }
-.xac-nhan-mon__list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
-.xac-nhan-mon__item { min-width: 0; padding: 12px; border: 1px solid var(--confirm-line); border-radius: 14px; background: var(--confirm-card); box-shadow: 0 2px 7px #5d2a060a; }
-.xac-nhan-mon__item-heading { display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 13px; }
-.xac-nhan-mon__item-heading strong { min-width: 0; flex: 1; overflow-wrap: anywhere; }
-.xac-nhan-mon__number { display: grid; flex: 0 0 25px; place-items: center; width: 25px; height: 25px; border-radius: 9px; background: #fff0df; color: #b65312; font-size: 11px; font-weight: 800; }
-.dark .xac-nhan-mon__number { background: #4d2d1c; color: #ffad71; }
-.xac-nhan-mon__quantity { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; background: #fff0df; color: #b65312; font-size: 12px; font-weight: 800; }
-.dark .xac-nhan-mon__quantity { background: #4d2d1c; color: #ffad71; }
-.xac-nhan-mon__option { margin: 8px 0 0 34px; color: var(--confirm-muted); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
-.xac-nhan-mon__gia { margin: 6px 0 0 34px; color: #b65312; font-size: 12px; font-weight: 700; }
-.dark .xac-nhan-mon__gia { color: #ffad71; }
-.xac-nhan-mon__total { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 0; padding: 14px 0 0; border-top: 1px solid var(--confirm-line); background: transparent; color: var(--confirm-text); font-size: 13px; font-weight: 700; }
-.xac-nhan-mon__total strong { flex: 0 0 auto; color: #b65312; font-size: 19px; font-weight: 800; }
-.dark .xac-nhan-mon__total strong { color: #ffad71; }
-.xac-nhan-mon__footer { display: grid; grid-template-columns: 1fr 1.35fr; gap: 9px; margin: 0; padding: 14px 20px 18px; border-top: 1px solid var(--confirm-line); border-radius: 0; background: var(--confirm-paper); }
-.xac-nhan-mon .xac-nhan-mon__cancel, .xac-nhan-mon .xac-nhan-mon__confirm { min-height: 44px; height: auto; padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; white-space: normal; }
-.xac-nhan-mon .xac-nhan-mon__cancel { border: 1px solid var(--confirm-line); background: var(--confirm-card); color: var(--confirm-text); }
-.xac-nhan-mon .xac-nhan-mon__confirm { background: #e8610d; color: white; box-shadow: 0 5px 12px #b9471333; }
-.xac-nhan-mon .xac-nhan-mon__confirm:hover:not(:disabled) { background: #c74f08; }
-.xac-nhan-mon :focus-visible { outline: 2px solid #ff9a4d; outline-offset: 2px; }
-@media (max-width: 340px) { .xac-nhan-mon__footer { grid-template-columns: 1fr; } }
+/* QR-07: thanh giỏ dính ngay trên ThanhTabKhach (cố định đáy, cao 3.5rem + vùng an toàn); giỏ trống viền đứt, nút tắt. */
+.khach-menu .thanh-gio { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px); z-index: 6; display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 8px 8px 8px 14px; border: 1px solid var(--accent); border-radius: 16px; background: var(--bg); box-shadow: 0 6px 20px #0000001f; }
+.khach-menu .thanh-gio--trong { border-style: dashed; border-color: var(--line); box-shadow: none; }
+.khach-menu .thanh-gio__tom { display: grid; flex: 1; min-width: 0; margin: 0; }
+.khach-menu .thanh-gio__tom b { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.khach-menu .thanh-gio__tom small { color: var(--accent); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.khach-menu .thanh-gio__nut { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+/* Ngăn Xem lại: NganDay ở portal mang lớp khach-menu để có biến màu của màn. */
+.khach-menu.xem-lai { background: var(--bg); color: var(--text); }
+.khach-menu .xem-lai__nhac { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--badge); font-size: 13px; }
+.khach-menu .xem-lai__nhac p, .khach-menu .xem-lai__trong { margin: 0; }
+.khach-menu .xem-lai__ds { display: grid; gap: 0; }
+.khach-menu .xem-lai__dong { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.khach-menu .xem-lai__ten { grid-column: 1 / -1; display: grid; }
+.khach-menu .xem-lai__ten strong { font-size: 14px; overflow-wrap: anywhere; }
+.khach-menu .xem-lai__ten p { margin: 0; color: var(--muted); font-size: 12px; }
+.khach-menu .xem-lai__so { display: inline-flex; align-items: center; gap: 6px; }
+.khach-menu .xem-lai__so button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field); font-size: 18px; }
+.khach-menu .xem-lai__so output { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+.khach-menu .xem-lai__gia { margin: 0; color: var(--accent); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.khach-menu .xem-lai__xoa { grid-column: 2; justify-self: end; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); }
+.khach-menu .xem-lai__tong { display: flex; justify-content: space-between; margin: 0; padding-top: 10px; font-size: 15px; }
+.khach-menu .xem-lai__tong strong { color: var(--accent); font-variant-numeric: tabular-nums; }
 /* QR-04: dải ba bước của màn QR (bản thiết kế ban-qr-ui-ux-pro-max.html, khối .steps). */
 .khach-menu .qr-buoc { display: flex; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .khach-menu .qr-buoc li { flex: 1; display: flex; align-items: center; gap: 6px; color: var(--muted); }
