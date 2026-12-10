@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — trang Vận hành `/chu-quan/van-hanh` theo bản thử ui-ux-pro-max (`VH-01`…`VH-13`)
+# Sổ mô tả — trang Vận hành `/chu-quan/van-hanh` theo bản thử ui-ux-pro-max (`VH-01`…`VH-14`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-09 bởi T-429**.
 Lane **VH**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
@@ -309,6 +309,21 @@ hàng chỉ đếm `missing` của bàn đó; *Trước khi cộng*, *Sau khi c�
 **Nhận việc**
 Claude Code tự làm 2026-12-10. `SoSanhCongThu` vẽ một hàng cho mỗi bàn trong `chon`; ca test đổi theo, 53/53 ca Vận hành
 xanh, `tsc` và `eslint` sạch.
+
+<a id="vh-14"></a>
+### VH-14 — Nút Ẩn/Hiện cho ba nhóm
+
+**Mức** L1. **Ai** Claude. **Mở** 2026-12-10, chủ repo yêu cầu: *"làm 1 nút hide and show cho toàn bộ số bàn đang phục vụ …
+Cộng thử ghép đơn làm 1 nút hide and show cho toàn bộ … Bàn sắp phục vụ làm 1 nút hide and show cho toàn bộ"*.
+**Làm** ở trang thật và [bản thiết kế][html]: một nút *Ẩn/Hiện* cho cả các thẻ bàn đang phục vụ trong Tổng thiếu, một cho cả
+khối Cộng thử ghép đơn, một cho cả phần Bàn sắp phục vụ. Mặc định mở — suy ra từ việc trang đang mở sẵn, chủ repo chưa nói
+(Claude, 2026-12-10); ẩn không bỏ tick cộng thử.
+**Acceptance** ca `VH-14: ba nút Ẩn/Hiện…` trong `van-hanh.test.tsx`; bản thiết kế bấm được ba nút ở 390 px sáng/tối, không lỗi.
+**Nhận việc**
+Claude Code tự làm 2026-12-10. Code: `NutAnHien` trong `van-hanh.tsx` (nút `aria-expanded` · `aria-controls`, vùng dùng
+`hidden`), CSS `.vh-an-hien` cao 44 px; ca test mới, 54/54 ca Vận hành xanh, `tsc` và `eslint` sạch. Bản thiết kế: nút
+`data-an` cùng một bộ xử lý bấm, tập `anVung` giữ trạng thái qua lần vẽ lại; Playwright 390 px sáng/tối bấm đủ ba nút, vùng
+ẩn/hiện đúng, không lỗi script, `scrollWidth` 390.
 
 [↑ đầu file](#top)
 

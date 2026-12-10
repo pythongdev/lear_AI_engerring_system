@@ -364,7 +364,7 @@ describe("Vận hành", () => {
     await waitFor(() => expect(document.querySelector('#vh-phuc-vu [data-cot="Khác"]')).toBeNull());
     expect(document.querySelector('#vh-thieu [data-cot="Khác"]')).toBeNull();
   });
-  it("VH-08: thẻ bàn sắp phục vụ có Bàn · tiền và dòng gọn đếm theo cột; tick hai bàn ra ba hàng so sánh và câu từ A lên B", async () => {
+  it("VH-08: thẻ bàn sắp phục vụ có Bàn · tiền và dòng gọn đếm theo cột; tick hai bàn ra mỗi bàn một hàng Thêm và câu từ A lên B", async () => {
     const c2 = { ...phien(32, "waiting", "G", [thu("Bánh cuốn", "Chay", { ordered: 5, served: 0, missing: 5 }), thu("Giò", undefined, { ordered: 1, served: 0, missing: 1 }),
       thu("Canh bánh cuốn", undefined, { ordered: 2, served: 0, missing: 2 }), thu("Trứng chín", undefined, { ordered: 2, served: 0, missing: 2 })]) };
     mo(() => ({ status: 200, body: { ...data, sessions: [...data.sessions, c2] } }));
@@ -391,6 +391,27 @@ describe("Vận hành", () => {
     expect(congThu.getByText("Đã chọn 0 bàn.")).toBeTruthy();
     expect(screen.queryByRole("table", { name: "So sánh tổng thiếu khi cộng thử" })).toBeNull();
     expect(congThu.getByText(/^Tick một bàn/)).toBeTruthy();
+  });
+  it("VH-14: ba nút Ẩn/Hiện cho bàn đang phục vụ, cả Cộng thử và bàn sắp phục vụ; mặc định mở, ẩn không bỏ tick", async () => {
+    mo(() => ({ status: 200, body: data }));
+    await bang();
+    const vung = (id: string) => document.getElementById(id)!;
+    for (const [ten, id] of [["bàn đang phục vụ", "vh-thieu-ban"], ["bàn sắp phục vụ", "vh-cho-than"], ["Cộng thử ghép đơn", "vh-cong-thu-than"]] as const) {
+      const an = nut(`Ẩn ${ten}`);
+      expect(an.getAttribute("aria-expanded")).toBe("true");
+      expect(an.getAttribute("aria-controls")).toBe(id);
+      expect(vung(id).hidden).toBe(false);
+      if (id === "vh-cho-than") fireEvent.click(screen.getByRole("checkbox", { name: "C · 79.123đ" }));
+      fireEvent.click(an);
+      const hien = nut(`Hiện ${ten}`);
+      expect(hien.getAttribute("aria-expanded")).toBe("false");
+      expect(hien.textContent).toBe("Hiện");
+      expect(vung(id).hidden).toBe(true);
+      fireEvent.click(hien);
+      expect(vung(id).hidden).toBe(false);
+    }
+    expect(screen.getByRole("checkbox", { name: "C · 79.123đ" }).getAttribute("data-state")).toBe("checked");
+    expect(vung("vh-thieu-ban").querySelectorAll("[aria-label]").length).toBeGreaterThan(0);
   });
   it("VH-08: thẻ đơn chờ có kênh, Chờ duyệt, Nhận lúc, số liên hệ đủ, dòng món, Tổng đơn từ backend; hàng chờ rỗng có câu riêng", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 81, channel_code: "delivery", dining_table_id: null,

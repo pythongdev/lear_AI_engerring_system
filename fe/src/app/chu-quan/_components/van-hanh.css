@@ -182,6 +182,13 @@
 .trang-van-hanh .vh-act2 button { min-height:44px; }
 .trang-van-hanh .vh-sub-h { font-size:16px; font-weight:600; margin:12px 0 4px; }
 .trang-van-hanh .vh-sub-h span { font-weight:400; font-size:14px; }
+/* VH-14 — nút Ẩn/Hiện cả vùng: chữ + mũi tên, cao 44 px; mũi tên quay khi vùng đang ẩn. */
+.trang-van-hanh .vh-sub-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; }
+.trang-van-hanh .vh-sub-head .vh-sub-h { margin:0; }
+.trang-van-hanh .vh-sec-act { display:flex; align-items:center; gap:8px; }
+.trang-van-hanh .vh-an-hien { display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 12px; font-weight:600; flex:none; }
+.trang-van-hanh .vh-an-hien .vh-chev { width:16px; height:16px; transform:rotate(180deg); }
+.trang-van-hanh .vh-an-hien[aria-expanded="false"] .vh-chev { transform:none; }
 .trang-van-hanh .vh-pick { display:flex; gap:12px; align-items:flex-start; min-height:56px; padding:8px 12px; font-size:14px; }
 .trang-van-hanh .vh-pick .vh-checkbox { width:22px; height:22px; margin-top:4px; }
 .trang-van-hanh .vh-pick strong { display:block; }

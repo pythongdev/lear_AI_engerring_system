@@ -149,6 +149,13 @@ details.list[open] summary svg.chev{transform:rotate(180deg)}
 .pick span{font-size:14px;color:var(--muted-fg)}
 .pick-bar{display:flex;align-items:center;gap:var(--s3);margin:var(--s2) 0 var(--s3);font-size:14px}
 .pick-bar p{margin:0;flex:1}
+/* VH-14 — nút Ẩn/Hiện cả vùng; mũi tên quay khi vùng đang mở */
+.sub-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:var(--s3) 0 var(--s2)}
+.sub-head h3{font-size:16px;margin:0}
+.an-hien{flex:none;min-height:44px}
+.an-hien svg.chev{width:16px;height:16px;transition:transform var(--t)}
+.an-hien[aria-expanded="true"] svg.chev{transform:rotate(180deg)}
+.sec-act{display:flex;align-items:center;gap:var(--s2)}
 
 /* Tổng thiếu — 5 ô cột, không cuộn ngang ở 390 px */
 .need{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3);margin-bottom:var(--s2)}
@@ -334,14 +341,18 @@ details.list[open] summary svg.chev{transform:rotate(180deg)}
       <!-- 2. Cộng thử ghép đơn -->
       <section id="s-cho" aria-labelledby="h-cho" data-component="CongThuGhepDon">
         <div class="cn">CongThuGhepDon</div>
-        <div class="sec-head"><h2 id="h-cho">Cộng thử ghép đơn</h2><a class="btn-ghost sm hop" href="#s-thieu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Tổng thiếu</a></div>
+        <div class="sec-head"><h2 id="h-cho">Cộng thử ghép đơn</h2><span class="sec-act"><a class="btn-ghost sm hop" href="#s-thieu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Tổng thiếu</a><button class="btn-ghost sm an-hien" type="button" data-an="cho-than" aria-expanded="true" aria-controls="cho-than" aria-label="Ẩn Cộng thử ghép đơn"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Ẩn</button></span></div>
+        <div id="cho-than">
         <p class="note" style="margin-top:-6px">Hàng chờ kéo lại mỗi 20 giây.</p>
         <div id="orders"></div>
-        <h3 style="font-size:15px;margin:var(--s3) 0 var(--s2)">Bàn sắp phục vụ <span class="muted" style="font-weight:400">· tick để cộng thử vào Tổng thiếu</span></h3>
+        <div class="sub-head"><h3>Bàn sắp phục vụ <span class="muted" style="font-weight:400">· tick để cộng thử vào Tổng thiếu</span></h3><button class="btn-ghost sm an-hien" type="button" data-an="cho-ban" aria-expanded="true" aria-controls="cho-ban" aria-label="Ẩn bàn sắp phục vụ"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Ẩn</button></div>
+        <div id="cho-ban">
         <div id="waiting"></div>
         <div id="so-sanh" class="so-sanh" role="status" aria-live="polite"></div>
         <div class="pick-bar"><p role="status" aria-atomic="true" id="picked">Đã chọn 0 bàn.</p><button class="btn-ghost sm" type="button" id="clear">Bỏ chọn hết</button></div>
         <p class="note">Cộng thử chỉ trên màn hình, không ghi gì vào đơn.</p>
+        </div>
+        </div>
       </section>
 
       <!-- 3. Bàn đang phục vụ -->
@@ -502,6 +513,7 @@ function cells(get, opts = {}){
     return `<div class="${v||plus||dat?'':'zero'}"><span>${c}</span><strong class="num">${v}</strong>${plus?`<em class="plus num">+${plus}</em>`:d}</div>`;
   }).join('')}</div>`;
 }
+const anVung = new Set(); // VH-14: vùng đang ẩn (id), giữ qua các lần vẽ lại
 function renderNeed(){
   const trial = waiting.filter(w => picked.has(w.id));
   const sumOf = c => serving.reduce((a,s)=>a+s.c[c][2],0);
@@ -515,6 +527,8 @@ function renderNeed(){
       <p class="need-sub">Khách đặt <b class="num">${COT.reduce((a,c)=>a+datOf(c),0)}</b> · đã ra <b class="num">${serving.reduce((a,s)=>a+tong(s,1),0)}</b> · còn thiếu <b class="num">${serving.reduce((a,s)=>a+tong(s,2),0)}</b></p>
       ${cells(c => ({v: sumOf(c) + plusOf(c), plus: plusOf(c), dat: datOf(c)}))}</div>`;
   html += trial.map(w => `<div class="need trial"><div class="need-head"><h3>${w.ban}</h3><span class="badge info">Cộng thử</span></div><p class="need-sub">Khách đặt <b class="num">${COT.reduce((a,c)=>a+w.them[c],0)}</b> · chưa ra món</p>${cells(c=>({v:w.them[c],dat:w.them[c]}))}</div>`).join('');
+  const anBan = anVung.has('need-ban');
+  html += `<div class="sub-head"><h3>Bàn đang phục vụ <span class="muted" style="font-weight:400">· ${serving.length} bàn</span></h3><button class="btn-ghost sm an-hien" type="button" data-an="need-ban" aria-expanded="${!anBan}" aria-controls="need-ban" aria-label="${anBan?'Hiện':'Ẩn'} bàn đang phục vụ"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>${anBan?'Hiện':'Ẩn'}</button></div><div id="need-ban"${anBan?' hidden':''}>`;
   html += serving.map((s,i) => {
     const on = detail.has(i), left = COT.some(c=>s.c[c][2]>0);
     return `<div class="need"><div class="need-head"><h3>${s.ban}</h3>
@@ -525,7 +539,7 @@ function renderNeed(){
       <button class="btn-ghost sm mon-btn" type="button" data-mon="${i}" aria-expanded="${moMon.has(i)}" aria-controls="mon-${i}">
         <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>${moMon.has(i)?'Ẩn món đã đặt':'Hiện món đã đặt'}<span class="sr-only"> ${s.ban}</span></button>
       ${moMon.has(i) ? chiTietMon(s,i) : ''}</div>`;
-  }).join('');
+  }).join('') + '</div>';
   $('#need').innerHTML = html;
   renderCompare();
   $('#need-hint').innerHTML = readOnly ? 'Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra. Các ô này chỉ để xem.' : 'Bấm <b>Báo đem ra</b> ở một bàn rồi bấm ô còn thiếu để ghi số đã đem ra.';
@@ -575,6 +589,9 @@ function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); 
 let dem = null, tc = null;
 document.addEventListener('click', e => {
   const t = e.target;
+  const ah = t.closest('[data-an]'); if (ah){ const id = ah.dataset.an, an = !anVung.has(id); an ? anVung.add(id) : anVung.delete(id);
+    $('#'+id).hidden = an; ah.setAttribute('aria-expanded', String(!an)); ah.lastChild.textContent = an ? 'Hiện' : 'Ẩn';
+    ah.setAttribute('aria-label', ah.getAttribute('aria-label').replace(/^(Ẩn|Hiện)/, an ? 'Hiện' : 'Ẩn')); return; }
   if (t.closest('[data-close]') || t.id==='scrim') return closeSheet();
   const d = t.closest('[data-duyet]'); if (d){ d.disabled = true; const id=+d.dataset.duyet; orders = orders.filter(o=>o.id!==id); renderOrders(); toast(`Đã duyệt đơn ${id} (minh hoạ).`); return; }
   const r = t.closest('[data-tc]'); if (r){ tc = +r.dataset.tc; $('#sh-tc-t').textContent = `Từ chối đơn ${tc}`; return openSheet('#sh-tc', r); }

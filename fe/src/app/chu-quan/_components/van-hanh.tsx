@@ -199,6 +199,7 @@ function MonDaDat({ id, phien, history }: { id: string; phien: Phien; history: B
 }
 function BangThieuTheoBan({ serving, chon, history, demRa }: { serving: Phien[]; chon: Phien[]; history: BangVanHanh["serve_history"]; demRa?: (chon: ChonDemRa) => void }) {
   const tatCa = serving.flatMap((p) => p.items), them = chon.flatMap((p) => p.items);
+  const [moBan, setMoBan] = useState(true);
   return <section id="vh-thieu" aria-label="Tổng thiếu theo bàn" className={`${khung} vh-khoi`}>
     <div className="vh-sec-head"><h2>Tổng thiếu theo bàn</h2><a className="vh-hop" href="#vh-cong-thu">Cộng thử</a></div>
     <p className="vh-note">Mỗi ô: số lớn là còn thiếu, dòng nhỏ là khách đặt từ đầu.</p>
@@ -213,7 +214,11 @@ function BangThieuTheoBan({ serving, chon, history, demRa }: { serving: Phien[];
       <CacO items={p.items} dat={false} />
     </div>)}
     {!serving.length && <p>Chưa bàn nào đang phục vụ.</p>}
-    {serving.map((p) => <TheBan key={p.table_session_id} phien={p} history={history} demRa={demRa} />)}
+    {serving.length > 0 && <div className="vh-sub-head"><h3 className="vh-sub-h">Bàn đang phục vụ <span className="vh-muted">· {serving.length} bàn</span></h3>
+      <NutAnHien mo={moBan} doi={() => setMoBan(!moBan)} ten="bàn đang phục vụ" vung="vh-thieu-ban" /></div>}
+    <div id="vh-thieu-ban" hidden={!moBan} className="space-y-2">
+      {serving.map((p) => <TheBan key={p.table_session_id} phien={p} history={history} demRa={demRa} />)}
+    </div>
     <p className="vh-note">* nhiều nhân</p>
     <p className="vh-note">{demRa ? <>Bấm <b>Báo đem ra</b> ở một bàn rồi bấm ô còn thiếu để ghi số đã đem ra.</> : "Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra. Các ô này chỉ để xem."}</p>
     {demRa && serving.filter((p) => p.tables.length > 1).map((p) => <p key={p.table_session_id} className="vh-note">{nhanBan(p)}: bàn ghép, ghi đem ra ở màn Sản xuất của quầy.</p>)}
@@ -236,6 +241,12 @@ const tenKenh = (don: HangChoChuQuan["orders"][number], tenBan: (id: number | nu
 function BieuTuongKenh({ kenh }: { kenh: string }) {
   const Icon = kenh === "qr_table" ? QrCode : kenh === "delivery" ? Truck : ShoppingBag;
   return <Icon aria-hidden="true" className="vh-kenh" />;
+}
+// VH-14 (chủ repo 2026-12-10): nút Ẩn/Hiện cả một vùng; mặc định mở, chỉ trên màn — ẩn không bỏ tick hay dữ liệu.
+function NutAnHien({ mo, doi, ten, vung }: { mo: boolean; doi: () => void; ten: string; vung: string }) {
+  return <button type="button" className="vh-an-hien" aria-expanded={mo} aria-controls={vung} aria-label={`${mo ? "Ẩn" : "Hiện"} ${ten}`} onClick={doi}>
+    {mo ? "Ẩn" : "Hiện"}<ChevronDown aria-hidden="true" className="vh-chev" />
+  </button>;
 }
 // Khối so sánh: mỗi bàn đã tick một hàng *Thêm* riêng (VH-13, chủ repo 2026-12-10); cùng phép cộng đếm `missing` theo năm cột với thẻ Tổng còn thiếu (cách đọc 5); chỉ trên màn.
 function SoSanhCongThu({ serving, chon }: { serving: Phien[]; chon: Phien[] }) {
@@ -267,6 +278,7 @@ function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien
   const [dangGhi, setDangGhi] = useState(false);
   const [tuChoi, setTuChoi] = useState<number | null>(null);
   const [bao, setBao] = useState("");
+  const [moKhoi, setMoKhoi] = useState(true), [moCho, setMoCho] = useState(true);
   const tenBan = (id: number | null) => bang?.sessions.flatMap((p) => p.tables).find((b) => b.dining_table_id === id)?.label ?? (id == null ? "" : `#${id}`);
   async function gui(loai: "duyet" | "tu-choi", id: number) {
     if (chot.current) return;
@@ -283,9 +295,11 @@ function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien
   }
   const banChon = waiting?.filter((p) => chon.includes(p.table_session_id)) ?? [];
   return <section id="vh-cong-thu" aria-label="Cộng thử ghép đơn" className={`${khung} vh-khoi`}>
-    <div className="vh-sec-head"><h2>Cộng thử ghép đơn</h2><a className="vh-hop" href="#vh-thieu">Tổng thiếu</a></div>
-    {hang.data && <p className="vh-note">Hàng chờ kéo lại mỗi {hang.data.poll_interval_seconds} giây.</p>}
+    <div className="vh-sec-head"><h2>Cộng thử ghép đơn</h2><span className="vh-sec-act"><a className="vh-hop" href="#vh-thieu">Tổng thiếu</a>
+      <NutAnHien mo={moKhoi} doi={() => setMoKhoi(!moKhoi)} ten="Cộng thử ghép đơn" vung="vh-cong-thu-than" /></span></div>
     {bao && <p role="status">{bao}</p>}
+    <div id="vh-cong-thu-than" hidden={!moKhoi} className="space-y-2">
+    {hang.data && <p className="vh-note">Hàng chờ kéo lại mỗi {hang.data.poll_interval_seconds} giây.</p>}
     {hang.isPending && <p role="status">Đang đọc đơn chờ…</p>}
     {hang.isError && <p role="alert">Chưa đọc được đơn chờ. {loiVanHanh(hang.error as unknown as ApiFailure)} <Button variant="outline" onClick={() => void hang.refetch()}>Đọc lại đơn chờ</Button></p>}
     {hang.data?.orders.length === 0 && <p className="vh-need vh-muted">Không có đơn chờ xác nhận.</p>}
@@ -300,7 +314,9 @@ function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien
       </div>
     </article>)}
     {waiting && <>
-      <h3 className="vh-sub-h">Bàn sắp phục vụ <span className="vh-muted">· tick để cộng thử vào Tổng thiếu</span></h3>
+      <div className="vh-sub-head"><h3 className="vh-sub-h">Bàn sắp phục vụ <span className="vh-muted">· tick để cộng thử vào Tổng thiếu</span></h3>
+        <NutAnHien mo={moCho} doi={() => setMoCho(!moCho)} ten="bàn sắp phục vụ" vung="vh-cho-than" /></div>
+      <div id="vh-cho-than" hidden={!moCho} className="space-y-2">
       {!waiting.length && <p className="vh-muted">Chưa có bàn sắp phục vụ.</p>}
       {waiting.map((p) => {
         const id = `vh-chon-${p.table_session_id}`;
@@ -313,7 +329,9 @@ function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien
       <SoSanhCongThu serving={serving} chon={banChon} />
       <div className="vh-pick-bar"><p role="status">Đã chọn {chon.length} bàn.</p><Button variant="outline" size="sm" className="vh-sm" disabled={!chon.length} onClick={() => doi([])}>Bỏ chọn hết</Button></div>
       <p className="vh-note">Cộng thử chỉ trên màn hình, không ghi gì vào đơn.</p>
+      </div>
     </>}
+    </div>
     <NganDay open={tuChoi !== null} onOpenChange={(open) => { if (!open && !dangGhi) setTuChoi(null); }} className="trang-van-hanh"
       tieuDe={`Từ chối đơn ${tuChoi ?? ""}`} moTa="Đơn chưa xác nhận sẽ bị huỷ. Bạn có muốn tiếp tục?" nhanChan="Từ chối đơn"
       chan={<><Button variant="outline" disabled={dangGhi} onClick={() => setTuChoi(null)}>Giữ đơn</Button>
