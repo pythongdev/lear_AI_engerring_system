@@ -452,6 +452,14 @@ describe("Vận hành", () => {
     expect(a.textContent).toContain("Chưa đọc được tình hình bàn"); expect(a.textContent).toContain(text);
     expect(screen.queryByRole("region", { name: "Bảng tổng thiếu" })).toBeNull();
   });
+  it("VH-10: tải lần đầu chỉ có câu đang đọc, chưa có khối dữ liệu hay câu rỗng", async () => {
+    mo(() => new Promise<TraLoi>(() => undefined));
+    expect((await screen.findByText("Đang đọc tình hình bàn…")).getAttribute("role")).toBe("status");
+    expect(screen.queryByRole("region", { name: "Tổng thiếu theo bàn" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Bàn đang phục vụ" })).toBeNull();
+    expect(screen.queryByText("Chưa bàn nào đang phục vụ.")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
   it("dữ liệu rỗng có ba câu rỗng, không lỗi", async () => {
     mo(() => ({ status: 200, body: { ...data, sessions: [], empty_tables: [], serve_history: [] } }));
     expect(await screen.findByText("Chưa bàn nào đang phục vụ.")).toBeTruthy(); expect(await screen.findByText("Không có đơn chờ xác nhận.")).toBeTruthy(); expect(screen.getByText("Chưa có bàn sắp phục vụ.")).toBeTruthy(); expect(screen.getByText("Chưa có lần đem ra nào hôm nay.")).toBeTruthy(); expect(screen.queryByRole("alert")).toBeNull();

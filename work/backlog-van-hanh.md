@@ -246,6 +246,13 @@ dừng, người chỉ được xem, hàng chờ rỗng, chưa bàn nào phục 
 `prefers-reduced-motion` tắt chuyển động ngăn và cuộn mượt; năm bậc chữ, năm bậc lề (ADR-152).
 **Acceptance** bảng trạng thái → ca test hoặc ảnh chụp; `./scripts/check-fe-rules.sh` xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. **Xong:** CSS đưa về thang ADR-152 (chữ 12 → 14 px; lề 2/5/6/10/14 → 4/8/12/16; ô đem ra
+36 → 44 px; bỏ luật `table` không còn dùng); `space-y-1.5` → `space-y-2`. Bảng trạng thái → ca test của `van-hanh.test.tsx`:
+tải lần đầu → `VH-10: tải lần đầu…` (mới); đọc lại có bản cũ → `lỗi đọc lại giữ bản cũ…`; lỗi bảng, hàng chờ vẫn dùng →
+`bảng phục vụ lỗi vẫn duyệt được…`; mất kết nối → `luồng đứt báo mất kết nối…`, `VH-03: chữ trạng thái luồng…`; khoảng mù,
+tạm dừng → `VH-03: báo khoảng mù và tạm dừng…`; chỉ được xem → `tiền lấy từ backend…` (câu chỉ xem); hàng chờ rỗng, chưa bàn
+nào phục vụ → `dữ liệu rỗng có ba câu rỗng…`, `VH-08: thẻ đơn chờ…`. Thang và màu → `van-hanh-css.test.ts` (3 ca, mới).
+Sáng/tối: màu chỉ qua token nên tối đổi theo `.dark`; ảnh hai chế độ để VH-11 chụp cùng bản thiết kế. 52/52 ca xanh.
 
 <a id="vh-11"></a>
 ### VH-11 — Nghiệm thu: so trang thật với bản thiết kế

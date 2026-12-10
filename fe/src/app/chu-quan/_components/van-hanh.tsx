@@ -31,7 +31,7 @@ const thuCot = (items: ThuVanHanh[], cot: CotHienThi) => items.filter((i) => {
   const viTri = cotVanHanh(i);
   return cot === "Giò" ? viTri.cot === "Khác" && viTri.dong === "Giò" : viTri.cot === cot;
 });
-const khung = "vh-card space-y-1.5";
+const khung = "vh-card space-y-2";
 
 function SoCot({ items, cot, field = "missing", them = [] }: { items: ThuVanHanh[]; cot: CotHienThi; field?: "ordered" | "served" | "missing"; them?: ThuVanHanh[] }) {
   const goc = thuCot(items, cot), phu = thuCot(them, cot);
@@ -509,7 +509,7 @@ function NoiDungTrangVanHanh() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return <div className="trang-van-hanh -mx-3 -mb-3 sm:-mx-2 sm:-mb-2 min-w-0 max-w-7xl space-y-1.5" style={{ "--vh-dau-h": `${caoDau}px` } as CSSProperties}>
+  return <div className="trang-van-hanh -mx-3 -mb-3 sm:-mx-2 sm:-mb-2 min-w-0 max-w-7xl space-y-2" style={{ "--vh-dau-h": `${caoDau}px` } as CSSProperties}>
     <header ref={dau} className="vh-dau">
       <div className="min-w-0 flex-1">
         <h1>Vận hành</h1>
