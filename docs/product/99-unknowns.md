@@ -168,17 +168,8 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   ngoài không? (Mở 2026-11-04, Claude, CHAT-02 lượt hai.) Lời §8.11 điểm 5 cấm gửi dữ liệu cá nhân ra ngoài; bộ lọc của ADR-139 điểm 7 ẩn được
   số điện thoại và địa chỉ thư, **không** nhận ra tên hay địa chỉ gõ tự do. Ai trả lời: chủ repo (chấp nhận chỗ hở, hay chỉ cho dùng model
   chạy trong máy quán, hay chặn câu nghi có tên). Chặn gì: cắm hãng thật vào lane `CHAT`; không chặn thi công với nhà cung cấp giả.
-**Ngày 2026-12-10, bản thử *Quản lý hôm nay* mở U-132 và U-133** khi chuyển năm lời của chủ repo về
-`master_plan/shop-facts.md` §8.12. Lời nói *có làm*, chưa nói tới mốc giờ.
-
-<a id="u-132"></a>
-- **U-132** — Tin **giờ đến** gửi cho người làm qua hộp tin của app thì **gửi lúc nào** (tối hôm trước? giờ cố định?),
-  và người chưa xác nhận thì **tới mấy giờ máy nhắc lại**? (Mở 2026-12-10, Claude, §8.12 điểm 1.) Ai trả lời: chủ quán
-  hoặc chủ repo. Chặn gì: tự động gửi và tự động nhắc lại; bản thử để chủ quán tự bấm *Gửi* và *Nhắc lại*.
-<a id="u-133"></a>
-- **U-133** — Người **trả công theo tháng** thì máy nhắc chủ quán điền số tiền **vào ngày nào** (cuối tháng, mùng 1, hay
-  ngày chủ quán đặt cho từng người)? (Mở 2026-12-10, Claude, §8.12 điểm 5.) Ai trả lời: chủ quán hoặc chủ repo. Chặn gì:
-  lời nhắc tiền công cho người trả theo tháng; người trả theo ngày được nhắc mỗi cuối buổi.
+**Ngày 2026-12-10, bản thử *Quản lý hôm nay* mở U-132 và U-133 — đóng cùng ngày** khi chủ repo trả lời trong hội thoại.
+Lời đã vào `master_plan/shop-facts.md` §8.12 điểm 1 và 5. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-10, T-436 mở U-134** khi thiết kế lời §8.8 *lượt bảy* (`docs/decisions.md` **ADR-156** điểm 9).
 
 <a id="u-134"></a>
@@ -226,6 +217,13 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo trả lời 2026-12-10 (bản thử *Quản lý hôm nay*), bằng lời tự do** — lời ở `master_plan/shop-facts.md` §8.12
+điểm 1 và 5. Hai câu ghi *ai trả lời: chủ quán hoặc chủ repo*; lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán.
+<a id="u-132"></a>**U-132** — tin giờ đến gửi lúc nào, nhắc lại lúc nào: *"tin gửi khi chủ quán nhấn nút gửi, nếu người chưa
+xác nhận thông báo với chủ quán 1 tiếng 1 lần trên app"* — máy không tự gửi; người chưa xác nhận thì **chủ quán** nhận
+thông báo trên app mỗi giờ một lần.
+<a id="u-133"></a>**U-133** — người trả công theo tháng nhắc vào ngày nào: *"nhắc chủ quán vào thứ 7 hàng tuần"*.
 
 **Chủ repo trả lời 2026-12-10 (T-444), chọn trong câu hỏi có sẵn phương án do Claude viết** — lời ở
 `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10* (lượt hai). Ba câu ghi *ai trả lời: chủ quán hoặc chủ repo*; lời là của

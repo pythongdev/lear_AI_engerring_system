@@ -2630,8 +2630,11 @@ chủ quán. Nguyên văn đặt trong ngoặc kép; phần sau dấu ⇒ là c�
 
 1. **Gửi giờ đến và người làm bấm xác nhận — có làm.** Nguyên văn: *"gửi qua hộp tin của app, gửi lúc nào, chưa xác
    nhận tới mấy giờ thì nhắc lại. có làm."* ⇒ chủ quán gửi giờ đến cho từng người qua **hộp tin của app** (§8.11), người
-   làm bấm **xác nhận** trong tin, ai chưa xác nhận thì được nhắc lại. Lời **không** nói gửi lúc nào và chưa xác nhận tới
-   mấy giờ thì nhắc — **U-132**. Xác nhận giờ đến **không** thay ô *có đi làm*: chủ quán vẫn tự tick (§8.7).
+   làm bấm **xác nhận** trong tin, ai chưa xác nhận thì được nhắc lại. **Lượt hai cùng ngày** (đóng `U-132`), nguyên văn:
+   *"tin gửi khi chủ quán nhấn nút gửi, nếu người chưa xác nhận thông báo với chủ quán 1 tiếng 1 lần trên app"* ⇒ máy
+   **không tự gửi**: tin đi khi chủ quán bấm *Gửi*. Người chưa xác nhận thì **chủ quán** nhận thông báo trên app **mỗi
+   giờ một lần**. *Suy ra, chưa xác nhận* (**F-004**): thông báo dừng khi người ấy xác nhận; lời không nói máy có nhắc
+   chính người làm hay không — bản thử giữ nút *Nhắc lại* để chủ quán tự bấm. Xác nhận giờ đến **không** thay ô *có đi làm*: chủ quán vẫn tự tick (§8.7).
 2. **Thời tiết — chủ quán tự ghi, không lấy từ dịch vụ ngoài.** Nguyên văn: *"hãy làm task để chủ quan kiểm tra và xác
    nhận. chủ quản sẽ tụ tick vào ô thời tiết ngày mai thế nào và hiện trong mục giao việc ngày mai."* ⇒ máy tạo cho chủ
    quán một **việc kiểm tra thời tiết ngày mai**; chủ quán tự tick thời tiết mai thế nào; điều đã tick **hiện trong mục
@@ -2649,4 +2652,7 @@ chủ quán. Nguyên văn đặt trong ngoặc kép; phần sau dấu ⇒ là c�
    máy **nhắc chủ quán điền số tiền**, chủ quán tự điền. **Mỗi người một nhịp trả: theo ngày hoặc theo tháng.** Lời này
    hẹp câu đơn giá còn mở của `C26` · `C33` (§8.7): không cần đơn giá trên máy. *Suy ra, chưa xác nhận:* *"theo tháng"*
    ở đây thay chữ *"theo tuần"* của `C26` · `C33`, và mức 3 *tính lương trên máy* (§8.7) nay đọc là *giữ số tiền chủ
-   quán điền trên máy*. Người trả theo tháng thì nhắc điền vào ngày nào — **U-133**.
+   quán điền trên máy*. **Lượt hai cùng ngày** (đóng `U-133`), nguyên văn:
+   *"người trả công theo tháng thì nhắc chủ quán vào thứ 7 hàng tuần"* ⇒ người trả theo ngày được nhắc **mỗi cuối buổi**;
+   người trả theo tháng được nhắc **mỗi thứ Bảy**. Lời không nói thứ Bảy nhắc điền số gì (số của tuần hay số cả tháng)
+   — bản thử ghi *nhắc thứ Bảy* và để ô điền số như người trả theo ngày.
