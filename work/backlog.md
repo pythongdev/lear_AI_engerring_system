@@ -112,6 +112,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-433 **Nút và ô của trang Combo chỉ cao 32 px, dưới mức 44 px** — L1 (FE chỉ bày), mở 2026-12-10 từ số đo khi nghiệm thu T-421 (`../lean_wt/_claude_logs/T-421/chup.js`); ADR-152 nguyên tắc vùng chạm; Codex làm, Claude duyệt · [chi tiết](#t-433); **xong 2026-12-10**
 - [x] QR-07 **Chưa có thanh giỏ dính; Xem lại còn là hộp, chưa là ngăn đáy** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog-qr.md#qr-07)
 - [x] T-432 **Chữ người gõ (tên khách, ghi chú, địa chỉ giao, lý do, nhận xét…) không có độ dài tối đa ở database, hợp đồng lẫn backend** — L2 (lược đồ và hợp đồng công khai), mở 2026-12-10 từ lượt rà database thứ ba (DB-F); chủ repo chọn con số *"Theo đề nghị"* 2026-12-10 → **ADR-155**, `QD-62`; Claude viết test trước, Codex làm trong `../lean_wt/T-432`, Claude chạy `db-check` · `be-check` · `fe-check` và duyệt · [chi tiết](#t-432); **xong 2026-12-10**: bước 58, 43 trần, hợp đồng 0.97.0; Codex làm, Claude duyệt, sửa `gofmt`, dữ liệu test KC-06 quá 100 chữ, khai QD-62 cho năm lỗi cài và thêm lỗi cài `qd62`; db-check · be-check 35/35 xanh trong worktree
 - [x] VH-10 **Trạng thái và sáng/tối của trang Vận hành chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog-van-hanh.md#vh-10); **xong 2026-12-10**: Claude tự làm, thang ADR-152 + test CSS
@@ -754,6 +755,24 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-433"></a>
+### T-433 — Nút và ô của trang Combo cao 44 px
+
+Số đo 2026-12-10 ở 390 px (`/chu-quan/combo`, sáng và tối): *Đọc lại danh sách*, *＋ Lập combo*, ba nút lọc *Tất cả · Hiển thị ·
+Đã ẩn* cao 32 px, ô *Tìm tên combo* 33 px. Nguyên nhân: `fe/src/app/chu-quan/_components/combo.css` dòng 9 đặt
+`min-height:32px` cho mọi `button` trong `.combo-shell` và `.cb-dialog`. Nguyên tắc vùng chạm 44 px: ADR-152; skill `fe-nhat-quan` U9.
+
+Acceptance:
+1. Mọi `button` và `input`/`select` hiện ra trong `.combo-shell` và `.cb-dialog` cao ≥ 44 px ở 390 và 1280 px; không đổi chữ, thứ
+   tự, `aria-label`, hành vi. Chỉ sửa CSS của trang (không sửa primitive `Button` — ADR-100).
+2. Test hiện có của `fe/src/app/chu-quan/combo/` xanh, không sửa câu kiểm; `check-fe-rules` và `fe-check` xanh.
+3. Claude đo lại bằng script chụp ở 390 sáng/tối: không còn điều khiển < 44 px trong `main` của trang Combo, `scrollWidth` 390.
+
+Scope: `fe/src/app/chu-quan/_components/combo.css`, `work/backlog.md`.
+
+**Bàn giao.** Thực hiện: Codex (worktree `../lean_wt/T-433`, nhánh `codex/T-433`); duyệt: Claude 2026-12-10 — diff chỉ `combo.css`: nút và ô trong `.combo-shell`/`.cb-dialog` `min-height:44px`, bỏ hai trần 36 px cũ. Đo lại 390 sáng/tối (`../lean_wt/_claude_logs/T-434/so-do.json`, cùng lượt với T-434): trang Combo không còn điều khiển < 44 px ngoài nút chat dùng chung, `scrollWidth` 390.
+
 
 <a id="t-431"></a>
 ### T-431 — Giới hạn chung cho kích thước thân JSON
