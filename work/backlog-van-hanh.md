@@ -409,6 +409,9 @@ TSX: `RefreshCw` → `RotateCw` (khớp đường vẽ của bản thiết kế)
 đơn trong viên giữ `--brand`.
 **Acceptance** ảnh 390 px sáng/tối; ca `aria-current` hiện có vẫn xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. CSS `.vh-jump a`: bỏ viền, nền `--vh-field`, lề trong 12 px; `aria-current` giữ đảo nền chữ.
+Lệch có lý do: chữ viên chưa chọn dùng `--vh-text` — `--muted-foreground` trên `--muted` tính ra ~4,3:1 ở chế độ sáng, dưới
+4,5:1. 55/55 ca Vận hành xanh (ca `aria-current` không đổi); ảnh 390 px sáng/tối cạnh bản thiết kế.
 
 <a id="vh-19"></a>
 ### VH-19 — Tổng thiếu: nút nhảy, thẻ *Tổng còn thiếu* đảo màu, thẻ cộng thử

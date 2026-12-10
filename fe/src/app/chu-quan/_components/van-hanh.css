@@ -104,9 +104,10 @@
   background:color-mix(in oklch, var(--vh-bg) 92%, transparent); backdrop-filter:blur(8px);
   border-bottom:1px solid var(--vh-line); scrollbar-width:none;
 }
+/* VH-18: viên nền nhạt không viền như bản thiết kế; mục đang xem đảo nền chữ. */
 .trang-van-hanh .vh-jump a {
-  flex:none; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border:1px solid var(--vh-line);
-  border-radius:999px; font-size:14px; font-weight:600; color:var(--vh-text); text-decoration:none; white-space:nowrap;
+  flex:none; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 12px; border:0;
+  border-radius:999px; background:var(--vh-field); font-size:14px; font-weight:600; color:var(--vh-text); text-decoration:none; white-space:nowrap;
 }
 .trang-van-hanh .vh-jump a[aria-current="true"] { background:var(--vh-text); color:var(--vh-bg); border-color:var(--vh-text); }
 .trang-van-hanh .vh-jump b { min-width:20px; padding:0 8px; border-radius:999px; background:var(--vh-accent); color:var(--vh-on-accent); text-align:center; font-size:14px; }
