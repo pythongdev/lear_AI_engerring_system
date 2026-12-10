@@ -435,6 +435,9 @@ thành nút viền (dùng chung với *Tổng thiếu* của khối Cộng thử
 màn hình kèm tên bàn.
 **Acceptance** ảnh 390 px; ca VH-06 vẫn xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-10. TSX: thêm `ChevronDown` trong nút, bỏ cỡ `sm`; CSS `.vh-mon-btn` rộng hết thẻ, viền, chữ
+`--vh-accent`, mũi tên quay 180° khi mở; tên cho trình đọc màn hình vẫn kèm tên bàn. 55/55 ca Vận hành xanh (ca VH-06 không
+đổi); ảnh 390 px sáng/tối.
 
 <a id="vh-21"></a>
 ### VH-21 — Cộng thử ghép đơn: nút nhảy, nhãn chờ duyệt, tên món, ô tick

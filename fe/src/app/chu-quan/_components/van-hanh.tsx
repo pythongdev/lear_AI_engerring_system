@@ -152,8 +152,8 @@ function TheBan({ phien, history, demRa }: { phien: Phien; history: BangVanHanh[
     <p className="vh-need-sub">Khách đặt <b>{demCot(phien.items, "ordered")}</b> · đã ra <b>{demCot(phien.items, "served")}</b> · còn thiếu <b>{demCot(phien.items, "missing")}</b>
       <span>Tiền đơn <b>{tien(phien.order_total_vnd)}</b> · bánh đã ra <b>{tien(phien.served_amount_vnd)}</b></span></p>
     <CacO items={phien.items} phien={baoDem && !ghep ? phien : undefined} demRa={demRa} />
-    <Button variant="ghost" size="sm" className="vh-sm vh-mon-btn" aria-expanded={moMon} aria-controls={id} aria-label={`${moMon ? "Ẩn" : "Hiện"} món đã đặt ${ban}`} onClick={() => setMoMon(!moMon)}>
-      {moMon ? "Ẩn món đã đặt" : "Hiện món đã đặt"}</Button>
+    <Button variant="ghost" className="vh-mon-btn" aria-expanded={moMon} aria-controls={id} aria-label={`${moMon ? "Ẩn" : "Hiện"} món đã đặt ${ban}`} onClick={() => setMoMon(!moMon)}>
+      <ChevronDown aria-hidden="true" className="vh-chev" />{moMon ? "Ẩn món đã đặt" : "Hiện món đã đặt"}</Button>
     {moMon && <MonDaDat id={id} phien={phien} history={history} />}
   </div>;
 }

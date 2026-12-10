@@ -156,7 +156,10 @@
 .trang-van-hanh .vh-o.nhieu { background:var(--vh-warning-bg); }
 .trang-van-hanh .vh-o.tap { outline:1px solid var(--vh-accent); outline-offset:-1px; }
 .trang-van-hanh .vh-o .o-so { min-height:44px; width:100%; font-size:20px; font-weight:700; padding:0 4px; }
-.trang-van-hanh .vh-mon-btn { justify-self:start; }
+/* VH-20: nút Hiện / Ẩn món đã đặt rộng hết thẻ, chữ màu nhấn, mũi tên quay theo aria-expanded (bản thiết kế .mon-btn). */
+.trang-van-hanh .vh-mon-btn { justify-self:stretch; width:100%; min-height:44px; gap:8px; border:1px solid var(--vh-line); border-radius:12px; background:var(--vh-card); color:var(--vh-accent); font-weight:600; }
+.trang-van-hanh .vh-mon-btn .vh-chev { width:16px; height:16px; }
+.trang-van-hanh .vh-mon-btn[aria-expanded="true"] .vh-chev { transform:rotate(180deg); }
 .trang-van-hanh .vh-mon { border-top:1px solid var(--vh-line); padding-top:8px; font-size:14px; }
 /* VH-06: ba phần của Hiện món đã đặt — Khách gọi (khung nhấn nhẹ), Tách theo thành phần, Đã đem ra. */
 .trang-van-hanh .vh-mon h4 { font-size:14px; font-weight:600; margin:8px 0 4px; }
