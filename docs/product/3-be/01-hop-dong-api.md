@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**DKL-02 (2026-12-10, Claude, ADR-157):** tăng MINOR `0.97.0` → `0.98.0`; `CustomerOrder` (lịch sử tài khoản và tra đơn bằng mã) thêm trường bắt buộc `orders_ahead` (`integer | null`) — số lượt trước đơn, chỉ để tham khảo. Sinh lại type FE.
+
 **T-432 (2026-12-10, theo phiếu Claude, ADR-155):** tăng MINOR `0.96.0` → `0.97.0`; thêm 43 tên ràng buộc độ dài ánh xạ `invalid_request` và `maxLength` cho trường thân request ghi vào các cột chữ tương ứng. Sinh lại type FE.
 
 **T-315 (2026-11-24, theo phiếu Claude, ADR-142):** tăng MINOR `0.81.0` → `0.82.0`; thêm cửa sửa tên, giá và thành phần combo ngoài giờ bán, cửa tải và đọc ảnh combo; thêm mã từ chối tương ứng và trường `image_url` cho combo. Sinh lại type FE.

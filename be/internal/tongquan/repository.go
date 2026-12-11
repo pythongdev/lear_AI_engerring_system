@@ -80,3 +80,12 @@ func (r repository) luotTruoc(ctx context.Context, sessionID int64, ngay string)
 	}
 	return &row.OrdersAhead, nil
 }
+
+// luotTruocDon: DKL-02 · ADR-157 — như luotTruoc, mốc là chính đơn.
+func (r repository) luotTruocDon(ctx context.Context, salesOrderID int64, ngay string) (*int64, error) {
+	row, err := r.q.LuotTruocDon(ctx, sqlcgen.LuotTruocDonParams{Column1: salesOrderID, Column2: ngay})
+	if err != nil || !row.HasAnchor {
+		return nil, err
+	}
+	return &row.OrdersAhead, nil
+}

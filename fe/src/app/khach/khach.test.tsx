@@ -94,7 +94,7 @@ describe("T-265 tài khoản khách", () => {
   });
   it("lịch sử hiện trang đầu, Xem thêm gửi next_before_id, null ẩn nút", async () => {
     const order = (id: number) => ({ sales_order_id: id, created_at: "2026-10-28T01:00:00Z", channel_code: "delivery", status: "pending_confirmation", total_vnd: 12345,
-      lines: [{ item_name: "Canh", quantity: 2, unit_price_vnd: 6000, line_total_vnd: 12345, options: [], components: [] }] });
+      lines: [{ item_name: "Canh", quantity: 2, unit_price_vnd: 6000, line_total_vnd: 12345, options: [], components: [] }], orders_ahead: null });
     const calls = mo(<DonKhach />, (g) => ({ status: 200, body: { orders: [order(g.query.has("before_id") ? 8 : 9)], next_before_id: g.query.has("before_id") ? null : 9 } }));
     expect(await screen.findByRole("region", { name: "Đơn 9" })).toBeTruthy();
     expect(screen.getByText("Tổng 12.345đ")).toBeTruthy(); expect(screen.getByText(/Canh ·.*Số lượng 2/)).toBeTruthy();
@@ -106,7 +106,7 @@ describe("T-265 tài khoản khách", () => {
   describe("T-403 đơn trên máy khi chưa đăng nhập (ADR-151)", () => {
     const MA1 = "11111111-1111-4111-8111-111111111111", MA2 = "22222222-2222-4222-8222-222222222222";
     const donMay = { sales_order_id: 7, created_at: "2026-12-05T01:00:00Z", channel_code: "pickup", status: "pending_confirmation", total_vnd: 41000,
-      lines: [{ item_name: "Bánh cuốn", quantity: 1, unit_price_vnd: 41000, line_total_vnd: 41000, options: [], components: [] }] };
+      lines: [{ item_name: "Bánh cuốn", quantity: 1, unit_price_vnd: 41000, line_total_vnd: 41000, options: [], components: [] }], orders_ahead: null };
     beforeEach(() => window.localStorage.clear());
     it("401 có mã trên máy: tra bằng mã, hiện đơn, không chuyển đăng nhập", async () => {
       window.localStorage.setItem("don-tren-may", JSON.stringify([MA2, MA1]));

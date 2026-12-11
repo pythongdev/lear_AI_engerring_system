@@ -9,6 +9,7 @@ import (
 	"banhcuon/be/internal/gia"
 	"banhcuon/be/internal/google"
 	"banhcuon/be/internal/taikhoan"
+	"banhcuon/be/internal/tongquan"
 	"context"
 	"errors"
 	"github.com/jackc/pgx/v5"
@@ -47,6 +48,8 @@ type Order struct {
 	Status    string     `json:"status"`
 	Total     int64      `json:"total_vnd"`
 	Lines     []gia.Dong `json:"lines"`
+	// DKL-02 · ADR-157: số lượt trước đơn trong ngày bán, chỉ để tham khảo; null khi chưa duyệt hoặc đã xong việc.
+	OrdersAhead *int64 `json:"orders_ahead"`
 }
 type History struct {
 	Orders []Order `json:"orders"`
@@ -339,5 +342,9 @@ func readOrder(ctx context.Context, tx pgx.Tx, code string, createdAt time.Time)
 	if err != nil {
 		return Order{}, err
 	}
-	return Order{d.SalesOrderID, createdAt, d.ChannelCode, d.Status, d.TotalVnd, d.Lines}, nil
+	ahead, err := tongquan.LuotTruocDon(ctx, tx, d.SalesOrderID)
+	if err != nil {
+		return Order{}, err
+	}
+	return Order{d.SalesOrderID, createdAt, d.ChannelCode, d.Status, d.TotalVnd, d.Lines, ahead}, nil
 }

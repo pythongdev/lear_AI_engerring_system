@@ -9675,6 +9675,39 @@ là cách đọc chưa xác nhận ghi ở chỗ ấy.
   gửi; *chỉ đếm ở localStorage* — đổi máy là hiện lại hoặc mất.
 - Lát: bảng và chỉ mục vào TKK-01, hai cửa vào TKK-02, hộp thoại vào TKK-03.
 
+## ADR-157 — Số lượt trước một đơn web: `orders_ahead` trên `CustomerOrder`, mốc là chính đơn, cùng phép đếm với bàn QR
+
+**Status:** **Đã chốt** 2026-12-10 — Claude Code (task `DKL-02`, mức **L2**). Lời quán: `master_plan/shop-facts.md` §6.24
+*lượt 2026-12-10* (chủ repo trả lời DKL-01 (b): *ai tới trước ăn trước* áp cả cho đơn web; đơn gấp và đơn khách bận để
+`T-442`). Cơ chế dưới đây là thiết kế của phiên.
+
+**Context:** trang theo dõi đơn khách `/khach/don` (lane DKL, `work/backlog-don-khach-luot.md`) cần trả lời *bao giờ tới
+lượt mình*. ADR-153 điểm 3 đã có `orders_ahead` cho bàn QR với mốc là đơn sớm nhất còn chờ của phiên; đơn web (giao tận nơi,
+đến lấy) không có phiên, và `CustomerOrder` — hình chung của `GET /customer-accounts/current/orders` và
+`POST /online-orders/lookup` — chưa có số này.
+
+**Decision:**
+1. `CustomerOrder` thêm trường bắt buộc `orders_ahead` (`integer | null`), dùng cho **cả hai** cửa (cùng `readOrder`).
+2. **Mốc là `created_at` của chính đơn**, chỉ khi đơn đã duyệt (`id_if_approved` khác null), không `cancelled` ·
+   `delivering` · `completed`, còn ít nhất một việc trạm `pending` hoặc `made`, và thuộc ngày bán hiện tại; không có mốc ⇒
+   `null`.
+3. **Đếm như bàn QR**: đơn **khác đơn này**, mọi kênh, cùng điều kiện duyệt · trạng thái · còn việc, `created_at` trước hẳn
+   mốc, cùng ngày bán. Câu SQL `LuotTruocDon` nằm ở `be/internal/tongquan/sql/luot_truoc_don.sql`, cùng gói với `LuotTruoc`
+   (mỗi file một câu — Gate 1f); gói `khach`
+   gọi `tongquan.LuotTruocDon` — một chỗ giữ nghĩa *lượt trước*, không chép sang `khach`.
+4. Chỉ để tham khảo, không hứa vị trí, không đoán giờ (§6.24, ADR-153 điểm 3); không lộ gì ngoài con số (ADR-153 điểm 5).
+   Dấu *gấp* chưa có nên chưa ảnh hưởng số; `T-442` sửa phép đếm khi dấu ấy có.
+
+**Consequences:** hợp đồng `0.97.0` → `0.98.0`, type FE sinh lại. Mỗi đơn trong trang lịch sử thêm một câu đếm (≤ 50 đơn một
+trang) — chấp nhận được với một quán; đông lên thì gom theo ngày bán. Đơn ngày khác (đặt trước) luôn `null`; chữ *lượt đầu
+tiên của ngày ấy* (DKL-01 (c)) là việc của FE và `T-442`.
+
+**Bác:** *mốc là đơn sớm nhất của khách hôm nay* — hai đơn của cùng khách sẽ cùng một số, không nói được đơn sau còn bao
+lâu; *chỉ đếm đơn web* — bếp làm chung mọi kênh, số sẽ thấp hơn thực tế; *tính ở FE từ hàng chờ* — khách không có quyền
+đọc hàng chờ của quầy.
+
+**Applies to:** `DKL-02` · `DKL-05` · ADR-153 điểm 3, 5 · `T-442`.
+
 ## ADR-158 — Đơn gấp là một dấu người bấm ở bảng riêng; mọi hàng chờ và phép đếm lượt xếp theo một khoá chung; đơn khách bận là đơn web có giờ hẹn, tạm gác như đơn hotline đặt trước
 
 **Status:** **Đã chốt** 2026-12-10 (Claude Code viết ở `T-442`, mức **L3**; chủ repo duyệt cùng ngày khi chọn *"Duyệt, mở
@@ -9684,7 +9717,7 @@ có sẵn phương án, đóng `U-135` · `U-136`). Mọi cơ chế dưới đâ
 **Context:** lời chủ repo: *ai tới trước ăn trước* áp cho mọi đơn; người đứng quầy hoặc chủ quán bấm **gấp**, đơn gấp đứng
 đầu hàng và **được đếm** vào *lượt trước bạn* của khách khác; đơn **khách bận** được tạm gác tới giờ hẹn rồi mới vào hàng;
 đơn đặt trước mà khách tới lấy muộn thì chuyển thành gấp. Máy hôm nay: hàng chờ của quầy (`be/internal/nhandon/sql/hang_cho.sql`)
-và phép đếm lượt (`LuotTruoc`, ADR-157 `LuotTruocDon`, ở `be/internal/tongquan/sql/theo_doi.sql`) đều xếp theo
+và phép đếm lượt (`LuotTruoc` ở `be/internal/tongquan/sql/theo_doi.sql`, ADR-157 `LuotTruocDon` ở `luot_truoc_don.sql` cùng thư mục) đều xếp theo
 `sales_order.created_at` rồi id; không có dấu gấp. **ADR-091** đã có đúng cơ chế *tạm gác*: đơn `phone_preorder` *Đã xác nhận*
 không nổ việc trạm cho tới giờ khách cần − 20 phút, cửa `POST /preorder-releases` (máy POS tự gọi theo nhịp) nổ nó. Đơn chưa
 nổ không có việc trạm, nên các phép đếm lượt (đòi còn việc `pending` · `made`) **đã** không tính nó.

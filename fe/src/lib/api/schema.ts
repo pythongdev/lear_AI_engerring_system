@@ -3262,6 +3262,11 @@ export interface components {
             /** Format: int64 */
             total_vnd: number;
             lines: components["schemas"]["PriceLine"][];
+            /**
+             * Format: int64
+             * @description DKL-02 · ADR-157: số lượt đứng trước đơn này, chỉ để tham khảo — cùng nghĩa orders_ahead của TableProgressSession (ADR-153 điểm 3), mốc là created_at của chính đơn. Đếm đơn khác, mọi kênh, đã duyệt, không cancelled/delivering/completed, còn việc pending hoặc made, created_at trước hẳn mốc và thuộc ngày bán hiện tại. null khi đơn chưa duyệt, đã huỷ, đang giao hay xong, không còn việc pending/made, hoặc khác ngày bán.
+             */
+            orders_ahead: number | null;
         };
         OnlineOrderLookupRequest: {
             submission_codes: string[];

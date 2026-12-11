@@ -136,6 +136,18 @@ fixture FE thêm `orders_ahead: null`. Không lộ gì ngoài con số (ADR-153 
 **Acceptance** test BE viết trước: hai đơn đã duyệt còn việc trước đơn của khách ⇒ `2`; đơn chưa duyệt ⇒ `null`; đơn đã
 ra hết việc ⇒ `null`; đơn ngày trước còn treo không tính; cửa `lookup` trả cùng số; `be-check` và `./scripts/gate.sh` xanh.
 **Nhận việc**
+Claude Code tự làm 2026-12-10 ở clone chính (nhánh `P4A-01`), chưa có người duyệt độc lập. **Xong 2026-12-10.** Đã làm: câu `LuotTruocDon` ở
+`be/internal/tongquan/sql/luot_truoc_don.sql` (mỗi file một câu — Gate 1f), hàm `tongquan.LuotTruocDon` ở
+`luot_truoc_don.go`, `khach.Order` thêm `OrdersAhead` và `readOrder` gọi hàm ấy; hợp đồng `0.98.0` + dòng §7 của
+`01-hop-dong-api.md`; `schema.ts` sinh lại; fixture `khach.test.tsx` thêm `orders_ahead: null` (15/15 xanh); ADR-157.
+Test viết trước: `TestI004_DonWebMangLuotTruocOCaHaiCua` (server, cửa `current/orders` và `lookup` trả cùng số) **xanh**;
+`TestI004_LuotTruocDonWebDemDonDaDuyetConViecTruocDon` (tongquan) **xanh** sau khi khối dựng P6 · P7 được bọc
+`SET CONSTRAINTS ALL DEFERRED` … `IMMEDIATE` như `testdata/theo_doi.sql` (khoá `order_line_last_component_fkey` là khoá
+hoãn; phép đếm không đổi). Gate đỏ QC-13 (chỉ `repository.go` gọi `sqlcgen`) ⇒ phần gọi câu dời vào `repository.go`.
+Bằng chứng 2026-12-11: `be-check` 35/35 gói, `db-check` đủ bước, Gate 1g `0.98.0`, QC-13 sạch. `./scripts/gate.sh` còn đỏ
+ở ba chỗ **không** thuộc DKL-02: Gate 3 (file `styke/quan-ly-ngay-ui-ux-pro-max.html` ngoài scope), Gate 1b (đường dẫn
+TKK-01 · T-442 chưa có file), test `check-fe-rules.test.sh` (sửa dở `scripts/check-fe-rules.sh`).
+Còn lại: dấu gấp · khách bận chưa tính (T-442, U-135); FE hiện số ở DKL-05.
 
 <a id="dkl-03"></a>
 ### DKL-03 — Đặt đơn web xong chuyển sang `/khach/don`
