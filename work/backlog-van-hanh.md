@@ -474,6 +474,9 @@ không cuộn ngang, chữ không bị cắt.
 vẫn theo mốc đầy đủ của backend, không theo phút.
 **Acceptance** ca VH-09 đổi theo giờ; hai lần cùng phút của một bàn vẫn là hai lần.
 **Nhận việc**
+Claude Code tự làm 2026-12-11 trong worktree `VH-dot2`. TSX: hai khối lịch sử dùng `gioPhut` thay `gio`; `lanCuaBan`
+không đổi. Ca *lịch sử giữ thứ tự backend…* đổi theo giờ; ca mới *VH-23* hai lần 10:16:05 và 10:16:40 của một bàn vẫn là
+lần 1, lần 2. 57/57 ca Vận hành xanh; ảnh 390 px sáng/tối.
 
 <a id="vh-24"></a>
 ### VH-24 — Lịch sử ghi món theo lựa chọn (*Thịt*, *Mộc nhĩ*)

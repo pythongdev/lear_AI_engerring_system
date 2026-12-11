@@ -473,9 +473,17 @@ describe("Vận hành", () => {
     const khoi = screen.getByRole("region", { name: "Lịch sử phục vụ" });
     expect(Array.from(khoi.querySelectorAll("summary")).map((x) => x.textContent)).toEqual(["Lịch sử đem ra2 lần", "Lịch sử theo bàn1 bàn"]);
     const rows = Array.from(khoi.querySelectorAll('[aria-label="Lịch sử đem ra"] li')).map((li) => li.textContent);
-    expect(rows).toEqual(["10:16:12Bàn A · Món mớiNgười thử · lần 2 của bàn9 cái", "10:16:12Bàn A · Món cùng lầnNgười thử · lần 2 của bàn9 cái", "09:11:03Bàn A · Món cũNgười thử · lần 1 của bàn9 cái"]);
-    expect(within(khoi).getByText("Lần 1 · 09:11:03 · Món cũ · 9 cái · Người thử")).toBeTruthy();
+    expect(rows).toEqual(["10:16Bàn A · Món mớiNgười thử · lần 2 của bàn9 cái", "10:16Bàn A · Món cùng lầnNgười thử · lần 2 của bàn9 cái", "09:11Bàn A · Món cũNgười thử · lần 1 của bàn9 cái"]);
+    expect(within(khoi).getByText("Lần 1 · 09:11 · Món cũ · 9 cái · Người thử")).toBeTruthy();
     expect(khoi.querySelector("table")).toBeNull();
+  });
+  it("VH-23: hai lần đem ra cùng phút của một bàn vẫn là hai lần, giờ chỉ HH:MM", async () => {
+    mo(() => ({ status: 200, body: { ...data, serve_history: [hist("2025-02-03T03:16:40Z", "Lần sau"), hist("2025-02-03T03:16:05Z", "Lần trước")] } })); await bang();
+    const khoi = screen.getByRole("region", { name: "Lịch sử phục vụ" });
+    expect(Array.from(khoi.querySelectorAll("summary")).map((x) => x.textContent)).toEqual(["Lịch sử đem ra2 lần", "Lịch sử theo bàn1 bàn"]);
+    expect(Array.from(khoi.querySelectorAll('[aria-label="Lịch sử đem ra"] li')).map((li) => li.textContent)).toEqual(
+      ["10:16Bàn A · Lần sauNgười thử · lần 2 của bàn9 cái", "10:16Bàn A · Lần trướcNgười thử · lần 1 của bàn9 cái"]);
+    expect(within(khoi).getByText("Lần 1 · 10:16 · Lần trước · 9 cái · Người thử")).toBeTruthy();
   });
   it.each([['unauthenticated', 'đăng nhập lại'], ['not_on_counter_duty', 'not_on_counter_duty']])("lỗi đầu %s có Alert, không khối dữ liệu", async (code, text) => {
     mo(() => ({ status: 403, body: { code } })); const a = await screen.findByRole("alert");

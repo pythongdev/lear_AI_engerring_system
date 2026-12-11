@@ -395,6 +395,7 @@ function SoDoBan({ data }: { data: BangVanHanh }) {
     </MucGap>
   </section>;
 }
+// VH-23: giờ hiện HH:MM như bản thiết kế; "lần N" vẫn đếm theo mốc đầy đủ backend trả (lanCuaBan), không theo phút.
 function LichSuDemRa({ history }: { history: BangVanHanh["serve_history"] }) {
   const lan = lanCuaBan(history);
   const soLan = new Set(history.map((h) => `${h.dining_table_id}@${Date.parse(h.served_at)}`)).size;
@@ -405,14 +406,14 @@ function LichSuDemRa({ history }: { history: BangVanHanh["serve_history"] }) {
     {!history.length ? <p className="vh-muted">Chưa có lần đem ra nào hôm nay.</p> : <>
       <MucGap tom={<h3>Lịch sử đem ra</h3>} dem={`${soLan} lần`}>
         <ul className="vh-rows" aria-label="Lịch sử đem ra">{history.map((h, i) => <li key={i}>
-          <time dateTime={h.served_at}>{gio(h.served_at)}</time>
+          <time dateTime={h.served_at}>{gioPhut(h.served_at)}</time>
           <div>{banLs(h.table_label)} · {h.component_name}<small>{h.person_name} · lần {lan(h)} của bàn</small></div>
           <span className="r"><b>{h.quantity}</b> cái</span>
         </li>)}</ul>
       </MucGap>
       <MucGap tom={<h3>Lịch sử theo bàn</h3>} dem={`${theoBan.length} bàn`}>
         <ul className="vh-rows" aria-label="Lịch sử theo bàn">{theoBan.map((ban) => <li key={ban} className="khoi"><b>{banLs(ban)}</b>
-          {history.filter((h) => h.table_label === ban).map((h, i) => <small key={i}>Lần {lan(h)} · {gio(h.served_at)} · {h.component_name} · {h.quantity} cái · {h.person_name}</small>)}
+          {history.filter((h) => h.table_label === ban).map((h, i) => <small key={i}>Lần {lan(h)} · {gioPhut(h.served_at)} · {h.component_name} · {h.quantity} cái · {h.person_name}</small>)}
         </li>)}</ul>
       </MucGap>
     </>}
