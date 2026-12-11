@@ -82,6 +82,7 @@ is a bug to fix now.
 | Tasks — mô tả dài của **trang gọi món QR** `/ban/[ma]` theo bản thiết kế ui-ux-pro-max, `QR-01`…`QR-17`, kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog-qr.md` (T-427) |
 | Tasks — mô tả dài của **trang Vận hành** `/chu-quan/van-hanh` theo bản thiết kế ui-ux-pro-max, `VH-01`…`VH-24` (đợt 2 từ VH-15, T-443), kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog-van-hanh.md` (T-429) |
 | Tasks — mô tả dài của **trang theo dõi đơn khách** `/khach/don` theo bản thiết kế ui-ux-pro-max, `DKL-01`…`DKL-09`, kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog-don-khach-luot.md` (T-440) |
+| Tasks — mô tả dài của **trang *Quản lý hôm nay*** của chủ quán theo bản thiết kế ui-ux-pro-max, `QLN-01`…`QLN-16`, kèm bảng đối chiếu với API · DB · FE, thứ tự, mức và ai làm | `work/backlog-quan-ly-ngay.md` (T-460) |
 | Tasks — mô tả dài của **lược đồ admin**, `P2A-01`…`P2A-16` | `work/backlog_done/backlog_AD_DB.md`; thứ tự, mức và cổng: `master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md` (ADR-068) |
 | Câu hỏi cho chủ quán về mảng admin, và chỗ chủ quán trả lời | `work/backlog_done/admin-questions.md` §3 |
 | Scope of each task in flight | `work/scope/<ID>.txt` — one file per task, ignored by git (ADR-063) |
