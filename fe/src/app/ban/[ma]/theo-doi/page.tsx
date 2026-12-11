@@ -1,5 +1,6 @@
 import { backendUrl } from "@/lib/api/backend-url";
 import { readFailure, type ApiFailure } from "@/lib/api/client";
+import { ThanhTabKhach } from "@/components/khach/thanh-tab-khach";
 import { TheoDoiMon } from "../../_components/theo-doi-mon";
 import type { TienDoBan } from "@/lib/khach/tien-do-ban";
 
@@ -15,5 +16,8 @@ export default async function TheoDoiPage({ params }: { params: Promise<{ ma: st
   } catch {
     initialFailure = { kind: "no_response" };
   }
-  return <TheoDoiMon ma={ma} initialData={initialData} initialFailure={initialFailure} />;
+  // T-470: thanh tab đáy như /ban/[ma]; đệm đáy để nội dung không bị che.
+  return <><div className="pb-[calc(4rem+env(safe-area-inset-bottom))]">
+    <TheoDoiMon ma={ma} initialData={initialData} initialFailure={initialFailure} />
+  </div><ThanhTabKhach /></>;
 }

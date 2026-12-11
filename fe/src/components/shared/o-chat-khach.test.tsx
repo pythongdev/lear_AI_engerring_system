@@ -46,7 +46,8 @@ describe("CHAT-07 OChatKhach", () => {
   it.each([
     ["/dat-mon", "5rem", "9.5rem", "11rem"],
     ["/ban/3", "5rem", "9.5rem", "11rem"],
-    ["/ban/3/theo-doi", "1rem", "5.5rem", "7rem"],
+    // T-470: trang theo dõi của bàn có thanh tab đáy nên nút chat nâng như /ban/3.
+    ["/ban/3/theo-doi", "5rem", "9.5rem", "11rem"],
   ])("%s đặt nút và bảng chat đúng độ cao, giữ giới hạn chiều cao", async (path, nutDay, bangDay, truCao) => {
     route.path = path;
     dung(); const button = await mo();

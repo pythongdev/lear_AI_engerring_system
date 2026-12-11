@@ -142,6 +142,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-470 **Khách gọi tại bàn bấm *Đơn đã đặt* thì ra `/khach/don`, không ra trang theo dõi của bàn `/ban/[ma]/theo-doi`** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-12; Claude làm · [chi tiết](#t-470)
 - [x] T-469 **Khách gửi lượt QR ở trình duyệt khác hoặc bị quán từ chối thì `/khach/don` không có khối *Gọi tại bàn*: máy chỉ nhớ bàn sau khi gửi thành công** — L1 (chỉ FE, tạm để chủ repo thử), chủ repo yêu cầu 2026-12-12; Claude làm (Codex hết hạn mức tới 13/12) · [chi tiết](#t-469)
 - [x] T-467 **`make dev` lỗi khi bản cũ còn chạy; `make dev-stop` không có; `stop-dev.sh` bỏ qua tham số** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-467); **xong 2026-12-11**: ba bước chạy thật đạt, gate đỏ do QC-13 của VH-24
 - [x] T-466 **Lượt gọi tại bàn chưa được quầy duyệt ở `/khach/don` chưa nói rõ *quán chưa xác nhận*** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-466); **xong 2026-12-11**: phần FE xanh, gate đỏ do QC-13 của VH-24
@@ -1017,6 +1018,31 @@ Acceptance: test BE viết trước — từ chối một đơn web ⇒ đơn c�
 (kể cả người khác, kết quả khác) ⇒ 200, giữ người gọi đầu; đơn không có dòng gọi lại ⇒ lời từ chối có tên; `outcome` sai ⇒
 400; lớp `tram` ⇒ 403; mục vào danh sách hôm trước chưa gọi vẫn được trả. `be-check`, Gate 1f · 1g và `./scripts/gate.sh`
 xanh.
+
+<a id="t-470"></a>
+### T-470 — Chia thanh *Thêm vào giỏ − 0 +* của thẻ QR làm hai phần
+
+Lời chủ repo 2026-12-12, ở `/ban/3` dạng Thẻ: *"chia nút thêm vào giỏ thành 2 phần. phần bên tay phải là − 0 + khách khi vào nút +
+là chọn mua thêm số lượng luôn không vào mục detail pop up để chọn nhân. nếu khách muốn chọn nhân thì ấn vào nút detail bên trái"*.
+Cách làm (Claude quyết): chỉ màn QR, dạng Thẻ và Gọn (dạng Danh sách giữ nút + Thêm của QR-17; trang web `/dat-mon` không đổi).
+Chữ bên trái thành nút mở ngăn chọn (QR-06). Nút + : đã có dòng của món/combo thì cộng 1 vào dòng cuối, giữ lựa chọn khách đã chọn
+ở ngăn; chưa có thì thêm một phần với lựa chọn mặc định của menu (`chonNhom`) — không đặt mặc định mới. − giữ như cũ.
+Acceptance: test `T-470` ở `fe/src/app/ban/qr-the-danh-sach.test.tsx` — (1) + thêm thẳng, không mở hộp thoại, đếm 1 rồi 2;
+(2) + của combo thêm thẳng; (3) bấm chữ bên trái mở ngăn chọn; test cũ của `fe/src/app/ban/` xanh; gate xanh.
+Phạm vi (`work/scope/T-470.txt`): `fe/src/app/ban/_components/thuc-don-khach.tsx`, `fe/src/app/ban/_components/thuc-don-khach.css`,
+`fe/src/app/ban/qr-the-danh-sach.test.tsx`, `work/backlog.md`.
+
+<a id="t-470"></a>
+### T-470 — Nút *Đơn đã đặt* mở trang theo dõi của bàn máy đã nhớ
+
+Lời chủ repo 2026-12-12: *"hãy để http://localhost:3000/khach/don thành http://localhost:3000/ban/3/theo-doi"*. Claude hỏi lại;
+chủ repo chọn **"Nút tab dẫn sang theo-doi"**: máy nhớ bàn (`ban-tren-may`, T-464/T-469) thì nút *Đơn đã đặt* của `ThanhTabKhach`
+mở `/ban/{ma}/theo-doi`; máy chưa nhớ bàn thì vẫn `/khach/don`; `/khach/don` giữ nguyên, gõ địa chỉ vẫn vào (đơn web không mất).
+Suy luận của Claude, chưa hỏi lại: `/ban/[ma]/theo-doi` có thêm thanh tab đáy, mục *Đơn đã đặt* sáng ở đó, để khách không mắc kẹt.
+Acceptance: test FE — (1) không nhớ bàn ⇒ href `/khach/don` (test cũ giữ); (2) nhớ bàn `ma-3` ⇒ href `/ban/ma-3/theo-doi`;
+(3) ở `/ban/ma-3/theo-doi` mục *Đơn đã đặt* có `aria-current="page"` và `coThanhTabKhach` đúng; gate phần FE xanh; chạy thật.
+Phạm vi (`work/scope/T-470.txt`): `fe/src/components/khach/thanh-tab-khach.tsx`, `fe/src/components/khach/thanh-tab-khach.test.tsx`,
+`fe/src/app/ban/[ma]/theo-doi/page.tsx`, `fe/src/components/shared/o-chat-khach.test.tsx` (kỳ vọng độ cao nút chat ở trang theo dõi đổi theo thanh tab), `work/backlog.md`.
 
 <a id="t-469"></a>
 ### T-469 — Mở `/ban/[ma]` là máy nhớ bàn cho `/khach/don`

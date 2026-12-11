@@ -4,7 +4,7 @@ import { coThanhTabKhach, ThanhTabKhach } from "./thanh-tab-khach";
 
 const route = vi.hoisted(() => ({ path: "/dat-mon" as string | null }));
 vi.mock("next/navigation", () => ({ usePathname: () => route.path }));
-beforeEach(() => { route.path = "/dat-mon"; });
+beforeEach(() => { route.path = "/dat-mon"; window.localStorage.clear(); });
 afterEach(cleanup);
 
 describe("T-374 ThanhTabKhach", () => {
@@ -54,8 +54,28 @@ describe("T-374 ThanhTabKhach", () => {
 
   it.each([
     ["/dat-mon", true], ["/khach/don", true], ["/khach/donx", true],
-    ["/ban/3", true], ["/ban/3/theo-doi", false], ["/ban", false], ["/thuc-don/mon/1", false], ["/chu-quan", false], ["/khachx/don", false], [null, false],
+    ["/ban/3", true], ["/ban/3/theo-doi", true], ["/ban", false], ["/thuc-don/mon/1", false], ["/chu-quan", false], ["/khachx/don", false], [null, false],
   ])("coThanhTabKhach(%s) = %s", (path, expected) => {
     expect(coThanhTabKhach(path)).toBe(expected);
+  });
+});
+
+describe("T-470 Đơn đã đặt theo bàn máy đã nhớ", () => {
+  const don = () => within(screen.getByRole("navigation", { name: "Điều hướng khách" })).getByRole("link", { name: "Đơn đã đặt" });
+  it("máy chưa nhớ bàn ⇒ /khach/don", () => {
+    render(<ThanhTabKhach />);
+    expect(don().getAttribute("href")).toBe("/khach/don");
+  });
+  it("máy nhớ bàn ⇒ trang theo dõi của bàn", () => {
+    window.localStorage.setItem("ban-tren-may", "ma-3");
+    render(<ThanhTabKhach />);
+    expect(don().getAttribute("href")).toBe("/ban/ma-3/theo-doi");
+  });
+  it("ở trang theo dõi của bàn: có thanh tab và Đơn đã đặt đang mở", () => {
+    window.localStorage.setItem("ban-tren-may", "ma-3");
+    route.path = "/ban/ma-3/theo-doi";
+    expect(coThanhTabKhach("/ban/ma-3/theo-doi")).toBe(true);
+    render(<ThanhTabKhach />);
+    expect(don().getAttribute("aria-current")).toBe("page");
   });
 });
