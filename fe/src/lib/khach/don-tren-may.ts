@@ -16,3 +16,16 @@ export function ghiMaTrenMay(ma: string) {
     window.localStorage.setItem(KHOA, JSON.stringify([ma, ...maTrenMay().filter((m) => m !== ma)].slice(0, TOI_DA_MA)));
   } catch { /* máy không cho ghi: bỏ qua, đơn vẫn đặt xong */ }
 }
+
+// T-464 (chủ repo 2026-12-11): khách gọi tại bàn qua QR xem lại lượt đã gọi ở /khach/don không cần đăng nhập.
+// Chỉ giữ mã QR của bàn gửi lượt thành công gần nhất — tiến độ bàn đọc công khai bằng mã ấy (GET /qr-codes/{code}/progress).
+const KHOA_BAN = "ban-tren-may";
+export function banTrenMay(): string | null {
+  try {
+    const ma = window.localStorage.getItem(KHOA_BAN);
+    return ma && ma.length <= 100 ? ma : null;
+  } catch { return null; }
+}
+export function ghiBanTrenMay(ma: string) {
+  try { window.localStorage.setItem(KHOA_BAN, ma); } catch { /* máy không cho ghi: bỏ qua */ }
+}

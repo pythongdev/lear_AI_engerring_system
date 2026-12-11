@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 import { TheoDoiMon } from "./_components/theo-doi-mon";
-import type { TienDoBan } from "./_components/du-lieu-theo-doi";
+import type { TienDoBan } from "@/lib/khach/tien-do-ban";
 import TheoDoiPage from "./[ma]/theo-doi/page";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });

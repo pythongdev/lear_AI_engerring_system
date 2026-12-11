@@ -146,6 +146,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-464 **Khách quét QR gọi món tại bàn không thấy lượt đã gọi ở `/khach/don` nếu chưa đăng nhập** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-464); **xong 2026-12-11**: khối *Gọi tại bàn* ở `/khach/don`, gate xanh
 - [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
 - [ ] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447)
 - [ ] T-446 **Lược đồ chưa có dấu gấp của đơn và khoá xếp hàng chung** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-10 ở T-442 (ADR-158) · [chi tiết](#t-446)
@@ -994,6 +995,23 @@ Acceptance: test BE viết trước — từ chối một đơn web ⇒ đơn c�
 (kể cả người khác, kết quả khác) ⇒ 200, giữ người gọi đầu; đơn không có dòng gọi lại ⇒ lời từ chối có tên; `outcome` sai ⇒
 400; lớp `tram` ⇒ 403; mục vào danh sách hôm trước chưa gọi vẫn được trả. `be-check`, Gate 1f · 1g và `./scripts/gate.sh`
 xanh.
+
+<a id="t-464"></a>
+### T-464 — Lượt gọi tại bàn hiện ở `/khach/don` không cần đăng nhập
+
+Lời chủ repo 2026-12-11: *"tôi là khách đến ăn quét qr rồi đặt món tôi có quyền nhìn thấy đơn mà không đăng nhập"*. Thay
+quyết định ở `work/backlog-don-khach-luot.md` §1 điểm 1 (*lượt gọi QR không chuyển sang `/khach/don`*) cho riêng việc **hiện**:
+QR vẫn không chuyển trang sau khi gửi. Chỉ FE, không đổi hợp đồng: `GET /qr-codes/{code}/progress` vốn `security: []`.
+Cách làm (Claude quyết): gửi lượt QR ok ⇒ máy nhớ mã bàn (`fe/src/lib/khach/don-tren-may.ts`, chỉ mã bàn mới nhất, không
+tiền); `/khach/don` có khối *Gọi tại bàn* đọc tiến độ bàn bằng `useTheoDoi` (cùng khoá với `/ban/[ma]/theo-doi`), hiện từng
+lượt + trạng thái + tổng tiền backend, link *Theo dõi món*; phiên bàn `null` thì ẩn khối. Hiện cả khi có phiên khách.
+Acceptance: test FE — (1) gửi lượt QR ok ghi mã bàn, đơn web không ghi mã bàn; (2) `/khach/don` không phiên, có mã bàn và
+phiên bàn có lượt ⇒ hiện khối với trạng thái lượt và link `/ban/<mã>/theo-doi`; (3) phiên bàn `null` ⇒ không hiện khối;
+`fe-check` xanh; Claude chụp 390 px.
+**Bàn giao 2026-12-11** — Claude làm, chưa ai duyệt độc lập, nhánh `P4A-01`. `useTheoDoi` chuyển sang
+`fe/src/lib/khach/tien-do-ban.ts` (dùng ở hai nhóm màn). Bằng chứng: ca T-464 ở `fe/src/app/khach/khach.test.tsx`, dòng
+`banTrenMay` ở `khach-qr.test.tsx` và `dat-mon.test.tsx`; `./scripts/gate.sh` xanh. Chưa chụp 390 px: bàn 3 ở database dev
+không có phiên mở (`session: null`), không tạo đơn giả. DKL-03 sẽ sửa cùng `don.tsx` và `phieu-khach.tsx` — cần ghép khi tích hợp.
 
 <a id="t-463"></a>
 ### T-463 — Khối *Cần gọi lại* ở Vận hành và màn quầy

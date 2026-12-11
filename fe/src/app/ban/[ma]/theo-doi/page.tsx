@@ -1,7 +1,7 @@
 import { backendUrl } from "@/lib/api/backend-url";
 import { readFailure, type ApiFailure } from "@/lib/api/client";
 import { TheoDoiMon } from "../../_components/theo-doi-mon";
-import type { TienDoBan } from "../../_components/du-lieu-theo-doi";
+import type { TienDoBan } from "@/lib/khach/tien-do-ban";
 
 export default async function TheoDoiPage({ params }: { params: Promise<{ ma: string }> }) {
   const { ma } = await params;

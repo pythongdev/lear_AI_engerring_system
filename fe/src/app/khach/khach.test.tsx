@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useNhapKhach } from "@/lib/nhap-khach";
 import { ApiProvider } from "@/lib/api/provider";
@@ -135,6 +135,30 @@ describe("T-265 tài khoản khách", () => {
       fireEvent.click(await screen.findByRole("button", { name: "Đọc lại" }));
       expect(await screen.findByRole("region", { name: "Đơn 7" })).toBeTruthy();
       expect(calls.filter((g) => g.path === "/online-orders/lookup")).toHaveLength(2);
+    });
+  });
+  describe("T-464 lượt gọi tại bàn qua QR, không cần đăng nhập", () => {
+    const luot = { round_no: 1, created_at: "2026-12-11T09:00:00Z", status: "in_kitchen", total_vnd: 41000,
+      lines: [{ item_name: "Bánh cuốn", quantity: 1, unit_price_vnd: 41000, line_total_vnd: 41000, options: [], components: [] }] };
+    const tienDo = (session: unknown) => ({ status: 200, body: { table_label: "3", read_at: "2026-12-11T09:01:00Z", session } });
+    beforeEach(() => window.localStorage.clear());
+    it("401, máy có mã bàn, phiên bàn có lượt: hiện khối Gọi tại bàn với trạng thái và link theo dõi", async () => {
+      window.localStorage.setItem("ban-tren-may", "ma-3");
+      const calls = mo(<DonKhach />, (g) => g.path === "/qr-codes/ma-3/progress"
+        ? tienDo({ tables: ["3"], items: [], rounds: [luot], lines_total_vnd: 41000 }) : unauthorized);
+      const khoi = await screen.findByRole("region", { name: "Gọi tại bàn" });
+      expect(within(khoi).getByText("Gọi tại bàn 3")).toBeTruthy();
+      expect(within(khoi).getByLabelText("Lượt 1").textContent).toMatch(/Lượt 1 · 16:00 · Bếp đang làm/);
+      expect(within(khoi).getByRole("link", { name: "Theo dõi món" }).getAttribute("href")).toBe("/ban/ma-3/theo-doi");
+      expect(calls.filter((g) => g.path === "/qr-codes/ma-3/progress")[0]).toMatchObject({ method: "GET" });
+      expect(replace).not.toHaveBeenCalled();
+    });
+    it("phiên bàn đã đóng (session null): không hiện khối", async () => {
+      window.localStorage.setItem("ban-tren-may", "ma-3");
+      const calls = mo(<DonKhach />, (g) => g.path === "/qr-codes/ma-3/progress" ? tienDo(null) : unauthorized);
+      expect(await screen.findByText("Chưa có đơn nào đặt trên máy này.")).toBeTruthy();
+      await waitFor(() => expect(calls.some((g) => g.path === "/qr-codes/ma-3/progress")).toBe(true));
+      expect(screen.queryByRole("region", { name: "Gọi tại bàn" })).toBeNull();
     });
   });
   it("quên mật khẩu báo rõ tài khoản chỉ có số; luôn cùng câu sau gửi", async () => {

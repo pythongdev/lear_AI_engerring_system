@@ -30,7 +30,7 @@ Cách đọc của Claude, chưa phải lời (F-004):
 
 1. *Trang menu* = `/dat-mon`, đặt đơn web (giao tận nơi · đến lấy) qua `POST /online-orders` trong
    `fe/src/app/ban/_components/phieu-khach.tsx`. Hôm nay đặt xong chỉ hiện câu *Đã đặt đơn … · tổng …* tại chỗ, không chuyển
-   trang. Lượt gọi QR **không** chuyển sang `/khach/don`: bàn đã có `/ban/[ma]/theo-doi` và thẻ *Bàn đã gọi* (QR-11).
+   trang. Lượt gọi QR **không** chuyển sang `/khach/don`: bàn đã có `/ban/[ma]/theo-doi` và thẻ *Bàn đã gọi* (QR-11). *Sửa 2026-12-11 (chủ repo, T-464)*: vẫn không chuyển trang, nhưng `/khach/don` có khối *Gọi tại bàn* hiện các lượt QR của bàn máy vừa gửi, không cần đăng nhập.
 2. *Bao giờ tới lượt mình* = con số **còn N lượt trước bạn**, đúng cách nói của trang bàn QR (ADR-153 điểm 3): chỉ để tham
    khảo, **không** hứa vị trí, **không** đoán giờ (shop-facts §6.24: máy không xếp thứ tự bưng thay người). Bản thiết kế
    vì thế không có *dự kiến N phút*. Hợp đồng chưa có số này cho đơn web → DKL-02.

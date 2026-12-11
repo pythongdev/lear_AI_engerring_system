@@ -8,7 +8,7 @@ import { DongMonDaGhi, tien } from "@/components/shared/dong-mon-da-ghi";
 import type { ApiFailure } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { SITE_NAME } from "@/lib/seo";
-import { useTheoDoi, type TienDoBan } from "./du-lieu-theo-doi";
+import { useTheoDoi, type TienDoBan } from "@/lib/khach/tien-do-ban";
 import "./thuc-don-khach.css";
 import "./theo-doi-mon.css";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";

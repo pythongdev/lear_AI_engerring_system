@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 
-import { maTrenMay } from "@/lib/khach/don-tren-may";
+import { banTrenMay, maTrenMay } from "@/lib/khach/don-tren-may";
 import { CAU_MAT_KET_NOI, CAU_TAM_DUNG, UUID, clientBackend, coGia, guiDi, menuMau, serverBackend, type Ghi, type TraLoi } from "../ban/mau-khach";
 import DatMonPage from "./page";
 
@@ -69,6 +69,7 @@ describe("đơn web — thông tin và gửi", () => {
     expect(g.path).toBe("/online-orders");
     expect(g.body?.submission_code).toMatch(UUID);
     expect(maTrenMay()).toEqual([g.body?.submission_code]);
+    expect(banTrenMay()).toBeNull(); // T-464: đơn web không ghi mã bàn
     expect(g.body).toMatchObject({ channel_code: "delivery", customer_phone: "0907777777", delivery_address: "5 Lò Sũ", customer_name: "Anh Nam",
       lines: [{ menu_item_id: 2, quantity: 1, option_ids: [] }] });
     expect(g.body?.customer_needed_at ?? null).toBeNull();

@@ -14,7 +14,7 @@ import { call } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 import { dungLai, useNhapKhach } from "@/lib/nhap-khach";
-import { ghiMaTrenMay } from "@/lib/khach/don-tren-may";
+import { ghiBanTrenMay, ghiMaTrenMay } from "@/lib/khach/don-tren-may";
 import { SITE_NAME } from "@/lib/seo";
 import { NganDay } from "@/components/shared/ngan-day";
 import { BanDaGoi } from "./ban-da-goi";
@@ -130,6 +130,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
         return;
       }
       if (p.loai === "web") ghiMaTrenMay(p.body.submission_code);
+      else ghiBanTrenMay(p.ma);
       setBao(p.loai === "qr" ? `Đã gửi lượt gọi · tổng ${tien(r.data.total_vnd)}` : `Đã đặt đơn ${r.data.sales_order_id} · tổng ${tien(r.data.total_vnd)}`);
       phieu.current = null;
       setChoGuiLai(false);

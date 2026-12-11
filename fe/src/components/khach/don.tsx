@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { DongMonDaGhi } from "@/components/shared/dong-mon-da-ghi";
 import { Button } from "@/components/ui/button";
 import { call, type ApiFailure } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useApi } from "@/lib/api/provider";
-import { maTrenMay } from "@/lib/khach/don-tren-may";
+import { banTrenMay, maTrenMay } from "@/lib/khach/don-tren-may";
+import { useTheoDoi } from "@/lib/khach/tien-do-ban";
 import { hetPhien } from "@/lib/khach/session";
 import { KhungKhach, LoiDocKhach } from "./khung";
 
@@ -21,6 +22,25 @@ function KhoiDon({ d }: { d: Don }) {
     <p><time dateTime={d.created_at}>{new Date(d.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></p>
     <p>{d.channel_code === "delivery" ? "Giao tận nơi" : d.channel_code === "pickup" ? "Đến lấy" : d.channel_code} · {trangThai[d.status] ?? d.status}</p>
     <DongMonDaGhi lines={d.lines} total={d.total_vnd} />
+  </section>;
+}
+
+const trangThaiLuot: Record<string, string> = { awaiting_counter: "Chờ quầy duyệt", in_kitchen: "Bếp đang làm", kitchen_done: "Bếp đã làm xong" };
+
+// T-464 (chủ repo 2026-12-11): lượt gọi tại bàn qua QR, đọc công khai bằng mã bàn máy giữ — không cần đăng nhập.
+// Cùng khoá Query với /ban/[ma]/theo-doi; phiên bàn đã đóng (session null) thì ẩn khối.
+function GoiTaiBan({ ma }: { ma: string }) {
+  const tienDo = useTheoDoi(ma);
+  const phien = tienDo.data?.session;
+  if (!phien?.rounds.length) return null;
+  return <section aria-label="Gọi tại bàn" className="space-y-3 border-b pb-4">
+    <h2 className="font-semibold">Gọi tại {phien.tables.length ? `bàn ${phien.tables.join(", ")}` : "bàn"}</h2>
+    {tienDo.isError && <p role="status">Chưa đọc lại được — số dưới có thể đã cũ.</p>}
+    {[...phien.rounds].reverse().map((r) => <section key={r.round_no} aria-label={`Lượt ${r.round_no}`} className="space-y-1">
+      <p>Lượt {r.round_no} · <time dateTime={r.created_at}>{new Date(r.created_at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" })}</time> · {trangThaiLuot[r.status] ?? r.status}</p>
+      <DongMonDaGhi lines={r.lines} total={r.total_vnd} />
+    </section>)}
+    <Link href={`/ban/${encodeURIComponent(ma)}/theo-doi`} className="inline-flex min-h-11 items-center underline">Theo dõi món</Link>
   </section>;
 }
 
@@ -45,6 +65,8 @@ function DonTrenMay() {
   </>;
 }
 
+const khongDoi = () => () => {};
+
 export function DonKhach() {
   const api = useApi();
   const don = useInfiniteQuery({ queryKey: ["customer-accounts", "current", "orders"], initialPageParam: undefined as number | undefined,
@@ -55,7 +77,10 @@ export function DonKhach() {
     }, getNextPageParam: (p) => p.next_before_id ?? undefined, retry: false,
   });
   const error = don.error as ApiFailure | null;
+  // Đọc sau hydrate (server không có localStorage) để không lệch HTML.
+  const ban = useSyncExternalStore(khongDoi, banTrenMay, () => null);
   return <KhungKhach title="Đơn đã đặt">
+    {ban && <GoiTaiBan ma={ban} />}
     {don.isPending && <p role="status">Đang tải đơn…</p>}
     {hetPhien(error) && <DonTrenMay />}
     {error && !hetPhien(error) && <LoiDocKhach error={error} docLai={() => void don.refetch()} readAt={don.dataUpdatedAt} />}
