@@ -265,6 +265,10 @@ per-level review, cold-context review — are in `quality/review-gate.md`.
   tự chạy khối §6.1 của task mình khi gate xanh, thay vì chỉ đưa khối; báo lại
   hash commit. Vẫn một task một commit, không gộp việc của người khác, không
   `--no-verify`, không push. Codex vẫn không commit; lệnh xoá vẫn của chủ repo.
+- **Phiên tự commit thì làm trong worktree riêng** (2026-12-11, chủ repo, T-465,
+  F-089): thư mục chính dùng chung một index, nên commit của phiên này cuốn file
+  phiên kia vừa `git add`. Phiên nào tự commit thì làm và commit trong worktree
+  riêng của lane mình (`../lean_wt/<lane>`, nhánh riêng), rồi nhập về nhánh chung.
 - One task per commit. Subject: `T-XXX: what changed` (imperative, ≤ 72 chars).
 - Scope is session state and never reaches a commit: `work/scope/` is ignored by
   git and `work/scope.txt` is a comment-only stub (F-020, ADR-063).
@@ -322,7 +326,8 @@ request (§6). In Claude hook mode Gate 7 checks for it; in Codex it is manual.
 terminal, which never pass through a session turn (F-011). Its header owns the
 rule; in short it refuses a subject that, after an optional `T-XXX: ` prefix,
 is under 2 words or 8 characters, or repeats a subject already reachable from
-`HEAD` (ADR-062); over 72 characters only warns. Escape hatch:
+`HEAD` (ADR-062), or names a task `<ID>:` whose scope file has patterns while a
+staged file lies outside that scope (F-089, T-465); over 72 characters only warns. Escape hatch:
 `git commit --no-verify`. It never writes the message for you (ADR-004).
 
 ```bash

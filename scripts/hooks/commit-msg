@@ -23,6 +23,11 @@
 #   4. Subject không được trùng từng chữ subject của một commit đi tới được từ
 #      HEAD (F-031, ADR-062). `git commit --amend` giữ nguyên subject của HEAD
 #      vẫn qua — xem khối LUẬT 4 ở dưới.
+#   5. Subject mở bằng `<MÃ>:` (khuôn mã của post-commit) mà work/scope/<MÃ>.txt có
+#      pattern ⇒ mọi file đang staged phải nằm trong scope của CHÍNH mã ấy (F-089,
+#      T-465). Gate 9 (pre-commit) chạy trước khi có subject nên không so được mã;
+#      hook này là chỗ duy nhất có cả subject lẫn index. Không có file scope của
+#      mã, scope chỉ có chú thích, không có scripts/check-scope.sh ⇒ không chặn.
 #
 # ĐƯỜNG THOÁT, nói ra ngay trong thông báo lỗi: `git commit --no-verify`.
 # Không có đường thoát thì hook bị GỠ khỏi máy chứ không được sửa (ADR-003).
@@ -144,6 +149,60 @@ Hook không đọc được dòng lệnh tiến trình ở môi trường này n
 EOF
     fi
     exit 1
+  fi
+fi
+
+# LUẬT 5 — mã ở subject phải là task của file đang staged (work/findings.md F-089, T-465).
+# Hai phiên chung một index: phiên T-436 commit đúng lúc phiên VH-20 vừa `git add`, nên commit
+# mang tiêu đề T-436 mà nội dung là VH-20; Gate 9 vẫn xanh vì mọi file nằm trong scope VH-20.
+# Phép khớp là của Gate 3 (check-scope.sh --match --task), như Gate 9, để không trôi (F-001).
+if [[ "$subject" =~ ^([A-Z][A-Z0-9]*-[0-9]+): ]]; then
+  id="${BASH_REMATCH[1]}"
+  root="$(git rev-parse --show-toplevel 2>/dev/null)" || root=""
+  sf="$root/work/scope/$id.txt"
+  if [ -n "$root" ] && [ -x "$root/scripts/check-scope.sh" ] && [ -f "$sf" ] \
+     && sed 's/#.*//' "$sf" | grep -q '[^[:space:]]'; then
+    staged=()
+    while IFS= read -r f; do
+      [ -n "$f" ] && staged+=("$f")
+    done < <(git -C "$root" diff --cached --name-only --diff-filter=ACMRD 2>/dev/null)
+    if [ "${#staged[@]}" -gt 0 ]; then
+      out="$(cd "$root" && ./scripts/check-scope.sh --match --task "$id" "${staged[@]}")"
+      if [ -n "$out" ]; then
+        {
+          echo
+          echo "Gate 8 — commit bị từ chối: subject mang mã $id nhưng có file đang staged ngoài scope của $id"
+          echo "(work/findings.md F-089 — thường là index chung với phiên khác vừa git add)."
+          echo
+          echo "  subject : $subject"
+          restore=""
+          while IFS= read -r f; do
+            owners=()
+            for s2 in "$root"/work/scope/*.txt; do
+              o="$(basename "$s2" .txt)"
+              [ "$o" = "$id" ] && continue
+              sed 's/#.*//' "$s2" | grep -q '[^[:space:]]' || continue
+              [ -z "$(cd "$root" && ./scripts/check-scope.sh --match --task "$o" "$f")" ] && owners+=("$o")
+            done
+            if [ "${#owners[@]}" -gt 5 ]; then
+              printf '    %s  ← %s … (%s task)\n' "$f" "${owners[*]:0:5}" "${#owners[@]}"
+            elif [ "${#owners[@]}" -gt 0 ]; then
+              printf '    %s  ← %s\n' "$f" "${owners[*]}"
+            else
+              printf '    %s  ← không task nào\n' "$f"
+            fi
+            restore="$restore $(printf '%q' "$f")"
+          done <<< "$out"
+          echo
+          echo "  Gỡ file không phải của $id:  git restore --staged$restore"
+          echo "  Hoặc sửa mã ở subject cho đúng task, hay khai file vào work/scope/$id.txt."
+          echo "  Làm và commit trong worktree riêng của lane mình để index không chung (CLAUDE.md §6)."
+          echo "  Cố ý gộp: git commit --no-verify"
+          echo
+        } >&2
+        exit 1
+      fi
+    fi
   fi
 fi
 

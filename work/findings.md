@@ -5509,9 +5509,13 @@ Cách đã dùng, chạy được: lane VH đợt 2 (VH-21…VH-24, 2026-12-11) 
 `git log -1 --stat` đúng file của mình. Chưa thành luật: đề xuất chủ repo chọn có thêm vào `CLAUDE.md` §6 câu "phiên nào
 commit thì làm trong worktree riêng của lane mình" hay không, và có cho Gate 9 so tiêu đề `<ID>:` với scope của file đã
 stage không. Commit `83fdd90` vẫn chờ chủ repo quyết (không tự amend/reset).
+2026-12-11, chủ repo chọn *"Cả luật lẫn hook"* (T-465): `CLAUDE.md` §6 thêm luật phiên tự commit làm trong worktree riêng;
+Gate 8 (`scripts/hooks/commit-msg`, luật 5) từ chối subject `<MÃ>:` khi có file đã stage ngoài scope của mã ấy — đặt ở
+commit-msg vì pre-commit chạy trước khi có subject. Test: `scripts/commit-msg.test.sh` tầng C. Commit `83fdd90`: chủ repo
+chọn để nguyên, ghi chú ở mục VH-20 của `work/backlog-van-hanh.md`.
 
 **Related task:**
-`VH-20` (nơi thấy), `T-436`
+`VH-20` (nơi thấy), `T-436`, `T-465`
 
 **Status:**
-Open
+Fixed

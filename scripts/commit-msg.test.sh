@@ -329,6 +329,54 @@ else
   fails=$((fails + 1))
 fi
 
+# --- tầng C — luật 5: mã ở tiêu đề so với scope của file đã stage (F-089, T-465) ---
+echo "[test] luật 5 — mã ở tiêu đề khớp scope của file đã stage"
+r5="$TMPROOT/repo5"
+mkdir -p "$r5/scripts/hooks" "$r5/work/scope" "$r5/fe" "$r5/docs"
+cp "$HERE/check-scope.sh" "$r5/scripts/"
+cp "$HOOK" "$r5/scripts/hooks/commit-msg"
+cp "$HERE/hooks/pre-commit" "$r5/scripts/hooks/pre-commit"
+cp "$INSTALL" "$r5/scripts/install-hooks.sh"
+chmod +x "$r5/scripts/"*.sh "$r5/scripts/hooks/"*
+git -C "$r5" init -q && git -C "$r5" config user.email t@t && git -C "$r5" config user.name t
+printf 'work/scope/\n' > "$r5/.gitignore"
+echo 1 > "$r5/fe/van-hanh.tsx"; echo 1 > "$r5/docs/decisions.md"; echo 1 > "$r5/ghi.txt"
+git -C "$r5" add -A && git -C "$r5" commit -q --no-verify -m "nền của test luật 5"
+printf 'fe/\n' > "$r5/work/scope/VH-20.txt"
+printf 'docs/\n' > "$r5/work/scope/T-436.txt"
+printf '# chỉ chú thích\n' > "$r5/work/scope/T-3.txt"
+l5() { # l5 <exit mong đợi> <tên ca> <subject> <file stage…>
+  local want="$1" name="$2" subj="$3"; shift 3
+  git -C "$r5" reset -q
+  local f; for f in "$@"; do echo "$RANDOM" >> "$r5/$f"; git -C "$r5" add "$f"; done
+  n=$((n + 1)); printf '%s\n' "$subj" > "$TMPROOT/msg5.$n"
+  local out rc; out="$(cd "$r5" && scripts/hooks/commit-msg "$TMPROOT/msg5.$n" 2>&1)"; rc=$?
+  if [ "$rc" = "$want" ]; then echo "  ok   $name (exit $rc)"
+  else echo "  FAIL $name — mong đợi exit $want, nhận $rc: $(printf '%s' "$out" | tr '\n' ' ')"; fails=$((fails + 1)); fi
+  git -C "$r5" checkout -q -- .; git -C "$r5" reset -q
+}
+l5 1 "F-089: tiêu đề T-436 mà file đã stage là của VH-20" "T-436: ADR-156 tài khoản khách đổi, xoá" fe/van-hanh.tsx
+l5 0 "tiêu đề đúng mã của file đã stage" "VH-20: nút hiện món rộng hết thẻ" fe/van-hanh.tsx
+l5 1 "một file ngoài scope của mã ở tiêu đề" "T-436: ghi ADR và sửa trang" docs/decisions.md fe/van-hanh.tsx
+l5 0 "mã không có file scope ⇒ không chặn" "T-999: việc không khai scope" ghi.txt
+l5 0 "file scope chỉ có chú thích ⇒ không chặn" "T-3: việc chỉ có chú thích" ghi.txt
+l5 0 "tiêu đề không mã (L0) ⇒ không chặn" "Sửa lỗi chính tả trong ghi chú" ghi.txt
+l5 0 "amend! do autosquash ⇒ không chặn" "amend! T-436: ADR cũ" fe/van-hanh.tsx
+out="$(git -C "$r5" reset -q; echo z >> "$r5/fe/van-hanh.tsx"; git -C "$r5" add fe/van-hanh.tsx
+  printf 'T-436: ghi ADR mới\n' > "$TMPROOT/msg5.loi"; cd "$r5" && scripts/hooks/commit-msg "$TMPROOT/msg5.loi" 2>&1)"
+if [[ "$out" == *"fe/van-hanh.tsx"* ]] && [[ "$out" == *F-089* ]] && [[ "$out" == *"VH-20"* ]]; then
+  echo "  ok   lời từ chối nêu file thừa, task của nó và F-089"
+else echo "  FAIL lời từ chối không nêu file thừa / task / F-089: $out"; fails=$((fails + 1)); fi
+git -C "$r5" checkout -q -- .; git -C "$r5" reset -q
+( cd "$r5" && ./scripts/install-hooks.sh >/dev/null 2>&1 )
+echo w >> "$r5/fe/van-hanh.tsx"; git -C "$r5" add fe/van-hanh.tsx
+if git -C "$r5" commit -q -m "T-436: ADR-156 tài khoản khách" >/dev/null 2>&1; then
+  echo "  FAIL git commit thật mang mã T-436 nhặt file VH-20 mà không bị chặn"; fails=$((fails + 1))
+else echo "  ok   git commit thật mang mã sai bị chặn"; fi
+if git -C "$r5" commit -q --no-verify -m "T-436: đi qua lối thoát có chủ ý" >/dev/null 2>&1; then
+  echo "  ok   --no-verify vẫn đi qua luật 5"
+else echo "  FAIL --no-verify không đi qua luật 5"; fails=$((fails + 1)); fi
+
 if [ "$fails" -eq 0 ]; then
   if [ "$not_checked" -eq 0 ]; then
     echo "[test] commit-msg: tất cả ca đều đạt"

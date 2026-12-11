@@ -405,6 +405,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 
 <a id="done"></a>
+- [x] T-465 **Nhiều phiên commit chung thư mục thì commit mang mã task này nhưng nhặt file của task khác, không gate nào chặn (F-089)** — L2 (đổi git hook Gate 8 và luật §6), chủ repo chọn *"Cả luật lẫn hook"* 2026-12-11; Claude tự làm trong worktree `../lean_wt/VH-dot2` · [chi tiết](#t-465); **xong 2026-12-11**: Gate 8 luật 5, luật worktree §6, F-089 Fixed
 ## Done
 
 - [x] T-310 **Nhà giả của server chưa gọi được công cụ đọc nội bộ nên chưa diễn được biên bản chỉ đọc** — L1, xong 2026-11-08; nhà giả chọn `doc_tong_quan` · `doc_bang_phuc_vu` · `doc_bang_tram` theo chữ của câu hỏi, chỉ trong danh sách backend đưa, và chép nguyên kết quả; Codex làm, Claude viết test trước và duyệt; biên bản chỉ đọc trên máy dev: bốn loại phiên đúng lớp, số trên chat khớp ba cửa đọc của màn tay; be-check và gate đạt; `F-078` mở · [chi tiết](#t-310)
@@ -833,6 +834,24 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-465"></a>
+### T-465 — Gate 8 so mã ở tiêu đề với scope của file đã stage; luật worktree riêng
+
+F-089: phiên T-436 commit index chung, nên `83fdd90` mang tiêu đề *T-436* mà nội dung là VH-20. Gate 9 (pre-commit) không
+chặn được vì chạy **trước** khi có tiêu đề, và mọi file vẫn nằm trong scope của *một* task (VH-20). Chỗ duy nhất có cả tiêu
+đề lẫn index là hook `commit-msg` (Gate 8). Chủ repo chọn 2026-12-11 *"Cả luật lẫn hook"*.
+
+Acceptance viết trước khi làm:
+1. Tiêu đề `<MÃ>: …` (cùng khuôn mã với `post-commit`) mà `work/scope/<MÃ>.txt` có pattern ⇒ mọi file đã stage phải nằm
+   trong scope ấy (phép khớp của `check-scope.sh --match --task`), không thì Gate 8 từ chối và nêu file thừa. Ca test: ca
+   F-089 (tiêu đề T-436, file VH-20) đỏ; tiêu đề đúng mã thì qua.
+2. Không có file scope của mã, file scope chỉ có chú thích, tiêu đề không mã, `amend!`/`fixup!`/merge ⇒ không chặn (L0
+   không khai scope — CLAUDE.md §3). Mỗi ca có test.
+3. `git commit --no-verify` vẫn đi qua; ca `git commit` thật trong repo tạm bị chặn.
+4. `CLAUDE.md` §6 có luật: phiên nào tự commit thì làm và commit trong worktree riêng của lane mình; §6.2 nêu luật mới của
+   Gate 8. F-089 chuyển *Fixed*.
+5. `./scripts/gate.sh` xanh phần do task này (chạy `scripts/commit-msg.test.sh`).
 
 <a id="t-451-459"></a>
 ### T-451…T-459 — Chín lát dọn mã màu viết thẳng (sau T-450)
