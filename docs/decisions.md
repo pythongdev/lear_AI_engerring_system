@@ -9863,3 +9863,8 @@ nào ghi một đơn đã được gọi.
 - *Giữ mục khi không nghe máy, đếm số lần gọi.* Chủ repo chọn bấm *Đã gọi* kèm *không nghe máy* (lượt bốn).
 
 **Applies to:** `T-445` · `T-461` · `T-462` · `T-463` · ADR-084 · ADR-085 · `master_plan/shop-facts.md` §6.24 · §6.13.
+
+**Sửa đổi 2026-12-12** (Claude Code, khi viết test trước cho `T-461`; không đổi lời quán): điểm 1 nói *khoá chính là đơn*.
+Hàm vết chung `record_revision_capture` (QD-52) ghi `NEW.id` của dòng bị sửa, nên bảng có cột `id` riêng làm khoá chính và
+`sales_order_id` là khoá **duy nhất** (`sales_order_callback_sales_order_key`) — vẫn một dòng mỗi đơn, và lần ghi *Đã gọi*
+để lại vết như mọi bảng khác. Trigger chèn dùng `ON CONFLICT (sales_order_id) DO NOTHING`.

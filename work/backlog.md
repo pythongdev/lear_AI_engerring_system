@@ -104,7 +104,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 
 - [ ] T-449 **Vận hành và quầy chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 (ADR-158) · [chi tiết](#t-449)
-- [ ] T-461 **Lược đồ chưa có danh sách *Cần gọi lại* cho đơn web quán bỏ** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-11 ở T-445 (ADR-159) · [chi tiết](#t-461)
 - [ ] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462)
 - [ ] T-463 **Vận hành và màn quầy chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 (ADR-159) · [chi tiết](#t-463)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
@@ -142,6 +141,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] T-461 **Lược đồ chưa có danh sách *Cần gọi lại* cho đơn web quán bỏ** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-11 ở T-445 (ADR-159) · [chi tiết](#t-461)
 - [x] T-470 **Khách gọi tại bàn bấm *Đơn đã đặt* thì ra `/khach/don`, không ra trang theo dõi của bàn `/ban/[ma]/theo-doi`** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-12; Claude làm · [chi tiết](#t-470)
 - [x] T-469 **Khách gửi lượt QR ở trình duyệt khác hoặc bị quán từ chối thì `/khach/don` không có khối *Gọi tại bàn*: máy chỉ nhớ bàn sau khi gửi thành công** — L1 (chỉ FE, tạm để chủ repo thử), chủ repo yêu cầu 2026-12-12; Claude làm (Codex hết hạn mức tới 13/12) · [chi tiết](#t-469)
 - [x] T-467 **`make dev` lỗi khi bản cũ còn chạy; `make dev-stop` không có; `stop-dev.sh` bỏ qua tham số** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-467); **xong 2026-12-11**: ba bước chạy thật đạt, gate đỏ do QC-13 của VH-24
@@ -993,7 +993,8 @@ duyệt cùng ngày. Tách ba lát T-461…T-463. Không đổi code; gate tài 
 <a id="t-461"></a>
 ### T-461 — Lược đồ danh sách *Cần gọi lại*
 
-ADR-159 điểm 1 · 2. Migration mới: bảng `sales_order_callback` (khoá chính là đơn, khoá ngoại tới `sales_order`; loại bỏ
+ADR-159 điểm 1 · 2. Migration mới: bảng `sales_order_callback` (khoá chính `id`, mã đơn là khoá duy nhất theo *Sửa đổi
+2026-12-12* của ADR-159, khoá ngoại tới `sales_order`; loại bỏ
 `rejected` · `cancelled`; lúc vào danh sách; *lúc gọi · người gọi (khoá ngoại tới `person`) · kết quả `reached` ·
 `no_answer`* cùng rỗng hoặc cùng có) và trigger `AFTER UPDATE OF status ON sales_order` chèn một dòng khi đơn `delivery` ·
 `pickup` **vào** `cancelled` (từ `pending_confirmation` ⇒ `rejected`, từ trạng thái khác ⇒ `cancelled`), `ON CONFLICT DO
@@ -1004,6 +1005,16 @@ Acceptance: test SQL viết trước ở `db/tests/` — đơn delivery chờ du
 chưa gọi; đơn pickup `in_progress` bị huỷ ⇒ một dòng `cancelled`; đơn `qr_table` · `staff_pos` · `phone_preorder` bị huỷ ⇒
 không dòng; cập nhật đơn đã `cancelled` lần nữa ⇒ không thêm dòng; ghi *lúc gọi* thiếu người hay kết quả ⇒ từ chối; kết quả
 lạ ⇒ từ chối. Migration xuống chạy được. `db-check` và `./scripts/gate.sh` xanh (Gate 1e: tên bảng có ở file lát).
+
+**Bàn giao (phần Claude, 2026-12-12).** Test viết trước, để ngoài repo:
+`../lean_wt/_claude_logs/T-461/tests/t461_order_callback_list.sql` (chưa vào `db/tests/` để db-check của các phiên khác không
+đỏ; Codex chép vào worktree và commit cùng migration, như T-446). Đầu file chốt mọi tên. Claude chạy thử trên database làm
+việc trong một giao dịch ROLLBACK: đỏ khi chưa có bảng; xanh với migration nháp
+(`../lean_wt/_claude_logs/T-461/nhap_migration.sql`); năm bản nháp cố ý sai (nhận thêm đơn hotline, sai loại bỏ, không chặn
+sửa sau khi gọi, vai ghi đổi được loại bỏ, thiếu chỉ mục) đều bị bắt. Chạy nháp lộ ra chỗ phải sửa thiết kế: hàm vết chung
+đọc `NEW.id`, nên bảng có `id` riêng — ghi ở *Sửa đổi 2026-12-12* của ADR-159. Phiếu cho Codex:
+`../lean_wt/_claude_logs/T-461/phieu.md` — giao khi Codex có lại hạn mức (2026-12-13). Khi tích hợp, Claude thêm file lát
+vào hàng *Schema* §2 của `CLAUDE.md`, viết bất biến mới ở `quality/invariants.md` và câu đối chiếu (Gate 1i).
 
 <a id="t-462"></a>
 ### T-462 — Cửa đọc *Cần gọi lại* và cửa *Đã gọi*
