@@ -1653,6 +1653,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-10 | Chủ repo trả lời trong hội thoại (DKL-01, trang theo dõi đơn khách): đơn web bị từ chối/huỷ thì **cảm ơn khách, báo POS và chủ quán, một trong hai gọi điện cho khách**; *ai tới trước ăn trước* **áp cả cho đơn web**, kèm hai chức năng mới **đơn gấp** và **khách bận chưa lấy được ngay**; đơn đặt trước ghi **lượt đầu tiên** kèm nhắc giờ, tới lấy muộn thì **chuyển thành gấp** (mở U-135, U-136, U-137) | §6.24 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-444, đóng U-135 · U-136 · U-137): đơn gấp do **quầy hoặc chủ quán** bấm, đứng đầu hàng và **được đếm** vào *lượt trước bạn*; đơn khách bận **tạm gác tới giờ hẹn**; đơn web bị từ chối/huỷ vào danh sách **Cần gọi lại** ở Vận hành, ghi người gọi và giờ gọi | §6.24 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (trang *Quản lý hôm nay*, lượt ba): thứ Bảy điền **số tiền của tuần đó** cho người trả theo tháng; máy **không tự nhắc** người làm chưa xác nhận giờ đến; giữ **năm ô thời tiết ở bước Cuối buổi**; nhịp trả **theo ngày / theo tháng thay "theo tuần"** của `C26` · `C33`, mức 3 đọc là **máy giữ số chủ quán điền, không tự tính lương** | §8.12 · §8.7 |
+| 2026-12-11 | Chủ repo chọn trong câu hỏi có sẵn phương án (QLN-01, trang *Quản lý hôm nay*, lượt bốn): tiền công **chỉ là sổ ghi, không lấy từ két**; tuần vắt hai tháng thuộc **tháng của ngày thứ Bảy**; bố trí trạm **chỉ nhắc chữ theo luật**, không gợi ý tên; **không** xin tạm ứng trên app; **ghi âm làm luôn**, giữ tới khi xoá; nhắc nhanh gửi **mọi người làm** | §8.12 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-442, duyệt ADR-158): đơn khách bận giữ tới **20 phút trước giờ hẹn**; tới lúc ấy vào hàng **theo giờ đặt**; dấu gấp **bỏ được**, có vết | §6.24 |
 | 2026-12-11 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-445, duyệt ADR-159): *Cần gọi lại* gồm **mọi đơn web quán bỏ** (từ chối lúc chờ duyệt và huỷ sau khi nhận); mục **chỉ rời khi bấm *Đã gọi***; không nghe máy vẫn bấm *Đã gọi*, ghi *không nghe máy*; khối hiện **ở Vận hành và màn quầy** | §6.24 (lượt bốn) |
 
@@ -2692,4 +2693,21 @@ chủ quán. Nguyên văn đặt trong ngoặc kép; phần sau dấu ⇒ là c�
    người trả theo tháng được nhắc **mỗi thứ Bảy**. **Lượt ba 2026-12-10** (chủ repo chọn trong câu hỏi có sẵn phương án, *"Số của
    tuần đó"*): mỗi thứ Bảy chủ quán điền **số tiền công của tuần vừa qua** cho người trả theo tháng. *Suy ra, chưa xác
    nhận* (**F-004**): số của tháng là tổng các tuần đã điền — câu phương án viết *"cuối tháng máy cộng các tuần lại"*, đó
-   là lời do Claude soạn; tuần vắt qua hai tháng tính về tháng nào chưa có lời.
+   là lời do Claude soạn; tuần vắt qua hai tháng tính về tháng nào — xem lượt bốn (a).
+
+**Lượt bốn 2026-12-11 — sáu chỗ lane QLN cần lời** (chủ repo chọn trong câu hỏi có sẵn phương án do Claude viết, khi mở
+lane `work/backlog-quan-ly-ngay.md` bước QLN-01; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Phương án được
+chọn đặt trong ngoặc kép; phần sau ⇒ là cách viết lại của phiên.
+
+1. **Tiền công không lấy từ két** — *"Không, chỉ là sổ ghi"* ⇒ số tiền công chủ quán điền là **sổ ghi**, không trừ vào két,
+   không vào phép đối chiếu két; khác tạm ứng và thưởng (§8.10 `E46`).
+   (a) **Tuần vắt qua hai tháng** — *"Tháng của ngày thứ Bảy"* ⇒ số của một tuần thuộc tháng có ngày thứ Bảy của tuần ấy.
+2. **Bố trí trạm chỉ nhắc chữ theo luật** — *"Chỉ nhắc chữ theo luật"* ⇒ máy nhắc luật đã có (§3: người đứng quầy không đi
+   giao; lúc vắng cho một người đi giao), **không** gợi ý tên ai, **không** lưu bản xếp trạm.
+3. **Không xin tạm ứng trên app** — *"Không, chủ quán tự ghi"* ⇒ người làm xin bằng miệng, chủ quán tự ghi khoản tạm ứng
+   như hôm nay; trang không có ô *Xin tạm ứng*.
+4. **Ghi âm làm luôn** — *"Làm luôn, giữ tới khi xoá"* ⇒ ghi nhanh có ghi âm ngay trong lane; tệp ghi âm giữ tới khi chủ quán
+   đánh dấu xong hoặc ẩn ghi chú. *Suy ra, chưa xác nhận* (**F-004**): *"xoá"* ở đây là ẩn hay đánh dấu xong theo đúng câu
+   phương án; tệp có bị xoá hẳn khỏi máy chủ lúc ấy hay chỉ thôi hiện là thiết kế, ghi ở ADR của bước ghi âm.
+5. **Nhắc nhanh gửi mọi người làm** — *"Mọi người làm"* ⇒ một câu nhắc nhanh gửi tới **mọi tài khoản người làm đang hoạt
+   động**, kể cả người hôm nay nghỉ.

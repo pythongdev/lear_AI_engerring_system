@@ -36,7 +36,7 @@ Cách đọc của Claude, chưa phải lời (F-004):
    thái xác nhận và cửa gửi là lớp quầy. *Báo chủ quán mỗi giờ* là **trong app** (lời: *"trên app"*), không SMS hay đẩy
    ngoài — cơ chế (đọc lại theo nhịp hay tín hiệu sau COMMIT) là ADR ở QLN-02.
 4. **Tiền công** là một **sổ số chủ quán điền**, mỗi dòng: người · kỳ (ngày, hoặc tuần cho người trả tháng) · số tiền
-   nguyên VND. Đây là **dữ liệu tiền** ⇒ L3 (QLN-06). Máy **không** cộng thành lương, không suy đơn giá (§8.7 mức 3 đọc lại
+   nguyên VND. **Không lấy từ két**, không vào đối chiếu két (lời QLN-01, §8.12 lượt bốn) ⇒ L2 (QLN-06). Máy **không** cộng thành lương, không suy đơn giá (§8.7 mức 3 đọc lại
    2026-12-10). Nhịp trả là **thuộc tính của người**, chủ quán đặt.
 5. **Mọi số** (tiền, đơn mỗi nửa giờ, nguyên liệu) hiện nguyên số backend trả, FE không cộng (01-khung-fe §6 *Số tiền*).
    Số và tên minh hoạ của bản thử **không** chép vào code.
@@ -61,24 +61,24 @@ route và §2 của [01-khung-fe.md][khung], thư mục `docs/product/2-db/`.
 | `ViecBayGio` *Cần làm bây giờ* — dòng sinh theo luật cố định theo pha, dẫn tới chỗ làm | Đọc lại từ các nguồn của khối khác | Luật sinh dòng là FE trên số backend → QLN-10; luật nào cần lời → QLN-01 |
 | `NhipNgay` *Nhịp ngày* — cột đơn trung bình mỗi nửa giờ, *Đông nhất*, *Vắng từ*, *Nhận ship*, *Việc lúc vắng* | **chưa có** cửa đọc đơn theo nửa giờ | BE (cửa đọc + ADR chọn số tuần, tách thứ) → QLN-07; FE → QLN-15 |
 | `NguoiLamHomNay` → `TheNguoi` — giờ đến, gửi / đã xác nhận, ô *có đi làm* | `GET /attendance-days` (`arrived_at`), `POST /attendance-days`; `GET /staff-profiles` | **chưa có** tin giờ đến + xác nhận + báo chủ quán mỗi giờ → QLN-02; FE chủ quán → QLN-11; nút xác nhận trong `HopTin` của người làm → QLN-11 |
-| `BoTriTram` *Bố trí trạm* — câu gợi ý ai đi giao lúc vắng, người đứng quầy gánh trạm canh | `GET /counter-duty/current`, `GET /workers-present` | Máy chỉ nhắc theo luật §3 hay chủ quán xếp người vào trạm cho ngày → **QLN-01 (c)** |
+| `BoTriTram` *Bố trí trạm* — câu gợi ý ai đi giao lúc vắng, người đứng quầy gánh trạm canh | `GET /counter-duty/current`, `GET /workers-present` | **Chỉ nhắc chữ** theo luật §3, không gợi ý tên, không lưu (lời QLN-01) → QLN-10 |
 | *Báo nghỉ sắp tới* + *Đã biết* | `GET /leave-notices`, `POST /leave-notices/{id}/acknowledge` | Đủ → QLN-10 |
 | `ThoiTietNgayMai` — năm ô tick, *Ghi thêm*, hiện ở đầu *Việc giao* của ngày mai | **chưa có** | DB + BE → QLN-03; FE → QLN-12 |
 | `NguyenLieuHomNay` — *Đủ hôm nay?* · *Đã dùng* · *Mai cần mua*, nút *Mở Kho* | `GET /supply-stock`, `GET /supply-day-entries`, `supply` · `proposals` của `GET /owner-period-summary` | Đủ, nếu *Đã dùng hôm nay* đọc được từ `supply-day-entries` — QLN-10 kiểm; *Mở Kho* trỏ `/chu-quan/khoan-chi` (KC-14) |
 | `ViecGiaoHomNay` — việc giao hôm nay, dải *Hôm nay: Mưa* | `GET /assigned-tasks` (`due_at`), `POST /assigned-tasks` | Dải thời tiết chờ QLN-03 → QLN-12 |
 | `NhacNhanh` *Nhắc nhanh cho cả quán* — danh sách câu chủ quán soạn, *Sửa danh sách*, bấm một câu gửi vào hộp tin của **mọi người đang làm** | `POST /station-messages` chỉ một người nhận, lớp quầy | **chưa có** sổ câu nhắc + gửi nhiều người → QLN-04; FE → QLN-13 |
-| `GhiNhanh` — ghi chú chữ, (ghi âm), đánh dấu xong, nhắc lại ở *Cuối buổi* | `staff-notes` là ghi chú **về một người**, không dùng được | **chưa có** → QLN-05; ghi âm → QLN-08 (sau lời QLN-01 (e)); FE → QLN-13 |
+| `GhiNhanh` — ghi chú chữ, (ghi âm), đánh dấu xong, nhắc lại ở *Cuối buổi* | `staff-notes` là ghi chú **về một người**, không dùng được | **chưa có** → QLN-05; ghi âm → QLN-08 (làm luôn, lời QLN-01); FE → QLN-13 |
 | `HieuQuaHomNay` — số máy đếm, không xếp hạng | `GET /owner-period-summary?period=day` | Đủ → QLN-10 |
 | `CuoiBuoi` → `ThuTuDongNgay` — các bước đóng ngày dẫn tới màn làm (đếm két, đối chiếu…) | Các cửa két · đối chiếu đang có | Danh sách bước và *x/y xong* — nguồn của dấu *xong* → QLN-14 kiểm từng bước |
-| `TraLuong` *Tiền công — chủ quán tự điền* (theo ngày / theo tháng · thứ Bảy) | `GET /staff-payments` chỉ đọc tạm ứng · thưởng, **không** cửa ghi | **chưa có** nhịp trả của người + sổ tiền công → QLN-06 (L3, sau QLN-01 (a) (b)); FE → QLN-14 |
-| *Xin tạm ứng* — người làm xin, chủ quán *Duyệt* / *Để sau* | Không cửa xin, không cửa duyệt | → **QLN-01 (d)**; có lời thì QLN-09 |
+| `TraLuong` *Tiền công — chủ quán tự điền* (theo ngày / theo tháng · thứ Bảy) | `GET /staff-payments` chỉ đọc tạm ứng · thưởng, **không** cửa ghi | **chưa có** nhịp trả của người + sổ tiền công (sổ ghi, không két) → QLN-06; FE → QLN-14 |
+| *Xin tạm ứng* — người làm xin, chủ quán *Duyệt* / *Để sau* | Không cửa xin, không cửa duyệt | **Bỏ khối** — chủ quán tự ghi tạm ứng như hôm nay (lời QLN-01); QLN-09 bỏ; QLN-10 ghi lý do ở dòng §2 |
 | Ngăn *Gửi giờ đến*, ngăn *Giao việc* | `POST /assigned-tasks` cho ngăn giao việc | Ngăn giờ đến chờ QLN-02 → QLN-11 |
 | Token sáng/tối, điều khiển ≥ 44 px, `ThanhDieuHuong` chủ quán | Có | → QLN-10 · QLN-16 |
 
 ## Thứ tự
 
 `QLN-01` (hỏi) → `QLN-10` (route + khối dùng cửa có sẵn; không chờ BE) ‖ BE theo thứ tự `QLN-02` → `QLN-03` → `QLN-04` →
-`QLN-05` → `QLN-07` → `QLN-06` (L3, chờ QLN-01) → `QLN-08` · `QLN-09` (chỉ khi QLN-01 có lời) → FE `QLN-11` … `QLN-15`, mỗi
+`QLN-05` → `QLN-07` → `QLN-06` → `QLN-08` → FE `QLN-11` … `QLN-15`, mỗi
 bước FE sau bước BE nó cần → `QLN-16`. Các bước BE thêm migration nên **tuần tự** (07-thu-tu-migration), không hai phiếu
 song song.
 
@@ -103,6 +103,10 @@ hôm nay?
 người làm đang hoạt động?
 **Acceptance** sáu câu có lời ghi ngày và người, hoặc là `U-XXX` mở; QLN-06, QLN-08, QLN-09 biết làm hay không.
 **Nhận việc**
+Claude Code hỏi 2026-12-11; chủ repo chọn cùng ngày trong phương án Claude viết: (a) *"Không, chỉ là sổ ghi"*; (b) *"Tháng
+của ngày thứ Bảy"*; (c) *"Chỉ nhắc chữ theo luật"*; (d) *"Không, chủ quán tự ghi"*; (e) *"Làm luôn, giữ tới khi xoá"*;
+(f) *"Mọi người làm"*. **Xong 2026-12-11** (Claude): lời vào `master_plan/shop-facts.md` §8.12 *lượt bốn* và nhật ký §7;
+không mở `U-XXX`. Hệ quả: QLN-06 hạ L2 (không két); QLN-04, QLN-08 hết chờ; QLN-09 bỏ; khối *Xin tạm ứng* bỏ.
 
 <a id="qln-02"></a>
 ### QLN-02 — Tin giờ đến cần xác nhận, báo chủ quán mỗi giờ
@@ -132,11 +136,11 @@ thêm; gate xanh.
 <a id="qln-04"></a>
 ### QLN-04 — Sổ câu nhắc nhanh và gửi tới người đang làm
 
-**Mức** L2. **Ai** Claude test trước, Codex làm, Claude duyệt. **Chờ** QLN-01 (f).
-**Làm** bảng câu nhắc của chủ quán (thêm · sửa · ẩn có vết, giữ thứ tự); cửa gửi một câu tới **mọi người đang làm** theo lời
-QLN-01 (f), mỗi người nhận một `StationMessage` (dùng lại đường ghi hộp tin, không tạo hộp tin thứ hai). Máy **không** sinh
+**Mức** L2. **Ai** Claude test trước, Codex làm, Claude duyệt. **Chờ** —.
+**Làm** bảng câu nhắc của chủ quán (thêm · sửa · ẩn có vết, giữ thứ tự); cửa gửi một câu tới **mọi tài khoản người làm đang
+hoạt động**, kể cả người hôm nay nghỉ (lời QLN-01 (f)), mỗi người nhận một `StationMessage` (dùng lại đường ghi hộp tin, không tạo hộp tin thứ hai). Máy **không** sinh
 câu.
-**Acceptance** test trước: gửi một câu tạo đúng N tin cho N người đang làm; gửi lại cùng dấu không tạo thêm; câu ẩn không gửi
+**Acceptance** test trước: gửi một câu tạo đúng N tin cho N tài khoản người làm đang hoạt động (người nghỉ hôm nay vẫn nhận); gửi lại cùng dấu không tạo thêm; câu ẩn không gửi
 được; gate xanh.
 **Nhận việc**
 
@@ -153,12 +157,12 @@ cuối buổi, ghi chú đã xong thì không; gate xanh.
 <a id="qln-06"></a>
 ### QLN-06 — Nhịp trả của người và sổ tiền công chủ quán điền
 
-**Mức** L3 (tiền). **Ai** Claude thiết kế + ADR + bất biến + test trước, chủ repo duyệt thiết kế, Codex làm, Claude duyệt.
-**Chờ** QLN-01 (a) (b).
+**Mức** L2 (dữ liệu tiền, không chạm két — lời QLN-01 (a)). **Ai** Claude ADR + bất biến + test trước, Codex làm, Claude
+duyệt. **Chờ** —.
 **Làm** nhịp trả của người (`theo_ngay` · `theo_thang`, chủ quán đặt, đổi có vết). Sổ tiền công: người · kỳ (một ngày, hoặc
 một tuần kết thúc thứ Bảy cho người trả tháng) · số tiền nguyên VND > 0 · người ghi · lúc ghi; sửa có lý do và vết, không
-xoá cứng. Nếu QLN-01 (a) là *rời két* thì số vào đối chiếu két như tạm ứng (§8.10) — thiết kế ở ADR. Cửa đọc trả **dòng**,
-**không** tổng thành lương. Chỉ chủ quán (C34).
+xoá cứng. **Không** vào két, không vào đối chiếu két. Tuần thuộc **tháng của ngày thứ Bảy** (lời QLN-01 (b)). Cửa đọc
+trả **dòng**, **không** tổng thành lương. Chỉ chủ quán (C34).
 **Acceptance** bất biến mới ở `quality/invariants.md` kèm test hồi quy chạy được; số âm / 0 bị từ chối; kỳ tuần không kết thúc
 thứ Bảy bị từ chối; người không phải chủ quán bị `owner_only`; gate xanh.
 **Nhận việc**
@@ -177,17 +181,19 @@ bình xuống (theo ADR); gate xanh.
 <a id="qln-08"></a>
 ### QLN-08 — Ghi âm cho ghi nhanh
 
-**Mức** L2. **Ai** Claude thiết kế, Codex làm. **Chờ** QLN-01 (e), QLN-05.
-**Làm** chỉ khi QLN-01 (e) nói làm: tệp ghi âm gắn với một ghi nhanh, lưu và hạn giữ theo lời; đọc lại chỉ chủ quán.
-**Acceptance** do lời QLN-01 (e) quyết; viết lại trước khi nhận.
+**Mức** L2. **Ai** Claude thiết kế + ADR, Codex làm, Claude duyệt. **Chờ** QLN-05.
+**Làm** tệp ghi âm gắn với một ghi nhanh (ghi trên điện thoại, tải lên), đọc lại chỉ chủ quán; giữ **tới khi chủ quán đánh
+dấu xong hoặc ẩn** ghi chú (lời QLN-01 (e)). **ADR**: định dạng, giới hạn độ dài và dung lượng, nơi lưu (theo cách ảnh món
+đang lưu), lúc ấy xoá hẳn tệp hay chỉ thôi hiện (§8.12 lượt bốn điểm 4, suy ra chưa xác nhận).
+**Acceptance** test trước: người không phải chủ quán không tải lên, không đọc; tệp quá giới hạn bị từ chối; ghi chú đã xong
+hoặc đã ẩn không còn trả tệp; gate xanh.
 **Nhận việc**
 
 <a id="qln-09"></a>
 ### QLN-09 — Người làm xin tạm ứng, chủ quán duyệt
 
-**Mức** L3 (tiền). **Ai** Claude thiết kế. **Chờ** QLN-01 (d).
-**Làm** chỉ khi QLN-01 (d) nói có: viết lại bước này theo lời (đơn xin, duyệt, nối vào tạm ứng §8.7 · §8.10).
-**Acceptance** viết lại trước khi nhận.
+**Bỏ 2026-12-11** — lời QLN-01 (d): *"Không, chủ quán tự ghi"*. Người làm không xin tạm ứng trên app; trang không có
+khối *Xin tạm ứng*.
 **Nhận việc**
 
 <a id="qln-10"></a>
@@ -196,7 +202,8 @@ bình xuống (theo ADR); gate xanh.
 **Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** —.
 **Làm** route mới, mục trên `ThanhDieuHuong`, thẻ lối vào từ Tổng quan; thêm dòng §1 và §2 của route ở 01-khung-fe.md.
 Dựng khung ba pha (cách đọc 2) và các khối **không cần cửa mới**: *Người làm hôm nay* (phần chấm công, báo nghỉ + *Đã
-biết*), *Nguyên liệu*, *Việc giao hôm nay*, *Hiệu quả hôm nay*, *Cần làm bây giờ* (luật cố định trên số đã đọc). Khối chờ
+biết*), *Nguyên liệu*, *Việc giao hôm nay*, *Hiệu quả hôm nay*, *Cần làm bây giờ* (luật cố định trên số đã đọc), *Bố trí trạm* (chỉ câu nhắc luật §3, không tên người). Bỏ khối *Xin tạm
+ứng* và ghi lý do ở dòng §2. Khối chờ
 bước BE thì **chưa hiện** (không dựng giả). Theo khuôn §6 của 01-khung-fe (file dữ liệu riêng, khoá theo đường gọi, đọc lại
 sau ghi, chỉ báo tải, mất kết nối giữ bản cũ).
 **Acceptance** test: route chỉ chủ quán; ba pha đổi thứ tự khối theo giờ do backend trả; tick *có đi làm* và *Đã biết* báo
