@@ -347,6 +347,16 @@ sql:
       - internal/khach/sql/mo_phien
       - internal/khach/sql/ghi_mat_khau
       - internal/khach/sql/ket_thuc_phien
+      - internal/khach/sql/ghi_lien_he
+      - internal/khach/sql/doi_ten
+      - internal/khach/sql/doi_so
+      - internal/khach/sql/doi_gmail
+      - internal/khach/sql/xoa_tai_khoan
+      - internal/khach/sql/them_dia_chi
+      - internal/khach/sql/sua_dia_chi
+      - internal/khach/sql/bo_dia_chi
+      - internal/khach/sql/dat_mac_dinh
+      - internal/khach/sql/da_biet_xoa
     gen:
       go:
         package: sqlcgen

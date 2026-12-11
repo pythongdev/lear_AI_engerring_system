@@ -260,12 +260,22 @@ P3A-08 (2026-10-15, phiếu Claude): `GET /supply-stock` chỉ lớp `chu_quan`;
 | `khach/dang_nhap` | `cong_khai` | ADR-131; T-264 |
 | `khach/dang_xuat` | `khach` | ADR-131; T-264 |
 | `khach/doi_mat_khau` | `khach` | ADR-131; T-264 |
-| `khach/luu_giao` | `khach` | ADR-131; T-264 |
+| `khach/luu_giao` | `khach` | ADR-131; T-264; từ TKK-02 là lớp đệm ghi địa chỉ mặc định của sổ, không ghi cột `delivery_*` (ADR-156 điểm 10) |
 | `khach/dat_lai` | `cong_khai` | ADR-131; T-264 |
 | `khach/yeu_cau_dat_lai` | `cong_khai` | ADR-131; T-264 |
 | `khach/mo_phien` | `theo_cua_goi` | ADR-131; T-264 |
 | `khach/ghi_mat_khau` | `theo_cua_goi` | ADR-131; T-264 |
 | `khach/ket_thuc_phien` | `theo_cua_goi` | ADR-131; T-264 |
+| `khach/doi_ten` | `khach` | ADR-156; TKK-02; không cần mật khẩu |
+| `khach/doi_so` | `khach` | ADR-156; TKK-02; xác thực lại bằng đúng một trong mật khẩu · ID token Google |
+| `khach/doi_gmail` | `khach` | ADR-156; TKK-02; Gmail mới vào `pending_email`, xác thực lại như đổi số |
+| `khach/xoa_tai_khoan` | `khach` | ADR-156; TKK-02; xác thực lại như đổi số; một giao dịch dời số · Gmail, nhả sub, khép mọi phiên |
+| `khach/them_dia_chi` | `khach` | ADR-156; TKK-02; I-048; trần 5 ở database |
+| `khach/sua_dia_chi` | `khach` | ADR-156; TKK-02; I-048 |
+| `khach/bo_dia_chi` | `khach` | ADR-156; TKK-02; I-048; bỏ mặc định thì trao cho địa chỉ sớm nhất còn lại |
+| `khach/dat_mac_dinh` | `khach` | ADR-156; TKK-02; I-048 |
+| `khach/ghi_lien_he` | `theo_cua_goi` | ADR-156; TKK-02; giữ mọi ô số · Gmail · dấu đã xoá của `customer_account` cho đổi số, đổi Gmail, xác nhận và xoá |
+| `khach/da_biet_xoa` | `chu_quan` | ADR-156 Sửa đổi 2026-12-10 (U-134); TKK-02; dấu đã biết tài khoản khách đã xoá |
 
 Hai cửa đọc `GET /customer-sessions/current` và `GET /customer-accounts/current/orders` thuộc lớp `khach`, chỉ đọc phiên khách.
 

@@ -168,6 +168,14 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   ngoài không? (Mở 2026-11-04, Claude, CHAT-02 lượt hai.) Lời §8.11 điểm 5 cấm gửi dữ liệu cá nhân ra ngoài; bộ lọc của ADR-139 điểm 7 ẩn được
   số điện thoại và địa chỉ thư, **không** nhận ra tên hay địa chỉ gõ tự do. Ai trả lời: chủ repo (chấp nhận chỗ hở, hay chỉ cho dùng model
   chạy trong máy quán, hay chặn câu nghi có tên). Chặn gì: cắm hãng thật vào lane `CHAT`; không chặn thi công với nhà cung cấp giả.
+<a id="u-138"></a>
+- **U-138** — Khách đăng ký **chỉ bằng Gmail** rồi xoá tài khoản **trước khi bấm thư xác nhận** (chưa có số, chưa có Gmail
+  đã xác nhận, chỉ có Gmail chờ) thì máy làm gì? (Mở 2026-12-11, Claude, TKK-02.) ADR-156 điểm 1 chỉ dời `phone` và `email`
+  sang `deleted_*` và đòi ít nhất một cột `deleted_*` có giá trị, nên tài khoản này không có gì để dời và database từ chối;
+  hiện khách nhận `internal_error`, không mất dữ liệu. Ba hướng: cho xoá và giữ Gmail chờ làm `deleted_email` (chủ quán thấy
+  một Gmail chưa từng được xác nhận); cho xoá mà không để lại số hay Gmail nào (đổi CHECK của TKK-01); hay từ chối bằng một mã
+  riêng và bảo khách xác nhận Gmail trước. Ai trả lời: chủ repo. Chặn gì: hành vi xoá của loại tài khoản này ở TKK-02 và lời
+  hiện ở TKK-03; không chặn các cửa khác.
 **Ngày 2026-12-10, bản thử *Quản lý hôm nay* mở U-132 và U-133 — đóng cùng ngày** khi chủ repo trả lời trong hội thoại.
 Lời đã vào `master_plan/shop-facts.md` §8.12 điểm 1 và 5. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-10, T-436 mở U-134 — đóng cùng ngày** khi chủ repo chọn trong câu hỏi có sẵn phương án. Lời đã vào

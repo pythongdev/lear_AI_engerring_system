@@ -3,6 +3,7 @@ package khach
 import (
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/authz"
+	"banhcuon/be/internal/middleware"
 	"encoding/json"
 	"github.com/gin-gonic/gin"
 	"net/http"
@@ -23,6 +24,19 @@ func Routes(r *gin.Engine, s *Service) {
 	r.PUT("/customer-accounts/current/password", h.password)
 	r.POST("/customer-password-reset-requests", h.requestReset)
 	r.POST("/customer-password-resets", h.reset)
+
+	// TKK-02 (ADR-156 điểm 10 và *Sửa đổi 2026-12-10 (U-134)*).
+	r.PUT("/customer-accounts/current/display-name", h.rename)
+	r.PUT("/customer-accounts/current/phone", h.changePhone)
+	r.PUT("/customer-accounts/current/email", h.changeEmail)
+	r.POST("/customer-accounts/current/deletion", h.deleteAccount)
+	r.GET("/customer-accounts/current/delivery-addresses", h.addresses)
+	r.POST("/customer-accounts/current/delivery-addresses", h.addAddress)
+	r.PUT("/customer-accounts/current/delivery-addresses/:delivery_address_id", h.editAddress)
+	r.POST("/customer-accounts/current/delivery-addresses/:delivery_address_id/removal", h.removeAddress)
+	r.POST("/customer-accounts/current/delivery-addresses/:delivery_address_id/default", h.defaultAddress)
+	r.GET("/customer-account-deletions", h.deletions)
+	r.POST("/customer-account-deletions/acknowledgements", h.acknowledge)
 }
 
 // LookupRoute đăng ký trước middleware danh tính: cửa công khai này không đọc phiên nào (ADR-151).
@@ -196,4 +210,113 @@ func (h handler) verify(c *gin.Context) {
 }
 func (h handler) resend(c *gin.Context) {
 	result(c, 202, map[string]string{"status": "ok"}, h.s.resend(c.Request.Context(), cookie(c)))
+}
+
+func (h handler) rename(c *gin.Context) {
+	var in struct {
+		Name string `json:"display_name"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	out, e := h.s.rename(c.Request.Context(), cookie(c), in.Name)
+	result(c, 200, out, e)
+}
+func (h handler) changePhone(c *gin.Context) {
+	var in struct {
+		Phone string `json:"phone"`
+		Reauth
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	out, e := h.s.changePhone(c.Request.Context(), cookie(c), in.Phone, in.Reauth)
+	result(c, 200, out, e)
+}
+func (h handler) changeEmail(c *gin.Context) {
+	var in struct {
+		Email string `json:"email"`
+		Reauth
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	out, e := h.s.changeEmail(c.Request.Context(), cookie(c), in.Email, in.Reauth)
+	result(c, 202, out, e)
+}
+func (h handler) deleteAccount(c *gin.Context) {
+	var in Reauth
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	e := h.s.deleteAccount(c.Request.Context(), cookie(c), in)
+	if e == nil {
+		setCookie(c, "", -1)
+	}
+	ok(c, e)
+}
+
+// addressID đọc id ở đường; sai dạng ⇒ invalid_request trường delivery_address_id.
+func addressID(c *gin.Context) (int64, bool) {
+	id, err := strconv.ParseInt(c.Param("delivery_address_id"), 10, 64)
+	if err != nil || id < 1 {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "delivery_address_id"})
+		return 0, false
+	}
+	return id, true
+}
+func (h handler) addresses(c *gin.Context) {
+	out, e := h.s.listAddresses(c.Request.Context(), cookie(c))
+	result(c, 200, out, e)
+}
+func (h handler) addAddress(c *gin.Context) {
+	var in AddressInput
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	out, e := h.s.addAddress(c.Request.Context(), cookie(c), in)
+	result(c, 201, out, e)
+}
+func (h handler) editAddress(c *gin.Context) {
+	id, good := addressID(c)
+	if !good {
+		return
+	}
+	var in AddressInput
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	out, e := h.s.editAddress(c.Request.Context(), cookie(c), id, in)
+	result(c, 200, out, e)
+}
+func (h handler) removeAddress(c *gin.Context) {
+	id, good := addressID(c)
+	if !good {
+		return
+	}
+	out, e := h.s.removeAddress(c.Request.Context(), cookie(c), id)
+	result(c, 200, out, e)
+}
+func (h handler) defaultAddress(c *gin.Context) {
+	id, good := addressID(c)
+	if !good {
+		return
+	}
+	out, e := h.s.defaultAddress(c.Request.Context(), cookie(c), id)
+	result(c, 200, out, e)
+}
+func (h handler) deletions(c *gin.Context) {
+	person, _ := middleware.Nguoi(c)
+	out, e := h.s.deletions(c.Request.Context(), person)
+	result(c, 200, out, e)
+}
+func (h handler) acknowledge(c *gin.Context) {
+	var in struct {
+		IDs []int64 `json:"customer_account_ids"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	person, _ := middleware.Nguoi(c)
+	ok(c, h.s.acknowledge(c.Request.Context(), person, in.IDs))
 }

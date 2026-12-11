@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TKK-02 (2026-12-11, theo phiếu Claude, ADR-156):** tăng MINOR `0.100.0` → `0.101.0` (đổi từ `0.99.0` → `0.100.0` khi VH-24 vào trước, 2026-12-11); thêm 11 đường gọi — đổi tên, đổi số, đổi Gmail, xoá tài khoản, năm cửa sổ địa chỉ `/customer-accounts/current/delivery-addresses…` (lớp `khach`) và hai cửa chủ quán `/customer-account-deletions…` (lớp `chu_quan`, *Sửa đổi 2026-12-10 (U-134)*); schema `CustomerReauth` (gửi đúng một trong `current_password` · `google_credential`), `DeliveryAddress`, `DeliveryAddressInput`, `DeliveryAddressList`, `DeletedCustomer`, `DeletionList`; mã mới `delivery_address_limit_reached` (422) và `delivery_address_not_found` (404); duyệt 26 tên `unreviewed` của TKK-01 (8 tên mang mã công khai, 18 tên `internal`). `PUT …/delivery-profile` giữ hình cũ nhưng thành lớp đệm ghi địa chỉ mặc định, `CustomerProfile.delivery_*` đọc từ địa chỉ ấy. Sinh lại type FE.
+
 **VH-24 (2026-12-11, Claude):** tăng MINOR `0.99.0` → `0.100.0`; `ServiceBoardHistory` thêm `options` (tên lựa chọn đã chụp của mục lịch sử đem ra). Sinh lại type FE.
 
 **TKK-01 (2026-12-11, Claude Code, ADR-156):** tăng MINOR `0.98.0` → `0.99.0`; chỉ thêm 26 tên ràng buộc của lát DB (dấu đã xoá, nhả `sub` Google, *đã biết*, sổ địa chỉ) ở `x-constraint-errors` với giá trị `unreviewed`; không đổi đường gọi, mã hay thân. TKK-02 duyệt từng tên khi dựng cửa.

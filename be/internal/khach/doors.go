@@ -16,4 +16,17 @@ var (
 	MoPhien      = authz.Door{Code: "khach/mo_phien", Need: authz.NeedCallingDoor}
 	GhiMatKhau   = authz.Door{Code: "khach/ghi_mat_khau", Need: authz.NeedCallingDoor}
 	KetThucPhien = authz.Door{Code: "khach/ket_thuc_phien", Need: authz.NeedCallingDoor}
+
+	// TKK-02 (ADR-156 điểm 10): chín cửa khách và cửa *đã biết* của chủ quán. GhiLienHe giữ mọi ô số · Gmail ·
+	// dấu đã xoá của customer_account vì câu xoá phải sửa chúng trong một câu (CHECK customer_account_deleted_check).
+	DoiTen      = authz.Door{Code: "khach/doi_ten", Need: authz.NeedCustomer}
+	DoiSo       = authz.Door{Code: "khach/doi_so", Need: authz.NeedCustomer}
+	DoiGmail    = authz.Door{Code: "khach/doi_gmail", Need: authz.NeedCustomer}
+	XoaTaiKhoan = authz.Door{Code: "khach/xoa_tai_khoan", Need: authz.NeedCustomer}
+	ThemDiaChi  = authz.Door{Code: "khach/them_dia_chi", Need: authz.NeedCustomer}
+	SuaDiaChi   = authz.Door{Code: "khach/sua_dia_chi", Need: authz.NeedCustomer}
+	BoDiaChi    = authz.Door{Code: "khach/bo_dia_chi", Need: authz.NeedCustomer}
+	DatMacDinh  = authz.Door{Code: "khach/dat_mac_dinh", Need: authz.NeedCustomer}
+	GhiLienHe   = authz.Door{Code: "khach/ghi_lien_he", Need: authz.NeedCallingDoor}
+	DaBietXoa   = authz.Door{Code: "khach/da_biet_xoa", Need: authz.NeedOwner}
 )

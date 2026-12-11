@@ -12,7 +12,7 @@ import (
 )
 
 const doc = `-- name: Doc :one
-SELECT id, phone, email, pending_email, display_name, delivery_name, delivery_phone, delivery_address, delivery_updated_at, created_at FROM customer_account WHERE id=$1 FOR UPDATE
+SELECT id, phone, email, pending_email, display_name, delivery_name, delivery_phone, delivery_address, delivery_updated_at, created_at, deleted_at FROM customer_account WHERE id=$1 FOR UPDATE
 `
 
 type DocRow struct {
@@ -26,6 +26,7 @@ type DocRow struct {
 	DeliveryAddress   pgtype.Text
 	DeliveryUpdatedAt pgtype.Timestamptz
 	CreatedAt         pgtype.Timestamptz
+	DeletedAt         pgtype.Timestamptz
 }
 
 func (q *Queries) Doc(ctx context.Context, id int64) (DocRow, error) {
@@ -42,6 +43,7 @@ func (q *Queries) Doc(ctx context.Context, id int64) (DocRow, error) {
 		&i.DeliveryAddress,
 		&i.DeliveryUpdatedAt,
 		&i.CreatedAt,
+		&i.DeletedAt,
 	)
 	return i, err
 }
