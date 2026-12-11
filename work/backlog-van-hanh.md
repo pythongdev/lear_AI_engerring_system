@@ -448,6 +448,10 @@ không viền; dòng món đơn chờ ghi liền *Bánh cuốn thịt + mộc nh
 bàn chờ đã chọn nền `--muted` viền `--brand`.
 **Acceptance** ảnh 390 px sáng/tối; ca VH-08 đổi theo chữ dòng món.
 **Nhận việc**
+Claude Code tự làm 2026-12-11 trong worktree `VH-dot2`. TSX: `ArrowUp` trong nút *Tổng thiếu*; dòng món đơn chờ nối tên và
+lựa chọn bằng dấu cách thay vì ` · `. CSS: `.vh-badge.warn` bỏ viền (cả nhãn *◆ Còn N*, như `.badge.warn` của bản thiết kế).
+Ô tick đã chọn: CSS sẵn có (`.choice:has(...checked)`) đã cho nền `--vh-field` viền `--vh-accent`, ảnh xác nhận, không sửa.
+Ca VH-08 đổi chữ dòng món; 55/55 ca Vận hành xanh; ảnh 390 px sáng/tối cạnh bản thiết kế.
 
 <a id="vh-22"></a>
 ### VH-22 — Sơ đồ bàn năm cột

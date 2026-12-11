@@ -431,7 +431,7 @@ describe("Vận hành", () => {
     expect(the.querySelector("svg")!.getAttribute("aria-hidden")).toBe("true");
     expect(the.textContent).toContain("◆ Chờ duyệt");
     expect(the.textContent).toContain("Nhận lúc 11:40 · Số liên hệ 0901234812");
-    expect(the.querySelector(".vh-don-mon li")!.textContent).toBe("10Bánh cuốn · thịt + mộc nhĩ");
+    expect(the.querySelector(".vh-don-mon li")!.textContent).toBe("10Bánh cuốn thịt + mộc nhĩ");
     expect(the.querySelector(".vh-don-tong")!.textContent).toBe("Tổng đơn70.123đ");
     expect(within(the).getByRole("button", { name: "Duyệt đơn 81" }).textContent).toBe("Duyệt đơn");
     expect(within(the).getByRole("button", { name: "Từ chối đơn 81" }).textContent).toBe("Từ chối");

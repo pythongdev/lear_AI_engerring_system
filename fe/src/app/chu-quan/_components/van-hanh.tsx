@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ChevronDown, QrCode, RotateCw, ShoppingBag, Truck } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, QrCode, RotateCw, ShoppingBag, Truck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -285,7 +285,7 @@ function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien
   }
   const banChon = waiting?.filter((p) => chon.includes(p.table_session_id)) ?? [];
   return <section id="vh-cong-thu" aria-label="Cộng thử ghép đơn" className={`${khung} vh-khoi`}>
-    <div className="vh-sec-head"><h2>Cộng thử ghép đơn</h2><span className="vh-sec-act"><a className="vh-hop" href="#vh-thieu">Tổng thiếu</a>
+    <div className="vh-sec-head"><h2>Cộng thử ghép đơn</h2><span className="vh-sec-act"><a className="vh-hop" href="#vh-thieu"><ArrowUp aria-hidden="true" />Tổng thiếu</a>
       <NutAnHien mo={moKhoi} doi={() => setMoKhoi(!moKhoi)} ten="Cộng thử ghép đơn" vung="vh-cong-thu-than" /></span></div>
     {bao && <p role="status">{bao}</p>}
     <div id="vh-cong-thu-than" hidden={!moKhoi} className="space-y-2">
@@ -296,7 +296,7 @@ function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien
     {hang.data?.orders.map((don) => <article key={`don-${don.sales_order_id}`} aria-label={`Đơn ${don.sales_order_id}`} className="vh-don">
       <div className="vh-don-head"><BieuTuongKenh kenh={don.channel_code} /><h3>Đơn {don.sales_order_id} · {tenKenh(don, tenBan)}</h3><span className="vh-badge warn">◆ Chờ duyệt</span></div>
       <p className="vh-need-sub">Nhận lúc <time dateTime={don.created_at}>{gioPhut(don.created_at)}</time>{don.customer_phone && <> · Số liên hệ <span className="so">{don.customer_phone}</span></>}</p>
-      <ul className="vh-don-mon">{don.lines.map((d, i) => <li key={i}><b>{d.quantity}</b>{[d.item_name, chuLuaChon(d.options)].filter(Boolean).join(" · ")}</li>)}</ul>
+      <ul className="vh-don-mon">{don.lines.map((d, i) => <li key={i}><b>{d.quantity}</b>{[d.item_name, chuLuaChon(d.options)].filter(Boolean).join(" ")}</li>)}</ul>
       <p className="vh-don-tong"><span>Tổng đơn</span><b>{tien(don.total_vnd)}</b></p>
       <div className="vh-act2">
         <Button variant="outline" disabled={dangGhi} aria-label={`Từ chối đơn ${don.sales_order_id}`} onClick={() => setTuChoi(don.sales_order_id)}>Từ chối</Button>

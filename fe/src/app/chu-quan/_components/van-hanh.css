@@ -143,7 +143,7 @@
 .trang-van-hanh .vh-need-sub span { display:block; }
 .trang-van-hanh .vh-badge { display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:0 12px; border-radius:999px; font-size:14px; font-weight:600; border:1px solid var(--vh-line); }
 .trang-van-hanh .vh-badge.ok { background:var(--vh-field); }
-.trang-van-hanh .vh-badge.warn { background:var(--vh-warning-bg); border-color:var(--vh-accent); }
+.trang-van-hanh .vh-badge.warn { background:var(--vh-warning-bg); border-color:transparent; }
 .trang-van-hanh .vh-badge.info { background:var(--vh-field); border-color:transparent; color:var(--vh-text); }
 .trang-van-hanh .vh-sm { min-height:44px; }
 .trang-van-hanh .vh-cells { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
