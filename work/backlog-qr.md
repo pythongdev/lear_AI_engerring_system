@@ -451,8 +451,8 @@ nút *Bớt* → huy hiệu *1 trong giỏ*). **Bằng chứng:** `fe/src/app/ba
 định, dòng thành phần, không còn thanh cũ; *+ Thêm* mở ngăn và huy hiệu trên ảnh 1 → 2; dạng *Thẻ* giữ thanh và nút gập);
 104 test `src/app/ban` xanh, tsc sạch. Chụp 390 px sáng/tối bằng `../lean_wt/_claude_logs/QR/chup-ds.js` (dev clone chính ở
 :3005 vì :3000 là worktree khác): 13/13 thẻ dạng Danh sách, *+ Thêm* cao 44 px, 0 thanh cũ, huy hiệu 22 px ở góc ảnh 76 px,
-`scrollWidth` 390, không `pageerror`; ảnh `anh-qr17/qr17-sang.png` · `qr17-toi.png`. Ghi lại, không sửa ở đây: sáu nút − / +
-của thẻ *Canh bánh cuốn* đo 36 px; thanh giỏ ở :3005 báo *Chưa tính được tổng* vì `POST /price-quotes` trả 403 khi Origin
+`scrollWidth` 390, không `pageerror`; ảnh `anh-qr17/qr17-sang.png` · `qr17-toi.png`. Sáu nút − / + của thẻ *Canh bánh cuốn*
+vẽ 36 px nhưng vùng chạm 44 px nhờ `::after` lấn 4 px của QR-12 — không phải lỗi (sửa câu 2026-12-11, Claude). Ghi lại: thanh giỏ ở :3005 báo *Chưa tính được tổng* vì `POST /price-quotes` trả 403 khi Origin
 khác :3000 (môi trường dev, cùng gốc T-331).
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/ban-qr-ui-ux-pro-max.html
