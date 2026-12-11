@@ -419,6 +419,16 @@ giỏ) + 92/92 test `src/app/ban`, tsc sạch, `check-fe-rules` PASS. **Xong.**
 chỉ biểu tượng (giữ `aria-label` và `aria-pressed`) cùng một hàng; khối dính thấp lại. Chỉ trên trang QR.
 **Acceptance** test nhãn và `aria-pressed` giữ nguyên; số đo: ô tìm ≥ 44 px, khối dính ≤ 120 px; ảnh sáng/tối.
 **Nhận việc**
+Claude làm 2026-12-10, chưa có người duyệt độc lập. Phạm vi nới sang `fe/src/components/shared/chuyen-dang-xem.tsx`: thêm prop tuỳ
+chọn `chiBieuTuong` (chữ thành `sr-only` nên tên nút không đổi, thêm `title`); trang Yêu thích không truyền nên không đổi. Trang QR:
+ô tìm 48 px chữ 16 px trong nhãn có kính lúp, chữ gợi ý *Tìm món, gõ không dấu cũng được* (phép tìm đã bỏ dấu sẵn); chip viên
+44 px, chip đang chọn nền `var(--text)`; nút dạng chỉ biểu tượng 3 × 44 px cùng hàng, nút đang chọn nền `var(--badge)` chữ cam.
+Gặp một bẫy đặc hiệu: `.khach-menu input:not([type=radio])` (0,2,1) đè nền ô tìm ⇒ bộ chọn mới `.khach-menu .qr-tim .qr-tim__o`.
+Trang web giữ ô tìm và tab gạch chân cũ. **Bằng chứng:** `../lean_wt/_claude_logs/QR/do-loc.js` 390 px sáng/tối: ô tìm 48 px,
+khối dính `.loc-dinh` **119 px** (trước 161 px với dải *0 món*), chip và nút dạng đều 44 px, `scrollWidth` 390, không `pageerror`;
+ảnh `qr16-sang-dau.png` · `qr16-toi-dau.png` · `qr16-canh.png` (thiết kế · sáng · tối); `fe/src/app/ban/qr-hang-loc.test.tsx` ba ca
+(ô tìm QR: tên, chữ gợi ý, kính lúp ẩn, hàng lọc; web giữ cũ; `ChuyenDangXem` chỉ biểu tượng giữ tên, `title`, `aria-pressed`).
+`./scripts/fe-check.sh` 1347/1347 test, `check-fe-rules` PASS (2026-12-11, log `fe-check-qr16.log`). **Xong.**
 
 <a id="qr-17"></a>
 ### QR-17 — Thẻ món dạng *Danh sách* theo thiết kế

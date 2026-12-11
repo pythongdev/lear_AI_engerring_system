@@ -9,7 +9,7 @@ import { NutTim } from "@/components/khach/nut-tim";
 import { chonNhom, dongGui, soSuat, type DongSoan, useGiaCombo } from "@/components/shared/bo-soan-mon";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import type { components } from "@/lib/api/schema";
-import { ChevronDown, Trash2 } from "lucide-react";
+import { ChevronDown, Search, Trash2 } from "lucide-react";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
@@ -235,11 +235,16 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
       <span className="mb-[6px] whitespace-nowrap text-[14px] text-[var(--accent)]">{total === undefined ? "" : tien(total)}</span>
     </div>}
     <div data-component="LocDinh" className={maBan === undefined ? undefined : "loc-dinh"}>
-      <input data-component="SearchBar" className="my-[14px] h-[34px] w-full rounded-lg border-0 bg-[var(--field)] px-3" type="search" aria-label="Tìm món nhanh" placeholder="🔍   Tìm món nhanh..." value={tim} onChange={(e) => setTim(e.target.value)} />
-      {coDanhMuc && <nav aria-label="Danh mục" className="tabs" data-component="CategoryTabs">
+      {/* QR-16: trang QR — ô tìm 48 px có kính lúp; chip danh mục và nút chuyển dạng chỉ biểu tượng cùng một hàng. Trang web giữ cũ. */}
+      {maBan === undefined
+        ? <input data-component="SearchBar" className="my-[14px] h-[34px] w-full rounded-lg border-0 bg-[var(--field)] px-3" type="search" aria-label="Tìm món nhanh" placeholder="🔍   Tìm món nhanh..." value={tim} onChange={(e) => setTim(e.target.value)} />
+        : <label className="qr-tim"><Search aria-hidden="true" size={18} /><input data-component="SearchBar" className="qr-tim__o" type="search" aria-label="Tìm món nhanh" placeholder="Tìm món, gõ không dấu cũng được" value={tim} onChange={(e) => setTim(e.target.value)} /></label>}
+      <div className={maBan === undefined ? "contents" : "qr-loc-hang"}>
+      {coDanhMuc && <nav aria-label="Danh mục" className={maBan === undefined ? "tabs" : "tabs qr-chip"} data-component="CategoryTabs">
         {the.map((t) => <button type="button" key={t.key} aria-pressed={dangChon === t.key} onClick={() => setDanhMuc(t.key)}>{t.name}</button>)}
       </nav>}
-      {maBan !== undefined && <ChuyenDangXem nhan="Dạng xem menu" dangChon={dang} chon={setDang} className="mb-2 border-[var(--line)] bg-[var(--field)]" />}
+      {maBan !== undefined && <ChuyenDangXem nhan="Dạng xem menu" dangChon={dang} chon={setDang} chiBieuTuong className="qr-dang border-[var(--line)] bg-[var(--field)]" />}
+      </div>
     </div>
     {/* QR-09: dải Yêu thích chỉ ở danh mục Tất cả khi ô tìm trống. */}
     {dangChon === "all" && !tim.trim() && yeuThich}

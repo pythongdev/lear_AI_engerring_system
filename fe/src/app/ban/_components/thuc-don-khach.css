@@ -297,3 +297,16 @@
 @media (prefers-reduced-motion: reduce) {
   .khach-menu.ngan-chon, .khach-menu .choice-trigger { animation: none; }
 }
+/* QR-16: hàng lọc của trang QR theo bản thiết kế — ô tìm 48 px chữ 16 px (iOS không tự phóng), chip viên, nút dạng chỉ biểu tượng. */
+.khach-menu .qr-tim { position: relative; display: block; margin: 10px 0 8px; }
+.khach-menu .qr-tim svg { position: absolute; top: 50%; left: 14px; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+.khach-menu .qr-tim .qr-tim__o { width: 100%; height: 48px; padding: 0 14px 0 42px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text); font-size: 16px; }
+.khach-menu .qr-tim__o::placeholder { color: var(--muted); }
+.khach-menu .qr-loc-hang { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.khach-menu .qr-loc-hang .tabs.qr-chip { flex: 1; min-width: 0; gap: 8px; border-bottom: 0; scrollbar-width: none; }
+.khach-menu .tabs.qr-chip button { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--text); font-size: 14px; font-weight: 600; }
+.khach-menu .tabs.qr-chip button[aria-pressed=true] { border: 1px solid var(--text); background: var(--text); color: var(--bg); }
+.khach-menu .qr-loc-hang .qr-dang { flex: none; width: 140px; margin: 0; }
+.khach-menu .qr-loc-hang .qr-dang button { padding: 0; }
+.khach-menu .qr-loc-hang .qr-dang { background: var(--bg); }
+.khach-menu .qr-loc-hang .qr-dang button[aria-pressed=true] { border-color: transparent; background: var(--badge); color: var(--accent); box-shadow: none; }
