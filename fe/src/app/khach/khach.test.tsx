@@ -152,6 +152,15 @@ describe("T-265 tài khoản khách", () => {
       expect(within(khoi).getByRole("link", { name: "Theo dõi món" }).getAttribute("href")).toBe("/ban/ma-3/theo-doi");
       expect(calls.filter((g) => g.path === "/qr-codes/ma-3/progress")[0]).toMatchObject({ method: "GET" });
       expect(replace).not.toHaveBeenCalled();
+      expect(within(khoi).queryByText(/Quán chưa xác nhận lượt gọi/)).toBeNull();
+    });
+    it("T-466: lượt chờ quầy duyệt hiện nhãn Quán chưa xác nhận và câu báo", async () => {
+      window.localStorage.setItem("ban-tren-may", "ma-2");
+      mo(<DonKhach />, (g) => g.path === "/qr-codes/ma-2/progress"
+        ? tienDo({ tables: ["2"], items: [], rounds: [{ ...luot, status: "awaiting_counter" }], lines_total_vnd: 0 }) : unauthorized);
+      const khoi = await screen.findByRole("region", { name: "Gọi tại bàn" });
+      expect(within(khoi).getByLabelText("Lượt 1").textContent).toMatch(/Lượt 1 · 16:00 · Quán chưa xác nhận/);
+      expect(within(khoi).getByText(/Quán chưa xác nhận lượt gọi của bàn/).getAttribute("role")).toBe("status");
     });
     it("phiên bàn đã đóng (session null): không hiện khối", async () => {
       window.localStorage.setItem("ban-tren-may", "ma-3");

@@ -25,7 +25,7 @@ function KhoiDon({ d }: { d: Don }) {
   </section>;
 }
 
-const trangThaiLuot: Record<string, string> = { awaiting_counter: "Chờ quầy duyệt", in_kitchen: "Bếp đang làm", kitchen_done: "Bếp đã làm xong" };
+const trangThaiLuot: Record<string, string> = { awaiting_counter: "Quán chưa xác nhận", in_kitchen: "Bếp đang làm", kitchen_done: "Bếp đã làm xong" };
 
 // T-464 (chủ repo 2026-12-11): lượt gọi tại bàn qua QR, đọc công khai bằng mã bàn máy giữ — không cần đăng nhập.
 // Cùng khoá Query với /ban/[ma]/theo-doi; phiên bàn đã đóng (session null) thì ẩn khối.
@@ -35,6 +35,7 @@ function GoiTaiBan({ ma }: { ma: string }) {
   if (!phien?.rounds.length) return null;
   return <section aria-label="Gọi tại bàn" className="space-y-3 border-b pb-4">
     <h2 className="font-semibold">Gọi tại {phien.tables.length ? `bàn ${phien.tables.join(", ")}` : "bàn"}</h2>
+    {phien.rounds.some((r) => r.status === "awaiting_counter") && <p role="status">Quán chưa xác nhận lượt gọi của bàn. Món được làm sau khi quầy duyệt; trang tự cập nhật.</p>}
     {tienDo.isError && <p role="status">Chưa đọc lại được — số dưới có thể đã cũ.</p>}
     {[...phien.rounds].reverse().map((r) => <section key={r.round_no} aria-label={`Lượt ${r.round_no}`} className="space-y-1">
       <p>Lượt {r.round_no} · <time dateTime={r.created_at}>{new Date(r.created_at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" })}</time> · {trangThaiLuot[r.status] ?? r.status}</p>

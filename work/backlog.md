@@ -142,6 +142,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-466 **Lượt gọi tại bàn chưa được quầy duyệt ở `/khach/don` chưa nói rõ *quán chưa xác nhận*** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-466); **xong 2026-12-11**: phần FE xanh, gate đỏ do QC-13 của VH-24
 - [x] T-464 **Khách quét QR gọi món tại bàn không thấy lượt đã gọi ở `/khach/don` nếu chưa đăng nhập** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-464); **xong 2026-12-11**: khối *Gọi tại bàn* ở `/khach/don`, gate xanh
 - [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
 - [ ] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447)
@@ -1014,6 +1015,15 @@ Acceptance: test BE viết trước — từ chối một đơn web ⇒ đơn c�
 (kể cả người khác, kết quả khác) ⇒ 200, giữ người gọi đầu; đơn không có dòng gọi lại ⇒ lời từ chối có tên; `outcome` sai ⇒
 400; lớp `tram` ⇒ 403; mục vào danh sách hôm trước chưa gọi vẫn được trả. `be-check`, Gate 1f · 1g và `./scripts/gate.sh`
 xanh.
+
+<a id="t-466"></a>
+### T-466 — `/khach/don` báo *quán chưa xác nhận* cho lượt gọi tại bàn chờ duyệt
+
+Lời chủ repo 2026-12-11: *"khách đặt đơn không cần quán xác nhận thì vẫn xem được đơn nhưng cần hiện thông báo quán chưa
+xác nhận"*. Lượt `awaiting_counter` đã hiện từ T-464; task này đổi nhãn thành *Quán chưa xác nhận* và thêm một câu báo khi bàn
+còn lượt chờ duyệt. Đơn bị từ chối lúc gửi (`shop_not_seeing_orders`, I-008) không được tạo nên không thuộc task này.
+Acceptance: test FE — phiên bàn có lượt `awaiting_counter` ⇒ nhãn *Quán chưa xác nhận* và câu báo `role="status"`; không lượt
+chờ duyệt ⇒ không câu báo; `fe-check` xanh.
 
 <a id="t-464"></a>
 ### T-464 — Lượt gọi tại bàn hiện ở `/khach/don` không cần đăng nhập
