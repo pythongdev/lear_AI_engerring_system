@@ -5487,3 +5487,31 @@ trọn vẹn. Lệnh xoá mạng Docker còn sót là của chủ repo. Thêm: b
 
 **Status:**
 Open
+
+### F-089 — Nhiều phiên commit trong cùng một thư mục thì commit của phiên này cuốn theo index của phiên kia
+
+**Problem:**
+2026-12-10 (chủ repo kể, Claude Code ghi 2026-12-11 ở lane VH). Hai phiên dùng chung thư mục chính, tức chung một index
+git. Phiên VH-20 đã `git add` file của mình; phiên T-436 chạy `git commit` ngay sau đó, nên commit `83fdd90` mang tiêu đề
+*"T-436: …"* nhưng nội dung là đúng VH-20, còn file thật của T-436 (`docs/decisions.md`…) ở ngoài. Hook `post-commit`
+đọc tiêu đề nên không xoá `work/scope/VH-20.txt`. Chiều ngược lại cũng hỏng: khối §6.1 mở bằng `git reset -q` thì gỡ stage
+của phiên kia, rồi phiên kia commit thiếu file. Gate 9 không chặn được: nó chỉ đòi file đã stage nằm trong scope của **một**
+task, mà file VH-20 vẫn nằm trong scope VH-20 đang In Progress.
+
+**Impact:**
+Lịch sử git gắn sai việc với mã task; muốn gỡ thì phải amend hoặc reset commit đã có (lệnh của chủ repo). Không gate nào báo,
+vì từng commit tự nó vẫn "đúng scope". Liên quan F-088 (nhiều phiên cùng thư mục thì gate đỏ do tải) — cùng gốc là nhiều
+phiên ghi vào một cây làm việc.
+
+**Decision / Fix:**
+Cách đã dùng, chạy được: lane VH đợt 2 (VH-21…VH-24, 2026-12-11) làm và commit trong worktree riêng
+`../lean_wt/VH-dot2` (nhánh `VH-dot2`), index riêng nên không cuốn hay gỡ stage của ai; bốn commit, mỗi commit kiểm
+`git log -1 --stat` đúng file của mình. Chưa thành luật: đề xuất chủ repo chọn có thêm vào `CLAUDE.md` §6 câu "phiên nào
+commit thì làm trong worktree riêng của lane mình" hay không, và có cho Gate 9 so tiêu đề `<ID>:` với scope của file đã
+stage không. Commit `83fdd90` vẫn chờ chủ repo quyết (không tự amend/reset).
+
+**Related task:**
+`VH-20` (nơi thấy), `T-436`
+
+**Status:**
+Open
