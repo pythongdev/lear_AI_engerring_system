@@ -142,6 +142,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-467 **`make dev` lỗi khi bản cũ còn chạy; `make dev-stop` không có; `stop-dev.sh` bỏ qua tham số** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-467); **xong 2026-12-11**: ba bước chạy thật đạt, gate đỏ do QC-13 của VH-24
 - [x] T-466 **Lượt gọi tại bàn chưa được quầy duyệt ở `/khach/don` chưa nói rõ *quán chưa xác nhận*** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-466); **xong 2026-12-11**: phần FE xanh, gate đỏ do QC-13 của VH-24
 - [x] T-464 **Khách quét QR gọi món tại bàn không thấy lượt đã gọi ở `/khach/don` nếu chưa đăng nhập** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-464); **xong 2026-12-11**: khối *Gọi tại bàn* ở `/khach/don`, gate xanh
 - [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
@@ -1015,6 +1016,16 @@ Acceptance: test BE viết trước — từ chối một đơn web ⇒ đơn c�
 (kể cả người khác, kết quả khác) ⇒ 200, giữ người gọi đầu; đơn không có dòng gọi lại ⇒ lời từ chối có tên; `outcome` sai ⇒
 400; lớp `tram` ⇒ 403; mục vào danh sách hôm trước chưa gọi vẫn được trả. `be-check`, Gate 1f · 1g và `./scripts/gate.sh`
 xanh.
+
+<a id="t-467"></a>
+### T-467 — `make dev` tự dừng bản cũ, thêm `make dev-stop`
+
+Lời chủ repo 2026-12-11: *"make dev stop bị lỗi make dev cũng lỗi hãy sửa"*. Thấy ở phiên: `make dev` khi bản cũ còn nghe cổng
+⇒ backend `bind: address already in use`, frontend tắt theo; `make dev-stop` không có lệnh; `scripts/stop-dev.sh --help` vẫn dừng
+server. Sửa: `make dev` / `dev-iphone-serve` chạy `stop-dev.sh --cho` trước khi bật (dừng server dev **của repo này** rồi chờ
+chúng thoát, tối đa 10 giây); `dev-stop` là tên phụ của `stop-dev`; tham số lạ ⇒ in cách dùng, thoát 2, không dừng gì.
+Acceptance: chạy thật — (1) `make dev` khi bản cũ đang chạy ⇒ bản cũ dừng, bản mới lên `Ready`, backend không báo cổng bận;
+(2) `make dev-stop` dừng cả hai; (3) `bash scripts/stop-dev.sh --help` thoát 2, server vẫn chạy; gate xanh.
 
 <a id="t-466"></a>
 ### T-466 — `/khach/don` báo *quán chưa xác nhận* cho lượt gọi tại bàn chờ duyệt

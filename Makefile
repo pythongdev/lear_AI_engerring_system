@@ -54,13 +54,14 @@ if ! kill -0 "$$be_pid" 2>/dev/null; then wait "$$be_pid"; else wait "$$fe_pid";
 endef
 
 .DEFAULT_GOAL := help
-.PHONY: help setup up migrate seed seed-thu seed-ban-thu tai-khoan-dev ma-qr-so-ban psql shell status stop stop-dev reset swagger swagger-stop check-tz dev dev-iphone dev-iphone-serve be fe check-go check-fe dev-files
+.PHONY: help setup up migrate seed seed-thu seed-ban-thu tai-khoan-dev ma-qr-so-ban psql shell status stop stop-dev dev-stop reset swagger swagger-stop check-tz dev dev-iphone dev-iphone-serve be fe check-go check-fe dev-files
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
 
-dev: check-tz check-go check-fe dev-files ## Bật database rồi chạy backend + frontend; Ctrl+C tắt cả hai
+dev: check-tz check-go check-fe dev-files ## Bật database rồi chạy backend + frontend (tự dừng bản cũ); Ctrl+C tắt cả hai
 	$(MAKE) setup
+	@bash scripts/stop-dev.sh --cho
 	@bash -c '$(DEV_RUN)'
 
 # Cách chạy qua HTTPS cho điện thoại; script đặt Origin, cổng và chứng chỉ tự ký.
@@ -69,6 +70,7 @@ dev-iphone: ## Mở trang trên iPhone cùng Wi-Fi qua HTTPS; IP=<IP của Mac> 
 	@bash scripts/dev-iphone.sh "$(IP)"
 
 dev-iphone-serve: check-tz check-go check-fe dev-files
+	@bash scripts/stop-dev.sh --cho
 	@bash -c '$(DEV_RUN)'
 
 be: check-tz check-go dev-files ## Chạy server Go (cần database đã bật)
@@ -134,6 +136,8 @@ status: ## Xem container database có đang chạy không
 
 stop-dev: ## Dừng backend + frontend của repo này, giữ database chạy
 	@bash scripts/stop-dev.sh
+
+dev-stop: stop-dev ## Tên khác của stop-dev
 
 stop: ## Tắt database, GIỮ dữ liệu
 	docker compose stop db
