@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**VH-24 (2026-12-11, Claude):** tăng MINOR `0.99.0` → `0.100.0`; `ServiceBoardHistory` thêm `options` (tên lựa chọn đã chụp của mục lịch sử đem ra). Sinh lại type FE.
+
 **TKK-01 (2026-12-11, Claude Code, ADR-156):** tăng MINOR `0.98.0` → `0.99.0`; chỉ thêm 26 tên ràng buộc của lát DB (dấu đã xoá, nhả `sub` Google, *đã biết*, sổ địa chỉ) ở `x-constraint-errors` với giá trị `unreviewed`; không đổi đường gọi, mã hay thân. TKK-02 duyệt từng tên khi dựng cửa.
 
 **DKL-02 (2026-12-10, Claude, ADR-157):** tăng MINOR `0.97.0` → `0.98.0`; `CustomerOrder` (lịch sử tài khoản và tra đơn bằng mã) thêm trường bắt buộc `orders_ahead` (`integer | null`) — số lượt trước đơn, chỉ để tham khảo. Sinh lại type FE.

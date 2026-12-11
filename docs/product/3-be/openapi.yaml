@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.99.0
+  version: 0.100.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -6910,7 +6910,7 @@ components:
     ServiceBoardHistory:
       type: object
       additionalProperties: false
-      required: [served_at, person_id, person_name, dining_table_id, table_label, station_code, menu_component_id, component_name, filling_option_ids, quantity]
+      required: [served_at, person_id, person_name, dining_table_id, table_label, station_code, menu_component_id, component_name, filling_option_ids, options, quantity]
       properties:
         served_at:
           $ref: '#/components/schemas/Instant'
@@ -6938,6 +6938,13 @@ components:
           items:
             type: integer
             format: int64
+        options:
+          description: >-
+            VH-24: tên lựa chọn đã chụp của dòng đơn, cùng nguồn và thứ tự với items[].options của thứ cùng thành phần
+            và cùng tập nhân; [] khi filling_option_ids rỗng.
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceBoardOption'
         quantity:
           type: integer
           format: int64

@@ -28,7 +28,7 @@ const dongCuaBan: Dong[] = [
       options: [{ menu_option_id: 15, option_group_name: "Lượng nhân", option_name: "Nhiều nhân", surcharge_vnd: 1000 }] }), dong("Canh combo", { quantity: 2, unit_price_vnd: 0, line_total_vnd: 0 })] },
   dong("Trứng chín"), dong("Canh thêm", { quantity: 2, line_total_vnd: 14000 }),
 ];
-const hist = (served_at: string, name: string): BangVanHanh["serve_history"][number] => ({ served_at, dining_table_id: 21, table_label: "A", person_id: 91, person_name: "Người thử", station_code: "banh", menu_component_id: 81, component_name: name, filling_option_ids: [], quantity: 9 });
+const hist = (served_at: string, name: string): BangVanHanh["serve_history"][number] => ({ served_at, dining_table_id: 21, table_label: "A", person_id: 91, person_name: "Người thử", station_code: "banh", menu_component_id: 81, component_name: name, filling_option_ids: [], options: [], quantity: 9 });
 const data: BangVanHanh = {
   sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z",
   sessions: [phien(28, "serving", "D"), { ...phien(21, "serving", "A", items), tables: [{ dining_table_id: 21, label: "A" }, { dining_table_id: 22, label: "B" }] }, phien(31, "waiting", "C", [thu("Bánh cuốn", "Thịt", { ordered: 11, served: 0, missing: 11 })]), phien(41, "no_order", "E", [])],
@@ -476,6 +476,14 @@ describe("Vận hành", () => {
     expect(rows).toEqual(["10:16Bàn A · Món mớiNgười thử · lần 2 của bàn9 cái", "10:16Bàn A · Món cùng lầnNgười thử · lần 2 của bàn9 cái", "09:11Bàn A · Món cũNgười thử · lần 1 của bàn9 cái"]);
     expect(within(khoi).getByText("Lần 1 · 09:11 · Món cũ · 9 cái · Người thử")).toBeTruthy();
     expect(khoi.querySelector("table")).toBeNull();
+  });
+  it("VH-24: lịch sử ghi lựa chọn backend trả như bản thiết kế, không có lựa chọn thì ghi tên thành phần", async () => {
+    const thit = { ...hist("2025-02-03T03:16:40Z", "Bánh cuốn"), filling_option_ids: [7], options: [{ option_group_name: "Nhân", option_name: "Thịt" }] };
+    mo(() => ({ status: 200, body: { ...data, serve_history: [thit, hist("2025-02-03T03:16:05Z", "Canh")] } })); await bang();
+    const khoi = screen.getByRole("region", { name: "Lịch sử phục vụ" });
+    expect(Array.from(khoi.querySelectorAll('[aria-label="Lịch sử đem ra"] li div')).map((d) => d.textContent)).toEqual(
+      ["Bàn A · ThịtNgười thử · lần 2 của bàn", "Bàn A · CanhNgười thử · lần 1 của bàn"]);
+    expect(within(khoi).getByText("Lần 2 · 10:16 · Thịt · 9 cái · Người thử")).toBeTruthy();
   });
   it("VH-23: hai lần đem ra cùng phút của một bàn vẫn là hai lần, giờ chỉ HH:MM", async () => {
     mo(() => ({ status: 200, body: { ...data, serve_history: [hist("2025-02-03T03:16:40Z", "Lần sau"), hist("2025-02-03T03:16:05Z", "Lần trước")] } })); await bang();

@@ -4,9 +4,11 @@ import (
 	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/phien"
+	"banhcuon/be/internal/tongquan/internal/sqlcgen"
 	"context"
 	"encoding/json"
 	"github.com/jackc/pgx/v5"
+	"slices"
 	"time"
 )
 
@@ -53,16 +55,17 @@ type LuaChonChup struct {
 }
 
 type LanDemRa struct {
-	ServedAt         time.Time `json:"served_at"`
-	PersonID         int64     `json:"person_id"`
-	PersonName       string    `json:"person_name"`
-	DiningTableID    int64     `json:"dining_table_id"`
-	TableLabel       string    `json:"table_label"`
-	StationCode      string    `json:"station_code"`
-	MenuComponentID  *int64    `json:"menu_component_id"`
-	ComponentName    string    `json:"component_name"`
-	FillingOptionIDs []int64   `json:"filling_option_ids"`
-	Quantity         int64     `json:"quantity"`
+	ServedAt         time.Time     `json:"served_at"`
+	PersonID         int64         `json:"person_id"`
+	PersonName       string        `json:"person_name"`
+	DiningTableID    int64         `json:"dining_table_id"`
+	TableLabel       string        `json:"table_label"`
+	StationCode      string        `json:"station_code"`
+	MenuComponentID  *int64        `json:"menu_component_id"`
+	ComponentName    string        `json:"component_name"`
+	FillingOptionIDs []int64       `json:"filling_option_ids"`
+	Options          []LuaChonChup `json:"options"`
+	Quantity         int64         `json:"quantity"`
 }
 
 // DocBang kiểm quyền và quy ngày bán trong cùng giao dịch đọc (ADR-124).
@@ -99,5 +102,36 @@ func docBang(ctx context.Context, tx pgx.Tx, saleDate string) (BangVanHanh, erro
 			return out, err
 		}
 	}
+	// VH-24: tên lựa chọn của từng mục lịch sử đọc riêng, cùng lý do như giờ gọi.
+	lc, err := newRepository(tx).luaChonLichSu(ctx, saleDate)
+	if err != nil {
+		return out, err
+	}
+	for i := range out.ServeHistory {
+		out.ServeHistory[i].Options = ganLuaChon(out.ServeHistory[i], lc)
+	}
 	return out, nil
+}
+
+// ganLuaChon: lựa chọn của mục lịch sử = lựa chọn đã chụp của các việc cùng mốc, người, bàn, trạm, thành phần và có tập
+// mã tuỳ chọn của dòng đơn đúng bằng filling_option_ids; mục không nhận nhân có []. Giữ thứ tự câu đọc, bỏ trùng.
+func ganLuaChon(h LanDemRa, rows []sqlcgen.LuaChonLichSuRow) []LuaChonChup {
+	out := []LuaChonChup{}
+	if len(h.FillingOptionIDs) == 0 {
+		return out
+	}
+	for _, r := range rows {
+		if !r.ServedAt.Time.Equal(h.ServedAt) || r.PersonID.Int64 != h.PersonID || r.DiningTableID.Int64 != h.DiningTableID ||
+			r.StationCode != h.StationCode || !slices.Equal(r.OptionIds, h.FillingOptionIDs) {
+			continue
+		}
+		if (h.MenuComponentID == nil) != !r.MenuComponentID.Valid || (h.MenuComponentID != nil && *h.MenuComponentID != r.MenuComponentID.Int64) {
+			continue
+		}
+		x := LuaChonChup{OptionGroupName: r.OptionGroupName, OptionName: r.OptionName}
+		if !slices.Contains(out, x) {
+			out = append(out, x)
+		}
+	}
+	return out
 }

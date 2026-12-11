@@ -3596,6 +3596,8 @@ export interface components {
             menu_component_id: number | null;
             component_name: string;
             filling_option_ids: number[];
+            /** @description VH-24: tên lựa chọn đã chụp của dòng đơn, cùng nguồn và thứ tự với items[].options của thứ cùng thành phần và cùng tập nhân; [] khi filling_option_ids rỗng. */
+            options: components["schemas"]["ServiceBoardOption"][];
             /** Format: int64 */
             quantity: number;
         };

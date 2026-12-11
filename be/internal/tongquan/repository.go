@@ -62,6 +62,11 @@ func (r repository) gioGoi(ctx context.Context, sessionID int64) (*time.Time, er
 	return &moc.Time, nil
 }
 
+// luaChonLichSu: VH-24 — tên lựa chọn đã chụp của các việc đã đem ra trong ngày bán, để ghép vào serve_history.
+func (r repository) luaChonLichSu(ctx context.Context, saleDate string) ([]sqlcgen.LuaChonLichSuRow, error) {
+	return r.q.LuaChonLichSu(ctx, saleDate)
+}
+
 // luotCuaPhien: ADR-153 điểm 1 — mỗi đơn chưa huỷ của phiên một lượt; dòng chờ duyệt suy từ đây (ADR-148 điểm 4).
 func (r repository) luotCuaPhien(ctx context.Context, sessionID int64) ([]donCuaPhien, error) {
 	rows, err := r.q.LuotCuaPhien(ctx, pgtype.Int8{Int64: sessionID, Valid: true})

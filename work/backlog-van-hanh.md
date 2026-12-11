@@ -437,7 +437,8 @@ màn hình kèm tên bàn.
 **Nhận việc**
 Claude Code tự làm 2026-12-10. TSX: thêm `ChevronDown` trong nút, bỏ cỡ `sm`; CSS `.vh-mon-btn` rộng hết thẻ, viền, chữ
 `--vh-accent`, mũi tên quay 180° khi mở; tên cho trình đọc màn hình vẫn kèm tên bàn. 55/55 ca Vận hành xanh (ca VH-06 không
-đổi); ảnh 390 px sáng/tối.
+đổi); ảnh 390 px sáng/tối. Code nằm trong commit `83fdd90`, mang nhầm tiêu đề *T-436: …* của phiên khác (F-089);
+chủ repo chọn 2026-12-11 để nguyên, không viết lại lịch sử.
 
 <a id="vh-21"></a>
 ### VH-21 — Cộng thử ghép đơn: nút nhảy, nhãn chờ duyệt, tên món, ô tick
@@ -488,6 +489,13 @@ vào `ServiceBoardHistory`, bump hợp đồng, sinh lại `schema.ts`; FE ghi *
 phần*.
 **Acceptance** test backend cho trường mới; Gate 1g xanh; ca FE của Lịch sử đổi theo.
 **Nhận việc**
+Claude Code tự làm 2026-12-11 trong worktree `VH-dot2`. Backend: câu đọc riêng `sql/lua_chon_lich_su.sql` (tên lựa chọn đã
+chụp của từng việc made → served trong ngày, cùng nguồn `order_line_option` với `items[].options`, xếp theo nhóm rồi tên);
+`docBang` ghép vào mục lịch sử cùng mốc, người, bàn, trạm, thành phần và tập mã tuỳ chọn đúng bằng `filling_option_ids`;
+mục không nhận nhân có `[]`. `bang_van_hanh.sql` không đổi (T-347 xanh), không chép khoá gom (I-019 xanh). Hợp đồng
+`0.97.0` → `0.98.0` (khi rebase lên P4A-01 2026-12-11 đổi thành `0.99.0` → `0.100.0`, vì DKL-02 và TKK-01 đã dùng hai số trước), `ServiceBoardHistory.options` bắt buộc; sinh lại `schema.ts`. Test viết trước
+`TestI009_BangVanHanhLichSuCoTenLuaChon` (đỏ khi bỏ phần ghép, xanh sau); ca FE *VH-24*. Ban đầu ghi *tên thành phần · lựa chọn*; 2026-12-11 chủ repo chọn rút gọn theo bản
+thiết kế: có lựa chọn thì chỉ ghi lựa chọn (*Bàn 01 · Thịt*), không có thì ghi tên thành phần (*Canh*). Ảnh 390 px sáng/tối (dữ liệu mồi có `options`).
 
 [↑ đầu file](#top)
 

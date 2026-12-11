@@ -401,19 +401,22 @@ function LichSuDemRa({ history }: { history: BangVanHanh["serve_history"] }) {
   const soLan = new Set(history.map((h) => `${h.dining_table_id}@${Date.parse(h.served_at)}`)).size;
   const theoBan = [...new Set(history.map((h) => h.table_label))];
   const banLs = (nhan: string) => tenBanHien(nhan);
+  // VH-24: có lựa chọn backend chụp (serve_history[].options) thì chỉ ghi lựa chọn như bản thiết kế (*Bàn 01 · Thịt*);
+  // không có lựa chọn thì ghi tên thành phần.
+  const mon = (h: BangVanHanh["serve_history"][number]) => h.options.length ? h.options.map((o) => o.option_name).join(" · ") : h.component_name;
   return <section id="vh-lich-su" aria-label="Lịch sử phục vụ" className={`${khung} vh-khoi`}>
     <div className="vh-sec-head"><h2>Lịch sử phục vụ</h2></div>
     {!history.length ? <p className="vh-muted">Chưa có lần đem ra nào hôm nay.</p> : <>
       <MucGap tom={<h3>Lịch sử đem ra</h3>} dem={`${soLan} lần`}>
         <ul className="vh-rows" aria-label="Lịch sử đem ra">{history.map((h, i) => <li key={i}>
           <time dateTime={h.served_at}>{gioPhut(h.served_at)}</time>
-          <div>{banLs(h.table_label)} · {h.component_name}<small>{h.person_name} · lần {lan(h)} của bàn</small></div>
+          <div>{banLs(h.table_label)} · {mon(h)}<small>{h.person_name} · lần {lan(h)} của bàn</small></div>
           <span className="r"><b>{h.quantity}</b> cái</span>
         </li>)}</ul>
       </MucGap>
       <MucGap tom={<h3>Lịch sử theo bàn</h3>} dem={`${theoBan.length} bàn`}>
         <ul className="vh-rows" aria-label="Lịch sử theo bàn">{theoBan.map((ban) => <li key={ban} className="khoi"><b>{banLs(ban)}</b>
-          {history.filter((h) => h.table_label === ban).map((h, i) => <small key={i}>Lần {lan(h)} · {gioPhut(h.served_at)} · {h.component_name} · {h.quantity} cái · {h.person_name}</small>)}
+          {history.filter((h) => h.table_label === ban).map((h, i) => <small key={i}>Lần {lan(h)} · {gioPhut(h.served_at)} · {mon(h)} · {h.quantity} cái · {h.person_name}</small>)}
         </li>)}</ul>
       </MucGap>
     </>}
