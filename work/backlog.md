@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 - [ ] T-451 **Khoản chi còn mã màu viết thẳng (~40 chỗ), chưa dùng token chung** — L1, lát 1 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
-- [ ] T-452 **Gọi món của khách `/ban`, `/thuc-don` còn mã màu viết thẳng (~38 chỗ), chưa dùng token chung** — L1, lát 2 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-453 **Giới thiệu quán còn mã màu viết thẳng (~30 chỗ), chưa dùng token chung** — L1, lát 3 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-455 **Sản phẩm của chủ quán còn mã màu viết thẳng (~17 chỗ), chưa dùng token chung** — L1, lát 5 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
@@ -150,6 +149,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-452 **Gọi món của khách `/ban`, `/thuc-don` còn mã màu viết thẳng (~38 chỗ), chưa dùng token chung** — L1, lát 2 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [x] QLN-01 **Bản thiết kế *Quản lý hôm nay* cần lời sáu chỗ** — L1, Claude hỏi chủ repo, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-01); **xong 2026-12-11**: lời vào shop-facts §8.12 lượt bốn, không mở U
 - [x] QLN-09 **Người làm chưa xin được tạm ứng trên app** — **bỏ 2026-12-11** theo lời QLN-01 (d): chủ quán tự ghi · [mô tả](backlog-quan-ly-ngay.md#qln-09)
 - [x] T-445 **Đơn web bị từ chối hay huỷ chưa vào danh sách *Cần gọi lại* ở trang Vận hành** — L2 (lược đồ, hợp đồng, ghi người gọi), mở 2026-12-10 ở T-444 theo lời shop-facts §6.24 *lượt hai*; Claude thiết kế trước khi giao · [chi tiết](#t-445); **xong 2026-12-11**: ADR-159 đã chốt, mở T-461…T-463

@@ -32,7 +32,7 @@ export function ChonMonChiTiet({ menu, mon, combo, groups, maBan }: {
     <LuaChon groups={nhom} ids={ids} name={name} onChange={(moi) => { setIds(moi); setBao(""); }} />
     <label className="mt-3 block">Số lượng<Input type="number" min={1} step={1} value={Number.isNaN(quantity) ? "" : quantity} onChange={(e) => { setQuantity(e.target.valueAsNumber); setBao(""); }} /></label>
     {mon && <p className="mt-3 text-[var(--accent)]">{gia ? `Giá đơn vị ${tien(gia.unit_price_vnd)}` : "Chưa có giá cho tổ hợp đã chọn."}</p>}
-    <button type="button" disabled={!hopLe} className="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--accent)] px-3 text-white disabled:opacity-50" onClick={() => {
+    <button type="button" disabled={!hopLe} className="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--accent)] px-3 text-brand-foreground disabled:opacity-50" onClick={() => {
       if (!hopLe || !dong) return;
       const khoa = maBan === undefined ? "web" : `qr:${maBan}`;
       const state = useNhapKhach.getState();

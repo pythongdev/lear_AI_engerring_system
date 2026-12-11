@@ -7,11 +7,6 @@
 
 # --- lát 1 · Khoản chi (~40 chỗ) ---------------------------------------------------------------------
 src/app/chu-quan/_components/khoan-chi.css            # T-451 — bộ --kc-* tự đặt, cam #ff7a1a viết thẳng
-# --- lát 2 · Gọi món của khách /ban, /thuc-don (~38 chỗ) ---------------------------------------------
-src/app/ban/_components/thuc-don-khach.css            # T-452 — bộ --bg/--card/--accent… sáng tối tự đặt
-src/app/ban/_components/phieu-khach.tsx               # T-452 — text-[#fff], bg-[#ff9a4d] trên nút giỏ
-src/app/ban/_components/theo-doi-mon.tsx              # T-452 — text-white trên nền nhấn
-src/app/thuc-don/chon-mon-chi-tiet.tsx                # T-452 — text-white trên nền nhấn
 # --- lát 3 · Giới thiệu quán (~30 chỗ) ----------------------------------------------------------------
 src/app/gioi-thieu/page.tsx                           # T-453 — bảng màu nâu kem riêng, sáng và tối
 # --- lát 4 · Yêu thích của khách (~24 chỗ) -----------------------------------------------------------

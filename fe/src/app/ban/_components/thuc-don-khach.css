@@ -1,16 +1,22 @@
+/* T-452: token cục bộ chỉ còn là bí danh của token chung ở src/app/globals.css (ADR-102 điểm 5), không giá trị riêng.
+   Chú ý tên: --muted ở đây là màu CHỮ xám (= --muted-foreground), nên nền xám đọc --secondary, không đọc --muted. */
 .khach-menu {
-  --bg: #FFFFFF; --card: #F3F4F6; --line: #E5E7EB; --muted: #6B7280;
-  --accent: var(--brand); --field: #E5E7EB; --text: #111827; --page: #F3F4F6; --badge: #FDECDC;
-  /* QR-12: màu còn viết thẳng đưa vào token, mỗi token một giá trị sáng và một giá trị tối. */
-  --on-accent: #FFFFFF; --ok: #15803D; --ok-dot: #16A34A; --glow: #FFE2C2; --scrim: #00000099;
-  --on-photo: #FFFFFF; --photo-pill: #FFFFFF26; --photo-btn: #FFFFFF33; --shadow: #0000001A;
+  --bg: var(--background); --card: var(--secondary); --line: var(--border); --muted: var(--muted-foreground);
+  --accent: var(--brand); --field: var(--input); --text: var(--foreground); --page: var(--secondary); --badge: var(--brand-soft);
+  --on-accent: var(--brand-foreground); --ok: var(--success); --ok-dot: var(--success);
+  --glow: color-mix(in srgb, var(--brand) 35%, var(--overlay-foreground)); --scrim: var(--overlay);
+  --on-photo: var(--overlay-foreground); --photo-pill: color-mix(in srgb, var(--overlay-foreground) 15%, transparent);
+  --photo-btn: color-mix(in srgb, var(--overlay-foreground) 20%, transparent); --shadow: color-mix(in srgb, var(--overlay) 15%, transparent);
   color-scheme: light;
 }
+/* Khối tối khai lại đủ bộ (test QR-12 đòi hai khối cùng bộ tên); token chung tự đổi giá trị theo .dark, chỉ bóng đậm hơn. */
 .khach-menu:where(.dark *) {
-  --bg: #000000; --card: #1F2937; --line: #2D3748; --muted: #9CA3AF;
-  --accent: var(--brand); --field: #374151; --text: #F9FAFB; --page: #0a0a0a; --badge: #3a2a18;
-  --on-accent: #FFFFFF; --ok: #4ADE80; --ok-dot: #22C55E; --glow: #FDBA74; --scrim: #000000B3;
-  --on-photo: #FFFFFF; --photo-pill: #FFFFFF26; --photo-btn: #FFFFFF33; --shadow: #00000066;
+  --bg: var(--background); --card: var(--secondary); --line: var(--border); --muted: var(--muted-foreground);
+  --accent: var(--brand); --field: var(--input); --text: var(--foreground); --page: var(--secondary); --badge: var(--brand-soft);
+  --on-accent: var(--brand-foreground); --ok: var(--success); --ok-dot: var(--success);
+  --glow: color-mix(in srgb, var(--brand) 35%, var(--overlay-foreground)); --scrim: var(--overlay);
+  --on-photo: var(--overlay-foreground); --photo-pill: color-mix(in srgb, var(--overlay-foreground) 15%, transparent);
+  --photo-btn: color-mix(in srgb, var(--overlay-foreground) 20%, transparent); --shadow: color-mix(in srgb, var(--overlay) 60%, transparent);
   color-scheme: dark;
 }
 .khach-menu button { cursor: pointer; }

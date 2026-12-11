@@ -104,7 +104,7 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
           <p className="td-total"><span>Tổng tiền đơn</span><strong className="td-money">{tien(session.lines_total_vnd)}</strong></p>
           <p className="td-small td-muted">Món chưa ra thì quầy chưa tính tiền.</p>
         </section>
-        <nav aria-label="Gọi món tại bàn"><Link className="flex h-[52px] w-full items-center justify-center rounded-xl bg-[var(--accent)] text-[15px] text-white" href={menu}>Gọi thêm món</Link></nav>
+        <nav aria-label="Gọi món tại bàn"><Link className="flex h-[52px] w-full items-center justify-center rounded-xl bg-[var(--accent)] text-[15px] text-brand-foreground" href={menu}>Gọi thêm món</Link></nav>
       </>}
     </>}
   </div></main>;
