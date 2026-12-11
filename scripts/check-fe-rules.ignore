@@ -3,33 +3,32 @@
 # Một dòng: <đường tương đối gốc fe/>      # <MÃ-TASK sẽ dọn> — lý do
 # Miễn ở đây CÓ HẠN: file không còn mã màu viết thẳng (hay đã bị xoá, đổi tên) mà dòng còn thì
 # gate ĐỎ cho tới khi gỡ dòng. Không thêm file mới vào đây: file mới dùng token ở src/app/globals.css.
-# Nhãn T-450/lát-N là lát dọn đề xuất ở báo cáo T-450 (2026-12-11), xếp theo số chỗ; Claude thay bằng mã
-# task thật khi mở lát.
+# Mã task là lát dọn T-451…T-459 (chủ repo duyệt 2026-12-11), xếp theo số chỗ.
 
 # --- lát 1 · Khoản chi (~40 chỗ) ---------------------------------------------------------------------
-src/app/chu-quan/_components/khoan-chi.css            # T-450/lát-1 — bộ --kc-* tự đặt, cam #ff7a1a viết thẳng
+src/app/chu-quan/_components/khoan-chi.css            # T-451 — bộ --kc-* tự đặt, cam #ff7a1a viết thẳng
 # --- lát 2 · Gọi món của khách /ban, /thuc-don (~38 chỗ) ---------------------------------------------
-src/app/ban/_components/thuc-don-khach.css            # T-450/lát-2 — bộ --bg/--card/--accent… sáng tối tự đặt
-src/app/ban/_components/phieu-khach.tsx               # T-450/lát-2 — text-[#fff], bg-[#ff9a4d] trên nút giỏ
-src/app/ban/_components/theo-doi-mon.tsx              # T-450/lát-2 — text-white trên nền nhấn
-src/app/thuc-don/chon-mon-chi-tiet.tsx                # T-450/lát-2 — text-white trên nền nhấn
+src/app/ban/_components/thuc-don-khach.css            # T-452 — bộ --bg/--card/--accent… sáng tối tự đặt
+src/app/ban/_components/phieu-khach.tsx               # T-452 — text-[#fff], bg-[#ff9a4d] trên nút giỏ
+src/app/ban/_components/theo-doi-mon.tsx              # T-452 — text-white trên nền nhấn
+src/app/thuc-don/chon-mon-chi-tiet.tsx                # T-452 — text-white trên nền nhấn
 # --- lát 3 · Giới thiệu quán (~30 chỗ) ----------------------------------------------------------------
-src/app/gioi-thieu/page.tsx                           # T-450/lát-3 — bảng màu nâu kem riêng, sáng và tối
+src/app/gioi-thieu/page.tsx                           # T-453 — bảng màu nâu kem riêng, sáng và tối
 # --- lát 4 · Yêu thích của khách (~24 chỗ) -----------------------------------------------------------
-src/components/khach/yeu-thich/yeu-thich.css          # T-450/lát-4 — bóng đổ hex trong suốt
-src/components/khach/yeu-thich/dia.tsx                # T-450/lát-4 — hình vẽ SVG đĩa sứ
-src/components/khach/yeu-thich/dua-gap.tsx            # T-450/lát-4 — hình vẽ SVG đũa và tay
+src/components/khach/yeu-thich/yeu-thich.css          # T-454 — bóng đổ hex trong suốt
+src/components/khach/yeu-thich/dia.tsx                # T-454 — hình vẽ SVG đĩa sứ
+src/components/khach/yeu-thich/dua-gap.tsx            # T-454 — hình vẽ SVG đũa và tay
 # --- lát 5 · Sản phẩm của chủ quán (~17 chỗ) ---------------------------------------------------------
-src/app/chu-quan/_components/san-pham.tsx             # T-450/lát-5 — bộ --sp-* tự đặt
-src/app/chu-quan/_components/anh-san-pham.tsx         # T-450/lát-5 — nhãn bg-black/65 text-white trên ảnh
+src/app/chu-quan/_components/san-pham.tsx             # T-455 — bộ --sp-* tự đặt
+src/app/chu-quan/_components/anh-san-pham.tsx         # T-455 — nhãn bg-black/65 text-white trên ảnh
 # --- lát 6 · Combo (~16 chỗ) -------------------------------------------------------------------------
-src/app/chu-quan/_components/combo.css                # T-450/lát-6 — bộ --cb-* tự đặt, viền lỗi #ef4444
+src/app/chu-quan/_components/combo.css                # T-456 — bộ --cb-* tự đặt, viền lỗi #ef4444
 # --- lát 7 · Giao việc (~15 chỗ) ---------------------------------------------------------------------
-src/app/chu-quan/_components/giao-viec.css            # T-450/lát-7 — bộ --gv-* tự đặt
+src/app/chu-quan/_components/giao-viec.css            # T-457 — bộ --gv-* tự đặt
 # --- lát 8 · Tài khoản khách (1 chỗ) -----------------------------------------------------------------
-src/components/khach/tai-khoan.css                    # T-450/lát-8 — color #111827
+src/components/khach/tai-khoan.css                    # T-458 — color #111827
 # --- lát 9 · Nút chat của khách (1 chỗ) --------------------------------------------------------------
-src/components/shared/o-chat-khach.tsx                # T-450/lát-9 — text-white trên --brand
+src/components/shared/o-chat-khach.tsx                # T-459 — text-white trên --brand
 
 # --- vĩnh viễn: primitive shadcn không sửa tay (ADR-100) ---------------------------------------------
 src/components/ui/dialog.tsx                          # ADR-100 — lớp phủ bg-black/10 của primitive Dialog

@@ -9386,6 +9386,11 @@ dòng một file kèm lát dọn; dòng hết khớp thì đỏ. Cỡ chữ, l�
 mọi màn; thang chữ và thang lề của điểm 2 · 3 vẫn chỉ nói trang chủ quán. Các trang đang chữ trắng trên `#FF7A1A` ở chế độ tối
 (2,61:1) sẽ đổi sang chữ tối khi dọn — đổi màu thấy được, cần chủ repo xem ở lát dọn.
 
+**Lời chủ repo 2026-12-11** (sau báo cáo T-450): *"đồng ý hãy tiếp tục"* — duyệt chín lát dọn T-451…T-459. Trang Khoản chi
+theo nút sáng/tối như mọi trang chủ quán (chọn *"Theo nút sáng/tối"*), dù bản thiết kế `khoan-chi.html` chỉ có nền tối. Claude
+đọc lời đồng ý là cũng chấp nhận chữ tối trên cam ở chế độ tối (`--brand-foreground`) — suy luận, chủ repo sửa nếu sai.
+
+
 ## ADR-153 — Trang gọi món QR: cửa theo dõi bàn trả thêm danh sách lượt, huy hiệu *Đang mở* đọc từ chính phép xét nhận đơn của server, thông tin quán tĩnh là hằng số FE một chỗ
 
 **Status:** **Đã chốt** (2026-12-09, Claude Code viết ở `QR-01`, mức **L3**; chủ repo duyệt cùng ngày khi chọn *"Thêm cửa

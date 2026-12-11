@@ -91,6 +91,15 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
+- [ ] T-451 **Khoản chi còn mã màu viết thẳng (~40 chỗ), chưa dùng token chung** — L1, lát 1 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
+- [ ] T-452 **Gọi món của khách `/ban`, `/thuc-don` còn mã màu viết thẳng (~38 chỗ), chưa dùng token chung** — L1, lát 2 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
+- [ ] T-453 **Giới thiệu quán còn mã màu viết thẳng (~30 chỗ), chưa dùng token chung** — L1, lát 3 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
+- [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
+- [ ] T-455 **Sản phẩm của chủ quán còn mã màu viết thẳng (~17 chỗ), chưa dùng token chung** — L1, lát 5 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
+- [ ] T-456 **Combo còn mã màu viết thẳng (~16 chỗ), chưa dùng token chung** — L1, lát 6 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
+- [ ] T-457 **Giao việc còn mã màu viết thẳng (~15 chỗ), chưa dùng token chung** — L1, lát 7 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
+- [ ] T-458 **Tài khoản khách còn mã màu viết thẳng (1 chỗ), chưa dùng token chung** — L1, lát 8 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
+- [ ] T-459 **Nút chat của khách còn mã màu viết thẳng (1 chỗ), chưa dùng token chung** — L1, lát 9 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Codex làm, Claude duyệt, sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 - [ ] TKK-03 **Trang tài khoản khách và form đặt món chưa dùng sổ địa chỉ, chưa đổi được số · Gmail, chưa xoá được tài khoản** — L2, Codex làm, Claude duyệt và đo, sau TKK-02, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-03)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
@@ -803,6 +812,32 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-451-459"></a>
+### T-451…T-459 — Chín lát dọn mã màu viết thẳng (sau T-450)
+
+Chủ repo trả lời *"đồng ý hãy tiếp tục"* 2026-12-11 sau báo cáo T-450 nêu chín lát; cùng ngày chọn *"Theo nút sáng/tối"* cho
+Khoản chi. Luật: ADR-102 điểm 5, ADR-152 điểm 4 và sửa đổi 2026-12-11. Mỗi lát một task, một commit.
+
+Acceptance chung, viết trước khi làm:
+- A1 — File của lát không còn dòng `ma-mau` khi chạy `scripts/check-fe-rules.sh`; dòng của chúng gỡ khỏi `scripts/check-fe-rules.ignore`.
+- A2 — Màu đi qua token của `fe/src/app/globals.css` (Tailwind `bg-brand`… hay `var(--…)`); token cục bộ của trang bị bỏ hoặc chỉ còn
+  là bí danh `var()` của token chung, không giá trị riêng.
+- A3 — Trang theo nút sáng/tối. Claude chụp 390 px sáng và tối trước và sau, báo chỗ đổi màu thấy được.
+- A4 — Chỉ đổi màu: cỡ chữ, lề, bo góc không đổi trong lát này. Test của trang xanh, không sửa câu kiểm; `check-fe-rules`,
+  `fe-check` xanh.
+
+| Task | Lát | File | Chỗ | Rủi ro thấy được |
+|---|---|---|---|---|
+| T-451 | 1 · Khoản chi | `fe/src/app/chu-quan/_components/khoan-chi.css` | ~40 | bộ `--kc-*` cố định nền tối; chủ repo chọn 2026-12-11 cho trang theo nút sáng/tối ⇒ chế độ sáng đổi hẳn sang nền sáng |
+| T-452 | 2 · Gọi món của khách `/ban`, `/thuc-don` | `fe/src/app/ban/_components/thuc-don-khach.css` · `phieu-khach.tsx` · `theo-doi-mon.tsx` · `fe/src/app/thuc-don/chon-mon-chi-tiet.tsx` | ~38 | bộ `--bg/--card/--line/--muted/--text…` là xám Tailwind, token chung là xám trung tính ⇒ ám xanh biến mất; chữ trắng trên cam ở chế độ tối thành chữ tối |
+| T-453 | 3 · Giới thiệu quán | `fe/src/app/gioi-thieu/page.tsx` | ~30 | bảng nâu kem riêng (`#f8f2e9`, `#9a4c25`…) không có token tương ứng ⇒ trang đổi tông rõ nhất; cần chủ repo xem ảnh trước khi chốt |
+| T-454 | 4 · Yêu thích của khách | `fe/src/components/khach/yeu-thich/yeu-thich.css` · `dia.tsx` · `dua-gap.tsx` | ~24 | bóng đổ hex và hình vẽ SVG đĩa, đũa; hình vẽ có thể cần token minh hoạ riêng — hỏi trước khi thêm |
+| T-455 | 5 · Sản phẩm của chủ quán | `fe/src/app/chu-quan/_components/san-pham.tsx` · `anh-san-pham.tsx` | ~17 | bộ `--sp-*` xám Tailwind → xám trung tính; nhãn trên ảnh sang `--overlay` |
+| T-456 | 6 · Combo | `fe/src/app/chu-quan/_components/combo.css` | ~16 | bộ `--cb-*` xám Tailwind → xám trung tính; viền lỗi `#ef4444` → `--destructive` |
+| T-457 | 7 · Giao việc | `fe/src/app/chu-quan/_components/giao-viec.css` | ~15 | bộ `--gv-*` xám Tailwind → xám trung tính; chữ trắng trên cam ở chế độ tối thành chữ tối |
+| T-458 | 8 · Tài khoản khách | `fe/src/components/khach/tai-khoan.css` | 1 | `color:#111827` → `--foreground`; gần như không thấy |
+| T-459 | 9 · Nút chat của khách | `fe/src/components/shared/o-chat-khach.tsx` | 1 | `text-white` trên `--brand` → `--brand-foreground`; chế độ tối chữ thành tối |
 
 <a id="t-450"></a>
 ### T-450 — Một nguồn duy nhất cho màu, chữ, khoảng cách của FE
