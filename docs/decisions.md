@@ -9674,3 +9674,68 @@ là cách đọc chưa xác nhận ghi ở chỗ ấy.
   được ai đã biết; *dùng hộp tin `station_message` (ADR-137)* — hộp tin là tin giữa người của quán, khách không phải người
   gửi; *chỉ đếm ở localStorage* — đổi máy là hiện lại hoặc mất.
 - Lát: bảng và chỉ mục vào TKK-01, hai cửa vào TKK-02, hộp thoại vào TKK-03.
+
+## ADR-158 — Đơn gấp là một dấu người bấm ở bảng riêng; mọi hàng chờ và phép đếm lượt xếp theo một khoá chung; đơn khách bận là đơn web có giờ hẹn, tạm gác như đơn hotline đặt trước
+
+**Status:** **Đã chốt** 2026-12-10 (Claude Code viết ở `T-442`, mức **L3**; chủ repo duyệt cùng ngày khi chọn *"Duyệt, mở
+các lát"* và trả lời ba câu còn hở trong câu hỏi có sẵn phương án). Lời quán: `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10* và *lượt hai* (chủ repo chọn trong câu hỏi
+có sẵn phương án, đóng `U-135` · `U-136`). Mọi cơ chế dưới đây là thiết kế của phiên, không phải lời.
+
+**Context:** lời chủ repo: *ai tới trước ăn trước* áp cho mọi đơn; người đứng quầy hoặc chủ quán bấm **gấp**, đơn gấp đứng
+đầu hàng và **được đếm** vào *lượt trước bạn* của khách khác; đơn **khách bận** được tạm gác tới giờ hẹn rồi mới vào hàng;
+đơn đặt trước mà khách tới lấy muộn thì chuyển thành gấp. Máy hôm nay: hàng chờ của quầy (`be/internal/nhandon/sql/hang_cho.sql`)
+và phép đếm lượt (`LuotTruoc`, ADR-157 `LuotTruocDon`, ở `be/internal/tongquan/sql/theo_doi.sql`) đều xếp theo
+`sales_order.created_at` rồi id; không có dấu gấp. **ADR-091** đã có đúng cơ chế *tạm gác*: đơn `phone_preorder` *Đã xác nhận*
+không nổ việc trạm cho tới giờ khách cần − 20 phút, cửa `POST /preorder-releases` (máy POS tự gọi theo nhịp) nổ nó. Đơn chưa
+nổ không có việc trạm, nên các phép đếm lượt (đòi còn việc `pending` · `made`) **đã** không tính nó.
+
+**Decision:**
+1. **Dấu gấp ở một bảng riêng `sales_order_urgency`**, không ở cột của `sales_order`: mỗi lần bấm một dòng — đơn, lúc bấm,
+   người bấm (khoá ngoại tới `person`), lý do (`staff` · `late_pickup`), và cặp *lúc bỏ · người bỏ* khi người ta bỏ dấu. Một
+   đơn có **nhiều nhất một** dấu còn sống (chỉ mục duy nhất một phần trên đơn, điều kiện *chưa bỏ*). Bỏ dấu là ghi *lúc bỏ*,
+   không xoá dòng (`QD` không xoá cứng) — vết ai bấm, ai bỏ, lúc nào đọc lại được (shop-facts §6.24 *cách đọc*: chỗ người
+   quyết từng ca phải truy ngược được). Dấu chỉ đặt được cho đơn **đã duyệt**, chưa `delivering` · `completed` · `cancelled`.
+2. **Hai cửa ghi, lớp `quay_hoac_chu_quan`** (cùng lớp với *đã ra bàn*, ADR-090 sửa đổi T-308): `POST /sales-orders/{id}/urgency`
+   (thân `{reason: "staff" | "late_pickup"}`) và `POST /sales-orders/{id}/urgency/clear`. Bấm lại khi đã gấp ⇒ 200, không ghi
+   dòng mới; bỏ khi không gấp ⇒ 200. Đơn không hợp lệ ⇒ lời từ chối có tên ở migration, ánh xạ mã như ADR-084.
+3. **Một khoá xếp hàng chung, một chỗ định nghĩa:** đơn gấp đứng trước đơn thường; giữa các đơn gấp, ai bấm trước đứng
+   trước; giữa đơn thường, `created_at` rồi id như hôm nay. Khoá đặt ở **một** hàm SQL (hay một view) trong lược đồ, và mọi
+   chỗ xếp hay đếm đều đọc nó: hàng chờ của quầy (`orders`, `active_orders`), bảng Vận hành, `LuotTruoc` và `LuotTruocDon`
+   (đếm đơn có khoá **nhỏ hơn** khoá của đơn này, thay cho `created_at <`). Đơn gấp vì thế làm số *lượt trước bạn* của khách
+   khác tăng — đúng lời *"Có, đếm cả đơn gấp"*. Bếp vẫn làm theo mẻ do người gom (§5.4): khoá chỉ đổi **thứ tự bày**, máy
+   không tự gom hay tự chọn mẻ.
+4. **Đơn khách bận = đơn web (`pickup`, `delivery`) có giờ hẹn, tạm gác theo ADR-091.** Duyệt một đơn web có
+   `customer_needed_at` mà giờ ấy − 20 phút còn ở tương lai thì đơn ở *Đã xác nhận*, **không** nổ; `POST /preorder-releases`
+   nổ nó như đơn hotline (mở điểm 5 của ADR-091 — *pickup không đổi* — cho đơn có giờ hẹn xa). Không giờ hẹn hay giờ hẹn đã
+   gần ⇒ nổ lúc duyệt như hôm nay. Người đứng quầy **đổi giờ hẹn** của một đơn chưa nổ qua một cửa mới
+   `POST /sales-orders/{id}/needed-at` (lớp `quay_hoac_chu_quan`, ghi vết người đổi) — khi khách gọi báo bận. Đơn tạm gác
+   không có việc trạm nên không vào hàng và không ai đếm nó — đúng *"không tính vào lượt của người khác cho tới gần giờ
+   ấy"*. Khi nổ, đơn giữ khoá theo `created_at` của nó (xem câu hỏi 2).
+5. **Đặt trước tới lấy muộn ⇒ người bấm, không phải máy tự đoán.** Máy không biết khách đã tới. Thẻ đơn đặt trước (hotline
+   hay web có giờ hẹn) đã qua giờ hẹn mà chưa trao hiện nút *Khách tới — làm gấp*; bấm là gọi cửa ở điểm 2 với lý do
+   `late_pickup`. Lời *"máy KHÔNG tự xếp thứ tự bưng thay người"* (§6.24 gốc) giữ nguyên: mọi dấu gấp đều có người bấm.
+6. **Đơn cho ngày khác** hiện *lượt đầu tiên của ngày ấy* kèm giờ hẹn là việc chữ của FE (ADR-157 *Consequences*); không
+   thêm trường.
+
+**Lát** (mở 2026-12-10: `T-446` DB · `T-447` BE gấp · `T-448` BE tạm gác · `T-449` FE; Claude viết test trước ở lát L2,
+Codex làm, Claude duyệt):
+- **DB, L2** — migration `sales_order_urgency` + hàm khoá xếp hàng + test SQL (một dấu sống mỗi đơn, không dấu cho đơn chưa
+  duyệt hay đã xong, khoá xếp gấp trước thường); một file lát mới ở `docs/product/2-db/` (số kế tiếp, tạo ở T-446).
+- **BE, L2** — hai cửa gấp · bỏ gấp, hai dòng ma trận quyền; hàng chờ, bảng Vận hành, `LuotTruoc` · `LuotTruocDon` đọc khoá
+  chung và trả `urgent_since` (`Instant | null`) trên thẻ đơn của quầy; hợp đồng bậc phụ.
+- **BE, L2** — tạm gác đơn web có giờ hẹn xa (sửa đường duyệt và `nha_hen`), cửa đổi giờ hẹn; `GET /preorder-reminders` gồm
+  cả đơn web tạm gác.
+- **FE, L1** — Vận hành và quầy: nút *Gấp* / *Bỏ gấp*, nhãn *Gấp* trên thẻ, nút *Khách tới — làm gấp*, ô đổi giờ hẹn.
+
+**Rejected alternatives:**
+- *Cột `urgent_at` trên `sales_order`.* Gọn nhưng mất vết khi bỏ dấu rồi bấm lại, và trộn quyết định người vào bảng đơn.
+- *Cột `queue_position` người kéo thả.* Linh hoạt nhất nhưng là máy giữ một hàng do người xếp tay từng vị trí — trái lời
+  *máy không giữ hàng chờ* (§6.25) và tốn thao tác giờ cao điểm.
+- *Máy tự gấp đơn đặt trước khi qua giờ hẹn.* Máy không biết khách đã tới; tự gấp sẽ đẩy đơn của khách chưa tới lên đầu.
+- *Khoá xếp viết riêng ở từng câu SQL.* Bốn chỗ sẽ lệch nhau; ADR-153 điểm 2 đã chọn một nguồn số liệu.
+
+**Ba câu đã có lời** (chủ repo 2026-12-10, ghi ở `master_plan/shop-facts.md` §6.24 *lượt ba*): (1) *gần giờ hẹn* là **20
+phút**, cùng mốc nhắc đầu của ADR-091; (2) đơn tạm gác khi nổ đứng **theo giờ đặt** (`created_at`), lên trước người đặt sau
+nó — đúng điểm 4; (3) **bỏ dấu gấp được**, máy ghi vết — đúng điểm 1 · 2.
+
+**Applies to:** `T-442` · `T-446` · `T-447` · `T-448` · `T-449` · ADR-091 · ADR-090 · ADR-153 · ADR-157 · `master_plan/shop-facts.md` §6.24 · §6.25 · §5.4.

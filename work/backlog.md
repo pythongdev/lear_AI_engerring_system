@@ -95,8 +95,11 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TKK-03 **Trang tài khoản khách và form đặt món chưa dùng sổ địa chỉ, chưa đổi được số · Gmail, chưa xoá được tài khoản** — L2, Codex làm, Claude duyệt và đo, sau TKK-02, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-03)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 
+- [ ] T-446 **Lược đồ chưa có dấu gấp của đơn và khoá xếp hàng chung** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-10 ở T-442 (ADR-158) · [chi tiết](#t-446)
+- [ ] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447)
+- [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
+- [ ] T-449 **Vận hành và quầy chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-445 **Đơn web bị từ chối hay huỷ chưa vào danh sách *Cần gọi lại* ở trang Vận hành** — L2 (lược đồ, hợp đồng, ghi người gọi), mở 2026-12-10 ở T-444 theo lời shop-facts §6.24 *lượt hai*; Claude thiết kế trước khi giao · [chi tiết](#t-445)
-- [ ] T-442 **Đơn gấp và đơn khách bận chưa lấy được ngay chưa có trong máy** — L3 (thứ tự đơn, hợp đồng công khai, số *lượt trước bạn*), mở 2026-12-10 ở DKL-01 theo lời `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*; U-135 · U-136 có lời 2026-12-10 (T-444); Claude thiết kế + ADR trước code · [chi tiết](#t-442)
 - [ ] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
 - [ ] DKL-03 **Đặt đơn web xong vẫn ở `/dat-mon`, chưa chuyển sang trang theo dõi `/khach/don`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-03)
 - [ ] DKL-04 **`/khach/don` chưa có đầu trang *Đơn của bạn*, chưa tự đọc lại 15 giây, chưa chọn đơn đang theo dõi** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-04)
@@ -122,6 +125,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-442 **Đơn gấp và đơn khách bận chưa lấy được ngay chưa có trong máy** — L3 (thứ tự đơn, hợp đồng công khai, số *lượt trước bạn*), mở 2026-12-10 ở DKL-01 theo lời `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*; U-135 · U-136 có lời 2026-12-10 (T-444); Claude thiết kế + ADR trước code · [chi tiết](#t-442); **xong 2026-12-10**: ADR-158 đã chốt, mở T-446…T-449
 - [x] QR-17 **Thẻ món dạng *Danh sách* của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-17)
 - [x] QR-16 **Ô tìm và hàng danh mục của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-16)
 - [ ] TKK-01 **Lược đồ chưa có dấu đã xoá, đổi số và sổ 5 địa chỉ của tài khoản khách** — L2, Claude viết bất biến và test hồi quy trước, Codex làm migration, lane mở 2026-12-10 ở T-436 (ADR-156) · [mô tả](#tkk-01)
@@ -843,6 +847,51 @@ DKL-02 ⇒ **L3**: thiết kế, ADR, duyệt thiết kế trước mọi dòng 
 hỏi lại ở bước thiết kế. Danh sách *Cần gọi lại* (U-137) là **T-445**, không thuộc task này.
 Acceptance (bước thiết kế): 1. Một ADR chọn chỗ lưu dấu gấp/khách bận, ai bấm, vết ai bấm lúc nào, và cách số *lượt trước bạn*
 tính khi có hai dấu ấy. 2. Lát DB · BE · FE tách thành task L1/L2 có Acceptance. 3. Không đổi §6.24 gốc khi U-135 chưa có lời.
+
+**Bàn giao.** Claude làm 2026-12-10: **ADR-158** (`docs/decisions.md`) viết rồi chủ repo duyệt cùng ngày, kèm ba lời còn hở
+(20 phút · vào hàng theo giờ đặt · bỏ gấp được) ghi ở shop-facts §6.24 *lượt ba*. Tách bốn lát T-446…T-449. §6.24 gốc không
+đổi. Không đổi code; gate tài liệu xanh.
+
+<a id="t-446"></a>
+### T-446 — Lược đồ dấu gấp và khoá xếp hàng chung
+
+ADR-158 điểm 1 · 3. Migration mới: bảng `sales_order_urgency` (đơn, lúc bấm, người bấm, lý do `staff` · `late_pickup`, lúc bỏ
+· người bỏ), chỉ mục duy nhất một phần *một dấu sống mỗi đơn*, khoá ngoại tới đơn đã duyệt và tới `person`; **một** hàm SQL
+(hoặc view) trả khoá xếp hàng của một đơn (gấp trước, giữa đơn gấp theo lúc bấm, còn lại `created_at` rồi id). File lát
+`docs/product/2-db/35-luoc-do-don-gap.md` + dòng §2 của `CLAUDE.md`.
+Acceptance: test SQL viết trước ở `db/tests/` — dấu thứ hai còn sống trên cùng đơn bị từ chối; dấu cho đơn chưa duyệt bị từ
+chối; bỏ dấu ghi *lúc bỏ*, dòng còn; khoá xếp: đơn gấp tạo sau đứng trước đơn thường tạo trước, hai đơn gấp theo lúc bấm.
+`db-check` và `./scripts/gate.sh` xanh (Gate 1e: tên bảng có ở file lát).
+
+<a id="t-447"></a>
+### T-447 — Cửa Gấp · Bỏ gấp và khoá xếp ở mọi hàng chờ
+
+ADR-158 điểm 2 · 3. `POST /sales-orders/{id}/urgency` (thân `{reason}`) và `POST /sales-orders/{id}/urgency/clear`, lớp
+`quay_hoac_chu_quan`, hai dòng ma trận ở `docs/product/3-be/02-vai-va-quyen.md`; lời từ chối có tên ánh xạ mã (ADR-084).
+`hang_cho.sql`, `bang_van_hanh.sql`, `LuotTruoc`, `LuotTruocDon` đọc khoá chung của T-446; thẻ đơn của quầy trả
+`urgent_since` (`Instant | null`). Hợp đồng bậc phụ, sinh lại `fe/src/lib/api/schema.ts`.
+Acceptance: test BE viết trước — bấm gấp đơn tạo sau ⇒ đứng đầu `active_orders`; khách có đơn trước đó thấy `orders_ahead`
+tăng 1; bấm lại ⇒ 200, không thêm dòng; bỏ ⇒ đơn về chỗ cũ; đơn chưa duyệt hay đã xong ⇒ từ chối; lớp `tram` ⇒ 403.
+`be-check`, Gate 1f · 1g và `./scripts/gate.sh` xanh.
+
+<a id="t-448"></a>
+### T-448 — Tạm gác đơn web có giờ hẹn, quầy đổi giờ hẹn
+
+ADR-158 điểm 4 (lời: 20 phút, vào hàng theo giờ đặt). Duyệt đơn `pickup` · `delivery` có `customer_needed_at` − 20 phút ở tương
+lai ⇒ *Đã xác nhận*, không nổ; `POST /preorder-releases` nổ cả đơn ấy; `GET /preorder-reminders` gồm đơn web tạm gác. Cửa mới
+`POST /sales-orders/{id}/needed-at` (lớp `quay_hoac_chu_quan`, có vết) đổi giờ hẹn của đơn **chưa nổ**. Sửa đổi ADR-091 điểm 5.
+Acceptance: test BE viết trước — đơn pickup hẹn 2 giờ sau ⇒ không việc trạm, không ai đếm nó; tới mốc −20 phút ⇒ `nha_hen` nổ
+đúng một lần, đơn đứng theo `created_at`; giờ hẹn gần ⇒ nổ lúc duyệt như cũ; đổi giờ hẹn đơn đã nổ ⇒ từ chối.
+`be-check` và `./scripts/gate.sh` xanh.
+
+<a id="t-449"></a>
+### T-449 — Nút Gấp, nhãn Gấp, Khách tới — làm gấp, đổi giờ hẹn
+
+ADR-158 điểm 2 · 4 · 5, trên trang Vận hành (`/chu-quan/van-hanh`) và màn quầy. Nút *Gấp* / *Bỏ gấp* trên thẻ đơn đã duyệt; nhãn
+*Gấp* (chữ, không chỉ màu); thẻ đơn đặt trước quá giờ hẹn chưa trao có *Khách tới — làm gấp*; đơn tạm gác có ô đổi giờ hẹn.
+Nạp skill `fe-nhat-quan`; chạm 44 px (ADR-152); chỉ invalidate rồi đọc lại (ADR-102).
+Acceptance: test FE mỗi nút một lời gọi đúng thân, bấm lặp không gửi hai lần, lời từ chối hiện tiếng Việt; `check-fe-rules`,
+`fe-check` xanh; Claude chụp 390 px sáng/tối.
 
 <a id="t-441"></a>
 ### T-441 — Nút ở thanh đầu khung theo vai cao 44 px

@@ -1423,6 +1423,11 @@ giới đã chốt** như bốn ranh giới ở §6.12 — cho máy chia mẻ l�
         ⇒ Câu *máy KHÔNG tự xếp thứ tự bưng thay người* ở trên vẫn đứng: dấu gấp là **người** bấm, máy chỉ bày thứ tự theo
         dấu ấy. *Chưa có lời, đừng tự điền:* *gần giờ hẹn* là bao nhiêu phút; ai ghi giờ hẹn (khách khi đặt hay người đứng
         quầy); *tới lấy muộn* tính từ mốc nào; danh sách *Cần gọi lại* gồm cả đơn khách tự huỷ hay chỉ đơn quán từ chối.
+      - **Lượt ba cùng ngày** (chủ repo chọn trong câu hỏi có sẵn phương án do Claude viết, khi duyệt thiết kế `T-442` —
+        `docs/decisions.md` **ADR-158**): đơn khách bận được giữ tới **20 phút trước giờ hẹn**, như đơn hotline đặt trước
+        (`U-077`); khi tới lúc ấy, đơn vào hàng **theo giờ đặt** — đứng trước những người đặt sau nó; dấu gấp bấm nhầm thì
+        **bỏ được**, máy ghi ai bấm, ai bỏ, lúc nào. *Suy ra của Claude* (ADR-158 điểm 5): *tới lấy muộn* là đã qua giờ hẹn mà
+        chưa trao; máy không biết khách đã tới, nên người đứng quầy bấm *Khách tới — làm gấp*, máy không tự gấp.
 
 25. **Khách tự chọn bàn, và đôi khi nhân viên xếp chỗ — cả hai đều đúng; đông khách thì ngoài đời
     CÓ người đứng chờ và quán xếp hàng chờ** (chủ quán chốt 2026-09-04, trả lời `A8` và `A9`).
@@ -1639,6 +1644,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-436, đóng **U-134**): khách tự xoá tài khoản thì **trang chủ quán hiện thông báo bật lên** | §8.8 (lượt bảy) |
 | 2026-12-10 | Chủ repo trả lời trong hội thoại (DKL-01, trang theo dõi đơn khách): đơn web bị từ chối/huỷ thì **cảm ơn khách, báo POS và chủ quán, một trong hai gọi điện cho khách**; *ai tới trước ăn trước* **áp cả cho đơn web**, kèm hai chức năng mới **đơn gấp** và **khách bận chưa lấy được ngay**; đơn đặt trước ghi **lượt đầu tiên** kèm nhắc giờ, tới lấy muộn thì **chuyển thành gấp** (mở U-135, U-136, U-137) | §6.24 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-444, đóng U-135 · U-136 · U-137): đơn gấp do **quầy hoặc chủ quán** bấm, đứng đầu hàng và **được đếm** vào *lượt trước bạn*; đơn khách bận **tạm gác tới giờ hẹn**; đơn web bị từ chối/huỷ vào danh sách **Cần gọi lại** ở Vận hành, ghi người gọi và giờ gọi | §6.24 |
+| 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-442, duyệt ADR-158): đơn khách bận giữ tới **20 phút trước giờ hẹn**; tới lúc ấy vào hàng **theo giờ đặt**; dấu gấp **bỏ được**, có vết | §6.24 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
