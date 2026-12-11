@@ -339,7 +339,7 @@ it("món không lựa chọn gộp số lượng; xoá dòng gộp bỏ toàn b�
   expect(hop.queryByLabelText("Số lượng dòng 1")).toBeNull();
   dongNgan();
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(card("Thêm Canh").querySelector("output")?.textContent).toBe("0");
+  expect(card("Thêm Canh").querySelector(".menu-so-trong-gio")).toBeNull(); // QR-17: dạng Danh sách không còn ô số; giỏ trống thì không có huy hiệu
   click("Thêm Canh"); click("Thêm Canh");
   const gui = screen.getByRole("button", { name: "Xem lại" }) as HTMLButtonElement;
   await waitFor(() => expect(gui.disabled).toBe(false));

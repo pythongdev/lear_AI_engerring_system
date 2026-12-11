@@ -439,6 +439,21 @@ dòng phụ là lựa chọn mặc định; bỏ thanh *Thêm vào giỏ − 0 +
 combo: nếu `GET /menu` có số thành phần của combo thì hiện, không có thì giữ lý do QR-05.
 **Acceptance** test nút *Thêm* mở ngăn, huy hiệu đổi theo giỏ; ảnh 390 px so với `canh-danh-sach-sang.png`.
 **Nhận việc**
+Claude làm 2026-12-11, chưa có người duyệt độc lập. Chỉ dạng *Danh sách* của trang QR đổi: thanh *Thêm vào giỏ − 0 +* thay
+bằng một hàng — dòng lựa chọn mặc định (nhãn như bộ chọn, *Thịt · Vừa*; món không có nhóm ghi *Không có lựa chọn*) bên trái,
+nút *+ Thêm* 44 px bên phải giữ tên `Thêm X` / `Thêm combo X` và mở ngăn `NganChonMon` như QR-06; bớt món làm trong ngăn
+*Xem lại*. Huy hiệu số rời đầu thẻ lên góc ảnh. **Dòng thành phần combo có hiện**: `combo.items` của `GET /menu` mang `quantity`
+từng món nên dòng *3 bánh cuốn · 1 bánh trứng chín · 1 giò* đọc thẳng từ đó, nút gập *Thành phần* bỏ ở dạng này; món lẻ vẫn
+không có dòng đơn vị (*1 cái*) vì menu không trả — giữ lý do QR-05. Tên thành phần là tên món trong menu (*bánh trứng chín*,
+bản thiết kế viết tắt *trứng chín*) — không tự rút gọn. Thẻ *Canh bánh cuốn* giữ ba hàng chọn bát theo rau. Dạng *Thẻ* và
+*Gọn* không đổi. Hai test cũ sửa giữ ý (`thuc-don-khach.test.tsx` ô số `0` → không có huy hiệu; `danh-muc-khach.test.tsx` D4
+nút *Bớt* → huy hiệu *1 trong giỏ*). **Bằng chứng:** `fe/src/app/ban/qr-the-danh-sach.test.tsx` ba ca (nút *Thêm*, dòng mặc
+định, dòng thành phần, không còn thanh cũ; *+ Thêm* mở ngăn và huy hiệu trên ảnh 1 → 2; dạng *Thẻ* giữ thanh và nút gập);
+104 test `src/app/ban` xanh, tsc sạch. Chụp 390 px sáng/tối bằng `../lean_wt/_claude_logs/QR/chup-ds.js` (dev clone chính ở
+:3005 vì :3000 là worktree khác): 13/13 thẻ dạng Danh sách, *+ Thêm* cao 44 px, 0 thanh cũ, huy hiệu 22 px ở góc ảnh 76 px,
+`scrollWidth` 390, không `pageerror`; ảnh `anh-qr17/qr17-sang.png` · `qr17-toi.png`. Ghi lại, không sửa ở đây: sáu nút − / +
+của thẻ *Canh bánh cuốn* đo 36 px; thanh giỏ ở :3005 báo *Chưa tính được tổng* vì `POST /price-quotes` trả 403 khi Origin
+khác :3000 (môi trường dev, cùng gốc T-331).
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/ban-qr-ui-ux-pro-max.html
 [khung]: ../docs/product/4-fe/01-khung-fe.md

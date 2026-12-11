@@ -117,7 +117,7 @@ it("D4 đổi thẻ không làm mất giỏ", () => {
   fireEvent.click(nut("Bánh cuốn"));
   expect(document.querySelector('[data-component="ThanhGio"] .thanh-gio__tom b')?.textContent).toBe("1 món"); // QR-14: đếm ở thanh giỏ
   fireEvent.click(nut("Ăn kèm"));
-  expect(screen.getByRole("button", { name: "Bớt Chả quế" })).toBeTruthy();
+  expect(screen.getByLabelText("Chả quế: 1 trong giỏ")).toBeTruthy(); // QR-17: dạng Danh sách báo số trong giỏ bằng huy hiệu, không còn nút Bớt
 });
 
 it("D5 chưa có danh mục nào thì giữ bố cục cũ, không có hàng thẻ", () => {

@@ -9,7 +9,7 @@ import { NutTim } from "@/components/khach/nut-tim";
 import { chonNhom, dongGui, soSuat, type DongSoan, useGiaCombo } from "@/components/shared/bo-soan-mon";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import type { components } from "@/lib/api/schema";
-import { ChevronDown, Search, Trash2 } from "lucide-react";
+import { ChevronDown, Plus, Search, Trash2 } from "lucide-react";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
@@ -98,6 +98,18 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
   const [dang, setDang] = useState<DangXem>("danh-sach");
   const lopThe = (n: number) => `menu-card${maBan === undefined ? "" : ` dang-${dang}`}${maBan !== undefined && n > 0 ? " co-trong-gio" : ""}`;
   const huyHieu = (n: number, ten: string) => maBan !== undefined && n > 0 && <span className="menu-so-trong-gio" aria-label={`${ten}: ${n} trong giỏ`}>{n}</span>;
+  // QR-17: dạng Danh sách của màn QR theo bản thiết kế — huy hiệu số nằm trên góc ảnh, dòng phụ là lựa chọn mặc định,
+  // một nút + Thêm 44 px mở ngăn chọn (QR-06) thay thanh "Thêm vào giỏ − 0 +"; bớt món làm ở ngăn Xem lại. Dạng Thẻ, Gọn giữ cũ.
+  const dsQr = maBan !== undefined && dang === "danh-sach";
+  const macDinh = (groups: Nhom[]) => {
+    const ids = chonNhom(groups, []);
+    const ten = nhanNhom(groups).flatMap((g) => g.options.filter((o) => ids.includes(o.menu_option_id)).map((o) => o.option_name));
+    return ten.length ? ten.join(" · ") : "Không có lựa chọn";
+  };
+  const nutThem = (ten: string, them: () => void, groups: Nhom[], combo = false) => <div className="menu-them-hang">
+    <span className="menu-mac-dinh">{macDinh(groups)}</span>
+    <button type="button" className="menu-them" aria-label={`Thêm ${combo ? "combo " : ""}${ten}`} onClick={(e) => { nutMo.current = e.currentTarget; them(); }}><Plus aria-hidden="true" size={18} />Thêm</button>
+  </div>;
   const soTrongGio = (khop: (d: DongSoan) => boolean) => lines.filter(khop).reduce((n, d) => n + so(d), 0);
   // QR-06: màn QR bấm Thêm thì mở ngăn đáy chọn lựa chọn + số lượng + canh kèm; web giữ thêm thẳng như cũ.
   const [ngan, setNgan] = useState<{ mon: Mon; combo?: never } | { combo: Combo; mon?: never } | null>(null);
@@ -256,15 +268,19 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
           <AnhSanPham ten={combo.name} imageUrl={combo.image_url} combo anhMenu="/images/san-pham/combo-menu.png" className="menu-image" />
           <span className="menu-photo-caption">Xem chi tiết ảnh</span>
         </Link>
+        {dsQr && huyHieu(n, combo.name)}
         <div className="menu-card-body">
-          <div className="menu-card-heading"><h3>{combo.name}</h3>{huyHieu(n, combo.name)}<span className="menu-price">{tien(combo.price_vnd)}</span></div>
+          <div className="menu-card-heading"><h3>{combo.name}</h3>{!dsQr && huyHieu(n, combo.name)}<span className="menu-price">{tien(combo.price_vnd)}</span></div>
+          {/* QR-17: GET /menu trả số lượng từng món của combo nên dạng Danh sách hiện thẳng dòng thành phần, không cần nút gập. */}
+          {dsQr && <p className="menu-thanh-phan">{combo.items.map((m) => `${m.quantity} ${tenGon(m.item_name).toLowerCase()}`).join(" · ")}</p>}
           {maBan === undefined && <NutTim ten={combo.name} dong={{ menu_combo_id: combo.menu_combo_id, portions: dongGui({ combo, quantity: 1, is_takeaway: false, portions: soSuat(combo, 1) }).portions }} />}
-          <button type="button" className="menu-chip menu-details" aria-expanded={!!chiTietMo[combo.menu_combo_id]} aria-controls={`${id}-ct-${combo.menu_combo_id}`} onClick={() => setChiTietMo((cu) => ({ ...cu, [combo.menu_combo_id]: !cu[combo.menu_combo_id] }))}>Thành phần <ChevronDown aria-hidden="true" size={12} /></button>
+          {!dsQr && <button type="button" className="menu-chip menu-details" aria-expanded={!!chiTietMo[combo.menu_combo_id]} aria-controls={`${id}-ct-${combo.menu_combo_id}`} onClick={() => setChiTietMo((cu) => ({ ...cu, [combo.menu_combo_id]: !cu[combo.menu_combo_id] }))}>Thành phần <ChevronDown aria-hidden="true" size={12} /></button>}
           {maBan === undefined && nhomCombo(combo).length > 0 && boChon(`combo-${combo.menu_combo_id}`, nhomCombo(combo), combo)}
-          <div id={`${id}-ct-${combo.menu_combo_id}`} className="menu-panel" data-open={!!chiTietMo[combo.menu_combo_id]} aria-hidden={!chiTietMo[combo.menu_combo_id]} inert={!chiTietMo[combo.menu_combo_id]}><div>
+          {!dsQr && <div id={`${id}-ct-${combo.menu_combo_id}`} className="menu-panel" data-open={!!chiTietMo[combo.menu_combo_id]} aria-hidden={!chiTietMo[combo.menu_combo_id]} inert={!chiTietMo[combo.menu_combo_id]}><div>
             <ul className="menu-ingredients">{combo.items.map((m) => <li key={m.menu_item_id}><span>×{m.quantity} {tenGon(m.item_name)}</span></li>)}</ul>
-          </div></div>
-          {stepper(combo.name, (d) => d.combo?.menu_combo_id === combo.menu_combo_id, () => maBan === undefined ? themCombo(combo) : moNgan({ combo }), true)}
+          </div></div>}
+          {dsQr ? nutThem(combo.name, () => moNgan({ combo }), nhomCombo(combo), true)
+            : stepper(combo.name, (d) => d.combo?.menu_combo_id === combo.menu_combo_id, () => maBan === undefined ? themCombo(combo) : moNgan({ combo }), true)}
         </div>
       </article>; })}
     </section>}
@@ -275,13 +291,14 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
           <AnhSanPham ten={mon.item_name} imageUrl={mon.image_url} className="menu-image" />
           <span className="menu-photo-caption">Xem chi tiết ảnh</span>
         </Link>
+        {dsQr && huyHieu(n, mon.item_name)}
         <div className="menu-card-body">
-          <div className="menu-card-heading"><h3>{mon.item_name}</h3>{huyHieu(n, mon.item_name)}<div className="menu-price">{giaMon(mon)}</div></div>
+          <div className="menu-card-heading"><h3>{mon.item_name}</h3>{!dsQr && huyHieu(n, mon.item_name)}<div className="menu-price">{giaMon(mon)}</div></div>
           {maBan === undefined && <NutTim ten={mon.item_name} dong={{ menu_item_id: mon.menu_item_id, option_ids: chonNhom(mon.option_groups, []) }} />}
           {mon.item_name === "Canh bánh cuốn" && mon.option_groups.some((g) => g.option_group_name === "Rau")
             ? chonSoBatCanh(mon)
             : <>{maBan === undefined && mon.option_groups.length > 0 && boChon(`mon-${mon.menu_item_id}`, mon.option_groups)}
-              {stepper(mon.item_name, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => maBan !== undefined && mon.item_name !== "Canh bánh cuốn" ? moNgan({ mon })
+              {dsQr ? nutThem(mon.item_name, () => mon.item_name !== "Canh bánh cuốn" ? moNgan({ mon }) : onChange([...lines, { mon, quantity: 1, is_takeaway: false, option_ids: daChon(`mon-${mon.menu_item_id}`, mon.option_groups) }]), mon.option_groups) : stepper(mon.item_name, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => maBan !== undefined && mon.item_name !== "Canh bánh cuốn" ? moNgan({ mon })
                 : onChange([...lines, { mon, quantity: 1, is_takeaway: false, option_ids: daChon(`mon-${mon.menu_item_id}`, mon.option_groups) }]))}</>}
         </div>
       </article>; })}

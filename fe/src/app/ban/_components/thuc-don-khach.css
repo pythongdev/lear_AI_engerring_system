@@ -310,3 +310,11 @@
 .khach-menu .qr-loc-hang .qr-dang button { padding: 0; }
 .khach-menu .qr-loc-hang .qr-dang { background: var(--bg); }
 .khach-menu .qr-loc-hang .qr-dang button[aria-pressed=true] { border-color: transparent; background: var(--badge); color: var(--accent); box-shadow: none; }
+/* QR-17: dạng Danh sách của trang QR theo bản thiết kế — huy hiệu số trên góc ảnh, dòng thành phần combo, dòng lựa chọn mặc định
+   cùng hàng nút + Thêm 44 px. Thẻ cần position để huy hiệu bám góc ảnh. */
+.khach-menu .menu-card.dang-danh-sach { position: relative; }
+.khach-menu .menu-card.dang-danh-sach > .menu-so-trong-gio { position: absolute; top: 6px; left: 6px; z-index: 1; box-shadow: 0 0 0 2px var(--card); }
+.khach-menu .menu-thanh-phan { grid-column: 1 / -1; margin: -2px 0 4px; color: var(--muted); font-size: 13px; }
+.khach-menu .menu-them-hang { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.khach-menu .menu-mac-dinh { min-width: 0; overflow: hidden; color: var(--muted); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.khach-menu .menu-them { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 700; }

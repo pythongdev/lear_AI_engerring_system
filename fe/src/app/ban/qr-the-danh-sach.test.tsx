@@ -1,0 +1,76 @@
+// QR-17 (work/backlog-qr.md#qr-17): thẻ món dạng Danh sách của trang QR theo bản thiết kế — nút + Thêm 44 px mở ngăn chọn
+// (QR-06), huy hiệu số nằm trên góc ảnh và đổi theo giỏ, dòng phụ là lựa chọn mặc định, dòng thành phần combo đọc từ
+// `combo.items` của GET /menu; không còn thanh "Thêm vào giỏ − 0 +". Dạng Thẻ giữ thanh ấy.
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+
+import type { components } from "@/lib/api/schema";
+import { ApiProvider } from "@/lib/api/provider";
+import { useNhapKhach } from "@/lib/nhap-khach";
+
+import { PhieuKhach } from "./_components/phieu-khach";
+import { clientBackend, serverBackend } from "./mau-khach";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/ban/x",
+  useSearchParams: () => new URLSearchParams(),
+}));
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); useNhapKhach.getState().xoaHet(); });
+
+async function mo() {
+  serverBackend();
+  const menu: components["schemas"]["Menu"] = await (await fetch("http://localhost/menu")).json();
+  menu.combos = [{
+    image_url: null, menu_combo_id: 99, name: "Đầy đặn", price_vnd: 72000,
+    items: [{ ...menu.items[0], quantity: 2, surcharges: [] }, { ...menu.items[1], quantity: 1, surcharges: [] }],
+  }];
+  const b = clientBackend();
+  const fetchMenu: typeof fetch = async (input) => {
+    const url = input instanceof Request ? input.url : String(input);
+    if (new URL(url).pathname.replace(/^\/api/, "") === "/menu") return Response.json(menu);
+    return b.fetch(input instanceof Request ? input : new Request(input));
+  };
+  render(<ApiProvider fetch={fetchMenu}><PhieuKhach ma="test-menu" nhan="3" initialMenu={menu} /></ApiProvider>);
+}
+const the = (ten: string) => Array.from(document.querySelectorAll<HTMLElement>("[data-component=ProductCard], [data-component=ComboCard]"))
+  .find((t) => t.querySelector("h3")?.textContent === ten)!;
+
+it("QR-17: dạng Danh sách có nút + Thêm, dòng lựa chọn mặc định, thành phần combo; không còn thanh − 0 +", async () => {
+  await mo();
+  const banh = the("Bánh cuốn");
+  expect(within(banh).getByRole("button", { name: "Thêm Bánh cuốn" }).textContent).toBe("Thêm");
+  expect(banh.querySelector(".menu-mac-dinh")?.textContent).toBe("Thịt · Vừa");
+  expect(the("Canh").querySelector(".menu-mac-dinh")?.textContent).toBe("Không có lựa chọn");
+  expect(within(banh).queryByRole("button", { name: "Bớt Bánh cuốn" })).toBeNull();
+  expect(banh.querySelector(".menu-quantity")).toBeNull();
+  const combo = the("Đầy đặn");
+  expect(combo.querySelector(".menu-thanh-phan")?.textContent).toBe("2 bánh cuốn · 1 canh");
+  expect(within(combo).queryByRole("button", { name: /Thành phần/ })).toBeNull();
+  expect(within(combo).getByRole("button", { name: "Thêm combo Đầy đặn" })).toBeTruthy();
+});
+
+it("QR-17: + Thêm mở ngăn chọn; huy hiệu trên ảnh đổi theo giỏ", async () => {
+  await mo();
+  const banh = () => the("Bánh cuốn");
+  expect(banh().querySelector(":scope > .menu-so-trong-gio")).toBeNull();
+  fireEvent.click(within(banh()).getByRole("button", { name: "Thêm Bánh cuốn" }));
+  const ngan = screen.getByRole("dialog");
+  expect(ngan.getAttribute("data-component")).toBe("NganChonMon");
+  fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
+  expect(banh().querySelector(":scope > .menu-so-trong-gio")?.getAttribute("aria-label")).toBe("Bánh cuốn: 1 trong giỏ");
+  expect(banh().querySelector(".menu-card-heading .menu-so-trong-gio")).toBeNull();
+  fireEvent.click(within(banh()).getByRole("button", { name: "Thêm Bánh cuốn" }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Thêm vào giỏ" }));
+  expect(screen.getByLabelText("Bánh cuốn: 2 trong giỏ").textContent).toBe("2");
+});
+
+it("QR-17: dạng Thẻ giữ thanh Thêm vào giỏ − / + và nút gập Thành phần", async () => {
+  await mo();
+  fireEvent.click(within(screen.getByRole("group", { name: "Dạng xem menu" })).getByRole("button", { name: "Thẻ" }));
+  const banh = the("Bánh cuốn");
+  expect(within(banh).getByRole("button", { name: "Bớt Bánh cuốn" })).toBeTruthy();
+  expect(banh.querySelector(".menu-quantity-text")?.textContent).toBe("Thêm vào giỏ");
+  expect(banh.querySelector(".menu-mac-dinh")).toBeNull();
+  expect(within(the("Đầy đặn")).getByRole("button", { name: /Thành phần/ })).toBeTruthy();
+});
