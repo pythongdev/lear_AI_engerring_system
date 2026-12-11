@@ -103,7 +103,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TKK-03 **Trang tài khoản khách và form đặt món chưa dùng sổ địa chỉ, chưa đổi được số · Gmail, chưa xoá được tài khoản** — L2, Codex làm, Claude duyệt và đo, sau TKK-02, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-03)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 
-- [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
 - [ ] T-449 **Vận hành và quầy chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-461 **Lược đồ chưa có danh sách *Cần gọi lại* cho đơn web quán bỏ** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-11 ở T-445 (ADR-159) · [chi tiết](#t-461)
 - [ ] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462)
@@ -147,6 +146,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
 - [ ] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447)
 - [ ] T-446 **Lược đồ chưa có dấu gấp của đơn và khoá xếp hàng chung** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-10 ở T-442 (ADR-158) · [chi tiết](#t-446)
 - [x] T-452 **Gọi món của khách `/ban`, `/thuc-don` còn mã màu viết thẳng (~38 chỗ), chưa dùng token chung** — L1, lát 2 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
@@ -1065,10 +1065,18 @@ Hai file biên dịch sạch qua `go vet -overlay`. DKL-02 đã commit (`37070a9
 
 ADR-158 điểm 4 (lời: 20 phút, vào hàng theo giờ đặt). Duyệt đơn `pickup` · `delivery` có `customer_needed_at` − 20 phút ở tương
 lai ⇒ *Đã xác nhận*, không nổ; `POST /preorder-releases` nổ cả đơn ấy; `GET /preorder-reminders` gồm đơn web tạm gác. Cửa mới
-`POST /sales-orders/{id}/needed-at` (lớp `quay_hoac_chu_quan`, có vết) đổi giờ hẹn của đơn **chưa nổ**. Sửa đổi ADR-091 điểm 5.
+`POST /orders/{sales_order_id}/needed-at` (lớp `quay_hoac_chu_quan`, có vết) đổi giờ hẹn của đơn **chưa nổ**. Sửa đổi ADR-091 điểm 5.
 Acceptance: test BE viết trước — đơn pickup hẹn 2 giờ sau ⇒ không việc trạm, không ai đếm nó; tới mốc −20 phút ⇒ `nha_hen` nổ
 đúng một lần, đơn đứng theo `created_at`; giờ hẹn gần ⇒ nổ lúc duyệt như cũ; đổi giờ hẹn đơn đã nổ ⇒ từ chối.
 `be-check` và `./scripts/gate.sh` xanh.
+
+**Bàn giao (phần Claude, 2026-12-11).** Đường cửa sửa theo *Sửa đổi 2026-12-11* của ADR-158: `/orders/{sales_order_id}/needed-at`;
+danh sách nhắc gồm mọi đơn web có giờ hẹn đã duyệt chưa xong. Test viết trước, để ngoài repo:
+`../lean_wt/_claude_logs/T-448/tests/be/internal/don/t448_tam_gac_don_web_test.go` (tạm gác rồi nổ ở −20 phút, hẹn gần hay
+không hẹn nổ ngay, đổi giờ hẹn, quyền), biên dịch sạch qua `go vet -overlay`. Lưu ý cho người làm: `canLuc` của gói `don`
+xa hơn đồng hồ mặc định, nên test cũ có đơn `pickup` duyệt sẽ bị tạm gác — phiếu chỉ cho đổi phần dựng (đồng hồ, giờ hẹn),
+không đổi câu kiểm, và đổi tên `TestI004_DonTuLayCuaKhachVanNoLucDuyet`. Phiếu: `../lean_wt/_claude_logs/T-448/phieu.md` —
+giao sau T-446.
 
 <a id="t-449"></a>
 ### T-449 — Nút Gấp, nhãn Gấp, Khách tới — làm gấp, đổi giờ hẹn
