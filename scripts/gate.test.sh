@@ -4,11 +4,13 @@
 # Chạy tay:  ./scripts/gate.test.sh
 # verify.sh tự chạy mọi scripts/*.test.sh.
 #
-# Mỗi ca dựng một repo git tạm, chép gate.sh THẬT vào, và thay chín script con
+# Mỗi ca dựng một repo git tạm, chép gate.sh THẬT vào, và thay các script con
 # bằng bản giả in đúng chữ và thoát đúng mã mà ca cần. Nhờ vậy test không bao
 # giờ gọi lại gate.sh hay verify.sh thật (không đệ quy), và chứng minh điều T-084
 # hứa: nhãn chỉ ĐỌC output của cổng con — exit code và điều kiện đạt/đỏ giữ
 # nguyên.
+# Riêng F-080 dùng reconcile.sh thật với dữ liệu mẫu: thêm bất biến không có
+# câu/dòng §2.1 trong lượt chỉ đổi .md phải đỏ ở Gate 1i, không cần Docker.
 
 set -uo pipefail
 
@@ -34,6 +36,7 @@ newrepo() { # newrepo <tên> → repo tạm, mọi cổng giả đều xanh và 
   stub "$d" check-write-paths.sh 0 "check-write-paths: PASS — 0 ô ghi, 0 cửa, 0 file đã soát"
   stub "$d" check-api-contract.sh 0 "check-api-contract: PASS — hợp đồng 0.1.0; 0 đường gọi ở hợp đồng, 0 ở code"
   stub "$d" check-gin-imports.sh 0 "check-gin-imports: PASS"
+  stub "$d" reconcile.sh 0 "reconcile: PASS"
   stub "$d" verify.sh 0 "=== Lean AI Engineering Verification ===
 [db] skipped — nothing under db/ changed
 [time] be-static 2s
@@ -44,6 +47,16 @@ x.test: OK
 [time] test:x.test.sh 3s
 Verification passed."
   stub "$d" check-commit-block.sh 0 ""
+  if [ "${2:-}" = codes ]; then
+    cp "$(dirname "$GATE")/reconcile.sh" "$d/scripts/reconcile.sh"
+    mkdir -p "$d/quality" "$d/db/reconcile" "$d/master_plan" "$d/docs/product/2-db"
+    printf '### I-001\n' > "$d/quality/invariants.md"
+    printf '%s\n' '-- @@ I-001/1 — mẫu' 'SELECT 1;' > "$d/db/reconcile/i001.sql"
+    : > "$d/db/reconcile/qd.sql"
+    printf '%s\n' '| Múi giờ | `Asia/Ho_Chi_Minh` |' '| Giờ bán | 06:00–18:00 |' > "$d/master_plan/shop-facts.md"
+    printf '%s\n' '### QD-01' '```sql' 'SELECT 1;' '```' > "$d/docs/product/2-db/01-quy-uoc-du-lieu.md"
+    printf '### 2.1 Mệnh đề chưa có câu\n' > "$d/docs/product/2-db/09-doi-chieu-bat-bien.md"
+  fi
   git -C "$d" add -A >/dev/null 2>&1 && git -C "$d" commit -qm init >/dev/null 2>&1
   printf '%s' "$d"
 }
@@ -100,11 +113,25 @@ has   "1 doc-status đạt là PASS"        "PASS  Gate 1c  check-doc-status —
 has   "1 Gate 1d không file là SKIP"    "SKIP  Gate 1d  check-phase-boundary"
 has   "1 verify bỏ qua là SKIP"         "SKIP  Gate 1   verify — chỉ tài liệu đổi"
 has   "1 dòng tổng là PASS"             "PASS  gate     không cổng nào đỏ"
-matches "1 thời gian đủ tám cổng"       '^    thời gian [0-9]+s — Gate 3 [0-9]+s · Gate 1b [0-9]+s · Gate 1c [0-9]+s · Gate 1d [0-9]+s · Gate 1e [0-9]+s · Gate 1f [0-9]+s · Gate 1g [0-9]+s · Gate 1h [0-9]+s$'
+has   "1 so mã chạy cả lượt tài liệu"   "PASS  Gate 1i  reconcile"
+matches "1 thời gian đủ chín cổng"      '^    thời gian [0-9]+s — Gate 3 [0-9]+s · Gate 1b [0-9]+s · Gate 1c [0-9]+s · Gate 1d [0-9]+s · Gate 1e [0-9]+s · Gate 1f [0-9]+s · Gate 1g [0-9]+s · Gate 1h [0-9]+s · Gate 1i [0-9]+s$'
 hasnt "1 không có thời gian Gate 1"      "    Gate 1:"
 hasnt "1 không còn chữ skipping"        "skipping"
 hasnt "1 không còn chữ xanh —"          "xanh —"
 hasnt "1 không còn chữ OK —"            ": OK —"
+
+# 1i — reconcile thật: chỉ thêm mã vào tài liệu vẫn bị cổng tĩnh bắt.
+r="$(newrepo codes codes)"
+run "$r"
+rc "1i cây mẫu đủ mã" 0
+labels "1i cây mẫu đủ mã"
+has "1i PASS giữ đúng một nhãn" "PASS  Gate 1i  mã I-0xx — comm -3 rỗng"
+printf '### I-047\n' >> "$r/quality/invariants.md"
+run "$r"
+rc "1i thêm invariant chỉ trong .md" 2
+labels "1i thiếu mã"
+has "1i đỏ ở cổng mới" "FAIL  Gate 1i  mã I-0xx — I-047 chưa có câu"
+has "1i vẫn bỏ qua verify" "SKIP  Gate 1   verify — chỉ tài liệu đổi"
 
 # 2 — code đổi, verify đạt nhưng db-check bỏ qua: hai cổng, hai nhãn khác nhau.
 r="$(newrepo code)"

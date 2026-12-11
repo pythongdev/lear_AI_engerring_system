@@ -5,6 +5,8 @@
 # verify.sh tự chạy mọi scripts/*.test.sh, nên gate cũng chạy nó khi scripts/ đổi.
 #
 # Mỗi ca dựng một repo git tạm để không đụng cây thật.
+# F-084 kiểm hai dòng chặn trước cacheinfo/apply --cached, cả thứ tự và ranh giới
+# khối; khối thường và khối đã commit vẫn giữ hành vi cũ.
 
 set -uo pipefail
 
@@ -405,6 +407,53 @@ echo two > "$r/a.txt"; echo one > "$r/docs/staged.md"; git -C "$r" add docs/stag
 check "T-332 index thật vẫn chấm" 2 "$(run_capture "$r" "$t" "$r/err")"
 contains "T-332 index nêu docs/staged.md" "docs/staged.md" "$(cat "$r/err")"
 omits "T-332 index không nêu a/x.txt" "a/x.txt" "$(cat "$r/err")"
+
+# F-084: thiếu từng dòng phải nhắc đúng tên; đủ cả hai và khối thường thì im.
+guard='test "$(git rev-parse HEAD)" = abcdef0123456789 || exit 1'
+for mutation in 'git update-index --cacheinfo 100644,abcdef0,a.txt' 'git apply --cached /tmp/task.patch'; do
+  for variant in missing_set missing_head complete late_set late_head; do
+    r="$(newrepo "f084_${variant}_${mutation// /_}")"; t="$r/tr.jsonl"
+    setscope "$r" a.txt
+    case "$variant" in
+      missing_set) commands="$guard"$'\n'"$mutation"; missing='thiếu set -e' ;;
+      missing_head) commands=$'set -e\n'"$mutation"; missing='thiếu dòng chặn HEAD' ;;
+      complete) commands=$'set -e\n'"$guard"$'\n'"$mutation" ;;
+      late_set) commands="$guard"$'\n'"$mutation"$'\nset -e'; missing='thiếu set -e' ;;
+      late_head) commands=$'set -e\n'"$mutation"$'\n'"$guard"; missing='thiếu dòng chặn HEAD' ;;
+    esac
+    transcript_blocks "$t" "$commands"$'\ngit commit -m "T-999: tách blob"'
+    echo two > "$r/a.txt"
+    if [ "$variant" = complete ]; then
+      check "F-084 $mutation đủ cả hai" 0 "$(run_capture "$r" "$t" "$r/err")"
+      omits "F-084 đủ dòng chặn không nhắc" F-084 "$(cat "$r/err")"
+    else
+      check "F-084 $mutation $variant" 2 "$(run_capture "$r" "$t" "$r/err")"
+      contains "F-084 nêu dòng thiếu" "$missing" "$(cat "$r/err")"
+      contains "F-084 chỉ owner" 'CLAUDE.md §6.1, F-084' "$(cat "$r/err")"
+    fi
+  done
+done
+r="$(newrepo f084_plain)"; t="$r/tr.jsonl"; setscope "$r" a.txt
+transcript_blocks "$t" $'git reset -q\ngit add a.txt\ngit commit -m "T-999: khối thường"'
+echo two > "$r/a.txt"
+check "F-084 khối thường không cần chặn mới" 0 "$(run_capture "$r" "$t" "$r/err")"
+omits "F-084 khối thường không nhắc" F-084 "$(cat "$r/err")"
+
+r="$(newrepo f084_previous)"; t="$r/tr.jsonl"; setscope "$r" a.txt
+transcript_blocks "$t" $'set -e\n'"$guard"$'\ngit add a.txt\ngit commit -m "T-999: khối trước"\ngit update-index --cacheinfo 100644,abcdef0,a.txt\ngit commit -m "T-999: khối sau"'
+echo two > "$r/a.txt"
+check "F-084 không mượn chặn từ commit trước" 2 "$(run_capture "$r" "$t" "$r/err")"
+contains "F-084 khối sau thiếu set -e" 'thiếu set -e' "$(cat "$r/err")"
+contains "F-084 khối sau thiếu chặn HEAD" 'thiếu dòng chặn HEAD' "$(cat "$r/err")"
+
+for sha in abcdef 012345678901234567890123456789012345678901g abcdef0 abcdef0123456789012345678901234567890123; do
+  r="$(newrepo "f084_sha_$sha")"; t="$r/tr.jsonl"; setscope "$r" a.txt
+  transcript_blocks "$t" $'set -e\ntest "$(git rev-parse HEAD)" = '"$sha"$' || exit 1\ngit update-index --add --cacheinfo 100644,abcdef0,a.txt\ngit commit -m "T-999: kiểm SHA"'
+  echo two > "$r/a.txt"
+  expected=0
+  [[ "$sha" =~ ^[0-9a-fA-F]{7,40}$ ]] || expected=2
+  check "F-084 SHA $sha" "$expected" "$(run_capture "$r" "$t" "$r/err")"
+done
 
 if [ "$fails" -ne 0 ]; then
   echo "check-commit-block: $fails ca FAIL"; exit 1

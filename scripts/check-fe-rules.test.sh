@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Hồi quy của scripts/check-fe-rules.sh (P4-03). Claude viết trước khi có script; mỗi luật
 # một ca đỏ và một ca xanh gần giống. Fixture chỉ đọc file; không cần Node.
+# F-075: có CSS module thì đỏ, CSS thường và module trong thư mục bỏ qua thì xanh.
 set -euo pipefail
 SCRIPT="$(cd "$(dirname "$0")" && pwd)/check-fe-rules.sh"
 TEMP_TREE="$(mktemp -d)"
@@ -27,6 +28,20 @@ TS
 check node_modules_skipped node_modules/x/index.js 0 'check-fe-rules: PASS' <<'TS'
 const total = price * qty;
 TS
+
+# --- CSS module (F-075) -----------------------------------------------------------------
+check css_module src/page.module.css 1 'src/page.module.css: F-075 — dùng file CSS thường có lớp gốc' <<'CSS'
+.page { color: red; }
+CSS
+check css_plain src/page.css 0 'check-fe-rules: PASS' <<'CSS'
+.page .title { color: red; }
+CSS
+check css_module_dependency node_modules/pkg/page.module.css 0 'check-fe-rules: PASS' <<'CSS'
+.page { color: red; }
+CSS
+check css_module_build .next/page.module.css 0 'check-fe-rules: PASS' <<'CSS'
+.page { color: red; }
+CSS
 
 # --- cong-tien ---------------------------------------------------------------------------
 check money_mul src/cart.ts 1 'src/cart.ts:2: cong-tien' <<'TS'

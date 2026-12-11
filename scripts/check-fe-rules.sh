@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # VÌ SAO CÓ: cong-tien giữ số tiền ở backend (ADR-102 điểm 3);
 #   bo-ui-ngoai theo ADR-100; cache-next theo ADR-102 điểm 3;
-#   ghi-tay-cache theo ADR-102 điểm 2 · 3. Phép chặn tĩnh của Gate 1.
+#   ghi-tay-cache theo ADR-102 điểm 2 · 3; CSS module hỏng với cấu hình Turbopack
+#   hiện hành (F-075). Phép chặn tĩnh của Gate 1.
 # ĐỌC GÌ: FE_RULES_DIR (mặc định fe, tương đối gốc repo), mọi TS/JS và
-#   package.json; bỏ node_modules/, .next/, src/lib/api/schema.ts sinh tự động.
+#   package.json và tên *.module.css; bỏ node_modules/, .next/,
+#   src/lib/api/schema.ts sinh tự động.
 #   Che chú thích, giữ dòng; cong-tien bỏ literal và thẻ đóng JSX.
 # ĐỎ KHI NÀO: mẫu số học với tên tiền, UI ngoài shadcn, cache Next,
-#   hoặc gọi setQueryData/setQueriesData. Mỗi lỗi ghi đường tương đối và dòng.
+#   gọi setQueryData/setQueriesData, hoặc có file *.module.css (dùng CSS thường
+#   có lớp gốc). Mỗi lỗi ghi đường tương đối; lỗi nội dung ghi thêm dòng.
 # KHÔNG BẮT: đây là mẫu chữ, không phân tích kiểu hay AST. Tên tiền không rõ,
 #   Math.*, hàm cộng tự viết, alias, import tính động, biểu thức trong template
 #   literal và cú pháp JS phức tạp có thể lọt; regex literal có thể báo nhầm.
@@ -27,13 +30,19 @@ my $root = shift; $root =~ s{/+$}{};
 my (@files, $failed);
 find({ no_chdir => 1, wanted => sub {
     if (-d $_ && m{(?:^|/)(?:node_modules|\.next)$}) { $File::Find::prune = 1; return; }
-    return unless -f $_ && /(?:\.(?:ts|tsx|js|jsx|mjs|cjs)|(?:^|\/)package\.json)$/;
+    return unless -f $_ && /(?:\.(?:ts|tsx|js|jsx|mjs|cjs|module\.css)|(?:^|\/)package\.json)$/;
     return if substr($_, length($root) + 1) eq 'src/lib/api/schema.ts';
     push @files, $File::Find::name;
 }}, $root) if -d $root;
 my $ui = qr{^(?:\@(?:mui|material-ui|ant-design|chakra-ui|mantine|headlessui|nextui-org|heroui|blueprintjs|fluentui)/|(?:antd|react-bootstrap|bootstrap|semantic-ui-react|primereact|flowbite-react|\@radix-ui/themes|daisyui|rsuite|grommet|evergreen-ui)(?:/|$))};
 my $literal = qr/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/s;
 for my $f (sort @files) {
+    if ($f =~ /\.module\.css$/) {
+        my $rel = substr($f, length($root) + 1);
+        print "$rel: F-075 — dùng file CSS thường có lớp gốc\n";
+        $failed = 1;
+        next;
+    }
     open my $h, '<:encoding(UTF-8)', $f or die "$f: $!\n";
     my $s = do { local $/; <$h> } // '';
     $s =~ s{$literal|//[^\n]*|/\*.*?\*/}{

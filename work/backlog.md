@@ -125,6 +125,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-380 **Năm finding của các script gate còn mở: CSS module không bị chặn, bộ đối chiếu không có trạng thái cho bất biến thuần hành vi, mã `I-0xx` thiếu dòng §2.1 chỉ lộ ở `db-check`, dấu xanh migration bị NOTICE cắt ngang, khối commit có blob tách sẵn không chặn `HEAD` đã đổi** — L1 (chỉ script gate, test của chúng và luật §6.1; không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-11-25 (*"yêu cầu codex sửa các finding còn mở và bạn kiểm tra"*); Codex làm trong `../lean_wt/T-380`, Claude duyệt · [chi tiết](#t-380); **xong 2026-11-25**: gate cây chính xanh (Gate 1i mới, `db-check`, `be-check` 33/33)
 - [x] T-442 **Đơn gấp và đơn khách bận chưa lấy được ngay chưa có trong máy** — L3 (thứ tự đơn, hợp đồng công khai, số *lượt trước bạn*), mở 2026-12-10 ở DKL-01 theo lời `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*; U-135 · U-136 có lời 2026-12-10 (T-444); Claude thiết kế + ADR trước code · [chi tiết](#t-442); **xong 2026-12-10**: ADR-158 đã chốt, mở T-446…T-449
 - [x] QR-17 **Thẻ món dạng *Danh sách* của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-17)
 - [x] QR-16 **Ô tìm và hàng danh mục của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-16)
@@ -801,6 +802,45 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-380"></a>
+### T-380 — Chữa năm finding còn mở của các script gate
+
+Chủ repo yêu cầu 2026-11-25: *"yêu cầu codex sửa các finding còn mở và bạn kiểm tra"*. Năm finding cùng nằm ở script gate nên gom
+một task; F-078 ở `be/` tách sang T-381. Lời yêu cầu này Claude đọc là chủ repo **duyệt** cách sửa F-084 đang chờ (đưa chặn `HEAD`
+vào §6.1 và Gate 7) — suy luận của Claude, ghi ở đây để chủ repo sửa nếu sai. Với F-075, Claude chọn chặn bằng luật tĩnh thay vì
+sửa cấu hình Turbopack, vì luật đo được bằng test còn cấu hình chỉ kiểm được bằng mắt trên trình duyệt.
+
+Acceptance viết trước khi làm:
+- A1 (F-075) — `scripts/check-fe-rules.sh` đỏ khi có file `*.module.css` dưới `fe/`, lời đỏ nêu tên file và F-075; ca thử trong
+  `scripts/check-fe-rules.test.sh` (một ca đỏ, cây hiện tại xanh).
+- A2 (F-077) — khuôn §2.1 của `docs/product/2-db/09-doi-chieu-bat-bien.md` có thêm trạng thái cho bất biến thuần hành vi (lý do D),
+  dòng mang nó phải chỉ tên một test `TestI0xx_` có thật trong `be/`; `scripts/reconcile.sh --codes` in `NOTE` (không đỏ) cho dòng
+  ấy, và đỏ khi tên test không có trong `be/`. Hai dòng `I-041`, `I-042` chuyển sang trạng thái mới. Ca thử trong
+  `scripts/reconcile.test.sh`.
+- A3 (F-080) — `./scripts/reconcile.sh --codes` chạy ở **mọi** lượt gate (cùng nhóm cổng tĩnh 1b…1h), kể cả lượt chỉ đổi tài liệu;
+  thêm một mã `I-0xx` vào `quality/invariants.md` mà không có câu hay dòng §2.1 thì gate đỏ ngay lượt ấy. Ca thử trong
+  `scripts/gate.test.sh`.
+- A4 (F-082) — bảy phép chấm dấu xanh trong `scripts/db-check.sh` không còn trượt khi dấu bị chen vào giữa một dòng NOTICE; ca thử
+  trong `scripts/db-check.test.sh` dựng output có dấu dính sau `psql:<stdin>:` mà vẫn được chấm xanh, và output không có dấu vẫn đỏ.
+- A5 (F-084) — Gate 7b đỏ khi khối commit của lượt có `git update-index --cacheinfo` hoặc `git apply --cached` mà thiếu `set -e`
+  hoặc thiếu dòng chặn `test "$(git rev-parse HEAD)" = <mã>`; khối chỉ `git reset -q` · `git add` · `git commit` không bị đòi.
+  Ca thử trong `scripts/check-commit-block.test.sh`. Claude sửa §6.1 của `CLAUDE.md` cho khớp, và §5 cho cổng của A3.
+- A6 — `./scripts/gate.sh` xanh; mọi `scripts/*.test.sh` xanh; Claude tự chạy `db-check` thật một lượt cho A4.
+
+Phạm vi (`work/scope/T-380.txt`): `scripts/check-fe-rules.sh` · `scripts/check-fe-rules.test.sh` · `scripts/reconcile.sh` ·
+`scripts/reconcile.test.sh` · `scripts/gate.sh` · `scripts/gate.test.sh` · `scripts/db-check.sh` · `scripts/db-check.test.sh` ·
+`scripts/check-commit-block.sh` · `scripts/check-commit-block.test.sh` · `docs/product/2-db/09-doi-chieu-bat-bien.md` · `CLAUDE.md`
+(Claude) · `work/findings.md` (Claude) · `work/backlog.md`. Thi công: Codex, worktree `../lean_wt/T-380`, nhánh `codex/T-380`, nền
+`ea23436`. Duyệt: Claude.
+
+Bàn giao 2026-11-25 (Claude). Codex làm cả mười một file trong scope rồi hết hạn mức trước khi viết báo cáo, nên không có lời tự
+khai; Claude đọc diff thật từng file và mang về cây chính bằng `git apply`. Claude tự sửa thêm: chuyển ba dòng `I-043` · `I-044` ·
+`I-045` của §2.1 sang `hành vi — tầng 3` (cùng lý do D, phiếu chỉ nêu hai dòng — sót của phiếu), và §5 · §6.1 của `CLAUDE.md`.
+Bằng chứng: hai mươi file `scripts/*.test.sh` xanh trong worktree; `fe-check.test.sh` đỏ ở worktree vì CLI giả gọi `rg` không có trên
+`PATH` khi `fe/node_modules` chưa cài — có sẵn từ trước, không do T-380, ở cây chính xanh. `./scripts/reconcile.sh --codes` ở cây
+chính: 38 mã có câu + 1 chưa có lát + 5 hành vi = 44, 0,17 giây. Cài lỗi: thêm `I-099` vào bản sao `quality/invariants.md` ⇒ FAIL
+nêu `I-099`; đổi `TestI045_*` thành `TestI045_KhongCo` ⇒ FAIL nêu `I-045`.
 
 <a id="t-440"></a>
 ### T-440 — Mở lane DKL: chuyển bản thiết kế trang theo dõi đơn khách thành code

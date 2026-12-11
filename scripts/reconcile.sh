@@ -16,12 +16,16 @@
 #
 # Trước mọi câu: so mã I-0xx ở quality/invariants.md với mã có câu trong db/reconcile/.
 # Chỉ mã chưa có câu có dòng hợp lệ ở 09-doi-chieu-bat-bien.md §2.1 được NOTE:
-# đúng một mã, trạng thái "chưa có lát", đủ lý do và người nợ. Dòng đã có câu hoặc
+# đúng một mã, trạng thái "chưa có lát" hoặc "hành vi — tầng 3", đủ lý do và người nợ.
+# Dòng hành vi phải nêu trong lý do ít nhất một TestI0xx_… cùng mã (cho phép đuôi *),
+# có hàm func TestI0xx_… khớp trong be/**/*_test.go; NOTE nêu tên test, PASS đếm riêng.
+# Đây chỉ kiểm tên hàm (bỏ chú thích/chuỗi Go), không chạy test backend. Dòng đã có câu hoặc
 # không có trong invariant ⇒ FAIL, phải gỡ; mã thiếu câu ngoài danh sách vẫn FAIL.
 # Danh sách đọc lúc chạy, vắng file/mục thì rỗng (work/findings.md F-052 · ADR-070).
 # QD-XX vẫn dùng comm -3 như cũ (F-018 · F-026).
 # Đường thay thế để test: RECONCILE_INVARIANTS (quality/invariants.md),
-# RECONCILE_QUERY_DIR (db/reconcile), RECONCILE_DOC (docs/product/2-db/09-doi-chieu-bat-bien.md).
+# RECONCILE_QUERY_DIR (db/reconcile), RECONCILE_DOC (docs/product/2-db/09-doi-chieu-bat-bien.md),
+# RECONCILE_BE_DIR (be, nơi đọc tên hàm test tầng 3).
 #
 # Đọc lúc chạy, không chép: tham số `:schema`… ở bảng §0 của 01-quy-uoc-du-lieu.md; múi giờ và giờ
 # bán ở master_plan/shop-facts.md §1; mã kênh §2, mã trạm §3; bảng chuyển trạng thái
@@ -44,6 +48,7 @@ LIFECYCLE=docs/product/0-ba/ban-hang/05-vong-doi.md
 INVARIANTS="${RECONCILE_INVARIANTS:-quality/invariants.md}"
 RECONCILE_DOC="${RECONCILE_DOC:-$DOCS/09-doi-chieu-bat-bien.md}"
 n_pending=0
+n_behavioral=0
 
 PROJECT=""
 MODE=run
@@ -108,8 +113,9 @@ blocks() {
 check_codes() {
   local want got d ok=0 result
   result="$(perl -e '
-    my ($inv, $dir, $doc) = @ARGV;
-    my (%w, %g, %l); my $bad = 0;
+    use File::Find;
+    my ($inv, $dir, $doc, $be) = @ARGV;
+    my (%w, %g, %l, %behavioral); my $bad = 0;
     sub fail { print "FAIL mã I-0xx — $_[0]\n"; $bad = 1 }
     open my $fh, "<", $inv or die "$inv: $!";
     while (<$fh>) { $w{$1} = 1 if /^### (I-0[0-9]{2})/ }
@@ -127,15 +133,22 @@ check_codes() {
         next unless $on && /^\s*\|/;
         my @c = split /\|/, $_, -1;
         for (@c) { s/^\s+|\s+$//g }
-        next unless defined $c[2] && $c[2] eq "chưa có lát";
+        next unless defined $c[2] && ($c[2] eq "chưa có lát" || $c[2] eq "hành vi — tầng 3");
         if (@c != 6 || $c[1] !~ /^`(I-0[0-9]{2})`$/) {
-          fail("dòng chưa có lát sai mã/cột ở $doc §2.1: $_"); next;
+          fail("dòng $c[2] sai mã/cột ở $doc §2.1: $_"); next;
         }
         my $code = $1;
         if ($c[3] eq "" || $c[3] eq "—" || $c[4] eq "" || $c[4] eq "—") {
           fail("$code thiếu vì sao hoặc ai nợ ở $doc §2.1"); next;
         }
         $l{$code} = $c[4];
+        if ($c[2] eq "hành vi — tầng 3") {
+          (my $prefix = $code) =~ s/-//;
+          my @tests = $c[3] =~ /\b(Test\Q$prefix\E_[A-Za-z0-9_]*\*?)(?![A-Za-z0-9_*])/g;
+          @tests = grep { /_[A-Za-z0-9_]+\*?$|_\*$/ } @tests;
+          fail("$code hành vi — tầng 3 thiếu tên Test${prefix}_… cùng mã trong vì sao ở $doc §2.1") unless @tests;
+          $behavioral{$code} = \@tests;
+        }
       }
       close $fh;
     }
@@ -144,10 +157,33 @@ check_codes() {
       fail("$code không có ở $inv — gỡ dòng ở $doc §2.1") unless $w{$code};
       fail("$code đã có câu, dòng hết hạn — gỡ dòng ở $doc §2.1") if $g{$code};
     }
-    my $pending = 0;
+    my %tests;
+    if (%behavioral && -d $be) {
+      find({ no_chdir => 1, wanted => sub {
+        return unless -f $_ && /_test\.go$/;
+        open my $test, "<", $_ or die "$_: $!";
+        my $source = do { local $/; <$test> };
+        $source =~ s{"(?:\\.|[^"\\])*"|`[^`]*`|\x27(?:\\.|[^\x27\\])*\x27|//[^\n]*|/\*.*?\*/}{
+          my $masked = $&; $masked =~ s/[^\n]/ /g; $masked;
+        }gse;
+        while ($source =~ /^\s*func\s+(TestI0[0-9]{2}_[A-Za-z0-9_]+)\s*\(/mg) { $tests{$1} = 1 }
+      }}, $be);
+    }
+    my ($pending, $behavior_count) = (0, 0);
     for my $code (sort keys %w) {
       next if $g{$code};
-      if (exists $l{$code}) {
+      if (exists $behavioral{$code}) {
+        my $matched;
+        for my $pattern (@{$behavioral{$code}}) {
+          my $re = quotemeta $pattern;
+          $re =~ s/\\\*/[A-Za-z0-9_]*/g;
+          if (grep { /^$re$/ } keys %tests) { $matched = $pattern; last }
+        }
+        if (defined $matched) {
+          print "NOTE $code hành vi — tầng 3 — $matched\n";
+          $behavior_count++;
+        } else { fail("$code hành vi — tầng 3 không có hàm test khớp trong $be/ (*_test.go): @{$behavioral{$code}}") }
+      } elsif (exists $l{$code}) {
         print "NOTE $code chưa có lát — ai nợ: $l{$code} — $doc §2.1\n";
         $pending++;
       } else { fail("$code chưa có câu ở $dir/ và không có dòng hợp lệ ở $doc §2.1") }
@@ -155,14 +191,17 @@ check_codes() {
     for my $code (sort keys %g) { fail("$code có câu nhưng không có ở $inv") unless $w{$code} }
     unless ($bad) {
       my $total = scalar keys %w; my $queries = scalar keys %g;
-      print $pending
+      print $behavior_count
+        ? "PASS mã I-0xx — $queries mã có câu + $pending mã chưa có lát + $behavior_count mã hành vi = $total mã ở $inv\n"
+        : $pending
         ? "PASS mã I-0xx — $queries mã có câu + $pending mã chưa có lát = $total mã ở $inv\n"
         : "PASS mã I-0xx — comm -3 rỗng: $total mã ở $inv, cùng từng ấy mã có câu\n";
     }
     exit $bad;
-  ' "$INVARIANTS" "$DIR" "$RECONCILE_DOC")" || ok=1
+  ' "$INVARIANTS" "$DIR" "$RECONCILE_DOC" "${RECONCILE_BE_DIR:-be}")" || ok=1
   printf "%s\n" "$result"
   n_pending="$(printf "%s\n" "$result" | grep -c "^NOTE I-0[0-9][0-9] chưa có lát")"
+  n_behavioral="$(printf "%s\n" "$result" | grep -c "^NOTE I-0[0-9][0-9] hành vi — tầng 3")"
   want="$(grep -oE '^### QD-[0-9]+' "$PARAMS_FILE" | cut -c5- | sort -u)"
   got="$(blocks | tr '\036' '\n' | grep -oE '^QD-[0-9]+' | sort -u)"
   d="$(comm -3 <(printf '%s\n' "$want") <(printf '%s\n' "$got"))"
@@ -316,4 +355,5 @@ if [ "$failed" -ne 0 ]; then
 fi
 summary_pending=""
 [ "$n_pending" -eq 0 ] || summary_pending=" · $n_pending mệnh đề chưa có lát"
+[ "$n_behavioral" -eq 0 ] || summary_pending="$summary_pending · $n_behavioral mệnh đề hành vi — tầng 3"
 echo "reconcile: PASS — $n_i câu I-0xx · $n_q câu QD, mọi tập rỗng$summary_pending"

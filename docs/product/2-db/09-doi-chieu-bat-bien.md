@@ -33,7 +33,7 @@ Lệnh in hai nhóm tách nhau (**ADR-053** luật 3): **nhóm `I-0xx/n`** — m
 danh sách đọc lúc chạy (`QD-02` · `QD-31/b` · `QD-32` · `QD-33/b` · `QD-40/b`). Trước mọi câu, lệnh so
 `comm -3` danh sách mã `### I-0xx` ở `quality/invariants.md` với mã có câu, và mã `### QD-XX` với nhóm
 quy ước: một mệnh đề mới chưa có câu làm lệnh **đỏ**, không cần ai nhớ cập nhật một con số
-(**F-018** · **F-026**) — trừ mệnh đề có dòng hợp lệ ở §2.1, được in `NOTE` kèm người nợ
+(**F-018** · **F-026**) — trừ mệnh đề có dòng hợp lệ ở §2.1, được in `NOTE` kèm người nợ hoặc test tầng 3
 (**ADR-070**). Một câu không chạy được là `FAIL`, không phải bỏ qua.
 
 Mọi danh sách mà câu cần đều **đọc lúc chạy** từ owner, không chép: giờ bán và múi giờ
@@ -215,23 +215,27 @@ tập (giá gửi không được cất); kiểm bằng test của cửa ghi (T-
 `I-034/6` đọc giờ và múi giờ qua tham số owner như `I-032/6`. Kịch bản database ở
 `db/tests/i034_combo_on_order.sql`; ý định ở [20-luoc-do-ban-combo.md](20-luoc-do-ban-combo.md).
 
-### 2.1 Mệnh đề chưa có lát — cả mệnh đề chưa có câu
+### 2.1 Mệnh đề chưa có câu — chưa có lát hoặc hành vi ở tầng 3
 
 Ngày 2026-09-30, Claude chọn theo ADR-070; T-123 thi công: chỉ nhận dòng có đúng một mã
-`I-0xx` trong backtick, trạng thái `chưa có lát`, đủ *vì sao* và *ai nợ* (không rỗng hoặc chỉ `—`).
-Mã ở `quality/invariants.md` chưa có câu và có dòng hợp lệ được in `NOTE` kèm người nợ; mã thiếu
-câu ngoài danh sách hoặc dòng sai hình làm lệnh đỏ.
+`I-0xx` trong backtick, đủ *vì sao* và *ai nợ* (không rỗng hoặc chỉ `—`). Trạng thái là
+`chưa có lát`, hoặc `hành vi — tầng 3` cho lý do (D) (bổ sung 2026-11-25 theo phiếu T-380 của Claude).
+Dòng hành vi phải nêu trong *vì sao* ít nhất một tên test cùng mã dạng `TestI0xx_…`, cho phép đuôi
+`*` như `TestI041_*`, và có hàm `func TestI0xx_…` khớp trong file `*_test.go` dưới `be/`.
+Mã ở `quality/invariants.md` chưa có câu và có dòng hợp lệ được in `NOTE` kèm người nợ (chưa có lát)
+hoặc tên test (hành vi); dòng PASS đếm riêng mã hành vi. Phép kiểm chỉ đọc tên hàm, không chạy test.
+Mã thiếu câu ngoài danh sách, dòng sai hình hoặc không tìm được test hành vi làm lệnh đỏ.
 Dòng có mã không thuộc invariant hoặc đã có câu cũng làm lệnh đỏ; bước viết câu phải gỡ dòng
 của mệnh đề ấy trong cùng thay đổi.
 
 | Mệnh đề | Trạng thái | Vì sao | Ai nợ |
 |---|---|---|---|
-| `I-041` | chưa có lát | (D) gói gửi model và danh sách công cụ không được cất ở đâu (ADR-139 điểm 2 · 5) — không có dữ liệu để đọc; giữ ở tầng 3 bằng `TestI041_*` trong `be/internal/troly/` | không ai — tầng 3, test backend; khuôn trạng thái chưa có chỗ cho (D), xem `work/findings.md` F-077 |
-| `I-042` | chưa có lát | (D) giao dịch mở lúc chờ model, thử lại và suy giảm là hành vi, không phải dữ liệu; giữ ở tầng 3 bằng `TestI042_*` trong `be/internal/troly/` | không ai — tầng 3, test backend; khuôn trạng thái chưa có chỗ cho (D), xem `work/findings.md` F-077 |
-| `I-043` | chưa có lát | (D) server không cất gói gửi model hay kết quả công cụ, sổ gọi model không có người/phiên (ADR-139 điểm 2 · 5 · 7(a) · 9) — không có dữ liệu để đối chiếu danh sách theo quyền lúc chạy hoặc tên/id lọt ra; giữ ở tầng 3 bằng `TestI043_DanhSachCongCuTheoLop`, `TestI043_CongCuKiemLaiQuyenLucChay`, `TestI043_ChieuTongQuanBoNguoi` trong `be/internal/troly/` | không ai — tầng 3, test backend; khuôn trạng thái chưa có chỗ cho (D), xem `work/findings.md` F-077 |
-| `I-044` | chưa có lát | (D) server không cất lượt chat hay đề xuất (ADR-139 điểm 2; ADR-140 điểm 2), sổ gọi model không có người/phiên (ADR-139 điểm 5) — không thể gắn lần đổi bảng nghiệp vụ với một lượt chat; việc công cụ chỉ dựng đề xuất rồi người bấm gọi cửa màn tay là hành vi (ADR-140 điểm 1 · 2 · 8); giữ ở tầng 3 bằng `TestI044_CongCuGhiChiDungDeXuatVaDungLuot`, `TestI044_DuongHoiGiaoViecKhongGhiKhongLo`, `TestI044_DuongHoiDaoTaoKhongGhiKhongLo`, `TestI044_DuongHoiNguyenLieuKhongGhiKhongLo` trong `be/internal/troly/` | không ai — tầng 3, test backend; khuôn trạng thái chưa có chỗ cho (D), xem `work/findings.md` F-077 |
-| `I-045` | chưa có lát | (D) phần dữ liệu (không cột giá, không trỏ chéo khách, gỡ một lần) đã chặn ở tầng 1 bằng `db/tests/yt03_customer_favourite.sql`; phần còn lại là ai được đọc, sửa — hành vi của cửa theo phiên, không để lại dấu trong bảng để đối chiếu (ADR-145 điểm 1 · 3 · 4); giữ ở tầng 3 bằng `TestI045_*` trong `be/internal/yeuthich/` | không ai — tầng 3, test backend; khuôn trạng thái chưa có chỗ cho (D), xem `work/findings.md` F-077 |
-| `I-047` | chưa có lát | (D) cửa tra chỉ đọc, không để lại dấu nào trong bảng để đối chiếu ai đã đọc đơn nào (ADR-151 điểm 2 · 3 · 4); giữ ở tầng 3 bằng `TestI047_*` trong `be/cmd/server/` | không ai — tầng 3, test backend; khuôn trạng thái chưa có chỗ cho (D), xem `work/findings.md` F-077 |
+| `I-041` | hành vi — tầng 3 | (D) gói gửi model và danh sách công cụ không được cất ở đâu (ADR-139 điểm 2 · 5) — không có dữ liệu để đọc; giữ ở tầng 3 bằng `TestI041_*` trong `be/internal/troly/` | không ai — giữ ở tầng 3 |
+| `I-042` | hành vi — tầng 3 | (D) giao dịch mở lúc chờ model, thử lại và suy giảm là hành vi, không phải dữ liệu; giữ ở tầng 3 bằng `TestI042_*` trong `be/internal/troly/` | không ai — giữ ở tầng 3 |
+| `I-043` | hành vi — tầng 3 | (D) server không cất gói gửi model hay kết quả công cụ, sổ gọi model không có người/phiên (ADR-139 điểm 2 · 5 · 7(a) · 9) — không có dữ liệu để đối chiếu danh sách theo quyền lúc chạy hoặc tên/id lọt ra; giữ ở tầng 3 bằng `TestI043_DanhSachCongCuTheoLop`, `TestI043_CongCuKiemLaiQuyenLucChay`, `TestI043_ChieuTongQuanBoNguoi` trong `be/internal/troly/` | không ai — giữ ở tầng 3 |
+| `I-044` | hành vi — tầng 3 | (D) server không cất lượt chat hay đề xuất (ADR-139 điểm 2; ADR-140 điểm 2), sổ gọi model không có người/phiên (ADR-139 điểm 5) — không thể gắn lần đổi bảng nghiệp vụ với một lượt chat; việc công cụ chỉ dựng đề xuất rồi người bấm gọi cửa màn tay là hành vi (ADR-140 điểm 1 · 2 · 8); giữ ở tầng 3 bằng `TestI044_CongCuGhiChiDungDeXuatVaDungLuot`, `TestI044_DuongHoiGiaoViecKhongGhiKhongLo`, `TestI044_DuongHoiDaoTaoKhongGhiKhongLo`, `TestI044_DuongHoiNguyenLieuKhongGhiKhongLo` trong `be/internal/troly/` | không ai — giữ ở tầng 3 |
+| `I-045` | hành vi — tầng 3 | (D) phần dữ liệu (không cột giá, không trỏ chéo khách, gỡ một lần) đã chặn ở tầng 1 bằng `db/tests/yt03_customer_favourite.sql`; phần còn lại là ai được đọc, sửa — hành vi của cửa theo phiên, không để lại dấu trong bảng để đối chiếu (ADR-145 điểm 1 · 3 · 4); giữ ở tầng 3 bằng `TestI045_*` trong `be/internal/yeuthich/` | không ai — giữ ở tầng 3 |
+| `I-047` | hành vi — tầng 3 | (D) cửa tra chỉ đọc, không để lại dấu nào trong bảng để đối chiếu ai đã đọc đơn nào (ADR-151 điểm 2 · 3 · 4); giữ ở tầng 3 bằng `TestI047_*` trong `be/cmd/server/` | không ai — giữ ở tầng 3 |
 | `I-048` | chưa có lát | bảng `customer_delivery_address` chưa có ở migration (ADR-156 điểm 8); câu đối chiếu (quá 5 địa chỉ chưa bỏ, hơn một mặc định, đã bỏ mà còn mặc định) viết cùng migration | Codex, TKK-01 — gỡ dòng này khi thêm câu |
 
 T-263 (2026-10-27) đã có đủ bốn câu cho I-035 theo phiếu lược đồ. Hai dòng trên thêm 2026-11-05 (Claude, CHAT-03).

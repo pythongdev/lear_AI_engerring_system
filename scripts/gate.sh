@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Quality gate — runs Gate 3 (scope), Gate 1b (links), Gate 1c (doc status),
 # Gate 1d (phase boundary), Gate 1e (schema names), Gate 1f (write paths), Gate 1g (API contract),
-# Gate 1h (Gin imports), Gate 1 (verify), then Gate 7 (commit).
+# Gate 1h (Gin imports), Gate 1i (reconcile codes), Gate 1 (verify), then Gate 7 (commit).
 #
 # Wired as a Stop hook in .claude/settings.json, which calls it as
 #   ./scripts/gate.sh --hook
@@ -23,6 +23,9 @@
 # check-api-contract.sh (Gate 1g) cũng thế: hợp đồng nằm dưới docs/, nên lượt chỉ sửa
 # hợp đồng là lượt Gate 1 bỏ qua (ADR-084).
 # check-gin-imports.sh (Gate 1h) chạy mọi lượt, chỉ đọc import Go (QC-12).
+# reconcile.sh --codes (Gate 1i, F-080) chạy mọi lượt sau 1h, kể cả chỉ đổi tài
+# liệu; chỉ đọc mã, câu đối chiếu và dòng §2.1, không cần database. db-check
+# vẫn gọi reconcile đầy đủ như cũ.
 # check-commit-block.sh runs only in hook mode (it needs the transcript) and only
 # after the gate is green: no point asking for a commit message for a red change.
 #
@@ -57,7 +60,8 @@ cd "$ROOT" || exit 0
 # label <cổng> <tên dòng trạng thái> <script> <exit> <output>
 # In output của một script con thành các dòng có nhãn. Dòng trạng thái là dòng
 # ở cột 0 mở đầu bằng "<tên>: " (tên có thể là "a|b"), dòng "[x] skipped — …",
-# dòng "Verification passed." hoặc dòng đã mang sẵn nhãn NOTE/FAIL; mọi dòng
+# dòng "Verification passed." hoặc dòng đã mang sẵn nhãn NOTE/FAIL (thêm PASS
+# cho phép so mã của Gate 1i); mọi dòng
 # khác là chi tiết. Exit khác 0 mà script không in dòng đỏ nào ⇒ thêm một dòng
 # FAIL ở đầu, để cổng đỏ không bao giờ trông như đạt.
 label() {
@@ -80,6 +84,7 @@ label() {
       t = $0; sub(/^\[[^]]*\] skipped[[:space:]]*/, "", t); add("SKIP", nm, strip(t)); next
     }
     /^(NOTE|FAIL) / { add(substr($0, 1, 4), "", substr($0, 6)); next }
+    /^PASS / && gate == "Gate 1i" { add("PASS", "", substr($0, 6)); next }
     match($0, "^(" names "): ") {
       nm = substr($0, 1, RLENGTH - 2); t = substr($0, RLENGTH + 1)
       if (t ~ /^(FAIL|ĐỎ)([[:space:]]|$)/)       { sub(/^(FAIL|ĐỎ)/, "", t); add("FAIL", nm, strip(t)) }
@@ -171,9 +176,9 @@ time_report() {
   printf '    test chậm nhất: %s\n' "$(join_times "${top[@]}")"
 }
 
-step() { # step <cổng> <tên dòng trạng thái> <script> — chạy script, gom output có nhãn
+step() { # step <cổng> <tên dòng trạng thái> <script> [tham số...] — gom output có nhãn
   local out rc started=$SECONDS
-  out="$("./scripts/$3" 2>&1)"
+  out="$("./scripts/$3" "${@:4}" 2>&1)"
   rc=$?
   gate_times+=("$1 $((SECONDS - started))s")
   if [ "$1" = "Gate 1" ]; then
@@ -192,6 +197,7 @@ step "Gate 1e" "check-schema-names"   check-schema-names.sh
 step "Gate 1f" "check-write-paths"    check-write-paths.sh
 step "Gate 1g" "check-api-contract"   check-api-contract.sh
 step "Gate 1h" "check-gin-imports"    check-gin-imports.sh
+step "Gate 1i" "reconcile"            reconcile.sh --codes
 
 code_changed=0
 while IFS= read -r line; do

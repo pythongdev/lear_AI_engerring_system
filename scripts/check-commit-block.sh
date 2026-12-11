@@ -21,7 +21,7 @@
 #
 # GATE 7b (thêm 2026-08-31, T-016 — work/findings.md F-009, docs/decisions.md
 # ADR-006): ngoài câu "turn này có giao khối commit không", Gate 7 nay hỏi thêm
-# **trong khối đó có gì**. Ba thứ bị nêu tên:
+# **trong khối đó có gì**. Các thứ bị nêu tên:
 #   1. file trong `git add …` nằm ngoài scope đã khai (chấm bằng
 #      `check-scope.sh --match` — ngữ nghĩa pattern chỉ có một chủ);
 #   2. `git add -A` / `git add .` — CLAUDE.md §6.1 cấm, và đây là cái đã nuốt
@@ -29,6 +29,12 @@
 #   3. một file scope `work/scope/<x>.txt` trong khối (đổi 2026-09-27, T-085 —
 #      ADR-063; trước đó luật này chấm pattern trong work/scope.txt, T-047 ·
 #      ADR-043). File scope là trạng thái phiên, không bao giờ đi vào git (F-020).
+#   4. F-084 (T-380): khối có git update-index --cacheinfo hoặc git apply --cached
+#      phải có dòng `set -e` và dòng `test "$(git rev-parse HEAD)" = <sha> || …`
+#      trước lệnh đầu tiên trong số ấy. SHA là 7–40 ký tự hex, có thể bọc nháy.
+#      Chấm hình dòng lệnh sau khi nối dòng, không chạy khối; hai dòng chặn phải
+#      ở cùng khối, không lấy từ khối trước. Khối reset/add/commit thường giữ nguyên.
+#      Thiếu gì nêu tên ấy, trỏ CLAUDE.md §6.1, F-084; vẫn chỉ nhắc một lần mỗi cây.
 #
 # CHẤM THEO TASK TRONG SUBJECT (T-085, ADR-063): mã ở đầu subject của mọi
 # `git commit -m "<MÃ>: …"` trong turn chọn file scope để chấm — work/scope/<MÃ>.txt.
@@ -36,7 +42,7 @@
 # sau khi task đã commit. Không mã nào có file scope ⇒ chấm theo hợp mọi file scope.
 # Nó chấm **danh sách file người ta vừa cố ý chọn**, không chấm cây làm việc, nên
 # ADR-003 không bị lật: trạng thái track không tham gia vào kết luận.
-# Scope chưa khai ⇒ im lặng: không có gì để đối chiếu, và đoán thì tệ hơn im.
+# Scope chưa khai ⇒ bỏ phép so scope; luật hình khối vẫn được chấm.
 # T-332, F-081, 2026-11-16: post-commit xoá scope sau khi việc đã tick được
 # commit, có thể trước Stop hook. Gate 7b bỏ qua từng khối có subject của lệnh
 # `git commit -m` đầu tiên khớp chính xác subject một commit từ HEAD; file và mã
@@ -150,22 +156,52 @@ print("yes")
 # Lấy đúng đối số -m đầu tiên, nháy đơn hoặc kép; -m thứ hai là thân.
 commit = re.compile(r"git commit -m ([\"\x27])([^\n]*?)\1")
 task = re.compile(r"^([A-Z][A-Z0-9]*-[0-9]+):")
+blob_command = re.compile(
+    r"(?:^|[;&|])\s*git\s+(?:update-index\b[^\n]*?\s--cacheinfo|apply\b[^\n]*?\s--cached)(?=[\s=;]|$)")
+errexit = re.compile(r"^set\s+-e\s*(?:#.*)?$")
+head_guard = re.compile(
+    r"^test\s+\"\$\(git\s+rev-parse\s+HEAD\)\"\s+=\s+"
+    r"(?:[0-9a-fA-F]{7,40}|\"[0-9a-fA-F]{7,40}\"|\x27[0-9a-fA-F]{7,40}\x27)\s*\|\|\s*[^#\s].*$")
+
+def check_blob_guards(commands):
+    before = []
+    seen = False
+    for command in commands:
+        if command.startswith("```"):
+            before = []
+            seen = False
+            continue
+        if command.startswith("#"):
+            continue
+        if not seen and blob_command.search(command):
+            if not any(errexit.fullmatch(line) for line in before):
+                print("GUARD thiếu set -e trước lệnh tách blob đầu tiên")
+            if not any(head_guard.fullmatch(line) for line in before):
+                print("GUARD thiếu dòng chặn HEAD (test … || …, SHA 7–40 ký tự hex) trước lệnh tách blob đầu tiên")
+            seen = True
+        before.append(command)
+
 pending = []
+commands = []
 for line in lines:
     t = line.strip().lstrip("$").strip()
+    commands.append(t)
     if t.startswith("git add "):
         pending.append(t[8:].strip())
     m = commit.search(t)
     if m:
         subject = m.group(2)
         if subject not in subjects:
+            check_blob_guards(commands)
             match = task.match(subject)
             if match:
                 print("TASK " + match.group(1))
             for add in pending:
                 print("ADD " + add)
         pending = []
+        commands = []
 # Các ADD sau commit cuối là khối chưa commit, không mang mã task.
+check_blob_guards(commands)
 for add in pending:
     print("ADD " + add)
 sys.exit(0)
@@ -174,6 +210,7 @@ sys.exit(0)
 has_block="$(printf '%s\n' "$raw" | head -n 1)"
 add_lines="$(printf '%s\n' "$raw" | sed -n 's/^ADD //p')"
 block_tasks="$(printf '%s\n' "$raw" | sed -n 's/^TASK //p' | sort -u)"
+guard_warnings="$(printf '%s\n' "$raw" | sed -n 's/^GUARD /  /p' | sort -u)"
 
 [ "$has_block" = "skip" ] && exit 0
 
@@ -245,6 +282,13 @@ if [ -n "$outside" ] || [ -n "$bad_form" ] || [ -n "$scope_in_block" ]; then
   [ -n "$scope_in_block" ] && warn="$warn"$'\n'"  file scope trong khối: ${scope_in_block% } — file scope là trạng thái phiên,"$'\n'"  không bao giờ đi vào commit (§6 · F-020). Bỏ nó khỏi khối."
   warn="$warn"$'\n'"Viết lại khối: liệt kê từng file của task này, không hơn. Nếu task thật sự cần"
   warn="$warn"$'\n'"chạm những file trên thì cập nhật work/scope/<MÃ>.txt và nói rõ trong báo cáo (§3.4)."
+fi
+
+# F-084 dùng cùng cơ chế nhắc/exit của Gate 7b, độc lập với việc đã khai scope.
+if [ -n "$guard_warnings" ]; then
+  [ -z "$warn" ] || warn="$warn"$'\n'
+  warn="${warn}commit-block: khối tách blob thiếu chặn trước khi ghi index (CLAUDE.md §6.1, F-084):"
+  warn="$warn"$'\n'"$guard_warnings"
 fi
 
 # --- Trạng thái cây này đã được nhắc / đã được giao khối chưa? ---------------

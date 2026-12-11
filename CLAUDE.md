@@ -220,15 +220,19 @@ It runs, in order — each script's header is the owner of how it works:
 8. `scripts/check-gin-imports.sh` (Gate 1h) — only a domain's `handler.go`,
    `be/cmd/server/` and `be/internal/middleware/` import Gin (QC-12, ADR-093).
    Every turn; reads files only.
-9. `scripts/verify.sh` (Gate 1) — build, tests, `scripts/check-sqlcgen.sh`
+9. `scripts/reconcile.sh --codes` (Gate 1i) — every `I-0xx` in
+   `quality/invariants.md` has a reconcile query or a valid §2.1 row in
+   `docs/product/2-db/09-doi-chieu-bat-bien.md` (F-080). Every turn; reads
+   files only.
+10. `scripts/verify.sh` (Gate 1) — build, tests, `scripts/check-sqlcgen.sh`
    (regenerate sqlc code and compare), `scripts/db-check.sh` when the
    database side changed, `scripts/be-check.sh` when `be/` or the database
    changed, `scripts/check-fe-rules.sh` when `fe/` exists and
    `scripts/fe-check.sh` when `fe/` or the contract changed, every
    `scripts/*.test.sh` when `scripts/` changed (otherwise only the tests whose
    own inputs changed — T-324). Skipped for docs-only turns.
-10. `scripts/check-commit-block.sh` (Gate 7/7b) — **Claude hook mode only**, once
-   1–9 are green: the turn must hand over the §6.1 block, and the block's
+11. `scripts/check-commit-block.sh` (Gate 7/7b) — **Claude hook mode only**, once
+   1–10 are green: the turn must hand over the §6.1 block, and the block's
    file list must fit the scope of the task its subject names (ADR-006,
    ADR-063). Speaks at most once per tree state.
 
@@ -237,7 +241,7 @@ Gates 1b, 1c and 1d each take a deliberate exception in their own
 the gate red until removed. `work/` (and the folders each header names) is not
 checked by 1b or 1c — a dead path or broken sentence quoted there is evidence.
 
-Codex runs the gate directly: that runs steps 1–9, **not** Gate 7/7b, so Codex
+Codex runs the gate directly: that runs steps 1–10, **not** Gate 7/7b, so Codex
 checks the commit block against §6.1 by hand — file list, scope, and the real
 staged index. A green direct gate does not prove the block was checked.
 
@@ -302,6 +306,11 @@ Verified: ./scripts/gate.sh green."
   shared file (`work/backlog.md`, `Makefile`…) holding another task's uncommitted
   lines is not handed whole: split it per task (index blobs via `git update-index
   --cacheinfo`), dry-run the commits in a throwaway worktree, hand over that.
+- **A block that stages prepared content** (`git update-index --cacheinfo`,
+  `git apply --cached`) opens with `set -e` and a guard on the `HEAD` it was
+  built on — `test "$(git rev-parse HEAD)" = <sha> || { echo "HEAD đã đổi —
+  xin dựng lại khối"; exit 1; }` — so it never overwrites commits made in
+  between (2026-11-25, repo owner, F-084). Gate 7b refuses such a block without them.
 
 Give the block whether or not the user asks — asking to commit is a separate
 request (§6). In Claude hook mode Gate 7 checks for it; in Codex it is manual.
