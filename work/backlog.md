@@ -130,7 +130,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-442 **Đơn gấp và đơn khách bận chưa lấy được ngay chưa có trong máy** — L3 (thứ tự đơn, hợp đồng công khai, số *lượt trước bạn*), mở 2026-12-10 ở DKL-01 theo lời `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*; U-135 · U-136 có lời 2026-12-10 (T-444); Claude thiết kế + ADR trước code · [chi tiết](#t-442); **xong 2026-12-10**: ADR-158 đã chốt, mở T-446…T-449
 - [x] QR-17 **Thẻ món dạng *Danh sách* của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-17)
 - [x] QR-16 **Ô tìm và hàng danh mục của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-16)
-- [ ] TKK-01 **Lược đồ chưa có dấu đã xoá, đổi số và sổ 5 địa chỉ của tài khoản khách** — L2, Claude viết bất biến và test hồi quy trước, Codex làm migration, lane mở 2026-12-10 ở T-436 (ADR-156) · [mô tả](#tkk-01)
+- [x] TKK-01 **Lược đồ chưa có dấu đã xoá, đổi số và sổ 5 địa chỉ của tài khoản khách** — L2, Claude viết bất biến và test hồi quy trước, Codex làm migration, lane mở 2026-12-10 ở T-436 (ADR-156); **xong 2026-12-11**: Claude tự thi công vì Codex hết hạn mức, migration bước 59, hợp đồng 0.99.0 · [mô tả](#tkk-01)
 - [x] T-436 **Tài khoản khách chưa làm theo lời 2026-12-10: đổi tên · số · Gmail, tự xoá tài khoản, nhớ tối đa 5 địa chỉ** — L3 (lược đồ, hợp đồng công khai, dữ liệu cá nhân), mở 2026-12-10 ở T-435; Claude thiết kế và tách lane trước khi giao; **xong 2026-12-10**: ADR-156 chủ repo duyệt, tách thành `TKK-01`…`TKK-04` · [chi tiết](#t-436)
 - [x] QR-15 **Nút chat và nút đổi giao diện đè lên thanh giỏ của trang QR ở 390 px** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-15)
 - [x] QR-14 **Trang QR còn pill *0 món* và khối *Tóm tắt đơn hàng* thiết kế không có** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-14)
@@ -1072,6 +1072,26 @@ giao Codex migration (phiếu theo `docs/prompt-guideline.md` §6).
 `../lean_wt/_claude_logs/TKK-01/phieu.md`. Chưa làm: tạo worktree `../lean_wt/TKK-01` (nhánh `codex/TKK-01`) từ HEAD, chép
 hai test vào `db/tests/` của worktree, khai scope worktree kèm dòng cấm, chạy thử hai test để chắc đỏ đúng chỗ, gọi Codex,
 duyệt. Chưa ai chạy hai test trên lược đồ thật.
+
+**Bàn giao 2026-12-11, xong (Claude Code thi công và tự duyệt; chưa có reviewer độc lập).** Codex hết hạn mức ngay lúc
+nhận phiếu (phiên `01a25fa8-4b2c-70a2-a45f-4235bdabf956`, không sửa gì); chủ repo bảo *"hãy tiếp tục"* nên Claude tự viết
+trong worktree `../lean_wt/TKK-01` (nhánh `codex/TKK-01`, nền `37070a9`) rồi đưa về clone chính bằng patch. Migration
+`20261211120000_tai_khoan_khach_doi_xoa_so_dia_chi` (bước 59); ý định `docs/product/2-db/34-luoc-do-doi-xoa-tai-khoan-khach.md`;
+câu `I-035/5`, `I-048/1…4` và năm file lỗi cài; `I-035/1` nhận `deleted_*`; dòng tạm `I-048` ở §2.1 đã gỡ; miễn chỉ mục
+`deleted_customer_ack_person_fkey`; hợp đồng `0.98.0` → `0.99.0` chỉ thêm 26 tên `unreviewed`; sqlc sinh lại mọi gói;
+`CLAUDE.md` §2 dòng Schema thêm file 34. Claude sửa test của chính mình một chỗ: sáu câu âm về hình chữ ở
+`i048_delivery_address.sql` chạy trên tài khoản đã đủ 5 địa chỉ nên bị trigger trần chặn trước CHECK (xanh sai lý do,
+thấy ở NOTICE) — nay chạy trên tài khoản còn chỗ và NOTICE nêu đúng tên CHECK. Hai chỗ Claude tự chọn, ghi ở file 34 §4:
+chép `delivery_phone` thì chuẩn hoá (bỏ ký tự không phải số, đầu `84` → `0`), không ra dạng chuẩn thì lấy `phone`, không
+có số hay không có địa chỉ thì bỏ qua dòng; `deleted_customer_ack` mang cả `created_at` (QD-34) lẫn `acknowledged_at`
+(tên ADR). Kiểm: `./scripts/gate.sh` trong worktree — Gate 3, 1d…1i PASS; Gate 1 PASS (`be-check` 35/35 gói, `db-check`
+59 bước xuôi · lùi · xuôi lại, `i035_customer_deletion.sql` · `i048_delivery_address.sql` PASS, `kêu i035_5`, `kêu
+i048_1…4` PASS, 21 `scripts/*.test.sh` qua); Gate 1b · 1c đỏ ở file của việc khác, đỏ y hệt ở HEAD khi bỏ thay đổi này.
+
+Acceptance → bằng chứng: 1 · 2 · 3 · 4b — `PASS db/tests/i035_customer_deletion.sql`, `PASS db/tests/i048_delivery_address.sql`
+(mỗi vế âm in NOTICE tên ràng buộc đúng), `PASS lùi 20261211120000_… — lược đồ giống hệt lúc trước bước ấy`; 4 — câu
+`INSERT … SELECT` cuối file up, không `REVOKE` cột `delivery_*`; 5 — như trên cộng `check-schema-names` · `check-sqlcgen`
+PASS, dòng 59 ở `07-thu-tu-migration.md`, khoá chặn `customer_delivery_address_rollback_check`.
 
 Acceptance:
 1. `customer_account` có `deleted_at`, `deleted_phone`, `deleted_email`, CHECK `customer_account_deleted_check` và

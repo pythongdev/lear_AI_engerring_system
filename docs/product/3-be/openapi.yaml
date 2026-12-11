@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.98.0
+  version: 0.99.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -11973,6 +11973,33 @@ x-constraint-errors:
   customer_google_identity_account_key: unreviewed
   customer_google_identity_sub_key: unreviewed
   customer_google_identity_sub_check: unreviewed
+  # TKK-01 (ADR-156): dấu đã xoá, nhả sub, đã biết, sổ địa chỉ — cửa ở TKK-02 sẽ duyệt từng tên.
+  customer_account_deleted_check: unreviewed
+  customer_account_deleted_email_check: unreviewed
+  customer_account_deleted_email_length_check: unreviewed
+  customer_account_deleted_immutable_check: unreviewed
+  customer_account_deleted_phone_check: unreviewed
+  customer_google_identity_released_once_check: unreviewed
+  deleted_customer_ack_account_fkey: unreviewed
+  deleted_customer_ack_account_key: unreviewed
+  deleted_customer_ack_deleted_account_check: unreviewed
+  deleted_customer_ack_person_fkey: unreviewed
+  deleted_customer_ack_pkey: unreviewed
+  customer_delivery_address_account_fkey: unreviewed
+  customer_delivery_address_address_check: unreviewed
+  customer_delivery_address_address_length_check: unreviewed
+  customer_delivery_address_default_key: unreviewed
+  customer_delivery_address_deleted_account_check: unreviewed
+  customer_delivery_address_label_check: unreviewed
+  customer_delivery_address_label_length_check: unreviewed
+  customer_delivery_address_limit_check: unreviewed
+  customer_delivery_address_pkey: unreviewed
+  customer_delivery_address_recipient_name_check: unreviewed
+  customer_delivery_address_recipient_name_length_check: unreviewed
+  customer_delivery_address_recipient_phone_check: unreviewed
+  customer_delivery_address_removed_at_check: unreviewed
+  customer_delivery_address_removed_not_default_check: unreviewed
+  customer_delivery_address_removed_once_check: unreviewed
   customer_account_pending_email_check: internal
   customer_account_pending_email_differs_check: internal
   customer_email_verification_account_fkey: internal

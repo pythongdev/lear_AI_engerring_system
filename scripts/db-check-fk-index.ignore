@@ -38,6 +38,7 @@ customer_password_account_fkey                       # chưa đo — customer_pa
 customer_password_reset_account_fkey                 # chưa đo — customer_password_reset.customer_account_id → customer_account
 daily_minimum_person_fkey                            # không câu lọc — daily_minimum.person_id
 debt_collection_person_fkey                          # không câu lọc — debt_collection.person_id
+deleted_customer_ack_person_fkey                     # không câu lọc — deleted_customer_ack.acknowledged_by_person_id (TKK-01: chỉ đọc theo tài khoản đã xoá)
 expense_category_deleted_by_person_fkey              # trỏ person, chưa đo — expense_category.deleted_by_person_id
 expense_deleted_by_person_fkey                       # trỏ person, chưa đo — expense.deleted_by_person_id
 expense_item_deleted_by_person_fkey                  # trỏ person, chưa đo — expense_item.deleted_by_person_id

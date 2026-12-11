@@ -90,6 +90,7 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-039` | ngày vừa có ô vừa báo nghỉ → `I-039/1` · FK ngoài người → `I-039/2` · quyền sửa/xoá vượt giới hạn → `I-039/3` · người ghi dấu sai quyền → `I-039/4`; sửa có vết dùng `I-018/1` |
 | `I-040` | tổng tháng vượt trần → `I-040/1` · FK → `I-040/2` · quyền ghi/xoá vượt giới hạn → `I-040/3` · chốt trước giữ chỗ hoặc thiếu chi phí → `I-040/4`; sửa có vết dùng `I-018/1` |
 | `I-046` | cờ mục, cờ khoản con và nối → `I-046/1` · một thứ nối nhiều khoản con → `I-046/2` · lệch tên → `I-046/3` · lệch trạng thái ngừng → `I-046/4` · ghi mới hoặc sửa/dời con số sau ngừng → `I-046/5`; sửa có vết dùng `I-018/1` |
+| `I-048` | trần 5 chưa bỏ → `I-048/1` · nhiều nhất một mặc định → `I-048/2` · đã bỏ thì không mặc định → `I-048/3` · số người nhận đã chuẩn hoá → `I-048/4`; mốc bỏ ghi một lần, chữ không rỗng có trần, một chủ không đổi, tài khoản đã xoá không thêm → tầng 1 (`db/tests/i048_delivery_address.sql`); sửa có vết dùng `I-018/1` |
 
 Vế mà pha 1 đã nói thẳng là **không có tập** (`I-022` vế ngược, `I-023` vế *không đoán được*, hai vế
 của `I-024`) không có dòng nào ở đây: chúng là kịch bản của `quality/invariants.md`, không phải phép
@@ -102,6 +103,9 @@ I-035 (T-263, 2026-10-27): `I-035/1` tìm tài khoản không số không thư;
 `I-035/2` tìm số sai dạng; `I-035/3` đọc khoá ngoại bảng khách tới người,
 trực quầy hoặc tài khoản người làm; `I-035/4` tìm đơn ngoài delivery/pickup mang
 tài khoản khách. Mỗi câu có file lỗi cùng số ở `db/reconcile/proof/`.
+TKK-01 (2026-12-11, Claude Code, ADR-156): `I-035/1` coi `deleted_phone` · `deleted_email` là dấu liên lạc của
+tài khoản đã xoá; `I-035/5` tìm tài khoản đã xoá còn số, Gmail, `sub` chưa nhả hay phiên mở, và tài khoản
+chưa xoá mang cột `deleted_*`. `I-048/1…4` ở `db/reconcile/i048.sql`; mỗi câu có file lỗi cùng số.
 `I-033/7` chỉ xét username/email khi có giá trị theo ADR-131; thiếu cả hai liên hệ
 thuộc `I-035/1`.
 
@@ -236,7 +240,6 @@ của mệnh đề ấy trong cùng thay đổi.
 | `I-044` | hành vi — tầng 3 | (D) server không cất lượt chat hay đề xuất (ADR-139 điểm 2; ADR-140 điểm 2), sổ gọi model không có người/phiên (ADR-139 điểm 5) — không thể gắn lần đổi bảng nghiệp vụ với một lượt chat; việc công cụ chỉ dựng đề xuất rồi người bấm gọi cửa màn tay là hành vi (ADR-140 điểm 1 · 2 · 8); giữ ở tầng 3 bằng `TestI044_CongCuGhiChiDungDeXuatVaDungLuot`, `TestI044_DuongHoiGiaoViecKhongGhiKhongLo`, `TestI044_DuongHoiDaoTaoKhongGhiKhongLo`, `TestI044_DuongHoiNguyenLieuKhongGhiKhongLo` trong `be/internal/troly/` | không ai — giữ ở tầng 3 |
 | `I-045` | hành vi — tầng 3 | (D) phần dữ liệu (không cột giá, không trỏ chéo khách, gỡ một lần) đã chặn ở tầng 1 bằng `db/tests/yt03_customer_favourite.sql`; phần còn lại là ai được đọc, sửa — hành vi của cửa theo phiên, không để lại dấu trong bảng để đối chiếu (ADR-145 điểm 1 · 3 · 4); giữ ở tầng 3 bằng `TestI045_*` trong `be/internal/yeuthich/` | không ai — giữ ở tầng 3 |
 | `I-047` | hành vi — tầng 3 | (D) cửa tra chỉ đọc, không để lại dấu nào trong bảng để đối chiếu ai đã đọc đơn nào (ADR-151 điểm 2 · 3 · 4); giữ ở tầng 3 bằng `TestI047_*` trong `be/cmd/server/` | không ai — giữ ở tầng 3 |
-| `I-048` | chưa có lát | bảng `customer_delivery_address` chưa có ở migration (ADR-156 điểm 8); câu đối chiếu (quá 5 địa chỉ chưa bỏ, hơn một mặc định, đã bỏ mà còn mặc định) viết cùng migration | Codex, TKK-01 — gỡ dòng này khi thêm câu |
 
 T-263 (2026-10-27) đã có đủ bốn câu cho I-035 theo phiếu lược đồ. Hai dòng trên thêm 2026-11-05 (Claude, CHAT-03).
 

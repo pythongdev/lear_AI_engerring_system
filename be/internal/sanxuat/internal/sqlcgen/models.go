@@ -132,6 +132,21 @@ type CustomerAccount struct {
 	DeliveryUpdatedAt pgtype.Timestamptz
 	CreatedAt         pgtype.Timestamptz
 	PendingEmail      pgtype.Text
+	DeletedAt         pgtype.Timestamptz
+	DeletedPhone      pgtype.Text
+	DeletedEmail      pgtype.Text
+}
+
+type CustomerDeliveryAddress struct {
+	ID                int64
+	CustomerAccountID int64
+	Label             string
+	RecipientName     pgtype.Text
+	RecipientPhone    string
+	Address           string
+	IsDefault         bool
+	CreatedAt         pgtype.Timestamptz
+	RemovedAt         pgtype.Timestamptz
 }
 
 type CustomerEmailVerification struct {
@@ -177,6 +192,7 @@ type CustomerGoogleIdentity struct {
 	CustomerAccountID int64
 	GoogleSubCode     string
 	CreatedAt         pgtype.Timestamptz
+	ReleasedAt        pgtype.Timestamptz
 }
 
 type CustomerPassword struct {
@@ -226,6 +242,14 @@ type DebtCollection struct {
 	PersonID           int64
 	RemainingBeforeVnd pgtype.Int8
 	RemainingVnd       int64
+}
+
+type DeletedCustomerAck struct {
+	ID                     int64
+	CustomerAccountID      int64
+	AcknowledgedByPersonID int64
+	AcknowledgedAt         pgtype.Timestamptz
+	CreatedAt              pgtype.Timestamptz
 }
 
 type DiningTable struct {
