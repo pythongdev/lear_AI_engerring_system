@@ -9798,6 +9798,19 @@ nó — đúng điểm 4; (3) **bỏ dấu gấp được**, máy ghi vết — 
 
 **Applies to:** `T-442` · `T-446` · `T-447` · `T-448` · `T-449` · ADR-091 · ADR-090 · ADR-153 · ADR-157 · `master_plan/shop-facts.md` §6.24 · §6.25 · §5.4.
 
+**Sửa đổi 2026-12-11** (Claude Code, khi viết test trước cho `T-447` · `T-448`; không đổi lời quán):
+1. **Đường cửa theo dạng sẵn có của hợp đồng.** Mọi cửa đơn hôm nay là `/orders/{sales_order_id}/…` (`approval`,
+   `rejection`, `cancellation`…), không có `/sales-orders`. Ba cửa ở điểm 2 · 4 vì thế là
+   `POST /orders/{sales_order_id}/urgency`, `POST /orders/{sales_order_id}/urgency/clearing` và
+   `POST /orders/{sales_order_id}/needed-at`. Phản hồi hai cửa gấp: `OrderUrgency {sales_order_id, urgent_since}`.
+2. **Đơn không đủ điều kiện gấp** (chưa duyệt, đang giao, xong, huỷ) ánh xạ về mã sẵn có `order_transition_not_allowed`
+   (409), không thêm mã.
+3. **Danh sách nhắc** (`GET /preorder-reminders`) gồm đơn web `pickup` · `delivery` có giờ hẹn, ở *Đã xác nhận* hoặc *Đang
+   thực hiện* — cùng luật với đơn hotline, không chỉ đơn đang tạm gác (đơn đã nổ không phân biệt được đã từng gác hay
+   chưa).
+4. **Cửa đổi giờ hẹn** chỉ nhận đơn *Đã xác nhận* chưa có việc trạm, kênh `pickup` · `delivery` · `phone_preorder`; đổi giờ
+   không tự nổ đơn — lần nhả kế tiếp lo.
+
 ## ADR-159 — Đơn web bị quán bỏ vào danh sách *Cần gọi lại* bằng một trigger trên `sales_order`; *Đã gọi* ghi người, giờ và kết quả trên cùng dòng
 
 **Status:** **Đã chốt** 2026-12-11 (Claude Code viết ở `T-445`, mức **L2**; chủ repo duyệt cùng ngày). Lời quán:

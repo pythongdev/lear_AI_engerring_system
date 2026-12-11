@@ -103,7 +103,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TKK-03 **Trang tài khoản khách và form đặt món chưa dùng sổ địa chỉ, chưa đổi được số · Gmail, chưa xoá được tài khoản** — L2, Codex làm, Claude duyệt và đo, sau TKK-02, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-03)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 
-- [ ] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447)
 - [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
 - [ ] T-449 **Vận hành và quầy chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-461 **Lược đồ chưa có danh sách *Cần gọi lại* cho đơn web quán bỏ** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-11 ở T-445 (ADR-159) · [chi tiết](#t-461)
@@ -148,6 +147,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447)
 - [ ] T-446 **Lược đồ chưa có dấu gấp của đơn và khoá xếp hàng chung** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-10 ở T-442 (ADR-158) · [chi tiết](#t-446)
 - [x] T-452 **Gọi món của khách `/ban`, `/thuc-don` còn mã màu viết thẳng (~38 chỗ), chưa dùng token chung** — L1, lát 2 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [x] QLN-01 **Bản thiết kế *Quản lý hôm nay* cần lời sáu chỗ** — L1, Claude hỏi chủ repo, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-01); **xong 2026-12-11**: lời vào shop-facts §8.12 lượt bốn, không mở U
@@ -1045,13 +1045,20 @@ Claude thêm `35-luoc-do-don-gap.md` vào hàng *Schema* §2 của `CLAUDE.md`.
 <a id="t-447"></a>
 ### T-447 — Cửa Gấp · Bỏ gấp và khoá xếp ở mọi hàng chờ
 
-ADR-158 điểm 2 · 3. `POST /sales-orders/{id}/urgency` (thân `{reason}`) và `POST /sales-orders/{id}/urgency/clear`, lớp
+ADR-158 điểm 2 · 3. `POST /orders/{sales_order_id}/urgency` (thân `{reason}`) và `POST /orders/{sales_order_id}/urgency/clearing`, lớp
 `quay_hoac_chu_quan`, hai dòng ma trận ở `docs/product/3-be/02-vai-va-quyen.md`; lời từ chối có tên ánh xạ mã (ADR-084).
 `hang_cho.sql`, `bang_van_hanh.sql`, `LuotTruoc`, `LuotTruocDon` đọc khoá chung của T-446; thẻ đơn của quầy trả
 `urgent_since` (`Instant | null`). Hợp đồng bậc phụ, sinh lại `fe/src/lib/api/schema.ts`.
 Acceptance: test BE viết trước — bấm gấp đơn tạo sau ⇒ đứng đầu `active_orders`; khách có đơn trước đó thấy `orders_ahead`
 tăng 1; bấm lại ⇒ 200, không thêm dòng; bỏ ⇒ đơn về chỗ cũ; đơn chưa duyệt hay đã xong ⇒ từ chối; lớp `tram` ⇒ 403.
 `be-check`, Gate 1f · 1g và `./scripts/gate.sh` xanh.
+
+**Bàn giao (phần Claude, 2026-12-11).** Đường cửa sửa theo *Sửa đổi 2026-12-11* của ADR-158: `/orders/{sales_order_id}/urgency`
+và `/orders/{sales_order_id}/urgency/clearing`. Test viết trước, để ngoài repo dưới
+`../lean_wt/_claude_logs/T-447/tests/be/` — `cmd/server/t447_don_gap_test.go` (cửa, hàng chờ, `orders_ahead` của khách,
+quyền, đơn không đủ điều kiện) và `internal/tongquan/t447_luot_gap_test.go` (`LuotTruoc` · `LuotTruocDon` theo khoá chung).
+Hai file biên dịch sạch qua `go vet -overlay`. DKL-02 đã commit (`37070a9`), không cần báo lane DKL. Phiếu:
+`../lean_wt/_claude_logs/T-447/phieu.md` — giao sau T-446.
 
 <a id="t-448"></a>
 ### T-448 — Tạm gác đơn web có giờ hẹn, quầy đổi giờ hẹn
