@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Calculator, ChevronDown, ChevronRight, QrCode, ShoppingCart, Trash2 } from "lucide-react";
@@ -38,6 +38,9 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
   const qc = useQueryClient();
   const web = ma === undefined;
   const khoaNhap = web ? "web" : `qr:${ma}`;
+  // T-469 (chủ repo 2026-12-12, tạm để thử): mở trang bàn là máy nhớ bàn cho /khach/don — trang chỉ dựng phiếu khi mã hiện hành;
+  // tiến độ bàn vốn đọc công khai bằng mã này. Ghi sau khi gửi thành công vẫn giữ.
+  useEffect(() => { if (ma) ghiBanTrenMay(ma); }, [ma]);
   const nhap = useNhapKhach((s) => s.gio[khoaNhap]);
   const sua = useNhapKhach((s) => s.sua);
   const menu = useQuery({ queryKey: ["menu"], initialData: initialMenu, queryFn: async () => {

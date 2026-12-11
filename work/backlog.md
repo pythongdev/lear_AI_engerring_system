@@ -142,6 +142,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-469 **Khách gửi lượt QR ở trình duyệt khác hoặc bị quán từ chối thì `/khach/don` không có khối *Gọi tại bàn*: máy chỉ nhớ bàn sau khi gửi thành công** — L1 (chỉ FE, tạm để chủ repo thử), chủ repo yêu cầu 2026-12-12; Claude làm (Codex hết hạn mức tới 13/12) · [chi tiết](#t-469)
 - [x] T-467 **`make dev` lỗi khi bản cũ còn chạy; `make dev-stop` không có; `stop-dev.sh` bỏ qua tham số** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-467); **xong 2026-12-11**: ba bước chạy thật đạt, gate đỏ do QC-13 của VH-24
 - [x] T-466 **Lượt gọi tại bàn chưa được quầy duyệt ở `/khach/don` chưa nói rõ *quán chưa xác nhận*** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-466); **xong 2026-12-11**: phần FE xanh, gate đỏ do QC-13 của VH-24
 - [x] T-464 **Khách quét QR gọi món tại bàn không thấy lượt đã gọi ở `/khach/don` nếu chưa đăng nhập** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-464); **xong 2026-12-11**: khối *Gọi tại bàn* ở `/khach/don`, gate xanh
@@ -1016,6 +1017,20 @@ Acceptance: test BE viết trước — từ chối một đơn web ⇒ đơn c�
 (kể cả người khác, kết quả khác) ⇒ 200, giữ người gọi đầu; đơn không có dòng gọi lại ⇒ lời từ chối có tên; `outcome` sai ⇒
 400; lớp `tram` ⇒ 403; mục vào danh sách hôm trước chưa gọi vẫn được trả. `be-check`, Gate 1f · 1g và `./scripts/gate.sh`
 xanh.
+
+<a id="t-469"></a>
+### T-469 — Mở `/ban/[ma]` là máy nhớ bàn cho `/khach/don`
+
+Lời chủ repo 2026-12-12, sau khi đặt ở `/ban/3` rồi mở `/khach/don` mà không thấy lượt: *"chỉ cần mở /ban/3 tạm thời mình muốn
+test đã"*. Từ T-464, máy chỉ nhớ mã bàn (`ban-tren-may`, `fe/src/lib/khach/don-tren-may.ts`) khi `POST /qr-codes/{code}/orders`
+thành công. Claude thử trên app thật: có khoá thì khối *Gọi tại bàn* hiện đủ, cả khi đã lẫn chưa đăng nhập; lần gửi sáng nay bị
+`shop_not_seeing_orders` (I-008: không màn quầy nào mở `/counter/events`) nên không có lượt, không có khoá.
+Cách làm (Claude quyết, tạm theo lời chủ repo): `PhieuKhach` ở chế độ QR ghi mã bàn khi gắn vào trang — trang chỉ dựng nó khi
+`GET /qr-codes/{code}` trả mã hiện hành. Không lộ thêm gì: thẻ *Bàn N đã gọi* trên chính `/ban/[ma]` vốn hiện mọi lượt của bàn
+cho ai quét mã. Ghi sau khi gửi thành công giữ nguyên. `/dat-mon` không ghi.
+Acceptance: test FE — (1) dựng `PhieuKhach` với mã ⇒ `localStorage["ban-tren-may"]` là mã ấy, chưa bấm gì; (2) chế độ web không ghi;
+(3) test cũ của `fe/src/app/ban/` và `fe/src/app/khach/` xanh; gate xanh; chạy thật: mở `/ban/3` rồi `/khach/don` thấy *Gọi tại bàn 3*.
+Phạm vi (`work/scope/T-469.txt`): `fe/src/app/ban/_components/phieu-khach.tsx`, `fe/src/app/ban/qr-nho-ban.test.tsx`, `work/backlog.md`.
 
 <a id="t-467"></a>
 ### T-467 — `make dev` tự dừng bản cũ, thêm `make dev-stop`
