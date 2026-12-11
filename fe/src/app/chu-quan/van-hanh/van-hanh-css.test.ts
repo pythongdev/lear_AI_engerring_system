@@ -29,3 +29,8 @@ it("VH-12: gốc trang chỉ lề âm ngang từ sm; thẻ sát mép dưới sm"
   expect(goc.split(/\s+/).filter((c) => /^-?m[xlr]-/.test(c))).toEqual([]);
   expect(css).toMatch(/@media \(max-width: 639px\) \{\s*\.trang-van-hanh \.vh-card \{[^}]*border-radius:0/);
 });
+// VH-22 (bản thiết kế .map): sơ đồ bàn năm cột ở mọi bề rộng, không còn luật ba cột cho điện thoại.
+it("VH-22: sơ đồ bàn năm cột, không có luật đổi số cột", () => {
+  expect(css).toMatch(/\.table-map \{[^}]*grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  expect(css.match(/\.table-map \{[^}]*grid-template-columns/g)).toHaveLength(1);
+});

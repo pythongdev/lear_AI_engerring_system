@@ -461,6 +461,10 @@ Ca VH-08 đổi chữ dòng món; 55/55 ca Vận hành xanh; ảnh 390 px sáng/
 14 px tối đa hai dòng; chú giải thành viên có hình + chữ. Màu trạng thái giữ token hiện có.
 **Acceptance** ảnh 390 px: 15 bàn vừa ba hàng, không cuộn ngang, chữ không tràn ô.
 **Nhận việc**
+Claude Code tự làm 2026-12-11 trong worktree `VH-dot2`. CSS: bỏ `@media (max-width: 640px)` ba cột; `.table-map` khe 4 px;
+`.table-tile` lề ngang 0 (ở 8 px khe / 4 px lề thì *Đã mở, chưa gọi* 14 px cần ba dòng và bị cắt); số 20 px; chữ trạng thái
+tối đa hai dòng. Ca CSS *VH-22* giữ năm cột và chỉ một luật số cột. 56/56 ca Vận hành xanh; ảnh 390 px sáng/tối: năm cột,
+không cuộn ngang, chữ không bị cắt.
 
 <a id="vh-23"></a>
 ### VH-23 — Lịch sử đem ra: giờ *HH:MM*

@@ -49,17 +49,14 @@
 .trang-van-hanh .choice { padding:8px; border:1px solid var(--vh-line); border-radius:10px; }
 .trang-van-hanh .choice label { cursor:pointer; font-weight:600; }
 .trang-van-hanh .choice:has([role="checkbox"][data-state="checked"]) { background:var(--vh-field); border-color:var(--vh-accent); }
-.trang-van-hanh .table-map { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:4px; }
-.trang-van-hanh .table-tile { border:1px solid var(--vh-line); border-radius:10px; padding:8px 4px; text-align:center; overflow-wrap:anywhere; }
+.trang-van-hanh .table-map { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin-top:4px; }
+.trang-van-hanh .table-tile { border:1px solid var(--vh-line); border-radius:10px; padding:8px 0; text-align:center; overflow-wrap:anywhere; }
 .trang-van-hanh .serving { background:var(--vh-serving-bg); color:var(--vh-serving-ink); }
 .trang-van-hanh .waiting { background:var(--vh-warning-bg); color:var(--vh-warning-ink); }
 .trang-van-hanh .vacant, .trang-van-hanh .open { background:var(--vh-vacant-bg); color:var(--vh-vacant-ink); }
 .trang-van-hanh .table-tile.open { border-style:dashed; }
 .trang-van-hanh .border { border-color:var(--vh-line); }
 .trang-van-hanh .vh-alert { background:var(--vh-card); color:var(--vh-text); border:1px solid var(--vh-line); box-shadow:none; }
-@media (max-width: 640px) {
-  .trang-van-hanh .table-map { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
 
 /* Đầu trang dính (bản thiết kế .appbar): thanh điều hướng chủ quán không dính nên top:0 không đè nó. */
 .trang-van-hanh .vh-dau {
@@ -239,9 +236,10 @@
 .trang-van-hanh .vh-list > .vh-note { padding:0 12px 8px; margin:0; }
 .trang-van-hanh .table-map { list-style:none; padding:8px 12px; margin:0; }
 .trang-van-hanh .table-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:64px; }
-.trang-van-hanh .table-tile strong { font-size:16px; }
+.trang-van-hanh .table-tile strong { font-size:20px; line-height:1.15; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .table-tile i { font-style:normal; font-size:14px; line-height:1; }
-.trang-van-hanh .table-tile span { font-size:14px; line-height:1.15; }
+/* VH-22: năm cột cả ở 390 px; khe 4 px, ô không lề ngang để "Đã mở, chưa gọi" 14 px vừa hai dòng; tối đa hai dòng. */
+.trang-van-hanh .table-tile span { font-size:14px; line-height:1.15; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 .trang-van-hanh .vh-legend { display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0 12px 12px; }
 .trang-van-hanh .vh-rows { list-style:none; margin:0; padding:0; }
 .trang-van-hanh .vh-rows li { display:flex; align-items:center; gap:12px; min-height:44px; padding:8px 12px; border-top:1px solid var(--vh-line); font-size:14px; }
