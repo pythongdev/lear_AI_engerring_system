@@ -1644,6 +1644,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-436, đóng **U-134**): khách tự xoá tài khoản thì **trang chủ quán hiện thông báo bật lên** | §8.8 (lượt bảy) |
 | 2026-12-10 | Chủ repo trả lời trong hội thoại (DKL-01, trang theo dõi đơn khách): đơn web bị từ chối/huỷ thì **cảm ơn khách, báo POS và chủ quán, một trong hai gọi điện cho khách**; *ai tới trước ăn trước* **áp cả cho đơn web**, kèm hai chức năng mới **đơn gấp** và **khách bận chưa lấy được ngay**; đơn đặt trước ghi **lượt đầu tiên** kèm nhắc giờ, tới lấy muộn thì **chuyển thành gấp** (mở U-135, U-136, U-137) | §6.24 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-444, đóng U-135 · U-136 · U-137): đơn gấp do **quầy hoặc chủ quán** bấm, đứng đầu hàng và **được đếm** vào *lượt trước bạn*; đơn khách bận **tạm gác tới giờ hẹn**; đơn web bị từ chối/huỷ vào danh sách **Cần gọi lại** ở Vận hành, ghi người gọi và giờ gọi | §6.24 |
+| 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (trang *Quản lý hôm nay*, lượt ba): thứ Bảy điền **số tiền của tuần đó** cho người trả theo tháng; máy **không tự nhắc** người làm chưa xác nhận giờ đến; giữ **năm ô thời tiết ở bước Cuối buổi**; nhịp trả **theo ngày / theo tháng thay "theo tuần"** của `C26` · `C33`, mức 3 đọc là **máy giữ số chủ quán điền, không tự tính lương** | §8.12 · §8.7 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-442, duyệt ADR-158): đơn khách bận giữ tới **20 phút trước giờ hẹn**; tới lúc ấy vào hàng **theo giờ đặt**; dấu gấp **bỏ được**, có vết | §6.24 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
@@ -2193,7 +2194,8 @@ máy — vẫn đúng cả ba chứ?*; chủ quán chọn **"Đúng, cả ba m�
 
 **Phần chưa chốt:** C23 vẫn chưa có tổng đầu người. Không tự đồng nhất “theo buổi /
 theo tuần” ở C26 với “theo ngày / theo tuần” ở C33 thành công thức tính lương;
-cần làm rõ đơn vị tính và kỳ chi trả cùng đơn giá. Các vế còn thiếu được giữ tại
+cần làm rõ đơn vị tính và kỳ chi trả cùng đơn giá. *(2026-12-10, §8.12 điểm 5: nhịp trả là theo ngày hoặc theo
+tháng, thay "theo tuần"; máy không tính lương, chỉ giữ số chủ quán điền — câu đơn giá không còn cần.)* Các vế còn thiếu được giữ tại
 `work/backlog_done/admin-questions.md` §3, chưa dùng để chốt hành vi phần mềm.
 C25 nói phân công thường lệ; không tự thay luật POS gánh trạm khi người khác đi
 giao (§6.7), cũng không quyết định máy ghi mốc đổi người ngoài quầy; lời U-055 ngày 2026-09-25 chốt không ghi.
@@ -2275,7 +2277,7 @@ gì"*. Bốn lời chọn:
 
 *Cách đọc của phiên, chưa phải lời* (**F-004**): đánh giá và ghi chú ẩn thay xoá như mọi ghi nhận
 (`docs/product/2-db/01-quy-uoc-du-lieu.md`); *chỉ chủ quán* gồm cả POS không thấy. Đơn giá và cách tính tiền công
-(`C26` · `C33`) vẫn mở. Sổ việc dựng trang: `work/backlog_NV.md`.
+(`C26` · `C33`) không còn mở: máy không tính, chủ quán tự điền số (§8.12 điểm 5, 2026-12-10). Sổ việc dựng trang: `work/backlog_NV.md`.
 
 ### 8.8 Mức 1 của mảng CON NGƯỜI — **mỗi lần đổi người ở QUẦY là một mốc có giờ**
 
@@ -2654,13 +2656,15 @@ chủ quán. Nguyên văn đặt trong ngoặc kép; phần sau dấu ⇒ là c�
    làm bấm **xác nhận** trong tin, ai chưa xác nhận thì được nhắc lại. **Lượt hai cùng ngày** (đóng `U-132`), nguyên văn:
    *"tin gửi khi chủ quán nhấn nút gửi, nếu người chưa xác nhận thông báo với chủ quán 1 tiếng 1 lần trên app"* ⇒ máy
    **không tự gửi**: tin đi khi chủ quán bấm *Gửi*. Người chưa xác nhận thì **chủ quán** nhận thông báo trên app **mỗi
-   giờ một lần**. *Suy ra, chưa xác nhận* (**F-004**): thông báo dừng khi người ấy xác nhận; lời không nói máy có nhắc
-   chính người làm hay không — bản thử giữ nút *Nhắc lại* để chủ quán tự bấm. Xác nhận giờ đến **không** thay ô *có đi làm*: chủ quán vẫn tự tick (§8.7).
+   giờ một lần**. *Suy ra, chưa xác nhận* (**F-004**): thông báo dừng khi người ấy xác nhận. **Lượt ba 2026-12-10**
+   (chủ repo chọn trong câu hỏi có sẵn phương án, *"Không tự nhắc"*): máy **không** tự nhắc chính người làm chưa xác
+   nhận; chủ quán muốn nhắc thì tự bấm *Nhắc lại*. Xác nhận giờ đến **không** thay ô *có đi làm*: chủ quán vẫn tự tick (§8.7).
 2. **Thời tiết — chủ quán tự ghi, không lấy từ dịch vụ ngoài.** Nguyên văn: *"hãy làm task để chủ quan kiểm tra và xác
    nhận. chủ quản sẽ tụ tick vào ô thời tiết ngày mai thế nào và hiện trong mục giao việc ngày mai."* ⇒ máy tạo cho chủ
    quán một **việc kiểm tra thời tiết ngày mai**; chủ quán tự tick thời tiết mai thế nào; điều đã tick **hiện trong mục
-   giao việc của ngày mai**. Không thêm phụ thuộc ngoài nào. *Suy ra, chưa xác nhận* (**F-004**): các ô để tick (nắng,
-   mưa, rét…) và việc ấy nằm ở bước cuối buổi là đề xuất của bản thử, không phải lời.
+   giao việc của ngày mai**. Không thêm phụ thuộc ngoài nào. **Lượt ba 2026-12-10** (chủ repo chọn trong câu hỏi có sẵn
+   phương án, *"Giữ 5 ô, ở Cuối buổi"*): năm ô **Nắng · Mưa · Rét · Nồm · Gió to**, tick được nhiều ô cùng lúc, việc ấy
+   nằm ở bước **Cuối buổi** — giữ đúng đề xuất của bản thử.
 3. **Giờ đông · giờ vắng — máy tự tính.** Nguyên văn: *"tự tính dựa vào tình hình thực tế."* ⇒ máy tính giờ đông, giờ
    vắng từ đơn đã bán thật; chủ quán không tự đặt. *Suy ra, chưa xác nhận:* lấy bao nhiêu tuần và có tách theo thứ trong
    tuần hay không là thiết kế, không phải lời.
@@ -2671,9 +2675,12 @@ chủ quán. Nguyên văn đặt trong ngoặc kép; phần sau dấu ⇒ là c�
 5. **Tiền công — máy nhắc, chủ quán tự điền số.** Nguyên văn: *"tiền công chỉ cần nhắc chủ quán điền số chủ quán tự điền
    vào cuối buổi có người trả công theo ngày có người trả công theo tháng."* ⇒ máy **không** tự tính tiền công; cuối buổi
    máy **nhắc chủ quán điền số tiền**, chủ quán tự điền. **Mỗi người một nhịp trả: theo ngày hoặc theo tháng.** Lời này
-   hẹp câu đơn giá còn mở của `C26` · `C33` (§8.7): không cần đơn giá trên máy. *Suy ra, chưa xác nhận:* *"theo tháng"*
-   ở đây thay chữ *"theo tuần"* của `C26` · `C33`, và mức 3 *tính lương trên máy* (§8.7) nay đọc là *giữ số tiền chủ
-   quán điền trên máy*. **Lượt hai cùng ngày** (đóng `U-133`), nguyên văn:
+   hẹp câu đơn giá còn mở của `C26` · `C33` (§8.7): không cần đơn giá trên máy. **Lượt ba 2026-12-10** (chủ repo chọn trong câu hỏi
+   có sẵn phương án, *"Đúng, thay cả hai"*): *"theo tháng"* ở đây **thay** chữ *"theo tuần"* của `C26` · `C33` — nhịp trả
+   chỉ có **theo ngày** hoặc **theo tháng**; và mức 3 *tính lương trên máy* (§8.7) nay đọc là **máy giữ số tiền chủ quán
+   điền, không tự tính lương**. **Lượt hai cùng ngày** (đóng `U-133`), nguyên văn:
    *"người trả công theo tháng thì nhắc chủ quán vào thứ 7 hàng tuần"* ⇒ người trả theo ngày được nhắc **mỗi cuối buổi**;
-   người trả theo tháng được nhắc **mỗi thứ Bảy**. Lời không nói thứ Bảy nhắc điền số gì (số của tuần hay số cả tháng)
-   — bản thử ghi *nhắc thứ Bảy* và để ô điền số như người trả theo ngày.
+   người trả theo tháng được nhắc **mỗi thứ Bảy**. **Lượt ba 2026-12-10** (chủ repo chọn trong câu hỏi có sẵn phương án, *"Số của
+   tuần đó"*): mỗi thứ Bảy chủ quán điền **số tiền công của tuần vừa qua** cho người trả theo tháng. *Suy ra, chưa xác
+   nhận* (**F-004**): số của tháng là tổng các tuần đã điền — câu phương án viết *"cuối tháng máy cộng các tuần lại"*, đó
+   là lời do Claude soạn; tuần vắt qua hai tháng tính về tháng nào chưa có lời.

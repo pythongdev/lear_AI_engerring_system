@@ -35,6 +35,10 @@
   của người trả tháng còn mở U-133). Các ô thời tiết để tick là đề xuất, không phải lời.
   Lượt 3 cùng ngày — đóng U-132: tin đi khi chủ quán bấm Gửi; người chưa xác nhận thì app báo CHỦ QUÁN
   mỗi giờ một lần. Đóng U-133: người trả công theo tháng, nhắc chủ quán mỗi thứ Bảy.
+  Lượt 4 cùng ngày — chủ repo chọn bốn chỗ còn để ngỏ (§8.12): thứ Bảy điền số tiền của tuần đó; máy
+  không tự nhắc người làm chưa xác nhận (chủ quán tự bấm Nhắc lại); giữ năm ô thời tiết, tick được
+  nhiều ô, ở bước Cuối buổi; nhịp trả theo ngày / theo tháng thay "theo tuần" của C26·C33, máy chỉ
+  giữ số chủ quán điền, không tự tính lương.
 -->
 <style>
 :root{
@@ -575,14 +579,13 @@ body.ro .ro-note{display:block}
         </div>
       </section>
 
-      <!-- 9. Lời đã có và chỗ còn mở (chỉ có ở bản thử) -->
+      <!-- 9. Lời đã có (chỉ có ở bản thử) -->
       <section aria-labelledby="h-ask" data-k="ask">
-        <div class="sec-head"><h2 id="h-ask">Lời 10/12 và chỗ còn mở</h2><small>shop-facts §8.12</small></div>
+        <div class="sec-head"><h2 id="h-ask">Lời đã có (10/12)</h2><small>shop-facts §8.12</small></div>
         <ul class="ask">
           <li class="ok"><b>Đã có lời</b>Gửi giờ đến qua hộp tin, người làm xác nhận · thời tiết chủ quán tự ghi cho mai · giờ đông máy tự tính · câu nhắc chủ quán soạn, có ghi nhanh và nhắc lại cuối buổi · tiền công chủ quán tự điền, trả theo ngày hoặc tháng.</li>
           <li class="ok"><b>Lượt hai</b>Tin giờ đến đi khi chủ quán bấm Gửi; người chưa xác nhận thì app báo chủ quán mỗi giờ một lần · người trả theo tháng: nhắc chủ quán mỗi thứ Bảy.</li>
-          <li><b>Lời chưa nói</b>Thứ Bảy nhắc điền số của tuần hay của cả tháng; máy có nhắc chính người làm chưa xác nhận hay không (bản thử giữ nút Nhắc lại cho chủ quán tự bấm).</li>
-          <li><b>Đề xuất, chưa phải lời</b>Năm ô thời tiết để tick; việc ghi thời tiết đặt ở bước Cuối buổi.</li>
+          <li class="ok"><b>Lượt ba</b>Thứ Bảy điền số tiền của tuần đó · máy không tự nhắc người làm chưa xác nhận, chủ quán tự bấm Nhắc lại · giữ năm ô thời tiết, tick được nhiều ô, ở bước Cuối buổi · máy chỉ giữ số chủ quán điền, không tự tính lương.</li>
         </ul>
       </section>
 
@@ -858,8 +861,8 @@ function renderClose(){
   $('#pay').innerHTML = people.map(p => nhip[p.id]==='ngay'
     ? `<li><div class="tx"><b>${p.ten}</b><small>trả theo ngày · ${ticked.has(p.id)?'hôm nay đã tick':'hôm nay chưa tick'}</small></div>
         <span class="amt"><input inputmode="numeric" data-luong="${p.id}" value="${luong[p.id]||''}" placeholder="Số tiền" aria-label="Tiền công hôm nay của ${p.ten}, đồng"><span>đ</span></span></li>`
-    : `<li><div class="tx"><b>${p.ten}</b><small>trả theo tháng · nhắc điền mỗi thứ Bảy · lần tới 13/12</small></div>
-        <span class="amt"><input inputmode="numeric" data-luong="${p.id}" value="${luong[p.id]||''}" placeholder="Số tiền" aria-label="Tiền công của ${p.ten}, đồng"><span>đ</span></span></li>`).join('');
+    : `<li><div class="tx"><b>${p.ten}</b><small>trả theo tháng · thứ Bảy điền số của tuần · lần tới 13/12</small></div>
+        <span class="amt"><input inputmode="numeric" data-luong="${p.id}" value="${luong[p.id]||''}" placeholder="Số tiền" aria-label="Tiền công tuần này của ${p.ten}, đồng"><span>đ</span></span></li>`).join('');
 }
 
 /* ---------- Ngăn gửi giờ đến ---------- */
