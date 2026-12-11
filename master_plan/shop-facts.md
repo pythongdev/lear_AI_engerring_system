@@ -1428,6 +1428,14 @@ giới đã chốt** như bốn ranh giới ở §6.12 — cho máy chia mẻ l�
         (`U-077`); khi tới lúc ấy, đơn vào hàng **theo giờ đặt** — đứng trước những người đặt sau nó; dấu gấp bấm nhầm thì
         **bỏ được**, máy ghi ai bấm, ai bỏ, lúc nào. *Suy ra của Claude* (ADR-158 điểm 5): *tới lấy muộn* là đã qua giờ hẹn mà
         chưa trao; máy không biết khách đã tới, nên người đứng quầy bấm *Khách tới — làm gấp*, máy không tự gấp.
+      - **Lượt bốn** (2026-12-11, chủ repo chọn trong câu hỏi có sẵn phương án do Claude viết, khi thiết kế `T-445` —
+        `docs/decisions.md` **ADR-159**). Dữ kiện đặt trước câu hỏi: khách không có cửa tự huỷ đơn (§6.13), nên mọi đơn web
+        bị bỏ là do quầy hoặc chủ quán. Lời: danh sách *Cần gọi lại* gồm **mọi đơn web quán bỏ** — đơn giao tận nơi và đến
+        lấy, cả đơn **bị từ chối lúc chờ duyệt** lẫn đơn **đã nhận rồi bị huỷ**; một mục **chỉ rời danh sách khi có người
+        bấm *Đã gọi***, chưa ai gọi thì nằm đó cả sang ngày sau; khách **không nghe máy** thì vẫn bấm *Đã gọi*, chọn *không
+        nghe máy*, mục cũng rời. Khối *Cần gọi lại* hiện **ở trang Vận hành và ở màn hàng chờ quầy**, vì người đứng quầy không
+        mở trang Vận hành. *Suy ra của Claude* (ADR-159 điểm 2): đơn hotline đặt trước bị huỷ **không** vào danh sách — lời
+        chỉ nói *đơn web*.
 
 25. **Khách tự chọn bàn, và đôi khi nhân viên xếp chỗ — cả hai đều đúng; đông khách thì ngoài đời
     CÓ người đứng chờ và quán xếp hàng chờ** (chủ quán chốt 2026-09-04, trả lời `A8` và `A9`).
@@ -1646,6 +1654,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-444, đóng U-135 · U-136 · U-137): đơn gấp do **quầy hoặc chủ quán** bấm, đứng đầu hàng và **được đếm** vào *lượt trước bạn*; đơn khách bận **tạm gác tới giờ hẹn**; đơn web bị từ chối/huỷ vào danh sách **Cần gọi lại** ở Vận hành, ghi người gọi và giờ gọi | §6.24 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (trang *Quản lý hôm nay*, lượt ba): thứ Bảy điền **số tiền của tuần đó** cho người trả theo tháng; máy **không tự nhắc** người làm chưa xác nhận giờ đến; giữ **năm ô thời tiết ở bước Cuối buổi**; nhịp trả **theo ngày / theo tháng thay "theo tuần"** của `C26` · `C33`, mức 3 đọc là **máy giữ số chủ quán điền, không tự tính lương** | §8.12 · §8.7 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-442, duyệt ADR-158): đơn khách bận giữ tới **20 phút trước giờ hẹn**; tới lúc ấy vào hàng **theo giờ đặt**; dấu gấp **bỏ được**, có vết | §6.24 |
+| 2026-12-11 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-445, duyệt ADR-159): *Cần gọi lại* gồm **mọi đơn web quán bỏ** (từ chối lúc chờ duyệt và huỷ sau khi nhận); mục **chỉ rời khi bấm *Đã gọi***; không nghe máy vẫn bấm *Đã gọi*, ghi *không nghe máy*; khối hiện **ở Vận hành và màn quầy** | §6.24 (lượt bốn) |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 

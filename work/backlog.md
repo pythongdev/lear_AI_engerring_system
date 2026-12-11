@@ -108,7 +108,9 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447)
 - [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
 - [ ] T-449 **Vận hành và quầy chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 (ADR-158) · [chi tiết](#t-449)
-- [ ] T-445 **Đơn web bị từ chối hay huỷ chưa vào danh sách *Cần gọi lại* ở trang Vận hành** — L2 (lược đồ, hợp đồng, ghi người gọi), mở 2026-12-10 ở T-444 theo lời shop-facts §6.24 *lượt hai*; Claude thiết kế trước khi giao · [chi tiết](#t-445)
+- [ ] T-461 **Lược đồ chưa có danh sách *Cần gọi lại* cho đơn web quán bỏ** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-11 ở T-445 (ADR-159) · [chi tiết](#t-461)
+- [ ] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462)
+- [ ] T-463 **Vận hành và màn quầy chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 (ADR-159) · [chi tiết](#t-463)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
 - [ ] DKL-03 **Đặt đơn web xong vẫn ở `/dat-mon`, chưa chuyển sang trang theo dõi `/khach/don`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-03)
 - [ ] DKL-04 **`/khach/don` chưa có đầu trang *Đơn của bạn*, chưa tự đọc lại 15 giây, chưa chọn đơn đang theo dõi** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-04)
@@ -150,6 +152,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-445 **Đơn web bị từ chối hay huỷ chưa vào danh sách *Cần gọi lại* ở trang Vận hành** — L2 (lược đồ, hợp đồng, ghi người gọi), mở 2026-12-10 ở T-444 theo lời shop-facts §6.24 *lượt hai*; Claude thiết kế trước khi giao · [chi tiết](#t-445); **xong 2026-12-11**: ADR-159 đã chốt, mở T-461…T-463
 - [x] T-460 **Bản thiết kế *Quản lý hôm nay* chưa có lane chuyển thành code** — L1, Claude, chủ repo bảo *"hãy tiếp tục"* 2026-12-11 · mở lane QLN ở [backlog-quan-ly-ngay.md](backlog-quan-ly-ngay.md): bảng đối chiếu API · DB · FE, 16 bước, QLN-01 hỏi sáu chỗ cần lời; **xong 2026-12-11**
 - [x] T-450 **Màu, chữ, khoảng cách của FE chưa có một nguồn duy nhất: mã màu viết thẳng ở nhiều trang, máy chưa chặn** — L2 (luật gate mới, token mới của mọi trang), chủ repo yêu cầu 2026-12-11; Claude tự làm (Codex hết hạn mức tới 13/12, chủ repo chọn *"Claude tự làm"*) · [chi tiết](#t-450); **xong 2026-12-11**: 4 cặp token mới, thang chữ/lề luôn có trong `:root`, luật `ma-mau`, 16 file nợ ở 9 lát dọn chờ mở
 - [x] T-380 **Năm finding của các script gate còn mở: CSS module không bị chặn, bộ đối chiếu không có trạng thái cho bất biến thuần hành vi, mã `I-0xx` thiếu dòng §2.1 chỉ lộ ở `db-check`, dấu xanh migration bị NOTICE cắt ngang, khối commit có blob tách sẵn không chặn `HEAD` đã đổi** — L1 (chỉ script gate, test của chúng và luật §6.1; không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-11-25 (*"yêu cầu codex sửa các finding còn mở và bạn kiểm tra"*); Codex làm trong `../lean_wt/T-380`, Claude duyệt · [chi tiết](#t-380); **xong 2026-11-25**: gate cây chính xanh (Gate 1i mới, `db-check`, `be-check` 33/33)
@@ -958,6 +961,49 @@ gọi*, máy ghi người gọi và giờ gọi. Chạm lược đồ (dấu đ�
 của quầy và chủ quán) và trang Vận hành ⇒ **L2**: Claude thiết kế, ghi ADR nếu có lựa chọn, tách lát DB · BE · FE.
 Chỗ lời còn hở, hỏi ở bước thiết kế: danh sách gồm cả đơn khách tự huỷ hay chỉ đơn quán từ chối; mục rời danh sách khi nào.
 Acceptance (bước thiết kế): 1. Thiết kế + ADR nếu cần. 2. Lát DB · BE · FE thành task có Acceptance và test.
+
+**Bàn giao.** Claude làm 2026-12-11: hỏi chủ repo bốn câu có sẵn phương án (gồm đơn nào · rời khi nào · không nghe máy · hiện
+ở đâu), lời ghi ở `master_plan/shop-facts.md` §6.24 *lượt bốn* và nhật ký §7; **ADR-159** (`docs/decisions.md`) chủ repo
+duyệt cùng ngày. Tách ba lát T-461…T-463. Không đổi code; gate tài liệu chạy ở commit.
+
+<a id="t-461"></a>
+### T-461 — Lược đồ danh sách *Cần gọi lại*
+
+ADR-159 điểm 1 · 2. Migration mới: bảng `sales_order_callback` (khoá chính là đơn, khoá ngoại tới `sales_order`; loại bỏ
+`rejected` · `cancelled`; lúc vào danh sách; *lúc gọi · người gọi (khoá ngoại tới `person`) · kết quả `reached` ·
+`no_answer`* cùng rỗng hoặc cùng có) và trigger `AFTER UPDATE OF status ON sales_order` chèn một dòng khi đơn `delivery` ·
+`pickup` **vào** `cancelled` (từ `pending_confirmation` ⇒ `rejected`, từ trạng thái khác ⇒ `cancelled`), `ON CONFLICT DO
+NOTHING`; không chèn cho đơn đã huỷ trước migration. File lát mới ở `docs/product/2-db/` (số kế tiếp lúc làm; số 35 đã giữ
+cho T-446) + chữ ở hàng *Schema* §2 của `CLAUDE.md`. Một bất biến mới ở `quality/invariants.md` (*mọi đơn web vào
+`cancelled` sau migration có đúng một dòng gọi lại*) kèm câu đối chiếu (Gate 1i) — phần này Claude viết.
+Acceptance: test SQL viết trước ở `db/tests/` — đơn delivery chờ duyệt bị đưa về `cancelled` ⇒ đúng một dòng `rejected`,
+chưa gọi; đơn pickup `in_progress` bị huỷ ⇒ một dòng `cancelled`; đơn `qr_table` · `staff_pos` · `phone_preorder` bị huỷ ⇒
+không dòng; cập nhật đơn đã `cancelled` lần nữa ⇒ không thêm dòng; ghi *lúc gọi* thiếu người hay kết quả ⇒ từ chối; kết quả
+lạ ⇒ từ chối. Migration xuống chạy được. `db-check` và `./scripts/gate.sh` xanh (Gate 1e: tên bảng có ở file lát).
+
+<a id="t-462"></a>
+### T-462 — Cửa đọc *Cần gọi lại* và cửa *Đã gọi*
+
+ADR-159 điểm 3 · 4. `GET /order-callbacks` trả mọi mục chưa gọi, **không lọc theo ngày bán**, xếp lúc vào danh sách tăng
+(mã đơn, kênh, loại bỏ, lúc vào danh sách, số điện thoại, tên khách và giờ hẹn khi có; không tiền).
+`POST /orders/{sales_order_id}/callback` thân `{outcome: "reached" | "no_answer"}` ghi người của giao dịch và giờ máy. Cả
+hai lớp `quay_hoac_chu_quan`, hai dòng ma trận ở `docs/product/3-be/02-vai-va-quyen.md`; lời từ chối có tên ánh xạ mã
+(ADR-084); hợp đồng bậc phụ, sinh lại `fe/src/lib/api/schema.ts`.
+Acceptance: test BE viết trước — từ chối một đơn web ⇒ đơn có trong `GET /order-callbacks` kèm số điện thoại, loại
+`rejected`; huỷ đơn web đã nhận ⇒ loại `cancelled`; bấm *Đã gọi* ⇒ rời danh sách, dòng có người, giờ và kết quả; bấm lại
+(kể cả người khác, kết quả khác) ⇒ 200, giữ người gọi đầu; đơn không có dòng gọi lại ⇒ lời từ chối có tên; `outcome` sai ⇒
+400; lớp `tram` ⇒ 403; mục vào danh sách hôm trước chưa gọi vẫn được trả. `be-check`, Gate 1f · 1g và `./scripts/gate.sh`
+xanh.
+
+<a id="t-463"></a>
+### T-463 — Khối *Cần gọi lại* ở Vận hành và màn quầy
+
+ADR-159 điểm 5, trên trang Vận hành (`/chu-quan/van-hanh`) và màn hàng chờ quầy (`/quay`): mỗi mục một thẻ — mã đơn, kênh
+(chữ), *Từ chối* / *Huỷ*, lúc vào danh sách, tên khách khi có, số điện thoại đủ là link `tel:`; nút *Đã gọi* mở `NganDay` chọn
+*Nói được với khách* · *Không nghe máy*. Danh sách rỗng thì một câu, không ẩn khối. Đọc lại cùng nhịp với hàng chờ; sau khi
+ghi chỉ invalidate rồi đọc lại (ADR-102). Nạp skill `fe-nhat-quan`; chạm 44 px, màu qua token (ADR-152).
+Acceptance: test FE — mục hiện số dạng `tel:`; chọn kết quả gửi đúng thân một lần, bấm lặp không gửi hai lần; lời từ chối hiện
+tiếng Việt; `check-fe-rules`, `fe-check` xanh; Claude chụp 390 px sáng/tối ở cả hai màn.
 
 <a id="t-442"></a>
 ### T-442 — Đơn gấp và đơn khách bận chưa lấy được ngay

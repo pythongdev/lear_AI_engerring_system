@@ -9797,3 +9797,56 @@ phút**, cùng mốc nhắc đầu của ADR-091; (2) đơn tạm gác khi nổ 
 nó — đúng điểm 4; (3) **bỏ dấu gấp được**, máy ghi vết — đúng điểm 1 · 2.
 
 **Applies to:** `T-442` · `T-446` · `T-447` · `T-448` · `T-449` · ADR-091 · ADR-090 · ADR-153 · ADR-157 · `master_plan/shop-facts.md` §6.24 · §6.25 · §5.4.
+
+## ADR-159 — Đơn web bị quán bỏ vào danh sách *Cần gọi lại* bằng một trigger trên `sales_order`; *Đã gọi* ghi người, giờ và kết quả trên cùng dòng
+
+**Status:** **Đã chốt** 2026-12-11 (Claude Code viết ở `T-445`, mức **L2**; chủ repo duyệt cùng ngày). Lời quán:
+`master_plan/shop-facts.md` §6.24 *lượt hai* và *lượt bốn* (chủ repo chọn trong câu hỏi có sẵn phương án). Mọi cơ chế dưới đây
+là thiết kế của phiên, không phải lời.
+
+**Context:** lời chủ repo: đơn web bị từ chối hay huỷ thì trang Vận hành có mục *Cần gọi lại* kèm số điện thoại khách; ai gọi
+xong bấm *Đã gọi*, máy ghi người gọi và giờ gọi. Lượt bốn: danh sách gồm **mọi đơn web quán bỏ** — đơn `delivery` · `pickup`
+bị từ chối lúc chờ duyệt (`POST /orders/{id}/rejection`) và đơn đã nhận rồi bị huỷ (`POST /orders/{id}/cancellation`); mục
+**chỉ rời** khi có người bấm *Đã gọi*, kể cả qua ngày sau; khách không nghe máy thì vẫn bấm *Đã gọi*, ghi *không nghe máy*.
+Máy hôm nay: cả hai cửa đưa đơn về `cancelled` qua `vongdoi.ChuyenDon`; khách **không** có cửa tự huỷ (§6.13); số liên hệ
+nằm ở `sales_order.customer_phone`, bắt buộc với `delivery` · `pickup` (`sales_order_takeaway_phone_check`). Chưa có chỗ
+nào ghi một đơn đã được gọi.
+
+**Decision:**
+1. **Một bảng `sales_order_callback`, một dòng mỗi đơn cần gọi:** khoá chính là đơn (khoá ngoại tới `sales_order`), loại bỏ
+   (`rejected` khi đơn đi từ `pending_confirmation`, `cancelled` khi từ trạng thái khác), lúc vào danh sách, và bộ ba *lúc gọi
+   · người gọi (khoá ngoại tới `person`) · kết quả* (`reached` · `no_answer`) — cả ba cùng rỗng hoặc cùng có (một ràng buộc
+   kiểm). Mục *đang chờ gọi* là dòng chưa có lúc gọi. Không xoá dòng (QD không xoá cứng): danh sách đã gọi đọc lại được.
+2. **Dòng sinh bằng trigger** `AFTER UPDATE OF status ON sales_order`, khi trạng thái **vào** `cancelled` từ trạng thái khác
+   và kênh là `delivery` · `pickup`; chèn `ON CONFLICT DO NOTHING`. Một chỗ duy nhất, không cửa nào quên được — cùng cách
+   `record_revision` chụp vết. Cửa từ chối, cửa huỷ, và mọi đường sau này đưa đơn web về `cancelled` đều vào danh sách mà
+   không sửa code Go. Đơn web đã bỏ **trước** migration không vào (không bịa dòng *đã gọi* cho chúng, không đổ cả lịch sử
+   lên danh sách).
+3. **Cửa *Đã gọi*:** `POST /orders/{sales_order_id}/callback` (thân `{outcome: "reached" | "no_answer"}`), lớp
+   `quay_hoac_chu_quan` — người đứng quầy hoặc chủ quán, đúng *"1 trong 2 sẽ gọi"*. Người gọi là người của giao dịch, giờ là
+   giờ máy. Bấm lại khi đã gọi ⇒ 200 trả dòng như cũ, không ghi đè người gọi đầu tiên. Đơn không có dòng gọi lại ⇒ lời từ
+   chối có tên (ánh xạ mã như ADR-084).
+4. **Cửa đọc:** `GET /order-callbacks` (lớp `quay_hoac_chu_quan`) trả mọi mục chưa gọi, **không lọc theo ngày bán**, xếp lúc
+   vào danh sách tăng: mã đơn, kênh, loại bỏ, lúc vào danh sách, số điện thoại, tên khách (có thì trả), giờ hẹn (có thì trả).
+   Không trả tiền.
+5. **Chỗ hiện** (chủ repo chọn 2026-12-11, lượt bốn): khối *Cần gọi lại* trên trang Vận hành (chủ quán) **và** cùng khối trên
+   màn hàng chờ quầy `/quay`, vì người đứng quầy không mở trang Vận hành. Số điện thoại hiện đủ, là link `tel:` (thẻ đơn chờ
+   của Vận hành đã hiện đủ số, VH-01). Nút *Đã gọi* mở chọn *Nói được với khách* · *Không nghe máy*. Danh sách đọc lại cùng
+   nhịp với hàng chờ (tín hiệu `changed`, quay lại cửa sổ, kéo 20 giây) — không thêm loại tín hiệu.
+6. **Lời cảm ơn trên trang của khách** thuộc lane DKL (trang theo dõi đơn), không thuộc ADR này.
+
+**Lát** (mở 2026-12-11; Claude viết test trước ở lát L2, Codex làm, Claude duyệt):
+- **DB, L2 — `T-461`**: migration bảng + trigger; test SQL; một file lát mới ở `docs/product/2-db/` (số kế tiếp sau lát
+  của `T-446`).
+- **BE, L2 — `T-462`**: cửa đọc và cửa *Đã gọi*, hai dòng ma trận quyền, hợp đồng bậc phụ.
+- **FE, L1 — `T-463`**: khối *Cần gọi lại* ở Vận hành và màn quầy.
+
+**Rejected alternatives:**
+- *Suy danh sách từ `sales_order` đã huỷ, chỉ lưu dòng *đã gọi*.* Không cần trigger, nhưng ngày migration đổ mọi đơn web đã
+  huỷ trong lịch sử lên danh sách, hoặc phải bịa dòng *đã gọi* để chặn.
+- *Chèn dòng trong cửa từ chối và cửa huỷ ở Go.* Hai chỗ ghi cùng một bảng (Gate 1f một cửa mỗi ô) và đường huỷ mới sau này
+  dễ quên.
+- *Cột `callback_at` trên `sales_order`.* Trộn việc chăm khách vào bảng đơn; không có chỗ cho kết quả và người gọi gọn gàng.
+- *Giữ mục khi không nghe máy, đếm số lần gọi.* Chủ repo chọn bấm *Đã gọi* kèm *không nghe máy* (lượt bốn).
+
+**Applies to:** `T-445` · `T-461` · `T-462` · `T-463` · ADR-084 · ADR-085 · `master_plan/shop-facts.md` §6.24 · §6.13.
