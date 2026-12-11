@@ -4,6 +4,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* T-450: thang chữ (ADR-152 điểm 2) và bước lề (ADR-152 điểm 3) luôn có trong :root, để CSS thường gọi được
+   `font-size: var(--text-sm); line-height: var(--text-sm--line-height)` và `padding: calc(var(--spacing) * 3)`
+   (4/8/12/16/24 px = ×1/×2/×3/×4/×6). Tên và giá trị là của Tailwind, chỉ khai lại; `static` giữ biến cả khi không lớp
+   Tailwind nào dùng tới. */
+@theme static {
+    --spacing: 0.25rem;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+    --text-xl: 1.25rem;
+    --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl: 1.875rem;
+    --text-3xl--line-height: calc(2.25 / 1.875);
+    --default-transition-duration: 150ms;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     /* Font hệ thống: có dấu tiếng Việt, build không tải font từ mạng (QC-18). */
@@ -28,6 +47,13 @@
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-brand-soft: var(--brand-soft);
+    --color-brand-soft-foreground: var(--brand-soft-foreground);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-overlay: var(--overlay);
+    --color-overlay-foreground: var(--overlay-foreground);
     --color-muted-foreground: var(--muted-foreground);
     --color-muted: var(--muted);
     --color-secondary-foreground: var(--secondary-foreground);
@@ -64,6 +90,14 @@
     --muted-foreground: oklch(0.556 0 0);
     --accent: oklch(0.97 0 0);
     --brand: #C2410C;
+    /* T-450: chữ trên nền nhấn, nền nhấn nhạt (huy hiệu, báo cần chú ý), báo ổn, lớp phủ trên ảnh. Tương phản ≥ 4,5:1. */
+    --brand-foreground: oklch(0.985 0 0);
+    --brand-soft: #FDECDC;
+    --brand-soft-foreground: #9A3412;
+    --success: #15803D;
+    --success-foreground: #FFFFFF;
+    --overlay: #000000A6;
+    --overlay-foreground: #FFFFFF;
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
@@ -100,6 +134,13 @@
     --muted-foreground: oklch(0.708 0 0);
     --accent: oklch(0.269 0 0);
     --brand: #FF7A1A;
+    --brand-foreground: oklch(0.205 0 0);
+    --brand-soft: #3A2A18;
+    --brand-soft-foreground: #FF7A1A;
+    --success: #4ADE80;
+    --success-foreground: #052E16;
+    --overlay: #000000A6;
+    --overlay-foreground: #FFFFFF;
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);

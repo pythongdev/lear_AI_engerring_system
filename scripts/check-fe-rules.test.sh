@@ -2,6 +2,8 @@
 # Hồi quy của scripts/check-fe-rules.sh (P4-03). Claude viết trước khi có script; mỗi luật
 # một ca đỏ và một ca xanh gần giống. Fixture chỉ đọc file; không cần Node.
 # F-075: có CSS module thì đỏ, CSS thường và module trong thư mục bỏ qua thì xanh.
+# T-450 ma-mau: mã màu viết thẳng dưới src/ đỏ; globals.css, test, color-mix của token, file có dòng miễn
+# thì xanh; dòng miễn hết khớp thì đỏ. Mặc định mỗi ca dùng danh sách miễn rỗng (IGNORE=/dev/null).
 set -euo pipefail
 SCRIPT="$(cd "$(dirname "$0")" && pwd)/check-fe-rules.sh"
 TEMP_TREE="$(mktemp -d)"
@@ -10,7 +12,7 @@ check() {
   local name="$1" path="$2" expected="$3" pattern="$4" out rc=0
   mkdir -p "$TEMP_TREE/$name/$(dirname "$path")"
   cat > "$TEMP_TREE/$name/$path"
-  out="$(FE_RULES_DIR="$TEMP_TREE/$name" "$SCRIPT" 2>&1)" || rc=$?
+  out="$(FE_RULES_DIR="$TEMP_TREE/$name" FE_RULES_IGNORE="${IGNORE:-/dev/null}" "$SCRIPT" 2>&1)" || rc=$?
   if [ "$rc" != "$expected" ] || [[ "$out" != *"$pattern"* ]]; then
     printf 'FAIL %s exit %s (muốn %s, chứa: %s)\n%s\n' "$name" "$rc" "$expected" "$pattern" "$out"
     exit 1
@@ -31,10 +33,10 @@ TS
 
 # --- CSS module (F-075) -----------------------------------------------------------------
 check css_module src/page.module.css 1 'src/page.module.css: F-075 — dùng file CSS thường có lớp gốc' <<'CSS'
-.page { color: red; }
+.page { color: var(--brand); }
 CSS
 check css_plain src/page.css 0 'check-fe-rules: PASS' <<'CSS'
-.page .title { color: red; }
+.page .title { color: var(--brand); }
 CSS
 check css_module_dependency node_modules/pkg/page.module.css 0 'check-fe-rules: PASS' <<'CSS'
 .page { color: red; }
@@ -180,5 +182,62 @@ check write_ok_comment src/x.ts 0 'check-fe-rules: PASS' <<'TS'
 // không qc.setQueryData — ghi xong thì đọc lại
 export const x = 1;
 TS
+
+# --- ma-mau (T-450, ADR-102 điểm 5 · ADR-152 điểm 4) -------------------------------------
+check color_hex_css src/app/x/x.css 1 'src/app/x/x.css:2: ma-mau: mã màu viết thẳng #C2410C' <<'CSS'
+.x { padding: 8px; }
+.x .nut { background: #C2410C; }
+CSS
+check color_rgba_css src/app/x/y.css 1 'src/app/x/y.css:1: ma-mau: mã màu viết thẳng rgba(' <<'CSS'
+.y { box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+CSS
+check color_name_css src/app/x/z.css 1 'src/app/x/z.css:1: ma-mau: mã màu viết thẳng white' <<'CSS'
+.z { color: white; white-space: nowrap; }
+CSS
+check color_tailwind_tsx src/app/x/a.tsx 1 'src/app/x/a.tsx:1: ma-mau: mã màu viết thẳng bg-orange-600' <<'TS'
+export const A = () => <button className="min-h-11 bg-orange-600 px-3">Đặt</button>;
+TS
+check color_tailwind_white_alpha src/app/x/b.tsx 1 'mã màu viết thẳng bg-black/65' <<'TS'
+export const B = () => <span className="bg-black/65 text-sm">Ảnh</span>;
+TS
+check color_arbitrary_tsx src/app/x/c.tsx 1 'src/app/x/c.tsx:1: ma-mau: mã màu viết thẳng #ff9a4d' <<'TS'
+export const C = () => <span className="bg-[#ff9a4d] text-[15px]">1</span>;
+TS
+check color_ok_token src/app/x/ok.css 0 'check-fe-rules: PASS' <<'CSS'
+/* #C2410C chỉ là chú thích */
+.ok { color: var(--brand-foreground); background: color-mix(in oklch, var(--brand) 12%, var(--card)); white-space: nowrap; }
+.ok .nen { background: transparent; border-color: currentColor; }
+.ok .anh { background: url(//cdn.example/a.png); }
+CSS
+check color_ok_tailwind_token src/app/x/ok.tsx 0 'check-fe-rules: PASS' <<'TS'
+// không viết text-white hay #fff ở đây
+export const Ok = () => <a href="#mon-chinh" className="bg-brand text-brand-foreground text-sm">Xem</a>;
+TS
+check color_ok_globals src/app/globals.css 0 'check-fe-rules: PASS' <<'CSS'
+:root { --brand: #C2410C; --brand-foreground: #FFFFFF; }
+CSS
+check color_ok_test src/app/x/x.test.tsx 0 'check-fe-rules: PASS' <<'TS'
+expect(style.color).toBe("#C2410C");
+TS
+check color_ok_outside_src public/logo.css 0 'check-fe-rules: PASS' <<'CSS'
+.logo { fill: #C2410C; }
+CSS
+IGNORE_FILE="$TEMP_TREE/mien.ignore"
+printf '%s\n' '# ví dụ' 'src/app/x/cu.css   # T-999 — lát dọn' > "$IGNORE_FILE"
+IGNORE="$IGNORE_FILE" check color_ignored src/app/x/cu.css 0 'check-fe-rules: PASS' <<'CSS'
+.cu { background: #FDECDC; }
+CSS
+IGNORE="$IGNORE_FILE" check color_ignore_stale src/app/x/cu.css 1 'src/app/x/cu.css: ma-mau — dòng miễn hết khớp' <<'CSS'
+.cu { background: var(--brand-soft); }
+CSS
+IGNORE="$IGNORE_FILE" check color_ignore_missing_file src/app/x/khac.css 1 'src/app/x/cu.css: ma-mau — dòng miễn hết khớp' <<'CSS'
+.khac { color: var(--foreground); }
+CSS
+# Miễn theo file: file khác cùng thư mục vẫn bị bắt.
+mkdir -p "$TEMP_TREE/color_ignore_other_file/src/app/x"
+echo '.cu { background: #FDECDC; }' > "$TEMP_TREE/color_ignore_other_file/src/app/x/cu.css"
+IGNORE="$IGNORE_FILE" check color_ignore_other_file src/app/x/moi.css 1 'src/app/x/moi.css:1: ma-mau' <<'CSS'
+.moi { color: #111827; }
+CSS
 
 echo 'check-fe-rules.test: OK'

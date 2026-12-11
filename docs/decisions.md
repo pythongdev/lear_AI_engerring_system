@@ -9366,6 +9366,26 @@ giữ `--brand` và thêm token nút đậm — hai token phải nhớ chọn đ
 thẳng `#EA6A0C` chuyển sang token cùng lượt. **Chưa quyết** (suy ra của Claude, không phải lời chủ repo): mã tối
 `#FF7A1A` với chữ trắng chỉ khoảng 2.6:1; lời chọn này chỉ nói về chế độ sáng.
 
+**Sửa đổi 2026-12-11** (Claude Code, T-450; chủ repo yêu cầu *mọi giá trị thiết kế có tên và nằm một chỗ*): một nguồn và máy
+chặn màu.
+(a) `fe/src/app/globals.css` thêm bốn cặp token theo kiểu shadcn, giá trị sáng / tối, tương phản đo theo WCAG:
+`--brand-foreground` (chữ trên `--brand`; `oklch(0.985 0 0)` 4,96:1 / `oklch(0.205 0 0)` 6,87:1 — đúng giá trị
+`--primary-foreground` mà Yêu thích và Vận hành đang mượn, nên đổi sang không đổi màu thấy được), `--brand-soft` +
+`--brand-soft-foreground` (nền nhấn nhạt cho huy hiệu và báo cần chú ý; `#FDECDC`/`#9A3412` 6,34:1 · `#3A2A18`/`#FF7A1A`
+5,28:1), `--success` + `--success-foreground` (báo ổn; `#15803D` 5,02:1 trên nền · `#4ADE80` 11,36:1; chữ trên nó trắng 5,02:1
+· `#052E16` 8,55:1), `--overlay` + `--overlay-foreground` (lớp phủ trên ảnh `#000000A6`, chữ trắng ≥ 7:1). Không đổi giá
+trị token nào có sẵn.
+(b) Thang chữ điểm 2 và bước lề điểm 3 luôn có trong `:root` qua `@theme static` (tên và giá trị của Tailwind, chỉ khai lại):
+CSS thường dùng `font-size: var(--text-sm); line-height: var(--text-sm--line-height)` và `calc(var(--spacing) * N)`, N ∈
+1·2·3·4·6. Không đặt tên lề mới.
+(c) Điểm 4 *mã màu viết thẳng không được thêm mới* thành luật máy: `scripts/check-fe-rules.sh` luật `ma-mau` đỏ với hex,
+`rgb()`/`hsl()`/`oklch()`… có số, tên màu CSS trong file `.css`, lớp Tailwind màu cứng, ở file dưới `fe/src/` trừ
+`globals.css` và test; `color-mix()` chỉ trộn token không bị bắt. File còn nợ nằm trong `scripts/check-fe-rules.ignore`, mỗi
+dòng một file kèm lát dọn; dòng hết khớp thì đỏ. Cỡ chữ, lề, bo góc, bóng, thời gian chuyển động chưa bị máy chặn.
+**Chưa quyết** (suy ra của Claude): luật áp cả file của trang khách (`/ban`, Yêu thích, Giới thiệu) vì ADR-102 điểm 5 áp cho
+mọi màn; thang chữ và thang lề của điểm 2 · 3 vẫn chỉ nói trang chủ quán. Các trang đang chữ trắng trên `#FF7A1A` ở chế độ tối
+(2,61:1) sẽ đổi sang chữ tối khi dọn — đổi màu thấy được, cần chủ repo xem ở lát dọn.
+
 ## ADR-153 — Trang gọi món QR: cửa theo dõi bàn trả thêm danh sách lượt, huy hiệu *Đang mở* đọc từ chính phép xét nhận đơn của server, thông tin quán tĩnh là hằng số FE một chỗ
 
 **Status:** **Đã chốt** (2026-12-09, Claude Code viết ở `QR-01`, mức **L3**; chủ repo duyệt cùng ngày khi chọn *"Thêm cửa

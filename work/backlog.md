@@ -125,6 +125,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-450 **Màu, chữ, khoảng cách của FE chưa có một nguồn duy nhất: mã màu viết thẳng ở nhiều trang, máy chưa chặn** — L2 (luật gate mới, token mới của mọi trang), chủ repo yêu cầu 2026-12-11; Claude tự làm (Codex hết hạn mức tới 13/12, chủ repo chọn *"Claude tự làm"*) · [chi tiết](#t-450); **xong 2026-12-11**: 4 cặp token mới, thang chữ/lề luôn có trong `:root`, luật `ma-mau`, 16 file nợ ở 9 lát dọn chờ mở
 - [x] T-380 **Năm finding của các script gate còn mở: CSS module không bị chặn, bộ đối chiếu không có trạng thái cho bất biến thuần hành vi, mã `I-0xx` thiếu dòng §2.1 chỉ lộ ở `db-check`, dấu xanh migration bị NOTICE cắt ngang, khối commit có blob tách sẵn không chặn `HEAD` đã đổi** — L1 (chỉ script gate, test của chúng và luật §6.1; không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-11-25 (*"yêu cầu codex sửa các finding còn mở và bạn kiểm tra"*); Codex làm trong `../lean_wt/T-380`, Claude duyệt · [chi tiết](#t-380); **xong 2026-11-25**: gate cây chính xanh (Gate 1i mới, `db-check`, `be-check` 33/33)
 - [x] T-442 **Đơn gấp và đơn khách bận chưa lấy được ngay chưa có trong máy** — L3 (thứ tự đơn, hợp đồng công khai, số *lượt trước bạn*), mở 2026-12-10 ở DKL-01 theo lời `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*; U-135 · U-136 có lời 2026-12-10 (T-444); Claude thiết kế + ADR trước code · [chi tiết](#t-442); **xong 2026-12-10**: ADR-158 đã chốt, mở T-446…T-449
 - [x] QR-17 **Thẻ món dạng *Danh sách* của trang QR chưa theo bản thiết kế** — L1, Claude (hoặc Codex, Claude duyệt), mở 2026-12-10 ở QR-13 · [mô tả](backlog-qr.md#qr-17)
@@ -802,6 +803,37 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-450"></a>
+### T-450 — Một nguồn duy nhất cho màu, chữ, khoảng cách của FE
+
+Chủ repo muốn mọi giá trị thiết kế (màu, font, cỡ chữ, lề, bo góc, bóng, chuyển động) có tên và nằm một chỗ; chỗ ấy ADR-102
+điểm 5 đã chọn là `fe/src/app/globals.css`, ADR-152 đặt thang chữ, thang lề và `--brand`. Phiếu Claude viết 2026-12-11:
+`../lean_wt/_claude_logs/T-450/phieu.md`. Codex hết hạn mức tới 13/12; chủ repo chọn cho Claude tự làm và commit T-380 trước
+(T-380 cũng sửa `scripts/check-fe-rules.sh`).
+
+Acceptance viết trước khi làm:
+- A1 — Bảng kiểm kê bảy mục (màu, token cục bộ, font, cỡ chữ, lề, bo/bóng/chuyển động, `--primary`) kèm lệnh đếm chạy lại được.
+- A2 — `globals.css` chỉ có dòng thêm, không dòng `-` đổi giá trị token cũ.
+- A3 — Mỗi token màu mới có giá trị sáng và tối, tương phản ≥ 4,5:1 với nền đi cùng.
+- A4 — `scripts/check-fe-rules.sh` đỏ khi file dưới `fe/src/` (trừ `globals.css`, test) có mã màu viết thẳng; xanh khi file nằm
+  trong `scripts/check-fe-rules.ignore`; dòng miễn hết khớp thì đỏ. Ca trong `scripts/check-fe-rules.test.sh`.
+- A5 — Mọi file còn mã màu có đúng một dòng trong `check-fe-rules.ignore`.
+- A6 — Không màn nào đổi màu, cỡ chữ hay khoảng cách nhìn thấy được.
+- A7 — Danh sách lát dọn mỗi trang một lát; `./scripts/gate.sh` xanh.
+
+Phạm vi (`work/scope/T-450.txt`): `fe/src/app/globals.css` · `scripts/check-fe-rules.sh` · `scripts/check-fe-rules.test.sh` ·
+`scripts/check-fe-rules.ignore` · `work/backlog.md` · `docs/decisions.md` (sửa đổi ADR-152) · `docs/product/4-fe/01-khung-fe.md` · `.claude/skills/fe-nhat-quan/SKILL.md` (mở rộng trong lượt, §7.2).
+
+**Bàn giao 2026-12-11** (Claude làm, chưa có người duyệt độc lập). Thêm `--brand-foreground`, `--brand-soft(-foreground)`,
+`--success(-foreground)`, `--overlay(-foreground)` cả sáng và tối, số tương phản ở sửa đổi ADR-152 2026-12-11; `@theme static`
+giữ `--text-sm`…`--text-3xl`, `--spacing`, `--default-transition-duration` trong `:root`. `git diff fe/src/app/globals.css`
+không có dòng `-`. Luật `ma-mau` và 16 ca mới trong `scripts/check-fe-rules.test.sh`; 16 file còn nợ có dòng miễn (15 file ở 9
+lát `T-450/lát-1…9`, `src/components/ui/dialog.tsx` vĩnh viễn theo ADR-100). Bằng chứng: `check-fe-rules: PASS`, `fe-check:
+PASS`, 21/21 `scripts/*.test.sh` xanh. `./scripts/gate.sh` đỏ ở Gate 1b và be-check do việc dở của TKK-01 (`db/tests/i035…`,
+`i048…` chưa có; cột `deleted_phone` chưa có ở migration), không do T-450. Kiểm kê và lệnh đếm:
+`../lean_wt/_claude_logs/T-450/kiem-ke.md`, `kiem-ke.sh`. Việc tiếp: chủ repo duyệt 9 lát rồi Claude mở task, thay nhãn
+`T-450/lát-N` trong file miễn bằng mã thật.
 
 <a id="t-380"></a>
 ### T-380 — Chữa năm finding còn mở của các script gate
