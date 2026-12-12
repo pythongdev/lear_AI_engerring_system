@@ -54,7 +54,7 @@ describe("khung chủ quán", () => {
     const muc = within(nav).getByRole("link", { name: "Tổng quan" });
     expect(muc.getAttribute("href")).toBe("/chu-quan");
     expect(muc.getAttribute("aria-current")).toBe("page");
-    expect(within(nav).getAllByRole("link")).toHaveLength(3);
+    expect(within(nav).getAllByRole("link")).toHaveLength(4);
     expect(within(nav).getAllByRole("button")).toHaveLength(3);
     expect(within(nav).queryByRole("link", { name: "Sản phẩm" })).toBeNull();
     expect(screen.getByRole("heading", { name: "Tổng quan" })).toBeTruthy();
@@ -130,7 +130,7 @@ describe("khung chủ quán", () => {
     for (const [ten, cacTrang] of cacNhom) {
       const nut = moNhom(nav, ten);
       expect(nut.getAttribute("aria-expanded")).toBe("true");
-      expect(within(nav).getAllByRole("link")).toHaveLength(3 + cacTrang.length);
+      expect(within(nav).getAllByRole("link")).toHaveLength(4 + cacTrang.length);
       for (const trang of cacTrang) expect(within(nav).getByRole("link", { name: trang })).toBeTruthy();
     }
     expect(within(nav).getByRole("button", { name: "Bán hàng" }).getAttribute("aria-expanded")).toBe("false");
@@ -188,6 +188,7 @@ describe("khung chủ quán", () => {
   it("mọi mục có page.tsx thật; phát hiện route giả trong bản sao", () => {
     expect(mucChuQuan).toEqual([
       { nhan: "Tổng quan", route: "/chu-quan", nhom: "truc_tiep" },
+      { nhan: "Quản lý hôm nay", route: "/chu-quan/hom-nay", nhom: "truc_tiep" },
       { nhan: "Vận hành", route: "/chu-quan/van-hanh", nhom: "truc_tiep" },
       { nhan: "Tổng kết", route: "/chu-quan/tong-ket", nhom: "truc_tiep" },
       { nhan: "Sản phẩm", route: "/chu-quan/san-pham", nhom: "ban_hang" },

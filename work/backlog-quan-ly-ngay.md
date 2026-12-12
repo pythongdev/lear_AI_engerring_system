@@ -209,6 +209,14 @@ sau ghi, chỉ báo tải, mất kết nối giữ bản cũ).
 **Acceptance** test: route chỉ chủ quán; ba pha đổi thứ tự khối theo giờ do backend trả; tick *có đi làm* và *Đã biết* báo
 nghỉ gọi đúng một lần rồi đọc lại; mất mạng giữ bản cũ kèm mốc; `fe-check` xanh.
 **Nhận việc**
+Claude giao Codex 2026-12-11 (phiếu ở `../lean_wt/_claude_logs/QLN-10/phieu.md`); Codex từ chối mọi model (`gpt-6-astra`,
+`gpt-6-sol`: *model_not_in_accessible_catalog*), chủ repo chọn *"Claude tự làm"* 2026-12-12. **Xong 2026-12-12** — thực hiện:
+Claude, worktree `../lean_wt/QLN-10` (nhánh `codex/QLN-10`, nền `0cbc3cb`), **chưa có người duyệt độc lập**. File:
+`fe/src/app/chu-quan/hom-nay/page.tsx` · `hom-nay.test.tsx` (8 ca), `_components/hom-nay.tsx`, `_components/du-lieu-hom-nay.ts`,
+`_components/muc-chu-quan.ts` (mục *Quản lý hôm nay* sau *Tổng quan*), `chu-quan.test.tsx` (số mục điều hướng), dòng §1 · §2
+của route ở `docs/product/4-fe/01-khung-fe.md`. Dùng lại hook Tổng quan · Tổng kết kỳ · Nhân viên · Giao việc cùng khoá và
+form tick của Nhân viên. *Route chỉ chủ quán* do `KhungTheoVai` của layout chủ quán (ca ở `chu-quan.test.tsx`), không ca
+riêng. Khác bản thiết kế có lý do ở dòng §2. **Chưa làm:** chụp 390 px sáng/tối (để QLN-16, cần backend chạy).
 
 <a id="qln-11"></a>
 ### QLN-11 — Gửi giờ đến (chủ quán) và nút xác nhận (người làm)
