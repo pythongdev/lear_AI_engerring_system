@@ -9868,3 +9868,8 @@ nào ghi một đơn đã được gọi.
 Hàm vết chung `record_revision_capture` (QD-52) ghi `NEW.id` của dòng bị sửa, nên bảng có cột `id` riêng làm khoá chính và
 `sales_order_id` là khoá **duy nhất** (`sales_order_callback_sales_order_key`) — vẫn một dòng mỗi đơn, và lần ghi *Đã gọi*
 để lại vết như mọi bảng khác. Trigger chèn dùng `ON CONFLICT (sales_order_id) DO NOTHING`.
+
+**Sửa đổi 2026-12-13** (chủ repo chọn trong câu hỏi có sẵn phương án, khi Claude Code chuẩn bị `T-463`): điểm 5 bỏ màn
+hàng chờ quầy `/quay`. Khối *Cần gọi lại* **chỉ** ở trang Vận hành `/chu-quan/van-hanh`, vì `T-468` cho người đứng quầy
+mở trang ấy để nhận và duyệt đơn (lời chủ repo 2026-12-11: *"không cần làm quá nhiều page"*). Hệ quả: `T-463` làm sau
+`T-468`. Lớp quyền của hai cửa (điểm 3 · 4) không đổi.

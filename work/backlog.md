@@ -105,7 +105,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-449 **Vận hành và quầy chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462)
-- [ ] T-463 **Vận hành và màn quầy chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 (ADR-159) · [chi tiết](#t-463)
+- [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
 - [ ] DKL-03 **Đặt đơn web xong vẫn ở `/dat-mon`, chưa chuyển sang trang theo dõi `/khach/don`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-03)
 - [ ] DKL-04 **`/khach/don` chưa có đầu trang *Đơn của bạn*, chưa tự đọc lại 15 giây, chưa chọn đơn đang theo dõi** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-04)
@@ -1106,14 +1106,15 @@ phiên bàn có lượt ⇒ hiện khối với trạng thái lượt và link `
 không có phiên mở (`session: null`), không tạo đơn giả. DKL-03 sẽ sửa cùng `don.tsx` và `phieu-khach.tsx` — cần ghép khi tích hợp.
 
 <a id="t-463"></a>
-### T-463 — Khối *Cần gọi lại* ở Vận hành và màn quầy
+### T-463 — Khối *Cần gọi lại* ở trang Vận hành
 
-ADR-159 điểm 5, trên trang Vận hành (`/chu-quan/van-hanh`) và màn hàng chờ quầy (`/quay`): mỗi mục một thẻ — mã đơn, kênh
+ADR-159 điểm 5 và *Sửa đổi 2026-12-13* (chủ repo chọn: chỉ trang Vận hành, bỏ màn `/quay`; làm sau T-468), trên trang
+Vận hành (`/chu-quan/van-hanh`): mỗi mục một thẻ — mã đơn, kênh
 (chữ), *Từ chối* / *Huỷ*, lúc vào danh sách, tên khách khi có, số điện thoại đủ là link `tel:`; nút *Đã gọi* mở `NganDay` chọn
 *Nói được với khách* · *Không nghe máy*. Danh sách rỗng thì một câu, không ẩn khối. Đọc lại cùng nhịp với hàng chờ; sau khi
 ghi chỉ invalidate rồi đọc lại (ADR-102). Nạp skill `fe-nhat-quan`; chạm 44 px, màu qua token (ADR-152).
 Acceptance: test FE — mục hiện số dạng `tel:`; chọn kết quả gửi đúng thân một lần, bấm lặp không gửi hai lần; lời từ chối hiện
-tiếng Việt; `check-fe-rules`, `fe-check` xanh; Claude chụp 390 px sáng/tối ở cả hai màn.
+tiếng Việt; `check-fe-rules`, `fe-check` xanh; Claude chụp 390 px sáng/tối, vai chủ quán và vai quầy.
 
 <a id="t-442"></a>
 ### T-442 — Đơn gấp và đơn khách bận chưa lấy được ngay

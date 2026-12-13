@@ -1434,7 +1434,9 @@ giới đã chốt** như bốn ranh giới ở §6.12 — cho máy chia mẻ l�
         lấy, cả đơn **bị từ chối lúc chờ duyệt** lẫn đơn **đã nhận rồi bị huỷ**; một mục **chỉ rời danh sách khi có người
         bấm *Đã gọi***, chưa ai gọi thì nằm đó cả sang ngày sau; khách **không nghe máy** thì vẫn bấm *Đã gọi*, chọn *không
         nghe máy*, mục cũng rời. Khối *Cần gọi lại* hiện **ở trang Vận hành và ở màn hàng chờ quầy**, vì người đứng quầy không
-        mở trang Vận hành. *Suy ra của Claude* (ADR-159 điểm 2): đơn hotline đặt trước bị huỷ **không** vào danh sách — lời
+        mở trang Vận hành — **thay 2026-12-13** (chủ repo chọn trong câu hỏi có sẵn phương án, `T-463`): khối **chỉ ở trang
+        Vận hành**, vì người đứng quầy nay mở trang ấy để nhận và duyệt đơn (`T-468`). *Suy ra của Claude* (ADR-159 điểm
+        2): đơn hotline đặt trước bị huỷ **không** vào danh sách — lời
         chỉ nói *đơn web*.
 
 25. **Khách tự chọn bàn, và đôi khi nhân viên xếp chỗ — cả hai đều đúng; đông khách thì ngoài đời
@@ -1656,6 +1658,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-11 | Chủ repo chọn trong câu hỏi có sẵn phương án (QLN-01, trang *Quản lý hôm nay*, lượt bốn): tiền công **chỉ là sổ ghi, không lấy từ két**; tuần vắt hai tháng thuộc **tháng của ngày thứ Bảy**; bố trí trạm **chỉ nhắc chữ theo luật**, không gợi ý tên; **không** xin tạm ứng trên app; **ghi âm làm luôn**, giữ tới khi xoá; nhắc nhanh gửi **mọi người làm** | §8.12 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-442, duyệt ADR-158): đơn khách bận giữ tới **20 phút trước giờ hẹn**; tới lúc ấy vào hàng **theo giờ đặt**; dấu gấp **bỏ được**, có vết | §6.24 |
 | 2026-12-11 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-445, duyệt ADR-159): *Cần gọi lại* gồm **mọi đơn web quán bỏ** (từ chối lúc chờ duyệt và huỷ sau khi nhận); mục **chỉ rời khi bấm *Đã gọi***; không nghe máy vẫn bấm *Đã gọi*, ghi *không nghe máy*; khối hiện **ở Vận hành và màn quầy** | §6.24 (lượt bốn) |
+| 2026-12-13 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-463, *Sửa đổi 2026-12-13* của ADR-159): khối *Cần gọi lại* **chỉ ở trang Vận hành**, bỏ màn hàng chờ quầy `/quay`, vì người đứng quầy mở trang Vận hành từ T-468 | §6.24 (lượt bốn) |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
