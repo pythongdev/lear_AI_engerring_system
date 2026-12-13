@@ -8,7 +8,6 @@
 # --- lát 1 · Khoản chi (~40 chỗ) ---------------------------------------------------------------------
 src/app/chu-quan/_components/khoan-chi.css            # T-451 — bộ --kc-* tự đặt, cam #ff7a1a viết thẳng
 # --- lát 3 · Giới thiệu quán (~30 chỗ) ----------------------------------------------------------------
-src/app/gioi-thieu/page.tsx                           # T-453 — bảng màu nâu kem riêng, sáng và tối
 # --- lát 4 · Yêu thích của khách (~24 chỗ) -----------------------------------------------------------
 src/components/khach/yeu-thich/yeu-thich.css          # T-454 — bóng đổ hex trong suốt
 src/components/khach/yeu-thich/dia.tsx                # T-454 — hình vẽ SVG đĩa sứ

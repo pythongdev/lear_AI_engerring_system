@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 - [ ] T-451 **Khoản chi còn mã màu viết thẳng (~40 chỗ), chưa dùng token chung** — L1, lát 1 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
-- [ ] T-453 **Giới thiệu quán còn mã màu viết thẳng (~30 chỗ), chưa dùng token chung** — L1, lát 3 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-455 **Sản phẩm của chủ quán còn mã màu viết thẳng (~17 chỗ), chưa dùng token chung** — L1, lát 5 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-456 **Combo còn mã màu viết thẳng (~16 chỗ), chưa dùng token chung** — L1, lát 6 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
@@ -142,6 +141,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [ ] T-461 **Lược đồ chưa có danh sách *Cần gọi lại* cho đơn web quán bỏ** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-11 ở T-445 (ADR-159) · [chi tiết](#t-461)
+- [x] T-453 **Giới thiệu quán còn mã màu viết thẳng (~30 chỗ), chưa dùng token chung** — L1, lát 3 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459); **xong 2026-12-13**: token chung thay bảng nâu kem, chủ repo duyệt ảnh 390 px sáng/tối (*"đồng ý"*)
 - [x] T-470 **Khách gọi tại bàn bấm *Đơn đã đặt* thì ra `/khach/don`, không ra trang theo dõi của bàn `/ban/[ma]/theo-doi`** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-12; Claude làm · [chi tiết](#t-470)
 - [x] T-469 **Khách gửi lượt QR ở trình duyệt khác hoặc bị quán từ chối thì `/khach/don` không có khối *Gọi tại bàn*: máy chỉ nhớ bàn sau khi gửi thành công** — L1 (chỉ FE, tạm để chủ repo thử), chủ repo yêu cầu 2026-12-12; Claude làm (Codex hết hạn mức tới 13/12) · [chi tiết](#t-469)
 - [x] T-467 **`make dev` lỗi khi bản cũ còn chạy; `make dev-stop` không có; `stop-dev.sh` bỏ qua tham số** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-467); **xong 2026-12-11**: ba bước chạy thật đạt, gate đỏ do QC-13 của VH-24
