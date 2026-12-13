@@ -149,7 +149,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-464 **Khách quét QR gọi món tại bàn không thấy lượt đã gọi ở `/khach/don` nếu chưa đăng nhập** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-464); **xong 2026-12-11**: khối *Gọi tại bàn* ở `/khach/don`, gate xanh
 - [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
 - [ ] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447)
-- [ ] T-446 **Lược đồ chưa có dấu gấp của đơn và khoá xếp hàng chung** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-10 ở T-442 (ADR-158) · [chi tiết](#t-446)
+- [x] T-446 **Lược đồ chưa có dấu gấp của đơn và khoá xếp hàng chung** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-10 ở T-442 (ADR-158) · [chi tiết](#t-446); **xong 2026-12-13**: migration bước 60, test SQL xanh, gate đỏ chỉ QC-13 của VH-24
 - [x] T-452 **Gọi món của khách `/ban`, `/thuc-don` còn mã màu viết thẳng (~38 chỗ), chưa dùng token chung** — L1, lát 2 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [x] QLN-01 **Bản thiết kế *Quản lý hôm nay* cần lời sáu chỗ** — L1, Claude hỏi chủ repo, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-01); **xong 2026-12-11**: lời vào shop-facts §8.12 lượt bốn, không mở U
 - [x] QLN-09 **Người làm chưa xin được tạm ứng trên app** — **bỏ 2026-12-11** theo lời QLN-01 (d): chủ quán tự ghi · [mô tả](backlog-quan-ly-ngay.md#qln-09)
@@ -1152,6 +1152,16 @@ giao dịch ROLLBACK: đỏ khi chưa có lược đồ; xanh với migration nh
 bốn bản nháp cố ý sai (khoá bỏ qua dấu, thiếu chỉ mục duy nhất, nhận dấu cho đơn chờ duyệt, vai ghi sửa được lý do) đều bị
 bắt. Phiếu cho Codex: `../lean_wt/_claude_logs/T-446/phieu.md` — giao khi Codex có lại hạn mức (2026-12-13). Khi tích hợp,
 Claude thêm `35-luoc-do-don-gap.md` vào hàng *Schema* §2 của `CLAUDE.md`.
+
+**Bàn giao (2026-12-13).** Thực hiện: Codex (`gpt-6-luna` — tài khoản ChatGPT không còn nhận `gpt-6-astra` hay
+`gpt-6-sol`), duyệt và tích hợp: Claude; nhánh `codex/T-446` từ `456d7da`. File: migration
+`20261213120000_don_gap` (bước 60), `db/tests/t446_order_urgency_queue_key.sql` (giữ nguyên bản Claude viết trước),
+`docs/product/2-db/35-luoc-do-don-gap.md`, dòng bước 60 ở `07-thu-tu-migration.md`, `models.go` sqlc sinh lại ở mọi miền.
+Phần Claude lúc tích hợp: dòng file lát ở hàng *Schema* của `CLAUDE.md`; 10 tên ràng buộc `sales_order_urgency_*` ở
+`x-constraint-errors` với giá trị `unreviewed`, hợp đồng `0.100.0` → `0.101.0` (khuôn TKK-01) — T-447 duyệt từng tên, nhất là
+`sales_order_urgency_order_state_check` → `order_transition_not_allowed`. Sandbox Codex không tới Docker; Claude chạy
+`db-check` ở worktree: test T-446 PASS, mọi file lỗi kêu đúng, chỉ FAIL QC-13 ở `be/internal/tongquan/bang_van_hanh.go`
+(có từ VH-24, không do lát này). Tiếp: T-447 · T-448 giao Codex trên nhánh có commit này.
 
 <a id="t-447"></a>
 ### T-447 — Cửa Gấp · Bỏ gấp và khoá xếp ở mọi hàng chờ

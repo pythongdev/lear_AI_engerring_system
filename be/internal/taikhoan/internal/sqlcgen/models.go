@@ -666,6 +666,17 @@ type SalesOrder struct {
 	CustomerAccountID       pgtype.Int8
 }
 
+type SalesOrderUrgency struct {
+	ID                int64
+	SalesOrderID      int64
+	ReasonCode        string
+	MarkedAt          pgtype.Timestamptz
+	MarkedByPersonID  int64
+	ClearedAt         pgtype.Timestamptz
+	ClearedByPersonID pgtype.Int8
+	CreatedAt         pgtype.Timestamptz
+}
+
 type ShopBlindSpell struct {
 	ID                 int64
 	StartedAt          pgtype.Timestamptz
