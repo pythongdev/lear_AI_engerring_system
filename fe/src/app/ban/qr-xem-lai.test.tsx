@@ -33,7 +33,7 @@ const nutXem = () => within(thanh()).getByRole("button", { name: "Xem lại" }) 
 const ngan = () => within(screen.getByRole("dialog", { name: "Xem lại · Bàn 3" }));
 const gio = () => useNhapKhach.getState().gio["qr:ma-xem"] ?? [];
 function themBanhCuonKemCanh() {
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Bánh cuốn" }));
+  fireEvent.click(screen.getByRole("button", { name: "Chọn lựa chọn Bánh cuốn" }));
   const d = within(screen.getByRole("dialog", { name: "Bánh cuốn" }));
   fireEvent.click(d.getByRole("button", { name: "Thêm một" }));
   fireEvent.click(d.getByRole("button", { name: "Thêm một bát canh Ít rau" }));

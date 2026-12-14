@@ -330,7 +330,6 @@
 .khach-menu .menu-thanh-phan { grid-column: 1 / -1; margin: -2px 0 4px; color: var(--muted); font-size: 13px; }
 .khach-menu .menu-them-hang { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .khach-menu .menu-mac-dinh { min-width: 0; overflow: hidden; color: var(--muted); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.khach-menu .menu-them { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 700; }
 /* T-474: đầu màn, bước, lọc theo bản thiết kế ba dạng (docs/product/4-fe/thiet_ke/styke/ban-qr-3-dang-ui-ux-pro-max.html).
    Đầu màn một hàng: ảnh 44 px · tên quán + nhãn Bàn N dạng viên · nút biểu tượng Theo dõi món 44 px. */
 .khach-menu .qr-dau { padding-top: 12px; }
@@ -367,3 +366,19 @@
 .khach-menu .menu-nhan { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
 .khach-menu .menu-nhan span { padding: 1px 8px; border-radius: 999px; background: var(--card); color: var(--muted); font-size: 12px; }
 .khach-menu .menu-card.dang-the .menu-quantity { margin-top: 6px; }
+/* T-476: dạng Danh sách của màn QR — ảnh 76 px, tên + giá hàng đầu; dưới là dòng phụ (thành phần combo · lựa chọn mặc định)
+   kèm "Chi tiết ›" bên trái và + tròn 44 px / − số + bên phải. Huy hiệu số lên góc phải trên của ảnh. */
+.khach-menu .menu-card.dang-danh-sach { align-items: center; padding: 10px; }
+.khach-menu .menu-card.dang-danh-sach .menu-card-heading { align-items: baseline; margin-bottom: 2px; }
+.khach-menu .menu-card.dang-danh-sach .menu-price, .khach-menu .menu-card.dang-danh-sach .menu-price p { font-size: 14px; }
+.khach-menu .menu-card.dang-danh-sach > .menu-so-trong-gio { top: 4px; left: 74px; }
+.khach-menu .menu-card.dang-danh-sach .menu-image img { object-fit: cover; }
+.khach-menu .menu-card.dang-danh-sach .menu-them-hang { align-items: flex-end; margin-top: 0; }
+.khach-menu .menu-dong-hai { display: grid; flex: 1; justify-items: start; min-width: 0; }
+.khach-menu .menu-phu { display: -webkit-box; margin: 0; overflow: hidden; color: var(--muted); font-size: 13px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.khach-menu .menu-phu .menu-thanh-phan, .khach-menu .menu-phu .menu-mac-dinh { display: inline; margin: 0; overflow: visible; white-space: normal; }
+.khach-menu .menu-phu .menu-thanh-phan + .menu-mac-dinh::before { content: " · "; }
+.khach-menu .menu-chi-tiet-link { position: relative; display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--accent); font-size: 13px; font-weight: 600; }
+.khach-menu .menu-chi-tiet-link::after { content: ""; position: absolute; inset: -6px -8px; }
+.khach-menu .menu-so.menu-so--tron { padding: 0; border-color: transparent; background: transparent; }
+.khach-menu .menu-so .menu-them-tron { width: 44px; height: 44px; box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 30%, transparent); }

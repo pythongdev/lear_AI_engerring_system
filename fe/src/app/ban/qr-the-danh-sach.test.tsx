@@ -1,6 +1,5 @@
-// QR-17 (work/backlog-qr.md#qr-17): thẻ món dạng Danh sách của trang QR theo bản thiết kế — nút + Thêm 44 px mở ngăn chọn
-// (QR-06), huy hiệu số nằm trên góc ảnh và đổi theo giỏ, dòng phụ là lựa chọn mặc định, dòng thành phần combo đọc từ
-// `combo.items` của GET /menu; không còn thanh "Thêm vào giỏ − 0 +". Dạng Thẻ: xem T-475 bên dưới.
+// QR-17 (work/backlog-qr.md#qr-17), đổi ở T-476: thẻ món dạng Danh sách của trang QR — huy hiệu số trên góc ảnh đổi theo
+// giỏ, dòng phụ là lựa chọn mặc định, dòng thành phần combo đọc từ `combo.items` của GET /menu. Dạng Thẻ: xem T-475.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -36,33 +35,47 @@ async function mo() {
 const the = (ten: string) => Array.from(document.querySelectorAll<HTMLElement>("[data-component=ProductCard], [data-component=ComboCard]"))
   .find((t) => t.querySelector("h3")?.textContent === ten)!;
 
-it("QR-17: dạng Danh sách có nút + Thêm, dòng lựa chọn mặc định, thành phần combo; không còn thanh − 0 +", async () => {
+// T-476 (mục T-473) đổi QR-17: dạng Danh sách — + tròn thêm thẳng như T-471 (không mở ngăn), có trong giỏ thì nở thành
+// − số +; "Chi tiết ›" (tên "Chọn lựa chọn …") mở ngăn chọn, ở mọi món như dạng Thẻ (ngăn còn chọn canh kèm).
+it("T-476: dạng Danh sách có dòng lựa chọn mặc định, thành phần combo, Chi tiết › và + tròn; không còn nút chữ Thêm", async () => {
   await mo();
   const banh = the("Bánh cuốn");
-  expect(within(banh).getByRole("button", { name: "Thêm Bánh cuốn" }).textContent).toBe("Thêm");
   expect(banh.querySelector(".menu-mac-dinh")?.textContent).toBe("Thịt · Vừa");
   expect(the("Canh").querySelector(".menu-mac-dinh")?.textContent).toBe("Không có lựa chọn");
+  const them = within(banh).getByRole("button", { name: "Thêm Bánh cuốn" });
+  expect(them.textContent).toBe("");
+  expect(them.className).toContain("menu-them-tron");
   expect(within(banh).queryByRole("button", { name: "Bớt Bánh cuốn" })).toBeNull();
-  expect(banh.querySelector(".menu-quantity")).toBeNull();
+  expect(within(banh).getByRole("button", { name: "Chọn lựa chọn Bánh cuốn" }).textContent).toBe("Chi tiết");
   const combo = the("Đầy đặn");
   expect(combo.querySelector(".menu-thanh-phan")?.textContent).toBe("2 bánh cuốn · 1 canh");
   expect(within(combo).queryByRole("button", { name: /Thành phần/ })).toBeNull();
   expect(within(combo).getByRole("button", { name: "Thêm combo Đầy đặn" })).toBeTruthy();
+  expect(within(combo).getByRole("button", { name: "Chọn lựa chọn combo Đầy đặn" })).toBeTruthy();
 });
 
-it("QR-17: + Thêm mở ngăn chọn; huy hiệu trên ảnh đổi theo giỏ", async () => {
+it("T-476: + thêm thẳng không mở ngăn, nở thành − số +; huy hiệu trên ảnh đổi theo giỏ; Chi tiết mở ngăn", async () => {
   await mo();
   const banh = () => the("Bánh cuốn");
   expect(banh().querySelector(":scope > .menu-so-trong-gio")).toBeNull();
   fireEvent.click(within(banh()).getByRole("button", { name: "Thêm Bánh cuốn" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(banh().querySelector(":scope > .menu-so-trong-gio")?.getAttribute("aria-label")).toBe("Bánh cuốn: 1 trong giỏ");
+  expect(banh().querySelector(".menu-so output")?.textContent).toBe("1");
+  fireEvent.click(within(banh()).getByRole("button", { name: "Thêm Bánh cuốn" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByLabelText("Bánh cuốn: 2 trong giỏ").textContent).toBe("2");
+  fireEvent.click(within(banh()).getByRole("button", { name: "Bớt Bánh cuốn" }));
+  fireEvent.click(within(banh()).getByRole("button", { name: "Bớt Bánh cuốn" }));
+  expect(within(banh()).getByRole("button", { name: "Thêm Bánh cuốn" }).className).toContain("menu-them-tron");
+  fireEvent.click(within(the("Đầy đặn")).getByRole("button", { name: "Thêm combo Đầy đặn" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByLabelText("Đầy đặn: 1 trong giỏ").textContent).toBe("1");
+  fireEvent.click(within(banh()).getByRole("button", { name: "Chọn lựa chọn Bánh cuốn" }));
   const ngan = screen.getByRole("dialog");
   expect(ngan.getAttribute("data-component")).toBe("NganChonMon");
   fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
-  expect(banh().querySelector(":scope > .menu-so-trong-gio")?.getAttribute("aria-label")).toBe("Bánh cuốn: 1 trong giỏ");
-  expect(banh().querySelector(".menu-card-heading .menu-so-trong-gio")).toBeNull();
-  fireEvent.click(within(banh()).getByRole("button", { name: "Thêm Bánh cuốn" }));
-  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Thêm vào giỏ" }));
-  expect(screen.getByLabelText("Bánh cuốn: 2 trong giỏ").textContent).toBe("2");
+  expect(screen.getByLabelText("Bánh cuốn: 1 trong giỏ").textContent).toBe("1");
 });
 
 // T-475 (mục T-473): dạng Thẻ theo bản thiết kế ba dạng — dòng thành phần combo thay nút gập Thành phần, chip lựa chọn

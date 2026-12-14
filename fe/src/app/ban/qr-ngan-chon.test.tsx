@@ -32,7 +32,8 @@ function moMenu(qr = true) {
 }
 const ngan = () => within(screen.getByRole("dialog", { name: "Bánh cuốn" }));
 const gio = () => useNhapKhach.getState().gio["qr:ma-ngan"] ?? [];
-const moNgan = (ten: string) => { const nut = screen.getByRole("button", { name: `Thêm ${ten}` }); nut.focus(); fireEvent.click(nut); return nut; };
+// T-476: dạng Danh sách mở ngăn bằng "Chi tiết ›" (tên "Chọn lựa chọn …"); + thêm thẳng.
+const moNgan = (ten: string) => { const nut = screen.getByRole("button", { name: `Chọn lựa chọn ${ten}` }); nut.focus(); fireEvent.click(nut); return nut; };
 
 it("QR-06: thẻ không còn nhóm lựa chọn; ngăn mặc định theo is_default, chọn Chay thì ẩn Lượng nhân", () => {
   moMenu();
@@ -45,7 +46,7 @@ it("QR-06: thẻ không còn nhóm lựa chọn; ngăn mặc định theo is_def
   expect(ngan().queryByRole("group", { name: /Lượng nhân/ })).toBeNull();
 });
 
-it("QR-06: thêm món kèm 2 bát Ít rau ra hai dòng giỏ đúng option_ids; nút đổi chữ; focus trả về nút Thêm", async () => {
+it("QR-06: thêm món kèm 2 bát Ít rau ra hai dòng giỏ đúng option_ids; nút đổi chữ; focus trả về nút mở ngăn", async () => {
   moMenu();
   const nut = moNgan("Bánh cuốn");
   expect(ngan().getByText("Giỏ chưa có canh. Chọn luôn ở đây cho tiện.")).toBeTruthy();
