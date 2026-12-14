@@ -19,12 +19,14 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
   robots: { index: false, follow: false },
+  // Google Dịch bọc chữ vào thẻ <font>, React mất dấu nút và sập với lỗi removeChild (chủ repo, 2026-11-08).
+  other: { google: "notranslate" },
   ...(baseUrl ? { metadataBase: new URL(baseUrl) } : {}),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className="font-sans" suppressHydrationWarning>
+    <html lang="vi" translate="no" className="font-sans notranslate" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptGiaoDien }} />
       </head>

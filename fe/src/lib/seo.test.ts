@@ -23,9 +23,12 @@ for (const base of [undefined, "https://example.com///"]) {
         description,
         openGraph: { locale: "vi_VN", siteName: "Bánh cuốn Bà Thanh", type: "website", title: "Bánh cuốn Bà Thanh", description },
         robots: { index: false, follow: false },
+        other: { google: "notranslate" },
         ...(base ? { metadataBase: new URL("https://example.com") } : {}),
       });
       expect(renderToStaticMarkup(Layout({ children: "" } as Parameters<typeof Layout>[0]))).toContain('lang="vi"');
+      // Chặn Google Dịch sửa DOM làm React sập (removeChild), chủ repo 2026-11-08.
+      expect(renderToStaticMarkup(Layout({ children: "" } as Parameters<typeof Layout>[0]))).toContain('translate="no"');
     });
 
     it("A2: trang chủ bật index và chỉ có canonical khi có địa chỉ gốc", async () => {
