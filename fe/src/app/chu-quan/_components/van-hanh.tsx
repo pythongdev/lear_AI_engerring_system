@@ -253,9 +253,10 @@ function SoSanhCongThu({ serving, chon }: { serving: Phien[]; chon: Phien[] }) {
   return <div className="vh-so-sanh" role="status">
     <div role="table" aria-label="So sánh tổng thiếu khi cộng thử">
       <div className="ss-row ss-h" role="row"><span className="ss-l" role="columnheader" />{cotTongThieu.map((c) => <span key={c} role="columnheader">{c}</span>)}<span className="ss-t" role="columnheader">Cộng</span></div>
+      {/* T-472 (chủ repo 2026-12-14): kết quả *Sau khi cộng* lên đầu, rồi *Trước khi cộng*, rồi từng hàng *Thêm*. */}
+      {hang("Sau khi cộng", sau, "ss-after")}
       {hang("Trước khi cộng", truoc, "")}
       {chon.map((p) => <Fragment key={p.table_session_id}>{hang(`Thêm ${nhanBanNgan(p)}`, (c) => cong(thuCot(p.items, c), "missing"), "ss-add", "+")}</Fragment>)}
-      {hang("Sau khi cộng", sau, "ss-after")}
     </div>
     <p className="ss-note">Tổng thiếu từ <b>{tong(truoc)}</b> lên <b>{tong(sau)}</b> (+{tong(them)}) nếu nhận {chon.length} bàn này. <a href="#vh-thieu">Xem ở Tổng thiếu</a></p>
   </div>;
