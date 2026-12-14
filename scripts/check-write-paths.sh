@@ -8,7 +8,8 @@
 #   *.up.sql theo tên: CREATE/DROP/RENAME xác định bảng còn tồn tại; bảng được
 #   ghi trong thân hàm $$ thuộc migration; REVOKE INSERT/UPDATE FROM shop_app
 #   giữ riêng loại ghi ấy; GRANT UPDATE (cột…) TO shop_app đứng sau trao lại
-#   đúng các cột ấy, REVOKE đứng sau nữa rút cả quyền cột (như PostgreSQL); GRANT INSERT (cột…)
+#   đúng các cột ấy — kể cả trên bảng hàm trigger ghi (T-462: trigger chèn dòng,
+#   vai ghi sửa đúng các cột được trao), REVOKE đứng sau nữa rút cả quyền cột (như PostgreSQL); GRANT INSERT (cột…)
 #   trao lại ô thêm của bảng, database giữ cột nào (CHAT-35). --list in bảng<TAB>loại<TAB>cột hoặc -<TAB>gói/cửa.
 #   sqlc.yaml theo đúng khuôn ADR-093: mỗi mục một miền, đủ sql/ và các cửa;
 #   mọi .sql dưới internal/<miền>/sql/ có một annotation và một câu (từ T-165
@@ -170,7 +171,8 @@ sub add_cell {
     my ($f, $line, $door, $table, $kind, $col) = @_;
     if (!$tables{$table}) { error_at($f, $line, "không nhận ra bảng đích $table"); }
     my $regranted = ($kind eq 'sửa' && $granted{$table}{$col}) || ($kind eq 'thêm' && $granted_ins{$table});
-    if ($owned{$table}{'*'} || ($owned{$table}{$kind} && !$regranted)) { error_at($f, $line, "ô $table $kind thuộc migration"); }
+    my $sua_cot = $kind eq 'sửa' && $granted{$table}{$col};
+    if (($owned{$table}{'*'} && !$sua_cot) || ($owned{$table}{$kind} && !$regranted)) { error_at($f, $line, "ô $table $kind thuộc migration"); }
     $cells{join("\t", $table, $kind, $col)}{$door} = "$f:$line";
 }
 sub assignments {

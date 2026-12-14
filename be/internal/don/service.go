@@ -27,6 +27,8 @@ import (
 var TaoLuotGoi = authz.Door{Code: "don/tao_luot_goi", Need: authz.NeedCounterOrCustomer}
 var DanhDauGap = authz.Door{Code: "don/danh_dau_gap", Need: authz.NeedCounterOrOwner}
 var BoGap = authz.Door{Code: "don/bo_gap", Need: authz.NeedCounterOrOwner}
+var DocDanhSachGoiLai = authz.Door{Code: "don/doc_goi_lai", Need: authz.NeedCounterOrOwner}
+var DaGoi = authz.Door{Code: "don/da_goi", Need: authz.NeedCounterOrOwner}
 var Duyet = authz.Door{Code: "don/duyet", Need: authz.NeedCounterOrOwner}
 var TuChoi = authz.Door{Code: "don/tu_choi", Need: authz.NeedCounterOrOwner}
 var Huy = authz.Door{Code: "don/huy", Need: authz.NeedCounter}
@@ -99,6 +101,25 @@ type Service struct {
 	boGioBan   bool
 }
 
+type OrderCallbackEntry struct {
+	SalesOrderID     int64      `json:"sales_order_id"`
+	ChannelCode      string     `json:"channel_code"`
+	CancelKind       string     `json:"cancel_kind"`
+	ListedAt         time.Time  `json:"listed_at"`
+	CustomerPhone    string     `json:"customer_phone"`
+	CustomerName     *string    `json:"customer_name"`
+	CustomerNeededAt *time.Time `json:"customer_needed_at"`
+}
+
+type OrderCallback struct {
+	SalesOrderID     int64     `json:"sales_order_id"`
+	CancelKind       string    `json:"cancel_kind"`
+	ListedAt         time.Time `json:"listed_at"`
+	CalledAt         time.Time `json:"called_at"`
+	CalledByPersonID int64     `json:"called_by_person_id"`
+	CallOutcome      string    `json:"call_outcome"`
+}
+
 func NewService(pool *pgxpool.Pool, visibility realtime.Visibility) *Service {
 	return &Service{pool: pool, visibility: visibility}
 }
@@ -106,6 +127,60 @@ func NewService(pool *pgxpool.Pool, visibility realtime.Visibility) *Service {
 func (s *Service) WithBoGioBan(bo bool) *Service {
 	s.boGioBan = bo
 	return s
+}
+
+// DanhSachGoiLai đọc mọi mục còn chờ, không giới hạn theo ngày bán.
+func (s *Service) DanhSachGoiLai(ctx context.Context, personID int64) ([]OrderCallbackEntry, error) {
+	out := make([]OrderCallbackEntry, 0)
+	err := authz.ReadDoor(ctx, s.pool, personID, DocDanhSachGoiLai, func(tx pgx.Tx) error {
+		rows, err := newRepository(tx).docDanhSachGoiLai(ctx)
+		if err != nil {
+			return err
+		}
+		out = rows
+		return nil
+	})
+	return out, err
+}
+
+// GhiDaGoi giữ nguyên người, giờ và kết quả của lần gọi đầu tiên.
+func (s *Service) GhiDaGoi(ctx context.Context, personID, salesOrderID int64, outcome string) (OrderCallback, error) {
+	if outcome != "reached" && outcome != "no_answer" {
+		return OrderCallback{}, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "outcome"}
+	}
+	var out OrderCallback
+	err := authz.RunAs(ctx, s.pool, authz.Caller{PersonID: personID}, DaGoi, func(tx pgx.Tx, g authz.Granted) error {
+		repo := newRepository(tx)
+		row, err := repo.daGoiKhoa(ctx, salesOrderID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return apierr.Error{Code: apierr.CodeOrderCallbackNotFound}
+		}
+		if err != nil {
+			return err
+		}
+		if row.CalledAt.Valid {
+			out = OrderCallback{
+				SalesOrderID: row.SalesOrderID, CancelKind: row.CancelKind, ListedAt: row.ListedAt.Time,
+				CalledAt: row.CalledAt.Time, CalledByPersonID: row.CalledByPersonID.Int64, CallOutcome: row.CallOutcome.String,
+			}
+			return nil
+		}
+		at, err := repo.dongHoGoiLai(ctx)
+		if err != nil {
+			return err
+		}
+		var called OrderCallback
+		err = vongdoi.CoVet(ctx, tx, DaGoi.Code+": đánh dấu đã gọi", func() error {
+			called, err = repo.daGoiGhi(ctx, row.ID, g.PersonID, outcome, at)
+			return err
+		})
+		if err != nil {
+			return err
+		}
+		out = called
+		return nil
+	})
+	return out, err
 }
 
 func Tao(ctx context.Context, pool *pgxpool.Pool, personID int64, yc YeuCauTaiQuay) (DaTao, error) {

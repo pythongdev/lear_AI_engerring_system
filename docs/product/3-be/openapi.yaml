@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.103.0
+  version: 0.104.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -4551,6 +4551,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /order-callbacks:
+    get:
+      operationId: getOrderCallbacks
+      tags:
+        - don
+      description: Lớp quay_hoac_chu_quan. Trả mọi mục chưa gọi theo listed_at rồi id, không lọc ngày bán và không trả tiền.
+      responses:
+        '200':
+          description: Các đơn web đang chờ gọi lại.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [callbacks]
+                properties:
+                  callbacks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OrderCallbackEntry'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /phone-orders:
     post:
       operationId: createPhoneOrder
@@ -4724,6 +4750,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrderTransition'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{sales_order_id}/callback:
+    post:
+      operationId: markOrderCallback
+      tags:
+        - don
+      summary: Quầy hoặc chủ quán ghi nhận đã gọi lại đơn web
+      description: >-
+        Lớp quay_hoac_chu_quan. Khoá dòng gọi lại trong giao dịch; bấm lần đầu ghi người của giao dịch, now() và kết quả.
+        Bấm lại trả dòng lần đầu không ghi lại; không có dòng trả order_callback_not_found (404).
+      parameters:
+        - name: sales_order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCallbackRequest'
+      responses:
+        '200':
+          description: Dòng gọi lại, gồm người, giờ và kết quả của lần gọi đầu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCallback'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -9865,6 +9927,58 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PriceLine'
+    OrderCallbackRequest:
+      type: object
+      required: [outcome]
+      additionalProperties: true
+      properties:
+        outcome:
+          type: string
+          enum: [reached, no_answer]
+    OrderCallbackEntry:
+      type: object
+      additionalProperties: false
+      required: [sales_order_id, channel_code, cancel_kind, listed_at, customer_phone, customer_name, customer_needed_at]
+      properties:
+        sales_order_id:
+          type: integer
+          format: int64
+        channel_code:
+          type: string
+          enum: [delivery, pickup]
+        cancel_kind:
+          type: string
+          enum: [rejected, cancelled]
+        listed_at:
+          $ref: '#/components/schemas/Instant'
+        customer_phone:
+          type: string
+        customer_name:
+          type: [string, 'null']
+        customer_needed_at:
+          type: [string, 'null']
+          format: date-time
+    OrderCallback:
+      type: object
+      additionalProperties: false
+      required: [sales_order_id, cancel_kind, listed_at, called_at, called_by_person_id, call_outcome]
+      properties:
+        sales_order_id:
+          type: integer
+          format: int64
+        cancel_kind:
+          type: string
+          enum: [rejected, cancelled]
+        listed_at:
+          $ref: '#/components/schemas/Instant'
+        called_at:
+          $ref: '#/components/schemas/Instant'
+        called_by_person_id:
+          type: integer
+          format: int64
+        call_outcome:
+          type: string
+          enum: [reached, no_answer]
     OrderUrgencyRequest:
       type: object
       required: [reason]
@@ -10582,6 +10696,7 @@ components:
         - dining_table_needs_cleaning
         - dining_table_not_needing_cleaning
         - sales_order_not_found
+        - order_callback_not_found
         - table_session_not_found
         - order_transition_not_allowed
         - table_session_transition_not_allowed
@@ -10780,6 +10895,7 @@ components:
         dining_table_needs_cleaning: 409
         dining_table_not_needing_cleaning: 409
         sales_order_not_found: 404
+        order_callback_not_found: 404
         table_session_not_found: 404
         order_transition_not_allowed: 409
         table_session_transition_not_allowed: 409
@@ -12106,16 +12222,16 @@ x-constraint-errors:
   sales_order_urgency_pkey: internal
   sales_order_urgency_reason_code_check: internal
   sales_order_urgency_sales_order_fkey: internal
-  # T-461 (ADR-159): danh sách Cần gọi lại — T-462 duyệt từng tên khi dựng cửa.
-  sales_order_callback_call_all_or_none_check: unreviewed
-  sales_order_callback_call_outcome_code_check: unreviewed
-  sales_order_callback_called_after_listed_check: unreviewed
-  sales_order_callback_called_by_person_fkey: unreviewed
-  sales_order_callback_called_once_check: unreviewed
-  sales_order_callback_cancel_kind_code_check: unreviewed
-  sales_order_callback_pkey: unreviewed
-  sales_order_callback_sales_order_fkey: unreviewed
-  sales_order_callback_sales_order_key: unreviewed
+  # T-462: khóa một dòng và chỉ ghi bộ ba hợp lệ; cửa không để các ràng buộc này lộ ra.
+  sales_order_callback_call_all_or_none_check: internal
+  sales_order_callback_call_outcome_code_check: internal
+  sales_order_callback_called_after_listed_check: internal
+  sales_order_callback_called_by_person_fkey: internal
+  sales_order_callback_called_once_check: internal
+  sales_order_callback_cancel_kind_code_check: internal
+  sales_order_callback_pkey: internal
+  sales_order_callback_sales_order_fkey: internal
+  sales_order_callback_sales_order_key: internal
   customer_account_pending_email_check: internal
   customer_account_pending_email_differs_check: internal
   customer_email_verification_account_fkey: internal

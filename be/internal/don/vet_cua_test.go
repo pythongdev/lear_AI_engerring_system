@@ -952,6 +952,17 @@ var cacCaVet = []caVet{
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
+	{"don/da_goi", func(t *testing.T, c canh) dichVet {
+		r := c.post(t, "/online-orders", 0, voiDong(lienHeGiao(), dauLanGui(t), c.dong(false)))
+		canDat(t, r, 201)
+		don := r.so(t, "sales_order_id")
+		canDat(t, c.tuChoi(t, c.quay, don), 200)
+		id := c.docSo(t, "SELECT id FROM shop.sales_order_callback WHERE sales_order_id=$1", don)
+		return dichVet{"sales_order_callback", id, c.quay, "called_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/orders/%d/callback", don), c.quay, map[string]any{"outcome": "reached"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
 	{"vongdoi/chuyen_phien", func(t *testing.T, c canh) dichVet {
 		_, id, don, _ := c.phienDangPhucVu(t, "tính tiền")
 		c.xong(t, don)

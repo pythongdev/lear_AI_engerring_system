@@ -261,6 +261,50 @@ func (r repository) nhacHen(ctx context.Context) ([]NhacHen, error) {
 	return out, nil
 }
 
+func (r repository) docDanhSachGoiLai(ctx context.Context) ([]OrderCallbackEntry, error) {
+	rows, err := r.q.DocDanhSachGoiLai(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]OrderCallbackEntry, len(rows))
+	for i, row := range rows {
+		out[i] = OrderCallbackEntry{
+			SalesOrderID: row.SalesOrderID, ChannelCode: row.ChannelCode, CancelKind: row.CancelKind,
+			ListedAt: row.ListedAt.Time, CustomerPhone: row.CustomerPhone.String,
+			CustomerName: chuGo(row.CustomerName),
+		}
+		if row.CustomerNeededAt.Valid {
+			neededAt := row.CustomerNeededAt.Time
+			out[i].CustomerNeededAt = &neededAt
+		}
+	}
+	return out, nil
+}
+
+func (r repository) dongHoGoiLai(ctx context.Context) (time.Time, error) {
+	moc, err := r.q.DongHoGoiLai(ctx)
+	return moc.Time, err
+}
+
+func (r repository) daGoiKhoa(ctx context.Context, salesOrderID int64) (sqlcgen.DaGoiKhoaRow, error) {
+	return r.q.DaGoiKhoa(ctx, salesOrderID)
+}
+
+func (r repository) daGoiGhi(ctx context.Context, id, personID int64, outcome string, at time.Time) (OrderCallback, error) {
+	row, err := r.q.DaGoiGhi(ctx, sqlcgen.DaGoiGhiParams{
+		ID: id, CalledByPersonID: pgtype.Int8{Int64: personID, Valid: true},
+		CallOutcomeCode: pgtype.Text{String: outcome, Valid: true},
+		CalledAt:        mocPG(at),
+	})
+	if err != nil {
+		return OrderCallback{}, err
+	}
+	return OrderCallback{
+		SalesOrderID: row.SalesOrderID, CancelKind: row.CancelKind, ListedAt: row.ListedAt.Time,
+		CalledAt: row.CalledAt.Time, CalledByPersonID: row.CalledByPersonID.Int64, CallOutcome: row.CallOutcome.String,
+	}, nil
+}
+
 func (r repository) roiQuanKhoaDon(ctx context.Context, id int64) (string, *string, error) {
 	row, err := r.q.RoiQuanKhoaDon(ctx, id)
 	return row.Status, chuGo(row.HandoverCode), err

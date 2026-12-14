@@ -86,7 +86,12 @@ func RunAs(ctx context.Context, pool *pgxpool.Pool, caller Caller, d Door, fn fu
 
 // Read kiểm cùng lớp quyền, nhưng giao dịch đọc không phát changed.
 func Read(ctx context.Context, pool *pgxpool.Pool, personID int64, need Need, fn func(pgx.Tx) error) error {
-	return runAs(ctx, pool, Caller{PersonID: personID}, Door{Need: need}, func(tx pgx.Tx, _ Granted) error { return fn(tx) })
+	return ReadDoor(ctx, pool, personID, Door{Need: need}, fn)
+}
+
+// ReadDoor kiểm quyền cho cửa đọc có tên, giữ giao dịch ở chế độ đọc để không phát changed.
+func ReadDoor(ctx context.Context, pool *pgxpool.Pool, personID int64, door Door, fn func(pgx.Tx) error) error {
+	return runAs(ctx, pool, Caller{PersonID: personID}, door, func(tx pgx.Tx, _ Granted) error { return fn(tx) })
 }
 
 func runAs(ctx context.Context, pool *pgxpool.Pool, caller Caller, d Door, fn func(pgx.Tx, Granted) error) error {

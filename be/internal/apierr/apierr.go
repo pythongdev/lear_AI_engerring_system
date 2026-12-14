@@ -155,6 +155,7 @@ const (
 	CodeDiningTableNeedsCleaning         Code = "dining_table_needs_cleaning"
 	CodeDiningTableNotNeedingCleaning    Code = "dining_table_not_needing_cleaning"
 	CodeSalesOrderNotFound               Code = "sales_order_not_found"
+	CodeOrderCallbackNotFound            Code = "order_callback_not_found"
 	CodeTableSessionNotFound             Code = "table_session_not_found"
 	CodeOrderTransitionNotAllowed        Code = "order_transition_not_allowed"
 	CodeTableSessionTransitionNotAllowed Code = "table_session_transition_not_allowed"
@@ -329,6 +330,7 @@ var statusOf = map[Code]int{
 	CodeDiningTableNeedsCleaning:         409,
 	CodeDiningTableNotNeedingCleaning:    409,
 	CodeSalesOrderNotFound:               404,
+	CodeOrderCallbackNotFound:            404,
 	CodeTableSessionNotFound:             404,
 	CodeOrderTransitionNotAllowed:        409,
 	CodeTableSessionTransitionNotAllowed: 409,

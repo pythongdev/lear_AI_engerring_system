@@ -30,6 +30,8 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.POST("/orders/:sales_order_id/rejection", h.tuChoi)
 	r.POST("/orders/:sales_order_id/urgency", h.danhDauGap)
 	r.POST("/orders/:sales_order_id/urgency/clearing", h.boGap)
+	r.GET("/order-callbacks", h.danhSachGoiLai)
+	r.POST("/orders/:sales_order_id/callback", h.daGoi)
 	r.GET("/order-intake/status", h.trangThaiNhan)
 }
 
@@ -167,6 +169,38 @@ func (h handler) boGap(c *gin.Context) {
 		return
 	}
 	out, err := h.svc.BoGapDon(c.Request.Context(), nguoi(c), id)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, http.StatusOK, out)
+}
+
+func (h handler) danhSachGoiLai(c *gin.Context) {
+	out, err := h.svc.DanhSachGoiLai(c.Request.Context(), nguoi(c))
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, http.StatusOK, map[string]any{"callbacks": out})
+}
+
+func (h handler) daGoi(c *gin.Context) {
+	id, ok := docID(c)
+	if !ok {
+		return
+	}
+	var req struct {
+		Outcome string `json:"outcome"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &req) {
+		return
+	}
+	if req.Outcome != "reached" && req.Outcome != "no_answer" {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "outcome"})
+		return
+	}
+	out, err := h.svc.GhiDaGoi(c.Request.Context(), nguoi(c), id, req.Outcome)
 	if err != nil {
 		apierr.WriteError(c.Writer, err)
 		return

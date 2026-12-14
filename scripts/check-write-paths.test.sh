@@ -388,6 +388,27 @@ INSERT INTO function_owned (id) VALUES (1);
 EOF
 check "hàm ghi giữ mọi loại của bảng" 1 "thuộc migration" "$(run "$c")"
 
+# T-462: hàm trigger chèn dòng; migration trao lại UPDATE đúng một cột ⇒ cửa sửa cột ấy được, cột khác vẫn đỏ.
+c="$(base ham_chen_trao_cot)"
+put "$c/mig/20260102000000_b.up.sql" <<'EOF'
+CREATE TABLE callback_row (id bigint, called_at timestamptz, kind text);
+CREATE FUNCTION callback_listing() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  INSERT INTO callback_row (id) VALUES (NEW.id);
+  RETURN NULL;
+END $$;
+REVOKE INSERT, UPDATE ON callback_row FROM shop_app;
+GRANT UPDATE (called_at) ON callback_row TO shop_app;
+EOF
+put "$c/be/internal/order/sql/da_goi/ghi.sql" <<'EOF'
+UPDATE callback_row SET called_at = now() WHERE id = 1;
+EOF
+check "hàm chèn, cột được trao lại: cửa sửa cột ấy qua" 0 "PASS" "$(run "$c")"
+put "$c/be/internal/order/sql/doi_loai/ghi.sql" <<'EOF'
+UPDATE callback_row SET kind = 'x' WHERE id = 1;
+EOF
+check "hàm chèn, cột không được trao: đỏ" 1 "callback_row sửa thuộc migration" "$(run "$c")"
+
 # Miền dùng cấu hình thật theo khuôn; fixture ở trên được sqlc_hoa dựng cấu hình trước khi chạy.
 config_entry() {
   local domain="$1"

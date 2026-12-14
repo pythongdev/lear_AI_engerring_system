@@ -102,7 +102,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 
 - [ ] T-449 **Vận hành và quầy chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 (ADR-158) · [chi tiết](#t-449)
-- [ ] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462)
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
 - [ ] DKL-03 **Đặt đơn web xong vẫn ở `/dat-mon`, chưa chuyển sang trang theo dõi `/khach/don`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-03)
@@ -139,6 +138,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462); **xong 2026-12-14**: `GET /order-callbacks`, `POST /orders/{id}/callback`, hợp đồng 0.104.0; gate xanh trừ 1b · 1c đỏ sẵn ở worktree
 - [x] T-372 **Khách đặt món ở `/ban/[ma]` xong không có nút theo dõi, và app chưa có trang Theo dõi món** — L2 (đường đọc công khai mới có tiền, ADR-148), chủ repo yêu cầu 2026-11-23; Claude viết ADR và test trước, Codex làm trong `../lean_wt/T-372`, Claude duyệt · [chi tiết](#t-372); **xong 2026-11-23**: `GET /qr-codes/{code}/progress`, `/ban/[ma]/theo-doi`, nút sau gửi và link đầu trang; gate xanh, be-check 33/33
 - [x] T-392 **Skill `fe-nhat-quan` có rồi nhưng chưa luật nào bắt nạp nó khi sửa FE, và chưa có cách cập nhật skill khi owner FE đổi (số mục, ADR mới, component dùng chung mới) nên skill sẽ trỏ lệch dần** — L1 (luật làm việc và công cụ, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-02 (*"cần cập nhật đâu đó có hướng dẫn để khi chỉnh sửa fe thì skill trên cần được nạp và cách thức update skill khi tôi chỉnh sửa dự án"* · *"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-392`, Claude sửa `CLAUDE.md` và duyệt · [chi tiết](#t-392); **xong 2026-12-02**: luật nạp skill ở `CLAUDE.md` §3, mục *Cập nhật skill khi dự án đổi*, hai dòng nhắc
 - [x] T-451 **Khoản chi còn mã màu viết thẳng (~40 chỗ), chưa dùng token chung** — L1, lát 1 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459); **xong 2026-12-11**: `--kc-*` thành bí danh của token chung, trang theo nút sáng/tối; ảnh trước/sau ở `../lean_wt/_claude_logs/T-451/anh/`
@@ -1119,6 +1119,15 @@ Acceptance: test BE viết trước — từ chối một đơn web ⇒ đơn c�
 (kể cả người khác, kết quả khác) ⇒ 200, giữ người gọi đầu; đơn không có dòng gọi lại ⇒ lời từ chối có tên; `outcome` sai ⇒
 400; lớp `tram` ⇒ 403; mục vào danh sách hôm trước chưa gọi vẫn được trả. `be-check`, Gate 1f · 1g và `./scripts/gate.sh`
 xanh.
+
+Bàn giao 2026-12-14: Codex (`gpt-6-luna`) làm trong `../lean_wt/T-462`, nhánh `codex/T-462` từ `dc5e3c8`; Claude duyệt diff
+và chạy lại gate. Code: hai cửa ở `be/internal/don` (SQL dưới `sql/da_goi/`, `sql/doc_goi_lai/`, `sql/goi_lai.sql`),
+`authz.ReadDoor` cho cửa đọc có tên, mã `order_callback_not_found` (404), tên `sales_order_callback_*` đã duyệt, hợp đồng
+`0.103.0` → `0.104.0`, `schema.ts` sinh lại. Claude sửa thêm: Gate 1f (`scripts/check-write-paths.sh`) coi ô *sửa* của bảng
+do migration ghi là của cửa khi cột được `GRANT UPDATE` lại cho vai app, kèm hai ca ở `check-write-paths.test.sh`; test viết
+trước đổi tên thành `TestI049_DanhSachCanGoiLaiVaDaGoi` cho QC-17. Kiểm: `./scripts/gate.sh` — be-check 35/35, db-check,
+fe-check, sqlcgen, 1d–1i, 21 file `scripts/*.test.sh` đều PASS; chỉ 1b · 1c đỏ do file chỉ có ở thư mục chính.
+Tiếp: T-463 (sau T-468).
 
 <a id="t-470"></a>
 ### T-470 — Chia thanh *Thêm vào giỏ − 0 +* của thẻ QR làm hai phần

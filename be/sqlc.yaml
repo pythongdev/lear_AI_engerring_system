@@ -180,6 +180,8 @@ sql:
       - internal/don/sql/roi_quan
       - internal/don/sql/tao_luot_goi
       - internal/don/sql/tu_choi
+      - internal/don/sql/da_goi
+      - internal/don/sql/doc_goi_lai
     gen:
       go:
         package: sqlcgen
