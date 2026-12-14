@@ -138,6 +138,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-479 **Ngăn *Xem lại* ở `/ban/[ma]` khó đọc: giá lỗi to màu cam, nút xoá chiếm một hàng riêng, *Gửi bếp* tắt mà không nói vì sao** — L1 (bản HTML tĩnh, không đổi `fe/`), chủ repo yêu cầu 2026-12-14; Claude làm · [chi tiết](#t-479); **xong 2026-12-14**: `docs/product/4-fe/thiet_ke/styke/xem-lai-ui-ux-pro-max.html`, dòng giỏ cao 117 → 89 px, ảnh ở `../lean_wt/_claude_logs/T-479/`; gate xanh trừ 1b (HOCDB-01 có sẵn)
 - [x] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462); **xong 2026-12-14**: `GET /order-callbacks`, `POST /orders/{id}/callback`, hợp đồng 0.104.0; gate xanh trừ 1b · 1c đỏ sẵn ở worktree
 - [x] T-372 **Khách đặt món ở `/ban/[ma]` xong không có nút theo dõi, và app chưa có trang Theo dõi món** — L2 (đường đọc công khai mới có tiền, ADR-148), chủ repo yêu cầu 2026-11-23; Claude viết ADR và test trước, Codex làm trong `../lean_wt/T-372`, Claude duyệt · [chi tiết](#t-372); **xong 2026-11-23**: `GET /qr-codes/{code}/progress`, `/ban/[ma]/theo-doi`, nút sau gửi và link đầu trang; gate xanh, be-check 33/33
 - [x] T-392 **Skill `fe-nhat-quan` có rồi nhưng chưa luật nào bắt nạp nó khi sửa FE, và chưa có cách cập nhật skill khi owner FE đổi (số mục, ADR mới, component dùng chung mới) nên skill sẽ trỏ lệch dần** — L1 (luật làm việc và công cụ, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-02 (*"cần cập nhật đâu đó có hướng dẫn để khi chỉnh sửa fe thì skill trên cần được nạp và cách thức update skill khi tôi chỉnh sửa dự án"* · *"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-392`, Claude sửa `CLAUDE.md` và duyệt · [chi tiết](#t-392); **xong 2026-12-02**: luật nạp skill ở `CLAUDE.md` §3, mục *Cập nhật skill khi dự án đổi*, hai dòng nhắc
@@ -841,6 +842,24 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-479"></a>
+### T-479 — Bản thiết kế ngăn *Xem lại* theo ui-ux-pro-max
+
+Chủ repo yêu cầu 2026-12-14, kèm ảnh ngăn *Xem lại · Bàn 3* chế độ tối ở cổng 3474: *"hãy dùng ui-ux-pro-max-skill thiết kế
+lại pop up xem lại … hãy làm file html để trong docs/product/4-fe/thiet_ke/styke để tôi xem lại"*. Chỉ bản HTML tĩnh, đề
+xuất; code hiện có: khối `NganDay … xem-lai` trong `fe/src/app/ban/_components/phieu-khach.tsx`. Lời *"Chưa tính được giá"*
+trong ảnh **không** phải lỗi code: backend dùng chung chạy với `BANHCUON_ORIGIN=http://localhost:3000` nên `CungNguon` trả
+403 `cross_origin_write` cho trang ở cổng 3474 (đo bằng `curl` 2026-12-14; cùng loại chuyện T-331). Không nới luật ấy.
+
+Acceptance (viết trước):
+1. File mới `docs/product/4-fe/thiet_ke/styke/xem-lai-ui-ux-pro-max.html`, banner đầu file: đề xuất, số minh hoạ, tổng thật
+   lấy từ `POST /price-quotes`; giữ màu cam, font hệ thống của bản ba dạng (ADR-152).
+2. Có `?toi=1` cho chế độ tối và `?loi=1` cho trạng thái *chưa tính được giá*; ở trạng thái ấy giá dòng không còn to màu cam,
+   có một chỗ báo lỗi kèm *Tính lại*, và nút gửi nói rõ vì sao chưa gửi được.
+3. Mỗi dòng giỏ gọn trong hai hàng (tên + lựa chọn · − số + giá xoá), điều khiển ≥ 44 px.
+4. Chữ cho khách giữ chữ đang có; câu mới liệt kê trong banner để chủ repo duyệt.
+5. Ảnh 390 px sáng và tối, cả trạng thái lỗi, ở `../lean_wt/_claude_logs/T-479/`; `./scripts/gate.sh` xanh (trừ lỗi có sẵn).
 
 <a id="t-372"></a>
 ### T-372 — Trang Theo dõi món chạy thật và nút mở nó sau khi đặt
