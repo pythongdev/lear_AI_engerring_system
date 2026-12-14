@@ -27,6 +27,8 @@ const (
 	CodeLeaveDayAttendanceTicked       Code = "leave_day_attendance_ticked"
 	CodeLeaveNoticeNotFound            Code = "leave_notice_not_found"
 	CodeLeaveNoticeCancelClosed        Code = "leave_notice_cancel_closed"
+	CodeArrivalNoticeNotFound          Code = "arrival_notice_not_found"
+	CodeArrivalNoticeReplaced          Code = "arrival_notice_replaced"
 	CodeMessageRecipientInvalid        Code = "message_recipient_invalid"
 	CodeStationMessageNotFound         Code = "station_message_not_found"
 	CodeGoogleLoginDisabled            Code = "google_login_disabled"
@@ -200,6 +202,8 @@ var statusOf = map[Code]int{
 	CodeLeaveDayAttendanceTicked:       409,
 	CodeLeaveNoticeNotFound:            404,
 	CodeLeaveNoticeCancelClosed:        422,
+	CodeArrivalNoticeNotFound:          404,
+	CodeArrivalNoticeReplaced:          409,
 	CodeMessageRecipientInvalid:        422,
 	CodeStationMessageNotFound:         404,
 	CodeGoogleLoginDisabled:            503,
@@ -428,6 +432,10 @@ var constraintCodes = map[string]Code{
 	"leave_notice_attendance_ticked_check":     CodeLeaveDayAttendanceTicked,
 	"leave_notice_cancel_allowed_check":        CodeLeaveNoticeCancelClosed,
 	"leave_notice_person_submission_code_key":  CodeSubmissionCodeConflict,
+	"arrival_notice_submission_code_key":       CodeSubmissionCodeConflict,
+	"arrival_notice_submission_code_check":     CodeInvalidRequest,
+	"arrival_notice_worker_person_fkey":        CodePersonNotFound,
+	"arrival_notice_confirm_live_check":        CodeArrivalNoticeReplaced,
 	"station_message_submission_code_key":      CodeSubmissionCodeConflict,
 	"account_contact_check":                    CodeContactRequired,
 	"account_phone_check":                      CodeIdentifierInvalid,

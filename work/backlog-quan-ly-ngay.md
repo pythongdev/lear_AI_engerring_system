@@ -123,7 +123,10 @@ trong danh sách chủ quán; ô *có đi làm* không đổi sau xác nhận; `
 worktree `../lean_wt/QLN-10`. Lời lượt năm (§8.12 điểm 1): tin mới thay tin cũ; báo dừng khi xác nhận hoặc hết ngày làm.
 Thiết kế ADR-160; bất biến I-050. **Lát DB** (commit 1): test `db/tests/qln02_arrival_notice.sql` viết trước, migration
 `20261214120000_tin_gio_den` (bước 62; 61 lúc viết, đổi khi nhập sau T-461), `docs/product/2-db/37-luoc-do-tin-gio-den.md`, đối chiếu `db/reconcile/i050.sql`,
-sqlc sinh lại `models.go`. **Lát BE** (commit 2): bốn cửa của ADR-160 điểm 3 · 4, ma trận quyền, hợp đồng bậc phụ.
+sqlc sinh lại `models.go` — commit `a8981f0` (gốc `f10d9c3`). **Lát BE** (commit 2): package `be/internal/tingioden` (test
+`tin_gio_den_test.go` (`TestI050_*`) viết trước: gửi · gửi lại · thay, từ chối khi gửi, xác nhận, báo mỗi giờ và tin của tôi), bốn đường
+`/arrival-notices`, hai cửa trong ma trận quyền, hai mã lỗi, hợp đồng `0.107.0` (`0.103.0` lúc viết), `fe/src/lib/api/schema.ts` sinh lại.
+Việc FE (gửi từ trang chủ quán, nút xác nhận, thông báo mỗi giờ) thuộc QLN-11.
 
 <a id="qln-03"></a>
 ### QLN-03 — Thời tiết ngày mai do chủ quán tick

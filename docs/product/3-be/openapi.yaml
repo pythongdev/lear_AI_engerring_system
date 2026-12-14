@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.106.0
+  version: 0.107.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -16,6 +16,8 @@ security:
   - PersonIdentity: []
 # Nhóm trong Swagger UI = gói miền dưới be/internal/ đăng ký đường gọi ấy (chỉ để đọc, không phải luật).
 tags:
+  - name: tingioden
+    description: Tin giờ đến chủ quán gửi, người làm xác nhận; báo chủ quán mỗi giờ tính lúc đọc (QLN-02, ADR-160).
   - name: chamcong
     description: Đọc, tick và huỷ ô công, chỉ chủ quán (NV-05).
   - name: nhanvien
@@ -446,6 +448,123 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MyLeaveNotices'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /arrival-notices:
+    post:
+      operationId: sendArrivalNotice
+      tags: [tingioden]
+      description: >-
+        Lớp chu_quan; người gửi là người của phiên. Kiểm hình trước quyền: submission_code UUID, worker_person_id nguyên
+        dương, work_date YYYY-MM-DD, arrive_at RFC 3339 thuộc work_date theo giờ Việt Nam (sai trả invalid_request kèm
+        field). Không phải chủ quán trả owner_only (403). Tra dấu trước luật: cùng dấu, cùng người gửi, người nhận, ngày và
+        giờ trả 200 tin ở trạng thái hiện tại; khác trả submission_code_conflict (409). work_date trước hôm nay theo lịch
+        Việt Nam trả invalid_request field work_date; người nhận không có trả person_not_found (404). Người nhận đã có tin
+        đang hiệu lực ngày ấy thì tin cũ ghi replaced_at và tin mới được thêm, cùng giao dịch (tin mới thay tin cũ,
+        shop-facts §8.12 lượt năm). Tranh chấp khoá dấu hay khoá một tin hiệu lực chạy lại cả giao dịch tối đa bốn lần.
+        Không ghi ô có đi làm. Không phiên hoặc chỉ cookie khách trả unauthenticated (401).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendArrivalNotice'
+      responses:
+        '201':
+          description: Tin mới.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrivalNotice'
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrivalNotice'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      operationId: listArrivalNotices
+      tags: [tingioden]
+      description: >-
+        Lớp chu_quan; mọi tin của một ngày làm, kể cả đã bị thay; sent_at ASC rồi id ASC; không chia trang. Kiểm hình
+        trước quyền; work_date bắt buộc, sai trả invalid_request field work_date. Không phiên trả unauthenticated, người
+        không phải chủ quán trả owner_only. read_at là now() database. reminder_count là số giờ tròn từ sent_at tới read_at
+        cho tin chưa bị thay, chưa xác nhận, có work_date từ hôm nay trở đi; còn lại null (ADR-160 điểm 4).
+      parameters:
+        - in: query
+          name: work_date
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrivalNotices'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /arrival-notices/{arrival_notice_id}/confirmation:
+    post:
+      operationId: confirmArrivalNotice
+      tags: [tingioden]
+      description: >-
+        Lớp nguoi_quan; chỉ chính người nhận. Không thân. Kiểm mã nguyên dương trước quyền; sai trả invalid_request field
+        arrival_notice_id. Tin không có hoặc của người khác trả cùng arrival_notice_not_found (404); tin đã bị thay trả
+        arrival_notice_replaced (409). Đã xác nhận trả tin hiện tại, không ghi lại dấu hay vết. Không ghi ô có đi làm.
+        Không phiên hoặc chỉ cookie khách trả unauthenticated (401). Người và lý do vết do backend cấp.
+      parameters:
+        - in: path
+          name: arrival_notice_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrivalNotice'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /arrival-notices/mine:
+    get:
+      operationId: listMyArrivalNotices
+      tags: [tingioden]
+      description: >-
+        Lớp nguoi_quan, chỉ người của phiên; không nhận định danh người từ query. Tin đang hiệu lực có work_date từ hôm
+        nay trở đi theo lịch Việt Nam; work_date ASC rồi id ASC. Không phiên hoặc chỉ cookie khách trả unauthenticated
+        (401). read_at là now() database.
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrivalNotices'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -6201,6 +6320,66 @@ components:
             $ref: '#/components/schemas/LeaveNotice'
         read_at:
           $ref: '#/components/schemas/Instant'
+    SendArrivalNotice:
+      type: object
+      required: [submission_code, worker_person_id, work_date, arrive_at]
+      properties:
+        submission_code:
+          $ref: '#/components/schemas/SubmissionCode'
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        work_date:
+          type: string
+          format: date
+          description: Ngày làm YYYY-MM-DD, không trước hôm nay theo lịch Việt Nam.
+        arrive_at:
+          type: string
+          format: date-time
+          description: Giờ đến, RFC 3339, thuộc work_date theo giờ Việt Nam.
+    ArrivalNotice:
+      type: object
+      required: [arrival_notice_id, worker_person_id, worker_name, work_date, arrive_at, sent_by_person_id, sent_at, confirmed_at, replaced_at, reminder_count]
+      properties:
+        arrival_notice_id:
+          type: integer
+          format: int64
+        worker_person_id:
+          type: integer
+          format: int64
+        worker_name:
+          type: string
+        work_date:
+          type: string
+          format: date
+        arrive_at:
+          $ref: '#/components/schemas/Instant'
+        sent_by_person_id:
+          type: integer
+          format: int64
+        sent_at:
+          $ref: '#/components/schemas/Instant'
+        confirmed_at:
+          type: [string, 'null']
+          format: date-time
+        replaced_at:
+          type: [string, 'null']
+          format: date-time
+        reminder_count:
+          type: [integer, 'null']
+          format: int64
+          description: Số giờ tròn từ sent_at; null khi đã xác nhận, đã bị thay hoặc ngày làm đã qua (ADR-160 điểm 4).
+    ArrivalNotices:
+      type: object
+      required: [arrival_notices, read_at]
+      properties:
+        arrival_notices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArrivalNotice'
+        read_at:
+          $ref: '#/components/schemas/Instant'
     StationWorkCode:
       type: string
       enum: [canh, don_ban, trang_banh, gap_banh, khac]
@@ -10652,6 +10831,8 @@ components:
         - leave_day_attendance_ticked
         - leave_notice_not_found
         - leave_notice_cancel_closed
+        - arrival_notice_not_found
+        - arrival_notice_replaced
         - identifier_invalid
         - contact_required
         - phone_taken
@@ -10811,6 +10992,8 @@ components:
         leave_day_attendance_ticked: 409
         leave_notice_not_found: 404
         leave_notice_cancel_closed: 422
+        arrival_notice_not_found: 404
+        arrival_notice_replaced: 409
         identifier_invalid: 400
         contact_required: 400
         phone_taken: 409
@@ -12293,21 +12476,21 @@ x-constraint-errors:
   sales_order_callback_pkey: internal
   sales_order_callback_sales_order_fkey: internal
   sales_order_callback_sales_order_key: internal
-  # QLN-02 (ADR-160): tin giờ đến — lát BE của QLN-02 duyệt từng tên khi dựng cửa.
-  arrival_notice_confirm_live_check: unreviewed
-  arrival_notice_confirmed_after_sent_check: unreviewed
-  arrival_notice_confirmed_by_iff_confirmed_check: unreviewed
-  arrival_notice_confirmed_by_person_fkey: unreviewed
-  arrival_notice_confirmed_by_worker_check: unreviewed
-  arrival_notice_confirmed_once_check: unreviewed
-  arrival_notice_one_live_key: unreviewed
-  arrival_notice_pkey: unreviewed
-  arrival_notice_replaced_after_sent_check: unreviewed
-  arrival_notice_replaced_once_check: unreviewed
-  arrival_notice_sent_by_person_fkey: unreviewed
-  arrival_notice_submission_code_check: unreviewed
-  arrival_notice_submission_code_key: unreviewed
-  arrival_notice_worker_person_fkey: unreviewed
+  # QLN-02 (ADR-160): tin giờ đến — lát BE duyệt 2026-12-14; tên cửa không chạm hay chặn trước là internal.
+  arrival_notice_confirm_live_check: arrival_notice_replaced
+  arrival_notice_confirmed_after_sent_check: internal
+  arrival_notice_confirmed_by_iff_confirmed_check: internal
+  arrival_notice_confirmed_by_person_fkey: internal
+  arrival_notice_confirmed_by_worker_check: internal
+  arrival_notice_confirmed_once_check: internal
+  arrival_notice_one_live_key: internal
+  arrival_notice_pkey: internal
+  arrival_notice_replaced_after_sent_check: internal
+  arrival_notice_replaced_once_check: internal
+  arrival_notice_sent_by_person_fkey: internal
+  arrival_notice_submission_code_check: invalid_request
+  arrival_notice_submission_code_key: submission_code_conflict
+  arrival_notice_worker_person_fkey: person_not_found
   customer_account_pending_email_check: internal
   customer_account_pending_email_differs_check: internal
   customer_email_verification_account_fkey: internal

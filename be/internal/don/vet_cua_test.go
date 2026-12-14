@@ -40,6 +40,7 @@ import (
 	"banhcuon/be/internal/platform/realtime"
 	"banhcuon/be/internal/taikhoan"
 	"banhcuon/be/internal/testhelper"
+	"banhcuon/be/internal/tingioden"
 	"banhcuon/be/internal/troly"
 	"banhcuon/be/internal/yeuthich"
 	"github.com/gin-gonic/gin"
@@ -499,6 +500,27 @@ var cacCaVet = []caVet{
 		id := c.id(t, "INSERT INTO shop.leave_notice(person_id,leave_date,submission_code) VALUES ($1,(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date + 30,$2) RETURNING id", c.chu, t.Name())
 		return dichVet{"leave_notice", id, c.chu, "acknowledged_at", nil, "mốc", func() {
 			status, body := c.goi(t, "POST", fmt.Sprintf("/leave-notices/%d/acknowledge", id), c.chu, nil)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	// Hai cửa tin giờ đến (QLN-02, ADR-160; TestI018_TapCuaSuaKhopTapCa đòi). Gửi giờ khác cho cùng người cùng ngày làm
+	// ghi mốc thay lên tin cũ; xác nhận do chính người nhận. Ngày làm xa để không vướng tin của ca khác.
+	{"tingioden/gui", func(t *testing.T, c canh) dichVet {
+		c.srv = tingiodenSrv(t, c)
+		worker := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, "INSERT INTO shop.arrival_notice(worker_person_id,work_date,arrive_at,submission_code,sent_by_person_id) VALUES ($1,'2190-01-02','2190-01-02 05:30+07',$2,$3) RETURNING id", worker, t.Name(), c.chu)
+		return dichVet{"arrival_notice", id, c.chu, "replaced_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", "/arrival-notices", c.chu, map[string]any{"submission_code": "7f0e5c3a-1b2d-4e5f-8a9b-0c1d2e3f4a5b",
+				"worker_person_id": worker, "work_date": "2190-01-02", "arrive_at": "2190-01-02T06:00:00+07:00"})
+			canDat(t, traLoi{status: status, body: body}, 201)
+		}}
+	}},
+	{"tingioden/xac_nhan", func(t *testing.T, c canh) dichVet {
+		c.srv = tingiodenSrv(t, c)
+		worker := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, "INSERT INTO shop.arrival_notice(worker_person_id,work_date,arrive_at,submission_code,sent_by_person_id) VALUES ($1,'2190-01-03','2190-01-03 05:30+07',$2,$3) RETURNING id", worker, t.Name(), c.chu)
+		return dichVet{"arrival_notice", id, worker, "confirmed_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/arrival-notices/%d/confirmation", id), worker, nil)
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
@@ -1151,6 +1173,17 @@ func nhanvienSrv(t *testing.T, c canh) *httptest.Server {
 	r := gin.New()
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
 	nhanvien.Routes(r, nhanvien.NewService(c.pool))
+	srv := httptest.NewServer(r)
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// tingiodenSrv dựng router riêng cho miền tingioden (QLN-02), cùng cách baonghiSrv.
+func tingiodenSrv(t *testing.T, c canh) *httptest.Server {
+	t.Helper()
+	r := gin.New()
+	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+	tingioden.Routes(r, tingioden.NewService(c.pool))
 	srv := httptest.NewServer(r)
 	t.Cleanup(srv.Close)
 	return srv
