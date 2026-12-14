@@ -17,6 +17,7 @@ import { dungLai, useNhapKhach } from "@/lib/nhap-khach";
 import { ghiBanTrenMay, ghiMaTrenMay } from "@/lib/khach/don-tren-may";
 import { SITE_NAME } from "@/lib/seo";
 import { NganDay } from "@/components/shared/ngan-day";
+import { ChuyenGiaoDien } from "@/components/shared/chuyen-giao-dien";
 import { BanDaGoi } from "./ban-da-goi";
 import { DaiYeuThich } from "./dai-yeu-thich";
 import { GioiThieuQuan } from "./gioi-thieu-quan";
@@ -159,6 +160,8 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
           <span className="qr-dau__ten">{SITE_NAME}</span>
           <h1 className="qr-dau__ban"><QrCode aria-hidden="true" size={14} />{nhanBan}</h1>
         </div>
+        {/* T-478: nút sáng/tối lên đầu màn bằng bản `dau` có sẵn của ChuyenGiaoDien — nút nổi của root layout tự ẩn khi có bản này. */}
+        <ChuyenGiaoDien />
         <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} aria-label="Theo dõi món" title="Theo dõi món" className="qr-dau__nut"><Clock aria-hidden="true" size={22} /></Link>
       </div>
       <GioiThieuQuan />

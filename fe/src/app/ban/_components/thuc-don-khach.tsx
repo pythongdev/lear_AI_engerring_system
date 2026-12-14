@@ -390,17 +390,12 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
       {ngan && <DialogContent data-component="NganChonMon" className="khach-menu ngan-chon motion-reduce:animate-none" showCloseButton
         onCloseAutoFocus={(e) => { if (nutMo.current?.isConnected) { e.preventDefault(); nutMo.current.focus(); } }}>
         <DialogTitle className="pr-8 text-[17px]">{ngan.combo ? ngan.combo.name : ngan.mon.item_name}</DialogTitle>
-        <DialogDescription className="text-[var(--accent)]">{ngan.combo ? tien(ngan.combo.price_vnd) : giaMon(ngan.mon)}</DialogDescription>
+        <DialogDescription className="text-[var(--accent)]">{ngan.combo ? tien(ngan.combo.price_vnd) : giaChu(ngan.mon)}</DialogDescription>
+        {ngan.combo && <p className="ngan-chon__phu">{dongThanhPhan(ngan.combo)}</p>}
+        {/* T-478: thân ngăn cuộn (lựa chọn ô 48 px hai cột, canh kèm); chân ngăn dính đáy giữ − số + và một nút Thêm vào giỏ. */}
         <div className="ngan-chon__than">
           {ngan.combo ? nhomCombo(ngan.combo).length > 0 && boChon(`combo-${ngan.combo.menu_combo_id}`, nhomCombo(ngan.combo), ngan.combo, true)
             : ngan.mon.option_groups.length > 0 && boChon(`mon-${ngan.mon.menu_item_id}`, ngan.mon.option_groups, undefined, true)}
-          <fieldset className="ngan-chon__muc"><legend>Số lượng</legend>
-            <div className="ngan-chon__so">
-              <button type="button" aria-label="Bớt một" disabled={soNgan <= 1} onClick={() => setSoNgan((n) => Math.max(1, n - 1))}>−</button>
-              <output aria-label="Số lượng trong ngăn">{soNgan}</output>
-              <button type="button" aria-label="Thêm một" onClick={() => setSoNgan((n) => n + 1)}>+</button>
-            </div>
-          </fieldset>
           {canhMon && <fieldset className="ngan-chon__muc ngan-chon__canh"><legend>Canh bánh cuốn <span className="ngan-chon__mien-phi">{canhMon.prices.every((p) => p.unit_price_vnd === 0) ? "miễn phí" : giaMon(canhMon)}</span></legend>
             <p className="ngan-chon__goi-y">{soTrongGio((d) => d.mon?.menu_item_id === canhMon.menu_item_id) > 0 ? `Giỏ đang có ${soTrongGio((d) => d.mon?.menu_item_id === canhMon.menu_item_id)} bát canh. Chọn thêm nếu cần.` : "Giỏ chưa có canh. Chọn luôn ở đây cho tiện."}</p>
             <ul>{rauCanh.map((o) => { const k = canhNgan[o.menu_option_id] ?? 0; return <li key={o.menu_option_id}>
@@ -413,7 +408,16 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
             </li>; })}</ul>
           </fieldset>}
         </div>
-        <button type="button" className="ngan-chon__them" onClick={xacNhanNgan}>{(() => { const b = Object.values(canhNgan).reduce((n, k) => n + k, 0); return b > 0 ? `Thêm vào giỏ · kèm ${b} bát canh` : "Thêm vào giỏ"; })()}</button>
+        <div className="ngan-chon__chan">
+          <fieldset className="ngan-chon__so-luong"><legend className="sr-only">Số lượng</legend>
+            <div className="menu-so">
+              <button type="button" aria-label="Bớt một" disabled={soNgan <= 1} onClick={() => setSoNgan((n) => Math.max(1, n - 1))}><Minus aria-hidden="true" size={18} /></button>
+              <output aria-label="Số lượng trong ngăn">{soNgan}</output>
+              <button type="button" aria-label="Thêm một" onClick={() => setSoNgan((n) => n + 1)}><Plus aria-hidden="true" size={20} /></button>
+            </div>
+          </fieldset>
+          <button type="button" className="ngan-chon__them" onClick={xacNhanNgan}>{(() => { const b = Object.values(canhNgan).reduce((n, k) => n + k, 0); return b > 0 ? `Thêm vào giỏ · kèm ${b} bát canh` : "Thêm vào giỏ"; })()}</button>
+        </div>
       </DialogContent>}
     </Dialog>
   </>;

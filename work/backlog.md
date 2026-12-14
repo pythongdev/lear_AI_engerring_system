@@ -91,7 +91,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] T-478 **`/ban/[ma]` ngăn Chi tiết và cụm đáy (giỏ, chat, tab) chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 5/5 của T-473, sau T-475…T-477 · [chi tiết](#t-473)
 - [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-455 **Sản phẩm của chủ quán còn mã màu viết thẳng (~17 chỗ), chưa dùng token chung** — L1, lát 5 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-456 **Combo còn mã màu viết thẳng (~16 chỗ), chưa dùng token chung** — L1, lát 6 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
@@ -140,6 +139,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-478 **`/ban/[ma]` ngăn Chi tiết và cụm đáy (giỏ, chat, tab) chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 5/5 của T-473, sau T-475…T-477 · [chi tiết](#t-473)
 - [x] T-477 **`/ban/[ma]` dạng Gọn cao hơn cả Danh sách, chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 4/5 của T-473, sau T-474 · [chi tiết](#t-473)
 - [x] T-476 **`/ban/[ma]` dạng Danh sách: + vẫn mở ngăn chọn, chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 3/5 của T-473, sau T-474 · [chi tiết](#t-473)
 - [x] T-475 **`/ban/[ma]` dạng Thẻ chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 2/5 của T-473, sau T-474 · [chi tiết](#t-473)
@@ -950,6 +950,8 @@ Trước T-474: T-471 (thanh giỏ thẻ QR tách *Chi tiết* · − số +) ph
   nút *Thêm vào giỏ · giá* (giá từ báo giá backend như hiện nay, không tự nhân). Đáy: một khối `ThanhGio` + `ThanhTabKhach`;
   nút chat nổi trên thanh giỏ không che món. Nút sáng/tối lên đầu màn **chỉ** khi làm được bằng prop riêng của màn QR mà không
   đổi `ChuyenGiaoDien` ở trang khác; không được thì giữ nút nổi và ghi lý do vào dòng §2.
+  *Sửa 2026-12-14, chủ repo:* nút chân ngăn **giữ không giá** (*"Giữ nút không giá"*) — có giá thì phải gọi thêm
+  `POST /price-quotes` cho lựa chọn đang soạn, trái luật chung không đổi đường gọi API.
 
 Phạm vi T-473 (`work/scope/T-473.txt`): `work/backlog.md`, `docs/product/4-fe/thiet_ke/styke/ban-qr-3-dang-ui-ux-pro-max.html`.
 Prompt cho phiên làm T-474…T-478: `/Users/monghoaivu/Desktop/code/lean_wt/_claude_logs/T-473/prompt.md`.
