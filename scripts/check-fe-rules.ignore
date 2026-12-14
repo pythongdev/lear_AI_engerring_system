@@ -5,8 +5,6 @@
 # gate ĐỎ cho tới khi gỡ dòng. Không thêm file mới vào đây: file mới dùng token ở src/app/globals.css.
 # Mã task là lát dọn T-451…T-459 (chủ repo duyệt 2026-12-11), xếp theo số chỗ.
 
-# --- lát 1 · Khoản chi (~40 chỗ) ---------------------------------------------------------------------
-src/app/chu-quan/_components/khoan-chi.css            # T-451 — bộ --kc-* tự đặt, cam #ff7a1a viết thẳng
 # --- lát 3 · Giới thiệu quán (~30 chỗ) ----------------------------------------------------------------
 # --- lát 4 · Yêu thích của khách (~24 chỗ) -----------------------------------------------------------
 src/components/khach/yeu-thich/yeu-thich.css          # T-454 — bóng đổ hex trong suốt
