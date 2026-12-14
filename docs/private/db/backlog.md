@@ -43,5 +43,5 @@ Bàn giao 2026-12-02 — thực hiện: Codex (phiên `01a233c8-3751-7462-9ede-a
 hình sao vô nghĩa, ảnh chưa vẽ, `output.md` lọt vào bộ bài — Codex viết lại tay 17 bản nghe và 17 hình tổng. Sandbox Codex
 chặn Chromium; chủ repo cho Claude chạy `cong-cu/ve-anh.cjs` của Codex một lần: `TONG so-do=46 fail=0`. Kết quả: 17 bước,
 46 sơ đồ (`.mmd` + SVG + PNG), 18 trang HTML offline; `cong-cu/kiem-tra.py` đạt toàn bộ; `./scripts/gate.sh` xanh; hai
-file gốc giữ nguyên từng byte. Còn lại: chủ repo xoá `../lean_wt/HOCDB-01/docs/private/db/output.md` cùng worktree và
-nhánh `codex/HOCDB-01` (lệnh xoá).
+file gốc giữ nguyên từng byte. Còn lại: chủ repo xoá file `output.md` còn ở `docs/private/db/` của worktree HOCDB-01, cùng
+worktree và nhánh `codex/HOCDB-01` (lệnh xoá).

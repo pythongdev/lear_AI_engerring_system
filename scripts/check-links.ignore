@@ -301,3 +301,5 @@ docs/decisions.md :: be/internal/taikhoan/google_link.go          # ADR-135 đi�
 quality/invariants.md :: db/tests/i037_staff_google_identity.sql  # T-281 — Lát A của ADR-135 tạo file này
 # --- T-287: bằng chứng kiểm trên máy, không phải con trỏ ---
 docs/private/video-paris-scroll/website/README.md :: /tmp/paris-quality-review.json  # T-275 — bằng chứng kiểm trên máy lúc ấy
+# --- phiếu giao việc lưu nguyên văn: file scope của lượt giao ấy đã xoá sau commit (ADR-063) ---
+docs/product/4-fe/thiet_ke/khach_hang/favourite/prompt/t-346.md :: work/scope/T-346.txt  # T-346 — phiếu là bản lưu (xem check-doc-status.ignore), scope bị xoá sau commit
