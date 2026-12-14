@@ -63,8 +63,19 @@ func (r repository) gioGoi(ctx context.Context, sessionID int64) (*time.Time, er
 }
 
 // luaChonLichSu: VH-24 — tên lựa chọn đã chụp của các việc đã đem ra trong ngày bán, để ghép vào serve_history.
-func (r repository) luaChonLichSu(ctx context.Context, saleDate string) ([]sqlcgen.LuaChonLichSuRow, error) {
-	return r.q.LuaChonLichSu(ctx, saleDate)
+func (r repository) luaChonLichSu(ctx context.Context, saleDate string) ([]luaChonLichSu, error) {
+	rows, err := r.q.LuaChonLichSu(ctx, saleDate)
+	out := make([]luaChonLichSu, 0, len(rows))
+	for _, x := range rows {
+		var comp *int64
+		if x.MenuComponentID.Valid {
+			comp = &x.MenuComponentID.Int64
+		}
+		out = append(out, luaChonLichSu{ServedAt: x.ServedAt.Time, PersonID: x.PersonID.Int64, DiningTableID: x.DiningTableID.Int64,
+			StationCode: x.StationCode, MenuComponentID: comp, OptionIDs: x.OptionIds,
+			OptionGroupName: x.OptionGroupName, OptionName: x.OptionName})
+	}
+	return out, err
 }
 
 // luotCuaPhien: ADR-153 điểm 1 — mỗi đơn chưa huỷ của phiên một lượt; dòng chờ duyệt suy từ đây (ADR-148 điểm 4).

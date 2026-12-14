@@ -4,7 +4,6 @@ import (
 	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/phien"
-	"banhcuon/be/internal/tongquan/internal/sqlcgen"
 	"context"
 	"encoding/json"
 	"github.com/jackc/pgx/v5"
@@ -115,17 +114,29 @@ func docBang(ctx context.Context, tx pgx.Tx, saleDate string) (BangVanHanh, erro
 
 // ganLuaChon: lựa chọn của mục lịch sử = lựa chọn đã chụp của các việc cùng mốc, người, bàn, trạm, thành phần và có tập
 // mã tuỳ chọn của dòng đơn đúng bằng filling_option_ids; mục không nhận nhân có []. Giữ thứ tự câu đọc, bỏ trùng.
-func ganLuaChon(h LanDemRa, rows []sqlcgen.LuaChonLichSuRow) []LuaChonChup {
+// luaChonLichSu: một hàng câu đọc VH-24, repository đổi từ code sinh sang (QC-13: chỉ repository chạm sqlcgen).
+type luaChonLichSu struct {
+	ServedAt        time.Time
+	PersonID        int64
+	DiningTableID   int64
+	StationCode     string
+	MenuComponentID *int64
+	OptionIDs       []int64
+	OptionGroupName string
+	OptionName      string
+}
+
+func ganLuaChon(h LanDemRa, rows []luaChonLichSu) []LuaChonChup {
 	out := []LuaChonChup{}
 	if len(h.FillingOptionIDs) == 0 {
 		return out
 	}
 	for _, r := range rows {
-		if !r.ServedAt.Time.Equal(h.ServedAt) || r.PersonID.Int64 != h.PersonID || r.DiningTableID.Int64 != h.DiningTableID ||
-			r.StationCode != h.StationCode || !slices.Equal(r.OptionIds, h.FillingOptionIDs) {
+		if !r.ServedAt.Equal(h.ServedAt) || r.PersonID != h.PersonID || r.DiningTableID != h.DiningTableID ||
+			r.StationCode != h.StationCode || !slices.Equal(r.OptionIDs, h.FillingOptionIDs) {
 			continue
 		}
-		if (h.MenuComponentID == nil) != !r.MenuComponentID.Valid || (h.MenuComponentID != nil && *h.MenuComponentID != r.MenuComponentID.Int64) {
+		if (h.MenuComponentID == nil) != (r.MenuComponentID == nil) || (h.MenuComponentID != nil && *h.MenuComponentID != *r.MenuComponentID) {
 			continue
 		}
 		x := LuaChonChup{OptionGroupName: r.OptionGroupName, OptionName: r.OptionName}
