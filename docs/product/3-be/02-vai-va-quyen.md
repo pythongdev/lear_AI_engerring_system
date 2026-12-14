@@ -160,6 +160,8 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `menu/ban_lai` | `chu_quan` | ADR-126 *Sửa đổi 2026-11-04* |
 | `menu/moc_ngung_ban` | `theo_cua_goi` | ADR-126 *Sửa đổi 2026-11-04* |
 | `don/duyet` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.2; T-308 — quầy hoặc chủ quán duyệt đơn chờ xác nhận |
+| `don/danh_dau_gap` | `quay_hoac_chu_quan` | ADR-158 điểm 2 — quầy hoặc chủ quán đánh dấu đơn gấp |
+| `don/bo_gap` | `quay_hoac_chu_quan` | ADR-158 điểm 2 — quầy hoặc chủ quán bỏ dấu gấp |
 | `don/nha_hen` | `quay` | Phiếu T-142 (thiết kế ADR-091, Claude, 2026-10-09); `shop-facts.md` §5.2 điểm 5 — máy POS nhả đơn điện thoại tới giờ nhắc |
 | `don/roi_quan` | `quay` | `05-vong-doi.md` §5.2 dòng *Đang thực hiện → Đang giao*; `shop-facts.md` §6.7 (U-023) |
 | `don/tu_choi` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.2; T-308 — quầy hoặc chủ quán từ chối đơn chờ xác nhận |

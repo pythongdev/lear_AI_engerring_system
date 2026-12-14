@@ -28,6 +28,8 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.POST("/qr-codes/:code/orders", h.taoQR)
 	r.POST("/orders/:sales_order_id/approval", h.duyet)
 	r.POST("/orders/:sales_order_id/rejection", h.tuChoi)
+	r.POST("/orders/:sales_order_id/urgency", h.danhDauGap)
+	r.POST("/orders/:sales_order_id/urgency/clearing", h.boGap)
 	r.GET("/order-intake/status", h.trangThaiNhan)
 }
 
@@ -135,6 +137,43 @@ func (h handler) taoNgoaiBan(c *gin.Context, phone bool) {
 
 func (h handler) duyet(c *gin.Context)  { h.chuyen(c, false) }
 func (h handler) tuChoi(c *gin.Context) { h.chuyen(c, true) }
+
+func (h handler) danhDauGap(c *gin.Context) {
+	id, ok := docID(c)
+	if !ok {
+		return
+	}
+	var req struct {
+		Reason string `json:"reason"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &req) {
+		return
+	}
+	if req.Reason != "staff" && req.Reason != "late_pickup" {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "reason"})
+		return
+	}
+	out, err := h.svc.DanhDauGapDon(c.Request.Context(), nguoi(c), id, req.Reason)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, http.StatusOK, out)
+}
+
+func (h handler) boGap(c *gin.Context) {
+	id, ok := docID(c)
+	if !ok {
+		return
+	}
+	out, err := h.svc.BoGapDon(c.Request.Context(), nguoi(c), id)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, http.StatusOK, out)
+}
+
 func (h handler) chuyen(c *gin.Context, tuChoi bool) {
 	id, ok := docID(c)
 	if !ok {

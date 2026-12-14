@@ -172,6 +172,8 @@ sql:
     schema: ../db/migrations
     queries:
       - internal/don/sql
+      - internal/don/sql/bo_gap
+      - internal/don/sql/danh_dau_gap
       - internal/don/sql/duyet
       - internal/don/sql/huy
       - internal/don/sql/nha_hen

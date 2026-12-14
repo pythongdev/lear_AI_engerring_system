@@ -25,6 +25,8 @@ import (
 )
 
 var TaoLuotGoi = authz.Door{Code: "don/tao_luot_goi", Need: authz.NeedCounterOrCustomer}
+var DanhDauGap = authz.Door{Code: "don/danh_dau_gap", Need: authz.NeedCounterOrOwner}
+var BoGap = authz.Door{Code: "don/bo_gap", Need: authz.NeedCounterOrOwner}
 var Duyet = authz.Door{Code: "don/duyet", Need: authz.NeedCounterOrOwner}
 var TuChoi = authz.Door{Code: "don/tu_choi", Need: authz.NeedCounterOrOwner}
 var Huy = authz.Door{Code: "don/huy", Need: authz.NeedCounter}
@@ -82,6 +84,11 @@ type NhacHen struct {
 	Status           string      `json:"status"`
 	RemindAt         []time.Time `json:"remind_at"`
 	DueReminders     []int       `json:"due_reminders"`
+}
+
+type OrderUrgency struct {
+	SalesOrderID int64      `json:"sales_order_id"`
+	UrgentSince  *time.Time `json:"urgent_since"`
 }
 
 var submissionPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
@@ -426,6 +433,62 @@ func (s *Service) Chuyen(ctx context.Context, nguoi int64, id int64, tuChoi bool
 		return nil
 	})
 	return den, sessionID, sessionStatus, err
+}
+
+// DanhDauGap chạy cửa gắn một dấu gấp sống vào đơn đủ điều kiện. Bấm lại giữ dấu đang sống.
+func (s *Service) DanhDauGapDon(ctx context.Context, nguoi, id int64, reason string) (OrderUrgency, error) {
+	out := OrderUrgency{SalesOrderID: id}
+	err := authz.Run(ctx, s.pool, nguoi, DanhDauGap, func(tx pgx.Tx) error {
+		r := newRepository(tx)
+		status, err := r.danhDauGapKhoaDon(ctx, id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return apierr.Error{Code: apierr.CodeSalesOrderNotFound}
+		}
+		if err != nil {
+			return err
+		}
+		markedAt, err := r.danhDauGapDocDau(ctx, id)
+		if err == nil {
+			out.UrgentSince = &markedAt
+			return nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+		if status != "confirmed" && status != "in_progress" {
+			return apierr.Error{Code: apierr.CodeOrderTransitionNotAllowed}
+		}
+		markedAt, err = r.danhDauGapThemDau(ctx, id, reason)
+		if err == nil {
+			out.UrgentSince = &markedAt
+		}
+		return err
+	})
+	return out, err
+}
+
+// BoGapDon khép dấu sống nếu có; đơn không gấp vẫn trả thành công mà không ghi.
+func (s *Service) BoGapDon(ctx context.Context, nguoi, id int64) (OrderUrgency, error) {
+	out := OrderUrgency{SalesOrderID: id}
+	err := authz.Run(ctx, s.pool, nguoi, BoGap, func(tx pgx.Tx) error {
+		r := newRepository(tx)
+		if _, err := r.boGapKhoaDon(ctx, id); errors.Is(err, pgx.ErrNoRows) {
+			return apierr.Error{Code: apierr.CodeSalesOrderNotFound}
+		} else if err != nil {
+			return err
+		}
+		urgencyID, err := r.boGapDocDau(ctx, id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		return vongdoi.CoVet(ctx, tx, BoGap.Code+": bỏ dấu gấp", func() error {
+			return r.boGapCapNhat(ctx, urgencyID)
+		})
+	})
+	return out, err
 }
 
 // HuyDon chạy cửa huỷ một đơn đã xác nhận, đang làm hoặc đã xong.

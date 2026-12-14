@@ -11,6 +11,28 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const boGapKhoaDon = `-- name: BoGapKhoaDon :one
+SELECT status FROM sales_order WHERE id = $1 FOR UPDATE
+`
+
+func (q *Queries) BoGapKhoaDon(ctx context.Context, id int64) (string, error) {
+	row := q.db.QueryRow(ctx, boGapKhoaDon, id)
+	var status string
+	err := row.Scan(&status)
+	return status, err
+}
+
+const danhDauGapKhoaDon = `-- name: DanhDauGapKhoaDon :one
+SELECT status FROM sales_order WHERE id = $1 FOR UPDATE
+`
+
+func (q *Queries) DanhDauGapKhoaDon(ctx context.Context, id int64) (string, error) {
+	row := q.db.QueryRow(ctx, danhDauGapKhoaDon, id)
+	var status string
+	err := row.Scan(&status)
+	return status, err
+}
+
 const duyetKhoaDon = `-- name: DuyetKhoaDon :one
 SELECT status FROM sales_order WHERE id = $1 FOR UPDATE
 `

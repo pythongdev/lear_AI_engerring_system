@@ -2364,6 +2364,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/{sales_order_id}/urgency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quầy hoặc chủ quán đánh dấu đơn gấp
+         * @description Lớp quay_hoac_chu_quan. Bấm lại khi đơn đang có dấu sống trả dấu ấy và không ghi thêm dòng. Đơn chưa duyệt, đang giao, đã xong hoặc đã huỷ trả order_transition_not_allowed.
+         */
+        post: operations["markOrderUrgency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{sales_order_id}/urgency/clearing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quầy hoặc chủ quán bỏ dấu gấp
+         * @description Lớp quay_hoac_chu_quan. Không có dấu sống thì trả thành công và không ghi.
+         */
+        post: operations["clearOrderUrgency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/table-sessions/{table_session_id}/bill-request": {
         parameters: {
             query?: never;
@@ -3264,7 +3304,7 @@ export interface components {
             lines: components["schemas"]["PriceLine"][];
             /**
              * Format: int64
-             * @description DKL-02 · ADR-157: số lượt đứng trước đơn này, chỉ để tham khảo — cùng nghĩa orders_ahead của TableProgressSession (ADR-153 điểm 3), mốc là created_at của chính đơn. Đếm đơn khác, mọi kênh, đã duyệt, không cancelled/delivering/completed, còn việc pending hoặc made, created_at trước hẳn mốc và thuộc ngày bán hiện tại. null khi đơn chưa duyệt, đã huỷ, đang giao hay xong, không còn việc pending/made, hoặc khác ngày bán.
+             * @description DKL-02 · ADR-157 · ADR-158: số lượt đứng trước đơn này, chỉ để tham khảo — cùng phép đếm với TableProgressSession (ADR-153 điểm 3), mốc là khoá xếp hàng chung của chính đơn. Đếm đơn khác, mọi kênh, đã duyệt, không cancelled/delivering/completed, còn việc pending hoặc made, có khoá nhỏ hơn và thuộc ngày bán hiện tại. Dấu gấp còn sống làm đơn đứng theo marked_at; null khi đơn không đủ điều kiện hoặc khác ngày bán.
              */
             orders_ahead: number | null;
         };
@@ -4779,6 +4819,11 @@ export interface components {
                 status: "confirmed" | "in_progress" | "delivering";
                 /** Format: date-time */
                 created_at: string;
+                /**
+                 * Format: date-time
+                 * @description Mốc bấm của dấu gấp còn sống; null khi đơn không gấp.
+                 */
+                urgent_since: string | null;
                 customer_phone: string;
                 customer_name: string | null;
                 delivery_address: string | null;
@@ -4959,6 +5004,19 @@ export interface components {
             status: string;
             total_vnd: components["schemas"]["MoneyVnd"];
             lines: components["schemas"]["PriceLine"][];
+        };
+        OrderUrgencyRequest: {
+            /** @enum {string} */
+            reason: "staff" | "late_pickup";
+        };
+        OrderUrgency: {
+            /** Format: int64 */
+            sales_order_id: number;
+            /**
+             * Format: date-time
+             * @description Mốc marked_at của dấu gấp còn sống; null khi đơn không gấp.
+             */
+            urgent_since: string | null;
         };
         OrderTransition: {
             /** Format: int64 */
@@ -10846,6 +10904,72 @@ export interface operations {
             };
         };
     };
+    markOrderUrgency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderUrgencyRequest"];
+            };
+        };
+        responses: {
+            /** @description Dấu gấp hiện tại của đơn. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderUrgency"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    clearOrderUrgency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dấu gấp hiện tại của đơn, urgent_since là null khi đã bỏ hoặc chưa từng gấp. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderUrgency"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     requestBill: {
         parameters: {
             query?: never;
@@ -12270,6 +12394,7 @@ export const phoneOrderRequestHandover_codeValues: ReadonlyArray<FlattenedDeepRe
 export const takeawayOrderChannel_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TakeawayOrder"]["channel_code"]> = ["delivery", "pickup", "phone_preorder"];
 export const takeawayOrderHandover_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TakeawayOrder"]["handover_code"]> = ["door_delivery", "shop_pickup"];
 export const tableOrderChannel_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableOrder"]["channel_code"]> = ["staff_pos", "qr_table"];
+export const orderUrgencyRequestReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OrderUrgencyRequest"]["reason"]> = ["staff", "late_pickup"];
 export const tableCleanedStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableCleaned"]["state"]> = ["empty", "in_session", "needs_cleaning"];
 export const diningTableStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DiningTable"]["state"]> = ["empty", "in_session", "needs_cleaning"];
 export const refundRequestMethod_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RefundRequest"]["method_code"]> = ["cash", "transfer"];

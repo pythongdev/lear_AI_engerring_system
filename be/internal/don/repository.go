@@ -44,6 +44,33 @@ func (r repository) dongHo(ctx context.Context) (time.Time, error) {
 	return moc.Time, err
 }
 
+func (r repository) danhDauGapKhoaDon(ctx context.Context, id int64) (string, error) {
+	return r.q.DanhDauGapKhoaDon(ctx, id)
+}
+
+func (r repository) danhDauGapDocDau(ctx context.Context, id int64) (time.Time, error) {
+	row, err := r.q.DanhDauGapDocDau(ctx, id)
+	return row.MarkedAt.Time, err
+}
+
+func (r repository) danhDauGapThemDau(ctx context.Context, id int64, reason string) (time.Time, error) {
+	markedAt, err := r.q.DanhDauGapThemDau(ctx, sqlcgen.DanhDauGapThemDauParams{SalesOrderID: id, ReasonCode: reason})
+	return markedAt.Time, err
+}
+
+func (r repository) boGapKhoaDon(ctx context.Context, id int64) (string, error) {
+	return r.q.BoGapKhoaDon(ctx, id)
+}
+
+func (r repository) boGapDocDau(ctx context.Context, id int64) (int64, error) {
+	return r.q.BoGapDocDau(ctx, id)
+}
+
+func (r repository) boGapCapNhat(ctx context.Context, urgencyID int64) error {
+	_, err := r.q.BoGapCapNhat(ctx, urgencyID)
+	return err
+}
+
 func (r repository) tamDung(ctx context.Context, moc time.Time) (bool, error) {
 	return r.q.TamDung(ctx, mocPG(moc))
 }

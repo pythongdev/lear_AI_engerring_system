@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.102.0
+  version: 0.103.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -4730,6 +4730,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /orders/{sales_order_id}/urgency:
+    post:
+      operationId: markOrderUrgency
+      tags:
+        - don
+      summary: Quầy hoặc chủ quán đánh dấu đơn gấp
+      description: >-
+        Lớp quay_hoac_chu_quan. Bấm lại khi đơn đang có dấu sống trả dấu ấy và không ghi thêm dòng.
+        Đơn chưa duyệt, đang giao, đã xong hoặc đã huỷ trả order_transition_not_allowed.
+      parameters:
+        - name: sales_order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderUrgencyRequest'
+      responses:
+        '200':
+          description: Dấu gấp hiện tại của đơn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderUrgency'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{sales_order_id}/urgency/clearing:
+    post:
+      operationId: clearOrderUrgency
+      tags:
+        - don
+      summary: Quầy hoặc chủ quán bỏ dấu gấp
+      description: >-
+        Lớp quay_hoac_chu_quan. Không có dấu sống thì trả thành công và không ghi.
+      parameters:
+        - name: sales_order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Dấu gấp hiện tại của đơn, urgent_since là null khi đã bỏ hoặc chưa từng gấp.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderUrgency'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /table-sessions/{table_session_id}/bill-request:
     post:
       operationId: requestBill
@@ -6266,10 +6331,10 @@ components:
           format: int64
           minimum: 0
           description: >-
-            DKL-02 · ADR-157: số lượt đứng trước đơn này, chỉ để tham khảo — cùng nghĩa orders_ahead của
-            TableProgressSession (ADR-153 điểm 3), mốc là created_at của chính đơn. Đếm đơn khác, mọi kênh, đã duyệt,
-            không cancelled/delivering/completed, còn việc pending hoặc made, created_at trước hẳn mốc và thuộc ngày bán
-            hiện tại. null khi đơn chưa duyệt, đã huỷ, đang giao hay xong, không còn việc pending/made, hoặc khác ngày bán.
+            DKL-02 · ADR-157 · ADR-158: số lượt đứng trước đơn này, chỉ để tham khảo — cùng phép đếm với
+            TableProgressSession (ADR-153 điểm 3), mốc là khoá xếp hàng chung của chính đơn. Đếm đơn khác, mọi kênh,
+            đã duyệt, không cancelled/delivering/completed, còn việc pending hoặc made, có khoá nhỏ hơn và thuộc ngày
+            bán hiện tại. Dấu gấp còn sống làm đơn đứng theo marked_at; null khi đơn không đủ điều kiện hoặc khác ngày bán.
     OnlineOrderLookupRequest:
       type: object
       required: [submission_codes]
@@ -9358,7 +9423,7 @@ components:
           type: array
           items:
             type: object
-            required: [sales_order_id, channel_code, handover_code, status, created_at, customer_phone, customer_name, delivery_address, customer_needed_at, contact_note, total_vnd, lines, unserved_jobs]
+            required: [sales_order_id, channel_code, handover_code, status, created_at, urgent_since, customer_phone, customer_name, delivery_address, customer_needed_at, contact_note, total_vnd, lines, unserved_jobs]
             properties:
               sales_order_id:
                 type: integer
@@ -9375,6 +9440,10 @@ components:
               created_at:
                 type: string
                 format: date-time
+              urgent_since:
+                type: [string, 'null']
+                format: date-time
+                description: Mốc bấm của dấu gấp còn sống; null khi đơn không gấp.
               customer_phone:
                 type: string
               customer_name:
@@ -9796,6 +9865,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PriceLine'
+    OrderUrgencyRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          enum: [staff, late_pickup]
+    OrderUrgency:
+      type: object
+      required: [sales_order_id, urgent_since]
+      additionalProperties: false
+      properties:
+        sales_order_id:
+          type: integer
+          format: int64
+        urgent_since:
+          type: [string, 'null']
+          format: date-time
+          description: Mốc marked_at của dấu gấp còn sống; null khi đơn không gấp.
     OrderTransition:
       type: object
       required: [sales_order_id, status, table_session_id, table_session_status]
@@ -12007,17 +12095,17 @@ x-constraint-errors:
   customer_delivery_address_removed_at_check: unreviewed
   customer_delivery_address_removed_not_default_check: unreviewed
   customer_delivery_address_removed_once_check: unreviewed
-  # T-446 (ADR-158): dấu gấp của đơn — T-447 duyệt từng tên khi dựng cửa.
-  sales_order_urgency_cleared_after_marked_check: unreviewed
-  sales_order_urgency_cleared_by_iff_cleared_check: unreviewed
-  sales_order_urgency_cleared_by_person_fkey: unreviewed
-  sales_order_urgency_cleared_once_check: unreviewed
-  sales_order_urgency_marked_by_person_fkey: unreviewed
-  sales_order_urgency_one_live_key: unreviewed
-  sales_order_urgency_order_state_check: unreviewed
-  sales_order_urgency_pkey: unreviewed
-  sales_order_urgency_reason_code_check: unreviewed
-  sales_order_urgency_sales_order_fkey: unreviewed
+  # T-447 (ADR-158): tên không lọt ra cửa gấp/bỏ gấp là internal; trạng thái đơn dùng mã chuyển trạng thái.
+  sales_order_urgency_cleared_after_marked_check: internal
+  sales_order_urgency_cleared_by_iff_cleared_check: internal
+  sales_order_urgency_cleared_by_person_fkey: internal
+  sales_order_urgency_cleared_once_check: internal
+  sales_order_urgency_marked_by_person_fkey: internal
+  sales_order_urgency_one_live_key: internal
+  sales_order_urgency_order_state_check: order_transition_not_allowed
+  sales_order_urgency_pkey: internal
+  sales_order_urgency_reason_code_check: internal
+  sales_order_urgency_sales_order_fkey: internal
   # T-461 (ADR-159): danh sách Cần gọi lại — T-462 duyệt từng tên khi dựng cửa.
   sales_order_callback_call_all_or_none_check: unreviewed
   sales_order_callback_call_outcome_code_check: unreviewed

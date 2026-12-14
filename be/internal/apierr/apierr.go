@@ -362,6 +362,7 @@ var statusOf = map[Code]int{
 // internal, unreviewed hay chưa từng thấy — là lỗi hệ thống chung, không bao giờ là ghi thành công
 // (ADR-082 điểm 5.3).
 var constraintCodes = map[string]Code{
+	"sales_order_urgency_order_state_check": CodeOrderTransitionNotAllowed,
 	// T-432 (ADR-155): trần độ dài chữ người gõ.
 	"account_email_length_check":                       CodeInvalidRequest,
 	"account_requested_display_name_length_check":      CodeInvalidRequest,

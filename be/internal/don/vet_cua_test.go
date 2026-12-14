@@ -938,6 +938,20 @@ var cacCaVet = []caVet{
 		id := r.so(t, "sales_order_id")
 		return dichVet{"sales_order", id, c.quay, "status", "pending_confirmation", "cancelled", func() { canDat(t, c.tuChoi(t, c.quay, id), 200) }}
 	}},
+	{"don/bo_gap", func(t *testing.T, c canh) dichVet {
+		ban := c.banMoi(t, "QR")
+		r := c.goiQR(t, c.capMaQR(t, ban), dauLanGui(t), c.dong(false))
+		canDat(t, r, 201)
+		don := r.so(t, "sales_order_id")
+		canDat(t, c.duyet(t, c.quay, don), 200)
+		status, body := c.goi(t, "POST", fmt.Sprintf("/orders/%d/urgency", don), c.chu, map[string]any{"reason": "staff"})
+		canDat(t, traLoi{status: status, body: body}, 200)
+		id := c.docSo(t, "SELECT id FROM shop.sales_order_urgency WHERE sales_order_id=$1 AND cleared_at IS NULL", don)
+		return dichVet{"sales_order_urgency", id, c.chu, "cleared_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/orders/%d/urgency/clearing", don), c.chu, nil)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
 	{"vongdoi/chuyen_phien", func(t *testing.T, c canh) dichVet {
 		_, id, don, _ := c.phienDangPhucVu(t, "tính tiền")
 		c.xong(t, don)

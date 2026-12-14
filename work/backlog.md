@@ -151,7 +151,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-466 **Lượt gọi tại bàn chưa được quầy duyệt ở `/khach/don` chưa nói rõ *quán chưa xác nhận*** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-466); **xong 2026-12-11**: phần FE xanh, gate đỏ do QC-13 của VH-24
 - [x] T-464 **Khách quét QR gọi món tại bàn không thấy lượt đã gọi ở `/khach/don` nếu chưa đăng nhập** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-464); **xong 2026-12-11**: khối *Gọi tại bàn* ở `/khach/don`, gate xanh
 - [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
-- [ ] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447)
+- [x] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447); **xong 2026-12-14**: hai cửa gấp, khoá xếp chung ở hàng chờ và hai phép đếm lượt, hợp đồng 0.103.0
 - [x] T-446 **Lược đồ chưa có dấu gấp của đơn và khoá xếp hàng chung** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-10 ở T-442 (ADR-158) · [chi tiết](#t-446); **xong 2026-12-13**: migration bước 60, test SQL xanh, gate đỏ chỉ QC-13 của VH-24
 - [x] T-452 **Gọi món của khách `/ban`, `/thuc-don` còn mã màu viết thẳng (~38 chỗ), chưa dùng token chung** — L1, lát 2 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [x] QLN-01 **Bản thiết kế *Quản lý hôm nay* cần lời sáu chỗ** — L1, Claude hỏi chủ repo, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-01); **xong 2026-12-11**: lời vào shop-facts §8.12 lượt bốn, không mở U
@@ -1270,6 +1270,18 @@ và `/orders/{sales_order_id}/urgency/clearing`. Test viết trước, để ngo
 quyền, đơn không đủ điều kiện) và `internal/tongquan/t447_luot_gap_test.go` (`LuotTruoc` · `LuotTruocDon` theo khoá chung).
 Hai file biên dịch sạch qua `go vet -overlay`. DKL-02 đã commit (`37070a9`), không cần báo lane DKL. Phiếu:
 `../lean_wt/_claude_logs/T-447/phieu.md` — giao sau T-446.
+
+**Bàn giao (2026-12-14).** Thực hiện: Codex (`gpt-6-luna`, ba lượt), duyệt và tích hợp: Claude; nhánh `codex/T-447` rebase
+lên `0c36ad0`. Cửa `POST /orders/{sales_order_id}/urgency` và `/urgency/clearing` ở miền `don` (`authz.Door` `don/danh_dau_gap`,
+`don/bo_gap`, hai dòng ma trận, thư mục SQL `danh_dau_gap/` · `bo_gap/` khai ở `be/sqlc.yaml` — Claude mở rộng scope);
+`hang_cho.sql` xếp `active_orders` theo `sales_order_queue_key` và trả `urgent_since`; `LuotTruoc` · `LuotTruocDon` đếm theo
+khoá chung; `bang_van_hanh.sql` giữ nguyên (chỉ xếp phiên và lịch sử). 10 tên `sales_order_urgency_*` đã duyệt: `order_state_check`
+→ `order_transition_not_allowed`, còn lại `internal`. Hợp đồng `0.102.0` → `0.103.0`. Hai lần Claude sửa: fixture *đơn đã
+xong* của test viết trước (đơn `completed` cần hoá đơn — đổi thành đơn giao đang `delivering`, kỳ vọng giữ nguyên); `schema.ts`
+Codex viết tay lệch bản sinh, Claude chạy `npm run gen:api`. `urgent_since` bắt buộc trên `active_orders` nên dữ liệu giả ở `fe/src/app/quay/goi-mon.test.tsx` thêm `urgent_since: null`. Codex thêm ca `don/bo_gap` vào `TestI018_MoiCuaSuaCoVet`. Kiểm
+(Claude chạy): be-check 35/35 gói xanh gồm `TestI004_DonGapDungDauHangVaDemVaoLuot` và `TestI004_LuotTruocDemDonGapTheoKhoaChung`;
+fe-check xanh (typecheck, test, build); Gate 1f · 1g · 1h xanh; chỉ đỏ QC-13 của VH-24 và Gate 1b · 1c. Tiếp: T-448 (cùng phạm vi, giao sau),
+T-462.
 
 <a id="t-448"></a>
 ### T-448 — Tạm gác đơn web có giờ hẹn, quầy đổi giờ hẹn

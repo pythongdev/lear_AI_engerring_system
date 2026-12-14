@@ -37,13 +37,13 @@ const hangMau: CounterQueue = {
     lines: [dong("Bánh cuốn", 1, 35000, ["Thịt"]), dong("Canh", 1, 10000)] }],
   active_orders: [
     { sales_order_id: 60, channel_code: "delivery", handover_code: "door_delivery", status: "in_progress", created_at: "2026-10-20T01:50:00Z",
-      customer_phone: "0903333333", customer_name: "Chị Hoa", delivery_address: "12 Ngõ Huế", customer_needed_at: null, contact_note: null,
+      customer_phone: "0903333333", customer_name: "Chị Hoa", delivery_address: "12 Ngõ Huế", customer_needed_at: null, contact_note: null, urgent_since: null,
       total_vnd: 70000, lines: [dong("Bánh cuốn", 2, 70000, ["Thịt"])], unserved_jobs: 0 },
     { sales_order_id: 61, channel_code: "pickup", handover_code: "shop_pickup", status: "in_progress", created_at: "2026-10-20T01:55:00Z",
-      customer_phone: "0904444444", customer_name: null, delivery_address: null, customer_needed_at: null, contact_note: null,
+      customer_phone: "0904444444", customer_name: null, delivery_address: null, customer_needed_at: null, contact_note: null, urgent_since: null,
       total_vnd: 30000, lines: [dong("Bánh cuốn", 1, 30000, ["Chay"])], unserved_jobs: 1 },
     { sales_order_id: 62, channel_code: "delivery", handover_code: "door_delivery", status: "delivering", created_at: "2026-10-20T01:40:00Z",
-      customer_phone: "0905555555", customer_name: null, delivery_address: "3 Hàng Bông", customer_needed_at: null, contact_note: null,
+      customer_phone: "0905555555", customer_name: null, delivery_address: "3 Hàng Bông", customer_needed_at: null, contact_note: null, urgent_since: null,
       total_vnd: 35000, lines: [dong("Bánh cuốn", 1, 35000, ["Thịt"])], unserved_jobs: 0 },
   ],
 };

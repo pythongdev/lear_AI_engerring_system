@@ -45,11 +45,12 @@ SELECT jsonb_build_object('read_at', now(), 'poll_interval_seconds', $1::integer
    'total_vnd', total_vnd, 'lines', lines)
    ORDER BY created_at, id) FROM queue_orders WHERE status = 'pending_confirmation'), '[]'::jsonb),
  'active_orders', coalesce((SELECT jsonb_agg(jsonb_build_object(
-   'sales_order_id', o.id, 'channel_code', o.channel_code, 'handover_code', o.handover_code,
-   'status', o.status, 'created_at', o.created_at, 'customer_phone', o.customer_phone,
-   'customer_name', o.customer_name, 'delivery_address', o.delivery_address,
-   'customer_needed_at', o.customer_needed_at, 'contact_note', o.contact_note,
-   'total_vnd', o.total_vnd, 'lines', o.lines,
-   'unserved_jobs', (SELECT count(*) FROM station_job j WHERE j.sales_order_id = o.id AND j.status IN ('pending', 'made')))
-   ORDER BY o.created_at, o.id) FROM queue_orders o
+ 'sales_order_id', o.id, 'channel_code', o.channel_code, 'handover_code', o.handover_code,
+ 'status', o.status, 'created_at', o.created_at, 'customer_phone', o.customer_phone,
+ 'customer_name', o.customer_name, 'delivery_address', o.delivery_address,
+ 'customer_needed_at', o.customer_needed_at, 'contact_note', o.contact_note,
+  'urgent_since', (SELECT marked_at FROM sales_order_urgency u WHERE u.sales_order_id = o.id AND u.cleared_at IS NULL),
+  'total_vnd', o.total_vnd, 'lines', o.lines,
+  'unserved_jobs', (SELECT count(*) FROM station_job j WHERE j.sales_order_id = o.id AND j.status IN ('pending', 'made')))
+   ORDER BY sales_order_queue_key(o.id)) FROM queue_orders o
    WHERE o.table_session_id IS NULL AND o.status IN ('confirmed', 'in_progress', 'delivering')), '[]'::jsonb))::jsonb AS result;
