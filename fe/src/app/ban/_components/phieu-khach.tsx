@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Calculator, ChevronDown, ChevronRight, Clock, QrCode, ShoppingCart, Trash2 } from "lucide-react";
+import { Calculator, ChevronDown, ChevronRight, CircleAlert, Clock, Minus, Plus, QrCode, ShoppingCart, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { dongGui, giaDong, useGiaCombo } from "@/components/shared/bo-soan-mon";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
@@ -97,6 +97,11 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
   // QR-08: số bánh, trứng, giò quy từ báo giá cả giỏ; đang tính lại thì chờ, không đoán.
   const baoGiaXong = duMon && tong.isSuccess && !tong.isFetching ? tong.data : null;
   const dem = baoGiaXong ? demGio(baoGiaXong.lines) : null;
+  // T-481: một khối lỗi giá cho cả ngăn Xem lại, theo báo giá cả giỏ — dòng nào không tính được thì cả giỏ cũng trả cùng
+  // lời từ chối, nên dòng lỗi chỉ hiện "—".
+  const loiGia = duMon && tong.isError && !tong.isFetching ? tong.error.message : null;
+  const tinhLai = () => { if (duMon) void tong.refetch(); quotes.forEach((q) => { if (q.isError) void q.refetch(); }); };
+  const lyDoTat = !lines.length || hopLe || dangGui ? null : tong.isFetching || quotes.some((q) => q.isFetching) ? "Đang tính giá, chờ một chút." : "Chưa gửi được vì quán chưa tính xong giá.";
   const tachDem = (d: SoThanhPhan) => [[d.banh, "bánh cuốn"], [d.trung, "trứng"], [d.gio, "giò"]].filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ") || "Không có bánh, trứng, giò";
   const suaDong = (i: number, quantity: number) => sua(khoaNhap, lines.map((d, j) => j === i ? doiSoDong(d, quantity) : d));
 
@@ -218,8 +223,20 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
       </DialogContent>
     </Dialog>
     {!web && <NganDay open={xacNhan} onOpenChange={setXacNhan} className="khach-menu xem-lai" tieuDe={<>Xem lại · <span>{nhanBan}</span></>} nhanChan="Gửi lượt gọi"
-      chan={<><Button type="button" variant="outline" onClick={() => setXacNhan(false)}>Chọn thêm</Button>
-        <Button type="button" disabled={!hopLe || dangGui} onClick={() => { setXacNhan(false); void gui(); }}>{thieuCanh ? "Không lấy canh, vẫn gửi" : "Gửi bếp"}</Button></>}>
+      moTa={lines.length > 0 ? `${soMon} món${soCanh ? ` · ${soCanh} bát canh` : ""}` : undefined}
+      chan={<>
+        {/* T-481: tổng dính ở chân ngăn, ngay trên hai nút, để luôn thấy khi cuộn giỏ dài. */}
+        <p className="xem-lai__tong col-span-2"><span>Tổng tạm tính</span><strong className={duMon && tong.isSuccess && !tong.isFetching ? undefined : "xem-lai__tong--cho"}>{!duMon ? "—" : tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : tong.isError && !tong.isFetching ? "Chưa tính được" : "Đang tính…"}</strong></p>
+        <Button type="button" variant="outline" onClick={() => setXacNhan(false)}>Chọn thêm</Button>
+        <Button type="button" className="bg-brand font-bold text-brand-foreground hover:bg-brand/90" disabled={!hopLe || dangGui} aria-describedby={lyDoTat ? "xem-lai-ly-do" : undefined} onClick={() => { setXacNhan(false); void gui(); }}>{thieuCanh ? "Không lấy canh, vẫn gửi" : "Gửi bếp"}</Button>
+        {lyDoTat && <p id="xem-lai-ly-do" className="xem-lai__ly-do col-span-2">{lyDoTat}</p>}</>}>
+      {/* QR-14 → T-481: lỗi giá là một khối duy nhất ở đầu ngăn (chân dính không che); dòng lỗi chỉ hiện "—". */}
+      {loiGia && <div role="alert" className="xem-lai__loi"><CircleAlert aria-hidden="true" size={18} />
+        <div><b>Chưa tính được giá</b><p>{loiGia}</p>
+          <Button type="button" variant="outline" className="min-h-11" onClick={tinhLai}>Tính lại</Button></div></div>}
+      {/* T-401 dời vào đầu ngăn: nhắc canh nhưng 0 bát vẫn gửi được (shop-facts §4.5). */}
+      {thieuCanh && <div className="xem-lai__nhac"><p><b>Chưa chọn canh.</b> Canh bánh cuốn miễn phí — bạn có muốn lấy không?</p>
+        <Button type="button" variant="outline" className="min-h-11" onClick={() => { setXacNhan(false); chonCanh(); }}>Chọn canh</Button></div>}
       {lines.length > 0 && <details className="xem-lai__dem" data-component="DemThanhPhan">
         <summary><span className="xem-lai__dem-ic" aria-hidden="true"><Calculator size={18} /></span>
           <span className="xem-lai__dem-chu"><b>Xem tổng số bánh, giò, trứng</b><small>{dem ? `${dem.banh} bánh cuốn · ${dem.trung} trứng · ${dem.gio} giò` : "Đang tính…"}</small></span>
@@ -231,23 +248,18 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
           <ul className="xem-lai__dem-dong">{baoGiaXong.lines.map((l, i) => <li key={i} aria-label={`Quy đổi dòng ${i + 1}`}><span>{l.item_name} ×{l.quantity}</span><span>{tachDem(demDong(l))}</span></li>)}</ul>
         </div>}
       </details>}
-      {/* T-401 dời vào đầu ngăn: nhắc canh nhưng 0 bát vẫn gửi được (shop-facts §4.5). */}
-      {thieuCanh && <div className="xem-lai__nhac"><p><b>Chưa chọn canh.</b> Canh bánh cuốn miễn phí — bạn có muốn lấy không?</p>
-        <Button type="button" variant="outline" onClick={() => { setXacNhan(false); chonCanh(); }}>Chọn canh</Button></div>}
       {!lines.length && <p className="xem-lai__trong">Giỏ đang trống. Bấm <b>Chọn thêm</b> để gọi món.</p>}
-      <ul className="xem-lai__ds" aria-label="Món trong giỏ">{lines.map((dong, i) => { const ten = dong.combo ? dong.combo.name : dong.mon.item_name; return <li key={i} className="xem-lai__dong">
-        <div className="xem-lai__ten"><strong>{ten}</strong>{luaChonDong(dong) && <p>{luaChonDong(dong)}</p>}</div>
+      {/* T-481: dòng hai cột — trái tên · lựa chọn · giá, phải − số + và xoá cùng một hàng. */}
+      <ul className="xem-lai__ds" aria-label="Món trong giỏ">{lines.map((dong, i) => { const ten = dong.combo ? dong.combo.name : dong.mon.item_name; const q = quotesKhach[i]; return <li key={i} className="xem-lai__dong">
+        <div className="xem-lai__trai"><div className="xem-lai__ten"><strong>{ten}</strong>{luaChonDong(dong) && <p>{luaChonDong(dong)}</p>}</div>
+          <p className={`xem-lai__gia${q?.data === undefined || q.isFetching || q.error ? " xem-lai__gia--cho" : q.data === 0 ? " xem-lai__gia--mien" : ""}`} aria-label={`Giá dòng ${i + 1}`}>{q?.isFetching ? "Đang tính…" : q?.error ? "—" : q?.data === 0 ? "Miễn phí" : q?.data !== undefined ? tien(q.data) : "Chưa tính…"}</p></div>
         <div className="xem-lai__so">
-          <button type="button" aria-label={`Bớt một, dòng ${i + 1}`} disabled={soLuong(dong) <= 1} onClick={() => suaDong(i, soLuong(dong) - 1)}>−</button>
+          <button type="button" aria-label={`Bớt một, dòng ${i + 1}`} disabled={soLuong(dong) <= 1} onClick={() => suaDong(i, soLuong(dong) - 1)}><Minus aria-hidden="true" size={18} /></button>
           <output aria-label={`Số lượng dòng ${i + 1}`}>{soLuong(dong)}</output>
-          <button type="button" aria-label={`Thêm một, dòng ${i + 1}`} onClick={() => suaDong(i, soLuong(dong) + 1)}>+</button>
+          <button type="button" aria-label={`Thêm một, dòng ${i + 1}`} onClick={() => suaDong(i, soLuong(dong) + 1)}><Plus aria-hidden="true" size={18} /></button>
         </div>
-        <p className="xem-lai__gia" aria-label={`Giá dòng ${i + 1}`}>{quotesKhach[i]?.isFetching ? "Đang tính…" : quotesKhach[i]?.error ? quotesKhach[i].error!.message : quotesKhach[i]?.data !== undefined ? tien(quotesKhach[i].data!) : "Chưa tính…"}</p>
-        <button type="button" className="xem-lai__xoa" aria-label={`Xoá ${ten}, dòng ${i + 1}`} onClick={() => sua(khoaNhap, lines.filter((_, j) => j !== i))}><Trash2 aria-hidden="true" size={16} /></button>
+        <button type="button" className="xem-lai__xoa" aria-label={`Xoá ${ten}, dòng ${i + 1}`} onClick={() => sua(khoaNhap, lines.filter((_, j) => j !== i))}><Trash2 aria-hidden="true" size={18} /></button>
       </li>; })}</ul>
-      <p className="xem-lai__tong"><span>Tổng tạm tính</span><strong>{!duMon ? "—" : tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : tong.isError && !tong.isFetching ? "Chưa tính được" : "Đang tính…"}</strong></p>
-      {/* QR-14: lỗi tính tổng trước nằm ở khối tóm tắt cuối trang; nay báo ngay trong ngăn Xem lại. */}
-      {duMon && tong.isError && !tong.isFetching && <p role="alert" className="xem-lai__loi">{tong.error.message} <Button type="button" variant="outline" className="min-h-11" onClick={() => void tong.refetch()}>Tính lại</Button></p>}
     </NganDay>}
   </div></main>;
 }

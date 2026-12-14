@@ -169,20 +169,37 @@
 .khach-menu .thanh-gio__nut { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px 0 18px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 700; white-space: nowrap; }
 /* Ngăn Xem lại: NganDay ở portal mang lớp khach-menu để có biến màu của màn. */
 .khach-menu.xem-lai { background: var(--bg); color: var(--text); }
-.khach-menu .xem-lai__nhac { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--badge); font-size: 13px; }
+/* T-481: nhắc canh nền cam nhạt không viền; nút đứng cùng hàng. */
+.khach-menu .xem-lai__nhac { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--badge); font-size: 14px; }
+.khach-menu .xem-lai__nhac p { flex: 1; }
 .khach-menu .xem-lai__nhac p, .khach-menu .xem-lai__trong { margin: 0; }
 .khach-menu .xem-lai__ds { display: grid; gap: 0; }
-.khach-menu .xem-lai__dong { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.khach-menu .xem-lai__ten { grid-column: 1 / -1; display: grid; }
-.khach-menu .xem-lai__ten strong { font-size: 14px; overflow-wrap: anywhere; }
-.khach-menu .xem-lai__ten p { margin: 0; color: var(--muted); font-size: 12px; }
-.khach-menu .xem-lai__so { display: inline-flex; align-items: center; gap: 6px; }
-.khach-menu .xem-lai__so button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field); font-size: 18px; }
-.khach-menu .xem-lai__so output { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
-.khach-menu .xem-lai__gia { margin: 0; color: var(--accent); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-.khach-menu .xem-lai__xoa { grid-column: 2; justify-self: end; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); }
-.khach-menu .xem-lai__tong { display: flex; justify-content: space-between; margin: 0; padding-top: 10px; font-size: 15px; }
-.khach-menu .xem-lai__tong strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+/* T-481: dòng giỏ hai cột — trái tên · lựa chọn · giá; phải − số + trong một khung và nút xoá. */
+.khach-menu .xem-lai__dong { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.khach-menu .xem-lai__dong:last-child { border-bottom: 0; }
+.khach-menu .xem-lai__trai { flex: 1; min-width: 0; }
+.khach-menu .xem-lai__ten { display: grid; }
+.khach-menu .xem-lai__ten strong { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.khach-menu .xem-lai__ten p { margin: 0; color: var(--muted); font-size: 13px; }
+.khach-menu .xem-lai__so { display: inline-flex; flex: none; align-items: center; border: 1px solid var(--line); border-radius: 12px; }
+.khach-menu .xem-lai__so button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--text); }
+.khach-menu .xem-lai__so button:disabled { color: var(--line); cursor: not-allowed; }
+.khach-menu .xem-lai__so output { min-width: 28px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.khach-menu .xem-lai__trai .xem-lai__gia { margin-top: 2px; color: var(--text); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.khach-menu .xem-lai__trai .xem-lai__gia--cho, .khach-menu .xem-lai__trai .xem-lai__gia--mien { color: var(--muted); font-weight: 500; }
+.khach-menu .xem-lai__trai .xem-lai__gia--mien { font-size: 13px; }
+.khach-menu .xem-lai__xoa { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--muted); }
+/* Chân ngăn: tổng trên hai nút; chỉ tổng được nhấn, màu cam để dành cho nút chính. */
+.khach-menu .xem-lai__tong { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 2px; }
+.khach-menu .xem-lai__tong span { color: var(--muted); font-size: 14px; }
+.khach-menu .xem-lai__tong strong { color: var(--text); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.khach-menu .xem-lai__tong strong.xem-lai__tong--cho { color: var(--muted); font-size: 15px; font-weight: 600; }
+.khach-menu .xem-lai__ly-do { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
+/* Lỗi giá: một khối ở đầu ngăn. */
+.khach-menu .xem-lai__loi { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid color-mix(in srgb, var(--destructive) 35%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--destructive) 8%, transparent); font-size: 14px; }
+.khach-menu .xem-lai__loi > svg { flex: none; margin-top: 2px; color: var(--destructive); }
+.khach-menu .xem-lai__loi b { display: block; color: var(--destructive); }
+.khach-menu .xem-lai__loi p { margin: 0 0 8px; color: var(--muted); }
 /* QR-04: dải ba bước của màn QR (bản thiết kế ban-qr-ui-ux-pro-max.html, khối .steps). */
 .khach-menu .qr-buoc { display: flex; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .khach-menu .qr-buoc li { flex: 1; display: flex; align-items: center; gap: 6px; color: var(--muted); }
@@ -221,7 +238,7 @@
 .khach-menu .ngan-chon__canh li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
 .khach-menu .ngan-chon__them { min-height: 48px; width: 100%; border: 0; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 700; }
 /* QR-08: mục gập quy giỏ ra số bánh, trứng, giò — nền cam nhạt viền cam, đóng sẵn. */
-.khach-menu .xem-lai__dem { border: 1px solid var(--accent); border-radius: 12px; background: var(--badge); }
+.khach-menu .xem-lai__dem { border: 1px solid var(--line); border-radius: 14px; }
 .khach-menu .xem-lai__dem summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; cursor: pointer; list-style: none; }
 .khach-menu .xem-lai__dem summary::-webkit-details-marker { display: none; }
 .khach-menu .xem-lai__dem-ic { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: var(--on-accent); }
@@ -236,6 +253,13 @@
 .khach-menu .xem-lai__dem-o li { display: grid; justify-items: center; padding: 8px 4px; border-radius: 10px; background: var(--bg); }
 .khach-menu .xem-lai__dem-o b { color: var(--accent); font-size: 20px; font-variant-numeric: tabular-nums; }
 .khach-menu .xem-lai__dem-dong li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px dashed var(--line); }
+/* T-481: thẻ đếm trong ngăn Xem lại nền trung tính, không viền cam (ngăn Bàn đã gọi giữ kiểu cũ). */
+.khach-menu.xem-lai .xem-lai__dem summary { min-height: 52px; }
+.khach-menu.xem-lai .xem-lai__dem-ic { background: var(--card); color: var(--muted); }
+.khach-menu.xem-lai .xem-lai__dem-chu b { font-size: 14px; }
+.khach-menu.xem-lai .xem-lai__dem-chu small { font-size: 13px; }
+.khach-menu.xem-lai .xem-lai__dem-o li { background: var(--card); color: var(--muted); }
+.khach-menu.xem-lai .xem-lai__dem-o b { color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .khach-menu .xem-lai__dem-mui { transition: none; } }
 /* QR-09: dải Yêu thích của bạn — thẻ 148 px trượt ngang, ảnh 84 px, tim trang trí, nút + 44 px. */
 .khach-menu .dai-yt__dau { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }

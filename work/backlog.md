@@ -138,6 +138,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-481 **Ngăn *Xem lại* ở `/ban/[ma]` chưa theo bản thiết kế `xem-lai-ui-ux-pro-max.html`** — L1 (chỉ FE, chữ mới cho khách chủ repo duyệt 2026-12-14), sau T-479; Claude làm · [chi tiết](#t-481); **xong 2026-12-14**: 113 test `fe/src/app/ban` xanh (3 ca mới ở `qr-xem-lai-gon.test.tsx`), ảnh 390 px sáng/tối/lỗi ở `../lean_wt/_claude_logs/T-481/`
 - [x] T-479 **Ngăn *Xem lại* ở `/ban/[ma]` khó đọc: giá lỗi to màu cam, nút xoá chiếm một hàng riêng, *Gửi bếp* tắt mà không nói vì sao** — L1 (bản HTML tĩnh, không đổi `fe/`), chủ repo yêu cầu 2026-12-14; Claude làm · [chi tiết](#t-479); **xong 2026-12-14**: `docs/product/4-fe/thiet_ke/styke/xem-lai-ui-ux-pro-max.html`, dòng giỏ cao 117 → 89 px, ảnh ở `../lean_wt/_claude_logs/T-479/`; gate xanh trừ 1b (HOCDB-01 có sẵn)
 - [x] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462); **xong 2026-12-14**: `GET /order-callbacks`, `POST /orders/{id}/callback`, hợp đồng 0.104.0; gate xanh trừ 1b · 1c đỏ sẵn ở worktree
 - [x] T-478 **`/ban/[ma]` ngăn Chi tiết và cụm đáy (giỏ, chat, tab) chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 5/5 của T-473, sau T-475…T-477 · [chi tiết](#t-473)
@@ -848,6 +849,26 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-481"></a>
+### T-481 — Đưa bản thiết kế ngăn *Xem lại* vào code
+
+Chủ repo 2026-12-14: *"hãy làm thiết kế như trên docs/product/4-fe/thiet_ke/styke/xem-lai-ui-ux-pro-max.html … nhập code
+luôn"* — coi là duyệt năm câu mới a–e ghi ở banner file ấy. Code: khối `NganDay … xem-lai` trong
+`fe/src/app/ban/_components/phieu-khach.tsx`, CSS ở `thuc-don-khach.css`. Làm ở worktree `../lean_wt/T-481`, nhánh `T-481`.
+
+Acceptance (viết trước):
+1. Dòng giỏ hai cột: trái tên · lựa chọn · giá dòng; phải − số + (một khung viền) và nút xoá cùng hàng; điều khiển ≥ 44 px.
+2. Giá dòng màu chữ chính; dòng giá 0đ hiện *Miễn phí*; dòng báo giá lỗi hiện *—* (giữ `aria-label` *Giá dòng N*).
+3. Lỗi giá là một khối `role="alert"` ở đầu ngăn: *Chưa tính được giá*, lời máy chủ, nút *Tính lại*.
+4. *Tổng tạm tính* nằm ở chân ngăn trên hai nút; *Gửi bếp* tắt thì có dòng lý do nối `aria-describedby`.
+5. Dưới tiêu đề có dòng *N món · M bát canh*; thẻ đếm bánh/giò/trứng và lời nhắc canh bỏ viền cam.
+6. Test của `fe/src/app/ban/` xanh, có ca mới cho 2–4; `./scripts/gate.sh` xanh.
+
+Kết quả (Claude, 2026-12-14): làm ở `../lean_wt/T-481`. Acceptance 1 → ảnh `../lean_wt/_claude_logs/T-481/*.png` (dòng cao
+86 · 71 · 83 px, nút nhỏ nhất 44 px, không cuộn ngang; báo giá giả qua `chup.js`); 2–4 → `qr-xem-lai-gon.test.tsx` ba ca;
+5 → ảnh và ca 1; test cũ giữ nguyên, không sửa. *Gửi bếp* thêm màu cam `bg-brand` theo bản thiết kế. Khối lỗi chỉ theo báo
+giá cả giỏ: dòng nào không tính được thì cả giỏ cũng trả cùng lời từ chối, nên không gộp thêm lỗi báo giá dòng.
 
 <a id="t-479"></a>
 ### T-479 — Bản thiết kế ngăn *Xem lại* theo ui-ux-pro-max
