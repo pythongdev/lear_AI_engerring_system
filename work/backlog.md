@@ -139,6 +139,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-372 **Khách đặt món ở `/ban/[ma]` xong không có nút theo dõi, và app chưa có trang Theo dõi món** — L2 (đường đọc công khai mới có tiền, ADR-148), chủ repo yêu cầu 2026-11-23; Claude viết ADR và test trước, Codex làm trong `../lean_wt/T-372`, Claude duyệt · [chi tiết](#t-372); **xong 2026-11-23**: `GET /qr-codes/{code}/progress`, `/ban/[ma]/theo-doi`, nút sau gửi và link đầu trang; gate xanh, be-check 33/33
 - [x] T-392 **Skill `fe-nhat-quan` có rồi nhưng chưa luật nào bắt nạp nó khi sửa FE, và chưa có cách cập nhật skill khi owner FE đổi (số mục, ADR mới, component dùng chung mới) nên skill sẽ trỏ lệch dần** — L1 (luật làm việc và công cụ, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-02 (*"cần cập nhật đâu đó có hướng dẫn để khi chỉnh sửa fe thì skill trên cần được nạp và cách thức update skill khi tôi chỉnh sửa dự án"* · *"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-392`, Claude sửa `CLAUDE.md` và duyệt · [chi tiết](#t-392); **xong 2026-12-02**: luật nạp skill ở `CLAUDE.md` §3, mục *Cập nhật skill khi dự án đổi*, hai dòng nhắc
 - [x] T-451 **Khoản chi còn mã màu viết thẳng (~40 chỗ), chưa dùng token chung** — L1, lát 1 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459); **xong 2026-12-11**: `--kc-*` thành bí danh của token chung, trang theo nút sáng/tối; ảnh trước/sau ở `../lean_wt/_claude_logs/T-451/anh/`
 - [x] T-471 **Thẻ món dạng Thẻ ở `/ban/[ma]`: bấm + cũng mở ngăn chọn, khách không thêm nhanh số lượng được** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-12; Claude làm · [chi tiết](#t-471)
@@ -840,6 +841,53 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-372"></a>
+### T-372 — Trang Theo dõi món chạy thật và nút mở nó sau khi đặt
+
+Chủ repo yêu cầu 2026-11-23 (*"http://localhost:3000/ban/3 sau khi đặt món tôi không nhìn thấy button để tracking"*): đây là
+bước làm thật của T-369/T-370 — bản HTML `docs/product/4-fe/thiet_ke/khach_hang/theo-doi-mon.html` là đề xuất, lời chủ repo
+ở T-369 (bốn điểm) và T-370 (bảng số bánh, đơn đã đặt thu gọn). Thiết kế: **ADR-148**. Mức L2: thêm một đường đọc công khai
+có tiền; Claude viết test trước (`be/internal/tongquan/theo_doi_test.go`, `testdata/theo_doi.sql`), Codex làm cho xanh.
+
+Acceptance viết trước khi làm:
+- A1 — `GET /qr-codes/{code}/progress` (không cần phiên) có trong `openapi.yaml` (bản 0.81.0) và code; mã cũ hoặc lạ →
+  404 `qr_code_not_current`; bàn không có phiên mở → 200, `session: null`.
+- A2 — `items`, `lines`, `lines_total_vnd`, `served_amount_vnd` của phiên **bằng đúng** phiên ấy trong `GET /service-board`
+  (cùng `docBang`, không chép SQL); bàn ghép trả cả hai nhãn.
+- A3 — đơn chờ duyệt nằm trong `pending_lines`, không vào `items`, `lines`, tiền.
+- A4 — `orders_ahead` đúng định nghĩa ADR-148 điểm 3 (mọi kênh, đơn đã duyệt còn việc chưa ra, tạo trước); `null` khi bàn
+  không còn đơn đã duyệt nào đang chờ.
+- A5 — phản hồi không có tên người, id người, bàn khác, lịch sử đem ra.
+- A6 — trang `/ban/[ma]/theo-doi` theo bản HTML T-370: lượt gọi trước, bảng số bánh Thịt · Mộc nhĩ · Trứng · Chay · Giò ×
+  Đặt · Đã ra · Còn thiếu, tiền bánh đã ra, món chờ xác nhận, đơn đã đặt thu gọn với tổng tiền luôn hiện, gọi thêm món;
+  tự đọc lại mỗi 15 giây; trạng thái chưa gọi món và mã QR đã đổi.
+- A7 — `/ban/[ma]`: sau khi gửi lượt gọi thành công hiện nút **Theo dõi món** ngay dưới lời báo; đầu trang có link
+  *Theo dõi món* luôn hiện ở chế độ QR (không hiện ở `/dat-mon`).
+- A8 — test Go của Claude xanh không sửa kỳ vọng; test handler và test FE mới; `./scripts/gate.sh` xanh (Claude chạy
+  `be-check`); Claude chạy app thật, đặt món ở `/ban/3`, bấm nút, chụp 360/430.
+
+Phạm vi (`work/scope/T-372.txt`): `be/internal/tongquan/`, `be/cmd/server/`, `docs/product/3-be/openapi.yaml`,
+`docs/product/4-fe/01-khung-fe.md`, `fe/src/app/ban/`, `fe/src/lib/api/`, `docs/decisions.md`, `work/backlog.md`.
+Thi công: Codex trong `../lean_wt/T-372`, nhánh `codex/T-372`; phiếu và log `../lean_wt/_claude_logs/T-372/`.
+
+**Kết quả 2026-11-23** (thực hiện: Codex rồi Claude, duyệt: Claude). Mã T-371 định dùng trước đó trùng với việc Yêu thích của
+phiên khác mở cùng lúc; lệnh tạo worktree hỏng nhưng các lệnh sau `;` vẫn chạy và ghi đè hai file scope T-371 (repo chính và
+worktree của phiên kia) — Claude khôi phục ngay theo phiếu/backlog của phiên kia rồi đổi mã sang T-372. Codex dựng xong
+backend (`tongquan/theo_doi.go` đọc `docBang` rồi lọc phiên, sqlc `LuotTruoc` · `DongChoDuyet`), hợp đồng 0.81.0 (`TableProgress`),
+route doc, trang `/ban/[ma]/theo-doi`, nút và link ở `phieu-khach.tsx` (chỉ vùng header và lời báo), test handler và test FE,
+rồi **hết hạn mức trước báo cáo** (mở lại 18:38). Claude làm nốt: đổi tên test theo QC-17 và tách theo mệnh đề (`TestI020_` số
+món · `TestI002_` tiền · `TestI004_` chờ duyệt và lượt trước — lượt trước không có bất biến riêng · `TestI023_` mã và không lộ
+bàn khác; kỳ vọng giữ nguyên); sửa INSERT của dữ liệu test theo ràng buộc bảng (`qr_code.person_id`, `handover_code`, dòng
+thành phần cho dòng chờ duyệt, `bill` cho đơn đã xong — kể cả test handler của Codex); nhãn bàn số đọc *Bàn N* như trang đặt
+món. Gate trong worktree đỏ 1f/1g ở `be/internal/khoanchi/` của nền (migration KC-02 chưa commit), nên kiểm ở clone chính sau
+`git apply`. Bằng chứng: A1–A5 — `be-check` 33/33 gói, gồm 6 test Claude + `TestI023_TheoDoiHandlerKhongDangNhap`; A6–A7 —
+`vitest src/app/ban src/app/chu-quan/van-hanh` 96/96, `tsc` sạch; app thật (`make dev`, `localhost`): link *Theo dõi món* ở
+`/ban/3` mở `/ban/3/theo-doi`, bảng `Đặt 9 0 3 chín 0 4`, *Không còn lượt nào gọi trước bạn*, *Tổng tiền đơn 99.000đ*, đơn
+5 dòng thu gọn mở được, mã lạ mời quét lại, 360/430px trang và bảng tràn 0 (ảnh `../lean_wt/_claude_logs/T-372/anh/`). **Chưa
+chạy trên app thật:** nút sau khi gửi thành công — database dev đang *tạm ngừng nhận đơn* (409), Claude không tự bật lại; vế
+này chỉ có test FE `lien-ket-theo-doi.test.tsx`. Ghi nhận: dev server Next chặn origin `127.0.0.1` (JS khách không chạy), dùng
+`localhost`. `./scripts/gate.sh` ở clone chính: `PASS gate không cổng nào đỏ`.
 
 <a id="t-392"></a>
 ### T-392 — Luật nạp skill FE và cách cập nhật skill khi dự án đổi

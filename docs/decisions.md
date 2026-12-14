@@ -9052,6 +9052,7 @@ sẽ cho món ngừng bán vào giỏ — nhưng `price-quotes` và cửa tạo 
 
 **Applies to:** `YT-02`…`YT-07` · ADR-131 · ADR-117 · ADR-086 · `QD-50` · `QD-52` · U-108 · `be/internal/khach` ·
 `work/backlog_done/backlog_YT.md`.
+
 ## ADR-146 — Ngày bán của bốn bảng tiền được database buộc khớp mốc tính tiền bằng ràng buộc kiểm, quy bằng múi giờ quán
 
 **Status:** **Đã chốt** 2026-11-20 — chủ repo mở T-342 (*"làm song song"*), Claude Code thiết kế (mức **L2**). Phần cơ chế dưới
@@ -9160,6 +9161,44 @@ theo từng lần mua — chủ repo không chọn, và phải viết lại I-02
 liệu. Lùi: mỗi migration lùi được tới lúc có dòng dùng cột mới (khoá chặn, ADR-065).
 
 **Applies to:** `KC-01`…`KC-14` · `I-025` · `I-026` · `I-029` · ADR-071 · ADR-103 · ADR-106 · T-247 · T-248.
+
+## ADR-148 — Trang Theo dõi món của khách đọc phiên bàn qua mã QR hiện hành, cùng nguồn với trang Vận hành; số lượt gọi trước chỉ để tham khảo
+
+**Status:** **Đã chốt** 2026-11-23 — Claude Code thiết kế ở `T-372` (mức **L2**) theo yêu cầu của chủ repo; bốn điểm sản phẩm là
+lời chủ repo ghi ở `T-369` (câu hỏi có sẵn phương án), bảng số bánh và đơn đã đặt thu gọn ở `T-370`. Chưa phải lời chủ quán.
+
+**Context:** Khách ngồi bàn quét QR, đặt món, rồi không biết quán đã nhận chưa, còn bao nhiêu lượt trước mình, đã ra bao
+nhiêu bánh, còn thiếu gì. Trang Vận hành (`GET /service-board`, ADR-124, ADR-125) đã tính đúng các con số ấy cho từng phiên
+nhưng chỉ người đứng quầy và chủ quán đọc được, và trả cả tên người đem ra. `master_plan/shop-facts.md` §6.24 chốt máy không
+xếp thứ tự bưng: người đứng quầy quyết, ai tới trước ăn trước, đôi khi ưu tiên khách vội.
+
+**Decision:**
+
+1. **Một đường đọc công khai `GET /qr-codes/{code}/progress`**, cùng lớp với `GET /qr-codes/{code}`: không cần phiên, mã
+   phải là mã **hiện hành** (I-023) — mã đã thay hoặc lạ trả `qr_code_not_current`. Mã chỉ tới bàn; trang đọc **phiên chưa
+   đóng** của bàn ấy, gồm mọi bàn ghép. Bàn không có phiên mở trả `session: null`. Không ghi gì, nên không có cửa ghi mới.
+2. **Một nguồn số liệu với trang Vận hành.** `items`, `lines`, `lines_total_vnd`, `served_amount_vnd` lấy từ chính `docBang`
+   của gói `tongquan` rồi lọc đúng phiên — không chép đoạn SQL khoá gom hay đoạn tiền theo suất (ADR-125). Hai trang không
+   thể lệch nhau; test so từng trường. Đổi lại mỗi lần đọc chạy cả bảng của ngày; với một quán mười một bàn và trang tự đọc
+   lại mỗi 15 giây thì chấp nhận được — đông lên thì tách truy vấn theo phiên, giữ test so sánh.
+3. **`orders_ahead` — số lượt gọi trước bạn còn chờ món, chỉ để tham khảo.** Mốc của bàn = `created_at` sớm nhất trong các
+   đơn của phiên đã duyệt (`id_if_approved` khác null), chưa huỷ, còn ít nhất một việc trạm `pending` hoặc `made`. Đếm các
+   đơn **khác phiên này, mọi kênh**, đã duyệt, trạng thái không phải `cancelled` · `delivering` · `completed`, còn ít nhất một
+   việc `pending` hoặc `made`, `created_at` **nhỏ hơn hẳn** mốc và thuộc **ngày bán hiện tại** (quy như `docBang`) — đơn ngày
+   trước còn treo không làm lệch số. Phiên không có đơn nào như thế ⇒ `null` (chưa duyệt, hoặc
+   đã ra hết). Trang luôn kèm câu *chỉ để tham khảo — quán phục vụ theo ai tới trước ăn trước, đôi khi ưu tiên khách vội*.
+   Máy **không** xếp thứ tự bưng, không hứa vị trí, không đoán giờ: §6.24 giữ nguyên.
+4. **Đơn chờ duyệt** (khách gửi, quầy chưa nhận) trả riêng trong `pending_lines`, cùng hình `lines`; chưa có việc trạm nên
+   không vào `items`, không vào tiền.
+5. **Không lộ gì ngoài bàn mình:** không tên hay id người, không lịch sử đem ra, không bàn khác — chỉ con số `orders_ahead`.
+   Người giữ đường dẫn của mã thấy phiên hiện tại của bàn cho tới khi chủ quán đổi mã (U-062) — cùng mức với việc người ấy
+   đã gọi món được bằng mã ấy.
+
+**Consequences:** hợp đồng lên 0.81.0. FE thêm `/ban/[ma]/theo-doi` và nút ở `/ban/[ma]`. Gói `tongquan` có một hàm đọc
+không qua `authz` — lớp công khai, như `qr.BanCuaKhach`. Nếu chủ quán không muốn khách thấy số lượt hay tiền, bỏ trường ở FE
+trước, hợp đồng sau.
+
+**Applies to:** `T-369` · `T-370` · `T-372` · ADR-124 · ADR-125 · I-023 · `master_plan/shop-facts.md` §6.24.
 
 ## ADR-149 — Tổng kết theo kỳ của chủ quán: một cửa đọc cộng trên khoảng ngày bán bằng chính truy vấn tổng kết một ngày, gợi ý mua tính lúc đọc, sáu luật đề xuất cố định
 
@@ -9432,7 +9471,6 @@ mọi màn; thang chữ và thang lề của điểm 2 · 3 vẫn chỉ nói tra
 **Lời chủ repo 2026-12-11** (sau báo cáo T-450): *"đồng ý hãy tiếp tục"* — duyệt chín lát dọn T-451…T-459. Trang Khoản chi
 theo nút sáng/tối như mọi trang chủ quán (chọn *"Theo nút sáng/tối"*), dù bản thiết kế `khoan-chi.html` chỉ có nền tối. Claude
 đọc lời đồng ý là cũng chấp nhận chữ tối trên cam ở chế độ tối (`--brand-foreground`) — suy luận, chủ repo sửa nếu sai.
-
 
 ## ADR-153 — Trang gọi món QR: cửa theo dõi bàn trả thêm danh sách lượt, huy hiệu *Đang mở* đọc từ chính phép xét nhận đơn của server, thông tin quán tĩnh là hằng số FE một chỗ
 
