@@ -138,6 +138,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-482 **Gửi bếp xong ở `/ban/[ma]`, màn gọi món vẫn giữ lựa chọn, ô tìm, danh mục đang chọn — chưa về trạng thái ban đầu** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-14 (*"khi tôi ấn gửi bếp thì thông tin mua hàng cần dc reset để về trạng thái ban đầu"*); Claude làm trong `../lean_wt/T-482` · [chi tiết](#t-482); **xong 2026-12-14**: 115 test `fe/src/app/ban` xanh (2 ca mới ở `qr-gui-xong-dat-lai.test.tsx`, ca thành công đỏ khi bỏ bản sửa)
 - [x] T-481 **Ngăn *Xem lại* ở `/ban/[ma]` chưa theo bản thiết kế `xem-lai-ui-ux-pro-max.html`** — L1 (chỉ FE, chữ mới cho khách chủ repo duyệt 2026-12-14), sau T-479; Claude làm · [chi tiết](#t-481); **xong 2026-12-14**: 113 test `fe/src/app/ban` xanh (3 ca mới ở `qr-xem-lai-gon.test.tsx`), ảnh 390 px sáng/tối/lỗi ở `../lean_wt/_claude_logs/T-481/`
 - [x] T-479 **Ngăn *Xem lại* ở `/ban/[ma]` khó đọc: giá lỗi to màu cam, nút xoá chiếm một hàng riêng, *Gửi bếp* tắt mà không nói vì sao** — L1 (bản HTML tĩnh, không đổi `fe/`), chủ repo yêu cầu 2026-12-14; Claude làm · [chi tiết](#t-479); **xong 2026-12-14**: `docs/product/4-fe/thiet_ke/styke/xem-lai-ui-ux-pro-max.html`, dòng giỏ cao 117 → 89 px, ảnh ở `../lean_wt/_claude_logs/T-479/`; gate xanh trừ 1b (HOCDB-01 có sẵn)
 - [x] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462); **xong 2026-12-14**: `GET /order-callbacks`, `POST /orders/{id}/callback`, hợp đồng 0.104.0; gate xanh trừ 1b · 1c đỏ sẵn ở worktree
@@ -851,6 +852,22 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 ## Chi tiết — việc cần làm
 
 <a id="t-481"></a>
+### T-482 — Gửi bếp xong thì màn gọi món về trạng thái ban đầu
+
+Chủ repo yêu cầu 2026-12-14 ở `http://localhost:3000/ban/3`: *"khi tôi ấn gửi bếp thì thông tin mua hàng cần dc reset để về
+trạng thái ban đầu"*. Trước đó gửi thành công chỉ xoá giỏ; `ThucDonKhach` giữ lựa chọn từng thẻ, ô tìm, danh mục, dạng xem,
+khối mở. Claude quyết (suy từ câu yêu cầu): dựng lại `ThucDonKhach` bằng `key` sau mỗi lần gửi QR thành công và cuộn về đầu
+trang; lời báo *Đã gửi lượt gọi* kèm *Theo dõi món* **giữ** — đó là phản hồi của lần gửi, không phải thông tin mua hàng.
+Trang web `/dat-mon` không đổi. Scope: `fe/src/app/ban/_components/phieu-khach.tsx`, test mới
+`fe/src/app/ban/qr-gui-xong-dat-lai.test.tsx`, dòng `/ban/[ma]` ở `docs/product/4-fe/01-khung-fe.md` §1.
+
+Chủ repo sửa cùng ngày: *"khách giữ lại dạng đã chọn"* — dạng xem không bị đặt lại, `PhieuKhach` giữ nó qua prop `dang` · `doiDang`.
+
+Acceptance:
+1. Gửi bếp thành công ⇒ giỏ trống, ô tìm rỗng, danh mục về *Tất cả*, dạng xem khách đã chọn giữ nguyên, dải bước ở *Chọn món* — test `qr-gui-xong-dat-lai.test.tsx`.
+2. Gửi bị từ chối hay mất phản hồi ⇒ không đặt lại gì (giỏ và ô tìm giữ) — cùng test.
+3. 113 test cũ của `fe/src/app/ban` vẫn xanh; `./scripts/gate.sh` xanh.
+
 ### T-481 — Đưa bản thiết kế ngăn *Xem lại* vào code
 
 Chủ repo 2026-12-14: *"hãy làm thiết kế như trên docs/product/4-fe/thiet_ke/styke/xem-lai-ui-ux-pro-max.html … nhập code
