@@ -1,6 +1,6 @@
 // QR-17 (work/backlog-qr.md#qr-17): thẻ món dạng Danh sách của trang QR theo bản thiết kế — nút + Thêm 44 px mở ngăn chọn
 // (QR-06), huy hiệu số nằm trên góc ảnh và đổi theo giỏ, dòng phụ là lựa chọn mặc định, dòng thành phần combo đọc từ
-// `combo.items` của GET /menu; không còn thanh "Thêm vào giỏ − 0 +". Dạng Thẻ giữ thanh ấy.
+// `combo.items` của GET /menu; không còn thanh "Thêm vào giỏ − 0 +". Dạng Thẻ: xem T-475 bên dưới.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -65,14 +65,26 @@ it("QR-17: + Thêm mở ngăn chọn; huy hiệu trên ảnh đổi theo giỏ",
   expect(screen.getByLabelText("Bánh cuốn: 2 trong giỏ").textContent).toBe("2");
 });
 
-it("QR-17: dạng Thẻ giữ thanh Thêm vào giỏ − / + và nút gập Thành phần", async () => {
+// T-475 (mục T-473): dạng Thẻ theo bản thiết kế ba dạng — dòng thành phần combo thay nút gập Thành phần, chip lựa chọn
+// mặc định, hàng dưới "Chi tiết ›" (nút viền, tên giữ "Chọn lựa chọn …" của T-471) bên trái và − số + bên phải.
+it("T-475: dạng Thẻ có dòng thành phần, chip lựa chọn mặc định, Chi tiết › và − số +", async () => {
   await mo();
   fireEvent.click(within(screen.getByRole("group", { name: "Dạng xem menu" })).getByRole("button", { name: "Thẻ" }));
-  const banh = the("Bánh cuốn");
-  expect(within(banh).getByRole("button", { name: "Bớt Bánh cuốn" })).toBeTruthy();
-  expect(banh.querySelector(".menu-quantity-text")?.textContent).toBe("Thêm vào giỏ");
-  expect(banh.querySelector(".menu-mac-dinh")).toBeNull();
-  expect(within(the("Đầy đặn")).getByRole("button", { name: /Thành phần/ })).toBeTruthy();
+  const banh = () => the("Bánh cuốn");
+  expect([...banh().querySelectorAll(".menu-nhan span")].map((x) => x.textContent)).toEqual(["Thịt", "Vừa"]);
+  expect([...the("Canh").querySelectorAll(".menu-nhan span")].map((x) => x.textContent)).toEqual(["Không có lựa chọn"]);
+  const combo = the("Đầy đặn");
+  expect(combo.querySelector(".menu-thanh-phan")?.textContent).toBe("2 bánh cuốn · 1 canh");
+  expect(within(combo).queryByRole("button", { name: /Thành phần/ })).toBeNull();
+  const chiTiet = within(banh()).getByRole("button", { name: "Chọn lựa chọn Bánh cuốn" });
+  expect(chiTiet.textContent).toBe("Chi tiết");
+  expect(chiTiet.className).toContain("menu-chi-tiet");
+  expect(banh().querySelector(".menu-quantity-text")).toBeNull();
+  expect((within(banh()).getByRole("button", { name: "Bớt Bánh cuốn" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(banh().querySelector(".menu-so output")?.textContent).toBe("0");
+  fireEvent.click(within(banh()).getByRole("button", { name: "Thêm Bánh cuốn" }));
+  expect(banh().querySelector(".menu-so output")?.textContent).toBe("1");
+  expect((within(banh()).getByRole("button", { name: "Bớt Bánh cuốn" }) as HTMLButtonElement).disabled).toBe(false);
 });
 
 // T-471: dạng Thẻ của màn QR chia thanh làm hai — + thêm thẳng không mở ngăn, chữ bên trái mở ngăn chọn.

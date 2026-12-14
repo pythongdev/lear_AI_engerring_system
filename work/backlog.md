@@ -91,7 +91,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] T-475 **`/ban/[ma]` dạng Thẻ chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 2/5 của T-473, sau T-474 · [chi tiết](#t-473)
 - [ ] T-476 **`/ban/[ma]` dạng Danh sách: + vẫn mở ngăn chọn, chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 3/5 của T-473, sau T-474 · [chi tiết](#t-473)
 - [ ] T-477 **`/ban/[ma]` dạng Gọn cao hơn cả Danh sách, chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 4/5 của T-473, sau T-474 · [chi tiết](#t-473)
 - [ ] T-478 **`/ban/[ma]` ngăn Chi tiết và cụm đáy (giỏ, chat, tab) chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 5/5 của T-473, sau T-475…T-477 · [chi tiết](#t-473)
@@ -143,6 +142,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-475 **`/ban/[ma]` dạng Thẻ chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 2/5 của T-473, sau T-474 · [chi tiết](#t-473)
 - [x] T-474 **`/ban/[ma]` chưa theo bản thiết kế ba dạng: đầu màn, dải bước, hàng lọc và chỗ nút đổi dạng** — L1 (chỉ FE), lát 1/5 của T-473, chủ repo yêu cầu 2026-12-14 · [chi tiết](#t-473)
 - [x] T-372 **Khách đặt món ở `/ban/[ma]` xong không có nút theo dõi, và app chưa có trang Theo dõi món** — L2 (đường đọc công khai mới có tiền, ADR-148), chủ repo yêu cầu 2026-11-23; Claude viết ADR và test trước, Codex làm trong `../lean_wt/T-372`, Claude duyệt · [chi tiết](#t-372); **xong 2026-11-23**: `GET /qr-codes/{code}/progress`, `/ban/[ma]/theo-doi`, nút sau gửi và link đầu trang; gate xanh, be-check 33/33
 - [x] T-392 **Skill `fe-nhat-quan` có rồi nhưng chưa luật nào bắt nạp nó khi sửa FE, và chưa có cách cập nhật skill khi owner FE đổi (số mục, ADR mới, component dùng chung mới) nên skill sẽ trỏ lệch dần** — L1 (luật làm việc và công cụ, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-02 (*"cần cập nhật đâu đó có hướng dẫn để khi chỉnh sửa fe thì skill trên cần được nạp và cách thức update skill khi tôi chỉnh sửa dự án"* · *"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-392`, Claude sửa `CLAUDE.md` và duyệt · [chi tiết](#t-392); **xong 2026-12-02**: luật nạp skill ở `CLAUDE.md` §3, mục *Cập nhật skill khi dự án đổi*, hai dòng nhắc
