@@ -141,6 +141,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-483 **Gửi lượt QR bị từ chối thì câu báo nằm cuối menu, sau thanh giỏ — khách tưởng đã gửi** — L1 (chỉ FE, không đổi chữ), chủ repo đồng ý 2026-12-14 sau khi thử T-482 (lượt bị `shop_not_seeing_orders` mà không thấy câu báo); Claude làm trong `../lean_wt/T-483` · [chi tiết](#t-483); **xong 2026-12-15**: câu báo lỗi gửi dính ngay trên `ThanhGio`, test `qr-loi-gui-dinh.test.tsx`
 - [x] T-482 **Gửi bếp xong ở `/ban/[ma]`, màn gọi món vẫn giữ lựa chọn, ô tìm, danh mục đang chọn — chưa về trạng thái ban đầu** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-14 (*"khi tôi ấn gửi bếp thì thông tin mua hàng cần dc reset để về trạng thái ban đầu"*); Claude làm trong `../lean_wt/T-482` · [chi tiết](#t-482); **xong 2026-12-14**: 115 test `fe/src/app/ban` xanh (2 ca mới ở `qr-gui-xong-dat-lai.test.tsx`, ca thành công đỏ khi bỏ bản sửa)
 - [x] T-481 **Ngăn *Xem lại* ở `/ban/[ma]` chưa theo bản thiết kế `xem-lai-ui-ux-pro-max.html`** — L1 (chỉ FE, chữ mới cho khách chủ repo duyệt 2026-12-14), sau T-479; Claude làm · [chi tiết](#t-481); **xong 2026-12-14**: 113 test `fe/src/app/ban` xanh (3 ca mới ở `qr-xem-lai-gon.test.tsx`), ảnh 390 px sáng/tối/lỗi ở `../lean_wt/_claude_logs/T-481/`
+- [x] T-491 **Hook post-commit in lệnh `git branch -D` cho nhánh chưa nhập vào đâu; chủ repo chạy theo thì mất commit** — L1, Claude làm 2026-12-14, chủ repo yêu cầu · [chi tiết](#t-491); **xong 2026-12-14**: test hook có ca nhánh chưa nhập, gate xanh
 - [x] QLN-10 **Chưa có route `/chu-quan/hom-nay` và các khối dùng cửa có sẵn** — L1, Claude tự làm (Codex từ chối mọi model, chủ repo chọn *"Claude tự làm"* 2026-12-12), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-10)
 - [x] T-490 **Worktree sạch nào cũng đỏ Gate 1b và 1c vì cổng dựa vào file chưa track ở thư mục chính** — L1, Claude làm 2026-12-13 (gỡ chặn commit QLN-10) · [chi tiết](#t-490); **xong 2026-12-13**: gate xanh trong worktree sạch
 - [x] T-479 **Ngăn *Xem lại* ở `/ban/[ma]` khó đọc: giá lỗi to màu cam, nút xoá chiếm một hàng riêng, *Gửi bếp* tắt mà không nói vì sao** — L1 (bản HTML tĩnh, không đổi `fe/`), chủ repo yêu cầu 2026-12-14; Claude làm · [chi tiết](#t-479); **xong 2026-12-14**: `docs/product/4-fe/thiet_ke/styke/xem-lai-ui-ux-pro-max.html`, dòng giỏ cao 117 → 89 px, ảnh ở `../lean_wt/_claude_logs/T-479/`; gate xanh trừ 1b (HOCDB-01 có sẵn)
@@ -1268,6 +1269,21 @@ do migration ghi là của cửa khi cột được `GRANT UPDATE` lại cho vai
 trước đổi tên thành `TestI049_DanhSachCanGoiLaiVaDaGoi` cho QC-17. Kiểm: `./scripts/gate.sh` — be-check 35/35, db-check,
 fe-check, sqlcgen, 1d–1i, 21 file `scripts/*.test.sh` đều PASS; chỉ 1b · 1c đỏ do file chỉ có ở thư mục chính.
 Tiếp: T-463 (sau T-468).
+
+<a id="t-482"></a>
+### T-491 — Hook post-commit chỉ gợi ý xoá nhánh đã nhập
+
+Sự cố 2026-12-13: sau commit T-471 (nay là T-490) và QLN-10 trên nhánh `codex/QLN-10`, hook in `git worktree remove` + `git branch -D` ngay;
+chủ repo chạy theo khi hai commit chưa vào P4A-01 (fast-forward bị chặn bởi file sửa dở ở thư mục chính). Claude dựng lại từ
+mã commit ở nhánh `qln-10-cuu`. Chủ repo yêu cầu 2026-12-14: *"sửa commit, commit và tiếp tục"*.
+Cách làm (Claude quyết): hook chỉ in lệnh gỡ khi đầu nhánh của worktree đã nằm trong một nhánh local khác, và dùng `git branch -d`
+(git tự từ chối nhánh chưa nhập) thay `-D`; nhánh chưa nằm trong nhánh nào khác thì in lời nhắc nhập trước
+(`git merge --ff-only <nhánh>` ở nhánh chung), không in lệnh xoá.
+Acceptance: `scripts/post-commit.test.sh` — (1) ca cũ: nhánh worktree đã nằm trong nhánh chính ⇒ in `git worktree remove` và
+`git branch -d codex/P3A-07`, không còn `-D`; (2) ca mới: commit trong worktree `codex/P3A-08` chưa nhập ⇒ có lời nhắc
+`git merge --ff-only codex/P3A-08`, không có `git branch -d`/`-D` nào, không có `git worktree remove`; test cũ xanh; gate xanh.
+Đánh lại mã 2026-12-14 (Claude, lúc nhập `qln-10-cuu` về `P4A-01`): commit gốc mang mã T-472, trùng với T-472 của trang Vận hành trên `P4A-01`.
+Phạm vi (`work/scope/T-491.txt`): `scripts/hooks/post-commit`, `scripts/post-commit.test.sh`, `work/backlog.md`.
 
 <a id="t-481"></a>
 ### T-490 — Gate 1b và 1c đỏ ở mọi worktree sạch

@@ -66,9 +66,20 @@ commit_case 'P3A-07: nhắc gỡ worktree sau commit'
 worktree_path="$(git -C "$tmp/nhanh phu" rev-parse --show-toplevel)"
 printf -v quoted_path '%q' "$worktree_path"
 check 'worktree: in lệnh remove, không tự chạy' contains "git worktree remove $quoted_path"
-check 'worktree: in lệnh xoá nhánh, không tự chạy' contains 'git branch -D codex/P3A-07'
+check 'worktree đã nhập: in lệnh xoá nhánh an toàn -d, không tự chạy' contains 'git branch -d codex/P3A-07'
+check 'worktree đã nhập: không còn lệnh xoá cưỡng bức -D' sh -c '! printf "%s\n" "$1" | grep -Fq "git branch -D"' sh "$output"
 check 'worktree: đường dẫn và nhánh còn tồn tại' \
   sh -c 'test -d "$1" && git show-ref --verify --quiet refs/heads/codex/P3A-07' sh "$tmp/nhanh phu"
+
+# T-491: commit NGAY TRONG worktree, nhánh chưa nằm trong nhánh nào khác ⇒ không
+# được gợi ý xoá (chủ repo chạy theo thì mất commit — sự cố QLN-10, 2026-12-13).
+git worktree add -q -b codex/P3A-08 "$tmp/nhanh chua nhap" HEAD
+printf 'việc mới\n' >> "$tmp/nhanh chua nhap/marker"
+git -C "$tmp/nhanh chua nhap" add marker
+output="$(git -C "$tmp/nhanh chua nhap" commit -qm 'P3A-08: việc chưa nhập về nhánh chung' 2>&1)"
+check 'worktree chưa nhập: nhắc nhập trước' contains 'git merge --ff-only codex/P3A-08'
+check 'worktree chưa nhập: không có lệnh xoá nhánh nào' sh -c '! printf "%s\n" "$1" | grep -Eq "git branch -[dD]"' sh "$output"
+check 'worktree chưa nhập: không có lệnh gỡ worktree' sh -c '! printf "%s\n" "$1" | grep -Fq "git worktree remove"' sh "$output"
 
 printf 'marker\n' > work/scope/L0-full.txt
 commit_case 'sửa ghi chú nhỏ trong file'
