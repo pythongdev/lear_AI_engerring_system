@@ -1646,6 +1646,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-11-04 | Chủ repo chọn trong câu hỏi có sẵn (T-223): đơn **giao tận nơi** còn món bếp **chưa làm xong** thì **từ chối rời quán**, báo rõ món nào chưa xong (*lời chọn*, phương án do Claude viết sẵn). *Suy ra của Claude, nằm trong câu hỏi, chưa được nói riêng:* món đã làm xong được ghi *"đã ra bàn"* đúng lúc rời quán; món đã huỷ hoặc bỏ không chặn đơn rời quán | §5.4 · §6.7 |
 | 2026-11-08 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-308): *"Duyệt và tích hợp T-308"* — xác nhận cách triển khai Codex viết cho lời 2026-11-06 *"chủ quán cũng cần nhận được đơn và có quyền điều hành"*: trên trang Vận hành chủ quán **duyệt hoặc từ chối** đơn *Chờ xác nhận*, ghi *đã ra bàn*, bấm **mở lại** nhận đơn; **trang Vận hành của chủ quán đang mở được tính là quán nhìn thấy đơn** (I-008). Huỷ đơn đã xác nhận, hoàn tiền, thu tiền vẫn chỉ ở quầy. Xem **ADR-097** *Sửa đổi* | §5.4 · §6 quy tắc 2 · 13 |
 | 2026-11-08 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-311): *"Sửa chỗ hiện lỗi"* và *"Nói rõ đơn chưa gửi"* — khách bấm gửi bị từ chối vì ngoài giờ thì thấy *"Đơn chưa được gửi. Quán mở cửa 6h–11h sáng"* ngay sát nút đặt. Giờ bán 06:00–11:00 không đổi. *Suy ra của Claude:* giữ nguyên câu *"Quán mở cửa 6h–11h sáng"* làm vế sau | §6 quy tắc 8 |
+| 2026-11-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-315, lượt chín *Sửa combo*): đổi món hoặc số suất trong combo **chỉ ngoài giờ bán**; ảnh combo **tải lên từ máy**, trang khách hiện ảnh ấy; giá khi sửa combo là **giá combo + mức phụ thu theo món**, không giá riêng từng món (`U-092` đứng nguyên) | §8.9 |
 | 2026-11-22 | Chủ repo trả lời trong hội thoại (T-363), phần lớn chọn trong câu hỏi có sẵn phương án: nguyên liệu ở Khoản chi và ở sổ nguyên liệu là **cùng một thứ**; trang Khoản chi **thay cả trang Kho lẫn trang Nguyên liệu**; ngày nhập **ghi riêng** trên khoản chi; số còn = **hiệu số máy tính**; máy **hiện ước tính còn dùng N ngày** (chỉ để xem); xoá nguyên liệu đã dùng = **ngừng dùng, giữ lịch sử**; thêm nguyên liệu kèm tiền **một lần bấm** (đóng U-120…U-125) | §8.10 · §8.4 |
 | 2026-12-01 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-389): trang Tổng quan tổng kết **Hôm nay · Tuần này · Tháng này** (so kỳ trước cùng độ dài); người làm đếm **ngày công**; máy **gợi ý lượng mua** (chủ quán quyết, số ngày muốn đủ chủ quán đặt); đề xuất cải thiện máy viết theo **luật cố định** chủ quán duyệt (mở U-127, U-128) | §8.6 · §8.4 |
 | 2026-12-03 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-394): chủ quán tick công **kèm giờ đến, không bắt buộc** (U-129); chủ quán **đánh giá từng người theo ngày · tuần · tháng, ba mức + nhận xét, chỉ chủ quán xem** (U-130); **ngày bắt đầu do chủ quán nhập, không lưu số điện thoại**; **sổ ghi chú riêng, chỉ chủ quán** | §8.7 |
@@ -2539,6 +2540,17 @@ của §4.6 áp **từng món** — *Chay + Nhiều nhân* vẫn bị từ chố
 3. **Mức phụ thu cộng mỗi suất một lần** — hai suất trứng cùng chọn một lựa chọn có mức thì cộng mức ấy hai lần; không nhân
    thêm theo số phần nhận nhân trong suất (vế 3 lượt bảy).
 4. **Mức phụ thu trong combo khoá như giá combo** — chỉ đổi ngoài giờ bán, có lý do, có vết.
+
+**Lượt chín 2026-11-10 — SỬA COMBO** (T-315; chủ repo trả lời trong hội thoại, chọn trong câu hỏi có sẵn phương án). Ba vế:
+
+1. **Đổi món hoặc số suất trong combo chỉ làm ngoài giờ bán** — trong giờ bán thì từ chối, giống đổi giá combo; khác luật
+   đổi thành phần suất của `U-018` (nhắc rồi vẫn cho lưu).
+2. **Ảnh combo do chủ quán tải lên từ máy**, hệ thống lưu lại, và trang khách hiện đúng ảnh ấy.
+3. **"Giá" khi sửa combo là giá combo và mức phụ thu theo món** đã có (vế 3 lượt bảy, vế 4 lượt tám) — không có giá riêng
+   cho từng món trong combo; lời đóng `U-092` đứng nguyên.
+
+*Cách đọc của phiên, chưa ai xác nhận:* đổi món trong combo cũng có lý do và có vết như đổi giá combo; đổi **tên** combo
+chưa được hỏi giờ bán.
 
 
 ### 8.10 Tài chính — câu trả lời E44–E51

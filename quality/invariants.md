@@ -1559,6 +1559,9 @@ Mệnh đề của danh mục món và combo do chủ quán tự quản lý (`ma
 
 - **Giá combo không đổi giữa buổi** — chủ quán sửa giá combo ngoài buổi bán (chủ repo trả lời
   2026-10-14, T-188; `shop-facts.md` §8.9).
+- **Món và số suất của combo cũng chỉ đổi ngoài giờ bán** (chủ repo trả lời 2026-11-10, T-315; `shop-facts.md` §8.9
+  lượt chín); món rút khỏi combo được giữ lại chứ không xoá, nên đơn và báo giá tại một mốc cũ vẫn đọc đúng thành phần
+  lúc ấy (`I-009`). Cơ chế: **ADR-142**.
 
 Tuỳ chọn phụ thu khách chọn trong một combo **cộng thêm** vào giá combo (cùng lời T-188): đó là luật
 của hàm giá (`I-013`), không phải một chỗ cất — mệnh đề này chỉ giữ rằng giá combo là một con số

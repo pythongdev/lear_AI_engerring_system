@@ -7353,7 +7353,7 @@ danh mục, combo gồm ít nhất một món với số phần, giá combo riê
 5. **Combo ít nhất một món: trigger ràng buộc `DEFERRABLE INITIALLY DEFERRED` trên lần chèn combo**, từ chối với
    `check_violation` và tên `menu_combo_has_item_check` (`USING CONSTRAINT`, theo khuôn **ADR-082** điểm 5.4); thành phần
    combo không xoá được, không chuyển sang combo khác, không đổi món — chỉ đổi số phần. Đổi thành phần là lập combo mới
-   và ẩn combo cũ.
+   và ẩn combo cũ. *Vế "không đổi món" bị **ADR-142** thay 2026-11-10 (T-315): món rút ra được giữ bằng `retired_at`.*
 6. **Vế *người làm là chủ quán* và *không đổi giá giữa buổi* giữ ở cửa backend (tầng 3)** — như **ADR-105** điểm 1;
    database nhận, câu đối chiếu bắt.
 7. **Lát không chạm đơn và hàm giá:** đơn bán combo cần chỗ cất của dòng đơn và hàm giá học combo — việc của backend
@@ -8880,6 +8880,49 @@ thô hơn. Lùi một nhóm: bỏ công cụ khỏi danh sách, không đụng d
 `localhost` và cờ `1` cùng lúc; pha 5 (triển khai, `T-109`) phải kiểm cờ này tắt. Lùi: bỏ cờ khỏi `Makefile`, server về luật thật.
 
 **Applies to:** `I-008` · `T-312` · `be/cmd/server` · `be/internal/don` · `Makefile`.
+
+## ADR-142 — Sửa combo tại chỗ: tên, giá, món và ảnh; món rút ra được giữ lại, thay ADR-108 điểm 5
+
+**Status:** **Đã chốt** 2026-11-10 — chủ repo chọn trong câu hỏi có sẵn phương án (T-315): làm đủ, chia lát; đổi món trong combo
+**chỉ ngoài giờ bán**; ảnh combo **tải lên từ máy**; "giá" là giá combo + phụ thu theo món; **dùng bản cũ của T-309 · T-307 làm
+nền**. Claude Code thiết kế (mức **L3**). Phần cơ chế dưới đây là thiết kế của phiên, không phải lời quán.
+
+**Context:** chủ repo muốn mỗi combo ở `/chu-quan/combo` có nút Sửa, sửa được ảnh, giá và các món. ADR-108 điểm 5 cấm đổi món
+trong combo (đổi là lập combo mới và ẩn combo cũ). Hai việc trước làm phần lớn đường này nhưng chưa vào nhánh chính và mất entry
+backlog: `T-309` (commit `8156aa4`, nhánh `codex/T-309`: cửa sửa tên · giá · món, cột `menu_combo_item.retired_at`) và `T-307`
+(chưa commit, worktree `../lean_wt/T-307`: ảnh món trong `BANHCUON_FILE_DIR`). Đơn đã lưu dòng combo và dòng suất con trong
+`order_line` (ADR-117 điểm 2 · 3), nên đơn cũ không đọc lại thành phần hiện hành.
+
+**Decision:**
+
+1. **Một cửa sửa combo** `PUT /menu-combos/{menu_combo_id}` (lấy từ T-309): `name` · `price_vnd` · `items` (món + số suất) ·
+   `reason`, kiểm hình như `POST /menu-combos` cộng `reason`. Trong một giao dịch: khoá combo; không có ⇒ 404
+   `menu_combo_not_found`; đã ẩn ⇒ 409 `menu_combo_hidden`; **trong giờ bán ⇒ 409 `menu_combo_update_in_sales_hours`** (mã mới,
+   không mượn mã đổi giá); món không có hoặc ngừng bán ⇒ như lúc lập. Chỉ ghi phần đổi, có lý do và vết. Cửa `PUT …/price` giữ
+   nguyên.
+2. **Món rút khỏi combo không bị xoá:** đặt `menu_combo_item.retired_at`; khoá duy nhất *một dòng đang dùng mỗi món* chỉ tính dòng
+   chưa rút; *ít nhất một món đang dùng* kiểm lúc COMMIT. Đọc combo hiện hành bỏ dòng đã rút; đường đọc giá và đối chiếu tại một
+   mốc đọc dòng còn dùng **tại mốc ấy**. Thêm lại món đã rút là một dòng mới, chưa có mức phụ thu (cộng 0đ theo `U-096`) — suy ra
+   của phiên.
+3. **Ảnh combo** theo đúng khuôn ảnh món của T-307: cột `menu_combo.image_code` (kiểm dạng `images/menu-combos/<32 hex>.<jpg|png|webp>`),
+   tệp ngẫu nhiên trong `BANHCUON_FILE_DIR`; cửa `PUT /menu-combos/{menu_combo_id}/image` (multipart `file` + `reason`, lớp
+   `chu_quan`, JPEG · PNG · WebP tối đa 5 MiB, kiểm nội dung tệp; combo ẩn ⇒ `menu_combo_hidden`); đọc công khai
+   `GET /menu-combos/{menu_combo_id}/image`, `no-store`, chưa có ⇒ `menu_combo_image_missing`. `MenuCombo` và combo của thực
+   đơn khách mang `image_url` (null khi chưa tải); FE dùng ảnh tải lên, chưa có thì về ảnh trình bày sẵn. Đổi ảnh **không** khoá
+   theo giờ bán — suy ra của phiên: ảnh không phải tiền hay thành phần.
+4. **Ảnh món của T-307** vào cùng lượt (cửa `PUT /menu-items/{menu_item_id}/image`, `GET …/image`), vì ảnh combo dùng chung kho
+   tệp và khuôn của nó.
+5. **FE: một nút Sửa cho mỗi combo chưa ẩn** mở hộp thoại *Sửa combo* có ba phần, mỗi phần lưu bằng cửa của nó và lý do riêng:
+   tên · giá · món (cửa điểm 1), ảnh (cửa điểm 3), phụ thu theo món (cửa có sẵn). Nút *Đổi giá* và *Đặt phụ thu* rời ở khung chi
+   tiết nhường chỗ cho nút Sửa; *Ẩn combo* giữ nguyên.
+6. **ADR-108 điểm 5 bị thay** ở vế *không đổi món — đổi thành phần là lập combo mới*; vế trigger *ít nhất một món* giữ, nay tính
+   món đang dùng.
+
+**Consequences:** chủ quán sửa combo tại chỗ thay vì lập lại; lịch sử giá, đơn và đối chiếu tại mốc giữ đúng nhờ dòng rút không
+bị xoá. Rủi ro: một đường đọc quên lọc `retired_at` sẽ bán món đã rút — test của T-309 cho `I-034/4` · `I-034/5` và đọc combo phải
+phủ. Tệp ảnh cũ không bị dọn (giữ cho lượt đọc đang chạy). Lùi: down migration bỏ hai cột và trigger; cửa và form gỡ theo.
+
+**Applies to:** `I-032` · `I-009` · `I-034` · `T-315` · `T-309` · `T-307` · `be/internal/combo` · `be/internal/menu` · `fe/src/app/chu-quan`.
 
 ## ADR-143 — Gate 3 và brief chỉ tính file scope của việc đang làm; file scope của việc đã rời In Progress bị bỏ qua
 
