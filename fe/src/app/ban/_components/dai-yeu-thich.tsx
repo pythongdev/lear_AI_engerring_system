@@ -26,10 +26,13 @@ export function DaiYeuThich({ menu, menuReadAt, them }: { menu: Menu; menuReadAt
   const conBan = lines.filter((d) => d.available);
   const loi = doc.error as ApiFailure | null;
   if (doc.isSuccess && !lines.length) return null;
+  // T-474: chưa đăng nhập thì cả dải chỉ còn một dải mời (tiêu đề chỉ cho trình đọc màn hình), câu mời giữ nguyên.
+  const moi = hetPhien(loi);
   return <section data-component="DaiYeuThich" className="menu-section dai-yt" aria-labelledby="dai-yt-tieu-de">
-    <div className="dai-yt__dau"><h2 id="dai-yt-tieu-de" className="menu-section-title">Yêu thích của bạn</h2>
-      {doc.isSuccess && <Link href="/khach/yeu-thich" className="dai-yt__het">Xem hết</Link>}</div>
-    {hetPhien(loi) ? <div className="dai-yt__moi"><Heart aria-hidden="true" size={18} />
+    {moi ? <h2 id="dai-yt-tieu-de" className="sr-only">Yêu thích của bạn</h2>
+    : <div className="dai-yt__dau"><h2 id="dai-yt-tieu-de" className="menu-section-title">Yêu thích của bạn</h2>
+      {doc.isSuccess && <Link href="/khach/yeu-thich" className="dai-yt__het">Xem hết</Link>}</div>}
+    {moi ? <div className="dai-yt__moi"><Heart aria-hidden="true" size={18} />
       <span>Đăng nhập để thấy món bạn hay gọi và thêm nhanh một chạm.</span>
       <Link href="/khach/dang-nhap" className="dai-yt__dang-nhap">Đăng nhập</Link></div>
     : loi ? <p className="dai-yt__loi">Chưa đọc được món yêu thích. Thực đơn bên dưới vẫn gọi được bình thường.

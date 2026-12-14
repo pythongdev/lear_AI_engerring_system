@@ -255,17 +255,21 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
       <span className="mb-[6px] whitespace-nowrap text-[14px] text-[var(--accent)]">{total === undefined ? "" : tien(total)}</span>
     </div>}
     <div data-component="LocDinh" className={maBan === undefined ? undefined : "loc-dinh"}>
-      {/* QR-16: trang QR — ô tìm 48 px có kính lúp; chip danh mục và nút chuyển dạng chỉ biểu tượng cùng một hàng. Trang web giữ cũ. */}
+      {/* QR-16: trang QR — ô tìm 48 px có kính lúp. T-474: chip danh mục một hàng riêng (không chung hàng với nút đổi dạng nên
+          không bị cắt chữ); nút đổi dạng xuống dòng tiêu đề "Thực đơn · N món" ngoài khối dính. Trang web giữ cũ. */}
       {maBan === undefined
         ? <input data-component="SearchBar" className="my-[14px] h-[34px] w-full rounded-lg border-0 bg-[var(--field)] px-3" type="search" aria-label="Tìm món nhanh" placeholder="🔍   Tìm món nhanh..." value={tim} onChange={(e) => setTim(e.target.value)} />
         : <label className="qr-tim"><Search aria-hidden="true" size={18} /><input data-component="SearchBar" className="qr-tim__o" type="search" aria-label="Tìm món nhanh" placeholder="Tìm món, gõ không dấu cũng được" value={tim} onChange={(e) => setTim(e.target.value)} /></label>}
-      <div className={maBan === undefined ? "contents" : "qr-loc-hang"}>
-      {coDanhMuc && <nav aria-label="Danh mục" className={maBan === undefined ? "tabs" : "tabs qr-chip"} data-component="CategoryTabs">
+      {coDanhMuc && <div className={maBan === undefined ? "contents" : "qr-loc-hang"}>
+      <nav aria-label="Danh mục" className={maBan === undefined ? "tabs" : "tabs qr-chip"} data-component="CategoryTabs">
         {the.map((t) => <button type="button" key={t.key} aria-pressed={dangChon === t.key} onClick={() => setDanhMuc(t.key)}>{t.name}</button>)}
-      </nav>}
-      {maBan !== undefined && <ChuyenDangXem nhan="Dạng xem menu" dangChon={dang} chon={setDang} chiBieuTuong className="qr-dang border-[var(--line)] bg-[var(--field)]" />}
-      </div>
+      </nav>
+      </div>}
     </div>
+    {maBan !== undefined && <div className="qr-tieu-de-menu">
+      <p>Thực đơn · {comboLoc.length + khoiMon.reduce((n, k) => n + k.items.length, 0)} món</p>
+      <ChuyenDangXem nhan="Dạng xem menu" dangChon={dang} chon={setDang} chiBieuTuong className="qr-dang border-[var(--line)] bg-[var(--field)]" />
+    </div>}
     {/* QR-09: dải Yêu thích chỉ ở danh mục Tất cả khi ô tìm trống. */}
     {dangChon === "all" && !tim.trim() && yeuThich}
     {!khoiMon.length && !comboLoc.length && <p>Không có món nào khớp.</p>}

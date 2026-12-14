@@ -1,5 +1,5 @@
 // QR-16 (work/backlog-qr.md): trang QR có ô tìm kính lúp với chữ gợi ý của bản thiết kế, chip danh mục và nút chuyển dạng
-// chỉ biểu tượng cùng một hàng; tên nút và aria-pressed giữ nguyên; trang web giữ ô tìm cũ. Số đo (ô tìm 48 px, khối dính
+// chỉ biểu tượng (T-474 dời nút xuống dòng tiêu đề menu); tên nút và aria-pressed giữ nguyên; trang web giữ ô tìm cũ. Số đo (ô tìm 48 px, khối dính
 // 119 px, chip và nút 44 px) ở ../lean_wt/_claude_logs/QR/do-loc.js.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -30,8 +30,9 @@ it("QR-16: ô tìm trang QR giữ tên Tìm món nhanh, chữ gợi ý theo bả
   expect(o.placeholder).toBe("Tìm món, gõ không dấu cũng được");
   expect(o.closest("label")?.className).toBe("qr-tim");
   expect(o.closest("label")?.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+  // T-474: nút đổi dạng rời hàng chip, xuống dòng tiêu đề "Thực đơn · N món" ngoài khối dính.
   const hang = screen.getByRole("group", { name: "Dạng xem menu" }).parentElement!;
-  expect(hang.className).toBe("qr-loc-hang");
+  expect(hang.className).toBe("qr-tieu-de-menu");
 });
 
 it("QR-16: trang web giữ ô tìm cũ, không có hàng lọc QR", () => {
