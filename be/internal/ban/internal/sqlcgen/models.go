@@ -31,6 +31,20 @@ type AccountPassword struct {
 	CreatedAt          pgtype.Timestamptz
 }
 
+type ArrivalNotice struct {
+	ID                  int64
+	WorkerPersonID      int64
+	WorkDate            pgtype.Date
+	ArriveAt            pgtype.Timestamptz
+	SubmissionCode      string
+	SentByPersonID      int64
+	SentAt              pgtype.Timestamptz
+	ConfirmedAt         pgtype.Timestamptz
+	ConfirmedByPersonID pgtype.Int8
+	ReplacedAt          pgtype.Timestamptz
+	CreatedAt           pgtype.Timestamptz
+}
+
 type AssignedTask struct {
 	ID               int64
 	Content          string

@@ -1657,6 +1657,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-444, đóng U-135 · U-136 · U-137): đơn gấp do **quầy hoặc chủ quán** bấm, đứng đầu hàng và **được đếm** vào *lượt trước bạn*; đơn khách bận **tạm gác tới giờ hẹn**; đơn web bị từ chối/huỷ vào danh sách **Cần gọi lại** ở Vận hành, ghi người gọi và giờ gọi | §6.24 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (trang *Quản lý hôm nay*, lượt ba): thứ Bảy điền **số tiền của tuần đó** cho người trả theo tháng; máy **không tự nhắc** người làm chưa xác nhận giờ đến; giữ **năm ô thời tiết ở bước Cuối buổi**; nhịp trả **theo ngày / theo tháng thay "theo tuần"** của `C26` · `C33`, mức 3 đọc là **máy giữ số chủ quán điền, không tự tính lương** | §8.12 · §8.7 |
 | 2026-12-11 | Chủ repo chọn trong câu hỏi có sẵn phương án (QLN-01, trang *Quản lý hôm nay*, lượt bốn): tiền công **chỉ là sổ ghi, không lấy từ két**; tuần vắt hai tháng thuộc **tháng của ngày thứ Bảy**; bố trí trạm **chỉ nhắc chữ theo luật**, không gợi ý tên; **không** xin tạm ứng trên app; **ghi âm làm luôn**, giữ tới khi xoá; nhắc nhanh gửi **mọi người làm** | §8.12 |
+| 2026-12-14 | Chủ repo chọn trong câu hỏi có sẵn phương án (QLN-02, trang *Quản lý hôm nay*, lượt năm): gửi giờ đến lần nữa cho cùng người, cùng ngày thì **tin mới thay tin cũ**; thông báo mỗi giờ cho chủ quán **dừng khi xác nhận hoặc hết ngày làm** | §8.12 |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-442, duyệt ADR-158): đơn khách bận giữ tới **20 phút trước giờ hẹn**; tới lúc ấy vào hàng **theo giờ đặt**; dấu gấp **bỏ được**, có vết | §6.24 |
 | 2026-12-11 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-445, duyệt ADR-159): *Cần gọi lại* gồm **mọi đơn web quán bỏ** (từ chối lúc chờ duyệt và huỷ sau khi nhận); mục **chỉ rời khi bấm *Đã gọi***; không nghe máy vẫn bấm *Đã gọi*, ghi *không nghe máy*; khối hiện **ở Vận hành và màn quầy** | §6.24 (lượt bốn) |
 | 2026-12-13 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-463, *Sửa đổi 2026-12-13* của ADR-159): khối *Cần gọi lại* **chỉ ở trang Vận hành**, bỏ màn hàng chờ quầy `/quay`, vì người đứng quầy mở trang Vận hành từ T-468 | §6.24 (lượt bốn) |
@@ -2684,6 +2685,9 @@ chủ quán. Nguyên văn đặt trong ngoặc kép; phần sau dấu ⇒ là c�
    giờ một lần**. *Suy ra, chưa xác nhận* (**F-004**): thông báo dừng khi người ấy xác nhận. **Lượt ba 2026-12-10**
    (chủ repo chọn trong câu hỏi có sẵn phương án, *"Không tự nhắc"*): máy **không** tự nhắc chính người làm chưa xác
    nhận; chủ quán muốn nhắc thì tự bấm *Nhắc lại*. Xác nhận giờ đến **không** thay ô *có đi làm*: chủ quán vẫn tự tick (§8.7).
+   **Lượt năm 2026-12-14** (chủ repo chọn trong câu hỏi có sẵn phương án, khi Claude Code mở `QLN-02`): gửi giờ khác cho
+   cùng người, cùng ngày làm thì **tin mới thay tin cũ** — mỗi người mỗi ngày chỉ một tin chờ xác nhận; thông báo mỗi giờ
+   cho chủ quán **dừng khi người ấy xác nhận hoặc khi ngày làm đã qua** (thay chỗ *suy ra* ở lượt hai). Cơ chế: ADR-160.
 2. **Thời tiết — chủ quán tự ghi, không lấy từ dịch vụ ngoài.** Nguyên văn: *"hãy làm task để chủ quan kiểm tra và xác
    nhận. chủ quản sẽ tụ tick vào ô thời tiết ngày mai thế nào và hiện trong mục giao việc ngày mai."* ⇒ máy tạo cho chủ
    quán một **việc kiểm tra thời tiết ngày mai**; chủ quán tự tick thời tiết mai thế nào; điều đã tick **hiện trong mục

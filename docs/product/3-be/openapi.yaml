@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.105.0
+  version: 0.106.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -12293,6 +12293,21 @@ x-constraint-errors:
   sales_order_callback_pkey: internal
   sales_order_callback_sales_order_fkey: internal
   sales_order_callback_sales_order_key: internal
+  # QLN-02 (ADR-160): tin giờ đến — lát BE của QLN-02 duyệt từng tên khi dựng cửa.
+  arrival_notice_confirm_live_check: unreviewed
+  arrival_notice_confirmed_after_sent_check: unreviewed
+  arrival_notice_confirmed_by_iff_confirmed_check: unreviewed
+  arrival_notice_confirmed_by_person_fkey: unreviewed
+  arrival_notice_confirmed_by_worker_check: unreviewed
+  arrival_notice_confirmed_once_check: unreviewed
+  arrival_notice_one_live_key: unreviewed
+  arrival_notice_pkey: unreviewed
+  arrival_notice_replaced_after_sent_check: unreviewed
+  arrival_notice_replaced_once_check: unreviewed
+  arrival_notice_sent_by_person_fkey: unreviewed
+  arrival_notice_submission_code_check: unreviewed
+  arrival_notice_submission_code_key: unreviewed
+  arrival_notice_worker_person_fkey: unreviewed
   customer_account_pending_email_check: internal
   customer_account_pending_email_differs_check: internal
   customer_email_verification_account_fkey: internal

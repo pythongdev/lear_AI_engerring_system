@@ -92,6 +92,7 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-046` | cờ mục, cờ khoản con và nối → `I-046/1` · một thứ nối nhiều khoản con → `I-046/2` · lệch tên → `I-046/3` · lệch trạng thái ngừng → `I-046/4` · ghi mới hoặc sửa/dời con số sau ngừng → `I-046/5`; sửa có vết dùng `I-018/1` |
 | `I-048` | trần 5 chưa bỏ → `I-048/1` · nhiều nhất một mặc định → `I-048/2` · đã bỏ thì không mặc định → `I-048/3` · số người nhận đã chuẩn hoá → `I-048/4`; mốc bỏ ghi một lần, chữ không rỗng có trần, một chủ không đổi, tài khoản đã xoá không thêm → tầng 1 (`db/tests/i048_delivery_address.sql`); sửa có vết dùng `I-018/1` |
 | `I-049` | đơn web vào `cancelled` sau dòng gọi lại đầu tiên mà không có dòng → `I-049/1` · dòng trỏ đơn ngoài delivery · pickup hay chưa `cancelled` → `I-049/2`; một dòng mỗi đơn, bộ ba gọi cùng có hoặc cùng rỗng, đã gọi không đổi, vai ghi không chèn hay xoá → tầng 1 (`db/tests/t461_order_callback_list.sql`); sửa có vết dùng `I-018/1` |
+| `I-050` | một tin hiệu lực mỗi người mỗi ngày làm → `I-050/1` · chỉ người nhận xác nhận → `I-050/2` · không xác nhận tin đã bị thay → `I-050/3`; xác nhận và mốc thay ghi một lần, xác nhận không ghi ô công → tầng 1 (`db/tests/qln02_arrival_notice.sql`); sửa có vết dùng `I-018/1` |
 
 Vế mà pha 1 đã nói thẳng là **không có tập** (`I-022` vế ngược, `I-023` vế *không đoán được*, hai vế
 của `I-024`) không có dòng nào ở đây: chúng là kịch bản của `quality/invariants.md`, không phải phép
@@ -110,6 +111,8 @@ chưa xoá mang cột `deleted_*`. `I-048/1…4` ở `db/reconcile/i048.sql`; m�
 T-461 (2026-12-13, Claude Code, ADR-159): `I-049/1…2` ở `db/reconcile/i049.sql`; mỗi câu có file lỗi cùng
 số. `I-049/1` đọc hẹp hơn tập: mốc *sau migration* lấy là `listed_at` nhỏ nhất của bảng (lược đồ không giữ giờ
 migration), nên khi bảng chưa có dòng nào thì một trigger hỏng từ đầu không bị câu này thấy — test tầng 1 giữ ca ấy.
+
+QLN-02 (2026-12-14, Claude Code, ADR-160): `I-050/1…3` ở `db/reconcile/i050.sql`; mỗi câu có file lỗi cùng số.
 `I-033/7` chỉ xét username/email khi có giá trị theo ADR-131; thiếu cả hai liên hệ
 thuộc `I-035/1`.
 

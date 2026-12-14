@@ -9964,3 +9964,45 @@ Hàm vết chung `record_revision_capture` (QD-52) ghi `NEW.id` của dòng bị
 hàng chờ quầy `/quay`. Khối *Cần gọi lại* **chỉ** ở trang Vận hành `/chu-quan/van-hanh`, vì `T-468` cho người đứng quầy
 mở trang ấy để nhận và duyệt đơn (lời chủ repo 2026-12-11: *"không cần làm quá nhiều page"*). Hệ quả: `T-463` làm sau
 `T-468`. Lớp quyền của hai cửa (điểm 3 · 4) không đổi.
+
+## ADR-160 — Tin giờ đến là một bảng riêng, một tin hiệu lực mỗi người mỗi ngày làm; *báo chủ quán mỗi giờ* do backend tính lúc đọc từ lúc gửi, không lưu, không chạy nền
+
+**Status:** **Đã chốt** 2026-12-14 (Claude Code viết ở `QLN-02`, mức **L2**). Lời quán: `master_plan/shop-facts.md` §8.12
+điểm 1 — lượt hai, ba (2026-12-10) và **lượt năm** (2026-12-14, chủ repo chọn trong câu hỏi có sẵn phương án). Mọi cơ chế
+dưới đây là thiết kế của phiên, không phải lời.
+
+**Context:** chủ quán gửi giờ đến cho từng người qua hộp tin của app khi bấm *Gửi* (máy không tự gửi); người làm bấm
+*Xác nhận*; người chưa xác nhận thì **chủ quán** nhận thông báo **trên app mỗi giờ một lần**; máy không tự nhắc chính người
+làm; xác nhận không thay ô *có đi làm* (§8.7). Lượt năm: gửi giờ khác cho cùng người, cùng ngày làm thì **tin mới thay tin
+cũ**; thông báo dừng khi người ấy xác nhận **hoặc hết ngày làm**. Máy hôm nay: hộp tin `station_message` (ADR-137) chỉ có chữ
+trơn, không trạng thái xác nhận, cửa gửi là lớp quầy; `attendance_day.arrived_at` (ADR-150) là giờ **đã** đến do chủ quán
+tick, không phải giờ hẹn.
+
+**Decision:**
+1. **Bảng `arrival_notice`, một dòng mỗi lần chủ quán bấm *Gửi*:** người nhận · ngày làm · giờ đến · mã gửi
+   (`submission_code`, duy nhất) · người gửi · lúc gửi · lúc và người xác nhận · lúc bị thay. Không dùng `station_message`:
+   bảng ấy chỉ thêm, không có cột trạng thái, và đổi nó kéo theo I-038.
+2. **Một tin hiệu lực mỗi người mỗi ngày làm** — chỉ mục duy nhất trên (người, ngày) `WHERE replaced_at IS NULL`. Gửi lại
+   là **ghi `replaced_at` lên tin đang hiệu lực rồi thêm tin mới**, trong một giao dịch; tin cũ ở lại làm vết. Chỉ chính
+   người nhận xác nhận (`CHECK` người xác nhận = người nhận), một lần, và chỉ tin chưa bị thay (trigger). Xác nhận **không**
+   ghi `attendance_day`. Vai ghi chỉ được `UPDATE` ba cột xác nhận · thay; không xoá (QD-50); sửa có vết (QD-52).
+3. **Cửa** (lát BE của `QLN-02`): chủ quán gửi (`owner_only`), gửi lại cùng mã ⇒ trả đúng tin cũ, mã của tin khác người
+   khác ⇒ từ chối có tên; người nhận xác nhận tin của mình, bấm lần hai ⇒ trả lại tin như cũ, tin người khác hay tin đã bị
+   thay ⇒ từ chối có tên; chủ quán đọc mọi tin của một ngày làm; người làm đọc tin đang hiệu lực của mình. Backend (tầng 3)
+   kiểm giờ đến thuộc ngày làm theo múi giờ quán, như `arrived_at` (ADR-150 điểm 1).
+4. **Báo mỗi giờ là con số backend tính lúc đọc**, không bảng thông báo, không tác vụ chạy nền, không dịch vụ ngoài: với
+   mỗi tin **đang hiệu lực, chưa xác nhận, ngày làm chưa qua** (so với ngày hôm nay theo múi giờ quán), cửa đọc của chủ quán
+   trả `reminder_count` = số giờ tròn đã trôi từ lúc gửi (0 trong giờ đầu). Tin đã xác nhận, đã bị thay, hay có ngày làm đã
+   qua ⇒ không có `reminder_count` (dừng báo). FE của chủ quán đọc lại theo nhịp sẵn có (quay lại cửa sổ, kéo định kỳ) và
+   hiện một thông báo trong app mỗi khi con số của một tin **tăng** — nhớ con số đã báo trên máy. Mốc tính từ **lúc gửi**,
+   không theo giờ chẵn: tin gửi 20:40 báo lúc 21:40, 22:40… Tin mới thay tin cũ thì đếm lại từ lúc gửi tin mới.
+
+**Rejected alternatives:**
+- *Thêm cột xác nhận vào `station_message`.* Bảng chỉ thêm theo I-038; tin chữ trơn không cần xác nhận; quyền gửi khác lớp.
+- *Bảng thông báo + tác vụ nền mỗi giờ chèn dòng.* Thêm một tiến trình phải sống, phải chống chạy trùng, và thông báo vẫn chỉ
+  hiện khi chủ quán mở app — con số tính lúc đọc cho cùng kết quả trên app mà không thêm phần chạy nền.
+- *Đẩy thông báo ra ngoài (web push, SMS).* Lời là *"trên app"*; thêm phụ thuộc ngoài trái `01-ranh-gioi-he-thong.md`.
+- *Báo theo giờ chẵn.* Tin gửi 20:55 sẽ báo lúc 21:00 sau năm phút — không đúng *"1 tiếng 1 lần"*.
+- *Nhiều tin độc lập cho cùng người cùng ngày.* Chủ repo chọn *tin mới thay tin cũ* (lượt năm).
+
+**Applies to:** `QLN-02` · `QLN-11` · I-050 · ADR-137 · ADR-150 · `master_plan/shop-facts.md` §8.12 điểm 1.

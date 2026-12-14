@@ -2015,3 +2015,31 @@ dòng ⇒ **bị từ chối hoặc không xảy ra**. Dương: từ chối đơ
 đối chiếu `I-049/1…2` ở `db/reconcile/i049.sql`.
 
 *Viết ở T-461, 2026-12-13, Claude Code — từ lời §6.24 lượt hai · lượt bốn và thiết kế **ADR-159** chủ repo duyệt.*
+
+### I-050 — Mỗi người, mỗi ngày làm có NHIỀU NHẤT MỘT tin giờ đến đang hiệu lực; chỉ chính người nhận xác nhận, một lần, và chỉ tin chưa bị thay; xác nhận KHÔNG ghi ô có đi làm
+
+**Invariant:**
+Lời `master_plan/shop-facts.md` §8.12 điểm 1 (lượt hai · ba 2026-12-10, lượt năm 2026-12-14, chủ repo). Thiết kế
+**ADR-160** điểm 1 · 2. Bốn vế:
+
+- Với mỗi (người nhận, ngày làm), số tin `arrival_notice` **chưa bị thay** (`replaced_at` rỗng) không vượt **1**. Gửi lại
+  là thay tin cũ — tin cũ ở lại với mốc bị thay, ghi một lần.
+- Tin đã xác nhận mang người xác nhận **bằng** người nhận; lúc xác nhận ghi một lần, không bỏ.
+- Tin đã bị thay **không** nhận xác nhận.
+- Xác nhận tin giờ đến **không** thêm, sửa hay huỷ dòng `attendance_day` nào.
+
+**Mệnh đề không nói** ai được gửi (chủ quán — quyền của cửa, tầng 3), giờ đến có thuộc ngày làm theo múi giờ quán (tầng 3,
+như ADR-150), hay *báo mỗi giờ* (con số tính lúc đọc, ADR-160 điểm 4 — hành vi của cửa đọc, giữ ở tầng 3 bằng test backend
+của QLN-02).
+
+**Why:**
+Hai tin cùng chờ cho một người thì người làm không biết giờ nào đúng, và chủ quán bị báo hai lần cho cùng một người. Xác
+nhận hộ làm chủ quán tin rằng người ấy đã biết giờ. Xác nhận mà ghi ô công thì đổi tiền công mà không ai tick (§8.7).
+
+**Verification:**
+Kịch bản âm: tin hiệu lực thứ hai cho cùng người cùng ngày; người khác xác nhận hộ; xác nhận tin đã bị thay; đổi hay bỏ lúc
+xác nhận; đổi hay bỏ mốc bị thay; vai ghi đổi người nhận, ngày, giờ, mã, người gửi, lúc gửi hay xoá dòng ⇒ **bị từ chối**.
+Dương: gửi, thay, xác nhận tin mới; số dòng `attendance_day` không đổi; xác nhận để lại vết. Test hồi quy
+`db/tests/qln02_arrival_notice.sql` viết trước lược đồ; đối chiếu `db/reconcile/i050.sql` (`I-050/1…3`).
+
+*Viết ở QLN-02, 2026-12-14, Claude Code — từ lời §8.12 điểm 1 và thiết kế **ADR-160**.*
