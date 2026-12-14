@@ -87,8 +87,8 @@ const timTen = (ten: string) => ten.normalize("NFD").replace(/[\u0300-\u036f]/g,
 
 // Ô số lượng bị xoá trống là NaN; đếm như 0 để thẻ và dải giỏ không hiện NaN.
 const so = (d: DongSoan) => Number.isFinite(d.quantity) ? d.quantity : 0;
-export function ThucDonKhach({ items, combos = [], categories = [], lines, onChange, quotes, total, thongTin, tong, maBan, yeuThich }: {
-  maBan?: string; yeuThich?: ReactNode; items: Mon[]; combos?: Combo[]; categories?: components["schemas"]["MenuSaleCategory"][]; lines: DongSoan[]; onChange: (lines: DongSoan[]) => void;
+export function ThucDonKhach({ items, combos = [], categories = [], lines, onChange, quotes, total, thongTin, tong, maBan, yeuThich, dang: dangNgoai, doiDang }: {
+  maBan?: string; dang?: DangXem; doiDang?: (d: DangXem) => void; yeuThich?: ReactNode; items: Mon[]; combos?: Combo[]; categories?: components["schemas"]["MenuSaleCategory"][]; lines: DongSoan[]; onChange: (lines: DongSoan[]) => void;
   quotes: ReturnType<typeof useGiaCombo>; total?: number; thongTin: ReactNode; tong: ReactNode;
 }) {
   const chiTiet = (loai: "combo" | "mon", ma: number) => `/thuc-don/${loai}/${ma}${maBan === undefined ? "" : `?ban=${encodeURIComponent(maBan)}`}`;
@@ -97,7 +97,10 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
   const [danhMuc, setDanhMuc] = useState<number | "all" | "other" | "combo">("all");
   const [tim, setTim] = useState("");
   // QR-05: chỉ màn QR có ba dạng; mặc định Danh sách để thấy nhiều món một màn. Web giữ thẻ ảnh to.
-  const [dang, setDang] = useState<DangXem>("danh-sach");
+  const [dangTrong, setDangTrong] = useState<DangXem>("danh-sach");
+  // T-482: màn cha có thể giữ dạng xem để qua được lần dựng lại sau khi gửi bếp; không truyền thì thẻ tự giữ.
+  const dang = dangNgoai ?? dangTrong;
+  const setDang = doiDang ?? setDangTrong;
   const lopThe = (n: number) => `menu-card${maBan === undefined ? "" : ` dang-${dang}`}${maBan !== undefined && n > 0 ? " co-trong-gio" : ""}`;
   const huyHieu = (n: number, ten: string) => maBan !== undefined && n > 0 && <span className="menu-so-trong-gio" aria-label={`${ten}: ${n} trong giỏ`}>{n}</span>;
   // QR-17, đổi ở T-476: dạng Danh sách của màn QR — huy hiệu số trên góc ảnh, dòng phụ là thành phần combo · lựa chọn mặc định,

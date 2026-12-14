@@ -17,6 +17,7 @@ import { dungLai, useNhapKhach } from "@/lib/nhap-khach";
 import { ghiBanTrenMay, ghiMaTrenMay } from "@/lib/khach/don-tren-may";
 import { SITE_NAME } from "@/lib/seo";
 import { NganDay } from "@/components/shared/ngan-day";
+import type { DangXem } from "@/components/shared/chuyen-dang-xem";
 import { ChuyenGiaoDien } from "@/components/shared/chuyen-giao-dien";
 import { BanDaGoi } from "./ban-da-goi";
 import { DaiYeuThich } from "./dai-yeu-thich";
@@ -86,6 +87,10 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
     the?.scrollIntoView?.({ block: "center" });
   }
   const chot = useRef(false);
+  // T-482 (chủ repo 2026-12-14): gửi lượt QR xong thì màn gọi món về trạng thái ban đầu — đổi key dựng lại ThucDonKhach
+  // (lựa chọn từng thẻ, ô tìm, danh mục); dạng xem khách đã chọn giữ ở đây nên không bị đặt lại; lời báo đã gửi giữ.
+  const [lanSoan, setLanSoan] = useState(0);
+  const [dangXem, setDangXem] = useState<DangXem>("danh-sach");
   const phieu = useRef<Phieu | null>(null);
   const duThongTin = !web || !!(cach && sdt.trim() && (cach === "delivery" ? diaChi.trim() : gioCan));
   const hopLe = duMon && duThongTin && tong.isSuccess && !tong.isFetching;
@@ -145,6 +150,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
       setChoGuiLai(false);
       sua(khoaNhap, []);
       if (web) { setCach(""); setSdt(""); setDiaChi(""); setGioCan(""); setTen(""); setGhiChu(""); }
+      else { setLanSoan((n) => n + 1); window.scrollTo?.({ top: 0 }); }
       // QR-11: thẻ Bàn đã gọi đọc lại tiến độ bàn từ server (cùng khoá với /theo-doi), không ghi tay cache.
       if (p.loai === "qr") void qc.invalidateQueries({ queryKey: ["qr-codes", p.ma, "progress"] });
       try { await qc.invalidateQueries({ queryKey: ["menu"] }, { throwOnError: true }); }
@@ -178,7 +184,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
     {menu.isError && <p role="alert">Chưa đọc được menu. Đang hiện bản đọc lúc {new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}. <Button onClick={() => void menu.refetch()}>Đọc lại menu</Button></p>}
     <form ref={form} onSubmit={(e) => { e.preventDefault(); if (choGuiLai) void gui(); else if (!web) { if (lines.length) setXacNhan(true); } else if (thieuCanh && hopLe) setNhacCanh(true); else diTiep(); }}>
       <fieldset disabled={dangGui || choGuiLai}>
-        <ThucDonKhach maBan={ma} items={menu.data.items} categories={menu.data.categories} combos={menu.data.combos} lines={lines} onChange={(ds) => sua(khoaNhap, ds)} quotes={quotesKhach}
+        <ThucDonKhach key={lanSoan} maBan={ma} dang={web ? undefined : dangXem} doiDang={web ? undefined : setDangXem} items={menu.data.items} categories={menu.data.categories} combos={menu.data.combos} lines={lines} onChange={(ds) => sua(khoaNhap, ds)} quotes={quotesKhach}
           yeuThich={!web && <DaiYeuThich menu={menu.data} menuReadAt={menu.dataUpdatedAt} them={(d) => sua(khoaNhap, [...lines, d])} />}
           total={duMon && tong.isSuccess && !tong.isFetching ? tong.data.total_vnd : undefined}
           thongTin={web && <div className="space-y-4">
