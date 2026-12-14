@@ -48,7 +48,12 @@ EOF
   printf '%s' "$d"
 }
 
-run() { # run <repo> → "<exit>|<stdout một dòng>"
+run() { # run <repo> → "<exit>|<stdout một dòng>"; mọi file trong repo thử được track trước (T-490)
+  git -C "$1" add -A
+  run_untracked "$1"
+}
+
+run_untracked() { # như run, nhưng KHÔNG track gì — file mới nằm trên đĩa như bản nháp chưa commit
   local out rc
   out="$(DOC_STATUS_IGNORE=ign.txt "$SCRIPT" "$1" 2>&1)"
   rc=$?
@@ -220,6 +225,30 @@ cat > "$d/docs/product/0-ba/ban-hang/06-ngoai-le.md" <<'EOF'
 Ai xác nhận đơn trả trước thì **chưa rõ** — xem **U-005** ở *Unknowns*, chưa ai trả lời.
 EOF
 check "11. U-101 trích U-005 (đã đóng) ⇒ U-005 vẫn đóng, chỗ nói sai bị bắt" 1 "ĐÃ ĐÓNG: U-005" "$(run "$d")"
+
+echo "[check-doc-status] T-490 — chỉ file đã track mới làm gate đỏ (như Gate 1b, ADR-003)"
+
+# Ca 12 — bản nháp CHƯA TRACK nói U-005 (đã đóng) như còn treo ⇒ không đỏ, có note.
+# Trước T-490 ca này đỏ, nên worktree sạch (không có bản nháp) và thư mục chính
+# (có bản nháp) cho hai kết quả khác nhau trên cùng một commit.
+d="$(newrepo c12)"
+git -C "$d" add -A
+cat > "$d/docs/product/0-ba/ban-hang/nhap.md" <<'EOF'
+Ai xác nhận đơn trả trước thì **chưa rõ** — xem **U-005** ở *Unknowns*, chưa ai trả lời.
+EOF
+check "12. bản nháp chưa track nói sai ⇒ xanh kèm note" 0 "note: 1 file .md chưa track" "$(run_untracked "$d")"
+
+# Ca 13 — cùng file ấy, đã track ⇒ đỏ như mọi tài liệu.
+check "13. cùng file đã track ⇒ đỏ" 1 "ĐÃ ĐÓNG: U-005" "$(run "$d")"
+
+# Ca 14 — file đã track có TÊN TIẾNG VIỆT vẫn được chấm: git ls-files mặc định
+# bọc tên ấy trong "…\303…", so với tên find trả ra thì trượt (lỗi gặp ngay lúc
+# làm T-490: 4 file có dấu bị coi là chưa track).
+d="$(newrepo c14)"
+cat > "$d/docs/product/0-ba/ban-hang/ngoại-lệ.md" <<'EOF'
+Ai xác nhận đơn trả trước thì **chưa rõ** — xem **U-005** ở *Unknowns*, chưa ai trả lời.
+EOF
+check "14. tên file có dấu, đã track ⇒ vẫn bị chấm" 1 "ĐÃ ĐÓNG: U-005" "$(run "$d")"
 
 echo
 if [ "$fails" -eq 0 ]; then

@@ -271,7 +271,7 @@ mục lưu trữ hoặc xoá (việc xoá do chủ repo tự chạy):
 - `khoan-chi/khoan-chi copy.html`, `khoan-chi/khoan-chi-gemini.html`, `van_hanh/van-hanh-copy.html`.
 - `nguyen-lieu/`, `kho/` — trang đã bỏ (2.13).
 - Tên thư mục không thống nhất (`danh_mục` có dấu, `combos` số nhiều, `giao-viec` gạch ngang
-  trong khi phần lớn dùng gạch dưới; `kho/comman.md` sai chính tả "command").
+  trong khi phần lớn dùng gạch dưới; file `comman.md` trong thư mục `kho` sai chính tả "command").
 - Thanh điều hướng vẽ trong từng mẫu còn mục Nguyên liệu và Kho và tên khác nhau — nên sửa
   theo `fe/src/app/chu-quan/_components/muc-chu-quan.ts`.
 

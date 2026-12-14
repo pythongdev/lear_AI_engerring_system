@@ -75,7 +75,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 cp "$FAKE_SCHEMA_SOURCE" "$output"
-if rg -q '/__fe_check_regression:' "$input"; then
+if grep -q '/__fe_check_regression:' "$input"; then
   printf '\n// regression route\n' >> "$output"
 fi
 SH

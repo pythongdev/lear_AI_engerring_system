@@ -27,6 +27,12 @@
 #   D. `docs/decisions.md`: dòng GĐ-XXX ở bảng tổng hợp đầu file phải khớp
 #      `Trạng thái:` trong thân mục nó trỏ tới.
 #
+# CHỈ FILE ĐÃ TRACK MỚI LÀM ĐỎ (T-490, 2026-12-13 — cùng luật Gate 1b, ADR-003)
+#   File .md chưa track (bản nháp, phiếu chưa commit) không được chấm; số file ấy
+#   chỉ in thành một dòng `note:`. Trước T-490 cổng quét cả đĩa, nên cùng một
+#   commit cho hai kết quả: thư mục chính xanh nhờ một bản nháp khớp dòng ignore,
+#   worktree sạch đỏ vì vắng bản nháp thì ignore "hết hạn" (F-089, QLN-10).
+#
 # MỘT PHÉP ĐÃ THỬ VÀ BỊ BỎ, ghi lại để đừng ai dựng lại nó:
 #   "mọi ngôn ngữ còn-mở phải trỏ tới một thứ đang mở" — nghe đúng, chạy thử
 #   trên cây ngày 2026-09-03 ra **11 báo động, cả 11 đều giả** ("danh sách quyết
@@ -167,8 +173,13 @@ IGN="${IGNORE_FILE}"
 : > "$TMP/hits"
 : > "$TMP/ignore.used"
 
+# Chỉ file đã track mới được chấm (T-490): bản nháp chưa commit chỉ được đếm.
+git -c core.quotepath=off ls-files -- $SCAN_DIRS > "$TMP/tracked" 2>/dev/null || : > "$TMP/tracked"
+untracked=0
+
 for f in $files; do
   [ -f "$f" ] || continue
+  if ! grep -qxF -- "$f" "$TMP/tracked"; then untracked=$((untracked + 1)); continue; fi
   case "$f" in "$UNKNOWNS") continue ;; esac   # owner của câu hỏi, không phải chỗ nhắc tới
   awk -v FNAME="$f" '
     function flush(   t) {
@@ -323,6 +334,8 @@ if [ -f "$DECISIONS" ]; then
     fails=1
   fi
 fi
+
+[ "$untracked" -gt 0 ] && say "note: $untracked file .md chưa track không được chấm (T-490, như Gate 1b)"
 
 if [ "$fails" -ne 0 ]; then
   say ""

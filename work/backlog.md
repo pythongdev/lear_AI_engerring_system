@@ -142,6 +142,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-483 **Gửi lượt QR bị từ chối thì câu báo nằm cuối menu, sau thanh giỏ — khách tưởng đã gửi** — L1 (chỉ FE, không đổi chữ), chủ repo đồng ý 2026-12-14 sau khi thử T-482 (lượt bị `shop_not_seeing_orders` mà không thấy câu báo); Claude làm trong `../lean_wt/T-483` · [chi tiết](#t-483); **xong 2026-12-15**: câu báo lỗi gửi dính ngay trên `ThanhGio`, test `qr-loi-gui-dinh.test.tsx`
 - [x] T-482 **Gửi bếp xong ở `/ban/[ma]`, màn gọi món vẫn giữ lựa chọn, ô tìm, danh mục đang chọn — chưa về trạng thái ban đầu** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-14 (*"khi tôi ấn gửi bếp thì thông tin mua hàng cần dc reset để về trạng thái ban đầu"*); Claude làm trong `../lean_wt/T-482` · [chi tiết](#t-482); **xong 2026-12-14**: 115 test `fe/src/app/ban` xanh (2 ca mới ở `qr-gui-xong-dat-lai.test.tsx`, ca thành công đỏ khi bỏ bản sửa)
 - [x] T-481 **Ngăn *Xem lại* ở `/ban/[ma]` chưa theo bản thiết kế `xem-lai-ui-ux-pro-max.html`** — L1 (chỉ FE, chữ mới cho khách chủ repo duyệt 2026-12-14), sau T-479; Claude làm · [chi tiết](#t-481); **xong 2026-12-14**: 113 test `fe/src/app/ban` xanh (3 ca mới ở `qr-xem-lai-gon.test.tsx`), ảnh 390 px sáng/tối/lỗi ở `../lean_wt/_claude_logs/T-481/`
+- [x] T-490 **Worktree sạch nào cũng đỏ Gate 1b và 1c vì cổng dựa vào file chưa track ở thư mục chính** — L1, Claude làm 2026-12-13 (gỡ chặn commit QLN-10) · [chi tiết](#t-490); **xong 2026-12-13**: gate xanh trong worktree sạch
 - [x] T-479 **Ngăn *Xem lại* ở `/ban/[ma]` khó đọc: giá lỗi to màu cam, nút xoá chiếm một hàng riêng, *Gửi bếp* tắt mà không nói vì sao** — L1 (bản HTML tĩnh, không đổi `fe/`), chủ repo yêu cầu 2026-12-14; Claude làm · [chi tiết](#t-479); **xong 2026-12-14**: `docs/product/4-fe/thiet_ke/styke/xem-lai-ui-ux-pro-max.html`, dòng giỏ cao 117 → 89 px, ảnh ở `../lean_wt/_claude_logs/T-479/`; gate xanh trừ 1b (HOCDB-01 có sẵn)
 - [x] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462); **xong 2026-12-14**: `GET /order-callbacks`, `POST /orders/{id}/callback`, hợp đồng 0.104.0; gate xanh trừ 1b · 1c đỏ sẵn ở worktree
 - [x] T-478 **`/ban/[ma]` ngăn Chi tiết và cụm đáy (giỏ, chat, tab) chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 5/5 của T-473, sau T-475…T-477 · [chi tiết](#t-473)
@@ -1267,6 +1268,25 @@ do migration ghi là của cửa khi cột được `GRANT UPDATE` lại cho vai
 trước đổi tên thành `TestI049_DanhSachCanGoiLaiVaDaGoi` cho QC-17. Kiểm: `./scripts/gate.sh` — be-check 35/35, db-check,
 fe-check, sqlcgen, 1d–1i, 21 file `scripts/*.test.sh` đều PASS; chỉ 1b · 1c đỏ do file chỉ có ở thư mục chính.
 Tiếp: T-463 (sau T-468).
+
+<a id="t-481"></a>
+### T-490 — Gate 1b và 1c đỏ ở mọi worktree sạch
+
+Phát hiện 2026-12-13 khi gate của worktree `QLN-10` đỏ dù QLN-10 không chạm các file ấy. Hai cổng quét cả file trên đĩa, nên
+thư mục chính xanh nhờ file chưa track còn worktree mới (chỉ có file đã commit) thì đỏ: (1) `docs/private/db/backlog.md` nhắc
+đường dẫn tới worktree `HOCDB-01` nằm ngoài repo, chỉ mở được từ thư mục chính; (2) `danh-gia-cac-trang.md` nhắc `comman.md` của
+thư mục `kho`, file chưa track; (3) dòng ignore của Gate 1c cho phiếu `t-346.md` chưa track — vắng file thì ignore hết hạn.
+Cách làm (Claude quyết): (1)(2) viết lại câu để chúng không còn là đường dẫn, nghĩa giữ nguyên; (3) Gate 1c chỉ chấm file `.md`
+đã track, file chưa track chỉ được đếm trong một dòng `note:` — cùng luật Gate 1b đang theo (ADR-003); gỡ dòng ignore `t-346.md`.
+Gặp thêm lúc chạy gate (4): CLI giả của `fe-check.test.sh` (dùng khi `fe/node_modules` chưa cài, tức mọi worktree mới) gọi `rg`;
+ở máy chủ repo `rg` chỉ là hàm của zsh tương tác nên bash không thấy, CLI giả luôn trả "khớp" ⇒ test đỏ "exit 0 (muốn 1)". Đổi
+sang `grep -q`. Lỗi gặp khi làm (5): `git ls-files` bọc tên có dấu tiếng Việt ⇒ phải đọc với `core.quotepath=off` (ca 14).
+Acceptance: test `check-doc-status.test.sh` có ca mới — file chưa track nhắc mã đã đóng như còn mở ⇒ exit 0 kèm `note:`; cùng
+file ấy đã track ⇒ exit 1; file đã track có tên tiếng Việt vẫn được chấm; test cũ xanh. `./scripts/gate.sh` trong worktree sạch `../lean_wt/T-490`: Gate 1b và 1c xanh.
+Đánh lại mã 2026-12-14 (Claude, lúc nhập nhánh `qln-10-cuu` về `P4A-01`): commit gốc mang mã T-471, trùng với T-471 thanh giỏ thẻ QR đã có trên `P4A-01`; vế (1) đã được `a7723c8` làm trước nên lúc nhập lấy bản của `P4A-01`; `a7723c8` cũng commit phiếu `t-346.md` nên dòng ignore của nó **giữ lại**.
+Phạm vi (`work/scope/T-490.txt`): `scripts/check-doc-status.sh`, `scripts/check-doc-status.test.sh`,
+`scripts/check-doc-status.ignore`, `scripts/fe-check.test.sh`, `docs/private/db/backlog.md`,
+`docs/product/4-fe/thiet_ke/chu_quan/danh-gia-cac-trang.md`, `work/backlog.md`.
 
 <a id="t-470"></a>
 ### T-470 — Chia thanh *Thêm vào giỏ − 0 +* của thẻ QR làm hai phần
