@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bàn 3 · gọi món QR · redesign theo ui-ux-pro-max (bản thử)</title>
+<!--
+  BẢN THỬ — chỉ để xem góc nhìn của skill ui-ux-pro-max, KHÔNG phải hợp đồng, KHÔNG nằm trong repo.
+  2026-12-14, chủ repo yêu cầu: tạo ảnh redesign http://localhost:3000/ban/3 ở ba dạng Thẻ · Danh sách · Gọn, không sửa code.
+  Nội dung (tên món, giá niêm yết, thành phần combo) chép từ trang đang chạy cùng ngày. Số trong giỏ, tổng tiền,
+  giá trong ngăn Chi tiết là SỐ MINH HOẠ — trang thật lấy tổng từ POST /price-quotes.
+  Dạng xem: redesign.html?dang=the | danh-sach | gon ; thêm &ngan=1 để mở ngăn Chi tiết.
+  Giữ hành vi chủ repo chốt (T-471): "Chi tiết" mở ngăn chọn nhân; − số + thêm thẳng, không mở ngăn.
+-->
+<style>
+:root {
+  --cam: #C2410C;          /* màu cam của quán — giữ, không đổi sang đỏ #DC2626 skill gợi ý */
+  --cam-dam: #9A3412;
+  --cam-nhat: #FFF1E8;
+  --cam-vien: #FED7BF;
+  --nen: #FFFBF7;
+  --the: #FFFFFF;
+  --chu: #1C1917;
+  --chu-phu: #57534E;
+  --vien: #E7E5E4;
+  --xanh: #15803D;
+  --xanh-nhat: #ECFDF3;
+  --bong: 0 1px 2px rgb(28 25 23 / .06), 0 4px 12px rgb(28 25 23 / .06);
+  --r: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #D6D3D1; color: var(--chu); font-size: 16px; line-height: 1.5; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.khung { width: 390px; margin: 0 auto; background: var(--nen); min-height: 100vh; position: relative; }
+svg { display: block; flex-shrink: 0; }
+:focus-visible { outline: 2px solid var(--cam); outline-offset: 2px; }
+
+/* Đầu trang: một hàng, gọn */
+.dau { display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px; }
+.dau img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
+.dau h1 { font-size: 18px; line-height: 1.25; font-weight: 700; }
+.ban { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: var(--cam-nhat); color: var(--cam-dam); font-size: 13px; font-weight: 700; }
+.dau .phai { margin-left: auto; display: flex; gap: 4px; }
+.nut-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--chu-phu); }
+.trang-thai { display: flex; gap: 8px; padding: 0 16px 12px; overflow-x: auto; scrollbar-width: none; }
+.chip-tt { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--the); border: 1px solid var(--vien); font-size: 13px; white-space: nowrap; color: var(--chu-phu); }
+.chip-tt.mo { border-color: #BBF7D0; background: var(--xanh-nhat); color: var(--xanh); font-weight: 600; }
+.cham { width: 8px; height: 8px; border-radius: 50%; background: var(--xanh); }
+
+/* Ba bước: thanh tiến độ mảnh */
+.buoc { margin: 0 16px 12px; }
+.buoc ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.buoc li { font-size: 12px; color: var(--chu-phu); }
+.buoc li::before { content: ""; display: block; height: 4px; border-radius: 4px; background: var(--vien); margin-bottom: 6px; }
+.buoc li.dang { color: var(--cam-dam); font-weight: 700; }
+.buoc li.dang::before { background: var(--cam); }
+
+.da-goi { display: flex; align-items: center; gap: 12px; margin: 0 16px 12px; padding: 12px 14px; border-radius: var(--r); background: var(--the); border: 1px solid var(--vien); }
+.da-goi .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--cam-nhat); color: var(--cam); }
+.da-goi b { display: block; font-size: 15px; }
+.da-goi span { font-size: 13px; color: var(--chu-phu); }
+.da-goi > svg { margin-left: auto; color: var(--chu-phu); }
+
+/* Lọc dính: ô tìm + chip danh mục đủ rộng */
+.loc { position: sticky; top: 0; z-index: 5; background: var(--nen); padding: 8px 16px 10px; border-bottom: 1px solid var(--vien); }
+.tim { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 14px; background: var(--the); border: 1px solid var(--vien); color: var(--chu-phu); font-size: 15px; }
+.chips { display: flex; gap: 8px; margin-top: 10px; }
+.chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--vien); background: var(--the); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--chu); border-color: var(--chu); color: #fff; }
+
+.tieu-de-menu { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 4px; }
+.tieu-de-menu b { font-size: 13px; color: var(--chu-phu); letter-spacing: .04em; text-transform: uppercase; }
+.doi-dang { display: inline-flex; padding: 3px; border-radius: 12px; background: #F5F5F4; }
+.doi-dang a { width: 44px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--chu-phu); }
+.doi-dang a[aria-current="true"] { background: var(--the); color: var(--cam); box-shadow: var(--bong); }
+
+.yeu-thich { display: flex; align-items: center; gap: 10px; margin: 6px 16px 0; padding: 10px 12px; border-radius: 12px; background: var(--cam-nhat); font-size: 13px; color: var(--chu-phu); }
+.yeu-thich a { margin-left: auto; color: var(--cam-dam); font-weight: 700; white-space: nowrap; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+
+.nhom { padding: 18px 16px 0; }
+.nhom h2 { font-size: 17px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: baseline; gap: 8px; }
+.nhom h2 small { font-size: 13px; font-weight: 500; color: var(--chu-phu); }
+
+.gia { color: var(--cam-dam); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.phu { font-size: 13px; color: var(--chu-phu); }
+.nhan { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.nhan span { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #F5F5F4; color: var(--chu-phu); }
+
+/* Cụm − số + : CTA chính duy nhất của mỗi món */
+.so { display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 2px; border-radius: 999px; background: var(--cam-nhat); border: 1px solid var(--cam-vien); }
+.so button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--cam-dam); }
+.so button.cong { background: var(--cam); color: #fff; }
+.so output { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.them-tron { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--cam); color: #fff; box-shadow: 0 2px 6px rgb(194 65 12 / .3); }
+.chi-tiet { display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--vien); background: var(--the); font-size: 14px; font-weight: 600; color: var(--chu); }
+.chi-tiet-link { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; font-size: 13px; font-weight: 600; color: var(--cam-dam); }
+
+/* THẺ */
+.ds-the { display: grid; gap: 14px; }
+.the { background: var(--the); border-radius: 20px; overflow: hidden; box-shadow: var(--bong); border: 1px solid var(--vien); }
+.the.co { border-color: var(--cam-vien); }
+.the .anh { position: relative; aspect-ratio: 2 / 1; }
+.the .anh img { width: 100%; height: 100%; object-fit: cover; }
+.the .huy { position: absolute; left: 10px; top: 10px; padding: 2px 10px; border-radius: 999px; background: var(--cam); color: #fff; font-size: 13px; font-weight: 700; }
+.the .than { padding: 12px 14px 14px; display: grid; gap: 6px; }
+.the .dong1 { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.the h3 { font-size: 17px; line-height: 1.3; }
+.the .hanh-dong { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; }
+
+/* DANH SÁCH */
+.ds-list { display: grid; gap: 10px; }
+.hang { display: grid; grid-template-columns: 76px 1fr auto; grid-template-areas: "tn ten ten" "tn giua phai"; column-gap: 12px; row-gap: 2px; align-items: center; padding: 10px; border-radius: var(--r); background: var(--the); border: 1px solid var(--vien); }
+.hang.co { border-color: var(--cam-vien); background: #FFFDFB; }
+.hang .tn { grid-area: tn; position: relative; width: 76px; height: 76px; }
+.hang .tn img { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; }
+.hang .tn .huy { position: absolute; right: -6px; top: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--cam); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; }
+.hang h3 { font-size: 15px; line-height: 1.3; }
+.hang .gia { font-size: 14px; }
+.hang .giua { grid-area: giua; min-width: 0; display: grid; gap: 0; }
+.hang .dau-hang { grid-area: ten; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.hang .phai { grid-area: phai; display: grid; justify-items: end; }
+
+/* GỌN: hàng chữ, không ảnh, không thẻ */
+.ds-gon { background: var(--the); border-radius: var(--r); border: 1px solid var(--vien); }
+.gon { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; min-height: 60px; padding: 8px 8px 8px 14px; border-top: 1px solid #F0EFEE; }
+.gon:first-child { border-top: 0; }
+.gon .ten { display: flex; align-items: center; gap: 4px; min-height: 44px; text-align: left; }
+.gon h3 { font-size: 15px; font-weight: 600; }
+.gon .ten svg { color: #A8A29E; }
+.gon .dong2 { font-size: 13px; color: var(--chu-phu); }
+.gon .dong2 .gia { font-size: 13px; }
+.gon.co { background: #FFFBF7; }
+
+.canh { margin-top: 10px; padding: 12px 14px; border-radius: var(--r); background: var(--the); border: 1px solid var(--vien); }
+.canh .dau-canh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.canh .dau-canh h3 { font-size: 15px; }
+.canh .r { display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-top: 1px solid #F0EFEE; font-size: 15px; }
+.canh .r:first-of-type { border-top: 0; }
+
+/* Đáy: thanh giỏ + thanh tab, dính đáy; chat nổi trên thanh giỏ, không đè nội dung */
+.day { position: sticky; bottom: 0; z-index: 6; margin-top: 24px; }
+.chat { position: absolute; right: 16px; top: -60px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--chu); color: #fff; box-shadow: var(--bong); }
+.gio { display: flex; align-items: center; gap: 12px; margin: 0 12px 8px; padding: 8px 8px 8px 16px; border-radius: 18px; background: var(--chu); color: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+.gio .so-mon { position: relative; }
+.gio .so-mon i { position: absolute; right: -8px; top: -8px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--cam); font-size: 11px; font-style: normal; font-weight: 700; display: grid; place-items: center; }
+.gio .tong small { display: block; font-size: 12px; opacity: .75; }
+.gio .tong b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.gio button { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; height: 48px; padding: 0 18px; border-radius: 14px; background: var(--cam); color: #fff; font-weight: 700; }
+.tab { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--the); border-top: 1px solid var(--vien); padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); }
+.tab a { display: grid; justify-items: center; gap: 2px; min-height: 48px; font-size: 12px; color: var(--chu-phu); text-decoration: none; }
+.tab a[aria-current="page"] { color: var(--cam-dam); font-weight: 700; }
+
+/* Ngăn Chi tiết */
+.man-toi { position: fixed; inset: 0; background: rgb(28 25 23 / .5); z-index: 20; display: none; }
+.ngan { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 390px; z-index: 21; background: var(--the); border-radius: 24px 24px 0 0; padding: 8px 16px 16px; display: none; max-height: 88vh; overflow: auto; overscroll-behavior: contain; }
+.mo-ngan .man-toi, .mo-ngan .ngan { display: block; }
+.ngan .tay { width: 40px; height: 4px; border-radius: 2px; background: var(--vien); margin: 0 auto 12px; }
+.ngan .dau-ngan { display: flex; gap: 12px; align-items: center; }
+.ngan .dau-ngan img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+.ngan .dau-ngan h3 { font-size: 18px; }
+.ngan .dong { margin-left: auto; align-self: flex-start; }
+.ngan fieldset { border: 0; margin-top: 16px; }
+.ngan legend { font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; gap: 8px; align-items: baseline; }
+.ngan legend small { font-weight: 500; color: var(--chu-phu); font-size: 12px; }
+.lua { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lua.hai { grid-template-columns: repeat(2, 1fr); }
+.lua label { display: grid; place-items: center; min-height: 48px; border-radius: 12px; border: 1px solid var(--vien); font-size: 15px; font-weight: 600; text-align: center; }
+.lua label.chon { border: 2px solid var(--cam); background: var(--cam-nhat); color: var(--cam-dam); }
+.ngan .canh-kem .r { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-size: 15px; }
+.ngan .chan { position: sticky; bottom: 0; display: flex; gap: 10px; align-items: center; margin-top: 16px; padding-top: 12px; background: var(--the); border-top: 1px solid var(--vien); }
+.ngan .chan .cta { flex: 1; height: 52px; border-radius: 14px; background: var(--cam); color: #fff; font-weight: 700; font-size: 16px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .so button, .them-tron, .chip, .chi-tiet { transition: background-color .15s, transform .15s; }
+  .so button:active, .them-tron:active { transform: scale(.94); }
+}
+</style>
+</head>
+<body>
+<div class="khung" id="khung">
+
+  <header class="dau">
+    <img src="banh-cuon.png" alt="">
+    <div>
+      <h1>Bánh cuốn Bà Thanh</h1>
+      <span class="ban"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Bàn 3</span>
+    </div>
+    <div class="phai">
+      <button class="nut-icon" aria-label="Đổi giao diện sáng tối"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <button class="nut-icon" aria-label="Theo dõi món của bàn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    </div>
+  </header>
+
+  <div class="trang-thai" aria-label="Thông tin quán">
+    <span class="chip-tt mo"><span class="cham"></span>Đang mở · 6:00–11:00</span>
+    <span class="chip-tt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></svg>Wifi</span>
+    <span class="chip-tt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Ship trước 7h · sau 9h</span>
+  </div>
+
+  <nav class="buoc" aria-label="Các bước gọi món">
+    <ol><li class="dang" aria-current="step">1 · Chọn món</li><li>2 · Xem lại</li><li>3 · Gửi bếp</li></ol>
+  </nav>
+
+  <a class="da-goi" href="#" style="text-decoration:none;color:inherit">
+    <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+    <span><b>Bàn 3 đã gọi 4 lượt</b><span>4 món · 34.000đ đã duyệt</span></span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+
+  <div class="loc">
+    <div class="tim"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tìm món, gõ không dấu cũng được</div>
+    <div class="chips" role="group" aria-label="Danh mục">
+      <button class="chip" aria-pressed="true">Tất cả</button>
+      <button class="chip" aria-pressed="false">Combo</button>
+      <button class="chip" aria-pressed="false">Món lẻ</button>
+      <button class="chip" aria-pressed="false">Canh</button>
+    </div>
+  </div>
+
+  <div class="tieu-de-menu">
+    <b>Thực đơn · 13 món</b>
+    <div class="doi-dang" role="group" aria-label="Dạng xem menu">
+      <a href="?dang=the" data-dang="the" aria-label="Thẻ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="11" rx="2"/><path d="M3 18h18M3 21h12"/></svg></a>
+      <a href="?dang=danh-sach" data-dang="danh-sach" aria-label="Danh sách"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="3" y="14" width="6" height="6" rx="1.5"/><path d="M13 6h8M13 9h5M13 16h8M13 19h5"/></svg></a>
+      <a href="?dang=gon" data-dang="gon" aria-label="Gọn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></a>
+    </div>
+  </div>
+
+  <div class="yeu-thich"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cam)" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Đăng nhập để gọi lại món hay dùng<a href="#">Đăng nhập</a></div>
+
+  <main id="menu"></main>
+
+  <div class="day">
+    <button class="chat" aria-label="Chat với quán"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></svg></button>
+    <div class="gio">
+      <span class="so-mon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.3a2 2 0 0 0 2 1.7h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg><i>3</i></span>
+      <span class="tong"><small>3 món trong giỏ</small><b>55.000đ</b></span>
+      <button>Xem lại<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <nav class="tab" aria-label="Điều hướng khách">
+      <a href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v7M10 3v8a3 3 0 0 1-3 3M17 21V3c-2 1-3 4-3 8h3"/></svg>Đặt món</a>
+      <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Đơn đã đặt</a>
+      <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Tài khoản</a>
+      <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Yêu thích</a>
+    </nav>
+  </div>
+</div>
+
+<div class="man-toi"></div>
+<section class="ngan" role="dialog" aria-modal="true" aria-labelledby="ngan-ten">
+  <div class="tay"></div>
+  <div class="dau-ngan">
+    <img src="banh-cuon.png" alt="">
+    <div><h3 id="ngan-ten">Đầy đủ trứng chín</h3><div class="phu">3 bánh cuốn · 1 bánh trứng chín · 1 giò</div><div class="gia">26.000đ</div></div>
+    <button class="nut-icon dong" aria-label="Đóng"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <fieldset><legend>Nhân <small>chọn 1</small></legend>
+    <div class="lua hai"><label class="chon">Thịt</label><label>Mộc nhĩ</label></div>
+  </fieldset>
+  <fieldset><legend>Lượng nhân <small>chọn 1</small></legend>
+    <div class="lua hai"><label class="chon">Vừa</label><label>Nhiều</label></div>
+  </fieldset>
+  <fieldset class="canh-kem"><legend>Canh kèm <small>không bắt buộc</small></legend>
+    <div class="r">Không rau<span class="so"><button aria-label="Bớt">−</button><output>0</output><button class="cong" aria-label="Thêm">+</button></span></div>
+    <div class="r">Ít rau<span class="so"><button aria-label="Bớt">−</button><output>1</output><button class="cong" aria-label="Thêm">+</button></span></div>
+    <div class="r">Nhiều rau<span class="so"><button aria-label="Bớt">−</button><output>0</output><button class="cong" aria-label="Thêm">+</button></span></div>
+  </fieldset>
+  <div class="chan">
+    <span class="so"><button aria-label="Bớt">−</button><output>1</output><button class="cong" aria-label="Thêm">+</button></span>
+    <button class="cta">Thêm vào giỏ · 30.000đ</button>
+  </div>
+</section>
+
+<script>
+const IMG = "../../anh/banh-cuon.png";
+const COMBO = [
+  ["Đầy đủ trứng chín", "26.000đ", "3 bánh cuốn · 1 bánh trứng chín · 1 giò", 2],
+  ["Đầy đủ trứng tái", "26.000đ", "3 bánh cuốn · 1 bánh trứng tái · 1 giò", 0],
+  ["Đầy đủ trứng vàng", "26.000đ", "3 bánh cuốn · 1 bánh trứng vàng · 1 giò", 0],
+  ["Suất giò", "21.000đ", "1 giò · 4 bánh cuốn", 0],
+  ["Suất trứng chín", "20.000đ", "1 bánh trứng chín · 4 bánh cuốn", 0],
+  ["Suất trứng tái", "20.000đ", "1 bánh trứng tái · 4 bánh cuốn", 0],
+  ["Suất trứng vàng", "20.000đ", "1 bánh trứng vàng · 4 bánh cuốn", 0],
+];
+const LE = [
+  ["Bánh cuốn", "từ 3.000đ", "Mỗi cái", 1, true],
+  ["Giò bán rời", "9.000đ", "Không có lựa chọn", 0, false],
+  ["Bánh trứng chín", "từ 8.000đ", "Mỗi cái", 0, true],
+  ["Bánh trứng tái", "từ 8.000đ", "Mỗi cái", 0, true],
+  ["Bánh trứng vàng", "từ 8.000đ", "Mỗi cái", 0, true],
+];
+const ic = {
+  cong: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>',
+  tru: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/></svg>',
+  phai: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg>',
+};
+const nhan = (coLua) => coLua ? '<span class="nhan"><span>Thịt</span><span>Vừa</span></span>' : '<span class="nhan"><span>Không có lựa chọn</span></span>';
+const so = (ten, n) => n > 0
+  ? `<span class="so"><button aria-label="Bớt ${ten}">${ic.tru}</button><output>${n}</output><button class="cong" aria-label="Thêm ${ten}">${ic.cong}</button></span>`
+  : `<button class="them-tron" aria-label="Thêm ${ten}">${ic.cong}</button>`;
+const soThe = (ten, n) => `<span class="so"><button aria-label="Bớt ${ten}" ${n ? "" : 'style="opacity:.35"'}>${ic.tru}</button><output>${n}</output><button class="cong" aria-label="Thêm ${ten}">${ic.cong}</button></span>`;
+
+function the([ten, gia, phu, n, coLua = true]) {
+  return `<article class="the${n ? " co" : ""}">
+    <div class="anh"><img src="${IMG}" alt="${ten}">${n ? `<span class="huy">${n} trong giỏ</span>` : ""}</div>
+    <div class="than">
+      <div class="dong1"><h3>${ten}</h3><span class="gia">${gia}</span></div>
+      <div class="phu">${phu}</div>
+      ${nhan(coLua)}
+      <div class="hanh-dong">${coLua ? `<button class="chi-tiet">Chi tiết${ic.phai}</button>` : "<span></span>"}${soThe(ten, n)}</div>
+    </div></article>`;
+}
+function hang([ten, gia, phu, n, coLua = true]) {
+  return `<article class="hang${n ? " co" : ""}">
+    <div class="tn"><img src="${IMG}" alt="">${n ? `<span class="huy">${n}</span>` : ""}</div>
+    <div class="dau-hang"><h3>${ten}</h3><span class="gia">${gia}</span></div>
+    <div class="giua"><span class="phu">${phu}${coLua ? " · Thịt, Vừa" : ""}</span>
+      ${coLua ? `<button class="chi-tiet-link">Chi tiết${ic.phai}</button>` : ""}</div>
+    <div class="phai">${so(ten, n)}</div></article>`;
+}
+function gon([ten, gia, phu, n, coLua = true]) {
+  return `<div class="gon${n ? " co" : ""}">
+    <button class="ten" aria-label="Chi tiết ${ten}"><span><h3>${ten}</h3><span class="dong2"><span class="gia">${gia}</span> · ${coLua ? "Thịt, Vừa" : "Không lựa chọn"}</span></span>${coLua ? ic.phai : ""}</button>
+    ${so(ten, n)}</div>`;
+}
+const canh = `<div class="canh"><div class="dau-canh"><h3>Canh bánh cuốn</h3><span class="phu">chọn theo rau</span></div>
+  ${["Không rau", "Ít rau", "Nhiều rau"].map((r) => `<div class="r">${r}${so("canh " + r, 0)}</div>`).join("")}</div>`;
+
+const q = new URLSearchParams(location.search);
+const dang = q.get("dang") || "danh-sach";
+document.querySelectorAll(".doi-dang a").forEach((a) => a.setAttribute("aria-current", String(a.dataset.dang === dang)));
+const ve = { the: (xs) => `<div class="ds-the">${xs.map(the).join("")}</div>`,
+  "danh-sach": (xs) => `<div class="ds-list">${xs.map(hang).join("")}</div>`,
+  gon: (xs) => `<div class="ds-gon">${xs.map(gon).join("")}</div>` }[dang];
+document.getElementById("menu").innerHTML =
+  `<section class="nhom"><h2>Combo <small>7 suất</small></h2>${ve(COMBO)}</section>
+   <section class="nhom"><h2>Món lẻ <small>gọi thêm từng cái</small></h2>${ve(LE)}${canh}</section>`;
+if (q.get("ngan") === "1") document.body.classList.add("mo-ngan");
+</script>
+</body>
+</html>
