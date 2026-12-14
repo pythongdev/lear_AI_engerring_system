@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**T-461 (2026-12-13, Claude Code, ADR-159):** tăng MINOR `0.101.0` → `0.102.0`; chỉ thêm 9 tên ràng buộc của lát DB *Cần gọi lại* (`sales_order_callback_*`) ở `x-constraint-errors` với giá trị `unreviewed`; không đổi đường gọi, mã hay thân. T-462 duyệt từng tên khi dựng cửa.
+
 **T-446 (2026-12-13, Claude Code, ADR-158):** tăng MINOR `0.100.0` → `0.101.0`; chỉ thêm 10 tên ràng buộc của lát DB dấu gấp (`sales_order_urgency_*`) ở `x-constraint-errors` với giá trị `unreviewed`; không đổi đường gọi, mã hay thân. T-447 duyệt từng tên khi dựng cửa.
 
 **VH-24 (2026-12-11, Claude):** tăng MINOR `0.99.0` → `0.100.0`; `ServiceBoardHistory` thêm `options` (tên lựa chọn đã chụp của mục lịch sử đem ra). Sinh lại type FE.

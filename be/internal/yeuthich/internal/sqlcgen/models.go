@@ -666,6 +666,17 @@ type SalesOrder struct {
 	CustomerAccountID       pgtype.Int8
 }
 
+type SalesOrderCallback struct {
+	ID               int64
+	SalesOrderID     int64
+	CancelKindCode   string
+	ListedAt         pgtype.Timestamptz
+	CalledAt         pgtype.Timestamptz
+	CalledByPersonID pgtype.Int8
+	CallOutcomeCode  pgtype.Text
+	CreatedAt        pgtype.Timestamptz
+}
+
 type SalesOrderUrgency struct {
 	ID                int64
 	SalesOrderID      int64

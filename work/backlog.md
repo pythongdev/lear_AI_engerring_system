@@ -140,7 +140,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
-- [ ] T-461 **Lược đồ chưa có danh sách *Cần gọi lại* cho đơn web quán bỏ** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-11 ở T-445 (ADR-159) · [chi tiết](#t-461)
+- [x] T-461 **Lược đồ chưa có danh sách *Cần gọi lại* cho đơn web quán bỏ** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-11 ở T-445 (ADR-159) · [chi tiết](#t-461); **xong 2026-12-13**: migration bước 61, bất biến I-049, test SQL xanh
 - [x] T-453 **Giới thiệu quán còn mã màu viết thẳng (~30 chỗ), chưa dùng token chung** — L1, lát 3 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459); **xong 2026-12-13**: token chung thay bảng nâu kem, chủ repo duyệt ảnh 390 px sáng/tối (*"đồng ý"*)
 - [x] T-470 **Khách gọi tại bàn bấm *Đơn đã đặt* thì ra `/khach/don`, không ra trang theo dõi của bàn `/ban/[ma]/theo-doi`** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-12; Claude làm · [chi tiết](#t-470)
 - [x] T-469 **Khách gửi lượt QR ở trình duyệt khác hoặc bị quán từ chối thì `/khach/don` không có khối *Gọi tại bàn*: máy chỉ nhớ bàn sau khi gửi thành công** — L1 (chỉ FE, tạm để chủ repo thử), chủ repo yêu cầu 2026-12-12; Claude làm (Codex hết hạn mức tới 13/12) · [chi tiết](#t-469)
@@ -1015,6 +1015,19 @@ sửa sau khi gọi, vai ghi đổi được loại bỏ, thiếu chỉ mục) �
 đọc `NEW.id`, nên bảng có `id` riêng — ghi ở *Sửa đổi 2026-12-12* của ADR-159. Phiếu cho Codex:
 `../lean_wt/_claude_logs/T-461/phieu.md` — giao khi Codex có lại hạn mức (2026-12-13). Khi tích hợp, Claude thêm file lát
 vào hàng *Schema* §2 của `CLAUDE.md`, viết bất biến mới ở `quality/invariants.md` và câu đối chiếu (Gate 1i).
+
+**Bàn giao (2026-12-13).** Thực hiện: Codex (`gpt-6-luna`), duyệt và tích hợp: Claude; nhánh `T-461` rebase lên `3e99d6c`
+(T-446). File: migration `20261213130000_goi_lai_don_web` (bước 61 — Claude đổi từ `…120000` vì trùng giờ với T-446),
+`db/tests/t461_order_callback_list.sql` (giữ nguyên bản viết trước), `docs/product/2-db/36-luoc-do-goi-lai-don-web.md`, dòng
+bước 61 ở `07-thu-tu-migration.md`, `models.go` sqlc sinh lại. Phần Claude: bất biến **I-049** ở `quality/invariants.md`; câu
+đối chiếu `I-049/1…2` (`db/reconcile/i049.sql`) với hai file lỗi và dòng ở `09-doi-chieu-bat-bien.md` (`I-049/1` đọc hẹp
+hơn tập: mốc *sau migration* là `listed_at` nhỏ nhất); dòng file lát ở hàng *Schema* của `CLAUDE.md`; 9 tên
+`sales_order_callback_*` ở `x-constraint-errors` giá trị `unreviewed`, hợp đồng `0.101.0` → `0.102.0` — T-462 duyệt từng tên.
+Gate của Claude bắt hai chỗ lệch quy ước ở tên Claude chốt trong test viết trước: bảng thiếu `created_at` (QD-34) và
+hai cột mã không mang hậu tố `_code` (QD-60 · QD-61) — đã sửa thành `cancel_kind_code` · `call_outcome_code`, thêm
+`created_at`; trường API của T-462 vẫn là `cancel_kind` · `call_outcome`. Kiểm: `db-check` ở worktree — test T-461 PASS,
+`kêu i049_1` · `kêu i049_2` PASS; be-check 35/35; Gate 1d–1i PASS; chỉ đỏ QC-13 của VH-24 và Gate 1b · 1c.
+Tiếp: T-462 giao Codex, phiếu `../lean_wt/_claude_logs/T-462/phieu.md`.
 
 <a id="t-462"></a>
 ### T-462 — Cửa đọc *Cần gọi lại* và cửa *Đã gọi*

@@ -1981,3 +1981,34 @@ bỏ một rồi thêm một; sửa tại chỗ để lại vết người sửa
 `db/tests/i048_delivery_address.sql` viết trước lược đồ.
 
 *Viết ở TKK-01, 2026-12-10, Claude Code — từ lời §8.8 lượt bảy và thiết kế **ADR-156** chủ repo duyệt.*
+
+### I-049 — Mọi đơn web (delivery · pickup) quán bỏ — vào `cancelled` — có ĐÚNG MỘT dòng gọi lại; dòng đã gọi mang đủ lúc gọi, người gọi, kết quả và không đổi
+
+**Invariant:**
+Lời `master_plan/shop-facts.md` §6.24 *lượt hai · lượt bốn* (2026-12-10 · 2026-12-11, chủ repo): đơn web bị từ chối hay
+huỷ vào danh sách *Cần gọi lại* kèm số điện thoại; mục chỉ rời khi có người bấm *Đã gọi*, kể cả khi khách không nghe máy.
+Thiết kế **ADR-159** điểm 1 · 2 và *Sửa đổi 2026-12-12*. Bốn vế:
+
+- Đơn `delivery` · `pickup` đi từ trạng thái khác **vào** `cancelled` sau migration `T-461` có **đúng một** dòng ở
+  `sales_order_callback`; loại bỏ là `rejected` khi đơn đi từ `pending_confirmation`, `cancelled` khi từ trạng thái khác.
+- Dòng gọi lại chỉ trỏ đơn `delivery` · `pickup` đang ở `cancelled`; không đơn tại bàn, QR hay hotline nào có dòng.
+- Lúc gọi, người gọi, kết quả (`reached` · `no_answer`) cùng rỗng hoặc cùng có; đã ghi thì không sửa, không bỏ. Lúc gọi
+  không trước lúc vào danh sách.
+- Không xoá dòng (`QD-50`): danh sách đã gọi đọc lại được; lần ghi *Đã gọi* để lại vết (`QD-52`).
+
+**Mệnh đề không nói** gì về đơn web bỏ **trước** migration (cố ý không có dòng — ADR-159 điểm 2), về đơn hotline đặt trước
+bị huỷ (*suy ra của Claude*, §6.24 lượt bốn: lời chỉ nói *đơn web*), hay về ai được bấm *Đã gọi* — đó là lớp quyền của cửa
+`T-462`, giữ ở tầng 3.
+
+**Why:**
+Khách đặt đơn web rồi bị quán bỏ mà không ai gọi lại là mất khách. Danh sách sinh ở một trigger nên không cửa nào quên được;
+nếu trigger bị tắt hay một đường huỷ mới vượt nó, đơn rơi khỏi danh sách mà không ai thấy.
+
+**Verification:**
+Kịch bản âm: đơn web vào `cancelled` không sinh dòng; đơn hotline hay tại bàn bị huỷ sinh dòng; cập nhật đơn đã `cancelled`
+lần nữa sinh dòng thứ hai; ghi lúc gọi thiếu người hay kết quả; kết quả lạ; sửa hay bỏ lần gọi đã ghi; vai ghi chèn hay xoá
+dòng ⇒ **bị từ chối hoặc không xảy ra**. Dương: từ chối đơn chờ duyệt ⇒ một dòng `rejected`; huỷ đơn đang làm ⇒ một dòng
+`cancelled`; ghi *Đã gọi* một lần để lại vết. Test hồi quy `db/tests/t461_order_callback_list.sql` viết trước lược đồ; câu
+đối chiếu `I-049/1…2` ở `db/reconcile/i049.sql`.
+
+*Viết ở T-461, 2026-12-13, Claude Code — từ lời §6.24 lượt hai · lượt bốn và thiết kế **ADR-159** chủ repo duyệt.*

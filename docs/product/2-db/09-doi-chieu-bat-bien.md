@@ -91,6 +91,7 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-040` | tổng tháng vượt trần → `I-040/1` · FK → `I-040/2` · quyền ghi/xoá vượt giới hạn → `I-040/3` · chốt trước giữ chỗ hoặc thiếu chi phí → `I-040/4`; sửa có vết dùng `I-018/1` |
 | `I-046` | cờ mục, cờ khoản con và nối → `I-046/1` · một thứ nối nhiều khoản con → `I-046/2` · lệch tên → `I-046/3` · lệch trạng thái ngừng → `I-046/4` · ghi mới hoặc sửa/dời con số sau ngừng → `I-046/5`; sửa có vết dùng `I-018/1` |
 | `I-048` | trần 5 chưa bỏ → `I-048/1` · nhiều nhất một mặc định → `I-048/2` · đã bỏ thì không mặc định → `I-048/3` · số người nhận đã chuẩn hoá → `I-048/4`; mốc bỏ ghi một lần, chữ không rỗng có trần, một chủ không đổi, tài khoản đã xoá không thêm → tầng 1 (`db/tests/i048_delivery_address.sql`); sửa có vết dùng `I-018/1` |
+| `I-049` | đơn web vào `cancelled` sau dòng gọi lại đầu tiên mà không có dòng → `I-049/1` · dòng trỏ đơn ngoài delivery · pickup hay chưa `cancelled` → `I-049/2`; một dòng mỗi đơn, bộ ba gọi cùng có hoặc cùng rỗng, đã gọi không đổi, vai ghi không chèn hay xoá → tầng 1 (`db/tests/t461_order_callback_list.sql`); sửa có vết dùng `I-018/1` |
 
 Vế mà pha 1 đã nói thẳng là **không có tập** (`I-022` vế ngược, `I-023` vế *không đoán được*, hai vế
 của `I-024`) không có dòng nào ở đây: chúng là kịch bản của `quality/invariants.md`, không phải phép
@@ -106,6 +107,9 @@ tài khoản khách. Mỗi câu có file lỗi cùng số ở `db/reconcile/proo
 TKK-01 (2026-12-11, Claude Code, ADR-156): `I-035/1` coi `deleted_phone` · `deleted_email` là dấu liên lạc của
 tài khoản đã xoá; `I-035/5` tìm tài khoản đã xoá còn số, Gmail, `sub` chưa nhả hay phiên mở, và tài khoản
 chưa xoá mang cột `deleted_*`. `I-048/1…4` ở `db/reconcile/i048.sql`; mỗi câu có file lỗi cùng số.
+T-461 (2026-12-13, Claude Code, ADR-159): `I-049/1…2` ở `db/reconcile/i049.sql`; mỗi câu có file lỗi cùng
+số. `I-049/1` đọc hẹp hơn tập: mốc *sau migration* lấy là `listed_at` nhỏ nhất của bảng (lược đồ không giữ giờ
+migration), nên khi bảng chưa có dòng nào thì một trigger hỏng từ đầu không bị câu này thấy — test tầng 1 giữ ca ấy.
 `I-033/7` chỉ xét username/email khi có giá trị theo ADR-131; thiếu cả hai liên hệ
 thuộc `I-035/1`.
 
