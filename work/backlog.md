@@ -101,7 +101,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TKK-03 **Trang tài khoản khách và form đặt món chưa dùng sổ địa chỉ, chưa đổi được số · Gmail, chưa xoá được tài khoản** — L2, Codex làm, Claude duyệt và đo, sau TKK-02, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-03)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 
-- [ ] T-449 **Vận hành và quầy chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 (ADR-158) · [chi tiết](#t-449)
+- [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
 - [ ] DKL-03 **Đặt đơn web xong vẫn ở `/dat-mon`, chưa chuyển sang trang theo dõi `/khach/don`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-03)
@@ -1322,9 +1322,11 @@ Claude sửa thêm: (1) đồng hồ giả trong test cũ chỉ đặt cho đún
 giữ nguyên từng chữ.
 
 <a id="t-449"></a>
-### T-449 — Nút Gấp, nhãn Gấp, Khách tới — làm gấp, đổi giờ hẹn
+### T-449 — Nút Gấp, nhãn Gấp, Khách tới — làm gấp, đổi giờ hẹn ở trang Vận hành
 
-ADR-158 điểm 2 · 4 · 5, trên trang Vận hành (`/chu-quan/van-hanh`) và màn quầy. Nút *Gấp* / *Bỏ gấp* trên thẻ đơn đã duyệt; nhãn
+ADR-158 điểm 2 · 4 · 5, **chỉ** trên trang Vận hành (`/chu-quan/van-hanh`) — chủ repo chọn 2026-12-14 *"Chờ T-468 xong"*:
+bỏ màn quầy `/quay`, làm sau `T-468` (ADR-158 *Sửa đổi 2026-12-14*). Cửa backend đã có: T-447 (`dc5e3c8`), T-448
+(`af073bf`), hợp đồng `0.105.0`. Phiếu cũ `../lean_wt/_claude_logs/T-449/phieu.md` còn nói màn quầy — viết lại khi giao. Nút *Gấp* / *Bỏ gấp* trên thẻ đơn đã duyệt; nhãn
 *Gấp* (chữ, không chỉ màu); thẻ đơn đặt trước quá giờ hẹn chưa trao có *Khách tới — làm gấp*; đơn tạm gác có ô đổi giờ hẹn.
 Nạp skill `fe-nhat-quan`; chạm 44 px (ADR-152); chỉ invalidate rồi đọc lại (ADR-102).
 Acceptance: test FE mỗi nút một lời gọi đúng thân, bấm lặp không gửi hai lần, lời từ chối hiện tiếng Việt; `check-fe-rules`,

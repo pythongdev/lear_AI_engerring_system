@@ -9897,6 +9897,11 @@ nó — đúng điểm 4; (3) **bỏ dấu gấp được**, máy ghi vết — 
 4. **Cửa đổi giờ hẹn** chỉ nhận đơn *Đã xác nhận* chưa có việc trạm, kênh `pickup` · `delivery` · `phone_preorder`; đổi giờ
    không tự nổ đơn — lần nhả kế tiếp lo.
 
+**Sửa đổi 2026-12-14** (chủ repo chọn *"Chờ T-468 xong"* trong câu hỏi có sẵn phương án, khi Claude Code chuẩn bị `T-449`):
+lát FE (`T-449`) **chỉ** làm ở trang Vận hành `/chu-quan/van-hanh`, bỏ màn hàng chờ quầy `/quay` — cùng lý do *Sửa đổi
+2026-12-13* của ADR-159: `T-468` cho người đứng quầy mở trang Vận hành để nhận và duyệt đơn. Hệ quả: `T-449` làm sau `T-468`.
+Ba cửa và lớp quyền của điểm 2 · 4 không đổi.
+
 ## ADR-159 — Đơn web bị quán bỏ vào danh sách *Cần gọi lại* bằng một trigger trên `sales_order`; *Đã gọi* ghi người, giờ và kết quả trên cùng dòng
 
 **Status:** **Đã chốt** 2026-12-11 (Claude Code viết ở `T-445`, mức **L2**; chủ repo duyệt cùng ngày). Lời quán:
