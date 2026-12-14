@@ -397,7 +397,8 @@ Bạn là người thi công. Người quyết định là Claude; bạn không 
 
 ## Bắt đầu
 1. Đọc AGENTS.md rồi CLAUDE.md. Chạy ./scripts/brief.sh.
-2. Chỉ đọc thêm: <owner/file cần đọc, có đường dẫn>.
+2. Phiếu chạm `fe/` hay `docs/product/4-fe/thiet_ke/` thì đọc `.claude/skills/fe-nhat-quan/SKILL.md` và theo checklist của nó; báo cáo nêu mục nào lệch.
+3. Chỉ đọc thêm: <owner/file cần đọc, có đường dẫn>.
 
 ## Việc cần làm
 <mục tiêu trong 2–4 câu; vì sao cần>

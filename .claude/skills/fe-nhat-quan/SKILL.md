@@ -71,3 +71,37 @@ Nhãn **máy chặn (test)** cần tên ca test của màn và output đã chạ
 3. Kiểm dòng §2 của màn trước khi kết luận khác khuôn. Khi code khác owner, dừng phần sửa và chuyển finding cho lead; tiếp tục phần rà độc lập. Chế độ rà chỉ đọc không sửa code, test, task hay owner nếu chưa được giao.
 4. Chuyển đúng nơi, qua lead và trong quyền/scope của phiếu (`CLAUDE.md` §4, §7.4): chữ hiện cho khách chưa rõ ⇒ câu hỏi `U-XXX` ở `docs/product/99-unknowns.md`, mục *Đang mở* (nguồn phân loại: `docs/decisions.md` ADR-102 điểm 8, hàng về chữ theo mã); chọn giữa hai thiết kế ⇒ ADR ở `docs/decisions.md`; màn cố ý khác khuôn ⇒ lý do ở dòng §2 của màn trong `docs/product/4-fe/01-khung-fe.md` theo §6; lỗi lặp ⇒ `F-XXX` ở `work/findings.md`. Phiếu chỉ cho báo cáo thì báo để lead ghi, không tự mở rộng scope.
 5. Chạy `./scripts/check-fe-rules.sh` cho kiểm tĩnh; chạy test liên quan khi cần bằng chứng hành vi theo `docs/product/4-fe/01-khung-fe.md` §6 hàng *Test viết trước*. Đọc diff theo `quality/review-gate.md` Gate 4; sau thay đổi chạy `./scripts/gate.sh` theo `CLAUDE.md` §5. Báo đúng phần đã chạy, phần chưa kiểm và giới hạn của máy; gate xanh không thay rà mắt người.
+
+## Cập nhật skill khi dự án đổi
+
+| Thay đổi ở đâu | Xem lại dòng nào của skill |
+|---|---|
+| Đổi số/tên mục §1–§6 hoặc tên hàng §6 của `docs/product/4-fe/01-khung-fe.md` | *Trước khi sửa* bước 1, 5–6; L1–L10, U1–U7; *Chế độ rà soát* bước 1, 3–5: đối chiếu lại số mục, tên hàng và đường trỏ. |
+| Thêm/đổi component dùng chung hoặc điều hướng ở `docs/product/4-fe/01-khung-fe.md` §4 | *Trước khi sửa* bước 5; L9, U1–U4, U6–U7: rà tên component, phạm vi dùng lại và câu hỏi kiểm liên quan. |
+| ADR mới hoặc phần *Sửa đổi* chạm FE trong `docs/decisions.md`, gồm ADR-100/ADR-101/ADR-102, ADR-152 và ADR FE sau này | *Trước khi sửa* bước 6; L5, L7, L10, U2, U4, U9; *Chế độ rà soát* bước 4; rà toàn checklist để tìm câu hỏi cần đổi/thêm theo ADR. |
+| Đổi heading của `docs/product/4-fe/thiet_ke/styke/style.md`, `docs/product/3-be/01-hop-dong-api.md` hoặc `docs/product/3-be/02-vai-va-quyen.md` | *Trước khi sửa* bước 2–4 và các dòng trỏ tới file ấy: L2–L4, L8–L9, U4–U5, U8. |
+| Thêm/bỏ luật ở header `scripts/check-fe-rules.sh` | Đoạn giải thích nhãn đầu *Checklist thống nhất* và cột *Cách kiểm*: sửa nhãn *máy chặn*/*mắt người* theo phạm vi máy thực sự bắt. |
+| File mẫu khuôn §6 của `docs/product/4-fe/01-khung-fe.md` đổi tên/chuyển chỗ | Danh sách *Khuôn để đối chiếu* và các dòng dựa vào mẫu/test mẫu; cập nhật đường dẫn, không chép nội dung mẫu. |
+| Lỗi FE lặp ở `work/findings.md` mà checklist chưa có mục bắt | Mục Logic hoặc UI/UX liên quan: tìm owner trước, rồi đề xuất câu hỏi kiểm để lead quyết. |
+
+Sửa skill **cùng lượt** với thay đổi owner, trong scope của chính task đổi owner, theo `CLAUDE.md` §7.2 *Follow the pointers*: tìm các chỗ trỏ bằng `grep -rn` và sửa đường trỏ bị lệch ngay trong lượt đó.
+Skill chỉ thêm **câu hỏi kiểm + owner**, không bao giờ chép giá trị hoặc thêm luật chưa owner nào có. Luật mới phải vào owner trước, skill trỏ sau; thiếu owner thì chuyển lead.
+Người lead (Claude, hay chủ repo khi giao Codex việc nhỏ) quyết nội dung skill; người thi công theo phạm vi được giao. Thay đổi chỉ ở skill là **L1**.
+
+Chạy từ gốc repo để liệt kê tham chiếu kèm dòng trong skill, các ADR được nhắc và heading của owner; khi thêm owner mới, bổ sung file ấy vào lệnh:
+
+```bash
+skill=.claude/skills/fe-nhat-quan/SKILL.md
+grep -noE '§[0-9]+([.][0-9]+)*(–§?[0-9]+([.][0-9]+)*)?|ADR-[0-9]{3,}' "$skill"
+grep -oE 'ADR-[0-9]{3,}' "$skill" | sort -u | while IFS= read -r adr; do
+  grep -n "^### ${adr}[^0-9]" docs/decisions.md
+done
+grep -n '^## \|^### ' \
+  CLAUDE.md \
+  docs/product/4-fe/01-khung-fe.md \
+  docs/product/4-fe/thiet_ke/styke/style.md \
+  docs/product/3-be/01-hop-dong-api.md \
+  docs/product/3-be/02-vai-va-quyen.md
+```
+
+Đối chiếu số/tên mục với output, rồi đọc đúng hàng hoặc điểm ADR khi cần; danh sách heading không chứng minh nội dung hàng/điểm còn đúng. Gate 1b chỉ bắt đường dẫn hỏng. Ghi tham chiếu lệch và phần chưa kiểm vào báo cáo; không tự sửa ngoài scope.

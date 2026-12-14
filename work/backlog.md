@@ -139,6 +139,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-392 **Skill `fe-nhat-quan` có rồi nhưng chưa luật nào bắt nạp nó khi sửa FE, và chưa có cách cập nhật skill khi owner FE đổi (số mục, ADR mới, component dùng chung mới) nên skill sẽ trỏ lệch dần** — L1 (luật làm việc và công cụ, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-02 (*"cần cập nhật đâu đó có hướng dẫn để khi chỉnh sửa fe thì skill trên cần được nạp và cách thức update skill khi tôi chỉnh sửa dự án"* · *"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-392`, Claude sửa `CLAUDE.md` và duyệt · [chi tiết](#t-392); **xong 2026-12-02**: luật nạp skill ở `CLAUDE.md` §3, mục *Cập nhật skill khi dự án đổi*, hai dòng nhắc
 - [x] T-451 **Khoản chi còn mã màu viết thẳng (~40 chỗ), chưa dùng token chung** — L1, lát 1 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459); **xong 2026-12-11**: `--kc-*` thành bí danh của token chung, trang theo nút sáng/tối; ảnh trước/sau ở `../lean_wt/_claude_logs/T-451/anh/`
 - [x] T-471 **Thẻ món dạng Thẻ ở `/ban/[ma]`: bấm + cũng mở ngăn chọn, khách không thêm nhanh số lượng được** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-12; Claude làm · [chi tiết](#t-471)
 - [x] T-461 **Lược đồ chưa có danh sách *Cần gọi lại* cho đơn web quán bỏ** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-11 ở T-445 (ADR-159) · [chi tiết](#t-461); **xong 2026-12-13**: migration bước 61, bất biến I-049, test SQL xanh
@@ -839,6 +840,20 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-392"></a>
+### T-392 — Luật nạp skill FE và cách cập nhật skill khi dự án đổi
+
+Chủ repo yêu cầu 2026-12-02, nối T-391. Claude quyết 2026-12-02: luật *nạp* ở `CLAUDE.md` (§2 một hàng owner quy trình FE, §3 bước Context một câu) vì đó là luật chung cho cả hai công cụ — Claude sửa, Codex không được sửa file này; *cách cập nhật* nằm ngay trong skill (skill tự giữ luật bảo trì của mình), có dòng nhắc ở nơi thay đổi xảy ra (`docs/product/4-fe/01-khung-fe.md` đầu file) và ở mẫu phiếu (`docs/prompt-guideline.md` §6.1). Không thêm gate mới — skill chưa trỏ lệch lần nào (`CLAUDE.md` §3.8).
+
+Acceptance:
+- A1 — `CLAUDE.md` §2 có hàng owner *quy trình và checklist làm/rà một trang FE* → `.claude/skills/fe-nhat-quan/SKILL.md`; §3 bước 1 nói chạm `fe/` hay `docs/product/4-fe/thiet_ke/` ⇒ nạp skill trước lần sửa đầu (Claude: Skill tool; Codex: đọc file).
+- A2 — `SKILL.md` có mục *Cập nhật skill khi dự án đổi*: bảng thay đổi nào ở owner ⇒ dòng nào của skill phải xem lại; thủ tục (cùng lượt với thay đổi owner, ai làm, mức); lệnh kiểm tay các tham chiếu mục còn đúng; skill vẫn không chép fact.
+- A3 — Mẫu phiếu ở `docs/prompt-guideline.md` §6.1, bước *Bắt đầu*, có dòng: phiếu chạm FE thì Codex đọc skill.
+- A4 — `docs/product/4-fe/01-khung-fe.md` đầu file có một dòng: đổi số hay tên mục §1–§6, hàng §6, hay thêm component điều hướng ⇒ xem lại skill cùng lượt.
+- A5 — `SKILL.md` vẫn ≤ 160 dòng, grep A2 của T-391 vẫn rỗng; `./scripts/gate.sh` xanh.
+
+Bàn giao 2026-12-02 — thực hiện: Codex (worktree `../lean_wt/T-392`, nhánh `codex/T-392` từ `11a842f`) cho `SKILL.md`, `docs/prompt-guideline.md`, `docs/product/4-fe/01-khung-fe.md`; Claude sửa `CLAUDE.md` (A1) và thêm dòng trống trước `---` ở `01-khung-fe.md`; duyệt: Claude. Claude kiểm: `SKILL.md` 106 dòng, grep A2 rỗng, tự chạy lệnh kiểm tay của skill (77 tham chiếu, ba ADR khớp heading); gate worktree xanh.
 
 <a id="t-471"></a>
 ### T-471 — Chia thanh *Thêm vào giỏ − 0 +* của thẻ QR làm hai phần

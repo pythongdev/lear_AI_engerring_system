@@ -88,6 +88,7 @@ is a bug to fix now.
 | Scope of each task in flight | `work/scope/<ID>.txt` — one file per task, ignored by git (ADR-063) |
 | Recurring problems, lessons | `work/findings.md` |
 | How to write a prompt/task | `docs/prompt-guideline.md` |
+| How to change or review an FE page: what to read first, consistency checklist, how the skill is kept current — points to owners, owns no fact | `.claude/skills/fe-nhat-quan/SKILL.md` (T-391, T-392) |
 | How to check LLM output | `quality/review-gate.md` |
 | Risk levels, repo philosophy | `README.md` |
 | Shop facts: scope, channels, prices, flows, business rules | `master_plan/shop-facts.md` |
@@ -140,7 +141,9 @@ Then, at every level:
 1. **Context** — start from the session brief (§7.1), then load only what the
    task needs: its entry in `work/backlog.md`, the patterns in its scope file,
    the §2 owners it touches, and the code and tests under those patterns. Do not
-   read the repository by default.
+   read the repository by default. Touching `fe/` or `docs/product/4-fe/thiet_ke/`
+   ⇒ load skill `fe-nhat-quan` before the first edit (Claude: Skill tool; Codex:
+   read its `SKILL.md`) — 2026-12-02, repo owner, T-392.
 2. **Focus** — one task at a time, finished before the next is started.
 3. **Priority** (L1+) — take the top unchecked item in `work/backlog.md` →
    *Ready* unless the user names another. An Open finding in `work/findings.md`
