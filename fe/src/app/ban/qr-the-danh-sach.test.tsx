@@ -116,3 +116,27 @@ it("T-471: dạng Thẻ — + thêm thẳng với lựa chọn mặc định, ch
   fireEvent.click(within(the("Bánh cuốn")).getByRole("button", { name: "Chọn lựa chọn Bánh cuốn" }));
   expect(screen.getByRole("dialog")).toBeTruthy();
 });
+
+// T-477 (mục T-473): dạng Gọn — hàng chữ không ảnh; tên món là nút "Chi tiết …" mở ngăn chọn; dòng hai giá · lựa chọn mặc
+// định (combo: thành phần); bên phải + tròn thêm thẳng / − số + như T-476; không huy hiệu (số đã ở − số +).
+it("T-477: dạng Gọn không ảnh, tên là nút Chi tiết mở ngăn, + tròn thêm thẳng rồi nở − số +", async () => {
+  await mo();
+  fireEvent.click(within(screen.getByRole("group", { name: "Dạng xem menu" })).getByRole("button", { name: "Gọn" }));
+  const banh = () => the("Bánh cuốn");
+  expect(banh().querySelector(".menu-photo, img")).toBeNull();
+  expect(banh().querySelector(".menu-gon-phu")?.textContent).toMatch(/^(từ )?[\d.]+\s?đ · Thịt · Vừa$/);
+  expect(banh().querySelector(".menu-gon-phu .menu-mac-dinh")?.textContent).toBe("Thịt · Vừa");
+  expect(the("Đầy đặn").querySelector(".menu-gon-phu .menu-thanh-phan")?.textContent).toBe("2 bánh cuốn · 1 canh");
+  const ten = within(banh()).getByRole("button", { name: "Chi tiết Bánh cuốn" });
+  expect(ten.closest("h3")).toBeTruthy();
+  expect(within(banh()).queryByRole("button", { name: "Chọn lựa chọn Bánh cuốn" })).toBeNull();
+  expect(within(banh()).getByRole("button", { name: "Thêm Bánh cuốn" }).className).toContain("menu-them-tron");
+  fireEvent.click(within(banh()).getByRole("button", { name: "Thêm Bánh cuốn" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(banh().querySelector(".menu-so output")?.textContent).toBe("1");
+  expect(banh().querySelector(".menu-so-trong-gio")).toBeNull();
+  fireEvent.click(within(the("Đầy đặn")).getByRole("button", { name: "Thêm combo Đầy đặn" }));
+  expect(the("Đầy đặn").querySelector(".menu-so output")?.textContent).toBe("1");
+  fireEvent.click(within(the("Đầy đặn")).getByRole("button", { name: "Chi tiết combo Đầy đặn" }));
+  expect(screen.getByRole("dialog").getAttribute("data-component")).toBe("NganChonMon");
+});
