@@ -74,3 +74,20 @@ it("QR-17: dạng Thẻ giữ thanh Thêm vào giỏ − / + và nút gập Thà
   expect(banh.querySelector(".menu-mac-dinh")).toBeNull();
   expect(within(the("Đầy đặn")).getByRole("button", { name: /Thành phần/ })).toBeTruthy();
 });
+
+// T-471: dạng Thẻ của màn QR chia thanh làm hai — + thêm thẳng không mở ngăn, chữ bên trái mở ngăn chọn.
+it("T-471: dạng Thẻ — + thêm thẳng với lựa chọn mặc định, chữ Thêm vào giỏ mở ngăn chọn", async () => {
+  await mo();
+  fireEvent.click(within(screen.getByRole("group", { name: "Dạng xem menu" })).getByRole("button", { name: "Thẻ" }));
+  fireEvent.click(within(the("Bánh cuốn")).getByRole("button", { name: "Thêm Bánh cuốn" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByLabelText("Bánh cuốn: 1 trong giỏ").textContent).toBe("1");
+  fireEvent.click(within(the("Bánh cuốn")).getByRole("button", { name: "Thêm Bánh cuốn" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByLabelText("Bánh cuốn: 2 trong giỏ").textContent).toBe("2");
+  fireEvent.click(within(the("Đầy đặn")).getByRole("button", { name: "Thêm combo Đầy đặn" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByLabelText("Đầy đặn: 1 trong giỏ").textContent).toBe("1");
+  fireEvent.click(within(the("Bánh cuốn")).getByRole("button", { name: "Chọn lựa chọn Bánh cuốn" }));
+  expect(screen.getByRole("dialog")).toBeTruthy();
+});
