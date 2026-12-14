@@ -138,6 +138,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-483 **Gửi lượt QR bị từ chối thì câu báo nằm cuối menu, sau thanh giỏ — khách tưởng đã gửi** — L1 (chỉ FE, không đổi chữ), chủ repo đồng ý 2026-12-14 sau khi thử T-482 (lượt bị `shop_not_seeing_orders` mà không thấy câu báo); Claude làm trong `../lean_wt/T-483` · [chi tiết](#t-483); **xong 2026-12-15**: câu báo lỗi gửi dính ngay trên `ThanhGio`, test `qr-loi-gui-dinh.test.tsx`
 - [x] T-482 **Gửi bếp xong ở `/ban/[ma]`, màn gọi món vẫn giữ lựa chọn, ô tìm, danh mục đang chọn — chưa về trạng thái ban đầu** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-14 (*"khi tôi ấn gửi bếp thì thông tin mua hàng cần dc reset để về trạng thái ban đầu"*); Claude làm trong `../lean_wt/T-482` · [chi tiết](#t-482); **xong 2026-12-14**: 115 test `fe/src/app/ban` xanh (2 ca mới ở `qr-gui-xong-dat-lai.test.tsx`, ca thành công đỏ khi bỏ bản sửa)
 - [x] T-481 **Ngăn *Xem lại* ở `/ban/[ma]` chưa theo bản thiết kế `xem-lai-ui-ux-pro-max.html`** — L1 (chỉ FE, chữ mới cho khách chủ repo duyệt 2026-12-14), sau T-479; Claude làm · [chi tiết](#t-481); **xong 2026-12-14**: 113 test `fe/src/app/ban` xanh (3 ca mới ở `qr-xem-lai-gon.test.tsx`), ảnh 390 px sáng/tối/lỗi ở `../lean_wt/_claude_logs/T-481/`
 - [x] T-479 **Ngăn *Xem lại* ở `/ban/[ma]` khó đọc: giá lỗi to màu cam, nút xoá chiếm một hàng riêng, *Gửi bếp* tắt mà không nói vì sao** — L1 (bản HTML tĩnh, không đổi `fe/`), chủ repo yêu cầu 2026-12-14; Claude làm · [chi tiết](#t-479); **xong 2026-12-14**: `docs/product/4-fe/thiet_ke/styke/xem-lai-ui-ux-pro-max.html`, dòng giỏ cao 117 → 89 px, ảnh ở `../lean_wt/_claude_logs/T-479/`; gate xanh trừ 1b (HOCDB-01 có sẵn)
@@ -852,6 +853,20 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 ## Chi tiết — việc cần làm
 
 <a id="t-481"></a>
+### T-483 — Câu báo gửi lượt QR thất bại dính ngay trên thanh giỏ
+
+Chủ repo thử T-482 ở `/ban/3`: bấm *Gửi bếp*, giỏ không về ban đầu. Claude tìm ra lượt bị từ chối `409 shop_not_seeing_orders`
+(bản ghi `shop_blind_spell` tự mở lúc không màn quán nào kết nối, ADR-061 điểm 3) — câu báo có, nhưng nằm cuối form, khuất sau
+`ThanhGio` dính đáy. Chủ repo đồng ý 2026-12-14 (*"có"*) đưa câu báo lên chỗ dễ thấy. Claude quyết: ở màn QR, câu báo lỗi gửi
+(`role="alert"`, chữ giữ nguyên của `loiKhach`) là khối dính ngay trên `ThanhGio`, nền đặc theo token `--destructive`; trang web
+`/dat-mon` không đổi. Scope: `phieu-khach.tsx`, `thuc-don-khach.css`, test mới `qr-loi-gui-dinh.test.tsx`, dòng `/ban/[ma]` ở
+`docs/product/4-fe/01-khung-fe.md` §1.
+
+Acceptance:
+1. Gửi bị từ chối ⇒ câu báo `role="alert"` mang lớp `qr-loi-gui`, đứng ngay trước `ThanhGio` — test `qr-loi-gui-dinh.test.tsx`.
+2. Gửi lại thành công ⇒ câu báo biến mất — cùng test.
+3. Test `fe/src/app/ban` cũ xanh; `./scripts/gate.sh` xanh.
+
 ### T-482 — Gửi bếp xong thì màn gọi món về trạng thái ban đầu
 
 Chủ repo yêu cầu 2026-12-14 ở `http://localhost:3000/ban/3`: *"khi tôi ấn gửi bếp thì thông tin mua hàng cần dc reset để về

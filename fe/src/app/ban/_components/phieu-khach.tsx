@@ -204,7 +204,8 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
         : tong.isSuccess && <p className="text-[var(--accent)]">Tổng tạm tính {tien(tong.data.total_vnd)}</p>)} />
       </fieldset>
       {bao && <p role="status">{bao}{!web && <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} className="mt-2 flex min-h-11 items-center justify-center rounded-xl border border-[var(--accent)] px-3 text-[var(--accent)]">Theo dõi món</Link>}</p>}
-      {loi && <p role="alert">{loi}</p>}
+      {/* T-483: ở màn QR, lỗi gửi dính ngay trên ThanhGio — để cuối form thì khuất sau thanh giỏ, khách tưởng đã gửi. */}
+      {loi && (web ? <p role="alert">{loi}</p> : <p role="alert" className="qr-loi-gui"><CircleAlert aria-hidden="true" size={18} />{loi}</p>)}
       {web ? <button data-component="CartBottomBar" className="mt-3 flex h-[52px] w-full items-center justify-between gap-2 rounded-xl border-0 bg-[var(--accent)] px-3 text-[15px] text-brand-foreground" type="submit" disabled={dangGui || (!choGuiLai && !hopLe)}>
         <span aria-hidden="true" className="rounded-md bg-brand-foreground/20 px-[9px] py-[3px] text-[12px]">{lines.reduce((n, d) => n + (Number.isFinite(d.quantity) ? d.quantity : 0), 0)}</span>
         <span>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : web ? "Đặt đơn" : "Đặt món"}</span>
