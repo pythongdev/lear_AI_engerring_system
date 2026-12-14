@@ -32,7 +32,8 @@ function moMenu(qr = true) {
 }
 const ngan = () => within(screen.getByRole("dialog", { name: "Bánh cuốn" }));
 const gio = () => useNhapKhach.getState().gio["qr:ma-ngan"] ?? [];
-const moNgan = (ten: string) => { const nut = screen.getByRole("button", { name: `Thêm ${ten}` }); nut.focus(); fireEvent.click(nut); return nut; };
+// T-476: dạng Danh sách mở ngăn bằng "Chi tiết ›" (tên "Chọn lựa chọn …"); + thêm thẳng.
+const moNgan = (ten: string) => { const nut = screen.getByRole("button", { name: `Chọn lựa chọn ${ten}` }); nut.focus(); fireEvent.click(nut); return nut; };
 
 it("QR-06: thẻ không còn nhóm lựa chọn; ngăn mặc định theo is_default, chọn Chay thì ẩn Lượng nhân", () => {
   moMenu();
@@ -45,7 +46,7 @@ it("QR-06: thẻ không còn nhóm lựa chọn; ngăn mặc định theo is_def
   expect(ngan().queryByRole("group", { name: /Lượng nhân/ })).toBeNull();
 });
 
-it("QR-06: thêm món kèm 2 bát Ít rau ra hai dòng giỏ đúng option_ids; nút đổi chữ; focus trả về nút Thêm", async () => {
+it("QR-06: thêm món kèm 2 bát Ít rau ra hai dòng giỏ đúng option_ids; nút đổi chữ; focus trả về nút mở ngăn", async () => {
   moMenu();
   const nut = moNgan("Bánh cuốn");
   expect(ngan().getByText("Giỏ chưa có canh. Chọn luôn ở đây cho tiện.")).toBeTruthy();
@@ -89,4 +90,31 @@ it("QR-06: trang web vẫn chọn trên thẻ và thêm thẳng, không mở ng�
   fireEvent.click(screen.getByRole("button", { name: "Thêm Bánh cuốn" }));
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(screen.getByRole("region", { name: "Dòng 1" })).toBeTruthy();
+});
+
+// T-478 (mục T-473): ngăn Chi tiết theo bản thiết kế ba dạng — ô lựa chọn hai cột, khối canh kèm, chân ngăn dính chứa
+// − số + (nhóm "Số lượng") và một nút Thêm vào giỏ; nút sáng/tối lên đầu màn QR bằng bản `dau` có sẵn của ChuyenGiaoDien.
+it("T-478: chân ngăn dính có − số + và nút Thêm vào giỏ; ô lựa chọn hai cột", () => {
+  moMenu();
+  moNgan("Bánh cuốn");
+  const d = screen.getByRole("dialog", { name: "Bánh cuốn" });
+  const chan = d.querySelector<HTMLElement>(".ngan-chon__chan")!;
+  expect(chan).toBeTruthy();
+  expect(within(chan).getByRole("group", { name: "Số lượng" })).toBeTruthy();
+  expect(within(chan).getByRole("button", { name: "Bớt một" })).toBeTruthy();
+  expect(within(chan).getByRole("button", { name: "Thêm một" })).toBeTruthy();
+  expect(within(chan).getByRole("button", { name: "Thêm vào giỏ" })).toBeTruthy();
+  expect(d.querySelector(".ngan-chon__than .ngan-chon__them")).toBeNull();
+  expect(d.querySelectorAll(".ngan-chon__than .menu-option-grid").length).toBeGreaterThan(0);
+  fireEvent.click(within(chan).getByRole("button", { name: "Thêm một" }));
+  expect(within(chan).getByLabelText("Số lượng trong ngăn").textContent).toBe("2");
+});
+
+it("T-478: nút sáng/tối nằm ở hàng đầu màn QR, trước Theo dõi món", () => {
+  moMenu();
+  const hang = document.querySelector<HTMLElement>(".qr-dau__hang")!;
+  const nut = within(hang).getByRole("button", { name: /^Chuyển sang giao diện (tối|sáng)$/ });
+  expect(nut.getAttribute("data-giao-dien")).toBe("dau");
+  const theoDoi = within(hang).getByRole("link", { name: "Theo dõi món" });
+  expect(nut.compareDocumentPosition(theoDoi) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });

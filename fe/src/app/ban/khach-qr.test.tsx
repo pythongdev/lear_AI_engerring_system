@@ -45,7 +45,7 @@ const thanhGio = () => document.querySelector('[data-component="ThanhGio"]');
 const luotXong = { status: 201, body: { sales_order_id: 70, table_session_id: 9, dining_table_id: 3, channel_code: "qr_table", status: "in_progress",
   total_vnd: 71000, lines: [] } };
 
-// QR-06: ở màn QR, Thêm mở ngăn đáy; xác nhận bằng Thêm vào giỏ với lựa chọn mặc định. Trang web thêm thẳng.
+// QR-06, đổi ở T-476: màn QR + thêm thẳng với lựa chọn mặc định (nếu có ngăn mở thì xác nhận Thêm vào giỏ). Trang web thêm thẳng.
 const them = (name: string) => {
   fireEvent.click(screen.getByRole("button", { name }));
   const ngan = screen.queryByRole("dialog");
@@ -214,8 +214,8 @@ describe("khách QR tại bàn — giỏ, tổng tính thử, gửi", () => {
 describe("khách QR tại bàn — giỏ nháp", () => {
   it("giỏ giữ khi rời trang rồi quay lại cùng mã; mã khác thì giỏ trống; nháp không một số tiền nào", async () => {
     await mo("ma-f1");
-    // QR-06: lựa chọn nằm trong ngăn đáy mở từ nút Thêm.
-    fireEvent.click(screen.getByRole("button", { name: "Thêm Bánh cuốn" }));
+    // QR-06: lựa chọn nằm trong ngăn đáy, mở từ "Chi tiết ›" (T-476).
+    fireEvent.click(screen.getByRole("button", { name: "Chọn lựa chọn Bánh cuốn" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("radio", { name: "Chay" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Thêm vào giỏ" }));
     cleanup();

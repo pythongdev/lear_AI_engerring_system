@@ -139,10 +139,16 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] T-462 **Chưa có cửa đọc danh sách *Cần gọi lại* và cửa *Đã gọi*** — L2, Claude viết test trước, Codex làm, Claude duyệt, sau T-461 (ADR-159) · [chi tiết](#t-462); **xong 2026-12-14**: `GET /order-callbacks`, `POST /orders/{id}/callback`, hợp đồng 0.104.0; gate xanh trừ 1b · 1c đỏ sẵn ở worktree
+- [x] T-478 **`/ban/[ma]` ngăn Chi tiết và cụm đáy (giỏ, chat, tab) chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 5/5 của T-473, sau T-475…T-477 · [chi tiết](#t-473)
+- [x] T-477 **`/ban/[ma]` dạng Gọn cao hơn cả Danh sách, chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 4/5 của T-473, sau T-474 · [chi tiết](#t-473)
+- [x] T-476 **`/ban/[ma]` dạng Danh sách: + vẫn mở ngăn chọn, chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 3/5 của T-473, sau T-474 · [chi tiết](#t-473)
+- [x] T-475 **`/ban/[ma]` dạng Thẻ chưa theo bản thiết kế ba dạng** — L1 (chỉ FE), lát 2/5 của T-473, sau T-474 · [chi tiết](#t-473)
+- [x] T-474 **`/ban/[ma]` chưa theo bản thiết kế ba dạng: đầu màn, dải bước, hàng lọc và chỗ nút đổi dạng** — L1 (chỉ FE), lát 1/5 của T-473, chủ repo yêu cầu 2026-12-14 · [chi tiết](#t-473)
 - [x] T-372 **Khách đặt món ở `/ban/[ma]` xong không có nút theo dõi, và app chưa có trang Theo dõi món** — L2 (đường đọc công khai mới có tiền, ADR-148), chủ repo yêu cầu 2026-11-23; Claude viết ADR và test trước, Codex làm trong `../lean_wt/T-372`, Claude duyệt · [chi tiết](#t-372); **xong 2026-11-23**: `GET /qr-codes/{code}/progress`, `/ban/[ma]/theo-doi`, nút sau gửi và link đầu trang; gate xanh, be-check 33/33
 - [x] T-392 **Skill `fe-nhat-quan` có rồi nhưng chưa luật nào bắt nạp nó khi sửa FE, và chưa có cách cập nhật skill khi owner FE đổi (số mục, ADR mới, component dùng chung mới) nên skill sẽ trỏ lệch dần** — L1 (luật làm việc và công cụ, không đổi hành vi sản phẩm), chủ repo yêu cầu 2026-12-02 (*"cần cập nhật đâu đó có hướng dẫn để khi chỉnh sửa fe thì skill trên cần được nạp và cách thức update skill khi tôi chỉnh sửa dự án"* · *"tiếp tục yêu cầu codex làm bạn kiểm tra"*); Codex làm trong `../lean_wt/T-392`, Claude sửa `CLAUDE.md` và duyệt · [chi tiết](#t-392); **xong 2026-12-02**: luật nạp skill ở `CLAUDE.md` §3, mục *Cập nhật skill khi dự án đổi*, hai dòng nhắc
 - [x] T-451 **Khoản chi còn mã màu viết thẳng (~40 chỗ), chưa dùng token chung** — L1, lát 1 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459); **xong 2026-12-11**: `--kc-*` thành bí danh của token chung, trang theo nút sáng/tối; ảnh trước/sau ở `../lean_wt/_claude_logs/T-451/anh/`
 - [x] T-471 **Thẻ món dạng Thẻ ở `/ban/[ma]`: bấm + cũng mở ngăn chọn, khách không thêm nhanh số lượng được** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-12; Claude làm · [chi tiết](#t-471)
+- [x] T-473 **Chưa có bản thiết kế ba dạng Thẻ · Danh sách · Gọn cho `/ban/[ma]` và lộ trình code** — L1 (tài liệu), chủ repo yêu cầu 2026-12-14; Claude làm · [chi tiết](#t-473)
 - [x] T-461 **Lược đồ chưa có danh sách *Cần gọi lại* cho đơn web quán bỏ** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-11 ở T-445 (ADR-159) · [chi tiết](#t-461); **xong 2026-12-13**: migration bước 61, bất biến I-049, test SQL xanh
 - [x] T-453 **Giới thiệu quán còn mã màu viết thẳng (~30 chỗ), chưa dùng token chung** — L1, lát 3 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459); **xong 2026-12-13**: token chung thay bảng nâu kem, chủ repo duyệt ảnh 390 px sáng/tối (*"đồng ý"*)
 - [x] T-470 **Khách gọi tại bàn bấm *Đơn đã đặt* thì ra `/khach/don`, không ra trang theo dõi của bàn `/ban/[ma]/theo-doi`** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-12; Claude làm · [chi tiết](#t-470)
@@ -902,6 +908,53 @@ Acceptance:
 - A5 — `SKILL.md` vẫn ≤ 160 dòng, grep A2 của T-391 vẫn rỗng; `./scripts/gate.sh` xanh.
 
 Bàn giao 2026-12-02 — thực hiện: Codex (worktree `../lean_wt/T-392`, nhánh `codex/T-392` từ `11a842f`) cho `SKILL.md`, `docs/prompt-guideline.md`, `docs/product/4-fe/01-khung-fe.md`; Claude sửa `CLAUDE.md` (A1) và thêm dòng trống trước `---` ở `01-khung-fe.md`; duyệt: Claude. Claude kiểm: `SKILL.md` 106 dòng, grep A2 rỗng, tự chạy lệnh kiểm tay của skill (77 tham chiếu, ba ADR khớp heading); gate worktree xanh.
+
+<a id="t-473"></a>
+### T-473 — Bản thiết kế ba dạng của `/ban/[ma]` (ui-ux-pro-max) và lộ trình code T-474…T-478
+
+Lời chủ repo 2026-12-14: *"sử dụng ui-ux-pro-max-skill để tạo ảnh redesign http://localhost:3000/ban/3, với cả 3 cách xem
+thẻ, danh sách và list … không được chỉnh code"*, rồi *"hãy thay đổi code để giống với file thiết kế html; có cần chuyển sang
+session khác thì viết prompt"*. Codex không chạy được (model `gpt-6-sol`, `gpt-6-astra` bị tài khoản từ chối), chủ repo:
+*"claude tự làm"*.
+
+Bản thiết kế (đề xuất, số minh hoạ): `docs/product/4-fe/thiet_ke/styke/ban-qr-3-dang-ui-ux-pro-max.html`
+(`?dang=the|danh-sach|gon`, `&ngan=1` mở ngăn Chi tiết). Ảnh, kết quả skill nguyên văn và ghi chú góc nhìn nằm ngoài repo:
+`/Users/monghoaivu/Desktop/code/lean_wt/_claude_logs/L0-ban3-uupm-anh/` (`goc-nhin.md`, `skill-output.md`, `hien-tai-*.png`, `redesign-*.png`).
+
+Skill thấy (Claude tóm, 2026-12-14): quá nhiều nút chính cùng cỡ (luật `primary-action`); dạng Gọn cao ≈ 2.770 px, hơn cả
+Danh sách ≈ 2.570 px; bốn lớp nổi ở đáy che vùng món (`Sticky Navigation`, `Focus Not Obscured`); chip *Combo* bị cắt vì
+chung hàng với nút đổi dạng; mọi món chung một ảnh (*Low-quality imagery* — việc nội dung, không thuộc lộ trình này).
+Không áp: màu đỏ `#DC2626` + vàng, font Playfair Display SC / Karla, khối lớn 48 px+ — giữ cam của quán (ADR-152), font hệ thống.
+
+Luật chung cho cả năm lát (Claude quyết 2026-12-14): chỉ đổi trình bày và luồng bấm trên màn QR; `/dat-mon` không đổi;
+đường gọi API, khoá Query, báo giá, gửi lượt giữ nguyên (dòng §2 thứ hai của `/ban/[ma]` trong
+`docs/product/4-fe/01-khung-fe.md`). Chữ hiện cho khách giữ chữ đang có, trừ chỗ lát ghi rõ; thiết kế có câu khác
+(*"gọi thêm từng cái"*, *"Đăng nhập để gọi lại món hay dùng"*) thì giữ câu cũ. Chip danh mục, số món, tên nhóm đọc từ
+`GET /menu`; bản thiết kế chỉ chép minh hoạ. Mỗi lát sửa dòng `/ban/[ma]` (và hàng §4 nếu đổi component dùng chung)
+trong `docs/product/4-fe/01-khung-fe.md` cùng commit, chụp 390 px sáng + tối đối chiếu bản thiết kế, gate xanh.
+Trước T-474: T-471 (thanh giỏ thẻ QR tách *Chi tiết* · − số +) phải đã commit — các lát xây trên nó.
+
+- **T-474 — đầu màn, bước, lọc.** Đầu màn một hàng: ảnh quán, tên quán, nhãn *Bàn N* dạng viên; *Theo dõi món* thành nút
+  biểu tượng 44 px có `aria-label`. Hàng nút thông tin quán giữ đủ bốn nút hiện có (QR-10). Dải ba bước thành thanh tiến độ
+  mảnh, giữ `aria-current="step"`. Hàng lọc dính: ô tìm 48 px, chip danh mục một hàng riêng (không bị cắt chữ);
+  `ChuyenDangXem` chuyển xuống dòng tiêu đề *Thực đơn · N món* (N đếm món + combo đang bày). Dải Yêu thích khi chưa đăng nhập
+  còn một dòng. Acceptance: test vai/nhãn của đầu màn, chip không bị cắt (đo `scrollWidth ≤ clientWidth`), đổi dạng vẫn chạy.
+- **T-475 — dạng Thẻ.** Ảnh 2:1, tên + giá một hàng, dòng thành phần, chip lựa chọn mặc định, hàng dưới *Chi tiết ›*
+  (nút viền) trái và − số + phải (T-471). Acceptance: test T-471 vẫn xanh; ảnh 390 px.
+- **T-476 — dạng Danh sách.** Ảnh 76 px; tên + giá hàng đầu; dòng hai thành phần · lựa chọn mặc định; liên kết *Chi tiết ›*
+  mở `NganChonMon`; chưa có trong giỏ chỉ nút + tròn 44 px, có rồi nở thành − số +. **Đổi QR-17**: + thêm thẳng như T-471
+  (cộng dòng cuối, chưa có thì lựa chọn mặc định của menu), không mở ngăn; sửa test QR-17 theo hành vi mới.
+- **T-477 — dạng Gọn.** Danh sách chữ trong một khối, hàng ≥ 60 px chia vạch, không ảnh; bấm tên món mở `NganChonMon`
+  (nút có `aria-label` *Chi tiết …*); bên phải + tròn / − số + như T-476. Acceptance: trang Gọn thấp hơn Danh sách cùng dữ liệu.
+- **T-478 — ngăn Chi tiết và đáy.** `NganChonMon`: ô lựa chọn 48 px hai cột, khối canh kèm, chân ngăn dính − số + và một
+  nút *Thêm vào giỏ · giá* (giá từ báo giá backend như hiện nay, không tự nhân). Đáy: một khối `ThanhGio` + `ThanhTabKhach`;
+  nút chat nổi trên thanh giỏ không che món. Nút sáng/tối lên đầu màn **chỉ** khi làm được bằng prop riêng của màn QR mà không
+  đổi `ChuyenGiaoDien` ở trang khác; không được thì giữ nút nổi và ghi lý do vào dòng §2.
+  *Sửa 2026-12-14, chủ repo:* nút chân ngăn **giữ không giá** (*"Giữ nút không giá"*) — có giá thì phải gọi thêm
+  `POST /price-quotes` cho lựa chọn đang soạn, trái luật chung không đổi đường gọi API.
+
+Phạm vi T-473 (`work/scope/T-473.txt`): `work/backlog.md`, `docs/product/4-fe/thiet_ke/styke/ban-qr-3-dang-ui-ux-pro-max.html`.
+Prompt cho phiên làm T-474…T-478: `/Users/monghoaivu/Desktop/code/lean_wt/_claude_logs/T-473/prompt.md`.
 
 <a id="t-471"></a>
 ### T-471 — Chia thanh *Thêm vào giỏ − 0 +* của thẻ QR làm hai phần

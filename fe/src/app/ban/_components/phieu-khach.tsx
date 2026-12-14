@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Calculator, ChevronDown, ChevronRight, QrCode, ShoppingCart, Trash2 } from "lucide-react";
+import { Calculator, ChevronDown, ChevronRight, Clock, QrCode, ShoppingCart, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { dongGui, giaDong, useGiaCombo } from "@/components/shared/bo-soan-mon";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
@@ -17,6 +17,7 @@ import { dungLai, useNhapKhach } from "@/lib/nhap-khach";
 import { ghiBanTrenMay, ghiMaTrenMay } from "@/lib/khach/don-tren-may";
 import { SITE_NAME } from "@/lib/seo";
 import { NganDay } from "@/components/shared/ngan-day";
+import { ChuyenGiaoDien } from "@/components/shared/chuyen-giao-dien";
 import { BanDaGoi } from "./ban-da-goi";
 import { DaiYeuThich } from "./dai-yeu-thich";
 import { GioiThieuQuan } from "./gioi-thieu-quan";
@@ -149,21 +150,22 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
     {web ? <header data-component="MenuHeader" className="border-b border-[var(--line)] py-3"><div><span className="block text-center text-[26px] font-bold leading-tight tracking-tight text-[var(--text)]">{SITE_NAME}</span>
     <h1 className="flex items-center gap-2 text-[20px] font-semibold">Đặt món</h1>
     </div></header>
-    : <header data-component="PhieuKhachDau" className="qr-dau border-b border-[var(--line)] py-3">
-      <div className="flex items-center gap-3">
-        <Link href={`/gioi-thieu?ban=${encodeURIComponent(ma!)}`} aria-label="Xem giới thiệu về quán Bánh cuốn Bà Thanh" className="block size-12 shrink-0 overflow-hidden rounded-xl">
-          <Image src="/images/gioi-thieu/banh-cuon-ba-thanh.png" alt="Minh họa đĩa bánh cuốn cùng bát canh và rau ăn kèm" width={1264} height={841} priority className="size-12 object-cover object-center" />
+    : <header data-component="PhieuKhachDau" className="qr-dau">
+      {/* T-474: đầu màn một hàng theo bản thiết kế ba dạng — ảnh quán, tên quán, h1 Bàn N dạng viên, Theo dõi món thành nút biểu tượng. */}
+      <div className="qr-dau__hang">
+        <Link href={`/gioi-thieu?ban=${encodeURIComponent(ma!)}`} aria-label="Xem giới thiệu về quán Bánh cuốn Bà Thanh" className="qr-dau__anh">
+          <Image src="/images/gioi-thieu/banh-cuon-ba-thanh.png" alt="Minh họa đĩa bánh cuốn cùng bát canh và rau ăn kèm" width={1264} height={841} priority className="size-11 object-cover object-center" />
         </Link>
-        <div className="min-w-0 flex-1">
-          <span className="block truncate text-[20px] font-semibold leading-tight text-[var(--text)]">{SITE_NAME}</span>
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="flex items-center gap-2 text-[16px] font-bold text-[var(--accent)]"><QrCode aria-hidden="true" size={18} />{/^\d+$/.test(nhan?.trim() ?? "") ? `Bàn ${nhan!.trim()}` : nhan}</h1>
-            <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} className="inline-flex min-h-11 items-center whitespace-nowrap text-[14px] font-semibold text-[var(--accent)]">Theo dõi món</Link>
-          </div>
+        <div className="qr-dau__chu">
+          <span className="qr-dau__ten">{SITE_NAME}</span>
+          <h1 className="qr-dau__ban"><QrCode aria-hidden="true" size={14} />{nhanBan}</h1>
         </div>
+        {/* T-478: nút sáng/tối lên đầu màn bằng bản `dau` có sẵn của ChuyenGiaoDien — nút nổi của root layout tự ẩn khi có bản này. */}
+        <ChuyenGiaoDien />
+        <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} aria-label="Theo dõi món" title="Theo dõi món" className="qr-dau__nut"><Clock aria-hidden="true" size={22} /></Link>
       </div>
       <GioiThieuQuan />
-      <ol className="qr-buoc" aria-label="Các bước gọi món">
+      <ol className="qr-buoc qr-buoc--manh" aria-label="Các bước gọi món">
         {["Chọn món", "Xem lại", "Gửi bếp"].map((ten, i) => <li key={ten} aria-current={buoc === i + 1 ? "step" : undefined}><b aria-hidden="true">{i + 1}</b>{ten}</li>)}
       </ol>
     </header>}
