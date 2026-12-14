@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**T-448 (2026-12-14, phiếu Claude, ADR-158 điểm 4):** tăng MINOR `0.104.0` → `0.105.0` (đổi từ `0.103.0` → `0.104.0` khi T-462 vào trước, 2026-12-14); thêm `POST /orders/{sales_order_id}/needed-at`, lớp `quay_hoac_chu_quan`, nhận và trả `customer_needed_at` (`Instant`), ghi vết người đổi, chỉ cho đơn confirmed chưa có việc trạm ở kênh pickup · delivery · phone_preorder. Đổi giờ không tự nổ đơn. Mô tả duyệt đơn web hẹn xa giữ confirmed tới mốc cần hàng trừ 20 phút; `/preorder-releases` nhả cả đơn phone_preorder · pickup · delivery tới mốc; `/preorder-reminders` gồm đơn web có giờ hẹn confirmed · in_progress. Sinh lại type FE.
+
 **T-462 (2026-12-14, phiếu Claude, ADR-159):** tăng MINOR `0.103.0` → `0.104.0`; thêm `GET /order-callbacks` trả `{callbacks: OrderCallbackEntry[]}` và `POST /orders/{sales_order_id}/callback` nhận `OrderCallbackRequest`, trả `OrderCallback`; thêm mã `order_callback_not_found` (404). Chín tên ràng buộc của `sales_order_callback` đã được xét và đều là `internal`; sinh lại type FE.
 
 **T-447 (2026-12-13, phiếu Claude, ADR-158):** tăng MINOR `0.102.0` → `0.103.0` (đổi từ `0.101.0` → `0.102.0` khi T-461 vào trước, 2026-12-14); thêm `POST /orders/{sales_order_id}/urgency` và `/urgency/clearing`, cả hai trả `OrderUrgency`; `CounterQueue.active_orders` thêm `urgent_since` bắt buộc, có thể null. `OrderUrgencyRequest.reason` nhận `staff` hoặc `late_pickup`. Chín tên ràng buộc còn lại của bảng dấu gấp là `internal`; `sales_order_urgency_order_state_check` ánh xạ `order_transition_not_allowed` (409). Sinh lại type FE.

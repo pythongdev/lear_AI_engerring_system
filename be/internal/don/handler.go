@@ -27,6 +27,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.POST("/table-orders", h.taoTaiQuay)
 	r.POST("/qr-codes/:code/orders", h.taoQR)
 	r.POST("/orders/:sales_order_id/approval", h.duyet)
+	r.POST("/orders/:sales_order_id/needed-at", h.doiGioHen)
 	r.POST("/orders/:sales_order_id/rejection", h.tuChoi)
 	r.POST("/orders/:sales_order_id/urgency", h.danhDauGap)
 	r.POST("/orders/:sales_order_id/urgency/clearing", h.boGap)
@@ -219,6 +220,35 @@ func (h handler) chuyen(c *gin.Context, tuChoi bool) {
 		return
 	}
 	apierr.JSON(c.Writer, http.StatusOK, map[string]any{"sales_order_id": id, "status": den, "table_session_id": sessionID, "table_session_status": sessionStatus})
+}
+
+func (h handler) doiGioHen(c *gin.Context) {
+	id, ok := docID(c)
+	if !ok {
+		return
+	}
+	var raw map[string]json.RawMessage
+	dec := json.NewDecoder(c.Request.Body)
+	if err := dec.Decode(&raw); err != nil || raw == nil || dec.Decode(new(any)) != io.EOF || len(raw) != 1 {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "customer_needed_at"})
+		return
+	}
+	value, exists := raw["customer_needed_at"]
+	if !exists || strings.TrimSpace(string(value)) == "null" {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "customer_needed_at"})
+		return
+	}
+	var can time.Time
+	if err := json.Unmarshal(value, &can); err != nil {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "customer_needed_at"})
+		return
+	}
+	out, err := h.svc.DoiGioHenDon(c.Request.Context(), nguoi(c), id, can)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, http.StatusOK, out)
 }
 
 func (h handler) huy(c *gin.Context) {

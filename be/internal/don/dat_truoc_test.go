@@ -277,13 +277,15 @@ func TestI004_HaiLanNhaChenNhauNoMotLan(t *testing.T) {
 	}
 }
 
-// Luật chỉ nói về phone_preorder: đơn khách tự đặt tới lấy (pickup) vẫn nổ lúc duyệt.
-func TestI004_DonTuLayCuaKhachVanNoLucDuyet(t *testing.T) {
+// Đơn khách tự đặt tới lấy (pickup) hẹn trong 20 phút vẫn nổ lúc duyệt (ADR-158 điểm 4, T-448: hẹn xa thì tạm gác).
+func TestI004_DonTuLayHenGanVanNoLucDuyet(t *testing.T) {
 	n := dungNgoai(t)
 	r := n.web(t, dauLanGui(t), lienHeLay())
 	canDat(t, r, http.StatusCreated)
 	don := r.so(t, "sales_order_id")
+	traDongHo := datDongHoSatCanLuc(t)
 	canDat(t, n.duyet(t, n.quay, don), http.StatusOK)
+	traDongHo()
 	if s := n.trangThaiDon(t, don); s != "in_progress" {
 		t.Fatalf("đơn tới lấy của khách sau khi duyệt: %s, muốn in_progress", s)
 	}

@@ -346,6 +346,18 @@ func (s *dienScenario) duyetBuoc(t *testing.T, sc string, b int, don int64) {
 		t.Fatalf("duyệt không nổ việc: %v", r.body)
 	}
 }
+
+// duyetGacBuoc: đơn web hẹn xa được duyệt nhưng tạm gác tới mốc nhả (ADR-158 điểm 4, T-448).
+func (s *dienScenario) duyetGacBuoc(t *testing.T, sc string, b int, don int64) {
+	t.Helper()
+	r := s.postBuoc(t, sc, b, fmt.Sprintf("/orders/%d/approval", don), s.quay, map[string]any{}, http.StatusOK)
+	if r.chu("status") != "confirmed" {
+		t.Fatalf("duyệt đơn hẹn xa phải tạm gác: %v", r.body)
+	}
+	if co := s.docSo(t, "SELECT count(*) FROM shop.station_job WHERE sales_order_id=$1", don); co != 0 {
+		t.Fatalf("đơn tạm gác đã có %d việc trạm", co)
+	}
+}
 func (s *dienScenario) tinhBuoc(t *testing.T, sc string, b int, phien, tong int64) {
 	t.Helper()
 	r := s.postBuoc(t, sc, b, fmt.Sprintf("/table-sessions/%d/bill-request", phien), s.quay, map[string]any{}, http.StatusOK)
@@ -473,18 +485,24 @@ func (s *dienScenario) scenario2(t *testing.T) ketScenario {
 	}
 	canSoScenario(t, s.docSo(t, "SELECT count(DISTINCT id) FROM shop.sales_order WHERE id=ANY($1) AND table_session_id IS NULL AND dining_table_id IS NULL", ids), 3, "ba đơn độc lập cùng khách")
 	s.duyetBuoc(t, sc, 5, dA)
-	s.duyetBuoc(t, sc, 5, dB)
+	s.duyetGacBuoc(t, sc, 5, dB)
 	s.postBuoc(t, sc, 6, fmt.Sprintf("/orders/%d/prepayment", dB), s.quay, thu(0, tb), http.StatusCreated)
 	s.gio(t, hen.Add(-20*time.Minute))
 	released := s.postBuoc(t, sc, 7, "/preorder-releases", s.quay, map[string]any{}, http.StatusOK)
-	found := false
+	found, foundB := false, false
 	for _, v := range released.body["released_order_ids"].([]any) {
 		if int64(v.(float64)) == dC {
 			found = true
 		}
+		if int64(v.(float64)) == dB {
+			foundB = true
+		}
 	}
 	if !found {
 		t.Fatalf("hotline tới mốc chưa nhả: %v", released.body)
+	}
+	if !foundB {
+		t.Fatalf("đơn web tới lấy tạm gác tới mốc chưa nhả: %v", released.body)
 	}
 	s.goiBuoc(t, sc, 7, "GET", "/production-board", 0, nil, http.StatusOK)
 	for _, id := range ids {

@@ -150,7 +150,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-467 **`make dev` lỗi khi bản cũ còn chạy; `make dev-stop` không có; `stop-dev.sh` bỏ qua tham số** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-467); **xong 2026-12-11**: ba bước chạy thật đạt, gate đỏ do QC-13 của VH-24
 - [x] T-466 **Lượt gọi tại bàn chưa được quầy duyệt ở `/khach/don` chưa nói rõ *quán chưa xác nhận*** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-466); **xong 2026-12-11**: phần FE xanh, gate đỏ do QC-13 của VH-24
 - [x] T-464 **Khách quét QR gọi món tại bàn không thấy lượt đã gọi ở `/khach/don` nếu chưa đăng nhập** — L1, chủ repo yêu cầu 2026-12-11, Claude làm · [chi tiết](#t-464); **xong 2026-12-11**: khối *Gọi tại bàn* ở `/khach/don`, gate xanh
-- [ ] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448)
+- [x] T-448 **Đơn web có giờ hẹn xa vẫn xuống bếp ngay lúc duyệt; quầy chưa đổi được giờ hẹn** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158 điểm 4) · [chi tiết](#t-448); **xong 2026-12-14**: duyệt đơn web hẹn xa thì tạm gác, `nha_hen` nổ ở −20 phút, cửa `POST /orders/{id}/needed-at`, hợp đồng 0.105.0
 - [x] T-447 **Chưa có cửa Gấp · Bỏ gấp; hàng chờ, Vận hành và số lượt trước chưa xếp đơn gấp lên đầu** — L2, Codex làm, Claude duyệt, sau T-446 (ADR-158) · [chi tiết](#t-447); **xong 2026-12-14**: hai cửa gấp, khoá xếp chung ở hàng chờ và hai phép đếm lượt, hợp đồng 0.103.0
 - [x] T-446 **Lược đồ chưa có dấu gấp của đơn và khoá xếp hàng chung** — L2, Claude viết test trước, Codex làm, Claude duyệt; mở 2026-12-10 ở T-442 (ADR-158) · [chi tiết](#t-446); **xong 2026-12-13**: migration bước 60, test SQL xanh, gate đỏ chỉ QC-13 của VH-24
 - [x] T-452 **Gọi món của khách `/ban`, `/thuc-don` còn mã màu viết thẳng (~38 chỗ), chưa dùng token chung** — L1, lát 2 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
@@ -1309,6 +1309,17 @@ không hẹn nổ ngay, đổi giờ hẹn, quyền), biên dịch sạch qua `g
 xa hơn đồng hồ mặc định, nên test cũ có đơn `pickup` duyệt sẽ bị tạm gác — phiếu chỉ cho đổi phần dựng (đồng hồ, giờ hẹn),
 không đổi câu kiểm, và đổi tên `TestI004_DonTuLayCuaKhachVanNoLucDuyet`. Phiếu: `../lean_wt/_claude_logs/T-448/phieu.md` —
 giao sau T-446.
+
+**Bàn giao 2026-12-14.** Codex (`gpt-6-luna`) làm trong `../lean_wt/T-448`, nhánh `codex/T-448` từ `dc5e3c8`, rebase lên
+T-462 (`ab97c48`); Claude duyệt diff và chạy lại gate. Code: nhánh duyệt đọc kênh và giờ hẹn rồi bỏ `NoDon` khi tạm gác;
+`nha_hen` và danh sách nhắc nhận `pickup` · `delivery`; cửa `don/needed_at` (SQL dưới `be/internal/don/sql/needed_at/`) chỉ
+cho đơn *Đã xác nhận* chưa có việc trạm, có vết. Hợp đồng `0.104.0` → `0.105.0` (T-462 vào trước), `schema.ts` sinh lại.
+Claude sửa thêm: (1) đồng hồ giả trong test cũ chỉ đặt cho đúng lần duyệt rồi trả lại (`duyetSatHen` ở `be/cmd/server`,
+`datDongHoSatCanLuc` trả hàm quay lại ở gói `don`) — bản Codex giữ đồng hồ tới hết test nên đơn tạo sau bị *ngoài giờ bán* và
+đơn hotline nổ ngay; (2) **một câu kiểm cũ đổi theo luật mới**: kịch bản S2 (`scenario_test.go`) duyệt đơn tới lấy hẹn 8:30 lúc
+~7 giờ, nay đòi *Đã xác nhận*, không việc trạm, và đơn ấy có trong `released_order_ids` ở bước 7 (`duyetGacBuoc`) — trước đó
+đòi *nổ lúc duyệt*, trái ADR-158 điểm 4; (3) *Sửa đổi 2026-12-14* ở cuối ADR-091 trỏ sang ADR-158 điểm 4. Test viết trước
+giữ nguyên từng chữ.
 
 <a id="t-449"></a>
 ### T-449 — Nút Gấp, nhãn Gấp, Khách tới — làm gấp, đổi giờ hẹn

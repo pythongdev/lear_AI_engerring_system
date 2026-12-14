@@ -385,7 +385,12 @@ func TestI004_DuyetNoDuViecTrongCungGiaoDich(t *testing.T) {
 			if co := n.soViecCo(t, don); co != "-" {
 				t.Fatalf("%s chờ duyệt đã có việc: %s", kenh, co)
 			}
+			traDongHo := func() {}
+			if kenh == "pickup" {
+				traDongHo = datDongHoSatCanLuc(t)
+			}
 			canDat(t, n.duyet(t, n.quay, don), http.StatusOK)
+			traDongHo()
 		}
 		if s := n.trangThaiDon(t, don); s != "in_progress" {
 			t.Fatalf("%s: %s, muốn in_progress", kenh, s)
@@ -894,7 +899,9 @@ func TestI019_BangNhuCauTachNguocVeTungBan(t *testing.T) {
 		ban, don = append(ban, b), append(don, r.so(t, "sales_order_id"))
 	}
 	lay := n.web(t, dauLanGui(t), lienHeLay())
+	traDongHo := datDongHoSatCanLuc(t)
 	canDat(t, n.duyet(t, n.quay, lay.so(t, "sales_order_id")), http.StatusOK)
+	traDongHo()
 	donLe := lay.so(t, "sales_order_id")
 	// Một mẻ, một lần ra bàn, một đơn huỷ — để năm con số không cùng bằng nhau.
 	canDat(t, n.bamMe(t, n.quay, n.viec(t, don[0], "pending")[:2]...), http.StatusCreated)

@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.104.0
+  version: 0.105.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -4495,7 +4495,10 @@ paths:
       operationId: releasePreorders
       tags:
         - don
-      description: Máy POS tự gọi bằng người đang đứng quầy; nhả đơn điện thoại tới mốc cần hàng trừ 20 phút trong một giao dịch. Không cần người bấm xuống bếp.
+      description: >-
+        Máy POS tự gọi bằng người đang đứng quầy; trong một giao dịch, nhả các đơn phone_preorder, pickup và delivery
+        đang confirmed có customer_needed_at trừ 20 phút đã tới. Đơn đang bị khóa được bỏ qua để lượt sau xử lý.
+        Không cần người bấm xuống bếp.
       requestBody:
         required: false
         content:
@@ -4505,7 +4508,7 @@ paths:
               additionalProperties: true
       responses:
         '200':
-          description: Các đơn được nhả lần này, theo giờ cần hàng rồi mã đơn; mảng rỗng khi không nhả đơn nào. Đơn đang bị khóa để lượt sau xử lý.
+          description: Các đơn được nhả lần này, theo giờ cần hàng rồi mã đơn; mảng rỗng khi không nhả đơn nào.
           content:
             application/json:
               schema:
@@ -4530,10 +4533,10 @@ paths:
       tags:
         - don
       security: []
-      description: Chỉ đọc, không kiểm quyền như production-board; dùng don.DongHo, không ghi dữ liệu.
+      description: Chỉ đọc, không kiểm quyền như production-board; dùng don.DongHo, không ghi dữ liệu. Gồm đơn phone_preorder, pickup và delivery có customer_needed_at ở confirmed hoặc in_progress.
       responses:
         '200':
-          description: Đơn điện thoại confirmed hoặc in_progress, theo giờ cần hàng rồi mã đơn; không gồm đơn đã xong hoặc hủy.
+          description: Đơn phone_preorder, pickup và delivery có customer_needed_at ở confirmed hoặc in_progress, theo giờ cần hàng rồi mã đơn; không gồm đơn đã xong hoặc hủy.
           content:
             application/json:
               schema:
@@ -4708,6 +4711,9 @@ paths:
       tags:
         - don
       summary: Quầy hoặc chủ quán duyệt đơn chờ xác nhận
+      description: >-
+        Đơn pickup hoặc delivery có customer_needed_at mà giờ cần hàng trừ 20 phút còn sau don.DongHo được chuyển
+        sang confirmed và chưa tạo việc trạm. Đơn không có giờ hẹn hoặc đã tới mốc thì tạo việc trạm và trả in_progress.
       parameters:
         - name: sales_order_id
           in: path
@@ -4723,6 +4729,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrderTransition'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{sales_order_id}/needed-at:
+    post:
+      operationId: updateOrderNeededAt
+      tags:
+        - don
+      summary: Quầy hoặc chủ quán đổi giờ hẹn của đơn chưa xuống bếp
+      description: >-
+        Chỉ nhận đơn confirmed chưa có việc trạm, kênh pickup, delivery hoặc phone_preorder. Khóa đơn trong giao dịch
+        và ghi vết người đổi. Đổi giờ không tự tạo việc trạm; cửa preorder-releases xử lý ở lần gọi sau.
+        Trạng thái hoặc kênh khác trả order_transition_not_allowed (409).
+      parameters:
+        - name: sales_order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderNeededAtRequest'
+      responses:
+        '200':
+          description: Giờ hẹn mới của đơn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderNeededAt'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -9998,6 +10041,23 @@ components:
           type: [string, 'null']
           format: date-time
           description: Mốc marked_at của dấu gấp còn sống; null khi đơn không gấp.
+    OrderNeededAtRequest:
+      type: object
+      required: [customer_needed_at]
+      additionalProperties: false
+      properties:
+        customer_needed_at:
+          $ref: '#/components/schemas/Instant'
+    OrderNeededAt:
+      type: object
+      required: [sales_order_id, customer_needed_at]
+      additionalProperties: false
+      properties:
+        sales_order_id:
+          type: integer
+          format: int64
+        customer_needed_at:
+          $ref: '#/components/schemas/Instant'
     OrderTransition:
       type: object
       required: [sales_order_id, status, table_session_id, table_session_status]
@@ -10008,6 +10068,7 @@ components:
           format: int64
         status:
           type: string
+          description: Duyệt đơn hẹn xa trả confirmed; nếu đơn xuống bếp trong cùng giao dịch trả in_progress.
         table_session_id:
           type: [integer, 'null']
           format: int64

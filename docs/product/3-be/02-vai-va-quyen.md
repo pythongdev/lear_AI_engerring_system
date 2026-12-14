@@ -160,6 +160,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `menu/ban_lai` | `chu_quan` | ADR-126 *Sửa đổi 2026-11-04* |
 | `menu/moc_ngung_ban` | `theo_cua_goi` | ADR-126 *Sửa đổi 2026-11-04* |
 | `don/duyet` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.2; T-308 — quầy hoặc chủ quán duyệt đơn chờ xác nhận |
+| `don/needed_at` | `quay_hoac_chu_quan` | ADR-158 điểm 4 và *Sửa đổi 2026-12-11* — quầy hoặc chủ quán đổi giờ hẹn đơn chưa có việc trạm |
 | `don/danh_dau_gap` | `quay_hoac_chu_quan` | ADR-158 điểm 2 — quầy hoặc chủ quán đánh dấu đơn gấp |
 | `don/bo_gap` | `quay_hoac_chu_quan` | ADR-158 điểm 2 — quầy hoặc chủ quán bỏ dấu gấp |
 | `don/doc_goi_lai` | `quay_hoac_chu_quan` | ADR-159 điểm 4 — quầy hoặc chủ quán đọc mọi đơn web chưa gọi lại |

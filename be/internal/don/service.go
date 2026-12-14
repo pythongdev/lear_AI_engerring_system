@@ -30,10 +30,16 @@ var BoGap = authz.Door{Code: "don/bo_gap", Need: authz.NeedCounterOrOwner}
 var DocDanhSachGoiLai = authz.Door{Code: "don/doc_goi_lai", Need: authz.NeedCounterOrOwner}
 var DaGoi = authz.Door{Code: "don/da_goi", Need: authz.NeedCounterOrOwner}
 var Duyet = authz.Door{Code: "don/duyet", Need: authz.NeedCounterOrOwner}
+var NeededAt = authz.Door{Code: "don/needed_at", Need: authz.NeedCounterOrOwner}
 var TuChoi = authz.Door{Code: "don/tu_choi", Need: authz.NeedCounterOrOwner}
 var Huy = authz.Door{Code: "don/huy", Need: authz.NeedCounter}
 var RoiQuan = authz.Door{Code: "don/roi_quan", Need: authz.NeedCounter}
 var NhaHen = authz.Door{Code: "don/nha_hen", Need: authz.NeedCounter}
+
+const (
+	thoiGianNhacDau = 20 * time.Minute
+	thoiGianNhacSau = 10 * time.Minute
+)
 
 // DongHo trả now() của chính giao dịch; chỉ test thay nó.
 var DongHo func(context.Context, pgx.Tx) (time.Time, error) = func(ctx context.Context, tx pgx.Tx) (time.Time, error) {
@@ -91,6 +97,11 @@ type NhacHen struct {
 type OrderUrgency struct {
 	SalesOrderID int64      `json:"sales_order_id"`
 	UrgentSince  *time.Time `json:"urgent_since"`
+}
+
+type DaDoiGioHen struct {
+	SalesOrderID     int64     `json:"sales_order_id"`
+	CustomerNeededAt time.Time `json:"customer_needed_at"`
 }
 
 var submissionPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
@@ -331,7 +342,7 @@ func (s *Service) Tao(ctx context.Context, caller authz.Caller, yc YeuCauTaiQuay
 				if err != nil {
 					return err
 				}
-				noNgay = !lh.CustomerNeededAt.Add(-20 * time.Minute).After(moc)
+				noNgay = !lh.CustomerNeededAt.Add(-thoiGianNhacDau).After(moc)
 			}
 			if noNgay {
 				if err := sanxuat.NoDon(ctx, tx, out.SalesOrderID); err != nil {
@@ -482,13 +493,34 @@ func (s *Service) Chuyen(ctx context.Context, nguoi int64, id int64, tuChoi bool
 			}
 			sessionStatus = &st
 		}
-		status, err := repo.khoaDon(ctx, tuChoi, id)
+		status := ""
+		var channelCode string
+		var customerNeededAt *time.Time
+		if tuChoi {
+			status, err = repo.khoaDon(ctx, true, id)
+		} else {
+			var don duyetDon
+			don, err = repo.duyetKhoaDon(ctx, id)
+			status, channelCode = don.status, don.channelCode
+			if don.customerNeededAt.Valid {
+				can := don.customerNeededAt.Time
+				customerNeededAt = &can
+			}
+		}
 		if err != nil {
 			return err
 		}
 		// Từ chối chờ duyệt khác cửa huỷ một đơn đã xác nhận (P3-09/P3-10).
 		if status != "pending_confirmation" {
 			return apierr.Error{Code: apierr.CodeOrderTransitionNotAllowed}
+		}
+		tamGac := false
+		if den == "confirmed" && (channelCode == "pickup" || channelCode == "delivery") && customerNeededAt != nil {
+			moc, err := DongHo(ctx, tx)
+			if err != nil {
+				return err
+			}
+			tamGac = customerNeededAt.Add(-thoiGianNhacDau).After(moc)
 		}
 		if err := vongdoi.ChuyenDon(ctx, tx, id, den); err != nil {
 			return err
@@ -499,7 +531,7 @@ func (s *Service) Chuyen(ctx context.Context, nguoi int64, id int64, tuChoi bool
 			}
 			*sessionStatus = "serving"
 		}
-		if den == "confirmed" {
+		if den == "confirmed" && !tamGac {
 			if err := sanxuat.NoDon(ctx, tx, id); err != nil {
 				return err
 			}
@@ -508,6 +540,28 @@ func (s *Service) Chuyen(ctx context.Context, nguoi int64, id int64, tuChoi bool
 		return nil
 	})
 	return den, sessionID, sessionStatus, err
+}
+
+// DoiGioHenDon đổi giờ cần hàng của đơn đã xác nhận nhưng chưa có việc trạm.
+func (s *Service) DoiGioHenDon(ctx context.Context, nguoi, id int64, can time.Time) (DaDoiGioHen, error) {
+	out := DaDoiGioHen{SalesOrderID: id, CustomerNeededAt: can}
+	err := authz.Run(ctx, s.pool, nguoi, NeededAt, func(tx pgx.Tx) error {
+		don, err := newRepository(tx).neededAtKhoaDon(ctx, id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return apierr.Error{Code: apierr.CodeSalesOrderNotFound}
+		}
+		if err != nil {
+			return err
+		}
+		if don.status != "confirmed" || don.coViecTram ||
+			(don.channelCode != "pickup" && don.channelCode != "delivery" && don.channelCode != "phone_preorder") {
+			return apierr.Error{Code: apierr.CodeOrderTransitionNotAllowed}
+		}
+		return vongdoi.CoVet(ctx, tx, NeededAt.Code+": đổi giờ hẹn", func() error {
+			return newRepository(tx).neededAtCapNhat(ctx, id, can)
+		})
+	})
+	return out, err
 }
 
 // DanhDauGap chạy cửa gắn một dấu gấp sống vào đơn đủ điều kiện. Bấm lại giữ dấu đang sống.
@@ -638,7 +692,7 @@ func (s *Service) NhaHenDon(ctx context.Context, nguoi int64) ([]int64, error) {
 			return err
 		}
 		// Đọc hết các dòng bị khoá trước khi dùng lại kết nối để nổ đơn.
-		dons, err := newRepository(tx).nhaHenKhoaDon(ctx, moc)
+		dons, err := newRepository(tx).nhaHenKhoaDon(ctx, moc.Add(thoiGianNhacDau))
 		if err != nil {
 			return err
 		}
@@ -673,8 +727,9 @@ func (s *Service) DocNhacHen(ctx context.Context) ([]NhacHen, error) {
 		for _, n := range dons {
 			n.RemindAt = make([]time.Time, 0, 2)
 			n.DueReminders = make([]int, 0, 2)
-			for _, phut := range []int{20, 10} {
-				nhac := n.CustomerNeededAt.Add(-time.Duration(phut) * time.Minute)
+			for _, truoc := range []time.Duration{thoiGianNhacDau, thoiGianNhacSau} {
+				phut := int(truoc / time.Minute)
+				nhac := n.CustomerNeededAt.Add(-truoc)
 				n.RemindAt = append(n.RemindAt, nhac)
 				if !nhac.After(moc) {
 					n.DueReminders = append(n.DueReminders, phut)

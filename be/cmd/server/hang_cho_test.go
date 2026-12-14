@@ -4,7 +4,6 @@
 package main
 
 import (
-	"fmt"
 	"reflect"
 	"testing"
 	"time"
@@ -32,7 +31,8 @@ func TestI009_HangChoBayAnhChupDon(t *testing.T) {
 		t.Fatal("đơn chờ xác nhận không phải đơn đang làm")
 	}
 
-	f.request("POST", fmt.Sprintf("/orders/%d/approval", int64(id.(float64))), f.counter, map[string]any{}, 200)
+	donID := int64(id.(float64))
+	f.duyetSatHen(donID)
 	_, b = f.request("GET", "/counter/queue", f.counter, nil, 200)
 	if rtTim(t, b["orders"], "sales_order_id", id) != nil {
 		t.Fatal("đơn đã duyệt vẫn ở hàng chờ")

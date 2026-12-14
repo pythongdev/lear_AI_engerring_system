@@ -222,7 +222,34 @@ func (r repository) khoaDon(ctx context.Context, tuChoi bool, id int64) (string,
 	if tuChoi {
 		return r.q.TuChoiKhoaDon(ctx, id)
 	}
-	return r.q.DuyetKhoaDon(ctx, id)
+	row, err := r.q.DuyetKhoaDon(ctx, id)
+	return row.Status, err
+}
+
+type duyetDon struct {
+	status           string
+	channelCode      string
+	customerNeededAt pgtype.Timestamptz
+}
+
+func (r repository) duyetKhoaDon(ctx context.Context, id int64) (duyetDon, error) {
+	row, err := r.q.DuyetKhoaDon(ctx, id)
+	return duyetDon{status: row.Status, channelCode: row.ChannelCode, customerNeededAt: row.CustomerNeededAt}, err
+}
+
+type donDoiGioHen struct {
+	status      string
+	channelCode string
+	coViecTram  bool
+}
+
+func (r repository) neededAtKhoaDon(ctx context.Context, id int64) (donDoiGioHen, error) {
+	row, err := r.q.NeededAtKhoaDon(ctx, id)
+	return donDoiGioHen{status: row.Status, channelCode: row.ChannelCode, coViecTram: row.HasStationJobs}, err
+}
+
+func (r repository) neededAtCapNhat(ctx context.Context, id int64, can time.Time) error {
+	return r.q.NeededAtCapNhat(ctx, sqlcgen.NeededAtCapNhatParams{ID: id, CustomerNeededAt: mocPG(can)})
 }
 
 func (r repository) huyDocPhien(ctx context.Context, id int64) (*int64, error) {
@@ -236,8 +263,8 @@ type donHen struct {
 }
 
 // nhaHenKhoaDon khoá các đơn đặt trước tới lần nhắc đầu, bỏ qua đơn đang bị khoá; đọc hết trước khi trả.
-func (r repository) nhaHenKhoaDon(ctx context.Context, moc time.Time) ([]donHen, error) {
-	rows, err := r.q.NhaHenKhoaDon(ctx, mocPG(moc))
+func (r repository) nhaHenKhoaDon(ctx context.Context, denMoc time.Time) ([]donHen, error) {
+	rows, err := r.q.NhaHenKhoaDon(ctx, mocPG(denMoc))
 	out := make([]donHen, len(rows))
 	for i, row := range rows {
 		out[i] = donHen{row.ID, row.Status}

@@ -6427,6 +6427,11 @@ giờ khách cần hàng 20 và 10 phút; bếp làm lúc ấy; không ai phải
 `be/internal/apierr/`; `docs/product/3-be/openapi.yaml` · `02-vai-va-quyen.md` · `05-luong-mang-di.md` ·
 `07-san-xuat-theo-me.md`; **U-077** · **ADR-088** · **ADR-090** · **P3-12**.
 
+**Sửa đổi 2026-12-14 (T-448, theo ADR-158 điểm 4):** điểm 5 không còn đúng cho đơn web có giờ hẹn. Đơn `pickup` ·
+`delivery` có `customer_needed_at` mà mốc nhắc đầu (giờ hẹn − 20 phút) còn ở tương lai thì duyệt xong ở *Đã xác nhận*,
+không nổ; cửa `don/nha_hen` nổ nó cùng đơn `phone_preorder`, và danh sách nhắc gồm nó. Đơn web không giờ hẹn hay hẹn
+gần vẫn nổ lúc duyệt. Lời gốc ở ADR-158; dòng này chỉ trỏ để người đọc ADR-091 không dừng ở điểm 5.
+
 ---
 
 ### ADR-092 — Vết cập nhật bật chế độ nghiêm: sửa hay thêm dòng con không khai lý do bị database từ chối; một ngoại lệ hẹp cho lượt gọi thêm của khách QR; ghép bàn mang người

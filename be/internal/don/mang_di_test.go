@@ -41,6 +41,19 @@ func datDongHo(t *testing.T, moc time.Time) {
 	t.Cleanup(func() { don.DongHo = dongHoGoc })
 }
 
+// datDongHoSatCanLuc đặt đồng hồ 20 phút trước canLuc cho lần duyệt kế tiếp; gọi hàm trả về để quay lại đồng hồ trước đó.
+func datDongHoSatCanLuc(t *testing.T) func() {
+	t.Helper()
+	can, err := time.Parse(time.RFC3339, canLuc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	goc := don.DongHo
+	don.DongHo = func(context.Context, pgx.Tx) (time.Time, error) { return can.Add(-20 * time.Minute), nil }
+	t.Cleanup(func() { don.DongHo = dongHoGoc })
+	return func() { don.DongHo = goc }
+}
+
 // gioBan đọc giờ mở và giờ đóng từ dòng "Giờ bán" của shop-facts.md §1 — không gõ lại con số.
 func gioBan(t *testing.T) (mo, dong time.Duration) {
 	t.Helper()
@@ -686,7 +699,9 @@ func TestI016_BonHinhMangDiQuaCuaCuaLat(t *testing.T) {
 	}
 	l = n.web(t, dauLanGui(t), lienHeLay())
 	lay := l.so(t, "sales_order_id")
+	traDongHo := datDongHoSatCanLuc(t)
 	canDat(t, n.duyet(t, n.quay, lay), http.StatusOK)
+	traDongHo()
 	n.dangLam(t, lay)
 	canMa(t, n.roiQuan(t, n.quay, lay), http.StatusConflict, "order_transition_not_allowed", "")
 	t.Logf("lấy (web): một đơn bị từ chối ⇒ cancelled; đơn %d đang làm, rời quán ⇒ order_transition_not_allowed", lay)

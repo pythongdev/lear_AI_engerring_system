@@ -34,20 +34,47 @@ func (q *Queries) DanhDauGapKhoaDon(ctx context.Context, id int64) (string, erro
 }
 
 const duyetKhoaDon = `-- name: DuyetKhoaDon :one
-SELECT status FROM sales_order WHERE id = $1 FOR UPDATE
+SELECT status, channel_code, customer_needed_at FROM sales_order WHERE id = $1 FOR UPDATE
 `
 
-func (q *Queries) DuyetKhoaDon(ctx context.Context, id int64) (string, error) {
+type DuyetKhoaDonRow struct {
+	Status           string
+	ChannelCode      string
+	CustomerNeededAt pgtype.Timestamptz
+}
+
+func (q *Queries) DuyetKhoaDon(ctx context.Context, id int64) (DuyetKhoaDonRow, error) {
 	row := q.db.QueryRow(ctx, duyetKhoaDon, id)
-	var status string
-	err := row.Scan(&status)
-	return status, err
+	var i DuyetKhoaDonRow
+	err := row.Scan(&i.Status, &i.ChannelCode, &i.CustomerNeededAt)
+	return i, err
+}
+
+const neededAtKhoaDon = `-- name: NeededAtKhoaDon :one
+SELECT o.status, o.channel_code,
+       EXISTS (SELECT 1 FROM station_job j WHERE j.sales_order_id = o.id) AS has_station_jobs
+FROM sales_order o
+WHERE o.id = $1
+FOR UPDATE
+`
+
+type NeededAtKhoaDonRow struct {
+	Status         string
+	ChannelCode    string
+	HasStationJobs bool
+}
+
+func (q *Queries) NeededAtKhoaDon(ctx context.Context, id int64) (NeededAtKhoaDonRow, error) {
+	row := q.db.QueryRow(ctx, neededAtKhoaDon, id)
+	var i NeededAtKhoaDonRow
+	err := row.Scan(&i.Status, &i.ChannelCode, &i.HasStationJobs)
+	return i, err
 }
 
 const nhaHenKhoaDon = `-- name: NhaHenKhoaDon :many
 SELECT id, status FROM sales_order
-WHERE channel_code = 'phone_preorder' AND status = 'confirmed'
-  AND customer_needed_at - interval '20 minutes' <= $1
+WHERE channel_code IN ('phone_preorder', 'pickup', 'delivery') AND status = 'confirmed'
+  AND customer_needed_at <= $1
 ORDER BY customer_needed_at, id
 FOR UPDATE SKIP LOCKED
 `

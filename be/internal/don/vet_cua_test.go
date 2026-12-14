@@ -26,6 +26,7 @@ import (
 	"banhcuon/be/internal/combo"
 	"banhcuon/be/internal/danhmuc"
 	"banhcuon/be/internal/daotao"
+	"banhcuon/be/internal/don"
 	"banhcuon/be/internal/giaoviec"
 	"banhcuon/be/internal/khach"
 	"banhcuon/be/internal/khoanchi"
@@ -961,6 +962,24 @@ var cacCaVet = []caVet{
 		return dichVet{"sales_order_callback", id, c.quay, "called_at", nil, "mốc", func() {
 			status, body := c.goi(t, "POST", fmt.Sprintf("/orders/%d/callback", don), c.quay, map[string]any{"outcome": "reached"})
 			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"don/needed_at", func(t *testing.T, c canh) dichVet {
+		r := c.post(t, "/online-orders", 0, voiDong(lienHeLay(), dauLanGui(t), c.dong(true)))
+		canDat(t, r, http.StatusCreated)
+		id := r.so(t, "sales_order_id")
+		var can time.Time
+		if err := c.owner.QueryRow(c.ctx, "SELECT customer_needed_at FROM shop.sales_order WHERE id=$1", id).Scan(&can); err != nil {
+			t.Fatal(err)
+		}
+		goc := don.DongHo
+		don.DongHo = func(context.Context, pgx.Tx) (time.Time, error) { return can.Add(-time.Hour), nil }
+		t.Cleanup(func() { don.DongHo = goc })
+		canDat(t, c.duyet(t, c.quay, id), http.StatusOK)
+		moi := can.Add(time.Hour)
+		return dichVet{"sales_order", id, c.chu, "customer_needed_at", can.Format(time.RFC3339), moi.Format(time.RFC3339), func() {
+			canDat(t, c.post(t, fmt.Sprintf("/orders/%d/needed-at", id), c.chu,
+				map[string]any{"customer_needed_at": moi.Format(time.RFC3339)}), http.StatusOK)
 		}}
 	}},
 	{"vongdoi/chuyen_phien", func(t *testing.T, c canh) dichVet {

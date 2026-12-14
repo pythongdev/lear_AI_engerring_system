@@ -25,7 +25,7 @@ func TestI004_DonGapDungDauHangVaDemVaoLuot(t *testing.T) {
 	kh := &http.Cookie{Name: cookieKhach, Value: f.dangKyKhach(soKhach(t))}
 	ma := f.donWeb(kh)
 	cuaKhach := f.idCuaMa(ma)
-	f.request("POST", fmt.Sprintf("/orders/%d/approval", cuaKhach), f.counter, map[string]any{}, 200)
+	f.duyetSatHen(cuaKhach)
 	luotKhach := func() int64 {
 		t.Helper()
 		st, b, _ := f.goiKhach("GET", "/customer-accounts/current/orders", nil, kh)
@@ -44,7 +44,7 @@ func TestI004_DonGapDungDauHangVaDemVaoLuot(t *testing.T) {
 	o1 := so(f.order("delivery", 201)["sales_order_id"])
 	o2 := so(f.order("pickup", 201)["sales_order_id"])
 	for _, id := range []int64{o1, o2} {
-		f.request("POST", fmt.Sprintf("/orders/%d/approval", id), f.counter, map[string]any{}, 200)
+		f.duyetSatHen(id)
 	}
 	if got := luotKhach(); got != truoc {
 		t.Fatalf("đơn thường tạo sau không đứng trước khách: orders_ahead %d, muốn %d", got, truoc)
@@ -137,7 +137,7 @@ func TestI004_DonGapDungDauHangVaDemVaoLuot(t *testing.T) {
 	xong := so(f.order("delivery", 201)["sales_order_id"])
 	huy := so(f.order("delivery", 201)["sales_order_id"])
 	f.request("POST", fmt.Sprintf("/orders/%d/rejection", huy), f.counter, map[string]any{}, 200)
-	f.request("POST", fmt.Sprintf("/orders/%d/approval", xong), f.counter, map[string]any{}, 200)
+	f.duyetSatHen(xong)
 	f.execVet(fmt.Sprintf("UPDATE shop.sales_order SET status='delivering' WHERE id=%d", xong))
 	for _, id := range []int64{cho, xong, huy} {
 		_, b = f.request("POST", fmt.Sprintf("/orders/%d/urgency", id), f.counter, map[string]any{"reason": "staff"}, 409)

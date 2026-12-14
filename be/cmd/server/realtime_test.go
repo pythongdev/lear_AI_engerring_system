@@ -244,6 +244,19 @@ func (f *rtFixture) order(channel string, want int) map[string]any {
 	return out
 }
 
+// duyetSatHen duyệt đơn ở mốc 20 phút trước giờ hẹn (đơn web hẹn xa thì tạm gác — T-448), rồi trả đồng hồ cũ.
+func (f *rtFixture) duyetSatHen(id int64) {
+	f.t.Helper()
+	var can time.Time
+	if err := f.owner.QueryRow(f.ctx, "SELECT customer_needed_at FROM shop.sales_order WHERE id=$1", id).Scan(&can); err != nil {
+		f.t.Fatal(err)
+	}
+	goc := don.DongHo
+	don.DongHo = func(context.Context, pgx.Tx) (time.Time, error) { return can.Add(-20 * time.Minute), nil }
+	defer func() { don.DongHo = goc }()
+	f.request("POST", fmt.Sprintf("/orders/%d/approval", id), f.counter, map[string]any{}, 200)
+}
+
 type rtStream struct {
 	body   io.ReadCloser
 	events chan string

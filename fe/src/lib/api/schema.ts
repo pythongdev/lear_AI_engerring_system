@@ -2239,7 +2239,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Máy POS tự gọi bằng người đang đứng quầy; nhả đơn điện thoại tới mốc cần hàng trừ 20 phút trong một giao dịch. Không cần người bấm xuống bếp. */
+        /** @description Máy POS tự gọi bằng người đang đứng quầy; trong một giao dịch, nhả các đơn phone_preorder, pickup và delivery đang confirmed có customer_needed_at trừ 20 phút đã tới. Đơn đang bị khóa được bỏ qua để lượt sau xử lý. Không cần người bấm xuống bếp. */
         post: operations["releasePreorders"];
         delete?: never;
         options?: never;
@@ -2254,7 +2254,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Chỉ đọc, không kiểm quyền như production-board; dùng don.DongHo, không ghi dữ liệu. */
+        /** @description Chỉ đọc, không kiểm quyền như production-board; dùng don.DongHo, không ghi dữ liệu. Gồm đơn phone_preorder, pickup và delivery có customer_needed_at ở confirmed hoặc in_progress. */
         get: operations["getPreorderReminders"];
         put?: never;
         post?: never;
@@ -2356,8 +2356,31 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Quầy hoặc chủ quán duyệt đơn chờ xác nhận */
+        /**
+         * Quầy hoặc chủ quán duyệt đơn chờ xác nhận
+         * @description Đơn pickup hoặc delivery có customer_needed_at mà giờ cần hàng trừ 20 phút còn sau don.DongHo được chuyển sang confirmed và chưa tạo việc trạm. Đơn không có giờ hẹn hoặc đã tới mốc thì tạo việc trạm và trả in_progress.
+         */
         post: operations["approveOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{sales_order_id}/needed-at": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quầy hoặc chủ quán đổi giờ hẹn của đơn chưa xuống bếp
+         * @description Chỉ nhận đơn confirmed chưa có việc trạm, kênh pickup, delivery hoặc phone_preorder. Khóa đơn trong giao dịch và ghi vết người đổi. Đổi giờ không tự tạo việc trạm; cửa preorder-releases xử lý ở lần gọi sau. Trạng thái hoặc kênh khác trả order_transition_not_allowed (409).
+         */
+        post: operations["updateOrderNeededAt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5086,9 +5109,18 @@ export interface components {
              */
             urgent_since: string | null;
         };
+        OrderNeededAtRequest: {
+            customer_needed_at: components["schemas"]["Instant"];
+        };
+        OrderNeededAt: {
+            /** Format: int64 */
+            sales_order_id: number;
+            customer_needed_at: components["schemas"]["Instant"];
+        };
         OrderTransition: {
             /** Format: int64 */
             sales_order_id: number;
+            /** @description Duyệt đơn hẹn xa trả confirmed; nếu đơn xuống bếp trong cùng giao dịch trả in_progress. */
             status: string;
             /** Format: int64 */
             table_session_id: number | null;
@@ -10698,7 +10730,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Các đơn được nhả lần này, theo giờ cần hàng rồi mã đơn; mảng rỗng khi không nhả đơn nào. Đơn đang bị khóa để lượt sau xử lý. */
+            /** @description Các đơn được nhả lần này, theo giờ cần hàng rồi mã đơn; mảng rỗng khi không nhả đơn nào. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10729,7 +10761,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Đơn điện thoại confirmed hoặc in_progress, theo giờ cần hàng rồi mã đơn; không gồm đơn đã xong hoặc hủy. */
+            /** @description Đơn phone_preorder, pickup và delivery có customer_needed_at ở confirmed hoặc in_progress, theo giờ cần hàng rồi mã đơn; không gồm đơn đã xong hoặc hủy. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10959,6 +10991,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderTransition"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateOrderNeededAt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderNeededAtRequest"];
+            };
+        };
+        responses: {
+            /** @description Giờ hẹn mới của đơn. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderNeededAt"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */

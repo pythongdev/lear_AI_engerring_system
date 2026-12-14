@@ -177,6 +177,7 @@ sql:
       - internal/don/sql/duyet
       - internal/don/sql/huy
       - internal/don/sql/nha_hen
+      - internal/don/sql/needed_at
       - internal/don/sql/roi_quan
       - internal/don/sql/tao_luot_goi
       - internal/don/sql/tu_choi
