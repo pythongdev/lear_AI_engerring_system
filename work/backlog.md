@@ -111,7 +111,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] DKL-07 **`/khach/don` chưa có Thông tin đơn, mục *Đơn đang chờ* và *Đơn trước*** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-07)
 - [ ] DKL-08 **Trạng thái và sáng/tối của `/khach/don` chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-08)
 - [ ] DKL-09 **Trang theo dõi đơn sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-09)
-- [ ] QLN-03 **Chưa có chỗ chủ quán tick thời tiết ngày mai** — L2, Claude test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-03)
 - [ ] QLN-04 **Chưa có sổ câu nhắc nhanh của chủ quán và cửa gửi tới mọi người làm** — L2, Claude test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-04)
 - [ ] QLN-05 **Chưa có ghi nhanh của chủ quán nhắc lại ở cuối buổi** — L2, Claude test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-05)
 - [ ] QLN-06 **Chưa có nhịp trả của người và sổ tiền công chủ quán điền (sổ ghi, không két)** — L2, Claude ADR + test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-06)
@@ -145,6 +144,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] QLN-03 **Chưa có chỗ chủ quán tick thời tiết ngày mai** — L2, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp QLN-12"*, bước BE nó chờ), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-03)
 - [x] QLN-11 **Chưa gửi được giờ đến từ trang chủ quán, người làm chưa có nút xác nhận** — L1, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp"*), sau QLN-02, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-11)
 - [x] T-488 **Trang theo dõi món lặp nhiều dòng cùng tên (mỗi lượt một dòng canh) nên rất dài** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"gom các món trùng tên lại cho gọn"*, Claude làm trong `../lean_wt/T-486` nhánh `T-488` · [chi tiết](#t-488); **xong 2026-12-15**: `gomMon`, test `theo-doi.test.tsx` ca T488
 - [x] T-486 **Trang theo dõi món `/ban/[ma]/theo-doi` rời rạc, không ảnh, khác ngăn *Xem lại*** — L1 (chỉ FE, cùng dữ liệu `GET /qr-codes/{code}/progress`), chủ repo yêu cầu 2026-12-15, Claude làm trong `../lean_wt/T-486` · [chi tiết](#t-486); **xong 2026-12-15**: đầu trang như PhieuKhachDau, dòng món có ảnh, test `theo-doi.test.tsx`

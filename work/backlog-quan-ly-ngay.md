@@ -138,7 +138,15 @@ chủ quán ghi cho **ngày mai** (ngày bán kế tiếp theo backend); đọc 
 thời tiết riêng (một nguồn).
 **Acceptance** test trước: mã ngoài năm mã bị từ chối; người không phải chủ quán bị `owner_only`; đọc lại đúng tập ô và ghi
 thêm; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-15 — Claude Code tự làm (chủ repo giao *"làm tiếp QLN-12"*, bước này là chỗ QLN-12 chờ), nhánh `QLN-12`,
+worktree `../lean_wt/QLN-12`, gốc `cb3505b` (QLN-11). Thiết kế ADR-161: bảng `weather_day` một dòng mỗi ngày bán, **năm cột
+cờ** thay cho tập mã (QC-04 không có kiểu mảng — lần đầu viết `text[]` bị `db-check` QC-04 bắt), ghi thêm `COLLATE "vi-x-icu"`
+(QD-60). Cửa `PUT` · `GET /weather-days/{sale_date}`, cửa ghi `thoitiet/ghi`, hợp đồng `0.109.0`, không mã lỗi mới. Test viết
+trước: `db/tests/qln03_weather_day.sql` (tầng 1) và `be/internal/thoitiet/thoi_tiet_test.go` (tầng 3: `TestQC14_ThoiTiet*`, `TestI018_ThoiTiet*` — mã lạ
+và mã lặp, `owner_only`, chỉ ngày mai, ghi lại là sửa có một vết, đọc lại đúng tập và ghi thêm). Không thêm ca vào
+`be/internal/don/vet_cua_test.go`: phép so tập ở đó chỉ nhận cửa `UPDATE … SET`, cửa upsert như `tongquan/dat_toi_thieu`
+không có ca; vết của cửa này do `TestI018_ThoiTietGhiLaiCungNgayLaSuaCoVet` giữ. Không thêm `I-0xx` (không tiền, không phép cộng). **Suy ra của phiên:** chỉ nhận ngày mai;
+mở rộng khi có lời.
 
 <a id="qln-04"></a>
 ### QLN-04 — Sổ câu nhắc nhanh và gửi tới người đang làm

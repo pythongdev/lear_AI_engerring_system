@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.108.0
+  version: 0.109.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -18,6 +18,8 @@ security:
 tags:
   - name: tingioden
     description: Tin giờ đến chủ quán gửi, người làm xác nhận; báo chủ quán mỗi giờ tính lúc đọc (QLN-02, ADR-160).
+  - name: thoitiet
+    description: Thời tiết một ngày bán do chủ quán tick, năm ô tick nhiều ô và ghi thêm (QLN-03, ADR-161).
   - name: chamcong
     description: Đọc, tick và huỷ ô công, chỉ chủ quán (NV-05).
   - name: nhanvien
@@ -565,6 +567,70 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ArrivalNotices'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /weather-days/{sale_date}:
+    put:
+      operationId: putWeatherDay
+      tags: [thoitiet]
+      summary: Chủ quán tick thời tiết ngày mai.
+      description: >-
+        Lớp chu_quan; người ghi là người của phiên. Kiểm hình trước quyền: sale_date YYYY-MM-DD; codes bắt buộc, mỗi mã
+        thuộc WeatherCode, không lặp, được rỗng; note null hoặc có ký tự khác khoảng trắng, tối đa 200 ký tự (sai trả
+        invalid_request kèm field). Không phải chủ quán trả owner_only (403). sale_date khác ngày mai theo lịch Việt Nam
+        trả invalid_request field sale_date. Tạo hoặc sửa nguyên tử, một dòng mỗi ngày bán; ghi lại cùng ngày sửa dòng cũ
+        có vết với lý do mã cửa thoitiet/ghi, người và lúc ghi là của lần mới nhất. Không phiên hoặc chỉ cookie khách trả
+        unauthenticated (401).
+      parameters:
+        - in: path
+          name: sale_date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeatherDayInput'
+      responses:
+        '200':
+          description: Thời tiết đã ghi cho ngày được chọn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherDay'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      operationId: getWeatherDay
+      tags: [thoitiet]
+      summary: Thời tiết đã ghi của một ngày bán.
+      description: >-
+        Lớp chu_quan. Kiểm hình trước quyền; sale_date sai trả invalid_request field sale_date. Ngày chưa ghi trả
+        weather_day null. read_at là now() database. Không phiên trả unauthenticated, người không phải chủ quán trả
+        owner_only.
+      parameters:
+        - in: path
+          name: sale_date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherDayRead'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -6662,6 +6728,55 @@ components:
           type: [integer, 'null']
           format: int64
           description: Số giờ tròn từ sent_at; null khi đã xác nhận, đã bị thay hoặc ngày làm đã qua (ADR-160 điểm 4).
+    WeatherCode:
+      type: string
+      enum: [nang, mua, ret, nom, gio_to]
+      description: Năm ô thời tiết — nắng · mưa · rét · nồm · gió to (shop-facts §8.12 lượt ba).
+    WeatherDayInput:
+      type: object
+      required: [codes, note]
+      properties:
+        codes:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/WeatherCode'
+        note:
+          type: [string, 'null']
+          maxLength: 200
+          pattern: '\S'
+    WeatherDay:
+      type: object
+      required: [sale_date, codes, note, person_id, person_name, recorded_at]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        codes:
+          type: array
+          description: Theo thứ tự cố định nang, mua, ret, nom, gio_to.
+          items:
+            $ref: '#/components/schemas/WeatherCode'
+        note:
+          type: [string, 'null']
+        person_id:
+          type: integer
+          format: int64
+        person_name:
+          type: string
+        recorded_at:
+          $ref: '#/components/schemas/Instant'
+    WeatherDayRead:
+      type: object
+      required: [sale_date, weather_day, read_at]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        weather_day:
+          oneOf:
+            - $ref: '#/components/schemas/WeatherDay'
+            - type: 'null'
+        read_at:
+          $ref: '#/components/schemas/Instant'
     ArrivalNotices:
       type: object
       required: [arrival_notices, read_at]
@@ -12910,6 +13025,11 @@ x-constraint-errors:
   arrival_notice_submission_code_check: invalid_request
   arrival_notice_submission_code_key: submission_code_conflict
   arrival_notice_worker_person_fkey: person_not_found
+  # QLN-03 (ADR-161): thời tiết — cửa kiểm ghi thêm trước khi ghi, ngày là ngày mai nên không đụng khoá.
+  weather_day_note_check: invalid_request
+  weather_day_person_fkey: internal
+  weather_day_pkey: internal
+  weather_day_sale_date_key: internal
   customer_account_pending_email_check: internal
   customer_account_pending_email_differs_check: internal
   customer_email_verification_account_fkey: internal
