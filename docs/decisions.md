@@ -10006,3 +10006,25 @@ tick, không phải giờ hẹn.
 - *Nhiều tin độc lập cho cùng người cùng ngày.* Chủ repo chọn *tin mới thay tin cũ* (lượt năm).
 
 **Applies to:** `QLN-02` · `QLN-11` · I-050 · ADR-137 · ADR-150 · `master_plan/shop-facts.md` §8.12 điểm 1.
+
+## ADR-161 — Cửa gọi món QR không đọc danh tính: trình duyệt đang đăng nhập tài khoản quán vẫn gọi món như khách
+
+**Status:** **Đã chốt** 2026-12-16 (Claude Code viết ở `T-498`, mức **L2**). Lời chủ repo 2026-12-16: *"bỏ feature trên ai
+đặt món cũng dc"* — bỏ câu báo T-485 và việc chặn đứng sau nó. Cách làm dưới đây là thiết kế của phiên.
+
+**Context:** `POST /qr-codes/{code}/orders` truyền người của phiên (cookie) cùng mã QR vào lớp `quay_hoac_khach`; có người
+thì lớp đòi người ấy đang đứng quầy, nên chủ quán hay nhân viên ngoài ca mở trang `/ban/[ma]` trên máy mình đã đăng nhập bị
+403 `not_on_counter_duty` (T-485 chỉ đổi câu báo). Đường web `POST /online-orders` đã bỏ qua danh tính từ ADR-088; hợp đồng
+cũng khai `security: []` cho cửa QR.
+
+**Decision:** handler đường QR dựng `authz.Caller` chỉ với mã QR, không đọc người của phiên — mọi lượt qua mã hiện hành là
+lượt của khách, bàn tra từ mã, không khai người thao tác. Đặt hộ tại quầy (`POST /table-orders`, có `dining_table_id`, không
+mã) giữ nguyên: đòi người đứng quầy. Lớp `quay_hoac_khach` và `authz` không đổi.
+
+**Consequences:** người của quán gọi qua QR thì đơn ghi như khách (`qr_table`, chờ duyệt), không mang tên người ấy — muốn đơn
+mang tên người thì đứng quầy và đặt hộ. Câu báo T-485 ở `fe/src/app/ban/_components/loi-khach.ts` không còn đường nào chạm tới.
+
+**Rejected:** *cho người ngoài quầy qua lớp khi có mã QR nhưng vẫn khai người thao tác* — đơn QR sẽ mang tên một người không
+đứng quầy, lẫn với đơn đặt hộ; *đổi lớp của cả cửa `don/tao_luot_goi`* — mở luôn đặt hộ tại quầy cho người ngoài ca.
+
+**Applies to:** `T-498` · `T-485` · ADR-088 · `docs/product/3-be/02-vai-va-quyen.md` dòng `quay_hoac_khach`.

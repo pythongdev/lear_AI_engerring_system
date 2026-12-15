@@ -144,6 +144,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-498 **Trình duyệt đang đăng nhập tài khoản quán (không đứng quầy) gửi lượt QR bị từ chối *not_on_counter_duty*, phải đăng xuất mới gọi món được** — L2 (luật quyền của cửa `don/tao_luot_goi` đường QR), chủ repo yêu cầu 2026-12-16 *"bỏ feature trên ai đặt món cũng dc"*, Claude làm trong `../lean_wt/T-498` · [chi tiết](#t-498); **xong 2026-12-16**: `taoHTTP` trong `be/internal/don/handler.go` không đọc người khi có mã QR, test `TestI023_NguoiQuanNgoaiQuayGoiQRNhuKhach`
 - [x] T-495 **Combo nhiều suất ở trang theo dõi kéo dài hàng (11 dòng suất), khó lướt** — L1 (chỉ FE), chủ repo bảo 2026-12-15 *"làm tiếp"* sau T-494, Claude làm · [chi tiết](#t-495); **xong 2026-12-15**: `SUAT_THAY` và `td-them` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T495
 - [x] T-494 **Khối *Chờ quán xác nhận* ở trang theo dõi chưa có ô đếm tổng bánh, giò, trứng như ngăn Xem lại** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"làm tiếp"* sau T-493, Claude làm · [chi tiết](#t-494); **xong 2026-12-15**: `DemThanhPhan` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T494
 - [x] T-496 **Form `/khach/dang-ky` đặt câu *Khai ít nhất số điện thoại hoặc Gmail* dưới nút Đăng ký, hai ô ấy không thành nhóm, mật khẩu không xem lại được** — L1 (chỉ giao diện; thân lệnh và luật kiểm không đổi), chủ repo yêu cầu 2026-12-15 (*"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"*); Claude làm trong `../lean_wt/T-495` · [chi tiết](#t-496); **xong 2026-12-15**: nhóm số điện thoại · Gmail, ô *Hiện mật khẩu*, test `T-495`
@@ -874,6 +875,24 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-498"></a>
+### T-498 — Cửa gọi món QR không đọc tài khoản đăng nhập, ai cầm mã cũng gọi được
+
+Chủ repo yêu cầu 2026-12-16, sau T-485: *"bỏ feature trên ai đặt món cũng dc"* — tức bỏ việc chặn trình duyệt đang đăng nhập
+tài khoản quán gửi lượt QR. Trước đây `POST /qr-codes/{code}/orders` truyền cả người của phiên vào `authz`; người ấy không đứng
+quầy thì lớp `quay_hoac_khach` trả `not_on_counter_duty`. Claude quyết (ADR-161): đường QR làm như đường web `POST /online-orders`
+đã làm từ ADR-088 — không đọc danh tính, chỉ mã QR hiện hành; hợp đồng vốn khai `security: []` cho cửa này. Đặt hộ tại quầy
+(`/table-orders`, có `dining_table_id`) không đổi: vẫn đòi người đứng quầy. Câu báo T-485 ở FE (`loi-khach.ts`) không còn đường
+nào chạm tới; gỡ file test của nó cần `git rm` (lệnh của chủ repo), nên để lại, ghi ở báo cáo.
+
+Acceptance:
+1. Chủ quán (không đứng quầy) gửi lượt qua mã QR hiện hành ⇒ 201, đơn `qr_table` `pending_confirmation` — test `TestI023_NguoiQuanNgoaiQuayGoiQRNhuKhach`.
+2. Cùng người ấy đặt hộ tại quầy (`dining_table_id`) vẫn ⇒ 403 `not_on_counter_duty` — cùng test, và test I-023 cũ.
+3. Ma trận `02-vai-va-quyen.md` dòng `quay_hoac_khach` nói đường QR không đọc người; ADR-161 ghi lý do.
+4. `./scripts/gate.sh` xanh.
+
+Bàn giao 2026-12-16: Claude làm, chưa review độc lập, nhánh `T-498`. Bằng chứng: gate xanh, be-check 36/36 gói, ca mới PASS.
 
 <a id="t-496"></a>
 ### T-496 — Form đăng ký khách: nhóm số điện thoại · Gmail và nút hiện mật khẩu
