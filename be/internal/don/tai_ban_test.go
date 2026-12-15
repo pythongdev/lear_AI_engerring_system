@@ -918,6 +918,21 @@ func TestI023_KhachQRVaoPhienCuaBanQuaMaHienHanh(t *testing.T) {
 	t.Logf("mã cũ ⇒ qr_code_not_current; mã mới vào cùng phiên: %s", c.anhPhien(t, phien))
 }
 
+// T-498 (ADR-161): trình duyệt đăng nhập tài khoản quán mà người ấy không đứng quầy vẫn gọi món qua mã QR
+// như khách; đặt hộ tại quầy bằng dining_table_id vẫn đòi người đứng quầy.
+func TestI023_NguoiQuanNgoaiQuayGoiQRNhuKhach(t *testing.T) {
+	c := dungBan(t)
+	ban, phien, _, _ := c.phienDangPhucVu(t, "bàn")
+	ma := c.capMaQR(t, ban)
+	q := c.post(t, "/qr-codes/"+ma+"/orders", c.chu, map[string]any{"submission_code": dauLanGui(t), "lines": []any{c.dong(false)}})
+	canDat(t, q, http.StatusCreated)
+	if q.chu("channel_code") != "qr_table" || q.chu("status") != "pending_confirmation" || q.so(t, "table_session_id") != phien {
+		t.Fatalf("người quán ngoài quầy gọi qua QR ⇒ đơn qr_table chờ duyệt ở phiên %d; nhận %v", phien, q.body)
+	}
+	canMa(t, c.datHo(t, c.chu, ban, dauLanGui(t), c.dong(false)), http.StatusForbidden, "not_on_counter_duty", "")
+	t.Logf("QR có phiên người quán ⇒ 201 qr_table; đặt hộ không đứng quầy ⇒ 403")
+}
+
 // --- Quyền: mọi cửa của quầy đòi người ĐANG đứng quầy (I-012, 02-vai-va-quyen.md) ------------------
 
 func TestI012_CuaTaiBanPhaiDungQuay(t *testing.T) {

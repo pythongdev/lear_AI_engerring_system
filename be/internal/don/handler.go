@@ -96,7 +96,13 @@ func (h handler) taoHTTP(c *gin.Context, qr string) {
 		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "lines"})
 		return
 	}
-	out, replay, err := h.svc.Tao(c.Request.Context(), authz.Caller{PersonID: nguoi(c), QRCode: qr}, yc)
+	// T-498 (ADR-161): đường QR không đọc danh tính, như khách web — trình duyệt đang đăng nhập tài khoản
+	// quán vẫn gọi món như khách; đặt hộ tại quầy (không mã) mới đòi người đứng quầy.
+	caller := authz.Caller{QRCode: qr}
+	if qr == "" {
+		caller.PersonID = nguoi(c)
+	}
+	out, replay, err := h.svc.Tao(c.Request.Context(), caller, yc)
 	if err != nil {
 		apierr.WriteError(c.Writer, err)
 		return
