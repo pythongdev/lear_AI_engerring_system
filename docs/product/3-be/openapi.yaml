@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.107.0
+  version: 0.108.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -6155,6 +6155,298 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /customer-accounts/current/display-name:
+    put:
+      operationId: renameCustomerAccount
+      tags: [khach]
+      security:
+        - CustomerIdentity: []
+      description: >-
+        ADR-156 điểm 4: không cần mật khẩu, không kiểm trùng. Tên bỏ khoảng trắng đầu cuối, rỗng hay quá 100 ký tự trả invalid_request trường display_name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerDisplayName'
+      responses:
+        '200':
+          description: Hồ sơ sau khi đổi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfile'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-accounts/current/phone:
+    put:
+      operationId: changeCustomerPhone
+      tags: [khach]
+      security:
+        - CustomerIdentity: []
+      description: >-
+        ADR-156 điểm 5, 7: gửi đúng một trong current_password · google_credential (thiếu hay thừa trả invalid_request). Tài khoản có mật khẩu gửi google_credential trả invalid_request trường current_password; tài khoản tạo bằng nút Google gửi current_password trả invalid_request trường google_credential. Sai mật khẩu trả login_failed; token sai hay của sub khác trả google_token_invalid. Số chuẩn hoá ADR-131; sai dạng trả identifier_invalid, rỗng trả invalid_request trường phone, trùng tài khoản chưa xoá khác trả phone_taken. Có hiệu lực ngay, không OTP.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerPhoneChange'
+      responses:
+        '200':
+          description: Hồ sơ sau khi đổi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfile'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-accounts/current/email:
+    put:
+      operationId: changeCustomerEmail
+      tags: [khach]
+      security:
+        - CustomerIdentity: []
+      description: >-
+        ADR-156 điểm 6, 7: xác thực lại như đổi số. Gmail mới vào pending_email, mã 24 giờ gửi sau khi giao dịch xong (gửi hỏng vẫn nhận yêu cầu); Gmail cũ vẫn đăng nhập tới khi xác nhận. Gõ đúng Gmail đang dùng thì bỏ Gmail chờ. Sai dạng trả identifier_invalid, trùng Gmail đã xác nhận trả email_taken, quá 3 mã trong giờ trả verification_rate_limited.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerEmailChange'
+      responses:
+        '202':
+          description: Hồ sơ với Gmail chờ mới.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfile'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-accounts/current/deletion:
+    post:
+      operationId: deleteCustomerAccount
+      tags: [khach]
+      security:
+        - CustomerIdentity: []
+      description: >-
+        ADR-156 điểm 1–3, 7: xác thực lại như đổi số. Một giao dịch dời số và Gmail sang deleted_phone · deleted_email, bỏ Gmail chờ, ghi deleted_at, nhả sub Google, khép mọi phiên với end_reason xoa_tai_khoan; xoá cookie như đăng xuất. Sổ địa chỉ, yêu thích và đơn cũ ở nguyên. Cùng số hay Gmail đăng ký lại là tài khoản mới.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerReauth'
+      responses:
+        '200':
+          description: Đã xoá; cookie khách bị xoá.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerOK'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-accounts/current/delivery-addresses:
+    get:
+      operationId: customerDeliveryAddresses
+      tags: [khach]
+      security:
+        - CustomerIdentity: []
+      description: >-
+        ADR-156 điểm 8: địa chỉ chưa bỏ của phiên khách, theo created_at, id tăng.
+      responses:
+        '200':
+          description: Sổ địa chỉ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddressList'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createDeliveryAddress
+      tags: [khach]
+      security:
+        - CustomerIdentity: []
+      description: >-
+        ADR-156 điểm 8, I-048: địa chỉ đầu tiên tự mặc định. Dòng thứ sáu trả delivery_address_limit_reached (422). Nhãn rỗng hay quá 40, địa chỉ rỗng hay quá 300, tên người nhận quá 100 trả invalid_request trường tương ứng; số người nhận sai trả identifier_invalid trường recipient_phone.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryAddressInput'
+      responses:
+        '201':
+          description: Địa chỉ vừa thêm.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddress'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-accounts/current/delivery-addresses/{delivery_address_id}:
+    put:
+      operationId: updateDeliveryAddress
+      tags: [khach]
+      security:
+        - CustomerIdentity: []
+      description: >-
+        Sửa tại chỗ, giữ cờ mặc định. Không có, đã bỏ hay thuộc khách khác trả delivery_address_not_found (404). Kiểm thân như POST.
+      parameters:
+        - in: path
+          name: delivery_address_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryAddressInput'
+      responses:
+        '200':
+          description: Địa chỉ sau khi sửa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddress'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-accounts/current/delivery-addresses/{delivery_address_id}/removal:
+    post:
+      operationId: removeDeliveryAddress
+      tags: [khach]
+      security:
+        - CustomerIdentity: []
+      description: >-
+        Ghi removed_at. Bỏ địa chỉ mặc định thì địa chỉ thêm sớm nhất còn lại thành mặc định. Không có, đã bỏ hay thuộc khách khác trả delivery_address_not_found (404). Không thân.
+      parameters:
+        - in: path
+          name: delivery_address_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Sổ sau khi bỏ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddressList'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-accounts/current/delivery-addresses/{delivery_address_id}/default:
+    post:
+      operationId: setDefaultDeliveryAddress
+      tags: [khach]
+      security:
+        - CustomerIdentity: []
+      description: >-
+        Một giao dịch hạ cờ cũ rồi đặt cờ mới; đúng một địa chỉ mặc định. Không có, đã bỏ hay thuộc khách khác trả delivery_address_not_found (404). Không thân.
+      parameters:
+        - in: path
+          name: delivery_address_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Sổ sau khi đổi mặc định.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddressList'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-account-deletions:
+    get:
+      operationId: customerAccountDeletions
+      tags: [khach]
+      description: >-
+        ADR-156 Sửa đổi 2026-12-10 (U-134): lớp chu_quan. Tài khoản khách đã xoá chưa có dòng đã biết, mới xoá nhất trước, tối đa 50. Người không phải chủ quán trả owner_only (403); không phiên hoặc chỉ cookie khách trả unauthenticated (401).
+      responses:
+        '200':
+          description: Danh sách đã xoá chưa biết.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletionList'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-account-deletions/acknowledgements:
+    post:
+      operationId: acknowledgeCustomerAccountDeletions
+      tags: [khach]
+      description: >-
+        ADR-156 Sửa đổi 2026-12-10 (U-134): lớp chu_quan, mã cửa khach/da_biet_xoa. Ghi đã biết cho 1…50 id, người đã biết là người của phiên; id đã có dòng thì bỏ qua. Danh sách rỗng, quá 50, id không có hay chưa xoá trả invalid_request trường customer_account_ids.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeletionAcknowledgement'
+      responses:
+        '200':
+          description: Đã ghi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerOK'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   securitySchemes:
     CustomerIdentity:
@@ -6513,6 +6805,7 @@ components:
     CustomerProfile:
       type: object
       required: [customer_account_id, display_name, phone, email, pending_email, delivery_name, delivery_phone, delivery_address]
+      description: delivery_name, delivery_phone, delivery_address đọc từ địa chỉ mặc định chưa bỏ của sổ (ADR-156 điểm 10).
       properties:
         customer_account_id:
           type: integer
@@ -6534,7 +6827,7 @@ components:
     CustomerDelivery:
       type: object
       required: [delivery_name, delivery_phone, delivery_address]
-      description: Chuỗi rỗng xoá giá trị đã nhớ; delivery_phone chuẩn hoá số điện thoại ADR-131.
+      description: Lớp đệm (ADR-156 điểm 10) — đủ số và địa chỉ thì sửa địa chỉ mặc định của sổ, chưa có thì thêm nhãn Nhà; ba chuỗi rỗng thì bỏ địa chỉ mặc định; thiếu số hay địa chỉ mà không rỗng cả ba trả invalid_request trường thiếu. delivery_phone chuẩn hoá số điện thoại ADR-131.
       properties:
         delivery_name:
           maxLength: 100
@@ -6569,6 +6862,127 @@ components:
         new_password:
           type: string
           minLength: 8
+    CustomerDisplayName:
+      type: object
+      required: [display_name]
+      properties:
+        display_name:
+          maxLength: 100
+          type: string
+    CustomerReauth:
+      type: object
+      description: ADR-156 điểm 7 — gửi đúng một trong current_password · google_credential. google_credential là ID token Google mới của đúng sub đang nối với tài khoản.
+      properties:
+        current_password:
+          type: string
+        google_credential:
+          type: string
+          minLength: 1
+    CustomerPhoneChange:
+      type: object
+      required: [phone]
+      description: Gửi đúng một trong current_password · google_credential.
+      properties:
+        phone:
+          type: string
+        current_password:
+          type: string
+        google_credential:
+          type: string
+          minLength: 1
+    CustomerEmailChange:
+      type: object
+      required: [email]
+      description: Gửi đúng một trong current_password · google_credential.
+      properties:
+        email:
+          maxLength: 254
+          type: string
+        current_password:
+          type: string
+        google_credential:
+          type: string
+          minLength: 1
+    DeliveryAddressInput:
+      type: object
+      required: [label, recipient_phone, address]
+      properties:
+        label:
+          maxLength: 40
+          type: string
+        recipient_name:
+          type: [string, "null"]
+          maxLength: 100
+        recipient_phone:
+          maxLength: 20
+          type: string
+        address:
+          maxLength: 300
+          type: string
+    DeliveryAddress:
+      type: object
+      required: [delivery_address_id, label, recipient_name, recipient_phone, address, is_default, created_at]
+      properties:
+        delivery_address_id:
+          type: integer
+          format: int64
+        label:
+          type: string
+        recipient_name:
+          type: [string, "null"]
+        recipient_phone:
+          type: string
+        address:
+          type: string
+        is_default:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+    DeliveryAddressList:
+      type: object
+      required: [addresses]
+      properties:
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryAddress'
+    DeletedCustomer:
+      type: object
+      required: [customer_account_id, display_name, deleted_phone, deleted_email, deleted_at]
+      properties:
+        customer_account_id:
+          type: integer
+          format: int64
+        display_name:
+          type: string
+        deleted_phone:
+          type: [string, "null"]
+        deleted_email:
+          type: [string, "null"]
+        deleted_at:
+          type: string
+          format: date-time
+    DeletionList:
+      type: object
+      required: [deletions]
+      properties:
+        deletions:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeletedCustomer'
+    DeletionAcknowledgement:
+      type: object
+      required: [customer_account_ids]
+      properties:
+        customer_account_ids:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: integer
+            format: int64
+            minimum: 1
     CustomerOK:
       type: object
       required: [status]
@@ -10826,6 +11240,8 @@ components:
         - favourite_line_not_found
         - favourite_set_not_found
         - favourite_limit_reached
+        - delivery_address_limit_reached
+        - delivery_address_not_found
         - leave_date_in_past
         - leave_notice_day_taken
         - leave_day_attendance_ticked
@@ -10987,6 +11403,8 @@ components:
         favourite_line_not_found: 404
         favourite_set_not_found: 404
         favourite_limit_reached: 422
+        delivery_address_limit_reached: 422
+        delivery_address_not_found: 404
         leave_date_in_past: 422
         leave_notice_day_taken: 409
         leave_day_attendance_ticked: 409
@@ -12428,33 +12846,34 @@ x-constraint-errors:
   customer_google_identity_account_key: unreviewed
   customer_google_identity_sub_key: unreviewed
   customer_google_identity_sub_check: unreviewed
-  # TKK-01 (ADR-156): dấu đã xoá, nhả sub, đã biết, sổ địa chỉ — cửa ở TKK-02 sẽ duyệt từng tên.
-  customer_account_deleted_check: unreviewed
-  customer_account_deleted_email_check: unreviewed
-  customer_account_deleted_email_length_check: unreviewed
-  customer_account_deleted_immutable_check: unreviewed
-  customer_account_deleted_phone_check: unreviewed
-  customer_google_identity_released_once_check: unreviewed
-  deleted_customer_ack_account_fkey: unreviewed
-  deleted_customer_ack_account_key: unreviewed
-  deleted_customer_ack_deleted_account_check: unreviewed
-  deleted_customer_ack_person_fkey: unreviewed
-  deleted_customer_ack_pkey: unreviewed
-  customer_delivery_address_account_fkey: unreviewed
-  customer_delivery_address_address_check: unreviewed
-  customer_delivery_address_address_length_check: unreviewed
-  customer_delivery_address_default_key: unreviewed
-  customer_delivery_address_deleted_account_check: unreviewed
-  customer_delivery_address_label_check: unreviewed
-  customer_delivery_address_label_length_check: unreviewed
-  customer_delivery_address_limit_check: unreviewed
-  customer_delivery_address_pkey: unreviewed
-  customer_delivery_address_recipient_name_check: unreviewed
-  customer_delivery_address_recipient_name_length_check: unreviewed
-  customer_delivery_address_recipient_phone_check: unreviewed
-  customer_delivery_address_removed_at_check: unreviewed
-  customer_delivery_address_removed_not_default_check: unreviewed
-  customer_delivery_address_removed_once_check: unreviewed
+  # TKK-01 (ADR-156): dấu đã xoá, nhả sub, đã biết, sổ địa chỉ — TKK-02 đã duyệt: tên khách chạm được bằng dữ
+  # liệu mình gửi mang mã công khai (khớp apierr), còn lại cửa chặn trước hay chỉ lỗi lập trình mới chạm ⇒ internal.
+  customer_account_deleted_check: internal
+  customer_account_deleted_email_check: internal
+  customer_account_deleted_email_length_check: internal
+  customer_account_deleted_immutable_check: internal
+  customer_account_deleted_phone_check: internal
+  customer_google_identity_released_once_check: internal
+  deleted_customer_ack_account_fkey: internal
+  deleted_customer_ack_account_key: internal
+  deleted_customer_ack_deleted_account_check: internal
+  deleted_customer_ack_person_fkey: internal
+  deleted_customer_ack_pkey: internal
+  customer_delivery_address_account_fkey: internal
+  customer_delivery_address_address_check: invalid_request
+  customer_delivery_address_address_length_check: invalid_request
+  customer_delivery_address_default_key: internal
+  customer_delivery_address_deleted_account_check: internal
+  customer_delivery_address_label_check: invalid_request
+  customer_delivery_address_label_length_check: invalid_request
+  customer_delivery_address_limit_check: delivery_address_limit_reached
+  customer_delivery_address_pkey: internal
+  customer_delivery_address_recipient_name_check: invalid_request
+  customer_delivery_address_recipient_name_length_check: invalid_request
+  customer_delivery_address_recipient_phone_check: identifier_invalid
+  customer_delivery_address_removed_at_check: internal
+  customer_delivery_address_removed_not_default_check: internal
+  customer_delivery_address_removed_once_check: internal
   # T-447 (ADR-158): tên không lọt ra cửa gấp/bỏ gấp là internal; trạng thái đơn dùng mã chuyển trạng thái.
   sales_order_urgency_cleared_after_marked_check: internal
   sales_order_urgency_cleared_by_iff_cleared_check: internal

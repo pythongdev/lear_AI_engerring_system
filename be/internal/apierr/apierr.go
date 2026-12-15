@@ -22,6 +22,8 @@ const (
 	CodeFavouriteLineNotFound          Code = "favourite_line_not_found"
 	CodeFavouriteSetNotFound           Code = "favourite_set_not_found"
 	CodeFavouriteLimitReached          Code = "favourite_limit_reached"
+	CodeDeliveryAddressLimitReached    Code = "delivery_address_limit_reached"
+	CodeDeliveryAddressNotFound        Code = "delivery_address_not_found"
 	CodeLeaveDateInPast                Code = "leave_date_in_past"
 	CodeLeaveNoticeDayTaken            Code = "leave_notice_day_taken"
 	CodeLeaveDayAttendanceTicked       Code = "leave_day_attendance_ticked"
@@ -197,6 +199,8 @@ var statusOf = map[Code]int{
 	CodeFavouriteLineNotFound:          404,
 	CodeFavouriteSetNotFound:           404,
 	CodeFavouriteLimitReached:          422,
+	CodeDeliveryAddressLimitReached:    422,
+	CodeDeliveryAddressNotFound:        404,
 	CodeLeaveDateInPast:                422,
 	CodeLeaveNoticeDayTaken:            409,
 	CodeLeaveDayAttendanceTicked:       409,
@@ -530,6 +534,16 @@ var constraintCodes = map[string]Code{
 	// Lần đổi bắt đầu trước mà ghi sau một lần đổi khác: now() của nó sớm hơn mốc cấp của mã
 	// vừa sinh, nên "thay trước lúc cấp" bị từ chối — cùng một ca chen nhau.
 	"qr_code_replaced_after_issued_check": CodeQRCodeIssueConflict,
+
+	// TKK-02 (ADR-156 điểm 8): sổ địa chỉ giao. Cửa đã kiểm trước; các tên này chỉ dịch khi lọt qua.
+	"customer_delivery_address_limit_check":                 CodeDeliveryAddressLimitReached,
+	"customer_delivery_address_label_check":                 CodeInvalidRequest,
+	"customer_delivery_address_label_length_check":          CodeInvalidRequest,
+	"customer_delivery_address_recipient_name_check":        CodeInvalidRequest,
+	"customer_delivery_address_recipient_name_length_check": CodeInvalidRequest,
+	"customer_delivery_address_address_check":               CodeInvalidRequest,
+	"customer_delivery_address_address_length_check":        CodeInvalidRequest,
+	"customer_delivery_address_recipient_phone_check":       CodeIdentifierInvalid,
 }
 
 // Error là hình lỗi chung trên dây (schema Error của hợp đồng).

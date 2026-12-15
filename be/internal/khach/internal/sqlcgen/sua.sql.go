@@ -11,23 +11,62 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const luuGiao = `-- name: LuuGiao :exec
-UPDATE customer_account SET delivery_name=$2,delivery_phone=$3,delivery_address=$4,delivery_updated_at=now() WHERE id=$1
+const doiTen = `-- name: DoiTen :exec
+UPDATE customer_account SET display_name=$2 WHERE id=$1
 `
 
-type LuuGiaoParams struct {
-	ID              int64
-	DeliveryName    pgtype.Text
-	DeliveryPhone   pgtype.Text
-	DeliveryAddress pgtype.Text
+type DoiTenParams struct {
+	ID          int64
+	DisplayName string
 }
 
-func (q *Queries) LuuGiao(ctx context.Context, arg LuuGiaoParams) error {
-	_, err := q.db.Exec(ctx, luuGiao,
-		arg.ID,
-		arg.DeliveryName,
-		arg.DeliveryPhone,
-		arg.DeliveryAddress,
-	)
+func (q *Queries) DoiTen(ctx context.Context, arg DoiTenParams) error {
+	_, err := q.db.Exec(ctx, doiTen, arg.ID, arg.DisplayName)
 	return err
+}
+
+const suaDiaChi = `-- name: SuaDiaChi :one
+UPDATE customer_delivery_address SET label=$3,recipient_name=$4,recipient_phone=$5,address=$6 WHERE id=$1 AND customer_account_id=$2 AND removed_at IS NULL
+RETURNING id,label,recipient_name,recipient_phone,address,is_default,created_at
+`
+
+type SuaDiaChiParams struct {
+	ID                int64
+	CustomerAccountID int64
+	Label             string
+	RecipientName     pgtype.Text
+	RecipientPhone    string
+	Address           string
+}
+
+type SuaDiaChiRow struct {
+	ID             int64
+	Label          string
+	RecipientName  pgtype.Text
+	RecipientPhone string
+	Address        string
+	IsDefault      bool
+	CreatedAt      pgtype.Timestamptz
+}
+
+func (q *Queries) SuaDiaChi(ctx context.Context, arg SuaDiaChiParams) (SuaDiaChiRow, error) {
+	row := q.db.QueryRow(ctx, suaDiaChi,
+		arg.ID,
+		arg.CustomerAccountID,
+		arg.Label,
+		arg.RecipientName,
+		arg.RecipientPhone,
+		arg.Address,
+	)
+	var i SuaDiaChiRow
+	err := row.Scan(
+		&i.ID,
+		&i.Label,
+		&i.RecipientName,
+		&i.RecipientPhone,
+		&i.Address,
+		&i.IsDefault,
+		&i.CreatedAt,
+	)
+	return i, err
 }

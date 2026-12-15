@@ -823,13 +823,55 @@ var cacCaVet = []caVet{
 			canDat(t, c.post(t, "/password-resets", 0, map[string]any{"token": thu.ma, "new_password": "mat-khau-vet-moi"}), 200)
 		}}
 	}},
-	// Ba cửa UPDATE của khách: cùng phép kiểm ảnh/lý do/số vết, actor phải NULL.
-	{"khach/luu_giao", func(t *testing.T, c canh) dichVet {
+	// Cửa UPDATE của khách: cùng phép kiểm ảnh/lý do/số vết, actor phải NULL. Từ TKK-02 khach/luu_giao là lớp đệm
+	// gọi cửa sổ địa chỉ, không còn câu UPDATE của riêng mình (ADR-156 điểm 10). Mỗi ca gọi cửa sao cho dòng đích chỉ
+	// bị một câu UPDATE chạm, vì trigger ghi một vết cho mỗi câu.
+	{"khach/doi_ten", func(t *testing.T, c canh) dichVet {
 		c, token, id, _ := khachVetSetup(t, c, nil)
-		return dichVet{"customer_account", id, 0, "delivery_name", nil, "Tên nhận kiểm vết", func() {
-			khachVetGoi(t, c, "PUT", "/customer-accounts/current/delivery-profile", token, map[string]any{
-				"delivery_name": "Tên nhận kiểm vết", "delivery_phone": "0912345678", "delivery_address": "Địa chỉ kiểm vết",
-			}, 200)
+		return dichVet{"customer_account", id, 0, "display_name", "Khách kiểm vết", "Khách kiểm vết mới", func() {
+			khachVetGoi(t, c, "PUT", "/customer-accounts/current/display-name", token, map[string]any{"display_name": "Khách kiểm vết mới"}, 200)
+		}}
+	}},
+	{"khach/ghi_lien_he", func(t *testing.T, c canh) dichVet {
+		c, token, id, _ := khachVetSetup(t, c, nil)
+		phone := fmt.Sprintf("09%08d", c.chu%100_000_000)
+		return dichVet{"customer_account", id, 0, "phone", nil, phone, func() {
+			khachVetGoi(t, c, "PUT", "/customer-accounts/current/phone", token, map[string]any{"phone": phone, "current_password": "mat-khau-vet-1"}, 200)
+		}}
+	}},
+	{"khach/xoa_tai_khoan", func(t *testing.T, c canh) dichVet {
+		// Gmail phải được xác nhận: tài khoản chỉ có Gmail chờ không có gì để dời sang deleted_* (câu hỏi mở, TKK-02).
+		c, token, id, _ := khachVetSetup(t, c, &thuVet{})
+		if _, err := c.owner.Exec(c.ctx, `INSERT INTO shop.customer_google_identity (customer_account_id, google_sub_code) VALUES ($1, $2)`, id, fmt.Sprintf("vet-sub-%d", c.chu)); err != nil {
+			t.Fatal(err)
+		}
+		g := c.docSo(t, "SELECT id FROM shop.customer_google_identity WHERE customer_account_id=$1", id)
+		return dichVet{"customer_google_identity", g, 0, "released_at", nil, "mốc", func() {
+			khachVetGoi(t, c, "POST", "/customer-accounts/current/deletion", token, map[string]any{"current_password": "mat-khau-vet-1"}, 200)
+		}}
+	}},
+	{"khach/sua_dia_chi", func(t *testing.T, c canh) dichVet {
+		c, token, _, _ := khachVetSetup(t, c, nil)
+		id := khachVetDiaChi(t, c, token, "Nhà")
+		return dichVet{"customer_delivery_address", id, 0, "address", "Địa chỉ Nhà", "Địa chỉ sửa", func() {
+			khachVetGoi(t, c, "PUT", fmt.Sprintf("/customer-accounts/current/delivery-addresses/%d", id), token, map[string]any{
+				"label": "Nhà", "recipient_phone": "0912345678", "address": "Địa chỉ sửa"}, 200)
+		}}
+	}},
+	{"khach/bo_dia_chi", func(t *testing.T, c canh) dichVet {
+		c, token, _, _ := khachVetSetup(t, c, nil)
+		khachVetDiaChi(t, c, token, "Nhà")
+		id := khachVetDiaChi(t, c, token, "Công ty")
+		return dichVet{"customer_delivery_address", id, 0, "removed_at", nil, "mốc", func() {
+			khachVetGoi(t, c, "POST", fmt.Sprintf("/customer-accounts/current/delivery-addresses/%d/removal", id), token, nil, 200)
+		}}
+	}},
+	{"khach/dat_mac_dinh", func(t *testing.T, c canh) dichVet {
+		c, token, _, _ := khachVetSetup(t, c, nil)
+		khachVetDiaChi(t, c, token, "Nhà")
+		id := khachVetDiaChi(t, c, token, "Công ty")
+		return dichVet{"customer_delivery_address", id, 0, "is_default", false, true, func() {
+			khachVetGoi(t, c, "POST", fmt.Sprintf("/customer-accounts/current/delivery-addresses/%d/default", id), token, nil, 200)
 		}}
 	}},
 	// Bốn cửa UPDATE của món yêu thích (YT-04, ADR-145, I-045): khách tự sửa, actor phải NULL như cửa khách.
@@ -1258,6 +1300,14 @@ func khachVetSetup(t *testing.T, c canh, mail taikhoan.Mailer) (canh, string, in
 		thu.xacNhan = ""
 	}
 	return c, token, int64(out["customer_account_id"].(float64)), email
+}
+
+// khachVetDiaChi thêm một địa chỉ qua cửa thật (thêm là INSERT, không tính vào ca UPDATE) và trả id.
+func khachVetDiaChi(t *testing.T, c canh, token, label string) int64 {
+	t.Helper()
+	out, _ := khachVetGoi(t, c, "POST", "/customer-accounts/current/delivery-addresses", token, map[string]any{
+		"label": label, "recipient_phone": "0912345678", "address": "Địa chỉ " + label}, 201)
+	return int64(out["delivery_address_id"].(float64))
 }
 
 // yeuthichVetSetup đăng ký một khách qua cửa thật, gắn thêm cửa yêu thích vào cùng server, rồi thả tim một dòng §4.8.

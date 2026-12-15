@@ -15,7 +15,6 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"log"
-	"strings"
 	"sync"
 	"time"
 )
@@ -205,19 +204,6 @@ func (s *Service) logout(ctx context.Context, token string) error {
 		return r.end(ctx, g.CustomerAccountID, g.CustomerSessionID, 0, "dang_xuat")
 	})
 }
-func (s *Service) delivery(ctx context.Context, token string, in Delivery) error {
-	in.Name = strings.TrimSpace(in.Name)
-	in.Phone = strings.TrimSpace(in.Phone)
-	in.Address = strings.TrimSpace(in.Address)
-	if in.Phone != "" {
-		k, p, e := dinhdanh.ChuanHoa(in.Phone)
-		if e != nil || k != dinhdanh.DienThoai {
-			return apierr.Error{Code: apierr.CodeIdentifierInvalid, Field: "delivery_phone"}
-		}
-		in.Phone = p
-	}
-	return s.run(ctx, token, LuuGiao, func(r repository, g authz.Granted) error { return r.delivery(ctx, g.CustomerAccountID, in) })
-}
 func (s *Service) changePassword(ctx context.Context, token, current, next string) error {
 	h, e := taikhoan.HashPassword(next)
 	if e != nil {
@@ -293,8 +279,13 @@ func (s *Service) reset(ctx context.Context, token, password string) error {
 		if e != nil {
 			return e
 		}
-		if _, e = r.Doc(ctx, m.CustomerAccountID); e != nil {
+		a, e := r.Doc(ctx, m.CustomerAccountID)
+		if e != nil {
 			return e
+		}
+		// ADR-156 điểm 3: mã chưa dùng của tài khoản đã xoá không mở lại được gì.
+		if a.DeletedAt.Valid {
+			return fail(apierr.CodeResetTokenInvalid)
 		}
 		m, e = r.Ma(ctx, taikhoan.TokenHash(token))
 		if errors.Is(e, pgx.ErrNoRows) {

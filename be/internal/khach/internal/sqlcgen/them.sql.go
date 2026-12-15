@@ -11,6 +11,22 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const ghiDaBiet = `-- name: GhiDaBiet :exec
+INSERT INTO deleted_customer_ack (customer_account_id,acknowledged_by_person_id)
+SELECT a.id,$1::bigint FROM customer_account a WHERE a.id=ANY($2::bigint[]) AND a.deleted_at IS NOT NULL
+AND NOT EXISTS (SELECT 1 FROM deleted_customer_ack k WHERE k.customer_account_id=a.id)
+`
+
+type GhiDaBietParams struct {
+	Column1 int64
+	Column2 []int64
+}
+
+func (q *Queries) GhiDaBiet(ctx context.Context, arg GhiDaBietParams) error {
+	_, err := q.db.Exec(ctx, ghiDaBiet, arg.Column1, arg.Column2)
+	return err
+}
+
 const ghiMatKhau = `-- name: GhiMatKhau :exec
 INSERT INTO customer_password(customer_account_id,password_hash) VALUES ($1,$2)
 `
@@ -66,6 +82,52 @@ type TaoXacNhanParams struct {
 func (q *Queries) TaoXacNhan(ctx context.Context, arg TaoXacNhanParams) error {
 	_, err := q.db.Exec(ctx, taoXacNhan, arg.CustomerAccountID, arg.Email, arg.TokenHash)
 	return err
+}
+
+const themDiaChi = `-- name: ThemDiaChi :one
+INSERT INTO customer_delivery_address (customer_account_id,label,recipient_name,recipient_phone,address,is_default)
+VALUES ($1,$2,$3,$4,$5,
+  NOT EXISTS (SELECT 1 FROM customer_delivery_address d WHERE d.customer_account_id=$1 AND d.removed_at IS NULL))
+RETURNING id,label,recipient_name,recipient_phone,address,is_default,created_at
+`
+
+type ThemDiaChiParams struct {
+	CustomerAccountID int64
+	Label             string
+	RecipientName     pgtype.Text
+	RecipientPhone    string
+	Address           string
+}
+
+type ThemDiaChiRow struct {
+	ID             int64
+	Label          string
+	RecipientName  pgtype.Text
+	RecipientPhone string
+	Address        string
+	IsDefault      bool
+	CreatedAt      pgtype.Timestamptz
+}
+
+func (q *Queries) ThemDiaChi(ctx context.Context, arg ThemDiaChiParams) (ThemDiaChiRow, error) {
+	row := q.db.QueryRow(ctx, themDiaChi,
+		arg.CustomerAccountID,
+		arg.Label,
+		arg.RecipientName,
+		arg.RecipientPhone,
+		arg.Address,
+	)
+	var i ThemDiaChiRow
+	err := row.Scan(
+		&i.ID,
+		&i.Label,
+		&i.RecipientName,
+		&i.RecipientPhone,
+		&i.Address,
+		&i.IsDefault,
+		&i.CreatedAt,
+	)
+	return i, err
 }
 
 const themTaiKhoan = `-- name: ThemTaiKhoan :one

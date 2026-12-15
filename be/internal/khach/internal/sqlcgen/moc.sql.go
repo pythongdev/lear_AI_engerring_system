@@ -31,12 +31,45 @@ func (q *Queries) DangXuatMoc(ctx context.Context) (interface{}, error) {
 	return now, err
 }
 
+const doiGmailMoc = `-- name: DoiGmailMoc :one
+SELECT now()
+`
+
+func (q *Queries) DoiGmailMoc(ctx context.Context) (interface{}, error) {
+	row := q.db.QueryRow(ctx, doiGmailMoc)
+	var now interface{}
+	err := row.Scan(&now)
+	return now, err
+}
+
 const doiMatKhauMoc = `-- name: DoiMatKhauMoc :one
 SELECT now()
 `
 
 func (q *Queries) DoiMatKhauMoc(ctx context.Context) (interface{}, error) {
 	row := q.db.QueryRow(ctx, doiMatKhauMoc)
+	var now interface{}
+	err := row.Scan(&now)
+	return now, err
+}
+
+const doiSoMoc = `-- name: DoiSoMoc :one
+SELECT now()
+`
+
+func (q *Queries) DoiSoMoc(ctx context.Context) (interface{}, error) {
+	row := q.db.QueryRow(ctx, doiSoMoc)
+	var now interface{}
+	err := row.Scan(&now)
+	return now, err
+}
+
+const luuGiaoMoc = `-- name: LuuGiaoMoc :one
+SELECT now()
+`
+
+func (q *Queries) LuuGiaoMoc(ctx context.Context) (interface{}, error) {
+	row := q.db.QueryRow(ctx, luuGiaoMoc)
 	var now interface{}
 	err := row.Scan(&now)
 	return now, err

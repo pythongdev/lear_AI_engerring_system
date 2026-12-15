@@ -97,7 +97,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-457 **Giao việc còn mã màu viết thẳng (~15 chỗ), chưa dùng token chung** — L1, lát 7 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-458 **Tài khoản khách còn mã màu viết thẳng (1 chỗ), chưa dùng token chung** — L1, lát 8 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-459 **Nút chat của khách còn mã màu viết thẳng (1 chỗ), chưa dùng token chung** — L1, lát 9 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
-- [ ] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Codex làm, Claude duyệt, sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
+- [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 - [ ] TKK-03 **Trang tài khoản khách và form đặt món chưa dùng sổ địa chỉ, chưa đổi được số · Gmail, chưa xoá được tài khoản** — L2, Codex làm, Claude duyệt và đo, sau TKK-02, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-03)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 
@@ -1757,7 +1757,25 @@ Acceptance:
 
 Scope: `be/internal/khach/`, `be/internal/authz/`, `be/internal/apierr/`, `be/cmd/server/`,
 `docs/product/3-be/openapi.yaml`, `docs/product/3-be/02-vai-va-quyen.md`, `fe/src/lib/api/schema.ts` (sinh lại),
-`work/backlog.md`.
+`work/backlog.md`. Thêm khi làm: `be/sqlc.yaml` (khai mười thư mục cửa mới), `docs/product/3-be/01-hop-dong-api.md` (§7),
+`be/internal/don/vet_cua_test.go` (test I-018 đòi mỗi cửa có UPDATE một ca vết: thêm sáu ca `khach/doi_ten`,
+`ghi_lien_he`, `xoa_tai_khoan`, `sua_dia_chi`, `bo_dia_chi`, `dat_mac_dinh`; bỏ ca `khach/luu_giao` vì cửa đệm không
+còn câu UPDATE của mình và ca ấy kiểm cột `delivery_name`).
+
+Bàn giao (2026-12-11): **Claude làm** thay Codex — chủ repo chọn 2026-12-11 vì Codex hết hạn mức tới 05:52 ngày 13/12;
+người duyệt: chưa có người duyệt độc lập. Nhánh `codex/TKK-02`, nền `542eb54`, đưa về clone chính bằng patch. Test hồi quy
+`be/cmd/server/tkk02_khach_test.go` (Claude viết trước, không sửa câu kiểm nào). Chỗ phiên đã chọn — kỹ thuật, **không**
+phải quyết định nghiệp vụ: (a) cửa nội bộ `khach/ghi_lien_he` (`theo_cua_goi`) giữ mọi ô số · Gmail · dấu đã xoá của
+`customer_account`, vì câu xoá phải sửa chúng trong một câu (CHECK `customer_account_deleted_check`) mà Gate 1f cho mỗi
+ô một cửa; câu xác nhận Gmail dời sang đó; (b) mã cửa `khach/da_biet_xoa`; (c) bỏ địa chỉ mặc định hạ cờ bằng câu riêng
+của cửa `dat_mac_dinh` ngay trước câu ghi `removed_at`, cùng giao dịch, vì ô `is_default` thuộc cửa ấy; (d) hình thân và
+trả về theo đầu file test; (e) `google_credential` gửi cho tài khoản có mật khẩu ⇒ `invalid_request` trường
+`current_password` (và ngược lại). Hợp đồng `0.101.0` (VH-24 vào trước với `0.100.0`): 26 tên ràng buộc của TKK-01 đã duyệt — 8 mang mã công khai khớp
+`apierr` (`limit_check` → `delivery_address_limit_reached`; `label`, `recipient_name`, `address` cùng bản `_length` →
+`invalid_request`; `recipient_phone_check` → `identifier_invalid`), 18 còn lại `internal` vì cửa chặn trước (khoá dòng,
+`NOT EXISTS`, phiên tài khoản đã xoá bị từ chối) hay chỉ lỗi lập trình mới chạm. Câu hỏi mở phiên này tìm ra: **U-138** — tài khoản chỉ có Gmail chờ
+xoá thì không có gì dời sang `deleted_*`, database từ chối (`internal_error`); chưa tự quyết, ca vết I-018 dùng tài khoản đã
+xác nhận Gmail. Việc tiếp: TKK-03 (giao diện).
 
 <a id="tkk-03"></a>
 #### TKK-03 — Giao diện: trang tài khoản khách và form đặt món (L2)
