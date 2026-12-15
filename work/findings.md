@@ -5512,7 +5512,7 @@ stage không. Commit `83fdd90` vẫn chờ chủ repo quyết (không tự amend
 2026-12-11, chủ repo chọn *"Cả luật lẫn hook"* (T-465): `CLAUDE.md` §6 thêm luật phiên tự commit làm trong worktree riêng;
 Gate 8 (`scripts/hooks/commit-msg`, luật 5) từ chối subject `<MÃ>:` khi có file đã stage ngoài scope của mã ấy — đặt ở
 commit-msg vì pre-commit chạy trước khi có subject. Test: `scripts/commit-msg.test.sh` tầng C. Commit `83fdd90`: chủ repo
-chọn để nguyên, ghi chú ở mục VH-20 của `work/backlog-van-hanh.md`.
+chọn để nguyên, ghi chú ở mục VH-20 của `work/backlog_done/backlog-van-hanh.md`.
 
 **Related task:**
 `VH-20` (nơi thấy), `T-436`, `T-465`

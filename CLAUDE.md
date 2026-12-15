@@ -80,7 +80,7 @@ is a bug to fix now.
 | Tasks — mô tả dài của **trang Nhân viên**, `NV-01`…`NV-13`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_NV.md` (T-394) |
 | Tasks — mô tả dài của **sửa trang Món yêu thích** theo bản thiết kế ui-ux-pro-max, `YEUTHICH-01`…`YEUTHICH-10`, kèm thứ tự, mức và ai làm | `work/backlog_mon_yeu_thich.md` (T-426) |
 | Tasks — mô tả dài của **trang gọi món QR** `/ban/[ma]` theo bản thiết kế ui-ux-pro-max, `QR-01`…`QR-17`, kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog-qr.md` (T-427) |
-| Tasks — mô tả dài của **trang Vận hành** `/chu-quan/van-hanh` theo bản thiết kế ui-ux-pro-max, `VH-01`…`VH-24` (đợt 2 từ VH-15, T-443), kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog-van-hanh.md` (T-429) |
+| Tasks — mô tả dài của **trang Vận hành** `/chu-quan/van-hanh` theo bản thiết kế ui-ux-pro-max, `VH-01`…`VH-24` (đợt 2 từ VH-15, T-443), kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog_done/backlog-van-hanh.md` (T-429) |
 | Tasks — mô tả dài của **trang theo dõi đơn khách** `/khach/don` theo bản thiết kế ui-ux-pro-max, `DKL-01`…`DKL-09`, kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog-don-khach-luot.md` (T-440) |
 | Tasks — mô tả dài của **trang *Quản lý hôm nay*** của chủ quán theo bản thiết kế ui-ux-pro-max, `QLN-01`…`QLN-16`, kèm bảng đối chiếu với API · DB · FE, thứ tự, mức và ai làm | `work/backlog-quan-ly-ngay.md` (T-460) |
 | Tasks — mô tả dài của **trang Tổng quan** `/chu-quan` theo bản thiết kế ui-ux-pro-max, `TQG-01`…`TQG-10`, kèm bảng đối chiếu khối · trang thật, thứ tự, mức và ai làm | `work/backlog-tong-quan.md` (T-492) |
