@@ -138,6 +138,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-488 **Trang theo dõi món lặp nhiều dòng cùng tên (mỗi lượt một dòng canh) nên rất dài** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"gom các món trùng tên lại cho gọn"*, Claude làm trong `../lean_wt/T-486` nhánh `T-488` · [chi tiết](#t-488); **xong 2026-12-15**: `gomMon`, test `theo-doi.test.tsx` ca T488
 - [x] T-486 **Trang theo dõi món `/ban/[ma]/theo-doi` rời rạc, không ảnh, khác ngăn *Xem lại*** — L1 (chỉ FE, cùng dữ liệu `GET /qr-codes/{code}/progress`), chủ repo yêu cầu 2026-12-15, Claude làm trong `../lean_wt/T-486` · [chi tiết](#t-486); **xong 2026-12-15**: đầu trang như PhieuKhachDau, dòng món có ảnh, test `theo-doi.test.tsx`
 - [x] T-485 **Trang khách gửi lượt khi trình duyệt đang đăng nhập tài khoản quán thì báo *"kiểm tra lại thông tin"* — lạc hướng** — L1 (chỉ FE, một câu mới cho mã `not_on_counter_duty`, chủ repo chọn 2026-12-15), Claude làm trong `../lean_wt/T-485` · [chi tiết](#t-485); **xong 2026-12-15**: `loiKhach` có câu riêng, test `qr-tai-khoan-quan.test.tsx`
 - [x] T-483 **Gửi lượt QR bị từ chối thì câu báo nằm cuối menu, sau thanh giỏ — khách tưởng đã gửi** — L1 (chỉ FE, không đổi chữ), chủ repo đồng ý 2026-12-14 sau khi thử T-482 (lượt bị `shop_not_seeing_orders` mà không thấy câu báo); Claude làm trong `../lean_wt/T-483` · [chi tiết](#t-483); **xong 2026-12-15**: câu báo lỗi gửi dính ngay trên `ThanhGio`, test `qr-loi-gui-dinh.test.tsx`
@@ -855,6 +856,19 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 ## Chi tiết — việc cần làm
 
 <a id="t-481"></a>
+### T-488 — Gom món trùng tên ở trang theo dõi món
+
+Chủ repo xem T-486 ở `/ban/3/theo-doi` rồi yêu cầu 2026-12-15: *"gom các món trùng tên lại cho gọn"*. Claude quyết cách gom: trong
+từng khối (*Chờ quán xác nhận*, *Đơn đã đặt*) các dòng cùng `item_name` thành một hàng, số lượng là tổng `quantity`; dưới tên là
+các biến thể cộng số — lựa chọn của món lẻ (*Không rau ×3 · Ít rau ×3*), suất của combo theo tên · lựa chọn. Hàng đã gom **không
+hiện giá**: cộng `line_total_vnd` ở FE trái `docs/product/4-fe/01-khung-fe.md` §6 hàng *Số tiền*; tổng đơn vẫn là
+`lines_total_vnd` của backend.
+
+Acceptance:
+1. Hai dòng cùng tên khác lựa chọn ⇒ một hàng, ×tổng số, dòng phụ từng lựa chọn ×số — test `theo-doi.test.tsx`.
+2. Combo cùng tên ⇒ một hàng, suất cùng tên · lựa chọn cộng số; hàng không có giá, *Tổng tiền đơn* vẫn số backend — test `theo-doi.test.tsx`.
+3. Test cũ xanh; `./scripts/gate.sh` xanh.
+
 ### T-486 — Trang theo dõi món gọn lại theo kiểu ngăn *Xem lại*, có ảnh món
 
 Chủ repo yêu cầu 2026-12-15: *"`/ban/3/theo-doi` hiện tại design không tốt, dùng ui-ux-pro-max design cho gọn hơn và cần có hình

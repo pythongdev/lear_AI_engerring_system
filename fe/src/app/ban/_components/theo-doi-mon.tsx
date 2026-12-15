@@ -36,19 +36,39 @@ function SoBanh({ items, cot, field }: { items: ThuVanHanh[]; cot: Cot; field: S
   })}</>;
 }
 
-// T-486: dòng món theo dòng giỏ của ngăn Xem lại — ảnh 56 px, tên · lựa chọn · giá dòng backend, số lượng bên phải.
-// Dòng chờ duyệt không có giá (hienTien=false): quán chưa nhận thì tiền chưa vào tổng.
-function DongMon({ dong, hienTien }: { dong: components["schemas"]["PriceLine"]; hienTien: boolean }) {
-  const luaChon = dong.options.map((o) => o.option_name).join(" · ");
-  const combo = dong.menu_combo_id !== undefined;
+type DongGia = components["schemas"]["PriceLine"];
+type NhomMon = { ten: string; combo: boolean; so: number; bienThe: { nhan: string; so: number }[] };
+const tenLuaChon = (d: DongGia) => d.options.map((o) => o.option_name).join(" · ");
+
+// T-488: gom các dòng cùng tên trong một khối — số lượng cộng lại, dưới tên là biến thể cộng số: lựa chọn của món lẻ,
+// suất (tên · lựa chọn) của combo. Không cộng tiền ở FE (01-khung-fe §6 hàng Số tiền) nên hàng đã gom không có giá.
+function gomMon(lines: DongGia[]): NhomMon[] {
+  const nhom = new Map<string, { combo: boolean; so: number; bienThe: Map<string, number> }>();
+  for (const d of lines) {
+    const n = nhom.get(d.item_name) ?? { combo: d.menu_combo_id !== undefined, so: 0, bienThe: new Map<string, number>() };
+    n.so += d.quantity;
+    const them = (nhan: string, so: number) => n.bienThe.set(nhan, (n.bienThe.get(nhan) ?? 0) + so);
+    if (d.portions?.length) {
+      if (d.options.length) them(tenLuaChon(d), d.quantity);
+      for (const p of d.portions) them(tenLuaChon(p) ? `${p.item_name} · ${tenLuaChon(p)}` : p.item_name, p.quantity);
+    } else them(tenLuaChon(d), d.quantity);
+    nhom.set(d.item_name, n);
+  }
+  return [...nhom].map(([ten, n]) => ({ ten, combo: n.combo, so: n.so,
+    bienThe: [...n.bienThe].filter(([nhan]) => nhan).map(([nhan, so]) => ({ nhan, so })) }));
+}
+
+// T-486: dòng món theo dòng giỏ của ngăn Xem lại — ảnh 56 px, tên, biến thể, số lượng bên phải.
+function DongMon({ mon }: { mon: NhomMon }) {
+  const motBienThe = !mon.combo && mon.bienThe.length === 1 && mon.bienThe[0].so === mon.so;
   return <li className="td-dong">
-    <AnhSanPham ten={dong.item_name} combo={combo} anhMenu={combo ? "/images/san-pham/combo-menu.png" : undefined} className="td-dong__anh" />
-    <div className="td-dong__chu"><strong>{dong.item_name}</strong>
-      {luaChon && <p>{luaChon}</p>}
-      {dong.portions?.map((p, i) => <p key={i}>{p.item_name} · {p.options.map((o) => o.option_name).join(" · ")} ×{p.quantity}</p>)}
-      {hienTien && <p className="td-dong__gia">{dong.line_total_vnd === 0 ? "Miễn phí" : tien(dong.line_total_vnd)}</p>}
+    <AnhSanPham ten={mon.ten} combo={mon.combo} anhMenu={mon.combo ? "/images/san-pham/combo-menu.png" : undefined} className="td-dong__anh" />
+    <div className="td-dong__chu"><strong>{mon.ten}</strong>
+      {motBienThe ? <p>{mon.bienThe[0].nhan}</p>
+        : mon.combo ? mon.bienThe.map((b) => <p key={b.nhan}>{b.nhan} ×{b.so}</p>)
+        : mon.bienThe.length > 0 && <p>{mon.bienThe.map((b) => `${b.nhan} ×${b.so}`).join(" · ")}</p>}
     </div>
-    <span className="td-dong__so">×{dong.quantity}</span>
+    <span className="td-dong__so">×{mon.so}</span>
   </li>;
 }
 
@@ -72,6 +92,7 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
     ? luot === 0 ? "Không còn lượt nào gọi trước bạn" : <>Còn <strong className="td-queue-count">{luot}</strong> lượt gọi trước bạn đang chờ món</>
     : choDuyet ? "Quán chưa xác nhận món của bạn" : duMon ? "Bàn bạn đã nhận đủ món" : null;
 
+  const daDat = session ? gomMon(session.lines) : [];
   const banDangXem = data ? (session?.tables.length ? session.tables : [data.table_label]).map(nhanBan).join(" + ") : null;
   const gioDoc = data && new Date(data.read_at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
@@ -117,11 +138,11 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
         {session.pending_lines.length > 0 && <section className="td-card td-pending" aria-label="Chờ quán xác nhận">
           <div className="td-muc"><Hourglass aria-hidden="true" size={16} /><h2>Chờ quán xác nhận</h2></div>
           <p className="td-note">{choDuyet ? "Món vừa gửi đang chờ quán nhận. Tiến độ và tổng tiền sẽ hiện sau khi quán xác nhận." : "Món vừa gửi đang chờ quán nhận, chưa nằm trong tiến độ và tổng tiền bên dưới."}</p>
-          <ul className="td-ds" aria-label="Món chờ quán xác nhận">{session.pending_lines.map((dong, i) => <DongMon key={i} dong={dong} hienTien={false} />)}</ul>
+          <ul className="td-ds" aria-label="Món chờ quán xác nhận">{gomMon(session.pending_lines).map((mon) => <DongMon key={mon.ten} mon={mon} />)}</ul>
         </section>}
         {session.lines.length > 0 && <section className="td-card" aria-label="Đơn đã đặt">
-          <div className="td-muc"><h2>Đơn đã đặt</h2><span className="td-muc__phu">{session.lines.length} dòng · quán đã nhận</span></div>
-          <ul className="td-ds" aria-label="Món quán đã nhận">{session.lines.map((dong, i) => <DongMon key={i} dong={dong} hienTien={true} />)}</ul>
+          <div className="td-muc"><h2>Đơn đã đặt</h2><span className="td-muc__phu">{daDat.length} món · quán đã nhận</span></div>
+          <ul className="td-ds" aria-label="Món quán đã nhận">{daDat.map((mon) => <DongMon key={mon.ten} mon={mon} />)}</ul>
           <p className="td-total"><span>Tổng tiền đơn</span><strong>{tien(session.lines_total_vnd)}</strong></p>
           <p className="td-note">Món chưa ra thì quầy chưa tính tiền.</p>
         </section>}

@@ -88,19 +88,38 @@ it("T372: bảng dùng cột Vận hành, gom đúng ba loại trứng và giò,
   expect(screen.getAllByText("123.456đ")).toHaveLength(2);
 });
 
-it("T486: đơn đã đặt hiện thẳng theo dòng giỏ Xem lại — ảnh, tên, lựa chọn, giá dòng backend, ×số lượng; tổng backend", () => {
-  mo(mau({ lines: [{ ...line("Bánh cuốn"), options: [{ menu_option_id: 1, option_group_name: "Nhân", option_name: "Thịt", surcharge_vnd: 0 }] }] }));
+const chon = (option_name: string) => ({ menu_option_id: 1, option_group_name: "Rau", option_name, surcharge_vnd: 0 });
+
+it("T486: đơn đã đặt hiện thẳng theo dòng giỏ Xem lại — ảnh, tên, lựa chọn, ×số lượng; tổng backend", () => {
+  mo(mau({ lines: [{ ...line("Bánh cuốn"), options: [chon("Thịt")] }] }));
   const region = screen.getByRole("region", { name: "Đơn đã đặt" });
   expect(within(region).queryByRole("button")).toBeNull();
   const dong = within(within(region).getByRole("list", { name: "Món quán đã nhận" })).getAllByRole("listitem");
   expect(dong).toHaveLength(1);
   expect(within(dong[0]).getByRole("img", { name: "Bánh cuốn" })).toBeTruthy();
-  expect(dong[0].textContent).toBe("Bánh cuốnThịt2.468đ×2");
-  expect(within(region).getByText("1 dòng · quán đã nhận")).toBeTruthy();
+  expect(dong[0].textContent).toBe("Bánh cuốnThịt×2");
+  expect(within(region).getByText("1 món · quán đã nhận")).toBeTruthy();
   expect(within(region).getByText("Tổng tiền đơn")).toBeTruthy();
   expect(within(region).getByText("789.012đ")).toBeTruthy();
   expect(within(region).getByText("Món chưa ra thì quầy chưa tính tiền.")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Gọi thêm món" }).getAttribute("href")).toBe("/ban/ma-4");
+});
+
+it("T488: dòng cùng tên gom một hàng — món lẻ cộng theo lựa chọn, combo cộng theo suất; hàng không có giá, tổng vẫn backend", () => {
+  const canh = (rau: string, quantity: number) => ({ ...line("Canh bánh cuốn"), quantity, options: [chon(rau)] });
+  const suat = (quantity: number) => ({ ...line("Đầy đủ"), menu_combo_id: 3, quantity, portions: [
+    { ...line("Bánh cuốn"), quantity: quantity * 3, options: [chon("Thịt")] }, { ...line("Giò bán rời"), quantity }] });
+  mo(mau({ lines: [canh("Không rau", 1), suat(1), canh("Ít rau", 1), canh("Không rau", 2), suat(2)] }));
+  const region = screen.getByRole("region", { name: "Đơn đã đặt" });
+  const dong = within(within(region).getByRole("list", { name: "Món quán đã nhận" })).getAllByRole("listitem");
+  expect(dong.map((d) => `${d.querySelector(".td-dong__chu")!.textContent}${d.querySelector(".td-dong__so")!.textContent}`)).toEqual([
+    "Canh bánh cuốnKhông rau ×3 · Ít rau ×1×4",
+    "Đầy đủBánh cuốn · Thịt ×9Giò bán rời ×3×3",
+  ]);
+  expect(within(dong[1]).getByRole("img", { name: "Ảnh combo Đầy đủ" })).toBeTruthy();
+  expect(within(region).getByText("2 món · quán đã nhận")).toBeTruthy();
+  expect(region.textContent).not.toContain("2.468đ");
+  expect(within(region).getByText("789.012đ")).toBeTruthy();
 });
 
 it("T486: đầu trang có ảnh quán, nút về trang gọi món; dòng chờ duyệt có ảnh, không giá; chỉ chờ duyệt thì ẩn Đơn đã đặt", () => {
