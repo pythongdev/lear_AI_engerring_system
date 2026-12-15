@@ -499,6 +499,6 @@ thiết kế: có lựa chọn thì chỉ ghi lựa chọn (*Bàn 01 · Thịt*)
 
 [↑ đầu file](#top)
 
-[html]: ../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max.html
-[khung]: ../docs/product/4-fe/01-khung-fe.md
-[api]: ../docs/product/3-be/openapi.yaml
+[html]: ../../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max.html
+[khung]: ../../docs/product/4-fe/01-khung-fe.md
+[api]: ../../docs/product/3-be/openapi.yaml
