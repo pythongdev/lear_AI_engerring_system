@@ -138,6 +138,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-486 **Trang theo dõi món `/ban/[ma]/theo-doi` rời rạc, không ảnh, khác ngăn *Xem lại*** — L1 (chỉ FE, cùng dữ liệu `GET /qr-codes/{code}/progress`), chủ repo yêu cầu 2026-12-15, Claude làm trong `../lean_wt/T-486` · [chi tiết](#t-486); **xong 2026-12-15**: đầu trang như PhieuKhachDau, dòng món có ảnh, test `theo-doi.test.tsx`
 - [x] T-485 **Trang khách gửi lượt khi trình duyệt đang đăng nhập tài khoản quán thì báo *"kiểm tra lại thông tin"* — lạc hướng** — L1 (chỉ FE, một câu mới cho mã `not_on_counter_duty`, chủ repo chọn 2026-12-15), Claude làm trong `../lean_wt/T-485` · [chi tiết](#t-485); **xong 2026-12-15**: `loiKhach` có câu riêng, test `qr-tai-khoan-quan.test.tsx`
 - [x] T-483 **Gửi lượt QR bị từ chối thì câu báo nằm cuối menu, sau thanh giỏ — khách tưởng đã gửi** — L1 (chỉ FE, không đổi chữ), chủ repo đồng ý 2026-12-14 sau khi thử T-482 (lượt bị `shop_not_seeing_orders` mà không thấy câu báo); Claude làm trong `../lean_wt/T-483` · [chi tiết](#t-483); **xong 2026-12-15**: câu báo lỗi gửi dính ngay trên `ThanhGio`, test `qr-loi-gui-dinh.test.tsx`
 - [x] T-482 **Gửi bếp xong ở `/ban/[ma]`, màn gọi món vẫn giữ lựa chọn, ô tìm, danh mục đang chọn — chưa về trạng thái ban đầu** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-14 (*"khi tôi ấn gửi bếp thì thông tin mua hàng cần dc reset để về trạng thái ban đầu"*); Claude làm trong `../lean_wt/T-482` · [chi tiết](#t-482); **xong 2026-12-14**: 115 test `fe/src/app/ban` xanh (2 ca mới ở `qr-gui-xong-dat-lai.test.tsx`, ca thành công đỏ khi bỏ bản sửa)
@@ -854,6 +855,21 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 ## Chi tiết — việc cần làm
 
 <a id="t-481"></a>
+### T-486 — Trang theo dõi món gọn lại theo kiểu ngăn *Xem lại*, có ảnh món
+
+Chủ repo yêu cầu 2026-12-15: *"`/ban/3/theo-doi` hiện tại design không tốt, dùng ui-ux-pro-max design cho gọn hơn và cần có hình
+ảnh, làm giống mục Xem lại · Bàn 3; cập nhật code luôn, không cần file html"*. Claude quyết phạm vi: chỉ đổi trình bày, cùng một
+lời đọc `GET /qr-codes/{code}/progress`, cùng khoá Query, cùng chu kỳ 15 giây; tiền chỉ định dạng số backend. Đầu trang theo
+`PhieuKhachDau` (ảnh quán 44 px, tên quán, `h1` *Bàn N* dạng viên); dòng món chờ duyệt và đơn đã đặt theo dòng giỏ của *Xem lại*
+— ảnh món 56 px qua `AnhSanPham`, tên · lựa chọn · giá dòng, số lượng bên phải; đơn đã đặt hiện thẳng (bỏ nút gập vì đây là nội
+dung chính); lượt gọi trước gọn thành một hàng số to + câu; bảng số bánh giữ nguyên dữ liệu và cột.
+
+Acceptance:
+1. Đầu trang có ảnh quán, `h1` *Bàn 4 + Bàn 5*, mốc cập nhật giờ Việt Nam; liên kết về trang gọi món — test `theo-doi.test.tsx`.
+2. Mỗi dòng đơn đã đặt và dòng chờ duyệt có ảnh món, tên, lựa chọn, ×số lượng; dòng đã đặt có giá dòng backend, dòng chờ không có
+   giá — test `theo-doi.test.tsx`.
+3. Các ca T372 cũ (lượt trước, bảng số bánh, chưa gọi, mã cũ, lỗi mạng giữ số cũ, 15 giây) vẫn xanh; `./scripts/gate.sh` xanh.
+
 ### T-485 — Câu báo rõ khi trình duyệt đang đăng nhập tài khoản của quán
 
 Chủ repo gửi ảnh 2026-12-15: gửi lượt ở `/ban/3` nhận *"Chưa gửi được phiếu. Bạn vui lòng kiểm tra lại thông tin."*. Claude tái

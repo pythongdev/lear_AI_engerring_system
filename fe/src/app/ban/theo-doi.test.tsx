@@ -88,23 +88,29 @@ it("T372: bảng dùng cột Vận hành, gom đúng ba loại trứng và giò,
   expect(screen.getAllByText("123.456đ")).toHaveLength(2);
 });
 
-it("T372: đơn thu gọn mặc định, tổng backend và câu tính tiền luôn hiện; mở dùng dòng đã ghi", () => {
-  mo();
+it("T486: đơn đã đặt hiện thẳng theo dòng giỏ Xem lại — ảnh, tên, lựa chọn, giá dòng backend, ×số lượng; tổng backend", () => {
+  mo(mau({ lines: [{ ...line("Bánh cuốn"), options: [{ menu_option_id: 1, option_group_name: "Nhân", option_name: "Thịt", surcharge_vnd: 0 }] }] }));
   const region = screen.getByRole("region", { name: "Đơn đã đặt" });
-  const button = within(region).getByRole("button", { name: "Xem đơn đã đặt (1 dòng)" });
-  const detail = document.getElementById(button.getAttribute("aria-controls")!)!;
-  expect(button.getAttribute("aria-expanded")).toBe("false");
-  expect(detail.hidden).toBe(true);
+  expect(within(region).queryByRole("button")).toBeNull();
+  const dong = within(within(region).getByRole("list", { name: "Món quán đã nhận" })).getAllByRole("listitem");
+  expect(dong).toHaveLength(1);
+  expect(within(dong[0]).getByRole("img", { name: "Bánh cuốn" })).toBeTruthy();
+  expect(dong[0].textContent).toBe("Bánh cuốnThịt2.468đ×2");
+  expect(within(region).getByText("1 dòng · quán đã nhận")).toBeTruthy();
   expect(within(region).getByText("Tổng tiền đơn")).toBeTruthy();
   expect(within(region).getByText("789.012đ")).toBeTruthy();
   expect(within(region).getByText("Món chưa ra thì quầy chưa tính tiền.")).toBeTruthy();
-  fireEvent.click(button);
-  expect(detail.hidden).toBe(false);
-  expect(screen.getByRole("button", { name: "Ẩn đơn đã đặt" }).getAttribute("aria-expanded")).toBe("true");
-  expect(within(detail).getByText(/Đơn đã nhận ·.*Số lượng 2 · 2.468đ/)).toBeTruthy();
-  fireEvent.click(button);
-  expect(detail.hidden).toBe(true);
   expect(screen.getByRole("link", { name: "Gọi thêm món" }).getAttribute("href")).toBe("/ban/ma-4");
+});
+
+it("T486: đầu trang có ảnh quán, nút về trang gọi món; dòng chờ duyệt có ảnh, không giá; chỉ chờ duyệt thì ẩn Đơn đã đặt", () => {
+  mo(mau({ orders_ahead: null, items: [], lines: [], lines_total_vnd: 0, pending_lines: [line("Bánh cuốn")] }));
+  expect(screen.getByRole("link", { name: "Về trang gọi món" }).getAttribute("href")).toBe("/ban/ma-4");
+  expect(document.querySelector(".qr-dau__anh img")).toBeTruthy();
+  const cho = within(screen.getByRole("region", { name: "Chờ quán xác nhận" })).getAllByRole("listitem");
+  expect(within(cho[0]).getByRole("img", { name: "Bánh cuốn" })).toBeTruthy();
+  expect(cho[0].textContent).toBe("Bánh cuốn×2");
+  expect(screen.queryByRole("region", { name: "Đơn đã đặt" })).toBeNull();
 });
 
 it.each([null, { ...mau().session!, lines: [], pending_lines: [] }])("T372: chưa gọi khi session null hoặc cả hai mảng dòng rỗng", (session) => {
