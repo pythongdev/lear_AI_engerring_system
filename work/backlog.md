@@ -138,6 +138,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-485 **Trang khách gửi lượt khi trình duyệt đang đăng nhập tài khoản quán thì báo *"kiểm tra lại thông tin"* — lạc hướng** — L1 (chỉ FE, một câu mới cho mã `not_on_counter_duty`, chủ repo chọn 2026-12-15), Claude làm trong `../lean_wt/T-485` · [chi tiết](#t-485); **xong 2026-12-15**: `loiKhach` có câu riêng, test `qr-tai-khoan-quan.test.tsx`
 - [x] T-483 **Gửi lượt QR bị từ chối thì câu báo nằm cuối menu, sau thanh giỏ — khách tưởng đã gửi** — L1 (chỉ FE, không đổi chữ), chủ repo đồng ý 2026-12-14 sau khi thử T-482 (lượt bị `shop_not_seeing_orders` mà không thấy câu báo); Claude làm trong `../lean_wt/T-483` · [chi tiết](#t-483); **xong 2026-12-15**: câu báo lỗi gửi dính ngay trên `ThanhGio`, test `qr-loi-gui-dinh.test.tsx`
 - [x] T-482 **Gửi bếp xong ở `/ban/[ma]`, màn gọi món vẫn giữ lựa chọn, ô tìm, danh mục đang chọn — chưa về trạng thái ban đầu** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-14 (*"khi tôi ấn gửi bếp thì thông tin mua hàng cần dc reset để về trạng thái ban đầu"*); Claude làm trong `../lean_wt/T-482` · [chi tiết](#t-482); **xong 2026-12-14**: 115 test `fe/src/app/ban` xanh (2 ca mới ở `qr-gui-xong-dat-lai.test.tsx`, ca thành công đỏ khi bỏ bản sửa)
 - [x] T-481 **Ngăn *Xem lại* ở `/ban/[ma]` chưa theo bản thiết kế `xem-lai-ui-ux-pro-max.html`** — L1 (chỉ FE, chữ mới cho khách chủ repo duyệt 2026-12-14), sau T-479; Claude làm · [chi tiết](#t-481); **xong 2026-12-14**: 113 test `fe/src/app/ban` xanh (3 ca mới ở `qr-xem-lai-gon.test.tsx`), ảnh 390 px sáng/tối/lỗi ở `../lean_wt/_claude_logs/T-481/`
@@ -853,6 +854,19 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 ## Chi tiết — việc cần làm
 
 <a id="t-481"></a>
+### T-485 — Câu báo rõ khi trình duyệt đang đăng nhập tài khoản của quán
+
+Chủ repo gửi ảnh 2026-12-15: gửi lượt ở `/ban/3` nhận *"Chưa gửi được phiếu. Bạn vui lòng kiểm tra lại thông tin."*. Claude tái
+hiện: trình duyệt đăng nhập `chu@quan.test` (để mở *Vận hành*) gửi lượt QR thì cửa `don/tao_luot_goi` (lớp `quay_hoac_khach`,
+`docs/product/3-be/02-vai-va-quyen.md` dòng lớp) trả `403 not_on_counter_duty` — đúng luật: lượt QR nhận từ người đang đứng quầy
+hoặc khách không đăng nhập. `loiKhach` không có câu cho mã ấy nên rơi về câu mặc định. Chủ repo chọn 2026-12-15 *"Câu báo rõ ở FE"*
+(không đổi luật quyền). Chữ: *Trình duyệt đang đăng nhập tài khoản của quán nên chưa gọi món như khách được. Bạn đăng xuất hoặc mở
+trang bằng cửa sổ ẩn danh.* — áp cho cả `/dat-mon` vì dùng chung `loiKhach`.
+
+Acceptance:
+1. `not_on_counter_duty` khi gửi lượt QR ⇒ câu trên, không phải câu mặc định — test `qr-tai-khoan-quan.test.tsx`.
+2. Test `fe/src/app/ban` cũ xanh; `./scripts/gate.sh` xanh.
+
 ### T-483 — Câu báo gửi lượt QR thất bại dính ngay trên thanh giỏ
 
 Chủ repo thử T-482 ở `/ban/3`: bấm *Gửi bếp*, giỏ không về ban đầu. Claude tìm ra lượt bị từ chối `409 shop_not_seeing_orders`
