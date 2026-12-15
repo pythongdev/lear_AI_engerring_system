@@ -150,6 +150,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-486 **Trang theo dõi món `/ban/[ma]/theo-doi` rời rạc, không ảnh, khác ngăn *Xem lại*** — L1 (chỉ FE, cùng dữ liệu `GET /qr-codes/{code}/progress`), chủ repo yêu cầu 2026-12-15, Claude làm trong `../lean_wt/T-486` · [chi tiết](#t-486); **xong 2026-12-15**: đầu trang như PhieuKhachDau, dòng món có ảnh, test `theo-doi.test.tsx`
 - [x] T-492 **Bản thiết kế Tổng quan `tong-quan-ui-ux-pro-max.html` chưa có bước nào đưa vào `fe/`; chủ repo tưởng TQ chưa làm FE** — L1 (chỉ backlog), chủ repo yêu cầu 2026-12-15 (*"tôi chưa thấy thay đổi về fe"*, chọn *"Lập backlog theo thiết kế mới"* và bốn lời màu · Cần chú ý · tóm tắt kỳ · số thiếu BE); Claude làm · [mô tả](backlog-tong-quan.md#top); **xong 2026-12-15**: lane TQG mười bước, sổ `work/backlog-tong-quan.md`, dòng §2 CLAUDE.md
 - [x] T-485 **Trang khách gửi lượt khi trình duyệt đang đăng nhập tài khoản quán thì báo *"kiểm tra lại thông tin"* — lạc hướng** — L1 (chỉ FE, một câu mới cho mã `not_on_counter_duty`, chủ repo chọn 2026-12-15), Claude làm trong `../lean_wt/T-485` · [chi tiết](#t-485); **xong 2026-12-15**: `loiKhach` có câu riêng, test `qr-tai-khoan-quan.test.tsx`
+- [x] T-484 **Trang `/khach/dang-nhap` (và `/khach/dang-ky` dùng chung) còn là một thẻ trơn chữ nhỏ, ô nhập thấp, chưa theo kiểu trang khách đã làm lại** — L1 (chỉ giao diện, không đổi chữ, hợp đồng hay luồng gửi), chủ repo yêu cầu 2026-12-15 (*"hãy dùng skill ui-ux-pro-max-skill để chỉnh lại page trên cho đẹp hơn"*); Claude làm trong `../lean_wt/T-484` · [chi tiết](#t-484); **xong 2026-12-15**: kiểu `yt-theme`, ô nhập 44 px chữ 16 px, nút gửi 48 px, test `T-484`
 - [x] T-483 **Gửi lượt QR bị từ chối thì câu báo nằm cuối menu, sau thanh giỏ — khách tưởng đã gửi** — L1 (chỉ FE, không đổi chữ), chủ repo đồng ý 2026-12-14 sau khi thử T-482 (lượt bị `shop_not_seeing_orders` mà không thấy câu báo); Claude làm trong `../lean_wt/T-483` · [chi tiết](#t-483); **xong 2026-12-15**: câu báo lỗi gửi dính ngay trên `ThanhGio`, test `qr-loi-gui-dinh.test.tsx`
 - [x] T-482 **Gửi bếp xong ở `/ban/[ma]`, màn gọi món vẫn giữ lựa chọn, ô tìm, danh mục đang chọn — chưa về trạng thái ban đầu** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-14 (*"khi tôi ấn gửi bếp thì thông tin mua hàng cần dc reset để về trạng thái ban đầu"*); Claude làm trong `../lean_wt/T-482` · [chi tiết](#t-482); **xong 2026-12-14**: 115 test `fe/src/app/ban` xanh (2 ca mới ở `qr-gui-xong-dat-lai.test.tsx`, ca thành công đỏ khi bỏ bản sửa)
 - [x] T-481 **Ngăn *Xem lại* ở `/ban/[ma]` chưa theo bản thiết kế `xem-lai-ui-ux-pro-max.html`** — L1 (chỉ FE, chữ mới cho khách chủ repo duyệt 2026-12-14), sau T-479; Claude làm · [chi tiết](#t-481); **xong 2026-12-14**: 113 test `fe/src/app/ban` xanh (3 ca mới ở `qr-xem-lai-gon.test.tsx`), ảnh 390 px sáng/tối/lỗi ở `../lean_wt/_claude_logs/T-481/`
@@ -867,6 +868,26 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-484"></a>
+### T-484 — Trang đăng nhập khách theo kiểu trang khách ui-ux-pro-max
+
+Chủ repo yêu cầu 2026-12-15 ở `http://localhost:3000/khach/dang-nhap`: *"hãy dùng skill ui-ux-pro-max-skill để chỉnh lại page
+trên cho đẹp hơn"*. Trước đó `DangNhapKhach` là một `Card` trơn trong `KhungKhach`: ô nhập 36 px chữ 14 px (iPhone phóng to khi
+chạm), nút gửi nhỏ, *hoặc* là chữ trơn, hai liên kết dồn cuối. Claude quyết: dùng phạm vi `yt-theme` như trang tài khoản khách
+(token chung sáng/tối, không lấy bảng màu đỏ và font Playfair skill đề xuất vì repo đã có `--brand`); lời dẫn tách thành hai lợi
+ích có biểu tượng và câu *đặt món khi chưa đăng nhập* — **chữ giữ nguyên**, chỉ tách câu; thẻ chứa Google, dòng ngăn *hoặc* có kẻ,
+form; ô nhập ≥ 44 px chữ 16 px; nút gửi rộng hết thẻ ≥ 48 px; *Quên mật khẩu* dưới form; chuyển đăng ký/đăng nhập là liên kết dạng
+nút viền ≥ 44 px. `/khach/dang-ky` dùng chung component nên đổi theo. Scope: `fe/src/components/khach/dang-nhap.tsx`, CSS mới
+`dang-nhap.css`, `google.tsx` (dòng ngăn), `fe/src/app/khach/khach.test.tsx`.
+
+Acceptance:
+1. Đường gọi, thân lệnh, khoá gửi lặp và lỗi gắn ô không đổi — các test T-265 cũ trong `khach.test.tsx` và `google.test.tsx` xanh.
+2. Liên kết *Đăng ký tài khoản* → `/khach/dang-ky`, *Quên mật khẩu* → `/khach/quen-mat-khau`; trang đăng ký có *Đã có tài khoản — đăng nhập* → `/khach/dang-nhap` — test mới `T-484` trong `khach.test.tsx`.
+3. Ở 390 px sáng và tối: không cuộn ngang, ô nhập cao ≥ 44 px chữ 16 px, nút gửi ≥ 44 px — số đo Playwright và ảnh chụp.
+4. `./scripts/gate.sh` xanh.
+
+Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` từ `a400115`. Bằng chứng: 94 test `khach.test.tsx` + `fe/src/components/khach/` xanh; Playwright 390 × 844 sáng và tối ở `/khach/dang-nhap`, `/khach/dang-ky`: `scrollWidth` 390, mọi ô nhập 44 px chữ 16 px, nút gửi 48 px, hai liên kết 44 px, không lỗi trang. Chưa xem bằng mắt dòng ngăn *hoặc* có kẻ vì máy dev không có `NEXT_PUBLIC_GOOGLE_CLIENT_ID` nên nút Google không hiện.
 
 <a id="t-481"></a>
 ### T-488 — Gom món trùng tên ở trang theo dõi món

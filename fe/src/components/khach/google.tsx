@@ -53,6 +53,6 @@ export function GoogleKhach({ success }: { success: () => Promise<void> }) {
     <div ref={element} aria-label="Tiếp tục với Google" aria-busy={pending} className={pending ? "pointer-events-none opacity-60" : ""} />
     {pending && <p role="status">Đang đăng nhập…</p>}
     {error && <Bao loai="loi">{error}</Bao>}
-    <p className="text-center text-sm text-muted-foreground">hoặc</p>
+    <p className="dn-hoac text-center text-sm text-muted-foreground">hoặc</p>
   </div>;
 }

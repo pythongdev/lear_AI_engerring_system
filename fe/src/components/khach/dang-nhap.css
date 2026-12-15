@@ -1,0 +1,149 @@
+/* T-484 — trang đăng nhập / đăng ký khách trong phạm vi .yt-theme; màu chỉ lấy token chung (:root / .dark). */
+.dn-page {
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* Không đặt margin ở con trực tiếp của .dn-page: sẽ đè space-y-6 của Tailwind. */
+.dn-loi-ich {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  padding: 0;
+  list-style: none;
+}
+
+.dn-loi-ich li {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-soft-foreground);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  font-weight: 600;
+}
+
+.dn-loi-ich svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.dn-the {
+  border-radius: 20px;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 8px 24px color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+/* Nhãn rõ, ô nhập ≥ 44 px, chữ 16 px để iPhone không tự phóng to khi chạm. */
+.dn-page [data-slot="field-label"] {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.dn-page [data-slot="input"] {
+  height: auto;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  font-size: var(--text-base);
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.dn-page [data-slot="input"]:focus-visible {
+  border-color: var(--brand);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 25%, transparent);
+}
+
+.dn-page [data-slot="input"][aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+.dn-page form [type="submit"] {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 200ms;
+}
+
+.dn-page form [type="submit"]:disabled {
+  cursor: progress;
+  opacity: .7;
+}
+
+/* Dòng ngăn "hoặc" của GoogleKhach: chữ giữa hai đường kẻ. */
+.dn-page .dn-hoac {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.dn-page .dn-hoac::before,
+.dn-page .dn-hoac::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.dn-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.dn-chuyen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-align: center;
+  transition: border-color 200ms, color 200ms;
+}
+
+.dn-chuyen:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.dn-quen {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 calc(var(--spacing) * 3);
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dn-page :is(.dn-chuyen, .dn-quen):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.dn-ghi {
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dn-page *,
+  .dn-chuyen {
+    transition: none;
+  }
+}
