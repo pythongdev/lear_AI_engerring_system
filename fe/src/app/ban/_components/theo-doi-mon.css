@@ -53,15 +53,19 @@
 [data-component="TheoDoiMon"] .td-muc__phu { margin-left: auto; color: var(--muted); font-size: 12px; }
 [data-component="TheoDoiMon"] .td-pending .td-muc svg { color: var(--accent); }
 [data-component="TheoDoiMon"] .td-ds { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
-[data-component="TheoDoiMon"] .td-dong { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+[data-component="TheoDoiMon"] .td-dong { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 [data-component="TheoDoiMon"] .td-dong:last-child { border-bottom: 0; }
-[data-component="TheoDoiMon"] .td-dong__anh { width: 56px; height: 56px; border-radius: 12px; }
+[data-component="TheoDoiMon"] .td-dong__anh { flex: none; width: 56px; height: 56px; border-radius: 12px; }
 /* Nhãn "Ảnh minh hoạ" của AnhSanPham không đọc được ở 56 px — tên món ngay cạnh ảnh. */
 [data-component="TheoDoiMon"] .td-dong__anh > span.absolute { display: none; }
-[data-component="TheoDoiMon"] .td-dong__chu { display: grid; flex: 1; min-width: 0; }
+/* T-493: theo dòng giỏ của ngăn Xem lại — tên 15 px đậm, dòng phụ 13 px nhạt; ô số viền như ô số của ngăn. */
+[data-component="TheoDoiMon"] .td-dong__chu { display: grid; flex: 1; gap: 2px; min-width: 0; min-height: 56px; align-content: center; }
 [data-component="TheoDoiMon"] .td-dong__chu strong { font-size: 15px; font-weight: 600; line-height: 1.3; }
-[data-component="TheoDoiMon"] .td-dong__chu p { color: var(--muted); font-size: 13px; }
-[data-component="TheoDoiMon"] .td-dong__so { flex: none; min-width: 40px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 10px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+[data-component="TheoDoiMon"] .td-dong__chu p { color: var(--muted); font-size: 13px; line-height: 1.4; }
+[data-component="TheoDoiMon"] .td-bien-the { display: grid; gap: 2px; margin-top: 2px; }
+[data-component="TheoDoiMon"] .td-bien-the p { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+[data-component="TheoDoiMon"] .td-bien-the__so { flex: none; min-width: 32px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+[data-component="TheoDoiMon"] .td-dong__so { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 52px; height: 44px; margin-top: 6px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 [data-component="TheoDoiMon"] .td-total { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
 [data-component="TheoDoiMon"] .td-total span { color: var(--muted); }
 [data-component="TheoDoiMon"] .td-total strong { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }

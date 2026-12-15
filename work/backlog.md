@@ -146,6 +146,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-493 **Dòng món ở trang theo dõi chưa gọn như ngăn Xem lại: combo nhiều suất đẩy ảnh xuống giữa, biến thể dài xuống dòng lộn xộn** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15, Claude làm · [chi tiết](#t-493); **xong 2026-12-15**: `DongMon` neo ảnh và ô số đầu hàng, mỗi biến thể một dòng; test `theo-doi.test.tsx`
 - [x] T-488 **Trang theo dõi món lặp nhiều dòng cùng tên (mỗi lượt một dòng canh) nên rất dài** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"gom các món trùng tên lại cho gọn"*, Claude làm trong `../lean_wt/T-486` nhánh `T-488` · [chi tiết](#t-488); **xong 2026-12-15**: `gomMon`, test `theo-doi.test.tsx` ca T488
 - [x] T-486 **Trang theo dõi món `/ban/[ma]/theo-doi` rời rạc, không ảnh, khác ngăn *Xem lại*** — L1 (chỉ FE, cùng dữ liệu `GET /qr-codes/{code}/progress`), chủ repo yêu cầu 2026-12-15, Claude làm trong `../lean_wt/T-486` · [chi tiết](#t-486); **xong 2026-12-15**: đầu trang như PhieuKhachDau, dòng món có ảnh, test `theo-doi.test.tsx`
 - [x] T-492 **Bản thiết kế Tổng quan `tong-quan-ui-ux-pro-max.html` chưa có bước nào đưa vào `fe/`; chủ repo tưởng TQ chưa làm FE** — L1 (chỉ backlog), chủ repo yêu cầu 2026-12-15 (*"tôi chưa thấy thay đổi về fe"*, chọn *"Lập backlog theo thiết kế mới"* và bốn lời màu · Cần chú ý · tóm tắt kỳ · số thiếu BE); Claude làm · [mô tả](backlog-tong-quan.md#top); **xong 2026-12-15**: lane TQG mười bước, sổ `work/backlog-tong-quan.md`, dòng §2 CLAUDE.md
@@ -890,6 +891,19 @@ Acceptance:
 4. `./scripts/gate.sh` xanh.
 
 Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` từ `a400115`. Bằng chứng: 94 test `khach.test.tsx` + `fe/src/components/khach/` xanh; Playwright 390 × 844 sáng và tối ở `/khach/dang-nhap`, `/khach/dang-ky`: `scrollWidth` 390, mọi ô nhập 44 px chữ 16 px, nút gửi 48 px, hai liên kết 44 px, không lỗi trang. Chưa xem bằng mắt dòng ngăn *hoặc* có kẻ vì máy dev không có `NEXT_PUBLIC_GOOGLE_CLIENT_ID` nên nút Google không hiện.
+
+<a id="t-493"></a>
+### T-493 — Dòng món ở trang theo dõi theo kiểu ngăn *Xem lại*, giữ ảnh
+
+Chủ repo gửi ảnh khối *Chờ quán xác nhận* ở `/ban/3/theo-doi` và ảnh ngăn *Xem lại · Bàn 3*, yêu cầu 2026-12-15: *"làm cho phần
+giống với phần xem lại bàn 3, đẹp tôi thích như thế, giữ lại ảnh, chỉ thay đổi code cho /ban/3/theo-doi"*. Claude quyết: chỉ đổi
+trình bày của `TheoDoiMon` (không đụng ngăn Xem lại, không đổi lời đọc); ảnh và số lượng neo đầu hàng; mỗi biến thể một dòng,
+số `×N` canh phải; ô số lượng viền như ô số của ngăn Xem lại; đầu khối có số món như dòng mô tả của ngăn.
+
+Acceptance:
+1. Mỗi biến thể một dòng riêng, tên trái, `×N` phải — test `theo-doi.test.tsx` (ca T486, T488 cập nhật).
+2. Ảnh món vẫn hiện ở mọi hàng, kể cả combo — test `theo-doi.test.tsx`.
+3. Không đổi file nào ngoài trang theo dõi; `./scripts/gate.sh` xanh.
 
 <a id="t-481"></a>
 ### T-488 — Gom món trùng tên ở trang theo dõi món

@@ -57,7 +57,8 @@ it("T372: chỉ chờ duyệt, có tên/lựa chọn/số lượng combo, không
   expect(screen.queryByRole("table")).toBeNull();
   const pending = screen.getByRole("region", { name: "Chờ quán xác nhận" });
   expect(pending.textContent).toContain("Combo chờ");
-  expect(pending.textContent).toContain("Trứng chờ · Nhiều nhân ×2");
+  expect(pending.textContent).toContain("Trứng chờ · Nhiều nhân×2");
+  expect(within(pending).getByText("1 món")).toBeTruthy();
   expect(pending.textContent).not.toMatch(/\d[\d.]*đ/);
   expect(screen.queryByText(/Tính chung lượt/)).toBeNull();
 });
@@ -113,8 +114,8 @@ it("T488: dòng cùng tên gom một hàng — món lẻ cộng theo lựa chọ
   const region = screen.getByRole("region", { name: "Đơn đã đặt" });
   const dong = within(within(region).getByRole("list", { name: "Món quán đã nhận" })).getAllByRole("listitem");
   expect(dong.map((d) => `${d.querySelector(".td-dong__chu")!.textContent}${d.querySelector(".td-dong__so")!.textContent}`)).toEqual([
-    "Canh bánh cuốnKhông rau ×3 · Ít rau ×1×4",
-    "Đầy đủBánh cuốn · Thịt ×9Giò bán rời ×3×3",
+    "Canh bánh cuốnKhông rau×3Ít rau×1×4",
+    "Đầy đủBánh cuốn · Thịt×9Giò bán rời×3×3",
   ]);
   expect(within(dong[1]).getByRole("img", { name: "Ảnh combo Đầy đủ" })).toBeTruthy();
   expect(within(region).getByText("2 món · quán đã nhận")).toBeTruthy();
