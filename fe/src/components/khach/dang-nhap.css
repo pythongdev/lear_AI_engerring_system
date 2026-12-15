@@ -147,3 +147,25 @@
     transition: none;
   }
 }
+
+/* T-495 — nhóm số điện thoại · Gmail: legend là câu gợi ý, đứng trước hai ô. */
+.dn-page .kh-nhom {
+  border-left: 3px solid var(--brand);
+  padding-left: calc(var(--spacing) * 3);
+}
+
+.dn-page .kh-nhom [data-slot="field-legend"] {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+
+.dn-page [data-slot="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+
+.dn-page [data-slot="checkbox"][data-state="checked"] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-foreground);
+}

@@ -18,6 +18,8 @@ const register = z.object({ display_name: batBuoc, phone: z.string(), email: z.s
   .refine((v) => !!(v.phone.trim() || v.email.trim()), { path: ["phone"], message: "Nhập số điện thoại hoặc Gmail." });
 
 // T-484: kiểu trang khách ui-ux-pro-max (phạm vi yt-theme như trang tài khoản); chữ, đường gọi và form giữ nguyên.
+const CAU_NHOM = "Khai ít nhất số điện thoại hoặc Gmail.";
+
 export function DangNhapKhach({ dangKy = false }: { dangKy?: boolean }) {
   const api = useApi(); const router = useRouter(); const don = useDonPhienKhach();
   async function xong() { await don(); router.replace("/khach/tai-khoan"); }
@@ -30,14 +32,13 @@ export function DangNhapKhach({ dangKy = false }: { dangKy?: boolean }) {
       <section aria-label={dangKy ? "Đăng ký" : "Đăng nhập"} className="yt-card dn-the space-y-4">
         <GoogleKhach success={xong} />
         {dangKy ? <FormKhach schema={register} defaults={{ display_name: "", phone: "", email: "", password: "" }} fields={[
-          { name: "display_name", label: "Tên", autoComplete: "name" }, { name: "phone", label: "Số điện thoại", type: "tel", autoComplete: "tel" },
-          { name: "email", label: "Gmail", type: "email", autoComplete: "email" }, { name: "password", label: "Mật khẩu (ít nhất 8 ký tự)", type: "password", autoComplete: "new-password" },
+          { name: "display_name", label: "Tên", autoComplete: "name" }, { name: "phone", label: "Số điện thoại", type: "tel", autoComplete: "tel", nhom: CAU_NHOM },
+          { name: "email", label: "Gmail", type: "email", autoComplete: "email", nhom: CAU_NHOM }, { name: "password", label: "Mật khẩu (ít nhất 8 ký tự)", type: "password", autoComplete: "new-password" },
         ]} submit={(body) => call(api.POST("/customer-accounts", { body }))} success={xong} label="Đăng ký" />
           : <FormKhach schema={login} defaults={{ identifier: "", password: "" }} fields={[
             { name: "identifier", label: "Số điện thoại hoặc Gmail", autoComplete: "username" },
             { name: "password", label: "Mật khẩu", type: "password", autoComplete: "current-password" },
           ]} submit={(body) => call(api.POST("/customer-sessions", { body }))} success={xong} label="Đăng nhập" />}
-        {dangKy && <p className="yt-muted">Khai ít nhất số điện thoại hoặc Gmail.</p>}
       </section>
       <nav aria-label="Tài khoản" className="dn-nav">
         <Link href={dangKy ? "/khach/dang-nhap" : "/khach/dang-ky"} className="dn-chuyen">{dangKy ? "Đã có tài khoản — đăng nhập" : "Đăng ký tài khoản"}</Link>

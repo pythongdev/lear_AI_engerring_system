@@ -146,6 +146,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-495 **Form `/khach/dang-ky` đặt câu *Khai ít nhất số điện thoại hoặc Gmail* dưới nút Đăng ký, hai ô ấy không thành nhóm, mật khẩu không xem lại được** — L1 (chỉ giao diện; thân lệnh và luật kiểm không đổi), chủ repo yêu cầu 2026-12-15 (*"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"*); Claude làm trong `../lean_wt/T-495` · [chi tiết](#t-495); **xong 2026-12-15**: nhóm số điện thoại · Gmail, ô *Hiện mật khẩu*, test `T-495`
 - [x] T-493 **Dòng món ở trang theo dõi chưa gọn như ngăn Xem lại: combo nhiều suất đẩy ảnh xuống giữa, biến thể dài xuống dòng lộn xộn** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15, Claude làm · [chi tiết](#t-493); **xong 2026-12-15**: `DongMon` neo ảnh và ô số đầu hàng, mỗi biến thể một dòng; test `theo-doi.test.tsx`
 - [x] T-488 **Trang theo dõi món lặp nhiều dòng cùng tên (mỗi lượt một dòng canh) nên rất dài** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"gom các món trùng tên lại cho gọn"*, Claude làm trong `../lean_wt/T-486` nhánh `T-488` · [chi tiết](#t-488); **xong 2026-12-15**: `gomMon`, test `theo-doi.test.tsx` ca T488
 - [x] T-486 **Trang theo dõi món `/ban/[ma]/theo-doi` rời rạc, không ảnh, khác ngăn *Xem lại*** — L1 (chỉ FE, cùng dữ liệu `GET /qr-codes/{code}/progress`), chủ repo yêu cầu 2026-12-15, Claude làm trong `../lean_wt/T-486` · [chi tiết](#t-486); **xong 2026-12-15**: đầu trang như PhieuKhachDau, dòng món có ảnh, test `theo-doi.test.tsx`
@@ -871,6 +872,25 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-495"></a>
+### T-495 — Form đăng ký khách: nhóm số điện thoại · Gmail và nút hiện mật khẩu
+
+Chủ repo yêu cầu 2026-12-15: *"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"* (sau T-484, trang đã mang kiểu chung).
+ui-ux-pro-max chỉ ra ba chỗ của form đăng ký: `field-grouping`, `input-helper-text` (câu *Khai ít nhất số điện thoại hoặc Gmail*
+đứng **dưới** nút gửi, đọc được khi đã điền xong) và `password-toggle`. Claude quyết: `FormKhach` nhận `nhom` cho từng ô; các ô
+liền nhau cùng `nhom` vào một `FieldSet` có `FieldLegend` là câu ấy (chữ giữ nguyên, chỉ đổi chỗ); form nào có ô mật khẩu thì
+thêm ô chọn *Hiện mật khẩu* (chữ mới, nhãn điều khiển, không phải luật nghiệp vụ) — áp cho mọi form khách dùng `FormKhach`
+(đăng nhập, đăng ký, đổi mật khẩu, đặt lại mật khẩu). Scope: `fe/src/components/khach/form.tsx`, `dang-nhap.tsx`, `dang-nhap.css`,
+`fe/src/app/khach/khach.test.tsx`.
+
+Acceptance:
+1. Trang đăng ký: *Số điện thoại* và *Gmail* nằm trong một nhóm (`group`) tên *Khai ít nhất số điện thoại hoặc Gmail.*, đứng trước nút *Đăng ký* — test `T-495`.
+2. Bấm *Hiện mật khẩu* ⇒ ô mật khẩu đổi `type` sang `text`, bấm lại về `password`; thân lệnh gửi không đổi — test `T-495`.
+3. Test T-265 / T-484 cũ xanh; `./scripts/gate.sh` xanh.
+4. 390 px sáng và tối: không cuộn ngang, ô chọn *Hiện mật khẩu* có vùng chạm ≥ 44 px — số đo Playwright và ảnh.
+
+Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-495`. Bằng chứng: 166 test `fe/src/app/khach` + `fe/src/components/khach` xanh; Playwright 390 × 844 sáng/tối ở `/khach/dang-ky`, `/khach/dang-nhap`: `scrollWidth` 390, hàng *Hiện mật khẩu* 44 px, tick xong ô mật khẩu thành `text`, không lỗi trang; gate xanh. Ô chọn ở trang tài khoản và đặt lại mật khẩu (ngoài `.dn-page`) mang kiểu mặc định của primitive, chưa chụp.
 
 <a id="t-484"></a>
 ### T-484 — Trang đăng nhập khách theo kiểu trang khách ui-ux-pro-max
