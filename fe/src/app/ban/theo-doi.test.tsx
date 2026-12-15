@@ -127,7 +127,7 @@ it("T486: đầu trang có ảnh quán, nút về trang gọi món; dòng chờ 
   mo(mau({ orders_ahead: null, items: [], lines: [], lines_total_vnd: 0, pending_lines: [line("Bánh cuốn")] }));
   expect(screen.getByRole("link", { name: "Về trang gọi món" }).getAttribute("href")).toBe("/ban/ma-4");
   expect(document.querySelector(".qr-dau__anh img")).toBeTruthy();
-  const cho = within(screen.getByRole("region", { name: "Chờ quán xác nhận" })).getAllByRole("listitem");
+  const cho = within(screen.getByRole("list", { name: "Món chờ quán xác nhận" })).getAllByRole("listitem");
   expect(within(cho[0]).getByRole("img", { name: "Bánh cuốn" })).toBeTruthy();
   expect(cho[0].textContent).toBe("Bánh cuốn×2");
   expect(screen.queryByRole("region", { name: "Đơn đã đặt" })).toBeNull();
@@ -181,4 +181,27 @@ it("T372: refetchInterval 15 000 thực sự gọi lại bằng API", async () =
   expect(fetch).toHaveBeenCalledTimes(1);
   await act(async () => { await vi.advanceTimersByTimeAsync(1); });
   expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+const tp = (component_name: string, quantity = 1) => ({ menu_component_id: 1, component_name, quantity, takes_filling: false, base_price_vnd: 0 });
+
+it("T494: khối chờ duyệt có ô gập đếm bánh, trứng, giò, canh từ components backend, quy đổi theo món đã gom", () => {
+  const canh = { ...line("Canh bánh cuốn"), quantity: 3, components: [tp("Canh bánh cuốn")] };
+  const combo = { ...line("Đầy đủ trứng chín"), quantity: 2, menu_combo_id: 3, portions: [
+    { ...line("Bánh cuốn"), quantity: 6, components: [tp("Bánh cuốn")] },
+    { ...line("Bánh trứng chín"), quantity: 2, components: [tp("Trứng chín")] },
+    { ...line("Giò bán rời"), quantity: 2, components: [tp("Giò")] }] };
+  const tai = { ...line("Bánh trứng tái"), quantity: 1, components: [tp("Bánh cuốn"), tp("Trứng tái")] };
+  mo(mau({ orders_ahead: null, items: [], lines: [], lines_total_vnd: 0, pending_lines: [canh, combo, tai, { ...canh, quantity: 1 }] }));
+  const region = screen.getByRole("region", { name: "Chờ quán xác nhận" });
+  const dem = region.querySelector('[data-component="DemThanhPhan"]')!;
+  expect(dem.querySelector("summary")!.textContent).toBe("Xem tổng số bánh, giò, trứng7 bánh cuốn · 3 trứng · 2 giò");
+  expect(within(region).getByLabelText("Bánh cuốn: 7")).toBeTruthy();
+  expect(within(region).getByLabelText("Trứng: 3")).toBeTruthy();
+  expect(within(region).getByLabelText("Giò: 2")).toBeTruthy();
+  expect(within(region).getByLabelText("Trứng theo loại").textContent).toBe("Trứng: 2 chín · 1 tái");
+  expect(within(region).getByText("Canh: 4 bát")).toBeTruthy();
+  expect(within(region).getByLabelText("Quy đổi Canh bánh cuốn").textContent).toBe("Canh bánh cuốn ×4Không có bánh, trứng, giò");
+  expect(within(region).getByLabelText("Quy đổi Đầy đủ trứng chín").textContent).toBe("Đầy đủ trứng chín ×26 bánh cuốn · 2 trứng · 2 giò");
+  expect(region.textContent).not.toMatch(/\d[\d.]*đ/);
 });

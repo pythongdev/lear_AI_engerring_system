@@ -146,6 +146,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-494 **Khối *Chờ quán xác nhận* ở trang theo dõi chưa có ô đếm tổng bánh, giò, trứng như ngăn Xem lại** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"làm tiếp"* sau T-493, Claude làm · [chi tiết](#t-494); **xong 2026-12-15**: `DemThanhPhan` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T494
 - [x] T-493 **Dòng món ở trang theo dõi chưa gọn như ngăn Xem lại: combo nhiều suất đẩy ảnh xuống giữa, biến thể dài xuống dòng lộn xộn** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15, Claude làm · [chi tiết](#t-493); **xong 2026-12-15**: `DongMon` neo ảnh và ô số đầu hàng, mỗi biến thể một dòng; test `theo-doi.test.tsx`
 - [x] T-488 **Trang theo dõi món lặp nhiều dòng cùng tên (mỗi lượt một dòng canh) nên rất dài** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"gom các món trùng tên lại cho gọn"*, Claude làm trong `../lean_wt/T-486` nhánh `T-488` · [chi tiết](#t-488); **xong 2026-12-15**: `gomMon`, test `theo-doi.test.tsx` ca T488
 - [x] T-486 **Trang theo dõi món `/ban/[ma]/theo-doi` rời rạc, không ảnh, khác ngăn *Xem lại*** — L1 (chỉ FE, cùng dữ liệu `GET /qr-codes/{code}/progress`), chủ repo yêu cầu 2026-12-15, Claude làm trong `../lean_wt/T-486` · [chi tiết](#t-486); **xong 2026-12-15**: đầu trang như PhieuKhachDau, dòng món có ảnh, test `theo-doi.test.tsx`
@@ -891,6 +892,18 @@ Acceptance:
 4. `./scripts/gate.sh` xanh.
 
 Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` từ `a400115`. Bằng chứng: 94 test `khach.test.tsx` + `fe/src/components/khach/` xanh; Playwright 390 × 844 sáng và tối ở `/khach/dang-nhap`, `/khach/dang-ky`: `scrollWidth` 390, mọi ô nhập 44 px chữ 16 px, nút gửi 48 px, hai liên kết 44 px, không lỗi trang. Chưa xem bằng mắt dòng ngăn *hoặc* có kẻ vì máy dev không có `NEXT_PUBLIC_GOOGLE_CLIENT_ID` nên nút Google không hiện.
+
+<a id="t-494"></a>
+### T-494 — Ô đếm tổng bánh, giò, trứng trong khối *Chờ quán xác nhận*
+
+Sau T-493 chủ repo bảo 2026-12-15 *"làm tiếp"* phần Claude đề xuất: ô gập *Xem tổng số bánh, giò, trứng* như ngăn *Xem lại*.
+Claude quyết: chỉ ở khối *Chờ quán xác nhận* (khối *Đơn đã đặt* đã có bảng số bánh); đếm bằng `demGio`/`demDong` của
+`dem-thanh-phan.ts` trên `pending_lines` — cùng hình `PriceLine`, có `components` (openapi `PriceLine.required`), nên không gọi
+thêm backend; không đụng tiền.
+
+Acceptance:
+1. Có ô gập, dòng tóm tắt `N bánh cuốn · N trứng · N giò`, mở ra ba ô số, trứng theo loại, số bát canh, quy đổi từng món — test `theo-doi.test.tsx`.
+2. Chỉ đổi file trang theo dõi; `./scripts/gate.sh` xanh.
 
 <a id="t-493"></a>
 ### T-493 — Dòng món ở trang theo dõi theo kiểu ngăn *Xem lại*, giữ ảnh

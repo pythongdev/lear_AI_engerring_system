@@ -3,7 +3,7 @@
 import { useId } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, CircleAlert, Hourglass, QrCode, Users } from "lucide-react";
+import { Calculator, ChevronDown, ChevronLeft, CircleAlert, Hourglass, QrCode, Users } from "lucide-react";
 import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
 import { cotVanHanh, type ThuVanHanh } from "@/app/chu-quan/_components/cot-van-hanh";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
@@ -11,6 +11,7 @@ import type { ApiFailure } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { SITE_NAME } from "@/lib/seo";
 import { useTheoDoi, type TienDoBan } from "@/lib/khach/tien-do-ban";
+import { demGio, type SoThanhPhan } from "./dem-thanh-phan";
 import "./thuc-don-khach.css";
 import "./theo-doi-mon.css";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
@@ -71,6 +72,26 @@ function DongMon({ mon }: { mon: NhomMon }) {
     </div>
     <span className="td-dong__so">×{mon.so}</span>
   </li>;
+}
+
+// T-494: ô gập đếm bánh, trứng, giò như ngăn Xem lại (phieu-khach.tsx) — đếm từ components của dòng backend, không đụng tiền.
+const tachDem = (d: SoThanhPhan) => ([[d.banh, "bánh cuốn"], [d.trung, "trứng"], [d.gio, "giò"]] as const)
+  .filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ") || "Không có bánh, trứng, giò";
+
+function DemThanhPhan({ lines, nhom }: { lines: DongGia[]; nhom: NhomMon[] }) {
+  const dem = demGio(lines);
+  return <details className="xem-lai__dem td-dem" data-component="DemThanhPhan">
+    <summary><span className="xem-lai__dem-ic" aria-hidden="true"><Calculator size={18} /></span>
+      <span className="xem-lai__dem-chu"><b>Xem tổng số bánh, giò, trứng</b><small>{dem.banh} bánh cuốn · {dem.trung} trứng · {dem.gio} giò</small></span>
+      <ChevronDown aria-hidden="true" size={16} className="xem-lai__dem-mui" /></summary>
+    <div className="xem-lai__dem-than">
+      <ul className="xem-lai__dem-o">{([[dem.banh, "Bánh cuốn"], [dem.trung, "Trứng"], [dem.gio, "Giò"]] as const).map(([n, t]) => <li key={t} aria-label={`${t}: ${n}`}><b>{n}</b><small>{t}</small></li>)}</ul>
+      {dem.trung > 0 && <p aria-label="Trứng theo loại">Trứng: {Object.entries(dem.trungTheoLoai).map(([loai, n]) => `${n} ${loai}`).join(" · ")}</p>}
+      <p>Canh: {dem.canh} bát</p>
+      <ul className="xem-lai__dem-dong">{nhom.map((m) => <li key={m.ten} aria-label={`Quy đổi ${m.ten}`}><span>{m.ten} ×{m.so}</span>
+        <span>{tachDem(demGio(lines.filter((l) => l.item_name === m.ten)))}</span></li>)}</ul>
+    </div>
+  </details>;
 }
 
 export function TheoDoiMon({ ma, initialData, initialFailure }: {
@@ -140,6 +161,7 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
         {session.pending_lines.length > 0 && <section className="td-card td-pending" aria-label="Chờ quán xác nhận">
           <div className="td-muc"><Hourglass aria-hidden="true" size={16} /><h2>Chờ quán xác nhận</h2><span className="td-muc__phu">{choXacNhan.length} món</span></div>
           <p className="td-note">{choDuyet ? "Món vừa gửi đang chờ quán nhận. Tiến độ và tổng tiền sẽ hiện sau khi quán xác nhận." : "Món vừa gửi đang chờ quán nhận, chưa nằm trong tiến độ và tổng tiền bên dưới."}</p>
+          <DemThanhPhan lines={session.pending_lines} nhom={choXacNhan} />
           <ul className="td-ds" aria-label="Món chờ quán xác nhận">{choXacNhan.map((mon) => <DongMon key={mon.ten} mon={mon} />)}</ul>
         </section>}
         {session.lines.length > 0 && <section className="td-card" aria-label="Đơn đã đặt">

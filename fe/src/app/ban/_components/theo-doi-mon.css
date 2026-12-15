@@ -79,3 +79,13 @@
   [data-component="TheoDoiMon"] .td-money-col { display: none; }
   [data-component="TheoDoiMon"] .td-money-summary { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
 }
+
+/* T-494: ô đếm dùng lớp xem-lai__dem của thuc-don-khach.css; chỉnh như biến thể .khach-menu.xem-lai cho nền thẻ. */
+[data-component="TheoDoiMon"] .td-dem { margin-top: 12px; background: var(--bg); }
+[data-component="TheoDoiMon"] .td-dem summary { min-height: 52px; }
+[data-component="TheoDoiMon"] .td-dem .xem-lai__dem-ic { background: var(--card); color: var(--muted); }
+[data-component="TheoDoiMon"] .td-dem .xem-lai__dem-chu b { font-size: 14px; }
+[data-component="TheoDoiMon"] .td-dem .xem-lai__dem-chu small { font-size: 13px; }
+[data-component="TheoDoiMon"] .td-dem .xem-lai__dem-o li { background: var(--card); color: var(--muted); }
+[data-component="TheoDoiMon"] .td-dem .xem-lai__dem-o b { color: var(--text); }
+[data-component="TheoDoiMon"] .td-dem .xem-lai__dem-dong { margin: 0; padding: 0; list-style: none; }
