@@ -105,6 +105,14 @@ mục nào thì không vẽ dải.
 **Acceptance** test T-408 về link và neo vẫn xanh (câu kiểm về số thẻ đổi theo lời 2 thì ghi lại); ở 390 px dải với sáu mục
 cao không quá một màn đầu.
 **Nhận việc**
+2026-12-16: thực hiện Codex (`codex exec -m gpt-6-luna`), worktree `../lean_wt/TQG-02` nhánh `codex/TQG-02`; duyệt Claude, hai
+vòng. Vòng 1 Claude trả ba điểm: tiêu đề *0 việc cần để ý* khi đang đọc hay chỉ có lỗi (nay là *Cần chú ý*), `<li>` flex nên
+không hiện dấu đầu dòng (nay có chấm `aria-hidden`), dòng §2 xoá mất câu còn đúng về các khối *Lúc này* có nhãn *Cần chú ý*
+(đã khôi phục). `CanChuY` thành dải nền `destructive` nhạt, logic `mucLucNay` · `mucKy` giữ nguyên; ca T-408 rỗng đổi từ câu
+*Chưa có gì cần chú ý* sang không vẽ vùng, thêm ca hai nguồn và ca một nguồn lỗi.
+Ảnh 390 px lộ lỗi test không bắt: câu dài làm `flex-wrap` đẩy câu xuống, để chấm đứng một mình; Claude tự sửa (mỗi dòng lưới hai
+cột, link `items-start py-3 leading-5` giữ `min-h-11`). Đo lại sáng/tối: dải 518 px (trước ~760 px), link thấp nhất 44 px,
+`scrollWidth` 390.
 
 <a id="tqg-03"></a>
 ### TQG-03 — Bốn thẻ số lưới 2×2
