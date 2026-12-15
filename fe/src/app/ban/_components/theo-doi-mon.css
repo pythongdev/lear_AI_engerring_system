@@ -90,10 +90,18 @@
 [data-component="TheoDoiMon"] .td-dem .xem-lai__dem-o b { color: var(--text); }
 [data-component="TheoDoiMon"] .td-dem .xem-lai__dem-dong { margin: 0; padding: 0; list-style: none; }
 
-/* T-495: nút gập suất combo — chữ nhấn, vùng bấm 44 px, đổi chữ theo trạng thái mở. */
-[data-component="TheoDoiMon"] .td-them summary { display: flex; align-items: center; min-height: 44px; margin: -6px 0 -10px; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
-[data-component="TheoDoiMon"] .td-them summary::-webkit-details-marker { display: none; }
-[data-component="TheoDoiMon"] .td-them[open] summary { order: 2; }
-[data-component="TheoDoiMon"] .td-them { display: flex; flex-direction: column; }
-[data-component="TheoDoiMon"] .td-them__dong, [data-component="TheoDoiMon"] .td-them[open] .td-them__mo { display: none; }
-[data-component="TheoDoiMon"] .td-them[open] .td-them__dong { display: inline; }
+/* T-501: nút Chi tiết của combo — chữ nhấn kèm mũi tên, vùng bấm 44 px, đổi chữ theo trạng thái mở (ui-ux-pro-max: progressive-disclosure, touch 44). */
+[data-component="TheoDoiMon"] .td-chi-tiet summary { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -4px 0 -8px; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+[data-component="TheoDoiMon"] .td-chi-tiet summary::-webkit-details-marker { display: none; }
+[data-component="TheoDoiMon"] .td-chi-tiet summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+[data-component="TheoDoiMon"] .td-chi-tiet__mui { transition: transform .2s; }
+[data-component="TheoDoiMon"] .td-chi-tiet[open] .td-chi-tiet__mui { transform: rotate(180deg); }
+[data-component="TheoDoiMon"] .td-chi-tiet__dong, [data-component="TheoDoiMon"] .td-chi-tiet[open] .td-chi-tiet__mo { display: none; }
+[data-component="TheoDoiMon"] .td-chi-tiet[open] .td-chi-tiet__dong { display: inline; }
+[data-component="TheoDoiMon"] .td-chi-tiet[open] { margin-bottom: 4px; padding: 0 10px 8px; border-radius: 10px; background: var(--bg); }
+[data-component="TheoDoiMon"] .td-chi-tiet[open] summary { margin: 0; }
+[data-component="TheoDoiMon"] .td-dong__chu .td-chi-tiet__dau { color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { [data-component="TheoDoiMon"] .td-chi-tiet__mui { transition: none; } }
+
+/* T-501: chừa chỗ dưới Gọi thêm món cho hai nút nổi (đổi giao diện, chat) — cuộn tới cuối không bị che (ui-ux-pro-max: Fixed Positioning). */
+[data-component="TheoDoiMon"] .td-goi-them { margin-bottom: 72px; }

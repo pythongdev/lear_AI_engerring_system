@@ -38,44 +38,58 @@ function SoBanh({ items, cot, field }: { items: ThuVanHanh[]; cot: Cot; field: S
 }
 
 type DongGia = components["schemas"]["PriceLine"];
-type NhomMon = { ten: string; combo: boolean; so: number; bienThe: { nhan: string; so: number }[] };
+type DongSuat = { nhan: string; so: number };
+type NhomMon = { khoa: string; ten: string; combo: boolean; so: number; phu: string; suat: DongSuat[]; lines: DongGia[] };
 const tenLuaChon = (d: DongGia) => d.options.map((o) => o.option_name).join(" · ");
 
-// T-488: gom các dòng cùng tên trong một khối — số lượng cộng lại, dưới tên là biến thể cộng số: lựa chọn của món lẻ,
-// suất (tên · lựa chọn) của combo. Không cộng tiền ở FE (01-khung-fe §6 hàng Số tiền) nên hàng đã gom không có giá.
-function gomMon(lines: DongGia[]): NhomMon[] {
-  const nhom = new Map<string, { combo: boolean; so: number; bienThe: Map<string, number> }>();
-  for (const d of lines) {
-    const n = nhom.get(d.item_name) ?? { combo: d.menu_combo_id !== undefined, so: 0, bienThe: new Map<string, number>() };
-    n.so += d.quantity;
-    const them = (nhan: string, so: number) => n.bienThe.set(nhan, (n.bienThe.get(nhan) ?? 0) + so);
-    if (d.portions?.length) {
-      if (d.options.length) them(tenLuaChon(d), d.quantity);
-      for (const p of d.portions) them(tenLuaChon(p) ? `${p.item_name} · ${tenLuaChon(p)}` : p.item_name, p.quantity);
-    } else them(tenLuaChon(d), d.quantity);
-    nhom.set(d.item_name, n);
+// T-501 (chủ repo 2026-12-16, thay cách gom tên của T-488): chỉ gom các dòng **hoàn toàn giống nhau** — món lẻ cùng tên và cùng
+// lựa chọn; combo cùng tên, cùng lựa chọn và cùng suất trong một combo (tên · lựa chọn · số mỗi combo). Khác nhau dù chỉ lượng nhân
+// là hàng riêng. Số suất mỗi combo = quantity của suất ÷ quantity của dòng (portions đã nhân số combo — dem-thanh-phan.ts); chia
+// không hết thì dòng đứng riêng, giữ số cả dòng. Không cộng tiền ở FE (01-khung-fe §6 hàng Số tiền) nên hàng không có giá.
+function suatMoiCombo(d: DongGia): DongSuat[] | null {
+  const gop = new Map<string, number>();
+  for (const p of d.portions ?? []) {
+    if (p.quantity % d.quantity !== 0) return null;
+    const nhan = tenLuaChon(p) ? `${p.item_name} · ${tenLuaChon(p)}` : p.item_name;
+    gop.set(nhan, (gop.get(nhan) ?? 0) + p.quantity / d.quantity);
   }
-  return [...nhom].map(([ten, n]) => ({ ten, combo: n.combo, so: n.so,
-    bienThe: [...n.bienThe].filter(([nhan]) => nhan).map(([nhan, so]) => ({ nhan, so })) }));
+  return [...gop].map(([nhan, so]) => ({ nhan, so }));
 }
 
-// T-495: combo quá SUAT_THAY dòng suất thì gập phần còn lại — hàng không kéo dài cả màn, không bỏ dòng nào.
-const SUAT_THAY = 3;
-const dongBienThe = (b: { nhan: string; so: number }) =>
-  <p key={b.nhan}><span>{b.nhan}</span><span className="td-bien-the__so">×{b.so}</span></p>;
+function gomMon(lines: DongGia[]): NhomMon[] {
+  const nhom = new Map<string, NhomMon>();
+  lines.forEach((d, i) => {
+    const combo = d.menu_combo_id !== undefined || !!d.portions?.length;
+    const suat = combo ? suatMoiCombo(d) : [];
+    const rieng = combo && suat === null;
+    const dsSuat = suat ?? (d.portions ?? []).map((p) => ({ nhan: tenLuaChon(p) ? `${p.item_name} · ${tenLuaChon(p)}` : p.item_name, so: p.quantity }));
+    // Dòng phụ thấy ngay: lựa chọn của món; với combo thêm các kiểu nhân khác nhau của các suất — đủ để tách hai hàng cùng tên.
+    const nhan = [...new Set(combo ? (d.portions ?? []).map(tenLuaChon).filter(Boolean) : [])];
+    const phu = [tenLuaChon(d), nhan.join(" / ")].filter(Boolean).join(" · ");
+    const khoa = rieng ? `${d.item_name}#${i}` : `${d.item_name}|${tenLuaChon(d)}|${dsSuat.map((x) => `${x.nhan}×${x.so}`).sort().join(";")}`;
+    const n = nhom.get(khoa) ?? { khoa, ten: d.item_name, combo, so: 0, phu, suat: dsSuat, lines: [] };
+    n.so += d.quantity;
+    n.lines.push(d);
+    nhom.set(khoa, n);
+  });
+  return [...nhom.values()];
+}
 
-// T-486: dòng món theo dòng giỏ của ngăn Xem lại — ảnh 56 px, tên, biến thể, số lượng bên phải.
-// T-493: ảnh và ô số neo đầu hàng; mỗi biến thể một dòng, tên trái, ×số phải — combo nhiều suất không đẩy ảnh xuống giữa.
+// T-486/T-493: dòng món theo dòng giỏ của ngăn Xem lại — ảnh 56 px và ô ×số neo đầu hàng, tên, dòng phụ lựa chọn.
+// T-501: combo có nút *Chi tiết* (vùng bấm 44 px) mở danh sách suất của một combo; mặc định gập.
 function DongMon({ mon }: { mon: NhomMon }) {
-  const motBienThe = !mon.combo && mon.bienThe.length === 1 && mon.bienThe[0].so === mon.so;
-  const gap = mon.combo && mon.bienThe.length > SUAT_THAY;
+  const rieng = mon.khoa.includes("#");
   return <li className="td-dong">
     <AnhSanPham ten={mon.ten} combo={mon.combo} anhMenu={mon.combo ? "/images/san-pham/combo-menu.png" : undefined} className="td-dong__anh" />
     <div className="td-dong__chu"><strong>{mon.ten}</strong>
-      {motBienThe ? <p>{mon.bienThe[0].nhan}</p>
-        : mon.bienThe.length > 0 && <div className="td-bien-the">{(gap ? mon.bienThe.slice(0, SUAT_THAY) : mon.bienThe).map(dongBienThe)}
-          {gap && <details className="td-them"><summary><span className="td-them__mo">Xem thêm {mon.bienThe.length - SUAT_THAY} suất</span><span className="td-them__dong">Thu gọn</span></summary>
-            <div className="td-bien-the">{mon.bienThe.slice(SUAT_THAY).map(dongBienThe)}</div></details>}</div>}
+      {mon.phu && <p>{mon.phu}</p>}
+      {mon.combo && mon.suat.length > 0 && <details className="td-chi-tiet">
+        <summary aria-label={`Chi tiết ${mon.ten}${mon.phu ? ` · ${mon.phu}` : ""}`}><span className="td-chi-tiet__mo">Chi tiết</span><span className="td-chi-tiet__dong">Thu gọn</span>
+          <ChevronDown aria-hidden="true" size={14} className="td-chi-tiet__mui" /></summary>
+        <p className="td-chi-tiet__dau">{rieng ? "Cả dòng gồm" : "Mỗi suất gồm"}</p>
+        <div className="td-bien-the">{mon.suat.map((b) =>
+          <p key={b.nhan}><span>{b.nhan}</span><span className="td-bien-the__so">×{b.so}</span></p>)}</div>
+      </details>}
     </div>
     <span className="td-dong__so">×{mon.so}</span>
   </li>;
@@ -95,8 +109,8 @@ function DemThanhPhan({ lines, nhom }: { lines: DongGia[]; nhom: NhomMon[] }) {
       <ul className="xem-lai__dem-o">{([[dem.banh, "Bánh cuốn"], [dem.trung, "Trứng"], [dem.gio, "Giò"]] as const).map(([n, t]) => <li key={t} aria-label={`${t}: ${n}`}><b>{n}</b><small>{t}</small></li>)}</ul>
       {dem.trung > 0 && <p aria-label="Trứng theo loại">Trứng: {Object.entries(dem.trungTheoLoai).map(([loai, n]) => `${n} ${loai}`).join(" · ")}</p>}
       <p>Canh: {dem.canh} bát</p>
-      <ul className="xem-lai__dem-dong">{nhom.map((m) => <li key={m.ten} aria-label={`Quy đổi ${m.ten}`}><span>{m.ten} ×{m.so}</span>
-        <span>{tachDem(demGio(lines.filter((l) => l.item_name === m.ten)))}</span></li>)}</ul>
+      <ul className="xem-lai__dem-dong">{nhom.map((m) => { const ten = m.phu ? `${m.ten} (${m.phu})` : m.ten;
+        return <li key={m.khoa} aria-label={`Quy đổi ${ten}`}><span>{ten} ×{m.so}</span><span>{tachDem(demGio(m.lines))}</span></li>; })}</ul>
     </div>
   </details>;
 }
@@ -169,11 +183,11 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
           <div className="td-muc"><Hourglass aria-hidden="true" size={16} /><h2>Chờ quán xác nhận</h2><span className="td-muc__phu">{choXacNhan.length} món</span></div>
           <p className="td-note">{choDuyet ? "Món vừa gửi đang chờ quán nhận. Tiến độ và tổng tiền sẽ hiện sau khi quán xác nhận." : "Món vừa gửi đang chờ quán nhận, chưa nằm trong tiến độ và tổng tiền bên dưới."}</p>
           <DemThanhPhan lines={session.pending_lines} nhom={choXacNhan} />
-          <ul className="td-ds" aria-label="Món chờ quán xác nhận">{choXacNhan.map((mon) => <DongMon key={mon.ten} mon={mon} />)}</ul>
+          <ul className="td-ds" aria-label="Món chờ quán xác nhận">{choXacNhan.map((mon) => <DongMon key={mon.khoa} mon={mon} />)}</ul>
         </section>}
         {session.lines.length > 0 && <section className="td-card" aria-label="Đơn đã đặt">
           <div className="td-muc"><h2>Đơn đã đặt</h2><span className="td-muc__phu">{daDat.length} món · quán đã nhận</span></div>
-          <ul className="td-ds" aria-label="Món quán đã nhận">{daDat.map((mon) => <DongMon key={mon.ten} mon={mon} />)}</ul>
+          <ul className="td-ds" aria-label="Món quán đã nhận">{daDat.map((mon) => <DongMon key={mon.khoa} mon={mon} />)}</ul>
           <p className="td-total"><span>Tổng tiền đơn</span><strong>{tien(session.lines_total_vnd)}</strong></p>
           <p className="td-note">Món chưa ra thì quầy chưa tính tiền.</p>
         </section>}

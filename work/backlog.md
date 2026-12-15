@@ -145,6 +145,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 - [x] T-499 **Câu báo *Trình duyệt đang đăng nhập tài khoản của quán…* (T-485) còn trong `loi-khach.ts` dù cửa QR đã thôi từ chối người quán** — L1 (chỉ FE, gỡ code chết), chủ repo yêu cầu 2026-12-16 sau T-498 (*"bỏ luôn câu báo trong loi-khach.ts"*), chủ repo đã `git rm` file test, Claude gỡ câu và ca dịch; **xong 2026-12-16**: `loi-khach.ts` bỏ `CAU_TAI_KHOAN_QUAN` và ca `not_on_counter_duty`, ghi chú T-485 ở `01-khung-fe.md` đổi thành *đã gỡ*
 - [x] T-500 **Dòng `/ban/[ma]/theo-doi` ở `01-khung-fe.md` §1 chưa ghi các thay đổi T-493…T-497** — L0/L1 (chỉ tài liệu), Claude tự phát hiện 2026-12-16 khi đối chiếu owner; **xong 2026-12-16** · [chi tiết](#t-500)
+- [x] T-501 **Trang theo dõi gộp các combo cùng tên dù khác suất, khác lượng nhân; thanh tab ở trang này lệch owner** — L1 (chỉ FE + owner FE), chủ repo yêu cầu 2026-12-16, Claude làm · [chi tiết](#t-501); **xong 2026-12-16**: `gomMon` theo khoá giống hệt, nút *Chi tiết*, test `theo-doi.test.tsx` ca T501
 - [x] T-497 **Trang theo dõi có thẻ *Quán chưa xác nhận món của bạn* nói lặp tiêu đề *Chờ quán xác nhận* ngay dưới** — L1 (chỉ FE), chủ repo chọn 2026-12-16 *"có"* bỏ thẻ, Claude làm · [chi tiết](#t-497); **xong 2026-12-16**: bỏ nhánh `choDuyet` của `cauLuot` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T372/T497
 - [x] T-498 **Trình duyệt đang đăng nhập tài khoản quán (không đứng quầy) gửi lượt QR bị từ chối *not_on_counter_duty*, phải đăng xuất mới gọi món được** — L2 (luật quyền của cửa `don/tao_luot_goi` đường QR), chủ repo yêu cầu 2026-12-16 *"bỏ feature trên ai đặt món cũng dc"*, Claude làm trong `../lean_wt/T-498` · [chi tiết](#t-498); **xong 2026-12-16**: `taoHTTP` trong `be/internal/don/handler.go` không đọc người khi có mã QR, test `TestI023_NguoiQuanNgoaiQuayGoiQRNhuKhach`
 - [x] TQG-02 **Vùng *Cần chú ý* của Tổng quan chiếm gần hết màn đầu ở 390 px, chưa là dải gọn như bản thiết kế** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-02); **xong 2026-12-16**: dải *N việc cần để ý* gọn, mỗi mục một câu là link, không vẽ khi không có mục; Codex làm, Claude duyệt
@@ -947,6 +948,24 @@ Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` t�
 Claude đối chiếu `docs/product/4-fe/01-khung-fe.md` §1 dòng `/ban/[ma]/theo-doi` sau T-497 (2026-12-16): bốn việc trình bày T-493,
 T-494, T-495, T-497 đã vào code mà chưa vào owner, trái `CLAUDE.md` §7.2. Sửa: thêm một câu tóm cách trình bày và mã các việc vào dòng ấy.
 Acceptance: dòng §1 nêu đủ bốn thay đổi; `./scripts/gate.sh` xanh.
+
+<a id="t-501"></a>
+### T-501 — Chỉ gộp món giống hệt ở trang theo dõi, combo có nút *Chi tiết*; giữ thanh tab
+
+Chủ repo 2026-12-16, xem ảnh so sánh có/không thanh tab: *"chọn ảnh a"* (giữ thanh tab ở `/ban/[ma]/theo-doi`); rồi gửi ảnh combo
+*Đầy đủ trứng chín* 11 dòng suất: *"hãy dùng ui-ux-pro-max-skill để sửa thêm; hãy ghi đầy đủ và nút chi tiết nếu cần thì khách sẽ tự
+ấn vào chi tiết để xem. nếu suất hoặc bánh hoàn toàn giống nhau thì mới gộp lại nhé, nếu khác nhau chỉ nhiều nhân hơn cũng cần tách ra"*.
+Claude quyết cách làm: khoá gộp = tên + lựa chọn (+ với combo: danh sách suất mỗi combo, tên · lựa chọn · số = quantity suất ÷ quantity
+dòng; chia không hết thì dòng đứng riêng, ghi *Cả dòng gồm*). Dòng phụ thấy ngay: lựa chọn; combo thêm các kiểu nhân khác nhau của suất
+để hai hàng cùng tên phân biệt được. Combo có nút *Chi tiết* (`<details>`, 44 px, gập sẵn) mở *Mỗi suất gồm*. Nút *Xem thêm N suất*
+của T-495 bỏ. Thêm: chừa 72 px dưới *Gọi thêm món* để hai nút nổi không che (đo bằng Playwright 390 px). ui-ux-pro-max: progressive
+disclosure, vùng bấm 44 px, Fixed Positioning. Owner: `01-khung-fe.md` dòng `/ban/[ma]/theo-doi` và hàng `ThanhTabKhach`.
+
+Acceptance:
+1. Dòng khác lựa chọn hoặc chỉ khác lượng nhân là hàng riêng; dòng giống hệt gộp, ×tổng — test `theo-doi.test.tsx` ca T501 (gộp).
+2. Combo có nút *Chi tiết* gập sẵn, nhãn đọc tên · lựa chọn, mở ra *Mỗi suất gồm* với số mỗi combo; món lẻ không có nút — test ca T501 (Chi tiết).
+3. Ô đếm bánh, giò, trứng vẫn đúng tổng — test T494 xanh.
+4. `01-khung-fe.md` ghi T-501 và thanh tab ở theo-doi; `./scripts/gate.sh` xanh.
 
 <a id="t-497"></a>
 ### T-497 — Bỏ thẻ *Quán chưa xác nhận món của bạn* ở trang theo dõi
