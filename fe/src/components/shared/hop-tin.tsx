@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Khung } from "@/lib/auth/khung";
 import { loiHopTin, useHopTin, type ThanGui, type Tin } from "./du-lieu-hop-tin";
+import { GioDenCuaToi } from "./gio-den-cua-toi";
 
 const loaiViec = {
   canh: "Canh", don_ban: "Dọn bàn", trang_banh: "Tráng bánh", gap_banh: "Gấp bánh", khac: "Khác",
@@ -143,6 +144,7 @@ export function HopTin({ khung, personId, mo }: { khung: Khung; personId: number
       <Button type="button" className="min-h-11" disabled={dangGui} onClick={() => void xacNhan()}>{choGuiLai ? "Gửi lại" : "Xác nhận gửi"}</Button>
       {!choGuiLai && <Button type="button" variant="outline" className="min-h-11" disabled={dangGui} onClick={() => setThe(null)}>Sửa lại</Button>}
     </section>}
+    <GioDenCuaToi personId={personId} mo={mo} />
     <section aria-label="Việc được giao" className="space-y-2">
       <h3 className="font-semibold">Việc của tôi</h3>
       {viec.isPending && <p role="status">Đang đọc việc được giao…</p>}

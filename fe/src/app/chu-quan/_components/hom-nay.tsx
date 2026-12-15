@@ -18,9 +18,10 @@ import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useViec } from "./du-lieu-giao-viec";
 import {
-  canLamBayGio, loiDaBiet, loiDocHomNay, phaTu, tenPha, thuTuKhoi, useBaoNghiSapToi, useCongNgay, useDaBiet, viecHomNay,
-  type MaKhoi, type TongKetNgay,
+  canLamBayGio, loiDaBiet, loiDocHomNay, phaTu, tenPha, thuTuKhoi, tinSong, useBaoNghiSapToi, useCongNgay, useDaBiet,
+  useTinGioDen, viecHomNay, type MaKhoi, type TongKetNgay,
 } from "./du-lieu-hom-nay";
+import { BaoGioDen, HopGuiGioDen, TrangThaiGioDen } from "./gio-den";
 import { leChu, theSatMep, voTrang } from "./khung-trang";
 import { TickChamCong } from "./nhan-vien-cham-cong-form";
 import { gioVietNam, ngayHien } from "./nhan-vien-hien-thi";
@@ -66,7 +67,9 @@ export function TrangHomNay() {
   const baoNghi = useBaoNghiSapToi(ngay);
   const viec = useViec();
   const tongKet = useTongKetKy("day");
-  const cacNguon = [tongQuan, hoSo, cong, baoNghi, viec, tongKet];
+  // QLN-11: tin giờ đến của ngày bán, kéo theo nhịp riêng để thông báo mỗi giờ tới khi trang để yên (ADR-160 điểm 4).
+  const gioDen = useTinGioDen(ngay, true);
+  const cacNguon = [tongQuan, hoSo, cong, baoNghi, viec, tongKet, gioDen];
   const dangCapNhat = cacNguon.some((q) => q.isFetching);
   const docLai = () => cacNguon.forEach((q) => void q.refetch());
 
@@ -102,7 +105,7 @@ export function TrangHomNay() {
       </li>)}</ul>}
     </Khoi>,
     nguoi: <Khoi key="nguoi" ma="nguoi" phu={`ngày ${ngayHien(ngayBan)}`}>
-      <NguoiLam ngay={ngayBan} hoSo={hoSo} cong={cong} />
+      <NguoiLam ngay={ngayBan} hoSo={hoSo} cong={cong} gioDen={gioDen} baoNghi={baoNghiSong} />
       <h3 className="pt-2 text-base font-semibold">Bố trí trạm</h3>
       <p>Người đứng quầy không đi giao. Lúc vắng có thể cho một người đi giao — người đứng quầy gánh trạm của người ấy.</p>
       <h3 className="pt-2 text-base font-semibold">Báo nghỉ sắp tới</h3>
@@ -139,19 +142,26 @@ export function TrangHomNay() {
       <p>Chưa đọc lại được ngày bán. {loiDocHomNay(tongQuan.error)}</p>
       <p>Đang giữ bản đọc lúc {mocGio(tongQuan.dataUpdatedAt)}.</p>
     </AlertDescription></Alert>}
+    <BaoGioDen ds={gioDen.data?.arrival_notices} />
     <div data-thu-tu={thuTuKhoi[pha].join(",")} className="space-y-4">{thuTuKhoi[pha].map((ma) => khoi[ma])}</div>
   </main>;
 }
 
-function NguoiLam({ ngay, hoSo, cong }: {
+function NguoiLam({ ngay, hoSo, cong, gioDen, baoNghi }: {
   ngay: string;
   hoSo: ReturnType<typeof useHoSoNhanVien>;
   cong: ReturnType<typeof useCongNgay>;
+  gioDen: ReturnType<typeof useTinGioDen>;
+  baoNghi: { person_id: number; leave_date: string; cancelled_at: string | null }[];
 }) {
   const [mo, setMo] = useState<number | null>(null);
   const [thongBao, bao] = useState("");
+  const tinNgay = tinSong(gioDen.data?.arrival_notices ?? []);
   return <>
+    <p className="text-sm text-muted-foreground">Chủ quán gửi giờ đến qua hộp tin → người ấy bấm xác nhận → chủ quán tick có đi làm. Xác nhận không thay ô có đi làm.</p>
+    {hoSo.data && <HopGuiGioDen ngayBan={ngay} nguoi={hoSo.data.staff_profiles} baoNghi={baoNghi} bao={bao} />}
     {thongBao && <p role="status">{thongBao}</p>}
+    <DocNguon q={gioDen} ten="tin giờ đến">{() => null}</DocNguon>
     <DocNguon q={hoSo} ten="người làm">{(hs) => <DocNguon q={cong} ten="chấm công">{(c) => hs.staff_profiles.length === 0
       ? <p>Chưa có người làm.</p>
       : <ul className="divide-y">{hs.staff_profiles.map((n) => {
@@ -163,6 +173,7 @@ function NguoiLam({ ngay, hoSo, cong }: {
               : mo !== n.person_id && <Button variant="outline" className="min-h-11" aria-label={`Tick có đi làm ${n.display_name} hôm nay`}
                 onClick={() => { bao(""); setMo(n.person_id); }}>Tick có đi làm</Button>}
           </div>
+          {gioDen.data && <TrangThaiGioDen ten={n.display_name} ngay={ngay} tin={tinNgay.get(n.person_id)} bao={bao} />}
           {!o && mo === n.person_id && <TickChamCong nguoi={n.person_id} ten={n.display_name} ngay={ngay} bao={bao} dong={() => setMo(null)} />}
         </li>;
       })}</ul>}</DocNguon>}</DocNguon>

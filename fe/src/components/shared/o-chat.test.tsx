@@ -56,6 +56,7 @@ function dung(children: ReactNode = <OChat khung="/tram" />, phien: () => Sessio
     const trangTin = { messages: [], next_before_id: null, read_at: "2026-11-04T10:00:00+07:00", poll_interval_seconds: 20 };
     if (request.method === "GET" && path.startsWith("/api/station-messages/")) return traJson(trangTin);
     if (request.method === "GET" && path === "/api/assigned-tasks/mine") return traJson({ assigned_tasks: [] });
+    if (request.method === "GET" && path === "/api/arrival-notices/mine") return traJson({ arrival_notices: [], read_at: "2026-11-04T10:00:00+07:00" });
     if (request.method === "GET" && path === "/api/people") return traJson({ people: [] });
     if (request.method === "GET" && path === "/api/dining-tables") return traJson({ tables: [] });
     return traJson({ code: "unexpected_request" }, 500);
@@ -157,7 +158,7 @@ describe("CHAT-04 — vỏ ô chat", () => {
     expect(requests.filter((r) => r.method !== "GET")).toEqual([]);
     expect(requests.filter((r) => r.path === "/api/sessions/current")).toHaveLength(1);
     expect(new Set(requests.map((r) => r.path))).toEqual(new Set([
-      "/api/sessions/current", "/api/station-messages/mine", "/api/assigned-tasks/mine", "/api/dining-tables",
+      "/api/sessions/current", "/api/station-messages/mine", "/api/assigned-tasks/mine", "/api/arrival-notices/mine", "/api/dining-tables",
     ]));
   });
 

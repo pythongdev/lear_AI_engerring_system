@@ -4,7 +4,7 @@
 // - `OChat` nhận prop `khung` ("/quay" · "/tram" · "/chu-quan"); ba layout truyền đúng khung của mình.
 //   "/tram" là hộp cá nhân: đọc `GET /station-messages/mine`, gửi `POST /station-messages/to-counter`, không đọc `/people`.
 //   "/quay" và "/chu-quan" là hộp quầy: đọc `GET /station-messages/counter` và `GET /people`, gửi `POST /station-messages`.
-//   Cả ba đọc `GET /assigned-tasks/mine` và `GET /dining-tables` (nhãn bàn). Không đường nào khác.
+//   Cả ba đọc `GET /assigned-tasks/mine`, `GET /arrival-notices/mine` (QLN-11) và `GET /dining-tables` (nhãn bàn). Không đường nào khác.
 // - Danh sách tin `<ul aria-label="Tin nhắn">`, mỗi tin một `<li>` có: nhãn loại việc (Canh · Dọn bàn · Tráng bánh ·
 //   Gấp bánh · Khác), "Từ {sender_name}", "tới {recipient_name}" hoặc "về quầy" khi người nhận null, nội dung, "Bàn {label}"
 //   khi có bàn, và nút "Trả lời". Rỗng: "Chưa có tin.". Mốc: "Cập nhật lúc …" theo `read_at`. Đọc lỗi khi đã có bản cũ:
@@ -100,6 +100,8 @@ type CauHinh = {
   counter?: () => TraLoi;
   viec?: () => TraLoi;
   gui?: (body: Record<string, unknown>) => TraLoi;
+  gioDen?: () => TraLoi;
+  xacNhan?: (id: number) => TraLoi;
 };
 
 function json(body: unknown, status = 200) {
@@ -125,6 +127,8 @@ function dung(children: ReactNode, cauHinh: CauHinh) {
     else if (request.method === "GET" && path === "/station-messages/mine") r = (cauHinh.mine ?? (() => json(trang([]))))(cauHinh.phien());
     else if (request.method === "GET" && path === "/station-messages/counter") r = (cauHinh.counter ?? (() => json(trang([]))))();
     else if (request.method === "GET" && path === "/assigned-tasks/mine") r = (cauHinh.viec ?? (() => json({ assigned_tasks: [] })))();
+    else if (request.method === "GET" && path === "/arrival-notices/mine") r = (cauHinh.gioDen ?? (() => json({ arrival_notices: [], read_at: "2026-11-04T10:05:00+07:00" })))();
+    else if (request.method === "POST" && /^\/arrival-notices\/\d+\/confirmation$/.test(path)) r = (cauHinh.xacNhan ?? (() => json({ code: "unexpected_request" }, 500)))(Number(path.split("/")[2]));
     else if (request.method === "GET" && path === "/people") r = json({ people: nguoi });
     else if (request.method === "GET" && path === "/dining-tables") r = json({ tables: ban });
     else if (request.method === "POST" && (path === "/station-messages" || path === "/station-messages/to-counter")) {
@@ -501,9 +505,9 @@ describe("CHAT-14 — hộp quầy", () => {
 });
 
 describe.each([
-  ["/tram", LayoutTram, lan, ["/sessions/current", "/station-messages/mine", "/assigned-tasks/mine", "/dining-tables"]],
-  ["/quay", LayoutQuay, pos, ["/sessions/current", "/station-messages/counter", "/assigned-tasks/mine", "/dining-tables", "/people"]],
-  ["/chu-quan", LayoutChuQuan, chu, ["/sessions/current", "/station-messages/counter", "/assigned-tasks/mine", "/dining-tables", "/people"]],
+  ["/tram", LayoutTram, lan, ["/sessions/current", "/station-messages/mine", "/assigned-tasks/mine", "/arrival-notices/mine", "/dining-tables"]],
+  ["/quay", LayoutQuay, pos, ["/sessions/current", "/station-messages/counter", "/assigned-tasks/mine", "/arrival-notices/mine", "/dining-tables", "/people"]],
+  ["/chu-quan", LayoutChuQuan, chu, ["/sessions/current", "/station-messages/counter", "/assigned-tasks/mine", "/arrival-notices/mine", "/dining-tables", "/people"]],
 ] as const)("CHAT-14 — layout %s", (khung, Layout, phien, duocDoc) => {
   it("G1 layout truyền đúng khung; mở, gõ, đóng chỉ đọc đúng các đường của hộp, không gọi model hay cửa ghi", async () => {
     const { goi, ghi } = dung(<Layout><p>Màn tay</p></Layout>, { phien: () => phien });
@@ -515,5 +519,54 @@ describe.each([
     expect(new Set(goi.map((g) => g.path))).toEqual(new Set(duocDoc));
     expect(screen.getByText("Màn tay")).toBeTruthy();
     expect(khung satisfies Khung).toBe(khung);
+  });
+});
+
+// QLN-11: tin giờ đến trong HopTin của người làm (ADR-160).
+const tinGio = (p: Partial<components["schemas"]["ArrivalNotice"]> = {}): components["schemas"]["ArrivalNotice"] => ({
+  arrival_notice_id: 21, worker_person_id: 5, worker_name: "Lan", work_date: "2026-11-05", arrive_at: "2026-11-05T05:30:00+07:00",
+  sent_by_person_id: 2, sent_at: "2026-11-04T20:00:00+07:00", confirmed_at: null, replaced_at: null, reminder_count: null, ...p,
+});
+const dsGio = (ds: components["schemas"]["ArrivalNotice"][]) => json({ arrival_notices: ds, read_at: "2026-11-04T21:00:00+07:00" });
+
+describe("QLN-11 — giờ đến trong hộp tin của người làm", () => {
+  it("bấm Xác nhận hai lần chỉ một lời gọi, rồi đọc lại và hiện đã xác nhận; chỉ đọc đường /mine", async () => {
+    let daXacNhan = false;
+    const { goi, ghi } = dung(<OChat khung="/tram" />, {
+      phien: () => lan,
+      gioDen: () => dsGio([tinGio(daXacNhan ? { confirmed_at: "2026-11-04T21:05:00+07:00" } : {})]),
+      xacNhan: (id) => { daXacNhan = true; return json(tinGio({ arrival_notice_id: id, confirmed_at: "2026-11-04T21:05:00+07:00" })); },
+    });
+    await moBang();
+    const vung = within(await screen.findByRole("region", { name: "Giờ đến" }));
+    expect(await vung.findByText(/Ngày 05\/11\/2026 bạn vào lúc/)).toBeTruthy();
+    const nut = vung.getByRole("button", { name: "Xác nhận giờ đến ngày 05/11/2026" });
+    fireEvent.click(nut); fireEvent.click(nut);
+    expect(await vung.findByText("Đã xác nhận lúc 21:05")).toBeTruthy();
+    expect(ghi().map((g) => g.path)).toEqual(["/arrival-notices/21/confirmation"]);
+    expect(goi.filter((g) => g.path === "/arrival-notices/mine").length).toBe(2);
+    expect(goi.some((g) => g.path === "/arrival-notices")).toBe(false);
+  });
+
+  it("tin đã bị thay: báo rõ và đọc lại, hiện tin mới", async () => {
+    let lanDoc = 0;
+    dung(<OChat khung="/quay" />, {
+      phien: () => pos,
+      gioDen: () => dsGio([++lanDoc === 1 ? tinGio({ worker_person_id: 1 }) : tinGio({ arrival_notice_id: 22, worker_person_id: 1, arrive_at: "2026-11-05T06:00:00+07:00" })]),
+      xacNhan: () => json({ code: "arrival_notice_replaced", message: "x" }, 409),
+    });
+    await moBang();
+    const vung = within(await screen.findByRole("region", { name: "Giờ đến" }));
+    fireEvent.click(await vung.findByRole("button", { name: "Xác nhận giờ đến ngày 05/11/2026" }));
+    expect(await vung.findByText("Chủ quán đã gửi giờ mới thay tin này. Đã đọc lại.")).toBeTruthy();
+    expect(await vung.findByText("06:00")).toBeTruthy();
+  });
+
+  it("chưa có tin thì nói rõ, không có nút Xác nhận", async () => {
+    dung(<OChat khung="/tram" />, { phien: () => lan });
+    await moBang();
+    const vung = within(await screen.findByRole("region", { name: "Giờ đến" }));
+    expect(await vung.findByText("Chưa có giờ đến nào chủ quán gửi.")).toBeTruthy();
+    expect(vung.queryByRole("button", { name: /Xác nhận/ })).toBeNull();
   });
 });
