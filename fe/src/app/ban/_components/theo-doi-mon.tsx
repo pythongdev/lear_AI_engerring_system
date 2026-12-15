@@ -1,10 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { QrCode } from "lucide-react";
+import { ChevronLeft, CircleAlert, Hourglass, QrCode, Users } from "lucide-react";
+import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
 import { cotVanHanh, type ThuVanHanh } from "@/app/chu-quan/_components/cot-van-hanh";
-import { DongMonDaGhi, tien } from "@/components/shared/dong-mon-da-ghi";
+import { tien } from "@/components/shared/dong-mon-da-ghi";
 import type { ApiFailure } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { SITE_NAME } from "@/lib/seo";
@@ -34,18 +36,46 @@ function SoBanh({ items, cot, field }: { items: ThuVanHanh[]; cot: Cot; field: S
   })}</>;
 }
 
-function DongCho({ dong }: { dong: components["schemas"]["PriceLine"] }) {
-  return <li><div><strong>{dong.item_name}</strong>
-    {dong.options.length > 0 && <p className="td-small td-muted">{dong.options.map((o) => o.option_name).join(" · ")}</p>}
-    {dong.portions?.map((p, i) => <p key={i} className="td-small td-muted">{p.item_name} · {p.options.map((o) => o.option_name).join(" · ")} ×{p.quantity}</p>)}
-  </div><span>×{dong.quantity}</span></li>;
+type DongGia = components["schemas"]["PriceLine"];
+type NhomMon = { ten: string; combo: boolean; so: number; bienThe: { nhan: string; so: number }[] };
+const tenLuaChon = (d: DongGia) => d.options.map((o) => o.option_name).join(" · ");
+
+// T-488: gom các dòng cùng tên trong một khối — số lượng cộng lại, dưới tên là biến thể cộng số: lựa chọn của món lẻ,
+// suất (tên · lựa chọn) của combo. Không cộng tiền ở FE (01-khung-fe §6 hàng Số tiền) nên hàng đã gom không có giá.
+function gomMon(lines: DongGia[]): NhomMon[] {
+  const nhom = new Map<string, { combo: boolean; so: number; bienThe: Map<string, number> }>();
+  for (const d of lines) {
+    const n = nhom.get(d.item_name) ?? { combo: d.menu_combo_id !== undefined, so: 0, bienThe: new Map<string, number>() };
+    n.so += d.quantity;
+    const them = (nhan: string, so: number) => n.bienThe.set(nhan, (n.bienThe.get(nhan) ?? 0) + so);
+    if (d.portions?.length) {
+      if (d.options.length) them(tenLuaChon(d), d.quantity);
+      for (const p of d.portions) them(tenLuaChon(p) ? `${p.item_name} · ${tenLuaChon(p)}` : p.item_name, p.quantity);
+    } else them(tenLuaChon(d), d.quantity);
+    nhom.set(d.item_name, n);
+  }
+  return [...nhom].map(([ten, n]) => ({ ten, combo: n.combo, so: n.so,
+    bienThe: [...n.bienThe].filter(([nhan]) => nhan).map(([nhan, so]) => ({ nhan, so })) }));
+}
+
+// T-486: dòng món theo dòng giỏ của ngăn Xem lại — ảnh 56 px, tên, biến thể, số lượng bên phải.
+function DongMon({ mon }: { mon: NhomMon }) {
+  const motBienThe = !mon.combo && mon.bienThe.length === 1 && mon.bienThe[0].so === mon.so;
+  return <li className="td-dong">
+    <AnhSanPham ten={mon.ten} combo={mon.combo} anhMenu={mon.combo ? "/images/san-pham/combo-menu.png" : undefined} className="td-dong__anh" />
+    <div className="td-dong__chu"><strong>{mon.ten}</strong>
+      {motBienThe ? <p>{mon.bienThe[0].nhan}</p>
+        : mon.combo ? mon.bienThe.map((b) => <p key={b.nhan}>{b.nhan} ×{b.so}</p>)
+        : mon.bienThe.length > 0 && <p>{mon.bienThe.map((b) => `${b.nhan} ×${b.so}`).join(" · ")}</p>}
+    </div>
+    <span className="td-dong__so">×{mon.so}</span>
+  </li>;
 }
 
 export function TheoDoiMon({ ma, initialData, initialFailure }: {
   ma: string; initialData?: TienDoBan; initialFailure?: ApiFailure;
 }) {
   const query = useTheoDoi(ma, initialData);
-  const [moDon, setMoDon] = useState(false);
   const id = useId();
   const data = query.data;
   const failure = query.error?.failure ?? (!data ? initialFailure : undefined);
@@ -62,24 +92,37 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
     ? luot === 0 ? "Không còn lượt nào gọi trước bạn" : <>Còn <strong className="td-queue-count">{luot}</strong> lượt gọi trước bạn đang chờ món</>
     : choDuyet ? "Quán chưa xác nhận món của bạn" : duMon ? "Bàn bạn đã nhận đủ món" : null;
 
-  return <main data-component="TheoDoiMon" className="khach-menu min-h-dvh bg-[var(--page)] text-[12px] leading-[1.45] text-[var(--text)]" aria-label="Theo dõi món"><div className="phone mx-auto max-w-[472px] bg-[var(--bg)] px-[15px] pb-4">
+  const daDat = session ? gomMon(session.lines) : [];
+  const banDangXem = data ? (session?.tables.length ? session.tables : [data.table_label]).map(nhanBan).join(" + ") : null;
+  const gioDoc = data && new Date(data.read_at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+
+  // T-486: đầu trang theo PhieuKhachDau (ảnh quán, tên quán, h1 Bàn N dạng viên); dòng món theo ngăn Xem lại.
+  return <main data-component="TheoDoiMon" className="khach-menu min-h-dvh bg-[var(--page)] text-[14px] leading-[1.45] text-[var(--text)]" aria-label="Theo dõi món"><div className="phone mx-auto max-w-[472px] bg-[var(--bg)] px-[15px] pb-4">
     {maCu ? <section className="td-card"><p role="status">Bạn vui lòng quét lại mã trên bàn.</p></section> : <>
-      <header className="td-header">
-        <p className="td-brand">{SITE_NAME}</p>
-        <h1>{data ? <><QrCode aria-hidden="true" />{(session?.tables.length ? session.tables : [data.table_label]).map(nhanBan).join(" + ")}</> : "Theo dõi món"}</h1>
-        {data && <p className="td-small td-muted">Theo dõi món · Cập nhật lúc {new Date(data.read_at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })} · tự làm mới</p>}
+      <header className="qr-dau td-dau">
+        <div className="qr-dau__hang">
+          <Link href={menu} aria-label="Về trang gọi món" className="qr-dau__nut"><ChevronLeft aria-hidden="true" size={22} /></Link>
+          <span className="qr-dau__anh"><Image src="/images/gioi-thieu/banh-cuon-ba-thanh.png" alt="" width={1264} height={841} priority className="size-11 object-cover object-center" /></span>
+          <div className="qr-dau__chu">
+            <span className="qr-dau__ten">{SITE_NAME}</span>
+            <h1 className="qr-dau__ban">{banDangXem ? <><QrCode aria-hidden="true" size={14} />{banDangXem}</> : "Theo dõi món"}</h1>
+          </div>
+        </div>
+        {data && <p className="td-cap">Theo dõi món · Cập nhật lúc {gioDoc} · tự làm mới</p>}
       </header>
-      {failure && <p className="td-card" role="alert">Chưa đọc được tiến độ mới.{data && " Đang giữ số của lần cập nhật trên."} Bạn vui lòng thử lại. <button className="td-button" onClick={() => void query.refetch()}>Đọc lại</button></p>}
+      {failure && <div className="td-loi" role="alert"><CircleAlert aria-hidden="true" size={18} /><div><p>Chưa đọc được tiến độ mới.{data && " Đang giữ số của lần cập nhật trên."} Bạn vui lòng thử lại.</p>
+        <button className="td-button" onClick={() => void query.refetch()}>Đọc lại</button></div></div>}
       {!data && !failure && <p className="td-card" role="status">Đang đọc tiến độ món…</p>}
-      {chuaGoi ? <section className="td-card"><p role="status">Bàn bạn chưa gọi món.</p><Link className="td-button" href={menu}>Xem thực đơn</Link></section> : session && <>
-        {cauLuot && <section className="td-card td-queue" aria-label="Lượt gọi trước">
-          <h2 aria-live="polite">{cauLuot}</h2>
-          {typeof luot === "number" && <><p className="td-small td-muted">Chỉ để tham khảo — quán phục vụ theo ai tới trước ăn trước, đôi khi ưu tiên khách vội.</p>
-            <p className="td-small td-muted">Tính chung lượt tại bàn, mang đi, giao hàng và đặt qua điện thoại.</p></>}
+      {chuaGoi ? <section className="td-card td-trong"><p role="status">Bàn bạn chưa gọi món.</p><Link className="td-button" href={menu}>Xem thực đơn</Link></section> : session && <>
+        {cauLuot && <section className="td-card td-luot" aria-label="Lượt gọi trước">
+          <span className="td-luot__ic" aria-hidden="true"><Users size={20} /></span>
+          <div className="td-luot__chu"><h2 aria-live="polite">{cauLuot}</h2>
+            {typeof luot === "number" && <><p>Chỉ để tham khảo — quán phục vụ theo ai tới trước ăn trước, đôi khi ưu tiên khách vội.</p>
+              <p>Tính chung lượt tại bàn, mang đi, giao hàng và đặt qua điện thoại.</p></>}</div>
         </section>}
         {session.items.length > 0 && <section className="td-card" aria-label="Số bánh quán đã nhận">
-          <h2>Số bánh quán đã nhận</h2>
-          <label className="td-progress-label" htmlFor={`${id}-tien-do`}>{served} / {ordered} bánh đã ra</label>
+          <div className="td-tien-do"><h2>Số bánh quán đã nhận</h2>
+            <label className="td-progress-label" htmlFor={`${id}-tien-do`}>{served} / {ordered} bánh đã ra</label></div>
           <progress id={`${id}-tien-do`} max={ordered || 1} value={served} />
           <Table aria-label="Số bánh quán đã nhận" aria-describedby={`${id}-ghi-chu`}>
             <colgroup><col className="td-status-col" /><col /><col /><col className="td-egg-col" /><col /><col /><col className="td-money-col" /></colgroup>
@@ -89,22 +132,21 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
               {i === 0 && <TableCell rowSpan={3} className="td-money-col td-money">{tien(session.served_amount_vnd)}</TableCell>}
             </TableRow>)}</TableBody>
           </Table>
-          <p className="td-money-summary"><span>Tiền bánh đã ra:</span><strong className="td-money">{tien(session.served_amount_vnd)}</strong></p>
-          <p id={`${id}-ghi-chu`} className="td-note td-muted">Số bánh gồm bánh cuốn (cái), trứng (quả) và giò (chiếc), không đếm canh. Canh chỉ nằm trong đơn đã đặt.</p>
+          <p className="td-money-summary"><span>Tiền bánh đã ra</span><strong className="td-money">{tien(session.served_amount_vnd)}</strong></p>
+          <p id={`${id}-ghi-chu`} className="td-note">Số bánh gồm bánh cuốn (cái), trứng (quả) và giò (chiếc), không đếm canh. Canh chỉ nằm trong đơn đã đặt.</p>
         </section>}
         {session.pending_lines.length > 0 && <section className="td-card td-pending" aria-label="Chờ quán xác nhận">
-          <h2>Chờ quán xác nhận</h2>
-          <p className="td-small td-muted">{choDuyet ? "Món vừa gửi đang chờ quán nhận. Tiến độ và tổng tiền sẽ hiện sau khi quán xác nhận." : "Món vừa gửi đang chờ quán nhận, chưa nằm trong tiến độ và tổng tiền bên dưới."}</p>
-          <ul>{session.pending_lines.map((dong, i) => <DongCho key={i} dong={dong} />)}</ul>
+          <div className="td-muc"><Hourglass aria-hidden="true" size={16} /><h2>Chờ quán xác nhận</h2></div>
+          <p className="td-note">{choDuyet ? "Món vừa gửi đang chờ quán nhận. Tiến độ và tổng tiền sẽ hiện sau khi quán xác nhận." : "Món vừa gửi đang chờ quán nhận, chưa nằm trong tiến độ và tổng tiền bên dưới."}</p>
+          <ul className="td-ds" aria-label="Món chờ quán xác nhận">{gomMon(session.pending_lines).map((mon) => <DongMon key={mon.ten} mon={mon} />)}</ul>
         </section>}
-        <section className="td-card" aria-label="Đơn đã đặt">
-          <h2>Đơn đã đặt</h2><p className="td-small td-muted">Các món quán đã nhận.</p>
-          <button type="button" className="td-button" aria-expanded={moDon} aria-controls={`${id}-don`} onClick={() => setMoDon(!moDon)}>{moDon ? "Ẩn đơn đã đặt" : `Xem đơn đã đặt (${session.lines.length} dòng)`}</button>
-          <div id={`${id}-don`} hidden={!moDon} className="td-lines"><DongMonDaGhi lines={session.lines} total={session.lines_total_vnd} /></div>
-          <p className="td-total"><span>Tổng tiền đơn</span><strong className="td-money">{tien(session.lines_total_vnd)}</strong></p>
-          <p className="td-small td-muted">Món chưa ra thì quầy chưa tính tiền.</p>
-        </section>
-        <nav aria-label="Gọi món tại bàn"><Link className="flex h-[52px] w-full items-center justify-center rounded-xl bg-[var(--accent)] text-[15px] text-brand-foreground" href={menu}>Gọi thêm món</Link></nav>
+        {session.lines.length > 0 && <section className="td-card" aria-label="Đơn đã đặt">
+          <div className="td-muc"><h2>Đơn đã đặt</h2><span className="td-muc__phu">{daDat.length} món · quán đã nhận</span></div>
+          <ul className="td-ds" aria-label="Món quán đã nhận">{daDat.map((mon) => <DongMon key={mon.ten} mon={mon} />)}</ul>
+          <p className="td-total"><span>Tổng tiền đơn</span><strong>{tien(session.lines_total_vnd)}</strong></p>
+          <p className="td-note">Món chưa ra thì quầy chưa tính tiền.</p>
+        </section>}
+        <nav aria-label="Gọi món tại bàn"><Link className="td-goi-them" href={menu}>Gọi thêm món</Link></nav>
       </>}
     </>}
   </div></main>;
