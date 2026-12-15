@@ -1,7 +1,7 @@
 // T-408 — vùng Cần chú ý đầu trang Tổng quan. Giữ: mỗi mục chỉ đến từ cờ/danh sách backend trả (status unavailable, short,
 // check_reminder, món còn thiếu, phần chưa ra, unreconciled_dates, proposals), FE không đặt ngưỡng; mỗi mục có liên kết tới
 // khối căn cứ có id cố định; hai nguồn đọc độc lập.
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiProvider } from "@/lib/api/provider";
@@ -183,32 +183,53 @@ function voiBackend(lucNay: TraLoi, ky: TraLoi) {
   };
   render(<ApiProvider fetch={fetch}><CanChuY /></ApiProvider>);
 }
-const vung = () => screen.getByRole("region", { name: /Cần chú ý/ });
+const vung = () => screen.getByRole("region", { name: /Cần chú ý|việc cần để ý/ });
 
 describe("T-408 — vùng Cần chú ý trên trang", () => {
-  it("không cờ nào: nói chưa có gì cần chú ý, không nhãn số mục", async () => {
+  it("không cờ nào, đọc xong: không vẽ vùng Cần chú ý", async () => {
     voiBackend({ status: 200, body: tongQuan() }, { status: 200, body: tongKet() });
-    expect(await screen.findByText("Chưa có gì cần chú ý.")).toBeTruthy();
-    expect(within(vung()).queryByText(/mục$/)).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+    expect(screen.queryByRole("region", { name: /việc cần để ý/ })).toBeNull();
   });
 
-  it("có cờ ở hai nguồn: hai nhóm, đếm số mục, mỗi mục một liên kết tới khối căn cứ", async () => {
+  it("một nguồn lỗi, không có mục: tiêu đề không đếm thành 0 việc", async () => {
+    voiBackend({ status: 500, body: { code: "internal_error" } }, { status: 200, body: tongKet() });
+    expect(await screen.findByText(/Chưa đọc được phần Lúc này/)).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Cần chú ý" })).toBeTruthy();
+    expect(screen.queryByText(/0 việc/)).toBeNull();
+  });
+
+  it("có cờ ở hai nguồn: tiêu đề đếm mục, hai nhóm, câu và link xử lý đều đúng", async () => {
     voiBackend(
-      { status: 200, body: tongQuan({ sales_progress: { status: "unavailable", name: "Tiến độ bán", reason: "daily_minimum_missing" } }) },
+      { status: 200, body: tongQuan({
+        shortages: { ...tongQuan().shortages,
+          workers: { status: "available", name: "Thiếu người", worker_count: 3, minimum_workers: 5, short: true, missing_workers: 2 },
+        },
+      }) },
       { status: 200, body: tongKet({ unreconciled_dates: ["2026-10-19"] }) },
     );
     const lucNay = await screen.findByRole("group", { name: "Lúc này" });
-    expect(within(lucNay).getByRole("link", { name: "Nhập ở đây" }).getAttribute("href")).toBe("#ln-so-toi-thieu");
     const ky = await screen.findByRole("group", { name: "Kỳ hôm nay" });
-    expect(within(ky).getByRole("link", { name: "Xem đối soát" }).getAttribute("href")).toBe("#ky-doi-soat");
-    expect(within(vung()).getByText("2 mục")).toBeTruthy();
-    expect(within(vung()).getAllByRole("link")).toHaveLength(2);
+    const vungChuY = vung();
+    expect(within(vungChuY).getByRole("heading", { name: "2 việc cần để ý" })).toBeTruthy();
+    const mucLucNay = within(lucNay).getAllByRole("listitem");
+    expect(mucLucNay).toHaveLength(1);
+    expect(within(mucLucNay[0]).getByText("•").getAttribute("aria-hidden")).toBe("true");
+    expect(within(mucLucNay[0]).getByRole("link", { name: "Thiếu 2 người so với số tối thiểu." }).getAttribute("href"))
+      .toBe("#ln-con-thieu-gi");
+    expect(within(mucLucNay[0]).getByRole("link", { name: "Mở Nhân viên" }).getAttribute("href"))
+      .toBe("/chu-quan/nhan-vien");
+    const mucKy = within(ky).getAllByRole("listitem");
+    expect(mucKy).toHaveLength(1);
+    expect(within(mucKy[0]).getByRole("link", { name: "1 ngày trong kỳ chưa đối soát, doanh thu kỳ chưa chắc." }).getAttribute("href"))
+      .toBe("#ky-doi-soat");
+    expect(within(vungChuY).getAllByRole("link")).toHaveLength(3);
   });
 
   it("một nguồn lỗi: nói chưa đọc được phần ấy, vẫn hiện mục của nguồn kia", async () => {
     voiBackend({ status: 500, body: { code: "internal_error" } }, { status: 200, body: tongKet({ unreconciled_dates: ["2026-10-19"] }) });
     expect(await screen.findByText(/Chưa đọc được phần Lúc này/)).toBeTruthy();
-    expect(await screen.findByRole("link", { name: "Xem đối soát" })).toBeTruthy();
+    expect(await screen.findByRole("link", { name: "1 ngày trong kỳ chưa đối soát, doanh thu kỳ chưa chắc." })).toBeTruthy();
     expect(screen.queryByText("Chưa có gì cần chú ý.")).toBeNull();
   });
 });
@@ -221,7 +242,9 @@ describe("T-412 — bày hai liên kết trong mỗi mục được chọn", () 
     const vungChuY = vung();
     await within(vungChuY).findByRole("link", { name: "Mở Khoản chi" });
     const lienKet = within(vungChuY).getAllByRole("link");
-    expect(lienKet.map((link) => link.textContent)).toEqual(["Xem còn thiếu gì", "Mở Khoản chi", "Xem đối soát"]);
+    expect(lienKet.map((link) => link.textContent)).toEqual([
+      "Nên kiểm tra nguyên liệu: Hành.", "Mở Khoản chi", "1 ngày trong kỳ chưa đối soát, doanh thu kỳ chưa chắc.",
+    ]);
     for (const link of lienKet) {
       expect(link.classList.contains("min-h-11")).toBe(true);
     }
@@ -240,10 +263,10 @@ describe("T-412 — bày hai liên kết trong mỗi mục được chọn", () 
     }) }, { status: 200, body: tongKet() });
     const lucNay = await screen.findByRole("group", { name: "Lúc này" });
     expect(within(lucNay).getAllByRole("listitem").map((item) => within(item).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]))).toEqual([
-      [["Xem còn thiếu gì", "#ln-con-thieu-gi"], ["Mở Nhân viên", "/chu-quan/nhan-vien"]],
-      [["Xem còn thiếu gì", "#ln-con-thieu-gi"], ["Mở Khoản chi", "/chu-quan/khoan-chi?thu=12"]],
-      [["Xem còn thiếu gì", "#ln-con-thieu-gi"], ["Mở Vận hành", "/chu-quan/van-hanh"]],
-      [["Xem còn thiếu", "#ln-con-thieu"], ["Mở Vận hành", "/chu-quan/van-hanh"]],
+      [["Thiếu 2 người so với số tối thiểu.", "#ln-con-thieu-gi"], ["Mở Nhân viên", "/chu-quan/nhan-vien"]],
+      [["Nên kiểm tra nguyên liệu: Hành.", "#ln-con-thieu-gi"], ["Mở Khoản chi", "/chu-quan/khoan-chi?thu=12"]],
+      [["Món khách đặt chưa ra đủ: Bánh cuốn.", "#ln-con-thieu-gi"], ["Mở Vận hành", "/chu-quan/van-hanh"]],
+      [["Bếp còn phần khách đặt chưa ra.", "#ln-con-thieu"], ["Mở Vận hành", "/chu-quan/van-hanh"]],
     ]);
   });
 });

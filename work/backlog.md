@@ -122,7 +122,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] QLN-14 **Trang chưa có Cuối buổi và ô tiền công** — L1, Codex làm, Claude duyệt, sau QLN-06, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-14)
 - [ ] QLN-15 **Trang chưa có Nhịp ngày** — L1, Codex làm, Claude duyệt, sau QLN-07, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-15)
 - [ ] QLN-16 **Trang *Quản lý hôm nay* chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-16)
-- [ ] TQG-02 **Vùng *Cần chú ý* của Tổng quan chiếm gần hết màn đầu ở 390 px, chưa là dải gọn như bản thiết kế** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-02)
 - [ ] TQG-03 **Bốn thẻ số *Lúc này* của Tổng quan chồng dọc, chưa là lưới 2×2** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-03)
 - [ ] TQG-04 ***Đã ra* · *Còn thiếu* của Tổng quan chưa là danh sách gập có đếm** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-04)
 - [ ] TQG-05 ***Còn thiếu gì* của Tổng quan chưa gập có nhãn; ô số tối thiểu chưa có câu gợi ý** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-05)
@@ -144,6 +143,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] TQG-02 **Vùng *Cần chú ý* của Tổng quan chiếm gần hết màn đầu ở 390 px, chưa là dải gọn như bản thiết kế** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-02); **xong 2026-12-16**: dải *N việc cần để ý* gọn, mỗi mục một câu là link, không vẽ khi không có mục; Codex làm, Claude duyệt
 - [x] T-495 **Combo nhiều suất ở trang theo dõi kéo dài hàng (11 dòng suất), khó lướt** — L1 (chỉ FE), chủ repo bảo 2026-12-15 *"làm tiếp"* sau T-494, Claude làm · [chi tiết](#t-495); **xong 2026-12-15**: `SUAT_THAY` và `td-them` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T495
 - [x] T-494 **Khối *Chờ quán xác nhận* ở trang theo dõi chưa có ô đếm tổng bánh, giò, trứng như ngăn Xem lại** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"làm tiếp"* sau T-493, Claude làm · [chi tiết](#t-494); **xong 2026-12-15**: `DemThanhPhan` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T494
 - [x] T-496 **Form `/khach/dang-ky` đặt câu *Khai ít nhất số điện thoại hoặc Gmail* dưới nút Đăng ký, hai ô ấy không thành nhóm, mật khẩu không xem lại được** — L1 (chỉ giao diện; thân lệnh và luật kiểm không đổi), chủ repo yêu cầu 2026-12-15 (*"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"*); Claude làm trong `../lean_wt/T-495` · [chi tiết](#t-496); **xong 2026-12-15**: nhóm số điện thoại · Gmail, ô *Hiện mật khẩu*, test `T-495`
