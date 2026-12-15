@@ -148,6 +148,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 - [x] T-495 **Combo nhiều suất ở trang theo dõi kéo dài hàng (11 dòng suất), khó lướt** — L1 (chỉ FE), chủ repo bảo 2026-12-15 *"làm tiếp"* sau T-494, Claude làm · [chi tiết](#t-495); **xong 2026-12-15**: `SUAT_THAY` và `td-them` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T495
 - [x] T-494 **Khối *Chờ quán xác nhận* ở trang theo dõi chưa có ô đếm tổng bánh, giò, trứng như ngăn Xem lại** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"làm tiếp"* sau T-493, Claude làm · [chi tiết](#t-494); **xong 2026-12-15**: `DemThanhPhan` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T494
+- [x] T-496 **Form `/khach/dang-ky` đặt câu *Khai ít nhất số điện thoại hoặc Gmail* dưới nút Đăng ký, hai ô ấy không thành nhóm, mật khẩu không xem lại được** — L1 (chỉ giao diện; thân lệnh và luật kiểm không đổi), chủ repo yêu cầu 2026-12-15 (*"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"*); Claude làm trong `../lean_wt/T-495` · [chi tiết](#t-496); **xong 2026-12-15**: nhóm số điện thoại · Gmail, ô *Hiện mật khẩu*, test `T-495`
 - [x] T-493 **Dòng món ở trang theo dõi chưa gọn như ngăn Xem lại: combo nhiều suất đẩy ảnh xuống giữa, biến thể dài xuống dòng lộn xộn** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15, Claude làm · [chi tiết](#t-493); **xong 2026-12-15**: `DongMon` neo ảnh và ô số đầu hàng, mỗi biến thể một dòng; test `theo-doi.test.tsx`
 - [x] T-488 **Trang theo dõi món lặp nhiều dòng cùng tên (mỗi lượt một dòng canh) nên rất dài** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"gom các món trùng tên lại cho gọn"*, Claude làm trong `../lean_wt/T-486` nhánh `T-488` · [chi tiết](#t-488); **xong 2026-12-15**: `gomMon`, test `theo-doi.test.tsx` ca T488
 - [x] T-486 **Trang theo dõi món `/ban/[ma]/theo-doi` rời rạc, không ảnh, khác ngăn *Xem lại*** — L1 (chỉ FE, cùng dữ liệu `GET /qr-codes/{code}/progress`), chủ repo yêu cầu 2026-12-15, Claude làm trong `../lean_wt/T-486` · [chi tiết](#t-486); **xong 2026-12-15**: đầu trang như PhieuKhachDau, dòng món có ảnh, test `theo-doi.test.tsx`
@@ -874,28 +875,11 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
 
-<a id="t-484"></a>
-### T-484 — Trang đăng nhập khách theo kiểu trang khách ui-ux-pro-max
+<a id="t-496"></a>
+### T-496 — Form đăng ký khách: nhóm số điện thoại · Gmail và nút hiện mật khẩu
 
-Chủ repo yêu cầu 2026-12-15 ở `http://localhost:3000/khach/dang-nhap`: *"hãy dùng skill ui-ux-pro-max-skill để chỉnh lại page
-trên cho đẹp hơn"*. Trước đó `DangNhapKhach` là một `Card` trơn trong `KhungKhach`: ô nhập 36 px chữ 14 px (iPhone phóng to khi
-chạm), nút gửi nhỏ, *hoặc* là chữ trơn, hai liên kết dồn cuối. Claude quyết: dùng phạm vi `yt-theme` như trang tài khoản khách
-(token chung sáng/tối, không lấy bảng màu đỏ và font Playfair skill đề xuất vì repo đã có `--brand`); lời dẫn tách thành hai lợi
-ích có biểu tượng và câu *đặt món khi chưa đăng nhập* — **chữ giữ nguyên**, chỉ tách câu; thẻ chứa Google, dòng ngăn *hoặc* có kẻ,
-form; ô nhập ≥ 44 px chữ 16 px; nút gửi rộng hết thẻ ≥ 48 px; *Quên mật khẩu* dưới form; chuyển đăng ký/đăng nhập là liên kết dạng
-nút viền ≥ 44 px. `/khach/dang-ky` dùng chung component nên đổi theo. Scope: `fe/src/components/khach/dang-nhap.tsx`, CSS mới
-`dang-nhap.css`, `google.tsx` (dòng ngăn), `fe/src/app/khach/khach.test.tsx`.
-
-Acceptance:
-1. Đường gọi, thân lệnh, khoá gửi lặp và lỗi gắn ô không đổi — các test T-265 cũ trong `khach.test.tsx` và `google.test.tsx` xanh.
-2. Liên kết *Đăng ký tài khoản* → `/khach/dang-ky`, *Quên mật khẩu* → `/khach/quen-mat-khau`; trang đăng ký có *Đã có tài khoản — đăng nhập* → `/khach/dang-nhap` — test mới `T-484` trong `khach.test.tsx`.
-3. Ở 390 px sáng và tối: không cuộn ngang, ô nhập cao ≥ 44 px chữ 16 px, nút gửi ≥ 44 px — số đo Playwright và ảnh chụp.
-4. `./scripts/gate.sh` xanh.
-
-Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` từ `a400115`. Bằng chứng: 94 test `khach.test.tsx` + `fe/src/components/khach/` xanh; Playwright 390 × 844 sáng và tối ở `/khach/dang-nhap`, `/khach/dang-ky`: `scrollWidth` 390, mọi ô nhập 44 px chữ 16 px, nút gửi 48 px, hai liên kết 44 px, không lỗi trang. Chưa xem bằng mắt dòng ngăn *hoặc* có kẻ vì máy dev không có `NEXT_PUBLIC_GOOGLE_CLIENT_ID` nên nút Google không hiện.
-
-<a id="t-495"></a>
-### T-495 — Form đăng ký khách: nhóm số điện thoại · Gmail và nút hiện mật khẩu
+*Đổi mã 2026-12-15 (Claude, lúc nhập nhánh): việc này lấy trùng mã T-495 với việc combo ở trang theo dõi; commit
+`d3f1efe` vẫn mang tiêu đề `T-495:`.*
 
 Chủ repo yêu cầu 2026-12-15: *"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"* (sau T-484, trang đã mang kiểu chung).
 ui-ux-pro-max chỉ ra ba chỗ của form đăng ký: `field-grouping`, `input-helper-text` (câu *Khai ít nhất số điện thoại hoặc Gmail*

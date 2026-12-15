@@ -223,3 +223,21 @@ it("T-484 đăng nhập và đăng ký giữ liên kết chuyển trang, chữ d
   expect(screen.getByRole("link", { name: "Đã có tài khoản — đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
   expect(within(screen.getByRole("region", { name: "Đăng ký" })).getByText("Khai ít nhất số điện thoại hoặc Gmail.")).toBeTruthy();
 });
+it("T-495 đăng ký: số điện thoại và Gmail thành một nhóm trước nút gửi; Hiện mật khẩu đổi type, thân lệnh không đổi", async () => {
+  const calls = mo(<DangNhapKhach dangKy />, () => ({ status: 201, body: profile }));
+  const nhom = screen.getByRole("group", { name: "Khai ít nhất số điện thoại hoặc Gmail." });
+  expect(within(nhom).getByLabelText("Số điện thoại")).toBeTruthy();
+  expect(within(nhom).getByLabelText("Gmail")).toBeTruthy();
+  const nut = screen.getByRole("button", { name: "Đăng ký" });
+  expect(nhom.compareDocumentPosition(nut) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const mk = screen.getByLabelText(/Mật khẩu/) as HTMLInputElement;
+  expect(mk.type).toBe("password");
+  fireEvent.click(screen.getByRole("checkbox", { name: "Hiện mật khẩu" }));
+  expect(mk.type).toBe("text");
+  fireEvent.click(screen.getByRole("checkbox", { name: "Hiện mật khẩu" }));
+  expect(mk.type).toBe("password");
+  dien("Tên", "Lan"); dien("Gmail", "lan@gmail.com"); dien(/Mật khẩu/, "abcdefgh");
+  fireEvent.click(nut);
+  await waitFor(() => expect(calls).toHaveLength(1));
+  expect(calls[0]).toMatchObject({ path: "/customer-accounts", body: { display_name: "Lan", phone: "", email: "lan@gmail.com", password: "abcdefgh" } });
+});
