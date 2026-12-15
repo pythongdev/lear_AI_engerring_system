@@ -56,6 +56,8 @@
 [data-component="TheoDoiMon"] .td-dong { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 [data-component="TheoDoiMon"] .td-dong:last-child { border-bottom: 0; }
 [data-component="TheoDoiMon"] .td-dong__anh { width: 56px; height: 56px; border-radius: 12px; }
+/* Nhãn "Ảnh minh hoạ" của AnhSanPham không đọc được ở 56 px — tên món ngay cạnh ảnh. */
+[data-component="TheoDoiMon"] .td-dong__anh > span.absolute { display: none; }
 [data-component="TheoDoiMon"] .td-dong__chu { display: grid; flex: 1; min-width: 0; }
 [data-component="TheoDoiMon"] .td-dong__chu strong { font-size: 15px; font-weight: 600; line-height: 1.3; }
 [data-component="TheoDoiMon"] .td-dong__chu p { color: var(--muted); font-size: 13px; }
