@@ -208,3 +208,18 @@ it("T-265 gửi hai lần chỉ một lệnh đang bay; mất phản hồi khôn
   expect((await screen.findByRole("alert")).textContent).toContain("chưa rõ yêu cầu đã tới chưa");
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+it("T-484 đăng nhập và đăng ký giữ liên kết chuyển trang, chữ dẫn và một lần gọi", () => {
+  const calls = mo(<DangNhapKhach />, () => ok);
+  const nav = screen.getByRole("navigation", { name: "Tài khoản" });
+  expect(within(nav).getByRole("link", { name: "Đăng ký tài khoản" }).getAttribute("href")).toBe("/khach/dang-ky");
+  expect(within(nav).getByRole("link", { name: "Quên mật khẩu" }).getAttribute("href")).toBe("/khach/quen-mat-khau");
+  expect(within(screen.getByRole("list", { name: "Lợi ích khi có tài khoản" })).getAllByRole("listitem").map((li) => li.textContent))
+    .toEqual(["Nhớ thông tin giao", "Xem lại đơn đã đặt"]);
+  expect(screen.getByText("Bạn vẫn có thể đặt món khi chưa đăng nhập.")).toBeTruthy();
+  expect(within(screen.getByRole("region", { name: "Đăng nhập" })).getByRole("button", { name: "Đăng nhập" })).toBeTruthy();
+  expect(calls).toHaveLength(0);
+  cleanup();
+  mo(<DangNhapKhach dangKy />, () => ok);
+  expect(screen.getByRole("link", { name: "Đã có tài khoản — đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
+  expect(within(screen.getByRole("region", { name: "Đăng ký" })).getByText("Khai ít nhất số điện thoại hoặc Gmail.")).toBeTruthy();
+});
