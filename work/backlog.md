@@ -144,7 +144,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] T-499 **Câu báo *Trình duyệt đang đăng nhập tài khoản của quán…* (T-485) còn trong `loi-khach.ts` dù cửa QR đã thôi từ chối người quán** — L1 (chỉ FE, gỡ code chết), chủ repo yêu cầu 2026-12-16 sau T-498 (*"bỏ luôn câu báo trong loi-khach.ts"*), chủ repo đã `git rm` file test, Claude gỡ câu và ca dịch; **xong 2026-12-16**: `loi-khach.ts` bỏ `CAU_TAI_KHOAN_QUAN` và ca `not_on_counter_duty`, ghi chú T-485 ở `01-khung-fe.md` đổi thành *đã gỡ*
-- [x] T-498 **Dòng `/ban/[ma]/theo-doi` ở `01-khung-fe.md` §1 chưa ghi các thay đổi T-493…T-497** — L0/L1 (chỉ tài liệu), Claude tự phát hiện 2026-12-16 khi đối chiếu owner; **xong 2026-12-16** · [chi tiết](#t-498)
+- [x] T-500 **Dòng `/ban/[ma]/theo-doi` ở `01-khung-fe.md` §1 chưa ghi các thay đổi T-493…T-497** — L0/L1 (chỉ tài liệu), Claude tự phát hiện 2026-12-16 khi đối chiếu owner; **xong 2026-12-16** · [chi tiết](#t-500)
 - [x] T-497 **Trang theo dõi có thẻ *Quán chưa xác nhận món của bạn* nói lặp tiêu đề *Chờ quán xác nhận* ngay dưới** — L1 (chỉ FE), chủ repo chọn 2026-12-16 *"có"* bỏ thẻ, Claude làm · [chi tiết](#t-497); **xong 2026-12-16**: bỏ nhánh `choDuyet` của `cauLuot` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T372/T497
 - [x] T-498 **Trình duyệt đang đăng nhập tài khoản quán (không đứng quầy) gửi lượt QR bị từ chối *not_on_counter_duty*, phải đăng xuất mới gọi món được** — L2 (luật quyền của cửa `don/tao_luot_goi` đường QR), chủ repo yêu cầu 2026-12-16 *"bỏ feature trên ai đặt món cũng dc"*, Claude làm trong `../lean_wt/T-498` · [chi tiết](#t-498); **xong 2026-12-16**: `taoHTTP` trong `be/internal/don/handler.go` không đọc người khi có mã QR, test `TestI023_NguoiQuanNgoaiQuayGoiQRNhuKhach`
 - [x] TQG-02 **Vùng *Cần chú ý* của Tổng quan chiếm gần hết màn đầu ở 390 px, chưa là dải gọn như bản thiết kế** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-02); **xong 2026-12-16**: dải *N việc cần để ý* gọn, mỗi mục một câu là link, không vẽ khi không có mục; Codex làm, Claude duyệt
@@ -939,8 +939,10 @@ Acceptance:
 
 Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` từ `a400115`. Bằng chứng: 94 test `khach.test.tsx` + `fe/src/components/khach/` xanh; Playwright 390 × 844 sáng và tối ở `/khach/dang-nhap`, `/khach/dang-ky`: `scrollWidth` 390, mọi ô nhập 44 px chữ 16 px, nút gửi 48 px, hai liên kết 44 px, không lỗi trang. Chưa xem bằng mắt dòng ngăn *hoặc* có kẻ vì máy dev không có `NEXT_PUBLIC_GOOGLE_CLIENT_ID` nên nút Google không hiện.
 
-<a id="t-498"></a>
-### T-498 — Ghi T-493…T-497 vào dòng route của trang theo dõi
+<a id="t-500"></a>
+### T-500 — Ghi T-493…T-497
+
+*Đổi mã 2026-12-16 (Claude, theo lời chủ repo): việc này lấy trùng mã T-498 với việc cửa QR; commit `320c12c` vẫn mang tiêu đề `T-498:`, và cuốn theo dòng T-499 cùng ghi chú T-499 ở `01-khung-fe.md` của phiên khác (index dùng chung, F-089).* vào dòng route của trang theo dõi
 
 Claude đối chiếu `docs/product/4-fe/01-khung-fe.md` §1 dòng `/ban/[ma]/theo-doi` sau T-497 (2026-12-16): bốn việc trình bày T-493,
 T-494, T-495, T-497 đã vào code mà chưa vào owner, trái `CLAUDE.md` §7.2. Sửa: thêm một câu tóm cách trình bày và mã các việc vào dòng ấy.
