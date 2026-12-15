@@ -3,10 +3,13 @@
 // cộng trừ (ADR-086); tiền tạm tính không bao giờ bày như doanh thu đã đối soát; mục unavailable nói đúng lý do.
 // T-408 (chủ repo 2026-12-07): vùng Cần chú ý đầu trang; khối có cờ backend được nhấn bằng token destructive kèm nhãn chữ.
 
-import { Suspense, useId, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Suspense, useId, useRef, useState, type ReactNode } from "react";
+import { RefreshCw } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { components } from "@/lib/api/schema";
 
@@ -62,11 +65,47 @@ function CacPhan({ data }: { data: components["schemas"]["OverviewPortions"] }) 
 
 export function TrangTongQuan() {
   return <div className={`${voTrang} max-w-6xl space-y-6`}>
-    <h1 className={`text-2xl font-semibold ${leChu}`}>Tổng quan</h1>
+    <DauTrang />
     <Suspense fallback={<p role="status">Đang đọc…</p>}><CanChuY /></Suspense>
     <LucNay />
     <TongKetKy />
   </div>;
+}
+
+function DauTrang() {
+  const query = useTongQuan();
+  const queryClient = useQueryClient();
+  const [dangDocLai, setDangDocLai] = useState(false);
+  const khoaDocLai = useRef(false);
+  const dangDoc = dangDocLai || query.isFetching;
+
+  async function docLai() {
+    if (khoaDocLai.current) return;
+    khoaDocLai.current = true;
+    setDangDocLai(true);
+    try {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["owner-overview"], exact: true }),
+        queryClient.invalidateQueries({ queryKey: ["owner-period-summary"] }),
+      ]);
+    } finally {
+      khoaDocLai.current = false;
+      setDangDocLai(false);
+    }
+  }
+
+  return <header className={`flex items-center justify-between gap-4 ${leChu}`}>
+    <div className="min-w-0">
+      <h1 className="text-2xl font-semibold">Tổng quan</h1>
+      {query.data && <p className="text-sm text-muted-foreground">
+        Đọc lúc {dinhDangGio(query.data.read_at)} · {ngayBan(query.data.sale_date)} · giờ Việt Nam
+      </p>}
+    </div>
+    <Button type="button" variant="outline" size="icon" className="min-h-11 min-w-11 shrink-0"
+      aria-label="Đọc lại số liệu" aria-busy={dangDoc} disabled={dangDoc} onClick={docLai}>
+      <RefreshCw className={`h-4 w-4 ${dangDocLai ? "animate-spin" : ""}`} aria-hidden="true" />
+    </Button>
+  </header>;
 }
 
 function LucNay() {
@@ -80,8 +119,10 @@ function LucNay() {
     || thieuNguoi?.status === "unavailable" || (thieuNguoi?.status === "available" && thieuNguoi.short));
   return <section aria-labelledby={id} className="space-y-4">
     <div className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 ${leChu}`}>
-      <h2 id={id} className="text-xl font-semibold">Lúc này</h2>
-      {data && <p className="text-sm text-muted-foreground">Ngày bán {ngayBan(data.sale_date)} · Đọc lúc {dinhDangGio(data.read_at)}</p>}
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <h2 id={id} className="text-xl font-semibold">Lúc này</h2>
+        <span className="text-sm text-muted-foreground">không cộng vào kỳ</span>
+      </div>
     </div>
     {query.isPending && <p role="status" className={leChu}>Đang đọc tổng quan…</p>}
     {query.isError && <Alert role="alert"><AlertDescription>

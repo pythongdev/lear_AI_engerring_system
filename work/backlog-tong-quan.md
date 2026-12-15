@@ -88,6 +88,11 @@ liệu* (≥ 44 px, `aria-label`) gọi đọc lại cả `owner-overview` và `
 lúc* ở đầu *Lúc này* bỏ (dời lên), chữ phụ *không cộng vào kỳ* thêm cạnh tiêu đề *Lúc này*.
 **Acceptance** ca test mới: bấm *Đọc lại* gọi lại hai cửa; dòng giờ đọc hiện đúng múi giờ quán; `scrollWidth` 390.
 **Nhận việc**
+2026-12-15: thực hiện Codex (`codex exec -m gpt-6-luna`; `gpt-6-sol` và `gpt-6-astra` bị tài khoản từ chối), worktree
+`../lean_wt/TQG-01` nhánh `codex/TQG-01`; duyệt Claude, đọc diff thật và chạy lại gate. `DauTrang` trong `tong-quan.tsx`; nút
+chỉ invalidate `["owner-overview"]` (exact) và tiền tố `["owner-period-summary"]`, khoá `useRef` chặn bấm lặp; dòng mốc đọc
+rời khỏi *Lúc này*, thêm chữ phụ *không cộng vào kỳ*; dòng §2 `/chu-quan` ghi hành vi mới. Ba ca test trong
+`tong-quan.test.tsx` (đầu trang, không bịa giờ khi chưa có dữ liệu, bấm hai lần chỉ một lượt đọc thêm).
 
 <a id="tqg-02"></a>
 ### TQG-02 — Cần chú ý thành một dải gọn, giữ link

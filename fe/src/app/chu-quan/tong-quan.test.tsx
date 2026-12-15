@@ -2,7 +2,7 @@
 // Giữ: tiền tạm tính không bày như doanh thu đã đối soát (shop-facts §8.6 hàng 5); số do backend trả, frontend
 // không cộng (ADR-086); mục thiếu dữ liệu nói đúng lý do backend trả, không suy số; ngày bán lấy từ backend
 // (01-khung-fe.md §2); ghi xong thì đọc lại, lỗi đọc giữ bản cũ kèm cảnh báo (ADR-102 điểm 1 · 2).
-import { focusManager } from "@tanstack/react-query";
+import { focusManager, QueryClient } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,6 +23,7 @@ beforeEach(() => focusManager.setFocused(undefined));
 afterEach(() => {
   cleanup();
   focusManager.setFocused(undefined);
+  vi.restoreAllMocks();
 });
 
 function tongQuan(p: Partial<OwnerOverview> = {}): OwnerOverview {
@@ -93,17 +94,45 @@ describe("trang tổng quan của chủ quán", () => {
     }
   });
 
-  it("bày ngày bán và mốc đọc do backend trả, không theo đồng hồ máy", async () => {
+  it("đầu trang bày giờ đọc và ngày bán do backend trả, không theo đồng hồ máy", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2031-01-01T00:00:00Z"));
     try {
       voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
-      expect(await screen.findByText(/Ngày bán 19\/10\/2026/)).toBeTruthy();
-      expect(screen.getByText(/Đọc lúc 13:21:37/)).toBeTruthy();
+      expect(await screen.findByText("Đọc lúc 13:21:37 · 19/10/2026 · giờ Việt Nam")).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "Tổng quan" })).toBeTruthy();
+      expect(screen.getByText("không cộng vào kỳ")).toBeTruthy();
+      expect(screen.queryByText(/Ngày bán 19\/10\/2026/)).toBeNull();
       expect(screen.queryByText(/2031/)).toBeNull();
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("chưa có dữ liệu lần đầu thì không bịa dòng giờ đọc", async () => {
+    voiBackend(<Page />, () => ({ status: 503, body: { code: "khong_co_trong_hop_dong" } }));
+    await screen.findByRole("alert");
+    expect(screen.queryByText(/Đọc lúc/)).toBeNull();
+  });
+
+  it("Đọc lại số liệu chỉ invalidate tổng quan và mọi kỳ; bấm liền hai lần chỉ đọc thêm một lượt", async () => {
+    const goi = voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
+    await screen.findByText("Đọc lúc 13:21:37 · 19/10/2026 · giờ Việt Nam");
+    const invalidate = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+    const nut = screen.getByRole("button", { name: "Đọc lại số liệu" });
+    expect(nut.classList.contains("min-h-11")).toBe(true);
+    expect(nut.classList.contains("min-w-11")).toBe(true);
+
+    act(() => {
+      fireEvent.click(nut);
+      fireEvent.click(nut);
+    });
+
+    await waitFor(() => expect(doc(goi).length).toBe(2));
+    expect(doc(goi)).toHaveLength(2);
+    expect(invalidate).toHaveBeenCalledTimes(2);
+    expect(invalidate.mock.calls[0][0]).toEqual({ queryKey: ["owner-overview"], exact: true });
+    expect(invalidate.mock.calls[1][0]).toEqual({ queryKey: ["owner-period-summary"] });
   });
 
   it("tiền tạm tính: đúng số backend trả, nhãn tạm tính, không một chữ 'doanh thu' nào trên trang", async () => {
