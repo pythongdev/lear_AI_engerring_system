@@ -7,7 +7,7 @@ import Page from "./page";
 // QLN-10 (work/backlog-quan-ly-ngay.md): trang Quản lý hôm nay, chỉ khối dùng cửa đã có.
 type Reply = { status: number; body: unknown };
 type Goi = { method: string; path: string; url: URL; body: unknown };
-afterEach(() => { cleanup(); focusManager.setFocused(undefined); onlineManager.setOnline(true); });
+afterEach(() => { cleanup(); window.localStorage.clear(); focusManager.setFocused(undefined); onlineManager.setOnline(true); });
 
 const NGAY = "2026-12-12";
 // Giờ Việt Nam = UTC + 7.
@@ -31,14 +31,23 @@ const tongKet = { period: {}, current: so, previous: so, proposals: [], staffing
     suggested_quantity: "6.2", unit_price_vnd: null, estimated_cost_vnd: null },
 ] };
 
-function mo(opts: { lucDoc?: string; doc?: (g: Goi, lan: number) => Reply | undefined; ghi?: (g: Goi) => Reply } = {}) {
+// QLN-11: Hoa có tin chưa xác nhận đã 2 giờ; Mai đã xác nhận.
+const tinGio = (p: Record<string, unknown>) => ({ arrival_notice_id: 21, worker_person_id: 3, worker_name: "Hoa", work_date: NGAY,
+  arrive_at: "2026-12-11T22:30:00Z", sent_by_person_id: 1, sent_at: "2026-12-11T13:00:00Z", confirmed_at: null, replaced_at: null,
+  reminder_count: 2, ...p });
+const gioDen = { arrival_notices: [tinGio({}), tinGio({ arrival_notice_id: 22, worker_person_id: 4, worker_name: "Mai",
+  confirmed_at: "2026-12-11T14:00:00Z", reminder_count: null })], read_at: LUC.truoc };
+
+function mo(opts: { lucDoc?: string; doc?: (g: Goi, lan: number) => Reply | undefined; ghi?: (g: Goi) => Reply | "mat" | undefined } = {}) {
   const calls: Goi[] = []; const lan: Record<string, number> = {};
   render(<ApiProvider fetch={async (req: Request) => {
     const url = new URL(req.url); const raw = await req.text();
     const path = url.pathname.replace(/^\/api/, "");
     const g = { method: req.method, path, url, body: raw ? JSON.parse(raw) : undefined }; calls.push(g);
     lan[path] = (lan[path] ?? 0) + 1;
-    let r: Reply | undefined = req.method === "GET" ? opts.doc?.(g, lan[path]) : opts.ghi?.(g);
+    const r0 = req.method === "GET" ? opts.doc?.(g, lan[path]) : opts.ghi?.(g);
+    if (r0 === "mat") throw new TypeError("mất mạng");
+    let r: Reply | undefined = r0;
     if (!r) {
       const bodies: Record<string, unknown> = {
         "/owner-overview": tongQuan(opts.lucDoc ?? LUC.truoc),
@@ -47,6 +56,8 @@ function mo(opts: { lucDoc?: string; doc?: (g: Goi, lan: number) => Reply | unde
         "/leave-notices": { leave_notices: [baoNghi], read_at: LUC.truoc },
         "/assigned-tasks": { assigned_tasks: [viec] },
         "/owner-period-summary": tongKet,
+        "/arrival-notices": gioDen,
+        "/arrival-notices#post": tinGio({ arrival_notice_id: 30 }),
         "/attendance-days#post": congMai,
         "/leave-notices/5/acknowledge#post": { ...baoNghi, acknowledged_at: LUC.truoc },
       };
@@ -135,5 +146,87 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     for (const ten of ["Nhịp ngày", "Thời tiết ngày mai", "Ghi nhanh", "Cuối buổi"]) {
       expect(screen.queryByRole("heading", { level: 2, name: ten })).toBeNull();
     }
+  });
+});
+
+describe("QLN-11 — giờ đến phía chủ quán", () => {
+  it("TheNguoi đọc tin giờ đến của ngày bán: chưa xác nhận kèm Nhắc lại, đã xác nhận thì không", async () => {
+    const calls = mo();
+    const vung = within(await screen.findByRole("region", { name: "Người làm hôm nay" }));
+    expect(await vung.findByText(/Hẹn 05:30 · Đã gửi 20:00 · Chưa xác nhận/)).toBeTruthy();
+    expect(vung.getByText(/Đã xác nhận 21:00/)).toBeTruthy();
+    expect(vung.getByRole("button", { name: "Nhắc lại giờ đến cho Hoa" })).toBeTruthy();
+    expect(vung.queryByRole("button", { name: "Nhắc lại giờ đến cho Mai" })).toBeNull();
+    expect(doc(calls, "/arrival-notices")[0].url.searchParams.get("work_date")).toBe(NGAY);
+  });
+
+  it("Nhắc lại: bấm hai lần chỉ một lời gọi, gửi lại đúng giờ hẹn với dấu mới, rồi đọc lại", async () => {
+    const calls = mo();
+    const nut = await screen.findByRole("button", { name: "Nhắc lại giờ đến cho Hoa" });
+    const truoc = doc(calls, "/arrival-notices").length;
+    fireEvent.click(nut); fireEvent.click(nut);
+    await waitFor(() => expect(doc(calls, "/arrival-notices").length).toBeGreaterThan(truoc));
+    expect(ghi(calls)).toHaveLength(1);
+    expect(ghi(calls)[0]).toMatchObject({ path: "/arrival-notices",
+      body: { worker_person_id: 3, work_date: NGAY, arrive_at: "2026-12-11T22:30:00Z" } });
+    expect((ghi(calls)[0].body as { submission_code: string }).submission_code).toMatch(/^[0-9a-f-]{36}$/);
+    expect(await screen.findByText("Đã nhắc lại giờ đến cho Hoa.")).toBeTruthy();
+  });
+
+  it("Gửi giờ đến: mặc định ngày mai, mỗi người một lời gọi, bấm lặp không gửi thêm, rồi đọc lại", async () => {
+    const calls = mo();
+    fireEvent.click(await screen.findByRole("button", { name: "Gửi giờ đến" }));
+    const hop = within(await screen.findByRole("dialog", { name: "Gửi giờ đến" }));
+    expect((hop.getByRole("combobox", { name: "Cho ngày" }) as HTMLSelectElement).value).toBe("2026-12-13");
+    await waitFor(() => expect(doc(calls, "/arrival-notices").some((g) => g.url.searchParams.get("work_date") === "2026-12-13")).toBe(true));
+    fireEvent.change(hop.getByLabelText("Giờ đến của Hoa"), { target: { value: "05:15" } });
+    fireEvent.change(hop.getByLabelText("Giờ đến của Mai"), { target: { value: "05:45" } });
+    const nut = hop.getByRole("button", { name: "Gửi cho 2 người" });
+    fireEvent.click(nut); fireEvent.click(nut);
+    expect(await screen.findByText("Đã gửi giờ đến ngày 13/12/2026 cho 2 người.")).toBeTruthy();
+    expect(ghi(calls).map((g) => g.body)).toMatchObject([
+      { worker_person_id: 3, work_date: "2026-12-13", arrive_at: "2026-12-13T05:15:00+07:00" },
+      { worker_person_id: 4, work_date: "2026-12-13", arrive_at: "2026-12-13T05:45:00+07:00" },
+    ]);
+    const dau = ghi(calls).map((g) => (g.body as { submission_code: string }).submission_code);
+    expect(new Set(dau).size).toBe(2);
+    expect(screen.queryByRole("dialog", { name: "Gửi giờ đến" })).toBeNull();
+  });
+
+  it("mất phản hồi: báo chưa rõ, không gửi lại ngầm; Gửi lại dùng đúng dấu cũ cho đúng người", async () => {
+    let lan = 0;
+    const calls = mo({ ghi: () => (++lan === 1 ? "mat" : undefined) });
+    fireEvent.click(await screen.findByRole("button", { name: "Gửi giờ đến" }));
+    const hop = within(await screen.findByRole("dialog", { name: "Gửi giờ đến" }));
+    fireEvent.change(hop.getByLabelText("Giờ đến của Hoa"), { target: { value: "05:15" } });
+    fireEvent.click(hop.getByRole("button", { name: "Gửi cho 1 người" }));
+    expect(await hop.findByText("Chưa rõ tin đã tới chưa. Bấm Gửi lại để gửi đúng tin này.")).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(1);
+    fireEvent.click(hop.getByRole("button", { name: "Gửi lại" }));
+    await waitFor(() => expect(ghi(calls)).toHaveLength(2));
+    expect(ghi(calls)[1].body).toEqual(ghi(calls)[0].body);
+  });
+
+  it("lời từ chối có field gắn đúng ô giờ của người ấy", async () => {
+    mo({ ghi: () => ({ status: 400, body: { code: "invalid_request", message: "x", field: "work_date" } }) });
+    fireEvent.click(await screen.findByRole("button", { name: "Gửi giờ đến" }));
+    const hop = within(await screen.findByRole("dialog", { name: "Gửi giờ đến" }));
+    fireEvent.change(hop.getByLabelText("Giờ đến của Hoa"), { target: { value: "05:15" } });
+    fireEvent.click(hop.getByRole("button", { name: "Gửi cho 1 người" }));
+    const loi = await hop.findByText("Ngày này đã qua, không gửi giờ đến được.");
+    expect(hop.getByLabelText("Giờ đến của Hoa").getAttribute("aria-describedby")).toBe(loi.id);
+  });
+
+  it("thông báo mỗi giờ: báo khi reminder_count tăng so với số đã báo trên máy, không báo lại cùng số", async () => {
+    mo();
+    expect(await screen.findByText(/Hoa chưa xác nhận giờ đến 05:30 ngày 12\/12\/2026 — đã gửi 2 giờ trước/)).toBeTruthy();
+    expect(JSON.parse(window.localStorage.getItem("gio-den-da-bao")!)).toEqual({ 21: 2 });
+    cleanup();
+    mo();
+    await screen.findByText(/Hẹn 05:30 · Đã gửi/);
+    expect(screen.queryByText(/chưa xác nhận giờ đến 05:30/)).toBeNull();
+    cleanup();
+    mo({ doc: (g) => g.path === "/arrival-notices" ? { status: 200, body: { ...gioDen, arrival_notices: [tinGio({ reminder_count: 3 })] } } : undefined });
+    expect(await screen.findByText(/đã gửi 3 giờ trước/)).toBeTruthy();
   });
 });

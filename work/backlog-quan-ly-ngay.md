@@ -233,7 +233,17 @@ riêng. Khác bản thiết kế có lý do ở dòng §2. **Chưa làm:** chụ
 thông báo mỗi giờ theo ADR của QLN-02. Ở `HopTin` của người làm: tin giờ đến có nút *Xác nhận*. Sửa dòng §2 của route và
 dòng `HopTin` ở §4.
 **Acceptance** test: gửi một lần một lời gọi; xác nhận đọc lại hai phía; người làm không thấy tin của người khác; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-15 — Claude Code tự làm (chủ repo: *"làm tiếp"*), nhánh `QLN-11`, worktree `../lean_wt/QLN-11`, gốc
+`3a1aee6`; chưa có người duyệt độc lập. Chủ quán: `gio-den.tsx` (`HopGuiGioDen`, `TrangThaiGioDen` trên thẻ người kèm *Nhắc
+lại*, `BaoGioDen` báo khi `reminder_count` tăng, số đã báo nhớ ở `localStorage`), dữ liệu ở `du-lieu-hom-nay.ts`. Người làm:
+`GioDenCuaToi` trong `HopTin`, dữ liệu ở `du-lieu-hop-tin.ts`. **Suy ra của phiên, không phải lời:** tin giờ đến của ngày bán
+kéo mỗi 5 phút để thông báo mỗi giờ đến được khi trang để yên (ADR-160 chỉ nói *nhịp sẵn có*, trang này không có); thông báo
+chỉ hiện trên trang *Quản lý hôm nay*; ngăn gửi không khoá người đã báo nghỉ. Acceptance → bằng chứng:
+gửi một lần một lời gọi → `hom-nay.test.tsx` *Nhắc lại: bấm hai lần chỉ một lời gọi…*, *Gửi giờ đến: … mỗi người một lời gọi,
+bấm lặp không gửi thêm…*, *mất phản hồi: … Gửi lại dùng đúng dấu cũ…*; xác nhận đọc lại hai phía → `hop-tin.test.tsx` *bấm
+Xác nhận hai lần chỉ một lời gọi, rồi đọc lại…* (invalidate `arrival-notices` gồm cả khoá ngày của chủ quán) và
+`hom-nay.test.tsx` *TheNguoi đọc tin giờ đến…*; người làm không thấy tin người khác → chỉ đọc `/arrival-notices/mine`, không
+nhận người từ query (cùng ca, backend lọc theo phiên — `TestI050_*` của QLN-02). **Chưa làm:** chụp 390 px sáng/tối (QLN-16).
 
 <a id="qln-12"></a>
 ### QLN-12 — Thời tiết ngày mai và dải thời tiết ở Việc giao

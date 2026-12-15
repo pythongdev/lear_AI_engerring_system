@@ -113,3 +113,70 @@ export function loiDaBiet(failure: ApiFailure): string {
     default: return `Chưa ghi được (${failure.code}).`;
   }
 }
+
+// ---- QLN-11: tin giờ đến (ADR-160). Chủ quán gửi một tin mỗi người; tin mới thay tin cũ; người nhận xác nhận. ----
+export type TinGioDen = K["ArrivalNotice"];
+export type ThanGioDen = K["SendArrivalNotice"];
+/** Nhịp kéo riêng của tin giờ đến ngày bán khi trang mở — để thông báo *mỗi giờ* (ADR-160 điểm 4) tới cả khi chủ quán
+ * để yên trang; trang còn lại không polling (dòng §2). */
+export const KEO_GIO_DEN_MS = 5 * 60_000;
+
+export function useTinGioDen(ngay: string | undefined, keo = false) {
+  const api = useApi();
+  return useQuery<K["ArrivalNotices"], ApiFailure>({
+    queryKey: ["arrival-notices", ngay], enabled: !!ngay,
+    refetchInterval: keo ? KEO_GIO_DEN_MS : false,
+    queryFn: async () => {
+      const r = await call(api.GET("/arrival-notices", { params: { query: { work_date: ngay! } } }));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    },
+  });
+}
+
+/** Một người một lời gọi; người gọi tự giữ dấu để gửi lại khi chưa rõ kết quả. Không mutation cache (giữ thân ở state). */
+export function useGuiGioDen() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return {
+    gui: (body: ThanGioDen) => call(api.POST("/arrival-notices", { body })),
+    docLai: () => qc.invalidateQueries({ queryKey: ["arrival-notices"] }),
+  };
+}
+
+/** Tin đang hiệu lực (chưa bị thay) của từng người. */
+export function tinSong(ds: TinGioDen[]) {
+  return new Map(ds.filter((t) => t.replaced_at === null).map((t) => [t.worker_person_id, t]));
+}
+/** Giờ HH:mm nhập ở ô `time` → RFC 3339 giờ Việt Nam thuộc ngày làm (cùng cách của ô giờ đến ở form tick). */
+export const mocGioDen = (ngay: string, gio: string) => `${ngay}T${gio}:00+07:00`;
+
+/** Thông báo mỗi giờ (ADR-160 điểm 4): tin nào có `reminder_count` **tăng** so với số đã báo trên máy thì báo; số đã báo
+ * chỉ giữ cho tin còn đếm, tin đã xác nhận / bị thay / hết ngày tự rơi khỏi sổ. */
+export function canBaoGioDen(ds: TinGioDen[], daBao: Record<string, number>) {
+  const moi: TinGioDen[] = [];
+  const sau: Record<string, number> = {};
+  for (const t of ds) {
+    if (t.reminder_count === null) continue;
+    const truoc = daBao[t.arrival_notice_id] ?? 0;
+    if (t.reminder_count > truoc) moi.push(t);
+    sau[t.arrival_notice_id] = Math.max(truoc, t.reminder_count);
+  }
+  return { moi, sau };
+}
+export const KHOA_DA_BAO_GIO_DEN = "gio-den-da-bao";
+
+export function loiGioDen(failure: ApiFailure): string {
+  if (failure.kind !== "rejected") return "Chưa rõ tin đã tới chưa. Bấm Gửi lại để gửi đúng tin này.";
+  switch (failure.code) {
+    case "invalid_request":
+      if (failure.field === "work_date") return "Ngày này đã qua, không gửi giờ đến được.";
+      if (failure.field === "arrive_at") return "Giờ đến chưa hợp lệ. Hãy kiểm tra lại giờ.";
+      return `Tin chưa đúng hình (ô ${failure.field ?? "không xác định"}).`;
+    case "person_not_found": return "Không tìm thấy người này. Đã đọc lại.";
+    case "submission_code_conflict": return "Dấu gửi đã dùng cho tin khác. Bấm Gửi để gửi lần mới.";
+    case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
+    case "owner_only": return "Chỉ chủ quán gửi được giờ đến.";
+    default: return `Chưa gửi được (${failure.code}).`;
+  }
+}
