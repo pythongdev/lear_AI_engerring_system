@@ -49,11 +49,12 @@ it.each([
   expect(screen.getByText("Tính chung lượt tại bàn, mang đi, giao hàng và đặt qua điện thoại.")).toBeTruthy();
 });
 
-it("T372: chỉ chờ duyệt, có tên/lựa chọn/số lượng combo, không giá và không tự đặt số lượt", () => {
+it("T372/T497: chỉ chờ duyệt không có thẻ lượt, có tên/lựa chọn/số lượng combo, không giá và không tự đặt số lượt", () => {
   mo(mau({ orders_ahead: null, items: [], lines: [], lines_total_vnd: 0,
     pending_lines: [{ ...line("Combo chờ"), menu_combo_id: 3, portions: [{ ...line("Trứng chờ"), options: [{ menu_option_id: 1, option_group_name: "Nhân", option_name: "Nhiều nhân", surcharge_vnd: 10 }] }] }],
   }));
-  expect(screen.getByRole("heading", { name: "Quán chưa xác nhận món của bạn" })).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "Lượt gọi trước" })).toBeNull();
+  expect(screen.queryByText("Quán chưa xác nhận món của bạn")).toBeNull();
   expect(screen.queryByRole("table")).toBeNull();
   const pending = screen.getByRole("region", { name: "Chờ quán xác nhận" });
   expect(pending.textContent).toContain("Combo chờ");

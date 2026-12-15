@@ -119,7 +119,7 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
   const duMon = !!session?.items.length && session.items.every((item) => item.missing === 0);
   const cauLuot = typeof luot === "number"
     ? luot === 0 ? "Không còn lượt nào gọi trước bạn" : <>Còn <strong className="td-queue-count">{luot}</strong> lượt gọi trước bạn đang chờ món</>
-    : choDuyet ? "Quán chưa xác nhận món của bạn" : duMon ? "Bàn bạn đã nhận đủ món" : null;
+    : duMon ? "Bàn bạn đã nhận đủ món" : null; // T-497: chỉ chờ duyệt thì không có thẻ — khối Chờ quán xác nhận đã nói.
 
   const daDat = session ? gomMon(session.lines) : [];
   const choXacNhan = session ? gomMon(session.pending_lines) : [];

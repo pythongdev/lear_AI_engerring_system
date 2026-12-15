@@ -144,6 +144,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-497 **Trang theo dõi có thẻ *Quán chưa xác nhận món của bạn* nói lặp tiêu đề *Chờ quán xác nhận* ngay dưới** — L1 (chỉ FE), chủ repo chọn 2026-12-16 *"có"* bỏ thẻ, Claude làm · [chi tiết](#t-497); **xong 2026-12-16**: bỏ nhánh `choDuyet` của `cauLuot` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T372/T497
 - [x] T-495 **Combo nhiều suất ở trang theo dõi kéo dài hàng (11 dòng suất), khó lướt** — L1 (chỉ FE), chủ repo bảo 2026-12-15 *"làm tiếp"* sau T-494, Claude làm · [chi tiết](#t-495); **xong 2026-12-15**: `SUAT_THAY` và `td-them` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T495
 - [x] T-494 **Khối *Chờ quán xác nhận* ở trang theo dõi chưa có ô đếm tổng bánh, giò, trứng như ngăn Xem lại** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"làm tiếp"* sau T-493, Claude làm · [chi tiết](#t-494); **xong 2026-12-15**: `DemThanhPhan` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T494
 - [x] T-496 **Form `/khach/dang-ky` đặt câu *Khai ít nhất số điện thoại hoặc Gmail* dưới nút Đăng ký, hai ô ấy không thành nhóm, mật khẩu không xem lại được** — L1 (chỉ giao diện; thân lệnh và luật kiểm không đổi), chủ repo yêu cầu 2026-12-15 (*"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"*); Claude làm trong `../lean_wt/T-495` · [chi tiết](#t-496); **xong 2026-12-15**: nhóm số điện thoại · Gmail, ô *Hiện mật khẩu*, test `T-495`
@@ -916,6 +917,17 @@ Acceptance:
 4. `./scripts/gate.sh` xanh.
 
 Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` từ `a400115`. Bằng chứng: 94 test `khach.test.tsx` + `fe/src/components/khach/` xanh; Playwright 390 × 844 sáng và tối ở `/khach/dang-nhap`, `/khach/dang-ky`: `scrollWidth` 390, mọi ô nhập 44 px chữ 16 px, nút gửi 48 px, hai liên kết 44 px, không lỗi trang. Chưa xem bằng mắt dòng ngăn *hoặc* có kẻ vì máy dev không có `NEXT_PUBLIC_GOOGLE_CLIENT_ID` nên nút Google không hiện.
+
+<a id="t-497"></a>
+### T-497 — Bỏ thẻ *Quán chưa xác nhận món của bạn* ở trang theo dõi
+
+Sau T-495 Claude hỏi chủ repo có bỏ thẻ đầu trang *Quán chưa xác nhận món của bạn* khi quán chưa nhận món nào không, vì nó nói
+lại tiêu đề khối *Chờ quán xác nhận* ngay dưới; chủ repo trả lời 2026-12-16: *"có"*. Câu ấy chỉ có ở code và test (T-372), không
+owner nào ở `docs/` quy định. Chỉ bỏ nhánh `choDuyet` của câu lượt; hai câu còn lại (số lượt trước, *Bàn bạn đã nhận đủ món*) giữ.
+
+Acceptance:
+1. Chỉ có món chờ duyệt ⇒ không có thẻ *Lượt gọi trước*, không có câu *Quán chưa xác nhận món của bạn*; khối *Chờ quán xác nhận* vẫn hiện — test `theo-doi.test.tsx` ca T372 cập nhật.
+2. Câu số lượt và *Bàn bạn đã nhận đủ món* không đổi — test cũ xanh; `./scripts/gate.sh` xanh.
 
 <a id="t-495"></a>
 ### T-495 — Combo nhiều suất ở trang theo dõi hiện ba suất đầu, phần còn lại gập
