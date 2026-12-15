@@ -1,0 +1,193 @@
+<a id="top"></a>
+# Sổ mô tả — trang Tổng quan `/chu-quan` theo bản thử ui-ux-pro-max (`TQG-01`…`TQG-10`)
+
+Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-15 bởi T-492**.
+Lane **TQG** (*Tổng quan — giao diện*). Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc**
+để trống tới lúc nhận.
+
+**Lời chủ repo 2026-12-15:** *"tiếp tục làm các task trong backlog trên tôi chưa thấy thay đổi về fe"* (nói về
+[backlog_TQ.md](backlog_TQ.md)). Claude trả lời: TQ-01…TQ-14 đã xong và đã commit, khối *Tổng kết theo kỳ* chạy thật ở cuối
+`/chu-quan`; riêng [bản thiết kế][html] ngày 2026-12-09 chưa có bước nào đưa vào `fe/`. Chủ repo chọn *"Lập backlog theo
+thiết kế mới"*, rồi trả lời bốn câu cùng ngày:
+
+1. **Màu và thanh tab đáy — giống Vận hành:** chép **bố cục, cỡ, hình khối, chữ**; màu quy về token ADR-152 (trung tính +
+   `--brand` + `--destructive`), không thêm xanh dương của bản thiết kế; **không** làm thanh tab đáy, giữ `ThanhDieuHuong`
+   trên (cùng lời đợt 2 của [backlog-van-hanh.md](backlog-van-hanh.md#dot-2)).
+2. **Cần chú ý — dải gọn, giữ link:** một dải cảnh báo có đếm số, mỗi dòng một câu ngắn **vẫn là link** tới đúng chỗ xử lý
+   (T-408); giữ cả hai nhóm *Lúc này* và *Kỳ*.
+3. **Tóm tắt kỳ — ba ô số thay câu:** *Tiền bán* kèm % so kỳ trước, *Người làm* kèm ngày công, *Chưa đối soát* (số ngày)
+   thay bốn câu của TQ-12; tiền ghi **đủ đồng** (FE không chia số tiền, 01-khung-fe §6 *Số tiền*); câu *Kỳ này chưa có đơn
+   nào* vẫn hiện khi kỳ trống.
+4. **Số backend chưa trả — bỏ:** tổng số bàn (*7 / 12 bàn*), bàn của từng món (*Bàn 5*), giờ chờ (*chờ > 10 phút*) không
+   làm; chỉ bày số đang có, lý do lệch ghi ở dòng §2 của route. Muốn thêm sau thì mở task riêng.
+
+Cách đọc của Claude, chưa phải lời (F-004):
+
+1. **Không đổi hợp đồng, backend, migration.** Mọi bước là L1 FE chỉ bày; số tiền, số đếm, phần trăm đổi đều là số
+   `GET /owner-overview` và `GET /owner-period-summary` đang trả, hoặc phép có sẵn (`phan-tram-doi.ts` của TQ-10).
+2. **Không bỏ chức năng đang có** dù bản thiết kế không vẽ: nút *Đặt số ngày muốn đủ* (TQ-07/TQ-11), bảng *Số người từng
+   ngày* (TQ-14), danh sách ngày chưa đối soát, link *Xem sổ ngày này*, đối soát tiền tạm tính ≠ doanh thu (ADR-086).
+3. **Nhóm kênh giữ bốn nhóm** của TQ-04 (*Tại bàn* gộp hai kênh + ba kênh mang đi), không theo năm nhãn minh hoạ của bản
+   thiết kế. Nhãn *Số bánh tối thiểu* giữ (bản thiết kế viết *suất*).
+4. **Nhãn *công thức chờ chốt*** ở khối Hiệu quả không chép: công thức đã chốt ở ADR-149 (TQ-06).
+5. **Thanh so sánh giữa các kênh** chỉ là bề rộng vẽ từ hai số backend; nếu `check-fe-rules` coi đó là phép trên tiền thì
+   bỏ thanh, ghi lý do ở dòng §2 — không lách gate.
+6. **Thẻ lối vào *Quản lý hôm nay*** (`LoiVaoQuanLyNgay`) thuộc **QLN-10** ([backlog-quan-ly-ngay.md](backlog-quan-ly-ngay.md#qln-10)),
+   không làm ở lane này; bước nào của TQG chạy trước QLN-10 thì để chỗ trống đúng vị trí, không vẽ thẻ chết.
+7. Danh sách nào chuyển từ bảng sang dòng thì theo skill `ui-ux-dien-thoai` (bảng → danh sách); nút chuyển dạng *Thẻ · Danh
+   sách · Gọn* chỉ thêm nếu `fe-nhat-quan` cho, không tự thêm.
+
+**Chung cho mọi bước.** Đọc `CLAUDE.md`, chạy `./scripts/brief.sh`, đọc entry trước khi nhận. Mọi bước chạm `fe/` nạp skill
+`fe-nhat-quan` và `ui-ux-dien-thoai`, mở [bản thiết kế][html] ở 390 px cạnh trang thật, bật *Hiện tên các khối* để gọi đúng
+tên khối (`data-component`). Đăng nhập `chu@quan.test` ([tai-khoan-dev.md](../docs/command/tai-khoan-dev.md)); kỳ *Hôm nay*
+trống đơn thì chụp thêm *Tháng này* hoặc dữ liệu `make seed-thu`. Các bước cùng chạm `fe/src/app/chu-quan/_components/` nên
+Claude giao **tuần tự**, một worktree một bước. Bước nào đổi hành vi thì sửa dòng §2 của `/chu-quan` ở
+[01-khung-fe.md][khung] **cùng** bước. Test cũ của TQ-09…TQ-14 và T-408 phải vẫn xanh; câu kiểm nào đổi vì lời 2026-12-15 thì
+ghi rõ trong *Nhận việc*.
+
+## Bảng đối chiếu
+
+Đối chiếu ngày **2026-12-15** trên cây chính (nhánh `P4A-01`, nền `80aee7f`), ảnh trang thật 390 px và 1440 px chụp cùng
+ngày (ngoài repo), [hợp đồng][api] `0.105.0`.
+
+| Khối của bản thiết kế (`data-component`) | Trang thật hôm nay | Bước |
+|---|---|---|
+| `DauTrang` — *Tổng quan*, *Đọc lúc … · giờ Việt Nam*, nút *Đọc lại* | `h1` trơn; giờ đọc nằm ở dòng *Lúc này*; không có nút đọc lại | TQG-01 |
+| `LoiVaoQuanLyNgay` | chưa có (route chưa có) | QLN-10, không ở lane này |
+| `DaiCanDeY` — dải gọn *N việc cần để ý* | `CanChuY`: mảng sáu thẻ, mỗi thẻ có link, chiếm gần hết màn đầu | TQG-02 |
+| `TheSo` ×4 lưới 2×2 — *Bàn đang phục vụ* (thẻ nhấn), *Tiền bán tạm tính*, *Tiến độ bán* (thanh), *Người đang làm* (nhãn *Thiếu*) | bốn thẻ chồng dọc, rộng cả màn | TQG-03 |
+| `BangDuLieu` — *Đã ra · tại quán*, *Còn thiếu · tại quán*, *Giao hàng trực tuyến*, gập được, có đếm | hai thẻ *Đã ra*, *Còn thiếu*, mỗi thẻ chia hai nhóm, mở sẵn | TQG-04 |
+| `NguyenLieuCanDeY` — *Còn thiếu gì*, gập, nhãn *N dưới mức*, mỗi dòng số còn và nhãn | thẻ *Còn thiếu gì* | TQG-05 |
+| `FormToiThieu` — hai ô kèm câu gợi ý | có, không câu gợi ý | TQG-05 |
+| `BoChonKy` — nút ba đoạn liền + dòng *Thứ Năm 17/12/2026 · so với 16/12* | ba nút rời + *Kỳ: … · N ngày* và *Kỳ trước: …* hai dòng | TQG-06 |
+| `TomTatKy` — ba ô số | bốn câu chữ (TQ-12) | TQG-06 |
+| `DoanhThuKy` — một thẻ: *Sau hoàn · N đơn*, kênh có thanh so sánh, *Món bán chạy* ở trong | bốn thẻ rời: Doanh thu, Theo kênh, Đối soát, Món bán chạy | TQG-07 |
+| `NguyenLieuDaDung` — danh sách gập *nhập / dùng* | bảng sáu cột, cuộn ngang ở 390 px | TQG-08 |
+| `CanMuaThem` — danh sách gập mở sẵn, nhãn *chờ quyết*, dòng: tên · *còn ~N ngày* · lượng · ≈ tiền | thẻ, mỗi thứ nhiều dòng chữ + nút *Đặt số ngày muốn đủ* | TQG-08 |
+| `NguoiLamTrongKy` — danh sách gập, *N người*, dòng: tên · vai · *N công* | khối Người làm + bảng *Số người từng ngày* | TQG-09 |
+| `HieuQuaCongViec` — hai dòng số | có | TQG-09 |
+| `DeXuatCaiThien` — dòng có mã `R1`…, link *Xem số căn cứ* | có | TQG-09 |
+| `ThanhDieuHuong` tab đáy | không làm (lời 1) | — |
+| Màu xanh dương · cam của bản thiết kế | không chép, quy về token (lời 1) | mọi bước |
+| Cả trang 390 px sáng/tối, 1440 px | — | TQG-10 |
+
+## Thứ tự
+
+`TQG-01` → `TQG-02` → `TQG-03` → `TQG-04` → `TQG-05` → `TQG-06` → `TQG-07` → `TQG-08` → `TQG-09` → `TQG-10`. Phần
+*Lúc này* (01–05) và phần *Kỳ* (06–09) khác file nhưng cùng chạm `tong-quan.tsx` và test chung, nên vẫn tuần tự.
+
+## Các bước
+
+<a id="tqg-01"></a>
+### TQG-01 — Đầu trang có giờ đọc và nút *Đọc lại*
+
+**Mức** L1. **Ai** Codex làm, Claude duyệt.
+**Làm** `DauTrang` ở đầu `TrangTongQuan` (`fe/src/app/chu-quan/_components/tong-quan.tsx`): tiêu đề *Tổng quan*, dòng
+*Đọc lúc {giờ} · {ngày bán} · giờ Việt Nam* lấy `read_at` và `sale_date` của `GET /owner-overview`, nút biểu tượng *Đọc lại số
+liệu* (≥ 44 px, `aria-label`) gọi đọc lại cả `owner-overview` và `owner-period-summary` của kỳ đang xem. Dòng *Ngày bán · Đọc
+lúc* ở đầu *Lúc này* bỏ (dời lên), chữ phụ *không cộng vào kỳ* thêm cạnh tiêu đề *Lúc này*.
+**Acceptance** ca test mới: bấm *Đọc lại* gọi lại hai cửa; dòng giờ đọc hiện đúng múi giờ quán; `scrollWidth` 390.
+**Nhận việc**
+
+<a id="tqg-02"></a>
+### TQG-02 — Cần chú ý thành một dải gọn, giữ link
+
+**Mức** L1. **Ai** Codex làm, Claude duyệt.
+**Làm** `CanChuY` (`can-chu-y.tsx`) thành `DaiCanDeY`: một khối `role="status"` nền `--destructive` nhạt, biểu tượng cảnh báo,
+tiêu đề *{N} việc cần để ý* (N = số mục backend báo), dưới là danh sách gạch đầu dòng, mỗi dòng **một câu ngắn là link** tới
+đúng chỗ như T-408 (link thứ hai của mục nào có thì vẫn có). Hai nhóm *Lúc này* · *Kỳ {tên kỳ}* giữ, nhãn nhóm nhỏ. Không có
+mục nào thì không vẽ dải.
+**Acceptance** test T-408 về link và neo vẫn xanh (câu kiểm về số thẻ đổi theo lời 2 thì ghi lại); ở 390 px dải với sáu mục
+cao không quá một màn đầu.
+**Nhận việc**
+
+<a id="tqg-03"></a>
+### TQG-03 — Bốn thẻ số lưới 2×2
+
+**Mức** L1. **Ai** Codex làm, Claude duyệt.
+**Làm** bốn thẻ `TheSo` ở *Lúc này*, lưới hai cột cả ở 390 px: *Khách đang được phục vụ* (thẻ nhấn `--brand`, chỉ số
+`serving_guests.quantity`, **không** *“/ 12 bàn”* — lời 4), *Tiền bán tạm tính* (kèm *chưa đối soát*), *Tiến độ bán* (thanh
+vẽ từ `served_banh` / `minimum_banh`, chữ giữ hai số backend; chưa có số tối thiểu thì câu lý do như hôm nay), *Người đang làm*
+(nhãn *Thiếu N người* khi `shortages.workers` báo thiếu). Số lớn chữ đậm, chữ phụ nhỏ như bản thiết kế.
+**Acceptance** test hiện có của bốn mục xanh; ca mới: lưới hai cột ở 390 px, không thẻ nào tràn; trạng thái *unavailable*
+hiện câu lý do trong thẻ.
+**Nhận việc**
+
+<a id="tqg-04"></a>
+### TQG-04 — Đã ra · Còn thiếu thành danh sách gập có đếm
+
+**Mức** L1. **Ai** Codex làm, Claude duyệt.
+**Làm** `CacPhan` thành ba `BangDuLieu` dạng `<details>`: *Đã ra · tại quán* (mở sẵn), *Còn thiếu · tại quán*, *Giao hàng
+trực tuyến* — mỗi cái có biểu tượng, số món ở phải tiêu đề (cộng `quantity` các dòng là đếm hiển thị, không phải tiền), dòng
+*{tên} × {số}*; nhóm trống ghi *trống* và câu *Chưa có …*. Không *Bàn N*, không *chờ > 10 phút* (lời 4).
+**Acceptance** ca mới: ba khối gập/mở bằng bàn phím, đếm đúng; test cũ của phần đã ra / còn thiếu xanh.
+**Nhận việc**
+
+<a id="tqg-05"></a>
+### TQG-05 — *Còn thiếu gì* gập có nhãn; ô số tối thiểu có câu gợi ý
+
+**Mức** L1. **Ai** Codex làm, Claude duyệt.
+**Làm** khối *Còn thiếu gì* thành `NguyenLieuCanDeY` gập: nhãn *{N} cần kiểm tra* (N = thứ có `check_reminder`), mỗi dòng tên
+· số còn · nhãn *cần kiểm tra* / *đủ*, món hết hàng và thiếu người giữ như hôm nay. `FormToiThieu` (`form-toi-thieu.tsx`) thêm
+câu gợi ý dưới ô *Số người tối thiểu* nối bằng `aria-describedby`; nhãn *Số bánh tối thiểu* giữ.
+**Acceptance** test `FormToiThieu` cũ xanh; ca mới: nhãn đếm đúng, link *Xem còn thiếu gì* của dải Cần chú ý vẫn tới đúng khối.
+**Nhận việc**
+
+<a id="tqg-06"></a>
+### TQG-06 — Bộ chọn kỳ ba đoạn liền và ba ô tóm tắt kỳ
+
+**Mức** L1. **Ai** Codex làm, Claude duyệt.
+**Làm** `BoChonKy` (`tong-ket-ky.tsx`) thành nút ba đoạn liền (`role="group"`, `aria-pressed`, ≥ 44 px), dưới là **một** dòng
+kỳ: *{thứ} {ngày}* với kỳ một ngày, *{từ}–{đến} ({N} ngày)* với kỳ dài, nối *· so với {kỳ trước}*; *Xem sổ ngày này* giữ.
+`TomTatKy` thay bốn câu bằng ba ô (lời 3): *Tiền bán* (đủ đồng) + % đổi dùng `phan-tram-doi.ts` có mũi tên và `aria-label`
+*Tăng/Giảm …*, *Người làm* + *{N} ngày công*, *Chưa đối soát* + *ngày*. Kỳ trống vẫn câu *Kỳ này chưa có đơn nào*.
+**Acceptance** test TQ-09 (URL `?ky=`) và TQ-12 xanh, câu kiểm bốn câu đổi theo lời 3; ca mới: ba ô, % đổi đúng dấu, kỳ trước
+không doanh thu thì không %.
+**Nhận việc**
+
+<a id="tqg-07"></a>
+### TQG-07 — Doanh thu trong kỳ gom thành một thẻ
+
+**Mức** L1. **Ai** Codex làm, Claude duyệt.
+**Làm** `khoi-doanh-thu-ky.tsx`: một thẻ `DoanhThuKy` — *Doanh thu trong kỳ*, dòng *Sau hoàn · {N} đơn*, bốn nhóm kênh mỗi
+dòng tên · số tiền · thanh so sánh (cách đọc 5), rồi *Món bán chạy* trong cùng thẻ. So kỳ trước từng kênh rút về một chữ phụ.
+Danh sách ngày chưa đối soát giữ, ngay dưới ô *Chưa đối soát* hoặc trong thẻ, có nhãn *Cần chú ý* như hôm nay (cách đọc 2).
+**Acceptance** test TQ-10 xanh (câu kiểm bố cục đổi thì ghi lại); `check-fe-rules` xanh.
+**Nhận việc**
+
+<a id="tqg-08"></a>
+### TQG-08 — Nguyên liệu đã dùng và Cần mua thêm thành danh sách gập
+
+**Mức** L1. **Ai** Codex làm, Claude duyệt.
+**Làm** `khoi-nguyen-lieu-ky.tsx`: bảng *Nguyên liệu trong kỳ* thành `NguyenLieuDaDung` gập, mỗi dòng tên · *{nhập} / {dùng}*
+kèm đơn vị, số còn và ước còn dùng thành chữ phụ, nhãn *Nhắc POS kiểm tra* giữ; không cuộn ngang. *Cần mua thêm* thành
+`CanMuaThem` gập **mở sẵn**, nhãn *chờ quyết*, mỗi dòng tên · *còn ~N ngày* · lượng gợi ý · *≈ tiền* (hoặc *chưa có giá*), nút
+*Đặt số ngày muốn đủ* giữ trong dòng (≥ 44 px); phần *đã đủ* gom lại như TQ-13.
+**Acceptance** test TQ-11 · TQ-13 xanh; ca mới: không phần tử nào rộng hơn 390 px; hộp thoại số ngày vẫn mở từ dòng.
+**Nhận việc**
+
+<a id="tqg-09"></a>
+### TQG-09 — Người làm, Hiệu quả, Đề xuất theo bản thiết kế
+
+**Mức** L1. **Ai** Codex làm, Claude duyệt.
+**Làm** `khoi-nguoi-lam-ky.tsx`: `NguoiLamTrongKy` gập, đầu có *{N} người*, dòng tên · vai · *{N} công*; bảng *Số người từng
+ngày* (TQ-14) giữ trong khối, dưới danh sách. `HieuQuaCongViec`: hai dòng *Doanh thu / ngày công*, *Đơn / người* số bên phải,
+**không** nhãn *công thức chờ chốt* (cách đọc 4). `khoi-de-xuat-ky.tsx`: mỗi đề xuất một dòng mã `R{n}` ở ô nhỏ + câu + link
+*Xem số căn cứ* tới khối căn cứ.
+**Acceptance** test TQ-10 · TQ-12 · TQ-14 xanh; ca mới: link *Xem số căn cứ* của R4 · R5 mở khối Người làm và tới bảng từng
+ngày.
+**Nhận việc**
+
+<a id="tqg-10"></a>
+### TQG-10 — Nghiệm thu trang Tổng quan so với bản thiết kế
+
+**Mức** L1. **Ai** Claude.
+**Làm** chụp trang thật cạnh [bản thiết kế][html] ở 390 px sáng và tối và 1440 px, ba kỳ; bảng *Khối → Kết quả* như
+[VH-11](backlog-van-hanh.md); đo `scrollWidth`, vùng chạm ≥ 44 px; chạy checklist `fe-nhat-quan`; chỗ lệch có lý do thì ghi ở
+dòng §2 của `/chu-quan`, chỗ lệch là lỗi thì mở bước mới.
+**Acceptance** bảng kết quả trong *Nhận việc*; `./scripts/gate.sh` xanh.
+**Nhận việc**
+
+[html]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max.html
+[khung]: ../docs/product/4-fe/01-khung-fe.md
+[api]: ../docs/product/3-be/openapi.yaml
