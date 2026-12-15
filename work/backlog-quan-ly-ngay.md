@@ -259,7 +259,12 @@ nhận người từ query (cùng ca, backend lọc theo phiên — `TestI050_*`
 **Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** QLN-03, QLN-10.
 **Làm** khối `ThoiTietNgayMai` ở pha *Cuối buổi*; dải *Hôm nay: …* đầu khối *Việc giao* đọc thời tiết của ngày bán hiện tại.
 **Acceptance** test: tick nhiều ô lưu đúng tập; dải hiện đúng điều đã tick hôm qua cho hôm nay; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-15 — Claude Code tự làm, cùng nhánh và worktree với QLN-03, commit sau nó. `thoi-tiet.tsx`
+(`ThoiTietNgayMai`, `ThoiTietHomNay`), dữ liệu ở `du-lieu-hom-nay.ts`. **Khác bản thiết kế, có lý do:** năm ô là ô tick nhiều,
+không phải nút chọn một (lời quán §8.12 lượt ba thắng mẫu); chưa có câu nhắc gắn kiểu trời (chờ QLN-04). Acceptance → bằng
+chứng (`hom-nay.test.tsx`, khối *QLN-12 — thời tiết*): tick nhiều ô lưu đúng tập → *tick nhiều ô và ghi thêm: bấm Lưu hai
+lần chỉ một PUT…* và *form hiện đúng điều đã ghi cho mai…*; dải hôm nay → *dải Hôm nay đầu Việc giao hiện điều đã tick hôm
+qua…*. **Chưa làm:** chụp 390 px sáng/tối (QLN-16).
 
 <a id="qln-13"></a>
 ### QLN-13 — Nhắc nhanh và Ghi nhanh

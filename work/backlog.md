@@ -116,7 +116,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] QLN-06 **Chưa có nhịp trả của người và sổ tiền công chủ quán điền (sổ ghi, không két)** — L2, Claude ADR + test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-06)
 - [ ] QLN-07 **Chưa có cửa đọc đơn trung bình mỗi nửa giờ cho *Nhịp ngày*** — L2, Claude test trước + ADR, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-07)
 - [ ] QLN-08 **Ghi nhanh chưa có ghi âm** — L2, Claude ADR + test trước, Codex làm, sau QLN-05, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-08)
-- [ ] QLN-12 **Trang chưa có thời tiết ngày mai và dải thời tiết ở Việc giao** — L1, Codex làm, Claude duyệt, sau QLN-03, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-12)
 - [ ] QLN-13 **Trang chưa có Nhắc nhanh và Ghi nhanh** — L1, Codex làm, Claude duyệt, sau QLN-04 · QLN-05, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-13)
 - [ ] QLN-14 **Trang chưa có Cuối buổi và ô tiền công** — L1, Codex làm, Claude duyệt, sau QLN-06, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-14)
 - [ ] QLN-15 **Trang chưa có Nhịp ngày** — L1, Codex làm, Claude duyệt, sau QLN-07, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-15)
@@ -146,6 +145,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 - [x] QLN-03 **Chưa có chỗ chủ quán tick thời tiết ngày mai** — L2, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp QLN-12"*, bước BE nó chờ), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-03)
 - [x] QLN-11 **Chưa gửi được giờ đến từ trang chủ quán, người làm chưa có nút xác nhận** — L1, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp"*), sau QLN-02, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-11)
+- [x] QLN-12 **Trang chưa có thời tiết ngày mai và dải thời tiết ở Việc giao** — L1, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp QLN-12"*), sau QLN-03, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-12)
 - [x] T-488 **Trang theo dõi món lặp nhiều dòng cùng tên (mỗi lượt một dòng canh) nên rất dài** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"gom các món trùng tên lại cho gọn"*, Claude làm trong `../lean_wt/T-486` nhánh `T-488` · [chi tiết](#t-488); **xong 2026-12-15**: `gomMon`, test `theo-doi.test.tsx` ca T488
 - [x] T-486 **Trang theo dõi món `/ban/[ma]/theo-doi` rời rạc, không ảnh, khác ngăn *Xem lại*** — L1 (chỉ FE, cùng dữ liệu `GET /qr-codes/{code}/progress`), chủ repo yêu cầu 2026-12-15, Claude làm trong `../lean_wt/T-486` · [chi tiết](#t-486); **xong 2026-12-15**: đầu trang như PhieuKhachDau, dòng món có ảnh, test `theo-doi.test.tsx`
 - [x] T-492 **Bản thiết kế Tổng quan `tong-quan-ui-ux-pro-max.html` chưa có bước nào đưa vào `fe/`; chủ repo tưởng TQ chưa làm FE** — L1 (chỉ backlog), chủ repo yêu cầu 2026-12-15 (*"tôi chưa thấy thay đổi về fe"*, chọn *"Lập backlog theo thiết kế mới"* và bốn lời màu · Cần chú ý · tóm tắt kỳ · số thiếu BE); Claude làm · [mô tả](backlog-tong-quan.md#top); **xong 2026-12-15**: lane TQG mười bước, sổ `work/backlog-tong-quan.md`, dòng §2 CLAUDE.md

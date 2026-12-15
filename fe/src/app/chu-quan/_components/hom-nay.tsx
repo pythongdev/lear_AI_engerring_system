@@ -22,6 +22,7 @@ import {
   useTinGioDen, viecHomNay, type MaKhoi, type TongKetNgay,
 } from "./du-lieu-hom-nay";
 import { BaoGioDen, HopGuiGioDen, TrangThaiGioDen } from "./gio-den";
+import { ThoiTietHomNay, ThoiTietNgayMai } from "./thoi-tiet";
 import { leChu, theSatMep, voTrang } from "./khung-trang";
 import { TickChamCong } from "./nhan-vien-cham-cong-form";
 import { gioVietNam, ngayHien } from "./nhan-vien-hien-thi";
@@ -31,6 +32,7 @@ const mocGio = (ms: number) => new Date(ms).toLocaleTimeString("vi-VN", { timeZo
 const luong = (chuoi: string, donVi: string | null) => `${chuoi.replace(".", ",")}${donVi ? ` ${donVi}` : ""}`;
 const tenKhoi: Record<MaKhoi, string> = {
   now: "Cần làm bây giờ", nguoi: "Người làm hôm nay", viec: "Việc giao hôm nay", nl: "Nguyên liệu", hq: "Hiệu quả hôm nay",
+  tt: "Thời tiết ngày mai",
 };
 
 function Khoi({ ma, phu, children }: { ma: MaKhoi; phu?: ReactNode; children: ReactNode }) {
@@ -112,6 +114,7 @@ export function TrangHomNay() {
       <DocNguon q={baoNghi} ten="báo nghỉ">{() => <BaoNghiSapToi ds={baoNghiSong} />}</DocNguon>
     </Khoi>,
     viec: <Khoi key="viec" ma="viec" phu={<Link href="/chu-quan/giao-viec" className="inline-flex min-h-11 items-center underline">Giao việc</Link>}>
+      <ThoiTietHomNay ngayBan={ngayBan} />
       <DocNguon q={viec} ten="việc giao">{() => viecNgay.length === 0 ? <p>Không có việc nào hạn hôm nay.</p>
         : <ul className="divide-y">{viecNgay.map((v) => <li key={v.assigned_task_id} className="space-y-1 py-2">
           <p className="font-medium">{v.content}</p>
@@ -120,6 +123,9 @@ export function TrangHomNay() {
     </Khoi>,
     nl: <Khoi key="nl" ma="nl" phu={<Link href="/chu-quan/khoan-chi" className="inline-flex min-h-11 items-center underline">Mở Kho</Link>}>
       <DocNguon q={tongKet} ten="nguyên liệu">{(data) => <NguyenLieu data={data} />}</DocNguon>
+    </Khoi>,
+    tt: <Khoi key="tt" ma="tt" phu="chủ quán tự ghi">
+      <ThoiTietNgayMai ngayBan={ngayBan} />
     </Khoi>,
     hq: <Khoi key="hq" ma="hq" phu="máy đếm, không xếp hạng">
       <DocNguon q={tongKet} ten="số máy đếm">{(data) => <HieuQua data={data} />}</DocNguon>
