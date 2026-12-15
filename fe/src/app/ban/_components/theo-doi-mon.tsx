@@ -59,16 +59,23 @@ function gomMon(lines: DongGia[]): NhomMon[] {
     bienThe: [...n.bienThe].filter(([nhan]) => nhan).map(([nhan, so]) => ({ nhan, so })) }));
 }
 
+// T-495: combo quá SUAT_THAY dòng suất thì gập phần còn lại — hàng không kéo dài cả màn, không bỏ dòng nào.
+const SUAT_THAY = 3;
+const dongBienThe = (b: { nhan: string; so: number }) =>
+  <p key={b.nhan}><span>{b.nhan}</span><span className="td-bien-the__so">×{b.so}</span></p>;
+
 // T-486: dòng món theo dòng giỏ của ngăn Xem lại — ảnh 56 px, tên, biến thể, số lượng bên phải.
 // T-493: ảnh và ô số neo đầu hàng; mỗi biến thể một dòng, tên trái, ×số phải — combo nhiều suất không đẩy ảnh xuống giữa.
 function DongMon({ mon }: { mon: NhomMon }) {
   const motBienThe = !mon.combo && mon.bienThe.length === 1 && mon.bienThe[0].so === mon.so;
+  const gap = mon.combo && mon.bienThe.length > SUAT_THAY;
   return <li className="td-dong">
     <AnhSanPham ten={mon.ten} combo={mon.combo} anhMenu={mon.combo ? "/images/san-pham/combo-menu.png" : undefined} className="td-dong__anh" />
     <div className="td-dong__chu"><strong>{mon.ten}</strong>
       {motBienThe ? <p>{mon.bienThe[0].nhan}</p>
-        : mon.bienThe.length > 0 && <div className="td-bien-the">{mon.bienThe.map((b) =>
-          <p key={b.nhan}><span>{b.nhan}</span><span className="td-bien-the__so">×{b.so}</span></p>)}</div>}
+        : mon.bienThe.length > 0 && <div className="td-bien-the">{(gap ? mon.bienThe.slice(0, SUAT_THAY) : mon.bienThe).map(dongBienThe)}
+          {gap && <details className="td-them"><summary><span className="td-them__mo">Xem thêm {mon.bienThe.length - SUAT_THAY} suất</span><span className="td-them__dong">Thu gọn</span></summary>
+            <div className="td-bien-the">{mon.bienThe.slice(SUAT_THAY).map(dongBienThe)}</div></details>}</div>}
     </div>
     <span className="td-dong__so">×{mon.so}</span>
   </li>;

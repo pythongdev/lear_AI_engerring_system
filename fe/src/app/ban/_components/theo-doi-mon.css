@@ -89,3 +89,11 @@
 [data-component="TheoDoiMon"] .td-dem .xem-lai__dem-o li { background: var(--card); color: var(--muted); }
 [data-component="TheoDoiMon"] .td-dem .xem-lai__dem-o b { color: var(--text); }
 [data-component="TheoDoiMon"] .td-dem .xem-lai__dem-dong { margin: 0; padding: 0; list-style: none; }
+
+/* T-495: nút gập suất combo — chữ nhấn, vùng bấm 44 px, đổi chữ theo trạng thái mở. */
+[data-component="TheoDoiMon"] .td-them summary { display: flex; align-items: center; min-height: 44px; margin: -6px 0 -10px; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+[data-component="TheoDoiMon"] .td-them summary::-webkit-details-marker { display: none; }
+[data-component="TheoDoiMon"] .td-them[open] summary { order: 2; }
+[data-component="TheoDoiMon"] .td-them { display: flex; flex-direction: column; }
+[data-component="TheoDoiMon"] .td-them__dong, [data-component="TheoDoiMon"] .td-them[open] .td-them__mo { display: none; }
+[data-component="TheoDoiMon"] .td-them[open] .td-them__dong { display: inline; }

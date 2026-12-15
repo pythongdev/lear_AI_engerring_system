@@ -205,3 +205,17 @@ it("T494: khối chờ duyệt có ô gập đếm bánh, trứng, giò, canh t�
   expect(within(region).getByLabelText("Quy đổi Đầy đủ trứng chín").textContent).toBe("Đầy đủ trứng chín ×26 bánh cuốn · 2 trứng · 2 giò");
   expect(region.textContent).not.toMatch(/\d[\d.]*đ/);
 });
+
+it("T495: combo quá 3 dòng suất hiện 3 dòng, phần còn lại gập sau nút Xem thêm; món lẻ không có nút", () => {
+  const suat = (ten: string) => ({ ...line(ten), quantity: 1 });
+  const combo = { ...line("Đầy đủ"), quantity: 1, menu_combo_id: 3, portions: ["A", "B", "C", "D", "E"].map(suat) };
+  const canh = (rau: string) => ({ ...line("Canh bánh cuốn"), quantity: 1, options: [chon(rau)] });
+  mo(mau({ orders_ahead: null, items: [], lines: [], lines_total_vnd: 0, pending_lines: [combo, canh("Không rau"), canh("Ít rau"), canh("Nhiều rau"), canh("Thêm rau")] }));
+  const [hangCombo, hangCanh] = within(screen.getByRole("list", { name: "Món chờ quán xác nhận" })).getAllByRole("listitem");
+  const gap = hangCombo.querySelector("details.td-them")!;
+  expect(gap.querySelector("summary")!.textContent).toBe("Xem thêm 2 suấtThu gọn");
+  expect([...gap.querySelectorAll(".td-bien-the p")].map((p) => p.textContent)).toEqual(["D×1", "E×1"]);
+  expect(hangCombo.querySelectorAll(".td-bien-the p").length).toBe(5);
+  expect(gap.hasAttribute("open")).toBe(false);
+  expect(hangCanh.querySelector("details")).toBeNull();
+});

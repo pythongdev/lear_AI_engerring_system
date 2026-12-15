@@ -146,6 +146,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-495 **Combo nhiều suất ở trang theo dõi kéo dài hàng (11 dòng suất), khó lướt** — L1 (chỉ FE), chủ repo bảo 2026-12-15 *"làm tiếp"* sau T-494, Claude làm · [chi tiết](#t-495); **xong 2026-12-15**: `SUAT_THAY` và `td-them` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T495
 - [x] T-494 **Khối *Chờ quán xác nhận* ở trang theo dõi chưa có ô đếm tổng bánh, giò, trứng như ngăn Xem lại** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"làm tiếp"* sau T-493, Claude làm · [chi tiết](#t-494); **xong 2026-12-15**: `DemThanhPhan` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T494
 - [x] T-493 **Dòng món ở trang theo dõi chưa gọn như ngăn Xem lại: combo nhiều suất đẩy ảnh xuống giữa, biến thể dài xuống dòng lộn xộn** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15, Claude làm · [chi tiết](#t-493); **xong 2026-12-15**: `DongMon` neo ảnh và ô số đầu hàng, mỗi biến thể một dòng; test `theo-doi.test.tsx`
 - [x] T-488 **Trang theo dõi món lặp nhiều dòng cùng tên (mỗi lượt một dòng canh) nên rất dài** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"gom các món trùng tên lại cho gọn"*, Claude làm trong `../lean_wt/T-486` nhánh `T-488` · [chi tiết](#t-488); **xong 2026-12-15**: `gomMon`, test `theo-doi.test.tsx` ca T488
@@ -892,6 +893,57 @@ Acceptance:
 4. `./scripts/gate.sh` xanh.
 
 Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` từ `a400115`. Bằng chứng: 94 test `khach.test.tsx` + `fe/src/components/khach/` xanh; Playwright 390 × 844 sáng và tối ở `/khach/dang-nhap`, `/khach/dang-ky`: `scrollWidth` 390, mọi ô nhập 44 px chữ 16 px, nút gửi 48 px, hai liên kết 44 px, không lỗi trang. Chưa xem bằng mắt dòng ngăn *hoặc* có kẻ vì máy dev không có `NEXT_PUBLIC_GOOGLE_CLIENT_ID` nên nút Google không hiện.
+
+<a id="t-495"></a>
+### T-495 — Form đăng ký khách: nhóm số điện thoại · Gmail và nút hiện mật khẩu
+
+Chủ repo yêu cầu 2026-12-15: *"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"* (sau T-484, trang đã mang kiểu chung).
+ui-ux-pro-max chỉ ra ba chỗ của form đăng ký: `field-grouping`, `input-helper-text` (câu *Khai ít nhất số điện thoại hoặc Gmail*
+đứng **dưới** nút gửi, đọc được khi đã điền xong) và `password-toggle`. Claude quyết: `FormKhach` nhận `nhom` cho từng ô; các ô
+liền nhau cùng `nhom` vào một `FieldSet` có `FieldLegend` là câu ấy (chữ giữ nguyên, chỉ đổi chỗ); form nào có ô mật khẩu thì
+thêm ô chọn *Hiện mật khẩu* (chữ mới, nhãn điều khiển, không phải luật nghiệp vụ) — áp cho mọi form khách dùng `FormKhach`
+(đăng nhập, đăng ký, đổi mật khẩu, đặt lại mật khẩu). Scope: `fe/src/components/khach/form.tsx`, `dang-nhap.tsx`, `dang-nhap.css`,
+`fe/src/app/khach/khach.test.tsx`.
+
+Acceptance:
+1. Trang đăng ký: *Số điện thoại* và *Gmail* nằm trong một nhóm (`group`) tên *Khai ít nhất số điện thoại hoặc Gmail.*, đứng trước nút *Đăng ký* — test `T-495`.
+2. Bấm *Hiện mật khẩu* ⇒ ô mật khẩu đổi `type` sang `text`, bấm lại về `password`; thân lệnh gửi không đổi — test `T-495`.
+3. Test T-265 / T-484 cũ xanh; `./scripts/gate.sh` xanh.
+4. 390 px sáng và tối: không cuộn ngang, ô chọn *Hiện mật khẩu* có vùng chạm ≥ 44 px — số đo Playwright và ảnh.
+
+Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-495`. Bằng chứng: 166 test `fe/src/app/khach` + `fe/src/components/khach` xanh; Playwright 390 × 844 sáng/tối ở `/khach/dang-ky`, `/khach/dang-nhap`: `scrollWidth` 390, hàng *Hiện mật khẩu* 44 px, tick xong ô mật khẩu thành `text`, không lỗi trang; gate xanh. Ô chọn ở trang tài khoản và đặt lại mật khẩu (ngoài `.dn-page`) mang kiểu mặc định của primitive, chưa chụp.
+
+<a id="t-484"></a>
+### T-484 — Trang đăng nhập khách theo kiểu trang khách ui-ux-pro-max
+
+Chủ repo yêu cầu 2026-12-15 ở `http://localhost:3000/khach/dang-nhap`: *"hãy dùng skill ui-ux-pro-max-skill để chỉnh lại page
+trên cho đẹp hơn"*. Trước đó `DangNhapKhach` là một `Card` trơn trong `KhungKhach`: ô nhập 36 px chữ 14 px (iPhone phóng to khi
+chạm), nút gửi nhỏ, *hoặc* là chữ trơn, hai liên kết dồn cuối. Claude quyết: dùng phạm vi `yt-theme` như trang tài khoản khách
+(token chung sáng/tối, không lấy bảng màu đỏ và font Playfair skill đề xuất vì repo đã có `--brand`); lời dẫn tách thành hai lợi
+ích có biểu tượng và câu *đặt món khi chưa đăng nhập* — **chữ giữ nguyên**, chỉ tách câu; thẻ chứa Google, dòng ngăn *hoặc* có kẻ,
+form; ô nhập ≥ 44 px chữ 16 px; nút gửi rộng hết thẻ ≥ 48 px; *Quên mật khẩu* dưới form; chuyển đăng ký/đăng nhập là liên kết dạng
+nút viền ≥ 44 px. `/khach/dang-ky` dùng chung component nên đổi theo. Scope: `fe/src/components/khach/dang-nhap.tsx`, CSS mới
+`dang-nhap.css`, `google.tsx` (dòng ngăn), `fe/src/app/khach/khach.test.tsx`.
+
+Acceptance:
+1. Đường gọi, thân lệnh, khoá gửi lặp và lỗi gắn ô không đổi — các test T-265 cũ trong `khach.test.tsx` và `google.test.tsx` xanh.
+2. Liên kết *Đăng ký tài khoản* → `/khach/dang-ky`, *Quên mật khẩu* → `/khach/quen-mat-khau`; trang đăng ký có *Đã có tài khoản — đăng nhập* → `/khach/dang-nhap` — test mới `T-484` trong `khach.test.tsx`.
+3. Ở 390 px sáng và tối: không cuộn ngang, ô nhập cao ≥ 44 px chữ 16 px, nút gửi ≥ 44 px — số đo Playwright và ảnh chụp.
+4. `./scripts/gate.sh` xanh.
+
+Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` từ `a400115`. Bằng chứng: 94 test `khach.test.tsx` + `fe/src/components/khach/` xanh; Playwright 390 × 844 sáng và tối ở `/khach/dang-nhap`, `/khach/dang-ky`: `scrollWidth` 390, mọi ô nhập 44 px chữ 16 px, nút gửi 48 px, hai liên kết 44 px, không lỗi trang. Chưa xem bằng mắt dòng ngăn *hoặc* có kẻ vì máy dev không có `NEXT_PUBLIC_GOOGLE_CLIENT_ID` nên nút Google không hiện.
+
+<a id="t-495"></a>
+### T-495 — Combo nhiều suất ở trang theo dõi hiện ba suất đầu, phần còn lại gập
+
+Sau T-494 chủ repo bảo 2026-12-15 *"làm tiếp"*. Ảnh chụp `/ban/3/theo-doi` 390 px cho thấy combo *Đầy đủ trứng chín* 11 dòng suất,
+một hàng dài gần hết màn. Claude quyết: hàng combo quá 3 dòng suất thì hiện 3 dòng đầu, phần còn lại trong `<details>` với nút
+*Xem thêm N suất* / *Thu gọn* cao 44 px; không bỏ dòng nào khỏi DOM, không đổi số. Món lẻ giữ nguyên.
+
+Acceptance:
+1. Combo 5 dòng suất ⇒ 3 dòng thấy ngay, nút *Xem thêm 2 suất*, 2 dòng còn lại trong phần gập — test `theo-doi.test.tsx`.
+2. Combo ≤ 3 dòng suất và món lẻ không có nút — test cũ T488 xanh.
+3. Chỉ đổi file trang theo dõi; `./scripts/gate.sh` xanh.
 
 <a id="t-494"></a>
 ### T-494 — Ô đếm tổng bánh, giò, trứng trong khối *Chờ quán xác nhận*
