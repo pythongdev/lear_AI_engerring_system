@@ -8,15 +8,19 @@ import { tien } from "@/components/shared/dong-mon-da-ghi";
 import type { DongGui, Menu } from "./du-lieu";
 import { giaMon, MoTaDong, ThanhPhanDong, tenDong } from "./the";
 
+// Nguồn: anh-san-pham.tsx; chỉ bỏ dấu/đ và khoảng trắng, không bỏ hậu tố tên món (chuyển từ dia.tsx, T-508).
+const chuanHoa = (ten: string) => ten.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/đ/g, "d").trim().replace(/\s+/g, " ");
+export const coNhan = (mon: Menu["items"][number]) => mon.option_groups.some((g) => chuanHoa(g.option_group_name) === "nhan");
+
 export function TheChon({ dong, menu, disabled, quantity, them, children, daThich = false }: {
-  dong: DongGui; menu: Menu; disabled: boolean; quantity: number; them: (source: HTMLElement) => void; children?: ReactNode; daThich?: boolean;
+  dong: DongGui; menu: Menu; disabled: boolean; quantity: number; them: () => void; children?: ReactNode; daThich?: boolean;
 }) {
   const ten = tenDong(dong, menu);
   const mon = menu.items.find((m) => m.menu_item_id === dong.menu_item_id);
   const combo = menu.combos.find((c) => c.menu_combo_id === dong.menu_combo_id);
   return <section className="yt-food-choice" data-count={quantity} aria-label={`Lựa chọn ${ten}`}>
-    <button type="button" className="yt-food-add" aria-label={`Thêm ${ten}`} disabled={disabled} onClick={(e) => them(e.currentTarget)}
-      draggable={!disabled} onDragStart={(e) => { e.dataTransfer.setData("text/plain", JSON.stringify(dong)); e.dataTransfer.effectAllowed = "copy"; }}>
+    <button type="button" className="yt-food-add" aria-label={`Thêm ${ten}`} disabled={disabled} onClick={() => them()}>
       <span data-food-image><AnhSanPham ten={ten} combo={!!combo} imageUrl={mon?.image_url} className="yt-food-image" /></span>
       <h3>{ten}</h3><span className="yt-price">{combo ? tien(combo.price_vnd) : mon ? giaMon(mon) : null}</span>
       {quantity > 0 && <span className="yt-choice-count" aria-hidden="true">{quantity}</span>}

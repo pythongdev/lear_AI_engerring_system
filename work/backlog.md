@@ -91,7 +91,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
+- [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11; từ 2026-12-16 chỉ còn bóng đổ của `yeu-thich.css` — hai file hình `dia.tsx`, `dua-gap.tsx` bỏ ở `T-508` · [chi tiết](#t-451-459)
 - [ ] T-455 **Sản phẩm của chủ quán còn mã màu viết thẳng (~17 chỗ), chưa dùng token chung** — L1, lát 5 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-456 **Combo còn mã màu viết thẳng (~16 chỗ), chưa dùng token chung** — L1, lát 6 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-457 **Giao việc còn mã màu viết thẳng (~15 chỗ), chưa dùng token chung** — L1, lát 7 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
@@ -132,6 +132,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-508 **Màn dựng bộ món yêu thích bỏ đĩa sứ và đũa gắp, bày lại theo ui-ux-pro-max** — L1 (FE chỉ bày, không đổi đường gọi), chủ repo yêu cầu 2026-12-16 khi Claude hỏi màu hình vẽ của T-454; Claude làm · [chi tiết](#t-508); **xong 2026-12-16**: bỏ đĩa, đũa, kéo thả và hai ảnh đĩa; hai cột từ 1024 px, phiếu bếp gập ở đáy dưới 1024 px; sửa đầu phiếu bị ép thành cột dọc khi giá lỗi; test `dung-dia.test.tsx` ca T-508, 58/58; chụp 390 px sáng/tối và 1440 px
 - [x] QLN-04 **Chưa có sổ câu nhắc nhanh của chủ quán và cửa gửi tới mọi người làm** — L2, Claude tự làm 2026-12-16 (chủ repo: *"bạn tự làm hết"*), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-04)
 - [x] T-507 **Tổng quan chưa có thẻ lối vào *Quản lý hôm nay* dù QLN-10 đã tick** — L1 (FE chỉ bày), Claude phát hiện 2026-12-16 khi nghiệm thu TQG-10; entry QLN-10 ghi *thẻ lối vào từ Tổng quan* (`LoiVaoQuanLyNgay` của bản thiết kế, đầu phần *Lúc này*) nhưng code chỉ có mục trên `ThanhDieuHuong` · [nghiệm thu](backlog-tong-quan.md#tqg-10) · [QLN-10](backlog-quan-ly-ngay.md#qln-10); **xong 2026-12-16**: thêm `LoiVaoQuanLyNgay` đầu phần *Lúc này* (link toàn thẻ tới `/chu-quan/hom-nay`), hai ca test T-507, dòng §2 `/chu-quan` của `01-khung-fe.md` ghi lối vào; chụp 390 px sáng/tối: thẻ sát mép 0–390, cao 70 px, không cuộn ngang; Claude tự làm
 - [x] TQG-10 **Trang Tổng quan chưa được nghiệm thu so với bản thiết kế ui-ux-pro-max** — L1, Claude, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-10); **xong 2026-12-16**: nghiệm thu 390 px sáng/tối và 1440 px, ba kỳ — không cuộn ngang, không điều khiển nào dưới 44 px; một chỗ hở mở thành T-507 (thẻ lối vào *Quản lý hôm nay*); Claude tự làm
@@ -885,6 +886,30 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-508"></a>
+### T-508 — Màn dựng bộ món yêu thích bỏ đĩa sứ và đũa gắp
+
+Chủ repo 2026-12-16: *"tôi không muốn dùng đĩa và đũa trong trang yêu thích nữa hãy xoá và dùng ui-ux-pro-max-skill để thiết
+kế lại"* — trả lời câu Claude hỏi về màu hình vẽ SVG của T-454. Đĩa (`dia.tsx`) và đũa bay (`dua-gap.tsx`) chỉ sống trong màn
+dựng bộ món `DungDia` (mở từ *Tạo món yêu thích* / *Sửa*). Đường gọi (`GET /menu`, `POST /price-quotes`, `POST`/`PUT
+favourite-sets`), bốn bước, giới hạn 20 dòng · 1–99 và phiếu bếp giữ nguyên. Cách bày (Claude chọn theo ui-ux-pro-max: tiến
+trình bước rõ, thanh dính đáy không che nội dung): bỏ cột đĩa; từ 1024 px hai cột *lưới chọn · phiếu bếp dính bên phải*, lưới
+ba cột; dưới 1024 px lưới chiếm cả màn, phiếu bếp gập ở đáy; phản hồi khi thêm là số đếm trên ô (đã có). Kéo thả vào đĩa bỏ
+theo đĩa. Tên trợ năng *dựng đĩa* đổi thành *dựng bộ món*.
+
+Acceptance viết trước khi làm:
+- A1 — Không còn `Dia`, `useDuaGap`, vùng thả, `draggable` của ô chọn; không lớp CSS `yt-plate-*`, `yt-chop*`, `yt-held-food`,
+  `yt-flight-layer`, `yt-food-flight`, `yt-builder-stage`; hai file `dia.tsx`, `dua-gap.tsx` bị xoá (chủ repo chạy lệnh xoá) và
+  dòng miễn của chúng gỡ khỏi `scripts/check-fe-rules.ignore`.
+- A2 — Test `dung-dia.test.tsx`: ca đĩa/đũa thay bằng ca *không có vùng "Đĩa món đã chọn", bấm thêm thì phiếu cập nhật ngay*;
+  các ca bước, giá, giới hạn, lưu, vào giỏ giữ điều kiện kiểm (chỉ đổi tên trợ năng *dựng đĩa* → *dựng bộ món*).
+- A3 — Chụp 390 px sáng/tối và 1440 px: không cuộn ngang, điều khiển chính ≥ 44 px, phiếu bếp không che ô chọn cuối.
+- A4 — `01-khung-fe.md` §1 và §2 dòng `/khach/yeu-thich` bỏ *màn dựng đĩa*, *đĩa minh hoạ lớn*, ghi bố cục mới; `./scripts/gate.sh` xanh.
+
+Phạm vi (`work/scope/T-508.txt`): `fe/src/components/khach/yeu-thich/` · `fe/src/app/khach/yeu-thich/` ·
+`scripts/check-fe-rules.ignore` · `docs/product/4-fe/01-khung-fe.md` · `work/backlog.md` · hai ảnh `fe/public/images/san-pham/dia-1-banh.jpg`, `dia-2-banh.jpg` (chỉ `dia.tsx` dùng, xoá cùng).
+
 
 <a id="t-498"></a>
 ### T-498 — Cửa gọi món QR không đọc tài khoản đăng nhập, ai cầm mã cũng gọi được
