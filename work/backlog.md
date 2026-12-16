@@ -91,7 +91,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] T-505 **Khách chưa bớt được món đã gửi mà quán chưa xác nhận** — L2/L3 (luật quán + DB + API + FE), chủ repo chọn 2026-12-16 *"Cho khách tự bớt món chờ duyệt"* (thay một phần lời chủ quán 2026-09-01/02 ở `shop-facts.md` §6 điểm 19: sửa đơn qua POS); **cần duyệt thiết kế trước khi code** · [chi tiết](#t-505)
+- [ ] T-505 **Khách chưa bớt được món đã gửi mà quán chưa xác nhận** — L2/L3 (luật quán + DB + API + FE), chủ repo chọn 2026-12-16 *"Cho khách tự bớt món chờ duyệt"* (thay một phần lời chủ quán 2026-09-01/02 ở `shop-facts.md` §6 điểm 19: sửa đơn qua POS); chủ repo chọn (c) bớt từng món; **thiết kế chờ duyệt trước khi code** · [chi tiết](#t-505)
 - [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-455 **Sản phẩm của chủ quán còn mã màu viết thẳng (~17 chỗ), chưa dùng token chung** — L1, lát 5 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-456 **Combo còn mã màu viết thẳng (~16 chỗ), chưa dùng token chung** — L1, lát 6 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
@@ -980,7 +980,23 @@ lúc đề xuất — **chưa sửa gì**, ghi lại để duyệt:
 - Hệ thống **chưa có cửa sửa dòng đơn nào**, kể cả cho POS; vết sửa (`record_revision`) cần người bấm, còn cửa QR không đọc danh tính (ADR-161).
 - Phương án rẻ hơn cần chủ repo chọn: (a) bớt = huỷ cả lượt rồi tạo lượt mới phần còn lại (mất chỗ xếp hàng `orders_ahead`, giá chụp
   lại); (b) chỉ cho huỷ cả một lượt chờ duyệt (một cửa, dùng lại trạng thái `cancelled`); (c) làm đầy đủ bớt từng món (DB + API + vết, L3).
-Câu cần chốt và ghi vào `shop-facts.md` trước khi code: chọn (a)/(b)/(c), và lời chủ quán (không chỉ chủ repo) có đồng ý đổi luật §6 điểm 19 không.
+**Chủ repo chọn (c) 2026-12-16**: *"(c) cho nút − logic trong phần này sẽ cũng giống như logic trong /ban/3 là dc mà nhỉ hãy làm + - và
+số lượng cùng 1 dòng trông gọn hơn"*. Chưa trả lời chủ quán có đồng ý đổi §6 điểm 19 không ⇒ ghi là lời chủ repo.
+
+**Thiết kế Claude đề xuất (chờ chủ repo duyệt, L3 — chưa code):**
+1. *Sửa lượt = thay lượt.* Khách soạn lại cả lượt chờ duyệt như giỏ `/ban/3` (− · số · + trên một dòng, bản nháp trên máy), bấm
+   *Gửi thay đổi* ⇒ một cửa mới `POST /qr-codes/{code}/rounds/{round_no}/revision` (thân giống `QrOrderRequest`: `lines` + `submission_code`).
+   Trong một giao dịch: khoá đơn của lượt; còn `pending_confirmation` thì huỷ đơn cũ (trạng thái `cancelled` sẵn có) và tạo đơn mới
+   qua đúng đường tạo lượt QR (cùng kiểm hợp lệ, cùng hàm giá ADR-086); quán đã xác nhận ⇒ từ chối `order_transition_not_allowed`,
+   FE báo *"Quán đã nhận lượt này, bạn nhờ quầy sửa giúp"*. Bớt hết ⇒ chỉ huỷ, không tạo đơn mới.
+2. *Không mất chỗ xếp hàng, có vết.* Migration thêm `sales_order.replaces_sales_order_id` (khoá ngoại, một đơn bị thay tối đa một lần);
+   `sales_order_queue_key` dùng `created_at` của đơn gốc đầu chuỗi. Đơn cũ đã huỷ + khoá nối là vết: sửa gì, lúc nào (khách không danh tính, ADR-161).
+3. *Không lộ mã đơn.* Cửa nhắm lượt bằng `round_no` trong phiên của mã QR hiện hành; mã QR vốn là chìa của cửa gọi món.
+4. *Giá:* dòng của đơn mới chụp giá tại lúc sửa (quán chưa nhận nên chưa khoá giá với khách) — cần chủ repo xác nhận.
+5. *FE:* khối *Chờ quán xác nhận* chia theo lượt; mỗi hàng `−  ×N  +` một dòng; có thay đổi thì hiện thanh *Gửi thay đổi* / *Bỏ*.
+   Khối *Đơn đã đặt* giữ nút + bỏ vào giỏ (T-504), không có − (đã nhận ⇒ POS sửa, §6 điểm 19).
+6. *Owner phải đổi cùng:* `shop-facts.md` §6 điểm 19 (ngoại lệ chờ duyệt), ADR mới, `openapi.yaml` + `02-vai-va-quyen.md` (cửa mới),
+   lược đồ `38-…` + migration, `01-khung-fe.md`; test Go cho: thay lượt, quán nhận trước (từ chối), giữ chỗ xếp hàng, bớt hết = huỷ, gửi lặp.
 
 <a id="t-503"></a>
 ### T-503 — Trang theo dõi: món cùng tên đứng liền nhau, nhóm nhiều tiền lên trước
