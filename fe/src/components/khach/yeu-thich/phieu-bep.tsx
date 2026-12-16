@@ -26,7 +26,7 @@ export function PhieuBep({ lines, menu, quote, busy, sua, bo, children }: {
   return <aside className="yt-kitchen-ticket" aria-label="Phiếu bếp">
     <button type="button" className="yt-ticket-toggle" aria-expanded={mo} aria-controls={id} onClick={() => setMo(!mo)}>
       <span className="yt-ticket-label"><b>Phiếu bếp</b>{lines.length ? `${lines.length} dòng · ${lines.reduce((n, v) => n + v.dong.quantity, 0)} phần` : "Chưa chọn món"}</span>
-      <strong className="yt-price">{!lines.length ? "—" : !conBan.length ? "Có món hết bán" : gia(quote.data?.total_vnd)}</strong><ChevronUp aria-hidden="true" />
+      <strong className="yt-price" data-chu={!lines.length || (conBan.length > 0 && quote.data?.total_vnd !== undefined && !quote.error && !quote.isFetching) ? undefined : "chu"}>{!lines.length ? "—" : !conBan.length ? "Có món hết bán" : gia(quote.data?.total_vnd)}</strong><ChevronUp aria-hidden="true" />
     </button>
     <div id={id} className="yt-ticket-details" hidden={!mo}>
       {lines.map((v, i) => {

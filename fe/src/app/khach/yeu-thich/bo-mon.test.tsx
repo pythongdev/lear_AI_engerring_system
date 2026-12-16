@@ -51,7 +51,7 @@ function mo(options: { doc?: () => Dap | Promise<Dap>; ghi?: (g: Goi) => Dap | P
 function bam(hop: HTMLElement, name: string) { fireEvent.click(within(hop).getByRole("button", { name })); }
 function chonCanh(hop: HTMLElement) { bam(hop, "Chỉ chọn món kèm →"); bam(hop, "Thêm Canh"); }
 function denLuu(hop: HTMLElement) {
-  const nav = within(hop).getByRole("navigation", { name: "Các bước dựng đĩa" });
+  const nav = within(hop).getByRole("navigation", { name: "Các bước dựng bộ món" });
   while (within(nav).getByRole("button", { current: "step" }).textContent !== "4. Đặt tên") {
     const current = within(nav).getByRole("button", { current: "step" }).textContent;
     bam(hop, current === "1. Chọn bánh" ? "Chọn nhân" : current === "2. Chọn nhân" ? "Món kèm" : "Đặt tên");
@@ -67,7 +67,7 @@ async function tao() {
 }
 
 describe("YT-05 bộ món riêng", () => {
-  it("đĩa trống không cho đi tiếp; chọn một hàng lấy tổng đúng từ price-quotes", async () => {
+  it("bộ trống không cho đi tiếp; chọn một hàng lấy tổng đúng từ price-quotes", async () => {
     const r = mo(); const hop = await tao();
     expect(within(hop).getByText("Chưa chọn món")).toBeTruthy();
     expect(within(hop).getByRole("button", { name: "Chọn nhân" }).hasAttribute("disabled")).toBe(true);
@@ -114,7 +114,6 @@ describe("YT-05 bộ món riêng", () => {
     const r = mo();
     fireEvent.click(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByRole("button", { name: "Sửa" }));
     const hop = await screen.findByRole("dialog", { name: "Sửa món yêu thích" });
-    expect(hop.querySelector("[data-anh]")?.getAttribute("data-anh")).toBe("2");
     moPhieu(hop);
     expect(within(hop).getAllByRole("status", { name: "Số lượng Bánh cuốn" })[0].textContent).toBe("2");
     fireEvent.click(within(hop).getAllByRole("button", { name: "Tăng số lượng Bánh cuốn" })[0]);

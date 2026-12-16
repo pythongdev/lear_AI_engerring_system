@@ -15,19 +15,17 @@ import { useApi } from "@/lib/api/provider";
 import { doiSoLuong, guiDong, khoaHinh, themDongVaoGio, useGhiYeuThich, type Bo, type Dong, type DongGui, type Menu } from "./du-lieu";
 import { LuaChonChip } from "./lua-chon";
 import { MoTaDong, tenDong } from "./the";
-import { coNhan, Dia } from "./dia";
-import { useDuaGap } from "./dua-gap";
 import { PhieuBep, type DongDia } from "./phieu-bep";
-import { demTheoLuaChon, KhungDemLuaChon, TheChon } from "./the-chon";
+import { coNhan, demTheoLuaChon, KhungDemLuaChon, TheChon } from "./the-chon";
 
 const buoc = ["Chọn bánh", "Chọn nhân", "Món kèm", "Đặt tên và lưu"];
 const nhanBuoc = ["Chọn bánh", "Chọn nhân", "Món kèm", "Đặt tên"];
-const moTa = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng món trên đĩa.", "Thêm món bạn thích, hoặc tiếp tục nếu đã đủ.", "Đặt một cái tên để dễ tìm lại lần sau."];
+const moTa = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng món đã chọn.", "Thêm món bạn thích, hoặc tiếp tục nếu đã đủ.", "Đặt một cái tên để dễ tìm lại lần sau."];
 
 export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   bo?: Bo; menu: Menu; yeuThich: Dong[]; dong: () => void; moiDangNhap: () => void;
 }) {
-  const api = useApi(), ghi = useGhiYeuThich(moiDangNhap), id = useId(), dua = useDuaGap();
+  const api = useApi(), ghi = useGhiYeuThich(moiDangNhap), id = useId();
   const title = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState(0), [daQua, setDaQua] = useState(0);
   const [name, setName] = useState(bo?.name ?? "");
@@ -57,14 +55,13 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   const monMacDinh = (m: Menu["items"][number]): DongGui => ({ menu_item_id: m.menu_item_id, option_ids: chonNhom(m.option_groups, []), quantity: 1 });
   const comboMacDinh = (c: Menu["combos"][number]) => dongGui({ combo: c, quantity: 1, is_takeaway: false, portions: soSuat(c, 1) });
   const timDong = (d: DongGui) => lines.findIndex((v) => v.available && khoaHinh(d.menu_combo_id !== undefined ? doiSoLuong(v.dong, 1, menu) : v.dong) === khoaHinh(d));
-  function them(d: DongGui, source?: HTMLElement) {
+  function them(d: DongGui) {
     if (ghi.busy) return;
     const i = timDong(d), cu = lines[i];
     if (i < 0 && lines.length >= 20) { setLoi("Mỗi bộ chỉ có tối đa 20 dòng món."); return; }
     if (cu && cu.dong.quantity >= 99) { setLoi("Số lượng phải từ 1 đến 99."); return; }
     setLoi("");
     setLines(i < 0 ? [...lines, { dong: d, available: true }] : lines.map((v, j) => j === i ? { ...v, dong: doiSoLuong(v.dong, v.dong.quantity + 1, menu) } : v));
-    if (source) dua.bay(source, d);
   }
   function suaLuaChon(i: number, option_ids: number[]) {
     const moi = { ...lines[i], dong: { ...lines[i].dong, option_ids } };
@@ -90,17 +87,17 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   };
   const card = (d: DongGui, key: string | number, daThich = false) => {
     const i = timDong(d), q = i < 0 ? 0 : lines[i].dong.quantity;
-    return <TheChon key={key} dong={d} menu={menu} daThich={daThich} quantity={q} disabled={ghi.busy || (i < 0 && lines.length >= 20) || q >= 99} them={(source) => them(d, source)}>
+    return <TheChon key={key} dong={d} menu={menu} daThich={daThich} quantity={q} disabled={ghi.busy || (i < 0 && lines.length >= 20) || q >= 99} them={() => them(d)}>
       {step === 2 && lines.map((v, n) => v.dong.menu_item_id === d.menu_item_id && v.dong.menu_combo_id === undefined ? <div key={n}>{options(v.dong, n)}</div> : null)}
     </TheChon>;
   };
   return <Dialog open onOpenChange={(open) => { if (!open && !ghi.busy) dong(); }}>
     <DialogContent aria-modal="true" showCloseButton={false} className="yt-theme yt-builder" onEscapeKeyDown={(e) => { if (ghi.busy) e.preventDefault(); }}>
       <header className="yt-builder-header"><div><p className="yt-eyebrow">THEO KHẨU VỊ CỦA BẠN</p><DialogTitle>{bo ? "Sửa món yêu thích" : "Tạo món yêu thích"}</DialogTitle></div>
-        <Button type="button" variant="ghost" aria-label="Đóng màn dựng đĩa" disabled={ghi.busy} onClick={dong}><X aria-hidden="true" /></Button>
+        <Button type="button" variant="ghost" aria-label="Đóng màn dựng bộ món" disabled={ghi.busy} onClick={dong}><X aria-hidden="true" /></Button>
       </header>
       <DialogDescription className="sr-only">Chọn món bạn thích và lưu thành bộ món của mình qua bốn bước.</DialogDescription>
-      <nav className="yt-builder-steps" aria-label="Các bước dựng đĩa"><ol>{nhanBuoc.map((b, i) => <li key={b}>
+      <nav className="yt-builder-steps" aria-label="Các bước dựng bộ món"><ol>{nhanBuoc.map((b, i) => <li key={b}>
         <button type="button" data-da-qua={i < step || undefined} disabled={ghi.busy || i > daQua} aria-current={step === i ? "step" : undefined} onClick={() => sang(i)}><i aria-hidden="true" />{i + 1}. {b}</button>
       </li>)}</ol></nav>
       <div className="yt-builder-workspace">
@@ -142,13 +139,6 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
           </div>}
           {lines.length >= 20 && <p role="status">Mỗi bộ chỉ có tối đa 20 dòng món.</p>}
         </section>
-        <div className="yt-plate-drop" onDragOver={(e) => { if (!ghi.busy) e.preventDefault(); }} onDrop={(e) => {
-          e.preventDefault();
-          // Chỉ nhận đúng một thẻ đang có trên màn, không nhận dữ liệu kéo từ ngoài app.
-          const raw = e.dataTransfer.getData("text/plain");
-          const choices = [...menu.items.map(monMacDinh), ...menu.combos.map(comboMacDinh), ...yeuThich.filter((d) => d.available).map((d) => ({ ...guiDong(d), quantity: 1 }))];
-          const hit = choices.find((d) => JSON.stringify(d) === raw); if (hit) them(hit);
-        }}><Dia lines={lines.map((v) => v.dong)} dangBay={dua.dangBay} menu={menu} /></div>
         <PhieuBep lines={lines} menu={menu} quote={quote} busy={ghi.busy} sua={(i, q) => { setLoi(""); setLines(lines.map((v, j) => j === i ? { ...v, dong: doiSoLuong(v.dong, q, menu) } : v)); }} bo={(i) => { setLoi(""); setLines(lines.filter((_, j) => j !== i)); }}>
           <p id={`${id}-thieu`} className="yt-step-hint yt-muted" role={step === 3 && thieu ? "alert" : undefined}>{thieu}</p>
           {loi && <p role="alert">{loi}</p>}{ghi.loi && <p role="alert">{ghi.loi}</p>}
@@ -161,7 +151,6 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
           {bao && <p role="status">{bao} <Link className="underline" href="/dat-mon">Xem giỏ hàng</Link></p>}
         </PhieuBep>
       </div>
-      {dua.layer}
     </DialogContent>
   </Dialog>;
 }
