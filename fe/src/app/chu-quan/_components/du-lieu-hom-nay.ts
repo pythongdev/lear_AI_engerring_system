@@ -63,12 +63,13 @@ export function phaTu(readAt: string): Pha {
   return h < 6 ? "truoc" : h < 11 ? "dang" : "cuoi";
 }
 export const tenPha: Record<Pha, string> = { truoc: "Trước giờ mở", dang: "Đang bán", cuoi: "Cuối buổi" };
-/** Thứ tự khối theo pha — bảng ORDER của bản thiết kế, bỏ các khối chưa có ở QLN-10. */
-export type MaKhoi = "now" | "nguoi" | "viec" | "nl" | "hq" | "tt";
+/** Thứ tự khối theo pha — bảng ORDER của bản thiết kế, bỏ các khối chưa có (Nhịp ngày QLN-15). Khối *Cuối buổi* từ
+ * QLN-13 mới có phần nhắc lại ghi nhanh; các bước đóng ngày và tiền công thêm ở QLN-14. */
+export type MaKhoi = "now" | "nguoi" | "viec" | "nl" | "ghi" | "hq" | "cuoi" | "tt";
 export const thuTuKhoi: Record<Pha, MaKhoi[]> = {
-  truoc: ["now", "nguoi", "viec", "nl", "hq", "tt"],
-  dang: ["now", "viec", "nl", "nguoi", "hq", "tt"],
-  cuoi: ["now", "tt", "hq", "nl", "viec", "nguoi"],
+  truoc: ["now", "nguoi", "viec", "nl", "ghi", "hq", "cuoi", "tt"],
+  dang: ["now", "viec", "ghi", "nl", "nguoi", "hq", "cuoi", "tt"],
+  cuoi: ["now", "cuoi", "ghi", "tt", "hq", "nl", "viec", "nguoi"],
 };
 
 // ---- Việc trong ngày bán: hạn thuộc `sale_date` theo giờ Việt Nam. ----
@@ -82,13 +83,15 @@ export function viecHomNay(viec: ViecNgay[], ngay: string) {
 export type DongCanLam = { ma: string; chu: string; den: MaKhoi };
 export function canLamBayGio(v: {
   pha: Pha; chuaTick: number | null; baoNghiChuaXem: number | null; canKiem: number | null;
-  viecChuaXong: number | null; goiYMua: number | null;
+  viecChuaXong: number | null; goiYMua: number | null; ghiChuaXong?: number | null;
 }): DongCanLam[] {
   const dong: DongCanLam[] = [];
   if (v.chuaTick) dong.push({ ma: "tick", chu: `Chưa tick có đi làm cho ${v.chuaTick} người`, den: "nguoi" });
   if (v.baoNghiChuaXem) dong.push({ ma: "bao-nghi", chu: `${v.baoNghiChuaXem} báo nghỉ chưa xem`, den: "nguoi" });
   if (v.canKiem) dong.push({ ma: "kiem", chu: `${v.canKiem} nguyên liệu cần kiểm tra`, den: "nl" });
   if (v.pha !== "truoc" && v.viecChuaXong) dong.push({ ma: "viec", chu: `${v.viecChuaXong} việc hạn hôm nay chưa xong`, den: "viec" });
+  // QLN-13: cuối buổi nhắc lại ghi nhanh chưa xong (shop-facts §8.12 điểm 4 (c)); số từ cửa đọc cuối buổi.
+  if (v.pha === "cuoi" && v.ghiChuaXong) dong.push({ ma: "ghi", chu: `${v.ghiChuaXong} ghi nhanh chưa xong`, den: "cuoi" });
   if (v.pha === "cuoi" && v.goiYMua) dong.push({ ma: "mua", chu: `Gợi ý mua cho mai: ${v.goiYMua} thứ`, den: "nl" });
   return dong;
 }
@@ -222,5 +225,124 @@ export function loiThoiTiet(failure: ApiFailure): string {
     case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
     case "owner_only": return "Chỉ chủ quán ghi được thời tiết.";
     default: return `Chưa lưu được (${failure.code}).`;
+  }
+}
+
+// ---- QLN-13: Nhắc nhanh (ADR-163) và Ghi nhanh (ADR-164). Chỉ chủ quán; ghi xong chỉ làm mất hiệu lực rồi đọc lại. ----
+export type CauNhac = K["QuickReminder"];
+export type LuotGuiNhac = K["QuickReminderSending"];
+export type GhiChuNhanh = K["QuickNote"];
+
+export function useCauNhac() {
+  const api = useApi();
+  return useQuery<K["QuickReminders"], ApiFailure>({
+    queryKey: ["quick-reminders"],
+    queryFn: async () => {
+      const r = await call(api.GET("/quick-reminders"));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    },
+  });
+}
+
+/** Thêm · sửa · ẩn câu nhắc: mỗi hàm một lời gọi rồi đọc lại sổ câu. Người gọi tự chặn bấm lặp. */
+export function useSuaCauNhac() {
+  const api = useApi();
+  const qc = useQueryClient();
+  const docLai = () => qc.invalidateQueries({ queryKey: ["quick-reminders"] });
+  return {
+    them: async (body: string) => { const r = await call(api.POST("/quick-reminders", { body: { body } })); await docLai(); return r; },
+    sua: async (quick_reminder_id: number, body: string) => {
+      const r = await call(api.PUT("/quick-reminders/{quick_reminder_id}", { params: { path: { quick_reminder_id } }, body: { body } }));
+      await docLai(); return r;
+    },
+    an: async (quick_reminder_id: number) => {
+      const r = await call(api.POST("/quick-reminders/{quick_reminder_id}/hiding", { params: { path: { quick_reminder_id } } }));
+      await docLai(); return r;
+    },
+  };
+}
+
+/** Gửi một câu tới mọi người làm (ADR-163 điểm 4). Người gọi giữ dấu để gửi lại đúng lượt khi chưa rõ kết quả;
+ * gửi không đổi sổ câu nên không đọc lại gì. */
+export function useGuiCauNhac() {
+  const api = useApi();
+  return (quick_reminder_id: number, submission_code: string) => call(api.POST("/quick-reminders/{quick_reminder_id}/sendings", {
+    params: { path: { quick_reminder_id } }, body: { submission_code },
+  }));
+}
+
+/** Mọi ghi chú chưa ẩn của ngày bán (khối Ghi nhanh). Khoá bắt đầu bằng "quick-notes" để một lần ghi làm mất hiệu lực cả
+ * bản cuối buổi. */
+export function useGhiNhanh(ngay: string | undefined) {
+  const api = useApi();
+  return useQuery<K["QuickNotes"], ApiFailure>({
+    queryKey: ["quick-notes", ngay], enabled: !!ngay,
+    queryFn: async () => {
+      const r = await call(api.GET("/quick-notes", { params: { query: { sale_date: ngay! } } }));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    },
+  });
+}
+
+/** Ghi chú chưa xong, chưa ẩn của ngày bán — cửa đọc cuối buổi (ADR-164 điểm 5). */
+export function useGhiNhanhCuoiBuoi(ngay: string | undefined) {
+  const api = useApi();
+  return useQuery<K["QuickNotes"], ApiFailure>({
+    queryKey: ["quick-notes", "end-of-day", ngay], enabled: !!ngay,
+    queryFn: async () => {
+      const r = await call(api.GET("/quick-notes/end-of-day", { params: { query: { sale_date: ngay! } } }));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    },
+  });
+}
+
+/** Thêm · đánh dấu xong / bỏ · ẩn ghi chú: mỗi hàm một lời gọi rồi đọc lại mọi khoá "quick-notes". POST thêm không có dấu
+ * gửi lại, nên chưa rõ kết quả thì không tự gửi lại. */
+export function useSuaGhiNhanh() {
+  const api = useApi();
+  const qc = useQueryClient();
+  const docLai = () => qc.invalidateQueries({ queryKey: ["quick-notes"] });
+  return {
+    them: async (body: string) => { const r = await call(api.POST("/quick-notes", { body: { body } })); await docLai(); return r; },
+    danhDau: async (quick_note_id: number, done: boolean) => {
+      const r = await call(api.PUT("/quick-notes/{quick_note_id}/done", { params: { path: { quick_note_id } }, body: { done } }));
+      await docLai(); return r;
+    },
+    an: async (quick_note_id: number) => {
+      const r = await call(api.POST("/quick-notes/{quick_note_id}/hiding", { params: { path: { quick_note_id } } }));
+      await docLai(); return r;
+    },
+  };
+}
+
+export function loiCauNhac(failure: ApiFailure, viec: "gui" | "ghi"): string {
+  if (failure.kind !== "rejected") return viec === "gui"
+    ? "Chưa rõ câu nhắc đã tới mọi người chưa. Bấm Gửi lại để gửi đúng lượt này, không tạo tin trùng."
+    : "Chưa rõ đã lưu chưa. Đã đọc lại danh sách; kiểm tra trước khi lưu lần nữa.";
+  switch (failure.code) {
+    case "invalid_request":
+      if (failure.field === "body") return "Câu nhắc cần có chữ, tối đa 500 ký tự.";
+      return `Chưa đúng hình (ô ${failure.field ?? "không xác định"}).`;
+    case "quick_reminder_not_found": return "Câu nhắc này đã bị ẩn hoặc không còn. Đã đọc lại danh sách.";
+    case "submission_code_conflict": return "Dấu gửi đã dùng cho câu khác. Bấm câu để gửi lần mới.";
+    case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
+    case "owner_only": return "Chỉ chủ quán dùng được nhắc nhanh.";
+    default: return `Chưa làm được (${failure.code}).`;
+  }
+}
+
+export function loiGhiNhanh(failure: ApiFailure): string {
+  if (failure.kind !== "rejected") return "Chưa rõ đã lưu chưa. Đã đọc lại danh sách; kiểm tra trước khi làm lần nữa.";
+  switch (failure.code) {
+    case "invalid_request":
+      if (failure.field === "body") return "Ghi chú cần có chữ, tối đa 500 ký tự.";
+      return `Chưa đúng hình (ô ${failure.field ?? "không xác định"}).`;
+    case "quick_note_not_found": return "Ghi chú này đã bị ẩn hoặc không còn. Đã đọc lại danh sách.";
+    case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
+    case "owner_only": return "Chỉ chủ quán dùng được ghi nhanh.";
+    default: return `Chưa làm được (${failure.code}).`;
   }
 }

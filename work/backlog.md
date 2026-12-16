@@ -114,7 +114,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] QLN-06 **Chưa có nhịp trả của người và sổ tiền công chủ quán điền (sổ ghi, không két)** — L2, Claude ADR + test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-06)
 - [ ] QLN-07 **Chưa có cửa đọc đơn trung bình mỗi nửa giờ cho *Nhịp ngày*** — L2, Claude test trước + ADR, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-07)
 - [ ] QLN-08 **Ghi nhanh chưa có ghi âm** — L2, Claude ADR + test trước, Codex làm, sau QLN-05, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-08)
-- [ ] QLN-13 **Trang chưa có Nhắc nhanh và Ghi nhanh** — L1, Codex làm, Claude duyệt, sau QLN-04 · QLN-05, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-13)
 - [ ] QLN-14 **Trang chưa có Cuối buổi và ô tiền công** — L1, Codex làm, Claude duyệt, sau QLN-06, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-14)
 - [ ] QLN-15 **Trang chưa có Nhịp ngày** — L1, Codex làm, Claude duyệt, sau QLN-07, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-15)
 - [ ] QLN-16 **Trang *Quản lý hôm nay* chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-16)
@@ -131,6 +130,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] QLN-13 **Trang chưa có Nhắc nhanh và Ghi nhanh** — L1, Claude tự làm 2026-12-16 (chủ repo: *"làm tiếp QLN-13"*; Codex hết hạn mức), sau QLN-04 · QLN-05, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-13); **xong 2026-12-16**: khối Nhắc nhanh trong Việc giao, khối Ghi nhanh, Cuối buổi nhắc lại ghi chú chưa xong
 - [x] T-509 **Trang Tổng quan `/chu-quan` đúng bố cục bản thiết kế nhưng chưa đẹp: khối đỏ *N việc cần để ý* chiếm gần hết màn đầu, đỏ phủ nhiều thẻ, số chính không nổi** — L1 (chỉ bản thiết kế tĩnh, không đổi `fe/`), chủ repo yêu cầu 2026-12-16 (*"hãy dùng ui-ux-pro-max-skill để thiết kế lại cho đẹp hơn"*); Claude làm; **xong 2026-12-16**: bản thử 2 [`tong-quan-ui-ux-pro-max-v2.html`](../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v2.html) (plugin `--design-system --density 7 --variance 3`, không lấy màu xanh dương và font của plugin theo lời 1 T-492), số chép từ trang thật, giữ đủ khối và dòng (ADR-152 điểm 7); đo Playwright 390 px sáng/tối và 1440 px: không cuộn ngang, 0 điều khiển dưới 44 px; bảy chỗ đổi ghi cuối bản; **chưa đưa vào `fe/`** — chờ chủ repo duyệt rồi mới mở lane
 - [x] QLN-05 **Chưa có ghi nhanh của chủ quán nhắc lại ở cuối buổi** — L2, Claude tự làm 2026-12-16 (chủ repo giao: thiết kế, test trước, code, gate, commit, nhập `P4A-01`), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-05); **xong 2026-12-16**: bảng `quick_note`, ba cửa `ghinhanh`, cửa đọc cuối buổi, hợp đồng 0.111.0 (ADR-164)
 - [x] QLN-04 **Chưa có sổ câu nhắc nhanh của chủ quán và cửa gửi tới mọi người làm** — L2, Claude tự làm 2026-12-16 (chủ repo: *"bạn tự làm hết"*), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-04)

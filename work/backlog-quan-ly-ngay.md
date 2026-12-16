@@ -295,7 +295,16 @@ qua…*. **Chưa làm:** chụp 390 px sáng/tối (QLN-16).
 **Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** QLN-04, QLN-05, QLN-10.
 **Làm** khối `NhacNhanh` (danh sách, *Sửa danh sách*, bấm gửi) và `GhiNhanh` (chữ; ghi âm chỉ khi QLN-08 xong).
 **Acceptance** test: bấm một câu gửi một lần; ghi chú chưa xong hiện lại ở *Cuối buổi*; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-16 — Claude Code tự làm (chủ repo: *"làm tiếp QLN-13"*; Codex hết hạn mức), nhánh `QLN-13`, worktree
+`../lean_wt/QLN-13`, gốc `P4A-01` ở `2944051`. `nhac-nhanh.tsx` (`NhacNhanh`, cuối khối Việc giao: chip gửi, chế độ *Sửa
+danh sách*), `ghi-nhanh.tsx` (`GhiNhanh`, `GhiNhanhCuoiBuoi`), hook ở `du-lieu-hom-nay.ts`; thêm khối *Ghi nhanh* và *Cuối buổi*
+vào bảng thứ tự theo pha; *Cần làm bây giờ* ở pha Cuối buổi có dòng *N ghi nhanh chưa xong* trỏ `#s-cuoi`. Acceptance → bằng
+chứng (`hom-nay.test.tsx`, khối *QLN-13*): bấm một câu gửi một lần → *bấm một câu gửi một lần: hai lần bấm nhanh chỉ một lời
+gọi có dấu…*; ghi chú chưa xong hiện lại ở *Cuối buổi* → *ghi chú chưa xong hiện lại ở Cuối buổi, ghi chú đã xong thì không…*;
+thêm sáu ca (mất phản hồi giữ dấu cho *Gửi lại*, *Sửa danh sách*, Lưu ghi chú một lời gọi, tick xong ở Cuối buổi, lỗi
+`quick_note_not_found`, pha khác không nhắc). **Khác bản thiết kế, có lý do:** ghi ở dòng §2 `/chu-quan/hom-nay`. **Suy ra
+của phiên:** bấm một câu là gửi ngay, không hỏi lại (theo bản thiết kế); câu nhắc gắn kiểu trời mà QLN-12 để lại chưa làm vì
+lời chưa nói câu nào đi với trời nào. **Chưa làm:** chụp 390 px sáng/tối (QLN-16).
 
 <a id="qln-14"></a>
 ### QLN-14 — Cuối buổi: thứ tự đóng ngày và tiền công
