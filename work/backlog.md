@@ -111,7 +111,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] DKL-07 **`/khach/don` chưa có Thông tin đơn, mục *Đơn đang chờ* và *Đơn trước*** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-07)
 - [ ] DKL-08 **Trạng thái và sáng/tối của `/khach/don` chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-08)
 - [ ] DKL-09 **Trang theo dõi đơn sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-09)
-- [ ] QLN-04 **Chưa có sổ câu nhắc nhanh của chủ quán và cửa gửi tới mọi người làm** — L2, Claude test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-04)
 - [ ] QLN-05 **Chưa có ghi nhanh của chủ quán nhắc lại ở cuối buổi** — L2, Claude test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-05)
 - [ ] QLN-06 **Chưa có nhịp trả của người và sổ tiền công chủ quán điền (sổ ghi, không két)** — L2, Claude ADR + test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-06)
 - [ ] QLN-07 **Chưa có cửa đọc đơn trung bình mỗi nửa giờ cho *Nhịp ngày*** — L2, Claude test trước + ADR, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-07)
@@ -138,6 +137,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] QLN-04 **Chưa có sổ câu nhắc nhanh của chủ quán và cửa gửi tới mọi người làm** — L2, Claude tự làm 2026-12-16 (chủ repo: *"bạn tự làm hết"*), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-04)
 - [x] TQG-05 ***Còn thiếu gì* của Tổng quan chưa gập có nhãn; ô số tối thiểu chưa có câu gợi ý** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-05); **xong 2026-12-16**: *Còn thiếu gì* thành khối gập có đếm *N cần kiểm tra*, mở sẵn khi có cờ; ô *Số người tối thiểu* có câu gợi ý; Claude tự làm (Codex hết hạn mức tới 2027-01-10, chủ repo bảo *"làm tiếp"*)
 - [x] T-505 **Khách chưa bớt được món đã gửi mà quán chưa xác nhận** — L1 (chỉ ghi lại), **không làm**: chủ repo chốt 2026-12-16 *"sau khi khách đã gửi bếp thì không thay đổi"* — khách chỉ đổi số lượng trong giỏ trước khi gửi, đổi sau khi gửi là quán sửa trên POS (`shop-facts.md` §6 điểm 19 giữ nguyên) · [chi tiết](#t-505)
 - [x] T-506 **ADR thời tiết của QLN-03 trùng số ADR-161 với ADR cửa QR của T-498 đã vào `P4A-01`** — L0 (đổi số, không đổi nội dung), chủ repo đồng ý 2026-12-16 *"đổi sang ADR-162 rồi nhập vào P4A-01"*; Claude làm trên nhánh `QLN-12`: mọi `ADR-161` của nhánh (đều là ADR thời tiết, gốc `cb3505b` chưa có số này) đổi thành `ADR-162`

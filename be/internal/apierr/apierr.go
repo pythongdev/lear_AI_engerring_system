@@ -33,6 +33,7 @@ const (
 	CodeArrivalNoticeReplaced          Code = "arrival_notice_replaced"
 	CodeMessageRecipientInvalid        Code = "message_recipient_invalid"
 	CodeStationMessageNotFound         Code = "station_message_not_found"
+	CodeQuickReminderNotFound          Code = "quick_reminder_not_found"
 	CodeGoogleLoginDisabled            Code = "google_login_disabled"
 	CodeGoogleTokenInvalid             Code = "google_token_invalid"
 	CodeIdentifierInvalid              Code = "identifier_invalid"
@@ -210,6 +211,7 @@ var statusOf = map[Code]int{
 	CodeArrivalNoticeReplaced:          409,
 	CodeMessageRecipientInvalid:        422,
 	CodeStationMessageNotFound:         404,
+	CodeQuickReminderNotFound:          404,
 	CodeGoogleLoginDisabled:            503,
 	CodeGoogleTokenInvalid:             401,
 	CodeIdentifierInvalid:              400,
@@ -439,22 +441,26 @@ var constraintCodes = map[string]Code{
 	"arrival_notice_submission_code_key":       CodeSubmissionCodeConflict,
 	"arrival_notice_submission_code_check":     CodeInvalidRequest,
 	// QLN-03 (ADR-162): ghi thêm thời tiết sai hình.
-	"weather_day_note_check":                  CodeInvalidRequest,
-	"arrival_notice_worker_person_fkey":       CodePersonNotFound,
-	"arrival_notice_confirm_live_check":       CodeArrivalNoticeReplaced,
-	"station_message_submission_code_key":     CodeSubmissionCodeConflict,
-	"account_contact_check":                   CodeContactRequired,
-	"account_phone_check":                     CodeIdentifierInvalid,
-	"account_phone_key":                       CodePhoneTaken,
-	"customer_account_contact_check":          CodeContactRequired,
-	"customer_account_phone_check":            CodeIdentifierInvalid,
-	"customer_account_phone_key":              CodePhoneTaken,
-	"customer_account_email_check":            CodeIdentifierInvalid,
-	"customer_account_email_key":              CodeEmailTaken,
-	"customer_account_display_name_check":     CodeInvalidRequest,
-	"customer_account_delivery_name_check":    CodeInvalidRequest,
-	"customer_account_delivery_phone_check":   CodeIdentifierInvalid,
-	"customer_account_delivery_address_check": CodeInvalidRequest,
+	"weather_day_note_check": CodeInvalidRequest,
+	// QLN-04 (ADR-163): câu nhắc nhanh — cửa kiểm chữ và dấu trước khi ghi; dấu trùng là lần gửi lại.
+	"quick_reminder_body_check":                 CodeInvalidRequest,
+	"quick_reminder_send_submission_code_check": CodeInvalidRequest,
+	"quick_reminder_send_submission_code_key":   CodeSubmissionCodeConflict,
+	"arrival_notice_worker_person_fkey":         CodePersonNotFound,
+	"arrival_notice_confirm_live_check":         CodeArrivalNoticeReplaced,
+	"station_message_submission_code_key":       CodeSubmissionCodeConflict,
+	"account_contact_check":                     CodeContactRequired,
+	"account_phone_check":                       CodeIdentifierInvalid,
+	"account_phone_key":                         CodePhoneTaken,
+	"customer_account_contact_check":            CodeContactRequired,
+	"customer_account_phone_check":              CodeIdentifierInvalid,
+	"customer_account_phone_key":                CodePhoneTaken,
+	"customer_account_email_check":              CodeIdentifierInvalid,
+	"customer_account_email_key":                CodeEmailTaken,
+	"customer_account_display_name_check":       CodeInvalidRequest,
+	"customer_account_delivery_name_check":      CodeInvalidRequest,
+	"customer_account_delivery_phone_check":     CodeIdentifierInvalid,
+	"customer_account_delivery_address_check":   CodeInvalidRequest,
 
 	"production_batch_no_discarded_jobs_check":         CodeProductionBatchHasDiscardedJobs,
 	"daily_minimum_banh_positive_check":                CodeInvalidRequest,

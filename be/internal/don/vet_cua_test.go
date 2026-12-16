@@ -35,6 +35,7 @@ import (
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/nguoi"
 	"banhcuon/be/internal/nguyenlieu"
+	"banhcuon/be/internal/nhacnhanh"
 	"banhcuon/be/internal/nhandon"
 	"banhcuon/be/internal/nhanvien"
 	"banhcuon/be/internal/platform/realtime"
@@ -521,6 +522,23 @@ var cacCaVet = []caVet{
 		id := c.id(t, "INSERT INTO shop.arrival_notice(worker_person_id,work_date,arrive_at,submission_code,sent_by_person_id) VALUES ($1,'2190-01-03','2190-01-03 05:30+07',$2,$3) RETURNING id", worker, t.Name(), c.chu)
 		return dichVet{"arrival_notice", id, worker, "confirmed_at", nil, "mốc", func() {
 			status, body := c.goi(t, "POST", fmt.Sprintf("/arrival-notices/%d/confirmation", id), worker, nil)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	// Hai cửa sửa câu nhắc nhanh (QLN-04, ADR-163; TestI018_TapCuaSuaKhopTapCa đòi). Lý do vết là mã cửa, backend đặt.
+	{"nhacnhanh/sua", func(t *testing.T, c canh) dichVet {
+		c.srv = nhacnhanhSrv(t, c)
+		id := c.id(t, "INSERT INTO shop.quick_reminder(body,created_by_person_id) VALUES ('test-cũ',$1) RETURNING id", c.chu)
+		return dichVet{"quick_reminder", id, c.chu, "body", "test-cũ", "test-mới", func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/quick-reminders/%d", id), c.chu, map[string]any{"body": "test-mới"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"nhacnhanh/an", func(t *testing.T, c canh) dichVet {
+		c.srv = nhacnhanhSrv(t, c)
+		id := c.id(t, "INSERT INTO shop.quick_reminder(body,created_by_person_id) VALUES ('test-cũ',$1) RETURNING id", c.chu)
+		return dichVet{"quick_reminder", id, c.chu, "hidden_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/quick-reminders/%d/hiding", id), c.chu, nil)
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
@@ -1215,6 +1233,17 @@ func nhanvienSrv(t *testing.T, c canh) *httptest.Server {
 	r := gin.New()
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
 	nhanvien.Routes(r, nhanvien.NewService(c.pool))
+	srv := httptest.NewServer(r)
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// nhacnhanhSrv dựng router riêng cho miền nhacnhanh (QLN-04), cùng cách tingiodenSrv.
+func nhacnhanhSrv(t *testing.T, c canh) *httptest.Server {
+	t.Helper()
+	r := gin.New()
+	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+	nhacnhanh.Routes(r, nhacnhanh.NewService(c.pool))
 	srv := httptest.NewServer(r)
 	t.Cleanup(srv.Close)
 	return srv

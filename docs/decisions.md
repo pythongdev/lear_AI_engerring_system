@@ -10059,3 +10059,37 @@ là `boolean`; văn bản người đọc là `text COLLATE "vi-x-icu"` (`QD-60`
 - *Nhận mọi ngày từ hôm nay.* Phiếu chỉ cần *ngày mai*; mở rộng khi có lời.
 
 **Applies to:** `QLN-03` · `QLN-12` · `master_plan/shop-facts.md` §8.12 lượt ba · `QC-04` · `QD-60`.
+
+## ADR-163 — Câu nhắc nhanh là một sổ của chủ quán; gửi một câu thêm một dòng lượt gửi và mỗi người làm một tin hộp tin qua `hoptin/ghi`
+
+**Status:** **Đã chốt** 2026-12-16 (Claude Code viết ở `QLN-04`, mức **L2**; chủ repo giao *"bạn tự làm hết"*). Lời quán:
+`master_plan/shop-facts.md` §8.12 điểm 4 (a) — danh sách câu nhắc **do chủ quán soạn**, máy không sinh câu — và lượt bốn điểm 5
+— một câu gửi tới **mọi tài khoản người làm đang hoạt động, kể cả người hôm nay nghỉ**. Mọi cơ chế dưới đây là thiết kế của phiên.
+
+**Context:** khối *Nhắc nhanh* của bản thiết kế `quan-ly-ngay-ui-ux-pro-max.html` cho chủ quán bấm một câu soạn sẵn để gửi tới
+mọi người. Hộp tin đã có (ADR-137): `station_message` chỉ thêm, `hoptin/ghi` là chủ duy nhất của INSERT, chạy trong giao dịch
+của cửa gọi; `submission_code` duy nhất trên toàn bảng. Chưa có chỗ cất câu nhắc.
+
+**Decision:**
+1. **Bảng `quick_reminder`**: một dòng mỗi câu — chữ (`QD-60`, 1–500 ký tự có chữ, bằng giới hạn thân tin để câu nào cũng gửi
+   được), người và lúc tạo, cặp ẩn `hidden_at` · `hidden_by_person_id` theo khuôn `assigned_task`. Sửa chữ và ẩn là `UPDATE` có
+   vết (`record_revision_capture`, lý do là mã cửa); không xoá (QD-50). Thứ tự là thứ tự tạo (`id`).
+2. **Bảng `quick_reminder_send`**: một dòng mỗi lần bấm gửi — câu, dấu `submission_code` (duy nhất), người gửi, lúc gửi. Bảng
+   này giữ phép *gửi lại không tạo thêm*: dấu trùng là lần gửi lại.
+3. **Cửa** (cả năm lớp `chu_quan`): `GET /quick-reminders` đọc câu chưa ẩn; `POST /quick-reminders` thêm (`nhacnhanh/them`);
+   `PUT /quick-reminders/{id}` sửa chữ (`nhacnhanh/sua`); `POST /quick-reminders/{id}/hiding` ẩn (`nhacnhanh/an`);
+   `POST /quick-reminders/{id}/sendings` gửi (`nhacnhanh/gui`). Câu đã ẩn hay không có trả `quick_reminder_not_found` (404)
+   ở sửa, ẩn và gửi.
+4. **Gửi**: xét hình → quyền → dấu → luật → ghi. Dấu đã có: cùng câu trả **200** lượt gửi cũ và các tin của nó, khác câu trả
+   `submission_code_conflict`. Dấu mới: thêm một dòng `quick_reminder_send`, rồi với mỗi người có tài khoản `hoat_dong` mà
+   `person.is_owner` là false (không lọc theo chấm công hay báo nghỉ) gọi `hoptin.Ghi` với `work_code = 'khac'`, thân là chữ câu
+   lúc gửi, dấu tin `<dấu>:<person_id>`. Trả **201**. Tranh chấp khoá duy nhất của dấu chạy lại cả giao dịch, tối đa bốn lần.
+
+**Rejected alternatives:**
+- *Thêm cột `quick_reminder_id` vào `station_message`.* Đổi bảng tin dùng chung chỉ để một nguồn biết mình; I-038 giữ bảng tin
+  không trỏ tới bảng nghiệp vụ khác.
+- *Không bảng lượt gửi, nhận lần gửi lại bằng tiền tố dấu tin.* So *cùng câu* phải suy từ thân tin, mà chữ câu sửa được.
+- *Một tin về quầy (người nhận rỗng).* Lời là *mọi người làm*, không phải quầy; người nghỉ hôm nay vẫn nhận.
+- *Gửi cả chủ quán khác.* Người mang cờ chủ quán là người gửi, không phải người làm; ràng buộc tin cũng cấm gửi cho chính mình.
+
+**Applies to:** `QLN-04` · `QLN-13` · `master_plan/shop-facts.md` §8.12 · ADR-137 · `I-038` · `QD-50` · `QD-60`.
