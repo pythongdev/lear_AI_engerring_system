@@ -76,10 +76,10 @@ export function cauDeXuat(d: DeXuat, data: TongKet): string {
 export function KhoiDeXuatKy({ data }: { data: TongKet }) {
   return <KhoiKy id="ky-de-xuat" ten="Đề xuất cải thiện" canChuY={data.proposals.length > 0}>
     <p className="text-sm font-medium">Gợi ý, chủ quán quyết.</p>
-    {data.proposals.length === 0 ? <p>Không có đề xuất nào trong kỳ này.</p> : <ul className="space-y-2">
-      {data.proposals.map((d) => <li key={d.rule_code}>
-        <span className="text-muted-foreground">{d.rule_code}</span> {cauDeXuat(d, data)}{" "}
-        <a href={canCu(d.rule_code).href} className="underline">{canCu(d.rule_code).ten}</a>
+    {data.proposals.length === 0 ? <p className="text-sm">Không có đề xuất nào trong kỳ này.</p> : <ul className="divide-y text-sm">
+      {data.proposals.map((d) => <li key={d.rule_code} className="py-2 leading-6">
+        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold">{d.rule_code}</code> {cauDeXuat(d, data)}{" "}
+        <a href={canCu(d.rule_code).href} className="inline-flex min-h-11 items-center underline">{canCu(d.rule_code).ten}</a>
       </li>)}
     </ul>}
   </KhoiKy>;

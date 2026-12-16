@@ -177,16 +177,32 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
     }) }));
     const nguoi = within(screen.getByRole("region", { name: "Người làm trong kỳ" }));
     expect(nguoi.getByText("2 người · 5 ngày công")).toBeTruthy();
-    expect(nguoi.getAllByRole("rowheader").map((c) => c.textContent)).toEqual(["Người B", "Người A"]);
+    expect(within(nguoi.getByRole("list", { name: "Người làm" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "Người B2 côngĐơn ở quầy 1 · Lần giao 0 · Lần huỷ 0 · Lần hoàn 0",
+      "Người A3 côngĐơn ở quầy 8 · Lần giao 2 · Lần huỷ 1 · Lần hoàn 1",
+    ]);
     const hieuQua = within(screen.getByRole("region", { name: "Hiệu quả công việc" }));
-    expect(hieuQua.getByText("Doanh thu / ngày công: Chưa tính được")).toBeTruthy();
-    expect(hieuQua.getByText("Đơn / người: Chưa tính được")).toBeTruthy();
-    expect(hieuQua.getByText("Cách tính đề xuất, chờ chủ quán chốt.")).toBeTruthy();
+    // TQG-09: hai dòng nhãn · số bên phải; bỏ câu *chờ chủ quán chốt* (công thức đã chốt ở ADR-149, cách đọc 4).
+    expect(hieuQua.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Doanh thu / ngày côngChưa tính được", "Đơn / ngườiChưa tính được"]);
+    expect(hieuQua.queryByText(/chờ chủ quán chốt/)).toBeNull();
     cleanup();
 
     bay(tongKet({ current: so({ revenue_per_work_day_vnd: 246800, orders_per_person: "2.5" }) }));
-    expect(screen.getByText("Doanh thu / ngày công: 246.800 đ")).toBeTruthy();
-    expect(screen.getByText("Đơn / người: 2,5")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Hiệu quả công việc" })).getAllByRole("listitem").map((li) => li.textContent))
+      .toEqual(["Doanh thu / ngày công246.800 đ", "Đơn / người2,5"]);
+  });
+
+  it("TQG-09: R4 · R5 trỏ tới thì Người làm mở sẵn và chứa bảng từng ngày; không R4 · R5 thì đóng; đầu khối đếm người", () => {
+    const ngay = [{ sale_date: "2024-02-05", minimum_workers: 3, declared_workers: 2 }];
+    bay(tongKet({ staffing_days: ngay, proposals: [{ rule_code: "R4", params: { group_codes: [], supply_item_ids: [], dates: ["2024-02-05"] } }] }));
+    const khoi = screen.getByRole("region", { name: "Người làm trong kỳ" });
+    expect(khoi.id).toBe("ky-nguoi-lam");
+    expect((khoi.querySelector("details") as HTMLDetailsElement).open).toBe(true);
+    expect(within(khoi).getByRole("table", { name: "Số người từng ngày" })).toBeTruthy();
+    expect(within(khoi.querySelector("summary") as HTMLElement).getByText(/\d+ người/)).toBeTruthy();
+    cleanup();
+    bay(tongKet({ staffing_days: ngay }));
+    expect((screen.getByRole("region", { name: "Người làm trong kỳ" }).querySelector("details") as HTMLDetailsElement).open).toBe(false);
   });
 
   it("sáu khối có id cố định cho liên kết đề xuất", () => {

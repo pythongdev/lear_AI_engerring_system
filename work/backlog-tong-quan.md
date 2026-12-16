@@ -240,6 +240,15 @@ ngày* (TQ-14) giữ trong khối, dưới danh sách. `HieuQuaCongViec`: hai d�
 **Acceptance** test TQ-10 · TQ-12 · TQ-14 xanh; ca mới: link *Xem số căn cứ* của R4 · R5 mở khối Người làm và tới bảng từng
 ngày.
 **Nhận việc**
+2026-12-16: Claude tự thi công (Codex hết hạn mức tới 2027-01-10, chủ repo *"bạn hãy làm tiếp"*), worktree `../lean_wt/TQG-09`
+nhánh `codex/TQG-09`, chưa có người duyệt độc lập. `KhoiNguoiLamKy` dùng `KhoiGap` (xuất từ `khoi-nguyen-lieu-ky.tsx`), bảng sáu
+cột theo người thành danh sách tên · *N công* + chữ phụ bốn lần đếm; **không có vai** vì hợp đồng `SummaryStaff` không trả (lời
+4). Bảng *Số người từng ngày* giữ dạng bảng (test TQ-14 đọc hàng/ô) nhưng bỏ `min-w-[28rem]`, cho chữ ô xuống dòng, link ngày
+44 px — ảnh đầu tiên lộ cột *Đề xuất* bị cắt và link 17 px, test không bắt. `HieuQuaCongViec` hai dòng nhãn · số phải, bỏ câu
+*Cách tính đề xuất, chờ chủ quán chốt.* (cách đọc 4). Đề xuất: mã trong ô `code` nhỏ, link 44 px; giữ tên link riêng từng luật
+thay chữ chung *Xem số căn cứ* của entry — dải *Cần chú ý* dùng chung `canCu`. Test: ca TQ-10 người làm/hiệu quả đổi từ hàng bảng
+và câu *nhãn: số* sang dòng danh sách; thêm ca TQG-09 (R4 mở khối, có bảng; không R4 · R5 thì đóng). Ảnh 390 px sáng/tối, kỳ ngày
+và tháng: `scrollWidth` 390, không phần tử nào vượt 390 px, link thấp nhất 44 px.
 
 <a id="tqg-10"></a>
 ### TQG-10 — Nghiệm thu trang Tổng quan so với bản thiết kế

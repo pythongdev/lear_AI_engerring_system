@@ -39,7 +39,7 @@ function uocTinh(thu: Thu): string {
 }
 
 // TQG-08: khối gập cùng kiểu Lúc này (bản thiết kế `details.list`); id giữ làm neo của đề xuất R3 và dải Cần chú ý.
-function KhoiGap({ id, ten, nhanPhai, moSan = false, canChuY = false, children }: {
+export function KhoiGap({ id, ten, nhanPhai, moSan = false, canChuY = false, children }: {
   id: string; ten: string; nhanPhai: ReactNode; moSan?: boolean; canChuY?: boolean; children: ReactNode;
 }) {
   const idTen = useId();
