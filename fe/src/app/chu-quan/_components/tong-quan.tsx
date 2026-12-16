@@ -1,11 +1,12 @@
 "use client";
-// Trang Tổng quan của chủ quán (P4A-02, shop-facts §8.6). Mọi số là số backend trả — frontend chỉ định dạng, không
-// cộng trừ (ADR-086); tiền tạm tính không bao giờ bày như doanh thu đã đối soát; mục unavailable nói đúng lý do.
+// Trang Tổng quan của chủ quán (P4A-02, shop-facts §8.6). Số nghiệp vụ do backend trả — frontend không tự tính tiền
+// (ADR-086); quantity phần chỉ cộng để đếm hiển thị theo TQG-04; tiền tạm tính không bao giờ bày như doanh thu đã đối soát.
+// Mục unavailable nói đúng lý do.
 // T-408 (chủ repo 2026-12-07): vùng Cần chú ý đầu trang; khối có cờ backend được nhấn bằng token destructive kèm nhãn chữ.
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, useId, useRef, useState, type ReactNode } from "react";
-import { RefreshCw } from "lucide-react";
+import { Check, ChevronDown, Clock, RefreshCw, Truck } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -64,20 +65,91 @@ function ChuaCo({ muc }: { muc: components["schemas"]["OverviewUnavailable"] }) 
   return <p className="font-medium text-destructive">{lyDoChuaCo[muc.reason]}</p>;
 }
 
-function CacPhan({ data }: { data: components["schemas"]["OverviewPortions"] }) {
-  return <>
-    <p className="text-sm text-muted-foreground">Mốc nguồn: {dinhDangGio(data.read_at)}</p>
-    <div className="grid gap-4 sm:grid-cols-2">
-      {([ ["in_store", "Tại quán"], ["online", "Giao hàng online"] ] as const).map(([nhom, ten]) => (
-        <div role="group" aria-label={ten} key={nhom}>
-          <h3 className="mb-1 text-sm font-medium">{ten}</h3>
-          <ul className="space-y-1 text-sm">{data.rows.filter((row) => row.group === nhom).map((row, index) => (
-            <li key={index} className={row.quantity > 0 ? "" : "text-muted-foreground"}>{row.component_name} × {row.quantity}</li>
-          ))}</ul>
-        </div>
-      ))}
-    </div>
-  </>;
+type Phan = components["schemas"]["OverviewPortion"];
+type NguonPhan = components["schemas"]["OverviewPortions"];
+type BieuTuongPhan = typeof Check;
+
+function tongPhan(rows: Phan[]) {
+  return rows.reduce((tong, row) => tong + row.quantity, 0);
+}
+
+function DanhSachPhan({ ten, rows }: { ten: string; rows: Phan[] }) {
+  return <ul aria-label={ten} className="divide-y border-t">
+    {rows.map((row, index) => <li key={index} className={`flex min-h-12 items-center px-4 py-3 text-sm ${row.quantity > 0 ? "" : "text-muted-foreground"}`}>
+      {row.component_name} × {row.quantity}
+    </li>)}
+  </ul>;
+}
+
+function DanhSachPhanTaiQuan({
+  ten, data, icon: BieuTuong, moSan = false, id, canChuY = false, nhom, cauTrong,
+}: {
+  ten: string;
+  data: NguonPhan;
+  icon: BieuTuongPhan;
+  moSan?: boolean;
+  id?: string;
+  canChuY?: boolean;
+  nhom: "in_store";
+  cauTrong: string;
+}) {
+  const idTen = useId();
+  const rows = data.rows.filter((row) => row.group === nhom);
+  const soMon = tongPhan(rows);
+  const trong = rows.length === 0 || soMon === 0;
+  return <section id={id} aria-labelledby={idTen} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
+    <details open={moSan} className={`group min-w-0 overflow-hidden rounded-md border bg-card ${theSatMep} ${canChuY ? "ring-1 ring-destructive/40" : ""}`}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
+        <BieuTuong aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+        <span id={idTen} className="font-medium">{ten}</span>
+        {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
+        <span className="ml-auto whitespace-nowrap text-sm tabular-nums text-muted-foreground">{trong ? "trống" : `${soMon} món`}</span>
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
+      <div>
+        <p className="px-4 py-2 text-xs text-muted-foreground">Mốc nguồn: {dinhDangGio(data.read_at)}</p>
+        {trong && <p className="px-4 py-3 text-sm text-muted-foreground">{cauTrong}</p>}
+        {rows.length > 0 && <DanhSachPhan ten={ten} rows={rows} />}
+      </div>
+    </details>
+  </section>;
+}
+
+function NhomPhanOnline({ ten, data }: { ten: string; data: NguonPhan }) {
+  const rows = data.rows.filter((row) => row.group === "online");
+  return <div role="group" aria-label={ten}>
+    <h3 className="px-4 pt-3 text-sm font-medium">{ten}</h3>
+    <p className="px-4 py-2 text-xs text-muted-foreground">Mốc nguồn: {dinhDangGio(data.read_at)}</p>
+    <DanhSachPhan ten={ten} rows={rows} />
+  </div>;
+}
+
+function DanhSachGiaoHang({
+  daRa, conThieu, moSan, id, canChuY,
+}: { daRa: NguonPhan; conThieu: NguonPhan; moSan: boolean; id?: string; canChuY: boolean }) {
+  const idTen = useId();
+  const rowsDaRa = daRa.rows.filter((row) => row.group === "online");
+  const rowsConThieu = conThieu.rows.filter((row) => row.group === "online");
+  const soMon = tongPhan([...rowsDaRa, ...rowsConThieu]);
+  const trong = rowsDaRa.length + rowsConThieu.length === 0 || soMon === 0;
+  return <section id={id} aria-labelledby={idTen} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
+    <details open={moSan} className={`group min-w-0 overflow-hidden rounded-md border bg-card ${theSatMep} ${canChuY ? "ring-1 ring-destructive/40" : ""}`}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
+        <Truck aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+        <span id={idTen} className="font-medium">Giao hàng trực tuyến</span>
+        {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
+        <span className="ml-auto whitespace-nowrap text-sm tabular-nums text-muted-foreground">{trong ? "trống" : `${soMon} món`}</span>
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="border-t">
+        {trong && <p className="px-4 py-3 text-sm text-muted-foreground">Chưa có món nào giao hàng trực tuyến.</p>}
+        {rowsDaRa.length + rowsConThieu.length > 0 && <>
+          <NhomPhanOnline ten="Đã ra" data={daRa} />
+          <NhomPhanOnline ten="Còn thiếu" data={conThieu} />
+        </>}
+      </div>
+    </details>
+  </section>;
 }
 
 export function TrangTongQuan() {
@@ -134,6 +206,9 @@ function LucNay() {
   const conLai = data?.shortages.supplies.items.filter((thu) => !thu.check_reminder) ?? [];
   const conThieuGi = !!data && (kiemTra.length > 0 || data.shortages.menu_items.items.length > 0
     || thieuNguoi?.status === "unavailable" || (thieuNguoi?.status === "available" && thieuNguoi.short));
+  const thieuTaiQuan = data?.missing_portions.rows.some((row) => row.group === "in_store" && row.quantity > 0) ?? false;
+  const thieuOnline = data?.missing_portions.rows.some((row) => row.group === "online" && row.quantity > 0) ?? false;
+  const neoTaiQuan = thieuTaiQuan || !thieuOnline;
   return <section aria-labelledby={id} className="space-y-4">
     <div className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 ${leChu}`}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -179,11 +254,14 @@ function LucNay() {
             : <ChuaCo muc={data.workers_present} />}
         </TheSo>
       </div>
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-        <Muc ten="Đã ra"><CacPhan data={data.served_portions} /></Muc>
-        <Muc ten="Còn thiếu" id={khoiLucNay.conThieu} canChuY={data.missing_portions.rows.some((row) => row.quantity > 0)}>
-          <CacPhan data={data.missing_portions} />
-        </Muc>
+      <div className="grid gap-3 sm:gap-4">
+        <DanhSachPhanTaiQuan ten="Đã ra · tại quán" data={data.served_portions} icon={Check} moSan nhom="in_store"
+          cauTrong="Chưa có món nào đã ra tại quán." />
+        <DanhSachPhanTaiQuan ten="Còn thiếu · tại quán" data={data.missing_portions} icon={Clock} moSan={thieuTaiQuan} nhom="in_store"
+          id={neoTaiQuan ? khoiLucNay.conThieu : undefined} canChuY={thieuTaiQuan}
+          cauTrong="Chưa có món nào còn thiếu tại quán." />
+        <DanhSachGiaoHang daRa={data.served_portions} conThieu={data.missing_portions} moSan={thieuOnline}
+          id={!neoTaiQuan ? khoiLucNay.conThieu : undefined} canChuY={thieuOnline} />
       </div>
       <Muc ten="Còn thiếu gì" id={khoiLucNay.conThieuGi} canChuY={conThieuGi}>
         <div className="grid gap-6 md:grid-cols-3">

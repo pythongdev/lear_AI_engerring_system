@@ -142,6 +142,15 @@ trực tuyến* — mỗi cái có biểu tượng, số món ở phải tiêu �
 *{tên} × {số}*; nhóm trống ghi *trống* và câu *Chưa có …*. Không *Bàn N*, không *chờ > 10 phút* (lời 4).
 **Acceptance** ca mới: ba khối gập/mở bằng bàn phím, đếm đúng; test cũ của phần đã ra / còn thiếu xanh.
 **Nhận việc**
+2026-12-16: thực hiện Codex (`codex exec -m gpt-6-luna`), worktree `../lean_wt/TQG-04` nhánh `codex/TQG-04`; duyệt Claude.
+`CacPhan` thay bằng `DanhSachPhanTaiQuan` ×2 và `DanhSachGiaoHang` (hai nhóm *Đã ra* · *Còn thiếu* online) trong
+`tong-quan.tsx`; đếm `{N} món` cộng `quantity` (đếm hiển thị), tổng 0 ghi *trống* kèm câu rỗng; khối có phần còn thiếu mở sẵn
+và mang *Cần chú ý*; neo `ln-con-thieu` ở khối tại quán, chỉ sang khối giao hàng khi chỉ online còn thiếu. Vòng 1 Codex dừng vì
+phiếu bảo dùng `@testing-library/user-event` mà repo không có (lỗi phiếu, không thêm dependency); vòng 2 đổi sang
+`fireEvent.click`, bỏ câu kiểm phím Enter (jsdom không giả lập, `<details>` gốc có sẵn) — Codex hết hạn mức (tới 2027-01-10)
+ngay sau khi sửa xong, chưa kịp báo cáo; Claude chạy kiểm. Claude sửa thêm: khối không dòng nào thì không vẽ danh sách rỗng
+(dòng `× 0` vẫn hiện chữ phụ như cũ), ba khối gắn `theSatMep` cho sát mép ở 390 px như các thẻ khác. Ảnh 390 px sáng/tối:
+summary cao 44 px, `scrollWidth` 390; dữ liệu dev hôm nay cả ba khối *trống*, nên đếm và neo chỉ có bằng chứng từ test.
 
 <a id="tqg-05"></a>
 ### TQG-05 — *Còn thiếu gì* gập có nhãn; ô số tối thiểu có câu gợi ý
