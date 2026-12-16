@@ -131,6 +131,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-511 **Bản thiết kế Yêu thích kiểu tranh vẽ tay (ui-ux-pro-max) để chủ repo xem trước khi sửa `/khach/yeu-thich`** — L1 (HTML tĩnh, không đổi `fe/`), chủ repo yêu cầu 2026-12-16 (*"tự thiết kế trước"*); Claude làm · [chi tiết](#t-511); **xong 2026-12-16**: `docs/product/4-fe/thiet_ke/styke/yeu-thich-tranh-ve-ui-ux-pro-max.html`, chụp 390 px sáng/tối ba dạng xem và hai trạng thái — không cuộn ngang, không điều khiển dưới 44 px; chờ chủ repo duyệt rồi mới sửa `fe/`
 - [x] T-510 **Trang Tổng quan `/chu-quan` chưa theo bản thử 2 đã duyệt (`tong-quan-ui-ux-pro-max-v2.html`): dải việc nền đỏ, thẻ số nhỏ, ba danh sách rời, kỳ một cột** — L1 (FE chỉ bày, không đổi hợp đồng, không bớt khối hay dòng — ADR-152 điểm 7), chủ repo duyệt T-509 và yêu cầu 2026-12-16 (*"update code để /chu-quan thành tong-quan-ui-ux-pro-max-v2.html"*); Claude làm. Acceptance: bảy chỗ đổi cuối bản thử 2 — (1) dải *N việc cần để ý* nền thẻ trung tính + vạch đỏ mép trái, mỗi việc một hàng ≥ 44 px có chấm và mũi tên, chi tiết sau dấu *:* xuống dòng phụ, hai cột *Lúc này* · *Kỳ* từ 1024 px, tên truy cập của link giữ nguyên câu; (2) số chính thẻ số cỡ 30 px, thẻ khách đang phục vụ nền `--brand-soft`, thẻ cần chú ý giữ nền thẻ; (3) *Đã ra · Còn thiếu · Giao hàng* chung một thẻ ngăn bằng đường kẻ; (4) form tối thiểu hai ô cạnh nhau, nút không kéo hết bề rộng từ 640 px; (5) bộ chọn kỳ cùng hàng tiêu đề từ 640 px, ngày chưa đối soát thành lưới ô ≥ 44 px, món bán chạy có cột hạng và số bên phải; (6) từ 1024 px kỳ chia hai cột (doanh thu · người làm | cần mua · nguyên liệu · hiệu quả · đề xuất); (7) đề xuất khung trung tính, link *Xem …* màu `--brand` một dòng 44 px; test Tổng quan xanh, 390 px không cuộn ngang; **xong 2026-12-16**: đủ bảy chỗ đổi, thêm ca test tách dòng chính/phụ của dải việc, sửa bốn ca test cũ theo cách bày mới (tên truy cập link, `bg-brand-soft`, cỡ số tiền, cột hạng); đo Playwright trên dữ liệu dev 390 px sáng/tối và 1440 px: không cuộn ngang, 0 điều khiển dưới 44 px; dòng §2 `/chu-quan` của `01-khung-fe.md` ghi cách bày; Claude tự làm
 - [x] T-509 **Trang Tổng quan `/chu-quan` đúng bố cục bản thiết kế nhưng chưa đẹp: khối đỏ *N việc cần để ý* chiếm gần hết màn đầu, đỏ phủ nhiều thẻ, số chính không nổi** — L1 (chỉ bản thiết kế tĩnh, không đổi `fe/`), chủ repo yêu cầu 2026-12-16 (*"hãy dùng ui-ux-pro-max-skill để thiết kế lại cho đẹp hơn"*); Claude làm; **xong 2026-12-16**: bản thử 2 [`tong-quan-ui-ux-pro-max-v2.html`](../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v2.html) (plugin `--design-system --density 7 --variance 3`, không lấy màu xanh dương và font của plugin theo lời 1 T-492), số chép từ trang thật, giữ đủ khối và dòng (ADR-152 điểm 7); đo Playwright 390 px sáng/tối và 1440 px: không cuộn ngang, 0 điều khiển dưới 44 px; bảy chỗ đổi ghi cuối bản; **chưa đưa vào `fe/`** — chờ chủ repo duyệt rồi mới mở lane
 - [x] QLN-05 **Chưa có ghi nhanh của chủ quán nhắc lại ở cuối buổi** — L2, Claude tự làm 2026-12-16 (chủ repo giao: thiết kế, test trước, code, gate, commit, nhập `P4A-01`), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-05); **xong 2026-12-16**: bảng `quick_note`, ba cửa `ghinhanh`, cửa đọc cuối buổi, hợp đồng 0.111.0 (ADR-164)
@@ -888,6 +889,22 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-511"></a>
+### T-511 — Bản thiết kế Yêu thích kiểu tranh vẽ tay
+
+Chủ repo 2026-12-16 muốn sửa `/khach/yeu-thich` giống `docs/product/4-fe/thiet_ke/styke/yeu-thich-tranh-ve-ui-ux-pro-max.html`,
+nhưng file chưa có ở đâu; chủ repo chọn *"tự thiết kế trước"*. Claude dựng bản HTML tĩnh theo kiểu *Sketch Hand-Drawn* của
+ui-ux-pro-max (nền giấy, góc méo, bóng lệch đặc, thẻ nghiêng nhẹ, băng dính, nét vẽ), màu ánh xạ token ADR-152. Chữ và khối
+lấy từ trang thật (`fe/src/components/khach/yeu-thich.tsx`), số minh hoạ. Sửa `fe/` là task sau, khi chủ repo duyệt bản này.
+
+Acceptance viết trước khi làm:
+- A1 — File mở được bằng trình duyệt, khung 390 px, có nút Tối, Tên khối và trạng thái *Có dữ liệu · Chưa lưu món nào · Chưa đăng nhập*.
+- A2 — Đủ các khối của trang thật: lời chào, *Tạo món yêu thích*, *Bộ món của bạn*, danh sách món có nút dạng Thẻ · Danh sách · Gọn,
+  *Thêm tất cả vào giỏ*, *Lưu thành bộ*, thanh tab khách; không đĩa, không đũa (T-508).
+- A3 — Màu ghi bằng biến của bản thiết kế ánh xạ token ADR-152; chỗ cần token hay font mới ghi rõ ở banner đầu file.
+- A4 — Chụp 390 px sáng/tối: không cuộn ngang, điều khiển ≥ 44 px; `./scripts/gate.sh` xanh.
+
 
 <a id="t-508"></a>
 ### T-508 — Màn dựng bộ món yêu thích bỏ đĩa sứ và đũa gắp

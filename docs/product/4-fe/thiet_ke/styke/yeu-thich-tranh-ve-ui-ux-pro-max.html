@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yêu thích · tranh vẽ tay · ui-ux-pro-max · điện thoại</title>
+<!--
+  BẢN ĐỀ XUẤT (T-511, Claude, 2026-12-16) — không phải hợp đồng. Route, component thật: docs/product/4-fe/01-khung-fe.md.
+  Kiểu: "Sketch Hand-Drawn" của ui-ux-pro-max — nền giấy, góc bo méo khác nhau mỗi góc, viền mực 2px, bóng lệch đặc
+  (không mờ), thẻ nghiêng ±1°, băng dính, nét vẽ nguệch ngoạc. Chữ và khối lấy từ fe/src/components/khach/yeu-thich.tsx;
+  số tiền, tên bộ là số minh hoạ. Không có đĩa, không có đũa (T-508).
+  Màu: mọi biến ở :root dưới đây ánh xạ một token ADR-152 (ghi ở cuối dòng). CHƯA CÓ TOKEN, cần chủ repo duyệt nếu làm thật:
+    --giay (nền giấy ấm, sáng #FBF7EF / tối #1C1A17) và font chữ viết tay "Patrick Hand" cho tiêu đề (có dấu tiếng Việt,
+    tải từ Google Fonts; thiếu mạng thì rơi về font hệ thống). Thân chữ giữ font hệ thống của quán.
+  Chuyển động: nghiêng và nhấn lệch bóng tắt khi prefers-reduced-motion.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{
+  --giay:#FBF7EF;                 /* CHƯA CÓ TOKEN — nền giấy */
+  --card:#FFFFFF;                 /* --card */
+  --muc:oklch(0.145 0 0);         /* --foreground: mực viền, chữ, bóng lệch */
+  --muted-fg:oklch(0.45 0 0);     /* --muted-foreground (đậm hơn một nấc cho nền giấy, cần đo lại 4.5:1) */
+  --brand:#C2410C;                /* --brand */
+  --brand-fg:oklch(0.985 0 0);    /* --brand-foreground */
+  --postit:#FDECDC;               /* --brand-soft */
+  --postit-fg:#9A3412;            /* --brand-soft-foreground */
+  --tim:oklch(0.577 0.245 27.325);/* --destructive: tim đã thả */
+  --bang:color-mix(in oklab,var(--brand) 22%,transparent); /* băng dính: suy từ --brand */
+  --tay:"Patrick Hand",ui-sans-serif,system-ui,sans-serif;
+  --than:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --meo1:16px 24px 18px 12px / 12px 18px 24px 16px;
+  --meo2:22px 12px 20px 16px / 16px 22px 12px 20px;
+  --meo3:255px 18px 225px 18px / 18px 225px 18px 255px;
+}
+.dark{
+  --giay:#1C1A17;                 /* CHƯA CÓ TOKEN */
+  --card:oklch(0.205 0 0);
+  --muc:oklch(0.92 0 0);
+  --muted-fg:oklch(0.74 0 0);
+  --brand:#FF7A1A; --brand-fg:oklch(0.205 0 0);
+  --postit:#3A2A18; --postit-fg:#FF7A1A;
+  --tim:oklch(0.704 0.191 22.216);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--than);background:#d9d4cc;color:var(--muc);min-height:100vh}
+.dark body,body.dark{background:#0d0c0b}
+button,a{font:inherit;color:inherit}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* thanh công cụ bản thiết kế — không thuộc trang */
+.design-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 12px;background:#222;color:#eee;font:13px/1.4 system-ui}
+.design-bar select{font:inherit}
+.cn{display:none;font:11px/1.3 ui-monospace,monospace;color:#6d28d9;background:#ede9fe;padding:1px 6px;border-radius:4px;width:max-content;margin:0 0 4px}
+.names .cn{display:block}
+
+.phone{width:390px;max-width:100%;margin:16px auto;min-height:844px;background:var(--giay);color:var(--muc);position:relative;
+  background-image:radial-gradient(color-mix(in oklab,var(--muc) 7%,transparent) 1px,transparent 1px);background-size:18px 18px;
+  padding-bottom:96px;overflow:hidden}
+.appbar{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 4px}
+h1,h2,h3,.tay{font-family:var(--tay);font-weight:400;letter-spacing:.2px}
+h1{font-size:34px;margin:0;line-height:1.1}
+h1 .gach{display:block;width:120px;height:10px;color:var(--brand)}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--muc);border-radius:var(--meo1);background:var(--card);cursor:pointer}
+
+/* nút: viền mực, bóng lệch đặc; nhấn thì trượt đè lên bóng */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:2px solid var(--muc);
+  border-radius:var(--meo2);background:var(--card);box-shadow:3px 3px 0 var(--muc);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--muc)}
+.btn.chinh{background:var(--brand);color:var(--brand-fg)}
+.btn.full{width:100%}
+.btn:focus-visible,.icon-btn:focus-visible,.seg button:focus-visible,.tim:focus-visible{outline:3px dashed var(--brand);outline-offset:3px}
+
+section{padding:0 16px;margin-top:22px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.sec-head h2{font-size:26px;margin:0;line-height:1.1}
+.sec-head small{color:var(--muted-fg);font-size:14px}
+.muted{color:var(--muted-fg)}
+
+/* LoiChao: tờ giấy nhớ dán băng dính */
+.loi-chao{position:relative;background:var(--postit);color:var(--muc);border:2px solid var(--muc);border-radius:var(--meo3);padding:22px 18px 18px;
+  box-shadow:4px 4px 0 var(--muc);transform:rotate(-1deg)}
+.loi-chao .eyebrow{font-size:12px;letter-spacing:2px;color:var(--postit-fg);font-weight:700;margin:0}
+.loi-chao h2{font-size:30px;margin:4px 0 6px;line-height:1.1;display:flex;gap:8px;align-items:center}
+.loi-chao h2 svg{width:28px;height:28px;color:var(--tim);fill:var(--tim)}
+.loi-chao p{margin:0 0 14px;font-size:15px}
+.bang{position:absolute;width:86px;height:24px;background:var(--bang);border-left:2px dashed color-mix(in oklab,var(--muc) 25%,transparent);border-right:2px dashed color-mix(in oklab,var(--muc) 25%,transparent)}
+.loi-chao .bang{top:-12px;left:50%;transform:translateX(-50%) rotate(3deg)}
+.doodle{position:absolute;right:12px;bottom:10px;width:70px;height:56px;color:var(--postit-fg);opacity:.9}
+
+/* BoMonRieng: tấm thẻ ghim */
+.bo-list{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.bo{position:relative;background:var(--card);border:2px solid var(--muc);border-radius:var(--meo1);box-shadow:4px 4px 0 var(--muc);padding:16px}
+.bo:nth-child(odd){transform:rotate(.8deg)}.bo:nth-child(even){transform:rotate(-.8deg)}
+.ghim{position:absolute;top:-10px;right:22px;width:20px;height:20px;border-radius:50%;background:var(--brand);border:2px solid var(--muc)}
+.bo h3{font-size:24px;margin:0 0 6px;line-height:1.1}
+.bo ul{margin:0 0 10px;padding-left:18px;font-size:14px;line-height:1.6}
+.bo .dong{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.bo .tien{font-family:var(--tay);font-size:26px;color:var(--brand)}
+.bo .nut{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.tao{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:2.5px dashed var(--muc);border-radius:var(--meo2);background:transparent;cursor:pointer;text-align:left}
+.tao .cong{width:36px;height:36px;display:grid;place-items:center;border:2px solid var(--muc);border-radius:50%;background:var(--brand);color:var(--brand-fg)}
+.tao b{font-family:var(--tay);font-size:22px;font-weight:400;display:block}
+.tao span{font-size:13px}
+
+/* ChuyenDang: Thẻ · Danh sách · Gọn */
+.seg{display:inline-flex;border:2px solid var(--muc);border-radius:var(--meo2);overflow:hidden;background:var(--card)}
+.seg button{min-height:44px;min-width:44px;padding:0 10px;white-space:nowrap;border:0;background:transparent;cursor:pointer;font-weight:600;font-size:14px}
+.seg button+button{border-left:2px solid var(--muc)}
+.seg button[aria-pressed="true"]{background:var(--muc);color:var(--giay)}
+.thanh-ds{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.thanh-ds h2{white-space:nowrap}
+
+/* TheYeuThich: ảnh dán như ảnh polaroid */
+.mon-list{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.mon{position:relative;background:var(--card);border:2px solid var(--muc);border-radius:var(--meo2);box-shadow:4px 4px 0 var(--muc);padding:12px}
+.mon:nth-child(3n+1){transform:rotate(-.7deg)}.mon:nth-child(3n+2){transform:rotate(.6deg)}
+.anh{position:relative;border:2px solid var(--muc);border-radius:6px;aspect-ratio:16/10;overflow:hidden;background:var(--postit)}
+.anh img{width:100%;height:100%;object-fit:cover;display:block}
+.mon .bang{top:-10px;left:16px;transform:rotate(-6deg);width:64px;height:20px}
+.tim{position:absolute;top:20px;right:20px;width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--muc);border-radius:50%;background:var(--card);cursor:pointer}
+.tim svg{color:var(--tim);fill:var(--tim)}
+.mon h3{font-size:24px;margin:10px 0 2px;line-height:1.1}
+.mon .mo-ta{font-size:14px;margin:0}
+.mon .dong{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.mon .gia{font-family:var(--tay);font-size:26px}
+.nhan{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border:2px solid var(--muc);border-radius:var(--meo1);background:var(--postit);color:var(--postit-fg)}
+.mon.het{opacity:.75}.mon.het .anh img{filter:grayscale(1)}
+/* dạng Danh sách */
+.ds .mon{display:grid;grid-template-columns:96px 1fr;gap:12px;transform:none}
+.ds .anh{aspect-ratio:1}.ds .mon h3{margin-top:0;font-size:21px}.ds .tim{top:auto;bottom:12px;right:12px;width:44px;height:44px}
+.ds .mon .dong .btn{display:none}.ds .mon .bang{display:none}
+/* dạng Gọn */
+.gon .mon{display:flex;align-items:center;gap:10px;padding:8px 10px;transform:none;box-shadow:2px 2px 0 var(--muc)}
+.gon .anh,.gon .mo-ta,.gon .mon .bang,.gon .mon .dong .btn{display:none}
+.gon .mon h3{margin:0;font-size:19px}.gon .mon > div{flex:1;min-width:0}.gon .mon .dong{margin:0}.gon .tim{position:static;order:2}
+
+.chot{display:grid;gap:10px;margin-top:18px}
+.ghi-chu{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+
+/* trạng thái rỗng, chưa đăng nhập */
+.rong{position:relative;text-align:center;background:var(--card);border:2px solid var(--muc);border-radius:var(--meo3);box-shadow:4px 4px 0 var(--muc);padding:28px 18px 20px}
+.rong svg.lon{width:96px;height:80px;color:var(--brand);margin:0 auto 6px;display:block}
+.rong h3{font-size:26px;margin:0 0 6px}
+.rong p{margin:0 0 16px;font-size:15px}
+
+/* ThanhTabKhach */
+.tab{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:2px solid var(--muc);padding:6px 4px max(8px,env(safe-area-inset-bottom))}
+.tab a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:12px;text-decoration:none;border-radius:var(--meo1)}
+.tab a[aria-current="page"]{color:var(--brand);font-weight:700}
+.tab a[aria-current="page"] svg{fill:var(--tim);color:var(--tim)}
+
+@media (prefers-reduced-motion:reduce){
+  .loi-chao,.bo,.mon{transform:none!important}
+  .btn{transition:none}.btn:active{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="design-bar" aria-label="Công cụ bản thiết kế">
+  <b>Yêu thích · tranh vẽ tay</b>
+  <label><input type="checkbox" id="dark"> Tối</label>
+  <label><input type="checkbox" id="names"> Tên khối</label>
+  <label>Trạng thái
+    <select id="state">
+      <option value="data">Có dữ liệu</option>
+      <option value="empty">Chưa lưu món nào</option>
+      <option value="guest">Chưa đăng nhập</option>
+    </select>
+  </label>
+</div>
+
+<div class="phone" data-component="TrangYeuThich">
+  <header class="appbar">
+    <h1>Yêu thích
+      <svg class="gach" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6c18-5 34 3 52-1s34-4 64 1"/></svg>
+    </h1>
+    <button class="icon-btn" id="theme" type="button" aria-label="Đổi giao diện sáng/tối">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </header>
+  <main id="main"></main>
+  <nav class="tab" aria-label="Điều hướng khách" data-component="ThanhTabKhach">
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9H5v-9"/></svg>Thực đơn</a>
+    <a href="#" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>Yêu thích</a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-2 9H8L6 3H3M9 20h.01M18 20h.01"/></svg>Giỏ</a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg>Đơn</a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>Chat</a>
+  </nav>
+</div>
+
+<script>
+const ANH = "../../../../../fe/public/images/san-pham/";
+const TIM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>';
+const GIO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-2 9H8L6 3H3M9 20h.01M18 20h.01"/></svg>';
+const MON = [
+  {ten:"Bánh cuốn", mo:"Nhân thịt · Hành phi nhiều", gia:"8.000đ", anh:"banh-cuon-minh-hoa.jpg"},
+  {ten:"Suất đầy đủ trứng chín", mo:"Thịt · Trứng chín · Giò", gia:"35.000đ", anh:"suat-day-du-trung-chin.png"},
+  {ten:"Suất giò", mo:"Bánh cuốn · 2 lát giò", gia:"30.000đ", anh:"suat-gio.jpeg"},
+  {ten:"Trứng tái", mo:"Thêm vào suất", gia:"8.000đ", anh:"trung.jpeg", het:true},
+];
+const BO = [
+  {ten:"Sáng thứ bảy cả nhà", dong:["2 × Suất đầy đủ trứng chín","3 × Bánh cuốn · nhân thịt","1 × Canh rau ngót"], tien:"94.000đ"},
+  {ten:"Ăn nhanh trước giờ làm", dong:["1 × Suất giò","1 × Trứng tái"], tien:"38.000đ"},
+];
+let dang = "the";
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function loiChao(){ return `<section><div class="cn">LoiChaoYeuThich</div><div class="loi-chao" data-component="LoiChaoYeuThich">
+  <span class="bang" aria-hidden="true"></span>
+  <p class="eyebrow">MÓN QUEN, LUÔN Ở ĐÂY</p>
+  <h2>Hôm nay ăn món mình thích ${TIM}</h2>
+  <p>Lưu món ngon, chọn lại thật nhanh cho bữa sau.</p>
+  <a class="btn" href="#">Xem thực đơn</a>
+  <svg class="doodle" viewBox="0 0 70 56" aria-hidden="true"><path d="M8 40c10-12 22-16 36-12M40 22l6 6-8 3"/><path d="M50 12c3-6 9-6 10 0 1 5-5 9-10 13-5-4-11-8-10-13 1-6 7-6 10 0Z"/></svg>
+</div></section>`; }
+
+function boMon(){ return `<section aria-labelledby="own-title"><div class="cn">BoMonRieng</div>
+  <div class="sec-head"><h2 id="own-title">Bộ món của bạn</h2><small>${BO.length} bộ</small></div>
+  <ul class="bo-list">${BO.map((b) => `<li class="bo" aria-label="${esc(b.ten)}" data-component="TheBoMon"><span class="ghim" aria-hidden="true"></span>
+    <h3>${esc(b.ten)}</h3><ul>${b.dong.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+    <div class="dong"><span class="muted">Tạm tính</span><span class="tien">${b.tien}</span></div>
+    <div class="nut"><a class="btn chinh" href="#">${GIO}Thêm vào giỏ</a><a class="btn" href="#">Sửa</a></div></li>`).join("")}</ul>
+  <div style="margin-top:18px"><div class="cn">NutTaoBo</div><button class="tao" type="button" data-component="NutTaoBo"><span class="cong" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span><b>Tạo món yêu thích</b><span class="muted">Tự chọn món quen, đặt tên riêng và lưu lại cho lần sau.</span></span></button></div>
+</section>`; }
+
+function danhSach(){ return `<section aria-labelledby="fav-title"><div class="cn">DanhSachYeuThich</div>
+  <div class="thanh-ds"><h2 id="fav-title" style="font-size:24px;margin:0">${MON.length} món yêu thích</h2>
+    <div class="seg" role="group" aria-label="Dạng xem" data-component="ChuyenDang">
+      ${[["the","Thẻ"],["ds","Danh sách"],["gon","Gọn"]].map(([k,t]) => `<button type="button" data-dang="${k}" aria-pressed="${dang===k}">${t}</button>`).join("")}
+    </div></div>
+  <ul class="mon-list ${dang==="the"?"":dang}">${MON.map((m) => `<li class="mon${m.het?" het":""}" aria-label="${esc(m.ten)}" data-component="TheYeuThich">
+    <span class="bang" aria-hidden="true"></span>
+    <div class="anh"><img src="${ANH+m.anh}" alt=""></div>
+    <button class="tim" type="button" aria-label="Bỏ ${esc(m.ten)} khỏi yêu thích" aria-pressed="true">${TIM}</button>
+    <div><h3>${esc(m.ten)}</h3><p class="mo-ta muted">${esc(m.mo)}</p>
+      <div class="dong">${m.het ? `<span class="nhan">Tạm hết</span>` : `<span class="gia">${m.gia}</span>`}
+        ${m.het ? "" : `<button class="btn chinh" type="button">${GIO}Thêm vào giỏ</button>`}</div></div></li>`).join("")}</ul>
+  <div class="chot"><div class="cn">ChotDanhSach</div>
+    <button class="btn chinh full" type="button">${GIO}Thêm tất cả vào giỏ</button>
+    <div class="ghi-chu"><span class="muted">Giữ lại lựa chọn cho lần sau</span><button class="btn" type="button">Lưu thành bộ</button></div>
+  </div>
+</section>`; }
+
+const BAT = '<svg class="lon" viewBox="0 0 96 80" aria-hidden="true"><path d="M10 40h76c-2 20-18 32-38 32S12 60 10 40Z"/><path d="M6 40h84"/><path d="M34 30c-4-6 4-10 0-16M48 30c-4-6 4-10 0-16M62 30c-4-6 4-10 0-16"/></svg>';
+function rong(){ return `<section><div class="cn">ChuaCoMon</div><div class="rong"><span class="bang" style="top:-12px;left:30%;transform:rotate(-4deg)" aria-hidden="true"></span>${BAT}
+  <h3>Bạn chưa lưu món yêu thích.</h3><p class="muted">Chưa có bộ món riêng. Tạo bộ món đầu tiên để lần sau chọn món nhanh hơn.</p><a class="btn chinh full" href="#">Xem thực đơn</a></div></section>`; }
+function khach(){ return `<section><div class="cn">MoiDangNhap</div><div class="rong"><span class="bang" style="top:-12px;left:50%;transform:translateX(-50%) rotate(3deg)" aria-hidden="true"></span>
+  <svg class="lon" viewBox="0 0 96 80" aria-hidden="true" style="color:var(--tim)"><path d="M70 44c5-5 10-10 10-18a18 18 0 0 0-32-10 18 18 0 0 0-32 10c0 8 5 13 10 18l22 22Z"/><path d="M20 20l-8-6M76 20l8-6"/></svg>
+  <h3>Đăng nhập để giữ món yêu thích</h3><p class="muted">Đăng nhập để xem và lưu món yêu thích của bạn.</p><a class="btn chinh full" href="#">Đăng nhập</a></div></section>`; }
+
+function ve(){
+  const s = document.getElementById("state").value;
+  document.getElementById("main").innerHTML = s === "guest" ? khach() : s === "empty" ? loiChao() + rong() : loiChao() + boMon() + danhSach();
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-dang]"); if (b) { dang = b.dataset.dang; ve(); } });
+document.getElementById("state").onchange = ve;
+const toi = (v) => { document.documentElement.classList.toggle("dark", v); document.getElementById("dark").checked = v; };
+document.getElementById("dark").onchange = (e) => toi(e.target.checked);
+document.getElementById("theme").onclick = () => toi(!document.documentElement.classList.contains("dark"));
+document.getElementById("names").onchange = (e) => document.body.classList.toggle("names", e.target.checked);
+const q = new URLSearchParams(location.search);
+if (q.get("state")) document.getElementById("state").value = q.get("state");
+if (q.get("dang")) dang = q.get("dang");
+if (q.has("toi")) toi(true);
+ve();
+</script>
+</body>
+</html>
