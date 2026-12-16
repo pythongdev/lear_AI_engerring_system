@@ -1,6 +1,6 @@
 // Test hồi quy P4A-02 — Claude viết TRƯỚC khi có code (L2). Người thi công làm cho xanh, KHÔNG sửa điều kiện kiểm.
-// Giữ: tiền tạm tính không bày như doanh thu đã đối soát (shop-facts §8.6 hàng 5); số do backend trả, frontend
-// không cộng (ADR-086); mục thiếu dữ liệu nói đúng lý do backend trả, không suy số; ngày bán lấy từ backend
+// Giữ: tiền tạm tính không bày như doanh thu đã đối soát (shop-facts §8.6 hàng 5); tiền backend trả, frontend
+// không cộng (ADR-086); lượng phần chỉ cộng quantity cho đếm hiển thị theo TQG-04; mục thiếu dữ liệu nói đúng lý do backend trả; ngày bán lấy từ backend
 // (01-khung-fe.md §2); ghi xong thì đọc lại, lỗi đọc giữ bản cũ kèm cảnh báo (ADR-102 điểm 1 · 2).
 import { focusManager, QueryClient } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
@@ -207,20 +207,121 @@ describe("trang tổng quan của chủ quán", () => {
     expect(within(nguoi).getByText(/POS chưa khai số người đang làm/)).toBeTruthy();
   });
 
-  it("bày đủ bảy mục với số backend trả", async () => {
+  it("bày đủ số và danh sách phần backend trả", async () => {
     voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
     const phien = await screen.findByRole("region", { name: "Bàn đang phục vụ" });
     expect(within(phien).getByText("4 bàn")).toBeTruthy();
-    const ra = screen.getByRole("region", { name: "Đã ra" });
-    expect(within(within(ra).getByRole("group", { name: "Tại quán" })).getByText(/Bánh cuốn thịt × 12/)).toBeTruthy();
-    expect(within(within(ra).getByRole("group", { name: "Giao hàng online" })).getByText(/Bánh cuốn thịt × 3/)).toBeTruthy();
-    const thieu = screen.getByRole("region", { name: "Còn thiếu" });
+    const ra = screen.getByRole("region", { name: "Đã ra · tại quán" });
+    expect(within(ra).getByText(/Bánh cuốn thịt × 12/)).toBeTruthy();
+    const giaoHang = screen.getByRole("region", { name: "Giao hàng trực tuyến" });
+    expect(within(within(giaoHang).getByRole("group", { name: "Đã ra" })).getByText(/Bánh cuốn thịt × 3/)).toBeTruthy();
+    const thieu = screen.getByRole("region", { name: "Còn thiếu · tại quán" });
     expect(within(thieu).getByText(/Bánh cuốn trứng × 5/)).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Tiến độ bán" })).getByText(/15\s*\/\s*200 bánh/)).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Người đang làm" })).getByText(/3 người/)).toBeTruthy();
     const thieuGi = screen.getByRole("region", { name: "Còn thiếu gì" });
     expect(within(thieuGi).getByText(/Thiếu 2 người/)).toBeTruthy();
     expect(within(thieuGi).getByText(/Bánh cuốn trứng: khách đặt 8, đã ra 3/)).toBeTruthy();
+  });
+
+  it("TQG-04: ba danh sách đúng tên, thứ tự, tổng quantity và nhóm online", async () => {
+    const banDoc = tongQuan();
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan({
+      served_portions: { ...banDoc.served_portions, rows: [
+        { group: "in_store", station_code: "banh", menu_component_id: 1, component_name: "Bánh cuốn thịt", filling_option_ids: [], quantity: 12 },
+        { group: "online", station_code: "banh", menu_component_id: 1, component_name: "Bánh cuốn thịt", filling_option_ids: [], quantity: 3 },
+      ] },
+      missing_portions: { ...banDoc.missing_portions, rows: [
+        { group: "in_store", station_code: "banh", menu_component_id: 2, component_name: "Bánh cuốn trứng", filling_option_ids: [], quantity: 5 },
+        { group: "online", station_code: "banh", menu_component_id: 2, component_name: "Bánh cuốn trứng", filling_option_ids: [], quantity: 2 },
+      ] },
+    }) }));
+    const ten = ["Đã ra · tại quán", "Còn thiếu · tại quán", "Giao hàng trực tuyến"];
+    const khoi = await Promise.all(ten.map((name) => screen.findByRole("region", { name })));
+    expect(khoi[0].compareDocumentPosition(khoi[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(khoi[1].compareDocumentPosition(khoi[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(khoi[0]).getByText("12 món")).toBeTruthy();
+    expect(within(khoi[1]).getByText("5 món")).toBeTruthy();
+    expect(within(khoi[2]).getByText("5 món")).toBeTruthy();
+    expect(within(khoi[0]).getByRole("list", { name: ten[0] }).textContent).toContain("Bánh cuốn thịt × 12");
+    expect(within(khoi[1]).getByRole("list", { name: ten[1] }).textContent).toContain("Bánh cuốn trứng × 5");
+    for (const nhom of ["Đã ra", "Còn thiếu"]) {
+      expect(within(khoi[2]).getByRole("group", { name: nhom })).toBeTruthy();
+      expect(within(khoi[2]).getByRole("list", { name: nhom })).toBeTruthy();
+    }
+    expect(within(khoi[2]).getByRole("group", { name: "Đã ra" }).textContent).toContain("Bánh cuốn thịt × 3");
+    expect(within(khoi[2]).getByRole("group", { name: "Còn thiếu" }).textContent).toContain("Bánh cuốn trứng × 2");
+    expect(within(khoi[0]).getAllByText(/Mốc nguồn: 13:21:37/)).toHaveLength(1);
+    expect(within(khoi[1]).getAllByText(/Mốc nguồn: 13:21:37/)).toHaveLength(1);
+    expect(within(khoi[2]).getAllByText(/Mốc nguồn: 13:21:37/)).toHaveLength(2);
+    expect(khoi.map((region) => (region.querySelector("details") as HTMLDetailsElement).open)).toEqual([true, true, true]);
+    expect(within(khoi[1]).getByText("Cần chú ý")).toBeTruthy();
+    expect(within(khoi[2]).getByText("Cần chú ý")).toBeTruthy();
+  });
+
+  it("TQG-04: tổng 0 hiện trống và câu rỗng; dòng quantity 0 dùng chữ phụ", async () => {
+    const banDoc = tongQuan();
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan({
+      served_portions: { ...banDoc.served_portions, rows: [
+        { group: "in_store", station_code: "banh", menu_component_id: 1, component_name: "Bánh cuốn thịt", filling_option_ids: [], quantity: 0 },
+      ] },
+      missing_portions: { ...banDoc.missing_portions, rows: [] },
+    }) }));
+    const ra = await screen.findByRole("region", { name: "Đã ra · tại quán" });
+    expect(within(ra).getByText("trống")).toBeTruthy();
+    expect(within(ra).getByText("Chưa có món nào đã ra tại quán.")).toBeTruthy();
+    expect(within(ra).getByText("Bánh cuốn thịt × 0").classList.contains("text-muted-foreground")).toBe(true);
+    const thieu = screen.getByRole("region", { name: "Còn thiếu · tại quán" });
+    expect(within(thieu).getByText("trống")).toBeTruthy();
+    expect(within(thieu).getByText("Chưa có món nào còn thiếu tại quán.")).toBeTruthy();
+    const giaoHang = screen.getByRole("region", { name: "Giao hàng trực tuyến" });
+    expect(within(giaoHang).getByText("trống")).toBeTruthy();
+    expect(within(giaoHang).getByText("Chưa có món nào giao hàng trực tuyến.")).toBeTruthy();
+  });
+
+  it("TQG-04: mặc định mở/đóng đúng, click summary đổi thuộc tính open", async () => {
+    const banDoc = tongQuan();
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan({
+      missing_portions: { ...banDoc.missing_portions, rows: [
+        { group: "in_store", station_code: "banh", menu_component_id: 2, component_name: "Bánh cuốn trứng", filling_option_ids: [], quantity: 0 },
+        { group: "online", station_code: "banh", menu_component_id: 2, component_name: "Bánh cuốn trứng", filling_option_ids: [], quantity: 0 },
+      ] },
+    }) }));
+    const regions = await Promise.all(["Đã ra · tại quán", "Còn thiếu · tại quán", "Giao hàng trực tuyến"]
+      .map((name) => screen.findByRole("region", { name })));
+    const [ra, thieu, giaoHang] = regions.map((region) => region.querySelector("details") as HTMLDetailsElement);
+    expect([ra.open, thieu.open, giaoHang.open]).toEqual([true, false, false]);
+    expect(regions[1].id).toBe("ln-con-thieu");
+    expect(document.querySelectorAll("#ln-con-thieu")).toHaveLength(1);
+    expect(within(regions[1]).queryByText("Cần chú ý")).toBeNull();
+    expect(within(regions[2]).queryByText("Cần chú ý")).toBeNull();
+    const summary = within(regions[0]).getByText("Đã ra · tại quán").closest("summary") as HTMLElement;
+    expect(summary.classList.contains("min-h-11")).toBe(true);
+    fireEvent.click(summary);
+    expect(ra.open).toBe(false);
+    fireEvent.click(summary);
+    expect(ra.open).toBe(true);
+    fireEvent.click(summary);
+    expect(ra.open).toBe(false);
+  });
+
+  it("TQG-04: neo còn thiếu nằm trên đúng khối và chỉ xuất hiện một lần", async () => {
+    const banDoc = tongQuan();
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan({
+      missing_portions: { ...banDoc.missing_portions, rows: [
+        { group: "online", station_code: "banh", menu_component_id: 2, component_name: "Bánh cuốn trứng", filling_option_ids: [], quantity: 2 },
+      ] },
+    }) }));
+    const giaoHang = await screen.findByRole("region", { name: "Giao hàng trực tuyến" });
+    expect(giaoHang.id).toBe("ln-con-thieu");
+    expect(document.querySelectorAll("#ln-con-thieu")).toHaveLength(1);
+  });
+
+  it("TQG-04: có thiếu tại quán thì neo ưu tiên khối tại quán", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
+    const thieu = await screen.findByRole("region", { name: "Còn thiếu · tại quán" });
+    expect(thieu.id).toBe("ln-con-thieu");
+    expect(document.querySelectorAll("#ln-con-thieu")).toHaveLength(1);
   });
 
   it("nguyên liệu: bày số dư và lời nhắc đúng cờ backend trả, kể cả thứ chưa có lần mua (U-102, T-204)", async () => {
@@ -240,7 +341,7 @@ describe("trang tổng quan của chủ quán", () => {
     voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
     const thieuGi = await screen.findByRole("region", { name: "Còn thiếu gì" });
     expect(within(thieuGi).getByText("Cần chú ý")).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Còn thiếu" })).getByText("Cần chú ý")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Còn thiếu · tại quán" })).getByText("Cần chú ý")).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Tiền bán tạm tính" })).queryByText("Cần chú ý")).toBeNull();
     expect(within(within(thieuGi).getByRole("list", { name: "Nên kiểm tra" })).getAllByRole("listitem").map((li) => li.querySelector("p")?.textContent))
       .toEqual(["Bột gạo", "Mộc nhĩ"]);
