@@ -157,7 +157,18 @@ hoạt động**, kể cả người hôm nay nghỉ (lời QLN-01 (f)), mỗi n
 câu.
 **Acceptance** test trước: gửi một câu tạo đúng N tin cho N tài khoản người làm đang hoạt động (người nghỉ hôm nay vẫn nhận); gửi lại cùng dấu không tạo thêm; câu ẩn không gửi
 được; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-16 — Claude Code tự làm (chủ repo: *"bạn tự làm hết"*), nhánh `QLN-04`, worktree
+`../lean_wt/QLN-04`, gốc `P4A-01`. Thiết kế ADR-163: bảng `quick_reminder` (sửa chữ, ẩn có vết, thứ tự tạo) và `quick_reminder_send`
+(một dòng mỗi lần bấm, dấu duy nhất); cửa `nhacnhanh/them` · `sua` · `an` · `gui`, hợp đồng `0.110.0`, mã mới
+`quick_reminder_not_found`. Tin đi qua cửa lồng `hoptin/ghi` (chủ duy nhất của INSERT tin), dấu tin `<dấu>:<person_id>`. Test
+viết trước: `db/tests/qln04_quick_reminder.sql` (tầng 1) và `be/internal/nhacnhanh/nhac_nhanh_test.go` (tầng 3). Acceptance →
+bằng chứng: N tin cho N người làm đang hoạt động, người nghỉ hôm nay vẫn nhận → `TestI038_NhacNhanhGuiMotCauTaoDungNTinChoNguoiLamDangHoatDong`;
+gửi lại cùng dấu không tạo thêm → `TestI038_NhacNhanhGuiLaiCungDauKhongTaoThem`; câu ẩn không gửi được →
+`TestQC14_NhacNhanhCauAnKhongGuiKhongSuaKhongHien`; thêm `TestI018_NhacNhanhSuaVaAnLaSuaCoVet`, `TestQC14_NhacNhanhChiChuQuan`,
+`TestQC14_NhacNhanhTuChoiHinh`. Hai cửa `nhacnhanh/sua` · `nhacnhanh/an` là cửa `UPDATE … SET` nên có ca ở
+`be/internal/don/vet_cua_test.go` (`TestI018_TapCuaSuaKhopTapCa` đòi); mốc lượt gửi là `created_at` (QD-34), hợp đồng trả
+`sent_at`. **Suy ra của phiên:** *người làm* = tài khoản `hoat_dong` không mang cờ chủ quán; tin mang
+`work_code = khac`; thứ tự câu là thứ tự tạo, chưa có kéo đổi thứ tự; không thêm `I-0xx`.
 
 <a id="qln-05"></a>
 ### QLN-05 — Ghi nhanh của chủ quán, nhắc lại cuối buổi

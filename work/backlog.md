@@ -111,7 +111,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] DKL-07 **`/khach/don` chưa có Thông tin đơn, mục *Đơn đang chờ* và *Đơn trước*** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-07)
 - [ ] DKL-08 **Trạng thái và sáng/tối của `/khach/don` chưa theo bản thiết kế** — L1, Codex làm, Claude duyệt, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-08)
 - [ ] DKL-09 **Trang theo dõi đơn sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-09)
-- [ ] QLN-04 **Chưa có sổ câu nhắc nhanh của chủ quán và cửa gửi tới mọi người làm** — L2, Claude test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-04)
 - [ ] QLN-05 **Chưa có ghi nhanh của chủ quán nhắc lại ở cuối buổi** — L2, Claude test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-05)
 - [ ] QLN-06 **Chưa có nhịp trả của người và sổ tiền công chủ quán điền (sổ ghi, không két)** — L2, Claude ADR + test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-06)
 - [ ] QLN-07 **Chưa có cửa đọc đơn trung bình mỗi nửa giờ cho *Nhịp ngày*** — L2, Claude test trước + ADR, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-07)
@@ -134,6 +133,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] QLN-04 **Chưa có sổ câu nhắc nhanh của chủ quán và cửa gửi tới mọi người làm** — L2, Claude tự làm 2026-12-16 (chủ repo: *"bạn tự làm hết"*), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-04)
 - [x] TQG-10 **Trang Tổng quan chưa được nghiệm thu so với bản thiết kế ui-ux-pro-max** — L1, Claude, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-10); **xong 2026-12-16**: nghiệm thu 390 px sáng/tối và 1440 px, ba kỳ — không cuộn ngang, không điều khiển nào dưới 44 px; một chỗ hở mở thành T-507 (thẻ lối vào *Quản lý hôm nay*); Claude tự làm
 - [x] TQG-09 **Người làm, Hiệu quả, Đề xuất của Tổng quan chưa theo bản thiết kế** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-09); **xong 2026-12-16**: Người làm thành khối gập *N người* (mở sẵn khi R4 · R5 trỏ tới), Hiệu quả hai dòng không câu *chờ chốt*, đề xuất có ô mã `R{n}`; bảng từng ngày hết tràn ở 390 px; Claude tự làm (Codex hết hạn mức)
 - [x] TQG-08 **Bảng *Nguyên liệu trong kỳ* cuộn ngang ở 390 px; *Cần mua thêm* chưa là danh sách gập** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-08); **xong 2026-12-16**: bảng sáu cột thành danh sách gập *nhập / dùng* (hết cuộn ngang ở 390 px), *Cần mua thêm* gập mở sẵn nhãn *chờ quyết*, mỗi dòng tên · ≈ tiền; Claude tự làm (Codex hết hạn mức)

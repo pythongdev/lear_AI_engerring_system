@@ -136,6 +136,10 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `tingioden/gui` | `chu_quan` | ADR-160 điểm 2 · 3; QLN-02; gửi giờ đến cho một người, tin mới thay tin cũ cùng ngày |
 | `tingioden/xac_nhan` | `nguoi_quan` | ADR-160 điểm 2 · 3; QLN-02; chỉ chính người nhận xác nhận tin đang hiệu lực |
 | `thoitiet/ghi` | `chu_quan` | ADR-162 điểm 2 · 3; QLN-03; tick thời tiết ngày mai, ghi lại là sửa có vết |
+| `nhacnhanh/them` | `chu_quan` | ADR-163 điểm 1 · 3; QLN-04; chủ quán soạn câu nhắc, máy không sinh câu |
+| `nhacnhanh/sua` | `chu_quan` | ADR-163 điểm 1 · 3; QLN-04; sửa chữ câu chưa ẩn, có vết lý do mã cửa |
+| `nhacnhanh/an` | `chu_quan` | ADR-163 điểm 1 · 3; QLN-04; ẩn câu, có vết, không xoá |
+| `nhacnhanh/gui` | `chu_quan` | ADR-163 điểm 2 · 4; QLN-04; một lượt gửi, mỗi người làm một tin qua `hoptin/ghi` |
 | `hoptin/quay_gui` | `quay` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `hoptin/gui_ve_quay` | `nguoi_quan` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `troly/giu_cho` | `cong_khai` | ADR-139 điểm 5 · 6; CHAT-03; cửa nội bộ không có đường gọi, chỉ gói troly gọi; lượt khách không có phiên |

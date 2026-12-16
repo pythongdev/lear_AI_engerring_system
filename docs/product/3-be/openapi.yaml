@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.109.1
+  version: 0.110.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -18,6 +18,8 @@ security:
 tags:
   - name: tingioden
     description: Tin giờ đến chủ quán gửi, người làm xác nhận; báo chủ quán mỗi giờ tính lúc đọc (QLN-02, ADR-160).
+  - name: nhacnhanh
+    description: Sổ câu nhắc nhanh của chủ quán và lượt gửi một câu tới mọi người làm qua hộp tin (QLN-04, ADR-163).
   - name: thoitiet
     description: Thời tiết một ngày bán do chủ quán tick, năm ô tick nhiều ô và ghi thêm (QLN-03, ADR-162).
   - name: chamcong
@@ -631,6 +633,165 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WeatherDayRead'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quick-reminders:
+    get:
+      operationId: listQuickReminders
+      tags: [nhacnhanh]
+      summary: Sổ câu nhắc nhanh của chủ quán.
+      description: >-
+        Lớp chu_quan. Câu chưa ẩn theo thứ tự tạo (id tăng). read_at là now() database. Không phiên hoặc chỉ cookie khách
+        trả unauthenticated (401); người không phải chủ quán trả owner_only (403).
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickReminders'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createQuickReminder
+      tags: [nhacnhanh]
+      summary: Chủ quán soạn một câu nhắc nhanh.
+      description: >-
+        Lớp chu_quan; người tạo là người của phiên. Kiểm hình trước quyền: body có ký tự khác khoảng trắng, tối đa 500 ký
+        tự (bằng trần thân tin hộp tin), sai trả invalid_request field body. Máy không sinh câu (shop-facts §8.12). Không
+        phiên trả unauthenticated (401), không phải chủ quán trả owner_only (403).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuickReminderInput'
+      responses:
+        '201':
+          description: Câu vừa tạo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickReminder'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quick-reminders/{quick_reminder_id}:
+    put:
+      operationId: updateQuickReminder
+      tags: [nhacnhanh]
+      summary: Sửa chữ một câu nhắc nhanh.
+      description: >-
+        Lớp chu_quan. Kiểm hình trước quyền: mã nguyên dương (sai trả invalid_request field quick_reminder_id), body như
+        lúc tạo. Câu không có hoặc đã ẩn trả quick_reminder_not_found (404). Sửa là UPDATE có vết, lý do mã cửa
+        nhacnhanh/sua. Tin đã gửi trước đó giữ chữ cũ.
+      parameters:
+        - in: path
+          name: quick_reminder_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuickReminderInput'
+      responses:
+        '200':
+          description: Câu sau khi sửa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickReminder'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quick-reminders/{quick_reminder_id}/hiding:
+    post:
+      operationId: hideQuickReminder
+      tags: [nhacnhanh]
+      summary: Ẩn một câu nhắc nhanh.
+      description: >-
+        Lớp chu_quan. Không thân. Mã sai hình trả invalid_request field quick_reminder_id trước quyền. Câu không có hoặc
+        đã ẩn trả quick_reminder_not_found (404). Ẩn là UPDATE có vết (lý do nhacnhanh/an), ghi người và lúc ẩn; không
+        xoá. Câu đã ẩn không hiện ở danh sách và không gửi được.
+      parameters:
+        - in: path
+          name: quick_reminder_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Câu vừa ẩn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickReminder'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quick-reminders/{quick_reminder_id}/sendings:
+    post:
+      operationId: sendQuickReminder
+      tags: [nhacnhanh]
+      summary: Gửi một câu nhắc nhanh tới mọi người làm.
+      description: >-
+        Lớp chu_quan; người gửi là người của phiên. Xét hình (mã câu, submission_code), quyền, dấu gửi lại, câu chưa ẩn
+        rồi ghi. Dấu đã có: cùng câu trả 200 đúng lượt cũ và các tin của nó, kể cả khi câu đã ẩn sau đó; khác câu trả
+        submission_code_conflict (409). Câu không có hoặc đã ẩn trả quick_reminder_not_found (404). Dấu mới thêm một
+        lượt gửi và mỗi người có tài khoản hoat_dong mà không mang cờ chủ quán một tin hộp tin (work_code khac, thân là
+        chữ câu lúc gửi), không lọc theo chấm công hay báo nghỉ (shop-facts §8.12 lượt bốn); trả 201. Tin đi qua cửa
+        hoptin/ghi; chỉ tạo tin, không đổi tiến độ (I-038).
+      parameters:
+        - in: path
+          name: quick_reminder_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuickReminderSendingInput'
+      responses:
+        '201':
+          description: Lượt gửi vừa tạo và các tin của nó.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickReminderSending'
+        '200':
+          description: Gửi lại cùng dấu, trả đúng lượt cũ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickReminderSending'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -6777,6 +6938,64 @@ components:
             - type: 'null'
         read_at:
           $ref: '#/components/schemas/Instant'
+    QuickReminderInput:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+    QuickReminder:
+      type: object
+      required: [quick_reminder_id, body, created_by_person_id, created_at]
+      properties:
+        quick_reminder_id:
+          type: integer
+          format: int64
+        body:
+          type: string
+        created_by_person_id:
+          type: integer
+          format: int64
+        created_at:
+          $ref: '#/components/schemas/Instant'
+    QuickReminders:
+      type: object
+      required: [reminders, read_at]
+      properties:
+        reminders:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuickReminder'
+        read_at:
+          $ref: '#/components/schemas/Instant'
+    QuickReminderSendingInput:
+      type: object
+      required: [submission_code]
+      properties:
+        submission_code:
+          $ref: '#/components/schemas/SubmissionCode'
+    QuickReminderSending:
+      type: object
+      required: [quick_reminder_send_id, quick_reminder_id, submission_code, sent_at, messages]
+      properties:
+        quick_reminder_send_id:
+          type: integer
+          format: int64
+        quick_reminder_id:
+          type: integer
+          format: int64
+        submission_code:
+          $ref: '#/components/schemas/SubmissionCode'
+        sent_at:
+          $ref: '#/components/schemas/Instant'
+        messages:
+          type: array
+          description: Mỗi người làm một tin, theo id tin tăng.
+          items:
+            $ref: '#/components/schemas/StationMessage'
     ArrivalNotices:
       type: object
       required: [arrival_notices, read_at]
@@ -11465,6 +11684,7 @@ components:
         - option_combination_invalid
         - message_recipient_invalid
         - station_message_not_found
+        - quick_reminder_not_found
         - submission_code_conflict
         - dining_table_needs_cleaning
         - dining_table_not_needing_cleaning
@@ -11668,6 +11888,7 @@ components:
         option_combination_invalid: 422
         message_recipient_invalid: 422
         station_message_not_found: 404
+        quick_reminder_not_found: 404
         submission_code_conflict: 409
         dining_table_needs_cleaning: 409
         dining_table_not_needing_cleaning: 409
@@ -13030,6 +13251,18 @@ x-constraint-errors:
   weather_day_person_fkey: internal
   weather_day_pkey: internal
   weather_day_sale_date_key: internal
+  # QLN-04 (ADR-163): câu nhắc nhanh — chữ và dấu kiểm ở cửa trước khi ghi; người lấy từ giao dịch; mã câu đã kiểm còn hiện.
+  quick_reminder_body_check: invalid_request
+  quick_reminder_created_by_person_fkey: internal
+  quick_reminder_hidden_after_created_check: internal
+  quick_reminder_hidden_by_person_fkey: internal
+  quick_reminder_hidden_pair_check: internal
+  quick_reminder_pkey: internal
+  quick_reminder_send_pkey: internal
+  quick_reminder_send_quick_reminder_fkey: internal
+  quick_reminder_send_sender_person_fkey: internal
+  quick_reminder_send_submission_code_check: invalid_request
+  quick_reminder_send_submission_code_key: submission_code_conflict
   customer_account_pending_email_check: internal
   customer_account_pending_email_differs_check: internal
   customer_email_verification_account_fkey: internal
