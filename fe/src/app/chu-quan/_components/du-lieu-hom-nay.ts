@@ -64,11 +64,11 @@ export function phaTu(readAt: string): Pha {
 }
 export const tenPha: Record<Pha, string> = { truoc: "Trước giờ mở", dang: "Đang bán", cuoi: "Cuối buổi" };
 /** Thứ tự khối theo pha — bảng ORDER của bản thiết kế, bỏ các khối chưa có ở QLN-10. */
-export type MaKhoi = "now" | "nguoi" | "viec" | "nl" | "hq";
+export type MaKhoi = "now" | "nguoi" | "viec" | "nl" | "hq" | "tt";
 export const thuTuKhoi: Record<Pha, MaKhoi[]> = {
-  truoc: ["now", "nguoi", "viec", "nl", "hq"],
-  dang: ["now", "viec", "nl", "nguoi", "hq"],
-  cuoi: ["now", "hq", "nl", "viec", "nguoi"],
+  truoc: ["now", "nguoi", "viec", "nl", "hq", "tt"],
+  dang: ["now", "viec", "nl", "nguoi", "hq", "tt"],
+  cuoi: ["now", "tt", "hq", "nl", "viec", "nguoi"],
 };
 
 // ---- Việc trong ngày bán: hạn thuộc `sale_date` theo giờ Việt Nam. ----
@@ -178,5 +178,49 @@ export function loiGioDen(failure: ApiFailure): string {
     case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
     case "owner_only": return "Chỉ chủ quán gửi được giờ đến.";
     default: return `Chưa gửi được (${failure.code}).`;
+  }
+}
+
+// ---- QLN-12: thời tiết một ngày bán (ADR-162). Chủ quán tick cho ngày mai; dải *Hôm nay* đọc ngày bán hiện tại. ----
+export type MaThoiTiet = K["WeatherCode"];
+export type ThoiTietNgay = K["WeatherDay"];
+export const tenThoiTiet: Record<MaThoiTiet, string> = { nang: "Nắng", mua: "Mưa", ret: "Rét", nom: "Nồm", gio_to: "Gió to" };
+/** Thứ tự cố định năm ô, cùng thứ tự backend trả `codes`. */
+export const CAC_MA_THOI_TIET: MaThoiTiet[] = ["nang", "mua", "ret", "nom", "gio_to"];
+
+export function useThoiTiet(ngay: string | undefined) {
+  const api = useApi();
+  return useQuery<K["WeatherDayRead"], ApiFailure>({
+    queryKey: ["weather-days", ngay], enabled: !!ngay,
+    queryFn: async () => {
+      const r = await call(api.GET("/weather-days/{sale_date}", { params: { path: { sale_date: ngay! } } }));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    },
+  });
+}
+
+/** PUT ghi đè cả trạng thái của ngày nên gửi lại là vô hại; xong chỉ làm mất hiệu lực rồi đọc lại (ADR-102 điểm 2). */
+export function useGhiThoiTiet() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return async (sale_date: string, body: K["WeatherDayInput"]) => {
+    const r = await call(api.PUT("/weather-days/{sale_date}", { params: { path: { sale_date } }, body }));
+    await qc.invalidateQueries({ queryKey: ["weather-days"] });
+    return r;
+  };
+}
+
+export function loiThoiTiet(failure: ApiFailure): string {
+  if (failure.kind !== "rejected") return "Chưa rõ đã lưu chưa. Đã đọc lại; bấm Lưu lần nữa nếu ô vẫn chưa đúng.";
+  switch (failure.code) {
+    case "invalid_request":
+      if (failure.field === "note") return "Ghi thêm cần có chữ, tối đa 200 ký tự.";
+      if (failure.field === "codes") return "Ô thời tiết chưa hợp lệ. Hãy tick lại.";
+      if (failure.field === "sale_date") return "Chỉ ghi được thời tiết cho ngày mai. Đã đọc lại.";
+      return `Chưa đúng hình (ô ${failure.field ?? "không xác định"}).`;
+    case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
+    case "owner_only": return "Chỉ chủ quán ghi được thời tiết.";
+    default: return `Chưa lưu được (${failure.code}).`;
   }
 }

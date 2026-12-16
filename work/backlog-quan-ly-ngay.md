@@ -138,7 +138,15 @@ chủ quán ghi cho **ngày mai** (ngày bán kế tiếp theo backend); đọc 
 thời tiết riêng (một nguồn).
 **Acceptance** test trước: mã ngoài năm mã bị từ chối; người không phải chủ quán bị `owner_only`; đọc lại đúng tập ô và ghi
 thêm; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-15 — Claude Code tự làm (chủ repo giao *"làm tiếp QLN-12"*, bước này là chỗ QLN-12 chờ), nhánh `QLN-12`,
+worktree `../lean_wt/QLN-12`, gốc `cb3505b` (QLN-11). Thiết kế ADR-162: bảng `weather_day` một dòng mỗi ngày bán, **năm cột
+cờ** thay cho tập mã (QC-04 không có kiểu mảng — lần đầu viết `text[]` bị `db-check` QC-04 bắt), ghi thêm `COLLATE "vi-x-icu"`
+(QD-60). Cửa `PUT` · `GET /weather-days/{sale_date}`, cửa ghi `thoitiet/ghi`, hợp đồng `0.109.0`, không mã lỗi mới. Test viết
+trước: `db/tests/qln03_weather_day.sql` (tầng 1) và `be/internal/thoitiet/thoi_tiet_test.go` (tầng 3: `TestQC14_ThoiTiet*`, `TestI018_ThoiTiet*` — mã lạ
+và mã lặp, `owner_only`, chỉ ngày mai, ghi lại là sửa có một vết, đọc lại đúng tập và ghi thêm). Không thêm ca vào
+`be/internal/don/vet_cua_test.go`: phép so tập ở đó chỉ nhận cửa `UPDATE … SET`, cửa upsert như `tongquan/dat_toi_thieu`
+không có ca; vết của cửa này do `TestI018_ThoiTietGhiLaiCungNgayLaSuaCoVet` giữ. Không thêm `I-0xx` (không tiền, không phép cộng). **Suy ra của phiên:** chỉ nhận ngày mai;
+mở rộng khi có lời.
 
 <a id="qln-04"></a>
 ### QLN-04 — Sổ câu nhắc nhanh và gửi tới người đang làm
@@ -251,7 +259,12 @@ nhận người từ query (cùng ca, backend lọc theo phiên — `TestI050_*`
 **Mức** L1. **Ai** Codex, Claude duyệt. **Chờ** QLN-03, QLN-10.
 **Làm** khối `ThoiTietNgayMai` ở pha *Cuối buổi*; dải *Hôm nay: …* đầu khối *Việc giao* đọc thời tiết của ngày bán hiện tại.
 **Acceptance** test: tick nhiều ô lưu đúng tập; dải hiện đúng điều đã tick hôm qua cho hôm nay; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-15 — Claude Code tự làm, cùng nhánh và worktree với QLN-03, commit sau nó. `thoi-tiet.tsx`
+(`ThoiTietNgayMai`, `ThoiTietHomNay`), dữ liệu ở `du-lieu-hom-nay.ts`. **Khác bản thiết kế, có lý do:** năm ô là ô tick nhiều,
+không phải nút chọn một (lời quán §8.12 lượt ba thắng mẫu); chưa có câu nhắc gắn kiểu trời (chờ QLN-04). Acceptance → bằng
+chứng (`hom-nay.test.tsx`, khối *QLN-12 — thời tiết*): tick nhiều ô lưu đúng tập → *tick nhiều ô và ghi thêm: bấm Lưu hai
+lần chỉ một PUT…* và *form hiện đúng điều đã ghi cho mai…*; dải hôm nay → *dải Hôm nay đầu Việc giao hiện điều đã tick hôm
+qua…*. **Chưa làm:** chụp 390 px sáng/tối (QLN-16).
 
 <a id="qln-13"></a>
 ### QLN-13 — Nhắc nhanh và Ghi nhanh

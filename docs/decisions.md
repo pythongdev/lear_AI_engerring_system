@@ -10028,3 +10028,34 @@ mang tên người thì đứng quầy và đặt hộ. Câu báo T-485 ở `fe/
 đứng quầy, lẫn với đơn đặt hộ; *đổi lớp của cả cửa `don/tao_luot_goi`* — mở luôn đặt hộ tại quầy cho người ngoài ca.
 
 **Applies to:** `T-498` · `T-485` · ADR-088 · `docs/product/3-be/02-vai-va-quyen.md` dòng `quay_hoac_khach`.
+
+## ADR-162 — Thời tiết một ngày bán là một dòng mỗi ngày, năm ô là năm cột cờ; chủ quán chỉ ghi cho ngày mai, ghi lại là sửa có vết
+
+**Status:** **Đã chốt** 2026-12-15 (Claude Code viết ở `QLN-03`, mức **L2**; viết lúc đầu với số `ADR-161`, đổi thành
+`ADR-162` ngày 2026-12-16 ở T-506 vì T-498 đã dùng số 161 trên `P4A-01` — đầu file migration `20261215120000_thoi_tiet.up.sql`
+vẫn ghi số cũ, QC-05 cấm sửa; chủ repo giao *"làm tiếp QLN-12"*, Claude tự
+làm luôn bước backend nó chờ). Lời quán: `master_plan/shop-facts.md` §8.12 lượt ba — giữ năm ô thời tiết, tick được nhiều ô,
+ở bước *Cuối buổi*; thời tiết do chủ quán tự ghi cho mai. Mọi cơ chế dưới đây là thiết kế của phiên, không phải lời.
+
+**Context:** khối `ThoiTietNgayMai` của bản thiết kế cho chủ quán tick năm ô (nắng · mưa · rét · nồm · gió to) và ghi thêm,
+hôm sau dải *Hôm nay: …* ở đầu *Việc giao* đọc lại. Chưa có chỗ cất. `QC-04` không có kiểu mảng cho vai trò cột nào; cờ có/không
+là `boolean`; văn bản người đọc là `text COLLATE "vi-x-icu"` (`QD-60`).
+
+**Decision:**
+1. **Bảng `weather_day`, một dòng mỗi ngày bán** (khoá duy nhất `sale_date`): năm cột cờ `sunny · rainy · cold · humid ·
+   strong_wind` ứng với mã hợp đồng `nang · mua · ret · nom · gio_to`, ghi thêm `note` (null hoặc có chữ, tối đa 200 ký tự),
+   người và lúc ghi của lần mới nhất. Mã ngoài năm mã không biểu diễn được ở tầng 1; cửa ghi từ chối mã lạ và mã lặp (tầng 3).
+2. **Ghi lại cùng ngày là `UPDATE` có vết** (`record_revision_capture`, lý do mã cửa `thoitiet/ghi`), không thêm dòng; vai ghi
+   chỉ được sửa năm cờ, ghi thêm, người và lúc ghi; không xoá (QD-50).
+3. **Cửa** `PUT /weather-days/{sale_date}` (`chu_quan`) tạo hoặc sửa nguyên tử, như `PUT /daily-minimums/{sale_date}`: PUT
+   ghi đè cả trạng thái nên gửi lại là vô hại, không cần dấu gửi lại. Chỉ nhận **ngày mai** theo lịch Việt Nam (ngày bán kế
+   tiếp, `02-thoi-gian-ngay-ban.md` §1); ngày khác trả `invalid_request` field `sale_date`. `GET /weather-days/{sale_date}`
+   (`chu_quan`) trả `weather_day` hoặc null; dải *Hôm nay* đọc ngày bán hiện tại qua cùng cửa.
+
+**Rejected alternatives:**
+- *Cột `text[]` có CHECK tập con.* Trái `QC-04` (không vai trò nào là mảng) và cần hàm riêng để chặn mã lặp.
+- *Bảng con một dòng mỗi mã.* Năm mã cố định; bảng con thêm một giao dịch xoá-thêm mỗi lần sửa, trái QD-50.
+- *Mỗi lần tick là một dòng mới.* Hai nguồn cho cùng một ngày; dải *Hôm nay* phải chọn dòng nào. Vết đã giữ lịch sử.
+- *Nhận mọi ngày từ hôm nay.* Phiếu chỉ cần *ngày mai*; mở rộng khi có lời.
+
+**Applies to:** `QLN-03` · `QLN-12` · `master_plan/shop-facts.md` §8.12 lượt ba · `QC-04` · `QD-60`.

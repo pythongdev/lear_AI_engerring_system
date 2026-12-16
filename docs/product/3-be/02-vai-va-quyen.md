@@ -135,6 +135,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `baonghi/da_biet` | `chu_quan` | ADR-138 điểm 3 · 6; CHAT-31; dấu đã xem, không phê duyệt |
 | `tingioden/gui` | `chu_quan` | ADR-160 điểm 2 · 3; QLN-02; gửi giờ đến cho một người, tin mới thay tin cũ cùng ngày |
 | `tingioden/xac_nhan` | `nguoi_quan` | ADR-160 điểm 2 · 3; QLN-02; chỉ chính người nhận xác nhận tin đang hiệu lực |
+| `thoitiet/ghi` | `chu_quan` | ADR-162 điểm 2 · 3; QLN-03; tick thời tiết ngày mai, ghi lại là sửa có vết |
 | `hoptin/quay_gui` | `quay` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `hoptin/gui_ve_quay` | `nguoi_quan` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `troly/giu_cho` | `cong_khai` | ADR-139 điểm 5 · 6; CHAT-03; cửa nội bộ không có đường gọi, chỉ gói troly gọi; lượt khách không có phiên |

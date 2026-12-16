@@ -62,6 +62,12 @@ function mo(opts: { lucDoc?: string; doc?: (g: Goi, lan: number) => Reply | unde
         "/leave-notices/5/acknowledge#post": { ...baoNghi, acknowledged_at: LUC.truoc },
       };
       r = { status: req.method === "GET" ? 200 : 201, body: bodies[req.method === "GET" ? path : `${path}#post`] };
+      // QLN-12: thời tiết — mặc định chưa ghi ngày nào; PUT trả đúng điều đã gửi.
+      if (path.startsWith("/weather-days/")) {
+        const d = path.split("/")[2];
+        r = req.method === "GET" ? { status: 200, body: { sale_date: d, weather_day: null, read_at: LUC.truoc } }
+          : { status: 200, body: { sale_date: d, ...(g.body as object), person_id: 1, person_name: "Chủ", recorded_at: "2026-12-12T13:15:00Z" } };
+      }
     }
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   }}><Page /></ApiProvider>);
@@ -73,9 +79,9 @@ const thuTuTieuDe = () => screen.getAllByRole("heading", { level: 2 }).map((h) =
 
 describe("QLN-10 — Quản lý hôm nay", () => {
   it.each([
-    ["truoc", "Trước giờ mở", ["Cần làm bây giờ", "Người làm hôm nay", "Việc giao hôm nay", "Nguyên liệu", "Hiệu quả hôm nay"]],
-    ["dang", "Đang bán", ["Cần làm bây giờ", "Việc giao hôm nay", "Nguyên liệu", "Người làm hôm nay", "Hiệu quả hôm nay"]],
-    ["cuoi", "Cuối buổi", ["Cần làm bây giờ", "Hiệu quả hôm nay", "Nguyên liệu", "Việc giao hôm nay", "Người làm hôm nay"]],
+    ["truoc", "Trước giờ mở", ["Cần làm bây giờ", "Người làm hôm nay", "Việc giao hôm nay", "Nguyên liệu", "Hiệu quả hôm nay", "Thời tiết ngày mai"]],
+    ["dang", "Đang bán", ["Cần làm bây giờ", "Việc giao hôm nay", "Nguyên liệu", "Người làm hôm nay", "Hiệu quả hôm nay", "Thời tiết ngày mai"]],
+    ["cuoi", "Cuối buổi", ["Cần làm bây giờ", "Thời tiết ngày mai", "Hiệu quả hôm nay", "Nguyên liệu", "Việc giao hôm nay", "Người làm hôm nay"]],
   ] as const)("pha %s theo read_at giờ Việt Nam: chip %s và thứ tự khối", async (pha, chip, thuTu) => {
     mo({ lucDoc: LUC[pha] });
     expect((await screen.findAllByText(chip)).length).toBeGreaterThan(0);
@@ -143,7 +149,7 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     const luat = vung.getByText(/Người đứng quầy không đi giao/);
     expect(luat.textContent).not.toMatch(/Hoa|Mai/);
     expect(screen.queryByText(/tạm ứng/i)).toBeNull();
-    for (const ten of ["Nhịp ngày", "Thời tiết ngày mai", "Ghi nhanh", "Cuối buổi"]) {
+    for (const ten of ["Nhịp ngày", "Ghi nhanh", "Cuối buổi"]) {
       expect(screen.queryByRole("heading", { level: 2, name: ten })).toBeNull();
     }
   });
@@ -228,5 +234,60 @@ describe("QLN-11 — giờ đến phía chủ quán", () => {
     cleanup();
     mo({ doc: (g) => g.path === "/arrival-notices" ? { status: 200, body: { ...gioDen, arrival_notices: [tinGio({ reminder_count: 3 })] } } : undefined });
     expect(await screen.findByText(/đã gửi 3 giờ trước/)).toBeTruthy();
+  });
+});
+
+describe("QLN-12 — thời tiết", () => {
+  const ngayCo = (d: string, w: Record<string, unknown>) => ({ status: 200, body: { sale_date: d, read_at: LUC.truoc,
+    weather_day: { sale_date: d, person_id: 1, person_name: "Chủ", recorded_at: "2026-12-11T13:15:00Z", note: null, ...w } } });
+
+  it("tick nhiều ô và ghi thêm: bấm Lưu hai lần chỉ một PUT cho ngày mai, đúng tập theo thứ tự cố định, rồi đọc lại", async () => {
+    const calls = mo();
+    const form = within(await screen.findByRole("form", { name: "Thời tiết ngày mai" }));
+    expect(form.getByText("Mai 13/12/2026 trời thế nào?")).toBeTruthy();
+    fireEvent.click(form.getByRole("checkbox", { name: "Rét" }));
+    fireEvent.click(form.getByRole("checkbox", { name: "Mưa" }));
+    fireEvent.change(form.getByLabelText("Ghi thêm (không bắt buộc)"), { target: { value: "Mưa nhẹ buổi sáng" } });
+    const truoc = doc(calls, "/weather-days/2026-12-13").length;
+    const nut = form.getByRole("button", { name: "Lưu" });
+    fireEvent.click(nut); fireEvent.click(nut);
+    expect(await form.findByText(/Đã ghi thời tiết ngày 13\/12\/2026 lúc 20:15/)).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(1);
+    expect(ghi(calls)[0]).toMatchObject({ method: "PUT", path: "/weather-days/2026-12-13",
+      body: { codes: ["mua", "ret"], note: "Mưa nhẹ buổi sáng" } });
+    expect(doc(calls, "/weather-days/2026-12-13").length).toBeGreaterThan(truoc);
+  });
+
+  it("form hiện đúng điều đã ghi cho mai; bỏ hết ô và xoá ghi thêm thì gửi tập rỗng và note null", async () => {
+    const calls = mo({ doc: (g) => g.path === "/weather-days/2026-12-13" ? ngayCo("2026-12-13", { codes: ["nom"], note: "ẩm" }) : undefined });
+    const form = within(await screen.findByRole("form", { name: "Thời tiết ngày mai" }));
+    await waitFor(() => expect(form.getByRole("checkbox", { name: "Nồm" }).getAttribute("aria-checked")).toBe("true"));
+    expect((form.getByLabelText("Ghi thêm (không bắt buộc)") as HTMLInputElement).value).toBe("ẩm");
+    fireEvent.click(form.getByRole("checkbox", { name: "Nồm" }));
+    fireEvent.change(form.getByLabelText("Ghi thêm (không bắt buộc)"), { target: { value: "  " } });
+    fireEvent.click(form.getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(ghi(calls)).toHaveLength(1));
+    expect(ghi(calls)[0].body).toEqual({ codes: [], note: null });
+  });
+
+  it("lời từ chối field note gắn vào ô Ghi thêm", async () => {
+    mo({ ghi: () => ({ status: 400, body: { code: "invalid_request", message: "x", field: "note" } }) });
+    const form = within(await screen.findByRole("form", { name: "Thời tiết ngày mai" }));
+    fireEvent.change(form.getByLabelText("Ghi thêm (không bắt buộc)"), { target: { value: "x" } });
+    fireEvent.click(form.getByRole("button", { name: "Lưu" }));
+    const loi = await form.findByText("Ghi thêm cần có chữ, tối đa 200 ký tự.");
+    expect(form.getByLabelText("Ghi thêm (không bắt buộc)").getAttribute("aria-describedby")).toBe(loi.id);
+  });
+
+  it("dải Hôm nay đầu Việc giao hiện điều đã tick hôm qua cho ngày bán hiện tại; chưa ghi thì không hiện", async () => {
+    mo({ doc: (g) => g.path === "/weather-days/" + NGAY ? ngayCo(NGAY, { codes: ["mua", "gio_to"], note: "mưa nhẹ" }) : undefined });
+    const viec = within(await screen.findByRole("region", { name: "Việc giao hôm nay" }));
+    const dai = await viec.findByRole("group", { name: "Thời tiết hôm nay" });
+    expect(dai.textContent).toContain("Hôm nay: Mưa, Gió to");
+    expect(dai.textContent).toContain("Chủ quán ghi lúc 20:15 ngày 11/12/2026 · “mưa nhẹ”");
+    cleanup();
+    const calls = mo();
+    await waitFor(() => expect(doc(calls, "/weather-days/" + NGAY)).toHaveLength(1));
+    expect(screen.queryByRole("group", { name: "Thời tiết hôm nay" })).toBeNull();
   });
 });

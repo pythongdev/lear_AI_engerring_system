@@ -831,6 +831,20 @@ type TrainingRecord struct {
 	HiddenByPersonID pgtype.Int8
 }
 
+type WeatherDay struct {
+	ID         int64
+	SaleDate   pgtype.Date
+	Sunny      bool
+	Rainy      bool
+	Cold       bool
+	Humid      bool
+	StrongWind bool
+	Note       pgtype.Text
+	PersonID   int64
+	RecordedAt pgtype.Timestamptz
+	CreatedAt  pgtype.Timestamptz
+}
+
 type WorkersPresentDeclaration struct {
 	ID          int64
 	SaleDate    pgtype.Date

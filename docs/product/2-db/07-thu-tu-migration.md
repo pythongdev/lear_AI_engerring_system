@@ -88,6 +88,7 @@ ngược từ dưới lên, **từng bước một**.
 | 60 | `20261213120000_don_gap` | `T-446` | `sales_order_urgency` giữ lịch sử dấu gấp, chỉ mục một dấu sống mỗi đơn, hai chỉ mục khoá ngoại người, trigger trạng thái · bỏ một lần · vết và hàm khoá chung (ADR-158 điểm 1 · 3). Lùi khoá bảng, từ chối khi có bất kỳ dòng nào; bảng rỗng thì gỡ trigger, hàm, kiểu, bảng | 1 · 8 |
 | 61 | `20261213130000_goi_lai_don_web` | `T-461` | `sales_order_callback`: một dòng mỗi đơn web bị bỏ, trigger thêm khi `sales_order` vừa vào `cancelled`, bộ ba lúc gọi chỉ ghi một lần, quyền UPDATE theo cột và trigger vết (ADR-159 điểm 1–2). Lùi khoá `sales_order` và bảng gọi lại, từ chối khi bảng có dòng; rỗng mới gỡ trigger, hàm và bảng | 1 · 8 |
 | 62 | `20261214120000_tin_gio_den` | `QLN-02` | `arrival_notice` giữ mọi tin giờ đến, chỉ mục một tin hiệu lực mỗi người mỗi ngày làm, bốn chỉ mục đọc và khoá ngoại người, trigger chặn sửa xác nhận · mốc thay và xác nhận tin đã bị thay, vết (ADR-160 điểm 1 · 2). Lùi khoá bảng, từ chối khi có bất kỳ dòng nào; bảng rỗng thì gỡ trigger, hàm, bảng | 1 · 8 |
+| 63 | `20261215120000_thoi_tiet` | `QLN-03` | `weather_day` giữ một dòng mỗi ngày bán: năm cột cờ thời tiết, ghi thêm, người và lúc ghi; khoá duy nhất ngày bán, khoá ngoại người, vết (ADR-162 điểm 1 · 2). Lùi khoá bảng, từ chối khi có bất kỳ dòng nào; bảng rỗng thì gỡ trigger và bảng | 1 · 8 |
 
 **Bước 8 gắn trigger vết lên mọi bảng của các bước 1…8** đang có lúc nó chạy. Một bước sau
 thêm bảng mới thì chính bước ấy gắn trigger cho bảng của nó — phép kiểm `QD-52`

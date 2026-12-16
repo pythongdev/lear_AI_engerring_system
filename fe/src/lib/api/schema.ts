@@ -228,6 +228,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/weather-days/{sale_date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Thời tiết đã ghi của một ngày bán.
+         * @description Lớp chu_quan. Kiểm hình trước quyền; sale_date sai trả invalid_request field sale_date. Ngày chưa ghi trả weather_day null. read_at là now() database. Không phiên trả unauthenticated, người không phải chủ quán trả owner_only.
+         */
+        get: operations["getWeatherDay"];
+        /**
+         * Chủ quán tick thời tiết ngày mai.
+         * @description Lớp chu_quan; người ghi là người của phiên. Kiểm hình trước quyền: sale_date YYYY-MM-DD; codes bắt buộc, mỗi mã thuộc WeatherCode, không lặp, được rỗng; note null hoặc có ký tự khác khoảng trắng, tối đa 200 ký tự (sai trả invalid_request kèm field). Không phải chủ quán trả owner_only (403). sale_date khác ngày mai theo lịch Việt Nam trả invalid_request field sale_date. Tạo hoặc sửa nguyên tử, một dòng mỗi ngày bán; ghi lại cùng ngày sửa dòng cũ có vết với lý do mã cửa thoitiet/ghi, người và lúc ghi là của lần mới nhất. Không phiên hoặc chỉ cookie khách trả unauthenticated (401).
+         */
+        put: operations["putWeatherDay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/station-messages": {
         parameters: {
             query?: never;
@@ -3507,6 +3531,30 @@ export interface components {
              */
             reminder_count: number | null;
         };
+        /**
+         * @description Năm ô thời tiết — nắng · mưa · rét · nồm · gió to (shop-facts §8.12 lượt ba).
+         * @enum {string}
+         */
+        WeatherCode: "nang" | "mua" | "ret" | "nom" | "gio_to";
+        WeatherDayInput: {
+            codes: components["schemas"]["WeatherCode"][];
+            note: string | null;
+        };
+        WeatherDay: {
+            sale_date: components["schemas"]["SaleDate"];
+            /** @description Theo thứ tự cố định nang, mua, ret, nom, gio_to. */
+            codes: components["schemas"]["WeatherCode"][];
+            note: string | null;
+            /** Format: int64 */
+            person_id: number;
+            person_name: string;
+            recorded_at: components["schemas"]["Instant"];
+        };
+        WeatherDayRead: {
+            sale_date: components["schemas"]["SaleDate"];
+            weather_day: components["schemas"]["WeatherDay"] | null;
+            read_at: components["schemas"]["Instant"];
+        };
         ArrivalNotices: {
             arrival_notices: components["schemas"]["ArrivalNotice"][];
             read_at: components["schemas"]["Instant"];
@@ -6564,6 +6612,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ArrivalNotices"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getWeatherDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sale_date: components["schemas"]["SaleDate"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kết quả hiện tại. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherDayRead"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    putWeatherDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sale_date: components["schemas"]["SaleDate"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeatherDayInput"];
+            };
+        };
+        responses: {
+            /** @description Thời tiết đã ghi cho ngày được chọn. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherDay"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -13363,6 +13477,7 @@ export const pathsAccountsGetParametersQueryStatusValues: ReadonlyArray<Flattene
 export const pathsStaffReviewsGetParametersQueryPeriod_codeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/staff-reviews"]["get"]["parameters"]["query"]["period_code"]> = ["day", "week", "month"];
 export const chatTurnRequestHistoryRoleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChatTurnRequest"]["history"]["role"]> = ["user", "assistant"];
 export const leaveNoticeNotice_kindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LeaveNotice"]["notice_kind"]> = ["bao_truoc", "dot_xuat"];
+export const weatherCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WeatherCode"]> = ["nang", "mua", "ret", "nom", "gio_to"];
 export const stationWorkCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StationWorkCode"]> = ["canh", "don_ban", "trang_banh", "gap_banh", "khac"];
 export const customerOKStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CustomerOK"]["status"]> = ["ok"];
 export const summaryPeriodCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SummaryPeriodCode"]> = ["day", "week", "month"];
