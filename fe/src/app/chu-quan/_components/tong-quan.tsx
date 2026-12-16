@@ -40,7 +40,24 @@ function Muc({ ten, id, canChuY = false, children }: { ten: string; id?: string;
 }
 
 function So({ children }: { children: ReactNode }) {
-  return <p className="text-3xl font-semibold tracking-tight">{children}</p>;
+  return <p className="min-w-0 text-xl font-semibold tabular-nums tracking-tight">{children}</p>;
+}
+
+function TheSo({
+  ten, id, canChuY = false, nhanManh = false, children,
+}: { ten: string; id?: string; canChuY?: boolean; nhanManh?: boolean; children: ReactNode }) {
+  const tieuDe = useId();
+  return <section id={id} aria-labelledby={tieuDe} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
+    <Card className={`flex h-full min-w-0 flex-col ${theSatMep} ${nhanManh
+      ? "border-brand bg-brand text-brand-foreground"
+      : canChuY ? "ring-destructive/40 bg-destructive/5 max-sm:border-destructive/40" : ""}`}>
+      <CardHeader className="space-y-0 px-3 pb-1 pt-3"><CardTitle className="flex flex-wrap items-center gap-2">
+        <h2 id={tieuDe} className={`text-sm font-medium ${nhanManh ? "text-brand-foreground" : "text-muted-foreground"}`}>{ten}</h2>
+        {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
+      </CardTitle></CardHeader>
+      <CardContent className="flex min-w-0 flex-1 flex-col gap-2 px-3 pb-3 pt-0">{children}</CardContent>
+    </Card>
+  </section>;
 }
 
 function ChuaCo({ muc }: { muc: components["schemas"]["OverviewUnavailable"] }) {
@@ -129,22 +146,38 @@ function LucNay() {
       {data ? `Không đọc được bản mới. Đang hiện bản đọc lúc ${dinhDangGio(data.read_at)} của ngày bán ${ngayBan(data.sale_date)}.` : "Không đọc được tổng quan."}
     </AlertDescription></Alert>}
     {data && <>
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-        <Muc ten={data.provisional_sales.name}>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <TheSo ten={data.serving_guests.name} nhanManh>
+          <So>{data.serving_guests.quantity} bàn</So>
+        </TheSo>
+        <TheSo ten={data.provisional_sales.name}>
           <So>{tien.format(data.provisional_sales.amount_vnd)} đ</So>
-          <p className="text-sm text-muted-foreground">Tiền bán tạm tính, chưa đối soát.</p>
-        </Muc>
-        <Muc ten={data.sales_progress.name} id={khoiLucNay.tienDo} canChuY={data.sales_progress.status === "unavailable"}>
+          <p className="text-sm text-muted-foreground">Chưa đối soát</p>
+        </TheSo>
+        <TheSo ten={data.sales_progress.name} id={khoiLucNay.tienDo} canChuY={data.sales_progress.status === "unavailable"}>
           {data.sales_progress.status === "available"
-            ? <So>{data.sales_progress.served_banh} / {data.sales_progress.minimum_banh} bánh</So>
+            ? <>
+              <So>{data.sales_progress.served_banh} / {data.sales_progress.minimum_banh} bánh</So>
+              {data.sales_progress.minimum_banh > 0 && <div role="img"
+                aria-label={`Đã bán ${data.sales_progress.served_banh} / ${data.sales_progress.minimum_banh} bánh`}
+                className="mt-auto h-1.5 overflow-hidden rounded-full bg-muted">
+                <span className="block h-full rounded-full bg-brand" style={{
+                  width: `${Math.min(100, Math.max(0,
+                    data.sales_progress.served_banh / data.sales_progress.minimum_banh * 100))}%`,
+                }} />
+              </div>}
+            </>
             : <ChuaCo muc={data.sales_progress} />}
-        </Muc>
-        <Muc ten={data.serving_guests.name}><So>{data.serving_guests.quantity} bàn</So><p className="text-sm text-muted-foreground">{data.serving_guests.quantity} bàn đang phục vụ</p></Muc>
-        <Muc ten={data.workers_present.name} id={khoiLucNay.nguoiDangLam} canChuY={data.workers_present.status === "unavailable"}>
+        </TheSo>
+        <TheSo ten={data.workers_present.name} id={khoiLucNay.nguoiDangLam} canChuY={data.workers_present.status === "unavailable"}>
           {data.workers_present.status === "available"
-            ? <So>{data.workers_present.worker_count} người</So>
+            ? <>
+              <So>{data.workers_present.worker_count} người</So>
+              {data.shortages.workers.status === "available" && data.shortages.workers.short
+                && <Badge variant="destructive" className="w-fit text-sm">Thiếu {data.shortages.workers.missing_workers} người</Badge>}
+            </>
             : <ChuaCo muc={data.workers_present} />}
-        </Muc>
+        </TheSo>
       </div>
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
         <Muc ten="Đã ra"><CacPhan data={data.served_portions} /></Muc>

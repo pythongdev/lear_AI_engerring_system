@@ -176,7 +176,7 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
     voiBackend(() => cho);
     expect(within(vungKy()).getByRole("status").textContent).toBe("Đang đọc tổng kết kỳ…");
     const lucNay = screen.getByRole("region", { name: "Lúc này" });
-    expect(await within(lucNay).findByText("4 bàn đang phục vụ")).toBeTruthy();
+    expect(await within(lucNay).findByText("4 bàn")).toBeTruthy();
     expect(lucNay.compareDocumentPosition(vungKy()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Lúc này", level: 2 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Tổng kết theo kỳ", level: 2 })).toBeTruthy();
@@ -252,7 +252,7 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
     voiBackend(() => ({ status: 500, body: { code: "internal_error" } }));
     await within(vungKy()).findByRole("alert");
     const lucNay = screen.getByRole("region", { name: "Lúc này" });
-    expect(within(lucNay).getByText("4 bàn đang phục vụ")).toBeTruthy();
+    expect(within(lucNay).getByText("4 bàn")).toBeTruthy();
     expect(within(lucNay).getByRole("region", { name: "Tiền bán tạm tính" })).toBeTruthy();
     expect(within(lucNay).queryByRole("alert")).toBeNull();
   });
