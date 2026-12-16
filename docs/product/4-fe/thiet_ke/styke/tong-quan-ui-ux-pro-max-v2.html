@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tổng quan · bản 2 ui-ux-pro-max</title>
+<!--
+  BẢN THỬ 2 — đề xuất, không phải hợp đồng. T-509, 2026-12-16, chủ repo: "dùng ui-ux-pro-max thiết kế lại cho đẹp hơn".
+  Số lấy theo trang thật /chu-quan?ky=thang ngày 16/12/2026 (dữ liệu dev), để so cạnh nhau.
+  Lệnh plugin đã chạy:
+    search.py "restaurant owner operations dashboard mobile calm" --design-system --density 7 --variance 3
+  Plugin gợi ý: Minimalism & Swiss, "KPI / Status Strip > danh sách", viền 1 px, nhãn trạng thái có nghĩa.
+  KHÔNG lấy từ plugin: màu xanh dương #2563EB và font Lora/Raleway (lời 1 của T-492 — chỉ trung tính, --brand,
+  --destructive; font hệ thống đủ dấu tiếng Việt).
+  Luật giữ: ADR-152 — việc trước số, chữ năm bậc 14/16/20/24/30, lề năm bậc 4/8/12/16/24, Card phẳng,
+  chạm >= 44 px, gọn mà đủ dòng (không bớt khối, không bớt dòng). Màu dưới đây chép đúng token của
+  fe/src/app/globals.css; route và component thật do docs/product/4-fe/01-khung-fe.md nắm.
+  So với bản 1 (tong-quan-ui-ux-pro-max.html) và trang thật, đổi CÁCH BÀY ở bảy chỗ — xem khối "Đổi gì" cuối trang.
+-->
+<style>
+:root{
+  --background:#fff;--foreground:#1c1c1c;--card:#fff;--muted:#f5f5f5;--muted-foreground:#737373;
+  --border:#e5e5e5;--primary:#2b2b2b;--primary-foreground:#fafafa;
+  --brand:#C2410C;--brand-foreground:#fafafa;--brand-soft:#FDECDC;--brand-soft-foreground:#9A3412;
+  --success:#15803D;--destructive:#DC2626;--destructive-soft:#FEF2F2;
+  --page:#fafafa;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--r:12px;
+}
+.dark{
+  --background:#1c1c1c;--foreground:#fafafa;--card:#2b2b2b;--muted:#3a3a3a;--muted-foreground:#a3a3a3;
+  --border:rgba(255,255,255,.1);--primary:#e5e5e5;--primary-foreground:#2b2b2b;
+  --brand:#FF7A1A;--brand-foreground:#2b2b2b;--brand-soft:#3A2A18;--brand-soft-foreground:#FF7A1A;
+  --success:#4ADE80;--destructive:#F87171;--destructive-soft:rgba(248,113,113,.12);
+  --page:#141414;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+html.dark{color-scheme:dark}
+body{margin:0;background:var(--page);color:var(--foreground);
+  font:400 16px/24px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+.t-sm{font-size:14px;line-height:20px}.t-xl{font-size:20px;line-height:28px}
+.t-2xl{font-size:24px;line-height:32px}.t-3xl{font-size:30px;line-height:36px}
+.mu{color:var(--muted-foreground)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Thanh của bản thử — không phải giao diện */
+.design-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);align-items:center;
+  padding:var(--s2) var(--s4);background:#111;color:#eee;font-size:14px;line-height:20px}
+.design-bar label{display:flex;gap:var(--s1);align-items:center;min-height:44px;cursor:pointer}
+.cn{display:none;font:600 12px/16px ui-monospace,Menlo,monospace;color:#7c3aed;background:#f3e8ff;border-radius:4px;padding:0 var(--s1);width:max-content}
+.show-names .cn{display:block}
+.show-names [data-component]{outline:1px dashed #a78bfa;outline-offset:-1px}
+
+/* Khung */
+.wrap{max-width:1120px;margin:0 auto;padding:0 0 var(--s6)}
+.le{padding:0 var(--s4)}
+@media (min-width:640px){.wrap{padding:0 var(--s6) var(--s6)}.le{padding:0}}
+.head{display:flex;align-items:center;gap:var(--s3);padding:var(--s6) var(--s4) var(--s4)}
+@media (min-width:640px){.head{padding:var(--s6) 0 var(--s4)}}
+.head h1{margin:0;font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.01em}
+.head p{margin:0}
+.icon-btn{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid var(--border);border-radius:10px;
+  background:var(--card);color:var(--foreground);cursor:pointer;transition:background .15s}
+.icon-btn:hover{background:var(--muted)}
+
+/* Thẻ: sát mép dưới 640 px, bo từ 640 px (theSatMep) */
+.card{background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+@media (min-width:640px){.card{border:1px solid var(--border);border-radius:var(--r)}}
+.card-pad{padding:var(--s4)}
+.stack{display:grid;gap:var(--s3)}
+.sec{margin-top:var(--s6)}
+.sec-title{display:flex;align-items:baseline;gap:var(--s2);margin:0 0 var(--s3);font-size:20px;line-height:28px;font-weight:700}
+.sec-title small{font-size:14px;line-height:20px;font-weight:400;color:var(--muted-foreground)}
+
+/* Nhãn */
+.badge{display:inline-flex;align-items:center;gap:var(--s1);border-radius:999px;padding:0 var(--s2);
+  font-size:12px;line-height:20px;font-weight:600;white-space:nowrap}
+.b-danger{background:var(--destructive-soft);color:var(--destructive)}
+.b-brand{background:var(--brand-soft);color:var(--brand-soft-foreground)}
+.b-muted{background:var(--muted);color:var(--muted-foreground)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--destructive);flex:none}
+
+/* ===== Dải việc cần để ý ===== */
+.attn{position:relative;overflow:hidden}
+.attn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--destructive)}
+.attn-head{display:flex;align-items:center;gap:var(--s3);padding:var(--s4) var(--s4) var(--s2) var(--s6)}
+.attn-head svg{color:var(--destructive)}
+.attn-head b{font-size:16px}
+.attn-cols{display:grid}
+@media (min-width:1024px){.attn-cols{grid-template-columns:1fr 1fr;column-gap:var(--s6)}}
+.grp{padding:0 var(--s4) var(--s2) var(--s6)}
+.grp h3{margin:var(--s2) 0 0;font-size:14px;line-height:20px;font-weight:600;color:var(--muted-foreground)}
+.task{display:flex;align-items:center;gap:var(--s3);min-height:44px;padding:var(--s2) 0;text-decoration:none;
+  border-bottom:1px solid var(--border)}
+.task:last-child{border-bottom:0}
+.task:hover .task-t{text-decoration:underline;text-underline-offset:3px}
+.task-b{flex:1;min-width:0}
+.task-t{display:block;font-size:14px;line-height:20px;font-weight:500}
+.task-d{display:block;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.task .go{color:var(--muted-foreground);width:16px;height:16px}
+.task-aside{font-size:14px;color:var(--muted-foreground);text-decoration:underline;text-underline-offset:3px;min-height:44px;
+  display:flex;align-items:center;margin-left:calc(var(--s4) + 8px)}
+
+/* ===== Lối vào Quản lý hôm nay ===== */
+.entry{display:flex;align-items:center;gap:var(--s3);min-height:64px;padding:var(--s3) var(--s4);text-decoration:none}
+.entry .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--brand-soft);color:var(--brand)}
+.entry:hover{background:var(--muted)}
+
+/* ===== Bốn thẻ số ===== */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);padding:0 var(--s4)}
+@media (min-width:640px){.kpis{padding:0}}
+@media (min-width:1024px){.kpis{grid-template-columns:repeat(4,1fr);gap:var(--s3)}}
+.kpi{display:flex;flex-direction:column;gap:var(--s1);min-height:128px;padding:var(--s4);background:var(--card);
+  border:1px solid var(--border);border-radius:var(--r)}
+.kpi .lbl{font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.kpi strong{font-size:30px;line-height:36px;font-weight:700;letter-spacing:-.02em}
+.kpi .sub{font-size:14px;line-height:20px;color:var(--muted-foreground);margin-top:auto}
+.kpi.lead{background:var(--brand-soft);border-color:transparent}
+.kpi.lead .lbl,.kpi.lead .sub{color:var(--brand-soft-foreground)}
+.kpi.lead strong{color:var(--brand)}
+.kpi .warn{display:flex;min-height:44px;align-items:center;text-decoration:none;gap:var(--s2);align-items:flex-start;font-size:14px;line-height:20px;font-weight:500;margin-top:auto}
+.kpi a.warn{text-decoration:underline;text-underline-offset:3px}
+
+/* ===== Danh sách gập ===== */
+.group > details + details{border-top:1px solid var(--border)}
+summary{list-style:none;display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s4);
+  cursor:pointer;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary .cnt{margin-left:auto;font-size:14px;font-weight:400;color:var(--muted-foreground)}
+summary .chev{width:16px;height:16px;color:var(--muted-foreground);transition:transform .2s}
+details[open] > summary .chev{transform:rotate(180deg)}
+summary > svg:first-child{color:var(--muted-foreground)}
+.body{padding:0 var(--s4) var(--s4)}
+.empty{margin:0;padding:var(--s3);border-radius:8px;background:var(--muted);font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;align-items:center;gap:var(--s3);min-height:44px;padding:var(--s2) 0;border-top:1px solid var(--border);font-size:14px;line-height:20px}
+.rows li:first-child{border-top:0}
+.rows .r{margin-left:auto;text-align:right}
+.rows .r small{display:block;color:var(--muted-foreground)}
+.sub-h{margin:var(--s3) 0 0;font-size:14px;line-height:20px;font-weight:600;color:var(--muted-foreground)}
+.need{display:grid;gap:0}
+@media (min-width:1024px){.need{grid-template-columns:repeat(3,1fr);gap:var(--s6)}}
+
+/* ===== Form tối thiểu ===== */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.field{display:grid;gap:var(--s1)}
+.field label{font-size:14px;line-height:20px;font-weight:600}
+.field input{min-height:44px;width:100%;padding:0 var(--s3);border:1px solid var(--border);border-radius:10px;
+  background:var(--background);color:var(--foreground);font:inherit;font-size:16px}
+.hint{font-size:14px;line-height:20px;color:var(--muted-foreground);margin:var(--s2) 0 var(--s3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 var(--s4);
+  border-radius:10px;border:1px solid transparent;background:var(--primary);color:var(--primary-foreground);
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+.btn.ghost{background:transparent;border-color:var(--border);color:var(--foreground);width:auto}
+.btn.ghost:hover{background:var(--muted)}
+@media (min-width:640px){.btn.full-sm{width:auto}}
+
+/* ===== Kỳ ===== */
+.period-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);justify-content:space-between}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);padding:var(--s1);border-radius:12px;background:var(--muted);width:100%}
+@media (min-width:640px){.seg{width:360px}}
+.seg button{min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--muted-foreground);
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--foreground);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.range{margin:var(--s2) 0 var(--s3);font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);padding:0 var(--s4)}
+@media (min-width:640px){.sum{padding:0;gap:var(--s3)}}
+.sum > div{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s3);background:var(--card);border:1px solid var(--border);border-radius:var(--r)}
+.sum span{font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.sum strong{font-size:20px;line-height:28px;font-weight:700}
+@media (min-width:640px){.sum strong{font-size:24px;line-height:32px}}
+.delta-down,.sum .delta-down{color:var(--destructive);font-weight:600}
+
+.period-grid{display:grid;gap:var(--s3)}
+@media (min-width:1024px){.period-grid{grid-template-columns:3fr 2fr;align-items:start}}
+
+/* Doanh thu */
+.rev-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s2) var(--s3)}
+.rev-top strong{font-size:30px;line-height:36px;font-weight:700;letter-spacing:-.02em}
+.part{padding:var(--s4);border-top:1px solid var(--border)}
+.part h3{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s2);font-size:16px;line-height:24px}
+.chan li{align-items:flex-start}
+.chan .nm{flex:1;min-width:0}
+.chan .nm small{display:block;color:var(--muted-foreground)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
+@media (min-width:640px){.chips{grid-template-columns:repeat(6,1fr)}}
+.chip{display:grid;place-items:center;min-height:44px;border:1px solid var(--border);border-radius:10px;
+  font-size:14px;font-weight:500;text-decoration:none}
+.chip:hover{background:var(--muted)}
+.rank{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--muted);
+  color:var(--muted-foreground);font-size:12px;font-weight:700;flex:none}
+.rank.top{background:var(--brand-soft);color:var(--brand-soft-foreground)}
+.more{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;text-decoration:none;color:var(--muted-foreground)}
+
+/* Cần mua thêm */
+.buy li{flex-wrap:wrap}
+.buy .nm{flex:1;min-width:60%}
+.buy .nm small{display:block;color:var(--muted-foreground)}
+.buy .act{display:flex;justify-content:flex-end;width:100%}
+
+/* Từng ngày */
+.days li{gap:var(--s2)}
+.days .d{display:flex;align-items:center;min-height:44px;width:56px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.days .m{flex:1;color:var(--muted-foreground)}
+
+/* Hiệu quả */
+.hq{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.hq div{display:flex;flex-direction:column;gap:var(--s1)}
+.hq span{font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.hq strong{font-size:24px;line-height:32px;font-weight:700}
+
+/* Đề xuất */
+.tip{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--border);font-size:14px;line-height:20px}
+.tip:first-of-type{border-top:0;padding-top:0}
+.tip code{display:grid;place-items:center;height:24px;padding:0 var(--s2);border-radius:6px;background:var(--muted);
+  font:700 12px/16px ui-monospace,Menlo,monospace;flex:none}
+.tip a{display:inline-flex;align-items:center;gap:var(--s1);min-height:44px;font-weight:600;text-decoration:none;color:var(--brand)}
+.tip a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Đổi gì */
+.notes{margin-top:var(--s6);padding:var(--s4);font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.notes ol{margin:var(--s2) 0 0;padding-left:var(--s6)}
+.notes li{margin-bottom:var(--s1)}
+</style>
+</head>
+<body>
+<div class="design-bar">
+  <b>Bản thử 2 · Tổng quan · ui-ux-pro-max</b>
+  <label><input type="checkbox" id="show-names"> Hiện tên các khối</label>
+  <label><input type="checkbox" id="dark"> Chế độ tối</label>
+  <span>Đề xuất; số chép từ trang thật ngày 16/12/2026 (dữ liệu dev). Không đọc API, không lưu.</span>
+</div>
+
+<div class="wrap">
+  <header class="head" data-component="DauTrang">
+    <div style="flex:1">
+      <div class="cn">DauTrang</div>
+      <h1>Tổng quan</h1>
+      <p class="t-sm mu">Đọc lúc 13:50:24 · 16/12/2026 · giờ Việt Nam</p>
+    </div>
+    <button class="icon-btn" type="button" aria-label="Đọc lại số liệu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+    </button>
+  </header>
+
+  <!-- ===== Việc trước số: dải việc cần để ý ===== -->
+  <section class="card attn" aria-labelledby="h-attn" data-component="DaiCanDeY">
+    <div class="attn-head">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <b id="h-attn" style="flex:1">9 việc cần để ý</b>
+      <span class="cn">DaiCanDeY</span>
+    </div>
+    <div class="attn-cols">
+      <div class="grp">
+        <h3>Lúc này · 3</h3>
+        <a class="task" href="#toi-thieu"><span class="dot"></span><span class="task-b"><span class="task-t">Chưa nhập số tối thiểu của ngày</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="task" href="#nguoi-dang-lam"><span class="dot"></span><span class="task-b"><span class="task-t">POS chưa khai số người đang làm</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="task" href="#con-thieu-gi"><span class="dot"></span><span class="task-b"><span class="task-t">Nên kiểm tra nguyên liệu</span><span class="task-d">Bột bánh cuốn, Nhân thịt, Trứng</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="task-aside" href="#">Mở Khoản chi</a>
+      </div>
+      <div class="grp">
+        <h3>Kỳ tháng này · 6</h3>
+        <a class="task" href="#doi-soat"><span class="dot"></span><span class="task-b"><span class="task-t">12 ngày trong kỳ chưa đối soát</span><span class="task-d">Doanh thu kỳ chưa chắc</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="task" href="#doanh-thu"><span class="dot"></span><span class="task-b"><span class="task-t">Doanh thu kỳ này giảm 59% so với kỳ trước</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="task" href="#theo-kenh"><span class="dot"></span><span class="task-b"><span class="task-t">Doanh thu giảm từ 20% trở lên ở 4 kênh</span><span class="task-d">Tại bàn (quét QR và nhân viên đặt hộ), Web giao hàng, Web đến lấy, Đặt trước qua điện thoại</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="task" href="#can-mua"><span class="dot"></span><span class="task-b"><span class="task-t">Còn dùng ít hơn số ngày muốn đủ</span><span class="task-d">Bột bánh cuốn, Nhân thịt, Trứng, test-tổng quan kho-29, test-tổng quan kho-60, test-tổng quan kho-88</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="task" href="#tung-ngay"><span class="dot"></span><span class="task-b"><span class="task-t">2 ngày số người POS khai ít hơn số tối thiểu</span><span class="task-d">04/12, 07/12/2026</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="task" href="#tung-ngay"><span class="dot"></span><span class="task-b"><span class="task-t">10 ngày chưa nhập số tối thiểu</span><span class="task-d">05/12, 08/12, 09/12, 10/12, 11/12, 12/12, 13/12, 14/12, 15/12, 16/12/2026</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LÚC NÀY ===== -->
+  <section class="sec" aria-labelledby="h-luc-nay">
+    <h2 class="sec-title le" id="h-luc-nay">Lúc này <small>không cộng vào kỳ</small></h2>
+    <div class="stack">
+      <a class="card entry" href="quan-ly-ngay-ui-ux-pro-max.html" data-component="LoiVaoQuanLyNgay">
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h3"/></svg></span>
+        <span style="flex:1"><b style="display:block">Quản lý hôm nay</b><span class="t-sm mu">Người làm · việc giao · nguyên liệu · cuối buổi</span></span>
+        <svg class="mu" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </a>
+
+      <div class="kpis" data-component="TheSo">
+        <div class="kpi lead"><span class="lbl">Khách đang được phục vụ</span><strong class="num">1 bàn</strong><span class="sub">tại quán</span></div>
+        <div class="kpi"><span class="lbl">Tiền bán tạm tính</span><strong class="num">0 đ</strong><span class="sub">Chưa đối soát</span></div>
+        <div class="kpi"><span class="lbl">Tiến độ bán trong buổi</span><span class="badge b-danger" style="width:max-content">Cần chú ý</span>
+          <a class="warn" href="#toi-thieu"><span class="dot"></span>Chưa nhập số tối thiểu của ngày</a></div>
+        <div class="kpi" id="nguoi-dang-lam"><span class="lbl">Người thực tế đang làm</span><span class="badge b-danger" style="width:max-content">Cần chú ý</span>
+          <span class="warn"><span class="dot"></span>POS chưa khai số người đang làm</span></div>
+      </div>
+
+      <div class="card group" data-component="BangDuLieu">
+        <details open>
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Đã ra · tại quán<span class="cnt">trống</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="body"><p class="t-sm mu" style="margin:0 0 8px">Mốc nguồn: 13:50:24</p><p class="empty">Chưa có món nào đã ra tại quán.</p></div>
+        </details>
+        <details>
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Còn thiếu · tại quán<span class="cnt">trống</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="body"><p class="empty">Không món nào còn thiếu tại quán.</p></div>
+        </details>
+        <details>
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></svg>Giao hàng trực tuyến<span class="cnt">trống</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="body"><p class="empty">Chưa có đơn giao hàng trực tuyến lúc này.</p></div>
+        </details>
+      </div>
+
+      <div class="card group" id="con-thieu-gi" data-component="NguyenLieuCanDeY">
+        <details open>
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M6 7v13h12V7M9 4h6"/></svg>Còn thiếu gì<span class="badge b-danger">Cần chú ý</span><span class="cnt">3 cần kiểm tra</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="body need">
+            <div>
+              <p class="sub-h">Nguyên liệu</p>
+              <ul class="rows">
+                <li>Bột bánh cuốn<span class="r num">Còn 1</span><span class="badge b-danger">Nên kiểm tra</span></li>
+                <li>Nhân thịt<span class="r num">Còn 0,5</span><span class="badge b-danger">Nên kiểm tra</span></li>
+                <li>Trứng<span class="r num">Còn 1 vỉ</span><span class="badge b-danger">Nên kiểm tra</span></li>
+                <li class="mu">Các thứ khác (30)<svg class="r" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></li>
+              </ul>
+            </div>
+            <div>
+              <p class="sub-h">Thiếu người</p>
+              <ul class="rows"><li><span class="dot"></span>POS chưa khai số người đang làm</li></ul>
+            </div>
+            <div>
+              <p class="sub-h">Món</p>
+              <ul class="rows"><li class="mu">Không món nào thiếu</li></ul>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <form class="card card-pad" id="toi-thieu" data-component="FormToiThieu" novalidate>
+        <h3 class="t-xl" style="margin:0 0 12px">Số tối thiểu của ngày</h3>
+        <div class="form-grid">
+          <div class="field"><label for="min-banh">Số bánh tối thiểu</label><input id="min-banh" type="number" inputmode="numeric" min="0"></div>
+          <div class="field"><label for="min-nguoi">Số người tối thiểu</label><input id="min-nguoi" type="number" inputmode="numeric" min="0" aria-describedby="h-min"></div>
+        </div>
+        <p class="hint" id="h-min">Dưới số này, thẻ Người đang làm báo thiếu.</p>
+        <button class="btn full-sm" type="submit">Lưu số tối thiểu</button>
+        <p class="t-sm mu" role="status" id="f-status" style="margin:8px 0 0"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== TỔNG KẾT THEO KỲ ===== -->
+  <section class="sec" aria-labelledby="h-ky">
+    <div class="le">
+      <div class="period-head" data-component="BoChonKy">
+        <h2 class="sec-title" id="h-ky" style="margin:0">Tổng kết theo kỳ</h2>
+        <div class="seg" role="group" aria-label="Chọn kỳ">
+          <button type="button" aria-pressed="false">Hôm nay</button>
+          <button type="button" aria-pressed="false">Tuần này</button>
+          <button type="button" aria-pressed="true">Tháng này</button>
+        </div>
+      </div>
+      <p class="range" id="ky-tom-tat">01/12–16/12/2026 (16 ngày) · so với 01/11–16/11/2026</p>
+    </div>
+    <div class="sum" data-component="TomTatKy">
+      <div><span>Tiền bán</span><strong class="num">5,41 tr</strong><span class="delta-down" aria-label="Giảm 59 phần trăm so với kỳ trước">↓ 59%</span></div>
+      <div><span>Người làm</span><strong class="num">4</strong><span>26 ngày công</span></div>
+      <div><span>Chưa đối soát</span><strong class="num" style="color:var(--destructive)">12</strong><span>ngày</span></div>
+    </div>
+
+    <div class="period-grid" style="margin-top:12px">
+      <div class="stack">
+        <!-- Doanh thu: một thẻ, bốn phần -->
+        <div class="card" id="doanh-thu" data-component="DoanhThuKy">
+          <div class="card-pad">
+            <h3 style="display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:16px">Doanh thu trong kỳ <span class="badge b-danger">Cần chú ý</span></h3>
+            <div class="rev-top"><strong class="num">5.414.000 đ</strong><span class="delta-down t-sm">↓ 59% · kỳ trước 13.079.000 đ</span></div>
+            <p class="t-sm mu" style="margin:4px 0 0">Sau hoàn · 122 đơn (kỳ trước 292 đơn). Đơn là hoá đơn; một phiên bàn là một hoá đơn.</p>
+          </div>
+          <div class="part" id="theo-kenh">
+            <h3>Theo kênh <span class="badge b-danger">Cần chú ý</span></h3>
+            <ul class="rows chan">
+              <li><span class="nm">Tại bàn (quét QR và nhân viên đặt hộ)<small class="num">kỳ trước 9.268.000 đ · giảm 57%</small></span><b class="num">4.018.000 đ</b></li>
+              <li><span class="nm">Web giao hàng<small class="num">kỳ trước 1.659.000 đ · giảm 68%</small></span><b class="num">532.000 đ</b></li>
+              <li><span class="nm">Web đến lấy<small class="num">kỳ trước 864.000 đ · giảm 61%</small></span><b class="num">334.000 đ</b></li>
+              <li><span class="nm">Đặt trước qua điện thoại<small class="num">kỳ trước 1.288.000 đ · giảm 59%</small></span><b class="num">530.000 đ</b></li>
+            </ul>
+          </div>
+          <div class="part" id="doi-soat">
+            <h3>Đối soát <span class="badge b-danger">12 ngày chưa</span></h3>
+            <p class="t-sm mu" style="margin:0 0 8px">Doanh thu kỳ chưa chắc. Chạm một ngày để đối soát.</p>
+            <div class="chips num">
+              <a class="chip" href="#">03/12</a><a class="chip" href="#">06/12</a><a class="chip" href="#">07/12</a><a class="chip" href="#">08/12</a>
+              <a class="chip" href="#">09/12</a><a class="chip" href="#">10/12</a><a class="chip" href="#">11/12</a><a class="chip" href="#">12/12</a>
+              <a class="chip" href="#">13/12</a><a class="chip" href="#">14/12</a><a class="chip" href="#">15/12</a><a class="chip" href="#">16/12</a>
+            </div>
+          </div>
+          <div class="part">
+            <h3>Món bán chạy</h3>
+            <ol class="rows num" id="mon"></ol>
+          </div>
+        </div>
+
+        <div class="card group" data-component="NguoiLamTrongKy">
+          <details open>
+            <summary>Người làm trong kỳ<span class="badge b-danger">Cần chú ý</span><span class="cnt">4 người · 26 công</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="body">
+              <p class="t-sm mu" style="margin:0">Một người đi làm một ngày là 1 ngày công.</p>
+              <ul class="rows">
+                <li><span style="flex:1">Người đứng quầy<small class="mu" style="display:block">Đơn ở quầy 122 · Lần giao 16 · Huỷ 0 · Hoàn 0</small></span><b class="num">7 công</b></li>
+                <li><span style="flex:1">Người tráng bánh<small class="mu" style="display:block">Đơn ở quầy 0 · Lần giao 0 · Huỷ 0 · Hoàn 0</small></span><b class="num">7 công</b></li>
+                <li><span style="flex:1">Người gấp bánh<small class="mu" style="display:block">Đơn ở quầy 0 · Lần giao 0 · Huỷ 0 · Hoàn 0</small></span><b class="num">7 công</b></li>
+                <li><span style="flex:1">Người canh &amp; dọn<small class="mu" style="display:block">Đơn ở quầy 0 · Lần giao 0 · Huỷ 0 · Hoàn 0</small></span><b class="num">5 công</b></li>
+              </ul>
+              <p class="sub-h" id="tung-ngay">Số người từng ngày · tối thiểu / POS khai</p>
+              <ul class="rows days num" id="days"></ul>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card group" id="can-mua" data-component="CanMuaThem">
+          <details open>
+            <summary>Cần mua thêm<span class="badge b-brand">chờ quyết</span><span class="cnt">6 thứ</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="body">
+              <p class="t-sm mu" style="margin:0">Gợi ý, chủ quán quyết.</p>
+              <ul class="rows buy" id="buy"></ul>
+              <a class="more" href="#">Xem các thứ đã đủ (27)</a>
+            </div>
+          </details>
+        </div>
+
+        <div class="card group" data-component="NguyenLieuDaDung">
+          <details>
+            <summary>Nguyên liệu trong kỳ<span class="cnt">nhập / dùng</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="body"><p class="empty">Danh sách nhập / dùng từng nguyên liệu (như trang thật).</p></div>
+          </details>
+        </div>
+
+        <div class="card card-pad" data-component="HieuQuaCongViec">
+          <h3 style="margin:0 0 12px;font-size:16px">Hiệu quả công việc</h3>
+          <div class="hq">
+            <div><span>Doanh thu / ngày công</span><strong class="num">208.230 đ</strong></div>
+            <div><span>Đơn / người</span><strong class="num">30,5</strong></div>
+          </div>
+        </div>
+
+        <div class="card card-pad" data-component="DeXuatCaiThien">
+          <h3 style="display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:16px">Đề xuất cải thiện <span class="badge b-muted">6</span></h3>
+          <p class="t-sm mu" style="margin:0 0 12px">Gợi ý, chủ quán quyết.</p>
+          <div id="tips"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="notes le">
+    <b style="color:var(--foreground)">Đổi gì so với trang thật</b> (chỉ cách bày; không bớt khối, không bớt dòng — ADR-152 điểm 7):
+    <ol>
+      <li><b>Dải việc cần để ý</b>: nền trung tính với một vạch đỏ ở mép, thay cho cả khối nền đỏ. Mỗi việc là một hàng chạm 44 px, có chấm đỏ và mũi tên, không gạch chân. Chi tiết dài (danh sách ngày, tên nguyên liệu) xuống dòng phụ màu nhạt. Từ 1024 px thì chia hai cột <i>Lúc này</i> · <i>Kỳ</i>.</li>
+      <li><b>Thẻ số</b>: số chính cỡ 30 px. Thẻ khách đang phục vụ dùng nền <code>--brand-soft</code> thay vì phủ kín cam. Thẻ cần chú ý giữ nền thẻ, chỉ còn nhãn và chấm đỏ.</li>
+      <li><b>Ba danh sách <i>Đã ra · Còn thiếu · Giao hàng</i></b> chung một thẻ, ngăn bằng đường kẻ, thay vì ba thẻ rời.</li>
+      <li><b>Form số tối thiểu</b>: hai ô đứng cạnh nhau. Từ 640 px nút không kéo hết bề rộng.</li>
+      <li><b>Kỳ</b>: bộ chọn kỳ đứng cùng hàng với tiêu đề từ 640 px. Ngày chưa đối soát thành lưới ô 44 px. Món bán chạy có cột hạng, số đứng bên phải.</li>
+      <li><b>Từ 1024 px</b> phần kỳ chia hai cột: doanh thu và người làm bên trái; cần mua, nguyên liệu, hiệu quả, đề xuất bên phải.</li>
+      <li><b>Đề xuất</b>: khung trung tính, link <i>Xem …</i> màu <code>--brand</code>, đứng riêng một dòng 44 px.</li>
+    </ol>
+    <p style="margin:8px 0 0">Chưa đổi: thanh điều hướng chung của chủ quán (ở 390 px nó xuống ba dòng). Đó là layout dùng chung mọi trang, nên tách thành việc riêng nếu chủ repo muốn.</p>
+  </aside>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const chev = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+const mon = [['Bánh cuốn',641],['Giò bán rời',114],['Bánh trứng vàng',62],['Bánh trứng chín',57],['Bánh trứng tái',53],['Suất trứng vàng',33],['Suất giò',30],['Đầy đủ trứng vàng',29],['Đầy đủ trứng chín',28],['Đầy đủ trứng tái',27],['Suất trứng tái',26]];
+$('#mon').innerHTML = mon.map(([t,n],i)=>`<li><span class="rank${i<3?' top':''}">${i+1}</span>${t}<span class="r">${n}</span></li>`).join('');
+const buy = [['Bột bánh cuốn','~0,2','9,8'],['Nhân thịt','~0,2','4,9'],['Trứng','~0,2','9,8 vỉ'],['test-tổng quan kho-29','~2,3','2 kg'],['test-tổng quan kho-60','~2,3','2 kg'],['test-tổng quan kho-88','~2,3','2 kg']];
+$('#buy').innerHTML = buy.map(([t,c,l])=>`<li><span class="nm"><b>${t}</b><small class="num">còn ${c} ngày · muốn đủ 3 ngày (mặc định)</small><small class="num">Lượng gợi ý: ${l} · gợi ý, chủ quán quyết</small></span><span class="t-sm mu">Chưa có giá</span><span class="act"><button class="btn ghost" type="button">Đặt số ngày muốn đủ</button></span></li>`).join('');
+const days = [['01/12','4','4',''],['02/12','4','Chưa khai',''],['03/12','4','4',''],['04/12','4','3','Khai ít hơn số tối thiểu'],['05/12','Chưa đặt','4','Chưa đặt số tối thiểu'],['06/12','4','4',''],['07/12','4','3','Khai ít hơn số tối thiểu']]
+  .concat(['08','09','10','11','12','13','14','15','16'].map(d=>[d+'/12','Chưa đặt','Chưa khai','Chưa đặt số tối thiểu']));
+$('#days').innerHTML = days.map(([d,m,p,w])=>`<li><a class="d" href="#">${d}</a><span class="m">${m} / ${p}</span>${w?`<span class="badge b-danger">${w}</span>`:''}</li>`).join('');
+const tips = [
+  ['R1','Doanh thu kỳ này giảm 59% so với kỳ trước.','#doanh-thu','Xem doanh thu'],
+  ['R2','Doanh thu giảm từ 20% trở lên ở: Tại bàn (quét QR và nhân viên đặt hộ), Web giao hàng, Web đến lấy, Đặt trước qua điện thoại.','#theo-kenh','Xem theo kênh'],
+  ['R3','Còn dùng ít hơn số ngày muốn đủ: Bột bánh cuốn, Nhân thịt, Trứng, test-tổng quan kho-29, test-tổng quan kho-60, test-tổng quan kho-88.','#can-mua','Xem cần mua thêm'],
+  ['R4','2 ngày số người POS khai ít hơn số tối thiểu: 04/12/2026, 07/12/2026.','#tung-ngay','Xem người làm'],
+  ['R5','10 ngày chưa nhập số tối thiểu: 05/12/2026, 08/12/2026, 09/12/2026, 10/12/2026, 11/12/2026, 12/12/2026, 13/12/2026, 14/12/2026, 15/12/2026, 16/12/2026.','#tung-ngay','Xem người làm'],
+  ['R6','11 ngày trước hôm nay chưa đối soát: 03/12/2026, 06/12/2026, 07/12/2026, 08/12/2026, 09/12/2026, 10/12/2026, 11/12/2026, 12/12/2026, 13/12/2026, 14/12/2026, 15/12/2026.','#doi-soat','Xem đối soát']];
+$('#tips').innerHTML = tips.map(([c,t,h,l])=>`<div class="tip"><code>${c}</code><div>${t}<br><a href="${h}">${l}${chev}</a></div></div>`).join('');
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x===b));
+}));
+$('#toi-thieu').addEventListener('submit', e => { e.preventDefault(); $('#f-status').textContent = 'Đã lưu (minh hoạ, không gửi đi).'; });
+$('#show-names').addEventListener('change', e => document.body.classList.toggle('show-names', e.target.checked));
+$('#dark').addEventListener('change', e => document.documentElement.classList.toggle('dark', e.target.checked));
+</script>
+</body>
+</html>
