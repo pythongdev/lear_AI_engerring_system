@@ -34,6 +34,7 @@ const (
 	CodeMessageRecipientInvalid        Code = "message_recipient_invalid"
 	CodeStationMessageNotFound         Code = "station_message_not_found"
 	CodeQuickReminderNotFound          Code = "quick_reminder_not_found"
+	CodeQuickNoteNotFound              Code = "quick_note_not_found"
 	CodeGoogleLoginDisabled            Code = "google_login_disabled"
 	CodeGoogleTokenInvalid             Code = "google_token_invalid"
 	CodeIdentifierInvalid              Code = "identifier_invalid"
@@ -212,6 +213,7 @@ var statusOf = map[Code]int{
 	CodeMessageRecipientInvalid:        422,
 	CodeStationMessageNotFound:         404,
 	CodeQuickReminderNotFound:          404,
+	CodeQuickNoteNotFound:              404,
 	CodeGoogleLoginDisabled:            503,
 	CodeGoogleTokenInvalid:             401,
 	CodeIdentifierInvalid:              400,
@@ -446,21 +448,23 @@ var constraintCodes = map[string]Code{
 	"quick_reminder_body_check":                 CodeInvalidRequest,
 	"quick_reminder_send_submission_code_check": CodeInvalidRequest,
 	"quick_reminder_send_submission_code_key":   CodeSubmissionCodeConflict,
-	"arrival_notice_worker_person_fkey":         CodePersonNotFound,
-	"arrival_notice_confirm_live_check":         CodeArrivalNoticeReplaced,
-	"station_message_submission_code_key":       CodeSubmissionCodeConflict,
-	"account_contact_check":                     CodeContactRequired,
-	"account_phone_check":                       CodeIdentifierInvalid,
-	"account_phone_key":                         CodePhoneTaken,
-	"customer_account_contact_check":            CodeContactRequired,
-	"customer_account_phone_check":              CodeIdentifierInvalid,
-	"customer_account_phone_key":                CodePhoneTaken,
-	"customer_account_email_check":              CodeIdentifierInvalid,
-	"customer_account_email_key":                CodeEmailTaken,
-	"customer_account_display_name_check":       CodeInvalidRequest,
-	"customer_account_delivery_name_check":      CodeInvalidRequest,
-	"customer_account_delivery_phone_check":     CodeIdentifierInvalid,
-	"customer_account_delivery_address_check":   CodeInvalidRequest,
+	// QLN-05 (ADR-164): ghi nhanh — cửa kiểm chữ trước khi ghi.
+	"quick_note_body_check":                   CodeInvalidRequest,
+	"arrival_notice_worker_person_fkey":       CodePersonNotFound,
+	"arrival_notice_confirm_live_check":       CodeArrivalNoticeReplaced,
+	"station_message_submission_code_key":     CodeSubmissionCodeConflict,
+	"account_contact_check":                   CodeContactRequired,
+	"account_phone_check":                     CodeIdentifierInvalid,
+	"account_phone_key":                       CodePhoneTaken,
+	"customer_account_contact_check":          CodeContactRequired,
+	"customer_account_phone_check":            CodeIdentifierInvalid,
+	"customer_account_phone_key":              CodePhoneTaken,
+	"customer_account_email_check":            CodeIdentifierInvalid,
+	"customer_account_email_key":              CodeEmailTaken,
+	"customer_account_display_name_check":     CodeInvalidRequest,
+	"customer_account_delivery_name_check":    CodeInvalidRequest,
+	"customer_account_delivery_phone_check":   CodeIdentifierInvalid,
+	"customer_account_delivery_address_check": CodeInvalidRequest,
 
 	"production_batch_no_discarded_jobs_check":         CodeProductionBatchHasDiscardedJobs,
 	"daily_minimum_banh_positive_check":                CodeInvalidRequest,

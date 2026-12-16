@@ -611,6 +611,18 @@ type QrCode struct {
 	PersonID      int64
 }
 
+type QuickNote struct {
+	ID                int64
+	Body              string
+	SaleDate          pgtype.Date
+	CreatedByPersonID int64
+	CreatedAt         pgtype.Timestamptz
+	DoneAt            pgtype.Timestamptz
+	DoneByPersonID    pgtype.Int8
+	HiddenAt          pgtype.Timestamptz
+	HiddenByPersonID  pgtype.Int8
+}
+
 type QuickReminder struct {
 	ID                int64
 	Body              string

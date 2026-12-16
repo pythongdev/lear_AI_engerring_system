@@ -90,6 +90,7 @@ ngược từ dưới lên, **từng bước một**.
 | 62 | `20261214120000_tin_gio_den` | `QLN-02` | `arrival_notice` giữ mọi tin giờ đến, chỉ mục một tin hiệu lực mỗi người mỗi ngày làm, bốn chỉ mục đọc và khoá ngoại người, trigger chặn sửa xác nhận · mốc thay và xác nhận tin đã bị thay, vết (ADR-160 điểm 1 · 2). Lùi khoá bảng, từ chối khi có bất kỳ dòng nào; bảng rỗng thì gỡ trigger, hàm, bảng | 1 · 8 |
 | 63 | `20261215120000_thoi_tiet` | `QLN-03` | `weather_day` giữ một dòng mỗi ngày bán: năm cột cờ thời tiết, ghi thêm, người và lúc ghi; khoá duy nhất ngày bán, khoá ngoại người, vết (ADR-162 điểm 1 · 2). Lùi khoá bảng, từ chối khi có bất kỳ dòng nào; bảng rỗng thì gỡ trigger và bảng | 1 · 8 |
 | 64 | `20261216120000_nhac_nhanh` | `QLN-04` | `quick_reminder` giữ câu nhắc chủ quán soạn (sửa chữ và ẩn có vết, không xoá); `quick_reminder_send` giữ một dòng mỗi lần bấm gửi, dấu duy nhất. Lùi khi cả hai bảng rỗng. |
+| 65 | `20261216140000_ghi_nhanh` | `QLN-05` | `quick_note` giữ ghi nhanh của chủ quán: chữ, ngày bán lúc ghi (buộc khớp `created_at` theo múi giờ quán), cặp xong và cặp ẩn sửa có vết, không sửa chữ, không xoá (ADR-164 điểm 1–4). Lùi khoá bảng, từ chối khi có bất kỳ dòng nào; bảng rỗng thì gỡ trigger và bảng | 1 · 8 |
 
 **Bước 8 gắn trigger vết lên mọi bảng của các bước 1…8** đang có lúc nó chạy. Một bước sau
 thêm bảng mới thì chính bước ấy gắn trigger cho bảng của nó — phép kiểm `QD-52`

@@ -178,7 +178,19 @@ gửi lại cùng dấu không tạo thêm → `TestI038_NhacNhanhGuiLaiCungDauK
 đánh dấu xong / bỏ đánh dấu, ẩn; đọc ghi chú **chưa xong** của ngày (cho bước *Cuối buổi*). Chưa có ghi âm (QLN-08).
 **Acceptance** test trước: người không phải chủ quán không đọc, không ghi; ghi chú chưa xong của hôm nay hiện ở cửa đọc
 cuối buổi, ghi chú đã xong thì không; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-16 — Claude Code tự làm (chủ repo giao từ thiết kế tới nhập `P4A-01`), nhánh `QLN-05`, worktree
+`../lean_wt/QLN-05`, gốc `P4A-01` ở `dd6fee4`. Thiết kế ADR-164: bảng `quick_note` (chữ, `sale_date` là ngày bán lúc ghi buộc
+khớp `created_at` theo múi giờ quán, cặp xong, cặp ẩn; không sửa chữ, không xoá); cửa `ghinhanh/them` · `ghinhanh/danh_dau`
+(đánh dấu và bỏ đánh dấu chung một cửa vì chung ô `done_at`) · `ghinhanh/an`; hai cửa đọc `GET /quick-notes` (mọi ghi chú chưa
+ẩn của ngày) và `GET /quick-notes/end-of-day` (chưa xong, chưa ẩn của ngày được hỏi); hợp đồng `0.111.0`, mã mới
+`quick_note_not_found`. Test viết trước: `db/tests/qln05_quick_note.sql` (tầng 1) và `be/internal/ghinhanh/ghi_nhanh_test.go`
+(tầng 3). Acceptance → bằng chứng: người không phải chủ quán không đọc, không ghi →
+`TestQC14_GhiNhanhNguoiKhongPhaiChuQuanKhongDocKhongGhi`; ghi chú chưa xong của hôm nay hiện ở cửa đọc cuối buổi →
+`TestQC14_GhiNhanhCuoiBuoiTraGhiChuChuaXongHomNay`; ghi chú đã xong thì không → `TestQC14_GhiNhanhCuoiBuoiBoGhiChuDaXong`; thêm
+`TestI018_GhiNhanhDanhDauBoDanhDauVaAnLaSuaCoVet`, `TestQC14_GhiNhanhGhiChuAnKhongDanhDauKhongHien`, `TestQC14_GhiNhanhTuChoiHinh`.
+Hai cửa `UPDATE … SET` có ca ở `be/internal/don/vet_cua_test.go`. **Suy ra của phiên:** cuối buổi chỉ trả ghi chú của đúng
+ngày được hỏi, không gom ghi chú chưa xong của ngày trước; chữ ghi chú không sửa được (sai thì ẩn rồi ghi lại); trần 500 ký tự;
+ẩn rồi không bỏ ẩn; không thêm `I-0xx`. Ghi âm để `QLN-08`, bảng riêng trỏ tới `quick_note(id)`.
 
 <a id="qln-06"></a>
 ### QLN-06 — Nhịp trả của người và sổ tiền công chủ quán điền

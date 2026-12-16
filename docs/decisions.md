@@ -10093,3 +10093,48 @@ của cửa gọi; `submission_code` duy nhất trên toàn bảng. Chưa có ch
 - *Gửi cả chủ quán khác.* Người mang cờ chủ quán là người gửi, không phải người làm; ràng buộc tin cũng cấm gửi cho chính mình.
 
 **Applies to:** `QLN-04` · `QLN-13` · `master_plan/shop-facts.md` §8.12 · ADR-137 · `I-038` · `QD-50` · `QD-60`.
+
+## ADR-164 — Ghi nhanh là một sổ chỉ chủ quán, mỗi ghi chú thuộc ngày bán lúc ghi; đánh dấu xong, bỏ đánh dấu và ẩn là sửa có vết; cuối buổi đọc ghi chú chưa xong của ngày
+
+**Status:** **Đã chốt** 2026-12-16 (Claude Code viết ở `QLN-05`, mức **L2**; chủ repo giao Claude tự làm từ thiết kế tới nhập
+`P4A-01`). Lời quán: `master_plan/shop-facts.md` §8.12 điểm 4 (b) — một **mục ghi nhanh** của chủ quán — và (c) — **cuối buổi**
+máy **nhắc lại** các ghi chú ấy để chủ quán nhớ làm; lượt bốn điểm 4 — ghi âm *"làm luôn, giữ tới khi xoá"*, tệp giữ tới khi chủ
+quán đánh dấu xong hoặc ẩn ghi chú. Mọi cơ chế dưới đây là thiết kế của phiên; ghi âm là `QLN-08`, không làm ở đây.
+
+**Context:** bản thiết kế `quan-ly-ngay-ui-ux-pro-max.html` có khối *Ghi nhanh* và bước *Cuối buổi*. `staff-notes` là ghi chú
+**về một người** (NV-04), không dùng được cho việc chủ quán tự nhớ. Chưa có chỗ cất ghi chú của chủ quán.
+
+**Decision:**
+1. **Bảng `quick_note`**: một dòng mỗi ghi chú — chữ (`QD-60`, 1–500 ký tự có chữ, bằng trần câu nhắc nhanh của ADR-163 để FE
+   dùng một ô nhập), người và lúc ghi (`created_at`, `QD-34`), **ngày bán** `sale_date`, cặp xong `done_at` ·
+   `done_by_person_id`, cặp ẩn `hidden_at` · `hidden_by_person_id` theo khuôn `quick_reminder`. Chữ không sửa (cửa không có,
+   vai ghi không có quyền cột); không xoá (QD-50).
+2. **"Ngày" của ghi chú là ngày bán theo lịch Việt Nam lúc ghi** (`QD-31`, `02-thoi-gian-ngay-ban.md` §1): cột `sale_date`
+   mặc định `(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date`, và database buộc `sale_date` khớp `created_at` quy bằng múi giờ
+   quán (`quick_note_sale_date_of_created_at_check`, khuôn ADR-146). Ghi chú không dời ngày.
+3. **Đánh dấu xong và bỏ đánh dấu là một cửa `ghinhanh/danh_dau`** (`PUT /quick-notes/{id}/done`, thân `{ done }`): cả hai
+   ghi cùng ô `done_at` · `done_by_person_id`, mà Gate 1f đòi một ô một cửa. Đánh dấu ghi `now()` và người của phiên; bỏ đánh
+   dấu đặt cả hai về null. Đổi trạng thái là `UPDATE` có vết (`record_revision_capture`, lý do là mã cửa). Đặt đúng trạng thái
+   đang có là không đổi: trả 200, không ghi, không thêm vết.
+4. **Ẩn là cửa `ghinhanh/an`** (`POST /quick-notes/{id}/hiding`), `UPDATE` có vết ghi `hidden_at` · `hidden_by_person_id`.
+   Ghi chú không có hoặc đã ẩn trả `quick_note_not_found` (404) ở cả đánh dấu và ẩn; ẩn rồi không bỏ ẩn được.
+5. **Hai cửa đọc** (cả hai lớp `chu_quan`, tham số `sale_date` tuỳ chọn, mặc định hôm nay theo lịch Việt Nam):
+   `GET /quick-notes` trả mọi ghi chú **chưa ẩn** của ngày, xong và chưa xong, cho khối *Ghi nhanh*;
+   `GET /quick-notes/end-of-day` trả ghi chú **chưa xong, chưa ẩn** của ngày được hỏi, cho bước *Cuối buổi*. Cùng hình
+   `{ sale_date, notes, read_at }`, theo thứ tự ghi.
+6. **Thêm là cửa `ghinhanh/them`** (`POST /quick-notes`, thân `{ body }`): ngày bán và người do database và phiên quyết, thân
+   không mang ngày.
+7. **Đường cho `QLN-08`**: ghi âm sẽ là bảng riêng trỏ tới `quick_note(id)`; luật *"giữ tới khi đánh dấu xong hoặc ẩn"* đọc
+   được từ `done_at` · `hidden_at` của bảng này, nên `QLN-08` không phải đổi `quick_note`. Bỏ đánh dấu xong sau khi tệp đã bị
+   xử lý thế nào là câu của ADR ghi âm.
+
+**Rejected alternatives:**
+- *Cột `status` (mở · xong · ẩn).* Mất người và lúc của từng bước; cặp mốc giữ cả hai, đúng khuôn ẩn đã có.
+- *Hai cửa `xong` và `bo_xong`.* Hai cửa chung ô `done_at` — Gate 1f đỏ (ADR-082 điểm 3).
+- *Cuối buổi gom cả ghi chú chưa xong của những ngày trước.* Lời chỉ nói *cuối buổi nhắc lại*; gom ngày cũ là luật mới chưa có
+  lời. FE muốn xem ngày cũ thì hỏi `sale_date` của ngày ấy.
+- *Ngày do FE gửi.* Một ghi chú ghi lúc 23:30 giờ máy khách lệch múi sẽ rơi sang ngày khác; ngày lấy từ mốc database (QD-31).
+- *Cho sửa chữ ghi chú.* Phiếu không đòi; ghi chú sai thì ẩn và ghi lại.
+
+**Applies to:** `QLN-05` · `QLN-08` · `QLN-13` · `QLN-14` · `master_plan/shop-facts.md` §8.12 · ADR-146 · ADR-163 · `QD-31` ·
+`QD-34` · `QD-50` · `QD-60`.

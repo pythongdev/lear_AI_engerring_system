@@ -27,6 +27,7 @@ import (
 	"banhcuon/be/internal/danhmuc"
 	"banhcuon/be/internal/daotao"
 	"banhcuon/be/internal/don"
+	"banhcuon/be/internal/ghinhanh"
 	"banhcuon/be/internal/giaoviec"
 	"banhcuon/be/internal/khach"
 	"banhcuon/be/internal/khoanchi"
@@ -539,6 +540,23 @@ var cacCaVet = []caVet{
 		id := c.id(t, "INSERT INTO shop.quick_reminder(body,created_by_person_id) VALUES ('test-cũ',$1) RETURNING id", c.chu)
 		return dichVet{"quick_reminder", id, c.chu, "hidden_at", nil, "mốc", func() {
 			status, body := c.goi(t, "POST", fmt.Sprintf("/quick-reminders/%d/hiding", id), c.chu, nil)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	// Hai cửa sửa ghi nhanh (QLN-05, ADR-164; TestI018_TapCuaSuaKhopTapCa đòi). Lý do vết là mã cửa, backend đặt.
+	{"ghinhanh/danh_dau", func(t *testing.T, c canh) dichVet {
+		c.srv = ghinhanhSrv(t, c)
+		id := c.id(t, "INSERT INTO shop.quick_note(body,created_by_person_id) VALUES ('test-ghi',$1) RETURNING id", c.chu)
+		return dichVet{"quick_note", id, c.chu, "done_at", nil, "mốc", func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/quick-notes/%d/done", id), c.chu, map[string]any{"done": true})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"ghinhanh/an", func(t *testing.T, c canh) dichVet {
+		c.srv = ghinhanhSrv(t, c)
+		id := c.id(t, "INSERT INTO shop.quick_note(body,created_by_person_id) VALUES ('test-ghi',$1) RETURNING id", c.chu)
+		return dichVet{"quick_note", id, c.chu, "hidden_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/quick-notes/%d/hiding", id), c.chu, nil)
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
@@ -1233,6 +1251,17 @@ func nhanvienSrv(t *testing.T, c canh) *httptest.Server {
 	r := gin.New()
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
 	nhanvien.Routes(r, nhanvien.NewService(c.pool))
+	srv := httptest.NewServer(r)
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// ghinhanhSrv dựng router riêng cho miền ghinhanh (QLN-05), cùng cách nhacnhanhSrv.
+func ghinhanhSrv(t *testing.T, c canh) *httptest.Server {
+	t.Helper()
+	r := gin.New()
+	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+	ghinhanh.Routes(r, ghinhanh.NewService(c.pool))
 	srv := httptest.NewServer(r)
 	t.Cleanup(srv.Close)
 	return srv
