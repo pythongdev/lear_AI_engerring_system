@@ -51,10 +51,9 @@ function mo({ hop = { kind: "rieng" }, thucDon = menu, favourites = [tim], respo
 const bam = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const banh = () => fireEvent.click(screen.getAllByRole("button", { name: /Thêm BÁNH CUỐN/i })[0]);
 function denLuu() { bam("Chọn nhân"); bam("Món kèm"); bam("Đặt tên"); }
-const anh = (dialog: HTMLElement) => dialog.querySelector("img[data-anh]")!;
 
-describe("T-386 A1/A2 màn dựng đĩa và các bước", () => {
-  it("DialogContent dựng đĩa mang lớp yt-builder để áp CSS toàn màn", () => {
+describe("T-386 A1/A2 màn dựng bộ món và các bước", () => {
+  it("DialogContent dựng bộ món mang lớp yt-builder để áp CSS toàn màn", () => {
     const { dialog } = mo();
     expect(dialog.getAttribute("data-slot")).toBe("dialog-content");
     expect(dialog.classList.contains("yt-builder")).toBe(true);
@@ -64,12 +63,12 @@ describe("T-386 A1/A2 màn dựng đĩa và các bước", () => {
     expect(rieng.dialog.getAttribute("aria-modal")).toBe("true");
     expect(screen.getByText("THEO KHẨU VỊ CỦA BẠN")).toBeTruthy();
     fireEvent.keyDown(document, { key: "Escape" }); expect(rieng.dong).toHaveBeenCalledTimes(1);
-    bam("Đóng màn dựng đĩa"); expect(rieng.dong).toHaveBeenCalledTimes(2);
+    bam("Đóng màn dựng bộ món"); expect(rieng.dong).toHaveBeenCalledTimes(2);
     cleanup();
     const luu = mo({ hop: { kind: "da_luu", lines: [tim] } });
     expect(luu.dialog.classList.contains("yt-builder")).toBe(false);
     expect(screen.getByRole("textbox", { name: "Tên bộ" })).toBeTruthy();
-    expect(screen.queryByRole("navigation", { name: "Các bước dựng đĩa" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Các bước dựng bộ món" })).toBeNull();
   });
   it("bốn bước đi tới, lùi và bấm số đã qua; thiếu món/tên thì đi tiếp mờ và có lý do", () => {
     mo();
@@ -99,55 +98,23 @@ describe("T-386 A1/A2 màn dựng đĩa và các bước", () => {
   });
 });
 
-describe("T-386 A3 ảnh đĩa", () => {
-  it.each([0, 1, 2, 3, 5])("%i cái dùng đúng ảnh, nhãn và alt", (n) => {
-    const { dialog } = mo();
-    for (let i = 0; i < n; i++) banh();
-    expect(anh(dialog).getAttribute("data-anh")).toBe(n ? String(Math.min(2, n)) : "");
-    expect(anh(dialog).getAttribute("src")).toBe(n ? `/images/san-pham/dia-${Math.min(2, n)}-banh.jpg` : null);
-    expect(anh(dialog).getAttribute("alt")).toBe(n ? `Đĩa ${n} cái bánh cuốn` : "Đĩa đang chờ bạn");
-    expect(dialog.querySelector(".yt-plate-quantity")?.textContent ?? null).toBe(n >= 3 ? `×${n}` : null);
-    if (!n) expect(screen.getByText("Chạm món hoặc kéo vào đây")).toBeTruthy();
+describe("T-508 không còn đĩa và đũa (chủ repo 2026-12-16)", () => {
+  it("không vùng đĩa, không ảnh đĩa, không đũa bay dù trình duyệt có animate; ô chọn không kéo thả", () => {
+    const animate = vi.fn(); Object.defineProperty(Element.prototype, "animate", { configurable: true, value: animate });
+    const { dialog } = mo(); banh(); banh(); banh();
+    expect(screen.queryByRole("region", { name: "Đĩa món đã chọn" })).toBeNull();
+    expect(dialog.querySelector("img[data-anh], .yt-food-flight, .yt-plate-drop, [data-plate-target]")).toBeNull();
+    expect(animate).not.toHaveBeenCalled();
+    expect(screen.getAllByRole("button", { name: /Thêm BÁNH CUỐN/i })[0].getAttribute("draggable")).toBeNull();
+    expect(screen.getByText("1 dòng · 3 phần")).toBeTruthy();
   });
-  it("combo ba Bánh cuốn đếm 3; tăng thành hai combo đếm 6, giảm về 3 và có hàng món kèm", () => {
-    const { dialog } = mo(); bam("Thêm Combo ba bánh");
-    expect(anh(dialog).getAttribute("data-anh")).toBe("2");
-    expect(anh(dialog).getAttribute("alt")).toBe("Đĩa 3 cái bánh cuốn, kèm 1 giò bán rời");
-    expect(within(screen.getByRole("list", { name: "Món kèm trên đĩa" })).getByRole("listitem", { name: "1 Giò bán rời" })).toBeTruthy();
-    bam(/^Phiếu bếp/); bam("Tăng số lượng Combo ba bánh");
-    expect(anh(dialog).getAttribute("alt")).toBe("Đĩa 6 cái bánh cuốn, kèm 2 giò bán rời");
-    bam("Giảm số lượng Combo ba bánh"); expect(dialog.querySelector(".yt-plate-quantity")?.textContent).toBe("×3");
-    bam("Bỏ Combo ba bánh"); expect(anh(dialog).getAttribute("data-anh")).toBe("");
-  });
-  it("đếm mọi hình bánh, gộp dòng khi đổi nhân trùng; bánh trứng vẫn nằm ở hàng món khác", () => {
-    const { dialog } = mo(); banh();
+  it("gộp dòng khi đổi nhân trùng; bánh trứng vẫn là dòng riêng trên phiếu", () => {
+    mo(); banh();
     fireEvent.click(screen.getAllByRole("button", { name: /Thêm BÁNH CUỐN/i })[1]);
     bam("Thêm Bánh trứng chín"); bam("Chọn nhân");
     const dongChay = screen.getAllByRole("region", { name: /Chọn nhân BÁNH CUỐN/i })[1];
     fireEvent.click(within(dongChay).getByRole("radio", { name: "Thịt" }));
     expect(screen.getByText("2 dòng · 3 phần")).toBeTruthy();
-    expect(anh(dialog).getAttribute("alt")).toBe("Đĩa 2 cái bánh cuốn, kèm 1 bánh trứng chín");
-  });
-  it("reduced-motion không bay, cập nhật ảnh ngay dù trình duyệt có animate", () => {
-    reduce = true; const animate = vi.fn(); Object.defineProperty(Element.prototype, "animate", { configurable: true, value: animate });
-    const { dialog } = mo(); banh(); banh(); banh();
-    expect(animate).not.toHaveBeenCalled();
-    expect(dialog.querySelector(".yt-food-flight")).toBeNull();
-    expect(dialog.querySelector(".yt-plate-quantity")?.textContent).toBe("×3");
-    expect(window.matchMedia).toHaveBeenCalledWith("(prefers-reduced-motion: reduce)");
-  });
-  it("đũa nhả mới đổi ảnh, bấm thêm lúc đang bay vẫn cập nhật phiếu ngay", async () => {
-    const releases: (() => void)[] = [];
-    Object.defineProperty(Element.prototype, "animate", { configurable: true, value: vi.fn(() => ({
-      finished: new Promise<void>((r) => releases.push(r)), cancel: vi.fn(),
-    })) });
-    const { dialog } = mo(); banh(); banh();
-    expect(screen.getByText("1 dòng · 2 phần")).toBeTruthy();
-    expect(anh(dialog).getAttribute("data-anh")).toBe("");
-    expect(dialog.querySelectorAll(".yt-food-flight")).toHaveLength(2);
-    expect(dialog.querySelectorAll(".yt-food-flight .yt-chopstick-hand")).toHaveLength(2);
-    await act(async () => releases[0]()); expect(anh(dialog).getAttribute("data-anh")).toBe("1");
-    await act(async () => releases[1]()); expect(anh(dialog).getAttribute("data-anh")).toBe("2");
   });
 });
 
@@ -208,7 +175,7 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
     banh(); denLuu(); fireEvent.change(screen.getByLabelText("Tên bộ món"), { target: { value: "  Bữa sáng  " } });
     const save = screen.getByRole("button", { name: "Lưu" }); fireEvent.click(save); fireEvent.click(save);
     await waitFor(() => expect(r.writes()).toHaveLength(1));
-    bam("Đóng màn dựng đĩa"); fireEvent.keyDown(document, { key: "Escape" }); expect(r.dong).not.toHaveBeenCalled();
+    bam("Đóng màn dựng bộ món"); fireEvent.keyDown(document, { key: "Escape" }); expect(r.dong).not.toHaveBeenCalled();
     expect(r.writes()[0]).toEqual({ method: "POST", path: "/customer-accounts/current/favourite-sets", body: { kind: "rieng", name: "Bữa sáng", lines: [{ menu_item_id: 17, option_ids: [11], quantity: 1 }] } });
     await act(async () => resolve({ status: 401, body: { code: "unauthenticated" } }));
     expect(r.moiDangNhap).toHaveBeenCalledTimes(1); expect(r.dong).not.toHaveBeenCalled();
@@ -218,7 +185,7 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
 describe("YEUTHICH-08 thanh tiến trình, ô chọn, phiếu bếp gập và hàng nút", () => {
   it("bốn vạch có chữ, chỉ bước đã qua bấm được; ô chọn hiện số đã chọn", () => {
     mo();
-    const nav = screen.getByRole("navigation", { name: "Các bước dựng đĩa" });
+    const nav = screen.getByRole("navigation", { name: "Các bước dựng bộ món" });
     expect(within(nav).getAllByRole("button").map((b) => b.textContent)).toEqual(["1. Chọn bánh", "2. Chọn nhân", "3. Món kèm", "4. Đặt tên"]);
     expect(within(nav).getAllByRole("button").map((b) => b.hasAttribute("disabled"))).toEqual([false, true, true, true]);
     const o = screen.getAllByRole("region", { name: /Lựa chọn BÁNH CUỐN/i })[0];

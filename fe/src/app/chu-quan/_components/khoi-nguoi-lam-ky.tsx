@@ -18,10 +18,17 @@ function soThapPhan(chuoi: string) { return chuoi.replace(".", ","); }
 // TQG-09: Người làm thành khối gập (bản thiết kế `NguoiLamTrongKy`) — mở sẵn khi R4 · R5 trỏ tới, để link *Xem người làm*
 // thấy ngay bảng từng ngày; mỗi người một dòng tên · ngày công, các lần đếm thành chữ phụ. Hợp đồng không có vai của người
 // nên dòng không có vai (lời chủ repo 2026-12-15 số 4: số backend chưa trả thì bỏ).
+// T-510: hai khối tách được để trang Tổng quan xếp người làm cột trái, hiệu quả cột phải từ 1024 px (bản thử 2).
 export function KhoiNguoiLamKy({ data }: { data: TongKet }) {
-  const nay = data.current;
   return <div className="grid gap-3 sm:gap-4">
-    <KhoiGap id="ky-nguoi-lam" ten="Người làm trong kỳ" nhanPhai={`${nay.people} người`} canChuY={khoiCanChuY(data).has("ky-nguoi-lam")}>
+    <KhoiNguoiLamTrongKy data={data} />
+    <KhoiHieuQuaKy data={data} />
+  </div>;
+}
+
+export function KhoiNguoiLamTrongKy({ data }: { data: TongKet }) {
+  const nay = data.current;
+  return <KhoiGap id="ky-nguoi-lam" ten="Người làm trong kỳ" nhanPhai={`${nay.people} người`} canChuY={khoiCanChuY(data).has("ky-nguoi-lam")}>
       <div className="space-y-1 px-4 py-3">
         <p className="text-sm">{nay.people} người · {nay.work_days} ngày công</p>
         <p className="text-xs text-muted-foreground">Một người đi làm một ngày là 1 ngày công.</p>
@@ -34,16 +41,20 @@ export function KhoiNguoiLamKy({ data }: { data: TongKet }) {
           <span className="w-full text-xs text-muted-foreground">Đơn ở quầy {n.counter_orders} · Lần giao {n.deliveries} · Lần huỷ {n.cancellations} · Lần hoàn {n.refunds}</span>
         </li>)}</ul>}
       <div className="border-t px-4 py-3"><BangTungNgay data={data} /></div>
-    </KhoiGap>
-    <KhoiKy id="ky-hieu-qua" ten="Hiệu quả công việc">
-      <ul className="divide-y text-sm">
-        <li className="flex min-h-11 items-center justify-between gap-3">Doanh thu / ngày công<span className="font-semibold tabular-nums">
-          {nay.revenue_per_work_day_vnd === null ? "Chưa tính được" : dinhDangTien(nay.revenue_per_work_day_vnd)}</span></li>
-        <li className="flex min-h-11 items-center justify-between gap-3">Đơn / người<span className="font-semibold tabular-nums">
-          {nay.orders_per_person === null ? "Chưa tính được" : soThapPhan(nay.orders_per_person)}</span></li>
-      </ul>
-    </KhoiKy>
-  </div>;
+    </KhoiGap>;
+}
+
+// T-510: hai ô số cạnh nhau (bản thử 2 `HieuQuaCongViec`), nhãn trên, số 24 px dưới.
+export function KhoiHieuQuaKy({ data }: { data: TongKet }) {
+  const nay = data.current;
+  return <KhoiKy id="ky-hieu-qua" ten="Hiệu quả công việc">
+    <ul className="grid grid-cols-2 gap-3">
+      <li className="flex min-w-0 flex-col gap-1"><span className="text-sm text-muted-foreground">Doanh thu / ngày công</span><span className="text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">
+        {nay.revenue_per_work_day_vnd === null ? "Chưa tính được" : dinhDangTien(nay.revenue_per_work_day_vnd)}</span></li>
+      <li className="flex min-w-0 flex-col gap-1"><span className="text-sm text-muted-foreground">Đơn / người</span><span className="text-2xl font-bold tabular-nums">
+        {nay.orders_per_person === null ? "Chưa tính được" : soThapPhan(nay.orders_per_person)}</span></li>
+    </ul>
+  </KhoiKy>;
 }
 
 // TQ-14 (ADR-149 Sửa đổi 2026-12-04): căn cứ của R4 · R5. Số là nguyên số backend (cùng nguồn với hai luật); cột *Đề xuất* chỉ

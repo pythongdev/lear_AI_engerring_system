@@ -16,8 +16,21 @@ ghi đến từ origin khác.
 | `gap@quan.test` | `gap12345` | gấp bánh (`gap_banh`) | Người gấp bánh | `/tram` |
 | `canh@quan.test` | `canh1234` | canh và dọn (`canh_don_ban`) | Người canh & dọn | `/tram` |
 
-Trang đăng nhập nhận email hoặc số điện thoại; các tên ngắn `chu`, `quay`, `trang`, `gap`, `canh`
-là tên tài khoản trong database, không phải giá trị nhập vào ô đăng nhập.
+Trang đăng nhập nhận email hoặc số điện thoại: gõ đúng email ở cột đầu. Kiểm lại 2026-12-16 (Claude): cả
+năm tài khoản đăng nhập được (`POST /sessions` trả 201) và đang `hoat_dong`; trong database hiện chỉ `chu` còn
+tên ngắn, bốn tài khoản theo vai không còn tên ngắn — không ảnh hưởng đăng nhập vì ô đăng nhập dùng email.
+Các tài khoản `test.NN@session.test` khác trong database do test backend tạo, không có mật khẩu ghi lại.
+
+## Tài khoản khách
+
+| Số điện thoại để đăng nhập | Mật khẩu | Tên | Màn vào |
+|---|---|---|---|
+| `0999999368` | `khachdev123` | Khách thử (dev) | `/khach/dang-nhap` → `/khach/tai-khoan` |
+
+Tài khoản khách này **không** do `make tai-khoan-dev` tạo: nó có trong database làm việc từ 2026-12-01 (tạo khi
+thử trang khách), dùng cho trang Yêu thích, Đơn, Tài khoản khách. Kiểm lại 2026-12-16: `POST
+/customer-sessions` trả 201. Sau `make reset` nó mất và chưa có lệnh nào tạo lại — đăng ký lại ở
+`/khach/dang-ky` với cùng số và mật khẩu.
 
 Bốn tài khoản theo vai được gắn vào bốn người có sẵn trong dữ liệu mồi, nên lịch sử chấm công,
 giao việc và đào tạo của những người đó hiện ra đúng tên. Database dựng trước 2026-10-23 có thể còn hai
@@ -56,6 +69,9 @@ make tai-khoan-dev
 ```
 
 Chạy lại an toàn: tài khoản có cùng tên ngắn sẽ được bỏ qua, không đổi mật khẩu hay vai.
+Lệnh chỉ chạy được trên database vừa dựng lại: từ khi test và dữ liệu thử thêm người, database làm việc có
+nhiều hơn 4 người không phải chủ quán (17 người lúc kiểm 2026-12-16) nên lệnh dừng ở *"Cần đúng 4 người không
+phải chủ quán"* trước khi ghi gì. Năm tài khoản ở bảng trên đã có sẵn, nên không cần chạy lại.
 Lệnh lấy bốn người không phải chủ quán, sắp theo id, rồi lần lượt gắn với `quay`, `trang`, `gap`,
 `canh`; tên hiển thị lấy từ database. Nếu số người không phải chủ quán khác 4, lệnh dừng và báo rõ.
 Cuối lệnh có bảng tên đăng nhập và trạng thái tạo mới hoặc bỏ qua.

@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId } from "react";
-import { TriangleAlert } from "lucide-react";
+import { ChevronRight, TriangleAlert } from "lucide-react";
 
 import type { components } from "@/lib/api/schema";
 
@@ -74,17 +74,31 @@ export function mucKy(d: TongKetKyData): MucChuY[] {
   return ra;
 }
 
+// T-510 (bản thử 2): câu có dấu *:* thì phần trước là dòng chính, phần sau (danh sách ngày, tên) là dòng phụ nhạt.
+// Chỉ tách chuỗi đã ghép để bày — tên truy cập của link vẫn là nguyên câu.
+function tachCau(cau: string): { chinh: string; phu?: string } {
+  const bo = cau.replace(/\.$/, "");
+  const i = bo.indexOf(": ");
+  return i < 0 ? { chinh: bo } : { chinh: bo.slice(0, i), phu: bo.slice(i + 2) };
+}
+
 function DanhSach({ ten, muc }: { ten: string; muc: MucChuY[] }) {
-  return <div role="group" aria-label={ten} className="space-y-2">
-    <h3 className="text-sm font-medium text-muted-foreground">{ten}</h3>
-    {/* Lưới hai cột: chấm ở cột trái luôn đứng cạnh dòng đầu của câu, câu dài xuống dòng trong cột phải. */}
-    <ul>{muc.map((m) => <li key={m.khoa} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2">
-      <span aria-hidden="true" className="leading-11 text-destructive">•</span>
-      <span className="flex min-w-0 flex-wrap items-center gap-x-3">
-        <a href={m.href} className="inline-flex min-h-11 items-start py-3 text-sm leading-5 underline">{m.cau}</a>
-        {m.xuLy && <Link href={m.xuLy.href} className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline">{m.xuLy.ten}</Link>}
-      </span>
-    </li>)}</ul>
+  return <div role="group" aria-label={ten} className="min-w-0 px-4 pb-2 pl-6">
+    <h3 className="pt-2 text-sm font-semibold text-muted-foreground">{ten} · {muc.length}</h3>
+    <ul>{muc.map((m) => {
+      const { chinh, phu } = tachCau(m.cau);
+      return <li key={m.khoa} className="border-b last:border-b-0">
+        <a href={m.href} aria-label={m.cau} className="group/viec flex min-h-11 items-center gap-3 py-2">
+          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-destructive" />
+          <span className="min-w-0 flex-1 text-sm">
+            <span className="block font-medium underline-offset-4 group-hover/viec:underline">{chinh}</span>
+            {phu && <span className="block text-muted-foreground">{phu}</span>}
+          </span>
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        </a>
+        {m.xuLy && <Link href={m.xuLy.href} className="-mt-1 mb-1 ml-5 inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4">{m.xuLy.ten}</Link>}
+      </li>;
+    })}</ul>
   </div>;
 }
 
@@ -103,18 +117,21 @@ export function CanChuY() {
 
   if (!dangDoc && tong === 0 && !tongQuan.isError && !ky.isError) return null;
 
+  // T-510: nền thẻ trung tính, một vạch đỏ ở mép trái thay cho cả khối nền đỏ; từ 1024 px hai cột Lúc này · Kỳ.
   return <section id="can-chu-y" aria-labelledby={id} className="scroll-mt-4">
-    <div className={`${theSatMep} rounded-md border border-destructive/40 bg-destructive/5 p-4`}>
-      <div className="flex items-start gap-3">
+    <div className={`relative overflow-hidden rounded-xl border bg-card text-card-foreground before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-destructive ${theSatMep}`}>
+      <div className="flex items-center gap-3 px-4 pb-2 pl-6 pt-4">
         <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-destructive" />
-        <div className="min-w-0 flex-1 space-y-2">
-          <h2 id={id} className="text-base font-semibold">{tong > 0 ? `${tong} việc cần để ý` : "Cần chú ý"}</h2>
-          {dangDoc && <p role="status" className="text-sm text-muted-foreground">Đang đọc…</p>}
-          {loiLucNay && <p>Chưa đọc được phần Lúc này nên chưa biết có gì cần chú ý ở đó.</p>}
-          {loiKy && <p>Chưa đọc được tổng kết kỳ nên chưa biết có gì cần chú ý ở kỳ này.</p>}
-          {lucNay.length > 0 && <DanhSach ten="Lúc này" muc={lucNay} />}
-          {theoKy.length > 0 && <DanhSach ten={`Kỳ ${tenKy(period).toLowerCase()}`} muc={theoKy} />}
-        </div>
+        <h2 id={id} className="text-base font-semibold">{tong > 0 ? `${tong} việc cần để ý` : "Cần chú ý"}</h2>
+      </div>
+      {(dangDoc || loiLucNay || loiKy) && <div className="space-y-2 px-4 pb-3 pl-6">
+        {dangDoc && <p role="status" className="text-sm text-muted-foreground">Đang đọc…</p>}
+        {loiLucNay && <p>Chưa đọc được phần Lúc này nên chưa biết có gì cần chú ý ở đó.</p>}
+        {loiKy && <p>Chưa đọc được tổng kết kỳ nên chưa biết có gì cần chú ý ở kỳ này.</p>}
+      </div>}
+      <div className="grid lg:grid-cols-2 lg:gap-x-6">
+        {lucNay.length > 0 && <DanhSach ten="Lúc này" muc={lucNay} />}
+        {theoKy.length > 0 && <DanhSach ten={`Kỳ ${tenKy(period).toLowerCase()}`} muc={theoKy} />}
       </div>
     </div>
   </section>;

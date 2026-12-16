@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useId } from "react";
+import { Suspense, useId, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
@@ -10,8 +10,8 @@ import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-tong-ket-ky";
 import { KhoiDeXuatKy, TomTatKy } from "./khoi-de-xuat-ky";
 import { duongSoNgay, KhoiDoanhThuKy } from "./khoi-doanh-thu-ky";
-import { KhoiNguoiLamKy } from "./khoi-nguoi-lam-ky";
-import { KhoiNguyenLieuKy } from "./khoi-nguyen-lieu-ky";
+import { KhoiHieuQuaKy, KhoiNguoiLamTrongKy } from "./khoi-nguoi-lam-ky";
+import { KhoiCanMuaKy, KhoiNguyenLieuDaDungKy } from "./khoi-nguyen-lieu-ky";
 import { leChu } from "./khung-trang";
 
 const cacKy = [
@@ -42,7 +42,7 @@ export function dongKy(ky: { from: string; to: string; days: number; previous_fr
 // TQG-06: nút ba đoạn liền (bản thiết kế `BoChonKy`); vẫn `role="group"` + `aria-pressed` như BoChonLocCham.
 export function BoChonKy({ period }: { period: SummaryPeriodCode }) {
   const router = useRouter();
-  return <div role="group" aria-label="Chọn kỳ tổng kết" className={`grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 ${leChu}`}>
+  return <div role="group" aria-label="Chọn kỳ tổng kết" className="grid w-full grid-cols-3 gap-1 rounded-xl bg-muted p-1 sm:w-90">
     {cacKy.map((muc) => {
       const chon = muc.period === period;
       return <Button key={muc.ky} type="button" variant="ghost" aria-pressed={chon}
@@ -52,7 +52,15 @@ export function BoChonKy({ period }: { period: SummaryPeriodCode }) {
   </div>;
 }
 
-function NoiDungTongKetKy() {
+// T-510 (bản thử 2, chỗ đổi 5): tiêu đề và bộ chọn kỳ cùng một hàng từ 640 px.
+function DauKy({ id, children }: { id: string; children?: ReactNode }) {
+  return <div className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${leChu}`}>
+    <h2 id={id} className="text-xl font-semibold">Tổng kết theo kỳ</h2>
+    {children}
+  </div>;
+}
+
+function NoiDungTongKetKy({ id }: { id: string }) {
   const thamSo = useSearchParams();
   const period = kyTheoUrl(thamSo.get("ky"));
   const query = useTongKetKy(period);
@@ -60,7 +68,7 @@ function NoiDungTongKetKy() {
   const ky = data?.period;
 
   return <div className="space-y-3">
-    <BoChonKy period={period} />
+    <DauKy id={id}><BoChonKy period={period} /></DauKy>
     <KhoiTrangThaiDoc dangTaiLanDau={query.isPending} chuTai="Đang đọc tổng kết kỳ…"
       dangCapNhat={!!data && query.isFetching} chuCapNhat="Đang cập nhật…"
       className={leChu} classNameCapNhat="text-sm text-muted-foreground"
@@ -79,17 +87,25 @@ function NoiDungTongKetKy() {
     </p>}
     {data?.current.order_count === 0 && <p className={leChu}>Kỳ này chưa có đơn nào.</p>}
     {data && <TomTatKy data={data} />}
-    {data && <KhoiDoanhThuKy data={data} />}
-    {data && <KhoiNguyenLieuKy data={data} />}
-    {data && <KhoiNguoiLamKy data={data} />}
-    {data && <KhoiDeXuatKy data={data} />}
+    {/* T-510 (chỗ đổi 6): từ 1024 px hai cột — doanh thu, người làm | cần mua, nguyên liệu, hiệu quả, đề xuất. */}
+    {data && <div className="grid gap-3 lg:grid-cols-[3fr_2fr] lg:items-start">
+      <div className="grid min-w-0 gap-3">
+        <KhoiDoanhThuKy data={data} />
+        <KhoiNguoiLamTrongKy data={data} />
+      </div>
+      <div className="grid min-w-0 gap-3">
+        <KhoiCanMuaKy data={data} />
+        <KhoiNguyenLieuDaDungKy data={data} />
+        <KhoiHieuQuaKy data={data} />
+        <KhoiDeXuatKy data={data} />
+      </div>
+    </div>}
   </div>;
 }
 
 export function TongKetKy() {
   const id = useId();
-  return <section aria-labelledby={id} className="space-y-4 border-t pt-6">
-    <h2 id={id} className={`text-xl font-semibold ${leChu}`}>Tổng kết theo kỳ</h2>
-    <Suspense fallback={<p role="status">Đang đọc tổng kết kỳ…</p>}><NoiDungTongKetKy /></Suspense>
+  return <section aria-labelledby={id} className="border-t pt-6">
+    <Suspense fallback={<><DauKy id={id} /><p role="status">Đang đọc tổng kết kỳ…</p></>}><NoiDungTongKetKy id={id} /></Suspense>
   </section>;
 }

@@ -511,7 +511,7 @@
   min-height: 44px;
 }
 
-/* T-386: màn dựng đĩa toàn màn; màu portal kế thừa token chung. */
+/* T-386: màn dựng bộ món toàn màn; màu portal kế thừa token chung. T-508: bỏ cột đĩa, còn lưới chọn · phiếu bếp. */
 .yt-theme.yt-builder {
   position: fixed; inset: 0; top: 0; left: 0; width: 100%; height: 100dvh; max-width: none;
   /* Không đặt transform cùng khối: Lightning CSS sẽ gộp translate vào transform,
@@ -533,7 +533,7 @@
 .yt-theme .yt-builder-steps button > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); }
 .yt-theme .yt-builder-steps button[aria-current] { color: var(--brand); background: color-mix(in oklab, var(--brand) 12%, var(--card)); }
 .yt-theme .yt-builder-steps button[aria-current] > span { background: var(--brand); color: var(--primary-foreground); border-color: var(--brand); }
-.yt-theme .yt-builder-workspace { display: grid; grid-template-columns: minmax(240px, 290px) minmax(0, 1fr) minmax(270px, 300px); gap: 24px; padding: 26px 28px 30px; min-height: 0; min-width: 0; }
+.yt-theme .yt-builder-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 340px); gap: 32px; max-width: 1200px; width: 100%; margin: 0 auto; padding: 26px 28px 30px; min-height: 0; min-width: 0; }
 .yt-theme .yt-builder-workspace > * { min-width: 0; min-height: 0; }
 .yt-theme .yt-builder-choices { overflow-y: auto; padding: 0 5px 24px 0; scrollbar-width: thin; overscroll-behavior: contain; }
 .yt-theme .yt-builder-choices > h2 { font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -1px; margin: 8px 0 12px; }
@@ -553,18 +553,6 @@
 .yt-theme .yt-filling-heading { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
 .yt-theme .yt-filling-heading h3 { font-size: 13px; font-weight: 600; }
 .yt-theme .yt-filling-image { width: 70px; height: 54px; }
-.yt-theme .yt-plate-drop { display: flex; align-items: center; }
-.yt-theme .yt-builder-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; text-align: center; background: radial-gradient(ellipse, color-mix(in oklab, var(--brand) 8%, var(--card)) 0, transparent 69%); }
-.yt-theme .yt-builder-stage > .yt-eyebrow { font-size: 10px; }
-.yt-theme .yt-plate-scene { position: relative; width: 100%; max-width: 650px; min-height: 0; }
-.yt-theme .yt-plate-frame { position: relative; width: min(100%, 55dvh); aspect-ratio: 1; margin: auto; }
-.yt-theme .yt-plate-frame > svg { width: 100%; height: 100%; }
-.yt-theme .yt-plate-photo { position: absolute; inset: 5%; width: 90%; height: 90%; border-radius: 50%; object-fit: cover; animation: yt-plate-in 240ms ease-out; }
-.yt-theme .yt-plate-quantity { position: absolute; left: 42%; top: 58%; transform: translate(-50%, -50%); min-width: 46px; padding: 3px 11px; border-radius: 999px; background: var(--brand); color: var(--primary-foreground); font-size: clamp(22px, 2.3vw, 30px); font-weight: 800; line-height: 1.35; box-shadow: 0 3px 10px #0004; pointer-events: none; animation: yt-plate-pop 260ms ease-out; } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
-.yt-theme .yt-plate-extras { display: flex; align-items: center; justify-content: safe center; gap: 8px; padding: 3px 4px; overflow-x: auto; scrollbar-width: thin; }
-.yt-theme .yt-plate-extra { display: flex; align-items: center; gap: 3px; flex: 0 0 auto; font-size: 14px; font-weight: 700; }
-.yt-theme .yt-extra-image { width: 36px; height: 36px; border-radius: 50%; }
-.yt-theme .yt-plate-caption { font-size: 11px; padding: 0 14px; line-height: 1.7; }
 .yt-theme .yt-kitchen-ticket { align-self: start; max-height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 22px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 3px 3px 12px 12px; box-shadow: 0 12px 30px #0001; position: relative; } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
 .yt-theme .yt-kitchen-ticket::before { content: ''; position: absolute; inset: -5px 0 auto; height: 6px; background: linear-gradient(135deg, transparent 50%, var(--card) 50%) 0 0/12px 6px repeat-x, linear-gradient(225deg, transparent 50%, var(--card) 50%) 0 0/12px 6px repeat-x; }
 .yt-theme .yt-ticket-heading { text-align: center; padding-bottom: 12px; }
@@ -586,18 +574,11 @@
 .yt-theme .yt-name-panel label { font-weight: 500; }
 .yt-theme .yt-name-panel input { margin: 8px 0 14px; height: 44px; background: var(--card); border-color: var(--border); color: var(--foreground); }
 .yt-theme .yt-finished-note { border-top: 1px solid var(--border); margin-top: 28px; padding-top: 24px; color: var(--brand); font-size: 20px; }
-.yt-theme .yt-flight-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
-.yt-theme .yt-food-flight { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
-.yt-theme .yt-held-food { display: block; position: absolute; width: 80px; height: 64px; left: -40px; top: -22px; filter: drop-shadow(0 8px 6px #0003); } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
-.yt-theme .yt-held-food > * { width: 100%; height: 100%; }
-.yt-theme .yt-chopstick-hand { position: absolute; width: 180px; height: 190px; left: -38px; top: -170px; filter: drop-shadow(3px 8px 4px #0003); } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
-.yt-theme .yt-released .yt-held-food { visibility: hidden; }
-.yt-theme .yt-released .yt-chop-one { transform: rotate(5deg); transform-origin: 121px 43px; }
-.yt-theme .yt-released .yt-chop-two { transform: rotate(-5deg); transform-origin: 143px 53px; }
-@keyframes yt-plate-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes yt-plate-pop { 0% { transform: translate(-50%, -50%) scale(.85); } 55% { transform: translate(-50%, -50%) scale(1.12); } 100% { transform: translate(-50%, -50%) scale(1); } }
+@media (min-width: 1024px) {
+  .yt-theme .yt-food-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+}
 @media (min-width: 1024px) and (max-width: 1100px) {
-  .yt-theme .yt-builder-workspace { gap: 14px; padding: 22px 16px; grid-template-columns: 240px minmax(0, 1fr) 270px; }
+  .yt-theme .yt-builder-workspace { gap: 20px; padding: 22px 16px; grid-template-columns: minmax(0, 1fr) 300px; }
 }
 @media (max-width: 1023px) {
   .yt-theme .yt-builder-header { padding: 12px 16px; }
@@ -606,16 +587,8 @@
   .yt-theme .yt-builder-steps { gap: 2px; padding: 8px 10px; }
   .yt-theme .yt-builder-steps button { flex: 1; min-width: 0; justify-content: center; flex-direction: column; gap: 4px; font-size: 10px; padding: 4px 0; }
   .yt-theme .yt-builder-steps button > span { width: 23px; height: 23px; font-size: 9px; }
-  .yt-theme .yt-builder-workspace { padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: clamp(145px, 27dvh, 275px) minmax(0, 1fr) auto; grid-template-areas: 'plate' 'choices' 'ticket'; }
-  .yt-theme .yt-plate-drop { grid-area: plate; }
-  .yt-theme .yt-builder-stage { padding-top: 8px; }
-  .yt-theme .yt-builder-stage > .yt-eyebrow { font-size: 8px; }
-  .yt-theme .yt-plate-scene { display: flex; flex-direction: column; align-items: center; flex: 1; min-height: 0; }
-  .yt-theme .yt-plate-frame { flex: 1; height: 0; width: auto; max-height: none; }
-  .yt-theme .yt-plate-extras { max-width: 100%; flex-shrink: 0; }
-  .yt-theme .yt-extra-image { width: 28px; height: 28px; }
-  .yt-theme .yt-plate-caption { font-size: 9px; padding: 0 6px; }
-  .yt-theme .yt-builder-choices { grid-area: choices; border-top: 1px solid var(--border); padding: 12px 16px 18px; }
+  .yt-theme .yt-builder-workspace { padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'choices' 'ticket'; }
+  .yt-theme .yt-builder-choices { grid-area: choices; padding: 16px 16px 24px; }
   .yt-theme .yt-builder-choices > h2 { font-size: 23px; margin: 0 0 8px; }
   .yt-theme .yt-step-description { font-size: 11px; margin-bottom: 14px; }
   .yt-theme .yt-food-grid { gap: 8px; }
@@ -637,7 +610,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .yt-theme.yt-sheet { animation: none; }
-  .yt-theme .yt-flight-layer { display: none; }
   .yt-theme.yt-builder *, .yt-theme.yt-builder *::before, .yt-theme.yt-builder *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
@@ -676,6 +648,10 @@
 .yt-theme .yt-ticket-label { flex: 1; min-width: 0; color: var(--muted-foreground); font-size: 14px; }
 .yt-theme .yt-ticket-label b { display: block; color: var(--foreground); font-size: 15px; }
 .yt-theme .yt-ticket-toggle strong { margin-left: 0; font-size: 20px; font-weight: 800; }
+/* T-508: nhãn giữ bề rộng tự nhiên; câu thay số (đang tính, lỗi, hết bán) dùng cỡ chữ thường và xuống dòng thay vì ép nhãn thành cột dọc. */
+.yt-theme .yt-ticket-label { flex: 1 0 auto; max-width: 60%; }
+.yt-theme .yt-ticket-toggle strong { flex: 0 1 auto; min-width: 0; text-align: right; }
+.yt-theme .yt-ticket-toggle strong[data-chu] { font-size: 14px; font-weight: 600; line-height: 1.35; }
 .yt-theme .yt-ticket-toggle > svg { flex: none; width: 20px; height: 20px; transition: transform 200ms; }
 .yt-theme .yt-ticket-toggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .yt-theme .yt-ticket-details { border-top: 1px dashed var(--border); }
