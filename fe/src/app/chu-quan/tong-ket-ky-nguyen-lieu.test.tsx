@@ -88,25 +88,46 @@ describe("nguyên liệu trong kỳ và cần mua", () => {
         suggested_quantity: null, unit_price_vnd: 3000, estimated_cost_vnd: null }),
     ]);
     const nguyenLieu = within(await screen.findByRole("region", { name: "Nguyên liệu trong kỳ" }));
-    const dong = nguyenLieu.getAllByRole("row").slice(1).map((r) => Array.from(r.children).map((c) => c.textContent));
+    // TQG-08: bảng sáu cột thành danh sách — dòng: tên · nhập / dùng; chữ phụ: số còn · ước tính; nhãn nhắc kiểm tra.
+    const dong = within(nguyenLieu.getByRole("list", { name: "Nguyên liệu đã nhập và đã dùng" })).getAllByRole("listitem").map((li) => li.textContent);
     expect(dong).toEqual([
-      ["Bột gạo", "20 kg", "12,5 kg", "7,5 kg", "Khoảng 2,5 ngày", ""],
-      ["Rau thơm", "20 kg", "12,5 kg", "7,5 kg", "Hết theo sổ", "Nhắc POS kiểm tra"],
-      ["Trứng", "20 quả", "12,5 quả", "7,5 quả", "Chưa ghi ngày dùng", ""],
+      "Bột gạo20 kg / 12,5 kgSố còn 7,5 kg · còn ~2,5 ngày",
+      "Rau thơm20 kg / 12,5 kgSố còn 7,5 kg · hết theo sổNhắc POS kiểm tra",
+      "Trứng20 quả / 12,5 quảSố còn 7,5 quả · chưa ghi ngày dùng",
     ]);
+    expect(nguyenLieu.queryByRole("table")).toBeNull();
 
     const canMua = within(screen.getByRole("region", { name: "Cần mua thêm" }));
     const muc = within(canMua.getByRole("list", { name: "Thứ cần mua" })).getAllByRole("listitem").map((li) => li.textContent);
-    expect(muc[0]).toContain("Muốn đủ 3 ngày (mặc định)");
+    expect(muc[0]).toContain("còn ~2,5 ngày · muốn đủ 3 ngày (mặc định)");
     expect(muc[0]).toContain("Lượng gợi ý: 1,5 kg · gợi ý, chủ quán quyết");
-    expect(muc[0]).toContain("Ước tiền: 45.001 đ (giá mua gần nhất 30.000 đ/kg)");
-    expect(muc[1]).toContain("Muốn đủ 5 ngày");
+    expect(muc[0]).toContain("≈ 45.001 đ");
+    expect(muc[0]).toContain("Giá mua gần nhất 30.000 đ/kg");
+    expect(muc[1]).toContain("muốn đủ 5 ngày");
     expect(muc[1]).not.toContain("(mặc định)");
-    expect(muc[1]).toContain("Ước tiền: Chưa có giá");
+    expect(muc[1]).toContain("Chưa có giá");
+    expect(muc[1]).not.toContain("Giá mua gần nhất");
     expect(muc[2]).toContain("Lượng gợi ý: Chưa tính được · gợi ý, chủ quán quyết");
-    expect(muc[2]).toContain("Ước tiền: Chưa tính được (giá mua gần nhất 3.000 đ/quả)");
+    expect(muc[2]).toMatch(/^TrứngChưa tính được/);
+    expect(muc[2]).toContain("Giá mua gần nhất 3.000 đ/quả");
     expect(canMua.getByText("Gợi ý, chủ quán quyết.")).toBeTruthy();
     expect(canMua.queryByText(/Tổng|Cộng/)).toBeNull();
+  });
+
+  it("TQG-08: Nguyên liệu trong kỳ gập đóng sẵn, Cần mua thêm gập mở sẵn có nhãn chờ quyết; hộp thoại số ngày mở từ dòng", async () => {
+    voiBackend([thu()]);
+    const nguyenLieu = await screen.findByRole("region", { name: "Nguyên liệu trong kỳ" });
+    const canMua = screen.getByRole("region", { name: "Cần mua thêm" });
+    expect(nguyenLieu.id).toBe("ky-nguyen-lieu");
+    expect(canMua.id).toBe("ky-can-mua");
+    expect((nguyenLieu.querySelector("details") as HTMLDetailsElement).open).toBe(false);
+    expect((canMua.querySelector("details") as HTMLDetailsElement).open).toBe(true);
+    expect(within(canMua.querySelector("summary") as HTMLElement).getByText("chờ quyết")).toBeTruthy();
+    fireEvent.click(nguyenLieu.querySelector("summary") as HTMLElement);
+    expect((nguyenLieu.querySelector("details") as HTMLDetailsElement).open).toBe(true);
+    const dong = within(within(canMua).getByRole("list", { name: "Thứ cần mua" })).getByRole("listitem");
+    fireEvent.click(within(dong).getByRole("button", { name: "Đặt số ngày muốn đủ Bột gạo" }));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 
   // TQ-13, lời chủ repo 2026-12-04 *"Chỉ hiện thứ cần mua"*: gợi ý "0" gom vào mục *Xem các thứ đã đủ* đóng sẵn; null (chưa

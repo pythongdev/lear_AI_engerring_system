@@ -220,6 +220,14 @@ kèm đơn vị, số còn và ước còn dùng thành chữ phụ, nhãn *Nh�
 *Đặt số ngày muốn đủ* giữ trong dòng (≥ 44 px); phần *đã đủ* gom lại như TQ-13.
 **Acceptance** test TQ-11 · TQ-13 xanh; ca mới: không phần tử nào rộng hơn 390 px; hộp thoại số ngày vẫn mở từ dòng.
 **Nhận việc**
+2026-12-16: Claude tự thi công (Codex hết hạn mức tới 2027-01-10, chủ repo *"bạn hãy làm tiếp"*), worktree `../lean_wt/TQG-08`
+nhánh `codex/TQG-08`, chưa có người duyệt độc lập. `KhoiGap` trong `khoi-nguyen-lieu-ky.tsx` (cùng kiểu khối gập Lúc này, giữ
+id `ky-nguyen-lieu` · `ky-can-mua`, luôn mở khi có cờ R3); bảng `Table` sáu cột bỏ. Ước tính viết ngắn (*còn ~2,5 ngày*, *hết
+theo sổ*…). Giữ chữ *Lượng gợi ý: … · gợi ý, chủ quán quyết* ở **từng** dòng dù bản thiết kế không có, vì
+`quality/invariants.md` đòi ghi rõ ở mỗi lượng gợi ý. Ước tiền lên phải dạng *≈ …*, giá gần nhất thành dòng chữ phụ riêng; phần
+*Xem các thứ đã đủ* (TQ-13) giữ. Test: ca TQ-11 đổi từ đọc hàng bảng sang đọc dòng danh sách, câu *Muốn đủ* → *muốn đủ*, *Ước
+tiền: …* → *≈ …* / *Chưa có giá* + *Giá mua gần nhất …*; thêm ca TQG-08. Ảnh 390 px sáng/tối: `scrollWidth` 390, không phần tử
+nào vượt 390 px; nút *Đặt số ngày muốn đủ* 44 px trong dòng.
 
 <a id="tqg-09"></a>
 ### TQG-09 — Người làm, Hiệu quả, Đề xuất theo bản thiết kế

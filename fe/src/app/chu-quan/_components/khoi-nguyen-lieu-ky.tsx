@@ -3,12 +3,13 @@
 // backend trả (ADR-149 điểm 6–8, I-025): trình duyệt không tính, không cộng tiền các dòng. Gợi ý luôn kèm nhãn *gợi ý, chủ quán
 // quyết*; null ⇒ chưa tính được / chưa có giá, không đoán. Ô số ngày muốn đủ ghi qua một hộp thoại có lý do (khuôn P4-05).
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { LoaderCircle } from "lucide-react";
+import { ChevronDown, LoaderCircle } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -17,8 +18,8 @@ import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
 import type { components } from "@/lib/api/schema";
 
 import { loiDatSoNgay, useDatSoNgay } from "./du-lieu-tong-ket-ky";
-import { dinhDangTien, khoiCanChuY, KhoiKy } from "./khoi-doanh-thu-ky";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { dinhDangTien, khoiCanChuY } from "./khoi-doanh-thu-ky";
+import { theSatMep } from "./khung-trang";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
 type Thu = TongKet["supply"][number];
@@ -27,38 +28,54 @@ type Thu = TongKet["supply"][number];
 function soThapPhan(chuoi: string) { return chuoi.replace(".", ","); }
 function luong(chuoi: string, donVi: string | null) { return donVi ? `${soThapPhan(chuoi)} ${donVi}` : soThapPhan(chuoi); }
 
+// TQG-08: ước tính còn dùng viết ngắn để vừa một dòng chữ phụ.
 function uocTinh(thu: Thu): string {
   switch (thu.usage_estimate.status) {
-    case "ready": return `Khoảng ${soThapPhan(thu.usage_estimate.days_left ?? "")} ngày`;
-    case "out_by_ledger": return "Hết theo sổ";
-    case "no_usage": return "Chưa ghi ngày dùng";
-    case "zero_usage": return "Chưa tính được (dùng 0)";
+    case "ready": return `còn ~${soThapPhan(thu.usage_estimate.days_left ?? "")} ngày`;
+    case "out_by_ledger": return "hết theo sổ";
+    case "no_usage": return "chưa ghi ngày dùng";
+    case "zero_usage": return "chưa tính được (dùng 0)";
   }
 }
 
+// TQG-08: khối gập cùng kiểu Lúc này (bản thiết kế `details.list`); id giữ làm neo của đề xuất R3 và dải Cần chú ý.
+function KhoiGap({ id, ten, nhanPhai, moSan = false, canChuY = false, children }: {
+  id: string; ten: string; nhanPhai: ReactNode; moSan?: boolean; canChuY?: boolean; children: ReactNode;
+}) {
+  const idTen = useId();
+  return <section id={id} aria-labelledby={idTen} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
+    <details open={moSan || canChuY} className={`group min-w-0 overflow-hidden rounded-md border bg-card ${theSatMep} ${canChuY ? "ring-1 ring-destructive/40" : ""}`}>
+      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 [&::-webkit-details-marker]:hidden">
+        <h3 id={idTen} className="font-medium">{ten}</h3>
+        {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
+        <span className="ml-auto text-sm text-muted-foreground">{nhanPhai}</span>
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="border-t">{children}</div>
+    </details>
+  </section>;
+}
+
 export function KhoiNguyenLieuKy({ data }: { data: TongKet }) {
-  return <div className="grid gap-4">
-    <KhoiKy id="ky-nguyen-lieu" ten="Nguyên liệu trong kỳ">
-      {data.supply.length === 0 ? <p>Chưa có nguyên liệu nào đang dùng.</p> : <Table className="min-w-[36rem] [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1">
-          <TableHeader><TableRow className="text-left">
-            <TableHead scope="col">Nguyên liệu</TableHead><TableHead scope="col">Đã nhập trong kỳ</TableHead><TableHead scope="col">Đã dùng trong kỳ</TableHead>
-            <TableHead scope="col">Số còn</TableHead><TableHead scope="col">Ước tính còn dùng</TableHead><TableHead scope="col">Nhắc</TableHead>
-          </TableRow></TableHeader>
-          <TableBody>{data.supply.map((thu) => <TableRow key={thu.supply_item_id}>
-            <TableHead scope="row" className="text-left font-normal">{thu.name}</TableHead>
-            <TableCell>{luong(thu.purchased_in_period, thu.purchase_unit)}</TableCell>
-            <TableCell>{luong(thu.used_in_period, thu.purchase_unit)}</TableCell>
-            <TableCell>{luong(thu.balance, thu.purchase_unit)}</TableCell>
-            <TableCell>{uocTinh(thu)}</TableCell>
-            <TableCell className={thu.check_reminder ? "font-medium text-destructive" : undefined}>{thu.check_reminder ? "Nhắc POS kiểm tra" : ""}</TableCell>
-          </TableRow>)}</TableBody>
-        </Table>}
-      <p className="text-sm text-muted-foreground">Số còn và ước tính tính tới hôm nay, không đổi theo kỳ đang xem.</p>
-    </KhoiKy>
-    <KhoiKy id="ky-can-mua" ten="Cần mua thêm" canChuY={khoiCanChuY(data).has("ky-can-mua")}>
-      <p className="text-sm font-medium">Gợi ý, chủ quán quyết.</p>
-      {data.supply.length === 0 ? <p>Chưa có nguyên liệu nào đang dùng.</p> : <CanMua data={data} />}
-    </KhoiKy>
+  return <div className="grid gap-3 sm:gap-4">
+    <KhoiGap id="ky-nguyen-lieu" ten="Nguyên liệu trong kỳ" nhanPhai="nhập / dùng">
+      {data.supply.length === 0 ? <p className="px-4 py-3 text-sm">Chưa có nguyên liệu nào đang dùng.</p>
+        : <ul aria-label="Nguyên liệu đã nhập và đã dùng" className="divide-y">{data.supply.map((thu) => <li key={thu.supply_item_id}
+          className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-2 text-sm">
+          <span className="min-w-0 flex-1 font-medium">{thu.name}</span>
+          <span className="whitespace-nowrap tabular-nums">{luong(thu.purchased_in_period, thu.purchase_unit)} / {luong(thu.used_in_period, thu.purchase_unit)}</span>
+          <span className="flex w-full flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span>Số còn {luong(thu.balance, thu.purchase_unit)} · {uocTinh(thu)}</span>
+            {thu.check_reminder && <Badge variant="destructive">Nhắc POS kiểm tra</Badge>}
+          </span>
+        </li>)}</ul>}
+      <p className="px-4 py-2 text-xs text-muted-foreground">Số còn và ước tính tính tới hôm nay, không đổi theo kỳ đang xem.</p>
+    </KhoiGap>
+    <KhoiGap id="ky-can-mua" ten="Cần mua thêm" moSan canChuY={khoiCanChuY(data).has("ky-can-mua")}
+      nhanPhai={<Badge variant="secondary">chờ quyết</Badge>}>
+      <p className="px-4 pt-3 text-sm font-medium">Gợi ý, chủ quán quyết.</p>
+      {data.supply.length === 0 ? <p className="px-4 py-3 text-sm">Chưa có nguyên liệu nào đang dùng.</p> : <CanMua data={data} />}
+    </KhoiGap>
   </div>;
 }
 
@@ -71,24 +88,29 @@ function CanMua({ data }: { data: TongKet }) {
   const canMua = data.supply.filter((thu) => !daDu(thu, r3));
   const du = data.supply.filter((thu) => daDu(thu, r3));
   return <>
-    {canMua.length === 0 ? <p>Chưa cần mua thêm thứ nào.</p>
-      : <ul aria-label="Thứ cần mua" className="space-y-3">{canMua.map((thu) => <MucCanMua key={thu.supply_item_id} thu={thu} />)}</ul>}
-    {du.length > 0 && <details className="space-y-3">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">Xem các thứ đã đủ ({du.length})</summary>
-      <ul aria-label="Thứ đã đủ" className="space-y-3">{du.map((thu) => <MucCanMua key={thu.supply_item_id} thu={thu} />)}</ul>
+    {canMua.length === 0 ? <p className="px-4 py-3 text-sm">Chưa cần mua thêm thứ nào.</p>
+      : <ul aria-label="Thứ cần mua" className="divide-y">{canMua.map((thu) => <MucCanMua key={thu.supply_item_id} thu={thu} />)}</ul>}
+    {du.length > 0 && <details className="border-t px-4">
+      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Xem các thứ đã đủ ({du.length})</summary>
+      <ul aria-label="Thứ đã đủ" className="-mx-4 divide-y border-t">{du.map((thu) => <MucCanMua key={thu.supply_item_id} thu={thu} />)}</ul>
     </details>}
   </>;
 }
 
+// TQG-08: một dòng — tên · ước tiền bên phải; chữ phụ: còn bao lâu · số ngày muốn đủ, lượng gợi ý kèm *gợi ý, chủ quán
+// quyết* (I-0xx, invariants.md — ghi rõ ở từng lượng), giá gần nhất; nút
+// đặt số ngày ngay trong dòng. Số nào null thì nói chưa tính được / chưa có giá, không đoán.
 function MucCanMua({ thu }: { thu: Thu }) {
-  return <li className="space-y-1">
-    <p className="font-medium">{thu.name}</p>
-    <p>Muốn đủ {thu.target_days} ngày{thu.target_days_is_default ? " (mặc định)" : ""}</p>
-    <p>Lượng gợi ý: {thu.suggested_quantity === null ? "Chưa tính được" : luong(thu.suggested_quantity, thu.purchase_unit)}
+  return <li className="space-y-1 px-4 py-3 text-sm">
+    <div className="flex items-baseline gap-3">
+      <p className="min-w-0 flex-1 font-medium">{thu.name}</p>
+      <span className="whitespace-nowrap font-semibold tabular-nums">{thu.estimated_cost_vnd !== null ? `≈ ${dinhDangTien(thu.estimated_cost_vnd)}`
+        : thu.unit_price_vnd === null ? "Chưa có giá" : "Chưa tính được"}</span>
+    </div>
+    <p className="text-xs text-muted-foreground">{uocTinh(thu)} · muốn đủ {thu.target_days} ngày{thu.target_days_is_default ? " (mặc định)" : ""}</p>
+    <p className="text-xs">Lượng gợi ý: {thu.suggested_quantity === null ? "Chưa tính được" : luong(thu.suggested_quantity, thu.purchase_unit)}
       {" · "}<span className="text-muted-foreground">gợi ý, chủ quán quyết</span></p>
-    <p>Ước tiền: {thu.estimated_cost_vnd !== null ? dinhDangTien(thu.estimated_cost_vnd)
-      : thu.unit_price_vnd === null ? "Chưa có giá" : "Chưa tính được"}
-      {thu.unit_price_vnd !== null && ` (giá mua gần nhất ${dinhDangTien(thu.unit_price_vnd)}${thu.purchase_unit ? `/${thu.purchase_unit}` : ""})`}</p>
+    {thu.unit_price_vnd !== null && <p className="text-xs text-muted-foreground">Giá mua gần nhất {dinhDangTien(thu.unit_price_vnd)}{thu.purchase_unit ? `/${thu.purchase_unit}` : ""}</p>}
     <HopThoaiSoNgay thu={thu} />
   </li>;
 }

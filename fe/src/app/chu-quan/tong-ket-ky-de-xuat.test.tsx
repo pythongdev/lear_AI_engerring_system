@@ -144,7 +144,7 @@ describe("đề xuất cải thiện", () => {
     expect(dich("R1")).toContain("Kỳ trước: 1.000.000 đ");
     expect(dich("R2")).toContain("Tại bàn (quét QR và nhân viên đặt hộ)");
     expect(dich("R3")).toContain("Thịt heo");
-    expect(dich("R3")).toContain("Muốn đủ 3 ngày");
+    expect(dich("R3")).toContain("muốn đủ 3 ngày");
     expect(dich("R6")).toContain("05/02/2024");
     expect(dich("R6")).toContain("06/02/2024");
     expect(document.body.textContent?.toLowerCase()).not.toContain("đã đối soát");
