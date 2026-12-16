@@ -114,7 +114,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] QLN-06 **Chưa có nhịp trả của người và sổ tiền công chủ quán điền (sổ ghi, không két)** — L2, Claude ADR + test trước, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-06)
 - [ ] QLN-07 **Chưa có cửa đọc đơn trung bình mỗi nửa giờ cho *Nhịp ngày*** — L2, Claude test trước + ADR, Codex làm, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-07)
 - [ ] QLN-08 **Ghi nhanh chưa có ghi âm** — L2, Claude ADR + test trước, Codex làm, sau QLN-05, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-08)
-- [ ] QLN-13 **Trang chưa có Nhắc nhanh và Ghi nhanh** — L1, Codex làm, Claude duyệt, sau QLN-04 · QLN-05, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-13)
 - [ ] QLN-14 **Trang chưa có Cuối buổi và ô tiền công** — L1, Codex làm, Claude duyệt, sau QLN-06, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-14)
 - [ ] QLN-15 **Trang chưa có Nhịp ngày** — L1, Codex làm, Claude duyệt, sau QLN-07, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-15)
 - [ ] QLN-16 **Trang *Quản lý hôm nay* chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-16)
@@ -131,6 +130,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] QLN-13 **Trang chưa có Nhắc nhanh và Ghi nhanh** — L1, Claude tự làm 2026-12-16 (chủ repo: *"làm tiếp QLN-13"*; Codex hết hạn mức), sau QLN-04 · QLN-05, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-13); **xong 2026-12-16**: khối Nhắc nhanh trong Việc giao, khối Ghi nhanh, Cuối buổi nhắc lại ghi chú chưa xong
 - [x] QLN-05 **Chưa có ghi nhanh của chủ quán nhắc lại ở cuối buổi** — L2, Claude tự làm 2026-12-16 (chủ repo giao: thiết kế, test trước, code, gate, commit, nhập `P4A-01`), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-05); **xong 2026-12-16**: bảng `quick_note`, ba cửa `ghinhanh`, cửa đọc cuối buổi, hợp đồng 0.111.0 (ADR-164)
 - [x] QLN-04 **Chưa có sổ câu nhắc nhanh của chủ quán và cửa gửi tới mọi người làm** — L2, Claude tự làm 2026-12-16 (chủ repo: *"bạn tự làm hết"*), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-04)
 - [x] T-507 **Tổng quan chưa có thẻ lối vào *Quản lý hôm nay* dù QLN-10 đã tick** — L1 (FE chỉ bày), Claude phát hiện 2026-12-16 khi nghiệm thu TQG-10; entry QLN-10 ghi *thẻ lối vào từ Tổng quan* (`LoiVaoQuanLyNgay` của bản thiết kế, đầu phần *Lúc này*) nhưng code chỉ có mục trên `ThanhDieuHuong` · [nghiệm thu](backlog-tong-quan.md#tqg-10) · [QLN-10](backlog-quan-ly-ngay.md#qln-10); **xong 2026-12-16**: thêm `LoiVaoQuanLyNgay` đầu phần *Lúc này* (link toàn thẻ tới `/chu-quan/hom-nay`), hai ca test T-507, dòng §2 `/chu-quan` của `01-khung-fe.md` ghi lối vào; chụp 390 px sáng/tối: thẻ sát mép 0–390, cao 70 px, không cuộn ngang; Claude tự làm

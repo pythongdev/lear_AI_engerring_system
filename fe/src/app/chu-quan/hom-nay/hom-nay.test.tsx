@@ -38,6 +38,19 @@ const tinGio = (p: Record<string, unknown>) => ({ arrival_notice_id: 21, worker_
 const gioDen = { arrival_notices: [tinGio({}), tinGio({ arrival_notice_id: 22, worker_person_id: 4, worker_name: "Mai",
   confirmed_at: "2026-12-11T14:00:00Z", reminder_count: null })], read_at: LUC.truoc };
 
+// QLN-13: hai câu nhắc; ghi nhanh hôm nay một chưa xong, một đã xong; cửa cuối buổi chỉ trả cái chưa xong.
+const cauNhac = [
+  { quick_reminder_id: 11, body: "Ngâm thêm mộc nhĩ", created_by_person_id: 1, created_at: "2026-12-10T01:00:00Z" },
+  { quick_reminder_id: 12, body: "Kiểm gas trước 06:00", created_by_person_id: 1, created_at: "2026-12-10T01:05:00Z" },
+];
+const tinNhac = (n: number) => ({ station_message_id: 100 + n, sender_person_id: 1, sender_name: "Chủ", recipient_person_id: n,
+  recipient_name: "N" + n, work_code: "khac", body: "Ngâm thêm mộc nhĩ", dining_table_id: null, reply_to_message_id: null,
+  created_at: "2026-12-12T01:20:00Z" });
+const ghiNhanh = (p: Record<string, unknown>) => ({ quick_note_id: 41, sale_date: NGAY, body: "Gọi thợ sửa bếp ga",
+  created_by_person_id: 1, created_at: "2026-12-11T23:10:00Z", done_at: null, done_by_person_id: null, ...p });
+const ghiMo = ghiNhanh({});
+const ghiXong = ghiNhanh({ quick_note_id: 42, body: "Trả tiền gas", done_at: "2026-12-12T00:30:00Z", done_by_person_id: 1 });
+
 function mo(opts: { lucDoc?: string; doc?: (g: Goi, lan: number) => Reply | undefined; ghi?: (g: Goi) => Reply | "mat" | undefined } = {}) {
   const calls: Goi[] = []; const lan: Record<string, number> = {};
   render(<ApiProvider fetch={async (req: Request) => {
@@ -60,8 +73,19 @@ function mo(opts: { lucDoc?: string; doc?: (g: Goi, lan: number) => Reply | unde
         "/arrival-notices#post": tinGio({ arrival_notice_id: 30 }),
         "/attendance-days#post": congMai,
         "/leave-notices/5/acknowledge#post": { ...baoNghi, acknowledged_at: LUC.truoc },
+        "/quick-reminders": { reminders: cauNhac, read_at: LUC.truoc },
+        "/quick-reminders#post": { ...cauNhac[0], quick_reminder_id: 13, body: (g.body as { body?: string } | undefined)?.body },
+        "/quick-reminders/11/hiding#post": cauNhac[0],
+        "/quick-reminders/11/sendings#post": { quick_reminder_send_id: 51, quick_reminder_id: 11,
+          submission_code: (g.body as { submission_code?: string } | undefined)?.submission_code, sent_at: "2026-12-12T01:20:00Z",
+          messages: [tinNhac(3), tinNhac(4)] },
+        "/quick-notes": { sale_date: NGAY, notes: [ghiMo, ghiXong], read_at: LUC.truoc },
+        "/quick-notes/end-of-day": { sale_date: NGAY, notes: [ghiMo], read_at: LUC.truoc },
+        "/quick-notes#post": ghiNhanh({ quick_note_id: 43, body: (g.body as { body?: string } | undefined)?.body }),
+        "/quick-notes/41/done#post": ghiNhanh({ done_at: "2026-12-12T04:20:00Z", done_by_person_id: 1 }),
+        "/quick-notes/41/hiding#post": ghiMo,
       };
-      r = { status: req.method === "GET" ? 200 : 201, body: bodies[req.method === "GET" ? path : `${path}#post`] };
+      r = { status: req.method === "GET" || req.method === "PUT" ? 200 : 201, body: bodies[req.method === "GET" ? path : `${path}#post`] };
       // QLN-12: thời tiết — mặc định chưa ghi ngày nào; PUT trả đúng điều đã gửi.
       if (path.startsWith("/weather-days/")) {
         const d = path.split("/")[2];
@@ -79,9 +103,9 @@ const thuTuTieuDe = () => screen.getAllByRole("heading", { level: 2 }).map((h) =
 
 describe("QLN-10 — Quản lý hôm nay", () => {
   it.each([
-    ["truoc", "Trước giờ mở", ["Cần làm bây giờ", "Người làm hôm nay", "Việc giao hôm nay", "Nguyên liệu", "Hiệu quả hôm nay", "Thời tiết ngày mai"]],
-    ["dang", "Đang bán", ["Cần làm bây giờ", "Việc giao hôm nay", "Nguyên liệu", "Người làm hôm nay", "Hiệu quả hôm nay", "Thời tiết ngày mai"]],
-    ["cuoi", "Cuối buổi", ["Cần làm bây giờ", "Thời tiết ngày mai", "Hiệu quả hôm nay", "Nguyên liệu", "Việc giao hôm nay", "Người làm hôm nay"]],
+    ["truoc", "Trước giờ mở", ["Cần làm bây giờ", "Người làm hôm nay", "Việc giao hôm nay", "Nguyên liệu", "Ghi nhanh", "Hiệu quả hôm nay", "Cuối buổi", "Thời tiết ngày mai"]],
+    ["dang", "Đang bán", ["Cần làm bây giờ", "Việc giao hôm nay", "Ghi nhanh", "Nguyên liệu", "Người làm hôm nay", "Hiệu quả hôm nay", "Cuối buổi", "Thời tiết ngày mai"]],
+    ["cuoi", "Cuối buổi", ["Cần làm bây giờ", "Cuối buổi", "Ghi nhanh", "Thời tiết ngày mai", "Hiệu quả hôm nay", "Nguyên liệu", "Việc giao hôm nay", "Người làm hôm nay"]],
   ] as const)("pha %s theo read_at giờ Việt Nam: chip %s và thứ tự khối", async (pha, chip, thuTu) => {
     mo({ lucDoc: LUC[pha] });
     expect((await screen.findAllByText(chip)).length).toBeGreaterThan(0);
@@ -149,7 +173,7 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     const luat = vung.getByText(/Người đứng quầy không đi giao/);
     expect(luat.textContent).not.toMatch(/Hoa|Mai/);
     expect(screen.queryByText(/tạm ứng/i)).toBeNull();
-    for (const ten of ["Nhịp ngày", "Ghi nhanh", "Cuối buổi"]) {
+    for (const ten of ["Nhịp ngày"]) {
       expect(screen.queryByRole("heading", { level: 2, name: ten })).toBeNull();
     }
   });
@@ -289,5 +313,100 @@ describe("QLN-12 — thời tiết", () => {
     const calls = mo();
     await waitFor(() => expect(doc(calls, "/weather-days/" + NGAY)).toHaveLength(1));
     expect(screen.queryByRole("group", { name: "Thời tiết hôm nay" })).toBeNull();
+  });
+});
+
+describe("QLN-13 — Nhắc nhanh và Ghi nhanh", () => {
+  const viecGiao = async () => within(await screen.findByRole("region", { name: "Việc giao hôm nay" }));
+  const sendings = (calls: Goi[]) => ghi(calls).filter((g) => g.path === "/quick-reminders/11/sendings");
+
+  it("bấm một câu gửi một lần: hai lần bấm nhanh chỉ một lời gọi có dấu, rồi báo số người nhận", async () => {
+    const calls = mo();
+    const nut = await (await viecGiao()).findByRole("button", { name: "Gửi câu nhắc: Ngâm thêm mộc nhĩ" });
+    fireEvent.click(nut); fireEvent.click(nut);
+    expect(await screen.findByText(/Đã gửi “Ngâm thêm mộc nhĩ” tới 2 người lúc/)).toBeTruthy();
+    expect(sendings(calls)).toHaveLength(1);
+    expect((sendings(calls)[0].body as { submission_code: string }).submission_code).toMatch(/^[0-9a-f-]{36}$/);
+    expect(ghi(calls)).toHaveLength(1);
+  });
+
+  it("mất phản hồi khi gửi: báo chưa rõ, không gửi lại ngầm; Gửi lại dùng đúng dấu cũ", async () => {
+    let lan = 0;
+    const calls = mo({ ghi: (g) => g.path === "/quick-reminders/11/sendings" && ++lan === 1 ? "mat" : undefined });
+    fireEvent.click(await (await viecGiao()).findByRole("button", { name: "Gửi câu nhắc: Ngâm thêm mộc nhĩ" }));
+    expect((await screen.findByText(/Chưa rõ câu nhắc đã tới mọi người chưa/)).closest("[role=alert]")).toBeTruthy();
+    expect(sendings(calls)).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Gửi lại" }));
+    await screen.findByText(/Đã gửi “Ngâm thêm mộc nhĩ” tới 2 người/);
+    const [a, b] = sendings(calls).map((g) => (g.body as { submission_code: string }).submission_code);
+    expect(b).toBe(a);
+  });
+
+  it("Sửa danh sách: thêm câu một lời gọi, ẩn câu một lời gọi, mỗi lần rồi đọc lại sổ câu", async () => {
+    const calls = mo();
+    const vung = await viecGiao();
+    fireEvent.click(await vung.findByRole("button", { name: "Sửa danh sách" }));
+    expect(vung.getByRole("button", { name: "Xong sửa" }).getAttribute("aria-pressed")).toBe("true");
+    expect(vung.queryByRole("button", { name: /^Gửi câu nhắc/ })).toBeNull();
+    fireEvent.change(vung.getByLabelText("Câu nhắc mới"), { target: { value: "Đeo găng khi gấp bánh" } });
+    const form = vung.getByRole("form", { name: "Thêm câu nhắc" });
+    fireEvent.submit(form); fireEvent.submit(form);
+    await vung.findByText("Đã thêm câu nhắc.");
+    expect(ghi(calls).map((g) => [g.path, g.body])).toEqual([["/quick-reminders", { body: "Đeo găng khi gấp bánh" }]]);
+    const docTruoc = doc(calls, "/quick-reminders").length;
+    fireEvent.click(vung.getByRole("button", { name: "Ẩn câu nhắc: Ngâm thêm mộc nhĩ" }));
+    await vung.findByText("Đã ẩn câu nhắc.");
+    expect(ghi(calls).map((g) => g.path)).toEqual(["/quick-reminders", "/quick-reminders/11/hiding"]);
+    expect(doc(calls, "/quick-reminders").length).toBeGreaterThan(docTruoc);
+  });
+
+  it("ghi chú chưa xong hiện lại ở Cuối buổi, ghi chú đã xong thì không; Cần làm bây giờ nhắc ở pha Cuối buổi", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi });
+    const cuoi = within(await screen.findByRole("region", { name: "Cuối buổi" }));
+    expect(await cuoi.findByText("Gọi thợ sửa bếp ga")).toBeTruthy();
+    expect(cuoi.queryByText("Trả tiền gas")).toBeNull();
+    expect(doc(calls, "/quick-notes/end-of-day")[0].url.searchParams.get("sale_date")).toBe(NGAY);
+    const now = within(screen.getByRole("region", { name: "Cần làm bây giờ" }));
+    expect((await now.findByRole("link", { name: "Xem: 1 ghi nhanh chưa xong" })).getAttribute("href")).toBe("#s-cuoi");
+    // Khối Ghi nhanh vẫn hiện cả ghi chú đã xong, gạch ngang.
+    const ghiVung = within(screen.getByRole("region", { name: "Ghi nhanh" }));
+    expect((await ghiVung.findByText("Trả tiền gas")).className).toMatch(/line-through/);
+  });
+
+  it("pha khác không có dòng nhắc ghi nhanh ở Cần làm bây giờ", async () => {
+    mo({ lucDoc: LUC.dang });
+    const now = within(await screen.findByRole("region", { name: "Cần làm bây giờ" }));
+    await now.findByText("1 việc hạn hôm nay chưa xong");
+    expect(now.queryByText(/ghi nhanh chưa xong/)).toBeNull();
+  });
+
+  it("Lưu ghi chú: bấm hai lần chỉ một lời gọi, rồi đọc lại cả ghi nhanh và cuối buổi", async () => {
+    const calls = mo();
+    const vung = within(await screen.findByRole("region", { name: "Ghi nhanh" }));
+    await vung.findByText("Gọi thợ sửa bếp ga");
+    fireEvent.change(vung.getByLabelText("Ghi chú nhanh"), { target: { value: "Đặt thêm 5 kg bột gạo" } });
+    const truoc = [doc(calls, "/quick-notes").length, doc(calls, "/quick-notes/end-of-day").length];
+    const form = vung.getByRole("form", { name: "Ghi nhanh" });
+    fireEvent.submit(form); fireEvent.submit(form);
+    await vung.findByText("Đã lưu — sẽ nhắc lại ở bước Cuối buổi.");
+    expect(ghi(calls).map((g) => [g.path, g.body])).toEqual([["/quick-notes", { body: "Đặt thêm 5 kg bột gạo" }]]);
+    expect(doc(calls, "/quick-notes").length).toBeGreaterThan(truoc[0]);
+    expect(doc(calls, "/quick-notes/end-of-day").length).toBeGreaterThan(truoc[1]);
+    expect((vung.getByLabelText("Ghi chú nhanh") as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("đánh dấu xong ngay ở Cuối buổi: một PUT done true rồi đọc lại", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi });
+    const cuoi = within(await screen.findByRole("region", { name: "Cuối buổi" }));
+    fireEvent.click(await cuoi.findByRole("checkbox", { name: "Đánh dấu xong: Gọi thợ sửa bếp ga" }));
+    await cuoi.findByText("Đã đánh dấu xong.");
+    expect(ghi(calls).map((g) => [g.method, g.path, g.body])).toEqual([["PUT", "/quick-notes/41/done", { done: true }]]);
+  });
+
+  it("ẩn ghi chú đã bị ẩn ở máy khác: báo theo mã quick_note_not_found", async () => {
+    mo({ ghi: (g) => g.path === "/quick-notes/41/hiding" ? { status: 404, body: { code: "quick_note_not_found", message: "x" } } : undefined });
+    const vung = within(await screen.findByRole("region", { name: "Ghi nhanh" }));
+    fireEvent.click(await vung.findByRole("button", { name: "Ẩn ghi chú: Gọi thợ sửa bếp ga" }));
+    expect((await vung.findByRole("alert")).textContent).toBe("Ghi chú này đã bị ẩn hoặc không còn. Đã đọc lại danh sách.");
   });
 });

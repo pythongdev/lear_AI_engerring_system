@@ -19,8 +19,10 @@ import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useViec } from "./du-lieu-giao-viec";
 import {
   canLamBayGio, loiDaBiet, loiDocHomNay, phaTu, tenPha, thuTuKhoi, tinSong, useBaoNghiSapToi, useCongNgay, useDaBiet,
-  useTinGioDen, viecHomNay, type MaKhoi, type TongKetNgay,
+  useGhiNhanhCuoiBuoi, useTinGioDen, viecHomNay, type MaKhoi, type TongKetNgay,
 } from "./du-lieu-hom-nay";
+import { GhiNhanh, GhiNhanhCuoiBuoi } from "./ghi-nhanh";
+import { NhacNhanh } from "./nhac-nhanh";
 import { BaoGioDen, HopGuiGioDen, TrangThaiGioDen } from "./gio-den";
 import { ThoiTietHomNay, ThoiTietNgayMai } from "./thoi-tiet";
 import { leChu, theSatMep, voTrang } from "./khung-trang";
@@ -32,7 +34,7 @@ const mocGio = (ms: number) => new Date(ms).toLocaleTimeString("vi-VN", { timeZo
 const luong = (chuoi: string, donVi: string | null) => `${chuoi.replace(".", ",")}${donVi ? ` ${donVi}` : ""}`;
 const tenKhoi: Record<MaKhoi, string> = {
   now: "Cần làm bây giờ", nguoi: "Người làm hôm nay", viec: "Việc giao hôm nay", nl: "Nguyên liệu", hq: "Hiệu quả hôm nay",
-  tt: "Thời tiết ngày mai",
+  tt: "Thời tiết ngày mai", ghi: "Ghi nhanh", cuoi: "Cuối buổi",
 };
 
 function Khoi({ ma, phu, children }: { ma: MaKhoi; phu?: ReactNode; children: ReactNode }) {
@@ -71,7 +73,9 @@ export function TrangHomNay() {
   const tongKet = useTongKetKy("day");
   // QLN-11: tin giờ đến của ngày bán, kéo theo nhịp riêng để thông báo mỗi giờ tới khi trang để yên (ADR-160 điểm 4).
   const gioDen = useTinGioDen(ngay, true);
-  const cacNguon = [tongQuan, hoSo, cong, baoNghi, viec, tongKet, gioDen];
+  // QLN-13: ghi nhanh chưa xong của ngày bán (cửa đọc cuối buổi, ADR-164 điểm 5) — cho dòng nhắc ở pha Cuối buổi.
+  const ghiCuoi = useGhiNhanhCuoiBuoi(ngay);
+  const cacNguon = [tongQuan, hoSo, cong, baoNghi, viec, tongKet, gioDen, ghiCuoi];
   const dangCapNhat = cacNguon.some((q) => q.isFetching);
   const docLai = () => cacNguon.forEach((q) => void q.refetch());
 
@@ -95,6 +99,7 @@ export function TrangHomNay() {
     canKiem: tongKet.data ? supply.filter((s) => s.check_reminder).length : null,
     viecChuaXong: viec.data ? viecNgay.filter((v) => !v.done).length : null,
     goiYMua: tongKet.data ? supply.filter((s) => s.suggested_quantity !== null && s.suggested_quantity !== "0").length : null,
+    ghiChuaXong: ghiCuoi.data ? ghiCuoi.data.notes.length : null,
   });
 
   const khoi: Record<MaKhoi, ReactNode> = {
@@ -120,6 +125,13 @@ export function TrangHomNay() {
           <p className="font-medium">{v.content}</p>
           <p className="text-sm text-muted-foreground">{v.assignee_name} · hạn {gioVietNam(v.due_at!)} · {v.done ? "Đã xong" : "Chưa xong"}</p>
         </li>)}</ul>}</DocNguon>
+      <NhacNhanh />
+    </Khoi>,
+    ghi: <Khoi key="ghi" ma="ghi" phu="chỉ chủ quán · nhắc lại cuối buổi">
+      <GhiNhanh ngayBan={ngayBan} />
+    </Khoi>,
+    cuoi: <Khoi key="cuoi" ma="cuoi" phu="sau 11:00">
+      <GhiNhanhCuoiBuoi ngayBan={ngayBan} />
     </Khoi>,
     nl: <Khoi key="nl" ma="nl" phu={<Link href="/chu-quan/khoan-chi" className="inline-flex min-h-11 items-center underline">Mở Kho</Link>}>
       <DocNguon q={tongKet} ten="nguyên liệu">{(data) => <NguyenLieu data={data} />}</DocNguon>
