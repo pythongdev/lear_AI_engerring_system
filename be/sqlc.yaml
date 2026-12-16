@@ -462,3 +462,15 @@ sql:
         package: sqlcgen
         out: internal/nhacnhanh/internal/sqlcgen
         sql_package: pgx/v5
+  - engine: postgresql
+    schema: ../db/migrations
+    queries:
+      - internal/ghinhanh/sql
+      - internal/ghinhanh/sql/an
+      - internal/ghinhanh/sql/danh_dau
+      - internal/ghinhanh/sql/them
+    gen:
+      go:
+        package: sqlcgen
+        out: internal/ghinhanh/internal/sqlcgen
+        sql_package: pgx/v5

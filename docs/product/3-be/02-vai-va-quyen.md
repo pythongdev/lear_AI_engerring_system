@@ -140,6 +140,9 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `nhacnhanh/sua` | `chu_quan` | ADR-163 điểm 1 · 3; QLN-04; sửa chữ câu chưa ẩn, có vết lý do mã cửa |
 | `nhacnhanh/an` | `chu_quan` | ADR-163 điểm 1 · 3; QLN-04; ẩn câu, có vết, không xoá |
 | `nhacnhanh/gui` | `chu_quan` | ADR-163 điểm 2 · 4; QLN-04; một lượt gửi, mỗi người làm một tin qua `hoptin/ghi` |
+| `ghinhanh/them` | `chu_quan` | ADR-164 điểm 1 · 2 · 6; QLN-05; chủ quán ghi nhanh, ngày bán lúc ghi do database quyết |
+| `ghinhanh/danh_dau` | `chu_quan` | ADR-164 điểm 3; QLN-05; đánh dấu xong hoặc bỏ đánh dấu, một cửa cho ô `done_at`, có vết |
+| `ghinhanh/an` | `chu_quan` | ADR-164 điểm 4; QLN-05; ẩn ghi chú, có vết, không xoá |
 | `hoptin/quay_gui` | `quay` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `hoptin/gui_ve_quay` | `nguoi_quan` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `troly/giu_cho` | `cong_khai` | ADR-139 điểm 5 · 6; CHAT-03; cửa nội bộ không có đường gọi, chỉ gói troly gọi; lượt khách không có phiên |

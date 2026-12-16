@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.110.0
+  version: 0.111.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -20,6 +20,8 @@ tags:
     description: Tin giờ đến chủ quán gửi, người làm xác nhận; báo chủ quán mỗi giờ tính lúc đọc (QLN-02, ADR-160).
   - name: nhacnhanh
     description: Sổ câu nhắc nhanh của chủ quán và lượt gửi một câu tới mọi người làm qua hộp tin (QLN-04, ADR-163).
+  - name: ghinhanh
+    description: Ghi nhanh của chủ quán theo ngày bán, đánh dấu xong, ẩn; cuối buổi đọc ghi chú chưa xong (QLN-05, ADR-164).
   - name: thoitiet
     description: Thời tiết một ngày bán do chủ quán tick, năm ô tick nhiều ô và ghi thêm (QLN-03, ADR-162).
   - name: chamcong
@@ -792,6 +794,159 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/QuickReminderSending'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quick-notes:
+    get:
+      operationId: listQuickNotes
+      tags: [ghinhanh]
+      summary: Ghi nhanh của chủ quán trong một ngày bán.
+      description: >-
+        Lớp chu_quan. Mọi ghi chú chưa ẩn của ngày bán được hỏi, cả xong và chưa xong, theo thứ tự ghi (id tăng). Kiểm hình
+        sale_date trước quyền. Không phiên trả unauthenticated (401); người không phải chủ quán trả owner_only (403).
+      parameters:
+        - in: query
+          name: sale_date
+          required: false
+          description: Ngày bán YYYY-MM-DD; vắng là hôm nay theo lịch Việt Nam. Sai hình trả invalid_request field sale_date.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickNotes'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createQuickNote
+      tags: [ghinhanh]
+      summary: Chủ quán ghi nhanh một ghi chú.
+      description: >-
+        Lớp chu_quan; người ghi là người của phiên, ngày bán là ngày lịch Việt Nam lúc ghi (database quyết, QD-31). Kiểm
+        hình trước quyền: body có ký tự khác khoảng trắng, tối đa 500 ký tự, sai trả invalid_request field body. Chữ không
+        sửa được sau khi ghi. Không phiên trả unauthenticated (401), không phải chủ quán trả owner_only (403).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuickNoteInput'
+      responses:
+        '201':
+          description: Ghi chú vừa ghi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickNote'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quick-notes/end-of-day:
+    get:
+      operationId: listEndOfDayQuickNotes
+      tags: [ghinhanh]
+      summary: Ghi chú chưa xong của một ngày bán, cho bước Cuối buổi.
+      description: >-
+        Lớp chu_quan. Ghi chú chưa xong, chưa ẩn của đúng ngày bán được hỏi, theo thứ tự ghi; không gom ngày trước
+        (ADR-164 điểm 5). Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401); người không phải chủ quán
+        trả owner_only (403).
+      parameters:
+        - in: query
+          name: sale_date
+          required: false
+          description: Ngày bán YYYY-MM-DD; vắng là hôm nay theo lịch Việt Nam. Sai hình trả invalid_request field sale_date.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickNotes'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quick-notes/{quick_note_id}/done:
+    put:
+      operationId: setQuickNoteDone
+      tags: [ghinhanh]
+      summary: Đánh dấu xong hoặc bỏ đánh dấu một ghi chú.
+      description: >-
+        Lớp chu_quan. Kiểm hình trước quyền: mã nguyên dương (sai trả invalid_request field quick_note_id), done là boolean
+        (thiếu trả invalid_request field done). Ghi chú không có hoặc đã ẩn trả quick_note_not_found (404). done true ghi
+        lúc xong và người của phiên, false đặt cả hai về null; đổi trạng thái là UPDATE có vết, lý do mã cửa
+        ghinhanh/danh_dau. Đặt đúng trạng thái đang có trả 200, không ghi.
+      parameters:
+        - in: path
+          name: quick_note_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuickNoteDoneInput'
+      responses:
+        '200':
+          description: Ghi chú sau khi đặt trạng thái.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickNote'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quick-notes/{quick_note_id}/hiding:
+    post:
+      operationId: hideQuickNote
+      tags: [ghinhanh]
+      summary: Ẩn một ghi chú.
+      description: >-
+        Lớp chu_quan. Không thân. Mã sai hình trả invalid_request field quick_note_id trước quyền. Ghi chú không có hoặc đã
+        ẩn trả quick_note_not_found (404). Ẩn là UPDATE có vết (lý do ghinhanh/an), ghi người và lúc ẩn; không xoá, không
+        bỏ ẩn. Ghi chú đã ẩn không hiện ở hai cửa đọc.
+      parameters:
+        - in: path
+          name: quick_note_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Ghi chú vừa ẩn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickNote'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -6938,6 +7093,57 @@ components:
             - type: 'null'
         read_at:
           $ref: '#/components/schemas/Instant'
+    QuickNoteInput:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+    QuickNoteDoneInput:
+      type: object
+      required: [done]
+      properties:
+        done:
+          type: boolean
+    QuickNote:
+      type: object
+      required: [quick_note_id, sale_date, body, created_by_person_id, created_at, done_at, done_by_person_id]
+      properties:
+        quick_note_id:
+          type: integer
+          format: int64
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        body:
+          type: string
+        created_by_person_id:
+          type: integer
+          format: int64
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        done_at:
+          description: Lúc đánh dấu xong; null là chưa xong.
+          oneOf:
+            - $ref: '#/components/schemas/Instant'
+            - type: 'null'
+        done_by_person_id:
+          type: [integer, 'null']
+          format: int64
+    QuickNotes:
+      type: object
+      required: [sale_date, notes, read_at]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuickNote'
+        read_at:
+          $ref: '#/components/schemas/Instant'
     QuickReminderInput:
       type: object
       required: [body]
@@ -11685,6 +11891,7 @@ components:
         - message_recipient_invalid
         - station_message_not_found
         - quick_reminder_not_found
+        - quick_note_not_found
         - submission_code_conflict
         - dining_table_needs_cleaning
         - dining_table_not_needing_cleaning
@@ -11889,6 +12096,7 @@ components:
         message_recipient_invalid: 422
         station_message_not_found: 404
         quick_reminder_not_found: 404
+        quick_note_not_found: 404
         submission_code_conflict: 409
         dining_table_needs_cleaning: 409
         dining_table_not_needing_cleaning: 409
@@ -13263,6 +13471,18 @@ x-constraint-errors:
   quick_reminder_send_sender_person_fkey: internal
   quick_reminder_send_submission_code_check: invalid_request
   quick_reminder_send_submission_code_key: submission_code_conflict
+  # QLN-05 (ADR-164): ghi nhanh — chữ kiểm ở cửa trước khi ghi; ngày, người và mốc do database và phiên đặt; cặp xong, cặp ẩn
+  # do câu của cửa ghi cùng lúc.
+  quick_note_body_check: invalid_request
+  quick_note_created_by_person_fkey: internal
+  quick_note_done_after_created_check: internal
+  quick_note_done_by_person_fkey: internal
+  quick_note_done_pair_check: internal
+  quick_note_hidden_after_created_check: internal
+  quick_note_hidden_by_person_fkey: internal
+  quick_note_hidden_pair_check: internal
+  quick_note_pkey: internal
+  quick_note_sale_date_of_created_at_check: internal
   customer_account_pending_email_check: internal
   customer_account_pending_email_differs_check: internal
   customer_email_verification_account_fkey: internal
