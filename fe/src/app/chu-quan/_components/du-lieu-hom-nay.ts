@@ -181,7 +181,7 @@ export function loiGioDen(failure: ApiFailure): string {
   }
 }
 
-// ---- QLN-12: thời tiết một ngày bán (ADR-161). Chủ quán tick cho ngày mai; dải *Hôm nay* đọc ngày bán hiện tại. ----
+// ---- QLN-12: thời tiết một ngày bán (ADR-162). Chủ quán tick cho ngày mai; dải *Hôm nay* đọc ngày bán hiện tại. ----
 export type MaThoiTiet = K["WeatherCode"];
 export type ThoiTietNgay = K["WeatherDay"];
 export const tenThoiTiet: Record<MaThoiTiet, string> = { nang: "Nắng", mua: "Mưa", ret: "Rét", nom: "Nồm", gio_to: "Gió to" };

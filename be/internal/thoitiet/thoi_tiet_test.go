@@ -1,8 +1,8 @@
-// Test hai đường thời tiết (QLN-03, ADR-161). Claude viết TRƯỚC khi có package thoitiet. Vế tầng 1 (năm mã, không lặp,
+// Test hai đường thời tiết (QLN-03, ADR-162). Claude viết TRƯỚC khi có package thoitiet. Vế tầng 1 (năm mã, không lặp,
 // ghi thêm, một dòng mỗi ngày, sửa có vết) ở db/tests/qln03_weather_day.sql; ở đây là vế tầng 3: ai được ghi, ghi cho
 // ngày nào, ghi lại là sửa chứ không thêm, và đọc lại đúng tập ô và ghi thêm.
 //
-// Hợp đồng Claude chốt trong test này (2026-12-15, trong khung ADR-161):
+// Hợp đồng Claude chốt trong test này (2026-12-15, trong khung ADR-162):
 //   - PUT /weather-days/{sale_date} (thoitiet/ghi, lớp chu_quan): thân codes (mảng mã trong nang · mua · ret · nom ·
 //     gio_to, không lặp, có thể rỗng) và note (null hoặc chữ có ký tự khác khoảng trắng, tối đa 200 ký tự). Thứ tự xét:
 //     hình (400 invalid_request + field sale_date · codes · note) → quyền (403 owner_only) → luật: sale_date phải là

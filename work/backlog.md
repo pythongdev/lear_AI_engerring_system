@@ -143,6 +143,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-506 **ADR thời tiết của QLN-03 trùng số ADR-161 với ADR cửa QR của T-498 đã vào `P4A-01`** — L0 (đổi số, không đổi nội dung), chủ repo đồng ý 2026-12-16 *"đổi sang ADR-162 rồi nhập vào P4A-01"*; Claude làm trên nhánh `QLN-12`: mọi `ADR-161` của nhánh (đều là ADR thời tiết, gốc `cb3505b` chưa có số này) đổi thành `ADR-162`
 - [x] QLN-03 **Chưa có chỗ chủ quán tick thời tiết ngày mai** — L2, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp QLN-12"*, bước BE nó chờ), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-03)
 - [x] QLN-11 **Chưa gửi được giờ đến từ trang chủ quán, người làm chưa có nút xác nhận** — L1, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp"*), sau QLN-02, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-11)
 - [x] QLN-12 **Trang chưa có thời tiết ngày mai và dải thời tiết ở Việc giao** — L1, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp QLN-12"*), sau QLN-03, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-12)

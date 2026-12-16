@@ -10007,9 +10007,11 @@ tick, không phải giờ hẹn.
 
 **Applies to:** `QLN-02` · `QLN-11` · I-050 · ADR-137 · ADR-150 · `master_plan/shop-facts.md` §8.12 điểm 1.
 
-## ADR-161 — Thời tiết một ngày bán là một dòng mỗi ngày, năm ô là năm cột cờ; chủ quán chỉ ghi cho ngày mai, ghi lại là sửa có vết
+## ADR-162 — Thời tiết một ngày bán là một dòng mỗi ngày, năm ô là năm cột cờ; chủ quán chỉ ghi cho ngày mai, ghi lại là sửa có vết
 
-**Status:** **Đã chốt** 2026-12-15 (Claude Code viết ở `QLN-03`, mức **L2**; chủ repo giao *"làm tiếp QLN-12"*, Claude tự
+**Status:** **Đã chốt** 2026-12-15 (Claude Code viết ở `QLN-03`, mức **L2**; viết lúc đầu với số `ADR-161`, đổi thành
+`ADR-162` ngày 2026-12-16 ở T-506 vì T-498 đã dùng số 161 trên `P4A-01` — đầu file migration `20261215120000_thoi_tiet.up.sql`
+vẫn ghi số cũ, QC-05 cấm sửa; chủ repo giao *"làm tiếp QLN-12"*, Claude tự
 làm luôn bước backend nó chờ). Lời quán: `master_plan/shop-facts.md` §8.12 lượt ba — giữ năm ô thời tiết, tick được nhiều ô,
 ở bước *Cuối buổi*; thời tiết do chủ quán tự ghi cho mai. Mọi cơ chế dưới đây là thiết kế của phiên, không phải lời.
 

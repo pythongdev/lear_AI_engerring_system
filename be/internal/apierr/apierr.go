@@ -438,7 +438,7 @@ var constraintCodes = map[string]Code{
 	"leave_notice_person_submission_code_key":  CodeSubmissionCodeConflict,
 	"arrival_notice_submission_code_key":       CodeSubmissionCodeConflict,
 	"arrival_notice_submission_code_check":     CodeInvalidRequest,
-	// QLN-03 (ADR-161): ghi thêm thời tiết sai hình.
+	// QLN-03 (ADR-162): ghi thêm thời tiết sai hình.
 	"weather_day_note_check":                  CodeInvalidRequest,
 	"arrival_notice_worker_person_fkey":       CodePersonNotFound,
 	"arrival_notice_confirm_live_check":       CodeArrivalNoticeReplaced,

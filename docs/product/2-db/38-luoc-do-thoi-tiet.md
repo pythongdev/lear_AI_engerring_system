@@ -1,7 +1,8 @@
 # Lược đồ thời tiết
 
-QLN-03 · thi công theo ADR-161. Lời quán: `master_plan/shop-facts.md` §8.12 lượt ba. Tên, kiểu và ràng buộc do
-[migration](../../../db/migrations/20261215120000_thoi_tiet.up.sql) sở hữu.
+QLN-03 · thi công theo ADR-162. Lời quán: `master_plan/shop-facts.md` §8.12 lượt ba. Tên, kiểu và ràng buộc do
+[migration](../../../db/migrations/20261215120000_thoi_tiet.up.sql) sở hữu. Dòng đầu file migration ghi `ADR-161` — số cũ của ADR-162 trước
+khi đổi (2026-12-16, T-506, vì số 161 đã thuộc ADR cửa gọi món QR); file đã vào `HEAD` nên không sửa (QC-05).
 
 ## Chỗ cất và quyền
 

@@ -1,4 +1,4 @@
-// Package thoitiet giữ thời tiết một ngày bán do chủ quán tick (năm ô, tick nhiều ô) và ghi thêm (ADR-161, QLN-03).
+// Package thoitiet giữ thời tiết một ngày bán do chủ quán tick (năm ô, tick nhiều ô) và ghi thêm (ADR-162, QLN-03).
 package thoitiet
 
 import (
@@ -15,7 +15,7 @@ import (
 
 var Ghi = authz.Door{Code: "thoitiet/ghi", Need: authz.NeedOwner}
 
-// maHopLe là năm mã của hợp đồng; mỗi mã một cột cờ ở weather_day (ADR-161 điểm 1).
+// maHopLe là năm mã của hợp đồng; mỗi mã một cột cờ ở weather_day (ADR-162 điểm 1).
 var maHopLe = map[string]bool{"nang": true, "mua": true, "ret": true, "nom": true, "gio_to": true}
 
 type oCo map[string]bool
@@ -50,7 +50,7 @@ func ngay(raw string) (time.Time, error) {
 	return d, nil
 }
 
-// Ghi: hình → quyền → luật (chỉ ngày mai theo lịch Việt Nam) → tạo hoặc sửa có vết, rồi đọc lại (ADR-161 điểm 2 · 3).
+// Ghi: hình → quyền → luật (chỉ ngày mai theo lịch Việt Nam) → tạo hoặc sửa có vết, rồi đọc lại (ADR-162 điểm 2 · 3).
 func (s *Service) Ghi(ctx context.Context, personID int64, saleDate string, p YeuCau) (out ThoiTiet, err error) {
 	date, err := ngay(saleDate)
 	if err != nil {

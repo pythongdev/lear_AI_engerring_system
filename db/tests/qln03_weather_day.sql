@@ -1,4 +1,4 @@
--- QLN-03 / ADR-161: thời tiết một ngày bán do chủ quán tick (năm ô, tick nhiều ô) và ghi thêm không bắt buộc.
+-- QLN-03 / ADR-162: thời tiết một ngày bán do chủ quán tick (năm ô, tick nhiều ô) và ghi thêm không bắt buộc.
 -- Lời quán: master_plan/shop-facts.md §8.12 (giữ năm ô thời tiết, tick được nhiều ô, ở bước Cuối buổi — lượt ba).
 -- Viết trước migration (Claude Code, 2026-12-15): đỏ vì bảng weather_day chưa có, tới khi migration dựng.
 --

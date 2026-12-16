@@ -139,7 +139,7 @@ thời tiết riêng (một nguồn).
 **Acceptance** test trước: mã ngoài năm mã bị từ chối; người không phải chủ quán bị `owner_only`; đọc lại đúng tập ô và ghi
 thêm; gate xanh.
 **Nhận việc** 2026-12-15 — Claude Code tự làm (chủ repo giao *"làm tiếp QLN-12"*, bước này là chỗ QLN-12 chờ), nhánh `QLN-12`,
-worktree `../lean_wt/QLN-12`, gốc `cb3505b` (QLN-11). Thiết kế ADR-161: bảng `weather_day` một dòng mỗi ngày bán, **năm cột
+worktree `../lean_wt/QLN-12`, gốc `cb3505b` (QLN-11). Thiết kế ADR-162: bảng `weather_day` một dòng mỗi ngày bán, **năm cột
 cờ** thay cho tập mã (QC-04 không có kiểu mảng — lần đầu viết `text[]` bị `db-check` QC-04 bắt), ghi thêm `COLLATE "vi-x-icu"`
 (QD-60). Cửa `PUT` · `GET /weather-days/{sale_date}`, cửa ghi `thoitiet/ghi`, hợp đồng `0.109.0`, không mã lỗi mới. Test viết
 trước: `db/tests/qln03_weather_day.sql` (tầng 1) và `be/internal/thoitiet/thoi_tiet_test.go` (tầng 3: `TestQC14_ThoiTiet*`, `TestI018_ThoiTiet*` — mã lạ
