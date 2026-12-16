@@ -6,7 +6,7 @@ Lane **TQG** (*Tổng quan — giao diện*). Mỗi entry là mô tả để gia
 để trống tới lúc nhận.
 
 **Lời chủ repo 2026-12-15:** *"tiếp tục làm các task trong backlog trên tôi chưa thấy thay đổi về fe"* (nói về
-[backlog_TQ.md](backlog_TQ.md)). Claude trả lời: TQ-01…TQ-14 đã xong và đã commit, khối *Tổng kết theo kỳ* chạy thật ở cuối
+[backlog_TQ.md](../backlog_TQ.md)). Claude trả lời: TQ-01…TQ-14 đã xong và đã commit, khối *Tổng kết theo kỳ* chạy thật ở cuối
 `/chu-quan`; riêng [bản thiết kế][html] ngày 2026-12-09 chưa có bước nào đưa vào `fe/`. Chủ repo chọn *"Lập backlog theo
 thiết kế mới"*, rồi trả lời bốn câu cùng ngày:
 
@@ -32,14 +32,14 @@ Cách đọc của Claude, chưa phải lời (F-004):
 4. **Nhãn *công thức chờ chốt*** ở khối Hiệu quả không chép: công thức đã chốt ở ADR-149 (TQ-06).
 5. **Thanh so sánh giữa các kênh** chỉ là bề rộng vẽ từ hai số backend; nếu `check-fe-rules` coi đó là phép trên tiền thì
    bỏ thanh, ghi lý do ở dòng §2 — không lách gate.
-6. **Thẻ lối vào *Quản lý hôm nay*** (`LoiVaoQuanLyNgay`) thuộc **QLN-10** ([backlog-quan-ly-ngay.md](backlog-quan-ly-ngay.md#qln-10)),
+6. **Thẻ lối vào *Quản lý hôm nay*** (`LoiVaoQuanLyNgay`) thuộc **QLN-10** ([backlog-quan-ly-ngay.md](../backlog-quan-ly-ngay.md#qln-10)),
    không làm ở lane này; bước nào của TQG chạy trước QLN-10 thì để chỗ trống đúng vị trí, không vẽ thẻ chết.
 7. Danh sách nào chuyển từ bảng sang dòng thì theo skill `ui-ux-dien-thoai` (bảng → danh sách); nút chuyển dạng *Thẻ · Danh
    sách · Gọn* chỉ thêm nếu `fe-nhat-quan` cho, không tự thêm.
 
 **Chung cho mọi bước.** Đọc `CLAUDE.md`, chạy `./scripts/brief.sh`, đọc entry trước khi nhận. Mọi bước chạm `fe/` nạp skill
 `fe-nhat-quan` và `ui-ux-dien-thoai`, mở [bản thiết kế][html] ở 390 px cạnh trang thật, bật *Hiện tên các khối* để gọi đúng
-tên khối (`data-component`). Đăng nhập `chu@quan.test` ([tai-khoan-dev.md](../docs/command/tai-khoan-dev.md)); kỳ *Hôm nay*
+tên khối (`data-component`). Đăng nhập `chu@quan.test` ([tai-khoan-dev.md](../../docs/command/tai-khoan-dev.md)); kỳ *Hôm nay*
 trống đơn thì chụp thêm *Tháng này* hoặc dữ liệu `make seed-thu`. Các bước cùng chạm `fe/src/app/chu-quan/_components/` nên
 Claude giao **tuần tự**, một worktree một bước. Bước nào đổi hành vi thì sửa dòng §2 của `/chu-quan` ở
 [01-khung-fe.md][khung] **cùng** bước. Test cũ của TQ-09…TQ-14 và T-408 phải vẫn xanh; câu kiểm nào đổi vì lời 2026-12-15 thì
