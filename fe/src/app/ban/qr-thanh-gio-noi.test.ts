@@ -8,10 +8,12 @@ import { expect, it } from "vitest";
 const doc = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const KHI_CO_GIO = "[body:has([data-component=ThanhTabKhach]):has([data-component=ThanhGio])_&]";
 
-it("QR-15: nút chat, bảng chat và nút đổi giao diện lên trên thanh giỏ khi trang có ThanhGio", () => {
+it("QR-15/T-502: bảng chat và nút đổi giao diện lên trên thanh giỏ khi trang có ThanhGio", () => {
   const chat = doc("src/components/shared/o-chat-khach.tsx");
+  // T-502: trang có thanh tab không còn nút chat nổi (chat là mục của thanh) — chỉ bảng chat đứng trên thanh giỏ.
   expect(chat).toContain(`${KHI_CO_GIO}:bottom-[calc(8.75rem+env(safe-area-inset-bottom))]`);
-  expect(chat).toContain(`${KHI_CO_GIO}:bottom-[calc(13.25rem+env(safe-area-inset-bottom))]`);
+  expect(chat).toContain(`${KHI_CO_GIO}:max-h-[calc(100dvh-10.25rem)]`);
+  expect(chat).not.toContain("13.25rem");
   expect(doc("src/components/shared/chuyen-giao-dien.tsx")).toContain(`${KHI_CO_GIO}:bottom-[calc(8.75rem+env(safe-area-inset-bottom))]`);
 });
 

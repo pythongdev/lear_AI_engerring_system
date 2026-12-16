@@ -146,6 +146,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-503 **Trang theo dõi xếp món theo thứ tự gửi, các biến thể cùng tên nằm rải rác; món nhiều tiền không lên trước** — L1 (chỉ FE + owner FE), chủ repo yêu cầu 2026-12-16, Claude làm · [chi tiết](#t-503); **xong 2026-12-16**: `xepMon` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T503
 - [x] T-499 **Câu báo *Trình duyệt đang đăng nhập tài khoản của quán…* (T-485) còn trong `loi-khach.ts` dù cửa QR đã thôi từ chối người quán** — L1 (chỉ FE, gỡ code chết), chủ repo yêu cầu 2026-12-16 sau T-498 (*"bỏ luôn câu báo trong loi-khach.ts"*), chủ repo đã `git rm` file test, Claude gỡ câu và ca dịch; **xong 2026-12-16**: `loi-khach.ts` bỏ `CAU_TAI_KHOAN_QUAN` và ca `not_on_counter_duty`, ghi chú T-485 ở `01-khung-fe.md` đổi thành *đã gỡ*
 - [x] T-500 **Dòng `/ban/[ma]/theo-doi` ở `01-khung-fe.md` §1 chưa ghi các thay đổi T-493…T-497** — L0/L1 (chỉ tài liệu), Claude tự phát hiện 2026-12-16 khi đối chiếu owner; **xong 2026-12-16** · [chi tiết](#t-500)
+- [x] T-502 **Nút chat nổi trên thanh tab che ô ×số ở trang theo dõi (và mọi trang khách có thanh tab)** — L1 (FE dùng chung, owner FE), chủ repo yêu cầu 2026-12-16; Claude làm; **xong 2026-12-16**: mục *Chat* thứ năm trong `ThanhTabKhach`, `fe/src/lib/khach/chat-mo.ts`, test `o-chat-khach.test.tsx` ca T-502 · [chi tiết](#t-502)
 - [x] T-501 **Trang theo dõi gộp các combo cùng tên dù khác suất, khác lượng nhân; thanh tab ở trang này lệch owner** — L1 (chỉ FE + owner FE), chủ repo yêu cầu 2026-12-16, Claude làm · [chi tiết](#t-501); **xong 2026-12-16**: `gomMon` theo khoá giống hệt, nút *Chi tiết*, test `theo-doi.test.tsx` ca T501
 - [x] T-497 **Trang theo dõi có thẻ *Quán chưa xác nhận món của bạn* nói lặp tiêu đề *Chờ quán xác nhận* ngay dưới** — L1 (chỉ FE), chủ repo chọn 2026-12-16 *"có"* bỏ thẻ, Claude làm · [chi tiết](#t-497); **xong 2026-12-16**: bỏ nhánh `choDuyet` của `cauLuot` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T372/T497
 - [x] T-498 **Trình duyệt đang đăng nhập tài khoản quán (không đứng quầy) gửi lượt QR bị từ chối *not_on_counter_duty*, phải đăng xuất mới gọi món được** — L2 (luật quyền của cửa `don/tao_luot_goi` đường QR), chủ repo yêu cầu 2026-12-16 *"bỏ feature trên ai đặt món cũng dc"*, Claude làm trong `../lean_wt/T-498` · [chi tiết](#t-498); **xong 2026-12-16**: `taoHTTP` trong `be/internal/don/handler.go` không đọc người khi có mã QR, test `TestI023_NguoiQuanNgoaiQuayGoiQRNhuKhach`
@@ -963,6 +964,22 @@ Acceptance:
 1. Hàng cùng tên đứng liền nhau; cụm giá đơn vị cao đứng trước; trong cụm hàng nhiều tiền hơn trước — test `theo-doi.test.tsx` ca T503.
 2. Ca T501 vẫn xanh (thứ tự cập nhật theo luật mới), T494 đếm vẫn đúng.
 3. `01-khung-fe.md` dòng `/ban/[ma]/theo-doi` ghi T-503; `./scripts/gate.sh` xanh.
+
+<a id="t-502"></a>
+### T-502 — Chat thành mục thứ năm của thanh tab khách, bỏ nút nổi ở trang có thanh
+
+Chủ repo 2026-12-16, gửi ảnh nút chat tròn đè lên ô ×1 ở `/ban/3/theo-doi`: *"cho nút trên xuống dưới tab bottom bar"*. Claude hỏi ba cách;
+chủ repo chọn **"Thành mục thứ 5 trong thanh tab"** (Đặt món · Đơn đã đặt · Chat · Tài khoản · Yêu thích), biết là áp cho mọi trang khách
+có thanh tab và đổi quyết định 4 mục ngày 2026-11-24. Claude quyết cách làm: nhãn *Chat* (như bản xem trước chủ repo chọn; Claude hỏi có đổi sang chữ Việt không, chủ repo chốt 2026-12-16 *"lấy tên là chat"*), là nút không
+phải link; chỉ hiện khi cờ chat bật và ngoài ba khung nội bộ (cùng điều kiện OChatKhach); trạng thái mở chung qua kho nhỏ
+`fe/src/lib/khach/chat-mo.ts` vì thanh tab và OChatKhach ở hai cây khác nhau; bảng ngay trên thanh (5rem) hoặc trên thanh giỏ (8,75rem);
+đóng trả focus về mục *Chat*. Trang không có thanh tab giữ nút nổi, hạ sát đáy (1rem). Nút đổi sáng/tối không đổi.
+
+Acceptance:
+1. Trang có thanh tab và cờ chat bật: năm mục đúng thứ tự, `grid-cols-5`, không nút nổi; bấm *Chat* mở bảng ở đáy 5rem, `aria-expanded`/`aria-controls` đúng, Esc đóng và trả focus về *Chat*, bấm hai lần đóng — test `o-chat-khach.test.tsx` ca T-502 (`/dat-mon`, `/ban/3`, `/ban/3/theo-doi`, `/khach/don`).
+2. Cờ chat tắt: thanh vẫn bốn mục — test `thanh-tab-khach.test.tsx` cũ xanh.
+3. Trang không có thanh: nút nổi đáy 1rem, bảng 5,5rem — test `o-chat-khach.test.tsx`.
+4. `01-khung-fe.md` hàng `ThanhTabKhach`, `OChatKhach` ghi T-502; `./scripts/gate.sh` xanh.
 
 <a id="t-501"></a>
 ### T-501 — Chỉ gộp món giống hệt ở trang theo dõi, combo có nút *Chi tiết*; giữ thanh tab

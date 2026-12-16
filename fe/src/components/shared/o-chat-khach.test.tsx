@@ -3,11 +3,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import { KHOA_KHACH, usePhienKhach } from "@/lib/khach/session";
+import { ThanhTabKhach } from "@/components/khach/thanh-tab-khach";
 import { OChatKhach } from "./o-chat-khach";
 
-const route = vi.hoisted(() => ({ path: "/dat-mon" }));
+// T-502: trang có thanh tab mở chat bằng mục Chat của thanh; các ca nút nổi chạy ở trang không có thanh.
+const route = vi.hoisted(() => ({ path: "/gioi-thieu" }));
 vi.mock("next/navigation", () => ({ usePathname: () => route.path }));
-beforeEach(() => { route.path = "/dat-mon"; vi.stubEnv("NEXT_PUBLIC_CHAT_ENABLED", "true"); });
+beforeEach(() => { route.path = "/gioi-thieu"; vi.stubEnv("NEXT_PUBLIC_CHAT_ENABLED", "true"); });
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); });
 function json(body: unknown, status = 200) { return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } }); }
 const answer = { answer: "Câu của khách cũ", sources: [], degraded_reason: null };
@@ -43,18 +45,34 @@ describe("CHAT-07 OChatKhach", () => {
     render(<ApiProvider fetch={() => new Promise(() => {})}><OChatKhach /></ApiProvider>);
     expect(screen.getByRole("button", { name: "Trợ lý bánh cuốn" })).toBeTruthy(); expect(screen.queryByRole("textbox", { hidden: true })).toBeNull();
   });
-  it.each([
-    ["/dat-mon", "5rem", "9.5rem", "11rem"],
-    ["/ban/3", "5rem", "9.5rem", "11rem"],
-    // T-470: trang theo dõi của bàn có thanh tab đáy nên nút chat nâng như /ban/3.
-    ["/ban/3/theo-doi", "5rem", "9.5rem", "11rem"],
-  ])("%s đặt nút và bảng chat đúng độ cao, giữ giới hạn chiều cao", async (path, nutDay, bangDay, truCao) => {
-    route.path = path;
+  it("trang không có thanh tab: nút nổi sát đáy, bảng ngay trên nút", async () => {
     dung(); const button = await mo();
-    expect(button.classList.contains(`bottom-[calc(${nutDay}+env(safe-area-inset-bottom))]`)).toBe(true);
+    expect(button.classList.contains("bottom-[calc(1rem+env(safe-area-inset-bottom))]")).toBe(true);
     const dialog = screen.getByRole("dialog", { name: "Trợ lý bánh cuốn" });
-    expect(dialog.classList.contains(`bottom-[calc(${bangDay}+env(safe-area-inset-bottom))]`)).toBe(true);
-    expect(dialog.classList.contains(`max-h-[calc(100dvh-${truCao})]`)).toBe(true);
+    expect(dialog.classList.contains("bottom-[calc(5.5rem+env(safe-area-inset-bottom))]")).toBe(true);
+    expect(dialog.classList.contains("max-h-[calc(100dvh-7rem)]")).toBe(true);
+  });
+  it.each(["/dat-mon", "/ban/3", "/ban/3/theo-doi", "/khach/don"])("T-502 %s: không nút nổi, mục Chat ở giữa thanh tab mở bảng ngay trên thanh, Esc trả focus về mục", async (path) => {
+    route.path = path;
+    render(<ApiProvider fetch={async () => json({ code: "unauthenticated" }, 401)}><OChatKhach /><ThanhTabKhach /></ApiProvider>);
+    expect(screen.queryByRole("button", { name: "Trợ lý bánh cuốn" })).toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Điều hướng khách" });
+    expect([...nav.querySelector("div")!.children].map((e) => e.textContent)).toEqual(["Đặt món", "Đơn đã đặt", "Chat", "Tài khoản", "Yêu thích"]);
+    expect(nav.querySelector("div")!.classList.contains("grid-cols-5")).toBe(true);
+    const chat = screen.getByRole("button", { name: "Chat" });
+    expect(chat.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(chat);
+    const dialog = screen.getByRole("dialog", { name: "Trợ lý bánh cuốn" });
+    expect(chat.getAttribute("aria-expanded")).toBe("true");
+    expect(chat.getAttribute("aria-controls")).toBe(dialog.id);
+    expect(dialog.classList.contains("bottom-[calc(5rem+env(safe-area-inset-bottom))]")).toBe(true);
+    expect(dialog.classList.contains("max-h-[calc(100dvh-6.5rem)]")).toBe(true);
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Câu hỏi" }), { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(chat.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(chat);
+    fireEvent.click(chat); fireEvent.click(chat);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
   it("mở focus Câu hỏi, Esc trả focus, đóng chỉ ẩn giữ hội thoại; vỏ giới hạn chiều rộng", async () => {
     dung(); const button = await mo(); const input = screen.getByRole("textbox", { name: "Câu hỏi" });
