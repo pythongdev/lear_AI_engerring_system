@@ -159,9 +159,9 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
     } }) }));
     const banChay = within(screen.getByRole("region", { name: "Món bán chạy" }));
     expect(within(banChay.getByRole("list", { name: "Món lẻ" })).getAllByRole("listitem").map((li) => li.textContent))
-      .toEqual(["Bánh cuốn × 40", "Giò × 9"]);
+      .toEqual(["1Bánh cuốn× 40", "2Giò× 9"]); // T-510: cột hạng đứng trước tên
     expect(within(banChay.getByRole("list", { name: "Combo" })).getAllByRole("listitem").map((li) => li.textContent))
-      .toEqual(["Đầy đủ trứng chín × 12"]);
+      .toEqual(["1Đầy đủ trứng chín× 12"]);
     cleanup();
     bay(tongKet());
     expect(screen.getByText("Chưa có món nào bán trong kỳ.")).toBeTruthy();

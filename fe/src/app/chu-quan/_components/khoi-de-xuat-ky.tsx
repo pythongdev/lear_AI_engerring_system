@@ -4,6 +4,7 @@
 // chứa con số căn cứ. Gợi ý, chủ quán quyết.
 
 import type { ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
 
 import type { components } from "@/lib/api/schema";
 
@@ -20,16 +21,16 @@ function dsNgay(ngay: string[]) { return ngay.map(ngayBanKy).join(", "); }
 // người làm kèm ngày công, số ngày chưa đối soát. Màu chỉ token ADR-152: giảm dùng destructive, tăng giữ chữ thường.
 function ODoi({ nay, truoc }: { nay: number; truoc: number }) {
   const p = phanTramDoi(nay, truoc);
-  if (p === null) return <span className="text-xs text-muted-foreground">Kỳ trước không có doanh thu để so</span>;
+  if (p === null) return <span className="text-sm text-muted-foreground">Kỳ trước không có doanh thu để so</span>;
   const nhan = p === 0 ? "Không đổi so với kỳ trước" : `${p > 0 ? "Tăng" : "Giảm"} ${Math.abs(p)}% so với kỳ trước`;
-  return <span aria-label={nhan} className={`text-xs font-medium tabular-nums ${p < 0 ? "text-destructive" : ""}`}>
+  return <span aria-label={nhan} className={`text-sm font-semibold tabular-nums ${p < 0 ? "text-destructive" : ""}`}>
     <span aria-hidden="true">{p === 0 ? "= 0%" : `${p > 0 ? "↑" : "↓"} ${Math.abs(p)}%`}</span>
   </span>;
 }
 
 function OSo({ ten, children }: { ten: string; children: ReactNode }) {
-  return <div className="flex min-w-0 flex-col gap-0.5 rounded-lg border bg-card p-3">
-    <span className="text-xs text-muted-foreground">{ten}</span>
+  return <div className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-3">
+    <span className="text-sm text-muted-foreground">{ten}</span>
     {children}
   </div>;
 }
@@ -39,16 +40,16 @@ export function TomTatKy({ data }: { data: TongKet }) {
   const truoc = data.previous;
   return <section id="ky-tom-tat" aria-label="Tóm tắt kỳ" className={`grid grid-cols-3 gap-2 ${leChu}`}>
     <OSo ten="Tiền bán">
-      <strong className="text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">{dinhDangTien(nay.revenue.total_vnd).replace(" ", "\u00a0")}</strong>
+      <strong className="text-sm font-bold tabular-nums [overflow-wrap:anywhere] sm:text-xl">{dinhDangTien(nay.revenue.total_vnd).replace(" ", "\u00a0")}</strong>
       <ODoi nay={nay.revenue.total_vnd} truoc={truoc.revenue.total_vnd} />
     </OSo>
     <OSo ten="Người làm">
-      <strong className="text-base font-semibold tabular-nums">{nay.people}</strong>
-      <span className="text-xs text-muted-foreground">{nay.work_days} ngày công</span>
+      <strong className="text-xl font-bold tabular-nums sm:text-2xl">{nay.people}</strong>
+      <span className="text-sm text-muted-foreground">{nay.work_days} ngày công</span>
     </OSo>
     <OSo ten="Chưa đối soát">
-      <strong className={`text-base font-semibold tabular-nums ${data.unreconciled_dates.length > 0 ? "text-destructive" : ""}`}>{data.unreconciled_dates.length}</strong>
-      <span className="text-xs text-muted-foreground">ngày</span>
+      <strong className={`text-xl font-bold tabular-nums sm:text-2xl ${data.unreconciled_dates.length > 0 ? "text-destructive" : ""}`}>{data.unreconciled_dates.length}</strong>
+      <span className="text-sm text-muted-foreground">ngày</span>
     </OSo>
   </section>;
 }
@@ -74,12 +75,15 @@ export function cauDeXuat(d: DeXuat, data: TongKet): string {
 }
 
 export function KhoiDeXuatKy({ data }: { data: TongKet }) {
-  return <KhoiKy id="ky-de-xuat" ten="Đề xuất cải thiện" canChuY={data.proposals.length > 0}>
-    <p className="text-sm font-medium">Gợi ý, chủ quán quyết.</p>
+  // T-510 (chỗ đổi 7): khung trung tính kèm nhãn đếm; link *Xem …* màu --brand, đứng riêng một dòng 44 px.
+  return <KhoiKy id="ky-de-xuat" ten="Đề xuất cải thiện" dem={data.proposals.length}>
+    <p className="text-sm text-muted-foreground">Gợi ý, chủ quán quyết.</p>
     {data.proposals.length === 0 ? <p className="text-sm">Không có đề xuất nào trong kỳ này.</p> : <ul className="divide-y text-sm">
-      {data.proposals.map((d) => <li key={d.rule_code} className="py-2 leading-6">
-        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold">{d.rule_code}</code> {cauDeXuat(d, data)}{" "}
-        <a href={canCu(d.rule_code).href} className="inline-flex min-h-11 items-center underline">{canCu(d.rule_code).ten}</a>
+      {data.proposals.map((d) => <li key={d.rule_code} className="flex gap-3 py-3 first:pt-0">
+        <code className="grid h-6 shrink-0 place-items-center rounded-md bg-muted px-2 font-mono text-xs font-bold">{d.rule_code}</code>{" "}
+        <div className="min-w-0">{cauDeXuat(d, data)}{" "}
+          <a href={canCu(d.rule_code).href} className="flex min-h-11 w-fit items-center gap-1 font-semibold text-brand underline-offset-4 hover:underline">{canCu(d.rule_code).ten}<ChevronRight aria-hidden="true" className="size-4" /></a>
+        </div>
       </li>)}
     </ul>}
   </KhoiKy>;

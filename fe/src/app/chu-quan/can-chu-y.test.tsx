@@ -183,6 +183,8 @@ function voiBackend(lucNay: TraLoi, ky: TraLoi) {
   };
   render(<ApiProvider fetch={fetch}><CanChuY /></ApiProvider>);
 }
+// T-510: link việc bày câu thành dòng chính · dòng phụ, tên truy cập (aria-label) vẫn là nguyên câu.
+const tenLink = (link: HTMLElement) => link.getAttribute("aria-label") ?? link.textContent;
 const vung = () => screen.getByRole("region", { name: /Cần chú ý|việc cần để ý/ });
 
 describe("T-408 — vùng Cần chú ý trên trang", () => {
@@ -214,7 +216,7 @@ describe("T-408 — vùng Cần chú ý trên trang", () => {
     expect(within(vungChuY).getByRole("heading", { name: "2 việc cần để ý" })).toBeTruthy();
     const mucLucNay = within(lucNay).getAllByRole("listitem");
     expect(mucLucNay).toHaveLength(1);
-    expect(within(mucLucNay[0]).getByText("•").getAttribute("aria-hidden")).toBe("true");
+    expect(mucLucNay[0].querySelector(".rounded-full.bg-destructive")?.getAttribute("aria-hidden")).toBe("true");
     expect(within(mucLucNay[0]).getByRole("link", { name: "Thiếu 2 người so với số tối thiểu." }).getAttribute("href"))
       .toBe("#ln-con-thieu-gi");
     expect(within(mucLucNay[0]).getByRole("link", { name: "Mở Nhân viên" }).getAttribute("href"))
@@ -242,12 +244,22 @@ describe("T-412 — bày hai liên kết trong mỗi mục được chọn", () 
     const vungChuY = vung();
     await within(vungChuY).findByRole("link", { name: "Mở Khoản chi" });
     const lienKet = within(vungChuY).getAllByRole("link");
-    expect(lienKet.map((link) => link.textContent)).toEqual([
+    expect(lienKet.map(tenLink)).toEqual([
       "Nên kiểm tra nguyên liệu: Hành.", "Mở Khoản chi", "1 ngày trong kỳ chưa đối soát, doanh thu kỳ chưa chắc.",
     ]);
     for (const link of lienKet) {
       expect(link.classList.contains("min-h-11")).toBe(true);
     }
+  });
+
+  it("T-510: câu có dấu hai chấm tách thành dòng chính và dòng phụ, tên truy cập vẫn là nguyên câu", async () => {
+    voiBackend({ status: 200, body: tongQuan({
+      shortages: { ...tongQuan().shortages, supplies: { status: "available", items: [thu(12, "Hành", true), thu(13, "Trứng", true)] } },
+    }) }, { status: 200, body: tongKet() });
+    const link = await within(await screen.findByRole("group", { name: "Lúc này" })).findByRole("link", { name: "Nên kiểm tra nguyên liệu: Hành, Trứng." });
+    const dong = Array.from(link.querySelectorAll(".block")).map((el) => el.textContent);
+    expect(dong).toEqual(["Nên kiểm tra nguyên liệu", "Hành, Trứng"]);
+    expect(screen.getByRole("heading", { name: "Lúc này · 1" })).toBeTruthy();
   });
 
   it("giữ neo cũ cạnh liên kết có nhãn và đích xử lý", async () => {
@@ -262,7 +274,7 @@ describe("T-412 — bày hai liên kết trong mỗi mục được chọn", () 
       ] },
     }) }, { status: 200, body: tongKet() });
     const lucNay = await screen.findByRole("group", { name: "Lúc này" });
-    expect(within(lucNay).getAllByRole("listitem").map((item) => within(item).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]))).toEqual([
+    expect(within(lucNay).getAllByRole("listitem").map((item) => within(item).getAllByRole("link").map((link) => [tenLink(link), link.getAttribute("href")]))).toEqual([
       [["Thiếu 2 người so với số tối thiểu.", "#ln-con-thieu-gi"], ["Mở Nhân viên", "/chu-quan/nhan-vien"]],
       [["Nên kiểm tra nguyên liệu: Hành.", "#ln-con-thieu-gi"], ["Mở Khoản chi", "/chu-quan/khoan-chi?thu=12"]],
       [["Món khách đặt chưa ra đủ: Bánh cuốn.", "#ln-con-thieu-gi"], ["Mở Vận hành", "/chu-quan/van-hanh"]],

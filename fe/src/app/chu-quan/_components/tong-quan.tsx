@@ -41,8 +41,9 @@ function Muc({ ten, id, canChuY = false, children }: { ten: string; id?: string;
   </section>;
 }
 
-function So({ children }: { children: ReactNode }) {
-  return <p className="min-w-0 text-xl font-semibold tabular-nums tracking-tight">{children}</p>;
+// T-510 (bản thử 2, chỗ đổi 2): số chính cỡ 30 px. Số tiền đủ đồng giữ 24 px dưới sm để không tràn thẻ nửa bề rộng (TQG-03).
+function So({ tien = false, nhanManh = false, children }: { tien?: boolean; nhanManh?: boolean; children: ReactNode }) {
+  return <p className={`min-w-0 font-bold tabular-nums tracking-tight [overflow-wrap:anywhere] ${tien ? "text-2xl sm:text-3xl" : "text-3xl"} ${nhanManh ? "text-brand" : ""}`}>{children}</p>;
 }
 
 function TheSo({
@@ -50,20 +51,23 @@ function TheSo({
 }: { ten: string; id?: string; canChuY?: boolean; nhanManh?: boolean; children: ReactNode }) {
   const tieuDe = useId();
   return <section id={id} aria-labelledby={tieuDe} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
-    <Card className={`flex h-full min-w-0 flex-col ${theSatMep} ${nhanManh
-      ? "border-brand bg-brand text-brand-foreground"
-      : canChuY ? "ring-destructive/40 bg-destructive/5 max-sm:border-destructive/40" : ""}`}>
-      <CardHeader className="space-y-0 px-3 pb-1 pt-3"><CardTitle className="flex flex-wrap items-center gap-2">
-        <h2 id={tieuDe} className={`text-sm font-medium ${nhanManh ? "text-brand-foreground" : "text-muted-foreground"}`}>{ten}</h2>
+    {/* T-510: thẻ số là ô bo góc trong lưới (cả ở 390 px, như bản thử 2); khách đang phục vụ nền --brand-soft, thẻ cần
+        chú ý giữ nền thẻ — chỉ còn nhãn và chấm đỏ. */}
+    <Card className={`flex h-full min-h-32 min-w-0 flex-col gap-1 py-4 ${nhanManh
+      ? "bg-brand-soft text-brand-soft-foreground ring-0" : ""}`}>
+      <CardHeader className="space-y-0 px-4"><CardTitle className="flex flex-col items-start gap-1">
+        <h2 id={tieuDe} className={`text-sm font-normal ${nhanManh ? "text-brand-soft-foreground" : "text-muted-foreground"}`}>{ten}</h2>
         {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
       </CardTitle></CardHeader>
-      <CardContent className="flex min-w-0 flex-1 flex-col gap-2 px-3 pb-3 pt-0">{children}</CardContent>
+      <CardContent className="flex min-w-0 flex-1 flex-col gap-1 px-4">{children}</CardContent>
     </Card>
   </section>;
 }
 
 function ChuaCo({ muc }: { muc: components["schemas"]["OverviewUnavailable"] }) {
-  return <p className="font-medium text-destructive">{lyDoChuaCo[muc.reason]}</p>;
+  return <p className="mt-auto flex items-start gap-2 text-sm font-medium">
+    <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-destructive" />{lyDoChuaCo[muc.reason]}
+  </p>;
 }
 
 type Phan = components["schemas"]["OverviewPortion"];
@@ -99,17 +103,17 @@ function DanhSachPhanTaiQuan({
   const soMon = tongPhan(rows);
   const trong = rows.length === 0 || soMon === 0;
   return <section id={id} aria-labelledby={idTen} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
-    <details open={moSan} className={`group min-w-0 overflow-hidden rounded-md border bg-card ${theSatMep} ${canChuY ? "ring-1 ring-destructive/40" : ""}`}>
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
+    <details open={moSan} className="group min-w-0">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2 font-semibold [&::-webkit-details-marker]:hidden">
         <BieuTuong aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-        <span id={idTen} className="font-medium">{ten}</span>
+        <span id={idTen}>{ten}</span>
         {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
         <span className="ml-auto whitespace-nowrap text-sm tabular-nums text-muted-foreground">{trong ? "trống" : `${soMon} món`}</span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
       <div>
         <p className="px-4 py-2 text-xs text-muted-foreground">Mốc nguồn: {dinhDangGio(data.read_at)}</p>
-        {trong && <p className="px-4 py-3 text-sm text-muted-foreground">{cauTrong}</p>}
+        {trong && <p className="mx-4 mb-4 rounded-lg bg-muted p-3 text-sm text-muted-foreground">{cauTrong}</p>}
         {rows.length > 0 && <DanhSachPhan ten={ten} rows={rows} />}
       </div>
     </details>
@@ -134,16 +138,16 @@ function DanhSachGiaoHang({
   const soMon = tongPhan([...rowsDaRa, ...rowsConThieu]);
   const trong = rowsDaRa.length + rowsConThieu.length === 0 || soMon === 0;
   return <section id={id} aria-labelledby={idTen} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
-    <details open={moSan} className={`group min-w-0 overflow-hidden rounded-md border bg-card ${theSatMep} ${canChuY ? "ring-1 ring-destructive/40" : ""}`}>
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
+    <details open={moSan} className="group min-w-0">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2 font-semibold [&::-webkit-details-marker]:hidden">
         <Truck aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-        <span id={idTen} className="font-medium">Giao hàng trực tuyến</span>
+        <span id={idTen}>Giao hàng trực tuyến</span>
         {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
         <span className="ml-auto whitespace-nowrap text-sm tabular-nums text-muted-foreground">{trong ? "trống" : `${soMon} món`}</span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
       <div className="border-t">
-        {trong && <p className="px-4 py-3 text-sm text-muted-foreground">Chưa có món nào giao hàng trực tuyến.</p>}
+        {trong && <p className="m-4 rounded-lg bg-muted p-3 text-sm text-muted-foreground">Chưa có món nào giao hàng trực tuyến.</p>}
         {rowsDaRa.length + rowsConThieu.length > 0 && <>
           <NhomPhanOnline ten="Đã ra" data={daRa} />
           <NhomPhanOnline ten="Còn thiếu" data={conThieu} />
@@ -156,10 +160,10 @@ function DanhSachGiaoHang({
 function ConThieuGi({ id, canChuY, soKiemTra, children }: { id: string; canChuY: boolean; soKiemTra: number; children: ReactNode }) {
   const idTen = useId();
   return <section id={id} aria-labelledby={idTen} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
-    <details open={canChuY} className={`group min-w-0 overflow-hidden rounded-md border bg-card ${theSatMep} ${canChuY ? "ring-1 ring-destructive/40" : ""}`}>
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
+    <details open={canChuY} className={`group min-w-0 overflow-hidden rounded-xl border bg-card ${theSatMep}`}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2 font-semibold [&::-webkit-details-marker]:hidden">
         <PackageSearch aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-        <span id={idTen} className="font-medium">Còn thiếu gì</span>
+        <span id={idTen}>Còn thiếu gì</span>
         {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
         {soKiemTra > 0 && <span className="ml-auto whitespace-nowrap text-sm tabular-nums text-muted-foreground">{soKiemTra} cần kiểm tra</span>}
         <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 ${soKiemTra > 0 ? "" : "ml-auto"}`} />
@@ -217,8 +221,8 @@ function DauTrang() {
 // T-507: lối vào trang Quản lý hôm nay (QLN-10), đầu phần Lúc này theo bản thiết kế — link tĩnh, không đọc dữ liệu.
 function LoiVaoQuanLyNgay() {
   return <Link href="/chu-quan/hom-nay"
-    className={`flex min-h-14 items-center gap-3 rounded-md border bg-card px-4 py-3 text-card-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring ${theSatMep}`}>
-    <CalendarDays aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+    className={`flex min-h-14 items-center gap-3 rounded-xl border bg-card px-4 py-3 text-card-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring ${theSatMep}`}>
+    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand"><CalendarDays className="size-5" /></span>
     <span className="min-w-0 flex-1">
       <span className="block font-semibold">Quản lý hôm nay</span>
       <span className="block text-sm text-muted-foreground">Người làm · việc giao · nguyên liệu · cuối buổi</span>
@@ -252,13 +256,14 @@ function LucNay() {
       {data ? `Không đọc được bản mới. Đang hiện bản đọc lúc ${dinhDangGio(data.read_at)} của ngày bán ${ngayBan(data.sale_date)}.` : "Không đọc được tổng quan."}
     </AlertDescription></Alert>}
     {data && <>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className={`grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3 ${leChu}`}>
         <TheSo ten={data.serving_guests.name} nhanManh>
-          <So>{data.serving_guests.quantity} bàn</So>
+          <So nhanManh>{data.serving_guests.quantity} bàn</So>
+          <p className="mt-auto text-sm">tại quán</p>
         </TheSo>
         <TheSo ten={data.provisional_sales.name}>
-          <So>{tien.format(data.provisional_sales.amount_vnd)} đ</So>
-          <p className="text-sm text-muted-foreground">Chưa đối soát</p>
+          <So tien>{tien.format(data.provisional_sales.amount_vnd)} đ</So>
+          <p className="mt-auto text-sm text-muted-foreground">Chưa đối soát</p>
         </TheSo>
         <TheSo ten={data.sales_progress.name} id={khoiLucNay.tienDo} canChuY={data.sales_progress.status === "unavailable"}>
           {data.sales_progress.status === "available"
@@ -285,7 +290,8 @@ function LucNay() {
             : <ChuaCo muc={data.workers_present} />}
         </TheSo>
       </div>
-      <div className="grid gap-3 sm:gap-4">
+      {/* T-510 (chỗ đổi 3): Đã ra · Còn thiếu · Giao hàng chung một thẻ, ngăn bằng đường kẻ; mỗi phần giữ id neo. */}
+      <div className={`divide-y overflow-hidden rounded-xl border bg-card text-card-foreground ${theSatMep}`}>
         <DanhSachPhanTaiQuan ten="Đã ra · tại quán" data={data.served_portions} icon={Check} moSan nhom="in_store"
           cauTrong="Chưa có món nào đã ra tại quán." />
         <DanhSachPhanTaiQuan ten="Còn thiếu · tại quán" data={data.missing_portions} icon={Clock} moSan={thieuTaiQuan} nhom="in_store"
@@ -295,7 +301,7 @@ function LucNay() {
           id={!neoTaiQuan ? khoiLucNay.conThieu : undefined} canChuY={thieuOnline} />
       </div>
       <ConThieuGi id={khoiLucNay.conThieuGi} canChuY={conThieuGi} soKiemTra={kiemTra.length}>
-        <div className="grid md:grid-cols-3 md:divide-x">
+        <div className="grid lg:grid-cols-3 lg:divide-x">
           <div role="group" aria-labelledby={`${id}-nl`} className="min-w-0">
             <h3 id={`${id}-nl`} className="px-4 pt-3 text-sm font-medium">Nguyên liệu</h3>
             {kiemTra.length > 0 && <ul aria-label="Nên kiểm tra" className="divide-y">{kiemTra.map((item) => <li key={item.supply_item_id}
@@ -312,14 +318,14 @@ function LucNay() {
               </li>)}</ul>
             </details>}
           </div>
-          <div className="min-w-0 border-t px-4 py-3 md:border-t-0">
+          <div className="min-w-0 border-t px-4 py-3 lg:border-t-0">
             <h3 className="mb-2 text-sm font-medium">{data.shortages.workers.name}</h3>
             {data.shortages.workers.status === "unavailable" ? <ChuaCo muc={data.shortages.workers} />
               : data.shortages.workers.short
-                ? <p className="font-medium text-destructive">Thiếu {data.shortages.workers.missing_workers} người</p>
+                ? <p className="flex items-center gap-2 text-sm font-medium"><span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-destructive" />Thiếu {data.shortages.workers.missing_workers} người</p>
                 : <p className="text-sm">Không thiếu người</p>}
           </div>
-          <div className="min-w-0 border-t px-4 py-3 md:border-t-0">
+          <div className="min-w-0 border-t px-4 py-3 lg:border-t-0">
             <h3 className="mb-2 text-sm font-medium">Món</h3>
             {data.shortages.menu_items.items.length === 0 ? <p className="text-sm text-muted-foreground">Không món nào thiếu</p>
               : <ul className="space-y-1 text-sm">{data.shortages.menu_items.items.map((item, index) => <li key={index}>
