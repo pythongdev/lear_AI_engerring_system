@@ -118,15 +118,32 @@ it("T501: chỉ gộp dòng hoàn toàn giống nhau — khác lựa chọn hay 
   const hang = (d: HTMLElement) => `${d.querySelector("strong")!.textContent}|${d.querySelector(".td-dong__chu > p")?.textContent ?? ""}|${d.querySelector(".td-dong__so")!.textContent}`;
   expect(dong.map(hang)).toEqual([
     "Canh bánh cuốn|Không rau|×3",
-    "Đầy đủ|Thịt · Thường|×3",
     "Canh bánh cuốn|Ít rau|×1",
+    "Đầy đủ|Thịt · Thường|×3",
     "Đầy đủ|Thịt · Nhiều nhân|×1",
   ]);
-  expect([...dong[1].querySelectorAll(".td-bien-the p")].map((p) => p.textContent)).toEqual(["Bánh cuốn · Thịt · Thường×3", "Giò bán rời×1"]);
-  expect(within(dong[1]).getByRole("img", { name: "Ảnh combo Đầy đủ" })).toBeTruthy();
+  expect([...dong[2].querySelectorAll(".td-bien-the p")].map((p) => p.textContent)).toEqual(["Bánh cuốn · Thịt · Thường×3", "Giò bán rời×1"]);
+  expect(within(dong[2]).getByRole("img", { name: "Ảnh combo Đầy đủ" })).toBeTruthy();
   expect(within(region).getByText("4 món · quán đã nhận")).toBeTruthy();
   expect(region.textContent).not.toContain("2.468đ");
   expect(within(region).getByText("789.012đ")).toBeTruthy();
+});
+
+it("T503: hàng cùng tên đứng liền nhau, cụm giá đơn vị cao trước; trong cụm nhiều tiền trước; chỉ so sánh số backend", () => {
+  const gia = (ten: string, unit: number, total: number, quantity: number, opt?: string, combo = false): Line => ({ ...line(ten), quantity,
+    unit_price_vnd: unit, line_total_vnd: total, options: opt && !combo ? [chon(opt)] : [],
+    ...(combo ? { menu_combo_id: 3, portions: [{ ...line("Bánh cuốn"), quantity: quantity * 3, unit_price_vnd: 0, line_total_vnd: 0, options: [chon(opt ?? "Thịt")] }] } : {}) });
+  mo(mau({ orders_ahead: null, items: [], lines: [], lines_total_vnd: 0, pending_lines: [
+    gia("Giò bán rời", 15000, 15000, 1), gia("Canh bánh cuốn", 5000, 45000, 9, "Không rau"),
+    gia("Đầy đủ trứng chín", 55000, 110000, 2, "Thịt", true), gia("Đầy đủ trứng tái", 55000, 55000, 1, "Thịt", true),
+    gia("Đầy đủ trứng chín", 55000, 195000, 3, "Chay", true), gia("Canh bánh cuốn", 5000, 25000, 5, "Ít rau"),
+    gia("Bánh cuốn", 8000, 16000, 2, "Thịt"), gia("Canh bánh cuốn", 6000, 6000, 1, "Nhiều rau"),
+  ] }));
+  const dong = within(screen.getByRole("list", { name: "Món chờ quán xác nhận" })).getAllByRole("listitem");
+  expect(dong.map((d) => `${d.querySelector("strong")!.textContent}|${d.querySelector(".td-dong__chu > p")?.textContent ?? ""}`)).toEqual([
+    "Đầy đủ trứng chín|Chay", "Đầy đủ trứng chín|Thịt", "Đầy đủ trứng tái|Thịt",
+    "Giò bán rời|", "Bánh cuốn|Thịt", "Canh bánh cuốn|Nhiều rau", "Canh bánh cuốn|Không rau", "Canh bánh cuốn|Ít rau",
+  ]);
 });
 
 it("T486: đầu trang có ảnh quán, nút về trang gọi món; dòng chờ duyệt có ảnh, không giá; chỉ chờ duyệt thì ẩn Đơn đã đặt", () => {

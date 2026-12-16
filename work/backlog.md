@@ -143,6 +143,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-503 **Trang theo dõi xếp món theo thứ tự gửi, các biến thể cùng tên nằm rải rác; món nhiều tiền không lên trước** — L1 (chỉ FE + owner FE), chủ repo yêu cầu 2026-12-16, Claude làm · [chi tiết](#t-503); **xong 2026-12-16**: `xepMon` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T503
 - [x] T-499 **Câu báo *Trình duyệt đang đăng nhập tài khoản của quán…* (T-485) còn trong `loi-khach.ts` dù cửa QR đã thôi từ chối người quán** — L1 (chỉ FE, gỡ code chết), chủ repo yêu cầu 2026-12-16 sau T-498 (*"bỏ luôn câu báo trong loi-khach.ts"*), chủ repo đã `git rm` file test, Claude gỡ câu và ca dịch; **xong 2026-12-16**: `loi-khach.ts` bỏ `CAU_TAI_KHOAN_QUAN` và ca `not_on_counter_duty`, ghi chú T-485 ở `01-khung-fe.md` đổi thành *đã gỡ*
 - [x] T-500 **Dòng `/ban/[ma]/theo-doi` ở `01-khung-fe.md` §1 chưa ghi các thay đổi T-493…T-497** — L0/L1 (chỉ tài liệu), Claude tự phát hiện 2026-12-16 khi đối chiếu owner; **xong 2026-12-16** · [chi tiết](#t-500)
 - [x] T-501 **Trang theo dõi gộp các combo cùng tên dù khác suất, khác lượng nhân; thanh tab ở trang này lệch owner** — L1 (chỉ FE + owner FE), chủ repo yêu cầu 2026-12-16, Claude làm · [chi tiết](#t-501); **xong 2026-12-16**: `gomMon` theo khoá giống hệt, nút *Chi tiết*, test `theo-doi.test.tsx` ca T501
@@ -948,6 +949,20 @@ Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` t�
 Claude đối chiếu `docs/product/4-fe/01-khung-fe.md` §1 dòng `/ban/[ma]/theo-doi` sau T-497 (2026-12-16): bốn việc trình bày T-493,
 T-494, T-495, T-497 đã vào code mà chưa vào owner, trái `CLAUDE.md` §7.2. Sửa: thêm một câu tóm cách trình bày và mã các việc vào dòng ấy.
 Acceptance: dòng §1 nêu đủ bốn thay đổi; `./scripts/gate.sh` xanh.
+
+<a id="t-503"></a>
+### T-503 — Trang theo dõi: món cùng tên đứng liền nhau, nhóm nhiều tiền lên trước
+
+Chủ repo 2026-12-16, xem `/ban/3/theo-doi`: *"điều chỉnh lại thứ tự xuất hiện, cái gì nhiều tiền lên trước và để cùng loại với nhau
+ví dụ đầy đủ tái đi cùng nhau, đầy đủ chín, giò, bánh và canh"*. Claude quyết cách làm (không cộng, không nhân tiền ở FE — `01-khung-fe.md`
+§6 hàng *Số tiền*, chỉ so sánh số backend): sau khi gộp theo T-501, các hàng cùng `item_name` đứng liền nhau thành một cụm; cụm xếp theo
+`unit_price_vnd` cao nhất trong cụm (combo trước, rồi giò, bánh, canh theo giá thật), bằng nhau thì giữ thứ tự xuất hiện; trong cụm hàng có
+`unit_price_vnd` cao trước, rồi `line_total_vnd` lớn nhất của hàng, rồi ×số nhiều trước. Áp cho cả *Chờ quán xác nhận* và *Đơn đã đặt*.
+
+Acceptance:
+1. Hàng cùng tên đứng liền nhau; cụm giá đơn vị cao đứng trước; trong cụm hàng nhiều tiền hơn trước — test `theo-doi.test.tsx` ca T503.
+2. Ca T501 vẫn xanh (thứ tự cập nhật theo luật mới), T494 đếm vẫn đúng.
+3. `01-khung-fe.md` dòng `/ban/[ma]/theo-doi` ghi T-503; `./scripts/gate.sh` xanh.
 
 <a id="t-501"></a>
 ### T-501 — Chỉ gộp món giống hệt ở trang theo dõi, combo có nút *Chi tiết*; giữ thanh tab

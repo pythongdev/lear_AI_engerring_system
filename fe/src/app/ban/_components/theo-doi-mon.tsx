@@ -72,7 +72,21 @@ function gomMon(lines: DongGia[]): NhomMon[] {
     n.lines.push(d);
     nhom.set(khoa, n);
   });
-  return [...nhom.values()];
+  return xepMon([...nhom.values()]);
+}
+
+// T-503 (chủ repo 2026-12-16: *"cái gì nhiều tiền lên trước và để cùng loại với nhau"*): hàng cùng tên đứng liền nhau thành cụm; cụm có
+// unit_price_vnd cao nhất đứng trước, bằng nhau giữ thứ tự xuất hiện. Trong cụm: unit_price_vnd, rồi line_total_vnd lớn nhất, rồi ×số.
+// Chỉ so sánh số backend trả, không cộng hay nhân tiền (01-khung-fe §6 hàng Số tiền).
+const lonNhat = (lines: DongGia[], f: "unit_price_vnd" | "line_total_vnd") => Math.max(...lines.map((d) => d[f]));
+const giamDan = (x: number, y: number) => (x < y ? 1 : x > y ? -1 : 0);
+function xepMon(ds: NhomMon[]): NhomMon[] {
+  const cum = new Map<string, NhomMon[]>();
+  ds.forEach((m) => cum.set(m.ten, [...(cum.get(m.ten) ?? []), m]));
+  const giaCum = (c: NhomMon[]) => Math.max(...c.map((m) => lonNhat(m.lines, "unit_price_vnd")));
+  const trongCum = (a: NhomMon, b: NhomMon) => giamDan(lonNhat(a.lines, "unit_price_vnd"), lonNhat(b.lines, "unit_price_vnd"))
+    || giamDan(lonNhat(a.lines, "line_total_vnd"), lonNhat(b.lines, "line_total_vnd")) || giamDan(a.so, b.so);
+  return [...cum.values()].sort((a, b) => giamDan(giaCum(a), giaCum(b))).flatMap((c) => [...c].sort(trongCum));
 }
 
 // T-486/T-493: dòng món theo dòng giỏ của ngăn Xem lại — ảnh 56 px và ô ×số neo đầu hàng, tên, dòng phụ lựa chọn.
