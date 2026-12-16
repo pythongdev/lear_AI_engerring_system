@@ -165,7 +165,7 @@ describe("trang tổng quan của chủ quán", () => {
     expect(document.body.textContent ?? "").not.toMatch(/doanh thu/i);
   });
 
-  it("TQG-03: bốn thẻ đúng thứ tự trong lưới hai cột, khách đang phục vụ được nhấn", async () => {
+  it("TQG-03 · T-510: bốn thẻ đúng thứ tự trong lưới hai cột, khách đang phục vụ nhấn bằng nền --brand-soft", async () => {
     voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
     const tenThe = ["Bàn đang phục vụ", "Tiền bán tạm tính", "Tiến độ bán", "Người đang làm"];
     const the = await Promise.all(tenThe.map((ten) => screen.findByRole("region", { name: ten })));
@@ -174,18 +174,19 @@ describe("trang tổng quan của chủ quán", () => {
     expect(luoi.classList.contains("lg:grid-cols-4")).toBe(true);
     expect(Array.from(luoi.children)).toEqual(the);
     const cardNhan = the[0].firstElementChild as HTMLElement;
-    expect(cardNhan.classList.contains("bg-brand")).toBe(true);
-    expect(cardNhan.classList.contains("text-brand-foreground")).toBe(true);
+    expect(cardNhan.classList.contains("bg-brand-soft")).toBe(true);
+    expect(cardNhan.classList.contains("text-brand-soft-foreground")).toBe(true);
     expect(cardNhan.classList.contains("h-full")).toBe(true);
     expect(within(the[0]).getByText("4 bàn")).toBeTruthy();
     expect(within(the[0]).queryByText("4 bàn đang phục vụ")).toBeNull();
   });
 
-  it("TQG-03: tiền đủ đồng dùng cỡ chữ nhỏ hơn text-3xl và chữ số tabular", async () => {
+  it("TQG-03 · T-510: tiền đủ đồng nhỏ hơn text-3xl ở điện thoại (24 px), 30 px từ sm, chữ số tabular", async () => {
     voiBackend(<Page />, () => ({ status: 200, body: tongQuan({ provisional_sales: { status: "available", name: "Tiền bán tạm tính", amount_vnd: 3480000 } }) }));
     const the = await screen.findByRole("region", { name: "Tiền bán tạm tính" });
     const so = within(the).getByText("3.480.000 đ");
-    expect(so.classList.contains("text-xl")).toBe(true);
+    expect(so.classList.contains("text-2xl")).toBe(true);
+    expect(so.classList.contains("sm:text-3xl")).toBe(true);
     expect(so.classList.contains("tabular-nums")).toBe(true);
     expect(so.classList.contains("truncate")).toBe(false);
     expect(within(the).getByText("Chưa đối soát")).toBeTruthy();

@@ -44,9 +44,9 @@ export function KhoiGap({ id, ten, nhanPhai, moSan = false, canChuY = false, chi
 }) {
   const idTen = useId();
   return <section id={id} aria-labelledby={idTen} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
-    <details open={moSan || canChuY} className={`group min-w-0 overflow-hidden rounded-md border bg-card ${theSatMep} ${canChuY ? "ring-1 ring-destructive/40" : ""}`}>
+    <details open={moSan || canChuY} className={`group min-w-0 overflow-hidden rounded-xl border bg-card ${theSatMep}`}>
       <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 [&::-webkit-details-marker]:hidden">
-        <h3 id={idTen} className="font-medium">{ten}</h3>
+        <h3 id={idTen} className="font-semibold">{ten}</h3>
         {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
         <span className="ml-auto text-sm text-muted-foreground">{nhanPhai}</span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -56,9 +56,16 @@ export function KhoiGap({ id, ten, nhanPhai, moSan = false, canChuY = false, chi
   </section>;
 }
 
+// T-510: hai khối tách được để trang Tổng quan xếp cột phải từ 1024 px (cần mua trước, nguyên liệu sau — bản thử 2).
 export function KhoiNguyenLieuKy({ data }: { data: TongKet }) {
   return <div className="grid gap-3 sm:gap-4">
-    <KhoiGap id="ky-nguyen-lieu" ten="Nguyên liệu trong kỳ" nhanPhai="nhập / dùng">
+    <KhoiNguyenLieuDaDungKy data={data} />
+    <KhoiCanMuaKy data={data} />
+  </div>;
+}
+
+export function KhoiNguyenLieuDaDungKy({ data }: { data: TongKet }) {
+  return <KhoiGap id="ky-nguyen-lieu" ten="Nguyên liệu trong kỳ" nhanPhai="nhập / dùng">
       {data.supply.length === 0 ? <p className="px-4 py-3 text-sm">Chưa có nguyên liệu nào đang dùng.</p>
         : <ul aria-label="Nguyên liệu đã nhập và đã dùng" className="divide-y">{data.supply.map((thu) => <li key={thu.supply_item_id}
           className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-2 text-sm">
@@ -70,13 +77,15 @@ export function KhoiNguyenLieuKy({ data }: { data: TongKet }) {
           </span>
         </li>)}</ul>}
       <p className="px-4 py-2 text-xs text-muted-foreground">Số còn và ước tính tính tới hôm nay, không đổi theo kỳ đang xem.</p>
-    </KhoiGap>
-    <KhoiGap id="ky-can-mua" ten="Cần mua thêm" moSan canChuY={khoiCanChuY(data).has("ky-can-mua")}
+    </KhoiGap>;
+}
+
+export function KhoiCanMuaKy({ data }: { data: TongKet }) {
+  return <KhoiGap id="ky-can-mua" ten="Cần mua thêm" moSan canChuY={khoiCanChuY(data).has("ky-can-mua")}
       nhanPhai={<Badge variant="secondary">chờ quyết</Badge>}>
       <p className="px-4 pt-3 text-sm font-medium">Gợi ý, chủ quán quyết.</p>
       {data.supply.length === 0 ? <p className="px-4 py-3 text-sm">Chưa có nguyên liệu nào đang dùng.</p> : <CanMua data={data} />}
-    </KhoiGap>
-  </div>;
+    </KhoiGap>;
 }
 
 // TQ-13, lời chủ repo 2026-12-04 *"Chỉ hiện thứ cần mua"*: gợi ý "0" là đã đủ, gom vào mục *Xem các thứ đã đủ* đóng sẵn;
