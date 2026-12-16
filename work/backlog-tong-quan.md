@@ -181,6 +181,16 @@ kỳ: *{thứ} {ngày}* với kỳ một ngày, *{từ}–{đến} ({N} ngày)* 
 **Acceptance** test TQ-09 (URL `?ky=`) và TQ-12 xanh, câu kiểm bốn câu đổi theo lời 3; ca mới: ba ô, % đổi đúng dấu, kỳ trước
 không doanh thu thì không %.
 **Nhận việc**
+2026-12-16: Claude tự thi công (Codex hết hạn mức tới 2027-01-10, chủ repo *"bạn hãy làm tiếp"*), worktree `../lean_wt/TQG-06`
+nhánh `codex/TQG-06`, chưa có người duyệt độc lập. `BoChonKy` thôi dùng `BoChonLocCham`, thành lưới ba nút `ghost` trên nền
+`bg-muted` (nút chọn `bg-card`, tối thì `bg-primary`), giữ nhãn nhóm *Chọn kỳ tổng kết* và `aria-pressed`. `dongKy` ghép một
+dòng: kỳ một ngày *Thứ Tư 16/12/2026 · so với 15/12/2026*, kỳ dài *01/12/2026 – 16/12/2026 (16 ngày) · so với …*; thứ đọc từ
+chuỗi `SaleDate` theo UTC. Lệch nhỏ so với bản thiết kế: kỳ trước ghi đủ năm (*so với 15/12/2026*, bản thiết kế *16/12*) vì kỳ
+tháng có thể khác năm. `TomTatKy` thành ba ô; số đơn rời khỏi tóm tắt (vẫn ở khối Doanh thu), câu *Doanh thu kỳ chưa chắc*
+thành ô *Chưa đối soát* (danh sách ngày và câu ở khối Đối soát vẫn giữ). Tăng không tô màu vì ADR-152 chỉ có `--brand` và
+`--destructive`. Test: câu kiểm *Kỳ: …* / *Kỳ trước: …* của TQ-09 đổi sang dòng mới (lời 3), ca bốn câu của TQ-12 thay bằng hai
+ca ba ô (đúng dấu %, kỳ trước không doanh thu thì không %). Ảnh 390 px sáng/tối, kỳ ngày và tháng: nút 44 px, ô rộng 117 px;
+lần đầu tiền *5.414.000 đ* bị tách chữ *đ* xuống dòng — sửa bằng khoảng trắng không ngắt và `text-sm`.
 
 <a id="tqg-07"></a>
 ### TQG-07 — Doanh thu trong kỳ gom thành một thẻ

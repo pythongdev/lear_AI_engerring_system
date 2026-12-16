@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useId } from "react";
 
 import { Button } from "@/components/ui/button";
-import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 
 import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-tong-ket-ky";
@@ -27,15 +26,30 @@ export function kyTheoUrl(ky: string | null): SummaryPeriodCode {
 }
 export function tenKy(period: SummaryPeriodCode) { return cacKy.find((muc) => muc.period === period)?.ten ?? ""; }
 
-// SaleDate đã là ngày bán của quán: chỉ đổi cách viết, không tính khoảng ngày.
+// SaleDate đã là ngày bán của quán: chỉ đổi cách viết, không tính khoảng ngày. Thứ trong tuần đọc theo UTC của chính
+// chuỗi ngày (không theo đồng hồ máy), nên không lệch ngày dù máy ở múi giờ nào (TQG-06).
 function ngayBan(ngay: string) { return ngay.split("-").reverse().join("/"); }
+const thuTrongTuan = new Intl.DateTimeFormat("vi-VN", { weekday: "long", timeZone: "UTC" });
+function thu(ngay: string) { return thuTrongTuan.format(new Date(`${ngay}T00:00:00Z`)); }
+function khoang(tu: string, den: string) { return tu === den ? ngayBan(tu) : `${ngayBan(tu)} – ${ngayBan(den)}`; }
 
+// TQG-06: một dòng kỳ — kỳ một ngày ghi thứ + ngày, kỳ dài ghi khoảng + số ngày backend trả; nối kỳ trước.
+export function dongKy(ky: { from: string; to: string; days: number; previous_from: string; previous_to: string }) {
+  const nay = ky.from === ky.to ? `${thu(ky.from)} ${ngayBan(ky.from)}` : `${khoang(ky.from, ky.to)} (${ky.days} ngày)`;
+  return `${nay} · so với ${khoang(ky.previous_from, ky.previous_to)}`;
+}
+
+// TQG-06: nút ba đoạn liền (bản thiết kế `BoChonKy`); vẫn `role="group"` + `aria-pressed` như BoChonLocCham.
 export function BoChonKy({ period }: { period: SummaryPeriodCode }) {
   const router = useRouter();
-  return <BoChonLocCham nhan="Chọn kỳ tổng kết" className={`flex flex-wrap gap-2 ${leChu}`}
-    cacMuc={cacKy.map((muc) => ({ ma: muc.ky, ten: muc.ten }))}
-    dangChon={cacKy.find((muc) => muc.period === period)?.ky ?? null}
-    chon={(ky) => router.replace(`/chu-quan?ky=${ky}`)} />;
+  return <div role="group" aria-label="Chọn kỳ tổng kết" className={`grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 ${leChu}`}>
+    {cacKy.map((muc) => {
+      const chon = muc.period === period;
+      return <Button key={muc.ky} type="button" variant="ghost" aria-pressed={chon}
+        className={`min-h-11 font-semibold ${chon ? "bg-card text-foreground shadow-sm hover:bg-card dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary" : "text-muted-foreground"}`}
+        onClick={() => router.replace(`/chu-quan?ky=${muc.ky}`)}>{muc.ten}</Button>;
+    })}
+  </div>;
 }
 
 function NoiDungTongKetKy() {
@@ -58,10 +72,7 @@ function NoiDungTongKetKy() {
       </> : undefined}
       docLai={() => void query.refetch()} chuDocLai="Đọc lại" dangDocLai={query.isFetching} />
     <div aria-live="polite" aria-atomic="true" className={leChu}>
-      {ky && <>
-        <h3 className="text-base font-semibold">Kỳ: {ngayBan(ky.from)} – {ngayBan(ky.to)} · {ky.days} ngày</h3>
-        <p className="text-sm text-muted-foreground">Kỳ trước: {ngayBan(ky.previous_from)} – {ngayBan(ky.previous_to)}</p>
-      </>}
+      {ky && <p className="text-sm text-muted-foreground">{dongKy(ky)}</p>}
     </div>
     {ky && period === "day" && <p className={`text-sm ${leChu}`}>
       <Link href={duongSoNgay(ky.from)} className="inline-flex min-h-11 items-center underline">Xem sổ ngày này</Link>

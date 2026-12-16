@@ -57,19 +57,34 @@ function bayCaTrang(data: TongKet) {
 }
 
 describe("tóm tắt kỳ", () => {
-  it("chỉ ghép số backend trả; câu chưa đối soát chỉ khi có ngày", () => {
+  // TQG-06 (lời chủ repo 2026-12-15 số 3): ba ô số thay bốn câu của TQ-12; tiền đủ đồng, % đổi dùng phan-tram-doi.ts.
+  const o = (ten: string) => screen.getByText(ten, { selector: "span" }).parentElement as HTMLElement;
+  it("ba ô số chỉ bày số backend trả: tiền + % đổi, người làm + ngày công, số ngày chưa đối soát", () => {
     render(<TomTatKy data={tongKet()} />);
     const tomTat = screen.getByRole("region", { name: "Tóm tắt kỳ" });
-    expect(tomTat.textContent).toBe(
-      "Doanh thu 900.000 đ (giảm 10% so với kỳ trước), 30 đơn.3 người làm, 8 ngày công.");
+    expect(tomTat.className).toContain("grid-cols-3");
+    expect(within(o("Tiền bán")).getByText("900.000 đ")).toBeTruthy();
+    expect(within(o("Tiền bán")).getByLabelText("Giảm 10% so với kỳ trước")).toBeTruthy();
+    expect(within(o("Người làm")).getByText("3")).toBeTruthy();
+    expect(within(o("Người làm")).getByText("8 ngày công")).toBeTruthy();
+    expect(within(o("Chưa đối soát")).getByText("0")).toBeTruthy();
     cleanup();
     render(<TomTatKy data={tongKet({ unreconciled_dates: ["2024-02-07"] })} />);
-    expect(screen.getByText("Doanh thu kỳ chưa chắc: 1 ngày chưa đối soát.")).toBeTruthy();
-    cleanup();
-    // TQ-13: kỳ trước không có doanh thu ⇒ câu không lặp "so … so với kỳ trước".
+    expect(within(o("Chưa đối soát")).getByText("1")).toBeTruthy();
+    expect(within(o("Chưa đối soát")).getByText("ngày")).toBeTruthy();
+  });
+
+  it("% đổi đúng dấu; kỳ trước không doanh thu thì không có %", () => {
     render(<TomTatKy data={tongKet({ previous: so() })} />);
-    expect(screen.getByRole("region", { name: "Tóm tắt kỳ" }).textContent)
-      .toContain("Doanh thu 900.000 đ (kỳ trước không có doanh thu để so), 30 đơn.");
+    expect(within(o("Tiền bán")).getByText("Kỳ trước không có doanh thu để so")).toBeTruthy();
+    expect(within(o("Tiền bán")).queryByText(/%/)).toBeNull();
+    cleanup();
+    const goc = tongKet();
+    render(<TomTatKy data={tongKet({ previous: { ...goc.previous, revenue: { ...goc.previous.revenue, total_vnd: 600000 } } })} />);
+    expect(within(o("Tiền bán")).getByLabelText("Tăng 50% so với kỳ trước")).toBeTruthy();
+    cleanup();
+    render(<TomTatKy data={tongKet({ previous: { ...goc.previous, revenue: { ...goc.previous.revenue, total_vnd: 900000 } } })} />);
+    expect(within(o("Tiền bán")).getByLabelText("Không đổi so với kỳ trước")).toBeTruthy();
   });
 });
 

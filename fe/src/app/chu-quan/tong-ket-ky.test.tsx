@@ -120,7 +120,7 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
   ])("URL '%s' gọi period=%s và chọn nút %s", async (url, period, nhan) => {
     thamSo = url;
     const goi = voiBackend();
-    await screen.findByText("Kỳ: 07/02/2024 – 07/02/2024 · 1 ngày");
+    await screen.findByText("Thứ Tư 07/02/2024 · so với 06/02/2024");
     expect(docKy(goi)).toEqual([{ method: "GET", path: "/owner-period-summary", period }]);
     expect(screen.getByRole("button", { name: nhan, pressed: true })).toBeTruthy();
     expect(within(vungKy()).queryByRole("alert")).toBeNull();
@@ -129,7 +129,7 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
 
   it("bấm Tháng này: replace /chu-quan?ky=thang, gọi period=month, aria-pressed theo URL", async () => {
     const goi = voiBackend();
-    await screen.findByText(/Kỳ: 07\/02\/2024/);
+    await screen.findByText(/07\/02\/2024 · so với/);
     fireEvent.click(screen.getByRole("button", { name: "Tháng này" }));
     expect(replace).toHaveBeenCalledExactlyOnceWith("/chu-quan?ky=thang");
     expect(push).not.toHaveBeenCalled();
@@ -147,9 +147,9 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
       code: "month", from: "2024-03-01", to: "2024-03-31", days: 31,
       previous_from: "2024-02-01", previous_to: "2024-02-29",
     } }) }));
-    const tieuDe = await screen.findByText("Kỳ: 01/03/2024 – 31/03/2024 · 31 ngày");
+    const tieuDe = await screen.findByText("01/03/2024 – 31/03/2024 (31 ngày) · so với 01/02/2024 – 29/02/2024");
     expect(tieuDe.closest('[aria-live="polite"]')).toBeTruthy();
-    expect(within(vungKy()).getByText("Kỳ trước: 01/02/2024 – 29/02/2024")).toBeTruthy();
+    expect(within(vungKy()).getByText(/so với 01\/02\/2024 – 29\/02\/2024/)).toBeTruthy();
     expect(vungKy().textContent).not.toMatch(/2031/);
   });
 
@@ -167,7 +167,7 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
       code: "month", from: "2024-03-01", to: "2024-03-31", days: 31,
       previous_from: "2024-02-01", previous_to: "2024-02-29",
     } }) }));
-    await screen.findByText("Kỳ: 01/03/2024 – 31/03/2024 · 31 ngày");
+    await screen.findByText("01/03/2024 – 31/03/2024 (31 ngày) · so với 01/02/2024 – 29/02/2024");
     expect(within(vungKy()).queryByRole("link", { name: "Xem sổ ngày này" })).toBeNull();
   });
 
@@ -190,11 +190,11 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
     const bao = await within(vungKy()).findByRole("alert");
     expect(bao.textContent).toContain("Không đọc được tổng kết kỳ.");
     expect(bao.textContent).toContain("Mã: internal_error");
-    expect(within(vungKy()).queryByText(/Kỳ:/)).toBeNull();
+    expect(within(vungKy()).queryByText(/ · so với /)).toBeNull();
     expect(docKy(goi)).toHaveLength(1);
     loi = false;
     fireEvent.click(within(bao).getByRole("button", { name: "Đọc lại" }));
-    await screen.findByText(/Kỳ: 07\/02\/2024/);
+    await screen.findByText(/07\/02\/2024 · so với/);
     expect(docKy(goi).map((g) => g.period)).toEqual(["day", "day"]);
     expect(within(vungKy()).queryByRole("alert")).toBeNull();
   });
@@ -205,13 +205,13 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
       if (loi) throw new TypeError("offline");
       return { status: 200, body: tongKet() };
     });
-    await screen.findByText(/Kỳ: 07\/02\/2024/);
+    await screen.findByText(/07\/02\/2024 · so với/);
     loi = true;
     act(() => { focusManager.setFocused(false); focusManager.setFocused(true); });
     const bao = await within(vungKy()).findByRole("alert");
     expect(bao.textContent).toContain("Đang hiện kỳ 07/02/2024 – 07/02/2024.");
-    expect(within(vungKy()).getByText(/Kỳ: 07\/02\/2024/)).toBeTruthy();
-    expect(within(vungKy()).getByText("Kỳ trước: 06/02/2024 – 06/02/2024")).toBeTruthy();
+    expect(within(vungKy()).getByText(/07\/02\/2024 · so với/)).toBeTruthy();
+    expect(within(vungKy()).getByText(/so với 06\/02\/2024$/)).toBeTruthy();
     expect(docKy(goi)).toHaveLength(2);
     loi = false;
     fireEvent.click(within(bao).getByRole("button", { name: "Đọc lại" }));
@@ -223,11 +223,11 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
     const { cho, tra } = doiPhanHoi();
     let docLai = false;
     const goi = voiBackend(() => docLai ? cho : { status: 200, body: tongKet() });
-    await screen.findByText(/Kỳ: 07\/02\/2024/);
+    await screen.findByText(/07\/02\/2024 · so với/);
     docLai = true;
     act(() => { onlineManager.setOnline(false); onlineManager.setOnline(true); });
     expect((await within(vungKy()).findByRole("status")).textContent).toBe("Đang cập nhật…");
-    expect(within(vungKy()).getByText(/Kỳ: 07\/02\/2024/)).toBeTruthy();
+    expect(within(vungKy()).getByText(/07\/02\/2024 · so với/)).toBeTruthy();
     expect(docKy(goi)).toHaveLength(2);
     await act(async () => tra({ status: 200, body: tongKet() }));
     await waitFor(() => expect(within(vungKy()).queryByRole("status")).toBeNull());
@@ -244,7 +244,7 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
   it("kỳ không đơn: có chữ rỗng và vẫn hiện tiêu đề kỳ", async () => {
     voiBackend(() => ({ status: 200, body: tongKet({ current: { ...tongKet().current, order_count: 0 } }) }));
     expect(await within(vungKy()).findByText("Kỳ này chưa có đơn nào.")).toBeTruthy();
-    expect(within(vungKy()).getByText(/Kỳ: 07\/02\/2024/)).toBeTruthy();
+    expect(within(vungKy()).getByText(/07\/02\/2024 · so với/)).toBeTruthy();
     expect(within(vungKy()).queryByRole("alert")).toBeNull();
   });
 
@@ -259,7 +259,7 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
 
   it("lỗi /owner-overview không che tổng kết kỳ", async () => {
     voiBackend(undefined, { status: 500, body: { code: "internal_error" } });
-    await screen.findByText(/Kỳ: 07\/02\/2024/);
+    await screen.findByText(/07\/02\/2024 · so với/);
     expect(within(screen.getByRole("region", { name: "Lúc này" })).getByRole("alert").textContent).toContain("Không đọc được tổng quan.");
     expect(within(vungKy()).queryByRole("alert")).toBeNull();
   });
