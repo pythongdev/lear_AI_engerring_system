@@ -201,6 +201,14 @@ dòng tên · số tiền · thanh so sánh (cách đọc 5), rồi *Món bán c
 Danh sách ngày chưa đối soát giữ, ngay dưới ô *Chưa đối soát* hoặc trong thẻ, có nhãn *Cần chú ý* như hôm nay (cách đọc 2).
 **Acceptance** test TQ-10 xanh (câu kiểm bố cục đổi thì ghi lại); `check-fe-rules` xanh.
 **Nhận việc**
+2026-12-16: Claude tự thi công (Codex hết hạn mức tới 2027-01-10, chủ repo *"bạn hãy làm tiếp"*), worktree `../lean_wt/TQG-07`
+nhánh `codex/TQG-07`, chưa có người duyệt độc lập. `KhoiDoanhThuKy` thành một `Card` chứa bốn `PhanKy` (vùng có id
+`ky-doanh-thu`, `ky-kenh`, `ky-doi-soat`, `ky-ban-chay` và nhãn *Cần chú ý* riêng, nhãn đặt ngoài `h3` để tên vùng không đổi).
+**Không vẽ thanh so sánh kênh** — cách đọc 5 chỉ bảo bỏ khi gate bắt, nhưng thanh phải chia tiền kênh cho kênh lớn nhất, là
+phép trên tiền ngoài % đổi mà ADR-149 điểm 3 giao; Claude chọn bỏ và ghi lý do ở dòng §2. Dòng tổng *Sau hoàn · N đơn (kỳ trước
+M đơn)* (hợp đồng: bill − hoàn); kênh: tên · tiền, chữ phụ *kỳ trước … · %*; ngày chưa đối soát thành link 44 px xếp hàng. Test:
+hai câu kiểm TQ-10 đổi theo bố cục (*Sau hoàn ·* trước số đơn, chữ phụ kênh tách khỏi số tiền), thêm ca TQG-07. Ảnh 390 px
+sáng/tối, kỳ ngày và tháng: `scrollWidth` 390, link thấp nhất 44 px.
 
 <a id="tqg-08"></a>
 ### TQG-08 — Nguyên liệu đã dùng và Cần mua thêm thành danh sách gập

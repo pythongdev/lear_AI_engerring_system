@@ -55,46 +55,61 @@ export function KhoiKy({ id, ten, canChuY = false, children }: { id: string; ten
 }
 
 function DoiSoat({ ngay }: { ngay: string[] }) {
-  if (ngay.length === 0) return <p>Đã đối soát mọi ngày trong kỳ.</p>;
+  if (ngay.length === 0) return <p className="text-sm">Đã đối soát mọi ngày trong kỳ.</p>;
   return <>
-    <p>Doanh thu kỳ chưa chắc: {ngay.length} ngày chưa đối soát.</p>
-    <ul className="list-disc pl-4">{ngay.map((d) => <li key={d}><Link href={duongSoNgay(d)} className="underline">{ngayBanKy(d)}</Link></li>)}</ul>
+    <p className="text-sm">Doanh thu kỳ chưa chắc: {ngay.length} ngày chưa đối soát.</p>
+    <ul className="flex flex-wrap gap-x-4">{ngay.map((d) => <li key={d}><Link href={duongSoNgay(d)} className="inline-flex min-h-11 items-center text-sm underline">{ngayBanKy(d)}</Link></li>)}</ul>
   </>;
 }
 
+// TQG-07: một phần của thẻ gộp — mỗi phần vẫn là một vùng có id riêng (neo của đề xuất và dải Cần chú ý) và nhãn riêng.
+function PhanKy({ id, ten, canChuY = false, children }: { id: string; ten: string; canChuY?: boolean; children: ReactNode }) {
+  const tieuDe = useId();
+  return <section id={id} aria-labelledby={tieuDe} data-can-chu-y={canChuY || undefined}
+    className={`min-w-0 scroll-mt-4 space-y-2 border-t px-4 py-4 first:border-t-0 sm:px-6 ${canChuY ? "bg-destructive/5" : ""}`}>
+    <div className="flex flex-wrap items-center gap-2"><h3 id={tieuDe} className="font-semibold">{ten}</h3>
+      {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}</div>
+    {children}
+  </section>;
+}
+
+// TQG-07: bản thiết kế `DoanhThuKy` — một thẻ: tổng sau hoàn, theo kênh, đối soát, món bán chạy. Không vẽ thanh so sánh
+// giữa các kênh: thanh phải chia tiền kênh cho tiền kênh lớn nhất, còn ADR-149 điểm 3 chỉ giao FE phép % đổi (cách đọc 5).
 export function KhoiDoanhThuKy({ data }: { data: TongKet }) {
   const nay = data.current;
   const truoc = data.previous;
   const truocTheoKenh = new Map(truoc.by_channel.map((k) => [k.group_code, k.total_vnd]));
   const banChay = nay.best_sellers;
   const co = khoiCanChuY(data);
-  return <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-    <KhoiKy id="ky-doanh-thu" ten="Doanh thu trong kỳ" canChuY={co.has("ky-doanh-thu")}>
-      <p className="text-3xl font-semibold tracking-tight">{dinhDangTien(nay.revenue.total_vnd)}</p>
-      <p>Kỳ trước: {dinhDangTien(truoc.revenue.total_vnd)} · {chuPhanTram(nay.revenue.total_vnd, truoc.revenue.total_vnd)}</p>
-      <p>{nay.order_count} đơn (kỳ trước {truoc.order_count} đơn)</p>
-      <p className="text-sm text-muted-foreground">Đơn là hoá đơn; một phiên bàn là một hoá đơn.</p>
+  const coCo = ["ky-doanh-thu", "ky-kenh", "ky-doi-soat"].some((id) => co.has(id));
+  return <Card className={`gap-0 py-0 ${theSatMep} ${coCo ? "ring-destructive/40 max-sm:border-destructive/40" : ""}`}>
+    <PhanKy id="ky-doanh-thu" ten="Doanh thu trong kỳ" canChuY={co.has("ky-doanh-thu")}>
+      <p className="text-2xl font-semibold tabular-nums tracking-tight">{dinhDangTien(nay.revenue.total_vnd)}</p>
+      <p className="text-sm text-muted-foreground">Sau hoàn · {nay.order_count} đơn (kỳ trước {truoc.order_count} đơn)</p>
+      <p className="text-sm">Kỳ trước: {dinhDangTien(truoc.revenue.total_vnd)} · {chuPhanTram(nay.revenue.total_vnd, truoc.revenue.total_vnd)}</p>
+      <p className="text-xs text-muted-foreground">Đơn là hoá đơn; một phiên bàn là một hoá đơn.</p>
       {data.unreconciled_dates.length > 0 && <p className="text-sm">
-        <a href="#ky-doi-soat" className="underline">Doanh thu kỳ chưa chắc: {data.unreconciled_dates.length} ngày chưa đối soát.</a>
+        <a href="#ky-doi-soat" className="inline-flex min-h-11 items-center underline">Doanh thu kỳ chưa chắc: {data.unreconciled_dates.length} ngày chưa đối soát.</a>
       </p>}
-    </KhoiKy>
-    <KhoiKy id="ky-kenh" ten="Theo kênh" canChuY={co.has("ky-kenh")}>
-      <ul className="space-y-2">{nay.by_channel.map((k) => {
+    </PhanKy>
+    <PhanKy id="ky-kenh" ten="Theo kênh" canChuY={co.has("ky-kenh")}>
+      <ul className="divide-y">{nay.by_channel.map((k) => {
         const kyTruoc = truocTheoKenh.get(k.group_code) ?? 0;
-        return <li key={k.group_code}>
-          <p className="font-medium">{tenKenh[k.group_code]}</p>
-          <p>{dinhDangTien(k.total_vnd)} · kỳ trước {dinhDangTien(kyTruoc)} · {chuPhanTram(k.total_vnd, kyTruoc)}</p>
+        return <li key={k.group_code} className="flex min-h-12 flex-wrap items-baseline gap-x-3 py-2">
+          <span className="min-w-0 flex-1 text-sm font-medium">{tenKenh[k.group_code]}</span>
+          <span className="whitespace-nowrap text-sm font-semibold tabular-nums">{dinhDangTien(k.total_vnd)}</span>
+          <span className="w-full text-xs text-muted-foreground">kỳ trước {dinhDangTien(kyTruoc)} · {chuPhanTram(k.total_vnd, kyTruoc)}</span>
         </li>;
       })}</ul>
-    </KhoiKy>
-    <KhoiKy id="ky-doi-soat" ten="Đối soát" canChuY={co.has("ky-doi-soat")}>
+    </PhanKy>
+    <PhanKy id="ky-doi-soat" ten="Đối soát" canChuY={co.has("ky-doi-soat")}>
       <DoiSoat ngay={data.unreconciled_dates} />
-    </KhoiKy>
-    <KhoiKy id="ky-ban-chay" ten="Món bán chạy">
-      {banChay.items.length === 0 && banChay.combos.length === 0 ? <p>Chưa có món nào bán trong kỳ.</p> : <>
-        {banChay.items.length > 0 && <ul aria-label="Món lẻ">{banChay.items.map((m) => <li key={m.menu_item_id}>{m.name} × {m.quantity}</li>)}</ul>}
-        {banChay.combos.length > 0 && <ul aria-label="Combo">{banChay.combos.map((m) => <li key={m.menu_combo_id}>{m.name} × {m.quantity}</li>)}</ul>}
+    </PhanKy>
+    <PhanKy id="ky-ban-chay" ten="Món bán chạy">
+      {banChay.items.length === 0 && banChay.combos.length === 0 ? <p className="text-sm text-muted-foreground">Chưa có món nào bán trong kỳ.</p> : <>
+        {banChay.items.length > 0 && <ol aria-label="Món lẻ" className="divide-y text-sm">{banChay.items.map((m) => <li key={m.menu_item_id} className="py-2">{m.name} × {m.quantity}</li>)}</ol>}
+        {banChay.combos.length > 0 && <ol aria-label="Combo" className="divide-y text-sm">{banChay.combos.map((m) => <li key={m.menu_combo_id} className="py-2">{m.name} × {m.quantity}</li>)}</ol>}
       </>}
-    </KhoiKy>
-  </div>;
+    </PhanKy>
+  </Card>;
 }

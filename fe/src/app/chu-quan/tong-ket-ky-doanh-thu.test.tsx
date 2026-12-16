@@ -81,14 +81,14 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
     const doanhThu = within(screen.getByRole("region", { name: "Doanh thu trong kỳ" }));
     expect(doanhThu.getByText("1.234.000 đ")).toBeTruthy();
     expect(doanhThu.getByText(/Kỳ trước: 1\.000\.000 đ · tăng 23%/)).toBeTruthy();
-    expect(doanhThu.getByText("7 đơn (kỳ trước 5 đơn)")).toBeTruthy();
+    expect(doanhThu.getByText("Sau hoàn · 7 đơn (kỳ trước 5 đơn)")).toBeTruthy();
 
     const kenh = within(screen.getByRole("region", { name: "Theo kênh" })).getAllByRole("listitem").map((li) => li.textContent);
     expect(kenh).toEqual([
-      "Tại bàn (quét QR và nhân viên đặt hộ)900.000 đ · kỳ trước 500.000 đ · tăng 80%",
-      "Web giao hàng-20.000 đ · kỳ trước 100.000 đ · giảm 120%",
-      "Web đến lấy354.000 đ · kỳ trước 400.000 đ · giảm 12%",
-      "Đặt trước qua điện thoại0 đ · kỳ trước 0 đ · Kỳ trước không có doanh thu để so",
+      "Tại bàn (quét QR và nhân viên đặt hộ)900.000 đkỳ trước 500.000 đ · tăng 80%",
+      "Web giao hàng-20.000 đkỳ trước 100.000 đ · giảm 120%",
+      "Web đến lấy354.000 đkỳ trước 400.000 đ · giảm 12%",
+      "Đặt trước qua điện thoại0 đkỳ trước 0 đ · Kỳ trước không có doanh thu để so",
     ]);
   });
 
@@ -139,6 +139,17 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
       .toEqual(["/chu-quan/tong-ket?ngay=2024-02-06", "/chu-quan/tong-ket?ngay=2024-02-07"]);
     const lienKet = within(screen.getByRole("region", { name: "Doanh thu trong kỳ" })).getByRole("link");
     expect(lienKet.getAttribute("href")).toBe("#ky-doi-soat");
+  });
+
+  it("TQG-07: doanh thu, kênh, đối soát, món bán chạy chung một thẻ, mỗi phần giữ id neo; không vẽ thanh so sánh kênh", () => {
+    bay(tongKet({ unreconciled_dates: ["2024-02-06"] }));
+    const vung = ["Doanh thu trong kỳ", "Theo kênh", "Đối soát", "Món bán chạy"].map((ten) => screen.getByRole("region", { name: ten }));
+    expect(vung.map((v) => v.id)).toEqual(["ky-doanh-thu", "ky-kenh", "ky-doi-soat", "ky-ban-chay"]);
+    const the = vung[0].parentElement;
+    expect(vung.every((v) => v.parentElement === the)).toBe(true);
+    expect(within(vung[2]).getByText("Cần chú ý")).toBeTruthy();
+    expect(within(vung[1]).queryByRole("img")).toBeNull();
+    expect(vung[1].querySelector("[style]")).toBeNull();
   });
 
   it("món bán chạy theo thứ tự backend; rỗng có chữ", () => {
