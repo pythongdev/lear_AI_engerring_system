@@ -91,7 +91,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] T-505 **Khách chưa bớt được món đã gửi mà quán chưa xác nhận** — L2/L3 (luật quán + DB + API + FE), chủ repo chọn 2026-12-16 *"Cho khách tự bớt món chờ duyệt"* (thay một phần lời chủ quán 2026-09-01/02 ở `shop-facts.md` §6 điểm 19: sửa đơn qua POS); chủ repo chọn (c) bớt từng món; **thiết kế chờ duyệt trước khi code** · [chi tiết](#t-505)
 - [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-455 **Sản phẩm của chủ quán còn mã màu viết thẳng (~17 chỗ), chưa dùng token chung** — L1, lát 5 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-456 **Combo còn mã màu viết thẳng (~16 chỗ), chưa dùng token chung** — L1, lát 6 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
@@ -141,6 +140,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-505 **Khách chưa bớt được món đã gửi mà quán chưa xác nhận** — L1 (chỉ ghi lại), **không làm**: chủ repo chốt 2026-12-16 *"sau khi khách đã gửi bếp thì không thay đổi"* — khách chỉ đổi số lượng trong giỏ trước khi gửi, đổi sau khi gửi là quán sửa trên POS (`shop-facts.md` §6 điểm 19 giữ nguyên) · [chi tiết](#t-505)
 - [x] T-506 **ADR thời tiết của QLN-03 trùng số ADR-161 với ADR cửa QR của T-498 đã vào `P4A-01`** — L0 (đổi số, không đổi nội dung), chủ repo đồng ý 2026-12-16 *"đổi sang ADR-162 rồi nhập vào P4A-01"*; Claude làm trên nhánh `QLN-12`: mọi `ADR-161` của nhánh (đều là ADR thời tiết, gốc `cb3505b` chưa có số này) đổi thành `ADR-162`
 - [x] QLN-03 **Chưa có chỗ chủ quán tick thời tiết ngày mai** — L2, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp QLN-12"*, bước BE nó chờ), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-03)
 - [x] QLN-12 **Trang chưa có thời tiết ngày mai và dải thời tiết ở Việc giao** — L1, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp QLN-12"*), sau QLN-03, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-12)
@@ -970,7 +970,12 @@ Acceptance:
 3. `01-khung-fe.md` dòng `/ban/[ma]/theo-doi` ghi T-504; `./scripts/gate.sh` xanh.
 
 <a id="t-505"></a>
-### T-505 — Khách tự bớt món đã gửi khi quán chưa xác nhận (chờ duyệt thiết kế)
+### T-505 — Khách tự bớt món đã gửi khi quán chưa xác nhận — không làm
+
+**Kết (2026-12-16, chủ repo, giữa lúc Claude dựng migration):** *"sau khi khách đã gửi bếp thì không thay đổi khách chỉ thay đổi số lượng
+món ăn trước khi gửi bếp . còn sau khi đã gửi bếp mà muốn đổi thì nhà hàng sẽ cập nhật lại thông tin"*. Lời này thay lựa chọn (c) bên dưới:
+không cửa sửa lượt, không bảng vết, không nút − ở trang theo dõi; luật sửa/huỷ qua POS (`shop-facts.md` §6 điểm 19) giữ nguyên, khớp lời
+chủ quán 2026-09-01/02. Trang theo dõi giữ nút + bỏ vào giỏ (T-504); −/số/+ chỉ có ở giỏ `/ban/[ma]` trước khi gửi. Phần dưới là lịch sử.
 
 Chủ repo 2026-12-16 chọn *"Cho khách tự bớt món chờ duyệt"* khi Claude nêu luật hiện hành (sửa/huỷ đơn chỉ ở POS, `shop-facts.md`
 §6 điểm 19) và rồi *"đồng ý"* bốn bước Claude đề xuất (ghi luật, cửa API, vết, nút −). Khi đọc đường ghi, Claude thấy việc lớn hơn
@@ -984,7 +989,7 @@ lúc đề xuất — **chưa sửa gì**, ghi lại để duyệt:
 **Chủ repo chọn (c) 2026-12-16**: *"(c) cho nút − logic trong phần này sẽ cũng giống như logic trong /ban/3 là dc mà nhỉ hãy làm + - và
 số lượng cùng 1 dòng trông gọn hơn"*. Chưa trả lời chủ quán có đồng ý đổi §6 điểm 19 không ⇒ ghi là lời chủ repo.
 
-**Thiết kế Claude đề xuất (chờ chủ repo duyệt, L3 — chưa code):**
+**Thiết kế Claude đề xuất — chủ repo duyệt 2026-12-16: *"đồng ý, lấy giá lúc khách sửa, làm đi"*:**
 1. *Sửa lượt = thay lượt.* Khách soạn lại cả lượt chờ duyệt như giỏ `/ban/3` (− · số · + trên một dòng, bản nháp trên máy), bấm
    *Gửi thay đổi* ⇒ một cửa mới `POST /qr-codes/{code}/rounds/{round_no}/revision` (thân giống `QrOrderRequest`: `lines` + `submission_code`).
    Trong một giao dịch: khoá đơn của lượt; còn `pending_confirmation` thì huỷ đơn cũ (trạng thái `cancelled` sẵn có) và tạo đơn mới

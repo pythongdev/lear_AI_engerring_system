@@ -37,3 +37,5 @@ open -a "Google Chrome" docs/product/4-fe/thiet_ke/styke/don-khach-luot-ui-ux-pr
 open -a "Google Chrome" docs/product/4-fe/thiet_ke/styke/tai-khoan-khach-ui-ux-pro-max.html
 
 open -a "Google Chrome" docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html
+
+open -a "Google Chrome" /Users/monghoaivu/Desktop/code/lean_wt/T-454/docs/product/4-fe/thiet_ke/styke/yeu-thich-tranh-ve-ui-ux-pro-max.html
