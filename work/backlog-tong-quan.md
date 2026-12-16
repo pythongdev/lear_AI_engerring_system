@@ -259,6 +259,33 @@ và tháng: `scrollWidth` 390, không phần tử nào vượt 390 px, link th�
 dòng §2 của `/chu-quan`, chỗ lệch là lỗi thì mở bước mới.
 **Acceptance** bảng kết quả trong *Nhận việc*; `./scripts/gate.sh` xanh.
 **Nhận việc**
+2026-12-16: Claude (worktree `../lean_wt/TQG-10`, nền `636f4fc` sau TQG-09). Chụp trang thật cạnh [bản thiết kế][html] ở 390 px
+sáng/tối (kỳ ngày, tuần, tháng) và 1440 px (kỳ tháng), ảnh ngoài repo ở `../lean_wt/_claude_logs/TQG-10/`. Đo bằng Playwright, mở
+hết khối gập: `scrollWidth` = `clientWidth` ở cả sáu cấu hình, không phần tử nào vượt bề rộng khung, **0** link · nút · `summary`
+· ô nhập nào thấp hơn 44 px; `check-fe-rules` xanh. Dữ liệu dev: kỳ ngày trống đơn, kỳ tháng có số.
+
+| Khối bản thiết kế | Kết quả |
+|---|---|
+| `DauTrang` | Đạt (TQG-01). |
+| `LoiVaoQuanLyNgay` | **Thiếu** — QLN-10 đã tick nhưng không có thẻ; mở **T-507**, không làm ở lane này (cách đọc 6). |
+| `DaiCanDeY` | Đạt có lệch có lý do: mỗi mục vẫn là link 44 px (T-408, T-416), nên chín mục cao hơn dải chữ nhỏ của bản thiết kế; dải đứng trên tiêu đề *Lúc này* vì gom cả hai nhóm *Lúc này* · *Kỳ* (TQG-02). |
+| `TheSo` ×4 | Đạt (TQG-03); không *“/ 12 bàn”* (lời 4); thẻ nhấn dùng `--brand`, không xanh dương (lời 1). |
+| `BangDuLieu` ×3 | Đạt (TQG-04); không *Bàn N*, không số thứ tự dòng (lời 4). |
+| `NguyenLieuCanDeY` · `FormToiThieu` | Đạt (TQG-05); không nhãn *đủ*, nhãn *Số bánh tối thiểu* giữ. |
+| `BoChonKy` · `TomTatKy` | Đạt (TQG-06); kỳ trước ghi đủ năm. |
+| `DoanhThuKy` | Đạt có lệch có lý do: không thanh so sánh kênh (ADR-149 điểm 3, TQG-07). |
+| `NguyenLieuDaDung` · `CanMuaThem` | Đạt (TQG-08); giữ *gợi ý, chủ quán quyết* từng dòng (invariants). |
+| `NguoiLamTrongKy` · `HieuQuaCongViec` · `DeXuatCaiThien` | Đạt (TQG-09); không vai, không nhãn *công thức chờ chốt*, tên link căn cứ riêng từng luật. |
+| `ThanhDieuHuong` tab đáy | Không làm (lời 1) — giữ thanh trên. |
+| Màu xanh dương · cam | Không chép (lời 1) — chỉ trung tính, `--brand`, `--destructive`. |
+
+Checklist `fe-nhat-quan` (mắt người, trên diff TQG-01…09): L1 dữ liệu giữ `du-lieu-tong-quan.ts` · `du-lieu-tong-ket-ky.ts`, không
+đường gọi mới; L3 tiền chỉ định dạng, phép duy nhất là `phanTramDoi` — FE chỉ cộng `quantity` để đếm món (TQG-04) và chia hai số
+bánh cho bề rộng thanh tiến độ (TQG-03), đều là số đếm, không phải tiền; L4–L5 form và hộp thoại không đổi; L8 thứ trong tuần đọc
+từ chuỗi `SaleDate` theo UTC; U2 chỉ primitive shadcn + `<details>` gốc; U4 token, xem cả sáng/tối; U6 vùng có nhãn, khối gập
+mở được bằng bàn phím (phần tử gốc), câu gợi ý nối `aria-describedby`; U8 khối sát mép ở 390 px bằng `theSatMep`; U9 điều khiển
+≥ 44 px (đo). **Chưa kiểm:** thử mất mạng thật (L7) — các bước không đổi đường đọc; người duyệt độc lập cho TQG-05…09 (Claude tự
+làm khi Codex hết hạn mức).
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max.html
 [khung]: ../docs/product/4-fe/01-khung-fe.md
