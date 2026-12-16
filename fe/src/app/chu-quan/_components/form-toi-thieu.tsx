@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 import { loiGhi, useLuuToiThieu, type SoToiThieu, type TongQuan } from "./du-lieu-tong-quan";
@@ -56,14 +56,16 @@ export function FormToiThieu({ data }: { data: TongQuan }) {
   return (
     <form onSubmit={gui} noValidate className="flex max-w-lg flex-col gap-4" aria-label="Số tối thiểu của ngày">
       <h2 className="text-xl font-semibold">Số tối thiểu của ngày</h2>
-      {([ ["minimum_banh", "Số bánh tối thiểu"], ["minimum_workers", "Số người tối thiểu"] ] as const).map(([ten, nhan]) => {
+      {([ ["minimum_banh", "Số bánh tối thiểu", null], ["minimum_workers", "Số người tối thiểu", "Dưới số này, thẻ Người đang làm báo thiếu."] ] as const).map(([ten, nhan, goiY]) => {
         const loi = form.formState.errors[ten]?.message;
+        const moTa = [goiY ? `${ten}-goi-y` : null, loi ? `${ten}-loi` : null].filter(Boolean).join(" ") || undefined;
         return (
           <Field key={ten} data-invalid={loi ? true : undefined}>
             <FieldLabel htmlFor={ten}>{nhan}</FieldLabel>
             <Input id={ten} type="number" min={1} step={1} className="min-h-11" aria-invalid={loi ? true : undefined}
-              aria-describedby={loi ? `${ten}-loi` : undefined}
+              aria-describedby={moTa}
               {...form.register(ten, { valueAsNumber: true })} />
+            {goiY && <FieldDescription id={`${ten}-goi-y`}>{goiY}</FieldDescription>}
             {loi && <FieldError id={`${ten}-loi`}>{loi}</FieldError>}
           </Field>
         );

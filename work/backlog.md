@@ -120,7 +120,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] QLN-14 **Trang chưa có Cuối buổi và ô tiền công** — L1, Codex làm, Claude duyệt, sau QLN-06, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-14)
 - [ ] QLN-15 **Trang chưa có Nhịp ngày** — L1, Codex làm, Claude duyệt, sau QLN-07, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-15)
 - [ ] QLN-16 **Trang *Quản lý hôm nay* chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-16)
-- [ ] TQG-05 ***Còn thiếu gì* của Tổng quan chưa gập có nhãn; ô số tối thiểu chưa có câu gợi ý** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-05)
 - [ ] TQG-06 **Bộ chọn kỳ và tóm tắt kỳ của Tổng quan chưa theo bản thiết kế (ba ô số thay bốn câu)** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-06)
 - [ ] TQG-07 **Doanh thu trong kỳ của Tổng quan còn bốn thẻ rời, chưa gom một thẻ** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-07)
 - [ ] TQG-08 **Bảng *Nguyên liệu trong kỳ* cuộn ngang ở 390 px; *Cần mua thêm* chưa là danh sách gập** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-08)
@@ -139,6 +138,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] TQG-05 ***Còn thiếu gì* của Tổng quan chưa gập có nhãn; ô số tối thiểu chưa có câu gợi ý** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-05); **xong 2026-12-16**: *Còn thiếu gì* thành khối gập có đếm *N cần kiểm tra*, mở sẵn khi có cờ; ô *Số người tối thiểu* có câu gợi ý; Claude tự làm (Codex hết hạn mức tới 2027-01-10, chủ repo bảo *"làm tiếp"*)
 - [x] T-505 **Khách chưa bớt được món đã gửi mà quán chưa xác nhận** — L1 (chỉ ghi lại), **không làm**: chủ repo chốt 2026-12-16 *"sau khi khách đã gửi bếp thì không thay đổi"* — khách chỉ đổi số lượng trong giỏ trước khi gửi, đổi sau khi gửi là quán sửa trên POS (`shop-facts.md` §6 điểm 19 giữ nguyên) · [chi tiết](#t-505)
 - [x] T-506 **ADR thời tiết của QLN-03 trùng số ADR-161 với ADR cửa QR của T-498 đã vào `P4A-01`** — L0 (đổi số, không đổi nội dung), chủ repo đồng ý 2026-12-16 *"đổi sang ADR-162 rồi nhập vào P4A-01"*; Claude làm trên nhánh `QLN-12`: mọi `ADR-161` của nhánh (đều là ADR thời tiết, gốc `cb3505b` chưa có số này) đổi thành `ADR-162`
 - [x] QLN-03 **Chưa có chỗ chủ quán tick thời tiết ngày mai** — L2, Claude tự làm 2026-12-15 (chủ repo: *"làm tiếp QLN-12"*, bước BE nó chờ), lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-03)

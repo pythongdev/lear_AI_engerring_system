@@ -161,6 +161,14 @@ summary cao 44 px, `scrollWidth` 390; dữ liệu dev hôm nay cả ba khối *t
 câu gợi ý dưới ô *Số người tối thiểu* nối bằng `aria-describedby`; nhãn *Số bánh tối thiểu* giữ.
 **Acceptance** test `FormToiThieu` cũ xanh; ca mới: nhãn đếm đúng, link *Xem còn thiếu gì* của dải Cần chú ý vẫn tới đúng khối.
 **Nhận việc**
+2026-12-16: Claude tự thi công — Codex hết hạn mức tới 2027-01-10, chủ repo trả lời *"bạn hãy làm tiếp"* khi được hỏi; worktree
+`../lean_wt/TQG-05` nhánh `codex/TQG-05`, chưa có người duyệt độc lập. `ConThieuGi` trong `tong-quan.tsx` cùng kiểu khối gập
+của TQG-04: mở sẵn khi có cờ *Cần chú ý*, giữ neo `ln-con-thieu-gi`, đếm *{N} cần kiểm tra* chỉ khi N > 0. Lệch có chủ ý so
+với entry: nhãn từng dòng giữ chữ *Nên kiểm tra* đang có (không đổi sang *cần kiểm tra*) và **không** thêm nhãn *đủ* —
+`check_reminder` sai chỉ nghĩa là không nhắc, không phải đã đủ; thứ khác vẫn gom trong *Các thứ khác (N)*. `FormToiThieu`
+thêm câu gợi ý của bản thiết kế *Dưới số này, thẻ Người đang làm báo thiếu.* (khớp `short = worker_count < minimum_workers`
+của hợp đồng) bằng `FieldDescription`, nối `aria-describedby` cùng id lỗi. Ba ca test mới trong `tong-quan.test.tsx`; ảnh
+390 px sáng/tối: summary 44 px, `scrollWidth` 390.
 
 <a id="tqg-06"></a>
 ### TQG-06 — Bộ chọn kỳ ba đoạn liền và ba ô tóm tắt kỳ

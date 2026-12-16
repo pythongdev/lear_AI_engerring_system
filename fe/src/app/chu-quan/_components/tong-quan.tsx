@@ -6,7 +6,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, useId, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Clock, RefreshCw, Truck } from "lucide-react";
+import { Check, ChevronDown, Clock, PackageSearch, RefreshCw, Truck } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -152,6 +152,22 @@ function DanhSachGiaoHang({
   </section>;
 }
 
+function ConThieuGi({ id, canChuY, soKiemTra, children }: { id: string; canChuY: boolean; soKiemTra: number; children: ReactNode }) {
+  const idTen = useId();
+  return <section id={id} aria-labelledby={idTen} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
+    <details open={canChuY} className={`group min-w-0 overflow-hidden rounded-md border bg-card ${theSatMep} ${canChuY ? "ring-1 ring-destructive/40" : ""}`}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
+        <PackageSearch aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+        <span id={idTen} className="font-medium">Còn thiếu gì</span>
+        {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
+        {soKiemTra > 0 && <span className="ml-auto whitespace-nowrap text-sm tabular-nums text-muted-foreground">{soKiemTra} cần kiểm tra</span>}
+        <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 ${soKiemTra > 0 ? "" : "ml-auto"}`} />
+      </summary>
+      <div className="border-t">{children}</div>
+    </details>
+  </section>;
+}
+
 export function TrangTongQuan() {
   return <div className={`${voTrang} max-w-6xl space-y-6`}>
     <DauTrang />
@@ -263,39 +279,40 @@ function LucNay() {
         <DanhSachGiaoHang daRa={data.served_portions} conThieu={data.missing_portions} moSan={thieuOnline}
           id={!neoTaiQuan ? khoiLucNay.conThieu : undefined} canChuY={thieuOnline} />
       </div>
-      <Muc ten="Còn thiếu gì" id={khoiLucNay.conThieuGi} canChuY={conThieuGi}>
-        <div className="grid gap-6 md:grid-cols-3">
-          <div>
-            <h3 className="mb-2 font-medium">Nguyên liệu</h3>
-            {kiemTra.length > 0 && <ul aria-label="Nên kiểm tra" className="mb-3 space-y-2">{kiemTra.map((item) => <li key={item.supply_item_id}
-              className="rounded-md border-l-4 border-destructive bg-background px-3 py-2">
-              <p className="font-medium">{item.name}</p>
-              <p className="text-sm">Còn {item.balance} {item.purchase_unit}</p>
-              <p className="text-sm font-medium text-destructive">Nên kiểm tra</p>
+      <ConThieuGi id={khoiLucNay.conThieuGi} canChuY={conThieuGi} soKiemTra={kiemTra.length}>
+        <div className="grid md:grid-cols-3 md:divide-x">
+          <div role="group" aria-labelledby={`${id}-nl`} className="min-w-0">
+            <h3 id={`${id}-nl`} className="px-4 pt-3 text-sm font-medium">Nguyên liệu</h3>
+            {kiemTra.length > 0 && <ul aria-label="Nên kiểm tra" className="divide-y">{kiemTra.map((item) => <li key={item.supply_item_id}
+              className="flex min-h-12 items-center gap-3 px-4 py-2 text-sm">
+              <p className="min-w-0 flex-1 font-medium">{item.name}</p>
+              <p className="whitespace-nowrap tabular-nums">Còn {item.balance} {item.purchase_unit}</p>
+              <Badge variant="destructive">Nên kiểm tra</Badge>
             </li>)}</ul>}
-            {conLai.length > 0 && <details>
-              <summary className="min-h-11 cursor-pointer py-2 text-sm">{kiemTra.length > 0 ? `Các thứ khác (${conLai.length})` : `Xem nguyên liệu (${conLai.length})`}</summary>
-              <ul className="mt-2 space-y-1 text-sm">{conLai.map((item) => <li key={item.supply_item_id}>
+            {kiemTra.length === 0 && conLai.length === 0 && <p className="px-4 py-3 text-sm text-muted-foreground">Chưa có nguyên liệu nào.</p>}
+            {conLai.length > 0 && <details className="px-4">
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm">{kiemTra.length > 0 ? `Các thứ khác (${conLai.length})` : `Xem nguyên liệu (${conLai.length})`}</summary>
+              <ul className="divide-y pb-2 text-sm">{conLai.map((item) => <li key={item.supply_item_id} className="py-2">
                 {item.name} · Còn {item.balance} {item.purchase_unit}
               </li>)}</ul>
             </details>}
           </div>
-          <div>
-            <h3 className="mb-2 font-medium">{data.shortages.workers.name}</h3>
+          <div className="min-w-0 border-t px-4 py-3 md:border-t-0">
+            <h3 className="mb-2 text-sm font-medium">{data.shortages.workers.name}</h3>
             {data.shortages.workers.status === "unavailable" ? <ChuaCo muc={data.shortages.workers} />
               : data.shortages.workers.short
                 ? <p className="font-medium text-destructive">Thiếu {data.shortages.workers.missing_workers} người</p>
-                : <p>Không thiếu người</p>}
+                : <p className="text-sm">Không thiếu người</p>}
           </div>
-          <div>
-            <h3 className="mb-2 font-medium">Món</h3>
-            {data.shortages.menu_items.items.length === 0 ? <p className="text-muted-foreground">Không món nào thiếu</p>
-              : <ul className="space-y-1">{data.shortages.menu_items.items.map((item, index) => <li key={index}>
+          <div className="min-w-0 border-t px-4 py-3 md:border-t-0">
+            <h3 className="mb-2 text-sm font-medium">Món</h3>
+            {data.shortages.menu_items.items.length === 0 ? <p className="text-sm text-muted-foreground">Không món nào thiếu</p>
+              : <ul className="space-y-1 text-sm">{data.shortages.menu_items.items.map((item, index) => <li key={index}>
                 {item.name}: khách đặt {item.ordered}, đã ra {item.served}
               </li>)}</ul>}
           </div>
         </div>
-      </Muc>
+      </ConThieuGi>
       <section id={khoiLucNay.toiThieu} aria-label="Nhập số tối thiểu" className="scroll-mt-4"><Card className={theSatMep}><CardContent>
         <FormToiThieu key={data.sale_date} data={data} />
       </CardContent></Card></section>

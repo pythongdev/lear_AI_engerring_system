@@ -259,6 +259,44 @@ describe("trang tổng quan của chủ quán", () => {
     expect(within(khoi[2]).getByText("Cần chú ý")).toBeTruthy();
   });
 
+  it("TQG-05: Còn thiếu gì gập, đếm đúng số thứ nên kiểm tra, có cờ thì mở sẵn và mang neo của dải Cần chú ý", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
+    const thieuGi = await screen.findByRole("region", { name: "Còn thiếu gì" });
+    expect(thieuGi.id).toBe("ln-con-thieu-gi");
+    const khoi = thieuGi.querySelector("details") as HTMLDetailsElement;
+    expect(khoi.open).toBe(true);
+    expect(within(khoi.querySelector("summary") as HTMLElement).getByText("2 cần kiểm tra")).toBeTruthy();
+    expect(within(thieuGi).getByRole("group", { name: "Nguyên liệu" })).toBeTruthy();
+  });
+
+  it("TQG-05: không cờ nào thì Còn thiếu gì đóng, không nhãn đếm, không Cần chú ý; bấm thì mở", async () => {
+    const banDoc = tongQuan();
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan({
+      shortages: {
+        supplies: { ...banDoc.shortages.supplies, items: banDoc.shortages.supplies.items.filter((thu) => !thu.check_reminder) },
+        workers: { status: "available", name: "Thiếu người", worker_count: 5, minimum_workers: 5, short: false, missing_workers: 0 },
+        menu_items: { status: "available", items: [] },
+      },
+    }) }));
+    const thieuGi = await screen.findByRole("region", { name: "Còn thiếu gì" });
+    const khoi = thieuGi.querySelector("details") as HTMLDetailsElement;
+    expect(khoi.open).toBe(false);
+    expect(within(thieuGi).queryByText(/cần kiểm tra/)).toBeNull();
+    expect(within(thieuGi).queryByText("Cần chú ý")).toBeNull();
+    fireEvent.click(khoi.querySelector("summary") as HTMLElement);
+    expect(khoi.open).toBe(true);
+    expect(within(thieuGi).getByText(/Xem nguyên liệu \(1\)/)).toBeTruthy();
+    expect(within(thieuGi).getByText("Không thiếu người")).toBeTruthy();
+  });
+
+  it("TQG-05: ô Số người tối thiểu có câu gợi ý nối bằng aria-describedby; ô Số bánh tối thiểu giữ nhãn", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
+    const o = await screen.findByLabelText("Số người tối thiểu");
+    const moTa = (o.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent);
+    expect(moTa).toContain("Dưới số này, thẻ Người đang làm báo thiếu.");
+    expect(screen.getByLabelText("Số bánh tối thiểu").getAttribute("aria-describedby")).toBeNull();
+  });
+
   it("TQG-04: tổng 0 hiện trống và câu rỗng; dòng quantity 0 dùng chữ phụ", async () => {
     const banDoc = tongQuan();
     voiBackend(<Page />, () => ({ status: 200, body: tongQuan({
