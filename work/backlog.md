@@ -122,7 +122,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] QLN-14 **Trang chưa có Cuối buổi và ô tiền công** — L1, Codex làm, Claude duyệt, sau QLN-06, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-14)
 - [ ] QLN-15 **Trang chưa có Nhịp ngày** — L1, Codex làm, Claude duyệt, sau QLN-07, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-15)
 - [ ] QLN-16 **Trang *Quản lý hôm nay* chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-16)
-- [ ] TQG-03 **Bốn thẻ số *Lúc này* của Tổng quan chồng dọc, chưa là lưới 2×2** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-03)
 - [ ] TQG-04 ***Đã ra* · *Còn thiếu* của Tổng quan chưa là danh sách gập có đếm** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-04)
 - [ ] TQG-05 ***Còn thiếu gì* của Tổng quan chưa gập có nhãn; ô số tối thiểu chưa có câu gợi ý** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-05)
 - [ ] TQG-06 **Bộ chọn kỳ và tóm tắt kỳ của Tổng quan chưa theo bản thiết kế (ba ô số thay bốn câu)** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-06)
@@ -143,6 +142,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] TQG-03 **Bốn thẻ số *Lúc này* của Tổng quan chồng dọc, chưa là lưới 2×2** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-03); **xong 2026-12-16**: bốn thẻ lưới hai cột cả ở 390 px, thẻ khách đang phục vụ nền `--brand`, thanh tiến độ từ hai số đếm backend, nhãn *Thiếu N người*; Codex làm, Claude duyệt
 - [x] T-499 **Câu báo *Trình duyệt đang đăng nhập tài khoản của quán…* (T-485) còn trong `loi-khach.ts` dù cửa QR đã thôi từ chối người quán** — L1 (chỉ FE, gỡ code chết), chủ repo yêu cầu 2026-12-16 sau T-498 (*"bỏ luôn câu báo trong loi-khach.ts"*), chủ repo đã `git rm` file test, Claude gỡ câu và ca dịch; **xong 2026-12-16**: `loi-khach.ts` bỏ `CAU_TAI_KHOAN_QUAN` và ca `not_on_counter_duty`, ghi chú T-485 ở `01-khung-fe.md` đổi thành *đã gỡ*
 - [x] T-500 **Dòng `/ban/[ma]/theo-doi` ở `01-khung-fe.md` §1 chưa ghi các thay đổi T-493…T-497** — L0/L1 (chỉ tài liệu), Claude tự phát hiện 2026-12-16 khi đối chiếu owner; **xong 2026-12-16** · [chi tiết](#t-500)
 - [x] T-501 **Trang theo dõi gộp các combo cùng tên dù khác suất, khác lượng nhân; thanh tab ở trang này lệch owner** — L1 (chỉ FE + owner FE), chủ repo yêu cầu 2026-12-16, Claude làm · [chi tiết](#t-501); **xong 2026-12-16**: `gomMon` theo khoá giống hệt, nút *Chi tiết*, test `theo-doi.test.tsx` ca T501

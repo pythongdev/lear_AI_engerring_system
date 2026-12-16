@@ -143,9 +143,74 @@ describe("trang tổng quan của chủ quán", () => {
     expect(document.body.textContent ?? "").not.toMatch(/doanh thu/i);
   });
 
+  it("TQG-03: bốn thẻ đúng thứ tự trong lưới hai cột, khách đang phục vụ được nhấn", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
+    const tenThe = ["Bàn đang phục vụ", "Tiền bán tạm tính", "Tiến độ bán", "Người đang làm"];
+    const the = await Promise.all(tenThe.map((ten) => screen.findByRole("region", { name: ten })));
+    const luoi = the[0].parentElement as HTMLElement;
+    expect(luoi.classList.contains("grid-cols-2")).toBe(true);
+    expect(luoi.classList.contains("lg:grid-cols-4")).toBe(true);
+    expect(Array.from(luoi.children)).toEqual(the);
+    const cardNhan = the[0].firstElementChild as HTMLElement;
+    expect(cardNhan.classList.contains("bg-brand")).toBe(true);
+    expect(cardNhan.classList.contains("text-brand-foreground")).toBe(true);
+    expect(cardNhan.classList.contains("h-full")).toBe(true);
+    expect(within(the[0]).getByText("4 bàn")).toBeTruthy();
+    expect(within(the[0]).queryByText("4 bàn đang phục vụ")).toBeNull();
+  });
+
+  it("TQG-03: tiền đủ đồng dùng cỡ chữ nhỏ hơn text-3xl và chữ số tabular", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan({ provisional_sales: { status: "available", name: "Tiền bán tạm tính", amount_vnd: 3480000 } }) }));
+    const the = await screen.findByRole("region", { name: "Tiền bán tạm tính" });
+    const so = within(the).getByText("3.480.000 đ");
+    expect(so.classList.contains("text-xl")).toBe(true);
+    expect(so.classList.contains("tabular-nums")).toBe(true);
+    expect(so.classList.contains("truncate")).toBe(false);
+    expect(within(the).getByText("Chưa đối soát")).toBeTruthy();
+  });
+
+  it("TQG-03: thanh tiến độ nêu hai số backend và không vượt 100%", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan({ sales_progress: { status: "available", name: "Tiến độ bán", served_banh: 250, minimum_banh: 200 } }) }));
+    const the = await screen.findByRole("region", { name: "Tiến độ bán" });
+    expect(within(the).getByText("250 / 200 bánh")).toBeTruthy();
+    const thanh = within(the).getByRole("img", { name: "Đã bán 250 / 200 bánh" });
+    expect(thanh.classList.contains("bg-muted")).toBe(true);
+    expect((thanh.firstElementChild as HTMLElement).classList.contains("bg-brand")).toBe(true);
+    expect((thanh.firstElementChild as HTMLElement).style.width).toBe("100%");
+  });
+
+  it("TQG-03: tiến độ bằng 0 tối thiểu giữ hai số mà không vẽ thanh", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan({ sales_progress: { status: "available", name: "Tiến độ bán", served_banh: 0, minimum_banh: 0 } }) }));
+    const the = await screen.findByRole("region", { name: "Tiến độ bán" });
+    expect(within(the).getByText("0 / 0 bánh")).toBeTruthy();
+    expect(within(the).queryByRole("img")).toBeNull();
+  });
+
+  it("TQG-03: thẻ người đang làm bày huy hiệu theo cờ thiếu của backend", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
+    const the = await screen.findByRole("region", { name: "Người đang làm" });
+    expect(within(the).getByText("3 người")).toBeTruthy();
+    expect(within(the).getByText("Thiếu 2 người")).toBeTruthy();
+  });
+
+  it("TQG-03: unavailable vẫn nói đúng lý do trong hai thẻ", async () => {
+    voiBackend(<Page />, () => ({
+      status: 200,
+      body: tongQuan({
+        sales_progress: { status: "unavailable", name: "Tiến độ bán", reason: "daily_minimum_missing" },
+        workers_present: { status: "unavailable", name: "Người đang làm", reason: "workers_present_missing" },
+      } as Partial<OwnerOverview>),
+    }));
+    const tienDo = await screen.findByRole("region", { name: "Tiến độ bán" });
+    const nguoi = screen.getByRole("region", { name: "Người đang làm" });
+    expect(within(tienDo).getByText(/Chưa nhập số tối thiểu của ngày/)).toBeTruthy();
+    expect(within(nguoi).getByText(/POS chưa khai số người đang làm/)).toBeTruthy();
+  });
+
   it("bày đủ bảy mục với số backend trả", async () => {
     voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
-    expect(await screen.findByText(/4 bàn đang phục vụ/)).toBeTruthy();
+    const phien = await screen.findByRole("region", { name: "Bàn đang phục vụ" });
+    expect(within(phien).getByText("4 bàn")).toBeTruthy();
     const ra = screen.getByRole("region", { name: "Đã ra" });
     expect(within(within(ra).getByRole("group", { name: "Tại quán" })).getByText(/Bánh cuốn thịt × 12/)).toBeTruthy();
     expect(within(within(ra).getByRole("group", { name: "Giao hàng online" })).getByText(/Bánh cuốn thịt × 3/)).toBeTruthy();
@@ -252,13 +317,13 @@ describe("trang tổng quan của chủ quán", () => {
       if (lan === 1) return { status: 200, body: tongQuan() };
       return { status: 503, body: { code: "khong_co_trong_hop_dong" } };
     });
-    await screen.findByText(/4 bàn đang phục vụ/);
+    await screen.findByRole("region", { name: "Bàn đang phục vụ" });
     act(() => {
       focusManager.setFocused(false);
       focusManager.setFocused(true);
     });
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toMatch(/13:21:37/);
-    expect(screen.getByText(/4 bàn đang phục vụ/)).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Bàn đang phục vụ" })).getByText("4 bàn")).toBeTruthy();
   });
 });

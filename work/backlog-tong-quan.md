@@ -125,6 +125,13 @@ vẽ từ `served_banh` / `minimum_banh`, chữ giữ hai số backend; chưa c�
 **Acceptance** test hiện có của bốn mục xanh; ca mới: lưới hai cột ở 390 px, không thẻ nào tràn; trạng thái *unavailable*
 hiện câu lý do trong thẻ.
 **Nhận việc**
+2026-12-16: thực hiện Codex (`codex exec -m gpt-6-luna`), worktree `../lean_wt/TQG-03` nhánh `codex/TQG-03`; duyệt Claude, đọc
+diff thật và chạy lại gate. `TheSo` cục bộ trong `tong-quan.tsx`, lưới `grid-cols-2` (bốn cột từ `lg`), thứ tự theo bản thiết
+kế; `So` xuống `text-xl tabular-nums`; neo `tienDo` · `nguoiDangLam` và nhãn *Cần chú ý* giữ. Năm ca test mới trong
+`tong-quan.test.tsx`. Claude sửa thêm hai điểm: gỡ chữ phụ *Phiên bàn chưa đóng* Codex tự đặt dưới thẻ khách (chữ mới không
+có owner), và đổi hai câu kiểm TQ-09 ở `tong-ket-ky.test.tsx` từ câu lặp *4 bàn đang phục vụ* (lời phiếu bỏ) sang *4 bàn*.
+Ảnh 390 px sáng/tối: thẻ rộng 189 px, không chữ nào tràn, `scrollWidth` 390; dữ liệu dev hôm nay để tiến độ và người ở trạng
+thái *unavailable*, nên thanh tiến độ và nhãn *Thiếu N người* chỉ có bằng chứng từ test.
 
 <a id="tqg-04"></a>
 ### TQG-04 — Đã ra · Còn thiếu thành danh sách gập có đếm
