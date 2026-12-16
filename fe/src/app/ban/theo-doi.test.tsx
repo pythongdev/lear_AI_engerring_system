@@ -5,6 +5,7 @@ import type { components } from "@/lib/api/schema";
 import { TheoDoiMon } from "./_components/theo-doi-mon";
 import type { TienDoBan } from "@/lib/khach/tien-do-ban";
 import TheoDoiPage from "./[ma]/theo-doi/page";
+import { useNhapKhach } from "@/lib/nhap-khach";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 type Item = components["schemas"]["ServiceBoardItem"];
@@ -95,7 +96,8 @@ const chon = (option_name: string) => ({ menu_option_id: 1, option_group_name: "
 it("T486: đơn đã đặt hiện thẳng theo dòng giỏ Xem lại — ảnh, tên, lựa chọn, ×số lượng; tổng backend", () => {
   mo(mau({ lines: [{ ...line("Bánh cuốn"), options: [chon("Thịt")] }] }));
   const region = screen.getByRole("region", { name: "Đơn đã đặt" });
-  expect(within(region).queryByRole("button")).toBeNull();
+  // T-504: nút duy nhất của khối là + của từng hàng — không có nút gập khối.
+  expect(within(region).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Thêm 1 Bánh cuốn · Thịt vào giỏ"]);
   const dong = within(within(region).getByRole("list", { name: "Món quán đã nhận" })).getAllByRole("listitem");
   expect(dong).toHaveLength(1);
   expect(within(dong[0]).getByRole("img", { name: "Bánh cuốn" })).toBeTruthy();
@@ -144,6 +146,29 @@ it("T503: hàng cùng tên đứng liền nhau, cụm giá đơn vị cao trư�
     "Đầy đủ trứng chín|Chay", "Đầy đủ trứng chín|Thịt", "Đầy đủ trứng tái|Thịt",
     "Giò bán rời|", "Bánh cuốn|Thịt", "Canh bánh cuốn|Nhiều rau", "Canh bánh cuốn|Không rau", "Canh bánh cuốn|Ít rau",
   ]);
+});
+
+it("T504: nút + bỏ thêm một phần y hệt vào giỏ của bàn (món lẻ có lựa chọn, combo đủ suất một combo), không gửi gì; hàng không chia được không có nút", () => {
+  useNhapKhach.getState().xoaHet();
+  const opt = (id: number, option_name: string) => ({ menu_option_id: id, option_group_name: "Nhân", option_name, surcharge_vnd: 0 });
+  const combo = { ...line("Đầy đủ"), menu_combo_id: 3, menu_item_id: undefined, quantity: 2, portions: [
+    { ...line("Bánh cuốn"), menu_item_id: 7, quantity: 6, options: [opt(11, "Thịt")] }, { ...line("Giò bán rời"), menu_item_id: 8, quantity: 2 }] };
+  const le = { ...line("Canh bánh cuốn"), menu_item_id: 9, quantity: 1, options: [opt(21, "Không rau")] };
+  const le2 = { ...line("Đầy đủ lẻ"), menu_combo_id: 4, menu_item_id: undefined, quantity: 2, portions: [{ ...line("Bánh cuốn"), menu_item_id: 7, quantity: 3 }] };
+  const fetch = mo(mau({ orders_ahead: null, items: [], lines: [le], pending_lines: [combo, le2] }));
+  fireEvent.click(screen.getByRole("button", { name: "Thêm 1 Đầy đủ · Thịt vào giỏ" }));
+  fireEvent.click(screen.getByRole("button", { name: "Thêm 1 Canh bánh cuốn · Không rau vào giỏ" }));
+  fireEvent.click(screen.getByRole("button", { name: "Thêm 1 Canh bánh cuốn · Không rau vào giỏ" }));
+  expect(useNhapKhach.getState().gio["qr:ma-4"]).toEqual([
+    { menu_combo_id: 3, quantity: 1, portions: [{ menu_item_id: 7, option_ids: [11] }, { menu_item_id: 7, option_ids: [11] }, { menu_item_id: 7, option_ids: [11] }, { menu_item_id: 8, option_ids: [] }] },
+    { menu_item_id: 9, quantity: 2, option_ids: [21] },
+  ]);
+  const daDat = screen.getByRole("region", { name: "Đơn đã đặt" });
+  expect(within(daDat).getByRole("status").textContent).toBe("Đã thêm 2 vào giỏ · Xem giỏ để gửi");
+  expect(within(daDat).getByRole("link", { name: "Xem giỏ để gửi" }).getAttribute("href")).toBe("/ban/ma-4");
+  expect(screen.queryByRole("button", { name: /Thêm 1 Đầy đủ lẻ/ })).toBeNull();
+  expect(fetch).not.toHaveBeenCalledWith(expect.objectContaining({ method: "POST" }));
+  useNhapKhach.getState().xoaHet();
 });
 
 it("T486: đầu trang có ảnh quán, nút về trang gọi món; dòng chờ duyệt có ảnh, không giá; chỉ chờ duyệt thì ẩn Đơn đã đặt", () => {

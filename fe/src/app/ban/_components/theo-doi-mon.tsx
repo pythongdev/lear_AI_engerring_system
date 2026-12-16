@@ -1,9 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Calculator, ChevronDown, ChevronLeft, CircleAlert, Hourglass, QrCode, Users } from "lucide-react";
+import { Calculator, ChevronDown, ChevronLeft, CircleAlert, Hourglass, Plus, QrCode, Users } from "lucide-react";
 import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
 import { cotVanHanh, type ThuVanHanh } from "@/app/chu-quan/_components/cot-van-hanh";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
@@ -11,6 +11,7 @@ import type { ApiFailure } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { SITE_NAME } from "@/lib/seo";
 import { useTheoDoi, type TienDoBan } from "@/lib/khach/tien-do-ban";
+import { useNhapKhach, type DongNhap } from "@/lib/nhap-khach";
 import { demGio, type SoThanhPhan } from "./dem-thanh-phan";
 import "./thuc-don-khach.css";
 import "./theo-doi-mon.css";
@@ -89,10 +90,26 @@ function xepMon(ds: NhomMon[]): NhomMon[] {
   return [...cum.values()].sort((a, b) => giamDan(giaCum(a), giaCum(b))).flatMap((c) => [...c].sort(trongCum));
 }
 
+// T-504 (chủ repo 2026-12-16): nút + bỏ thêm MỘT phần y hệt hàng vào giỏ của bàn — món lẻ: món + lựa chọn; combo: một combo với
+// đúng các suất của một combo. Không gửi gì: khách tự xem giỏ và bấm Gửi ở trang gọi món. Hàng không chia được theo combo ⇒ không có nút.
+function motPhan(mon: NhomMon): DongNhap | null {
+  const d = mon.lines[0];
+  const ids = (x: DongGia) => x.options.map((o) => o.menu_option_id);
+  if (d.menu_combo_id === undefined) return d.menu_item_id === undefined ? null : { menu_item_id: d.menu_item_id, quantity: 1, option_ids: ids(d) };
+  const portions: { menu_item_id: number; option_ids: number[] }[] = [];
+  for (const p of d.portions ?? []) {
+    if (p.menu_item_id === undefined || p.quantity % d.quantity !== 0) return null;
+    for (let k = p.quantity / d.quantity; k > 0; k--) portions.push({ menu_item_id: p.menu_item_id, option_ids: ids(p) });
+  }
+  return portions.length ? { menu_combo_id: d.menu_combo_id, quantity: 1, portions } : null;
+}
+
 // T-486/T-493: dòng món theo dòng giỏ của ngăn Xem lại — ảnh 56 px và ô ×số neo đầu hàng, tên, dòng phụ lựa chọn.
 // T-501: combo có nút *Chi tiết* (vùng bấm 44 px) mở danh sách suất của một combo; mặc định gập.
-function DongMon({ mon }: { mon: NhomMon }) {
+function DongMon({ mon, menu, onThem, daThem = 0 }: { mon: NhomMon; menu?: string; onThem?: (d: DongNhap) => void; daThem?: number }) {
   const rieng = mon.khoa.includes("#");
+  const phan = onThem ? motPhan(mon) : null;
+  const tenDu = `${mon.ten}${mon.phu ? ` · ${mon.phu}` : ""}`;
   return <li className="td-dong">
     <AnhSanPham ten={mon.ten} combo={mon.combo} anhMenu={mon.combo ? "/images/san-pham/combo-menu.png" : undefined} className="td-dong__anh" />
     <div className="td-dong__chu"><strong>{mon.ten}</strong>
@@ -104,8 +121,12 @@ function DongMon({ mon }: { mon: NhomMon }) {
         <div className="td-bien-the">{mon.suat.map((b) =>
           <p key={b.nhan}><span>{b.nhan}</span><span className="td-bien-the__so">×{b.so}</span></p>)}</div>
       </details>}
+      {daThem > 0 && <p className="td-da-them" role="status">Đã thêm {daThem} vào giỏ · {menu && <Link href={menu}>Xem giỏ để gửi</Link>}</p>}
     </div>
-    <span className="td-dong__so">×{mon.so}</span>
+    <div className="td-dong__phai">
+      <span className="td-dong__so">×{mon.so}</span>
+      {phan && <button type="button" className="td-them" aria-label={`Thêm 1 ${tenDu} vào giỏ`} onClick={() => onThem?.(phan)}><Plus aria-hidden="true" size={18} /></button>}
+    </div>
   </li>;
 }
 
@@ -134,6 +155,9 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
 }) {
   const query = useTheoDoi(ma, initialData);
   const id = useId();
+  const themVaoGio = useNhapKhach((s) => s.them);
+  const [daThem, setDaThem] = useState<Record<string, number>>({});
+  const them = (khoa: string) => (d: DongNhap) => { themVaoGio(`qr:${ma}`, d); setDaThem((x) => ({ ...x, [khoa]: (x[khoa] ?? 0) + 1 })); };
   const data = query.data;
   const failure = query.error?.failure ?? (!data ? initialFailure : undefined);
   const maCu = failure?.kind === "rejected" && failure.code === "qr_code_not_current";
@@ -197,11 +221,11 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
           <div className="td-muc"><Hourglass aria-hidden="true" size={16} /><h2>Chờ quán xác nhận</h2><span className="td-muc__phu">{choXacNhan.length} món</span></div>
           <p className="td-note">{choDuyet ? "Món vừa gửi đang chờ quán nhận. Tiến độ và tổng tiền sẽ hiện sau khi quán xác nhận." : "Món vừa gửi đang chờ quán nhận, chưa nằm trong tiến độ và tổng tiền bên dưới."}</p>
           <DemThanhPhan lines={session.pending_lines} nhom={choXacNhan} />
-          <ul className="td-ds" aria-label="Món chờ quán xác nhận">{choXacNhan.map((mon) => <DongMon key={mon.khoa} mon={mon} />)}</ul>
+          <ul className="td-ds" aria-label="Món chờ quán xác nhận">{choXacNhan.map((mon) => <DongMon key={mon.khoa} mon={mon} menu={menu} onThem={them(`cho:${mon.khoa}`)} daThem={daThem[`cho:${mon.khoa}`]} />)}</ul>
         </section>}
         {session.lines.length > 0 && <section className="td-card" aria-label="Đơn đã đặt">
           <div className="td-muc"><h2>Đơn đã đặt</h2><span className="td-muc__phu">{daDat.length} món · quán đã nhận</span></div>
-          <ul className="td-ds" aria-label="Món quán đã nhận">{daDat.map((mon) => <DongMon key={mon.khoa} mon={mon} />)}</ul>
+          <ul className="td-ds" aria-label="Món quán đã nhận">{daDat.map((mon) => <DongMon key={mon.khoa} mon={mon} menu={menu} onThem={them(`dat:${mon.khoa}`)} daThem={daThem[`dat:${mon.khoa}`]} />)}</ul>
           <p className="td-total"><span>Tổng tiền đơn</span><strong>{tien(session.lines_total_vnd)}</strong></p>
           <p className="td-note">Món chưa ra thì quầy chưa tính tiền.</p>
         </section>}

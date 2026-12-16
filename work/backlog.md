@@ -91,6 +91,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
+- [ ] T-505 **Khách chưa bớt được món đã gửi mà quán chưa xác nhận** — L2/L3 (luật quán + DB + API + FE), chủ repo chọn 2026-12-16 *"Cho khách tự bớt món chờ duyệt"* (thay một phần lời chủ quán 2026-09-01/02 ở `shop-facts.md` §6 điểm 19: sửa đơn qua POS); **cần duyệt thiết kế trước khi code** · [chi tiết](#t-505)
 - [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-455 **Sản phẩm của chủ quán còn mã màu viết thẳng (~17 chỗ), chưa dùng token chung** — L1, lát 5 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-456 **Combo còn mã màu viết thẳng (~16 chỗ), chưa dùng token chung** — L1, lát 6 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
@@ -143,6 +144,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-504 **Trang theo dõi chưa có cách gọi thêm đúng món đã gọi; khách phải tìm lại từ đầu trong thực đơn** — L1 (chỉ FE + owner FE), chủ repo yêu cầu và đồng ý cách làm 2026-12-16, Claude làm · [chi tiết](#t-504); **xong 2026-12-16**: nút + trong `theo-doi-mon.tsx`, hàm `them` ở `nhap-khach.ts`, test `theo-doi.test.tsx` ca T504
 - [x] T-503 **Trang theo dõi xếp món theo thứ tự gửi, các biến thể cùng tên nằm rải rác; món nhiều tiền không lên trước** — L1 (chỉ FE + owner FE), chủ repo yêu cầu 2026-12-16, Claude làm · [chi tiết](#t-503); **xong 2026-12-16**: `xepMon` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T503
 - [x] T-499 **Câu báo *Trình duyệt đang đăng nhập tài khoản của quán…* (T-485) còn trong `loi-khach.ts` dù cửa QR đã thôi từ chối người quán** — L1 (chỉ FE, gỡ code chết), chủ repo yêu cầu 2026-12-16 sau T-498 (*"bỏ luôn câu báo trong loi-khach.ts"*), chủ repo đã `git rm` file test, Claude gỡ câu và ca dịch; **xong 2026-12-16**: `loi-khach.ts` bỏ `CAU_TAI_KHOAN_QUAN` và ca `not_on_counter_duty`, ghi chú T-485 ở `01-khung-fe.md` đổi thành *đã gỡ*
 - [x] T-500 **Dòng `/ban/[ma]/theo-doi` ở `01-khung-fe.md` §1 chưa ghi các thay đổi T-493…T-497** — L0/L1 (chỉ tài liệu), Claude tự phát hiện 2026-12-16 khi đối chiếu owner; **xong 2026-12-16** · [chi tiết](#t-500)
@@ -950,6 +952,35 @@ Bàn giao 2026-12-15: Claude làm, chưa review độc lập, nhánh `T-484` t�
 Claude đối chiếu `docs/product/4-fe/01-khung-fe.md` §1 dòng `/ban/[ma]/theo-doi` sau T-497 (2026-12-16): bốn việc trình bày T-493,
 T-494, T-495, T-497 đã vào code mà chưa vào owner, trái `CLAUDE.md` §7.2. Sửa: thêm một câu tóm cách trình bày và mã các việc vào dòng ấy.
 Acceptance: dòng §1 nêu đủ bốn thay đổi; `./scripts/gate.sh` xanh.
+
+<a id="t-504"></a>
+### T-504 — Nút + ở trang theo dõi: bỏ thêm một phần y hệt vào giỏ
+
+Chủ repo 2026-12-16: *"hãy thêm nút cộng và trừ để nếu khách muốn thêm hay loại bỏ 1 hay vài món"*. Claude đề xuất nút + chỉ bỏ vào giỏ
+(không gửi ngay, tránh bấm nhầm thành lượt gọi thật); chủ repo *"đồng ý"*. Nút − tách sang T-505 vì cần luật và backend mới.
+Cách làm (Claude): `motPhan` dựng một `DongNhap` từ dòng đầu của hàng — món lẻ: `menu_item_id` + `menu_option_id` các lựa chọn; combo:
+`menu_combo_id` + suất của một combo (quantity suất ÷ quantity dòng, chia không hết ⇒ không nút). `useNhapKhach.them` nối vào giỏ
+`qr:<mã>` rồi gộp như cũ. Hàng hiện *Đã thêm N vào giỏ · Xem giỏ để gửi*. Kiểm bằng Playwright 390 px: nút 52×44, `scrollWidth` 390;
+bấm + rồi *Xem giỏ* ⇒ thanh giỏ `/ban/3` hiện *1 món · 34.000đ* (giá backend).
+
+Acceptance:
+1. Bấm + ở hàng combo và hàng món lẻ ⇒ giỏ `qr:<mã>` có đúng một combo đủ suất / món + lựa chọn, bấm hai lần ⇒ ×2; không lời gọi POST — test `theo-doi.test.tsx` ca T504.
+2. Hàng không chia được theo combo không có nút — ca T504. Các ca T486, T494, T501, T503 vẫn xanh.
+3. `01-khung-fe.md` dòng `/ban/[ma]/theo-doi` ghi T-504; `./scripts/gate.sh` xanh.
+
+<a id="t-505"></a>
+### T-505 — Khách tự bớt món đã gửi khi quán chưa xác nhận (chờ duyệt thiết kế)
+
+Chủ repo 2026-12-16 chọn *"Cho khách tự bớt món chờ duyệt"* khi Claude nêu luật hiện hành (sửa/huỷ đơn chỉ ở POS, `shop-facts.md`
+§6 điểm 19) và rồi *"đồng ý"* bốn bước Claude đề xuất (ghi luật, cửa API, vết, nút −). Khi đọc đường ghi, Claude thấy việc lớn hơn
+lúc đề xuất — **chưa sửa gì**, ghi lại để duyệt:
+- `order_line.quantity` > 0, `line_total_vnd` sinh từ `unit_price_vnd × quantity`, không xoá cứng (QĐ không xoá cứng) ⇒ bớt dòng cuối
+  cùng của một dòng không có cách biểu diễn; cần cột/trạng thái mới cho dòng bị bỏ, và mọi phép cộng Σ `line_total_vnd` phải loại nó.
+- Combo: dòng con mang số suất đã nhân số combo; bớt một combo phải giảm đồng thời dòng con, ảnh chụp thành phần, có khoá ngoại hoãn.
+- Hệ thống **chưa có cửa sửa dòng đơn nào**, kể cả cho POS; vết sửa (`record_revision`) cần người bấm, còn cửa QR không đọc danh tính (ADR-161).
+- Phương án rẻ hơn cần chủ repo chọn: (a) bớt = huỷ cả lượt rồi tạo lượt mới phần còn lại (mất chỗ xếp hàng `orders_ahead`, giá chụp
+  lại); (b) chỉ cho huỷ cả một lượt chờ duyệt (một cửa, dùng lại trạng thái `cancelled`); (c) làm đầy đủ bớt từng món (DB + API + vết, L3).
+Câu cần chốt và ghi vào `shop-facts.md` trước khi code: chọn (a)/(b)/(c), và lời chủ quán (không chỉ chủ repo) có đồng ý đổi luật §6 điểm 19 không.
 
 <a id="t-503"></a>
 ### T-503 — Trang theo dõi: món cùng tên đứng liền nhau, nhóm nhiều tiền lên trước

@@ -4,7 +4,7 @@ import { create } from "zustand";
 import type { DongSoan } from "@/components/shared/bo-soan-mon";
 import type { components } from "@/lib/api/schema";
 
-type DongNhap = { quantity: number } & (
+export type DongNhap = { quantity: number } & (
   { menu_item_id: number; option_ids: number[]; menu_combo_id?: never } |
   { menu_combo_id: number; portions: { menu_item_id: number; option_ids: number[] }[]; menu_item_id?: never }
 );
@@ -32,6 +32,8 @@ function gopMonLe(lines: DongNhap[]): DongNhap[] {
 type NhapKhach = {
   gio: Record<string, DongNhap[]>;
   sua: (khoa: string, lines: DongSoan[]) => void;
+  // T-504: trang theo dõi bỏ thêm một dòng y hệt dòng đã gọi vào giỏ của bàn; khách vẫn tự bấm Gửi ở trang gọi món.
+  them: (khoa: string, dong: DongNhap) => void;
   xoaHet: () => void;
 };
 export const useNhapKhach = create<NhapKhach>((set) => ({
@@ -39,6 +41,7 @@ export const useNhapKhach = create<NhapKhach>((set) => ({
   sua: (khoa, lines) => set((state) => ({ gio: { ...state.gio, [khoa]: gopMonLe(lines.map((d): DongNhap => d.combo
     ? { menu_combo_id: d.combo.menu_combo_id, quantity: d.quantity, portions: d.portions.map((p) => ({ menu_item_id: p.mon.menu_item_id, option_ids: [...p.option_ids] })) }
     : { menu_item_id: d.mon.menu_item_id, quantity: d.quantity, option_ids: [...d.option_ids] })) } })),
+  them: (khoa, dong) => set((state) => ({ gio: { ...state.gio, [khoa]: gopMonLe([...(state.gio[khoa] ?? []), dong]) } })),
   xoaHet: () => set({ gio: {} }),
 }));
 
