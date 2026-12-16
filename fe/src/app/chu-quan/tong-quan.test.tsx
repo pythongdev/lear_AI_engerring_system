@@ -109,6 +109,28 @@ describe("trang tổng quan của chủ quán", () => {
     }
   });
 
+  it("T-507: thẻ lối vào Quản lý hôm nay là link toàn thẻ tới /chu-quan/hom-nay, đứng đầu phần Lúc này", async () => {
+    voiBackend(<Page />, () => ({ status: 200, body: tongQuan() }));
+    await screen.findByText(/Đọc lúc/);
+    const lucNay = screen.getByRole("region", { name: "Lúc này" });
+    const link = within(lucNay).getByRole("link", { name: /Quản lý hôm nay/ });
+    expect(link.getAttribute("href")).toBe("/chu-quan/hom-nay");
+    expect(link.textContent).toContain("Người làm · việc giao · nguyên liệu · cuối buổi");
+    expect(link.classList.contains("min-h-14")).toBe(true);
+    expect(link.querySelectorAll("svg[aria-hidden='true']").length).toBe(2);
+    // đứng ngay sau tiêu đề, trước mọi khối khác của Lúc này
+    const heading = within(lucNay).getByRole("heading", { name: "Lúc này" });
+    expect(heading.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const khoiDau = within(lucNay).getByText("Bàn đang phục vụ");
+    expect(link.compareDocumentPosition(khoiDau) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("T-507: thẻ lối vào vẫn hiện khi chưa đọc được tổng quan", async () => {
+    voiBackend(<Page />, () => ({ status: 503, body: { code: "khong_co_trong_hop_dong" } }));
+    await screen.findByRole("alert");
+    expect(screen.getByRole("link", { name: /Quản lý hôm nay/ }).getAttribute("href")).toBe("/chu-quan/hom-nay");
+  });
+
   it("chưa có dữ liệu lần đầu thì không bịa dòng giờ đọc", async () => {
     voiBackend(<Page />, () => ({ status: 503, body: { code: "khong_co_trong_hop_dong" } }));
     await screen.findByRole("alert");

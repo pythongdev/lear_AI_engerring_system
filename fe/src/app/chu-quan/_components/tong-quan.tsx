@@ -6,7 +6,8 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, useId, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Clock, PackageSearch, RefreshCw, Truck } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, Check, ChevronDown, ChevronRight, Clock, PackageSearch, RefreshCw, Truck } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -213,6 +214,19 @@ function DauTrang() {
   </header>;
 }
 
+// T-507: lối vào trang Quản lý hôm nay (QLN-10), đầu phần Lúc này theo bản thiết kế — link tĩnh, không đọc dữ liệu.
+function LoiVaoQuanLyNgay() {
+  return <Link href="/chu-quan/hom-nay"
+    className={`flex min-h-14 items-center gap-3 rounded-md border bg-card px-4 py-3 text-card-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring ${theSatMep}`}>
+    <CalendarDays aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+    <span className="min-w-0 flex-1">
+      <span className="block font-semibold">Quản lý hôm nay</span>
+      <span className="block text-sm text-muted-foreground">Người làm · việc giao · nguyên liệu · cuối buổi</span>
+    </span>
+    <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+  </Link>;
+}
+
 function LucNay() {
   const id = useId();
   const query = useTongQuan();
@@ -232,6 +246,7 @@ function LucNay() {
         <span className="text-sm text-muted-foreground">không cộng vào kỳ</span>
       </div>
     </div>
+    <LoiVaoQuanLyNgay />
     {query.isPending && <p role="status" className={leChu}>Đang đọc tổng quan…</p>}
     {query.isError && <Alert role="alert"><AlertDescription>
       {data ? `Không đọc được bản mới. Đang hiện bản đọc lúc ${dinhDangGio(data.read_at)} của ngày bán ${ngayBan(data.sale_date)}.` : "Không đọc được tổng quan."}
