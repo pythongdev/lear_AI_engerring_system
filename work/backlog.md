@@ -91,7 +91,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] T-505 **Khách chưa bớt được món đã gửi mà quán chưa xác nhận** — L2/L3 (luật quán + DB + API + FE), chủ repo chọn 2026-12-16 *"Cho khách tự bớt món chờ duyệt"* (thay một phần lời chủ quán 2026-09-01/02 ở `shop-facts.md` §6 điểm 19: sửa đơn qua POS); chủ repo chọn (c) bớt từng món; **thiết kế chờ duyệt trước khi code** · [chi tiết](#t-505)
 - [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-455 **Sản phẩm của chủ quán còn mã màu viết thẳng (~17 chỗ), chưa dùng token chung** — L1, lát 5 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-456 **Combo còn mã màu viết thẳng (~16 chỗ), chưa dùng token chung** — L1, lát 6 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
@@ -143,6 +142,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-505 **Khách chưa bớt được món đã gửi mà quán chưa xác nhận** — L1 (chỉ ghi lại), **không làm**: chủ repo chốt 2026-12-16 *"sau khi khách đã gửi bếp thì không thay đổi"* — khách chỉ đổi số lượng trong giỏ trước khi gửi, đổi sau khi gửi là quán sửa trên POS (`shop-facts.md` §6 điểm 19 giữ nguyên) · [chi tiết](#t-505)
 - [x] T-504 **Trang theo dõi chưa có cách gọi thêm đúng món đã gọi; khách phải tìm lại từ đầu trong thực đơn** — L1 (chỉ FE + owner FE), chủ repo yêu cầu và đồng ý cách làm 2026-12-16, Claude làm · [chi tiết](#t-504); **xong 2026-12-16**: nút + trong `theo-doi-mon.tsx`, hàm `them` ở `nhap-khach.ts`, test `theo-doi.test.tsx` ca T504
 - [x] T-503 **Trang theo dõi xếp món theo thứ tự gửi, các biến thể cùng tên nằm rải rác; món nhiều tiền không lên trước** — L1 (chỉ FE + owner FE), chủ repo yêu cầu 2026-12-16, Claude làm · [chi tiết](#t-503); **xong 2026-12-16**: `xepMon` trong `theo-doi-mon.tsx`, test `theo-doi.test.tsx` ca T503
 - [x] TQG-03 **Bốn thẻ số *Lúc này* của Tổng quan chồng dọc, chưa là lưới 2×2** — L1 (FE chỉ bày), Codex làm, Claude duyệt, lane mở 2026-12-15 ở T-492 · [mô tả](backlog-tong-quan.md#tqg-03); **xong 2026-12-16**: bốn thẻ lưới hai cột cả ở 390 px, thẻ khách đang phục vụ nền `--brand`, thanh tiến độ từ hai số đếm backend, nhãn *Thiếu N người*; Codex làm, Claude duyệt
@@ -969,7 +969,12 @@ Acceptance:
 3. `01-khung-fe.md` dòng `/ban/[ma]/theo-doi` ghi T-504; `./scripts/gate.sh` xanh.
 
 <a id="t-505"></a>
-### T-505 — Khách tự bớt món đã gửi khi quán chưa xác nhận (chờ duyệt thiết kế)
+### T-505 — Khách tự bớt món đã gửi khi quán chưa xác nhận — không làm
+
+**Kết (2026-12-16, chủ repo, giữa lúc Claude dựng migration):** *"sau khi khách đã gửi bếp thì không thay đổi khách chỉ thay đổi số lượng
+món ăn trước khi gửi bếp . còn sau khi đã gửi bếp mà muốn đổi thì nhà hàng sẽ cập nhật lại thông tin"*. Lời này thay lựa chọn (c) bên dưới:
+không cửa sửa lượt, không bảng vết, không nút − ở trang theo dõi; luật sửa/huỷ qua POS (`shop-facts.md` §6 điểm 19) giữ nguyên, khớp lời
+chủ quán 2026-09-01/02. Trang theo dõi giữ nút + bỏ vào giỏ (T-504); −/số/+ chỉ có ở giỏ `/ban/[ma]` trước khi gửi. Phần dưới là lịch sử.
 
 Chủ repo 2026-12-16 chọn *"Cho khách tự bớt món chờ duyệt"* khi Claude nêu luật hiện hành (sửa/huỷ đơn chỉ ở POS, `shop-facts.md`
 §6 điểm 19) và rồi *"đồng ý"* bốn bước Claude đề xuất (ghi luật, cửa API, vết, nút −). Khi đọc đường ghi, Claude thấy việc lớn hơn
@@ -983,7 +988,7 @@ lúc đề xuất — **chưa sửa gì**, ghi lại để duyệt:
 **Chủ repo chọn (c) 2026-12-16**: *"(c) cho nút − logic trong phần này sẽ cũng giống như logic trong /ban/3 là dc mà nhỉ hãy làm + - và
 số lượng cùng 1 dòng trông gọn hơn"*. Chưa trả lời chủ quán có đồng ý đổi §6 điểm 19 không ⇒ ghi là lời chủ repo.
 
-**Thiết kế Claude đề xuất (chờ chủ repo duyệt, L3 — chưa code):**
+**Thiết kế Claude đề xuất — chủ repo duyệt 2026-12-16: *"đồng ý, lấy giá lúc khách sửa, làm đi"*:**
 1. *Sửa lượt = thay lượt.* Khách soạn lại cả lượt chờ duyệt như giỏ `/ban/3` (− · số · + trên một dòng, bản nháp trên máy), bấm
    *Gửi thay đổi* ⇒ một cửa mới `POST /qr-codes/{code}/rounds/{round_no}/revision` (thân giống `QrOrderRequest`: `lines` + `submission_code`).
    Trong một giao dịch: khoá đơn của lượt; còn `pending_confirmation` thì huỷ đơn cũ (trạng thái `cancelled` sẵn có) và tạo đơn mới
