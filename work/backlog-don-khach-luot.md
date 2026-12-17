@@ -184,6 +184,15 @@ Query. Chọn đơn theo dõi theo cách đọc 3 (dấu *vừa đặt* của DK
 **Acceptance** test: có đơn `confirmed` ⇒ đọc lại sau 15 giây (đồng hồ giả); chỉ đơn `completed` ⇒ không đọc lại theo
 nhịp; nút đọc lại tắt khi đang đọc; chọn đúng đơn theo cách đọc 3; `fe-check` xanh.
 **Nhận việc**
+Giao Gemini theo phiếu Claude 2026-12-17; Gemini hết hạn mức tuần giữa lượt (429, chưa sửa file), Codex không chạy được
+(tài khoản không có model) ⇒ chủ repo chọn *"Claude tự làm"*. **Claude tự làm, chưa có người duyệt độc lập**, worktree `DKL-04`
+(nền `P4A-01` `889dbe2`). **Xong 2026-12-17.** Đã làm: `KhungKhach` thêm prop tuỳ chọn `phu` · `hanhDong` (không truyền thì
+khung cũ); `don.tsx` — `chuaXong`, `donTheoDoi` (cách đọc 3), `DongPhu` (chấm + ba câu, đếm lùi theo `dataUpdatedAt`),
+nút *Đọc lại đơn* 44 px `aria-busy`, `refetchInterval` 15 giây chỉ khi còn đơn chưa xong cho cả query tài khoản lẫn
+`lookup` (query `lookup` nâng lên `DonKhach`, khoá giữ); đơn đang theo dõi mang `aria-current="true"`, thứ tự backend giữ;
+tiêu đề và `metadata` *Đơn của bạn*; hai dòng `01-khung-fe.md`. Bằng chứng: test viết trước `khach/dkl04.test.tsx` đỏ 9/10
+trước code, xanh 10/10 sau; `src/app/khach src/components/khach src/app/ban src/app/dat-mon` 312/312; `./scripts/gate.sh`
+xanh (lần đầu đỏ ở lint — setState trong effect, `Date.now()` lúc render — đã sửa).
 
 <a id="dkl-05"></a>
 ### DKL-05 — Thẻ lượt của bạn và bốn bước
