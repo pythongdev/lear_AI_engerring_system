@@ -14,6 +14,7 @@ import { banTrenMay, maTrenMay } from "@/lib/khach/don-tren-may";
 import { useTheoDoi } from "@/lib/khach/tien-do-ban";
 import { hetPhien } from "@/lib/khach/session";
 import { KhungKhach, LoiDocKhach } from "./khung";
+import { MonDaDat } from "./mon-da-dat";
 import { TheLuotCuaBan, tenKenh, trangThai } from "./the-luot";
 
 type Don = components["schemas"]["CustomerOrder"];
@@ -135,7 +136,7 @@ export function DonKhach() {
       <p className="mt-1">Giữ trang này để theo dõi. Trang tự cập nhật, bạn không cần tải lại.</p>
     </div>}
     {ban && <GoiTaiBan ma={ban} />}
-    {donDangTheoDoi && <TheLuotCuaBan d={donDangTheoDoi} />}
+    {donDangTheoDoi && <><TheLuotCuaBan d={donDangTheoDoi} /><MonDaDat d={donDangTheoDoi} /></>}
     {don.isPending && <p role="status">Đang tải đơn…</p>}
     {may && <DonTrenMay ma={ma} don={traMay} theoDoi={theoDoi} />}
     {error && !may && <LoiDocKhach error={error} docLai={() => void don.refetch()} readAt={don.dataUpdatedAt} />}

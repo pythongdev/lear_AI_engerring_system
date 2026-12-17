@@ -29,3 +29,6 @@ export function demGio(lines: DongGia[]): SoThanhPhan {
     trungTheoLoai: Object.entries(b.trungTheoLoai).reduce((t, [k, v]) => ({ ...t, [k]: (t[k] ?? 0) + v }), a.trungTheoLoai),
   }), { banh: 0, trung: 0, gio: 0, canh: 0, trungTheoLoai: {} as Record<string, number> });
 }
+// Câu quy đổi một dòng ("8 bánh cuốn · 2 trứng"), dùng chung cho Xem lại của QR và Món bạn đã đặt của /khach/don (DKL-06).
+export const tomTatDem = (d: SoThanhPhan) =>
+  ([[d.banh, "bánh cuốn"], [d.trung, "trứng"], [d.gio, "giò"]] as const).filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ") || "Không có bánh, trứng, giò";

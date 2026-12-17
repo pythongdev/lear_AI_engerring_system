@@ -12,7 +12,7 @@ import type { components } from "@/lib/api/schema";
 import { SITE_NAME } from "@/lib/seo";
 import { useTheoDoi, type TienDoBan } from "@/lib/khach/tien-do-ban";
 import { useNhapKhach, type DongNhap } from "@/lib/nhap-khach";
-import { demGio, type SoThanhPhan } from "./dem-thanh-phan";
+import { demGio, type SoThanhPhan } from "@/components/shared/dem-thanh-phan";
 import "./thuc-don-khach.css";
 import "./theo-doi-mon.css";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";

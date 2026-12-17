@@ -7,7 +7,7 @@ import { NganDay } from "@/components/shared/ngan-day";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import { Button } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
-import { demGio } from "./dem-thanh-phan";
+import { demGio } from "@/components/shared/dem-thanh-phan";
 import { useTheoDoi } from "@/lib/khach/tien-do-ban";
 
 type Luot = components["schemas"]["TableProgressRound"];

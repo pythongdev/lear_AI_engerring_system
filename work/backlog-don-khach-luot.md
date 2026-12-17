@@ -234,6 +234,14 @@ sửa import của QR — không chép bản thứ hai. Mục gập và dòng m�
 và ô số đúng theo `components`; mục đóng tới khi bấm; canh một dòng; tổng là `total_vnd` nguyên; ca QR-08 của trang QR vẫn
 xanh sau khi nâng; `fe-check` xanh.
 **Nhận việc**
+**Claude tự làm, chưa có người duyệt độc lập** (Gemini hết hạn mức tuần, Codex không chạy được; chủ repo chọn 2026-12-17),
+worktree `DKL-06` (nền `P4A-01` `e2d3c7fd`). **Xong 2026-12-17.** Đã làm: `dem-thanh-phan.ts` nâng lên
+`fe/src/components/shared/` (tầng 2, dòng §4 mới) kèm `tomTatDem` thay `tachDem` cục bộ của `PhieuKhach`; ba import của
+`/ban/[ma]` sửa. `fe/src/components/khach/mon-da-dat.tsx` — `MonDaDat` (mục gập, dòng món chỉ xem, phần combo `↳` bằng
+`::before`, canh gộp khi mọi dòng canh 0đ, *Tổng* `total_vnd`) đặt dưới thẻ lượt. Không dùng chung CSS `.xem-lai__*`: lớp
+gốc `.khach-menu` đặt lại biến chung `--card` · `--muted` · `--accent` — lý do ghi ở dòng §1 của `/khach/don` trong `01-khung-fe.md`.
+Bằng chứng: test viết trước `khach/dkl06.test.tsx` đỏ 4/4 trước code, xanh 4/4 sau; ca QR-08 và mọi test
+`src/app/khach src/components/khach src/app/ban src/app/dat-mon` 326/326; typecheck, lint, `./scripts/gate.sh` xanh.
 
 <a id="dkl-07"></a>
 ### DKL-07 — Thông tin đơn, Đơn đang chờ, Đơn trước

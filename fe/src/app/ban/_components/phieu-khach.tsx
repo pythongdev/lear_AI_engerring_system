@@ -23,7 +23,7 @@ import { ChuyenGiaoDien } from "@/components/shared/chuyen-giao-dien";
 import { BanDaGoi } from "./ban-da-goi";
 import { DaiYeuThich } from "./dai-yeu-thich";
 import { GioiThieuQuan } from "./gioi-thieu-quan";
-import { demDong, demGio, type SoThanhPhan } from "./dem-thanh-phan";
+import { demDong, demGio, tomTatDem } from "@/components/shared/dem-thanh-phan";
 import { ThucDonKhach, doiSoDong, luaChonDong } from "./thuc-don-khach";
 import "./thuc-don-khach.css";
 import { loiKhach } from "./loi-khach";
@@ -121,7 +121,6 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
   const loiGia = duMon && tong.isError && !tong.isFetching ? tong.error.message : null;
   const tinhLai = () => { if (duMon) void tong.refetch(); quotes.forEach((q) => { if (q.isError) void q.refetch(); }); };
   const lyDoTat = !lines.length || hopLe || dangGui ? null : tong.isFetching || quotes.some((q) => q.isFetching) ? "Đang tính giá, chờ một chút." : "Chưa gửi được vì quán chưa tính xong giá.";
-  const tachDem = (d: SoThanhPhan) => [[d.banh, "bánh cuốn"], [d.trung, "trứng"], [d.gio, "giò"]].filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ") || "Không có bánh, trứng, giò";
   const suaDong = (i: number, quantity: number) => sua(khoaNhap, lines.map((d, j) => j === i ? doiSoDong(d, quantity) : d));
 
   async function gui() {
@@ -271,7 +270,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
           <ul className="xem-lai__dem-o">{([[dem.banh, "Bánh cuốn"], [dem.trung, "Trứng"], [dem.gio, "Giò"]] as const).map(([n, t]) => <li key={t} aria-label={`${t}: ${n}`}><b>{n}</b><small>{t}</small></li>)}</ul>
           {dem.trung > 0 && <p aria-label="Trứng theo loại">Trứng: {Object.entries(dem.trungTheoLoai).map(([loai, n]) => `${n} ${loai}`).join(" · ")}</p>}
           <p>Canh: {soCanh} bát</p>
-          <ul className="xem-lai__dem-dong">{baoGiaXong.lines.map((l, i) => <li key={i} aria-label={`Quy đổi dòng ${i + 1}`}><span>{l.item_name} ×{l.quantity}</span><span>{tachDem(demDong(l))}</span></li>)}</ul>
+          <ul className="xem-lai__dem-dong">{baoGiaXong.lines.map((l, i) => <li key={i} aria-label={`Quy đổi dòng ${i + 1}`}><span>{l.item_name} ×{l.quantity}</span><span>{tomTatDem(demDong(l))}</span></li>)}</ul>
         </div>}
       </details>}
       {!lines.length && <p className="xem-lai__trong">Giỏ đang trống. Bấm <b>Chọn thêm</b> để gọi món.</p>}
