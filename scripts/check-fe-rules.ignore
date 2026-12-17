@@ -12,7 +12,6 @@ src/components/khach/yeu-thich/yeu-thich.css          # T-454 — bóng đổ he
 # --- lát 6 · Combo (~16 chỗ) -------------------------------------------------------------------------
 # --- lát 7 · Giao việc (~15 chỗ) ---------------------------------------------------------------------
 # --- lát 8 · Tài khoản khách (1 chỗ) -----------------------------------------------------------------
-src/components/khach/tai-khoan.css                    # T-458 — color #111827
 # --- lát 9 · Nút chat của khách (1 chỗ) --------------------------------------------------------------
 src/components/shared/o-chat-khach.tsx                # T-459 — text-white trên --brand
 
