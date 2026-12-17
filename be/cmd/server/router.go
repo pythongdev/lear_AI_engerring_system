@@ -40,6 +40,7 @@ import (
 	"banhcuon/be/internal/qr"
 	"banhcuon/be/internal/sanxuat"
 	"banhcuon/be/internal/thoitiet"
+	"banhcuon/be/internal/tiencong"
 	"banhcuon/be/internal/tingioden"
 	"banhcuon/be/internal/tratruoc"
 	"github.com/gin-gonic/gin"
@@ -107,6 +108,7 @@ func routerWithRealtimeBoGioBan(pool *pgxpool.Pool, auth authz.Authenticator, b 
 	thoitiet.Routes(r, thoitiet.NewService(pool))
 	nhacnhanh.Routes(r, nhacnhanh.NewService(pool))
 	ghinhanh.Routes(r, ghinhanh.NewService(pool))
+	tiencong.Routes(r, tiencong.NewService(pool))
 	nhipngay.Routes(r, nhipngay.NewService(pool))
 	chamcong.Routes(r, chamcong.NewService(pool))
 	daotao.Routes(r, daotao.NewService(pool, os.Getenv("BANHCUON_FILE_DIR")))

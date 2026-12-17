@@ -386,6 +386,11 @@ BEGIN
   FROM expense_category WHERE name IN ('Điện', 'Marketing');
   UPDATE expense SET amount_vnd = 501000
   WHERE expense_category_id = (SELECT id FROM expense_category WHERE name = 'Marketing');
+  -- QLN-06, 2026-12-17: một người trả theo ngày và một dòng tiền công của ngày mẫu — đủ dòng thật cho qd21_so_am;
+  -- sổ ghi, không trừ két (ADR-166), nên số đếm cuối file không đổi.
+  UPDATE person SET pay_rhythm_code = 'theo_ngay' WHERE id = giao;
+  INSERT INTO wage_entry (worker_person_id, period_kind_code, period_date, amount_vnd, created_by_person_id, created_at)
+  VALUES (giao, 'ngay', pg_temp.bc_ngay(), 250000, chu, pg_temp.bc_luc('10:53'));
   -- P2A-07, 2026-10-01: nguyên liệu có mua/dùng; sửa có lý do sinh vết.
   INSERT INTO supply_day_entry (supply_item_id, entry_date, kind_code, entered_measure, person_id)
   SELECT id, pg_temp.bc_ngay(), k, n, chu

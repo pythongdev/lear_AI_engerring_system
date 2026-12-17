@@ -9,7 +9,6 @@ import (
 
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/authz"
-	"banhcuon/be/internal/nhipngay/internal/sqlcgen"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -84,7 +83,7 @@ func (s *Service) Doc(ctx context.Context, personID int64, saleDate string) (out
 	return
 }
 
-func tinhNhipNgay(d time.Time, rows []sqlcgen.DocNhipNgayRow, readAt time.Time) NhipNgay {
+func tinhNhipNgay(d time.Time, rows []oDem, readAt time.Time) NhipNgay {
 	sampleDates := make([]string, 0, 4)
 	for _, lui := range []int{28, 21, 14, 7} {
 		sampleDates = append(sampleDates, d.AddDate(0, 0, -lui).Format("2006-01-02"))

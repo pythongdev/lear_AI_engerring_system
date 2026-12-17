@@ -483,3 +483,16 @@ sql:
         package: sqlcgen
         out: internal/nhipngay/internal/sqlcgen
         sql_package: pgx/v5
+  - engine: postgresql
+    schema: ../db/migrations
+    queries:
+      - internal/tiencong/sql
+      - internal/tiencong/sql/dat_nhip_tra
+      - internal/tiencong/sql/ghi
+      - internal/tiencong/sql/sua
+      - internal/tiencong/sql/bo
+    gen:
+      go:
+        package: sqlcgen
+        out: internal/tiencong/internal/sqlcgen
+        sql_package: pgx/v5

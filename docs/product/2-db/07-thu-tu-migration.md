@@ -91,6 +91,7 @@ ngược từ dưới lên, **từng bước một**.
 | 63 | `20261215120000_thoi_tiet` | `QLN-03` | `weather_day` giữ một dòng mỗi ngày bán: năm cột cờ thời tiết, ghi thêm, người và lúc ghi; khoá duy nhất ngày bán, khoá ngoại người, vết (ADR-162 điểm 1 · 2). Lùi khoá bảng, từ chối khi có bất kỳ dòng nào; bảng rỗng thì gỡ trigger và bảng | 1 · 8 |
 | 64 | `20261216120000_nhac_nhanh` | `QLN-04` | `quick_reminder` giữ câu nhắc chủ quán soạn (sửa chữ và ẩn có vết, không xoá); `quick_reminder_send` giữ một dòng mỗi lần bấm gửi, dấu duy nhất. Lùi khi cả hai bảng rỗng. |
 | 65 | `20261216140000_ghi_nhanh` | `QLN-05` | `quick_note` giữ ghi nhanh của chủ quán: chữ, ngày bán lúc ghi (buộc khớp `created_at` theo múi giờ quán), cặp xong và cặp ẩn sửa có vết, không sửa chữ, không xoá (ADR-164 điểm 1–4). Lùi khoá bảng, từ chối khi có bất kỳ dòng nào; bảng rỗng thì gỡ trigger và bảng | 1 · 8 |
+| 66 | `20261217120000_tien_cong` | `QLN-06` | `person.pay_rhythm_code` (nhịp trả `theo_ngay` · `theo_thang`, chủ quán không có) và `wage_entry`: một dòng mỗi kỳ chủ quán điền tiền công, số > 0, kỳ tuần mang thứ Bảy, chỉ mục một dòng sống mỗi người mỗi kỳ, trigger người làm và dòng đã bỏ không đổi, vết (ADR-166, I-051). Lùi khoá `wage_entry` và `person`, từ chối khi còn dòng hay người có nhịp; rỗng mới gỡ trigger, bảng, hàm, ràng buộc và cột | 1 · 8 |
 
 **Bước 8 gắn trigger vết lên mọi bảng của các bước 1…8** đang có lúc nó chạy. Một bước sau
 thêm bảng mới thì chính bước ấy gắn trigger cho bảng của nó — phép kiểm `QD-52`
