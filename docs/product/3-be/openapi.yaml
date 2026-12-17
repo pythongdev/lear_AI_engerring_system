@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.113.0
+  version: 0.114.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -24,6 +24,8 @@ tags:
     description: Nhịp ngày nửa giờ của bốn ngày cùng thứ gần nhất, chỉ đọc cho chủ quán (QLN-07, ADR-165).
   - name: ghinhanh
     description: Ghi nhanh của chủ quán theo ngày bán, đánh dấu xong, ẩn; cuối buổi đọc ghi chú chưa xong (QLN-05, ADR-164).
+  - name: tiencong
+    description: Nhịp trả của người làm và sổ tiền công chủ quán tự điền, không chạm két (QLN-06, ADR-166).
   - name: thoitiet
     description: Thời tiết một ngày bán do chủ quán tick, năm ô tick nhiều ô và ghi thêm (QLN-03, ADR-162).
   - name: chamcong
@@ -979,6 +981,182 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/QuickNote'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /pay-rhythms/{person_id}:
+    put:
+      operationId: setPayRhythm
+      tags: [tiencong]
+      summary: Đặt hoặc bỏ nhịp trả của một người làm.
+      description: >-
+        Lớp chu_quan. Xét hình (400 invalid_request kèm field) → quyền (401 unauthenticated, 403 owner_only) → dữ liệu.
+        person_id nguyên dương, pay_rhythm bắt buộc có khoá với giá trị theo_ngay, theo_thang hoặc null (thiếu khoá hay
+        giá trị lạ trả invalid_request field pay_rhythm). Người không có trả person_not_found (404); người là chủ quán trả
+        invalid_request field person_id. Đổi nhịp là UPDATE có vết (lý do mã cửa tiencong/dat_nhip_tra); đặt đúng nhịp
+        đang có trả 200, không ghi.
+      parameters:
+        - in: path
+          name: person_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayRhythmInput'
+      responses:
+        '200':
+          description: Nhịp trả sau khi đặt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayRhythm'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /wage-entries:
+    post:
+      operationId: createWageEntry
+      tags: [tiencong]
+      summary: Chủ quán ghi một dòng tiền công cho người làm.
+      description: >-
+        Lớp chu_quan. Xét hình → quyền → dữ liệu. worker_person_id nguyên dương, period_date YYYY-MM-DD, amount_vnd số
+        nguyên > 0 (số lẻ, 0 hay âm trả invalid_request field amount_vnd). Loại kỳ do cửa quyết theo nhịp của người lúc
+        ghi (theo_ngay → ngay, theo_thang → tuan); client không gửi loại kỳ. Người không có trả person_not_found (404);
+        người là chủ quán trả invalid_request field worker_person_id; người chưa có nhịp trả pay_rhythm_not_set (409);
+        period_date sau hôm nay (lịch Việt Nam) hoặc người trả theo tháng mà không phải thứ Bảy trả invalid_request field
+        period_date; đã có dòng sống cùng kỳ trả wage_entry_exists (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WageEntryInput'
+      responses:
+        '201':
+          description: Dòng tiền công vừa ghi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WageEntry'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /wage-entries/{wage_entry_id}:
+    put:
+      operationId: amendWageEntry
+      tags: [tiencong]
+      summary: Sửa số tiền một dòng tiền công còn sống, có lý do vào vết.
+      description: >-
+        Lớp chu_quan. Xét hình → quyền → dữ liệu. wage_entry_id nguyên dương, amount_vnd nguyên > 0, reason có chữ khác
+        khoảng trắng tối đa 500 ký tự. Dòng không có hoặc đã bỏ trả wage_entry_not_found (404). Sửa số là UPDATE có vết
+        (lý do là chữ reason chủ quán gõ); đặt đúng số đang có trả 200, không ghi.
+      parameters:
+        - in: path
+          name: wage_entry_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WageEntryAmendment'
+      responses:
+        '200':
+          description: Dòng tiền công sau khi sửa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WageEntry'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /wage-entries/{wage_entry_id}/voiding:
+    post:
+      operationId: voidWageEntry
+      tags: [tiencong]
+      summary: Bỏ một dòng tiền công còn sống, có lý do vào vết.
+      description: >-
+        Lớp chu_quan. Xét hình → quyền → dữ liệu. wage_entry_id nguyên dương, reason có chữ khác khoảng trắng tối đa 500
+        ký tự. Dòng không có hoặc đã bỏ trả wage_entry_not_found (404). Bỏ là UPDATE ghi voided_at và voided_by_person_id
+        có vết (lý do là chữ reason chủ quán gõ); không xoá.
+      parameters:
+        - in: path
+          name: wage_entry_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WageEntryVoiding'
+      responses:
+        '200':
+          description: Dòng tiền công đã bỏ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WageEntry'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /wage-book:
+    get:
+      operationId: getWageBook
+      tags: [tiencong]
+      summary: Đọc sổ tiền công trong một khoảng ngày (tối đa 62 ngày).
+      description: >-
+        Lớp chu_quan. Xét hình → quyền → đọc. from và to là ngày YYYY-MM-DD bắt buộc; to trước from hoặc khoảng quá 62
+        ngày trả invalid_request field to. Trả mọi người làm (is_owner = false, xếp display_name rồi id) kèm pay_rhythm,
+        và các dòng chưa bỏ có period_date trong khoảng (xếp period_date rồi id). Không trường tổng nào.
+      parameters:
+        - in: query
+          name: from
+          required: true
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: to
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Sổ tiền công trong khoảng ngày được hỏi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WageBook'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -7221,6 +7399,113 @@ components:
             $ref: '#/components/schemas/QuickNote'
         read_at:
           $ref: '#/components/schemas/Instant'
+    PayRhythm:
+      type: object
+      required: [person_id, display_name, pay_rhythm]
+      properties:
+        person_id:
+          type: integer
+          format: int64
+        display_name:
+          type: string
+        pay_rhythm:
+          type: [string, 'null']
+          enum: [theo_ngay, theo_thang, null]
+    PayRhythmInput:
+      type: object
+      required: [pay_rhythm]
+      properties:
+        pay_rhythm:
+          type: [string, 'null']
+          enum: [theo_ngay, theo_thang, null]
+    WageEntry:
+      type: object
+      required: [wage_entry_id, worker_person_id, worker_name, period_kind, period_date, amount_vnd, created_by_person_id, created_at, voided_at]
+      properties:
+        wage_entry_id:
+          type: integer
+          format: int64
+        worker_person_id:
+          type: integer
+          format: int64
+        worker_name:
+          type: string
+        period_kind:
+          type: string
+          enum: [ngay, tuan]
+        period_date:
+          type: string
+          format: date
+        amount_vnd:
+          type: integer
+          format: int64
+          minimum: 1
+        created_by_person_id:
+          type: integer
+          format: int64
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        voided_at:
+          type: [string, 'null']
+          format: date-time
+          description: Lúc bỏ dòng; null là dòng chưa bỏ.
+    WageEntryInput:
+      type: object
+      required: [worker_person_id, period_date, amount_vnd]
+      properties:
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        period_date:
+          type: string
+          format: date
+        amount_vnd:
+          type: integer
+          format: int64
+          minimum: 1
+    WageEntryAmendment:
+      type: object
+      required: [amount_vnd, reason]
+      properties:
+        amount_vnd:
+          type: integer
+          format: int64
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+    WageEntryVoiding:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+    WageBook:
+      type: object
+      required: [from, to, people, entries, read_at]
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayRhythm'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/WageEntry'
+        read_at:
+          $ref: '#/components/schemas/Instant'
     QuickReminderInput:
       type: object
       required: [body]
@@ -11969,6 +12254,9 @@ components:
         - station_message_not_found
         - quick_reminder_not_found
         - quick_note_not_found
+        - pay_rhythm_not_set
+        - wage_entry_exists
+        - wage_entry_not_found
         - submission_code_conflict
         - dining_table_needs_cleaning
         - dining_table_not_needing_cleaning
@@ -12174,6 +12462,9 @@ components:
         station_message_not_found: 404
         quick_reminder_not_found: 404
         quick_note_not_found: 404
+        pay_rhythm_not_set: 409
+        wage_entry_exists: 409
+        wage_entry_not_found: 404
         submission_code_conflict: 409
         dining_table_needs_cleaning: 409
         dining_table_not_needing_cleaning: 409
@@ -13516,21 +13807,21 @@ x-constraint-errors:
   sales_order_callback_pkey: internal
   sales_order_callback_sales_order_fkey: internal
   sales_order_callback_sales_order_key: internal
-  # QLN-06 (ADR-166): nhịp trả và sổ tiền công — lát BE của QLN-06 duyệt từng tên khi dựng cửa.
-  person_pay_rhythm_check: unreviewed
-  person_pay_rhythm_not_owner_check: unreviewed
-  wage_entry_created_by_person_fkey: unreviewed
-  wage_entry_one_live_key: unreviewed
-  wage_entry_period_kind_check: unreviewed
-  wage_entry_pkey: unreviewed
-  wage_entry_positive_amount_check: unreviewed
-  wage_entry_voided_after_created_check: unreviewed
-  wage_entry_voided_by_person_fkey: unreviewed
-  wage_entry_voided_final_check: unreviewed
-  wage_entry_voided_pair_check: unreviewed
-  wage_entry_week_ends_saturday_check: unreviewed
-  wage_entry_worker_not_owner_check: unreviewed
-  wage_entry_worker_person_fkey: unreviewed
+  # QLN-06 (ADR-166): nhịp trả và sổ tiền công — đã duyệt ở lát BE.
+  person_pay_rhythm_check: invalid_request
+  person_pay_rhythm_not_owner_check: internal
+  wage_entry_created_by_person_fkey: internal
+  wage_entry_one_live_key: wage_entry_exists
+  wage_entry_period_kind_check: internal
+  wage_entry_pkey: internal
+  wage_entry_positive_amount_check: invalid_request
+  wage_entry_voided_after_created_check: internal
+  wage_entry_voided_by_person_fkey: internal
+  wage_entry_voided_final_check: internal
+  wage_entry_voided_pair_check: internal
+  wage_entry_week_ends_saturday_check: internal
+  wage_entry_worker_not_owner_check: internal
+  wage_entry_worker_person_fkey: person_not_found
   # QLN-02 (ADR-160): tin giờ đến — lát BE duyệt 2026-12-14; tên cửa không chạm hay chặn trước là internal.
   arrival_notice_confirm_live_check: arrival_notice_replaced
   arrival_notice_confirmed_after_sent_check: internal

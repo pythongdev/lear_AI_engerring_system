@@ -143,6 +143,10 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `ghinhanh/them` | `chu_quan` | ADR-164 điểm 1 · 2 · 6; QLN-05; chủ quán ghi nhanh, ngày bán lúc ghi do database quyết |
 | `ghinhanh/danh_dau` | `chu_quan` | ADR-164 điểm 3; QLN-05; đánh dấu xong hoặc bỏ đánh dấu, một cửa cho ô `done_at`, có vết |
 | `ghinhanh/an` | `chu_quan` | ADR-164 điểm 4; QLN-05; ẩn ghi chú, có vết, không xoá |
+| `tiencong/dat_nhip_tra` | `chu_quan` | ADR-166 điểm 1; QLN-06; đặt hay bỏ nhịp trả của một người làm, có vết |
+| `tiencong/ghi` | `chu_quan` | ADR-166 điểm 2 · 4; QLN-06; ghi một dòng tiền công theo nhịp trả lúc ghi, một dòng sống mỗi kỳ |
+| `tiencong/sua` | `chu_quan` | ADR-166 điểm 5; QLN-06; sửa số tiền một dòng còn sống, có lý do vào vết |
+| `tiencong/bo` | `chu_quan` | ADR-166 điểm 5; QLN-06; đánh dấu bỏ một dòng còn sống, có lý do vào vết, không xoá |
 | `hoptin/quay_gui` | `quay` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `hoptin/gui_ve_quay` | `nguoi_quan` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `troly/giu_cho` | `cong_khai` | ADR-139 điểm 5 · 6; CHAT-03; cửa nội bộ không có đường gọi, chỉ gói troly gọi; lượt khách không có phiên |

@@ -213,7 +213,17 @@ QD-02 · QD-61 (lần đầu đặt `pay_rhythm` · `period_kind`, QD-60 đỏ).
 `nhipngay/service.go` dùng thẳng kiểu sqlc sinh; nay repository đổi sang kiểu `oDem` của gói (lần nhập QLN-07 không chạy
 `db-check` nên lọt). Acceptance (phần DB) → bằng chứng: bất biến mới kèm test hồi quy → `I-051` + `qln06_wage_entry.sql`
 PASS trong `db-check`; số âm / 0 bị từ chối → `wage_entry_positive_amount_check` ở bước 3 của test; kỳ tuần không thứ Bảy →
-`wage_entry_week_ends_saturday_check`; `db-check` PASS (66 bước, 187 lỗi cài). **Lát BE:** chưa làm — `owner_only` và luật cửa.
+`wage_entry_week_ends_saturday_check`; `db-check` PASS (66 bước, 187 lỗi cài). **Lát BE** (chủ repo 2026-12-17: *"yêu cầu google
+gemini làm bạn kiểm tra"*): Claude viết trước `be/internal/tiencong/tien_cong_test.go` (năm test, đỏ vì chưa có gói) và phiếu
+`../lean_wt/_claude_logs/QLN-06/phieu-gemini.md`; **Gemini thi công** (`agy`, gemini-4-hydrogen-high, một lượt, không lệnh nào bị
+từ chối): gói `tiencong` (bốn cửa `dat_nhip_tra` · `ghi` · `sua` · `bo`, cửa đọc `GET /wage-book`), mục sqlc, router, ba mã
+`pay_rhythm_not_set` · `wage_entry_exists` · `wage_entry_not_found`, 14 tên ràng buộc đã duyệt, hợp đồng `0.114.0`, bốn dòng ma
+trận. Claude duyệt diff (QC-13 sạch, Gate 1f · 1g · 1h xanh), sửa ba chỗ: gofmt `apierr.go`, lỗi kiểu tham số trong chính test
+của Claude, thêm ba ca vết `tiencong/*` vào `don/vet_cua_test.go` (`TestI018_TapCuaSuaKhopTapCa` đòi); sinh lại
+`fe/src/lib/api/schema.ts`. Acceptance (phần BE) → bằng chứng: người không phải chủ quán bị `owner_only` →
+`TestQC14_TienCongNguoiKhongPhaiChuQuanBiOwnerOnly`; số âm / 0 và kỳ tuần không thứ Bảy bị từ chối ở cửa →
+`TestQC14_TienCongTuChoiHinh`; một dòng sống mỗi kỳ → `TestI051_GhiTheoNhipVaMotDongMoiKy`; sửa và bỏ có lý do vào vết →
+`TestI018_TienCongSuaVaBoCoLyDoVaVet`; sổ đọc dòng, không tổng → `TestQC14_TienCongNhipVaSoDocDong`. Người duyệt: Claude.
 
 <a id="qln-07"></a>
 ### QLN-07 — Cửa đọc nhịp ngày: đơn trung bình mỗi nửa giờ

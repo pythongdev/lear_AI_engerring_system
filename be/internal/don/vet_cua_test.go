@@ -42,6 +42,7 @@ import (
 	"banhcuon/be/internal/platform/realtime"
 	"banhcuon/be/internal/taikhoan"
 	"banhcuon/be/internal/testhelper"
+	"banhcuon/be/internal/tiencong"
 	"banhcuon/be/internal/tingioden"
 	"banhcuon/be/internal/troly"
 	"banhcuon/be/internal/yeuthich"
@@ -557,6 +558,36 @@ var cacCaVet = []caVet{
 		id := c.id(t, "INSERT INTO shop.quick_note(body,created_by_person_id) VALUES ('test-ghi',$1) RETURNING id", c.chu)
 		return dichVet{"quick_note", id, c.chu, "hidden_at", nil, "mốc", func() {
 			status, body := c.goi(t, "POST", fmt.Sprintf("/quick-notes/%d/hiding", id), c.chu, nil)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	// Ba cửa sửa của sổ tiền công (QLN-06, ADR-166; TestI018_TapCuaSuaKhopTapCa đòi). Đặt nhịp: lý do là mã cửa; sửa số
+	// và bỏ dòng: lý do chủ quán gõ.
+	{"tiencong/dat_nhip_tra", func(t *testing.T, c canh) dichVet {
+		c.srv = tiencongSrv(t, c)
+		nguoi := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		return dichVet{"person", nguoi, c.chu, "pay_rhythm_code", nil, "theo_ngay", func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/pay-rhythms/%d", nguoi), c.chu, map[string]any{"pay_rhythm": "theo_ngay"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"tiencong/sua", func(t *testing.T, c canh) dichVet {
+		c.srv = tiencongSrv(t, c)
+		nguoi := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, `INSERT INTO shop.wage_entry(worker_person_id,period_kind_code,period_date,amount_vnd,created_by_person_id)
+			VALUES ($1,'ngay','2190-01-02',250000,$2) RETURNING id`, nguoi, c.chu)
+		return dichVet{"wage_entry", id, c.chu, "amount_vnd", float64(250000), float64(260000), func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/wage-entries/%d", id), c.chu, map[string]any{"amount_vnd": 260000, "reason": "sửa số kiểm vết"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"tiencong/bo", func(t *testing.T, c canh) dichVet {
+		c.srv = tiencongSrv(t, c)
+		nguoi := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, `INSERT INTO shop.wage_entry(worker_person_id,period_kind_code,period_date,amount_vnd,created_by_person_id)
+			VALUES ($1,'ngay','2190-01-02',250000,$2) RETURNING id`, nguoi, c.chu)
+		return dichVet{"wage_entry", id, c.chu, "voided_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/wage-entries/%d/voiding", id), c.chu, map[string]any{"reason": "bỏ dòng kiểm vết"})
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
@@ -1251,6 +1282,17 @@ func nhanvienSrv(t *testing.T, c canh) *httptest.Server {
 	r := gin.New()
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
 	nhanvien.Routes(r, nhanvien.NewService(c.pool))
+	srv := httptest.NewServer(r)
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// tiencongSrv dựng router riêng cho miền tiencong (QLN-06), cùng cách ghinhanhSrv.
+func tiencongSrv(t *testing.T, c canh) *httptest.Server {
+	t.Helper()
+	r := gin.New()
+	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+	tiencong.Routes(r, tiencong.NewService(c.pool))
 	srv := httptest.NewServer(r)
 	t.Cleanup(srv.Close)
 	return srv
