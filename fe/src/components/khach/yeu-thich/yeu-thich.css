@@ -169,7 +169,7 @@
 .yt-theme .yt-views [data-slot="button"] { min-height: 44px; border: 0; border-radius: 9px; padding: 6px 8px; font-size: 14px; font-weight: 600; justify-content: center; }
 .yt-theme .yt-views [data-slot="button"] svg { width: 16px; height: 16px; }
 .yt-theme .yt-views [aria-pressed="false"] { background: transparent; color: var(--muted-foreground); }
-.yt-theme .yt-views [aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 3px #1c191724; } /* Bóng đổ trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
+.yt-theme .yt-views [aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow) 14%, transparent); } /* Bóng đổ trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
 .dark .yt-theme .yt-views [aria-pressed="true"] { background: var(--brand); color: var(--primary-foreground); }
 .yt-rows { list-style: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
 .yt-rows .yt-row-item { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
@@ -375,7 +375,7 @@
 }
 
 /* Giữ hình thẻ và chip khớp các lớp menu-* của thuc-don-khach.css. */
-.yt-theme .menu-card { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--background); box-shadow: 0 1px 3px #0000000d; } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
+.yt-theme .menu-card { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--background); box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow) 5%, transparent); } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
 .yt-theme .menu-card:hover { border-color: color-mix(in srgb, var(--brand) 40%, var(--border)); }
 .yt-theme .menu-photo { display: block; position: relative; height: 176px; overflow: hidden; background: var(--muted); }
 .yt-theme .menu-image { width: 100%; height: 100%; border-radius: 0; }
@@ -403,7 +403,7 @@
 .yt-theme .menu-option:has(input:checked) { border-color: var(--brand); background: color-mix(in oklab, var(--brand) 12%, var(--card)); color: var(--brand); font-weight: 600; }
 .yt-theme .menu-option:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
 .yt-theme .menu-ingredients { display: grid; gap: 4px; color: var(--muted-foreground); }
-.yt-theme .menu-quantity { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 16px; padding: 6px 6px 6px 20px; border-radius: 24px; background: var(--brand); color: var(--primary-foreground); box-shadow: 0 4px 6px #0000001a; } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
+.yt-theme .menu-quantity { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 16px; padding: 6px 6px 6px 20px; border-radius: 24px; background: var(--brand); color: var(--primary-foreground); box-shadow: 0 4px 6px color-mix(in srgb, var(--shadow) 10%, transparent); } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
 .yt-theme .menu-quantity-text { min-width: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 .yt-theme .menu-quantity .yt-stepper { flex-shrink: 0; padding: 4px; border-radius: 24px; background: color-mix(in oklab, var(--primary-foreground) 15%, transparent); }
 .yt-theme .menu-quantity .yt-stepper button { width: 32px; height: 32px; border-radius: 50%; background: color-mix(in oklab, var(--primary-foreground) 20%, transparent); color: var(--primary-foreground); }
@@ -553,7 +553,7 @@
 .yt-theme .yt-filling-heading { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
 .yt-theme .yt-filling-heading h3 { font-size: 13px; font-weight: 600; }
 .yt-theme .yt-filling-image { width: 70px; height: 54px; }
-.yt-theme .yt-kitchen-ticket { align-self: start; max-height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 22px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 3px 3px 12px 12px; box-shadow: 0 12px 30px #0001; position: relative; } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
+.yt-theme .yt-kitchen-ticket { align-self: start; max-height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 22px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 3px 3px 12px 12px; box-shadow: 0 12px 30px color-mix(in srgb, var(--shadow) 7%, transparent); position: relative; } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
 .yt-theme .yt-kitchen-ticket::before { content: ''; position: absolute; inset: -5px 0 auto; height: 6px; background: linear-gradient(135deg, transparent 50%, var(--card) 50%) 0 0/12px 6px repeat-x, linear-gradient(225deg, transparent 50%, var(--card) 50%) 0 0/12px 6px repeat-x; }
 .yt-theme .yt-ticket-heading { text-align: center; padding-bottom: 12px; }
 .yt-theme .yt-ticket-heading h3 { font-size: 25px; font-weight: 600; }
@@ -594,7 +594,7 @@
   .yt-theme .yt-food-grid { gap: 8px; }
   .yt-theme .yt-food-image { height: 65px; }
   .yt-theme .yt-combo-subtitle { margin: 18px 0 10px; }
-  .yt-theme .yt-kitchen-ticket { grid-area: ticket; align-self: stretch; max-height: 60dvh; padding: 8px 16px max(12px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; box-shadow: 0 -5px 22px #0002; border-bottom: 0; z-index: 2; gap: 4px; } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
+  .yt-theme .yt-kitchen-ticket { grid-area: ticket; align-self: stretch; max-height: 60dvh; padding: 8px 16px max(12px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; box-shadow: 0 -5px 22px color-mix(in srgb, var(--shadow) 13%, transparent); border-bottom: 0; z-index: 2; gap: 4px; } /* Bóng đổ đen trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
   .yt-theme .yt-kitchen-ticket::before, .yt-theme .yt-ticket-heading .yt-eyebrow { display: none; }
   .yt-theme .yt-ticket-heading { display: flex; align-items: center; justify-content: space-between; padding: 0; }
   .yt-theme .yt-ticket-heading h3 { font-size: 16px; }
@@ -631,7 +631,7 @@
 .yt-theme .yt-food-add h3 { margin-top: 6px; font-size: 15px; line-height: 1.3; }
 .yt-theme .yt-food-add .yt-price { color: var(--muted-foreground); font-size: 13px; }
 .yt-theme .yt-choice-count { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; font-size: 14px; font-weight: 800; }
-.yt-theme .yt-choice-plus { position: absolute; right: 8px; top: calc((100% - 10px) * 0); margin-top: calc(75% - 40px); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: var(--card); color: var(--brand); box-shadow: 0 1px 4px #0003; } /* Bóng đổ trong suốt chỉ tạo độ nổi. */
+.yt-theme .yt-choice-plus { position: absolute; right: 8px; top: calc((100% - 10px) * 0); margin-top: calc(75% - 40px); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: var(--card); color: var(--brand); box-shadow: 0 1px 4px color-mix(in srgb, var(--shadow) 20%, transparent); } /* Bóng đổ trong suốt chỉ tạo độ nổi. */
 .yt-theme .yt-choice-plus svg { width: 18px; height: 18px; }
 .yt-theme .yt-food-choice > :not(.yt-food-add) { margin: 0 10px 10px; }
 .yt-chip-groups { display: grid; gap: 8px; }
