@@ -9477,6 +9477,12 @@ mọi màn; thang chữ và thang lề của điểm 2 · 3 vẫn chỉ nói tra
 theo nút sáng/tối như mọi trang chủ quán (chọn *"Theo nút sáng/tối"*), dù bản thiết kế `khoan-chi.html` chỉ có nền tối. Claude
 đọc lời đồng ý là cũng chấp nhận chữ tối trên cam ở chế độ tối (`--brand-foreground`) — suy luận, chủ repo sửa nếu sai.
 
+**Sửa đổi 2026-12-17** (Claude Code, T-454; chủ repo chọn hướng *thêm token bóng đổ* Claude đề xuất 2026-12-17 —
+*"hãy làm theo đề xuất của bạn tiếp tục"*): `fe/src/app/globals.css` thêm `--shadow: #000000` ở `:root` và `.dark` — màu gốc
+của bóng đổ, giống nhau hai chế độ như bóng đang có. Bóng trong CSS thường viết
+`color-mix(in srgb, var(--shadow) N%, transparent)`, N là độ đậm cũ; hình bóng (lệch, nhoè) không thành token ở đây.
+Không mượn `--overlay`: token ấy là lớp phủ trên ảnh, đổi nó không được kéo theo bóng. Không đổi giá trị token nào có sẵn.
+
 ## ADR-153 — Trang gọi món QR: cửa theo dõi bàn trả thêm danh sách lượt, huy hiệu *Đang mở* đọc từ chính phép xét nhận đơn của server, thông tin quán tĩnh là hằng số FE một chỗ
 
 **Status:** **Đã chốt** (2026-12-09, Claude Code viết ở `QR-01`, mức **L3**; chủ repo duyệt cùng ngày khi chọn *"Thêm cửa

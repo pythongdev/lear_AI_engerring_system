@@ -7,18 +7,11 @@
 
 # --- lát 3 · Giới thiệu quán (~30 chỗ) ----------------------------------------------------------------
 # --- lát 4 · Yêu thích của khách (~24 chỗ) -----------------------------------------------------------
-src/components/khach/yeu-thich/yeu-thich.css          # T-454 — bóng đổ hex trong suốt
 # --- lát 5 · Sản phẩm của chủ quán (~17 chỗ) ---------------------------------------------------------
-src/app/chu-quan/_components/san-pham.tsx             # T-455 — bộ --sp-* tự đặt
-src/app/chu-quan/_components/anh-san-pham.tsx         # T-455 — nhãn bg-black/65 text-white trên ảnh
 # --- lát 6 · Combo (~16 chỗ) -------------------------------------------------------------------------
-src/app/chu-quan/_components/combo.css                # T-456 — bộ --cb-* tự đặt, viền lỗi #ef4444
 # --- lát 7 · Giao việc (~15 chỗ) ---------------------------------------------------------------------
-src/app/chu-quan/_components/giao-viec.css            # T-457 — bộ --gv-* tự đặt
 # --- lát 8 · Tài khoản khách (1 chỗ) -----------------------------------------------------------------
-src/components/khach/tai-khoan.css                    # T-458 — color #111827
 # --- lát 9 · Nút chat của khách (1 chỗ) --------------------------------------------------------------
-src/components/shared/o-chat-khach.tsx                # T-459 — text-white trên --brand
 
 # --- vĩnh viễn: primitive shadcn không sửa tay (ADR-100) ---------------------------------------------
 src/components/ui/dialog.tsx                          # ADR-100 — lớp phủ bg-black/10 của primitive Dialog

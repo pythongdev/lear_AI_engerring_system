@@ -162,6 +162,15 @@ Mất phản hồi khi gửi vẫn như hôm nay (không chuyển, *Gửi lại*
 **Acceptance** test: gửi đơn web ok ⇒ chuyển đúng một lần tới `/khach/don?vua-dat=…`; QR không chuyển; mất phản hồi không
 chuyển; `/khach/don` có dấu hiện báo và đơn ấy ở thẻ lượt; `fe-check` xanh.
 **Nhận việc**
+Gemini (`agy`, `gemini-4-hydrogen-high`) thi công theo phiếu Claude, Claude viết test trước và duyệt, worktree `DKL-03`
+(nhánh `DKL-03`, nền `P4A-01` `7b882fc`). **Xong 2026-12-17.** Đã làm: `phieu-khach.tsx` — đơn web gửi ok thì invalidate
+`customer-accounts`·`current`·`orders` và `online-orders`·`lookup`, rồi `router.push('/khach/don?vua-dat=<id>')` một lần qua
+component con `DieuHuong` (tách vì sáu file test cũ render `PhieuKhach` không có app router); câu *Đã đặt đơn …* giữ.
+`don.tsx` — tham số `vua-dat` ⇒ báo `BaoDaGui` (`role="status"`, token `--brand-soft`). Ba dòng `01-khung-fe.md`.
+*Thẻ lượt* chưa có nên "đơn ấy ở thẻ lượt" hiểu là đơn ấy có trên trang; chọn đơn theo dõi theo dấu là DKL-04.
+Bằng chứng: test viết trước `dat-mon/dkl03.test.tsx` (4) · `khach/don-vua-dat.test.tsx` (3) đỏ 3/7 trước code, xanh 7/7
+sau; `src/app/dat-mon src/app/khach src/app/ban` 227/227; `./scripts/gate.sh` xanh. Gemini một lượt ~9 phút, không sửa
+test, không ra ngoài scope. Phiếu và log: `../lean_wt/_claude_logs/DKL-03/`.
 
 <a id="dkl-04"></a>
 ### DKL-04 — Đầu trang, tự đọc lại 15 giây và chọn đơn đang theo dõi
