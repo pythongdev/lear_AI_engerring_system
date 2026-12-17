@@ -9,8 +9,6 @@
 # --- lát 4 · Yêu thích của khách (~24 chỗ) -----------------------------------------------------------
 src/components/khach/yeu-thich/yeu-thich.css          # T-454 — bóng đổ hex trong suốt
 # --- lát 5 · Sản phẩm của chủ quán (~17 chỗ) ---------------------------------------------------------
-src/app/chu-quan/_components/san-pham.tsx             # T-455 — bộ --sp-* tự đặt
-src/app/chu-quan/_components/anh-san-pham.tsx         # T-455 — nhãn bg-black/65 text-white trên ảnh
 # --- lát 6 · Combo (~16 chỗ) -------------------------------------------------------------------------
 src/app/chu-quan/_components/combo.css                # T-456 — bộ --cb-* tự đặt, viền lỗi #ef4444
 # --- lát 7 · Giao việc (~15 chỗ) ---------------------------------------------------------------------
