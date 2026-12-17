@@ -10,7 +10,6 @@
 src/components/khach/yeu-thich/yeu-thich.css          # T-454 — bóng đổ hex trong suốt
 # --- lát 5 · Sản phẩm của chủ quán (~17 chỗ) ---------------------------------------------------------
 # --- lát 6 · Combo (~16 chỗ) -------------------------------------------------------------------------
-src/app/chu-quan/_components/combo.css                # T-456 — bộ --cb-* tự đặt, viền lỗi #ef4444
 # --- lát 7 · Giao việc (~15 chỗ) ---------------------------------------------------------------------
 src/app/chu-quan/_components/giao-viec.css            # T-457 — bộ --gv-* tự đặt
 # --- lát 8 · Tài khoản khách (1 chỗ) -----------------------------------------------------------------
