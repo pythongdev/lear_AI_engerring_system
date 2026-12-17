@@ -336,7 +336,14 @@ thấy phần tiền công; gate xanh.
 **Làm** khối `NhipNgay`: cột đơn mỗi nửa giờ, *Đông nhất*, *Vắng từ*, *Nhận ship* (giờ nhận ship §1), *Việc lúc vắng* theo
 ADR của QLN-07; bảng chữ thay thế cho người đọc màn hình.
 **Acceptance** test: số cột đúng số backend; chữ *Đông nhất* · *Vắng từ* đúng luật ADR; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-17 — Claude Code tự làm (chủ repo: *"tiếp tục làm các task trên"*), nhánh `QLN-15`, worktree
+`../lean_wt/QLN-15`, gốc `P4A-01` ở `6b20b6c`. `nhip-ngay.tsx` (`NhipNgayKhoi`: mười cột, dải *Nhận ship* theo
+`SHOP_DELIVERY_HOURS`, dải *Việc lúc vắng* từ `quiet_from`, câu *Đông nhất* · *Vắng từ*, bảng chữ thay thế), hook
+`useNhipNgay` (khoá `["day-rhythm", ngày]`), khối thêm vào bảng thứ tự theo `ORDER` của bản thiết kế; dòng §2 của route sửa
+cùng bước. Acceptance → bằng chứng (`hom-nay.test.tsx`, khối *QLN-15*): số cột đúng số backend → *bảng chữ thay thế: mười hàng
+đúng giờ và số trung bình backend…*; chữ *Đông nhất* · *Vắng từ* lấy đúng mốc backend → *chữ Đông nhất · Vắng từ lấy đúng mốc
+backend…*, *không có Vắng từ thì không nói Vắng từ…*; thêm ca chưa có ngày có bán, ca đọc lỗi, ca đọc đúng `sale_date`; thứ tự
+khối ba pha ở khối *QLN-10*. **Chưa làm:** chụp 390 px sáng/tối (QLN-16). Người duyệt: chưa có người duyệt độc lập.
 
 <a id="qln-16"></a>
 ### QLN-16 — Nghiệm thu: so trang thật với bản thiết kế

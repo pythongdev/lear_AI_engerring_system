@@ -1,6 +1,6 @@
 "use client";
 // QLN-10: trang *Quản lý hôm nay* (work/backlog-quan-ly-ngay.md, bản thiết kế
-// docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html). Chỉ khối dùng cửa đã có; khối chờ backend chưa hiện,
+// docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html). Chỉ khối có cửa backend; khối chờ backend chưa hiện,
 // không dựng giả. Mọi số là số backend trả — trình duyệt chỉ đếm dòng để ghép câu nhắc, không cộng tiền hay lượng.
 // Pha chỉ đổi thứ tự khối, không ẩn khối. Bố trí trạm chỉ nhắc luật, không tên người (lời chủ repo 2026-12-11, §8.12 lượt bốn).
 
@@ -19,10 +19,11 @@ import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useViec } from "./du-lieu-giao-viec";
 import {
   canLamBayGio, loiDaBiet, loiDocHomNay, phaTu, tenPha, thuTuKhoi, tinSong, useBaoNghiSapToi, useCongNgay, useDaBiet,
-  useGhiNhanhCuoiBuoi, useTinGioDen, viecHomNay, type MaKhoi, type TongKetNgay,
+  useGhiNhanhCuoiBuoi, useNhipNgay, useTinGioDen, viecHomNay, type MaKhoi, type TongKetNgay,
 } from "./du-lieu-hom-nay";
 import { GhiNhanh, GhiNhanhCuoiBuoi } from "./ghi-nhanh";
 import { NhacNhanh } from "./nhac-nhanh";
+import { NhipNgayKhoi } from "./nhip-ngay";
 import { BaoGioDen, HopGuiGioDen, TrangThaiGioDen } from "./gio-den";
 import { ThoiTietHomNay, ThoiTietNgayMai } from "./thoi-tiet";
 import { leChu, theSatMep, voTrang } from "./khung-trang";
@@ -34,7 +35,7 @@ const mocGio = (ms: number) => new Date(ms).toLocaleTimeString("vi-VN", { timeZo
 const luong = (chuoi: string, donVi: string | null) => `${chuoi.replace(".", ",")}${donVi ? ` ${donVi}` : ""}`;
 const tenKhoi: Record<MaKhoi, string> = {
   now: "Cần làm bây giờ", nguoi: "Người làm hôm nay", viec: "Việc giao hôm nay", nl: "Nguyên liệu", hq: "Hiệu quả hôm nay",
-  tt: "Thời tiết ngày mai", ghi: "Ghi nhanh", cuoi: "Cuối buổi",
+  tt: "Thời tiết ngày mai", ghi: "Ghi nhanh", cuoi: "Cuối buổi", nhip: "Nhịp ngày",
 };
 
 function Khoi({ ma, phu, children }: { ma: MaKhoi; phu?: ReactNode; children: ReactNode }) {
@@ -75,7 +76,9 @@ export function TrangHomNay() {
   const gioDen = useTinGioDen(ngay, true);
   // QLN-13: ghi nhanh chưa xong của ngày bán (cửa đọc cuối buổi, ADR-164 điểm 5) — cho dòng nhắc ở pha Cuối buổi.
   const ghiCuoi = useGhiNhanhCuoiBuoi(ngay);
-  const cacNguon = [tongQuan, hoSo, cong, baoNghi, viec, tongKet, gioDen, ghiCuoi];
+  // QLN-15: nhịp ngày của ngày bán (ADR-165).
+  const nhip = useNhipNgay(ngay);
+  const cacNguon = [tongQuan, hoSo, cong, baoNghi, viec, tongKet, gioDen, ghiCuoi, nhip];
   const dangCapNhat = cacNguon.some((q) => q.isFetching);
   const docLai = () => cacNguon.forEach((q) => void q.refetch());
 
@@ -138,6 +141,9 @@ export function TrangHomNay() {
     </Khoi>,
     tt: <Khoi key="tt" ma="tt" phu="chủ quán tự ghi">
       <ThoiTietNgayMai ngayBan={ngayBan} />
+    </Khoi>,
+    nhip: <Khoi key="nhip" ma="nhip" phu="máy tính từ đơn đã bán">
+      <DocNguon q={nhip} ten="nhịp ngày">{(data) => <NhipNgayKhoi data={data} lucNay={pha === "dang" ? tongQuan.data.read_at : null} />}</DocNguon>
     </Khoi>,
     hq: <Khoi key="hq" ma="hq" phu="máy đếm, không xếp hạng">
       <DocNguon q={tongKet} ten="số máy đếm">{(data) => <HieuQua data={data} />}</DocNguon>
