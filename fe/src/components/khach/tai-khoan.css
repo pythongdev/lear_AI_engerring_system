@@ -107,7 +107,7 @@
 }
 
 .tk-page [data-variant="default"] {
-  color: #111827;
+  color: var(--brand-foreground);
 }
 
 .tk-page .tk-password-toggle {

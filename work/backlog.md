@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 - [ ] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11; từ 2026-12-16 chỉ còn bóng đổ của `yeu-thich.css` — hai file hình `dia.tsx`, `dua-gap.tsx` bỏ ở `T-508` · [chi tiết](#t-451-459)
-- [ ] T-458 **Tài khoản khách còn mã màu viết thẳng (1 chỗ), chưa dùng token chung** — L1, lát 8 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [ ] T-459 **Nút chat của khách còn mã màu viết thẳng (1 chỗ), chưa dùng token chung** — L1, lát 9 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 - [ ] TKK-03 **Trang tài khoản khách và form đặt món chưa dùng sổ địa chỉ, chưa đổi được số · Gmail, chưa xoá được tài khoản** — L2, Codex làm, Claude duyệt và đo, sau TKK-02, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-03)
@@ -125,6 +124,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-458 **Tài khoản khách còn mã màu viết thẳng (1 chỗ), chưa dùng token chung** — L1, lát 8 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459); **xong 2026-12-17** (Claude, worktree `T-458`): nút mặc định đo được nền `--brand` (không phải nền trang như bảng lát đoán) nên chữ sang `--brand-foreground` thay vì `--foreground` — chế độ sáng đổi chữ tối thành chữ trắng trên cam, chế độ tối giữ nguyên; ảnh trước/sau ở `../lean_wt/_claude_logs/T-458/`
 - [x] T-457 **Giao việc còn mã màu viết thẳng (~15 chỗ), chưa dùng token chung** — L1, lát 7 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459); **xong 2026-12-17** (Claude, worktree `T-457`): `--gv-*` thành bí danh `var()` của token chung theo ánh xạ T-452/T-455, bỏ bộ `.dark` riêng; chữ nút cam sang `--brand-foreground`; ảnh trước/sau ở `../lean_wt/_claude_logs/T-457/`
 - [x] T-456 **Combo còn mã màu viết thẳng (~16 chỗ), chưa dùng token chung** — L1, lát 6 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11 · [chi tiết](#t-451-459); **xong 2026-12-17** (Claude, worktree `T-456`): `--cb-*` thành bí danh `var()` của token chung theo ánh xạ T-452/T-455, bỏ bộ `.dark` riêng; viền lỗi sang `--destructive`; ảnh trước/sau ở `../lean_wt/_claude_logs/T-456/`
 - [x] QLN-15 **Trang chưa có Nhịp ngày** — L1, Claude tự làm 2026-12-17 (chủ repo: *"tiếp tục làm các task trên"*), sau QLN-07, lane mở 2026-12-11 ở T-460 · [mô tả](backlog-quan-ly-ngay.md#qln-15); **xong 2026-12-17**: khối *Nhịp ngày* (mười cột, *Nhận ship*, *Việc lúc vắng*, *Đông nhất* · *Vắng từ*, bảng chữ thay thế), sáu ca test QLN-15, gate xanh
