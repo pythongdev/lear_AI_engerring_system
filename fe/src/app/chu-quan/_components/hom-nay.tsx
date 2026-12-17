@@ -17,10 +17,13 @@ import { useTongQuan } from "./du-lieu-tong-quan";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useViec } from "./du-lieu-giao-viec";
+import { usePhien } from "@/lib/auth/session";
+import { congNgay } from "@/components/shared/du-lieu-bao-nghi";
 import {
   canLamBayGio, loiDaBiet, loiDocHomNay, phaTu, tenPha, thuTuKhoi, tinSong, useBaoNghiSapToi, useCongNgay, useDaBiet,
-  useGhiNhanhCuoiBuoi, useNhipNgay, useTinGioDen, viecHomNay, type MaKhoi, type TongKetNgay,
+  useGhiNhanhCuoiBuoi, useNhipNgay, useSoTienCong, useThoiTiet, useTinGioDen, tienCongXong, viecHomNay, type MaKhoi, type TongKetNgay,
 } from "./du-lieu-hom-nay";
+import { ThuTuDongNgay, TraLuong, type BuocDong } from "./cuoi-buoi";
 import { GhiNhanh, GhiNhanhCuoiBuoi } from "./ghi-nhanh";
 import { NhacNhanh } from "./nhac-nhanh";
 import { NhipNgayKhoi } from "./nhip-ngay";
@@ -78,7 +81,12 @@ export function TrangHomNay() {
   const ghiCuoi = useGhiNhanhCuoiBuoi(ngay);
   // QLN-15: nhịp ngày của ngày bán (ADR-165).
   const nhip = useNhipNgay(ngay);
-  const cacNguon = [tongQuan, hoSo, cong, baoNghi, viec, tongKet, gioDen, ghiCuoi, nhip];
+  // QLN-14: phần tiền công chỉ cho phiên chủ quán; thời tiết mai và sổ tiền công cho dấu xong của các bước đóng ngày.
+  const phien = usePhien();
+  const laChuQuan = !!phien.data?.ok && phien.data.data.is_owner;
+  const ttMai = useThoiTiet(ngay ? congNgay(ngay, 1) : undefined);
+  const soTien = useSoTienCong(ngay, laChuQuan);
+  const cacNguon = [tongQuan, hoSo, cong, baoNghi, viec, tongKet, gioDen, ghiCuoi, nhip, ttMai, ...(laChuQuan ? [soTien] : [])];
   const dangCapNhat = cacNguon.some((q) => q.isFetching);
   const docLai = () => cacNguon.forEach((q) => void q.refetch());
 
@@ -95,9 +103,24 @@ export function TrangHomNay() {
   const baoNghiSong = (baoNghi.data?.leave_notices ?? []).filter((b) => b.cancelled_at === null);
   const viecNgay = viec.data ? viecHomNay(viec.data.assigned_tasks, ngayBan) : [];
   const supply = tongKet.data?.supply ?? [];
+  const chuaTick = hoSo.data && cong.data ? nguoi.filter((n) => !congSong.some((o) => o.worker_person_id === n.person_id)).length : null;
+  // Dấu xong chỉ khi có số backend; bước chưa có cửa đọc để null (dòng §2 của route).
+  const buocDong: BuocDong[] = [
+    { ma: "tick", nd: "Tick có đi làm cho từng người", sub: "kèm giờ đến nếu muốn", den: "#s-nguoi", xong: chuaTick === null ? null : chuaTick === 0 },
+    { ma: "viec", nd: "Đánh dấu việc giao đã xong", sub: "việc chưa xong chuyển sang mai hay bỏ", den: "#s-viec",
+      xong: viec.data ? viecNgay.every((v) => v.done) : null },
+    { ma: "ghi", nd: "Xem lại ghi nhanh hôm nay", sub: "", den: "#s-cuoi", xong: ghiCuoi.data ? ghiCuoi.data.notes.length === 0 : null },
+    ...(laChuQuan ? [{ ma: "luong", nd: "Điền tiền công", sub: "trước khi đếm két", den: "#tra-luong",
+      xong: soTien.data ? tienCongXong(soTien.data, ngayBan) : null }] : []),
+    { ma: "ket", nd: "Đếm két và đối soát ngày", sub: "xem ở Tổng kết ngày", den: "/chu-quan/tong-ket", xong: null },
+    { ma: "nl", nd: "Ghi nguyên liệu nhập hôm nay", sub: "Khoản chi → Kho", den: "/chu-quan/khoan-chi", xong: null },
+    { ma: "tt", nd: "Ghi thời tiết ngày mai", sub: "hiện ở việc giao ngày mai", den: "#s-tt", xong: ttMai.data ? ttMai.data.weather_day !== null : null },
+    { ma: "min", nd: "Đặt số tối thiểu cho mai", sub: "bánh và người, ở Tổng quan", den: "/chu-quan", xong: null },
+    { ma: "gui", nd: "Gửi giờ đến ngày mai", sub: "ở khối Người làm hôm nay", den: "#s-nguoi", xong: null },
+  ];
   const dong = canLamBayGio({
     pha,
-    chuaTick: hoSo.data && cong.data ? nguoi.filter((n) => !congSong.some((o) => o.worker_person_id === n.person_id)).length : null,
+    chuaTick,
     baoNghiChuaXem: baoNghi.data ? baoNghiSong.filter((b) => b.acknowledged_at === null).length : null,
     canKiem: tongKet.data ? supply.filter((s) => s.check_reminder).length : null,
     viecChuaXong: viec.data ? viecNgay.filter((v) => !v.done).length : null,
@@ -134,7 +157,9 @@ export function TrangHomNay() {
       <GhiNhanh ngayBan={ngayBan} />
     </Khoi>,
     cuoi: <Khoi key="cuoi" ma="cuoi" phu="sau 11:00">
+      <ThuTuDongNgay buoc={buocDong} />
       <GhiNhanhCuoiBuoi ngayBan={ngayBan} />
+      <div id="tra-luong" className="scroll-mt-4"><TraLuong ngayBan={ngayBan} laChuQuan={laChuQuan} /></div>
     </Khoi>,
     nl: <Khoi key="nl" ma="nl" phu={<Link href="/chu-quan/khoan-chi" className="inline-flex min-h-11 items-center underline">Mở Kho</Link>}>
       <DocNguon q={tongKet} ten="nguyên liệu">{(data) => <NguyenLieu data={data} />}</DocNguon>

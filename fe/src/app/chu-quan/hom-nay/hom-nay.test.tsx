@@ -59,7 +59,15 @@ const nhip = (p: Record<string, unknown> = {}) => ({ sale_date: NGAY,
   slots: GIO_O.map((start, i) => ({ start, order_count: Math.round(Number(TB_O[i]) * 3), average_orders: TB_O[i] })),
   peak_from: "07:00", peak_to: "08:30", quiet_from: "09:30", read_at: LUC.truoc, ...p });
 
-function mo(opts: { lucDoc?: string; doc?: (g: Goi, lan: number) => Reply | undefined; ghi?: (g: Goi) => Reply | "mat" | undefined } = {}) {
+// QLN-14: sổ tiền công — Hoa trả theo ngày, Mai trả theo tháng; 2026-12-12 là thứ Bảy, 2026-12-11 là thứ Sáu.
+const THU_SAU = "2026-12-11";
+const soTien = (p: Record<string, unknown> = {}) => ({ from: NGAY, to: NGAY, people: [
+  { person_id: 3, display_name: "Hoa", pay_rhythm: "theo_ngay" }, { person_id: 4, display_name: "Mai", pay_rhythm: "theo_thang" },
+], entries: [], read_at: LUC.cuoi, ...p });
+const dongTien = (p: Record<string, unknown> = {}) => ({ wage_entry_id: 61, worker_person_id: 3, worker_name: "Hoa", period_kind: "ngay",
+  period_date: NGAY, amount_vnd: 250000, created_by_person_id: 1, created_at: LUC.cuoi, voided_at: null, ...p });
+
+function mo(opts: { lucDoc?: string; ngayBan?: string; doc?: (g: Goi, lan: number) => Reply | undefined; ghi?: (g: Goi) => Reply | "mat" | undefined } = {}) {
   const calls: Goi[] = []; const lan: Record<string, number> = {};
   render(<ApiProvider fetch={async (req: Request) => {
     const url = new URL(req.url); const raw = await req.text();
@@ -71,7 +79,10 @@ function mo(opts: { lucDoc?: string; doc?: (g: Goi, lan: number) => Reply | unde
     let r: Reply | undefined = r0;
     if (!r) {
       const bodies: Record<string, unknown> = {
-        "/owner-overview": tongQuan(opts.lucDoc ?? LUC.truoc),
+        "/owner-overview": { ...tongQuan(opts.lucDoc ?? LUC.truoc), sale_date: opts.ngayBan ?? NGAY },
+        "/sessions/current": { person_id: 1, display_name: "Chủ", role_code: "owner", is_owner: true, must_change_password: false },
+        "/wage-book": soTien(),
+        "/wage-entries#post": dongTien(g.body as Record<string, unknown>),
         "/staff-profiles": { staff_profiles: nguoi },
         "/attendance-days": { attendance_days: [congMai] },
         "/leave-notices": { leave_notices: [baoNghi], read_at: LUC.truoc },
@@ -474,5 +485,138 @@ describe("QLN-15 — Nhịp ngày", () => {
     const v = await vungNhip();
     expect((await v.findByRole("alert")).textContent).toContain("Chưa đọc được nhịp ngày");
     expect(screen.getByRole("region", { name: "Người làm hôm nay" })).toBeTruthy();
+  });
+});
+
+describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công", () => {
+  const vungCuoi = async () => within(await screen.findByRole("region", { name: "Cuối buổi" }));
+  const vungTien = async () => within(await (await vungCuoi()).findByRole("group", { name: "Tiền công — chủ quán tự điền" }));
+
+  it("đọc sổ tiền công đúng ngày bán backend", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi });
+    await waitFor(() => expect(doc(calls, "/wage-book")).toHaveLength(1));
+    expect([...doc(calls, "/wage-book")[0].url.searchParams]).toEqual([["from", NGAY], ["to", NGAY]]);
+  });
+
+  it("thứ Bảy: điền số gửi đúng kỳ — người trả ngày và người trả tháng đều gửi period_date là ngày bán, rồi đọc lại sổ", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi });
+    const v = await vungTien();
+    expect(v.getByText(/trả theo ngày/)).toBeTruthy();
+    fireEvent.change(await v.findByLabelText("Tiền công hôm nay của Hoa, đồng"), { target: { value: "250.000" } });
+    fireEvent.click(v.getByRole("button", { name: "Lưu tiền công của Hoa" }));
+    await waitFor(() => expect(ghi(calls)).toHaveLength(1));
+    expect(ghi(calls)[0]).toMatchObject({ method: "POST", path: "/wage-entries", body: { worker_person_id: 3, period_date: NGAY, amount_vnd: 250000 } });
+    await waitFor(() => expect(doc(calls, "/wage-book")).toHaveLength(2));
+    fireEvent.change(v.getByLabelText("Tiền công tuần này của Mai, đồng"), { target: { value: "1500000" } });
+    fireEvent.click(v.getByRole("button", { name: "Lưu tiền công của Mai" }));
+    await waitFor(() => expect(ghi(calls)).toHaveLength(2));
+    expect(ghi(calls)[1].body).toEqual({ worker_person_id: 4, period_date: NGAY, amount_vnd: 1500000 });
+  });
+
+  it("người trả tháng không có ô vào ngày khác thứ Bảy; người trả ngày vẫn có ô", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi, ngayBan: THU_SAU, doc: (g) => g.path === "/wage-book"
+      ? { status: 200, body: soTien({ from: THU_SAU, to: THU_SAU }) } : undefined });
+    const v = await vungTien();
+    expect(await v.findByLabelText("Tiền công hôm nay của Hoa, đồng")).toBeTruthy();
+    expect(v.queryByLabelText("Tiền công tuần này của Mai, đồng")).toBeNull();
+    expect(v.getByText("trả theo tháng · thứ Bảy điền số của tuần · lần tới 12/12")).toBeTruthy();
+    expect(doc(calls, "/wage-book")[0].url.searchParams.get("from")).toBe(THU_SAU);
+  });
+
+  it("người không phải chủ quán không thấy phần tiền công, và trang không đọc sổ tiền công", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi, doc: (g) => g.path === "/sessions/current"
+      ? { status: 200, body: { person_id: 3, display_name: "Hoa", role_code: "quay", is_owner: false, must_change_password: false } } : undefined });
+    const v = await vungCuoi();
+    await v.findByText(/Tick có đi làm cho từng người/);
+    await waitFor(() => expect(doc(calls, "/sessions/current")).toHaveLength(1));
+    expect(v.queryByRole("group", { name: "Tiền công — chủ quán tự điền" })).toBeNull();
+    expect(screen.queryByText(/Tiền công hôm nay của/)).toBeNull();
+    expect(doc(calls, "/wage-book")).toHaveLength(0);
+  });
+
+  it("số đã ghi chỉ hiện nguyên số backend, không còn ô điền; sửa gửi số mới kèm lý do", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi, doc: (g) => g.path === "/wage-book" ? { status: 200, body: soTien({ entries: [dongTien()] }) } : undefined,
+      ghi: (g) => g.path === "/wage-entries/61" ? { status: 200, body: dongTien({ amount_vnd: 260000 }) } : undefined });
+    const v = await vungTien();
+    expect(await v.findByText("Đã ghi 250.000đ")).toBeTruthy();
+    expect(v.queryByLabelText("Tiền công hôm nay của Hoa, đồng")).toBeNull();
+    fireEvent.click(v.getByRole("button", { name: "Sửa tiền công của Hoa" }));
+    fireEvent.change(v.getByLabelText("Số mới của Hoa, đồng"), { target: { value: "260000" } });
+    fireEvent.change(v.getByLabelText("Lý do sửa tiền công của Hoa"), { target: { value: "Ghi nhầm" } });
+    fireEvent.click(v.getByRole("button", { name: "Lưu sửa tiền công của Hoa" }));
+    await waitFor(() => expect(ghi(calls)).toHaveLength(1));
+    expect(ghi(calls)[0]).toMatchObject({ method: "PUT", path: "/wage-entries/61", body: { amount_vnd: 260000, reason: "Ghi nhầm" } });
+  });
+
+  it("bỏ một dòng gửi lý do tới cửa voiding", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi, doc: (g) => g.path === "/wage-book" ? { status: 200, body: soTien({ entries: [dongTien()] }) } : undefined,
+      ghi: (g) => g.path === "/wage-entries/61/voiding" ? { status: 200, body: dongTien({ voided_at: LUC.cuoi }) } : undefined });
+    const v = await vungTien();
+    fireEvent.click(await v.findByRole("button", { name: "Sửa tiền công của Hoa" }));
+    fireEvent.change(v.getByLabelText("Lý do sửa tiền công của Hoa"), { target: { value: "Hoa nghỉ" } });
+    fireEvent.click(v.getByRole("button", { name: "Bỏ dòng tiền công của Hoa" }));
+    await waitFor(() => expect(ghi(calls)).toHaveLength(1));
+    expect(ghi(calls)[0]).toMatchObject({ method: "POST", path: "/wage-entries/61/voiding", body: { reason: "Hoa nghỉ" } });
+  });
+
+  it("số không hợp lệ không gửi; số trùng kỳ báo đã có và đọc lại; bấm hai lần chỉ một lời gọi", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi, ghi: (g) => g.path === "/wage-entries"
+      ? { status: 409, body: { code: "wage_entry_exists", message: "x" } } : undefined });
+    const v = await vungTien();
+    const o = await v.findByLabelText("Tiền công hôm nay của Hoa, đồng");
+    fireEvent.change(o, { target: { value: "0" } });
+    fireEvent.click(v.getByRole("button", { name: "Lưu tiền công của Hoa" }));
+    expect(await v.findByText("Nhập số tiền là số nguyên lớn hơn 0.")).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(0);
+    fireEvent.change(o, { target: { value: "250000" } });
+    const nut = v.getByRole("button", { name: "Lưu tiền công của Hoa" });
+    fireEvent.click(nut); fireEvent.click(nut);
+    expect(await v.findByText("Kỳ này đã có số tiền công. Đã đọc lại sổ.")).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(1);
+    await waitFor(() => expect(doc(calls, "/wage-book")).toHaveLength(2));
+  });
+
+  it("mất phản hồi: báo chưa rõ, đọc lại sổ, không tự gửi lại", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi, ghi: (g) => g.path === "/wage-entries" ? "mat" : undefined });
+    const v = await vungTien();
+    fireEvent.change(await v.findByLabelText("Tiền công hôm nay của Hoa, đồng"), { target: { value: "250000" } });
+    fireEvent.click(v.getByRole("button", { name: "Lưu tiền công của Hoa" }));
+    expect(await v.findByText("Chưa rõ đã lưu chưa. Đã đọc lại sổ; kiểm tra trước khi lưu lần nữa.")).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(1);
+  });
+
+  it("người chưa có nhịp trả: chọn nhịp gửi PUT /pay-rhythms rồi đọc lại sổ", async () => {
+    const calls = mo({ lucDoc: LUC.cuoi, doc: (g) => g.path === "/wage-book" ? { status: 200, body: soTien({ people: [
+      { person_id: 3, display_name: "Hoa", pay_rhythm: null }] }) } : undefined,
+      ghi: (g) => g.path === "/pay-rhythms/3" ? { status: 200, body: { person_id: 3, display_name: "Hoa", pay_rhythm: "theo_ngay" } } : undefined });
+    const v = await vungTien();
+    expect(await v.findByText("chưa đặt nhịp trả")).toBeTruthy();
+    expect(v.queryByLabelText("Tiền công hôm nay của Hoa, đồng")).toBeNull();
+    fireEvent.click(v.getByRole("button", { name: "Hoa trả theo ngày" }));
+    await waitFor(() => expect(ghi(calls)).toHaveLength(1));
+    expect(ghi(calls)[0]).toMatchObject({ method: "PUT", path: "/pay-rhythms/3", body: { pay_rhythm: "theo_ngay" } });
+    await waitFor(() => expect(doc(calls, "/wage-book")).toHaveLength(2));
+  });
+
+  it("các bước đóng ngày: dấu xong chỉ ở bước có số backend, đếm trên các bước ấy", async () => {
+    mo({ lucDoc: LUC.cuoi, doc: (g) => {
+      if (g.path === "/quick-notes/end-of-day") return { status: 200, body: { sale_date: NGAY, notes: [], read_at: LUC.cuoi } };
+      if (g.path === "/wage-book") return { status: 200, body: soTien({ entries: [dongTien(), dongTien({ wage_entry_id: 62, worker_person_id: 4,
+        worker_name: "Mai", period_kind: "tuan", amount_vnd: 1500000 })] }) };
+      return undefined;
+    } });
+    const v = await vungCuoi();
+    const ds = within(await v.findByRole("list", { name: "Các bước đóng ngày" }));
+    await waitFor(() => expect(v.getByText("2/5 bước có dấu đã xong")).toBeTruthy());
+    const buoc = ds.getAllByRole("listitem");
+    expect(buoc).toHaveLength(9);
+    const trangThai = (ten: string) => within(buoc.find((b) => b.textContent?.includes(ten))!);
+    expect(trangThai("Tick có đi làm").getByText("Chưa xong")).toBeTruthy();
+    expect(trangThai("Đánh dấu việc giao").getByText("Chưa xong")).toBeTruthy();
+    expect(trangThai("Xem lại ghi nhanh").getByText("Đã xong")).toBeTruthy();
+    expect(trangThai("Điền tiền công").getByText("Đã xong")).toBeTruthy();
+    expect(trangThai("Ghi thời tiết ngày mai").getByText("Chưa xong")).toBeTruthy();
+    expect(trangThai("Đếm két").queryByText(/xong/)).toBeNull();
+    expect(trangThai("Đếm két").getByRole("link").getAttribute("href")).toBe("/chu-quan/tong-ket");
   });
 });
