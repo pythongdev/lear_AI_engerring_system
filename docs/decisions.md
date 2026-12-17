@@ -10138,3 +10138,40 @@ quán đánh dấu xong hoặc ẩn ghi chú. Mọi cơ chế dưới đây là 
 
 **Applies to:** `QLN-05` · `QLN-08` · `QLN-13` · `QLN-14` · `master_plan/shop-facts.md` §8.12 · ADR-146 · ADR-163 · `QD-31` ·
 `QD-34` · `QD-50` · `QD-60`.
+
+## ADR-165 — Nhịp ngày là số đơn trung bình mỗi nửa giờ của bốn ngày cùng thứ gần nhất, chỉ chia cho ngày có bán; *Đông nhất* và *Vắng từ* là luật cố định tính ở backend
+
+**Status:** **Đã chốt** 2026-12-17 (Claude Code viết ở `QLN-07`, mức **L2**; chủ repo giao *"làm tiếp và giao việc cho gemini"*;
+Gemini thi công theo phiếu, Claude duyệt). Lời quán: `master_plan/shop-facts.md` §8.12 điểm 3 — giờ đông, giờ vắng **máy tự
+tính từ đơn đã bán thật**, chủ quán không tự đặt. Giờ bán 06:00–11:00 (§1). Chọn bao nhiêu tuần, có tách theo thứ không, đơn
+nào tính, luật *Đông nhất* · *Vắng từ* đều là thiết kế của phiên (§8.12 điểm 3 ghi rõ *"là thiết kế, không phải lời"*).
+
+**Context:** khối *Nhịp ngày* của bản thiết kế `quan-ly-ngay-ui-ux-pro-max.html` vẽ mười cột đơn trung bình mỗi nửa giờ trong
+giờ bán, chữ *Đông nhất 07:00–08:30* và *Vắng từ …*. Chưa có cửa đọc nào trả số theo nửa giờ.
+
+**Decision:**
+1. **Ngày mẫu** của ngày được hỏi `D` là bốn ngày **cùng thứ** ngay trước nó: `D−7`, `D−14`, `D−21`, `D−28`. Không tính chính
+   `D` (đang bán dở). Quán bán mọi ngày, nhịp thứ Bảy, Chủ nhật khác ngày thường, nên tách theo thứ; bốn tuần đủ gần để theo mùa.
+2. **Đơn tính** là đơn đã bán thật, cùng định nghĩa đếm đơn của Tổng kết kỳ: `sales_order` có `status <> 'cancelled'` và có
+   hoá đơn — `bill.sales_order_id` trỏ tới nó, hoặc nó thuộc phiên bàn có hoá đơn (`bill.table_session_id = sales_order.table_session_id`).
+   Mốc của đơn là `sales_order.created_at` quy giờ Việt Nam; ngày của đơn là ngày lịch của mốc ấy.
+3. **Mười ô nửa giờ** 06:00, 06:30, …, 10:30; đơn có mốc ngoài `[06:00, 11:00)` không vào ô nào.
+4. **Ngày không bán không kéo trung bình xuống**: chỉ ngày mẫu có ít nhất một đơn tính trong giờ bán mới là *ngày tính*
+   (`days_counted`). Trung bình một ô = tổng đơn của ô trên các ngày tính ÷ `days_counted`, trả chuỗi thập phân **đúng một chữ số
+   sau dấu chấm**, làm tròn nửa xa 0 (`"2.5"`, `"3.0"`). `days_counted = 0` ⇒ mọi trung bình là `null`.
+5. **Đông nhất** (tính trên tổng đơn, cùng mẫu số nên so tổng là so trung bình): gọi `M` là tổng lớn nhất của một ô. `M = 0`
+   ⇒ không có *Đông nhất*. Ngược lại, khoảng đông là dãy ô liền nhau chứa ô **đầu tiên** đạt `M`, mỗi ô có tổng ≥ 80% `M`
+   (so nguyên: `10 × tổng ≥ 8 × M`); `peak_from` là giờ đầu ô đầu, `peak_to` là giờ cuối ô cuối (giờ đầu + 30 phút).
+6. **Vắng từ**: ô đầu tiên **sau** khoảng đông có tổng ≤ 50% `M` (`2 × tổng ≤ M`); `quiet_from` là giờ đầu ô ấy, không có ⇒ `null`.
+7. **Cửa**: `GET /day-rhythm?sale_date=YYYY-MM-DD` (tuỳ chọn, mặc định hôm nay theo lịch Việt Nam), lớp `chu_quan`, chỉ đọc.
+   Trả `{ sale_date, sample_dates, days_counted, slots: [{ start, order_count, average_orders }], peak_from, peak_to,
+   quiet_from, read_at }`. `sample_dates` theo thứ tự cũ → mới. Sai hình `sale_date` ⇒ `invalid_request` field `sale_date`, xét
+   trước quyền.
+
+**Rejected alternatives:**
+- *Mọi ngày trong 28 ngày, không tách thứ.* Cuối tuần đông hơn ngày thường thì trung bình chung sai cả hai.
+- *Chia cho bốn ngày cố định.* Một ngày nghỉ (Tết, quán đóng) kéo cả cột xuống — phiếu đòi không được thế.
+- *FE tự tính Đông nhất · Vắng từ.* Luật nằm hai nơi; backend trả sẵn để mọi màn đọc cùng một kết quả.
+- *Đếm theo `bill.booked_at`.* Mốc thu tiền trễ hơn lúc khách gọi; nhịp đông là lúc khách tới.
+
+**Applies to:** `QLN-07` · `QLN-15` · `master_plan/shop-facts.md` §1 · §8.12 điểm 3 · ADR-149.

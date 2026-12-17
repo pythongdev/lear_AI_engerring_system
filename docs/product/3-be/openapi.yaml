@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.111.0
+  version: 0.112.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -20,6 +20,8 @@ tags:
     description: Tin giờ đến chủ quán gửi, người làm xác nhận; báo chủ quán mỗi giờ tính lúc đọc (QLN-02, ADR-160).
   - name: nhacnhanh
     description: Sổ câu nhắc nhanh của chủ quán và lượt gửi một câu tới mọi người làm qua hộp tin (QLN-04, ADR-163).
+  - name: nhipngay
+    description: Nhịp ngày nửa giờ của bốn ngày cùng thứ gần nhất, chỉ đọc cho chủ quán (QLN-07, ADR-165).
   - name: ghinhanh
     description: Ghi nhanh của chủ quán theo ngày bán, đánh dấu xong, ẩn; cuối buổi đọc ghi chú chưa xong (QLN-05, ADR-164).
   - name: thoitiet
@@ -794,6 +796,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/QuickReminderSending'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /day-rhythm:
+    get:
+      operationId: getDayRhythm
+      tags: [nhipngay]
+      summary: Nhịp ngày nửa giờ (06:00–11:00) theo bốn ngày cùng thứ gần nhất.
+      description: >-
+        Lớp chu_quan, chỉ đọc. Tổng và trung bình đơn mỗi nửa giờ trên các ngày mẫu có bán (D−28, D−21, D−14, D−7),
+        kèm khoảng Đông nhất và mốc Vắng từ theo ADR-165. Kiểm hình sale_date trước quyền. Không phiên trả
+        unauthenticated (401); người không phải chủ quán trả owner_only (403).
+      parameters:
+        - in: query
+          name: sale_date
+          required: false
+          description: Ngày bán YYYY-MM-DD; vắng là hôm nay theo lịch Việt Nam. Sai hình trả invalid_request field sale_date.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayRhythm'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -7132,6 +7164,51 @@ components:
         done_by_person_id:
           type: [integer, 'null']
           format: int64
+    DayRhythmSlot:
+      type: object
+      required: [start, order_count, average_orders]
+      properties:
+        start:
+          type: string
+          description: Giờ đầu ô nửa giờ HH:MM (từ 06:00 đến 10:30).
+        order_count:
+          type: integer
+          format: int64
+          description: Tổng số đơn tính của ô trên các ngày mẫu.
+        average_orders:
+          type: [string, 'null']
+          description: Trung bình đơn mỗi ngày có bán (chuỗi đúng một chữ số thập phân, làm tròn nửa xa 0); null khi days_counted = 0.
+    DayRhythm:
+      type: object
+      required: [sale_date, sample_dates, days_counted, slots, peak_from, peak_to, quiet_from, read_at]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        sample_dates:
+          type: array
+          description: Bốn ngày cùng thứ gần nhất (D−28, D−21, D−14, D−7) theo thứ tự cũ → mới.
+          items:
+            $ref: '#/components/schemas/SaleDate'
+        days_counted:
+          type: integer
+          format: int64
+          description: Số ngày mẫu có ít nhất một đơn tính trong giờ bán 06:00–11:00.
+        slots:
+          type: array
+          description: Mười ô nửa giờ từ 06:00 đến 10:30.
+          items:
+            $ref: '#/components/schemas/DayRhythmSlot'
+        peak_from:
+          type: [string, 'null']
+          description: Giờ đầu khoảng Đông nhất (HH:MM); null khi không có đơn nào.
+        peak_to:
+          type: [string, 'null']
+          description: Giờ cuối khoảng Đông nhất (HH:MM); null khi không có đơn nào.
+        quiet_from:
+          type: [string, 'null']
+          description: Giờ đầu ô Vắng từ đầu tiên sau khoảng Đông nhất; null khi không có.
+        read_at:
+          $ref: '#/components/schemas/Instant'
     QuickNotes:
       type: object
       required: [sale_date, notes, read_at]
