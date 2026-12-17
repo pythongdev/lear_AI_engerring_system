@@ -14,8 +14,8 @@ import { banTrenMay, maTrenMay } from "@/lib/khach/don-tren-may";
 import { useTheoDoi } from "@/lib/khach/tien-do-ban";
 import { hetPhien } from "@/lib/khach/session";
 import { KhungKhach, LoiDocKhach } from "./khung";
+import { TheLuotCuaBan, tenKenh, trangThai } from "./the-luot";
 
-const trangThai: Record<string, string> = { pending_confirmation: "Chờ xác nhận", confirmed: "Đã xác nhận", rejected: "Đã từ chối", cancelled: "Đã huỷ", completed: "Hoàn tất", in_progress: "Đang làm", delivered: "Đã giao" };
 type Don = components["schemas"]["CustomerOrder"];
 
 // DKL-04 (cách đọc 3 của work/backlog-don-khach-luot.md): đơn chưa xong = khác bốn trạng thái kết thúc.
@@ -36,7 +36,7 @@ function KhoiDon({ d, theoDoi }: { d: Don; theoDoi?: boolean }) {
   return <section aria-label={`Đơn ${d.sales_order_id}`} aria-current={theoDoi ? "true" : undefined} className="space-y-2 border-b pb-4">
     <h2 className="font-semibold">Đơn {d.sales_order_id}</h2>
     <p><time dateTime={d.created_at}>{new Date(d.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></p>
-    <p>{d.channel_code === "delivery" ? "Giao tận nơi" : d.channel_code === "pickup" ? "Đến lấy" : d.channel_code} · {trangThai[d.status] ?? d.status}</p>
+    <p>{tenKenh(d.channel_code)} · {trangThai[d.status] ?? d.status}</p>
     <DongMonDaGhi lines={d.lines} total={d.total_vnd} />
   </section>;
 }
@@ -120,6 +120,7 @@ export function DonKhach() {
   const ban = useSyncExternalStore(khongDoi, banTrenMay, () => null);
   const ds = may ? traMay.data?.orders ?? [] : don.data?.pages.flatMap((p) => p.orders) ?? [];
   const theoDoi = donTheoDoi(ds, vuaDat);
+  const donDangTheoDoi = ds.find((d) => d.sales_order_id === theoDoi);
   const dangDung = may ? traMay : don;
   const loi = may ? traMay.isError : !!error;
   const dangDoc = dangDung.isFetching;
@@ -134,6 +135,7 @@ export function DonKhach() {
       <p className="mt-1">Giữ trang này để theo dõi. Trang tự cập nhật, bạn không cần tải lại.</p>
     </div>}
     {ban && <GoiTaiBan ma={ban} />}
+    {donDangTheoDoi && <TheLuotCuaBan d={donDangTheoDoi} />}
     {don.isPending && <p role="status">Đang tải đơn…</p>}
     {may && <DonTrenMay ma={ma} don={traMay} theoDoi={theoDoi} />}
     {error && !may && <LoiDocKhach error={error} docLai={() => void don.refetch()} readAt={don.dataUpdatedAt} />}

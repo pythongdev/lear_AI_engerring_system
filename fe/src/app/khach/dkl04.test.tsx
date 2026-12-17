@@ -114,6 +114,6 @@ describe("DKL-04 chọn đơn đang theo dõi (cách đọc 3)", () => {
   it("giữ thứ tự backend", async () => {
     mo(<DonKhach />, () => trang(don(10, "completed"), don(9, "confirmed")));
     await screen.findByRole("region", { name: "Đơn 9" });
-    expect(screen.getAllByRole("region").map((n) => n.getAttribute("aria-label"))).toEqual(["Đơn 10", "Đơn 9"]);
+    expect(screen.getAllByRole("region", { name: /^Đơn \d+$/ }).map((n) => n.getAttribute("aria-label"))).toEqual(["Đơn 10", "Đơn 9"]); // DKL-05: bỏ qua thẻ Lượt của bạn
   });
 });

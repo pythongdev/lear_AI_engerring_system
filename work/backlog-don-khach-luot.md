@@ -207,6 +207,16 @@ hay *Đã lấy* theo kênh, `aria-current="step"`, ẩn khi từ chối · hu�
 kế tiếp*; `pending_confirmation` ⇒ *Quán đang xem đơn của bạn*, không câu tham khảo; `delivered` ⇒ *Đơn đã giao tới bạn*,
 không bước nào `aria-current`; `rejected` ⇒ không có bốn bước; 8 lượt ⇒ 6 hình + *+2*; `fe-check` xanh.
 **Nhận việc**
+**Claude tự làm, chưa có người duyệt độc lập** (Gemini hết hạn mức tuần, Codex không chạy được; chủ repo chọn 2026-12-17),
+worktree `DKL-05` (nền `P4A-01` `6ddda4ec`). **Xong 2026-12-17.** Đã làm: `fe/src/components/khach/the-luot.tsx` —
+`TheLuotCuaBan` (sáu ca của bản thiết kế + ca *Quán đã nhận đơn* cho `confirmed` + `orders_ahead` null, `HangLuot`, câu tham
+khảo) và `CacBuocDon`; `trangThai` · `tenKenh` dời sang file ấy (thêm `new`, `delivering`); `don.tsx` hiện thẻ cho đơn đang
+theo dõi, dưới *Gọi tại bàn* (giữ luật T-464 *trên cùng*); dòng §1 của `01-khung-fe.md` ghi rõ câu từ chối/huỷ là chữ Claude
+viết theo lời DKL-01 (a) và hai ca Claude chọn. Hai test cũ đếm mọi `region` sửa thành lọc `Đơn \d+` (thẻ mới là một
+`region`). Bằng chứng: test viết trước `khach/dkl05.test.tsx` đỏ 10/10 trước code, xanh 10/10 sau;
+`src/app/khach src/components/khach src/app/ban src/app/dat-mon` 322/322; `./scripts/gate.sh` xanh. Còn lại: lượt đầu tiên
++ nhắc giờ cho đơn ngày khác (DKL-01 c) cần giờ hẹn trên `CustomerOrder` — chưa có bước; thẻ lượt và danh sách còn lặp đơn
+đang theo dõi tới DKL-06 · DKL-07.
 
 <a id="dkl-06"></a>
 ### DKL-06 — *Món bạn đã đặt* theo khuôn *Xem lại* của QR

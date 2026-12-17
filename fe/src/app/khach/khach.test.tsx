@@ -101,7 +101,7 @@ describe("T-265 tài khoản khách", () => {
     fireEvent.click(screen.getByRole("button", { name: "Xem thêm" }));
     await screen.findByRole("region", { name: "Đơn 8" });
     expect(calls[1].query.get("before_id")).toBe("9"); expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();
-    expect(screen.getAllByRole("region").map((n) => n.getAttribute("aria-label"))).toEqual(["Đơn 9", "Đơn 8"]);
+    expect(screen.getAllByRole("region", { name: /^Đơn \d+$/ }).map((n) => n.getAttribute("aria-label"))).toEqual(["Đơn 9", "Đơn 8"]); // DKL-05: bỏ qua thẻ Lượt của bạn
   });
   describe("T-403 đơn trên máy khi chưa đăng nhập (ADR-151)", () => {
     const MA1 = "11111111-1111-4111-8111-111111111111", MA2 = "22222222-2222-4222-8222-222222222222";
