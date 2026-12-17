@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { DongMonDaGhi } from "@/components/shared/dong-mon-da-ghi";
@@ -70,6 +71,7 @@ const khongDoi = () => () => {};
 
 export function DonKhach() {
   const api = useApi();
+  const vuaDat = useSearchParams().get("vua-dat");
   const don = useInfiniteQuery({ queryKey: ["customer-accounts", "current", "orders"], initialPageParam: undefined as number | undefined,
     queryFn: async ({ pageParam }) => {
       const r = await call(api.GET("/customer-accounts/current/orders", { params: { query: { before_id: pageParam } } }));
@@ -81,6 +83,10 @@ export function DonKhach() {
   // Đọc sau hydrate (server không có localStorage) để không lệch HTML.
   const ban = useSyncExternalStore(khongDoi, banTrenMay, () => null);
   return <KhungKhach title="Đơn đã đặt">
+    {vuaDat && <div data-component="BaoDaGui" role="status" className="rounded-lg border border-[var(--border)] bg-[var(--brand-soft)] px-4 py-3 text-sm text-[var(--brand-soft-foreground)]">
+      <p className="font-bold">Đã gửi đơn cho quán</p>
+      <p className="mt-1">Giữ trang này để theo dõi. Trang tự cập nhật, bạn không cần tải lại.</p>
+    </div>}
     {ban && <GoiTaiBan ma={ban} />}
     {don.isPending && <p role="status">Đang tải đơn…</p>}
     {hetPhien(error) && <DonTrenMay />}

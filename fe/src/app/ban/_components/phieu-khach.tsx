@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Calculator, ChevronDown, ChevronRight, CircleAlert, Clock, Minus, Plus, QrCode, ShoppingCart, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { dongGui, giaDong, useGiaCombo } from "@/components/shared/bo-soan-mon";
@@ -31,6 +32,18 @@ const CANH = "Canh bánh cuốn";
 
 type Phieu = { loai: "qr"; ma: string; body: components["schemas"]["QrOrderRequest"] }
   | { loai: "web"; body: components["schemas"]["OnlineOrderRequest"] };
+
+// DKL-03: useRouter chỉ gọi khi đơn web vừa đặt xong — nhiều test cũ render PhieuKhach không có app router.
+function DieuHuong({ toi }: { toi: string }) {
+  const router = useRouter();
+  const daChuyen = useRef(false);
+  useEffect(() => {
+    if (daChuyen.current) return;
+    daChuyen.current = true;
+    router.push(toi);
+  }, [router, toi]);
+  return null;
+}
 
 export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
   ma?: string; nhan?: string; initialMenu: components["schemas"]["Menu"];
@@ -70,6 +83,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
   const [ten, setTen] = useState(initialDelivery?.delivery_name ?? "");
   const [ghiChu, setGhiChu] = useState("");
   const [bao, setBao] = useState<string | null>(null);
+  const [chuyenToi, setChuyenToi] = useState<string | null>(null);
   const [loi, setLoi] = useState<string | null>(null);
   const [dangGui, setDangGui] = useState(false);
   const [choGuiLai, setChoGuiLai] = useState(false);
@@ -153,6 +167,11 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
       else { setLanSoan((n) => n + 1); window.scrollTo?.({ top: 0 }); }
       // QR-11: thẻ Bàn đã gọi đọc lại tiến độ bàn từ server (cùng khoá với /theo-doi), không ghi tay cache.
       if (p.loai === "qr") void qc.invalidateQueries({ queryKey: ["qr-codes", p.ma, "progress"] });
+      else {
+        void qc.invalidateQueries({ queryKey: ["customer-accounts", "current", "orders"] });
+        void qc.invalidateQueries({ queryKey: ["online-orders", "lookup"] });
+        setChuyenToi(`/khach/don?vua-dat=${r.data.sales_order_id}`);
+      }
       try { await qc.invalidateQueries({ queryKey: ["menu"] }, { throwOnError: true }); }
       catch { setLoi("Đã lưu nhưng chưa đọc lại được menu. Bạn vui lòng đọc lại menu."); }
     } finally { chot.current = false; setDangGui(false); }
@@ -268,5 +287,6 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
         <button type="button" className="xem-lai__xoa" aria-label={`Xoá ${ten}, dòng ${i + 1}`} onClick={() => sua(khoaNhap, lines.filter((_, j) => j !== i))}><Trash2 aria-hidden="true" size={18} /></button>
       </li>; })}</ul>
     </NganDay>}
+    {chuyenToi && <DieuHuong toi={chuyenToi} />}
   </div></main>;
 }
