@@ -543,11 +543,12 @@ type PasswordReset struct {
 }
 
 type Person struct {
-	ID          int64
-	DisplayName string
-	IsOwner     bool
-	CreatedAt   pgtype.Timestamptz
-	StartDate   pgtype.Date
+	ID            int64
+	DisplayName   string
+	IsOwner       bool
+	CreatedAt     pgtype.Timestamptz
+	StartDate     pgtype.Date
+	PayRhythmCode pgtype.Text
 }
 
 type Prepayment struct {
@@ -858,6 +859,18 @@ type TrainingRecord struct {
 	CreatedAt        pgtype.Timestamptz
 	HiddenAt         pgtype.Timestamptz
 	HiddenByPersonID pgtype.Int8
+}
+
+type WageEntry struct {
+	ID                int64
+	WorkerPersonID    int64
+	PeriodKindCode    string
+	PeriodDate        pgtype.Date
+	AmountVnd         int64
+	CreatedByPersonID int64
+	CreatedAt         pgtype.Timestamptz
+	VoidedAt          pgtype.Timestamptz
+	VoidedByPersonID  pgtype.Int8
 }
 
 type WeatherDay struct {

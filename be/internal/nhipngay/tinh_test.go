@@ -4,8 +4,6 @@ import (
 	"reflect"
 	"testing"
 	"time"
-
-	"banhcuon/be/internal/nhipngay/internal/sqlcgen"
 )
 
 func TestQC14_TinhNhipNgayDuLieuMau(t *testing.T) {
@@ -18,12 +16,12 @@ func TestQC14_TinhNhipNgayDuLieuMau(t *testing.T) {
 		14: {0, 0, 2, 4, 5, 2, 0, 0, 1, 0},
 		7:  {0, 2, 2, 4, 2, 2, 0, 0, 0, 0},
 	}
-	var rows []sqlcgen.DocNhipNgayRow
+	var rows []oDem
 	for lui, cot := range moi {
 		ng := d.AddDate(0, 0, -lui).Format("2006-01-02")
 		for i, n := range cot {
 			if n > 0 {
-				rows = append(rows, sqlcgen.DocNhipNgayRow{Ngay: ng, OGio: int32(i), SoDon: n})
+				rows = append(rows, oDem{Ngay: ng, OGio: int32(i), SoDon: n})
 			}
 		}
 	}
@@ -73,7 +71,7 @@ func TestQC14_TinhNhipNgayRongVaBien(t *testing.T) {
 	}
 
 	// Hai đỉnh bằng nhau M=5 tách bởi ô 3 (< 80% của 5 = 4); sau đỉnh đầu là ô 3 (> 50% của 5 = 2.5) rồi ô 2 (<= 2.5)
-	rows := []sqlcgen.DocNhipNgayRow{
+	rows := []oDem{
 		{Ngay: "2187-02-22", OGio: 0, SoDon: 4}, // 80% M -> vào khoảng đông
 		{Ngay: "2187-02-22", OGio: 1, SoDon: 5}, // đỉnh đầu
 		{Ngay: "2187-02-22", OGio: 2, SoDon: 3}, // 60% M -> ngắt khoảng đông, chưa vắng
@@ -89,7 +87,7 @@ func TestQC14_TinhNhipNgayRongVaBien(t *testing.T) {
 	}
 
 	// Đỉnh ở ô cuối 10:30 => peak_to = "11:00", quiet_from = nil
-	rowsCuoi := []sqlcgen.DocNhipNgayRow{
+	rowsCuoi := []oDem{
 		{Ngay: "2187-02-22", OGio: 9, SoDon: 3},
 		{Ngay: "2187-02-15", OGio: 9, SoDon: 1},
 		{Ngay: "2187-02-08", OGio: 9, SoDon: 1},

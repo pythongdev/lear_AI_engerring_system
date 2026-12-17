@@ -10175,3 +10175,43 @@ giờ bán, chữ *Đông nhất 07:00–08:30* và *Vắng từ …*. Chưa có
 - *Đếm theo `bill.booked_at`.* Mốc thu tiền trễ hơn lúc khách gọi; nhịp đông là lúc khách tới.
 
 **Applies to:** `QLN-07` · `QLN-15` · `master_plan/shop-facts.md` §1 · §8.12 điểm 3 · ADR-149.
+
+## ADR-166 — Tiền công là sổ ghi chủ quán điền: nhịp trả là thuộc tính của người; mỗi dòng một người làm · một kỳ (một ngày, hoặc một tuần kết thúc thứ Bảy) · một số nguyên VND > 0; sửa số và bỏ dòng có lý do, không xoá; sổ không chạm két
+
+**Status:** **Đã chốt** 2026-12-17 (Claude Code viết ở `QLN-06`, mức **L2**; chủ repo giao *"tiếp tục làm các task trên"*).
+Lời quán: `master_plan/shop-facts.md` §8.12 điểm 5 (lượt hai · ba 2026-12-10) và lượt bốn điểm 1 · 1(a) (2026-12-11): máy
+**không** tính tiền công, chủ quán tự điền; mỗi người một nhịp trả **theo ngày** hoặc **theo tháng**; người trả theo ngày nhắc
+mỗi cuối buổi, người trả theo tháng nhắc mỗi thứ Bảy và điền **số của tuần đó**; tiền công **chỉ là sổ ghi, không lấy từ
+két**; tuần vắt hai tháng thuộc **tháng của ngày thứ Bảy**. Phần dưới ngoài các câu ấy là thiết kế của phiên.
+
+**Context:** khối *Tiền công — chủ quán tự điền* của bản thiết kế `quan-ly-ngay-ui-ux-pro-max.html` cần biết ai trả theo
+nhịp nào và đã điền số cho kỳ nào. `GET /staff-payments` chỉ đọc tạm ứng · thưởng (ADR-073), không có chỗ ghi tiền công.
+
+**Decision:**
+1. **Nhịp trả** là cột `person.pay_rhythm_code` (`theo_ngay` · `theo_thang`, rỗng = chủ quán chưa đặt, máy không nhắc người ấy).
+   Chỉ người làm có nhịp; chủ quán (`is_owner`) không. Đổi nhịp là UPDATE có vết với lý do là mã cửa (QD-52), không giữ bảng
+   lịch sử riêng — vết đủ để biết ai đổi lúc nào.
+2. **Một dòng tiền công** (`wage_entry`) là: người làm · loại kỳ `period_kind_code` (`ngay` · `tuan`) · ngày của kỳ · số nguyên VND > 0 · người ghi
+   · lúc ghi. Kỳ `ngay` là chính ngày công; kỳ `tuan` mang **ngày thứ Bảy** kết thúc tuần (database buộc thứ Bảy). Loại kỳ
+   theo nhịp của người **lúc ghi** (`theo_ngay` → `ngay`, `theo_thang` → `tuan`), cửa quyết, client không gửi; người chưa có
+   nhịp thì không ghi được. Ngày của kỳ không sau hôm nay theo lịch Việt Nam (tầng 3).
+3. **Tháng của một dòng** là tháng của ngày của kỳ — với kỳ tuần đó là tháng của ngày thứ Bảy, đúng lời lượt bốn (a), không
+   cần cột thứ hai. Máy **không** cộng dòng thành lương tháng; cửa đọc trả dòng.
+4. **Mỗi người, mỗi kỳ nhiều nhất một dòng sống** (chỉ mục duy nhất trên dòng chưa bỏ). Bấm lặp hay hai máy cùng điền thì lần
+   sau bị từ chối `wage_entry_exists`, không cần dấu gửi lại.
+5. **Sửa số** là UPDATE `amount_vnd` có lý do chủ quán gõ (1–500 ký tự) làm lý do vết. **Bỏ dòng** ghi `voided_at` ·
+   `voided_by_person_id`, lý do chủ quán gõ là lý do vết; dòng đã bỏ không sửa, không bỏ lại (trigger). Không xoá (QD-50).
+6. **Không chạm két**: `wage_entry` chỉ có khoá ngoại tới `person`, không bảng nào trỏ tới nó; không phép đối chiếu két nào
+   đọc nó (I-051).
+7. **Cửa** (gói `tiencong`, lớp `chu_quan`): `PUT /pay-rhythms/{person_id}` (đặt hay bỏ nhịp), `POST /wage-entries`,
+   `PUT /wage-entries/{wage_entry_id}` (sửa số có lý do), `POST /wage-entries/{wage_entry_id}/voiding` (bỏ có lý do),
+   `GET /wage-book?from=&to=` (người làm kèm nhịp, và dòng sống có ngày của kỳ trong khoảng, tối đa 62 ngày; không tổng).
+
+**Rejected alternatives:**
+- *Bảng nhịp trả có hiệu lực theo ngày.* Lời không hỏi nhịp của quá khứ; dòng tiền công đã mang loại kỳ của nó.
+- *Kỳ tuần mang ngày thứ Hai đầu tuần.* Lời gắn tuần với thứ Bảy (ngày nhắc, tháng của tuần); mang thẳng thứ Bảy thì lọc tháng
+  là lọc ngày.
+- *Cho cùng người nhiều dòng một kỳ rồi cộng.* Máy không cộng tiền công (§8.12 điểm 5); hai dòng một kỳ chỉ sinh nhầm.
+- *Ghi tiền công qua két như tạm ứng.* Lời lượt bốn điểm 1 nói không.
+
+**Applies to:** `QLN-06` · `QLN-14` · `master_plan/shop-facts.md` §8.12 điểm 5 · lượt bốn điểm 1 · I-051 · ADR-073.

@@ -203,7 +203,17 @@ xoá cứng. **Không** vào két, không vào đối chiếu két. Tuần thu�
 trả **dòng**, **không** tổng thành lương. Chỉ chủ quán (C34).
 **Acceptance** bất biến mới ở `quality/invariants.md` kèm test hồi quy chạy được; số âm / 0 bị từ chối; kỳ tuần không kết thúc
 thứ Bảy bị từ chối; người không phải chủ quán bị `owner_only`; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-17 — Claude Code tự làm (chủ repo: *"tiếp tục làm các task trên"*), nhánh `QLN-06`, worktree
+`../lean_wt/QLN-06`, gốc `P4A-01` ở `abe59c8`; hai lát như QLN-02. **Lát DB:** ADR-166, `I-051`; test
+`db/tests/qln06_wage_entry.sql` viết trước migration (đỏ vì cột và bảng chưa có); migration `20261217120000_tien_cong`
+(`person.pay_rhythm_code`, bảng `wage_entry`, trigger người làm · dòng đã bỏ không đổi, vết); `db/reconcile/i051.sql`
+`I-051/1…5` và năm file lỗi cài; ngày bán mẫu thêm một người trả theo ngày và một dòng tiền công (cho `qd21_so_am`); tài liệu
+`41-luoc-do-tien-cong.md`, dòng 66 của thứ tự migration, dòng `I-051` của đối chiếu. Hai cột mã mang hậu tố `_code` theo
+QD-02 · QD-61 (lần đầu đặt `pay_rhythm` · `period_kind`, QD-60 đỏ). Cùng lát sửa một lỗi QC-13 có sẵn trên `P4A-01` từ QLN-07:
+`nhipngay/service.go` dùng thẳng kiểu sqlc sinh; nay repository đổi sang kiểu `oDem` của gói (lần nhập QLN-07 không chạy
+`db-check` nên lọt). Acceptance (phần DB) → bằng chứng: bất biến mới kèm test hồi quy → `I-051` + `qln06_wage_entry.sql`
+PASS trong `db-check`; số âm / 0 bị từ chối → `wage_entry_positive_amount_check` ở bước 3 của test; kỳ tuần không thứ Bảy →
+`wage_entry_week_ends_saturday_check`; `db-check` PASS (66 bước, 187 lỗi cài). **Lát BE:** chưa làm — `owner_only` và luật cửa.
 
 <a id="qln-07"></a>
 ### QLN-07 — Cửa đọc nhịp ngày: đơn trung bình mỗi nửa giờ

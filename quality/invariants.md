@@ -2043,3 +2043,33 @@ Dương: gửi, thay, xác nhận tin mới; số dòng `attendance_day` không 
 `db/tests/qln02_arrival_notice.sql` viết trước lược đồ; đối chiếu `db/reconcile/i050.sql` (`I-050/1…3`).
 
 *Viết ở QLN-02, 2026-12-14, Claude Code — từ lời §8.12 điểm 1 và thiết kế **ADR-160**.*
+
+### I-051 — Mỗi dòng tiền công sống là MỘT người làm · MỘT kỳ · MỘT số nguyên VND > 0; kỳ tuần kết thúc thứ Bảy; mỗi người mỗi kỳ nhiều nhất một dòng sống; sổ tiền công KHÔNG nối với két
+
+**Invariant:**
+Lời `master_plan/shop-facts.md` §8.12 điểm 5 và lượt bốn điểm 1 · 1(a) (2026-12-10 · 2026-12-11, chủ repo). Thiết kế
+**ADR-166**. Năm vế:
+
+- Số tiền mỗi dòng `wage_entry` là số nguyên VND **lớn hơn 0**.
+- Dòng kỳ `tuan` mang ngày của kỳ là **thứ Bảy**.
+- Với mỗi (người làm, loại kỳ, ngày của kỳ), số dòng **chưa bỏ** không vượt **1**.
+- Người của dòng là người làm, **không** phải chủ quán.
+- `wage_entry` chỉ có khoá ngoại tới `person`, và **không** bảng nào có khoá ngoại tới `wage_entry`: sổ tiền công không trừ
+  vào két, không vào đối chiếu két.
+
+**Mệnh đề không nói** loại kỳ khớp nhịp của người lúc ghi, ngày của kỳ không sau hôm nay, hay ai được ghi (chủ quán) — các
+vế ấy là luật của cửa, giữ ở tầng 3 bằng test backend của QLN-06. Máy **không** cộng dòng thành lương (§8.12 điểm 5): không
+có tập nào cho tổng.
+
+**Why:**
+Số âm hay bằng 0 không phải tiền công. Tuần không kết thúc thứ Bảy thì không biết thuộc tháng nào (lời lượt bốn (a)). Hai dòng
+sống một kỳ thì chủ quán thấy hai số cho cùng một tuần và không biết số nào đúng. Nối với két thì tiền công đổi số két mà lời
+nói là không.
+
+**Verification:**
+Kịch bản âm: số 0 hay âm; kỳ tuần không phải thứ Bảy; dòng sống thứ hai cùng người cùng kỳ; dòng của chủ quán; sửa hay bỏ lại
+dòng đã bỏ; vai ghi đổi người, loại kỳ, ngày của kỳ, người ghi hay xoá dòng ⇒ **bị từ chối**. Dương: ghi, sửa số để lại vết,
+bỏ rồi ghi lại cùng kỳ. Test hồi quy `db/tests/qln06_wage_entry.sql` viết trước lược đồ; đối chiếu `db/reconcile/i051.sql`
+(`I-051/1…5`).
+
+*Viết ở QLN-06, 2026-12-17, Claude Code — từ lời §8.12 điểm 5 · lượt bốn và thiết kế **ADR-166**.*
