@@ -63,13 +63,13 @@ export function phaTu(readAt: string): Pha {
   return h < 6 ? "truoc" : h < 11 ? "dang" : "cuoi";
 }
 export const tenPha: Record<Pha, string> = { truoc: "Trước giờ mở", dang: "Đang bán", cuoi: "Cuối buổi" };
-/** Thứ tự khối theo pha — bảng ORDER của bản thiết kế, bỏ các khối chưa có (Nhịp ngày QLN-15). Khối *Cuối buổi* từ
- * QLN-13 mới có phần nhắc lại ghi nhanh; các bước đóng ngày và tiền công thêm ở QLN-14. */
-export type MaKhoi = "now" | "nguoi" | "viec" | "nl" | "ghi" | "hq" | "cuoi" | "tt";
+/** Thứ tự khối theo pha — bảng ORDER của bản thiết kế (Nhịp ngày từ QLN-15). Khối *Cuối buổi* từ QLN-13 mới có phần
+ * nhắc lại ghi nhanh; các bước đóng ngày và tiền công thêm ở QLN-14. */
+export type MaKhoi = "now" | "nguoi" | "viec" | "nl" | "ghi" | "nhip" | "hq" | "cuoi" | "tt";
 export const thuTuKhoi: Record<Pha, MaKhoi[]> = {
-  truoc: ["now", "nguoi", "viec", "nl", "ghi", "hq", "cuoi", "tt"],
-  dang: ["now", "viec", "ghi", "nl", "nguoi", "hq", "cuoi", "tt"],
-  cuoi: ["now", "cuoi", "ghi", "tt", "hq", "nl", "viec", "nguoi"],
+  truoc: ["now", "nguoi", "viec", "nl", "ghi", "nhip", "hq", "cuoi", "tt"],
+  dang: ["now", "nhip", "viec", "ghi", "nl", "nguoi", "hq", "cuoi", "tt"],
+  cuoi: ["now", "cuoi", "ghi", "tt", "hq", "nl", "viec", "nguoi", "nhip"],
 };
 
 // ---- Việc trong ngày bán: hạn thuộc `sale_date` theo giờ Việt Nam. ----
@@ -345,4 +345,18 @@ export function loiGhiNhanh(failure: ApiFailure): string {
     case "owner_only": return "Chỉ chủ quán dùng được ghi nhanh.";
     default: return `Chưa làm được (${failure.code}).`;
   }
+}
+
+// ---- QLN-15: nhịp ngày (ADR-165). Backend trả số mỗi ô và mốc Đông nhất · Vắng từ; FE chỉ bày, không tính lại luật. ----
+export type NhipNgay = K["DayRhythm"];
+export function useNhipNgay(ngay: string | undefined) {
+  const api = useApi();
+  return useQuery<NhipNgay, ApiFailure>({
+    queryKey: ["day-rhythm", ngay], enabled: !!ngay,
+    queryFn: async () => {
+      const r = await call(api.GET("/day-rhythm", { params: { query: { sale_date: ngay! } } }));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    },
+  });
 }

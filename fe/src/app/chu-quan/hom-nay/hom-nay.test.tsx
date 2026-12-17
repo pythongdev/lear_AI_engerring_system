@@ -51,6 +51,14 @@ const ghiNhanh = (p: Record<string, unknown>) => ({ quick_note_id: 41, sale_date
 const ghiMo = ghiNhanh({});
 const ghiXong = ghiNhanh({ quick_note_id: 42, body: "Trả tiền gas", done_at: "2026-12-12T00:30:00Z", done_by_person_id: 1 });
 
+// QLN-15: nhịp ngày theo ADR-165 — mười ô, đông 07:00–08:30, vắng từ 09:30; bốn ngày mẫu, ba ngày có bán.
+const GIO_O = ["06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30"];
+const TB_O = ["2.0", "5.3", "26.0", "34.0", "28.7", "12.0", "8.0", "4.0", "3.3", "1.0"];
+const nhip = (p: Record<string, unknown> = {}) => ({ sale_date: NGAY,
+  sample_dates: ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"], days_counted: 3,
+  slots: GIO_O.map((start, i) => ({ start, order_count: Math.round(Number(TB_O[i]) * 3), average_orders: TB_O[i] })),
+  peak_from: "07:00", peak_to: "08:30", quiet_from: "09:30", read_at: LUC.truoc, ...p });
+
 function mo(opts: { lucDoc?: string; doc?: (g: Goi, lan: number) => Reply | undefined; ghi?: (g: Goi) => Reply | "mat" | undefined } = {}) {
   const calls: Goi[] = []; const lan: Record<string, number> = {};
   render(<ApiProvider fetch={async (req: Request) => {
@@ -79,6 +87,7 @@ function mo(opts: { lucDoc?: string; doc?: (g: Goi, lan: number) => Reply | unde
         "/quick-reminders/11/sendings#post": { quick_reminder_send_id: 51, quick_reminder_id: 11,
           submission_code: (g.body as { submission_code?: string } | undefined)?.submission_code, sent_at: "2026-12-12T01:20:00Z",
           messages: [tinNhac(3), tinNhac(4)] },
+        "/day-rhythm": nhip(),
         "/quick-notes": { sale_date: NGAY, notes: [ghiMo, ghiXong], read_at: LUC.truoc },
         "/quick-notes/end-of-day": { sale_date: NGAY, notes: [ghiMo], read_at: LUC.truoc },
         "/quick-notes#post": ghiNhanh({ quick_note_id: 43, body: (g.body as { body?: string } | undefined)?.body }),
@@ -103,9 +112,9 @@ const thuTuTieuDe = () => screen.getAllByRole("heading", { level: 2 }).map((h) =
 
 describe("QLN-10 — Quản lý hôm nay", () => {
   it.each([
-    ["truoc", "Trước giờ mở", ["Cần làm bây giờ", "Người làm hôm nay", "Việc giao hôm nay", "Nguyên liệu", "Ghi nhanh", "Hiệu quả hôm nay", "Cuối buổi", "Thời tiết ngày mai"]],
-    ["dang", "Đang bán", ["Cần làm bây giờ", "Việc giao hôm nay", "Ghi nhanh", "Nguyên liệu", "Người làm hôm nay", "Hiệu quả hôm nay", "Cuối buổi", "Thời tiết ngày mai"]],
-    ["cuoi", "Cuối buổi", ["Cần làm bây giờ", "Cuối buổi", "Ghi nhanh", "Thời tiết ngày mai", "Hiệu quả hôm nay", "Nguyên liệu", "Việc giao hôm nay", "Người làm hôm nay"]],
+    ["truoc", "Trước giờ mở", ["Cần làm bây giờ", "Người làm hôm nay", "Việc giao hôm nay", "Nguyên liệu", "Ghi nhanh", "Nhịp ngày", "Hiệu quả hôm nay", "Cuối buổi", "Thời tiết ngày mai"]],
+    ["dang", "Đang bán", ["Cần làm bây giờ", "Nhịp ngày", "Việc giao hôm nay", "Ghi nhanh", "Nguyên liệu", "Người làm hôm nay", "Hiệu quả hôm nay", "Cuối buổi", "Thời tiết ngày mai"]],
+    ["cuoi", "Cuối buổi", ["Cần làm bây giờ", "Cuối buổi", "Ghi nhanh", "Thời tiết ngày mai", "Hiệu quả hôm nay", "Nguyên liệu", "Việc giao hôm nay", "Người làm hôm nay", "Nhịp ngày"]],
   ] as const)("pha %s theo read_at giờ Việt Nam: chip %s và thứ tự khối", async (pha, chip, thuTu) => {
     mo({ lucDoc: LUC[pha] });
     expect((await screen.findAllByText(chip)).length).toBeGreaterThan(0);
@@ -167,15 +176,12 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     expect(screen.getByRole("region", { name: "Người làm hôm nay" })).toBeTruthy();
   });
 
-  it("không có khối Xin tạm ứng, Bố trí trạm chỉ câu luật không tên người, khối chờ backend chưa hiện", async () => {
+  it("không có khối Xin tạm ứng, Bố trí trạm chỉ câu luật không tên người", async () => {
     mo();
     const vung = within(await screen.findByRole("region", { name: "Người làm hôm nay" }));
     const luat = vung.getByText(/Người đứng quầy không đi giao/);
     expect(luat.textContent).not.toMatch(/Hoa|Mai/);
     expect(screen.queryByText(/tạm ứng/i)).toBeNull();
-    for (const ten of ["Nhịp ngày"]) {
-      expect(screen.queryByRole("heading", { level: 2, name: ten })).toBeNull();
-    }
   });
 });
 
@@ -408,5 +414,65 @@ describe("QLN-13 — Nhắc nhanh và Ghi nhanh", () => {
     const vung = within(await screen.findByRole("region", { name: "Ghi nhanh" }));
     fireEvent.click(await vung.findByRole("button", { name: "Ẩn ghi chú: Gọi thợ sửa bếp ga" }));
     expect((await vung.findByRole("alert")).textContent).toBe("Ghi chú này đã bị ẩn hoặc không còn. Đã đọc lại danh sách.");
+  });
+});
+
+describe("QLN-15 — Nhịp ngày", () => {
+  const vungNhip = async () => within(await screen.findByRole("region", { name: "Nhịp ngày" }));
+
+  it("đọc nhịp của ngày bán backend trả, một lần, khoá theo ngày", async () => {
+    const calls = mo();
+    await vungNhip();
+    await waitFor(() => expect(doc(calls, "/day-rhythm")).toHaveLength(1));
+    expect([...doc(calls, "/day-rhythm")[0].url.searchParams]).toEqual([["sale_date", NGAY]]);
+  });
+
+  it("bảng chữ thay thế: mười hàng đúng giờ và số trung bình backend, Nhận ship theo giờ quán, Việc lúc vắng từ quiet_from", async () => {
+    mo();
+    const v = await vungNhip();
+    const bang = within(await v.findByRole("table", { name: /Số đơn trung bình mỗi nửa giờ/ }));
+    const hang = bang.getAllByRole("row").slice(1);
+    expect(hang).toHaveLength(10);
+    const o = hang.map((r) => [within(r).getByRole("rowheader").textContent, ...within(r).getAllByRole("cell").map((c) => c.textContent)]);
+    expect(o.map((h) => h[0])).toEqual(GIO_O);
+    expect(o.map((h) => h[1])).toEqual(TB_O.map((t) => t.replace(".", ",")));
+    // Nhận ship: trước 07:00 và từ 09:00 (shop-facts §1).
+    expect(o.map((h) => h[2] === "Nhận ship")).toEqual([true, true, false, false, false, false, true, true, true, true]);
+    // Đông nhất 07:00–08:30 gồm ba ô 07:00, 07:30, 08:00.
+    expect(o.map((h) => h[3] === "Giờ đông")).toEqual([false, false, true, true, true, false, false, false, false, false]);
+    expect(o.map((h) => h[4] === "Việc lúc vắng")).toEqual([false, false, false, false, false, false, false, true, true, true]);
+  });
+
+  it("chữ Đông nhất · Vắng từ lấy đúng mốc backend, kèm khoảng trung bình của các ô đông", async () => {
+    mo();
+    const v = await vungNhip();
+    expect((await v.findByText(/^Đông nhất/)).textContent).toBe("Đông nhất 07:00–08:30");
+    expect(v.getByText(/trung bình 26,0–34,0 đơn mỗi nửa giờ/)).toBeTruthy();
+    expect(v.getByText(/^Vắng từ/).textContent).toBe("Vắng từ 09:30");
+    expect(v.getByText(/3 ngày có bán trong 4 thứ Bảy gần nhất/)).toBeTruthy();
+  });
+
+  it("không có Vắng từ thì không nói Vắng từ, không vẽ Việc lúc vắng", async () => {
+    mo({ doc: (g) => g.path === "/day-rhythm" ? { status: 200, body: nhip({ quiet_from: null }) } : undefined });
+    const v = await vungNhip();
+    await v.findByText(/^Đông nhất/);
+    expect(v.queryByText(/^Vắng từ/)).toBeNull();
+    expect(v.queryAllByRole("cell", { name: "Việc lúc vắng" })).toHaveLength(0);
+  });
+
+  it("chưa có ngày nào có bán: báo chưa đủ đơn, không vẽ cột, không Đông nhất", async () => {
+    mo({ doc: (g) => g.path === "/day-rhythm" ? { status: 200, body: nhip({ days_counted: 0, peak_from: null, peak_to: null, quiet_from: null,
+      slots: GIO_O.map((start) => ({ start, order_count: 0, average_orders: null })) }) } : undefined });
+    const v = await vungNhip();
+    await v.findByText(/Chưa có đơn nào ở 4 thứ Bảy gần nhất để tính nhịp/);
+    expect(v.queryByText(/^Đông nhất/)).toBeNull();
+    expect(v.queryByRole("table")).toBeNull();
+  });
+
+  it("đọc lỗi: báo theo mã, các khối khác vẫn hiện", async () => {
+    mo({ doc: (g) => g.path === "/day-rhythm" ? { status: 403, body: { code: "owner_only", message: "x" } } : undefined });
+    const v = await vungNhip();
+    expect((await v.findByRole("alert")).textContent).toContain("Chưa đọc được nhịp ngày");
+    expect(screen.getByRole("region", { name: "Người làm hôm nay" })).toBeTruthy();
   });
 });
