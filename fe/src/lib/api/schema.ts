@@ -336,6 +336,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/day-rhythm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nhịp ngày nửa giờ (06:00–11:00) theo bốn ngày cùng thứ gần nhất.
+         * @description Lớp chu_quan, chỉ đọc. Tổng và trung bình đơn mỗi nửa giờ trên các ngày mẫu có bán (D−28, D−21, D−14, D−7), kèm khoảng Đông nhất và mốc Vắng từ theo ADR-165. Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401); người không phải chủ quán trả owner_only (403).
+         */
+        get: operations["getDayRhythm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/quick-notes": {
         parameters: {
             query?: never;
@@ -3742,6 +3762,36 @@ export interface components {
             /** Format: int64 */
             done_by_person_id: number | null;
         };
+        DayRhythmSlot: {
+            /** @description Giờ đầu ô nửa giờ HH:MM (từ 06:00 đến 10:30). */
+            start: string;
+            /**
+             * Format: int64
+             * @description Tổng số đơn tính của ô trên các ngày mẫu.
+             */
+            order_count: number;
+            /** @description Trung bình đơn mỗi ngày có bán (chuỗi đúng một chữ số thập phân, làm tròn nửa xa 0); null khi days_counted = 0. */
+            average_orders: string | null;
+        };
+        DayRhythm: {
+            sale_date: components["schemas"]["SaleDate"];
+            /** @description Bốn ngày cùng thứ gần nhất (D−28, D−21, D−14, D−7) theo thứ tự cũ → mới. */
+            sample_dates: components["schemas"]["SaleDate"][];
+            /**
+             * Format: int64
+             * @description Số ngày mẫu có ít nhất một đơn tính trong giờ bán 06:00–11:00.
+             */
+            days_counted: number;
+            /** @description Mười ô nửa giờ từ 06:00 đến 10:30. */
+            slots: components["schemas"]["DayRhythmSlot"][];
+            /** @description Giờ đầu khoảng Đông nhất (HH:MM); null khi không có đơn nào. */
+            peak_from: string | null;
+            /** @description Giờ cuối khoảng Đông nhất (HH:MM); null khi không có đơn nào. */
+            peak_to: string | null;
+            /** @description Giờ đầu ô Vắng từ đầu tiên sau khoảng Đông nhất; null khi không có. */
+            quiet_from: string | null;
+            read_at: components["schemas"]["Instant"];
+        };
         QuickNotes: {
             sale_date: components["schemas"]["SaleDate"];
             notes: components["schemas"]["QuickNote"][];
@@ -7070,6 +7120,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuickReminderSending"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getDayRhythm: {
+        parameters: {
+            query?: {
+                /** @description Ngày bán YYYY-MM-DD; vắng là hôm nay theo lịch Việt Nam. Sai hình trả invalid_request field sale_date. */
+                sale_date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kết quả hiện tại. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayRhythm"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */

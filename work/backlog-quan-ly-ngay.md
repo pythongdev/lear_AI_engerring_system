@@ -214,7 +214,19 @@ tuần, có tách theo thứ trong tuần không, đơn nào tính (đã duyệt
 tế"* (§8.12 điểm 3). Cửa trả số; *Đông nhất* · *Vắng từ* là luật cố định viết trong ADR, tính ở backend hoặc FE theo ADR.
 **Acceptance** test trước: dữ liệu mồi biết trước cho đúng số mỗi nửa giờ; đơn huỷ không tính; ngày không bán không kéo trung
 bình xuống (theo ADR); gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-17 — Claude Code dẫn, **Gemini thi công** (chủ repo giao *"làm tiếp và giao việc cho gemini"*, lần đầu),
+nhánh `QLN-07`, worktree `../lean_wt/QLN-07`, gốc `P4A-01` 354d997. Claude viết ADR-165 và test trước
+`be/internal/nhipngay/nhip_ngay_test.go` (năm test, đỏ 404 trên khung rỗng); Gemini (`agy`, model Gemini 4 Hydrogen High, chế độ
+`accept-edits` với danh sách lệnh cho phép) viết gói `be/internal/nhipngay/` (SQL đếm theo ô, Go tính trung bình, *Đông nhất*,
+*Vắng từ*), mục sqlc, dòng router, hợp đồng `0.112.0` (`GET /day-rhythm`, schema `DayRhythm` · `DayRhythmSlot`) và dòng nhật ký
+§7; Claude sửa hai chỗ: bốn trường null của schema đổi `nullable: true` → `type: [string, 'null']` (OpenAPI 3.1, cách file dùng)
+và ba test đơn vị Gemini thêm (`tinh_test.go`) đổi tên theo QC-17 (`TestQC14_…`); sinh lại `fe/src/lib/api/schema.ts`.
+Acceptance → bằng chứng: dữ liệu mồi cho đúng số mỗi nửa giờ, *Đông nhất* · *Vắng từ* →
+`TestQC14_NhipNgayDuLieuMoiChoDungSoMoiNuaGio`; đơn huỷ (và đơn chưa thu) không tính →
+`TestQC14_NhipNgayDonHuyKhongTinh`; ngày không bán không kéo trung bình xuống →
+`TestQC14_NhipNgayNgayKhongBanKhongKeoTrungBinhXuong`; thêm `TestQC14_NhipNgayMacDinhHomNay`,
+`TestQC14_NhipNgayChiChuQuanVaTuChoiHinh`; cả tám test của gói xanh trên Postgres thật; `./scripts/gate.sh` xanh (40/40 gói
+backend, FE 1424 test, build). Người duyệt: Claude.
 
 <a id="qln-08"></a>
 ### QLN-08 — Ghi âm cho ghi nhanh
