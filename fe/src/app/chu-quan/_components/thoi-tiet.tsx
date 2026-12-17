@@ -61,7 +61,7 @@ export function ThoiTietNgayMai({ ngayBan }: { ngayBan: string }) {
     <label className="block space-y-1" htmlFor={`${id}-ghi-them`}><span>Ghi thêm (không bắt buộc)</span>
       <Input id={`${id}-ghi-them`} maxLength={200} value={hien.note} disabled={dangLuu}
         aria-invalid={loi?.field === "note" || undefined} aria-describedby={loi?.field === "note" ? loiId : undefined}
-        onChange={(e) => setNhap({ ...hien, note: e.target.value })} />
+        onChange={(e) => setNhap({ ...hien, note: e.target.value })} className="min-h-11" />
     </label>
     <p id={`${id}-goi-y`} className="text-sm text-muted-foreground">Điều đã tick hiện ở đầu mục Việc giao của ngày mai.</p>
     {daGhi && !nhap && <p className="text-sm text-muted-foreground">Đã ghi lúc {gioVietNam(daGhi.recorded_at)} · {daGhi.person_name}</p>}

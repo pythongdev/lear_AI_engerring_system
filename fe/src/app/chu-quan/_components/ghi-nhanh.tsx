@@ -38,7 +38,7 @@ function DanhSachGhiChu({ ds, l }: { ds: GhiChuNhanh[]; l: ReturnType<typeof use
         aria-label={`${xong ? "Bỏ đánh dấu xong" : "Đánh dấu xong"}: ${g.body}`}
         onCheckedChange={(c) => void l.lam((s) => s.danhDau(g.quick_note_id, c === true),
           c === true ? "Đã đánh dấu xong." : "Đã bỏ đánh dấu xong.")} />
-      <label htmlFor={`${id}-${g.quick_note_id}`} className="min-w-0 flex-1">
+      <label htmlFor={`${id}-${g.quick_note_id}`} className="min-h-11 min-w-0 flex-1">
         <span className={xong ? "text-muted-foreground line-through" : undefined}>{g.body}</span>
         <span className="block text-sm text-muted-foreground">Ghi lúc {gioVietNam(g.created_at)}{xong ? ` · xong lúc ${gioVietNam(g.done_at!)}` : ""}</span>
       </label>

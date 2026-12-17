@@ -379,6 +379,33 @@ khối ba pha ở khối *QLN-10*. **Chưa làm:** chụp 390 px sáng/tối (QL
 **Làm** chụp trang thật và bản thiết kế ở 390 px, sáng và tối, ba pha (Playwright, skill `ui-ux-dien-thoai`); mỗi khối giống
 hoặc có lý do ở dòng §2; checklist U1–U9 của skill `fe-nhat-quan`.
 **Acceptance** ảnh cặp đôi mỗi pha; danh sách khác biệt rỗng hoặc mỗi dòng có lý do.
+**Nhận việc** 2026-12-17 — Claude Code tự làm (chủ repo: *"hãy làm những việc còn lại bạn comit"*), nhánh `QLN-16`, worktree
+`../lean_wt/QLN-16`, gốc `P4A-01` ở `48a28f4c`. Trang thật chạy `next dev`, Playwright giả mọi cửa `/api` theo pha (đặt
+`read_at`), 390 × 844, sáng (`giao-dien=sang`) và tối; mười hai ảnh (trang thật `that-*`, bản thiết kế `mau-*`), số đo
+`do.json` và script `chup.js` ở `../lean_wt/_claude_logs/QLN-16/`. **Số đo:** cả sáu ảnh trang thật `scrollWidth` = 390,
+không `pageerror`, không cửa nào chưa giả, thứ tự khối đúng bảng `ORDER` ở ba pha. **Sửa trong bước này:** ô *Ghi thêm* của
+thời tiết cao 32 px → `min-h-11`; nhãn bấm của ô tick ghi nhanh cao 40 px → `min-h-11` (đo lại: 44 px). Ô tick thời tiết 16
+px nhưng nhãn bọc 44 × 114 px — đạt. **Mắt người:** chữ, nhãn *Đã xong · Chưa xong*, ô tiền công đọc rõ cả sáng lẫn tối.
+
+**Khác bản thiết kế, có lý do** (lý do ở dòng §2 của route): bỏ *Xin tạm ứng*; *Bố trí trạm* chỉ câu luật, không thẻ tên;
+nhắc nhanh dạng danh sách sửa thay chip ×; thời tiết tick nhiều; *Cuối buổi* bỏ ghi chú *lấy từ két*; bốn bước đóng ngày
+không dấu; ghi âm chờ QLN-08; khung chủ quán dùng `ThanhDieuHuong` ở đầu thay thanh tab đáy (dòng layout §1); khối *Lời đã
+có* chỉ có ở bản thử. **Khác bản thiết kế, chưa có lý do → QLN-17:** (1) bốn ô số đầu trang (*Đã xác nhận giờ đến* ·
+*Nguyên liệu cần để ý* · *Việc giao hôm nay* · *Thời tiết hôm nay*); (2) dải chip nhảy tới khối kèm số việc; (3) dòng
+*Cần làm bây giờ* có biểu tượng và dòng phụ, gồm dòng *chưa xác nhận giờ đến* và dòng thời tiết; (4) đầu trang ghi thứ và
+*bán 06:00–11:00*, nút gửi giờ đến ở đầu trang; (5) thẻ người làm có ba bước *Đã gửi · Đã xác nhận · Có đi làm* và ô tick
+trong thẻ; (6) việc giao có ô tick ngay trên trang và chia nhóm theo lúc (*Trước giờ mở*, *Lúc vắng · sau 09:30*); (7)
+nguyên liệu ba tab và thanh *đủ mấy ngày* kèm nhãn *Dưới 1 ngày · Dưới 2 ngày · Đủ*; (8) hiệu quả có thẻ từng người. Người
+duyệt: chưa có người duyệt độc lập.
+
+<a id="qln-17"></a>
+### QLN-17 — Phần bản thiết kế trang thật chưa có (từ nghiệm thu QLN-16)
+
+**Mức** L1 (FE; mục nào cần số backend chưa có thì tách bước BE riêng). **Ai** chưa giao — chủ repo chọn mục nào làm.
+**Chờ** QLN-16. **Làm** tám mục *Khác bản thiết kế, chưa có lý do* ở QLN-16: mỗi mục hoặc dựng theo bản thiết kế, hoặc chủ
+repo nói bỏ và lý do vào dòng §2 của route. Mục (7) *đủ mấy ngày* chỉ dùng số backend (`usage_estimate.days_left`), ngưỡng
+*Dưới 1 · Dưới 2 ngày* chưa có owner — hỏi trước khi bày. **Acceptance** mỗi mục có test hoặc dòng lý do; ảnh 390 px sáng/tối
+chụp lại; gate xanh.
 **Nhận việc**
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html
