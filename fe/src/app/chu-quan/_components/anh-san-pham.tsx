@@ -42,7 +42,7 @@ export function AnhSanPham({ ten, combo = false, className = "", anhMenu, imageU
       <Image src={src} alt={src === anhMenu ? `Ảnh combo ${ten}` : ten} fill sizes="(max-width: 640px) 100vw, 340px"
         unoptimized={src === anhTaiLen}
         className="object-cover" onError={() => setAnhLoi((cu) => new Set(cu).add(src))} />
-      {src === anhMacDinh && tep === "banh-cuon-minh-hoa.jpg" && <span className="absolute bottom-1 right-1 rounded bg-black/65 px-1.5 py-0.5 text-[9px] text-white">Ảnh minh hoạ</span>}
+      {src === anhMacDinh && tep === "banh-cuon-minh-hoa.jpg" && <span className="absolute bottom-1 right-1 rounded bg-overlay px-1.5 py-0.5 text-[9px] text-overlay-foreground">Ảnh minh hoạ</span>}
     </> : <span role="img" aria-label={`Chưa có ảnh ${ten}`} className="flex flex-col items-center gap-1 p-1 text-center">
       <ImageIcon aria-hidden="true" className="size-5 opacity-60" />
       <span className="text-[9px] leading-tight">Chưa có ảnh</span>
