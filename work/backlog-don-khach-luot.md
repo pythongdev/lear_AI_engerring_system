@@ -256,6 +256,15 @@ lối *Xem tất cả đơn đã đặt* tải trang sau tại chỗ (cách đ�
 **Acceptance** test: hai đơn chưa xong ⇒ có mục *Đơn đang chờ · 2*, chọn đơn thứ hai thì thẻ lượt đổi; *Xem tất cả* gửi
 `before_id`; chân hiện đúng ca; `fe-check` xanh.
 **Nhận việc**
+**Claude tự làm, chưa có người duyệt độc lập** (Gemini hết hạn mức tuần, Codex không chạy được; chủ repo chọn 2026-12-17),
+worktree `DKL-07` (nền `P4A-01` `34f7c46f`). **Xong 2026-12-17.** Đã làm: `fe/src/components/khach/don-khac.tsx` —
+`ThongTinDon`, `DonKhac` (*Đơn đang chờ · N* chọn được, *Đơn trước*, *Xem tất cả đơn đã đặt*), `ChanDon`; `don.tsx` bỏ
+`KhoiDon`, đơn đang theo dõi thành một khối `section` *Đơn {id}* (`aria-current`) gồm thẻ lượt · món · thông tin · chân;
+`donTheoDoi` nhận đơn khách vừa chọn (thắng dấu `vua-dat`); `NhanTrangThai` xuất từ `the-luot.tsx`. Hai chỗ Claude chọn,
+ghi ở dòng §1: *Đặt lúc* luôn ghi ngày (không *hôm nay* — không có ngày bán backend), dòng *Đơn trước* bấm thì đưa đơn lên
+khối theo dõi. Ba test cũ sửa ở chỗ bày (ca phân trang · đơn trên máy · thứ tự backend giữ nguyên ý). Bằng chứng: test
+viết trước `khach/dkl07.test.tsx` đỏ 6/7 trước code, xanh 7/7 sau; `src/app/khach src/components/khach src/app/ban
+src/app/dat-mon` 333/333; `./scripts/gate.sh` xanh.
 
 <a id="dkl-08"></a>
 ### DKL-08 — Trạng thái, sáng/tối và đơn trên máy

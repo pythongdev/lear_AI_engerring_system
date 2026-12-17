@@ -96,12 +96,14 @@ describe("T-265 tài khoản khách", () => {
     const order = (id: number) => ({ sales_order_id: id, created_at: "2026-10-28T01:00:00Z", channel_code: "delivery", status: "pending_confirmation", total_vnd: 12345,
       lines: [{ item_name: "Canh", quantity: 2, unit_price_vnd: 6000, line_total_vnd: 12345, options: [], components: [] }], orders_ahead: null });
     const calls = mo(<DonKhach />, (g) => ({ status: 200, body: { orders: [order(g.query.has("before_id") ? 8 : 9)], next_before_id: g.query.has("before_id") ? null : 9 } }));
-    expect(await screen.findByRole("region", { name: "Đơn 9" })).toBeTruthy();
-    expect(screen.getByText("Tổng 12.345đ")).toBeTruthy(); expect(screen.getByText(/Canh ·.*Số lượng 2/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Xem thêm" }));
-    await screen.findByRole("region", { name: "Đơn 8" });
-    expect(calls[1].query.get("before_id")).toBe("9"); expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();
-    expect(screen.getAllByRole("region", { name: /^Đơn \d+$/ }).map((n) => n.getAttribute("aria-label"))).toEqual(["Đơn 9", "Đơn 8"]); // DKL-05: bỏ qua thẻ Lượt của bạn
+    // DKL-07: đơn đang theo dõi bày thành khối (Món bạn đã đặt), các đơn khác là dòng; Xem thêm đổi chữ thành Xem tất cả đơn đã đặt.
+    const dangTheoDoi = await screen.findByRole("region", { name: "Đơn 9" });
+    expect(within(dangTheoDoi).getByText("Tổng").parentElement!.textContent).toContain("12.345đ");
+    expect(within(dangTheoDoi).getByRole("heading", { name: "Canh" }).closest('[data-component="DongMonDaDat"]')!.textContent).toMatch(/Số lượng\s*2/);
+    fireEvent.click(screen.getByRole("button", { name: "Xem tất cả đơn đã đặt" }));
+    await screen.findByRole("button", { name: "Theo dõi đơn #8" });
+    expect(calls[1].query.get("before_id")).toBe("9"); expect(screen.queryByRole("button", { name: "Xem tất cả đơn đã đặt" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^Theo dõi đơn #/ }).map((n) => n.getAttribute("aria-label"))).toEqual(["Theo dõi đơn #9", "Theo dõi đơn #8"]);
   });
   describe("T-403 đơn trên máy khi chưa đăng nhập (ADR-151)", () => {
     const MA1 = "11111111-1111-4111-8111-111111111111", MA2 = "22222222-2222-4222-8222-222222222222";
@@ -112,7 +114,8 @@ describe("T-265 tài khoản khách", () => {
       window.localStorage.setItem("don-tren-may", JSON.stringify([MA2, MA1]));
       const calls = mo(<DonKhach />, (g) => g.path === "/online-orders/lookup" ? { status: 200, body: { orders: [donMay] } } : unauthorized);
       expect(await screen.findByRole("region", { name: "Đơn 7" })).toBeTruthy();
-      expect(screen.getByText(/Đến lấy · Chờ xác nhận/)).toBeTruthy();
+      expect(within(screen.getByRole("region", { name: "Lượt của bạn" })).getByText(/Đến lấy ·/)).toBeTruthy(); // DKL-07: kênh và trạng thái ở thẻ lượt
+      expect(within(screen.getByRole("region", { name: "Lượt của bạn" })).getByText("Chờ xác nhận")).toBeTruthy();
       expect(screen.getByText(/Đây là các đơn đặt trên máy này/)).toBeTruthy();
       expect(screen.getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
       const tra = calls.filter((g) => g.path === "/online-orders/lookup");

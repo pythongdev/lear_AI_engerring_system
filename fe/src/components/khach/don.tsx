@@ -6,7 +6,6 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { RefreshCw } from "lucide-react";
 import { useInfiniteQuery, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { DongMonDaGhi } from "@/components/shared/dong-mon-da-ghi";
-import { Button } from "@/components/ui/button";
 import { call, type ApiFailure } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useApi } from "@/lib/api/provider";
@@ -15,15 +14,18 @@ import { useTheoDoi } from "@/lib/khach/tien-do-ban";
 import { hetPhien } from "@/lib/khach/session";
 import { KhungKhach, LoiDocKhach } from "./khung";
 import { MonDaDat } from "./mon-da-dat";
-import { TheLuotCuaBan, tenKenh, trangThai } from "./the-luot";
+import { ChanDon, DonKhac, ThongTinDon } from "./don-khac";
+import { TheLuotCuaBan } from "./the-luot";
 
 type Don = components["schemas"]["CustomerOrder"];
 
 // DKL-04 (cách đọc 3 của work/backlog-don-khach-luot.md): đơn chưa xong = khác bốn trạng thái kết thúc.
 const XONG = new Set(["delivered", "completed", "rejected", "cancelled"]);
 export const chuaXong = (d: Don) => !XONG.has(d.status);
-// Đơn đang theo dõi: đơn `vua-dat` nếu có trong danh sách, không thì đơn chưa xong mới nhất, không thì đơn mới nhất.
-export function donTheoDoi(ds: Don[], vuaDat: string | null): number | undefined {
+// Đơn đang theo dõi: đơn khách vừa chọn (DKL-07), không thì đơn `vua-dat`, không thì đơn chưa xong mới nhất, không thì đơn
+// mới nhất — chỉ tính đơn đang có trong danh sách.
+export function donTheoDoi(ds: Don[], vuaDat: string | null, chon?: number): number | undefined {
+  if (chon !== undefined && ds.some((d) => d.sales_order_id === chon)) return chon;
   const dau = ds.find((d) => String(d.sales_order_id) === vuaDat);
   if (dau) return dau.sales_order_id;
   const lon = (xs: Don[]) => xs.reduce<number | undefined>((m, d) => (m === undefined || d.sales_order_id > m ? d.sales_order_id : m), undefined);
@@ -32,15 +34,6 @@ export function donTheoDoi(ds: Don[], vuaDat: string | null): number | undefined
 const NHIP = 15_000;
 const nhipDocLai = (ds: Don[] | undefined) => (ds?.some(chuaXong) ? NHIP : false);
 const gioPhut = (t: number) => new Date(t).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hour12: false });
-
-function KhoiDon({ d, theoDoi }: { d: Don; theoDoi?: boolean }) {
-  return <section aria-label={`Đơn ${d.sales_order_id}`} aria-current={theoDoi ? "true" : undefined} className="space-y-2 border-b pb-4">
-    <h2 className="font-semibold">Đơn {d.sales_order_id}</h2>
-    <p><time dateTime={d.created_at}>{new Date(d.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></p>
-    <p>{tenKenh(d.channel_code)} · {trangThai[d.status] ?? d.status}</p>
-    <DongMonDaGhi lines={d.lines} total={d.total_vnd} />
-  </section>;
-}
 
 const trangThaiLuot: Record<string, string> = { awaiting_counter: "Quán chưa xác nhận", in_kitchen: "Bếp đang làm", kitchen_done: "Bếp đã làm xong" };
 
@@ -83,7 +76,8 @@ function DongPhu({ loi, dangCho, docLuc }: { loi: boolean; dangCho: boolean; doc
 
 // T-403 (ADR-151 điểm 5): không phiên khách thì đọc đơn web đặt trên máy này bằng mã máy giữ, không chuyển đăng nhập.
 // DKL-04: query `lookup` nằm ở DonKhach để nút Đọc lại đơn và dòng phụ dùng chung; phần này chỉ bày.
-function DonTrenMay({ ma, don, theoDoi }: { ma: string[]; don: UseQueryResult<{ orders: Don[] }>; theoDoi?: number }) {
+// DKL-07: danh sách đơn bày chung với nhánh tài khoản (khối theo dõi + DonKhac); phần này chỉ còn lời mời, tải, lỗi, rỗng.
+function DonTrenMay({ ma, don }: { ma: string[]; don: UseQueryResult<{ orders: Don[] }> }) {
   const error = don.error as ApiFailure | null;
   const ds = don.data?.orders ?? [];
   return <>
@@ -91,7 +85,6 @@ function DonTrenMay({ ma, don, theoDoi }: { ma: string[]; don: UseQueryResult<{ 
     {ma.length > 0 && don.isPending && <p role="status">Đang tải đơn…</p>}
     {error && <LoiDocKhach error={error} docLai={() => void don.refetch()} readAt={don.dataUpdatedAt || undefined} />}
     {(ma.length === 0 || (don.isSuccess && ds.length === 0)) && <p>Chưa có đơn nào đặt trên máy này.</p>}
-    {ds.map((d) => <KhoiDon key={d.sales_order_id} d={d} theoDoi={d.sales_order_id === theoDoi} />)}
   </>;
 }
 
@@ -120,8 +113,14 @@ export function DonKhach() {
   // Đọc sau hydrate (server không có localStorage) để không lệch HTML.
   const ban = useSyncExternalStore(khongDoi, banTrenMay, () => null);
   const ds = may ? traMay.data?.orders ?? [] : don.data?.pages.flatMap((p) => p.orders) ?? [];
-  const theoDoi = donTheoDoi(ds, vuaDat);
+  const [chon, setChon] = useState<number>();
+  const [baoChon, setBaoChon] = useState("");
+  const theoDoi = donTheoDoi(ds, vuaDat, chon);
   const donDangTheoDoi = ds.find((d) => d.sales_order_id === theoDoi);
+  const dangCho = ds.filter(chuaXong);
+  const cacDangCho = dangCho.length > 1 ? dangCho : [];
+  const truoc = ds.filter((d) => d.sales_order_id !== theoDoi && !cacDangCho.includes(d));
+  const chonDon = (id: number) => { setChon(id); setBaoChon(`Đang theo dõi đơn #${id}.`); window.scrollTo?.({ top: 0, behavior: "smooth" }); };
   const dangDung = may ? traMay : don;
   const loi = may ? traMay.isError : !!error;
   const dangDoc = dangDung.isFetching;
@@ -136,14 +135,18 @@ export function DonKhach() {
       <p className="mt-1">Giữ trang này để theo dõi. Trang tự cập nhật, bạn không cần tải lại.</p>
     </div>}
     {ban && <GoiTaiBan ma={ban} />}
-    {donDangTheoDoi && <><TheLuotCuaBan d={donDangTheoDoi} /><MonDaDat d={donDangTheoDoi} /></>}
     {don.isPending && <p role="status">Đang tải đơn…</p>}
-    {may && <DonTrenMay ma={ma} don={traMay} theoDoi={theoDoi} />}
+    {may && <DonTrenMay ma={ma} don={traMay} />}
     {error && !may && <LoiDocKhach error={error} docLai={() => void don.refetch()} readAt={don.dataUpdatedAt} />}
-    {!may && don.data && <>
-      {don.data.pages[0].orders.length === 0 && <p>Bạn chưa có đơn nào gắn với tài khoản này.</p>}
-      {ds.map((d) => <KhoiDon key={d.sales_order_id} d={d} theoDoi={d.sales_order_id === theoDoi} />)}
-      {don.hasNextPage && <Button disabled={don.isFetching} onClick={() => void don.fetchNextPage()}>{don.isFetchingNextPage ? "Đang tải…" : "Xem thêm"}</Button>}
-    </>}
+    {!may && don.data?.pages[0].orders.length === 0 && <p>Bạn chưa có đơn nào gắn với tài khoản này.</p>}
+    {donDangTheoDoi && <section aria-label={`Đơn ${donDangTheoDoi.sales_order_id}`} aria-current="true" data-component="DonDangTheoDoi" className="space-y-4">
+      <TheLuotCuaBan d={donDangTheoDoi} />
+      <MonDaDat d={donDangTheoDoi} />
+      <ThongTinDon d={donDangTheoDoi} />
+      {!chuaXong(donDangTheoDoi) && <ChanDon coDonTruoc={truoc.length > 0} />}
+    </section>}
+    <DonKhac dangCho={cacDangCho} truoc={truoc} theoDoi={theoDoi} chon={chonDon}
+      xemThem={may ? undefined : { co: !!don.hasNextPage, dang: don.isFetchingNextPage, tai: () => void don.fetchNextPage() }} />
+    <p className="sr-only" role="status">{baoChon}</p>
   </KhungKhach>;
 }

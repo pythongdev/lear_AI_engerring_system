@@ -17,7 +17,7 @@ const MAU_NHAN = { cho: "bg-brand-soft text-brand-soft-foreground", dang: "bg-mu
 const loaiNhan = (st: string) => (CHO.has(st) ? "cho" : HONG.has(st) ? "hong" : XONG.has(st) ? "xong" : "dang");
 const BIEU_TUONG_NHAN = { cho: Clock, dang: Check, xong: CircleCheck, hong: X };
 
-function NhanTrangThai({ st }: { st: string }) {
+export function NhanTrangThai({ st }: { st: string }) {
   const loai = loaiNhan(st);
   const Icon = BIEU_TUONG_NHAN[loai];
   return <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${MAU_NHAN[loai]}`}>
