@@ -13,7 +13,6 @@ src/components/khach/yeu-thich/yeu-thich.css          # T-454 — bóng đổ he
 # --- lát 7 · Giao việc (~15 chỗ) ---------------------------------------------------------------------
 # --- lát 8 · Tài khoản khách (1 chỗ) -----------------------------------------------------------------
 # --- lát 9 · Nút chat của khách (1 chỗ) --------------------------------------------------------------
-src/components/shared/o-chat-khach.tsx                # T-459 — text-white trên --brand
 
 # --- vĩnh viễn: primitive shadcn không sửa tay (ADR-100) ---------------------------------------------
 src/components/ui/dialog.tsx                          # ADR-100 — lớp phủ bg-black/10 của primitive Dialog
