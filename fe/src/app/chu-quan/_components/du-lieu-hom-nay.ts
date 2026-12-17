@@ -360,3 +360,76 @@ export function useNhipNgay(ngay: string | undefined) {
     },
   });
 }
+
+// ---- QLN-14: sổ tiền công (ADR-166). Chủ quán tự điền; máy không tính, không cộng. Kỳ do cửa quyết theo nhịp trả. ----
+export type SoTienCong = K["WageBook"];
+export type NguoiTraCong = K["PayRhythm"];
+export type DongTienCong = K["WageEntry"];
+type NhipTra = NonNullable<NguoiTraCong["pay_rhythm"]>;
+
+/** Sổ tiền công của đúng ngày bán: dòng `ngay` của hôm nay và dòng `tuan` mang ngày thứ Bảy là hôm nay. Chỉ đọc khi phiên
+ * là chủ quán (`bat`), vì người khác không thấy phần này. */
+export function useSoTienCong(ngay: string | undefined, bat: boolean) {
+  const api = useApi();
+  return useQuery<SoTienCong, ApiFailure>({
+    queryKey: ["wage-book", ngay, ngay], enabled: !!ngay && bat,
+    queryFn: async () => {
+      const r = await call(api.GET("/wage-book", { params: { query: { from: ngay!, to: ngay! } } }));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    },
+  });
+}
+
+/** Đặt nhịp · ghi · sửa · bỏ: mỗi hàm một lời gọi rồi đọc lại mọi khoá "wage-book". POST ghi không có dấu gửi lại; số
+ * trùng kỳ backend chặn bằng `wage_entry_exists`, nên chưa rõ kết quả thì chỉ đọc lại, không tự gửi lại. */
+export function useSuaTienCong() {
+  const api = useApi();
+  const qc = useQueryClient();
+  const docLai = () => qc.invalidateQueries({ queryKey: ["wage-book"] });
+  return {
+    datNhip: async (person_id: number, pay_rhythm: NhipTra) => {
+      const r = await call(api.PUT("/pay-rhythms/{person_id}", { params: { path: { person_id } }, body: { pay_rhythm } }));
+      await docLai(); return r;
+    },
+    ghi: async (body: K["WageEntryInput"]) => { const r = await call(api.POST("/wage-entries", { body })); await docLai(); return r; },
+    sua: async (wage_entry_id: number, amount_vnd: number, reason: string) => {
+      const r = await call(api.PUT("/wage-entries/{wage_entry_id}", { params: { path: { wage_entry_id } }, body: { amount_vnd, reason } }));
+      await docLai(); return r;
+    },
+    bo: async (wage_entry_id: number, reason: string) => {
+      const r = await call(api.POST("/wage-entries/{wage_entry_id}/voiding", { params: { path: { wage_entry_id } }, body: { reason } }));
+      await docLai(); return r;
+    },
+  };
+}
+
+/** Thứ trong tuần của một ngày lịch YYYY-MM-DD (0 = Chủ nhật … 6 = thứ Bảy) — đọc lịch của ngày bán backend, không đồng hồ. */
+export const thuCua = (ngay: string) => new Date(`${ngay}T00:00:00Z`).getUTCDay();
+/** Người trả theo tháng điền số của tuần vào thứ Bảy (ADR-166); người trả theo ngày điền mỗi cuối buổi. */
+export const coODienHomNay = (nhip: NguoiTraCong["pay_rhythm"], ngay: string) =>
+  nhip === "theo_ngay" || (nhip === "theo_thang" && thuCua(ngay) === 6);
+/** Dòng còn sống của người ấy cho kỳ có ngày là ngày bán. */
+export const dongCuaNguoi = (so: SoTienCong, person_id: number, ngay: string) =>
+  so.entries.find((e) => e.worker_person_id === person_id && e.period_date === ngay && e.voided_at === null);
+/** Bước *Điền tiền công* xong khi mọi người đã có nhịp trả và ai có ô hôm nay đều đã có số (suy ra 2026-12-17, QLN-14). */
+export const tienCongXong = (so: SoTienCong, ngay: string) =>
+  so.people.every((p) => p.pay_rhythm !== null && (!coODienHomNay(p.pay_rhythm, ngay) || !!dongCuaNguoi(so, p.person_id, ngay)));
+
+export function loiTienCong(failure: ApiFailure): string {
+  if (failure.kind !== "rejected") return "Chưa rõ đã lưu chưa. Đã đọc lại sổ; kiểm tra trước khi lưu lần nữa.";
+  switch (failure.code) {
+    case "invalid_request":
+      if (failure.field === "amount_vnd") return "Nhập số tiền là số nguyên lớn hơn 0.";
+      if (failure.field === "reason") return "Nhập lý do, tối đa 500 ký tự.";
+      if (failure.field === "period_date") return "Kỳ này chưa điền được (người trả theo tháng chỉ điền vào thứ Bảy). Đã đọc lại sổ.";
+      return `Chưa đúng hình (ô ${failure.field ?? "không xác định"}).`;
+    case "wage_entry_exists": return "Kỳ này đã có số tiền công. Đã đọc lại sổ.";
+    case "wage_entry_not_found": return "Dòng tiền công này đã bị bỏ hoặc không còn. Đã đọc lại sổ.";
+    case "pay_rhythm_not_set": return "Người này chưa có nhịp trả. Chọn nhịp trả trước.";
+    case "person_not_found": return "Không tìm thấy người này. Đã đọc lại sổ.";
+    case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
+    case "owner_only": return "Chỉ chủ quán ghi được tiền công.";
+    default: return `Chưa lưu được (${failure.code}).`;
+  }
+}

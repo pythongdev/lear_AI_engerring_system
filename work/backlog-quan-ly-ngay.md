@@ -347,7 +347,14 @@ lời chưa nói câu nào đi với trời nào. **Chưa làm:** chụp 390 px 
 không cộng.
 **Acceptance** test: điền số gửi đúng kỳ; người trả tháng không có ô vào ngày khác thứ Bảy; người không phải chủ quán không
 thấy phần tiền công; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-17 — Claude Code tự làm (chủ repo: *"hãy làm những việc còn lại bạn comit"*; Codex và Gemini hết hạn
+mức), nhánh `QLN-14`, worktree `../lean_wt/QLN-14`, gốc nhánh `QLN-06` ở `9c433878`. `cuoi-buoi.tsx` (`ThuTuDongNgay`: chín
+bước, dấu xong chỉ ở bước có số backend; `TraLuong`: ô điền theo nhịp, chọn nhịp cho người chưa có, sửa · bỏ có lý do), hook
+`useSoTienCong` (khoá `["wage-book", ngày, ngày]`) và `useSuaTienCong` ở `du-lieu-hom-nay.ts`; dòng §2 của route sửa cùng
+bước. Acceptance → bằng chứng (`hom-nay.test.tsx`, khối *QLN-14*): điền số gửi đúng kỳ → *thứ Bảy: điền số gửi đúng kỳ…*;
+người trả tháng không có ô ngày khác thứ Bảy → *người trả tháng không có ô vào ngày khác thứ Bảy…*; người không phải chủ quán
+không thấy → *người không phải chủ quán không thấy phần tiền công…*; thêm ca sửa, bỏ, số sai · trùng kỳ · bấm lặp, mất phản
+hồi, chọn nhịp, dấu xong của các bước. **Chưa làm:** chụp 390 px sáng/tối (QLN-16). Người duyệt: chưa có người duyệt độc lập.
 
 <a id="qln-15"></a>
 ### QLN-15 — Nhịp ngày
