@@ -250,6 +250,8 @@
 @media (prefers-reduced-motion: reduce) { .trang-van-hanh .vh-chev { transition:none; } }
 /* T-512: khối Thu tiền và dọn bàn — dòng bàn dùng .vh-rows; nút 44 px; Chờ dọn viền đứt trên nền trung tính (chữ nói nghĩa, ADR-152 điểm 4). */
 .trang-van-hanh .vh-thu li .r { display:flex; align-items:center; gap:8px; }
+.trang-van-hanh .vh-thu li .vh-badge { margin-left:8px; vertical-align:middle; }
+.trang-van-hanh .vh-o-nhap { min-height:44px; font-size:16px; }
 .trang-van-hanh .vh-badge.cleaning, .trang-van-hanh .table-tile.cleaning { border-style:dashed; border-color:var(--vh-muted); background:var(--vh-field); color:var(--vh-text); }
 .trang-van-hanh .vh-thu-tong { font-size:16px; margin:0; }
 .trang-van-hanh .vh-thu-tong b { font-size:24px; font-variant-numeric:tabular-nums; }
