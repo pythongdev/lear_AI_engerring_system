@@ -34,6 +34,18 @@
   Giá trên trang thật đến từ POST /price-quotes; bản này giả lời gọi đó bằng bảng số minh hoạ và
   trạng thái "Đang tính giá…" — FE thật KHÔNG tự nhân/cộng giá. Canh bánh cuốn 0đ hiện "Miễn phí".
   Tên món theo master_plan/shop-facts.md §4.3; giá chỉ minh hoạ.
+
+  2026-12-20 (bổ sung, chủ repo: "làm thêm phần tạo món yêu thích"): khối DungBoMon — màn dựng bộ
+  mở từ *Tạo món yêu thích* và nút *Sửa* của bộ riêng; luồng giữ đúng dung-dia.tsx (T-508: không đĩa,
+  không đũa, không kéo thả): bốn bước Chọn bánh · Chọn nhân · Món kèm · Đặt tên, bước đã qua bấm lùi
+  được; Chọn bánh là lưới hai cột chạm để +1 (số đếm trên ô là phản hồi), kèm Combo và *Từ món bạn
+  đã thả tim*, nút *Chỉ chọn món kèm*; Chọn nhân là chip radio Nhân · Lượng nhân (chỉ khi Thịt) ·
+  Trứng, đổi lựa chọn trùng dòng khác thì gộp số; Món kèm có Giò bán rời và khung đếm bát canh theo
+  mức rau (Ít rau mặc định, Miễn phí); Đặt tên có ô tên 1–60 ký tự và bảng *Bộ gồm*. Phiếu bếp gập ở
+  đáy (dưới 1024 px), mở ra sửa − số + và *Bỏ* từng dòng; luật ≤ 20 dòng · 1–99 phần · dòng hết bán
+  phải bỏ trước khi lưu chép từ dung-dia.tsx. Thay đổi đề xuất: thanh bốn vạch tiến độ thay chữ bước,
+  ô chọn có ảnh 4:3 + nút + 32 px trên ảnh, gợi ý lý do nút Tiếp bị tắt nằm ngay trên nút.
+  Bố cục ≥ 1024 px (lưới ba cột · phiếu bếp dính phải) giữ như dòng /khach/yeu-thich của 01-khung-fe.md.
 -->
 <style>
 :root{
@@ -277,6 +289,94 @@ details.parts ul{margin:8px 0 0;padding-left:18px;color:var(--muted-foreground)}
 .confirm .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn-danger{background:var(--destructive);color:#fff}
 
+
+/* ===== màn dựng bộ món (Tạo / Sửa món yêu thích) ===== */
+.builder{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;background:var(--background)}
+.builder[hidden]{display:none}
+.b-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:14px 16px 6px}
+.b-head .eyebrow{margin-bottom:2px}
+.b-head h2{margin:0;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.b-steps ol{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0;padding:4px 16px 8px;list-style:none}
+.b-steps button{position:relative;width:100%;min-height:44px;padding:12px 0 0;border:0;background:none;text-align:left;font-size:12px;line-height:1.3;color:var(--muted-foreground)}
+.b-steps button::before{content:"";position:absolute;top:2px;left:0;right:0;height:4px;border-radius:999px;background:var(--border)}
+.b-steps button[data-done]::before,.b-steps button[aria-current]::before{background:var(--brand)}
+.b-steps button[data-done]{color:var(--foreground)}
+.b-steps button[aria-current]{color:var(--brand-soft-foreground);font-weight:700}
+.b-steps button:disabled{cursor:default}
+.b-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px 24px}
+.step-t{margin:0;font-size:18px;font-weight:700;line-height:1.3}
+.step-t:focus{outline:none}
+.step-d{margin:4px 0 16px;font-size:14px;color:var(--muted-foreground)}
+.sub-h{margin:24px 0 10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;text-align:left;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden;transition:border-color var(--t),box-shadow var(--t)}
+.tile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--muted)}
+.tile .tn{padding:8px 10px 0;font-weight:600;font-size:14px;line-height:1.3}
+.tile .ts{padding:2px 10px 0;font-size:12px;line-height:1.35;color:var(--muted-foreground)}
+.tile .tp{padding:4px 10px 10px;color:var(--brand);font-weight:700;font-size:14px}
+.tile .pl{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--card);color:var(--brand);box-shadow:0 1px 3px oklch(0 0 0/.2)}
+.tile .cnt{position:absolute;top:8px;left:8px;display:grid;place-items:center;min-width:32px;height:32px;padding:0 8px;border-radius:999px;background:var(--brand);color:var(--brand-foreground);font-weight:700;font-size:15px}
+.tile[data-picked]{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.tile:disabled img{filter:grayscale(1);opacity:.55}
+.tile:disabled .tp{color:var(--muted-foreground);font-weight:600}
+.tile:active:not(:disabled){transform:scale(.98)}
+.only-kem{margin-top:16px}
+.fill{padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.fill + .fill{margin-top:12px}
+.fill-h{display:flex;align-items:center;gap:10px}
+.fill-h img{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}
+.fill-h h4{margin:0;font-size:16px;line-height:1.35}
+.fill-h p{margin:0;font-size:13px;color:var(--muted-foreground)}
+.fill .warn{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--destructive)}
+.fill ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--muted-foreground)}
+fieldset.cg{margin:12px 0 0;padding:0;border:0;min-width:0}
+fieldset.cg legend{margin-bottom:6px;padding:0;font-size:13px;font-weight:600;color:var(--muted-foreground)}
+.cg .opts{display:flex;flex-wrap:wrap;gap:8px}
+.cg label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:999px;font-size:14px;cursor:pointer;background:var(--card)}
+.cg label svg{display:none}
+.cg label[data-on]{background:var(--brand-soft);color:var(--brand-soft-foreground);border-color:color-mix(in oklab,var(--brand) 45%,transparent);font-weight:600}
+.cg label[data-on] svg{display:block}
+.cg label:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+.cg fieldset:disabled label{opacity:.5;cursor:not-allowed}
+.countf{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.countf ul{margin:8px 0 0;padding:0;list-style:none}
+.countf li{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:6px;min-height:52px;border-top:1px dashed var(--border)}
+.countf li:first-child{border-top:0}
+.countf output{min-width:28px;text-align:center;font-weight:700}
+.countf .tot{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:14px;font-weight:600;text-align:right}
+.sq{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--card)}
+.sq:disabled{opacity:.35}
+.name-panel .field{margin-top:4px}
+.recap{margin:16px 0 0;padding:0;list-style:none;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.recap li{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-top:1px dashed var(--border);font-size:14px}
+.recap li:first-child{border-top:0}
+.recap .o{display:block;font-size:13px;color:var(--muted-foreground)}
+.ticket{position:relative;z-index:2;padding:6px 16px 12px;background:var(--card);border-top:1px solid var(--border);box-shadow:0 -6px 16px oklch(0 0 0/.06)}
+.t-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0;border:0;background:none;text-align:left}
+.t-toggle .tl{flex:1;min-width:0;font-size:13px;color:var(--muted-foreground)}
+.t-toggle .tl b{display:block;font-size:15px;color:var(--foreground)}
+.t-toggle .price{font-size:17px;text-align:right}
+.t-toggle .price.calc{font-size:14px}
+.t-toggle > svg{transition:transform var(--t)}
+.t-toggle[aria-expanded="true"] > svg{transform:rotate(180deg)}
+.t-details{max-height:260px;overflow-y:auto;margin-top:2px;border-top:1px dashed var(--border)}
+.t-details[hidden]{display:none}
+.t-line{padding:10px 0;border-bottom:1px dashed var(--border)}
+.t-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.t-row h4{margin:0;font-size:15px;line-height:1.35}
+.t-o{margin:2px 0 6px;font-size:13px;color:var(--muted-foreground)}
+.t-line .warn{margin:2px 0 6px;font-size:13px;font-weight:600;color:var(--destructive)}
+.t-empty{margin:0;padding:12px 0;font-size:14px;color:var(--muted-foreground)}
+.t-hint{margin:4px 0 0;font-size:13px;color:var(--muted-foreground)}
+.t-hint:empty{display:none}
+.t-hint[data-loi]{color:var(--destructive);font-weight:600}
+.t-actions{display:grid;grid-template-columns:48px 1fr;gap:8px;margin-top:8px}
+.t-actions.end{grid-template-columns:48px auto 1fr}
+.t-actions .btn{min-height:48px}
+.t-actions .back{padding:0;width:48px}
+.t-bao{margin:8px 0 0;font-size:14px}
+.t-bao a{display:inline-flex;align-items:center;min-height:44px;color:var(--brand-soft-foreground);font-weight:700}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -369,6 +469,17 @@ details.parts ul{margin:8px 0 0;padding-left:18px;color:var(--muted-foreground)}
     <p id="cDelD">Bộ sẽ mất khỏi danh sách. Các món yêu thích lẻ vẫn giữ nguyên.</p>
     <div class="row"><button class="btn btn-outline" type="button" data-close>Giữ bộ</button><button class="btn btn-danger" type="button" id="cDelOk">Xoá bộ</button></div>
   </div>
+
+  <div class="builder" id="builder" role="dialog" aria-modal="true" aria-labelledby="bTitle" aria-describedby="bDesc" hidden data-khoi="DungBoMon">
+    <header class="b-head" data-khoi="DungBoMon · đầu">
+      <div><p class="eyebrow">Theo khẩu vị của bạn</p><h2 id="bTitle">Tạo món yêu thích</h2></div>
+      <button class="icon-btn" type="button" id="bClose" aria-label="Đóng màn dựng bộ món"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <p class="sr-only" id="bDesc">Chọn món bạn thích và lưu thành bộ món của mình qua bốn bước.</p>
+    <nav class="b-steps" aria-label="Các bước dựng bộ món" data-khoi="DungBoMon · bốn bước"><ol id="bSteps"></ol></nav>
+    <section class="b-scroll" id="bScroll" aria-labelledby="bStepT" data-khoi="DungBoMon · lưới chọn"></section>
+    <aside class="ticket" aria-label="Phiếu bếp" id="bTicket" data-khoi="PhieuBep"></aside>
+  </div>
 </div>
 
 <script>
@@ -434,7 +545,7 @@ function setCard(s) {
     <ul>${s.lines.map((l) => `<li><span class="q">${l[0]}×</span><span class="${l[2] ? "" : "off"}">${l[1]}</span>${l[2] ? "" : ' <span class="badge badge-off">Tạm hết</span>'}</li>`).join("")}</ul>
     <div class="set-foot"><span class="muted">${parts} phần</span>${any ? (pricing ? '<span class="price calc">Đang tính giá…</span>' : `<span class="price">${fmt(s.total)}</span>`) : '<span class="muted">Không có món còn bán</span>'}</div>
     <div class="set-actions">
-      ${s.kind === "rieng" ? `<button class="btn btn-outline" type="button" aria-label="Sửa bộ ${s.name}">${ICON.edit}Sửa</button>` : ""}
+      ${s.kind === "rieng" ? `<button class="btn btn-outline" type="button" data-edit="${s.id}" aria-label="Sửa bộ ${s.name}">${ICON.edit}Sửa</button>` : ""}
       <button class="btn btn-ghost" type="button" data-del="${s.id}"${s.kind === "rieng" ? "" : " style=\"grid-column:1/-1\""} aria-label="Xoá bộ ${s.name}">${ICON.trash}Xoá</button>
       <button class="btn btn-soft" type="button" data-addset="${s.id}" ${any ? "" : "disabled"}>${ICON.cart}Thêm vào giỏ</button>
     </div>
@@ -498,7 +609,7 @@ function createBlock() {
     <p class="eyebrow">Theo khẩu vị của bạn</p><h2 id="hCreate">Một bộ món, đúng ý mình</h2>
     <p class="muted">Tự chọn món quen, đặt tên riêng và lưu lại cho lần sau.</p>
     <ol class="steps" aria-label="Bốn bước dựng bộ món"><li>Chọn bánh</li><li>Chọn nhân</li><li>Món kèm</li><li>Đặt tên</li></ol>
-    <button class="btn btn-primary" type="button">${ICON.plus}Tạo món yêu thích</button></section>`;
+    <button class="btn btn-primary" type="button" data-create>${ICON.plus}Tạo món yêu thích</button></section>`;
 }
 
 function render() {
@@ -558,6 +669,9 @@ function closeAll() { document.querySelectorAll(".sheet.on,.confirm.on").forEach
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest("button,a"); if (!t) return;
+  if (t.closest("#builder")) { bClick(t); return; }
+  if (t.hasAttribute("data-create")) { moDung(null, t); return; }
+  if (t.dataset.edit) { moDung(sets.find((x) => x.id === t.dataset.edit), t); return; }
   if (t.dataset.state) { state = t.dataset.state; document.querySelectorAll("[data-state]").forEach((b) => b.setAttribute("aria-pressed", b === t)); lines = clone(LINES0); sets = clone(SETS0); saved = clone(SAVED0); render(); return; }
   if (t.id === "tDark" || t.id === "pDark") {
     const on = !phone.classList.contains("dark"); phone.classList.toggle("dark", on); document.body.classList.toggle("dark-page", on);
@@ -595,6 +709,179 @@ $("#formNew").addEventListener("submit", (e) => {
   if (m) { $("#setName").setAttribute("aria-invalid", "true"); $("#setName").setAttribute("aria-describedby", "setNameHint setNameErr"); $("#setNameErr").textContent = m; $("#setNameErr").hidden = false; $("#setName").focus(); return; }
   saved.push({ id: "n" + Date.now(), kind: "da_luu", name: v.trim(), lines: onLines().map((l) => [l.qty, l.name, true]), total: total() });
   closeAll(); render(); toast(`Đã lưu bộ ${v.trim()}.`);
+});
+
+
+// ===== Màn dựng bộ món. Trang thật: món, nhóm lựa chọn, giá niêm yết từ GET /menu; phiếu bếp từ POST /price-quotes.
+const MENU = {
+  trung: { name: "Suất trứng", img: "suat-trung.jpeg", nhan: true, trung: true, gia: { chay: 20000, vua: 25000, nhieu: 30000 }, on: true },
+  gio: { name: "Suất giò", img: "suat-gio.jpeg", nhan: true, gia: { chay: 21000, vua: 25000, nhieu: 29000 }, on: true },
+  btrung: { name: "Bánh trứng bán rời", img: "trung.jpeg", nhan: true, trung: true, gia: { chay: 8000, vua: 9000, nhieu: 10000 }, on: true },
+  banh: { name: "Suất bánh cuốn", img: "banh-cuon-minh-hoa.jpg", nhan: true, gia: { chay: 3000, vua: 4000, nhieu: 5000 }, on: false },
+  combo: { name: "Combo Đầy đủ", img: "suat-day-du.jpeg", combo: true, parts: ["3 × Bánh cuốn · Thịt · Vừa", "1 × Trứng chín", "1 × Giò"], gia: 30000, on: true },
+  gioroi: { name: "Giò bán rời", img: "gio.jpeg", kem: true, gia: 9000, on: true },
+  canh: { name: "Canh bánh cuốn", img: "banh-cuon.png", canh: true, gia: 0, on: true },
+};
+const TEN_TRUNG = { chin: "Chín", tai: "Tái", vang: "Vàng" }, TEN_RAU = { khong: "Không rau", it: "Ít rau", nhieu: "Nhiều rau" };
+const BUOC = ["Chọn bánh", "Chọn nhân", "Món kèm", "Đặt tên"];
+const BUOC_T = ["Chọn bánh", "Chọn nhân", "Món kèm", "Đặt tên và lưu"];
+const BUOC_D = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng món đã chọn.", "Thêm món bạn thích, hoặc tiếp tục nếu đã đủ.", "Đặt một cái tên để dễ tìm lại lần sau."];
+const TU_TEN = { "Suất trứng": { item: "trung", nhan: "thit", luong: "vua", trung: "chin" }, "Suất giò": { item: "gio", nhan: "thit", luong: "vua" },
+  "Canh bánh cuốn": { item: "canh", rau: "it" }, "Combo Đầy đủ": { item: "combo" }, "Suất bánh cuốn": { item: "banh", nhan: "chay" }, "Giò bán rời": { item: "gioroi" } };
+const DA_THICH = [{ item: "trung", nhan: "thit", luong: "vua", trung: "chin" }, { item: "combo" }, { item: "gio", nhan: "thit", luong: "nhieu" }, { item: "gioroi" }, { item: "canh", rau: "it" }];
+const macDinh = (id) => { const m = MENU[id]; return m.nhan ? { item: id, nhan: "thit", luong: "vua", trung: m.trung ? "chin" : null } : { item: id }; };
+const khoa = (d) => [d.item, d.nhan, d.nhan === "thit" ? d.luong : "", d.trung, d.rau].join("|");
+const giaDong = (d) => { const m = MENU[d.item]; return d.qty * (typeof m.gia === "number" ? m.gia : m.gia[d.nhan === "chay" ? "chay" : d.luong]); };
+const giaTu = (m) => typeof m.gia === "number" ? fmt(m.gia) : "từ " + fmt(Math.min(...Object.values(m.gia)));
+const moTaLC = (d) => { const m = MENU[d.item]; if (m.combo) return m.parts.join(" · ");
+  return [d.nhan ? (d.nhan === "chay" ? "Chay" : "Thịt · " + (d.luong === "nhieu" ? "Nhiều" : "Vừa")) : "", d.trung ? "Trứng " + TEN_TRUNG[d.trung].toLowerCase() : "", d.rau ? TEN_RAU[d.rau] : ""].filter(Boolean).join(" · "); };
+const B = { editId: null, step: 0, reached: 0, lines: [], name: "", ticket: false, loi: "", bao: "", pricing: false, opener: null };
+const ICON_L = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+const ICON_R = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+const ICON_UP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+
+function bQuote() { B.pricing = true; bTicket(); clearTimeout(bQuote.t); bQuote.t = setTimeout(() => { B.pricing = false; bTicket(); }, 600); }
+function loiDong() { const L = B.lines; return !L.length ? "Hãy chọn ít nhất một món." : L.length > 20 ? "Mỗi bộ chỉ có tối đa 20 dòng món."
+  : L.some((d) => !d.on) ? "Có món hết bán. Hãy bỏ dòng hết bán trước khi lưu bộ." : ""; }
+const loiTen = () => { const n = [...B.name.trim()].length; return n < 1 || n > 60 ? "Tên bộ cần từ 1 đến 60 ký tự." : ""; };
+const thieu = () => B.step === 3 ? loiDong() || loiTen() : !B.lines.length ? "Hãy chọn ít nhất một món để tiếp tục." : "";
+
+function moDung(set, opener) {
+  B.opener = opener; B.editId = set ? set.id : null; B.step = 0; B.reached = set ? 3 : 0; B.name = set ? set.name : ""; B.ticket = false; B.loi = ""; B.bao = ""; B.cham = false;
+  B.lines = set ? set.lines.map(([qty, ten, on]) => ({ ...TU_TEN[ten], qty, on })) : [];
+  $("#bTitle").textContent = set ? "Sửa món yêu thích" : "Tạo món yêu thích";
+  $("#builder").hidden = false; bAll(); bQuote(); setTimeout(() => $("#bClose").focus(), 30);
+}
+function dongDung() { $("#builder").hidden = true; B.opener && B.opener.focus && B.opener.focus(); }
+function sang(s) { B.step = s; B.reached = Math.max(B.reached, s); B.loi = ""; bAll(); $("#bScroll").scrollTop = 0; requestAnimationFrame(() => $("#bStepT").focus()); }
+
+function them(d) {
+  const i = B.lines.findIndex((v) => v.on && khoa(v) === khoa(d));
+  if (i < 0 && B.lines.length >= 20) { B.loi = "Mỗi bộ chỉ có tối đa 20 dòng món."; bTicket(); return; }
+  if (i >= 0 && B.lines[i].qty >= 99) { B.loi = "Số lượng phải từ 1 đến 99."; bTicket(); return; }
+  B.loi = ""; if (i < 0) B.lines.push({ ...d, qty: 1, on: true }); else B.lines[i].qty++;
+  bContent(); bQuote();
+}
+const demDong = (d) => { const v = B.lines.find((x) => x.on && khoa(x) === khoa(d)); return v ? v.qty : 0; };
+
+function tile(d, sub) {
+  const m = MENU[d.item], n = demDong(d), full = (!n && B.lines.length >= 20) || n >= 99;
+  return `<button type="button" class="tile" data-them='${JSON.stringify(d)}' ${n ? "data-picked" : ""} ${!m.on || full ? "disabled" : ""}
+    aria-label="${m.on ? `Thêm ${m.name}${sub ? " · " + sub : ""}${n ? `, đã chọn ${n}` : ""}` : `Tạm hết hôm nay: ${m.name}`}">
+    <img src="${IMG + m.img}" alt="" loading="lazy" width="160" height="120">
+    ${n ? `<span class="cnt" aria-hidden="true">${n}</span>` : ""}${m.on ? `<span class="pl" aria-hidden="true">${ICON.plusSm}</span>` : ""}
+    <span class="tn">${m.name}</span>${sub ? `<span class="ts">${sub}</span>` : ""}
+    <span class="tp">${m.on ? giaTu(m) : "Tạm hết hôm nay"}</span></button>`;
+}
+function chips(i) {
+  const d = B.lines[i], m = MENU[d.item], dis = d.on ? "" : "disabled";
+  const nhom = (ten, key, opts) => `<fieldset class="cg" ${dis}><legend>${ten}</legend><div class="opts">${opts.map(([v, t]) =>
+    `<label ${d[key] === v ? "data-on" : ""}><input class="sr-only" type="radio" name="lc-${i}-${key}" data-dong="${i}" data-key="${key}" value="${v}" ${d[key] === v ? "checked" : ""}>${ICON.check}${t}</label>`).join("")}</div></fieldset>`;
+  return nhom("Nhân", "nhan", [["chay", "Chay"], ["thit", "Thịt"]])
+    + (d.nhan === "thit" ? nhom("Lượng nhân", "luong", [["vua", "Vừa"], ["nhieu", "Nhiều"]]) : "")
+    + (m.trung ? nhom("Trứng", "trung", [["chin", "Chín"], ["tai", "Tái"], ["vang", "Vàng"]]) : "");
+}
+function bContent() {
+  const s = B.step, head = `<p class="eyebrow">Bước ${s + 1} / 4</p><h3 class="step-t" id="bStepT" tabindex="-1">${BUOC_T[s]}</h3><p class="step-d">${BUOC_D[s]}</p>`;
+  let h = "";
+  if (s === 0) h = `<div class="tiles">${["trung", "gio", "btrung", "banh"].map((id) => tile(macDinh(id))).join("")}</div>
+    <h4 class="sub-h">Hoặc lấy nguyên combo</h4><div class="tiles">${tile({ item: "combo" }, "3 bánh · 1 trứng · 1 giò")}</div>
+    <h4 class="sub-h">Từ món bạn đã thả tim</h4><div class="tiles">${DA_THICH.map((d) => tile(d, moTaLC(d))).join("")}</div>
+    <button class="btn btn-ghost only-kem" type="button" data-sang="2">Chỉ chọn món kèm ${ICON_R}</button>`;
+  if (s === 1) {
+    const can = B.lines.map((d, i) => [d, i]).filter(([d]) => MENU[d.item].nhan || MENU[d.item].combo);
+    h = can.length ? can.map(([d, i]) => { const m = MENU[d.item]; return `<section class="fill" aria-label="Chọn nhân ${m.name}">
+      <div class="fill-h"><img src="${IMG + m.img}" alt="" width="56" height="56"><div><h4>${m.name}</h4><p>Số lượng: ${d.qty}</p></div></div>
+      ${d.on ? "" : '<p class="warn">Hết bán — bỏ trước khi lưu</p>'}
+      ${m.combo ? `<ul>${m.parts.map((p) => `<li>${p}</li>`).join("")}</ul>` : chips(i)}</section>`; }).join("")
+      : '<p class="note">Các món đã chọn không có lựa chọn nhân.</p>';
+  }
+  if (s === 2) {
+    const tong = ["khong", "it", "nhieu"].reduce((n, r) => n + demDong({ item: "canh", rau: r }), 0);
+    h = `<div class="tiles">${tile({ item: "gioroi" })}</div>
+      <section class="countf" aria-label="Canh bánh cuốn" data-khoi="KhungDemLuaChon">
+        <div class="fill-h"><img src="${IMG}banh-cuon.png" alt="" width="56" height="56"><div><h4>Canh bánh cuốn</h4><span class="badge badge-mon">Miễn phí</span></div></div>
+        <p class="step-d" style="margin:8px 0 0">Chọn bao nhiêu bát cũng được, mỗi bát một mức rau.</p>
+        <ul aria-label="Rau của Canh bánh cuốn">${["khong", "it", "nhieu"].map((r) => { const n = demDong({ item: "canh", rau: r }), t = `canh bánh cuốn ${TEN_RAU[r].toLowerCase()}`;
+          return `<li><span>${TEN_RAU[r]}${r === "it" ? ' <span class="muted">(mặc định)</span>' : ""}</span>
+            <button class="sq" type="button" data-canh="${r}" data-d="-1" aria-label="Bớt một bát ${t}" ${n ? "" : "disabled"}>${ICON.minus}</button>
+            <output aria-live="polite" aria-label="Số bát ${t}">${n}</output>
+            <button class="sq" type="button" data-canh="${r}" data-d="1" aria-label="Thêm một bát ${t}" ${n >= 99 || (!n && B.lines.length >= 20) ? "disabled" : ""}>${ICON.plus}</button></li>`; }).join("")}</ul>
+        <p class="tot">Tổng: ${tong} bát</p></section>`;
+  }
+  if (s === 3) h = `<div class="name-panel"><div class="field"><label for="bName">Tên bộ món</label>
+      <input id="bName" autocomplete="off" maxlength="80" value="${B.name.replace(/"/g, "&quot;")}" placeholder="Ví dụ: Bữa sáng cả nhà" aria-describedby="bNameHint bHint">
+      <div class="hint" id="bNameHint"><span>Lưu lại trong Bộ món của bạn, để lần sau chọn món nhanh hơn.</span><span id="bNameCount">${[...B.name.trim()].length}/60</span></div></div>
+      <h4 class="sub-h">Bộ gồm</h4><ul class="recap">${B.lines.map((d) => `<li><span>${MENU[d.item].name}${d.on ? "" : ' <span class="badge badge-off">Tạm hết</span>'}<span class="o">${moTaLC(d) || "Không có lựa chọn"}</span></span><b>×${d.qty}</b></li>`).join("") || '<li class="muted">Chưa có món nào.</li>'}</ul></div>`;
+  $("#bScroll").innerHTML = head + h + (B.lines.length >= 20 ? '<p class="note" role="status" style="margin-top:16px">Mỗi bộ chỉ có tối đa 20 dòng món.</p>' : "");
+}
+function bSteps() {
+  $("#bSteps").innerHTML = BUOC.map((t, i) => `<li><button type="button" data-buoc="${i}" ${i < B.step ? "data-done" : ""} ${i === B.step ? 'aria-current="step"' : ""} ${i > B.reached ? "disabled" : ""}>${i + 1}. ${t}</button></li>`).join("");
+}
+function bTicket() {
+  const L = B.lines, on = L.filter((d) => d.on), th = thieu(), s = B.step;
+  const tong = !L.length ? '<span class="muted">—</span>' : !on.length ? '<span class="price calc">Có món hết bán</span>' : B.pricing ? '<span class="price calc">Đang tính giá…</span>' : `<span class="price">${fmt(on.reduce((n, d) => n + giaDong(d), 0))}</span>`;
+  $("#bTicket").innerHTML = `<button type="button" class="t-toggle" id="bToggle" aria-expanded="${B.ticket}" aria-controls="bDetails">
+      <span class="tl"><b>Phiếu bếp</b>${L.length ? `${L.length} dòng · ${L.reduce((n, d) => n + d.qty, 0)} phần` : "Chưa chọn món"}</span>${tong}${ICON_UP}</button>
+    <div class="t-details" id="bDetails" ${B.ticket ? "" : "hidden"}>${L.length ? L.map((d, i) => { const m = MENU[d.item]; return `<section class="t-line" aria-label="Dòng ${i + 1}: ${m.name}">
+      <div class="t-row"><h4>${m.name}</h4>${d.on ? (B.pricing ? '<span class="price calc">Đang tính giá…</span>' : `<span class="price">${fmt(giaDong(d))}</span>`) : ""}</div>
+      ${moTaLC(d) ? `<p class="t-o">${moTaLC(d)}</p>` : ""}${d.on ? "" : '<p class="warn">Hết bán — bỏ trước khi lưu</p>'}
+      <div class="t-row"><div class="stepper" role="group" aria-label="Số lượng ${m.name}">
+        <button type="button" data-tqty="${i}" data-d="-1" aria-label="Giảm số lượng ${m.name}" ${!d.on || d.qty <= 1 ? "disabled" : ""}>${ICON.minus}</button><output>${d.qty}</output>
+        <button type="button" data-tqty="${i}" data-d="1" aria-label="Tăng số lượng ${m.name}" ${!d.on || d.qty >= 99 ? "disabled" : ""}>${ICON.plus}</button></div>
+        <button class="btn btn-ghost" type="button" data-bo="${i}" aria-label="Bỏ ${m.name}">${ICON.trash}Bỏ</button></div></section>`; }).join("") : '<p class="t-empty">Chạm vào món ở trên để thêm vào phiếu.</p>'}
+      ${L.some((d) => !d.on) && on.length ? '<p class="t-hint">Giá chỉ gồm các dòng còn bán.</p>' : ""}</div>
+    <p class="t-hint" id="bHint" ${s === 3 && th && (B.cham || loiDong()) ? 'role="alert" data-loi' : ""}>${th}</p>${B.loi ? `<p class="t-hint" role="alert" data-loi>${B.loi}</p>` : ""}
+    <div class="t-actions ${s === 3 ? "end" : ""}" role="group" aria-label="Chuyển bước dựng bộ món">
+      <button class="btn btn-outline back" type="button" data-sang="${s - 1}" aria-label="Quay lại" ${s === 0 ? "disabled" : ""}>${ICON_L}</button>
+      ${s === 3 ? `<button class="btn btn-outline" type="button" id="bCart" ${on.length ? "" : "disabled"}>${ICON.cart}Vào giỏ</button>` : ""}
+      ${s < 3 ? `<button class="btn btn-primary" type="button" data-sang="${s + 1}" aria-describedby="bHint" ${th ? "disabled" : ""}>${BUOC[s + 1]}${ICON_R}</button>`
+        : `<button class="btn btn-primary" type="button" id="bSave" aria-describedby="bHint" ${th ? "disabled" : ""}>Lưu</button>`}</div>
+    ${B.bao ? `<p class="t-bao" role="status">${B.bao} <a href="#gio">Xem giỏ hàng</a></p>` : ""}`;
+}
+function bAll() { bSteps(); bContent(); bTicket(); }
+
+function bClick(t) {
+  if (t.id === "bClose") { dongDung(); return; }
+  if (t.dataset.buoc !== undefined) { sang(+t.dataset.buoc); return; }
+  if (t.dataset.sang !== undefined) { sang(+t.dataset.sang); return; }
+  const giuTieuDiem = (sel) => { const el = $(sel); (el && !el.disabled ? el : $("#bStepT")).focus(); };
+  if (t.dataset.them) { const sel = `[data-them="${CSS.escape(t.dataset.them)}"]`; them(JSON.parse(t.dataset.them)); giuTieuDiem(sel); return; }
+  if (t.dataset.canh) { const d = { item: "canh", rau: t.dataset.canh };
+    const sel = `[data-canh="${t.dataset.canh}"][data-d="${t.dataset.d}"]`;
+    if (+t.dataset.d > 0) { them(d); giuTieuDiem(sel); return; }
+    const i = B.lines.findIndex((v) => khoa(v) === khoa(d)); if (i < 0) return;
+    if (B.lines[i].qty <= 1) B.lines.splice(i, 1); else B.lines[i].qty--; B.loi = ""; bContent(); bQuote(); giuTieuDiem(sel); return; }
+  if (t.id === "bToggle") { B.ticket = !B.ticket; bTicket(); $("#bToggle").focus(); return; }
+  if (t.dataset.tqty !== undefined) { const d = B.lines[+t.dataset.tqty]; d.qty = Math.min(99, Math.max(1, d.qty + +t.dataset.d)); B.loi = ""; bContent(); bQuote(); $(`[data-tqty="${t.dataset.tqty}"][data-d="${t.dataset.d}"]`)?.focus(); return; }
+  if (t.dataset.bo !== undefined) { B.lines.splice(+t.dataset.bo, 1); B.loi = ""; bContent(); bQuote(); $("#bToggle").focus(); return; }
+  if (t.id === "bCart") { B.bao = `Đã thêm ${B.name.trim() || "các món đã chọn"} vào giỏ hàng.`; bTicket(); return; }
+  if (t.id === "bSave") {
+    if (thieu()) return;
+    const data = { kind: "rieng", name: B.name.trim(), lines: B.lines.map((d) => [d.qty, MENU[d.item].name + (moTaLC(d) && !MENU[d.item].combo ? " · " + moTaLC(d) : ""), d.on]),
+      total: B.lines.reduce((n, d) => n + (d.on ? giaDong(d) : 0), 0) };
+    const cu = sets.find((x) => x.id === B.editId);
+    if (cu) Object.assign(cu, data); else sets.push({ id: "r" + Date.now(), ...data });
+    $("#builder").hidden = true; render(); toast(`Đã lưu bộ ${data.name}.`); $(`[data-create]`)?.focus(); return;
+  }
+}
+$("#builder").addEventListener("change", (e) => {
+  const el = e.target; if (!el.dataset.dong) return;
+  const i = +el.dataset.dong, moi = { ...B.lines[i], [el.dataset.key]: el.value };
+  const trung = B.lines.findIndex((v, j) => j !== i && khoa(v) === khoa(moi));
+  if (trung < 0) B.lines[i] = moi;
+  else if (B.lines[trung].qty + moi.qty > 99) { B.loi = "Số lượng phải từ 1 đến 99."; bAll(); return; }
+  else { B.lines[trung].qty += moi.qty; B.lines.splice(i, 1); }
+  B.loi = ""; bContent(); bQuote();
+  const lai = $(`input[name="${el.name}"][value="${el.value}"]`) || $("#bStepT"); lai.focus();
+});
+$("#builder").addEventListener("input", (e) => { if (e.target.id !== "bName") return; B.name = e.target.value; B.cham = true; $("#bNameCount").textContent = `${[...B.name.trim()].length}/60`; bTicket(); });
+$("#builder").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.stopPropagation(); dongDung(); return; }
+  if (e.key !== "Tab") return;
+  const f = [...$("#builder").querySelectorAll("button:not(:disabled),input:not(:disabled),a[href],[tabindex='0']")].filter((x) => x.offsetParent);
+  if (!f.length) return; const a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
 });
 
 quote();
