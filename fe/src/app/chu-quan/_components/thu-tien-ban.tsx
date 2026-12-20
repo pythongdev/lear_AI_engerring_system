@@ -55,10 +55,9 @@ export function KhoiThuTien({ data, duocGhi, laChu }: { data: BangVanHanh; duocG
         const cho = p.session_status === "awaiting_payment";
         const thieu = p.items.some((i) => i.missing > 0);
         return <li key={`p-${p.table_session_id}`}>
-          <div className="min-w-0"><b>{nhanBan(p)}</b>
+          <div className="min-w-0"><b>{nhanBan(p)}</b>{cho && <span className="vh-badge warn">◆ Chờ thanh toán</span>}
             <small>{cho ? "Phải thu" : "Bánh đã ra"} {tien(p.served_amount_vnd)}{thieu && " · còn món chưa ra"}</small></div>
           <span className="r">
-            {cho && <span className="vh-badge warn">◆ Chờ thanh toán</span>}
             {duocGhi && (cho
               ? <Button className="vh-primary vh-sm" disabled={dangGhi} aria-label={`Thu tiền ${nhanBan(p)}`} onClick={() => { setBao(""); setThu(p); }}>Thu tiền</Button>
               : <Button variant="outline" className="vh-sm" disabled={dangGhi} aria-label={`Tính tiền ${nhanBan(p)}`} onClick={() => void tinhTien(p)}>Tính tiền</Button>)}
@@ -66,8 +65,8 @@ export function KhoiThuTien({ data, duocGhi, laChu }: { data: BangVanHanh; duocG
         </li>;
       })}
       {choDon.map((b) => <li key={`b-${b.dining_table_id}`}>
-        <div className="min-w-0"><b>{tenBanHien(b.label)}</b><small>Khách đã đi, bàn chưa dọn</small></div>
-        <span className="r"><span className="vh-badge cleaning">△ Chờ dọn</span>
+        <div className="min-w-0"><b>{tenBanHien(b.label)}</b><span className="vh-badge cleaning">△ Chờ dọn</span><small>Khách đã đi, bàn chưa dọn</small></div>
+        <span className="r">
           {duocGhi && <Button variant="outline" className="vh-sm" disabled={dangGhi} aria-label={`Đã dọn ${tenBanHien(b.label)}`} onClick={() => void daDon(b)}>Đã dọn</Button>}</span>
       </li>)}
     </ul>}
@@ -107,7 +106,7 @@ function NganThuTien({ phien, laChu, dong, xong }: { phien: Phien; laChu: boolea
   }
   const o1 = (k: keyof typeof o, nhan: string, so = true) => <Field key={k}>
     <FieldLabel htmlFor={`${id}-${k}`}>{nhan}</FieldLabel>
-    <Input id={`${id}-${k}`} inputMode={so ? "numeric" : undefined} autoComplete="off" value={o[k]} onChange={doi(k)} disabled={ban} />
+    <Input className="vh-o-nhap" id={`${id}-${k}`} inputMode={so ? "numeric" : undefined} autoComplete="off" value={o[k]} onChange={doi(k)} disabled={ban} />
   </Field>;
   return <NganDay open onOpenChange={(open) => { if (!open && !chot.current) dong(); }} className="trang-van-hanh"
     tieuDe={`${nhanBan(phien)} · thu tiền`} nhanChan="Thu tiền"
