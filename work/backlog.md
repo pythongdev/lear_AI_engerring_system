@@ -99,6 +99,17 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
 - [ ] DKL-09 **Trang theo dõi đơn sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-09)
+- [ ] YEUTHICHMOI-01 **Trang Yêu thích còn chữ thân 12 px, chưa có dải ba số đếm và trạng thái theo bản thiết kế mới** — L1, Codex làm, Claude duyệt, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-01)
+- [ ] YEUTHICHMOI-02 **Thẻ món yêu thích chưa nằm ngang, thanh lọc chưa chia ba ô theo bản thiết kế mới** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-02)
+- [ ] YEUTHICHMOI-03 **Tạm tính và hai nút *Lưu thành bộ* · *Thêm tất cả vào giỏ* chưa dính đáy trên thanh tab** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-03)
+- [ ] YEUTHICHMOI-04 **Thẻ bộ món chưa có dòng mô tả nhân, hàng nút mới, xoá bộ không hỏi lại** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-04)
+- [ ] YEUTHICHMOI-05 **Bộ món chưa có nút *Xem tổng số bánh, giò, trứng*** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-04, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-05)
+- [ ] YEUTHICHMOI-06 **Màn dựng bộ món: bước 3 còn là *Món kèm*, chưa có vạch tiến độ, ô chọn có ảnh, lý do nút tắt** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-06)
+- [ ] YEUTHICHMOI-07 **ĐANG CHỜ `U-139` — màn dựng chưa chia được nhân theo từng cái bánh** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-06; không nhặt trước khi `U-139` đóng, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-07)
+- [ ] YEUTHICHMOI-08 **Ảnh bộ món chưa có ADR: lưu gì, danh sách ảnh ở đâu** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-08)
+- [ ] YEUTHICHMOI-09 **Bộ món chưa có cột và trường API ảnh** — L2, Claude test trước, Codex làm, sau YEUTHICHMOI-08, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-09)
+- [ ] YEUTHICHMOI-10 **Khách chưa chọn được ảnh cho bộ món** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-04 · YEUTHICHMOI-09, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-10)
+- [ ] YEUTHICHMOI-11 **Trang Yêu thích sau khi sửa chưa được nghiệm thu so với bản thiết kế mới** — L1, Claude, sau YEUTHICHMOI-01…06 · YEUTHICHMOI-10, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-11)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
@@ -112,6 +123,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-513 **Bản thiết kế Yêu thích mới chưa có backlog để chuyển thành code** — L1, chủ repo yêu cầu 2026-12-20; Claude làm · [chi tiết](#t-513); **xong 2026-12-20**: lane `YEUTHICHMOI-01…11` ở `work/backlog-yeu-thich-moi.md`, mở `U-139`, dòng §2 `CLAUDE.md`
 - [x] T-512 **Vận hành chưa có nút Tính tiền, Đóng bàn (thu tiền) và Dọn bàn** — L2 (FE ghi tiền vào két qua cửa có sẵn), chủ repo yêu cầu 2026-12-20; là phần B của T-227; Claude tự làm (Codex hết hạn mức, chủ repo *"làm T-512 luôn đi"*), chưa có người duyệt độc lập · [chi tiết](#t-512); **xong 2026-12-20** (Claude, worktree `T-512`, chưa duyệt độc lập): khối *Thu tiền và dọn bàn*, Sơ đồ thêm *Chờ dọn*, chạy thật một vòng trên `make dev`
 - [x] DKL-08 **Trạng thái và sáng/tối của `/khach/don` chưa theo bản thiết kế** — L1, Claude tự làm (Codex hết hạn mức; chủ repo giao 2026-12-20), lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-08); **xong 2026-12-20** (Claude, worktree `DKL-08`, chưa duyệt độc lập): báo đơn trên máy, lỗi đọc giữ bản cũ, rỗng, khung xương, màu qua token
 - [x] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11; từ 2026-12-16 chỉ còn bóng đổ của `yeu-thich.css` — hai file hình `dia.tsx`, `dua-gap.tsx` bỏ ở `T-508` · [chi tiết](#t-451-459); **xong 2026-12-17** (Gemini thi công qua `agy`, Claude kiểm, worktree `T-454b`): thêm token `--shadow` (ADR-152 sửa đổi 2026-12-17), sáu bóng hex của `yeu-thich.css` sang `color-mix` từ token, gỡ dòng miễn cuối của T-450; lần thử cũ nhánh `T-454` (mượn `--overlay`, 2026-12-16) không nhập; ảnh, số đo và log Gemini ở `../lean_wt/_claude_logs/T-454b/`
@@ -891,6 +903,24 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-513"></a>
+### T-513 — Backlog chuyển bản thiết kế Yêu thích mới thành code
+
+Chủ repo 2026-12-20, sau bốn lượt dựng `docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html` (commit `e561efc4`,
+`fbc4c60b`, `0f77aaa9`, `49a48291`): *"hãy làm backlog để chuyển task trên thành code hãy cho file html thiết kế trong backlog và
+đảm bảo code đúng theo theo thiết kế"*. Claude mở lane `YEUTHICHMOI` ở sổ riêng `work/backlog-yeu-thich-moi.md` (khuôn lane
+`YEUTHICH`, T-426): bản thiết kế đứng đầu sổ là nguồn so duy nhất; bảng đối chiếu khối `data-khoi` ↔ code ↔ bước; mỗi bước FE có
+ba dòng Acceptance chung (ảnh 390 px sáng/tối cạnh khối cùng tên, đo không cuộn ngang và ≥ 44 px, gate xanh) và bước 11 nghiệm
+thu cả trang. Đọc code để chia bước: chia nhân theo từng cái không cần đổi backend (`03-ham-gia.md` §1.1; `insertPortions` của
+`be/internal/yeuthich/repository.go`) nhưng vướng luật 7 §4.6 của shop-facts ⇒ mở `U-139`, bước 07 chờ; ảnh bộ món cần trường
+mới ⇒ ADR (08) · DB+BE (09) · FE (10).
+
+Acceptance viết trước khi làm:
+- A1 — Sổ `work/backlog-yeu-thich-moi.md` có link bản thiết kế, lời chủ repo nguyên văn, cách đọc, bảng đối chiếu, mỗi bước có
+  *Vì sao · Acceptance · Scope · Đứng trên*.
+- A2 — Mỗi bước một dòng *Ready* ở file này; dòng §2 `CLAUDE.md` trỏ sổ mới; câu kinh doanh còn mở là `U-139` dưới *Đang mở*.
+- A3 — `./scripts/gate.sh` xanh (Gate 1b mở được mọi link ở `CLAUDE.md`; Gate 1c không vướng `U-139`).
 
 <a id="t-512"></a>
 ### T-512 — Nút Tính tiền, Đóng bàn và Dọn bàn ở trang Vận hành
