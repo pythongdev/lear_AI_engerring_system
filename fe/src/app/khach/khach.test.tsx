@@ -116,7 +116,7 @@ describe("T-265 tài khoản khách", () => {
       expect(await screen.findByRole("region", { name: "Đơn 7" })).toBeTruthy();
       expect(within(screen.getByRole("region", { name: "Lượt của bạn" })).getByText(/Đến lấy ·/)).toBeTruthy(); // DKL-07: kênh và trạng thái ở thẻ lượt
       expect(within(screen.getByRole("region", { name: "Lượt của bạn" })).getByText("Chờ xác nhận")).toBeTruthy();
-      expect(screen.getByText(/Đây là các đơn đặt trên máy này/)).toBeTruthy();
+      expect(screen.getByText("Đơn đặt trên máy này")).toBeTruthy(); // DKL-08: chữ báo theo bản thiết kế
       expect(screen.getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
       const tra = calls.filter((g) => g.path === "/online-orders/lookup");
       expect(tra).toHaveLength(1);
@@ -126,7 +126,7 @@ describe("T-265 tài khoản khách", () => {
     });
     it("401 không mã: câu báo rỗng, không gọi cửa tra, không chuyển đăng nhập", async () => {
       const calls = mo(<DonKhach />, () => unauthorized);
-      expect(await screen.findByText("Chưa có đơn nào đặt trên máy này.")).toBeTruthy();
+      expect(await screen.findByRole("heading", { name: "Bạn chưa có đơn nào" })).toBeTruthy(); // DKL-08: trạng thái rỗng
       expect(calls.some((g) => g.path === "/online-orders/lookup")).toBe(false);
       expect(replace).not.toHaveBeenCalled();
     });
@@ -135,7 +135,7 @@ describe("T-265 tài khoản khách", () => {
       let lan = 0;
       const calls = mo(<DonKhach />, (g) => g.path !== "/online-orders/lookup" ? unauthorized
         : ++lan === 1 ? { status: 500, body: { code: "internal" } } : { status: 200, body: { orders: [donMay] } });
-      fireEvent.click(await screen.findByRole("button", { name: "Đọc lại" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Đọc lại ngay" })); // DKL-08
       expect(await screen.findByRole("region", { name: "Đơn 7" })).toBeTruthy();
       expect(calls.filter((g) => g.path === "/online-orders/lookup")).toHaveLength(2);
     });
@@ -168,7 +168,7 @@ describe("T-265 tài khoản khách", () => {
     it("phiên bàn đã đóng (session null): không hiện khối", async () => {
       window.localStorage.setItem("ban-tren-may", "ma-3");
       const calls = mo(<DonKhach />, (g) => g.path === "/qr-codes/ma-3/progress" ? tienDo(null) : unauthorized);
-      expect(await screen.findByText("Chưa có đơn nào đặt trên máy này.")).toBeTruthy();
+      expect(await screen.findByRole("heading", { name: "Bạn chưa có đơn nào" })).toBeTruthy(); // DKL-08: trạng thái rỗng
       await waitFor(() => expect(calls.some((g) => g.path === "/qr-codes/ma-3/progress")).toBe(true));
       expect(screen.queryByRole("region", { name: "Gọi tại bàn" })).toBeNull();
     });

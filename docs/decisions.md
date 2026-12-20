@@ -9489,7 +9489,7 @@ Không mượn `--overlay`: token ấy là lớp phủ trên ảnh, đổi nó k
 backend"* cho huy hiệu *Đang mở* và *"Đủ như thiết kế"* cho ngăn *Theo lượt* trong câu hỏi có sẵn phương án).
 
 **Context:** Bản thiết kế `docs/product/4-fe/thiet_ke/styke/ban-qr-ui-ux-pro-max.html` (chủ repo *chốt ý tưởng* 2026-12-09,
-lane `work/backlog-qr.md`) có ba khối mà dữ liệu hiện nay không nuôi được: ngăn *Theo lượt* (mỗi lượt gọi một giờ, một nhãn
+lane `work/backlog_done/backlog-qr.md`) có ba khối mà dữ liệu hiện nay không nuôi được: ngăn *Theo lượt* (mỗi lượt gọi một giờ, một nhãn
 *Bếp đã làm xong · Bếp đang làm · Chờ quầy duyệt*, các dòng và tiền của lượt), huy hiệu *Đang mở*, và ngăn *Giới thiệu quán*
 (giờ, wifi, gọi ship, Zalo, giờ nhận ship). `GET /qr-codes/{code}/progress` (ADR-148) trả `lines` và `pending_lines`
 **phẳng**, không mốc, không trạng thái mỗi lượt. Không có cửa công khai nào nói quán đang nhận đơn; FE chỉ biết khi bị từ

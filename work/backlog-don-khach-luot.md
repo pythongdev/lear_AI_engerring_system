@@ -277,6 +277,17 @@ giữ bản cũ); rỗng (biểu tượng bát, *Bạn chưa có đơn nào*, *X
 **Acceptance** bảng trạng thái → ca test hoặc ảnh chụp; ca cũ của `khach.test.tsx` (đơn trên máy, 401, lỗi đọc) vẫn xanh;
 `./scripts/check-fe-rules.sh` xanh.
 **Nhận việc**
+**Claude tự làm, chưa có người duyệt độc lập** (Codex hết hạn mức; chủ repo giao thẳng 2026-12-20), worktree `DKL-08` (nền
+`P4A-01` `c41befd0`). **Xong 2026-12-20.** Đã làm trong `fe/src/components/khach/don.tsx`: `DonTrenMay` thành khối báo
+*Đơn đặt trên máy này* + nút *Đăng nhập* 44 px, đơn trên máy không còn mục *Đơn trước*; `LoiDocDon` (`role="alert"`, màu
+`destructive`) thay `LoiDocKhach` ở màn này — *Mất kết nối — …* khi mất mạng, *Chưa đọc lại được — …* kèm chữ theo mã khi
+lỗi khác, *Chưa đọc được đơn* khi chưa có bản, mốc đọc, nút *Đọc lại ngay*, phần thân mờ giữ bản cũ; `DonRong` (bát, *Bạn
+chưa có đơn nào*, *Xem menu*) cho cả tài khoản lẫn máy; `KhungXuong` lúc tải lần đầu; `BaoDaGui` đổi sang màu `success`.
+Ba chỗ Claude chọn, ghi ở dòng §2: khối *đơn trên máy* nền `muted` (repo chưa có token *info*); lỗi không phải mất mạng
+không nói *Mất kết nối*; lỗi ngay lần đầu có đầu báo riêng. `LoiDocKhach` ở `khung.tsx` giữ nguyên cho màn khác. Bằng
+chứng: test viết trước `khach/dkl08.test.tsx` đỏ 8/8 trước code, xanh 8/8 sau; bốn ca cũ của `khach.test.tsx` chỉ sửa chữ
+(đơn trên máy, 401 không mã, cửa tra lỗi, phiên bàn đóng); `src/app/khach src/components/khach src/app/ban src/app/dat-mon`
+341/341; `check-fe-rules` xanh. Chưa chụp ảnh 390 px sáng/tối — để DKL-09 nghiệm thu.
 
 <a id="dkl-09"></a>
 ### DKL-09 — Nghiệm thu: so trang thật với bản thiết kế
