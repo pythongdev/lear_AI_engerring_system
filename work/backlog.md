@@ -113,7 +113,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
-- [ ] T-512 **Vận hành chưa có nút Tính tiền, Đóng bàn (thu tiền) và Dọn bàn** — L2 (FE ghi tiền vào két qua cửa có sẵn), chủ repo yêu cầu 2026-12-20; là phần B của T-227; Claude tự làm (Codex hết hạn mức, chủ repo *"làm T-512 luôn đi"*), chưa có người duyệt độc lập · [chi tiết](#t-512)
+- [x] T-512 **Vận hành chưa có nút Tính tiền, Đóng bàn (thu tiền) và Dọn bàn** — L2 (FE ghi tiền vào két qua cửa có sẵn), chủ repo yêu cầu 2026-12-20; là phần B của T-227; Claude tự làm (Codex hết hạn mức, chủ repo *"làm T-512 luôn đi"*), chưa có người duyệt độc lập · [chi tiết](#t-512); **xong 2026-12-20** (Claude, worktree `T-512`, chưa duyệt độc lập): khối *Thu tiền và dọn bàn*, Sơ đồ thêm *Chờ dọn*, chạy thật một vòng trên `make dev`
 - [x] DKL-08 **Trạng thái và sáng/tối của `/khach/don` chưa theo bản thiết kế** — L1, Claude tự làm (Codex hết hạn mức; chủ repo giao 2026-12-20), lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-08); **xong 2026-12-20** (Claude, worktree `DKL-08`, chưa duyệt độc lập): báo đơn trên máy, lỗi đọc giữ bản cũ, rỗng, khung xương, màu qua token
 - [x] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11; từ 2026-12-16 chỉ còn bóng đổ của `yeu-thich.css` — hai file hình `dia.tsx`, `dua-gap.tsx` bỏ ở `T-508` · [chi tiết](#t-451-459); **xong 2026-12-17** (Gemini thi công qua `agy`, Claude kiểm, worktree `T-454b`): thêm token `--shadow` (ADR-152 sửa đổi 2026-12-17), sáu bóng hex của `yeu-thich.css` sang `color-mix` từ token, gỡ dòng miễn cuối của T-450; lần thử cũ nhánh `T-454` (mượn `--overlay`, 2026-12-16) không nhập; ảnh, số đo và log Gemini ở `../lean_wt/_claude_logs/T-454b/`
 - [x] DKL-07 **`/khach/don` chưa có Thông tin đơn, mục *Đơn đang chờ* và *Đơn trước*** — L1, Claude tự làm (Gemini hết hạn mức, Codex không chạy được; chủ repo chọn 2026-12-17), lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-07); **xong 2026-12-17** (Claude, worktree `DKL-07`, chưa duyệt độc lập): *Thông tin đơn*, *Đơn đang chờ · N* chọn được, *Đơn trước* + *Xem tất cả*, chân *Đặt thêm món* · *Đơn đã đặt*
@@ -449,7 +449,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-246 **Hạn hoàn thành bắt buộc ngày và giờ khi giao việc mới** — L2, DB/API/FE — chủ repo 2026-10-24 cho phép Codex thực hiện xuyên tầng · [chi tiết](#t-246)
 
-- [ ] T-227 **Thanh toán bàn chỉ thu phần đã ra, phần chưa ra huỷ việc trạm** — bấm tiền bánh đã ra để đóng phiên và xoá bàn khỏi bảng; đổi luật tính tiền phiên (`shop-facts.md` §6.1, 2026-10-21) và viết lại `I-002` — L3 (thiết kế duyệt trước code, ADR, chia L1/L2 khi mở) — mở 2026-10-21, U-103 có lời và bắt đầu 2026-10-22 · [chi tiết](#t-227)
+- [x] T-227 **Thanh toán bàn chỉ thu phần đã ra, phần chưa ra huỷ việc trạm** — bấm tiền bánh đã ra để đóng phiên và xoá bàn khỏi bảng; đổi luật tính tiền phiên (`shop-facts.md` §6.1, 2026-10-21) và viết lại `I-002` — L3 (thiết kế duyệt trước code, ADR, chia L1/L2 khi mở) — mở 2026-10-21, U-103 có lời và bắt đầu 2026-10-22 · [chi tiết](#t-227); **xong 2026-12-20**: phần B (màn) làm ở `T-512`
 - [ ] T-233 **Trang gọi món của khách hiện không có kiểu nào, chưa giống bản thiết kế menu** — CSS module của T-232 bị luật Turbopack trong `next.config.ts` đọc như CSS thường nên mọi `styles.*` rỗng (F-075); viết lại kiểu bằng một file CSS thường trong phạm vi trang và lớp Tailwind, đối chiếu ảnh chụp với `menu.html` ở hai giao diện; hành vi và test giữ nguyên — L1 — mở 2026-10-23 (chủ repo yêu cầu; Codex làm, Claude duyệt) · [chi tiết](#t-233)
 
 
@@ -930,6 +930,18 @@ cần **đang nhận ca quầy**: nút vẫn hiện với chủ quán, bị từ
   `table_session_transition_not_allowed`, `owner_only`, `dining_table_not_needing_cleaning` hiện tiếng Việt.
 - A5 — `check-fe-rules`, `fe-check` và `./scripts/gate.sh` xanh.
 - A6 — Claude chụp 390 px sáng/tối; chạy thật một vòng trên `make dev`: QR đặt → duyệt → đem ra → tính tiền → thu → dọn.
+
+**Bàn giao (2026-12-20).** Thực hiện: Claude (Codex hết hạn mức; chủ repo *"làm T-512 luôn đi"*), worktree `../lean_wt/T-512`,
+nhánh `T-512`, nền P4A-01 `fbc4c60b`, nhập P4A-01. Duyệt: **chưa có người duyệt độc lập**. File: `thu-tien-ban.tsx` (mới), `nhan-ban.ts`
+(mới, tách ba hàm nhãn bàn khỏi `van-hanh.tsx` để khỏi import vòng), `du-lieu-van-hanh.ts` (`useBanQuan`, `loiThuTien`), `van-hanh.tsx`,
+`van-hanh.css`, test `thu-tien.test.tsx` (13 ca, A1–A4) và `van-hanh.test.tsx` (backend giả có nhánh `/dining-tables`; chú giải Sơ đồ
+năm trạng thái), dòng route và dòng màn ở `docs/product/4-fe/01-khung-fe.md`. Bằng chứng: `./scripts/gate.sh` xanh, `fe-check` PASS
+(lint · typecheck · 1511 test · build). A6 chạy thật trên `make dev` (backend thật, chủ quán nhận ca): Bàn 07 gọi 2 Giò bán rời qua
+`/table-orders`, bấm mẻ, ghi đem ra → *Tính tiền* báo *phải thu 18.000đ* → *Tất cả tiền mặt* → *Đã thu 18.000đ và đóng Bàn 07* → Sơ đồ
+*07 △ Chờ dọn* → *Đã dọn* → *07 ○ Còn trống*; không lỗi trang, không cuộn ngang. Lần đo đầu bắt ô nhập 32 px (dưới 44 px, ADR-152)
+và nhãn ép chữ — sửa ở commit thứ hai, đo lại sạch. Ảnh 390 px sáng/tối và script: `../lean_wt/_claude_logs/T-512/`.
+Còn mở: worktree có `node_modules` chép từ repo chính vì `package-lock.json` của nhánh lệch `package.json` (`npm ci` từ chối, có sẵn
+trước task).
 
 Ngoài task: nhận xét của khách hoặc chủ quán cho một lượt phục vụ — chưa có luật ở `master_plan/shop-facts.md`, cần hỏi chủ quán
 trước (chủ repo chưa yêu cầu ghi câu hỏi, 2026-12-20).
@@ -5136,7 +5148,7 @@ Codex đã mở `pending_confirmation → completed` cho đơn QR chưa duyệt 
 duyệt và đơn chưa duyệt lúc đóng luôn huỷ (test `TestI017_GiuDonDaHuyVaHuyQRChuaDuyetKhongTram`). Claude chạy ở clone chính: `./scripts/gate.sh`
 xanh đủ be-check · db-check (35 bước xuôi · lùi · xuôi lại) · verify, và `./scripts/fe-check.sh` PASS sau khi sinh lại `schema.ts`.
 
-**Phần B — L1, màn quầy và trang Vận hành** — viết Acceptance khi phần A đã commit.
+**Phần B — L1, màn quầy và trang Vận hành** — làm ở **T-512** (2026-12-20, Claude), Acceptance và bàn giao ở mục ấy; màn quầy `/quay` chưa có nút thu tiền, chưa ai yêu cầu.
 
 <a id="t-226"></a>
 ### T-226 — Chủ quán chưa có trang Vận hành thật, chỉ có bản thiết kế tĩnh
