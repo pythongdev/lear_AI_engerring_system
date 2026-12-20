@@ -37,6 +37,7 @@ import (
 )
 
 type khung struct {
+	kho   string
 	ctx   context.Context
 	srv   *httptest.Server
 	owner *pgx.Conn
@@ -107,11 +108,12 @@ func dung(t *testing.T) khung {
 	r := gin.New()
 	r.HandleMethodNotAllowed = true
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(pool)))
-	ghinhanh.Routes(r, ghinhanh.NewService(pool))
+	kho := t.TempDir()
+	ghinhanh.Routes(r, ghinhanh.NewService(pool).WithFileDir(kho))
 	srv := httptest.NewServer(r)
 	t.Cleanup(srv.Close)
 
-	k := khung{ctx: ctx, srv: srv, owner: owner}
+	k := khung{kho: kho, ctx: ctx, srv: srv, owner: owner}
 	k.chu = k.nguoi(t, "test-chủ quán", true)
 	k.nv = k.nguoi(t, "test-người làm", false)
 	for _, id := range []int64{k.chu, k.nv} {

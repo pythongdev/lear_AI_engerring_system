@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.114.0
+  version: 0.115.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -981,6 +981,81 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/QuickNote'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quick-notes/{quick_note_id}/recording:
+    post:
+      operationId: attachQuickNoteRecording
+      tags: [ghinhanh]
+      summary: Gắn một tệp ghi âm vào ghi chú.
+      description: >-
+        Lớp chu_quan (ADR-167). Multipart một trường file. Xét hình trước quyền: mã sai hình trả invalid_request field
+        quick_note_id; thiếu tệp, tệp rỗng hay loại tệp không nhận trả invalid_request field file; quá 10 MiB trả
+        file_too_large. Loại tệp nhận bằng nội dung (WebM, MP4 âm thanh, Ogg), không bằng tên hay Content-Type. Ghi chú
+        không có hoặc đã ẩn trả quick_note_not_found (404); đã xong trả quick_note_done (409); đã có ghi âm trả
+        quick_note_recording_exists (409). Mỗi ghi chú nhiều nhất một ghi âm; chỉ thêm, không sửa, không xoá. Giao dịch lỗi
+        thì tệp vừa ghi bị xoá khỏi kho.
+      parameters:
+        - in: path
+          name: quick_note_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Ghi chú sau khi gắn ghi âm (has_recording là true).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickNote'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      operationId: getQuickNoteRecording
+      tags: [ghinhanh]
+      summary: Nghe tệp ghi âm của ghi chú.
+      description: >-
+        Lớp chu_quan (ADR-167). Mã sai hình trả invalid_request field quick_note_id trước quyền. Ghi chú không có trả
+        quick_note_not_found (404); ghi chú đã xong hoặc đã ẩn, chưa có ghi âm, hay tệp mất khỏi kho trả
+        quick_note_recording_missing (404). Tệp không bị xoá khi ghi chú xong hay ẩn — chỉ thôi phát; bỏ đánh dấu xong thì
+        nghe lại được. Cache-Control no-store; hỗ trợ Range.
+      parameters:
+        - in: path
+          name: quick_note_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Tệp WebM, MP4 âm thanh hoặc Ogg.
+          content:
+            'audio/*':
+              schema:
+                type: string
+                format: binary
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -7320,7 +7395,7 @@ components:
           type: boolean
     QuickNote:
       type: object
-      required: [quick_note_id, sale_date, body, created_by_person_id, created_at, done_at, done_by_person_id]
+      required: [quick_note_id, sale_date, body, created_by_person_id, created_at, done_at, done_by_person_id, has_recording]
       properties:
         quick_note_id:
           type: integer
@@ -7342,6 +7417,9 @@ components:
         done_by_person_id:
           type: [integer, 'null']
           format: int64
+        has_recording:
+          type: boolean
+          description: Có ghi âm nghe được — ghi chú có tệp và chưa xong, chưa ẩn (ADR-167 điểm 8).
     DayRhythmSlot:
       type: object
       required: [start, order_count, average_orders]
@@ -12254,6 +12332,9 @@ components:
         - station_message_not_found
         - quick_reminder_not_found
         - quick_note_not_found
+        - quick_note_done
+        - quick_note_recording_exists
+        - quick_note_recording_missing
         - pay_rhythm_not_set
         - wage_entry_exists
         - wage_entry_not_found
@@ -12462,6 +12543,9 @@ components:
         station_message_not_found: 404
         quick_reminder_not_found: 404
         quick_note_not_found: 404
+        quick_note_done: 409
+        quick_note_recording_exists: 409
+        quick_note_recording_missing: 404
         pay_rhythm_not_set: 409
         wage_entry_exists: 409
         wage_entry_not_found: 404
@@ -13866,6 +13950,13 @@ x-constraint-errors:
   quick_note_hidden_pair_check: internal
   quick_note_pkey: internal
   quick_note_sale_date_of_created_at_check: internal
+  # QLN-08 (ADR-167): ghi âm — một tệp mỗi ghi chú; khoá tệp, cỡ, người và mốc do cửa và database đặt.
+  quick_note_recording_one_per_note_key: quick_note_recording_exists
+  quick_note_recording_quick_note_fkey: internal
+  quick_note_recording_created_by_person_fkey: internal
+  quick_note_recording_file_code_format_check: internal
+  quick_note_recording_byte_size_check: internal
+  quick_note_recording_pkey: internal
   customer_account_pending_email_check: internal
   customer_account_pending_email_differs_check: internal
   customer_email_verification_account_fkey: internal

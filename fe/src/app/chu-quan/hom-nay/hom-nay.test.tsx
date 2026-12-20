@@ -72,7 +72,9 @@ function mo(opts: { lucDoc?: string; ngayBan?: string; doc?: (g: Goi, lan: numbe
   render(<ApiProvider fetch={async (req: Request) => {
     const url = new URL(req.url); const raw = await req.text();
     const path = url.pathname.replace(/^\/api/, "");
-    const g = { method: req.method, path, url, body: raw ? JSON.parse(raw) : undefined }; calls.push(g);
+    // Thân multipart (ghi âm, QLN-08) không phải JSON: giữ nguyên chữ.
+    const than = (() => { try { return raw ? JSON.parse(raw) : undefined; } catch { return raw; } })();
+    const g = { method: req.method, path, url, body: than }; calls.push(g);
     lan[path] = (lan[path] ?? 0) + 1;
     const r0 = req.method === "GET" ? opts.doc?.(g, lan[path]) : opts.ghi?.(g);
     if (r0 === "mat") throw new TypeError("mất mạng");
@@ -104,6 +106,7 @@ function mo(opts: { lucDoc?: string; ngayBan?: string; doc?: (g: Goi, lan: numbe
         "/quick-notes#post": ghiNhanh({ quick_note_id: 43, body: (g.body as { body?: string } | undefined)?.body }),
         "/quick-notes/41/done#post": ghiNhanh({ done_at: "2026-12-12T04:20:00Z", done_by_person_id: 1 }),
         "/quick-notes/41/hiding#post": ghiMo,
+        "/quick-notes/43/recording#post": ghiNhanh({ quick_note_id: 43, body: "Ghi âm", has_recording: true }),
       };
       r = { status: req.method === "GET" || req.method === "PUT" ? 200 : 201, body: bodies[req.method === "GET" ? path : `${path}#post`] };
       // QLN-12: thời tiết — mặc định chưa ghi ngày nào; PUT trả đúng điều đã gửi.
@@ -618,5 +621,86 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
     expect(trangThai("Ghi thời tiết ngày mai").getByText("Chưa xong")).toBeTruthy();
     expect(trangThai("Đếm két").queryByText(/xong/)).toBeNull();
     expect(trangThai("Đếm két").getByRole("link").getAttribute("href")).toBe("/chu-quan/tong-ket");
+  });
+});
+
+describe("QLN-08 — ghi âm của ghi nhanh", () => {
+  // MediaRecorder giả: dừng thì trả một mẩu WebM rồi gọi onstop, như trình duyệt.
+  class GhiGia {
+    state = "inactive"; mimeType = "audio/webm";
+    ondataavailable: ((e: { data: Blob }) => void) | null = null; onstop: (() => void) | null = null;
+    constructor(public stream: { getTracks: () => { stop: () => void }[] }) {}
+    start() { this.state = "recording"; }
+    stop() {
+      this.state = "inactive";
+      this.ondataavailable?.({ data: new Blob([new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1])], { type: "audio/webm" }) });
+      this.onstop?.();
+    }
+  }
+  const datMay = (coMic: boolean) => {
+    Object.defineProperty(window, "MediaRecorder", { value: coMic ? GhiGia : undefined, configurable: true, writable: true });
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, writable: true,
+      value: coMic ? { getUserMedia: async () => ({ getTracks: () => [{ stop: () => {} }] }) } : undefined });
+    Object.defineProperty(URL, "createObjectURL", { value: () => "blob:ghi-am-gia", configurable: true, writable: true });
+    Object.defineProperty(URL, "revokeObjectURL", { value: () => {}, configurable: true, writable: true });
+  };
+  afterEach(() => datMay(false));
+  const vungGhi = async () => within(await screen.findByRole("region", { name: "Ghi nhanh" }));
+
+  it("ghi chú có ghi âm hiện trình phát đọc cửa nghe; ghi chú không có ghi âm thì không", async () => {
+    mo({ doc: (g) => g.path === "/quick-notes" ? { status: 200, body: { sale_date: NGAY, read_at: LUC.truoc,
+      notes: [{ ...ghiMo, has_recording: true }, { ...ghiXong, has_recording: false }] } } : undefined });
+    const v = await vungGhi();
+    const am = await v.findByLabelText("Ghi âm: Gọi thợ sửa bếp ga");
+    expect(am.tagName).toBe("AUDIO");
+    expect(am.getAttribute("src")).toBe("/api/quick-notes/41/recording");
+    expect(v.queryByLabelText("Ghi âm: Trả tiền gas")).toBeNull();
+  });
+
+  it("máy không ghi âm được thì không có nút Ghi âm, vẫn ghi chữ", async () => {
+    datMay(false);
+    mo();
+    const v = await vungGhi();
+    expect(await v.findByText("Máy này không ghi âm được trong trình duyệt; vẫn ghi chữ được.")).toBeTruthy();
+    expect(v.queryByRole("button", { name: "Ghi âm" })).toBeNull();
+  });
+
+  it("ghi âm không gõ chữ: lưu ghi chú chữ thay rồi gắn tệp vào đúng ghi chú, mỗi bước một lời gọi", async () => {
+    datMay(true);
+    const calls = mo();
+    const v = await vungGhi();
+    expect((v.getByRole("button", { name: "Lưu ghi chú" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(await v.findByRole("button", { name: "Ghi âm" }));
+    expect(await v.findByText("Đang ghi âm… (tự dừng sau 5 phút)")).toBeTruthy();
+    fireEvent.click(v.getByRole("button", { name: "Dừng ghi" }));
+    expect(await v.findByLabelText("Nghe thử ghi âm vừa ghi")).toBeTruthy();
+    const luu = v.getByRole("button", { name: "Lưu ghi chú" });
+    fireEvent.click(luu); fireEvent.click(luu);
+    await waitFor(() => expect(ghi(calls)).toHaveLength(2));
+    expect(ghi(calls)[0]).toMatchObject({ method: "POST", path: "/quick-notes", body: { body: "Ghi âm" } });
+    expect(ghi(calls)[1]).toMatchObject({ method: "POST", path: "/quick-notes/43/recording" });
+    expect(String(ghi(calls)[1].body)).toContain('name="file"');
+    expect(await v.findByText("Đã lưu — sẽ nhắc lại ở bước Cuối buổi.")).toBeTruthy();
+    expect(v.queryByLabelText("Nghe thử ghi âm vừa ghi")).toBeNull();
+  });
+
+  it("tệp tải lên lỗi: báo chữ đã lưu, giữ bản ghi, Gửi lại ghi âm gửi vào đúng ghi chú", async () => {
+    datMay(true);
+    let lan = 0;
+    const calls = mo({ ghi: (g) => g.path === "/quick-notes/43/recording" && lan++ === 0
+      ? { status: 413, body: { code: "file_too_large", message: "x" } } : undefined });
+    const v = await vungGhi();
+    fireEvent.change(v.getByLabelText("Ghi chú nhanh"), { target: { value: "Bếp kêu lạ" } });
+    fireEvent.click(await v.findByRole("button", { name: "Ghi âm" }));
+    fireEvent.click(await v.findByRole("button", { name: "Dừng ghi" }));
+    await v.findByLabelText("Nghe thử ghi âm vừa ghi");
+    fireEvent.click(v.getByRole("button", { name: "Lưu ghi chú" }));
+    expect(await v.findByText("Đã lưu chữ của ghi chú. Ghi âm quá 10 MB, chưa tải lên được.")).toBeTruthy();
+    expect(ghi(calls)[0].body).toEqual({ body: "Bếp kêu lạ" });
+    fireEvent.click(v.getByRole("button", { name: "Gửi lại ghi âm" }));
+    await waitFor(() => expect(ghi(calls)).toHaveLength(3));
+    expect(ghi(calls)[2].path).toBe("/quick-notes/43/recording");
+    expect(await v.findByText("Đã tải ghi âm lên.")).toBeTruthy();
+    expect(v.getByRole("button", { name: "Lưu ghi chú" })).toBeTruthy();
   });
 });

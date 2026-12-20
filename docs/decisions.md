@@ -10221,3 +10221,54 @@ nhịp nào và đã điền số cho kỳ nào. `GET /staff-payments` chỉ đ�
 - *Ghi tiền công qua két như tạm ứng.* Lời lượt bốn điểm 1 nói không.
 
 **Applies to:** `QLN-06` · `QLN-14` · `master_plan/shop-facts.md` §8.12 điểm 5 · lượt bốn điểm 1 · I-051 · ADR-073.
+
+## ADR-167 — Ghi âm của ghi nhanh là một tệp mỗi ghi chú trong kho tệp chung; chỉ chủ quán tải lên và nghe; thôi phát khi ghi chú xong hoặc ẩn, tệp không bị xoá
+
+**Status:** **Đã chốt** 2026-12-20 (Claude Code viết ở `QLN-08`, mức **L2**; chủ repo giao *"hãy tiếp tục task trong backlog
+trên"*, không chọn từng điểm). Lời quán: `master_plan/shop-facts.md` §8.12 điểm 4 (b) — ghi nhanh *"nếu được thì có phần ghi
+âm"* — và lượt bốn điểm 4 — *"Làm luôn, giữ tới khi xoá"*, tệp giữ tới khi chủ quán đánh dấu xong hoặc ẩn ghi chú. Mọi cơ chế
+dưới đây là thiết kế của phiên; hai con số (cỡ tệp, độ dài) là đoán, chủ repo đổi được.
+
+**Context:** ADR-164 điểm 7 để đường cho ghi âm: bảng riêng trỏ tới `quick_note(id)`, luật *giữ tới khi xong hoặc ẩn* đọc từ
+`done_at` · `hidden_at`. Hệ thống đã có kho tệp bền vững `BANHCUON_FILE_DIR` cho ảnh món, ảnh combo và tệp đào tạo (ADR-107,
+ADR-114). Điện thoại ghi âm trong trình duyệt bằng `MediaRecorder`: Chrome và Android ra WebM (Opus), Safari trên iPhone ra MP4
+âm thanh, Firefox ra Ogg.
+
+**Decision:**
+1. **Bảng `quick_note_recording`**, một dòng mỗi tệp: ghi chú (`quick_note_id`, **duy nhất** — mỗi ghi chú nhiều nhất một ghi
+   âm), khoá tệp `file_code` (`QD-61`, dạng `recordings/quick-notes/<32 hex>.<webm|m4a|ogg>` buộc ở database, khuôn
+   `menu_item_image_code_format_check`), cỡ `byte_size` (1 byte tới 10 MiB), người và lúc tải lên. Chỉ thêm: vai ghi có
+   SELECT, INSERT, không UPDATE, không DELETE; không xoá (`QD-50`). Bảng vẫn mang trigger vết (`QD-52`) để một lần sửa tay
+   của chủ lược đồ cũng để lại dấu.
+2. **Cửa `ghinhanh/ghi_am`** (`POST /quick-notes/{quick_note_id}/recording`, multipart một trường `file`), lớp `chu_quan`.
+   Thứ tự xét: hình (mã ghi chú, có đúng một tệp không rỗng — `invalid_request` field `file`; quá 10 MiB — `file_too_large`;
+   loại tệp không nhận — `invalid_request` field `file`) → quyền → ghi chú chưa ẩn (`quick_note_not_found`) → chưa xong
+   (`quick_note_done`, 409) → chưa có ghi âm (`quick_note_recording_exists`, 409, từ chỉ mục duy nhất) → ghi. Ghi âm gắn
+   **sau** khi ghi chú đã có: ghi chú vẫn cần chữ (ADR-164 điểm 1), cửa thêm ghi chú giữ nguyên.
+3. **Loại tệp nhận bằng nội dung** (ADR-114 điểm 3), không bằng tên hay Content-Type người gửi khai: đầu EBML ⇒ `.webm`,
+   hộp `ftyp` ở byte 4 ⇒ `.m4a`, `OggS` ⇒ `.ogg`. Phát lại với `audio/webm` · `audio/mp4` · `audio/ogg` theo đuôi khoá.
+4. **Cỡ tối đa 10 MiB; độ dài tối đa 5 phút do trang ghi tự dừng.** Máy chủ không đọc độ dài trong tệp; 10 MiB đủ cho 5 phút
+   AAC 128 kbps của iPhone và dư cho Opus. Hai số là đoán của phiên.
+5. **Không tệp mồ côi** (ADR-114 điểm 4): tệp ghi vào kho trong giao dịch, sau các bước kiểm ghi chú và trước câu thêm
+   dòng; giao dịch lỗi vì bất kỳ lý do nào thì xoá tệp — khuôn cửa ảnh món.
+6. **Cửa nghe `GET /quick-notes/{quick_note_id}/recording`**, lớp `chu_quan`, `Cache-Control: no-store`. Ghi chú không có trả
+   `quick_note_not_found`; ghi chú **đã xong hoặc đã ẩn**, chưa có ghi âm, hay tệp mất khỏi kho đều trả
+   `quick_note_recording_missing` (404).
+7. **"Giữ tới khi xoá" là thôi phát, không xoá tệp.** Lúc chủ quán đánh dấu xong hoặc ẩn, cửa nghe thôi trả tệp và
+   `QuickNote.has_recording` thành `false`; tệp và dòng vẫn còn. Bỏ đánh dấu xong thì nghe lại được, vì tệp chưa mất. *Suy ra,
+   chưa xác nhận* (F-004): lời *"giữ tới khi xoá"* không nói phải xoá hẳn khỏi máy chủ; xoá hẳn cần một cửa xoá tệp mà QD-50 và
+   các kho tệp khác đều chưa có. Dọn kho định kỳ là việc sau, nếu chủ repo muốn.
+8. **`QuickNote.has_recording`** (boolean, luôn có): `true` khi ghi chú có ghi âm **và** chưa xong, chưa ẩn — tức đúng lúc cửa
+   nghe trả tệp. Hai cửa đọc danh sách và các cửa ghi trả cùng trường này.
+
+**Rejected alternatives:**
+- *Ghi chú và tệp trong một lời gọi multipart.* Đổi hình cửa `POST /quick-notes` đang dùng; lời gọi lớn dễ đứt trên mạng di
+  động mà không biết ghi chú đã thêm chưa. Hai bước để chữ luôn lưu được trước, tệp gửi lại riêng.
+- *Cho ghi chú chỉ có tiếng, không chữ.* Phải nới `quick_note_body_check` và cửa thêm; trang tự đặt chữ thay khi người dùng
+  chỉ ghi âm.
+- *Nhiều ghi âm mỗi ghi chú.* Phiếu nói *tệp ghi âm gắn với một ghi nhanh*; ghi thêm ý thì thêm ghi chú mới.
+- *Xoá hẳn tệp lúc xong hoặc ẩn.* Bỏ đánh dấu xong thì mất tiếng không lấy lại được; cần quyền xoá trong kho mà hệ thống chưa
+  cấp cho cửa nào.
+- *Tin Content-Type người gửi.* Ai cũng khai được (ADR-114).
+
+**Applies to:** `QLN-08` · `QLN-13` · ADR-107 · ADR-114 · ADR-164 · `QD-50` · `QD-52` · `QD-61`.

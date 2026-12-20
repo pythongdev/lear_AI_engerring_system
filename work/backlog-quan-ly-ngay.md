@@ -257,7 +257,18 @@ dấu xong hoặc ẩn** ghi chú (lời QLN-01 (e)). **ADR**: định dạng, g
 đang lưu), lúc ấy xoá hẳn tệp hay chỉ thôi hiện (§8.12 lượt bốn điểm 4, suy ra chưa xác nhận).
 **Acceptance** test trước: người không phải chủ quán không tải lên, không đọc; tệp quá giới hạn bị từ chối; ghi chú đã xong
 hoặc đã ẩn không còn trả tệp; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-20 — Claude Code tự làm cả DB · BE · FE (chủ repo: *"hãy tiếp tục task trong backlog trên"*), nhánh
+`QLN-08`, worktree `../lean_wt/QLN-08`, gốc `P4A-01` ở `c41befd0`. ADR-167; migration `20261220100000_ghi_am`
+(`quick_note_recording`, một tệp mỗi ghi chú, chỉ thêm); `db/tests/qln08_quick_note_recording.sql`; cửa `ghinhanh/ghi_am`
+(`POST /quick-notes/{id}/recording`) và cửa nghe `GET …/recording`; `QuickNote.has_recording`; hợp đồng `0.115.0`; FE nút
+*Ghi âm* (MediaRecorder, tự dừng 5 phút), trình phát, *Gửi lại ghi âm*. Acceptance → bằng chứng (`be/internal/ghinhanh/
+ghi_am_test.go`): người không phải chủ quán không tải lên, không nghe → `TestQC14_GhiAmNguoiKhongPhaiChuQuanKhongTaiKhongNghe`;
+tệp quá giới hạn bị từ chối → `TestQC14_GhiAmTuChoiHinhVaThieuTep`; ghi chú đã xong hoặc đã ẩn không còn trả tệp →
+`TestQC14_GhiAmThoiPhatKhiXongHoacAn`; thêm ca một tệp mỗi ghi chú không để tệp mồ côi, ba loại tệp; FE ở `hom-nay.test.tsx`
+khối *QLN-08*. *Suy ra, chưa xác nhận*: *"giữ tới khi xoá"* là thôi phát, tệp không bị xoá khỏi kho (ADR-167 điểm 7); 10 MiB
+và 5 phút là đoán. Thư viện FE của worktree trỏ sang `fe/node_modules` của thư mục chính vì `npm ci` từ chối lock file lệch
+(`@emnapi/*`) trên máy này hôm nay. **Chưa làm:** thử ghi âm thật trên iPhone và Android. Người duyệt: chưa có người duyệt
+độc lập.
 
 <a id="qln-09"></a>
 ### QLN-09 — Người làm xin tạm ứng, chủ quán duyệt
