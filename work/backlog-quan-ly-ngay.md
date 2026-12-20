@@ -417,7 +417,26 @@ duyệt: chưa có người duyệt độc lập.
 repo nói bỏ và lý do vào dòng §2 của route. Mục (7) *đủ mấy ngày* chỉ dùng số backend (`usage_estimate.days_left`), ngưỡng
 *Dưới 1 · Dưới 2 ngày* chưa có owner — hỏi trước khi bày. **Acceptance** mỗi mục có test hoặc dòng lý do; ảnh 390 px sáng/tối
 chụp lại; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-20 — Claude Code tự làm (chủ repo xem trang so sánh `docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-so-sanh-qln17.html`
+rồi trả lời *"hãy làm đúng như thiết kế"* — cả tám mục; câu ấy cũng là lời cho ngưỡng mục (7): dưới 1 ngày · dưới 2 ngày · đủ như
+bản thiết kế), nhánh `QLN-17`, worktree `../lean_wt/QLN-17`, gốc `P4A-01`. Chỉ đổi `fe/` và tài liệu: mọi cửa đã có
+(`POST /assigned-tasks/{id}/marks`, `/staff-reviews` kỳ `day`), không đổi hợp đồng hay lược đồ. Người duyệt: chưa có người duyệt
+độc lập. Cách đọc và chỗ khác bản thiết kế ghi ở dòng §2 của route (`docs/product/4-fe/01-khung-fe.md`).
+
+| Acceptance (viết trước khi làm) | Bằng chứng |
+|---|---|
+| (1) Bốn ô số đầu trang, mỗi ô dẫn tới khối của nó, số chỉ đếm dòng đã đọc | test *(1) bốn ô số đầu trang…* |
+| (2) Dải chip tám khối, chip *Bây giờ* mang số dòng cần làm | test *(2) dải chip nhảy tới tám khối…* |
+| (3) *Cần làm bây giờ* có biểu tượng, dòng phụ, nút; thêm dòng chưa xác nhận giờ đến, nguyên liệu dưới 1 ngày, thời tiết hôm nay | test *(3) Cần làm bây giờ…* |
+| (4) Đầu trang ghi thứ và giờ bán; nút biểu tượng mở ngăn Gửi giờ đến | test *(4) đầu trang ghi thứ và giờ bán…* |
+| (5) Thẻ người: giờ hẹn, ba bước, *Nhắc lại* và ô *Có đi làm* trong thẻ | test *(5) thẻ người làm…*; QLN-11 *TheNguoi đọc tin giờ đến…*, QLN-10 *tick có đi làm…* sửa theo thẻ |
+| (6) Việc giao tick tại chỗ, một lời ghi rồi đọc lại; chia nhóm theo lúc | test *(6) việc giao chia nhóm…* |
+| (7) Nguyên liệu ba tab, mặc định theo pha, nhãn *đủ mấy ngày* theo ngưỡng | test *(7) nguyên liệu ba tab…* |
+| (8) Hiệu quả thẻ từng người, ba số, đánh giá hôm nay chọn · đổi · bỏ | test *(8) hiệu quả…* |
+| Ảnh 390 px sáng/tối ba pha; gate xanh | `../lean_wt/_claude_logs/QLN-17/` (sáu ảnh, `do.json`: `scrollWidth` 390, không `pageerror`); `./scripts/gate.sh` |
+
+Sửa trong lúc nghiệm thu: nút đánh giá đang chọn gần như mất chữ ở chế độ tối (kiểu `outline` có nền riêng cho tối đè màu
+chọn) — thêm lớp `dark:aria-pressed:*`, chụp lại thấy rõ.
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html
 [tq]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max.html
