@@ -83,6 +83,7 @@ is a bug to fix now.
 | Tasks — mô tả dài của **trang Vận hành** `/chu-quan/van-hanh` theo bản thiết kế ui-ux-pro-max, `VH-01`…`VH-24` (đợt 2 từ VH-15, T-443), kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog_done/backlog-van-hanh.md` (T-429) |
 | Tasks — mô tả dài của **trang theo dõi đơn khách** `/khach/don` theo bản thiết kế ui-ux-pro-max, `DKL-01`…`DKL-09`, kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog-don-khach-luot.md` (T-440) |
 | Tasks — mô tả dài của **trang *Quản lý hôm nay*** của chủ quán theo bản thiết kế ui-ux-pro-max, `QLN-01`…`QLN-16`, kèm bảng đối chiếu với API · DB · FE, thứ tự, mức và ai làm | `work/backlog-quan-ly-ngay.md` (T-460) |
+| Tasks — mô tả dài của **trang Yêu thích làm lại theo bản thiết kế mới** `/khach/yeu-thich` (`docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html`), `YEUTHICHMOI-01`…`YEUTHICHMOI-11`, kèm bảng đối chiếu khối · code · bước, thứ tự, mức và ai làm | `work/backlog-yeu-thich-moi.md` (T-513) |
 | Tasks — mô tả dài của **trang Tổng quan** `/chu-quan` theo bản thiết kế ui-ux-pro-max, `TQG-01`…`TQG-10`, kèm bảng đối chiếu khối · trang thật, thứ tự, mức và ai làm | `work/backlog_done/backlog-tong-quan.md` (T-492) |
 | Tasks — mô tả dài của **lược đồ admin**, `P2A-01`…`P2A-16` | `work/backlog_done/backlog_AD_DB.md`; thứ tự, mức và cổng: `master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md` (ADR-068) |
 | Câu hỏi cho chủ quán về mảng admin, và chỗ chủ quán trả lời | `work/backlog_done/admin-questions.md` §3 |

@@ -176,6 +176,14 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   một Gmail chưa từng được xác nhận); cho xoá mà không để lại số hay Gmail nào (đổi CHECK của TKK-01); hay từ chối bằng một mã
   riêng và bảo khách xác nhận Gmail trước. Ai trả lời: chủ repo. Chặn gì: hành vi xoá của loại tài khoản này ở TKK-02 và lời
   hiện ở TKK-03; không chặn các cửa khác.
+<a id="u-139"></a>
+- **U-139** — Khách có được **tự chia số bánh theo từng loại nhân** trong một suất hay combo không — ví dụ bộ yêu thích 2 Suất
+  trứng + 1 Suất giò có 12 bánh cuốn, khách chọn 7 Thịt + 5 Mộc nhĩ, hay một suất trứng 1 Chay + 3 Thịt? (Mở 2026-12-20, Claude,
+  T-513, từ lời chủ repo *"có 12 bánh thì có 5 mộc nhĩ và 7 thịt"*.) Hợp đồng giá đã nhận các suất con khác lựa chọn
+  (`docs/product/3-be/03-ham-gia.md` §1.1, ADR-129), nhưng `master_plan/shop-facts.md` §4.6 luật 7 ghi *"Không chọn nhân riêng
+  cho từng cái bánh"* và chủ quán mới duyệt *Hỗn hợp* nửa Thịt · nửa Mộc nhĩ (§4.4, T-271) — bếp có làm theo số lẻ tuỳ khách
+  được không là việc của quán. Ba hướng: cho chia tự do (sửa luật 7); chỉ cho *Hỗn hợp* như trang gọi món; không cho ở bộ yêu
+  thích. Ai trả lời: chủ quán, qua chủ repo. Chặn gì: `YEUTHICHMOI-07` (`work/backlog-yeu-thich-moi.md`); không chặn bước khác.
 **Ngày 2026-12-10, bản thử *Quản lý hôm nay* mở U-132 và U-133 — đóng cùng ngày** khi chủ repo trả lời trong hội thoại.
 Lời đã vào `master_plan/shop-facts.md` §8.12 điểm 1 và 5. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-10, T-436 mở U-134 — đóng cùng ngày** khi chủ repo chọn trong câu hỏi có sẵn phương án. Lời đã vào

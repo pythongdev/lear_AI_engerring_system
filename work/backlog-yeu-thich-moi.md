@@ -1,0 +1,299 @@
+<a id="top"></a>
+# Sổ mô tả — sửa trang Yêu thích của khách theo bản thiết kế mới (`YEUTHICHMOI-01`…`YEUTHICHMOI-11`)
+
+Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-20 bởi T-513**.
+Lane **YEUTHICHMOI** (*yêu thích mới*, tên đủ chữ như lane `YEUTHICH` trước — chủ repo 2026-12-09; mã viết liền vì các
+gate chỉ nhận mã dạng `CHỮ-số`). Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để
+trống tới lúc nhận.
+
+## Bản thiết kế — nguồn duy nhất để so
+
+**[docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html][html]** — dựng 2026-12-20 bằng skill ui-ux-pro-max,
+bốn commit: `e561efc4` (trang), `fbc4c60b` (màn *Tạo món yêu thích*), `0f77aaa9` (bước *Chọn canh*, ảnh bộ món), `49a48291`
+(tổng thành phần, chia nhân từng cái). Mở bằng:
+
+```bash
+open -a "Google Chrome" docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html
+```
+
+Thanh công cụ trên đầu file chuyển năm trạng thái (*Có dữ liệu · Chưa lưu món nào · Chưa đăng nhập · Đang tải · Lỗi đọc*),
+nút *Tối*, và nút **Tên khối** hiện tên `data-khoi` của từng khối — **mọi bước dưới đây gọi khối bằng đúng tên ấy**. Banner
+đầu file liệt kê từng điểm đổi so với trang cũ và lý do; bước nào lệch banner thì banner là đề xuất, owner ở **Đứng trên** thắng.
+
+**Lời chủ repo 2026-12-20 (nguyên văn):** *"hãy làm backlog để chuyển task trên thành code hãy cho file html thiết kế trong
+backlog và đảm bảo code đúng theo theo thiết kế"* — "task trên" là bốn lượt dựng bản thiết kế trong cùng hội thoại, gồm lời:
+*"bước 3 món ăn kèm bỏ giò chỉ để chọn canh đặt tên bước 3 là chọn canh"*, *"món yêu thích có ảnh có thể đem 1 số ảnh có sẵn
+để cho khách chọn nếu không chọn dc hãy để mặc định ô trống và có hình biểu tượng"*, *"cần nút bấm để hiện chi tiết thông tin
+về tổng số lượng từng sản phẩm trong suất yêu thích … ví dụ 12 bánh, 3 trứng"*, *"chọn nhân cụ thể hơn … có 12 bánh thì có 5
+mộc nhĩ và 7 thịt"*.
+
+## Cách Claude đọc lời ấy (suy ra, chưa phải lời — F-004)
+
+1. *"Đúng theo thiết kế"* đo bằng **khối, chữ, thứ tự, trạng thái và số đo** của bản thiết kế, không bằng điểm ảnh: mỗi bước
+   chụp 390 px sáng/tối cạnh khối cùng tên của bản thiết kế (bật *Tên khối*), lệch thì ghi lý do ở dòng `/khach/yeu-thich` §2
+   của `docs/product/4-fe/01-khung-fe.md` (skill `fe-nhat-quan` U5, §6 *màn cố ý khác khuôn*). Không chép CSS của file HTML:
+   CSS thật theo khuôn `yeu-thich.css`, token ở `fe/src/app/globals.css` (ADR-152).
+2. Số trong bản thiết kế là **minh hoạ**. Giá, tổng và **số bánh, trứng, giò, canh** trên trang thật đến từ backend
+   (`POST /price-quotes`, thành phần trong `PriceLine.components`, đếm bằng `fe/src/components/shared/dem-thanh-phan.ts`),
+   tên món, nhóm lựa chọn và mặc định từ `GET /menu` — FE không tự nhân, cộng, không chép số bánh mỗi suất
+   (`01-khung-fe.md` §6 *Số tiền*; QR-08).
+3. Bản thiết kế đếm và rải *Hỗn hợp* bằng tay chỉ để minh hoạ; code thật đọc thành phần từ báo giá và rải theo luật T-271
+   đã có ở `fe/src/app/ban/_components/lua-chon-the.tsx` (dùng lại, không viết lại).
+4. Bước *Chọn canh* chỉ còn khung đếm bát canh (món đếm theo lựa chọn, `demTheoLuaChon`). Hệ quả: món không nhận nhân khác
+   (Giò bán rời) chỉ còn thêm được qua ô *Từ món bạn đã thả tim* ở bước 1 — đúng lời chủ repo, ghi lại để khỏi tưởng lỗi.
+5. Ảnh bộ món cần **trường mới** ở hợp đồng và lược đồ (hiện `FavouriteSet` không có): một lát DB · BE · FE có ADR, không
+   làm tắt ở FE (ví dụ giữ ảnh trên máy) — chủ repo nói *chọn ảnh*, không nói *chỉ trên máy này*.
+6. Chia nhân theo từng cái: hợp đồng đã cho (mỗi suất một mã lựa chọn, tổng suất một món = số phần × số combo —
+   `docs/product/3-be/03-ham-gia.md` §1.1; bộ yêu thích lưu nguyên các suất — `be/internal/yeuthich/repository.go`
+   `insertPortions`), nhưng luật 7 §4.6 của shop-facts nói *"Không chọn nhân riêng cho từng cái bánh"* và chủ quán mới duyệt
+   *Hỗn hợp* nửa-nửa (T-271). Khách tự chia tự do là **câu hỏi kinh doanh** ⇒ `U-139`; bước 07 chờ lời.
+
+**Chung cho mọi bước.** Đọc `CLAUDE.md`, chạy `./scripts/brief.sh`, nạp skill `fe-nhat-quan` trước lần sửa đầu dưới `fe/`,
+đọc entry và các owner ở **Đứng trên**. Người làm: Codex trong worktree `../lean_wt/YEUTHICHMOI-XX`, nhánh
+`codex/YEUTHICHMOI-XX` (khi Codex hết hạn mức thì Claude tự làm trong worktree cùng tên, ghi *chưa duyệt độc lập*); Claude
+đọc diff thật, chạy lại gate, chụp và đo ở 390 px sáng/tối (skill `ui-ux-dien-thoai` §5), đưa về nhánh chung. Test ở
+`fe/src/app/khach/yeu-thich/` (`yeu-thich.test.tsx`, `bo-mon.test.tsx`, `dung-dia.test.tsx`, `dung-dia-css.test.ts`) **giữ
+xanh**; đổi nhãn hay vai thì sửa test cùng bước và nói lý do. Mọi bước FE có chung ba dòng Acceptance cuối:
+- **Ax-1** — Ảnh 390 px sáng và tối của khối, đặt cạnh ảnh khối cùng tên của [bản thiết kế][html], lưu ở
+  `../lean_wt/_claude_logs/YEUTHICHMOI-XX/`; lệch nào cố ý thì có dòng lý do ở `01-khung-fe.md` §2 dòng `/khach/yeu-thich`.
+- **Ax-2** — Đo bằng Playwright: không cuộn ngang (`scrollWidth ≤ clientWidth`), mọi điều khiển của khối ≥ 44 px.
+- **Ax-3** — `./scripts/check-fe-rules.sh`, `scripts/fe-check.sh` và `./scripts/gate.sh` xanh.
+
+## Đối chiếu khối thiết kế ↔ code ↔ bước
+
+| Khối (`data-khoi`) | Code hiện có | Đổi gì | Bước |
+|---|---|---|---|
+| `KhungKhach · tiêu đề`, `LoiMo`, `DemNhanh` | `yeu-thich.tsx` (`yt-hero`) | cỡ chữ thân 14–15 px; dải ba số đếm mới | 01 |
+| `MoiDangNhap`, `LoiDocKhach`, rỗng, khung xương | `yeu-thich.tsx` | thêm hai dòng lợi ích ở thẻ mời; câu rỗng mới | 01 |
+| `TheDong`, danh sách, gọn (`ChuyenDangXem`) | `yeu-thich/the.tsx` (`TheDong`, `DongMon`) | thẻ nằm ngang ảnh 88 px, nhãn lựa chọn, nút giỏ viền | 02 |
+| `BoChonLocCham`, `MonYeuThich` | `yeu-thich.tsx`, `shared/bo-chon-loc-cham` | thanh chia ba ô có số đếm | 02 |
+| `ThanhHanhDongDay · Thêm tất cả` | `yeu-thich.tsx` (`yt-footer`) | thành thanh dính ngay trên `ThanhTabKhach` | 03 |
+| `TheBo`, `HoiXoaBo`, `NganDay · Bộ đã lưu` | `yeu-thich/the.tsx` (`TheBo`, `DongBo`), `yeu-thich.tsx` | ô ảnh, dòng mô tả nhân, hàng nút mới, hỏi lại khi xoá | 04 (ô ảnh: 10) |
+| `DemThanhPhan` (thẻ bộ, phiếu bếp, bước Đặt tên) | `shared/dem-thanh-phan.ts` (đã có, QR-08) | nút *Xem tổng số bánh, giò, trứng* + khối đếm có nhân | 05 |
+| `DungBoMon · đầu`, `· bốn bước`, `· lưới chọn`, `PhieuBep`, `KhungDemLuaChon` | `yeu-thich/dung-dia.tsx`, `the-chon.tsx`, `phieu-bep.tsx` | bước 3 *Chọn canh*, vạch tiến độ, ô chọn ảnh 4:3, lý do nút tắt | 06 |
+| `DungBoMon` bước *Chọn nhân* — *Chia theo từng cái*, *Hỗn hợp* | `dung-dia.tsx`, `lua-chon.tsx` | chế độ chia số cái theo bốn loại nhân | 07 (chờ `U-139`) |
+| `ChonAnhBo`, `NganDay · Chọn ảnh bộ`, `HopLuuBo` | — (chưa có trường) | chọn ảnh có sẵn, mặc định ô trống có biểu tượng | 08 → 09 → 10 |
+| cả trang | — | nghiệm thu so với bản thiết kế | 11 |
+
+| Bước | Việc | Mức | Ai | Đứng trên | Chặn bởi |
+|---|---|:--:|---|---|---|
+| YEUTHICHMOI-01 | Cỡ chữ, lời mở, dải ba số đếm và các trạng thái | L1 | Codex làm, Claude duyệt | — | — |
+| YEUTHICHMOI-02 | Thẻ món nằm ngang, thanh lọc ba ô, dạng Danh sách · Gọn theo thiết kế | L1 | Codex làm, Claude duyệt | 01 | — |
+| YEUTHICHMOI-03 | Tạm tính · *Lưu thành bộ* · *Thêm tất cả vào giỏ* thành thanh dính đáy | L1 | Codex làm, Claude duyệt | 01 | — |
+| YEUTHICHMOI-04 | Thẻ bộ món: dòng mô tả nhân, hàng nút mới, hỏi lại trước khi xoá bộ | L1 | Codex làm, Claude duyệt | 01 | — |
+| YEUTHICHMOI-05 | Nút *Xem tổng số bánh, giò, trứng* ở thẻ bộ, phiếu bếp và bước Đặt tên | L1 | Codex làm, Claude duyệt | 04 | — |
+| YEUTHICHMOI-06 | Màn dựng: bước 3 *Chọn canh*, vạch tiến độ, ô chọn có ảnh, lý do nút tắt | L1 | Codex làm, Claude duyệt | 01 | — |
+| YEUTHICHMOI-07 | Màn dựng: *Chia theo từng cái* và *Hỗn hợp* ở bước Chọn nhân | L1 | Codex làm, Claude duyệt | 06 | `U-139` |
+| YEUTHICHMOI-08 | ADR ảnh bộ món: chọn từ ảnh có sẵn, lưu khoá ảnh, danh sách ở đâu | L3 | Claude thiết kế, chủ repo duyệt | — | chủ repo |
+| YEUTHICHMOI-09 | Cột và trường API ảnh của bộ món | L2 | Claude test trước, Codex làm | 08 | — |
+| YEUTHICHMOI-10 | FE chọn ảnh bộ: bước Đặt tên, *Lưu thành bộ*, ngăn *Ảnh cho bộ* trên thẻ | L1 | Codex làm, Claude duyệt | 04 · 09 | — |
+| YEUTHICHMOI-11 | Nghiệm thu cả trang trên app chạy, so với bản thiết kế | L1 | Claude | 01…06 · 10 (07 khi `U-139` đóng) | — |
+
+<a id="yeuthichmoi-01"></a>
+## YEUTHICHMOI-01 — Cỡ chữ, lời mở, dải ba số đếm và các trạng thái
+
+**Vì sao.** Trang thật đặt chữ thân 12 px (`.yt-theme`), dưới mức 14–16 px của ui-ux-pro-max (ưu tiên 6); bản thiết kế khối
+`LoiMo` · `DemNhanh` có dải ba ô *N món yêu thích · N còn bán hôm nay · N bộ món*; khối `MoiDangNhap` thêm hai dòng lợi ích;
+trạng thái rỗng có câu *Bấm tim ở món bất kỳ trong thực đơn…*.
+
+**Acceptance.**
+- A1 — Chữ thân ≥ 14 px trong `.yt-theme`; năm bậc chữ của bản thiết kế (12 · 13 · 15 · 18 · 24). Test CSS đọc `yeu-thich.css`.
+- A2 — `DemNhanh` đếm từ `GET /customer-accounts/current/favourites`: số dòng, số dòng `available`, số bộ (`sets.length`);
+  ẩn khi chưa đăng nhập và lúc tải lần đầu. Test: ba số đúng với dữ liệu giả có một dòng hết bán.
+- A3 — `MoiDangNhap` có hai dòng lợi ích và nút *Đăng nhập*; rỗng có câu và nút *Xem thực đơn* như bản thiết kế. Test chữ.
+- A4 — Ax-1…Ax-3 (khối `KhungKhach · tiêu đề`, `LoiMo`, `DemNhanh`, `MoiDangNhap`, `LoiDocKhach`).
+
+**Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/yeu-thich.css`,
+`fe/src/app/khach/yeu-thich/`, `docs/product/4-fe/01-khung-fe.md`. **Đứng trên:** `01-khung-fe.md` §2 dòng `/khach/yeu-thich`,
+§6 *Chỉ báo tải*, *Mất kết nối*; ADR-152. **Nhận việc:**
+
+<a id="yeuthichmoi-02"></a>
+## YEUTHICHMOI-02 — Thẻ món nằm ngang, thanh lọc ba ô, dạng Danh sách · Gọn
+
+**Vì sao.** Khối `TheDong` của bản thiết kế: ảnh 88 px bên trái có nút tim 44 px, tên + nhãn *Món lẻ · Combo · Tạm hết*, lựa
+chọn thành nhãn nhỏ (combo: *Thành phần* gập), giá + − số + cùng hàng, nút *Thêm vào giỏ* **viền** để chỉ *Thêm tất cả vào
+giỏ* là nút cam đặc. `BoChonLocCham` là thanh chia ba ô *Tất cả (N) · Món lẻ (N) · Combo (N)*, nút dạng xem ngay dưới.
+Dạng *Danh sách* ảnh 52 px, *Gọn* chia nhóm *Còn bán · Tạm hết*, nút + tròn 44 px.
+
+**Acceptance.**
+- A1 — Thẻ theo bố cục trên; dòng tạm hết ảnh xám, nhãn chữ *Tạm hết*, *Không tính giá*, nút *Tạm hết hôm nay* tắt. Test vai,
+  nhãn và trạng thái nút.
+- A2 — Đường gọi không đổi: tim gửi `POST …/favourites/{id}/removal`, − + gửi `PUT …/favourites/{id}`, giá từ
+  `useGiaCacNhom`. Test hiện có xanh.
+- A3 — Ba dạng cùng dữ liệu, cùng thứ tự, không bớt tín hiệu (`ChuyenDangXem`, `01-khung-fe.md` §4). Test đổi dạng.
+- A4 — Ax-1…Ax-3 (khối `MonYeuThich`, `BoChonLocCham`, `ChuyenDangXem`, `TheDong`).
+
+**Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/the.tsx`,
+`fe/src/components/khach/yeu-thich/yeu-thich.css`, `fe/src/app/khach/yeu-thich/`. **Đứng trên:** `01-khung-fe.md` §4 hàng
+`ChuyenDangXem`, §6 *Danh sách*, *Số tiền*. **Nhận việc:**
+
+<a id="yeuthichmoi-03"></a>
+## YEUTHICHMOI-03 — Thanh dính đáy: tạm tính · *Lưu thành bộ* · *Thêm tất cả vào giỏ*
+
+**Vì sao.** Khối `ThanhHanhDongDay · Thêm tất cả` của bản thiết kế dính ngay trên `ThanhTabKhach`: dòng *N phần · N món còn
+bán* + tổng `total_vnd`, hàng nút *Lưu thành bộ* (viền) · *Thêm tất cả vào giỏ* (cam, 48 px). Nội dung có đệm đáy bằng chiều
+cao thanh để món cuối không bị che (ui-ux-pro-max *sticky không che nội dung*). Câu *Đã thêm … vào giỏ hàng* hiện trên thanh,
+có *Xem giỏ hàng* chỉ khi vừa thêm giỏ.
+
+**Acceptance.**
+- A1 — Thanh dính khi cuộn; ẩn khi chưa đăng nhập, rỗng, đang tải lần đầu; hai nút tắt khi không có món còn bán. Test.
+- A2 — Tổng là `total_vnd` của báo giá danh sách tim, *Đang tính giá…* khi đang tính; FE không cộng. Test.
+- A3 — Đo: đáy thẻ món cuối cách mép trên thanh ≥ 16 px khi cuộn hết; thanh không che nút chat nổi (nút chat nâng lên như
+  QR-15 nếu cần).
+- A4 — Ax-1…Ax-3.
+
+**Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/yeu-thich.css`,
+`fe/src/app/khach/yeu-thich/`; dùng `ThanhHanhDongDay` nếu khớp, không sửa nó. **Đứng trên:** `01-khung-fe.md` §4 hàng
+`ThanhHanhDongDay`, `ThanhTabKhach`; ADR-152 điểm 10. **Nhận việc:**
+
+<a id="yeuthichmoi-04"></a>
+## YEUTHICHMOI-04 — Thẻ bộ món: dòng mô tả nhân, hàng nút, hỏi lại trước khi xoá
+
+**Vì sao.** Khối `TheBo`: đầu thẻ ô ảnh 64 px (bước này chỉ dựng **ô trống viền đứt có biểu tượng**, chưa bấm được — ảnh thật
+ở bước 10) + tên + nhãn *Bộ món riêng · Bộ đã lưu*; mỗi dòng *N× Tên* kèm một dòng mô tả lựa chọn (nhân, lượng nhân, trứng,
+rau — đọc tên từ `GET /menu` như `MoTaDong`); chân *N phần* + giá; hàng nút *Thêm vào giỏ* (cả hàng) trên *Sửa* · *Xoá*.
+Xoá một bộ là không lấy lại được nên hỏi lại kèm tên (`HoiXoaBo`: *Xoá bộ "…"?* · *Giữ bộ* · *Xoá bộ*), theo ui-ux-pro-max
+*Confirmation Dialogs*; bỏ tim một món **giữ** như cũ (bấm là bỏ).
+
+**Acceptance.**
+- A1 — Bấm *Xoá* mở `Dialog` hỏi lại có tên bộ; *Giữ bộ* không gửi gì, focus về nút *Xoá*; *Xoá bộ* gửi đúng một
+  `POST …/favourite-sets/{id}/removal`. Test cả hai nhánh và bấm lặp.
+- A2 — Dòng bộ có mô tả lựa chọn; dòng hết bán gạch, nhãn *Tạm hết*; giá là số báo giá của bộ. Test.
+- A3 — Dạng Danh sách · Gọn của bộ (`DongBo`) có ô ảnh 52 px (ô trống ở bước này).
+- A4 — Ax-1…Ax-3 (khối `BoMonCuaBan`, `TheBo`, `HoiXoaBo`, `NganDay · Bộ đã lưu`).
+
+**Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/the.tsx`,
+`fe/src/components/khach/yeu-thich/yeu-thich.css`, `fe/src/app/khach/yeu-thich/`. **Đứng trên:** `01-khung-fe.md` §4 hàng
+`Dialog`, §6 *Gửi*, *Sau ghi*. **Nhận việc:**
+
+<a id="yeuthichmoi-05"></a>
+## YEUTHICHMOI-05 — Nút *Xem tổng số bánh, giò, trứng*
+
+**Vì sao.** Lời chủ repo: cần nút hiện *tổng số lượng từng sản phẩm trong suất yêu thích, ví dụ 12 bánh, 3 trứng*. Khối
+`DemThanhPhan` của bản thiết kế: nút viền đứt cùng chữ với trang QR (*Xem tổng số bánh, giò, trứng*, QR-08), mở bốn ô
+*Bánh cuốn N cái* (chia theo nhân) · *Bánh trứng N quả* (theo loại chín/tái/vàng, theo nhân) · *Giò N chiếc* · *Canh bánh
+cuốn N bát* (theo rau); dòng tạm hết không đếm (*Không đếm dòng tạm hết.*). Cùng khối hiện trong phiếu bếp và ở bước Đặt tên.
+
+**Acceptance.**
+- A1 — Số đếm từ **báo giá** của bộ (`useGiaCacNhom` → `PriceLine.components`, `portions`), bằng `demGio` của
+  `fe/src/components/shared/dem-thanh-phan.ts`; phần *theo nhân* đọc `options` của từng suất trong báo giá — nếu cần hàm mới
+  thì thêm vào cùng file tầng 2 (không chép logic đếm vào trang). Test: bộ *2 Suất trứng (4 Thịt + 4 Mộc nhĩ bánh) + 1 Suất
+  giò (3 Thịt + 1 Mộc nhĩ)* ra *12 cái · Thịt 7 · Mộc nhĩ 5* — dữ liệu giả của báo giá, không phải FE tự nhân.
+- A2 — Đang tính giá thì khối ghi *Đang tính…*, lỗi báo giá thì ghi không đếm được, không đoán. Test.
+- A3 — Nút có `aria-expanded` + `aria-controls`; mở/đóng chỉ trong lần mở trang. Test.
+- A4 — Ax-1…Ax-3 (khối `DemThanhPhan` ở `TheBo`, `PhieuBep`, bước 4).
+
+**Scope.** `fe/src/components/khach/yeu-thich/`, `fe/src/components/shared/dem-thanh-phan.ts`,
+`fe/src/app/khach/yeu-thich/`, `docs/product/4-fe/01-khung-fe.md` (dòng §4 nếu thêm hàm dùng chung). **Đứng trên:**
+`01-khung-fe.md` §6 *Số tiền*; dòng `PhieuKhach` §4 (QR-08, DKL-06). **Nhận việc:**
+
+<a id="yeuthichmoi-06"></a>
+## YEUTHICHMOI-06 — Màn dựng: bước 3 *Chọn canh*, vạch tiến độ, ô chọn có ảnh, lý do nút tắt
+
+**Vì sao.** Lời chủ repo: *"bước 3 món ăn kèm bỏ giò chỉ để chọn canh đặt tên bước 3 là chọn canh"*. Khối `DungBoMon`:
+bốn bước *Chọn bánh · Chọn nhân · Chọn canh · Đặt tên* với vạch 4 px trên chữ (bước đã qua bấm lùi được,
+`aria-current="step"`); ô chọn ở bước 1 có ảnh 4:3, nút + 32 px trên ảnh, số đếm trên ô, ô hết bán xám *Tạm hết hôm nay*;
+nút *Chỉ chọn món kèm* đổi *Chỉ chọn canh*; bước 3 chỉ có `KhungDemLuaChon` của canh; lý do nút *Tiếp* tắt hiện ngay trên
+hàng nút (`aria-describedby`); bước 4 câu *Tên bộ cần từ 1 đến 60 ký tự* chỉ đỏ sau khi khách đã gõ. Bấm ô, ± bát canh,
+− + phiếu bếp thì tiêu điểm giữ ở nút vừa bấm.
+
+**Acceptance.**
+- A1 — Bước 3 không có ô món nào ngoài khung đếm canh; tên bước *Chọn canh* ở thanh bước, tiêu đề, nút đi tiếp. Test
+  (`dung-dia.test.tsx` đổi ca *Món kèm*).
+- A2 — Lý do nút tắt nối `aria-describedby`; câu tên đỏ chỉ sau khi gõ. Test.
+- A3 — Sau bấm ô chọn / ± canh, `document.activeElement` là nút ấy (hoặc tiêu đề bước khi nút tắt). Test.
+- A4 — Luật lưu bộ (≤ 20 dòng · 1–99 · tên 1–60 · dòng hết bán phải bỏ) và đường gọi giữ nguyên; test cũ xanh.
+- A5 — Ax-1…Ax-3 (khối `DungBoMon · đầu`, `· bốn bước`, `· lưới chọn`, `PhieuBep`, `KhungDemLuaChon`); cả bố cục ≥ 1024 px
+  (lưới ba cột · phiếu dính phải) không vỡ.
+
+**Scope.** `fe/src/components/khach/yeu-thich/` (`dung-dia.tsx`, `the-chon.tsx`, `phieu-bep.tsx`, `yeu-thich.css`),
+`fe/src/app/khach/yeu-thich/`, `docs/product/4-fe/01-khung-fe.md`. **Đứng trên:** `01-khung-fe.md` §2 dòng `/khach/yeu-thich`
+(T-508), §6 *Gửi*; ADR-152. **Nhận việc:**
+
+<a id="yeuthichmoi-07"></a>
+## YEUTHICHMOI-07 — Màn dựng: *Chia theo từng cái* và *Hỗn hợp* ở bước Chọn nhân
+
+**Chặn bởi `U-139`** (`docs/product/99-unknowns.md`) — không nhận trước khi câu đóng. Nếu chủ quán chỉ cho *Hỗn hợp*, bước
+này thu lại còn nút *Hỗn hợp*; nếu không cho gì, bỏ bước và ghi lý do ở bản thiết kế.
+
+**Vì sao.** Lời chủ repo: *"chọn nhân cụ thể hơn … có 12 bánh thì có 5 mộc nhĩ và 7 thịt"*. Khối `DungBoMon` bước *Chọn
+nhân*: với dòng **combo** (Suất trứng, Suất giò, Combo Đầy đủ — ADR-129), hai nút *Cùng một nhân* · *Chia theo từng cái*;
+khi chia, mỗi thành phần nhận nhân (bánh cuốn, bánh trứng) một khung đếm bốn loại nhân đọc từ nhóm *Nhân* của `GET /menu`,
+thanh tiến độ, *Đã chia đủ N/N* hay *Còn N cái chưa chọn nhân* (khi còn thiếu thì nút đi tiếp tắt, lý do nêu tên món); nút
+*Hỗn hợp: nửa Thịt · nửa Mộc nhĩ* rải theo luật T-271. Món lẻ giữ một nhân một dòng (luật 7 §4.6).
+
+**Acceptance.**
+- A1 — Dòng gửi lên là `portions` tách theo lựa chọn, tổng mỗi món = số phần × số combo (`03-ham-gia.md` §1.1); số phần mỗi
+  combo đọc từ `GET /menu` (`combo.items`), không viết cứng 4/5. Test: 2 Suất trứng chia *4 Thịt + 4 Mộc nhĩ* gửi đúng hai
+  suất bánh cuốn ×4 khác lựa chọn.
+- A2 — *Hỗn hợp* gọi cùng hàm rải của trang QR (`lua-chon-the.tsx`), nâng lên tầng 2 nếu dùng ở hai nơi (`01-khung-fe.md`
+  §4 *Ba tầng*). Test 1 Suất trứng → 3 bánh Thịt, 1 bánh + trứng Mộc nhĩ.
+- A3 — Đổi số lượng dòng đã chia: bớt thì gỡ từ cuối, thêm thì để khách chia phần mới (lý do nút tắt nói rõ). Test.
+- A4 — Giá chỉ từ báo giá; lỗi `combo_portions_mismatch`, `option_combination_invalid` hiện lời tiếng Việt. Test.
+- A5 — Ax-1…Ax-3.
+
+**Scope.** `fe/src/components/khach/yeu-thich/`, `fe/src/app/ban/_components/lua-chon-the.tsx` (chỉ khi nâng hàm rải),
+`fe/src/components/shared/`, `fe/src/app/khach/yeu-thich/`, `docs/product/4-fe/01-khung-fe.md`. **Đứng trên:**
+`master_plan/shop-facts.md` §4.4 (*Hỗn hợp*), §4.6 luật 7; ADR-129; `U-139`. **Nhận việc:**
+
+<a id="yeuthichmoi-08"></a>
+## YEUTHICHMOI-08 — ADR ảnh bộ món
+
+**Vì sao.** Lời chủ repo: *"món yêu thích có ảnh có thể đem 1 số ảnh có sẵn để cho khách chọn nếu không chọn dc hãy để mặc
+định ô trống"*. `FavouriteSet` (`docs/product/3-be/openapi.yaml`) và bảng bộ yêu thích chưa có trường ảnh.
+
+**Việc.** Claude viết ADR, chủ repo duyệt, chốt: (a) lưu **khoá ảnh** (chuỗi trong danh sách cố định) hay mã món mà ảnh đại
+diện; (b) danh sách ảnh hợp lệ sống ở đâu (hằng số backend · bảng · thư mục `fe/public/images/san-pham/`) và ai thêm ảnh;
+(c) `null` = chưa chọn ⇒ FE vẽ ô trống có biểu tượng; (d) ảnh bị bỏ khỏi danh sách thì bộ cũ hiện gì; (e) đổi ảnh là `PUT`
+bộ hiện có hay cửa riêng. **Acceptance.** A1 — ADR có lời chọn, ngày, người duyệt; dòng §2 `CLAUDE.md` không đổi nếu owner
+không đổi. **Nhận việc:**
+
+<a id="yeuthichmoi-09"></a>
+## YEUTHICHMOI-09 — Cột và trường API ảnh của bộ món
+
+**Acceptance** (chốt lại sau ADR ở bước 08).
+- A1 — Migration thêm cột ảnh vào bảng bộ yêu thích (`null` được), ràng buộc theo ADR; file `docs/product/2-db/` của lát
+  (thêm file mới, không ghi đè — `CLAUDE.md` §2 dòng *Schema*).
+- A2 — `FavouriteSet` trả trường ảnh; thân `POST`/`PUT favourite-sets` nhận trường ảnh (thiếu = `null`); khoá ngoài danh sách
+  bị từ chối bằng mã lỗi có trong bảng tên từ chối → mã; phiên bản hợp đồng tăng (Gate 1g).
+- A3 — Test backend (test trước, Claude viết): lưu, đọc, đổi, bỏ ảnh; khoá lạ bị từ chối; bộ cũ không ảnh vẫn đọc được.
+- A4 — `scripts/db-check.sh`, `scripts/be-check.sh`, `./scripts/gate.sh` xanh.
+
+**Scope.** `db/migrations/`, `docs/product/2-db/`, `be/internal/yeuthich/`, `docs/product/3-be/openapi.yaml`,
+`docs/product/3-be/01-hop-dong-api.md` (nếu thêm mã lỗi), `fe/src/lib/api/schema.d.ts` (sinh lại). **Đứng trên:** ADR bước
+08; ADR-053, ADR-084. **Nhận việc:**
+
+<a id="yeuthichmoi-10"></a>
+## YEUTHICHMOI-10 — FE chọn ảnh bộ món
+
+**Vì sao.** Khối `ChonAnhBo` (lưới bốn cột, ô đầu *Không ảnh* viền đứt có biểu tượng ảnh-thêm, chọn sẵn), ở ba chỗ: bước
+*Đặt tên* của màn dựng (dưới ô tên, *không bắt buộc*), hộp *Lưu thành bộ* (`HopLuuBo`), và ngăn `NganDay · Chọn ảnh bộ` mở
+từ ô ảnh của thẻ bộ (*Chọn ảnh cho bộ …* / *Đổi ảnh cho bộ …*, nút *Dùng ảnh này*). Bộ chưa có ảnh: ô 64 px viền đứt, biểu
+tượng, chữ *Thêm ảnh*; có ảnh: ảnh + nút bút nhỏ.
+
+**Acceptance.**
+- A1 — Lưới là nhóm radio thật (`fieldset` + `legend`), mỗi ô có tên trợ năng, ô ≥ 44 px, ô đang chọn có dấu và viền. Test.
+- A2 — Chọn ảnh ở ba chỗ gửi đúng trường ảnh của bước 09 qua `POST`/`PUT favourite-sets` một lần; sau ghi chỉ invalidate
+  rồi đọc lại (ADR-102). Test.
+- A3 — Danh sách ảnh lấy theo ADR bước 08 (không viết cứng chín ảnh của bản thiết kế nếu ADR chọn nguồn khác). Test.
+- A4 — Ax-1…Ax-3 (khối `ChonAnhBo`, `NganDay · Chọn ảnh bộ`, `HopLuuBo`, ô ảnh của `TheBo`).
+
+**Scope.** `fe/src/components/khach/yeu-thich/`, `fe/src/components/khach/yeu-thich.tsx`, `fe/src/app/khach/yeu-thich/`,
+`docs/product/4-fe/01-khung-fe.md`. **Đứng trên:** ADR bước 08; `01-khung-fe.md` §6 *Sau ghi*. **Nhận việc:**
+
+<a id="yeuthichmoi-11"></a>
+## YEUTHICHMOI-11 — Nghiệm thu cả trang so với bản thiết kế
+
+**Việc.** Claude chạy `make dev`, đăng nhập một khách có dữ liệu thật (món tim, bộ riêng, bộ đã lưu, một món hết bán), đi
+từng khối của bảng *Đối chiếu* ở đầu sổ, chụp 390 và 430 px sáng/tối cạnh bản thiết kế, đo bằng Playwright, chạy một vòng
+tạo bộ bốn bước (có ảnh, có canh), lưu, xem tổng, thêm giỏ, xoá bộ có hỏi lại.
+
+**Acceptance.**
+- A1 — Bảng đối chiếu khối ↔ ảnh thật ↔ đạt/lệch, mỗi lệch có lý do hoặc task mở; lưu ở `../lean_wt/_claude_logs/YEUTHICHMOI-11/`.
+- A2 — Số đo: không cuộn ngang, điều khiển ≥ 44 px, thanh dính không che món cuối, ở cả hai bề rộng và hai chế độ.
+- A3 — Dòng `/khach/yeu-thich` §2 của `01-khung-fe.md` trỏ bản thiết kế mới thay `yeu-thich-ui-ux-pro-max.html`.
+- A4 — `./scripts/gate.sh` xanh. **Nhận việc:**
+
+[html]: ../docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html
+
+[↑ đầu file](#top)
