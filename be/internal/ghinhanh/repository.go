@@ -43,3 +43,17 @@ func (r repository) danhDau(ctx context.Context, id int64, done bool) (int64, er
 	return r.q.DanhDau(ctx, sqlcgen.DanhDauParams{ID: id, Column2: done})
 }
 func (r repository) an(ctx context.Context, id int64) (int64, error) { return r.q.An(ctx, id) }
+func (r repository) khoaGhiAm(ctx context.Context, id int64) (bool, error) {
+	return r.q.KhoaGhiAm(ctx, id)
+}
+func (r repository) ghiAm(ctx context.Context, id int64, code string, co int) error {
+	_, err := r.q.GhiAm(ctx, sqlcgen.GhiAmParams{QuickNoteID: id, FileCode: code, ByteSize: int32(co)})
+	return err
+}
+func (r repository) maGhiAm(ctx context.Context, id int64) (bool, *string, error) {
+	row, err := r.q.MaGhiAm(ctx, id)
+	if err != nil || !row.FileCode.Valid {
+		return row.Dong, nil, err
+	}
+	return row.Dong, &row.FileCode.String, nil
+}

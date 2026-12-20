@@ -315,7 +315,35 @@ export function useSuaGhiNhanh() {
       const r = await call(api.POST("/quick-notes/{quick_note_id}/hiding", { params: { path: { quick_note_id } } }));
       await docLai(); return r;
     },
+    /** QLN-08 (ADR-167): gắn tệp ghi âm vào ghi chú vừa thêm; multipart một trường `file`. */
+    ghiAm: async (quick_note_id: number, tep: Blob) => {
+      const form = new FormData();
+      form.set("file", tep, "ghi-am");
+      const r = await call(api.POST("/quick-notes/{quick_note_id}/recording", {
+        params: { path: { quick_note_id } }, body: { file: "ghi-am" }, bodySerializer: () => form,
+      }));
+      await docLai(); return r;
+    },
   };
+}
+
+/** Đường nghe ghi âm qua tầng chuyển tiếp của Next (cùng cách ảnh món). */
+export const duongGhiAm = (quick_note_id: number) => `/api/quick-notes/${quick_note_id}/recording`;
+/** Trang tự dừng ghi sau 5 phút (ADR-167 điểm 4). */
+export const GHI_AM_TOI_DA_MS = 5 * 60_000;
+
+export function loiGhiAm(failure: ApiFailure): string {
+  if (failure.kind !== "rejected") return "Chưa rõ ghi âm đã tải lên chưa. Đã đọc lại danh sách; bấm Gửi lại ghi âm nếu ghi chú chưa có nút nghe.";
+  switch (failure.code) {
+    case "file_too_large": return "Ghi âm quá 10 MB, chưa tải lên được.";
+    case "invalid_request": return "Máy này ghi ra loại tệp chưa nhận được.";
+    case "quick_note_done": return "Ghi chú đã đánh dấu xong, không gắn ghi âm được nữa.";
+    case "quick_note_recording_exists": return "Ghi chú này đã có ghi âm.";
+    case "quick_note_not_found": return "Ghi chú này đã bị ẩn hoặc không còn. Đã đọc lại danh sách.";
+    case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
+    case "owner_only": return "Chỉ chủ quán dùng được ghi âm.";
+    default: return `Chưa tải ghi âm lên được (${failure.code}).`;
+  }
 }
 
 export function loiCauNhac(failure: ApiFailure, viec: "gui" | "ghi"): string {

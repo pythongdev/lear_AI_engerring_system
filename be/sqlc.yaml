@@ -468,6 +468,7 @@ sql:
       - internal/ghinhanh/sql
       - internal/ghinhanh/sql/an
       - internal/ghinhanh/sql/danh_dau
+      - internal/ghinhanh/sql/ghi_am
       - internal/ghinhanh/sql/them
     gen:
       go:

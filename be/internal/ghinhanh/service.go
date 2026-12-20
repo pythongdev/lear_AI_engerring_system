@@ -1,5 +1,5 @@
 // Package ghinhanh giữ ghi nhanh của chủ quán và cửa đọc cuối buổi (ADR-164, QLN-05). Mỗi ghi chú thuộc ngày bán lúc ghi;
-// đánh dấu xong, bỏ đánh dấu và ẩn là sửa có vết. Ghi âm (QLN-08) chưa có.
+// đánh dấu xong, bỏ đánh dấu và ẩn là sửa có vết. Ghi âm (QLN-08, ADR-167) ở ghi_am.go.
 package ghinhanh
 
 import (
@@ -30,6 +30,7 @@ type GhiChu struct {
 	CreatedAt         time.Time  `json:"created_at"`
 	DoneAt            *time.Time `json:"done_at"`
 	DoneByPersonID    *int64     `json:"done_by_person_id"`
+	HasRecording      bool       `json:"has_recording"`
 }
 type DanhSach struct {
 	SaleDate string    `json:"sale_date"`
@@ -42,9 +43,12 @@ type YeuCauGhi struct {
 type YeuCauDanhDau struct {
 	Done *bool `json:"done"`
 }
-type Service struct{ pool *pgxpool.Pool }
+type Service struct {
+	pool *pgxpool.Pool
+	kho  string
+}
 
-func NewService(pool *pgxpool.Pool) *Service { return &Service{pool} }
+func NewService(pool *pgxpool.Pool) *Service { return &Service{pool: pool} }
 
 func invalid(field string) error { return apierr.Error{Code: apierr.CodeInvalidRequest, Field: field} }
 

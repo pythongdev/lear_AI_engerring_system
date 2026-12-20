@@ -624,6 +624,15 @@ type QuickNote struct {
 	HiddenByPersonID  pgtype.Int8
 }
 
+type QuickNoteRecording struct {
+	ID                int64
+	QuickNoteID       int64
+	FileCode          string
+	ByteSize          int32
+	CreatedByPersonID int64
+	CreatedAt         pgtype.Timestamptz
+}
+
 type QuickReminder struct {
 	ID                int64
 	Body              string

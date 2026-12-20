@@ -143,6 +143,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `ghinhanh/them` | `chu_quan` | ADR-164 điểm 1 · 2 · 6; QLN-05; chủ quán ghi nhanh, ngày bán lúc ghi do database quyết |
 | `ghinhanh/danh_dau` | `chu_quan` | ADR-164 điểm 3; QLN-05; đánh dấu xong hoặc bỏ đánh dấu, một cửa cho ô `done_at`, có vết |
 | `ghinhanh/an` | `chu_quan` | ADR-164 điểm 4; QLN-05; ẩn ghi chú, có vết, không xoá |
+| `ghinhanh/ghi_am` | `chu_quan` | ADR-167 điểm 2; QLN-08; gắn một tệp ghi âm vào ghi chú chưa xong, chưa ẩn; chỉ thêm, tệp trong kho chung |
 | `tiencong/dat_nhip_tra` | `chu_quan` | ADR-166 điểm 1; QLN-06; đặt hay bỏ nhịp trả của một người làm, có vết |
 | `tiencong/ghi` | `chu_quan` | ADR-166 điểm 2 · 4; QLN-06; ghi một dòng tiền công theo nhịp trả lúc ghi, một dòng sống mỗi kỳ |
 | `tiencong/sua` | `chu_quan` | ADR-166 điểm 5; QLN-06; sửa số tiền một dòng còn sống, có lý do vào vết |

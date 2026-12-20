@@ -35,6 +35,9 @@ const (
 	CodeStationMessageNotFound         Code = "station_message_not_found"
 	CodeQuickReminderNotFound          Code = "quick_reminder_not_found"
 	CodeQuickNoteNotFound              Code = "quick_note_not_found"
+	CodeQuickNoteDone                  Code = "quick_note_done"
+	CodeQuickNoteRecordingExists       Code = "quick_note_recording_exists"
+	CodeQuickNoteRecordingMissing      Code = "quick_note_recording_missing"
 	CodePayRhythmNotSet                Code = "pay_rhythm_not_set"
 	CodeWageEntryExists                Code = "wage_entry_exists"
 	CodeWageEntryNotFound              Code = "wage_entry_not_found"
@@ -217,6 +220,9 @@ var statusOf = map[Code]int{
 	CodeStationMessageNotFound:         404,
 	CodeQuickReminderNotFound:          404,
 	CodeQuickNoteNotFound:              404,
+	CodeQuickNoteDone:                  409,
+	CodeQuickNoteRecordingExists:       409,
+	CodeQuickNoteRecordingMissing:      404,
 	CodePayRhythmNotSet:                409,
 	CodeWageEntryExists:                409,
 	CodeWageEntryNotFound:              404,
@@ -456,6 +462,8 @@ var constraintCodes = map[string]Code{
 	"quick_reminder_send_submission_code_key":   CodeSubmissionCodeConflict,
 	// QLN-05 (ADR-164): ghi nhanh — cửa kiểm chữ trước khi ghi.
 	"quick_note_body_check": CodeInvalidRequest,
+	// QLN-08 (ADR-167): ghi âm — mỗi ghi chú một tệp; khoá tệp và cỡ do cửa đặt.
+	"quick_note_recording_one_per_note_key": CodeQuickNoteRecordingExists,
 	// QLN-06 (ADR-166): nhịp trả và sổ tiền công — cửa kiểm trước, còn lại để database giữ hoặc trả mã riêng.
 	"person_pay_rhythm_check":                 CodeInvalidRequest,
 	"wage_entry_positive_amount_check":        CodeInvalidRequest,

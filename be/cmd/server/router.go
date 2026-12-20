@@ -107,7 +107,7 @@ func routerWithRealtimeBoGioBan(pool *pgxpool.Pool, auth authz.Authenticator, b 
 	tingioden.Routes(r, tingioden.NewService(pool))
 	thoitiet.Routes(r, thoitiet.NewService(pool))
 	nhacnhanh.Routes(r, nhacnhanh.NewService(pool))
-	ghinhanh.Routes(r, ghinhanh.NewService(pool))
+	ghinhanh.Routes(r, ghinhanh.NewService(pool).WithFileDir(os.Getenv("BANHCUON_FILE_DIR")))
 	tiencong.Routes(r, tiencong.NewService(pool))
 	nhipngay.Routes(r, nhipngay.NewService(pool))
 	chamcong.Routes(r, chamcong.NewService(pool))
