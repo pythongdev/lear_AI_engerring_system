@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { RefreshCw } from "lucide-react";
-import { useInfiniteQuery, useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { CircleCheck, Info, RefreshCw, Soup, TriangleAlert } from "lucide-react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { DongMonDaGhi } from "@/components/shared/dong-mon-da-ghi";
 import { call, type ApiFailure } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -12,7 +12,8 @@ import { useApi } from "@/lib/api/provider";
 import { banTrenMay, maTrenMay } from "@/lib/khach/don-tren-may";
 import { useTheoDoi } from "@/lib/khach/tien-do-ban";
 import { hetPhien } from "@/lib/khach/session";
-import { KhungKhach, LoiDocKhach } from "./khung";
+import { loiTaiKhoan } from "@/lib/auth/messages";
+import { KhungKhach } from "./khung";
 import { MonDaDat } from "./mon-da-dat";
 import { ChanDon, DonKhac, ThongTinDon } from "./don-khac";
 import { TheLuotCuaBan } from "./the-luot";
@@ -74,18 +75,53 @@ function DongPhu({ loi, dangCho, docLuc }: { loi: boolean; dangCho: boolean; doc
   </p>;
 }
 
+// DKL-08: các khối báo của trang theo bản thiết kế — màu qua token chung (success · destructive · muted), nút 44 px.
+const BAO = "flex gap-3 rounded-2xl border px-4 py-3 text-sm";
+const NUT_VIEN = "mt-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-current px-3 text-sm font-semibold";
+
 // T-403 (ADR-151 điểm 5): không phiên khách thì đọc đơn web đặt trên máy này bằng mã máy giữ, không chuyển đăng nhập.
-// DKL-04: query `lookup` nằm ở DonKhach để nút Đọc lại đơn và dòng phụ dùng chung; phần này chỉ bày.
-// DKL-07: danh sách đơn bày chung với nhánh tài khoản (khối theo dõi + DonKhac); phần này chỉ còn lời mời, tải, lỗi, rỗng.
-function DonTrenMay({ ma, don }: { ma: string[]; don: UseQueryResult<{ orders: Don[] }> }) {
-  const error = don.error as ApiFailure | null;
-  const ds = don.data?.orders ?? [];
-  return <>
-    <p>Đây là các đơn đặt trên máy này. <Link href="/khach/dang-nhap" className="underline">Đăng nhập</Link> để xem đơn của tài khoản.</p>
-    {ma.length > 0 && don.isPending && <p role="status">Đang tải đơn…</p>}
-    {error && <LoiDocKhach error={error} docLai={() => void don.refetch()} readAt={don.dataUpdatedAt || undefined} />}
-    {(ma.length === 0 || (don.isSuccess && ds.length === 0)) && <p>Chưa có đơn nào đặt trên máy này.</p>}
-  </>;
+// DKL-08: chỉ còn lời mời đăng nhập; tải, lỗi, rỗng bày chung với nhánh tài khoản. Bản thiết kế không có màu *info* trong
+// token của repo nên khối này dùng nền muted.
+function DonTrenMay() {
+  return <div data-component="DonTrenMay" className={`${BAO} border-border bg-muted`}>
+    <Info aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
+    <div><p className="text-[15px] font-bold">Đơn đặt trên máy này</p>
+      <p className="mt-0.5">Đăng nhập để theo dõi đơn ở mọi máy và xem lại các đơn trước.</p>
+      <Link href="/khach/dang-nhap" className={`${NUT_VIEN} text-brand`}>Đăng nhập</Link></div>
+  </div>;
+}
+
+// DKL-08 (LoiDocKhach của bản thiết kế): lỗi đọc giữ bản cũ kèm mốc; mất mạng nói *Mất kết nối*, lỗi khác nói chưa đọc lại
+// được kèm chữ theo mã; chưa có bản nào thì *Chưa đọc được đơn*.
+function LoiDocDon({ error, docLuc, docLai, dangDoc }: { error: ApiFailure; docLuc: number; docLai: () => void; dangDoc: boolean }) {
+  const matMang = error.kind === "no_response";
+  const dau = !docLuc ? "Chưa đọc được đơn" : matMang ? "Mất kết nối — số dưới đây có thể đã cũ" : "Chưa đọc lại được — số dưới đây có thể đã cũ";
+  const moc = docLuc ? `Đang hiện bản đọc lúc ${gioPhut(docLuc)}.` : "";
+  const chu = matMang ? `${docLuc ? moc : "Không nối được máy chủ."} Trang sẽ tự đọc lại khi có mạng.` : `${loiTaiKhoan(error)} ${moc}`.trim();
+  return <div role="alert" className={`${BAO} border-destructive/30 bg-destructive/10 text-destructive`}>
+    <TriangleAlert aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
+    <div><p className="text-[15px] font-bold">{dau}</p><p className="mt-0.5">{chu}</p>
+      <button type="button" onClick={docLai} disabled={dangDoc} aria-busy={dangDoc} className={`${NUT_VIEN} disabled:opacity-60`}>
+        <RefreshCw aria-hidden="true" size={16} className={dangDoc ? "animate-spin motion-reduce:animate-none" : undefined} />Đọc lại ngay
+      </button></div>
+  </div>;
+}
+
+// DKL-08: khung xương lúc tải lần đầu — hai khối, vạch nhấp nháy tắt khi prefers-reduced-motion.
+function KhungXuong() {
+  const vach = (w: string, h = "h-3") => <i className={`block ${h} ${w} animate-pulse rounded-md bg-muted motion-reduce:animate-none`} />;
+  const khoi = (cao: string) => <div className={`space-y-2.5 rounded-2xl border border-border bg-card p-4 ${cao}`}>{vach("w-[45%]", "h-4")}{vach("w-[70%]")}{vach("w-[90%]")}</div>;
+  return <><div data-component="KhungXuong" aria-hidden="true" className="space-y-3">{khoi("h-[210px]")}{khoi("")}</div>
+    <p role="status" className="sr-only">Đang tải đơn…</p></>;
+}
+
+function DonRong() {
+  return <div data-component="DonRong" className="px-4 pt-10 pb-4 text-center">
+    <div className="mx-auto mb-3 grid size-16 place-items-center rounded-[20px] bg-muted text-muted-foreground"><Soup aria-hidden="true" size={30} /></div>
+    <h2 className="mb-1 text-lg font-semibold">Bạn chưa có đơn nào</h2>
+    <p className="mb-4 text-[15px] text-muted-foreground">Đặt món giao tận nơi hoặc đến lấy, đơn sẽ hiện ở đây để bạn theo dõi.</p>
+    <Link href="/dat-mon" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-4 font-bold text-brand-foreground">Xem menu</Link>
+  </div>;
 }
 
 const khongDoi = () => () => {};
@@ -119,10 +155,15 @@ export function DonKhach() {
   const donDangTheoDoi = ds.find((d) => d.sales_order_id === theoDoi);
   const dangCho = ds.filter(chuaXong);
   const cacDangCho = dangCho.length > 1 ? dangCho : [];
-  const truoc = ds.filter((d) => d.sales_order_id !== theoDoi && !cacDangCho.includes(d));
+  // DKL-08: đơn trên máy không có mục *Đơn trước* (bản thiết kế, trạng thái *Chưa đăng nhập*) — xem lại đơn cũ cần đăng nhập.
+  const truoc = may ? [] : ds.filter((d) => d.sales_order_id !== theoDoi && !cacDangCho.includes(d));
   const chonDon = (id: number) => { setChon(id); setBaoChon(`Đang theo dõi đơn #${id}.`); window.scrollTo?.({ top: 0, behavior: "smooth" }); };
   const dangDung = may ? traMay : don;
-  const loi = may ? traMay.isError : !!error;
+  const loiDoc = (may ? traMay.error : error) as ApiFailure | null;
+  const loi = !!loiDoc;
+  const taiDau = may ? ma.length > 0 && traMay.isPending : don.isPending;
+  const daDoc = may ? ma.length === 0 || traMay.isSuccess || !!traMay.data : !!don.data;
+  const cu = loi && dangDung.dataUpdatedAt > 0;
   const dangDoc = dangDung.isFetching;
   const phu = <DongPhu loi={loi} dangCho={ds.some(chuaXong)} docLuc={dangDung.dataUpdatedAt} />;
   const nut = <button type="button" aria-label="Đọc lại đơn" aria-busy={dangDoc} disabled={dangDoc || (may && ma.length === 0)} onClick={() => void dangDung.refetch()}
@@ -130,23 +171,26 @@ export function DonKhach() {
     <RefreshCw aria-hidden="true" size={18} className={dangDoc ? "animate-spin motion-reduce:animate-none" : undefined} />
   </button>;
   return <KhungKhach title="Đơn của bạn" phu={phu} hanhDong={nut}>
-    {vuaDat && <div data-component="BaoDaGui" role="status" className="rounded-lg border border-[var(--border)] bg-[var(--brand-soft)] px-4 py-3 text-sm text-[var(--brand-soft-foreground)]">
-      <p className="font-bold">Đã gửi đơn cho quán</p>
-      <p className="mt-1">Giữ trang này để theo dõi. Trang tự cập nhật, bạn không cần tải lại.</p>
+    {vuaDat && <div data-component="BaoDaGui" role="status" className={`${BAO} border-success/30 bg-success/10`}>
+      <CircleCheck aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-success" />
+      <div><p className="text-[15px] font-bold">Đã gửi đơn cho quán</p>
+        <p className="mt-0.5">Giữ trang này để theo dõi. Trang tự cập nhật, bạn không cần tải lại.</p></div>
     </div>}
+    {may && <DonTrenMay />}
     {ban && <GoiTaiBan ma={ban} />}
-    {don.isPending && <p role="status">Đang tải đơn…</p>}
-    {may && <DonTrenMay ma={ma} don={traMay} />}
-    {error && !may && <LoiDocKhach error={error} docLai={() => void don.refetch()} readAt={don.dataUpdatedAt} />}
-    {!may && don.data?.pages[0].orders.length === 0 && <p>Bạn chưa có đơn nào gắn với tài khoản này.</p>}
-    {donDangTheoDoi && <section aria-label={`Đơn ${donDangTheoDoi.sales_order_id}`} aria-current="true" data-component="DonDangTheoDoi" className="space-y-4">
-      <TheLuotCuaBan d={donDangTheoDoi} />
-      <MonDaDat d={donDangTheoDoi} />
-      <ThongTinDon d={donDangTheoDoi} />
-      {!chuaXong(donDangTheoDoi) && <ChanDon coDonTruoc={truoc.length > 0} />}
-    </section>}
-    <DonKhac dangCho={cacDangCho} truoc={truoc} theoDoi={theoDoi} chon={chonDon}
-      xemThem={may ? undefined : { co: !!don.hasNextPage, dang: don.isFetchingNextPage, tai: () => void don.fetchNextPage() }} />
+    {taiDau && <KhungXuong />}
+    {loiDoc && <LoiDocDon error={loiDoc} docLuc={dangDung.dataUpdatedAt} docLai={() => void dangDung.refetch()} dangDoc={dangDoc} />}
+    {daDoc && ds.length === 0 && <DonRong />}
+    <div data-cu={cu ? "true" : undefined} className={cu ? "space-y-6 opacity-60" : "space-y-6"}>
+      {donDangTheoDoi && <section aria-label={`Đơn ${donDangTheoDoi.sales_order_id}`} aria-current="true" data-component="DonDangTheoDoi" className="space-y-4">
+        <TheLuotCuaBan d={donDangTheoDoi} />
+        <MonDaDat d={donDangTheoDoi} />
+        <ThongTinDon d={donDangTheoDoi} />
+        {!chuaXong(donDangTheoDoi) && <ChanDon coDonTruoc={truoc.length > 0} />}
+      </section>}
+      <DonKhac dangCho={cacDangCho} truoc={truoc} theoDoi={theoDoi} chon={chonDon}
+        xemThem={may ? undefined : { co: !!don.hasNextPage, dang: don.isFetchingNextPage, tai: () => void don.fetchNextPage() }} />
+    </div>
     <p className="sr-only" role="status">{baoChon}</p>
   </KhungKhach>;
 }
