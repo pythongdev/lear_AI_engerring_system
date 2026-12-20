@@ -57,6 +57,8 @@ function mo(doc: (n: number) => TraLoi | Promise<TraLoi> = () => ({ status: 200,
     }
     const r = await (path === "/sessions/current" ? chu ? { status: 200, body: { is_owner: true, counter_duty_id: null } } : { status: 401, body: { code: "unauthenticated" } }
       : path === "/counter/queue" ? docHang(++hn)
+        // T-512: trạng thái bàn (chờ dọn) đọc riêng, không tính vào số lần đọc bảng.
+        : path === "/dining-tables" ? { status: 200, body: { tables: [] } }
         : req.method === "POST" ? { status: 200, body: {} } : doc(++n));
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };
@@ -467,7 +469,7 @@ describe("Vận hành", () => {
     expect(rows.map((r) => r.querySelector("strong")!.textContent)).toEqual(["A", "B", "D", "C", "E", "F"]);
     expect(rows.map((r) => r.querySelector("i")!.textContent + r.querySelector("span")!.textContent)).toEqual(
       ["●Đang phục vụ", "●Đang phục vụ", "●Đang phục vụ", "◆Sắp phục vụ", "◌Đã mở, chưa gọi", "○Còn trống"]);
-    expect(Array.from(khoi.querySelectorAll(".vh-legend span")).map((x) => x.textContent)).toEqual(["● Đang phục vụ", "◆ Sắp phục vụ", "◌ Đã mở, chưa gọi", "○ Còn trống"]);
+    expect(Array.from(khoi.querySelectorAll(".vh-legend span")).map((x) => x.textContent)).toEqual(["● Đang phục vụ", "◆ Sắp phục vụ", "◌ Đã mở, chưa gọi", "△ Chờ dọn", "○ Còn trống"]);
   });
   it("lịch sử giữ thứ tự backend, lần thứ theo mốc khác nhau và có người, giờ Việt Nam; tóm tắt đếm lần và bàn", async () => {
     mo(); await bang();

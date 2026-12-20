@@ -28,3 +28,34 @@ export function loiVanHanh(f: ApiFailure) {
   if (f.kind === "rejected" && f.code === "unauthenticated") return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
   return `Hãy đọc lại. Mã: ${f.kind === "rejected" ? f.code : f.kind}.`;
 }
+
+// T-512: trạng thái bàn (chờ dọn) đọc ở GET /dining-tables — cùng khoá với màn quầy; empty_tables của bảng gộp bàn chờ dọn.
+export type BanQuan = components["schemas"]["DiningTables"]["tables"][number];
+export function useBanQuan() {
+  const api = useApi();
+  return useQuery({ queryKey: ["dining-tables"], queryFn: async () => {
+    const r = await call(api.GET("/dining-tables"));
+    if (!r.ok) throw r.failure;
+    return r.data;
+  } });
+}
+// Lời từ chối của ba cửa tính tiền · thu tiền · dọn bàn, theo code; mã lạ rơi về loiVanHanh.
+export function loiThuTien(f: ApiFailure) {
+  if (f.kind === "no_response") return "Chưa rõ máy chủ đã ghi hay chưa. Hãy đọc lại tình hình bàn trước khi bấm lại.";
+  if (f.kind !== "rejected") return loiVanHanh(f);
+  switch (f.code) {
+    case "not_on_counter_duty": return "Bạn chưa đứng quầy. Hãy nhận ca quầy trước khi tính tiền hay thu tiền.";
+    case "payment_parts_mismatch": return "Tiền mặt, chuyển khoản và nợ cộng lại chưa bằng số phải thu (sau giảm giá).";
+    case "debtor_name_mismatch": return "Có nợ thì phải ghi tên người nợ; không nợ thì để trống tên.";
+    case "owner_only": return "Chỉ chủ quán được giảm giá.";
+    case "table_session_transition_not_allowed": return "Bàn đã đổi trạng thái (có thể đã thu tiền hoặc khách gọi thêm). Hãy đọc lại tình hình bàn.";
+    case "table_session_not_found": return "Không còn phiên bàn này. Hãy đọc lại tình hình bàn.";
+    case "dining_table_not_needing_cleaning": return "Bàn này không còn chờ dọn.";
+    case "dining_table_not_found": return "Không tìm thấy bàn này. Hãy đọc lại.";
+    case "invalid_request":
+      if (f.field === "discount_customer_name") return "Có giảm giá thì phải ghi tên khách được giảm.";
+      if (f.field === "discount_vnd") return "Số giảm không được lớn hơn số phải thu.";
+      return `Thông tin chưa đúng${f.field ? ` ở ô ${f.field}` : ""}.`;
+    default: return loiVanHanh(f);
+  }
+}
