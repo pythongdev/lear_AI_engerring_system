@@ -97,6 +97,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
+- [ ] T-512 **Vận hành chưa có nút Tính tiền, Đóng bàn (thu tiền) và Dọn bàn** — L2 (FE ghi tiền vào két qua cửa có sẵn), chủ repo yêu cầu 2026-12-20; Codex làm, Claude duyệt · [chi tiết](#t-512)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
 - [ ] DKL-09 **Trang theo dõi đơn sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-09)
 - [ ] QLN-17 **Trang *Quản lý hôm nay* còn tám phần của bản thiết kế chưa dựng, chưa có lý do** — L1, chưa giao (chủ repo chọn mục nào làm), mở 2026-12-17 ở QLN-16 · [mô tả](backlog-quan-ly-ngay.md#qln-17)
@@ -890,6 +891,44 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-512"></a>
+### T-512 — Nút Tính tiền, Đóng bàn và Dọn bàn ở trang Vận hành
+
+Chủ repo 2026-12-20, sau khi đi thử luồng bán tại bàn trên `/chu-quan/van-hanh`: duyệt đơn và ghi đem ra đã chạy, nhưng chưa
+có cách báo khách thanh toán xong và trả bàn. Backend và hợp đồng đã có đủ ba cửa, **chưa màn FE nào gọi**:
+`POST /table-sessions/{id}/bill-request` (`phien/tinh_tien`, vai `quay`, trả số phải thu), `POST /table-sessions/{id}/closing`
+(`hoadon/dong`, vai `quay`, thân `ClosingRequest`: tiền mặt · chuyển khoản · nợ + tên người nợ, giảm giá chỉ chủ quán; luật
+đóng ở ADR-125), `POST /dining-tables/{id}/cleaning` (`ban/da_don`, mọi người của quán). Task chỉ đổi `fe/`; không đổi hợp
+đồng, lược đồ hay luật tiền. Nạp skill `fe-nhat-quan`; nút ≥ 44 px, màu qua token (ADR-152); sau khi ghi chỉ invalidate rồi
+đọc lại (ADR-102).
+
+**Chỗ đặt (đề xuất, Claude duyệt khi giao).** Mỗi bàn trong khối *Bàn đang phục vụ* (và bàn *Sắp phục vụ* / *Đã mở, chưa
+gọi*) có nút *Tính tiền*; phiên `awaiting_payment` hiện nhãn *Chờ thanh toán* và nút *Thu tiền & đóng bàn* mở `NganDay`.
+Bàn chờ dọn có nút *Đã dọn*. Bàn ghép: một lần cho cả phiên.
+
+**Chỗ cần biết trước khi làm.**
+1. Hai cửa tiền cần người bấm **đang nhận ca quầy** (`counter_duty`); chủ quán không nhận ca sẽ bị từ chối ⇒ hiện lời tiếng
+   Việt, không giấu nút.
+2. `empty_tables` của bảng Vận hành gộp cả bàn **chờ dọn** vào *Còn trống* — Sơ đồ bàn đang hiện sai. Trạng thái bàn đọc ở
+   `GET /dining-tables` (`state`: `empty` · `in_session` · `needs_cleaning`); Sơ đồ thêm trạng thái *Chờ dọn*.
+3. Số phải thu lấy từ trả lời của *Tính tiền* (backend tính), FE không tự cộng; ba phần tiền FE chỉ kiểm tổng bằng số còn
+   lại để bật nút, lời từ chối `payment_parts_mismatch` · `debtor_name_mismatch` vẫn do backend quyết.
+
+**Acceptance** (viết trước khi làm):
+- A1 — Test FE: *Tính tiền* gửi đúng một lần (bấm lặp không gửi hai lần), sau đó bàn hiện *Chờ thanh toán* kèm số phải thu
+  backend trả.
+- A2 — Test FE: ngăn thu tiền gửi đúng thân `ClosingRequest` (mặc định toàn bộ tiền mặt; chia chuyển khoản / nợ; nợ dương thì
+  bắt nhập tên người nợ); ô giảm giá chỉ hiện với vai chủ quán; nút *Xác nhận* tắt khi tổng ba phần ≠ số còn lại.
+- A3 — Test FE: đóng xong thì bàn rời *Đang phục vụ*, Sơ đồ hiện *Chờ dọn*; *Đã dọn* gửi một lần, bàn về *Còn trống*.
+- A4 — Test FE: mọi lời từ chối của ba cửa (kể cả không nhận ca quầy, phiên không còn, sai phần tiền) hiện tiếng Việt.
+- A5 — `check-fe-rules`, `fe-check` và `./scripts/gate.sh` xanh; test backend của `hoadon` · `phien` · `ban` chạy lại xanh
+  (bất biến tiền của ADR-125 giữ nguyên).
+- A6 — Claude chụp 390 px sáng/tối, vai chủ quán có nhận ca và vai quầy; chạy thật một vòng: QR đặt → duyệt → đem ra → tính
+  tiền → thu → dọn trên `make dev`.
+
+Ngoài task: nhận xét của khách hoặc chủ quán cho một lượt phục vụ — chưa có luật ở `master_plan/shop-facts.md`, cần hỏi chủ quán
+trước (chủ repo chưa yêu cầu ghi câu hỏi, 2026-12-20).
 
 <a id="t-511"></a>
 ### T-511 — Bản thiết kế Yêu thích kiểu tranh vẽ tay
