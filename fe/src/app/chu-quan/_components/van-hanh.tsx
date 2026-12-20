@@ -15,16 +15,14 @@ import { loiRaBan } from "@/app/quay/san-xuat/du-lieu-ra-ban";
 import { call, type ApiFailure, type ApiResult } from "@/lib/api/client";
 import { BaoMatKetNoi, TinHieuProvider, useTrangThaiTinHieu } from "@/lib/realtime/tin-hieu";
 import { cotVanHanh, tenCot, type CotVanHanh, type ThuVanHanh } from "./cot-van-hanh";
-import { useBangVanHanh, useHangChoChuQuan, loiVanHanh, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
+import { useBangVanHanh, useHangChoChuQuan, useBanQuan, loiVanHanh, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
+import { nhanBan, soBan, tenBanHien } from "./nhan-ban";
+import { KhoiThuTien } from "./thu-tien-ban";
 import "./van-hanh.css";
 
 type Phien = BangVanHanh["sessions"][number];
 type CotHienThi = CotVanHanh | "Giò";
 const cotTongThieu = ["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò"] as const;
-// VH-16: nhãn bàn theo bản thiết kế — "Bàn 07", bàn ghép "Bàn 05 + 06"; hàng so sánh "B07". Chỉ là cách hiện nhãn backend trả.
-const soBan = (nhan: string) => /^\d$/.test(nhan.trim()) ? nhan.trim().padStart(2, "0") : nhan.trim();
-const tenBanHien = (nhan: string) => /^bàn\b/i.test(nhan.trim()) ? nhan.trim() : `Bàn ${soBan(nhan)}`;
-const nhanBan = (p: Phien) => tenBanHien(p.tables.map((b) => soBan(b.label)).join(" + "));
 const nhanBanNgan = (p: Phien) => p.tables.map((b) => /^\d+$/.test(b.label.trim()) ? `B${soBan(b.label)}` : b.label.trim()).join(" + ");
 const gio = (s: string) => new Date(s).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false });
 const gioPhut = (s: string) => gio(s).slice(0, 5);
@@ -381,11 +379,14 @@ function KhoiBanDangPhucVu({ serving, cot }: { serving: Phien[]; cot: readonly C
 }
 const trangThaiBan = {
   serving: ["Đang phục vụ", "serving", "●"], waiting: ["Sắp phục vụ", "waiting", "◆"],
-  no_order: ["Đã mở, chưa gọi", "open", "◌"], empty: ["Còn trống", "vacant", "○"],
+  no_order: ["Đã mở, chưa gọi", "open", "◌"], cleaning: ["Chờ dọn", "cleaning", "△"], empty: ["Còn trống", "vacant", "○"],
 } as const;
 // Nhãn bàn chỉ gồm chữ số thì đệm hai chữ số như bản thiết kế; nhãn khác giữ nguyên.
+// T-512: empty_tables gộp cả bàn chờ dọn; trạng thái needs_cleaning đọc ở GET /dining-tables (cùng khoá màn quầy).
 function SoDoBan({ data }: { data: BangVanHanh }) {
-  const ban = [...data.sessions.flatMap((p) => p.tables.map((b) => ({ ...b, nhom: p.service_group }))), ...data.empty_tables.map((b) => ({ ...b, nhom: "empty" as const }))].sort((a, b) => a.dining_table_id - b.dining_table_id);
+  const choDon = new Set(useBanQuan().data?.tables.filter((b) => b.state === "needs_cleaning").map((b) => b.dining_table_id));
+  const ban = [...data.sessions.flatMap((p) => p.tables.map((b) => ({ ...b, nhom: p.service_group }))),
+    ...data.empty_tables.map((b) => ({ ...b, nhom: choDon.has(b.dining_table_id) ? "cleaning" as const : "empty" as const }))].sort((a, b) => a.dining_table_id - b.dining_table_id);
   return <section id="vh-so-do" aria-label="Sơ đồ bàn" className={`${khung} vh-khoi`}>
     <MucGap tom={<h2>Sơ đồ bàn</h2>} dem={`${ban.length} bàn`}>
       <ul aria-label="Các bàn" className="table-map">{ban.map((b) => {
@@ -423,7 +424,7 @@ function LichSuDemRa({ history }: { history: BangVanHanh["serve_history"] }) {
     </>}
   </section>;
 }
-function NoiDung({ data, demRa }: { data?: BangVanHanh; demRa?: (chon: ChonDemRa) => void }) {
+function NoiDung({ data, demRa, duocGhi = false, laChu = false }: { data?: BangVanHanh; demRa?: (chon: ChonDemRa) => void; duocGhi?: boolean; laChu?: boolean }) {
   const [chon, doi] = useState<number[]>([]);
   const [banTruoc, doiBanTruoc] = useState(data);
   const waiting = data?.sessions.filter((p) => p.service_group === "waiting") ?? [];
@@ -437,6 +438,7 @@ function NoiDung({ data, demRa }: { data?: BangVanHanh; demRa?: (chon: ChonDemRa
   return <>
     {/* T-318 bỏ cột Khác (2026-11-11), T-326 thay cột Canh bằng cột Giò (2026-11-12) — chủ repo; Bàn đang phục vụ giữ tenCot. */}
     {data && <BangThieuTheoBan serving={serving} chon={waiting.filter((p) => chon.includes(p.table_session_id))} history={data.serve_history} demRa={demRa} />}
+    {data && <KhoiThuTien data={data} duocGhi={duocGhi} laChu={laChu} />}
     <CongThuGhepDon waiting={data ? waiting : undefined} serving={serving} chon={chon} doi={doi} bang={data} />
     {data && <><KhoiBanDangPhucVu serving={serving} cot={cot} /><SoDoBan data={data} /><LichSuDemRa history={data.serve_history} /></>}
   </>;
@@ -463,7 +465,7 @@ function TheSo({ data }: { data?: BangVanHanh }) {
 }
 
 // Thanh nhảy dính ngay dưới đầu trang; aria-current theo khối đang xem (IntersectionObserver, bỏ qua nếu trình duyệt không có).
-const mucNhay = [["vh-thieu", "Tổng thiếu"], ["vh-cong-thu", "Cộng thử"], ["vh-phuc-vu", "Đang phục vụ"], ["vh-so-do", "Sơ đồ"], ["vh-lich-su", "Lịch sử"]] as const;
+const mucNhay = [["vh-thieu", "Tổng thiếu"], ["vh-thu-tien", "Thu tiền"], ["vh-cong-thu", "Cộng thử"], ["vh-phuc-vu", "Đang phục vụ"], ["vh-so-do", "Sơ đồ"], ["vh-lich-su", "Lịch sử"]] as const;
 function ThanhNhay({ coBang }: { coBang: boolean }) {
   const hang = useHangChoChuQuan();
   const [dangXem, setDangXem] = useState<string>(mucNhay[0][0]);
@@ -549,7 +551,7 @@ function NoiDungTrangVanHanh() {
     {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc tình hình bàn…"}</p>}
     {query.isError && <Alert className="vh-alert" role="alert"><AlertDescription>Chưa đọc được tình hình bàn. {loiVanHanh(query.error as unknown as ApiFailure)}{query.data && ` Đang hiện bản đọc trước, lúc ${gio(query.data.read_at)}.`}</AlertDescription></Alert>}
     {query.data && query.isFetching && <p role="status">Đang đọc lại tình hình bàn…</p>}
-    <NoiDung data={query.data} demRa={duocGhi ? (chon) => { setKetQua(""); setChonDemRa(chon); } : undefined} />
+    <NoiDung data={query.data} duocGhi={duocGhi} laChu={!!phien.data?.ok && phien.data.data.is_owner} demRa={duocGhi ? (chon) => { setKetQua(""); setChonDemRa(chon); } : undefined} />
     {ketQua && <p role="status" aria-label="Kết quả đem ra">{ketQua}</p>}
     {chonDemRa && duocGhi && <HopDemRa chon={chonDemRa} dong={() => setChonDemRa(null)} bao={setKetQua} docLai={() => { void query.refetch(); }} />}
   </div>;

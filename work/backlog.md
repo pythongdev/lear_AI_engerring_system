@@ -97,7 +97,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
-- [ ] T-512 **Vận hành chưa có nút Tính tiền, Đóng bàn (thu tiền) và Dọn bàn** — L2 (FE ghi tiền vào két qua cửa có sẵn), chủ repo yêu cầu 2026-12-20; Codex làm, Claude duyệt · [chi tiết](#t-512)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
 - [ ] DKL-09 **Trang theo dõi đơn sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-09)
 - [ ] QLN-17 **Trang *Quản lý hôm nay* còn tám phần của bản thiết kế chưa dựng, chưa có lý do** — L1, chưa giao (chủ repo chọn mục nào làm), mở 2026-12-17 ở QLN-16 · [mô tả](backlog-quan-ly-ngay.md#qln-17)
@@ -114,6 +113,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] T-512 **Vận hành chưa có nút Tính tiền, Đóng bàn (thu tiền) và Dọn bàn** — L2 (FE ghi tiền vào két qua cửa có sẵn), chủ repo yêu cầu 2026-12-20; là phần B của T-227; Claude tự làm (Codex hết hạn mức, chủ repo *"làm T-512 luôn đi"*), chưa có người duyệt độc lập · [chi tiết](#t-512)
 - [x] DKL-08 **Trạng thái và sáng/tối của `/khach/don` chưa theo bản thiết kế** — L1, Claude tự làm (Codex hết hạn mức; chủ repo giao 2026-12-20), lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-08); **xong 2026-12-20** (Claude, worktree `DKL-08`, chưa duyệt độc lập): báo đơn trên máy, lỗi đọc giữ bản cũ, rỗng, khung xương, màu qua token
 - [x] T-454 **Yêu thích của khách còn mã màu viết thẳng (~24 chỗ), chưa dùng token chung** — L1, lát 4 của T-450, Claude (Codex hết hạn mức tới 13/12), chủ repo duyệt danh sách lát 2026-12-11; từ 2026-12-16 chỉ còn bóng đổ của `yeu-thich.css` — hai file hình `dia.tsx`, `dua-gap.tsx` bỏ ở `T-508` · [chi tiết](#t-451-459); **xong 2026-12-17** (Gemini thi công qua `agy`, Claude kiểm, worktree `T-454b`): thêm token `--shadow` (ADR-152 sửa đổi 2026-12-17), sáu bóng hex của `yeu-thich.css` sang `color-mix` từ token, gỡ dòng miễn cuối của T-450; lần thử cũ nhánh `T-454` (mượn `--overlay`, 2026-12-16) không nhập; ảnh, số đo và log Gemini ở `../lean_wt/_claude_logs/T-454b/`
 - [x] DKL-07 **`/khach/don` chưa có Thông tin đơn, mục *Đơn đang chờ* và *Đơn trước*** — L1, Claude tự làm (Gemini hết hạn mức, Codex không chạy được; chủ repo chọn 2026-12-17), lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-07); **xong 2026-12-17** (Claude, worktree `DKL-07`, chưa duyệt độc lập): *Thông tin đơn*, *Đơn đang chờ · N* chọn được, *Đơn trước* + *Xem tất cả*, chân *Đặt thêm món* · *Đơn đã đặt*
@@ -903,29 +903,33 @@ có cách báo khách thanh toán xong và trả bàn. Backend và hợp đồng
 đồng, lược đồ hay luật tiền. Nạp skill `fe-nhat-quan`; nút ≥ 44 px, màu qua token (ADR-152); sau khi ghi chỉ invalidate rồi
 đọc lại (ADR-102).
 
-**Chỗ đặt (đề xuất, Claude duyệt khi giao).** Mỗi bàn trong khối *Bàn đang phục vụ* (và bàn *Sắp phục vụ* / *Đã mở, chưa
-gọi*) có nút *Tính tiền*; phiên `awaiting_payment` hiện nhãn *Chờ thanh toán* và nút *Thu tiền & đóng bàn* mở `NganDay`.
-Bàn chờ dọn có nút *Đã dọn*. Bàn ghép: một lần cho cả phiên.
+**Là phần B của T-227** (`#t-227`: phần A — backend, ADR-125 — đã xong 2026-10-22; phần B *"màn quầy và trang Vận hành"* chưa có
+Acceptance). Bản thiết kế cũ `docs/product/4-fe/thiet_ke/chu_quan/van_hanh/van-hanh.html` có hộp *Xác nhận thanh toán* (bấm
+*Tiền bánh đã ra* → *Đã thanh toán*, cảnh báo phần còn thiếu sẽ bỏ) nhưng không có ô chia tiền; cửa đóng bắt buộc ba phần tiền.
+Luật có sẵn: tiền mặt hoặc chuyển khoản VietQR (`master_plan/shop-facts.md` §1), cho nợ (§6.14), chủ quán giảm cả đơn có tên
+khách (§8.9 D41).
 
-**Chỗ cần biết trước khi làm.**
-1. Hai cửa tiền cần người bấm **đang nhận ca quầy** (`counter_duty`); chủ quán không nhận ca sẽ bị từ chối ⇒ hiện lời tiếng
-   Việt, không giấu nút.
-2. `empty_tables` của bảng Vận hành gộp cả bàn **chờ dọn** vào *Còn trống* — Sơ đồ bàn đang hiện sai. Trạng thái bàn đọc ở
-   `GET /dining-tables` (`state`: `empty` · `in_session` · `needs_cleaning`); Sơ đồ thêm trạng thái *Chờ dọn*.
-3. Số phải thu lấy từ trả lời của *Tính tiền* (backend tính), FE không tự cộng; ba phần tiền FE chỉ kiểm tổng bằng số còn
-   lại để bật nút, lời từ chối `payment_parts_mismatch` · `debtor_name_mismatch` vẫn do backend quyết.
+**Thiết kế (Claude, 2026-12-20).** Khối mới *Thu tiền và dọn bàn* (`#vh-thu-tien`) ngay dưới *Tổng thiếu*, thêm vào thanh nhảy.
+Mỗi phiên `session_status` `serving` một dòng *Bàn · Tiền bánh đã ra* + nút *Tính tiền*; phiên `awaiting_payment` nhãn *Chờ
+thanh toán* + nút *Thu tiền* mở `NganDay` *{bàn} · thu tiền*: *Phải thu* = `served_amount_vnd` backend trả (ADR-125: bằng
+`due_vnd`), câu phần chưa ra sẽ huỷ khi bàn còn thiếu, nút *Tất cả tiền mặt* · *Tất cả chuyển khoản* điền nguyên số phải thu,
+ba ô Tiền mặt · Chuyển khoản · Nợ, ô *Tên người nợ* khi nợ > 0, ô *Giảm cả đơn* + *Tên khách được giảm* chỉ vai chủ quán.
+**FE không cộng trừ tiền** (`check-fe-rules` cong-tien): chia nhiều phần hay có giảm thì người bấm tự nhập, backend kiểm tổng
+(`payment_parts_mismatch`). Bàn `needs_cleaning` (đọc `GET /dining-tables`, khoá `dining-tables` như màn quầy) một dòng *Chờ
+dọn* + nút *Đã dọn*; Sơ đồ bàn thêm trạng thái *Chờ dọn* thay vì *Còn trống*. Phiên `open` (chưa gọi) không có nút. Hai cửa tiền
+cần **đang nhận ca quầy**: nút vẫn hiện với chủ quán, bị từ chối thì lời tiếng Việt.
 
-**Acceptance** (viết trước khi làm):
-- A1 — Test FE: *Tính tiền* gửi đúng một lần (bấm lặp không gửi hai lần), sau đó bàn hiện *Chờ thanh toán* kèm số phải thu
-  backend trả.
-- A2 — Test FE: ngăn thu tiền gửi đúng thân `ClosingRequest` (mặc định toàn bộ tiền mặt; chia chuyển khoản / nợ; nợ dương thì
-  bắt nhập tên người nợ); ô giảm giá chỉ hiện với vai chủ quán; nút *Xác nhận* tắt khi tổng ba phần ≠ số còn lại.
-- A3 — Test FE: đóng xong thì bàn rời *Đang phục vụ*, Sơ đồ hiện *Chờ dọn*; *Đã dọn* gửi một lần, bàn về *Còn trống*.
-- A4 — Test FE: mọi lời từ chối của ba cửa (kể cả không nhận ca quầy, phiên không còn, sai phần tiền) hiện tiếng Việt.
-- A5 — `check-fe-rules`, `fe-check` và `./scripts/gate.sh` xanh; test backend của `hoadon` · `phien` · `ban` chạy lại xanh
-  (bất biến tiền của ADR-125 giữ nguyên).
-- A6 — Claude chụp 390 px sáng/tối, vai chủ quán có nhận ca và vai quầy; chạy thật một vòng: QR đặt → duyệt → đem ra → tính
-  tiền → thu → dọn trên `make dev`.
+**Acceptance** (viết trước khi làm, sửa 2026-12-20 sau khi đọc code — bỏ *tắt nút khi tổng ≠ số còn lại* vì FE không cộng tiền):
+- A1 — Test FE: *Tính tiền* gửi đúng một `POST /table-sessions/{id}/bill-request` (bấm lặp không gửi hai lần), báo *chờ thanh
+  toán* kèm `due_vnd` backend trả, rồi đọc lại bảng.
+- A2 — Test FE: *Thu tiền* với *Tất cả tiền mặt* gửi đúng `{cash_vnd: due, transfer_vnd: 0, debt_vnd: 0}` một lần; chia nợ
+  gửi `debtor_name`; ô giảm giá chỉ hiện với chủ quán và gửi `discount_vnd` + `discount_customer_name`; người đứng quầy không
+  phải chủ quán không thấy ô giảm.
+- A3 — Test FE: bàn `needs_cleaning` hiện *Chờ dọn* ở khối và ở Sơ đồ; *Đã dọn* gửi một `POST /dining-tables/{id}/cleaning`.
+- A4 — Test FE: lời từ chối `not_on_counter_duty`, `payment_parts_mismatch`, `debtor_name_mismatch`,
+  `table_session_transition_not_allowed`, `owner_only`, `dining_table_not_needing_cleaning` hiện tiếng Việt.
+- A5 — `check-fe-rules`, `fe-check` và `./scripts/gate.sh` xanh.
+- A6 — Claude chụp 390 px sáng/tối; chạy thật một vòng trên `make dev`: QR đặt → duyệt → đem ra → tính tiền → thu → dọn.
 
 Ngoài task: nhận xét của khách hoặc chủ quán cho một lượt phục vụ — chưa có luật ở `master_plan/shop-facts.md`, cần hỏi chủ quán
 trước (chủ repo chưa yêu cầu ghi câu hỏi, 2026-12-20).
