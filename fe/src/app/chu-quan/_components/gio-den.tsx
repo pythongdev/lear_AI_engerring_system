@@ -4,6 +4,7 @@
 // riêng; chưa rõ kết quả thì giữ dấu và thân để *Gửi lại* đúng tin ấy. Ghi xong chỉ làm mất hiệu lực rồi đọc lại.
 
 import { useEffect, useId, useRef, useState } from "react";
+import { Bell, Send } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -22,13 +23,17 @@ type BaoNghi = { person_id: number; leave_date: string; cancelled_at: string | n
 const gioO = (moc: string) => gioVietNam(moc);
 
 /** Trạng thái giờ đến của một người trên `TheNguoi`: chưa gửi · đã gửi, chưa xác nhận (kèm *Nhắc lại*) · đã xác nhận. */
-export function TrangThaiGioDen({ ten, ngay, tin, bao }: { ten: string; ngay: string; tin: TinGioDen | undefined; bao: (s: string) => void }) {
+export function TrangThaiGioDen({ ten, ngay, tin, bao, chiNut = false }: {
+  ten: string; ngay: string; tin: TinGioDen | undefined; bao: (s: string) => void;
+  /** QLN-17: thẻ người làm tự bày ba bước, chỉ cần nút *Nhắc lại*. */
+  chiNut?: boolean;
+}) {
   const { gui, docLai } = useGuiGioDen();
   const chot = useRef(false);
   const dauChuaRo = useRef<string | null>(null);
   const [dangGui, setDangGui] = useState(false);
   const [chuaRo, setChuaRo] = useState(false);
-  if (!tin) return <p className="text-sm text-muted-foreground">Chưa gửi giờ đến</p>;
+  if (!tin) return chiNut ? null : <p className="text-sm text-muted-foreground">Chưa gửi giờ đến</p>;
   const tinNay = tin;
   async function nhacLai() {
     if (chot.current) return;
@@ -45,12 +50,14 @@ export function TrangThaiGioDen({ ten, ngay, tin, bao }: { ten: string; ngay: st
       chot.current = false; setDangGui(false);
     }
   }
+  const nut = tin.confirmed_at === null && <Button variant="outline" className="min-h-11" disabled={dangGui}
+    aria-label={`Nhắc lại giờ đến cho ${ten}`} onClick={() => void nhacLai()}><Bell aria-hidden="true" />{chuaRo ? "Gửi lại" : "Nhắc lại"}</Button>;
+  if (chiNut) return nut || null;
   return <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
     <span>Hẹn {gioO(tin.arrive_at)} · {tin.confirmed_at
       ? `Đã xác nhận ${gioO(tin.confirmed_at)}`
       : `Đã gửi ${gioO(tin.sent_at)} · Chưa xác nhận, báo bạn mỗi giờ`}</span>
-    {tin.confirmed_at === null && <Button variant="outline" className="min-h-11" disabled={dangGui}
-      aria-label={`Nhắc lại giờ đến cho ${ten}`} onClick={() => void nhacLai()}>{chuaRo ? "Gửi lại" : "Nhắc lại"}</Button>}
+    {nut}
   </div>;
 }
 
@@ -83,8 +90,10 @@ export function BaoGioDen({ ds }: { ds: TinGioDen[] | undefined }) {
 type Dong = { chon: boolean; gio: string; dau: string | null; loi: string | null };
 
 /** Ngăn *Gửi giờ đến*: chọn ngày (hôm nay · mai), tick người và giờ; một người một lời gọi. */
-export function HopGuiGioDen({ ngayBan, nguoi, baoNghi, bao }: {
+export function HopGuiGioDen({ ngayBan, nguoi, baoNghi, bao, bieuTuong = false }: {
   ngayBan: string; nguoi: Nguoi[]; baoNghi: BaoNghi[]; bao: (s: string) => void;
+  /** QLN-17: nút ở đầu trang chỉ có biểu tượng (bản thiết kế), kèm nhãn đọc được. */
+  bieuTuong?: boolean;
 }) {
   const [mo, setMo] = useState(false);
   const mai = congNgay(ngayBan, 1);
@@ -131,7 +140,9 @@ export function HopGuiGioDen({ ngayBan, nguoi, baoNghi, bao }: {
     if (m) { setNgay(mai); setDong({}); }
     setMo(m);
   }}>
-    <DialogTrigger asChild><Button variant="outline" className="min-h-11">Gửi giờ đến</Button></DialogTrigger>
+    <DialogTrigger asChild>{bieuTuong
+      ? <Button variant="outline" className="size-11" aria-label="Gửi giờ đến cho người làm"><Send aria-hidden="true" /></Button>
+      : <Button variant="outline" className="min-h-11"><Send aria-hidden="true" />Gửi giờ đến</Button>}</DialogTrigger>
     <DialogContent data-component="HopGuiGioDen">
       <DialogTitle>Gửi giờ đến</DialogTitle>
       <DialogDescription>Mỗi người nhận một tin trong hộp tin và bấm Xác nhận. Gửi lại cho cùng người cùng ngày thì tin mới thay tin cũ.</DialogDescription>

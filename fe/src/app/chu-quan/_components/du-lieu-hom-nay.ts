@@ -80,20 +80,67 @@ export function viecHomNay(viec: ViecNgay[], ngay: string) {
 }
 
 // ---- Cần làm bây giờ: chỉ các luật cố định của phiếu QLN-10, trên dữ liệu đã đọc. ----
-export type DongCanLam = { ma: string; chu: string; den: MaKhoi };
+// QLN-17: mỗi dòng thêm loại (biểu tượng + màu, luôn kèm chữ), dòng phụ và chữ nút theo bản thiết kế; thêm dòng
+// *chưa xác nhận giờ đến*, *nguyên liệu dưới 1 ngày* và *thời tiết hôm nay*.
+export type LoaiDong = "canh" | "gap" | "tin";
+export type BieuTuong = "chuong" | "hop" | "nguoi" | "may" | "dong-ho" | "ghi";
+export type DongCanLam = { ma: string; chu: string; phu?: string; loai: LoaiDong; bieu: BieuTuong; nut: string; den: MaKhoi };
 export function canLamBayGio(v: {
   pha: Pha; chuaTick: number | null; baoNghiChuaXem: number | null; canKiem: number | null;
   viecChuaXong: number | null; goiYMua: number | null; ghiChuaXong?: number | null;
+  chuaXacNhan?: { ten: string; hen: string }[] | null; duoiMotNgay?: { ten: string; con: string }[] | null;
+  thoiTiet?: { chu: string; phu?: string } | null; tenChuaTick?: string[] | null;
 }): DongCanLam[] {
   const dong: DongCanLam[] = [];
-  if (v.chuaTick) dong.push({ ma: "tick", chu: `Chưa tick có đi làm cho ${v.chuaTick} người`, den: "nguoi" });
-  if (v.baoNghiChuaXem) dong.push({ ma: "bao-nghi", chu: `${v.baoNghiChuaXem} báo nghỉ chưa xem`, den: "nguoi" });
-  if (v.canKiem) dong.push({ ma: "kiem", chu: `${v.canKiem} nguyên liệu cần kiểm tra`, den: "nl" });
-  if (v.pha !== "truoc" && v.viecChuaXong) dong.push({ ma: "viec", chu: `${v.viecChuaXong} việc hạn hôm nay chưa xong`, den: "viec" });
+  const x = v.chuaXacNhan ?? [];
+  if (x.length > 0) dong.push({ ma: "gio-den", loai: "canh", bieu: "chuong", nut: "Xem", den: "nguoi",
+    chu: x.length === 1 ? `${x[0].ten} chưa xác nhận giờ đến` : `${x.length} người chưa xác nhận giờ đến`,
+    phu: x.length === 1 ? `Hẹn ${x[0].hen} · app báo bạn mỗi giờ` : x.map((n) => n.ten).join(", ") });
+  const d = v.duoiMotNgay ?? [];
+  if (d.length > 0) dong.push({ ma: "duoi-1", loai: "gap", bieu: "hop", nut: "Xem", den: "nl",
+    chu: `${d.map((n) => n.ten).join(" và ")} chỉ đủ dưới 1 ngày`, phu: d.map((n) => `${n.ten} còn ${n.con}`).join(" · ") });
+  if (v.thoiTiet) dong.push({ ma: "thoi-tiet", loai: "tin", bieu: "may", nut: "Xem", den: "viec", chu: v.thoiTiet.chu, phu: v.thoiTiet.phu });
+  if (v.chuaTick) dong.push({ ma: "tick", loai: "tin", bieu: "nguoi", nut: "Tick", den: "nguoi",
+    chu: `Chưa tick có đi làm cho ${v.chuaTick} người`, phu: v.tenChuaTick && v.tenChuaTick.length > 0 ? v.tenChuaTick.join(", ") : undefined });
+  if (v.baoNghiChuaXem) dong.push({ ma: "bao-nghi", loai: "canh", bieu: "chuong", nut: "Xem", den: "nguoi", chu: `${v.baoNghiChuaXem} báo nghỉ chưa xem` });
+  if (v.canKiem) dong.push({ ma: "kiem", loai: "canh", bieu: "hop", nut: "Xem", den: "nl", chu: `${v.canKiem} nguyên liệu cần kiểm tra` });
+  if (v.pha !== "truoc" && v.viecChuaXong) dong.push({ ma: "viec", loai: "tin", bieu: "dong-ho", nut: "Xem", den: "viec", chu: `${v.viecChuaXong} việc hạn hôm nay chưa xong` });
   // QLN-13: cuối buổi nhắc lại ghi nhanh chưa xong (shop-facts §8.12 điểm 4 (c)); số từ cửa đọc cuối buổi.
-  if (v.pha === "cuoi" && v.ghiChuaXong) dong.push({ ma: "ghi", chu: `${v.ghiChuaXong} ghi nhanh chưa xong`, den: "cuoi" });
-  if (v.pha === "cuoi" && v.goiYMua) dong.push({ ma: "mua", chu: `Gợi ý mua cho mai: ${v.goiYMua} thứ`, den: "nl" });
+  if (v.pha === "cuoi" && v.ghiChuaXong) dong.push({ ma: "ghi", loai: "canh", bieu: "ghi", nut: "Xem", den: "cuoi", chu: `${v.ghiChuaXong} ghi nhanh chưa xong` });
+  if (v.pha === "cuoi" && v.goiYMua) dong.push({ ma: "mua", loai: "tin", bieu: "hop", nut: "Xem", den: "nl", chu: `Gợi ý mua cho mai: ${v.goiYMua} thứ`,
+    phu: "chủ quán quyết" });
   return dong;
+}
+
+// ---- QLN-17: giờ bán và thứ trong tuần cho đầu trang (giờ bán 06:00–11:00, shop-facts §1 — cùng mốc với phaTu). ----
+export const GIO_BAN = "06:00–11:00";
+const TEN_THU = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+export const tenThu = (ngay: string) => TEN_THU[new Date(`${ngay}T00:00:00Z`).getUTCDay()];
+
+// ---- QLN-17: nguyên liệu *đủ mấy ngày* — ngưỡng của bản thiết kế, chủ repo 2026-12-20 *"hãy làm đúng như thiết kế"*:
+// dưới 1 ngày · dưới 2 ngày · đủ. Chỉ so chuỗi `days_left` backend trả với hai mốc, không tính số ngày. ----
+export type MucDu = "duoi1" | "duoi2" | "du" | "het" | "chua-co";
+export function mucDu(u: { status: string; days_left: string | null }): MucDu {
+  if (u.status === "out_by_ledger") return "het";
+  if (u.status !== "ready" || u.days_left === null) return "chua-co";
+  const n = Number(u.days_left);
+  return n < 1 ? "duoi1" : n < 2 ? "duoi2" : "du";
+}
+export const tenMucDu: Record<MucDu, string> = {
+  duoi1: "Dưới 1 ngày", duoi2: "Dưới 2 ngày", du: "Đủ", het: "Hết theo sổ", "chua-co": "Chưa có mức dùng",
+};
+/** Bề dài thanh *đủ mấy ngày*: thang 3 ngày như bản thiết kế, chỉ để vẽ — không phải số hiện cho người xem. */
+export const doDaiThanh = (days_left: string) => `${Math.min(100, Math.round(Number(days_left) * 100 / 3))}%`;
+/** Tab mặc định theo pha, như bản thiết kế: trước giờ mở xem đủ hôm nay, đang bán xem đã dùng, cuối buổi xem mai cần mua. */
+export const tabNguyenLieu: Record<Pha, "du" | "dung" | "mua"> = { truoc: "du", dang: "dung", cuoi: "mua" };
+
+// ---- QLN-17: việc giao chia nhóm theo lúc (bản thiết kế: *Trước giờ mở*, *Lúc vắng · sau 09:30*). Mốc vắng là
+// `quiet_from` của Nhịp ngày (ADR-165); hạn giữa giờ mở và lúc vắng vào nhóm *Trong giờ bán* (suy ra, dòng §2). ----
+export type NhomViec = "truoc" | "ban" | "vang";
+export function nhomViec(due_at: string, quiet_from: string | null): NhomViec {
+  const gio = gioQuan.format(new Date(due_at));
+  if (gio < "06:00") return "truoc";
+  return quiet_from !== null && gio >= quiet_from ? "vang" : "ban";
 }
 
 // Các hook dùng lại (Tổng quan, Giao việc) khai lỗi là Error nhưng ném `r.failure` — mọi nguồn ở đây đều ném ApiFailure.

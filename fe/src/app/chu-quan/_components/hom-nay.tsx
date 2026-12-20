@@ -20,9 +20,11 @@ import { useViec } from "./du-lieu-giao-viec";
 import { usePhien } from "@/lib/auth/session";
 import { congNgay } from "@/components/shared/du-lieu-bao-nghi";
 import {
-  canLamBayGio, loiDaBiet, loiDocHomNay, phaTu, tenPha, thuTuKhoi, tinSong, useBaoNghiSapToi, useCongNgay, useDaBiet,
-  useGhiNhanhCuoiBuoi, useNhipNgay, useSoTienCong, useThoiTiet, useTinGioDen, tienCongXong, viecHomNay, type MaKhoi, type TongKetNgay,
+  GIO_BAN, canLamBayGio, loiDaBiet, loiDocHomNay, mucDu, phaTu, tabNguyenLieu, tenPha, tenThoiTiet, tenThu, thuTuKhoi, tinSong,
+  useBaoNghiSapToi, useCongNgay, useDaBiet, useGhiNhanhCuoiBuoi, useNhipNgay, useSoTienCong, useThoiTiet, useTinGioDen, tienCongXong,
+  viecHomNay, type MaKhoi,
 } from "./du-lieu-hom-nay";
+import { BaBuoc, DanhSachCanLam, DauTheNguoi, NguyenLieuTab, TheHieuQua, TheSoDau, ThanhNhay, ViecGiaoTick, cacBuoc, type OSo } from "./hom-nay-the";
 import { ThuTuDongNgay, TraLuong, type BuocDong } from "./cuoi-buoi";
 import { GhiNhanh, GhiNhanhCuoiBuoi } from "./ghi-nhanh";
 import { NhacNhanh } from "./nhac-nhanh";
@@ -31,6 +33,7 @@ import { BaoGioDen, HopGuiGioDen, TrangThaiGioDen } from "./gio-den";
 import { ThoiTietHomNay, ThoiTietNgayMai } from "./thoi-tiet";
 import { leChu, theSatMep, voTrang } from "./khung-trang";
 import { TickChamCong } from "./nhan-vien-cham-cong-form";
+import { Checkbox } from "@/components/ui/checkbox";
 import { gioVietNam, ngayHien } from "./nhan-vien-hien-thi";
 
 const mocGio = (ms: number) => new Date(ms).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" });
@@ -68,6 +71,7 @@ function DocNguon<T, E>({ q, ten, children }: { q: UseQueryResult<T, E>; ten: st
 }
 
 export function TrangHomNay() {
+  const [thongBaoDau, baoDau] = useState("");
   const tongQuan = useTongQuan();
   const ngay = tongQuan.data?.sale_date;
   const hoSo = useHoSoNhanVien();
@@ -85,8 +89,10 @@ export function TrangHomNay() {
   const phien = usePhien();
   const laChuQuan = !!phien.data?.ok && phien.data.data.is_owner;
   const ttMai = useThoiTiet(ngay ? congNgay(ngay, 1) : undefined);
+  // QLN-17: thời tiết hôm nay cho ô số đầu trang và dòng *Cần làm bây giờ* (cùng khoá với dải ở Việc giao).
+  const ttNay = useThoiTiet(ngay);
   const soTien = useSoTienCong(ngay, laChuQuan);
-  const cacNguon = [tongQuan, hoSo, cong, baoNghi, viec, tongKet, gioDen, ghiCuoi, nhip, ttMai, ...(laChuQuan ? [soTien] : [])];
+  const cacNguon = [tongQuan, hoSo, cong, baoNghi, viec, tongKet, gioDen, ghiCuoi, nhip, ttMai, ttNay, ...(laChuQuan ? [soTien] : [])];
   const dangCapNhat = cacNguon.some((q) => q.isFetching);
   const docLai = () => cacNguon.forEach((q) => void q.refetch());
 
@@ -103,7 +109,23 @@ export function TrangHomNay() {
   const baoNghiSong = (baoNghi.data?.leave_notices ?? []).filter((b) => b.cancelled_at === null);
   const viecNgay = viec.data ? viecHomNay(viec.data.assigned_tasks, ngayBan) : [];
   const supply = tongKet.data?.supply ?? [];
-  const chuaTick = hoSo.data && cong.data ? nguoi.filter((n) => !congSong.some((o) => o.worker_person_id === n.person_id)).length : null;
+  const nguoiChuaTick = hoSo.data && cong.data ? nguoi.filter((n) => !congSong.some((o) => o.worker_person_id === n.person_id)) : null;
+  const chuaTick = nguoiChuaTick ? nguoiChuaTick.length : null;
+  // QLN-17: số cho bốn ô đầu trang và các dòng mới của *Cần làm bây giờ* — chỉ đếm dòng, so ngưỡng ngày đủ.
+  const tinNgay = [...tinSong(gioDen.data?.arrival_notices ?? []).values()];
+  const chuaXacNhan = tinNgay.filter((t) => t.confirmed_at === null);
+  const canDeY = supply.filter((s) => ["duoi1", "het"].includes(mucDu(s.usage_estimate)));
+  const wNay = ttNay.data?.weather_day;
+  const tenTroi = wNay && wNay.codes.length > 0 ? wNay.codes.map((m) => tenThoiTiet[m]).join(", ") : null;
+  const oSo: OSo[] = [
+    { nhan: "Đã xác nhận giờ đến", den: "nguoi", so: gioDen.data && hoSo.data ? `${tinNgay.length - chuaXacNhan.length}/${nguoi.length}` : "—",
+      phu: !gioDen.data || !hoSo.data ? "đang đọc" : [chuaXacNhan.length > 0 && `${chuaXacNhan.length} chưa xác nhận`,
+        nguoi.length - tinNgay.length > 0 && `${nguoi.length - tinNgay.length} chưa gửi`].filter(Boolean).join(" · ") || "đủ cả" },
+    { nhan: "Nguyên liệu cần để ý", den: "nl", so: tongKet.data ? String(canDeY.length) : "—", phu: "đủ dưới 1 ngày" },
+    { nhan: "Việc giao hôm nay", den: "viec", so: viec.data ? `${viecNgay.filter((v) => v.done).length}/${viecNgay.length}` : "—", phu: "xong / tổng" },
+    { nhan: "Thời tiết hôm nay", den: "viec", so: !ttNay.data ? "—" : tenTroi ?? "Chưa ghi",
+      phu: wNay ? "chủ quán đã ghi" : "ghi ở bước Cuối buổi hôm trước" },
+  ];
   // Dấu xong chỉ khi có số backend; bước chưa có cửa đọc để null (dòng §2 của route).
   const buocDong: BuocDong[] = [
     { ma: "tick", nd: "Tick có đi làm cho từng người", sub: "kèm giờ đến nếu muốn", den: "#s-nguoi", xong: chuaTick === null ? null : chuaTick === 0 },
@@ -126,16 +148,16 @@ export function TrangHomNay() {
     viecChuaXong: viec.data ? viecNgay.filter((v) => !v.done).length : null,
     goiYMua: tongKet.data ? supply.filter((s) => s.suggested_quantity !== null && s.suggested_quantity !== "0").length : null,
     ghiChuaXong: ghiCuoi.data ? ghiCuoi.data.notes.length : null,
+    chuaXacNhan: chuaXacNhan.map((t) => ({ ten: t.worker_name, hen: gioVietNam(t.arrive_at) })),
+    duoiMotNgay: canDeY.map((s) => ({ ten: s.name, con: luong(s.balance, s.purchase_unit) })),
+    thoiTiet: tenTroi ? { chu: `Hôm nay ${tenTroi.toLowerCase()} — chủ quán đã ghi`, phu: wNay?.note ?? undefined } : null,
+    tenChuaTick: nguoiChuaTick?.map((n) => n.display_name) ?? null,
   });
 
   const khoi: Record<MaKhoi, ReactNode> = {
     now: <Khoi key="now" ma="now" phu={tenPha[pha]}>
-      <p className="text-sm text-muted-foreground">Máy nhắc theo luật cố định, chủ quán quyết.</p>
-      {dong.length === 0 ? <p>Chưa có việc cần làm ngay.</p> : <ul className="divide-y">{dong.map((d) => <li key={d.ma}
-        className="flex min-h-11 items-center justify-between gap-3 py-2">
-        <span>{d.chu}</span>
-        <a href={`#s-${d.den}`} className="inline-flex min-h-11 items-center underline" aria-label={`Xem: ${d.chu}`}>Xem</a>
-      </li>)}</ul>}
+      <DanhSachCanLam dong={dong} />
+      <p className="text-sm text-muted-foreground">Mỗi dòng sinh theo luật cố định và dẫn tới chỗ làm. Máy nhắc, chủ quán quyết.</p>
     </Khoi>,
     nguoi: <Khoi key="nguoi" ma="nguoi" phu={`ngày ${ngayHien(ngayBan)}`}>
       <NguoiLam ngay={ngayBan} hoSo={hoSo} cong={cong} gioDen={gioDen} baoNghi={baoNghiSong} />
@@ -146,11 +168,7 @@ export function TrangHomNay() {
     </Khoi>,
     viec: <Khoi key="viec" ma="viec" phu={<Link href="/chu-quan/giao-viec" className="inline-flex min-h-11 items-center underline">Giao việc</Link>}>
       <ThoiTietHomNay ngayBan={ngayBan} />
-      <DocNguon q={viec} ten="việc giao">{() => viecNgay.length === 0 ? <p>Không có việc nào hạn hôm nay.</p>
-        : <ul className="divide-y">{viecNgay.map((v) => <li key={v.assigned_task_id} className="space-y-1 py-2">
-          <p className="font-medium">{v.content}</p>
-          <p className="text-sm text-muted-foreground">{v.assignee_name} · hạn {gioVietNam(v.due_at!)} · {v.done ? "Đã xong" : "Chưa xong"}</p>
-        </li>)}</ul>}</DocNguon>
+      <DocNguon q={viec} ten="việc giao">{() => <ViecGiaoTick viec={viecNgay} quietFrom={nhip.data?.quiet_from ?? null} />}</DocNguon>
       <NhacNhanh />
     </Khoi>,
     ghi: <Khoi key="ghi" ma="ghi" phu="chỉ chủ quán · nhắc lại cuối buổi">
@@ -162,7 +180,7 @@ export function TrangHomNay() {
       <div id="tra-luong" className="scroll-mt-4"><TraLuong ngayBan={ngayBan} laChuQuan={laChuQuan} /></div>
     </Khoi>,
     nl: <Khoi key="nl" ma="nl" phu={<Link href="/chu-quan/khoan-chi" className="inline-flex min-h-11 items-center underline">Mở Kho</Link>}>
-      <DocNguon q={tongKet} ten="nguyên liệu">{(data) => <NguyenLieu data={data} />}</DocNguon>
+      <DocNguon q={tongKet} ten="nguyên liệu">{(data) => <NguyenLieuTab key={pha} data={data} pha={pha} macDinh={tabNguyenLieu[pha]} />}</DocNguon>
     </Khoi>,
     tt: <Khoi key="tt" ma="tt" phu="chủ quán tự ghi">
       <ThoiTietNgayMai ngayBan={ngayBan} />
@@ -171,21 +189,35 @@ export function TrangHomNay() {
       <DocNguon q={nhip} ten="nhịp ngày">{(data) => <NhipNgayKhoi data={data} lucNay={pha === "dang" ? tongQuan.data.read_at : null} />}</DocNguon>
     </Khoi>,
     hq: <Khoi key="hq" ma="hq" phu="máy đếm, không xếp hạng">
-      <DocNguon q={tongKet} ten="số máy đếm">{(data) => <HieuQua data={data} />}</DocNguon>
+      <DocNguon q={tongKet} ten="số máy đếm">{(data) => data.current.staff.length === 0 ? <p>Chưa có ai đi làm hôm nay.</p>
+        : <ul className="space-y-3">{data.current.staff.map((n) => {
+          const cua = viecNgay.filter((v) => v.assignee_person_id === n.person_id);
+          return <TheHieuQua key={n.person_id} n={n} ngayBan={ngayBan} laChuQuan={laChuQuan}
+            viec={{ xong: cua.filter((v) => v.done).length, tong: cua.length }}
+            den={congSong.find((o) => o.worker_person_id === n.person_id)?.arrived_at ?? null} />;
+        })}</ul>}</DocNguon>
+      {laChuQuan && <p className="text-sm text-muted-foreground">Đánh giá chỉ chủ quán xem; người làm không thấy. Ghi chú ở trang Nhân viên.</p>}
     </Khoi>,
   };
 
   return <main className={`${voTrang} max-w-3xl space-y-4`}>
-    <header className={`flex flex-wrap items-center justify-between gap-3 ${leChu}`}>
-      <div className="space-y-1">
+    <header className={`flex items-start justify-between gap-3 ${leChu}`}>
+      <div className="min-w-0 space-y-1">
         <h1 className="text-2xl font-semibold">Quản lý hôm nay</h1>
+        <p className="text-muted-foreground">{tenThu(ngayBan)} {ngayHien(ngayBan)} · bán {GIO_BAN}</p>
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Badge variant="secondary" data-pha={pha}>{tenPha[pha]}</Badge>
-          <span>Ngày bán {ngayHien(ngayBan)} · đọc lúc {mocGio(tongQuan.dataUpdatedAt)}</span>
+          <span>đọc lúc {mocGio(tongQuan.dataUpdatedAt)}</span>
         </p>
       </div>
-      <Button variant="outline" className="min-h-11" disabled={dangCapNhat} onClick={docLai}>Đọc lại</Button>
+      <div className="flex shrink-0 gap-2">
+        <Button variant="outline" className="min-h-11" disabled={dangCapNhat} onClick={docLai}>Đọc lại</Button>
+        {hoSo.data && <HopGuiGioDen ngayBan={ngayBan} nguoi={hoSo.data.staff_profiles} baoNghi={baoNghiSong} bao={baoDau} bieuTuong />}
+      </div>
     </header>
+    {thongBaoDau && <p role="status" className={leChu}>{thongBaoDau}</p>}
+    <TheSoDau o={oSo} />
+    <ThanhNhay soViecNgay={dong.length} />
     {dangCapNhat && <p role="status" className={`text-sm text-muted-foreground ${leChu}`}>Đang cập nhật…</p>}
     {tongQuan.isError && <Alert role="alert"><AlertDescription>
       <p>Chưa đọc lại được ngày bán. {loiDocHomNay(tongQuan.error)}</p>
@@ -207,22 +239,28 @@ function NguoiLam({ ngay, hoSo, cong, gioDen, baoNghi }: {
   const [thongBao, bao] = useState("");
   const tinNgay = tinSong(gioDen.data?.arrival_notices ?? []);
   return <>
-    <p className="text-sm text-muted-foreground">Chủ quán gửi giờ đến qua hộp tin → người ấy bấm xác nhận → chủ quán tick có đi làm. Xác nhận không thay ô có đi làm.</p>
+    <p className="text-sm text-muted-foreground">Ba bước của mỗi người: chủ quán gửi giờ qua hộp tin → người ấy bấm xác nhận → chủ quán tick có đi làm. Xác nhận không thay ô có đi làm.</p>
     {hoSo.data && <HopGuiGioDen ngayBan={ngay} nguoi={hoSo.data.staff_profiles} baoNghi={baoNghi} bao={bao} />}
     {thongBao && <p role="status">{thongBao}</p>}
     <DocNguon q={gioDen} ten="tin giờ đến">{() => null}</DocNguon>
     <DocNguon q={hoSo} ten="người làm">{(hs) => <DocNguon q={cong} ten="chấm công">{(c) => hs.staff_profiles.length === 0
       ? <p>Chưa có người làm.</p>
-      : <ul className="divide-y">{hs.staff_profiles.map((n) => {
+      : <ul className="space-y-3">{hs.staff_profiles.map((n) => {
         const o = c.attendance_days.find((x) => x.worker_person_id === n.person_id && x.cancelled_at === null && x.work_date === ngay);
-        return <li key={n.person_id} className="space-y-2 py-2">
-          <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
-            <span className="font-medium">{n.display_name}</span>
-            {o ? <span>Có đi làm{o.arrived_at ? ` · đến ${gioVietNam(o.arrived_at)}` : ""}</span>
-              : mo !== n.person_id && <Button variant="outline" className="min-h-11" aria-label={`Tick có đi làm ${n.display_name} hôm nay`}
-                onClick={() => { bao(""); setMo(n.person_id); }}>Tick có đi làm</Button>}
+        const tin = tinNgay.get(n.person_id);
+        return <li key={n.person_id} data-component="TheNguoi" className="space-y-3 rounded-xl border p-3">
+          <DauTheNguoi ten={n.display_name} hen={tin ? gioVietNam(tin.arrive_at) : null} />
+          <BaBuoc ten={n.display_name} buoc={cacBuoc(tin, o)} />
+          <div className="flex flex-wrap gap-2 [&>*]:flex-1">
+            {gioDen.data && <TrangThaiGioDen ten={n.display_name} ngay={ngay} tin={tin} bao={bao} chiNut />}
+            <label className="inline-flex min-h-11 items-center justify-center gap-3 rounded-lg border px-3 font-medium">
+              <Checkbox className="size-6" checked={!!o || mo === n.person_id} disabled={!!o}
+                aria-label={`Tick có đi làm ${n.display_name} hôm nay`}
+                aria-describedby={o ? `huy-${n.person_id}` : undefined}
+                onCheckedChange={(c) => { bao(""); setMo(c === true ? n.person_id : null); }} />Có đi làm
+            </label>
           </div>
-          {gioDen.data && <TrangThaiGioDen ten={n.display_name} ngay={ngay} tin={tinNgay.get(n.person_id)} bao={bao} />}
+          {o && <p id={`huy-${n.person_id}`} className="text-sm text-muted-foreground">Huỷ tick cần ghi chú — ở trang Nhân viên.</p>}
           {!o && mo === n.person_id && <TickChamCong nguoi={n.person_id} ten={n.display_name} ngay={ngay} bao={bao} dong={() => setMo(null)} />}
         </li>;
       })}</ul>}</DocNguon>}</DocNguon>
@@ -250,44 +288,5 @@ function BaoNghiSapToi({ ds }: { ds: { leave_notice_id: number; person_name: str
             });
           }}>Đã biết</Button>}
     </li>)}</ul>
-  </>;
-}
-
-function NguyenLieu({ data }: { data: TongKetNgay }) {
-  if (data.supply.length === 0) return <p>Chưa có nguyên liệu nào đang dùng.</p>;
-  const canKiem = data.supply.filter((s) => s.check_reminder);
-  const daDung = data.supply.filter((s) => s.used_in_period !== "0");
-  const canMua = data.supply.filter((s) => s.suggested_quantity !== null && s.suggested_quantity !== "0");
-  return <div className="grid gap-3 sm:grid-cols-3">
-    <div role="group" aria-label="Đủ hôm nay?" className="space-y-1 rounded-lg border p-3">
-      <h3 className="font-semibold">Đủ hôm nay?</h3>
-      {canKiem.length === 0 ? <p className="text-sm">Không thứ nào cần kiểm tra.</p>
-        : <><p className="text-sm font-medium text-destructive">Cần kiểm tra</p>
-          <ul className="text-sm">{canKiem.map((s) => <li key={s.supply_item_id}>{s.name} · còn {luong(s.balance, s.purchase_unit)}</li>)}</ul></>}
-    </div>
-    <div role="group" aria-label="Đã dùng" className="space-y-1 rounded-lg border p-3">
-      <h3 className="font-semibold">Đã dùng</h3>
-      {daDung.length === 0 ? <p className="text-sm">Chưa ghi dùng hôm nay.</p>
-        : <ul className="text-sm">{daDung.map((s) => <li key={s.supply_item_id}>{s.name} · {luong(s.used_in_period, s.purchase_unit)}</li>)}</ul>}
-    </div>
-    <div role="group" aria-label="Mai cần mua" className="space-y-1 rounded-lg border p-3">
-      <h3 className="font-semibold">Mai cần mua</h3>
-      <p className="text-sm text-muted-foreground">Gợi ý, chủ quán quyết.</p>
-      {canMua.length === 0 ? <p className="text-sm">Chưa có gợi ý mua.</p>
-        : <ul className="text-sm">{canMua.map((s) => <li key={s.supply_item_id}>{s.name} · {luong(s.suggested_quantity!, s.purchase_unit)}</li>)}</ul>}
-    </div>
-  </div>;
-}
-
-function HieuQua({ data }: { data: TongKetNgay }) {
-  const nay = data.current;
-  return <>
-    <p>{nay.people} người · {nay.order_count} đơn</p>
-    {nay.staff.length === 0 ? <p>Chưa có ai đi làm hôm nay.</p>
-      : <ul className="divide-y">{nay.staff.map((n) => <li key={n.person_id} className="py-2">
-        <p className="font-medium">{n.display_name}</p>
-        <p className="text-sm text-muted-foreground">{n.counter_orders} đơn ở quầy · {n.deliveries} lần giao · {n.cancellations} lần huỷ · {n.refunds} lần hoàn</p>
-      </li>)}</ul>}
-    <p className="text-sm text-muted-foreground">Đánh giá và ghi chú ở trang Nhân viên, chỉ chủ quán xem.</p>
   </>;
 }
