@@ -455,9 +455,9 @@ nút *Bớt* → huy hiệu *1 trong giỏ*). **Bằng chứng:** `fe/src/app/ba
 vẽ 36 px nhưng vùng chạm 44 px nhờ `::after` lấn 4 px của QR-12 — không phải lỗi (sửa câu 2026-12-11, Claude). Ghi lại: thanh giỏ ở :3005 báo *Chưa tính được tổng* vì `POST /price-quotes` trả 403 khi Origin
 khác :3000 (môi trường dev, cùng gốc T-331).
 
-[html]: ../docs/product/4-fe/thiet_ke/styke/ban-qr-ui-ux-pro-max.html
-[khung]: ../docs/product/4-fe/01-khung-fe.md
-[facts]: ../master_plan/shop-facts.md
-[api]: ../docs/product/3-be/openapi.yaml
-[u131]: ../docs/product/99-unknowns.md
-[adr153]: ../docs/decisions.md
+[html]: ../../docs/product/4-fe/thiet_ke/styke/ban-qr-ui-ux-pro-max.html
+[khung]: ../../docs/product/4-fe/01-khung-fe.md
+[facts]: ../../master_plan/shop-facts.md
+[api]: ../../docs/product/3-be/openapi.yaml
+[u131]: ../../docs/product/99-unknowns.md
+[adr153]: ../../docs/decisions.md
