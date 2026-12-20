@@ -54,6 +54,20 @@
   — ô trống viền đứt có biểu tượng ảnh-thêm, bấm vào để chọn.
   ⚠ Hợp đồng hiện tại (FavouriteSet trong docs/product/3-be/openapi.yaml) và lược đồ chưa có trường ảnh
   của bộ: làm thật cần thêm cột + trường API (một lát DB · BE · FE, mức L2) — bản này chỉ là đề xuất.
+
+  2026-12-20 (bổ sung lần 3, chủ repo): (a) thẻ bộ có nút *Xem tổng số bánh, giò, trứng* (cùng chữ với
+  DemThanhPhan của trang QR, QR-08) mở khối đếm: bánh cuốn (cái, theo nhân), bánh trứng (quả, theo nhân
+  và loại), giò (chiếc), canh (bát, theo rau); chỉ đếm dòng còn bán. Trang thật phải đếm từ thành phần
+  của PriceQuote.lines do backend trả (như dem-thanh-phan.ts), không tự nhân trên máy — bản này đếm tay
+  bằng bảng thành phần §4.5 của shop-facts chỉ để minh hoạ. Cùng khối hiện trong phiếu bếp và ở bước Đặt tên.
+  (b) Nhóm Nhân đủ bốn lựa chọn của shop-facts §4.4: Chay · Thịt · Thịt + mộc nhĩ · Mộc nhĩ.
+  (c) Suất trứng · Suất giò · Combo Đầy đủ (combo thật, ADR-129) có chế độ *Chia theo từng cái*: mỗi
+  thành phần nhận nhân (bánh cuốn, bánh trứng) chia số cái cho bốn loại nhân, tổng phải đủ mới đi tiếp;
+  nút *Hỗn hợp* rải theo luật T-271 (mỗi combo ceil(N/2) Thịt ở các phần đầu, còn lại Mộc nhĩ, rồi
+  nhân số combo). Hợp đồng đã cho làm vậy: tổng suất một món = số phần × số combo, mỗi suất mã lựa
+  chọn riêng (docs/product/3-be/03-ham-gia.md §1.1) — không cần đổi backend. Món lẻ (Bánh cuốn, Bánh
+  trứng bán rời) giữ luật 7 §4.6: một dòng một nhân. Lượng nhân trong bản này là một lựa chọn cho cả
+  dòng; hợp đồng cho mỗi suất lượng riêng — giữ một cho gọn là đề xuất, chưa phải luật.
 -->
 <style>
 :root{
@@ -409,6 +423,34 @@ fieldset.anh-chon legend{margin-bottom:8px;padding:0;font-size:14px;font-weight:
 .anh-none{display:grid;place-items:center;align-content:center;gap:4px;border:1.5px dashed var(--muted-foreground);background:var(--card);color:var(--muted-foreground);font-size:12px}
 .anh-none[data-on]{border-style:solid}
 
+/* dòng bộ có mô tả nhân; khối tổng thành phần; chia nhân theo từng cái */
+.set li .o{display:block;font-size:13px;line-height:1.4;color:var(--muted-foreground)}
+.tp-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:10px;padding:0 12px;
+  border:1px dashed color-mix(in oklab,var(--brand) 45%,transparent);border-radius:12px;background:transparent;color:var(--brand-soft-foreground);font-size:14px;font-weight:600}
+.tp-btn > span{display:inline-flex;align-items:center;gap:8px}
+.tp-btn[aria-expanded="true"] > svg{transform:rotate(180deg)}
+.tp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tp > div{padding:10px 12px;border-radius:12px;background:var(--muted)}
+.tp h5{margin:0;font-size:13px;font-weight:600;color:var(--muted-foreground)}
+.tp b{font-size:22px;line-height:1.2}
+.tp .u{margin-left:4px;font-size:13px;color:var(--muted-foreground)}
+.tp p{margin:2px 0 0;font-size:13px;line-height:1.4}
+.tp .tp-note{grid-column:1/-1;margin:0;padding:0;background:none;font-size:12px;color:var(--muted-foreground)}
+.ticket .tp{margin:8px 0}
+.seg2{grid-template-columns:1fr 1fr;margin-top:12px}
+fieldset.chia{margin:12px 0 0;padding:10px 12px 12px;border:1px solid var(--border);border-radius:14px;min-width:0}
+fieldset.chia legend{padding:0 4px;font-size:14px;font-weight:700}
+.chia ul{margin:0;padding:0;list-style:none}
+.chia li{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:6px;min-height:52px;border-top:1px dashed var(--border)}
+.chia li:first-child{border-top:0}
+.chia output{min-width:28px;text-align:center;font-weight:700}
+.chia li[data-co] span:first-child{font-weight:600}
+.chia-bar{height:6px;margin-top:6px;border-radius:999px;background:var(--muted);overflow:hidden}
+.chia-bar i{display:block;height:100%;background:var(--brand);transition:width var(--t)}
+.chia-sum{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--brand-soft-foreground)}
+.chia-sum[data-ok]{color:var(--success)}
+.hh{width:100%;margin-top:10px}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -547,20 +589,26 @@ const ICON = {
 
 // Số minh hoạ. Trang thật: tên/lựa chọn từ GET /menu, giá dòng và tổng từ POST /price-quotes.
 const LINES0 = [
-  { id: 1, name: "Suất trứng", kind: "mon", img: "suat-trung.jpeg", opts: ["Thịt thường", "Trứng chín"], qty: 2, unit: 25000, on: true },
-  { id: 2, name: "Combo Đầy đủ", kind: "combo", img: "suat-day-du.jpeg", parts: ["3 × Bánh cuốn · Thịt thường", "1 × Trứng tái", "1 × Giò"], qty: 1, unit: 30000, on: true },
-  { id: 3, name: "Suất giò", kind: "mon", img: "suat-gio.jpeg", opts: ["Thịt nhiều"], qty: 1, unit: 29000, on: true },
-  { id: 4, name: "Giò bán rời", kind: "mon", img: "gio.jpeg", opts: [], qty: 2, unit: 9000, on: true },
-  { id: 5, name: "Canh bánh cuốn", kind: "mon", img: "banh-cuon.png", opts: ["Ít rau"], qty: 2, unit: 0, on: true },
-  { id: 6, name: "Suất bánh cuốn", kind: "mon", img: "banh-cuon-minh-hoa.jpg", opts: ["Chay"], qty: 3, unit: 3000, on: false },
+  { id: 1, b: { item: "trung", nhan: "thit", luong: "vua", trung: "chin" }, name: "Suất trứng", kind: "mon", img: "suat-trung.jpeg", opts: ["Thịt thường", "Trứng chín"], qty: 2, unit: 25000, on: true },
+  { id: 2, b: { item: "combo", nhan: "thit", luong: "vua", trung: "chin" }, name: "Combo Đầy đủ", kind: "combo", img: "suat-day-du.jpeg", parts: ["3 × Bánh cuốn · Thịt thường", "1 × Trứng tái", "1 × Giò"], qty: 1, unit: 30000, on: true },
+  { id: 3, b: { item: "gio", nhan: "thit", luong: "nhieu" }, name: "Suất giò", kind: "mon", img: "suat-gio.jpeg", opts: ["Thịt nhiều"], qty: 1, unit: 29000, on: true },
+  { id: 4, b: { item: "gioroi" }, name: "Giò bán rời", kind: "mon", img: "gio.jpeg", opts: [], qty: 2, unit: 9000, on: true },
+  { id: 5, b: { item: "canh", rau: "it" }, name: "Canh bánh cuốn", kind: "mon", img: "banh-cuon.png", opts: ["Ít rau"], qty: 2, unit: 0, on: true },
+  { id: 6, b: { item: "banh", nhan: "chay" }, name: "Suất bánh cuốn", kind: "mon", img: "banh-cuon-minh-hoa.jpg", opts: ["Chay"], qty: 3, unit: 3000, on: false },
 ];
+// Dòng bộ món cùng khuôn với màn dựng: món · số lượng · nhân (hoặc chia nhân theo từng cái) · lượng nhân · trứng · rau.
+const CHIA0 = (o) => ({ chay: 0, thit: 0, thitmn: 0, mn: 0, ...o });
 const SETS0 = [
-  { id: "a", kind: "rieng", img: "suat-trung.jpeg", name: "Bữa sáng cả nhà", lines: [[2, "Suất trứng", true], [1, "Suất giò", true], [3, "Canh bánh cuốn", true]], total: 79000 },
-  { id: "b", kind: "rieng", name: "Trưa của mẹ", lines: [[1, "Combo Đầy đủ", true], [1, "Suất bánh cuốn", false], [1, "Canh bánh cuốn", true]], total: 30000 },
+  { id: "a", kind: "rieng", img: "suat-trung.jpeg", name: "Bữa sáng cả nhà", bl: [
+    { item: "trung", qty: 2, on: true, nhan: "thit", luong: "vua", trung: "chin", chia: { banh: CHIA0({ thit: 4, mn: 4 }), trung: CHIA0({ thit: 2 }) } },
+    { item: "gio", qty: 1, on: true, nhan: "thit", luong: "vua", chia: { banh: CHIA0({ thit: 3, mn: 1 }) } },
+    { item: "canh", qty: 3, on: true, rau: "it" }] },
+  { id: "b", kind: "rieng", name: "Trưa của mẹ", bl: [
+    { item: "combo", qty: 1, on: true, nhan: "thit", luong: "vua", trung: "chin" }, { item: "banh", qty: 1, on: false, nhan: "chay" }, { item: "canh", qty: 1, on: true, rau: "it" }] },
 ];
 const SAVED0 = [
-  { id: "c", kind: "da_luu", name: "Đơn thứ Bảy", lines: [[1, "Suất trứng", true], [1, "Giò bán rời", true], [2, "Canh bánh cuốn", true]], total: 34000 },
-  { id: "d", kind: "da_luu", name: "Ăn nhẹ", lines: [[2, "Giò bán rời", true]], total: 18000 },
+  { id: "c", kind: "da_luu", name: "Đơn thứ Bảy", bl: [{ item: "trung", qty: 1, on: true, nhan: "thit", luong: "vua", trung: "chin" }, { item: "gioroi", qty: 1, on: true }, { item: "canh", qty: 2, on: true, rau: "it" }] },
+  { id: "d", kind: "da_luu", name: "Ăn nhẹ", bl: [{ item: "gioroi", qty: 2, on: true }] },
 ];
 const clone = (x) => JSON.parse(JSON.stringify(x));
 // Ảnh có sẵn của quán cho khách chọn làm ảnh bộ món (fe/public/images/san-pham/). "" = chưa chọn ảnh.
@@ -590,14 +638,18 @@ function viewToggle(name, cur) {
   return `<div class="views" data-khoi="ChuyenDangXem"><span class="lbl">Hiển thị</span><div class="grp" role="group" aria-label="Dạng hiển thị ${name === "mon" ? "món yêu thích" : "bộ món của bạn"}">${b("the", "Thẻ", "card")}${b("danh-sach", "Danh sách", "list")}${b("gon", "Gọn", "compact")}</div></div>`;
 }
 
+const moTP = new Set(); // bộ đang mở khối tổng thành phần (chỉ trong lần mở)
 function setCard(s) {
-  const any = s.lines.some((l) => l[2]);
-  const parts = s.lines.reduce((n, l) => n + l[0], 0);
+  const any = s.bl.some((d) => d.on);
+  const parts = s.bl.reduce((n, d) => n + d.qty, 0), mo = moTP.has(s.id);
   return `<article class="set" aria-label="${s.name}" data-khoi="TheBo">
     <div class="set-hd"><button type="button" class="anh-slot" data-anh="${s.id}" aria-label="${s.img ? "Đổi ảnh" : "Chọn ảnh"} cho bộ ${s.name}">${s.img ? `<img src="${IMG + s.img}" alt="" width="64" height="64"><span class="anh-doi" aria-hidden="true">${ICON.edit}</span>` : `${ICON_ANH(22)}<span>Thêm ảnh</span>`}</button>
       <div class="set-ti"><h3>${s.name}</h3><span class="badge badge-set">${ICON.heart.replace('width="18" height="18"', 'width="12" height="12" fill="currentColor"')}${s.kind === "rieng" ? "Bộ món riêng" : "Bộ đã lưu"}</span></div></div>
-    <ul>${s.lines.map((l) => `<li><span class="q">${l[0]}×</span><span class="${l[2] ? "" : "off"}">${l[1]}</span>${l[2] ? "" : ' <span class="badge badge-off">Tạm hết</span>'}</li>`).join("")}</ul>
-    <div class="set-foot"><span class="muted">${parts} phần</span>${any ? (pricing ? '<span class="price calc">Đang tính giá…</span>' : `<span class="price">${fmt(s.total)}</span>`) : '<span class="muted">Không có món còn bán</span>'}</div>
+    <ul>${s.bl.map((d) => `<li><span class="q">${d.qty}×</span><span><span class="${d.on ? "" : "off"}">${MENU[d.item].name}</span>${d.on ? "" : ' <span class="badge badge-off">Tạm hết</span>'}${moTaLC(d) ? `<span class="o">${moTaLC(d)}</span>` : ""}</span></li>`).join("")}</ul>
+    <button type="button" class="tp-btn" data-tp="${s.id}" aria-expanded="${mo}" aria-controls="tp-${s.id}" data-khoi="DemThanhPhan">
+      <span>${ICON_DEM}Xem tổng số bánh, giò, trứng</span>${ICON.down}</button>
+    <div id="tp-${s.id}" ${mo ? "" : "hidden"}>${tpPanel(s.bl)}</div>
+    <div class="set-foot"><span class="muted">${parts} phần</span>${any ? (pricing ? '<span class="price calc">Đang tính giá…</span>' : `<span class="price">${fmt(giaBo(s.bl))}</span>`) : '<span class="muted">Không có món còn bán</span>'}</div>
     <div class="set-actions">
       ${s.kind === "rieng" ? `<button class="btn btn-outline" type="button" data-edit="${s.id}" aria-label="Sửa bộ ${s.name}">${ICON.edit}Sửa</button>` : ""}
       <button class="btn btn-ghost" type="button" data-del="${s.id}"${s.kind === "rieng" ? "" : " style=\"grid-column:1/-1\""} aria-label="Xoá bộ ${s.name}">${ICON.trash}Xoá</button>
@@ -606,10 +658,10 @@ function setCard(s) {
   </article>`;
 }
 function setRow(s, gon) {
-  const any = s.lines.some((l) => l[2]);
+  const any = s.bl.some((d) => d.on);
   return `<li aria-label="${s.name}">${gon ? "" : `<div class="thumb">${oAnh(s, "thumb-in")}</div>`}
-    <div class="r-main"><p class="r-name">${s.name}</p>${gon ? "" : `<p class="r-sub">${s.lines.map((l) => `${l[0]} × ${l[1]}${l[2] ? "" : " (Tạm hết)"}`).join(" · ")}</p>`}</div>
-    <div class="r-price">${any ? (pricing ? '<span class="price calc">…</span>' : `<span class="price">${fmt(s.total)}</span>`) : '<span class="badge badge-off">Tạm hết</span>'}</div>
+    <div class="r-main"><p class="r-name">${s.name}</p>${gon ? "" : `<p class="r-sub">${s.bl.map((d) => `${d.qty} × ${MENU[d.item].name}${d.on ? "" : " (Tạm hết)"}`).join(" · ")}</p>`}</div>
+    <div class="r-price">${any ? (pricing ? '<span class="price calc">…</span>' : `<span class="price">${fmt(giaBo(s.bl))}</span>`) : '<span class="badge badge-off">Tạm hết</span>'}</div>
     <button class="round" type="button" data-addset="${s.id}" aria-label="Thêm ${s.name} vào giỏ" ${any ? "" : "disabled"}>${ICON.plusSm}</button></li>`;
 }
 function setsBlock(list, view) {
@@ -741,6 +793,8 @@ document.addEventListener("click", (e) => {
   if (t.dataset.del) { delTarget = [...sets, ...saved].find((x) => x.id === t.dataset.del); $("#cDelName").textContent = delTarget.name; open($("#confirmDel")); return; }
   if (t.id === "cDelOk") { sets = sets.filter((x) => x !== delTarget); saved = saved.filter((x) => x !== delTarget); closeAll(); render(); $("#savedList").innerHTML = setsBlock(saved, "the") || '<p class="note">Bạn chưa lưu bộ nào.</p>'; toast(`Đã xoá bộ ${delTarget.name}.`); return; }
   if (t.id === "btnSaved") { $("#savedList").innerHTML = saved.length ? setsBlock(saved, "the") : '<p class="note">Bạn chưa lưu bộ nào.</p>'; open($("#sheetSaved")); return; }
+  if (t.dataset.tp) { const id = t.dataset.tp; moTP.has(id) ? moTP.delete(id) : moTP.add(id); const k = t.closest("#sheetSaved");
+    if (k) $("#savedList").innerHTML = setsBlock(saved, "the"); else render(); $(`[data-tp="${id}"]`)?.focus(); return; }
   if (t.dataset.anh) { anhCua = [...sets, ...saved].find((x) => x.id === t.dataset.anh);
     $("#sAnhD").textContent = `Chọn một ảnh có sẵn cho bộ “${anhCua.name}”. Chọn Không ảnh để để trống.`;
     $("#anhList").innerHTML = anhChon("pickAnh", anhCua.img || "", "Ảnh có sẵn của quán"); open($("#sheetAnh")); return; }
@@ -768,34 +822,80 @@ $("#setName").addEventListener("input", (e) => {
 $("#formNew").addEventListener("submit", (e) => {
   e.preventDefault(); const v = $("#setName").value; const m = nameErr(v);
   if (m) { $("#setName").setAttribute("aria-invalid", "true"); $("#setName").setAttribute("aria-describedby", "setNameHint setNameErr"); $("#setNameErr").textContent = m; $("#setNameErr").hidden = false; $("#setName").focus(); return; }
-  saved.push({ id: "n" + Date.now(), kind: "da_luu", img: $('input[name="newAnh"]:checked')?.value || "", name: v.trim(), lines: onLines().map((l) => [l.qty, l.name, true]), total: total() });
+  saved.push({ id: "n" + Date.now(), kind: "da_luu", img: $('input[name="newAnh"]:checked')?.value || "", name: v.trim(), bl: onLines().map((l) => ({ ...l.b, qty: l.qty, on: true })) });
   closeAll(); render(); toast(`Đã lưu bộ ${v.trim()}.`);
 });
 
 
-// ===== Màn dựng bộ món. Trang thật: món, nhóm lựa chọn, giá niêm yết từ GET /menu; phiếu bếp từ POST /price-quotes.
+// ===== Màn dựng bộ món. Trang thật: món, nhóm lựa chọn, giá niêm yết từ GET /menu; phiếu bếp và thành phần từ POST /price-quotes.
+// tp = thành phần một suất (shop-facts §4.5); combo = combo thật (ADR-129): mỗi suất con chọn nhân riêng, chia được theo từng cái.
 const MENU = {
-  trung: { name: "Suất trứng", img: "suat-trung.jpeg", nhan: true, trung: true, gia: { chay: 20000, vua: 25000, nhieu: 30000 }, on: true },
-  gio: { name: "Suất giò", img: "suat-gio.jpeg", nhan: true, gia: { chay: 21000, vua: 25000, nhieu: 29000 }, on: true },
-  btrung: { name: "Bánh trứng bán rời", img: "trung.jpeg", nhan: true, trung: true, gia: { chay: 8000, vua: 9000, nhieu: 10000 }, on: true },
-  banh: { name: "Suất bánh cuốn", img: "banh-cuon-minh-hoa.jpg", nhan: true, gia: { chay: 3000, vua: 4000, nhieu: 5000 }, on: false },
-  combo: { name: "Combo Đầy đủ", img: "suat-day-du.jpeg", combo: true, parts: ["3 × Bánh cuốn · Thịt · Vừa", "1 × Trứng chín", "1 × Giò"], gia: 30000, on: true },
-  gioroi: { name: "Giò bán rời", img: "gio.jpeg", kem: true, gia: 9000, on: true },
-  canh: { name: "Canh bánh cuốn", img: "banh-cuon.png", canh: true, gia: 0, on: true },
+  trung: { name: "Suất trứng", img: "suat-trung.jpeg", nhan: true, trung: true, combo: true, tp: { banh: 4, trung: 1 }, gia: 20000, on: true },
+  gio: { name: "Suất giò", img: "suat-gio.jpeg", nhan: true, combo: true, tp: { banh: 4, gio: 1 }, gia: 21000, on: true },
+  btrung: { name: "Bánh trứng bán rời", img: "trung.jpeg", nhan: true, trung: true, tp: { trung: 1 }, gia: 8000, on: true },
+  banh: { name: "Suất bánh cuốn", img: "banh-cuon-minh-hoa.jpg", nhan: true, tp: { banh: 1 }, gia: 3000, on: false },
+  combo: { name: "Combo Đầy đủ", img: "suat-day-du.jpeg", nhan: true, trung: true, combo: true, tp: { banh: 3, trung: 1, gio: 1 }, gia: 26000, on: true },
+  gioroi: { name: "Giò bán rời", img: "gio.jpeg", tp: { gio: 1 }, gia: 9000, on: true },
+  canh: { name: "Canh bánh cuốn", img: "banh-cuon.png", tp: { canh: 1 }, gia: 0, on: true },
 };
+const NHAN = [["chay", "Chay"], ["thit", "Thịt"], ["thitmn", "Thịt + mộc nhĩ"], ["mn", "Mộc nhĩ"]];
+const TEN_NHAN = Object.fromEntries(NHAN);
+const PHAN = [["banh", "Bánh cuốn", "cái"], ["trung", "Bánh trứng", "quả"]];
 const TEN_TRUNG = { chin: "Chín", tai: "Tái", vang: "Vàng" }, TEN_RAU = { khong: "Không rau", it: "Ít rau", nhieu: "Nhiều rau" };
 const BUOC = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên"];
 const BUOC_T = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên và lưu"];
-const BUOC_D = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng món đã chọn.", "Chọn số bát canh theo mức rau. Không lấy canh thì bấm Đặt tên.", "Đặt một cái tên để dễ tìm lại lần sau."];
-const TU_TEN = { "Suất trứng": { item: "trung", nhan: "thit", luong: "vua", trung: "chin" }, "Suất giò": { item: "gio", nhan: "thit", luong: "vua" },
-  "Canh bánh cuốn": { item: "canh", rau: "it" }, "Combo Đầy đủ": { item: "combo" }, "Suất bánh cuốn": { item: "banh", nhan: "chay" }, "Giò bán rời": { item: "gioroi" } };
-const DA_THICH = [{ item: "trung", nhan: "thit", luong: "vua", trung: "chin" }, { item: "combo" }, { item: "gio", nhan: "thit", luong: "nhieu" }, { item: "gioroi" }, { item: "canh", rau: "it" }];
+const BUOC_D = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng. Suất và combo chia được nhân theo từng cái bánh.", "Chọn số bát canh theo mức rau. Không lấy canh thì bấm Đặt tên.", "Đặt một cái tên để dễ tìm lại lần sau."];
+const DA_THICH = LINES0.filter((l) => l.on).map((l) => l.b);
+const ICON_DEM = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>';
 const macDinh = (id) => { const m = MENU[id]; return m.nhan ? { item: id, nhan: "thit", luong: "vua", trung: m.trung ? "chin" : null } : { item: id }; };
-const khoa = (d) => [d.item, d.nhan, d.nhan === "thit" ? d.luong : "", d.trung, d.rau].join("|");
-const giaDong = (d) => { const m = MENU[d.item]; return d.qty * (typeof m.gia === "number" ? m.gia : m.gia[d.nhan === "chay" ? "chay" : d.luong]); };
-const giaTu = (m) => typeof m.gia === "number" ? fmt(m.gia) : "từ " + fmt(Math.min(...Object.values(m.gia)));
-const moTaLC = (d) => { const m = MENU[d.item]; if (m.combo) return m.parts.join(" · ");
-  return [d.nhan ? (d.nhan === "chay" ? "Chay" : "Thịt · " + (d.luong === "nhieu" ? "Nhiều" : "Vừa")) : "", d.trung ? "Trứng " + TEN_TRUNG[d.trung].toLowerCase() : "", d.rau ? TEN_RAU[d.rau] : ""].filter(Boolean).join(" · "); };
+const tong1 = (d, p) => d.qty * (MENU[d.item].tp[p] || 0);           // số cái của một thành phần trong cả dòng
+const soDaChia = (c) => Object.values(c).reduce((n, v) => n + v, 0);
+const coThit = (d) => d.chia ? Object.values(d.chia).some((c) => c.chay < soDaChia(c) || soDaChia(c) === 0) : d.nhan && d.nhan !== "chay";
+const khoa = (d) => [d.item, d.chia ? JSON.stringify(d.chia) : d.nhan, coThit(d) ? d.luong : "", d.trung, d.rau].join("|");
+// Giá minh hoạ: giá chay + 1.000 mỗi phần nhận nhân không chay (×2 khi Nhiều) — §4.4/§4.6. Trang thật: POST /price-quotes.
+function phanCoNhan(d) {
+  const m = MENU[d.item]; if (!m.nhan) return 0;
+  if (d.chia) return PHAN.reduce((n, [p]) => n + (d.chia[p] ? soDaChia(d.chia[p]) - d.chia[p].chay : 0), 0);
+  return d.nhan === "chay" ? 0 : d.qty * ((m.tp.banh || 0) + (m.tp.trung || 0));
+}
+const giaDong = (d) => d.qty * MENU[d.item].gia + phanCoNhan(d) * (d.luong === "nhieu" ? 2000 : 1000);
+const giaBo = (bl) => bl.filter((d) => d.on).reduce((n, d) => n + giaDong(d), 0);
+const giaTu = (m) => m.gia === 0 ? "Miễn phí" : (m.nhan ? "từ " : "") + fmt(m.gia);
+const chiaChu = (c) => NHAN.filter(([k]) => c[k]).map(([k, t]) => `${c[k]} ${t}`).join(" · ");
+function moTaLC(d) {
+  const m = MENU[d.item], out = [];
+  if (m.nhan) {
+    if (d.chia) PHAN.forEach(([p, t]) => { if (d.chia[p]) out.push(`${t}: ${chiaChu(d.chia[p]) || "chưa chia"}`); });
+    else out.push(TEN_NHAN[d.nhan]);
+    if (coThit(d)) out.push(d.luong === "nhieu" ? "Nhiều nhân" : "Nhân vừa");
+  }
+  if (d.trung) out.push("Trứng " + TEN_TRUNG[d.trung].toLowerCase());
+  if (d.rau) out.push(TEN_RAU[d.rau]);
+  return out.join(" · ");
+}
+// Đếm thành phần của các dòng còn bán (trang thật: từ thành phần của PriceQuote.lines, như dem-thanh-phan.ts).
+function demTP(bl) {
+  const T = { banh: { n: 0, nhan: {} }, trung: { n: 0, nhan: {}, loai: {} }, gio: 0, canh: { n: 0, rau: {} } };
+  const cong = (o, k, v) => { if (v) o[k] = (o[k] || 0) + v; };
+  bl.filter((d) => d.on).forEach((d) => {
+    PHAN.forEach(([p]) => { const n = tong1(d, p); if (!n) return; T[p].n += n;
+      if (d.chia && d.chia[p]) NHAN.forEach(([k]) => cong(T[p].nhan, k, d.chia[p][k])); else cong(T[p].nhan, d.nhan, n);
+      if (p === "trung") cong(T.trung.loai, d.trung, n); });
+    T.gio += tong1(d, "gio");
+    const c = tong1(d, "canh"); if (c) { T.canh.n += c; cong(T.canh.rau, d.rau, c); }
+  });
+  return T;
+}
+function tpPanel(bl) {
+  const T = demTP(bl), o = [], nh = (x) => NHAN.filter(([k]) => x[k]).map(([k, t]) => `${t} ${x[k]}`).join(" · ");
+  if (T.banh.n) o.push(`<div><h5>Bánh cuốn</h5><b>${T.banh.n}</b><span class="u">cái</span><p>${nh(T.banh.nhan)}</p></div>`);
+  if (T.trung.n) o.push(`<div><h5>Bánh trứng</h5><b>${T.trung.n}</b><span class="u">quả</span><p>${Object.entries(T.trung.loai).map(([k, v]) => `${TEN_TRUNG[k]} ${v}`).join(" · ")}</p><p class="muted">${nh(T.trung.nhan)}</p></div>`);
+  if (T.gio) o.push(`<div><h5>Giò</h5><b>${T.gio}</b><span class="u">chiếc</span></div>`);
+  if (T.canh.n) o.push(`<div><h5>Canh bánh cuốn</h5><b>${T.canh.n}</b><span class="u">bát</span><p>${Object.entries(T.canh.rau).map(([k, v]) => `${TEN_RAU[k]} ${v}`).join(" · ")}</p></div>`);
+  if (!o.length) return '<p class="t-empty">Chưa có món còn bán để đếm.</p>';
+  return `<div class="tp" role="group" aria-label="Tổng thành phần">${o.join("")}${bl.some((d) => !d.on) ? '<p class="tp-note">Không đếm dòng tạm hết.</p>' : ""}</div>`;
+}
+
 const B = { editId: null, step: 0, reached: 0, lines: [], name: "", ticket: false, loi: "", bao: "", pricing: false, opener: null };
 const ICON_L = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
 const ICON_R = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
@@ -804,12 +904,18 @@ const ICON_UP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" str
 function bQuote() { B.pricing = true; bTicket(); clearTimeout(bQuote.t); bQuote.t = setTimeout(() => { B.pricing = false; bTicket(); }, 600); }
 function loiDong() { const L = B.lines; return !L.length ? "Hãy chọn ít nhất một món." : L.length > 20 ? "Mỗi bộ chỉ có tối đa 20 dòng món."
   : L.some((d) => !d.on) ? "Có món hết bán. Hãy bỏ dòng hết bán trước khi lưu bộ." : ""; }
+function chiaThieu() {
+  for (const d of B.lines) if (d.chia) for (const [p, t, u] of PHAN) { const c = d.chia[p]; if (!c) continue; const con = tong1(d, p) - soDaChia(c);
+    if (con > 0) return `${MENU[d.item].name}: còn ${con} ${u} ${t.toLowerCase()} chưa chọn nhân.`; }
+  return "";
+}
 const loiTen = () => { const n = [...B.name.trim()].length; return n < 1 || n > 60 ? "Tên bộ cần từ 1 đến 60 ký tự." : ""; };
-const thieu = () => B.step === 3 ? loiDong() || loiTen() : !B.lines.length ? "Hãy chọn ít nhất một món để tiếp tục." : "";
+const thieu = () => !B.lines.length ? (B.step === 3 ? loiDong() : "Hãy chọn ít nhất một món để tiếp tục.")
+  : B.step >= 1 && chiaThieu() ? chiaThieu() : B.step === 3 ? loiDong() || loiTen() : "";
 
 function moDung(set, opener) {
   B.opener = opener; B.editId = set ? set.id : null; B.step = 0; B.reached = set ? 3 : 0; B.name = set ? set.name : ""; B.ticket = false; B.loi = ""; B.bao = ""; B.cham = false; B.img = set ? set.img || "" : "";
-  B.lines = set ? set.lines.map(([qty, ten, on]) => ({ ...TU_TEN[ten], qty, on })) : [];
+  B.lines = set ? clone(set.bl) : [];
   $("#bTitle").textContent = set ? "Sửa món yêu thích" : "Tạo món yêu thích";
   $("#builder").hidden = false; bAll(); bQuote(); setTimeout(() => $("#bClose").focus(), 30);
 }
@@ -820,10 +926,27 @@ function them(d) {
   const i = B.lines.findIndex((v) => v.on && khoa(v) === khoa(d));
   if (i < 0 && B.lines.length >= 20) { B.loi = "Mỗi bộ chỉ có tối đa 20 dòng món."; bTicket(); return; }
   if (i >= 0 && B.lines[i].qty >= 99) { B.loi = "Số lượng phải từ 1 đến 99."; bTicket(); return; }
-  B.loi = ""; if (i < 0) B.lines.push({ ...d, qty: 1, on: true }); else B.lines[i].qty++;
+  B.loi = ""; if (i < 0) B.lines.push({ ...d, qty: 1, on: true }); else doiSo(B.lines[i], B.lines[i].qty + 1);
   bContent(); bQuote();
 }
-const demDong = (d) => { const v = B.lines.find((x) => x.on && khoa(x) === khoa(d)); return v ? v.qty : 0; };
+// Đổi số lượng dòng đã chia nhân: bớt thì gỡ từ cuối (Mộc nhĩ → Thịt + mộc nhĩ → Thịt → Chay); thêm thì để khách tự chia phần mới.
+function doiSo(d, q) {
+  d.qty = Math.min(99, Math.max(1, q));
+  if (d.chia) PHAN.forEach(([p]) => { const c = d.chia[p]; if (!c) return; let du = soDaChia(c) - tong1(d, p);
+    for (const k of ["mn", "thitmn", "thit", "chay"]) { const bot = Math.min(du, c[k]); c[k] -= bot; du -= bot; } });
+}
+function hopNhat(i) {
+  const d = B.lines[i], j = B.lines.findIndex((v, k) => k !== i && khoa(v) === khoa(d));
+  if (j < 0) return true;
+  if (B.lines[j].qty + d.qty > 99) { B.loi = "Số lượng phải từ 1 đến 99."; return false; }
+  B.lines[j].qty += d.qty; B.lines.splice(i, 1); return true;
+}
+const demDong = (d) => B.lines.filter((x) => x.on && khoa(x) === khoa(d)).reduce((n, x) => n + x.qty, 0);
+// Hỗn hợp (shop-facts §4.4, T-271): mỗi combo N phần nhận nhân, ceil(N/2) Thịt ở các phần đầu (bánh cuốn trước, bánh trứng sau), còn lại Mộc nhĩ; rồi nhân số combo.
+function honHop(d) {
+  const tp = MENU[d.item].tp, b = tp.banh || 0, t = tp.trung || 0, thit = Math.ceil((b + t) / 2), bt = Math.min(b, thit), tt = Math.max(0, thit - b);
+  d.chia = {}; if (b) d.chia.banh = CHIA0({ thit: bt * d.qty, mn: (b - bt) * d.qty }); if (t) d.chia.trung = CHIA0({ thit: tt * d.qty, mn: (t - tt) * d.qty });
+}
 
 function tile(d, sub) {
   const m = MENU[d.item], n = demDong(d), full = (!n && B.lines.length >= 20) || n >= 99;
@@ -834,28 +957,49 @@ function tile(d, sub) {
     <span class="tn">${m.name}</span>${sub ? `<span class="ts">${sub}</span>` : ""}
     <span class="tp">${m.on ? giaTu(m) : "Tạm hết hôm nay"}</span></button>`;
 }
-function chips(i) {
-  const d = B.lines[i], m = MENU[d.item], dis = d.on ? "" : "disabled";
-  const nhom = (ten, key, opts) => `<fieldset class="cg" ${dis}><legend>${ten}</legend><div class="opts">${opts.map(([v, t]) =>
+function nhomChip(i, ten, key, opts) {
+  const d = B.lines[i];
+  return `<fieldset class="cg" ${d.on ? "" : "disabled"}><legend>${ten}</legend><div class="opts">${opts.map(([v, t]) =>
     `<label ${d[key] === v ? "data-on" : ""}><input class="sr-only" type="radio" name="lc-${i}-${key}" data-dong="${i}" data-key="${key}" value="${v}" ${d[key] === v ? "checked" : ""}>${ICON.check}${t}</label>`).join("")}</div></fieldset>`;
-  return nhom("Nhân", "nhan", [["chay", "Chay"], ["thit", "Thịt"]])
-    + (d.nhan === "thit" ? nhom("Lượng nhân", "luong", [["vua", "Vừa"], ["nhieu", "Nhiều"]]) : "")
-    + (m.trung ? nhom("Trứng", "trung", [["chin", "Chín"], ["tai", "Tái"], ["vang", "Vàng"]]) : "");
+}
+function chiaKhoi(i, p, ten, u) {
+  const d = B.lines[i], c = d.chia[p], tong = tong1(d, p), da = soDaChia(c), con = tong - da, lc = ten.toLowerCase();
+  return `<fieldset class="chia" ${d.on ? "" : "disabled"}><legend>${ten} · ${tong} ${u}</legend><ul>${NHAN.map(([k, t]) => {
+    const n = c[k], nm = `${u} ${lc} nhân ${t.toLowerCase()}`;
+    return `<li ${n ? "data-co" : ""}><span>${t}</span>
+      <button class="sq" type="button" data-chia="${i}|${p}|${k}" data-d="-1" aria-label="Bớt một ${nm}" ${n ? "" : "disabled"}>${ICON.minus}</button>
+      <output aria-label="Số ${u} ${lc} nhân ${t.toLowerCase()}">${n}</output>
+      <button class="sq" type="button" data-chia="${i}|${p}|${k}" data-d="1" aria-label="Thêm một ${nm}" ${con > 0 ? "" : "disabled"}>${ICON.plus}</button></li>`; }).join("")}</ul>
+    <div class="chia-bar" aria-hidden="true"><i style="width:${Math.round(da / tong * 100)}%"></i></div>
+    <p class="chia-sum" aria-live="polite" ${con ? "" : "data-ok"}>${con ? `Còn ${con} ${u} chưa chọn nhân · đã chia ${da}/${tong}` : `Đã chia đủ ${tong}/${tong} ${u}`}</p></fieldset>`;
+}
+function khoiNhan(d, i) {
+  const m = MENU[d.item], ten = m.name;
+  const dem = PHAN.filter(([p]) => tong1(d, p)).map(([p, t, u]) => `${tong1(d, p)} ${u} ${t.toLowerCase()}`).join(" · ");
+  let h = `<section class="fill" aria-label="Chọn nhân ${ten}">
+    <div class="fill-h"><img src="${IMG + m.img}" alt="" width="56" height="56"><div><h4>${ten}</h4><p>Số lượng: ${d.qty}${dem ? " · " + dem : ""}</p></div></div>
+    ${d.on ? "" : '<p class="warn">Hết bán — bỏ trước khi lưu</p>'}`;
+  if (m.combo) h += `<div class="seg seg2" role="group" aria-label="Cách chọn nhân ${ten}">
+      <button type="button" data-mode="${i}" data-v="mot" aria-pressed="${!d.chia}" ${d.on ? "" : "disabled"}>Cùng một nhân</button>
+      <button type="button" data-mode="${i}" data-v="chia" aria-pressed="${!!d.chia}" ${d.on ? "" : "disabled"}>Chia theo từng cái</button></div>`;
+  if (d.chia) {
+    h += PHAN.filter(([p]) => d.chia[p]).map(([p, t, u]) => chiaKhoi(i, p, t, u)).join("");
+    h += `<button class="btn btn-outline hh" type="button" data-hh="${i}" ${d.on ? "" : "disabled"}>Hỗn hợp: nửa Thịt · nửa Mộc nhĩ</button>`;
+  } else h += nhomChip(i, "Nhân", "nhan", NHAN);
+  if (coThit(d)) h += nhomChip(i, "Lượng nhân", "luong", [["vua", "Vừa"], ["nhieu", "Nhiều"]]);
+  if (m.trung) h += nhomChip(i, "Trứng", "trung", [["chin", "Chín"], ["tai", "Tái"], ["vang", "Vàng"]]);
+  return h + "</section>";
 }
 function bContent() {
   const s = B.step, head = `<p class="eyebrow">Bước ${s + 1} / 4</p><h3 class="step-t" id="bStepT" tabindex="-1">${BUOC_T[s]}</h3><p class="step-d">${BUOC_D[s]}</p>`;
   let h = "";
   if (s === 0) h = `<div class="tiles">${["trung", "gio", "btrung", "banh"].map((id) => tile(macDinh(id))).join("")}</div>
-    <h4 class="sub-h">Hoặc lấy nguyên combo</h4><div class="tiles">${tile({ item: "combo" }, "3 bánh · 1 trứng · 1 giò")}</div>
-    <h4 class="sub-h">Từ món bạn đã thả tim</h4><div class="tiles">${DA_THICH.map((d) => tile(d, moTaLC(d))).join("")}</div>
+    <h4 class="sub-h">Hoặc lấy nguyên combo</h4><div class="tiles">${tile(macDinh("combo"), "3 bánh · 1 trứng · 1 giò")}</div>
+    <h4 class="sub-h">Từ món bạn đã thả tim</h4><div class="tiles">${DA_THICH.map((d) => tile(d, moTaLC({ ...d, qty: 1 }))).join("")}</div>
     <button class="btn btn-ghost only-kem" type="button" data-sang="2">Chỉ chọn canh ${ICON_R}</button>`;
   if (s === 1) {
-    const can = B.lines.map((d, i) => [d, i]).filter(([d]) => MENU[d.item].nhan || MENU[d.item].combo);
-    h = can.length ? can.map(([d, i]) => { const m = MENU[d.item]; return `<section class="fill" aria-label="Chọn nhân ${m.name}">
-      <div class="fill-h"><img src="${IMG + m.img}" alt="" width="56" height="56"><div><h4>${m.name}</h4><p>Số lượng: ${d.qty}</p></div></div>
-      ${d.on ? "" : '<p class="warn">Hết bán — bỏ trước khi lưu</p>'}
-      ${m.combo ? `<ul>${m.parts.map((p) => `<li>${p}</li>`).join("")}</ul>` : chips(i)}</section>`; }).join("")
-      : '<p class="note">Các món đã chọn không có lựa chọn nhân.</p>';
+    const can = B.lines.map((d, i) => [d, i]).filter(([d]) => MENU[d.item].nhan);
+    h = can.length ? can.map(([d, i]) => khoiNhan(d, i)).join("") : '<p class="note">Các món đã chọn không có lựa chọn nhân.</p>';
   }
   if (s === 2) {
     const tong = ["khong", "it", "nhieu"].reduce((n, r) => n + demDong({ item: "canh", rau: r }), 0);
@@ -873,7 +1017,8 @@ function bContent() {
       <input id="bName" autocomplete="off" maxlength="80" value="${B.name.replace(/"/g, "&quot;")}" placeholder="Ví dụ: Bữa sáng cả nhà" aria-describedby="bNameHint bHint">
       <div class="hint" id="bNameHint"><span>Lưu lại trong Bộ món của bạn, để lần sau chọn món nhanh hơn.</span><span id="bNameCount">${[...B.name.trim()].length}/60</span></div></div>
       ${anhChon("bAnh", B.img)}
-      <h4 class="sub-h">Bộ gồm</h4><ul class="recap">${B.lines.map((d) => `<li><span>${MENU[d.item].name}${d.on ? "" : ' <span class="badge badge-off">Tạm hết</span>'}<span class="o">${moTaLC(d) || "Không có lựa chọn"}</span></span><b>×${d.qty}</b></li>`).join("") || '<li class="muted">Chưa có món nào.</li>'}</ul></div>`;
+      <h4 class="sub-h">Bộ gồm</h4><ul class="recap">${B.lines.map((d) => `<li><span>${MENU[d.item].name}${d.on ? "" : ' <span class="badge badge-off">Tạm hết</span>'}<span class="o">${moTaLC(d) || "Không có lựa chọn"}</span></span><b>×${d.qty}</b></li>`).join("") || '<li class="muted">Chưa có món nào.</li>'}</ul>
+      <h4 class="sub-h">Tổng số bánh, giò, trứng</h4>${tpPanel(B.lines)}</div>`;
   $("#bScroll").innerHTML = head + h + (B.lines.length >= 20 ? '<p class="note" role="status" style="margin-top:16px">Mỗi bộ chỉ có tối đa 20 dòng món.</p>' : "");
 }
 function bSteps() {
@@ -881,10 +1026,10 @@ function bSteps() {
 }
 function bTicket() {
   const L = B.lines, on = L.filter((d) => d.on), th = thieu(), s = B.step;
-  const tong = !L.length ? '<span class="muted">—</span>' : !on.length ? '<span class="price calc">Có món hết bán</span>' : B.pricing ? '<span class="price calc">Đang tính giá…</span>' : `<span class="price">${fmt(on.reduce((n, d) => n + giaDong(d), 0))}</span>`;
+  const tong = !L.length ? '<span class="muted">—</span>' : !on.length ? '<span class="price calc">Có món hết bán</span>' : B.pricing ? '<span class="price calc">Đang tính giá…</span>' : `<span class="price">${fmt(giaBo(L))}</span>`;
   $("#bTicket").innerHTML = `<button type="button" class="t-toggle" id="bToggle" aria-expanded="${B.ticket}" aria-controls="bDetails">
       <span class="tl"><b>Phiếu bếp</b>${L.length ? `${L.length} dòng · ${L.reduce((n, d) => n + d.qty, 0)} phần` : "Chưa chọn món"}</span>${tong}${ICON_UP}</button>
-    <div class="t-details" id="bDetails" ${B.ticket ? "" : "hidden"}>${L.length ? L.map((d, i) => { const m = MENU[d.item]; return `<section class="t-line" aria-label="Dòng ${i + 1}: ${m.name}">
+    <div class="t-details" id="bDetails" ${B.ticket ? "" : "hidden"}>${L.length ? tpPanel(L) + L.map((d, i) => { const m = MENU[d.item]; return `<section class="t-line" aria-label="Dòng ${i + 1}: ${m.name}">
       <div class="t-row"><h4>${m.name}</h4>${d.on ? (B.pricing ? '<span class="price calc">Đang tính giá…</span>' : `<span class="price">${fmt(giaDong(d))}</span>`) : ""}</div>
       ${moTaLC(d) ? `<p class="t-o">${moTaLC(d)}</p>` : ""}${d.on ? "" : '<p class="warn">Hết bán — bỏ trước khi lưu</p>'}
       <div class="t-row"><div class="stepper" role="group" aria-label="Số lượng ${m.name}">
@@ -892,10 +1037,10 @@ function bTicket() {
         <button type="button" data-tqty="${i}" data-d="1" aria-label="Tăng số lượng ${m.name}" ${!d.on || d.qty >= 99 ? "disabled" : ""}>${ICON.plus}</button></div>
         <button class="btn btn-ghost" type="button" data-bo="${i}" aria-label="Bỏ ${m.name}">${ICON.trash}Bỏ</button></div></section>`; }).join("") : '<p class="t-empty">Chạm vào món ở trên để thêm vào phiếu.</p>'}
       ${L.some((d) => !d.on) && on.length ? '<p class="t-hint">Giá chỉ gồm các dòng còn bán.</p>' : ""}</div>
-    <p class="t-hint" id="bHint" ${s === 3 && th && (B.cham || loiDong()) ? 'role="alert" data-loi' : ""}>${th}</p>${B.loi ? `<p class="t-hint" role="alert" data-loi>${B.loi}</p>` : ""}
+    <p class="t-hint" id="bHint" ${th && (chiaThieu() || (s === 3 && (B.cham || loiDong()))) ? 'role="alert" data-loi' : ""}>${th}</p>${B.loi ? `<p class="t-hint" role="alert" data-loi>${B.loi}</p>` : ""}
     <div class="t-actions ${s === 3 ? "end" : ""}" role="group" aria-label="Chuyển bước dựng bộ món">
       <button class="btn btn-outline back" type="button" data-sang="${s - 1}" aria-label="Quay lại" ${s === 0 ? "disabled" : ""}>${ICON_L}</button>
-      ${s === 3 ? `<button class="btn btn-outline" type="button" id="bCart" ${on.length ? "" : "disabled"}>${ICON.cart}Vào giỏ</button>` : ""}
+      ${s === 3 ? `<button class="btn btn-outline" type="button" id="bCart" ${on.length && !chiaThieu() ? "" : "disabled"}>${ICON.cart}Vào giỏ</button>` : ""}
       ${s < 3 ? `<button class="btn btn-primary" type="button" data-sang="${s + 1}" aria-describedby="bHint" ${th ? "disabled" : ""}>${BUOC[s + 1]}${ICON_R}</button>`
         : `<button class="btn btn-primary" type="button" id="bSave" aria-describedby="bHint" ${th ? "disabled" : ""}>Lưu</button>`}</div>
     ${B.bao ? `<p class="t-bao" role="status">${B.bao} <a href="#gio">Xem giỏ hàng</a></p>` : ""}`;
@@ -903,24 +1048,30 @@ function bTicket() {
 function bAll() { bSteps(); bContent(); bTicket(); }
 
 function bClick(t) {
+  const giuTieuDiem = (sel) => { const el = $(sel); (el && !el.disabled ? el : $("#bStepT")).focus(); };
   if (t.id === "bClose") { dongDung(); return; }
   if (t.dataset.buoc !== undefined) { sang(+t.dataset.buoc); return; }
   if (t.dataset.sang !== undefined) { sang(+t.dataset.sang); return; }
-  const giuTieuDiem = (sel) => { const el = $(sel); (el && !el.disabled ? el : $("#bStepT")).focus(); };
   if (t.dataset.them) { const sel = `[data-them="${CSS.escape(t.dataset.them)}"]`; them(JSON.parse(t.dataset.them)); giuTieuDiem(sel); return; }
-  if (t.dataset.canh) { const d = { item: "canh", rau: t.dataset.canh };
-    const sel = `[data-canh="${t.dataset.canh}"][data-d="${t.dataset.d}"]`;
+  if (t.dataset.canh) { const d = { item: "canh", rau: t.dataset.canh }, sel = `[data-canh="${t.dataset.canh}"][data-d="${t.dataset.d}"]`;
     if (+t.dataset.d > 0) { them(d); giuTieuDiem(sel); return; }
     const i = B.lines.findIndex((v) => khoa(v) === khoa(d)); if (i < 0) return;
     if (B.lines[i].qty <= 1) B.lines.splice(i, 1); else B.lines[i].qty--; B.loi = ""; bContent(); bQuote(); giuTieuDiem(sel); return; }
+  if (t.dataset.mode !== undefined) { const i = +t.dataset.mode, d = B.lines[i], sel = `[data-mode="${i}"][data-v="${t.dataset.v}"]`;
+    if (t.dataset.v === "chia" && !d.chia) { d.chia = {}; PHAN.forEach(([p]) => { const n = tong1(d, p); if (n) d.chia[p] = CHIA0({ [d.nhan || "thit"]: n }); }); }
+    if (t.dataset.v === "mot" && d.chia) { const c = d.chia.banh || d.chia.trung; d.nhan = NHAN.map(([k]) => k).sort((a, b) => c[b] - c[a])[0]; d.chia = null; if (!hopNhat(i)) { bAll(); return; } }
+    B.loi = ""; bContent(); bQuote(); giuTieuDiem(sel); return; }
+  if (t.dataset.chia) { const [i, p, k] = t.dataset.chia.split("|"), d = B.lines[+i], c = d.chia[p], sel = `[data-chia="${t.dataset.chia}"][data-d="${t.dataset.d}"]`;
+    if (+t.dataset.d > 0 && soDaChia(c) < tong1(d, p)) c[k]++; else if (+t.dataset.d < 0 && c[k] > 0) c[k]--;
+    B.loi = ""; bContent(); bQuote(); giuTieuDiem(sel); return; }
+  if (t.dataset.hh !== undefined) { honHop(B.lines[+t.dataset.hh]); B.loi = ""; bContent(); bQuote(); giuTieuDiem(`[data-hh="${t.dataset.hh}"]`); return; }
   if (t.id === "bToggle") { B.ticket = !B.ticket; bTicket(); $("#bToggle").focus(); return; }
-  if (t.dataset.tqty !== undefined) { const d = B.lines[+t.dataset.tqty]; d.qty = Math.min(99, Math.max(1, d.qty + +t.dataset.d)); B.loi = ""; bContent(); bQuote(); $(`[data-tqty="${t.dataset.tqty}"][data-d="${t.dataset.d}"]`)?.focus(); return; }
+  if (t.dataset.tqty !== undefined) { doiSo(B.lines[+t.dataset.tqty], B.lines[+t.dataset.tqty].qty + +t.dataset.d); B.loi = ""; bContent(); bQuote(); $(`[data-tqty="${t.dataset.tqty}"][data-d="${t.dataset.d}"]`)?.focus(); return; }
   if (t.dataset.bo !== undefined) { B.lines.splice(+t.dataset.bo, 1); B.loi = ""; bContent(); bQuote(); $("#bToggle").focus(); return; }
   if (t.id === "bCart") { B.bao = `Đã thêm ${B.name.trim() || "các món đã chọn"} vào giỏ hàng.`; bTicket(); return; }
   if (t.id === "bSave") {
     if (thieu()) return;
-    const data = { kind: "rieng", img: B.img, name: B.name.trim(), lines: B.lines.map((d) => [d.qty, MENU[d.item].name + (moTaLC(d) && !MENU[d.item].combo ? " · " + moTaLC(d) : ""), d.on]),
-      total: B.lines.reduce((n, d) => n + (d.on ? giaDong(d) : 0), 0) };
+    const data = { kind: "rieng", img: B.img, name: B.name.trim(), bl: clone(B.lines) };
     const cu = sets.find((x) => x.id === B.editId);
     if (cu) Object.assign(cu, data); else sets.push({ id: "r" + Date.now(), ...data });
     $("#builder").hidden = true; render(); toast(`Đã lưu bộ ${data.name}.`); $(`[data-create]`)?.focus(); return;
@@ -930,11 +1081,9 @@ $("#builder").addEventListener("change", (e) => {
   const el = e.target;
   if (el.name === "bAnh") { B.img = el.value; bContent(); $(`input[name="bAnh"][value="${el.value}"]`).focus(); return; }
   if (!el.dataset.dong) return;
-  const i = +el.dataset.dong, moi = { ...B.lines[i], [el.dataset.key]: el.value };
-  const trung = B.lines.findIndex((v, j) => j !== i && khoa(v) === khoa(moi));
-  if (trung < 0) B.lines[i] = moi;
-  else if (B.lines[trung].qty + moi.qty > 99) { B.loi = "Số lượng phải từ 1 đến 99."; bAll(); return; }
-  else { B.lines[trung].qty += moi.qty; B.lines.splice(i, 1); }
+  const i = +el.dataset.dong, cu = B.lines[i];
+  B.lines[i] = { ...cu, [el.dataset.key]: el.value };
+  if (!hopNhat(i)) { B.lines[i] = cu; bAll(); return; }
   B.loi = ""; bContent(); bQuote();
   const lai = $(`input[name="${el.name}"][value="${el.value}"]`) || $("#bStepT"); lai.focus();
 });
