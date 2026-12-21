@@ -349,7 +349,17 @@ tượng, chữ *Thêm ảnh*; có ảnh: ảnh + nút bút nhỏ.
 - A4 — Ax-1…Ax-3 (khối `ChonAnhBo`, `NganDay · Chọn ảnh bộ`, `HopLuuBo`, ô ảnh của `TheBo`).
 
 **Scope.** `fe/src/components/khach/yeu-thich/`, `fe/src/components/khach/yeu-thich.tsx`, `fe/src/app/khach/yeu-thich/`,
-`docs/product/4-fe/01-khung-fe.md`. **Đứng trên:** ADR bước 08; `01-khung-fe.md` §6 *Sau ghi*. **Nhận việc:**
+`docs/product/4-fe/01-khung-fe.md`. **Đứng trên:** ADR bước 08; `01-khung-fe.md` §6 *Sau ghi*. **Nhận việc:** Claude tự làm 2026-12-21 (Codex hết
+hạn mức), **chưa duyệt độc lập**, nhánh `YEUTHICHMOI`. Khối mới `fe/src/components/khach/yeu-thich/anh-bo.tsx`: `ANH_BO`
+(`Record<FavouriteSetImageKey, …>` khoá → tệp và tên trợ năng), `ChonAnhBo` (`fieldset` + `legend`, radio ẩn trong ô
+`label` ≥ 44 px, ô đầu *Không dùng ảnh* = `null`), `OAnhBo` (ô ảnh đầu thẻ bộ, *Chọn ảnh cho bộ …* / *Đổi ảnh cho bộ …*) và
+ngăn *Ảnh cho bộ* gửi `PUT` bộ với tên + dòng đang có rồi chỉ invalidate. Màn dựng (bước *Đặt tên*, giữ ảnh cũ khi sửa) và
+`HopLuuBo` luôn gửi `image_key` (`null` khi không chọn), nên bốn test cũ so thân lệnh ghi thêm `image_key: null`; dạng
+Danh sách của bộ hiện ảnh nếu có. Danh sách ô lấy từ `favouriteSetImageKeyValues` sinh từ hợp đồng (A3). Bóng nút bút dùng
+`color-mix` trên `--foreground` vì `check-fe-rules` cấm mã màu thẳng như bản thiết kế viết. Bằng chứng: bảy ca
+`YEUTHICHMOI-10 ảnh bộ món (ADR-168)` ở `bo-mon.test.tsx` (bỏ `image_key` khỏi PUT của ngăn thì hai ca đỏ); ảnh 390 px
+sáng/tối thật cạnh mẫu và số đo (không cuộn ngang, không điều khiển dưới 44 px, không lỗi trang) ở
+`../lean_wt/_claude_logs/YEUTHICHMOI-10/`; `./scripts/gate.sh`.
 
 <a id="yeuthichmoi-11"></a>
 ## YEUTHICHMOI-11 — Nghiệm thu cả trang so với bản thiết kế

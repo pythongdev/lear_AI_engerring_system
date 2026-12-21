@@ -10,6 +10,7 @@ import { guiDong, useGhiYeuThich, type Bo, type Dong, type Menu } from "./du-lie
 import { MoTaDong, tenDong } from "./the";
 import { DungDia } from "./dung-dia";
 import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
+import { ChonAnhBo, type KhoaAnh } from "./anh-bo";
 
 export type HopBo = { kind: "da_luu"; lines: Dong[] } | { kind: "rieng"; bo?: Bo };
 type Props = { hop: HopBo; menu: Menu; yeuThich: Dong[]; dong: () => void; moiDangNhap: () => void };
@@ -23,7 +24,7 @@ export function HopSuaBo(props: Props) {
 // Hộp Lưu thành bộ giữ nguyên dữ liệu, kiểm tra và lệnh ghi của hộp cũ.
 function HopLuuBo({ menu, lines: dauVao, dong, moiDangNhap }: Omit<Props, "hop"> & { lines: Dong[] }) {
   const api = useApi(); const ghi = useGhiYeuThich(moiDangNhap); const id = useId();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(""); const [anh, setAnh] = useState<KhoaAnh | null>(null);
   const [lines] = useState(() => dauVao.filter((d) => d.available).map(guiDong));
   const [kiemTra, setKiemTra] = useState(false);
   const ten = name.trim();
@@ -33,7 +34,7 @@ function HopLuuBo({ menu, lines: dauVao, dong, moiDangNhap }: Omit<Props, "hop">
   async function luu() {
     setKiemTra(true);
     if (loiTen || loiDong) return;
-    const ok = await ghi.gui(() => call(api.POST("/customer-accounts/current/favourite-sets", { body: { kind: "da_luu", name: ten, lines } })));
+    const ok = await ghi.gui(() => call(api.POST("/customer-accounts/current/favourite-sets", { body: { kind: "da_luu", name: ten, image_key: anh, lines } })));
     if (ok) dong();
   }
   return <Dialog open onOpenChange={(open) => { if (!open && !ghi.busy) dong(); }}>
@@ -44,6 +45,7 @@ function HopLuuBo({ menu, lines: dauVao, dong, moiDangNhap }: Omit<Props, "hop">
           <label className="block space-y-2" htmlFor={`${id}-ten`}>Tên bộ</label>
           <Input id={`${id}-ten`} value={name} onChange={(e) => setName(e.target.value)} aria-invalid={kiemTra && !!loiTen} aria-describedby={kiemTra && loiTen ? `${id}-loi-ten` : undefined} autoComplete="off" />
           {kiemTra && loiTen && <p id={`${id}-loi-ten`} role="alert">{loiTen}</p>}
+          <ChonAnhBo giaTri={anh} chon={setAnh} disabled={ghi.busy} />
           <h3 className="yt-sheet-subhead">Món sẽ lưu</h3>
           {lines.map((d, i) => <section key={i} aria-label={`Dòng ${i + 1}`} className="yt-choice space-y-2 py-3">
             <h3 className="font-semibold">{tenDong(d, menu)}</h3><MoTaDong dong={d} menu={menu} /><p>Số lượng: {d.quantity}</p>

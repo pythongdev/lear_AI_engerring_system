@@ -143,7 +143,7 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
     denLuu(); expect(screen.getByRole("button", { name: "Lưu" }).hasAttribute("disabled")).toBe(true);
     bam(/Bỏ BÁNH CUỐN/i); bam("Lưu");
     await waitFor(() => expect(r.writes()).toHaveLength(1));
-    expect(r.writes()[0]).toEqual({ method: "PUT", path: "/customer-accounts/current/favourite-sets/7", body: { name: "Bộ của tôi", lines: [{ menu_item_id: 19, option_ids: [], quantity: 2 }] } });
+    expect(r.writes()[0]).toEqual({ method: "PUT", path: "/customer-accounts/current/favourite-sets/7", body: { name: "Bộ của tôi", image_key: null, lines: [{ menu_item_id: 19, option_ids: [], quantity: 2 }] } });
   });
   it("thêm vào giỏ chép các dòng còn bán, suất combo và báo link; không gửi lệnh ghi", () => {
     useNhapKhach.setState({ gio: { web: [{ menu_item_id: 19, option_ids: [], quantity: 1 }] } });
@@ -177,7 +177,7 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
     const save = screen.getByRole("button", { name: "Lưu" }); fireEvent.click(save); fireEvent.click(save);
     await waitFor(() => expect(r.writes()).toHaveLength(1));
     bam("Đóng màn dựng bộ món"); fireEvent.keyDown(document, { key: "Escape" }); expect(r.dong).not.toHaveBeenCalled();
-    expect(r.writes()[0]).toEqual({ method: "POST", path: "/customer-accounts/current/favourite-sets", body: { kind: "rieng", name: "Bữa sáng", lines: [{ menu_item_id: 17, option_ids: [11], quantity: 1 }] } });
+    expect(r.writes()[0]).toEqual({ method: "POST", path: "/customer-accounts/current/favourite-sets", body: { kind: "rieng", name: "Bữa sáng", image_key: null, lines: [{ menu_item_id: 17, option_ids: [11], quantity: 1 }] } });
     await act(async () => resolve({ status: 401, body: { code: "unauthenticated" } }));
     expect(r.moiDangNhap).toHaveBeenCalledTimes(1); expect(r.dong).not.toHaveBeenCalled();
   });

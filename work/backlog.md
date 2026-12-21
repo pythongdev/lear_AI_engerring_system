@@ -97,7 +97,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog_done/backlog-don-khach-luot.md#dkl-02)
-- [ ] YEUTHICHMOI-10 **Khách chưa chọn được ảnh cho bộ món** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-04 · YEUTHICHMOI-09, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-10)
 - [ ] YEUTHICHMOI-11 **Trang Yêu thích sau khi sửa chưa được nghiệm thu so với bản thiết kế mới** — L1, Claude, sau YEUTHICHMOI-01…06 · YEUTHICHMOI-10, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-11)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
@@ -112,6 +111,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] YEUTHICHMOI-10 **Khách chưa chọn được ảnh cho bộ món** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-04 · YEUTHICHMOI-09, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-10) · **xong 2026-12-21** (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-09 **Bộ món chưa có cột và trường API ảnh** — L2, Claude test trước, Codex làm, sau YEUTHICHMOI-08, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-09) · **xong 2026-12-21** (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-08 **Ảnh bộ món chưa có ADR: lưu gì, danh sách ảnh ở đâu** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-08) · **xong 2026-12-21** (ADR-168; chủ repo chọn danh sách cố định, ảnh bỏ thì về ô trống)
 - [x] T-515 **Chủ quán không nhận ca quầy chưa bấm được *Bếp làm xong* (mẻ) ở trang Vận hành** — L2 (quyền một cửa ghi và một cửa đọc, ma trận quyền), chủ repo yêu cầu 2026-12-21; Claude tự làm · [chi tiết](#t-515); **xong 2026-12-21** (Claude, worktree `T-515`, chưa duyệt độc lập): chủ quán không nhận ca bấm mẻ và đọc việc bếp, hợp đồng 0.117.0

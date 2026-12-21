@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useId, useState } from "react";
 import { ChevronDown, Heart, ImagePlus, Minus, Pencil, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { useApi } from "@/lib/api/provider";
 import { doiSoLuong, guiDong, useGhiYeuThich, type Bo, type Dong, type DongGui, type GiaNhom, type Menu } from "./du-lieu";
 import { DemThanhPhanBo } from "./dem-thanh-phan";
 import { LuaChonDanhSach } from "./lua-chon";
+import { anhBo, OAnhBo } from "./anh-bo";
 
 export function tenDong(d: DongGui, menu: Menu) {
   return (d.menu_combo_id !== undefined ? menu.combos.find((m) => m.menu_combo_id === d.menu_combo_id)?.name
@@ -135,8 +137,9 @@ export function DongMon({ dong, query, index, menu, them, gon }: Omit<ThaoTac, "
 export function DongBo({ bo, query, menu, them, gon }: Omit<ThaoTac, "moiDangNhap"> & { bo: Bo; query: GiaNhom; gon: boolean }) {
   const coMon = bo.lines.some((d) => d.available);
   return <li className="yt-row-item" aria-label={bo.name}>
-    {/* Ô ảnh trống viền đứt: ảnh bộ thật chờ trường ở hợp đồng (YEUTHICHMOI-08…10). */}
-    {!gon && <div className="yt-thumb yt-thumb-set" aria-hidden="true"><ImagePlus /></div>}
+    {/* Ảnh bộ theo image_key (ADR-168); chưa chọn thì ô trống viền đứt. */}
+    {!gon && (bo.image_key ? <div className="yt-thumb" aria-hidden="true"><Image src={anhBo(bo.image_key)} alt="" fill sizes="52px" className="object-cover" /></div>
+      : <div className="yt-thumb yt-thumb-set" aria-hidden="true"><ImagePlus /></div>)}
     <div className="yt-row-main">
       <p className="yt-row-name">{bo.name}</p>
       {!gon && <p className="yt-row-sub">{bo.lines.map((d) => `${d.quantity} × ${tenDong(guiDong(d), menu)}${d.available ? "" : " (Tạm hết)"}`).join(" · ")}</p>}
@@ -146,7 +149,7 @@ export function DongBo({ bo, query, menu, them, gon }: Omit<ThaoTac, "moiDangNha
   </li>;
 }
 
-// YEUTHICHMOI-04: đầu thẻ ô ảnh trống (chưa bấm được — bước 10), dòng N× kèm mô tả lựa chọn, chân N phần + giá báo giá,
+// YEUTHICHMOI-04: đầu thẻ ô ảnh bấm được (OAnhBo, YEUTHICHMOI-10), dòng N× kèm mô tả lựa chọn, chân N phần + giá báo giá,
 // hàng nút Thêm vào giỏ (cả hàng) trên Sửa · Xoá; xoá bộ không lấy lại được nên hỏi lại kèm tên (HoiXoaBo).
 export function TheBo({ bo, query, menu, moiDangNhap, them, sua }: ThaoTac & { bo: Bo; query: GiaNhom; sua: () => void }) {
   const api = useApi(); const ghi = useGhiYeuThich(moiDangNhap); const [hoi, setHoi] = useState(false);
@@ -154,7 +157,7 @@ export function TheBo({ bo, query, menu, moiDangNhap, them, sua }: ThaoTac & { b
   const xoa = () => { setHoi(false); void ghi.gui(() => call(api.POST("/customer-accounts/current/favourite-sets/{favourite_set_id}/removal", { params: { path: { favourite_set_id: bo.favourite_set_id } } }))); };
   return <article aria-label={bo.name} className="yt-card yt-set">
     <div className="yt-set-hd">
-      <span className="yt-anh-slot" aria-hidden="true"><ImagePlus /><span>Thêm ảnh</span></span>
+      <OAnhBo bo={bo} moiDangNhap={moiDangNhap} />
       <div className="yt-set-ti"><h3>{bo.name}</h3><span className="yt-badge"><Heart aria-hidden="true" />{bo.kind === "rieng" ? "Bộ món riêng" : "Bộ đã lưu"}</span></div>
     </div>
     <ul className="yt-set-lines">{bo.lines.map((d) => <li key={d.favourite_line_id}>

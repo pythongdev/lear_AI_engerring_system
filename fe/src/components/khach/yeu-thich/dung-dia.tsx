@@ -16,6 +16,7 @@ import { doiSoLuong, guiDong, khoaHinh, themDongVaoGio, useGhiYeuThich, type Bo,
 import { LuaChonChip } from "./lua-chon";
 import { MoTaDong, tenDong } from "./the";
 import { DemThanhPhanBo } from "./dem-thanh-phan";
+import { ChonAnhBo, type KhoaAnh } from "./anh-bo";
 import { PhieuBep, type DongDia } from "./phieu-bep";
 import { coNhan, demTheoLuaChon, KhungDemLuaChon, TheChon } from "./the-chon";
 import { chiaTuDong, coChia, comboCua, doiSoChia, dongMot, honHopChia, idsChung, KhungChiaNhan, nhomNhan, phuCua, suatTuChia, thieuChia, type Chia } from "./chia-nhan";
@@ -32,7 +33,7 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   const api = useApi(), ghi = useGhiYeuThich(moiDangNhap), id = useId();
   const title = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState(0), [daQua, setDaQua] = useState(0);
-  const [name, setName] = useState(bo?.name ?? "");
+  const [name, setName] = useState(bo?.name ?? ""); const [anh, setAnh] = useState<KhoaAnh | null>(bo?.image_key ?? null);
   const [lines, setLines] = useState<DongDia[]>(() => {
     const ds: DongDia[] = [];
     bo?.lines.forEach((d) => {
@@ -114,7 +115,7 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   async function luu() {
     setKiemTra(true);
     if (loiTen || loiDong) return;
-    const body = { name: ten, lines: lines.map((v) => v.dong) };
+    const body = { name: ten, image_key: anh, lines: lines.map((v) => v.dong) };
     const ok = await ghi.gui(() => bo
       ? call(api.PUT("/customer-accounts/current/favourite-sets/{favourite_set_id}", { params: { path: { favourite_set_id: bo.favourite_set_id } }, body }))
       : call(api.POST("/customer-accounts/current/favourite-sets", { body: { kind: "rieng", ...body } })));
@@ -193,7 +194,8 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
           </>}
           {step === 3 && <div className="yt-name-panel"><label htmlFor={`${id}-ten`}>Tên bộ món</label>
             <Input id={`${id}-ten`} value={name} disabled={ghi.busy} onChange={(e) => { setName(e.target.value); setDaGo(true); }} autoComplete="off" aria-invalid={kiemTra && !!loiTen} aria-describedby={`${id}-thieu`} />
-            <p className="yt-muted">Lưu lại trong Bộ món của bạn, để lần sau chọn món nhanh hơn.</p><p className="yt-finished-note">Một đĩa bánh,<br />đúng ý mình.</p>
+            <p className="yt-muted">Lưu lại trong Bộ món của bạn, để lần sau chọn món nhanh hơn.</p>
+            <ChonAnhBo giaTri={anh} chon={setAnh} disabled={ghi.busy} /><p className="yt-finished-note">Một đĩa bánh,<br />đúng ý mình.</p>
             <DemThanhPhanBo quote={quote} coConBan={lines.some((v) => v.available)} coHet={lines.some((v) => !v.available)} />
           </div>}
           {lines.length >= 20 && <p role="status">Mỗi bộ chỉ có tối đa 20 dòng món.</p>}

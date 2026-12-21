@@ -214,7 +214,7 @@ describe("YT-05 trang Yêu thích — bộ món", () => {
     await waitFor(() => expect(docTim(calls)).toHaveLength(2));
     const tao = calls.filter((g) => g.method === "POST" && g.path === "/customer-accounts/current/favourite-sets");
     expect(tao).toHaveLength(1);
-    expect(tao[0].body).toEqual({ kind: "da_luu", name: "Cả nhà", lines: guiTim });
+    expect(tao[0].body).toEqual({ kind: "da_luu", name: "Cả nhà", image_key: null, lines: guiTim });
   });
 });
 
