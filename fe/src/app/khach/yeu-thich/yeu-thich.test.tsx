@@ -308,6 +308,39 @@ describe("YEUTHICHMOI-02 thẻ món nằm ngang theo bản thiết kế v2", () 
   });
 });
 
+describe("YEUTHICHMOI-03 thanh dính đáy", () => {
+  it("thanh có số phần, số món còn bán, tổng total_vnd của báo giá và hai nút; câu báo thêm giỏ nằm trên thanh", async () => {
+    mo();
+    await screen.findByText("99.991đ");
+    const thanh = document.querySelector<HTMLElement>(".yt-bar")!;
+    expect(within(thanh).getByText("3 phần · 2 món còn bán")).toBeTruthy();
+    expect(within(thanh).getByText("99.991đ")).toBeTruthy();
+    expect(within(thanh).getByRole("button", { name: "Lưu thành bộ" })).toBeTruthy();
+    fireEvent.click(within(thanh).getByRole("button", { name: "Thêm tất cả vào giỏ" }));
+    expect(within(thanh).getByRole("status").textContent).toContain("Đã thêm các món yêu thích vào giỏ hàng.");
+    expect(within(thanh).getByRole("link", { name: "Xem giỏ hàng" }).getAttribute("href")).toBe("/dat-mon");
+  });
+  it("không có thanh khi chưa đăng nhập, khi danh sách rỗng và lúc tải lần đầu", async () => {
+    mo(undefined, () => ({ status: 401, body: { code: "unauthenticated" } }));
+    expect(document.querySelector(".yt-bar")).toBeNull();
+    await screen.findByRole("link", { name: "Đăng nhập" });
+    expect(document.querySelector(".yt-bar")).toBeNull();
+    cleanup();
+    mo(undefined, () => ({ status: 200, body: { lines: [], sets: [] } }));
+    await screen.findByRole("heading", { name: "Bạn chưa lưu món yêu thích" });
+    expect(document.querySelector(".yt-bar")).toBeNull();
+  });
+  it("chỉ còn dòng hết bán: hai nút tắt, không gọi tính giá", async () => {
+    const { calls } = mo(undefined, () => ({ status: 200, body: { lines: [dongMon(103, 9, [], 1, false, "menu_item_discontinued")], sets: [] } }));
+    await the("Món không còn trên thực đơn");
+    const thanh = document.querySelector<HTMLElement>(".yt-bar")!;
+    expect((within(thanh).getByRole("button", { name: "Lưu thành bộ" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(thanh).getByRole("button", { name: "Thêm tất cả vào giỏ" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(thanh).getByText("Chưa có món còn bán")).toBeTruthy();
+    expect(tinhGia(calls)).toHaveLength(0);
+  });
+});
+
 describe("YT-05 trang Yêu thích — phiên và lỗi đọc", () => {
   it("chưa đăng nhập: mời đăng nhập, không tự chuyển trang, không tính giá, không lưu trên máy", async () => {
     const { calls } = mo(undefined, () => ({ status: 401, body: { code: "unauthenticated" } }));

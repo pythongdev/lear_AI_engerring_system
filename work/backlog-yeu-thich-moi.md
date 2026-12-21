@@ -159,7 +159,14 @@ có *Xem giỏ hàng* chỉ khi vừa thêm giỏ.
 
 **Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/yeu-thich.css`,
 `fe/src/app/khach/yeu-thich/`; dùng `ThanhHanhDongDay` nếu khớp, không sửa nó. **Đứng trên:** `01-khung-fe.md` §4 hàng
-`ThanhHanhDongDay`, `ThanhTabKhach`; ADR-152 điểm 10. **Nhận việc:**
+`ThanhHanhDongDay`, `ThanhTabKhach`; ADR-152 điểm 10. **Nhận việc** 2026-12-21 — Claude Code tự làm, cùng nhánh và worktree;
+**chưa duyệt độc lập**. Không dùng `ThanhHanhDongDay`: nó dính đáy vùng cuộn của hộp thoại, còn thanh này dính cửa sổ trên thanh
+tab — dựng `.yt-bar` riêng trong `yeu-thich.tsx` (fixed, đáy = cao thanh tab 3.5rem + viền), không sửa component dùng chung. Câu
+*Đã thêm … vào giỏ hàng* + *Xem giỏ hàng* nổi trên thanh rồi tự ẩn sau 5 giây. Nút sáng/tối nổi góc trái sẽ bị thanh che, nên
+trang truyền bản `dau` của `ChuyenGiaoDien` vào `hanhDong` của `KhungKhach` (đầu trang, như bản thiết kế; nút nổi tự ẩn — T-230).
+Bảng chat mở từ mục *Chat* của thanh tab là lớp phủ, không nâng. Đo 390 px: thẻ cuối cách mép trên thanh 29 px khi cuộn hết, đáy
+thanh trùng mép trên thanh tab (787 px), không cuộn ngang. Bằng chứng: ba ca `YEUTHICHMOI-03` ở `yeu-thich.test.tsx`, ca đếm phần
+ở `bo-mon.test.tsx` đổi chữ; ảnh, `that-*-cuoi.png`, `do.json` ở `../lean_wt/_claude_logs/YEUTHICHMOI-03/`.
 
 <a id="yeuthichmoi-04"></a>
 ## YEUTHICHMOI-04 — Thẻ bộ món: dòng mô tả nhân, hàng nút, hỏi lại trước khi xoá

@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Heart, Plus, ShoppingCart, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
+import { ChuyenGiaoDien } from "@/components/shared/chuyen-giao-dien";
 import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { call, type ApiFailure } from "@/lib/api/client";
@@ -34,7 +35,7 @@ export function YeuThichKhach() {
   const loiDoc = doc.error as ApiFailure | null; const loiMenu = menu.error as ApiFailure | null;
   const canDangNhap = matPhien || hetPhien(loiDoc) || hetPhien(loiMenu);
   const docLai = () => { void doc.refetch(); void menu.refetch(); };
-  return <KhungKhach title="Yêu thích" vien={false}>
+  return <KhungKhach title="Yêu thích" vien={false} hanhDong={<ChuyenGiaoDien />}>
     <div className="yt-theme yt-page min-w-0 space-y-6">
     <header className="yt-hero"><p className="yt-eyebrow">MÓN QUEN, LUÔN Ở ĐÂY</p>
       <h2>Hôm nay ăn món mình thích <Heart aria-hidden="true" /></h2><p className="yt-muted">Lưu món ngon, chọn lại thật nhanh cho bữa sau.</p>
@@ -90,6 +91,8 @@ function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
   const soCombo = data.lines.length - soMonLe;
   const boRieng = data.sets.filter((b) => b.kind === "rieng"); const boLuu = data.sets.filter((b) => b.kind === "da_luu");
   function them(lines: Dong[], ten: string) { themVaoGio(lines, menu); setBao(`Đã thêm ${ten} vào giỏ hàng.`); }
+  // Câu báo thêm giỏ nổi trên thanh dính rồi tự ẩn, như bản thiết kế (YEUTHICHMOI-03).
+  useEffect(() => { if (!bao) return; const t = setTimeout(() => setBao(""), 5000); return () => clearTimeout(t); }, [bao]);
   const theBo = (bo: components["schemas"]["FavouriteSet"]) => <TheBo key={bo.favourite_set_id} bo={bo} menu={menu}
     query={queries[data.sets.indexOf(bo) + 1]} moiDangNhap={moiDangNhap} them={them} sua={() => setHop({ kind: "rieng", bo })} />;
   // Ba dạng cùng dữ liệu, cùng thứ tự; dạng chỉ giữ trong lần mở (YEUTHICH-05).
@@ -137,12 +140,17 @@ function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
         <Button asChild variant="outline"><Link href="/dat-mon">Xem thực đơn</Link></Button>
       </div>}
     </section>
-    <footer className="yt-footer">
-      <div className="yt-total-row"><span className="yt-muted">{conBan.reduce((n, d) => n + d.quantity, 0)} phần đã chọn</span>{conBan.length > 0 ? <Gia query={queries[0]} /> : <span>Chưa có món còn bán</span>}</div>
-      <Button className="yt-add-all" disabled={!conBan.length} onClick={() => them(conBan, "các món yêu thích")}><ShoppingCart aria-hidden="true" />Thêm tất cả vào giỏ</Button>
-      <div className="yt-save-row"><span className="yt-muted">Giữ lại lựa chọn cho lần sau</span><Button variant="outline" disabled={!conBan.length} onClick={() => setHop({ kind: "da_luu", lines: data.lines })}>Lưu thành bộ</Button></div>
-    </footer>
-    {bao && <p role="status">{bao} <Link className="underline" href="/dat-mon">Xem giỏ hàng</Link></p>}
+    {/* YEUTHICHMOI-03: thanh dính ngay trên ThanhTabKhach; tổng là total_vnd của báo giá danh sách tim, FE không cộng tiền. */}
+    {data.lines.length > 0 && <div className="yt-bar" data-khoi="ThanhHanhDongDay · Thêm tất cả">
+      {bao && <p role="status" className="yt-toast">{bao} <Link href="/dat-mon">Xem giỏ hàng</Link></p>}
+      <div className="yt-bar-row"><span className="yt-muted">{conBan.reduce((n, d) => n + d.quantity, 0)} phần · {conBan.length} món còn bán</span>
+        {conBan.length > 0 ? <Gia query={queries[0]} /> : <span>Chưa có món còn bán</span>}</div>
+      <div className="yt-bar-btns">
+        <Button variant="outline" disabled={!conBan.length} onClick={() => setHop({ kind: "da_luu", lines: data.lines })}>Lưu thành bộ</Button>
+        <Button className="yt-add-all" disabled={!conBan.length} onClick={() => them(conBan, "các món yêu thích")}><ShoppingCart aria-hidden="true" />Thêm tất cả vào giỏ</Button>
+      </div>
+    </div>}
+    {!data.lines.length && bao && <p role="status" className="yt-toast yt-toast-day">{bao} <Link href="/dat-mon">Xem giỏ hàng</Link></p>}
     {hop && <HopSuaBo hop={hop} menu={menu} yeuThich={data.lines} moiDangNhap={moiDangNhap} dong={() => setHop(null)} />}
 
   </>;

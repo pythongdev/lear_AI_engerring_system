@@ -198,7 +198,8 @@ describe("YT-05 lọc, giá và phiên", () => {
     expect(within(tabs).getByRole("button", { name: "Món lẻ (2)" })).toBeTruthy();
     expect(within(tabs).getByRole("button", { name: "Combo (1)" })).toBeTruthy();
     expect(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByText("2 phần")).toBeTruthy();
-    expect(screen.getByText("2 phần đã chọn")).toBeTruthy();
+    // YEUTHICHMOI-03: chân trang thành thanh dính "N phần · M món còn bán".
+    expect(screen.getByText("2 phần · 2 món còn bán")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Đọc lại danh sách" })).toBeNull();
   });
   it("tab Món lẻ chỉ còn món, Combo chỉ còn combo; tổng không đổi theo lọc", async () => {
