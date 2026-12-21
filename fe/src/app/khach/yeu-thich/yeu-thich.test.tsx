@@ -378,10 +378,9 @@ describe("T-377 thẻ trong hộp món yêu thích", () => {
       expect(within(banh).getByRole("img", { name: "Bánh cuốn" }).getAttribute("src")).toContain("/api/menu-items/1/image");
       expect(within(banh).getByText("từ 30.000đ")).toBeTruthy();
     }
-    fireEvent.click(within(hop).getByRole("button", { name: "Chỉ chọn món kèm →" }));
-    const canh = within(hop).getByRole("region", { name: "Lựa chọn Canh" });
-    expect(within(canh).getByText("10.000đ")).toBeTruthy();
-    expect(within(canh).queryByText(/từ/)).toBeNull();
+    // YEUTHICHMOI-06: bước 3 chỉ còn khung đếm canh theo mức rau; món kèm không nhóm lựa chọn (Canh ở đây) không còn ô.
+    fireEvent.click(within(hop).getByRole("button", { name: "Chỉ chọn canh →" }));
+    expect(within(hop).queryByRole("region", { name: "Lựa chọn Canh" })).toBeNull();
     fireEvent.click(within(hop).getByRole("button", { name: /1\.\s*Chọn bánh/ }));
     const combo = within(hop).getAllByRole("region", { name: "Lựa chọn Suất giò" })[0];
     expect(within(combo).getByRole("img", { name: "Suất giò" })).toBeTruthy();

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,9 +19,11 @@ import { DemThanhPhanBo } from "./dem-thanh-phan";
 import { PhieuBep, type DongDia } from "./phieu-bep";
 import { coNhan, demTheoLuaChon, KhungDemLuaChon, TheChon } from "./the-chon";
 
-const buoc = ["Chọn bánh", "Chọn nhân", "Món kèm", "Đặt tên và lưu"];
-const nhanBuoc = ["Chọn bánh", "Chọn nhân", "Món kèm", "Đặt tên"];
-const moTa = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng món đã chọn.", "Thêm món bạn thích, hoặc tiếp tục nếu đã đủ.", "Đặt một cái tên để dễ tìm lại lần sau."];
+// YEUTHICHMOI-06 (chủ repo 2026-12-20): bước 3 bỏ món kèm khác, chỉ còn chọn canh — món không nhân không đếm theo lựa chọn
+// (Giò bán rời) chỉ còn thêm được từ *Từ món bạn đã thả tim* ở bước 1.
+const buoc = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên và lưu"];
+const nhanBuoc = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên"];
+const moTa = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng món đã chọn.", "Chọn số bát canh theo mức rau, hoặc tiếp tục nếu không lấy canh.", "Đặt một cái tên để dễ tìm lại lần sau."];
 
 export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   bo?: Bo; menu: Menu; yeuThich: Dong[]; dong: () => void; moiDangNhap: () => void;
@@ -38,7 +40,12 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
     });
     return ds;
   });
-  const [loi, setLoi] = useState(""), [kiemTra, setKiemTra] = useState(false), [bao, setBao] = useState("");
+  const [loi, setLoi] = useState(""), [kiemTra, setKiemTra] = useState(false), [bao, setBao] = useState(""), [daGo, setDaGo] = useState(false);
+  // Bấm ô, ± canh, − + phiếu bếp: tiêu điểm giữ ở nút vừa bấm; nút ấy vừa tắt hay biến mất thì về tiêu đề bước.
+  useEffect(() => {
+    const el = document.activeElement;
+    if (el === document.body || (el instanceof HTMLButtonElement && el.disabled)) title.current?.focus();
+  }, [lines]);
   const quoteLines = lines.filter((v) => v.available).map((v) => v.dong);
   const quote = useQuery({ queryKey: ["price-quotes", "favourite-draft", quoteLines], enabled: quoteLines.length > 0, retry: false,
     queryFn: async () => {
@@ -53,6 +60,8 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
     ? "Có món hết bán. Hãy bỏ dòng hết bán trước khi lưu bộ." : lines.some(({ dong: d }) => !Number.isInteger(d.quantity) || d.quantity < 1 || d.quantity > 99) ? "Số lượng phải từ 1 đến 99." : "";
   // Hết bán vẫn giữ trên phiếu, cho đi đến bước lưu để người dùng tự bỏ dòng.
   const thieu = step === 3 ? loiDong || loiTen : !lines.length ? "Hãy chọn ít nhất một món để tiếp tục." : "";
+  // Câu tên bộ chỉ đỏ (và đọc ngay) sau khi khách đã gõ hay đã bấm Lưu; trước đó là lời nhắc thường.
+  const thieuDo = step === 3 && !!thieu && (thieu !== loiTen || daGo || kiemTra);
   const monMacDinh = (m: Menu["items"][number]): DongGui => ({ menu_item_id: m.menu_item_id, option_ids: chonNhom(m.option_groups, []), quantity: 1 });
   const comboMacDinh = (c: Menu["combos"][number]) => dongGui({ combo: c, quantity: 1, is_takeaway: false, portions: soSuat(c, 1) });
   const timDong = (d: DongGui) => lines.findIndex((v) => v.available && khoaHinh(d.menu_combo_id !== undefined ? doiSoLuong(v.dong, 1, menu) : v.dong) === khoaHinh(d));
@@ -88,9 +97,7 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   };
   const card = (d: DongGui, key: string | number, daThich = false) => {
     const i = timDong(d), q = i < 0 ? 0 : lines[i].dong.quantity;
-    return <TheChon key={key} dong={d} menu={menu} daThich={daThich} quantity={q} disabled={ghi.busy || (i < 0 && lines.length >= 20) || q >= 99} them={() => them(d)}>
-      {step === 2 && lines.map((v, n) => v.dong.menu_item_id === d.menu_item_id && v.dong.menu_combo_id === undefined ? <div key={n}>{options(v.dong, n)}</div> : null)}
-    </TheChon>;
+    return <TheChon key={key} dong={d} menu={menu} daThich={daThich} quantity={q} disabled={ghi.busy || (i < 0 && lines.length >= 20) || q >= 99} them={() => them(d)} />;
   };
   return <Dialog open onOpenChange={(open) => { if (!open && !ghi.busy) dong(); }}>
     <DialogContent aria-modal="true" showCloseButton={false} className="yt-theme yt-builder" onEscapeKeyDown={(e) => { if (ghi.busy) e.preventDefault(); }}>
@@ -108,8 +115,8 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
             <div className="yt-food-grid">{menu.items.filter(coNhan).map((m) => card(monMacDinh(m), m.menu_item_id))}</div>
             <h3 className="yt-combo-subtitle">Hoặc lấy nguyên combo</h3><div className="yt-food-grid">{menu.combos.map((c) => card(comboMacDinh(c), c.menu_combo_id))}</div>
             <h3 className="yt-combo-subtitle">Từ món bạn đã thả tim</h3><div className="yt-food-grid">{yeuThich.filter((d) => d.available).map((d) => card({ ...guiDong(d), quantity: 1 }, d.favourite_line_id, true))}</div>
-            {/* Hộp cũ cho lưu chỉ món kèm; giữ đường chọn đó khi thực đơn không có bánh. */}
-            <Button type="button" variant="ghost" disabled={ghi.busy} onClick={() => sang(2)}>Chỉ chọn món kèm →</Button>
+            {/* Hộp cũ cho lưu chỉ món kèm; giữ đường chọn đó (nay chỉ canh) khi khách không lấy bánh. */}
+            <Button type="button" variant="ghost" disabled={ghi.busy} onClick={() => sang(2)}>Chỉ chọn canh →</Button>
           </>}
           {step === 1 && <>{lines.map(({ dong: d, available }, i) => {
             const mon = menu.items.find((m) => m.menu_item_id === d.menu_item_id), tenMon = tenDong(d, menu);
@@ -120,7 +127,6 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
             </section>;
           })}{!lines.some((v) => v.dong.menu_combo_id !== undefined || menu.items.find((m) => m.menu_item_id === v.dong.menu_item_id)?.option_groups.length) && <p className="yt-muted">Các món đã chọn không có lựa chọn nhân.</p>}</>}
           {step === 2 && <>
-            <div className="yt-food-grid">{menu.items.filter((m) => !coNhan(m) && !demTheoLuaChon(m)).map((m) => card(monMacDinh(m), m.menu_item_id))}</div>
             {menu.items.filter((m) => !coNhan(m) && demTheoLuaChon(m)).map((m) => {
               const dongCua = (option_id: number): DongGui => ({ menu_item_id: m.menu_item_id, option_ids: [option_id], quantity: 1 });
               const dem = (option_id: number) => { const i = timDong(dongCua(option_id)); return i < 0 ? 0 : lines[i].dong.quantity; };
@@ -135,14 +141,14 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
             })}
           </>}
           {step === 3 && <div className="yt-name-panel"><label htmlFor={`${id}-ten`}>Tên bộ món</label>
-            <Input id={`${id}-ten`} value={name} disabled={ghi.busy} onChange={(e) => setName(e.target.value)} autoComplete="off" aria-invalid={kiemTra && !!loiTen} aria-describedby={`${id}-thieu`} />
+            <Input id={`${id}-ten`} value={name} disabled={ghi.busy} onChange={(e) => { setName(e.target.value); setDaGo(true); }} autoComplete="off" aria-invalid={kiemTra && !!loiTen} aria-describedby={`${id}-thieu`} />
             <p className="yt-muted">Lưu lại trong Bộ món của bạn, để lần sau chọn món nhanh hơn.</p><p className="yt-finished-note">Một đĩa bánh,<br />đúng ý mình.</p>
             <DemThanhPhanBo quote={quote} coConBan={lines.some((v) => v.available)} coHet={lines.some((v) => !v.available)} />
           </div>}
           {lines.length >= 20 && <p role="status">Mỗi bộ chỉ có tối đa 20 dòng món.</p>}
         </section>
         <PhieuBep lines={lines} menu={menu} quote={quote} busy={ghi.busy} sua={(i, q) => { setLoi(""); setLines(lines.map((v, j) => j === i ? { ...v, dong: doiSoLuong(v.dong, q, menu) } : v)); }} bo={(i) => { setLoi(""); setLines(lines.filter((_, j) => j !== i)); }}>
-          <p id={`${id}-thieu`} className="yt-step-hint yt-muted" role={step === 3 && thieu ? "alert" : undefined}>{thieu}</p>
+          <p id={`${id}-thieu`} className="yt-step-hint yt-muted" data-loi={thieuDo || undefined} role={thieuDo ? "alert" : undefined}>{thieu}</p>
           {loi && <p role="alert">{loi}</p>}{ghi.loi && <p role="alert">{ghi.loi}</p>}
           <ThanhHanhDongDay nhan="Chuyển bước dựng bộ món" className={`yt-builder-actions${step === 3 ? " yt-builder-actions-end" : ""}`}>
             <Button type="button" variant="outline" size="icon" aria-label="Quay lại" disabled={ghi.busy || step === 0} onClick={() => sang(step - 1)}><ChevronLeft aria-hidden="true" /></Button>

@@ -16,7 +16,10 @@ const luong = { option_group_id: 2, option_group_name: "Lượng nhân", prerequ
 ] };
 const banh = { menu_item_id: 1, item_name: "Bánh cuốn", menu_category_id: 1, option_groups: [nhan, luong], prices: [] };
 const canh = { menu_item_id: 2, item_name: "Canh", menu_category_id: 1, option_groups: [], prices: [] };
-const menu = { categories: [{ menu_category_id: 1, name: "Món lẻ" }], items: [banh, canh], combos: [
+// YEUTHICHMOI-06: bước 3 chỉ bày canh đếm theo mức rau, nên bộ soạn chọn món này (combo vẫn dùng "Canh" ở trên).
+const rau = { option_group_id: 3, option_group_name: "Rau", prerequisite_option_ids: [], options: [{ menu_option_id: 31, option_name: "Ít rau", is_default: true }] };
+const canhRau = { menu_item_id: 3, item_name: "Canh ngót", menu_category_id: 1, option_groups: [rau], prices: [] };
+const menu = { categories: [{ menu_category_id: 1, name: "Món lẻ" }], items: [banh, canh, canhRau], combos: [
   { menu_combo_id: 5, name: "Bữa sáng", price_vnd: 45000, items: [
     { menu_item_id: 1, item_name: "Bánh cuốn", quantity: 2, option_groups: [nhan, luong], surcharges: [] },
     { menu_item_id: 2, item_name: "Canh", quantity: 1, option_groups: [], surcharges: [] },
@@ -49,12 +52,12 @@ function mo(options: { doc?: () => Dap | Promise<Dap>; ghi?: (g: Goi) => Dap | P
   };
 }
 function bam(hop: HTMLElement, name: string) { fireEvent.click(within(hop).getByRole("button", { name })); }
-function chonCanh(hop: HTMLElement) { bam(hop, "Chỉ chọn món kèm →"); bam(hop, "Thêm Canh"); }
+function chonCanh(hop: HTMLElement) { bam(hop, "Chỉ chọn canh →"); bam(hop, "Thêm một bát canh ngót ít rau"); }
 function denLuu(hop: HTMLElement) {
   const nav = within(hop).getByRole("navigation", { name: "Các bước dựng bộ món" });
   while (within(nav).getByRole("button", { current: "step" }).textContent !== "4. Đặt tên") {
     const current = within(nav).getByRole("button", { current: "step" }).textContent;
-    bam(hop, current === "1. Chọn bánh" ? "Chọn nhân" : current === "2. Chọn nhân" ? "Món kèm" : "Đặt tên");
+    bam(hop, current === "1. Chọn bánh" ? "Chọn nhân" : current === "2. Chọn nhân" ? "Chọn canh" : "Đặt tên");
   }
 }
 function moPhieu(hop: HTMLElement) {
@@ -74,7 +77,7 @@ describe("YT-05 bộ món riêng", () => {
     chonCanh(hop);
     expect(within(hop).getByText("1 dòng · 1 phần")).toBeTruthy();
     await within(hop).findByText("98.765đ");
-    expect(r.calls.filter((g) => g.path === "/price-quotes").map((g) => g.body)).toContainEqual({ lines: [{ menu_item_id: 2, option_ids: [], quantity: 1 }] });
+    expect(r.calls.filter((g) => g.path === "/price-quotes").map((g) => g.body)).toContainEqual({ lines: [{ menu_item_id: 3, option_ids: [31], quantity: 1 }] });
   });
   it("tạo gửi kind rieng, tên, lựa chọn theo LuaChon và suất combo mặc định; đọc lại sau ghi", async () => {
     const r = mo(); const hop = await tao();
@@ -106,7 +109,8 @@ describe("YT-05 bộ món riêng", () => {
     chonCanh(hop); denLuu(hop);
     fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: name } });
     fireEvent.click(within(hop).getByRole("button", { name: "Lưu" }));
-    expect(within(hop).getByRole("alert").textContent).toContain("1 đến 60");
+    // YEUTHICHMOI-06: câu tên chỉ là alert sau khi đã gõ; tên rỗng chưa gõ vẫn hiện câu lý do ngay trên hàng nút.
+    expect(within(hop).getByText("Tên bộ cần từ 1 đến 60 ký tự.")).toBeTruthy();
     expect(r.ghi()).toHaveLength(0);
   });
 
@@ -330,6 +334,6 @@ describe("YT-05 lọc, giá và phiên", () => {
     moPhieu(hop); bam(hop, "Bỏ Bánh cuốn");
     fireEvent.click(within(hop).getByRole("button", { name: "Lưu" }));
     await waitFor(() => expect(r.ghi()).toHaveLength(1));
-    expect(r.ghi()[0].body.lines).toEqual([{ menu_item_id: 2, option_ids: [], quantity: 1 }]);
+    expect(r.ghi()[0].body.lines).toEqual([{ menu_item_id: 3, option_ids: [31], quantity: 1 }]);
   });
 });

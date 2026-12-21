@@ -243,7 +243,15 @@ hàng nút (`aria-describedby`); bước 4 câu *Tên bộ cần từ 1 đến 6
 
 **Scope.** `fe/src/components/khach/yeu-thich/` (`dung-dia.tsx`, `the-chon.tsx`, `phieu-bep.tsx`, `yeu-thich.css`),
 `fe/src/app/khach/yeu-thich/`, `docs/product/4-fe/01-khung-fe.md`. **Đứng trên:** `01-khung-fe.md` §2 dòng `/khach/yeu-thich`
-(T-508), §6 *Gửi*; ADR-152. **Nhận việc:**
+(T-508), §6 *Gửi*; ADR-152. **Nhận việc** 2026-12-21 — Claude Code tự làm, cùng nhánh và worktree; **chưa duyệt độc lập**.
+Phần lớn khung đã có từ YEUTHICH-08 (vạch tiến độ, ô 4:3 có + và số đếm, phiếu gập, lý do nút tắt nối `aria-describedby`); bước
+này đổi: bước 3 *Chọn canh* (thanh bước, tiêu đề, nút đi tiếp, câu mô tả), chỉ còn `KhungDemLuaChon`, *Chỉ chọn canh →*; câu tên
+bộ chỉ đỏ và `role="alert"` sau khi gõ hay bấm Lưu (`data-loi`); khi nút vừa bấm tắt hay biến mất thì tiêu điểm về tiêu đề bước;
+mọi cỡ chữ màn dựng ≥ 12 px (test CSS nay đọc cả file). Dòng §2 `/khach/yeu-thich` của `01-khung-fe.md` ghi luật bước 3. Test cũ
+đổi theo: ca 20 dòng dùng món có nhân ở bước 1; ca *Miễn phí* của Giò đi qua ô thả tim; bộ soạn ở `bo-mon.test.tsx` chọn canh có
+nhóm *Rau*; ca tên rỗng chưa gõ chỉ đòi câu lý do (không còn là alert). Bằng chứng: bốn ca `YEUTHICHMOI-06` ở `dung-dia.test.tsx`;
+ảnh bốn bước 390 px sáng/tối và 1024 px, `do.json` (không cuộn ngang, không điều khiển < 44 px, tiêu điểm còn ở ô sau khi bấm) ở
+`../lean_wt/_claude_logs/YEUTHICHMOI-06/`.
 
 <a id="yeuthichmoi-07"></a>
 ## YEUTHICHMOI-07 — Màn dựng: *Chia theo từng cái* và *Hỗn hợp* ở bước Chọn nhân

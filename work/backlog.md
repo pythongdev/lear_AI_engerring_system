@@ -99,7 +99,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-02)
 - [ ] DKL-09 **Trang theo dõi đơn sau khi sửa chưa được nghiệm thu so với bản thiết kế** — L1, Claude, lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-09)
-- [ ] YEUTHICHMOI-06 **Màn dựng bộ món: bước 3 còn là *Món kèm*, chưa có vạch tiến độ, ô chọn có ảnh, lý do nút tắt** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-06)
 - [ ] YEUTHICHMOI-07 **ĐANG CHỜ `U-139` — màn dựng chưa chia được nhân theo từng cái bánh** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-06; không nhặt trước khi `U-139` đóng, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-07)
 - [ ] YEUTHICHMOI-08 **Ảnh bộ món chưa có ADR: lưu gì, danh sách ảnh ở đâu** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-08)
 - [ ] YEUTHICHMOI-09 **Bộ món chưa có cột và trường API ảnh** — L2, Claude test trước, Codex làm, sau YEUTHICHMOI-08, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-09)
@@ -118,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] YEUTHICHMOI-06 **Màn dựng bộ món: bước 3 còn là *Món kèm*, chưa có vạch tiến độ, ô chọn có ảnh, lý do nút tắt** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-06); **xong 2026-12-21**: bước 3 *Chọn canh* chỉ còn khung đếm canh, câu tên chỉ đỏ sau khi gõ, tiêu điểm giữ ở nút vừa bấm (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-05 **Bộ món chưa có nút *Xem tổng số bánh, giò, trứng*** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-04, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-05); **xong 2026-12-21**: nút *Xem tổng số bánh, giò, trứng* ở thẻ bộ, phiếu bếp và bước Đặt tên, đếm theo nhân từ báo giá (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-04 **Thẻ bộ món chưa có dòng mô tả nhân, hàng nút mới, xoá bộ không hỏi lại** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-04); **xong 2026-12-21**: thẻ bộ có ô ảnh trống, dòng mô tả nhân, hàng nút mới và hộp hỏi lại trước khi xoá (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-03 **Tạm tính và hai nút *Lưu thành bộ* · *Thêm tất cả vào giỏ* chưa dính đáy trên thanh tab** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-03); **xong 2026-12-21**: thanh tạm tính · *Lưu thành bộ* · *Thêm tất cả vào giỏ* dính trên thanh tab, nút sáng/tối lên đầu trang (Claude tự làm, chưa duyệt độc lập)

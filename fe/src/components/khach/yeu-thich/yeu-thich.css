@@ -600,7 +600,7 @@
 .yt-theme.yt-builder button { min-height: 44px; touch-action: manipulation; cursor: pointer; }
 .yt-theme.yt-builder button:disabled { opacity: .4; cursor: default; }
 .yt-theme .yt-builder-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 32px; border-bottom: 1px solid var(--border); }
-.yt-theme .yt-builder-header .yt-eyebrow { margin-bottom: 3px; font-size: 10px; }
+.yt-theme .yt-builder-header .yt-eyebrow { margin-bottom: 3px; font-size: 12px; }
 .yt-theme .yt-builder-header [data-slot="dialog-title"] { font-size: 23px; font-weight: 600; letter-spacing: -.7px; }
 .yt-theme .yt-builder-header > button { flex-shrink: 0; width: 44px; border-radius: 50%; font-size: 18px; }
 .yt-theme .yt-builder-steps { display: flex; justify-content: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--border); }
@@ -619,7 +619,7 @@
 .yt-theme .yt-food-add { display: grid; gap: 6px; width: 100%; text-align: left; }
 .yt-theme .yt-food-add h3 { font-size: 12px; font-weight: 600; }
 .yt-theme .yt-food-image { height: 78px; width: 100%; }
-.yt-theme .yt-food-choice .menu-chip { margin-top: 6px; padding: 6px; font-size: 11px; }
+.yt-theme .yt-food-choice .menu-chip { margin-top: 6px; padding: 6px; font-size: 13px; }
 .yt-theme .yt-food-choice .yt-options { display: block; }
 .yt-theme .yt-food-choice .menu-option-grid { grid-template-columns: minmax(0, 1fr); }
 .yt-theme .yt-choice-count { position: absolute; top: 8px; right: 8px; min-width: 24px; height: 24px; display: grid; place-items: center; padding: 0 4px; border-radius: 50%; background: var(--brand); color: var(--primary-foreground); }
@@ -632,7 +632,7 @@
 .yt-theme .yt-kitchen-ticket::before { content: ''; position: absolute; inset: -5px 0 auto; height: 6px; background: linear-gradient(135deg, transparent 50%, var(--card) 50%) 0 0/12px 6px repeat-x, linear-gradient(225deg, transparent 50%, var(--card) 50%) 0 0/12px 6px repeat-x; }
 .yt-theme .yt-ticket-heading { text-align: center; padding-bottom: 12px; }
 .yt-theme .yt-ticket-heading h3 { font-size: 25px; font-weight: 600; }
-.yt-theme .yt-ticket-heading .yt-eyebrow { font-size: 9px; }
+.yt-theme .yt-ticket-heading .yt-eyebrow { font-size: 12px; }
 .yt-theme .yt-ticket-details { min-height: 0; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
 .yt-theme .yt-ticket-line { padding: 14px 0; border-top: 1px dashed var(--border); }
 .yt-theme .yt-ticket-line .yt-description { margin: 6px 0; }
@@ -643,7 +643,7 @@
 .yt-theme .yt-ticket-line output { min-width: 24px; text-align: center; }
 .yt-theme .yt-ticket-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px dashed var(--muted-foreground); padding: 12px 0 6px; text-align: left; }
 .yt-theme .yt-ticket-toggle strong { margin-left: auto; font-size: 21px; }
-.yt-theme .yt-step-hint { font-size: 11px; }
+.yt-theme .yt-step-hint { font-size: 13px; }
 .yt-theme .yt-step-hint:empty { display: none; }
 .yt-theme .yt-builder-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
 .yt-theme .yt-name-panel label { font-weight: 500; }
@@ -657,15 +657,15 @@
 }
 @media (max-width: 1023px) {
   .yt-theme .yt-builder-header { padding: 12px 16px; }
-  .yt-theme .yt-builder-header .yt-eyebrow { font-size: 8px; letter-spacing: 1.5px; }
+  .yt-theme .yt-builder-header .yt-eyebrow { font-size: 12px; letter-spacing: 1.5px; }
   .yt-theme .yt-builder-header [data-slot="dialog-title"] { font-size: 19px; }
   .yt-theme .yt-builder-steps { gap: 2px; padding: 8px 10px; }
-  .yt-theme .yt-builder-steps button { flex: 1; min-width: 0; justify-content: center; flex-direction: column; gap: 4px; font-size: 10px; padding: 4px 0; }
-  .yt-theme .yt-builder-steps button > span { width: 23px; height: 23px; font-size: 9px; }
+  .yt-theme .yt-builder-steps button { flex: 1; min-width: 0; justify-content: center; flex-direction: column; gap: 4px; font-size: 12px; padding: 4px 0; }
+  .yt-theme .yt-builder-steps button > span { width: 23px; height: 23px; font-size: 12px; }
   .yt-theme .yt-builder-workspace { padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'choices' 'ticket'; }
   .yt-theme .yt-builder-choices { grid-area: choices; padding: 16px 16px 24px; }
   .yt-theme .yt-builder-choices > h2 { font-size: 23px; margin: 0 0 8px; }
-  .yt-theme .yt-step-description { font-size: 11px; margin-bottom: 14px; }
+  .yt-theme .yt-step-description { font-size: 13px; margin-bottom: 14px; }
   .yt-theme .yt-food-grid { gap: 8px; }
   .yt-theme .yt-food-image { height: 65px; }
   .yt-theme .yt-combo-subtitle { margin: 18px 0 10px; }
@@ -677,7 +677,7 @@
   .yt-theme .yt-ticket-line { padding: 10px 0; }
   .yt-theme .yt-ticket-toggle { padding: 2px 0 5px; border: 0; }
   .yt-theme .yt-ticket-toggle strong { font-size: 20px; }
-  .yt-theme .yt-step-hint { font-size: 10px; }
+  .yt-theme .yt-step-hint { font-size: 12px; }
 }
 @media (min-width: 600px) and (max-width: 1023px) {
   .yt-theme .yt-builder-choices { padding-left: calc((100% - 540px) / 2); padding-right: calc((100% - 540px) / 2); }
@@ -692,7 +692,7 @@
 .yt-theme .yt-builder-header > button svg { width: 22px; height: 22px; }
 .yt-theme .yt-builder-steps { display: block; padding: 12px 16px; }
 .yt-theme .yt-builder-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 720px; margin: 0 auto; padding: 0; list-style: none; }
-.yt-theme .yt-builder-steps button { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; width: 100%; min-height: 44px; padding: 0; border-radius: 0; background: transparent; color: var(--muted-foreground); font-size: 11px; font-weight: 600; text-align: left; }
+.yt-theme .yt-builder-steps button { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; width: 100%; min-height: 44px; padding: 0; border-radius: 0; background: transparent; color: var(--muted-foreground); font-size: 13px; font-weight: 600; text-align: left; }
 .yt-theme .yt-builder-steps button i { display: block; width: 100%; height: 4px; border-radius: 2px; background: var(--muted); }
 .yt-theme .yt-builder-steps button[data-da-qua] i, .yt-theme .yt-builder-steps button[aria-current] i { background: var(--brand); }
 .yt-theme .yt-builder-steps button[aria-current] { background: transparent; color: var(--foreground); }
@@ -775,3 +775,6 @@
 .yt-tp-o .yt-tp-note { grid-column: 1 / -1; margin: 0; color: var(--muted-foreground); font-size: 12px; }
 .yt-tp > [data-khoi] > p { margin: 8px 0 0; font-size: 14px; }
 @media (prefers-reduced-motion: no-preference) { .yt-tp-btn > svg { transition: transform 200ms; } }
+
+/* YEUTHICHMOI-06: lý do nút đi tiếp tắt nằm ngay trên hàng nút; câu tên bộ chỉ đỏ sau khi khách đã gõ (data-loi). */
+.yt-theme .yt-step-hint[data-loi] { color: var(--destructive); font-weight: 600; }
