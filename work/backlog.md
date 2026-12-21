@@ -93,6 +93,11 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## Ready
 - [ ] T-517 **Vận hành chưa có ô ghi đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"* · [chi tiết](#t-517)
 - [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
+- [ ] T-520 **ĐANG CHỜ ADR-168 — chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), sau khi chủ repo duyệt ADR-168, mở 2026-12-21 ở T-519 · [chi tiết](#t-520)
+- [ ] T-521 **ĐANG CHỜ ADR-168 — chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520 · [chi tiết](#t-521)
+- [ ] T-522 **ĐANG CHỜ ADR-168 — trang QR của bàn chưa cho khách chấm sao** — L1 (FE khách), sau T-521 · [chi tiết](#t-522)
+- [ ] T-523 **ĐANG CHỜ ADR-168 — trang Vận hành chưa hiện sao, ghi chú và nút ẩn của phiên bàn** — L1 (FE Vận hành), sau T-521 · [chi tiết](#t-523)
+- [ ] T-524 **ĐANG CHỜ ADR-168 — màn trạm chưa cho nhân viên ghi chú phiên bàn và đọc lại dòng mình viết** — L1 (FE trạm), sau T-521 · [chi tiết](#t-524)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 - [ ] TKK-05 **Form đặt món chưa chọn được địa chỉ đã nhớ, chủ quán chưa thấy hộp báo tài khoản khách đã xoá** — L2, tách từ TKK-03 2026-12-21 (Acceptance 4 và 4b cũ), sau TKK-03 · [mô tả](#tkk-05)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
@@ -117,6 +122,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế, **chờ chủ repo duyệt ADR-168** · [chi tiết](#t-519)
 - [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
 - [x] TKK-03 **Trang tài khoản khách chưa dùng sổ địa chỉ, chưa đổi được tên · số · Gmail, chưa xoá được tài khoản** — L2, Claude làm (chủ repo chọn 2026-12-21, chưa có người duyệt độc lập), theo bản thiết kế `tai-khoan-khach-ui-ux-pro-max-v2.html`; form đặt món và hộp thoại chủ quán tách sang TKK-05 · [mô tả](#tkk-03)
 - [x] YEUTHICHMOI-07 **Màn dựng chưa chia được nhân theo từng cái bánh** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-06; `U-139` đóng 2026-12-21 (chủ repo: *có*), lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-07) · **xong 2026-12-21** (Claude tự làm, chưa duyệt độc lập)
@@ -909,6 +915,92 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-519"></a>
+### T-519 — Thiết kế nhận xét · ghi chú của một phiên bàn
+
+Chủ repo 2026-12-21 (phần B của phiếu luồng bán tại bàn): luồng tại bàn kết thúc bằng *"lấy thêm nhận xét của khách nữa hoặc
+chủ comment cho lượt phục vụ này"*; trước đó chưa có luật, bảng, cửa hay màn nào. Đánh giá nhân viên (NV-04, U-130) khác đối
+tượng, không dùng lại. Scope: `docs/product/99-unknowns.md`, `master_plan/shop-facts.md`, `docs/decisions.md`,
+`work/backlog.md` — không sửa `db/`, `be/`, `fe/`.
+
+**Acceptance** (từ phiếu): mọi câu nghiệp vụ có lời ở shop-facts hoặc còn là U-XXX mở chặn đúng task con; ADR được chủ repo
+duyệt trước khi giao task con đầu tiên; mỗi task con revert được độc lập; `./scripts/gate.sh` xanh.
+
+**Đã làm (2026-12-21, Claude).** Ba lượt hỏi có sẵn phương án, mười hai câu, chủ repo trả lời cả mười hai: U-140…U-151 mở và
+đóng cùng ngày, lời ở `master_plan/shop-facts.md` §5.5; thêm lời nước chấm cho T-517 (§6 quy tắc 6). Thiết kế **ADR-168**
+(*Đề xuất*). Bất biến mới đề xuất ở ADR-168 điểm 9, viết vào `quality/invariants.md` ở T-520 cùng test và câu đối chiếu (Gate 1i
+đòi cả ba cùng lúc), nên commit này không sửa file ấy. **Còn lại: chủ repo duyệt ADR-168**; duyệt xong thì đổi *Status* sang
+*Đã chốt*, bỏ chữ *ĐANG CHỜ* ở T-520…T-524 và tick task này.
+
+<a id="t-520"></a>
+### T-520 — Lược đồ sao và ghi chú của phiên bàn (ADR-168)
+
+L2, sau khi ADR-168 được duyệt. Migration mới (một lát, revert bằng down của chính nó): cột `table_session.rating_ref`
+(32 hex, duy nhất, NOT NULL, điền cho phiên cũ); bảng `table_session_rating` (phiên, `device_key` uuid, `stars` 1…5,
+`replaced_at`, `hidden_at` · `hidden_by` · `hidden_reason`); bảng `table_session_note` (phiên, người, `body` 1…500, ẩn như
+trên). Tài liệu lát mới ở `docs/product/2-db/` theo khuôn các lát trước, dòng §2 `CLAUDE.md`.
+
+**Acceptance:**
+- A1 — Test hồi quy SQL viết **trước** lược đồ: hai lượt hiện hành cùng (phiên, máy) bị từ chối; sao 0 hay 6 bị từ chối; vai ghi
+  `UPDATE` chữ ghi chú hay số sao bị từ chối; ẩn thiếu lý do hay ẩn lại bị từ chối; không xoá được dòng.
+- A2 — Bất biến mới (ADR-168 điểm 9) vào `quality/invariants.md` kèm câu đối chiếu `db/reconcile/` và dòng §2.1 nếu cần;
+  Gate 1i xanh.
+- A3 — `db-check`, `check-schema-names`, `./scripts/gate.sh` xanh.
+
+<a id="t-521"></a>
+### T-521 — Cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn (ADR-168)
+
+L2, sau T-520. Hợp đồng trước code (ADR-084): năm đường ở ADR-168 điểm 4 · 6 · 7 · 8, trường `rating_ref` ở
+`TableProgressSession`, mã `table_session_feedback_closed` · `table_session_rating_already_hidden` ·
+`table_session_note_already_hidden`, dòng ma trận ở `docs/product/3-be/02-vai-va-quyen.md`; bậc phụ.
+
+**Acceptance:**
+- A1 — Test backend: hạn — phiên mở, đã đóng cùng ngày bán nhận; đã đóng ngày bán trước từ chối `table_session_feedback_closed`;
+  cùng một hàm xét cho cửa khách và cửa người quán.
+- A2 — Test backend: chấm lại cùng máy thay lượt cũ (lượt cũ có `replaced_at`), máy khác thêm lượt; `rating_ref` lạ trả
+  `table_session_not_found`; `GET …/{rating_ref}` không trả sao của máy khác.
+- A3 — Test backend quyền: ghi chú — nhân viên trạm ghi được; đọc tất cả — người không đứng quầy bị từ chối; `…/mine` chỉ trả
+  dòng của người đọc; ẩn — chỉ chủ quán; người đứng quầy không thấy dòng ẩn, chủ quán thấy kèm lý do.
+- A4 — `check-api-contract`, `be-check`, `./scripts/gate.sh` xanh.
+
+<a id="t-522"></a>
+### T-522 — Khách chấm sao ở trang QR của bàn (ADR-168)
+
+L1, sau T-521. Nạp skill `fe-nhat-quan`. Trang `/ban/[ma]` giữ `rating_ref` từ progress và `device_key` trong `localStorage`;
+khối *Chấm bữa ăn* năm sao, hiện khi `can_rate`, kể cả sau khi phiên đóng (đọc bằng mã đã giữ).
+
+**Acceptance:**
+- A1 — Test FE: bấm 4 sao gửi đúng một `POST /table-session-ratings` với mã đã giữ; chấm lại gửi số mới; hiện *bạn đã chấm N sao*.
+- A2 — Test FE: `can_rate` false hay `table_session_feedback_closed` thì khối ẩn hoặc báo hết hạn bằng tiếng Việt; không có
+  `rating_ref` thì không hiện khối.
+- A3 — Chạy thật trên `make dev`: chấm khi đang ăn, thu tiền, mở lại trang và chấm lại cho phiên cũ dù bàn đã sang phiên mới.
+  Chụp 390 px sáng/tối, ngôi sao ≥ 44 px, không cuộn ngang. `fe-check`, `./scripts/gate.sh` xanh.
+
+<a id="t-523"></a>
+### T-523 — Sao, ghi chú và nút ẩn ở trang Vận hành (ADR-168)
+
+L1, sau T-521. Nạp skill `fe-nhat-quan`. Khối mới *Nhận xét hôm nay* (thanh nhảy thêm mục) đọc
+`GET /table-sessions/feedback`; mỗi phiên một mục: bàn, giờ, từng lượt sao, ghi chú (người, giờ); ô *Ghi chú* cho phiên đang mở
+và phiên đã đóng trong ngày; nút *Ẩn* kèm ô lý do chỉ với chủ quán.
+
+**Acceptance:**
+- A1 — Test FE: hiện từng lượt sao, không cộng trung bình; ghi chú gửi đúng một `POST …/notes`, đọc lại.
+- A2 — Test FE: nút *Ẩn* chỉ với chủ quán, gửi lý do; dòng ẩn hiện *đã ẩn · lý do* với chủ quán; lời từ chối tiếng Việt.
+- A3 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh; dòng `/chu-quan/van-hanh` của `01-khung-fe.md` cập nhật;
+  chụp 390 px sáng/tối, ≥ 44 px, không cuộn ngang.
+
+<a id="t-524"></a>
+### T-524 — Nhân viên trạm ghi chú phiên bàn và đọc lại dòng mình (ADR-168)
+
+L1, sau T-521. Nạp skill `fe-nhat-quan`. `/tram` đang là bảng *chỉ đọc, không một nút* (`01-khung-fe.md`); task thêm một nút
+*Ghi chú bàn* mở ngăn chọn bàn đang có phiên rồi gõ chữ, và danh sách *Ghi chú của tôi hôm nay* — ghi lệch này vào dòng `/tram`
+của `01-khung-fe.md`, lời ở §5.5 điểm 2 · 6.
+
+**Acceptance:**
+- A1 — Test FE: gửi đúng một `POST /table-sessions/{id}/notes`; danh sách chỉ đọc `GET /table-session-notes/mine`.
+- A2 — Test FE: không có chỗ nào hiện sao của khách hay ghi chú của người khác.
+- A3 — `fe-check`, `./scripts/gate.sh` xanh; chụp 390 px sáng/tối, ≥ 44 px.
 
 <a id="t-516"></a>
 ### T-516 — Chạy thật vòng *khách gọi thêm* trên trang Vận hành

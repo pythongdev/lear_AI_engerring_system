@@ -10280,3 +10280,76 @@ ADR-114). Điện thoại ghi âm trong trình duyệt bằng `MediaRecorder`: C
 - *Tin Content-Type người gửi.* Ai cũng khai được (ADR-114).
 
 **Applies to:** `QLN-08` · `QLN-13` · ADR-107 · ADR-114 · ADR-164 · `QD-50` · `QD-52` · `QD-61`.
+
+## ADR-168 — Nhận xét của một phiên bàn là hai sổ: sao của khách theo khoá máy và mã phiên ngẫu nhiên, chữ của người quán theo người; cùng hạn hết ngày bán, chỉ chủ quán ẩn có lý do
+
+**Status:** **Đề xuất** 2026-12-21 — Claude Code viết ở `T-519`, mức **L3**; **chờ chủ repo duyệt** trước khi giao task con đầu
+tiên (`T-520`). Lời quán: `master_plan/shop-facts.md` §5.5 (chủ repo chọn 2026-12-21, đóng U-140…U-151). Mọi cơ chế dưới
+đây là thiết kế của phiên; chỗ nào là suy ra thì ghi rõ.
+
+**Context:** Chủ repo muốn *"lấy thêm nhận xét của khách nữa hoặc chủ comment cho lượt phục vụ này"*. Lời §5.5: gắn vào
+**phiên bàn**; khách chấm **sao 1–5**, mỗi điện thoại một lượt, không đăng nhập; chủ quán, người đứng quầy, nhân viên khác
+**ghi chữ**; hạn **tới hết ngày bán** của phiên; **chủ quán và người đứng quầy** xem, nhân viên đọc lại dòng mình; **chủ quán
+ẩn có lý do**, không ai sửa. Hệ thống đã có: phiên bàn `table_session` (`open → serving ⇄ awaiting_payment → closed`), cửa
+theo dõi bàn công khai `GET /qr-codes/{code}/progress` **không lộ id** (ADR-148, ADR-153), khoá do trình duyệt sinh cho lần gửi
+(`submission_code`, I-024), trần độ dài chữ (ADR-155), lớp `nguoi_quan` · `quay_hoac_chu_quan` · `chu_quan`
+(`docs/product/3-be/02-vai-va-quyen.md`). Hai khó: (a) sau khi thu tiền, mã QR của bàn trỏ sang phiên của khách **sau**, nên
+khách không tìm lại phiên mình qua mã QR được; (b) không đăng nhập thì *"mỗi điện thoại"* phải nhận bằng thứ máy tự giữ.
+
+**Decision:**
+1. **Hai sổ, không một.** `table_session_rating` — sao của khách; `table_session_note` — chữ của người quán. Khác người viết,
+   khác nội dung, khác quyền đọc (nhân viên đọc lại ghi chú mình, không đọc sao), nên tách bảng thay vì một bảng có cột rỗng.
+   Cả hai chỉ có khoá ngoại tới `table_session` (và `person` cho người quán); **không** bảng tiền nào trỏ tới chúng — nhận
+   xét không chạm hoá đơn, két, đối soát.
+2. **Mã phiên cho khách — `rating_ref`.** `table_session` thêm cột `rating_ref`: 32 chữ hex ngẫu nhiên, duy nhất, sinh lúc mở
+   phiên (phiên cũ được điền trong cùng migration). `TableProgressSession` của `GET /qr-codes/{code}/progress` thêm trường
+   `rating_ref` (cộng thêm ⇒ bậc phụ). Trang QR giữ mã ấy trong `localStorage` theo mã bàn; sau khi phiên đóng, trang vẫn
+   chấm cho **phiên của mình** bằng mã đã giữ. Mã ngẫu nhiên, không đoán được phiên người khác, không lộ id (giữ luật ADR-153).
+3. **Khoá máy — `device_key`.** Trang QR sinh một UUID v4 lần đầu và giữ trong `localStorage`; đó là *"một điện thoại"*
+   (**suy ra**: xoá dữ liệu trình duyệt là thành máy mới — chủ repo đã chọn không đăng nhập nên không có cách chắc hơn). Mỗi
+   (phiên, khoá máy) **nhiều nhất một dòng sao hiện hành**. Chấm lại là **thêm dòng mới** và đánh `replaced_at` lên dòng cũ
+   trong cùng giao dịch — số cũ còn trong máy (vết), không `UPDATE` số sao.
+4. **Cửa của khách, công khai.** `POST /table-session-ratings` `{rating_ref, device_key, stars}` (sao nguyên 1…5); trả lượt
+   hiện hành. `GET /table-session-ratings/{rating_ref}?device_key=…` trả `{can_rate, my_stars}` để trang biết còn hạn và máy
+   đã chấm mấy sao. Không trả sao của máy khác (khách không xem — §5.5 điểm 6). Mã lạ ⇒ `table_session_not_found`; quá hạn ⇒
+   mã mới `table_session_feedback_closed` (409).
+5. **Hạn chung, xét ở backend.** Một dòng sao hay ghi chú chỉ thêm được khi phiên **chưa đóng**, hoặc **đã đóng mà ngày bán
+   của phiên bằng ngày bán hiện tại** (ngày bán lúc phiên mở; không phiên nào bắc qua 00:00 —
+   `docs/product/1-system-design/02-thoi-gian-ngay-ban.md`). Đọc giờ từ database, không từ máy khách. Một hàm xét dùng cho cả
+   cửa khách lẫn cửa người quán.
+6. **Ghi chú của người quán.** Cửa `phien/ghi_chu` — `POST /table-sessions/{table_session_id}/notes` `{body}`, lớp
+   `nguoi_quan` (mọi người có thật của quán: chủ quán, người đứng quầy, nhân viên trạm). Chữ 1…500 ký tự (nhóm *ghi chú, nhận
+   xét* của ADR-155, CHECK `table_session_note_body_length_check`). Người viết là người của phiên đăng nhập, không do thân yêu
+   cầu khai. Chữ đã ghi **không sửa** (vai ghi không có `UPDATE` cột chữ).
+7. **Đọc.** `GET /table-sessions/feedback?sale_date=…` (mặc định ngày bán hiện tại), lớp `quay_hoac_chu_quan`: mỗi phiên
+   của ngày có sao hoặc ghi chú — bàn, giờ mở, giờ đóng, các lượt sao hiện hành (từng lượt, **không** cộng trung bình), các
+   ghi chú (người, giờ, chữ). Dòng đã ẩn: chủ quán thấy kèm *đã ẩn · ai · lúc · lý do*; người đứng quầy không thấy.
+   `GET /table-session-notes/mine?sale_date=…`, lớp `nguoi_quan`: chỉ ghi chú của chính người đọc. **Suy ra:** người đứng
+   quầy được đọc ngày cũ như chủ quán — lời chỉ nói *ai xem*, không nói *xem tới đâu*; chủ repo đổi được.
+8. **Ẩn.** `POST /table-session-ratings/{id}/hiding` · `POST /table-session-notes/{id}/hiding` `{reason}`, lớp `chu_quan`; ghi
+   `hidden_at` · `hidden_by` · `hidden_reason` (lý do 1…500 ký tự) **một lần** — ẩn lại ⇒ `…_already_hidden`; không bỏ ẩn,
+   không xoá (`QD-50`). Ẩn không có hạn ngày (**suy ra**). Khách chấm lại sau khi dòng của máy mình bị ẩn thì dòng mới **hiện**
+   (**suy ra**: lời cho khách chấm lại trong hạn, không nói gì về dòng đã ẩn; chủ repo đổi được).
+9. **Bất biến đề xuất — viết vào `quality/invariants.md` ở `T-520`** cùng test hồi quy và câu đối chiếu (Gate 1i đòi cả ba
+   cùng lúc): *Mỗi (phiên, khoá máy) nhiều nhất MỘT lượt sao hiện hành, sao nguyên 1…5; chữ ghi chú không đổi sau khi ghi;
+   dòng ẩn mang đủ người, lúc, lý do và không bỏ ẩn; không bảng tiền nào có khoá ngoại tới hai sổ.* Vế *hạn hết ngày bán* là
+   luật của cửa, giữ ở tầng 3 bằng test backend `T-521`.
+
+**Rejected alternatives:**
+- *Gắn vào từng lượt gọi hay vào hoá đơn.* Chủ repo chọn phiên bàn (U-140).
+- *Một bảng chung cho sao và chữ.* Hai nhóm người viết, hai quyền đọc; cột rỗng theo loại dòng làm khó ràng buộc.
+- *Khách tìm phiên qua mã QR hiện hành.* Sau khi thu tiền mã trỏ phiên của khách sau — khách vừa ăn xong sẽ chấm nhầm bàn mới.
+- *Trả `table_session_id` cho khách.* Lộ id, đoán được phiên người khác; ADR-153 đã giữ không lộ id.
+- *Bắt khách đăng nhập để chấm.* Chủ repo chọn không (U-144).
+- *Sửa số sao tại chỗ.* Mất vết số cũ; quy ước dữ liệu của repo là sửa có vết.
+- *Cộng trung bình sao ở backend hay FE.* Chưa ai hỏi; hiện từng lượt là đủ để chủ quán đọc. Thêm sau là đổi cộng thêm.
+- *Cho nhân viên trạm đọc mọi ghi chú.* Trái lời U-150.
+
+**Consequences:** năm task con, mỗi task revert được riêng (task sau chỉ thêm, không sửa task trước): `T-520` DB (L2) —
+`rating_ref`, hai bảng, CHECK, chỉ mục duy nhất một phần, quyền vai, bất biến; `T-521` BE + hợp đồng (L2) — năm cửa ghi/đọc,
+mã lỗi mới, dòng ma trận quyền, trường `rating_ref` ở progress; `T-522` FE khách (L1) — khối chấm sao ở `/ban/[ma]`; `T-523`
+FE Vận hành (L1) — sao, ghi chú, ô ghi chú, nút ẩn; `T-524` FE trạm (L1) — ô ghi chú và danh sách *ghi chú của tôi* ở `/tram`
+(trang đang *không một nút* — task ghi lệch có lời). Hợp đồng tăng bậc phụ.
+
+**Applies to:** `T-519` · `T-520` · `T-521` · `T-522` · `T-523` · `T-524` · `master_plan/shop-facts.md` §5.5 · ADR-148 ·
+ADR-153 · ADR-155 · I-024 · `QD-50`.
