@@ -53,6 +53,8 @@ vi.mock("@/lib/realtime/tin-hieu", async (goc) => ({
 }));
 vi.mock("@/app/quay/_components/tu-nha-don-hen", () => ({ TuNhaDonHen: () => null }));
 vi.mock("@/app/chu-quan/_components/thanh-dieu-huong", () => ({ ThanhDieuHuong: () => null }));
+// TKK-05: hộp báo tài khoản khách đã xoá có test riêng (app/chu-quan/hop-bao-xoa-khach.test.tsx); G1 chỉ đo đường của hộp tin.
+vi.mock("@/app/chu-quan/_components/hop-bao-xoa-khach", () => ({ HopBaoXoaKhach: () => null }));
 
 type Tin = components["schemas"]["StationMessage"];
 type Viec = components["schemas"]["MyAssignedTask"];

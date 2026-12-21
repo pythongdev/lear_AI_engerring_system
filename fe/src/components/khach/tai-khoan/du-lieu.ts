@@ -2,28 +2,19 @@
 
 // Dữ liệu trang tài khoản khách (TKK-03): đọc phiên và sổ địa chỉ, ghi qua các cửa ADR-156, sau ghi chỉ đọc lại
 // (ADR-102 điểm 2–3, không ghi tay cache). Khoá bắt đầu bằng tên đường gọi (01-khung-fe.md §6 hàng *Dữ liệu*).
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { call, type ApiFailure, type ApiResult } from "@/lib/api/client";
+import type { ApiResult } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { useApi } from "@/lib/api/provider";
 import { loiTaiKhoan } from "@/lib/auth/messages";
 import { hetPhien, KHOA_KHACH } from "@/lib/khach/session";
+import { KHOA_SO_DIA_CHI } from "@/lib/khach/so-dia-chi";
 import type { ErrorCode } from "@/lib/api/client";
 
 export type HoSo = components["schemas"]["CustomerProfile"];
-export type DiaChi = components["schemas"]["DeliveryAddress"];
-export const KHOA_SO_DIA_CHI = ["customer-accounts", "current", "delivery-addresses"] as const;
+export type { DiaChi } from "@/lib/khach/so-dia-chi";
+export { KHOA_SO_DIA_CHI, useSoDiaChi } from "@/lib/khach/so-dia-chi";
 export const TRAN_DIA_CHI = 5;
-
-export function useSoDiaChi(bat: boolean) {
-  const api = useApi();
-  return useQuery<DiaChi[], ApiFailure>({ queryKey: KHOA_SO_DIA_CHI, enabled: bat, retry: false, queryFn: async () => {
-    const r = await call(api.GET("/customer-accounts/current/delivery-addresses"));
-    if (!r.ok) throw r.failure;
-    return r.data.addresses;
-  } });
-}
 
 /** Đọc lại phiên (và sổ nếu cần) sau một lần ghi; trả true khi có khoá đọc lại lỗi. */
 export function useDocLai() {
