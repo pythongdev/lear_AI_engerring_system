@@ -36,6 +36,7 @@ type Profile struct {
 	Phone           *string `json:"phone"`
 	Email           *string `json:"email"`
 	PendingEmail    *string `json:"pending_email"`
+	HasPassword     bool    `json:"has_password"`
 	DeliveryName    *string `json:"delivery_name"`
 	DeliveryPhone   *string `json:"delivery_phone"`
 	DeliveryAddress *string `json:"delivery_address"`

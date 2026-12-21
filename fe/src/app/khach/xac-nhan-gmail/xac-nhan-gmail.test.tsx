@@ -9,7 +9,7 @@ let query = "ma=ma-thu";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(query), useRouter: () => ({ replace: vi.fn() }), usePathname: () => "/khach/xac-nhan-gmail" }));
 afterEach(cleanup);
 beforeEach(() => { query = "ma=ma-thu"; });
-const profile = { customer_account_id: 1, display_name: "Lan", phone: null, email: null, pending_email: "lan@gmail.com", delivery_name: null, delivery_phone: null, delivery_address: null };
+const profile = { customer_account_id: 1, display_name: "Lan", phone: null, email: null, pending_email: "lan@gmail.com", has_password: true, delivery_name: null, delivery_phone: null, delivery_address: null };
 function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
@@ -36,11 +36,13 @@ it.each([202, 429])("Gmail chờ và gửi lại đúng cửa: %s", async (statu
   const requests: string[] = [];
   render(<ApiProvider fetch={async (req) => {
     requests.push(req.method + " " + new URL(req.url).pathname);
-    return req.method === "GET" ? response(profile) : response(status === 202 ? { status: "ok" } : { code: "verification_rate_limited" }, status);
+    if (req.method === "GET") return response(new URL(req.url).pathname.endsWith("delivery-addresses") ? { addresses: [] } : profile);
+    return response(status === 202 ? { status: "ok" } : { code: "verification_rate_limited" }, status);
   }}><TaiKhoanKhach /></ApiProvider>);
-  await screen.findByText("Gmail lan@gmail.com đang chờ xác nhận");
-  expect(screen.getByText("Đã gửi thư xác nhận tới lan@gmail.com. Mở thư và bấm link trong 24 giờ.")).toBeTruthy();
+  const vung = await screen.findByRole("region", { name: "Xác nhận Gmail" });
+  expect(vung.textContent).toBe("Gmail lan@gmail.com đang chờ xác nhận. Mở thư và bấm link trong 24 giờ.Gửi lại thư xác nhận");
   fireEvent.click(screen.getByRole("button", { name: "Gửi lại thư xác nhận" }));
   await waitFor(() => expect(requests).toContain("POST /api/customer-accounts/current/email-verification"));
+  if (status === 202) expect(await screen.findByText("Đã gửi thư xác nhận tới lan@gmail.com. Mở thư và bấm link trong 24 giờ.")).toBeTruthy();
   if (status === 429) expect(await screen.findByText("Đã gửi nhiều lần, thử lại sau một giờ.")).toBeTruthy();
 });

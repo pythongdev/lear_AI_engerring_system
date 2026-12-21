@@ -38,7 +38,7 @@ func TestI035_GoogleAccountSessionAndEmailCollision(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if a.DisplayName != "Lan" || a.Email == nil || *a.Email != email || a.Phone != nil || len(token) != 43 {
+	if a.DisplayName != "Lan" || a.Email == nil || *a.Email != email || a.Phone != nil || a.HasPassword || len(token) != 43 {
 		t.Fatalf("profile=%+v token=%q", a, token)
 	}
 	current, err := s.current(ctx, token)
@@ -64,6 +64,9 @@ func TestI035_GoogleAccountSessionAndEmailCollision(t *testing.T) {
 	registered, _, err := s.register(ctx, Registration{Email: "password." + email, DisplayName: "Mật khẩu", Password: "mat-khau-123"})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !registered.HasPassword {
+		t.Fatalf("password account has_password=false: %+v", registered)
 	}
 	confirmLast(t, ctx, s, m)
 	s.WithGoogle("client", fakeGoogle{claims: google.Claims{Sub: "new-" + sub, Email: "password." + email}})
