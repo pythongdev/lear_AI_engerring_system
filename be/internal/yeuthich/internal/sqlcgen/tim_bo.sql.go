@@ -7,10 +7,12 @@ package sqlcgen
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const timBo = `-- name: TimBo :one
-SELECT id, kind, name FROM customer_favourite_set
+SELECT id, kind, name, image_code FROM customer_favourite_set
 WHERE id = $1 AND customer_account_id = $2 AND removed_at IS NULL
 `
 
@@ -20,14 +22,20 @@ type TimBoParams struct {
 }
 
 type TimBoRow struct {
-	ID   int64
-	Kind string
-	Name string
+	ID        int64
+	Kind      string
+	Name      string
+	ImageCode pgtype.Text
 }
 
 func (q *Queries) TimBo(ctx context.Context, arg TimBoParams) (TimBoRow, error) {
 	row := q.db.QueryRow(ctx, timBo, arg.ID, arg.CustomerAccountID)
 	var i TimBoRow
-	err := row.Scan(&i.ID, &i.Kind, &i.Name)
+	err := row.Scan(
+		&i.ID,
+		&i.Kind,
+		&i.Name,
+		&i.ImageCode,
+	)
 	return i, err
 }

@@ -199,6 +199,7 @@ type CustomerFavouriteSet struct {
 	Name              string
 	CreatedAt         pgtype.Timestamptz
 	RemovedAt         pgtype.Timestamptz
+	ImageCode         pgtype.Text
 }
 
 type CustomerGoogleIdentity struct {

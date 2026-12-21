@@ -78,14 +78,15 @@ func (h handler) updateSet(c *gin.Context) {
 		return
 	}
 	var in struct {
-		Name  string               `json:"name"`
-		Lines []FavouriteLineInput `json:"lines"`
+		Name     string               `json:"name"`
+		ImageKey *string              `json:"image_key"` // thiếu = null: PUT thay cả bộ (ADR-168 điểm 5)
+		Lines    []FavouriteLineInput `json:"lines"`
 	}
 	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
 		return
 	}
 	out, err := h.s.saveSet(c.Request.Context(), authz.CustomerToken(c.Request), id,
-		FavouriteSetInput{Name: in.Name, Lines: in.Lines})
+		FavouriteSetInput{Name: in.Name, ImageKey: in.ImageKey, Lines: in.Lines})
 	result(c, out, err)
 }
 func (h handler) removeSet(c *gin.Context) {

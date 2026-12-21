@@ -16,15 +16,17 @@ type FavouriteLine struct {
 }
 
 type FavouriteSetInput struct {
-	Kind  string               `json:"kind"`
-	Name  string               `json:"name"`
-	Lines []FavouriteLineInput `json:"lines"`
+	Kind     string               `json:"kind"`
+	Name     string               `json:"name"`
+	ImageKey *string              `json:"image_key"` // thiếu = null (ADR-168 điểm 5)
+	Lines    []FavouriteLineInput `json:"lines"`
 }
 
 type FavouriteSet struct {
 	FavouriteSetID int64           `json:"favourite_set_id"`
 	Kind           string          `json:"kind"`
 	Name           string          `json:"name"`
+	ImageKey       *string         `json:"image_key"`
 	Lines          []FavouriteLine `json:"lines"`
 }
 

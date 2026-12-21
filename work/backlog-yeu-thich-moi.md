@@ -320,7 +320,18 @@ sách, đổi ảnh qua `POST`/`PUT` bộ đang có. Dòng §2 `CLAUDE.md` khôn
 
 **Scope.** `db/migrations/`, `docs/product/2-db/`, `be/internal/yeuthich/`, `docs/product/3-be/openapi.yaml`,
 `docs/product/3-be/01-hop-dong-api.md` (nếu thêm mã lỗi), `fe/src/lib/api/schema.d.ts` (sinh lại). **Đứng trên:** ADR bước
-08; ADR-053, ADR-084. **Nhận việc:**
+08; ADR-053, ADR-084. **Nhận việc:** Claude tự làm 2026-12-21 (Codex hết hạn mức), test viết trước: `db/tests/yt09_favourite_set_image_key.sql` và
+`TestI045_AnhBoMonTheoADR168` · `TestI045_DanhSachAnhBoKhopHopDong` (`be/internal/yeuthich/http_test.go`); **chưa duyệt độc
+lập**. Migration `20261221100000_anh_bo_mon` (bước 68), tài liệu `docs/product/2-db/43-luoc-do-anh-bo-mon.md`, dòng §2
+`CLAUDE.md` thêm file ấy; hợp đồng `0.116.0` (enum `FavouriteSetImageKey`, `FavouriteSet.image_key`, thân `POST`/`PUT` nhận
+`image_key`); `schema.ts` sinh lại. **Lệch có lý do:** (1) cột tên `image_code`, không phải `image_key` như ADR-168 viết lúc
+đầu — `QD-61` buộc mã giá trị mang hậu tố `_code` (QD-60 · QD-62 đỏ khi cột là `image_key`); API giữ `image_key`, ADR-168
+điểm 1 và 3 đã sửa tên cột cùng lượt. (2) Khoá ngoài danh sách trả `invalid_request` field `image_key` (lỗi hình), không thêm
+mã lỗi nên `01-hop-dong-api.md` chỉ thêm dòng lịch sử phiên bản. (3) Tên test theo `QC-17` mang `I045`. (4) ADR-145 điểm 3
+thêm *Sửa đổi* trỏ ADR-168; test YT-03 đọc lại danh sách cột kèm `image_code`; helper `doc` của test backend nay chỉ cấm
+`image_url` · `image_code` (ảnh thực đơn). (5) File type FE là `fe/src/lib/api/schema.ts` (phiếu ghi `schema.d.ts`); hai
+fixture test FE thêm `image_key: null` cho kiểu mới. Bằng chứng: `./scripts/db-check.sh` PASS (68 bước, 81 file test),
+`./scripts/be-check.sh`, `./scripts/gate.sh`.
 
 <a id="yeuthichmoi-10"></a>
 ## YEUTHICHMOI-10 — FE chọn ảnh bộ món

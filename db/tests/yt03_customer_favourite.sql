@@ -97,8 +97,9 @@ BEGIN
      'customer_favourite_line_option.created_at,customer_favourite_line_option.favourite_line_id,customer_favourite_line_option.id,'
      'customer_favourite_line_option.menu_option_id,'
      'customer_favourite_set.created_at,customer_favourite_set.customer_account_id,customer_favourite_set.id,'
-     'customer_favourite_set.kind,customer_favourite_set.name,customer_favourite_set.removed_at' THEN
-    RAISE EXCEPTION 'YT-03: cột của ba bảng yêu thích lệch ADR-145 (không giá, không tên món, không ảnh): %', cols;
+     'customer_favourite_set.image_code,customer_favourite_set.kind,customer_favourite_set.name,customer_favourite_set.removed_at' THEN
+    -- image_code là khoá ảnh trình bày khách chọn cho bộ (ADR-168), không phải ảnh của thực đơn.
+    RAISE EXCEPTION 'YT-03: cột của ba bảng yêu thích lệch ADR-145 · ADR-168 (không giá, không tên món, không ảnh thực đơn): %', cols;
   END IF;
   RAISE NOTICE 'YT-03 đọc lược đồ: %', cols;
 

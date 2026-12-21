@@ -26,6 +26,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -57,10 +59,11 @@ type dong struct {
 }
 
 type bo struct {
-	FavouriteSetID int64  `json:"favourite_set_id"`
-	Kind           string `json:"kind"`
-	Name           string `json:"name"`
-	Lines          []dong `json:"lines"`
+	FavouriteSetID int64   `json:"favourite_set_id"`
+	Kind           string  `json:"kind"`
+	Name           string  `json:"name"`
+	ImageKey       *string `json:"image_key"`
+	Lines          []dong  `json:"lines"`
 }
 
 type tatCa struct {
@@ -213,9 +216,10 @@ func (k khung) doc(token string) tatCa {
 	if st != 200 {
 		k.t.Fatalf("đọc yêu thích: %d %s", st, body)
 	}
-	for _, cam := range []string{"_vnd", "price", "item_name", "image"} {
+	// ADR-145 điểm 3 cấm giá, tên và ảnh của thực đơn; khoá ảnh trình bày khách chọn cho bộ (image_key) là ADR-168.
+	for _, cam := range []string{"_vnd", "price", "item_name", "image_url", "image_code"} {
 		if strings.Contains(body, cam) {
-			k.t.Fatalf("thân đọc yêu thích mang %q — ADR-145 điểm 3 cấm giá, tên, ảnh: %s", cam, body)
+			k.t.Fatalf("thân đọc yêu thích mang %q — ADR-145 điểm 3 cấm giá, tên, ảnh thực đơn: %s", cam, body)
 		}
 	}
 	var out tatCa
@@ -523,5 +527,99 @@ func TestI045_GioiHanNamMuoiDongTim(t *testing.T) {
 	// Thả tim trùng hình đã có vẫn được: chỉ cộng số lượng, không thêm dòng.
 	if d := k.thaTim(a, mon(k.m.cuon, 1, k.m.chay)); d.Quantity != 2 {
 		t.Fatalf("thả tim trùng khi đủ 50 dòng: %+v", d)
+	}
+}
+
+// YEUTHICHMOI-09 (ADR-168): bộ cất một khoá ảnh trình bày trong danh sách của hợp đồng; thiếu = null; khoá lạ bị từ chối;
+// khoá rời danh sách đọc ra null mà dòng giữ nguyên tới lần lưu sau.
+func TestI045_AnhBoMonTheoADR168(t *testing.T) {
+	k := dung(t)
+	a := k.khach("0987000909")
+	tao := func(in map[string]any) bo {
+		t.Helper()
+		st, body := k.goi(a, "POST", "/customer-accounts/current/favourite-sets", in)
+		if st != 200 {
+			t.Fatalf("tạo bộ: %d %s", st, body)
+		}
+		var s bo
+		if err := json.Unmarshal([]byte(body), &s); err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	khoa := func(s *string) string {
+		if s == nil {
+			return "<null>"
+		}
+		return *s
+	}
+	coAnh := tao(map[string]any{"kind": "rieng", "name": "Có ảnh", "image_key": "suat-trung", "lines": []any{mon(k.m.cuon, 1, k.m.chay)}})
+	khongAnh := tao(map[string]any{"kind": "da_luu", "name": "Không ảnh", "lines": []any{mon(k.m.cuon, 1, k.m.chay)}})
+	if khoa(coAnh.ImageKey) != "suat-trung" || khongAnh.ImageKey != nil {
+		t.Fatalf("thân tạo bộ: có ảnh %s, không ảnh %s", khoa(coAnh.ImageKey), khoa(khongAnh.ImageKey))
+	}
+	if all := k.doc(a); khoa(all.Sets[0].ImageKey) != "suat-trung" || all.Sets[1].ImageKey != nil {
+		t.Fatalf("đọc lại: %s · %s", khoa(all.Sets[0].ImageKey), khoa(all.Sets[1].ImageKey))
+	}
+	sua := func(id int64, in map[string]any) (int, string) {
+		return k.goi(a, "PUT", fmt.Sprintf("/customer-accounts/current/favourite-sets/%d", id), in)
+	}
+	if st, body := sua(khongAnh.FavouriteSetID, map[string]any{"name": "Không ảnh", "image_key": "gio", "lines": []any{mon(k.m.cuon, 1, k.m.chay)}}); st != 200 {
+		t.Fatalf("đổi ảnh: %d %s", st, body)
+	}
+	// PUT thay cả bộ: thiếu image_key là bỏ ảnh.
+	if st, body := sua(coAnh.FavouriteSetID, map[string]any{"name": "Có ảnh", "lines": []any{mon(k.m.cuon, 1, k.m.chay)}}); st != 200 {
+		t.Fatalf("sửa bộ không gửi ảnh: %d %s", st, body)
+	}
+	if all := k.doc(a); all.Sets[0].ImageKey != nil || khoa(all.Sets[1].ImageKey) != "gio" {
+		t.Fatalf("sau đổi và bỏ ảnh: %s · %s", khoa(all.Sets[0].ImageKey), khoa(all.Sets[1].ImageKey))
+	}
+	for _, sai := range []any{"khong-co-anh", "Suat-trung", "", 7} {
+		st, body := k.goi(a, "POST", "/customer-accounts/current/favourite-sets", map[string]any{"kind": "rieng", "name": "x", "image_key": sai, "lines": []any{mon(k.m.cuon, 1, k.m.chay)}})
+		var e struct {
+			Code  string `json:"code"`
+			Field string `json:"field"`
+		}
+		_ = json.Unmarshal([]byte(body), &e)
+		if st != 400 || e.Code != "invalid_request" || e.Field != "image_key" {
+			t.Fatalf("khoá ảnh %v: %d %s", sai, st, body)
+		}
+		if st, body = sua(khongAnh.FavouriteSetID, map[string]any{"name": "x", "image_key": sai, "lines": []any{mon(k.m.cuon, 1, k.m.chay)}}); st != 400 || !strings.Contains(body, `"image_key"`) {
+			t.Fatalf("sửa với khoá ảnh %v: %d %s", sai, st, body)
+		}
+	}
+	// Khoá đúng dạng nhưng đã rời danh sách (ADR-168 điểm 4): đọc ra null, dòng giữ nguyên.
+	k.coVet(func(tx pgx.Tx) error {
+		_, err := tx.Exec(k.ctx, `UPDATE shop.customer_favourite_set SET image_code = 'anh-da-bo' WHERE id = $1`, khongAnh.FavouriteSetID)
+		return err
+	})
+	if all := k.doc(a); all.Sets[1].ImageKey != nil {
+		t.Fatalf("khoá rời danh sách phải đọc ra null, được %s", khoa(all.Sets[1].ImageKey))
+	}
+	var con string
+	if err := k.owner.QueryRow(k.ctx, `SELECT image_code FROM shop.customer_favourite_set WHERE id = $1`, khongAnh.FavouriteSetID).Scan(&con); err != nil || con != "anh-da-bo" {
+		t.Fatalf("dòng phải giữ khoá cũ tới lần lưu sau: %q %v", con, err)
+	}
+}
+
+// Danh sách khoá ở backend đúng bằng enum FavouriteSetImageKey của hợp đồng (ADR-168 điểm 2), đọc lúc chạy.
+func TestI045_DanhSachAnhBoKhopHopDong(t *testing.T) {
+	raw, err := os.ReadFile("../../../docs/product/3-be/openapi.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?m)^    FavouriteSetImageKey:\n(?:      .*\n)*?      enum: \[([^\]]*)\]`).FindSubmatch(raw)
+	if m == nil {
+		t.Fatal("hợp đồng chưa có enum FavouriteSetImageKey dạng một dòng")
+	}
+	var hopDong []string
+	for _, v := range strings.Split(string(m[1]), ",") {
+		hopDong = append(hopDong, strings.TrimSpace(v))
+	}
+	got := append([]string{}, yeuthich.AnhBo...)
+	sort.Strings(hopDong)
+	sort.Strings(got)
+	if strings.Join(got, ",") != strings.Join(hopDong, ",") {
+		t.Fatalf("backend %v ≠ hợp đồng %v", got, hopDong)
 	}
 }

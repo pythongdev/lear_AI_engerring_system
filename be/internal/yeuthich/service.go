@@ -196,6 +196,9 @@ func (s *Service) saveSet(ctx context.Context, token string, id int64, in Favour
 		if in.Kind != "rieng" && in.Kind != "da_luu" {
 			return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "kind"}
 		}
+		if !khoaAnhHopLe(in.ImageKey) {
+			return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "image_key"}
+		}
 		if err := validateLines(ctx, tx, in.Lines); err != nil {
 			return err
 		}
@@ -206,7 +209,7 @@ func (s *Service) saveSet(ctx context.Context, token string, id int64, in Favour
 				return err
 			}
 		} else {
-			if err := r.renameSet(ctx, customer, id, in.Name); err != nil {
+			if err := r.renameSet(ctx, customer, id, in.Name, in.ImageKey); err != nil {
 				return err
 			}
 			if err := r.removeSetLines(ctx, customer, id); err != nil {

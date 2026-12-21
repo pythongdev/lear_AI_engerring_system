@@ -21,7 +21,7 @@ const menu: Menu = { categories: [], items: [
   { menu_item_id: 19, item_name: "Giò bán rời", quantity: 1, option_groups: [], surcharges: [] },
 ] }] };
 const tim: Dong = { favourite_line_id: 1, menu_item_id: 17, menu_combo_id: null, quantity: 1, option_ids: [12], portions: [], available: true, unavailable_code: null };
-const bo = (lines: Dong[]): HopBo => ({ kind: "rieng", bo: { favourite_set_id: 7, kind: "rieng", name: "Bộ của tôi", lines } });
+const bo = (lines: Dong[]): HopBo => ({ kind: "rieng", bo: { favourite_set_id: 7, kind: "rieng", name: "Bộ của tôi", image_key: null, lines } });
 let reduce = false;
 const animateCu = Object.getOwnPropertyDescriptor(Element.prototype, "animate");
 beforeEach(() => {

@@ -9032,6 +9032,8 @@ Database cấm `jsonb` ngoài cột `_image` (`QC` kiểu cột) và cấm xoá 
    không cả hai; dòng suất con trỏ dòng combo cha cùng chủ), một bảng lựa chọn của dòng món. Khoá ngoại tới món, combo, lựa chọn.
 3. **Không lưu giá, tên hay ảnh.** Giá tính lại mỗi lần đọc bằng `POST /price-quotes` (FE gọi như giỏ); tên và ảnh đọc từ
    `GET /menu`. Tổng của một bộ là tổng giá các dòng — bộ món của khách **không** phải combo của quán, không có giá riêng hay giảm giá.
+   *Sửa đổi 2026-12-21 (ADR-168, YEUTHICHMOI-09):* bộ món cất thêm **khoá ảnh trình bày khách tự chọn** (`image_key`); đó
+   không phải ảnh của thực đơn — ảnh món vẫn đọc từ `GET /menu`, không chụp vào yêu thích.
 4. **Kiểm khi ghi bằng đúng bước kiểm của hàm giá**: món/combo/lựa chọn không có, nhóm thiếu lựa chọn, suất không khớp combo ⇒ cùng mã
    lỗi với `price-quotes`. Không viết bước kiểm thứ hai.
 5. **Món ngừng bán, combo ẩn, lựa chọn ẩn sau khi đã lưu:** dòng vẫn giữ và vẫn đọc ra, kèm cờ *không còn bán* do backend tính tại lúc
@@ -10287,7 +10289,8 @@ chín ảnh trình bày có sẵn trong `fe/public/images/san-pham/` (khối `Ch
 lên đã sống trong kho tệp `BANHCUON_FILE_DIR` (ADR-142); `AnhSanPham` dùng chính các ảnh trình bày kia làm ảnh dự phòng.
 
 **Decision:**
-1. **Bộ lưu một khoá ảnh**, cột `customer_favourite_set.image_key text NULL`: `NULL` = chưa chọn, FE vẽ ô trống viền đứt có
+1. **Bộ lưu một khoá ảnh**, cột `customer_favourite_set.image_code text NULL` (hậu tố `_code` theo `QD-61`; API gọi trường là
+   `image_key` — tên cột sửa 2026-12-21 ở `YEUTHICHMOI-09`): `NULL` = chưa chọn, FE vẽ ô trống viền đứt có
    biểu tượng và chữ *Thêm ảnh*. Áp cho cả bộ `rieng` và `da_luu`. Không tệp nào của khách, không ảnh tải lên.
 2. **Danh sách ảnh hợp lệ có một owner: enum `FavouriteSetImageKey` trong `docs/product/3-be/openapi.yaml`** (hợp đồng thắng
    code, ADR-084). Lượt đầu chín khoá, theo đúng chín ảnh của bản thiết kế: `suat-trung` · `suat-gio` · `suat-day-du` ·
@@ -10295,7 +10298,7 @@ lên đã sống trong kho tệp `BANHCUON_FILE_DIR` (ADR-142); `AnhSanPham` dù
    cùng tập và một test đọc enum từ hợp đồng lúc chạy để hai bên không lệch; FE ánh xạ khoá → tệp trong
    `fe/public/images/san-pham/` bằng một `Record` trên kiểu sinh ra, nên thiếu một khoá thì không biên dịch được. **Thêm hay
    bỏ ảnh là việc của lập trình** (đổi hợp đồng, tăng phiên bản), chủ quán không tự thêm trên trang.
-3. **Database chỉ kiểm dạng khoá** (`customer_favourite_set_image_key_format_check`: `^[a-z0-9-]{1,40}$`), không chép danh
+3. **Database chỉ kiểm dạng khoá** (`customer_favourite_set_image_code_format_check`: `^[a-z0-9-]{1,40}$`), không chép danh
    sách: bỏ một khoá khỏi danh sách không cần migration và không làm hỏng dòng cũ.
 4. **Khoá rời danh sách thì bộ về ô trống** (lời chủ repo): backend **đọc** trả `image_key: null` cho khoá không còn trong
    danh sách; dòng trong database giữ nguyên tới lần khách lưu bộ kế tiếp. Nhờ vậy FE không bao giờ nhận khoá lạ, và lần lưu

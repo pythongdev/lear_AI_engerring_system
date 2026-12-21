@@ -7,21 +7,29 @@ package sqlcgen
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const themBo = `-- name: ThemBo :one
-INSERT INTO customer_favourite_set (customer_account_id, kind, name)
-VALUES ($1, $2, $3) RETURNING id
+INSERT INTO customer_favourite_set (customer_account_id, kind, name, image_code)
+VALUES ($1, $2, $3, $4) RETURNING id
 `
 
 type ThemBoParams struct {
 	CustomerAccountID int64
 	Kind              string
 	Name              string
+	ImageCode         pgtype.Text
 }
 
 func (q *Queries) ThemBo(ctx context.Context, arg ThemBoParams) (int64, error) {
-	row := q.db.QueryRow(ctx, themBo, arg.CustomerAccountID, arg.Kind, arg.Name)
+	row := q.db.QueryRow(ctx, themBo,
+		arg.CustomerAccountID,
+		arg.Kind,
+		arg.Name,
+		arg.ImageCode,
+	)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
