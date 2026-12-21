@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — trang theo dõi đơn của khách `/khach/don` theo bản thử ui-ux-pro-max (`DKL-01`…`DKL-09`)
+# Sổ mô tả — trang theo dõi đơn của khách `/khach/don` theo bản thử ui-ux-pro-max (`DKL-01`…`DKL-10`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-10 bởi T-440**.
 Lane **DKL** (*đơn khách — lượt*). Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để
@@ -297,6 +297,54 @@ chứng: test viết trước `khach/dkl08.test.tsx` đỏ 8/8 trước code, xa
 chụp `/khach/don` và [bản thiết kế][html] ở 390 px sáng/tối cùng trạng thái, đặt cạnh nhau từng khối của bảng đối chiếu; rà
 checklist `fe-nhat-quan` toàn trang; đo `scrollWidth` = 390. Lệch thì mở bước sửa hoặc ghi lý do ở dòng §2.
 **Acceptance** bảng khối → *khớp* / *lệch có lý do* / *bước sửa*, kèm đường dẫn ảnh; không khối nào bỏ trống.
+**Nhận việc** 2026-12-21 — Claude Code, worktree `../lean_wt/DKL-09` (nhánh `DKL-09`, nền `P4A-01` `2c94b3e0`). Người duyệt:
+chưa có người duyệt độc lập. **Xong 2026-12-21.**
+
+Cách chụp: trang thật chạy dev (`fe/` của nền trên, cổng 3000), mọi lời gọi `/api/**` bị chặn trong trình duyệt và trả dữ
+liệu mồi theo từng trạng thái (đơn #1052 giao tận nơi 80.000đ gồm suất trứng tái × 2, combo đầy đủ chín, canh × 2; đơn #1053
+đến lấy chờ nhận; ba đơn cũ đã xong) — không chạm backend; bản thiết kế chọn đúng trạng thái trên ô *Trạng thái*. 390 × 844,
+sáng và tối, đủ mười một trạng thái: 44 ảnh `that-*`/`mau-*` và 22 ảnh ghép cạnh nhau `canh/<trạng thái>-<sáng|tối>.png` ở
+`../lean_wt/_claude_logs/DKL-09/` (ngoài repo), script `chup.js`, số đo `do.json`: cả 22 lần chụp trang thật
+`scrollWidth` = 390, không điều khiển nào dưới 44 px (nút, liên kết, `summary`, thanh tab), không `pageerror`, không lời gọi
+nào thiếu dữ liệu giả.
+
+| Khối của bản thiết kế | Kết quả | Ghi chú |
+|---|---|---|
+| `KhungKhach` tiêu đề + mốc đọc + nút *Đọc lại đơn* | **bước sửa → DKL-10** | chữ, chấm, nút khớp; nhưng trang thật bọc **cả trang** trong một thẻ viền (`KhungKhach` mặc định `vien`), bản thiết kế là thanh đầu phẳng có vạch dưới, từng khối là thẻ riêng |
+| `BaoDaGui` | khớp | màu `success` |
+| `TheLuotCuaBan` (sáu ca) | khớp · lệch có lý do | câu từ chối/huỷ theo lời DKL-01 (a) đã ghi §2; nhãn *Đã xác nhận* · *Đang làm* nền trung tính thay xanh *info* — repo chưa có token *info*, cùng lý do với `DonTrenMay` (ghi thêm vào §2 ở bước này) |
+| `CacBuocDon` | khớp | ẩn khi từ chối |
+| `MonDaDat` | **bước sửa → DKL-10** | dòng món, canh gộp, Tổng, câu cuối khớp; lệch: khối không phải thẻ riêng; ô *Số lượng N* là chữ trơn thay ô viền; tiêu đề mục gập cỡ nhỏ màu chữ thường thay chữ lớn màu nhấn, viền mục gập nhạt hơn |
+| `ThongTinDon` | khớp · lệch có lý do | *Đặt lúc* ghi ngày đủ thay *hôm nay* — đã ghi §2 (DKL-07) |
+| `DonKhac` *Đơn đang chờ · N* | khớp · lệch có lý do · **bước sửa → DKL-10** | đơn theo dõi mặc định là #1053 (mới nhất chưa xong, luật §2 DKL-04), bản thiết kế để #1052 — lệch có lý do; kiểu dòng → DKL-10 |
+| `DonKhac` *Đơn trước* + *Xem tất cả* | lệch có lý do · **bước sửa → DKL-10** | *Xem tất cả* chỉ hiện khi còn trang (`next_before_id`), đã ghi §2 (DKL-07); lệch chưa có lý do: mỗi dòng là thẻ rời thay **một** thẻ chia vạch, tiêu đề mục chữ thường đậm thay chữ hoa nhỏ màu phụ, nhãn trạng thái nền đặc thay nền nhạt, dòng phụ *giờ · ngày* thay *ngày giờ* |
+| Chân *Đặt thêm món* · *Đơn đã đặt* | khớp | |
+| `DonTrenMay` | khớp · lệch có lý do | nền `muted` thay xanh *info*, đã ghi §2 (DKL-08); không mục *Đơn trước* |
+| `LoiDocKhach` (giữ bản cũ) | khớp | khối `role="alert"`, mốc, *Đọc lại ngay*, thân mờ |
+| Rỗng | khớp | |
+| Khung xương | khớp | |
+| Token sáng/tối | lệch có lý do | nền tối của trang thật là xám trung tính theo token `globals.css`, bản thiết kế xanh than — token của repo thắng bản thử (ADR-102 điểm 5); ghi thêm vào §2 |
+| Thanh tab khách | lệch có lý do | `ThanhTabKhach` chung có thêm mục *Chat* và nút đổi sáng/tối nổi — khung chung của mọi trang khách, không riêng màn này; ghi thêm vào §2 |
+
+Checklist `fe-nhat-quan` toàn trang: L1 khoá đọc theo tên cửa (`customer-accounts`·`current`·`orders`, `online-orders`·
+`lookup`) — đạt; L2 chữ lỗi qua `loiTaiKhoan` — đạt; L3 tiền chỉ định dạng `line_total_vnd`/`total_vnd`, số bánh là đếm số
+cái — đạt; L4 · L5 màn chỉ đọc — không áp dụng; L6 khung xương / nút quay khi đọc lại — đạt; L7 giữ bản cũ, mốc, đọc lại —
+đạt (ảnh `loi`); L8 giờ `Asia/Ho_Chi_Minh` — đạt; L9 401 không chuyển trang — đạt (ảnh `may`); L10 lớp `call` + type sinh —
+đạt; U1 tầng component đúng (`dem-thanh-phan.ts` ở tầng 2) — đạt; U2 không bộ UI ngoài — đạt; U3 không CSS riêng — không áp
+dụng; U4 không mã màu viết thẳng, sáng/tối đã xem — đạt; U5 bốn trạng thái đọc — đạt; U6 `aria-current`, `role=status/alert`,
+nhãn nút — đạt; U7 `ThanhTabKhach` mục *Đơn đã đặt* — đạt; U8 `scrollWidth` 390 — đạt; U9 dành cho chủ quán — không áp dụng.
+
+<a id="dkl-10"></a>
+### DKL-10 — Khung trang, thẻ *Món bạn đã đặt* và danh sách đơn theo bản thiết kế (từ nghiệm thu DKL-09)
+
+**Mức** L1 (chỉ `fe/`, không đổi hợp đồng). **Ai** Claude. **Chờ** DKL-09. Mở 2026-12-21 ở DKL-09.
+**Làm** bốn chỗ *bước sửa* của bảng DKL-09: (1) `/khach/don` bỏ thẻ viền bao cả trang — đầu trang phẳng, từng khối là thẻ
+riêng như bản thiết kế (chỉ màn này; `KhungKhach` giữ mặc định cho màn khác); (2) `MonDaDat` thành thẻ riêng, ô *Số lượng N*
+có viền, tiêu đề mục gập cỡ 16 px màu nhấn, viền mục gập màu nhấn nhạt; (3) `DonKhac`: mỗi mục (*Đơn đang chờ · N*, *Đơn
+trước*) là **một** thẻ chia vạch, tiêu đề mục chữ hoa nhỏ màu phụ, dòng đang theo dõi nền nhấn nhạt; nhãn trạng thái của
+dòng nền nhạt như thẻ lượt; dòng phụ *kênh · ngày giờ*. Không đổi dữ liệu, thứ tự, nhãn truy cập hay luật đọc.
+**Acceptance** test cũ của màn (`khach.test.tsx`, `dkl0*.test.tsx`, `don-vua-dat.test.tsx`) xanh, chỉ sửa ở chỗ bày đổi;
+chụp lại 22 ảnh như DKL-09, `scrollWidth` 390, không điều khiển dưới 44 px; `check-fe-rules` xanh; gate xanh.
 **Nhận việc**
 
 [↑ đầu file](#top)
