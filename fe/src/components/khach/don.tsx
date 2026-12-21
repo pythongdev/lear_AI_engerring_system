@@ -20,7 +20,7 @@ import { TheLuotCuaBan } from "./the-luot";
 
 type Don = components["schemas"]["CustomerOrder"];
 
-// DKL-04 (cách đọc 3 của work/backlog-don-khach-luot.md): đơn chưa xong = khác bốn trạng thái kết thúc.
+// DKL-04 (cách đọc 3 của work/backlog_done/backlog-don-khach-luot.md): đơn chưa xong = khác bốn trạng thái kết thúc.
 const XONG = new Set(["delivered", "completed", "rejected", "cancelled"]);
 export const chuaXong = (d: Don) => !XONG.has(d.status);
 // Đơn đang theo dõi: đơn khách vừa chọn (DKL-07), không thì đơn `vua-dat`, không thì đơn chưa xong mới nhất, không thì đơn

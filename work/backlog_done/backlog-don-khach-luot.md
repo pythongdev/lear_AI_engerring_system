@@ -359,7 +359,7 @@ cho thẻ lượt và dòng đơn). Không đổi dữ liệu, thứ tự, nhãn
 
 [↑ đầu file](#top)
 
-[html]: ../docs/product/4-fe/thiet_ke/styke/don-khach-luot-ui-ux-pro-max.html
-[html-cu]: ../docs/product/4-fe/thiet_ke/styke/don-khach-ui-ux-pro-max.html
-[khung]: ../docs/product/4-fe/01-khung-fe.md
-[api]: ../docs/product/3-be/openapi.yaml
+[html]: ../../docs/product/4-fe/thiet_ke/styke/don-khach-luot-ui-ux-pro-max.html
+[html-cu]: ../../docs/product/4-fe/thiet_ke/styke/don-khach-ui-ux-pro-max.html
+[khung]: ../../docs/product/4-fe/01-khung-fe.md
+[api]: ../../docs/product/3-be/openapi.yaml

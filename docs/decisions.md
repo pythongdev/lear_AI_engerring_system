@@ -9798,7 +9798,7 @@ là cách đọc chưa xác nhận ghi ở chỗ ấy.
 *lượt 2026-12-10* (chủ repo trả lời DKL-01 (b): *ai tới trước ăn trước* áp cả cho đơn web; đơn gấp và đơn khách bận để
 `T-442`). Cơ chế dưới đây là thiết kế của phiên.
 
-**Context:** trang theo dõi đơn khách `/khach/don` (lane DKL, `work/backlog-don-khach-luot.md`) cần trả lời *bao giờ tới
+**Context:** trang theo dõi đơn khách `/khach/don` (lane DKL, `work/backlog_done/backlog-don-khach-luot.md`) cần trả lời *bao giờ tới
 lượt mình*. ADR-153 điểm 3 đã có `orders_ahead` cho bàn QR với mốc là đơn sớm nhất còn chờ của phiên; đơn web (giao tận nơi,
 đến lấy) không có phiên, và `CustomerOrder` — hình chung của `GET /customer-accounts/current/orders` và
 `POST /online-orders/lookup` — chưa có số này.
