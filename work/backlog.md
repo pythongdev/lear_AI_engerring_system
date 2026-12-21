@@ -123,7 +123,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
-- [ ] T-514 **Bàn sắp phục vụ trên trang Vận hành chưa có nút để bắt đầu phục vụ (bếp làm xong, đem ra lần đầu)** — L2 (ghi mẻ và đem ra qua cửa có sẵn), chủ repo yêu cầu 2026-12-21; Claude tự làm (Codex hết hạn mức), chưa có người duyệt độc lập · [chi tiết](#t-514)
+- [x] T-514 **Bàn sắp phục vụ trên trang Vận hành chưa có nút để bắt đầu phục vụ (bếp làm xong, đem ra lần đầu)** — L2 (ghi mẻ và đem ra qua cửa có sẵn), chủ repo yêu cầu 2026-12-21; Claude tự làm (Codex hết hạn mức), chưa có người duyệt độc lập · [chi tiết](#t-514); **xong 2026-12-21** (Claude, worktree `T-514`, chưa duyệt độc lập): nút *Bắt đầu phục vụ*, chạy thật Bàn 08 sang *Đang phục vụ*
 - [x] T-513 **Bản thiết kế Yêu thích mới chưa có backlog để chuyển thành code** — L1, chủ repo yêu cầu 2026-12-20; Claude làm · [chi tiết](#t-513); **xong 2026-12-20**: lane `YEUTHICHMOI-01…11` ở `work/backlog-yeu-thich-moi.md`, mở `U-139`, dòng §2 `CLAUDE.md`
 - [x] T-512 **Vận hành chưa có nút Tính tiền, Đóng bàn (thu tiền) và Dọn bàn** — L2 (FE ghi tiền vào két qua cửa có sẵn), chủ repo yêu cầu 2026-12-20; là phần B của T-227; Claude tự làm (Codex hết hạn mức, chủ repo *"làm T-512 luôn đi"*), chưa có người duyệt độc lập · [chi tiết](#t-512); **xong 2026-12-20** (Claude, worktree `T-512`, chưa duyệt độc lập): khối *Thu tiền và dọn bàn*, Sơ đồ thêm *Chờ dọn*, chạy thật một vòng trên `make dev`
 - [x] DKL-08 **Trạng thái và sáng/tối của `/khach/don` chưa theo bản thiết kế** — L1, Claude tự làm (Codex hết hạn mức; chủ repo giao 2026-12-20), lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-08); **xong 2026-12-20** (Claude, worktree `DKL-08`, chưa duyệt độc lập): báo đơn trên máy, lỗi đọc giữ bản cũ, rỗng, khung xương, màu qua token
@@ -949,6 +949,16 @@ hoặc người đứng quầy); cửa bấm mẻ cần nhận ca, từ chối t
 - A5 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
 - A6 — Chạy thật trên `make dev`: một bàn sắp phục vụ → *Xong* → *Đem ra* → bàn sang *Đang phục vụ*; chụp 390 px sáng/tối, đo
   điều khiển ≥ 44 px, không cuộn ngang.
+
+**Bàn giao (2026-12-21).** Thực hiện: Claude (Codex hết hạn mức), worktree `../lean_wt/T-514`, nhánh `T-514`, nền P4A-01 `2c94b3e0`,
+nhập P4A-01. Duyệt: **chưa có người duyệt độc lập**. File: `bat-dau-phuc-vu.tsx` (mới, dùng lại `useViecTram` · `loiMe` của màn
+quầy), `cot-van-hanh.ts` (`tenThu` chuyển sang đây để dùng chung), `van-hanh.tsx`, `van-hanh.css`, test `bat-dau.test.tsx` (6 ca,
+A1–A4), dòng màn ở `docs/product/4-fe/01-khung-fe.md`. Bằng chứng: `./scripts/gate.sh` xanh, `fe-check` PASS (1524 test, build).
+A6 trên `make dev` (backend thật, chủ quán nhận ca): Bàn 08 đơn quầy 2 Giò → *Bắt đầu phục vụ* → ngăn gom *Giò · Gấp bánh · chờ 2*
+và *nước chấm · Canh · chờ 1* → hai lần *Xong* ghi hai mẻ → *Đem ra* Giò 2 → *Đã ghi đem ra 2 cái Giò cho Bàn 08*, nút biến mất, thẻ
+Bàn 08 có ở Tổng thiếu; không lỗi trang, không cuộn ngang. Ảnh đầu cho thấy nút đứng riêng dưới thẻ dễ lẫn sang bàn dưới — sửa ở
+commit thứ hai (thẻ và nút một khung, đánh dấu chọn chuyển lên khung). Ô tick 22 px của Cộng thử là có sẵn (vùng chạm là cả nhãn).
+Ảnh và script: `../lean_wt/_claude_logs/T-514/`. Thấy ngoài task: thẻ bàn sắp phục vụ ghi *· 0đ* dù đơn có tiền — chưa tra.
 
 <a id="t-512"></a>
 ### T-512 — Nút Tính tiền, Đóng bàn và Dọn bàn ở trang Vận hành
