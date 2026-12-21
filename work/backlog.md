@@ -93,11 +93,11 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## Ready
 - [ ] T-517 **Vận hành chưa có ô ghi đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"* · [chi tiết](#t-517)
 - [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
-- [ ] T-520 **ĐANG CHỜ ADR-168 — chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), sau khi chủ repo duyệt ADR-168, mở 2026-12-21 ở T-519 · [chi tiết](#t-520)
-- [ ] T-521 **ĐANG CHỜ ADR-168 — chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520 · [chi tiết](#t-521)
-- [ ] T-522 **ĐANG CHỜ ADR-168 — trang QR của bàn chưa cho khách chấm sao** — L1 (FE khách), sau T-521 · [chi tiết](#t-522)
-- [ ] T-523 **ĐANG CHỜ ADR-168 — trang Vận hành chưa hiện sao, ghi chú và nút ẩn của phiên bàn** — L1 (FE Vận hành), sau T-521 · [chi tiết](#t-523)
-- [ ] T-524 **ĐANG CHỜ ADR-168 — màn trạm chưa cho nhân viên ghi chú phiên bàn và đọc lại dòng mình viết** — L1 (FE trạm), sau T-521 · [chi tiết](#t-524)
+- [ ] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-168 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520)
+- [ ] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520 · [chi tiết](#t-521)
+- [ ] T-522 **trang QR của bàn chưa cho khách chấm sao** — L1 (FE khách), sau T-521 · [chi tiết](#t-522)
+- [ ] T-523 **trang Vận hành chưa hiện sao, ghi chú và nút ẩn của phiên bàn** — L1 (FE Vận hành), sau T-521 · [chi tiết](#t-523)
+- [ ] T-524 **màn trạm chưa cho nhân viên ghi chú phiên bàn và đọc lại dòng mình viết** — L1 (FE trạm), sau T-521 · [chi tiết](#t-524)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 - [ ] TKK-05 **Form đặt món chưa chọn được địa chỉ đã nhớ, chủ quán chưa thấy hộp báo tài khoản khách đã xoá** — L2, tách từ TKK-03 2026-12-21 (Acceptance 4 và 4b cũ), sau TKK-03 · [mô tả](#tkk-05)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
@@ -122,7 +122,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
-- [ ] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế, **chờ chủ repo duyệt ADR-168** · [chi tiết](#t-519)
+- [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-168 chủ repo duyệt cùng ngày, mở T-520…T-524
 - [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
 - [x] TKK-03 **Trang tài khoản khách chưa dùng sổ địa chỉ, chưa đổi được tên · số · Gmail, chưa xoá được tài khoản** — L2, Claude làm (chủ repo chọn 2026-12-21, chưa có người duyệt độc lập), theo bản thiết kế `tai-khoan-khach-ui-ux-pro-max-v2.html`; form đặt món và hộp thoại chủ quán tách sang TKK-05 · [mô tả](#tkk-03)
 - [x] YEUTHICHMOI-07 **Màn dựng chưa chia được nhân theo từng cái bánh** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-06; `U-139` đóng 2026-12-21 (chủ repo: *có*), lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-07) · **xong 2026-12-21** (Claude tự làm, chưa duyệt độc lập)
@@ -930,13 +930,13 @@ duyệt trước khi giao task con đầu tiên; mỗi task con revert được 
 **Đã làm (2026-12-21, Claude).** Ba lượt hỏi có sẵn phương án, mười hai câu, chủ repo trả lời cả mười hai: U-140…U-151 mở và
 đóng cùng ngày, lời ở `master_plan/shop-facts.md` §5.5; thêm lời nước chấm cho T-517 (§6 quy tắc 6). Thiết kế **ADR-168**
 (*Đề xuất*). Bất biến mới đề xuất ở ADR-168 điểm 9, viết vào `quality/invariants.md` ở T-520 cùng test và câu đối chiếu (Gate 1i
-đòi cả ba cùng lúc), nên commit này không sửa file ấy. **Còn lại: chủ repo duyệt ADR-168**; duyệt xong thì đổi *Status* sang
-*Đã chốt*, bỏ chữ *ĐANG CHỜ* ở T-520…T-524 và tick task này.
+đòi cả ba cùng lúc), nên commit này không sửa file ấy. **Chủ repo duyệt ADR-168 2026-12-21** (*"duyệt ADR-168, tiếp tục T-520"*), không đổi
+điểm nào; T-520 giao cho một phiên khác.
 
 <a id="t-520"></a>
 ### T-520 — Lược đồ sao và ghi chú của phiên bàn (ADR-168)
 
-L2, sau khi ADR-168 được duyệt. Migration mới (một lát, revert bằng down của chính nó): cột `table_session.rating_ref`
+L2, ADR-168 đã duyệt 2026-12-21. Migration mới (một lát, revert bằng down của chính nó): cột `table_session.rating_ref`
 (32 hex, duy nhất, NOT NULL, điền cho phiên cũ); bảng `table_session_rating` (phiên, `device_key` uuid, `stars` 1…5,
 `replaced_at`, `hidden_at` · `hidden_by` · `hidden_reason`); bảng `table_session_note` (phiên, người, `body` 1…500, ẩn như
 trên). Tài liệu lát mới ở `docs/product/2-db/` theo khuôn các lát trước, dòng §2 `CLAUDE.md`.

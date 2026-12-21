@@ -10283,8 +10283,8 @@ ADR-114). Điện thoại ghi âm trong trình duyệt bằng `MediaRecorder`: C
 
 ## ADR-168 — Nhận xét của một phiên bàn là hai sổ: sao của khách theo khoá máy và mã phiên ngẫu nhiên, chữ của người quán theo người; cùng hạn hết ngày bán, chỉ chủ quán ẩn có lý do
 
-**Status:** **Đề xuất** 2026-12-21 — Claude Code viết ở `T-519`, mức **L3**; **chờ chủ repo duyệt** trước khi giao task con đầu
-tiên (`T-520`). Lời quán: `master_plan/shop-facts.md` §5.5 (chủ repo chọn 2026-12-21, đóng U-140…U-151). Mọi cơ chế dưới
+**Status:** **Đã chốt** 2026-12-21 — Claude Code viết ở `T-519`, mức **L3**; chủ repo duyệt cùng ngày (*"duyệt ADR-168"*),
+không đổi điểm nào, kể cả ba chỗ *suy ra* ở điểm 3 · 7 · 8. Lời quán: `master_plan/shop-facts.md` §5.5 (chủ repo chọn 2026-12-21, đóng U-140…U-151). Mọi cơ chế dưới
 đây là thiết kế của phiên; chỗ nào là suy ra thì ghi rõ.
 
 **Context:** Chủ repo muốn *"lấy thêm nhận xét của khách nữa hoặc chủ comment cho lượt phục vụ này"*. Lời §5.5: gắn vào
