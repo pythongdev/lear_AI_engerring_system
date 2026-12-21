@@ -263,6 +263,23 @@ describe("YT-05 trang Yêu thích — ghi", () => {
   });
 });
 
+describe("YEUTHICHMOI-01 lời mở, dải ba số đếm và thẻ mời", () => {
+  it("DemNhanh đếm dòng tim, dòng còn bán và số bộ từ GET favourites", async () => {
+    mo();
+    const dem = await screen.findByRole("list", { name: "Tóm tắt yêu thích" });
+    const o = within(dem).getAllByRole("listitem").map((li) => li.textContent);
+    // 3 dòng tim (1 dòng hết bán), 2 bộ (một riêng, một đã lưu).
+    expect(o).toEqual(["3món yêu thích", "2còn bán hôm nay", "2bộ món"]);
+  });
+  it("chưa đăng nhập: không có dải số đếm, thẻ mời có hai dòng lợi ích và nút Đăng nhập", async () => {
+    mo(undefined, () => ({ status: 401, body: { code: "unauthenticated" } }));
+    await screen.findByRole("link", { name: "Đăng nhập" });
+    expect(screen.getByText("Thả tim món ở thực đơn, lần sau gọi lại ngay")).toBeTruthy();
+    expect(screen.getByText("Gom món quen thành bộ, thêm cả bộ vào giỏ")).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Tóm tắt yêu thích" })).toBeNull();
+  });
+});
+
 describe("YT-05 trang Yêu thích — phiên và lỗi đọc", () => {
   it("chưa đăng nhập: mời đăng nhập, không tự chuyển trang, không tính giá, không lưu trên máy", async () => {
     const { calls } = mo(undefined, () => ({ status: 401, body: { code: "unauthenticated" } }));

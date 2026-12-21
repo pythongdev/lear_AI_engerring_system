@@ -178,8 +178,12 @@ describe("YT-05 lọc, giá và phiên", () => {
   });
   it("YEUTHICH-07: danh sách rỗng giữ câu mời và liên kết Xem thực đơn", async () => {
     const r = mo({ doc: () => ok({ lines: [], sets: [] }) });
-    const loiMoi = await screen.findByText("Bạn chưa lưu món yêu thích.");
+    // YEUTHICHMOI-01: câu mời thành tiêu đề + câu hướng dẫn theo bản thiết kế v2.
+    const loiMoi = await screen.findByRole("heading", { name: "Bạn chưa lưu món yêu thích" });
     expect(loiMoi.parentElement?.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    expect(screen.getByText("Bấm tim ở món bất kỳ trong thực đơn, món sẽ hiện ở đây.")).toBeTruthy();
+    const dem = screen.getByRole("list", { name: "Tóm tắt yêu thích" });
+    expect(dem.textContent).toBe("0món yêu thích0còn bán hôm nay0bộ món");
     const link = screen.getByRole("link", { name: "Xem thực đơn" });
     expect(link.getAttribute("href")).toBe("/dat-mon");
     expect(link.getAttribute("data-slot")).toBe("button");

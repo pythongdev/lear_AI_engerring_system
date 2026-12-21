@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, Plus, ShoppingCart, TriangleAlert, X } from "lucide-react";
+import { Check, Heart, Plus, ShoppingCart, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
@@ -38,11 +38,17 @@ export function YeuThichKhach() {
     <div className="yt-theme yt-page min-w-0 space-y-6">
     <header className="yt-hero"><p className="yt-eyebrow">MÓN QUEN, LUÔN Ở ĐÂY</p>
       <h2>Hôm nay ăn món mình thích <Heart aria-hidden="true" /></h2><p className="yt-muted">Lưu món ngon, chọn lại thật nhanh cho bữa sau.</p>
+      {/* YEUTHICHMOI-01: chỉ đếm dòng của GET favourites, không tính tiền; ẩn khi chưa đăng nhập và lúc tải lần đầu. */}
+      {!canDangNhap && doc.data && <DemNhanh data={doc.data} />}
     </header>
     {canDangNhap ? <section className="yt-create yt-guest">
       <Heart aria-hidden="true" />
       <h2>Đăng nhập để giữ món yêu thích</h2>
       <p className="yt-muted">Đăng nhập để xem và lưu món yêu thích của bạn.</p>
+      <ul className="yt-guest-benefits">
+        <li><Check aria-hidden="true" />Thả tim món ở thực đơn, lần sau gọi lại ngay</li>
+        <li><Check aria-hidden="true" />Gom món quen thành bộ, thêm cả bộ vào giỏ</li>
+      </ul>
       <Button asChild className="yt-create-button"><Link href="/khach/dang-nhap">Đăng nhập</Link></Button>
     </section> : <>
       <KhoiTrangThaiDoc dangTaiLanDau={doc.isPending || menu.isPending}
@@ -62,6 +68,14 @@ export function YeuThichKhach() {
     </>}
     </div>
   </KhungKhach>;
+}
+
+function DemNhanh({ data }: { data: components["schemas"]["Favourites"] }) {
+  return <ul className="yt-stats" aria-label="Tóm tắt yêu thích">
+    <li><b>{data.lines.length}</b><span>món yêu thích</span></li>
+    <li data-tone="ok"><b>{data.lines.filter((d) => d.available).length}</b><span>còn bán hôm nay</span></li>
+    <li><b>{data.sets.length}</b><span>bộ món</span></li>
+  </ul>;
 }
 
 function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
@@ -115,7 +129,8 @@ function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
           {conBanHien.length > 0 && <><h3 className="yt-group-heading">Còn bán ({conBanHien.length})</h3><ul className="yt-rows" aria-label={`Còn bán (${conBanHien.length})`}>{conBanHien.map(dongMon)}</ul></>}
           {hetHien.length > 0 && <><h3 className="yt-group-heading">Tạm hết ({hetHien.length})</h3><ul className="yt-rows" aria-label={`Tạm hết (${hetHien.length})`}>{hetHien.map(dongMon)}</ul></>}
         </>}
-      {!data.lines.length && <div className="yt-empty yt-empty-favourites"><Heart aria-hidden="true" /><p>Bạn chưa lưu món yêu thích.</p>
+      {!data.lines.length && <div className="yt-empty yt-empty-favourites"><Heart aria-hidden="true" /><h3>Bạn chưa lưu món yêu thích</h3>
+        <p>Bấm tim ở món bất kỳ trong thực đơn, món sẽ hiện ở đây.</p>
         <Button asChild variant="outline"><Link href="/dat-mon">Xem thực đơn</Link></Button>
       </div>}
     </section>

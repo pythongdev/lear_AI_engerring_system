@@ -105,7 +105,15 @@ trạng thái rỗng có câu *Bấm tim ở món bất kỳ trong thực đơn�
 
 **Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/yeu-thich.css`,
 `fe/src/app/khach/yeu-thich/`, `docs/product/4-fe/01-khung-fe.md`. **Đứng trên:** `01-khung-fe.md` §2 dòng `/khach/yeu-thich`,
-§6 *Chỉ báo tải*, *Mất kết nối*; ADR-152. **Nhận việc:**
+§6 *Chỉ báo tải*, *Mất kết nối*; ADR-152. **Nhận việc** 2026-12-21 — Claude Code tự làm (chủ repo: *"hãy làm tiếp các task
+trên"*; Codex hết hạn mức tới 2027-01-10), nhánh `YEUTHICHMOI`, worktree `../lean_wt/YEUTHICHMOI`, gốc `P4A-01`; **chưa duyệt
+độc lập**. Đổi: `.yt-theme` 15 px, nút 14 px, mô tả 13 px, nhãn nhỏ 12 px; `DemNhanh` trong `yeu-thich.tsx`; hai dòng lợi ích ở
+thẻ mời; rỗng thành tiêu đề + câu hướng dẫn. **Lệch Acceptance có lý do:** A1 nói *năm bậc 12 · 13 · 15 · 18 · 24* nhưng chính bản
+thiết kế dùng chín cỡ (12…24), nên test đo điều đo được: thân ≥ 14 px và phần trang không cỡ nào dưới 12 px; màn dựng (còn 8–11 px)
+để YEUTHICHMOI-06. Bằng chứng: `yeu-thich-css.test.ts`, ca `YEUTHICHMOI-01` ở `yeu-thich.test.tsx`, ca rỗng `bo-mon.test.tsx`;
+ảnh `that-*` cạnh `mau-*` và `do.json` (`scrollWidth` 390, điều khiển của khối ≥ 44 px, không `pageerror`) ở
+`../lean_wt/_claude_logs/YEUTHICHMOI-01/`. Còn lại ngoài bước: chữ 9 px *Chưa có ảnh* của `AnhSanPham` (dùng chung, chủ quán);
+nút *Sửa · Xoá · Thêm vào giỏ* của thẻ bộ 32 px → YEUTHICHMOI-04; chân trang còn hiện khi rỗng → YEUTHICHMOI-03.
 
 <a id="yeuthichmoi-02"></a>
 ## YEUTHICHMOI-02 — Thẻ món nằm ngang, thanh lọc ba ô, dạng Danh sách · Gọn

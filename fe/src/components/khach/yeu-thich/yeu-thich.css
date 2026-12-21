@@ -1,8 +1,9 @@
 /* Phạm vi CSS của trang và portal; màu kế thừa token chung từ :root / .dark. */
+/* YEUTHICHMOI-01: chữ thân 15 px như bản thiết kế v2 (ui-ux-pro-max: thân ≥ 14 px); không cỡ nào dưới 12 px ngoài màn dựng. */
 .yt-theme {
   color: var(--foreground);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
@@ -15,7 +16,7 @@
   max-width: 100%;
   border-radius: 7px;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.45;
   white-space: normal;
 }
@@ -55,7 +56,7 @@
 
 .yt-description {
   min-width: 0;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .yt-description:empty {
@@ -68,7 +69,7 @@
 
 .yt-eyebrow {
   color: var(--brand);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 2px;
 }
 
@@ -146,10 +147,19 @@
 }
 
 .yt-guest { text-align: center; }
+.yt-guest-benefits { display: grid; gap: 8px; margin: 12px 0 16px; padding: 0; list-style: none; text-align: left; font-size: 14px; }
+.yt-guest-benefits li { display: flex; gap: 8px; align-items: flex-start; }
+.yt-guest-benefits svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--success); }
+.yt-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.yt-stats li { min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.yt-stats b { display: block; font-size: 18px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.yt-stats span { display: block; color: var(--muted-foreground); font-size: 13px; line-height: 1.35; }
+.yt-stats [data-tone="ok"] b { color: var(--success); }
 .yt-guest > svg,
 .yt-empty-favourites > svg { display: block; width: 40px; height: 40px; margin: 0 auto 8px; color: var(--destructive); }
 .yt-guest > svg { fill: currentColor; }
 .yt-empty-favourites { padding: 16px; border-radius: 16px; text-align: center; font-size: 14px; }
+.yt-empty-favourites h3 { margin: 0 0 4px; color: var(--foreground); font-size: 15px; font-weight: 700; }
 .yt-empty-favourites p { margin: 0 0 12px; }
 .yt-theme .yt-empty-favourites [data-slot="button"] { min-height: 44px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; text-decoration: none; }
 .yt-loading-cards { display: grid; gap: 12px; }
@@ -242,12 +252,12 @@
   border-radius: 20px;
   background: color-mix(in oklab, var(--brand) 12%, var(--card));
   color: var(--brand);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .yt-kind {
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
 }
 
@@ -396,7 +406,7 @@
 .yt-theme .menu-panel > div { min-height: 0; overflow: hidden; }
 .yt-theme .menu-option-groups, .yt-theme .menu-ingredients { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--card); font-size: 12px; }
 .yt-theme .menu-option-groups { display: grid; gap: 12px; }
-.yt-theme .menu-option-groups legend { margin-bottom: 6px; color: var(--muted-foreground); font-size: 11px; font-weight: 700; }
+.yt-theme .menu-option-groups legend { margin-bottom: 6px; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
 .yt-theme .menu-option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .yt-theme .menu-option { position: relative; display: flex; align-items: center; justify-content: center; padding: 8px; border: 1px solid var(--border); border-radius: 12px; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
 .yt-theme .menu-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
