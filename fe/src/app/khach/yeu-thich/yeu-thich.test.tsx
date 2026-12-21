@@ -280,6 +280,34 @@ describe("YEUTHICHMOI-01 lời mở, dải ba số đếm và thẻ mời", () =
   });
 });
 
+describe("YEUTHICHMOI-02 thẻ món nằm ngang theo bản thiết kế v2", () => {
+  it("nút thêm một món là nút viền; dòng hết bán có nhãn Tạm hết, Không tính giá, nút tắt và nhãn Không có lựa chọn", async () => {
+    mo();
+    const banh = await the("Bánh cuốn");
+    expect(within(banh).getByRole("button", { name: "Thêm Bánh cuốn vào giỏ" }).getAttribute("data-variant")).toBe("outline");
+    expect(within(banh).getByText("Món lẻ")).toBeTruthy();
+    const het = await the("Món không còn trên thực đơn");
+    expect(within(het).getByText("Tạm hết")).toBeTruthy();
+    expect(within(het).getByText("Không tính giá")).toBeTruthy();
+    expect(within(het).getByText("Không có lựa chọn")).toBeTruthy();
+    const nut = within(het).getByRole("button", { name: "Tạm hết hôm nay: Món không còn trên thực đơn" }) as HTMLButtonElement;
+    expect(nut.disabled).toBe(true);
+    expect(nut.getAttribute("data-variant")).toBe("ghost");
+    expect(within(await the("Suất giò")).getByText("Combo")).toBeTruthy();
+  });
+  it("dạng Danh sách: tên kèm ×số lượng, dòng hết bán ghi Tạm hết bằng chữ", async () => {
+    mo();
+    await screen.findByText("99.991đ");
+    const vung = screen.getByRole("region", { name: "Món yêu thích" });
+    fireEvent.click(within(within(vung).getByRole("group", { name: "Dạng hiển thị món yêu thích" })).getByRole("button", { name: "Danh sách" }));
+    const banh = within(vung).getByRole("listitem", { name: "Bánh cuốn" });
+    expect(within(banh).getByText("×2")).toBeTruthy();
+    const het = within(vung).getByRole("listitem", { name: "Món không còn trên thực đơn" });
+    expect(within(het).getByText("Tạm hết")).toBeTruthy();
+    expect((within(het).getByRole("button", { name: "Thêm Món không còn trên thực đơn vào giỏ" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
 describe("YT-05 trang Yêu thích — phiên và lỗi đọc", () => {
   it("chưa đăng nhập: mời đăng nhập, không tự chuyển trang, không tính giá, không lưu trên máy", async () => {
     const { calls } = mo(undefined, () => ({ status: 401, body: { code: "unauthenticated" } }));

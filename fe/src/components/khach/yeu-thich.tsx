@@ -94,7 +94,8 @@ function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
     query={queries[data.sets.indexOf(bo) + 1]} moiDangNhap={moiDangNhap} them={them} sua={() => setHop({ kind: "rieng", bo })} />;
   // Ba dạng cùng dữ liệu, cùng thứ tự; dạng chỉ giữ trong lần mở (YEUTHICH-05).
   const dsBo = (list: components["schemas"]["FavouriteSet"][], nhan: string) => <>
-    <ChuyenDangXem nhan={`Dạng hiển thị ${nhan}`} className="yt-views" dangChon={dangBo} chon={setDangBo} />
+    <div className="yt-views-row"><span aria-hidden="true">Hiển thị</span>
+      <ChuyenDangXem nhan={`Dạng hiển thị ${nhan}`} className="yt-views" dangChon={dangBo} chon={setDangBo} /></div>
     {dangBo === "the" ? list.map(theBo) : <ul className="yt-rows">{list.map((bo) => <DongBo key={bo.favourite_set_id} bo={bo} menu={menu}
       query={queries[data.sets.indexOf(bo) + 1]} them={them} gon={dangBo === "gon"} />)}</ul>}
   </>;
@@ -121,7 +122,8 @@ function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
     <BoChonLocCham nhan="Lọc món yêu thích" className="yt-tabs" dangChon={tab} chon={setTab}
       cacMuc={[{ ma: "all", ten: `Tất cả (${data.lines.length})` }, { ma: "mon", ten: `Món lẻ (${soMonLe})` }, { ma: "combo", ten: `Combo (${soCombo})` }]} />
     <section aria-label="Món yêu thích" className="space-y-3">
-      {data.lines.length > 0 && <ChuyenDangXem nhan="Dạng hiển thị món yêu thích" className="yt-views" dangChon={dangMon} chon={setDangMon} />}
+      {data.lines.length > 0 && <div className="yt-views-row"><span aria-hidden="true">Hiển thị</span>
+        <ChuyenDangXem nhan="Dạng hiển thị món yêu thích" className="yt-views" dangChon={dangMon} chon={setDangMon} /></div>}
       {dangMon === "the" ? hienMon.map((d) =>
         <TheDong key={d.favourite_line_id} dong={d} query={queries[0]} index={conBan.indexOf(d)} menu={menu} moiDangNhap={moiDangNhap} them={them} />)
         : dangMon === "danh-sach" ? hienMon.length > 0 && <ul className="yt-rows">{hienMon.map(dongMon)}</ul>
@@ -129,6 +131,7 @@ function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
           {conBanHien.length > 0 && <><h3 className="yt-group-heading">Còn bán ({conBanHien.length})</h3><ul className="yt-rows" aria-label={`Còn bán (${conBanHien.length})`}>{conBanHien.map(dongMon)}</ul></>}
           {hetHien.length > 0 && <><h3 className="yt-group-heading">Tạm hết ({hetHien.length})</h3><ul className="yt-rows" aria-label={`Tạm hết (${hetHien.length})`}>{hetHien.map(dongMon)}</ul></>}
         </>}
+      {data.lines.length > 0 && !hienMon.length && <p className="yt-empty">Không có món nào trong nhóm này.</p>}
       {!data.lines.length && <div className="yt-empty yt-empty-favourites"><Heart aria-hidden="true" /><h3>Bạn chưa lưu món yêu thích</h3>
         <p>Bấm tim ở món bất kỳ trong thực đơn, món sẽ hiện ở đây.</p>
         <Button asChild variant="outline"><Link href="/dat-mon">Xem thực đơn</Link></Button>

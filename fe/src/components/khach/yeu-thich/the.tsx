@@ -48,6 +48,14 @@ export function moTaNgan(d: DongGui, menu: Menu) {
     : tenLuaChon(d.menu_item_id!, d.option_ids ?? []);
 }
 
+// YEUTHICHMOI-02: lựa chọn của món lẻ thành nhãn nhỏ (chỉ xem); món không có nhóm lựa chọn ghi "Không có lựa chọn".
+export function NhanLuaChon({ dong: d, menu }: { dong: DongGui; menu: Menu }) {
+  const mon = menu.items.find((m) => m.menu_item_id === d.menu_item_id);
+  const ten = (d.option_ids ?? []).map((v) => mon?.option_groups.flatMap((g) => g.options).find((o) => o.menu_option_id === v)?.option_name ?? "Lựa chọn không còn trên thực đơn");
+  return ten.length ? <ul className="yt-chips-xem" aria-label="Lựa chọn">{ten.map((t, i) => <li key={i}>{t}</li>)}</ul>
+    : <p className="yt-description">Không có lựa chọn</p>;
+}
+
 export function ThanhPhanDong({ dong, menu }: { dong: DongGui; menu: Menu }) {
   const [mo, setMo] = useState(false); const id = useId();
   return <>
@@ -76,7 +84,7 @@ export function TheDong({ dong, query, index, menu, moiDangNhap, them }: ThaoTac
     <div className="yt-photo">
       <AnhSanPham ten={ten} combo={dong.menu_combo_id !== null} imageUrl={mon?.image_url ?? combo?.image_url} className="yt-photo-image" />
       <Button variant="ghost" className="yt-heart" aria-label={`Bỏ ${ten} khỏi yêu thích`} disabled={ghi.busy}
-        onClick={() => void ghi.gui(() => call(api.POST("/customer-accounts/current/favourites/{favourite_line_id}/removal", { params })))}><Heart aria-hidden="true" /></Button>
+        onClick={() => void ghi.gui(() => call(api.POST("/customer-accounts/current/favourites/{favourite_line_id}/removal", { params })))}><span><Heart aria-hidden="true" /></span></Button>
     </div>
     <div className="yt-body">
       <div className="yt-top"><h3>{ten}</h3>
@@ -84,7 +92,9 @@ export function TheDong({ dong, query, index, menu, moiDangNhap, them }: ThaoTac
           {!dong.available ? "Tạm hết" : dong.menu_combo_id === null ? "Món lẻ" : "Combo"}
         </span>
       </div>
-      {dong.menu_combo_id !== null ? <ThanhPhanDong dong={d} menu={menu} /> : <MoTaDong dong={d} menu={menu} />}
+      {/* Món lẻ còn bán có nhóm lựa chọn: nút đổi lựa chọn (T-367) đã hiện lựa chọn đang chọn, nên không lặp nhãn. */}
+      {dong.menu_combo_id !== null ? <ThanhPhanDong dong={d} menu={menu} />
+        : !(dong.available && mon && mon.option_groups.length > 0) && <NhanLuaChon dong={d} menu={menu} />}
       {dong.available && mon && mon.option_groups.length > 0 && <LuaChonDanhSach groups={mon.option_groups} ids={d.option_ids ?? []} name={ten} disabled={ghi.busy} onChange={(option_ids) => void ghi.gui(() => call(api.PUT("/customer-accounts/current/favourites/{favourite_line_id}", { params, body: { ...d, option_ids } })))} />}
       <div className="yt-line-foot">
         {dong.available ? <Gia query={query} index={index} /> : <p className="yt-no-price">Không tính giá</p>}
@@ -95,7 +105,7 @@ export function TheDong({ dong, query, index, menu, moiDangNhap, them }: ThaoTac
         </div>
       </div>
     </div>
-    <Button className="yt-line-add" aria-label={dong.available ? `Thêm ${ten} vào giỏ` : `Tạm hết hôm nay: ${ten}`} disabled={!dong.available} onClick={() => them([dong], ten)}>
+    <Button variant={dong.available ? "outline" : "ghost"} className="yt-line-add" aria-label={dong.available ? `Thêm ${ten} vào giỏ` : `Tạm hết hôm nay: ${ten}`} disabled={!dong.available} onClick={() => them([dong], ten)}>
       <ShoppingCart aria-hidden="true" />{dong.available ? "Thêm vào giỏ" : "Tạm hết hôm nay"}
     </Button>
     <div className="yt-card-feedback">{ghi.busy && <p role="status">Đang lưu…</p>}{ghi.loi && <p role="alert">{ghi.loi}</p>}{ghi.bao && <p role="status">{ghi.bao}</p>}</div>
@@ -111,11 +121,11 @@ export function DongMon({ dong, query, index, menu, them, gon }: Omit<ThaoTac, "
   return <li className="yt-row-item" aria-label={ten} data-available={dong.available}>
     {!gon && <div className="yt-thumb"><AnhSanPham ten={ten} combo={dong.menu_combo_id !== null} imageUrl={mon?.image_url ?? combo?.image_url} className="yt-photo-image" /></div>}
     <div className="yt-row-main">
-      <p className="yt-row-name">{ten} {gon && <span className="yt-muted">×{dong.quantity}</span>}</p>
-      {!gon && <p className="yt-row-sub">{!dong.available && <span className="yt-line-badge" data-kind="off">Tạm hết</span>} {moTa}{moTa ? " · " : ""}×{dong.quantity}</p>}
+      <p className="yt-row-name">{ten} <span className="yt-row-qty">×{dong.quantity}</span></p>
+      {!gon && <p className="yt-row-sub">{!dong.available && <><span className="yt-row-off">Tạm hết</span> · </>}{moTa || "Không có lựa chọn"}</p>}
     </div>
     <div className="yt-row-end">{dong.available ? <Gia query={query} index={index} /> : gon ? <span className="yt-line-badge" data-kind="off">Tạm hết</span> : null}</div>
-    <Button size="icon" className="yt-row-add" aria-label={`Thêm ${ten} vào giỏ`} disabled={!dong.available} onClick={() => them([dong], ten)}><Plus aria-hidden="true" /></Button>
+    <Button size="icon" variant="secondary" className="yt-row-add" aria-label={`Thêm ${ten} vào giỏ`} disabled={!dong.available} onClick={() => them([dong], ten)}><Plus aria-hidden="true" /></Button>
   </li>;
 }
 

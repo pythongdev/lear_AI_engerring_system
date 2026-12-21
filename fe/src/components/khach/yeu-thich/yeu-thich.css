@@ -175,27 +175,32 @@
 .yt-theme .yt-read-error [data-slot="button"] { display: flex; min-height: 44px; margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: var(--card); font-size: 14px; font-weight: 600; }
 @keyframes yt-loading { from { opacity: 1; } to { opacity: .5; } }
 /* YEUTHICH-05: nút chuyển dạng và hai dạng dòng (Danh sách · Gọn), theo bản thiết kế ui-ux-pro-max. */
-.yt-theme .yt-views { margin-bottom: 12px; }
-.yt-theme .yt-views [data-slot="button"] { min-height: 44px; border: 0; border-radius: 9px; padding: 6px 8px; font-size: 14px; font-weight: 600; justify-content: center; }
+/* YEUTHICHMOI-02: chữ "Hiển thị" bên trái, ba nút liền viền bên phải; nút đang chọn nền cam nhạt. */
+.yt-views-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0; }
+.yt-views-row > span { color: var(--muted-foreground); font-size: 13px; }
+.yt-theme .yt-views { display: flex; gap: 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; }
+.yt-theme .yt-views [data-slot="button"] { min-height: 44px; gap: 4px; border: 0; border-left: 1px solid var(--border); border-radius: 0; padding: 0 10px; background: var(--card); color: var(--foreground); box-shadow: none; font-size: 13px; font-weight: 500; justify-content: center; }
+.yt-theme .yt-views [data-slot="button"]:first-child { border-left: 0; }
 .yt-theme .yt-views [data-slot="button"] svg { width: 16px; height: 16px; }
-.yt-theme .yt-views [aria-pressed="false"] { background: transparent; color: var(--muted-foreground); }
-.yt-theme .yt-views [aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow) 14%, transparent); } /* Bóng đổ trong suốt chỉ tạo độ nổi, không thay màu bề mặt theo theme. */
-.dark .yt-theme .yt-views [aria-pressed="true"] { background: var(--brand); color: var(--primary-foreground); }
-.yt-rows { list-style: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
-.yt-rows .yt-row-item { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.yt-theme .yt-views [aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-soft-foreground); font-weight: 600; }
+.yt-rows { list-style: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--card); }
+.yt-rows .yt-row-item { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--border); }
 .yt-rows .yt-row-item:last-child { border-bottom: 0; }
 .yt-rows .yt-row-item[data-available="false"] .yt-row-name { color: var(--muted-foreground); }
-.yt-rows .yt-thumb { position: relative; display: grid; flex: none; place-items: center; width: 48px; height: 48px; overflow: hidden; border-radius: 10px; background: var(--muted); color: var(--muted-foreground); }
+.yt-rows .yt-row-item[data-available="false"] .yt-photo-image { filter: grayscale(1); opacity: .6; }
+.yt-rows .yt-row-off { font-weight: 600; }
+.yt-rows .yt-row-qty { color: var(--muted-foreground); font-weight: 500; }
+.yt-rows .yt-thumb { position: relative; display: grid; flex: none; place-items: center; width: 52px; height: 52px; overflow: hidden; border-radius: 12px; background: var(--muted); color: var(--muted-foreground); }
 .yt-rows .yt-thumb .yt-photo-image { width: 100%; height: 100%; }
 .yt-rows .yt-thumb-set svg { width: 20px; height: 20px; color: var(--brand); fill: currentColor; }
 .yt-rows .yt-row-main { flex: 1; min-width: 0; }
 .yt-rows .yt-row-name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.yt-rows .yt-row-sub { font-size: 13px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.yt-rows .yt-row-sub { display: -webkit-box; margin-top: 2px; overflow: hidden; font-size: 13px; color: var(--muted-foreground); overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .yt-rows .yt-row-end { flex: none; max-width: 40%; text-align: right; font-size: 14px; font-weight: 700; }
 .yt-rows .yt-row-end .yt-price p { font-size: 14px; }
-.yt-theme .yt-rows .yt-row-add { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 12px; justify-content: center; }
+.yt-theme .yt-rows .yt-row-add { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; justify-content: center; background: var(--brand-soft); color: var(--brand-soft-foreground); }
 .yt-theme .yt-rows .yt-row-add svg { width: 20px; height: 20px; }
-.yt-theme .yt-rows .yt-row-add:disabled { opacity: .35; }
+.yt-theme .yt-rows .yt-row-add:disabled { background: var(--muted); color: var(--muted-foreground); opacity: .6; }
 .yt-group-heading { margin: 12px 0 8px; color: var(--muted-foreground); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 
 /* YEUTHICH-06: dưới sm hai hộp thoại Bộ đã lưu · Lưu thành bộ trượt lên từ đáy; vẫn là Dialog (focus, Tab, Esc, trả focus). */
@@ -222,21 +227,24 @@
   margin-bottom: 12px;
 }
 
+/* YEUTHICHMOI-02: thanh chia ba ô trên nền muted; ô đang chọn nổi lên nền thẻ. */
+.yt-theme .yt-tabs { gap: 4px; padding: 4px; border-radius: 14px; background: var(--muted); }
 .yt-theme .yt-tabs [data-slot="button"] {
   min-width: 0;
   min-height: 44px;
   padding: 8px;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 600;
 }
 
 .yt-theme .yt-tabs [aria-pressed="true"] {
-  border-color: var(--foreground);
-  background: var(--foreground);
-  color: var(--background);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow) 14%, transparent);
 }
 
 .yt-card {
@@ -261,10 +269,11 @@
   text-transform: uppercase;
 }
 
+/* YEUTHICHMOI-02: vùng bấm 44 px trong suốt, vòng tròn 30 px nền thẻ ở góc ảnh. */
 .yt-theme .yt-heart {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: -2px;
+  right: -2px;
   display: grid;
   place-items: center;
   width: 44px;
@@ -272,34 +281,41 @@
   border: 0;
   border-radius: 999px;
   padding: 0;
-  background: color-mix(in oklab, var(--card) 88%, transparent);
+  background: transparent;
   color: var(--destructive);
 }
+.yt-theme .yt-heart:hover { background: transparent; }
+.yt-theme .yt-heart > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; background: color-mix(in oklab, var(--card) 92%, transparent); box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow) 20%, transparent); }
 
-.yt-theme .yt-heart svg { width: 20px; height: 20px; fill: currentColor; }
+.yt-theme .yt-heart svg { width: 18px; height: 18px; fill: currentColor; color: var(--destructive); }
 
 .yt-favourite-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .yt-favourite-heading h2 { font-size: 18px; font-weight: 700; }
 .yt-theme .yt-favourite-heading :is([data-slot="button"], [data-slot="dialog-trigger"]) { min-height: 44px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; }
 .yt-favourite-card {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: 88px minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--card);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow) 5%, transparent), 0 6px 16px color-mix(in srgb, var(--shadow) 6%, transparent);
 }
-.yt-favourite-card[data-available="false"] { opacity: .78; }
-.yt-photo { position: relative; width: 96px; height: 96px; border-radius: 12px; background: var(--muted); }
+.yt-favourite-card + .yt-favourite-card { margin-top: 12px; }
+.yt-favourite-card[data-available="false"] .yt-photo-image { filter: grayscale(1); opacity: .6; }
+.yt-favourite-card[data-available="false"] .yt-top h3 { color: var(--muted-foreground); }
+.yt-photo { position: relative; width: 88px; height: 88px; border-radius: 14px; background: var(--muted); }
 .yt-photo .yt-photo-image { width: 100%; height: 100%; border-radius: inherit; }
 .yt-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .yt-top { display: flex; align-items: flex-start; gap: 8px; }
 .yt-top h3 { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
-.yt-line-badge { flex: none; padding: 5px 8px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); font-size: 12px; font-weight: 600; line-height: 1; }
-.yt-line-badge[data-kind="combo"] { background: color-mix(in oklab, var(--brand) 12%, var(--card)); color: var(--brand); }
-.yt-line-badge[data-kind="off"] { background: color-mix(in oklab, var(--destructive) 8%, var(--card)); color: var(--destructive); }
+.yt-line-badge { flex: none; padding: 2px 8px; border: 1px solid transparent; border-radius: 999px; background: var(--muted); color: var(--foreground); font-size: 12px; font-weight: 600; line-height: 20px; white-space: nowrap; }
+.yt-line-badge[data-kind="combo"] { background: var(--brand-soft); color: var(--brand-soft-foreground); }
+.yt-line-badge[data-kind="off"] { border: 1px dashed var(--muted-foreground); color: var(--muted-foreground); }
+.yt-chips-xem { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.yt-chips-xem li { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; }
 .yt-favourite-card .yt-description { font-size: 13px; line-height: 1.5; }
 .yt-theme .yt-favourite-card .yt-options { display: block; }
 .yt-theme .yt-favourite-card .menu-chip { min-height: 44px; font-size: 13px; }
@@ -309,13 +325,17 @@
 .yt-theme .yt-favourite-card .menu-option-grid { grid-template-columns: minmax(0, 1fr); }
 .yt-theme .yt-favourite-card .menu-option { min-height: 44px; }
 .yt-line-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
-.yt-favourite-card .yt-price { color: var(--foreground); font-size: 16px; font-variant-numeric: tabular-nums; }
+.yt-favourite-card .yt-price { color: var(--brand); font-size: 16px; font-variant-numeric: tabular-nums; }
 .yt-no-price { color: var(--muted-foreground); font-size: 14px; }
-.yt-line-quantity { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-.yt-theme .yt-line-quantity [data-slot="button"] { width: 44px; height: 44px; border: 0; border-radius: 0; padding: 0; }
+.yt-line-quantity { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 999px; background: var(--card); overflow: hidden; }
+.yt-theme .yt-line-quantity [data-slot="button"] { width: 44px; height: 44px; border: 0; border-radius: 999px; padding: 0; }
+.yt-theme .yt-line-quantity [data-slot="button"]:disabled { opacity: .35; }
 .yt-theme .yt-line-quantity svg { width: 20px; height: 20px; }
 .yt-line-quantity output { min-width: 28px; text-align: center; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.yt-theme .yt-line-add { grid-column: 1 / -1; min-height: 44px; width: 100%; gap: 8px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; }
+.yt-theme .yt-line-add { grid-column: 1 / -1; min-height: 44px; width: 100%; gap: 8px; padding: 8px 12px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+/* Nút thêm một món chỉ viền cam: nút cam đặc dành cho Thêm tất cả vào giỏ (bản thiết kế v2). */
+.yt-theme .yt-line-add[data-variant="outline"] { border-color: color-mix(in oklab, var(--brand) 45%, transparent); background: var(--card); color: var(--brand-soft-foreground); }
+.yt-theme .yt-line-add[data-variant="ghost"] { color: var(--muted-foreground); }
 .yt-theme .yt-line-add svg { width: 20px; height: 20px; }
 .yt-favourite-card .yt-card-feedback:empty { display: none; }
 

@@ -133,7 +133,14 @@ Dạng *Danh sách* ảnh 52 px, *Gọn* chia nhóm *Còn bán · Tạm hết*, 
 
 **Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/the.tsx`,
 `fe/src/components/khach/yeu-thich/yeu-thich.css`, `fe/src/app/khach/yeu-thich/`. **Đứng trên:** `01-khung-fe.md` §4 hàng
-`ChuyenDangXem`, §6 *Danh sách*, *Số tiền*. **Nhận việc:**
+`ChuyenDangXem`, §6 *Danh sách*, *Số tiền*. **Nhận việc** 2026-12-21 — Claude Code tự làm, cùng nhánh và worktree với
+YEUTHICHMOI-01; **chưa duyệt độc lập**. Đổi: thẻ 88 px bo 18, tim vùng 44 px vòng 30 px, nhãn *Món lẻ · Combo · Tạm hết* (viền
+đứt), giá cam, − số + bo tròn, *Thêm vào giỏ* viền cam; thanh lọc chia ba ô trên nền muted; *Hiển thị* + ba nút liền viền (nút
+chọn nền cam nhạt, chỉ CSS lớp `.yt-views` — `ChuyenDangXem` dùng chung không đổi); dòng 52 px, tên kèm ×số, nút + tròn cam nhạt;
+lọc ra rỗng ghi *Không có món nào trong nhóm này.* **Lệch bản thiết kế có lý do:** món lẻ còn bán giữ nút đổi lựa chọn
+(`LuaChonDanhSach`, T-367) thay vì nhãn chỉ xem — bản thiết kế không có đổi lựa chọn, bỏ đi là bớt tính năng; nhãn chỉ xem dùng
+khi món hết bán hay không có nhóm lựa chọn. Bằng chứng: hai ca `YEUTHICHMOI-02` ở `yeu-thich.test.tsx`, ca YEUTHICH-04/05 cũ xanh;
+ảnh và `do.json` (`scrollWidth` 390, không điều khiển < 44 px) ở `../lean_wt/_claude_logs/YEUTHICHMOI-02/`.
 
 <a id="yeuthichmoi-03"></a>
 ## YEUTHICHMOI-03 — Thanh dính đáy: tạm tính · *Lưu thành bộ* · *Thêm tất cả vào giỏ*
