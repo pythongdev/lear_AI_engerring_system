@@ -6379,6 +6379,15 @@ nổ việc trạm mà cửa ấy từ chối thì **không đơn nào** tới *
 - *Cửa huỷ đơn Hoàn thành đòi hoàn kèm trong cùng giao dịch* (T-147). Bác: §6.4 · §6.19 để quầy quyết từng ca
   có hoàn hay không, hoàn bao nhiêu; cửa đòi hoàn là máy quyết thay.
 
+**Sửa đổi 2026-12-21 (T-515, lời chủ repo):** nguyên văn *"Theo luật đã có, mẻ do người đứng quầy bấm và do chủ quán
+bấm."* Cửa `sanxuat/bam_me` (`POST /production-batches`) chuyển từ `quay` sang `quay_hoac_chu_quan`: chủ quán bấm mẻ mà không
+cần nhận ca, mẻ mang người là chủ quán; người ngoài quầy không phải chủ quán vẫn bị `not_on_counter_duty`. Luật ghi trước
+đó (ADR này điểm 2 và `shop-facts.md` §5.4 sửa đổi 2026-11-06) chỉ mở *đã ra bàn* cho chủ quán, nên đây là sửa đổi chứ không
+phải đọc lại luật cũ. Cửa đọc `GET /counter/station-jobs` mở cùng lớp — chủ repo chọn trong câu hỏi có sẵn phương án
+*"Mở cả cửa đọc"* cùng ngày, vì ngăn *Bắt đầu phục vụ* (T-514) đọc việc chờ ở đây. **Không đổi:** `sanxuat/lui_me`,
+`sanxuat/chuyen`, `sanxuat/ghi_lam_sai`, `sanxuat/huy_ghi_lam_sai`, `don/huy` và các cửa tiền giữ `quay` — chủ repo chỉ nói
+*"bấm mẻ"*. Test `TestI012_ChuQuanKhongNhanCaBamMe`, `TestI012_CuaSanXuatPhaiDungQuay`, `TestI019_QuayDocLaiViecTramVaMe`.
+
 **Giới hạn:** đơn đặt trước cho ngày sau nằm trên bảng bếp từ lúc nhận (**U-077**); lần bấm *đã ra bàn* không
 có bản ghi riêng — nếu lời S-5 cần vết từng lần bấm thì là một bảng mới bằng migration mới; S-6 vẫn đọc như
 ADR-088 điểm 7 (rời quán đòi mọi việc đã ra bàn).

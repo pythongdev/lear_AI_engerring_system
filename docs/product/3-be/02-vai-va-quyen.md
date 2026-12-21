@@ -84,6 +84,9 @@ thuộc lớp `quay_hoac_chu_quan`. Chủ quán mở trang Vận hành giữ ch�
 người ngoài quầy không phải chủ quán vẫn bị từ chối. `don/duyet`, `don/tu_choi`
 và `sanxuat/ra_ban` cũng dùng lớp này. Huỷ đơn đã xác nhận và các cửa tiền của
 quầy không đổi lớp. Xem ADR-097 *Sửa đổi 2026-11-06*.
+**Sửa đổi T-515 (2026-12-21, chủ repo):** `sanxuat/bam_me` và cửa đọc `GET /counter/station-jobs`
+cũng thuộc lớp này — chủ quán bấm mẻ không cần nhận ca. Lùi mẻ, chuyển, ghi và huỷ ghi bánh làm sai,
+huỷ đơn và các cửa tiền giữ lớp `quay`. Xem ADR-090 *Sửa đổi 2026-12-21*.
 Trả từng phiên bàn, tiền đơn, tiền đã ra, bàn trống và lịch sử đem ra; không thêm cửa ghi.
 
 **Cửa đọc nhắc kiểm tra nguyên liệu (T-201, 2026-10-19, phiếu Claude):**
@@ -102,6 +105,9 @@ người thường ngoài quầy bị `not_on_counter_duty`, không phiên bị 
 kiểm trước khi đọc. Không phiên trả `unauthenticated`; người ngoài quầy, kể cả
 chủ quán không đứng quầy, trả `not_on_counter_duty`. Chỉ đọc việc trạm và mẻ,
 không ghi dữ liệu; bảng trạm công khai giữ nguyên.
+**Sửa đổi T-515 (2026-12-21, chủ repo):** cửa đọc này sang `quay_hoac_chu_quan`
+(`authz.NeedCounterOrOwner`) để chủ quán không nhận ca bấm mẻ ở trang Vận hành;
+người ngoài quầy không phải chủ quán vẫn bị `not_on_counter_duty`.
 
 **Cửa đọc hộp tin (CHAT-13, 2026-11-04, phiếu Claude):** `GET /station-messages/mine` thuộc lớp
 `nguoi_quan`, chỉ tin mình gửi hoặc nhận, người lấy từ phiên. `GET /station-messages/counter` thuộc lớp
@@ -205,7 +211,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `hoadon/ghi_hoan` | `theo_cua_goi` | ADR-089 điểm 1; ADR-087 điểm 3 |
 | `tratruoc/dung` | `theo_cua_goi` | ADR-089 điểm 1; ADR-087 điểm 3 |
 | `sanxuat/no_don` | `theo_cua_goi` | `05-vong-doi.md` §5.2 · §5.4; ADR-090 — nổ cùng giao dịch duyệt hoặc tạo đơn đã xác nhận |
-| `sanxuat/bam_me` | `quay` | `shop-facts.md` §5.4; `05-vong-doi.md` §5.4; ADR-090 — POS bấm mẻ, bếp chỉ đọc |
+| `sanxuat/bam_me` | `quay_hoac_chu_quan` | `shop-facts.md` §5.4 (sửa đổi 2026-12-21); `05-vong-doi.md` §5.4; ADR-090 *Sửa đổi 2026-12-21* (T-515) — người đứng quầy hoặc chủ quán bấm mẻ, bếp chỉ đọc |
 | `sanxuat/lui_me` | `quay` | `shop-facts.md` §5.4; `05-vong-doi.md` §5.4; ADR-090 — quầy lùi mẻ |
 | `sanxuat/ra_ban` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.4; `shop-facts.md` §5.4 (S-5, sửa đổi 2026-11-06); ADR-090 điểm 4 — số cái từng thứ cho một bàn |
 | `sanxuat/chuyen` | `quay` | `shop-facts.md` §5.4; ADR-090 điểm 7 — quầy chọn đích; gồm đơn lẻ là suy luận của phiên |

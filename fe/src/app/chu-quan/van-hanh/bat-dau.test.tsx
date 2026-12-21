@@ -73,6 +73,14 @@ describe("Vận hành — Bắt đầu phục vụ bàn sắp phục vụ (T-514
     expect(await within(dem).findByRole("button", { name: "2" })).toBeTruthy();
     expect(screen.queryByRole("dialog", { name: "Bàn 02 · bắt đầu phục vụ" })).toBeNull();
   });
+  it("T-515: chủ quán không nhận ca vẫn thấy nút Xong và gửi được một mẻ", async () => {
+    const g = mo({ chu: true, quay: null }); const c = await congThu();
+    fireEvent.click(await c.findByRole("button", { name: "Bắt đầu phục vụ Bàn 02" }));
+    const h = within(await ngan());
+    fireEvent.click(await h.findByRole("button", { name: "Bếp xong 2 Thịt · Tráng bánh" }));
+    expect((await h.findByRole("status", { name: "Kết quả bếp làm xong" })).textContent).toBe("Đã ghi bếp làm xong 2 Thịt (Tráng bánh).");
+    expect(posts(g)).toEqual([{ method: "POST", path: "/production-batches", body: { station_job_ids: [101, 102] } }]);
+  });
   it.each([
     [{ status: 403, body: { code: "not_on_counter_duty", message: "x" } }, /chưa đứng quầy/],
     [{ status: 409, body: { code: "station_job_transition_not_allowed", message: "x" } }, /trạng thái đã đổi/],

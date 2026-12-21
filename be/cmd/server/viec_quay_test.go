@@ -33,6 +33,8 @@ func TestI019_QuayDocLaiViecTramVaMe(t *testing.T) {
 	f := rtSetup(t, time.Hour)
 	_, b := f.request("GET", "/counter/station-jobs", f.outsider, nil, 403)
 	rtCode(t, b, "not_on_counter_duty")
+	// T-515: chủ quán không nhận ca đọc được việc trạm để bấm mẻ ở trang Vận hành.
+	f.request("GET", "/counter/station-jobs", f.ownerID, nil, 200)
 
 	order := f.order("staff_pos", 201)
 	_, b = f.request("GET", "/counter/station-jobs", f.counter, nil, 200)

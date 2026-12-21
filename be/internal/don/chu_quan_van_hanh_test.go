@@ -44,3 +44,29 @@ func TestI012_ChuQuanVanHanhDuyetTuChoiVaGhiDemRa(t *testing.T) {
 		t.Fatal("chủ quán ghi đem ra phải để vết mang đúng người")
 	}
 }
+
+// T-515 (chủ repo 2026-12-21): mẻ do người đứng quầy bấm và do chủ quán bấm — chủ quán không cần nhận ca.
+// Người ngoài quầy không phải chủ quán vẫn bị từ chối; lùi mẻ và các cửa khác của lát giữ lớp `quay` (TestI012_CuaSanXuatPhaiDungQuay).
+func TestI012_ChuQuanKhongNhanCaBamMe(t *testing.T) {
+	c := dungBan(t)
+	ngoai := c.nguoi(t, "ngoài quầy bấm mẻ", false)
+	_, _, don, _ := c.phienDangPhucVu(t, "chủ quán bấm mẻ")
+	viec := c.viec(t, don, "pending")
+	if len(viec) < 2 {
+		t.Fatalf("cần ít nhất hai việc chờ, có %d", len(viec))
+	}
+	canMa(t, c.bamMe(t, ngoai, viec[0]), http.StatusForbidden, "not_on_counter_duty", "")
+	if got := c.docSo(t, "SELECT count(*) FROM shop.station_job WHERE id = $1 AND status = 'pending'", viec[0]); got != 1 {
+		t.Fatalf("lời từ chối mà việc %d đã đổi", viec[0])
+	}
+	r := c.bamMe(t, c.chu, viec[0])
+	canDat(t, r, http.StatusCreated)
+	me := r.so(t, "production_batch_id")
+	if got := c.docSo(t, "SELECT count(*) FROM shop.station_job WHERE id = $1 AND status = 'made'", viec[0]); got != 1 {
+		t.Fatalf("chủ quán bấm mẻ nhưng việc %d chưa sang made", viec[0])
+	}
+	if got := c.docSo(t, "SELECT count(*) FROM shop.production_batch WHERE id = $1 AND made_by_person_id = $2", me, c.chu); got != 1 {
+		t.Fatal("mẻ chủ quán bấm phải mang đúng người là chủ quán")
+	}
+	canDat(t, c.bamMe(t, c.quay, viec[1]), http.StatusCreated)
+}

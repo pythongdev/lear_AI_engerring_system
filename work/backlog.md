@@ -115,6 +115,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-515 **Chủ quán không nhận ca quầy chưa bấm được *Bếp làm xong* (mẻ) ở trang Vận hành** — L2 (quyền một cửa ghi và một cửa đọc, ma trận quyền), chủ repo yêu cầu 2026-12-21; Claude tự làm · [chi tiết](#t-515); **xong 2026-12-21** (Claude, worktree `T-515`, chưa duyệt độc lập): chủ quán không nhận ca bấm mẻ và đọc việc bếp, hợp đồng 0.116.0
 - [x] YEUTHICHMOI-07 **Màn dựng chưa chia được nhân theo từng cái bánh** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-06; `U-139` đóng 2026-12-21 (chủ repo: *có*), lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-07) · **xong 2026-12-21** (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-06 **Màn dựng bộ món: bước 3 còn là *Món kèm*, chưa có vạch tiến độ, ô chọn có ảnh, lý do nút tắt** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-06); **xong 2026-12-21**: bước 3 *Chọn canh* chỉ còn khung đếm canh, câu tên chỉ đỏ sau khi gõ, tiêu điểm giữ ở nút vừa bấm (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-05 **Bộ món chưa có nút *Xem tổng số bánh, giò, trứng*** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-04, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-05); **xong 2026-12-21**: nút *Xem tổng số bánh, giò, trứng* ở thẻ bộ, phiếu bếp và bước Đặt tên, đếm theo nhân từ báo giá (Claude tự làm, chưa duyệt độc lập)
@@ -962,6 +963,43 @@ commit thứ hai (thẻ và nút một khung, đánh dấu chọn chuyển lên 
 Ảnh và script: `../lean_wt/_claude_logs/T-514/`. Thấy ngoài task: thẻ bàn sắp phục vụ ghi *· 0đ* dù đơn có tiền — chưa tra.
 
 <a id="t-512"></a>
+### T-515 — Chủ quán không nhận ca vẫn bấm được *Bếp làm xong*
+
+Chủ repo 2026-12-21 (nguyên văn): *"Theo luật đã có, mẻ do người đứng quầy bấm và do chủ quán bấm."* Luật ghi trước đó nói
+khác: `sanxuat/bam_me` thuộc lớp `quay` (ADR-090) và bản sửa đổi 2026-11-06 ở `master_plan/shop-facts.md` §5.4 viết rõ là
+**không** mở nút *đã làm xong* theo mẻ cho chủ quán — nên lời này được ghi là **sửa đổi 2026-12-21**, không phải đọc lại luật cũ.
+Tiền lệ đúng hình: T-308 chuyển `sanxuat/ra_ban` sang `quay_hoac_chu_quan`. Ngăn *Bắt đầu phục vụ* (T-514) đọc việc bếp ở
+`GET /counter/station-jobs`, cũng lớp `quay`; chủ repo chọn 2026-12-21 trong câu hỏi có sẵn phương án *"Mở cả cửa đọc"* — đọc
+sang `quay_hoac_chu_quan`, chỉ đọc. Không đổi: `lui_me`, `chuyen`, `ghi_lam_sai`, `huy_ghi_lam_sai`, `don/huy`, hai cửa tiền.
+Mức L2: quyền của một cửa ghi có vết và một cửa đọc, ma trận quyền khớp code (Gate 1g). Thực hiện: Claude, worktree
+`../lean_wt/T-515`, nhánh `T-515`, nền `96c34fff`.
+
+**Acceptance** (viết trước khi làm):
+- A1 — Test backend (đỏ trước khi đổi Need): chủ quán không nhận ca bấm mẻ ⇒ 201, việc sang `made`, mẻ mang người là chủ quán;
+  người không phải chủ quán, không nhận ca ⇒ 403 `not_on_counter_duty`; người đứng quầy vẫn 201.
+- A2 — Test backend: chủ quán không nhận ca vẫn bị từ chối ở `lui_me`, `chuyen`, `ghi_lam_sai`, `huy_ghi_lam_sai`, `don/huy`.
+- A3 — Test backend: chủ quán không nhận ca đọc `GET /counter/station-jobs` ⇒ 200; người ngoài quầy ⇒ 403 `not_on_counter_duty`.
+- A4 — Ma trận quyền (`docs/product/3-be/02-vai-va-quyen.md`), hợp đồng và code khớp: Gate 1g xanh.
+- A5 — Test FE ngăn *Bắt đầu phục vụ*: chủ quán không nhận ca thấy nút *Xong* và gửi được.
+- A6 — `./scripts/gate.sh` xanh, be-check và fe-check PASS; chạy thật trên `make dev` bằng `chu@quan.test` đăng nhập **không**
+  tick tại quầy: bấm *Xong* ở ngăn *Bắt đầu phục vụ* ⇒ ghi được mẻ.
+
+**Bàn giao (2026-12-21).** Thực hiện: Claude, worktree `../lean_wt/T-515`, nhánh `T-515`, nền `96c34fff`. Duyệt: **chưa có người
+duyệt độc lập**. Đổi: `BamMe` và `ViecQuay` sang `authz.NeedCounterOrOwner` (`be/internal/sanxuat/service.go`); dòng ma trận và hai
+đoạn *Sửa đổi T-515* ở `02-vai-va-quyen.md`; `07-san-xuat-theo-me.md`; mô tả hai cửa ở `openapi.yaml`, MINOR `0.115.0` → `0.116.0`
+(theo tiền lệ T-308) kèm dòng §7 ở `01-hop-dong-api.md`; sinh lại `schema.ts`; ADR-090 *Sửa đổi 2026-12-21*; `shop-facts.md` §5.4
+và dòng nhật ký §7; hai dòng ở `01-khung-fe.md`; chú thích `bat-dau-phuc-vu.tsx`. Test: mới `TestI012_ChuQuanKhongNhanCaBamMe`;
+sửa `TestI012_CuaSanXuatPhaiDungQuay` (bỏ `/production-batches` khỏi ca chủ quán bị từ chối — lùi mẻ, chuyển, ghi/huỷ ghi bánh làm
+sai, huỷ đơn vẫn 403), `TestQC13_TramBepKhongCoCuaGhi` (nhận `bam_me` lớp `quay_hoac_chu_quan`), `TestI019_QuayDocLaiViecTramVaMe`
+(chủ quán đọc 200); FE ca *T-515* ở `bat-dau.test.tsx`. Hai test backend mới đỏ trước khi đổi Need (403), xanh sau.
+Bằng chứng: `./scripts/gate.sh` exit 0, be-check 41/41 gói PASS, fe-check PASS. A6 trên `make dev`: `chu@quan.test` đăng nhập
+`tai_quay:false` — người 6 còn ca quầy số 89 mở từ 2026-12-20 nên Claude khép ca ấy qua `POST /counter-duty/end` trước khi chạy;
+`GET /counter/station-jobs` 200, `POST /production-batches` 201 (mẻ 2124, người 6, việc `made`), lùi mẻ 403 `not_on_counter_duty`;
+`trang@quan.test` không nhận ca: đọc và bấm mẻ đều 403; giao diện 390 px: ngăn *Bàn 03 · bắt đầu phục vụ* → *Xong 8* ⇒ *Đã ghi bếp
+làm xong 8 Thịt nhiều (Gấp bánh).*, POST 201. Sau khi chạy: chủ quán đăng nhập lại tick tại quầy (ca mở lại như trước) và lùi hai
+mẻ thử 2124 · 2125. Ngoài phiếu: hợp đồng mô tả lớp quyền của cửa đọc nên phải sửa `openapi.yaml` và `01-hop-dong-api.md`; test
+nằm ở `be/internal/don/` và `be/cmd/server/` chứ không ở `be/internal/sanxuat/`.
+
 ### T-512 — Nút Tính tiền, Đóng bàn và Dọn bàn ở trang Vận hành
 
 Chủ repo 2026-12-20, sau khi đi thử luồng bán tại bàn trên `/chu-quan/van-hanh`: duyệt đơn và ghi đem ra đã chạy, nhưng chưa

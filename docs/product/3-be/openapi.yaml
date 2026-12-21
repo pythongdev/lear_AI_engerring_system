@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.115.0
+  version: 0.116.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -6212,6 +6212,9 @@ paths:
       operationId: makeProductionBatch
       tags:
         - sanxuat
+      description: >-
+        Lớp quay_hoac_chu_quan (T-515, 2026-12-21; ADR-090 sửa đổi): người đứng quầy hoặc chủ quán bấm mẻ,
+        mẻ mang người bấm; người ngoài quầy không phải chủ quán nhận not_on_counter_duty.
       requestBody:
         required: true
         content:
@@ -6439,7 +6442,9 @@ paths:
       tags:
         - sanxuat
       description: >-
-        Lớp quay; authz.Read kiểm người đang đứng quầy trước khi đọc, không ghi dữ liệu.
+        Lớp quay_hoac_chu_quan (T-515, 2026-12-21; trước đó lớp quay); authz.Read kiểm người đang
+        đứng quầy hoặc chủ quán trước khi đọc, không ghi dữ liệu; người ngoài quầy không phải chủ quán
+        nhận not_on_counter_duty.
         Việc còn sống và nguồn chuyển hợp lệ của đơn huỷ, cùng các mẻ chưa lùi liên quan,
         đọc trong một câu SQL. T-217, 2026-10-20, phiếu Claude.
       responses:

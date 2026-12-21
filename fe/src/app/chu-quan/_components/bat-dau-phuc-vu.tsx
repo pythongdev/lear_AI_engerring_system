@@ -16,8 +16,8 @@ const tenTram: Record<string, string> = { trang_banh: "Tráng bánh", gap_banh: 
 const cung = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 type Nhom = { khoa: string; tram: string; ten: string; ids: number[] };
 
-// T-514: bàn sắp phục vụ chưa có phần nào ra. Ngăn này cho người đứng quầy (hoặc chủ quán nhận ca) báo bếp làm xong — một mẻ
-// cho mỗi nhóm trạm · thành phần · nhân (POS bấm mẻ, ADR-090; shop-facts §5.4) — rồi mở ngăn đem ra sẵn có. Bàn tự sang
+// T-514: bàn sắp phục vụ chưa có phần nào ra. Ngăn này cho người đứng quầy hoặc chủ quán (không cần nhận ca, T-515) báo bếp
+// làm xong — một mẻ cho mỗi nhóm trạm · thành phần · nhân (ADR-090 sửa đổi 2026-12-21; shop-facts §5.4) — rồi mở ngăn đem ra sẵn có. Bàn tự sang
 // Đang phục vụ khi backend thấy phần đầu tiên ra hết; FE không đổi nhóm bàn.
 export function NganBatDauPhucVu({ phien, dong, demRa }: {
   phien: Phien; dong: () => void; demRa: (chon: { phien: Phien; item: ThuVanHanh; ten: string }) => void;
