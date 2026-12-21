@@ -13,7 +13,7 @@ export const tenKenh = (c: string) => (c === "delivery" ? "Giao tận nơi" : c 
 const CHO = new Set(["new", "pending_confirmation"]);
 const HONG = new Set(["rejected", "cancelled"]);
 const XONG = new Set(["delivered", "completed"]);
-const MAU_NHAN = { cho: "bg-brand-soft text-brand-soft-foreground", dang: "bg-muted text-foreground", xong: "bg-success text-success-foreground", hong: "bg-destructive/10 text-destructive" };
+const MAU_NHAN = { cho: "bg-brand-soft text-brand-soft-foreground", dang: "bg-muted text-foreground", xong: "bg-success/10 text-success", hong: "bg-destructive/10 text-destructive" };
 const loaiNhan = (st: string) => (CHO.has(st) ? "cho" : HONG.has(st) ? "hong" : XONG.has(st) ? "xong" : "dang");
 const BIEU_TUONG_NHAN = { cho: Clock, dang: Check, xong: CircleCheck, hong: X };
 

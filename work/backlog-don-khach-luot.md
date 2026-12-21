@@ -324,7 +324,7 @@ nào thiếu dữ liệu giả.
 | Rỗng | khớp | |
 | Khung xương | khớp | |
 | Token sáng/tối | lệch có lý do | nền tối của trang thật là xám trung tính theo token `globals.css`, bản thiết kế xanh than — token của repo thắng bản thử (ADR-102 điểm 5); ghi thêm vào §2 |
-| Thanh tab khách | lệch có lý do | `ThanhTabKhach` chung có thêm mục *Chat* và nút đổi sáng/tối nổi — khung chung của mọi trang khách, không riêng màn này; ghi thêm vào §2 |
+| Thanh tab khách | lệch có lý do | `ThanhTabKhach` chung có thêm mục *Chat* (chỉ khi chat bật — sửa 2026-12-21 ở DKL-10) và nút đổi sáng/tối nổi — khung chung của mọi trang khách, không riêng màn này; ghi thêm vào §2 |
 
 Checklist `fe-nhat-quan` toàn trang: L1 khoá đọc theo tên cửa (`customer-accounts`·`current`·`orders`, `online-orders`·
 `lookup`) — đạt; L2 chữ lỗi qua `loiTaiKhoan` — đạt; L3 tiền chỉ định dạng `line_total_vnd`/`total_vnd`, số bánh là đếm số
@@ -345,7 +345,17 @@ trước*) là **một** thẻ chia vạch, tiêu đề mục chữ hoa nhỏ m�
 dòng nền nhạt như thẻ lượt; dòng phụ *kênh · ngày giờ*. Không đổi dữ liệu, thứ tự, nhãn truy cập hay luật đọc.
 **Acceptance** test cũ của màn (`khach.test.tsx`, `dkl0*.test.tsx`, `don-vua-dat.test.tsx`) xanh, chỉ sửa ở chỗ bày đổi;
 chụp lại 22 ảnh như DKL-09, `scrollWidth` 390, không điều khiển dưới 44 px; `check-fe-rules` xanh; gate xanh.
-**Nhận việc**
+**Nhận việc** 2026-12-21 — Claude Code, worktree `../lean_wt/DKL-09` (nhánh `DKL-10`, nền commit DKL-09). Người duyệt: chưa có
+người duyệt độc lập. **Xong 2026-12-21.** Sửa `don.tsx` (`vien={false}`), `mon-da-dat.tsx` (thẻ, ô *Số lượng*, mục gập),
+`don-khac.tsx` (một thẻ chia vạch mỗi mục, tiêu đề, dòng phụ *ngày giờ*), `the-luot.tsx` (nhãn xong nền nhạt — dùng chung
+cho thẻ lượt và dòng đơn). Không đổi dữ liệu, thứ tự, nhãn truy cập hay luật đọc; không test cũ nào phải sửa.
+
+| Acceptance | Bằng chứng |
+|---|---|
+| Bốn chỗ *bước sửa* của DKL-09 | test viết trước `fe/src/app/khach/dkl10.test.tsx` đỏ 2/2 trước code, xanh 2/2 sau |
+| Test cũ của màn xanh, không sửa | `npx vitest run src/app/khach src/components/khach src/app/ban src/app/dat-mon` 343/343 (341 cũ + 2 mới) |
+| 22 ảnh 390 px sáng/tối, `scrollWidth` 390, không điều khiển dưới 44 px | `../lean_wt/_claude_logs/DKL-10/` (`canh/*.png`, `do.json`: 22/22 đạt, không `pageerror`) |
+| `check-fe-rules` · gate | `./scripts/gate.sh` |
 
 [↑ đầu file](#top)
 

@@ -16,12 +16,12 @@ const tenLuaChon = (d: DongGia) => d.options.map((o) => o.option_name);
 // Số bánh · trứng · giò đếm bằng demGio (cách đọc 5, đếm số cái, không tính tiền); mọi số tiền là số backend trả.
 function MucDem({ lines }: { lines: DongGia[] }) {
   const dem = demGio(lines);
-  return <details data-component="DemThanhPhan" className="group rounded-2xl border border-border bg-brand-soft/50">
-    <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-2.5 px-3 py-2 [&::-webkit-details-marker]:hidden">
-      <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-brand text-brand-foreground"><Calculator size={18} /></span>
-      <span className="grid min-w-0 flex-1"><b className="text-sm">Xem tổng số bánh, giò, trứng</b>
-        <small className="text-[13px] text-muted-foreground tabular-nums">{dem.banh} bánh cuốn · {dem.trung} trứng · {dem.gio} giò</small></span>
-      <ChevronDown aria-hidden="true" size={16} className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+  return <details data-component="DemThanhPhan" className="group rounded-xl border-[1.5px] border-brand/45 bg-brand-soft">
+    <summary className="flex min-h-[60px] cursor-pointer list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
+      <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-brand-foreground"><Calculator size={20} /></span>
+      <span className="grid min-w-0 flex-1 leading-snug"><b className="text-base text-brand-soft-foreground">Xem tổng số bánh, giò, trứng</b>
+        <small className="text-[13px] tabular-nums">{dem.banh} bánh cuốn · {dem.trung} trứng · {dem.gio} giò</small></span>
+      <ChevronDown aria-hidden="true" size={20} className="shrink-0 text-brand-soft-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" />
     </summary>
     <div className="grid gap-2 px-3 pb-3 text-xs">
       <ul className="grid grid-cols-3 gap-2">{([[dem.banh, "Bánh cuốn"], [dem.trung, "Trứng"], [dem.gio, "Giò"]] as const).map(([n, t]) =>
@@ -43,7 +43,7 @@ function DongMon({ ten, phu, gia, soLuong, phan }: { ten: string; phu?: string; 
         {phan.map((p, k) => <li key={k} className="before:content-['↳_']">{p.quantity} {p.item_name}{p.options.length ? ` · ${tenLuaChon(p).join(", ")}` : ""}</li>)}</ul>}
     </div>
     <b className="tabular-nums">{tien(gia)}</b>
-    {soLuong !== undefined && <p className="col-span-2 text-[13px] text-muted-foreground"><span>Số lượng</span> <b className="text-foreground tabular-nums">{soLuong}</b></p>}
+    {soLuong !== undefined && <p className="col-span-2"><span className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-muted-foreground"><span>Số lượng</span><b className="text-[15px] text-foreground tabular-nums">{soLuong}</b></span></p>}
   </div>;
 }
 
@@ -54,7 +54,7 @@ export function MonDaDat({ d }: { d: Don }) {
   // giữ từng dòng để không phải cộng tiền ở FE.
   const gopCanh = canh.length > 0 && canh.every((l) => l.line_total_vnd === 0);
   const dongLe = gopCanh ? mon : d.lines;
-  return <section data-component="MonDaDat" aria-labelledby="mon-da-dat-h" className="space-y-3">
+  return <section data-component="MonDaDat" aria-labelledby="mon-da-dat-h" className="space-y-3 rounded-2xl border border-border bg-card p-4">
     <h2 id="mon-da-dat-h" className="text-lg font-semibold">Món bạn đã đặt</h2>
     <MucDem lines={d.lines} />
     <div>
