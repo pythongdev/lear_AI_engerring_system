@@ -2215,6 +2215,83 @@ Acceptance:
 Scope: `fe/src/app/dat-mon/`, `fe/src/app/ban/_components/phieu-khach.tsx`, `fe/src/app/chu-quan/layout.tsx`,
 `fe/src/app/chu-quan/_components/` (hộp thoại), `docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`.
 
+**Prompt cho phiên làm TKK-05** (2026-12-21, Claude viết theo yêu cầu chủ repo; dán nguyên khối vào phiên mới):
+
+```text
+Làm TKK-05 — form đặt món dùng sổ địa chỉ, chủ quán thấy hộp báo tài khoản khách đã xoá (L2).
+
+## Bối cảnh
+TKK-03 (trang /khach/tai-khoan theo bản thiết kế v2) đã xong và nhập về nhánh P4A-01 ở commit 9af3fa96.
+TKK-05 là phần tách từ TKK-03 ngày 2026-12-21 (Acceptance 4 và 4b cũ). Mô tả, Acceptance và Scope nằm ở
+work/backlog.md, mục `#### TKK-05` (neo `tkk-05`). Dòng trạng thái ở Ready. Đọc mục ấy trước tiên.
+Luật nghiệp vụ: docs/decisions.md ADR-156 — điểm 8 (form đặt món điền sẵn địa chỉ mặc định, cho chọn địa
+chỉ khác đã nhớ, sửa ở form chỉ cho đơn ấy, không ghi ngược vào sổ, `POST /online-orders` không đổi) và phần
+*Sửa đổi 2026-12-10 (T-436; chủ repo đóng U-134…)* (hộp thoại chủ quán, hai cửa
+`GET /customer-account-deletions` · `POST /customer-account-deletions/acknowledgements`). Đọc thêm phần
+*Sửa đổi 2026-12-21 (TKK-03)* để biết trường `CustomerProfile.has_password`.
+
+## Trước khi sửa
+1. Hỏi chủ repo (AskUserQuestion) ai thi công: Claude tự làm, hay giao Codex rồi Claude duyệt. Backlog lane
+   này ghi "Codex làm, Claude duyệt", nhưng TKK-02 và TKK-03 đều do Claude tự làm vì Codex hết hạn mức.
+2. Làm trong worktree riêng: `git worktree add -b tkk-05 ../lean_wt/TKK-05 P4A-01`. `npm ci` ở fe/ đang hỏng
+   vì package-lock lệch, nên chép node_modules: `cp -cR <repo chính>/fe/node_modules ../lean_wt/TKK-05/fe/`.
+3. Chuyển TKK-05 sang In Progress, khai work/scope/TKK-05.txt trong worktree đúng Scope của mục backlog. Mở rộng
+   scope nếu cần, và nói lý do.
+4. Nạp skill `fe-nhat-quan` trước lần sửa đầu tiên dưới fe/. Đi checklist L1–L10, U1–U9 của nó.
+
+## Chỗ cần đọc code
+- Form đặt món: fe/src/app/ban/_components/phieu-khach.tsx. Hiện nhận `initialDelivery` (ba trường
+  `delivery_*` của CustomerProfile) từ fe/src/app/dat-mon/dat-mon-khach.tsx.
+  CHÚ Ý: PhieuKhach dùng chung cho /dat-mon (khách web) VÀ trang gọi món QR /ban/[ma]. Bộ chọn sổ địa chỉ
+  chỉ hiện khi đặt giao tận nơi và khách đã đăng nhập. Không làm đổi hành vi trang QR, và chạy lại test
+  fe/src/app/ban/*.test.tsx.
+- Đọc sổ địa chỉ: dùng lại `useSoDiaChi` và khoá `KHOA_SO_DIA_CHI` ở
+  fe/src/components/khach/tai-khoan/du-lieu.ts. Không tạo khoá thứ hai cho cùng dữ liệu (01-khung-fe.md §6,
+  hàng *Dữ liệu*). Nếu cần dùng ngoài components/khach thì nâng tầng theo §4 *Ba tầng và chiều import*.
+- Khung chủ quán: fe/src/app/chu-quan/layout.tsx và fe/src/app/chu-quan/_components/. Hộp thoại đọc GET khi mở
+  trang và khi thẻ được nhìn lại. Nút *Đã biết* gửi đúng các id đang hiện. Không có dòng thì không hiện gì.
+- Hợp đồng: docs/product/3-be/openapi.yaml. Quyền theo vai của hai cửa chủ quán:
+  docs/product/3-be/02-vai-va-quyen.md.
+- Sau khi xong, sửa dòng `/dat-mon` (và dòng `/chu-quan` nếu đổi đường đọc) ở docs/product/4-fe/01-khung-fe.md
+  §1–§2, theo cách TKK-03 đã sửa dòng `/khach/tai-khoan`.
+
+## Bẫy đã gặp ở TKK-03 — tránh lặp
+- `login_failed` và `google_token_invalid` cũng trả HTTP 401. `hetPhien()` chỉ nhìn status nên sẽ coi là hết
+  phiên. Nếu gặp hai mã này thì tách ra như `useGui` trong tai-khoan/du-lieu.ts.
+- CSS `.lop [data-variant="default"]` khớp cả Badge chứ không chỉ Button. Luôn viết
+  `[data-slot="button"][data-variant=…]`.
+- Test dùng getByLabelText: tiêu đề mục có thể trùng nhãn ô (section aria-labelledby). Tìm trong
+  `screen.queryByRole("dialog") ?? document.body`.
+- Không ghi tay cache (setQueryData). Sau ghi chỉ invalidate rồi đọc lại (ADR-102 điểm 2–3).
+- Playwright chưa cài trong repo. Cài vào scratchpad (`npm i playwright@1.57`) và dùng
+  `executablePath` = ~/Library/Caches/ms-playwright/chromium_headless_shell-1259/*/chrome-headless-shell.
+  Scratchpad bị dọn khi phiên mở lại, nên tạo lại thư mục trước khi `cd`.
+- `make dev` cần Docker. Nếu daemon tắt thì `open -a Docker` rồi chờ `docker info`. Tắt server mình bật bằng
+  `make stop-dev` trong đúng worktree.
+
+## Câu hỏi có thể phải hỏi chủ repo (không tự quyết — CLAUDE.md §3.5)
+- Form đặt món: khách đổi địa chỉ đã chọn sang "địa chỉ khác" rồi gõ tay — có cần nút "Lưu vào sổ" không?
+  ADR-156 điểm 8 nói sửa ở form chỉ cho đơn ấy, nên mặc định là KHÔNG có nút. Chỉ hỏi nếu bản thiết kế hay
+  code đòi khác.
+- Nếu chưa có bản thiết kế cho bộ chọn địa chỉ hay hộp thoại chủ quán thì báo rõ là chưa có mẫu. Dựng theo
+  khuôn component sẵn có (NganDay, Dialog shadcn), đừng tự vẽ phong cách mới.
+
+## Định nghĩa xong (L2)
+- Acceptance 1–3 của TKK-05, mỗi dòng có tên ca test hoặc output thật (quality/review-gate.md Gate 2).
+  Có ca bấm lặp chỉ một lời gọi, ca *Đã biết* gửi đúng id, ca không dòng thì không hiện hộp.
+- `./scripts/gate.sh` trong worktree xanh (fe-check, check-fe-rules). Có đổi be/ thì be-check cũng phải xanh.
+- Đo `make dev` ở 390 px sáng/tối: /dat-mon có bộ chọn địa chỉ, /ban/[ma] không đổi, /chu-quan có hộp thoại
+  khi có tài khoản đã xoá (tạo một khách thử qua API rồi gọi POST /customer-accounts/current/deletion).
+  `scrollWidth` 390, điều khiển ≥ 44 px.
+- Ghi đoạn **Bàn giao** vào mục TKK-05 của backlog: ai làm, ai duyệt, nhánh/nền, bằng chứng, việc tiếp
+  (TKK-04 — dọn cửa `delivery-profile` và cột `delivery_*` cũ sau khi FE không còn đọc chúng). Tick TKK-05.
+- Commit trong worktree: `TKK-05: …`. Gộp P4A-01 vào tkk-05, giải xung đột (thường chỉ ở work/backlog.md),
+  chạy lại test FE trên cây gộp, rồi `git merge --ff-only tkk-05` ở thư mục chính. Không push. Không xoá
+  worktree hay nhánh — đưa lệnh cho chủ repo.
+- Báo cáo cuối bằng tiếng Việt, văn xuôi (CLAUDE.md §1). Mỗi việc còn mở kèm link tới đúng dòng, grep trong
+  lượt đó.
+```
+
 <a id="tkk-04"></a>
 #### TKK-04 — Dọn cửa đệm và cột cũ (L1)
 
