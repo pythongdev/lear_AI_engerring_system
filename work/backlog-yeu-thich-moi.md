@@ -186,7 +186,14 @@ Xoá một bộ là không lấy lại được nên hỏi lại kèm tên (`Hoi
 
 **Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/the.tsx`,
 `fe/src/components/khach/yeu-thich/yeu-thich.css`, `fe/src/app/khach/yeu-thich/`. **Đứng trên:** `01-khung-fe.md` §4 hàng
-`Dialog`, §6 *Gửi*, *Sau ghi*. **Nhận việc:**
+`Dialog`, §6 *Gửi*, *Sau ghi*. **Nhận việc** 2026-12-21 — Claude Code tự làm, cùng nhánh và worktree; **chưa duyệt độc lập**.
+`TheBo` viết lại: ô ảnh 64 px viền đứt *Thêm ảnh* (`aria-hidden`, chưa bấm được), tên + nhãn tim, dòng `N×` kèm `MoTaDong`, dòng hết
+bán gạch + *Tạm hết*, chân *N phần* + giá báo giá (*Không có món còn bán* khi không còn gì), hàng *Thêm vào giỏ* (cam nhạt, cả hàng)
+trên *Sửa · Xoá* (tên trợ năng *Sửa bộ …* · *Xoá bộ …*); *Xoá* là `DialogTrigger` mở `Dialog` `role="alertdialog"` *Xoá bộ "…"?*
+— Radix trả tiêu điểm về nút *Xoá*; khoá gửi của `useGhiYeuThich` chặn bấm lặp. `DongBo` đổi tim thành ô 52 px viền đứt. Chân thẻ
+bộ đã lưu giờ cũng có *N phần* như bộ riêng (bản thiết kế). Bằng chứng: ca xoá cũ của `bo-mon.test.tsx` đổi sang bấm qua hộp hỏi
+(hai lần bấm *Xoá bộ* vẫn một lời gọi), ba ca `YEUTHICHMOI-04` mới; ảnh `that-*-thebo.png`, `that-*-hoixoa.png`, `do.json` (mọi nút
+thẻ bộ và hộp hỏi 44 px) ở `../lean_wt/_claude_logs/YEUTHICHMOI-04/`.
 
 <a id="yeuthichmoi-05"></a>
 ## YEUTHICHMOI-05 — Nút *Xem tổng số bánh, giò, trứng*

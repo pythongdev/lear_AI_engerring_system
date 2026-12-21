@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ChevronDown, Heart, Minus, Plus, ShoppingCart } from "lucide-react";
+import { ChevronDown, Heart, ImagePlus, Minus, Pencil, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import { call } from "@/lib/api/client";
@@ -133,7 +134,8 @@ export function DongMon({ dong, query, index, menu, them, gon }: Omit<ThaoTac, "
 export function DongBo({ bo, query, menu, them, gon }: Omit<ThaoTac, "moiDangNhap"> & { bo: Bo; query: GiaNhom; gon: boolean }) {
   const coMon = bo.lines.some((d) => d.available);
   return <li className="yt-row-item" aria-label={bo.name}>
-    {!gon && <div className="yt-thumb yt-thumb-set"><Heart aria-hidden="true" /></div>}
+    {/* Ô ảnh trống viền đứt: ảnh bộ thật chờ trường ở hợp đồng (YEUTHICHMOI-08…10). */}
+    {!gon && <div className="yt-thumb yt-thumb-set" aria-hidden="true"><ImagePlus /></div>}
     <div className="yt-row-main">
       <p className="yt-row-name">{bo.name}</p>
       {!gon && <p className="yt-row-sub">{bo.lines.map((d) => `${d.quantity} × ${tenDong(guiDong(d), menu)}${d.available ? "" : " (Tạm hết)"}`).join(" · ")}</p>}
@@ -143,20 +145,39 @@ export function DongBo({ bo, query, menu, them, gon }: Omit<ThaoTac, "moiDangNha
   </li>;
 }
 
+// YEUTHICHMOI-04: đầu thẻ ô ảnh trống (chưa bấm được — bước 10), dòng N× kèm mô tả lựa chọn, chân N phần + giá báo giá,
+// hàng nút Thêm vào giỏ (cả hàng) trên Sửa · Xoá; xoá bộ không lấy lại được nên hỏi lại kèm tên (HoiXoaBo).
 export function TheBo({ bo, query, menu, moiDangNhap, them, sua }: ThaoTac & { bo: Bo; query: GiaNhom; sua: () => void }) {
-  const api = useApi(); const ghi = useGhiYeuThich(moiDangNhap);
+  const api = useApi(); const ghi = useGhiYeuThich(moiDangNhap); const [hoi, setHoi] = useState(false);
   const coMon = bo.lines.some((d) => d.available);
-  return <article aria-label={bo.name} className="yt-card yt-set space-y-3 p-4">
-    <span className="yt-badge">{bo.kind === "rieng" ? "♥ Bộ món riêng" : "Bộ đã lưu"}</span>
-    <h3 className="text-[15px] font-semibold break-words">{bo.name}</h3>
-    <ul className="yt-muted space-y-2">{bo.lines.map((d) => <li key={d.favourite_line_id}>
-      <p>{d.quantity} × {tenDong(guiDong(d), menu)}{!d.available && <span> · Hết bán</span>}</p><MoTaDong dong={guiDong(d)} menu={menu} />
+  const xoa = () => { setHoi(false); void ghi.gui(() => call(api.POST("/customer-accounts/current/favourite-sets/{favourite_set_id}/removal", { params: { path: { favourite_set_id: bo.favourite_set_id } } }))); };
+  return <article aria-label={bo.name} className="yt-card yt-set">
+    <div className="yt-set-hd">
+      <span className="yt-anh-slot" aria-hidden="true"><ImagePlus /><span>Thêm ảnh</span></span>
+      <div className="yt-set-ti"><h3>{bo.name}</h3><span className="yt-badge"><Heart aria-hidden="true" />{bo.kind === "rieng" ? "Bộ món riêng" : "Bộ đã lưu"}</span></div>
+    </div>
+    <ul className="yt-set-lines">{bo.lines.map((d) => <li key={d.favourite_line_id}>
+      <span className="yt-q">{d.quantity}×</span>
+      <div className="min-w-0"><span className={d.available ? undefined : "yt-off"}>{tenDong(guiDong(d), menu)}</span>
+        {!d.available && <> <span className="yt-line-badge" data-kind="off">Tạm hết</span></>}
+        <MoTaDong dong={guiDong(d)} menu={menu} /></div>
     </li>)}</ul>
-    {bo.kind === "rieng" ? <div className="flex flex-wrap items-center justify-between gap-2"><span className="yt-muted">{bo.lines.reduce((n, d) => n + d.quantity, 0)} phần</span>{coMon && <Gia query={query} />}</div> : coMon && <Gia query={query} />}
-    <div className="flex flex-wrap justify-end gap-2">
-      {bo.kind === "rieng" && <Button variant="outline" className="min-h-11" disabled={ghi.busy} onClick={sua}>Sửa</Button>}
-      <Button variant="outline" className="min-h-11" disabled={ghi.busy} onClick={() => void ghi.gui(() => call(api.POST("/customer-accounts/current/favourite-sets/{favourite_set_id}/removal", { params: { path: { favourite_set_id: bo.favourite_set_id } } })))}>Xoá</Button>
-      {coMon && <Button className="min-h-11" onClick={() => them(bo.lines, bo.name)}>Thêm vào giỏ</Button>}
+    <div className="yt-set-foot"><span className="yt-muted">{bo.lines.reduce((n, d) => n + d.quantity, 0)} phần</span>
+      {coMon ? <Gia query={query} /> : <span className="yt-muted">Không có món còn bán</span>}</div>
+    <div className="yt-set-actions" data-rieng={bo.kind === "rieng"}>
+      <Button variant="secondary" className="yt-set-add" disabled={!coMon} onClick={() => them(bo.lines, bo.name)}><ShoppingCart aria-hidden="true" />Thêm vào giỏ</Button>
+      {bo.kind === "rieng" && <Button variant="outline" disabled={ghi.busy} aria-label={`Sửa bộ ${bo.name}`} onClick={sua}><Pencil aria-hidden="true" />Sửa</Button>}
+      <Dialog open={hoi} onOpenChange={setHoi}>
+        <DialogTrigger asChild><Button variant="ghost" className="yt-set-del" disabled={ghi.busy} aria-label={`Xoá bộ ${bo.name}`}><Trash2 aria-hidden="true" />Xoá</Button></DialogTrigger>
+        <DialogContent role="alertdialog" showCloseButton={false} className="yt-theme yt-dialog yt-confirm">
+          <DialogTitle>Xoá bộ “{bo.name}”?</DialogTitle>
+          <DialogDescription>Bộ sẽ mất khỏi danh sách. Các món yêu thích lẻ vẫn giữ nguyên.</DialogDescription>
+          <div className="yt-confirm-row">
+            <Button variant="outline" onClick={() => setHoi(false)}>Giữ bộ</Button>
+            <Button variant="destructive" disabled={ghi.busy} onClick={xoa}>Xoá bộ</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
     {ghi.busy && <p role="status">Đang lưu…</p>}{ghi.loi && <p role="alert">{ghi.loi}</p>}{ghi.bao && <p role="status">{ghi.bao}</p>}
   </article>;

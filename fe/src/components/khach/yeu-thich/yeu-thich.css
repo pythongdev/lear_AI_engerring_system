@@ -192,7 +192,8 @@
 .yt-rows .yt-row-qty { color: var(--muted-foreground); font-weight: 500; }
 .yt-rows .yt-thumb { position: relative; display: grid; flex: none; place-items: center; width: 52px; height: 52px; overflow: hidden; border-radius: 12px; background: var(--muted); color: var(--muted-foreground); }
 .yt-rows .yt-thumb .yt-photo-image { width: 100%; height: 100%; }
-.yt-rows .yt-thumb-set svg { width: 20px; height: 20px; color: var(--brand); fill: currentColor; }
+.yt-rows .yt-thumb-set { border: 1.5px dashed var(--muted-foreground); }
+.yt-rows .yt-thumb-set svg { width: 22px; height: 22px; color: var(--muted-foreground); }
 .yt-rows .yt-row-main { flex: 1; min-width: 0; }
 .yt-rows .yt-row-name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .yt-rows .yt-row-sub { display: -webkit-box; margin-top: 2px; overflow: hidden; font-size: 13px; color: var(--muted-foreground); overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -255,13 +256,49 @@
 }
 
 .yt-badge {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 20px;
-  background: color-mix(in oklab, var(--brand) 12%, var(--card));
-  color: var(--brand);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-soft-foreground);
   font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
 }
+.yt-badge svg { width: 12px; height: 12px; fill: currentColor; }
+
+/* YEUTHICHMOI-04: thẻ bộ món theo khối TheBo của bản thiết kế v2. */
+.yt-set { padding: 16px; border-radius: 18px; box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow) 5%, transparent), 0 6px 16px color-mix(in srgb, var(--shadow) 6%, transparent); }
+.yt-set + .yt-set { margin-top: 12px; }
+.yt-set-hd { display: flex; align-items: center; gap: 12px; }
+.yt-set-ti { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 4px; }
+.yt-set-ti h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.yt-anh-slot { display: grid; flex: none; place-items: center; align-content: center; gap: 2px; width: 64px; height: 64px; border: 1.5px dashed var(--muted-foreground); border-radius: 14px; background: var(--muted); color: var(--muted-foreground); font-size: 12px; line-height: 1.2; }
+.yt-anh-slot svg { width: 22px; height: 22px; }
+.yt-set-lines { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.yt-set-lines li { display: flex; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--border); }
+.yt-set-lines li:first-child { border-top: 0; }
+.yt-set-lines .yt-q { min-width: 28px; color: var(--brand); font-weight: 700; }
+.yt-set-lines .yt-off { color: var(--muted-foreground); text-decoration: line-through; }
+.yt-set-lines .yt-description { display: block; margin: 0; font-size: 13px; line-height: 1.4; }
+.yt-set-lines ul.yt-description li { padding: 0; border: 0; }
+.yt-set-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.yt-set-foot .yt-price p { font-weight: 700; }
+.yt-set-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.yt-set-actions[data-rieng="false"] > :last-child { grid-column: 1 / -1; }
+.yt-theme .yt-set-actions :is([data-slot="button"], .yt-set-del) { min-height: 44px; gap: 8px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+.yt-theme .yt-set-actions :is([data-slot="button"], .yt-set-del) svg { width: 18px; height: 18px; }
+.yt-theme .yt-set-actions .yt-set-add { grid-column: 1 / -1; border: 0; background: var(--brand-soft); color: var(--brand-soft-foreground); }
+.yt-theme .yt-set-actions .yt-set-add:disabled { background: var(--muted); color: var(--muted-foreground); }
+.yt-theme.yt-confirm { max-width: calc(100% - 48px); gap: 0; padding: 20px; border-radius: 20px; }
+.yt-theme.yt-confirm [data-slot="dialog-title"] { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
+.yt-theme.yt-confirm [data-slot="dialog-description"] { margin: 0 0 16px; color: var(--muted-foreground); font-size: 14px; }
+.yt-confirm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.yt-theme .yt-confirm-row [data-slot="button"] { min-height: 44px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+.yt-theme .yt-confirm-row [data-variant="destructive"] { background: var(--destructive); color: var(--primary-foreground); }
 
 .yt-kind {
   color: var(--muted-foreground);

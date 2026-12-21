@@ -112,7 +112,7 @@ describe("YT-05 bộ món riêng", () => {
 
   it("sửa bộ gửi PUT với tên và dòng mới, không gửi kind hoặc mã dòng; đọc lại", async () => {
     const r = mo();
-    fireEvent.click(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByRole("button", { name: "Sửa" }));
+    fireEvent.click(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByRole("button", { name: "Sửa bộ Bộ của mình" }));
     const hop = await screen.findByRole("dialog", { name: "Sửa món yêu thích" });
     moPhieu(hop);
     expect(within(hop).getAllByRole("status", { name: "Số lượng Bánh cuốn" })[0].textContent).toBe("2");
@@ -129,10 +129,46 @@ describe("YT-05 bộ món riêng", () => {
     const r = mo({ doc: () => ok({ ...data, sets: removed ? [] : [{ ...data.sets[0], kind }] }), ghi: () => { removed = true; return ok(); } });
     if (kind === "da_luu") fireEvent.click(await screen.findByRole("button", { name: /Bộ đã lưu/ }));
     const bo = await screen.findByRole("article", { name: "Bộ của mình" });
-    fireEvent.click(within(bo).getByRole("button", { name: "Xoá" }));
+    // YEUTHICHMOI-04: Xoá mở hộp hỏi lại có tên bộ; chỉ *Xoá bộ* mới gửi.
+    fireEvent.click(within(bo).getByRole("button", { name: "Xoá bộ Bộ của mình" }));
+    const hoi = await screen.findByRole("alertdialog", { name: "Xoá bộ “Bộ của mình”?" });
+    expect(r.ghi()).toEqual([]);
+    const nut = within(hoi).getByRole("button", { name: "Xoá bộ" });
+    fireEvent.click(nut); fireEvent.click(nut);
     await waitFor(() => expect(screen.queryByRole("article", { name: "Bộ của mình" })).toBeNull());
     expect(r.doc()).toHaveLength(2);
     expect(r.ghi()).toEqual([{ method: "POST", path: "/customer-accounts/current/favourite-sets/7/removal", body: undefined }]);
+  });
+
+  it("YEUTHICHMOI-04: Giữ bộ không gửi gì và trả tiêu điểm về nút Xoá", async () => {
+    const r = mo();
+    const bo = await screen.findByRole("article", { name: "Bộ của mình" });
+    const xoa = within(bo).getByRole("button", { name: "Xoá bộ Bộ của mình" });
+    fireEvent.click(xoa);
+    const hoi = await screen.findByRole("alertdialog", { name: "Xoá bộ “Bộ của mình”?" });
+    expect(within(hoi).getByText("Bộ sẽ mất khỏi danh sách. Các món yêu thích lẻ vẫn giữ nguyên.")).toBeTruthy();
+    fireEvent.click(within(hoi).getByRole("button", { name: "Giữ bộ" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(xoa));
+    expect(r.ghi()).toEqual([]);
+  });
+
+  it("YEUTHICHMOI-04: thẻ bộ có ô ảnh trống, dòng N× kèm mô tả lựa chọn, chân N phần và giá báo giá", async () => {
+    mo();
+    const bo = await screen.findByRole("article", { name: "Bộ của mình" });
+    expect(within(bo).getByText("Thêm ảnh")).toBeTruthy();
+    expect(within(bo).getByText("Bộ món riêng")).toBeTruthy();
+    expect(within(bo).getByText("2×")).toBeTruthy();
+    expect(within(bo).getByText("2 phần")).toBeTruthy();
+    expect(within(bo).getByRole("button", { name: "Thêm vào giỏ" })).toBeTruthy();
+  });
+
+  it("YEUTHICHMOI-04: dòng hết bán trong bộ bị gạch và có nhãn Tạm hết", async () => {
+    mo({ doc: () => ok({ ...data, sets: [{ ...data.sets[0], lines: [dong(3, 2), dong(8, 1, false)] }] }) });
+    const bo = await screen.findByRole("article", { name: "Bộ của mình" });
+    const het = within(bo).getByText("Tạm hết");
+    expect(het.parentElement?.querySelector(".yt-off")).toBeTruthy();
+    expect(within(bo).getByText("3 phần")).toBeTruthy();
   });
 
   it("tên bộ rỗng sau khi bỏ khoảng trắng hoặc quá 60 ký tự không gửi; đúng 60 ký tự thì gửi tên đã bỏ khoảng trắng", async () => {
@@ -286,7 +322,7 @@ describe("YT-05 lọc, giá và phiên", () => {
 
   it("sửa bộ có dòng hết bán không âm thầm bỏ dòng; yêu cầu khách bỏ rồi mới lưu", async () => {
     const r = mo({ doc: () => ok({ ...data, sets: [{ ...data.sets[0], lines: [dong(3, 1, false)] }] }) });
-    fireEvent.click(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByRole("button", { name: "Sửa" }));
+    fireEvent.click(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByRole("button", { name: "Sửa bộ Bộ của mình" }));
     const hop = await screen.findByRole("dialog", { name: "Sửa món yêu thích" });
     chonCanh(hop); denLuu(hop);
     fireEvent.click(within(hop).getByRole("button", { name: "Lưu" }));
