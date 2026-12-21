@@ -14,10 +14,11 @@ import type { components } from "@/lib/api/schema";
 import { loiRaBan } from "@/app/quay/san-xuat/du-lieu-ra-ban";
 import { call, type ApiFailure, type ApiResult } from "@/lib/api/client";
 import { BaoMatKetNoi, TinHieuProvider, useTrangThaiTinHieu } from "@/lib/realtime/tin-hieu";
-import { cotVanHanh, tenCot, type CotVanHanh, type ThuVanHanh } from "./cot-van-hanh";
+import { cotVanHanh, tenCot, tenThu, type CotVanHanh, type ThuVanHanh } from "./cot-van-hanh";
 import { useBangVanHanh, useHangChoChuQuan, useBanQuan, loiVanHanh, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { nhanBan, soBan, tenBanHien } from "./nhan-ban";
 import { KhoiThuTien } from "./thu-tien-ban";
+import { NganBatDauPhucVu } from "./bat-dau-phuc-vu";
 import "./van-hanh.css";
 
 type Phien = BangVanHanh["sessions"][number];
@@ -36,10 +37,6 @@ const thuCot = (items: ThuVanHanh[], cot: CotHienThi) => items.filter((i) => {
 const khung = "vh-card space-y-2";
 
 type ChonDemRa = { phien: Phien; item: ThuVanHanh; ten: string };
-function tenThu(item: ThuVanHanh) {
-  const { cot, dong } = cotVanHanh(item);
-  return (cot === "Khác" ? dong : cot === "Trứng" ? `Trứng ${dong}` : cot) + (item.extra_filling ? " nhiều" : "");
-}
 function HopDemRa({ chon, dong, bao, docLai }: {
   chon: ChonDemRa; dong: () => void; bao: (s: string) => void; docLai: () => void;
 }) {
@@ -259,7 +256,7 @@ function SoSanhCongThu({ serving, chon }: { serving: Phien[]; chon: Phien[] }) {
     <p className="ss-note">Tổng thiếu từ <b>{tong(truoc)}</b> lên <b>{tong(sau)}</b> (+{tong(them)}) nếu nhận {chon.length} bàn này. <a href="#vh-thieu">Xem ở Tổng thiếu</a></p>
   </div>;
 }
-function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien[]; serving: Phien[]; chon: number[]; doi: (ids: number[]) => void; bang?: BangVanHanh }) {
+function CongThuGhepDon({ waiting, serving, chon, doi, bang, demRa }: { waiting?: Phien[]; serving: Phien[]; chon: number[]; doi: (ids: number[]) => void; bang?: BangVanHanh; demRa?: (chon: ChonDemRa) => void }) {
   const hang = useHangChoChuQuan();
   const api = useApi();
   const qc = useQueryClient();
@@ -268,6 +265,7 @@ function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien
   const [tuChoi, setTuChoi] = useState<number | null>(null);
   const [bao, setBao] = useState("");
   const [moKhoi, setMoKhoi] = useState(true), [moCho, setMoCho] = useState(true);
+  const [batDau, setBatDau] = useState<Phien | null>(null);
   const tenBan = (id: number | null) => bang?.sessions.flatMap((p) => p.tables).find((b) => b.dining_table_id === id)?.label;
   async function gui(loai: "duyet" | "tu-choi", id: number) {
     if (chot.current) return;
@@ -309,11 +307,14 @@ function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien
       {!waiting.length && <p className="vh-muted">Chưa có bàn sắp phục vụ.</p>}
       {waiting.map((p) => {
         const id = `vh-chon-${p.table_session_id}`;
-        return <label key={`ban-${p.table_session_id}`} className="choice vh-pick">
+        // T-514: bàn một mã có nút Bắt đầu phục vụ (bếp làm xong, đem ra lần đầu); bàn ghép không có, như đem ra.
+        return <div key={`ban-${p.table_session_id}`} className="vh-pick-row"><label className="choice vh-pick">
           <Checkbox className="vh-checkbox" aria-labelledby={`${id}-t`} aria-describedby={`${id}-g`} checked={chon.includes(p.table_session_id)}
             onCheckedChange={(checked) => doi(checked ? [...chon, p.table_session_id] : chon.filter((x) => x !== p.table_session_id))} />
           <span><strong id={`${id}-t`}>{nhanBan(p)} · {tien(p.order_total_vnd)}</strong><span id={`${id}-g`} className="vh-gon">{demGon(p.items)}</span></span>
-        </label>;
+        </label>
+        {demRa && p.tables.length === 1 && <Button variant="outline" className="vh-sm vh-bat-dau" aria-label={`Bắt đầu phục vụ ${nhanBan(p)}`} onClick={() => setBatDau(p)}>Bắt đầu phục vụ</Button>}
+        </div>;
       })}
       <SoSanhCongThu serving={serving} chon={banChon} />
       <div className="vh-pick-bar"><p role="status">Đã chọn {chon.length} bàn.</p><Button variant="outline" size="sm" className="vh-sm" disabled={!chon.length} onClick={() => doi([])}>Bỏ chọn hết</Button></div>
@@ -321,6 +322,7 @@ function CongThuGhepDon({ waiting, serving, chon, doi, bang }: { waiting?: Phien
       </div>
     </>}
     </div>
+    {batDau && demRa && <NganBatDauPhucVu phien={batDau} dong={() => setBatDau(null)} demRa={demRa} />}
     <NganDay open={tuChoi !== null} onOpenChange={(open) => { if (!open && !dangGhi) setTuChoi(null); }} className="trang-van-hanh"
       tieuDe={`Từ chối đơn ${tuChoi ?? ""}`} moTa="Đơn chưa xác nhận sẽ bị huỷ. Bạn có muốn tiếp tục?" nhanChan="Từ chối đơn"
       chan={<><Button variant="outline" disabled={dangGhi} onClick={() => setTuChoi(null)}>Giữ đơn</Button>
@@ -439,7 +441,7 @@ function NoiDung({ data, demRa, duocGhi = false, laChu = false }: { data?: BangV
     {/* T-318 bỏ cột Khác (2026-11-11), T-326 thay cột Canh bằng cột Giò (2026-11-12) — chủ repo; Bàn đang phục vụ giữ tenCot. */}
     {data && <BangThieuTheoBan serving={serving} chon={waiting.filter((p) => chon.includes(p.table_session_id))} history={data.serve_history} demRa={demRa} />}
     {data && <KhoiThuTien data={data} duocGhi={duocGhi} laChu={laChu} />}
-    <CongThuGhepDon waiting={data ? waiting : undefined} serving={serving} chon={chon} doi={doi} bang={data} />
+    <CongThuGhepDon waiting={data ? waiting : undefined} serving={serving} chon={chon} doi={doi} bang={data} demRa={demRa} />
     {data && <><KhoiBanDangPhucVu serving={serving} cot={cot} /><SoDoBan data={data} /><LichSuDemRa history={data.serve_history} /></>}
   </>;
 }
