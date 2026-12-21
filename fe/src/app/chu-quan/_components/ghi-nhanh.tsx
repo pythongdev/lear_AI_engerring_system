@@ -1,5 +1,5 @@
 "use client";
-// QLN-13 (work/backlog-quan-ly-ngay.md): khối *Ghi nhanh* (`GhiNhanh`) và phần nhắc lại ở *Cuối buổi* (`GhiNhanhCuoiBuoi`).
+// QLN-13 (work/backlog_done/backlog-quan-ly-ngay.md): khối *Ghi nhanh* (`GhiNhanh`) và phần nhắc lại ở *Cuối buổi* (`GhiNhanhCuoiBuoi`).
 // Ghi chú của chủ quán theo ngày bán backend (ADR-164); cuối buổi đọc cửa riêng trả ghi chú chưa xong của ngày
 // (shop-facts §8.12 điểm 4 (c)). Ghi âm (QLN-08, ADR-167): ghi bằng MediaRecorder của trình duyệt, tự dừng sau 5 phút; chữ
 // lưu trước, tệp gắn sau — tệp lỗi thì giữ bản ghi để gửi lại. Ghi xong chỉ làm mất hiệu lực rồi đọc lại.

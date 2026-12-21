@@ -5,7 +5,7 @@ import { ApiProvider } from "@/lib/api/provider";
 import Page from "./page";
 import { mucDu, nhomViec } from "../_components/du-lieu-hom-nay";
 
-// QLN-10 (work/backlog-quan-ly-ngay.md): trang Quản lý hôm nay, chỉ khối dùng cửa đã có.
+// QLN-10 (work/backlog_done/backlog-quan-ly-ngay.md): trang Quản lý hôm nay, chỉ khối dùng cửa đã có.
 type Reply = { status: number; body: unknown };
 type Goi = { method: string; path: string; url: URL; body: unknown };
 afterEach(() => { cleanup(); window.localStorage.clear(); focusManager.setFocused(undefined); onlineManager.setOnline(true); });

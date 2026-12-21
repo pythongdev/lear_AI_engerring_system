@@ -1,5 +1,5 @@
 "use client";
-// QLN-10: trang *Quản lý hôm nay* (work/backlog-quan-ly-ngay.md, bản thiết kế
+// QLN-10: trang *Quản lý hôm nay* (work/backlog_done/backlog-quan-ly-ngay.md, bản thiết kế
 // docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html). Chỉ khối có cửa backend; khối chờ backend chưa hiện,
 // không dựng giả. Mọi số là số backend trả — trình duyệt chỉ đếm dòng để ghép câu nhắc, không cộng tiền hay lượng.
 // Pha chỉ đổi thứ tự khối, không ẩn khối. Bố trí trạm chỉ nhắc luật, không tên người (lời chủ repo 2026-12-11, §8.12 lượt bốn).
