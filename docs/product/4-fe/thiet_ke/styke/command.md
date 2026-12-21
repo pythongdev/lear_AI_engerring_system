@@ -41,3 +41,7 @@ open -a "Google Chrome" docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-
 
 
 open -a "Google Chrome" docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v2.html
+
+open -a "Google Chrome" docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html
+
+open -a "Google Chrome" docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-so-sanh-qln17.html
