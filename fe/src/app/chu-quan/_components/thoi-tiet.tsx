@@ -1,5 +1,5 @@
 "use client";
-// QLN-12 (work/backlog-quan-ly-ngay.md): khối *Thời tiết ngày mai* (`ThoiTietNgayMai`) và dải *Hôm nay: …* (`ThoiTietHomNay`)
+// QLN-12 (work/backlog_done/backlog-quan-ly-ngay.md): khối *Thời tiết ngày mai* (`ThoiTietNgayMai`) và dải *Hôm nay: …* (`ThoiTietHomNay`)
 // ở đầu *Việc giao*. Năm ô tick được nhiều ô (shop-facts §8.12 lượt ba — bản thiết kế dùng nút chọn một, lời quán thắng).
 // Ghi bằng PUT cho ngày mai (ADR-162), xong chỉ làm mất hiệu lực rồi đọc lại.
 

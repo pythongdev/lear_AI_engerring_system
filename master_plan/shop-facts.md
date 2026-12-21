@@ -2715,7 +2715,7 @@ chủ quán. Nguyên văn đặt trong ngoặc kép; phần sau dấu ⇒ là c�
    là lời do Claude soạn; tuần vắt qua hai tháng tính về tháng nào — xem lượt bốn (a).
 
 **Lượt bốn 2026-12-11 — sáu chỗ lane QLN cần lời** (chủ repo chọn trong câu hỏi có sẵn phương án do Claude viết, khi mở
-lane `work/backlog-quan-ly-ngay.md` bước QLN-01; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Phương án được
+lane `work/backlog_done/backlog-quan-ly-ngay.md` bước QLN-01; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Phương án được
 chọn đặt trong ngoặc kép; phần sau ⇒ là cách viết lại của phiên.
 
 1. **Tiền công không lấy từ két** — *"Không, chỉ là sổ ghi"* ⇒ số tiền công chủ quán điền là **sổ ghi**, không trừ vào két,

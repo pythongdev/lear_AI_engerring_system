@@ -1,5 +1,5 @@
 "use client";
-// QLN-15 (work/backlog-quan-ly-ngay.md): khối *Nhịp ngày* (`NhipNgay` của bản thiết kế quan-ly-ngay-ui-ux-pro-max.html).
+// QLN-15 (work/backlog_done/backlog-quan-ly-ngay.md): khối *Nhịp ngày* (`NhipNgay` của bản thiết kế quan-ly-ngay-ui-ux-pro-max.html).
 // Số mỗi ô, *Đông nhất* và *Vắng từ* do backend tính theo ADR-165; ở đây chỉ bày. Dải *Nhận ship* theo giờ nhận ship của quán
 // (shop-facts §1, hằng `SHOP_DELIVERY_HOURS`), dải *Việc lúc vắng* là các ô từ `quiet_from`. Cột vẽ cho mắt (aria-hidden);
 // người đọc màn hình đọc bảng chữ thay thế cùng số.

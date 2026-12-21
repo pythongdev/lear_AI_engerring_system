@@ -1,5 +1,5 @@
 "use client";
-// QLN-17 (work/backlog-quan-ly-ngay.md): tám phần của bản thiết kế
+// QLN-17 (work/backlog_done/backlog-quan-ly-ngay.md): tám phần của bản thiết kế
 // docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html mà trang thật còn thiếu — chủ repo 2026-12-20
 // *"hãy làm đúng như thiết kế"*. Khối chỉ bày số backend trả; trình duyệt chỉ đếm dòng, so ngưỡng ngày đủ và nhóm
 // việc theo giờ hạn — không cộng tiền hay lượng. Ghi xong chỉ làm mất hiệu lực rồi đọc lại (ADR-102).

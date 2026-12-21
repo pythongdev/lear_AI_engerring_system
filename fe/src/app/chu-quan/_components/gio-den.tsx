@@ -1,5 +1,5 @@
 "use client";
-// QLN-11 (work/backlog-quan-ly-ngay.md): giờ đến phía chủ quán — ngăn *Gửi giờ đến* (`HopGuiGioDen`), trạng thái trên
+// QLN-11 (work/backlog_done/backlog-quan-ly-ngay.md): giờ đến phía chủ quán — ngăn *Gửi giờ đến* (`HopGuiGioDen`), trạng thái trên
 // `TheNguoi` kèm *Nhắc lại*, và thông báo mỗi giờ khi `reminder_count` tăng (ADR-160 điểm 4). Mỗi người một lời gọi có dấu
 // riêng; chưa rõ kết quả thì giữ dấu và thân để *Gửi lại* đúng tin ấy. Ghi xong chỉ làm mất hiệu lực rồi đọc lại.
 
