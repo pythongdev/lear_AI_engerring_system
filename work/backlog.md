@@ -91,6 +91,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
+- [ ] T-517 **Vận hành chưa có ô ghi đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"* · [chi tiết](#t-517)
+- [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 - [ ] TKK-05 **Form đặt món chưa chọn được địa chỉ đã nhớ, chủ quán chưa thấy hộp báo tài khoản khách đã xoá** — L2, tách từ TKK-03 2026-12-21 (Acceptance 4 và 4b cũ), sau TKK-03 · [mô tả](#tkk-05)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
@@ -115,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
 - [x] TKK-03 **Trang tài khoản khách chưa dùng sổ địa chỉ, chưa đổi được tên · số · Gmail, chưa xoá được tài khoản** — L2, Claude làm (chủ repo chọn 2026-12-21, chưa có người duyệt độc lập), theo bản thiết kế `tai-khoan-khach-ui-ux-pro-max-v2.html`; form đặt món và hộp thoại chủ quán tách sang TKK-05 · [mô tả](#tkk-03)
 - [x] YEUTHICHMOI-07 **Màn dựng chưa chia được nhân theo từng cái bánh** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-06; `U-139` đóng 2026-12-21 (chủ repo: *có*), lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-07) · **xong 2026-12-21** (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-06 **Màn dựng bộ món: bước 3 còn là *Món kèm*, chưa có vạch tiến độ, ô chọn có ảnh, lý do nút tắt** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-06); **xong 2026-12-21**: bước 3 *Chọn canh* chỉ còn khung đếm canh, câu tên chỉ đỏ sau khi gõ, tiêu điểm giữ ở nút vừa bấm (Claude tự làm, chưa duyệt độc lập)
@@ -906,6 +909,82 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-516"></a>
+### T-516 — Chạy thật vòng *khách gọi thêm* trên trang Vận hành
+
+Chủ repo 2026-12-21 (phần A của phiếu luồng bán tại bàn): biết chắc vòng *khách gọi thêm lượt* chạy đúng trên
+`/chu-quan/van-hanh`. Chỉ chạy thử và ghi kết quả; lỗi thấy được mở task riêng, không sửa ở task này. Luật đối chiếu:
+`master_plan/shop-facts.md` §6 quy tắc 1 (gọi thêm khi đã bắt đầu thu tiền vẫn cùng phiên, cùng hoá đơn; chỉ thu phần đã
+ra), `docs/product/3-be/04-luong-tai-ban.md` §2 bước 6 (mọi lượt gọi thêm vào phiên `awaiting_payment`, kể cả đơn QR còn chờ
+duyệt, đẩy phiên về `serving`) và §2 bước 4 (bàn cần dọn bị từ chối).
+
+**Acceptance** (từ phiếu): mỗi bước có kết quả kèm ảnh hoặc số đo; mỗi chỗ sai có một task.
+
+**Kết quả (2026-12-21, Claude, `make dev` của repo chính, backend thật, chủ quán đang nhận ca).** Bàn 08, phiên 1138, khách
+là trình duyệt không cookie mở `/ban/8`, chủ quán ở `/chu-quan/van-hanh` 390 px; trạng thái đo bằng `GET /service-board`
+sau mỗi bước.
+
+| Bước | Thấy được | Đúng luật? |
+|---|---|---|
+| 0. Trước | phiên `serving`, Giò đặt 2 · ra 2, tiền đơn 18.000đ | — |
+| 1. Khách quét QR gọi thêm 1 Giò | `POST /qr-codes/8/orders` 201, đơn 1984 `pending_confirmation`, cùng phiên 1138; hàng chờ có đơn | ✓ |
+| 2. Duyệt ở Cộng thử | nút *Duyệt đơn 1984* có; sau duyệt Giò đặt 3 · thiếu 1, hàng chờ rỗng | ✓ |
+| 3. Thẻ bàn ở Tổng thiếu | *Khách đặt 3 · đã ra 2 · còn thiếu 1*, ô Giò *1 · đặt 3* | ✓ |
+| 4. Bếp xong (giả bếp qua API) → *Báo đem ra* → 1 | *Đã ghi đem ra 1 cái Giò cho Bàn 08.*; tiền đơn và bánh đã ra 27.000đ | ✓ |
+| 5. *Tính tiền* | phiên `awaiting_payment`, *Bàn 08 chờ thanh toán: phải thu 27.000đ.* | ✓, nhưng dòng ghi *còn món chưa ra* dù Giò đã ra đủ → **T-517** |
+| 6a. Khách gọi thêm khi chờ thanh toán | đơn 1985 201 `pending_confirmation`; phiên về `serving` **ngay, trước khi duyệt**; khối Thu tiền đổi lại nút *Tính tiền* | ✓ |
+| 6b. Duyệt | Giò đặt 4 · thiếu 1 | ✓ |
+| 7. *Tính tiền* lại → *Thu tiền* → *Tất cả tiền mặt* | phải thu 27.000đ (Giò thứ tư chưa ra không thu), ngăn báo huỷ phần chưa ra; *Đã thu 27.000đ và đóng Bàn 08. Bàn đang chờ dọn.*; bàn `needs_cleaning` | ✓ |
+| 8. Khách mở lại `/ban/8` sau khi đóng | trang gọi món mới, *Đang mở*, giỏ trống | ✓ |
+| 9. Khách gọi thêm lúc bàn chờ dọn | 409 `dining_table_needs_cleaning` đúng luật, nhưng khách thấy *"Chưa gửi được phiếu. Bạn vui lòng kiểm tra lại thông tin."* → **T-518** | luật ✓, lời ✗ |
+
+Không lỗi trang, không cuộn ngang ở 390 px. Sau khi chạy, Bàn 08 được bấm *Đã dọn* (trống lại). Ảnh sáng/tối từng bước,
+script `vong.js` · `sau-dong.js` và `ket-qua.json`: `../lean_wt/_claude_logs/T-515/` (thư mục đặt tên trước khi biết mã
+T-515 đã có phiên khác giữ).
+
+**Thấy ngoài vòng, không mở task:** dữ liệu dev có phiên Bàn 02 · Bàn 03 `serving` với tiền 0đ và đơn QR chờ duyệt từ
+2026-12-15 · 2026-12-20 còn trong hàng chờ — dấu của các lần thử trước, chưa rõ là lỗi; ghi lại để phiên sau tra nếu gặp trên
+dữ liệu thật.
+
+**Bàn giao.** Thực hiện: Claude, worktree `../lean_wt/T-516`, nhánh `T-516`. Duyệt: không cần (chỉ ghi kết quả). Bằng chứng:
+bảng trên và `ket-qua.json`. Việc tiếp: T-517, T-518.
+
+<a id="t-517"></a>
+### T-517 — Ô ghi đem ra nước chấm ở trang Vận hành
+
+Thấy ở T-516 bước 5. Mọi đơn đều sinh một việc **nước chấm** ở trạm canh (`master_plan/shop-facts.md` §6 quy tắc 6), nên
+`GET /service-board` trả một dòng `nước chấm` mỗi phiên với `ordered` tăng theo số đơn. Trang Vận hành không có ô nào ghi đem
+ra thứ ấy (thẻ Tổng thiếu chỉ năm cột Thịt · Mộc nhĩ · Trứng · Chay · Giò, chủ repo chốt 2026-11-11), nên `missing` của nước
+chấm không bao giờ về 0: khối *Thu tiền và dọn bàn* luôn ghi *còn món chưa ra* và ngăn thu tiền luôn báo *sẽ huỷ phần chưa
+ra* — cảnh báo mất nghĩa đúng lúc nó cần. Tiền không sai (nước chấm không có giá).
+
+**Lời:** chủ repo chọn 2026-12-21 trong câu hỏi có sẵn phương án, *"Thêm ô ghi đem ra nước chấm"* (phương án bị bỏ: *không
+tính nước chấm* · *để nguyên*) — ghi ở `master_plan/shop-facts.md` §7.1 dòng 2026-12-21 cùng commit T-519. Quán bấm đem ra
+nước chấm cho mỗi bàn; chưa bấm thì vẫn là chưa ra.
+
+**Acceptance** (viết trước khi làm):
+- A1 — Thẻ bàn đang phục vụ ở Tổng thiếu có cách ghi đem ra nước chấm khi `missing` > 0 (ô hay nút — chọn theo bản thiết kế
+  Vận hành, nạp skill `fe-nhat-quan`); bấm mở ngăn *Đem ra* sẵn có, gửi `POST /served-marks` đúng `menu_component_id` của
+  nước chấm. Test FE.
+- A2 — Bàn chỉ còn thiếu nước chấm, bấm xong thì *Đủ món*, dòng Thu tiền hết *còn món chưa ra*. Test FE.
+- A3 — Chạy thật trên `make dev`: cửa ghi đem ra nhận nước chấm (nếu từ chối thì dừng, báo lại — có thể phải đổi backend,
+  khi ấy task lên L2). Chụp 390 px sáng/tối, ≥ 44 px, không cuộn ngang.
+- A4 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh; dòng `/chu-quan/van-hanh` của `docs/product/4-fe/01-khung-fe.md`
+  ghi ô mới.
+
+<a id="t-518"></a>
+### T-518 — Lời từ chối khi khách gọi thêm lúc bàn chờ dọn
+
+Thấy ở T-516 bước 9. Khách vừa thu tiền xong, bàn `needs_cleaning`, quét QR gọi thêm: backend từ chối đúng luật (409
+`dining_table_needs_cleaning`, `docs/product/3-be/04-luong-tai-ban.md` §2 bước 4), nhưng `fe/src/app/ban/_components/loi-khach.ts`
+không có mã này nên rơi vào câu mặc định *"Chưa gửi được phiếu. Bạn vui lòng kiểm tra lại thông tin."* — khách không có gì
+để sửa. Màn quầy đã có câu riêng (`du-lieu-soan-don.ts`). Không đổi luật, không đổi hợp đồng.
+
+**Acceptance** (viết trước khi làm):
+- A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì
+  báo nhân viên; giỏ giữ nguyên. Chữ cụ thể do người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật). Test FE.
+- A2 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
 
 <a id="t-513"></a>
 ### T-513 — Backlog chuyển bản thiết kế Yêu thích mới thành code
