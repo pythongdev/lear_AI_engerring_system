@@ -9,6 +9,7 @@ import { tien } from "@/components/shared/dong-mon-da-ghi";
 import { call } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import { doiSoLuong, guiDong, useGhiYeuThich, type Bo, type Dong, type DongGui, type GiaNhom, type Menu } from "./du-lieu";
+import { DemThanhPhanBo } from "./dem-thanh-phan";
 import { LuaChonDanhSach } from "./lua-chon";
 
 export function tenDong(d: DongGui, menu: Menu) {
@@ -162,6 +163,7 @@ export function TheBo({ bo, query, menu, moiDangNhap, them, sua }: ThaoTac & { b
         {!d.available && <> <span className="yt-line-badge" data-kind="off">Tạm hết</span></>}
         <MoTaDong dong={guiDong(d)} menu={menu} /></div>
     </li>)}</ul>
+    <DemThanhPhanBo quote={query} coConBan={coMon} coHet={bo.lines.some((d) => !d.available)} />
     <div className="yt-set-foot"><span className="yt-muted">{bo.lines.reduce((n, d) => n + d.quantity, 0)} phần</span>
       {coMon ? <Gia query={query} /> : <span className="yt-muted">Không có món còn bán</span>}</div>
     <div className="yt-set-actions" data-rieng={bo.kind === "rieng"}>

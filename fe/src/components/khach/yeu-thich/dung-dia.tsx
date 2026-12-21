@@ -15,6 +15,7 @@ import { useApi } from "@/lib/api/provider";
 import { doiSoLuong, guiDong, khoaHinh, themDongVaoGio, useGhiYeuThich, type Bo, type Dong, type DongGui, type Menu } from "./du-lieu";
 import { LuaChonChip } from "./lua-chon";
 import { MoTaDong, tenDong } from "./the";
+import { DemThanhPhanBo } from "./dem-thanh-phan";
 import { PhieuBep, type DongDia } from "./phieu-bep";
 import { coNhan, demTheoLuaChon, KhungDemLuaChon, TheChon } from "./the-chon";
 
@@ -136,6 +137,7 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
           {step === 3 && <div className="yt-name-panel"><label htmlFor={`${id}-ten`}>Tên bộ món</label>
             <Input id={`${id}-ten`} value={name} disabled={ghi.busy} onChange={(e) => setName(e.target.value)} autoComplete="off" aria-invalid={kiemTra && !!loiTen} aria-describedby={`${id}-thieu`} />
             <p className="yt-muted">Lưu lại trong Bộ món của bạn, để lần sau chọn món nhanh hơn.</p><p className="yt-finished-note">Một đĩa bánh,<br />đúng ý mình.</p>
+            <DemThanhPhanBo quote={quote} coConBan={lines.some((v) => v.available)} coHet={lines.some((v) => !v.available)} />
           </div>}
           {lines.length >= 20 && <p role="status">Mỗi bộ chỉ có tối đa 20 dòng món.</p>}
         </section>

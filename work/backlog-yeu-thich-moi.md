@@ -214,7 +214,13 @@ cuốn N bát* (theo rau); dòng tạm hết không đếm (*Không đếm dòng
 
 **Scope.** `fe/src/components/khach/yeu-thich/`, `fe/src/components/shared/dem-thanh-phan.ts`,
 `fe/src/app/khach/yeu-thich/`, `docs/product/4-fe/01-khung-fe.md` (dòng §4 nếu thêm hàm dùng chung). **Đứng trên:**
-`01-khung-fe.md` §6 *Số tiền*; dòng `PhieuKhach` §4 (QR-08, DKL-06). **Nhận việc:**
+`01-khung-fe.md` §6 *Số tiền*; dòng `PhieuKhach` §4 (QR-08, DKL-06). **Nhận việc** 2026-12-21 — Claude Code tự làm, cùng
+nhánh và worktree; **chưa duyệt độc lập**. Hàm mới `demChiTiet` ở `fe/src/components/shared/dem-thanh-phan.ts` (tầng 2, cùng file
+`demGio`): chia bánh, trứng theo nhóm *Nhân* và canh theo nhóm *Rau* đọc từ `options` của từng suất trong báo giá; dòng §4 của
+`01-khung-fe.md` thêm tên hàm và nơi dùng. Khối `DemThanhPhanBo` (`yeu-thich/dem-thanh-phan.tsx`) dùng ở thẻ bộ, cuối phiếu bếp và
+bước *Đặt tên*; báo giá của nhóm chỉ gồm dòng còn bán nên dòng tạm hết không được đếm (*Không đếm dòng tạm hết.*). Bằng chứng:
+`dem-thanh-phan.test.tsx` — ca A1 *12 cái · Thịt 7 · Mộc nhĩ 5* trên báo giá giả, mở/đóng `aria-expanded` · `aria-controls`, lỗi
+báo giá không đếm, đang tính ghi *Đang tính…*; ảnh `that-*-thebo.png` (khối mở) ở `../lean_wt/_claude_logs/YEUTHICHMOI-05/`.
 
 <a id="yeuthichmoi-06"></a>
 ## YEUTHICHMOI-06 — Màn dựng: bước 3 *Chọn canh*, vạch tiến độ, ô chọn có ảnh, lý do nút tắt

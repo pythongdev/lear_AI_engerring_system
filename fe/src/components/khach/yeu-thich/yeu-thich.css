@@ -759,3 +759,19 @@
 .yt-theme .yt-count-frame li [data-slot="button"] { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 12px; }
 .yt-count-frame output { min-width: 24px; text-align: center; font-size: 16px; font-weight: 700; }
 .yt-count-frame .yt-count-total { color: var(--muted-foreground); font-size: 14px; font-weight: 600; text-align: right; }
+
+/* YEUTHICHMOI-05: nút Xem tổng số bánh, giò, trứng (viền đứt cam) và bốn ô đếm của khối DemThanhPhan. */
+.yt-tp { min-width: 0; margin-top: 10px; }
+.yt-theme .yt-tp-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border: 1px dashed color-mix(in oklab, var(--brand) 45%, transparent); border-radius: 12px; background: transparent; color: var(--brand-soft-foreground); font-size: 14px; font-weight: 600; text-align: left; }
+.yt-tp-btn > span { display: inline-flex; align-items: center; gap: 8px; }
+.yt-tp-btn svg { width: 18px; height: 18px; flex: none; }
+.yt-tp-btn[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.yt-tp-o { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.yt-tp-o > div { min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--muted); }
+.yt-tp-o h5 { margin: 0; color: var(--muted-foreground); font-size: 13px; font-weight: 600; }
+.yt-tp-o b { font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.yt-tp-dv { margin-left: 4px; color: var(--muted-foreground); font-size: 13px; }
+.yt-tp-o p { margin: 2px 0 0; font-size: 13px; line-height: 1.4; }
+.yt-tp-o .yt-tp-note { grid-column: 1 / -1; margin: 0; color: var(--muted-foreground); font-size: 12px; }
+.yt-tp > [data-khoi] > p { margin: 8px 0 0; font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) { .yt-tp-btn > svg { transition: transform 200ms; } }

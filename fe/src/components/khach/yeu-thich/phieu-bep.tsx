@@ -5,6 +5,7 @@ import { ChevronUp, Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import type { DongGui, GiaNhom, Menu } from "./du-lieu";
+import { DemThanhPhanBo } from "./dem-thanh-phan";
 import { MoTaDong, tenDong, tienDong } from "./the";
 
 export type DongDia = { dong: DongGui; available: boolean };
@@ -42,6 +43,7 @@ export function PhieuBep({ lines, menu, quote, busy, sua, bo, children }: {
           </div><Button type="button" variant="ghost" className="yt-ticket-remove" aria-label={`Bỏ ${ten}`} disabled={busy} onClick={() => bo(i)}><Trash2 aria-hidden="true" /></Button></div>
         </section>;
       })}
+      {lines.length > 0 && <DemThanhPhanBo quote={quote} coConBan={conBan.length > 0} coHet={conBan.length < lines.length} />}
     </div>
     {lines.some((d) => !d.available) && conBan.length > 0 && <p className="yt-muted">Giá chỉ gồm các dòng còn bán.</p>}
     {quote.error && conBan.length > 0 && <Button type="button" variant="outline" disabled={busy} onClick={() => void quote.refetch()}>Thử lại giá</Button>}

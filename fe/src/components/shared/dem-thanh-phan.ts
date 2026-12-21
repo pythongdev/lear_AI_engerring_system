@@ -32,3 +32,21 @@ export function demGio(lines: DongGia[]): SoThanhPhan {
 // Câu quy đổi một dòng ("8 bánh cuốn · 2 trứng"), dùng chung cho Xem lại của QR và Món bạn đã đặt của /khach/don (DKL-06).
 export const tomTatDem = (d: SoThanhPhan) =>
   ([[d.banh, "bánh cuốn"], [d.trung, "trứng"], [d.gio, "giò"]] as const).filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ") || "Không có bánh, trứng, giò";
+
+// YEUTHICHMOI-05: như demGio nhưng chia tiếp theo lựa chọn đọc từ `options` của chính báo giá — bánh cuốn và trứng theo nhóm
+// "Nhân", trứng theo loại (tên thành phần), canh theo nhóm "Rau". Suất không có nhóm ấy vào khoá "" (màn tự đặt chữ).
+export type DemChiTiet = SoThanhPhan & { banhTheoNhan: Record<string, number>; trungTheoNhan: Record<string, number>; canhTheoRau: Record<string, number> };
+export function demChiTiet(lines: DongGia[]): DemChiTiet {
+  const kq: DemChiTiet = { ...demGio(lines), banhTheoNhan: {}, trungTheoNhan: {}, canhTheoRau: {} };
+  const cong = (bang: Record<string, number>, k: string, n: number) => { bang[k] = (bang[k] ?? 0) + n; };
+  for (const dong of lines) for (const p of dong.portions?.length ? dong.portions : [dong]) {
+    const chon = (nhom: string) => p.options.find((o) => o.option_group_name === nhom)?.option_name ?? "";
+    for (const c of p.components ?? []) {
+      const n = p.quantity * c.quantity;
+      if (c.component_name === "Bánh cuốn") cong(kq.banhTheoNhan, chon("Nhân"), n);
+      else if (c.component_name === "Canh bánh cuốn") cong(kq.canhTheoRau, chon("Rau"), n);
+      else if (c.component_name.startsWith("Trứng ")) cong(kq.trungTheoNhan, chon("Nhân"), n);
+    }
+  }
+  return kq;
+}
