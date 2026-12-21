@@ -37,12 +37,19 @@ func (r repository) resetCode(ctx context.Context, id int64, h []byte) error {
 }
 
 // profile đọc bộ giao từ địa chỉ mặc định chưa bỏ (ADR-156 điểm 10), không từ cột delivery_* cũ.
+// has_password: tài khoản có dòng customer_password (ADR-156 Sửa đổi 2026-12-21) — FE chọn ô mật khẩu hay nút Google.
 func (r repository) profile(ctx context.Context, id int64) (Profile, error) {
 	a, e := r.Doc(ctx, id)
 	if e != nil {
 		return Profile{}, e
 	}
 	p := Profile{AccountID: a.ID, DisplayName: a.DisplayName, Phone: pointer(a.Phone), Email: pointer(a.Email), PendingEmail: pointer(a.PendingEmail)}
+	switch _, e = r.MatKhau(ctx, id); {
+	case e == nil:
+		p.HasPassword = true
+	case !errors.Is(e, pgx.ErrNoRows):
+		return Profile{}, e
+	}
 	d, e := r.MacDinh(ctx, id)
 	if errors.Is(e, pgx.ErrNoRows) {
 		return p, nil

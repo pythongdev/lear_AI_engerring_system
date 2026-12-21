@@ -92,7 +92,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
-- [ ] TKK-03 **Trang tài khoản khách và form đặt món chưa dùng sổ địa chỉ, chưa đổi được số · Gmail, chưa xoá được tài khoản** — L2, Codex làm, Claude duyệt và đo, sau TKK-02, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-03)
+- [ ] TKK-05 **Form đặt món chưa chọn được địa chỉ đã nhớ, chủ quán chưa thấy hộp báo tài khoản khách đã xoá** — L2, tách từ TKK-03 2026-12-21 (Acceptance 4 và 4b cũ), sau TKK-03 · [mô tả](#tkk-05)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
@@ -116,6 +116,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] TKK-03 **Trang tài khoản khách chưa dùng sổ địa chỉ, chưa đổi được tên · số · Gmail, chưa xoá được tài khoản** — L2, Claude làm (chủ repo chọn 2026-12-21, chưa có người duyệt độc lập), theo bản thiết kế `tai-khoan-khach-ui-ux-pro-max-v2.html`; form đặt món và hộp thoại chủ quán tách sang TKK-05 · [mô tả](#tkk-03)
 - [x] YEUTHICHMOI-06 **Màn dựng bộ món: bước 3 còn là *Món kèm*, chưa có vạch tiến độ, ô chọn có ảnh, lý do nút tắt** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-06); **xong 2026-12-21**: bước 3 *Chọn canh* chỉ còn khung đếm canh, câu tên chỉ đỏ sau khi gõ, tiêu điểm giữ ở nút vừa bấm (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-05 **Bộ món chưa có nút *Xem tổng số bánh, giò, trứng*** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-04, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-05); **xong 2026-12-21**: nút *Xem tổng số bánh, giò, trứng* ở thẻ bộ, phiếu bếp và bước Đặt tên, đếm theo nhân từ báo giá (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-04 **Thẻ bộ món chưa có dòng mô tả nhân, hàng nút mới, xoá bộ không hỏi lại** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-01, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-04); **xong 2026-12-21**: thẻ bộ có ô ảnh trống, dòng mô tả nhân, hàng nút mới và hộp hỏi lại trước khi xoá (Claude tự làm, chưa duyệt độc lập)
@@ -2157,26 +2158,62 @@ xoá thì không có gì dời sang `deleted_*`, database từ chối (`internal
 xác nhận Gmail. Việc tiếp: TKK-03 (giao diện).
 
 <a id="tkk-03"></a>
-#### TKK-03 — Giao diện: trang tài khoản khách và form đặt món (L2)
+#### TKK-03 — Giao diện: trang tài khoản khách (L2)
 
-Theo bản thử `docs/product/4-fe/thiet_ke/styke/tai-khoan-khach-ui-ux-pro-max.html` (tên trường trong bản thử là minh hoạ;
-tên thật theo hợp đồng TKK-02). Nạp skill `fe-nhat-quan` trước khi sửa.
+Theo bản thiết kế `docs/product/4-fe/thiet_ke/styke/tai-khoan-khach-ui-ux-pro-max-v2.html` (2026-12-21, chủ repo: *"giao
+diện như trên là dc rồi"*; tên trường trong bản thiết kế là minh hoạ, tên thật theo hợp đồng TKK-02). Nạp skill `fe-nhat-quan`
+trước khi sửa. **2026-12-21, chủ repo chọn trong câu hỏi có sẵn phương án:** Claude tự làm; lần này chỉ trang tài khoản
+(Acceptance 4 và 4b cũ tách sang TKK-05); tài khoản tạo bằng Google **ẩn** *Đổi mật khẩu*; *Đăng xuất* **hỏi lại** trước khi
+thoát. Lỗ hổng hợp đồng phát hiện khi nhận việc: `CustomerProfile` không nói tài khoản có mật khẩu hay không, nên FE không chọn
+được ô mật khẩu hay nút Google (ADR-156 điểm 7) — thêm trường `has_password` (ADR-156 *Sửa đổi 2026-12-21*).
 
 Acceptance:
-1. Trang tài khoản: đổi tên; đổi số và Gmail có ô mật khẩu hiện tại (tài khoản không mật khẩu thì nút Google); Gmail chờ
-   hiện *Đang đổi sang …* kèm gửi lại thư; lỗi trùng hiện dưới ô qua hàm dịch mã lỗi.
-2. Sổ địa chỉ: danh sách `n/5`, thêm · sửa · bỏ · đặt mặc định; đủ 5 thì nút thêm khoá kèm lời; hộp xác nhận trước khi bỏ.
-3. Xoá tài khoản: hộp xác nhận có lời của bản thử và ô mật khẩu (hoặc nút Google); xong về trang khách chưa đăng nhập.
-4. Form đặt món (`fe/src/app/ban/_components/phieu-khach.tsx`): điền sẵn địa chỉ mặc định, cho chọn địa chỉ khác đã nhớ;
-   sửa ở form chỉ cho đơn ấy, không gọi cửa sổ địa chỉ.
-4b. Khung trang chủ quán: có tài khoản đã xoá chưa biết thì bật hộp thoại liệt kê tên, số, Gmail cũ, giờ xoá; *Đã biết*
-   ghi đúng các id đang hiện rồi đóng; không có thì không hiện gì.
-5. Test của `fe/src/components/khach/`, `fe/src/app/dat-mon/` và khung chủ quán xanh, thêm ca cho các vế trên; `check-fe-rules`,
-   `fe-check` xanh; Claude đo 390 px sáng/tối: điều khiển ≥ 44 px, `scrollWidth` 390.
+1. Hợp đồng: `CustomerProfile.has_password` (boolean, bắt buộc) = tài khoản có dòng `customer_password`; tăng `MINOR`;
+   test backend có ca tài khoản mật khẩu (true) và tài khoản tạo bằng Google (false).
+2. Thông tin đăng nhập: ba dòng Tên · Số điện thoại · Gmail, bấm dòng mở ngăn sửa; đổi tên không cần mật khẩu; đổi số và
+   Gmail có ô mật khẩu hiện tại (`has_password`) hoặc nút Google (không mật khẩu); Gmail chờ hiện ngay dưới dòng Gmail kèm
+   *Gửi lại thư xác nhận*; lỗi trùng · sai dạng · sai mật khẩu hiện dưới đúng ô qua hàm dịch mã lỗi.
+3. Sổ địa chỉ: danh sách `n/5` đọc từ `GET …/delivery-addresses`, thêm · sửa · bỏ · đặt mặc định; đủ 5 thì nút thêm khoá
+   kèm lời; hộp hỏi lại kèm tên trước khi bỏ; sau ghi đọc lại sổ và phiên.
+4. Bảo mật: *Đổi mật khẩu* (ẩn khi `has_password` false) mở ngăn có hai ô; *Đăng xuất* hỏi lại rồi gọi cửa kết thúc phiên.
+5. Xoá tài khoản: ngăn có lời hệ quả của bản thiết kế, ô *Tôi hiểu*, ô mật khẩu (hoặc nút Google), hộp hỏi lại; xong về
+   trang đăng nhập khách.
+6. Test `fe/src/components/khach/` xanh, thêm ca cho các vế trên (gửi đúng thân, lỗi dưới ô, bấm lặp một lời gọi, đủ 5 khoá
+   nút, ẩn đổi mật khẩu khi không mật khẩu); `check-fe-rules`, `fe-check`, `be-check` xanh; Claude đo 390 px sáng/tối:
+   điều khiển ≥ 44 px, `scrollWidth` 390.
 
-Scope: `fe/src/components/khach/`, `fe/src/app/khach/`, `fe/src/app/dat-mon/`, `fe/src/app/ban/_components/phieu-khach.tsx`,
-`fe/src/app/chu-quan/layout.tsx` và `fe/src/app/chu-quan/_components/` (hộp thoại),
-`docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`.
+Scope: `fe/src/components/khach/`, `fe/src/app/khach/`, `fe/src/lib/auth/messages.ts`, `fe/src/lib/api/schema.ts`,
+`docs/product/3-be/openapi.yaml`, `be/internal/khach/`, `docs/decisions.md`, `docs/product/4-fe/01-khung-fe.md`,
+`work/backlog.md`.
+
+**Bàn giao 2026-12-21.** Thực hiện: Claude (chủ repo chọn tự làm); duyệt: **chưa có người duyệt độc lập**. Worktree
+`../lean_wt/TKK-03`, nhánh `tkk-03`, nền `b44be0a9`. Backend: `Profile.HasPassword` đọc bằng truy vấn `MatKhau` sẵn có
+(`be/internal/khach/repository.go`), ca kiểm thêm ở `google_test.go`; hợp đồng `0.116.0`; ADR-156 *Sửa đổi 2026-12-21*.
+FE: `fe/src/components/khach/tai-khoan.tsx` ghép khối từ `tai-khoan/` (`du-lieu.ts` khoá đọc · `useGui` một lần bấm một
+lời gọi; `manh-form.tsx` ô nhập · ô mật khẩu có nút hiện · `XacThucLai` · `NganSua` trên `NganDay` · `HopHoiLai`;
+`thong-tin.tsx`, `so-dia-chi.tsx`, `bao-mat.tsx`); `NutGoogle` tách từ `google.tsx`. Bẫy đã gặp: `login_failed` và
+`google_token_invalid` cũng là 401 nên `hetPhien` một mình sẽ đá khách ra đăng nhập khi gõ sai mật khẩu — `useGui` loại hai
+mã này (ca *xoá sai mật khẩu…*). `FormKhach` dùng chung vẫn có bẫy ấy ở chỗ khác (không thuộc việc này).
+Bằng chứng: `./scripts/gate.sh` xanh (fe-check 1549 test, be-check 41/41 gói); 27 ca (6 ca chữ cái đầu giữ từ T-375) ở
+`fe/src/components/khach/tai-khoan.test.tsx` phủ Acceptance 2–5. Đo trang thật `make dev` 390 px sáng/tối: `scrollWidth`
+390 ở trang, ngăn đổi số, ngăn xoá, hộp đăng xuất; mọi điều khiển ≥ 44 px trừ ô tick *Tôi hiểu* 16 px mà nhãn bấm được
+cả hàng 330×44; tài khoản thật trả `has_password: true`; gõ sai số ở lại trang, lỗi dưới ô. Sửa sau đo: luật nút
+`[data-variant]` khớp nhầm Badge *Mặc định* — giới hạn vào `[data-slot="button"]`. Việc tiếp: TKK-05.
+
+<a id="tkk-05"></a>
+#### TKK-05 — Form đặt món dùng sổ địa chỉ, chủ quán thấy tài khoản đã xoá (L2)
+
+Tách từ TKK-03 2026-12-21 (chủ repo chọn *Chỉ trang tài khoản* cho TKK-03).
+
+Acceptance:
+1. Form đặt món (`fe/src/app/ban/_components/phieu-khach.tsx`): điền sẵn địa chỉ mặc định, cho chọn địa chỉ khác đã nhớ;
+   sửa ở form chỉ cho đơn ấy, không gọi cửa sổ địa chỉ.
+2. Khung trang chủ quán: có tài khoản đã xoá chưa biết thì bật hộp thoại liệt kê tên, số, Gmail cũ, giờ xoá; *Đã biết*
+   ghi đúng các id đang hiện rồi đóng; không có thì không hiện gì.
+3. Test của `fe/src/app/dat-mon/` và khung chủ quán xanh, thêm ca cho hai vế trên; `check-fe-rules`, `fe-check` xanh.
+
+Scope: `fe/src/app/dat-mon/`, `fe/src/app/ban/_components/phieu-khach.tsx`, `fe/src/app/chu-quan/layout.tsx`,
+`fe/src/app/chu-quan/_components/` (hộp thoại), `docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`.
 
 <a id="tkk-04"></a>
 #### TKK-04 — Dọn cửa đệm và cột cũ (L1)

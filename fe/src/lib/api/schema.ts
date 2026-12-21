@@ -4077,7 +4077,7 @@ export interface components {
             identifier: string;
             password: string;
         };
-        /** @description delivery_name, delivery_phone, delivery_address đọc từ địa chỉ mặc định chưa bỏ của sổ (ADR-156 điểm 10). */
+        /** @description delivery_name, delivery_phone, delivery_address đọc từ địa chỉ mặc định chưa bỏ của sổ (ADR-156 điểm 10). has_password cho biết tài khoản có mật khẩu (xác thực lại bằng current_password) hay tạo bằng nút Google (bằng google_credential) — ADR-156 Sửa đổi 2026-12-21. */
         CustomerProfile: {
             /** Format: int64 */
             customer_account_id: number;
@@ -4085,6 +4085,7 @@ export interface components {
             phone: string | null;
             email: string | null;
             pending_email: string | null;
+            has_password: boolean;
             delivery_name: string | null;
             delivery_phone: string | null;
             delivery_address: string | null;

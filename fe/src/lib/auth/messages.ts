@@ -20,6 +20,8 @@ const CHU: Partial<Record<ErrorCode, string>> = {
   unauthenticated: "Phiên đăng nhập đã hết. Đăng nhập lại.",
   cross_origin_write: "Yêu cầu không đến từ trang của quán nên bị chặn.",
   invalid_request: "Thông tin chưa hợp lệ — kiểm tra lại các ô.",
+  delivery_address_limit_reached: "Đã đủ 5 địa chỉ. Bỏ bớt một địa chỉ để thêm địa chỉ mới.",
+  delivery_address_not_found: "Địa chỉ này không còn trong sổ. Đọc lại trang để xem sổ mới nhất.",
 };
 
 /** Lời bày cho người dùng. `no_response` của lệnh ghi là *chưa rõ kết quả*, không phải thất bại (ADR-102 điểm 2). */

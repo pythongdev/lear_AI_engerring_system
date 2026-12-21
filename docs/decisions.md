@@ -9790,7 +9790,15 @@ là cách đọc chưa xác nhận ghi ở chỗ ấy.
 - **Bác:** *cột `deletion_seen_at` trên `customer_account`* — phải mở lỗ trong trigger đóng băng dòng đã xoá và không ghi
   được ai đã biết; *dùng hộp tin `station_message` (ADR-137)* — hộp tin là tin giữa người của quán, khách không phải người
   gửi; *chỉ đếm ở localStorage* — đổi máy là hiện lại hoặc mất.
-- Lát: bảng và chỉ mục vào TKK-01, hai cửa vào TKK-02, hộp thoại vào TKK-03.
+- Lát: bảng và chỉ mục vào TKK-01, hai cửa vào TKK-02, hộp thoại vào TKK-03 (2026-12-21 chuyển sang TKK-05).
+
+**Sửa đổi 2026-12-21 (TKK-03) — `CustomerProfile.has_password`.** Khi nhận TKK-03, Claude thấy FE không có cách biết tài
+khoản có mật khẩu hay tạo bằng nút Google, nên không chọn được giữa `current_password` và `google_credential` của điểm 7.
+Thêm trường bắt buộc `has_password` (boolean) vào `CustomerProfile` — đúng khi tài khoản có dòng `customer_password`; backend
+đọc bằng truy vấn mật khẩu sẵn có, không thêm cột hay câu SQL; hợp đồng `0.115.0` → `0.116.0`. *Bác:* thử mật khẩu rồi đổi
+sang nút Google khi nhận `invalid_request` trường `google_credential` — khách phải gõ sai một lần mới thấy đúng nút. Hai lựa
+chọn giao diện chủ repo chọn cùng ngày trong câu hỏi có sẵn phương án: tài khoản không mật khẩu **ẩn** *Đổi mật khẩu*;
+*Đăng xuất* **hỏi lại** trước khi thoát. Ghi ở dòng `/khach/tai-khoan` của `docs/product/4-fe/01-khung-fe.md`.
 
 ## ADR-157 — Số lượt trước một đơn web: `orders_ahead` trên `CustomerOrder`, mốc là chính đơn, cùng phép đếm với bàn QR
 

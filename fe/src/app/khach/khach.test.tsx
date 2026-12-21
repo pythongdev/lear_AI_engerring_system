@@ -11,7 +11,7 @@ import type { ReactElement } from "react";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }), usePathname: () => "/khach/tai-khoan", useSearchParams: () => new URLSearchParams("token=ma-trong-thu") }));
 afterEach(() => { cleanup(); useNhapKhach.getState().xoaHet(); }); beforeEach(() => replace.mockReset());
-const profile = { customer_account_id: 1, display_name: "Lan", phone: null, email: "lan@gmail.com", delivery_name: "Lan nhận", delivery_phone: "0912345678", delivery_address: "5 Lò Sũ" };
+const profile = { customer_account_id: 1, display_name: "Lan", phone: null, email: "lan@gmail.com", pending_email: null, has_password: true, delivery_name: "Lan nhận", delivery_phone: "0912345678", delivery_address: "5 Lò Sũ" };
 type Goi = { method: string; path: string; query: URLSearchParams; body: unknown };
 function mo(ui: ReactElement, reply: (g: Goi) => { status: number; body: unknown }) {
   const calls: Goi[] = [];
@@ -56,40 +56,26 @@ describe("T-265 tài khoản khách", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
     expect(screen.queryByLabelText("Tên người nhận")).toBeNull();
   });
-  it("sửa và xoá bộ giao gửi PUT; đọc lại sau ghi", async () => {
-    let current = { ...profile }; let reads = 0;
-    const calls = mo(<TaiKhoanKhach />, (g) => {
-      if (g.method === "GET") { reads++; return { status: 200, body: current }; }
-      current = { ...current, ...(g.body as object) }; return ok;
-    });
-    fireEvent.click(await screen.findByRole("button", { name: "Cập nhật thông tin" }));
-    await screen.findByLabelText("Tên người nhận");
-    expect(screen.getByText("Số điện thoại: Chưa có")).toBeTruthy();
-    dien("Tên người nhận", "Ngọc"); fireEvent.click(screen.getByRole("button", { name: "Lưu thông tin giao" }));
-    await screen.findByText("Đã lưu thông tin giao."); expect(reads).toBe(2);
-    expect(calls[1]).toMatchObject({ method: "PUT", path: "/customer-accounts/current/delivery-profile", body: { delivery_name: "Ngọc", delivery_phone: "0912345678", delivery_address: "5 Lò Sũ" } });
-    fireEvent.click(screen.getByRole("button", { name: "Cập nhật thông tin" }));
-    for (const label of ["Tên người nhận", "Số điện thoại người nhận", "Địa chỉ giao"]) dien(label, "");
-    fireEvent.click(screen.getByRole("button", { name: "Lưu thông tin giao" }));
-    await waitFor(() => expect(reads).toBe(3));
-    expect(calls.filter((g) => g.method === "PUT")[1].body).toEqual({ delivery_name: "", delivery_phone: "", delivery_address: "" });
-  });
-  it("đổi mật khẩu giữ phiên, đăng xuất kết thúc phiên khách", async () => {
-    const calls = mo(<TaiKhoanKhach />, (g) => g.method === "GET" ? { status: 200, body: profile } : ok);
-    fireEvent.click(await screen.findByRole("button", { name: "Đổi mật khẩu" }));
-    await screen.findByLabelText("Mật khẩu hiện tại"); dien("Mật khẩu hiện tại", "abcdefgh"); dien(/Mật khẩu mới/, "12345678");
-    fireEvent.click(screen.getByRole("button", { name: "Đổi mật khẩu" }));
-    await screen.findByText(/Các phiên khác đã kết thúc/);
+  // TKK-03: bộ giao một dòng (delivery-profile) thay bằng sổ địa chỉ — ca sổ ở components/khach/tai-khoan.test.tsx.
+  const soTrong = { status: 200, body: { addresses: [] } };
+  it("đổi mật khẩu giữ phiên, đăng xuất hỏi lại rồi kết thúc phiên khách", async () => {
+    const calls = mo(<TaiKhoanKhach />, (g) => g.method === "GET" ? (g.path.endsWith("delivery-addresses") ? soTrong : { status: 200, body: profile }) : ok);
+    fireEvent.click(await screen.findByRole("button", { name: /Đổi mật khẩu/ }));
+    await screen.findByLabelText("Mật khẩu hiện tại"); dien("Mật khẩu hiện tại", "abcdefgh"); dien("Mật khẩu mới", "12345678");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Đổi mật khẩu" }));
+    await screen.findByText(/Các máy khác đã được đăng xuất/);
     expect(replace).not.toHaveBeenCalled();
     expect(calls.find((g) => g.method === "PUT")).toMatchObject({ path: "/customer-accounts/current/password", body: { current_password: "abcdefgh", new_password: "12345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
+    expect(calls.some((g) => g.path === "/customer-sessions/current/end")).toBe(false);
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Đăng xuất" }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
-    expect(calls.some((g) => g.path === "/customer-sessions/current/end" && g.method === "POST")).toBe(true);
+    expect(calls.filter((g) => g.path === "/customer-sessions/current/end" && g.method === "POST")).toHaveLength(1);
   });
-  it("PUT hồ sơ hết phiên cũng chuyển đăng nhập", async () => {
-    mo(<TaiKhoanKhach />, (g) => g.method === "GET" ? { status: 200, body: profile } : unauthorized);
-    fireEvent.click(await screen.findByRole("button", { name: "Cập nhật thông tin" }));
-    await screen.findByLabelText("Tên người nhận"); fireEvent.click(screen.getByRole("button", { name: "Lưu thông tin giao" }));
+  it("ghi hết phiên cũng chuyển đăng nhập", async () => {
+    mo(<TaiKhoanKhach />, (g) => g.method === "GET" ? (g.path.endsWith("delivery-addresses") ? soTrong : { status: 200, body: profile }) : unauthorized);
+    fireEvent.click(await screen.findByRole("button", { name: /Sửa tên/ }));
+    dien("Tên của bạn", "Ngọc"); fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Lưu tên" }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
   });
   it("lịch sử hiện trang đầu, Xem thêm gửi next_before_id, null ẩn nút", async () => {
