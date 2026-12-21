@@ -9,7 +9,7 @@ import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
-import { chonNhom, dongGui, soSuat } from "@/components/shared/bo-soan-mon";
+import { chonNhom, coHonHop, dongGui, soSuat } from "@/components/shared/bo-soan-mon";
 import { call } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import { doiSoLuong, guiDong, khoaHinh, themDongVaoGio, useGhiYeuThich, type Bo, type Dong, type DongGui, type Menu } from "./du-lieu";
@@ -18,12 +18,13 @@ import { MoTaDong, tenDong } from "./the";
 import { DemThanhPhanBo } from "./dem-thanh-phan";
 import { PhieuBep, type DongDia } from "./phieu-bep";
 import { coNhan, demTheoLuaChon, KhungDemLuaChon, TheChon } from "./the-chon";
+import { chiaTuDong, coChia, comboCua, doiSoChia, dongMot, honHopChia, idsChung, KhungChiaNhan, nhomNhan, phuCua, suatTuChia, thieuChia, type Chia } from "./chia-nhan";
 
 // YEUTHICHMOI-06 (chủ repo 2026-12-20): bước 3 bỏ món kèm khác, chỉ còn chọn canh — món không nhân không đếm theo lựa chọn
 // (Giò bán rời) chỉ còn thêm được từ *Từ món bạn đã thả tim* ở bước 1.
 const buoc = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên và lưu"];
 const nhanBuoc = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên"];
-const moTa = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng món đã chọn.", "Chọn số bát canh theo mức rau, hoặc tiếp tục nếu không lấy canh.", "Đặt một cái tên để dễ tìm lại lần sau."];
+const moTa = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng. Suất và combo chia được nhân theo từng cái bánh.", "Chọn số bát canh theo mức rau, hoặc tiếp tục nếu không lấy canh.", "Đặt một cái tên để dễ tìm lại lần sau."];
 
 export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   bo?: Bo; menu: Menu; yeuThich: Dong[]; dong: () => void; moiDangNhap: () => void;
@@ -35,7 +36,10 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   const [lines, setLines] = useState<DongDia[]>(() => {
     const ds: DongDia[] = [];
     bo?.lines.forEach((d) => {
-      const v = { dong: guiDong(d), available: d.available }, i = ds.findIndex((cu) => khoaHinh(cu.dong) === khoaHinh(v.dong));
+      const g = guiDong(d), combo = comboCua(g, menu);
+      // Bộ đã lưu có suất khác nhân thì mở sẵn ở chế độ chia (YEUTHICHMOI-07).
+      const v: DongDia = { dong: g, available: d.available, ...(combo && !dongMot(g, combo) ? { chia: chiaTuDong(g, combo) } : {}) };
+      const i = ds.findIndex((cu) => khoaHinh(cu.dong) === khoaHinh(v.dong));
       if (i < 0) ds.push(v); else ds[i] = v; // Như taoDanhSach của hộp cũ.
     });
     return ds;
@@ -46,7 +50,9 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
     const el = document.activeElement;
     if (el === document.body || (el instanceof HTMLButtonElement && el.disabled)) title.current?.focus();
   }, [lines]);
-  const quoteLines = lines.filter((v) => v.available).map((v) => v.dong);
+  // Dòng combo chưa chia đủ nhân chưa đem đi tính giá: backend sẽ từ chối combo_portions_mismatch.
+  const quoteLines = lines.filter((v) => v.available && !thieuChia(v.dong, v.chia, menu)).map((v) => v.dong);
+  const chiaThieu = lines.map((v) => thieuChia(v.dong, v.chia, menu)).find(Boolean) ?? "";
   const quote = useQuery({ queryKey: ["price-quotes", "favourite-draft", quoteLines], enabled: quoteLines.length > 0, retry: false,
     queryFn: async () => {
       const r = await call(api.POST("/price-quotes", { body: { lines: quoteLines } }));
@@ -57,14 +63,15 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   const ten = name.trim();
   const loiTen = !ten || [...ten].length > 60 ? "Tên bộ cần từ 1 đến 60 ký tự." : "";
   const loiDong = !lines.length ? "Hãy chọn ít nhất một món." : lines.length > 20 ? "Mỗi bộ chỉ có tối đa 20 dòng món." : lines.some((d) => !d.available)
-    ? "Có món hết bán. Hãy bỏ dòng hết bán trước khi lưu bộ." : lines.some(({ dong: d }) => !Number.isInteger(d.quantity) || d.quantity < 1 || d.quantity > 99) ? "Số lượng phải từ 1 đến 99." : "";
+    ? "Có món hết bán. Hãy bỏ dòng hết bán trước khi lưu bộ." : lines.some(({ dong: d }) => !Number.isInteger(d.quantity) || d.quantity < 1 || d.quantity > 99) ? "Số lượng phải từ 1 đến 99." : chiaThieu;
   // Hết bán vẫn giữ trên phiếu, cho đi đến bước lưu để người dùng tự bỏ dòng.
-  const thieu = step === 3 ? loiDong || loiTen : !lines.length ? "Hãy chọn ít nhất một món để tiếp tục." : "";
+  const thieu = step === 3 ? loiDong || loiTen : !lines.length ? "Hãy chọn ít nhất một món để tiếp tục." : step >= 1 ? chiaThieu : "";
   // Câu tên bộ chỉ đỏ (và đọc ngay) sau khi khách đã gõ hay đã bấm Lưu; trước đó là lời nhắc thường.
   const thieuDo = step === 3 && !!thieu && (thieu !== loiTen || daGo || kiemTra);
   const monMacDinh = (m: Menu["items"][number]): DongGui => ({ menu_item_id: m.menu_item_id, option_ids: chonNhom(m.option_groups, []), quantity: 1 });
   const comboMacDinh = (c: Menu["combos"][number]) => dongGui({ combo: c, quantity: 1, is_takeaway: false, portions: soSuat(c, 1) });
-  const timDong = (d: DongGui) => lines.findIndex((v) => v.available && khoaHinh(d.menu_combo_id !== undefined ? doiSoLuong(v.dong, 1, menu) : v.dong) === khoaHinh(d));
+  // Dòng đang chia nhân không gộp với ô chọn ở bước 1: chạm ô combo thêm dòng mới.
+  const timDong = (d: DongGui) => lines.findIndex((v) => v.available && !v.chia && khoaHinh(d.menu_combo_id !== undefined ? doiSoLuong(v.dong, 1, menu) : v.dong) === khoaHinh(d));
   function them(d: DongGui) {
     if (ghi.busy) return;
     const i = timDong(d), cu = lines[i];
@@ -73,13 +80,35 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
     setLoi("");
     setLines(i < 0 ? [...lines, { dong: d, available: true }] : lines.map((v, j) => j === i ? { ...v, dong: doiSoLuong(v.dong, v.dong.quantity + 1, menu) } : v));
   }
-  function suaLuaChon(i: number, option_ids: number[]) {
-    const moi = { ...lines[i], dong: { ...lines[i].dong, option_ids } };
-    const trung = lines.findIndex((v, j) => j !== i && khoaHinh(v.dong) === khoaHinh(moi.dong));
+  function suaLuaChon(i: number, option_ids: number[]) { datDong(i, { ...lines[i], dong: { ...lines[i].dong, option_ids } }); }
+  // Dòng không chia trùng hình một dòng khác thì gộp số lượng; dòng đang chia giữ riêng.
+  function datDong(i: number, moi: DongDia) {
+    setLoi("");
+    const trung = moi.chia ? -1 : lines.findIndex((v, j) => j !== i && !v.chia && khoaHinh(v.dong) === khoaHinh(moi.dong));
     if (trung < 0) { setLines(lines.map((v, j) => j === i ? moi : v)); return; }
     const quantity = lines[trung].dong.quantity + moi.dong.quantity;
     if (quantity > 99) { setLoi("Số lượng phải từ 1 đến 99."); return; }
-    setLines(lines.map((v, j) => j === trung ? { ...v, dong: { ...v.dong, quantity } } : v).filter((_, j) => j !== i));
+    setLines(lines.map((v, j) => j === trung ? { ...v, dong: doiSoLuong(v.dong, quantity, menu) } : v).filter((_, j) => j !== i));
+  }
+  // Dòng combo: dựng lại suất từ bảng chia (hay từ một bộ lựa chọn chung khi không chia).
+  function suatCombo(i: number, chia: Chia | undefined, ids: number[]) {
+    const v = lines[i], combo = comboCua(v.dong, menu);
+    if (!combo) return;
+    datDong(i, { dong: { ...v.dong, portions: suatTuChia(combo, v.dong.quantity, chia ?? {}, ids) }, available: v.available, ...(chia ? { chia } : {}) });
+  }
+  function doiChia(i: number, monId: number, optionId: number, tang: boolean) {
+    const v = lines[i], combo = comboCua(v.dong, menu);
+    if (!v.chia || !combo) return;
+    const c = { ...v.chia[monId] };
+    c[optionId] = Math.max(0, (c[optionId] ?? 0) + (tang ? 1 : -1));
+    suatCombo(i, { ...v.chia, [monId]: c }, phuCua(v.dong, combo));
+  }
+  function suaSoLuong(i: number, q: number) {
+    const v = lines[i], combo = comboCua(v.dong, menu);
+    setLoi("");
+    if (!v.chia || !combo) { setLines(lines.map((x, j) => j === i ? { ...x, dong: doiSoLuong(x.dong, q, menu) } : x)); return; }
+    const chia = doiSoChia(v.chia, combo, q);
+    setLines(lines.map((x, j) => j === i ? { ...x, chia, dong: { ...x.dong, quantity: q, portions: suatTuChia(combo, q, chia, phuCua(x.dong, combo)) } } : x));
   }
   function sang(s: number) { setStep(s); setDaQua(Math.max(s, daQua)); setLoi(""); requestAnimationFrame(() => title.current?.focus()); }
   async function luu() {
@@ -94,6 +123,28 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
   const options = (d: DongGui, i: number) => {
     const mon = menu.items.find((m) => m.menu_item_id === d.menu_item_id);
     return mon && mon.option_groups.length > 0 && <LuaChonChip groups={mon.option_groups} ids={d.option_ids ?? []} name={mon.item_name} disabled={ghi.busy || !lines[i].available} onChange={(ids) => suaLuaChon(i, ids)} />;
+  };
+  // YEUTHICHMOI-07: dòng combo chọn *Cùng một nhân* (một bộ chip cho mọi suất) hay *Chia theo từng cái* (khung đếm mỗi món).
+  const chonNhanCombo = (i: number) => {
+    const v = lines[i], d = v.dong, combo = comboCua(d, menu);
+    if (!combo) return null;
+    const ten = combo.name, tat = ghi.busy || !v.available;
+    const nhom = [...new Map(combo.items.flatMap((m) => m.option_groups).map((g) => [g.option_group_id, g])).values()];
+    // Khi chia, nhóm khác Nhân (Lượng nhân) là một lựa chọn cho cả dòng; suất Chay tự bỏ nó (chonNhom, luật 3).
+    const nhomPhu = nhom.filter((g) => g.option_group_name !== "Nhân").map((g) => ({ ...g, prerequisite_option_ids: [] }));
+    if (!coChia(combo)) return <MoTaDong dong={d} menu={menu} />;
+    return <>
+      <div className="yt-seg2" role="group" aria-label={`Cách chọn nhân ${ten}`}>
+        <Button type="button" variant="outline" aria-pressed={!v.chia} disabled={tat} onClick={() => v.chia && suatCombo(i, undefined, idsChung(d, combo))}>Cùng một nhân</Button>
+        <Button type="button" variant="outline" aria-pressed={!!v.chia} disabled={tat} onClick={() => !v.chia && datDong(i, { ...v, chia: chiaTuDong(d, combo) })}>Chia theo từng cái</Button>
+      </div>
+      {v.chia ? <>
+        {combo.items.filter((m) => nhomNhan(m)).map((m) => <KhungChiaNhan key={m.menu_item_id} mon={m} quantity={d.quantity} dem={v.chia?.[m.menu_item_id]} disabled={tat}
+          doi={(optionId, tang) => doiChia(i, m.menu_item_id, optionId, tang)} />)}
+        {coHonHop(combo) && <Button type="button" variant="outline" className="yt-hon-hop" disabled={tat} onClick={() => suatCombo(i, honHopChia(combo, d.quantity, phuCua(d, combo)), phuCua(d, combo))}>Hỗn hợp: nửa Thịt · nửa Mộc nhĩ</Button>}
+        {nhomPhu.length > 0 && <LuaChonChip groups={nhomPhu} ids={chonNhom(nhomPhu, phuCua(d, combo))} name={ten} disabled={tat} onChange={(ids) => suatCombo(i, v.chia, ids)} />}
+      </> : <LuaChonChip groups={nhom} ids={chonNhom(nhom, idsChung(d, combo))} name={ten} disabled={tat} onChange={(ids) => suatCombo(i, undefined, ids)} />}
+    </>;
   };
   const card = (d: DongGui, key: string | number, daThich = false) => {
     const i = timDong(d), q = i < 0 ? 0 : lines[i].dong.quantity;
@@ -123,7 +174,7 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
             if (!mon?.option_groups.length && d.menu_combo_id === undefined) return null;
             return <section key={i} className="yt-filling-card" aria-label={`Chọn nhân ${tenMon}`}>
               <div className="yt-filling-heading"><AnhSanPham ten={tenMon} imageUrl={mon?.image_url} combo={d.menu_combo_id !== undefined} className="yt-filling-image" /><div><h3>{tenMon}</h3><p>Số lượng: {d.quantity}</p></div></div>
-              {!available && <p>Hết bán — bỏ trước khi lưu</p>}{options(d, i)}{d.menu_combo_id !== undefined && <MoTaDong dong={d} menu={menu} />}
+              {!available && <p>Hết bán — bỏ trước khi lưu</p>}{options(d, i)}{chonNhanCombo(i)}
             </section>;
           })}{!lines.some((v) => v.dong.menu_combo_id !== undefined || menu.items.find((m) => m.menu_item_id === v.dong.menu_item_id)?.option_groups.length) && <p className="yt-muted">Các món đã chọn không có lựa chọn nhân.</p>}</>}
           {step === 2 && <>
@@ -147,7 +198,7 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
           </div>}
           {lines.length >= 20 && <p role="status">Mỗi bộ chỉ có tối đa 20 dòng món.</p>}
         </section>
-        <PhieuBep lines={lines} menu={menu} quote={quote} busy={ghi.busy} sua={(i, q) => { setLoi(""); setLines(lines.map((v, j) => j === i ? { ...v, dong: doiSoLuong(v.dong, q, menu) } : v)); }} bo={(i) => { setLoi(""); setLines(lines.filter((_, j) => j !== i)); }}>
+        <PhieuBep lines={lines} menu={menu} quote={quote} busy={ghi.busy} sua={suaSoLuong} bo={(i) => { setLoi(""); setLines(lines.filter((_, j) => j !== i)); }}>
           <p id={`${id}-thieu`} className="yt-step-hint yt-muted" data-loi={thieuDo || undefined} role={thieuDo ? "alert" : undefined}>{thieu}</p>
           {loi && <p role="alert">{loi}</p>}{ghi.loi && <p role="alert">{ghi.loi}</p>}
           <ThanhHanhDongDay nhan="Chuyển bước dựng bộ món" className={`yt-builder-actions${step === 3 ? " yt-builder-actions-end" : ""}`}>

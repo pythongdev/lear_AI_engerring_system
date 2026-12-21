@@ -62,7 +62,7 @@ export function loiYeuThich(f: ApiFailure) {
     case "menu_option_not_found":
     case "menu_option_hidden": return "Có lựa chọn không còn bán. Hãy chọn lại món.";
     case "option_combination_invalid": return "Lựa chọn của món chưa hợp lệ. Hãy kiểm tra các nhóm lựa chọn.";
-    case "combo_portions_mismatch": return "Các suất chưa khớp số lượng combo. Hãy chọn lại combo.";
+    case "combo_portions_mismatch": return "Số cái đã chia nhân chưa khớp số lượng combo. Hãy chia lại nhân của combo.";
     case "invalid_request": return "Thông tin chưa hợp lệ. Hãy kiểm tra tên bộ, món và số lượng từ 1 đến 99.";
     default: return "Chưa thực hiện được yêu cầu. Hãy đọc lại danh sách rồi thử lại.";
   }

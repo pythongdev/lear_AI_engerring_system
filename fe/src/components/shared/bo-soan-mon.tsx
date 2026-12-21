@@ -37,6 +37,28 @@ export function soSuat(combo: Combo, quantity: number, cu: Suat[] = []): Suat[] 
     return Array.from({ length: mon.quantity * quantity }, (_, k) => con[k] ?? { mon, option_ids: chonNhom(mon.option_groups, []) });
   });
 }
+// Hỗn hợp (shop-facts §4.4, T-271) chia trong một combo, tính cả bánh trứng; mọi mã lựa chọn đọc từ menu.
+// Nâng từ thuc-don-khach.tsx ở YEUTHICHMOI-07: trang QR và màn dựng bộ món cùng gọi một hàm rải.
+export function nhanRieng(mon: Combo["items"][number], ten: string) {
+  return mon.option_groups.find((g) => g.option_group_name === "Nhân")?.options.find((o) => o.option_name === ten)?.menu_option_id;
+}
+export function coHonHop(combo: Combo) {
+  const nhan = combo.items.filter((m) => m.option_groups.some((g) => g.option_group_name === "Nhân"));
+  return nhan.reduce((n, m) => n + m.quantity, 0) >= 2 && nhan.every((m) => nhanRieng(m, "Thịt") !== undefined && nhanRieng(m, "Mộc nhĩ") !== undefined);
+}
+export function chiaNhan(combo: Combo, ids: number[], honHop: boolean) {
+  const portions = soSuat(combo, 1);
+  let conThit = Math.ceil(portions.filter((p) => nhanRieng(p.mon, "Thịt") !== undefined).length / 2);
+  return portions.map((p) => {
+    let chon = ids;
+    const nhan = p.mon.option_groups.find((g) => g.option_group_name === "Nhân");
+    if (honHop && nhan) {
+      const ma = nhanRieng(p.mon, conThit-- > 0 ? "Thịt" : "Mộc nhĩ");
+      chon = [...ids.filter((id) => !nhan.options.some((o) => o.menu_option_id === id)), ...(ma === undefined ? [] : [ma])];
+    }
+    return { ...p, option_ids: chonNhom(p.mon.option_groups, chon) };
+  });
+}
 export function dongGui(d: DongSoan): components["schemas"]["PriceLineRequest"] {
   if (!d.combo) return { menu_item_id: d.mon.menu_item_id, quantity: d.quantity, option_ids: [...d.option_ids] };
   const portions: components["schemas"]["PriceLinePortion"][] = [];

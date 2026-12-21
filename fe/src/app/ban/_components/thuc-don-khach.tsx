@@ -6,7 +6,7 @@ import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { NutTim } from "@/components/khach/nut-tim";
-import { chonNhom, dongGui, soSuat, type DongSoan, useGiaCombo } from "@/components/shared/bo-soan-mon";
+import { chiaNhan, chonNhom, coHonHop, dongGui, soSuat, type DongSoan, useGiaCombo } from "@/components/shared/bo-soan-mon";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import type { components } from "@/lib/api/schema";
 import { ChevronDown, ChevronRight, Minus, Plus, Search, Trash2 } from "lucide-react";
@@ -34,27 +34,6 @@ function suatKhach(combo: Combo, quantity: number, cu: ReturnType<typeof soSuat>
 // QR-07: đổi số lượng một dòng giỏ — combo kéo theo suất giữ lựa chọn cũ; dùng chung cho tóm tắt và ngăn Xem lại.
 export const doiSoDong = (dong: DongSoan, quantity: number): DongSoan =>
   dong.combo ? { ...dong, quantity, portions: suatKhach(dong.combo, quantity, dong.portions) } : { ...dong, quantity };
-// Chia trong một combo, tính cả bánh trứng; mọi mã lựa chọn đọc từ menu.
-function nhanRieng(mon: Combo["items"][number], ten: string) {
-  return mon.option_groups.find((g) => g.option_group_name === "Nhân")?.options.find((o) => o.option_name === ten)?.menu_option_id;
-}
-function coHonHop(combo: Combo) {
-  const nhan = combo.items.filter((m) => m.option_groups.some((g) => g.option_group_name === "Nhân"));
-  return nhan.reduce((n, m) => n + m.quantity, 0) >= 2 && nhan.every((m) => nhanRieng(m, "Thịt") !== undefined && nhanRieng(m, "Mộc nhĩ") !== undefined);
-}
-function chiaNhan(combo: Combo, ids: number[], honHop: boolean) {
-  const portions = soSuat(combo, 1);
-  let conThit = Math.ceil(portions.filter((p) => nhanRieng(p.mon, "Thịt") !== undefined).length / 2);
-  return portions.map((p) => {
-    let chon = ids;
-    const nhan = p.mon.option_groups.find((g) => g.option_group_name === "Nhân");
-    if (honHop && nhan) {
-      const ma = nhanRieng(p.mon, conThit-- > 0 ? "Thịt" : "Mộc nhĩ");
-      chon = [...ids.filter((id) => !nhan.options.some((o) => o.menu_option_id === id)), ...(ma === undefined ? [] : [ma])];
-    }
-    return { ...p, option_ids: chonNhom(p.mon.option_groups, chon) };
-  });
-}
 const tenGon = (ten: string) => ten === "Giò bán rời" ? "Giò" : ten;
 // QR-17: GET /menu trả số lượng từng món của combo nên dạng Danh sách, Thẻ hiện thẳng dòng thành phần, không cần nút gập.
 const dongThanhPhan = (combo: Combo) => combo.items.map((m) => `${m.quantity} ${tenGon(m.item_name).toLowerCase()}`).join(" · ");

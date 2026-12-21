@@ -778,3 +778,24 @@
 
 /* YEUTHICHMOI-06: lý do nút đi tiếp tắt nằm ngay trên hàng nút; câu tên bộ chỉ đỏ sau khi khách đã gõ (data-loi). */
 .yt-theme .yt-step-hint[data-loi] { color: var(--destructive); font-weight: 600; }
+
+/* YEUTHICHMOI-07: dòng combo chọn Cùng một nhân · Chia theo từng cái; mỗi món nhận nhân một khung đếm, thanh tiến độ, Hỗn hợp. */
+.yt-seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; padding: 4px; border-radius: 14px; background: var(--muted); }
+.yt-theme .yt-seg2 [data-slot="button"] { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--muted-foreground); font-size: 14px; font-weight: 600; box-shadow: none; }
+.yt-theme .yt-seg2 [data-slot="button"][aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--shadow); }
+.yt-chia { min-width: 0; margin: 12px 0 0; padding: 10px 12px 12px; border: 1px solid var(--border); border-radius: 14px; }
+.yt-chia legend { padding: 0 4px; font-size: 14px; font-weight: 700; }
+.yt-chia ul { margin: 0; padding: 0; list-style: none; }
+.yt-chia li { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 6px; min-height: 52px; border-top: 1px dashed var(--border); }
+.yt-chia li:first-child { border-top: 0; }
+.yt-chia li span { font-size: 15px; }
+.yt-chia li[data-co] span { font-weight: 600; }
+.yt-theme .yt-chia li [data-slot="button"] { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 12px; }
+.yt-chia output { min-width: 28px; text-align: center; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.yt-chia-bar { height: 6px; margin-top: 6px; overflow: hidden; border-radius: 999px; background: var(--muted); }
+.yt-chia-bar i { display: block; height: 100%; background: var(--brand); transition: width 0.2s; }
+.yt-chia-sum { margin-top: 6px; color: var(--brand-soft-foreground); font-size: 13px; font-weight: 600; }
+.yt-chia-sum[data-ok] { color: var(--success); }
+.yt-theme .yt-hon-hop { width: 100%; min-height: 44px; margin-top: 10px; }
+.yt-filling-card .yt-chip-groups { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .yt-chia-bar i { transition: none; } }
