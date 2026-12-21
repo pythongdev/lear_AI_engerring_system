@@ -1,5 +1,5 @@
 "use client";
-// QLN-14 (work/backlog-quan-ly-ngay.md): khối *Cuối buổi* — các bước đóng ngày (`ThuTuDongNgay`) và tiền công (`TraLuong`)
+// QLN-14 (work/backlog_done/backlog-quan-ly-ngay.md): khối *Cuối buổi* — các bước đóng ngày (`ThuTuDongNgay`) và tiền công (`TraLuong`)
 // theo bản thiết kế docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html. Dấu *xong* chỉ ở bước có số backend;
 // bước chưa có cửa đọc chỉ dẫn tới màn làm. Tiền công là sổ chủ quán tự điền (ADR-166): máy không tính, không cộng, chỉ hiện
 // nguyên số đã ghi; kỳ do cửa quyết theo nhịp trả. Ghi xong chỉ làm mất hiệu lực rồi đọc lại (ADR-102 điểm 2).

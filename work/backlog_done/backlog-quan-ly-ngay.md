@@ -438,8 +438,8 @@ bản thiết kế), nhánh `QLN-17`, worktree `../lean_wt/QLN-17`, gốc `P4A-0
 Sửa trong lúc nghiệm thu: nút đánh giá đang chọn gần như mất chữ ở chế độ tối (kiểu `outline` có nền riêng cho tối đè màu
 chọn) — thêm lớp `dark:aria-pressed:*`, chụp lại thấy rõ.
 
-[html]: ../docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html
-[tq]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max.html
-[khung]: ../docs/product/4-fe/01-khung-fe.md
-[api]: ../docs/product/3-be/openapi.yaml
-[f812]: ../master_plan/shop-facts.md
+[html]: ../../docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html
+[tq]: ../../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max.html
+[khung]: ../../docs/product/4-fe/01-khung-fe.md
+[api]: ../../docs/product/3-be/openapi.yaml
+[f812]: ../../master_plan/shop-facts.md

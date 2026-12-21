@@ -32,7 +32,7 @@ Cách đọc của Claude, chưa phải lời (F-004):
 4. **Nhãn *công thức chờ chốt*** ở khối Hiệu quả không chép: công thức đã chốt ở ADR-149 (TQ-06).
 5. **Thanh so sánh giữa các kênh** chỉ là bề rộng vẽ từ hai số backend; nếu `check-fe-rules` coi đó là phép trên tiền thì
    bỏ thanh, ghi lý do ở dòng §2 — không lách gate.
-6. **Thẻ lối vào *Quản lý hôm nay*** (`LoiVaoQuanLyNgay`) thuộc **QLN-10** ([backlog-quan-ly-ngay.md](../backlog-quan-ly-ngay.md#qln-10)),
+6. **Thẻ lối vào *Quản lý hôm nay*** (`LoiVaoQuanLyNgay`) thuộc **QLN-10** ([backlog-quan-ly-ngay.md](backlog-quan-ly-ngay.md#qln-10)),
    không làm ở lane này; bước nào của TQG chạy trước QLN-10 thì để chỗ trống đúng vị trí, không vẽ thẻ chết.
 7. Danh sách nào chuyển từ bảng sang dòng thì theo skill `ui-ux-dien-thoai` (bảng → danh sách); nút chuyển dạng *Thẻ · Danh
    sách · Gọn* chỉ thêm nếu `fe-nhat-quan` cho, không tự thêm.

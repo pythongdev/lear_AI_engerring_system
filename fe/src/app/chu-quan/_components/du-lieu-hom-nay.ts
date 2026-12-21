@@ -1,5 +1,5 @@
 "use client";
-// QLN-10: dữ liệu trang *Quản lý hôm nay* (work/backlog-quan-ly-ngay.md). Chỉ cửa đã có; mọi số là số backend trả. Dùng lại
+// QLN-10: dữ liệu trang *Quản lý hôm nay* (work/backlog_done/backlog-quan-ly-ngay.md). Chỉ cửa đã có; mọi số là số backend trả. Dùng lại
 // hook của Tổng quan, Tổng kết kỳ, Nhân viên, Giao việc với cùng khoá; ở đây chỉ thêm chấm công một ngày và báo nghỉ sắp tới.
 // Ghi xong chỉ làm mất hiệu lực rồi đọc lại (ADR-102 điểm 2). Ngày bán lấy từ `sale_date` của GET /owner-overview.
 

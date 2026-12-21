@@ -1,5 +1,5 @@
 "use client";
-// QLN-13 (work/backlog-quan-ly-ngay.md): *Nhắc nhanh cho cả quán* (`NhacNhanh`) trong khối Việc giao. Sổ câu do chủ quán
+// QLN-13 (work/backlog_done/backlog-quan-ly-ngay.md): *Nhắc nhanh cho cả quán* (`NhacNhanh`) trong khối Việc giao. Sổ câu do chủ quán
 // soạn, máy không sinh câu (shop-facts §8.12 điểm 4 (a)). Bấm một câu gửi một lượt tới mọi người làm (ADR-163 điểm 4):
 // một lần bấm một lời gọi; chưa rõ kết quả thì giữ dấu để *Gửi lại* đúng lượt ấy, backend không tạo tin trùng.
 

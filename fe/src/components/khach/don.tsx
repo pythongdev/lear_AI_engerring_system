@@ -170,7 +170,8 @@ export function DonKhach() {
     className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-card disabled:opacity-60">
     <RefreshCw aria-hidden="true" size={18} className={dangDoc ? "animate-spin motion-reduce:animate-none" : undefined} />
   </button>;
-  return <KhungKhach title="Đơn của bạn" phu={phu} hanhDong={nut}>
+  // DKL-10: không thẻ viền bao cả trang (bản thiết kế: đầu trang phẳng, từng khối là thẻ riêng).
+  return <KhungKhach title="Đơn của bạn" phu={phu} hanhDong={nut} vien={false}>
     {vuaDat && <div data-component="BaoDaGui" role="status" className={`${BAO} border-success/30 bg-success/10`}>
       <CircleCheck aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-success" />
       <div><p className="text-[15px] font-bold">Đã gửi đơn cho quán</p>

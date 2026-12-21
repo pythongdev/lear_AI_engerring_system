@@ -255,3 +255,12 @@
 .trang-van-hanh .vh-badge.cleaning, .trang-van-hanh .table-tile.cleaning { border-style:dashed; border-color:var(--vh-muted); background:var(--vh-field); color:var(--vh-text); }
 .trang-van-hanh .vh-thu-tong { font-size:16px; margin:0; }
 .trang-van-hanh .vh-thu-tong b { font-size:24px; font-variant-numeric:tabular-nums; }
+/* T-514: nút Bắt đầu phục vụ dưới ô tick của bàn sắp phục vụ; hai đầu mục của ngăn. */
+.trang-van-hanh .vh-pick-row { display:grid; gap:8px; }
+/* Bàn có nút: thẻ và nút chung một khung để nút không lẫn sang bàn bên dưới; đánh dấu chọn chuyển lên khung. */
+.trang-van-hanh .vh-pick-row:has(.vh-bat-dau) { padding:8px; border:1px solid var(--vh-line); border-radius:10px; }
+.trang-van-hanh .vh-pick-row:has(.vh-bat-dau) .choice { border:none; padding:0; background:transparent; }
+.trang-van-hanh .vh-pick-row:has(.vh-bat-dau):has([role="checkbox"][data-state="checked"]) { background:var(--vh-field); border-color:var(--vh-accent); }
+.trang-van-hanh .vh-bat-dau { width:100%; }
+.trang-van-hanh .vh-bd-h { font-size:16px; font-weight:600; margin:12px 0 4px; }
+.trang-van-hanh .vh-bd li .r { display:flex; align-items:center; gap:8px; }

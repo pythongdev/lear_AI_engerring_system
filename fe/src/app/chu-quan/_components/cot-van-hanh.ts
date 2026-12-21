@@ -16,3 +16,8 @@ export function cotVanHanh(thu: ThuVanHanh): { cot: CotVanHanh; dong: string } {
   if (thu.component_name === "Canh bánh cuốn") return { cot: "Canh", dong: "" };
   return { cot: "Khác", dong: thu.component_name };
 }
+// Tên một thứ theo cột (Thịt, Trứng tái, Giò…) + " nhiều" khi nhiều nhân; dùng ở ngăn đem ra và ngăn bắt đầu phục vụ.
+export function tenThu(item: ThuVanHanh) {
+  const { cot, dong } = cotVanHanh(item);
+  return (cot === "Khác" ? dong : cot === "Trứng" ? `Trứng ${dong}` : cot) + (item.extra_filling ? " nhiều" : "");
+}

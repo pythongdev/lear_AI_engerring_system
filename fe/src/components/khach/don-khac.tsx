@@ -27,14 +27,16 @@ export function ThongTinDon({ d }: { d: Don }) {
   </section>;
 }
 
+// DKL-10: dòng phụ của danh sách theo bản thiết kế — *ngày giờ* (giờ Việt Nam).
+const ngayGio = (iso: string) => { const [gio, ngay] = gioDat(iso).split(" · "); return `${ngay} ${gio}`; };
 const tomTatMon = (d: Don) => d.lines.map((l) => `${l.quantity} × ${l.item_name}`).join(", ");
 
 function DongDon({ d, chonDuoc, dangChon, chon }: { d: Don; chonDuoc: boolean; dangChon: boolean; chon: (id: number) => void }) {
   return <li><button type="button" onClick={() => chon(d.sales_order_id)} aria-label={`${chonDuoc ? "Theo dõi" : "Xem"} đơn #${d.sales_order_id}`} aria-pressed={chonDuoc ? dangChon : undefined}
-    className={`flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left ${chonDuoc && dangChon ? "border-brand bg-brand-soft" : "border-border bg-card"}`}>
-    <span className="grid min-w-0 flex-1 gap-0.5 text-sm">
-      <b>Đơn #{d.sales_order_id}</b>
-      <span className="text-muted-foreground">{tenKenh(d.channel_code)} · {gioDat(d.created_at)}</span>
+    className={`flex min-h-[60px] w-full items-center gap-3 px-4 py-2 text-left active:bg-muted ${chonDuoc && dangChon ? "bg-brand-soft" : ""}`}>
+    <span className="grid min-w-0 flex-1 text-[13px]">
+      <b className="text-[15px]">Đơn #{d.sales_order_id}</b>
+      <span className="truncate text-muted-foreground">{tenKenh(d.channel_code)} · {ngayGio(d.created_at)}</span>
       <span className="truncate text-muted-foreground">{tomTatMon(d)}</span>
     </span>
     <span className="grid shrink-0 justify-items-end gap-1"><strong className="tabular-nums">{tien(d.total_vnd)}</strong><NhanTrangThai st={d.status} /></span>
@@ -48,14 +50,14 @@ export function DonKhac({ dangCho, truoc, theoDoi, chon, xemThem }: {
   xemThem?: { co: boolean; dang: boolean; tai: () => void };
 }) {
   return <>
-    {dangCho.length > 1 && <section aria-label="Đơn đang chờ" className="space-y-2">
-      <h2 className="text-base font-semibold">Đơn đang chờ · {dangCho.length}</h2>
-      <ul className="space-y-2">{dangCho.map((d) => <DongDon key={d.sales_order_id} d={d} chonDuoc dangChon={d.sales_order_id === theoDoi} chon={chon} />)}</ul>
+    {dangCho.length > 1 && <section aria-label="Đơn đang chờ">
+      <h2 className="mb-2 text-[13px] font-bold tracking-[.04em] text-muted-foreground uppercase">Đơn đang chờ · {dangCho.length}</h2>
+      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">{dangCho.map((d) => <DongDon key={d.sales_order_id} d={d} chonDuoc dangChon={d.sales_order_id === theoDoi} chon={chon} />)}</ul>
     </section>}
-    {(truoc.length > 0 || xemThem?.co) && <section id="don-truoc" aria-label="Đơn trước" className="space-y-2">
-      <h2 className="text-base font-semibold">Đơn trước</h2>
-      <ul className="space-y-2">{truoc.map((d) => <DongDon key={d.sales_order_id} d={d} chonDuoc={false} dangChon={false} chon={chon} />)}</ul>
-      {xemThem?.co && <button type="button" disabled={xemThem.dang} onClick={xemThem.tai} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-soft-foreground disabled:opacity-60">
+    {(truoc.length > 0 || xemThem?.co) && <section id="don-truoc" aria-label="Đơn trước">
+      <h2 className="mb-2 text-[13px] font-bold tracking-[.04em] text-muted-foreground uppercase">Đơn trước</h2>
+      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">{truoc.map((d) => <DongDon key={d.sales_order_id} d={d} chonDuoc={false} dangChon={false} chon={chon} />)}</ul>
+      {xemThem?.co && <button type="button" disabled={xemThem.dang} onClick={xemThem.tai} className="mt-1 flex min-h-12 w-full items-center justify-center gap-1 text-sm font-semibold text-brand-soft-foreground disabled:opacity-60">
         {xemThem.dang ? "Đang tải…" : "Xem tất cả đơn đã đặt"}<ChevronRight aria-hidden="true" size={16} />
       </button>}
     </section>}
