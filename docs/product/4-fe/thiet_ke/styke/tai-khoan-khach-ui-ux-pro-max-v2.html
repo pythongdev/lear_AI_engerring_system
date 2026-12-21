@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Tài khoản của tôi · bản 2 ui-ux-pro-max · điện thoại</title>
+<!--
+  BẢN THIẾT KẾ — đề xuất, số và tên minh hoạ, không phải hợp đồng.
+  2026-12-21, chủ repo yêu cầu: dùng skill ui-ux-pro-max thiết kế lại trang đang chạy
+  http://localhost:3000/khach/tai-khoan thành file HTML trong docs/product/4-fe/thiet_ke/styke.
+  Bản 1 (tai-khoan-khach-ui-ux-pro-max.html, 2026-12-10, T-435) giữ nguyên để so.
+
+  Triết lý giữ từ trang thật (fe/src/components/khach/tai-khoan.tsx · tai-khoan.css, dùng yt-theme của Yêu thích):
+    nền trắng sạch, một màu nhấn cam của quán (token --brand, ADR-152), chữ hệ thống, dòng nhỏ viết hoa giãn
+    chữ, ô chữ cái đầu làm ảnh đại diện (không có nút đổi ảnh), mục *Của tôi* sang Yêu thích · Đơn đã đặt,
+    đổi mật khẩu gập sau nút, đăng xuất cuối trang. Màu là giá trị token của fe/src/app/globals.css (:root và
+    .dark) như bản Yêu thích v2 — không thêm token, không tải font ngoài.
+
+  Phần lấy từ ui-ux-pro-max (search.py "restaurant customer account profile settings mobile warm minimal"
+  --design-system; --domain ux "account settings grouped list destructive", "reauthentication password
+  confirm delete account"): kiểu Minimalism & Swiss (nhóm cài đặt dạng danh sách, khoảng trắng rộng, phân cấp
+  chữ rõ). KHÔNG dùng bảng navy/vàng và font IBM Plex gợi ý — giữ màu quán. Luật lấy: chữ thân ≥ 14 px (trang
+  thật đang 14 px, ô Của tôi 11–13 px), điều khiển ≥ 44 px, nhãn luôn hiện trên ô, lỗi ngay dưới ô, nút hiện/ẩn
+  mật khẩu, bàn phím đúng loại (tel, email), hỏi lại kèm tên trước việc không lùi được (bỏ địa chỉ, xoá tài
+  khoản) với hai nút nói rõ việc (*Xoá tài khoản* / *Giữ tài khoản*), báo thành công ngắn, giảm chuyển động.
+
+  Thay đổi so với trang thật (để chủ repo duyệt từng điểm):
+    1. Thẻ danh tính gọn ở đầu: chữ cái đầu 56 px, tên, số · Gmail, nhãn cách đăng nhập (Mật khẩu / Google).
+    2. *Của tôi* (Đơn đã đặt · Yêu thích) đưa lên ngay dưới thẻ danh tính — việc khách mở trang này nhiều nhất.
+    3. *Thông tin đăng nhập* thành một nhóm danh sách ba dòng Tên · Số điện thoại · Gmail; bấm dòng mở ngăn
+       đáy sửa riêng dòng ấy. Gmail chờ xác nhận là nhãn ngay trên dòng Gmail kèm nút *Gửi lại thư*.
+    4. *Thông tin giao đã nhớ* (một bộ) thành *Sổ địa chỉ* tối đa 5, đếm n/5, mỗi địa chỉ một thẻ có nhãn gợi
+       nhớ và nhãn *Mặc định*; đủ 5 thì nút *Thêm địa chỉ* tắt kèm lý do ngay dưới.
+    5. *Bảo mật* gom Đổi mật khẩu (ngăn đáy) và Đăng xuất; *Xoá tài khoản* tách riêng cuối trang, chữ đỏ.
+    6. Đổi số · đổi Gmail · xoá tài khoản xác thực lại: tài khoản có mật khẩu gõ mật khẩu hiện tại; tài khoản
+       tạo bằng nút Google bấm *Xác nhận bằng Google* (ADR-156 điểm 7, chọn (a)).
+  Hợp đồng đối chiếu (docs/product/3-be/openapi.yaml): GET /customer-sessions/current (CustomerProfile) ·
+  PUT /customer-accounts/current/display-name · PUT …/phone · PUT …/email (202, pending_email) ·
+  POST …/email-verification · PUT …/password · POST …/deletion (CustomerReauth) · GET/POST
+  …/delivery-addresses · PUT …/delivery-addresses/{id} · POST …/{id}/removal · POST …/{id}/default ·
+  POST /customer-sessions/current/end. Tên trường minh hoạ khớp DeliveryAddressInput (label 1–40,
+  recipient_name tuỳ chọn ≤ 100, recipient_phone, address 1–300). Luật: ADR-156 (trần 5, địa chỉ đầu tiên tự
+  mặc định, bỏ địa chỉ mặc định thì địa chỉ thêm sớm nhất còn lại thành mặc định, đổi Gmail dùng Gmail cũ
+  tới khi xác nhận, đổi số có hiệu lực ngay, không cho bỏ trống số đã có). Thi công: TKK-03 (work/backlog.md).
+  Route và lúc đọc lại do docs/product/4-fe/01-khung-fe.md nắm (dòng /khach/tai-khoan) — dòng ấy còn tả trang
+  trước TKK-03 (một bộ giao), sẽ đổi khi TKK-03 làm.
+
+  Chữ lỗi và chữ hệ quả xoá tài khoản là ví dụ; chữ thật đi qua hàm dịch lỗi theo code (loiTaiKhoan).
+  Chỗ chưa có lời, bản này chọn tạm (đề xuất, không phải luật): tài khoản tạo bằng Google ẩn dòng *Đổi mật
+  khẩu* (ADR-156 không nói tài khoản ấy đổi mật khẩu thế nào); đăng xuất không hỏi lại (lùi được bằng đăng nhập).
+  Thử: số 0987 111 222 hay Gmail trung@gmail.com ⇒ báo trùng; mật khẩu "sai" ⇒ sai mật khẩu; bấm *Gửi lại
+  thư* lần thứ tư ⇒ báo đã gửi nhiều lần.
+-->
+<style>
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(.145 0 0);
+  --card:oklch(1 0 0);--muted:oklch(.97 0 0);--muted-foreground:oklch(.5 0 0);
+  --border:oklch(.922 0 0);
+  --brand:#C2410C;--brand-foreground:oklch(.985 0 0);--brand-soft:#FDECDC;--brand-soft-foreground:#9A3412;
+  --success:#15803D;--destructive:oklch(.577 .245 27.325);
+  --shadow:0 1px 2px oklch(0 0 0/.05),0 6px 16px oklch(0 0 0/.06);
+  --t:200ms;--tab-h:64px;
+}
+.dark{
+  --background:oklch(.145 0 0);--foreground:oklch(.985 0 0);
+  --card:oklch(.205 0 0);--muted:oklch(.269 0 0);--muted-foreground:oklch(.708 0 0);
+  --border:oklch(1 0 0/10%);
+  --brand:#FF7A1A;--brand-foreground:oklch(.205 0 0);--brand-soft:#3A2A18;--brand-soft-foreground:#FF7A1A;
+  --success:#4ADE80;--destructive:oklch(.704 .191 22.216);
+  --shadow:0 1px 2px oklch(0 0 0/.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:oklch(.94 0 0);color:var(--foreground);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body.dark-page{background:oklch(.1 0 0)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+svg{flex:none}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ===== thanh công cụ bản thiết kế (không thuộc trang) ===== */
+.tools{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+  padding:10px 12px;background:oklch(.2 0 0);color:#fff;font-size:13px}
+.tools b{font-weight:600;margin-right:4px}
+.tools button{min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid oklch(1 0 0/.25);background:transparent;color:#fff}
+.tools button[aria-pressed="true"]{background:#fff;color:oklch(.2 0 0)}
+.tools .sep{width:1px;height:24px;background:oklch(1 0 0/.25)}
+
+/* ===== khung điện thoại ===== */
+.phone{position:relative;width:390px;max-width:100%;margin:16px auto 32px;height:844px;max-height:calc(100dvh - 32px);min-height:600px;background:var(--background);
+  color:var(--foreground);border-radius:28px;overflow:hidden;box-shadow:0 10px 40px oklch(0 0 0/.18)}
+@media (max-width:430px){.phone{margin:0;height:100dvh;max-height:none;border-radius:0;box-shadow:none}}
+.scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px calc(var(--tab-h) + 32px)}
+
+/* tên khối */
+[data-khoi]{position:relative}
+.show-names [data-khoi]{outline:1.5px dashed #7C3AED;outline-offset:2px}
+.show-names [data-khoi]::before{content:attr(data-khoi);position:absolute;top:-9px;left:6px;z-index:5;
+  padding:0 6px;border-radius:4px;background:#7C3AED;color:#fff;font:600 11px/18px ui-monospace,Menlo,monospace}
+
+/* ===== đầu trang ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.topbar h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+.eyebrow{margin:0 0 6px;color:var(--brand);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.muted{color:var(--muted-foreground)}
+
+/* thẻ danh tính */
+.who{display:flex;align-items:center;gap:14px;margin-top:16px;padding:16px;border-radius:20px;
+  border:1px solid color-mix(in oklab,var(--brand) 30%,transparent);
+  background:linear-gradient(135deg,color-mix(in oklab,var(--brand) 12%,var(--card)),color-mix(in oklab,var(--brand) 5%,var(--card)))}
+.avatar{display:grid;place-items:center;width:56px;height:56px;flex:none;border-radius:18px;background:var(--brand);color:var(--brand-foreground);font-size:20px;font-weight:700;letter-spacing:.02em}
+.who-txt{min-width:0}
+.who h2{margin:0;font-size:18px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+.who p{margin:2px 0 0;font-size:14px;color:var(--muted-foreground);overflow-wrap:anywhere}
+.chip{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:20px;
+  background:var(--card);color:var(--brand-soft-foreground);border:1px solid color-mix(in oklab,var(--brand) 30%,transparent)}
+
+/* khối chung */
+section{margin-top:28px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 4px 10px}
+.sec-head h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground)}
+.sec-head .count{font-size:13px;color:var(--muted-foreground)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;
+  border:1px solid transparent;font-weight:600;font-size:15px;line-height:1.3;transition:filter var(--t),background var(--t)}
+.btn-primary{background:var(--brand);color:var(--brand-foreground)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn-soft{background:var(--brand-soft);color:var(--brand-soft-foreground)}
+.btn-outline{background:var(--card);border-color:var(--border);color:var(--foreground)}
+.btn-ghost{background:transparent;color:var(--foreground)}
+.btn-ghost:hover{background:var(--muted)}
+.btn-danger{background:var(--destructive);color:#fff}
+.btn:disabled{opacity:.5}
+.btn-block{width:100%}
+
+/* lối tắt Của tôi */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;gap:10px;min-height:96px;padding:14px;border-radius:18px;border:1px solid var(--border);background:var(--card);
+  color:var(--foreground);text-decoration:none;box-shadow:var(--shadow);transition:border-color var(--t)}
+.tile:hover{border-color:var(--brand)}
+.tile .ico{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--brand-soft);color:var(--brand-soft-foreground)}
+.tile b{display:block;font-size:15px}
+.tile span{display:block;font-size:13px;color:var(--muted-foreground)}
+
+/* nhóm danh sách (Swiss) */
+.group{margin:0;padding:0;list-style:none;border:1px solid var(--border);border-radius:18px;background:var(--card);overflow:hidden}
+.group > li + li{border-top:1px solid var(--border)}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:transparent;text-align:left;color:var(--foreground);text-decoration:none}
+button.row:hover{background:var(--muted)}
+.row .ico{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:var(--muted);color:var(--foreground)}
+.row .txt{flex:1;min-width:0}
+.row .lbl{display:block;font-size:13px;color:var(--muted-foreground)}
+.row .val{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.row .val.empty{font-weight:500;color:var(--muted-foreground);font-style:italic}
+.row .act{font-size:14px;font-weight:600;color:var(--brand)}
+.row.danger,.row.danger .ico{color:var(--destructive)}
+.row.danger .ico{background:color-mix(in oklab,var(--destructive) 10%,var(--card))}
+.pending{margin:0 14px 12px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);color:var(--brand-soft-foreground);font-size:14px}
+.pending p{margin:0}
+.pending .btn{margin-top:8px;min-height:44px;width:100%;background:var(--card);border-color:color-mix(in oklab,var(--brand) 35%,transparent);color:var(--brand-soft-foreground)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:20px;white-space:nowrap;vertical-align:1px}
+.badge-wait{background:var(--brand-soft);color:var(--brand-soft-foreground)}
+.badge-def{background:color-mix(in oklab,var(--success) 14%,var(--card));color:var(--success)}
+
+/* sổ địa chỉ */
+.addr{padding:14px;border:1px solid var(--border);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+.addr + .addr{margin-top:10px}
+.addr.is-def{border-color:color-mix(in oklab,var(--brand) 45%,transparent)}
+.addr-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.addr h3{margin:0;font-size:16px;font-weight:700}
+.addr p{margin:6px 0 0;font-size:14px;overflow-wrap:anywhere}
+.addr .who-line{color:var(--muted-foreground)}
+.addr-actions{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
+.addr-actions .btn{flex:1;min-height:44px;font-size:14px}
+.add{margin-top:10px;width:100%;min-height:52px;border:1.5px dashed color-mix(in oklab,var(--brand) 50%,transparent);border-radius:16px;background:transparent;color:var(--brand);font-weight:600}
+.add:disabled{border-color:var(--border);color:var(--muted-foreground)}
+.add-hint{margin:6px 4px 0;font-size:13px;color:var(--muted-foreground)}
+.empty-box{padding:18px 16px;border:1px dashed var(--border);border-radius:18px;text-align:center}
+.empty-box p{margin:0;font-size:14px}
+.empty-box .muted{margin-top:4px}
+
+/* trạng thái tải · lỗi */
+.skel{border-radius:18px;background:linear-gradient(90deg,var(--muted),color-mix(in oklab,var(--muted) 60%,var(--card)),var(--muted));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.err-box{margin-top:16px;padding:14px;border-radius:16px;border:1px solid color-mix(in oklab,var(--destructive) 40%,transparent);background:color-mix(in oklab,var(--destructive) 7%,var(--card))}
+.err-box p{margin:0 0 4px;font-size:14px}
+.err-box .btn{margin-top:8px}
+
+/* ===== thanh tab ===== */
+.tabs{position:absolute;left:0;right:0;bottom:0;z-index:21;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tab-h);
+  background:var(--card);border-top:1px solid var(--border)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;color:var(--muted-foreground);
+  text-decoration:none;font-size:12px}
+.tabs a[aria-current="page"]{color:var(--brand);font-weight:600}
+.tabs a[aria-current="page"] svg{fill:currentColor}
+
+/* ===== toast · ngăn đáy · hộp thoại ===== */
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--tab-h) + 10px);z-index:30;padding:12px 14px;border-radius:14px;
+  background:var(--foreground);color:var(--background);font-size:14px;transform:translateY(8px);opacity:0;pointer-events:none;transition:opacity var(--t),transform var(--t)}
+.toast.on{opacity:1;transform:none}
+.scrim{position:absolute;inset:0;z-index:40;background:oklch(0 0 0/.45);display:none}
+.scrim.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;max-height:90%;overflow:auto;padding:8px 16px 16px;border-radius:24px 24px 0 0;
+  background:var(--card);transform:translateY(100%);transition:transform 260ms cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+.sheet .grab{width:40px;height:4px;margin:4px auto 8px;border-radius:999px;background:var(--border)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheet-head h2{margin:0;font-size:18px}
+.sheet .lead{margin:2px 0 14px;font-size:14px;color:var(--muted-foreground)}
+.field{margin-top:14px}
+.field:first-child{margin-top:0}
+.field label{display:block;margin-bottom:6px;font-weight:600;font-size:14px}
+.field label small{font-weight:500;color:var(--muted-foreground)}
+.field input{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--background);color:var(--foreground);font:inherit}
+.field input[aria-invalid="true"]{border-color:var(--destructive)}
+.field .hint{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:13px;color:var(--muted-foreground)}
+.field .err{margin:4px 0 0;font-size:13px;color:var(--destructive)}
+.pw{position:relative}
+.pw input{padding-right:52px}
+.pw button{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted-foreground);display:grid;place-items:center}
+.reauth{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.reauth h3{margin:0 0 2px;font-size:15px}
+.reauth > p{margin:0 0 10px;font-size:13px;color:var(--muted-foreground)}
+.g-btn{width:100%;min-height:48px;border:1px solid var(--border);border-radius:12px;background:var(--card);font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
+.g-btn[aria-pressed="true"]{border-color:var(--success);color:var(--success)}
+.check{display:flex;gap:10px;align-items:flex-start;min-height:44px;margin-top:12px;font-size:14px}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--brand)}
+.form-err{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in oklab,var(--destructive) 9%,var(--card));color:var(--destructive);font-size:14px}
+.sheet-actions{position:sticky;bottom:-16px;display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin:18px -16px -16px;padding:12px 16px 16px;background:var(--card);border-top:1px solid var(--border)}
+.sheet-actions .btn{min-height:48px}
+.consequence{margin:0;padding:12px 14px 12px 30px;border-radius:14px;background:var(--muted);font-size:14px}
+.consequence li + li{margin-top:6px}
+.danger-link{display:block;width:100%;margin-top:14px;min-height:44px;border:0;background:transparent;color:var(--destructive);font-weight:600}
+.confirm{position:absolute;left:24px;right:24px;top:50%;z-index:43;padding:20px;border-radius:20px;background:var(--card);transform:translateY(-50%) scale(.96);opacity:0;visibility:hidden;transition:opacity var(--t),transform var(--t)}
+.confirm.on{opacity:1;visibility:visible;transform:translateY(-50%)}
+.confirm h2{margin:0 0 6px;font-size:18px}
+.confirm p{margin:0 0 16px;font-size:14px;color:var(--muted-foreground)}
+.confirm .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scrim2{position:absolute;inset:0;z-index:42;background:oklch(0 0 0/.35);display:none}
+.scrim2.on{display:block}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="tools" role="toolbar" aria-label="Công cụ xem bản thiết kế">
+  <b>Trạng thái:</b>
+  <button type="button" data-state="data" aria-pressed="true">Có dữ liệu</button>
+  <button type="button" data-state="pending" aria-pressed="false">Gmail chờ xác nhận</button>
+  <button type="button" data-state="google" aria-pressed="false">Tài khoản Google</button>
+  <button type="button" data-state="empty" aria-pressed="false">Sổ địa chỉ trống</button>
+  <button type="button" data-state="full" aria-pressed="false">Sổ đủ 5</button>
+  <button type="button" data-state="loading" aria-pressed="false">Đang tải</button>
+  <button type="button" data-state="error" aria-pressed="false">Lỗi đọc</button>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" id="tDark" aria-pressed="false">Tối</button>
+  <button type="button" id="tNames" aria-pressed="false">Tên khối</button>
+</div>
+
+<div class="phone" id="phone">
+  <main class="scroll" id="main">
+    <div class="topbar" data-khoi="KhungKhach · tiêu đề">
+      <h1>Tài khoản</h1>
+      <button class="icon-btn" type="button" id="pDark" aria-label="Chuyển giao diện tối">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+    <div id="body"></div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <nav class="tabs" aria-label="Điều hướng khách" data-khoi="ThanhTabKhach">
+    <a href="#dat-mon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18M5 11a7 7 0 0 0 14 0M12 4v3"/></svg>Đặt món</a>
+    <a href="#don"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Đơn đã đặt</a>
+    <a href="#chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>Chat</a>
+    <a href="#tai-khoan" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0" fill="none"/></svg>Tài khoản</a>
+    <a href="#yeu-thich"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.5h2c.7-1.4 2.2-2.5 4.3-2.5 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21Z"/></svg>Yêu thích</a>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2 id="sheetT"></h2>
+      <button class="icon-btn" type="button" id="sheetClose" aria-label="Đóng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <form id="sheetForm" novalidate></form>
+  </div>
+
+  <div class="scrim2" id="scrim2"></div>
+  <div class="confirm" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cT" aria-describedby="cD" data-khoi="HoiLai">
+    <h2 id="cT"></h2><p id="cD"></p>
+    <div class="row2"><button class="btn btn-outline" type="button" id="cNo"></button><button class="btn btn-danger" type="button" id="cYes"></button></div>
+  </div>
+</div>
+
+<script>
+/* ---------- dữ liệu minh hoạ (không phải dữ liệu thật) ---------- */
+const I = {
+  chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+  user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  phone:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+  mail:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  lock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  out:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>',
+  trash:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  order:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+  heart:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.5h2c.7-1.4 2.2-2.5 4.3-2.5 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21Z"/></svg>',
+  eye:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  g:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-7.9Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>'
+};
+const ADDR = [
+  {id:1,label:'Nhà',recipient_name:'Nguyễn Thu Hà',recipient_phone:'0912 345 678',address:'Số 12 ngõ 45 phố Hào Nam, Đống Đa, Hà Nội',is_default:true},
+  {id:2,label:'Cơ quan',recipient_name:null,recipient_phone:'0912 345 678',address:'Tầng 6, toà nhà Thành Công, 57 Láng Hạ, Ba Đình',is_default:false},
+  {id:3,label:'Nhà mẹ',recipient_name:'Trần Văn Bình',recipient_phone:'0987 654 321',address:'28 Hoàng Cầu, Đống Đa, Hà Nội',is_default:false}
+];
+const EXTRA = [
+  {id:4,label:'Phòng tập',recipient_name:null,recipient_phone:'0912 345 678',address:'Ngõ 6 Đặng Văn Ngữ, Đống Đa',is_default:false},
+  {id:5,label:'Nhà bạn Lan',recipient_name:'Phạm Lan',recipient_phone:'0904 222 333',address:'15 Thái Thịnh, Đống Đa',is_default:false}
+];
+let S, mode='data', resendCount=0, nextId=10;
+function reset(m){
+  mode=m; resendCount=0;
+  S = {name:'Nguyễn Thu Hà',phone:'0912 345 678',email:'thuha.nguyen@gmail.com',pending:null,google:false,
+       addr:ADDR.map(a=>({...a}))};
+  if(m==='pending') S.pending='thuha.moi@gmail.com';
+  if(m==='google'){S.google=true;S.phone=null;}
+  if(m==='empty') S.addr=[];
+  if(m==='full') S.addr=[...ADDR,...EXTRA].map(a=>({...a}));
+}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials=n=>(n.trim().split(/\s+/).filter(w=>/^\p{L}/u.test(w)).slice(-2).map(w=>w[0]).join('').toLocaleUpperCase('vi-VN'))||'KH';
+const digits=s=>String(s||'').replace(/\D/g,'');
+
+/* ---------- vẽ trang ---------- */
+const body=document.getElementById('body');
+function render(){
+  if(mode==='loading'){
+    body.innerHTML=`<p class="sr-only" role="status">Đang tải tài khoản…</p>
+      <div class="skel" style="height:88px;margin-top:16px"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px"><div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div></div>
+      <div class="skel" style="height:180px;margin-top:28px"></div><div class="skel" style="height:120px;margin-top:28px"></div>`;
+    return;
+  }
+  if(mode==='error'){
+    body.innerHTML=`<div class="err-box" role="alert" data-khoi="LoiDocKhach">
+      <p><b>Chưa đọc được tài khoản.</b></p><p class="muted">Kiểm tra mạng rồi đọc lại. Lần đọc được gần nhất: 09:41.</p>
+      <button class="btn btn-outline" type="button" onclick="setState('data')">Đọc lại</button></div>`;
+    return;
+  }
+  const n=S.addr.length, full=n>=5;
+  const addrHtml = n ? S.addr.map(a=>`
+    <article class="addr ${a.is_default?'is-def':''}" aria-label="Địa chỉ ${esc(a.label)}">
+      <div class="addr-top"><h3>${esc(a.label)}</h3>${a.is_default?'<span class="badge badge-def">Mặc định</span>':''}</div>
+      <p class="who-line">${a.recipient_name?esc(a.recipient_name)+' · ':''}${esc(a.recipient_phone)}</p>
+      <p>${esc(a.address)}</p>
+      <div class="addr-actions">
+        <button class="btn btn-outline" type="button" data-edit-addr="${a.id}" aria-label="Sửa địa chỉ ${esc(a.label)}">Sửa</button>
+        ${a.is_default?'':`<button class="btn btn-ghost" type="button" data-def="${a.id}" aria-label="Đặt ${esc(a.label)} làm mặc định">Đặt mặc định</button>`}
+      </div>
+    </article>`).join('')
+    : `<div class="empty-box"><p><b>Chưa có địa chỉ nào</b></p><p class="muted">Thêm địa chỉ để lần sau đặt giao tận nơi không phải gõ lại.</p></div>`;
+
+  body.innerHTML=`
+    <header>
+      <div class="who" data-khoi="TheDanhTinh">
+        <div class="avatar" aria-hidden="true">${esc(initials(S.name))}</div>
+        <div class="who-txt">
+          <h2>${esc(S.name)}</h2>
+          <p>${esc(S.phone||S.email)}</p>
+          <span class="chip">${S.google?I.g.replace('width="20" height="20"','width="14" height="14"')+'Đăng nhập bằng Google':I.lock.replace('width="20" height="20"','width="14" height="14"')+'Đăng nhập bằng mật khẩu'}</span>
+        </div>
+      </div>
+    </header>
+
+    <section aria-labelledby="hMine" data-khoi="CuaToi">
+      <div class="sec-head"><h2 id="hMine">Của tôi</h2></div>
+      <div class="tiles">
+        <a class="tile" href="#don"><span class="ico">${I.order}</span><span><b>Đơn đã đặt</b><span>Theo dõi và đặt lại</span></span></a>
+        <a class="tile" href="#yeu-thich"><span class="ico">${I.heart}</span><span><b>Yêu thích</b><span>Món và bộ đã lưu</span></span></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="hInfo" data-khoi="ThongTinDangNhap">
+      <div class="sec-head"><h2 id="hInfo">Thông tin đăng nhập</h2></div>
+      <ul class="group">
+        <li><button class="row" type="button" data-open="name" aria-label="Sửa tên, hiện là ${esc(S.name)}">
+          <span class="ico">${I.user}</span><span class="txt"><span class="lbl">Tên</span><span class="val">${esc(S.name)}</span></span><span class="act">Sửa</span>${I.chev}</button></li>
+        <li><button class="row" type="button" data-open="phone" aria-label="${S.phone?'Đổi số điện thoại, hiện là '+esc(S.phone):'Thêm số điện thoại'}">
+          <span class="ico">${I.phone}</span><span class="txt"><span class="lbl">Số điện thoại</span><span class="val ${S.phone?'':'empty'}">${S.phone?esc(S.phone):'Chưa có'}</span></span><span class="act">${S.phone?'Đổi':'Thêm'}</span>${I.chev}</button></li>
+        <li><button class="row" type="button" data-open="email" aria-label="Đổi Gmail, hiện là ${esc(S.email)}">
+          <span class="ico">${I.mail}</span><span class="txt"><span class="lbl">Gmail ${S.pending?'<span class="badge badge-wait">Có Gmail chờ xác nhận</span>':''}</span><span class="val">${esc(S.email)}</span></span><span class="act">Đổi</span>${I.chev}</button>
+          ${S.pending?`<div class="pending" data-khoi="XacNhanGmail"><p>Gmail mới <b>${esc(S.pending)}</b> đang chờ xác nhận. Mở thư và bấm link trong 24 giờ; tới lúc ấy vẫn đăng nhập bằng Gmail cũ.</p>
+            <button class="btn" type="button" id="resend">Gửi lại thư xác nhận</button></div>`:''}
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="hAddr" data-khoi="SoDiaChi">
+      <div class="sec-head"><h2 id="hAddr">Địa chỉ giao</h2><span class="count">${n}/5 địa chỉ</span></div>
+      ${addrHtml}
+      <button class="add" type="button" id="addAddr" ${full?'disabled aria-describedby="addHint"':''}>+ Thêm địa chỉ</button>
+      ${full?'<p class="add-hint" id="addHint">Đã đủ 5 địa chỉ. Bỏ bớt một địa chỉ để thêm địa chỉ mới.</p>':'<p class="add-hint">Địa chỉ mặc định được điền sẵn khi đặt giao tận nơi.</p>'}
+    </section>
+
+    <section aria-labelledby="hSec" data-khoi="BaoMat">
+      <div class="sec-head"><h2 id="hSec">Bảo mật</h2></div>
+      <ul class="group">
+        ${S.google?'':`<li><button class="row" type="button" data-open="password"><span class="ico">${I.lock}</span><span class="txt"><span class="val">Đổi mật khẩu</span><span class="lbl">Các máy khác sẽ phải đăng nhập lại</span></span>${I.chev}</button></li>`}
+        <li><button class="row" type="button" id="logout"><span class="ico">${I.out}</span><span class="txt"><span class="val">Đăng xuất</span></span></button></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="hDanger" data-khoi="XoaTaiKhoan">
+      <div class="sec-head"><h2 id="hDanger">Vùng cần cẩn thận</h2></div>
+      <ul class="group"><li><button class="row danger" type="button" data-open="delete"><span class="ico">${I.trash}</span><span class="txt"><span class="val">Xoá tài khoản</span><span class="lbl">Không mở lại được sau khi xoá</span></span>${I.chev}</button></li></ul>
+    </section>
+    <p class="muted" style="margin:20px 4px 0;font-size:13px;text-align:center">Bánh cuốn · bản thiết kế, số liệu minh hoạ</p>`;
+}
+
+/* ---------- toast ---------- */
+const toastEl=document.getElementById('toast'); let tt;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2800);}
+
+/* ---------- ngăn đáy ---------- */
+const sheet=document.getElementById('sheet'), scrim=document.getElementById('scrim'), form=document.getElementById('sheetForm'), sheetT=document.getElementById('sheetT');
+let lastFocus=null, current=null;
+function reauthHtml(){
+  return S.google
+    ? `<div class="reauth"><h3>Xác nhận đây là bạn</h3><p>Tài khoản này tạo bằng Google nên không có mật khẩu.</p>
+        <button class="g-btn" type="button" id="gBtn" aria-pressed="false">${I.g}<span>Xác nhận bằng Google</span></button>
+        <p class="err" id="gErr" hidden></p></div>`
+    : `<div class="reauth"><h3>Xác nhận đây là bạn</h3><p>Gõ mật khẩu đang dùng để tiếp tục.</p>
+        ${pwField('cur','Mật khẩu hiện tại','current-password')}</div>`;
+}
+function pwField(id,label,ac,hint){
+  return `<div class="field"><label for="${id}">${label}</label>
+    <div class="pw"><input id="${id}" type="password" autocomplete="${ac}" ${hint?`aria-describedby="${id}H ${id}E"`:`aria-describedby="${id}E"`}>
+    <button type="button" data-eye="${id}" aria-label="Hiện mật khẩu" aria-pressed="false">${I.eye}</button></div>
+    ${hint?`<div class="hint" id="${id}H"><span>${hint}</span></div>`:''}<p class="err" id="${id}E" hidden></p></div>`;
+}
+function field(id,label,{type='text',ac='off',val='',max,hint,mode:im,opt}={}){
+  return `<div class="field"><label for="${id}">${label}${opt?' <small>(không bắt buộc)</small>':''}</label>
+    <input id="${id}" type="${type}" autocomplete="${ac}" ${im?`inputmode="${im}"`:''} value="${esc(val)}" ${max?`maxlength="${max+20}"`:''} aria-describedby="${id}H ${id}E">
+    <div class="hint" id="${id}H"><span>${hint||''}</span>${max?`<span data-count="${id}" data-max="${max}">${String(val).length}/${max}</span>`:''}</div>
+    <p class="err" id="${id}E" hidden></p></div>`;
+}
+const actions=(ok,{danger}={})=>`<div class="sheet-actions"><button class="btn btn-outline" type="button" data-cancel>Huỷ</button><button class="btn ${danger?'btn-danger':'btn-primary'}" type="submit" id="okBtn">${ok}</button></div>`;
+
+const SHEETS={
+  name:()=>({t:'Đổi tên',khoi:'NganDay · Đổi tên',html:`<p class="lead">Tên hiện ở thẻ tài khoản và trên đơn bạn đặt.</p>
+    ${field('fName','Tên của bạn',{ac:'name',val:S.name,max:100,hint:'Không cần mật khẩu'})}${actions('Lưu tên')}`}),
+  phone:()=>({t:S.phone?'Đổi số điện thoại':'Thêm số điện thoại',khoi:'NganDay · Đổi số',html:`<p class="lead">Số mới dùng để đăng nhập ngay sau khi lưu, không cần mã xác nhận.</p>
+    ${field('fPhone','Số điện thoại mới',{type:'tel',ac:'tel',mode:'tel',val:'',hint:S.phone?'Số đang dùng: '+S.phone:'Có thể đăng nhập bằng số này'})}
+    ${reauthHtml()}${actions('Lưu số mới')}`}),
+  email:()=>({t:'Đổi Gmail',khoi:'NganDay · Đổi Gmail',html:`<p class="lead">Chúng tôi gửi thư xác nhận tới Gmail mới. Tới khi bạn bấm link, Gmail cũ vẫn dùng để đăng nhập.</p>
+    ${field('fMail','Gmail mới',{type:'email',ac:'email',mode:'email',val:'',hint:'Gmail đang dùng: '+S.email})}
+    ${reauthHtml()}${actions('Gửi thư xác nhận')}`}),
+  password:()=>({t:'Đổi mật khẩu',khoi:'NganDay · Đổi mật khẩu',html:`<p class="lead">Máy này vẫn đăng nhập; các máy khác sẽ phải đăng nhập lại.</p>
+    ${pwField('cur','Mật khẩu hiện tại','current-password')}${pwField('nw','Mật khẩu mới','new-password','Ít nhất 8 ký tự')}${actions('Đổi mật khẩu')}`}),
+  addr:(a)=>({t:a?'Sửa địa chỉ':'Thêm địa chỉ',khoi:a?'NganDay · Sửa địa chỉ':'NganDay · Thêm địa chỉ',html:`
+    <p class="lead">${a?'Đơn đã đặt trước đó giữ địa chỉ cũ của riêng đơn.':(S.addr.length?'':'Địa chỉ đầu tiên tự thành địa chỉ mặc định.')}</p>
+    ${field('aLabel','Tên gợi nhớ',{val:a?.label||'',max:40,hint:'Ví dụ: Nhà, Cơ quan'})}
+    ${field('aName','Tên người nhận',{ac:'name',val:a?.recipient_name||'',max:100,opt:true,hint:'Để trống thì dùng tên tài khoản'})}
+    ${field('aPhone','Số điện thoại người nhận',{type:'tel',ac:'tel',mode:'tel',val:a?.recipient_phone||S.phone||''})}
+    ${field('aAddr','Địa chỉ giao',{ac:'street-address',val:a?.address||'',max:300,hint:'Số nhà, ngõ, đường, phường'})}
+    ${a?`<button class="danger-link" type="button" id="rmAddr">Bỏ địa chỉ này</button>`:''}
+    ${actions(a?'Lưu địa chỉ':'Thêm địa chỉ')}`}),
+  delete:()=>({t:'Xoá tài khoản',khoi:'NganDay · Xoá tài khoản',html:`
+    <p class="lead">Việc này không hoàn tác được. Trước khi xoá, hãy đọc kỹ:</p>
+    <ul class="consequence">
+      <li>Bạn không đăng nhập lại được tài khoản này, trên mọi máy.</li>
+      <li>Đơn đã đặt, địa chỉ và món yêu thích không còn xem được.</li>
+      <li>Số điện thoại và Gmail này có thể dùng để tạo tài khoản mới — tài khoản mới bắt đầu trống.</li>
+    </ul>
+    <label class="check"><input type="checkbox" id="dAgree"> <span>Tôi hiểu và muốn xoá tài khoản ${esc(S.name)}</span></label>
+    ${reauthHtml()}<p class="form-err" id="dErr" role="alert" hidden></p>${actions('Xoá tài khoản',{danger:true})}`})
+};
+function openSheet(kind,arg){
+  lastFocus=document.activeElement; current={kind,arg};
+  const d=SHEETS[kind](arg);
+  sheetT.textContent=d.t; sheet.dataset.khoi=d.khoi; form.innerHTML=d.html;
+  scrim.classList.add('on'); sheet.classList.add('on');
+  setTimeout(()=>{(form.querySelector('input:not([type=checkbox])')||form.querySelector('button'))?.focus();},60);
+}
+function closeSheet(){
+  sheet.classList.remove('on'); scrim.classList.remove('on'); current=null;
+  if(lastFocus&&document.body.contains(lastFocus)) lastFocus.focus();
+}
+document.getElementById('sheetClose').onclick=closeSheet; scrim.onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ if(confirmEl.classList.contains('on')) closeConfirm(); else if(current) closeSheet(); }});
+
+function setErr(id,msg){const i=document.getElementById(id),e=document.getElementById(id+'E');
+  if(i) i.setAttribute('aria-invalid',msg?'true':'false'); if(e){e.textContent=msg||'';e.hidden=!msg;}}
+function v(id){return (document.getElementById(id)?.value||'').trim();}
+function reauthOk(){
+  if(S.google){const ok=document.getElementById('gBtn').getAttribute('aria-pressed')==='true';
+    const e=document.getElementById('gErr'); e.textContent=ok?'':'Bấm Xác nhận bằng Google trước khi lưu.'; e.hidden=ok; return ok;}
+  const p=v('cur'); if(!p){setErr('cur','Gõ mật khẩu hiện tại.');return false;}
+  if(p==='sai'){setErr('cur','Mật khẩu chưa đúng.');return false;} setErr('cur','');return true;
+}
+let busy=false;
+function submitting(fn){ if(busy) return; busy=true; const b=document.getElementById('okBtn'); const old=b.textContent; b.disabled=true; b.textContent='Đang lưu…';
+  setTimeout(()=>{busy=false; if(document.body.contains(b)){b.disabled=false;b.textContent=old;} fn();},600); }
+
+form.addEventListener('input',e=>{const c=form.querySelector(`[data-count="${e.target.id}"]`);
+  if(c){const L=e.target.value.length,M=+c.dataset.max;c.textContent=L+'/'+M;c.style.color=L>M?'var(--destructive)':'';}
+  if(e.target.getAttribute('aria-invalid')==='true') setErr(e.target.id,'');});
+form.addEventListener('click',e=>{
+  const eye=e.target.closest('[data-eye]'); if(eye){const i=document.getElementById(eye.dataset.eye);const show=i.type==='password';
+    i.type=show?'text':'password';eye.setAttribute('aria-pressed',show);eye.setAttribute('aria-label',show?'Ẩn mật khẩu':'Hiện mật khẩu');return;}
+  if(e.target.closest('[data-cancel]')){closeSheet();return;}
+  const g=e.target.closest('#gBtn'); if(g){g.setAttribute('aria-pressed','true');g.querySelector('span').textContent='Đã xác nhận bằng Google';document.getElementById('gErr').hidden=true;return;}
+  if(e.target.closest('#rmAddr')){const a=current.arg;askConfirm(`Bỏ địa chỉ “${a.label}”?`,
+      a.is_default&&S.addr.length>1?'Đây là địa chỉ mặc định. Sau khi bỏ, địa chỉ thêm sớm nhất còn lại thành mặc định.':'Địa chỉ này không còn hiện khi đặt món.',
+      'Giữ địa chỉ','Bỏ địa chỉ',()=>{const wasDef=a.is_default;S.addr=S.addr.filter(x=>x.id!==a.id);if(wasDef&&S.addr[0])S.addr[0].is_default=true;closeSheet();render();toast(`Đã bỏ địa chỉ ${a.label}.`);});}
+});
+form.addEventListener('submit',e=>{
+  e.preventDefault(); const k=current.kind;
+  if(k==='name'){const n=v('fName'); if(!n){setErr('fName','Tên không được để trống.');return;} if(n.length>100){setErr('fName','Tên dài quá 100 ký tự.');return;}
+    submitting(()=>{S.name=n;closeSheet();render();toast('Đã lưu tên.');});}
+  if(k==='phone'){const p=v('fPhone'),d=digits(p); let bad=false;
+    if(!p){setErr('fPhone','Gõ số điện thoại mới.');bad=true;} else if(!/^0\d{9}$/.test(d)){setErr('fPhone','Số điện thoại chưa đúng dạng (10 số, bắt đầu bằng 0).');bad=true;}
+    else if(d==='0987111222'){setErr('fPhone','Số này đã có tài khoản khác dùng.');bad=true;}
+    if(!reauthOk()||bad) return;
+    submitting(()=>{S.phone=d.replace(/(\d{4})(\d{3})(\d{3})/,'$1 $2 $3');closeSheet();render();toast('Đã đổi số điện thoại. Từ giờ đăng nhập bằng số mới.');});}
+  if(k==='email'){const m=v('fMail').toLowerCase(); let bad=false;
+    if(!m){setErr('fMail','Gõ Gmail mới.');bad=true;} else if(!/^[^@\s]+@gmail\.com$/.test(m)){setErr('fMail','Gmail chưa đúng dạng, ví dụ ten@gmail.com.');bad=true;}
+    else if(m==='trung@gmail.com'){setErr('fMail','Gmail này đã có tài khoản khác dùng.');bad=true;}
+    if(!reauthOk()||bad) return;
+    submitting(()=>{ if(m===S.email){S.pending=null;closeSheet();render();toast('Đã huỷ lần đổi Gmail.');return;}
+      S.pending=m;closeSheet();render();toast(`Đã gửi thư xác nhận tới ${m}.`);});}
+  if(k==='password'){let bad=!reauthOk(); const n=v('nw'); if(n.length<8){setErr('nw','Mật khẩu mới cần ít nhất 8 ký tự.');bad=true;} else setErr('nw','');
+    if(bad) return; submitting(()=>{closeSheet();toast('Đã đổi mật khẩu. Các máy khác đã được đăng xuất.');});}
+  if(k==='addr'){const a=current.arg; const L=v('aLabel'),N=v('aName'),P=digits(v('aPhone')),A=v('aAddr'); let bad=false;
+    if(!L){setErr('aLabel','Đặt một tên gợi nhớ.');bad=true;} else if(L.length>40){setErr('aLabel','Tên gợi nhớ dài quá 40 ký tự.');bad=true;} else setErr('aLabel','');
+    if(N.length>100){setErr('aName','Tên người nhận dài quá 100 ký tự.');bad=true;} else setErr('aName','');
+    if(!/^0\d{9}$/.test(P)){setErr('aPhone','Số điện thoại chưa đúng dạng (10 số, bắt đầu bằng 0).');bad=true;} else setErr('aPhone','');
+    if(!A){setErr('aAddr','Gõ địa chỉ giao.');bad=true;} else if(A.length>300){setErr('aAddr','Địa chỉ dài quá 300 ký tự.');bad=true;} else setErr('aAddr','');
+    if(bad) return;
+    const rec={label:L,recipient_name:N||null,recipient_phone:P.replace(/(\d{4})(\d{3})(\d{3})/,'$1 $2 $3'),address:A};
+    submitting(()=>{ if(a) Object.assign(a,rec); else S.addr.push({id:nextId++,...rec,is_default:S.addr.length===0});
+      closeSheet();render();toast(a?`Đã lưu địa chỉ ${L}.`:`Đã thêm địa chỉ ${L}.`);});}
+  if(k==='delete'){const agree=document.getElementById('dAgree').checked, de=document.getElementById('dErr');
+    de.hidden=agree; de.textContent=agree?'':'Đánh dấu ô “Tôi hiểu…” trước khi xoá.';
+    if(!reauthOk()||!agree) return;
+    askConfirm('Xoá hẳn tài khoản?',`Tài khoản ${S.name} sẽ bị xoá và mọi máy đăng xuất ngay.`,'Giữ tài khoản','Xoá tài khoản',()=>{
+      closeSheet(); body.innerHTML=`<div class="empty-box" style="margin-top:24px" role="status"><p><b>Đã xoá tài khoản</b></p><p class="muted">Trang thật chuyển về trang đăng nhập khách.</p>
+        <button class="btn btn-outline" type="button" style="margin-top:12px" onclick="setState('data')">Xem lại bản thiết kế</button></div>`;});}
+});
+
+/* ---------- hộp hỏi lại ---------- */
+const confirmEl=document.getElementById('confirm'), scrim2=document.getElementById('scrim2'); let cFocus=null;
+function askConfirm(t,d,no,yes,fn){cFocus=document.activeElement;document.getElementById('cT').textContent=t;document.getElementById('cD').textContent=d;
+  const N=document.getElementById('cNo'),Y=document.getElementById('cYes');N.textContent=no;Y.textContent=yes;
+  N.onclick=closeConfirm; Y.onclick=()=>{closeConfirm(true);fn();};
+  scrim2.classList.add('on');confirmEl.classList.add('on');setTimeout(()=>N.focus(),40);}
+function closeConfirm(silent){confirmEl.classList.remove('on');scrim2.classList.remove('on');if(!silent&&cFocus)cFocus.focus();}
+scrim2.onclick=()=>closeConfirm();
+
+/* ---------- hành động trên trang ---------- */
+body.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'); if(o){openSheet(o.dataset.open);return;}
+  const ed=e.target.closest('[data-edit-addr]'); if(ed){openSheet('addr',S.addr.find(a=>a.id==ed.dataset.editAddr));return;}
+  const df=e.target.closest('[data-def]'); if(df){const a=S.addr.find(x=>x.id==df.dataset.def);S.addr.forEach(x=>x.is_default=x===a);render();toast(`${a.label} là địa chỉ mặc định.`);return;}
+  if(e.target.closest('#addAddr')){openSheet('addr',null);return;}
+  if(e.target.closest('#resend')){const b=e.target.closest('#resend'); if(b.disabled) return; resendCount++;
+    if(resendCount>3){toast('Đã gửi nhiều lần, thử lại sau một giờ.');return;}
+    b.disabled=true;b.textContent='Đang gửi…';setTimeout(()=>{b.disabled=false;b.textContent='Gửi lại thư xác nhận';toast(`Đã gửi thư xác nhận tới ${S.pending}.`);},600);return;}
+  if(e.target.closest('#logout')){const b=e.target.closest('#logout');b.disabled=true;b.querySelector('.val').textContent='Đang đăng xuất…';
+    setTimeout(()=>{body.innerHTML=`<div class="empty-box" style="margin-top:24px" role="status"><p><b>Đã đăng xuất</b></p><p class="muted">Trang thật chuyển về trang đăng nhập khách.</p>
+      <button class="btn btn-outline" type="button" style="margin-top:12px" onclick="setState('data')">Xem lại bản thiết kế</button></div>`;},600);}
+});
+
+/* ---------- thanh công cụ ---------- */
+function setState(m){reset(m);document.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.state===m));
+  if(current) closeSheet(); render(); document.getElementById('main').scrollTop=0;}
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>setState(b.dataset.state));
+function setDark(on){document.getElementById('phone').classList.toggle('dark',on);document.body.classList.toggle('dark-page',on);
+  document.getElementById('tDark').setAttribute('aria-pressed',on);document.getElementById('pDark').setAttribute('aria-label',on?'Chuyển giao diện sáng':'Chuyển giao diện tối');}
+document.getElementById('tDark').onclick=()=>setDark(!document.getElementById('phone').classList.contains('dark'));
+document.getElementById('pDark').onclick=()=>setDark(!document.getElementById('phone').classList.contains('dark'));
+document.getElementById('tNames').onclick=e=>{const on=document.getElementById('phone').classList.toggle('show-names');e.currentTarget.setAttribute('aria-pressed',on);};
+setState('data');
+</script>
+</body>
+</html>
