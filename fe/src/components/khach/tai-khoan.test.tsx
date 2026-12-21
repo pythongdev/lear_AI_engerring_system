@@ -10,203 +10,258 @@ afterEach(cleanup);
 beforeEach(() => replace.mockReset());
 
 type Profile = components["schemas"]["CustomerProfile"];
+type DiaChi = components["schemas"]["DeliveryAddress"];
 type Goi = { method: string; path: string; body: unknown };
 type Reply = { status: number; body: unknown };
 const profile: Profile = {
   customer_account_id: 1, display_name: "Nguyễn Thị Ngọc Lan", phone: "0912345678", email: "lan@gmail.com", pending_email: null,
-  delivery_name: "Lan nhận", delivery_phone: "0987654321", delivery_address: "5 Lò Sũ",
+  has_password: true, delivery_name: "Lan nhận", delivery_phone: "0987654321", delivery_address: "5 Lò Sũ",
 };
+const dc = (id: number, label: string, is_default = false): DiaChi => ({
+  delivery_address_id: id, label, recipient_name: null, recipient_phone: "0912345678", address: `${id} Lò Sũ`, is_default, created_at: "2026-12-01T00:00:00Z",
+});
+const SO = [dc(1, "Nhà", true), dc(2, "Cơ quan")];
 const ok = { status: 200, body: { status: "ok" } };
-const unauthorized = { status: 401, body: { code: "unauthenticated" } };
-function mo(p: Profile = profile, reply?: (g: Goi) => Reply | Promise<Reply>) {
+const SO_PATH = "/customer-accounts/current/delivery-addresses";
+function mo(p: Profile = profile, so: DiaChi[] = SO, reply?: (g: Goi) => Reply | Promise<Reply> | undefined) {
   const calls: Goi[] = [];
   render(<ApiProvider fetch={async (req) => {
     const raw = await req.text();
     const g = { method: req.method, path: new URL(req.url).pathname.replace(/^\/api/, ""), body: raw ? JSON.parse(raw) : undefined };
     calls.push(g);
-    const r = reply ? await reply(g) : g.method === "GET" ? { status: 200, body: p } : ok;
+    const r = (reply && await reply(g)) ?? (g.method === "GET" ? { status: 200, body: g.path === SO_PATH ? { addresses: so } : p } : ok);
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   }}><TaiKhoanKhach /></ApiProvider>);
   return calls;
 }
-function dien(label: string | RegExp, value: string) { fireEvent.change(screen.getByLabelText(label), { target: { value } }); }
-async function suaGiao() { fireEvent.click(await screen.findByRole("button", { name: "Cập nhật thông tin" })); }
-async function moMatKhau() { fireEvent.click(await screen.findByRole("button", { name: "Đổi mật khẩu" })); }
+const ghi = (calls: Goi[]) => calls.filter((g) => g.method !== "GET");
+const doc = (calls: Goi[], path: string) => calls.filter((g) => g.method === "GET" && g.path === path).length;
+// Tìm trong ngăn đang mở: tiêu đề mục "Địa chỉ giao" của trang cũng là nhãn của một vùng.
+const trongNgan = () => screen.queryByRole("dialog") ?? document.body;
+function dien(label: string | RegExp, value: string) { fireEvent.change(within(trongNgan()).getByLabelText(label), { target: { value } }); }
+const ngan = () => screen.getByRole("dialog");
+const bam = (name: string | RegExp, trong: HTMLElement = ngan()) => fireEvent.click(within(trong).getByRole("button", { name }));
 
-describe("T-375 hồ sơ khách", () => {
+describe("TKK-03 thẻ danh tính và lối tắt", () => {
   it.each([
-    ["  Nguyễn   Thị ngọc lan  ", "NL"], ["đặng ánh", "ĐÁ"], ["Lan", "L"], ["   ", "KH"], ["", "KH"], ["Khách thử (dev)", "KT"], ["(dev) 123", "KH"],
-  ])("chữ cái đầu từ hai chữ cuối của tên %j là %s; không có đổi ảnh", async (display_name, initials) => {
+    ["  Nguyễn   Thị ngọc lan  ", "NL"], ["đặng ánh", "ĐÁ"], ["Lan", "L"], ["   ", "KH"], ["Khách thử (dev)", "KT"], ["(dev) 123", "KH"],
+  ])("chữ cái đầu của %j là %s; không có đổi ảnh", async (display_name, initials) => {
     mo({ ...profile, display_name });
     const header = await screen.findByRole("region", { name: "Thông tin hồ sơ" });
     expect(within(header).getByText(initials).getAttribute("aria-hidden")).toBe("true");
     expect(within(header).getByRole("heading").textContent).toBe(display_name.trim() || "Khách hàng");
-    expect(within(header).getByText(profile.phone!)).toBeTruthy();
+    expect(within(header).getByText("Đăng nhập bằng mật khẩu")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /ảnh/i })).toBeNull();
-    expect(document.querySelector('input[type="file"]')).toBeNull();
   });
-
-  it("hiện Gmail dưới tên khi thiếu số; thông tin tài khoản chỉ đọc", async () => {
-    mo({ ...profile, phone: null });
-    const header = await screen.findByRole("region", { name: "Thông tin hồ sơ" });
-    expect(within(header).getByText("lan@gmail.com")).toBeTruthy();
-    const info = screen.getByRole("region", { name: "Thông tin cá nhân" });
-    expect(within(info).getByText(`Tên: ${profile.display_name}`)).toBeTruthy();
-    expect(within(info).getByText("Số điện thoại: Chưa có")).toBeTruthy();
-    expect(within(info).getByText("Gmail: lan@gmail.com")).toBeTruthy();
-    expect(info.querySelector("input")).toBeNull();
-    await suaGiao();
-    expect(info.querySelector("input")).toBeNull();
-    expect(screen.getByRole("region", { name: "Thông tin giao đã nhớ" }).querySelectorAll("input")).toHaveLength(3);
-  });
-
-  it("thông tin cá nhân vắng hiện Chưa có ở cả ba dòng", async () => {
-    mo({ ...profile, display_name: "", phone: null, email: null });
-    const info = await screen.findByRole("region", { name: "Thông tin cá nhân" });
-    for (const label of ["Tên", "Số điện thoại", "Gmail"]) expect(within(info).getByText(`${label}: Chưa có`)).toBeTruthy();
-  });
-
-  it("Gmail chờ xác nhận giữ câu báo và POST gửi lại thư", async () => {
-    const calls = mo({ ...profile, pending_email: "moi@gmail.com" });
-    const info = await screen.findByRole("region", { name: "Xác nhận Gmail" });
-    expect(within(info).getByText("Gmail moi@gmail.com đang chờ xác nhận")).toBeTruthy();
-    fireEvent.click(within(info).getByRole("button", { name: "Gửi lại thư xác nhận" }));
-    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Đã gửi thư xác nhận tới moi@gmail.com. Mở thư và bấm link trong 24 giờ."));
-    expect(calls[1]).toMatchObject({ method: "POST", path: "/customer-accounts/current/email-verification" });
-  });
-
-  it("gửi lại thư bị giới hạn vẫn hiện câu thử lại sau một giờ", async () => {
-    mo({ ...profile, pending_email: "moi@gmail.com" }, (g) => g.method === "GET"
-      ? { status: 200, body: { ...profile, pending_email: "moi@gmail.com" } }
-      : { status: 429, body: { code: "verification_rate_limited" } });
-    fireEvent.click(await screen.findByRole("button", { name: "Gửi lại thư xác nhận" }));
-    expect(await screen.findByText("Đã gửi nhiều lần, thử lại sau một giờ.")).toBeTruthy();
-  });
-
-  it("ba dòng giao chỉ đọc; mở form điền sẵn; Huỷ bỏ nháp không gọi API", async () => {
-    const calls = mo();
-    const info = await screen.findByRole("region", { name: "Thông tin giao đã nhớ" });
-    expect(within(info).getByText("Tên người nhận: Lan nhận")).toBeTruthy();
-    expect(within(info).getByText("Số điện thoại người nhận: 0987654321")).toBeTruthy();
-    expect(within(info).getByText("Địa chỉ giao: 5 Lò Sũ")).toBeTruthy();
-    expect(info.querySelector("input")).toBeNull();
-    expect(screen.queryByText(/Để trống cả ba ô/)).toBeNull();
-    await suaGiao();
-    for (const [label, value] of [["Tên người nhận", "Lan nhận"], ["Số điện thoại người nhận", "0987654321"], ["Địa chỉ giao", "5 Lò Sũ"]]) {
-      expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe(value);
-    }
-    expect(within(info).getByText(/Để trống cả ba ô rồi lưu để xoá/)).toBeTruthy();
-    dien("Tên người nhận", "Nháp không lưu");
-    fireEvent.click(screen.getByRole("button", { name: "Huỷ" }));
-    expect(info.querySelector("input")).toBeNull();
-    expect(calls).toHaveLength(1);
-    await suaGiao();
-    expect((screen.getByLabelText("Tên người nhận") as HTMLInputElement).value).toBe("Lan nhận");
-    expect(calls).toHaveLength(1);
-  });
-
-  it("ba ô trống hiện Chưa có thông tin giao; thiếu một dòng hiện Chưa có", async () => {
-    mo({ ...profile, delivery_name: null, delivery_phone: "", delivery_address: null });
-    expect(await screen.findByText("Chưa có thông tin giao")).toBeTruthy();
-    await suaGiao();
-    for (const label of ["Tên người nhận", "Số điện thoại người nhận", "Địa chỉ giao"]) expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe("");
-    cleanup();
-    mo({ ...profile, delivery_name: null });
-    expect(await screen.findByText("Tên người nhận: Chưa có")).toBeTruthy();
-    expect(screen.queryByText("Chưa có thông tin giao")).toBeNull();
-  });
-
-  it("Lưu gửi đúng PUT rồi đọc phiên, đóng form; mở lại lấy dữ liệu mới và xoá bằng ba chuỗi rỗng", async () => {
-    let current = { ...profile };
-    const calls = mo(profile, (g) => {
-      if (g.method === "GET") return { status: 200, body: current };
-      current = { ...current, ...(g.body as object) }; return ok;
-    });
-    await suaGiao();
-    dien("Tên người nhận", "Ngọc"); dien("Số điện thoại người nhận", "0901234567"); dien("Địa chỉ giao", "10 Phố Huế");
-    fireEvent.click(screen.getByRole("button", { name: "Lưu thông tin giao" }));
-    expect(await screen.findByText("Đã lưu thông tin giao.")).toBeTruthy();
-    expect(screen.queryByLabelText("Tên người nhận")).toBeNull();
-    expect(screen.getByText("Tên người nhận: Ngọc")).toBeTruthy();
-    expect(calls.map((g) => `${g.method} ${g.path}`)).toEqual([
-      "GET /customer-sessions/current", "PUT /customer-accounts/current/delivery-profile", "GET /customer-sessions/current",
-    ]);
-    expect(calls[1].body).toEqual({ delivery_name: "Ngọc", delivery_phone: "0901234567", delivery_address: "10 Phố Huế" });
-    await suaGiao();
-    expect((screen.getByLabelText("Tên người nhận") as HTMLInputElement).value).toBe("Ngọc");
-    for (const label of ["Tên người nhận", "Số điện thoại người nhận", "Địa chỉ giao"]) dien(label, "");
-    fireEvent.click(screen.getByRole("button", { name: "Lưu thông tin giao" }));
-    expect(await screen.findByText("Chưa có thông tin giao")).toBeTruthy();
-    expect(calls[3].body).toEqual({ delivery_name: "", delivery_phone: "", delivery_address: "" });
-    expect(screen.queryByLabelText("Tên người nhận")).toBeNull();
-  });
-
-  it("đang lưu chỉ gửi một PUT và khoá Huỷ; lỗi giữ form và dữ liệu nháp", async () => {
-    let finish!: (r: Reply) => void;
-    const calls = mo(profile, (g) => g.method === "GET" ? { status: 200, body: profile } : new Promise((resolve) => { finish = resolve; }));
-    await suaGiao();
-    dien("Tên người nhận", "Nháp");
-    const form = screen.getByRole("button", { name: "Lưu thông tin giao" }).closest("form")!;
-    fireEvent.submit(form); fireEvent.submit(form);
-    await waitFor(() => expect((screen.getByRole("button", { name: "Huỷ" }) as HTMLButtonElement).disabled).toBe(true));
-    expect(calls.filter((g) => g.method === "PUT")).toHaveLength(1);
-    finish({ status: 400, body: { code: "invalid_request", field: "delivery_phone" } });
-    expect(await screen.findAllByRole("alert")).toHaveLength(2);
-    expect((screen.getByLabelText("Tên người nhận") as HTMLInputElement).value).toBe("Nháp");
-    expect(screen.getByLabelText("Số điện thoại người nhận").getAttribute("aria-invalid")).toBe("true");
-    expect((screen.getByRole("button", { name: "Huỷ" }) as HTMLButtonElement).disabled).toBe(false);
-  });
-
-  it("PUT thành công nhưng đọc lại lỗi vẫn đóng form và giữ câu báo đọc lại", async () => {
-    let reads = 0;
-    mo(profile, (g) => g.method !== "GET" ? ok : ++reads === 1 ? { status: 200, body: profile } : { status: 503, body: { code: "service_unavailable" } });
-    await suaGiao();
-    fireEvent.click(screen.getByRole("button", { name: "Lưu thông tin giao" }));
-    expect(await screen.findByText("Đã lưu nhưng chưa đọc lại được thông tin. Bấm Đọc lại để cập nhật.")).toBeTruthy();
-    expect(screen.queryByLabelText("Tên người nhận")).toBeNull();
-    expect(screen.getByRole("button", { name: "Đọc lại" })).toBeTruthy();
-  });
-
-  it("Của tôi có đúng hai liên kết và hai dòng phụ", async () => {
+  it("Của tôi có hai liên kết Đơn đã đặt · Yêu thích", async () => {
     mo();
-    const mine = await screen.findByRole("region", { name: "Của tôi" });
-    expect(within(mine).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/khach/yeu-thich", "/khach/don"]);
-    expect(within(mine).getByRole("link", { name: "Yêu thích Những món bạn đã lưu" })).toBeTruthy();
-    expect(within(mine).getByRole("link", { name: "Đơn đã đặt Xem lại các đơn đã đặt" })).toBeTruthy();
+    expect((await screen.findByRole("link", { name: /Đơn đã đặt/ })).getAttribute("href")).toBe("/khach/don");
+    expect(screen.getByRole("link", { name: /Yêu thích/ }).getAttribute("href")).toBe("/khach/yeu-thich");
   });
+});
 
-  it("mật khẩu mặc định gập, mở và gập được; PUT giữ phiên; đăng xuất POST rồi chuyển đăng nhập", async () => {
+describe("TKK-03 thông tin đăng nhập", () => {
+  it("ba dòng hiện giá trị; thiếu số hiện Chưa có và nút Thêm", async () => {
+    mo({ ...profile, phone: null });
+    expect(await screen.findByRole("button", { name: `Sửa tên, hiện là ${profile.display_name}` })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Thêm số điện thoại" }).textContent).toContain("Chưa có");
+    expect(screen.getByRole("button", { name: "Đổi Gmail, hiện là lan@gmail.com" })).toBeTruthy();
+  });
+  it("đổi tên không hỏi mật khẩu, gửi PUT display-name rồi đọc lại phiên", async () => {
     const calls = mo();
-    const toggle = await screen.findByRole("button", { name: "Đổi mật khẩu" });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(document.getElementById(toggle.getAttribute("aria-controls")!)?.hidden).toBe(true);
-    await moMatKhau();
-    const hide = screen.getByRole("button", { name: "Ẩn đổi mật khẩu" });
-    expect(hide.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.click(hide);
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    await moMatKhau();
-    dien("Mật khẩu hiện tại", "abcdefgh"); dien(/Mật khẩu mới/, "12345678");
-    fireEvent.click(screen.getByRole("button", { name: "Đổi mật khẩu" }));
-    expect(await screen.findByText("Đã đổi mật khẩu. Các phiên khác đã kết thúc; phiên này vẫn được giữ.")).toBeTruthy();
-    expect(calls.find((g) => g.method === "PUT")).toEqual({ method: "PUT", path: "/customer-accounts/current/password", body: { current_password: "abcdefgh", new_password: "12345678" } });
-    expect(replace).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
-    expect(calls.find((g) => g.path === "/customer-sessions/current/end")).toMatchObject({ method: "POST", path: "/customer-sessions/current/end" });
+    fireEvent.click(await screen.findByRole("button", { name: /Sửa tên/ }));
+    expect(screen.queryByLabelText("Mật khẩu hiện tại")).toBeNull();
+    dien("Tên của bạn", "  Ngọc  "); bam("Lưu tên");
+    await screen.findByText("Đã lưu tên.");
+    expect(ghi(calls)).toEqual([{ method: "PUT", path: "/customer-accounts/current/display-name", body: { display_name: "Ngọc" } }]);
+    expect(doc(calls, "/customer-sessions/current")).toBe(2);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
+  it("đổi số thiếu mật khẩu không gọi cửa; trùng số và sai mật khẩu hiện dưới đúng ô", async () => {
+    let lan = 0;
+    const calls = mo(profile, SO, (g) => g.method === "PUT"
+      ? (++lan === 1 ? { status: 409, body: { code: "phone_taken", field: "phone" } } : { status: 401, body: { code: "login_failed" } }) : undefined);
+    fireEvent.click(await screen.findByRole("button", { name: /Đổi số điện thoại/ }));
+    dien("Số điện thoại mới", "0987111222"); bam("Lưu số mới");
+    expect(await screen.findByText("Gõ mật khẩu hiện tại.")).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(0);
+    dien("Mật khẩu hiện tại", "sai-mat-khau"); bam("Lưu số mới");
+    expect(await screen.findByText("Số này đã có tài khoản khác dùng.")).toBeTruthy();
+    expect(screen.getByLabelText("Số điện thoại mới").getAttribute("aria-invalid")).toBe("true");
+    expect(ghi(calls)[0]).toEqual({ method: "PUT", path: "/customer-accounts/current/phone", body: { phone: "0987111222", current_password: "sai-mat-khau" } });
+    bam("Lưu số mới");
+    expect(await screen.findByText("Mật khẩu hiện tại chưa đúng.")).toBeTruthy();
+    expect(screen.getByLabelText("Mật khẩu hiện tại").getAttribute("aria-invalid")).toBe("true");
+  });
+  it("hai lần bấm nhanh chỉ gửi một lời đổi Gmail; 202 báo đã gửi thư", async () => {
+    let tra: (r: Reply) => void = () => {};
+    const calls = mo(profile, SO, (g) => g.method === "PUT" ? new Promise<Reply>((r) => { tra = r; }) : undefined);
+    fireEvent.click(await screen.findByRole("button", { name: /Đổi Gmail/ }));
+    dien("Gmail mới", "moi@gmail.com"); dien("Mật khẩu hiện tại", "abcdefgh");
+    const form = ngan().querySelector("form")!;
+    fireEvent.submit(form); fireEvent.submit(form);
+    await waitFor(() => expect(ghi(calls)).toHaveLength(1));
+    expect(ghi(calls)[0].body).toEqual({ email: "moi@gmail.com", current_password: "abcdefgh" });
+    tra({ status: 202, body: { ...profile, pending_email: "moi@gmail.com" } });
+    expect(await screen.findByText("Đã gửi thư xác nhận tới moi@gmail.com.")).toBeTruthy();
+  });
+  it("Gmail chờ hiện dưới dòng Gmail kèm Gửi lại thư; quá hạn mức báo thử lại sau", async () => {
+    const calls = mo({ ...profile, pending_email: "moi@gmail.com" }, SO,
+      (g) => g.method === "POST" ? { status: 429, body: { code: "verification_rate_limited" } } : undefined);
+    const vung = await screen.findByRole("region", { name: "Xác nhận Gmail" });
+    expect(vung.textContent).toContain("moi@gmail.com đang chờ xác nhận");
+    expect(vung.textContent).toContain("vẫn đăng nhập bằng Gmail cũ");
+    fireEvent.click(within(vung).getByRole("button", { name: "Gửi lại thư xác nhận" }));
+    expect(await screen.findByText("Đã gửi nhiều lần, thử lại sau một giờ.")).toBeTruthy();
+    expect(ghi(calls)).toEqual([{ method: "POST", path: "/customer-accounts/current/email-verification", body: undefined }]);
+  });
+  it("tài khoản Google: không có ô mật khẩu, chưa bấm Google thì báo, không gọi cửa", async () => {
+    const calls = mo({ ...profile, has_password: false });
+    expect((await screen.findByRole("region", { name: "Thông tin hồ sơ" })).textContent).toContain("Đăng nhập bằng Google");
+    fireEvent.click(screen.getByRole("button", { name: /Đổi số điện thoại/ }));
+    expect(screen.queryByLabelText("Mật khẩu hiện tại")).toBeNull();
+    expect(within(ngan()).getByText("Tài khoản này tạo bằng Google nên không có mật khẩu.")).toBeTruthy();
+    dien("Số điện thoại mới", "0987111222"); bam("Lưu số mới");
+    expect(await screen.findByText("Bấm Xác nhận bằng Google trước khi lưu.")).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(0);
+  });
+});
 
-  it.each(["đọc phiên", "lưu giao", "đổi mật khẩu", "gửi lại thư", "đăng xuất"])("401 khi %s chuyển /khach/dang-nhap", async (action) => {
-    const p = { ...profile, pending_email: "moi@gmail.com" };
-    mo(p, (g) => action !== "đọc phiên" && g.method === "GET" ? { status: 200, body: p } : unauthorized);
-    if (action === "lưu giao") { await suaGiao(); fireEvent.click(screen.getByRole("button", { name: "Lưu thông tin giao" })); }
-    if (action === "đổi mật khẩu") {
-      await moMatKhau(); dien("Mật khẩu hiện tại", "abcdefgh"); dien(/Mật khẩu mới/, "12345678");
-      fireEvent.click(screen.getByRole("button", { name: "Đổi mật khẩu" }));
-    }
-    if (action === "gửi lại thư") fireEvent.click(await screen.findByRole("button", { name: "Gửi lại thư xác nhận" }));
-    if (action === "đăng xuất") fireEvent.click(await screen.findByRole("button", { name: "Đăng xuất" }));
+describe("TKK-03 sổ địa chỉ", () => {
+  it("hiện n/5, nhãn Mặc định và nút Đặt mặc định ở địa chỉ khác", async () => {
+    mo();
+    expect(await screen.findByText("2/5 địa chỉ")).toBeTruthy();
+    const nha = screen.getByRole("article", { name: "Địa chỉ Nhà" });
+    expect(within(nha).getByText("Mặc định")).toBeTruthy();
+    expect(within(nha).queryByRole("button", { name: /mặc định/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Đặt Cơ quan làm mặc định" })).toBeTruthy();
+  });
+  it("sổ trống hiện lời mời; thêm gửi POST đúng thân, tên người nhận trống thành null, rồi đọc lại sổ và phiên", async () => {
+    const calls = mo(profile, []);
+    expect(await screen.findByText("Chưa có địa chỉ nào")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Thêm địa chỉ" }));
+    expect(within(ngan()).getByText("Địa chỉ đầu tiên tự thành địa chỉ mặc định.")).toBeTruthy();
+    expect((within(trongNgan()).getByLabelText("Số điện thoại người nhận") as HTMLInputElement).value).toBe("0912345678");
+    bam("Thêm địa chỉ");
+    expect(await screen.findByText("Đặt một tên gợi nhớ.")).toBeTruthy();
+    expect(screen.getByText("Gõ địa chỉ giao.")).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(0);
+    dien("Tên gợi nhớ", " Nhà "); dien("Địa chỉ giao", "12 Hào Nam"); bam("Thêm địa chỉ");
+    await screen.findByText("Đã thêm địa chỉ Nhà.");
+    expect(ghi(calls)).toEqual([{ method: "POST", path: SO_PATH, body: { label: "Nhà", recipient_name: null, recipient_phone: "0912345678", address: "12 Hào Nam" } }]);
+    expect(doc(calls, SO_PATH)).toBe(2);
+    expect(doc(calls, "/customer-sessions/current")).toBe(2);
+  });
+  it("đủ 5 thì nút Thêm khoá kèm lời", async () => {
+    mo(profile, [1, 2, 3, 4, 5].map((i) => dc(i, `Chỗ ${i}`, i === 1)));
+    const them = await screen.findByRole("button", { name: "Thêm địa chỉ" });
+    expect(them.hasAttribute("disabled")).toBe(true);
+    expect(them.getAttribute("aria-describedby")).toBe("tk-them-goi-y");
+    expect(document.getElementById("tk-them-goi-y")!.textContent).toBe("Đã đủ 5 địa chỉ. Bỏ bớt một địa chỉ để thêm địa chỉ mới.");
+  });
+  it("sửa điền sẵn rồi PUT; lỗi field gắn vào ô", async () => {
+    const calls = mo(profile, SO, (g) => g.method === "PUT"
+      ? { status: 400, body: { code: "identifier_invalid", field: "recipient_phone" } } : undefined);
+    fireEvent.click(await screen.findByRole("button", { name: "Sửa địa chỉ Cơ quan" }));
+    expect((screen.getByLabelText("Tên gợi nhớ") as HTMLInputElement).value).toBe("Cơ quan");
+    dien("Số điện thoại người nhận", "12"); bam("Lưu địa chỉ");
+    await waitFor(() => expect(within(trongNgan()).getByLabelText("Số điện thoại người nhận").getAttribute("aria-invalid")).toBe("true"));
+    expect(ghi(calls)[0]).toMatchObject({ method: "PUT", path: `${SO_PATH}/2`, body: { label: "Cơ quan", recipient_phone: "12" } });
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+  it("bỏ địa chỉ hỏi lại kèm tên; Giữ không gọi cửa, Bỏ gọi removal", async () => {
+    const calls = mo();
+    fireEvent.click(await screen.findByRole("button", { name: "Sửa địa chỉ Nhà" }));
+    bam("Bỏ địa chỉ này");
+    const hoi = await screen.findByRole("alertdialog");
+    expect(within(hoi).getByText("Bỏ địa chỉ “Nhà”?")).toBeTruthy();
+    expect(within(hoi).getByText(/địa chỉ thêm sớm nhất còn lại thành mặc định/)).toBeTruthy();
+    bam("Giữ địa chỉ", hoi);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(ghi(calls)).toHaveLength(0);
+    bam("Bỏ địa chỉ này"); bam("Bỏ địa chỉ", await screen.findByRole("alertdialog"));
+    await screen.findByText("Đã bỏ địa chỉ Nhà.");
+    expect(ghi(calls)).toEqual([{ method: "POST", path: `${SO_PATH}/1/removal`, body: undefined }]);
+  });
+  it("đặt mặc định gọi một lần rồi đọc lại sổ", async () => {
+    const calls = mo();
+    const nut = await screen.findByRole("button", { name: "Đặt Cơ quan làm mặc định" });
+    fireEvent.click(nut); fireEvent.click(nut);
+    await screen.findByText("Cơ quan là địa chỉ mặc định.");
+    expect(ghi(calls)).toEqual([{ method: "POST", path: `${SO_PATH}/2/default`, body: undefined }]);
+    expect(doc(calls, SO_PATH)).toBe(2);
+  });
+  it("đọc sổ lỗi hiện lỗi kèm Đọc lại, phần khác vẫn hiện", async () => {
+    mo(profile, SO, (g) => g.method === "GET" && g.path === SO_PATH ? { status: 500, body: {} } : undefined);
+    expect(await screen.findByRole("button", { name: "Đọc lại" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Sửa tên/ })).toBeTruthy();
+  });
+});
+
+describe("TKK-03 bảo mật và xoá tài khoản", () => {
+  it("tài khoản Google không có dòng Đổi mật khẩu (chủ repo 2026-12-21)", async () => {
+    mo({ ...profile, has_password: false });
+    await screen.findByRole("button", { name: "Đăng xuất" });
+    expect(screen.queryByRole("button", { name: /Đổi mật khẩu/ })).toBeNull();
+  });
+  it("đổi mật khẩu kiểm 8 ký tự trên máy, gửi PUT rồi giữ phiên", async () => {
+    const calls = mo();
+    fireEvent.click(await screen.findByRole("button", { name: /Đổi mật khẩu/ }));
+    dien("Mật khẩu hiện tại", "abcdefgh"); dien("Mật khẩu mới", "1234"); bam("Đổi mật khẩu");
+    expect(await screen.findByText("Mật khẩu mới cần ít nhất 8 ký tự.")).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(0);
+    dien("Mật khẩu mới", "12345678"); bam("Đổi mật khẩu");
+    await screen.findByText(/Các máy khác đã được đăng xuất/);
+    expect(ghi(calls)).toEqual([{ method: "PUT", path: "/customer-accounts/current/password", body: { current_password: "abcdefgh", new_password: "12345678" } }]);
+    expect(replace).not.toHaveBeenCalled();
+  });
+  it("nút hiện mật khẩu đổi kiểu ô và nhãn", async () => {
+    mo();
+    fireEvent.click(await screen.findByRole("button", { name: /Đổi mật khẩu/ }));
+    const o = screen.getByLabelText("Mật khẩu hiện tại");
+    expect(o.getAttribute("type")).toBe("password");
+    fireEvent.click(within(ngan()).getAllByRole("button", { name: "Hiện mật khẩu" })[0]);
+    expect(o.getAttribute("type")).toBe("text");
+    expect(within(ngan()).getByRole("button", { name: "Ẩn mật khẩu" }).getAttribute("aria-pressed")).toBe("true");
+  });
+  it("đăng xuất hỏi lại; Ở lại không gọi cửa", async () => {
+    const calls = mo();
+    fireEvent.click(await screen.findByRole("button", { name: "Đăng xuất" }));
+    const hoi = await screen.findByRole("alertdialog");
+    expect(within(hoi).getByText("Đăng xuất khỏi máy này?")).toBeTruthy();
+    bam("Ở lại", hoi);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(ghi(calls)).toHaveLength(0);
+  });
+  it("xoá tài khoản: thiếu Tôi hiểu và mật khẩu thì báo; đủ thì hỏi lại, POST deletion rồi về đăng nhập", async () => {
+    const calls = mo();
+    fireEvent.click(await screen.findByRole("button", { name: /Xoá tài khoản/ }));
+    expect(within(ngan()).getByText(/tài khoản mới bắt đầu trống/)).toBeTruthy();
+    bam("Xoá tài khoản");
+    expect(await screen.findByText("Đánh dấu ô Tôi hiểu trước khi xoá.")).toBeTruthy();
+    expect(screen.getByText("Gõ mật khẩu hiện tại.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Tôi hiểu/ })); dien("Mật khẩu hiện tại", "abcdefgh");
+    bam("Xoá tài khoản");
+    const hoi = await screen.findByRole("alertdialog");
+    expect(within(hoi).getByText("Xoá hẳn tài khoản?")).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(0);
+    bam("Xoá tài khoản", hoi);
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
-    if (action === "đọc phiên") expect(screen.queryByRole("region", { name: "Thông tin cá nhân" })).toBeNull();
+    expect(ghi(calls)).toEqual([{ method: "POST", path: "/customer-accounts/current/deletion", body: { current_password: "abcdefgh" } }]);
+  });
+  it("xoá sai mật khẩu quay về ngăn, lỗi dưới ô mật khẩu, không chuyển trang", async () => {
+    mo(profile, SO, (g) => g.method === "POST" ? { status: 401, body: { code: "login_failed" } } : undefined);
+    fireEvent.click(await screen.findByRole("button", { name: /Xoá tài khoản/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Tôi hiểu/ })); dien("Mật khẩu hiện tại", "sai-mat-khau");
+    bam("Xoá tài khoản"); bam("Xoá tài khoản", await screen.findByRole("alertdialog"));
+    expect(await screen.findByText("Mật khẩu hiện tại chưa đúng.")).toBeTruthy();
+    expect(replace).not.toHaveBeenCalled();
+  });
+});
+
+describe("TKK-03 đọc phiên", () => {
+  it("401 khi đọc chuyển đăng nhập", async () => {
+    mo(profile, SO, (g) => g.method === "GET" ? { status: 401, body: { code: "unauthenticated" } } : undefined);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
   });
 });

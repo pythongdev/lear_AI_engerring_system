@@ -800,6 +800,11 @@ U-024). Hai câu này khép nốt bảng bốn con số:
   **Sửa đổi 2026-11-06, chủ repo:** chủ quán điều hành trên trang Vận hành nên cũng được bấm
   *đã bưng ra bàn* cho một bàn. Đây là mở quyền trên cùng cửa có vết, không mở nút *đã làm xong*
   theo mẻ hay các cửa tiền của quầy.
+  **Sửa đổi 2026-12-21, chủ repo (T-515):** nguyên văn *"Theo luật đã có, mẻ do người đứng quầy bấm và
+  do chủ quán bấm."* ⇒ nút *đã làm xong* theo mẻ **cũng** mở cho chủ quán, không cần nhận ca — câu
+  *"không mở nút đã làm xong theo mẻ"* ở trên hết hiệu lực từ ngày này. Lùi mẻ, chuyển phần đã làm,
+  ghi bánh làm sai và các cửa tiền của quầy **không** đổi (chủ repo chỉ nói *"bấm mẻ"*). Ba trạm bếp
+  vẫn không bấm gì (U-009). Xem ADR-090 *Sửa đổi 2026-12-21*.
 - **"Đã bưng ra bàn" bấm theo SỐ CÁI của từng thứ, cho MỘT bàn** (chủ quán chốt **2026-10-09**,
   trả lời **S-5**; chủ repo chuyển lời trong hội thoại P3-10) — nguyên văn *"pos sẽ bấm số lượng
   hàng hoá đem ra sau đó pos sẽ bấm đã bưng ra bàn"*; vế *đếm theo gì, cho ai* chọn trong câu hỏi có
@@ -1673,6 +1678,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-442, duyệt ADR-158): đơn khách bận giữ tới **20 phút trước giờ hẹn**; tới lúc ấy vào hàng **theo giờ đặt**; dấu gấp **bỏ được**, có vết | §6.24 |
 | 2026-12-11 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-445, duyệt ADR-159): *Cần gọi lại* gồm **mọi đơn web quán bỏ** (từ chối lúc chờ duyệt và huỷ sau khi nhận); mục **chỉ rời khi bấm *Đã gọi***; không nghe máy vẫn bấm *Đã gọi*, ghi *không nghe máy*; khối hiện **ở Vận hành và màn quầy** | §6.24 (lượt bốn) |
 | 2026-12-13 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-463, *Sửa đổi 2026-12-13* của ADR-159): khối *Cần gọi lại* **chỉ ở trang Vận hành**, bỏ màn hàng chờ quầy `/quay`, vì người đứng quầy mở trang Vận hành từ T-468 | §6.24 (lượt bốn) |
+| 2026-12-21 | Chủ repo nói (T-515): *"Theo luật đã có, mẻ do người đứng quầy bấm và do chủ quán bấm."* — chủ quán bấm *đã làm xong* theo mẻ mà không cần nhận ca; chủ repo chọn trong câu hỏi có sẵn phương án *"Mở cả cửa đọc"* để chủ quán đọc được việc bếp đang chờ. Lùi mẻ, chuyển, ghi bánh làm sai, cửa tiền không đổi. Xem **ADR-090** *Sửa đổi 2026-12-21* | §5.4 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 

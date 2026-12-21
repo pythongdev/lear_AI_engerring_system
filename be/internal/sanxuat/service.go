@@ -16,7 +16,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var BamMe = authz.Door{Code: "sanxuat/bam_me", Need: authz.NeedCounter}
+var BamMe = authz.Door{Code: "sanxuat/bam_me", Need: authz.NeedCounterOrOwner} // T-515: chủ quán bấm mẻ không cần nhận ca
 var LuiMe = authz.Door{Code: "sanxuat/lui_me", Need: authz.NeedCounter}
 var RaBan = authz.Door{Code: "sanxuat/ra_ban", Need: authz.NeedCounterOrOwner}
 var Chuyen = authz.Door{Code: "sanxuat/chuyen", Need: authz.NeedCounter}
@@ -418,10 +418,10 @@ func (s *Service) HuyGhiLamSai(ctx context.Context, nguoi int64, id int64) (moc 
 	return moc, err
 }
 
-// ViecQuay chỉ đọc sau khi kiểm người đang đứng quầy (T-217).
+// ViecQuay chỉ đọc sau khi kiểm người đang đứng quầy hoặc chủ quán (T-217; T-515 mở cho chủ quán bấm mẻ).
 func (s *Service) ViecQuay(ctx context.Context, personID int64) (json.RawMessage, error) {
 	var out json.RawMessage
-	err := authz.Read(ctx, s.pool, personID, authz.NeedCounter, func(tx pgx.Tx) error {
+	err := authz.Read(ctx, s.pool, personID, authz.NeedCounterOrOwner, func(tx pgx.Tx) error {
 		var err error
 		out, err = newRepository(tx).viecQuay(ctx)
 		return err

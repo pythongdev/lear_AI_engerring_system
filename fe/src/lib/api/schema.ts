@@ -3156,6 +3156,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Lớp quay_hoac_chu_quan (T-515, 2026-12-21; ADR-090 sửa đổi): người đứng quầy hoặc chủ quán bấm mẻ, mẻ mang người bấm; người ngoài quầy không phải chủ quán nhận not_on_counter_duty. */
         post: operations["makeProductionBatch"];
         delete?: never;
         options?: never;
@@ -3307,7 +3308,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Lớp quay; authz.Read kiểm người đang đứng quầy trước khi đọc, không ghi dữ liệu. Việc còn sống và nguồn chuyển hợp lệ của đơn huỷ, cùng các mẻ chưa lùi liên quan, đọc trong một câu SQL. T-217, 2026-10-20, phiếu Claude. */
+        /** @description Lớp quay_hoac_chu_quan (T-515, 2026-12-21; trước đó lớp quay); authz.Read kiểm người đang đứng quầy hoặc chủ quán trước khi đọc, không ghi dữ liệu; người ngoài quầy không phải chủ quán nhận not_on_counter_duty. Việc còn sống và nguồn chuyển hợp lệ của đơn huỷ, cùng các mẻ chưa lùi liên quan, đọc trong một câu SQL. T-217, 2026-10-20, phiếu Claude. */
         get: operations["counterStationJobs"];
         put?: never;
         post?: never;
@@ -4077,7 +4078,7 @@ export interface components {
             identifier: string;
             password: string;
         };
-        /** @description delivery_name, delivery_phone, delivery_address đọc từ địa chỉ mặc định chưa bỏ của sổ (ADR-156 điểm 10). */
+        /** @description delivery_name, delivery_phone, delivery_address đọc từ địa chỉ mặc định chưa bỏ của sổ (ADR-156 điểm 10). has_password cho biết tài khoản có mật khẩu (xác thực lại bằng current_password) hay tạo bằng nút Google (bằng google_credential) — ADR-156 Sửa đổi 2026-12-21. */
         CustomerProfile: {
             /** Format: int64 */
             customer_account_id: number;
@@ -4085,6 +4086,7 @@ export interface components {
             phone: string | null;
             email: string | null;
             pending_email: string | null;
+            has_password: boolean;
             delivery_name: string | null;
             delivery_phone: string | null;
             delivery_address: string | null;

@@ -323,7 +323,7 @@ sách, đổi ảnh qua `POST`/`PUT` bộ đang có. Dòng §2 `CLAUDE.md` khôn
 08; ADR-053, ADR-084. **Nhận việc:** Claude tự làm 2026-12-21 (Codex hết hạn mức), test viết trước: `db/tests/yt09_favourite_set_image_key.sql` và
 `TestI045_AnhBoMonTheoADR168` · `TestI045_DanhSachAnhBoKhopHopDong` (`be/internal/yeuthich/http_test.go`); **chưa duyệt độc
 lập**. Migration `20261221100000_anh_bo_mon` (bước 68), tài liệu `docs/product/2-db/43-luoc-do-anh-bo-mon.md`, dòng §2
-`CLAUDE.md` thêm file ấy; hợp đồng `0.116.0` (enum `FavouriteSetImageKey`, `FavouriteSet.image_key`, thân `POST`/`PUT` nhận
+`CLAUDE.md` thêm file ấy; hợp đồng `0.118.0` (enum `FavouriteSetImageKey`, `FavouriteSet.image_key`, thân `POST`/`PUT` nhận
 `image_key`); `schema.ts` sinh lại. **Lệch có lý do:** (1) cột tên `image_code`, không phải `image_key` như ADR-168 viết lúc
 đầu — `QD-61` buộc mã giá trị mang hậu tố `_code` (QD-60 · QD-62 đỏ khi cột là `image_key`); API giữ `image_key`, ADR-168
 điểm 1 và 3 đã sửa tên cột cùng lượt. (2) Khoá ngoài danh sách trả `invalid_request` field `image_key` (lỗi hình), không thêm

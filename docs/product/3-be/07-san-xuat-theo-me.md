@@ -29,7 +29,7 @@ hoặc cần Claude/chủ quán quyết tiếp, được giữ tên ở §6. H�
 | Cửa | Ô ghi sở hữu | Lớp |
 |---|---|---|
 | `sanxuat/no_don` | thêm `station_job` | `theo_cua_goi` |
-| `sanxuat/bam_me` | thêm `production_batch`, `production_batch_item` | `quay` |
+| `sanxuat/bam_me` | thêm `production_batch`, `production_batch_item` | `quay_hoac_chu_quan` (T-515, 2026-12-21) |
 | `sanxuat/lui_me` | sửa `production_batch.rolled_back_at`, `rolled_back_by_person_id`; `production_batch_item.batch_rolled_back` | `quay` |
 | `sanxuat/ra_ban` | không ô riêng; gọi chuyển việc và chuyển đơn | `quay` |
 | `sanxuat/chuyen` | thêm `station_job_transfer`; sửa `production_batch_item.station_job_id` | `quay` |

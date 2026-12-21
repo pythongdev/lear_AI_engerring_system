@@ -6379,6 +6379,15 @@ nổ việc trạm mà cửa ấy từ chối thì **không đơn nào** tới *
 - *Cửa huỷ đơn Hoàn thành đòi hoàn kèm trong cùng giao dịch* (T-147). Bác: §6.4 · §6.19 để quầy quyết từng ca
   có hoàn hay không, hoàn bao nhiêu; cửa đòi hoàn là máy quyết thay.
 
+**Sửa đổi 2026-12-21 (T-515, lời chủ repo):** nguyên văn *"Theo luật đã có, mẻ do người đứng quầy bấm và do chủ quán
+bấm."* Cửa `sanxuat/bam_me` (`POST /production-batches`) chuyển từ `quay` sang `quay_hoac_chu_quan`: chủ quán bấm mẻ mà không
+cần nhận ca, mẻ mang người là chủ quán; người ngoài quầy không phải chủ quán vẫn bị `not_on_counter_duty`. Luật ghi trước
+đó (ADR này điểm 2 và `shop-facts.md` §5.4 sửa đổi 2026-11-06) chỉ mở *đã ra bàn* cho chủ quán, nên đây là sửa đổi chứ không
+phải đọc lại luật cũ. Cửa đọc `GET /counter/station-jobs` mở cùng lớp — chủ repo chọn trong câu hỏi có sẵn phương án
+*"Mở cả cửa đọc"* cùng ngày, vì ngăn *Bắt đầu phục vụ* (T-514) đọc việc chờ ở đây. **Không đổi:** `sanxuat/lui_me`,
+`sanxuat/chuyen`, `sanxuat/ghi_lam_sai`, `sanxuat/huy_ghi_lam_sai`, `don/huy` và các cửa tiền giữ `quay` — chủ repo chỉ nói
+*"bấm mẻ"*. Test `TestI012_ChuQuanKhongNhanCaBamMe`, `TestI012_CuaSanXuatPhaiDungQuay`, `TestI019_QuayDocLaiViecTramVaMe`.
+
 **Giới hạn:** đơn đặt trước cho ngày sau nằm trên bảng bếp từ lúc nhận (**U-077**); lần bấm *đã ra bàn* không
 có bản ghi riêng — nếu lời S-5 cần vết từng lần bấm thì là một bảng mới bằng migration mới; S-6 vẫn đọc như
 ADR-088 điểm 7 (rời quán đòi mọi việc đã ra bàn).
@@ -9792,7 +9801,15 @@ là cách đọc chưa xác nhận ghi ở chỗ ấy.
 - **Bác:** *cột `deletion_seen_at` trên `customer_account`* — phải mở lỗ trong trigger đóng băng dòng đã xoá và không ghi
   được ai đã biết; *dùng hộp tin `station_message` (ADR-137)* — hộp tin là tin giữa người của quán, khách không phải người
   gửi; *chỉ đếm ở localStorage* — đổi máy là hiện lại hoặc mất.
-- Lát: bảng và chỉ mục vào TKK-01, hai cửa vào TKK-02, hộp thoại vào TKK-03.
+- Lát: bảng và chỉ mục vào TKK-01, hai cửa vào TKK-02, hộp thoại vào TKK-03 (2026-12-21 chuyển sang TKK-05).
+
+**Sửa đổi 2026-12-21 (TKK-03) — `CustomerProfile.has_password`.** Khi nhận TKK-03, Claude thấy FE không có cách biết tài
+khoản có mật khẩu hay tạo bằng nút Google, nên không chọn được giữa `current_password` và `google_credential` của điểm 7.
+Thêm trường bắt buộc `has_password` (boolean) vào `CustomerProfile` — đúng khi tài khoản có dòng `customer_password`; backend
+đọc bằng truy vấn mật khẩu sẵn có, không thêm cột hay câu SQL; hợp đồng `0.115.0` → `0.116.0`. *Bác:* thử mật khẩu rồi đổi
+sang nút Google khi nhận `invalid_request` trường `google_credential` — khách phải gõ sai một lần mới thấy đúng nút. Hai lựa
+chọn giao diện chủ repo chọn cùng ngày trong câu hỏi có sẵn phương án: tài khoản không mật khẩu **ẩn** *Đổi mật khẩu*;
+*Đăng xuất* **hỏi lại** trước khi thoát. Ghi ở dòng `/khach/tai-khoan` của `docs/product/4-fe/01-khung-fe.md`.
 
 ## ADR-157 — Số lượt trước một đơn web: `orders_ahead` trên `CustomerOrder`, mốc là chính đơn, cùng phép đếm với bàn QR
 
