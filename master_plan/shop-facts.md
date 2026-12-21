@@ -1408,7 +1408,7 @@ giới đã chốt** như bốn ranh giới ở §6.12 — cho máy chia mẻ l�
       được*. Áp luật để-lại-vết ấy cho lần đảo thứ tự bưng là **suy ra**, không phải lời chốt.
       Chủ quán chưa được hỏi câu này.
     - **Lượt 2026-12-10 — trang theo dõi đơn khách** (chủ repo trả lời trong hội thoại, `DKL-01` ở
-      `work/backlog-don-khach-luot.md`; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Ba câu, nguyên văn:
+      `work/backlog_done/backlog-don-khach-luot.md`; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Ba câu, nguyên văn:
       - **Đơn web bị từ chối hay huỷ:** *"hãy nói cảm ơn khách hàng. và thống báo lại cho pos và chủ quản 1 trong 2 sẽ
         gọi điện để làm việc với với khách."* ⇒ trang của khách **cảm ơn** khách; **người đứng quầy và chủ quán** được
         báo, và **một trong hai người gọi điện** cho khách. Câu cũ của bản thiết kế *"Bạn chưa phải trả tiền cho đơn
