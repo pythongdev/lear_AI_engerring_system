@@ -342,7 +342,8 @@ khách"*. Hai điều luật ấy chốt, và cả hai đều đọc thẳng ra 
 *"bưng kèm sẵn"* của lời chốt `U-046` cùng ngày vì thế chỉ còn nghĩa **không tính tiền** (§4.2).
 
 Một dòng đơn chọn **một** loại nhân + **một** lượng nhân, áp cho mọi phần nhận nhân của suất đó;
-mặc định là **nhân thịt, lượng thường**.
+mặc định là **nhân thịt, lượng thường**. Dòng combo được chia nhân theo từng cái từ 2026-12-21 (§4.6
+luật 7, *Sửa đổi*, `U-139`).
 
 Bánh trong suất giò **có** nhận nhân — chay, thường hoặc nhiều nhân (chủ quán chốt 2026-08-29).
 Nên suất giò có **ba** giá, không phải một.
@@ -373,6 +374,17 @@ khác bảng giá §4.2 và bảng phụ thu §4.4 ở đúng chỗ đó: hai b�
 6. **Giò không nhận nhân, nhưng 4 cái bánh trong suất giò thì có** (chủ quán chốt 2026-08-29).
 7. Một dòng đơn chọn **một** loại nhân + **một** lượng nhân, áp cho **mọi phần nhận nhân** của
    suất đó. Không chọn nhân riêng cho từng cái bánh.
+   **Sửa đổi 2026-12-21 — chủ repo trả lời *"có nhé"* cho `U-139`:** trong **một suất bán là combo**
+   (Suất trứng · Suất giò · Combo "Đầy đủ" — ADR-129 — và combo chủ quán lập) khách **được tự chia số
+   cái theo từng loại nhân**: bộ 2 Suất trứng + 1 Suất giò có 12 bánh cuốn thì chọn được 7 Thịt + 5 Mộc
+   nhĩ, một suất trứng chọn được 1 Chay + 3 Thịt. Câu *"không chọn nhân riêng cho từng cái bánh"* thôi
+   áp cho combo. Hợp đồng giá đã nhận hình này (mỗi suất con một bộ lựa chọn, tổng suất một món = số phần
+   × số combo — `docs/product/3-be/03-ham-gia.md` §1.1), nên hàm giá không đổi: mỗi suất con vẫn cộng mức
+   chủ quán đặt cho lựa chọn của nó (lượt bảy §8.9). **Suy luận của người viết, chưa phải lời chốt:**
+   (a) dòng **món lẻ** vẫn một nhân một dòng — một suất bánh cuốn lẻ là một cái bánh, muốn hai nhân thì
+   hai dòng, nên lời *có* không đổi gì ở đó; (b) bếp làm được số lẻ tuỳ khách là điều lời *có* ngầm nhận,
+   chủ quán chưa nói thẳng; (c) lời trả lời được hỏi từ trang Yêu thích (`YEUTHICHMOI-07`), các trang gọi
+   món khác chưa hiện cách chia này — đó là việc giao diện, không phải luật.
 8. **Mặc định là nhân Thịt, lượng Thường** khi khách không chọn gì; canh bánh cuốn mặc định **ít rau**
    (chủ repo 2026-10-26, T-255).
 9. Khách **không bao giờ** gửi giá lên; giá luôn do hệ thống tự xác định lại từ bảng giá. Nhận giá
@@ -1396,7 +1408,7 @@ giới đã chốt** như bốn ranh giới ở §6.12 — cho máy chia mẻ l�
       được*. Áp luật để-lại-vết ấy cho lần đảo thứ tự bưng là **suy ra**, không phải lời chốt.
       Chủ quán chưa được hỏi câu này.
     - **Lượt 2026-12-10 — trang theo dõi đơn khách** (chủ repo trả lời trong hội thoại, `DKL-01` ở
-      `work/backlog-don-khach-luot.md`; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Ba câu, nguyên văn:
+      `work/backlog_done/backlog-don-khach-luot.md`; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Ba câu, nguyên văn:
       - **Đơn web bị từ chối hay huỷ:** *"hãy nói cảm ơn khách hàng. và thống báo lại cho pos và chủ quản 1 trong 2 sẽ
         gọi điện để làm việc với với khách."* ⇒ trang của khách **cảm ơn** khách; **người đứng quầy và chủ quán** được
         báo, và **một trong hai người gọi điện** cho khách. Câu cũ của bản thiết kế *"Bạn chưa phải trả tiền cho đơn

@@ -1,7 +1,7 @@
 // DKL-04 — Claude viết TRƯỚC khi có code (L1). Người thi công làm cho xanh, KHÔNG sửa điều kiện kiểm.
 // Đầu trang *Đơn của bạn* + dòng phụ có chấm; nút *Đọc lại đơn* 44 px, aria-busy khi đang đọc; tự đọc lại mỗi 15 giây
 // CHỈ khi còn đơn chưa xong (cả nhánh tài khoản lẫn nhánh đơn trên máy); chọn đơn đang theo dõi theo cách đọc 3 của
-// work/backlog-don-khach-luot.md — dấu vua-dat thắng, rồi đơn chưa xong có id lớn nhất, rồi đơn mới nhất.
+// work/backlog_done/backlog-don-khach-luot.md — dấu vua-dat thắng, rồi đơn chưa xong có id lớn nhất, rồi đơn mới nhất.
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";

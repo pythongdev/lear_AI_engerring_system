@@ -66,7 +66,9 @@ và yêu cầu ghi lý do còn ở U-058 (`docs/product/99-unknowns.md`).
 - **Mặc định là nhân Thịt, lượng Thường** khi khách không chọn gì (§4.6 quy tắc 8). Đơn không có
   tuỳ chọn nào **không** phải đơn chay.
 - **Một dòng đơn chọn một loại nhân và một lượng nhân, áp cho mọi phần nhận nhân của suất ấy**
-  (§4.6 quy tắc 7). Không chọn nhân riêng cho từng cái bánh trong cùng một suất.
+  (§4.6 quy tắc 7). Không chọn nhân riêng cho từng cái bánh trong cùng một suất — **trừ dòng combo**:
+  từ 2026-12-21 khách tự chia số cái theo từng loại nhân trong Suất trứng · Suất giò · Combo "Đầy đủ"
+  và combo chủ quán lập (`master_plan/shop-facts.md` §4.6 quy tắc 7, *Sửa đổi*, `U-139`).
 - **Tổ hợp Chay + Nhiều nhân bị TỪ CHỐI**, không được âm thầm bỏ bớt tuỳ chọn thừa rồi cho đơn đi
   tiếp: nhóm *Lượng nhân* chỉ tồn tại khi nhân ≠ Chay (§4.6 quy tắc 3, §3.3.5, `quality/invariants.md`
   I-010).

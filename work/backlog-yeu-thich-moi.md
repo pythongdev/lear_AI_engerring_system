@@ -256,8 +256,8 @@ nhóm *Rau*; ca tên rỗng chưa gõ chỉ đòi câu lý do (không còn là a
 <a id="yeuthichmoi-07"></a>
 ## YEUTHICHMOI-07 — Màn dựng: *Chia theo từng cái* và *Hỗn hợp* ở bước Chọn nhân
 
-**Chặn bởi `U-139`** (`docs/product/99-unknowns.md`) — không nhận trước khi câu đóng. Nếu chủ quán chỉ cho *Hỗn hợp*, bước
-này thu lại còn nút *Hỗn hợp*; nếu không cho gì, bỏ bước và ghi lý do ở bản thiết kế.
+**`U-139` đóng 2026-12-21** — chủ repo trả lời *"có nhé"*: cho chia tự do trong dòng combo (`master_plan/shop-facts.md`
+§4.6 luật 7 *Sửa đổi*).
 
 **Vì sao.** Lời chủ repo: *"chọn nhân cụ thể hơn … có 12 bánh thì có 5 mộc nhĩ và 7 thịt"*. Khối `DungBoMon` bước *Chọn
 nhân*: với dòng **combo** (Suất trứng, Suất giò, Combo Đầy đủ — ADR-129), hai nút *Cùng một nhân* · *Chia theo từng cái*;
@@ -277,7 +277,20 @@ thanh tiến độ, *Đã chia đủ N/N* hay *Còn N cái chưa chọn nhân* (
 
 **Scope.** `fe/src/components/khach/yeu-thich/`, `fe/src/app/ban/_components/lua-chon-the.tsx` (chỉ khi nâng hàm rải),
 `fe/src/components/shared/`, `fe/src/app/khach/yeu-thich/`, `docs/product/4-fe/01-khung-fe.md`. **Đứng trên:**
-`master_plan/shop-facts.md` §4.4 (*Hỗn hợp*), §4.6 luật 7; ADR-129; `U-139`. **Nhận việc:**
+`master_plan/shop-facts.md` §4.4 (*Hỗn hợp*), §4.6 luật 7; ADR-129; `U-139`. **Nhận việc:** Claude tự làm 2026-12-21 (Codex
+hết hạn mức tới 2027-01-10), **chưa duyệt độc lập**; nhánh `YEUTHICHMOI` ở worktree `../lean_wt/YEUTHICHMOI`. Ghi lời `U-139`:
+luật 7 §4.6 và câu §4.5 của shop-facts, `docs/product/0-ba/ban-hang/04-gia-thanh-toan.md`, câu dời xuống *Đã có lời giải*;
+ba điểm còn là suy luận (món lẻ vẫn một nhân một dòng, bếp làm số lẻ, trang gọi món khác chưa chia) ghi ngay dưới luật 7.
+Code: `chia-nhan.tsx` mới (`KhungChiaNhan` và các hàm đếm, dựng suất); `dung-dia.tsx` thêm hai nút chế độ, chip *Cùng một nhân*
+gộp nhóm của mọi món trong combo, khung đếm, *Hỗn hợp*, *Lượng nhân* chung; bộ đã lưu có suất khác nhân mở sẵn ở chế độ chia;
+`phieu-bep.tsx` chỉ đem dòng chia đủ đi tính giá. **Lệch có lý do:** A2 nói nâng hàm rải từ `lua-chon-the.tsx`, nhưng hàm thật
+nằm ở `thuc-don-khach.tsx` — đã nâng `chiaNhan` · `coHonHop` · `nhanRieng` sang `components/shared/bo-soan-mon.tsx` (tầng 2) và
+thêm file ấy vào scope. Chế độ chia mở ra từ lựa chọn hiện có (đủ số, mọi cái một nhân) thay vì từ 0 như bản thiết kế, để
+khách không bị chặn ngay khi bấm; *Hỗn hợp* vẫn rải lại cả dòng. Lời `combo_portions_mismatch` đổi thành *"Số cái đã chia nhân
+chưa khớp số lượng combo. Hãy chia lại nhân của combo."*. Nhóm *Nhân* so khớp đúng chữ như hàm rải của QR (fixture cũ tên
+"NHÂN" giữ hành vi cũ). Bằng chứng: `fe/src/app/khach/yeu-thich/chia-nhan.test.tsx` 6 ca (A1 ba ca, A2, A3, A4); vitest thư mục
+yêu thích 84 ca và `src/app/ban` 122 ca xanh; ảnh 390 px sáng/tối và 1024 px, `do.json` (không cuộn ngang, không điều khiển
+< 44 px, lý do nút tắt) ở `../lean_wt/_claude_logs/YEUTHICHMOI-07/`.
 
 <a id="yeuthichmoi-08"></a>
 ## YEUTHICHMOI-08 — ADR ảnh bộ món
