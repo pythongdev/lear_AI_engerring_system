@@ -123,6 +123,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] T-514 **Bàn sắp phục vụ trên trang Vận hành chưa có nút để bắt đầu phục vụ (bếp làm xong, đem ra lần đầu)** — L2 (ghi mẻ và đem ra qua cửa có sẵn), chủ repo yêu cầu 2026-12-21; Claude tự làm (Codex hết hạn mức), chưa có người duyệt độc lập · [chi tiết](#t-514)
 - [x] T-513 **Bản thiết kế Yêu thích mới chưa có backlog để chuyển thành code** — L1, chủ repo yêu cầu 2026-12-20; Claude làm · [chi tiết](#t-513); **xong 2026-12-20**: lane `YEUTHICHMOI-01…11` ở `work/backlog-yeu-thich-moi.md`, mở `U-139`, dòng §2 `CLAUDE.md`
 - [x] T-512 **Vận hành chưa có nút Tính tiền, Đóng bàn (thu tiền) và Dọn bàn** — L2 (FE ghi tiền vào két qua cửa có sẵn), chủ repo yêu cầu 2026-12-20; là phần B của T-227; Claude tự làm (Codex hết hạn mức, chủ repo *"làm T-512 luôn đi"*), chưa có người duyệt độc lập · [chi tiết](#t-512); **xong 2026-12-20** (Claude, worktree `T-512`, chưa duyệt độc lập): khối *Thu tiền và dọn bàn*, Sơ đồ thêm *Chờ dọn*, chạy thật một vòng trên `make dev`
 - [x] DKL-08 **Trạng thái và sáng/tối của `/khach/don` chưa theo bản thiết kế** — L1, Claude tự làm (Codex hết hạn mức; chủ repo giao 2026-12-20), lane mở 2026-12-10 ở T-440 · [mô tả](backlog-don-khach-luot.md#dkl-08); **xong 2026-12-20** (Claude, worktree `DKL-08`, chưa duyệt độc lập): báo đơn trên máy, lỗi đọc giữ bản cũ, rỗng, khung xương, màu qua token
@@ -921,6 +922,33 @@ Acceptance viết trước khi làm:
   *Vì sao · Acceptance · Scope · Đứng trên*.
 - A2 — Mỗi bước một dòng *Ready* ở file này; dòng §2 `CLAUDE.md` trỏ sổ mới; câu kinh doanh còn mở là `U-139` dưới *Đang mở*.
 - A3 — `./scripts/gate.sh` xanh (Gate 1b mở được mọi link ở `CLAUDE.md`; Gate 1c không vướng `U-139`).
+
+<a id="t-514"></a>
+### T-514 — Nút *Bắt đầu phục vụ* cho bàn sắp phục vụ ở trang Vận hành
+
+Chủ repo 2026-12-21, sau khi T-512 xong: *"hãy làm nút bấm để thực hiện việc chuyển trên trong trang vận hành"* — chuyển bàn
+*Sắp phục vụ* sang *Đang phục vụ*. Bàn tự chuyển khi có phần đầu tiên ra hết (`service_group` ở `GET /service-board`), nhưng trên
+Vận hành nút đem ra chỉ có ở thẻ bàn đang phục vụ, và ngăn đem ra chỉ cho chọn tới số bếp đã làm xong — bấm mẻ chỉ có ở
+`/quay/san-xuat`. Luật có sẵn: POS (người đứng quầy) bấm mẻ, bếp chỉ đọc (`docs/product/3-be/02-vai-va-quyen.md` dòng
+`sanxuat/bam_me`, ADR-090, `master_plan/shop-facts.md` §5.4: một lần bấm = một mẻ bếp vừa xong); chủ quán nhận ca là người
+đứng quầy. Không đổi hợp đồng, lược đồ hay luật.
+
+**Thiết kế (Claude, 2026-12-21).** Mỗi bàn *Sắp phục vụ* trong *Cộng thử* thêm nút *Bắt đầu phục vụ* (ngoài ô tick, không đổi
+cộng thử). Nút mở `NganDay` *{bàn} · bắt đầu phục vụ* hai phần: **Bếp làm xong** — việc `pending` của bàn đọc ở
+`GET /counter/station-jobs` (khoá `counter/station-jobs` như màn quầy), gom theo trạm · thành phần · nhân, mỗi nhóm một dòng
+*{trạm} · {món} — chờ N* và nút *Xong N* gửi **một** `POST /production-batches` với mọi id của nhóm; **Đem ra** — mỗi thứ còn
+thiếu của bàn một nút mở ngăn đem ra sẵn có (`HopDemRa`, giới hạn theo số đã làm). Nút hiện khi được ghi như đem ra (chủ quán
+hoặc người đứng quầy); cửa bấm mẻ cần nhận ca, từ chối thì lời tiếng Việt. Bàn ghép không có nút, như đem ra.
+
+**Acceptance** (viết trước khi làm):
+- A1 — Test FE: bàn sắp phục vụ có nút *Bắt đầu phục vụ {bàn}*; bàn ghép không có; người chỉ được xem không có.
+- A2 — Test FE: ngăn liệt kê nhóm việc `pending` đúng của bàn ấy (bàn khác, việc `made` không vào); *Xong N* gửi đúng một
+  `POST /production-batches` với các id của nhóm (bấm lặp không gửi hai lần), báo kết quả và đọc lại.
+- A3 — Test FE: nút *Đem ra · {thứ}* trong ngăn mở ngăn đem ra của đúng bàn · thứ ấy.
+- A4 — Test FE: `not_on_counter_duty` và `station_job_transition_not_allowed` khi bấm mẻ hiện tiếng Việt.
+- A5 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
+- A6 — Chạy thật trên `make dev`: một bàn sắp phục vụ → *Xong* → *Đem ra* → bàn sang *Đang phục vụ*; chụp 390 px sáng/tối, đo
+  điều khiển ≥ 44 px, không cuộn ngang.
 
 <a id="t-512"></a>
 ### T-512 — Nút Tính tiền, Đóng bàn và Dọn bàn ở trang Vận hành
