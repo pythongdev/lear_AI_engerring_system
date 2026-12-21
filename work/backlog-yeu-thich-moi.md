@@ -302,7 +302,10 @@ yêu thích 84 ca và `src/app/ban` 122 ca xanh; ảnh 390 px sáng/tối và 10
 diện; (b) danh sách ảnh hợp lệ sống ở đâu (hằng số backend · bảng · thư mục `fe/public/images/san-pham/`) và ai thêm ảnh;
 (c) `null` = chưa chọn ⇒ FE vẽ ô trống có biểu tượng; (d) ảnh bị bỏ khỏi danh sách thì bộ cũ hiện gì; (e) đổi ảnh là `PUT`
 bộ hiện có hay cửa riêng. **Acceptance.** A1 — ADR có lời chọn, ngày, người duyệt; dòng §2 `CLAUDE.md` không đổi nếu owner
-không đổi. **Nhận việc:**
+không đổi. **Nhận việc:** Claude 2026-12-21. Chủ repo chọn trong câu hỏi có sẵn phương án: **danh sách cố định**, ảnh bị bỏ
+thì **về ô trống**. Viết thành **ADR-168** (`docs/decisions.md`): cột `image_key` (null = ô trống), danh sách là enum
+`FavouriteSetImageKey` của hợp đồng (chín khoá theo bản thiết kế), database chỉ kiểm dạng, đọc trả null cho khoá rời danh
+sách, đổi ảnh qua `POST`/`PUT` bộ đang có. Dòng §2 `CLAUDE.md` không đổi (owner không đổi). Bước 09 và 10 đọc ADR này.
 
 <a id="yeuthichmoi-09"></a>
 ## YEUTHICHMOI-09 — Cột và trường API ảnh của bộ món
