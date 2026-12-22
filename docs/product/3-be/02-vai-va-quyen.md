@@ -289,7 +289,6 @@ P3A-08 (2026-10-15, phiếu Claude): `GET /supply-stock` chỉ lớp `chu_quan`;
 | `khach/dang_nhap` | `cong_khai` | ADR-131; T-264 |
 | `khach/dang_xuat` | `khach` | ADR-131; T-264 |
 | `khach/doi_mat_khau` | `khach` | ADR-131; T-264 |
-| `khach/luu_giao` | `khach` | ADR-131; T-264; từ TKK-02 là lớp đệm ghi địa chỉ mặc định của sổ, không ghi cột `delivery_*` (ADR-156 điểm 10) |
 | `khach/dat_lai` | `cong_khai` | ADR-131; T-264 |
 | `khach/yeu_cau_dat_lai` | `cong_khai` | ADR-131; T-264 |
 | `khach/mo_phien` | `theo_cua_goi` | ADR-131; T-264 |

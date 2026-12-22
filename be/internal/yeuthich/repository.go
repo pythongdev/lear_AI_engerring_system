@@ -22,7 +22,7 @@ func pointerID(id pgtype.Int8) *int64 {
 	return &id.Int64
 }
 
-// duongAnh: câu đọc dòng trả chuỗi rỗng khi món · combo chưa có ảnh; hợp đồng ghi null (ADR-170).
+// duongAnh: câu đọc dòng trả chuỗi rỗng khi món · combo chưa có ảnh; hợp đồng ghi null (ADR-171).
 func duongAnh(url string) *string {
 	if url == "" {
 		return nil

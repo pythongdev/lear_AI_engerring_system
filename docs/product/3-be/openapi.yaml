@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.121.0
+  version: 0.122.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -6644,31 +6644,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-  /customer-accounts/current/delivery-profile:
-    put:
-      operationId: saveCustomerDelivery
-      tags: [khach]
-      security:
-        - CustomerIdentity: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CustomerDelivery'
-      responses:
-        '200':
-          description: Thành công theo ADR-131.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CustomerOK'
-        default:
-          description: Lỗi theo ErrorCode và x-http-status.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
   /customer-accounts/current/orders:
     get:
       operationId: customerOrders
@@ -7791,8 +7766,8 @@ components:
           type: string
     CustomerProfile:
       type: object
-      required: [customer_account_id, display_name, phone, email, pending_email, has_password, delivery_name, delivery_phone, delivery_address]
-      description: delivery_name, delivery_phone, delivery_address đọc từ địa chỉ mặc định chưa bỏ của sổ (ADR-156 điểm 10). has_password cho biết tài khoản có mật khẩu (xác thực lại bằng current_password) hay tạo bằng nút Google (bằng google_credential) — ADR-156 Sửa đổi 2026-12-21.
+      required: [customer_account_id, display_name, phone, email, pending_email, has_password]
+      description: Bộ giao không còn ở hồ sơ — đọc sổ địa chỉ GET /customer-accounts/current/delivery-addresses (ADR-156 điểm 10, TKK-04). has_password cho biết tài khoản có mật khẩu (xác thực lại bằng current_password) hay tạo bằng nút Google (bằng google_credential) — ADR-156 Sửa đổi 2026-12-21.
       properties:
         customer_account_id:
           type: integer
@@ -7807,26 +7782,6 @@ components:
           type: [string, "null"]
         has_password:
           type: boolean
-        delivery_name:
-          type: [string, "null"]
-        delivery_phone:
-          type: [string, "null"]
-        delivery_address:
-          type: [string, "null"]
-    CustomerDelivery:
-      type: object
-      required: [delivery_name, delivery_phone, delivery_address]
-      description: Lớp đệm (ADR-156 điểm 10) — đủ số và địa chỉ thì sửa địa chỉ mặc định của sổ, chưa có thì thêm nhãn Nhà; ba chuỗi rỗng thì bỏ địa chỉ mặc định; thiếu số hay địa chỉ mà không rỗng cả ba trả invalid_request trường thiếu. delivery_phone chuẩn hoá số điện thoại ADR-131.
-      properties:
-        delivery_name:
-          maxLength: 100
-          type: string
-        delivery_phone:
-          maxLength: 20
-          type: string
-        delivery_address:
-          maxLength: 300
-          type: string
     CustomerPassword:
       type: object
       required: [current_password, new_password]
@@ -12641,7 +12596,7 @@ components:
         combo với dòng combo; option_names cùng thứ tự option_ids. Tên đọc từ bảng thực đơn lúc đọc, kể cả
         món đã ngừng bán, combo hay lựa chọn đã ẩn; không cất vào yêu thích (ADR-169). image_url là đường đọc
         ảnh hiện hành của món (/menu-items/{id}/image) hay combo (/menu-combos/{id}/image), null khi chưa có
-        ảnh; đọc lúc đọc kể cả món đã ngừng bán hay combo đã ẩn, suất không mang ảnh (ADR-170). Chỉ để hiện:
+        ảnh; đọc lúc đọc kể cả món đã ngừng bán hay combo đã ẩn, suất không mang ảnh (ADR-171). Chỉ để hiện:
         lệnh ghi và POST /price-quotes không nhận tên hay ảnh.
       required: [favourite_line_id, menu_item_id, menu_combo_id, option_ids, portions, quantity, available, unavailable_code, item_name, option_names, image_url]
       additionalProperties: false
@@ -13265,9 +13220,6 @@ x-constraint-errors:
   bill_debt_note_length_check: invalid_request
   bill_debtor_name_length_check: invalid_request
   bill_discount_customer_name_length_check: invalid_request
-  customer_account_delivery_address_length_check: invalid_request
-  customer_account_delivery_name_length_check: invalid_request
-  customer_account_delivery_phone_length_check: invalid_request
   customer_account_display_name_length_check: invalid_request
   customer_account_email_length_check: invalid_request
   customer_account_pending_email_length_check: invalid_request
@@ -13875,9 +13827,6 @@ x-constraint-errors:
   account_phone_check: identifier_invalid
   account_phone_key: phone_taken
   customer_account_contact_check: contact_required
-  customer_account_delivery_address_check: invalid_request
-  customer_account_delivery_name_check: invalid_request
-  customer_account_delivery_phone_check: identifier_invalid
   customer_account_display_name_check: invalid_request
   customer_account_email_check: identifier_invalid
   customer_account_email_key: email_taken

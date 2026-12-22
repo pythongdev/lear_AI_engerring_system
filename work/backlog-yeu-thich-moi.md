@@ -528,10 +528,10 @@ thích `/ban/[ma]`), nên thẻ hiện khung *Chưa có ảnh* thay vì ảnh l�
   migration. Suất của dòng combo không mang ảnh. Test Go `TestI045_*` ở `be/internal/yeuthich/http_test.go` viết trước:
   dòng món có ảnh đã ngừng bán vẫn có `image_url`, dòng chưa có ảnh là `null`. Chốt *thân đọc không chứa* của helper
   `doc` bỏ `image_url` (giữ `image_code`, `_vnd`, `price`), sửa dòng *Verification* của I-045 cùng lượt.
-- A2 — Hợp đồng tăng MINOR `0.120.0` → `0.121.0`, ghi ở `01-hop-dong-api.md` §7; type FE sinh lại; Gate 1g xanh.
+- A2 — Hợp đồng tăng MINOR `0.121.0` → `0.122.0` (đổi từ `0.120.0` → `0.121.0` khi gộp `P4A-01` sau TKK-04, 2026-12-22), ghi ở `01-hop-dong-api.md` §7; type FE sinh lại; Gate 1g xanh.
 - A3 — FE ưu tiên ảnh dòng mang (thẻ món, dòng bộ, dạng Danh sách · Gọn, dải yêu thích `/ban/[ma]`), dòng đang soạn vẫn tra
   `GET /menu`; dòng hết bán hiện ảnh làm xám theo CSS có sẵn. Lệnh ghi và tính giá không mang ảnh. Test Vitest viết trước.
-- A4 — ADR-170 ở `docs/decisions.md`, kèm dòng *Sửa đổi* ở ADR-169 điểm 3 và ADR-145 điểm 3; bỏ câu lệch cố ý ở dòng
+- A4 — ADR-171 (đổi từ ADR-170 khi gộp sau TKK-04) ở `docs/decisions.md`, kèm dòng *Sửa đổi* ở ADR-169 điểm 3 và ADR-145 điểm 3; bỏ câu lệch cố ý ở dòng
   `/khach/yeu-thich` của `01-khung-fe.md` §2.
 - A5 — Ảnh 390 px sáng/tối thẻ món ngừng bán có ảnh xám; `./scripts/be-check.sh` chạy riêng (F-088), `./scripts/fe-check.sh`,
   `./scripts/gate.sh` xanh.
@@ -541,7 +541,7 @@ thích `/ban/[ma]`), nên thẻ hiện khung *Chưa có ảnh* thay vì ảnh l�
 `fe/src/app/khach/yeu-thich/`, `fe/src/app/ban/`, `quality/invariants.md` (dòng *Verification* của I-045), `work/backlog.md`,
 `work/backlog-yeu-thich-moi.md`.
 **Nhận việc:** Claude 2026-12-22 (Codex hết hạn mức), **chưa duyệt độc lập**, worktree `../lean_wt/YEUTHICHMOI` nhánh
-`YEUTHICHMOI`, gốc `414ef306` (đã kéo P4A-01 có T-525, nên hợp đồng đi `0.120.0` → `0.121.0`). Backend: `DocDong`
+`YEUTHICHMOI`, gốc `414ef306` (đã kéo P4A-01 có T-525, nên hợp đồng đi `0.120.0` → `0.121.0`; khi gộp `P4A-01` sau TKK-04 — lane ấy đã lấy `0.121.0` và ADR-170 — đổi thành `0.122.0` và ADR-171, 2026-12-22). Backend: `DocDong`
 (`be/internal/yeuthich/sql/doc_dong.sql`) dựng đường ảnh từ `image_code` của `menu_item` · `menu_combo`, chuỗi rỗng khi chưa
 có ảnh, `duongAnh` ở `repository.go` đổi thành null; suất combo không mang ảnh. FE: `hienDong` (du-lieu.ts) mang `image_url`;
 `anhDong` (the.tsx) ưu tiên ảnh dòng mang, null không tra thực đơn, dòng đang soạn tra `GET /menu`; dùng ở `TheDong`,

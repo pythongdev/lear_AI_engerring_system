@@ -6,7 +6,8 @@
 # cổng ngẫu nhiên), chỉ gỡ của mình khi xong; rác của lần chạy đã chết được lần
 # sau dọn. Database làm việc `banhcuon` không bị đụng. Chạy migration ở
 # db/migrations/ xuôi từng bước từ số 0, lùi từng bước về
-# số 0 rồi xuôi lại, so lược đồ sau mỗi lần lùi (P2-09), rồi:
+# số 0 rồi xuôi lại, so lược đồ sau mỗi lần lùi (P2-09; bảng có dòng ở
+# scripts/db-check-down-order.ignore so không tính thứ tự cột từ bước ấy trở xuống — ADR-170), rồi:
 #   1. mọi khối ```sql và ```sh nằm dưới một tiêu đề `### QC-XX` trong
 #      docs/product/2-db/*.md — lấy thẳng từ tài liệu, không chép
 #      (work/findings.md F-001). Khối sql phải ra 0 dòng, khối sh phải in rỗng;
@@ -106,6 +107,55 @@ db_check_fk_index_compare() {
     }
     END { for (n in miss) if (!(n in seen)) print "khoá ngoại thiếu chỉ mục, không có dòng miễn: " n }
   ' "$missing" "$ignore" | LC_ALL=C sort
+}
+
+# TKK-04 (ADR-170): ngoại lệ thứ tự cột của phép so sau mỗi lần lùi — file `<bước>  <bảng>  # <lý do>`.
+# db_check_down_order_tables <bước> <file>: in bảng được miễn từ lần lùi bước ấy, mỗi bảng một dòng.
+db_check_down_order_tables() {
+  awk -v step="$1" '/^[[:space:]]*(#|$)/ { next } $1 == step && $2 != "" && $2 != "#" { print $2 }' "$2"
+}
+# db_check_down_order_lint <file> <thư mục migration>: in một dòng cho mỗi dòng miễn sai khuôn, rỗng khi đúng.
+db_check_down_order_lint() {
+  local ignore="$1" migdir="$2" line trimmed step table reason
+  while IFS= read -r line || [ -n "$line" ]; do
+    trimmed="${line#"${line%%[![:space:]]*}"}"
+    case "$trimmed" in ''|'#'*) continue ;; esac
+    step="$(printf '%s' "$line" | awk '{print $1}')"; table="$(printf '%s' "$line" | awk '{print $2}')"
+    reason="${line#*#}"; [ "$reason" = "$line" ] && reason=""
+    reason="$(printf '%s' "$reason" | tr -d '[:space:]')"
+    if [ -z "$table" ] || [ "$table" = "#" ]; then echo "dòng miễn thiếu bảng: $step"; continue; fi
+    [ -n "$reason" ] || echo "dòng miễn thiếu lý do sau #: $step $table"
+    [ -f "$migdir/$step.up.sql" ] || echo "dòng miễn hết khớp (không còn bước) — xoá dòng: $step $table"
+  done < "$ignore"
+}
+# db_check_relax_order [bảng…] < ảnh chụp: xếp lại dòng cột trong CREATE TABLE shop.<bảng> (bỏ dấu phẩy cuối) và
+# mỗi loạt dòng GRANT/REVOKE liền nhau trên shop.<bảng>; dòng khác giữ nguyên chỗ. Không bảng ⇒ in nguyên văn.
+db_check_relax_order() {
+  awk -v ts="$*" '
+    BEGIN { n = split(ts, t, " "); for (i = 1; i <= n; i++) want["shop." t[i]] = 1 }
+    function acl_of(line,   m) {
+      if (line !~ /^(GRANT|REVOKE) .* ON TABLE shop\.[a-z0-9_]+ (TO|FROM) /) return ""
+      m = line; sub(/^.* ON TABLE /, "", m); sub(/ .*$/, "", m); return m
+    }
+    {
+      if (intab != "") {
+        if ($0 == ");") { intab = ""; printf "%08d\t%s\n", NR, $0; next }
+        line = $0; sub(/,$/, "", line); printf "%08d %s\t%s\n", start, line, line; next
+      }
+      if ($0 ~ /^CREATE TABLE shop\.[a-z0-9_]+ \($/) {
+        name = $3
+        if (name in want) { intab = name; start = NR + 1 }
+        printf "%08d\t%s\n", NR, $0; next
+      }
+      a = acl_of($0)
+      if (a != "" && (a in want)) {
+        if (a != run) { run = a; start = NR }
+        printf "%08d %s\t%s\n", start, $0, $0; next
+      }
+      run = ""
+      printf "%08d\t%s\n", NR, $0
+    }
+  ' | LC_ALL=C sort | cut -f2-
 }
 
 cleanup_stale() {
@@ -368,13 +418,31 @@ if [ "$n_mig" -gt 0 ]; then
   time_block migration-up "$block_started"
   if [ "$mig_ok" -eq 1 ]; then
     block_started=$SECONDS
+    # TKK-04 (ADR-170): bảng có dòng ở scripts/db-check-down-order.ignore được so không tính thứ tự cột từ
+    # lần lùi bước ấy trở xuống; dòng miễn sai khuôn hay không lệch gì thì đỏ.
+    relaxed=""
+    lint="$(db_check_down_order_lint scripts/db-check-down-order.ignore db/migrations)"
+    if [ -n "$lint" ]; then
+      fail "ngoại lệ thứ tự cột — scripts/db-check-down-order.ignore sai khuôn:"; printf '%s\n' "$lint" | sed 's/^/     /'
+      mig_ok=0
+    fi
     for f in $(printf '%s\n' $versions | sort -r); do
+      [ "$mig_ok" -eq 1 ] || break
       v="${f%%_*}"; before="$(cat "$snap/$v.prev")"
       if ! out="$(migrate down 1)"; then
         fail "lùi ${f%.up.sql}"; printf '%s\n' "$out" | tail -20 | sed 's/^/     /'; mig_ok=0; break
       fi
-      if d="$(diff "$snap/$before" <(schema_dump))"; then
-        echo "PASS lùi ${f%.up.sql} — lược đồ giống hệt lúc trước bước ấy ($(grep -c . "$snap/$before") dòng)"
+      after="$(schema_dump)"
+      mien="$(db_check_down_order_tables "${f%.up.sql}" scripts/db-check-down-order.ignore | tr '\n' ' ')"
+      if [ -n "${mien// /}" ]; then
+        if diff -q "$snap/$before" <(printf '%s\n' "$after") >/dev/null; then
+          fail "lùi ${f%.up.sql} — dòng miễn hết khớp: lược đồ đã giống hệt, xoá dòng ở scripts/db-check-down-order.ignore"
+          mig_ok=0; break
+        fi
+        relaxed="$relaxed $mien"
+      fi
+      if d="$(diff <(db_check_relax_order $relaxed < "$snap/$before") <(printf '%s\n' "$after" | db_check_relax_order $relaxed))"; then
+        echo "PASS lùi ${f%.up.sql} — lược đồ giống hệt lúc trước bước ấy ($(grep -c . "$snap/$before") dòng)${relaxed:+; không tính thứ tự cột của:$relaxed}"
       else
         fail "lùi ${f%.up.sql} — lược đồ khác lúc trước bước ấy:"; printf '%s\n' "$d" | head -20 | sed 's/^/     /'
         mig_ok=0; break
@@ -651,12 +719,14 @@ block_started=$SECONDS
 if [ "$n_mig" -gt 0 ] && [ "${top:-0}" != 0 ]; then
   schema_dump > "$snap/seeded"
   empty_steps=0; blocked=0; guard_ok=1; standing="$top"
+  relaxed=""   # ADR-170: cùng ngoại lệ thứ tự cột như vòng lùi ở trên
   for f in $(printf '%s\n' $versions | sort -r); do
     v="${f%%_*}"; before="$(cat "$snap/$v.prev")"
     if out="$(migrate down 1)"; then
       echo "NOTE khoá chặn — ${f%.up.sql} còn rỗng, lùi được (luật 2)"
       empty_steps=$((empty_steps + 1)); standing="$before"
-      if ! d="$(diff "$snap/$before" <(schema_dump))"; then
+      relaxed="$relaxed $(db_check_down_order_tables "${f%.up.sql}" scripts/db-check-down-order.ignore | tr '\n' ' ')"
+      if ! d="$(diff <(db_check_relax_order $relaxed < "$snap/$before") <(schema_dump | db_check_relax_order $relaxed))"; then
         fail "khoá chặn — lùi ${f%.up.sql} nhưng lược đồ khác ảnh bước ngay dưới:"
         printf '%s\n' "$d" | head -20 | sed 's/^/     /'
         guard_ok=0; break
@@ -664,7 +734,7 @@ if [ "$n_mig" -gt 0 ] && [ "${top:-0}" != 0 ]; then
     elif ! printf '%s\n' "$out" | grep -q 'đường lùi từ chối'; then
       fail "khoá chặn — lùi hỏng vì lý do khác:"; printf '%s\n' "$out" | tail -5 | sed 's/^/     /'
       guard_ok=0; break
-    elif ! d="$(diff "$snap/$v" <(schema_dump))"; then
+    elif ! d="$(diff <(db_check_relax_order $relaxed < "$snap/$v") <(schema_dump | db_check_relax_order $relaxed))"; then
       fail "khoá chặn — từ chối nhưng lược đồ đã đổi:"; printf '%s\n' "$d" | head -20 | sed 's/^/     /'
       guard_ok=0; break
     else

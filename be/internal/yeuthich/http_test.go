@@ -222,11 +222,11 @@ func (k khung) doc(token string) tatCa {
 		k.t.Fatalf("đọc yêu thích: %d %s", st, body)
 	}
 	// ADR-145 điểm 3 cấm giá; khoá ảnh trình bày khách chọn cho bộ (image_key) là ADR-168; tên món · combo · lựa chọn
-	// (item_name, option_names) được mang từ ADR-169; đường ảnh của món · combo (image_url) từ ADR-170 (2026-12-22,
+	// (item_name, option_names) được mang từ ADR-169; đường ảnh của món · combo (image_url) từ ADR-171 (2026-12-22,
 	// YEUTHICHMOI-14) — khoá tệp image_code vẫn không lộ ra.
 	for _, cam := range []string{"_vnd", "price", "image_code"} {
 		if strings.Contains(body, cam) {
-			k.t.Fatalf("thân đọc yêu thích mang %q — ADR-145 điểm 3 cấm giá, ADR-170 cấm khoá tệp ảnh: %s", cam, body)
+			k.t.Fatalf("thân đọc yêu thích mang %q — ADR-145 điểm 3 cấm giá, ADR-171 cấm khoá tệp ảnh: %s", cam, body)
 		}
 	}
 	var out tatCa
@@ -683,7 +683,7 @@ func TestI045_DongMangTenKeCaNgungBan(t *testing.T) {
 	}
 }
 
-// ADR-170 (YEUTHICHMOI-14): dòng yêu thích mang đường ảnh của món · combo đọc lúc đọc, kể cả món đã ngừng bán và combo
+// ADR-171 (YEUTHICHMOI-14): dòng yêu thích mang đường ảnh của món · combo đọc lúc đọc, kể cả món đã ngừng bán và combo
 // đã ẩn (rời GET /menu); chưa có ảnh thì null; suất của combo không mang ảnh.
 func TestI045_DongMangAnhKeCaNgungBan(t *testing.T) {
 	k := dung(t)

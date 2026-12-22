@@ -16,7 +16,7 @@ type FavouriteLine struct {
 	// ADR-169: tên đọc từ bảng thực đơn lúc đọc, kể cả món đã ngừng bán; chỉ để hiện, không vào lệnh ghi hay tính giá.
 	ItemName    string   `json:"item_name"`
 	OptionNames []string `json:"option_names"`
-	// ADR-170: đường ảnh của món · combo đọc lúc đọc, kể cả đã ngừng bán hay ẩn; nil khi chưa có ảnh. Suất không mang ảnh.
+	// ADR-171: đường ảnh của món · combo đọc lúc đọc, kể cả đã ngừng bán hay ẩn; nil khi chưa có ảnh. Suất không mang ảnh.
 	ImageURL *string `json:"image_url"`
 }
 

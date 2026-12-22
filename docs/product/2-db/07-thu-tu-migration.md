@@ -94,6 +94,7 @@ ngược từ dưới lên, **từng bước một**.
 | 66 | `20261217120000_tien_cong` | `QLN-06` | `person.pay_rhythm_code` (nhịp trả `theo_ngay` · `theo_thang`, chủ quán không có) và `wage_entry`: một dòng mỗi kỳ chủ quán điền tiền công, số > 0, kỳ tuần mang thứ Bảy, chỉ mục một dòng sống mỗi người mỗi kỳ, trigger người làm và dòng đã bỏ không đổi, vết (ADR-166, I-051). Lùi khoá `wage_entry` và `person`, từ chối khi còn dòng hay người có nhịp; rỗng mới gỡ trigger, bảng, hàm, ràng buộc và cột | 1 · 8 |
 | 67 | `20261220100000_ghi_am` | `QLN-08` | `quick_note_recording` giữ ghi âm của ghi nhanh: một tệp mỗi ghi chú (chỉ mục duy nhất), khoá tệp đúng dạng trong kho chung, cỡ 1 byte–10 MiB, chỉ thêm, không sửa, không xoá (ADR-167 điểm 1). Lùi khoá bảng, từ chối khi có bất kỳ dòng nào; bảng rỗng thì gỡ trigger và bảng | 1 · 8 |
 | 68 | `20261221100000_anh_bo_mon` | `YEUTHICHMOI-09` | `customer_favourite_set.image_code` cất khoá ảnh trình bày khách chọn cho bộ (`NULL` = ô trống), ràng buộc chỉ kiểm dạng khoá, vai ghi được UPDATE cột (ADR-168 điểm 1–3). Lùi khoá bảng, từ chối khi còn bộ đã chọn ảnh; không còn thì thu quyền, gỡ ràng buộc và cột | 49 |
+| 69 | `20261221120000_bo_cot_giao_cu` | `TKK-04` | `customer_account` bỏ bốn cột `delivery_*` cũ cùng sáu CHECK của chúng; bộ giao ở sổ `customer_delivery_address` từ bước 59 (ADR-156 điểm 10, lát dọn). Lùi dựng lại bốn cột rỗng, sáu CHECK và quyền UPDATE theo cột của `shop_app`; giá trị cũ không trở lại, không khoá chặn | 1 · 8 |
 
 **Bước 8 gắn trigger vết lên mọi bảng của các bước 1…8** đang có lúc nó chạy. Một bước sau
 thêm bảng mới thì chính bước ấy gắn trigger cho bảng của nó — phép kiểm `QD-52`
@@ -110,7 +111,10 @@ của [`01-quy-uoc-du-lieu.md`](01-quy-uoc-du-lieu.md) đỏ khi thiếu — và
 
 1. **Mỗi bước xuôi có đúng một bước lùi, và bước lùi gỡ đúng thứ bước xuôi dựng** — không hơn,
    không kém. *Đúng* nghĩa là đo được: lược đồ sau khi lùi bước *N* giống **từng dòng** ảnh chụp
-   lược đồ trước khi xuôi bước *N* (§4).
+   lược đồ trước khi xuôi bước *N* (§4). Một ngoại lệ có hạn (2026-12-22, chủ repo, **ADR-170**): bước
+   **bỏ cột** thì bước lùi dựng lại cột ở cuối bảng, nên bảng ấy được so không tính thứ tự cột từ lần lùi
+   ấy trở xuống, qua một dòng ở `scripts/db-check-down-order.ignore`; bước lùi chỉ thêm lại cột rỗng thì
+   không có gì để chặn ở câu 2 (bước 69).
 2. **Đường lùi chỉ gỡ chỗ cất còn rỗng.** File lùi mở đầu bằng **khoá chặn**: bảng sắp gỡ có dù
    một dòng, hay cột ghi sắp gỡ có dù một giá trị ⇒ từ chối với lời *"đường lùi từ chối: … đang giữ
    N giá trị đã ghi"*, và không gỡ gì. Cột tự tính và ràng buộc không cất dữ liệu nên không cần chặn.

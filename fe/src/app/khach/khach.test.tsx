@@ -11,7 +11,7 @@ import type { ReactElement } from "react";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }), usePathname: () => "/khach/tai-khoan", useSearchParams: () => new URLSearchParams("token=ma-trong-thu") }));
 afterEach(() => { cleanup(); useNhapKhach.getState().xoaHet(); }); beforeEach(() => replace.mockReset());
-const profile = { customer_account_id: 1, display_name: "Lan", phone: null, email: "lan@gmail.com", pending_email: null, has_password: true, delivery_name: "Lan nhận", delivery_phone: "0912345678", delivery_address: "5 Lò Sũ" };
+const profile = { customer_account_id: 1, display_name: "Lan", phone: null, email: "lan@gmail.com", pending_email: null, has_password: true,};
 type Goi = { method: string; path: string; query: URLSearchParams; body: unknown };
 function mo(ui: ReactElement, reply: (g: Goi) => { status: number; body: unknown }) {
   const calls: Goi[] = [];
@@ -56,7 +56,7 @@ describe("T-265 tài khoản khách", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
     expect(screen.queryByLabelText("Tên người nhận")).toBeNull();
   });
-  // TKK-03: bộ giao một dòng (delivery-profile) thay bằng sổ địa chỉ — ca sổ ở components/khach/tai-khoan.test.tsx.
+  // TKK-03: bộ giao một dòng cũ thay bằng sổ địa chỉ — ca sổ ở components/khach/tai-khoan.test.tsx.
   const soTrong = { status: 200, body: { addresses: [] } };
   it("đổi mật khẩu giữ phiên, đăng xuất hỏi lại rồi kết thúc phiên khách", async () => {
     const calls = mo(<TaiKhoanKhach />, (g) => g.method === "GET" ? (g.path.endsWith("delivery-addresses") ? soTrong : { status: 200, body: profile }) : ok);

@@ -20,7 +20,7 @@ export function tenDong(d: DongHien, menu: Menu) {
     : menu.items.find((m) => m.menu_item_id === d.menu_item_id)?.item_name) ?? "Món không còn trên thực đơn";
 }
 
-// Ảnh của dòng: đường backend trả cùng dòng đã lưu, kể cả món đã ngừng bán (ADR-170); null là chưa có ảnh, không tra
+// Ảnh của dòng: đường backend trả cùng dòng đã lưu, kể cả món đã ngừng bán (ADR-171); null là chưa có ảnh, không tra
 // thực đơn. Dòng đang soạn (không có trường) mới tra GET /menu.
 export function anhDong(d: DongHien, menu: Menu) {
   if (d.image_url !== undefined) return d.image_url;

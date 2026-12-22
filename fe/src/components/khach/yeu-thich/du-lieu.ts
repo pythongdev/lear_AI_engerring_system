@@ -24,7 +24,7 @@ export function guiDong(d: Dong): DongGui {
 
 // ADR-169: dòng để hiện = hình dòng gửi cộng tên backend đọc từ bảng thực đơn (kể cả món đã ngừng bán). Chỉ để hiện —
 // lệnh ghi và tính giá vẫn đi qua guiDong. Dòng đang soạn (chưa lưu) không có tên: hàm hiện tên tra GET /menu.
-// ADR-170: dòng đã lưu mang thêm đường ảnh (null = chưa có ảnh); dòng đang soạn không có trường này nên tra GET /menu.
+// ADR-171: dòng đã lưu mang thêm đường ảnh (null = chưa có ảnh); dòng đang soạn không có trường này nên tra GET /menu.
 type Ten = { item_name?: string; option_names?: string[] };
 export type SuatHien = { menu_item_id: number; quantity: number; option_ids: number[] } & Ten;
 export type DongHien = { menu_item_id?: number; menu_combo_id?: number; quantity: number; option_ids?: number[]; portions?: SuatHien[]; image_url?: string | null } & Ten;

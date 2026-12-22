@@ -54,7 +54,7 @@ const menu = {
 // Tên backend đọc từ bảng thực đơn lúc đọc (ADR-169) — có cả món 9 và lựa chọn 91 đã ngừng bán, không có trên GET /menu.
 const TEN: Record<number, string> = { 1: "Bánh cuốn", 2: "Canh", 9: "Bánh cuốn tôm" };
 const TEN_CHON: Record<number, string> = { 11: "Thịt", 12: "Chay", 21: "Thường", 22: "Nhiều", 91: "Tôm" };
-// Đường ảnh backend trả cùng dòng (ADR-170): món có ảnh tải lên, kể cả khi đã ngừng bán; chưa có ảnh là null.
+// Đường ảnh backend trả cùng dòng (ADR-171): món có ảnh tải lên, kể cả khi đã ngừng bán; chưa có ảnh là null.
 const ANH: Record<number, string> = { 1: "/menu-items/1/image" };
 const dongMon = (id: number, menu_item_id: number, option_ids: number[], quantity: number, available = true, unavailable_code: string | null = null) =>
   ({ favourite_line_id: id, menu_item_id, menu_combo_id: null, option_ids, portions: [], quantity, available, unavailable_code,
@@ -556,7 +556,7 @@ describe("YEUTHICHMOI-13 dòng rời thực đơn hiện tên backend trả (ADR
   });
 });
 
-describe("YEUTHICHMOI-14 dòng đã ngừng bán hiện ảnh backend trả cùng dòng (ADR-170)", () => {
+describe("YEUTHICHMOI-14 dòng đã ngừng bán hiện ảnh backend trả cùng dòng (ADR-171)", () => {
   const coAnh = {
     lines: [{ ...dongMon(401, 9, [91], 1, false, "menu_item_discontinued"), image_url: "/menu-items/9/image" },
       { favourite_line_id: 402, menu_item_id: null, menu_combo_id: 6, option_ids: [], quantity: 1, available: false, unavailable_code: "menu_combo_hidden",

@@ -92,10 +92,11 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
-- [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
+- [ ] NV-15 **Trang Nhân viên chưa theo luật nhìn gọn ADR-152: mọi nút cao 32 px và link 17–20 px (dưới 44 px), thẻ không sát mép dưới `sm`, danh sách và lịch chấm công là bảng cuộn ngang ở 390 px, *Tài khoản chờ duyệt* đứng sau khối số** — L1 (FE chỉ bày), Claude mở 2026-12-22 từ số đo NV-13; Codex làm, Claude duyệt · [mô tả](backlog_NV.md#nv-15)
+- [ ] NV-16 **Khối *Tiền công* trên hồ sơ nhân viên còn ghi *"chờ chủ quán chốt (C26)"* dù §8.12 điểm 5 (2026-12-10) đã chốt máy không tính, chủ quán tự điền; hồ sơ chưa bày nhịp trả và sổ tiền công** — L1 (FE chỉ bày số backend, `GET /wage-book` đã có), Claude mở 2026-12-22 từ NV-13; Codex làm, Claude duyệt · [mô tả](backlog_NV.md#nv-16)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog_done/backlog-don-khach-luot.md#dkl-02)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
@@ -110,7 +111,9 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
-- [x] YEUTHICHMOI-14 **Món yêu thích đã ngừng bán hiện khung *Chưa có ảnh* thay vì ảnh xám của món** — L2, Claude thiết kế và làm, mở 2026-12-22 theo lời chủ repo *"Món ngừng bán không hiện ảnh"* · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-14) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; ADR-170, hợp đồng 0.121.0)
+- [x] YEUTHICHMOI-14 **Món yêu thích đã ngừng bán hiện khung *Chưa có ảnh* thay vì ảnh xám của món** — L2, Claude thiết kế và làm, mở 2026-12-22 theo lời chủ repo *"Món ngừng bán không hiện ảnh"* · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-14) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; ADR-171, hợp đồng 0.122.0)
+- [x] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Claude làm (chủ repo giao thẳng 2026-12-21; lane ghi Codex làm), sau TKK-03, lane mở 2026-12-10 ở T-436; **xong 2026-12-22** (ADR-170) · [mô tả](#tkk-04)
+- [x] NV-13 **Trang Nhân viên chưa được nghiệm thu chính thức: chưa có bảng đối chiếu từng khối với bản mẫu và câu tiền công (C26) chưa được hỏi lại** — L1, chủ repo yêu cầu 2026-12-22 (*"làm tiếp NV-13"*); Claude làm, chỉ đọc và ghi kết quả, không sửa `fe/` · [mô tả](backlog_NV.md#nv-13); **xong 2026-12-22** (Claude, chưa duyệt độc lập): chụp lại sáng · tối ở 1440 và 390 px, không lỗi console, không cuộn ngang, bốn chỗ NV-14 đạt; C26 không còn mở (§8.12 điểm 5) nên không hỏi; lệch thành NV-15 · NV-16
 - [x] T-525 **Chủ quán không nhận ca chưa lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền được** — L2 (quyền bốn cửa sản xuất và hai cửa tiền, I-012), chủ repo chọn 2026-12-22 sau T-515; Claude tự làm · [chi tiết](#t-525); **xong 2026-12-22** (Claude, worktree `T-525`, chưa duyệt độc lập): sáu cửa sang `quay_hoac_chu_quan`, hợp đồng 0.120.0
 - [x] YEUTHICHMOI-13 **Dòng yêu thích rời thực đơn không hiện được tên món và lựa chọn** — L2, Claude thiết kế, cần chọn phương án trước, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-13) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; chủ repo chọn đổi hợp đồng, ADR-169)
 - [x] YEUTHICHMOI-12 **Khối *Tạo món yêu thích* thiếu dải bốn bước của bản thiết kế** — L1, Codex làm, Claude duyệt, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-12) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập)
@@ -2402,6 +2405,20 @@ Acceptance:
 Scope: `db/migrations/`, `docs/product/2-db/34-luoc-do-doi-xoa-tai-khoan-khach.md`, `docs/product/2-db/07-thu-tu-migration.md`,
 `be/internal/khach/`, `docs/product/3-be/openapi.yaml`, `docs/product/3-be/02-vai-va-quyen.md`, `fe/src/lib/api/schema.ts`,
 `fe/src/components/khach/`, `work/backlog.md`.
+
+**Bàn giao** (2026-12-22). Thực hiện: Claude (chủ repo giao thẳng 2026-12-21), worktree `../lean_wt/TKK-04`, nhánh `tkk-04`,
+nền P4A-01 `3629a417`; duyệt độc lập: chưa có. Đã làm: migration `20261221120000_bo_cot_giao_cu` bỏ sáu CHECK rồi bốn cột
+`delivery_*` của `customer_account`, lùi dựng lại cột rỗng, CHECK và quyền UPDATE theo cột; BE bỏ route, handler, cửa `LuuGiao`,
+truy vấn `sql/luu_giao` (chủ repo chạy lệnh xoá), ba trường `Profile`; hợp đồng bỏ path, `CustomerDelivery`, ba trường
+`CustomerProfile`, `0.120.0` → `0.121.0` (đổi từ `0.117.0` → `0.118.0`, rồi `0.119.0`, `0.120.0`, khi gộp P4A-01 sau YEUTHICHMOI-09, YEUTHICHMOI-13 và T-525; ADR của việc này đổi từ 169 thành 170 vì YEUTHICHMOI-13 đã lấy số 169). Scope mở rộng, có lý do: sqlc sinh lại `models.go` của mọi miền và
+`be/sqlc.yaml`; `be/internal/apierr/apierr.go` (sáu dòng ánh xạ tên ràng buộc đã bỏ); hai test `be/cmd/server/`
+(`t264_khach_test.go` chuyển sang sổ địa chỉ, `tkk02_khach_test.go` có `TestI048_TKK04_CuaDemVaTruongCuDaBo`);
+`db/tests/t432_text_length.sql`; `01-hop-dong-api.md` §7; tài liệu `23-…` ghi CHECK đã bỏ; 6 file test FE bỏ ba trường khỏi bản
+giả hồ sơ; `scripts/db-check.sh` + test + `scripts/db-check-down-order.ignore` và ADR-170 (ngoại lệ thứ tự cột sau khi lùi,
+chủ repo chọn 2026-12-22). Bằng chứng: `./scripts/gate.sh` trong worktree xanh 2026-12-22 (be-check 41/41 gói, db-check 68 bước
+xuôi · lùi · xuôi lại, Gate 1g 172 cửa = 172 dòng ma trận); grep Acceptance 1 chỉ còn `delivery_address` của đơn và
+`delivery_address_id` của sổ. Còn lại: dữ liệu `delivery_*` của dòng không chép được sang sổ ở TKK-01 mất cùng cột (chỉ dữ liệu
+máy dev — `34-…` §6); truy vấn `sql/mac_dinh.sql` (`MacDinh`) không còn ai gọi, để lại chờ chủ repo quyết có xoá không.
 
 <a id="t-434"></a>
 ### T-434 — Mục của thanh điều hướng chủ quán cao 44 px

@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — trang Nhân viên quản lý nhân viên (`NV-01`…`NV-13`)
+# Sổ mô tả — trang Nhân viên quản lý nhân viên (`NV-01`…`NV-16`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-03 bởi T-394**.
 Lane **NV**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
@@ -218,6 +218,30 @@ việc được giao và đào tạo đọc cửa đã có, liên kết sang tra
 **Làm** chạy dev với dữ liệu mồi, chụp 1440px và 390px, đối chiếu từng khối với [bản mẫu][html]; rà `fe-nhat-quan` toàn
 trang; hỏi chủ repo phần còn hở (C26).
 **Acceptance** ảnh chụp và bảng đối chiếu từng khối; lệch thành task hoặc câu hỏi đúng owner.
+
+**Nhận việc 2026-12-07 → 2026-12-22:** Claude, chưa duyệt độc lập. Lượt đầu (2026-12-07, `../lean_wt/_claude_logs/NV-13/`) chụp
+1440 · 390 px sáng, sinh [NV-14](#nv-14); lượt chụp lại sau NV-14 giao Codex bị sandbox chặn Chromium, Claude chạy ngoài sandbox
+2026-12-09 (`sau-NV-14/`). Lượt cuối 2026-12-22 (`lan-2026-12-22/`, `chup.js` + `ket-qua.json`): code trang không đổi từ `1d3803e`
+(NV-14); `make dev` với dữ liệu mồi, đăng nhập chủ quán qua `POST /api/sessions`, chụp trang và hồ sơ ở 1440 · 390 px, **sáng và
+tối**. Số đo cả bốn lần: không lỗi console, `scrollWidth` bằng bề rộng (không cuộn ngang trang), không chữ *Chưa đọc được*, lớp
+`dark` có khi chọn tối; bốn phép đo NV-14 đạt (nút kỳ đang chọn khác lớp, một nút *Đọc lại tiền công*, không *năm 0 tháng*, tiêu đề
+h2 › h3 › h4). Lưu ý môi trường: lúc đầu dev server lặp *HMR hash mismatch* do một tab Vận hành mở từ bản trước, bật lại `make dev`
+là hết. Đối chiếu từng khối với [bản mẫu][html]:
+
+| Khối bản mẫu | Trang thật | Kết luận |
+|---|---|---|
+| Bốn ô số (Tổng người làm · Hôm nay có đi làm · Tài khoản chờ duyệt · Người cần đào tạo) | Đủ bốn, cùng tên, có *Đọc lại* | Khớp |
+| Danh sách nhân viên, tám cột | Đủ tám cột cùng thứ tự; cột *Giờ đến* bỏ chữ *· tuỳ chọn* | Khớp (khác chữ nhỏ) |
+| Hồ sơ: Thông tin · Chấm công tháng · Đánh giá · Số máy đếm · Tiền công · Việc được giao · Đào tạo · Ghi chú | Đủ tám khối, cùng thứ tự; tiêu đề không đánh số *1.*…*7.* | Khớp |
+| Tài khoản, bốn nhóm | Đủ bốn nhóm Chờ duyệt · Đang làm · Đã khoá · Đã từ chối | Khớp |
+| Hộp thoại huỷ ô công có ghi chú | Có (NV-10, test `nhan-vien-cham-cong.test.tsx`) | Khớp |
+| Giao diện tối | Bản mẫu không có; trang dùng token, ảnh tối đọc rõ | Đạt |
+
+Rà `fe-nhat-quan`: `check-fe-rules` PASS; lệch ở **U8 · U9** (ADR-152, chốt 2026-12-09, sau khi trang dựng xong): mọi nút cao 32 px,
+link 17–20 px (điểm 6); thẻ không dùng `theSatMep` dưới `sm` (điểm 5); danh sách và lịch là bảng cuộn ngang trong khối ở 390 px
+thay vì `DongDanhSachDiDong` (điểm 10); *Tài khoản chờ duyệt* — việc cần xử lý — đứng sau khối số (điểm 1) ⇒ mở [NV-15](#nv-15).
+**C26 không hỏi lại:** [shop-facts][facts] §8.12 điểm 5 (2026-12-10) đã chốt máy không tính tiền công, chủ quán tự điền, nhịp trả
+theo ngày hoặc theo tháng; nhưng khối Tiền công còn chữ *"chờ chủ quán chốt (C26)"* và chưa bày sổ tiền công ⇒ mở [NV-16](#nv-16).
 <a id="nv-14"></a>
 ### NV-14 — Bốn chỗ lệch nhỏ của hồ sơ thấy lúc nghiệm thu
 
@@ -236,6 +260,31 @@ nhóm (`nhan-vien.test.tsx`). Hai câu §2 và §4 của `01-khung-fe.md` sửa 
 vì `nhan-vien-so-dem.tsx` đọc qua `du-lieu-tong-ket-ky.ts` (TQ-09); script `../lean_wt/_claude_logs/NV-commit-14/build.py`.
 Phần ráp của test Việc đi cùng NV-11 (cột *Đánh giá gần nhất* thêm chữ *Chưa đọc được* vào bảng); của test chấm công và test
 trang (tiện ích `duLieuNhanVienRong`) đi cùng NV-14.
+
+<a id="nv-15"></a>
+### NV-15 — Trang Nhân viên theo luật nhìn gọn ADR-152
+
+**Mức** L1 (FE chỉ bày). **Ai** Codex, Claude duyệt. **Chờ** NV-13. Mở 2026-12-22 từ số đo NV-13 (`../lean_wt/_claude_logs/NV-13/lan-2026-12-22/ket-qua.json`, trường `nutDuoi44`).
+**Vì sao** ADR-152 chốt 2026-12-09, sau khi trang dựng xong 2026-12-07; trang chưa qua lượt áp luật như Quản lý hôm nay (QLN-16).
+**Làm** theo ADR-152 và §6 hàng *Nhìn gọn (chủ quán)* của [01-khung-fe.md][khung-fe]: `min-h-11` ở nơi dùng cho nút, link hành động
+và ô nhập (điểm 6, không sửa primitive); thẻ dưới `sm` dùng `theSatMep` (điểm 5); danh sách nhân viên dưới `sm` dùng
+`DongDanhSachDiDong` (điểm 10) — lịch chấm công dưới `sm` cần cách bày riêng, Claude chọn trong phiếu; việc chờ (tài khoản chờ duyệt)
+đứng trước khối số (điểm 1). Không bớt dòng, khối hay đổi thứ tự backend (điểm 7).
+**Acceptance** đo lại ở 390 px sáng · tối: không điều khiển chính nào dưới 44 px, không cuộn ngang trang; test trang và
+`check-fe-rules` xanh; dòng §2 · §4 của `01-khung-fe.md` sửa theo.
+
+<a id="nv-16"></a>
+### NV-16 — Khối Tiền công bày nhịp trả và sổ tiền công chủ quán đã điền
+
+**Mức** L1 (FE chỉ bày số backend). **Ai** Codex, Claude duyệt. **Chờ** NV-13. Mở 2026-12-22 từ NV-13.
+**Vì sao** [shop-facts][facts] §8.12 điểm 5 (2026-12-10) chốt máy không tính tiền công, chủ quán tự điền ở Cuối buổi (QLN-06,
+`GET /wage-book`, `PUT /pay-rhythms/{person_id}`); khối Tiền công của hồ sơ (`nhan-vien-tien-cong.tsx`) vẫn ghi *"Đơn giá và tổng
+tiền công: chờ chủ quán chốt (C26)"* và không bày số đã điền.
+**Làm** bỏ câu chờ C26; bày nhịp trả của người (hoặc *chưa đặt*) và các dòng sổ tiền công của người trong kỳ đang xem từ
+`GET /wage-book` (lọc theo `worker_person_id` ở FE là lọc, không phải tính). `WageBook` **không có trường tổng** và FE không cộng tiền
+(§6 hàng *Số tiền*): muốn có tổng thì phải đổi hợp đồng — câu ấy hỏi chủ repo trước khi làm, không tự thêm.
+**Acceptance** không còn chữ *C26* trên trang; dòng sổ bày nguyên số backend, rỗng có chữ, lỗi đọc lại tách khỏi các nguồn khác
+của khối; test component; `fe-check` xanh; dòng §2 của `01-khung-fe.md` sửa theo.
 
 [↑ đầu file](#top)
 

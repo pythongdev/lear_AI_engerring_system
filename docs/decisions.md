@@ -9054,7 +9054,7 @@ Database cấm `jsonb` ngoài cột `_image` (`QC` kiểu cột) và cấm xoá 
    *Sửa đổi 2026-12-22 (ADR-169, YEUTHICHMOI-13):* **tên** món · combo · lựa chọn không còn đọc từ `GET /menu` mà đi kèm
    dòng yêu thích lúc đọc (`item_name`, `option_names`), backend đọc từ bảng thực đơn kể cả dòng đã ngừng bán; vẫn **không
    cất** tên vào bảng yêu thích. Giá và ảnh món giữ như trên.
-   *Sửa đổi 2026-12-22 (ADR-170, YEUTHICHMOI-14):* **ảnh** món · combo cũng không còn đọc từ `GET /menu` cho dòng đã lưu mà
+   *Sửa đổi 2026-12-22 (ADR-171, YEUTHICHMOI-14):* **ảnh** món · combo cũng không còn đọc từ `GET /menu` cho dòng đã lưu mà
    đi kèm dòng lúc đọc (`image_url`, đường đọc ảnh hiện hành, null khi chưa có ảnh), kể cả dòng đã ngừng bán; vẫn **không
    cất** khoá ảnh vào bảng yêu thích. Giá giữ như trên.
 4. **Kiểm khi ghi bằng đúng bước kiểm của hàm giá**: món/combo/lựa chọn không có, nhóm thiếu lựa chọn, suất không khớp combo ⇒ cùng mã
@@ -10371,7 +10371,7 @@ tới vẫn còn trong `menu_item` · `menu_combo` · `menu_option`.
    migration.
 3. **FE lấy tên từ dòng đọc ra**, không tra `GET /menu` cho dòng đã lưu; chỉ dòng khách đang soạn ở màn dựng (chưa lưu) còn
    tra thực đơn. Ảnh món và nhóm lựa chọn để đổi vẫn từ `GET /menu`.
-   *Sửa đổi 2026-12-22 (ADR-170, YEUTHICHMOI-14):* ảnh món · combo của dòng đã lưu nay cũng đi kèm dòng (`image_url`), FE
+   *Sửa đổi 2026-12-22 (ADR-171, YEUTHICHMOI-14):* ảnh món · combo của dòng đã lưu nay cũng đi kèm dòng (`image_url`), FE
    không tra `GET /menu` để lấy ảnh dòng đã lưu nữa; nhóm lựa chọn để đổi vẫn từ `GET /menu`.
 4. **Lệnh ghi và tính giá không đổi**: thân `POST` · `PUT` yêu thích và `POST /price-quotes` vẫn chỉ mang hình dòng; FE không
    gửi tên (trường lạ vẫn bị bỏ qua như cũ).
@@ -10385,7 +10385,41 @@ tới vẫn còn trong `menu_item` · `menu_combo` · `menu_option`.
 
 **Applies to:** `YEUTHICHMOI-13` · ADR-145 · ADR-084 · ADR-102.
 
-## ADR-170 — Dòng yêu thích mang đường ảnh của món hay combo, đọc lúc đọc kể cả dòng đã ngừng bán; không cất ảnh
+## ADR-170 — Bước lùi của một bước bỏ cột được so không tính thứ tự cột của đúng bảng ấy, qua một dòng miễn có hạn
+
+**Status:** Đã chọn 2026-12-22 — chủ repo chọn *"Ngoại lệ hẹp"* và *"Ghi chú không cần chặn"* khi TKK-04 bỏ bốn cột
+`delivery_*` của `customer_account` (ADR-156 điểm 10). Cách viết hàm và file miễn là thiết kế của Claude. Viết ở nhánh TKK-04 với số 169; đổi thành 170 khi gộp P4A-01 2026-12-22 vì YEUTHICHMOI-13 đã lấy số 169. Chú thích trong `20261221120000_bo_cot_giao_cu.down.sql` còn ghi ADR-169 vì migration đã commit không được sửa (QC-05); đọc là ADR-170.
+
+**Decision:**
+1. `scripts/db-check.sh` vẫn so lược đồ sau mỗi lần lùi với ảnh chụp trước bước ấy (ADR-065). Bảng có dòng
+   `<bước>  <bảng>  # <lý do>` ở `scripts/db-check-down-order.ignore` được so **không tính thứ tự cột** từ lần lùi bước
+   ấy trở xuống: dòng cột trong `CREATE TABLE shop.<bảng>` và mỗi loạt dòng `GRANT`/`REVOKE … ON TABLE shop.<bảng>` được
+   xếp lại trước khi so. Kiểu, mặc định, collation, ràng buộc, chỉ mục, trigger và quyền của bảng ấy vẫn phải trùng; bảng
+   khác so nguyên văn.
+2. Lý do duy nhất được nhận: bước ấy bỏ cột. PostgreSQL chỉ thêm cột vào cuối bảng, nên bước lùi dựng lại đủ cột mà
+   không trả được vị trí cũ; các lần lùi thấp hơn thấy cùng chỗ lệch cho tới khi bảng bị gỡ.
+3. Dòng miễn có hạn như file miễn QC-19 (ADR-154): thiếu bảng, thiếu lý do, trỏ tới bước không còn file, hay lần lùi
+   bước ấy đã giống hệt ảnh chụp ⇒ db-check đỏ. `scripts/db-check.test.sh` kiểm ba hàm
+   `db_check_down_order_tables` · `db_check_down_order_lint` · `db_check_relax_order`.
+4. Bước lùi chỉ thêm lại cột rỗng, ràng buộc và quyền thì không có khoá chặn; file lùi ghi rõ điều đó trong một dòng chú
+   thích có cụm *đường lùi từ chối* để phép grep của QC-05 thấy câu trả lời thay vì im lặng (khuôn
+   `20261124100000_combo_cap_nhat.down.sql`).
+
+**Why:**
+Bỏ cột là cách duy nhất làm lược đồ gọn sau một lát đệm (ADR-156 điểm 10); không có ngoại lệ thì mọi bước bỏ cột về sau
+đều chặn gate. Thứ tự cột không đổi nghĩa của lược đồ với code của repo — mọi câu SQL đều nêu tên cột; vị trí cột chỉ
+hiện ra ở `SELECT *` hay `INSERT` không danh sách cột, mà QC-13 và Gate 1f đã không dùng.
+
+**Rejected alternatives:**
+- *Bước lùi dựng lại cả bảng đúng thứ tự* (chép dữ liệu sang bảng mới, dựng lại khoá ngoại từ nhiều bảng khác, trigger,
+  quyền). Gate giữ nguyên nhưng file lùi dài, dễ sai và giữ khoá lớn trên bảng khách.
+- *Giữ cột, chỉ thu quyền UPDATE.* Không đụng gate nhưng để lại bốn cột chết và sáu CHECK trên lược đồ mãi.
+- *So mọi bảng không tính thứ tự cột.* Một lần lùi đổi thứ tự cột ngoài ý muốn ở bảng khác sẽ lọt.
+- *Khoá chặn giả* (từ chối khi có tài khoản). Không bảo vệ dữ liệu nào, chỉ làm đường lùi hỏng trên máy dev có dữ liệu.
+
+**Applies to:** `TKK-04` · `scripts/db-check.sh` · `scripts/db-check-down-order.ignore` · ADR-065 · ADR-154 · `QC-05`.
+
+## ADR-171 — Dòng yêu thích mang đường ảnh của món hay combo, đọc lúc đọc kể cả dòng đã ngừng bán; không cất ảnh
 
 **Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `YEUTHICHMOI-14`, mức **L2**). Chủ repo nêu lỗi cùng ngày: *"Món ngừng
 bán không hiện ảnh"*. Cách sửa là thiết kế của phiên theo đúng khuôn ADR-169; chủ repo chưa duyệt từng điểm. Không hỏi lại vì
