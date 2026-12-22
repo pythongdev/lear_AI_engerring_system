@@ -43,6 +43,14 @@ describe("khung quầy — giao việc và đào tạo (T-212)", () => {
     expect(nav.querySelector('a[href="/quay/giao-viec"]')?.textContent).toBe("Giao việc");
     expect(nav.querySelector('a[href="/quay/dao-tao"]')?.textContent).toBe("Đào tạo");
   });
+  it("T-468: /quay có lối vào trang Vận hành để nhận và duyệt đơn, cao 44 px", async () => {
+    duongDan = "/quay";
+    mo(<QuayPage />);
+    const nav = await screen.findByRole("navigation", { name: "Việc ở quầy" });
+    const a = nav.querySelector('a[href="/chu-quan/van-hanh"]');
+    expect(a?.textContent).toBe("Vận hành");
+    expect(a?.className).toContain("min-h-11");
+  });
   it("/quay/giao-viec bày trang giao việc trong khung Quầy, đọc cửa sẵn có", async () => {
     duongDan = "/quay/giao-viec";
     const g = mo(<GiaoViecPage />);
