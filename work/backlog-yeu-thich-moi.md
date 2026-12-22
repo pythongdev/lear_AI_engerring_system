@@ -397,6 +397,61 @@ dòng cho khối này nên bước 01 bỏ sót; nghiệm thu YEUTHICHMOI-11 b�
 **Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/`, `fe/src/app/khach/yeu-thich/`.
 **Nhận việc:**
 
+**Prompt cho phiên làm YEUTHICHMOI-12 rồi YEUTHICHMOI-13** (2026-12-22, Claude viết theo yêu cầu chủ repo; dán nguyên
+khối vào phiên mới):
+
+```text
+Tiếp tục lane YEUTHICHMOI (trang Yêu thích làm lại) — sổ mô tả: work/backlog-yeu-thich-moi.md. Làm trong worktree
+/Users/monghoaivu/Desktop/code/lean_wt/YEUTHICHMOI (nhánh YEUTHICHMOI), commit ở đó rồi nhập về P4A-01 ở thư mục chính
+(git merge --ff-only YEUTHICHMOI; nếu P4A-01 đã tiến thì gộp P4A-01 vào nhánh lane trước, subject commit gộp phải khác
+các lần trước; hai lane cùng tăng phiên bản hợp đồng thì lấy số kế tiếp và ghi "đổi từ … khi gộp" như mục T-515 ở
+docs/product/3-be/01-hop-dong-api.md §7).
+Codex hết hạn mức tới 2027-01-10 nên Claude tự làm, ghi "chưa duyệt độc lập" ở mục Nhận việc.
+
+ĐÃ XONG (đã commit, đã nhập P4A-01): YEUTHICHMOI-01→11. Gần nhất: 09 = cột image_code / trường API image_key (6f637c26,
+hợp đồng 0.118.0), 10 = chọn ảnh bộ ở ba chỗ (75ceee59, khối mới fe/src/components/khach/yeu-thich/anh-bo.tsx),
+11 = nghiệm thu cả trang (a8524fef; bảng đối chiếu, ảnh, số đo ở ../lean_wt/_claude_logs/YEUTHICHMOI-11/doi-chieu.md).
+Nghiệm thu 11 mở hai bước mới, cả hai đang ở Ready trong work/backlog.md.
+
+VIỆC 1 — YEUTHICHMOI-12 (L1, FE): khối TaoMonYeuThich thiếu dải bốn bước "1 Chọn bánh · 2 Chọn nhân · 3 Chọn canh ·
+4 Đặt tên" của bản thiết kế (docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html, dòng có
+<ol class="steps" aria-label="Bốn bước dựng bộ món">). Acceptance ở mục YEUTHICHMOI-12 của sổ: danh sách có thứ tự,
+nhãn "Bốn bước dựng bộ món", tên bước lấy từ một nguồn với nhanBuoc trong fe/src/components/khach/yeu-thich/dung-dia.tsx
+(xuất ra dùng chung, không chép chữ), có test; cộng Ax-1…Ax-3 ở đầu sổ.
+Cách làm: chuyển dòng sang In Progress (python3 ../_claude_logs/_cong-cu/mv.py YEUTHICHMOI-12, chạy từ gốc worktree),
+khai work/scope/YEUTHICHMOI-12.txt theo Scope của mục, nạp skill fe-nhat-quan trước lần sửa đầu dưới fe/, viết test
+trước. CSS theo khuôn yeu-thich.css và token trong fe/src/app/globals.css (check-fe-rules cấm mã màu viết thẳng, kể
+cả oklch trong box-shadow — dùng color-mix trên token). Chụp/đo 390 px sáng/tối: chép script
+../lean_wt/_claude_logs/YEUTHICHMOI-10/chup.js (API giả, chỉ cần dev server: cd fe && npx next dev -p 3117;
+NODE_PATH=/Users/monghoaivu/.npm/_npx/e41f203b7505f1fb/node_modules,
+CHROME=~/Library/Caches/ms-playwright/chromium_headless_shell-1259/*/chrome-headless-shell). Radio sr-only thì bấm
+vào label, không check thẳng input. Xong: ./scripts/gate.sh xanh, tick dòng ("xong <ngày> (Claude tự làm, chưa duyệt
+độc lập)"), ghi Nhận việc, commit một task một commit (liệt kê file từ git diff --name-only HEAD +
+git ls-files --others, không gồm scope file), nhập về P4A-01.
+
+VIỆC 2 — YEUTHICHMOI-13 (L2): món chủ quán đã ngừng bán biến khỏi GET /menu, còn FavouriteLine chỉ mang mã, nên thẻ
+hiện "Món không còn trên thực đơn" / "Lựa chọn không còn trên thực đơn" thay cho tên (ảnh that-day-390-* trong log của
+11). CHƯA LÀM CODE: hỏi chủ repo trước bằng AskUserQuestion, câu hỏi tự đứng một mình: (a) đổi hợp đồng — FavouriteLine
+mang tên món/combo/lựa chọn, backend đọc từ bảng thực đơn kể cả dòng đã ngừng bán (L2, cần ADR mới, migration nếu cần,
+test trước, tăng phiên bản hợp đồng) hay (b) giữ như cũ, chỉ đổi chữ; và chữ "Tạm hết hôm nay" cho món đã NGỪNG BÁN
+(khác hết hàng trong ngày) có đúng nghĩa không — phần chữ này là câu hỏi kinh doanh, chưa có lời thì mở U-XXX ở
+docs/product/99-unknowns.md (Đang mở), không tự quyết. Có lời rồi mới viết Acceptance và Scope vào mục YEUTHICHMOI-13,
+rồi làm như việc 1 (backend: chạy ./scripts/be-check.sh và db-check riêng từng cái, đừng chạy song song — F-088).
+
+Nếu cần nghiệm thu trên app thật với dữ liệu: đừng dùng make dev trên database chung khi phải đổi thực đơn. Dùng
+database riêng yt11 (đã dừng, có thể chủ repo đã xoá): COMPOSE_PROJECT_NAME=yt11 DB_PORT=5441 docker compose up -d
+--wait db (nếu đã xoá: make setup && make seed-thu với cùng biến, rồi make tai-khoan-dev trỏ BANHCUON_DATABASE_URL cổng
+5441 và BANHCUON_BE_URL=http://127.0.0.1:8091); backend: cd be && BANHCUON_ADDR=127.0.0.1:8091
+BANHCUON_ORIGIN=http://localhost:3118 BANHCUON_DATABASE_URL=postgres://shop_app:shop_app_dev@127.0.0.1:5441/banhcuon?sslmode=disable
++ các biến BE_ENV khác trong Makefile, go run ./cmd/server; frontend: BANHCUON_BE_URL=http://127.0.0.1:8091 npx next dev
+-p 3118. Khách thử 0901234567 / khachthu123; chủ quán chu@quan.test / chuquan123. Script mẫu:
+../lean_wt/_claude_logs/YEUTHICHMOI-11/chup.js. Gọi API bằng curl cần header Origin: http://localhost:3118.
+
+Lệnh xoá (rm, docker compose down -v, xoá nhánh/worktree…) đưa cho chủ repo, không tự chạy. Scratchpad bị dọn khi mở
+lại phiên — log để ở ../lean_wt/_claude_logs/<MÃ>/. Báo cáo cuối bằng tiếng Việt, văn xuôi; mỗi việc còn mở kèm link
+tới dòng nơi nó được ghi.
+```
+
 <a id="yeuthichmoi-13"></a>
 ## YEUTHICHMOI-13 — Dòng yêu thích rời thực đơn không có tên
 
