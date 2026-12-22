@@ -9305,7 +9305,7 @@ không phải 0. Không thêm phép tính nào; chỉ đọc. FE bày bảng tro
 
 ## ADR-150 — Trang Nhân viên: giờ đến là mốc tuỳ chọn trên ô công, ngày bắt đầu là một cột của người, đánh giá và ghi chú là hai bảng riêng chỉ chủ quán đọc, sáu nhóm cửa mới đều lớp chủ quán
 
-**Status:** **Đã chốt** 2026-12-03 — Claude Code thiết kế ở `NV-01` (mức **L3**, lane `work/backlog_NV.md`); chủ repo duyệt
+**Status:** **Đã chốt** 2026-12-03 — Claude Code thiết kế ở `NV-01` (mức **L3**, lane `work/backlog_done/backlog_NV.md`); chủ repo duyệt
 cùng ngày trong câu hỏi có sẵn phương án, chọn *một đánh giá mỗi kỳ, sửa được* (điểm 3) và *huỷ ô công rồi tick lại* (điểm 1).
 Bốn lời nền là lời chủ repo ở `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03* (đóng U-129, U-130). Mọi điểm dưới là
 thiết kế của Claude, chưa phải lời chủ quán.

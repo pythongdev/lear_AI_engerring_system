@@ -2317,7 +2317,7 @@ gì"*. Bốn lời chọn:
 
 *Cách đọc của phiên, chưa phải lời* (**F-004**): đánh giá và ghi chú ẩn thay xoá như mọi ghi nhận
 (`docs/product/2-db/01-quy-uoc-du-lieu.md`); *chỉ chủ quán* gồm cả POS không thấy. Đơn giá và cách tính tiền công
-(`C26` · `C33`) không còn mở: máy không tính, chủ quán tự điền số (§8.12 điểm 5, 2026-12-10). Sổ việc dựng trang: `work/backlog_NV.md`.
+(`C26` · `C33`) không còn mở: máy không tính, chủ quán tự điền số (§8.12 điểm 5, 2026-12-10). Sổ việc dựng trang: `work/backlog_done/backlog_NV.md`.
 
 ### 8.8 Mức 1 của mảng CON NGƯỜI — **mỗi lần đổi người ở QUẦY là một mốc có giờ**
 

@@ -327,10 +327,10 @@ Test cũ đổi đúng chỗ Acceptance đòi: bỏ khẳng định câu C26; ca
 
 [↑ đầu file](#top)
 
-[html]: ../docs/product/4-fe/thiet_ke/chu_quan/nhan-vien/nhan-vien.html
-[facts]: ../master_plan/shop-facts.md
-[api]: ../docs/product/3-be/openapi.yaml
-[fe-page]: ../fe/src/app/chu-quan/nhan-vien/page.tsx
-[fe-comp]: ../fe/src/app/chu-quan/_components/nhan-vien.tsx
-[fe-data]: ../fe/src/app/chu-quan/_components/du-lieu-nhan-vien.ts
-[khung-fe]: ../docs/product/4-fe/01-khung-fe.md
+[html]: ../../docs/product/4-fe/thiet_ke/chu_quan/nhan-vien/nhan-vien.html
+[facts]: ../../master_plan/shop-facts.md
+[api]: ../../docs/product/3-be/openapi.yaml
+[fe-page]: ../../fe/src/app/chu-quan/nhan-vien/page.tsx
+[fe-comp]: ../../fe/src/app/chu-quan/_components/nhan-vien.tsx
+[fe-data]: ../../fe/src/app/chu-quan/_components/du-lieu-nhan-vien.ts
+[khung-fe]: ../../docs/product/4-fe/01-khung-fe.md
