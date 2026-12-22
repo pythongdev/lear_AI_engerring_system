@@ -91,7 +91,7 @@ describe("YEUTHICHMOI-07 A1 chia nhân theo từng cái", () => {
     expect(phieu.getByText(/1 × Giò bán rời$/)).toBeTruthy();
   });
   it("bộ đã lưu có suất khác nhân mở sẵn ở chế độ chia; về Cùng một nhân thì mọi suất một bộ lựa chọn", () => {
-    const hop: HopBo = { kind: "rieng", bo: { favourite_set_id: 7, kind: "rieng", name: "Bộ cũ", lines: [{
+    const hop: HopBo = { kind: "rieng", bo: { favourite_set_id: 7, kind: "rieng", name: "Bộ cũ", image_key: null, lines: [{
       favourite_line_id: 1, menu_item_id: null, menu_combo_id: 9, quantity: 1, option_ids: [], available: true, unavailable_code: null, portions: [
         { menu_item_id: 1, quantity: 1, option_ids: [31] }, { menu_item_id: 1, quantity: 3, option_ids: [32, 41] }, { menu_item_id: 2, quantity: 1, option_ids: [34, 41] },
       ] } as Dong] } };

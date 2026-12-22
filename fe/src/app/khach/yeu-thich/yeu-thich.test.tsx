@@ -23,6 +23,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 import { YeuThichKhach } from "@/components/khach/yeu-thich";
+import { nhanBuoc } from "@/components/khach/yeu-thich/dung-dia";
 
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({
@@ -214,7 +215,7 @@ describe("YT-05 trang Yêu thích — bộ món", () => {
     await waitFor(() => expect(docTim(calls)).toHaveLength(2));
     const tao = calls.filter((g) => g.method === "POST" && g.path === "/customer-accounts/current/favourite-sets");
     expect(tao).toHaveLength(1);
-    expect(tao[0].body).toEqual({ kind: "da_luu", name: "Cả nhà", lines: guiTim });
+    expect(tao[0].body).toEqual({ kind: "da_luu", name: "Cả nhà", image_key: null, lines: guiTim });
   });
 });
 
@@ -494,5 +495,23 @@ describe("YEUTHICH-06 Bộ đã lưu và Lưu thành bộ là ngăn đáy", () =
     expect(calls.filter((g) => g.method !== "GET" && g.path !== "/price-quotes")).toHaveLength(0);
     fireEvent.click(within(nhom).getByRole("button", { name: "Huỷ" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});
+
+describe("YEUTHICHMOI-12 dải bốn bước ở khối Tạo món yêu thích", () => {
+  it("danh sách có thứ tự nhãn Bốn bước dựng bộ món, tên bước cùng nguồn nhanBuoc của màn dựng, nằm trên nút Tạo", async () => {
+    mo();
+    const buoc = await screen.findByRole("list", { name: "Bốn bước dựng bộ món" });
+    expect(buoc.tagName).toBe("OL");
+    const ten = within(buoc).getAllByRole("listitem").map((li) => li.textContent);
+    expect(ten).toEqual([...nhanBuoc]);
+    expect(ten).toEqual(["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên"]);
+    const nut = screen.getByRole("button", { name: "Tạo món yêu thích" });
+    expect(buoc.compareDocumentPosition(nut) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it("chưa đăng nhập: không có dải bốn bước", async () => {
+    mo(undefined, () => ({ status: 401, body: { code: "unauthenticated" } }));
+    await screen.findByRole("link", { name: "Đăng nhập" });
+    expect(screen.queryByRole("list", { name: "Bốn bước dựng bộ món" })).toBeNull();
   });
 });

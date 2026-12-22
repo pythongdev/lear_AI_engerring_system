@@ -9041,6 +9041,8 @@ Database cấm `jsonb` ngoài cột `_image` (`QC` kiểu cột) và cấm xoá 
    không cả hai; dòng suất con trỏ dòng combo cha cùng chủ), một bảng lựa chọn của dòng món. Khoá ngoại tới món, combo, lựa chọn.
 3. **Không lưu giá, tên hay ảnh.** Giá tính lại mỗi lần đọc bằng `POST /price-quotes` (FE gọi như giỏ); tên và ảnh đọc từ
    `GET /menu`. Tổng của một bộ là tổng giá các dòng — bộ món của khách **không** phải combo của quán, không có giá riêng hay giảm giá.
+   *Sửa đổi 2026-12-21 (ADR-168, YEUTHICHMOI-09):* bộ món cất thêm **khoá ảnh trình bày khách tự chọn** (`image_key`); đó
+   không phải ảnh của thực đơn — ảnh món vẫn đọc từ `GET /menu`, không chụp vào yêu thích.
 4. **Kiểm khi ghi bằng đúng bước kiểm của hàm giá**: món/combo/lựa chọn không có, nhóm thiếu lựa chọn, suất không khớp combo ⇒ cùng mã
    lỗi với `price-quotes`. Không viết bước kiểm thứ hai.
 5. **Món ngừng bán, combo ẩn, lựa chọn ẩn sau khi đã lưu:** dòng vẫn giữ và vẫn đọc ra, kèm cờ *không còn bán* do backend tính tại lúc
@@ -10290,7 +10292,50 @@ ADR-114). Điện thoại ghi âm trong trình duyệt bằng `MediaRecorder`: C
 
 **Applies to:** `QLN-08` · `QLN-13` · ADR-107 · ADR-114 · ADR-164 · `QD-50` · `QD-52` · `QD-61`.
 
----
+## ADR-168 — Ảnh bộ món yêu thích là một khoá trong danh sách ảnh trình bày cố định; khoá rời danh sách thì bộ về ô trống; đổi ảnh đi qua cửa lưu bộ đang có
+
+**Status:** **Đã chốt** 2026-12-21 (Claude Code viết ở `YEUTHICHMOI-08`, mức **L3**). Chủ repo chọn trong câu hỏi có sẵn
+phương án cùng ngày: nguồn ảnh là **danh sách cố định** (không phải ảnh món · combo trên thực đơn), và ảnh bị bỏ khỏi danh
+sách thì bộ **về ô trống** (không giữ ảnh cũ). Lời gốc (2026-12-20, `T-513`): *"món yêu thích có ảnh có thể đem 1 số ảnh có
+sẵn để cho khách chọn nếu không chọn dc hãy để mặc định ô trống"*. Điểm 3–7 là thiết kế của phiên, chủ repo chưa duyệt
+từng điểm.
+
+**Context:** Bản thiết kế `docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html` cho khách chọn ảnh cho bộ từ
+chín ảnh trình bày có sẵn trong `fe/public/images/san-pham/` (khối `ChonAnhBo`), ô đầu *Không ảnh*. `FavouriteSet`
+(`docs/product/3-be/openapi.yaml`) và bảng `customer_favourite_set` chưa có trường ảnh. Ảnh món và ảnh combo chủ quán tải
+lên đã sống trong kho tệp `BANHCUON_FILE_DIR` (ADR-142); `AnhSanPham` dùng chính các ảnh trình bày kia làm ảnh dự phòng.
+
+**Decision:**
+1. **Bộ lưu một khoá ảnh**, cột `customer_favourite_set.image_code text NULL` (hậu tố `_code` theo `QD-61`; API gọi trường là
+   `image_key` — tên cột sửa 2026-12-21 ở `YEUTHICHMOI-09`): `NULL` = chưa chọn, FE vẽ ô trống viền đứt có
+   biểu tượng và chữ *Thêm ảnh*. Áp cho cả bộ `rieng` và `da_luu`. Không tệp nào của khách, không ảnh tải lên.
+2. **Danh sách ảnh hợp lệ có một owner: enum `FavouriteSetImageKey` trong `docs/product/3-be/openapi.yaml`** (hợp đồng thắng
+   code, ADR-084). Lượt đầu chín khoá, theo đúng chín ảnh của bản thiết kế: `suat-trung` · `suat-gio` · `suat-day-du` ·
+   `day-du-trung-chin` · `dia-banh-cuon` · `banh-cuon-canh` · `gio` · `banh-trung` · `mam-combo`. Backend giữ một hằng số
+   cùng tập và một test đọc enum từ hợp đồng lúc chạy để hai bên không lệch; FE ánh xạ khoá → tệp trong
+   `fe/public/images/san-pham/` bằng một `Record` trên kiểu sinh ra, nên thiếu một khoá thì không biên dịch được. **Thêm hay
+   bỏ ảnh là việc của lập trình** (đổi hợp đồng, tăng phiên bản), chủ quán không tự thêm trên trang.
+3. **Database chỉ kiểm dạng khoá** (`customer_favourite_set_image_code_format_check`: `^[a-z0-9-]{1,40}$`), không chép danh
+   sách: bỏ một khoá khỏi danh sách không cần migration và không làm hỏng dòng cũ.
+4. **Khoá rời danh sách thì bộ về ô trống** (lời chủ repo): backend **đọc** trả `image_key: null` cho khoá không còn trong
+   danh sách; dòng trong database giữ nguyên tới lần khách lưu bộ kế tiếp. Nhờ vậy FE không bao giờ nhận khoá lạ, và lần lưu
+   sau tự dọn.
+5. **Ghi:** thân `POST /customer-accounts/current/favourite-sets` và `PUT …/favourite-sets/{favourite_set_id}` nhận
+   `image_key` (khoá trong danh sách hoặc `null`; **thiếu = `null`**, đúng nghĩa `PUT` thay cả bộ). Khoá ngoài danh sách bị
+   từ chối `invalid_request`, `field` = `image_key` — đây là lỗi hình, không cần mã mới.
+6. **Đổi ảnh từ ô ảnh của thẻ bộ đi qua chính `PUT` ấy**, gửi lại tên và các dòng đang có cùng khoá mới — không mở cửa
+   riêng. Một cửa ghi bộ, một dòng ma trận quyền như cũ (ADR-082, ADR-085).
+7. **Ảnh không đổi giá, không vào đơn**: `image_key` không đi vào `POST /price-quotes`, giỏ hay cửa tạo lượt gọi.
+
+**Rejected alternatives:**
+- *Khách chọn ảnh của một món hay combo trên thực đơn (lưu mã món/combo).* Ảnh chủ quán tải lên tự hiện, nhưng bộ phụ thuộc
+  thực đơn: món ẩn, chưa có ảnh, đổi ảnh đều phải xử lý; chủ repo chọn danh sách cố định.
+- *Giữ ảnh cũ khi khoá rời danh sách.* Phải giữ tệp mãi; chủ repo chọn về ô trống.
+- *Bảng danh sách ảnh trong database, chủ quán thêm được.* Cần trang quản trị và cửa tải tệp; chưa ai yêu cầu.
+- *Danh sách trong CHECK của database.* Bỏ một ảnh phải dọn dữ liệu trước khi đổi ràng buộc, trái điểm 4.
+- *Cửa riêng `PUT …/image`.* Thêm một cửa ghi cho một trường; `PUT` bộ đã thay cả bộ.
+
+**Applies to:** `YEUTHICHMOI-08` · `YEUTHICHMOI-09` · `YEUTHICHMOI-10` · ADR-082 · ADR-084 · ADR-085 · ADR-102 · ADR-142.
 
 ## ADR-169 — Bước lùi của một bước bỏ cột được so không tính thứ tự cột của đúng bảng ấy, qua một dòng miễn có hạn
 

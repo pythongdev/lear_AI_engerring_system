@@ -6271,21 +6271,29 @@ export interface components {
             available: boolean;
             unavailable_code: components["schemas"]["ErrorCode"] | null;
         };
-        /** @description Tạo bộ yêu cầu kind, name và lines. Tên rỗng sau btrim, dài quá 60 ký tự, kind lạ hoặc không dòng nào trả invalid_request. Quá 20 dòng trả favourite_limit_reached (422). Các dòng được kiểm cùng gia.Tinh; không gộp dòng trùng trong bộ. */
+        /** @description Tạo bộ yêu cầu kind, name và lines. Tên rỗng sau btrim, dài quá 60 ký tự, kind lạ hoặc không dòng nào trả invalid_request. Quá 20 dòng trả favourite_limit_reached (422). Các dòng được kiểm cùng gia.Tinh; không gộp dòng trùng trong bộ. image_key (ADR-168) là khoá ảnh trình bày trong FavouriteSetImageKey hoặc null; thiếu = null, nên PUT không gửi là bỏ ảnh; khoá ngoài danh sách hoặc sai kiểu trả invalid_request field image_key. */
         FavouriteSetInput: {
             /** @enum {string} */
             kind: "rieng" | "da_luu";
             name: string;
+            image_key?: components["schemas"]["FavouriteSetImageKey"] | null;
             lines: components["schemas"]["FavouriteLineInput"][];
         } & {
             [key: string]: unknown;
         };
+        /**
+         * @description ADR-168: khoá ảnh trình bày khách chọn cho bộ món; FE ánh xạ khoá sang tệp trong fe/public/images/san-pham/. Danh sách này là owner duy nhất (backend đọc lại lúc test); thêm hay bỏ ảnh là đổi hợp đồng.
+         * @enum {string}
+         */
+        FavouriteSetImageKey: "suat-trung" | "suat-gio" | "suat-day-du" | "day-du-trung-chin" | "dia-banh-cuon" | "banh-cuon-canh" | "gio" | "banh-trung" | "mam-combo";
         FavouriteSet: {
             /** Format: int64 */
             favourite_set_id: number;
             /** @enum {string} */
             kind: "rieng" | "da_luu";
             name: string;
+            /** @description null khi chưa chọn, hoặc khi khoá đã lưu không còn trong FavouriteSetImageKey (ADR-168 điểm 4: bộ về ô trống; dòng giữ khoá cũ tới lần lưu sau). */
+            image_key: components["schemas"]["FavouriteSetImageKey"] | null;
             /** @description Các dòng gốc chưa gỡ trong bộ, theo id tăng; suất con lồng trong portions. */
             lines: components["schemas"]["FavouriteLine"][];
         };
@@ -6696,6 +6704,7 @@ export interface operations {
             content: {
                 "application/json": {
                     name: components["schemas"]["FavouriteSetInput"]["name"];
+                    image_key?: components["schemas"]["FavouriteSetInput"]["image_key"];
                     lines: components["schemas"]["FavouriteSetInput"]["lines"];
                 } & {
                     [key: string]: unknown;
@@ -14535,5 +14544,6 @@ export const paperEntryRequestKindValues: ReadonlyArray<FlattenedDeepRequired<co
 export const paperEntryRequestHandover_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaperEntryRequest"]["handover_code"]> = ["shop_pickup", "door_delivery"];
 export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ErrorCode"]> = ["favourite_line_not_found", "favourite_set_not_found", "favourite_limit_reached", "delivery_address_limit_reached", "delivery_address_not_found", "leave_date_in_past", "leave_notice_day_taken", "leave_day_attendance_ticked", "leave_notice_not_found", "leave_notice_cancel_closed", "arrival_notice_not_found", "arrival_notice_replaced", "identifier_invalid", "contact_required", "phone_taken", "google_login_disabled", "google_token_invalid", "login_failed", "menu_combo_not_found", "menu_combo_hidden", "menu_combo_image_missing", "menu_combo_update_in_sales_hours", "menu_combo_price_in_sales_hours", "menu_combo_item_not_found", "menu_combo_surcharge_in_sales_hours", "combo_portions_mismatch", "menu_category_not_found", "menu_category_hidden", "menu_category_name_taken", "menu_item_already_in_category", "menu_item_image_missing", "expense_category_not_found", "expense_not_found", "expense_item_in_use", "expense_category_in_use", "expense_item_name_taken", "expense_item_not_found", "expense_item_not_stopped", "expense_item_move_not_allowed", "supply_item_already_linked", "supply_item_stopped", "supply_item_unit_already_set", "supply_day_entry_already_recorded", "supply_item_name_taken", "supply_day_entry_not_found", "assigned_task_guide_not_found", "assigned_task_guide_hidden", "assigned_task_guide_not_text", "assigned_task_guide_file_missing", "file_too_large", "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "training_record_not_found", "training_record_hidden", "staff_review_period_taken", "staff_review_not_found", "staff_review_hidden", "staff_note_not_found", "staff_note_hidden", "assigned_task_not_found", "person_not_found", "assigned_task_hidden", "assigned_task_already_done", "assigned_task_not_done", "supply_item_not_found", "expense_category_name_taken", "username_taken", "email_taken", "password_too_short", "invalid_credentials", "login_temporarily_blocked", "verification_invalid", "no_pending_email", "verification_rate_limited", "reset_token_invalid", "account_not_pending", "account_not_active", "account_not_locked", "account_person_is_owner", "cross_origin_write", "order_intake_already_paused", "order_intake_not_paused", "shop_already_blind", "shop_not_blind", "intake_state_changed", "internal_error", "invalid_request", "unauthenticated", "not_on_counter_duty", "counter_duty_changed", "owner_only", "qr_code_not_current", "dining_table_not_found", "qr_code_issue_conflict", "menu_item_name_conflict", "menu_item_component_conflict", "menu_component_name_conflict", "menu_item_not_found", "menu_option_not_found", "option_group_not_found", "menu_option_name_taken", "menu_option_hidden", "menu_option_not_hidden", "menu_option_is_default", "menu_component_not_found", "menu_item_component_not_found", "menu_item_discontinued", "menu_item_not_discontinued", "option_combination_invalid", "message_recipient_invalid", "station_message_not_found", "quick_reminder_not_found", "quick_note_not_found", "quick_note_done", "quick_note_recording_exists", "quick_note_recording_missing", "pay_rhythm_not_set", "wage_entry_exists", "wage_entry_not_found", "submission_code_conflict", "dining_table_needs_cleaning", "dining_table_not_needing_cleaning", "sales_order_not_found", "order_callback_not_found", "table_session_not_found", "order_transition_not_allowed", "table_session_transition_not_allowed", "payment_parts_mismatch", "debtor_name_mismatch", "order_intake_paused", "outside_selling_hours", "shop_not_seeing_orders", "delivery_jobs_not_made", "debt_note_required", "order_handover_mismatch", "order_jobs_not_served", "prepayment_balance_exceeded", "bill_not_found", "prepayment_not_found", "bill_has_no_debt", "debt_already_settled", "debt_overpaid", "order_not_prepayable", "prepayment_already_received", "opening_float_already_declared", "cash_count_already_recorded", "sale_day_reconciled", "cash_day_incomplete", "sale_day_not_reconciled", "sale_day_already_reconciled", "paper_ledger_missing", "paper_position_already_entered", "paper_ledger_already_declared", "paper_entries_pending", "gap_explanation_required", "station_job_not_found", "station_job_transition_not_allowed", "production_batch_not_found", "production_batch_already_rolled_back", "production_batch_has_discarded_jobs", "production_batch_has_served_units", "station_job_has_wrong_make_note", "transfer_source_not_available", "transfer_target_not_waiting", "wrong_make_note_not_allowed", "wrong_make_note_not_found", "wrong_make_note_already_cancelled", "served_quantity_exceeds_made"];
 export const favouriteSetInputKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSetInput"]["kind"]> = ["rieng", "da_luu"];
+export const favouriteSetImageKeyValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSetImageKey"]> = ["suat-trung", "suat-gio", "suat-day-du", "day-du-trung-chin", "dia-banh-cuon", "banh-cuon-canh", "gio", "banh-trung", "mam-combo"];
 export const favouriteSetKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSet"]["kind"]> = ["rieng", "da_luu"];
 export const itemComponentAddComponentStation_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ItemComponentAdd"]["component"]["station_code"]> = ["quay", "trang_banh", "gap_banh", "canh", "don_ban"];

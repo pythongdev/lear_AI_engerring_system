@@ -28,7 +28,7 @@ func (r repository) findLine(ctx context.Context, customer, id int64) (int64, er
 
 func (r repository) findSet(ctx context.Context, customer, id int64) (FavouriteSet, error) {
 	set, err := r.TimBo(ctx, sqlcgen.TimBoParams{ID: id, CustomerAccountID: customer})
-	return FavouriteSet{FavouriteSetID: set.ID, Kind: set.Kind, Name: set.Name}, err
+	return FavouriteSet{FavouriteSetID: set.ID, Kind: set.Kind, Name: set.Name, ImageKey: khoaAnhDoc(set.ImageCode)}, err
 }
 
 func (r repository) setQuantity(ctx context.Context, customer, id int64, quantity int32) error {
@@ -36,11 +36,11 @@ func (r repository) setQuantity(ctx context.Context, customer, id int64, quantit
 }
 
 func (r repository) insertSet(ctx context.Context, customer int64, in FavouriteSetInput) (int64, error) {
-	return r.ThemBo(ctx, sqlcgen.ThemBoParams{CustomerAccountID: customer, Kind: in.Kind, Name: in.Name})
+	return r.ThemBo(ctx, sqlcgen.ThemBoParams{CustomerAccountID: customer, Kind: in.Kind, Name: in.Name, ImageCode: khoaAnhGhi(in.ImageKey)})
 }
 
-func (r repository) renameSet(ctx context.Context, customer, id int64, name string) error {
-	return r.DoiTen(ctx, sqlcgen.DoiTenParams{ID: id, CustomerAccountID: customer, Name: name})
+func (r repository) renameSet(ctx context.Context, customer, id int64, name string, imageKey *string) error {
+	return r.DoiTen(ctx, sqlcgen.DoiTenParams{ID: id, CustomerAccountID: customer, Name: name, ImageCode: khoaAnhGhi(imageKey)})
 }
 
 func (r repository) removeSetLines(ctx context.Context, customer, id int64) error {
@@ -92,7 +92,7 @@ func (r repository) load(ctx context.Context, customer int64) (Favourites, error
 	}
 	for _, set := range sets {
 		out.Sets = append(out.Sets, FavouriteSet{FavouriteSetID: set.ID, Kind: set.Kind, Name: set.Name,
-			Lines: append([]FavouriteLine{}, bySet[set.ID]...)})
+			ImageKey: khoaAnhDoc(set.ImageCode), Lines: append([]FavouriteLine{}, bySet[set.ID]...)})
 	}
 	return out, nil
 }

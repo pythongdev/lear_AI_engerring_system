@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { YeuThichKhach } from "@/components/khach/yeu-thich";
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
+import { favouriteSetImageKeyValues } from "@/lib/api/schema";
+import { ANH_BO, anhBo } from "@/components/khach/yeu-thich/anh-bo";
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
 afterEach(() => { cleanup(); useNhapKhach.getState().xoaHet(); });
@@ -29,7 +31,7 @@ const dong = (id: number, quantity = 1, available = true) => ({ favourite_line_i
 const combo = { favourite_line_id: 2, menu_item_id: null, menu_combo_id: 5, option_ids: [], quantity: 1, available: true, unavailable_code: null, portions: [
   { menu_item_id: 1, quantity: 1, option_ids: [12] }, { menu_item_id: 1, quantity: 1, option_ids: [11, 22] }, { menu_item_id: 2, quantity: 1, option_ids: [] },
 ] };
-const data = { lines: [dong(1), combo], sets: [{ favourite_set_id: 7, kind: "rieng", name: "Bộ của mình", lines: [dong(3, 2)] }] };
+const data = { lines: [dong(1), combo], sets: [{ favourite_set_id: 7, kind: "rieng", name: "Bộ của mình", image_key: null, lines: [dong(3, 2)] }] };
 type Goi = { method: string; path: string; body: Record<string, unknown> };
 type Dap = { status: number; body: unknown };
 const ok = (body: unknown = { status: "ok" }): Dap => ({ status: 200, body });
@@ -95,7 +97,7 @@ describe("YT-05 bộ món riêng", () => {
     fireEvent.click(within(hop).getByRole("button", { name: "Lưu" }));
     await waitFor(() => expect(r.doc()).toHaveLength(2));
     expect(r.ghi()).toEqual([{ method: "POST", path: "/customer-accounts/current/favourite-sets", body: {
-      kind: "rieng", name: "Bữa trưa", lines: [
+      kind: "rieng", name: "Bữa trưa", image_key: null, lines: [
         { menu_item_id: 1, option_ids: [12], quantity: 1 },
         { menu_combo_id: 5, quantity: 1, portions: [
           { menu_item_id: 1, quantity: 2, option_ids: [11, 21] }, { menu_item_id: 2, quantity: 1, option_ids: [] },
@@ -125,7 +127,7 @@ describe("YT-05 bộ món riêng", () => {
     fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: "Bộ mới" } });
     fireEvent.click(within(hop).getByRole("button", { name: "Lưu" }));
     await waitFor(() => expect(r.doc()).toHaveLength(2));
-    expect(r.ghi()).toEqual([{ method: "PUT", path: "/customer-accounts/current/favourite-sets/7", body: { name: "Bộ mới", lines: [{ menu_item_id: 1, option_ids: [11, 22], quantity: 3 }] } }]);
+    expect(r.ghi()).toEqual([{ method: "PUT", path: "/customer-accounts/current/favourite-sets/7", body: { name: "Bộ mới", image_key: null, lines: [{ menu_item_id: 1, option_ids: [11, 22], quantity: 3 }] } }]);
   });
 
   it.each(["rieng", "da_luu"])("xoá bộ %s gửi removal đúng mã rồi đọc lại", async (kind) => {
@@ -335,5 +337,100 @@ describe("YT-05 lọc, giá và phiên", () => {
     fireEvent.click(within(hop).getByRole("button", { name: "Lưu" }));
     await waitFor(() => expect(r.ghi()).toHaveLength(1));
     expect(r.ghi()[0].body.lines).toEqual([{ menu_item_id: 3, option_ids: [31], quantity: 1 }]);
+  });
+});
+
+describe("YEUTHICHMOI-10 ảnh bộ món (ADR-168)", () => {
+  const nhom = (hop: HTMLElement, legend = "Ảnh của bộ · không bắt buộc") => within(hop).getByRole("group", { name: legend });
+  it("A3: lưới lấy đúng danh sách khoá của hợp đồng, mỗi khoá một tệp trong /images/san-pham/", () => {
+    expect(Object.keys(ANH_BO).sort()).toEqual([...favouriteSetImageKeyValues].sort());
+    for (const k of favouriteSetImageKeyValues) expect(anhBo(k)).toMatch(/^\/images\/san-pham\/[a-z0-9-]+\.(jpe?g|png)$/);
+  });
+
+  it("A1: bước Đặt tên có nhóm radio thật, Không ảnh chọn sẵn, mỗi ô có tên; A2: POST gửi image_key đã chọn rồi đọc lại", async () => {
+    const r = mo(); const hop = await tao();
+    chonCanh(hop); denLuu(hop);
+    const g = nhom(hop);
+    expect(g.tagName).toBe("FIELDSET");
+    const o = within(g).getAllByRole("radio");
+    expect(o).toHaveLength(favouriteSetImageKeyValues.length + 1);
+    expect((within(g).getByRole("radio", { name: "Không dùng ảnh" }) as HTMLInputElement).checked).toBe(true);
+    for (const k of favouriteSetImageKeyValues) expect(within(g).getByRole("radio", { name: ANH_BO[k].ten })).toBeTruthy();
+    fireEvent.click(within(g).getByRole("radio", { name: "Suất giò" }));
+    const nhan = (within(nhom(hop)).getByRole("radio", { name: "Suất giò" }) as HTMLInputElement);
+    expect(nhan.checked).toBe(true);
+    expect(nhan.closest("label")?.hasAttribute("data-on")).toBe(true);
+    fireEvent.change(within(hop).getByLabelText("Tên bộ món"), { target: { value: "Có ảnh" } });
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(r.doc()).toHaveLength(2));
+    expect(r.ghi()).toHaveLength(1);
+    expect(r.ghi()[0].body).toMatchObject({ kind: "rieng", name: "Có ảnh", image_key: "suat-gio" });
+  });
+
+  it("A2: sửa bộ có ảnh giữ ảnh cũ chọn sẵn và PUT gửi lại khoá ấy", async () => {
+    const r = mo({ doc: () => ok({ ...data, sets: [{ ...data.sets[0], image_key: "gio" }] }) });
+    fireEvent.click(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByRole("button", { name: "Sửa bộ Bộ của mình" }));
+    const hop = await screen.findByRole("dialog", { name: "Sửa món yêu thích" });
+    denLuu(hop);
+    expect((within(nhom(hop)).getByRole("radio", { name: "Giò" }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(r.ghi()).toHaveLength(1));
+    expect(r.ghi()[0]).toMatchObject({ method: "PUT", path: "/customer-accounts/current/favourite-sets/7", body: { name: "Bộ của mình", image_key: "gio" } });
+  });
+
+  it("A2: ô ảnh của thẻ bộ mở ngăn Ảnh cho bộ; Dùng ảnh này gửi một PUT với tên + dòng hiện có rồi đọc lại", async () => {
+    let anh: string | null = null;
+    const r = mo({ doc: () => ok({ ...data, sets: [{ ...data.sets[0], image_key: anh }] }), ghi: (g) => { anh = g.body.image_key as string; return ok(); } });
+    const bo = await screen.findByRole("article", { name: "Bộ của mình" });
+    expect(within(bo).getByText("Thêm ảnh")).toBeTruthy();
+    fireEvent.click(within(bo).getByRole("button", { name: "Chọn ảnh cho bộ Bộ của mình" }));
+    const ngan = await screen.findByRole("dialog", { name: "Ảnh cho bộ" });
+    expect(within(ngan).getByText("Chọn một ảnh có sẵn cho bộ “Bộ của mình”. Chọn Không ảnh để để trống.")).toBeTruthy();
+    fireEvent.click(within(nhom(ngan, "Ảnh có sẵn của quán")).getByRole("radio", { name: "Mâm combo" }));
+    const dung = within(ngan).getByRole("button", { name: "Dùng ảnh này" });
+    fireEvent.click(dung); fireEvent.click(dung);
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Ảnh cho bộ" })).toBeNull());
+    expect(r.ghi()).toEqual([{ method: "PUT", path: "/customer-accounts/current/favourite-sets/7", body: {
+      name: "Bộ của mình", image_key: "mam-combo", lines: [{ menu_item_id: 1, option_ids: [11, 22], quantity: 2 }] } }]);
+    expect(r.doc()).toHaveLength(2);
+    // Sau đọc lại, ô ảnh hiện ảnh và đổi nhãn thành Đổi ảnh (không ghi tay cache).
+    expect(await screen.findByRole("button", { name: "Đổi ảnh cho bộ Bộ của mình" })).toBeTruthy();
+  });
+
+  it("A2: chọn Không ảnh ở ngăn gửi image_key null; Huỷ không gửi gì", async () => {
+    const r = mo({ doc: () => ok({ ...data, sets: [{ ...data.sets[0], image_key: "gio" }] }) });
+    const bo = await screen.findByRole("article", { name: "Bộ của mình" });
+    fireEvent.click(within(bo).getByRole("button", { name: "Đổi ảnh cho bộ Bộ của mình" }));
+    let ngan = await screen.findByRole("dialog", { name: "Ảnh cho bộ" });
+    fireEvent.click(within(ngan).getByRole("button", { name: "Huỷ" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Ảnh cho bộ" })).toBeNull());
+    expect(r.ghi()).toEqual([]);
+    fireEvent.click(within(bo).getByRole("button", { name: "Đổi ảnh cho bộ Bộ của mình" }));
+    ngan = await screen.findByRole("dialog", { name: "Ảnh cho bộ" });
+    expect((within(ngan).getByRole("radio", { name: "Giò" }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(within(ngan).getByRole("radio", { name: "Không dùng ảnh" }));
+    fireEvent.click(within(ngan).getByRole("button", { name: "Dùng ảnh này" }));
+    await waitFor(() => expect(r.ghi()).toHaveLength(1));
+    expect(r.ghi()[0].body).toMatchObject({ name: "Bộ của mình", image_key: null });
+  });
+
+  it("A2: lỗi ghi ở ngăn giữ ngăn mở và báo theo mã", async () => {
+    mo({ ghi: () => ({ status: 404, body: { code: "favourite_set_not_found", message: "x" } }) });
+    fireEvent.click(within(await screen.findByRole("article", { name: "Bộ của mình" })).getByRole("button", { name: "Chọn ảnh cho bộ Bộ của mình" }));
+    const ngan = await screen.findByRole("dialog", { name: "Ảnh cho bộ" });
+    fireEvent.click(within(ngan).getByRole("button", { name: "Dùng ảnh này" }));
+    expect(await within(ngan).findByRole("alert")).toHaveProperty("textContent", "Bộ món này không còn trong danh sách. Hãy đọc lại.");
+  });
+
+  it("A2: hộp Lưu thành bộ gửi image_key đã chọn", async () => {
+    const r = mo();
+    fireEvent.click(await screen.findByRole("button", { name: "Lưu thành bộ" }));
+    const hop = await screen.findByRole("dialog", { name: "Lưu bộ yêu thích" });
+    expect((within(nhom(hop)).getByRole("radio", { name: "Không dùng ảnh" }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(within(nhom(hop)).getByRole("radio", { name: "Bánh trứng" }));
+    fireEvent.change(within(hop).getByLabelText("Tên bộ"), { target: { value: "Sáng nay" } });
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu bộ" }));
+    await waitFor(() => expect(r.ghi()).toHaveLength(1));
+    expect(r.ghi()[0].body).toMatchObject({ kind: "da_luu", name: "Sáng nay", image_key: "banh-trung" });
   });
 });
