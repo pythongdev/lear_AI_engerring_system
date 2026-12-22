@@ -106,6 +106,25 @@ hỏi, trả lời xong thì đóng và ghi vào owner):
 **Ai làm.** Claude (L1; câu 2 nếu *cho phép* thì phần thiết kế cửa là L2 của VH3-04). **Scope.** `docs/product/4-fe/01-khung-fe.md`,
 `docs/decisions.md`, `docs/product/99-unknowns.md`, `work/backlog.md`, sổ này.
 
+**Lời chủ repo 2026-12-22** (Claude hỏi qua hộp chọn, chủ repo chọn; nguyên văn lựa chọn):
+
+1. *"Đồng ý đọc thêm"* — trang đọc `GET /counter/station-jobs` khi mở và kéo cùng nhịp hàng chờ; có *bếp làm xong M* và nút
+   *Đem ra M*.
+2. *"Không cho vượt"* — nút số dừng ở số bếp đã báo xong; VH3-04 là **L1**, một lần bấm một lệnh `POST /served-marks`.
+3. *"Chấp nhận, không Hoàn tác"* — lane không có *Hoàn tác* đem ra; cần thì mở task backend riêng sau.
+4. *"FE tự trừ giờ"* — *chờ N phút* = `read_at − first_ordered_at` làm tròn xuống phút, chỉ để hiện; không dùng giờ máy.
+5. *"Giữ, chỉ đơn có bàn"* — *Cộng thử* chỉ ở đơn có bàn.
+6. *"Sau lane, theo đề xuất"* — T-449, T-463 làm sau VH3-09: nhãn và nút *Gấp* ở dòng đơn nhóm Duyệt và thẻ bàn; *Cần gọi lại*
+   là nhóm thứ năm của *Việc tiếp theo*, đứng trước Duyệt.
+7. *"Bốn cột như v3"* — Sơ đồ bốn cột.
+
+Cùng lượt, Codex không chạy được (tài khoản ChatGPT bị từ chối mọi model), chủ repo chọn *"Claude tự làm"* cho các bước FE
+VH3-02…VH3-08: Claude thi công, kiểm bằng gate và ảnh chụp, **chưa có người duyệt độc lập** — ghi ở *Nhận việc* mỗi bước.
+
+**Nhận việc.** Claude, 2026-12-22, nhánh `VH3` (worktree `../lean_wt/VH3`, nền `1f41211a`). Không câu nào là luật quán mới
+(đều là bố cục màn và đường đọc), nên không mở `U-XXX`. Ghi ADR-172; dòng `/chu-quan/van-hanh` của §2 trỏ đích v3 và ghi đường
+đọc `station-jobs` từ VH3-04.
+
 <a id="vh3-02"></a>
 ## VH3-02 — Thanh còn thiếu dính thay dải bốn thẻ số và thanh nhảy
 

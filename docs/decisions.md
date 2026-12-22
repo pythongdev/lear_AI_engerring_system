@@ -10449,3 +10449,38 @@ tệp (ADR-142), khoá ở `menu_item.image_code` · `menu_combo.image_code`; ha
 - *`GET /menu` trả cả món ngừng bán.* Như ADR-169: đổi nghĩa thực đơn cho mọi màn khách.
 
 **Applies to:** `YEUTHICHMOI-14` · ADR-169 · ADR-145 · ADR-142 · ADR-084.
+
+## ADR-172 — Trang Vận hành bày theo vòng đời một bàn (bản thử v3); khối trùng bỏ, mỗi việc một chỗ
+
+**Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `VH3-01`, mức **L1**). Chủ repo nhận bố cục: *"ok với v3 hãy làm task
+để chuyển thành code có thể làm thành backlog"* (T-526), và trả lời bảy câu để mở cùng ngày qua hộp chọn (ghi nguyên văn ở
+`work/backlog-van-hanh-v3.md` → VH3-01). Phần *Decision* không do chủ repo trả lời là cách đọc của Claude theo bản thiết kế.
+
+**Context:** Lane VH (2026-12-09…12-11) và T-334 · T-512 · T-514 dựng trang `/chu-quan/van-hanh` thành chín khối: dải bốn thẻ
+số, thanh nhảy năm mục, *Tổng thiếu theo bàn* (thẻ *Tổng còn thiếu* + thẻ từng bàn), *Cộng thử ghép đơn* (chứa hàng chờ và bàn
+sắp phục vụ), *Thu tiền và dọn bàn*, *Bàn đang phục vụ*, *Sơ đồ bàn*, hai *Lịch sử*. Cùng một số (còn thiếu, đơn chờ, bàn đang
+phục vụ) hiện ở hai ba chỗ, và một bàn bị rải ở năm khối. Bản thử v3
+(`docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v3.html`, commit `c2213da0`) gom lại theo câu *bây giờ cần làm gì*.
+
+**Decision:**
+1. **Bố cục, từ trên xuống:** đầu trang + báo (giữ VH-03) → **thanh còn thiếu** dính năm ô → **Việc tiếp theo** bốn nhóm theo
+   vòng đời một bàn (Duyệt → Bàn đang phục vụ → Thu tiền → Dọn bàn) → **Bếp cần làm** (chỉ *Thử thêm bàn*, bảng so sánh, ghi
+   chú trứng và nhiều nhân) → **Từng bàn** (sáu ô lọc, bốn dạng Thẻ · Danh sách · Gọn · Sơ đồ).
+2. **Mỗi việc một chỗ.** Tổng còn thiếu chỉ ở thanh; đơn chờ chỉ ở nhóm Duyệt; cộng thử một bàn chỉ ở *Thử thêm bàn*; mọi thứ
+   của một bàn ở thẻ bàn. Bỏ: thẻ số, thanh nhảy, *Cộng thử ghép đơn*, thẻ *Tổng còn thiếu* và thẻ bàn của Tổng thiếu, *Bàn đang
+   phục vụ*, *Lịch sử* cả ngày, khối *Thu tiền và dọn bàn*, *Sơ đồ bàn* khối riêng, ngăn *Đem ra* chạm từng ô.
+3. **Đem ra một lệnh cho cả bàn** qua ngăn *Chọn số*; nút số dừng ở số bếp đã báo xong (chủ repo, câu 2), không có *Hoàn tác*
+   (câu 3). Trang đọc thêm `GET /counter/station-jobs` khi mở, kéo cùng nhịp hàng chờ (câu 1).
+4. *Chờ N phút* là `read_at − first_ordered_at`, FE trừ giờ chỉ để hiện (câu 4). *Cộng thử* chỉ đơn có bàn (câu 5). Sơ đồ bốn
+   cột (câu 7). T-449 · T-463 làm sau lane, gắn vào nhóm Duyệt, thẻ bàn và nhóm *Cần gọi lại* đứng trước Duyệt (câu 6).
+5. **Giữ nguyên** mọi luật dữ liệu của màn: nguồn đọc, lớp quyền `quay_hoac_chu_quan`, hàng chờ chạy khi bảng phục vụ lỗi
+   (T-334), khoảng mù chỉ khép khi bấm, ghi xong chỉ invalidate (ADR-102), tiền nguyên số backend, FE chỉ cộng đếm, thang
+   ADR-152. Ca test của khối bỏ **dời** sang khối nhận việc, không xoá.
+
+**Rejected alternatives:**
+- *Giữ bố cục VH, chỉ thêm thanh còn thiếu.* Còn nguyên chỗ trùng chủ repo yêu cầu bỏ khi rà v2.
+- *Bản v2 (bốn khối).* Chủ repo xem cả hai và chọn v3.
+- *Cho chọn số vượt phần bếp báo xong bằng hai lệnh.* Chủ repo chọn không (câu 2); giữ một lần bấm một lệnh.
+
+**Applies to:** `VH3-01`…`VH3-09` · thay phần bố cục của VH-04 · VH-05 · VH-08 · VH-09 · VH-14 · VH-22 · T-334 · T-512 ·
+ADR-102 · ADR-152.
