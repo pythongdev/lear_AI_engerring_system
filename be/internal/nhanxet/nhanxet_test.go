@@ -1,4 +1,4 @@
-// Test nhận xét phiên bàn (T-521, ADR-168 điểm 4–8). Claude viết TRƯỚC khi có package nhanxet. Vế tầng 1 (hình sao, chữ,
+// Test nhận xét phiên bàn (T-521, ADR-173 điểm 4–8). Claude viết TRƯỚC khi có package nhanxet. Vế tầng 1 (hình sao, chữ,
 // khoá máy, một lượt hiện hành, ẩn một lần, không xoá) ở db/tests/t520_table_session_feedback.sql; vết chấm lại không người ở
 // db/tests/t521_public_rerate_revision.sql; ở đây là vế tầng 3 — hạn, quyền, ai đọc gì.
 //
@@ -152,7 +152,9 @@ func (k khung) phienMoi(t *testing.T, nhan string, dong bool) phien {
 			return err
 		}
 		if dong {
-			if _, err := tx.Exec(k.ctx, "INSERT INTO shop.bill (table_session_id, due_vnd) VALUES ($1, 0)", p.id); err != nil {
+			if _, err := tx.Exec(k.ctx, // sale_date ghi rõ theo giờ Việt Nam: mặc định CURRENT_DATE theo múi giờ kết nối lệch ràng buộc
+				// bill_sale_date_of_booked_at_check từ 0 giờ tới 7 giờ sáng (thấy khi nhập P4A-01, 2026-12-23).
+				"INSERT INTO shop.bill (table_session_id, due_vnd, sale_date) VALUES ($1, 0, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)", p.id); err != nil {
 				return err
 			}
 		}

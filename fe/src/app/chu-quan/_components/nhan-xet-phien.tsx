@@ -18,7 +18,7 @@ const TOI_DA = 500;
 type MucPhien = { id: number; ban: string; gio: string; ratings: LuotSao[]; notes: GhiChuPhien[] };
 type ChonAn = { loai: "sao"; ban: string; dong: LuotSao } | { loai: "ghi-chu"; ban: string; dong: GhiChuPhien };
 
-// T-523 (ADR-168 điểm 6 · 7 · 8): khối *Nhận xét hôm nay*. Mỗi phiên có nhận xét một mục — bàn, giờ, từng lượt sao (không
+// T-523 (ADR-173 điểm 6 · 7 · 8): khối *Nhận xét hôm nay*. Mỗi phiên có nhận xét một mục — bàn, giờ, từng lượt sao (không
 // cộng trung bình), ghi chú (người, giờ). Phiên đang mở trên bảng bàn mà chưa có nhận xét cũng có mục, để ghi chú được.
 // Dòng đã ẩn chỉ chủ quán nhận từ backend; nút Ẩn chỉ hiện với chủ quán, backend vẫn là người kiểm quyền.
 export function KhoiNhanXet({ bang, duocGhi, laChu }: { bang?: BangVanHanh; duocGhi: boolean; laChu: boolean }) {

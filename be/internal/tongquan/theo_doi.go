@@ -26,7 +26,7 @@ type PhienTheoDoi struct {
 	PendingLines    json.RawMessage `json:"pending_lines"`
 	OrdersAhead     *int64          `json:"orders_ahead"`
 	Rounds          []LuotGoi       `json:"rounds"`
-	// RatingRef: mã khách giữ để chấm sao cho phiên (T-521, ADR-168 điểm 2); không phải id phiên.
+	// RatingRef: mã khách giữ để chấm sao cho phiên (T-521, ADR-173 điểm 2); không phải id phiên.
 	RatingRef string `json:"rating_ref"`
 }
 

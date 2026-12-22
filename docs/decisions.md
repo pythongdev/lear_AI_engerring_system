@@ -6379,6 +6379,23 @@ nổ việc trạm mà cửa ấy từ chối thì **không đơn nào** tới *
 - *Cửa huỷ đơn Hoàn thành đòi hoàn kèm trong cùng giao dịch* (T-147). Bác: §6.4 · §6.19 để quầy quyết từng ca
   có hoàn hay không, hoàn bao nhiêu; cửa đòi hoàn là máy quyết thay.
 
+**Sửa đổi 2026-12-21 (T-515, lời chủ repo):** nguyên văn *"Theo luật đã có, mẻ do người đứng quầy bấm và do chủ quán
+bấm."* Cửa `sanxuat/bam_me` (`POST /production-batches`) chuyển từ `quay` sang `quay_hoac_chu_quan`: chủ quán bấm mẻ mà không
+cần nhận ca, mẻ mang người là chủ quán; người ngoài quầy không phải chủ quán vẫn bị `not_on_counter_duty`. Luật ghi trước
+đó (ADR này điểm 2 và `shop-facts.md` §5.4 sửa đổi 2026-11-06) chỉ mở *đã ra bàn* cho chủ quán, nên đây là sửa đổi chứ không
+phải đọc lại luật cũ. Cửa đọc `GET /counter/station-jobs` mở cùng lớp — chủ repo chọn trong câu hỏi có sẵn phương án
+*"Mở cả cửa đọc"* cùng ngày, vì ngăn *Bắt đầu phục vụ* (T-514) đọc việc chờ ở đây. **Không đổi:** `sanxuat/lui_me`,
+`sanxuat/chuyen`, `sanxuat/ghi_lam_sai`, `sanxuat/huy_ghi_lam_sai`, `don/huy` và các cửa tiền giữ `quay` — chủ repo chỉ nói
+*"bấm mẻ"*. Test `TestI012_ChuQuanKhongNhanCaBamMe`, `TestI012_CuaSanXuatPhaiDungQuay`, `TestI019_QuayDocLaiViecTramVaMe`.
+
+**Sửa đổi 2026-12-22 (T-525, chủ repo chọn trong câu hỏi có sẵn phương án):** hai câu T-515 để mở có lời — *"Mở cả ba"*:
+`sanxuat/lui_me`, `sanxuat/chuyen`, `sanxuat/ghi_lam_sai`, `sanxuat/huy_ghi_lam_sai` sang `quay_hoac_chu_quan`; *"Mở cả hai"*:
+`phien/tinh_tien` và `hoadon/dong` (hai cửa tiền ở trang Vận hành, ADR-089) cũng sang lớp ấy. Mọi vết và hoá đơn vẫn mang người
+bấm (I-012), nên mở quyền không làm mất câu *ai bấm*. Câu *"Không đổi"* của sửa đổi 2026-12-21 hết hiệu lực cho sáu cửa này; còn
+giữ `quay`: `don/huy`, tạo đơn hộ tại bàn, `hoadon/trao_tai_quay`, `hoadon/hoan`, `hoadon/thu_no`, `hoadon/tra_lai` — chủ repo
+chỉ được hỏi về *Tính tiền* và *Thu tiền*. Test `TestI012_ChuQuanKhongNhanCaLuiChuyenGhiLamSai`,
+`TestI012_ChuQuanKhongNhanCaTinhVaThuTien`, `TestI012_CuaTaiBanPhaiDungQuay`, `TestI012_CuaSanXuatPhaiDungQuay`.
+
 **Giới hạn:** đơn đặt trước cho ngày sau nằm trên bảng bếp từ lúc nhận (**U-077**); lần bấm *đã ra bàn* không
 có bản ghi riêng — nếu lời S-5 cần vết từng lần bấm thì là một bảng mới bằng migration mới; S-6 vẫn đọc như
 ADR-088 điểm 7 (rời quán đòi mọi việc đã ra bàn).
@@ -9032,6 +9049,14 @@ Database cấm `jsonb` ngoài cột `_image` (`QC` kiểu cột) và cấm xoá 
    không cả hai; dòng suất con trỏ dòng combo cha cùng chủ), một bảng lựa chọn của dòng món. Khoá ngoại tới món, combo, lựa chọn.
 3. **Không lưu giá, tên hay ảnh.** Giá tính lại mỗi lần đọc bằng `POST /price-quotes` (FE gọi như giỏ); tên và ảnh đọc từ
    `GET /menu`. Tổng của một bộ là tổng giá các dòng — bộ món của khách **không** phải combo của quán, không có giá riêng hay giảm giá.
+   *Sửa đổi 2026-12-21 (ADR-168, YEUTHICHMOI-09):* bộ món cất thêm **khoá ảnh trình bày khách tự chọn** (`image_key`); đó
+   không phải ảnh của thực đơn — ảnh món vẫn đọc từ `GET /menu`, không chụp vào yêu thích.
+   *Sửa đổi 2026-12-22 (ADR-169, YEUTHICHMOI-13):* **tên** món · combo · lựa chọn không còn đọc từ `GET /menu` mà đi kèm
+   dòng yêu thích lúc đọc (`item_name`, `option_names`), backend đọc từ bảng thực đơn kể cả dòng đã ngừng bán; vẫn **không
+   cất** tên vào bảng yêu thích. Giá và ảnh món giữ như trên.
+   *Sửa đổi 2026-12-22 (ADR-171, YEUTHICHMOI-14):* **ảnh** món · combo cũng không còn đọc từ `GET /menu` cho dòng đã lưu mà
+   đi kèm dòng lúc đọc (`image_url`, đường đọc ảnh hiện hành, null khi chưa có ảnh), kể cả dòng đã ngừng bán; vẫn **không
+   cất** khoá ảnh vào bảng yêu thích. Giá giữ như trên.
 4. **Kiểm khi ghi bằng đúng bước kiểm của hàm giá**: món/combo/lựa chọn không có, nhóm thiếu lựa chọn, suất không khớp combo ⇒ cùng mã
    lỗi với `price-quotes`. Không viết bước kiểm thứ hai.
 5. **Món ngừng bán, combo ẩn, lựa chọn ẩn sau khi đã lưu:** dòng vẫn giữ và vẫn đọc ra, kèm cờ *không còn bán* do backend tính tại lúc
@@ -9207,7 +9232,7 @@ trước, hợp đồng sau.
 
 ## ADR-149 — Tổng kết theo kỳ của chủ quán: một cửa đọc cộng trên khoảng ngày bán bằng chính truy vấn tổng kết một ngày, gợi ý mua tính lúc đọc, sáu luật đề xuất cố định
 
-**Status:** **Đã chốt** 2026-12-01 — Claude Code thiết kế ở `TQ-01` (mức **L3**, lane `work/backlog_TQ.md`). Bốn lời nền là
+**Status:** **Đã chốt** 2026-12-01 — Claude Code thiết kế ở `TQ-01` (mức **L3**, lane `work/backlog_done/backlog_TQ.md`). Bốn lời nền là
 lời chủ repo ở `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-01*; số ngày muốn đủ (U-127) và danh sách luật (U-128) chủ repo
 chọn cùng ngày trong câu hỏi có sẵn phương án. Cách tính (điểm 2–8) là thiết kế của Claude, chưa phải lời chủ quán.
 
@@ -9280,7 +9305,7 @@ không phải 0. Không thêm phép tính nào; chỉ đọc. FE bày bảng tro
 
 ## ADR-150 — Trang Nhân viên: giờ đến là mốc tuỳ chọn trên ô công, ngày bắt đầu là một cột của người, đánh giá và ghi chú là hai bảng riêng chỉ chủ quán đọc, sáu nhóm cửa mới đều lớp chủ quán
 
-**Status:** **Đã chốt** 2026-12-03 — Claude Code thiết kế ở `NV-01` (mức **L3**, lane `work/backlog_NV.md`); chủ repo duyệt
+**Status:** **Đã chốt** 2026-12-03 — Claude Code thiết kế ở `NV-01` (mức **L3**, lane `work/backlog_done/backlog_NV.md`); chủ repo duyệt
 cùng ngày trong câu hỏi có sẵn phương án, chọn *một đánh giá mỗi kỳ, sửa được* (điểm 3) và *huỷ ô công rồi tick lại* (điểm 1).
 Bốn lời nền là lời chủ repo ở `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03* (đóng U-129, U-130). Mọi điểm dưới là
 thiết kế của Claude, chưa phải lời chủ quán.
@@ -10281,9 +10306,189 @@ ADR-114). Điện thoại ghi âm trong trình duyệt bằng `MediaRecorder`: C
 
 **Applies to:** `QLN-08` · `QLN-13` · ADR-107 · ADR-114 · ADR-164 · `QD-50` · `QD-52` · `QD-61`.
 
-## ADR-168 — Nhận xét của một phiên bàn là hai sổ: sao của khách theo khoá máy và mã phiên ngẫu nhiên, chữ của người quán theo người; cùng hạn hết ngày bán, chỉ chủ quán ẩn có lý do
+## ADR-168 — Ảnh bộ món yêu thích là một khoá trong danh sách ảnh trình bày cố định; khoá rời danh sách thì bộ về ô trống; đổi ảnh đi qua cửa lưu bộ đang có
 
-**Status:** **Đã chốt** 2026-12-21 — Claude Code viết ở `T-519`, mức **L3**; chủ repo duyệt cùng ngày (*"duyệt ADR-168"*),
+**Status:** **Đã chốt** 2026-12-21 (Claude Code viết ở `YEUTHICHMOI-08`, mức **L3**). Chủ repo chọn trong câu hỏi có sẵn
+phương án cùng ngày: nguồn ảnh là **danh sách cố định** (không phải ảnh món · combo trên thực đơn), và ảnh bị bỏ khỏi danh
+sách thì bộ **về ô trống** (không giữ ảnh cũ). Lời gốc (2026-12-20, `T-513`): *"món yêu thích có ảnh có thể đem 1 số ảnh có
+sẵn để cho khách chọn nếu không chọn dc hãy để mặc định ô trống"*. Điểm 3–7 là thiết kế của phiên, chủ repo chưa duyệt
+từng điểm.
+
+**Context:** Bản thiết kế `docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html` cho khách chọn ảnh cho bộ từ
+chín ảnh trình bày có sẵn trong `fe/public/images/san-pham/` (khối `ChonAnhBo`), ô đầu *Không ảnh*. `FavouriteSet`
+(`docs/product/3-be/openapi.yaml`) và bảng `customer_favourite_set` chưa có trường ảnh. Ảnh món và ảnh combo chủ quán tải
+lên đã sống trong kho tệp `BANHCUON_FILE_DIR` (ADR-142); `AnhSanPham` dùng chính các ảnh trình bày kia làm ảnh dự phòng.
+
+**Decision:**
+1. **Bộ lưu một khoá ảnh**, cột `customer_favourite_set.image_code text NULL` (hậu tố `_code` theo `QD-61`; API gọi trường là
+   `image_key` — tên cột sửa 2026-12-21 ở `YEUTHICHMOI-09`): `NULL` = chưa chọn, FE vẽ ô trống viền đứt có
+   biểu tượng và chữ *Thêm ảnh*. Áp cho cả bộ `rieng` và `da_luu`. Không tệp nào của khách, không ảnh tải lên.
+2. **Danh sách ảnh hợp lệ có một owner: enum `FavouriteSetImageKey` trong `docs/product/3-be/openapi.yaml`** (hợp đồng thắng
+   code, ADR-084). Lượt đầu chín khoá, theo đúng chín ảnh của bản thiết kế: `suat-trung` · `suat-gio` · `suat-day-du` ·
+   `day-du-trung-chin` · `dia-banh-cuon` · `banh-cuon-canh` · `gio` · `banh-trung` · `mam-combo`. Backend giữ một hằng số
+   cùng tập và một test đọc enum từ hợp đồng lúc chạy để hai bên không lệch; FE ánh xạ khoá → tệp trong
+   `fe/public/images/san-pham/` bằng một `Record` trên kiểu sinh ra, nên thiếu một khoá thì không biên dịch được. **Thêm hay
+   bỏ ảnh là việc của lập trình** (đổi hợp đồng, tăng phiên bản), chủ quán không tự thêm trên trang.
+3. **Database chỉ kiểm dạng khoá** (`customer_favourite_set_image_code_format_check`: `^[a-z0-9-]{1,40}$`), không chép danh
+   sách: bỏ một khoá khỏi danh sách không cần migration và không làm hỏng dòng cũ.
+4. **Khoá rời danh sách thì bộ về ô trống** (lời chủ repo): backend **đọc** trả `image_key: null` cho khoá không còn trong
+   danh sách; dòng trong database giữ nguyên tới lần khách lưu bộ kế tiếp. Nhờ vậy FE không bao giờ nhận khoá lạ, và lần lưu
+   sau tự dọn.
+5. **Ghi:** thân `POST /customer-accounts/current/favourite-sets` và `PUT …/favourite-sets/{favourite_set_id}` nhận
+   `image_key` (khoá trong danh sách hoặc `null`; **thiếu = `null`**, đúng nghĩa `PUT` thay cả bộ). Khoá ngoài danh sách bị
+   từ chối `invalid_request`, `field` = `image_key` — đây là lỗi hình, không cần mã mới.
+6. **Đổi ảnh từ ô ảnh của thẻ bộ đi qua chính `PUT` ấy**, gửi lại tên và các dòng đang có cùng khoá mới — không mở cửa
+   riêng. Một cửa ghi bộ, một dòng ma trận quyền như cũ (ADR-082, ADR-085).
+7. **Ảnh không đổi giá, không vào đơn**: `image_key` không đi vào `POST /price-quotes`, giỏ hay cửa tạo lượt gọi.
+
+**Rejected alternatives:**
+- *Khách chọn ảnh của một món hay combo trên thực đơn (lưu mã món/combo).* Ảnh chủ quán tải lên tự hiện, nhưng bộ phụ thuộc
+  thực đơn: món ẩn, chưa có ảnh, đổi ảnh đều phải xử lý; chủ repo chọn danh sách cố định.
+- *Giữ ảnh cũ khi khoá rời danh sách.* Phải giữ tệp mãi; chủ repo chọn về ô trống.
+- *Bảng danh sách ảnh trong database, chủ quán thêm được.* Cần trang quản trị và cửa tải tệp; chưa ai yêu cầu.
+- *Danh sách trong CHECK của database.* Bỏ một ảnh phải dọn dữ liệu trước khi đổi ràng buộc, trái điểm 4.
+- *Cửa riêng `PUT …/image`.* Thêm một cửa ghi cho một trường; `PUT` bộ đã thay cả bộ.
+
+**Applies to:** `YEUTHICHMOI-08` · `YEUTHICHMOI-09` · `YEUTHICHMOI-10` · ADR-082 · ADR-084 · ADR-085 · ADR-102 · ADR-142.
+
+## ADR-169 — Dòng yêu thích mang tên món, combo và lựa chọn, đọc từ bảng thực đơn lúc đọc kể cả dòng đã ngừng bán; không cất tên
+
+**Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `YEUTHICHMOI-13`, mức **L2**). Chủ repo chọn trong câu hỏi có sẵn
+phương án cùng ngày: **đổi hợp đồng** để dòng yêu thích mang tên (không giữ như cũ rồi chỉ đổi chữ), và **giữ chữ *Tạm hết
+hôm nay*** cho cả món đã ngừng bán. Điểm 2–5 là thiết kế của phiên, chủ repo chưa duyệt từng điểm.
+
+**Context:** ADR-145 điểm 3 cho FE đọc tên món từ `GET /menu`. Món chủ quán ngừng bán, combo ẩn hay lựa chọn ẩn rời
+`GET /menu`, còn `FavouriteLine` chỉ mang mã, nên thẻ yêu thích hiện *Món không còn trên thực đơn* đúng lúc khách cần biết
+món nào để bỏ (thấy ở nghiệm thu `YEUTHICHMOI-11`). Database không xoá cứng (`QD-50`), nên tên của mọi mã dòng yêu thích trỏ
+tới vẫn còn trong `menu_item` · `menu_combo` · `menu_option`.
+
+**Decision:**
+1. **`FavouriteLine` thêm `item_name`** (tên món; với dòng combo là tên combo, như `PriceLine.item_name`) và **`option_names`**
+   (tên lựa chọn, cùng thứ tự `option_ids`). Mỗi suất của dòng combo là schema mới `FavouriteLinePortion` = hình
+   `PriceLinePortion` cộng `item_name`, `option_names`. Cả hai trường bắt buộc, không null.
+2. **Tên đọc lúc đọc, từ chính bảng thực đơn**, trong câu đọc dòng của `GET /customer-accounts/current/favourites`, không lọc
+   theo ngừng bán hay ẩn; tên chủ quán sửa thì dòng yêu thích theo tên mới. **Không cất tên** vào bảng yêu thích, không
+   migration.
+3. **FE lấy tên từ dòng đọc ra**, không tra `GET /menu` cho dòng đã lưu; chỉ dòng khách đang soạn ở màn dựng (chưa lưu) còn
+   tra thực đơn. Ảnh món và nhóm lựa chọn để đổi vẫn từ `GET /menu`.
+   *Sửa đổi 2026-12-22 (ADR-171, YEUTHICHMOI-14):* ảnh món · combo của dòng đã lưu nay cũng đi kèm dòng (`image_url`), FE
+   không tra `GET /menu` để lấy ảnh dòng đã lưu nữa; nhóm lựa chọn để đổi vẫn từ `GET /menu`.
+4. **Lệnh ghi và tính giá không đổi**: thân `POST` · `PUT` yêu thích và `POST /price-quotes` vẫn chỉ mang hình dòng; FE không
+   gửi tên (trường lạ vẫn bị bỏ qua như cũ).
+5. **Chữ hiện không đổi**: dòng không còn bán vẫn ghi *Tạm hết hôm nay* bất kể `unavailable_code` (lời chủ repo).
+
+**Rejected alternatives:**
+- *Giữ hợp đồng, chỉ đổi chữ dự phòng.* Khách vẫn không biết món nào; chủ repo không chọn.
+- *Cất tên vào bảng yêu thích lúc thả tim.* Lệch khi chủ quán đổi tên, thêm cột và migration; tên đã có sẵn ở bảng thực đơn.
+- *`GET /menu` trả cả món ngừng bán.* Đổi nghĩa thực đơn cho mọi màn khách chỉ để phục vụ một trang.
+- *Đường đọc tên riêng theo danh sách mã.* Thêm một lời gọi và một cửa đọc cho đúng dữ liệu đã đọc trong cùng giao dịch.
+
+**Applies to:** `YEUTHICHMOI-13` · ADR-145 · ADR-084 · ADR-102.
+
+## ADR-170 — Bước lùi của một bước bỏ cột được so không tính thứ tự cột của đúng bảng ấy, qua một dòng miễn có hạn
+
+**Status:** Đã chọn 2026-12-22 — chủ repo chọn *"Ngoại lệ hẹp"* và *"Ghi chú không cần chặn"* khi TKK-04 bỏ bốn cột
+`delivery_*` của `customer_account` (ADR-156 điểm 10). Cách viết hàm và file miễn là thiết kế của Claude. Viết ở nhánh TKK-04 với số 169; đổi thành 170 khi gộp P4A-01 2026-12-22 vì YEUTHICHMOI-13 đã lấy số 169. Chú thích trong `20261221120000_bo_cot_giao_cu.down.sql` còn ghi ADR-169 vì migration đã commit không được sửa (QC-05); đọc là ADR-170.
+
+**Decision:**
+1. `scripts/db-check.sh` vẫn so lược đồ sau mỗi lần lùi với ảnh chụp trước bước ấy (ADR-065). Bảng có dòng
+   `<bước>  <bảng>  # <lý do>` ở `scripts/db-check-down-order.ignore` được so **không tính thứ tự cột** từ lần lùi bước
+   ấy trở xuống: dòng cột trong `CREATE TABLE shop.<bảng>` và mỗi loạt dòng `GRANT`/`REVOKE … ON TABLE shop.<bảng>` được
+   xếp lại trước khi so. Kiểu, mặc định, collation, ràng buộc, chỉ mục, trigger và quyền của bảng ấy vẫn phải trùng; bảng
+   khác so nguyên văn.
+2. Lý do duy nhất được nhận: bước ấy bỏ cột. PostgreSQL chỉ thêm cột vào cuối bảng, nên bước lùi dựng lại đủ cột mà
+   không trả được vị trí cũ; các lần lùi thấp hơn thấy cùng chỗ lệch cho tới khi bảng bị gỡ.
+3. Dòng miễn có hạn như file miễn QC-19 (ADR-154): thiếu bảng, thiếu lý do, trỏ tới bước không còn file, hay lần lùi
+   bước ấy đã giống hệt ảnh chụp ⇒ db-check đỏ. `scripts/db-check.test.sh` kiểm ba hàm
+   `db_check_down_order_tables` · `db_check_down_order_lint` · `db_check_relax_order`.
+4. Bước lùi chỉ thêm lại cột rỗng, ràng buộc và quyền thì không có khoá chặn; file lùi ghi rõ điều đó trong một dòng chú
+   thích có cụm *đường lùi từ chối* để phép grep của QC-05 thấy câu trả lời thay vì im lặng (khuôn
+   `20261124100000_combo_cap_nhat.down.sql`).
+
+**Why:**
+Bỏ cột là cách duy nhất làm lược đồ gọn sau một lát đệm (ADR-156 điểm 10); không có ngoại lệ thì mọi bước bỏ cột về sau
+đều chặn gate. Thứ tự cột không đổi nghĩa của lược đồ với code của repo — mọi câu SQL đều nêu tên cột; vị trí cột chỉ
+hiện ra ở `SELECT *` hay `INSERT` không danh sách cột, mà QC-13 và Gate 1f đã không dùng.
+
+**Rejected alternatives:**
+- *Bước lùi dựng lại cả bảng đúng thứ tự* (chép dữ liệu sang bảng mới, dựng lại khoá ngoại từ nhiều bảng khác, trigger,
+  quyền). Gate giữ nguyên nhưng file lùi dài, dễ sai và giữ khoá lớn trên bảng khách.
+- *Giữ cột, chỉ thu quyền UPDATE.* Không đụng gate nhưng để lại bốn cột chết và sáu CHECK trên lược đồ mãi.
+- *So mọi bảng không tính thứ tự cột.* Một lần lùi đổi thứ tự cột ngoài ý muốn ở bảng khác sẽ lọt.
+- *Khoá chặn giả* (từ chối khi có tài khoản). Không bảo vệ dữ liệu nào, chỉ làm đường lùi hỏng trên máy dev có dữ liệu.
+
+**Applies to:** `TKK-04` · `scripts/db-check.sh` · `scripts/db-check-down-order.ignore` · ADR-065 · ADR-154 · `QC-05`.
+
+## ADR-171 — Dòng yêu thích mang đường ảnh của món hay combo, đọc lúc đọc kể cả dòng đã ngừng bán; không cất ảnh
+
+**Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `YEUTHICHMOI-14`, mức **L2**). Chủ repo nêu lỗi cùng ngày: *"Món ngừng
+bán không hiện ảnh"*. Cách sửa là thiết kế của phiên theo đúng khuôn ADR-169; chủ repo chưa duyệt từng điểm. Không hỏi lại vì
+điều tra chỉ ra một phương án (xem *Context*).
+
+**Context:** ADR-169 điểm 3 để ảnh món của dòng yêu thích vẫn đọc từ `GET /menu`. Món ngừng bán và combo ẩn rời `GET /menu`,
+nên thẻ yêu thích của chúng hiện khung *Chưa có ảnh* thay vì ảnh làm xám như bản thiết kế
+(`docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html`, thẻ `TheDong` có `data-off="true"`). Ảnh cất trong kho
+tệp (ADR-142), khoá ở `menu_item.image_code` · `menu_combo.image_code`; hai cửa công khai `GET /menu-items/{id}/image` ·
+`GET /menu-combos/{id}/image` đọc khoá theo mã, **không lọc** ngừng bán hay ẩn (`be/internal/menu/anh_mon.go`,
+`be/internal/combo/anh_combo.go`). Vậy thiếu đúng một thứ: FE không biết món ngừng bán có ảnh hay không.
+
+**Decision:**
+1. **`FavouriteLine` thêm `image_url`** (bắt buộc, chuỗi hay null): `/menu-items/{id}/image` cho dòng món,
+   `/menu-combos/{id}/image` cho dòng combo khi có `image_code`; null khi chưa có ảnh. Cùng hình `image_url` của `GET /menu`.
+   Suất của combo (`FavouriteLinePortion`) **không** mang ảnh — thẻ chỉ hiện ảnh combo.
+2. **Đọc lúc đọc**, trong cùng câu đọc dòng của ADR-169, không lọc ngừng bán hay ẩn; chủ quán đổi ảnh thì dòng theo ảnh mới.
+   **Không cất** khoá ảnh vào bảng yêu thích, không migration; thân đọc vẫn không lộ `image_code` (khoá tệp).
+3. **Không mở cửa ảnh mới, không đổi hai cửa ảnh**: chúng đã trả ảnh cho món ngừng bán và combo ẩn.
+4. **FE ưu tiên ảnh dòng mang** cho dòng đã lưu; dòng khách đang soạn ở màn dựng vẫn tra `GET /menu`. Dòng hết bán hiện ảnh
+   làm xám bằng CSS có sẵn. Lệnh ghi và `POST /price-quotes` không mang ảnh.
+
+**Rejected alternatives:**
+- *Giữ khung "Chưa có ảnh" như lệch cố ý.* Chủ repo nêu đúng chỗ này là lỗi.
+- *FE tự ghép `/menu-items/{id}/image` cho mọi dòng.* Không biết món có ảnh hay không, nên món chưa có ảnh sẽ gọi một cửa trả
+  lỗi `menu_item_image_missing` và hiện ảnh gãy thay vì khung trống.
+- *`GET /menu` trả cả món ngừng bán.* Như ADR-169: đổi nghĩa thực đơn cho mọi màn khách.
+
+**Applies to:** `YEUTHICHMOI-14` · ADR-169 · ADR-145 · ADR-142 · ADR-084.
+
+## ADR-172 — Trang Nhân viên theo bản thử v2: trang chính chỉ còn việc chờ và danh sách tick công, chi tiết dời vào ngăn
+
+**Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `NV2-01`, mức **L1**). Chủ repo nhận bố cục cùng ngày: *"commit đi, viết
+backlog để code theo html docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html"*, rồi chọn đề xuất của Claude ở cả
+tám câu NV2-01 (hỏi bằng câu hỏi có lựa chọn, 2026-12-22).
+
+**Context:** Trang `/chu-quan/nhan-vien` đo ở 390 px ngày 2026-12-22 cao khoảng 11.300 px, mở một hồ sơ thì khoảng 16.500 px:
+bốn thẻ số xếp chồng, mỗi người sáu cặp chi tiết, hồ sơ chèn giữa trang với chín phần, lịch chấm công 31 dòng, tài khoản trải
+cuối trang. Bản thử v2 (`docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html`, commit `60ca0937`) bớt dòng ở trang
+chính — điều ADR-152 điểm 7 bảo phải hỏi chủ repo trước.
+
+**Decision:**
+1. **Bố cục.** Đầu trang (một nút đọc lại) → *Cần xử lý* (chỉ khi có việc) → *Người làm* → dòng *Tài khoản đăng nhập*. Hồ sơ,
+   ô công, tài khoản, form và xác nhận mở bằng `NganDay`. Không mất dòng dữ liệu nào: sáu cặp chi tiết mỗi người, chín phần hồ
+   sơ và bốn nhóm tài khoản **dời** vào ngăn. Đây là sửa đổi ADR-152 điểm 7 cho riêng trang này.
+2. **Hồ sơ là ngăn, giữ `?nguoi=`.** `?nguoi=` hợp lệ mở ngăn; đóng ngăn xoá tham số bằng `router.replace`; `?thang=` vẫn chọn
+   tháng của mục Chấm công; mục đang mở trong ngăn không lên URL; giá trị lạ vẫn báo ở trang chính.
+3. **Ô lọc *Cần chú ý*** = người còn việc quá hạn hoặc đang *Cần đào tạo*. Cách bày, không phải luật quán.
+4. **Một nút đọc lại** ở đầu trang đọc lại mọi nguồn của trang chính; nguồn lỗi báo trong một `Alert` dưới đầu trang, nói đúng
+   nguồn kèm mốc bản cũ; số phụ thuộc nguồn lỗi hiện `–`, không thành 0. Trong ngăn hồ sơ mỗi mục giữ nút đọc lại riêng.
+5. **Việc quá hạn lên *Cần xử lý*:** mỗi người một dòng *{tên} · N việc quá hạn*, chạm mở hồ sơ ở mục *Việc được giao*.
+6. **Dạng xem mặc định *Danh sách*;** *Thẻ* và *Gọn* vẫn còn, không nhớ qua lần mở trang.
+7. **Lịch tháng là lưới bảy cột ở mọi bề rộng**, mỗi ngày một nút ≥ 44 px có dấu; chi tiết ô hiện trong ngăn khi chạm ngày.
+   Thay lựa chọn danh sách 31 dòng của NV-15 (ADR-152 điểm 10 vẫn áp cho bảng dữ liệu khác).
+8. **Màn rộng bỏ bảng tám cột**, dùng cùng ba dạng xem trong vùng rộng hơn; ngăn thành hộp giữa màn theo `NganDay`.
+9. **Tick ngay ở danh sách:** mỗi dòng có nút tick/huỷ ô công **hôm nay** (cùng hai cửa của lịch tháng); ngăn tick có nút
+   *Bây giờ* điền giờ máy theo giờ Việt Nam, chủ quán vẫn sửa hoặc để trống.
+
+**Rejected alternatives:**
+- *Chỉ làm gọn từng khối, giữ bố cục.* Lane NV-15 đã làm vậy; trang vẫn cao trên 11.000 px.
+- *Giữ bảng tám cột ở màn rộng.* Hai cách bày cho một danh sách, chủ repo chọn bỏ.
+- *Giữ danh sách 31 dòng.* Chủ repo chọn lưới bảy cột.
+
+**Applies to:** `NV2-01`…`NV2-09` (`work/backlog-nhan-vien-v2.md`) · ADR-152 · ADR-102 · ADR-109 · ADR-166 ·
+`docs/product/4-fe/01-khung-fe.md` §1 và §2 dòng `/chu-quan/nhan-vien`.
+
+## ADR-173 — Nhận xét của một phiên bàn là hai sổ: sao của khách theo khoá máy và mã phiên ngẫu nhiên, chữ của người quán theo người; cùng hạn hết ngày bán, chỉ chủ quán ẩn có lý do
+
+**Status:** **Đã chốt** 2026-12-21 (số cũ ADR-168 trên nhánh T-519…T-524; đổi thành ADR-173 khi nhập `P4A-01` 2026-12-23 vì trùng số với *ảnh bộ món*) — Claude Code viết ở `T-519`, mức **L3**; chủ repo duyệt cùng ngày (*"duyệt ADR-168"*),
 không đổi điểm nào, kể cả ba chỗ *suy ra* ở điểm 3 · 7 · 8. Lời quán: `master_plan/shop-facts.md` §5.5 (chủ repo chọn 2026-12-21, đóng U-140…U-151). Mọi cơ chế dưới
 đây là thiết kế của phiên; chỗ nào là suy ra thì ghi rõ.
 

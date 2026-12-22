@@ -10,8 +10,8 @@ export function SoMayDem({ worker_person_id }: { worker_person_id: number }) {
   const id = useId();
   const q = useTongKetKy("day");
   const t = q.data?.current.staff.find((p) => p.person_id === worker_person_id);
-  return <section aria-labelledby={id} className="min-w-0 space-y-3 border-t pt-5">
-    <h3 id={id} className="text-lg font-semibold">Số máy đếm{q.data && ` · Hôm nay ${ngayHien(q.data.period.to)}`}</h3>
+  return <section aria-labelledby={id} className="min-w-0 space-y-3 border-t pt-6">
+    <h3 id={id} className="text-base font-semibold">Số máy đếm{q.data && ` · Hôm nay ${ngayHien(q.data.period.to)}`}</h3>
     <p>Chỉ đếm số liệu của người đang xem theo ngày. Bộ chọn kỳ ở trên chỉ đổi đánh giá của chủ quán.</p>
     <TrangThaiDocNhanVien q={q} ten="số máy đếm" loi={loiTongKetKy} />
     {q.data && (t ? <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{([

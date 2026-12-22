@@ -8,7 +8,7 @@ import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
-// T-524 (ADR-168 điểm 6 · 7, shop-facts §5.5 điểm 2 · 6): nhân viên trạm ghi chú cho một phiên bàn và đọc lại CHỈ dòng
+// T-524 (ADR-173 điểm 6 · 7, shop-facts §5.5 điểm 2 · 6): nhân viên trạm ghi chú cho một phiên bàn và đọc lại CHỈ dòng
 // mình viết hôm nay. Không đọc sao, không đọc ghi chú người khác. Bàn đang có phiên đọc từ GET /dining-tables (cùng khoá
 // với bảng trạm); ngày bán do database quyết, FE không gửi sale_date. Sau ghi chỉ invalidate rồi đọc lại (ADR-102).
 type CuaToi = components["schemas"]["MyTableSessionNotes"];

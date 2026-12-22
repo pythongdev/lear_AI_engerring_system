@@ -8,7 +8,7 @@ import { loiChamSao } from "./loi-khach";
 
 const SAO = [1, 2, 3, 4, 5] as const;
 
-// T-522 (ADR-168 điểm 2 · 3 · 4): khối "Chấm bữa ăn" dưới thẻ Bàn đã gọi. Mã chấm lấy từ progress của chính useTheoDoi (cùng
+// T-522 (ADR-173 điểm 2 · 3 · 4): khối "Chấm bữa ăn" dưới thẻ Bàn đã gọi. Mã chấm lấy từ progress của chính useTheoDoi (cùng
 // khoá với BanDaGoi và /theo-doi — không gọi progress thêm) và giữ trong máy theo mã bàn; sau khi thu tiền progress không còn
 // phiên nhưng khối vẫn chấm bằng mã đã giữ. Hiện khi can_rate của backend — FE không tự xét hạn.
 export function ChamBuaAn({ ma }: { ma: string }) {

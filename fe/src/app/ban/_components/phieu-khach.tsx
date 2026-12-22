@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { call } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
+import type { DiaChi } from "@/lib/khach/so-dia-chi";
 import { dungLai, useNhapKhach } from "@/lib/nhap-khach";
 import { ghiBanTrenMay, ghiMaTrenMay } from "@/lib/khach/don-tren-may";
 import { SITE_NAME } from "@/lib/seo";
@@ -47,9 +48,10 @@ function DieuHuong({ toi }: { toi: string }) {
   return null;
 }
 
-export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
+export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
   ma?: string; nhan?: string; initialMenu: components["schemas"]["Menu"];
-  initialDelivery?: Pick<components["schemas"]["CustomerProfile"], "delivery_name" | "delivery_phone" | "delivery_address">;
+  /** TKK-05: sổ địa chỉ của khách đã đăng nhập (chỉ /dat-mon); giá trị khởi tạo, refetch không ghi đè nháp. */
+  soDiaChi?: DiaChi[];
 }) {
   const api = useApi();
   const qc = useQueryClient();
@@ -79,10 +81,16 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
     },
   });
   const [cach, setCach] = useState<"delivery" | "pickup" | "">("");
-  const [sdt, setSdt] = useState(initialDelivery?.delivery_phone ?? "");
-  const [diaChi, setDiaChi] = useState(initialDelivery?.delivery_address ?? "");
+  // TKK-05 (ADR-156 điểm 8): điền sẵn địa chỉ mặc định; chọn địa chỉ khác đã nhớ; sửa ở form chỉ cho đơn ấy, không ghi sổ.
+  const macDinh = soDiaChi?.find((d) => d.is_default) ?? soDiaChi?.[0];
+  const [chonDiaChi, setChonDiaChi] = useState<number | "khac">(macDinh?.delivery_address_id ?? "khac");
+  const [sdt, setSdt] = useState(macDinh?.recipient_phone ?? "");
+  const [diaChi, setDiaChi] = useState(macDinh?.address ?? "");
   const [gioCan, setGioCan] = useState("");
-  const [ten, setTen] = useState(initialDelivery?.delivery_name ?? "");
+  const [ten, setTen] = useState(macDinh?.recipient_name ?? "");
+  function chonTuSo(d: DiaChi) {
+    setChonDiaChi(d.delivery_address_id); setTen(d.recipient_name ?? ""); setSdt(d.recipient_phone); setDiaChi(d.address);
+  }
   const [ghiChu, setGhiChu] = useState("");
   const [bao, setBao] = useState<string | null>(null);
   const [chuyenToi, setChuyenToi] = useState<string | null>(null);
@@ -164,7 +172,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
       phieu.current = null;
       setChoGuiLai(false);
       sua(khoaNhap, []);
-      if (web) { setCach(""); setSdt(""); setDiaChi(""); setGioCan(""); setTen(""); setGhiChu(""); }
+      if (web) { setCach(""); setSdt(""); setDiaChi(""); setChonDiaChi("khac"); setGioCan(""); setTen(""); setGhiChu(""); }
       else { setLanSoan((n) => n + 1); window.scrollTo?.({ top: 0 }); }
       // QR-11: thẻ Bàn đã gọi đọc lại tiến độ bàn từ server (cùng khoá với /theo-doi), không ghi tay cache.
       if (p.loai === "qr") void qc.invalidateQueries({ queryKey: ["qr-codes", p.ma, "progress"] });
@@ -215,7 +223,12 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
             <label className="inline-flex min-h-11 items-center gap-2"><input type="radio" name="cach" checked={cach === "pickup"} onChange={() => setCach("pickup")} />Đến lấy</label>
           </fieldset>
           <label className="block">Số điện thoại<Input type="tel" required value={sdt} onChange={(e) => setSdt(e.target.value)} /></label>
-          {cach === "delivery" && <label className="block">Địa chỉ giao<Input required value={diaChi} onChange={(e) => setDiaChi(e.target.value)} /></label>}
+          {cach === "delivery" && !!soDiaChi?.length && <fieldset className="space-y-1" role="radiogroup" aria-label="Địa chỉ đã nhớ"><legend>Địa chỉ đã nhớ</legend>
+            {soDiaChi.map((d) => <label key={d.delivery_address_id} className="flex min-h-11 items-center gap-2"><input type="radio" name="dia-chi-da-nho" checked={chonDiaChi === d.delivery_address_id} onChange={() => chonTuSo(d)} />
+              <span className="min-w-0"><b className="block">{d.label}</b><small className="block break-words">{d.address}</small></span></label>)}
+            <label className="flex min-h-11 items-center gap-2"><input type="radio" name="dia-chi-da-nho" checked={chonDiaChi === "khac"} onChange={() => { setChonDiaChi("khac"); setDiaChi(""); }} />Địa chỉ khác</label>
+          </fieldset>}
+          {cach === "delivery" && <label className="block">Địa chỉ giao<Input required value={diaChi} onChange={(e) => { setDiaChi(e.target.value); setChonDiaChi("khac"); }} /></label>}
           <label className="block">Giờ cần hàng<Input type="datetime-local" required={cach === "pickup"} value={gioCan} onChange={(e) => setGioCan(e.target.value)} /></label>
           <p>Giờ quán: Asia/Ho_Chi_Minh (UTC+07:00).</p>
           <label className="block">Tên<Input value={ten} onChange={(e) => setTen(e.target.value)} /></label>

@@ -1,0 +1,12 @@
+# Ngoại lệ của phép so lược đồ sau mỗi lần lùi trong scripts/db-check.sh (TKK-04, ADR-170).
+#
+# Một dòng: <tên bước migration, không đuôi>  <bảng>  # <vì sao>
+# Từ lần lùi bước ấy trở xuống (cho tới khi bảng bị gỡ), lược đồ của <bảng> được so KHÔNG TÍNH thứ tự cột:
+# dòng cột trong CREATE TABLE shop.<bảng> và dòng GRANT/REVOKE … ON TABLE shop.<bảng> được xếp lại trước khi so.
+# Lý do duy nhất được nhận: bước ấy bỏ cột, và PostgreSQL chỉ thêm cột vào cuối bảng, nên bước lùi dựng lại
+# đủ cột, ràng buộc và quyền mà không trả được vị trí cũ. Mọi lệch khác của bảng ấy và của bảng khác vẫn đỏ.
+#
+# Ngoại lệ CÓ HẠN: dòng trỏ tới bước không còn file, dòng thiếu lý do sau #, hay lần lùi của bước ấy không lệch
+# gì so với lúc trước bước — db-check ĐỎ cho tới khi dòng đó bị sửa hay xoá.
+#
+20261221120000_bo_cot_giao_cu  customer_account  # TKK-04 bỏ bốn cột delivery_*; bước lùi dựng lại chúng ở cuối bảng

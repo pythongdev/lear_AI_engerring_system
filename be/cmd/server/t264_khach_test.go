@@ -128,14 +128,23 @@ func TestI035_KhachDangKyGiaoMatKhauVaOrigin(t *testing.T) {
 		t.Fatalf("đăng nhập: %d %v", st, b)
 	}
 	other := &http.Cookie{Name: cookieKhach, Value: t2}
-	delivery := map[string]any{"delivery_name": "Tên nhận", "delivery_phone": "+84 912 345 678", "delivery_address": "Địa chỉ nhớ"}
-	st, b, _ = f.goiKhach("PUT", "/customer-accounts/current/delivery-profile", delivery, c)
-	if st != 200 {
-		t.Fatalf("lưu giao: %d %v", st, b)
+	// TKK-04 (ADR-156 điểm 10): cửa đệm delivery-profile đã bỏ; lệnh ghi của khách ở ca này là thêm địa chỉ vào sổ.
+	delivery := map[string]any{"label": "Nhà", "recipient_name": "Tên nhận", "recipient_phone": "+84 912 345 678", "address": "Địa chỉ nhớ"}
+	st, b, _ = f.goiKhach("POST", "/customer-accounts/current/delivery-addresses", delivery, c)
+	if st != 201 || b["recipient_phone"] != "0912345678" {
+		t.Fatalf("thêm địa chỉ: %d %v", st, b)
 	}
 	st, b, _ = f.goiKhach("GET", "/customer-sessions/current", nil, c)
-	if st != 200 || b["phone"] != phone || b["email"] != nil || b["delivery_phone"] != "0912345678" {
+	if st != 200 || b["phone"] != phone || b["email"] != nil {
 		t.Fatal(b)
+	}
+	for _, k := range []string{"delivery_name", "delivery_phone", "delivery_address"} {
+		if _, co := b[k]; co {
+			t.Fatalf("hồ sơ còn trường %s: %v", k, b)
+		}
+	}
+	if st, b, _ = f.goiKhach("PUT", "/customer-accounts/current/delivery-profile", map[string]any{}, c); st != 404 {
+		t.Fatalf("cửa đệm còn: %d %v", st, b)
 	}
 	st, b, _ = f.goiKhach("PUT", "/customer-accounts/current/password", map[string]any{"current_password": "mat-khau-khach-1", "new_password": "mat-khau-khach-2"}, c)
 	if st != 200 {
@@ -148,7 +157,7 @@ func TestI035_KhachDangKyGiaoMatKhauVaOrigin(t *testing.T) {
 		t.Fatalf("phiên hiện tại bị khép: %d %v", st, b)
 	}
 	raw, _ := json.Marshal(delivery)
-	req, _ := http.NewRequest("PUT", f.server.URL+"/customer-accounts/current/delivery-profile", bytes.NewReader(raw))
+	req, _ := http.NewRequest("POST", f.server.URL+"/customer-accounts/current/delivery-addresses", bytes.NewReader(raw))
 	req.Header.Set("Origin", "https://khac.test")
 	req.AddCookie(c)
 	res, e := http.DefaultClient.Do(req)
@@ -158,14 +167,6 @@ func TestI035_KhachDangKyGiaoMatKhauVaOrigin(t *testing.T) {
 	res.Body.Close()
 	if res.StatusCode != 403 {
 		t.Fatalf("Origin khác: %d", res.StatusCode)
-	}
-	empty := map[string]any{"delivery_name": "", "delivery_phone": "", "delivery_address": ""}
-	if st, b, _ = f.goiKhach("PUT", "/customer-accounts/current/delivery-profile", empty, c); st != 200 {
-		t.Fatal(b)
-	}
-	st, b, _ = f.goiKhach("GET", "/customer-sessions/current", nil, c)
-	if st != 200 || b["delivery_name"] != nil || b["delivery_phone"] != nil || b["delivery_address"] != nil {
-		t.Fatal(b)
 	}
 	if st, b, _ = f.goiKhach("POST", "/customer-sessions/current/end", nil, c); st != 200 {
 		t.Fatal(b)

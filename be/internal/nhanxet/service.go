@@ -1,6 +1,6 @@
-// Package nhanxet giữ nhận xét của một phiên bàn (T-521, ADR-168): sao của khách theo mã phiên và khoá máy, chữ của người
+// Package nhanxet giữ nhận xét của một phiên bàn (T-521, ADR-173): sao của khách theo mã phiên và khoá máy, chữ của người
 // quán, ẩn có lý do của chủ quán, và hai cửa đọc. Tách khỏi package phien (đường tính tiền) vì nhận xét không chạm hoá đơn,
-// két hay đối soát (ADR-168 điểm 1). Hạn nhận dòng mới là MỘT hàm — conHan — cho cả cửa khách lẫn cửa người quán.
+// két hay đối soát (ADR-173 điểm 1). Hạn nhận dòng mới là MỘT hàm — conHan — cho cả cửa khách lẫn cửa người quán.
 package nhanxet
 
 import (
@@ -136,7 +136,7 @@ func ngayHoi(ctx context.Context, tx pgx.Tx, hoi *string) (string, error) {
 	return newRepository(tx).ngay(ctx, bayGio)
 }
 
-// conHan là hàm hạn DUY NHẤT (ADR-168 điểm 5): nhận khi phiên chưa đóng, hoặc đã đóng mà ngày bán lúc mở phiên bằng ngày
+// conHan là hàm hạn DUY NHẤT (ADR-173 điểm 5): nhận khi phiên chưa đóng, hoặc đã đóng mà ngày bán lúc mở phiên bằng ngày
 // bán hiện tại. Giờ hiện tại là đồng hồ giao dịch của database (ngayban.DongHo), quy ngày bằng múi giờ kết nối của quán.
 // Phiên không có trả table_session_not_found.
 func conHan(ctx context.Context, tx pgx.Tx, phienID int64) (bool, error) {
@@ -163,7 +163,7 @@ func phienTheoMa(ctx context.Context, tx pgx.Tx, ref string) (int64, error) {
 }
 
 // Cham: hình → mã phiên → hạn → khoá theo (phiên, máy) → thay lượt hiện hành (kể cả lượt đã ẩn) → thêm lượt mới, một
-// giao dịch (ADR-168 điểm 3 · 8). Khoá giữ hai lần chấm cùng máy nối đuôi nhau, nên chỉ mục một lượt hiện hành không bị đua.
+// giao dịch (ADR-173 điểm 3 · 8). Khoá giữ hai lần chấm cùng máy nối đuôi nhau, nên chỉ mục một lượt hiện hành không bị đua.
 func (s *Service) Cham(ctx context.Context, p YeuCauCham) (out LuotSao, err error) {
 	if p.RatingRef == nil || MaCham(*p.RatingRef) != nil {
 		return out, invalid("rating_ref")
@@ -310,7 +310,7 @@ func (s *Service) AnGhiChu(ctx context.Context, personID, id int64, p YeuCauAn) 
 	return
 }
 
-// Doc: lớp quay_hoac_chu_quan; chủ quán thấy cả dòng đã ẩn (ADR-168 điểm 7).
+// Doc: lớp quay_hoac_chu_quan; chủ quán thấy cả dòng đã ẩn (ADR-173 điểm 7).
 func (s *Service) Doc(ctx context.Context, personID int64, saleDate string) (out NhanXetNgay, err error) {
 	hoi, err := ngay(saleDate)
 	if err != nil {

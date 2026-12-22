@@ -1,4 +1,4 @@
-// T-522 (ADR-168 điểm 2 · 3 · 4): khối "Chấm bữa ăn" ở /ban/[ma]. Mã chấm rating_ref lấy từ progress (useTheoDoi, không gọi
+// T-522 (ADR-173 điểm 2 · 3 · 4): khối "Chấm bữa ăn" ở /ban/[ma]. Mã chấm rating_ref lấy từ progress (useTheoDoi, không gọi
 // progress thêm), giữ trong localStorage theo mã bàn; khoá máy device_key là UUID v4 chữ thường giữ trong localStorage.
 // Luật thay mã đã giữ — chủ repo chọn 2026-12-22 "Giữ cũ tới khi hết hạn": giữ mã cũ khi nó còn can_rate và máy chưa gửi lượt
 // gọi QR ở phiên mới; mã cũ hết hạn, không còn (table_session_not_found) hay máy gửi lượt ở phiên mới thì nhận mã mới.

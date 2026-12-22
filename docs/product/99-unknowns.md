@@ -226,7 +226,7 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 ### Đã có lời giải — không ghi lại thành Unknown nữa
 
 **Chủ repo chọn 2026-12-21 (T-519), trong câu hỏi có sẵn phương án** — lời đầy đủ ở `master_plan/shop-facts.md` §5.5, cơ
-chế ở **ADR-168**. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán. Câu hỏi cùng gốc: phiếu luồng bán tại bàn của
+chế ở **ADR-173**. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán. Câu hỏi cùng gốc: phiếu luồng bán tại bàn của
 chủ repo 2026-12-21, *"lấy thêm nhận xét của khách nữa hoặc chủ comment cho lượt phục vụ này"*.
 <a id="u-140"></a>**U-140** — nhận xét, ghi chú về *một lượt phục vụ* gắn vào đâu (phiên bàn · từng lượt gọi · hoá đơn):
 *"Phiên bàn"*.

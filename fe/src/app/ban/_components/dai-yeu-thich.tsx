@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Heart, Plus } from "lucide-react";
 import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
-import { guiDong, KHOA, soanDong, useGiaCacNhom, type Menu } from "@/components/khach/yeu-thich/du-lieu";
-import { moTaNgan, tenDong, tienDong } from "@/components/khach/yeu-thich/the";
+import { guiDong, hienDong, KHOA, soanDong, useGiaCacNhom, type Menu } from "@/components/khach/yeu-thich/du-lieu";
+import { anhDong, moTaNgan, tenDong, tienDong } from "@/components/khach/yeu-thich/the";
 import type { DongSoan } from "@/components/shared/bo-soan-mon";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
@@ -39,11 +39,10 @@ export function DaiYeuThich({ menu, menuReadAt, them }: { menu: Menu; menuReadAt
       <button type="button" onClick={() => void doc.refetch()}>Đọc lại</button></p>
     : doc.isPending ? <p className="dai-yt__loi">Đang tải món yêu thích…</p>
     : <ul className="dai-yt__hang">{lines.map((dong) => {
-      const d = guiDong(dong);
-      const ten = tenDong(d, menu);
-      const moTa = moTaNgan(d, menu);
-      const anh = dong.menu_combo_id !== null ? menu.combos.find((c) => c.menu_combo_id === dong.menu_combo_id)?.image_url
-        : menu.items.find((m) => m.menu_item_id === dong.menu_item_id)?.image_url;
+      const d = guiDong(dong), h = hienDong(dong);
+      const ten = tenDong(h, menu);
+      const moTa = moTaNgan(h, menu);
+      const anh = anhDong(h, menu);
       const i = conBan.indexOf(dong);
       const tienDongNay = i < 0 ? undefined : gia.data?.lines[i]?.line_total_vnd;
       const soan = dong.available ? soanDong(d, menu) : undefined;

@@ -11,10 +11,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Chỉ dữ liệu của phiên khách; dòng tim, bộ và dòng trong bộ theo id tăng. Giữ dòng ngừng bán, available=false và unavailable_code bằng mã gia.Tinh lúc đọc. Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Chỉ dữ liệu của phiên khách; dòng tim, bộ và dòng trong bộ theo id tăng. Giữ dòng ngừng bán, available=false và unavailable_code bằng mã gia.Tinh lúc đọc. Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         get: operations["customerFavourites"];
         put?: never;
-        /** @description Thả tim dưới khoá theo khách. Cùng món và tập lựa chọn, hoặc cùng combo và tập suất theo số combo thì cộng số lượng. Tổng vượt 99 trả invalid_request; dòng thứ 51 trả favourite_limit_reached (422). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Thả tim dưới khoá theo khách. Cùng món và tập lựa chọn, hoặc cùng combo và tập suất theo số combo thì cộng số lượng. Tổng vượt 99 trả invalid_request; dòng thứ 51 trả favourite_limit_reached (422). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         post: operations["createFavouriteLine"];
         delete?: never;
         options?: never;
@@ -30,7 +30,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Gỡ dòng tim cũ và các suất con, rồi thả tim hình mới theo luật gộp trong cùng giao dịch. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Gỡ dòng tim cũ và các suất con, rồi thả tim hình mới theo luật gộp trong cùng giao dịch. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         put: operations["updateFavouriteLine"];
         post?: never;
         delete?: never;
@@ -48,7 +48,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Đặt removed_at cho dòng tim và các suất con. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Đặt removed_at cho dòng tim và các suất con. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         post: operations["removeFavouriteLine"];
         delete?: never;
         options?: never;
@@ -65,7 +65,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Tạo bộ kèm dòng trong cùng giao dịch, không gộp dòng của bộ với dòng tim. Tối đa 20 bộ mỗi khách và 20 dòng mỗi bộ; vượt trả favourite_limit_reached (422). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Tạo bộ kèm dòng trong cùng giao dịch, không gộp dòng của bộ với dòng tim. Tối đa 20 bộ mỗi khách và 20 dòng mỗi bộ; vượt trả favourite_limit_reached (422). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         post: operations["createFavouriteSet"];
         delete?: never;
         options?: never;
@@ -81,7 +81,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Giữ kind; thay tên, gỡ mọi dòng cũ và thêm dòng mới trong cùng giao dịch. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Giữ kind; thay tên, gỡ mọi dòng cũ và thêm dòng mới trong cùng giao dịch. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         put: operations["updateFavouriteSet"];
         post?: never;
         delete?: never;
@@ -99,7 +99,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Đặt removed_at của bộ; bộ và các dòng không còn trong kết quả đọc. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Đặt removed_at của bộ; bộ và các dòng không còn trong kết quả đọc. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         post: operations["removeFavouriteSet"];
         delete?: never;
         options?: never;
@@ -2863,7 +2863,7 @@ export interface paths {
         put?: never;
         /**
          * Khách chấm sao cho phiên bàn của mình.
-         * @description Lớp cong_khai (ADR-168 điểm 3 · 4 · 5). Xét hình trước: rating_ref đúng 32 chữ hex thường (sai trả invalid_request field rating_ref), device_key là UUID chữ thường 8-4-4-4-12 (sai trả invalid_request field device_key), stars nguyên 1…5 (sai trả invalid_request field stars). rating_ref không thuộc phiên nào trả table_session_not_found (404). Hạn: phiên chưa đóng, hoặc đã đóng mà ngày bán lúc mở phiên bằng ngày bán hiện tại (giờ của database); quá hạn trả table_session_feedback_closed (409). Máy đã có lượt hiện hành thì trong cùng giao dịch đánh replaced_at lên lượt ấy (kể cả lượt đã bị ẩn) rồi thêm lượt mới; số cũ giữ nguyên làm vết. Trả lượt hiện hành của máy.
+         * @description Lớp cong_khai (ADR-173 điểm 3 · 4 · 5). Xét hình trước: rating_ref đúng 32 chữ hex thường (sai trả invalid_request field rating_ref), device_key là UUID chữ thường 8-4-4-4-12 (sai trả invalid_request field device_key), stars nguyên 1…5 (sai trả invalid_request field stars). rating_ref không thuộc phiên nào trả table_session_not_found (404). Hạn: phiên chưa đóng, hoặc đã đóng mà ngày bán lúc mở phiên bằng ngày bán hiện tại (giờ của database); quá hạn trả table_session_feedback_closed (409). Máy đã có lượt hiện hành thì trong cùng giao dịch đánh replaced_at lên lượt ấy (kể cả lượt đã bị ẩn) rồi thêm lượt mới; số cũ giữ nguyên làm vết. Trả lượt hiện hành của máy.
          */
         post: operations["rateTableSession"];
         delete?: never;
@@ -2881,7 +2881,7 @@ export interface paths {
         };
         /**
          * Máy này còn chấm được không và đã chấm mấy sao.
-         * @description Lớp cong_khai (ADR-168 điểm 4). rating_ref sai hình trả invalid_request field rating_ref; device_key thiếu hay sai hình trả invalid_request field device_key. Mã không thuộc phiên nào trả table_session_not_found (404). can_rate theo cùng hàm hạn của cửa chấm; my_stars là sao của lượt hiện hành của chính máy, null khi máy chưa chấm. Không trả sao của máy khác.
+         * @description Lớp cong_khai (ADR-173 điểm 4). rating_ref sai hình trả invalid_request field rating_ref; device_key thiếu hay sai hình trả invalid_request field device_key. Mã không thuộc phiên nào trả table_session_not_found (404). can_rate theo cùng hàm hạn của cửa chấm; my_stars là sao của lượt hiện hành của chính máy, null khi máy chưa chấm. Không trả sao của máy khác.
          */
         get: operations["getTableSessionRatingStatus"];
         put?: never;
@@ -2903,7 +2903,7 @@ export interface paths {
         put?: never;
         /**
          * Chủ quán ẩn một lượt sao, có lý do.
-         * @description Lớp chu_quan (ADR-168 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field table_session_rating_id), reason 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field reason). Lượt không có trả table_session_rating_not_found (404); đã ẩn trả table_session_rating_already_hidden (409). Ẩn ghi lúc, người của phiên và lý do một lần, là UPDATE có vết (lý do mã cửa nhanxet/an_sao); không bỏ ẩn, không xoá. Không xét hạn ngày bán.
+         * @description Lớp chu_quan (ADR-173 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field table_session_rating_id), reason 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field reason). Lượt không có trả table_session_rating_not_found (404); đã ẩn trả table_session_rating_already_hidden (409). Ẩn ghi lúc, người của phiên và lý do một lần, là UPDATE có vết (lý do mã cửa nhanxet/an_sao); không bỏ ẩn, không xoá. Không xét hạn ngày bán.
          */
         post: operations["hideTableSessionRating"];
         delete?: never;
@@ -2921,7 +2921,7 @@ export interface paths {
         };
         /**
          * Ghi chú phiên bàn của chính người đọc trong một ngày bán.
-         * @description Lớp nguoi_quan (ADR-168 điểm 7). Chỉ ghi chú do chính người của phiên viết, của các phiên mở trong ngày bán được hỏi, chưa bị ẩn, theo thứ tự ghi. Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401).
+         * @description Lớp nguoi_quan (ADR-173 điểm 7). Chỉ ghi chú do chính người của phiên viết, của các phiên mở trong ngày bán được hỏi, chưa bị ẩn, theo thứ tự ghi. Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401).
          */
         get: operations["listMyTableSessionNotes"];
         put?: never;
@@ -2943,7 +2943,7 @@ export interface paths {
         put?: never;
         /**
          * Chủ quán ẩn một ghi chú phiên bàn, có lý do.
-         * @description Lớp chu_quan (ADR-168 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field table_session_note_id), reason 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field reason). Ghi chú không có trả table_session_note_not_found (404); đã ẩn trả table_session_note_already_hidden (409). Ẩn ghi lúc, người của phiên và lý do một lần, là UPDATE có vết (lý do mã cửa nhanxet/an_ghi_chu); không bỏ ẩn, không xoá, không sửa chữ. Không xét hạn ngày bán.
+         * @description Lớp chu_quan (ADR-173 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field table_session_note_id), reason 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field reason). Ghi chú không có trả table_session_note_not_found (404); đã ẩn trả table_session_note_already_hidden (409). Ẩn ghi lúc, người của phiên và lý do một lần, là UPDATE có vết (lý do mã cửa nhanxet/an_ghi_chu); không bỏ ẩn, không xoá, không sửa chữ. Không xét hạn ngày bán.
          */
         post: operations["hideTableSessionNote"];
         delete?: never;
@@ -2961,7 +2961,7 @@ export interface paths {
         };
         /**
          * Sao và ghi chú của các phiên bàn trong một ngày bán.
-         * @description Lớp quay_hoac_chu_quan (ADR-168 điểm 7). Mỗi phiên mở trong ngày bán được hỏi mà có lượt sao hiện hành hoặc ghi chú hiện cho người đọc: bàn, giờ mở, giờ đóng (lúc ghi hoá đơn của phiên; null khi chưa đóng), từng lượt sao hiện hành (không cộng trung bình) và ghi chú, theo id phiên rồi id dòng. Chủ quán thấy cả dòng đã ẩn, kèm lúc, người và lý do; người đứng quầy không thấy dòng đã ẩn, và ba trường ẩn luôn null. Ngày cũ đọc được như ngày hiện tại. Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401); không đứng quầy và không phải chủ quán trả not_on_counter_duty (403).
+         * @description Lớp quay_hoac_chu_quan (ADR-173 điểm 7). Mỗi phiên mở trong ngày bán được hỏi mà có lượt sao hiện hành hoặc ghi chú hiện cho người đọc: bàn, giờ mở, giờ đóng (lúc ghi hoá đơn của phiên; null khi chưa đóng), từng lượt sao hiện hành (không cộng trung bình) và ghi chú, theo id phiên rồi id dòng. Chủ quán thấy cả dòng đã ẩn, kèm lúc, người và lý do; người đứng quầy không thấy dòng đã ẩn, và ba trường ẩn luôn null. Ngày cũ đọc được như ngày hiện tại. Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401); không đứng quầy và không phải chủ quán trả not_on_counter_duty (403).
          */
         get: operations["listTableSessionFeedback"];
         put?: never;
@@ -2983,7 +2983,7 @@ export interface paths {
         put?: never;
         /**
          * Người của quán ghi chú cho một phiên bàn.
-         * @description Lớp nguoi_quan (ADR-168 điểm 5 · 6). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field table_session_id), body 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field body). Người viết là người của phiên đăng nhập, thân không khai. Phiên không có trả table_session_not_found (404); quá hạn (cùng hàm hạn của cửa chấm sao) trả table_session_feedback_closed (409). Chữ không sửa được sau khi ghi.
+         * @description Lớp nguoi_quan (ADR-173 điểm 5 · 6). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field table_session_id), body 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field body). Người viết là người của phiên đăng nhập, thân không khai. Phiên không có trả table_session_not_found (404); quá hạn (cùng hàm hạn của cửa chấm sao) trả table_session_feedback_closed (409). Chữ không sửa được sau khi ghi.
          */
         post: operations["createTableSessionNote"];
         delete?: never;
@@ -3296,6 +3296,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Lớp quay_hoac_chu_quan (T-515, 2026-12-21; ADR-090 sửa đổi): người đứng quầy hoặc chủ quán bấm mẻ, mẻ mang người bấm; người ngoài quầy không phải chủ quán nhận not_on_counter_duty. */
         post: operations["makeProductionBatch"];
         delete?: never;
         options?: never;
@@ -3447,7 +3448,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Lớp quay; authz.Read kiểm người đang đứng quầy trước khi đọc, không ghi dữ liệu. Việc còn sống và nguồn chuyển hợp lệ của đơn huỷ, cùng các mẻ chưa lùi liên quan, đọc trong một câu SQL. T-217, 2026-10-20, phiếu Claude. */
+        /** @description Lớp quay_hoac_chu_quan (T-515, 2026-12-21; trước đó lớp quay); authz.Read kiểm người đang đứng quầy hoặc chủ quán trước khi đọc, không ghi dữ liệu; người ngoài quầy không phải chủ quán nhận not_on_counter_duty. Việc còn sống và nguồn chuyển hợp lệ của đơn huỷ, cùng các mẻ chưa lùi liên quan, đọc trong một câu SQL. T-217, 2026-10-20, phiếu Claude. */
         get: operations["counterStationJobs"];
         put?: never;
         post?: never;
@@ -3563,22 +3564,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["logoutCustomer"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/customer-accounts/current/delivery-profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["saveCustomerDelivery"];
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4217,7 +4202,7 @@ export interface components {
             identifier: string;
             password: string;
         };
-        /** @description delivery_name, delivery_phone, delivery_address đọc từ địa chỉ mặc định chưa bỏ của sổ (ADR-156 điểm 10). has_password cho biết tài khoản có mật khẩu (xác thực lại bằng current_password) hay tạo bằng nút Google (bằng google_credential) — ADR-156 Sửa đổi 2026-12-21. */
+        /** @description Bộ giao không còn ở hồ sơ — đọc sổ địa chỉ GET /customer-accounts/current/delivery-addresses (ADR-156 điểm 10, TKK-04). has_password cho biết tài khoản có mật khẩu (xác thực lại bằng current_password) hay tạo bằng nút Google (bằng google_credential) — ADR-156 Sửa đổi 2026-12-21. */
         CustomerProfile: {
             /** Format: int64 */
             customer_account_id: number;
@@ -4226,15 +4211,6 @@ export interface components {
             email: string | null;
             pending_email: string | null;
             has_password: boolean;
-            delivery_name: string | null;
-            delivery_phone: string | null;
-            delivery_address: string | null;
-        };
-        /** @description Lớp đệm (ADR-156 điểm 10) — đủ số và địa chỉ thì sửa địa chỉ mặc định của sổ, chưa có thì thêm nhãn Nhà; ba chuỗi rỗng thì bỏ địa chỉ mặc định; thiếu số hay địa chỉ mà không rỗng cả ba trả invalid_request trường thiếu. delivery_phone chuẩn hoá số điện thoại ADR-131. */
-        CustomerDelivery: {
-            delivery_name: string;
-            delivery_phone: string;
-            delivery_address: string;
         };
         CustomerPassword: {
             current_password: string;
@@ -4564,7 +4540,7 @@ export interface components {
             session: components["schemas"]["TableProgressSession"] | null;
         };
         TableProgressSession: {
-            /** @description Mã để khách chấm sao cho phiên này (ADR-168 điểm 2); trang QR giữ nó để chấm cả sau khi phiên đóng. Không phải id phiên. */
+            /** @description Mã để khách chấm sao cho phiên này (ADR-173 điểm 2); trang QR giữ nó để chấm cả sau khi phiên đóng. Không phải id phiên. */
             rating_ref: components["schemas"]["RatingRef"];
             /** @description Nhãn các bàn của phiên, cùng thứ tự service-board. */
             tables: string[];
@@ -4583,9 +4559,9 @@ export interface components {
             /** @description ADR-153 điểm 1 (QR-02): mỗi đơn chưa huỷ của phiên là một lượt, theo created_at rồi id đơn tăng dần. Tổng total_vnd các lượt khác awaiting_counter bằng lines_total_vnd. Rỗng là []. */
             rounds: components["schemas"]["TableProgressRound"][];
         };
-        /** @description Mã phiên đưa cho khách để chấm sao (ADR-168 điểm 2); 32 chữ hex thường, database sinh, không đổi. */
+        /** @description Mã phiên đưa cho khách để chấm sao (ADR-173 điểm 2); 32 chữ hex thường, database sinh, không đổi. */
         RatingRef: string;
-        /** @description Khoá máy — UUID chữ thường trang QR tự sinh và giữ (ADR-168 điểm 3). */
+        /** @description Khoá máy — UUID chữ thường trang QR tự sinh và giữ (ADR-173 điểm 3). */
         DeviceKey: string;
         TableSessionRatingInput: {
             rating_ref: components["schemas"]["RatingRef"];
@@ -4598,7 +4574,7 @@ export interface components {
             created_at: components["schemas"]["Instant"];
         };
         TableSessionRatingStatus: {
-            /** @description Còn trong hạn chấm (ADR-168 điểm 5). */
+            /** @description Còn trong hạn chấm (ADR-173 điểm 5). */
             can_rate: boolean;
             /** @description Sao của lượt hiện hành của chính máy; null khi máy chưa chấm. */
             my_stars: number | null;
@@ -6511,7 +6487,7 @@ export interface components {
             /** Format: int32 */
             quantity?: number;
         };
-        /** @description Dòng gốc đã chuẩn hoá, không có giá, tên món hay ảnh. Đúng một mã món hoặc combo khác null. option_ids xếp tăng; dòng combo trả []. portions của dòng món là []; của combo theo id suất tăng, tổng suất giữ nguyên như gia.Tinh nhận, một nhóm lớn có thể tách thành nhiều nhóm cùng hình. available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán. */
+        /** @description Dòng gốc đã chuẩn hoá, không có giá. Đúng một mã món hoặc combo khác null. option_ids xếp tăng; dòng combo trả []. portions của dòng món là []; của combo theo id suất tăng, tổng suất giữ nguyên như gia.Tinh nhận, một nhóm lớn có thể tách thành nhiều nhóm cùng hình. available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán. item_name là tên món, hoặc tên combo với dòng combo; option_names cùng thứ tự option_ids. Tên đọc từ bảng thực đơn lúc đọc, kể cả món đã ngừng bán, combo hay lựa chọn đã ẩn; không cất vào yêu thích (ADR-169). image_url là đường đọc ảnh hiện hành của món (/menu-items/{id}/image) hay combo (/menu-combos/{id}/image), null khi chưa có ảnh; đọc lúc đọc kể cả món đã ngừng bán hay combo đã ẩn, suất không mang ảnh (ADR-171). Chỉ để hiện: lệnh ghi và POST /price-quotes không nhận tên hay ảnh. */
         FavouriteLine: {
             /** Format: int64 */
             favourite_line_id: number;
@@ -6520,27 +6496,48 @@ export interface components {
             /** Format: int64 */
             menu_combo_id: number | null;
             option_ids: number[];
-            portions: components["schemas"]["PriceLinePortion"][];
+            portions: components["schemas"]["FavouriteLinePortion"][];
             /** Format: int32 */
             quantity: number;
             available: boolean;
             unavailable_code: components["schemas"]["ErrorCode"] | null;
+            item_name: string;
+            option_names: string[];
+            image_url: string | null;
         };
-        /** @description Tạo bộ yêu cầu kind, name và lines. Tên rỗng sau btrim, dài quá 60 ký tự, kind lạ hoặc không dòng nào trả invalid_request. Quá 20 dòng trả favourite_limit_reached (422). Các dòng được kiểm cùng gia.Tinh; không gộp dòng trùng trong bộ. */
+        /** @description Một nhóm suất của dòng combo yêu thích: hình PriceLinePortion cộng tên món và tên lựa chọn (cùng thứ tự option_ids), đọc từ bảng thực đơn lúc đọc kể cả món đã ngừng bán (ADR-169). */
+        FavouriteLinePortion: {
+            /** Format: int64 */
+            menu_item_id: number;
+            /** Format: int32 */
+            quantity: number;
+            option_ids: number[];
+            item_name: string;
+            option_names: string[];
+        };
+        /** @description Tạo bộ yêu cầu kind, name và lines. Tên rỗng sau btrim, dài quá 60 ký tự, kind lạ hoặc không dòng nào trả invalid_request. Quá 20 dòng trả favourite_limit_reached (422). Các dòng được kiểm cùng gia.Tinh; không gộp dòng trùng trong bộ. image_key (ADR-168) là khoá ảnh trình bày trong FavouriteSetImageKey hoặc null; thiếu = null, nên PUT không gửi là bỏ ảnh; khoá ngoài danh sách hoặc sai kiểu trả invalid_request field image_key. */
         FavouriteSetInput: {
             /** @enum {string} */
             kind: "rieng" | "da_luu";
             name: string;
+            image_key?: components["schemas"]["FavouriteSetImageKey"] | null;
             lines: components["schemas"]["FavouriteLineInput"][];
         } & {
             [key: string]: unknown;
         };
+        /**
+         * @description ADR-168: khoá ảnh trình bày khách chọn cho bộ món; FE ánh xạ khoá sang tệp trong fe/public/images/san-pham/. Danh sách này là owner duy nhất (backend đọc lại lúc test); thêm hay bỏ ảnh là đổi hợp đồng.
+         * @enum {string}
+         */
+        FavouriteSetImageKey: "suat-trung" | "suat-gio" | "suat-day-du" | "day-du-trung-chin" | "dia-banh-cuon" | "banh-cuon-canh" | "gio" | "banh-trung" | "mam-combo";
         FavouriteSet: {
             /** Format: int64 */
             favourite_set_id: number;
             /** @enum {string} */
             kind: "rieng" | "da_luu";
             name: string;
+            /** @description null khi chưa chọn, hoặc khi khoá đã lưu không còn trong FavouriteSetImageKey (ADR-168 điểm 4: bộ về ô trống; dòng giữ khoá cũ tới lần lưu sau). */
+            image_key: components["schemas"]["FavouriteSetImageKey"] | null;
             /** @description Các dòng gốc chưa gỡ trong bộ, theo id tăng; suất con lồng trong portions. */
             lines: components["schemas"]["FavouriteLine"][];
         };
@@ -6951,6 +6948,7 @@ export interface operations {
             content: {
                 "application/json": {
                     name: components["schemas"]["FavouriteSetInput"]["name"];
+                    image_key?: components["schemas"]["FavouriteSetInput"]["image_key"];
                     lines: components["schemas"]["FavouriteSetInput"]["lines"];
                 } & {
                     [key: string]: unknown;
@@ -14409,39 +14407,6 @@ export interface operations {
             };
         };
     };
-    saveCustomerDelivery: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CustomerDelivery"];
-            };
-        };
-        responses: {
-            /** @description Thành công theo ADR-131. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerOK"];
-                };
-            };
-            /** @description Lỗi theo ErrorCode và x-http-status. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
     customerOrders: {
         parameters: {
             query?: {
@@ -15058,5 +15023,6 @@ export const paperEntryRequestKindValues: ReadonlyArray<FlattenedDeepRequired<co
 export const paperEntryRequestHandover_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaperEntryRequest"]["handover_code"]> = ["shop_pickup", "door_delivery"];
 export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ErrorCode"]> = ["favourite_line_not_found", "favourite_set_not_found", "favourite_limit_reached", "delivery_address_limit_reached", "delivery_address_not_found", "leave_date_in_past", "leave_notice_day_taken", "leave_day_attendance_ticked", "leave_notice_not_found", "leave_notice_cancel_closed", "arrival_notice_not_found", "arrival_notice_replaced", "identifier_invalid", "contact_required", "phone_taken", "google_login_disabled", "google_token_invalid", "login_failed", "menu_combo_not_found", "menu_combo_hidden", "menu_combo_image_missing", "menu_combo_update_in_sales_hours", "menu_combo_price_in_sales_hours", "menu_combo_item_not_found", "menu_combo_surcharge_in_sales_hours", "combo_portions_mismatch", "menu_category_not_found", "menu_category_hidden", "menu_category_name_taken", "menu_item_already_in_category", "menu_item_image_missing", "expense_category_not_found", "expense_not_found", "expense_item_in_use", "expense_category_in_use", "expense_item_name_taken", "expense_item_not_found", "expense_item_not_stopped", "expense_item_move_not_allowed", "supply_item_already_linked", "supply_item_stopped", "supply_item_unit_already_set", "supply_day_entry_already_recorded", "supply_item_name_taken", "supply_day_entry_not_found", "assigned_task_guide_not_found", "assigned_task_guide_hidden", "assigned_task_guide_not_text", "assigned_task_guide_file_missing", "file_too_large", "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "training_record_not_found", "training_record_hidden", "staff_review_period_taken", "staff_review_not_found", "staff_review_hidden", "staff_note_not_found", "staff_note_hidden", "assigned_task_not_found", "person_not_found", "assigned_task_hidden", "assigned_task_already_done", "assigned_task_not_done", "supply_item_not_found", "expense_category_name_taken", "username_taken", "email_taken", "password_too_short", "invalid_credentials", "login_temporarily_blocked", "verification_invalid", "no_pending_email", "verification_rate_limited", "reset_token_invalid", "account_not_pending", "account_not_active", "account_not_locked", "account_person_is_owner", "cross_origin_write", "order_intake_already_paused", "order_intake_not_paused", "shop_already_blind", "shop_not_blind", "intake_state_changed", "internal_error", "invalid_request", "unauthenticated", "not_on_counter_duty", "counter_duty_changed", "owner_only", "qr_code_not_current", "dining_table_not_found", "qr_code_issue_conflict", "menu_item_name_conflict", "menu_item_component_conflict", "menu_component_name_conflict", "menu_item_not_found", "menu_option_not_found", "option_group_not_found", "menu_option_name_taken", "menu_option_hidden", "menu_option_not_hidden", "menu_option_is_default", "menu_component_not_found", "menu_item_component_not_found", "menu_item_discontinued", "menu_item_not_discontinued", "option_combination_invalid", "message_recipient_invalid", "station_message_not_found", "quick_reminder_not_found", "quick_note_not_found", "quick_note_done", "quick_note_recording_exists", "quick_note_recording_missing", "pay_rhythm_not_set", "wage_entry_exists", "wage_entry_not_found", "submission_code_conflict", "dining_table_needs_cleaning", "dining_table_not_needing_cleaning", "sales_order_not_found", "order_callback_not_found", "table_session_not_found", "table_session_feedback_closed", "table_session_rating_not_found", "table_session_note_not_found", "table_session_rating_already_hidden", "table_session_note_already_hidden", "order_transition_not_allowed", "table_session_transition_not_allowed", "payment_parts_mismatch", "debtor_name_mismatch", "order_intake_paused", "outside_selling_hours", "shop_not_seeing_orders", "delivery_jobs_not_made", "debt_note_required", "order_handover_mismatch", "order_jobs_not_served", "prepayment_balance_exceeded", "bill_not_found", "prepayment_not_found", "bill_has_no_debt", "debt_already_settled", "debt_overpaid", "order_not_prepayable", "prepayment_already_received", "opening_float_already_declared", "cash_count_already_recorded", "sale_day_reconciled", "cash_day_incomplete", "sale_day_not_reconciled", "sale_day_already_reconciled", "paper_ledger_missing", "paper_position_already_entered", "paper_ledger_already_declared", "paper_entries_pending", "gap_explanation_required", "station_job_not_found", "station_job_transition_not_allowed", "production_batch_not_found", "production_batch_already_rolled_back", "production_batch_has_discarded_jobs", "production_batch_has_served_units", "station_job_has_wrong_make_note", "transfer_source_not_available", "transfer_target_not_waiting", "wrong_make_note_not_allowed", "wrong_make_note_not_found", "wrong_make_note_already_cancelled", "served_quantity_exceeds_made"];
 export const favouriteSetInputKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSetInput"]["kind"]> = ["rieng", "da_luu"];
+export const favouriteSetImageKeyValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSetImageKey"]> = ["suat-trung", "suat-gio", "suat-day-du", "day-du-trung-chin", "dia-banh-cuon", "banh-cuon-canh", "gio", "banh-trung", "mam-combo"];
 export const favouriteSetKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSet"]["kind"]> = ["rieng", "da_luu"];
 export const itemComponentAddComponentStation_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ItemComponentAdd"]["component"]["station_code"]> = ["quay", "trang_banh", "gap_banh", "canh", "don_ban"];

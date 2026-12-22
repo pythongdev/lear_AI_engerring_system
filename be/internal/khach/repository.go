@@ -50,14 +50,6 @@ func (r repository) profile(ctx context.Context, id int64) (Profile, error) {
 	case !errors.Is(e, pgx.ErrNoRows):
 		return Profile{}, e
 	}
-	d, e := r.MacDinh(ctx, id)
-	if errors.Is(e, pgx.ErrNoRows) {
-		return p, nil
-	}
-	if e != nil {
-		return Profile{}, e
-	}
-	p.DeliveryName, p.DeliveryPhone, p.DeliveryAddress = pointer(d.RecipientName), &d.RecipientPhone, &d.Address
 	return p, nil
 }
 func (r repository) orders(ctx context.Context, id, before int64, limit int32) ([]sqlcgen.DonRow, error) {

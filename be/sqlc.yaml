@@ -346,7 +346,6 @@ sql:
       - internal/khach/sql/dang_nhap
       - internal/khach/sql/dang_xuat
       - internal/khach/sql/doi_mat_khau
-      - internal/khach/sql/luu_giao
       - internal/khach/sql/dat_lai
       - internal/khach/sql/yeu_cau_dat_lai
       - internal/khach/sql/mo_phien

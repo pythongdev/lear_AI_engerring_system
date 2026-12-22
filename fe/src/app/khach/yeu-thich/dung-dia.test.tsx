@@ -20,8 +20,9 @@ const menu: Menu = { categories: [], items: [
   { menu_item_id: 17, item_name: "Bánh cuốn", quantity: 3, option_groups: [nhan], surcharges: [] },
   { menu_item_id: 19, item_name: "Giò bán rời", quantity: 1, option_groups: [], surcharges: [] },
 ] }] };
-const tim: Dong = { favourite_line_id: 1, menu_item_id: 17, menu_combo_id: null, quantity: 1, option_ids: [12], portions: [], available: true, unavailable_code: null };
-const bo = (lines: Dong[]): HopBo => ({ kind: "rieng", bo: { favourite_set_id: 7, kind: "rieng", name: "Bộ của tôi", lines } });
+const tim: Dong = { favourite_line_id: 1, menu_item_id: 17, menu_combo_id: null, quantity: 1, option_ids: [12], portions: [], available: true, unavailable_code: null, image_url: null,
+  item_name: "Bánh cuốn", option_names: menu.items.flatMap((m) => m.option_groups).flatMap((g) => g.options).filter((o) => o.menu_option_id === 12).map((o) => o.option_name) };
+const bo = (lines: Dong[]): HopBo => ({ kind: "rieng", bo: { favourite_set_id: 7, kind: "rieng", name: "Bộ của tôi", image_key: null, lines } });
 let reduce = false;
 const animateCu = Object.getOwnPropertyDescriptor(Element.prototype, "animate");
 beforeEach(() => {
@@ -132,6 +133,18 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
     expect(screen.getByText("12.345đ")).toBeTruthy();
     expect(r.calls).toEqual(Array.from({ length: 2 }, () => ({ method: "POST", path: "/price-quotes", body: { lines: [{ menu_item_id: 17, option_ids: [11], quantity: 1 }] } })));
   });
+  it("YEUTHICHMOI-13: sửa bộ có món đã ngừng bán (không còn trên menu) — phiếu bếp ghi tên, lựa chọn backend trả; lưu không mang tên", async () => {
+    const ngung: Dong = { ...tim, favourite_line_id: 3, menu_item_id: 99, option_ids: [991], available: false, unavailable_code: "menu_item_discontinued",
+      item_name: "Bánh cuốn tôm", option_names: ["Tôm"] };
+    const r = mo({ hop: bo([ngung, { ...tim, favourite_line_id: 2 }]) });
+    bam(/^Phiếu bếp/);
+    const het = screen.getByRole("region", { name: "Dòng 1: Bánh cuốn tôm" });
+    expect(within(het).getByText("Tôm")).toBeTruthy();
+    expect(screen.queryByText(/không còn trên thực đơn/)).toBeNull();
+    bam(/Bỏ Bánh cuốn tôm/i); denLuu(); bam("Lưu");
+    await waitFor(() => expect(r.writes()).toHaveLength(1));
+    expect(JSON.stringify(r.writes()[0].body)).not.toMatch(/item_name|option_names/);
+  });
   it("dòng hết bán vẫn trên phiếu, không gửi giá; ánh xạ giá các dòng còn bán, phải bỏ mới lưu", async () => {
     const r = mo({ hop: bo([{ ...tim, available: false }, { ...tim, favourite_line_id: 2, menu_item_id: 19, option_ids: [], quantity: 2 }]) });
     bam(/^Phiếu bếp/);
@@ -143,7 +156,7 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
     denLuu(); expect(screen.getByRole("button", { name: "Lưu" }).hasAttribute("disabled")).toBe(true);
     bam(/Bỏ BÁNH CUỐN/i); bam("Lưu");
     await waitFor(() => expect(r.writes()).toHaveLength(1));
-    expect(r.writes()[0]).toEqual({ method: "PUT", path: "/customer-accounts/current/favourite-sets/7", body: { name: "Bộ của tôi", lines: [{ menu_item_id: 19, option_ids: [], quantity: 2 }] } });
+    expect(r.writes()[0]).toEqual({ method: "PUT", path: "/customer-accounts/current/favourite-sets/7", body: { name: "Bộ của tôi", image_key: null, lines: [{ menu_item_id: 19, option_ids: [], quantity: 2 }] } });
   });
   it("thêm vào giỏ chép các dòng còn bán, suất combo và báo link; không gửi lệnh ghi", () => {
     useNhapKhach.setState({ gio: { web: [{ menu_item_id: 19, option_ids: [], quantity: 1 }] } });
@@ -177,7 +190,7 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
     const save = screen.getByRole("button", { name: "Lưu" }); fireEvent.click(save); fireEvent.click(save);
     await waitFor(() => expect(r.writes()).toHaveLength(1));
     bam("Đóng màn dựng bộ món"); fireEvent.keyDown(document, { key: "Escape" }); expect(r.dong).not.toHaveBeenCalled();
-    expect(r.writes()[0]).toEqual({ method: "POST", path: "/customer-accounts/current/favourite-sets", body: { kind: "rieng", name: "Bữa sáng", lines: [{ menu_item_id: 17, option_ids: [11], quantity: 1 }] } });
+    expect(r.writes()[0]).toEqual({ method: "POST", path: "/customer-accounts/current/favourite-sets", body: { kind: "rieng", name: "Bữa sáng", image_key: null, lines: [{ menu_item_id: 17, option_ids: [11], quantity: 1 }] } });
     await act(async () => resolve({ status: 401, body: { code: "unauthenticated" } }));
     expect(r.moiDangNhap).toHaveBeenCalledTimes(1); expect(r.dong).not.toHaveBeenCalled();
   });

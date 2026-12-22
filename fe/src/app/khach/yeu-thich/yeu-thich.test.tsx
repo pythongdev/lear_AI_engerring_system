@@ -9,8 +9,8 @@
 //     id dòng, không cờ). Giá dòng = lines[i].line_total_vnd, tổng nhóm = total_vnd của chính lần gọi ấy — FE không cộng tiền
 //     (check-fe-rules cong-tien). Bảng giá trong GET /menu và price_vnd của combo không bao giờ hiện ra.
 //   - Số tiền hiện thành một nút chữ riêng, đúng `tien()` của `dong-mon-da-ghi` (ví dụ "81.001đ"), không dính chữ khác.
-//   - Mỗi dòng là một <article aria-label="{tên món hoặc combo}">; dòng có món không còn trên thực đơn mang tên
-//     "Món không còn trên thực đơn". YEUTHICH-04: dòng available=false hiện "Tạm hết", "Không tính giá" và nút "Tạm hết hôm nay" bị khoá.
+//   - Mỗi dòng là một <article aria-label="{tên món hoặc combo}">; tên lấy từ item_name của dòng (ADR-169), kể cả món đã
+//     ngừng bán không còn trên GET /menu (fixture: món 9 "Bánh cuốn tôm"). YEUTHICH-04: dòng available=false hiện "Tạm hết", "Không tính giá" và nút "Tạm hết hôm nay" bị khoá.
 //   - Nút: "Bỏ {tên} khỏi yêu thích", "Tăng {tên}", "Thêm vào giỏ" (trong thẻ dòng và thẻ bộ), "Thêm tất cả vào giỏ", "Lưu thành bộ"
 //     → hộp có ô "Tên bộ" và nút "Lưu bộ", nút mở "Bộ đã lưu". Bộ `rieng` nằm trong vùng "Bộ món của bạn"; bộ `da_luu` chỉ hiện
 //     sau khi mở "Bộ đã lưu". Mỗi bộ là <article aria-label="{tên bộ}">.
@@ -23,6 +23,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 import { YeuThichKhach } from "@/components/khach/yeu-thich";
+import { nhanBuoc } from "@/components/khach/yeu-thich/dung-dia";
 
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({
@@ -50,10 +51,18 @@ const menu = {
     { menu_item_id: 1, item_name: "Bánh cuốn", quantity: 2, option_groups: [nhan, luong], surcharges: [] },
   ] }],
 };
+// Tên backend đọc từ bảng thực đơn lúc đọc (ADR-169) — có cả món 9 và lựa chọn 91 đã ngừng bán, không có trên GET /menu.
+const TEN: Record<number, string> = { 1: "Bánh cuốn", 2: "Canh", 9: "Bánh cuốn tôm" };
+const TEN_CHON: Record<number, string> = { 11: "Thịt", 12: "Chay", 21: "Thường", 22: "Nhiều", 91: "Tôm" };
+// Đường ảnh backend trả cùng dòng (ADR-171): món có ảnh tải lên, kể cả khi đã ngừng bán; chưa có ảnh là null.
+const ANH: Record<number, string> = { 1: "/menu-items/1/image" };
 const dongMon = (id: number, menu_item_id: number, option_ids: number[], quantity: number, available = true, unavailable_code: string | null = null) =>
-  ({ favourite_line_id: id, menu_item_id, menu_combo_id: null, option_ids, portions: [], quantity, available, unavailable_code });
+  ({ favourite_line_id: id, menu_item_id, menu_combo_id: null, option_ids, portions: [], quantity, available, unavailable_code,
+    item_name: TEN[menu_item_id], option_names: option_ids.map((v) => TEN_CHON[v]), image_url: ANH[menu_item_id] ?? null });
+const suatCo = (menu_item_id: number, quantity: number, option_ids: number[]) =>
+  ({ menu_item_id, quantity, option_ids, item_name: TEN[menu_item_id], option_names: option_ids.map((v) => TEN_CHON[v]) });
 const dongCombo = { favourite_line_id: 102, menu_item_id: null, menu_combo_id: 5, option_ids: [], quantity: 1, available: true, unavailable_code: null,
-  portions: [{ menu_item_id: 1, quantity: 2, option_ids: [11, 21] }, { menu_item_id: 2, quantity: 1, option_ids: [] }] };
+  item_name: "Suất giò", option_names: [], image_url: null, portions: [suatCo(1, 2, [11, 21]), suatCo(2, 1, [])] };
 const yeuThich = {
   lines: [dongMon(101, 1, [11, 22], 2), dongCombo, dongMon(103, 9, [], 1, false, "menu_item_discontinued")],
   sets: [
@@ -154,16 +163,16 @@ describe("YT-05 trang Yêu thích — đọc và giá", () => {
   });
   it("món hết bán: nhãn Tạm hết, không tính giá, nút thêm bị khoá, không gửi đi tính giá", async () => {
     const { calls } = mo();
-    const het = await the("Món không còn trên thực đơn");
+    const het = await the("Bánh cuốn tôm");
     expect(within(het).getByText("Tạm hết")).toBeTruthy();
     expect(within(het).getByText("Không tính giá")).toBeTruthy();
-    const nutThem = within(het).getByRole("button", { name: "Tạm hết hôm nay: Món không còn trên thực đơn" });
+    const nutThem = within(het).getByRole("button", { name: "Tạm hết hôm nay: Bánh cuốn tôm" });
     expect(nutThem.textContent).toBe("Tạm hết hôm nay");
     expect(nutThem.hasAttribute("disabled")).toBe(true);
     fireEvent.click(nutThem);
     expect(useNhapKhach.getState().gio.web ?? []).toHaveLength(0);
-    expect(within(het).getByRole("button", { name: "Tăng Món không còn trên thực đơn" }).hasAttribute("disabled")).toBe(true);
-    expect(within(het).getByRole("button", { name: "Giảm Món không còn trên thực đơn" }).hasAttribute("disabled")).toBe(true);
+    expect(within(het).getByRole("button", { name: "Tăng Bánh cuốn tôm" }).hasAttribute("disabled")).toBe(true);
+    expect(within(het).getByRole("button", { name: "Giảm Bánh cuốn tôm" }).hasAttribute("disabled")).toBe(true);
     expect(within(het).queryByText(/\d+\.\d{3}đ/)).toBeNull();
     await screen.findByText("99.991đ");
     expect(JSON.stringify(tinhGia(calls).map((g) => g.body))).not.toContain("\"menu_item_id\":9");
@@ -214,7 +223,7 @@ describe("YT-05 trang Yêu thích — bộ món", () => {
     await waitFor(() => expect(docTim(calls)).toHaveLength(2));
     const tao = calls.filter((g) => g.method === "POST" && g.path === "/customer-accounts/current/favourite-sets");
     expect(tao).toHaveLength(1);
-    expect(tao[0].body).toEqual({ kind: "da_luu", name: "Cả nhà", lines: guiTim });
+    expect(tao[0].body).toEqual({ kind: "da_luu", name: "Cả nhà", image_key: null, lines: guiTim });
   });
 });
 
@@ -286,11 +295,11 @@ describe("YEUTHICHMOI-02 thẻ món nằm ngang theo bản thiết kế v2", () 
     const banh = await the("Bánh cuốn");
     expect(within(banh).getByRole("button", { name: "Thêm Bánh cuốn vào giỏ" }).getAttribute("data-variant")).toBe("outline");
     expect(within(banh).getByText("Món lẻ")).toBeTruthy();
-    const het = await the("Món không còn trên thực đơn");
+    const het = await the("Bánh cuốn tôm");
     expect(within(het).getByText("Tạm hết")).toBeTruthy();
     expect(within(het).getByText("Không tính giá")).toBeTruthy();
     expect(within(het).getByText("Không có lựa chọn")).toBeTruthy();
-    const nut = within(het).getByRole("button", { name: "Tạm hết hôm nay: Món không còn trên thực đơn" }) as HTMLButtonElement;
+    const nut = within(het).getByRole("button", { name: "Tạm hết hôm nay: Bánh cuốn tôm" }) as HTMLButtonElement;
     expect(nut.disabled).toBe(true);
     expect(nut.getAttribute("data-variant")).toBe("ghost");
     expect(within(await the("Suất giò")).getByText("Combo")).toBeTruthy();
@@ -302,9 +311,9 @@ describe("YEUTHICHMOI-02 thẻ món nằm ngang theo bản thiết kế v2", () 
     fireEvent.click(within(within(vung).getByRole("group", { name: "Dạng hiển thị món yêu thích" })).getByRole("button", { name: "Danh sách" }));
     const banh = within(vung).getByRole("listitem", { name: "Bánh cuốn" });
     expect(within(banh).getByText("×2")).toBeTruthy();
-    const het = within(vung).getByRole("listitem", { name: "Món không còn trên thực đơn" });
+    const het = within(vung).getByRole("listitem", { name: "Bánh cuốn tôm" });
     expect(within(het).getByText("Tạm hết")).toBeTruthy();
-    expect((within(het).getByRole("button", { name: "Thêm Món không còn trên thực đơn vào giỏ" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(het).getByRole("button", { name: "Thêm Bánh cuốn tôm vào giỏ" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 
@@ -332,7 +341,7 @@ describe("YEUTHICHMOI-03 thanh dính đáy", () => {
   });
   it("chỉ còn dòng hết bán: hai nút tắt, không gọi tính giá", async () => {
     const { calls } = mo(undefined, () => ({ status: 200, body: { lines: [dongMon(103, 9, [], 1, false, "menu_item_discontinued")], sets: [] } }));
-    await the("Món không còn trên thực đơn");
+    await the("Bánh cuốn tôm");
     const thanh = document.querySelector<HTMLElement>(".yt-bar")!;
     expect((within(thanh).getByRole("button", { name: "Lưu thành bộ" }) as HTMLButtonElement).disabled).toBe(true);
     expect((within(thanh).getByRole("button", { name: "Thêm tất cả vào giỏ" }) as HTMLButtonElement).disabled).toBe(true);
@@ -417,7 +426,7 @@ describe("YEUTHICH-05 chuyển dạng xem Thẻ · Danh sách · Gọn", () => {
     const vung = screen.getByRole("region", { name: "Món yêu thích" });
     const dang = within(vung).getByRole("group", { name: "Dạng hiển thị món yêu thích" });
     expect(within(dang).getByRole("button", { name: "Thẻ", pressed: true })).toBeTruthy();
-    const ten = ["Bánh cuốn", "Suất giò", "Món không còn trên thực đơn"];
+    const ten = ["Bánh cuốn", "Suất giò", "Bánh cuốn tôm"];
     expect(within(vung).getAllByRole("article").map((a) => a.getAttribute("aria-label"))).toEqual(ten);
     expect(within(vung).getByText("Tạm hết")).toBeTruthy();
 
@@ -430,9 +439,9 @@ describe("YEUTHICH-05 chuyển dạng xem Thẻ · Danh sách · Gọn", () => {
     fireEvent.click(within(dang).getByRole("button", { name: "Gọn" }));
     expect(within(vung).getByRole("list", { name: "Còn bán (2)" })).toBeTruthy();
     const het = within(vung).getByRole("list", { name: "Tạm hết (1)" });
-    expect(within(het).getAllByRole("listitem").map((a) => a.getAttribute("aria-label"))).toEqual(["Món không còn trên thực đơn"]);
+    expect(within(het).getAllByRole("listitem").map((a) => a.getAttribute("aria-label"))).toEqual(["Bánh cuốn tôm"]);
     expect(within(vung).getAllByRole("listitem")).toHaveLength(3);
-    expect(within(het).getByRole("button", { name: "Thêm Món không còn trên thực đơn vào giỏ" }).hasAttribute("disabled")).toBe(true);
+    expect(within(het).getByRole("button", { name: "Thêm Bánh cuốn tôm vào giỏ" }).hasAttribute("disabled")).toBe(true);
     expect(calls.filter((g) => g.method !== "GET" && g.path !== "/price-quotes")).toHaveLength(0);
   });
 
@@ -494,5 +503,85 @@ describe("YEUTHICH-06 Bộ đã lưu và Lưu thành bộ là ngăn đáy", () =
     expect(calls.filter((g) => g.method !== "GET" && g.path !== "/price-quotes")).toHaveLength(0);
     fireEvent.click(within(nhom).getByRole("button", { name: "Huỷ" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});
+
+describe("YEUTHICHMOI-12 dải bốn bước ở khối Tạo món yêu thích", () => {
+  it("danh sách có thứ tự nhãn Bốn bước dựng bộ món, tên bước cùng nguồn nhanBuoc của màn dựng, nằm trên nút Tạo", async () => {
+    mo();
+    const buoc = await screen.findByRole("list", { name: "Bốn bước dựng bộ món" });
+    expect(buoc.tagName).toBe("OL");
+    const ten = within(buoc).getAllByRole("listitem").map((li) => li.textContent);
+    expect(ten).toEqual([...nhanBuoc]);
+    expect(ten).toEqual(["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên"]);
+    const nut = screen.getByRole("button", { name: "Tạo món yêu thích" });
+    expect(buoc.compareDocumentPosition(nut) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it("chưa đăng nhập: không có dải bốn bước", async () => {
+    mo(undefined, () => ({ status: 401, body: { code: "unauthenticated" } }));
+    await screen.findByRole("link", { name: "Đăng nhập" });
+    expect(screen.queryByRole("list", { name: "Bốn bước dựng bộ món" })).toBeNull();
+  });
+});
+
+describe("YEUTHICHMOI-13 dòng rời thực đơn hiện tên backend trả (ADR-169)", () => {
+  const ngung = {
+    lines: [dongMon(401, 9, [91], 1, false, "menu_item_discontinued"),
+      { favourite_line_id: 402, menu_item_id: null, menu_combo_id: 6, option_ids: [], quantity: 1, available: false, unavailable_code: "menu_item_discontinued",
+        item_name: "Suất tôm", option_names: [], portions: [suatCo(9, 2, [91]), suatCo(2, 1, [])] }],
+    sets: [{ favourite_set_id: 9, kind: "rieng", name: "Bộ có món ngừng", image_key: null, lines: [dongMon(501, 9, [91], 1, false, "menu_item_discontinued")] }],
+  };
+  it("thẻ món, thẻ combo và thẻ bộ hiện đúng tên món · lựa chọn đã ngừng bán; nút vẫn Tạm hết hôm nay", async () => {
+    const { calls } = mo(undefined, () => ({ status: 200, body: ngung }));
+    const mon = await the("Bánh cuốn tôm");
+    expect(within(within(mon).getByRole("list", { name: "Lựa chọn" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Tôm"]);
+    expect((within(mon).getByRole("button", { name: "Tạm hết hôm nay: Bánh cuốn tôm" }) as HTMLButtonElement).disabled).toBe(true);
+    const combo = await the("Suất tôm");
+    expect(combo.textContent).toContain("Bánh cuốn tôm · Tôm");
+    const bo = await the("Bộ có món ngừng");
+    expect(bo.textContent).toContain("Bánh cuốn tôm");
+    expect(bo.textContent).toContain("Tôm");
+    expect(document.body.textContent).not.toMatch(/không còn trên thực đơn/);
+    expect(tinhGia(calls)).toHaveLength(0);
+  });
+  it("dạng Danh sách: dòng món, combo và dòng bộ ghi tên backend trả", async () => {
+    mo(undefined, () => ({ status: 200, body: ngung }));
+    await the("Bánh cuốn tôm");
+    for (const nhom of screen.getAllByRole("group", { name: /^Dạng hiển thị/ })) fireEvent.click(within(nhom).getByRole("button", { name: "Danh sách" }));
+    const mon = await screen.findByRole("listitem", { name: "Bánh cuốn tôm" });
+    expect(mon.textContent).toContain("Tôm");
+    expect(screen.getByRole("listitem", { name: "Suất tôm" }).textContent).toContain("2 × Bánh cuốn tôm");
+    expect(screen.getByRole("listitem", { name: "Bộ có món ngừng" }).textContent).toContain("1 × Bánh cuốn tôm (Tạm hết)");
+    expect(document.body.textContent).not.toMatch(/không còn trên thực đơn/);
+  });
+});
+
+describe("YEUTHICHMOI-14 dòng đã ngừng bán hiện ảnh backend trả cùng dòng (ADR-171)", () => {
+  const coAnh = {
+    lines: [{ ...dongMon(401, 9, [91], 1, false, "menu_item_discontinued"), image_url: "/menu-items/9/image" },
+      { favourite_line_id: 402, menu_item_id: null, menu_combo_id: 6, option_ids: [], quantity: 1, available: false, unavailable_code: "menu_combo_hidden",
+        item_name: "Suất tôm", option_names: [], image_url: "/menu-combos/6/image", portions: [suatCo(9, 2, [91]), suatCo(2, 1, [])] },
+      dongMon(403, 2, [], 1)],
+    sets: [],
+  };
+  const anh = (vung: HTMLElement, ten: string) => within(vung).queryByRole("img", { name: ten })?.getAttribute("src") ?? null;
+  it("thẻ món và thẻ combo đã rời thực đơn hiện ảnh tải lên, không phải khung Chưa có ảnh", async () => {
+    mo(undefined, () => ({ status: 200, body: coAnh }));
+    const mon = await the("Bánh cuốn tôm");
+    expect(anh(mon, "Bánh cuốn tôm")).toContain("/api/menu-items/9/image");
+    expect(within(mon).queryByRole("img", { name: "Chưa có ảnh Bánh cuốn tôm" })).toBeNull();
+    expect(anh(await the("Suất tôm"), "Suất tôm")).toContain("/api/menu-combos/6/image");
+  });
+  it("image_url null thì không tra GET /menu để ghép ảnh tải lên", async () => {
+    mo(undefined, () => ({ status: 200, body: { lines: [{ ...dongMon(404, 1, [11, 21], 1), image_url: null }], sets: [] } }));
+    const mon = await the("Bánh cuốn");
+    expect(anh(mon, "Bánh cuốn") ?? "").not.toContain("/api/menu-items/1/image");
+  });
+  it("dạng Danh sách cũng hiện ảnh dòng đã ngừng bán", async () => {
+    mo(undefined, () => ({ status: 200, body: coAnh }));
+    await the("Bánh cuốn tôm");
+    for (const nhom of screen.getAllByRole("group", { name: /^Dạng hiển thị/ })) fireEvent.click(within(nhom).getByRole("button", { name: "Danh sách" }));
+    expect(anh(await screen.findByRole("listitem", { name: "Bánh cuốn tôm" }), "Bánh cuốn tôm")).toContain("/api/menu-items/9/image");
+    expect(anh(screen.getByRole("listitem", { name: "Suất tôm" }), "Suất tôm")).toContain("/api/menu-combos/6/image");
   });
 });

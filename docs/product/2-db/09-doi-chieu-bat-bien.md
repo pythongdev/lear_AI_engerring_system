@@ -116,7 +116,7 @@ migration), nên khi bảng chưa có dòng nào thì một trigger hỏng từ 
 
 QLN-02 (2026-12-14, Claude Code, ADR-160): `I-050/1…3` ở `db/reconcile/i050.sql`; mỗi câu có file lỗi cùng số.
 QLN-06 (2026-12-17, Claude Code, ADR-166): `I-051/1…5` ở `db/reconcile/i051.sql`; mỗi câu có file lỗi cùng số.
-T-520 (2026-12-21, Claude Code, ADR-168): `I-052/1…5` ở `db/reconcile/i052.sql`; mỗi câu có file lỗi cùng số. `I-052/4` chỉ thấy lần đổi để lại vết; lần đổi tắt trigger vết thì `QD-52` kêu.
+T-520 (2026-12-21, Claude Code, ADR-173): `I-052/1…5` ở `db/reconcile/i052.sql`; mỗi câu có file lỗi cùng số. `I-052/4` chỉ thấy lần đổi để lại vết; lần đổi tắt trigger vết thì `QD-52` kêu.
 `I-033/7` chỉ xét username/email khi có giá trị theo ADR-131; thiếu cả hai liên hệ
 thuộc `I-035/1`.
 

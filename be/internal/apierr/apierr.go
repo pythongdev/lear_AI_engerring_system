@@ -169,7 +169,7 @@ const (
 	CodeSalesOrderNotFound            Code = "sales_order_not_found"
 	CodeOrderCallbackNotFound         Code = "order_callback_not_found"
 	CodeTableSessionNotFound          Code = "table_session_not_found"
-	// T-521 (ADR-168): nhận xét phiên bàn.
+	// T-521 (ADR-173): nhận xét phiên bàn.
 	CodeTableSessionFeedbackClosed       Code = "table_session_feedback_closed"
 	CodeTableSessionRatingNotFound       Code = "table_session_rating_not_found"
 	CodeTableSessionNoteNotFound         Code = "table_session_note_not_found"
@@ -409,9 +409,6 @@ var constraintCodes = map[string]Code{
 	"bill_debt_note_length_check":                      CodeInvalidRequest,
 	"bill_debtor_name_length_check":                    CodeInvalidRequest,
 	"bill_discount_customer_name_length_check":         CodeInvalidRequest,
-	"customer_account_delivery_address_length_check":   CodeInvalidRequest,
-	"customer_account_delivery_name_length_check":      CodeInvalidRequest,
-	"customer_account_delivery_phone_length_check":     CodeInvalidRequest,
 	"customer_account_display_name_length_check":       CodeInvalidRequest,
 	"customer_account_email_length_check":              CodeInvalidRequest,
 	"customer_account_pending_email_length_check":      CodeInvalidRequest,
@@ -473,7 +470,7 @@ var constraintCodes = map[string]Code{
 	"quick_reminder_send_submission_code_key":   CodeSubmissionCodeConflict,
 	// QLN-05 (ADR-164): ghi nhanh — cửa kiểm chữ trước khi ghi.
 	"quick_note_body_check": CodeInvalidRequest,
-	// T-521 (ADR-168): nhận xét phiên bàn — cửa xét hình trước; ẩn lại do trigger từ chối.
+	// T-521 (ADR-173): nhận xét phiên bàn — cửa xét hình trước; ẩn lại do trigger từ chối.
 	"table_session_note_body_length_check":               CodeInvalidRequest,
 	"table_session_note_body_not_blank_check":            CodeInvalidRequest,
 	"table_session_note_hidden_reason_length_check":      CodeInvalidRequest,
@@ -487,25 +484,22 @@ var constraintCodes = map[string]Code{
 	// QLN-08 (ADR-167): ghi âm — mỗi ghi chú một tệp; khoá tệp và cỡ do cửa đặt.
 	"quick_note_recording_one_per_note_key": CodeQuickNoteRecordingExists,
 	// QLN-06 (ADR-166): nhịp trả và sổ tiền công — cửa kiểm trước, còn lại để database giữ hoặc trả mã riêng.
-	"person_pay_rhythm_check":                 CodeInvalidRequest,
-	"wage_entry_positive_amount_check":        CodeInvalidRequest,
-	"wage_entry_one_live_key":                 CodeWageEntryExists,
-	"wage_entry_worker_person_fkey":           CodePersonNotFound,
-	"arrival_notice_worker_person_fkey":       CodePersonNotFound,
-	"arrival_notice_confirm_live_check":       CodeArrivalNoticeReplaced,
-	"station_message_submission_code_key":     CodeSubmissionCodeConflict,
-	"account_contact_check":                   CodeContactRequired,
-	"account_phone_check":                     CodeIdentifierInvalid,
-	"account_phone_key":                       CodePhoneTaken,
-	"customer_account_contact_check":          CodeContactRequired,
-	"customer_account_phone_check":            CodeIdentifierInvalid,
-	"customer_account_phone_key":              CodePhoneTaken,
-	"customer_account_email_check":            CodeIdentifierInvalid,
-	"customer_account_email_key":              CodeEmailTaken,
-	"customer_account_display_name_check":     CodeInvalidRequest,
-	"customer_account_delivery_name_check":    CodeInvalidRequest,
-	"customer_account_delivery_phone_check":   CodeIdentifierInvalid,
-	"customer_account_delivery_address_check": CodeInvalidRequest,
+	"person_pay_rhythm_check":             CodeInvalidRequest,
+	"wage_entry_positive_amount_check":    CodeInvalidRequest,
+	"wage_entry_one_live_key":             CodeWageEntryExists,
+	"wage_entry_worker_person_fkey":       CodePersonNotFound,
+	"arrival_notice_worker_person_fkey":   CodePersonNotFound,
+	"arrival_notice_confirm_live_check":   CodeArrivalNoticeReplaced,
+	"station_message_submission_code_key": CodeSubmissionCodeConflict,
+	"account_contact_check":               CodeContactRequired,
+	"account_phone_check":                 CodeIdentifierInvalid,
+	"account_phone_key":                   CodePhoneTaken,
+	"customer_account_contact_check":      CodeContactRequired,
+	"customer_account_phone_check":        CodeIdentifierInvalid,
+	"customer_account_phone_key":          CodePhoneTaken,
+	"customer_account_email_check":        CodeIdentifierInvalid,
+	"customer_account_email_key":          CodeEmailTaken,
+	"customer_account_display_name_check": CodeInvalidRequest,
 
 	"production_batch_no_discarded_jobs_check":         CodeProductionBatchHasDiscardedJobs,
 	"daily_minimum_banh_positive_check":                CodeInvalidRequest,

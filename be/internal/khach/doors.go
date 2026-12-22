@@ -10,7 +10,6 @@ var (
 	DangNhap     = authz.Door{Code: "khach/dang_nhap", Need: authz.NeedPublic}
 	DangXuat     = authz.Door{Code: "khach/dang_xuat", Need: authz.NeedCustomer}
 	DoiMatKhau   = authz.Door{Code: "khach/doi_mat_khau", Need: authz.NeedCustomer}
-	LuuGiao      = authz.Door{Code: "khach/luu_giao", Need: authz.NeedCustomer}
 	DatLai       = authz.Door{Code: "khach/dat_lai", Need: authz.NeedPublic}
 	YeuCauDatLai = authz.Door{Code: "khach/yeu_cau_dat_lai", Need: authz.NeedPublic}
 	MoPhien      = authz.Door{Code: "khach/mo_phien", Need: authz.NeedCallingDoor}

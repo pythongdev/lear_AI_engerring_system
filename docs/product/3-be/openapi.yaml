@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.118.0
+  version: 0.123.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -23,7 +23,7 @@ tags:
   - name: nhipngay
     description: Nhịp ngày nửa giờ của bốn ngày cùng thứ gần nhất, chỉ đọc cho chủ quán (QLN-07, ADR-165).
   - name: nhanxet
-    description: Sao của khách và ghi chú của người quán cho một phiên bàn; chủ quán ẩn có lý do (T-521, ADR-168).
+    description: Sao của khách và ghi chú của người quán cho một phiên bàn; chủ quán ẩn có lý do (T-521, ADR-173).
   - name: ghinhanh
     description: Ghi nhanh của chủ quán theo ngày bán, đánh dấu xong, ẩn; cuối buổi đọc ghi chú chưa xong (QLN-05, ADR-164).
   - name: tiencong
@@ -88,7 +88,7 @@ paths:
       description: >-
         Chỉ dữ liệu của phiên khách; dòng tim, bộ và dòng trong bộ theo id tăng. Giữ dòng ngừng bán, available=false và unavailable_code bằng mã gia.Tinh lúc đọc.
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       responses:
         '200':
           description: Thành công theo ADR-145.
@@ -110,7 +110,7 @@ paths:
       description: >-
         Thả tim dưới khoá theo khách. Cùng món và tập lựa chọn, hoặc cùng combo và tập suất theo số combo thì cộng số lượng. Tổng vượt 99 trả invalid_request; dòng thứ 51 trả favourite_limit_reached (422).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       requestBody:
         required: true
         content:
@@ -139,7 +139,7 @@ paths:
       description: >-
         Gỡ dòng tim cũ và các suất con, rồi thả tim hình mới theo luật gộp trong cùng giao dịch. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       parameters:
         - in: path
           name: favourite_line_id
@@ -176,7 +176,7 @@ paths:
       description: >-
         Đặt removed_at cho dòng tim và các suất con. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       parameters:
         - in: path
           name: favourite_line_id
@@ -207,7 +207,7 @@ paths:
       description: >-
         Tạo bộ kèm dòng trong cùng giao dịch, không gộp dòng của bộ với dòng tim. Tối đa 20 bộ mỗi khách và 20 dòng mỗi bộ; vượt trả favourite_limit_reached (422).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       requestBody:
         required: true
         content:
@@ -236,7 +236,7 @@ paths:
       description: >-
         Giữ kind; thay tên, gỡ mọi dòng cũ và thêm dòng mới trong cùng giao dịch. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       parameters:
         - in: path
           name: favourite_set_id
@@ -256,6 +256,8 @@ paths:
               properties:
                 name:
                   $ref: '#/components/schemas/FavouriteSetInput/properties/name'
+                image_key:
+                  $ref: '#/components/schemas/FavouriteSetInput/properties/image_key'
                 lines:
                   $ref: '#/components/schemas/FavouriteSetInput/properties/lines'
       responses:
@@ -280,7 +282,7 @@ paths:
       description: >-
         Đặt removed_at của bộ; bộ và các dòng không còn trong kết quả đọc. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       parameters:
         - in: path
           name: favourite_set_id
@@ -5694,7 +5696,7 @@ paths:
       tags: [nhanxet]
       summary: Khách chấm sao cho phiên bàn của mình.
       description: >-
-        Lớp cong_khai (ADR-168 điểm 3 · 4 · 5). Xét hình trước: rating_ref đúng 32 chữ hex thường (sai trả invalid_request
+        Lớp cong_khai (ADR-173 điểm 3 · 4 · 5). Xét hình trước: rating_ref đúng 32 chữ hex thường (sai trả invalid_request
         field rating_ref), device_key là UUID chữ thường 8-4-4-4-12 (sai trả invalid_request field device_key), stars nguyên
         1…5 (sai trả invalid_request field stars). rating_ref không thuộc phiên nào trả table_session_not_found (404). Hạn:
         phiên chưa đóng, hoặc đã đóng mà ngày bán lúc mở phiên bằng ngày bán hiện tại (giờ của database); quá hạn trả
@@ -5725,7 +5727,7 @@ paths:
       tags: [nhanxet]
       summary: Máy này còn chấm được không và đã chấm mấy sao.
       description: >-
-        Lớp cong_khai (ADR-168 điểm 4). rating_ref sai hình trả invalid_request field rating_ref; device_key thiếu hay sai
+        Lớp cong_khai (ADR-173 điểm 4). rating_ref sai hình trả invalid_request field rating_ref; device_key thiếu hay sai
         hình trả invalid_request field device_key. Mã không thuộc phiên nào trả table_session_not_found (404). can_rate theo
         cùng hàm hạn của cửa chấm; my_stars là sao của lượt hiện hành của chính máy, null khi máy chưa chấm. Không trả sao
         của máy khác.
@@ -5759,7 +5761,7 @@ paths:
       tags: [nhanxet]
       summary: Chủ quán ẩn một lượt sao, có lý do.
       description: >-
-        Lớp chu_quan (ADR-168 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field
+        Lớp chu_quan (ADR-173 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field
         table_session_rating_id), reason 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field reason).
         Lượt không có trả table_session_rating_not_found (404); đã ẩn trả table_session_rating_already_hidden (409). Ẩn ghi
         lúc, người của phiên và lý do một lần, là UPDATE có vết (lý do mã cửa nhanxet/an_sao); không bỏ ẩn, không xoá.
@@ -5797,7 +5799,7 @@ paths:
       tags: [nhanxet]
       summary: Ghi chú phiên bàn của chính người đọc trong một ngày bán.
       description: >-
-        Lớp nguoi_quan (ADR-168 điểm 7). Chỉ ghi chú do chính người của phiên viết, của các phiên mở trong ngày bán được
+        Lớp nguoi_quan (ADR-173 điểm 7). Chỉ ghi chú do chính người của phiên viết, của các phiên mở trong ngày bán được
         hỏi, chưa bị ẩn, theo thứ tự ghi. Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401).
       parameters:
         - in: query
@@ -5826,7 +5828,7 @@ paths:
       tags: [nhanxet]
       summary: Chủ quán ẩn một ghi chú phiên bàn, có lý do.
       description: >-
-        Lớp chu_quan (ADR-168 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field
+        Lớp chu_quan (ADR-173 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field
         table_session_note_id), reason 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field reason). Ghi chú
         không có trả table_session_note_not_found (404); đã ẩn trả table_session_note_already_hidden (409). Ẩn ghi lúc,
         người của phiên và lý do một lần, là UPDATE có vết (lý do mã cửa nhanxet/an_ghi_chu); không bỏ ẩn, không xoá, không
@@ -5864,7 +5866,7 @@ paths:
       tags: [nhanxet]
       summary: Sao và ghi chú của các phiên bàn trong một ngày bán.
       description: >-
-        Lớp quay_hoac_chu_quan (ADR-168 điểm 7). Mỗi phiên mở trong ngày bán được hỏi mà có lượt sao hiện hành hoặc ghi chú
+        Lớp quay_hoac_chu_quan (ADR-173 điểm 7). Mỗi phiên mở trong ngày bán được hỏi mà có lượt sao hiện hành hoặc ghi chú
         hiện cho người đọc: bàn, giờ mở, giờ đóng (lúc ghi hoá đơn của phiên; null khi chưa đóng), từng lượt sao hiện hành
         (không cộng trung bình) và ghi chú, theo id phiên rồi id dòng. Chủ quán thấy cả dòng đã ẩn, kèm lúc, người và lý
         do; người đứng quầy không thấy dòng đã ẩn, và ba trường ẩn luôn null. Ngày cũ đọc được như ngày hiện tại. Kiểm hình
@@ -5897,7 +5899,7 @@ paths:
       tags: [nhanxet]
       summary: Người của quán ghi chú cho một phiên bàn.
       description: >-
-        Lớp nguoi_quan (ADR-168 điểm 5 · 6). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field
+        Lớp nguoi_quan (ADR-173 điểm 5 · 6). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field
         table_session_id), body 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field body). Người viết là
         người của phiên đăng nhập, thân không khai. Phiên không có trả table_session_not_found (404); quá hạn (cùng hàm hạn
         của cửa chấm sao) trả table_session_feedback_closed (409). Chữ không sửa được sau khi ghi.
@@ -6454,6 +6456,9 @@ paths:
       operationId: makeProductionBatch
       tags:
         - sanxuat
+      description: >-
+        Lớp quay_hoac_chu_quan (T-515, 2026-12-21; ADR-090 sửa đổi): người đứng quầy hoặc chủ quán bấm mẻ,
+        mẻ mang người bấm; người ngoài quầy không phải chủ quán nhận not_on_counter_duty.
       requestBody:
         required: true
         content:
@@ -6681,7 +6686,9 @@ paths:
       tags:
         - sanxuat
       description: >-
-        Lớp quay; authz.Read kiểm người đang đứng quầy trước khi đọc, không ghi dữ liệu.
+        Lớp quay_hoac_chu_quan (T-515, 2026-12-21; trước đó lớp quay); authz.Read kiểm người đang
+        đứng quầy hoặc chủ quán trước khi đọc, không ghi dữ liệu; người ngoài quầy không phải chủ quán
+        nhận not_on_counter_duty.
         Việc còn sống và nguồn chuyển hợp lệ của đơn huỷ, cùng các mẻ chưa lùi liên quan,
         đọc trong một câu SQL. T-217, 2026-10-20, phiếu Claude.
       responses:
@@ -6869,31 +6876,6 @@ paths:
               description: banhcuon_khach; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800, xoá khi đăng xuất.
               schema:
                 type: string
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CustomerOK'
-        default:
-          description: Lỗi theo ErrorCode và x-http-status.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /customer-accounts/current/delivery-profile:
-    put:
-      operationId: saveCustomerDelivery
-      tags: [khach]
-      security:
-        - CustomerIdentity: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CustomerDelivery'
-      responses:
-        '200':
-          description: Thành công theo ADR-131.
           content:
             application/json:
               schema:
@@ -8026,8 +8008,8 @@ components:
           type: string
     CustomerProfile:
       type: object
-      required: [customer_account_id, display_name, phone, email, pending_email, has_password, delivery_name, delivery_phone, delivery_address]
-      description: delivery_name, delivery_phone, delivery_address đọc từ địa chỉ mặc định chưa bỏ của sổ (ADR-156 điểm 10). has_password cho biết tài khoản có mật khẩu (xác thực lại bằng current_password) hay tạo bằng nút Google (bằng google_credential) — ADR-156 Sửa đổi 2026-12-21.
+      required: [customer_account_id, display_name, phone, email, pending_email, has_password]
+      description: Bộ giao không còn ở hồ sơ — đọc sổ địa chỉ GET /customer-accounts/current/delivery-addresses (ADR-156 điểm 10, TKK-04). has_password cho biết tài khoản có mật khẩu (xác thực lại bằng current_password) hay tạo bằng nút Google (bằng google_credential) — ADR-156 Sửa đổi 2026-12-21.
       properties:
         customer_account_id:
           type: integer
@@ -8042,26 +8024,6 @@ components:
           type: [string, "null"]
         has_password:
           type: boolean
-        delivery_name:
-          type: [string, "null"]
-        delivery_phone:
-          type: [string, "null"]
-        delivery_address:
-          type: [string, "null"]
-    CustomerDelivery:
-      type: object
-      required: [delivery_name, delivery_phone, delivery_address]
-      description: Lớp đệm (ADR-156 điểm 10) — đủ số và địa chỉ thì sửa địa chỉ mặc định của sổ, chưa có thì thêm nhãn Nhà; ba chuỗi rỗng thì bỏ địa chỉ mặc định; thiếu số hay địa chỉ mà không rỗng cả ba trả invalid_request trường thiếu. delivery_phone chuẩn hoá số điện thoại ADR-131.
-      properties:
-        delivery_name:
-          maxLength: 100
-          type: string
-        delivery_phone:
-          maxLength: 20
-          type: string
-        delivery_address:
-          maxLength: 300
-          type: string
     CustomerPassword:
       type: object
       required: [current_password, new_password]
@@ -8719,7 +8681,7 @@ components:
         rating_ref:
           $ref: '#/components/schemas/RatingRef'
           description: >-
-            Mã để khách chấm sao cho phiên này (ADR-168 điểm 2); trang QR giữ nó để chấm cả sau khi phiên đóng. Không phải id phiên.
+            Mã để khách chấm sao cho phiên này (ADR-173 điểm 2); trang QR giữ nó để chấm cả sau khi phiên đóng. Không phải id phiên.
         tables:
           type: array
           description: Nhãn các bàn của phiên, cùng thứ tự service-board.
@@ -8764,11 +8726,11 @@ components:
     RatingRef:
       type: string
       pattern: '^[0-9a-f]{32}$'
-      description: Mã phiên đưa cho khách để chấm sao (ADR-168 điểm 2); 32 chữ hex thường, database sinh, không đổi.
+      description: Mã phiên đưa cho khách để chấm sao (ADR-173 điểm 2); 32 chữ hex thường, database sinh, không đổi.
     DeviceKey:
       type: string
       pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-      description: Khoá máy — UUID chữ thường trang QR tự sinh và giữ (ADR-168 điểm 3).
+      description: Khoá máy — UUID chữ thường trang QR tự sinh và giữ (ADR-173 điểm 3).
     TableSessionRatingInput:
       type: object
       additionalProperties: false
@@ -8801,7 +8763,7 @@ components:
       properties:
         can_rate:
           type: boolean
-          description: Còn trong hạn chấm (ADR-168 điểm 5).
+          description: Còn trong hạn chấm (ADR-173 điểm 5).
         my_stars:
           type: [integer, 'null']
           minimum: 1
@@ -13079,11 +13041,16 @@ components:
     FavouriteLine:
       type: object
       description: >-
-        Dòng gốc đã chuẩn hoá, không có giá, tên món hay ảnh. Đúng một mã món hoặc combo khác null.
+        Dòng gốc đã chuẩn hoá, không có giá. Đúng một mã món hoặc combo khác null.
         option_ids xếp tăng; dòng combo trả []. portions của dòng món là []; của combo theo id suất tăng,
         tổng suất giữ nguyên như gia.Tinh nhận, một nhóm lớn có thể tách thành nhiều nhóm cùng hình.
-        available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán.
-      required: [favourite_line_id, menu_item_id, menu_combo_id, option_ids, portions, quantity, available, unavailable_code]
+        available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán. item_name là tên món, hoặc tên
+        combo với dòng combo; option_names cùng thứ tự option_ids. Tên đọc từ bảng thực đơn lúc đọc, kể cả
+        món đã ngừng bán, combo hay lựa chọn đã ẩn; không cất vào yêu thích (ADR-169). image_url là đường đọc
+        ảnh hiện hành của món (/menu-items/{id}/image) hay combo (/menu-combos/{id}/image), null khi chưa có
+        ảnh; đọc lúc đọc kể cả món đã ngừng bán hay combo đã ẩn, suất không mang ảnh (ADR-171). Chỉ để hiện:
+        lệnh ghi và POST /price-quotes không nhận tên hay ảnh.
+      required: [favourite_line_id, menu_item_id, menu_combo_id, option_ids, portions, quantity, available, unavailable_code, item_name, option_names, image_url]
       additionalProperties: false
       properties:
         favourite_line_id:
@@ -13103,7 +13070,7 @@ components:
         portions:
           type: array
           items:
-            $ref: '#/components/schemas/PriceLinePortion'
+            $ref: '#/components/schemas/FavouriteLinePortion'
         quantity:
           type: integer
           format: int32
@@ -13115,12 +13082,48 @@ components:
           oneOf:
             - $ref: '#/components/schemas/ErrorCode'
             - type: 'null'
+        item_name:
+          type: string
+        option_names:
+          type: array
+          items:
+            type: string
+        image_url:
+          type: [string, 'null']
+    FavouriteLinePortion:
+      type: object
+      description: >-
+        Một nhóm suất của dòng combo yêu thích: hình PriceLinePortion cộng tên món và tên lựa chọn (cùng thứ tự
+        option_ids), đọc từ bảng thực đơn lúc đọc kể cả món đã ngừng bán (ADR-169).
+      required: [menu_item_id, quantity, option_ids, item_name, option_names]
+      additionalProperties: false
+      properties:
+        menu_item_id:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+        option_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+        item_name:
+          type: string
+        option_names:
+          type: array
+          items:
+            type: string
     FavouriteSetInput:
       type: object
       description: >-
         Tạo bộ yêu cầu kind, name và lines. Tên rỗng sau btrim, dài quá 60 ký tự, kind lạ
         hoặc không dòng nào trả invalid_request. Quá 20 dòng trả favourite_limit_reached (422).
-        Các dòng được kiểm cùng gia.Tinh; không gộp dòng trùng trong bộ.
+        Các dòng được kiểm cùng gia.Tinh; không gộp dòng trùng trong bộ. image_key (ADR-168) là khoá
+        ảnh trình bày trong FavouriteSetImageKey hoặc null; thiếu = null, nên PUT không gửi là bỏ ảnh;
+        khoá ngoài danh sách hoặc sai kiểu trả invalid_request field image_key.
       required: [kind, name, lines]
       additionalProperties: true
       properties:
@@ -13131,15 +13134,25 @@ components:
           type: string
           minLength: 1
           maxLength: 60
+        image_key:
+          oneOf:
+            - $ref: '#/components/schemas/FavouriteSetImageKey'
+            - type: 'null'
         lines:
           type: array
           minItems: 1
           maxItems: 20
           items:
             $ref: '#/components/schemas/FavouriteLineInput'
+    FavouriteSetImageKey:
+      type: string
+      description: >-
+        ADR-168: khoá ảnh trình bày khách chọn cho bộ món; FE ánh xạ khoá sang tệp trong fe/public/images/san-pham/.
+        Danh sách này là owner duy nhất (backend đọc lại lúc test); thêm hay bỏ ảnh là đổi hợp đồng.
+      enum: [suat-trung, suat-gio, suat-day-du, day-du-trung-chin, dia-banh-cuon, banh-cuon-canh, gio, banh-trung, mam-combo]
     FavouriteSet:
       type: object
-      required: [favourite_set_id, kind, name, lines]
+      required: [favourite_set_id, kind, name, image_key, lines]
       additionalProperties: false
       properties:
         favourite_set_id:
@@ -13150,6 +13163,13 @@ components:
           enum: [rieng, da_luu]
         name:
           type: string
+        image_key:
+          description: >-
+            null khi chưa chọn, hoặc khi khoá đã lưu không còn trong FavouriteSetImageKey (ADR-168 điểm 4: bộ về ô trống;
+            dòng giữ khoá cũ tới lần lưu sau).
+          oneOf:
+            - $ref: '#/components/schemas/FavouriteSetImageKey'
+            - type: 'null'
         lines:
           type: array
           description: Các dòng gốc chưa gỡ trong bộ, theo id tăng; suất con lồng trong portions.
@@ -13652,9 +13672,6 @@ x-constraint-errors:
   bill_debt_note_length_check: invalid_request
   bill_debtor_name_length_check: invalid_request
   bill_discount_customer_name_length_check: invalid_request
-  customer_account_delivery_address_length_check: invalid_request
-  customer_account_delivery_name_length_check: invalid_request
-  customer_account_delivery_phone_length_check: invalid_request
   customer_account_display_name_length_check: invalid_request
   customer_account_email_length_check: invalid_request
   customer_account_pending_email_length_check: invalid_request
@@ -13734,6 +13751,9 @@ x-constraint-errors:
   customer_favourite_set_kind_check: internal
   customer_favourite_set_limit_check: favourite_limit_reached
   customer_favourite_set_name_check: internal
+  # YEUTHICHMOI-09 (ADR-168): cửa kiểm khoá trong danh sách trước khi ghi (invalid_request field image_key); ràng buộc dạng
+  # chỉ còn là tầng cuối.
+  customer_favourite_set_image_code_format_check: internal
   customer_favourite_set_owner_key: internal
   customer_favourite_set_pkey: internal
   customer_favourite_set_removed_once_check: internal
@@ -14144,7 +14164,7 @@ x-constraint-errors:
   table_session_bill_fkey: internal
   table_session_id_closed_key: internal
   table_session_id_if_closed_key: internal
-  # T-520 lát DB (ADR-168), T-521 xét 2026-12-22: chữ, lý do, sao, khoá máy sai hình và ẩn lại tới được từ cửa; còn lại cửa
+  # T-520 lát DB (ADR-173), T-521 xét 2026-12-22: chữ, lý do, sao, khoá máy sai hình và ẩn lại tới được từ cửa; còn lại cửa
   # không chạm (mã do database sinh, khoá ngoại tới dòng cửa vừa tìm, cửa khoá theo máy trước khi thay lượt) ⇒ internal.
   table_session_note_body_length_check: invalid_request
   table_session_note_body_not_blank_check: invalid_request
@@ -14288,9 +14308,6 @@ x-constraint-errors:
   account_phone_check: identifier_invalid
   account_phone_key: phone_taken
   customer_account_contact_check: contact_required
-  customer_account_delivery_address_check: invalid_request
-  customer_account_delivery_name_check: invalid_request
-  customer_account_delivery_phone_check: identifier_invalid
   customer_account_display_name_check: invalid_request
   customer_account_email_check: identifier_invalid
   customer_account_email_key: email_taken

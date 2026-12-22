@@ -1,4 +1,4 @@
-// T-523 (ADR-168) — khối *Nhận xét hôm nay* ở trang Vận hành: từng lượt sao, ghi chú, ô ghi chú, nút ẩn chỉ chủ quán.
+// T-523 (ADR-173) — khối *Nhận xét hôm nay* ở trang Vận hành: từng lượt sao, ghi chú, ô ghi chú, nút ẩn chỉ chủ quán.
 // Claude, 2026-12-22. Viết trước code.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";

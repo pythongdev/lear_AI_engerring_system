@@ -1,4 +1,4 @@
--- T-520 / ADR-168 · I-052: sao của khách và ghi chú của người quán cho một phiên bàn.
+-- T-520 / ADR-173 · I-052: sao của khách và ghi chú của người quán cho một phiên bàn.
 -- Lời quán: master_plan/shop-facts.md §5.5. Khách chấm sao 1…5 theo (phiên, khoá máy), chấm lại là thêm dòng mới và đánh
 -- replaced_at lên dòng cũ; người quán ghi chữ 1…500 ký tự, không sửa; chủ quán ẩn có lý do, một lần, không bỏ ẩn; không xoá;
 -- không bảng tiền nào trỏ tới hai sổ. Hạn hết ngày bán là luật của cửa (T-521), không ở đây.
@@ -148,7 +148,7 @@ BEGIN
      WHERE id = r2;
     UPDATE table_session_note SET hidden_at = now(), hidden_by_person_id = chu, hidden_reason = 'ghi nhầm phiên'
      WHERE id = n1;
-    -- Dòng đã ẩn vẫn được thay khi máy ấy chấm lại (ADR-168 điểm 8): dòng mới hiện.
+    -- Dòng đã ẩn vẫn được thay khi máy ấy chấm lại (ADR-173 điểm 8): dòng mới hiện.
     UPDATE table_session_rating SET replaced_at = now() WHERE id = r2;
     INSERT INTO table_session_rating (table_session_id, device_key, stars) VALUES (s1, may_b, 3);
     RESET ROLE;

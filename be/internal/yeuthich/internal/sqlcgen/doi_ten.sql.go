@@ -7,10 +7,12 @@ package sqlcgen
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const doiTen = `-- name: DoiTen :exec
-UPDATE customer_favourite_set SET name = $3
+UPDATE customer_favourite_set SET name = $3, image_code = $4
 WHERE id = $1 AND customer_account_id = $2 AND removed_at IS NULL
 `
 
@@ -18,9 +20,16 @@ type DoiTenParams struct {
 	ID                int64
 	CustomerAccountID int64
 	Name              string
+	ImageCode         pgtype.Text
 }
 
+// PUT thay cả bộ: tên và mã ảnh cùng ghi (ADR-168 điểm 5–6).
 func (q *Queries) DoiTen(ctx context.Context, arg DoiTenParams) error {
-	_, err := q.db.Exec(ctx, doiTen, arg.ID, arg.CustomerAccountID, arg.Name)
+	_, err := q.db.Exec(ctx, doiTen,
+		arg.ID,
+		arg.CustomerAccountID,
+		arg.Name,
+		arg.ImageCode,
+	)
 	return err
 }

@@ -136,19 +136,15 @@ type CounterDuty struct {
 }
 
 type CustomerAccount struct {
-	ID                int64
-	Phone             pgtype.Text
-	Email             pgtype.Text
-	DisplayName       string
-	DeliveryName      pgtype.Text
-	DeliveryPhone     pgtype.Text
-	DeliveryAddress   pgtype.Text
-	DeliveryUpdatedAt pgtype.Timestamptz
-	CreatedAt         pgtype.Timestamptz
-	PendingEmail      pgtype.Text
-	DeletedAt         pgtype.Timestamptz
-	DeletedPhone      pgtype.Text
-	DeletedEmail      pgtype.Text
+	ID           int64
+	Phone        pgtype.Text
+	Email        pgtype.Text
+	DisplayName  string
+	CreatedAt    pgtype.Timestamptz
+	PendingEmail pgtype.Text
+	DeletedAt    pgtype.Timestamptz
+	DeletedPhone pgtype.Text
+	DeletedEmail pgtype.Text
 }
 
 type CustomerDeliveryAddress struct {
@@ -199,6 +195,7 @@ type CustomerFavouriteSet struct {
 	Name              string
 	CreatedAt         pgtype.Timestamptz
 	RemovedAt         pgtype.Timestamptz
+	ImageCode         pgtype.Text
 }
 
 type CustomerGoogleIdentity struct {

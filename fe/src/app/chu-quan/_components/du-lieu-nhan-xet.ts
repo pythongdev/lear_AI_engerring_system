@@ -6,7 +6,7 @@ import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 import { loiVanHanh } from "./du-lieu-van-hanh";
 
-// T-523 (ADR-168 điểm 7): sao và ghi chú của các phiên bàn trong ngày bán hiện tại — database quyết ngày, FE không gửi
+// T-523 (ADR-173 điểm 7): sao và ghi chú của các phiên bàn trong ngày bán hiện tại — database quyết ngày, FE không gửi
 // sale_date. Khoá bắt đầu bằng tên đường gọi; sau ghi chỉ invalidate khoá này rồi đọc lại (ADR-102).
 export type NhanXetNgay = components["schemas"]["TableSessionFeedback"];
 export type PhienNhanXet = NhanXetNgay["sessions"][number];

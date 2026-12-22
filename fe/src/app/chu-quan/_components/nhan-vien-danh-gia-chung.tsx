@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Skeleton } from "./nhan-vien-danh-gia-tai";
+import { vungCham } from "./nhan-vien-hien-thi";
 import type { ApiFailure, ApiResult } from "@/lib/api/client";
 import { FormMenu } from "./form-menu";
 import { loiDanhGiaGhiChu, oLoiDanhGiaGhiChu } from "./nhan-vien-danh-gia-du-lieu";
@@ -35,7 +36,7 @@ export function HopThoaiNhanVien({ ten, nut, ban, children }: {
   const [mo, setMo] = useState(false);
   return <Dialog open={mo} onOpenChange={(open) => { if (!ban) setMo(open); }}>
     <DialogTrigger asChild><Button variant="outline" aria-label={ten}>{nut}</Button></DialogTrigger>
-    <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto">
+    <DialogContent showCloseButton={false} className={`max-h-[90dvh] overflow-y-auto ${vungCham}`}>
       <DialogTitle>{ten}</DialogTitle><DialogDescription>Chỉ chủ quán xem.</DialogDescription>
       {children(() => setMo(false))}
       {ban && <p role="status" className="flex items-center gap-2 text-sm"><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Đang lưu…</p>}

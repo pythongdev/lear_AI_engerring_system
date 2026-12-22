@@ -1,4 +1,4 @@
--- T-521 / ADR-168 điểm 3 · 4: khách chấm lại qua cửa công khai (không người) để lại vết với người rỗng;
+-- T-521 / ADR-173 điểm 3 · 4: khách chấm lại qua cửa công khai (không người) để lại vết với người rỗng;
 -- vết của bảng khác vẫn bắt buộc có người. Viết trước migration 20261222120000_vet_sao_khach (Claude Code, 2026-12-22):
 -- đỏ vì record_revision_person_check chưa miễn table_session_rating.
 DO $$

@@ -2,7 +2,6 @@ package khach
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -150,48 +149,4 @@ func (s *Service) defaultAddress(ctx context.Context, token string, addressID in
 		return err
 	})
 	return out, err
-}
-
-// delivery là lớp đệm của PUT …/delivery-profile (ADR-156 điểm 10) cho tới lát dọn: ba chuỗi rỗng ⇒ bỏ địa chỉ mặc
-// định; đủ số và địa chỉ ⇒ sửa địa chỉ mặc định, chưa có thì thêm nhãn *Nhà*. Không còn ghi cột delivery_*.
-func (s *Service) delivery(ctx context.Context, token string, in Delivery) error {
-	in.Name, in.Phone, in.Address = strings.TrimSpace(in.Name), strings.TrimSpace(in.Phone), strings.TrimSpace(in.Address)
-	remove := in.Name == "" && in.Phone == "" && in.Address == ""
-	var c cleanAddress
-	if !remove {
-		var err error
-		if c.name, err = cleanName(&in.Name, "delivery_name"); err != nil {
-			return err
-		}
-		if in.Phone == "" {
-			return invalid("delivery_phone")
-		}
-		if c.phone, err = cleanPhone(in.Phone, "delivery_phone"); err != nil {
-			return err
-		}
-		if c.address, err = cleanAddressText(in.Address, "delivery_address"); err != nil {
-			return err
-		}
-	}
-	return s.run(ctx, token, LuuGiao, func(r repository, g authz.Granted) error {
-		id := g.CustomerAccountID
-		d, err := r.MacDinh(ctx, id)
-		found := err == nil
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-			return err
-		}
-		switch {
-		case remove && found:
-			return r.removeAddress(ctx, id, d.ID, LuuGiao.Code)
-		case remove:
-			return nil
-		case found:
-			c.label = d.Label
-			_, err = r.editAddress(ctx, id, d.ID, c, LuuGiao.Code)
-		default:
-			c.label = "Nhà"
-			_, err = r.addAddress(ctx, id, c, LuuGiao.Code)
-		}
-		return err
-	})
 }

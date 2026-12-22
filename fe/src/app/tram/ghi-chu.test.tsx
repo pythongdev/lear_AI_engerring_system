@@ -1,4 +1,4 @@
-// T-524 (ADR-168 điểm 6 · 7, shop-facts §5.5 điểm 2 · 6) — nhân viên trạm ghi chú phiên bàn và đọc lại dòng mình.
+// T-524 (ADR-173 điểm 6 · 7, shop-facts §5.5 điểm 2 · 6) — nhân viên trạm ghi chú phiên bàn và đọc lại dòng mình.
 // Claude, 2026-12-23. Viết trước code.
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";

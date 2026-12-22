@@ -16,6 +16,19 @@ export function useKhoanNhanVien(from: string, to: string, worker_person_id: num
   });
 }
 
+// NV-16: sổ tiền công chủ quán tự điền (ADR-166). Cửa trả mọi người làm và mọi dòng sống trong khoảng, nên khoá theo kỳ, không
+// theo người: đổi hồ sơ không đọc lại. Cùng tiền tố "wage-book" với Cuối buổi (`useSoTienCong`), nên ghi ở đó cũng đọc lại ở đây.
+export function useSoTienCongTrongKy(from: string, to: string) {
+  const api = useApi();
+  return useQuery<components["schemas"]["WageBook"], ApiFailure>({
+    queryKey: ["wage-book", from, to], queryFn: async () => {
+      const r = await call(api.GET("/wage-book", { params: { query: { from, to } } }));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    },
+  });
+}
+
 export function useNgayCongTrongKy(from: string, to: string, worker_person_id: number) {
   const api = useApi();
   return useQuery<components["schemas"]["AttendanceDays"], ApiFailure>({

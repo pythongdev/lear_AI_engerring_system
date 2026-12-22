@@ -5,10 +5,10 @@ import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
-// T-522 (ADR-168 điểm 2 · 3 · 4): khách chấm sao cho phiên bàn của mình ở trang QR.
+// T-522 (ADR-173 điểm 2 · 3 · 4): khách chấm sao cho phiên bàn của mình ở trang QR.
 // Máy giữ hai thứ trong localStorage, khuôn như don-tren-may.ts — hỏng hay bị chặn thì coi như rỗng, không chặn trang:
-//   * khoá máy device_key: UUID v4 chữ thường sinh lần đầu — đó là "một điện thoại" (ADR-168 điểm 3);
-//   * mã chấm rating_ref của phiên theo mã bàn (ADR-168 điểm 2), kèm mốc nhanSau khi máy vừa gửi lượt gọi QR.
+//   * khoá máy device_key: UUID v4 chữ thường sinh lần đầu — đó là "một điện thoại" (ADR-173 điểm 3);
+//   * mã chấm rating_ref của phiên theo mã bàn (ADR-173 điểm 2), kèm mốc nhanSau khi máy vừa gửi lượt gọi QR.
 export type TrangThaiCham = components["schemas"]["TableSessionRatingStatus"];
 export type MaDaGiu = { ref: string; nhanSau?: number };
 

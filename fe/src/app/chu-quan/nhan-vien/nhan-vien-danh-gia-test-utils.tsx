@@ -19,6 +19,7 @@ export function duLieuNhanVienRong() {
     "/people": { people: [] } satisfies K["People"],
     "/assigned-tasks": { assigned_tasks: [] } satisfies K["AssignedTasks"],
     "/staff-payments": { advances: [], holiday_bonuses: [] } satisfies K["StaffPayments"],
+    "/wage-book": { from: "2026-12-01", to: "2026-12-07", people: [], entries: [], read_at: "2026-12-06T18:30:00Z" } satisfies K["WageBook"],
     "/staff-reviews": { staff_reviews: [] } satisfies K["StaffReviews"],
     "/staff-notes": { staff_notes: [] } satisfies K["StaffNotes"],
     "/owner-period-summary": {

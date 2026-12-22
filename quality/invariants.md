@@ -1188,7 +1188,7 @@ Mệnh đề của **mảng quản trị** — sổ nguyên liệu ở mức *s�
   **Sửa 2026-12-01 (T-389, chủ repo chọn trong câu hỏi có sẵn phương án):** máy được **hiện** một *gợi ý lượng mua* =
   mức dùng trung bình như vế 2026-11-22 × số ngày muốn đủ (con số **người nhập**) − hiệu số, cùng ước tiền — **tính lúc
   đọc, không cất**, ghi rõ *gợi ý, chủ quán quyết*. Vẫn cấm: cất con số tính ra, tự đặt hàng, tự tắt món, đổi con số
-  nguyên liệu. Lời: `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-01*; cơ chế: ADR của TQ-01 (`work/backlog_TQ.md`).
+  nguyên liệu. Lời: `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-01*; cơ chế: ADR của TQ-01 (`work/backlog_done/backlog_TQ.md`).
 - **Sửa một con số đã nhập là một lần cập nhật.** Nó để lại bản trước, bản sau, lý do và người sửa
   theo `I-018`; không có đường sửa đè.
 
@@ -1903,8 +1903,16 @@ xoá cứng: bỏ tim, xoá bộ là mốc gỡ ghi một lần.
 Tầng 1 — `db/tests/yt03_customer_favourite.sql`: ba bảng không có cột giá, tên hay ảnh; dòng không trỏ được vào bộ hay dòng cha của khách khác; gỡ một
 lần; vai ứng dụng không xoá, không đổi món của dòng. Tầng 3 — `be/internal/yeuthich/http_test.go` (`TestI045_*`), viết trước code: không phiên ⇒ 401
 ở cả bảy đường; khách hai đọc không thấy và sửa, gỡ dòng hay bộ của khách một ⇒ 404 `favourite_line_not_found` · `favourite_set_not_found`, dữ liệu
-khách một không đổi; thân đọc không chứa `_vnd`, `price`, `item_name`, `image`; dòng sai bị từ chối bằng đúng mã `POST /price-quotes` trả; món ngừng
+khách một không đổi; thân đọc không chứa `_vnd`, `price`, `image_url`, `image_code`; dòng sai bị từ chối bằng đúng mã `POST /price-quotes` trả; món ngừng
 bán vẫn đọc ra `available=false` với mã ấy.
+
+*Sửa 2026-12-22, YEUTHICHMOI-13, Claude Code (ADR-169, chủ repo chọn đổi hợp đồng):* thân đọc **được** mang tên món · combo · lựa chọn
+(`item_name`, `option_names`) đọc từ bảng thực đơn lúc đọc, kể cả món đã ngừng bán (`TestI045_DongMangTenKeCaNgungBan`); bảng yêu thích vẫn
+không cất tên, nên câu *không giá, không tên, không ảnh* của dữ liệu yêu thích giữ nguyên.
+
+*Sửa 2026-12-22, YEUTHICHMOI-14, Claude Code (ADR-171, chủ repo nêu lỗi "Món ngừng bán không hiện ảnh"):* thân đọc **được** mang
+đường ảnh `image_url` của món · combo, kể cả món đã ngừng bán và combo đã ẩn (`TestI045_DongMangAnhKeCaNgungBan`); chốt *thân đọc
+không chứa* của helper `doc` nay chỉ còn `_vnd`, `price`, `image_code`. Bảng yêu thích vẫn không cất khoá ảnh.
 
 *Viết ở YT-04, 2026-11-20, Claude Code — QC-17 đòi test backend mang mã mệnh đề; ADR-145 cũ ghi "không thêm bất biến", nay đổi.*
 
@@ -2077,7 +2085,7 @@ bỏ rồi ghi lại cùng kỳ. Test hồi quy `db/tests/qln06_wage_entry.sql` 
 ### I-052 — Mỗi (phiên bàn, khoá máy) có NHIỀU NHẤT MỘT lượt sao hiện hành, sao nguyên 1…5; chữ ghi chú KHÔNG đổi sau khi ghi; dòng ẩn mang đủ người, lúc, lý do và KHÔNG bỏ ẩn; KHÔNG bảng tiền nào nối với hai sổ nhận xét
 
 **Invariant:**
-Lời `master_plan/shop-facts.md` §5.5 (2026-12-21, chủ repo chọn, U-140…U-151). Thiết kế **ADR-168** điểm 9. Năm vế:
+Lời `master_plan/shop-facts.md` §5.5 (2026-12-21, chủ repo chọn, U-140…U-151). Thiết kế **ADR-173** điểm 9. Năm vế:
 
 - Sao mỗi dòng `table_session_rating` là số nguyên **1…5**.
 - Với mỗi (phiên, khoá máy), số dòng sao **chưa bị thay** (`replaced_at` rỗng) không vượt **1**. Chấm lại là dòng mới; dòng cũ
@@ -2089,7 +2097,7 @@ Lời `master_plan/shop-facts.md` §5.5 (2026-12-21, chủ repo chọn, U-140…
   khoá ngoại tới hai sổ: nhận xét không chạm hoá đơn, két, đối soát.
 
 **Mệnh đề không nói** hạn *tới hết ngày bán của phiên*, ai được ghi, ẩn hay đọc — các vế ấy là luật của cửa, giữ ở tầng 3 bằng
-test backend của `T-521` (ADR-168 điểm 5 · 7 · 8). Máy **không** cộng trung bình sao (ADR-168): không có tập nào cho tổng.
+test backend của `T-521` (ADR-173 điểm 5 · 7 · 8). Máy **không** cộng trung bình sao (ADR-173): không có tập nào cho tổng.
 
 **Why:**
 Hai lượt hiện hành cùng một máy thì một điện thoại được tính hai lần, trái lời *mỗi điện thoại một lượt*. Sửa số hay chữ tại chỗ
@@ -2103,4 +2111,4 @@ viết, lúc ghi hay xoá dòng; đổi `rating_ref` ⇒ **bị từ chối**. D
 đánh `replaced_at`; chấm lại sau khi dòng của máy bị ẩn; ẩn để lại vết mang lý do; mỗi phiên một `rating_ref` 32 hex khác nhau.
 Test hồi quy `db/tests/t520_table_session_feedback.sql` viết trước lược đồ; đối chiếu `db/reconcile/i052.sql` (`I-052/1…5`).
 
-*Viết ở T-520, 2026-12-21, Claude Code — từ lời §5.5 và thiết kế **ADR-168** điểm 9.*
+*Viết ở T-520, 2026-12-21, Claude Code — từ lời §5.5 và thiết kế **ADR-173** điểm 9.*

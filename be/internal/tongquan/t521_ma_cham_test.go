@@ -2,7 +2,7 @@ package tongquan
 
 import "testing"
 
-// T-521 (ADR-168 điểm 2): cửa theo dõi bàn công khai trả rating_ref của đúng phiên chứa bàn — mã khách giữ để chấm sao cả
+// T-521 (ADR-173 điểm 2): cửa theo dõi bàn công khai trả rating_ref của đúng phiên chứa bàn — mã khách giữ để chấm sao cả
 // sau khi phiên đóng; không phải id phiên. Claude viết trước khi thêm trường.
 func TestI052_TheoDoiTraMaChamCuaPhien(t *testing.T) {
 	c := theoDoiDung(t)

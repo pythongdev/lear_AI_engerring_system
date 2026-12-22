@@ -301,10 +301,10 @@ test thêm `staffing_days: []`; vitest `chu-quan` 28 file 474 ca xanh. `./script
 
 [↑ đầu file](#top)
 
-[html]: ../docs/product/4-fe/thiet_ke/chu_quan/tong_quan/tong-quan.html
-[facts]: ../master_plan/shop-facts.md
-[unk]: ../docs/product/99-unknowns.md
-[ngay-ban]: ../docs/product/1-system-design/02-thoi-gian-ngay-ban.md
-[api]: ../docs/product/3-be/openapi.yaml
-[fe-page]: ../fe/src/app/chu-quan/page.tsx
-[khung-fe]: ../docs/product/4-fe/01-khung-fe.md
+[html]: ../../docs/product/4-fe/thiet_ke/chu_quan/tong_quan/tong-quan.html
+[facts]: ../../master_plan/shop-facts.md
+[unk]: ../../docs/product/99-unknowns.md
+[ngay-ban]: ../../docs/product/1-system-design/02-thoi-gian-ngay-ban.md
+[api]: ../../docs/product/3-be/openapi.yaml
+[fe-page]: ../../fe/src/app/chu-quan/page.tsx
+[khung-fe]: ../../docs/product/4-fe/01-khung-fe.md

@@ -7,17 +7,20 @@ package sqlcgen
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const docBo = `-- name: DocBo :many
-SELECT id, kind, name FROM customer_favourite_set
+SELECT id, kind, name, image_code FROM customer_favourite_set
 WHERE customer_account_id = $1 AND removed_at IS NULL ORDER BY id
 `
 
 type DocBoRow struct {
-	ID   int64
-	Kind string
-	Name string
+	ID        int64
+	Kind      string
+	Name      string
+	ImageCode pgtype.Text
 }
 
 func (q *Queries) DocBo(ctx context.Context, customerAccountID int64) ([]DocBoRow, error) {
@@ -29,7 +32,12 @@ func (q *Queries) DocBo(ctx context.Context, customerAccountID int64) ([]DocBoRo
 	var items []DocBoRow
 	for rows.Next() {
 		var i DocBoRow
-		if err := rows.Scan(&i.ID, &i.Kind, &i.Name); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Kind,
+			&i.Name,
+			&i.ImageCode,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

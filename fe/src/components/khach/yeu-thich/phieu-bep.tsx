@@ -4,13 +4,14 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { ChevronUp, Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
-import type { DongGui, GiaNhom, Menu } from "./du-lieu";
+import type { DongGui, DongHien, GiaNhom, Menu } from "./du-lieu";
 import { DemThanhPhanBo } from "./dem-thanh-phan";
 import { MoTaDong, tenDong, tienDong } from "./the";
 import { thieuChia, type Chia } from "./chia-nhan";
 
 // chia: dòng combo đang ở chế độ *Chia theo từng cái* (YEUTHICHMOI-07); chưa chia đủ thì dòng chưa đem đi tính giá.
-export type DongDia = { dong: DongGui; available: boolean; chia?: Chia };
+// ten: dòng hết bán của bộ đang sửa mang tên backend trả (ADR-169); dòng ấy chỉ bỏ được, không đổi số, nên tên không cũ.
+export type DongDia = { dong: DongGui; available: boolean; chia?: Chia; ten?: DongHien };
 
 export function PhieuBep({ lines, menu, quote, busy, sua, bo, children }: {
   lines: DongDia[]; menu: Menu; quote: GiaNhom; busy: boolean;
@@ -36,10 +37,10 @@ export function PhieuBep({ lines, menu, quote, busy, sua, bo, children }: {
     </button>
     <div id={id} className="yt-ticket-details" hidden={!mo}>
       {lines.map((v, i) => {
-        const d = v.dong, ten = tenDong(d, menu);
+        const d = v.dong, h = v.ten ?? d, ten = tenDong(h, menu);
         return <section key={i} aria-label={`Dòng ${i + 1}: ${ten}`} className="yt-ticket-line">
           <div className="yt-ticket-row"><h4>{ten}</h4>{v.available && <span className="yt-price">{chuaDu(v) ? "Chia đủ nhân để tính giá" : gia(quote.data?.lines[coGia.indexOf(v)]?.line_total_vnd, true)}</span>}</div>
-          <MoTaDong dong={d} menu={menu} />
+          <MoTaDong dong={h} menu={menu} />
           {!v.available && <p>Hết bán — bỏ trước khi lưu</p>}
           <div className="yt-ticket-row"><div className="yt-stepper flex items-center">
             <Button type="button" variant="ghost" aria-label={`Giảm số lượng ${ten}`} disabled={busy || !v.available || d.quantity <= 1} onClick={() => sua(i, d.quantity - 1)}><Minus aria-hidden="true" /></Button>

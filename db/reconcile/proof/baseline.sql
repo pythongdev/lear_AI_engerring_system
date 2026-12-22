@@ -391,7 +391,7 @@ BEGIN
   UPDATE person SET pay_rhythm_code = 'theo_ngay' WHERE id = giao;
   INSERT INTO wage_entry (worker_person_id, period_kind_code, period_date, amount_vnd, created_by_person_id, created_at)
   VALUES (giao, 'ngay', pg_temp.bc_ngay(), 250000, chu, pg_temp.bc_luc('10:53'));
-  -- T-520, 2026-12-21: nhận xét của phiên 5 (ADR-168) — hai máy chấm, một máy chấm lại (dòng cũ có replaced_at), người
+  -- T-520, 2026-12-21: nhận xét của phiên 5 (ADR-173) — hai máy chấm, một máy chấm lại (dòng cũ có replaced_at), người
   -- đứng quầy ghi chú, chủ quán ẩn một ghi chú có lý do; đủ dòng thật cho I-052. Không chạm tiền, số đếm cuối file không đổi.
   INSERT INTO table_session_rating (table_session_id, device_key, stars, created_at)
   SELECT id, '00000000-0000-4000-8000-0000000005a1', 4, pg_temp.bc_luc('07:50') FROM bc WHERE ten = 'phien_5';

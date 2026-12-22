@@ -562,8 +562,8 @@ var cacCaVet = []caVet{
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
-	// Ba cửa sửa của nhận xét phiên bàn (T-521, ADR-168; TestI018_TapCuaSuaKhopTapCa đòi). Lý do vết là mã cửa; chấm lại của
-	// khách qua cửa công khai không có người (bước 69 miễn người cho table_session_rating).
+	// Ba cửa sửa của nhận xét phiên bàn (T-521, ADR-173; TestI018_TapCuaSuaKhopTapCa đòi). Lý do vết là mã cửa; chấm lại của
+	// khách qua cửa công khai không có người (bước 71 miễn người cho table_session_rating).
 	{"nhanxet/cham_sao", func(t *testing.T, c canh) dichVet {
 		c.srv = nhanxetSrv(t, c)
 		phien := c.id(t, "INSERT INTO shop.table_session(status) VALUES ('open') RETURNING id")

@@ -1,4 +1,4 @@
--- T-520 — I-052, ADR-168; mỗi tập phải rỗng. Hạn hết ngày bán là luật của cửa (tầng 3, T-521), không có tập ở đây.
+-- T-520 — I-052, ADR-173; mỗi tập phải rỗng. Hạn hết ngày bán là luật của cửa (tầng 3, T-521), không có tập ở đây.
 
 -- @@ I-052/1 — lượt sao ngoài 1…5
 SELECT id, table_session_id, stars FROM table_session_rating WHERE stars NOT BETWEEN 1 AND 5

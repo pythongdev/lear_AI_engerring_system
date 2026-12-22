@@ -6,7 +6,7 @@ Lane **TQG** (*Tổng quan — giao diện*). Mỗi entry là mô tả để gia
 để trống tới lúc nhận.
 
 **Lời chủ repo 2026-12-15:** *"tiếp tục làm các task trong backlog trên tôi chưa thấy thay đổi về fe"* (nói về
-[backlog_TQ.md](../backlog_TQ.md)). Claude trả lời: TQ-01…TQ-14 đã xong và đã commit, khối *Tổng kết theo kỳ* chạy thật ở cuối
+[backlog_TQ.md](backlog_TQ.md)). Claude trả lời: TQ-01…TQ-14 đã xong và đã commit, khối *Tổng kết theo kỳ* chạy thật ở cuối
 `/chu-quan`; riêng [bản thiết kế][html] ngày 2026-12-09 chưa có bước nào đưa vào `fe/`. Chủ repo chọn *"Lập backlog theo
 thiết kế mới"*, rồi trả lời bốn câu cùng ngày:
 
