@@ -472,7 +472,42 @@ thẻ bộ và dòng bộ hiện *Món không còn trên thực đơn* và *Lự
 đơn kể cả dòng đã ngừng bán (đổi hợp đồng, L2); hay (b) giữ như cũ và chỉ đổi chữ. Đây là chọn thiết kế (ADR nếu chọn a),
 không phải luật kinh doanh; chữ *Tạm hết hôm nay* cho món đã **ngừng bán** cũng cần chủ repo xem có đúng nghĩa không.
 
-**Scope.** Mở khi chọn phương án. **Nhận việc:**
+**Lời chủ repo (2026-12-22, câu hỏi có sẵn phương án, phiên Claude).** Chọn **(a) đổi hợp đồng**: dòng yêu thích mang tên
+món · combo · lựa chọn, backend đọc từ bảng thực đơn kể cả dòng đã ngừng bán. Về chữ: **giữ *Tạm hết hôm nay*** cho cả món
+đã ngừng bán lẫn món hết trong ngày — không đổi chữ, không mở câu hỏi U mới. Thiết kế chi tiết là của phiên (ADR-169), chủ
+repo chưa duyệt từng điểm.
+
+**Acceptance.**
+- A1 — `FavouriteLine` (dòng gốc, cả trong bộ) có `item_name` (tên món, hoặc tên combo với dòng combo) và `option_names`
+  (cùng thứ tự `option_ids`); mỗi suất của dòng combo có `item_name` và `option_names`. Tên đọc từ `menu_item` ·
+  `menu_combo` · `menu_option` lúc đọc, **kể cả** món đã ngừng bán, combo ẩn, lựa chọn ẩn; không cất tên vào bảng yêu thích,
+  không migration. Test Go `TestI045_*` ở `be/internal/yeuthich/http_test.go` viết trước: dòng món, dòng combo, và dòng
+  có món đã ngừng bán vẫn đọc đúng tên.
+- A2 — Hợp đồng tăng MINOR `0.118.0` → `0.119.0`, ghi ở `01-hop-dong-api.md` §7; type FE sinh lại; Gate 1g xanh.
+- A3 — FE hiện tên từ dòng đọc ra thay cho tra `GET /menu`: thẻ món, thẻ bộ, dòng bộ, dạng Danh sách · Gọn, dải yêu thích ở
+  `/ban/[ma]`, và dòng của bộ khi mở sửa ở màn dựng. Dòng ngừng bán hiện đúng tên và lựa chọn, nút vẫn *Tạm hết hôm nay*.
+  Lệnh ghi và tính giá vẫn chỉ gửi hình dòng (không mang tên). Test Vitest viết trước.
+- A4 — ADR-169 ở `docs/decisions.md`, kèm dòng *Sửa đổi* ở ADR-145 điểm 3.
+- A5 — Ax-1…Ax-3 (thẻ món · thẻ bộ có dòng ngừng bán); `./scripts/be-check.sh` chạy riêng (F-088), `./scripts/gate.sh` xanh.
+
+**Scope.** `be/internal/yeuthich/`, `docs/product/3-be/openapi.yaml`, `docs/product/3-be/01-hop-dong-api.md`,
+`docs/decisions.md`, `docs/product/4-fe/01-khung-fe.md`, `fe/src/lib/api/schema.ts`, `fe/src/components/khach/yeu-thich.tsx`,
+`fe/src/components/khach/yeu-thich/`, `fe/src/app/khach/yeu-thich/`, `fe/src/app/ban/`, `work/backlog.md`,
+`work/backlog-yeu-thich-moi.md`, `quality/invariants.md` (dòng *Verification* của I-045), `fe/src/components/khach/nut-tim.test.tsx`
+(fixture theo kiểu mới).
+**Nhận việc:** Claude 2026-12-22 (Codex hết hạn mức), **chưa duyệt độc lập**, worktree `../lean_wt/YEUTHICHMOI` nhánh
+`YEUTHICHMOI`. Backend: `DocDong` (`be/internal/yeuthich/sql/doc_dong.sql`) nối `menu_item` · `menu_combo` · `menu_option`
+không lọc ngừng bán; `FavouriteLine` thêm `ItemName` · `OptionNames`, suất là `FavouriteLinePortion` (nhúng
+`gia.SuatYeuCau`); `request()` vẫn chỉ đưa hình dòng vào `gia.Tinh`. Chốt *thân đọc không chứa* của test bỏ `item_name`
+(giữ `_vnd`, `price`, `image_url`, `image_code`) theo ADR-169. FE: `hienDong` (du-lieu.ts) chỉ để hiện, lệnh ghi vẫn qua
+`guiDong`; `tenDong` · `MoTaDong` · `moTaNgan` · `NhanLuaChon` ưu tiên tên dòng mang, dòng đang soạn tra `GET /menu`; màn dựng
+gắn tên cho dòng hết bán của bộ đang sửa (dòng ấy chỉ bỏ được nên tên không cũ); dải yêu thích `/ban` dùng `hienDong`. Lệch
+cố ý: món ngừng bán hiện khung *Chưa có ảnh* vì ảnh vẫn từ thực đơn (dòng `/khach/yeu-thich` của `01-khung-fe.md`).
+Bằng chứng: `TestI045_DongMangTenKeCaNgungBan` (đỏ trước: tên rỗng), 12/12 ca gói `yeuthich`, `./scripts/be-check.sh` 41/41
+gói (chạy riêng); Vitest: hai ca `YEUTHICHMOI-13` ở `yeu-thich.test.tsx` cùng năm ca cũ đổi sang tên backend (bảy ca đỏ trước),
+một ca ở `qr-yeu-thich.test.tsx` và một ca ở `dung-dia.test.tsx` (đều đỏ khi đưa file sửa về HEAD); `fe-check` 1583 ca; ảnh
+390 px sáng/tối thẻ món · thẻ bộ cạnh mẫu và số đo (không cuộn ngang, không điều khiển dưới 44 px, không lỗi trang, không
+còn chữ *không còn trên thực đơn*) ở `../lean_wt/_claude_logs/YEUTHICHMOI-13/`; `./scripts/gate.sh` xanh.
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html
 

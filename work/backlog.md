@@ -107,10 +107,10 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
-- [ ] YEUTHICHMOI-13 **Dòng yêu thích rời thực đơn không hiện được tên món và lựa chọn** — L2, Claude thiết kế, cần chọn phương án trước, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-13)
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] YEUTHICHMOI-13 **Dòng yêu thích rời thực đơn không hiện được tên món và lựa chọn** — L2, Claude thiết kế, cần chọn phương án trước, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-13) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; chủ repo chọn đổi hợp đồng, ADR-169)
 - [x] YEUTHICHMOI-12 **Khối *Tạo món yêu thích* thiếu dải bốn bước của bản thiết kế** — L1, Codex làm, Claude duyệt, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-12) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-11 **Trang Yêu thích sau khi sửa chưa được nghiệm thu so với bản thiết kế mới** — L1, Claude, sau YEUTHICHMOI-01…06 · YEUTHICHMOI-10, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-11) · **xong 2026-12-22** (Claude, chưa duyệt độc lập; mở YEUTHICHMOI-12, YEUTHICHMOI-13)
 - [x] YEUTHICHMOI-10 **Khách chưa chọn được ảnh cho bộ món** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-04 · YEUTHICHMOI-09, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-10) · **xong 2026-12-21** (Claude tự làm, chưa duyệt độc lập)

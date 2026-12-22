@@ -68,11 +68,12 @@ func (r repository) load(ctx context.Context, customer int64) (Favourites, error
 	if err != nil {
 		return out, err
 	}
-	children := make(map[int64][]gia.SuatYeuCau)
+	children := make(map[int64][]FavouriteLinePortion)
 	for _, row := range rows {
 		if row.ParentLineID.Valid {
-			children[row.ParentLineID.Int64] = append(children[row.ParentLineID.Int64], gia.SuatYeuCau{
-				MenuItemID: row.MenuItemID.Int64, Quantity: row.Quantity, OptionIDs: append([]int64{}, row.OptionIds...),
+			children[row.ParentLineID.Int64] = append(children[row.ParentLineID.Int64], FavouriteLinePortion{
+				SuatYeuCau: gia.SuatYeuCau{MenuItemID: row.MenuItemID.Int64, Quantity: row.Quantity, OptionIDs: append([]int64{}, row.OptionIds...)},
+				ItemName:   row.ItemName, OptionNames: append([]string{}, row.OptionNames...),
 			})
 		}
 	}
@@ -83,7 +84,8 @@ func (r repository) load(ctx context.Context, customer int64) (Favourites, error
 		}
 		line := FavouriteLine{FavouriteLineID: row.ID, MenuItemID: pointerID(row.MenuItemID),
 			MenuComboID: pointerID(row.MenuComboID), Quantity: row.Quantity,
-			OptionIDs: append([]int64{}, row.OptionIds...), Portions: append([]gia.SuatYeuCau{}, children[row.ID]...)}
+			OptionIDs: append([]int64{}, row.OptionIds...), Portions: append([]FavouriteLinePortion{}, children[row.ID]...),
+			ItemName: row.ItemName, OptionNames: append([]string{}, row.OptionNames...)}
 		if row.FavouriteSetID.Valid {
 			bySet[row.FavouriteSetID.Int64] = append(bySet[row.FavouriteSetID.Int64], line)
 		} else {

@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.118.0
+  version: 0.119.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -86,7 +86,7 @@ paths:
       description: >-
         Chỉ dữ liệu của phiên khách; dòng tim, bộ và dòng trong bộ theo id tăng. Giữ dòng ngừng bán, available=false và unavailable_code bằng mã gia.Tinh lúc đọc.
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       responses:
         '200':
           description: Thành công theo ADR-145.
@@ -108,7 +108,7 @@ paths:
       description: >-
         Thả tim dưới khoá theo khách. Cùng món và tập lựa chọn, hoặc cùng combo và tập suất theo số combo thì cộng số lượng. Tổng vượt 99 trả invalid_request; dòng thứ 51 trả favourite_limit_reached (422).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       requestBody:
         required: true
         content:
@@ -137,7 +137,7 @@ paths:
       description: >-
         Gỡ dòng tim cũ và các suất con, rồi thả tim hình mới theo luật gộp trong cùng giao dịch. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       parameters:
         - in: path
           name: favourite_line_id
@@ -174,7 +174,7 @@ paths:
       description: >-
         Đặt removed_at cho dòng tim và các suất con. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       parameters:
         - in: path
           name: favourite_line_id
@@ -205,7 +205,7 @@ paths:
       description: >-
         Tạo bộ kèm dòng trong cùng giao dịch, không gộp dòng của bộ với dòng tim. Tối đa 20 bộ mỗi khách và 20 dòng mỗi bộ; vượt trả favourite_limit_reached (422).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       requestBody:
         required: true
         content:
@@ -234,7 +234,7 @@ paths:
       description: >-
         Giữ kind; thay tên, gỡ mọi dòng cũ và thêm dòng mới trong cùng giao dịch. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       parameters:
         - in: path
           name: favourite_set_id
@@ -280,7 +280,7 @@ paths:
       description: >-
         Đặt removed_at của bộ; bộ và các dòng không còn trong kết quả đọc. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404).
         Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch;
-        trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh.
+        trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169).
       parameters:
         - in: path
           name: favourite_set_id
@@ -12634,11 +12634,14 @@ components:
     FavouriteLine:
       type: object
       description: >-
-        Dòng gốc đã chuẩn hoá, không có giá, tên món hay ảnh. Đúng một mã món hoặc combo khác null.
+        Dòng gốc đã chuẩn hoá, không có giá hay ảnh. Đúng một mã món hoặc combo khác null.
         option_ids xếp tăng; dòng combo trả []. portions của dòng món là []; của combo theo id suất tăng,
         tổng suất giữ nguyên như gia.Tinh nhận, một nhóm lớn có thể tách thành nhiều nhóm cùng hình.
-        available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán.
-      required: [favourite_line_id, menu_item_id, menu_combo_id, option_ids, portions, quantity, available, unavailable_code]
+        available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán. item_name là tên món, hoặc tên
+        combo với dòng combo; option_names cùng thứ tự option_ids. Tên đọc từ bảng thực đơn lúc đọc, kể cả
+        món đã ngừng bán, combo hay lựa chọn đã ẩn; không cất vào yêu thích (ADR-169). Chỉ để hiện: lệnh ghi
+        và POST /price-quotes không nhận tên.
+      required: [favourite_line_id, menu_item_id, menu_combo_id, option_ids, portions, quantity, available, unavailable_code, item_name, option_names]
       additionalProperties: false
       properties:
         favourite_line_id:
@@ -12658,7 +12661,7 @@ components:
         portions:
           type: array
           items:
-            $ref: '#/components/schemas/PriceLinePortion'
+            $ref: '#/components/schemas/FavouriteLinePortion'
         quantity:
           type: integer
           format: int32
@@ -12670,6 +12673,38 @@ components:
           oneOf:
             - $ref: '#/components/schemas/ErrorCode'
             - type: 'null'
+        item_name:
+          type: string
+        option_names:
+          type: array
+          items:
+            type: string
+    FavouriteLinePortion:
+      type: object
+      description: >-
+        Một nhóm suất của dòng combo yêu thích: hình PriceLinePortion cộng tên món và tên lựa chọn (cùng thứ tự
+        option_ids), đọc từ bảng thực đơn lúc đọc kể cả món đã ngừng bán (ADR-169).
+      required: [menu_item_id, quantity, option_ids, item_name, option_names]
+      additionalProperties: false
+      properties:
+        menu_item_id:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+        option_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+        item_name:
+          type: string
+        option_names:
+          type: array
+          items:
+            type: string
     FavouriteSetInput:
       type: object
       description: >-

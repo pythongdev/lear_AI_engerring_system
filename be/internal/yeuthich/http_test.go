@@ -42,20 +42,24 @@ import (
 )
 
 type suat struct {
-	MenuItemID int64   `json:"menu_item_id"`
-	Quantity   int     `json:"quantity"`
-	OptionIDs  []int64 `json:"option_ids"`
+	MenuItemID  int64    `json:"menu_item_id"`
+	Quantity    int      `json:"quantity"`
+	OptionIDs   []int64  `json:"option_ids"`
+	ItemName    string   `json:"item_name,omitempty"`
+	OptionNames []string `json:"option_names,omitempty"`
 }
 
 type dong struct {
-	FavouriteLineID int64   `json:"favourite_line_id"`
-	MenuItemID      *int64  `json:"menu_item_id"`
-	MenuComboID     *int64  `json:"menu_combo_id"`
-	OptionIDs       []int64 `json:"option_ids"`
-	Portions        []suat  `json:"portions"`
-	Quantity        int     `json:"quantity"`
-	Available       bool    `json:"available"`
-	UnavailableCode *string `json:"unavailable_code"`
+	FavouriteLineID int64    `json:"favourite_line_id"`
+	MenuItemID      *int64   `json:"menu_item_id"`
+	MenuComboID     *int64   `json:"menu_combo_id"`
+	OptionIDs       []int64  `json:"option_ids"`
+	Portions        []suat   `json:"portions"`
+	Quantity        int      `json:"quantity"`
+	Available       bool     `json:"available"`
+	UnavailableCode *string  `json:"unavailable_code"`
+	ItemName        string   `json:"item_name"`
+	OptionNames     []string `json:"option_names"`
 }
 
 type bo struct {
@@ -216,10 +220,11 @@ func (k khung) doc(token string) tatCa {
 	if st != 200 {
 		k.t.Fatalf("đọc yêu thích: %d %s", st, body)
 	}
-	// ADR-145 điểm 3 cấm giá, tên và ảnh của thực đơn; khoá ảnh trình bày khách chọn cho bộ (image_key) là ADR-168.
-	for _, cam := range []string{"_vnd", "price", "item_name", "image_url", "image_code"} {
+	// ADR-145 điểm 3 cấm giá và ảnh của thực đơn; khoá ảnh trình bày khách chọn cho bộ (image_key) là ADR-168;
+	// tên món · combo · lựa chọn (item_name, option_names) được mang từ ADR-169.
+	for _, cam := range []string{"_vnd", "price", "image_url", "image_code"} {
 		if strings.Contains(body, cam) {
-			k.t.Fatalf("thân đọc yêu thích mang %q — ADR-145 điểm 3 cấm giá, tên, ảnh thực đơn: %s", cam, body)
+			k.t.Fatalf("thân đọc yêu thích mang %q — ADR-145 điểm 3 cấm giá, ảnh thực đơn: %s", cam, body)
 		}
 	}
 	var out tatCa
@@ -621,5 +626,57 @@ func TestI045_DanhSachAnhBoKhopHopDong(t *testing.T) {
 	sort.Strings(got)
 	if strings.Join(got, ",") != strings.Join(hopDong, ",") {
 		t.Fatalf("backend %v ≠ hợp đồng %v", got, hopDong)
+	}
+}
+
+// ADR-169 (YEUTHICHMOI-13): dòng yêu thích mang tên món · combo · lựa chọn đọc từ bảng thực đơn lúc đọc,
+// kể cả khi món đã ngừng bán (rời GET /menu) — ở dòng gốc, ở suất của combo và ở dòng trong bộ.
+func TestI045_DongMangTenKeCaNgungBan(t *testing.T) {
+	k := dung(t)
+	a := k.khach("0987000413")
+	ten := func(bang string, id int64) string {
+		var s string
+		if err := k.owner.QueryRow(k.ctx, `SELECT name FROM shop.`+bang+` WHERE id = $1`, id).Scan(&s); err != nil {
+			t.Fatalf("đọc tên %s %d: %v", bang, id, err)
+		}
+		return s
+	}
+	cuon, trung, combo := ten("menu_item", k.m.cuon), ten("menu_item", k.m.trung), ten("menu_combo", k.m.combo)
+	k.thaTim(a, mon(k.m.cuon, 2, k.m.thuong, k.m.thit))
+	k.thaTim(a, mon(k.m.trung, 1, k.m.chay))
+	k.thaTim(a, k.combo(1))
+	if st, body := k.goi(a, "POST", "/customer-accounts/current/favourite-sets", map[string]any{
+		"kind": "rieng", "name": "Có món sẽ ngừng", "lines": []any{mon(k.m.trung, 1, k.m.chay)}}); st != 200 {
+		t.Fatalf("tạo bộ: %d %s", st, body)
+	}
+	k.coVet(func(tx pgx.Tx) error {
+		_, err := tx.Exec(k.ctx, `UPDATE shop.menu_item SET discontinued_at = now() WHERE id = $1`, k.m.trung)
+		return err
+	})
+	all := k.doc(a)
+	if len(all.Lines) != 3 || len(all.Sets) != 1 || len(all.Sets[0].Lines) != 1 {
+		t.Fatalf("đọc lại: %+v", all)
+	}
+	l := all.Lines[0]
+	if l.ItemName != cuon || fmt.Sprint(l.OptionNames) != fmt.Sprint([]string{"test-Thịt", "test-Thường"}) {
+		t.Fatalf("dòng món còn bán: tên %q, lựa chọn %v", l.ItemName, l.OptionNames)
+	}
+	for _, n := range []dong{all.Lines[1], all.Sets[0].Lines[0]} {
+		if n.Available || n.ItemName != trung || fmt.Sprint(n.OptionNames) != fmt.Sprint([]string{"test-Chay"}) {
+			t.Fatalf("dòng món đã ngừng bán phải vẫn có tên: %+v", n)
+		}
+	}
+	cb := all.Lines[2]
+	if cb.ItemName != combo || cb.OptionNames == nil || len(cb.OptionNames) != 0 || len(cb.Portions) != 2 {
+		t.Fatalf("dòng combo: %+v", cb)
+	}
+	for _, p := range cb.Portions {
+		want, opts := cuon, []string{"test-Thịt", "test-Thường"}
+		if p.MenuItemID == k.m.trung {
+			want, opts = trung, []string{"test-Chay"}
+		}
+		if p.ItemName != want || fmt.Sprint(p.OptionNames) != fmt.Sprint(opts) {
+			t.Fatalf("suất của combo (món %d): tên %q, lựa chọn %v", p.MenuItemID, p.ItemName, p.OptionNames)
+		}
 	}
 }
