@@ -21,7 +21,6 @@ function mo(status = 201, dangKy = false) {
     calls.push({ path: new URL(request.url).pathname, method: request.method, body: await request.json() });
     return new Response(JSON.stringify(status === 201 ? {
       customer_account_id: 1, display_name: "Lan", email: "lan@gmail.com", phone: null,
-      delivery_name: null, delivery_phone: null, delivery_address: null,
     } : { code: "email_taken" }), { status, headers: { "content-type": "application/json" } });
   }}><DangNhapKhach dangKy={dangKy} /></ApiProvider>);
   return calls;

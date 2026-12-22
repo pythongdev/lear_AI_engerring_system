@@ -33,7 +33,7 @@ CHECK số áp COLLATE C tường minh, giữ đúng mẫu chữ số ASCII.
 | `account_contact_check`, `customer_account_contact_check` | Có ít nhất số hoặc thư (I-035/1); NULL vẫn được phép ở từng cột |
 | `customer_account_email_check` | Cùng khuôn account: chữ thường và có @; không tự ép đuôi Gmail hay thêm luật địa chỉ |
 | `customer_account_display_name_check` | Tên bắt buộc, không rỗng sau btrim |
-| `customer_account_delivery_name_check`, `customer_account_delivery_phone_check`, `customer_account_delivery_address_check` | Bộ giao đã nhớ tuỳ chọn; từng giá trị nếu có phải không rỗng sau btrim. Không tự buộc đủ bộ hay áp mẫu số đăng nhập cho số giao |
+| `customer_account_delivery_name_check`, `customer_account_delivery_phone_check`, `customer_account_delivery_address_check` | Bộ giao đã nhớ tuỳ chọn; từng giá trị nếu có phải không rỗng sau btrim. Không tự buộc đủ bộ hay áp mẫu số đăng nhập cho số giao — **đã bỏ** cùng bốn cột `delivery_*` ở TKK-04 (2026-12-21, [`34-luoc-do-doi-xoa-tai-khoan-khach.md`](34-luoc-do-doi-xoa-tai-khoan-khach.md) §6) |
 | `customer_password_hash_check` | Chỉ nhận tiền tố argon2id như I-033; không chứng minh băm hợp lệ hay mật khẩu đủ mạnh |
 | `customer_session_token_key`, `customer_password_reset_token_key` | Băm mã duy nhất; nhận ra đúng một phiên/mã (I-033 áp cho khách, I-035) |
 | `customer_session_token_hash_check`, `customer_password_reset_token_hash_check` | Đúng 32 byte; không cất mã thô theo khuôn I-033 |

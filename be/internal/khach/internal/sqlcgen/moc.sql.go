@@ -63,14 +63,3 @@ func (q *Queries) DoiSoMoc(ctx context.Context) (interface{}, error) {
 	err := row.Scan(&now)
 	return now, err
 }
-
-const luuGiaoMoc = `-- name: LuuGiaoMoc :one
-SELECT now()
-`
-
-func (q *Queries) LuuGiaoMoc(ctx context.Context) (interface{}, error) {
-	row := q.db.QueryRow(ctx, luuGiaoMoc)
-	var now interface{}
-	err := row.Scan(&now)
-	return now, err
-}

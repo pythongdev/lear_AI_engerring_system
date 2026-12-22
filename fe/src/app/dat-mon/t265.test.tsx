@@ -11,7 +11,6 @@ afterEach(() => { cleanup(); useNhapKhach.getState().xoaHet(); });
 it("T-265 có phiên điền sẵn; sửa form không ghi bộ đã nhớ", async () => {
   const calls = voiBackend(<DatMonKhach initialMenu={menuMau} />, (g) => g.path === "/customer-sessions/current" ? { status: 200, body: {
     customer_account_id: 1, display_name: "Tên tài khoản", phone: null, email: "lan@gmail.com", pending_email: null, has_password: true,
-    delivery_name: null, delivery_phone: null, delivery_address: null,
   } } : g.path === "/customer-accounts/current/delivery-addresses" ? { status: 200, body: { addresses: [{ delivery_address_id: 1, label: "Nhà",
     recipient_name: "Lan nhận", recipient_phone: "0912345678", address: "5 Lò Sũ", is_default: true, created_at: "2031-01-10T01:00:00Z" }] } }
     : { status: 200, body: menuMau });

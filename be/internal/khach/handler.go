@@ -19,7 +19,6 @@ func Routes(r *gin.Engine, s *Service) {
 	r.POST("/customer-sessions/google", h.google)
 	r.GET("/customer-sessions/current", h.current)
 	r.POST("/customer-sessions/current/end", h.logout)
-	r.PUT("/customer-accounts/current/delivery-profile", h.delivery)
 	r.GET("/customer-accounts/current/orders", h.history)
 	r.PUT("/customer-accounts/current/password", h.password)
 	r.POST("/customer-password-reset-requests", h.requestReset)
@@ -107,26 +106,6 @@ func (h handler) logout(c *gin.Context) {
 		setCookie(c, "", -1)
 	}
 	ok(c, e)
-}
-func (h handler) delivery(c *gin.Context) {
-	var in struct {
-		Name    *string `json:"delivery_name"`
-		Phone   *string `json:"delivery_phone"`
-		Address *string `json:"delivery_address"`
-	}
-	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
-		return
-	}
-	for _, f := range []struct {
-		name  string
-		value *string
-	}{{"delivery_name", in.Name}, {"delivery_phone", in.Phone}, {"delivery_address", in.Address}} {
-		if f.value == nil {
-			apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: f.name})
-			return
-		}
-	}
-	ok(c, h.s.delivery(c.Request.Context(), cookie(c), Delivery{*in.Name, *in.Phone, *in.Address}))
 }
 func (h handler) password(c *gin.Context) {
 	var in struct {

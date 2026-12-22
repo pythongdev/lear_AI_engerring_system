@@ -25,21 +25,13 @@ type Registration struct {
 	Email       string `json:"email"`
 	Password    string `json:"password"`
 }
-type Delivery struct {
-	Name    string `json:"delivery_name"`
-	Phone   string `json:"delivery_phone"`
-	Address string `json:"delivery_address"`
-}
 type Profile struct {
-	AccountID       int64   `json:"customer_account_id"`
-	DisplayName     string  `json:"display_name"`
-	Phone           *string `json:"phone"`
-	Email           *string `json:"email"`
-	PendingEmail    *string `json:"pending_email"`
-	HasPassword     bool    `json:"has_password"`
-	DeliveryName    *string `json:"delivery_name"`
-	DeliveryPhone   *string `json:"delivery_phone"`
-	DeliveryAddress *string `json:"delivery_address"`
+	AccountID    int64   `json:"customer_account_id"`
+	DisplayName  string  `json:"display_name"`
+	Phone        *string `json:"phone"`
+	Email        *string `json:"email"`
+	PendingEmail *string `json:"pending_email"`
+	HasPassword  bool    `json:"has_password"`
 }
 type Order struct {
 	ID        int64      `json:"sales_order_id"`

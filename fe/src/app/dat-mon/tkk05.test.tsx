@@ -17,8 +17,7 @@ vi.mock("next/navigation", () => ({
 afterEach(() => { cleanup(); useNhapKhach.getState().xoaHet(); window.localStorage.clear(); });
 
 const SO = "/customer-accounts/current/delivery-addresses";
-const hoSo = { customer_account_id: 1, display_name: "Lan", phone: "0912000000", email: null, pending_email: null, has_password: true,
-  delivery_name: null, delivery_phone: null, delivery_address: null };
+const hoSo = { customer_account_id: 1, display_name: "Lan", phone: "0912000000", email: null, pending_email: null, has_password: true,};
 const nha = { delivery_address_id: 11, label: "Nhà", recipient_name: "Lan nhận", recipient_phone: "0912345678", address: "5 Lò Sũ",
   is_default: false, created_at: "2031-01-10T01:00:00Z" };
 const congTy = { delivery_address_id: 12, label: "Công ty", recipient_name: null, recipient_phone: "0987654321", address: "20 Tràng Thi",

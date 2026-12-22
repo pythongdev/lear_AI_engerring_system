@@ -10289,3 +10289,39 @@ ADR-114). Điện thoại ghi âm trong trình duyệt bằng `MediaRecorder`: C
 - *Tin Content-Type người gửi.* Ai cũng khai được (ADR-114).
 
 **Applies to:** `QLN-08` · `QLN-13` · ADR-107 · ADR-114 · ADR-164 · `QD-50` · `QD-52` · `QD-61`.
+
+---
+
+## ADR-169 — Bước lùi của một bước bỏ cột được so không tính thứ tự cột của đúng bảng ấy, qua một dòng miễn có hạn
+
+**Status:** Đã chọn 2026-12-22 — chủ repo chọn *"Ngoại lệ hẹp"* và *"Ghi chú không cần chặn"* khi TKK-04 bỏ bốn cột
+`delivery_*` của `customer_account` (ADR-156 điểm 10). Cách viết hàm và file miễn là thiết kế của Claude.
+
+**Decision:**
+1. `scripts/db-check.sh` vẫn so lược đồ sau mỗi lần lùi với ảnh chụp trước bước ấy (ADR-065). Bảng có dòng
+   `<bước>  <bảng>  # <lý do>` ở `scripts/db-check-down-order.ignore` được so **không tính thứ tự cột** từ lần lùi bước
+   ấy trở xuống: dòng cột trong `CREATE TABLE shop.<bảng>` và mỗi loạt dòng `GRANT`/`REVOKE … ON TABLE shop.<bảng>` được
+   xếp lại trước khi so. Kiểu, mặc định, collation, ràng buộc, chỉ mục, trigger và quyền của bảng ấy vẫn phải trùng; bảng
+   khác so nguyên văn.
+2. Lý do duy nhất được nhận: bước ấy bỏ cột. PostgreSQL chỉ thêm cột vào cuối bảng, nên bước lùi dựng lại đủ cột mà
+   không trả được vị trí cũ; các lần lùi thấp hơn thấy cùng chỗ lệch cho tới khi bảng bị gỡ.
+3. Dòng miễn có hạn như file miễn QC-19 (ADR-154): thiếu bảng, thiếu lý do, trỏ tới bước không còn file, hay lần lùi
+   bước ấy đã giống hệt ảnh chụp ⇒ db-check đỏ. `scripts/db-check.test.sh` kiểm ba hàm
+   `db_check_down_order_tables` · `db_check_down_order_lint` · `db_check_relax_order`.
+4. Bước lùi chỉ thêm lại cột rỗng, ràng buộc và quyền thì không có khoá chặn; file lùi ghi rõ điều đó trong một dòng chú
+   thích có cụm *đường lùi từ chối* để phép grep của QC-05 thấy câu trả lời thay vì im lặng (khuôn
+   `20261124100000_combo_cap_nhat.down.sql`).
+
+**Why:**
+Bỏ cột là cách duy nhất làm lược đồ gọn sau một lát đệm (ADR-156 điểm 10); không có ngoại lệ thì mọi bước bỏ cột về sau
+đều chặn gate. Thứ tự cột không đổi nghĩa của lược đồ với code của repo — mọi câu SQL đều nêu tên cột; vị trí cột chỉ
+hiện ra ở `SELECT *` hay `INSERT` không danh sách cột, mà QC-13 và Gate 1f đã không dùng.
+
+**Rejected alternatives:**
+- *Bước lùi dựng lại cả bảng đúng thứ tự* (chép dữ liệu sang bảng mới, dựng lại khoá ngoại từ nhiều bảng khác, trigger,
+  quyền). Gate giữ nguyên nhưng file lùi dài, dễ sai và giữ khoá lớn trên bảng khách.
+- *Giữ cột, chỉ thu quyền UPDATE.* Không đụng gate nhưng để lại bốn cột chết và sáu CHECK trên lược đồ mãi.
+- *So mọi bảng không tính thứ tự cột.* Một lần lùi đổi thứ tự cột ngoài ý muốn ở bảng khác sẽ lọt.
+- *Khoá chặn giả* (từ chối khi có tài khoản). Không bảo vệ dữ liệu nào, chỉ làm đường lùi hỏng trên máy dev có dữ liệu.
+
+**Applies to:** `TKK-04` · `scripts/db-check.sh` · `scripts/db-check-down-order.ignore` · ADR-065 · ADR-154 · `QC-05`.

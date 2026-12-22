@@ -1,6 +1,7 @@
 -- T-432 / ADR-155 / QD-62: chữ người gõ có trần độ dài, mỗi cột một CHECK `<bảng>_<cột>_length_check`
 -- định nghĩa đúng char_length(<cột>) <= N. Viết trước migration (Claude Code, 2026-12-10): đỏ cho tới khi có bước 58.
 -- 43 cột lấy từ phép kiểm QD-62 trên database dev 2026-12-10; con số theo năm nhóm chủ repo chọn + thư điện tử 254.
+-- TKK-04 (2026-12-21): bỏ ba dòng delivery_* của customer_account vì cột đã bỏ (ADR-156 điểm 10).
 DO $$
 DECLARE r record; def text; actor bigint; item bigint; rejected_name text; thieu int := 0;
 BEGIN
@@ -13,9 +14,6 @@ BEGIN
     ('bill', 'debt_note', 500),
     ('bill', 'debtor_name', 100),
     ('bill', 'discount_customer_name', 100),
-    ('customer_account', 'delivery_address', 300),
-    ('customer_account', 'delivery_name', 100),
-    ('customer_account', 'delivery_phone', 20),
     ('customer_account', 'display_name', 100),
     ('customer_account', 'email', 254),
     ('customer_account', 'pending_email', 254),

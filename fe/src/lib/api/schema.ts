@@ -3430,22 +3430,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/customer-accounts/current/delivery-profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["saveCustomerDelivery"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/customer-accounts/current/orders": {
         parameters: {
             query?: never;
@@ -4078,7 +4062,7 @@ export interface components {
             identifier: string;
             password: string;
         };
-        /** @description delivery_name, delivery_phone, delivery_address đọc từ địa chỉ mặc định chưa bỏ của sổ (ADR-156 điểm 10). has_password cho biết tài khoản có mật khẩu (xác thực lại bằng current_password) hay tạo bằng nút Google (bằng google_credential) — ADR-156 Sửa đổi 2026-12-21. */
+        /** @description Bộ giao không còn ở hồ sơ — đọc sổ địa chỉ GET /customer-accounts/current/delivery-addresses (ADR-156 điểm 10, TKK-04). has_password cho biết tài khoản có mật khẩu (xác thực lại bằng current_password) hay tạo bằng nút Google (bằng google_credential) — ADR-156 Sửa đổi 2026-12-21. */
         CustomerProfile: {
             /** Format: int64 */
             customer_account_id: number;
@@ -4087,15 +4071,6 @@ export interface components {
             email: string | null;
             pending_email: string | null;
             has_password: boolean;
-            delivery_name: string | null;
-            delivery_phone: string | null;
-            delivery_address: string | null;
-        };
-        /** @description Lớp đệm (ADR-156 điểm 10) — đủ số và địa chỉ thì sửa địa chỉ mặc định của sổ, chưa có thì thêm nhãn Nhà; ba chuỗi rỗng thì bỏ địa chỉ mặc định; thiếu số hay địa chỉ mà không rỗng cả ba trả invalid_request trường thiếu. delivery_phone chuẩn hoá số điện thoại ADR-131. */
-        CustomerDelivery: {
-            delivery_name: string;
-            delivery_phone: string;
-            delivery_address: string;
         };
         CustomerPassword: {
             current_password: string;
@@ -13927,39 +13902,6 @@ export interface operations {
                 headers: {
                     /** @description banhcuon_khach; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800, xoá khi đăng xuất. */
                     "Set-Cookie"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerOK"];
-                };
-            };
-            /** @description Lỗi theo ErrorCode và x-http-status. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    saveCustomerDelivery: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CustomerDelivery"];
-            };
-        };
-        responses: {
-            /** @description Thành công theo ADR-131. */
-            200: {
-                headers: {
                     [name: string]: unknown;
                 };
                 content: {

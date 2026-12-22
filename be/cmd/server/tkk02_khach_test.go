@@ -641,65 +641,30 @@ func TestI048_TKK02_SoDiaChiMotMacDinhTranNam(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Acceptance 6 · ADR-156 điểm 10 — cửa đệm delivery-profile ghi và đọc địa chỉ mặc định.
+// Acceptance 6 · ADR-156 điểm 10 — TKK-04 (2026-12-21) bỏ cửa đệm delivery-profile và ba trường delivery_* của hồ sơ;
+// ca cũ kiểm cửa đệm ghi và đọc địa chỉ mặc định được thay bằng ca kiểm lát dọn.
 
-func TestI048_TKK02_CuaDemGhiDocDiaChiMacDinh(t *testing.T) {
+func TestI048_TKK04_CuaDemVaTruongCuDaBo(t *testing.T) {
 	f := tkSetup(t)
 	a := f.register(f.phone(), "", "mat-khau-tkk02")
 	base := "/customer-accounts/current/delivery-addresses"
-	shim := "/customer-accounts/current/delivery-profile"
-	profile := func() map[string]any {
-		t.Helper()
-		st, b, _ := f.call("GET", "/customer-sessions/current", nil, a.cookie)
-		if st != 200 {
-			t.Fatalf("hồ sơ: %d %v", st, b)
+	if st, b, _ := f.call("POST", base, map[string]any{"label": "Nhà", "recipient_name": "Lan", "recipient_phone": "0912000021", "address": "21 Hàng Bông"}, a.cookie); st != 201 || b["is_default"] != true {
+		t.Fatalf("thêm địa chỉ đầu: %d %v", st, b)
+	}
+	st, b, _ := f.call("GET", "/customer-sessions/current", nil, a.cookie)
+	if st != 200 {
+		t.Fatalf("hồ sơ: %d %v", st, b)
+	}
+	for _, k := range []string{"delivery_name", "delivery_phone", "delivery_address"} {
+		if _, co := b[k]; co {
+			t.Fatalf("hồ sơ còn trường %s dù sổ có mặc định: %v", k, b)
 		}
-		return b
 	}
-	if p := profile(); p["delivery_name"] != nil || p["delivery_phone"] != nil || p["delivery_address"] != nil {
-		t.Fatalf("hồ sơ mới có bộ giao: %v", p)
+	if st, b, _ = f.call("PUT", "/customer-accounts/current/delivery-profile", map[string]any{"delivery_name": "", "delivery_phone": "", "delivery_address": ""}, a.cookie); st != 404 {
+		t.Fatalf("cửa đệm còn: %d %v", st, b)
 	}
-	if st, b, _ := f.call("PUT", shim, map[string]any{"delivery_name": "Lan", "delivery_phone": "0912000021", "delivery_address": "21 Hàng Bông"}, a.cookie); st != 200 {
-		t.Fatalf("cửa đệm lần một: %d %v", st, b)
-	}
-	st, b, _ := f.call("GET", base, nil, a.cookie)
-	list, _ := b["addresses"].([]any)
-	if st != 200 || len(list) != 1 {
-		t.Fatalf("cửa đệm không thêm địa chỉ: %d %v", st, b)
-	}
-	d := list[0].(map[string]any)
-	if d["is_default"] != true || d["label"] != "Nhà" || d["recipient_name"] != "Lan" || d["recipient_phone"] != "0912000021" || d["address"] != "21 Hàng Bông" {
-		t.Fatalf("địa chỉ do cửa đệm thêm: %v", d)
-	}
-	if st, b, _ = f.call("PUT", shim, map[string]any{"delivery_name": "Lan", "delivery_phone": "0912000021", "delivery_address": "22 Hàng Bông"}, a.cookie); st != 200 {
-		t.Fatalf("cửa đệm lần hai: %d %v", st, b)
-	}
-	if ids, _ := idsOf(t, func() map[string]any { _, b, _ := f.call("GET", base, nil, a.cookie); return b }()); len(ids) != 1 {
-		t.Fatalf("cửa đệm thêm dòng thay vì sửa mặc định: %v", ids)
-	}
-	if p := profile(); p["delivery_address"] != "22 Hàng Bông" || p["delivery_name"] != "Lan" || p["delivery_phone"] != "0912000021" {
-		t.Fatalf("hồ sơ không đọc từ địa chỉ mặc định: %v", p)
-	}
-	// Đổi mặc định ở sổ ⇒ hồ sơ đọc theo.
-	st, b, _ = f.call("POST", base, map[string]any{"label": "Công ty", "recipient_phone": "0912000023", "address": "23 Láng Hạ"}, a.cookie)
-	if st != 201 {
-		t.Fatalf("thêm địa chỉ hai: %d %v", st, b)
-	}
-	second := int64(b["delivery_address_id"].(float64))
-	f.call("POST", fmt.Sprintf("%s/%d/default", base, second), nil, a.cookie)
-	if p := profile(); p["delivery_address"] != "23 Láng Hạ" || p["delivery_phone"] != "0912000023" || p["delivery_name"] != nil {
-		t.Fatalf("hồ sơ sau đổi mặc định: %v", p)
-	}
-	// Ba chuỗi rỗng ⇒ bỏ địa chỉ mặc định; địa chỉ còn lại thành mặc định; lần nữa ⇒ sổ trống, hồ sơ rỗng.
-	if st, b, _ = f.call("PUT", shim, map[string]any{"delivery_name": "", "delivery_phone": "", "delivery_address": ""}, a.cookie); st != 200 {
-		t.Fatalf("cửa đệm rỗng: %d %v", st, b)
-	}
-	if p := profile(); p["delivery_address"] != "22 Hàng Bông" {
-		t.Fatalf("sau khi bỏ mặc định qua cửa đệm: %v", p)
-	}
-	f.call("PUT", shim, map[string]any{"delivery_name": "", "delivery_phone": "", "delivery_address": ""}, a.cookie)
-	if p := profile(); p["delivery_name"] != nil || p["delivery_phone"] != nil || p["delivery_address"] != nil {
-		t.Fatalf("sổ trống mà hồ sơ còn bộ giao: %v", p)
+	if st, b, _ = f.call("GET", base, nil, a.cookie); st != 200 || len(b["addresses"].([]any)) != 1 {
+		t.Fatalf("sổ đổi sau lời gọi cửa đã bỏ: %d %v", st, b)
 	}
 }
 

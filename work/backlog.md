@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
-- [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
 
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
@@ -114,6 +113,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Claude làm (chủ repo giao thẳng 2026-12-21; lane ghi Codex làm), sau TKK-03, lane mở 2026-12-10 ở T-436; **xong 2026-12-22** (ADR-169) · [mô tả](#tkk-04)
 - [x] T-515 **Chủ quán không nhận ca quầy chưa bấm được *Bếp làm xong* (mẻ) ở trang Vận hành** — L2 (quyền một cửa ghi và một cửa đọc, ma trận quyền), chủ repo yêu cầu 2026-12-21; Claude tự làm · [chi tiết](#t-515); **xong 2026-12-21** (Claude, worktree `T-515`, chưa duyệt độc lập): chủ quán không nhận ca bấm mẻ và đọc việc bếp, hợp đồng 0.117.0
 - [x] TKK-05 **Form đặt món chưa chọn được địa chỉ đã nhớ, chủ quán chưa thấy hộp báo tài khoản khách đã xoá** — L2, Claude làm (chủ repo chọn 2026-12-21), tách từ TKK-03 2026-12-21 (Acceptance 4 và 4b cũ), sau TKK-03 · [mô tả](#tkk-05)
 - [x] TKK-03 **Trang tài khoản khách chưa dùng sổ địa chỉ, chưa đổi được tên · số · Gmail, chưa xoá được tài khoản** — L2, Claude làm (chủ repo chọn 2026-12-21, chưa có người duyệt độc lập), theo bản thiết kế `tai-khoan-khach-ui-ux-pro-max-v2.html`; form đặt món và hộp thoại chủ quán tách sang TKK-05 · [mô tả](#tkk-03)
@@ -2362,6 +2362,20 @@ Acceptance:
 Scope: `db/migrations/`, `docs/product/2-db/34-luoc-do-doi-xoa-tai-khoan-khach.md`, `docs/product/2-db/07-thu-tu-migration.md`,
 `be/internal/khach/`, `docs/product/3-be/openapi.yaml`, `docs/product/3-be/02-vai-va-quyen.md`, `fe/src/lib/api/schema.ts`,
 `fe/src/components/khach/`, `work/backlog.md`.
+
+**Bàn giao** (2026-12-22). Thực hiện: Claude (chủ repo giao thẳng 2026-12-21), worktree `../lean_wt/TKK-04`, nhánh `tkk-04`,
+nền P4A-01 `3629a417`; duyệt độc lập: chưa có. Đã làm: migration `20261221120000_bo_cot_giao_cu` bỏ sáu CHECK rồi bốn cột
+`delivery_*` của `customer_account`, lùi dựng lại cột rỗng, CHECK và quyền UPDATE theo cột; BE bỏ route, handler, cửa `LuuGiao`,
+truy vấn `sql/luu_giao` (chủ repo chạy lệnh xoá), ba trường `Profile`; hợp đồng bỏ path, `CustomerDelivery`, ba trường
+`CustomerProfile`, `0.117.0` → `0.118.0`. Scope mở rộng, có lý do: sqlc sinh lại `models.go` của mọi miền và
+`be/sqlc.yaml`; `be/internal/apierr/apierr.go` (sáu dòng ánh xạ tên ràng buộc đã bỏ); hai test `be/cmd/server/`
+(`t264_khach_test.go` chuyển sang sổ địa chỉ, `tkk02_khach_test.go` có `TestI048_TKK04_CuaDemVaTruongCuDaBo`);
+`db/tests/t432_text_length.sql`; `01-hop-dong-api.md` §7; tài liệu `23-…` ghi CHECK đã bỏ; 6 file test FE bỏ ba trường khỏi bản
+giả hồ sơ; `scripts/db-check.sh` + test + `scripts/db-check-down-order.ignore` và ADR-169 (ngoại lệ thứ tự cột sau khi lùi,
+chủ repo chọn 2026-12-22). Bằng chứng: `./scripts/gate.sh` trong worktree xanh 2026-12-22 (be-check 41/41 gói, db-check 68 bước
+xuôi · lùi · xuôi lại, Gate 1g 172 cửa = 172 dòng ma trận); grep Acceptance 1 chỉ còn `delivery_address` của đơn và
+`delivery_address_id` của sổ. Còn lại: dữ liệu `delivery_*` của dòng không chép được sang sổ ở TKK-01 mất cùng cột (chỉ dữ liệu
+máy dev — `34-…` §6); truy vấn `sql/mac_dinh.sql` (`MacDinh`) không còn ai gọi, để lại chờ chủ repo quyết có xoá không.
 
 <a id="t-434"></a>
 ### T-434 — Mục của thanh điều hướng chủ quán cao 44 px

@@ -72,3 +72,21 @@ Lùi khoá năm bảng rồi từ chối (`customer_delivery_address_rollback_ch
 xoá, `sub` đã nhả, dòng *đã biết* hay địa chỉ nào — kể cả địa chỉ do chính bước xuôi chép từ `delivery_*`. Rỗng thì
 trả miền người sửa vết của bước 49, `UNIQUE` thường cho `sub`, CHECK cũ, rồi gỡ cột, bảng, trigger và quyền
 (`07-thu-tu-migration.md` bước 59).
+
+## 6. Lát dọn bộ giao cũ (TKK-04)
+
+TKK-04 · 2026-12-21 · Claude Code thi công theo ADR-156 điểm 10 (chủ repo giao thẳng). Bước
+[`db/migrations/20261221120000_bo_cot_giao_cu.up.sql`](../../../db/migrations/20261221120000_bo_cot_giao_cu.up.sql)
+bỏ bốn cột `delivery_name` · `delivery_phone` · `delivery_address` · `delivery_updated_at` của `customer_account`
+cùng sáu CHECK của chúng (`customer_account_delivery_{name,phone,address}_check` và `_length_check`); quyền UPDATE
+theo cột của `shop_app` trên bốn cột mất cùng cột. Lúc ấy không còn câu nào đọc hay ghi chúng: backend thôi ghi từ
+TKK-02, hồ sơ thôi trả ba trường từ chính lát này, FE thôi đọc từ TKK-05.
+
+**Dữ liệu mất cùng cột:** bộ cũ của những dòng §4 *bỏ qua* (không số chuẩn hay không địa chỉ) không vào sổ và không
+còn chỗ nào giữ sau bước này. ADR-156 điểm 10 chấp nhận vì repo chưa triển khai — chỉ là dữ liệu máy dev (suy luận
+của Claude 2026-12-21 từ câu ấy, không phải lời xác nhận riêng cho lát dọn).
+
+**Lùi:** dựng lại bốn cột rỗng, sáu CHECK và quyền UPDATE theo cột như trước; giá trị cũ không trở lại
+(`07-thu-tu-migration.md` §5). Không khoá chặn — cột rỗng hợp lệ với mọi CHECK (chủ repo chọn 2026-12-22).
+Cột dựng lại nằm cuối bảng, nên db-check so `customer_account` không tính thứ tự cột từ bước này trở xuống
+(`scripts/db-check-down-order.ignore`, ADR-169).

@@ -15,7 +15,7 @@ type Goi = { method: string; path: string; body: unknown };
 type Reply = { status: number; body: unknown };
 const profile: Profile = {
   customer_account_id: 1, display_name: "Nguyễn Thị Ngọc Lan", phone: "0912345678", email: "lan@gmail.com", pending_email: null,
-  has_password: true, delivery_name: "Lan nhận", delivery_phone: "0987654321", delivery_address: "5 Lò Sũ",
+  has_password: true,
 };
 const dc = (id: number, label: string, is_default = false): DiaChi => ({
   delivery_address_id: id, label, recipient_name: null, recipient_phone: "0912345678", address: `${id} Lò Sũ`, is_default, created_at: "2026-12-01T00:00:00Z",
