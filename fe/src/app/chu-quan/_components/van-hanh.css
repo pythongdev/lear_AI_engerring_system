@@ -24,10 +24,9 @@
 }
 .trang-van-hanh button:hover { filter:brightness(1.15); }
 .trang-van-hanh :focus-visible { outline:2px solid var(--vh-accent); outline-offset:3px; box-shadow:none; }
-.trang-van-hanh .vh-primary, .trang-van-hanh .vh-checkbox[data-state="checked"] {
+.trang-van-hanh .vh-primary {
   background:var(--vh-accent); border-color:var(--vh-accent); color:var(--vh-on-accent);
 }
-.trang-van-hanh .vh-checkbox { width:18px; height:18px; padding:0; border-radius:4px; flex-shrink:0; }
 .trang-van-hanh th { color:var(--vh-muted); font-weight:400; }
 .trang-van-hanh :where(tr:hover, tr:has([aria-expanded="true"])) { background:none; }
 .trang-van-hanh th, .trang-van-hanh td { height:auto; white-space:normal; padding:8px; border-bottom:1px solid var(--vh-line); vertical-align:top; }
@@ -45,9 +44,6 @@
   font-weight:700; text-decoration:underline; text-underline-offset:3px;
 }
 .trang-van-hanh .chon-ban[aria-expanded="true"] { color:var(--vh-accent); background:var(--vh-field); text-decoration:none; }
-.trang-van-hanh .choice { padding:8px; border:1px solid var(--vh-line); border-radius:10px; }
-.trang-van-hanh .choice label { cursor:pointer; font-weight:600; }
-.trang-van-hanh .choice:has([role="checkbox"][data-state="checked"]) { background:var(--vh-field); border-color:var(--vh-accent); }
 .trang-van-hanh .table-map { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin-top:4px; }
 .trang-van-hanh .table-tile { border:1px solid var(--vh-line); border-radius:10px; padding:8px 0; text-align:center; overflow-wrap:anywhere; }
 .trang-van-hanh .serving { background:var(--vh-serving-bg); color:var(--vh-serving-ink); }
@@ -142,15 +138,6 @@
 .trang-van-hanh .vh-hop svg { width:16px; height:16px; }
 .trang-van-hanh .vh-note { font-size:14px; color:var(--vh-muted); }
 .trang-van-hanh .vh-need { border:1px solid var(--vh-line); border-radius:12px; padding:12px; background:var(--vh-bg); display:grid; gap:8px; }
-/* VH-19: Tổng còn thiếu đảo màu bằng token trung tính; thẻ cộng thử viền đứt nền nhạt (bản thiết kế .need.sum / .need.trial). */
-.trang-van-hanh .vh-need.sum { background:var(--vh-text); color:var(--vh-bg); border-color:var(--vh-text); }
-.trang-van-hanh .vh-need.sum .vh-need-sub, .trang-van-hanh .vh-need.sum .vh-need-sub b, .trang-van-hanh .vh-need.sum .vh-muted { color:inherit; }
-.trang-van-hanh .vh-need.sum .vh-o { background:color-mix(in oklch, var(--vh-bg) 14%, transparent); color:inherit; }
-.trang-van-hanh .vh-need.sum .vh-o > span, .trang-van-hanh .vh-need.sum .vh-o small, .trang-van-hanh .vh-need.sum .vh-o em { color:inherit; }
-.trang-van-hanh .vh-need.sum .vh-o.nhieu { background:var(--vh-warning-bg); color:var(--vh-warning-ink); }
-.trang-van-hanh .vh-need.trial { border-style:dashed; border-color:var(--vh-muted); background:var(--vh-field); }
-.trang-van-hanh .vh-need.trial .vh-o { background:var(--vh-card); }
-.trang-van-hanh .vh-need.trial .vh-badge.info { background:var(--vh-card); }
 .trang-van-hanh .vh-need-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .trang-van-hanh .vh-need-head h3 { font-size:16px; font-weight:600; margin:0; flex:1; min-width:0; }
 .trang-van-hanh .vh-need-sub { font-size:14px; color:var(--vh-muted); margin:0; }
@@ -208,32 +195,27 @@
 .trang-van-hanh .vh-don-tong b { font-size:16px; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .vh-act2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
 .trang-van-hanh .vh-act2 button { min-height:44px; }
-.trang-van-hanh .vh-sub-h { font-size:16px; font-weight:600; margin:12px 0 4px; }
-.trang-van-hanh .vh-sub-h span { font-weight:400; font-size:14px; }
 /* VH-14 — nút Ẩn/Hiện cả vùng: chữ + mũi tên, cao 44 px; mũi tên quay khi vùng đang ẩn. */
-.trang-van-hanh .vh-sub-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; }
-.trang-van-hanh .vh-sub-head .vh-sub-h { margin:0; }
-.trang-van-hanh .vh-sec-act { display:flex; align-items:center; gap:8px; }
 .trang-van-hanh .vh-an-hien { display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 12px; font-weight:600; flex:none; }
 .trang-van-hanh .vh-an-hien .vh-chev { width:16px; height:16px; transform:rotate(180deg); }
 .trang-van-hanh .vh-an-hien[aria-expanded="false"] .vh-chev { transform:none; }
-.trang-van-hanh .vh-pick { display:flex; gap:12px; align-items:flex-start; min-height:56px; padding:8px 12px; font-size:14px; }
-.trang-van-hanh .vh-pick .vh-checkbox { width:22px; height:22px; margin-top:4px; }
-.trang-van-hanh .vh-pick strong { display:block; }
 .trang-van-hanh .vh-gon { color:var(--vh-muted); }
 .trang-van-hanh .vh-so-sanh { background:var(--vh-card); border:1px solid var(--vh-line); border-radius:10px; padding:8px; font-size:14px; }
 .trang-van-hanh .vh-so-sanh > p { margin:0; }
-.trang-van-hanh .ss-row { display:grid; grid-template-columns:72px repeat(5, minmax(0,1fr)) 44px; gap:4px; align-items:center; min-height:36px; text-align:center; font-size:16px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .ss-row { display:grid; grid-template-columns:96px repeat(5, minmax(0,1fr)); gap:4px; align-items:center; min-height:36px; text-align:center; font-size:16px; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .ss-row + .ss-row { border-top:1px solid var(--vh-line); }
 .trang-van-hanh .ss-h { min-height:24px; font-size:14px; color:var(--vh-muted); }
 .trang-van-hanh .ss-l { text-align:left; font-size:14px; line-height:1.2; color:var(--vh-muted); overflow-wrap:anywhere; }
-.trang-van-hanh .ss-t { font-weight:700; }
 .trang-van-hanh .ss-add, .trang-van-hanh .ss-add .ss-l { color:var(--vh-accent); font-weight:600; }
-.trang-van-hanh .ss-after { background:var(--vh-field); border-radius:8px; font-size:20px; }
-.trang-van-hanh .ss-after .ss-l { color:var(--vh-text); font-weight:700; }
 .trang-van-hanh .ss-note { margin:8px 0 0; color:var(--vh-muted); }
-.trang-van-hanh .vh-pick-bar { display:flex; align-items:center; gap:12px; font-size:14px; }
-.trang-van-hanh .vh-pick-bar p { flex:1; margin:0; }
+/* VH3-06: Bếp cần làm — nhãn hàng so sánh hai dòng (tên · giờ), hàng nút Thử thêm bàn tự xuống dòng, ghi chú trứng và nhiều nhân. */
+.trang-van-hanh .ss-l b, .trang-van-hanh .ss-l small { display:block; font-size:14px; }
+.trang-van-hanh .ss-row .zero { color:var(--vh-muted); font-weight:400; }
+.trang-van-hanh .vh-bep-thu > p:first-child { margin:0 0 8px; font-weight:600; }
+.trang-van-hanh .vh-bep-thu [role="group"] { display:flex; flex-wrap:wrap; gap:8px; }
+.trang-van-hanh .vh-bep-thu [role="group"] button { min-height:44px; font-size:16px; white-space:normal; height:auto; }
+.trang-van-hanh .vh-bep-thu [role="group"] button[aria-pressed="true"] { background:var(--vh-field); border-color:var(--vh-accent); color:var(--vh-text); }
+.trang-van-hanh .vh-bep-ghi { margin:0; font-size:14px; }
 /* VH-09: danh sách gập của Bàn đang phục vụ, Sơ đồ bàn, Lịch sử — tóm tắt ≥ 56 px, mũi tên xoay khi mở. */
 .trang-van-hanh .vh-list { background:var(--vh-card); border:1px solid var(--vh-line); border-radius:10px; overflow:hidden; }
 .trang-van-hanh .vh-list > summary { list-style:none; display:flex; align-items:center; gap:12px; min-height:56px; padding:0 12px; cursor:pointer; font-weight:600; }
@@ -270,12 +252,7 @@
 .trang-van-hanh .vh-g.cleaning, .trang-van-hanh .table-tile.cleaning { border-style:dashed; border-color:var(--vh-muted); background:var(--vh-field); color:var(--vh-text); }
 .trang-van-hanh .vh-thu-tong { font-size:16px; margin:0; }
 .trang-van-hanh .vh-thu-tong b { font-size:24px; font-variant-numeric:tabular-nums; }
-/* T-514: nút Bắt đầu phục vụ dưới ô tick của bàn sắp phục vụ; hai đầu mục của ngăn. */
-.trang-van-hanh .vh-pick-row { display:grid; gap:8px; }
-/* Bàn có nút: thẻ và nút chung một khung để nút không lẫn sang bàn bên dưới; đánh dấu chọn chuyển lên khung. */
-.trang-van-hanh .vh-pick-row:has(.vh-bat-dau) { padding:8px; border:1px solid var(--vh-line); border-radius:10px; }
-.trang-van-hanh .vh-pick-row:has(.vh-bat-dau) .choice { border:none; padding:0; background:transparent; }
-.trang-van-hanh .vh-pick-row:has(.vh-bat-dau):has([role="checkbox"][data-state="checked"]) { background:var(--vh-field); border-color:var(--vh-accent); }
+/* T-514 → VH3-06: nút Bắt đầu phục vụ ở thẻ bàn sắp phục vụ (khung Từng bàn); hai đầu mục của ngăn. */
 .trang-van-hanh .vh-bat-dau { width:100%; }
 .trang-van-hanh .vh-bd-h { font-size:16px; font-weight:600; margin:12px 0 4px; }
 .trang-van-hanh .vh-bd li .r { display:flex; align-items:center; gap:8px; }

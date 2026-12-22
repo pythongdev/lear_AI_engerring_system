@@ -38,7 +38,8 @@ function mo({ quay = 3 as number | null, chu = true, me = (): TraLoi => ({ statu
     return { status: 404, body: { code: "not_found" } };
   });
 }
-const congThu = async () => within(await screen.findByRole("region", { name: "Cộng thử ghép đơn" }));
+// VH3-06: nút Bắt đầu phục vụ dời từ Cộng thử ghép đơn sang thẻ bàn sắp phục vụ ở khung Từng bàn.
+const congThu = async () => within(await screen.findByRole("region", { name: "Từng bàn" }));
 const ngan = () => screen.findByRole("dialog", { name: "Bàn 02 · bắt đầu phục vụ" });
 const posts = (g: GoiDen[]) => g.filter((x) => x.method === "POST");
 

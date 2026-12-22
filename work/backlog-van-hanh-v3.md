@@ -266,6 +266,21 @@ hợp nào hiện. Bằng chứng: `thu-tien.test.tsx` 16 ca (thêm hai ca nhóm
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như VH3-02.
 
+**Nhận việc.** Claude tự làm 2026-12-23 (Codex không chạy được, chủ repo cho ở VH3-01), nhánh `VH3`; **chưa có người duyệt
+độc lập**. `BepCanLam` thay `BangThieuTheoBan` và `CongThuGhepDon` (cùng `SoSanhCongThu`); liên kết `#vh-thieu` → `#vh-bep`, chữ
+*Xem Tổng thiếu* → *Xem Bếp cần làm* ở dòng kết quả cộng thử và chân ngăn *Đơn chờ duyệt*. Bốn chỗ Claude chọn: (1) thẻ bàn đang
+phục vụ (có *Hiện món đã đặt*) và nút *Bắt đầu phục vụ* không có chỗ ở trong *Bếp cần làm*, nên dời sang **khung `TungBan` tạm**
+(một nút Ẩn/Hiện, thẻ bàn giữ nguyên, thẻ bàn sắp phục vụ có *Bắt đầu phục vụ*) để không xoá ca nào; VH3-07 làm đủ khối Từng bàn
+trên khung ấy; (2) câu trống chia hai: *Bếp không thiếu gì.* chỉ khi không còn thiếu, còn thiếu mà không có bàn sắp phục vụ thì
+*Chưa có bàn sắp phục vụ để thử thêm.* (câu duy nhất của v3 sai khi bếp còn thiếu); (3) ghi chú nhiều nhân theo thứ tự bàn của
+khung Từng bàn (mã bàn nhỏ trước); (4) bảng so sánh bỏ cột *Cộng* (v3 không có). Ca test dời: thẻ *Tổng còn thiếu* → ca thanh còn
+thiếu và ghi chú bếp (VH3-06 A3); ô tick → nút *Thử thêm*; *Đã chọn N bàn* · *Bỏ chọn hết* → `aria-pressed` bật/tắt và *Bỏ cộng
+thử*; bảng có *Sau khi cộng* → bảng *So sánh khi cộng thử*; ba nút Ẩn/Hiện → một nút của Từng bàn; `bat-dau.test.tsx` đọc vùng
+Từng bàn. CSS của khối bỏ (`.vh-need.sum`, `.trial`, `.vh-pick*`, `.choice`, `.vh-checkbox`, `.vh-sub-h*`, `.ss-after`, `.ss-t`)
+dọn. Bằng chứng: `npx vitest run src/app/chu-quan/van-hanh` 89/89 xanh; ảnh 390 px sáng và tối ở
+`../lean_wt/_claude_logs/VH3/06/` (khối trước và sau khi bấm thử thêm bàn 09, khung Từng bàn), không cuộn ngang, mọi nút ≥ 44 px.
+Lần chụp đầu bắt được hai lỗi đã sửa: hàng tiêu đề bảng lệch một cột (ô nhãn `sr-only` rời lưới) và nút *Bắt đầu phục vụ* 32 px.
+
 <a id="vh3-07"></a>
 ## VH3-07 — Khối *Từng bàn*: sáu ô lọc và thẻ mỗi bàn
 
