@@ -21,6 +21,8 @@ import { NganDay } from "@/components/shared/ngan-day";
 import type { DangXem } from "@/components/shared/chuyen-dang-xem";
 import { ChuyenGiaoDien } from "@/components/shared/chuyen-giao-dien";
 import { BanDaGoi } from "./ban-da-goi";
+import { ChamBuaAn } from "./cham-bua-an";
+import { choNhanMaMoi } from "@/lib/khach/cham-sao";
 import { DaiYeuThich } from "./dai-yeu-thich";
 import { GioiThieuQuan } from "./gioi-thieu-quan";
 import { demDong, demGio, tomTatDem } from "@/components/shared/dem-thanh-phan";
@@ -157,7 +159,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
         return;
       }
       if (p.loai === "web") ghiMaTrenMay(p.body.submission_code);
-      else ghiBanTrenMay(p.ma);
+      else { ghiBanTrenMay(p.ma); choNhanMaMoi(p.ma); }
       setBao(p.loai === "qr" ? `Đã gửi lượt gọi · tổng ${tien(r.data.total_vnd)}` : `Đã đặt đơn ${r.data.sales_order_id} · tổng ${tien(r.data.total_vnd)}`);
       phieu.current = null;
       setChoGuiLai(false);
@@ -199,6 +201,8 @@ export function PhieuKhach({ ma, nhan, initialMenu, initialDelivery }: {
       </ol>
     </header>}
     {!web && <BanDaGoi ma={ma!} nhanBan={nhanBan} />}
+    {/* T-522: dựng lại sau mỗi lượt gửi (key) để khối đọc lại mã đã giữ — máy vừa gửi lượt thì nhận mã của phiên mới. */}
+    {!web && <ChamBuaAn key={lanSoan} ma={ma!} />}
     {menu.isError && <p role="alert">Chưa đọc được menu. Đang hiện bản đọc lúc {new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}. <Button onClick={() => void menu.refetch()}>Đọc lại menu</Button></p>}
     <form ref={form} onSubmit={(e) => { e.preventDefault(); if (choGuiLai) void gui(); else if (!web) { if (lines.length) setXacNhan(true); } else if (thieuCanh && hopLe) setNhacCanh(true); else diTiep(); }}>
       <fieldset disabled={dangGui || choGuiLai}>

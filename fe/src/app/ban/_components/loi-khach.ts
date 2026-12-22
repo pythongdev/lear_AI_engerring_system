@@ -16,3 +16,13 @@ export function loiKhach(f: ApiFailure) {
     default: return loiCombo(f.code) ?? "Chưa gửi được phiếu. Bạn vui lòng kiểm tra lại thông tin.";
   }
 }
+// T-522: lời cho cửa chấm sao (POST /table-session-ratings), cùng khuôn theo code với loiKhach; chữ của phiếu gọi món không hợp ở đây.
+export const CAU_HET_HAN_CHAM = "Đã hết hạn chấm cho bữa này — quán nhận sao tới hết ngày bán của bữa ăn.";
+export function loiChamSao(f: ApiFailure) {
+  if (f.kind !== "rejected") return "Chưa rõ quán đã nhận sao của bạn chưa. Bạn có thể bấm lại sao để gửi lại.";
+  switch (f.code) {
+    case "table_session_feedback_closed": return CAU_HET_HAN_CHAM;
+    case "table_session_not_found": return `Không tìm thấy bữa ăn này. ${QUET_LAI}`;
+    default: return "Chưa gửi được sao. Bạn vui lòng thử lại.";
+  }
+}

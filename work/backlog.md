@@ -93,7 +93,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## Ready
 - [ ] T-517 **Vận hành chưa có ô ghi đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"* · [chi tiết](#t-517)
 - [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
-- [ ] T-522 **trang QR của bàn chưa cho khách chấm sao** — L1 (FE khách), sau T-521 · [chi tiết](#t-522)
 - [ ] T-523 **trang Vận hành chưa hiện sao, ghi chú và nút ẩn của phiên bàn** — L1 (FE Vận hành), sau T-521 · [chi tiết](#t-523)
 - [ ] T-524 **màn trạm chưa cho nhân viên ghi chú phiên bàn và đọc lại dòng mình viết** — L1 (FE trạm), sau T-521 · [chi tiết](#t-524)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
@@ -120,6 +119,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-522 **trang QR của bàn chưa cho khách chấm sao** — L1 (FE khách), sau T-521, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-522)
 - [x] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-521)
 - [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-168 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
 - [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-168 chủ repo duyệt cùng ngày, mở T-520…T-524
@@ -1013,6 +1013,36 @@ khối *Chấm bữa ăn* năm sao, hiện khi `can_rate`, kể cả sau khi phi
   `rating_ref` thì không hiện khối.
 - A3 — Chạy thật trên `make dev`: chấm khi đang ăn, thu tiền, mở lại trang và chấm lại cho phiên cũ dù bàn đã sang phiên mới.
   Chụp 390 px sáng/tối, ngôi sao ≥ 44 px, không cuộn ngang. `fe-check`, `./scripts/gate.sh` xanh.
+
+**Luật thay mã đã giữ — chủ repo chọn 2026-12-22** (câu hỏi có sẵn phương án, Claude viết chữ phương án), chọn *"Giữ cũ tới
+khi hết hạn"*: máy giữ mã cũ khi nó còn `can_rate` và máy chưa gửi lượt gọi QR nào ở phiên mới; mã cũ hết hạn (`can_rate`
+false), không còn (`table_session_not_found`) hay máy gửi lượt gọi QR thành công ở phiên mới thì nhận mã progress đang trả.
+Máy chưa giữ mã nào thì nhận mã đang có (bạn ngồi cùng bàn không tự gọi món vẫn chấm được, §5.5 điểm 3). Ba phương án không
+chọn: giữ nhiều mã; chỉ nhận mã khi máy gửi lượt; ghi đè ngay.
+
+**Bàn giao (2026-12-22, Claude Code tự làm; chưa duyệt độc lập):** nhánh `T-522` từ `T-521` (`109750d5`), worktree
+`../lean_wt/T-522`.
+- **File:** `fe/src/lib/khach/cham-sao.ts` (mới — khoá máy, mã giữ theo bàn, `chonMa`, `useTrangThaiCham` · `useChamSao`) ·
+  `fe/src/app/ban/_components/cham-bua-an.tsx` (mới — `ChamBuaAn`) · `phieu-khach.tsx` (đặt khối dưới `BanDaGoi`, gửi lượt QR
+  ok thì `choNhanMaMoi` và dựng lại khối) · `loi-khach.ts` (`loiChamSao`) · `thuc-don-khach.css` (lớp `.cham-bua-an*`) ·
+  test `fe/src/app/ban/qr-cham-sao.test.tsx` (12 ca, viết trước, thấy đỏ 11/12 trước code) · dòng `/ban/[ma]` §1, §2 và dòng
+  `PhieuKhach` §4 của `docs/product/4-fe/01-khung-fe.md`.
+- **Vị trí khối (Claude quyết):** dưới thẻ *Bàn N đã gọi* ở `/ban/[ma]`, không ở `/theo-doi` — `/theo-doi` đọc phiên hiện hành
+  nên sau khi thu tiền là phiên khách sau. Khối chờ progress đọc xong lần đầu mới hiện, để không bị thẻ phía trên đẩy xuống
+  dưới tay khách (thấy ở lần chạy thật đầu).
+- **Chỗ suy ra (chủ repo đổi được):** câu mời *"Bạn thấy bữa ăn thế nào?"* và câu hết hạn *"Đã hết hạn chấm cho bữa này — quán
+  nhận sao tới hết ngày bán của bữa ăn."* do Claude viết; đọc trạng thái chấm lỗi ngay lần đầu thì khối ẩn, không báo; lời từ
+  chối là hàm riêng `loiChamSao` cạnh `loiKhach` (chữ mặc định của `loiKhach` nói về phiếu gọi món, không hợp).
+- **Test và gate:** `qr-cham-sao.test.tsx` — A1 (một POST với mã đã giữ + khoá máy, bấm lặp chỉ một lời gọi, chấm lại số mới,
+  hiện số của lần đọc lại chứ không của phản hồi POST), A2 (`can_rate` false ẩn, `table_session_feedback_closed` báo tiếng
+  Việt, mất phản hồi báo *chưa rõ* không gửi lại, không mã thì không khối và không gọi cửa chấm), năm ca luật giữ mã; cả bộ
+  `src/app/ban` + `src/lib/khach` 136 ca xanh; `./scripts/gate.sh` xanh (fe-rules, fe-check chạy).
+- **A3 chạy thật** (`make dev` của worktree, database riêng `COMPOSE_PROJECT_NAME=t522` cổng 5452, backend 8192, frontend
+  3122 — để không đụng database dev chung đang ở bước 68 khác của `P4A-01`): máy A gọi món bàn 9, chấm 4 sao; quầy duyệt, xin
+  tính tiền, đóng phiên 6, dọn bàn; máy B gọi món ⇒ phiên 7 mã mới; máy A mở lại vẫn đọc và chấm phiên 6 (2 sao). Database:
+  phiên 6 `closed` có lượt 4 sao `replaced_at` và lượt 2 sao hiện hành. Sao 44 × 44 px, `scrollWidth` 390 = `clientWidth`,
+  không lỗi trang, ảnh sáng/tối. Log, ảnh, script: `../lean_wt/_claude_logs/T-522/`.
+- **Còn lại:** người nhập `P4A-01` đánh lại số ADR-168 (trùng *ảnh bộ món*), bước 68/69 và `info.version` (từ T-520/T-521).
 
 <a id="t-523"></a>
 ### T-523 — Sao, ghi chú và nút ẩn ở trang Vận hành (ADR-168)
