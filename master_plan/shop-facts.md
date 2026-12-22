@@ -2194,7 +2194,7 @@ công việc đề xuất cải thiện tổng kết lại tất cả những g�
 *Cách đọc của phiên, chưa phải lời* (**F-004**): ngày trong kỳ là **ngày bán** của
 `docs/product/1-system-design/02-thoi-gian-ngay-ban.md`; *mức dùng trung bình 7 ngày* là cùng phép của `U-123`. Còn hở:
 số ngày muốn đủ là một số cho cả quán hay từng thứ, mặc định bao nhiêu — **U-127**; danh sách luật đề xuất đầu tiên —
-**U-128** (`docs/product/99-unknowns.md`). Lộ trình dựng: `work/backlog_TQ.md`.
+**U-128** (`docs/product/99-unknowns.md`). Lộ trình dựng: `work/backlog_done/backlog_TQ.md`.
 
 **Bổ sung cùng ngày 2026-12-01 (chủ repo, TQ-01, chọn trong câu hỏi có sẵn phương án; đóng U-127, U-128).**
 *Số ngày muốn đủ:* **"Mỗi thứ một số, mặc định 3"** — mỗi nguyên liệu một số, chủ quán sửa trên app; thứ chưa đặt dùng 3
