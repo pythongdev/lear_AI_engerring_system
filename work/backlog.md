@@ -91,6 +91,15 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
+- [ ] VH3-01 **Bản thiết kế Vận hành v3 còn bảy câu để mở và dòng §2 chưa trỏ đích v3** — L1, Claude hỏi chủ repo, ghi ADR đổi bố cục, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-01)
+- [ ] VH3-02 **Vận hành chưa có thanh còn thiếu dính, còn dải bốn thẻ số và thanh nhảy** — L1, Codex làm, Claude duyệt, sau VH3-01, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-02)
+- [ ] VH3-03 **Vận hành chưa có khối Việc tiếp theo và nhóm Duyệt, hàng chờ còn ở Cộng thử ghép đơn** — L1, Codex làm, Claude duyệt, sau VH3-02, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-03)
+- [ ] VH3-04 **Chưa ghi đem ra một lệnh cho cả bàn: nhóm Bàn đang phục vụ và ngăn Chọn số** — L1 hoặc L2 theo VH3-01 câu 2, Codex làm, Claude duyệt, sau VH3-03, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-04)
+- [ ] VH3-05 **Thu tiền và dọn bàn còn là khối riêng, chưa vào Việc tiếp theo** — L1, Codex làm, Claude duyệt, sau VH3-04, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-05)
+- [ ] VH3-06 **Bếp cần làm còn thẻ Tổng còn thiếu và khối Cộng thử ghép đơn trùng** — L1, Codex làm, Claude duyệt, sau VH3-05, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-06)
+- [ ] VH3-07 **Chưa có khối Từng bàn với sáu ô lọc và một thẻ mỗi bàn** — L1, Codex làm, Claude duyệt, sau VH3-06, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-07)
+- [ ] VH3-08 **Từng bàn chưa có dạng Danh sách, Gọn, Sơ đồ** — L1, Codex làm, Claude duyệt, sau VH3-07, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-08)
+- [ ] VH3-09 **Trang Vận hành chưa được nghiệm thu so với v3** — L1, Claude, sau VH3-08, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-09)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
@@ -109,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-526 **Bản thử Vận hành v3 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"ok với v3 hãy làm task để chuyển thành code"*) · [chi tiết](#t-526); **xong 2026-12-22**: sổ `work/backlog-van-hanh-v3.md`, chín bước VH3-01…VH3-09 ở Ready
 - [x] NV-16 **Khối *Tiền công* trên hồ sơ nhân viên còn ghi *"chờ chủ quán chốt (C26)"* dù §8.12 điểm 5 (2026-12-10) đã chốt máy không tính, chủ quán tự điền; hồ sơ chưa bày nhịp trả và sổ tiền công** — L1 (FE chỉ bày số backend, `GET /wage-book` đã có), Claude mở 2026-12-22 từ NV-13; Codex làm, Claude duyệt; Codex hết hạn mức tới 2027-01-10 nên Claude tự làm trong `../lean_wt/NV-16` (nhánh `NV-16` từ `P4A-01` `d2378e1`), chủ repo giao 2026-12-22 (*"hãy làm tiếp các task trong backlog trên"*) · [mô tả](backlog_done/backlog_NV.md#nv-16); **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập): bỏ câu C26, khối Tiền công bày nhịp trả và nguyên từng dòng sổ tiền công của người trong kỳ (`GET /wage-book`), không cộng tổng; link sang trang Hôm nay; vitest `nhan-vien` 178/178, gate worktree xanh gồm `fe-check`; đo dev 1440 · 390 px sáng · tối không lỗi, không dưới 44 px
 - [x] T-468 **Người đứng quầy chưa mở được trang Vận hành để nhận và duyệt đơn** — L1 (FE, cửa backend đã mở cho quầy), lời chủ repo 2026-12-11, mở lại 2026-12-22 (dòng cũ chưa từng có trong sổ, việc dở chỉ còn ở thư mục chính); Claude tự làm, chủ repo giao thẳng; chặn T-449 · T-463; **xong 2026-12-22**, chưa duyệt độc lập · [chi tiết](#t-468)
 - [x] YEUTHICHMOI-14 **Món yêu thích đã ngừng bán hiện khung *Chưa có ảnh* thay vì ảnh xám của món** — L2, Claude thiết kế và làm, mở 2026-12-22 theo lời chủ repo *"Món ngừng bán không hiện ảnh"* · [mô tả](backlog_done/backlog-yeu-thich-moi.md#yeuthichmoi-14) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; ADR-171, hợp đồng 0.122.0)
@@ -915,6 +925,17 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-526"></a>
+### T-526 — Backlog chuyển bản thử Vận hành v3 thành code
+
+Chủ repo 2026-12-22, sau khi Claude dựng `docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v3.html` (commit `c2213da0`; v2
+`6301e204` giữ để so): *"ok với v3 hãy làm task để chuyển thành code có thể làm thành backlog"*. Claude mở lane `VH3` ở sổ riêng
+`work/backlog-van-hanh-v3.md` theo khuôn lane `VH` (T-429) và `YEUTHICHMOI` (T-513): v3 là nguồn so duy nhất; bảng đối chiếu khối
+v3 ↔ API ↔ FE thật ↔ bước; chín bước tuần tự vì cùng chạm `van-hanh.tsx`; VH3-01 gom bảy câu v3 còn để mở (đọc
+`station-jobs`, chọn số vượt phần bếp báo xong, không hoàn tác đem ra, *chờ N phút*, đơn không bàn, chỗ của T-449 · T-463, sơ đồ
+bốn hay năm cột) để hỏi chủ repo trước khi code. Thực hiện: Claude, nhánh `P4A-01`, nền `6301e204`; chỉ tài liệu, không đổi `fe/`.
+Bằng chứng: `./scripts/gate.sh` xanh.
 
 <a id="t-513"></a>
 ### T-513 — Backlog chuyển bản thiết kế Yêu thích mới thành code
