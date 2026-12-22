@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vận hành v2 · gom về bốn khối · bản thử ui-ux-pro-max</title>
+<!--
+  BẢN THỬ — đề xuất, số minh hoạ, không phải hợp đồng. Không đọc API, không lưu.
+  2026-12-22, chủ repo yêu cầu: thông tin trang /chu-quan/van-hanh quá phân tán; thêm nút Ẩn/Hiện để gom
+  về các khối trong ảnh chụp (bốn thẻ số, thẻ Tổng còn thiếu, thẻ từng bàn), để thấy: tổng bánh thiếu và
+  mỗi bàn thiếu gì (điều phối bếp), bàn nào nên thêm khi sắp xong và mấy bàn cùng phục vụ (cộng thử),
+  bàn nào đã đủ bánh, đã thanh toán chưa, và việc cần làm tiếp.
+  2026-12-22 (lần sau), chủ repo yêu cầu: khối Việc tiếp theo đi theo vòng đời một bàn — duyệt đơn (có Cộng thử) →
+  phục vụ → đem ra vài món trước → thanh toán nhiều bàn → dọn; mỗi bước một nhóm Ẩn/Hiện như "Bếp làm xong, chưa đem ra".
+  Bản trước: van-hanh-ui-ux-pro-max.html (v1, giữ nguyên). Route, component, đường gọi thật vẫn do
+  docs/product/4-fe/01-khung-fe.md nắm (dòng /chu-quan/van-hanh); dữ liệu theo docs/product/3-be/openapi.yaml
+  (ServiceBoard, CounterQueue, CounterStationJobs).
+  Từ plugin ui-ux-pro-max lấy: mẫu "dải trạng thái → danh sách lọc được → chi tiết mở tại chỗ" cho màn vận hành
+  dày dữ liệu; trạng thái luôn có hình + chữ chứ không chỉ màu; bảng dày trên điện thoại giữ được nhờ cột cố định
+  không cuộn ngang. Không lấy: phông Playfair/Karla và bảng màu cam-xanh plugin gợi ý — giữ token thật của
+  fe/src/app/globals.css và thang ADR-152 (chữ 14/16/20/24/30, lề 4/8/12/16/24, điều khiển ≥ 44 px).
+  Ranh giới đã chốt (master_plan/shop-facts.md §5.4): máy KHÔNG gom, KHÔNG chọn bàn làm trước, KHÔNG đề xuất mẻ —
+  bản này chỉ bày số và xếp theo giờ gọi; chọn bàn nào là việc của người.
+-->
+<style>
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);--card:oklch(1 0 0);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);--border:oklch(0.922 0 0);
+  --primary:oklch(0.205 0 0);--primary-foreground:oklch(0.985 0 0);
+  --brand:#C2410C;--brand-foreground:oklch(0.985 0 0);--brand-soft:#FDECDC;--brand-soft-foreground:#9A3412;
+  --success:#15803D;--success-foreground:#FFFFFF;--destructive:oklch(0.577 0.245 27.325);
+  --ring:oklch(0.708 0 0);--overlay:#000000A6;
+  --r:10px;--t-fast:150ms;--t:220ms;
+}
+.dark{
+  --background:oklch(0.145 0 0);--foreground:oklch(0.985 0 0);--card:oklch(0.205 0 0);
+  --muted:oklch(0.269 0 0);--muted-foreground:oklch(0.708 0 0);--border:oklch(1 0 0 / 10%);
+  --primary:oklch(0.922 0 0);--primary-foreground:oklch(0.205 0 0);
+  --brand:#FF7A1A;--brand-foreground:oklch(0.205 0 0);--brand-soft:#3A2A18;--brand-soft-foreground:#FF7A1A;
+  --success:#4ADE80;--success-foreground:#052E16;--destructive:oklch(0.704 0.191 22.216);
+  --ring:oklch(0.556 0 0);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#D4D4D4;color:#171717;font:16px/24px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html.dark body{background:#0A0A0A;color:#E5E5E5}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.num{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Ngoài khung điện thoại: thanh công tắc và ghi chú thiết kế */
+.design-bar{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px;line-height:20px}
+.design-bar b{width:100%;font-size:16px}
+.design-bar label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.design-bar select{min-height:44px;border-radius:8px;border:1px solid #A3A3A3;background:#fff;color:#171717;padding:0 8px}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:0 16px 40px}
+.notes{width:420px;max-width:100%;font-size:14px;line-height:20px;background:#fff;color:#171717;border-radius:16px;padding:16px 24px}
+html.dark .notes{background:#171717;color:#E5E5E5}
+.notes h2{font-size:20px;line-height:28px;margin:8px 0}
+.notes h3{font-size:16px;line-height:24px;margin:16px 0 4px}
+.notes p,.notes li{margin:4px 0}
+.notes ol,.notes ul{padding-left:20px;margin:4px 0}
+.notes code{font-size:14px}
+.notes table{border-collapse:collapse;width:100%;margin:4px 0}
+.notes td,.notes th{border-top:1px solid #D4D4D4;padding:4px;vertical-align:top;text-align:left}
+html.dark .notes td,html.dark .notes th{border-color:#404040}
+
+.phone{flex:none;width:390px;height:844px;border:8px solid #171717;border-radius:44px;overflow:hidden;overflow:clip;background:var(--background);color:var(--foreground);position:relative;display:flex;flex-direction:column;box-shadow:0 24px 60px #00000040;box-sizing:content-box}
+@media (max-width:430px){.design-bar,.notes{display:none}.wrap{padding:0}.phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none;box-sizing:border-box}body{background:var(--background)}}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding-bottom:24px}
+
+.cn{display:none;font:14px/20px ui-monospace,Menlo,monospace;background:var(--foreground);color:var(--background);border-radius:4px;padding:0 4px;margin:4px 12px;width:max-content;max-width:calc(100% - 24px)}
+body.show-names .cn{display:block}
+
+/* Đầu trang dính */
+.appbar{position:sticky;top:0;z-index:6;background:color-mix(in oklab,var(--background) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);padding:12px;border-bottom:1px solid var(--border)}
+.appbar-row{display:flex;align-items:center;gap:12px}
+.appbar h1{font-size:24px;line-height:32px;margin:0}
+.appbar p{margin:0;font-size:14px;line-height:20px;color:var(--muted-foreground);display:flex;flex-wrap:wrap;gap:0 8px;align-items:center}
+.live{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--foreground)}
+.live i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.live.off{color:var(--destructive)}.live.off i{border-radius:1px}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);background:var(--card);color:var(--foreground);border-radius:var(--r);cursor:pointer;flex:none}
+.icon-btn[aria-busy=true] svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.alert{display:flex;gap:12px;margin:12px 12px 0;padding:12px;border-radius:var(--r);font-size:14px;line-height:20px;background:var(--brand-soft);color:var(--brand-soft-foreground);border:1px solid color-mix(in oklab,var(--brand-soft-foreground) 30%,transparent)}
+.alert.danger{background:color-mix(in oklab,var(--destructive) 10%,var(--card));color:var(--destructive);border-color:color-mix(in oklab,var(--destructive) 35%,transparent)}
+.alert b{display:block;font-size:16px;line-height:24px}
+.alert p{margin:0}
+.alert .btn{margin-top:8px;width:100%}
+.alert[hidden]{display:none}
+
+/* Thanh còn thiếu (thay thanh nhảy, chủ repo 22/12/2026): dính dưới đầu trang, năm ô như hàng Còn thiếu; chạm để tới Bếp cần làm */
+.jump{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 12px;background:var(--background);border-bottom:1px solid var(--border);margin-top:12px}
+.jump a{min-width:0;display:flex;flex-direction:column;gap:4px;color:var(--foreground);text-decoration:none}
+.jump a>span:first-child{text-align:center;font-size:14px;line-height:20px}
+.jump .o{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:4px 0;border-radius:8px;background:var(--muted)}
+.jump strong{font-size:20px;line-height:28px}
+.jump small{font-size:14px;line-height:20px}
+.jump em{font-style:italic;font-weight:700}
+.jump a.zero .o{background:transparent;border:1px solid var(--border)}
+.jump a.zero strong{font-weight:500;color:var(--muted-foreground)}
+.jump .pill-nhieu{margin-top:2px}
+
+/* Khối, thẻ (sát mép như VH-12), nút */
+.khoi{margin-top:24px}
+.khoi-head{display:flex;align-items:center;gap:8px;padding:0 12px;margin-bottom:8px;min-height:44px}
+.khoi-head h2{font-size:20px;line-height:28px;margin:0;flex:1;min-width:0}
+.khoi-head h2 small{font-size:14px;line-height:20px;font-weight:400;color:var(--muted-foreground)}
+.the{background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px}
+.the+.the{margin-top:8px}
+.note{font-size:14px;line-height:20px;color:var(--muted-foreground);margin:0 12px 8px}
+.note-in{font-size:14px;line-height:20px;color:var(--muted-foreground);margin:8px 0 0}
+.trong{font-size:14px;line-height:20px;color:var(--muted-foreground);margin:8px 0}
+.btn{min-height:44px;padding:0 16px;border:0;border-radius:var(--r);background:var(--primary);color:var(--primary-foreground);font-weight:700;font-size:16px;line-height:24px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:filter var(--t-fast)}
+.btn.brand{background:var(--brand);color:var(--brand-foreground)}
+.btn.danger{background:var(--destructive);color:var(--background)}
+.btn:active{filter:brightness(.92)}
+.btn-o{min-height:44px;padding:0 12px;border:1px solid var(--border);background:var(--card);color:var(--foreground);border-radius:var(--r);font-weight:600;font-size:16px;line-height:24px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background var(--t-fast)}
+.btn-o:active{background:var(--muted)}
+.btn-o.sm{font-size:14px;line-height:20px;padding:0 8px}
+a.btn-o,a.btn{text-decoration:none}
+.btn-o[aria-pressed=true]{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.an-hien{flex:none;font-size:14px;line-height:20px;padding:0 12px}
+.an-hien svg{width:16px;height:16px;transition:transform var(--t)}
+.an-hien[aria-expanded=true] svg{transform:rotate(180deg)}
+.sub-head{display:flex;align-items:center;gap:8px;min-height:44px;margin:8px 0 4px}
+.sub-head h3{flex:1;margin:0;font-size:16px;line-height:24px;min-width:0}
+.sub-head h3 small{font-size:14px;line-height:20px;font-weight:400;color:var(--muted-foreground)}
+
+/* Hình trạng thái: luôn đi cùng chữ */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.g{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:999px;flex:none;font-size:16px;line-height:24px;font-weight:700;border:1px solid transparent}
+.st-ra{background:var(--brand-soft);color:var(--brand-soft-foreground)}
+.st-du{color:var(--success);background:color-mix(in oklab,var(--success) 10%,var(--card));border-color:color-mix(in oklab,var(--success) 45%,transparent)}
+.st-thu{background:var(--brand);color:var(--brand-foreground)}
+.st-sap{background:var(--muted);color:var(--foreground);border-color:var(--border)}
+.st-don{background:var(--muted);color:var(--foreground);border-style:dashed;border-color:var(--muted-foreground)}
+.st-chua{background:var(--card);color:var(--muted-foreground);border-style:dashed;border-color:var(--muted-foreground)}
+.st-trong{background:var(--card);color:var(--muted-foreground);border-color:var(--border)}
+.pill-nhieu{display:inline-block;max-width:100%;font-size:14px;line-height:20px;font-weight:600;padding:0 2px;border-radius:999px;background:var(--brand-soft);color:var(--brand-soft-foreground);white-space:nowrap}
+
+/* Việc tiếp theo */
+.viec{list-style:none;margin:0;padding:0}
+.viec li{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--border)}
+.viec li:last-child{border-bottom:0}
+.viec .than{flex:1;min-width:0}
+.viec .than b{display:block;font-size:16px;line-height:24px}
+.viec .than small{display:block;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.viec .btn,.viec .btn-o{flex:none;min-width:96px}
+.viec .than b svg{width:16px;height:16px;vertical-align:-2px;margin-right:4px}
+/* Kết quả cộng thử (đơn + bàn): dính ngay dưới thanh nhảy khi cuộn trong khối */
+.viec-thu:not(:empty){position:sticky;top:var(--dinh,0);z-index:4;margin:0 -12px 8px;padding:8px 12px;background:var(--muted);border-top:1px solid var(--border);border-bottom:1px solid var(--border);font-size:14px;line-height:20px}
+.viec-thu p{margin:0 0 8px}
+.viec-thu b{font-size:16px}
+/* Hàng nút trong một dòng của nhóm: c1 · c2 (nút chính 2 phần) · c3 */
+.hd{display:grid;gap:8px;width:100%}
+.hd.c1{grid-template-columns:1fr}
+.hd.c2{grid-template-columns:2fr 1fr}
+.hd.c3,.hd.duyet{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hd.duyet>:first-child:nth-last-child(2){grid-column:span 2}   /* đơn không có bàn: Duyệt chiếm hai cột, Từ chối vẫn thẳng cột phải */
+.viec .hd .btn,.viec .hd .btn-o{min-width:0}
+.hd.c3 .btn,.hd.c3 .btn-o,.hd.duyet .btn,.hd.duyet .btn-o,.hd [aria-pressed]{font-size:14px;line-height:20px;padding:0 4px;gap:4px}
+.btn-o .ok{width:16px;height:16px}
+
+/* Bếp cần làm: bảng cột cố định, không cuộn ngang ở 390 px */
+.bep{padding:0}
+.bep-top{background:var(--foreground);color:var(--background);padding:12px}
+.bep-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bep-head h3{font-size:20px;line-height:28px;margin:0;flex:1}
+.bep-head span{font-size:14px;line-height:20px}
+.bep-sub{margin:4px 0 0;font-size:14px;line-height:20px}
+.bep-sub b{font-size:16px;line-height:24px}
+.mx{margin-top:8px}
+/* Chú dẫn hàng (Sau khi cộng, Trước khi cộng, Thêm Bxx, tên bàn) nằm DƯỚI hàng số, 5 cột số chiếm hết bề rộng; DOM vẫn để rowheader trước ô cho trình đọc màn hình */
+.mx-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:stretch}
+.mx-row>*{min-width:0}
+.mx-h{min-height:0;align-items:end;font-size:14px;line-height:20px;text-align:center;padding-bottom:4px}
+.mx-l{grid-column:1/-1;order:1;text-align:left;font-size:14px;line-height:20px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px}
+.mx-l small::before,.mx-lk small::before{content:'· '}
+.mx-h .mx-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mx-l b{font-size:14px;line-height:20px}
+.mx-l small{font-size:14px;line-height:20px}
+.mx-c{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:8px;padding:4px 0;min-height:44px}
+.mx-c strong{font-size:20px;line-height:28px}
+.mx-c small{font-size:14px;line-height:20px}
+.bep-top .mx-c{background:color-mix(in oklab,var(--background) 14%,transparent)}
+.bep-top .mx-tong .mx-c{min-height:84px}
+.bep-top .mx-tong .mx-c strong{font-size:24px;line-height:32px}
+.bep-top .mx-c.zero strong{font-weight:500;opacity:.6}
+.bep-top .pill-nhieu{margin-top:4px}
+.mx-c em{font-style:italic;font-weight:700}
+.bep-so{padding:0 12px 12px;border-bottom:1px solid var(--border)}
+.bep-so .mx-c{background:transparent;border:1px solid var(--border)}
+.bep-so .mx-them .mx-c{border-style:dashed;border-color:var(--muted-foreground)}
+.bep-so .mx-them strong{font-style:italic}
+.bep-so .mx-row+.mx-row{margin-top:4px}
+.bep-so-cau{margin:8px 0 0;font-size:14px;line-height:20px}
+.bep-so-cau b{font-size:16px}
+.bep-thu{padding:8px 12px 12px;border-bottom:1px solid var(--border)}
+.bep-thu p{margin:0 0 8px;font-size:14px;line-height:20px}
+.bep-thu div{display:flex;flex-wrap:wrap;gap:8px}
+.bep-thu .btn-o{font-size:14px;line-height:20px}
+.viec-con{list-style:none;margin:0;padding:0 0 0 44px;width:100%}
+.viec-con li{min-height:52px;padding:4px 0;border-bottom:1px dashed var(--border)}
+.viec-con li:last-child{border-bottom:0}
+.viec li.nhom{flex-wrap:wrap}
+.viec-con li.dem-dong{flex-wrap:wrap;gap:8px}
+.viec-con li.dem-dong .than{flex:1 1 100%}
+.bep-ghi{padding:8px 12px;border-bottom:1px solid var(--border);font-size:14px;line-height:20px}
+.bep-ghi p{margin:4px 0}
+.bep-than{padding:0 12px 12px}
+.mx-ban .mx-row{border-bottom:1px solid var(--border);padding:4px 0}
+.mx-ban .mx-c{background:var(--muted)}
+.mx-ban .mx-c.zero{background:transparent}
+.mx-ban .mx-c.zero strong{color:var(--muted-foreground);font-weight:500}
+.mx-lk{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px;min-height:44px;color:inherit;text-decoration:none}
+.mx-lk b{text-decoration:underline;text-underline-offset:3px}
+.mx-lk small{color:var(--muted-foreground)}
+.bep-xong{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.bep-xong a{min-height:44px;display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;font-weight:600;padding:0 12px;border-radius:999px;text-decoration:none}
+
+/* Cộng thử ghép đơn */
+.ct-sum{margin:0 0 8px;padding:12px;border-radius:var(--r);background:var(--muted);color:var(--foreground);font-size:14px;line-height:20px}
+.ct-sum b{font-size:16px}
+.ct-sum a{color:inherit;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+.don{border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:var(--r);padding:12px;background:var(--card)}
+.don+.don{margin-top:8px}
+.don .don-thu{width:100%;margin-top:8px}
+.don-ngoai{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.sheet-body .sh-don-sum{position:sticky;top:-16px;z-index:1;margin:-16px -16px 12px;padding:12px 16px;background:var(--muted);font-size:14px;line-height:20px}
+.sh-don-sum b{font-size:16px}
+.sheet-foot.mot{grid-template-columns:1fr 1fr}
+.don-head{display:flex;align-items:center;gap:8px}
+.don-head h4{flex:1;margin:0;font-size:16px;line-height:24px;min-width:0}
+.don-sub{margin:4px 0 8px;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.don-dong{list-style:none;margin:0 0 8px;padding:0;font-size:16px;line-height:24px}
+.don-dong li{display:flex;gap:8px;padding:2px 0}
+.don-dong li b{min-width:24px;text-align:right}
+.don-tong{display:flex;justify-content:space-between;font-size:14px;line-height:20px;padding-top:8px;border-top:1px dashed var(--border)}
+.don-tong b{font-size:16px}
+.act2{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+.pick-o{border:1px solid var(--border);border-radius:var(--r);background:var(--card);overflow:hidden}
+.pick-o+.pick-o{margin-top:8px}
+.pick-o:has(input:checked){border-color:var(--brand);background:var(--muted)}
+.pick{display:flex;gap:12px;align-items:flex-start;padding:12px;cursor:pointer;min-height:56px}
+.pick input{width:24px;height:24px;margin:0;accent-color:var(--brand);flex:none}
+.pick strong{display:block;font-size:16px;line-height:24px}
+.pick-p{display:block;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.pick-o:has(input:checked) .pick-p{color:var(--foreground)}
+.pick-o .btn-o{width:calc(100% - 24px);margin:0 12px 12px}
+.ct-bar{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;line-height:20px}
+.ct-bar p{margin:0;flex:1}
+
+/* Từng bàn: chuyển dạng, lọc trạng thái, thẻ bàn */
+.dang{display:flex;gap:4px;padding:0 12px;margin-bottom:8px}
+.dang button{flex:1 1 auto;min-height:44px;font-size:14px;line-height:20px;padding:0 8px;gap:4px;white-space:nowrap}
+.dang svg{width:16px;height:16px}
+.loc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0 12px;margin-bottom:8px}
+.loc button{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;border:1px solid var(--border);border-radius:var(--r);background:var(--card);color:var(--foreground);cursor:pointer;text-align:center}
+.loc .n{display:flex;align-items:center;gap:4px;font-size:20px;line-height:28px;font-weight:700}
+.loc .n .g{width:24px;height:24px;font-size:14px;line-height:20px}
+.loc .t{font-size:14px;line-height:20px}
+.loc button[aria-pressed=true]{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.ro-note{margin:0 12px 8px;font-size:14px;line-height:20px;padding:8px 12px;border-radius:var(--r);background:var(--muted)}
+.ban-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ban-head h3{margin:0;font-size:20px;line-height:28px;flex:1;outline-offset:4px}
+.ban-meta{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.ban-dat{margin:8px 0 0;font-size:14px;line-height:20px}
+.ban-dat b{font-size:16px}
+.ban-don{margin:8px 0 0;font-size:14px;line-height:20px;font-weight:600;color:var(--brand-soft-foreground);background:var(--brand-soft);border-radius:8px;padding:4px 8px}
+.prog{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--muted);margin:12px 0 4px}
+.prog i{display:block;height:100%}
+.prog .p-ra{background:var(--success)}
+.prog .p-bung{background:var(--brand)}
+.prog-txt{margin:0;font-size:14px;line-height:20px}
+.prog-txt b{font-size:16px}
+.prog-txt .k{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.o5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+.o5 .o{background:var(--muted);border-radius:8px;padding:4px 2px;text-align:center;min-height:76px;display:flex;flex-direction:column;align-items:center;gap:0}
+.o5 .o>span{font-size:14px;line-height:20px}
+.o5 .o strong{font-size:20px;line-height:28px}
+.o5 .o small{font-size:14px;line-height:20px}
+.o5 .o .pill-nhieu{margin-top:2px;white-space:normal}
+.o5 .o.zero{background:transparent;border:1px solid var(--border)}
+.o5 .o.zero>span,.o5 .o.zero strong,.o5 .o.zero small{color:var(--muted-foreground)}
+.o5 .o.tap{background:transparent;gap:4px}
+.o5 button.dem{width:100%;min-height:44px;border:1px solid color-mix(in oklab,var(--brand-soft-foreground) 45%,transparent);background:var(--brand-soft);color:var(--brand-soft-foreground);border-radius:8px;font-size:20px;line-height:28px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0}
+.o5 button.dem small{font-size:14px;line-height:20px;font-weight:600}
+.ban-tien{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:12px 0 0;padding:8px 12px;border-radius:var(--r);background:var(--muted);font-size:14px;line-height:20px}
+.ban-tien b{font-size:16px}
+.ban-tien .r{text-align:right}
+.ban-tien .r small{display:block;font-size:14px;line-height:20px}
+.tag{display:inline-block;font-size:14px;line-height:20px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--muted-foreground);white-space:nowrap}
+.ban-thu{display:flex;align-items:baseline;justify-content:space-between;margin-top:12px;padding:8px 12px;border-radius:var(--r);background:var(--muted)}
+.ban-thu span{font-size:14px;line-height:20px}
+.ban-thu b{font-size:24px;line-height:32px}
+.ban-canh{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--brand-soft-foreground)}
+.ban-act{display:flex;gap:8px;margin-top:12px}
+.ban-act>*{flex:1}
+.ban-mo{display:flex;gap:8px;margin-top:8px}
+.ban-mo>*{flex:1}
+.mo-phan{margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
+.mo-phan h4{font-size:14px;line-height:20px;margin:8px 0 4px}
+.mo-phan h4 span{font-weight:400;color:var(--muted-foreground)}
+.mo-list{list-style:none;margin:0;padding:0}
+.mo-list li{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;border-bottom:1px solid var(--border);font-size:16px;line-height:24px}
+.mo-list li:last-child{border-bottom:0}
+.mo-list li>b{min-width:24px;text-align:right}
+.mo-list li small{display:block;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.mo-list .r{margin-left:auto}
+.mo-goc{list-style:none;margin:0;padding:8px 12px;border-radius:8px;background:var(--muted)}
+.mo-goc li{display:flex;gap:12px;padding:4px 0;font-size:16px;line-height:24px}
+.mo-goc li+li{border-top:1px dashed var(--border)}
+.mo-goc li>b{min-width:24px;text-align:right}
+.mo-goc small{display:block;font-size:14px;line-height:20px}
+.mo-ra{list-style:none;margin:0;padding:0}
+.mo-ra li{font-size:14px;line-height:20px;padding:4px 0;border-bottom:1px solid var(--border)}
+.mo-ra li:last-child{border-bottom:0}
+/* Danh sách và Gọn */
+.ds,.gon{list-style:none;margin:0;padding:0;background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.ds>li.ds-dong{display:flex;align-items:center;gap:8px;padding:4px 12px;border-bottom:1px solid var(--border)}
+.ds-mo{flex:1;min-width:0;display:flex;gap:12px;align-items:center;background:none;border:0;padding:8px 0;text-align:left;cursor:pointer;min-height:64px}
+.ds-than{min-width:0}
+.ds-than b{display:block;font-size:16px;line-height:24px}
+.ds-than small{display:block;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.ds-chi{border-bottom:1px solid var(--border)}
+.ds-chi>.the{border:0;background:var(--muted)}
+.ds-chi[hidden]{display:none}
+.gon-h{margin:12px 12px 4px;font-size:14px;line-height:20px;display:flex;align-items:center;gap:8px}
+.gon-h .g{width:24px;height:24px;font-size:14px;line-height:20px}
+.gon li{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 12px;border-bottom:1px solid var(--border)}
+.gon li:last-child{border-bottom:0}
+.gon .ten{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;background:none;border:0;padding:0;font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.gon .so{font-size:14px;line-height:20px;color:var(--muted-foreground)}
+/* Sơ đồ (dạng thứ tư) */
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0 12px}
+:where(.tile){border:1px solid var(--border)}   /* :where để màu viền của .st-* thắng */
+.tile{width:100%;min-height:72px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:4px;transition:opacity var(--t-fast)}
+.tile b{font-size:20px;line-height:28px}
+.tile span{font-size:14px;line-height:20px}
+.tile.mo{opacity:.35}
+.legend{display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px 0}
+/* Lịch sử (gập) */
+details.gap{background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+details.gap summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 12px;cursor:pointer;font-weight:600}
+details.gap summary::-webkit-details-marker{display:none}
+details.gap summary .dem{margin-left:auto;font-weight:400;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+details.gap summary svg{transition:transform var(--t)}
+details.gap[open] summary svg{transform:rotate(180deg)}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.rows li{display:flex;gap:12px;align-items:center;min-height:48px;padding:4px 12px;border-bottom:1px solid var(--border);font-size:14px;line-height:20px}
+.rows li:last-child{border-bottom:0}
+.rows li small{display:block;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.rows li .r{margin-left:auto;text-align:right}
+.foot{padding:24px 12px 0;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+
+/* Ngăn đáy */
+.scrim{position:absolute;inset:0;background:var(--overlay);z-index:20;opacity:0;pointer-events:none;transition:opacity var(--t)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:88%;display:flex;flex-direction:column;background:var(--card);color:var(--foreground);border-radius:16px 16px 0 0;transform:translateY(105%);visibility:hidden;transition:transform var(--t) cubic-bezier(.2,.8,.2,1),visibility 0s linear var(--t)}
+.sheet.on{transform:none;visibility:visible;transition:transform var(--t) cubic-bezier(.2,.8,.2,1)}
+.sheet-head{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--border)}
+.sheet-head h2{flex:1;margin:0;font-size:20px;line-height:28px}
+.sheet-body{overflow-y:auto;padding:16px}
+.sheet-body p{margin:0 0 12px}
+.sheet-foot{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--border)}
+.muted-p{color:var(--muted-foreground);font-size:14px;line-height:20px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nums button{min-height:56px;border:1px solid var(--border);border-radius:var(--r);background:var(--background);font-size:20px;line-height:28px;font-weight:700;cursor:pointer}
+.nums button[aria-pressed=true]{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.nums button.zero{font-size:14px;line-height:20px;font-weight:600}
+/* Ngăn Chọn số: mỗi thứ bếp làm xong một hàng số, bấm số ngay tại chỗ */
+.chon-dong{padding:8px 0 12px;border-bottom:1px solid var(--border)}
+.chon-dong:last-of-type{border-bottom:0}
+.chon-dong h3{margin:0 0 8px;font-size:16px;line-height:24px;display:flex;justify-content:space-between;gap:8px}
+.chon-dong h3 small{font-size:14px;line-height:20px;font-weight:400;color:var(--muted-foreground)}
+.chon-dong .nums{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+.chon-dong .nums button{min-height:48px}
+.chon-dong .nums button.vuot{border-style:dashed;border-color:var(--muted-foreground)}   /* quá số bếp đã báo xong */
+.chon-dong .nums button.vuot[aria-pressed=true]{border-style:solid}
+.sh-h{font-size:16px;line-height:24px;margin:8px 0 4px}
+.bd-list{list-style:none;margin:0 0 12px;padding:0}
+.bd-list li{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--border)}
+.bd-list li>span{flex:1}
+.bd-list li small{display:block;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.thu-phai{display:flex;justify-content:space-between;align-items:baseline;padding:12px;border-radius:var(--r);background:var(--muted);margin-bottom:12px}
+.thu-phai b{font-size:30px;line-height:36px}
+.thu-nhanh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.f{display:block;margin-bottom:12px}
+.f span{display:block;font-size:14px;line-height:20px;font-weight:600;margin-bottom:4px}
+.f input{width:100%;min-height:44px;font-size:16px;line-height:24px;border:1px solid var(--border);border-radius:var(--r);background:var(--background);padding:0 12px}
+.f[hidden]{display:none}
+.toast{position:absolute;left:12px;right:12px;bottom:16px;z-index:30;background:var(--foreground);color:var(--background);border-radius:var(--r);padding:12px 16px;font-size:14px;line-height:20px;opacity:0;transform:translateY(8px);transition:opacity var(--t),transform var(--t);pointer-events:none}
+.toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<div class="design-bar">
+  <b>Bản thử ui-ux-pro-max · Vận hành v2 · gom về bốn khối · 390 px</b>
+  <label>Dữ liệu
+    <select id="du-lieu">
+      <option value="cao-diem">Giờ cao điểm (nhiều bàn)</option>
+      <option value="anh-chup">Như ảnh chụp 22/12 (1 bàn)</option>
+      <option value="vang">Vắng (không bàn)</option>
+    </select></label>
+  <label><input type="checkbox" id="dark"> Chế độ tối</label>
+  <label><input type="checkbox" id="st-made" checked> Số bếp đã làm xong (đề xuất)</label>
+  <label><input type="checkbox" id="st-ro"> Người chỉ được xem</label>
+  <label><input type="checkbox" id="st-blind"> Khoảng mù nhận đơn</label>
+  <label><input type="checkbox" id="st-off"> Mất kết nối</label>
+  <label><input type="checkbox" id="show-names"> Hiện tên các khối</label>
+  <span>Đề xuất, số minh hoạ — không đọc API, không lưu. Bấm thử được: duyệt đơn, cộng thử, báo đem ra, tính tiền, thu tiền, dọn bàn.</span>
+</div>
+
+<div class="wrap">
+<div class="phone" data-component="KhungChuQuan">
+  <div class="scroll" id="scroll">
+
+    <header class="appbar" data-component="DauTrang">
+      <div class="appbar-row">
+        <div style="flex:1;min-width:0">
+          <h1>Vận hành</h1>
+          <p><span>Ngày bán 22/12/2026 · đọc lúc <time class="num" id="read-at">11:42:05</time></span>
+            <span class="live" id="live"><i aria-hidden="true"></i><span>Đang nhận tín hiệu</span></span></p>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Đọc lại tình hình bàn" id="reload">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main data-component="TrangVanHanh">
+      <div class="cn">TrangVanHanh</div>
+      <div class="alert danger" role="alert" id="al-off" hidden data-component="BaoMatKetNoi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.6M12 20h.01"/></svg>
+        <div><b>Mất kết nối — đang hiện bản đọc lúc 11:42</b><p>Máy tự nối lại. Số trên màn có thể đã cũ.</p></div>
+      </div>
+      <div class="alert" role="alert" id="al-blind" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <div style="flex:1"><b>Quán đang không thấy đơn từ 11:20</b><p>Cần người bấm mở lại trước khi khách đặt món.</p>
+          <button class="btn brand" type="button" id="reopen">Mở lại nhận đơn</button></div>
+      </div>
+
+
+      <nav class="jump" aria-label="Còn thiếu — chạm để tới Bếp cần làm" id="jump" data-component="ThanhConThieu"></nav>
+
+      <!-- 1. Việc tiếp theo: theo vòng đời một bàn — Duyệt → Đang phục vụ → Thu tiền → Dọn bàn; mỗi bước một nhóm Ẩn/Hiện -->
+      <section class="khoi" id="s-viec" aria-labelledby="h-viec" data-component="ViecTiepTheo">
+        <div class="cn">ViecTiepTheo = KetQuaCongThu + NhomViec</div>
+        <div class="khoi-head"><h2 id="h-viec" tabindex="-1">Việc tiếp theo <small id="viec-dem"></small></h2><span id="viec-nut"></span></div>
+        <div class="the" id="viec-than">
+          <div class="viec-thu" id="viec-thu" role="status" aria-live="polite"></div>
+          <div id="viec"></div>
+        </div>
+      </section>
+
+      <!-- 2. Bếp cần làm: Tổng còn thiếu + bảng từng bàn + kết quả cộng thử -->
+      <section class="khoi" id="s-bep" aria-labelledby="h-bep" data-component="BepCanLam">
+        <div class="cn">BepCanLam = TongConThieu + BangTungBan</div>
+        <div class="khoi-head"><h2 id="h-bep">Bếp cần làm</h2><a class="btn-o sm" href="#s-cong-thu" id="bep-ct"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Cộng thử</a></div>
+        <div class="the bep" id="bep"></div>
+      </section>
+
+      <!-- 3. Cộng thử ghép đơn: hàng chờ (T-334) + bàn sắp phục vụ, kết quả hiện ở thẻ Tổng còn thiếu -->
+      <section class="khoi" id="s-cong-thu" aria-labelledby="h-ct" data-component="CongThuGhepDon">
+        <div class="cn">CongThuGhepDon</div>
+        <div class="khoi-head"><h2 id="h-ct">Cộng thử ghép đơn</h2><span id="ct-nut"></span></div>
+        <div class="the" id="ct-than">
+          <p class="muted-p" style="margin:0 0 8px">Hàng chờ kéo lại mỗi 20 giây. Cộng thử chỉ trên màn hình, không ghi gì vào đơn.</p>
+          <div class="ct-sum" role="status" aria-live="polite" id="ct-sum"></div>
+          <div class="sub-head"><h3 id="ct-don-h">Đơn chờ duyệt <small id="ct-don-dem"></small></h3><span id="ct-don-nut"></span></div>
+          <div id="ct-don"></div>
+          <div class="sub-head"><h3 id="ct-ban-h">Bàn sắp phục vụ <small id="ct-ban-dem"></small></h3><span id="ct-ban-nut"></span></div>
+          <div id="ct-ban-vung">
+            <div id="ct-ban"></div>
+            <div class="ct-bar"><p role="status" aria-atomic="true" id="ct-chon">Đã chọn 0 bàn.</p><button class="btn-o sm" type="button" id="ct-bo">Bỏ chọn hết</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Từng bàn: gom Bàn đang phục vụ, Thu tiền và dọn bàn, Lịch sử theo bàn, Sơ đồ bàn -->
+      <section class="khoi" id="s-ban" aria-labelledby="h-ban" data-component="TungBan">
+        <div class="cn">TungBan = LocTrangThai + ChuyenDang + TheBan</div>
+        <div class="khoi-head"><h2 id="h-ban">Từng bàn <small id="ban-dem"></small></h2></div>
+        <div class="dang" role="group" aria-label="Dạng hiển thị từng bàn" id="dang">
+          <button class="btn-o" type="button" data-dang="the" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>Thẻ</button>
+          <button class="btn-o" type="button" data-dang="ds" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Danh sách</button>
+          <button class="btn-o" type="button" data-dang="gon" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Gọn</button>
+          <button class="btn-o" type="button" data-dang="so-do" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Sơ đồ</button>
+        </div>
+        <div class="loc" role="group" aria-label="Lọc bàn theo trạng thái" id="loc"></div>
+        <p class="ro-note" id="ro-note" hidden>Bạn đang chỉ được xem: các nút ghi (duyệt, đem ra, tính tiền, thu tiền, dọn bàn) đã ẩn.</p>
+        <div id="ban-list"></div>
+      </section>
+
+      <!-- 5. Lịch sử đem ra cả ngày (Lịch sử theo bàn đã vào thẻ từng bàn) -->
+      <section class="khoi" id="s-lich-su" aria-labelledby="h-ls" data-component="LichSuDemRa">
+        <div class="cn">LichSuDemRa</div>
+        <details class="gap"><summary><span id="h-ls">Lịch sử đem ra</span><span class="dem" id="ls-dem"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="rows" id="hist"></ul></details>
+      </section>
+
+      <p class="foot">Bản thử v2, 22/12/2026, theo mẫu v1 (van-hanh-ui-ux-pro-max.html). Số minh hoạ. Máy chỉ cộng và bày số, xếp theo giờ gọi; chọn bàn, gom mẻ, làm trước làm sau là việc của người (shop-facts §5.4).</p>
+    </main>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="sheet" id="sh-dem" role="dialog" aria-modal="true" aria-labelledby="sh-dem-t" data-component="NganDemRa">
+    <div class="sheet-head"><h2 id="sh-dem-t">–</h2><button class="icon-btn" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="sheet-body">
+      <p class="muted-p" id="dem-desc"></p>
+      <div class="nums" id="dem-nums" role="group" aria-label="Số cái đã đem ra"></div>
+      <p class="muted-p" id="dem-made" style="margin-top:12px"></p>
+    </div>
+    <div class="sheet-foot"><button class="btn-o" type="button" data-close>Huỷ</button><button class="btn" type="button" id="dem-ok" disabled>Xác nhận đem ra</button></div>
+  </div>
+
+  <div class="sheet" id="sh-chon" role="dialog" aria-modal="true" aria-labelledby="sh-chon-t" data-component="NganChonSoDemRa">
+    <div class="sheet-head"><h2 id="sh-chon-t">–</h2><button class="icon-btn" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="sheet-body">
+      <p class="muted-p">Bấm số cái đã bưng ra của từng thứ; 0 là chưa đem. Một lần xác nhận ghi cho cả bàn.</p>
+      <div id="chon-body"></div>
+      <p class="muted-p" role="status" id="chon-tong" style="margin:12px 0 0"></p>
+    </div>
+    <div class="sheet-foot"><button class="btn-o" type="button" data-close>Huỷ</button><button class="btn" type="button" id="chon-ok" disabled>Chọn số để đem ra</button></div>
+  </div>
+
+  <div class="sheet" id="sh-bd" role="dialog" aria-modal="true" aria-labelledby="sh-bd-t" data-component="NganBatDauPhucVu">
+    <div class="sheet-head"><h2 id="sh-bd-t">–</h2><button class="icon-btn" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="sheet-body" id="bd-body"></div>
+  </div>
+
+  <div class="sheet" id="sh-thu" role="dialog" aria-modal="true" aria-labelledby="sh-thu-t" data-component="NganThuTien">
+    <div class="sheet-head"><h2 id="sh-thu-t">–</h2><button class="icon-btn" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="thu-phai"><span>Phải thu</span><b class="num" id="thu-phai">–</b></div>
+      <p class="ban-canh" id="thu-huy" hidden></p>
+      <div class="thu-nhanh"><button class="btn-o sm" type="button" id="thu-tm-het">Tất cả tiền mặt</button><button class="btn-o sm" type="button" id="thu-ck-het">Tất cả chuyển khoản</button></div>
+      <label class="f"><span>Tiền mặt</span><input id="thu-tm" inputmode="numeric" autocomplete="off"></label>
+      <label class="f"><span>Chuyển khoản</span><input id="thu-ck" inputmode="numeric" autocomplete="off"></label>
+      <label class="f"><span>Cho nợ</span><input id="thu-no" inputmode="numeric" autocomplete="off"></label>
+      <label class="f" id="thu-no-ten" hidden><span>Tên người nợ</span><input id="thu-ten" autocomplete="off"></label>
+      <p class="muted-p">Máy không cộng trừ tiền ở đây; ba phần tiền do backend kiểm. Ô Giảm cả đơn (chỉ chủ quán) giữ như trang thật.</p>
+    </div>
+    <div class="sheet-foot"><button class="btn-o" type="button" data-close>Huỷ</button><button class="btn brand" type="button" id="thu-ok" disabled>Xác nhận thu tiền</button></div>
+  </div>
+
+  <div class="sheet" id="sh-don" role="dialog" aria-modal="true" aria-labelledby="sh-don-t" data-component="NganDonChoDuyet">
+    <div class="sheet-head"><h2 id="sh-don-t">Đơn chờ duyệt</h2><button class="icon-btn" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="sheet-body" id="don-body"></div>
+    <div class="sheet-foot mot"><button class="btn-o" type="button" data-close>Đóng</button><button class="btn" type="button" id="don-xem-bep">Xem Tổng thiếu</button></div>
+  </div>
+
+  <div class="sheet" id="sh-tc" role="dialog" aria-modal="true" aria-labelledby="sh-tc-t" data-component="NganTuChoi">
+    <div class="sheet-head"><h2 id="sh-tc-t">Từ chối đơn</h2><button class="icon-btn" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="sheet-body"><p>Đơn chưa xác nhận sẽ bị huỷ. Bạn có muốn tiếp tục?</p></div>
+    <div class="sheet-foot"><button class="btn-o" type="button" data-close>Giữ đơn</button><button class="btn danger" type="button" id="tc-ok">Xác nhận từ chối</button></div>
+  </div>
+
+  <div class="toast" role="status" id="toast"></div>
+</div>
+
+<aside class="notes" aria-label="Ghi chú thiết kế">
+  <h2>Ghi chú thiết kế v2</h2>
+  <p>Chủ repo nói 22/12/2026: thông tin trang Vận hành quá phân tán. Một bàn hiện ở bảy chỗ trên trang thật — thẻ số, Tổng còn thiếu, thẻ bàn trong Tổng thiếu, Thu tiền và dọn bàn, Bàn đang phục vụ, Sơ đồ bàn, Lịch sử theo bàn. Bản này gom về bốn khối, mỗi khối trả lời một câu hỏi, phần chi tiết nằm sau nút Ẩn/Hiện.</p>
+  <h3>Bốn câu hỏi, bốn khối</h3>
+  <table>
+    <tr><th>Câu hỏi</th><th>Khối trả lời</th></tr>
+    <tr><td>Bây giờ cần làm gì?</td><td><b>Việc tiếp theo</b> (mới): theo vòng đời một bàn — Duyệt → Đang phục vụ → Thu tiền → Dọn bàn. Mỗi bước một nhóm Ẩn/Hiện, mỗi đơn hay bàn một dòng có nút riêng.</td></tr>
+    <tr><td>Bếp phải làm gì, mỗi bàn thiếu gì?</td><td><b>Bếp cần làm</b>: thẻ Tổng còn thiếu + bảng từng bàn cùng năm cột (Ẩn/Hiện), dòng Trứng theo loại, dòng Nhiều nhân. Mọi bảng năm cột để chú dẫn hàng (Còn thiếu / Sau khi cộng · N bàn cộng thử, Trước khi cộng, Thêm Bxx, tên bàn) <i>dưới</i> hàng số, năm cột số chiếm hết bề rộng (chủ repo, 22/12/2026).</td></tr>
+    <tr><td>Sắp xong thì thêm bàn nào, mấy bàn cùng lúc?</td><td><b>Cộng thử ghép đơn</b>: tick bàn sắp phục vụ (xếp theo giờ gọi, có "chờ N phút") — kết quả hiện ngay trong thẻ Tổng còn thiếu: Sau khi cộng → Trước khi cộng → Thêm Bxx (giữ thứ tự T-472), kèm "N bàn cùng ra món".</td></tr>
+    <tr><td>Bàn nào đủ bánh, trả tiền chưa?</td><td><b>Từng bàn</b>: tám ô lọc theo trạng thái, bốn dạng xem Thẻ · Danh sách · Gọn · Sơ đồ; mỗi thẻ có tiến độ, năm ô, dòng tiền và đúng một nút chính theo trạng thái.</td></tr>
+  </table>
+  <h3>Gom từ đâu về đâu</h3>
+  <ul>
+    <li>Thẻ bàn trong Tổng thiếu, <i>Thu tiền và dọn bàn</i>, <i>Bàn đang phục vụ</i>, <i>Lịch sử theo bàn</i> → một thẻ mỗi bàn trong <b>Từng bàn</b>.</li>
+    <li><i>Sơ đồ bàn</i> → dạng xem thứ tư của Từng bàn; chạm ô bàn mở thẻ bàn ấy.</li>
+    <li>Bảng so sánh của Cộng thử → vào thẻ Tổng còn thiếu.</li>
+    <li>Hàng chờ đơn vẫn ở trong Cộng thử ghép đơn (T-334).</li>
+    <li><i>Lịch sử đem ra</i> cả ngày giữ ở cuối, gập sẵn.</li>
+    <li><i>Thanh nhảy</i> Việc · Bếp · Cộng thử · Từng bàn → thay bằng <b>thanh còn thiếu</b> năm ô Thịt · Mộc nhĩ · Trứng · Chay · Giò (chủ repo 22/12/2026): dính dưới đầu trang, cùng số với hàng Còn thiếu của thẻ Tổng còn thiếu (có +N khi cộng thử, nhãn "nhiều"); chạm một ô để tới Bếp cần làm.</li>
+    <li><i>Bốn thẻ số</i> (Đơn chờ duyệt, Bánh còn thiếu, Bàn đang phục vụ, Bàn sắp phục vụ) → bỏ (chủ repo 22/12/2026): số đơn chờ, bàn chờ phục vụ, bàn cần thanh toán đã có ở đầu các nhóm của Việc tiếp theo; bánh còn thiếu ở thẻ Tổng còn thiếu.</li>
+  </ul>
+  <h3>Sửa hai chỗ rối trong ảnh chụp</h3>
+  <ul>
+    <li>Dấu <b>*</b> cạnh số (nghĩa là có cái nhiều nhân, trang không chú giải) → nhãn chữ <span class="pill-nhieu">3 nhiều</span> và dòng "Nhiều nhân: Bàn 03: 3 thịt".</li>
+    <li>Ô Trứng "chín 2 · chín 1 · chín 3 · tái 1" (mỗi thứ trứng theo nhân liệt kê riêng) → cộng theo loại: "chín 6 · tái 1".</li>
+  </ul>
+  <h3>Cần chủ repo chốt trước khi làm thật</h3>
+  <ol>
+    <li><b>Số bếp đã làm xong.</b> "Chờ bưng" và "bếp chưa làm" cần trang đọc thêm <code>GET /counter/station-jobs</code> khi mở (kéo 20 giây như quầy) — đổi đường đọc ở dòng §2 của <code>01-khung-fe.md</code>. Tắt công tắc để xem bản chỉ dùng đường đọc đang có.</li>
+    <li><b>Tách trạng thái.</b> "Đang phục vụ" tách thành Đang ra món / Đủ món; thêm Chờ thanh toán (đọc <code>session_status</code>) vào sơ đồ và ô lọc.</li>
+    <li><b>"Chờ N phút"</b> = giờ đọc − giờ gọi (<code>first_ordered_at</code>), FE trừ giờ.</li>
+    <li><b>Thứ tự Việc tiếp theo theo vòng đời một bàn</b> (chủ repo 22/12/2026, thay thứ tự cũ duyệt → đem ra → thu tiền → dọn → bàn chưa ra món). Bốn nhóm Ẩn/Hiện, mặc định mở (nhóm <i>Phục vụ</i> — bàn chờ bắt đầu phục vụ — bỏ theo chủ repo 22/12/2026; Bắt đầu phục vụ và Cộng thử bàn ở khối Cộng thử ghép đơn và thẻ từng bàn): <i>Duyệt</i> (Duyệt · Cộng thử · Từ chối, thêm nút xem chi tiết từng đơn) → <i>Bàn đang phục vụ</i> (chủ repo 22/12/2026, thay nhóm "Bếp làm xong N cái, chưa đem ra": mỗi bàn đang ra món ghi còn thiếu · đã đem ra / khách đặt; bàn có phần bếp làm xong thì Đem ra N · Chọn số để đem vài cái ra trước, còn lại Xem bàn) → <i>Thu tiền</i> (bàn chờ thanh toán: Thu tiền; bàn đủ món: Tính tiền) → <i>Dọn bàn</i>. Kết quả cộng thử của cả đơn lẫn bàn (kể cả bàn tick ở Cộng thử ghép đơn) hiện ở một dòng dính đầu khối khi cuộn, kèm Xem Tổng còn thiếu và Bỏ cộng thử. Trong nhóm xếp theo giờ; máy không chọn bàn làm trước và không đề xuất mẻ (shop-facts §5.4) — chỉ bày số.</li>
+    <li><b>Sơ đồ bốn cột</b> cho 16 bàn (trang thật năm cột, VH-22).</li>
+    <li><b>Đem ra một chạm</b> (chủ repo 22/12/2026): mỗi bàn có phần bếp làm xong trong nhóm "Bàn đang phục vụ" có nút <b>Đem ra N</b> — ghi đã bưng hết phần bếp làm xong của bàn ấy bằng một lệnh <code>POST /served-marks</code> (một bàn, nhiều thứ) — và nút <b>Chọn số</b> khi chỉ bưng được một phần: mở ngăn bật lên, mỗi thứ bếp đã làm xong một hàng nút số 0…làm xong để bấm ngay tại chỗ, một nút xác nhận <i>Đem ra N cái</i> ghi cho cả bàn (chủ repo 22/12/2026, thay cách cũ mở thẻ bàn khi có nhiều thứ). Nút số 0–7 (chủ repo 22/12/2026: có lúc đem ra 7 cái), không quá số còn thiếu; số quá phần bếp đã báo xong có viền đứt và ngăn báo trước <i>ghi bếp làm xong thêm N rồi đem ra</i>, vì cửa đem ra từ chối cả lần khi thiếu cái đã làm (<code>served_quantity_exceeds_made</code>, <code>docs/product/3-be/07-san-xuat-theo-me.md</code>). <b>Chưa rõ:</b> quầy có được ghi thay bếp phần làm xong như vậy không — cần chủ quán chốt; nếu không, các nút ấy phải tắt. Người bưng tự chọn bàn, máy không gom. Chưa rõ: bấm nhầm thì sửa thế nào — hợp đồng chưa có cửa gỡ "đã đem ra", nên bản này không có nút Hoàn tác.</li>
+    <li><b>Ngăn Đơn chờ duyệt</b> (chủ repo 22/12/2026): bấm <i>Xem chi tiết từng đơn</i> ở nhóm Duyệt của Việc tiếp theo mở ngăn đáy có chi tiết từng đơn, Từ chối · Duyệt và nút <b>Cộng thử</b>. Cộng thử một đơn chỉ trên màn hình, không ghi gì: đầu ngăn báo tổng thiếu từ X lên Y, thẻ Tổng còn thiếu hiện hàng "Thêm đơn 10xx". Từ chối trong ngăn xong thì quay lại ngăn. Chưa rõ: đơn giao và đến lấy (không có bàn) có được cộng thử không — bảng theo bàn hiện không đếm chúng, nên bản này chỉ ghi một dòng thay cho nút.</li>
+    <li><b>Thanh toán nhiều bàn</b> (suy ra từ hợp đồng, chưa hỏi chủ quán): <code>POST /table-sessions/{id}/closing</code> đóng <i>một</i> phiên bàn và phủ mọi bàn ghép, nên nhóm Thu tiền bày nhiều bàn nhưng thu lần lượt từng bàn; bàn ghép (Bàn 12 + 13 trong số minh hoạ) thu một lần. Muốn một lần bấm thu cho nhiều bàn <i>không</i> ghép thì phải hỏi chủ quán và thêm cửa — bản này không vẽ nút ấy.</li>
+  </ol>
+  <h3>Giữ như trang thật</h3>
+  <p>Tổng thiếu có cột Giò, không có Canh (T-326); ngăn Đem ra, Từ chối, Thu tiền, Bắt đầu phục vụ; Ẩn/Hiện mặc định mở, không nhớ qua lần mở trang (VH-14); màu chỉ qua token, chữ 14/16/20/24/30, nút ≥ 44 px (ADR-152).</p>
+</aside>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const COT = ['Thịt', 'Mộc nhĩ', 'Trứng', 'Chay', 'Giò'];
+const SO_BAN = 16;
+const READ_AT = '11:42';
+const ST = {
+  ra:   {chu: 'Đang ra món',    hinh: '●', lop: 'st-ra'},
+  du:   {chu: 'Đủ món',         hinh: '✓', lop: 'st-du'},
+  thu:  {chu: 'Chờ thanh toán', hinh: '₫', lop: 'st-thu'},
+  sap:  {chu: 'Sắp phục vụ',    hinh: '◆', lop: 'st-sap'},
+  don:  {chu: 'Chờ dọn',        hinh: '△', lop: 'st-don'},
+  chua: {chu: 'Chưa gọi món',   hinh: '◌', lop: 'st-chua'},
+  trong:{chu: 'Còn trống',      hinh: '○', lop: 'st-trong'}
+};
+const THU_TU = ['ra', 'thu', 'du', 'sap', 'don', 'chua', 'trong'];
+const LOC = ['tat-ca', 'ra', 'du', 'thu', 'sap', 'don', 'chua', 'trong'];
+const KENH = {giao: 'Giao tận nơi', lay: 'Khách đến lấy'};
+const ICON = {
+  qr: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+  giao: '<path d="M3 7h11v8H3zM14 10h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  lay: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/>'
+};
+const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+// ── Số minh hoạ. Mỗi thứ: d = khách đặt (ordered), r = đã ra (served), m = bếp làm xong chưa đem ra (đề xuất, từ station-jobs).
+// Trên app thật "còn thiếu" (missing) do backend trả; bản thử tự trừ d − r cho gọn.
+const it = (cot, d, r, m, o = {}) => ({cot, loai: o.loai || '', nhieu: !!o.nhieu, d, r, m});
+const MAU = {
+  b01: () => ({id: 'p01', ban: [1], st: 'serving', goi: '11:05', tien: '68.000đ', ra: '41.000đ',
+    items: [it('Thịt', 6, 4, 1), it('Mộc nhĩ', 2, 2, 0), it('Trứng', 2, 1, 1, {loai: 'chín'}), it('Giò', 2, 1, 0)], canh: [2, 1],
+    goc: [[1, 'Combo Đầy đủ', 'trứng chín · nhân thịt', '3 bánh thịt + 1 trứng chín + 1 giò'], [3, 'Bánh cuốn', 'nhân thịt', ''], [2, 'Bánh cuốn', 'nhân thịt + mộc nhĩ', ''], [1, 'Bánh trứng chín', 'nhân thịt', ''], [1, 'Giò bán rời', '', ''], [2, 'Canh bánh cuốn', '', '']],
+    hist: [['11:28', 'Trứng chín', 1, 'Lan'], ['11:28', 'Giò', 1, 'Lan'], ['11:20', 'Bánh cuốn · thịt', 2, 'Hùng'], ['11:20', 'Bánh cuốn · thịt + mộc nhĩ', 2, 'Hùng'], ['11:12', 'Bánh cuốn · thịt', 2, 'Lan']]}),
+  b02: () => ({id: 'p02', ban: [2], st: 'awaiting_payment', goi: '11:08', tien: '45.000đ', ra: '45.000đ', phaiThu: '45.000đ',
+    items: [it('Thịt', 4, 4, 0), it('Mộc nhĩ', 2, 2, 0), it('Giò', 1, 1, 0)], canh: [2, 2],
+    goc: [[1, 'Suất giò', 'nhân thịt', '1 giò + 4 bánh thịt'], [2, 'Bánh cuốn', 'nhân thịt + mộc nhĩ', ''], [2, 'Canh bánh cuốn', '', '']],
+    hist: [['11:25', 'Bánh cuốn · thịt + mộc nhĩ', 2, 'Lan'], ['11:14', 'Bánh cuốn · thịt', 4, 'Hùng'], ['11:14', 'Giò', 1, 'Hùng']]}),
+  b03: () => ({id: 'p03', ban: [3], st: 'serving', goi: '11:22', tien: '263.000đ', ra: '18.000đ',
+    items: [it('Thịt', 15, 0, 4), it('Thịt', 3, 0, 0, {nhieu: true}), it('Trứng', 8, 2, 2, {loai: 'chín'}), it('Trứng', 1, 0, 0, {loai: 'tái'}), it('Giò', 10, 0, 0)], canh: [4, 0],
+    goc: [[6, 'Bánh trứng chín', 'nhân thịt', ''], [2, 'Bánh trứng chín', 'nhân chay', ''], [1, 'Bánh trứng tái', 'nhân thịt', ''], [15, 'Bánh cuốn', 'nhân thịt', ''], [3, 'Bánh cuốn', 'nhân thịt · nhiều nhân', ''], [10, 'Giò bán rời', '', ''], [4, 'Canh bánh cuốn', '', '']],
+    hist: [['11:40', 'Trứng chín', 2, 'Lan']]}),
+  b04: () => ({id: 'p04', ban: [4], st: 'serving', goi: '11:02', tien: '52.000đ', ra: '52.000đ',
+    items: [it('Trứng', 2, 2, 0, {loai: 'tái'}), it('Chay', 6, 6, 0), it('Giò', 2, 2, 0)], canh: [2, 2],
+    goc: [[2, 'Combo Đầy đủ', 'trứng tái · nhân chay', 'mỗi suất 3 bánh chay + 1 trứng tái + 1 giò'], [2, 'Canh bánh cuốn', '', '']],
+    hist: [['11:18', 'Trứng tái', 2, 'Lan'], ['11:10', 'Bánh cuốn · chay', 6, 'Hùng'], ['11:10', 'Giò', 2, 'Hùng']]}),
+  b05: () => ({id: 'p05', ban: [5, 6], st: 'serving', goi: '11:15', tien: '91.000đ', ra: '26.000đ',
+    items: [it('Thịt', 10, 4, 2), it('Trứng', 2, 0, 2, {loai: 'chín'}), it('Trứng', 1, 0, 0, {loai: 'tái'}), it('Chay', 2, 1, 0), it('Giò', 2, 1, 1)], canh: [5, 2],
+    goc: [[2, 'Combo Đầy đủ', 'trứng chín · nhân thịt', 'mỗi suất 3 bánh thịt + 1 trứng chín + 1 giò'], [1, 'Suất trứng', 'trứng tái · nhân thịt', '1 trứng tái + 4 bánh thịt'], [2, 'Bánh cuốn', 'nhân chay', ''], [5, 'Canh bánh cuốn', '', '']],
+    hist: [['11:35', 'Giò', 1, 'Lan'], ['11:30', 'Bánh cuốn · thịt', 4, 'Hùng'], ['11:30', 'Bánh cuốn · chay', 1, 'Hùng']]}),
+  b07: () => ({id: 'p07', ban: [7], st: 'open', goi: '11:22', tien: '40.000đ', ra: '0đ',
+    items: [it('Thịt', 6, 0, 0), it('Mộc nhĩ', 4, 0, 0), it('Trứng', 2, 0, 0, {loai: 'chín'})], canh: [0, 0],
+    goc: [[6, 'Bánh cuốn', 'nhân thịt', ''], [4, 'Bánh cuốn', 'nhân thịt + mộc nhĩ', ''], [2, 'Bánh trứng chín', 'nhân thịt', '']], hist: []}),
+  b08: () => ({id: 'p08', ban: [8], st: 'open', goi: '11:31', tien: '27.000đ', ra: '0đ',
+    items: [it('Chay', 5, 0, 0), it('Giò', 1, 0, 0)], canh: [2, 0],
+    goc: [[5, 'Bánh cuốn', 'nhân chay', ''], [1, 'Giò bán rời', '', ''], [2, 'Canh bánh cuốn', '', '']], hist: []}),
+  b10: () => ({id: 'p10', ban: [10], st: 'open', goi: '', tien: '0đ', ra: '0đ', items: [], canh: [0, 0], goc: [], hist: []}),
+  b11: () => ({id: 'p11', ban: [11], st: 'serving', goi: '11:36', tien: '14.000đ', ra: '4.000đ',
+    items: [it('Thịt', 2, 1, 1), it('Chay', 2, 0, 0)], canh: [1, 0],
+    goc: [[2, 'Bánh cuốn', 'nhân thịt', ''], [2, 'Bánh cuốn', 'nhân chay', ''], [1, 'Canh bánh cuốn', '', '']],
+    hist: [['11:41', 'Bánh cuốn · thịt', 1, 'Lan']]}),
+  b12: () => ({id: 'p12', ban: [12, 13], st: 'awaiting_payment', goi: '11:00', tien: '96.000đ', ra: '96.000đ', phaiThu: '96.000đ',
+    items: [it('Thịt', 12, 12, 0), it('Trứng', 2, 2, 0, {loai: 'chín'}), it('Giò', 2, 2, 0)], canh: [4, 4],
+    goc: [[2, 'Combo Đầy đủ', 'trứng chín · nhân thịt', 'mỗi suất 3 bánh thịt + 1 trứng chín + 1 giò'], [6, 'Bánh cuốn', 'nhân thịt', ''], [4, 'Canh bánh cuốn', '', '']],
+    hist: [['11:20', 'Bánh cuốn · thịt', 6, 'Hùng'], ['11:12', 'Bánh cuốn · thịt', 6, 'Lan'], ['11:12', 'Trứng chín', 2, 'Lan'], ['11:12', 'Giò', 2, 'Lan']]}),
+  o1043:() => ({id: 1043, kenh: 'qr', ban: 10, gio: '11:38', tong: '52.000đ', lines: [[3, 'Bánh cuốn', 'nhân thịt'], [1, 'Bánh trứng chín', 'nhân thịt'], [2, 'Canh bánh cuốn', '']], items: [it('Thịt', 3, 0, 0), it('Trứng', 1, 0, 0, {loai: 'chín'})]}),
+  o1044: () => ({id: 1044, kenh: 'giao', gio: '11:40', phone: '0912 345 812', tong: '70.000đ', lines: [[10, 'Bánh cuốn', 'nhân thịt + mộc nhĩ'], [2, 'Giò bán rời', '']]}),
+  o1045: () => ({id: 1045, kenh: 'lay', gio: '11:41', phone: '0387 221 447', tong: '18.000đ', lines: [[6, 'Bánh cuốn', 'nhân chay']]}),
+  o1046: ban => ({id: 1046, kenh: 'qr', ban, gio: '11:41', tong: '8.000đ', lines: [[2, 'Bánh cuốn', 'nhân thịt']], items: [it('Thịt', 2, 0, 0)]})
+};
+const DATA = {
+  'cao-diem': () => ({orders: [MAU.o1043(), MAU.o1044(), MAU.o1045(), MAU.o1046(1)], sessions: ['b01', 'b02', 'b03', 'b04', 'b05', 'b07', 'b08', 'b10', 'b11', 'b12'].map(k => MAU[k]()), don: [9], histDong: []}),
+  'anh-chup': () => ({orders: [MAU.o1043(), MAU.o1044(), MAU.o1045(), MAU.o1046(3)], sessions: ['b03', 'b07', 'b10'].map(k => MAU[k]()), don: [], histDong: []}),
+  'vang': () => ({orders: [], sessions: [], don: [], histDong: []})
+};
+
+let D = DATA['cao-diem']();
+let pickedDon = new Set(), donMo = false, donOpener = null;
+let picked = new Set(), demMode = new Set(), moMon = new Set(), moLs = new Set(), moDs = new Set(), an = new Set();
+let loc = 'tat-ca', dang = 'the', readOnly = false, showMade = true;
+
+// ── Phép đếm (bản thật: đếm trên items backend trả; không tính tiền)
+const pad = n => String(n).padStart(2, '0');
+const nhanBan = s => 'Bàn ' + s.ban.map(pad).join(' + ');
+const nhanGon = s => 'Bàn ' + s.ban.map(pad).join('+');
+const thieu = i => i.d - i.r;
+const chuaLam = i => Math.max(0, i.d - i.r - i.m);
+const cong = (a, f) => a.reduce((n, x) => n + f(x), 0);
+const cotIt = (items, c) => items.filter(i => i.cot === c);
+const grp = s => s.items.some(i => i.r > 0) ? 'serving' : s.items.length ? 'waiting' : 'no_order';
+function tt(s) {
+  if (s.st === 'awaiting_payment') return 'thu';
+  const g = grp(s);
+  if (g === 'serving') return cong(s.items, thieu) > 0 ? 'ra' : 'du';
+  return g === 'waiting' ? 'sap' : 'chua';
+}
+const phut = g => { const [a, b] = READ_AT.split(':').map(Number), [c, d] = g.split(':').map(Number); return a * 60 + b - (c * 60 + d); };
+const byGoi = (x, y) => (x.goi || '99').localeCompare(y.goi || '99');
+const sById = id => D.sessions.find(s => s.id === id);
+// Đơn chờ duyệt được cộng thử: chỉ trên màn hình, như một "bàn" tạm mang món của đơn (đơn có bàn mới có items)
+const donThu = () => D.orders.filter(o => pickedDon.has(o.id) && o.items).map(o => ({id: 'don' + o.id, don: o.id, ban: [o.ban], goi: o.gio, items: o.items}));
+const nhanTrial = s => s.don ? `đơn ${s.don} (Bàn ${pad(s.ban[0])})` : nhanBan(s);
+const tenThu = i => i.cot === 'Trứng' ? `Trứng ${i.loai}` : i.cot === 'Giò' ? 'Giò' : `Bánh cuốn · ${i.cot === 'Mộc nhĩ' ? 'thịt + mộc nhĩ' : i.cot.toLowerCase()}${i.nhieu ? ' · nhiều nhân' : ''}`;
+function gonDat(items, f = i => i.d) {   // "6 thịt · 4 mộc nhĩ · 2 trứng chín"
+  const out = [];
+  COT.forEach(c => {
+    if (c === 'Trứng') { const by = {}; cotIt(items, c).forEach(i => by[i.loai] = (by[i.loai] || 0) + f(i)); Object.entries(by).forEach(([l, n]) => n && out.push(`${n} trứng ${l}`)); }
+    else { const n = cong(cotIt(items, c), f); if (n) out.push(`${n} ${c.toLowerCase()}`); }
+  });
+  return out.join(' · ');
+}
+function trungLoai(items, f = thieu) {   // cộng theo loại trứng — sửa "chín 2 · chín 1 · chín 3"
+  const by = {}; cotIt(items, 'Trứng').forEach(i => { const n = f(i); if (n) by[i.loai] = (by[i.loai] || 0) + n; });
+  return Object.entries(by).map(([l, n]) => `${l} ${n}`);
+}
+const nhieuN = (items, c) => cong(cotIt(items, c).filter(i => i.nhieu), thieu);
+const soLan = s => new Set(s.hist.map(h => h[0])).size;
+const donBan = n => D.orders.filter(o => o.ban === n);
+function entries() {
+  const es = D.sessions.map(s => ({k: s.id, s, tt: tt(s), so: s.ban[0], nhan: nhanBan(s)}));
+  D.don.forEach(n => es.push({k: 'd' + n, tt: 'don', so: n, nhan: 'Bàn ' + pad(n), ban: n}));
+  const dung = new Set([...D.sessions.flatMap(s => s.ban), ...D.don]);
+  for (let n = 1; n <= SO_BAN; n++) if (!dung.has(n)) es.push({k: 't' + n, tt: 'trong', so: n, nhan: 'Bàn ' + pad(n), ban: n});
+  return es.sort((a, b) => a.so - b.so);
+}
+const pv = () => D.sessions.filter(s => grp(s) === 'serving');
+const sapList = () => D.sessions.filter(s => grp(s) === 'waiting').sort(byGoi);
+function nutAnHien(id, ten) {
+  const dong = an.has(id);
+  return `<button class="btn-o an-hien" type="button" data-an="${id}" aria-expanded="${!dong}" aria-controls="${id}" aria-label="${dong ? 'Hiện' : 'Ẩn'} ${ten}">${CHEV}${dong ? 'Hiện' : 'Ẩn'}</button>`;
+}
+
+// ── 1. Việc tiếp theo — theo vòng đời một bàn (chủ repo 22/12/2026): Duyệt → Đang phục vụ → Thu tiền → Dọn bàn.
+// Mỗi bước một nhóm Ẩn/Hiện như "Bếp làm xong, chưa đem ra"; trong nhóm xếp theo giờ. Máy không chọn bàn làm trước (shop-facts §5.4).
+const BUOC = [
+  {k: 'duyet', ten: 'Duyệt',    dv: 'đơn', hinh: '◆', lop: 'st-ra'},
+  {k: 'bep',   ten: 'Đang phục vụ', dv: 'bàn', hinh: '●', lop: 'st-ra'},
+  {k: 'thu',   ten: 'Thu tiền', dv: 'bàn', hinh: '₫', lop: 'st-thu'},
+  {k: 'don',   ten: 'Dọn bàn',  dv: 'bàn', hinh: '△', lop: 'st-don'}
+];
+const OK = '<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const srT = t => `<span class="sr-only"> ${t}</span>`;
+const nutThu = (attr, id, on, ten) => `<button class="btn-o" type="button" ${attr}="${id}" data-noi="viec" aria-pressed="${on}">${on ? OK : ''}Cộng thử${srT(ten)}</button>`;
+const hd = (nut, lop) => { const n = nut.filter(Boolean); return n.length ? `<div class="hd ${lop && n.length > 1 ? lop : 'c' + n.length}">${n.join('')}</div>` : ''; };
+// Bước 1 — Duyệt: Duyệt · Cộng thử (chỉ đơn có bàn) · Từ chối; chi tiết đủ ở ngăn Đơn chờ duyệt
+function dongDuyet(o) {
+  const co = o.ban && D.sessions.some(s => s.ban.includes(o.ban) && s.items.length);
+  const mon = o.lines.map(([n, t, c]) => `${n} ${t.toLowerCase()}${c ? ' ' + c : ''}`).join(' · ');
+  const thu = o.items ? nutThu('data-thu-don', o.id, pickedDon.has(o.id), 'đơn ' + o.id) : '';
+  const nut = readOnly ? [thu] : [`<button class="btn brand" type="button" data-duyet="${o.id}" aria-label="Duyệt đơn ${o.id}">Duyệt</button>`, thu, `<button class="btn-o" type="button" data-tc="${o.id}" aria-label="Từ chối đơn ${o.id}">Từ chối</button>`];
+  return `<li class="dem-dong"><span class="than"><b>${svg(ICON[o.kenh])}Đơn ${o.id} · ${o.ban ? 'Bàn ' + pad(o.ban) : KENH[o.kenh]} · <span class="num">${o.tong}</span></b><small>Nhận <span class="num">${o.gio}</span>${co ? ' · gọi thêm cho bàn đang có món' : ''} · ${mon}</small>${o.items ? '' : '<small>Không gắn bàn nên chưa cộng thử được.</small>'}</span>${hd(nut, 'duyet')}</li>`;
+}
+// Bước 2 — Bàn đang phục vụ (chủ repo 22/12/2026): mỗi bàn còn thiếu · đã đem ra / khách đặt; bếp đã làm xong thì Đem ra N · Chọn số
+function dongDem(s) {
+  const T = cong(s.items, thieu), R = cong(s.items, i => i.r), Dn = cong(s.items, i => i.d);
+  const n = showMade ? cong(s.items, i => i.m) : 0, gon = gonDat(s.items, i => i.m);
+  const than = `<span class="than"><b>${nhanBan(s)} · còn thiếu <span class="num">${T}</span></b><small>Đã đem ra <strong class="num">${R}</strong> / khách đặt <strong class="num">${Dn}</strong> cái · gọi ${s.goi}</small>${n ? `<small>Bếp làm xong ${n}, chưa đem ra: ${gon}</small>` : ''}</span>`;
+  if (readOnly) return `<li>${than}<button class="btn-o" type="button" data-viec="dem-ban|${s.id}">Xem bàn${srT(nhanBan(s))}</button></li>`;
+  if (!n) return `<li class="dem-dong">${than}${hd([`<button class="btn-o" type="button" data-chon-so="${s.id}" aria-label="Chọn số đem ra cho ${nhanBan(s)}">Chọn số</button>`, `<button class="btn-o" type="button" data-viec="dem-ban|${s.id}">Xem bàn${srT(nhanBan(s))}</button>`])}</li>`;
+  return `<li class="dem-dong">${than}${hd([`<button class="btn" type="button" data-dem-het="${s.id}" aria-label="Đem ra ${n} cái cho ${nhanBan(s)}: ${gon}">Đem ra ${n}</button>`, `<button class="btn-o" type="button" data-chon-so="${s.id}" aria-label="Chọn số đem ra trước cho ${nhanBan(s)}">Chọn số</button>`])}</li>`;
+}
+// Bước 3 — Thu tiền: bàn chờ thanh toán (Thu tiền) trước, bàn đủ món chưa tính tiền (Tính tiền) sau
+function dongThu(s) {
+  const la = tt(s) === 'thu', R = cong(s.items, i => i.r), T = cong(s.items, thieu);
+  const nut = readOnly ? `<button class="btn-o" type="button" data-toi="${s.id}">Xem bàn${srT(nhanBan(s))}</button>`
+    : la ? `<button class="btn brand" type="button" data-thu="${s.id}">Thu tiền${srT(nhanBan(s))}</button>`
+         : `<button class="btn" type="button" data-tinh="${s.id}">Tính tiền${srT(nhanBan(s))}</button>`;
+  const phu = la ? `Chờ thanh toán · ${T ? `còn thiếu ${T} cái, thu tiền sẽ huỷ phần ấy` : `đã ra đủ ${R} cái`}` : `Đủ món ${R} cái · chưa tính tiền`;
+  return `<li><span class="than"><b>${nhanBan(s)} · ${la ? 'phải thu' : 'tiền đơn'} <span class="num">${la ? s.phaiThu : s.tien}</span></b><small>${phu}${s.ban.length > 1 ? ' · một hoá đơn cho cả bàn ghép' : ''}</small></span>${nut}</li>`;
+}
+// Bước 4 — Dọn bàn
+const dongDon = n => `<li><span class="than"><b>Bàn ${pad(n)} · đã thu tiền</b><small>Dọn xong bàn mới nhận khách</small></span>${readOnly ? `<button class="btn-o" type="button" data-toi="d${n}">Xem bàn${srT('Bàn ' + pad(n))}</button>` : `<button class="btn" type="button" data-don="${n}">Đã dọn${srT('Bàn ' + pad(n))}</button>`}</li>`;
+function viecNhom() {
+  const g = [];
+  const od = [...D.orders].sort((a, b) => a.gio.localeCompare(b.gio));
+  if (od.length) { const n = od.filter(o => pickedDon.has(o.id)).length;
+    g.push({k: 'duyet', so: od.length, chu: `${od.length} đơn chờ duyệt`, phu: `Sớm nhất nhận lúc ${od[0].gio} · bếp chưa làm khi chưa duyệt${n ? ` · đang cộng thử ${n}` : ''}`, ten: 'các đơn chờ duyệt',
+      dong: od.map(dongDuyet), cuoi: '<li class="cuoi"><button class="btn-o sm" type="button" data-viec="xem-don">Xem chi tiết từng đơn</button></li>'}); }
+  const dang = D.sessions.filter(s => tt(s) === 'ra' || (showMade && grp(s) !== 'no_order' && tt(s) !== 'thu' && cong(s.items, i => i.m))).sort(byGoi);
+  if (dang.length) { const it = dang.flatMap(s => s.items), M = showMade ? cong(it, i => i.m) : 0;
+    g.push({k: 'bep', so: dang.length, chu: `${dang.length} bàn đang phục vụ`, phu: `Còn thiếu ${cong(it, thieu)} · đã đem ra ${cong(it, i => i.r)} / khách đặt ${cong(it, i => i.d)} cái${M ? ` · bếp làm xong ${M} chưa đem ra` : ''}`, ten: 'các bàn đang phục vụ',
+      dong: dang.map(dongDem), cuoi: readOnly || !M ? '' : '<li class="note-in">Bưng hết phần bếp đã làm của bàn: Đem ra N. Đem vài cái ra trước: Chọn số.</li>'}); }
+  const hang = s => tt(s) === 'thu' ? 0 : 1;
+  const tien = D.sessions.filter(s => ['thu', 'du'].includes(tt(s))).sort((a, b) => hang(a) - hang(b) || byGoi(a, b));
+  if (tien.length) { const nThu = tien.filter(s => tt(s) === 'thu').length, nDu = tien.length - nThu;
+    g.push({k: 'thu', so: tien.length, chu: `${tien.length} bàn cần thanh toán`, phu: [nThu && `${nThu} chờ thu tiền`, nDu && `${nDu} đủ món, chưa tính tiền`].filter(Boolean).join(' · '), ten: 'các bàn cần thanh toán',
+      dong: tien.map(dongThu), cuoi: '<li class="note-in">Mỗi bàn một hoá đơn, thu lần lượt từng bàn; bàn ghép thu một lần cho cả nhóm.</li>'}); }
+  if (D.don.length) g.push({k: 'don', so: D.don.length, chu: `${D.don.length} bàn chờ dọn`, phu: 'Đã thu tiền · dọn xong bàn mới nhận khách', ten: 'các bàn chờ dọn', dong: D.don.map(dongDon)});
+  return g;
+}
+function renderViec() {
+  const g = viecNhom();
+  $('#viec-dem').textContent = g.length ? `· ${g.length}` : '';
+  $('#viec-nut').innerHTML = nutAnHien('viec-than', 'việc tiếp theo');
+  $('#viec-than').hidden = an.has('viec-than');
+  const trial = sapList().filter(s => picked.has(s.id)).concat(donThu());
+  const p = pv(), T = cong(p.flatMap(s => s.items), thieu), P = cong(trial.flatMap(s => s.items), thieu);
+  $('#viec-thu').innerHTML = trial.length
+    ? `<p>Cộng thử ${trial.map(nhanTrial).join(', ')}: bếp thiếu từ <b class="num">${T}</b> lên <b class="num">${T + P}</b> (+${P}).</p><div class="hd c2"><a class="btn-o sm" href="#s-bep" data-cuon="s-bep">Xem Tổng còn thiếu</a><button class="btn-o sm" type="button" data-bo-thu>Bỏ cộng thử</button></div>` : '';
+  const nhom = x => { const b = BUOC.find(y => y.k === x.k), id = 'viec-' + x.k;
+    return `<li class="nhom" id="nhom-${x.k}"><span class="g ${b.lop}" aria-hidden="true">${b.hinh}</span><span class="than"><b>${x.chu}</b><small>${x.phu}</small></span>${nutAnHien(id, x.ten)}
+      <ul class="viec-con" id="${id}"${an.has(id) ? ' hidden' : ''}>${x.dong.join('')}${x.cuoi || ''}</ul></li>`; };
+  $('#viec').innerHTML = g.length ? `<ul class="viec">${g.map(nhom).join('')}</ul>`
+    : `<p class="trong">Không có việc chờ.${T ? ` Bếp còn thiếu ${T} cái cho ${p.length} bàn.` : ''}</p>`;
+}
+
+// ── 2. Bếp cần làm — Tổng còn thiếu, so sánh cộng thử, ghi chú bếp, bảng từng bàn
+function renderBep() {
+  const p = pv(), trial = sapList().filter(s => picked.has(s.id)).concat(donThu());
+  const all = p.flatMap(s => s.items), them = trial.flatMap(s => s.items);
+  const T = c => cong(cotIt(all, c), thieu), P = c => cong(cotIt(them, c), thieu), Dd = c => cong(cotIt(all, c), i => i.d);
+  const sumC = f => COT.reduce((n, c) => n + f(c), 0);
+  const rows = p.filter(s => cong(s.items, thieu) > 0).sort(byGoi), xong = p.filter(s => cong(s.items, thieu) === 0);
+  const pill = n => n ? `<span class="pill-nhieu" aria-label="${n} cái nhiều nhân">${n} nhiều</span>` : '';
+  const o = (v, small = '', extra = '') => `<span role="cell" class="mx-c${v ? '' : ' zero'}"><strong class="num">${v}</strong>${small}${extra}</span>`;
+  const hdr = `<div class="mx-row mx-h" role="row"><span class="mx-l" role="columnheader"><span class="sr-only">Hàng</span></span>${COT.map(c => `<span role="columnheader">${c}</span>`).join('')}</div>`;
+  const hdrSr = `<div class="sr-only" role="row"><span role="columnheader">Bàn</span>${COT.map(c => `<span role="columnheader">${c}</span>`).join('')}</div>`;
+  let h = `<div class="bep-top" data-component="TongConThieu">
+    <div class="bep-head"><h3 id="h-tong">Tổng còn thiếu</h3><span>${rows.length} bàn đang ra món${xong.length ? ` · ${xong.length} đủ món` : ''}</span></div>
+    <p class="bep-sub">Khách đặt <b class="num">${cong(all, i => i.d)}</b> · đã ra <b class="num">${cong(all, i => i.r)}</b> · còn thiếu <b class="num">${cong(all, thieu)}</b></p>
+    ${showMade ? `<p class="bep-sub">Bếp chưa làm <b class="num">${cong(all, chuaLam)}</b> · làm xong chờ bưng <b class="num">${cong(all, i => i.m)}</b></p>` : ''}
+    <div class="mx" role="table" aria-labelledby="h-tong">${hdr}
+      <div class="mx-row mx-tong" role="row"><span class="mx-l" role="rowheader"><b>${trial.length ? 'Sau khi cộng' : 'Còn thiếu'}</b>${trial.length ? `<small>${trial.length} bàn cộng thử</small>` : ''}</span>
+      ${COT.map(c => o(T(c) + P(c), P(c) ? `<small class="num"><em>+${P(c)}</em></small>` : `<small class="num">đặt ${Dd(c)}</small>`, pill(nhieuN(all, c)))).join('')}</div>
+    </div></div>`;
+  if (trial.length) {
+    const truoc = `<div class="mx-row" role="row"><span class="mx-l" role="rowheader"><b>Trước khi cộng</b><small>${rows.length} bàn</small></span>${COT.map(c => o(T(c))).join('')}</div>`;
+    const themR = trial.map(s => `<div class="mx-row mx-them" role="row"><span class="mx-l" role="rowheader"><b>Thêm ${s.don ? `đơn ${s.don}` : nhanGon(s).replace('Bàn ', 'B')}</b><small>${s.don ? `${nhanGon(s).replace('Bàn ', 'B')} · nhận ${s.goi}` : `gọi ${s.goi}`}</small></span>${COT.map(c => { const v = cong(cotIt(s.items, c), thieu); return `<span role="cell" class="mx-c${v ? '' : ' zero'}"><strong class="num">${v ? '+' + v : '–'}</strong></span>`; }).join('')}</div>`).join('');
+    h += `<div class="bep-so"><div class="mx" role="table" aria-label="So sánh khi cộng thử">${hdrSr}${truoc}${themR}</div>
+      <p class="bep-so-cau">Nếu nhận ${trial.map(nhanTrial).join(', ')}: <b class="num">${rows.length + trial.filter(t => !rows.some(r => r.ban.includes(t.ban[0]))).length}</b> bàn cùng ra món, tổng thiếu từ <b class="num">${sumC(T)}</b> lên <b class="num">${sumC(T) + sumC(P)}</b> (+${sumC(P)}).</p></div>`;
+  }
+  const sapAll = sapList();
+  if (sapAll.length) h += `<div class="bep-thu" data-component="ThuThemBan"><p>Thử thêm bàn sắp phục vụ <span class="muted-p">· xếp theo giờ gọi, máy không chọn hộ</span></p><div role="group" aria-label="Thử thêm bàn vào Tổng còn thiếu">${sapAll.map(s => `<button class="btn-o" type="button" data-pick-btn="${s.id}" data-noi="bep" aria-pressed="${picked.has(s.id)}">${nhanGon(s)} · ${cong(s.items, i => i.d)} cái · chờ ${phut(s.goi)} phút</button>`).join('')}</div></div>`;
+  const trung = trungLoai(all);
+  const nh = p.map(s => { const x = COT.map(c => { const n = nhieuN(s.items, c); return n ? `${n} ${c === 'Trứng' ? 'trứng' : c.toLowerCase()}` : ''; }).filter(Boolean); return x.length ? `${nhanBan(s)}: ${x.join(', ')}` : ''; }).filter(Boolean);
+  const ghi = [];
+  if (trung.length) ghi.push(`<p><b>Trứng còn thiếu:</b> ${trung.join(' · ')}</p>`);
+  if (nh.length) ghi.push(`<p><b>Nhiều nhân còn thiếu:</b> ${nh.join(' · ')}</p>`);
+  if (ghi.length) h += `<div class="bep-ghi" data-component="GhiChuBep">${ghi.join('')}</div>`;
+  const rowHtml = s => { const st = ST[tt(s)];
+    return `<div class="mx-row" role="row"><span role="rowheader" class="mx-l"><a class="mx-lk" href="#ban-${s.id}" data-toi="${s.id}"><b>${nhanGon(s)}</b><small><span aria-hidden="true">${st.hinh}</span> thiếu ${cong(s.items, thieu)}</small></a></span>${COT.map(c => o(cong(cotIt(s.items, c), thieu), '', pill(nhieuN(s.items, c)))).join('')}</div>`; };
+  h += `<div class="bep-than" data-component="BangTungBan">
+    <div class="sub-head"><h3>Từng bàn <small>· ${rows.length} bàn còn thiếu</small></h3>${nutAnHien('bep-rows', 'từng bàn ở Tổng còn thiếu')}</div>
+    <div id="bep-rows"${an.has('bep-rows') ? ' hidden' : ''}>
+      ${rows.length ? `<div class="mx mx-ban" role="table" aria-label="Còn thiếu từng bàn">${hdrSr}${rows.map(rowHtml).join('')}</div>` : '<p class="trong">Chưa có bàn đang ra món.</p>'}
+      ${xong.length ? `<p class="bep-xong">${xong.map(s => `<a class="${ST[tt(s)].lop}" href="#ban-${s.id}" data-toi="${s.id}"><span aria-hidden="true">${ST[tt(s)].hinh}</span> ${nhanGon(s)} · ${tt(s) === 'thu' ? 'chờ thanh toán' : 'đủ món, chưa tính tiền'}</a>`).join('')}</p>` : ''}
+      ${rows.length ? '<p class="note-in">Xếp theo giờ gọi. Chạm tên bàn để mở thẻ của bàn.</p>' : ''}
+    </div></div>`;
+  $('#bep').innerHTML = h;
+}
+
+// ── 3. Cộng thử ghép đơn
+function theDon(o, pre = '') {
+  const co = o.ban && D.sessions.some(s => s.ban.includes(o.ban) && s.items.length);
+  const thu = !pre ? '' : o.items
+    ? `<button class="btn-o don-thu" type="button" data-thu-don="${o.id}" data-noi="ngan" aria-pressed="${pickedDon.has(o.id)}">${pickedDon.has(o.id) ? 'Bỏ cộng thử' : 'Cộng thử'}<span class="sr-only"> đơn ${o.id}</span></button>`
+    : `<p class="don-ngoai">Đơn ${KENH[o.kenh].toLowerCase()} chưa cộng thử được: Tổng còn thiếu chỉ đếm theo bàn.</p>`;
+  return `<article class="don" aria-labelledby="${pre}o-${o.id}"><div class="don-head">${svg(ICON[o.kenh])}<h4 id="${pre}o-${o.id}">Đơn ${o.id} · ${o.ban ? 'Bàn ' + pad(o.ban) : KENH[o.kenh]}</h4><span class="badge st-ra">◆ Chờ duyệt</span></div>
+    <p class="don-sub">Nhận lúc <span class="num">${o.gio}</span>${o.phone ? ` · Số liên hệ <span class="num">${o.phone}</span>` : ''}${co ? ' · bàn đang có món, đây là gọi thêm' : ''}</p>
+    <ul class="don-dong">${o.lines.map(([n, t, c]) => `<li><b class="num">${n}</b><span>${t}${c ? ' · ' + c : ''}</span></li>`).join('')}</ul>
+    <div class="don-tong"><span>Tổng đơn</span><b class="num">${o.tong}</b></div>
+    ${readOnly ? '' : `<div class="act2"><button class="btn-o" type="button" data-tc="${o.id}" aria-label="Từ chối đơn ${o.id}">Từ chối</button><button class="btn brand" type="button" data-duyet="${o.id}" aria-label="Duyệt đơn ${o.id}">Duyệt đơn</button></div>`}${thu}</article>`;
+}
+function renderCongThu() {
+  const sap = sapList();
+  [...picked].forEach(id => { if (!sap.some(s => s.id === id)) picked.delete(id); });
+  const trial = sap.filter(s => picked.has(s.id));
+  $('#ct-nut').innerHTML = nutAnHien('ct-than', 'Cộng thử ghép đơn');
+  $('#ct-than').hidden = an.has('ct-than');
+  $('#ct-don-dem').textContent = `· ${D.orders.length}`;
+  $('#ct-don-nut').innerHTML = D.orders.length ? nutAnHien('ct-don', 'đơn chờ duyệt') : '';
+  $('#ct-don').hidden = an.has('ct-don');
+  $('#ct-don').innerHTML = D.orders.length ? D.orders.map(theDon).join('') : '<p class="trong">Không có đơn chờ xác nhận.</p>';
+  $('#ct-ban-dem').textContent = `· ${sap.length} · xếp theo giờ gọi`;
+  $('#ct-ban-nut').innerHTML = sap.length ? nutAnHien('ct-ban-vung', 'bàn sắp phục vụ') : '';
+  $('#ct-ban-vung').hidden = an.has('ct-ban-vung');
+  $('#ct-ban').innerHTML = sap.length ? sap.map(s => `<div class="pick-o"><label class="pick"><input type="checkbox" data-pick="${s.id}"${picked.has(s.id) ? ' checked' : ''}><span><strong>${nhanBan(s)} · <span class="num">${s.tien}</span></strong><span class="pick-p">Gọi lúc ${s.goi} · chờ ${phut(s.goi)} phút</span><span class="pick-p">${gonDat(s.items)} · <b class="num">${cong(s.items, i => i.d)}</b> cái</span></span></label>${readOnly ? '' : `<button class="btn-o" type="button" data-bat-dau="${s.id}">Bắt đầu phục vụ<span class="sr-only"> ${nhanBan(s)}</span></button>`}</div>`).join('') : '<p class="trong">Chưa có bàn sắp phục vụ.</p>';
+  $('#ct-chon').textContent = `Đã chọn ${picked.size} bàn.`;
+  $('#ct-bo').disabled = !picked.size;
+  const p = pv(), now = cong(p.flatMap(s => s.items), thieu), add = cong(trial.flatMap(s => s.items), thieu);
+  const dangRa = p.filter(s => cong(s.items, thieu) > 0).length;
+  $('#ct-sum').innerHTML = trial.length
+    ? `Nếu nhận ${trial.map(nhanBan).join(', ')}: <b class="num">${dangRa + trial.length}</b> bàn cùng ra món, tổng thiếu từ <b class="num">${now}</b> lên <b class="num">${now + add}</b> (+${add}). <a href="#s-bep" data-cuon="s-bep">Xem ở Tổng còn thiếu</a>`
+    : `Đang ra món <b class="num">${dangRa}</b> bàn, còn thiếu <b class="num">${now}</b> cái. Tick một bàn để xem tổng thiếu nếu nhận thêm — số hiện ngay ở thẻ Tổng còn thiếu.`;
+}
+
+// ── 4. Từng bàn
+function tienDo(s) {
+  const Dn = cong(s.items, i => i.d), R = cong(s.items, i => i.r), M = showMade ? cong(s.items, i => i.m) : 0, T = cong(s.items, thieu), P = cong(s.items, chuaLam);
+  return `<div class="prog" role="img" aria-label="Đã ra ${R} trên ${Dn} cái${showMade ? `, chờ bưng ${M}, bếp chưa làm ${P}` : ''}"><i class="p-ra" style="width:${R / Dn * 100}%"></i>${showMade ? `<i class="p-bung" style="width:${M / Dn * 100}%"></i>` : ''}</div>
+    <p class="prog-txt"><span class="k p-ra" style="background:var(--success)" aria-hidden="true"></span>Đã ra <b class="num">${R}</b>/${Dn}${showMade ? ` · <span class="k" style="background:var(--brand)" aria-hidden="true"></span>chờ bưng <b class="num">${M}</b> · bếp chưa làm <b class="num">${P}</b>` : ` · còn thiếu <b class="num">${T}</b>`}</p>`;
+}
+function o5(s, tap) {
+  return `<div class="o5">${COT.map(c => {
+    const its = cotIt(s.items, c), v = cong(its, thieu), d = cong(its, i => i.d), nh = nhieuN(its, c);
+    if (tap && v > 0 && !readOnly) {
+      const con = its.filter(i => thieu(i) > 0);
+      return `<div class="o tap"><span>${c}</span>${con.map(i => `<button type="button" class="dem" data-dem="${s.id}|${s.items.indexOf(i)}" aria-label="Đem ra ${nhanBan(s)} · ${tenThu(i)}, còn thiếu ${thieu(i)}">${con.length > 1 ? `<small>${i.cot === 'Trứng' ? i.loai : i.nhieu ? 'nhiều' : 'thường'}</small>` : ''}<span class="num">${thieu(i)}</span></button>`).join('')}<small>đặt ${d}</small></div>`;
+    }
+    const extra = (c === 'Trứng' ? trungLoai(its).map(x => `<small>${x}</small>`).join('') : '') + (nh ? `<span class="pill-nhieu">${nh} nhiều nhân</span>` : '');
+    return `<div class="o${v || d ? '' : ' zero'}"><span>${c}</span><strong class="num">${v}</strong><small>đặt ${d}</small>${extra}</div>`;
+  }).join('')}</div>`;
+}
+function phanMon(s) {
+  const dong = s.items.filter(i => i.d).map(i => `<li><b class="num">${i.d}</b><div>${tenThu(i)}<small>đã ra ${i.r}${thieu(i) ? ` · còn ${thieu(i)}` : ''}${showMade && i.m ? ` · chờ bưng ${i.m}` : ''}</small></div><span class="r">${thieu(i) ? `<span class="badge st-ra">◆ Còn ${thieu(i)}</span>` : '<span class="badge st-du">✓ Đủ</span>'}</span></li>`).join('');
+  const canh = s.canh[0] ? `<li><b class="num">${s.canh[0]}</b><div>Canh bánh cuốn<small>đã ra ${s.canh[1]} · không tính vào Tổng thiếu</small></div></li>` : '';
+  return `<div class="mo-phan" id="mon-${s.id}"><h4>Khách gọi <span>· lúc ${s.goi}</span></h4><ul class="mo-goc">${s.goc.map(([n, t, c, g]) => `<li><b class="num">${n}</b><div><strong>${t}</strong>${c ? ' · ' + c : ''}${g ? `<small>${g}</small>` : ''}</div></li>`).join('')}</ul>
+    <h4>Tách theo thành phần <span>· để theo dõi đã ra</span></h4><ul class="mo-list">${dong}${canh}</ul></div>`;
+}
+function phanLs(s) {
+  const lan = [...new Set(s.hist.map(h => h[0]))].reverse();
+  return `<div class="mo-phan" id="ls-${s.id}"><h4>Đã đem ra <span>· ${lan.length} lần</span></h4>${s.hist.length ? `<ul class="mo-ra">${s.hist.map(([g, t, n, ng]) => `<li><span class="num">${g}</span> · ${n} ${t} · ${ng} <span class="muted-p">(lần ${lan.indexOf(g) + 1})</span></li>`).join('')}</ul>` : '<p class="muted-p">Chưa đem ra lần nào.</p>'}</div>`;
+}
+function hanhDong(e) {
+  const s = e.s, sr = `<span class="sr-only"> ${e.nhan}</span>`;
+  if (e.tt === 'sap') return `<div class="ban-act"><button class="btn-o" type="button" data-pick-btn="${s.id}" data-noi="the" aria-pressed="${picked.has(s.id)}">Cộng thử${sr}</button>${readOnly ? '' : `<button class="btn" type="button" data-bat-dau="${s.id}">Bắt đầu phục vụ${sr}</button>`}</div>`;
+  if (readOnly) return '';
+  if (e.tt === 'ra') return `<div class="ban-act"><button class="btn-o" type="button" data-bao="${s.id}" aria-pressed="${demMode.has(s.id)}">${demMode.has(s.id) ? 'Xong' : 'Báo đem ra'}${sr}</button><button class="btn-o" type="button" data-tinh="${s.id}">Tính tiền${sr}</button></div>`;
+  if (e.tt === 'du') return `<div class="ban-act"><button class="btn" type="button" data-tinh="${s.id}">Tính tiền${sr}</button></div>`;
+  if (e.tt === 'thu') return `<div class="ban-act"><button class="btn brand" type="button" data-thu="${s.id}">Thu tiền${sr}</button></div>`;
+  return '';
+}
+function nutMo(loai, id, chu, mo) {
+  return `<button class="btn-o sm an-hien" type="button" data-mo-${loai}="${id}" aria-expanded="${mo}" aria-controls="${loai}-${id}">${CHEV}${mo ? 'Ẩn' : 'Hiện'} ${chu}</button>`;
+}
+function theBan(e) {
+  const st = ST[e.tt], s = e.s;
+  const head = `<header class="ban-head"><h3 id="h-${e.k}" tabindex="-1">${e.nhan}</h3><span class="badge ${st.lop}"><span aria-hidden="true">${st.hinh}</span> ${st.chu}</span></header>`;
+  let body = '';
+  if (e.tt === 'trong') body = '<p class="ban-meta">Bàn trống, nhận khách được.</p>';
+  else if (e.tt === 'don') body = `<p class="ban-meta">Đã thu tiền · bàn chờ dọn.</p>${readOnly ? '' : `<div class="ban-act"><button class="btn" type="button" data-don="${e.ban}">Đã dọn<span class="sr-only"> ${e.nhan}</span></button></div>`}`;
+  else if (e.tt === 'chua') {
+    const ds = donBan(s.ban[0]);
+    body = `<p class="ban-meta">Đã mở bàn, chưa có món đã duyệt.</p>${ds.map(o => `<p class="ban-don">◆ Đơn ${o.id} chờ duyệt · nhận lúc ${o.gio}</p>`).join('')}${ds.length ? `<div class="ban-act"><button class="btn-o" type="button" data-viec="xem-don">Xem đơn<span class="sr-only"> của ${e.nhan}</span></button></div>` : ''}`;
+  } else {
+    const Dn = cong(s.items, i => i.d), R = cong(s.items, i => i.r), T = cong(s.items, thieu);
+    body = `<p class="ban-meta">Gọi lúc <span class="num">${s.goi}</span> · ${phut(s.goi)} phút trước${e.tt === 'sap' ? ' · chưa ra món' : ''}</p>`;
+    const them = donBan(s.ban[0]);
+    if (them.length) body += them.map(o => `<p class="ban-don">◆ Gọi thêm: đơn ${o.id} chờ duyệt</p>`).join('');
+    if (e.tt === 'sap') body += `<p class="ban-dat">Đặt <b class="num">${Dn}</b> cái: ${gonDat(s.items)}</p>${showMade ? `<p class="ban-dat">Bếp làm xong <b class="num">${cong(s.items, i => i.m)}</b> · chưa làm <b class="num">${cong(s.items, chuaLam)}</b></p>` : ''}<div class="ban-tien"><span class="tag">Chưa tính tiền</span><span class="r">Tiền đơn <b class="num">${s.tien}</b></span></div>`;
+    else {
+      body += T ? tienDo(s) + o5(s, demMode.has(s.id)) + (demMode.has(s.id) && !readOnly ? '<p class="note-in">Chạm ô còn thiếu để ghi số đã đem ra.</p>' : '')
+                : `<p class="ban-dat">Đã ra đủ <b class="num">${R}</b> cái: ${gonDat(s.items, i => i.r)}</p>`;
+      if (e.tt === 'thu') body += `<div class="ban-thu"><span>Phải thu</span><b class="num">${s.phaiThu}</b></div>${T ? `<p class="ban-canh">Còn thiếu ${T} cái chưa ra; thu tiền sẽ huỷ phần chưa ra, không thu phần ấy.</p>` : ''}`;
+      else body += `<div class="ban-tien"><span class="tag">Chưa tính tiền</span><span class="r">Tiền đơn <b class="num">${s.tien}</b><small>bánh đã ra <span class="num">${s.ra}</span></small></span></div>`;
+    }
+    body += hanhDong(e);
+    body += `<div class="ban-mo">${nutMo('mon', s.id, 'món đã gọi', moMon.has(s.id))}${e.tt === 'sap' ? '' : nutMo('ls', s.id, `lịch sử · ${soLan(s)} lần`, moLs.has(s.id))}</div>`;
+    if (moMon.has(s.id)) body += phanMon(s);
+    if (moLs.has(s.id) && e.tt !== 'sap') body += phanLs(s);
+  }
+  return `<article class="ban the" id="ban-${e.k}" aria-labelledby="h-${e.k}">${head}${body}</article>`;
+}
+function tomTat(e) {
+  const s = e.s;
+  if (e.tt === 'trong') return 'nhận khách được';
+  if (e.tt === 'don') return 'đã thu tiền, chờ dọn';
+  if (e.tt === 'chua') { const ds = donBan(s.ban[0]); return ds.length ? `đơn ${ds[0].id} chờ duyệt` : 'chưa gọi món'; }
+  const T = cong(s.items, thieu), M = cong(s.items, i => i.m);
+  if (e.tt === 'sap') return `${cong(s.items, i => i.d)} cái · chờ ${phut(s.goi)} phút`;
+  if (e.tt === 'ra') return `thiếu ${T}${showMade ? ` · chờ bưng ${M}` : ''} · chưa tính tiền`;
+  if (e.tt === 'du') return `đủ món · chưa tính tiền · ${s.tien}`;
+  return `phải thu ${s.phaiThu}${T ? ` · còn thiếu ${T}` : ''}`;
+}
+function nhanh(e) {
+  const sr = `<span class="sr-only"> ${e.nhan}</span>`;
+  if (e.tt === 'sap') return readOnly ? '' : `<button class="btn-o sm" type="button" data-bat-dau="${e.s.id}">Bắt đầu${sr}</button>`;
+  if (readOnly) return '';
+  if (e.tt === 'ra') return `<button class="btn-o sm" type="button" data-nhanh-dem="${e.k}">Đem ra${sr}</button>`;
+  if (e.tt === 'du') return `<button class="btn-o sm" type="button" data-tinh="${e.s.id}">Tính tiền${sr}</button>`;
+  if (e.tt === 'thu') return `<button class="btn brand" type="button" data-thu="${e.s.id}" style="font-size:14px;padding:0 12px">Thu tiền${sr}</button>`;
+  if (e.tt === 'don') return `<button class="btn-o sm" type="button" data-don="${e.ban}">Đã dọn${sr}</button>`;
+  return '';
+}
+function dongBan(e) {
+  const st = ST[e.tt], mo = moDs.has(e.k);
+  return `<li class="ds-dong"><button type="button" class="ds-mo" data-ds="${e.k}" aria-expanded="${mo}" aria-controls="dsc-${e.k}"><span class="g ${st.lop}" aria-hidden="true">${st.hinh}</span><span class="ds-than"><b>${e.nhan}</b><small>${st.chu}${e.s && e.s.goi ? ` · gọi ${e.s.goi}` : ''}</small><small>${tomTat(e)}</small></span></button>${nhanh(e)}</li><li class="ds-chi" id="dsc-${e.k}"${mo ? '' : ' hidden'}>${mo ? theBan(e) : ''}</li>`;
+}
+function gonSo(e) {
+  const s = e.s; if (!s) return '';
+  if (e.tt === 'ra') return `thiếu ${cong(s.items, thieu)}`;
+  if (e.tt === 'thu') return s.phaiThu;
+  if (e.tt === 'sap') return `${cong(s.items, i => i.d)} cái`;
+  if (e.tt === 'du') return s.tien;
+  return '';
+}
+function renderBan() {
+  const es = entries();
+  const dem = k => k === 'tat-ca' ? es.filter(e => e.tt !== 'trong').length : es.filter(e => e.tt === k).length;
+  if (loc !== 'tat-ca' && !dem(loc)) loc = 'tat-ca';
+  $('#ban-dem').textContent = `· ${dem('tat-ca')} bàn đang mở`;
+  $('#loc').innerHTML = LOC.map(k => { const n = dem(k), st = ST[k];
+    return `<button type="button" data-loc="${k}" aria-pressed="${loc === k}"${n || k === 'tat-ca' ? '' : ' disabled'}><span class="n">${st ? `<span class="g ${st.lop}" aria-hidden="true">${st.hinh}</span>` : ''}<span class="num">${n}</span></span><span class="t">${st ? st.chu : 'Đang mở'}</span></button>`; }).join('');
+  $$('#dang [data-dang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dang === dang)));
+  $('#ro-note').hidden = !readOnly;
+  const khop = e => loc === 'tat-ca' ? e.tt !== 'trong' : e.tt === loc;
+  const ds = es.filter(khop);
+  let h;
+  if (dang === 'so-do') {
+    const theoBan = {}; es.forEach(e => { if (e.s) e.s.ban.forEach(n => theoBan[n] = e); else theoBan[e.so] = e; });
+    h = `<ul class="map" aria-label="Sơ đồ ${SO_BAN} bàn">${Array.from({length: SO_BAN}, (_, i) => { const n = i + 1, e = theoBan[n], st = ST[e.tt];
+      return `<li><button type="button" class="tile ${st.lop}${khop(e) || loc === 'tat-ca' ? '' : ' mo'}" data-toi="${e.k}" aria-label="Bàn ${pad(n)}, ${st.chu}${e.s && e.s.ban.length > 1 ? ', ghép ' + nhanBan(e.s) : ''}"><b class="num">${pad(n)}</b><span><span aria-hidden="true">${st.hinh}</span> ${st.chu}</span></button></li>`; }).join('')}</ul>
+      <p class="legend" aria-label="Chú giải">${THU_TU.map(k => `<span class="badge ${ST[k].lop}">${ST[k].hinh} ${ST[k].chu}</span>`).join('')}</p>
+      <p class="note" style="margin-top:8px">Chạm một ô để mở thẻ của bàn. Bàn ghép tô cùng trạng thái.</p>`;
+  } else if (!ds.length) h = '<p class="trong" style="margin:8px 12px">Không có bàn ở trạng thái này.</p>';
+  else if (dang === 'the') h = ds.map(theBan).join('');
+  else if (dang === 'ds') h = `<ul class="ds" aria-label="Từng bàn">${ds.map(dongBan).join('')}</ul>`;
+  else h = THU_TU.filter(k => ds.some(e => e.tt === k)).map(k => { const g = ds.filter(e => e.tt === k);
+    return `<h4 class="gon-h"><span class="g ${ST[k].lop}" aria-hidden="true">${ST[k].hinh}</span>${ST[k].chu} · ${g.length}</h4><ul class="gon" aria-label="${ST[k].chu}">${g.map(e => `<li><button type="button" class="ten" data-toi="${e.k}">${e.nhan}</button><span class="so num">${gonSo(e)}</span>${nhanh(e)}</li>`).join('')}</ul>`; }).join('');
+  $('#ban-list').innerHTML = h;
+}
+
+// ── 5. Lịch sử đem ra cả ngày
+function renderHist() {
+  const all = [];
+  D.sessions.forEach(s => { const lan = [...new Set(s.hist.map(h => h[0]))].reverse(); s.hist.forEach(([g, t, n, ng]) => all.push([g, nhanBan(s), t, n, ng, lan.indexOf(g) + 1])); });
+  D.histDong.forEach(x => all.push(x));
+  all.sort((a, b) => b[0].localeCompare(a[0]));
+  const soLanAll = new Set(all.map(x => x[0] + x[1])).size;
+  $('#ls-dem').textContent = `${soLanAll} lần`;
+  $('#hist').innerHTML = all.length ? all.map(([g, b, t, n, ng, l]) => `<li><span class="num">${g}</span><div>${b} · ${t}<small>${ng} · lần ${l} của bàn</small></div><span class="r num"><b>${n}</b> cái</span></li>`).join('') : '<li>Chưa có lần đem ra nào hôm nay.</li>';
+}
+
+// ── Thanh còn thiếu dính: cùng số với hàng Còn thiếu / Sau khi cộng của thẻ Tổng còn thiếu
+function renderJump() {
+  const all = pv().flatMap(s => s.items), them = sapList().filter(s => picked.has(s.id)).concat(donThu()).flatMap(s => s.items);
+  const T = c => cong(cotIt(all, c), thieu), P = c => cong(cotIt(them, c), thieu), Dd = c => cong(cotIt(all, c), i => i.d);
+  $('#jump').innerHTML = COT.map(c => { const v = T(c) + P(c), n = nhieuN(all, c);
+    return `<a href="#s-bep" data-cuon="s-bep" class="${v ? '' : 'zero'}" aria-label="${c}: còn thiếu ${v}${P(c) ? `, gồm ${P(c)} cộng thử` : `, đặt ${Dd(c)}`}${n ? `, ${n} cái nhiều nhân` : ''} — xem Bếp cần làm"><span>${c}</span><span class="o"><strong class="num">${v}</strong><small class="num">${P(c) ? `<em>+${P(c)}</em>` : `đặt ${Dd(c)}`}</small>${n ? `<span class="pill-nhieu">${n} nhiều</span>` : ''}</span></a>`; }).join('');
+}
+function renderAll() { renderJump(); renderViec(); renderBep(); renderCongThu(); renderBan(); renderHist(); veDon(); }
+// Ngăn Đơn chờ duyệt: chi tiết từng đơn + Từ chối · Duyệt + Cộng thử (kết quả hiện ở đầu ngăn và ở Tổng còn thiếu)
+function veDon() {
+  [...pickedDon].forEach(id => { if (!D.orders.some(o => o.id === id)) pickedDon.delete(id); });
+  $('#sh-don-t').textContent = `Đơn chờ duyệt · ${D.orders.length}`;
+  if (!D.orders.length) { $('#don-body').innerHTML = '<p class="trong">Không còn đơn chờ duyệt.</p>'; return; }
+  const all = pv().flatMap(s => s.items), them = donThu().flatMap(s => s.items), T = cong(all, thieu), P = cong(them, thieu);
+  const sum = P ? `Cộng thử ${donThu().map(s => 'đơn ' + s.don).join(', ')}: tổng thiếu từ <b class="num">${T}</b> lên <b class="num">${T + P}</b> (+${P}) — ${gonDat(them, thieu)}.`
+    : `Bếp đang thiếu <b class="num">${T}</b> cái. Chạm Cộng thử ở một đơn có bàn để xem tổng thiếu nếu nhận đơn ấy; không ghi gì vào đơn.`;
+  $('#don-body').innerHTML = `<p class="sh-don-sum" role="status">${sum}</p>${D.orders.map(o => theDon(o, 'sh-')).join('')}`;
+}
+
+// ── Ngăn đáy
+let opener = null, current = null;
+function openSheet(id, from) {
+  if (current) current.classList.remove('on');
+  opener = from || opener; current = $(id);
+  $('#scrim').classList.add('on'); current.classList.add('on');
+  setTimeout(() => (current.querySelector('.sheet-body button:not([disabled]), .sheet-body input, [data-close]')).focus(), 60);
+}
+function dongNgan() {   // Giữ đơn ở ngăn Từ chối mở từ ngăn Đơn chờ duyệt → quay về ngăn ấy
+  if (current && current.id === 'sh-tc' && donMo) return openSheet('#sh-don', donOpener);
+  donMo = false; closeSheet(() => $('#viec [data-viec="xem-don"]') || $('#h-viec'));
+}
+function closeSheet(duPhong) {   // duPhong: chỗ nhận focus khi nút đã mở ngăn bị vẽ lại (bộ chọn, hay hàm trả phần tử)
+  if (!current) return;
+  current.classList.remove('on'); $('#scrim').classList.remove('on'); current = null;
+  if (opener && document.body.contains(opener)) opener.focus();
+  else if (duPhong) (typeof duPhong === 'function' ? duPhong() : $(duPhong))?.focus({preventScroll: true});
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2800); }
+function cuonToi(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({block: 'start'}); }
+function moThe(k) {
+  const e = entries().find(x => x.k === k); if (!e) return;
+  loc = e.tt === 'trong' ? 'trong' : 'tat-ca'; dang = 'the'; renderAll();
+  const h = document.getElementById('h-' + k); cuonToi('ban-' + k); h && h.focus({preventScroll: true});
+}
+
+let dem = null, batDau = null, bdOpener = null, thuId = null, tcId = null, tcTuViec = false;
+function moDem(sid, idx, from) {
+  const s = sById(sid), i = s.items[idx], max = Math.min(i.m, thieu(i));
+  dem = {s, i, so: null};
+  $('#sh-dem-t').textContent = `${nhanBan(s)} · ${tenThu(i)}: đã đem ra mấy?`;
+  $('#dem-desc').textContent = max ? 'Chọn số cái đã đem ra; chọn 0 để đóng.' : 'Bếp chưa làm xong cái nào của thứ này.';
+  $('#dem-nums').innerHTML = Array.from({length: max + 1}, (_, n) => `<button type="button" data-so="${n}" class="${n ? '' : 'zero'}" aria-pressed="false">${n || '0 · Đóng'}</button>`).join('');
+  $('#dem-made').textContent = max < thieu(i) ? `Còn ${thieu(i) - max} cái chưa làm xong.` : '';
+  $('#dem-ok').disabled = true;
+  openSheet('#sh-dem', from);
+}
+// Ngăn Chọn số: mỗi thứ bếp đã làm xong của một bàn một hàng nút số 0…làm xong; xác nhận = một lệnh POST /served-marks cho bàn ấy
+let chon = null;
+const CHON_MAX = 7;   // chủ repo 22/12/2026: nút số 1–7, có lúc đem ra 7 cái một lần
+function moChon(sid, from) {
+  const s = sById(sid); chon = {s, so: {}};
+  s.items.forEach((i, k) => { if (thieu(i) > 0) chon.so[k] = 0; });
+  $('#sh-chon-t').textContent = `${nhanBan(s)} · chọn số đem ra`;
+  veChon(); openSheet('#sh-chon', from); setTimeout(() => $('#chon-body [aria-pressed=true]')?.focus(), 80);
+}
+function veChon() {
+  const {s, so} = chon;
+  $('#chon-body').innerHTML = Object.keys(so).map(k => { const i = s.items[k], max = Math.min(CHON_MAX, thieu(i));
+    return `<div class="chon-dong"><h3 id="chon-h-${k}">${tenThu(i)} <small>bếp báo xong ${i.m} · còn thiếu ${thieu(i)}</small></h3><div class="nums" role="group" aria-labelledby="chon-h-${k}">${Array.from({length: max + 1}, (_, n) => `<button type="button" data-chon-n="${k}|${n}" class="${n ? (n > i.m ? 'vuot' : '') : 'zero'}" aria-pressed="${so[k] === n}"${n > i.m ? ` aria-label="${n}, quá số bếp đã báo xong"` : ''}>${n}</button>`).join('')}</div></div>`; }).join('');
+  const tong = cong(Object.values(so), n => n), ds = Object.entries(so).filter(([, n]) => n).map(([k, n]) => `${n} ${tenThu(s.items[k]).toLowerCase()}`);
+  const them = Object.entries(so).filter(([k, n]) => n > s.items[k].m).map(([k, n]) => `${n - s.items[k].m} ${tenThu(s.items[k]).toLowerCase()}`);
+  const con = Object.entries(so).filter(([, n]) => n).map(([k, n]) => thieu(s.items[k]) - n), conT = cong(con, x => x);
+  $('#chon-tong').textContent = tong ? `Sẽ ghi đã đem ra: ${ds.join(' · ')}${them.length ? ` — bếp mới báo xong ít hơn, nên ghi bếp làm xong thêm ${them.join(' · ')} trước` : ''}.${conT ? ` Sau lần này các thứ ấy còn thiếu ${conT} cái.` : ''}` : 'Chưa chọn thứ nào.';
+  $('#chon-ok').disabled = !tong; $('#chon-ok').textContent = tong ? `Đem ra ${tong} cái` : 'Chọn số để đem ra';
+}
+function veBatDau() {
+  const s = sById(batDau); if (!s) return closeSheet();
+  $('#sh-bd-t').textContent = `${nhanBan(s)} · bắt đầu phục vụ`;
+  const lam = s.items.filter(i => chuaLam(i) > 0), ra = s.items.filter(i => i.m > 0);
+  $('#bd-body').innerHTML = `<h3 class="sh-h">Bếp làm xong</h3>${lam.length ? `<ul class="bd-list">${lam.map(i => `<li><span>${tenThu(i)}<small>chưa làm ${chuaLam(i)}</small></span><button type="button" class="btn-o" data-xong="${s.items.indexOf(i)}">Xong ${chuaLam(i)}</button></li>`).join('')}</ul>` : '<p class="muted-p">Bếp đã làm xong hết phần của bàn này.</p>'}
+    <h3 class="sh-h">Đem ra</h3>${ra.length ? `<ul class="bd-list">${ra.map(i => `<li><span>${tenThu(i)}<small>đã làm ${i.m} · còn thiếu ${thieu(i)}</small></span><button type="button" class="btn brand" data-bd-dem="${s.items.indexOf(i)}">Đem ra</button></li>`).join('')}</ul>` : '<p class="muted-p">Chưa có gì làm xong để đem ra.</p>'}
+    <p class="muted-p">Một lần bấm Xong là một mẻ. Bàn tự sang Đang ra món khi có phần đầu tiên được đem ra.</p>`;
+}
+function moThu(sid, from) {
+  const s = sById(sid); thuId = sid;
+  $('#sh-thu-t').textContent = `${nhanBan(s)} · thu tiền`;
+  $('#thu-phai').textContent = s.phaiThu;
+  const T = cong(s.items, thieu);
+  $('#thu-huy').hidden = !T; $('#thu-huy').textContent = `Bàn còn thiếu ${T} cái chưa ra. Thu tiền sẽ huỷ phần chưa ra, không thu phần ấy.`;
+  ['#thu-tm', '#thu-ck', '#thu-no', '#thu-ten'].forEach(x => $(x).value = '');
+  $('#thu-no-ten').hidden = true; $('#thu-ok').disabled = true;
+  openSheet('#sh-thu', from);
+}
+const thuDu = () => { $('#thu-no-ten').hidden = !($('#thu-no').value.trim() && $('#thu-no').value.trim() !== '0'); $('#thu-ok').disabled = !['#thu-tm', '#thu-ck', '#thu-no'].some(x => $(x).value.trim()); };
+
+// ── Sự kiện
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-close]') || t.id === 'scrim') return dongNgan();
+  const q = (sel) => t.closest(sel);
+  let x;
+  if ((x = q('[data-an]'))) { const id = x.dataset.an; an.has(id) ? an.delete(id) : an.add(id); renderAll(); $(`[data-an="${id}"]`)?.focus(); return; }
+  if ((x = q('[data-cuon]'))) { e.preventDefault(); cuonToi(x.dataset.cuon); return; }
+  if ((x = q('[data-toi]'))) { e.preventDefault(); moThe(x.dataset.toi); return; }
+  if ((x = q('[data-bo-thu]'))) { picked.clear(); pickedDon.clear(); renderAll(); $('#h-viec').focus({preventScroll: true}); return; }
+  if ((x = q('[data-viec]'))) {
+    const [act, id] = x.dataset.viec.split('|');
+    if (act === 'xem-don') { donMo = true; donOpener = x; veDon(); openSheet('#sh-don', x); }
+    else if (act === 'dem-ban') { if (!readOnly) demMode.add(id); moThe(id); }
+    return;
+  }
+  if ((x = q('[data-dang]'))) { dang = x.dataset.dang; renderBan(); $(`[data-dang="${dang}"]`).focus(); return; }
+  if ((x = q('[data-loc]'))) { loc = x.dataset.loc; renderBan(); $(`[data-loc="${loc}"]`).focus(); return; }
+  if ((x = q('[data-ds]'))) { const k = x.dataset.ds; moDs.has(k) ? moDs.delete(k) : moDs.add(k); renderBan(); $(`[data-ds="${k}"]`).focus(); return; }
+  if ((x = q('[data-nhanh-dem]'))) { const k = x.dataset.nhanhDem; demMode.add(k); moDs.add(k); renderBan(); $(`[data-ds="${k}"]`)?.focus(); return; }
+  if ((x = q('[data-mo-mon]'))) { const id = x.dataset.moMon; moMon.has(id) ? moMon.delete(id) : moMon.add(id); renderBan(); $(`[data-mo-mon="${id}"]`)?.focus(); return; }
+  if ((x = q('[data-mo-ls]'))) { const id = x.dataset.moLs; moLs.has(id) ? moLs.delete(id) : moLs.add(id); renderBan(); $(`[data-mo-ls="${id}"]`)?.focus(); return; }
+  if ((x = q('[data-bao]'))) { const id = x.dataset.bao; demMode.has(id) ? demMode.delete(id) : demMode.add(id); renderBan(); $(`[data-bao="${id}"]`)?.focus(); return; }
+  if ((x = q('[data-pick-btn]'))) { const id = x.dataset.pickBtn, noi = x.dataset.noi; picked.has(id) ? picked.delete(id) : picked.add(id); renderAll(); $(`[data-pick-btn="${id}"][data-noi="${noi}"]`)?.focus({preventScroll: true});
+    if (noi === 'the') toast(picked.has(id) ? `Đã cộng thử ${nhanBan(sById(id))} — xem ở Tổng còn thiếu.` : `Bỏ cộng thử ${nhanBan(sById(id))}.`); return; }
+  if ((x = q('[data-thu-don]'))) { const id = +x.dataset.thuDon, noi = x.dataset.noi; pickedDon.has(id) ? pickedDon.delete(id) : pickedDon.add(id); renderAll(); $(`[data-thu-don="${id}"][data-noi="${noi}"]`)?.focus({preventScroll: true}); return; }
+  if ((x = q('[data-dem-het]'))) {   // một chạm: bưng hết phần bếp đã làm xong của MỘT bàn = một lệnh POST /served-marks cho bàn ấy
+    const s = sById(x.dataset.demHet), it = s.items.filter(i => i.m > 0), n = cong(it, i => i.m), gon = gonDat(it, i => i.m);
+    it.forEach(i => { s.hist.unshift([READ_AT, tenThu(i), i.m, 'Chủ quán']); i.r += i.m; i.m = 0; });
+    if (s.st === 'open') s.st = 'serving';
+    const du = cong(s.items, thieu) === 0; if (du) demMode.delete(s.id);
+    renderAll(); ($('#viec-bep [data-dem-het]') || $('#viec [data-an="viec-bep"]') || $('#h-viec'))?.focus({preventScroll: true});
+    toast(`Đã ghi đem ra ${n} cái cho ${nhanBan(s)}: ${gon}${du ? ` — ${nhanBan(s)} đã đủ món` : ''} (minh hoạ).`); return;
+  }
+  if ((x = q('[data-chon-so]'))) return moChon(x.dataset.chonSo, x);   // ngăn bật lên: bấm số ngay tại chỗ, một hay nhiều thứ
+  if ((x = q('[data-chon-n]'))) { const [idx, n] = x.dataset.chonN.split('|').map(Number); chon.so[idx] = n; veChon(); $(`[data-chon-n="${idx}|${n}"]`)?.focus(); return; }
+  if ((x = q('[data-dem]'))) { const [sid, idx] = x.dataset.dem.split('|'); return moDem(sid, +idx, x); }
+  if ((x = q('[data-so]'))) {
+    const n = +x.dataset.so; if (!n) return closeSheet();
+    dem.so = n; $$('[data-so]').forEach(b => b.setAttribute('aria-pressed', String(b === x)));
+    $('#dem-desc').textContent = `Quán đã đem ra ${n} cái ${tenThu(dem.i)} cho ${nhanBan(dem.s)}. Còn thiếu sẽ từ ${thieu(dem.i)} xuống ${thieu(dem.i) - n}.`;
+    $('#dem-ok').disabled = false; return;
+  }
+  if ((x = q('[data-bat-dau]'))) { batDau = x.dataset.batDau; bdOpener = x; veBatDau(); return openSheet('#sh-bd', x); }
+  if ((x = q('[data-xong]'))) { const s = sById(batDau), i = s.items[+x.dataset.xong], n = chuaLam(i); i.m += n; veBatDau(); renderAll(); toast(`Đã ghi bếp làm xong ${n} ${tenThu(i)} cho ${nhanBan(s)} (minh hoạ).`); $('#bd-body button')?.focus(); return; }
+  if ((x = q('[data-bd-dem]'))) { const s = sById(batDau); return moDem(s.id, +x.dataset.bdDem, bdOpener); }
+  if ((x = q('[data-tinh]'))) { const tuViec = !!x.closest('#viec'), s = sById(x.dataset.tinh); s.st = 'awaiting_payment'; s.phaiThu = s.ra; demMode.delete(s.id); renderAll(); if (tuViec) $(`#viec [data-thu="${s.id}"]`)?.focus({preventScroll: true}); toast(`Đã tính tiền ${nhanBan(s)}: phải thu ${s.phaiThu} — bàn sang Chờ thanh toán (minh hoạ).`); return; }
+  if ((x = q('[data-thu]'))) return moThu(x.dataset.thu, x);
+  if ((x = q('[data-don]'))) return donBan_(+x.dataset.don, !!x.closest('#viec'));
+  if ((x = q('[data-duyet]'))) {
+    const tuViec = !!x.closest('#viec');
+    const id = +x.dataset.duyet, o = D.orders.find(y => y.id === id); D.orders = D.orders.filter(y => y.id !== id);
+    if (o.ban && o.items) {
+      let s = D.sessions.find(y => y.ban.includes(o.ban));
+      if (!s) { s = {id: 'p' + pad(o.ban), ban: [o.ban], st: 'open', goi: '', tien: '0đ', ra: '0đ', items: [], canh: [0, 0], goc: [], hist: []}; D.sessions.push(s); }
+      if (!s.items.length) { s.goi = o.gio; s.tien = o.tong; }
+      o.items.forEach(y => s.items.push({...y}));
+      o.lines.forEach(([n, ten, c]) => ten.startsWith('Canh') ? (s.canh[0] += n) : s.goc.push([n, ten, c, '']));
+    }
+    renderAll(); toast(`Đã duyệt đơn ${id}${o.ban ? ` — món vào Bàn ${pad(o.ban)}` : ' — đơn giao/đến lấy không vào bảng theo bàn'} (minh hoạ).`);
+    if (current && current.id === 'sh-don') { ($('#don-body button') || $('#sh-don [data-close]')).focus(); return; }
+    if (tuViec) { ($('#viec [data-duyet]') || $('#viec [data-an]') || $('#h-viec')).focus({preventScroll: true}); return; }
+    $('#ct-don button, #ct-ban input')?.focus(); return;
+  }
+  if ((x = q('[data-tc]'))) { tcId = +x.dataset.tc; tcTuViec = !!x.closest('#viec'); $('#sh-tc-t').textContent = `Từ chối đơn ${tcId}`; return openSheet('#sh-tc', x); }
+});
+function donBan_(n, tuViec) { D.don = D.don.filter(y => y !== n); renderAll(); if (tuViec) ($('#viec [data-don]') || $('#h-viec')).focus({preventScroll: true}); toast(`Đã dọn Bàn ${pad(n)} — bàn trống, nhận khách được (minh hoạ).`); }
+$('#chon-ok').addEventListener('click', () => {
+  const {s, so} = chon, tong = cong(Object.values(so), n => n);
+  Object.entries(so).forEach(([k, n]) => { if (!n) return; const i = s.items[k]; i.m = Math.max(i.m, n); i.r += n; i.m -= n; s.hist.unshift([READ_AT, tenThu(i), n, 'Chủ quán']); });
+  if (s.st === 'open') s.st = 'serving';
+  const du = cong(s.items, thieu) === 0; if (du) demMode.delete(s.id);
+  renderAll(); closeSheet(() => $(`#viec [data-chon-so="${s.id}"]`) || $('#viec-bep [data-dem-het]') || $('#h-viec'));
+  toast(`Đã ghi đem ra ${tong} cái cho ${nhanBan(s)}${du ? ` — ${nhanBan(s)} đã đủ món` : ''} (minh hoạ).`);
+});
+$('#dem-ok').addEventListener('click', () => {
+  const {s, i, so} = dem; i.r += so; i.m -= so; if (s.st === 'open') s.st = 'serving';
+  s.hist.unshift([READ_AT, tenThu(i), so, 'Chủ quán']);
+  const du = cong(s.items, thieu) === 0; if (du) demMode.delete(s.id);
+  renderAll(); closeSheet(`#h-${s.id}`);
+  toast(`Đã ghi đem ra ${so} ${tenThu(i)} cho ${nhanBan(s)}${du ? ` — ${nhanBan(s)} đã đủ món` : ''} (minh hoạ).`);
+});
+$('#tc-ok').addEventListener('click', () => { D.orders = D.orders.filter(o => o.id !== tcId); renderAll(); if (donMo) openSheet('#sh-don', donOpener); else closeSheet(tcTuViec ? () => $('#viec [data-tc]') || $('#h-viec') : '#ct-don button'); toast(`Đã từ chối đơn ${tcId} (minh hoạ).`); });
+$('#don-xem-bep').addEventListener('click', () => { donMo = false; closeSheet(); cuonToi('s-bep'); $('#h-tong')?.setAttribute('tabindex', '-1'); $('#h-tong')?.focus({preventScroll: true}); });
+$('#thu-tm-het').addEventListener('click', () => { $('#thu-tm').value = sById(thuId).phaiThu.replace(/\D/g, ''); $('#thu-ck').value = ''; $('#thu-no').value = ''; thuDu(); });
+$('#thu-ck-het').addEventListener('click', () => { $('#thu-ck').value = sById(thuId).phaiThu.replace(/\D/g, ''); $('#thu-tm').value = ''; $('#thu-no').value = ''; thuDu(); });
+['#thu-tm', '#thu-ck', '#thu-no'].forEach(x => $(x).addEventListener('input', thuDu));
+$('#thu-ok').addEventListener('click', () => {
+  const s = sById(thuId), lan = [...new Set(s.hist.map(h => h[0]))].reverse(), tuViec = !!opener?.closest?.('#viec');
+  s.hist.forEach(([g, t, n, ng]) => D.histDong.push([g, nhanBan(s), t, n, ng, lan.indexOf(g) + 1]));
+  D.sessions = D.sessions.filter(y => y.id !== thuId); D.don.push(...s.ban); picked.delete(thuId);
+  renderAll(); closeSheet(tuViec ? () => $(`#viec [data-don="${s.ban[0]}"]`) || $('#h-viec') : `#h-d${s.ban[0]}`); toast(`Đã thu tiền ${nhanBan(s)} — bàn sang Chờ dọn (minh hoạ).`);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') dongNgan(); });
+document.addEventListener('change', e => {
+  const p = e.target.closest('[data-pick]'); if (!p) return;
+  p.checked ? picked.add(p.dataset.pick) : picked.delete(p.dataset.pick);
+  renderAll(); $(`[data-pick="${p.dataset.pick}"]`)?.focus();
+});
+$('#ct-bo').addEventListener('click', () => { picked.clear(); renderAll(); $('#ct-bo').focus(); });
+$('#reload').addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-busy', 'true'); b.disabled = true; setTimeout(() => { b.removeAttribute('aria-busy'); b.disabled = false; toast('Đã đọc lại tình hình bàn (minh hoạ).'); b.focus(); }, 700); });
+$('#reopen').addEventListener('click', () => { $('#st-blind').checked = false; $('#al-blind').hidden = true; toast('Đã mở lại nhận đơn (minh hoạ).'); });
+
+// Thanh còn thiếu dính ngay dưới đầu trang
+const fitJump = () => { const h = $('.appbar').offsetHeight, j = $('#jump').offsetHeight; $('#jump').style.top = h + 'px'; $('#scroll').style.scrollPaddingTop = (h + j + 8) + 'px'; $('#scroll').style.setProperty('--dinh', (h + j) + 'px'); };
+const ro = new ResizeObserver(fitJump); ro.observe($('.appbar')); ro.observe($('#jump'));
+
+// Công tắc của bản thiết kế
+$('#du-lieu').addEventListener('change', e => { D = DATA[e.target.value](); [picked, pickedDon, demMode, moMon, moLs, moDs].forEach(x => x.clear()); loc = 'tat-ca'; renderAll(); });
+$('#show-names').addEventListener('change', e => document.body.classList.toggle('show-names', e.target.checked));
+$('#dark').addEventListener('change', e => document.documentElement.classList.toggle('dark', e.target.checked));
+$('#st-made').addEventListener('change', e => { showMade = e.target.checked; renderAll(); });
+$('#st-ro').addEventListener('change', e => { readOnly = e.target.checked; renderAll(); });
+$('#st-blind').addEventListener('change', e => $('#al-blind').hidden = !e.target.checked);
+$('#st-off').addEventListener('change', e => { $('#al-off').hidden = !e.target.checked; const l = $('#live'); l.classList.toggle('off', e.target.checked); l.lastElementChild.textContent = e.target.checked ? 'Đang nối lại…' : 'Đang nhận tín hiệu'; });
+const qs = new URLSearchParams(location.search);
+if (qs.get('theme') === 'dark' || (!qs.get('theme') && matchMedia('(prefers-color-scheme: dark)').matches)) { document.documentElement.classList.add('dark'); $('#dark').checked = true; }
+if (qs.get('data') && DATA[qs.get('data')]) { $('#du-lieu').value = qs.get('data'); D = DATA[qs.get('data')](); }
+if (qs.get('dang')) dang = qs.get('dang');
+renderAll();
+</script>
+</body>
+</html>
