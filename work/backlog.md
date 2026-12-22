@@ -112,6 +112,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
+- [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
+- [ ] T-529 **`npm ci` từ chối vì `fe/package-lock.json` thiếu `@emnapi/runtime` · `@emnapi/core`** — L1 (phụ thuộc), chủ repo chọn mở 2026-12-23, F-090 · [chi tiết](#t-529)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog_done/backlog-don-khach-luot.md#dkl-02)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
@@ -130,7 +132,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-527 **Bản thử Nhân viên v2 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"commit đi, viết backlog để code theo html"*) · [chi tiết](#t-527); **xong 2026-12-22**: sổ `work/backlog-nhan-vien-v2.md`, chín bước NV2-01…NV2-09 ở Ready
 - [x] T-526 **Bản thử Vận hành v3 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"ok với v3 hãy làm task để chuyển thành code"*) · [chi tiết](#t-526); **xong 2026-12-22**: sổ `work/backlog-van-hanh-v3.md`, chín bước VH3-01…VH3-09 ở Ready
 - [x] NV-16 **Khối *Tiền công* trên hồ sơ nhân viên còn ghi *"chờ chủ quán chốt (C26)"* dù §8.12 điểm 5 (2026-12-10) đã chốt máy không tính, chủ quán tự điền; hồ sơ chưa bày nhịp trả và sổ tiền công** — L1 (FE chỉ bày số backend, `GET /wage-book` đã có), Claude mở 2026-12-22 từ NV-13; Codex làm, Claude duyệt; Codex hết hạn mức tới 2027-01-10 nên Claude tự làm trong `../lean_wt/NV-16` (nhánh `NV-16` từ `P4A-01` `d2378e1`), chủ repo giao 2026-12-22 (*"hãy làm tiếp các task trong backlog trên"*) · [mô tả](backlog_done/backlog_NV.md#nv-16); **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập): bỏ câu C26, khối Tiền công bày nhịp trả và nguyên từng dòng sổ tiền công của người trong kỳ (`GET /wage-book`), không cộng tổng; link sang trang Hôm nay; vitest `nhan-vien` 178/178, gate worktree xanh gồm `fe-check`; đo dev 1440 · 390 px sáng · tối không lỗi, không dưới 44 px
-- [x] T-468 **Người đứng quầy chưa mở được trang Vận hành để nhận và duyệt đơn** — L1 (FE, cửa backend đã mở cho quầy), lời chủ repo 2026-12-11, mở lại 2026-12-22 (dòng cũ chưa từng có trong sổ, việc dở chỉ còn ở thư mục chính); Claude tự làm, chủ repo giao thẳng; chặn T-449 · T-463; **xong 2026-12-22**, chưa duyệt độc lập · [chi tiết](#t-468)
+- [x] T-468 **Người đứng quầy chưa mở được trang Vận hành để nhận và duyệt đơn** — L1 (FE, cửa backend đã mở cho quầy), lời chủ repo 2026-12-11, mở lại 2026-12-22 (dòng cũ chưa từng có trong sổ, việc dở chỉ còn ở thư mục chính); Claude tự làm, chủ repo giao thẳng; chặn T-449 · T-463; **xong 2026-12-22**, duyệt 2026-12-23 (subagent Claude, đạt có điều kiện ⇒ T-528) · [chi tiết](#t-468)
 - [x] YEUTHICHMOI-14 **Món yêu thích đã ngừng bán hiện khung *Chưa có ảnh* thay vì ảnh xám của món** — L2, Claude thiết kế và làm, mở 2026-12-22 theo lời chủ repo *"Món ngừng bán không hiện ảnh"* · [mô tả](backlog_done/backlog-yeu-thich-moi.md#yeuthichmoi-14) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; ADR-171, hợp đồng 0.122.0)
 - [x] NV-15 **Trang Nhân viên chưa theo luật nhìn gọn ADR-152: mọi nút cao 32 px và link 17–20 px (dưới 44 px), thẻ không sát mép dưới `sm`, danh sách và lịch chấm công là bảng cuộn ngang ở 390 px, *Tài khoản chờ duyệt* đứng sau khối số** — L1 (FE chỉ bày), Claude mở 2026-12-22 từ số đo NV-13; Codex hết hạn mức tới 2027-01-10 nên Claude tự làm trong `../lean_wt/NV-15` · [mô tả](backlog_done/backlog_NV.md#nv-15); **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập): việc chờ trước khối số, thẻ sát mép, vùng chạm 44 px trên vỏ trang và hộp thoại, danh sách và lịch thành dòng dưới `sm`; đo lại 1440 · 390 px sáng · tối: 0 điều khiển dưới 44 px, không cuộn ngang; vitest `nhan-vien` 170/170, `chu-quan` 759/759
 - [x] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Claude làm (chủ repo giao thẳng 2026-12-21; lane ghi Codex làm), sau TKK-03, lane mở 2026-12-10 ở T-436; **xong 2026-12-22** (ADR-170) · [mô tả](#tkk-04)
@@ -2114,8 +2116,25 @@ khách đã xoá chỉ bày cho chủ quán; `/quay` thêm liên kết *Vận h�
 `khung-quay.test.tsx` 5 ca (thêm ca route con và ca không gọi `GET /customer-account-deletions`), `quay.test.tsx` thêm ca T-468;
 ba ca đỏ trước khi sửa. Bằng chứng: `./scripts/gate.sh` xanh trong worktree (fe-check gồm toàn bộ test FE và `next build`).
 Ghi chú môi trường: `npm ci` trong worktree mới từ chối vì `package-lock.json` thiếu `@emnapi/runtime` · `@emnapi/core` (file lock
-không đổi từ T-349) — gate chạy với `node_modules` chép từ thư mục chính; chưa có task. Còn lại: chưa chụp 390 px sáng/tối
-khung quầy ở Vận hành; các liên kết cũ của `nav` *Việc ở quầy* vẫn thấp hơn 44 px (có từ trước, ngoài scope). Việc tiếp: T-449.
+không đổi từ T-349) — gate chạy với `node_modules` chép từ thư mục chính (F-090, task T-529).
+**Nghiệm thu bằng mắt** (2026-12-23, Claude, `make dev` thư mục chính ở P4A-01 có `d5508702`; ảnh, số đo và script ở
+`../lean_wt/_claude_logs/T-468/` — `so-do.json`, `so-do-2.json`, `so-do-3.json`, `anh/`). 390 px sáng và tối, `scrollWidth` 390,
+không `pageerror`. `/quay`: liên kết *Vận hành* hiện, cao 72 px (cả hàng `nav` giãn theo chữ xuống dòng, sáu liên kết chật một
+hàng — có từ trước). Vai quầy đứng quầy ở `/chu-quan/van-hanh`: thanh đầu *Quầy*, *Cá nhân* → `/quay/ca-nhan` 44 px, *Về quầy*
+44 px, không thanh chủ quán, không gọi `GET /customer-account-deletions`; từ chối đơn 1976 → `POST /orders/1976/rejection` 200,
+duyệt đơn 1979 → `POST /orders/1979/approval` 200, vai vẫn `quay` sau khi ghi (đơn 1974, 1975 bị từ chối/duyệt bằng phiên chủ
+quán ở lần đo đầu, do lỗi dưới). Vào thẳng tắt (`NEXT_PUBLIC_DEV_VAO_THANG=0`, cổng 3168 từ worktree T-468): vai quầy mở
+`/chu-quan/khoan-chi` và `/chu-quan` → `/quay`. Chủ quán ở `/chu-quan`, Vận hành, Khoản chi: thanh điều hướng như cũ. **Lệch**:
+trên `make dev` (vào thẳng bật) vai quầy mở trang chủ quán khác thì khung đổi phiên sang chủ quán nhưng `KhungChuQuan` vẫn bày
+*Về quầy*, thiếu thanh chủ quán tới khi tải lại (`so-do-2.json` khoá `vaoThangDev`) — chỉ ở dev ⇒ T-528. Ô đánh dấu 22 px trên
+Vận hành có ở cả hai vai, từ trước.
+**Duyệt độc lập** (2026-12-23): subagent Claude ngữ cảnh lạnh (chủ repo chọn, Codex hết hạn mức), chỉ đọc. Kết luận *đạt có
+điều kiện*: bốn Acceptance có bằng chứng, không lỗ quyền (mọi cửa trang Vận hành thuộc `quay_hoac_chu_quan`, `nguoi_quan` hay
+công khai; không cửa `chu_quan`); chạy lại 11 file test, 145 ca xanh, `check-fe-rules` PASS, `tsc` và `eslint` sạch; không chạy
+`gate.sh`/`next build`. Phát hiện đưa vào T-528: lỗi lệch khung trên; `01-khung-fe.md` dòng Vận hành nói mọi cửa thuộc hai lớp
+trong khi `GET /production-board` · `/dining-tables` công khai (nên trỏ `02-vai-va-quyen.md` §3 thay vì chép); chú thích cũ ở
+`layout.tsx`; phép kiểm vắng `customer-account-deletions` ở `khung-quay.test.tsx` chưa chứng minh đỏ được; thiếu ca vai trạm,
+phải đổi mật khẩu, vào thẳng với phiên quầy ở Vận hành. Việc tiếp: T-528, T-449.
 
 <a id="t-449"></a>
 ### T-449 — Nút Gấp, nhãn Gấp, Khách tới — làm gấp, đổi giờ hẹn ở trang Vận hành
@@ -2127,6 +2146,38 @@ bỏ màn quầy `/quay`, làm sau `T-468` (ADR-158 *Sửa đổi 2026-12-14*). 
 Nạp skill `fe-nhat-quan`; chạm 44 px (ADR-152); chỉ invalidate rồi đọc lại (ADR-102).
 Acceptance: test FE mỗi nút một lời gọi đúng thân, bấm lặp không gửi hai lần, lời từ chối hiện tiếng Việt; `check-fe-rules`,
 `fe-check` xanh; Claude chụp 390 px sáng/tối.
+
+<a id="t-528"></a>
+### T-528 — Khung chủ quán theo phiên mới khi máy dev vào thẳng; sửa câu lớp quyền trang Vận hành
+
+Nguồn: nghiệm thu và duyệt độc lập T-468 (2026-12-23, mục `t-468`). `KhungChuQuan` (`fe/src/app/chu-quan/_components/khung-chu-quan.tsx`)
+đọc `usePhien()` riêng để tính `laQuay`; khi `KhungTheoVai` vào thẳng (dev, `NEXT_PUBLIC_DEV_VAO_THANG=1`) thì `ra()` rồi `vao()`
+gọi `qc.clear()`, khung con đọc lại phiên chủ quán còn `KhungChuQuan` (cha, không vẽ lại) bám query cũ ⇒ thanh đầu *Chủ quán* mà
+vẫn *Về quầy*, không thanh chủ quán, không hộp báo xoá khách, chat khung `/quay`, tới khi tải lại. Production không gặp
+(`taiKhoanVaoThang()` null). Kèm: `docs/product/4-fe/01-khung-fe.md` dòng `/chu-quan/van-hanh` chép lớp quyền và chép sai.
+
+Acceptance (viết trước khi sửa):
+1. Một nguồn khung: `KhungTheoVai` đưa khung đang bày (`khungDau`) xuống con (render-prop hoặc context), `KhungChuQuan` không đọc
+   phiên lần hai. Test: vai quầy ở `/chu-quan/khoan-chi` với vào thẳng bật ⇒ sau khi đổi phiên có thanh chủ quán, không *Về quầy*.
+2. Phép kiểm vắng `GET /customer-account-deletions` ở `khung-quay.test.tsx` chờ một lời gọi khác của trang rồi mới kiểm, và đỏ
+   khi `HopBaoXoaKhach` bày cho vai quầy (thử đột biến, ghi output). Thêm ca vai trạm ở Vận hành ⇒ `/tram`; phải đổi mật khẩu ⇒
+   `/doi-mat-khau`; vào thẳng với phiên quầy ở Vận hành ⇒ ở lại, không gọi `POST /sessions/current/end`.
+3. `01-khung-fe.md` dòng Vận hành: thay câu lớp quyền bằng câu trỏ (*không cửa nào của trang thuộc `chu_quan`; lớp từng cửa:
+   `docs/product/3-be/02-vai-va-quyen.md` §3*); chú thích đầu `fe/src/app/chu-quan/layout.tsx` bỏ "lớp chu_quan".
+4. `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh; Claude đo lại vào thẳng ở 390 px như `so-do-2.json`.
+
+Scope: `fe/src/components/tai-khoan/`, `fe/src/app/chu-quan/_components/khung-chu-quan.tsx`, `fe/src/app/chu-quan/layout.tsx`,
+`fe/src/app/chu-quan/van-hanh/khung-quay.test.tsx`, `docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`.
+
+<a id="t-529"></a>
+### T-529 — Cập nhật `fe/package-lock.json` cho `npm ci` chạy được trong worktree mới
+
+F-090 (`work/findings.md`). Chủ repo chọn mở task 2026-12-23. Đổi file lock là đổi phụ thuộc ⇒ L1; không nâng phiên bản gói nào
+ngoài hai gói thiếu nếu không cần.
+Acceptance: 1. Trong một worktree mới (không chép `node_modules`), `cd fe && npm ci` thành công; ghi output. 2. Diff file lock
+chỉ thêm hoặc sửa mục `@emnapi/runtime`, `@emnapi/core` (và gói kéo theo nếu npm bắt buộc — liệt kê trong Bàn giao).
+3. `./scripts/fe-check.sh` và `./scripts/gate.sh` xanh trong worktree ấy. 4. F-090 chuyển *Fixed* với commit.
+Scope: `fe/package-lock.json`, `fe/package.json` (chỉ khi npm bắt buộc), `work/findings.md`, `work/backlog.md`.
 
 <a id="t-441"></a>
 ### T-441 — Nút ở thanh đầu khung theo vai cao 44 px
