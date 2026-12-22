@@ -147,6 +147,10 @@ chi tiết mỗi người dời vào hồ sơ, trang chính chỉ còn nhãn khi
   vẫn giữ tổng người), không xoá. Dòng §2 sửa cùng bước.
 - A6 — Ax-1…Ax-3.
 
+**Bàn giao (2026-12-23).** Claude làm (Codex hết hạn mức), worktree `../lean_wt/NV2`, nhánh `NV2`; chưa duyệt độc lập. A1–A5 có test ở
+`nhan-vien-danh-sach.test.tsx` (khối *NV2-02*), `nhan-vien-viec.test.tsx`, `nhan-vien-nhin-gon.test.tsx`; ca *NV-11 — cột Đánh giá gần nhất*
+để `it.skip`, NV2-04 dựng lại thành tóm tắt mục. Ax-2/Ax-3 chưa chạy (chưa dựng trang thật từ worktree), dồn sang NV2-09.
+
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** `fe/src/app/chu-quan/_components/nhan-vien.tsx`, `nhan-vien-danh-sach.tsx`,
 `nhan-vien-hien-thi.ts`, `fe/src/app/chu-quan/nhan-vien/`, dòng §2 của màn.
 
@@ -167,6 +171,10 @@ chi tiết mỗi người dời vào hồ sơ, trang chính chỉ còn nhãn khi
 - A4 — Form tick và huỷ là **một** bản dùng chung với lịch tháng (tách thân từ `TickChamCong` · `HuyChamCong`), không chép hai
   bản. Ca của `nhan-vien-cham-cong.test.tsx` giữ.
 - A5 — Ax-1…Ax-3.
+
+**Bàn giao (2026-12-23).** Claude, worktree `../lean_wt/NV2`; chưa duyệt độc lập. Mới: `nhan-vien-o-cong.tsx` (`NutOCong`, nhận ngày bất kỳ để
+NV2-05 dùng lại); `FormHuyCong` tách từ `HuyChamCong`. Test: khối *NV2-03* ở `nhan-vien-danh-sach.test.tsx`. Hộp huỷ ở lịch tháng
+thôi chặn đóng khi đang gửi (nút đã tắt trong lúc gửi).
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như NV2-02, thêm `nhan-vien-cham-cong-form.tsx`,
 `nhan-vien-cham-cong-du-lieu.ts`.
@@ -193,6 +201,11 @@ mỗi phần một dòng có tóm tắt, chạm mới mở.
 - A5 — Bỏ `Card` hồ sơ chèn trang và nút *Đóng hồ sơ*; ca *tiêu đề hồ sơ nhận focus khi đổi người* dời thành focus vào ngăn;
   ca `?nguoi=` giữ. Thiếu gì ở `NganDay` thì theo cách đọc 3.
 - A6 — Ax-1…Ax-3.
+
+**Bàn giao (2026-12-23).** Claude, worktree `../lean_wt/NV2`; chưa duyệt độc lập. `nhan-vien-ho-so.tsx` mới; ngăn có `key` theo người nên đổi
+người mở lại danh mục. Lệch có lý do: tóm tắt *Tiền công* là câu cố định (không đọc sổ chỉ để đếm dòng). Test: ca *NV2-04* ở
+`nhan-vien-danh-sach.test.tsx`, `nhan-vien-viec.test.tsx`, `nhan-vien-danh-gia.test.tsx` (thay ca cột cũ); helper của
+`nhan-vien-cham-cong.test.tsx` mở mục *Chấm công* và bỏ lượt đọc của dòng tóm tắt khỏi bộ đếm.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như NV2-02, thêm `fe/src/components/shared/ngan-day.tsx` và test của nó nếu
 cần, dòng §4 `NganDay`.

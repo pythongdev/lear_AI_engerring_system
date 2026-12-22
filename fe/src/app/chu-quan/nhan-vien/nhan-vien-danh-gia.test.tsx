@@ -137,30 +137,23 @@ describe("NV-11 — đánh giá", () => {
   });
 });
 
-describe("NV-11 — cột Đánh giá gần nhất", () => {
-  it("sau Giờ đến, mỗi người đọc không lọc kỳ; dòng đầu, rỗng và lỗi riêng; ghi xong đọc lại cả cột", async () => {
-    let ghi = false;
+describe("NV2-04 — tóm tắt Đánh giá trong ngăn hồ sơ (thay cột Đánh giá gần nhất, ADR-172)", () => {
+  it.each([["3", "Gần nhất: Tốt · Tháng"], ["9", "Chưa có đánh giá"], ["4", "Gần nhất: Chưa đọc được"]])("người %s: %s; đọc không lọc kỳ", async (id, chu) => {
+    nav.search = `nguoi=${id}`;
     const { calls } = moUi(<Page />, (g) => {
-      if (g.method !== "GET") { ghi = true; return ok(danhGia()); }
       if (g.path === "/staff-reviews") {
-        const id = g.query.get("worker_person_id");
-        return id === "4" ? tuChoi("owner_only", 403) : ok({ staff_reviews: id === "9" ? [] : [danhGia({ rating_code: ghi ? "ok" : "good", period_code: "month" }), danhGia({ staff_review_id: 12, rating_code: "needs_work" })] });
+        const w = g.query.get("worker_person_id");
+        return w === "4" ? tuChoi("owner_only", 403) : ok({ staff_reviews: w === "9" ? [] : [danhGia({ rating_code: "good", period_code: "month" }), danhGia({ staff_review_id: 12, rating_code: "needs_work" })] });
       }
       const data: Record<string, unknown> = {
         ...duLieuNhanVienRong(),
-        "/staff-profiles": { staff_profiles: [3, 9, 4].map((id) => ({ person_id: id, display_name: `Người ${id}`, start_date: null })) },
+        "/staff-profiles": { staff_profiles: [3, 9, 4].map((p) => ({ person_id: p, display_name: `Người ${p}`, start_date: null })) },
         "/sessions/current": { person_id: 1, display_name: "Lan", role_code: "owner", is_owner: true, must_change_password: false, counter_duty_id: 0 },
       };
       return data[g.path] ? ok(data[g.path]) : tuChoi("internal_error", 500);
     });
-    const table = await screen.findByRole("table", { name: "Danh sách nhân viên" });
-    await waitFor(() => expect(within(table).getByText("Tốt · Tháng")).toBeTruthy());
-    const headers = within(table).getAllByRole("columnheader").map((h) => h.textContent);
-    expect(headers.indexOf("Đánh giá gần nhất")).toBe(headers.indexOf("Giờ đến") + 1);
-    expect(within(table).getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[4].textContent)).toEqual(["Tốt · Tháng", "—", "Chưa đọc được"]);
-    expect(daDoc(calls, "/staff-reviews").filter((g) => !g.query.has("period_code"))).toHaveLength(3);
-    fireEvent.submit(await form()); await screen.findByText("Đã thêm đánh giá.");
-    await waitFor(() => expect(within(table).getByText("Đạt · Tháng")).toBeTruthy());
-    expect(daDoc(calls, "/staff-reviews").filter((g) => g.query.get("worker_person_id") === "3")).toHaveLength(4);
+    const muc = await screen.findByRole("button", { name: /^Đánh giá của chủ quán/ });
+    await waitFor(() => expect(muc.textContent).toContain(chu));
+    expect(daDoc(calls, "/staff-reviews").some((g) => !g.query.has("period_code"))).toBe(true);
   });
 });

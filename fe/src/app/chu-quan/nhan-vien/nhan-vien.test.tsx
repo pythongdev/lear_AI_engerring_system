@@ -145,7 +145,7 @@ describe("trang nhân viên — danh sách", () => {
 
   it("đọc lỗi: báo không đọc được", async () => {
     moTrang({ doc: () => ({ status: 500, body: { code: "internal_error" } }) });
-    await waitFor(() => expect(screen.getByRole("alert").textContent ?? "").toMatch(/Chưa đọc được danh sách tài khoản/));
+    await waitFor(() => expect(screen.getAllByRole("alert").map((a) => a.textContent).join(" ")).toMatch(/Chưa đọc được danh sách tài khoản/));
   });
 });
 

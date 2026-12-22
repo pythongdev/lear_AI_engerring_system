@@ -63,36 +63,16 @@ function moTrang(accounts: K["Accounts"] = coChoDuyet) {
   return render(<ApiProvider fetch={fetch}><Page /></ApiProvider>);
 }
 
-describe("NV-15 — danh sách nhân viên dưới sm", () => {
-  it("dưới sm là danh sách dòng, mỗi dòng đủ tám cột của bảng và nút Xem hồ sơ cao 44 px", async () => {
-    dienThoai(true);
+describe("NV2-02 — danh sách nhân viên mọi bề rộng", () => {
+  it.each([true, false])("dienThoai=%s: một danh sách dòng, không bảng; link hồ sơ cao 44 px", async (dt) => {
+    dienThoai(dt);
     moTrang();
     const ds = await screen.findByRole("list", { name: "Danh sách nhân viên" });
-    expect(screen.queryByRole("table", { name: "Danh sách nhân viên" })).toBeNull();
-    const dong = within(ds).getAllByRole("listitem");
-    expect(dong.map((d) => d.querySelector("[data-o='tieu-de']")?.textContent)).toEqual(["Hoa", "Mai"]);
-    const hoa = within(dong[0]);
-    expect(await hoa.findByText("Người tráng bánh")).toBeTruthy();
-    for (const ten of ["Ngày bắt đầu / đã làm", "Hôm nay có đi làm", "Giờ đến", "Đánh giá gần nhất", "Việc đang giao / quá hạn", "Đào tạo"])
-      expect(hoa.getByText(ten).tagName).toBe("DT");
-    expect(hoa.getByText("06/10/2024")).toBeTruthy();
-    expect(await hoa.findByText("Có")).toBeTruthy();
-    expect(hoa.getByText("00:15")).toBeTruthy();
-    expect(within(dong[1]).getByText("Chưa nhập")).toBeTruthy();
-    expect(await within(dong[1]).findByText("Cần đào tạo")).toBeTruthy();
-    const xem = hoa.getByRole("link", { name: "Xem hồ sơ Hoa" });
+    expect(screen.queryByRole("table")).toBeNull();
+    const xem = within(ds).getByRole("link", { name: "Xem hồ sơ Hoa" });
     expect(xem.className).toContain("min-h-11");
     fireEvent.click(xem);
     expect(dieuHuong.replace).toHaveBeenCalledWith("/chu-quan/nhan-vien?nguoi=3");
-  });
-
-  it("trên sm vẫn là bảng tám cột như cũ", async () => {
-    dienThoai(false);
-    moTrang();
-    const bang = await screen.findByRole("table", { name: "Danh sách nhân viên" });
-    expect(within(bang).getAllByRole("columnheader")).toHaveLength(8);
-    expect(screen.queryByRole("list", { name: "Danh sách nhân viên" })).toBeNull();
-    expect(within(bang).getByRole("link", { name: "Xem hồ sơ Hoa" }).className).toContain("min-h-11");
   });
 });
 
@@ -101,6 +81,7 @@ describe("NV-15 — lịch chấm công dưới sm", () => {
     dienThoai(true);
     dieuHuong.query = "nguoi=3";
     moTrang();
+    fireEvent.click(await screen.findByRole("button", { name: /^Chấm công/ }));
     const lich = await screen.findByRole("list", { name: "Lịch chấm công tháng" });
     expect(screen.queryByRole("table", { name: "Lịch chấm công tháng" })).toBeNull();
     const ngay = within(lich).getAllByRole("listitem");
@@ -120,6 +101,7 @@ describe("NV-15 — lịch chấm công dưới sm", () => {
     dienThoai(false);
     dieuHuong.query = "nguoi=3";
     moTrang();
+    fireEvent.click(await screen.findByRole("button", { name: /^Chấm công/ }));
     const bang = await screen.findByRole("table", { name: "Lịch chấm công tháng" });
     expect(within(bang).getAllByRole("columnheader")).toHaveLength(7);
   });
@@ -133,7 +115,7 @@ describe("NV-15 — việc trước số, thẻ sát mép, vùng chạm", () => 
     const lienKet = within(viec).getByRole("link", { name: "Xem tài khoản chờ duyệt" });
     expect(lienKet.getAttribute("href")).toBe("#tai-khoan");
     expect(lienKet.className).toContain("min-h-11");
-    const so = screen.getByRole("region", { name: "Tổng quan nhân viên" });
+    const so = screen.getByRole("heading", { name: "Người làm" });
     expect(viec.compareDocumentPosition(so) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -143,26 +125,26 @@ describe("NV-15 — việc trước số, thẻ sát mép, vùng chạm", () => 
     expect(screen.queryByRole("region", { name: "Việc cần xử lý" })).toBeNull();
   });
 
-  it("vỏ trang đặt vùng chạm 44 px cho nút và ô nhập; thẻ số và nhóm tài khoản sát mép dưới sm; tiêu đề ngoài thẻ có lề chữ", async () => {
+  it("vỏ trang đặt vùng chạm 44 px cho nút và ô nhập; nhóm tài khoản sát mép dưới sm; tiêu đề ngoài thẻ có lề chữ", async () => {
     moTrang();
     const h1 = await screen.findByRole("heading", { level: 1, name: "Nhân viên" });
-    expect(h1.className).toContain("max-sm:px-3");
-    const vo = h1.parentElement!;
+    const dau = h1.closest("header")!;
+    expect(dau.className).toContain("max-sm:px-3");
+    const vo = dau.parentElement!;
     expect(vo.className).toContain("[&_button]:min-h-11");
     expect(vo.className).toContain("[&_select]:min-h-11");
-    const theSo = within(screen.getByRole("region", { name: "Tổng người làm" })).getByText("Tổng người làm").closest("[data-slot='card']");
-    expect(theSo?.className).toContain("max-sm:rounded-none");
     const nhom = (await screen.findByRole("heading", { name: "Chờ duyệt" })).closest("[data-slot='card']");
     expect(nhom?.className).toContain("max-sm:rounded-none");
-    expect(screen.getByRole("heading", { level: 2, name: "Danh sách nhân viên" }).className).toContain("max-sm:px-3");
+    expect(screen.getByRole("heading", { level: 2, name: "Người làm" }).className).toContain("max-sm:px-3");
     expect(screen.getByRole("heading", { level: 2, name: "Tài khoản" }).className).toContain("max-sm:px-3");
   });
 
   it("hộp thoại của hồ sơ (ngoài vỏ trang) tự đặt vùng chạm 44 px", async () => {
     dieuHuong.query = "nguoi=3";
     moTrang();
+    fireEvent.click(await screen.findByRole("button", { name: /^Đánh giá của chủ quán/ }));
     fireEvent.click(await screen.findByRole("button", { name: "Thêm đánh giá" }));
-    const hop = await screen.findByRole("dialog");
+    const hop = (await screen.findAllByRole("dialog")).at(-1)!;
     expect(hop.className).toContain("[&_button]:min-h-11");
   });
 });
