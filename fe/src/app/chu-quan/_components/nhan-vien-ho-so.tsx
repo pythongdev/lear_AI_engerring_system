@@ -10,7 +10,7 @@ import { useGhiNhan } from "./du-lieu-dao-tao";
 import { useViec } from "./du-lieu-giao-viec";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { tenVai, type useTaiKhoan } from "./du-lieu-nhan-vien";
-import { useChamCongThang } from "./nhan-vien-cham-cong-du-lieu";
+import { chuSoCong, useChamCongThang } from "./nhan-vien-cham-cong-du-lieu";
 import { ChamCongThang } from "./nhan-vien-cham-cong";
 import { DanhGiaChuQuan, DanhGiaGanNhat } from "./nhan-vien-danh-gia";
 import { useDanhGia } from "./nhan-vien-danh-gia-du-lieu";
@@ -22,7 +22,7 @@ import { SuaNgayBatDau } from "./nhan-vien-ngay-bat-dau";
 import { NutOCong } from "./nhan-vien-o-cong";
 import { SoMayDem } from "./nhan-vien-so-dem";
 import { TienCong } from "./nhan-vien-tien-cong";
-import { OViecNhanVien, ViecDuocGiao } from "./nhan-vien-viec";
+import { tomTatViec, ViecDuocGiao } from "./nhan-vien-viec";
 import { ThongTinNhanVien } from "./nhan-vien-danh-sach";
 
 type OCong = components["schemas"]["AttendanceDays"]["attendance_days"][number];
@@ -34,11 +34,7 @@ function TomTatCong({ nguoi, thang }: { nguoi: number; thang: string }) {
   const [y, m] = thang.split("-").map(Number);
   const cuoi = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const q = useChamCongThang(`${thang}-01`, `${thang}-${cuoi}`, nguoi);
-  return <>{tom(q, () => {
-    const ds = q.data!.attendance_days;
-    const song = ds.filter((o) => o.cancelled_at === null).length, huy = ds.length - song;
-    return `${song} ngày có công tháng ${m}/${y}${huy ? ` · ${huy} ô đã huỷ` : ""}`;
-  })}</>;
+  return <>{tom(q, () => chuSoCong(q.data!.attendance_days, ` tháng ${m}/${y}`))}</>;
 }
 function TomTatDanhGia({ nguoi }: { nguoi: number }) {
   const q = useDanhGia(nguoi);
@@ -46,7 +42,7 @@ function TomTatDanhGia({ nguoi }: { nguoi: number }) {
 }
 function TomTatViec({ nguoi }: { nguoi: number }) {
   const q = useViec(nguoi);
-  return <OViecNhanVien query={q} nguoi={nguoi} now={new Date()} />;
+  return <>{tom(q, () => tomTatViec(q.data!.assigned_tasks, nguoi, new Date()))}</>;
 }
 function TomTatDaoTao({ nguoi }: { nguoi: number }) {
   const q = useGhiNhan(nguoi, false);
@@ -70,8 +66,8 @@ function TomTatGhiChu({ nguoi }: { nguoi: number }) {
 // NV2-04 (ADR-172 điểm 1–2): hồ sơ là ngăn cao mở theo `?nguoi=`; đầu ngăn là ô công hôm nay, dưới là tám mục có một dòng
 // tóm tắt; chạm mục thì nội dung mục (khối cũ, không đổi chữ hay đường đọc) trượt vào trong cùng ngăn. Esc hay nút quay lại
 // về danh mục và trả focus về dòng mục; Esc lần nữa đóng ngăn. Mục đang mở không lên URL.
-export function HoSoNhanVien({ nguoi, taiKhoan, homNay, oCong, dong }: {
-  nguoi: HoSo; taiKhoan: ReturnType<typeof useTaiKhoan>; homNay: string; oCong: OCong[] | undefined; dong: () => void;
+export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong }: {
+  nguoi: HoSo; taiKhoan: ReturnType<typeof useTaiKhoan>; homNay: string; congHomNay: OCong[] | undefined; dong: () => void;
 }) {
   const [muc, setMuc] = useState<Muc | null>(null);
   const vuaDong = useRef<Muc | null>(null);
@@ -88,7 +84,8 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, oCong, dong }: {
   const lui = () => { vuaDong.current = muc; setMuc(null); };
   const account = taiKhoan.data?.accounts.find((t) => t.person_id === id);
   const vai = taiKhoan.data && !taiKhoan.isError ? tenVai(account?.role_code ?? null) ?? "Chưa có tài khoản" : "Vai chưa đọc được";
-  const o = oCong?.find((c) => c.worker_person_id === id);
+  const cuaNguoi = congHomNay?.filter((c) => c.worker_person_id === id);
+  const o = cuaNguoi?.find((c) => c.cancelled_at === null);
   const cacMuc: { ma: Muc; ten: string; tom: ReactNode; noiDung: ReactNode }[] = [
     { ma: "cong", ten: "Chấm công", tom: <TomTatCong nguoi={id} thang={thang} />, noiDung: <ChamCongThang nguoi={nguoi} /> },
     { ma: "danhgia", ten: "Đánh giá của chủ quán", tom: <TomTatDanhGia nguoi={id} />, noiDung: <DanhGiaChuQuan worker_person_id={id} /> },
@@ -113,8 +110,8 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, oCong, dong }: {
       </div> : <div className="space-y-3">
         <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
           <p className="min-w-0"><span className="block text-sm text-muted-foreground">Hôm nay · {ngayHien(homNay)}</span>
-            <span className="font-medium">{!oCong ? "Chưa đọc được ô công" : o ? `Có đi làm · ${o.arrived_at ? `đến ${gioVietNam(o.arrived_at)}` : "không ghi giờ"}` : "Chưa tick"}</span></p>
-          {oCong && <NutOCong nguoi={nguoi} o={o} ngay={homNay} homNay={homNay} bao={bao} chu={o ? "Huỷ ô công" : "Tick"}
+            <span className="font-medium">{!cuaNguoi ? "Chưa đọc được ô công" : o ? `Có đi làm · ${o.arrived_at ? `đến ${gioVietNam(o.arrived_at)}` : "không ghi giờ"}` : "Chưa tick"}</span></p>
+          {cuaNguoi && <NutOCong nguoi={nguoi} o={o} huy={cuaNguoi.filter((c) => c.cancelled_at !== null)} ngay={homNay} homNay={homNay} bao={bao} chu={o ? "Huỷ ô công" : "Tick"}
             nhan={o ? `Huỷ ô công hôm nay ${nguoi.display_name}` : `Tick có đi làm ${nguoi.display_name} hôm nay`} />}
         </div>
         <ul aria-label={`Mục hồ sơ ${nguoi.display_name}`} className="divide-y rounded-lg border">

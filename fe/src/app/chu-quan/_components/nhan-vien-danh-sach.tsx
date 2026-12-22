@@ -2,8 +2,6 @@
 
 import { useId, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
 import type { components } from "@/lib/api/schema";
@@ -115,7 +113,7 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
             {nhan.length > 0 && <ul aria-label={`Cần chú ý · ${p.display_name}`} className="mt-1 flex flex-wrap gap-1">
               {nhan.map((t) => <li key={t}><Badge variant="outline">{t}</Badge></li>)}</ul>}
           </div>
-          {coCong ? <NutOCong nguoi={p} o={o} ngay={homNay} homNay={homNay} bao={bao} chu={o ? congChu : "Tick"}
+          {coCong ? <NutOCong nguoi={p} o={o} huy={homNayHuy?.filter((c) => c.worker_person_id === p.person_id)} ngay={homNay} homNay={homNay} bao={bao} chu={o ? congChu : "Tick"}
             nhan={o ? `Ô công hôm nay ${p.display_name}: ${congChu}` : `Tick có đi làm ${p.display_name} hôm nay`} />
             : <span className="shrink-0 text-sm">{congChu}</span>}
         </div>

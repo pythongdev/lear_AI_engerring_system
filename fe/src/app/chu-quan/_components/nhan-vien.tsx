@@ -61,7 +61,7 @@ function NoiDungNhanVien() {
       <a href="#tai-khoan" className={`${lienKetCham} text-primary underline underline-offset-4`}>Xem tài khoản chờ duyệt</a>
     </section>}
     <NguoiLamNhanVien {...duLieu} chon={id} duongHoSo={duongHoSo} mo={(url) => router.replace(url)} />
-    {nguoi && <HoSoNhanVien key={nguoi.person_id} nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} oCong={cong.isError ? undefined : oCong} dong={() => router.replace(duongHoSo())} />}
+    {nguoi && <HoSoNhanVien key={nguoi.person_id} nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} congHomNay={cong.isError ? undefined : cong.data?.attendance_days} dong={() => router.replace(duongHoSo())} />}
     {ma !== null && hoSo.isSuccess && !nguoi && <p className={leChu}>Không tìm thấy người này trong danh sách.</p>}
     <TaiKhoanNhanVien query={taiKhoan} />
   </div>;

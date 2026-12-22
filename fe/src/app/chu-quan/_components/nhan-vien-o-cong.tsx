@@ -1,30 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { NganDay } from "@/components/shared/ngan-day";
 import type { OCong } from "./nhan-vien-cham-cong-du-lieu";
 import { FormHuyCong, TickChamCong } from "./nhan-vien-cham-cong-form";
-import { gioVietNam, ngayHien, type HoSo } from "./nhan-vien-hien-thi";
+import { gioVietNam, ngayHien, vungCham, type HoSo } from "./nhan-vien-hien-thi";
 
-// NV2-03 (ADR-172 điểm 9): nút công ở mỗi dòng mở ngăn ô công của một ngày — chưa có ô sống thì tick (giờ đến tuỳ chọn,
-// nút Bây giờ chỉ cho hôm nay), có ô sống thì xem giờ và huỷ có ghi chú bắt buộc. Cùng hai cửa và cùng form với lịch tháng.
-export function NutOCong({ nguoi, o, ngay, homNay, bao, chu, nhan }: {
-  nguoi: HoSo; o: OCong | undefined; ngay: string; homNay: string; bao: (m: string) => void; chu: string; nhan: string;
+// NV2-03 (ADR-172 điểm 9): nút công mở ngăn ô công của một ngày — chưa có ô sống thì tick (giờ đến tuỳ chọn, nút Bây giờ chỉ
+// cho hôm nay), có ô sống thì xem giờ và huỷ có ghi chú bắt buộc; ô đã huỷ của ngày đứng sau ô sống. NV2-05: mỗi ngày của lịch
+// tháng cũng là nút này (`nut` đổi cách bày của nút).
+export function NutOCong({ nguoi, o, huy = [], ngay, homNay, bao, chu, nhan, nut }: {
+  nguoi: HoSo; o: OCong | undefined; huy?: OCong[]; ngay: string; homNay: string; bao: (m: string) => void; chu: ReactNode; nhan: string;
+  nut?: Omit<ComponentProps<typeof Button>, "onClick" | "children">;
 }) {
-  const [mo, setMo] = useState(false);
-  const dong = () => setMo(false);
+  // Nhớ lúc mở ngày có ô sống hay chưa: đọc lại làm ngăn đổi từ tick sang huỷ (hay ngược lại) thì form cũ mất cùng lời báo.
+  const [mo, setMo] = useState<{ coO: boolean } | null>(null);
+  const [loiBao, setLoiBao] = useState("");
+  const dong = () => setMo(null);
+  const baoCaHai = (m: string) => { setLoiBao(m); bao(m); };
   const hom = ngay === homNay;
   return <>
-    <Button type="button" variant={o ? "secondary" : "outline"} className="min-h-11 shrink-0 tabular-nums" aria-label={nhan}
-      onClick={() => { bao(""); setMo(true); }}>{chu}</Button>
-    <NganDay open={mo} onOpenChange={setMo} tieuDe={`${nguoi.display_name} · ${hom ? "hôm nay " : ""}${ngayHien(ngay)}`}>
+    <Button type="button" variant={o ? "secondary" : "outline"} {...nut} className={cn("min-h-11 shrink-0 tabular-nums", nut?.className)} aria-label={nhan}
+      onClick={() => { baoCaHai(""); setMo({ coO: !!o }); }}>{chu}</Button>
+    <NganDay open={!!mo} onOpenChange={(open) => { if (!open) dong(); }} className={vungCham}
+      tieuDe={`${nguoi.display_name} · ${hom ? "hôm nay " : ""}${ngayHien(ngay)}`}>
       <div data-component="OCongHomNay" className="space-y-3">
+        {loiBao && mo && mo.coO !== !!o && <p role="status">{loiBao}</p>}
         {o ? <>
           <p className="font-medium">Có đi làm · {o.arrived_at ? `đến ${gioVietNam(o.arrived_at)}` : "không ghi giờ"}</p>
           <p className="text-sm text-muted-foreground">Muốn sửa giờ đến, hãy huỷ ô công rồi tick lại.</p>
-          <FormHuyCong o={o} bao={bao} dong={dong} />
-        </> : <TickChamCong nguoi={nguoi.person_id} ten={nguoi.display_name} ngay={ngay} bao={bao} dong={dong} bayGio={hom} />}
+          <FormHuyCong o={o} bao={baoCaHai} dong={dong} />
+        </> : <TickChamCong nguoi={nguoi.person_id} ten={nguoi.display_name} ngay={ngay} bao={baoCaHai} dong={dong} bayGio={hom} />}
+        {huy.length > 0 && <ul aria-label={`Ô công đã huỷ ngày ${ngayHien(ngay)}`} className="divide-y border-t">
+          {huy.map((h) => <li key={h.attendance_day_id} className="py-3 text-sm">
+            <p className="text-muted-foreground">Đã huỷ{h.arrived_at && ` · giờ đến đã ghi ${gioVietNam(h.arrived_at)}`}</p>
+            <p className="break-words whitespace-pre-wrap">{h.cancel_note}</p>
+            <p className="text-muted-foreground">Người huỷ: {h.cancelled_by_name}</p>
+          </li>)}
+        </ul>}
       </div>
     </NganDay>
   </>;

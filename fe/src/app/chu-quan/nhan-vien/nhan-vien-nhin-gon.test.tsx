@@ -1,6 +1,6 @@
 // Test NV-15 — Claude viết TRƯỚC khi sửa code. Giữ ADR-152 trên trang Nhân viên: việc chờ trước khối số (điểm 1), thẻ sát mép
-// dưới sm (điểm 5), vùng chạm 44 px đặt ở nơi dùng kể cả hộp thoại (điểm 6), bảng thành dòng danh sách dưới sm mà không bớt
-// cột hay ngày nào (điểm 7, 10). Trên sm và khi máy không có matchMedia vẫn là bảng như cũ.
+// dưới sm (điểm 5), vùng chạm 44 px đặt ở nơi dùng kể cả hộp thoại (điểm 6). ADR-172: danh sách và lịch tháng một cách bày ở
+// mọi bề rộng, không bảng (NV2-02, NV2-05).
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
@@ -76,34 +76,22 @@ describe("NV2-02 — danh sách nhân viên mọi bề rộng", () => {
   });
 });
 
-describe("NV-15 — lịch chấm công dưới sm", () => {
-  it("dưới sm mỗi ngày của tháng một dòng; ngày có công có Huỷ, ngày đã qua chưa có công có Tick, ngày sau hôm nay không có nút", async () => {
-    dienThoai(true);
+describe("NV2-05 — lịch chấm công mọi bề rộng", () => {
+  it.each([true, false])("dienThoai=%s: một lưới bảy cột, không bảng, không danh sách 31 dòng; ngày sau hôm nay tắt", async (dt) => {
+    dienThoai(dt);
     dieuHuong.query = "nguoi=3";
     moTrang();
     fireEvent.click(await screen.findByRole("button", { name: /^Chấm công/ }));
-    const lich = await screen.findByRole("list", { name: "Lịch chấm công tháng" });
-    expect(screen.queryByRole("table", { name: "Lịch chấm công tháng" })).toBeNull();
-    const ngay = within(lich).getAllByRole("listitem");
+    const lich = await screen.findByRole("group", { name: "Lịch chấm công tháng 12/2026" });
+    expect(lich.className).toContain("grid-cols-7");
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByRole("list", { name: "Lịch chấm công tháng" })).toBeNull();
+    const ngay = within(lich).getAllByRole<HTMLButtonElement>("button");
     expect(ngay).toHaveLength(31);
-    expect(ngay[0].querySelector("time")?.getAttribute("dateTime")).toBe("2026-12-01");
-    expect(within(ngay[0]).getByText(/Thứ 3/)).toBeTruthy();
-    const ngay6 = within(ngay[5]);
-    expect(await ngay6.findByText("Có đi làm")).toBeTruthy();
-    expect(ngay6.getByText("00:15")).toBeTruthy();
-    expect(ngay6.getByRole("button", { name: /Huỷ/ })).toBeTruthy();
-    expect(ngay[5].querySelector("time")?.getAttribute("aria-current")).toBe("date");
-    expect(within(ngay[4]).getByRole("button", { name: "Tick có đi làm Hoa ngày 05/12/2026" })).toBeTruthy();
-    expect(within(ngay[6]).queryAllByRole("button")).toHaveLength(0);
-  });
-
-  it("trên sm lịch vẫn là bảng bảy cột", async () => {
-    dienThoai(false);
-    dieuHuong.query = "nguoi=3";
-    moTrang();
-    fireEvent.click(await screen.findByRole("button", { name: /^Chấm công/ }));
-    const bang = await screen.findByRole("table", { name: "Lịch chấm công tháng" });
-    expect(within(bang).getAllByRole("columnheader")).toHaveLength(7);
+    expect(ngay[5].getAttribute("aria-label")).toBe("Ngày 06/12: có đi làm 00:15");
+    expect(ngay[5].getAttribute("aria-current")).toBe("date");
+    expect(ngay[4].getAttribute("aria-label")).toBe("Ngày 05/12: chưa ghi nhận");
+    expect(ngay[6].disabled).toBe(true);
   });
 });
 

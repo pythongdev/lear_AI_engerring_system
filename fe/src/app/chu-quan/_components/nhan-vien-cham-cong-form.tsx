@@ -1,16 +1,14 @@
 "use client";
 
-import { useId, useRef, useState, type RefObject } from "react";
+import { useId } from "react";
 import { useForm, type FieldValues, type FieldPath, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { FormMenu, chuMenu } from "./form-menu";
-import { vungCham } from "./nhan-vien-hien-thi";
 import { gioVietNam, ngayHien } from "./nhan-vien-hien-thi";
 import { baoDaGhi, canDocLaiCong, loiChamCong, oLoiChamCong, useHuyCong, useTickCong, type OCong } from "./nhan-vien-cham-cong-du-lieu";
 
@@ -54,23 +52,7 @@ export function TickChamCong({ nguoi, ten, ngay, bao, dong, bayGio = false }: { 
   </FormMenu>;
 }
 const huySchema = z.object({ cancel_note: chuMenu });
-export function HuyChamCong({ o, bao, tieuDe }: { o: OCong; bao: Bao; tieuDe: RefObject<HTMLHeadingElement | null> }) {
-  const [mo, setMo] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const ten = `Huỷ ô công ${o.worker_name} ngày ${ngayHien(o.work_date)}`;
-  return <Dialog open={mo} onOpenChange={setMo}>
-    {o.cancelled_at === null && <DialogTrigger asChild><Button ref={trigger} variant="outline" className="h-auto min-h-11 whitespace-normal" aria-label={ten}>Huỷ ô công</Button></DialogTrigger>}
-    <DialogContent showCloseButton={false} className={vungCham} onCloseAutoFocus={(event) => {
-      if (!trigger.current?.isConnected) { event.preventDefault(); tieuDe.current?.focus(); }
-    }}>
-      <DialogTitle>{ten}</DialogTitle>
-      <DialogDescription>Ghi chú huỷ được giữ lại cùng ô công.</DialogDescription>
-      <FormHuyCong o={o} bao={bao} dong={() => setMo(false)} />
-    </DialogContent>
-  </Dialog>;
-}
-
-/** Thân form huỷ ô công, dùng chung cho hộp ở lịch tháng và ngăn ô công hôm nay (NV2-03). Ghi chú bắt buộc. */
+/** Form huỷ ô công trong ngăn ô công của một ngày (NV2-03, NV2-05). Ghi chú bắt buộc. */
 export function FormHuyCong({ o, bao, dong }: { o: OCong; bao: Bao; dong: () => void }) {
   const luu = useHuyCong(o.attendance_day_id);
   const form = useForm<z.infer<typeof huySchema>>({ resolver: zodResolver(huySchema), defaultValues: { cancel_note: "" } });

@@ -29,12 +29,9 @@ export function ViecDuocGiao({ nguoi }: { nguoi: number }) {
   </section>;
 }
 
-export function OViecNhanVien({ query, nguoi, now }: { query: ReturnType<typeof useViec>; nguoi: number; now: Date }) {
-  const tasks = query.data?.assigned_tasks.filter((t) => t.assignee_person_id === nguoi && t.hidden_at === null && !t.done);
-  const quaHan = tasks?.filter((t) => trangThaiViec(t, now) === "Quá hạn").length ?? 0;
-  return <div className="space-y-2 whitespace-normal">
-    {query.isError || query.isPending ? <TrangThaiDocNhanVien query={query} />
-      : query.isFetching && <p role="status" className="text-sm text-muted-foreground">Đang cập nhật…</p>}
-    {tasks && <p>{tasks.length ? `${tasks.length} đang giao${quaHan ? ` · ${quaHan} quá hạn` : ""}` : "—"}</p>}
-  </div>;
+/** Tóm tắt việc của một người ở dòng mục hồ sơ: chữ thuần, vì dòng mục là một nút (NV2-05). */
+export function tomTatViec(viec: Viec[], nguoi: number, now: Date) {
+  const tasks = viec.filter((t) => t.assignee_person_id === nguoi && t.hidden_at === null && !t.done);
+  const quaHan = tasks.filter((t) => trangThaiViec(t, now) === "Quá hạn").length;
+  return tasks.length ? `${tasks.length} đang giao${quaHan ? ` · ${quaHan} quá hạn` : ""}` : "Không có việc đang giao";
 }

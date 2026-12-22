@@ -230,6 +230,13 @@ hay huỷ.
   sau ghi), không xoá. Dòng §4 `DongDanhSachDiDong` bỏ *Lịch chấm công tháng* khỏi nơi dùng.
 - A5 — Ax-1…Ax-3.
 
+**Bàn giao (2026-12-23).** Claude làm (Codex hết hạn mức), worktree `../lean_wt/NV2`; chưa duyệt độc lập. `NutOCong` nhận thêm `huy` (ô đã
+huỷ của ngày) và `nut` (cách bày nút) nên lịch tháng, danh sách và hồ sơ dùng một ngăn; `HuyChamCong` (hộp `Dialog`) bỏ. Test: 30 ca ở
+`nhan-vien-cham-cong.test.tsx`, ca *NV2-05* ở `nhan-vien-nhin-gon.test.tsx` và `nhan-vien-danh-sach.test.tsx`. Sửa kèm hai lỗi trình duyệt thật
+mới thấy: nền tối của nút `outline` đè màu ô có công; dòng mục *Việc được giao* của NV2-04 lồng nút *Đọc lại* trong nút. Ax-2/Ax-3 chạy
+bằng Playwright với API giả (`../lean_wt/_claude_logs/NV2/chung.mjs`): 390 px sáng/tối và 1280 px không cuộn ngang, không nút < 44 px,
+đóng ngăn focus về nút ngày.
+
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như NV2-03, thêm `nhan-vien-cham-cong.tsx`, dòng §4 `DongDanhSachDiDong`.
 
 <a id="nv2-06"></a>

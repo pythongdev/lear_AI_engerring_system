@@ -278,6 +278,14 @@ describe("NV-09 — chọn hồ sơ", () => {
     fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
     expect(dieuHuong.replace).toHaveBeenCalledWith("/chu-quan/nhan-vien");
   });
+  it.each([false, true])("NV2-05: dòng mục hồ sơ là nút chỉ chứa chữ, không lồng nút Đọc lại (việc lỗi=%s)", async (loiViec) => {
+    dieuHuong.query = "nguoi=3";
+    moTrang(loiViec ? { "/assigned-tasks": () => ({ status: 500, body: { code: "internal_error" } }) } : {});
+    const muc = await screen.findByRole("button", { name: /^Việc được giao/ });
+    expect(document.querySelector("button button")).toBeNull();
+    await waitFor(() => expect(muc.textContent).toBe(`Việc được giao${loiViec ? "Chưa đọc được" : "Không có việc đang giao"}`));
+    expect(document.querySelector("button button")).toBeNull();
+  });
   it.each(["nguoi=abc", "nguoi=999", "nguoi=0", "nguoi=-3"])("%s không mở hồ sơ, chỉ báo người không có trong danh sách", async (query) => {
     dieuHuong.query = query; moTrang(); await daDoc();
     expect(screen.queryByRole("dialog")).toBeNull();
