@@ -533,6 +533,9 @@ Hai luật chạy xuyên cả hai luồng, nhớ trước khi đọc sơ đồ:
   **Sửa đổi 2026-11-06, chủ repo:** chủ quán cũng cần nhận được đơn và có quyền điều hành tại trang Vận hành.
   Phần mở quyền duyệt hoặc từ chối đơn chờ xác nhận là cách triển khai của T-308; các quyền huỷ đơn
   đã xác nhận, hoàn tiền và thu tiền vẫn theo luật riêng ở §6.13 và §6.4.
+  **Sửa đổi 2026-12-22, chủ repo chọn trong câu hỏi có sẵn phương án (T-525):** *"Mở cả hai"* — chủ quán **không nhận
+  ca** cũng được **tính tiền** một bàn và **thu tiền đóng phiên** ở trang Vận hành; hoá đơn vẫn mang người thu (I-012).
+  Huỷ đơn đã xác nhận (§6.13), hoàn tiền (§6.4), thu nợ và các cửa tiền khác của quầy **không** đổi.
 
 ### 5.1 Luồng ăn tại bàn — `qr_table`, `staff_pos`
 
@@ -805,6 +808,9 @@ U-024). Hai câu này khép nốt bảng bốn con số:
   *"không mở nút đã làm xong theo mẻ"* ở trên hết hiệu lực từ ngày này. Lùi mẻ, chuyển phần đã làm,
   ghi bánh làm sai và các cửa tiền của quầy **không** đổi (chủ repo chỉ nói *"bấm mẻ"*). Ba trạm bếp
   vẫn không bấm gì (U-009). Xem ADR-090 *Sửa đổi 2026-12-21*.
+  **Sửa đổi 2026-12-22, chủ repo chọn trong câu hỏi có sẵn phương án (T-525):** *"Mở cả ba"* — chủ quán không nhận ca
+  cũng được **lùi một mẻ**, **chuyển** phần đã làm của đơn huỷ sang bàn khác, **ghi và huỷ ghi** bánh làm sai; vết mang
+  người bấm. Câu *"lùi mẻ, chuyển phần đã làm, ghi bánh làm sai … không đổi"* ở trên hết hiệu lực từ ngày này.
 - **"Đã bưng ra bàn" bấm theo SỐ CÁI của từng thứ, cho MỘT bàn** (chủ quán chốt **2026-10-09**,
   trả lời **S-5**; chủ repo chuyển lời trong hội thoại P3-10) — nguyên văn *"pos sẽ bấm số lượng
   hàng hoá đem ra sau đó pos sẽ bấm đã bưng ra bàn"*; vế *đếm theo gì, cho ai* chọn trong câu hỏi có
@@ -1679,6 +1685,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-11 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-445, duyệt ADR-159): *Cần gọi lại* gồm **mọi đơn web quán bỏ** (từ chối lúc chờ duyệt và huỷ sau khi nhận); mục **chỉ rời khi bấm *Đã gọi***; không nghe máy vẫn bấm *Đã gọi*, ghi *không nghe máy*; khối hiện **ở Vận hành và màn quầy** | §6.24 (lượt bốn) |
 | 2026-12-13 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-463, *Sửa đổi 2026-12-13* của ADR-159): khối *Cần gọi lại* **chỉ ở trang Vận hành**, bỏ màn hàng chờ quầy `/quay`, vì người đứng quầy mở trang Vận hành từ T-468 | §6.24 (lượt bốn) |
 | 2026-12-21 | Chủ repo nói (T-515): *"Theo luật đã có, mẻ do người đứng quầy bấm và do chủ quán bấm."* — chủ quán bấm *đã làm xong* theo mẻ mà không cần nhận ca; chủ repo chọn trong câu hỏi có sẵn phương án *"Mở cả cửa đọc"* để chủ quán đọc được việc bếp đang chờ. Lùi mẻ, chuyển, ghi bánh làm sai, cửa tiền không đổi. Xem **ADR-090** *Sửa đổi 2026-12-21* | §5.4 |
+| 2026-12-22 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-525), hai câu T-515 để mở: *"Mở cả ba"* — chủ quán không nhận ca lùi mẻ, chuyển phần đã làm, ghi và huỷ ghi bánh làm sai; *"Mở cả hai"* — chủ quán không nhận ca tính tiền và thu tiền đóng phiên. Huỷ đơn, hoàn tiền, thu nợ và cửa tiền khác của quầy không đổi. Xem **ADR-090** *Sửa đổi 2026-12-22* | §5 · §5.4 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2187,7 +2194,7 @@ công việc đề xuất cải thiện tổng kết lại tất cả những g�
 *Cách đọc của phiên, chưa phải lời* (**F-004**): ngày trong kỳ là **ngày bán** của
 `docs/product/1-system-design/02-thoi-gian-ngay-ban.md`; *mức dùng trung bình 7 ngày* là cùng phép của `U-123`. Còn hở:
 số ngày muốn đủ là một số cho cả quán hay từng thứ, mặc định bao nhiêu — **U-127**; danh sách luật đề xuất đầu tiên —
-**U-128** (`docs/product/99-unknowns.md`). Lộ trình dựng: `work/backlog_TQ.md`.
+**U-128** (`docs/product/99-unknowns.md`). Lộ trình dựng: `work/backlog_done/backlog_TQ.md`.
 
 **Bổ sung cùng ngày 2026-12-01 (chủ repo, TQ-01, chọn trong câu hỏi có sẵn phương án; đóng U-127, U-128).**
 *Số ngày muốn đủ:* **"Mỗi thứ một số, mặc định 3"** — mỗi nguyên liệu một số, chủ quán sửa trên app; thứ chưa đặt dùng 3

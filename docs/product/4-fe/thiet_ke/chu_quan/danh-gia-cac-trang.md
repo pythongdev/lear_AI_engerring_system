@@ -293,7 +293,7 @@ của hai trang ở `docs/product/4-fe/01-khung-fe.md` §2, code thật
 
 **Đã chốt, không bàn lại ở đây:** trang Tổng kết một ngày `/chu-quan/tong-ket` ở lại
 song song với phần kỳ trên `/chu-quan` — chủ repo chọn *"Giữ cả hai"* ngày 2026-12-04
-(TQ-13, `work/backlog_TQ.md`). Mục này vì thế không đề nghị gộp, mà chỉ ra mỗi trang trả
+(TQ-13, `work/backlog_done/backlog_TQ.md`). Mục này vì thế không đề nghị gộp, mà chỉ ra mỗi trang trả
 lời câu hỏi nào để hai trang bớt lặp.
 
 ### 6.1 Ba câu hỏi, ba chỗ trả lời

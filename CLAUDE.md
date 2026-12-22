@@ -76,8 +76,8 @@ is a bug to fix now.
 | Tasks — mô tả dài của **chat với app**, `CHAT-01`…`CHAT-34` (chờ ADR-136) | `work/backlog_CHAT.md`; thứ tự, mức và cổng: `master_plan/CHAT_master_plan_banh_cuon_ba_thanh.md` (T-283) |
 | Tasks — mô tả dài của **trang Yêu thích**, `YT-01`…`YT-07`, kèm thứ tự, mức và ai làm | `work/backlog_done/backlog_YT.md` (T-348) |
 | Tasks — mô tả dài của **trang Khoản chi**, `KC-01`…`KC-19`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_done/backlog_KC.md` (T-363) |
-| Tasks — mô tả dài của **trang Tổng quan theo kỳ**, `TQ-01`…`TQ-14`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_TQ.md` (T-389) |
-| Tasks — mô tả dài của **trang Nhân viên**, `NV-01`…`NV-13`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_NV.md` (T-394) |
+| Tasks — mô tả dài của **trang Tổng quan theo kỳ**, `TQ-01`…`TQ-14`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_done/backlog_TQ.md` (T-389) |
+| Tasks — mô tả dài của **trang Nhân viên**, `NV-01`…`NV-16`, kèm bảng đối chiếu với DB · BE · FE, thứ tự, mức và ai làm | `work/backlog_NV.md` (T-394) |
 | Tasks — mô tả dài của **sửa trang Món yêu thích** theo bản thiết kế ui-ux-pro-max, `YEUTHICH-01`…`YEUTHICH-10`, kèm thứ tự, mức và ai làm | `work/backlog_mon_yeu_thich.md` (T-426) |
 | Tasks — mô tả dài của **trang gọi món QR** `/ban/[ma]` theo bản thiết kế ui-ux-pro-max, `QR-01`…`QR-17`, kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog_done/backlog-qr.md` (T-427) |
 | Tasks — mô tả dài của **trang Vận hành** `/chu-quan/van-hanh` theo bản thiết kế ui-ux-pro-max, `VH-01`…`VH-24` (đợt 2 từ VH-15, T-443), kèm bảng đối chiếu với API · FE, thứ tự, mức và ai làm | `work/backlog_done/backlog-van-hanh.md` (T-429) |

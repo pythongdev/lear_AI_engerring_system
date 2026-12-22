@@ -95,6 +95,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
+- [ ] NV-15 **Trang Nhân viên chưa theo luật nhìn gọn ADR-152: mọi nút cao 32 px và link 17–20 px (dưới 44 px), thẻ không sát mép dưới `sm`, danh sách và lịch chấm công là bảng cuộn ngang ở 390 px, *Tài khoản chờ duyệt* đứng sau khối số** — L1 (FE chỉ bày), Claude mở 2026-12-22 từ số đo NV-13; Codex làm, Claude duyệt · [mô tả](backlog_NV.md#nv-15)
+- [ ] NV-16 **Khối *Tiền công* trên hồ sơ nhân viên còn ghi *"chờ chủ quán chốt (C26)"* dù §8.12 điểm 5 (2026-12-10) đã chốt máy không tính, chủ quán tự điền; hồ sơ chưa bày nhịp trả và sổ tiền công** — L1 (FE chỉ bày số backend, `GET /wage-book` đã có), Claude mở 2026-12-22 từ NV-13; Codex làm, Claude duyệt · [mô tả](backlog_NV.md#nv-16)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog_done/backlog-don-khach-luot.md#dkl-02)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
@@ -110,6 +112,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Claude làm (chủ repo giao thẳng 2026-12-21; lane ghi Codex làm), sau TKK-03, lane mở 2026-12-10 ở T-436; **xong 2026-12-22** (ADR-170) · [mô tả](#tkk-04)
+- [x] NV-13 **Trang Nhân viên chưa được nghiệm thu chính thức: chưa có bảng đối chiếu từng khối với bản mẫu và câu tiền công (C26) chưa được hỏi lại** — L1, chủ repo yêu cầu 2026-12-22 (*"làm tiếp NV-13"*); Claude làm, chỉ đọc và ghi kết quả, không sửa `fe/` · [mô tả](backlog_NV.md#nv-13); **xong 2026-12-22** (Claude, chưa duyệt độc lập): chụp lại sáng · tối ở 1440 và 390 px, không lỗi console, không cuộn ngang, bốn chỗ NV-14 đạt; C26 không còn mở (§8.12 điểm 5) nên không hỏi; lệch thành NV-15 · NV-16
+- [x] T-525 **Chủ quán không nhận ca chưa lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền được** — L2 (quyền bốn cửa sản xuất và hai cửa tiền, I-012), chủ repo chọn 2026-12-22 sau T-515; Claude tự làm · [chi tiết](#t-525); **xong 2026-12-22** (Claude, worktree `T-525`, chưa duyệt độc lập): sáu cửa sang `quay_hoac_chu_quan`, hợp đồng 0.120.0
 - [x] YEUTHICHMOI-13 **Dòng yêu thích rời thực đơn không hiện được tên món và lựa chọn** — L2, Claude thiết kế, cần chọn phương án trước, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-13) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; chủ repo chọn đổi hợp đồng, ADR-169)
 - [x] YEUTHICHMOI-12 **Khối *Tạo món yêu thích* thiếu dải bốn bước của bản thiết kế** — L1, Codex làm, Claude duyệt, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-12) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-11 **Trang Yêu thích sau khi sửa chưa được nghiệm thu so với bản thiết kế mới** — L1, Claude, sau YEUTHICHMOI-01…06 · YEUTHICHMOI-10, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-11) · **xong 2026-12-22** (Claude, chưa duyệt độc lập; mở YEUTHICHMOI-12, YEUTHICHMOI-13)
@@ -966,6 +970,42 @@ commit thứ hai (thẻ và nút một khung, đánh dấu chọn chuyển lên 
 Ảnh và script: `../lean_wt/_claude_logs/T-514/`. Thấy ngoài task: thẻ bàn sắp phục vụ ghi *· 0đ* dù đơn có tiền — chưa tra.
 
 <a id="t-512"></a>
+### T-525 — Chủ quán không nhận ca vẫn lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền
+
+T-515 để lại hai câu hỏi của phiếu (*Unknowns*), Claude hỏi chủ repo 2026-12-22 trong câu hỏi có sẵn phương án. Chủ repo chọn:
+*"Mở cả ba"* — lùi mẻ (`sanxuat/lui_me`), chuyển phần đã làm (`sanxuat/chuyen`), ghi và huỷ ghi bánh làm sai
+(`sanxuat/ghi_lam_sai` · `sanxuat/huy_ghi_lam_sai`) mở cho chủ quán không nhận ca; và *"Mở cả hai"* — tính tiền
+(`phien/tinh_tien`) và thu tiền đóng phiên (`hoadon/dong`) cũng vậy. Sáu cửa sang `quay_hoac_chu_quan`. **Không đổi:** `don/huy`
+và các cửa tiền khác của quầy (`hoadon/trao_tai_quay`, `hoadon/hoan`, `hoadon/thu_no`, `hoadon/tra_lai`…) — chủ repo chỉ được
+hỏi về *Tính tiền* và *Thu tiền* ở trang Vận hành. Mức L2: quyền của cửa ghi chạm tiền (I-012: vết vẫn mang người bấm), ma trận
+quyền và hợp đồng. Thực hiện: Claude, worktree `../lean_wt/T-525`, nhánh `T-525`, nền `75ceee59`.
+
+**Acceptance** (viết trước khi làm):
+- A1 — Test backend (đỏ trước khi đổi Need): chủ quán không nhận ca lùi mẻ, chuyển, ghi và huỷ ghi bánh làm sai đều đạt, vết
+  mang người là chủ quán; người ngoài quầy không phải chủ quán bị 403 `not_on_counter_duty` ở cả bốn cửa.
+- A2 — Test backend: chủ quán không nhận ca tính tiền (200) rồi đóng phiên (201), hoá đơn mang `person_id` là chủ quán; người
+  ngoài quầy không phải chủ quán bị 403 ở cả hai cửa.
+- A3 — Test backend: chủ quán không nhận ca vẫn bị 403 ở `don/huy` và ở cửa tạo đơn hộ tại bàn.
+- A4 — Ma trận quyền, hợp đồng, code khớp: Gate 1g xanh; ADR-090 và `shop-facts.md` ghi lời có ngày.
+- A5 — Test FE: trang Vận hành, chủ quán không nhận ca bấm *Tính tiền* gửi được.
+- A6 — `./scripts/gate.sh` xanh, be-check và fe-check PASS; chạy thật trên `make dev` bằng `chu@quan.test` **không** nhận ca.
+
+**Bàn giao (2026-12-22).** Thực hiện: Claude, worktree `../lean_wt/T-525`, nhánh `T-525`, nền `75ceee59`. Duyệt: **chưa có người
+duyệt độc lập**. Đổi: `LuiMe` · `Chuyen` · `GhiLamSai` · `HuyGhiLamSai` (`be/internal/sanxuat/service.go`), `TinhTien`
+(`be/internal/phien/service.go`), `Dong` (`be/internal/hoadon/service.go`) sang `authz.NeedCounterOrOwner`; sáu dòng ma trận và đoạn
+*Sửa đổi T-525* ở `02-vai-va-quyen.md`; bảng cửa ở `04-luong-tai-ban.md`, `06-duong-tien.md`, `07-san-xuat-theo-me.md`;
+`openapi.yaml` MINOR `0.119.0` → `0.120.0` (đổi từ `0.118.0` → `0.119.0` khi nhập lên P4A-01 sau YEUTHICHMOI-13; theo tiền lệ T-308, hợp đồng không ghi lớp ở sáu đường này) kèm dòng §7 ở
+`01-hop-dong-api.md`; ADR-090 *Sửa đổi 2026-12-22*; `shop-facts.md` §5, §5.4 và dòng nhật ký §7; hai câu ở `01-khung-fe.md`.
+Test: mới `TestI012_ChuQuanKhongNhanCaLuiChuyenGhiLamSai`, `TestI012_ChuQuanKhongNhanCaTinhVaThuTien` (đỏ 403 trước khi đổi Need,
+xanh sau); sửa `TestI012_CuaTaiBanPhaiDungQuay` (chủ quán còn bị chặn ở tạo đơn hộ), `TestI012_CuaSanXuatPhaiDungQuay` (chủ quán
+còn bị chặn ở huỷ đơn), `TestQC13_TramBepKhongCoCuaGhi`; FE ca *T-525* ở `thu-tien.test.tsx` (14/14). Bằng chứng: `./scripts/gate.sh`
+exit 0, be-check 41/41 gói, fe-check PASS. A6 trên `make dev`: quầy (`quay@quan.test`) giữ ca, tạo lượt *Giò bán rời ×1* ở Bàn 06
+(đơn 1986, phiên 1139); `chu@quan.test` `tai_quay:false` (`counter_duty_id: 0`): bấm mẻ 201 · lùi mẻ 2126 200 · bấm lại 201 · đem ra
+200 · tính tiền 200 (`due_vnd` 9000) · thu tiền 201 (hoá đơn 1446, `person_id` 6, tiền mặt 9000) · dọn bàn 200; huỷ đơn và tạo đơn
+hộ của chủ quán 403 `not_on_counter_duty`; `trang@quan.test` không nhận ca: tính tiền, thu tiền, lùi mẻ đều 403. Chuyển và ghi
+bánh làm sai chỉ chạy qua test (cần đơn huỷ có phần đã làm). Sau khi chạy: quầy rời ca, chủ quán nhận ca lại như trước; đơn thử 1986
+và hoá đơn 1446 (9.000đ) ở lại dữ liệu dev vì không xoá cứng.
+
 ### T-515 — Chủ quán không nhận ca vẫn bấm được *Bếp làm xong*
 
 Chủ repo 2026-12-21 (nguyên văn): *"Theo luật đã có, mẻ do người đứng quầy bấm và do chủ quán bấm."* Luật ghi trước đó nói
@@ -2369,7 +2409,7 @@ Scope: `db/migrations/`, `docs/product/2-db/34-luoc-do-doi-xoa-tai-khoan-khach.m
 nền P4A-01 `3629a417`; duyệt độc lập: chưa có. Đã làm: migration `20261221120000_bo_cot_giao_cu` bỏ sáu CHECK rồi bốn cột
 `delivery_*` của `customer_account`, lùi dựng lại cột rỗng, CHECK và quyền UPDATE theo cột; BE bỏ route, handler, cửa `LuuGiao`,
 truy vấn `sql/luu_giao` (chủ repo chạy lệnh xoá), ba trường `Profile`; hợp đồng bỏ path, `CustomerDelivery`, ba trường
-`CustomerProfile`, `0.119.0` → `0.120.0` (đổi từ `0.117.0` → `0.118.0`, rồi `0.119.0`, khi gộp P4A-01 sau YEUTHICHMOI-09 và YEUTHICHMOI-13; ADR của việc này đổi từ 169 thành 170 vì YEUTHICHMOI-13 đã lấy số 169). Scope mở rộng, có lý do: sqlc sinh lại `models.go` của mọi miền và
+`CustomerProfile`, `0.120.0` → `0.121.0` (đổi từ `0.117.0` → `0.118.0`, rồi `0.119.0`, `0.120.0`, khi gộp P4A-01 sau YEUTHICHMOI-09, YEUTHICHMOI-13 và T-525; ADR của việc này đổi từ 169 thành 170 vì YEUTHICHMOI-13 đã lấy số 169). Scope mở rộng, có lý do: sqlc sinh lại `models.go` của mọi miền và
 `be/sqlc.yaml`; `be/internal/apierr/apierr.go` (sáu dòng ánh xạ tên ràng buộc đã bỏ); hai test `be/cmd/server/`
 (`t264_khach_test.go` chuyển sang sổ địa chỉ, `tkk02_khach_test.go` có `TestI048_TKK04_CuaDemVaTruongCuDaBo`);
 `db/tests/t432_text_length.sql`; `01-hop-dong-api.md` §7; tài liệu `23-…` ghi CHECK đã bỏ; 6 file test FE bỏ ba trường khỏi bản

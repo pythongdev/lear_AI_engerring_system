@@ -87,6 +87,9 @@ quầy không đổi lớp. Xem ADR-097 *Sửa đổi 2026-11-06*.
 **Sửa đổi T-515 (2026-12-21, chủ repo):** `sanxuat/bam_me` và cửa đọc `GET /counter/station-jobs`
 cũng thuộc lớp này — chủ quán bấm mẻ không cần nhận ca. Lùi mẻ, chuyển, ghi và huỷ ghi bánh làm sai,
 huỷ đơn và các cửa tiền giữ lớp `quay`. Xem ADR-090 *Sửa đổi 2026-12-21*.
+**Sửa đổi T-525 (2026-12-22, chủ repo chọn trong câu hỏi có sẵn phương án):** `sanxuat/lui_me`, `sanxuat/chuyen`,
+`sanxuat/ghi_lam_sai`, `sanxuat/huy_ghi_lam_sai`, `phien/tinh_tien` và `hoadon/dong` cũng thuộc lớp này. Còn giữ `quay`:
+`don/huy`, tạo đơn hộ tại bàn và các cửa tiền khác của quầy (trao tại quầy, hoàn, thu nợ, trả lại…). Xem ADR-090 *Sửa đổi 2026-12-22*.
 Trả từng phiên bàn, tiền đơn, tiền đã ra, bàn trống và lịch sử đem ra; không thêm cửa ghi.
 
 **Cửa đọc nhắc kiểm tra nguyên liệu (T-201, 2026-10-19, phiếu Claude):**
@@ -189,9 +192,9 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `don/nha_hen` | `quay` | Phiếu T-142 (thiết kế ADR-091, Claude, 2026-10-09); `shop-facts.md` §5.2 điểm 5 — máy POS nhả đơn điện thoại tới giờ nhắc |
 | `don/roi_quan` | `quay` | `05-vong-doi.md` §5.2 dòng *Đang thực hiện → Đang giao*; `shop-facts.md` §6.7 (U-023) |
 | `don/tu_choi` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.2; T-308 — quầy hoặc chủ quán từ chối đơn chờ xác nhận |
-| `phien/tinh_tien` | `quay` | `05-vong-doi.md` §5.3 — quầy tính tổng phiên |
+| `phien/tinh_tien` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.3 — quầy tính tổng phiên · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |
 | `hoadon/nhap_bu` | `quay_hoac_chu_quan` | ADR-099 và sửa đổi 2026-10-13; nhập bù sổ giấy |
-| `hoadon/dong` | `quay` | `05-vong-doi.md` §5.3 — đóng phiên đã thu hoặc cho nợ |
+| `hoadon/dong` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.3 — đóng phiên đã thu hoặc cho nợ · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |
 | `ban/da_don` | `nguoi_quan` | `05-vong-doi.md` §5.3; `U-055`; suy luận của phiên, ADR-087 điểm 7 |
 | `vongdoi/chuyen_don` | `theo_cua_goi` | `I-016`; ADR-087 điểm 3 |
 | `vongdoi/chuyen_phien` | `theo_cua_goi` | `I-016`; ADR-087 điểm 3 |
@@ -212,11 +215,11 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `tratruoc/dung` | `theo_cua_goi` | ADR-089 điểm 1; ADR-087 điểm 3 |
 | `sanxuat/no_don` | `theo_cua_goi` | `05-vong-doi.md` §5.2 · §5.4; ADR-090 — nổ cùng giao dịch duyệt hoặc tạo đơn đã xác nhận |
 | `sanxuat/bam_me` | `quay_hoac_chu_quan` | `shop-facts.md` §5.4 (sửa đổi 2026-12-21); `05-vong-doi.md` §5.4; ADR-090 *Sửa đổi 2026-12-21* (T-515) — người đứng quầy hoặc chủ quán bấm mẻ, bếp chỉ đọc |
-| `sanxuat/lui_me` | `quay` | `shop-facts.md` §5.4; `05-vong-doi.md` §5.4; ADR-090 — quầy lùi mẻ |
+| `sanxuat/lui_me` | `quay_hoac_chu_quan` | `shop-facts.md` §5.4; `05-vong-doi.md` §5.4; ADR-090 — quầy lùi mẻ · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |
 | `sanxuat/ra_ban` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.4; `shop-facts.md` §5.4 (S-5, sửa đổi 2026-11-06); ADR-090 điểm 4 — số cái từng thứ cho một bàn |
-| `sanxuat/chuyen` | `quay` | `shop-facts.md` §5.4; ADR-090 điểm 7 — quầy chọn đích; gồm đơn lẻ là suy luận của phiên |
-| `sanxuat/ghi_lam_sai` | `quay` | `shop-facts.md` §5.4; ADR-077; ADR-090 — quầy quyết không có nơi nhận |
-| `sanxuat/huy_ghi_lam_sai` | `quay` | ADR-077; ADR-090 điểm 6 — quầy huỷ ghi chú là suy luận của phiên |
+| `sanxuat/chuyen` | `quay_hoac_chu_quan` | `shop-facts.md` §5.4; ADR-090 điểm 7 — quầy chọn đích; gồm đơn lẻ là suy luận của phiên · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |
+| `sanxuat/ghi_lam_sai` | `quay_hoac_chu_quan` | `shop-facts.md` §5.4; ADR-077; ADR-090 — quầy quyết không có nơi nhận · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |
+| `sanxuat/huy_ghi_lam_sai` | `quay_hoac_chu_quan` | ADR-077; ADR-090 điểm 6 — quầy huỷ ghi chú là suy luận của phiên · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |
 | `don/huy` | `quay` | `05-vong-doi.md` §5.2; ADR-090 — huỷ đơn đã xác nhận hoặc đang thực hiện |
 | `vongdoi/chuyen_viec` | `theo_cua_goi` | `05-vong-doi.md` §5.4; `I-016`; ADR-090 — một cửa sở hữu trạng thái việc |
 | `nguyenlieu/them_thu` | `chu_quan` | `shop-facts.md` §8.4 — chủ quán tự nhập số liệu (2026-09-04); kế hoạch AD_BE §4; phiếu P3A-02 |

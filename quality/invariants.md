@@ -1188,7 +1188,7 @@ Mệnh đề của **mảng quản trị** — sổ nguyên liệu ở mức *s�
   **Sửa 2026-12-01 (T-389, chủ repo chọn trong câu hỏi có sẵn phương án):** máy được **hiện** một *gợi ý lượng mua* =
   mức dùng trung bình như vế 2026-11-22 × số ngày muốn đủ (con số **người nhập**) − hiệu số, cùng ước tiền — **tính lúc
   đọc, không cất**, ghi rõ *gợi ý, chủ quán quyết*. Vẫn cấm: cất con số tính ra, tự đặt hàng, tự tắt món, đổi con số
-  nguyên liệu. Lời: `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-01*; cơ chế: ADR của TQ-01 (`work/backlog_TQ.md`).
+  nguyên liệu. Lời: `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-01*; cơ chế: ADR của TQ-01 (`work/backlog_done/backlog_TQ.md`).
 - **Sửa một con số đã nhập là một lần cập nhật.** Nó để lại bản trước, bản sau, lý do và người sửa
   theo `I-018`; không có đường sửa đè.
 

@@ -34,8 +34,8 @@ hai cửa của `vongdoi` nhận `pgx.Tx` của cửa gọi, không mở giao d�
 | `don/tao_luot_goi` | thêm `sales_order`, `order_line`, `order_line_component`, `order_line_option`, `table_session`, `table_session_member` | `quay_hoac_khach` |
 | `don/duyet` | không; gọi cửa chuyển đơn và phiên | `quay` |
 | `don/tu_choi` | không; gọi cửa chuyển đơn | `quay` |
-| `phien/tinh_tien` | không; gọi cửa chuyển phiên | `quay` |
-| `hoadon/dong` | thêm `bill`; gọi cửa chuyển phiên | `quay` |
+| `phien/tinh_tien` | không; gọi cửa chuyển phiên | `quay_hoac_chu_quan` (T-525, 2026-12-22) |
+| `hoadon/dong` | thêm `bill`; gọi cửa chuyển phiên | `quay_hoac_chu_quan` (T-525, 2026-12-22) |
 | `ban/da_don` | sửa `table_session_member.cleaned_at` | `nguoi_quan` |
 | `vongdoi/chuyen_don` | sửa `sales_order.status` | `theo_cua_goi` |
 | `vongdoi/chuyen_phien` | sửa `table_session.status`, `table_session_member.session_closed` | `theo_cua_goi` |
