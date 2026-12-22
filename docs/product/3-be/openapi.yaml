@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.120.0
+  version: 0.121.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -12634,14 +12634,16 @@ components:
     FavouriteLine:
       type: object
       description: >-
-        Dòng gốc đã chuẩn hoá, không có giá hay ảnh. Đúng một mã món hoặc combo khác null.
+        Dòng gốc đã chuẩn hoá, không có giá. Đúng một mã món hoặc combo khác null.
         option_ids xếp tăng; dòng combo trả []. portions của dòng món là []; của combo theo id suất tăng,
         tổng suất giữ nguyên như gia.Tinh nhận, một nhóm lớn có thể tách thành nhiều nhóm cùng hình.
         available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán. item_name là tên món, hoặc tên
         combo với dòng combo; option_names cùng thứ tự option_ids. Tên đọc từ bảng thực đơn lúc đọc, kể cả
-        món đã ngừng bán, combo hay lựa chọn đã ẩn; không cất vào yêu thích (ADR-169). Chỉ để hiện: lệnh ghi
-        và POST /price-quotes không nhận tên.
-      required: [favourite_line_id, menu_item_id, menu_combo_id, option_ids, portions, quantity, available, unavailable_code, item_name, option_names]
+        món đã ngừng bán, combo hay lựa chọn đã ẩn; không cất vào yêu thích (ADR-169). image_url là đường đọc
+        ảnh hiện hành của món (/menu-items/{id}/image) hay combo (/menu-combos/{id}/image), null khi chưa có
+        ảnh; đọc lúc đọc kể cả món đã ngừng bán hay combo đã ẩn, suất không mang ảnh (ADR-170). Chỉ để hiện:
+        lệnh ghi và POST /price-quotes không nhận tên hay ảnh.
+      required: [favourite_line_id, menu_item_id, menu_combo_id, option_ids, portions, quantity, available, unavailable_code, item_name, option_names, image_url]
       additionalProperties: false
       properties:
         favourite_line_id:
@@ -12679,6 +12681,8 @@ components:
           type: array
           items:
             type: string
+        image_url:
+          type: [string, 'null']
     FavouriteLinePortion:
       type: object
       description: >-

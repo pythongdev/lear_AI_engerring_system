@@ -20,7 +20,7 @@ const menu: Menu = { categories: [], items: [
   { menu_item_id: 17, item_name: "Bánh cuốn", quantity: 3, option_groups: [nhan], surcharges: [] },
   { menu_item_id: 19, item_name: "Giò bán rời", quantity: 1, option_groups: [], surcharges: [] },
 ] }] };
-const tim: Dong = { favourite_line_id: 1, menu_item_id: 17, menu_combo_id: null, quantity: 1, option_ids: [12], portions: [], available: true, unavailable_code: null,
+const tim: Dong = { favourite_line_id: 1, menu_item_id: 17, menu_combo_id: null, quantity: 1, option_ids: [12], portions: [], available: true, unavailable_code: null, image_url: null,
   item_name: "Bánh cuốn", option_names: menu.items.flatMap((m) => m.option_groups).flatMap((g) => g.options).filter((o) => o.menu_option_id === 12).map((o) => o.option_name) };
 const bo = (lines: Dong[]): HopBo => ({ kind: "rieng", bo: { favourite_set_id: 7, kind: "rieng", name: "Bộ của tôi", image_key: null, lines } });
 let reduce = false;

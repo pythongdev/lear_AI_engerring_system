@@ -22,6 +22,14 @@ func pointerID(id pgtype.Int8) *int64 {
 	return &id.Int64
 }
 
+// duongAnh: câu đọc dòng trả chuỗi rỗng khi món · combo chưa có ảnh; hợp đồng ghi null (ADR-170).
+func duongAnh(url string) *string {
+	if url == "" {
+		return nil
+	}
+	return &url
+}
+
 func (r repository) findLine(ctx context.Context, customer, id int64) (int64, error) {
 	return r.DocTim(ctx, sqlcgen.DocTimParams{ID: id, CustomerAccountID: customer})
 }
@@ -85,7 +93,7 @@ func (r repository) load(ctx context.Context, customer int64) (Favourites, error
 		line := FavouriteLine{FavouriteLineID: row.ID, MenuItemID: pointerID(row.MenuItemID),
 			MenuComboID: pointerID(row.MenuComboID), Quantity: row.Quantity,
 			OptionIDs: append([]int64{}, row.OptionIds...), Portions: append([]FavouriteLinePortion{}, children[row.ID]...),
-			ItemName: row.ItemName, OptionNames: append([]string{}, row.OptionNames...)}
+			ItemName: row.ItemName, OptionNames: append([]string{}, row.OptionNames...), ImageURL: duongAnh(row.ImageUrl)}
 		if row.FavouriteSetID.Valid {
 			bySet[row.FavouriteSetID.Int64] = append(bySet[row.FavouriteSetID.Int64], line)
 		} else {

@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Heart, Plus } from "lucide-react";
 import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
 import { guiDong, hienDong, KHOA, soanDong, useGiaCacNhom, type Menu } from "@/components/khach/yeu-thich/du-lieu";
-import { moTaNgan, tenDong, tienDong } from "@/components/khach/yeu-thich/the";
+import { anhDong, moTaNgan, tenDong, tienDong } from "@/components/khach/yeu-thich/the";
 import type { DongSoan } from "@/components/shared/bo-soan-mon";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
@@ -42,8 +42,7 @@ export function DaiYeuThich({ menu, menuReadAt, them }: { menu: Menu; menuReadAt
       const d = guiDong(dong), h = hienDong(dong);
       const ten = tenDong(h, menu);
       const moTa = moTaNgan(h, menu);
-      const anh = dong.menu_combo_id !== null ? menu.combos.find((c) => c.menu_combo_id === dong.menu_combo_id)?.image_url
-        : menu.items.find((m) => m.menu_item_id === dong.menu_item_id)?.image_url;
+      const anh = anhDong(h, menu);
       const i = conBan.indexOf(dong);
       const tienDongNay = i < 0 ? undefined : gia.data?.lines[i]?.line_total_vnd;
       const soan = dong.available ? soanDong(d, menu) : undefined;

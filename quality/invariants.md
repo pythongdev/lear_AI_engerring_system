@@ -1910,6 +1910,10 @@ bán vẫn đọc ra `available=false` với mã ấy.
 (`item_name`, `option_names`) đọc từ bảng thực đơn lúc đọc, kể cả món đã ngừng bán (`TestI045_DongMangTenKeCaNgungBan`); bảng yêu thích vẫn
 không cất tên, nên câu *không giá, không tên, không ảnh* của dữ liệu yêu thích giữ nguyên.
 
+*Sửa 2026-12-22, YEUTHICHMOI-14, Claude Code (ADR-170, chủ repo nêu lỗi "Món ngừng bán không hiện ảnh"):* thân đọc **được** mang
+đường ảnh `image_url` của món · combo, kể cả món đã ngừng bán và combo đã ẩn (`TestI045_DongMangAnhKeCaNgungBan`); chốt *thân đọc
+không chứa* của helper `doc` nay chỉ còn `_vnd`, `price`, `image_code`. Bảng yêu thích vẫn không cất khoá ảnh.
+
 *Viết ở YT-04, 2026-11-20, Claude Code — QC-17 đòi test backend mang mã mệnh đề; ADR-145 cũ ghi "không thêm bất biến", nay đổi.*
 
 ### I-046 — Mỗi khoản con của mục chi theo dõi lượng là ĐÚNG MỘT thứ của sổ nguyên liệu, mang ĐÚNG tên và trạng thái ngừng của thứ ấy; thứ đã ngừng dùng không nhận con số mới hay sửa con số cũ

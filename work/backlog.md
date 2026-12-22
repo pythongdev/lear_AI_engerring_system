@@ -110,6 +110,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] YEUTHICHMOI-14 **Món yêu thích đã ngừng bán hiện khung *Chưa có ảnh* thay vì ảnh xám của món** — L2, Claude thiết kế và làm, mở 2026-12-22 theo lời chủ repo *"Món ngừng bán không hiện ảnh"* · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-14) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; ADR-170, hợp đồng 0.121.0)
 - [x] T-525 **Chủ quán không nhận ca chưa lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền được** — L2 (quyền bốn cửa sản xuất và hai cửa tiền, I-012), chủ repo chọn 2026-12-22 sau T-515; Claude tự làm · [chi tiết](#t-525); **xong 2026-12-22** (Claude, worktree `T-525`, chưa duyệt độc lập): sáu cửa sang `quay_hoac_chu_quan`, hợp đồng 0.120.0
 - [x] YEUTHICHMOI-13 **Dòng yêu thích rời thực đơn không hiện được tên món và lựa chọn** — L2, Claude thiết kế, cần chọn phương án trước, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-13) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; chủ repo chọn đổi hợp đồng, ADR-169)
 - [x] YEUTHICHMOI-12 **Khối *Tạo món yêu thích* thiếu dải bốn bước của bản thiết kế** — L1, Codex làm, Claude duyệt, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-12) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập)

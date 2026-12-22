@@ -20,6 +20,14 @@ export function tenDong(d: DongHien, menu: Menu) {
     : menu.items.find((m) => m.menu_item_id === d.menu_item_id)?.item_name) ?? "Món không còn trên thực đơn";
 }
 
+// Ảnh của dòng: đường backend trả cùng dòng đã lưu, kể cả món đã ngừng bán (ADR-170); null là chưa có ảnh, không tra
+// thực đơn. Dòng đang soạn (không có trường) mới tra GET /menu.
+export function anhDong(d: DongHien, menu: Menu) {
+  if (d.image_url !== undefined) return d.image_url;
+  return d.menu_combo_id !== undefined ? menu.combos.find((m) => m.menu_combo_id === d.menu_combo_id)?.image_url
+    : menu.items.find((m) => m.menu_item_id === d.menu_item_id)?.image_url;
+}
+
 // Tên lựa chọn của một món (hay một suất): tên backend trả nếu có, không thì tra nhóm lựa chọn của món trên GET /menu.
 function tenCacLuaChon(ids: number[], coTen: string[] | undefined, mon: { option_groups: Menu["items"][number]["option_groups"] } | undefined) {
   return ids.map((v, i) => coTen?.[i] ?? mon?.option_groups.flatMap((g) => g.options).find((o) => o.menu_option_id === v)?.option_name ?? "Lựa chọn không còn trên thực đơn");
@@ -81,12 +89,11 @@ export function TheDong({ dong, query, index, menu, moiDangNhap, them }: ThaoTac
   const api = useApi(); const ghi = useGhiYeuThich(moiDangNhap);
   const d = guiDong(dong), h = hienDong(dong); const ten = tenDong(h, menu);
   const mon = menu.items.find((m) => m.menu_item_id === dong.menu_item_id);
-  const combo = menu.combos.find((m) => m.menu_combo_id === dong.menu_combo_id);
   const params = { path: { favourite_line_id: dong.favourite_line_id } };
   const sua = (quantity: number) => ghi.gui(() => call(api.PUT("/customer-accounts/current/favourites/{favourite_line_id}", { params, body: doiSoLuong(d, quantity, menu) })));
   return <article aria-label={ten} className="yt-favourite-card" data-available={dong.available}>
     <div className="yt-photo">
-      <AnhSanPham ten={ten} combo={dong.menu_combo_id !== null} imageUrl={mon?.image_url ?? combo?.image_url} className="yt-photo-image" />
+      <AnhSanPham ten={ten} combo={dong.menu_combo_id !== null} imageUrl={anhDong(h, menu)} className="yt-photo-image" />
       <Button variant="ghost" className="yt-heart" aria-label={`Bỏ ${ten} khỏi yêu thích`} disabled={ghi.busy}
         onClick={() => void ghi.gui(() => call(api.POST("/customer-accounts/current/favourites/{favourite_line_id}/removal", { params })))}><span><Heart aria-hidden="true" /></span></Button>
     </div>
@@ -119,11 +126,9 @@ export function TheDong({ dong, query, index, menu, moiDangNhap, them }: ThaoTac
 // Dạng Danh sách / Gọn của một món yêu thích: cùng dữ liệu, cùng giá backend, cùng hàm thêm giỏ như thẻ.
 export function DongMon({ dong, query, index, menu, them, gon }: Omit<ThaoTac, "moiDangNhap"> & { dong: Dong; query: GiaNhom; index: number; gon: boolean }) {
   const h = hienDong(dong); const ten = tenDong(h, menu);
-  const mon = menu.items.find((m) => m.menu_item_id === dong.menu_item_id);
-  const combo = menu.combos.find((m) => m.menu_combo_id === dong.menu_combo_id);
   const moTa = moTaNgan(h, menu);
   return <li className="yt-row-item" aria-label={ten} data-available={dong.available}>
-    {!gon && <div className="yt-thumb"><AnhSanPham ten={ten} combo={dong.menu_combo_id !== null} imageUrl={mon?.image_url ?? combo?.image_url} className="yt-photo-image" /></div>}
+    {!gon && <div className="yt-thumb"><AnhSanPham ten={ten} combo={dong.menu_combo_id !== null} imageUrl={anhDong(h, menu)} className="yt-photo-image" /></div>}
     <div className="yt-row-main">
       <p className="yt-row-name">{ten} <span className="yt-row-qty">×{dong.quantity}</span></p>
       {!gon && <p className="yt-row-sub">{!dong.available && <><span className="yt-row-off">Tạm hết</span> · </>}{moTa || "Không có lựa chọn"}</p>}

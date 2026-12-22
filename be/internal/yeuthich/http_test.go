@@ -60,6 +60,7 @@ type dong struct {
 	UnavailableCode *string  `json:"unavailable_code"`
 	ItemName        string   `json:"item_name"`
 	OptionNames     []string `json:"option_names"`
+	ImageURL        *string  `json:"image_url"`
 }
 
 type bo struct {
@@ -220,11 +221,12 @@ func (k khung) doc(token string) tatCa {
 	if st != 200 {
 		k.t.Fatalf("đọc yêu thích: %d %s", st, body)
 	}
-	// ADR-145 điểm 3 cấm giá và ảnh của thực đơn; khoá ảnh trình bày khách chọn cho bộ (image_key) là ADR-168;
-	// tên món · combo · lựa chọn (item_name, option_names) được mang từ ADR-169.
-	for _, cam := range []string{"_vnd", "price", "image_url", "image_code"} {
+	// ADR-145 điểm 3 cấm giá; khoá ảnh trình bày khách chọn cho bộ (image_key) là ADR-168; tên món · combo · lựa chọn
+	// (item_name, option_names) được mang từ ADR-169; đường ảnh của món · combo (image_url) từ ADR-170 (2026-12-22,
+	// YEUTHICHMOI-14) — khoá tệp image_code vẫn không lộ ra.
+	for _, cam := range []string{"_vnd", "price", "image_code"} {
 		if strings.Contains(body, cam) {
-			k.t.Fatalf("thân đọc yêu thích mang %q — ADR-145 điểm 3 cấm giá, ảnh thực đơn: %s", cam, body)
+			k.t.Fatalf("thân đọc yêu thích mang %q — ADR-145 điểm 3 cấm giá, ADR-170 cấm khoá tệp ảnh: %s", cam, body)
 		}
 	}
 	var out tatCa
@@ -678,5 +680,49 @@ func TestI045_DongMangTenKeCaNgungBan(t *testing.T) {
 		if p.ItemName != want || fmt.Sprint(p.OptionNames) != fmt.Sprint(opts) {
 			t.Fatalf("suất của combo (món %d): tên %q, lựa chọn %v", p.MenuItemID, p.ItemName, p.OptionNames)
 		}
+	}
+}
+
+// ADR-170 (YEUTHICHMOI-14): dòng yêu thích mang đường ảnh của món · combo đọc lúc đọc, kể cả món đã ngừng bán và combo
+// đã ẩn (rời GET /menu); chưa có ảnh thì null; suất của combo không mang ảnh.
+func TestI045_DongMangAnhKeCaNgungBan(t *testing.T) {
+	k := dung(t)
+	a := k.khach("0987000414")
+	k.thaTim(a, mon(k.m.cuon, 1, k.m.thuong, k.m.thit))
+	k.thaTim(a, mon(k.m.trung, 1, k.m.chay))
+	k.thaTim(a, k.combo(1))
+	if st, body := k.goi(a, "POST", "/customer-accounts/current/favourite-sets", map[string]any{
+		"kind": "rieng", "name": "Có món có ảnh", "lines": []any{mon(k.m.trung, 1, k.m.chay)}}); st != 200 {
+		t.Fatalf("tạo bộ: %d %s", st, body)
+	}
+	k.coVet(func(tx pgx.Tx) error {
+		if _, err := tx.Exec(k.ctx, `UPDATE shop.menu_item SET image_code = 'images/menu-items/0123456789abcdef0123456789abcdef.jpg',
+			discontinued_at = now() WHERE id = $1`, k.m.trung); err != nil {
+			return err
+		}
+		_, err := tx.Exec(k.ctx, `UPDATE shop.menu_combo SET image_code = 'images/menu-combos/0123456789abcdef0123456789abcdef.png',
+			hidden_at = now(), hidden_by_person_id = current_setting('shop.actor_person_id')::bigint WHERE id = $1`, k.m.combo)
+		return err
+	})
+	all := k.doc(a)
+	if len(all.Lines) != 3 || len(all.Sets) != 1 || len(all.Sets[0].Lines) != 1 {
+		t.Fatalf("đọc lại: %+v", all)
+	}
+	if all.Lines[0].ImageURL != nil {
+		t.Fatalf("món chưa có ảnh phải là image_url null: %q", *all.Lines[0].ImageURL)
+	}
+	anhMon := fmt.Sprintf("/menu-items/%d/image", k.m.trung)
+	for _, n := range []dong{all.Lines[1], all.Sets[0].Lines[0]} {
+		if n.Available || n.ImageURL == nil || *n.ImageURL != anhMon {
+			t.Fatalf("dòng món đã ngừng bán phải vẫn có ảnh %s: %+v", anhMon, n)
+		}
+	}
+	cb := all.Lines[2]
+	if anhCombo := fmt.Sprintf("/menu-combos/%d/image", k.m.combo); cb.Available || cb.ImageURL == nil || *cb.ImageURL != anhCombo {
+		t.Fatalf("dòng combo đã ẩn phải vẫn có ảnh %s: %+v", anhCombo, cb)
+	}
+	_, body := k.goi(a, "GET", "/customer-accounts/current/favourites", nil)
+	if n := strings.Count(body, `"image_url"`); n != 4 {
+		t.Fatalf("image_url chỉ ở 4 dòng gốc (không ở suất combo), thấy %d: %s", n, body)
 	}
 }

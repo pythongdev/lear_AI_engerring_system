@@ -9054,6 +9054,9 @@ Database cấm `jsonb` ngoài cột `_image` (`QC` kiểu cột) và cấm xoá 
    *Sửa đổi 2026-12-22 (ADR-169, YEUTHICHMOI-13):* **tên** món · combo · lựa chọn không còn đọc từ `GET /menu` mà đi kèm
    dòng yêu thích lúc đọc (`item_name`, `option_names`), backend đọc từ bảng thực đơn kể cả dòng đã ngừng bán; vẫn **không
    cất** tên vào bảng yêu thích. Giá và ảnh món giữ như trên.
+   *Sửa đổi 2026-12-22 (ADR-170, YEUTHICHMOI-14):* **ảnh** món · combo cũng không còn đọc từ `GET /menu` cho dòng đã lưu mà
+   đi kèm dòng lúc đọc (`image_url`, đường đọc ảnh hiện hành, null khi chưa có ảnh), kể cả dòng đã ngừng bán; vẫn **không
+   cất** khoá ảnh vào bảng yêu thích. Giá giữ như trên.
 4. **Kiểm khi ghi bằng đúng bước kiểm của hàm giá**: món/combo/lựa chọn không có, nhóm thiếu lựa chọn, suất không khớp combo ⇒ cùng mã
    lỗi với `price-quotes`. Không viết bước kiểm thứ hai.
 5. **Món ngừng bán, combo ẩn, lựa chọn ẩn sau khi đã lưu:** dòng vẫn giữ và vẫn đọc ra, kèm cờ *không còn bán* do backend tính tại lúc
@@ -10368,6 +10371,8 @@ tới vẫn còn trong `menu_item` · `menu_combo` · `menu_option`.
    migration.
 3. **FE lấy tên từ dòng đọc ra**, không tra `GET /menu` cho dòng đã lưu; chỉ dòng khách đang soạn ở màn dựng (chưa lưu) còn
    tra thực đơn. Ảnh món và nhóm lựa chọn để đổi vẫn từ `GET /menu`.
+   *Sửa đổi 2026-12-22 (ADR-170, YEUTHICHMOI-14):* ảnh món · combo của dòng đã lưu nay cũng đi kèm dòng (`image_url`), FE
+   không tra `GET /menu` để lấy ảnh dòng đã lưu nữa; nhóm lựa chọn để đổi vẫn từ `GET /menu`.
 4. **Lệnh ghi và tính giá không đổi**: thân `POST` · `PUT` yêu thích và `POST /price-quotes` vẫn chỉ mang hình dòng; FE không
    gửi tên (trường lạ vẫn bị bỏ qua như cũ).
 5. **Chữ hiện không đổi**: dòng không còn bán vẫn ghi *Tạm hết hôm nay* bất kể `unavailable_code` (lời chủ repo).
@@ -10379,3 +10384,34 @@ tới vẫn còn trong `menu_item` · `menu_combo` · `menu_option`.
 - *Đường đọc tên riêng theo danh sách mã.* Thêm một lời gọi và một cửa đọc cho đúng dữ liệu đã đọc trong cùng giao dịch.
 
 **Applies to:** `YEUTHICHMOI-13` · ADR-145 · ADR-084 · ADR-102.
+
+## ADR-170 — Dòng yêu thích mang đường ảnh của món hay combo, đọc lúc đọc kể cả dòng đã ngừng bán; không cất ảnh
+
+**Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `YEUTHICHMOI-14`, mức **L2**). Chủ repo nêu lỗi cùng ngày: *"Món ngừng
+bán không hiện ảnh"*. Cách sửa là thiết kế của phiên theo đúng khuôn ADR-169; chủ repo chưa duyệt từng điểm. Không hỏi lại vì
+điều tra chỉ ra một phương án (xem *Context*).
+
+**Context:** ADR-169 điểm 3 để ảnh món của dòng yêu thích vẫn đọc từ `GET /menu`. Món ngừng bán và combo ẩn rời `GET /menu`,
+nên thẻ yêu thích của chúng hiện khung *Chưa có ảnh* thay vì ảnh làm xám như bản thiết kế
+(`docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html`, thẻ `TheDong` có `data-off="true"`). Ảnh cất trong kho
+tệp (ADR-142), khoá ở `menu_item.image_code` · `menu_combo.image_code`; hai cửa công khai `GET /menu-items/{id}/image` ·
+`GET /menu-combos/{id}/image` đọc khoá theo mã, **không lọc** ngừng bán hay ẩn (`be/internal/menu/anh_mon.go`,
+`be/internal/combo/anh_combo.go`). Vậy thiếu đúng một thứ: FE không biết món ngừng bán có ảnh hay không.
+
+**Decision:**
+1. **`FavouriteLine` thêm `image_url`** (bắt buộc, chuỗi hay null): `/menu-items/{id}/image` cho dòng món,
+   `/menu-combos/{id}/image` cho dòng combo khi có `image_code`; null khi chưa có ảnh. Cùng hình `image_url` của `GET /menu`.
+   Suất của combo (`FavouriteLinePortion`) **không** mang ảnh — thẻ chỉ hiện ảnh combo.
+2. **Đọc lúc đọc**, trong cùng câu đọc dòng của ADR-169, không lọc ngừng bán hay ẩn; chủ quán đổi ảnh thì dòng theo ảnh mới.
+   **Không cất** khoá ảnh vào bảng yêu thích, không migration; thân đọc vẫn không lộ `image_code` (khoá tệp).
+3. **Không mở cửa ảnh mới, không đổi hai cửa ảnh**: chúng đã trả ảnh cho món ngừng bán và combo ẩn.
+4. **FE ưu tiên ảnh dòng mang** cho dòng đã lưu; dòng khách đang soạn ở màn dựng vẫn tra `GET /menu`. Dòng hết bán hiện ảnh
+   làm xám bằng CSS có sẵn. Lệnh ghi và `POST /price-quotes` không mang ảnh.
+
+**Rejected alternatives:**
+- *Giữ khung "Chưa có ảnh" như lệch cố ý.* Chủ repo nêu đúng chỗ này là lỗi.
+- *FE tự ghép `/menu-items/{id}/image` cho mọi dòng.* Không biết món có ảnh hay không, nên món chưa có ảnh sẽ gọi một cửa trả
+  lỗi `menu_item_image_missing` và hiện ảnh gãy thay vì khung trống.
+- *`GET /menu` trả cả món ngừng bán.* Như ADR-169: đổi nghĩa thực đơn cho mọi màn khách.
+
+**Applies to:** `YEUTHICHMOI-14` · ADR-169 · ADR-145 · ADR-142 · ADR-084.

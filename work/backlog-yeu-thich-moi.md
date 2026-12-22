@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — sửa trang Yêu thích của khách theo bản thiết kế mới (`YEUTHICHMOI-01`…`YEUTHICHMOI-13`)
+# Sổ mô tả — sửa trang Yêu thích của khách theo bản thiết kế mới (`YEUTHICHMOI-01`…`YEUTHICHMOI-14`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-20 bởi T-513**.
 Lane **YEUTHICHMOI** (*yêu thích mới*, tên đủ chữ như lane `YEUTHICH` trước — chủ repo 2026-12-09; mã viết liền vì các
@@ -90,6 +90,7 @@ xanh**; đổi nhãn hay vai thì sửa test cùng bước và nói lý do. Mọ
 | YEUTHICHMOI-11 | Nghiệm thu cả trang trên app chạy, so với bản thiết kế | L1 | Claude | 01…06 · 10 (07 khi `U-139` đóng) | — |
 | YEUTHICHMOI-12 | Khối *Tạo món yêu thích* thiếu dải bốn bước của bản thiết kế | L1 | Codex làm, Claude duyệt | 11 | — |
 | YEUTHICHMOI-13 | Dòng yêu thích rời thực đơn không hiện được tên món và lựa chọn | L2 | Claude thiết kế | 11 | — |
+| YEUTHICHMOI-14 | Món yêu thích đã ngừng bán không hiện ảnh | L2 | Claude thiết kế và làm | 13 | — |
 
 <a id="yeuthichmoi-01"></a>
 ## YEUTHICHMOI-01 — Cỡ chữ, lời mở, dải ba số đếm và các trạng thái
@@ -508,6 +509,48 @@ gói (chạy riêng); Vitest: hai ca `YEUTHICHMOI-13` ở `yeu-thich.test.tsx` c
 một ca ở `qr-yeu-thich.test.tsx` và một ca ở `dung-dia.test.tsx` (đều đỏ khi đưa file sửa về HEAD); `fe-check` 1583 ca; ảnh
 390 px sáng/tối thẻ món · thẻ bộ cạnh mẫu và số đo (không cuộn ngang, không điều khiển dưới 44 px, không lỗi trang, không
 còn chữ *không còn trên thực đơn*) ở `../lean_wt/_claude_logs/YEUTHICHMOI-13/`; `./scripts/gate.sh` xanh.
+
+## YEUTHICHMOI-14 — Món yêu thích đã ngừng bán không hiện ảnh
+
+**Vì sao.** Lời chủ repo 2026-12-22: *"Món ngừng bán không hiện ảnh"*. Món ngừng bán và combo ẩn rời `GET /menu`, mà ảnh
+thẻ yêu thích tra `image_url` của `GET /menu` (`TheDong`, `DongMon` ở `fe/src/components/khach/yeu-thich/the.tsx`; dải yêu
+thích `/ban/[ma]`), nên thẻ hiện khung *Chưa có ảnh* thay vì ảnh làm xám như thẻ `data-khoi="TheDong" data-off="true"` của
+[bản thiết kế][html]. YEUTHICHMOI-13 ghi đây là lệch cố ý (ADR-169 điểm 3).
+
+**Điều tra trước khi chọn (2026-12-22, Claude).** Ảnh cất trong kho tệp (ADR-142), khoá ở cột `menu_item.image_code` ·
+`menu_combo.image_code`. Hai cửa đọc ảnh `GET /menu-items/{id}/image` · `GET /menu-combos/{id}/image` là công khai và chỉ
+đọc khoá theo mã, **không lọc** ngừng bán hay ẩn (`be/internal/menu/anh_mon.go` `DocAnh`, `be/internal/combo/anh_combo.go`
+`DocAnh`). Vậy không cần mở cửa mới — chỉ còn một phương án: dòng yêu thích mang đường ảnh, như ADR-169 mang tên.
+
+**Acceptance.**
+- A1 — `FavouriteLine` (dòng gốc, cả trong bộ) có `image_url`: `/menu-items/{id}/image` hay `/menu-combos/{id}/image` khi
+  món · combo có `image_code`, `null` khi chưa có ảnh. Đọc lúc đọc, **kể cả** món đã ngừng bán và combo ẩn; không cất, không
+  migration. Suất của dòng combo không mang ảnh. Test Go `TestI045_*` ở `be/internal/yeuthich/http_test.go` viết trước:
+  dòng món có ảnh đã ngừng bán vẫn có `image_url`, dòng chưa có ảnh là `null`. Chốt *thân đọc không chứa* của helper
+  `doc` bỏ `image_url` (giữ `image_code`, `_vnd`, `price`), sửa dòng *Verification* của I-045 cùng lượt.
+- A2 — Hợp đồng tăng MINOR `0.120.0` → `0.121.0`, ghi ở `01-hop-dong-api.md` §7; type FE sinh lại; Gate 1g xanh.
+- A3 — FE ưu tiên ảnh dòng mang (thẻ món, dòng bộ, dạng Danh sách · Gọn, dải yêu thích `/ban/[ma]`), dòng đang soạn vẫn tra
+  `GET /menu`; dòng hết bán hiện ảnh làm xám theo CSS có sẵn. Lệnh ghi và tính giá không mang ảnh. Test Vitest viết trước.
+- A4 — ADR-170 ở `docs/decisions.md`, kèm dòng *Sửa đổi* ở ADR-169 điểm 3 và ADR-145 điểm 3; bỏ câu lệch cố ý ở dòng
+  `/khach/yeu-thich` của `01-khung-fe.md` §2.
+- A5 — Ảnh 390 px sáng/tối thẻ món ngừng bán có ảnh xám; `./scripts/be-check.sh` chạy riêng (F-088), `./scripts/fe-check.sh`,
+  `./scripts/gate.sh` xanh.
+
+**Scope.** `be/internal/yeuthich/`, `docs/product/3-be/openapi.yaml`, `docs/product/3-be/01-hop-dong-api.md`,
+`docs/decisions.md`, `docs/product/4-fe/01-khung-fe.md`, `fe/src/lib/api/schema.ts`, `fe/src/components/khach/`,
+`fe/src/app/khach/yeu-thich/`, `fe/src/app/ban/`, `quality/invariants.md` (dòng *Verification* của I-045), `work/backlog.md`,
+`work/backlog-yeu-thich-moi.md`.
+**Nhận việc:** Claude 2026-12-22 (Codex hết hạn mức), **chưa duyệt độc lập**, worktree `../lean_wt/YEUTHICHMOI` nhánh
+`YEUTHICHMOI`, gốc `414ef306` (đã kéo P4A-01 có T-525, nên hợp đồng đi `0.120.0` → `0.121.0`). Backend: `DocDong`
+(`be/internal/yeuthich/sql/doc_dong.sql`) dựng đường ảnh từ `image_code` của `menu_item` · `menu_combo`, chuỗi rỗng khi chưa
+có ảnh, `duongAnh` ở `repository.go` đổi thành null; suất combo không mang ảnh. FE: `hienDong` (du-lieu.ts) mang `image_url`;
+`anhDong` (the.tsx) ưu tiên ảnh dòng mang, null không tra thực đơn, dòng đang soạn tra `GET /menu`; dùng ở `TheDong`,
+`DongMon` và dải yêu thích `/ban`. Bằng chứng: `TestI045_DongMangAnhKeCaNgungBan` (đỏ trước: dòng món ngừng bán `ImageURL`
+nil), 13/13 ca gói `yeuthich`, `./scripts/be-check.sh` 41/41 gói (chạy riêng); Vitest: ba ca `YEUTHICHMOI-14` ở
+`yeu-thich.test.tsx` và một ca ở `qr-yeu-thich.test.tsx` (bốn ca đỏ khi đưa ba file sửa về HEAD), fixture ba file test thêm
+`image_url`; `./scripts/fe-check.sh` 1588 ca; ảnh 390 px sáng/tối thẻ món ngừng bán có ảnh xám cạnh mẫu, `do.json` (ảnh
+tải 1200 px, không khung *Chưa có ảnh*, không cuộn ngang, không điều khiển dưới 44 px, không lỗi trang) ở
+`../lean_wt/_claude_logs/YEUTHICHMOI-14/`; `./scripts/gate.sh` xanh.
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html
 

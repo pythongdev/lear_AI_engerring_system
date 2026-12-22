@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**YEUTHICHMOI-14 (2026-12-22, Claude Code, ADR-170):** tăng MINOR `0.120.0` → `0.121.0`. `FavouriteLine` thêm `image_url` (bắt buộc, chuỗi hay null): đường đọc ảnh của món (`/menu-items/{id}/image`) hay combo (`/menu-combos/{id}/image`), null khi chưa có ảnh, đọc lúc đọc kể cả món đã ngừng bán và combo đã ẩn; suất `FavouriteLinePortion` không mang ảnh. Không thêm cửa: hai cửa đọc ảnh vốn không lọc ngừng bán hay ẩn. Lệnh ghi và `POST /price-quotes` không đổi.
+
 **T-525 (2026-12-22, chủ repo chọn, ADR-090 sửa đổi):** tăng MINOR `0.119.0` → `0.120.0` (đổi từ `0.118.0` → `0.119.0` khi nhập lên `P4A-01` sau YEUTHICHMOI-13, 2026-12-22); mở lớp `quay_hoac_chu_quan` cho `POST /production-batches/{id}/rollback`, `POST /station-job-transfers`, `POST /wrong-make-notes`, `POST /wrong-make-notes/{id}/cancellation`, `POST /table-sessions/{table_session_id}/bill-request` và `POST /table-sessions/{table_session_id}/closing` — chủ quán không cần nhận ca. Không đổi hình dữ liệu; sinh lại type FE.
 
 **T-515 (2026-12-21, chủ repo, ADR-090 sửa đổi):** tăng MINOR `0.116.0` → `0.117.0` (đổi từ `0.115.0` → `0.116.0` khi nhập lên `P4A-01` sau TKK-03, 2026-12-21); mở lớp `quay_hoac_chu_quan` cho `POST /production-batches` (bấm mẻ) và `GET /counter/station-jobs` (đọc việc trạm) — chủ quán không cần nhận ca. Không đổi hình dữ liệu; sinh lại type FE.

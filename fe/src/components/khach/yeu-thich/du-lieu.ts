@@ -24,12 +24,13 @@ export function guiDong(d: Dong): DongGui {
 
 // ADR-169: dòng để hiện = hình dòng gửi cộng tên backend đọc từ bảng thực đơn (kể cả món đã ngừng bán). Chỉ để hiện —
 // lệnh ghi và tính giá vẫn đi qua guiDong. Dòng đang soạn (chưa lưu) không có tên: hàm hiện tên tra GET /menu.
+// ADR-170: dòng đã lưu mang thêm đường ảnh (null = chưa có ảnh); dòng đang soạn không có trường này nên tra GET /menu.
 type Ten = { item_name?: string; option_names?: string[] };
 export type SuatHien = { menu_item_id: number; quantity: number; option_ids: number[] } & Ten;
-export type DongHien = { menu_item_id?: number; menu_combo_id?: number; quantity: number; option_ids?: number[]; portions?: SuatHien[] } & Ten;
+export type DongHien = { menu_item_id?: number; menu_combo_id?: number; quantity: number; option_ids?: number[]; portions?: SuatHien[]; image_url?: string | null } & Ten;
 export function hienDong(d: Dong): DongHien {
   const g = guiDong(d);
-  return { ...g, item_name: d.item_name, option_names: d.option_names,
+  return { ...g, item_name: d.item_name, option_names: d.option_names, image_url: d.image_url,
     ...(g.portions ? { portions: d.portions.map((p) => ({ menu_item_id: p.menu_item_id, quantity: p.quantity, option_ids: [...p.option_ids], item_name: p.item_name, option_names: p.option_names })) } : {}) };
 }
 

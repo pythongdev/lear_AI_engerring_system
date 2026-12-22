@@ -63,11 +63,20 @@ it("QR-09: có yêu thích — thẻ có tên, lựa chọn, giá backend; + th�
 
 it("YEUTHICHMOI-13: món đã ngừng bán (không còn trên menu) vẫn hiện tên và lựa chọn backend trả, nút Tạm hết hôm nay tắt", async () => {
   await mo({ status: 200, body: { sets: [], lines: [{ favourite_line_id: 7, menu_item_id: 99, menu_combo_id: null, option_ids: [991], portions: [],
-    quantity: 1, available: false, unavailable_code: "menu_item_discontinued", item_name: "Bánh cuốn tôm", option_names: ["Tôm"] }] } });
+    quantity: 1, available: false, unavailable_code: "menu_item_discontinued", item_name: "Bánh cuốn tôm", option_names: ["Tôm"], image_url: null }] } });
   const het = await dai().findByRole("button", { name: "Tạm hết hôm nay: Bánh cuốn tôm" }) as HTMLButtonElement;
   expect(het.disabled).toBe(true);
   expect(dai().getByText("Tôm")).toBeTruthy();
   expect(screen.queryByText(/không còn trên thực đơn/)).toBeNull();
+});
+
+it("YEUTHICHMOI-14: món đã ngừng bán hiện ảnh backend trả cùng dòng, không phải khung Chưa có ảnh", async () => {
+  await mo({ status: 200, body: { sets: [], lines: [{ favourite_line_id: 7, menu_item_id: 99, menu_combo_id: null, option_ids: [991], portions: [],
+    quantity: 1, available: false, unavailable_code: "menu_item_discontinued", item_name: "Bánh cuốn tôm", option_names: ["Tôm"],
+    image_url: "/menu-items/99/image" }] } });
+  await dai().findByRole("button", { name: "Tạm hết hôm nay: Bánh cuốn tôm" });
+  expect(dai().getByRole("img", { name: "Bánh cuốn tôm" }).getAttribute("src")).toContain("/api/menu-items/99/image");
+  expect(dai().queryByRole("img", { name: "Chưa có ảnh Bánh cuốn tôm" })).toBeNull();
 });
 
 it("QR-09: chưa đăng nhập (401) — thẻ mời đăng nhập, không có Xem hết", async () => {

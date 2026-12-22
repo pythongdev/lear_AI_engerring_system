@@ -6281,7 +6281,7 @@ export interface components {
             /** Format: int32 */
             quantity?: number;
         };
-        /** @description Dòng gốc đã chuẩn hoá, không có giá hay ảnh. Đúng một mã món hoặc combo khác null. option_ids xếp tăng; dòng combo trả []. portions của dòng món là []; của combo theo id suất tăng, tổng suất giữ nguyên như gia.Tinh nhận, một nhóm lớn có thể tách thành nhiều nhóm cùng hình. available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán. item_name là tên món, hoặc tên combo với dòng combo; option_names cùng thứ tự option_ids. Tên đọc từ bảng thực đơn lúc đọc, kể cả món đã ngừng bán, combo hay lựa chọn đã ẩn; không cất vào yêu thích (ADR-169). Chỉ để hiện: lệnh ghi và POST /price-quotes không nhận tên. */
+        /** @description Dòng gốc đã chuẩn hoá, không có giá. Đúng một mã món hoặc combo khác null. option_ids xếp tăng; dòng combo trả []. portions của dòng món là []; của combo theo id suất tăng, tổng suất giữ nguyên như gia.Tinh nhận, một nhóm lớn có thể tách thành nhiều nhóm cùng hình. available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán. item_name là tên món, hoặc tên combo với dòng combo; option_names cùng thứ tự option_ids. Tên đọc từ bảng thực đơn lúc đọc, kể cả món đã ngừng bán, combo hay lựa chọn đã ẩn; không cất vào yêu thích (ADR-169). image_url là đường đọc ảnh hiện hành của món (/menu-items/{id}/image) hay combo (/menu-combos/{id}/image), null khi chưa có ảnh; đọc lúc đọc kể cả món đã ngừng bán hay combo đã ẩn, suất không mang ảnh (ADR-170). Chỉ để hiện: lệnh ghi và POST /price-quotes không nhận tên hay ảnh. */
         FavouriteLine: {
             /** Format: int64 */
             favourite_line_id: number;
@@ -6297,6 +6297,7 @@ export interface components {
             unavailable_code: components["schemas"]["ErrorCode"] | null;
             item_name: string;
             option_names: string[];
+            image_url: string | null;
         };
         /** @description Một nhóm suất của dòng combo yêu thích: hình PriceLinePortion cộng tên món và tên lựa chọn (cùng thứ tự option_ids), đọc từ bảng thực đơn lúc đọc kể cả món đã ngừng bán (ADR-169). */
         FavouriteLinePortion: {

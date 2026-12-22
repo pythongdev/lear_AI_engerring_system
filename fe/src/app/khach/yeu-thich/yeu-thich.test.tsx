@@ -54,13 +54,15 @@ const menu = {
 // Tên backend đọc từ bảng thực đơn lúc đọc (ADR-169) — có cả món 9 và lựa chọn 91 đã ngừng bán, không có trên GET /menu.
 const TEN: Record<number, string> = { 1: "Bánh cuốn", 2: "Canh", 9: "Bánh cuốn tôm" };
 const TEN_CHON: Record<number, string> = { 11: "Thịt", 12: "Chay", 21: "Thường", 22: "Nhiều", 91: "Tôm" };
+// Đường ảnh backend trả cùng dòng (ADR-170): món có ảnh tải lên, kể cả khi đã ngừng bán; chưa có ảnh là null.
+const ANH: Record<number, string> = { 1: "/menu-items/1/image" };
 const dongMon = (id: number, menu_item_id: number, option_ids: number[], quantity: number, available = true, unavailable_code: string | null = null) =>
   ({ favourite_line_id: id, menu_item_id, menu_combo_id: null, option_ids, portions: [], quantity, available, unavailable_code,
-    item_name: TEN[menu_item_id], option_names: option_ids.map((v) => TEN_CHON[v]) });
+    item_name: TEN[menu_item_id], option_names: option_ids.map((v) => TEN_CHON[v]), image_url: ANH[menu_item_id] ?? null });
 const suatCo = (menu_item_id: number, quantity: number, option_ids: number[]) =>
   ({ menu_item_id, quantity, option_ids, item_name: TEN[menu_item_id], option_names: option_ids.map((v) => TEN_CHON[v]) });
 const dongCombo = { favourite_line_id: 102, menu_item_id: null, menu_combo_id: 5, option_ids: [], quantity: 1, available: true, unavailable_code: null,
-  item_name: "Suất giò", option_names: [], portions: [suatCo(1, 2, [11, 21]), suatCo(2, 1, [])] };
+  item_name: "Suất giò", option_names: [], image_url: null, portions: [suatCo(1, 2, [11, 21]), suatCo(2, 1, [])] };
 const yeuThich = {
   lines: [dongMon(101, 1, [11, 22], 2), dongCombo, dongMon(103, 9, [], 1, false, "menu_item_discontinued")],
   sets: [
@@ -551,5 +553,35 @@ describe("YEUTHICHMOI-13 dòng rời thực đơn hiện tên backend trả (ADR
     expect(screen.getByRole("listitem", { name: "Suất tôm" }).textContent).toContain("2 × Bánh cuốn tôm");
     expect(screen.getByRole("listitem", { name: "Bộ có món ngừng" }).textContent).toContain("1 × Bánh cuốn tôm (Tạm hết)");
     expect(document.body.textContent).not.toMatch(/không còn trên thực đơn/);
+  });
+});
+
+describe("YEUTHICHMOI-14 dòng đã ngừng bán hiện ảnh backend trả cùng dòng (ADR-170)", () => {
+  const coAnh = {
+    lines: [{ ...dongMon(401, 9, [91], 1, false, "menu_item_discontinued"), image_url: "/menu-items/9/image" },
+      { favourite_line_id: 402, menu_item_id: null, menu_combo_id: 6, option_ids: [], quantity: 1, available: false, unavailable_code: "menu_combo_hidden",
+        item_name: "Suất tôm", option_names: [], image_url: "/menu-combos/6/image", portions: [suatCo(9, 2, [91]), suatCo(2, 1, [])] },
+      dongMon(403, 2, [], 1)],
+    sets: [],
+  };
+  const anh = (vung: HTMLElement, ten: string) => within(vung).queryByRole("img", { name: ten })?.getAttribute("src") ?? null;
+  it("thẻ món và thẻ combo đã rời thực đơn hiện ảnh tải lên, không phải khung Chưa có ảnh", async () => {
+    mo(undefined, () => ({ status: 200, body: coAnh }));
+    const mon = await the("Bánh cuốn tôm");
+    expect(anh(mon, "Bánh cuốn tôm")).toContain("/api/menu-items/9/image");
+    expect(within(mon).queryByRole("img", { name: "Chưa có ảnh Bánh cuốn tôm" })).toBeNull();
+    expect(anh(await the("Suất tôm"), "Suất tôm")).toContain("/api/menu-combos/6/image");
+  });
+  it("image_url null thì không tra GET /menu để ghép ảnh tải lên", async () => {
+    mo(undefined, () => ({ status: 200, body: { lines: [{ ...dongMon(404, 1, [11, 21], 1), image_url: null }], sets: [] } }));
+    const mon = await the("Bánh cuốn");
+    expect(anh(mon, "Bánh cuốn") ?? "").not.toContain("/api/menu-items/1/image");
+  });
+  it("dạng Danh sách cũng hiện ảnh dòng đã ngừng bán", async () => {
+    mo(undefined, () => ({ status: 200, body: coAnh }));
+    await the("Bánh cuốn tôm");
+    for (const nhom of screen.getAllByRole("group", { name: /^Dạng hiển thị/ })) fireEvent.click(within(nhom).getByRole("button", { name: "Danh sách" }));
+    expect(anh(await screen.findByRole("listitem", { name: "Bánh cuốn tôm" }), "Bánh cuốn tôm")).toContain("/api/menu-items/9/image");
+    expect(anh(screen.getByRole("listitem", { name: "Suất tôm" }), "Suất tôm")).toContain("/api/menu-combos/6/image");
   });
 });

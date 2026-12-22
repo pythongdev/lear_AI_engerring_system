@@ -34,7 +34,7 @@ const mon = menu.items[0]; const combo = menu.combos[0];
 const tenChon = (ids: number[]) => ids.map((v) => menu.items.flatMap((m) => m.option_groups).flatMap((g) => g.options).find((o) => o.menu_option_id === v)?.option_name ?? "");
 const tenMon = (id: number) => menu.items.find((m) => m.menu_item_id === id)?.item_name ?? "";
 const dongMon: Dong = { favourite_line_id: 101, menu_item_id: 1, menu_combo_id: null, option_ids: [21, 11], quantity: 3, portions: [], available: true, unavailable_code: null,
-  item_name: "Bánh cuốn", option_names: tenChon([21, 11]) };
+  item_name: "Bánh cuốn", option_names: tenChon([21, 11]), image_url: null };
 const suatMacDinh = [{ menu_item_id: 1, option_ids: [11, 21], quantity: 2 }, { menu_item_id: 2, option_ids: [], quantity: 1 }];
 const dongCombo: Dong = { ...dongMon, favourite_line_id: 102, menu_item_id: null, menu_combo_id: 5, option_ids: [], quantity: 3, item_name: "Bữa sáng", option_names: [], portions: [
   { menu_item_id: 2, option_ids: [], quantity: 3, item_name: tenMon(2), option_names: [] },
