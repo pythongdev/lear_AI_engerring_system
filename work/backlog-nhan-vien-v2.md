@@ -172,6 +172,10 @@ chi tiết mỗi người dời vào hồ sơ, trang chính chỉ còn nhãn khi
   bản. Ca của `nhan-vien-cham-cong.test.tsx` giữ.
 - A5 — Ax-1…Ax-3.
 
+**Bàn giao (2026-12-23).** Claude, worktree `../lean_wt/NV2`; chưa duyệt độc lập. Mới: `nhan-vien-o-cong.tsx` (`NutOCong`, nhận ngày bất kỳ để
+NV2-05 dùng lại); `FormHuyCong` tách từ `HuyChamCong`. Test: khối *NV2-03* ở `nhan-vien-danh-sach.test.tsx`. Hộp huỷ ở lịch tháng
+thôi chặn đóng khi đang gửi (nút đã tắt trong lúc gửi).
+
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như NV2-02, thêm `nhan-vien-cham-cong-form.tsx`,
 `nhan-vien-cham-cong-du-lieu.ts`.
 

@@ -20,6 +20,7 @@ import type { useViec } from "./du-lieu-giao-viec";
 import { TienCong } from "./nhan-vien-tien-cong";
 import { trangThaiViec, ViecDuocGiao } from "./nhan-vien-viec";
 import { DaoTaoNguoi } from "./nhan-vien-dao-tao";
+import { NutOCong } from "./nhan-vien-o-cong";
 
 type DuLieu = {
   hoSo: ReturnType<typeof useHoSoNhanVien>;
@@ -47,12 +48,13 @@ export function quaHanTheoNguoi(viec: DuLieu["viec"], now: Date) {
 }
 
 // NV2-02 (ADR-172): bốn ô lọc thay bốn thẻ số, ba dạng xem, mỗi người một dòng; nhãn chỉ khi có chuyện.
-export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, canHoc, chon, duongHoSo, mo }: DuLieu & {
+export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, canHoc, homNay, chon, duongHoSo, mo }: DuLieu & {
   chon?: number; duongHoSo: (id: number) => string; mo: (url: string) => void;
 }) {
   const id = useId();
   const [loc, setLoc] = useState<Loc>("tat-ca");
   const [dang, setDang] = useState<DangXem>("danh-sach");
+  const [thongBao, bao] = useState("");
   const profiles = hoSo.data?.staff_profiles;
   const accounts = taiKhoan.data?.accounts;
   const quaHan = quaHanTheoNguoi(viec, new Date());
@@ -85,7 +87,7 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
     if (account?.status === "khoa") nhan.push("Đã khoá");
     if (!o && homNayHuy?.some((c) => c.worker_person_id === p.person_id)) nhan.push("Ô công đã huỷ");
     const congChu = !coCong ? chuaDoc(cong) : o ? o.arrived_at ? `✓ ${gioVietNam(o.arrived_at)}` : "Có" : "Chưa tick";
-    return { p, vai, nhan, congChu };
+    return { p, vai, nhan, congChu, o };
   });
   const xem = (p: HoSo) => <a href={duongHoSo(p.person_id)} aria-label={`Xem hồ sơ ${p.display_name}`}
     aria-current={chon === p.person_id ? "true" : undefined} className={`${lienKetCham} min-w-0 font-medium break-words underline-offset-4 hover:underline`}
@@ -103,13 +105,14 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
         : `Vai: ${chuaDoc(taiKhoan)}`)}
       {profiles && <br />}Ô công do chủ quán tick, không phải số người đang ở quán.
     </p>
+    {thongBao && <p role="status" className={leChu}>{thongBao}</p>}
     <ChuyenDangXem nhan="Dạng xem người làm" dangChon={dang} chon={setDang} className={leChu} />
     {!profiles && <p role="status" className={leChu}>{hoSo.isError ? "Chưa đọc được danh sách nhân viên." : "Đang đọc danh sách nhân viên…"}</p>}
     {profiles?.length === 0 && <p className={leChu}>Chưa có người làm nào.</p>}
     {profiles && profiles.length > 0 && ds?.length === 0 && <p className={leChu}>Không có ai trong nhóm này.</p>}
     {!!ds?.length && <ul aria-label="Danh sách nhân viên" data-dang={dang}
       className={dang === "the" ? "grid gap-3 sm:grid-cols-2 xl:grid-cols-3" : "divide-y border-y"}>
-      {ds.map(({ p, vai, nhan, congChu }) => <li key={p.person_id} data-person={p.person_id}
+      {ds.map(({ p, vai, nhan, congChu, o }) => <li key={p.person_id} data-person={p.person_id}
         className={`${dang === "the" ? `${theSatMep} rounded-lg border p-3` : "px-4 py-2"} ${chon === p.person_id ? "bg-muted/50" : ""}`}>
         <div className="flex items-center gap-3">
           {dang !== "gon" && <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-muted font-semibold">{p.display_name.slice(0, 1)}</span>}
@@ -119,7 +122,9 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
             {nhan.length > 0 && <ul aria-label={`Cần chú ý · ${p.display_name}`} className="mt-1 flex flex-wrap gap-1">
               {nhan.map((t) => <li key={t}><Badge variant="outline">{t}</Badge></li>)}</ul>}
           </div>
-          <span className="shrink-0 text-sm tabular-nums" aria-label={`Ô công hôm nay ${p.display_name}: ${congChu}`}>{congChu}</span>
+          {coCong ? <NutOCong nguoi={p} o={o} ngay={homNay} homNay={homNay} bao={bao} chu={o ? congChu : "Tick"}
+            nhan={o ? `Ô công hôm nay ${p.display_name}: ${congChu}` : `Tick có đi làm ${p.display_name} hôm nay`} />
+            : <span className="shrink-0 text-sm">{congChu}</span>}
         </div>
       </li>)}
     </ul>}

@@ -192,6 +192,6 @@ describe("NV-10 — chấm công tháng", () => {
     mo({ doc: () => ({ status, body: { code } }) });
     const lich = await screen.findByRole("region", { name: "Chấm công · Tháng 12/2026" });
     await within(lich).findByText(new RegExp(message));
-    expect(screen.queryByRole("button", { name: /Tick có đi làm/ })).toBeNull();
+    expect(within(lich).queryByRole("button", { name: /Tick có đi làm/ })).toBeNull();
   });
 });
