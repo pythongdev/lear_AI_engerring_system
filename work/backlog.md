@@ -100,6 +100,15 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] VH3-07 **Chưa có khối Từng bàn với sáu ô lọc và một thẻ mỗi bàn** — L1, Codex làm, Claude duyệt, sau VH3-06, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-07)
 - [ ] VH3-08 **Từng bàn chưa có dạng Danh sách, Gọn, Sơ đồ** — L1, Codex làm, Claude duyệt, sau VH3-07, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-08)
 - [ ] VH3-09 **Trang Vận hành chưa được nghiệm thu so với v3** — L1, Claude, sau VH3-08, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-09)
+- [ ] NV2-01 **Bản thiết kế Nhân viên v2 còn tám câu để mở, chưa có ADR đổi bố cục và dòng §2 chưa trỏ đích v2** — L1, Claude hỏi chủ repo, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-01)
+- [ ] NV2-02 **Nhân viên còn bốn thẻ số mỗi thẻ một nút Đọc lại và sáu dòng chi tiết mỗi người** — L1, Codex làm, Claude duyệt, sau NV2-01, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-02)
+- [ ] NV2-03 **Chưa tick công được ngay ở danh sách, phải mở hồ sơ tìm ngày** — L1, Codex làm, Claude duyệt, sau NV2-02, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-03)
+- [ ] NV2-04 **Hồ sơ nhân viên chèn giữa trang với chín phần nối nhau, chưa là ngăn có tám mục** — L1, Codex làm, Claude duyệt, sau NV2-03, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-04)
+- [ ] NV2-05 **Lịch chấm công tháng là danh sách 31 dòng ở điện thoại, chưa là lưới bảy cột** — L1, Codex làm, Claude duyệt, sau NV2-04, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-05)
+- [ ] NV2-06 **Form đánh giá, ghi chú, ẩn và ngày bắt đầu còn là hộp giữa màn, chưa là ngăn** — L1, Codex làm, Claude duyệt, sau NV2-05, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-06)
+- [ ] NV2-07 **Tài khoản nhân viên trải bốn nhóm ở cuối trang, chưa là một dòng và một ngăn** — L1, Codex làm, Claude duyệt, sau NV2-06, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-07)
+- [ ] NV2-08 **Khối Cần xử lý của Nhân viên chỉ có tài khoản chờ duyệt, chưa có việc quá hạn và chưa mở ngăn** — L1, Codex làm, Claude duyệt, sau NV2-07, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-08)
+- [ ] NV2-09 **Trang Nhân viên chưa được nghiệm thu so với v2** — L1, Claude, sau NV2-08, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-09)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
@@ -118,6 +127,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-527 **Bản thử Nhân viên v2 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"commit đi, viết backlog để code theo html"*) · [chi tiết](#t-527); **xong 2026-12-22**: sổ `work/backlog-nhan-vien-v2.md`, chín bước NV2-01…NV2-09 ở Ready
 - [x] T-526 **Bản thử Vận hành v3 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"ok với v3 hãy làm task để chuyển thành code"*) · [chi tiết](#t-526); **xong 2026-12-22**: sổ `work/backlog-van-hanh-v3.md`, chín bước VH3-01…VH3-09 ở Ready
 - [x] NV-16 **Khối *Tiền công* trên hồ sơ nhân viên còn ghi *"chờ chủ quán chốt (C26)"* dù §8.12 điểm 5 (2026-12-10) đã chốt máy không tính, chủ quán tự điền; hồ sơ chưa bày nhịp trả và sổ tiền công** — L1 (FE chỉ bày số backend, `GET /wage-book` đã có), Claude mở 2026-12-22 từ NV-13; Codex làm, Claude duyệt; Codex hết hạn mức tới 2027-01-10 nên Claude tự làm trong `../lean_wt/NV-16` (nhánh `NV-16` từ `P4A-01` `d2378e1`), chủ repo giao 2026-12-22 (*"hãy làm tiếp các task trong backlog trên"*) · [mô tả](backlog_done/backlog_NV.md#nv-16); **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập): bỏ câu C26, khối Tiền công bày nhịp trả và nguyên từng dòng sổ tiền công của người trong kỳ (`GET /wage-book`), không cộng tổng; link sang trang Hôm nay; vitest `nhan-vien` 178/178, gate worktree xanh gồm `fe-check`; đo dev 1440 · 390 px sáng · tối không lỗi, không dưới 44 px
 - [x] T-468 **Người đứng quầy chưa mở được trang Vận hành để nhận và duyệt đơn** — L1 (FE, cửa backend đã mở cho quầy), lời chủ repo 2026-12-11, mở lại 2026-12-22 (dòng cũ chưa từng có trong sổ, việc dở chỉ còn ở thư mục chính); Claude tự làm, chủ repo giao thẳng; chặn T-449 · T-463; **xong 2026-12-22**, chưa duyệt độc lập · [chi tiết](#t-468)
@@ -925,6 +935,23 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-527"></a>
+### T-527 — Backlog chuyển bản thử Nhân viên v2 thành code
+
+Chủ repo 2026-12-22, sau khi Claude dựng `docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html` (commit `60ca0937`;
+v1 giữ để so): *"commit đi, viết backlog để code theo html docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html"*.
+Claude mở lane `NV2` ở sổ riêng `work/backlog-nhan-vien-v2.md` theo khuôn lane `VH3` (T-526): v2 là nguồn so duy nhất; bảng đối
+chiếu khối v2 ↔ API ↔ FE thật ↔ bước; chín bước tuần tự vì cùng chạm `nhan-vien.tsx` · `nhan-vien-danh-sach.tsx`; không cửa mới,
+hợp đồng `0.122.0` không đổi. NV2-01 gom tám câu v2 còn để mở (năm câu ở cột ghi chú của bản thử, thêm lịch bảy cột thay danh
+sách 31 dòng của NV-15, màn rộng, tick ngay ở danh sách và nút *Bây giờ*) và ADR đổi bố cục, vì bố cục bớt dòng ở trang chính mà
+ADR-152 điểm 7 bảo phải hỏi trước. Thực hiện: Claude, nhánh `P4A-01`, nền `60ca0937`; chỉ tài liệu, không đổi `fe/`.
+
+Acceptance viết trước khi làm:
+- A1 — Sổ `work/backlog-nhan-vien-v2.md` có link bản thiết kế, lời chủ repo nguyên văn, cách đọc, bảng đối chiếu, mỗi bước có
+  *Vì sao · Acceptance · Ai làm · Scope*.
+- A2 — Mỗi bước một dòng *Ready* ở file này; dòng §2 `CLAUDE.md` trỏ sổ mới.
+- A3 — `./scripts/gate.sh` xanh (Gate 1b mở được mọi link ở `CLAUDE.md`).
 
 <a id="t-526"></a>
 ### T-526 — Backlog chuyển bản thử Vận hành v3 thành code

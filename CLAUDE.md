@@ -86,6 +86,7 @@ is a bug to fix now.
 | Tasks — mô tả dài của **trang Yêu thích làm lại theo bản thiết kế mới** `/khach/yeu-thich` (`docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html`), `YEUTHICHMOI-01`…`YEUTHICHMOI-13`, kèm bảng đối chiếu khối · code · bước, thứ tự, mức và ai làm | `work/backlog_done/backlog-yeu-thich-moi.md` (T-513) |
 | Tasks — mô tả dài của **trang Tổng quan** `/chu-quan` theo bản thiết kế ui-ux-pro-max, `TQG-01`…`TQG-10`, kèm bảng đối chiếu khối · trang thật, thứ tự, mức và ai làm | `work/backlog_done/backlog-tong-quan.md` (T-492) |
 | Tasks — mô tả dài của **trang Vận hành làm lại theo bản thử v3** `/chu-quan/van-hanh` (`docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v3.html`), `VH3-01`…`VH3-09`, kèm bảng đối chiếu khối · API · FE · bước, thứ tự, mức và ai làm | `work/backlog-van-hanh-v3.md` (T-526) |
+| Tasks — mô tả dài của **trang Nhân viên làm lại theo bản thử v2** `/chu-quan/nhan-vien` (`docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html`), `NV2-01`…`NV2-09`, kèm bảng đối chiếu khối · API · FE · bước, thứ tự, mức và ai làm | `work/backlog-nhan-vien-v2.md` (T-527) |
 | Tasks — mô tả dài của **lược đồ admin**, `P2A-01`…`P2A-16` | `work/backlog_done/backlog_AD_DB.md`; thứ tự, mức và cổng: `master_plan/AD_DB_master_plan_banh_cuon_ba_thanh.md` (ADR-068) |
 | Câu hỏi cho chủ quán về mảng admin, và chỗ chủ quán trả lời | `work/backlog_done/admin-questions.md` §3 |
 | Scope of each task in flight | `work/scope/<ID>.txt` — one file per task, ignored by git (ADR-063) |
