@@ -178,29 +178,42 @@ describe("Vận hành", () => {
     await act(async () => tra());
     await waitFor(() => expect(btn.getAttribute("aria-busy")).toBe("false"));
   });
-  it("VH-04: bốn thẻ số đếm từ backend, Bánh còn thiếu chỉ Thịt · Mộc nhĩ · Chay; thẻ và thanh nhảy trỏ đúng khối", async () => {
+  // VH3-02 (thay hai ca VH-04 của bốn thẻ số và thanh nhảy, ADR-172): ca *số đơn chờ* và *bàn đang phục vụ* về nhóm của
+  // Việc tiếp theo ở VH3-03 · VH3-04; ca *hàng chờ lỗi không hiện 0* giữ ở ca dưới cho thanh còn thiếu khi bảng lỗi.
+  it("VH3-02: thanh còn thiếu năm ô — missing bàn đang phục vụ, đặt N, N nhiều bằng chữ, ô 0 mờ; cộng thử +N; mọi ô trỏ khối tồn tại", async () => {
+    mo(); await bang();
+    const thanh = screen.getByRole("navigation", { name: /^Còn thiếu/ });
+    expect(Array.from(thanh.querySelectorAll("[data-cot]")).map((x) => x.getAttribute("data-cot"))).toEqual(["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò"]);
+    expect(["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò"].map((c) => so(thanh, c))).toEqual(["14", "7", "14", "7", "7"]);
+    expect(o(thanh, "Thịt").querySelector("small")!.textContent).toBe("đặt 26");
+    expect(o(thanh, "Thịt").querySelector(".pill-nhieu")!.textContent).toBe("14 nhiều");
+    expect(thanh.textContent).not.toContain("*");
+    expect(o(thanh, "Thịt").getAttribute("aria-label")).toBe("Thịt: còn thiếu 14, đặt 26, 14 cái nhiều nhân — xem Tổng thiếu theo bàn");
+    for (const a of within(thanh).getAllByRole("link")) expect(document.getElementById(a.getAttribute("href")!.slice(1))).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Bàn C · 79.123đ" }));
+    expect(so(thanh, "Thịt")).toBe("25"); expect(o(thanh, "Thịt").querySelector("em")!.textContent).toBe("+11");
+    expect(o(thanh, "Thịt").getAttribute("aria-label")).toContain("còn thiếu 25, gồm 11 cộng thử");
+    expect(o(thanh, "Mộc nhĩ").querySelector("small")!.textContent).toBe("đặt 13");
+    fireEvent.click(nut("Bỏ chọn hết"));
+    expect(so(thanh, "Thịt")).toBe("14");
+  });
+  it("VH3-02: ô 0 mờ; không còn bốn thẻ số và thanh nhảy", async () => {
+    mo(() => ({ status: 200, body: { ...data, sessions: [phien(28, "serving", "D", [thu("Giò", undefined, { missing: 0, served: 13 })])] } }));
+    await bang();
+    const thanh = screen.getByRole("navigation", { name: /^Còn thiếu/ });
+    expect(o(thanh, "Giò").className).toBe("zero"); expect(so(thanh, "Giò")).toBe("0");
+    expect(o(thanh, "Thịt").className).toBe("zero");
+    expect(screen.queryByRole("group", { name: "Tóm tắt lúc này" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Đi tới khối" })).toBeNull();
+  });
+  it("VH3-02: bảng phục vụ lỗi thì năm ô hiện –, hàng chờ vẫn đọc và hiện đơn (T-334)", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 80, channel_code: "pickup", dining_table_id: null,
       created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 0, lines: [] };
-    mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [don] } }));
-    await bang();
-    const nhom = within(screen.getByRole("group", { name: "Tóm tắt lúc này" }));
-    const the = (nhan: string) => nhom.getByText(nhan).closest("a")!;
-    await waitFor(() => expect(the("Đơn chờ duyệt").textContent).toContain("1"));
-    expect(the("Bánh còn thiếu").querySelector("strong")!.textContent).toBe("28");
-    expect(the("Bàn đang phục vụ").textContent).toContain("trên 6 bàn");
-    expect(the("Bàn đang phục vụ").querySelector("strong")!.textContent).toBe("2");
-    expect(the("Bàn sắp phục vụ").querySelector("strong")!.textContent).toBe("1");
-    const nav = within(screen.getByRole("navigation", { name: "Đi tới khối" }));
-    for (const a of [...nhom.getAllByRole("link"), ...nav.getAllByRole("link")]) expect(document.getElementById(a.getAttribute("href")!.slice(1))).toBeTruthy();
-    expect(nav.getByRole("link", { name: /Cộng thử/ }).textContent).toBe("Cộng thử1");
-    expect(nav.getByRole("link", { name: "Tổng thiếu" }).getAttribute("aria-current")).toBe("true");
-  });
-  it("VH-04: hàng chờ lỗi thì thẻ Đơn chờ duyệt hiện –, không hiện 0", async () => {
-    mo(undefined, () => ({ status: 403, body: { code: "not_on_counter_duty" } }));
-    await bang();
-    const nhom = within(screen.getByRole("group", { name: "Tóm tắt lúc này" }));
-    await screen.findByText(/Chưa đọc được đơn chờ/);
-    expect(nhom.getByText("Đơn chờ duyệt").closest("a")!.querySelector("strong")!.textContent).toBe("–");
+    mo(() => ({ status: 403, body: { code: "not_on_counter_duty" } }), () => ({ status: 200, body: { ...hangRong, orders: [don] } }));
+    expect(await screen.findByRole("article", { name: "Đơn 80" })).toBeTruthy();
+    const thanh = screen.getByRole("navigation", { name: /^Còn thiếu/ });
+    await screen.findByText(/Chưa đọc được tình hình bàn/);
+    expect(["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò"].map((c) => so(thanh, c))).toEqual(["–", "–", "–", "–", "–"]);
   });
   it("luồng đứt báo mất kết nối; nối lại nhận hello thì đọc bảng mới", async () => {
     const moi = { ...data, sessions: [...data.sessions, phien(3, "waiting", "3")] };

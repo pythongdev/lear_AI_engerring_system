@@ -143,6 +143,14 @@ vì số của chúng đã có ở đầu các nhóm *Việc tiếp theo*.
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** `fe/src/app/chu-quan/_components/van-hanh.tsx`, `van-hanh.css`,
 `cot-van-hanh.ts`, `fe/src/app/chu-quan/van-hanh/`, dòng §2 của màn.
 
+**Nhận việc.** Claude tự làm 2026-12-22 (Codex không chạy được, chủ repo cho ở VH3-01), nhánh `VH3`; **chưa có người duyệt
+độc lập**. `ThanhConThieu` trong `van-hanh.tsx` thay `TheSo` + `ThanhNhay`; trạng thái bàn cộng thử dời lên
+`NoiDungTrangVanHanh` để thanh và Tổng thiếu cùng đọc. Lệch có lý do tới VH3-06: ô trỏ `#vh-thieu` (*Tổng thiếu theo bàn*), tên
+đọc *— xem Tổng thiếu theo bàn*, vì khối *Bếp cần làm* chưa có. Sửa kèm lỗi cũ VH-03: hộp *Mất kết nối* `w-full` cộng lề tràn
+12 px ở 390 px. Bằng chứng: ba ca `VH3-02` ở `van-hanh.test.tsx` (thay hai ca VH-04; ca *số đơn chờ*, *bàn đang phục vụ* về
+VH3-03 · VH3-04), ảnh 390 px sáng/tối vai chủ quán, vai quầy, bảng lỗi ở `../lean_wt/_claude_logs/VH3/02/` (dữ liệu giả qua
+`page.route`): không cuộn ngang, thanh dính dưới đầu trang; hai ô tick 22 px của *Cộng thử* cũ còn tới VH3-06.
+
 <a id="vh3-03"></a>
 ## VH3-03 — Khối *Việc tiếp theo* và nhóm *Duyệt*
 

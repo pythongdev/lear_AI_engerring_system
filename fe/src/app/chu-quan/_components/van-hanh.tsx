@@ -426,15 +426,10 @@ function LichSuDemRa({ history }: { history: BangVanHanh["serve_history"] }) {
     </>}
   </section>;
 }
-function NoiDung({ data, demRa, duocGhi = false, laChu = false }: { data?: BangVanHanh; demRa?: (chon: ChonDemRa) => void; duocGhi?: boolean; laChu?: boolean }) {
-  const [chon, doi] = useState<number[]>([]);
-  const [banTruoc, doiBanTruoc] = useState(data);
+function NoiDung({ data, chon, doi, demRa, duocGhi = false, laChu = false }: {
+  data?: BangVanHanh; chon: number[]; doi: (ids: number[]) => void; demRa?: (chon: ChonDemRa) => void; duocGhi?: boolean; laChu?: boolean;
+}) {
   const waiting = data?.sessions.filter((p) => p.service_group === "waiting") ?? [];
-  // Điều chỉnh cùng render khi bản đọc đổi để lựa chọn cũ không sống lại ở lần đọc sau.
-  if (data !== banTruoc) {
-    doiBanTruoc(data);
-    doi(chon.filter((id) => waiting.some((p) => p.table_session_id === id)));
-  }
   const serving = data?.sessions.filter((p) => p.service_group === "serving").sort((a, b) => Math.min(...a.tables.map((t) => t.dining_table_id)) - Math.min(...b.tables.map((t) => t.dining_table_id))) ?? [];
   const cot = tenCot.filter((c) => c !== "Khác" || data?.sessions.some((p) => p.items.some((i) => cotVanHanh(i).cot === "Khác")));
   return <>
@@ -445,41 +440,25 @@ function NoiDung({ data, demRa, duocGhi = false, laChu = false }: { data?: BangV
     {data && <><KhoiBanDangPhucVu serving={serving} cot={cot} /><SoDoBan data={data} /><LichSuDemRa history={data.serve_history} /></>}
   </>;
 }
-// Dải bốn thẻ số (VH-04): việc trước số — thẻ đơn chờ đứng đầu và nhấn. Chỉ đếm số backend trả, không tính tiền.
-// Bánh còn thiếu = tổng missing của Thịt · Mộc nhĩ · Chay ở bàn đang phục vụ (chủ repo, VH-01 c, 2026-12-09).
-const cotBanh: readonly CotVanHanh[] = ["Thịt", "Mộc nhĩ", "Chay"];
-function TheSo({ data }: { data?: BangVanHanh }) {
-  const hang = useHangChoChuQuan();
-  const serving = data?.sessions.filter((p) => p.service_group === "serving") ?? [];
-  const waiting = data?.sessions.filter((p) => p.service_group === "waiting") ?? [];
-  const banhThieu = serving.flatMap((p) => p.items).filter((i) => cotBanh.includes(cotVanHanh(i).cot)).reduce((n, i) => n + i.missing, 0);
-  const soBan = data ? data.sessions.reduce((n, p) => n + p.tables.length, 0) + data.empty_tables.length : 0;
-  const so = (v: number | undefined) => v === undefined ? "–" : String(v);
-  const the: { nhan: string; so: string; phu: string; den: string; nhan_manh?: boolean }[] = [
-    { nhan: "Đơn chờ duyệt", so: so(hang.data?.orders.length), phu: "Duyệt trước khi bếp làm", den: "#vh-cong-thu", nhan_manh: true },
-    { nhan: "Bánh còn thiếu", so: so(data && banhThieu), phu: "Ở bàn đang phục vụ", den: "#vh-thieu" },
-    { nhan: "Bàn đang phục vụ", so: so(data && serving.length), phu: data ? `trên ${soBan} bàn` : "", den: "#vh-phuc-vu" },
-    { nhan: "Bàn sắp phục vụ", so: so(data && waiting.length), phu: "Chưa ra món", den: "#vh-cong-thu" },
-  ];
-  return <div className="vh-kpis" role="group" aria-label="Tóm tắt lúc này">
-    {the.map((t) => <a key={t.nhan} href={t.den} className={`vh-kpi${t.nhan_manh ? " lead" : ""}`}><span>{t.nhan}</span><strong>{t.so}</strong><small>{t.phu}</small></a>)}
-  </div>;
-}
-
-// Thanh nhảy dính ngay dưới đầu trang; aria-current theo khối đang xem (IntersectionObserver, bỏ qua nếu trình duyệt không có).
-const mucNhay = [["vh-thieu", "Tổng thiếu"], ["vh-thu-tien", "Thu tiền"], ["vh-cong-thu", "Cộng thử"], ["vh-phuc-vu", "Đang phục vụ"], ["vh-so-do", "Sơ đồ"], ["vh-lich-su", "Lịch sử"]] as const;
-function ThanhNhay({ coBang }: { coBang: boolean }) {
-  const hang = useHangChoChuQuan();
-  const [dangXem, setDangXem] = useState<string>(mucNhay[0][0]);
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setDangXem(e.target.id); }), { rootMargin: "-140px 0px -60% 0px" });
-    mucNhay.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el); });
-    return () => io.disconnect();
-  }, [coBang]);
-  return <nav className="vh-jump" aria-label="Đi tới khối">
-    {mucNhay.map(([id, nhan]) => <a key={id} href={`#${id}`} aria-current={dangXem === id ? "true" : undefined}>{nhan}{id === "vh-cong-thu" && hang.data && <b>{hang.data.orders.length}</b>}</a>)}
-  </nav>;
+// VH3-02 (ADR-172, bản thử v3 ThanhConThieu): thanh dính dưới đầu trang là nơi duy nhất bày tổng còn thiếu năm cột. Số lớn =
+// cộng `missing` theo cột của bàn đang phục vụ, cộng thêm bàn đang cộng thử (+N thay *đặt N*); dòng nhỏ *đặt N* = cộng `ordered`.
+// Chỉ cộng đếm, không tiền. Chưa có bản đọc (lỗi hay đang đọc lần đầu) thì năm ô hiện –, hàng chờ vẫn chạy riêng (T-334).
+// Thay bốn thẻ số và thanh nhảy của VH-04. Chạm ô tới khối Tổng thiếu theo bàn — VH3-06 đổi khối ấy thành Bếp cần làm.
+function ThanhConThieu({ data, chon }: { data?: BangVanHanh; chon: Phien[] }) {
+  const tatCa = data?.sessions.filter((p) => p.service_group === "serving").flatMap((p) => p.items) ?? [];
+  const them = chon.flatMap((p) => p.items);
+  return <nav className="vh-thanh-thieu" aria-label="Còn thiếu — chạm để tới Tổng thiếu theo bàn">{cotTongThieu.map((c) => {
+    if (!data) return <a key={c} href="#vh-thieu" data-cot={c} className="zero" aria-label={`${c}: chưa đọc được số còn thiếu`}>
+      <span>{c}</span><span className="o"><strong>–</strong></span></a>;
+    const its = thuCot(tatCa, c), phu = cong(thuCot(them, c), "missing");
+    const v = cong(its, "missing") + phu, dat = cong(its, "ordered");
+    const nhieu = cong(its.filter((i) => i.extra_filling), "missing");
+    return <a key={c} href="#vh-thieu" data-cot={c} className={v ? undefined : "zero"}
+      aria-label={`${c}: còn thiếu ${v}${phu ? `, gồm ${phu} cộng thử` : `, đặt ${dat}`}${nhieu ? `, ${nhieu} cái nhiều nhân` : ""} — xem Tổng thiếu theo bàn`}>
+      <span>{c}</span>
+      <span className="o"><strong>{v}</strong><small>{phu ? <em>+{phu}</em> : `đặt ${dat}`}</small>{nhieu > 0 && <span className="pill-nhieu">{nhieu} nhiều</span>}</span>
+    </a>;
+  })}</nav>;
 }
 
 export function TrangVanHanh() {
@@ -528,6 +507,16 @@ function NoiDungTrangVanHanh() {
   const duocGhi = !phien.isError && !!phien.data?.ok && (phien.data.data.is_owner || phien.data.data.counter_duty_id != null);
   const [chonDemRa, setChonDemRa] = useState<ChonDemRa | null>(null);
   const [ketQua, setKetQua] = useState("");
+  // Bàn đang cộng thử: giữ ở đây vì thanh còn thiếu (VH3-02) và Tổng thiếu cùng đọc. Chỉ trên màn, không ghi gì.
+  const data = query.data;
+  const [chon, doi] = useState<number[]>([]);
+  const [banTruoc, doiBanTruoc] = useState(data);
+  const waiting = data?.sessions.filter((p) => p.service_group === "waiting") ?? [];
+  // Điều chỉnh cùng render khi bản đọc đổi để lựa chọn cũ không sống lại ở lần đọc sau.
+  if (data !== banTruoc) {
+    doiBanTruoc(data);
+    doi(chon.filter((id) => waiting.some((p) => p.table_session_id === id)));
+  }
   // Lề âm chỉ từ sm: khung chủ quán dưới sm không lề ngang (01-khung-fe §6 *Bề rộng điện thoại*), từ sm là p-6 (VH-12).
   const dau = useRef<HTMLElement>(null);
   const [caoDau, setCaoDau] = useState(72);
@@ -548,12 +537,11 @@ function NoiDungTrangVanHanh() {
     </header>
     <BaoMatKetNoi className="vh-bao-dut" tieuDe={query.data ? `Mất kết nối — đang hiện bản đọc lúc ${gioPhut(query.data.read_at)}` : "Mất kết nối"} moTa="Máy tự nối lại. Số trên màn có thể đã cũ." />
     <BaoNhanDon />
-    <TheSo data={query.data} />
-    <ThanhNhay coBang={!!query.data} />
+    <ThanhConThieu data={data} chon={waiting.filter((p) => chon.includes(p.table_session_id))} />
     {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc tình hình bàn…"}</p>}
     {query.isError && <Alert className="vh-alert" role="alert"><AlertDescription>Chưa đọc được tình hình bàn. {loiVanHanh(query.error as unknown as ApiFailure)}{query.data && ` Đang hiện bản đọc trước, lúc ${gio(query.data.read_at)}.`}</AlertDescription></Alert>}
     {query.data && query.isFetching && <p role="status">Đang đọc lại tình hình bàn…</p>}
-    <NoiDung data={query.data} duocGhi={duocGhi} laChu={!!phien.data?.ok && phien.data.data.is_owner} demRa={duocGhi ? (chon) => { setKetQua(""); setChonDemRa(chon); } : undefined} />
+    <NoiDung data={data} chon={chon} doi={doi} duocGhi={duocGhi} laChu={!!phien.data?.ok && phien.data.data.is_owner} demRa={duocGhi ? (chon) => { setKetQua(""); setChonDemRa(chon); } : undefined} />
     {ketQua && <p role="status" aria-label="Kết quả đem ra">{ketQua}</p>}
     {chonDemRa && duocGhi && <HopDemRa chon={chonDemRa} dong={() => setChonDemRa(null)} bao={setKetQua} docLai={() => { void query.refetch(); }} />}
   </div>;

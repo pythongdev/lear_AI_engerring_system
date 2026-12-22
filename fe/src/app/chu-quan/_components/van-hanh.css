@@ -78,42 +78,39 @@
 @keyframes vh-quay { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .trang-van-hanh .vh-icon-btn[aria-busy="true"] svg { animation:none; } }
 /* Báo đầu trang: khoảng mù, tạm dừng (nền cam nhạt + chữ, không chỉ màu); mất kết nối dùng biến thể destructive. */
-.trang-van-hanh .vh-bao, .trang-van-hanh .vh-bao-dut { margin:0 12px; font-size:14px; }
+/* Alert mang w-full; có lề ngang thì phải bỏ bề rộng cố định, không thì tràn 12 px ở 390 px (VH3-02 đo thấy). */
+.trang-van-hanh .vh-bao, .trang-van-hanh .vh-bao-dut { margin:0 12px; width:auto; font-size:14px; }
 .trang-van-hanh .vh-bao { background:var(--vh-warning-bg); color:var(--vh-warning-ink); border:1px solid color-mix(in oklch, var(--brand) 35%, transparent); }
 .trang-van-hanh .vh-bao b, .trang-van-hanh .vh-bao-dut b { font-size:16px; }
 .trang-van-hanh .vh-bao-nut { margin-top:8px; min-height:44px; }
 
-/* VH-04 — dải bốn thẻ số (bản thiết kế .kpis) và thanh nhảy dính (.jump) dưới đầu trang. */
-.trang-van-hanh .vh-kpis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:0 12px; }
-@media (min-width: 768px) { .trang-van-hanh .vh-kpis { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-.trang-van-hanh .vh-kpi {
-  display:flex; flex-direction:column; gap:4px; min-height:44px; padding:12px; border:1px solid var(--vh-line);
-  border-radius:12px; background:var(--vh-card); color:var(--vh-text); text-decoration:none;
+/* VH3-02 — thanh còn thiếu dính dưới đầu trang (bản thử v3 ThanhConThieu): năm ô đều nhau, chạm → khối bếp.
+   Thay dải bốn thẻ số và thanh nhảy của VH-04 (ADR-172). */
+.trang-van-hanh .vh-thanh-thieu {
+  position:sticky; top:var(--vh-dau-h, 72px); z-index:4; display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:4px; padding:8px 12px; background:var(--vh-bg); border-bottom:1px solid var(--vh-line);
 }
-.trang-van-hanh .vh-kpi span { font-size:14px; color:var(--vh-muted); }
-.trang-van-hanh .vh-kpi strong { font-size:24px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
-.trang-van-hanh .vh-kpi small { font-size:14px; color:var(--vh-muted); }
-/* VH-17: thẻ nhấn tô đặc như bản thiết kế — cùng cặp màu với nút chính (.vh-primary); chữ vẫn nói nghĩa (ADR-152 điểm 4). */
-.trang-van-hanh .vh-kpi.lead { border-color:var(--vh-accent); background:var(--vh-accent); color:var(--vh-on-accent); }
-.trang-van-hanh .vh-kpi.lead span, .trang-van-hanh .vh-kpi.lead small, .trang-van-hanh .vh-kpi.lead strong { color:inherit; }
-.trang-van-hanh .vh-jump {
-  position:sticky; top:var(--vh-dau-h, 72px); z-index:4; display:flex; gap:8px; overflow-x:auto; padding:8px 12px;
-  background:color-mix(in oklch, var(--vh-bg) 92%, transparent); backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--vh-line); scrollbar-width:none;
+.trang-van-hanh .vh-thanh-thieu a { min-width:0; display:flex; flex-direction:column; gap:4px; color:var(--vh-text); text-decoration:none; }
+.trang-van-hanh .vh-thanh-thieu a > span:first-child { text-align:center; font-size:14px; line-height:20px; }
+.trang-van-hanh .vh-thanh-thieu .o {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:44px;
+  padding:4px 0; border-radius:8px; background:var(--vh-field);
 }
-/* VH-18: viên nền nhạt không viền như bản thiết kế; mục đang xem đảo nền chữ. */
-.trang-van-hanh .vh-jump a {
-  flex:none; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 12px; border:0;
-  border-radius:999px; background:var(--vh-field); font-size:14px; font-weight:600; color:var(--vh-text); text-decoration:none; white-space:nowrap;
+.trang-van-hanh .vh-thanh-thieu strong { font-size:20px; line-height:28px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-thanh-thieu small { font-size:14px; line-height:20px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-thanh-thieu em { font-style:italic; font-weight:700; }
+.trang-van-hanh .vh-thanh-thieu a.zero .o { background:transparent; border:1px solid var(--vh-line); }
+.trang-van-hanh .vh-thanh-thieu a.zero strong { font-weight:500; color:var(--vh-muted); }
+.trang-van-hanh .pill-nhieu {
+  display:inline-block; max-width:100%; margin-top:4px; padding:0 4px; border-radius:999px; font-size:14px; line-height:20px;
+  font-weight:600; background:var(--brand-soft); color:var(--brand-soft-foreground); white-space:nowrap;
 }
-.trang-van-hanh .vh-jump a[aria-current="true"] { background:var(--vh-text); color:var(--vh-bg); border-color:var(--vh-text); }
-.trang-van-hanh .vh-jump b { min-width:20px; padding:0 8px; border-radius:999px; background:var(--vh-accent); color:var(--vh-on-accent); text-align:center; font-size:14px; }
 /* VH-12 — dưới sm thẻ khối sát hai mép: bỏ bo góc và viền hai bên, giữ kẻ trên dưới; chữ trong thẻ lề 12 px
    (01-khung-fe §6 *Bề rộng điện thoại*, cùng ý với theSatMep/leChu của khung-trang.ts). */
 @media (max-width: 639px) {
   .trang-van-hanh .vh-card { border-radius:0; border-left:0; border-right:0; padding:8px 12px; }
 }
-.trang-van-hanh .vh-khoi { scroll-margin-top:calc(var(--vh-dau-h, 72px) + 64px); }
+.trang-van-hanh .vh-khoi { scroll-margin-top:calc(var(--vh-dau-h, 72px) + 112px); }
 @media (prefers-reduced-motion: no-preference) { html:has(.trang-van-hanh) { scroll-behavior:smooth; } }
 
 /* VH-05 — Tổng thiếu theo bàn thành thẻ năm ô (bản thiết kế .need, .cells). Ô số 0 mờ; ô có nút đem ra có viền nhấn. */
