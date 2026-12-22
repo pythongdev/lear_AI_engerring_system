@@ -173,6 +173,17 @@ dời từ *Cộng thử ghép đơn* vào đây.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như VH3-02.
 
+**Lời chủ repo 2026-12-22** (Claude hỏi lúc nhận việc): nút *Cộng thử* trên đơn cần số cái theo cột của đơn chờ, mà
+`GET /counter/queue` chỉ trả `lines` và `GET /service-board` không tính đơn chờ duyệt. Chủ repo chọn *"Chưa có nút, mở task BE
+sau"* — A2 làm không có *Cộng thử*, người chỉ được xem không có nút nào; VH3-10 thêm sau.
+
+**Nhận việc.** Claude tự làm 2026-12-22, nhánh `VH3`; **chưa có người duyệt độc lập**. `ViecTiepTheo` (+ `TheDon`,
+`KetQuaCongThu`, `loiDuyetDon`) trong `van-hanh.tsx`; `CongThuGhepDon` còn phần bàn sắp phục vụ tới VH3-06, câu *Hàng chờ kéo lại
+mỗi N giây* bỏ luôn ở đây (VH3-06 A4). Nút *Duyệt* · *Từ chối* giờ chỉ hiện khi chủ quán hay người đứng quầy (trước đó hiện cho mọi
+người rồi để backend từ chối). Chân ngăn *Đơn chờ duyệt* chỉ một nút *Xem Tổng thiếu*, vì `NganDay` đã có *Đóng* ở đầu ngăn. Bằng
+chứng: sáu ca `VH3-03` ở `van-hanh.test.tsx`, các ca hàng chờ cũ dời sang khối mới (không xoá), ảnh 390 px ở
+`../lean_wt/_claude_logs/VH3/03/` (khối, ngăn; không cuộn ngang, nút ≥ 44 px trừ hai ô tick cũ).
+
 <a id="vh3-04"></a>
 ## VH3-04 — Nhóm *Bàn đang phục vụ* và ngăn *Chọn số*
 
@@ -282,6 +293,21 @@ khối riêng.
 - A4 — Sổ này chuyển sang `work/backlog_done/` và dòng §2 của `CLAUDE.md` đổi đường dẫn cùng lượt.
 
 **Ai làm.** Claude; L1.
+
+<a id="vh3-10"></a>
+## VH3-10 — Đơn chờ duyệt có số cái theo cột để *Cộng thử* trên đơn
+
+**Vì sao.** Bản v3 có nút *Cộng thử* ở mỗi đơn có bàn của nhóm Duyệt. FE không tự tách thành phần từ `lines` (trùng logic
+backend). Chủ repo 2026-12-22: chưa có nút ở VH3-03, mở bước backend sau (VH3-03 *Lời chủ repo*).
+
+**Acceptance.**
+- A1 — Mỗi đơn của `GET /counter/queue` mang `items` cùng hình `ServiceBoardItem` (`ordered` = số đặt, `served` 0, `missing` =
+  `ordered`), cùng phép tách thành phần với bảng phục vụ; hợp đồng đổi bản, test backend.
+- A2 — Nhóm Duyệt có nút *Cộng thử* `aria-pressed` ở đơn có bàn; dòng kết quả cộng thử, thanh còn thiếu và bảng so sánh cộng cả
+  đơn ấy (hàng *Thêm đơn {id}*). Người chỉ được xem chỉ còn *Cộng thử*. Test.
+
+**Ai làm.** Claude (L2: đổi hợp đồng); sau VH3-09. **Scope.** `be/internal/don/`, `docs/product/3-be/openapi.yaml`, `fe/src/lib/api/schema.ts`,
+màn Vận hành.
 
 [v3]: ../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v3.html
 [v2]: ../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v2.html
