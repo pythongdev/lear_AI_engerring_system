@@ -93,7 +93,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## Ready
 - [ ] T-517 **Vận hành chưa có ô ghi đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"* · [chi tiết](#t-517)
 - [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
-- [ ] T-523 **trang Vận hành chưa hiện sao, ghi chú và nút ẩn của phiên bàn** — L1 (FE Vận hành), sau T-521 · [chi tiết](#t-523)
 - [ ] T-524 **màn trạm chưa cho nhân viên ghi chú phiên bàn và đọc lại dòng mình viết** — L1 (FE trạm), sau T-521 · [chi tiết](#t-524)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 - [ ] TKK-05 **Form đặt món chưa chọn được địa chỉ đã nhớ, chủ quán chưa thấy hộp báo tài khoản khách đã xoá** — L2, tách từ TKK-03 2026-12-21 (Acceptance 4 và 4b cũ), sau TKK-03 · [mô tả](#tkk-05)
@@ -119,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-523 **trang Vận hành chưa hiện sao, ghi chú và nút ẩn của phiên bàn** — L1 (FE Vận hành), sau T-521, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-523)
 - [x] T-522 **trang QR của bàn chưa cho khách chấm sao** — L1 (FE khách), sau T-521, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-522)
 - [x] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-521)
 - [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-168 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
@@ -1056,6 +1056,29 @@ và phiên đã đóng trong ngày; nút *Ẩn* kèm ô lý do chỉ với chủ
 - A2 — Test FE: nút *Ẩn* chỉ với chủ quán, gửi lý do; dòng ẩn hiện *đã ẩn · lý do* với chủ quán; lời từ chối tiếng Việt.
 - A3 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh; dòng `/chu-quan/van-hanh` của `01-khung-fe.md` cập nhật;
   chụp 390 px sáng/tối, ≥ 44 px, không cuộn ngang.
+
+**Bàn giao (2026-12-22, Claude Code tự làm; chưa duyệt độc lập):** nhánh `T-523` từ `T-522` (`57c0f965`), worktree
+`../lean_wt/T-523`.
+- **File:** `fe/src/app/chu-quan/_components/du-lieu-nhan-xet.ts` (mới — `useNhanXetNgay`, khoá `table-sessions/feedback`,
+  `loiNhanXet`) · `nhan-xet-phien.tsx` (mới — `KhoiNhanXet`, ngăn ghi chú, ngăn ẩn) · `van-hanh.tsx` (đặt khối cuối trang, mục
+  *Nhận xét* ở thanh nhảy) · `van-hanh.css` (lớp `.vh-nx*`, `.vh-sao`, `.vh-da-an`) · test `fe/src/app/chu-quan/van-hanh/nhan-xet.test.tsx`
+  (10 ca, viết trước, đỏ 9/9 trước code) · `van-hanh.test.tsx` (backend giả trả nhận xét rỗng, không tính vào số lần đọc bảng —
+  không thì khối mới nhận bảng bàn làm nhận xét) · dòng `/chu-quan/van-hanh` §1 và §2 của `docs/product/4-fe/01-khung-fe.md`.
+- **Chỗ suy ra (chủ repo đổi được):** phiên đã đóng trong ngày chưa có sao hay ghi chú thì không có mục để ghi chú — không cửa nào
+  liệt kê phiên đã đóng, `GET /table-sessions/feedback` chỉ trả phiên có nhận xét; phiên đang mở lấy từ `GET /service-board`.
+  Khối đặt cuối trang. Nút *Ghi chú* hiện cho chủ quán hoặc người đứng quầy (người đọc được khối); chữ *Dòng ẩn vẫn được giữ kèm
+  lý do…*, *Đã quá hạn ghi…* do Claude viết.
+- **Test và gate:** `nhan-xet.test.tsx` — A1 (từng lượt sao, không trung bình, ghi chú có người và giờ Việt Nam; một `POST …/notes`
+  khi bấm lặp, chữ cắt khoảng trắng, đọc lại; phiên đang mở chưa có nhận xét vẫn ghi chú được; hai phiên cùng bàn là hai mục khác
+  tên; quá hạn báo tiếng Việt), A2 (chủ quán có nút *Ẩn* ở dòng chưa ẩn, dòng ẩn ghi *đã ẩn · lý do*; người đứng quầy không có nút
+  *Ẩn*; một `POST …/hiding` với lý do, đọc lại; ẩn ghi chú đi cửa ghi chú, ba lời từ chối theo mã; đọc bị `not_on_counter_duty`
+  báo tiếng Việt, các khối khác vẫn chạy). Cả `src/app/chu-quan` 752 ca xanh; `./scripts/gate.sh` xanh.
+- **A3 chạy thật** (backend và frontend của worktree ở cổng 8193 · 3123, database `t522` cổng 5452 của T-522 — không đụng database
+  dev chung): chủ quán ghi chú Bàn 03 (201, báo *Đã ghi chú cho Bàn 03.*), ẩn lượt 2 sao (200, dòng hiện *đã ẩn · Thử chạy thật
+  T-523*); 390 px sáng và tối: `scrollWidth` 390 = `clientWidth`, nút nhỏ nhất 44 × 44, không lỗi trang. Lần chạy đầu nút *Ẩn* rộng
+  43 px và hai phiên cùng bàn trùng tên vùng — đã sửa. Log, ảnh, script: `../lean_wt/_claude_logs/T-523/`.
+- **Còn lại:** người nhập `P4A-01` gộp cả chuỗi T-520…T-523 (đánh lại số ADR-168, bước 68/69, `info.version` như T-522 ghi);
+  `van-hanh.tsx` · dòng §2 có thể chạm với T-468 đã ở `P4A-01` (T-468 sửa khung và layout, không sửa `van-hanh.tsx`).
 
 <a id="t-524"></a>
 ### T-524 — Nhân viên trạm ghi chú phiên bàn và đọc lại dòng mình (ADR-168)

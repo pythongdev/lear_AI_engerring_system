@@ -59,6 +59,8 @@ function mo(doc: (n: number) => TraLoi | Promise<TraLoi> = () => ({ status: 200,
       : path === "/counter/queue" ? docHang(++hn)
         // T-512: trạng thái bàn (chờ dọn) đọc riêng, không tính vào số lần đọc bảng.
         : path === "/dining-tables" ? { status: 200, body: { tables: [] } }
+        // T-523: nhận xét phiên bàn đọc riêng, không tính vào số lần đọc bảng.
+        : path === "/table-sessions/feedback" ? { status: 200, body: { sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z", sessions: [] } }
         : req.method === "POST" ? { status: 200, body: {} } : doc(++n));
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };

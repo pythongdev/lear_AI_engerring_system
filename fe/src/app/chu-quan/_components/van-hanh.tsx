@@ -19,6 +19,7 @@ import { useBangVanHanh, useHangChoChuQuan, useBanQuan, loiVanHanh, type BangVan
 import { nhanBan, soBan, tenBanHien } from "./nhan-ban";
 import { KhoiThuTien } from "./thu-tien-ban";
 import { NganBatDauPhucVu } from "./bat-dau-phuc-vu";
+import { KhoiNhanXet } from "./nhan-xet-phien";
 import "./van-hanh.css";
 
 type Phien = BangVanHanh["sessions"][number];
@@ -443,6 +444,8 @@ function NoiDung({ data, demRa, duocGhi = false, laChu = false }: { data?: BangV
     {data && <KhoiThuTien data={data} duocGhi={duocGhi} laChu={laChu} />}
     <CongThuGhepDon waiting={data ? waiting : undefined} serving={serving} chon={chon} doi={doi} bang={data} demRa={demRa} />
     {data && <><KhoiBanDangPhucVu serving={serving} cot={cot} /><SoDoBan data={data} /><LichSuDemRa history={data.serve_history} /></>}
+    {/* T-523: đọc riêng GET /table-sessions/feedback, nên vẫn hiện khi bảng bàn lỗi. */}
+    <KhoiNhanXet bang={data} duocGhi={duocGhi} laChu={laChu} />
   </>;
 }
 // Dải bốn thẻ số (VH-04): việc trước số — thẻ đơn chờ đứng đầu và nhấn. Chỉ đếm số backend trả, không tính tiền.
@@ -467,7 +470,7 @@ function TheSo({ data }: { data?: BangVanHanh }) {
 }
 
 // Thanh nhảy dính ngay dưới đầu trang; aria-current theo khối đang xem (IntersectionObserver, bỏ qua nếu trình duyệt không có).
-const mucNhay = [["vh-thieu", "Tổng thiếu"], ["vh-thu-tien", "Thu tiền"], ["vh-cong-thu", "Cộng thử"], ["vh-phuc-vu", "Đang phục vụ"], ["vh-so-do", "Sơ đồ"], ["vh-lich-su", "Lịch sử"]] as const;
+const mucNhay = [["vh-thieu", "Tổng thiếu"], ["vh-thu-tien", "Thu tiền"], ["vh-cong-thu", "Cộng thử"], ["vh-phuc-vu", "Đang phục vụ"], ["vh-so-do", "Sơ đồ"], ["vh-lich-su", "Lịch sử"], ["vh-nhan-xet", "Nhận xét"]] as const;
 function ThanhNhay({ coBang }: { coBang: boolean }) {
   const hang = useHangChoChuQuan();
   const [dangXem, setDangXem] = useState<string>(mucNhay[0][0]);
