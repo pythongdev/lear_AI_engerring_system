@@ -81,6 +81,7 @@ describe("NV-15 — lịch chấm công dưới sm", () => {
     dienThoai(true);
     dieuHuong.query = "nguoi=3";
     moTrang();
+    fireEvent.click(await screen.findByRole("button", { name: /^Chấm công/ }));
     const lich = await screen.findByRole("list", { name: "Lịch chấm công tháng" });
     expect(screen.queryByRole("table", { name: "Lịch chấm công tháng" })).toBeNull();
     const ngay = within(lich).getAllByRole("listitem");
@@ -100,6 +101,7 @@ describe("NV-15 — lịch chấm công dưới sm", () => {
     dienThoai(false);
     dieuHuong.query = "nguoi=3";
     moTrang();
+    fireEvent.click(await screen.findByRole("button", { name: /^Chấm công/ }));
     const bang = await screen.findByRole("table", { name: "Lịch chấm công tháng" });
     expect(within(bang).getAllByRole("columnheader")).toHaveLength(7);
   });
@@ -140,8 +142,9 @@ describe("NV-15 — việc trước số, thẻ sát mép, vùng chạm", () => 
   it("hộp thoại của hồ sơ (ngoài vỏ trang) tự đặt vùng chạm 44 px", async () => {
     dieuHuong.query = "nguoi=3";
     moTrang();
+    fireEvent.click(await screen.findByRole("button", { name: /^Đánh giá của chủ quán/ }));
     fireEvent.click(await screen.findByRole("button", { name: "Thêm đánh giá" }));
-    const hop = await screen.findByRole("dialog");
+    const hop = (await screen.findAllByRole("dialog")).at(-1)!;
     expect(hop.className).toContain("[&_button]:min-h-11");
   });
 });

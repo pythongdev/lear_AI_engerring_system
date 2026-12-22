@@ -95,10 +95,12 @@ describe("NV-12 — việc được giao", () => {
     fail = false; fireEvent.click(screen.getByRole("button", { name: "Đọc lại nhân viên" }));
     expect(await screen.findAllByText("1 việc quá hạn")).toHaveLength(2);
   });
-  it("hồ sơ gắn Tiền công → Việc được giao → Đào tạo ở cuối Thông tin", async () => {
+  it("NV2-04: ngăn hồ sơ có tám mục theo thứ tự v2; tóm tắt Việc được giao đếm đang giao và quá hạn", async () => {
     nav.query = "nguoi=3"; mo(true);
-    const info = await screen.findByRole("heading", { name: "Thông tin nhân viên" });
-    const headings = [info, ...["Tiền công", "Việc được giao", "Đào tạo"].map((name) => screen.getByRole("heading", { name, level: 3 }))];
-    for (let i = 1; i < headings.length; i++) expect(headings[i - 1].compareDocumentPosition(headings[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const muc = await screen.findByRole("list", { name: "Mục hồ sơ Hoa" });
+    expect([...muc.querySelectorAll("[data-muc]")].map((b) => b.getAttribute("data-muc"))).toEqual(["cong", "danhgia", "viec", "daotao", "tien", "dem", "ghichu", "thongtin"]);
+    expect(await within(muc).findByText("3 đang giao · 1 quá hạn")).toBeTruthy();
+    fireEvent.click(within(muc).getByRole("button", { name: /^Việc được giao/ }));
+    expect(await screen.findByRole("heading", { name: "Việc được giao", level: 3 })).toBeTruthy();
   });
 });

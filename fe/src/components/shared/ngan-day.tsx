@@ -17,6 +17,8 @@ type Props = {
   children?: ReactNode;
   className?: string;
   onCloseAutoFocus?: ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
+  /** Màn chặn Esc (preventDefault) khi muốn Esc lùi một bậc trong ngăn thay vì đóng — NV2-04. */
+  onEscapeKeyDown?: ComponentProps<typeof DialogContent>["onEscapeKeyDown"];
 };
 
 // Ngăn đáy dùng chung (VH-07, 2026-12-10): vẫn là Dialog shadcn — focus vào, giữ Tab, Esc đóng, trả focus về nút mở —
@@ -25,10 +27,10 @@ type Props = {
 // Màu qua token chung (bg-popover, border); chữ, nút và cách gửi do màn cấp.
 // Ngăn mở bằng state (không DialogTrigger) thì Radix trả focus về trigger rỗng — focus rơi về body. Nên ngăn nhớ phần tử
 // đang có focus lúc mở (onOpenAutoFocus chạy trước khi focus dời vào ngăn) và trả về đó lúc đóng, nếu nó còn trên trang.
-export function NganDay({ open, onOpenChange, tieuDe, moTa, chan, nhanChan = "Thao tác", children, className, onCloseAutoFocus }: Props) {
+export function NganDay({ open, onOpenChange, tieuDe, moTa, chan, nhanChan = "Thao tác", children, className, onCloseAutoFocus, onEscapeKeyDown }: Props) {
   const truoc = useRef<HTMLElement | null>(null);
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent showCloseButton={false} data-component="NganDay"
+    <DialogContent showCloseButton={false} data-component="NganDay" onEscapeKeyDown={onEscapeKeyDown}
       onOpenAutoFocus={() => { truoc.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
       onCloseAutoFocus={(e) => {
         onCloseAutoFocus?.(e);

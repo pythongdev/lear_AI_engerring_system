@@ -255,34 +255,39 @@ describe("NV-09 — chọn hồ sơ", () => {
     moTrang(); await daDoc();
     fireEvent.click(list().getByRole("link", { name: "Xem hồ sơ Hoa" }));
     expect(dieuHuong.replace).toHaveBeenCalledWith("/chu-quan/nhan-vien?nguoi=3");
-    expect(screen.queryByRole("button", { name: "Đóng hồ sơ" })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
-  it("mở đúng người qua URL, focus tiêu đề khi đổi người và đóng bỏ nguoi", async () => {
+  it("NV2-04: ?nguoi= mở ngăn hồ sơ; mục trượt vào, Esc lùi về danh mục rồi mới đóng; đổi người mở lại danh mục", async () => {
     dieuHuong.query = "nguoi=3";
     const { rerender } = moTrang();
-    const heading = await screen.findByRole("heading", { name: "Hoa", level: 2 });
-    await waitFor(() => expect(document.activeElement).toBe(heading));
+    const ngan = await screen.findByRole("dialog", { name: "Hoa" });
+    expect(within(ngan).getByText(/Người tráng bánh · đã làm 2 năm 2 tháng/)).toBeTruthy();
+    expect(within(ngan).getByText("Có đi làm · đến 00:15")).toBeTruthy();
+    const thongTin = within(ngan).getByRole("button", { name: /^Thông tin/ });
+    fireEvent.click(thongTin);
     const info = within(screen.getByRole("region", { name: "Thông tin nhân viên" }));
     expect(info.getByText("Đang làm")).toBeTruthy();
     expect(info.getByText("2 năm 2 tháng")).toBeTruthy();
-    expect(info.queryByRole("button")).toBeNull();
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Thông tin nhân viên"));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await waitFor(() => expect(document.activeElement?.getAttribute("data-muc")).toBe("thongtin"));
+    expect(screen.getByRole("dialog", { name: "Hoa" })).toBeTruthy();
     dieuHuong.query = "nguoi=4"; rerender();
-    const next = screen.getByRole("heading", { name: "Tuấn", level: 2 });
-    await waitFor(() => expect(document.activeElement).toBe(next));
-    expect(info.getByText("Đã khoá")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Đóng hồ sơ" }));
+    expect(await screen.findByRole("dialog", { name: "Tuấn" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Mục hồ sơ Tuấn" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
     expect(dieuHuong.replace).toHaveBeenCalledWith("/chu-quan/nhan-vien");
   });
   it.each(["nguoi=abc", "nguoi=999", "nguoi=0", "nguoi=-3"])("%s không mở hồ sơ, chỉ báo người không có trong danh sách", async (query) => {
     dieuHuong.query = query; moTrang(); await daDoc();
-    expect(screen.queryByRole("button", { name: "Đóng hồ sơ" })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText("Không tìm thấy người này trong danh sách.")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
   it("thiếu nguoi không báo người lạ", async () => {
     moTrang(); await daDoc();
     expect(screen.queryByText("Không tìm thấy người này trong danh sách.")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Đóng hồ sơ" })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 

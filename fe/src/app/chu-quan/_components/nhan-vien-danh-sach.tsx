@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,15 +11,8 @@ import type { useGhiNhan } from "./du-lieu-dao-tao";
 import { nhomTaiKhoan, tenVai, vaiTram, type useCongNhanVien, type useHoSoNhanVien, type useTaiKhoan } from "./du-lieu-nhan-vien";
 import { daLamBaoLau, gioVietNam, lienKetCham, ngayHien, type HoSo } from "./nhan-vien-hien-thi";
 import { leChu, theSatMep } from "./khung-trang";
-import { ChamCongThang } from "./nhan-vien-cham-cong";
-import { SuaNgayBatDau } from "./nhan-vien-ngay-bat-dau";
-import { DanhGiaChuQuan } from "./nhan-vien-danh-gia";
-import { GhiChuChuQuan } from "./nhan-vien-ghi-chu";
-import { SoMayDem } from "./nhan-vien-so-dem";
 import type { useViec } from "./du-lieu-giao-viec";
-import { TienCong } from "./nhan-vien-tien-cong";
-import { trangThaiViec, ViecDuocGiao } from "./nhan-vien-viec";
-import { DaoTaoNguoi } from "./nhan-vien-dao-tao";
+import { trangThaiViec } from "./nhan-vien-viec";
 import { NutOCong } from "./nhan-vien-o-cong";
 
 type DuLieu = {
@@ -148,25 +141,4 @@ export function ThongTinNhanVien({ nguoi, taiKhoan, homNay }: ChiTiet) {
       <dt className="text-sm text-muted-foreground">{ten}</dt><dd className="mt-1 break-words">{value}</dd>
     </div>)}</dl>
   </section>;
-}
-
-export function HoSoNhanVien({ nguoi, taiKhoan, homNay, dong }: ChiTiet & { dong: () => void }) {
-  const id = useId();
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, [nguoi.person_id]);
-  return <section aria-labelledby={id}><Card className={theSatMep}><CardContent className="space-y-6">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id={id} ref={heading} tabIndex={-1} className="min-w-0 break-words text-xl font-semibold">{nguoi.display_name}</h2>
-      <Button variant="outline" onClick={dong}>Đóng hồ sơ</Button>
-    </div>
-    <ThongTinNhanVien nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} />
-    <SuaNgayBatDau key={nguoi.person_id} nguoi={nguoi} />
-    <ChamCongThang nguoi={nguoi} />
-    <DanhGiaChuQuan worker_person_id={nguoi.person_id} />
-    <SoMayDem worker_person_id={nguoi.person_id} />
-    <TienCong nguoi={nguoi.person_id} />
-    <ViecDuocGiao nguoi={nguoi.person_id} />
-    <DaoTaoNguoi nguoi={nguoi.person_id} />
-    <GhiChuChuQuan worker_person_id={nguoi.person_id} />
-  </CardContent></Card></section>;
 }

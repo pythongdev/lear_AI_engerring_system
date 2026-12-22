@@ -31,10 +31,16 @@ function laLichThang(url: URL) {
   return url.searchParams.has("worker_person_id") && url.searchParams.get("to") === cuoiThang;
 }
 function mo(opts: { rows?: Cong[]; ghi?: (g: Goi) => Reply | Promise<Reply>; doc?: (lan: number) => Reply | Promise<Reply> } = {}) {
-  const calls: Goi[] = []; let lan = 0;
+  const calls: Goi[] = []; let lan = 0; let daMo = false;
   const ui = () => <ApiProvider fetch={async (req: Request) => {
     const url = new URL(req.url); const raw = await req.text();
-    const g = { method: req.method, url, body: raw ? JSON.parse(raw) : undefined }; calls.push(g);
+    const g = { method: req.method, url, body: raw ? JSON.parse(raw) : undefined };
+    // NV2-04: dòng tóm tắt *Chấm công* đọc tháng trước khi mục mở; lượt ấy không tính vào ca nào của lịch.
+    if (!daMo && req.method === "GET" && laLichThang(url)) {
+      const r = await opts.doc?.(1) ?? { status: 200, body: { attendance_days: opts.rows ?? [] } };
+      return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
+    }
+    calls.push(g);
     let r: Reply;
     if (req.method !== "GET") r = await opts.ghi?.(g) ?? { status: 201, body: cong(10, "2026-12-03") };
     else if (url.pathname.endsWith("/attendance-days")) r = laLichThang(url)
@@ -50,7 +56,10 @@ function mo(opts: { rows?: Cong[]; ghi?: (g: Goi) => Reply | Promise<Reply>; doc
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   }}><Page /></ApiProvider>;
   const view = render(ui());
-  return { calls, rerender: () => view.rerender(ui()) };
+  // NV2-04: lịch tháng nằm trong mục *Chấm công* của ngăn hồ sơ; mở mục ấy sau mỗi lần dựng hồ sơ.
+  const moMuc = () => { void screen.findByRole("button", { name: /^Chấm công/ }, { timeout: 3000 }).then((b) => { daMo = true; fireEvent.click(b); }).catch(() => undefined); };
+  moMuc();
+  return { calls, rerender: () => { view.rerender(ui()); moMuc(); } };
 }
 const writes = (calls: Goi[]) => calls.filter((g) => g.method !== "GET");
 const reads = (calls: Goi[], thang = true) => calls.filter((g) => g.method === "GET" && g.url.pathname.endsWith("/attendance-days")
@@ -62,7 +71,7 @@ async function tick(n = "03") {
 }
 async function huy() {
   fireEvent.click(await screen.findByRole("button", { name: "Huỷ ô công Hoa ngày 01/12/2026" }));
-  return screen.getByRole("dialog");
+  return screen.getAllByRole("dialog").at(-1)!; // NV2-04: hộp huỷ chồng lên ngăn hồ sơ.
 }
 const gui = (form: HTMLElement) => fireEvent.submit(form.matches("form") ? form : within(form).getByRole("form"));
 const sua = (f: HTMLElement, label: string, value: string) => fireEvent.change(within(f).getByLabelText(label), { target: { value } });
@@ -160,7 +169,7 @@ describe("NV-10 — chấm công tháng", () => {
     expect(writes(calls)[0].body).toEqual({ cancel_note: "Ghi nhầm giờ" });
     expect(writes(calls)[0].url.pathname).toBe("/api/attendance-days/1/cancellation");
     await act(async () => done({ status: 200, body: cong(1, "2026-12-01", true) }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
     expect(ngay("01").getByText("Ghi nhầm giờ")).toBeTruthy(); expect(reads(calls)).toHaveLength(2); expect(reads(calls, false)).toHaveLength(2);
   });
   it.each([[409, "attendance_day_not_live", "Ô công này đã được huỷ."], [404, "attendance_day_not_found", "Không tìm thấy ô công này."]])("huỷ %s %s có lời riêng và đọc lại", async (status, code, message) => {

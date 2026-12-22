@@ -202,6 +202,11 @@ mỗi phần một dòng có tóm tắt, chạm mới mở.
   ca `?nguoi=` giữ. Thiếu gì ở `NganDay` thì theo cách đọc 3.
 - A6 — Ax-1…Ax-3.
 
+**Bàn giao (2026-12-23).** Claude, worktree `../lean_wt/NV2`; chưa duyệt độc lập. `nhan-vien-ho-so.tsx` mới; ngăn có `key` theo người nên đổi
+người mở lại danh mục. Lệch có lý do: tóm tắt *Tiền công* là câu cố định (không đọc sổ chỉ để đếm dòng). Test: ca *NV2-04* ở
+`nhan-vien-danh-sach.test.tsx`, `nhan-vien-viec.test.tsx`, `nhan-vien-danh-gia.test.tsx` (thay ca cột cũ); helper của
+`nhan-vien-cham-cong.test.tsx` mở mục *Chấm công* và bỏ lượt đọc của dòng tóm tắt khỏi bộ đếm.
+
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như NV2-02, thêm `fe/src/components/shared/ngan-day.tsx` và test của nó nếu
 cần, dòng §4 `NganDay`.
 
