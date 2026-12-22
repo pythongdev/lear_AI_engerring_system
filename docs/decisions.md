@@ -9229,7 +9229,7 @@ trước, hợp đồng sau.
 
 ## ADR-149 — Tổng kết theo kỳ của chủ quán: một cửa đọc cộng trên khoảng ngày bán bằng chính truy vấn tổng kết một ngày, gợi ý mua tính lúc đọc, sáu luật đề xuất cố định
 
-**Status:** **Đã chốt** 2026-12-01 — Claude Code thiết kế ở `TQ-01` (mức **L3**, lane `work/backlog_TQ.md`). Bốn lời nền là
+**Status:** **Đã chốt** 2026-12-01 — Claude Code thiết kế ở `TQ-01` (mức **L3**, lane `work/backlog_done/backlog_TQ.md`). Bốn lời nền là
 lời chủ repo ở `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-01*; số ngày muốn đủ (U-127) và danh sách luật (U-128) chủ repo
 chọn cùng ngày trong câu hỏi có sẵn phương án. Cách tính (điểm 2–8) là thiết kế của Claude, chưa phải lời chủ quán.
 
