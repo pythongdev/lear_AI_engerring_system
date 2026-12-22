@@ -50,7 +50,7 @@ describe("Vận hành — Bắt đầu phục vụ bàn sắp phục vụ (T-514
     expect(c.queryByRole("button", { name: /Bắt đầu phục vụ Bàn 05/ })).toBeNull();
     cleanup();
     mo({ chu: false, quay: null }); const c2 = await congThu();
-    await c2.findByText(/Bàn 02 ·/);
+    await c2.findByRole("group", { name: "Bàn 02 · sắp phục vụ" });
     expect(c2.queryByRole("button", { name: /Bắt đầu phục vụ/ })).toBeNull();
   });
   it("A2: ngăn gom việc chờ đúng của bàn theo trạm; Xong gửi một mẻ đúng id, bấm lặp không gửi hai lần", async () => {

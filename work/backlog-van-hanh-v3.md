@@ -303,6 +303,18 @@ Lần chụp đầu bắt được hai lỗi đã sửa: hàng tiêu đề bản
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như VH3-02.
 
+**Nhận việc.** Claude tự làm 2026-12-23 (Codex không chạy được, chủ repo cho ở VH3-01), nhánh `VH3`; **chưa có người duyệt
+độc lập**. `TungBan` làm đủ trên khung VH3-06: sáu ô lọc, `TheBan` mới theo trạng thái, `TheChoDon` cho bàn `needs_cleaning`;
+bỏ `KhoiBanDangPhucVu`, `ChipCot`, `LichSuDemRa` và CSS `.vh-svc*`. Bốn chỗ Claude chọn: (1) *Đủ món* chỉ khi phiên
+`session_status = serving` như `phienCanThu` (cửa tính tiền nhận phiên ấy), phiên chưa `serving` mà hết thiếu là *Chưa gọi món* —
+dữ liệu mẫu của `van-hanh.test.tsx` đổi `session_status` của bàn đang phục vụ sang `serving` cho giống backend; (2) ba nút tiền ở
+thẻ dùng `useThuTien` lần hai, cùng câu *Kết quả thu tiền*, nên một bàn có hai nút cùng tên (nhóm Thu tiền và thẻ) — ca test
+tìm trong nhóm hay thẻ; (3) hàng chờ đọc ở `NoiDung` (gắn từ đầu) truyền xuống, vì gọi lại trong `TungBan` gắn muộn làm kéo lại
+`counter/queue`; (4) *Xem đơn* cuộn tới *Việc tiếp theo*, chỉ hiện cho người được ghi. Lịch sử đem ra cả ngày không còn chỗ
+xem gộp (theo A5); lần đem ra xem ở *Hiện chi tiết* từng bàn. Ca dời, không xoá: VH-09 → ca lọc A1, ba ca Lịch sử → *Hiện chi
+tiết*, T-326 A4 → *Tách theo thành phần*; thêm ca A2/A3 ở `thu-tien.test.tsx` và ca đơn gọi thêm / *Xem đơn*. Kiểm: vitest
+`src/app/chu-quan/van-hanh` 91/91, ảnh 390 px sáng/tối không cuộn ngang, không nút dưới 44 px (`_claude_logs/VH3/07/`).
+
 <a id="vh3-08"></a>
 ## VH3-08 — Dạng *Danh sách*, *Gọn*, *Sơ đồ* của *Từng bàn*
 

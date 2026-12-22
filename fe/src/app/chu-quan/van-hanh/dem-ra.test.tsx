@@ -191,9 +191,9 @@ describe("Vận hành — ghi đem ra một lệnh cho cả bàn (VH3-04)", () =
     expect(within(ngan).queryByRole("group", { name: /số đem ra$/ })).toBeNull();
     expect(within(d).queryByRole("button", { name: /^Đem ra / })).toBeNull();
   });
-  it("T-313: thẻ bàn vẫn mở được món đã đặt, không còn nút Báo đem ra", async () => {
+  it("T-313 · VH3-07 A4: thẻ bàn mở được chi tiết món đã đặt, không còn nút Báo đem ra", async () => {
     mo();
-    const btn = await screen.findByRole("button", { name: "Hiện món đã đặt Bàn 01" });
+    const btn = await screen.findByRole("button", { name: "Hiện chi tiết Bàn 01" });
     fireEvent.click(btn);
     expect(document.getElementById(btn.getAttribute("aria-controls")!)!.querySelector(".mon-goc li")!.textContent).toBe("5Bánh cuốn đã ghi");
     expect(screen.queryByRole("button", { name: /^Báo đem ra/ })).toBeNull();

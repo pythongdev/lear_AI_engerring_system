@@ -13,8 +13,9 @@ const thu = (component_name: string, nhan?: string, extra: Partial<ThuVanHanh> =
   extra_filling: false, ordered: 13, served: 6, missing: 7, ...extra,
 });
 const items = [thu("Bánh cuốn", "Thịt", { extra_filling: true }), thu("Bánh cuốn", "Thịt + mộc nhĩ"), thu("Bánh cuốn", "Chay"), thu("Trứng tái"), thu("Trứng chín"), thu("Canh bánh cuốn"), thu("Giò")];
+// VH3-07: phiên đang phục vụ mang session_status "serving" như backend (bàn đủ món mới lên Đủ món, như phienCanThu).
 const phien = (id: number, service_group: BangVanHanh["sessions"][number]["service_group"], label: string, its = [items[0]]): BangVanHanh["sessions"][number] => ({
-  table_session_id: id, session_status: "open", service_group, tables: [{ dining_table_id: id, label }], order_total_vnd: 79123, served_amount_vnd: service_group === "serving" ? 23123 : 0, items: its, lines: [], lines_total_vnd: 0, first_ordered_at: null,
+  table_session_id: id, session_status: service_group === "serving" ? "serving" : "open", service_group, tables: [{ dining_table_id: id, label }], order_total_vnd: 79123, served_amount_vnd: service_group === "serving" ? 23123 : 0, items: its, lines: [], lines_total_vnd: 0, first_ordered_at: null,
 });
 type Dong = BangVanHanh["sessions"][number]["lines"][number];
 const dong = (item_name: string, extra: Partial<Dong> = {}): Dong => ({
@@ -341,7 +342,9 @@ describe("Vận hành", () => {
     expect(ab.textContent).toContain("Bàn ghép: ghi đem ra ở màn Sản xuất của quầy.");
     fireEvent.click(thuThem("Bàn C"));
     expect(screen.queryByRole("button", { name: /^(Chọn số|Đem ra ).*Bàn C$/ })).toBeNull();
-    expect(screen.queryAllByRole("button", { name: /^(Báo đem ra|Đem ra )/ })).toHaveLength(0);
+    expect(screen.queryAllByRole("button", { name: /^Báo đem ra/ })).toHaveLength(0);
+    // VH3-07 A3: thẻ bàn một mã đang ra món có Đem ra (mở ngăn Chọn số); bàn ghép và bàn sắp phục vụ không có.
+    expect(screen.getAllByRole("button", { name: /^Đem ra / }).map((x) => x.getAttribute("aria-label"))).toEqual(["Đem ra Bàn D"]);
   });
   it("VH3-06 A3 (dời từ VH-05): Bếp cần làm ghi trứng theo loại và nhiều nhân theo bàn; thẻ bàn ở Từng bàn giữ tiền nguyên và ô nhiều nhân", async () => {
     mo(); const b = await bang();
@@ -356,7 +359,7 @@ describe("Vận hành", () => {
     expect(o(ab, "Thịt").className).toContain("nhieu");
     expect(o(ab, "Trứng").textContent).toContain("tái 7 · chín 7");
   });
-  it("VH-05 (T-326 A2): ô Giò chỉ đếm thành phần tên đúng Giò; bàn hết thiếu có Đủ món và không nút Báo đem ra", async () => {
+  it("VH-05 (T-326 A2) · VH3-07 A2: ô Giò chỉ đếm thành phần tên đúng Giò; bàn hết thiếu có Đủ món, Đã ra đủ, không nút Báo đem ra", async () => {
     mo(() => ({ status: 200, body: { ...data, sessions: [
       phien(21, "serving", "A", [thu("Giò"), thu("Canh bánh cuốn", undefined, { missing: 19 }), thu("Nước chấm"), thu("Giò bán rời"), thu("Giò "), thu("giò")]),
       phien(22, "serving", "B", [thu("Giò", undefined, { ordered: 2, served: 0, missing: 2 })]),
@@ -365,9 +368,11 @@ describe("Vận hành", () => {
       phien(41, "no_order", "F", [thu("Giò")]),
     ] } }), undefined, true);
     const b = await bang();
-    for (const [ten, n] of [["A", "7"], ["B", "2"], ["C", "0"]]) expect(so(b.getByRole("group", { name: `Bàn ${ten}` }), "Giò")).toBe(n);
+    for (const [ten, n] of [["A", "7"], ["B", "2"]]) expect(so(b.getByRole("group", { name: `Bàn ${ten}` }), "Giò")).toBe(n);
     const c = b.getByRole("group", { name: "Bàn C" });
-    expect(within(c).getByText("✓ Đủ món")).toBeTruthy();
+    expect(c.querySelector(".vh-badge")!.textContent).toBe("✓ Đủ món");
+    expect(c.textContent).toContain("Đã ra đủ 13 cái: 13 giò");
+    expect(c.querySelector(".vh-o")).toBeNull();
     expect(within(c).queryByRole("button", { name: /Báo đem ra/ })).toBeNull();
     // VH3-06: tổng Giò ở thanh còn thiếu; bàn cộng thử là một hàng *Thêm* của bảng so sánh ở Bếp cần làm.
     const tong = screen.getByRole("navigation", { name: /^Còn thiếu/ });
@@ -382,11 +387,12 @@ describe("Vận hành", () => {
     const b = await bang();
     const ab = b.getByRole("group", { name: "Bàn A + B" });
     const truoc = so(ab, "Thịt");
-    const btn = within(ab).getByRole("button", { name: "Hiện món đã đặt Bàn A + B" });
+    const btn = within(ab).getByRole("button", { name: "Hiện chi tiết Bàn A + B" });
     expect(btn.getAttribute("aria-expanded")).toBe("false");
+    expect(btn.textContent).toBe("Hiện chi tiết · 2 lần đem ra");
     fireEvent.click(btn);
     const vung = document.getElementById(btn.getAttribute("aria-controls")!)!;
-    expect(Array.from(vung.querySelectorAll("h4")).map((h) => h.textContent)).toEqual(["Khách gọi · lúc 09:05", "Tách theo thành phần · để theo dõi đã ra", "Đã đem ra"]);
+    expect(Array.from(vung.querySelectorAll("h4")).map((h) => h.textContent)).toEqual(["Khách gọi · lúc 09:05", "Tách theo thành phần · để theo dõi đã ra", "Đã đem ra · 2 lần"]);
     expect(Array.from(vung.querySelectorAll(".mon-goc li")).map((li) => li.textContent)).toEqual([
       "2Combo bữa sánggồm 2 bánh cuốn thịt nhiều nhân + 2 canh combo", "1Trứng chín", "2Canh thêm"]);
     expect(vung.querySelector(".mon-goc strong")!.textContent).toBe("Combo bữa sáng");
@@ -396,7 +402,7 @@ describe("Vận hành", () => {
     expect(tach).toEqual(items.map((i) => `13${[i.component_name, ...i.options.map((o) => o.option_name.toLowerCase())].join(" · ")}đã ra 6 · còn 7◆ Còn 7`));
     expect(Array.from(vung.querySelectorAll(".mon-ra li")).map((li) => li.textContent)).toEqual([
       "10:16 · 9 món mới · Người thử (lần 2)", "10:16 · 9 món cùng lần · Người thử (lần 2)", "09:11 · 9 món cũ · Người thử (lần 1)"]);
-    const d = within(b.getByRole("group", { name: "Bàn D" })).getByRole("button", { name: "Hiện món đã đặt Bàn D" });
+    const d = within(b.getByRole("group", { name: "Bàn D" })).getByRole("button", { name: "Hiện chi tiết Bàn D" });
     expect(d.getAttribute("aria-expanded")).toBe("false");
     expect(document.getElementById(d.getAttribute("aria-controls")!)).toBeNull();
     expect(so(ab, "Thịt")).toBe(truoc);
@@ -405,7 +411,7 @@ describe("Vận hành", () => {
     expect(vd.textContent).toContain("Chưa đem ra lần nào.");
     expect(vd.querySelector("h4")!.textContent).toBe("Khách gọi");
     expect(vd.querySelectorAll(".mon-list li")).toHaveLength(1);
-    fireEvent.click(within(ab).getByRole("button", { name: "Ẩn món đã đặt Bàn A + B" }));
+    fireEvent.click(within(ab).getByRole("button", { name: "Ẩn chi tiết Bàn A + B" }));
     expect(document.getElementById(btn.getAttribute("aria-controls")!)).toBeNull();
     expect(d.getAttribute("aria-expanded")).toBe("true");
   });
@@ -416,7 +422,7 @@ describe("Vận hành", () => {
       options: [{ menu_option_id: 3, option_group_name: "Nhân", option_name: "Chay", surcharge_vnd: 0 }] })];
     mo(() => ({ status: 200, body: { ...data, sessions: [{ ...phien(28, "serving", "D", its), lines }] } }));
     const b = await bang();
-    fireEvent.click(within(b.getByRole("group", { name: "Bàn D" })).getByRole("button", { name: "Hiện món đã đặt Bàn D" }));
+    fireEvent.click(within(b.getByRole("group", { name: "Bàn D" })).getByRole("button", { name: "Hiện chi tiết Bàn D" }));
     const vung = within(b.getByRole("group", { name: "Bàn D" }));
     expect(vung.getByText("gồm 1 giò + 4 bánh cuốn")).toBeTruthy();
     expect(document.querySelector(".mon-goc li")!.textContent).toBe("1Suất giò · chaygồm 1 giò + 4 bánh cuốn");
@@ -447,18 +453,18 @@ describe("Vận hành", () => {
     expect(g.every((x) => x.method === "GET")).toBe(true);
     expect(set).not.toHaveBeenCalled(); expect(remove).not.toHaveBeenCalled();
   });
-  it("ánh xạ mỗi thứ đúng một cột, giữ chính xác tên; Khác chỉ ở Bàn đang phục vụ, không ở Tổng thiếu (T-318)", async () => {
+  it("ánh xạ mỗi thứ đúng một cột, giữ chính xác tên; Khác không ở Bếp cần làm (T-318); khối Bàn đang phục vụ bỏ (VH3-07 A5)", async () => {
     expect(items.map(cotVanHanh)).toEqual([{ cot: "Thịt", dong: "" }, { cot: "Mộc nhĩ", dong: "" }, { cot: "Chay", dong: "" }, { cot: "Trứng", dong: "tái" }, { cot: "Trứng", dong: "chín" }, { cot: "Canh", dong: "" }, { cot: "Khác", dong: "Giò" }]);
     for (const i of [thu("Bánh cuốn ", "Thịt"), thu("Bánh cuốn", "Thit"), thu("Bánh cuốn", " Thịt"), thu("Món đổi tên"), thu("Nước chấm")]) expect(cotVanHanh(i).cot).toBe("Khác");
     mo((n) => ({ status: 200, body: n === 1 ? data : { ...data, sessions: data.sessions.map((p) => ({ ...p, items: p.items.filter((i) => i.component_name !== "Giò") })) } }));
     await bang();
     expect(document.querySelector('#vh-bep [data-cot="Khác"]')).toBeNull();
-    expect(document.querySelector('#vh-phuc-vu [data-cot="Khác"]')).toBeTruthy();
+    expect(document.querySelector("#vh-phuc-vu")).toBeNull();
     fireEvent.click(nut("Đọc lại tình hình bàn"));
-    await waitFor(() => expect(document.querySelector('#vh-phuc-vu [data-cot="Khác"]')).toBeNull());
+    await waitFor(() => expect(document.querySelector('#vh-tung-ban [data-cot="Giò"]')).toBeTruthy());
     expect(document.querySelector('#vh-bep [data-cot="Khác"]')).toBeNull();
   });
-  it("VH-08 · VH3-06 A1/A2: thẻ bàn sắp phục vụ có Bàn · tiền và dòng gọn; Thử thêm hai bàn ra Trước khi cộng và mỗi bàn một hàng Thêm, câu Nếu nhận", async () => {
+  it("VH-08 · VH3-06 A1/A2: thẻ bàn sắp phục vụ có Bàn, Tiền đơn và dòng gọn (VH3-07 A2); Thử thêm hai bàn ra Trước khi cộng và mỗi bàn một hàng Thêm, câu Nếu nhận", async () => {
     const c2 = { ...phien(32, "waiting", "G", [thu("Bánh cuốn", "Chay", { ordered: 5, served: 0, missing: 5 }), thu("Giò", undefined, { ordered: 1, served: 0, missing: 1 }),
       thu("Canh bánh cuốn", undefined, { ordered: 2, served: 0, missing: 2 }), thu("Trứng chín", undefined, { ordered: 2, served: 0, missing: 2 })]), first_ordered_at: "2025-02-03T03:05:00Z" };
     mo(() => ({ status: 200, body: { ...data, sessions: [...data.sessions, c2] } }));
@@ -466,7 +472,8 @@ describe("Vận hành", () => {
     expect(screen.queryByRole("region", { name: "Cộng thử ghép đơn" })).toBeNull();
     expect(screen.queryByText(/Hàng chờ kéo lại/)).toBeNull(); // VH3-06 A4
     const theG = b.getByRole("group", { name: "Bàn G · sắp phục vụ" });
-    expect(theG.querySelector("h3")!.textContent).toBe("Bàn G · 79.123đ");
+    expect(theG.querySelector("h3")!.textContent).toBe("Bàn G");
+    expect(theG.querySelector(".vh-ban-tien")!.textContent).toBe("Chưa tính tiềnTiền đơn 79.123đ");
     expect(theG.querySelector(".vh-gon")!.textContent).toBe("2 trứng chín · 5 chay · 2 canh · 1 giò");
     expect(b.getByRole("group", { name: "Bàn C · sắp phục vụ" }).querySelector(".vh-gon")!.textContent).toBe("11 thịt");
     // A1: mỗi bàn sắp phục vụ một nút, theo giờ gọi (G gọi 10:05, C chưa có giờ nên sau); chờ N phút = read_at − first_ordered_at.
@@ -534,18 +541,24 @@ describe("Vận hành", () => {
     expect(screen.queryByRole("table", { name: "So sánh khi cộng thử" })).toBeNull();
     fireEvent.click(nut("Đọc lại tình hình bàn")); expect((await screen.findByRole("button", { name: tenThuThem("Bàn C") })).getAttribute("aria-pressed")).toBe("false");
   });
-  it("VH-09: Bàn đang phục vụ là mục gập từng bàn, đóng sẵn; tóm tắt thiếu N / đủ món; lưới đếm từ items, tiền nguyên từng bàn", async () => {
+  it("VH3-07 A1 (dời VH-09): Từng bàn có sáu ô lọc hình + số + chữ, ô 0 tắt; lọc giữ thứ tự trạng thái rồi mã bàn; Bàn đang phục vụ bỏ", async () => {
     mo(() => ({ status: 200, body: { ...data, sessions: [...data.sessions, phien(29, "serving", "H", [thu("Bánh cuốn", "Chay", { ordered: 2, served: 2, missing: 0 })])] } }));
-    await bang();
-    const khoi = screen.getByRole("region", { name: "Bàn đang phục vụ" });
-    expect(khoi.querySelector(".vh-sec-head")!.textContent).toBe("Bàn đang phục vụ3 bàn");
-    const muc = Array.from(khoi.querySelectorAll("details"));
-    expect(muc.map((d) => d.open)).toEqual([false, false, false]);
-    expect(muc.map((d) => d.querySelector("summary")!.textContent)).toEqual(["Bàn A + Bthiếu 49", "Bàn Dthiếu 7", "Bàn Hđủ món"]);
-    const ab = muc[0];
-    expect(Array.from(ab.querySelectorAll(".vh-svc > div")).map((x) => x.textContent)).toEqual(["Đặt91", "Đã ra42", "Còn thiếu49", "Tiền đơn79.123đ", "Tiền bánh đã ra23.123đ"]);
-    expect(khoi.querySelector("table")).toBeNull();
-    expect(khoi.textContent).not.toContain("Tổng");
+    const b = await bang();
+    expect(screen.queryByRole("region", { name: "Bàn đang phục vụ" })).toBeNull();
+    expect(b.getAllByRole("heading", { level: 2 })[0].textContent).toBe("Từng bàn · 5 bàn đang mở");
+    const loc = b.getByRole("group", { name: "Lọc theo trạng thái" });
+    const o = within(loc).getAllByRole("button");
+    expect(o.map((x) => x.textContent)).toEqual(["5Đang mở", "●2Đang ra món", "✓1Đủ món", "₫0Chờ thanh toán", "◆1Sắp phục vụ", "△0Chờ dọn"]);
+    expect(o.map((x) => x.hasAttribute("disabled"))).toEqual([false, false, false, true, false, true]);
+    expect(o[0].getAttribute("aria-pressed")).toBe("true");
+    const the = () => Array.from(document.querySelectorAll("#vh-tung-ban-than .vh-ban")).map((x) => x.getAttribute("aria-label"));
+    expect(the()).toEqual(["Bàn A + B", "Bàn D", "Bàn H", "Bàn C · sắp phục vụ", "Bàn E"]);
+    expect(b.getByRole("group", { name: "Bàn E" }).textContent).toContain("Đã mở bàn, chưa có món đã duyệt.");
+    fireEvent.click(o[1]);
+    expect(o[1].getAttribute("aria-pressed")).toBe("true"); expect(o[0].getAttribute("aria-pressed")).toBe("false");
+    expect(the()).toEqual(["Bàn A + B", "Bàn D"]);
+    fireEvent.click(o[2]); expect(the()).toEqual(["Bàn H"]);
+    expect(b.getByRole("group", { name: "Bàn H" }).querySelector(".vh-badge")!.textContent).toBe("✓ Đủ món");
   });
   it("sơ đồ đủ bốn trạng thái có hình và chữ, số ô và thứ tự đúng bàn backend; mục gập ghi số bàn", async () => {
     mo(); await bang();
@@ -560,30 +573,40 @@ describe("Vận hành", () => {
       ["●Đang phục vụ", "●Đang phục vụ", "●Đang phục vụ", "◆Sắp phục vụ", "◌Đã mở, chưa gọi", "○Còn trống"]);
     expect(Array.from(khoi.querySelectorAll(".vh-legend span")).map((x) => x.textContent)).toEqual(["● Đang phục vụ", "◆ Sắp phục vụ", "◌ Đã mở, chưa gọi", "△ Chờ dọn", "○ Còn trống"]);
   });
-  it("lịch sử giữ thứ tự backend, lần thứ theo mốc khác nhau và có người, giờ Việt Nam; tóm tắt đếm lần và bàn", async () => {
-    mo(); await bang();
-    const khoi = screen.getByRole("region", { name: "Lịch sử phục vụ" });
-    expect(Array.from(khoi.querySelectorAll("summary")).map((x) => x.textContent)).toEqual(["Lịch sử đem ra2 lần", "Lịch sử theo bàn1 bàn"]);
-    const rows = Array.from(khoi.querySelectorAll('[aria-label="Lịch sử đem ra"] li')).map((li) => li.textContent);
-    expect(rows).toEqual(["10:16Bàn A · Món mớiNgười thử · lần 2 của bàn9 cái", "10:16Bàn A · Món cùng lầnNgười thử · lần 2 của bàn9 cái", "09:11Bàn A · Món cũNgười thử · lần 1 của bàn9 cái"]);
-    expect(within(khoi).getByText("Lần 1 · 09:11 · Món cũ · 9 cái · Người thử")).toBeTruthy();
-    expect(khoi.querySelector("table")).toBeNull();
+  it("VH3-07 A2/A3: đơn gọi thêm chờ duyệt hiện ở thẻ bàn đang mở; bàn chưa gọi có đơn chờ có Xem đơn", async () => {
+    const don = (id: number, ban: number): HangChoChuQuan["orders"][number] => ({ sales_order_id: id, channel_code: "qr_table", dining_table_id: ban,
+      created_at: "2025-02-03T03:10:00Z", customer_phone: null, customer_needed_at: null, total_vnd: 7000, lines: [dong("Canh bánh cuốn")] });
+    mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [don(90, 28), don(91, 41)] } }), true);
+    const b = await bang();
+    await waitFor(() => expect(b.getByRole("group", { name: "Bàn D" }).textContent).toContain("◆ Gọi thêm: đơn 90 chờ duyệt"));
+    const e = b.getByRole("group", { name: "Bàn E" });
+    expect(e.textContent).toContain("◆ Đơn 91 chờ duyệt · nhận lúc 10:10");
+    expect(within(e).getByRole("button", { name: "Xem đơn của Bàn E" })).toBeTruthy();
   });
-  it("VH-24: lịch sử ghi lựa chọn backend trả như bản thiết kế, không có lựa chọn thì ghi tên thành phần", async () => {
+  it("VH3-07 A4 (dời Lịch sử): khối Lịch sử phục vụ bỏ; lần đem ra của bàn ở Hiện chi tiết, giữ thứ tự backend, lần thứ theo mốc, người", async () => {
+    mo(); const b = await bang();
+    expect(screen.queryByRole("region", { name: "Lịch sử phục vụ" })).toBeNull();
+    const btn = within(b.getByRole("group", { name: "Bàn A + B" })).getByRole("button", { name: "Hiện chi tiết Bàn A + B" });
+    expect(btn.textContent).toBe("Hiện chi tiết · 2 lần đem ra");
+    expect(within(b.getByRole("group", { name: "Bàn D" })).getByRole("button", { name: "Hiện chi tiết Bàn D" }).textContent).toBe("Hiện chi tiết · 0 lần đem ra");
+    fireEvent.click(btn);
+    expect(Array.from(document.querySelectorAll(".mon-ra li")).map((li) => li.textContent)).toEqual([
+      "10:16 · 9 món mới · Người thử (lần 2)", "10:16 · 9 món cùng lần · Người thử (lần 2)", "09:11 · 9 món cũ · Người thử (lần 1)"]);
+  });
+  it("VH-24 (dời vào Hiện chi tiết ở VH3-07): lần đem ra ghi lựa chọn backend trả, không có lựa chọn thì ghi tên thành phần", async () => {
     const thit = { ...hist("2025-02-03T03:16:40Z", "Bánh cuốn"), filling_option_ids: [7], options: [{ option_group_name: "Nhân", option_name: "Thịt" }] };
     mo(() => ({ status: 200, body: { ...data, serve_history: [thit, hist("2025-02-03T03:16:05Z", "Canh")] } })); await bang();
-    const khoi = screen.getByRole("region", { name: "Lịch sử phục vụ" });
-    expect(Array.from(khoi.querySelectorAll('[aria-label="Lịch sử đem ra"] li div')).map((d) => d.textContent)).toEqual(
-      ["Bàn A · ThịtNgười thử · lần 2 của bàn", "Bàn A · CanhNgười thử · lần 1 của bàn"]);
-    expect(within(khoi).getByText("Lần 2 · 10:16 · Thịt · 9 cái · Người thử")).toBeTruthy();
+    fireEvent.click(nut("Hiện chi tiết Bàn A + B"));
+    expect(Array.from(document.querySelectorAll(".mon-ra li")).map((li) => li.textContent)).toEqual(
+      ["10:16 · 9 thịt · Người thử (lần 2)", "10:16 · 9 canh · Người thử (lần 1)"]);
   });
-  it("VH-23: hai lần đem ra cùng phút của một bàn vẫn là hai lần, giờ chỉ HH:MM", async () => {
+  it("VH-23 (dời vào Hiện chi tiết ở VH3-07): hai lần đem ra cùng phút của một bàn vẫn là hai lần, giờ chỉ HH:MM", async () => {
     mo(() => ({ status: 200, body: { ...data, serve_history: [hist("2025-02-03T03:16:40Z", "Lần sau"), hist("2025-02-03T03:16:05Z", "Lần trước")] } })); await bang();
-    const khoi = screen.getByRole("region", { name: "Lịch sử phục vụ" });
-    expect(Array.from(khoi.querySelectorAll("summary")).map((x) => x.textContent)).toEqual(["Lịch sử đem ra2 lần", "Lịch sử theo bàn1 bàn"]);
-    expect(Array.from(khoi.querySelectorAll('[aria-label="Lịch sử đem ra"] li')).map((li) => li.textContent)).toEqual(
-      ["10:16Bàn A · Lần sauNgười thử · lần 2 của bàn9 cái", "10:16Bàn A · Lần trướcNgười thử · lần 1 của bàn9 cái"]);
-    expect(within(khoi).getByText("Lần 1 · 10:16 · Lần trước · 9 cái · Người thử")).toBeTruthy();
+    const btn = nut("Hiện chi tiết Bàn A + B");
+    expect(btn.textContent).toBe("Hiện chi tiết · 2 lần đem ra");
+    fireEvent.click(btn);
+    expect(Array.from(document.querySelectorAll(".mon-ra li")).map((li) => li.textContent)).toEqual(
+      ["10:16 · 9 lần sau · Người thử (lần 2)", "10:16 · 9 lần trước · Người thử (lần 1)"]);
   });
   it.each([['unauthenticated', 'đăng nhập lại'], ['not_on_counter_duty', 'not_on_counter_duty']])("lỗi đầu %s có Alert, không khối dữ liệu", async (code, text) => {
     mo(() => ({ status: 403, body: { code } })); const a = await screen.findByRole("alert");
@@ -598,10 +621,10 @@ describe("Vận hành", () => {
     expect(screen.queryByText("Chưa bàn nào đang phục vụ.")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
   });
-  it("dữ liệu rỗng có ba câu rỗng, không lỗi", async () => {
+  it("dữ liệu rỗng có ba câu rỗng, không lỗi (VH3-07: Lịch sử bỏ cùng câu rỗng của nó)", async () => {
     mo(() => ({ status: 200, body: { ...data, sessions: [], empty_tables: [], serve_history: [] } }));
     // VH3-06: Từng bàn và Bếp cần làm thay câu rỗng của Tổng thiếu và Cộng thử ghép đơn.
-    expect(await screen.findByText("Chưa có bàn nào đang mở.")).toBeTruthy(); expect(await screen.findByText("Không có việc chờ.")).toBeTruthy(); expect(screen.getByText("Bếp không thiếu gì.")).toBeTruthy(); expect(screen.getByText("Chưa có lần đem ra nào hôm nay.")).toBeTruthy(); expect(screen.queryByRole("alert")).toBeNull();
+    expect(await screen.findByText("Chưa có bàn nào đang mở.")).toBeTruthy(); expect(await screen.findByText("Không có việc chờ.")).toBeTruthy(); expect(screen.getByText("Bếp không thiếu gì.")).toBeTruthy(); expect(screen.queryByRole("alert")).toBeNull();
   });
   it("lỗi đọc lại giữ bản cũ và giờ read_at backend", async () => {
     mo((n) => n === 1 ? { status: 200, body: data } : { status: 403, body: { code: "not_on_counter_duty" } }); await bang(); fireEvent.click(nut("Đọc lại tình hình bàn"));
@@ -609,25 +632,20 @@ describe("Vận hành", () => {
   });
   it("tiền lấy từ backend hoặc tổng dòng đã chụp, số thành phần đổi không đổi tiền, số tiền không là nút", async () => {
     mo(() => ({ status: 200, body: { ...data, sessions: data.sessions.map((p) => ({ ...p, items: p.items.map((i) => ({ ...i, ordered: 107, served: 101, missing: 6 })) })) } }));
-    await bang(); fireEvent.click(nut("Hiện món đã đặt Bàn A + B"));
+    await bang(); fireEvent.click(nut("Hiện chi tiết Bàn A + B"));
     const values = Array.from(document.querySelectorAll("td, p, label, dd")).flatMap((el) => el.children.length && el.tagName === "TD" ? [] : el.textContent!.match(/[\d.]+đ/g) ?? []);
-    expect(values.length).toBeGreaterThan(5);
+    // VH3-07: lưới tiền của Bàn đang phục vụ bỏ; tiền còn ở thẻ bàn (Tiền đơn · bánh đã ra) và ngăn, vẫn nguyên backend.
+    expect(values.length).toBeGreaterThanOrEqual(4);
     expect(values.every((v) => ["79.123đ", "23.123đ", "46.246đ", "158.246đ", "0đ"].includes(v))).toBe(true);
     expect(screen.getAllByRole("button").every((b) => !/[\d.]+đ/.test(b.textContent!))).toBe(true);
     // VH3-04: người chỉ xem không có nút ghi ở nhóm Bàn đang phục vụ; câu giải thích ô chỉ để xem bỏ cùng chế độ Báo đem ra.
     expect(screen.queryAllByRole("button", { name: /^(Chọn số|Đem ra )/ })).toHaveLength(0);
   });
-  it("T-326 A4: Bàn đang phục vụ giữ Canh và Khác chứa giò (đặt / đã ra), không có cột Giò riêng", async () => {
-    mo(); await bang();
-    const ab = Array.from(screen.getByRole("region", { name: "Bàn đang phục vụ" }).querySelectorAll("details")).find((d) => d.querySelector("summary h3")!.textContent === "Bàn A + B")!;
-    const cot = Object.fromEntries(Array.from(ab.querySelectorAll(".vh-svc-cols li")).map((li) => [li.getAttribute("data-cot"), li.querySelector("b")!.textContent]));
-    expect(Object.keys(cot)).toEqual(["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Canh", "Khác"]);
-    expect(cot["Canh"]).toBe("13 / 6");
-    // VH-15: mỗi thứ một chip một dòng — cột Khác ghi tên thứ làm nhãn, số chỉ "đặt / đã ra".
-    expect(cot["Khác"]).toBe("13 / 6");
-    expect(ab.querySelector('.vh-svc-cols li[data-cot="Khác"] span')!.textContent).toBe("Giò");
-    expect(Array.from(ab.querySelectorAll('.vh-svc-cols li[data-cot="Trứng"] span')).every((x) => /^Trứng (tái|chín)$/.test(x.textContent!))).toBe(true);
-    expect(Array.from(ab.querySelectorAll(".vh-svc-cols li b")).every((b) => /^\d+\*? \/ \d+$/.test(b.textContent!))).toBe(true);
-    expect(cot["Giò"]).toBeUndefined();
+  it("T-326 A4 · VH3-07 A5: khối Bàn đang phục vụ bỏ; Canh và Giò của bàn vẫn hiện ở Tách theo thành phần (đặt / đã ra)", async () => {
+    mo(); const b = await bang();
+    expect(screen.queryByRole("region", { name: "Bàn đang phục vụ" })).toBeNull();
+    fireEvent.click(within(b.getByRole("group", { name: "Bàn A + B" })).getByRole("button", { name: "Hiện chi tiết Bàn A + B" }));
+    const tach = Array.from(document.querySelectorAll(".mon-list li")).map((li) => li.textContent!);
+    expect(tach.filter((t) => /^13(Canh|Giò)/.test(t))).toEqual(["13Canh bánh cuốnđã ra 6 · còn 7◆ Còn 7", "13Giòđã ra 6 · còn 7◆ Còn 7"]);
   });
 });
