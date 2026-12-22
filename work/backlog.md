@@ -93,7 +93,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## Ready
 - [ ] T-517 **Vận hành chưa có ô ghi đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"* · [chi tiết](#t-517)
 - [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
-- [ ] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520 · [chi tiết](#t-521)
 - [ ] T-522 **trang QR của bàn chưa cho khách chấm sao** — L1 (FE khách), sau T-521 · [chi tiết](#t-522)
 - [ ] T-523 **trang Vận hành chưa hiện sao, ghi chú và nút ẩn của phiên bàn** — L1 (FE Vận hành), sau T-521 · [chi tiết](#t-523)
 - [ ] T-524 **màn trạm chưa cho nhân viên ghi chú phiên bàn và đọc lại dòng mình viết** — L1 (FE trạm), sau T-521 · [chi tiết](#t-524)
@@ -121,6 +120,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-521)
 - [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-168 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
 - [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-168 chủ repo duyệt cùng ngày, mở T-520…T-524
 - [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
@@ -975,6 +975,31 @@ L2, sau T-520. Hợp đồng trước code (ADR-084): năm đường ở ADR-168
 - A3 — Test backend quyền: ghi chú — nhân viên trạm ghi được; đọc tất cả — người không đứng quầy bị từ chối; `…/mine` chỉ trả
   dòng của người đọc; ẩn — chỉ chủ quán; người đứng quầy không thấy dòng ẩn, chủ quán thấy kèm lý do.
 - A4 — `check-api-contract`, `be-check`, `./scripts/gate.sh` xanh.
+
+**Bàn giao (2026-12-22, Claude Code tự làm — Codex hết hạn mức tới 2027-01-10; chưa duyệt độc lập):** nhánh `T-521` từ `T-520`
+(`c1567ee0`), worktree `../lean_wt/T-521`. Miền mới `be/internal/nhanxet/` thay vì `phien` — `phien` là đường tính tiền
+(`phien/tinh_tien`), nhận xét không chạm hoá đơn (ADR-168 điểm 1), tách gói để revert riêng; nên mã cửa ghi chú là
+`nhanxet/ghi_chu`, không phải chữ `phien/ghi_chu` của ADR-168 điểm 6. Cửa progress nằm ở `be/internal/tongquan/` (không phải
+`qr/` như phiếu ghi): thêm câu `sql/ma_cham.sql` và trường `rating_ref`.
+- **Lược đồ (chủ repo chọn 2026-12-22, *"Migration mới trong T-521"*):** khách chấm lại qua cửa công khai thì vết
+  `record_revision` không có người, mà `record_revision_person_check` của bước 68 không miễn `table_session_rating` — chạy thật
+  thấy lỗi. Bước 69 `db/migrations/20261222120000_vet_sao_khach` thêm bảng ấy vào miền người rỗng; test
+  `db/tests/t521_public_rerate_revision.sql` (đỏ trước, xanh sau); dòng 69 ở `docs/product/2-db/07-thu-tu-migration.md`, mục
+  *Vết của lần chấm lại* ở `44-luoc-do-nhan-xet-phien-ban.md`.
+- **Hợp đồng `0.117.0` → `0.118.0`** (ghi chú ở `01-hop-dong-api.md` §7): bảy đường, bốn cửa, năm mã — thêm
+  `table_session_rating_not_found` · `table_session_note_not_found` (404) cho cửa ẩn nhận mã dòng không có, phiếu không nêu.
+  Xét đủ 27 tên `unreviewed`. Hàm hạn duy nhất `conHan` (`service.go`), giờ từ `ngayban.DongHo` (now() của database).
+- **Suy ra, chủ repo đổi được:** `…/mine` không trả ghi chú đã bị ẩn; `GET …/{rating_ref}` trả `my_stars` cả khi lượt của máy
+  đã bị ẩn (khách không biết lượt mình bị ẩn); ẩn được cả lượt đã bị thay.
+- **Ngoài phiếu, chạm vì gate đòi:** `be/internal/don/vet_cua_test.go` (ba ca vết `nhanxet/*`, `TestI018_TapCuaSuaKhopTapCa`
+  đòi) và `fe/src/app/ban/theo-doi.test.tsx` (fixture thiếu `rating_ref` bắt buộc — chỉ thêm một trường).
+- **Test:** `TestI052_HanChungChoCuaKhachVaCuaNguoiQuan` (A1, thử làm hỏng hàm hạn thì đỏ) · `TestI052_ChamLaiCungMayThayLuotCu`
+  (A2) · `TestI052_QuyenGhiChuDocVaAn` (A3) · `TestI052_TheoDoiTraMaChamCuaPhien` (progress) · ba ca `TestI018_MoiCuaSuaCoVet/nhanxet/*`.
+  Log ở `../lean_wt/_claude_logs/T-521/`.
+- **Còn lại:** `be/internal/nhanxet/sql/co_phien.sql` và `internal/sqlcgen/co_phien.sql.go` thừa (hàm hạn đã báo phiên không có) —
+  chủ repo xoá rồi `go tool sqlc generate`. Người nhập `P4A-01` đánh lại số ADR-168 (trùng *ảnh bộ món*), bước 68/69 và
+  `info.version`. `T-522` dùng `rating_ref` ở progress + hai cửa khách; `T-523` dùng `GET /table-sessions/feedback`, cửa ghi chú
+  và hai cửa ẩn; `T-524` dùng cửa ghi chú và `GET /table-session-notes/mine`.
 
 <a id="t-522"></a>
 ### T-522 — Khách chấm sao ở trang QR của bàn (ADR-168)

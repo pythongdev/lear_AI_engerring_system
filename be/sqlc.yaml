@@ -478,6 +478,19 @@ sql:
   - engine: postgresql
     schema: ../db/migrations
     queries:
+      - internal/nhanxet/sql
+      - internal/nhanxet/sql/an_ghi_chu
+      - internal/nhanxet/sql/an_sao
+      - internal/nhanxet/sql/cham_sao
+      - internal/nhanxet/sql/ghi_chu
+    gen:
+      go:
+        package: sqlcgen
+        out: internal/nhanxet/internal/sqlcgen
+        sql_package: pgx/v5
+  - engine: postgresql
+    schema: ../db/migrations
+    queries:
       - internal/nhipngay/sql
     gen:
       go:

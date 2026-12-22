@@ -38,3 +38,12 @@ ghi và không xoá; không khoá ngoại ngoài phiên và người. `db/reconc
 
 Down khoá ba bảng, từ chối khi còn lượt sao hay ghi chú. Khi rỗng mới gỡ trigger, hai bảng, ba hàm, hai ràng buộc và cột
 `rating_ref`: mã do database sinh, không ai gõ, và không còn lượt sao nào dùng nó. Không gỡ hàm vết dùng chung.
+
+## Vết của lần chấm lại
+
+Thêm 2026-12-22 ở `T-521` (chủ repo chọn *"Migration mới trong T-521"*). Khách chấm qua cửa công khai, không đăng nhập, nên
+lần đánh `replaced_at` khi chấm lại không có người thao tác; bước 68 chưa miễn bảng sao khỏi `record_revision_person_check`
+nên lần ấy bị từ chối. [Bước 69](../../../db/migrations/20261222120000_vet_sao_khach.up.sql) đưa `table_session_rating` vào
+miền được ghi vết với người rỗng, như các bảng khách; cửa ẩn của chủ quán vẫn khai người. `db/tests/t521_public_rerate_revision.sql`
+giữ: chấm lại không người để lại vết người rỗng, còn vết của bảng khác vẫn đòi người. Down khoá `record_revision`, từ chối khi
+đã có vết sao không người; không có thì trả danh sách cũ.

@@ -17,7 +17,7 @@ const item = (name: string, ordered: number, served: number, nhan?: string): Ite
 const line = (name: string): Line => ({ menu_item_id: 2, item_name: name, quantity: 2, unit_price_vnd: 1234, line_total_vnd: 2468, components: [], options: [] });
 function mau(overrides: Partial<NonNullable<TienDoBan["session"]>> = {}): TienDoBan {
   return { table_label: "Bàn 4", read_at: "2026-11-23T02:42:08Z", session: {
-    tables: ["4", "5"], orders_ahead: 3,
+    tables: ["4", "5"], orders_ahead: 3, rating_ref: "0123456789abcdef0123456789abcdef",
     items: [item("Bánh cuốn", 9, 3, "Thịt"), item("Bánh cuốn", 3, 1, "Thịt"), item("Bánh cuốn", 8, 2, "Thịt + mộc nhĩ"),
       item("Trứng chín", 4, 1), item("Trứng tái", 3, 2), item("Trứng vàng", 2, 1), item("Bánh cuốn", 5, 4, "Chay"), item("Giò", 6, 2),
       item("Canh bánh cuốn", 99, 50), item("nước chấm", 88, 44)],
