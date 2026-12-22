@@ -119,12 +119,13 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     expect(h.queryByLabelText(/Giảm cả đơn/)).toBeNull();
     expect(h.getByLabelText("Tiền mặt (đồng)")).toBeTruthy();
   });
-  it("A3 · VH3-05 A2: bàn chờ dọn hiện ở nhóm Dọn bàn và Sơ đồ; Đã dọn gửi một lần", async () => {
+  it("A3 · VH3-05 A2 · VH3-08 A3: bàn chờ dọn hiện ở nhóm Dọn bàn và dạng Sơ đồ; Đã dọn gửi một lần", async () => {
     const g = mo(); const k = await nhom("Dọn bàn");
+    fireEvent.click(await screen.findByRole("button", { name: "Sơ đồ" }));
     expect(k.getByText("1 bàn chờ dọn")).toBeTruthy();
     expect(k.getByRole("listitem", { name: "Bàn 04" }).textContent).toBe("Bàn 04 · đã thu tiềnDọn xong bàn mới nhận kháchĐã dọn");
     const tile = [...document.querySelectorAll(".table-tile")].find((t) => t.querySelector("strong")!.textContent === "04")!;
-    expect(tile.className).toContain("cleaning");
+    expect(tile.className).toContain("st-don");
     expect(tile.textContent).toContain("Chờ dọn");
     const tile5 = [...document.querySelectorAll(".table-tile")].find((t) => t.querySelector("strong")!.textContent === "05")!;
     expect(tile5.textContent).toContain("Còn trống");
@@ -169,7 +170,7 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     const nut = (ten: string) => within(the(ten)).queryAllByRole("button").filter((x) => !/chi tiết/.test(x.getAttribute("aria-label") ?? "")).map((x) => x.textContent);
     await b.findByRole("group", { name: "Bàn 04" });
     expect(Array.from(document.querySelectorAll("#vh-tung-ban-than .vh-ban")).map((x) => x.getAttribute("aria-label")))
-      .toEqual(["Bàn 01", "Bàn 02", "Bàn 06", "Bàn 03", "Bàn 04"]);
+      .toEqual(["Bàn 01", "Bàn 02", "Bàn 06", "Bàn 04", "Bàn 03"]); // VH3-08: chờ dọn trước chưa gọi, theo thứ tự trạng thái
     // Đang ra món: Gọi lúc · N phút trước, thanh tiến độ, Chưa tính tiền; nút Đem ra (bàn một mã) và Tính tiền.
     expect(the("Bàn 01").querySelector(".vh-badge")!.textContent).toBe("● Đang ra món");
     expect(the("Bàn 01").textContent).toContain("Gọi lúc 10:05 · 12 phút trước");

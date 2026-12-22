@@ -91,7 +91,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] VH3-08 **Từng bàn chưa có dạng Danh sách, Gọn, Sơ đồ** — L1, Codex làm, Claude duyệt, sau VH3-07, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-08)
 - [ ] VH3-09 **Trang Vận hành chưa được nghiệm thu so với v3** — L1, Claude, sau VH3-08, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-09)
 - [ ] VH3-10 **Đơn chờ duyệt chưa có số cái theo cột nên chưa Cộng thử được trên đơn** — L2 (đổi hợp đồng `GET /counter/queue`), Claude, sau VH3-09, chủ repo chọn 2026-12-22 ở VH3-03 · [mô tả](backlog-van-hanh-v3.md#vh3-10)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
@@ -112,6 +111,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] VH3-08 **Từng bàn chưa có dạng Danh sách, Gọn, Sơ đồ** — L1, Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-07, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-08)
 - [x] VH3-07 **Chưa có khối Từng bàn với sáu ô lọc và một thẻ mỗi bàn** — L1, Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-06, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-07)
 - [x] VH3-06 **Bếp cần làm còn thẻ Tổng còn thiếu và khối Cộng thử ghép đơn trùng** — L1, Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-05, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-06)
 - [x] VH3-05 **Thu tiền và dọn bàn còn là khối riêng, chưa vào Việc tiếp theo** — L1, Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-04, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-05)

@@ -31,8 +31,9 @@ it("VH-12: gốc trang chỉ lề âm ngang từ sm; thẻ sát mép dưới sm"
   expect(goc.split(/\s+/).filter((c) => /^-?m[xlr]-/.test(c))).toEqual([]);
   expect(css).toMatch(/@media \(max-width: 639px\) \{\s*\.trang-van-hanh \.vh-card \{[^}]*border-radius:0/);
 });
-// VH-22 (bản thiết kế .map): sơ đồ bàn năm cột ở mọi bề rộng, không còn luật ba cột cho điện thoại.
-it("VH-22: sơ đồ bàn năm cột, không có luật đổi số cột", () => {
-  expect(css).toMatch(/\.table-map \{[^}]*grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+// VH-22 (bản thiết kế .map): một luật số cột ở mọi bề rộng, không còn luật ba cột cho điện thoại.
+// VH3-08: bốn cột như bản v3 (VH3-01 câu 7, chủ repo 2026-12-22), thay năm cột của VH-22.
+it("VH-22 · VH3-08: sơ đồ bàn bốn cột, không có luật đổi số cột", () => {
+  expect(css).toMatch(/\.table-map \{[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   expect(css.match(/\.table-map \{[^}]*grid-template-columns/g)).toHaveLength(1);
 });

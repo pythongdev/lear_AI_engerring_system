@@ -560,18 +560,51 @@ describe("Vận hành", () => {
     fireEvent.click(o[2]); expect(the()).toEqual(["Bàn H"]);
     expect(b.getByRole("group", { name: "Bàn H" }).querySelector(".vh-badge")!.textContent).toBe("✓ Đủ món");
   });
-  it("sơ đồ đủ bốn trạng thái có hình và chữ, số ô và thứ tự đúng bàn backend; mục gập ghi số bàn", async () => {
-    mo(); await bang();
-    const khoi = screen.getByRole("region", { name: "Sơ đồ bàn" });
-    const muc = khoi.querySelector("details")!;
-    expect(muc.open).toBe(false);
-    expect(muc.querySelector("summary")!.textContent).toBe("Sơ đồ bàn6 bàn");
-    const list = within(khoi).getByRole("list", { name: "Các bàn", hidden: true });
-    const rows = within(list).getAllByRole("listitem", { hidden: true }); expect(rows).toHaveLength(6);
-    expect(rows.map((r) => r.querySelector("strong")!.textContent)).toEqual(["A", "B", "D", "C", "E", "F"]);
-    expect(rows.map((r) => r.querySelector("i")!.textContent + r.querySelector("span")!.textContent)).toEqual(
-      ["●Đang phục vụ", "●Đang phục vụ", "●Đang phục vụ", "◆Sắp phục vụ", "◌Đã mở, chưa gọi", "○Còn trống"]);
-    expect(Array.from(khoi.querySelectorAll(".vh-legend span")).map((x) => x.textContent)).toEqual(["● Đang phục vụ", "◆ Sắp phục vụ", "◌ Đã mở, chưa gọi", "△ Chờ dọn", "○ Còn trống"]);
+  it("VH3-08 A1/A3 (dời sơ đồ): bốn nút dạng, mặc định Thẻ; Sơ đồ có mọi bàn theo mã, hình + chữ, chú giải; chạm ô về Thẻ; không còn khối Sơ đồ bàn", async () => {
+    mo(); const b = await bang();
+    expect(screen.queryByRole("region", { name: "Sơ đồ bàn" })).toBeNull();
+    const dang = within(b.getByRole("group", { name: "Dạng hiển thị từng bàn" })).getAllByRole("button");
+    expect(dang.map((x) => x.textContent)).toEqual(["Thẻ", "Danh sách", "Gọn", "Sơ đồ"]);
+    expect(dang.map((x) => x.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false"]);
+    fireEvent.click(dang[3]);
+    expect(dang[3].getAttribute("aria-pressed")).toBe("true");
+    const list = b.getByRole("list", { name: "Sơ đồ 6 bàn" });
+    const o = Array.from(list.querySelectorAll(".table-tile"));
+    expect(o.map((x) => x.querySelector("strong")!.textContent)).toEqual(["A", "B", "D", "C", "E", "F"]);
+    expect(o.map((x) => x.querySelector("span")!.textContent)).toEqual(
+      ["● Đang ra món", "● Đang ra món", "● Đang ra món", "◆ Sắp phục vụ", "◌ Chưa gọi món", "○ Còn trống"]);
+    expect(o[0].getAttribute("aria-label")).toBe("Bàn A, Đang ra món, ghép Bàn A + B");
+    expect(o[5].tagName).toBe("DIV");
+    expect(Array.from(b.getByLabelText("Chú giải").querySelectorAll("span")).map((x) => x.textContent)).toEqual(
+      ["● Đang ra món", "₫ Chờ thanh toán", "✓ Đủ món", "◆ Sắp phục vụ", "△ Chờ dọn", "◌ Chưa gọi món", "○ Còn trống"]);
+    expect(document.querySelector("#vh-tung-ban-than .vh-ban")).toBeNull();
+    fireEvent.click(within(list).getByRole("button", { name: "Bàn D, Đang ra món" }));
+    expect(dang[0].getAttribute("aria-pressed")).toBe("true");
+    expect(b.getByRole("group", { name: "Bàn D" })).toBeTruthy();
+  });
+  it("VH3-08 A2: Danh sách mỗi bàn một dòng mở thẻ tại chỗ, có nút nhanh; Gọn nhóm theo trạng thái, chạm tên về Thẻ", async () => {
+    mo(undefined, undefined, true); const b = await bang();
+    fireEvent.click(b.getByRole("button", { name: "Danh sách" }));
+    const ds = b.getByRole("list", { name: "Danh sách bàn" });
+    const mo1 = within(ds).getAllByRole("button", { expanded: false });
+    expect(mo1[0].getAttribute("aria-label")).toBe("Bàn A + B, Đang ra món, thiếu 49 · chưa tính tiền");
+    expect(mo1.map((x) => x.textContent)).toEqual([
+      "●Bàn A + BĐang ra mónthiếu 49 · chưa tính tiền", "●Bàn DĐang ra mónthiếu 7 · chưa tính tiền",
+      "◆Bàn CSắp phục vụ11 cái", "◌Bàn EChưa gọi mónchưa gọi món"]);
+    expect(within(ds).getAllByRole("button").filter((x) => !x.hasAttribute("aria-expanded")).map((x) => x.getAttribute("aria-label")))
+      .toEqual(["Đem ra Bàn D", "Bắt đầu phục vụ Bàn C"]);
+    expect(b.queryByRole("group", { name: "Bàn D" })).toBeNull();
+    fireEvent.click(mo1[1]);
+    expect(mo1[1].getAttribute("aria-expanded")).toBe("true");
+    expect(document.getElementById(mo1[1].getAttribute("aria-controls")!)!.querySelector('[aria-label="Bàn D"]')).toBeTruthy();
+    fireEvent.click(b.getByRole("button", { name: "Gọn" }));
+    expect(Array.from(document.querySelectorAll(".vh-gon-nhom h3")).map((h) => h.textContent)).toEqual(["●Đang ra món · 2", "◆Sắp phục vụ · 1", "◌Chưa gọi món · 1"]);
+    const ra = b.getByRole("list", { name: "Đang ra món" });
+    expect(Array.from(ra.querySelectorAll("li")).map((li) => li.querySelector(".vh-gon-ten")!.textContent + "|" + li.querySelector(".vh-gon-so")!.textContent))
+      .toEqual(["Bàn A + B|thiếu 49", "Bàn D|thiếu 7"]);
+    fireEvent.click(within(ra).getByRole("button", { name: "Mở thẻ Bàn D" }));
+    expect(b.getByRole("button", { name: "Thẻ" }).getAttribute("aria-pressed")).toBe("true");
+    expect(b.getByRole("group", { name: "Bàn D" })).toBeTruthy();
   });
   it("VH3-07 A2/A3: đơn gọi thêm chờ duyệt hiện ở thẻ bàn đang mở; bàn chưa gọi có đơn chờ có Xem đơn", async () => {
     const don = (id: number, ban: number): HangChoChuQuan["orders"][number] => ({ sales_order_id: id, channel_code: "qr_table", dining_table_id: ban,

@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, QrCode, RotateCw, ShoppingBag, Truck } from "lucide-react";
+import { AlignJustify, ChevronDown, LayoutGrid, List, QrCode, RotateCw, Rows2, ShoppingBag, Truck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
@@ -187,7 +187,7 @@ function TheBan({ phien, history, readAt, donCho, duocGhi, viec, moChonSo, batDa
 }
 function TheChoDon({ b, duocGhi, viec }: { b: BanQuan; duocGhi: boolean; viec: ViecThe }) {
   const ban = tenBanHien(b.label);
-  return <div className="vh-need vh-ban vh-khoi" role="group" aria-label={ban} data-tt="don">
+  return <div id={`vh-ban-don-${b.dining_table_id}`} className="vh-need vh-ban vh-khoi" role="group" aria-label={ban} data-tt="don">
     <div className="vh-need-head"><h3>{ban}</h3><span className="vh-badge st-don"><span aria-hidden="true">△</span> Chờ dọn</span></div>
     <p className="vh-need-sub">Đã thu tiền · bàn chờ dọn.</p>
     {duocGhi && <div className="vh-hd mot"><Button className="vh-primary" disabled={viec.dangGhi} aria-label={`Đã dọn ${ban}`} onClick={() => viec.daDon(b)}>Đã dọn</Button></div>}
@@ -300,40 +300,120 @@ function BepCanLam({ data, serving, waiting, chon, doi }: { data: BangVanHanh; s
 }
 // VH3-07 (ADR-172, bản thử v3 TungBan + LocTrangThai): tiêu đề *Từng bàn · N bàn đang mở*, sáu ô lọc (hình + số + chữ, ô 0 tắt,
 // `aria-pressed`), thẻ theo thứ tự trạng thái rồi mã bàn. Thay *Bàn đang phục vụ*, thẻ bàn của Tổng thiếu, *Lịch sử* (VH3-07 A5).
-// Dạng Danh sách · Gọn · Sơ đồ ở VH3-08.
+// VH3-08 (bản v3 `renderBan`): bốn dạng xem cùng danh sách — *Thẻ · Danh sách · Gọn · Sơ đồ*, mặc định Thẻ, không nhớ qua lần mở
+// trang; Danh sách mở thẻ tại chỗ, Gọn và Sơ đồ chạm tên/ô thì về dạng Thẻ và cuộn tới thẻ. Sơ đồ bốn cột (VH3-01 câu 7), thay
+// khối *Sơ đồ bàn* riêng.
+type Muc = { k: string; id: string; tt: TrangThai; nhan: string; phien?: Phien; ban?: BanQuan };
+const DANG = [["the", "Thẻ", Rows2], ["ds", "Danh sách", List], ["gon", "Gọn", AlignJustify], ["so-do", "Sơ đồ", LayoutGrid]] as const;
+type Dang = (typeof DANG)[number][0];
+const ST_TRONG = { chu: "Còn trống", hinh: "○" };
+function tomTat(m: Muc, readAt: string, donCho: HangChoChuQuan["orders"]) {
+  if (m.tt === "don" || !m.phien) return "đã thu tiền, chờ dọn";
+  const p = m.phien, T = cong(p.items, "missing");
+  if (m.tt === "chua") {
+    const d = donCho.find((x) => p.tables.some((b) => b.dining_table_id === x.dining_table_id));
+    return d ? `đơn ${d.sales_order_id} chờ duyệt` : "chưa gọi món";
+  }
+  if (m.tt === "sap") { const ph = phutCho(p, readAt); return `${cong(p.items, "ordered")} cái${ph != null ? ` · chờ ${ph} phút` : ""}`; }
+  if (m.tt === "ra") return `thiếu ${T} · chưa tính tiền`;
+  if (m.tt === "du") return `đủ món · chưa tính tiền · ${tien(p.order_total_vnd)}`;
+  return `phải thu ${tien(p.served_amount_vnd)}${T ? ` · còn thiếu ${T}` : ""}`;
+}
+function soGon(m: Muc) {
+  const p = m.phien; if (!p) return "";
+  return m.tt === "ra" ? `thiếu ${cong(p.items, "missing")}` : m.tt === "thu" ? tien(p.served_amount_vnd)
+    : m.tt === "sap" ? `${cong(p.items, "ordered")} cái` : m.tt === "du" ? tien(p.order_total_vnd) : "";
+}
 function TungBan({ data, serving, waiting, donCho, duocGhi, laChu, moChonSo }: {
   data: BangVanHanh; serving: Phien[]; waiting: Phien[]; donCho: HangChoChuQuan["orders"]; duocGhi: boolean; laChu: boolean; moChonSo?: (p: Phien) => void;
 }) {
   const [moBan, setMoBan] = useState(true);
   const [loc, setLoc] = useState<(typeof LOC)[number]>("tat-ca");
+  const [dang, setDang] = useState<Dang>("the");
+  const [moDs, setMoDs] = useState<string[]>([]);
   const [batDau, setBatDau] = useState<Phien | null>(null);
   const tt = useThuTien(laChu);
   const banQuan = useBanQuan();
   const viec: ViecThe = { tinhTien: (p) => void tt.tinhTien(p), moThu: tt.moThu, daDon: (b) => void tt.daDon(b), dangGhi: tt.dangGhi };
   const minBan = (p: Phien) => Math.min(...p.tables.map((b) => b.dining_table_id));
-  const phien = [...serving, ...waiting, ...data.sessions.filter((p) => p.service_group === "no_order")]
-    .sort((a, b) => THU_TU.indexOf(trangThai(a)) - THU_TU.indexOf(trangThai(b)) || minBan(a) - minBan(b));
   const choDon = banQuan.data?.tables.filter((b) => b.state === "needs_cleaning") ?? [];
-  const dem = (k: (typeof LOC)[number]) => k === "tat-ca" ? phien.length + choDon.length : k === "don" ? choDon.length : phien.filter((p) => trangThai(p) === k).length;
+  const muc: Muc[] = [
+    ...[...serving, ...waiting, ...data.sessions.filter((p) => p.service_group === "no_order")].map((p) => ({
+      k: `p${p.table_session_id}`, id: `vh-ban-${p.table_session_id}`, tt: trangThai(p), nhan: nhanBan(p), phien: p }) as Muc),
+    ...choDon.map((b): Muc => ({ k: `d${b.dining_table_id}`, id: `vh-ban-don-${b.dining_table_id}`, tt: "don", nhan: tenBanHien(b.label), ban: b })),
+  ].sort((a, b) => THU_TU.indexOf(a.tt) - THU_TU.indexOf(b.tt)
+    || (a.phien ? minBan(a.phien) : a.ban!.dining_table_id) - (b.phien ? minBan(b.phien) : b.ban!.dining_table_id));
+  const dem = (k: (typeof LOC)[number]) => k === "tat-ca" ? muc.length : muc.filter((m) => m.tt === k).length;
   const locHien = loc !== "tat-ca" && !dem(loc) ? "tat-ca" : loc;
   const khop = (k: TrangThai) => locHien === "tat-ca" || locHien === k;
-  const ds = phien.filter((p) => khop(trangThai(p))), dsDon = khop("don") ? choDon : [];
+  const ds = muc.filter((m) => khop(m.tt));
   const so = dem("tat-ca");
+  const the = (m: Muc) => m.phien
+    ? <TheBan key={m.k} phien={m.phien} history={data.serve_history} readAt={data.read_at} donCho={donCho} duocGhi={duocGhi} viec={viec} moChonSo={moChonSo} batDau={setBatDau} />
+    : <TheChoDon key={m.k} b={m.ban!} duocGhi={duocGhi} viec={viec} />;
+  // Chạm tên ở Gọn hay ô ở Sơ đồ: về dạng Thẻ, bỏ lọc, cuộn tới thẻ sau khi vẽ lại.
+  const toiThe = (id: string) => { setDang("the"); setLoc("tat-ca"); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView?.({ block: "start" })); };
+  // Nút nhanh = nút chính của thẻ (VH3-07 A3), một nút mỗi bàn; người chỉ được xem không có.
+  const nhanh = (m: Muc) => {
+    if (!duocGhi) return null;
+    const p = m.phien, mot = p?.tables.length === 1;
+    const n = (chu: string, ten: string, lam: () => void, chinh = false) => <Button size="sm" variant={chinh ? "default" : "outline"} className={chinh ? "vh-primary vh-nhanh" : "vh-nhanh"}
+      disabled={viec.dangGhi} aria-label={`${ten} ${m.nhan}`} onClick={lam}>{chu}</Button>;
+    if (m.tt === "sap" && p && mot && moChonSo) return n("Bắt đầu", "Bắt đầu phục vụ", () => setBatDau(p));
+    if (m.tt === "ra" && p && mot && moChonSo) return n("Đem ra", "Đem ra", () => moChonSo(p));
+    if (m.tt === "du" && p) return n("Tính tiền", "Tính tiền", () => viec.tinhTien(p));
+    if (m.tt === "thu" && p) return n("Thu tiền", "Thu tiền", () => viec.moThu(p), true);
+    if (m.tt === "don" && m.ban) return n("Đã dọn", "Đã dọn", () => viec.daDon(m.ban!));
+    return null;
+  };
+  const g = (k: TrangThai) => <span className={`vh-g st-${k}`} aria-hidden="true">{ST[k].hinh}</span>;
+  // Sơ đồ: mọi bàn của quán — bàn của phiên (bàn ghép tô cùng trạng thái), bàn trống, bàn chờ dọn — theo mã bàn.
+  const maChoDon = new Set(choDon.map((b) => b.dining_table_id));
+  const o = [...muc.filter((m) => m.phien).flatMap((m) => m.phien!.tables.map((b) => ({ b, m: m as Muc | undefined }))),
+    ...data.empty_tables.map((b) => ({ b, m: maChoDon.has(b.dining_table_id) ? muc.find((x) => x.ban?.dining_table_id === b.dining_table_id) : undefined }))]
+    .sort((a, b) => a.b.dining_table_id - b.b.dining_table_id);
   return <section id="vh-tung-ban" aria-label="Từng bàn" className={`${khung} vh-khoi`}>
     <div className="vh-sec-head"><h2>Từng bàn{so > 0 && <span className="vh-muted"> · {so} bàn đang mở</span>}</h2>
       {so > 0 && <NutAnHien mo={moBan} doi={() => setMoBan(!moBan)} ten="từng bàn" vung="vh-tung-ban-than" />}</div>
     {!so && <p className="vh-muted">Chưa có bàn nào đang mở.</p>}
     <div id="vh-tung-ban-than" hidden={!moBan} className="space-y-2">
+      {so > 0 && <div className="vh-dang" role="group" aria-label="Dạng hiển thị từng bàn">{DANG.map(([k, chu, Hinh]) =>
+        <button key={k} type="button" aria-pressed={dang === k} onClick={() => setDang(k)}><Hinh aria-hidden="true" />{chu}</button>)}</div>}
       {so > 0 && <div className="vh-loc" role="group" aria-label="Lọc theo trạng thái">{LOC.map((k) => {
         const n = dem(k), s = k === "tat-ca" ? null : ST[k];
         return <button key={k} type="button" aria-pressed={locHien === k} disabled={!n && k !== "tat-ca"} onClick={() => setLoc(k)}>
           <span className="n">{s && <span className={`g st-${k}`} aria-hidden="true">{s.hinh}</span>}{n}</span><span className="t">{s ? s.chu : "Đang mở"}</span></button>;
       })}</div>}
-      {ds.map((p) => <TheBan key={p.table_session_id} phien={p} history={data.serve_history} readAt={data.read_at} donCho={donCho}
-        duocGhi={duocGhi} viec={viec} moChonSo={moChonSo} batDau={setBatDau} />)}
-      {dsDon.map((b) => <TheChoDon key={`don-${b.dining_table_id}`} b={b} duocGhi={duocGhi} viec={viec} />)}
-      {so > 0 && !ds.length && !dsDon.length && <p className="vh-muted">Không có bàn ở trạng thái này.</p>}
-      {ds.some((p) => trangThai(p) === "ra") && <p className="vh-note">* nhiều nhân</p>}
+      {so > 0 && dang === "so-do" ? <>
+        <ul className="table-map" aria-label={`Sơ đồ ${o.length} bàn`}>{o.map(({ b, m }) => {
+          const st = m ? ST[m.tt] : ST_TRONG, ghep = m?.phien && m.phien.tables.length > 1;
+          const ten = `${tenBanHien(b.label)}, ${st.chu}${ghep ? `, ghép ${m!.nhan}` : ""}`;
+          const lop = `table-tile ${m ? `st-${m.tt}` : "st-trong"}${m && !khop(m.tt) ? " mo" : ""}`;
+          const noi = <><strong>{soBan(b.label)}</strong><span><span aria-hidden="true">{st.hinh}</span> {st.chu}</span></>;
+          return <li key={b.dining_table_id}>{m
+            ? <button type="button" className={lop} aria-label={ten} onClick={() => toiThe(m.id)}>{noi}</button>
+            : <div className={lop} aria-label={ten} role="img">{noi}</div>}</li>;
+        })}</ul>
+        <p className="vh-legend" aria-label="Chú giải">{[...THU_TU.map((k) => ST[k]), ST_TRONG].map((s) => <span key={s.chu} className="vh-badge">{s.hinh} {s.chu}</span>)}</p>
+      </> : so > 0 && !ds.length ? <p className="vh-muted">Không có bàn ở trạng thái này.</p>
+      : dang === "ds" ? <ul className="vh-ds" aria-label="Danh sách bàn">{ds.flatMap((m) => {
+        const mo = moDs.includes(m.k), st = ST[m.tt];
+        return [<li key={m.k} className="vh-ds-dong">
+          <button type="button" className="vh-ds-mo" aria-expanded={mo} aria-controls={`vh-dsc-${m.k}`} aria-label={`${m.nhan}, ${st.chu}, ${tomTat(m, data.read_at, donCho)}`}
+            onClick={() => setMoDs(mo ? moDs.filter((x) => x !== m.k) : [...moDs, m.k])}>{g(m.tt)}
+            <span className="vh-ds-than"><b>{m.nhan}</b><small>{st.chu}{m.phien?.first_ordered_at && ` · gọi ${gioPhut(m.phien.first_ordered_at)}`}</small>
+              <small>{tomTat(m, data.read_at, donCho)}</small></span></button>{nhanh(m)}</li>,
+          <li key={`${m.k}-c`} id={`vh-dsc-${m.k}`} className="vh-ds-chi" hidden={!mo}>{mo && the(m)}</li>];
+      })}</ul>
+      : dang === "gon" ? THU_TU.filter((k) => ds.some((m) => m.tt === k)).map((k) => {
+        const nhom = ds.filter((m) => m.tt === k);
+        return <div key={k} className="vh-gon-nhom"><h3>{g(k)}{ST[k].chu} · {nhom.length}</h3>
+          <ul aria-label={ST[k].chu}>{nhom.map((m) => <li key={m.k}>
+            <button type="button" className="vh-gon-ten" aria-label={`Mở thẻ ${m.nhan}`} onClick={() => toiThe(m.id)}>{m.nhan}</button>
+            <span className="vh-gon-so">{soGon(m)}</span>{nhanh(m)}</li>)}</ul></div>;
+      })
+      : ds.map(the)}
+      {dang === "the" && ds.some((m) => m.tt === "ra") && <p className="vh-note">* nhiều nhân</p>}
     </div>
     {tt.bao && <p role="status" aria-label="Kết quả thu tiền">{tt.bao}</p>}
     {tt.ngan}
@@ -538,35 +618,7 @@ function lanCuaBan(history: BangVanHanh["serve_history"]) {
   for (const ds of moc.values()) ds.sort((a, b) => a - b);
   return (h: BangVanHanh["serve_history"][number]) => moc.get(h.dining_table_id)!.indexOf(Date.parse(h.served_at)) + 1;
 }
-// VH-09: ba khối cuối là danh sách gập (<details>), không còn bảng. Số đặt/đã ra/thiếu là phép đếm trên items backend trả;
-// tiền hiện nguyên từng bàn, không cộng (bỏ hàng Tổng của bảng cũ). Bàn đang phục vụ giữ Canh và Khác (T-318, T-326).
-function MucGap({ tom, dem, children, className = "" }: { tom: ReactNode; dem: ReactNode; children: ReactNode; className?: string }) {
-  return <details className={`vh-list ${className}`}>
-    <summary>{tom}<span className="vh-dem">{dem}</span><ChevronDown aria-hidden="true" className="vh-chev" /></summary>
-    {children}
-  </details>;
-}
 // VH-15: chip một dòng cho mỗi thứ trong cột — Trứng tách tái/chín, Khác ghi tên thứ (Giò) — để nhãn và số không vỡ dòng.
-const trangThaiBan = {
-  serving: ["Đang phục vụ", "serving", "●"], waiting: ["Sắp phục vụ", "waiting", "◆"],
-  no_order: ["Đã mở, chưa gọi", "open", "◌"], cleaning: ["Chờ dọn", "cleaning", "△"], empty: ["Còn trống", "vacant", "○"],
-} as const;
-// Nhãn bàn chỉ gồm chữ số thì đệm hai chữ số như bản thiết kế; nhãn khác giữ nguyên.
-// T-512: empty_tables gộp cả bàn chờ dọn; trạng thái needs_cleaning đọc ở GET /dining-tables (cùng khoá màn quầy).
-function SoDoBan({ data }: { data: BangVanHanh }) {
-  const choDon = new Set(useBanQuan().data?.tables.filter((b) => b.state === "needs_cleaning").map((b) => b.dining_table_id));
-  const ban = [...data.sessions.flatMap((p) => p.tables.map((b) => ({ ...b, nhom: p.service_group }))),
-    ...data.empty_tables.map((b) => ({ ...b, nhom: choDon.has(b.dining_table_id) ? "cleaning" as const : "empty" as const }))].sort((a, b) => a.dining_table_id - b.dining_table_id);
-  return <section id="vh-so-do" aria-label="Sơ đồ bàn" className={`${khung} vh-khoi`}>
-    <MucGap tom={<h2>Sơ đồ bàn</h2>} dem={`${ban.length} bàn`}>
-      <ul aria-label="Các bàn" className="table-map">{ban.map((b) => {
-        const [chu, lop, hinh] = trangThaiBan[b.nhom];
-        return <li key={b.dining_table_id} className={`table-tile ${lop}`}><strong>{soBan(b.label)}</strong><i aria-hidden="true">{hinh}</i><span>{chu}</span></li>;
-      })}</ul>
-      <p className="vh-legend" aria-label="Chú giải">{Object.values(trangThaiBan).map(([chu, lop, hinh]) => <span key={lop} className={`vh-badge ${lop}`}>{hinh} {chu}</span>)}</p>
-    </MucGap>
-  </section>;
-}
 function NoiDung({ data, chon, doi, moChonSo, duocGhi, laChu }: {
   data?: BangVanHanh; chon: number[]; doi: (ids: number[]) => void; moChonSo?: (p: Phien) => void; duocGhi: boolean; laChu: boolean;
 }) {
@@ -577,7 +629,7 @@ function NoiDung({ data, chon, doi, moChonSo, duocGhi, laChu }: {
   return <>
     {data && <><BepCanLam data={data} serving={serving} waiting={waiting} chon={chon} doi={doi} />
       <TungBan data={data} serving={serving} waiting={waiting} donCho={hang.data?.orders ?? []} duocGhi={duocGhi} laChu={laChu} moChonSo={moChonSo} />
-      <SoDoBan data={data} /></>}
+</>}
   </>;
 }
 // VH3-02 (ADR-172, bản thử v3 ThanhConThieu): thanh dính dưới đầu trang là nơi duy nhất bày tổng còn thiếu năm cột. Số lớn =

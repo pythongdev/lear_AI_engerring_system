@@ -331,6 +331,15 @@ khối riêng.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như VH3-02.
 
+**Nhận việc.** Claude tự làm 2026-12-23 (Codex không chạy được, chủ repo cho ở VH3-01), nhánh `VH3`; **chưa có người duyệt
+độc lập**. `TungBan` gom các bàn thành một danh sách `Muc` (phiên + bàn chờ dọn) dùng cho cả bốn dạng; bỏ `SoDoBan`,
+`trangThaiBan`, `MucGap` và CSS `.vh-list*`, `.vh-dem`. Ba chỗ Claude chọn: (1) bàn trống ở Sơ đồ là ô không bấm được (không có
+thẻ để mở); (2) thứ tự thẻ theo đúng thứ tự trạng thái, nên bàn chờ dọn đứng trước bàn chưa gọi (VH3-07 vẽ bàn chờ dọn sau
+cùng) — ca `thu-tien.test.tsx` đổi theo; (3) dòng Danh sách có tên đọc *{bàn}, {trạng thái}, {tóm tắt}* vì chữ các dòng nhỏ dính
+nhau khi đọc. Ca dời, không xoá: ca sơ đồ cũ → ca VH3-08 A1/A3, ca bàn chờ dọn ở Sơ đồ bấm sang dạng Sơ đồ, ca CSS VH-22 → bốn
+cột. Kiểm: vitest `src/app/chu-quan/van-hanh` 92/92, ảnh 390 px ba dạng sáng/tối không cuộn ngang, không nút dưới 44 px
+(`_claude_logs/VH3/08/`).
+
 <a id="vh3-09"></a>
 ## VH3-09 — Nghiệm thu trang so với v3
 
