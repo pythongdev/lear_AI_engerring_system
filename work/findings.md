@@ -5519,3 +5519,27 @@ chọn để nguyên, ghi chú ở mục VH-20 của `work/backlog_done/backlog-
 
 **Status:**
 Fixed
+
+### F-090 — `npm ci` trong worktree mới từ chối vì `fe/package-lock.json` thiếu `@emnapi/runtime` · `@emnapi/core`
+
+**Problem:**
+2026-12-22 (Claude Code, khi chạy gate T-468 trong worktree mới `../lean_wt/T-468`; ghi 2026-12-23). `cd fe && npm ci` dừng vì
+file lock không khớp `package.json`: `fe/package-lock.json` có gói đòi `@emnapi/runtime` (`^1.11.3`, dòng ~1815) và
+`@emnapi/core` · `@emnapi/runtime` (dòng ~2027) nhưng không có mục `node_modules/@emnapi/runtime` hay `node_modules/@emnapi/core`
+nào (kiểm 2026-12-23 bằng `grep`). File lock không đổi từ `2658b474` (T-349, nâng Next.js 16.4.6). Thư mục chính không gặp vì
+`node_modules` cài từ trước; `npm install` sẽ sửa file lock nhưng đổi phụ thuộc thì không làm trong lane khác.
+
+**Impact:**
+`scripts/fe-check.sh` không tự cài được trong worktree mới; mọi lane làm FE trong worktree riêng (CLAUDE.md §6, F-089) phải chép
+`node_modules` từ thư mục chính (`cp -Rc`), nên gate trong worktree chạy trên bộ gói của thư mục chính chứ không phải bộ file lock
+ghi — bằng chứng gate yếu hơn ta tưởng. Máy build sạch (CI, triển khai pha 5) sẽ đỏ ở bước cài.
+
+**Decision / Fix:**
+Chủ repo chọn 2026-12-23 *"Mở task L1 ở Ready"*: T-529 cập nhật file lock, kiểm bằng `npm ci` trong worktree mới không chép
+`node_modules`. Cho tới khi T-529 xong: chép `node_modules` như T-468 và ghi điều đó vào đoạn Bàn giao.
+
+**Related task:**
+`T-468` (nơi thấy), `T-349` (lần cuối đổi file lock), `T-529` (sửa)
+
+**Status:**
+Open
