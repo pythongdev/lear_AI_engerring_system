@@ -240,11 +240,9 @@ describe("Vận hành", () => {
     expect(document.getElementById(anKhoi.getAttribute("aria-controls")!)!.hidden).toBe(true);
     expect(viec().getByRole("button", { name: "Hiện việc tiếp theo" }).getAttribute("aria-expanded")).toBe("false");
   });
-  it("VH3-03 A1: không có đơn chờ thì một câu, kèm số bếp còn thiếu", async () => {
-    // VH3-04: bàn chờ thanh toán không vào nhóm Bàn đang phục vụ, nên khối chỉ còn một câu.
-    const choTra = { ...data, sessions: [{ ...phien(28, "serving", "D"), session_status: "awaiting_payment" as const }, data.sessions[2]] };
-    mo(() => ({ status: 200, body: choTra }), undefined, true);
-    expect((await viec().findByText(/Không có việc chờ\./)).textContent).toBe("Không có việc chờ. Bếp còn thiếu 7 cái cho 1 bàn.");
+  it("VH3-03 A1 · VH3-05: không có việc thì đúng một câu (mọi bàn còn thiếu đã thuộc một nhóm nên không kèm số bếp còn thiếu)", async () => {
+    mo(() => ({ status: 200, body: { ...data, sessions: [data.sessions[2], data.sessions[3]] } }), undefined, true);
+    expect((await viec().findByText(/Không có việc chờ\./)).textContent).toBe("Không có việc chờ.");
     expect(viec().getByRole("heading", { level: 2 }).textContent).toBe("Việc tiếp theo");
   });
   it("VH3-03 A2: dòng đơn có kênh, bàn, tiền nguyên, giờ, món gọn; người chỉ được xem không có nút ghi", async () => {

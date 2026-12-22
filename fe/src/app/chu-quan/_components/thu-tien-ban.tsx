@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import { NganDay } from "@/components/shared/ngan-day";
 import { useApi } from "@/lib/api/provider";
-import { call, type ApiFailure } from "@/lib/api/client";
-import { useBanQuan, loiThuTien, loiVanHanh, type BangVanHanh, type BanQuan } from "./du-lieu-van-hanh";
+import { call } from "@/lib/api/client";
+import { loiThuTien, type BangVanHanh, type BanQuan } from "./du-lieu-van-hanh";
 import { nhanBan, tenBanHien } from "./nhan-ban";
 
 type Phien = BangVanHanh["sessions"][number];
@@ -17,20 +17,28 @@ type Phien = BangVanHanh["sessions"][number];
 const khoaSauGhi = [["service-board"], ["dining-tables"], ["counter/queue"]] as const;
 // Ô tiền nhận chữ số; dấu chấm, khoảng trắng bị bỏ. Rỗng ⇒ 0. Chỉ đọc số người gõ, không tính.
 const docSo = (s: string) => Number(s.replace(/\D/g, "") || "0");
-const minBan = (p: Phien) => Math.min(...p.tables.map((t) => t.dining_table_id));
+const gio = (p: Phien) => p.first_ordered_at ? Date.parse(p.first_ordered_at) : Infinity;
+
+// VH3-05 (ADR-172, bản thử v3 bước 3): nhóm *Thu tiền* của Việc tiếp theo — bàn chờ thanh toán trước, bàn đủ món (còn thiếu cộng
+// = 0, `session_status = serving`) chưa tính tiền sau, trong nhóm theo giờ gọi. Bàn còn thiếu không ở đây (nhóm Bàn đang phục vụ;
+// nút Tính tiền của nó ở thẻ bàn, VH3-07). Bàn ghép một dòng.
+export function phienCanThu(data?: BangVanHanh) {
+  const hang = (p: Phien) => p.session_status === "awaiting_payment" ? 0 : 1;
+  return (data?.sessions ?? []).filter((p) => p.session_status === "awaiting_payment"
+    || (p.session_status === "serving" && p.items.every((i) => i.missing === 0)))
+    .sort((a, b) => hang(a) - hang(b) || gio(a) - gio(b));
+}
 
 // T-512 (phần B của T-227): tính tiền → thu tiền (đóng phiên) → dọn bàn, ba cửa backend có sẵn. Số phải thu là
 // served_amount_vnd backend trả (ADR-125: bằng due_vnd); FE không cộng trừ tiền, backend kiểm ba phần tiền.
-export function KhoiThuTien({ data, duocGhi, laChu }: { data: BangVanHanh; duocGhi: boolean; laChu: boolean }) {
+// VH3-05: thôi là khối riêng; hook giữ cách ghi, nhóm Thu tiền và Dọn bàn của Việc tiếp theo dùng.
+export function useThuTien(laChu: boolean) {
   const api = useApi();
   const qc = useQueryClient();
-  const ban = useBanQuan();
   const chot = useRef(false);
   const [dangGhi, setDangGhi] = useState(false);
   const [bao, setBao] = useState("");
   const [thu, setThu] = useState<Phien | null>(null);
-  const phien = data.sessions.filter((p) => p.session_status === "serving" || p.session_status === "awaiting_payment").sort((a, b) => minBan(a) - minBan(b));
-  const choDon = ban.data?.tables.filter((b) => b.state === "needs_cleaning") ?? [];
   const docLai = () => Promise.allSettled(khoaSauGhi.map((queryKey) => qc.invalidateQueries({ queryKey })));
   async function ghi(lam: () => Promise<string>) {
     if (chot.current) return;
@@ -45,34 +53,9 @@ export function KhoiThuTien({ data, duocGhi, laChu }: { data: BangVanHanh; duocG
     const r = await call(api.POST("/dining-tables/{dining_table_id}/cleaning", { params: { path: { dining_table_id: b.dining_table_id } } }));
     return r.ok ? `${tenBanHien(b.label)} đã dọn, bàn trống lại.` : loiThuTien(r.failure);
   });
-  const rong = !phien.length && !choDon.length;
-  return <section id="vh-thu-tien" aria-label="Thu tiền và dọn bàn" className="vh-card vh-khoi space-y-2">
-    <div className="vh-sec-head"><h2>Thu tiền và dọn bàn</h2></div>
-    {rong && !ban.isPending && <p className="vh-muted">Chưa có bàn cần tính tiền hay dọn.</p>}
-    {ban.isError && <p role="alert">Chưa đọc được bàn chờ dọn. {loiVanHanh(ban.error as unknown as ApiFailure)}</p>}
-    {!!(phien.length || choDon.length) && <ul className="vh-rows vh-thu" aria-label="Bàn cần tính tiền hay dọn">
-      {phien.map((p) => {
-        const cho = p.session_status === "awaiting_payment";
-        const thieu = p.items.some((i) => i.missing > 0);
-        return <li key={`p-${p.table_session_id}`}>
-          <div className="min-w-0"><b>{nhanBan(p)}</b>{cho && <span className="vh-badge warn">◆ Chờ thanh toán</span>}
-            <small>{cho ? "Phải thu" : "Bánh đã ra"} {tien(p.served_amount_vnd)}{thieu && " · còn món chưa ra"}</small></div>
-          <span className="r">
-            {duocGhi && (cho
-              ? <Button className="vh-primary vh-sm" disabled={dangGhi} aria-label={`Thu tiền ${nhanBan(p)}`} onClick={() => { setBao(""); setThu(p); }}>Thu tiền</Button>
-              : <Button variant="outline" className="vh-sm" disabled={dangGhi} aria-label={`Tính tiền ${nhanBan(p)}`} onClick={() => void tinhTien(p)}>Tính tiền</Button>)}
-          </span>
-        </li>;
-      })}
-      {choDon.map((b) => <li key={`b-${b.dining_table_id}`}>
-        <div className="min-w-0"><b>{tenBanHien(b.label)}</b><span className="vh-badge cleaning">△ Chờ dọn</span><small>Khách đã đi, bàn chưa dọn</small></div>
-        <span className="r">
-          {duocGhi && <Button variant="outline" className="vh-sm" disabled={dangGhi} aria-label={`Đã dọn ${tenBanHien(b.label)}`} onClick={() => void daDon(b)}>Đã dọn</Button>}</span>
-      </li>)}
-    </ul>}
-    {bao && <p role="status" aria-label="Kết quả thu tiền">{bao}</p>}
-    {thu && <NganThuTien phien={thu} laChu={laChu} dong={() => setThu(null)} xong={(s) => { setThu(null); setBao(s); void docLai(); }} />}
-  </section>;
+  const moThu = (p: Phien) => { setBao(""); setThu(p); };
+  const ngan = thu && <NganThuTien phien={thu} laChu={laChu} dong={() => setThu(null)} xong={(c) => { setThu(null); setBao(c); void docLai(); }} />;
+  return { dangGhi, bao, tinhTien, daDon, moThu, ngan };
 }
 
 function NganThuTien({ phien, laChu, dong, xong }: { phien: Phien; laChu: boolean; dong: () => void; xong: (s: string) => void }) {

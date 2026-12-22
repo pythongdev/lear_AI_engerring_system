@@ -91,7 +91,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] VH3-05 **Thu tiền và dọn bàn còn là khối riêng, chưa vào Việc tiếp theo** — L1, Codex làm, Claude duyệt, sau VH3-04, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-05)
 - [ ] VH3-06 **Bếp cần làm còn thẻ Tổng còn thiếu và khối Cộng thử ghép đơn trùng** — L1, Codex làm, Claude duyệt, sau VH3-05, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-06)
 - [ ] VH3-07 **Chưa có khối Từng bàn với sáu ô lọc và một thẻ mỗi bàn** — L1, Codex làm, Claude duyệt, sau VH3-06, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-07)
 - [ ] VH3-08 **Từng bàn chưa có dạng Danh sách, Gọn, Sơ đồ** — L1, Codex làm, Claude duyệt, sau VH3-07, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-08)
@@ -115,6 +114,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] VH3-05 **Thu tiền và dọn bàn còn là khối riêng, chưa vào Việc tiếp theo** — L1, Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-04, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-05)
 - [x] VH3-04 **Chưa ghi đem ra một lệnh cho cả bàn: nhóm Bàn đang phục vụ và ngăn Chọn số** — L1 (VH3-01 câu 2: không cho vượt), Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-03, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-04)
 - [x] VH3-03 **Vận hành chưa có khối Việc tiếp theo và nhóm Duyệt, hàng chờ còn ở Cộng thử ghép đơn** — L1, Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-02, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-03); **xong 2026-12-22**: `ViecTiepTheo` nhóm Duyệt, ngăn Đơn chờ duyệt; chưa có Cộng thử trên đơn (VH3-10)
 - [x] VH3-02 **Vận hành chưa có thanh còn thiếu dính, còn dải bốn thẻ số và thanh nhảy** — L1, Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-01, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-02); **xong 2026-12-22**: `ThanhConThieu` thay thẻ số và thanh nhảy

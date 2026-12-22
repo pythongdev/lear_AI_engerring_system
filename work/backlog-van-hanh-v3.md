@@ -238,6 +238,16 @@ bảng sản xuất), ca VH-05 · T-314 · tiền ở `van-hanh.test.tsx` dời 
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như VH3-02, thêm `thu-tien-ban.tsx`.
 
+**Nhận việc.** Claude tự làm 2026-12-22…23 (Codex không chạy được, chủ repo cho ở VH3-01), nhánh `VH3`; **chưa có người duyệt
+độc lập**. `KhoiThuTien` thành hook `useThuTien` (giữ cách ghi, chặn bấm lặp, đọc lại ba khoá, `loiThuTien`, `NganThuTien` không
+đổi) và `phienCanThu`; hai nhóm *Thu tiền* · *Dọn bàn* vẽ trong `ViecTiepTheo`, chữ theo bản v3 (`dongThu`, `dongDon`). Ba chỗ
+Claude chọn: (1) bàn còn thiếu không vào nhóm Thu tiền theo v3, nút *Tính tiền* của nó dời sang thẻ bàn ở VH3-07 — giữa hai bước
+nhánh `VH3` chưa có chỗ tính tiền bàn còn thiếu, chấp nhận vì nhánh chỉ nhập khi xong lane; (2) người chỉ được xem không có nút ở
+hai nhóm (v3 vẽ *Xem bàn*; bàn chờ dọn không có thẻ để nhảy tới); (3) câu rỗng bỏ đuôi *Bếp còn thiếu N cái* vì không còn trường
+hợp nào hiện. Bằng chứng: `thu-tien.test.tsx` 16 ca (thêm hai ca nhóm Thu tiền, các ca T-512 · T-525 dời sang nhóm, không xoá),
+`npx vitest run src/app/chu-quan/van-hanh` 89/89 xanh; ảnh 390 px vai chủ quán (sáng, tối, ngăn Thu tiền) và vai quầy ở
+`../lean_wt/_claude_logs/VH3/05/`, không cuộn ngang, nút của hai nhóm và ngăn ≥ 44 px.
+
 <a id="vh3-06"></a>
 ## VH3-06 — *Bếp cần làm* co lại; bỏ *Cộng thử ghép đơn* và thẻ *Tổng còn thiếu*
 
