@@ -552,6 +552,6 @@ nil), 13/13 ca gói `yeuthich`, `./scripts/be-check.sh` 41/41 gói (chạy riên
 tải 1200 px, không khung *Chưa có ảnh*, không cuộn ngang, không điều khiển dưới 44 px, không lỗi trang) ở
 `../lean_wt/_claude_logs/YEUTHICHMOI-14/`; `./scripts/gate.sh` xanh.
 
-[html]: ../docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html
+[html]: ../../docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html
 
 [↑ đầu file](#top)
