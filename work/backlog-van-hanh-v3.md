@@ -208,6 +208,20 @@ quy trước).
 
 **Ai làm.** Codex làm, Claude duyệt. **Scope.** như VH3-02, thêm `bat-dau-phuc-vu.tsx`, `du-lieu-van-hanh.ts`.
 
+**Nhận việc.** Claude tự làm 2026-12-22 (Codex không chạy được, chủ repo cho ở VH3-01), nhánh `VH3`; **chưa có người duyệt
+độc lập**. Mức L1 theo câu 2 (*không cho vượt*). Nguồn số bếp làm xong là `GET /production-board` (`useBangSanXuat`, khoá
+`production-board`, kéo theo chu kỳ backend) chứ không phải `GET /counter/station-jobs` như ADR-172 điểm 3 ghi lúc đầu — Claude
+chọn vì bảng sản xuất đã gom `made` theo bàn đúng khoá gom mà `POST /served-marks` nhận; ADR-172 điểm 3 và dòng §2 sửa cùng
+bước. Phần đem ra được của một thứ = nhỏ nhất của `made` qua mọi hàng trạm khớp, kẹp bởi `missing`; thân gửi mỗi hàng trạm
+cùng `quantity` (như `HopDemRa` cũ). Hai chỗ khác chữ của A3: hàng nút số là `0…min(7, phần bếp làm xong)` vì không cho vượt;
+lời từ chối qua `loiRaBan` (hàm dịch mã của cửa ghi đem ra, dùng chung với màn Sản xuất) thay `loiVanHanh`. Bàn ghép chỉ
+*Xem bàn* kèm câu chỉ sang màn Sản xuất của quầy (luật hiện hành); bàn chờ thanh toán không vào nhóm. `HopDemRa`, chế độ
+*Báo đem ra* và ô đem ra của thẻ bàn bỏ, CSS `.o-so` bỏ; ngăn Bắt đầu phục vụ mở ngăn *Chọn số*. Bằng chứng: 14 ca ở
+`dem-ra.test.tsx` (viết lại, giữ ca quyền, bàn ghép, giò, bấm lặp, hai mã từ chối, mất phản hồi, Esc/Huỷ trả focus, lỗi đọc
+bảng sản xuất), ca VH-05 · T-314 · tiền ở `van-hanh.test.tsx` dời sang nhóm mới; `npx vitest run src/app/chu-quan/van-hanh`
+87/87 xanh; ảnh 390 px sáng và tối ở `../lean_wt/_claude_logs/VH3/04/` (không cuộn ngang, ngăn Chọn số không có nút dưới
+44 px; hai ô tick 22 px là ô cũ nằm trong nhãn lớn).
+
 <a id="vh3-05"></a>
 ## VH3-05 — Nhóm *Thu tiền* và *Dọn bàn* thay khối *Thu tiền và dọn bàn*
 

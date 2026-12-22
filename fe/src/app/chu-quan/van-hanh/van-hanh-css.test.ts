@@ -16,9 +16,11 @@ it("VH-10: padding, gap, margin chỉ 0/4/8/12/16/24 px (trừ calc)", () => {
     .flatMap((v) => [...v.matchAll(/(-?\d+)px/g)].map((m) => Math.abs(Number(m[1]))));
   expect(le.filter((n) => ![0, 4, 8, 12, 16, 24].includes(n))).toEqual([]);
 });
-it("VH-10: không mã màu viết thẳng; ô đem ra cao 44 px", () => {
+// VH3-04: ô đem ra của thẻ bàn bỏ cùng chế độ Báo đem ra; nút số của ngăn Chọn số giữ cao 44 px.
+it("VH-10: không mã màu viết thẳng; nút số đem ra cao 44 px", () => {
   expect(css.match(/#[0-9a-fA-F]{3,8}\b/g)).toBeNull();
-  expect(css).toMatch(/\.o-so \{[^}]*min-height:44px/);
+  expect(css).toMatch(/\.vh-so-chon button \{[^}]*min-height:44px/);
+  expect(css).not.toMatch(/\.o-so\b/);
 });
 // VH-12 (01-khung-fe §6 *Bề rộng điện thoại*): khung chủ quán dưới sm không lề ngang, nên gốc trang không được lề âm ngang
 // ở điện thoại (từng tràn 12 px mỗi bên ở 390 px), và thẻ khối sát hai mép dưới sm.

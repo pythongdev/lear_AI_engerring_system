@@ -45,7 +45,6 @@
   font-weight:700; text-decoration:underline; text-underline-offset:3px;
 }
 .trang-van-hanh .chon-ban[aria-expanded="true"] { color:var(--vh-accent); background:var(--vh-field); text-decoration:none; }
-.trang-van-hanh .o-so { min-height:44px; min-width:44px; }
 .trang-van-hanh .choice { padding:8px; border:1px solid var(--vh-line); border-radius:10px; }
 .trang-van-hanh .choice label { cursor:pointer; font-weight:600; }
 .trang-van-hanh .choice:has([role="checkbox"][data-state="checked"]) { background:var(--vh-field); border-color:var(--vh-accent); }
@@ -171,7 +170,6 @@
 .trang-van-hanh .vh-o.zero { opacity:.5; }
 .trang-van-hanh .vh-o.nhieu { background:var(--vh-warning-bg); }
 .trang-van-hanh .vh-o.tap { outline:1px solid var(--vh-accent); outline-offset:-1px; }
-.trang-van-hanh .vh-o .o-so { min-height:44px; width:100%; font-size:20px; font-weight:700; padding:0 4px; }
 /* VH-20: nút Hiện / Ẩn món đã đặt rộng hết thẻ, chữ màu nhấn, mũi tên quay theo aria-expanded (bản thiết kế .mon-btn). */
 .trang-van-hanh .vh-mon-btn { justify-self:stretch; width:100%; min-height:44px; gap:8px; border:1px solid var(--vh-line); border-radius:12px; background:var(--vh-card); color:var(--vh-accent); font-weight:600; }
 .trang-van-hanh .vh-mon-btn .vh-chev { width:16px; height:16px; }
@@ -283,3 +281,7 @@
 .trang-van-hanh .vh-bat-dau { width:100%; }
 .trang-van-hanh .vh-bd-h { font-size:16px; font-weight:600; margin:12px 0 4px; }
 .trang-van-hanh .vh-bd li .r { display:flex; align-items:center; gap:8px; }
+/* VH3-04 — nhóm Bàn đang phục vụ: dòng chỉ một nút; ngăn Chọn số: mỗi thứ một hàng nút số. */
+.trang-van-hanh .vh-hd.mot { grid-template-columns:1fr; }
+.trang-van-hanh .vh-chon-so { padding:8px 0; border-bottom:1px solid var(--vh-line); }
+.trang-van-hanh .vh-chon-so p { margin:0 0 8px; }

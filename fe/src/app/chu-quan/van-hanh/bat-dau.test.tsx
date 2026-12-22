@@ -64,13 +64,14 @@ describe("Vận hành — Bắt đầu phục vụ bàn sắp phục vụ (T-514
     expect(posts(g)).toEqual([{ method: "POST", path: "/production-batches", body: { station_job_ids: [101, 102] } }]);
     await waitFor(() => expect(g.filter((x) => x.path === "/counter/station-jobs").length).toBeGreaterThan(1));
   });
-  it("A3: Đem ra trong ngăn mở ngăn đem ra của đúng bàn · thứ", async () => {
+  // VH3-04 A4: phần Đem ra của ngăn này mở ngăn Chọn số của cả bàn (thay ngăn Đem ra từng thứ).
+  it("A3: Đem ra trong ngăn mở ngăn Chọn số của đúng bàn", async () => {
     mo(); const c = await congThu();
     fireEvent.click(await c.findByRole("button", { name: "Bắt đầu phục vụ Bàn 02" }));
     const h = within(await ngan());
     fireEvent.click(h.getByRole("button", { name: "Đem ra Bàn 02 · Thịt" }));
-    const dem = await screen.findByRole("dialog", { name: "Bàn 02 · Thịt: đã đem ra mấy?" });
-    expect(await within(dem).findByRole("button", { name: "2" })).toBeTruthy();
+    const dem = await screen.findByRole("dialog", { name: "Bàn 02 · chọn số đem ra" });
+    expect(await within(within(dem).getByRole("group", { name: "Thịt: số đem ra" })).findByRole("button", { name: "2" })).toBeTruthy();
     expect(screen.queryByRole("dialog", { name: "Bàn 02 · bắt đầu phục vụ" })).toBeNull();
   });
   it("T-515: chủ quán không nhận ca vẫn thấy nút Xong và gửi được một mẻ", async () => {

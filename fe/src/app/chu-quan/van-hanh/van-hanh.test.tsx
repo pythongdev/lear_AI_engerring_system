@@ -39,7 +39,7 @@ const hangRong: HangChoChuQuan = { read_at: data.read_at, poll_interval_seconds:
 type TraLoi = { status: number; body: unknown };
 function mo(doc: (n: number) => TraLoi | Promise<TraLoi> = () => ({ status: 200, body: data }),
   docHang: (n: number) => { status: number; body: unknown } = () => ({ status: 200, body: hangRong }), chu = false,
-  ghi?: (path: string) => TraLoi | Promise<TraLoi>) {
+  ghi?: (path: string) => TraLoi | Promise<TraLoi>, sx: () => TraLoi = () => ({ status: 200, body: { read_at: data.read_at, poll_interval_seconds: 20, rows: [] } })) {
   let n = 0, hn = 0;
   const goi: { method: string; path: string; body: unknown }[] = [];
   const fetch = async (req: Request) => {
@@ -60,6 +60,8 @@ function mo(doc: (n: number) => TraLoi | Promise<TraLoi> = () => ({ status: 200,
       : path === "/counter/queue" ? docHang(++hn)
         // T-512: trạng thái bàn (chờ dọn) đọc riêng, không tính vào số lần đọc bảng.
         : path === "/dining-tables" ? { status: 200, body: { tables: [] } }
+        // VH3-04: bảng sản xuất (bếp làm xong chưa đem ra) đọc riêng, kéo theo chu kỳ; mặc định chưa làm gì.
+        : path === "/production-board" ? sx()
         : req.method === "POST" ? ghi ? ghi(path) : { status: 200, body: {} } : doc(++n));
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };
@@ -92,8 +94,8 @@ describe("Vận hành", () => {
     await waitFor(() => expect(goi.some((g) => g.method === "POST" && g.path === "/orders/77/approval")).toBe(true));
     await waitFor(() => expect(vung.queryByRole("listitem", { name: "Đơn 77" })).toBeNull());
     expect(screen.getByRole("checkbox", { name: "Bàn 03 · 79.123đ" })).toBeTruthy();
-    fireEvent.click(nut("Báo đem ra Bàn D"));
-    expect(screen.getByRole("button", { name: /Đem ra Bàn D/ })).toBeTruthy();
+    // VH3-04: ghi đem ra mở từ nhóm Bàn đang phục vụ (ngăn Chọn số), không còn chế độ Báo đem ra ở thẻ bàn.
+    expect(vung.getByRole("button", { name: "Chọn số đem ra cho Bàn D" })).toBeTruthy();
   });
   it("chủ quán mở lại trạng thái mù bằng nút và từ chối đơn qua bước xác nhận", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 78, channel_code: "pickup", dining_table_id: null,
@@ -225,7 +227,8 @@ describe("Vận hành", () => {
   it("VH3-03 A1: Việc tiếp theo đếm nhóm, nhóm Duyệt xếp theo giờ nhận, Ẩn/Hiện cả khối và từng nhóm, mặc định mở", async () => {
     mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [donCho(91, "2025-02-03T04:50:00Z"), donCho(90, "2025-02-03T04:40:00Z")] } }), true);
     const nhom = await viec().findByRole("listitem", { name: "Đơn chờ duyệt" });
-    expect(viec().getByRole("heading", { level: 2 }).textContent).toBe("Việc tiếp theo · 1");
+    // VH3-04: hai nhóm — Đơn chờ duyệt và Bàn đang phục vụ (D, A + B còn thiếu).
+    expect(viec().getByRole("heading", { level: 2 }).textContent).toBe("Việc tiếp theo · 2");
     expect(nhom.querySelector(".than")!.textContent).toBe("2 đơn chờ duyệt" + "Sớm nhất nhận lúc 11:40 · bếp chưa làm khi chưa duyệt");
     expect(within(nhom).getAllByRole("listitem").slice(0, 2).map((l) => l.getAttribute("aria-label"))).toEqual(["Đơn 90", "Đơn 91"]);
     const anNhom = within(nhom).getByRole("button", { name: "Ẩn các đơn chờ duyệt" });
@@ -238,8 +241,10 @@ describe("Vận hành", () => {
     expect(viec().getByRole("button", { name: "Hiện việc tiếp theo" }).getAttribute("aria-expanded")).toBe("false");
   });
   it("VH3-03 A1: không có đơn chờ thì một câu, kèm số bếp còn thiếu", async () => {
-    mo(undefined, undefined, true);
-    expect((await viec().findByText(/Không có việc chờ\./)).textContent).toBe("Không có việc chờ. Bếp còn thiếu 49 cái cho 2 bàn.");
+    // VH3-04: bàn chờ thanh toán không vào nhóm Bàn đang phục vụ, nên khối chỉ còn một câu.
+    const choTra = { ...data, sessions: [{ ...phien(28, "serving", "D"), session_status: "awaiting_payment" as const }, data.sessions[2]] };
+    mo(() => ({ status: 200, body: choTra }), undefined, true);
+    expect((await viec().findByText(/Không có việc chờ\./)).textContent).toBe("Không có việc chờ. Bếp còn thiếu 7 cái cho 1 bàn.");
     expect(viec().getByRole("heading", { level: 2 }).textContent).toBe("Việc tiếp theo");
   });
   it("VH3-03 A2: dòng đơn có kênh, bàn, tiền nguyên, giờ, món gọn; người chỉ được xem không có nút ghi", async () => {
@@ -320,23 +325,18 @@ describe("Vận hành", () => {
     expect(signal.aborted).toBe(true);
     expect(goi.every((g) => g.method === "GET")).toBe(true);
   });
-  it("VH-05: mặc định không nút đem ra; Báo đem ra của một bàn chỉ mở ô bàn ấy; bàn ghép và bàn cộng thử không có nút", async () => {
+  it("VH3-04 (dời từ VH-05): nhóm Bàn đang phục vụ theo giờ gọi; bàn ghép chỉ Xem bàn kèm câu chỉ sang Sản xuất; bàn cộng thử không có nút ghi", async () => {
     mo(undefined, undefined, true);
-    const b = await bang();
-    await screen.findByText(/ở một bàn rồi bấm ô còn thiếu/);
-    expect(b.queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(0);
+    const nhom = within(await viec().findByRole("listitem", { name: "Bàn đang phục vụ" }));
+    expect(nhom.getAllByRole("listitem").map((l) => l.getAttribute("aria-label"))).toEqual(["Bàn D", "Bàn A + B"]);
+    const d = within(nhom.getByRole("listitem", { name: "Bàn D" }));
+    expect(d.getAllByRole("button").map((x) => x.getAttribute("aria-label") ?? x.textContent)).toEqual(["Chọn số đem ra cho Bàn D", "Xem bàn Bàn D"]);
+    const ab = nhom.getByRole("listitem", { name: "Bàn A + B" });
+    expect(within(ab).getAllByRole("button").map((x) => x.textContent)).toEqual(["Xem bàn Bàn A + B"]);
+    expect(ab.textContent).toContain("Bàn ghép: ghi đem ra ở màn Sản xuất của quầy.");
     fireEvent.click(screen.getByRole("checkbox", { name: "Bàn C · 79.123đ" }));
-    const d = b.getByRole("button", { name: "Báo đem ra Bàn D" });
-    expect(d.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(d);
-    expect(b.getByRole("button", { name: "Xong báo đem ra Bàn D" }).getAttribute("aria-pressed")).toBe("true");
-    expect(within(b.getByRole("group", { name: "Bàn D" })).getByRole("button", { name: "Đem ra Bàn D · Thịt nhiều" }).textContent).toBe("7*");
-    fireEvent.click(b.getByRole("button", { name: "Báo đem ra Bàn A + B" }));
-    expect(within(b.getByRole("group", { name: "Bàn A + B" })).queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(0);
-    expect(within(b.getByRole("group", { name: "Bàn C · cộng thử" })).queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(0);
-    expect(b.queryAllByRole("button", { name: /^Đem ra / })).toHaveLength(1);
-    expect(screen.getByText("* nhiều nhân")).toBeTruthy();
-    expect(screen.getByText(/A \+ B: bàn ghép, ghi đem ra ở màn Sản xuất của quầy/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^(Chọn số|Đem ra ).*Bàn C$/ })).toBeNull();
+    expect(screen.queryAllByRole("button", { name: /^(Báo đem ra|Đem ra )/ })).toHaveLength(0);
   });
   it("VH-05: Tổng còn thiếu cộng missing theo năm cột cố định, dòng nhỏ là đặt, trứng theo loại, cộng thử +N; không Canh, Khác, không cộng tiền", async () => {
     mo(); const b = await bang();
@@ -423,21 +423,19 @@ describe("Vận hành", () => {
     expect(document.querySelector(".mon-goc li")!.textContent).toBe("1Suất giò · chaygồm 1 giò + 4 bánh cuốn");
     expect(Array.from(document.querySelectorAll(".mon-list li")).map((li) => li.textContent)).toEqual(["4Bánh cuốn · chayđã ra 4✓ Đủ"]);
   });
-  it.each(["nút Đọc lại", "tín hiệu changed"])("VH-05 (T-314): %s giữ chế độ Báo đem ra từng bàn và bàn cộng thử, số ô theo bản đọc mới", async (cachDoc) => {
+  it.each(["nút Đọc lại", "tín hiệu changed"])("VH-05 (T-314, VH3-04): %s giữ tick bàn cộng thử, số ô và dòng bàn theo bản đọc mới", async (cachDoc) => {
     const goi = mo((n) => ({ status: 200, body: n === 1 ? data : { ...data, sessions: data.sessions.map((p) => ({
       ...p, items: p.items.map((i) => ({ ...i, missing: 3 })),
     })) } }), undefined, true);
     const b = await bang();
     fireEvent.click(screen.getByRole("checkbox", { name: "Bàn C · 79.123đ" }));
-    fireEvent.click(b.getByRole("button", { name: "Báo đem ra Bàn D" }));
     if (cachDoc === "nút Đọc lại") fireEvent.click(nut("Đọc lại tình hình bàn"));
     else {
       await waitFor(() => expect(luong).toHaveLength(1));
       await act(async () => luong[0].gui("changed"));
     }
-    await waitFor(() => expect(b.getByRole("button", { name: "Đem ra Bàn D · Thịt nhiều" }).textContent).toBe("3*"));
-    expect(b.getByRole("button", { name: "Xong báo đem ra Bàn D" }).getAttribute("aria-pressed")).toBe("true");
-    expect(b.getByRole("button", { name: "Báo đem ra Bàn A + B" }).getAttribute("aria-pressed")).toBe("false");
+    await waitFor(() => expect(within(viec().getByRole("listitem", { name: "Bàn D" })).getByText(/còn thiếu/).textContent).toBe("Bàn D · còn thiếu 3"));
+    expect(screen.getByRole("checkbox", { name: "Bàn C · 79.123đ" }).getAttribute("aria-checked")).toBe("true");
     expect(so(b.getByRole("group", { name: "Bàn C · cộng thử" }), "Thịt")).toBe("3");
     expect(goi.filter((g) => g.path === "/service-board")).toHaveLength(2);
   });
@@ -621,7 +619,8 @@ describe("Vận hành", () => {
     expect(values.length).toBeGreaterThan(5);
     expect(values.every((v) => ["79.123đ", "23.123đ", "46.246đ", "158.246đ", "0đ"].includes(v))).toBe(true);
     expect(screen.getAllByRole("button").every((b) => !/[\d.]+đ/.test(b.textContent!))).toBe(true);
-    expect(document.body.textContent).toContain("Chỉ chủ quán hoặc người đang đứng quầy ghi được đem ra. Các ô này chỉ để xem.");
+    // VH3-04: người chỉ xem không có nút ghi ở nhóm Bàn đang phục vụ; câu giải thích ô chỉ để xem bỏ cùng chế độ Báo đem ra.
+    expect(screen.queryAllByRole("button", { name: /^(Chọn số|Đem ra )/ })).toHaveLength(0);
   });
   it("T-326 A4: Bàn đang phục vụ giữ Canh và Khác chứa giò (đặt / đã ra), không có cột Giò riêng", async () => {
     mo(); await bang();

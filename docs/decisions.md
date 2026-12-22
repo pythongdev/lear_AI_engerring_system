@@ -10470,7 +10470,11 @@ phục vụ) hiện ở hai ba chỗ, và một bàn bị rải ở năm khối.
    của một bàn ở thẻ bàn. Bỏ: thẻ số, thanh nhảy, *Cộng thử ghép đơn*, thẻ *Tổng còn thiếu* và thẻ bàn của Tổng thiếu, *Bàn đang
    phục vụ*, *Lịch sử* cả ngày, khối *Thu tiền và dọn bàn*, *Sơ đồ bàn* khối riêng, ngăn *Đem ra* chạm từng ô.
 3. **Đem ra một lệnh cho cả bàn** qua ngăn *Chọn số*; nút số dừng ở số bếp đã báo xong (chủ repo, câu 2), không có *Hoàn tác*
-   (câu 3). Trang đọc thêm `GET /counter/station-jobs` khi mở, kéo cùng nhịp hàng chờ (câu 1).
+   (câu 3). Trang đọc thêm số bếp làm xong khi mở, kéo cùng nhịp hàng chờ (câu 1). Nguồn là `GET /production-board`
+   (Claude chọn khi làm `VH3-04`, 2026-12-22, thay `GET /counter/station-jobs` ghi lúc đầu): cửa công khai, đã gom sẵn `made`
+   theo từng bàn ở `rows[].parts[]` đúng khoá gom (trạm, thành phần, nhân) mà `POST /served-marks` nhận, và là nguồn ngăn
+   ghi đem ra cũ đã dùng; `station-jobs` trả từng việc trạm, FE sẽ phải tự đếm trạng thái để ra cùng số. Một thứ qua nhiều trạm thì phần
+   đem ra được là nhỏ nhất của `made` qua mọi hàng trạm khớp; thân `POST /served-marks` gửi mỗi hàng trạm cùng `quantity`.
 4. *Chờ N phút* là `read_at − first_ordered_at`, FE trừ giờ chỉ để hiện (câu 4). *Cộng thử* chỉ đơn có bàn (câu 5). Sơ đồ bốn
    cột (câu 7). T-449 · T-463 làm sau lane, gắn vào nhóm Duyệt, thẻ bàn và nhóm *Cần gọi lại* đứng trước Duyệt (câu 6).
 5. **Giữ nguyên** mọi luật dữ liệu của màn: nguồn đọc, lớp quyền `quay_hoac_chu_quan`, hàng chờ chạy khi bảng phục vụ lỗi

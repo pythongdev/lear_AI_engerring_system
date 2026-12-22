@@ -59,3 +59,16 @@ export function loiThuTien(f: ApiFailure) {
     default: return loiVanHanh(f);
   }
 }
+
+// VH3-04 (chủ repo 2026-12-22, VH3-01 câu 1): trang đọc thêm bảng sản xuất để biết phần bếp làm xong chưa đem ra của mỗi bàn
+// (`rows[].parts[].made`), kéo theo chu kỳ backend như hàng chờ. Cùng khoá với màn quầy · trạm (`khoaBang`); cửa công khai.
+export type BangSanXuat = components["schemas"]["ProductionBoard"];
+export const khoaSanXuatVanHanh = ["production-board"] as const;
+export function useBangSanXuat() {
+  const api = useApi();
+  return useQuery({ queryKey: khoaSanXuatVanHanh, retry: false, ...tuyChonKeo(), queryFn: async (): Promise<BangSanXuat> => {
+    const r = await call(api.GET("/production-board"));
+    if (!r.ok) throw r.failure;
+    return r.data;
+  } });
+}
