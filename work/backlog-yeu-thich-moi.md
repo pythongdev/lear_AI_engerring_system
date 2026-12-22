@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — sửa trang Yêu thích của khách theo bản thiết kế mới (`YEUTHICHMOI-01`…`YEUTHICHMOI-11`)
+# Sổ mô tả — sửa trang Yêu thích của khách theo bản thiết kế mới (`YEUTHICHMOI-01`…`YEUTHICHMOI-13`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-20 bởi T-513**.
 Lane **YEUTHICHMOI** (*yêu thích mới*, tên đủ chữ như lane `YEUTHICH` trước — chủ repo 2026-12-09; mã viết liền vì các
@@ -88,6 +88,8 @@ xanh**; đổi nhãn hay vai thì sửa test cùng bước và nói lý do. Mọ
 | YEUTHICHMOI-09 | Cột và trường API ảnh của bộ món | L2 | Claude test trước, Codex làm | 08 | — |
 | YEUTHICHMOI-10 | FE chọn ảnh bộ: bước Đặt tên, *Lưu thành bộ*, ngăn *Ảnh cho bộ* trên thẻ | L1 | Codex làm, Claude duyệt | 04 · 09 | — |
 | YEUTHICHMOI-11 | Nghiệm thu cả trang trên app chạy, so với bản thiết kế | L1 | Claude | 01…06 · 10 (07 khi `U-139` đóng) | — |
+| YEUTHICHMOI-12 | Khối *Tạo món yêu thích* thiếu dải bốn bước của bản thiết kế | L1 | Codex làm, Claude duyệt | 11 | — |
+| YEUTHICHMOI-13 | Dòng yêu thích rời thực đơn không hiện được tên món và lựa chọn | L2 | Claude thiết kế | 11 | — |
 
 <a id="yeuthichmoi-01"></a>
 ## YEUTHICHMOI-01 — Cỡ chữ, lời mở, dải ba số đếm và các trạng thái
@@ -372,7 +374,42 @@ tạo bộ bốn bước (có ảnh, có canh), lưu, xem tổng, thêm giỏ, x
 - A1 — Bảng đối chiếu khối ↔ ảnh thật ↔ đạt/lệch, mỗi lệch có lý do hoặc task mở; lưu ở `../lean_wt/_claude_logs/YEUTHICHMOI-11/`.
 - A2 — Số đo: không cuộn ngang, điều khiển ≥ 44 px, thanh dính không che món cuối, ở cả hai bề rộng và hai chế độ.
 - A3 — Dòng `/khach/yeu-thich` §2 của `01-khung-fe.md` trỏ bản thiết kế mới thay `yeu-thich-ui-ux-pro-max.html`.
-- A4 — `./scripts/gate.sh` xanh. **Nhận việc:**
+- A4 — `./scripts/gate.sh` xanh. **Nhận việc:** Claude 2026-12-22, **chưa duyệt độc lập**. Chạy trên database riêng `yt11`
+(cổng 5441) cùng backend 8091 và Next 3118 thay `make dev`, để không đổi thực đơn của database dev chung khi cho một món
+ngừng bán; khách thử dựng qua API. Bảng đối chiếu, ảnh 390/430 px sáng/tối cạnh mẫu, số đo và vòng thật ở
+`../lean_wt/_claude_logs/YEUTHICHMOI-11/` (`doi-chieu.md`, `do.json`). Kết quả: các khối đạt trừ ba chỗ — dải bốn bước
+của `TaoMonYeuThich` thiếu (mở YEUTHICHMOI-12), dòng rời thực đơn không có tên (mở YEUTHICHMOI-13), nút đổi lựa chọn
+trên thẻ món là lệch cố ý (lý do ở dòng `/khach/yeu-thich` §2 của `01-khung-fe.md`). A3: hai dòng `/khach/yeu-thich` của
+`01-khung-fe.md` trỏ bản v2. Tab *Chat* vắng chỉ vì lần chạy không bật cờ chat.
+
+<a id="yeuthichmoi-12"></a>
+## YEUTHICHMOI-12 — Dải bốn bước ở khối Tạo món yêu thích
+
+**Vì sao.** Bản thiết kế vẽ trong `TaoMonYeuThich`, trên nút *Tạo món yêu thích*, một dải bốn vòng số *1 Chọn bánh · 2 Chọn
+nhân · 3 Chọn canh · 4 Đặt tên* (`<ol class="steps" aria-label="Bốn bước dựng bộ món">`). Bảng đối chiếu đầu sổ không có
+dòng cho khối này nên bước 01 bỏ sót; nghiệm thu YEUTHICHMOI-11 bắt được 2026-12-22.
+
+**Acceptance.**
+- A1 — Danh sách có thứ tự có nhãn *Bốn bước dựng bộ món*, bốn mục đúng tên bốn bước của màn dựng (một nguồn tên với
+  `nhanBuoc` của `dung-dia.tsx`, không chép chữ). Test.
+- A2 — Ax-1…Ax-3 (khối `TaoMonYeuThich`).
+
+**Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/`, `fe/src/app/khach/yeu-thich/`.
+**Nhận việc:**
+
+<a id="yeuthichmoi-13"></a>
+## YEUTHICHMOI-13 — Dòng yêu thích rời thực đơn không có tên
+
+**Vì sao.** Món chủ quán ngừng bán biến khỏi `GET /menu`, còn `FavouriteLine` chỉ mang mã món và mã lựa chọn, nên thẻ món,
+thẻ bộ và dòng bộ hiện *Món không còn trên thực đơn* và *Lựa chọn không còn trên thực đơn* thay vì tên như bản thiết kế
+(*Suất bánh cuốn · Chay · Tạm hết hôm nay*). Khách không biết món nào để bỏ. Thấy 2026-12-22 ở YEUTHICHMOI-11 (ảnh
+`that-day-390-*`).
+
+**Cần quyết trước khi làm.** Cách đưa tên: (a) `FavouriteLine` thêm tên món · combo · lựa chọn backend đọc từ bảng thực
+đơn kể cả dòng đã ngừng bán (đổi hợp đồng, L2); hay (b) giữ như cũ và chỉ đổi chữ. Đây là chọn thiết kế (ADR nếu chọn a),
+không phải luật kinh doanh; chữ *Tạm hết hôm nay* cho món đã **ngừng bán** cũng cần chủ repo xem có đúng nghĩa không.
+
+**Scope.** Mở khi chọn phương án. **Nhận việc:**
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html
 
