@@ -21,7 +21,7 @@ Mỗi dòng tiền mới có người đã qua `authz.Run`. Ba cửa không lố
 
 | Cửa | Ô ghi sở hữu hoặc cửa gọi tiếp | Lớp |
 |---|---|---|
-| `hoadon/dong` | gọi ghi hoá đơn, chuyển phiên Đã đóng | `quay` |
+| `hoadon/dong` | gọi ghi hoá đơn, chuyển phiên Đã đóng | `quay_hoac_chu_quan` (T-525, 2026-12-22) |
 | `hoadon/trao_tai_quay` | gọi ghi hoá đơn, chuyển đơn Hoàn thành | `quay` |
 | `hoadon/giao_xong` | gọi ghi hoá đơn, chuyển đơn Hoàn thành | `nguoi_quan` |
 | `hoadon/hoan` | gọi ghi hoàn cho hoá đơn | `quay` |

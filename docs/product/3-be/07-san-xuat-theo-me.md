@@ -30,11 +30,11 @@ hoặc cần Claude/chủ quán quyết tiếp, được giữ tên ở §6. H�
 |---|---|---|
 | `sanxuat/no_don` | thêm `station_job` | `theo_cua_goi` |
 | `sanxuat/bam_me` | thêm `production_batch`, `production_batch_item` | `quay_hoac_chu_quan` (T-515, 2026-12-21) |
-| `sanxuat/lui_me` | sửa `production_batch.rolled_back_at`, `rolled_back_by_person_id`; `production_batch_item.batch_rolled_back` | `quay` |
+| `sanxuat/lui_me` | sửa `production_batch.rolled_back_at`, `rolled_back_by_person_id`; `production_batch_item.batch_rolled_back` | `quay_hoac_chu_quan` (T-525, 2026-12-22) |
 | `sanxuat/ra_ban` | không ô riêng; gọi chuyển việc và chuyển đơn | `quay` |
-| `sanxuat/chuyen` | thêm `station_job_transfer`; sửa `production_batch_item.station_job_id` | `quay` |
-| `sanxuat/ghi_lam_sai` | thêm `wrong_make_note` | `quay` |
-| `sanxuat/huy_ghi_lam_sai` | sửa `wrong_make_note.cancelled_at`, `cancelled_by_person_id` | `quay` |
+| `sanxuat/chuyen` | thêm `station_job_transfer`; sửa `production_batch_item.station_job_id` | `quay_hoac_chu_quan` (T-525, 2026-12-22) |
+| `sanxuat/ghi_lam_sai` | thêm `wrong_make_note` | `quay_hoac_chu_quan` (T-525, 2026-12-22) |
+| `sanxuat/huy_ghi_lam_sai` | sửa `wrong_make_note.cancelled_at`, `cancelled_by_person_id` | `quay_hoac_chu_quan` (T-525, 2026-12-22) |
 | `don/huy` | không ô riêng; gọi chuyển đơn | `quay` |
 | `vongdoi/chuyen_viec` | sửa `station_job.status` | `theo_cua_goi` |
 

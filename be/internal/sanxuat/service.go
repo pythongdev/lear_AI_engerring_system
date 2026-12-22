@@ -17,11 +17,11 @@ import (
 )
 
 var BamMe = authz.Door{Code: "sanxuat/bam_me", Need: authz.NeedCounterOrOwner} // T-515: chủ quán bấm mẻ không cần nhận ca
-var LuiMe = authz.Door{Code: "sanxuat/lui_me", Need: authz.NeedCounter}
+var LuiMe = authz.Door{Code: "sanxuat/lui_me", Need: authz.NeedCounterOrOwner} // T-525
 var RaBan = authz.Door{Code: "sanxuat/ra_ban", Need: authz.NeedCounterOrOwner}
-var Chuyen = authz.Door{Code: "sanxuat/chuyen", Need: authz.NeedCounter}
-var GhiLamSai = authz.Door{Code: "sanxuat/ghi_lam_sai", Need: authz.NeedCounter}
-var HuyGhiLamSai = authz.Door{Code: "sanxuat/huy_ghi_lam_sai", Need: authz.NeedCounter}
+var Chuyen = authz.Door{Code: "sanxuat/chuyen", Need: authz.NeedCounterOrOwner}                // T-525
+var GhiLamSai = authz.Door{Code: "sanxuat/ghi_lam_sai", Need: authz.NeedCounterOrOwner}        // T-525
+var HuyGhiLamSai = authz.Door{Code: "sanxuat/huy_ghi_lam_sai", Need: authz.NeedCounterOrOwner} // T-525
 var CuaNoDon = authz.Door{Code: "sanxuat/no_don", Need: authz.NeedCallingDoor}
 
 type viec struct {

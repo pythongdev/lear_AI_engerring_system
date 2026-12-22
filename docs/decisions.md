@@ -6388,6 +6388,14 @@ phải đọc lại luật cũ. Cửa đọc `GET /counter/station-jobs` mở c�
 `sanxuat/chuyen`, `sanxuat/ghi_lam_sai`, `sanxuat/huy_ghi_lam_sai`, `don/huy` và các cửa tiền giữ `quay` — chủ repo chỉ nói
 *"bấm mẻ"*. Test `TestI012_ChuQuanKhongNhanCaBamMe`, `TestI012_CuaSanXuatPhaiDungQuay`, `TestI019_QuayDocLaiViecTramVaMe`.
 
+**Sửa đổi 2026-12-22 (T-525, chủ repo chọn trong câu hỏi có sẵn phương án):** hai câu T-515 để mở có lời — *"Mở cả ba"*:
+`sanxuat/lui_me`, `sanxuat/chuyen`, `sanxuat/ghi_lam_sai`, `sanxuat/huy_ghi_lam_sai` sang `quay_hoac_chu_quan`; *"Mở cả hai"*:
+`phien/tinh_tien` và `hoadon/dong` (hai cửa tiền ở trang Vận hành, ADR-089) cũng sang lớp ấy. Mọi vết và hoá đơn vẫn mang người
+bấm (I-012), nên mở quyền không làm mất câu *ai bấm*. Câu *"Không đổi"* của sửa đổi 2026-12-21 hết hiệu lực cho sáu cửa này; còn
+giữ `quay`: `don/huy`, tạo đơn hộ tại bàn, `hoadon/trao_tai_quay`, `hoadon/hoan`, `hoadon/thu_no`, `hoadon/tra_lai` — chủ repo
+chỉ được hỏi về *Tính tiền* và *Thu tiền*. Test `TestI012_ChuQuanKhongNhanCaLuiChuyenGhiLamSai`,
+`TestI012_ChuQuanKhongNhanCaTinhVaThuTien`, `TestI012_CuaTaiBanPhaiDungQuay`, `TestI012_CuaSanXuatPhaiDungQuay`.
+
 **Giới hạn:** đơn đặt trước cho ngày sau nằm trên bảng bếp từ lúc nhận (**U-077**); lần bấm *đã ra bàn* không
 có bản ghi riêng — nếu lời S-5 cần vết từng lần bấm thì là một bảng mới bằng migration mới; S-6 vẫn đọc như
 ADR-088 điểm 7 (rời quán đòi mọi việc đã ra bàn).

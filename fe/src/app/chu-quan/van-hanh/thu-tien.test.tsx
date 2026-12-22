@@ -51,6 +51,17 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     expect(posts(g)).toEqual([{ method: "POST", path: "/table-sessions/11/bill-request", body: undefined }]);
     await waitFor(() => expect(g.filter((x) => x.path === "/service-board").length).toBeGreaterThan(1));
   });
+  it("T-525: chủ quán không nhận ca vẫn Tính tiền và Thu tiền được", async () => {
+    const g = mo({ quay: null, chu: true }); const k = await khoi();
+    fireEvent.click(k.getByRole("button", { name: "Tính tiền Bàn 01" }));
+    expect(await ket()).toBe("Bàn 01 chờ thanh toán: phải thu 30.000đ.");
+    fireEvent.click(k.getByRole("button", { name: "Thu tiền Bàn 02" }));
+    const h = within(await ngan());
+    fireEvent.click(h.getByRole("button", { name: "Tất cả tiền mặt" }));
+    fireEvent.click(h.getByRole("button", { name: "Xác nhận đã thu" }));
+    expect(await ket()).toBe("Đã thu 30.000đ và đóng Bàn 02. Bàn đang chờ dọn.");
+    expect(posts(g).map((x) => x.path)).toEqual(["/table-sessions/11/bill-request", "/table-sessions/12/closing"]);
+  });
   it("A2: Tất cả tiền mặt gửi đúng ba phần tiền một lần; đóng xong báo chờ dọn", async () => {
     const g = mo(); const k = await khoi();
     expect(k.getByText("◆ Chờ thanh toán")).toBeTruthy();

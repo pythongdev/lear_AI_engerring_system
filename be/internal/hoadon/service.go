@@ -19,7 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var Dong = authz.Door{Code: "hoadon/dong", Need: authz.NeedCounter}
+var Dong = authz.Door{Code: "hoadon/dong", Need: authz.NeedCounterOrOwner} // T-525: chủ quán thu tiền không cần nhận ca
 var TraoTaiQuay = authz.Door{Code: "hoadon/trao_tai_quay", Need: authz.NeedCounter}
 var GiaoXong = authz.Door{Code: "hoadon/giao_xong", Need: authz.NeedPerson}
 var Hoan = authz.Door{Code: "hoadon/hoan", Need: authz.NeedCounter}

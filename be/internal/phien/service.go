@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var TinhTien = authz.Door{Code: "phien/tinh_tien", Need: authz.NeedCounter}
+var TinhTien = authz.Door{Code: "phien/tinh_tien", Need: authz.NeedCounterOrOwner} // T-525: chủ quán tính tiền không cần nhận ca
 
 type Service struct{ pool *pgxpool.Pool }
 

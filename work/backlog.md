@@ -111,6 +111,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-525 **Chủ quán không nhận ca chưa lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền được** — L2 (quyền bốn cửa sản xuất và hai cửa tiền, I-012), chủ repo chọn 2026-12-22 sau T-515; Claude tự làm · [chi tiết](#t-525); **xong 2026-12-22** (Claude, worktree `T-525`, chưa duyệt độc lập): sáu cửa sang `quay_hoac_chu_quan`, hợp đồng 0.119.0
 - [x] YEUTHICHMOI-10 **Khách chưa chọn được ảnh cho bộ món** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-04 · YEUTHICHMOI-09, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-10) · **xong 2026-12-21** (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-09 **Bộ món chưa có cột và trường API ảnh** — L2, Claude test trước, Codex làm, sau YEUTHICHMOI-08, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-09) · **xong 2026-12-21** (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-08 **Ảnh bộ món chưa có ADR: lưu gì, danh sách ảnh ở đâu** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-08) · **xong 2026-12-21** (ADR-168; chủ repo chọn danh sách cố định, ảnh bỏ thì về ô trống)
@@ -964,6 +965,42 @@ commit thứ hai (thẻ và nút một khung, đánh dấu chọn chuyển lên 
 Ảnh và script: `../lean_wt/_claude_logs/T-514/`. Thấy ngoài task: thẻ bàn sắp phục vụ ghi *· 0đ* dù đơn có tiền — chưa tra.
 
 <a id="t-512"></a>
+### T-525 — Chủ quán không nhận ca vẫn lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền
+
+T-515 để lại hai câu hỏi của phiếu (*Unknowns*), Claude hỏi chủ repo 2026-12-22 trong câu hỏi có sẵn phương án. Chủ repo chọn:
+*"Mở cả ba"* — lùi mẻ (`sanxuat/lui_me`), chuyển phần đã làm (`sanxuat/chuyen`), ghi và huỷ ghi bánh làm sai
+(`sanxuat/ghi_lam_sai` · `sanxuat/huy_ghi_lam_sai`) mở cho chủ quán không nhận ca; và *"Mở cả hai"* — tính tiền
+(`phien/tinh_tien`) và thu tiền đóng phiên (`hoadon/dong`) cũng vậy. Sáu cửa sang `quay_hoac_chu_quan`. **Không đổi:** `don/huy`
+và các cửa tiền khác của quầy (`hoadon/trao_tai_quay`, `hoadon/hoan`, `hoadon/thu_no`, `hoadon/tra_lai`…) — chủ repo chỉ được
+hỏi về *Tính tiền* và *Thu tiền* ở trang Vận hành. Mức L2: quyền của cửa ghi chạm tiền (I-012: vết vẫn mang người bấm), ma trận
+quyền và hợp đồng. Thực hiện: Claude, worktree `../lean_wt/T-525`, nhánh `T-525`, nền `75ceee59`.
+
+**Acceptance** (viết trước khi làm):
+- A1 — Test backend (đỏ trước khi đổi Need): chủ quán không nhận ca lùi mẻ, chuyển, ghi và huỷ ghi bánh làm sai đều đạt, vết
+  mang người là chủ quán; người ngoài quầy không phải chủ quán bị 403 `not_on_counter_duty` ở cả bốn cửa.
+- A2 — Test backend: chủ quán không nhận ca tính tiền (200) rồi đóng phiên (201), hoá đơn mang `person_id` là chủ quán; người
+  ngoài quầy không phải chủ quán bị 403 ở cả hai cửa.
+- A3 — Test backend: chủ quán không nhận ca vẫn bị 403 ở `don/huy` và ở cửa tạo đơn hộ tại bàn.
+- A4 — Ma trận quyền, hợp đồng, code khớp: Gate 1g xanh; ADR-090 và `shop-facts.md` ghi lời có ngày.
+- A5 — Test FE: trang Vận hành, chủ quán không nhận ca bấm *Tính tiền* gửi được.
+- A6 — `./scripts/gate.sh` xanh, be-check và fe-check PASS; chạy thật trên `make dev` bằng `chu@quan.test` **không** nhận ca.
+
+**Bàn giao (2026-12-22).** Thực hiện: Claude, worktree `../lean_wt/T-525`, nhánh `T-525`, nền `75ceee59`. Duyệt: **chưa có người
+duyệt độc lập**. Đổi: `LuiMe` · `Chuyen` · `GhiLamSai` · `HuyGhiLamSai` (`be/internal/sanxuat/service.go`), `TinhTien`
+(`be/internal/phien/service.go`), `Dong` (`be/internal/hoadon/service.go`) sang `authz.NeedCounterOrOwner`; sáu dòng ma trận và đoạn
+*Sửa đổi T-525* ở `02-vai-va-quyen.md`; bảng cửa ở `04-luong-tai-ban.md`, `06-duong-tien.md`, `07-san-xuat-theo-me.md`;
+`openapi.yaml` MINOR `0.118.0` → `0.119.0` (theo tiền lệ T-308, hợp đồng không ghi lớp ở sáu đường này) kèm dòng §7 ở
+`01-hop-dong-api.md`; ADR-090 *Sửa đổi 2026-12-22*; `shop-facts.md` §5, §5.4 và dòng nhật ký §7; hai câu ở `01-khung-fe.md`.
+Test: mới `TestI012_ChuQuanKhongNhanCaLuiChuyenGhiLamSai`, `TestI012_ChuQuanKhongNhanCaTinhVaThuTien` (đỏ 403 trước khi đổi Need,
+xanh sau); sửa `TestI012_CuaTaiBanPhaiDungQuay` (chủ quán còn bị chặn ở tạo đơn hộ), `TestI012_CuaSanXuatPhaiDungQuay` (chủ quán
+còn bị chặn ở huỷ đơn), `TestQC13_TramBepKhongCoCuaGhi`; FE ca *T-525* ở `thu-tien.test.tsx` (14/14). Bằng chứng: `./scripts/gate.sh`
+exit 0, be-check 41/41 gói, fe-check PASS. A6 trên `make dev`: quầy (`quay@quan.test`) giữ ca, tạo lượt *Giò bán rời ×1* ở Bàn 06
+(đơn 1986, phiên 1139); `chu@quan.test` `tai_quay:false` (`counter_duty_id: 0`): bấm mẻ 201 · lùi mẻ 2126 200 · bấm lại 201 · đem ra
+200 · tính tiền 200 (`due_vnd` 9000) · thu tiền 201 (hoá đơn 1446, `person_id` 6, tiền mặt 9000) · dọn bàn 200; huỷ đơn và tạo đơn
+hộ của chủ quán 403 `not_on_counter_duty`; `trang@quan.test` không nhận ca: tính tiền, thu tiền, lùi mẻ đều 403. Chuyển và ghi
+bánh làm sai chỉ chạy qua test (cần đơn huỷ có phần đã làm). Sau khi chạy: quầy rời ca, chủ quán nhận ca lại như trước; đơn thử 1986
+và hoá đơn 1446 (9.000đ) ở lại dữ liệu dev vì không xoá cứng.
+
 ### T-515 — Chủ quán không nhận ca vẫn bấm được *Bếp làm xong*
 
 Chủ repo 2026-12-21 (nguyên văn): *"Theo luật đã có, mẻ do người đứng quầy bấm và do chủ quán bấm."* Luật ghi trước đó nói
