@@ -12,7 +12,7 @@ import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
 import { chonNhom, coHonHop, dongGui, soSuat } from "@/components/shared/bo-soan-mon";
 import { call } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
-import { doiSoLuong, guiDong, khoaHinh, themDongVaoGio, useGhiYeuThich, type Bo, type Dong, type DongGui, type Menu } from "./du-lieu";
+import { doiSoLuong, guiDong, hienDong, khoaHinh, themDongVaoGio, useGhiYeuThich, type Bo, type Dong, type DongGui, type Menu } from "./du-lieu";
 import { LuaChonChip } from "./lua-chon";
 import { MoTaDong, tenDong } from "./the";
 import { DemThanhPhanBo } from "./dem-thanh-phan";
@@ -24,7 +24,8 @@ import { chiaTuDong, coChia, comboCua, doiSoChia, dongMot, honHopChia, idsChung,
 // YEUTHICHMOI-06 (chủ repo 2026-12-20): bước 3 bỏ món kèm khác, chỉ còn chọn canh — món không nhân không đếm theo lựa chọn
 // (Giò bán rời) chỉ còn thêm được từ *Từ món bạn đã thả tim* ở bước 1.
 const buoc = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên và lưu"];
-const nhanBuoc = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên"];
+// Một nguồn tên bước cho vạch tiến độ ở đây và dải bốn bước của TaoMonYeuThich (YEUTHICHMOI-12).
+export const nhanBuoc = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên"];
 const moTa = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng. Suất và combo chia được nhân theo từng cái bánh.", "Chọn số bát canh theo mức rau, hoặc tiếp tục nếu không lấy canh.", "Đặt một cái tên để dễ tìm lại lần sau."];
 
 export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
@@ -39,7 +40,7 @@ export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
     bo?.lines.forEach((d) => {
       const g = guiDong(d), combo = comboCua(g, menu);
       // Bộ đã lưu có suất khác nhân thì mở sẵn ở chế độ chia (YEUTHICHMOI-07).
-      const v: DongDia = { dong: g, available: d.available, ...(combo && !dongMot(g, combo) ? { chia: chiaTuDong(g, combo) } : {}) };
+      const v: DongDia = { dong: g, available: d.available, ...(d.available ? {} : { ten: hienDong(d) }), ...(combo && !dongMot(g, combo) ? { chia: chiaTuDong(g, combo) } : {}) };
       const i = ds.findIndex((cu) => khoaHinh(cu.dong) === khoaHinh(v.dong));
       if (i < 0) ds.push(v); else ds[i] = v; // Như taoDanhSach của hộp cũ.
     });

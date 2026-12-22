@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — sửa trang Yêu thích của khách theo bản thiết kế mới (`YEUTHICHMOI-01`…`YEUTHICHMOI-11`)
+# Sổ mô tả — sửa trang Yêu thích của khách theo bản thiết kế mới (`YEUTHICHMOI-01`…`YEUTHICHMOI-13`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-20 bởi T-513**.
 Lane **YEUTHICHMOI** (*yêu thích mới*, tên đủ chữ như lane `YEUTHICH` trước — chủ repo 2026-12-09; mã viết liền vì các
@@ -88,6 +88,8 @@ xanh**; đổi nhãn hay vai thì sửa test cùng bước và nói lý do. Mọ
 | YEUTHICHMOI-09 | Cột và trường API ảnh của bộ món | L2 | Claude test trước, Codex làm | 08 | — |
 | YEUTHICHMOI-10 | FE chọn ảnh bộ: bước Đặt tên, *Lưu thành bộ*, ngăn *Ảnh cho bộ* trên thẻ | L1 | Codex làm, Claude duyệt | 04 · 09 | — |
 | YEUTHICHMOI-11 | Nghiệm thu cả trang trên app chạy, so với bản thiết kế | L1 | Claude | 01…06 · 10 (07 khi `U-139` đóng) | — |
+| YEUTHICHMOI-12 | Khối *Tạo món yêu thích* thiếu dải bốn bước của bản thiết kế | L1 | Codex làm, Claude duyệt | 11 | — |
+| YEUTHICHMOI-13 | Dòng yêu thích rời thực đơn không hiện được tên món và lựa chọn | L2 | Claude thiết kế | 11 | — |
 
 <a id="yeuthichmoi-01"></a>
 ## YEUTHICHMOI-01 — Cỡ chữ, lời mở, dải ba số đếm và các trạng thái
@@ -372,7 +374,140 @@ tạo bộ bốn bước (có ảnh, có canh), lưu, xem tổng, thêm giỏ, x
 - A1 — Bảng đối chiếu khối ↔ ảnh thật ↔ đạt/lệch, mỗi lệch có lý do hoặc task mở; lưu ở `../lean_wt/_claude_logs/YEUTHICHMOI-11/`.
 - A2 — Số đo: không cuộn ngang, điều khiển ≥ 44 px, thanh dính không che món cuối, ở cả hai bề rộng và hai chế độ.
 - A3 — Dòng `/khach/yeu-thich` §2 của `01-khung-fe.md` trỏ bản thiết kế mới thay `yeu-thich-ui-ux-pro-max.html`.
-- A4 — `./scripts/gate.sh` xanh. **Nhận việc:**
+- A4 — `./scripts/gate.sh` xanh. **Nhận việc:** Claude 2026-12-22, **chưa duyệt độc lập**. Chạy trên database riêng `yt11`
+(cổng 5441) cùng backend 8091 và Next 3118 thay `make dev`, để không đổi thực đơn của database dev chung khi cho một món
+ngừng bán; khách thử dựng qua API. Bảng đối chiếu, ảnh 390/430 px sáng/tối cạnh mẫu, số đo và vòng thật ở
+`../lean_wt/_claude_logs/YEUTHICHMOI-11/` (`doi-chieu.md`, `do.json`). Kết quả: các khối đạt trừ ba chỗ — dải bốn bước
+của `TaoMonYeuThich` thiếu (mở YEUTHICHMOI-12), dòng rời thực đơn không có tên (mở YEUTHICHMOI-13), nút đổi lựa chọn
+trên thẻ món là lệch cố ý (lý do ở dòng `/khach/yeu-thich` §2 của `01-khung-fe.md`). A3: hai dòng `/khach/yeu-thich` của
+`01-khung-fe.md` trỏ bản v2. Tab *Chat* vắng chỉ vì lần chạy không bật cờ chat.
+
+<a id="yeuthichmoi-12"></a>
+## YEUTHICHMOI-12 — Dải bốn bước ở khối Tạo món yêu thích
+
+**Vì sao.** Bản thiết kế vẽ trong `TaoMonYeuThich`, trên nút *Tạo món yêu thích*, một dải bốn vòng số *1 Chọn bánh · 2 Chọn
+nhân · 3 Chọn canh · 4 Đặt tên* (`<ol class="steps" aria-label="Bốn bước dựng bộ món">`). Bảng đối chiếu đầu sổ không có
+dòng cho khối này nên bước 01 bỏ sót; nghiệm thu YEUTHICHMOI-11 bắt được 2026-12-22.
+
+**Acceptance.**
+- A1 — Danh sách có thứ tự có nhãn *Bốn bước dựng bộ món*, bốn mục đúng tên bốn bước của màn dựng (một nguồn tên với
+  `nhanBuoc` của `dung-dia.tsx`, không chép chữ). Test.
+- A2 — Ax-1…Ax-3 (khối `TaoMonYeuThich`).
+
+**Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/`, `fe/src/app/khach/yeu-thich/`.
+**Nhận việc:** Claude 2026-12-22 (Codex hết hạn mức), **chưa duyệt độc lập**, worktree `../lean_wt/YEUTHICHMOI`
+nhánh `YEUTHICHMOI`. `nhanBuoc` của `dung-dia.tsx` được xuất ra và `TaoMonYeuThich` (`yeu-thich.tsx`) vẽ
+`<ol class="yt-create-steps" aria-label="Bốn bước dựng bộ món">` từ chính mảng ấy, trên nút *Tạo món yêu thích*; CSS
+`.yt-create-steps` theo `.steps` của bản thiết kế, màu từ token (`--brand-soft-foreground`, `--card`, viền `color-mix`
+trên `--brand`); câu mô tả có dải bước theo sau thì lề dưới 12 px như mẫu. Thẻ mời khi chưa đăng nhập không có dải. Bằng
+chứng: hai ca `YEUTHICHMOI-12` ở `yeu-thich.test.tsx` (đỏ trước khi sửa, 93/93 ca của thư mục xanh sau); ảnh 390 px
+sáng/tối thật cạnh mẫu và số đo (khối không cuộn ngang, không điều khiển dưới 44 px, không lỗi trang; ảnh thật thấp hơn
+mẫu 2 px do chữ nút, không phải lệch cố ý) ở `../lean_wt/_claude_logs/YEUTHICHMOI-12/`; `check-fe-rules`, `fe-check`,
+`./scripts/gate.sh` xanh.
+
+**Prompt cho phiên làm YEUTHICHMOI-12 rồi YEUTHICHMOI-13** (2026-12-22, Claude viết theo yêu cầu chủ repo; dán nguyên
+khối vào phiên mới):
+
+```text
+Tiếp tục lane YEUTHICHMOI (trang Yêu thích làm lại) — sổ mô tả: work/backlog-yeu-thich-moi.md. Làm trong worktree
+/Users/monghoaivu/Desktop/code/lean_wt/YEUTHICHMOI (nhánh YEUTHICHMOI), commit ở đó rồi nhập về P4A-01 ở thư mục chính
+(git merge --ff-only YEUTHICHMOI; nếu P4A-01 đã tiến thì gộp P4A-01 vào nhánh lane trước, subject commit gộp phải khác
+các lần trước; hai lane cùng tăng phiên bản hợp đồng thì lấy số kế tiếp và ghi "đổi từ … khi gộp" như mục T-515 ở
+docs/product/3-be/01-hop-dong-api.md §7).
+Codex hết hạn mức tới 2027-01-10 nên Claude tự làm, ghi "chưa duyệt độc lập" ở mục Nhận việc.
+
+ĐÃ XONG (đã commit, đã nhập P4A-01): YEUTHICHMOI-01→11. Gần nhất: 09 = cột image_code / trường API image_key (6f637c26,
+hợp đồng 0.118.0), 10 = chọn ảnh bộ ở ba chỗ (75ceee59, khối mới fe/src/components/khach/yeu-thich/anh-bo.tsx),
+11 = nghiệm thu cả trang (a8524fef; bảng đối chiếu, ảnh, số đo ở ../lean_wt/_claude_logs/YEUTHICHMOI-11/doi-chieu.md).
+Nghiệm thu 11 mở hai bước mới, cả hai đang ở Ready trong work/backlog.md.
+
+VIỆC 1 — YEUTHICHMOI-12 (L1, FE): khối TaoMonYeuThich thiếu dải bốn bước "1 Chọn bánh · 2 Chọn nhân · 3 Chọn canh ·
+4 Đặt tên" của bản thiết kế (docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html, dòng có
+<ol class="steps" aria-label="Bốn bước dựng bộ món">). Acceptance ở mục YEUTHICHMOI-12 của sổ: danh sách có thứ tự,
+nhãn "Bốn bước dựng bộ món", tên bước lấy từ một nguồn với nhanBuoc trong fe/src/components/khach/yeu-thich/dung-dia.tsx
+(xuất ra dùng chung, không chép chữ), có test; cộng Ax-1…Ax-3 ở đầu sổ.
+Cách làm: chuyển dòng sang In Progress (python3 ../_claude_logs/_cong-cu/mv.py YEUTHICHMOI-12, chạy từ gốc worktree),
+khai work/scope/YEUTHICHMOI-12.txt theo Scope của mục, nạp skill fe-nhat-quan trước lần sửa đầu dưới fe/, viết test
+trước. CSS theo khuôn yeu-thich.css và token trong fe/src/app/globals.css (check-fe-rules cấm mã màu viết thẳng, kể
+cả oklch trong box-shadow — dùng color-mix trên token). Chụp/đo 390 px sáng/tối: chép script
+../lean_wt/_claude_logs/YEUTHICHMOI-10/chup.js (API giả, chỉ cần dev server: cd fe && npx next dev -p 3117;
+NODE_PATH=/Users/monghoaivu/.npm/_npx/e41f203b7505f1fb/node_modules,
+CHROME=~/Library/Caches/ms-playwright/chromium_headless_shell-1259/*/chrome-headless-shell). Radio sr-only thì bấm
+vào label, không check thẳng input. Xong: ./scripts/gate.sh xanh, tick dòng ("xong <ngày> (Claude tự làm, chưa duyệt
+độc lập)"), ghi Nhận việc, commit một task một commit (liệt kê file từ git diff --name-only HEAD +
+git ls-files --others, không gồm scope file), nhập về P4A-01.
+
+VIỆC 2 — YEUTHICHMOI-13 (L2): món chủ quán đã ngừng bán biến khỏi GET /menu, còn FavouriteLine chỉ mang mã, nên thẻ
+hiện "Món không còn trên thực đơn" / "Lựa chọn không còn trên thực đơn" thay cho tên (ảnh that-day-390-* trong log của
+11). CHƯA LÀM CODE: hỏi chủ repo trước bằng AskUserQuestion, câu hỏi tự đứng một mình: (a) đổi hợp đồng — FavouriteLine
+mang tên món/combo/lựa chọn, backend đọc từ bảng thực đơn kể cả dòng đã ngừng bán (L2, cần ADR mới, migration nếu cần,
+test trước, tăng phiên bản hợp đồng) hay (b) giữ như cũ, chỉ đổi chữ; và chữ "Tạm hết hôm nay" cho món đã NGỪNG BÁN
+(khác hết hàng trong ngày) có đúng nghĩa không — phần chữ này là câu hỏi kinh doanh, chưa có lời thì mở U-XXX ở
+docs/product/99-unknowns.md (Đang mở), không tự quyết. Có lời rồi mới viết Acceptance và Scope vào mục YEUTHICHMOI-13,
+rồi làm như việc 1 (backend: chạy ./scripts/be-check.sh và db-check riêng từng cái, đừng chạy song song — F-088).
+
+Nếu cần nghiệm thu trên app thật với dữ liệu: đừng dùng make dev trên database chung khi phải đổi thực đơn. Dùng
+database riêng yt11 (đã dừng, có thể chủ repo đã xoá): COMPOSE_PROJECT_NAME=yt11 DB_PORT=5441 docker compose up -d
+--wait db (nếu đã xoá: make setup && make seed-thu với cùng biến, rồi make tai-khoan-dev trỏ BANHCUON_DATABASE_URL cổng
+5441 và BANHCUON_BE_URL=http://127.0.0.1:8091); backend: cd be && BANHCUON_ADDR=127.0.0.1:8091
+BANHCUON_ORIGIN=http://localhost:3118 BANHCUON_DATABASE_URL=postgres://shop_app:shop_app_dev@127.0.0.1:5441/banhcuon?sslmode=disable
++ các biến BE_ENV khác trong Makefile, go run ./cmd/server; frontend: BANHCUON_BE_URL=http://127.0.0.1:8091 npx next dev
+-p 3118. Khách thử 0901234567 / khachthu123; chủ quán chu@quan.test / chuquan123. Script mẫu:
+../lean_wt/_claude_logs/YEUTHICHMOI-11/chup.js. Gọi API bằng curl cần header Origin: http://localhost:3118.
+
+Lệnh xoá (rm, docker compose down -v, xoá nhánh/worktree…) đưa cho chủ repo, không tự chạy. Scratchpad bị dọn khi mở
+lại phiên — log để ở ../lean_wt/_claude_logs/<MÃ>/. Báo cáo cuối bằng tiếng Việt, văn xuôi; mỗi việc còn mở kèm link
+tới dòng nơi nó được ghi.
+```
+
+<a id="yeuthichmoi-13"></a>
+## YEUTHICHMOI-13 — Dòng yêu thích rời thực đơn không có tên
+
+**Vì sao.** Món chủ quán ngừng bán biến khỏi `GET /menu`, còn `FavouriteLine` chỉ mang mã món và mã lựa chọn, nên thẻ món,
+thẻ bộ và dòng bộ hiện *Món không còn trên thực đơn* và *Lựa chọn không còn trên thực đơn* thay vì tên như bản thiết kế
+(*Suất bánh cuốn · Chay · Tạm hết hôm nay*). Khách không biết món nào để bỏ. Thấy 2026-12-22 ở YEUTHICHMOI-11 (ảnh
+`that-day-390-*`).
+
+**Cần quyết trước khi làm.** Cách đưa tên: (a) `FavouriteLine` thêm tên món · combo · lựa chọn backend đọc từ bảng thực
+đơn kể cả dòng đã ngừng bán (đổi hợp đồng, L2); hay (b) giữ như cũ và chỉ đổi chữ. Đây là chọn thiết kế (ADR nếu chọn a),
+không phải luật kinh doanh; chữ *Tạm hết hôm nay* cho món đã **ngừng bán** cũng cần chủ repo xem có đúng nghĩa không.
+
+**Lời chủ repo (2026-12-22, câu hỏi có sẵn phương án, phiên Claude).** Chọn **(a) đổi hợp đồng**: dòng yêu thích mang tên
+món · combo · lựa chọn, backend đọc từ bảng thực đơn kể cả dòng đã ngừng bán. Về chữ: **giữ *Tạm hết hôm nay*** cho cả món
+đã ngừng bán lẫn món hết trong ngày — không đổi chữ, không mở câu hỏi U mới. Thiết kế chi tiết là của phiên (ADR-169), chủ
+repo chưa duyệt từng điểm.
+
+**Acceptance.**
+- A1 — `FavouriteLine` (dòng gốc, cả trong bộ) có `item_name` (tên món, hoặc tên combo với dòng combo) và `option_names`
+  (cùng thứ tự `option_ids`); mỗi suất của dòng combo có `item_name` và `option_names`. Tên đọc từ `menu_item` ·
+  `menu_combo` · `menu_option` lúc đọc, **kể cả** món đã ngừng bán, combo ẩn, lựa chọn ẩn; không cất tên vào bảng yêu thích,
+  không migration. Test Go `TestI045_*` ở `be/internal/yeuthich/http_test.go` viết trước: dòng món, dòng combo, và dòng
+  có món đã ngừng bán vẫn đọc đúng tên.
+- A2 — Hợp đồng tăng MINOR `0.118.0` → `0.119.0`, ghi ở `01-hop-dong-api.md` §7; type FE sinh lại; Gate 1g xanh.
+- A3 — FE hiện tên từ dòng đọc ra thay cho tra `GET /menu`: thẻ món, thẻ bộ, dòng bộ, dạng Danh sách · Gọn, dải yêu thích ở
+  `/ban/[ma]`, và dòng của bộ khi mở sửa ở màn dựng. Dòng ngừng bán hiện đúng tên và lựa chọn, nút vẫn *Tạm hết hôm nay*.
+  Lệnh ghi và tính giá vẫn chỉ gửi hình dòng (không mang tên). Test Vitest viết trước.
+- A4 — ADR-169 ở `docs/decisions.md`, kèm dòng *Sửa đổi* ở ADR-145 điểm 3.
+- A5 — Ax-1…Ax-3 (thẻ món · thẻ bộ có dòng ngừng bán); `./scripts/be-check.sh` chạy riêng (F-088), `./scripts/gate.sh` xanh.
+
+**Scope.** `be/internal/yeuthich/`, `docs/product/3-be/openapi.yaml`, `docs/product/3-be/01-hop-dong-api.md`,
+`docs/decisions.md`, `docs/product/4-fe/01-khung-fe.md`, `fe/src/lib/api/schema.ts`, `fe/src/components/khach/yeu-thich.tsx`,
+`fe/src/components/khach/yeu-thich/`, `fe/src/app/khach/yeu-thich/`, `fe/src/app/ban/`, `work/backlog.md`,
+`work/backlog-yeu-thich-moi.md`, `quality/invariants.md` (dòng *Verification* của I-045), `fe/src/components/khach/nut-tim.test.tsx`
+(fixture theo kiểu mới).
+**Nhận việc:** Claude 2026-12-22 (Codex hết hạn mức), **chưa duyệt độc lập**, worktree `../lean_wt/YEUTHICHMOI` nhánh
+`YEUTHICHMOI`. Backend: `DocDong` (`be/internal/yeuthich/sql/doc_dong.sql`) nối `menu_item` · `menu_combo` · `menu_option`
+không lọc ngừng bán; `FavouriteLine` thêm `ItemName` · `OptionNames`, suất là `FavouriteLinePortion` (nhúng
+`gia.SuatYeuCau`); `request()` vẫn chỉ đưa hình dòng vào `gia.Tinh`. Chốt *thân đọc không chứa* của test bỏ `item_name`
+(giữ `_vnd`, `price`, `image_url`, `image_code`) theo ADR-169. FE: `hienDong` (du-lieu.ts) chỉ để hiện, lệnh ghi vẫn qua
+`guiDong`; `tenDong` · `MoTaDong` · `moTaNgan` · `NhanLuaChon` ưu tiên tên dòng mang, dòng đang soạn tra `GET /menu`; màn dựng
+gắn tên cho dòng hết bán của bộ đang sửa (dòng ấy chỉ bỏ được nên tên không cũ); dải yêu thích `/ban` dùng `hienDong`. Lệch
+cố ý: món ngừng bán hiện khung *Chưa có ảnh* vì ảnh vẫn từ thực đơn (dòng `/khach/yeu-thich` của `01-khung-fe.md`).
+Bằng chứng: `TestI045_DongMangTenKeCaNgungBan` (đỏ trước: tên rỗng), 12/12 ca gói `yeuthich`, `./scripts/be-check.sh` 41/41
+gói (chạy riêng); Vitest: hai ca `YEUTHICHMOI-13` ở `yeu-thich.test.tsx` cùng năm ca cũ đổi sang tên backend (bảy ca đỏ trước),
+một ca ở `qr-yeu-thich.test.tsx` và một ca ở `dung-dia.test.tsx` (đều đỏ khi đưa file sửa về HEAD); `fe-check` 1583 ca; ảnh
+390 px sáng/tối thẻ món · thẻ bộ cạnh mẫu và số đo (không cuộn ngang, không điều khiển dưới 44 px, không lỗi trang, không
+còn chữ *không còn trên thực đơn*) ở `../lean_wt/_claude_logs/YEUTHICHMOI-13/`; `./scripts/gate.sh` xanh.
 
 [html]: ../docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max-v2.html
 

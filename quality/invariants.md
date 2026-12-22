@@ -1903,8 +1903,12 @@ xoá cứng: bỏ tim, xoá bộ là mốc gỡ ghi một lần.
 Tầng 1 — `db/tests/yt03_customer_favourite.sql`: ba bảng không có cột giá, tên hay ảnh; dòng không trỏ được vào bộ hay dòng cha của khách khác; gỡ một
 lần; vai ứng dụng không xoá, không đổi món của dòng. Tầng 3 — `be/internal/yeuthich/http_test.go` (`TestI045_*`), viết trước code: không phiên ⇒ 401
 ở cả bảy đường; khách hai đọc không thấy và sửa, gỡ dòng hay bộ của khách một ⇒ 404 `favourite_line_not_found` · `favourite_set_not_found`, dữ liệu
-khách một không đổi; thân đọc không chứa `_vnd`, `price`, `item_name`, `image`; dòng sai bị từ chối bằng đúng mã `POST /price-quotes` trả; món ngừng
+khách một không đổi; thân đọc không chứa `_vnd`, `price`, `image_url`, `image_code`; dòng sai bị từ chối bằng đúng mã `POST /price-quotes` trả; món ngừng
 bán vẫn đọc ra `available=false` với mã ấy.
+
+*Sửa 2026-12-22, YEUTHICHMOI-13, Claude Code (ADR-169, chủ repo chọn đổi hợp đồng):* thân đọc **được** mang tên món · combo · lựa chọn
+(`item_name`, `option_names`) đọc từ bảng thực đơn lúc đọc, kể cả món đã ngừng bán (`TestI045_DongMangTenKeCaNgungBan`); bảng yêu thích vẫn
+không cất tên, nên câu *không giá, không tên, không ảnh* của dữ liệu yêu thích giữ nguyên.
 
 *Viết ở YT-04, 2026-11-20, Claude Code — QC-17 đòi test backend mang mã mệnh đề; ADR-145 cũ ghi "không thêm bất biến", nay đổi.*
 

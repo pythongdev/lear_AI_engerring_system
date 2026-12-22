@@ -20,7 +20,8 @@ const menu: Menu = { categories: [], items: [
   { menu_item_id: 17, item_name: "Bánh cuốn", quantity: 3, option_groups: [nhan], surcharges: [] },
   { menu_item_id: 19, item_name: "Giò bán rời", quantity: 1, option_groups: [], surcharges: [] },
 ] }] };
-const tim: Dong = { favourite_line_id: 1, menu_item_id: 17, menu_combo_id: null, quantity: 1, option_ids: [12], portions: [], available: true, unavailable_code: null };
+const tim: Dong = { favourite_line_id: 1, menu_item_id: 17, menu_combo_id: null, quantity: 1, option_ids: [12], portions: [], available: true, unavailable_code: null,
+  item_name: "Bánh cuốn", option_names: menu.items.flatMap((m) => m.option_groups).flatMap((g) => g.options).filter((o) => o.menu_option_id === 12).map((o) => o.option_name) };
 const bo = (lines: Dong[]): HopBo => ({ kind: "rieng", bo: { favourite_set_id: 7, kind: "rieng", name: "Bộ của tôi", image_key: null, lines } });
 let reduce = false;
 const animateCu = Object.getOwnPropertyDescriptor(Element.prototype, "animate");
@@ -131,6 +132,18 @@ describe("T-386 A4/A5 phiếu, giá và lệnh ghi", () => {
     bam("Thử lại giá"); await screen.findByText("98.765đ"); bam(/^Phiếu bếp/);
     expect(screen.getByText("12.345đ")).toBeTruthy();
     expect(r.calls).toEqual(Array.from({ length: 2 }, () => ({ method: "POST", path: "/price-quotes", body: { lines: [{ menu_item_id: 17, option_ids: [11], quantity: 1 }] } })));
+  });
+  it("YEUTHICHMOI-13: sửa bộ có món đã ngừng bán (không còn trên menu) — phiếu bếp ghi tên, lựa chọn backend trả; lưu không mang tên", async () => {
+    const ngung: Dong = { ...tim, favourite_line_id: 3, menu_item_id: 99, option_ids: [991], available: false, unavailable_code: "menu_item_discontinued",
+      item_name: "Bánh cuốn tôm", option_names: ["Tôm"] };
+    const r = mo({ hop: bo([ngung, { ...tim, favourite_line_id: 2 }]) });
+    bam(/^Phiếu bếp/);
+    const het = screen.getByRole("region", { name: "Dòng 1: Bánh cuốn tôm" });
+    expect(within(het).getByText("Tôm")).toBeTruthy();
+    expect(screen.queryByText(/không còn trên thực đơn/)).toBeNull();
+    bam(/Bỏ Bánh cuốn tôm/i); denLuu(); bam("Lưu");
+    await waitFor(() => expect(r.writes()).toHaveLength(1));
+    expect(JSON.stringify(r.writes()[0].body)).not.toMatch(/item_name|option_names/);
   });
   it("dòng hết bán vẫn trên phiếu, không gửi giá; ánh xạ giá các dòng còn bán, phải bỏ mới lưu", async () => {
     const r = mo({ hop: bo([{ ...tim, available: false }, { ...tim, favourite_line_id: 2, menu_item_id: 19, option_ids: [], quantity: 2 }]) });
