@@ -105,7 +105,7 @@ function NganChonSo({ phien, dong, bao }: { phien: Phien; dong: () => void; bao:
     {loi && <p role="alert">{loi}</p>}
   </NganDay>;
 }
-// VH-05: thẻ bàn có năm ô (bản thiết kế cũ BangThieuTheoBan → thẻ 5 ô; từ VH3-06 thẻ ở khối Từng bàn). Số lớn = missing backend trả, dòng nhỏ
+// VH-05: thẻ bàn có năm ô (từ VH3-06 thẻ ở khối Từng bàn). Số lớn = missing backend trả, dòng nhỏ
 // = ordered; màn chỉ cộng đếm theo cột, không tính tiền. Trứng ghi thêm số theo loại (tái · chín) vì bếp cần biết — lệch có lý
 // do so với bản thiết kế, ghi ở dòng §2. Ô chỉ để xem; ghi đem ra ở nhóm Bàn đang phục vụ (VH3-04).
 const demCot = (items: ThuVanHanh[], f: "ordered" | "served" | "missing") => cotTongThieu.reduce((n, c) => n + cong(thuCot(items, c), f), 0);

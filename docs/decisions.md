@@ -10454,7 +10454,7 @@ tệp (ADR-142), khoá ở `menu_item.image_code` · `menu_combo.image_code`; ha
 
 **Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `VH3-01`, mức **L1**). Chủ repo nhận bố cục: *"ok với v3 hãy làm task
 để chuyển thành code có thể làm thành backlog"* (T-526), và trả lời bảy câu để mở cùng ngày qua hộp chọn (ghi nguyên văn ở
-`work/backlog-van-hanh-v3.md` → VH3-01). Phần *Decision* không do chủ repo trả lời là cách đọc của Claude theo bản thiết kế.
+`work/backlog_done/backlog-van-hanh-v3.md` → VH3-01). Phần *Decision* không do chủ repo trả lời là cách đọc của Claude theo bản thiết kế.
 
 **Context:** Lane VH (2026-12-09…12-11) và T-334 · T-512 · T-514 dựng trang `/chu-quan/van-hanh` thành chín khối: dải bốn thẻ
 số, thanh nhảy năm mục, *Tổng thiếu theo bàn* (thẻ *Tổng còn thiếu* + thẻ từng bàn), *Cộng thử ghép đơn* (chứa hàng chờ và bàn

@@ -354,6 +354,26 @@ cột. Kiểm: vitest `src/app/chu-quan/van-hanh` 92/92, ảnh 390 px ba dạng 
 
 **Ai làm.** Claude; L1.
 
+**Nhận việc · nghiệm thu.** Claude 2026-12-23, nhánh `VH3`; **chưa có người duyệt độc lập**. A1 — chụp trang thật ở 390 px
+sáng/tối với vai chủ quán, vai quầy, bảng phục vụ lỗi, khoảng mù (ảnh `_claude_logs/VH3/09/`), so với v3 (`09/v3-*`): cùng thứ
+tự thanh còn thiếu → Việc tiếp theo → Bếp cần làm → Từng bàn, không cuộn ngang, không nút dưới 44 px. Vai *chỉ được xem* không
+vào được trang chủ quán (khung theo vai chặn trước), nên phần "không có nút ghi" của vai ấy kiểm bằng ca test (`chu: false,
+quay: null`), không bằng ảnh. Khác v3 có lý do, đều ở dòng §2: không có *Cộng thử* trên đơn chờ (VH3-10), không kèm *Bếp còn
+thiếu N cái* ở câu rỗng, *Chưa có bàn sắp phục vụ để thử thêm.*, màu chỉ qua token (ADR-152), ô Trứng ghi theo loại. Một chỗ
+nhỏ chưa sửa, ghi lại: khi `GET /service-board` lỗi, dòng đơn QR ở nhóm Duyệt ghi *Bàn #14* (không có nhãn bàn để tra) — có
+từ VH3-03, không đổi dữ liệu. A2 — `grep` trong `fe/src/app/chu-quan/` không còn `CongThuGhepDon`, `BangThieuTheoBan`,
+`KhoiBanDangPhucVu`, `LichSuDemRa`, `HopDemRa`, `SoDoBan`, `MucGap` (`TheSo`, `ThanhNhay` chỉ còn ở trang Tổng quan và Quản lý
+hôm nay, ngoài lane); CSS bỏ lớp chết `.bang-tong-thieu`, `.dong-ghep`, `.chon-ban`, `.serving` · `.waiting` · `.vacant` ·
+`.open`, `.vh-o.tap`, `.vh-bat-dau`, token `--vh-serving-*`. A3 — dòng §2 viết lại (21,8 k → 16,4 k ký tự), bỏ câu về khối đã
+bỏ và các câu "thôi áp". Checklist `fe-nhat-quan`: L1 đạt (đọc qua `du-lieu-van-hanh.ts`, khoá theo đường gọi); L2 đạt (lời
+từ chối qua `loiDuyetDon`, `loiRaBan`, `loiThuTien`); L3 đạt (tiền nguyên backend, `check-fe-rules` PASS); L4 đạt (chặn bấm
+lặp bằng `chot`, ca bấm lặp ở `dem-ra`, `thu-tien`); L5 đạt (chỉ invalidate); L6 đạt (*Đang đọc tình hình bàn…*); L7 đạt
+(giữ bản cũ + `Alert` giờ `read_at`, ảnh `09/mu-*`); L8 đạt (giờ Việt Nam, ngày bán từ backend); L9 đạt (nút theo cửa, ca
+người chỉ xem); L10 đạt; U1–U3 đạt; U4 đạt (không mã màu, sáng/tối đã chụp); U5 đạt (rỗng, lỗi, tải có ca); U6 đạt (nhãn
+vùng, `aria-pressed`, `aria-expanded`, `role="status"`); U7 đạt; U8 đạt (390 px không tràn); U9 đạt (thang chữ/lề do
+`van-hanh-css.test.ts` giữ, nút ≥ 44 px). A4 — sổ chuyển sang `work/backlog_done/backlog-van-hanh-v3.md`, dòng §2 của
+`CLAUDE.md` và các link đổi cùng lượt; VH3-10 còn mở, mô tả của nó ở sổ đã chuyển.
+
 <a id="vh3-10"></a>
 ## VH3-10 — Đơn chờ duyệt có số cái theo cột để *Cộng thử* trên đơn
 
@@ -369,7 +389,7 @@ backend). Chủ repo 2026-12-22: chưa có nút ở VH3-03, mở bước backend
 **Ai làm.** Claude (L2: đổi hợp đồng); sau VH3-09. **Scope.** `be/internal/don/`, `docs/product/3-be/openapi.yaml`, `fe/src/lib/api/schema.ts`,
 màn Vận hành.
 
-[v3]: ../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v3.html
-[v2]: ../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v2.html
-[khung]: ../docs/product/4-fe/01-khung-fe.md
-[api]: ../docs/product/3-be/openapi.yaml
+[v3]: ../../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v3.html
+[v2]: ../../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v2.html
+[khung]: ../../docs/product/4-fe/01-khung-fe.md
+[api]: ../../docs/product/3-be/openapi.yaml
