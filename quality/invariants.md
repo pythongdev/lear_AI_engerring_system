@@ -2073,3 +2073,34 @@ bỏ rồi ghi lại cùng kỳ. Test hồi quy `db/tests/qln06_wage_entry.sql` 
 (`I-051/1…5`).
 
 *Viết ở QLN-06, 2026-12-17, Claude Code — từ lời §8.12 điểm 5 · lượt bốn và thiết kế **ADR-166**.*
+
+### I-052 — Mỗi (phiên bàn, khoá máy) có NHIỀU NHẤT MỘT lượt sao hiện hành, sao nguyên 1…5; chữ ghi chú KHÔNG đổi sau khi ghi; dòng ẩn mang đủ người, lúc, lý do và KHÔNG bỏ ẩn; KHÔNG bảng tiền nào nối với hai sổ nhận xét
+
+**Invariant:**
+Lời `master_plan/shop-facts.md` §5.5 (2026-12-21, chủ repo chọn, U-140…U-151). Thiết kế **ADR-168** điểm 9. Năm vế:
+
+- Sao mỗi dòng `table_session_rating` là số nguyên **1…5**.
+- Với mỗi (phiên, khoá máy), số dòng sao **chưa bị thay** (`replaced_at` rỗng) không vượt **1**. Chấm lại là dòng mới; dòng cũ
+  giữ nguyên số và mang `replaced_at`.
+- Dòng ẩn (sao hay ghi chú) mang **đủ** người ẩn, lúc ẩn và lý do có chữ; thiếu một là thiếu cả ba.
+- Sau khi ghi, số sao, chữ ghi chú, phiên, khoá máy, người viết **không đổi**; mốc thay đặt một lần; dòng đã ẩn không ẩn lại,
+  không đổi lý do, không bỏ ẩn. Không xoá dòng (`QD-50`).
+- `table_session_rating` và `table_session_note` chỉ có khoá ngoại tới `table_session` và `person`, và **không** bảng nào có
+  khoá ngoại tới hai sổ: nhận xét không chạm hoá đơn, két, đối soát.
+
+**Mệnh đề không nói** hạn *tới hết ngày bán của phiên*, ai được ghi, ẩn hay đọc — các vế ấy là luật của cửa, giữ ở tầng 3 bằng
+test backend của `T-521` (ADR-168 điểm 5 · 7 · 8). Máy **không** cộng trung bình sao (ADR-168): không có tập nào cho tổng.
+
+**Why:**
+Hai lượt hiện hành cùng một máy thì một điện thoại được tính hai lần, trái lời *mỗi điện thoại một lượt*. Sửa số hay chữ tại chỗ
+thì mất lời gốc mà chủ quán cần đọc lại. Ẩn không lý do, hay bỏ ẩn, thì không ai biết vì sao một nhận xét biến mất rồi hiện lại.
+Nối với bảng tiền thì một lời nhận xét có thể đổi số của hoá đơn hay két, mà lời nói là không.
+
+**Verification:**
+Kịch bản âm: sao 0 hay 6; lượt hiện hành thứ hai cùng (phiên, máy); chữ rỗng, chỉ khoảng trắng hay 501 ký tự; ẩn thiếu người
+hay lý do, lý do trắng hay 501 ký tự; ẩn lại, đổi lý do, bỏ ẩn; đổi mốc thay lần hai; vai ghi đổi sao, chữ, phiên, máy, người
+viết, lúc ghi hay xoá dòng; đổi `rating_ref` ⇒ **bị từ chối**. Dương: máy khác cùng phiên, cùng máy phiên khác, chấm lại sau khi
+đánh `replaced_at`; chấm lại sau khi dòng của máy bị ẩn; ẩn để lại vết mang lý do; mỗi phiên một `rating_ref` 32 hex khác nhau.
+Test hồi quy `db/tests/t520_table_session_feedback.sql` viết trước lược đồ; đối chiếu `db/reconcile/i052.sql` (`I-052/1…5`).
+
+*Viết ở T-520, 2026-12-21, Claude Code — từ lời §5.5 và thiết kế **ADR-168** điểm 9.*

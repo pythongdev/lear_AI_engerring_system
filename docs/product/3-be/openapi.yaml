@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.116.0
+  version: 0.117.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -13692,6 +13692,34 @@ x-constraint-errors:
   table_session_bill_fkey: internal
   table_session_id_closed_key: internal
   table_session_id_if_closed_key: internal
+  # T-520 lát DB (ADR-168): T-521 xét từng tên khi dựng cửa.
+  table_session_note_body_length_check: unreviewed
+  table_session_note_body_not_blank_check: unreviewed
+  table_session_note_hidden_after_created_check: unreviewed
+  table_session_note_hidden_by_person_fkey: unreviewed
+  table_session_note_hidden_final_check: unreviewed
+  table_session_note_hidden_reason_length_check: unreviewed
+  table_session_note_hidden_reason_not_blank_check: unreviewed
+  table_session_note_hidden_trio_check: unreviewed
+  table_session_note_person_fkey: unreviewed
+  table_session_note_pkey: unreviewed
+  table_session_note_table_session_fkey: unreviewed
+  table_session_rating_device_key_shape_check: unreviewed
+  table_session_rating_hidden_after_created_check: unreviewed
+  table_session_rating_hidden_by_person_fkey: unreviewed
+  table_session_rating_hidden_final_check: unreviewed
+  table_session_rating_hidden_reason_length_check: unreviewed
+  table_session_rating_hidden_reason_not_blank_check: unreviewed
+  table_session_rating_hidden_trio_check: unreviewed
+  table_session_rating_one_current_key: unreviewed
+  table_session_rating_pkey: unreviewed
+  table_session_rating_ref_fixed_check: unreviewed
+  table_session_rating_ref_key: unreviewed
+  table_session_rating_ref_shape_check: unreviewed
+  table_session_rating_replaced_after_created_check: unreviewed
+  table_session_rating_replaced_final_check: unreviewed
+  table_session_rating_stars_check: unreviewed
+  table_session_rating_table_session_fkey: unreviewed
   table_session_member_cleaned_after_close_check: internal
   table_session_member_dining_table_fkey: internal
   table_session_member_merge_person_required_check: unreviewed

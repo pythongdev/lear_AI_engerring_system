@@ -161,6 +161,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 **QLN-08 (2026-12-20, Claude Code, ADR-167):** tăng MINOR `0.114.0` → `0.115.0`. Thêm `POST /quick-notes/{quick_note_id}/recording` (multipart một trường `file`, cửa ghi `ghinhanh/ghi_am`, lớp `chu_quan`) và `GET /quick-notes/{quick_note_id}/recording` (tệp `audio/*`, lớp `chu_quan`); `QuickNote` thêm `has_recording` (boolean, bắt buộc) ở mọi đường trả ghi chú; ba mã mới `quick_note_done` (409) · `quick_note_recording_exists` (409) · `quick_note_recording_missing` (404). Duyệt sáu tên ràng buộc của `quick_note_recording`: `quick_note_recording_one_per_note_key` → `quick_note_recording_exists`, năm tên còn lại `internal`.
 
+**T-520 lát DB (2026-12-21, Claude Code, ADR-168):** tăng MINOR `0.116.0` → `0.117.0`; chỉ thêm 27 tên ràng buộc của cột `table_session.rating_ref` và hai bảng `table_session_rating` · `table_session_note` ở `x-constraint-errors` với giá trị `unreviewed`; không đổi đường gọi, mã hay thân. Lát BE `T-521` duyệt từng tên khi dựng cửa.
+
 **QLN-06 lát BE (2026-12-17, Gemini theo phiếu Claude, ADR-166):** tăng MINOR `0.113.0` → `0.114.0`. Thêm năm đường lớp `chu_quan`: `PUT /pay-rhythms/{person_id}`, `POST /wage-entries`, `PUT /wage-entries/{wage_entry_id}`, `POST /wage-entries/{wage_entry_id}/voiding`, `GET /wage-book?from=&to=`; bốn cửa ghi `tiencong/dat_nhip_tra` · `tiencong/ghi` · `tiencong/sua` · `tiencong/bo` (cả bốn `chu_quan`); ba mã mới `pay_rhythm_not_set` (409) · `wage_entry_exists` (409) · `wage_entry_not_found` (404); schema `PayRhythm` · `PayRhythmInput` · `WageEntry` · `WageEntryInput` · `WageEntryAmendment` · `WageEntryVoiding` · `WageBook`. Duyệt 14 tên ràng buộc của `person.pay_rhythm_code` và `wage_entry`: `wage_entry_one_live_key` → `wage_entry_exists`, `wage_entry_worker_person_fkey` → `person_not_found`, `wage_entry_positive_amount_check` · `person_pay_rhythm_check` → `invalid_request`, mười tên còn lại `internal`.
 
 **QLN-06 lát DB (2026-12-17, Claude Code, ADR-166):** tăng MINOR `0.112.0` → `0.113.0`; chỉ thêm 14 tên ràng buộc của cột `person.pay_rhythm_code` và bảng `wage_entry` ở `x-constraint-errors` với giá trị `unreviewed`; không đổi đường gọi, mã hay thân. Lát BE của QLN-06 duyệt từng tên khi dựng cửa.
@@ -179,7 +181,7 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 **VH-24 (2026-12-11, Claude):** tăng MINOR `0.99.0` → `0.100.0`; `ServiceBoardHistory` thêm `options` (tên lựa chọn đã chụp của mục lịch sử đem ra). Sinh lại type FE.
 
-**TKK-01 (2026-12-11, Claude Code, ADR-156):** tăng MINOR `0.98.0` → `0.99.0`; chỉ thêm 26 tên ràng buộc của lát DB (dấu đã xoá, nhả `sub` Google, *đã biết*, sổ địa chỉ) ở `x-constraint-errors` với giá trị `unreviewed`; không đổi đường gọi, mã hay thân. TKK-02 duyệt từng tên khi dựng cửa.
+**TKK-01 (2026-12-11, Claude Code, ADR-156):** tăng MINOR `0.98.0` → `0.99.0`; chỉ thêm 27 tên ràng buộc của lát DB (dấu đã xoá, nhả `sub` Google, *đã biết*, sổ địa chỉ) ở `x-constraint-errors` với giá trị `unreviewed`; không đổi đường gọi, mã hay thân. TKK-02 duyệt từng tên khi dựng cửa.
 
 **DKL-02 (2026-12-10, Claude, ADR-157):** tăng MINOR `0.97.0` → `0.98.0`; `CustomerOrder` (lịch sử tài khoản và tra đơn bằng mã) thêm trường bắt buộc `orders_ahead` (`integer | null`) — số lượt trước đơn, chỉ để tham khảo. Sinh lại type FE.
 

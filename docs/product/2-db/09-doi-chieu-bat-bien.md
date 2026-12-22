@@ -94,6 +94,7 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-049` | đơn web vào `cancelled` sau dòng gọi lại đầu tiên mà không có dòng → `I-049/1` · dòng trỏ đơn ngoài delivery · pickup hay chưa `cancelled` → `I-049/2`; một dòng mỗi đơn, bộ ba gọi cùng có hoặc cùng rỗng, đã gọi không đổi, vai ghi không chèn hay xoá → tầng 1 (`db/tests/t461_order_callback_list.sql`); sửa có vết dùng `I-018/1` |
 | `I-050` | một tin hiệu lực mỗi người mỗi ngày làm → `I-050/1` · chỉ người nhận xác nhận → `I-050/2` · không xác nhận tin đã bị thay → `I-050/3`; xác nhận và mốc thay ghi một lần, xác nhận không ghi ô công → tầng 1 (`db/tests/qln02_arrival_notice.sql`); sửa có vết dùng `I-018/1` |
 | `I-051` | số > 0 → `I-051/1` · kỳ tuần mang thứ Bảy → `I-051/2` · một dòng sống mỗi người mỗi kỳ → `I-051/3` · không dòng hay nhịp của chủ quán → `I-051/4` · không khoá ngoại ngoài `person` → `I-051/5`; dòng đã bỏ không đổi, vai ghi không đổi người · kỳ · người ghi, không xoá → tầng 1 (`db/tests/qln06_wage_entry.sql`); sửa có vết dùng `I-018/1` |
+| `I-052` | sao 1…5 → `I-052/1` · một lượt hiện hành mỗi (phiên, máy) → `I-052/2` · dòng ẩn đủ người, lúc, lý do → `I-052/3` · sao, chữ, phiên, máy, người viết không đổi, mốc thay một lần, không bỏ ẩn → `I-052/4` (đọc vết) · không khoá ngoại ngoài `table_session` và `person` → `I-052/5`; vai ghi không sửa sao · chữ, không xoá, `rating_ref` không đổi → tầng 1 (`db/tests/t520_table_session_feedback.sql`); hạn hết ngày bán → tầng 3 (`T-521`) |
 
 Vế mà pha 1 đã nói thẳng là **không có tập** (`I-022` vế ngược, `I-023` vế *không đoán được*, hai vế
 của `I-024`) không có dòng nào ở đây: chúng là kịch bản của `quality/invariants.md`, không phải phép
@@ -115,6 +116,7 @@ migration), nên khi bảng chưa có dòng nào thì một trigger hỏng từ 
 
 QLN-02 (2026-12-14, Claude Code, ADR-160): `I-050/1…3` ở `db/reconcile/i050.sql`; mỗi câu có file lỗi cùng số.
 QLN-06 (2026-12-17, Claude Code, ADR-166): `I-051/1…5` ở `db/reconcile/i051.sql`; mỗi câu có file lỗi cùng số.
+T-520 (2026-12-21, Claude Code, ADR-168): `I-052/1…5` ở `db/reconcile/i052.sql`; mỗi câu có file lỗi cùng số. `I-052/4` chỉ thấy lần đổi để lại vết; lần đổi tắt trigger vết thì `QD-52` kêu.
 `I-033/7` chỉ xét username/email khi có giá trị theo ADR-131; thiếu cả hai liên hệ
 thuộc `I-035/1`.
 

@@ -93,7 +93,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## Ready
 - [ ] T-517 **Vận hành chưa có ô ghi đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"* · [chi tiết](#t-517)
 - [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
-- [ ] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-168 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520)
 - [ ] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520 · [chi tiết](#t-521)
 - [ ] T-522 **trang QR của bàn chưa cho khách chấm sao** — L1 (FE khách), sau T-521 · [chi tiết](#t-522)
 - [ ] T-523 **trang Vận hành chưa hiện sao, ghi chú và nút ẩn của phiên bàn** — L1 (FE Vận hành), sau T-521 · [chi tiết](#t-523)
@@ -122,6 +121,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-168 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
 - [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-168 chủ repo duyệt cùng ngày, mở T-520…T-524
 - [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
 - [x] TKK-03 **Trang tài khoản khách chưa dùng sổ địa chỉ, chưa đổi được tên · số · Gmail, chưa xoá được tài khoản** — L2, Claude làm (chủ repo chọn 2026-12-21, chưa có người duyệt độc lập), theo bản thiết kế `tai-khoan-khach-ui-ux-pro-max-v2.html`; form đặt món và hộp thoại chủ quán tách sang TKK-05 · [mô tả](#tkk-03)
@@ -947,6 +947,18 @@ trên). Tài liệu lát mới ở `docs/product/2-db/` theo khuôn các lát tr
 - A2 — Bất biến mới (ADR-168 điểm 9) vào `quality/invariants.md` kèm câu đối chiếu `db/reconcile/` và dòng §2.1 nếu cần;
   Gate 1i xanh.
 - A3 — `db-check`, `check-schema-names`, `./scripts/gate.sh` xanh.
+
+**Bàn giao (2026-12-21, Claude Code):** người làm Claude Code, chưa ai duyệt độc lập; worktree `../lean_wt/T-520`, nhánh
+`T-520` từ `T-516` (`9f7db401`). Migration `20261221120000_nhan_xet_phien_ban` (bước 68), test
+`db/tests/t520_table_session_feedback.sql` viết trước (đỏ: *column "rating_ref" does not exist*), rồi xanh; I-052 ở
+`quality/invariants.md`, `db/reconcile/i052.sql` + `proof/i052_1…5.sql`, dòng ngày mẫu ở `proof/baseline.sql`; tài liệu lát
+`docs/product/2-db/44-luoc-do-nhan-xet-phien-ban.md`, dòng ở `07-thu-tu-migration.md` · `09-doi-chieu-bat-bien.md`, §2
+`CLAUDE.md`. Ngoài phiếu, có lý do: `openapi.yaml` thêm 27 tên `unreviewed` ở `x-constraint-errors` và tăng `0.116.0` →
+`0.117.0` (Gate 1g đọc bảng ấy ở openapi, không ở `01-hop-dong-api.md`); 36 file `be/internal/*/internal/sqlcgen/models.go`
+sinh lại bằng `go tool sqlc generate` (Gate `check-sqlcgen`), không đụng code viết tay, `go build ./...` sạch. Chạy tay trên
+database riêng: ba phiên có sẵn trước migration nhận ba `rating_ref` khác nhau; lùi rỗng gỡ sạch, dựng lại được; lùi khi còn
+một lượt sao bị từ chối. Tên cột theo khuôn repo: `hidden_by_person_id` (phiếu ghi `hidden_by`). Thêm ngoài phiếu: trigger
+giữ `rating_ref` không đổi (`table_session_rating_ref_fixed_check`). Đổi theo quy ước kiểu `QC-04`: `stars integer`, `device_key text` có CHECK hình UUID chữ thường (`table_session_rating_device_key_shape_check`) thay vì `uuid` · `smallint` của phiếu. **Va chạm khi nhập `P4A-01`** (2026-12-22): trên `P4A-01` số ADR-168 đã là *ảnh bộ món* (YEUTHICHMOI-08), bước migration 68 là `anh_bo_mon`, hợp đồng ở `0.118.0` — người nhập nhánh đánh lại số ADR của nhận xét phiên bàn (và mọi chỗ T-520 nhắc ADR-168), dời dòng 07 sang 69, đặt `info.version` lớn hơn cả hai; file lát đã đổi sang `44-…` để khỏi trùng `43-luoc-do-anh-bo-mon.md`. Gate 2026-12-22 trong worktree: `./scripts/gate.sh` xanh — db-check 68 bước xuôi · lùi · xuôi lại, `PASS db/tests/t520_table_session_feedback.sql`, `PASS kêu i052_1…5`, be-check 41/41, fe-check PASS (log ở `../lean_wt/_claude_logs/T-520/gate4.log`). Việc còn lại: `T-521` xét 27 tên ràng buộc khi dựng cửa.
 
 <a id="t-521"></a>
 ### T-521 — Cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn (ADR-168)
@@ -2248,7 +2260,7 @@ nhận phiếu (phiên `01a25fa8-4b2c-70a2-a45f-4235bdabf956`, không sửa gì)
 trong worktree `../lean_wt/TKK-01` (nhánh `codex/TKK-01`, nền `37070a9`) rồi đưa về clone chính bằng patch. Migration
 `20261211120000_tai_khoan_khach_doi_xoa_so_dia_chi` (bước 59); ý định `docs/product/2-db/34-luoc-do-doi-xoa-tai-khoan-khach.md`;
 câu `I-035/5`, `I-048/1…4` và năm file lỗi cài; `I-035/1` nhận `deleted_*`; dòng tạm `I-048` ở §2.1 đã gỡ; miễn chỉ mục
-`deleted_customer_ack_person_fkey`; hợp đồng `0.98.0` → `0.99.0` chỉ thêm 26 tên `unreviewed`; sqlc sinh lại mọi gói;
+`deleted_customer_ack_person_fkey`; hợp đồng `0.98.0` → `0.99.0` chỉ thêm 27 tên `unreviewed`; sqlc sinh lại mọi gói;
 `CLAUDE.md` §2 dòng Schema thêm file 34. Claude sửa test của chính mình một chỗ: sáu câu âm về hình chữ ở
 `i048_delivery_address.sql` chạy trên tài khoản đã đủ 5 địa chỉ nên bị trigger trần chặn trước CHECK (xanh sai lý do,
 thấy ở NOTICE) — nay chạy trên tài khoản còn chỗ và NOTICE nêu đúng tên CHECK. Hai chỗ Claude tự chọn, ghi ở file 34 §4:
