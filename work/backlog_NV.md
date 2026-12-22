@@ -273,6 +273,19 @@ và ô nhập (điểm 6, không sửa primitive); thẻ dưới `sm` dùng `the
 **Acceptance** đo lại ở 390 px sáng · tối: không điều khiển chính nào dưới 44 px, không cuộn ngang trang; test trang và
 `check-fe-rules` xanh; dòng §2 · §4 của `01-khung-fe.md` sửa theo.
 
+**Nhận việc 2026-12-22:** Claude tự làm (Codex hết hạn mức tới 2027-01-10), chưa duyệt độc lập; worktree `../lean_wt/NV-15`,
+nhánh `NV-15` từ `P4A-01` (`ba7f09f`). Test viết trước `nhan-vien-nhin-gon.test.tsx` (8 ca, 5 đỏ trước khi sửa). Cách làm:
+`vungCham` và `lienKetCham` ở `nhan-vien-hien-thi.ts` — lớp đặt trên vỏ trang và trên `DialogContent` của hai hộp thoại
+(`nhan-vien-danh-gia-chung.tsx`, `nhan-vien-cham-cong-form.tsx`), không sửa primitive; `voTrang` · `leChu` · `theSatMep`; vùng
+*Việc cần xử lý* chỉ hiện khi có tài khoản chờ duyệt; danh sách nhân viên và lịch chấm công tháng dưới `sm` là
+`DongDanhSachDiDong`, lấy ô từ cùng hàm với bảng (lịch: mọi ngày của tháng, ngày sau hôm nay không có nút); `text-lg` → `text-base`,
+`pt-5` → `pt-6`, `space-y-5` → `space-y-6`; dòng §2 của [01-khung-fe.md][khung-fe]. Bằng chứng: vitest `nhan-vien` 170/170,
+`chu-quan` 759/759; `check-fe-rules` PASS; `./scripts/gate.sh` trong worktree xanh mọi cổng, gồm `fe-check` có `next build` (log
+`../lean_wt/_claude_logs/NV-15-gate.log`). Đo trên dev thật (backend 8091, FE 3117 chạy từ worktree,
+`node_modules` chép kiểu APFS clone): `../lean_wt/_claude_logs/NV-15/ket-qua.json` — 1440 · 390 px sáng · tối, 0 điều khiển chính
+dưới 44 px (trước: mọi nút 32 px, link 17–20 px), `scrollWidth` bằng bề rộng, không lỗi console; 390 px có danh sách dòng và 31 dòng
+lịch, 1440 px vẫn là bảng.
+
 <a id="nv-16"></a>
 ### NV-16 — Khối Tiền công bày nhịp trả và sổ tiền công chủ quán đã điền
 

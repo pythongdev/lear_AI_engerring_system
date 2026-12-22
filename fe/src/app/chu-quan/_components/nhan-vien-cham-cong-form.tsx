@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { FormMenu, chuMenu } from "./form-menu";
+import { vungCham } from "./nhan-vien-hien-thi";
 import { ngayHien } from "./nhan-vien-hien-thi";
 import { baoDaGhi, canDocLaiCong, loiChamCong, oLoiChamCong, useHuyCong, useTickCong, type OCong } from "./nhan-vien-cham-cong-du-lieu";
 
@@ -63,7 +64,7 @@ export function HuyChamCong({ o, bao, tieuDe }: { o: OCong; bao: Bao; tieuDe: Re
     setMo(open);
   }}>
     {o.cancelled_at === null && <DialogTrigger asChild><Button ref={trigger} variant="outline" className="h-auto min-h-11 whitespace-normal" aria-label={ten}>Huỷ ô công</Button></DialogTrigger>}
-    <DialogContent showCloseButton={false} onCloseAutoFocus={(event) => {
+    <DialogContent showCloseButton={false} className={vungCham} onCloseAutoFocus={(event) => {
       if (!trigger.current?.isConnected) { event.preventDefault(); tieuDe.current?.focus(); }
     }}>
       <DialogTitle>{ten}</DialogTitle>

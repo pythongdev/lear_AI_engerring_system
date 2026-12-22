@@ -53,8 +53,8 @@ function NoiDungGhiChu({ worker }: { worker: number }) {
 }
 export function GhiChuChuQuan({ worker_person_id }: { worker_person_id: number }) {
   const id = useId();
-  return <section aria-labelledby={id} className="min-w-0 space-y-3 border-t pt-5">
-    <h3 id={id} className="text-lg font-semibold">Ghi chú của chủ quán</h3><p>Sổ ghi chú riêng · Chỉ chủ quán xem.</p>
+  return <section aria-labelledby={id} className="min-w-0 space-y-3 border-t pt-6">
+    <h3 id={id} className="text-base font-semibold">Ghi chú của chủ quán</h3><p>Sổ ghi chú riêng · Chỉ chủ quán xem.</p>
     <NoiDungGhiChu key={worker_person_id} worker={worker_person_id} />
   </section>;
 }

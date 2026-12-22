@@ -1,5 +1,11 @@
 import type { components } from "@/lib/api/schema";
 
+// NV-15, ADR-152 điểm 6: vùng chạm 44 px đặt ở nơi dùng (vỏ trang và từng hộp thoại, vì hộp thoại nằm ngoài vỏ), không sửa
+// primitive. Radio và checkbox giữ cỡ riêng, nhãn của chúng là vùng bấm.
+export const vungCham = "[&_button]:min-h-11 [&_select]:min-h-11 [&_textarea]:min-h-11 [&_input:not([type=radio]):not([type=checkbox])]:min-h-11";
+/** Link hành động (không nằm trong đoạn văn) cao đủ 44 px. */
+export const lienKetCham = "inline-flex min-h-11 items-center";
+
 export type HoSo = components["schemas"]["StaffProfiles"]["staff_profiles"][number];
 type GhiNhan = components["schemas"]["TrainingRecords"]["training_records"][number];
 

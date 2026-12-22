@@ -108,8 +108,8 @@ export function DanhGiaChuQuan({ worker_person_id }: { worker_person_id: number 
   const id = useId();
   const params = useSearchParams();
   const ky = docKyDanhGia(params.get("ky_dg"));
-  return <section aria-labelledby={id} className="min-w-0 space-y-3 border-t pt-5">
-    <h3 id={id} className="text-lg font-semibold">Đánh giá của chủ quán</h3><p>Chỉ chủ quán xem.</p>
+  return <section aria-labelledby={id} className="min-w-0 space-y-3 border-t pt-6">
+    <h3 id={id} className="text-base font-semibold">Đánh giá của chủ quán</h3><p>Chỉ chủ quán xem.</p>
     <BoChonKyDanhGia></BoChonKyDanhGia>
     <NoiDungDanhGia key={`${worker_person_id}-${ky.code}`} worker={worker_person_id} ky={ky.code} />
   </section>;
