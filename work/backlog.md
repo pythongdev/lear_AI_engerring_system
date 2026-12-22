@@ -93,7 +93,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## Ready
 - [ ] T-517 **Vận hành chưa có ô ghi đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"* · [chi tiết](#t-517)
 - [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
-- [ ] T-524 **màn trạm chưa cho nhân viên ghi chú phiên bàn và đọc lại dòng mình viết** — L1 (FE trạm), sau T-521 · [chi tiết](#t-524)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 - [ ] TKK-05 **Form đặt món chưa chọn được địa chỉ đã nhớ, chủ quán chưa thấy hộp báo tài khoản khách đã xoá** — L2, tách từ TKK-03 2026-12-21 (Acceptance 4 và 4b cũ), sau TKK-03 · [mô tả](#tkk-05)
 - [ ] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Codex làm, Claude duyệt, sau TKK-03, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-04)
@@ -118,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-524 **màn trạm chưa cho nhân viên ghi chú phiên bàn và đọc lại dòng mình viết** — L1 (FE trạm), sau T-521, xong 2026-12-23 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-524)
 - [x] T-523 **trang Vận hành chưa hiện sao, ghi chú và nút ẩn của phiên bàn** — L1 (FE Vận hành), sau T-521, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-523)
 - [x] T-522 **trang QR của bàn chưa cho khách chấm sao** — L1 (FE khách), sau T-521, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-522)
 - [x] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-521)
@@ -1091,6 +1091,22 @@ của `01-khung-fe.md`, lời ở §5.5 điểm 2 · 6.
 - A1 — Test FE: gửi đúng một `POST /table-sessions/{id}/notes`; danh sách chỉ đọc `GET /table-session-notes/mine`.
 - A2 — Test FE: không có chỗ nào hiện sao của khách hay ghi chú của người khác.
 - A3 — `fe-check`, `./scripts/gate.sh` xanh; chụp 390 px sáng/tối, ≥ 44 px.
+
+**Bàn giao (2026-12-23, Claude Code tự làm; chưa duyệt độc lập):** nhánh `T-524` từ `T-523` (`f657019d`), worktree
+`../lean_wt/T-524`.
+- **File:** `fe/src/app/tram/_components/ghi-chu-tram.tsx` (mới — `GhiChuTram`, ngăn ghi chú, `loiGhiChu`) · `fe/src/app/tram/page.tsx`
+  (đặt khối dưới `ManTram`) · test `fe/src/app/tram/ghi-chu.test.tsx` (5 ca, viết trước, đỏ 5/5) · `tram.test.tsx` (ca *không một nút*
+  đổi thành *bảng không nút, nút duy nhất của màn là Ghi chú bàn*) · dòng `/tram` §1 của `docs/product/4-fe/01-khung-fe.md`.
+- **Chọn bàn:** `GET /dining-tables` (công khai, đã dùng ở bảng trạm) trả `table_session_id` cho bàn `in_session`; `GET /service-board`
+  là lớp quầy nên nhân viên trạm không đọc được. Phiên đã đóng trong ngày không chọn được (như T-523).
+- **Test:** A1 (chọn bàn ghép *Bàn 05 + 06*, một `POST /table-sessions/12/notes` khi bấm lặp, chữ cắt khoảng trắng, đọc lại; danh sách
+  bàn · giờ Việt Nam · chữ; rỗng có câu; quá hạn báo tiếng Việt), A2 (không chữ *sao*/★, chỉ bốn đường GET của màn). `./scripts/gate.sh` xanh.
+- **A3 chạy thật** (BE 8194 · FE 3124, database `t522`): khách gọi QR bàn 1 mở phiên 8, nhân viên `trang` ghi chú Bàn 01 (201, danh sách
+  hiện *Bàn 01 · 05:58*) và Bàn 03 (201 — phiên mở từ 2026-12-22 chưa đóng, đúng hạn ADR-168; dòng thuộc ngày bán 2026-12-22 nên không ở
+  danh sách hôm nay, backend xác nhận qua `?sale_date=2026-12-22`). 390 px sáng/tối: `scrollWidth` 390 = `clientWidth`, nút 44 px, không
+  chữ sao, không lỗi trang. Log, ảnh, script: `../lean_wt/_claude_logs/T-524/`.
+- **Còn lại:** thanh đầu `KhungTheoVai` vẫn ghi *Trạm (chỉ xem)* — ngoài scope, chủ repo quyết có đổi chữ không. Người nhập `P4A-01` gộp
+  cả chuỗi T-520…T-524.
 
 <a id="t-516"></a>
 ### T-516 — Chạy thật vòng *khách gọi thêm* trên trang Vận hành
