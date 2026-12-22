@@ -110,6 +110,9 @@ NV2-01; NV2-03 cần câu 8; NV2-04 cần câu 1; NV2-05 cần câu 6; NV2-08 c�
 8. **Tick ngay ở danh sách và nút *Bây giờ*.** Đề xuất: trang chính có thêm đường ghi tick/huỷ ô công **hôm nay** (cùng hai cửa
    của lịch tháng); *Bây giờ* điền giờ máy theo giờ Việt Nam vào ô giờ đến, chủ quán vẫn sửa được hoặc để trống.
 
+**Lời chủ repo 2026-12-22:** chọn đề xuất của Claude ở cả tám câu (câu hỏi có lựa chọn). Ghi ở ADR-172 và dòng §2 *đích v2*
+của [01-khung-fe.md][khung]; các bước sau coi đề xuất trên là luật.
+
 **Acceptance.**
 - A1 — Mỗi câu có lời chủ repo ghi ngày, hoặc một `U-XXX` mở đúng khuôn; không câu nào được code tự chọn.
 - A2 — Claude ghi một ADR ở `docs/decisions.md`: trang Nhân viên theo v2 — trang chính chỉ còn việc chờ và danh sách tick công,

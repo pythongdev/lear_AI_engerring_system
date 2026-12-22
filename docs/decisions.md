@@ -10449,3 +10449,39 @@ tệp (ADR-142), khoá ở `menu_item.image_code` · `menu_combo.image_code`; ha
 - *`GET /menu` trả cả món ngừng bán.* Như ADR-169: đổi nghĩa thực đơn cho mọi màn khách.
 
 **Applies to:** `YEUTHICHMOI-14` · ADR-169 · ADR-145 · ADR-142 · ADR-084.
+
+## ADR-172 — Trang Nhân viên theo bản thử v2: trang chính chỉ còn việc chờ và danh sách tick công, chi tiết dời vào ngăn
+
+**Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `NV2-01`, mức **L1**). Chủ repo nhận bố cục cùng ngày: *"commit đi, viết
+backlog để code theo html docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html"*, rồi chọn đề xuất của Claude ở cả
+tám câu NV2-01 (hỏi bằng câu hỏi có lựa chọn, 2026-12-22).
+
+**Context:** Trang `/chu-quan/nhan-vien` đo ở 390 px ngày 2026-12-22 cao khoảng 11.300 px, mở một hồ sơ thì khoảng 16.500 px:
+bốn thẻ số xếp chồng, mỗi người sáu cặp chi tiết, hồ sơ chèn giữa trang với chín phần, lịch chấm công 31 dòng, tài khoản trải
+cuối trang. Bản thử v2 (`docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html`, commit `60ca0937`) bớt dòng ở trang
+chính — điều ADR-152 điểm 7 bảo phải hỏi chủ repo trước.
+
+**Decision:**
+1. **Bố cục.** Đầu trang (một nút đọc lại) → *Cần xử lý* (chỉ khi có việc) → *Người làm* → dòng *Tài khoản đăng nhập*. Hồ sơ,
+   ô công, tài khoản, form và xác nhận mở bằng `NganDay`. Không mất dòng dữ liệu nào: sáu cặp chi tiết mỗi người, chín phần hồ
+   sơ và bốn nhóm tài khoản **dời** vào ngăn. Đây là sửa đổi ADR-152 điểm 7 cho riêng trang này.
+2. **Hồ sơ là ngăn, giữ `?nguoi=`.** `?nguoi=` hợp lệ mở ngăn; đóng ngăn xoá tham số bằng `router.replace`; `?thang=` vẫn chọn
+   tháng của mục Chấm công; mục đang mở trong ngăn không lên URL; giá trị lạ vẫn báo ở trang chính.
+3. **Ô lọc *Cần chú ý*** = người còn việc quá hạn hoặc đang *Cần đào tạo*. Cách bày, không phải luật quán.
+4. **Một nút đọc lại** ở đầu trang đọc lại mọi nguồn của trang chính; nguồn lỗi báo trong một `Alert` dưới đầu trang, nói đúng
+   nguồn kèm mốc bản cũ; số phụ thuộc nguồn lỗi hiện `–`, không thành 0. Trong ngăn hồ sơ mỗi mục giữ nút đọc lại riêng.
+5. **Việc quá hạn lên *Cần xử lý*:** mỗi người một dòng *{tên} · N việc quá hạn*, chạm mở hồ sơ ở mục *Việc được giao*.
+6. **Dạng xem mặc định *Danh sách*;** *Thẻ* và *Gọn* vẫn còn, không nhớ qua lần mở trang.
+7. **Lịch tháng là lưới bảy cột ở mọi bề rộng**, mỗi ngày một nút ≥ 44 px có dấu; chi tiết ô hiện trong ngăn khi chạm ngày.
+   Thay lựa chọn danh sách 31 dòng của NV-15 (ADR-152 điểm 10 vẫn áp cho bảng dữ liệu khác).
+8. **Màn rộng bỏ bảng tám cột**, dùng cùng ba dạng xem trong vùng rộng hơn; ngăn thành hộp giữa màn theo `NganDay`.
+9. **Tick ngay ở danh sách:** mỗi dòng có nút tick/huỷ ô công **hôm nay** (cùng hai cửa của lịch tháng); ngăn tick có nút
+   *Bây giờ* điền giờ máy theo giờ Việt Nam, chủ quán vẫn sửa hoặc để trống.
+
+**Rejected alternatives:**
+- *Chỉ làm gọn từng khối, giữ bố cục.* Lane NV-15 đã làm vậy; trang vẫn cao trên 11.000 px.
+- *Giữ bảng tám cột ở màn rộng.* Hai cách bày cho một danh sách, chủ repo chọn bỏ.
+- *Giữ danh sách 31 dòng.* Chủ repo chọn lưới bảy cột.
+
+**Applies to:** `NV2-01`…`NV2-09` (`work/backlog-nhan-vien-v2.md`) · ADR-152 · ADR-102 · ADR-109 · ADR-166 ·
+`docs/product/4-fe/01-khung-fe.md` §1 và §2 dòng `/chu-quan/nhan-vien`.
