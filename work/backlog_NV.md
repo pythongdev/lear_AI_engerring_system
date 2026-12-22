@@ -299,6 +299,32 @@ tiền công: chờ chủ quán chốt (C26)"* và không bày số đã điền
 **Acceptance** không còn chữ *C26* trên trang; dòng sổ bày nguyên số backend, rỗng có chữ, lỗi đọc lại tách khỏi các nguồn khác
 của khối; test component; `fe-check` xanh; dòng §2 của `01-khung-fe.md` sửa theo.
 
+**Xong 2026-12-22:** Claude tự làm (Codex hết hạn mức tới 2027-01-10; chủ repo giao *"hãy làm tiếp các task trong backlog trên"*),
+chưa duyệt độc lập; worktree `../lean_wt/NV-16`, nhánh `NV-16` từ `P4A-01` (`d2378e1`). Không đổi hợp đồng, không thêm tổng.
+`useSoTienCongTrongKy(from, to)` ở `nhan-vien-tien-cong-du-lieu.ts` đọc `GET /wage-book` cùng kỳ của khối, khoá `["wage-book", from, to]`
+(theo kỳ, không theo người; cùng tiền tố với Cuối buổi). Khối Tiền công có mục *Sổ tiền công* giữa Ngày công và Tạm ứng: *Nhịp trả:
+theo ngày · theo tháng (thứ Bảy điền số của tuần) · chưa đặt*, người không có trong sổ có chữ riêng; từng dòng sống của người theo thứ tự
+backend, *Ngày dd/mm/yyyy* hay *Tuần kết thúc thứ Bảy dd/mm/yyyy* · số định dạng VND; rỗng *Chưa có dòng tiền công nào trong kỳ.*;
+câu *Máy không tính tiền công…* và link `/chu-quan/hom-nay` (*…trang Hôm nay, khối Cuối buổi*). Câu C26 bỏ; nút *Đọc lại tiền công*
+đọc lại cả ba nguồn. Link **không** neo `#tra-luong`: đo trên dev, mở từ hồ sơ thì trang Hôm nay dựng khối sau khi đọc dữ liệu nên
+trình duyệt không cuộn tới (`top` 2157 px ở 390 px). Bằng chứng (Acceptance → bằng chứng):
+
+| Acceptance | Bằng chứng |
+|---|---|
+| Không còn chữ *C26* | ca *không còn chữ C26 hay câu chờ chủ quán chốt…* (`nhan-vien-tien-cong.test.tsx`); đo dev `coC26: false` ở cả bốn ảnh |
+| Dòng sổ bày nguyên số backend, không cộng | ca *bày nhịp trả và nguyên từng dòng sống của đúng người…; không cộng thành tổng* (không có `1.700.000`, không chữ *tổng*) |
+| Rỗng có chữ | ca *người %s: …; không có dòng thì có chữ rỗng* (9 · 11 · 42); dev: *Nhịp trả: chưa đặt* + chữ rỗng (database dev chưa có dòng) |
+| Lỗi đọc lại tách khỏi các nguồn khác | ca *lỗi nguồn /wage-book độc lập; một nút Đọc lại tiền công đọc lại cả ba nguồn* (một `alert`, hai nguồn kia vẫn bày) |
+| Test component | 10 ca mới đỏ trước khi sửa; vitest `src/app/chu-quan/nhan-vien/` 178/178 sau khi sửa |
+| `fe-check` xanh | `./scripts/gate.sh` trong worktree xanh mọi cổng chạy, gồm `fe-rules` và `fe-check` có `next build` (log `../lean_wt/_claude_logs/NV-16/gate.log`) |
+| Dòng §2 của `01-khung-fe.md` | đoạn *Bổ sung §2 … NV-16*; câu C26 ở đoạn NV-12, §3.1 (khoá) và hàng §4 `TienCong` sửa theo |
+
+Đo trên dev thật (backend 8092 · FE 3118 chạy từ worktree, database dev `5433`, chỉ đọc): `../lean_wt/_claude_logs/NV-16/ket-qua.json`
+và ảnh `tien-cong-*.png` — 1440 · 390 px sáng · tối, `GET /wage-book?from=2026-12-01&to=2026-12-22` trả 200, không lỗi console,
+`scrollWidth` bằng bề rộng, 0 điều khiển dưới 44 px (link 44 px), thứ tự mục Ngày công › Sổ tiền công › Tạm ứng › Thưởng lễ Tết.
+Test cũ đổi đúng chỗ Acceptance đòi: bỏ khẳng định câu C26; ca đầu lọc riêng lời gọi theo người; ca lỗi nguồn thêm `/wage-book`
+(lời gọi nguồn khác 2 → 4); tiện ích `duLieuNhanVienRong` thêm sổ rỗng cho test trang.
+
 [↑ đầu file](#top)
 
 [html]: ../docs/product/4-fe/thiet_ke/chu_quan/nhan-vien/nhan-vien.html
