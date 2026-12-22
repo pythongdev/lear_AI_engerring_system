@@ -1717,6 +1717,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-22 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-525), hai câu T-515 để mở: *"Mở cả ba"* — chủ quán không nhận ca lùi mẻ, chuyển phần đã làm, ghi và huỷ ghi bánh làm sai; *"Mở cả hai"* — chủ quán không nhận ca tính tiền và thu tiền đóng phiên. Huỷ đơn, hoàn tiền, thu nợ và cửa tiền khác của quầy không đổi. Xem **ADR-090** *Sửa đổi 2026-12-22* | §5 · §5.4 |
 | 2026-12-21 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-519, đóng **U-140…U-151**): nhận xét gắn vào **phiên bàn**, chỉ bán tại bàn; **khách chấm sao 1–5**, mỗi điện thoại một lượt, không cần đăng nhập; **chủ quán, người đứng quầy, nhân viên khác ghi chữ**; hạn **tới hết ngày bán**; **chủ quán và người đứng quầy xem**, nhân viên đọc lại dòng mình; chủ quán **ẩn có lý do**, không sửa | §5.5 |
 | 2026-12-21 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-519, thấy ở T-516): **nước chấm cũng được ghi đem ra** ở bàn; chưa bấm thì là chưa ra | §6 quy tắc 6 |
+| 2026-12-23 | Chủ repo trả lời trong hội thoại (T-530): Tổng quan cho thấy một ngày bán và tổng kết của ngày ấy, bỏ khối *N việc cần để ý*; **phải mua ngay** là thứ còn dùng dưới 1 ngày; phần tuần và tháng không cần thu gọn. Luật đề xuất theo ngày và cách tính món cho mai còn mở (U-152, U-153) | §8.6 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2233,6 +2234,20 @@ ngày. *Luật đề xuất:* **"Duyệt R1–R6, ngưỡng cố định"** — 
 giảm từ 20%; R3 một thứ còn dùng ít hơn số ngày muốn đủ của nó; R4 có ngày số người POS khai dưới số tối thiểu; R5 có ngày
 chưa nhập số tối thiểu; R6 có ngày chưa đối soát. Ngưỡng không sửa trên app; không luật nào nêu tên người hay so người với
 người. Cơ chế: `docs/decisions.md` ADR-149.
+
+**Lượt 2026-12-23 — Tổng quan của một ngày bán** (chủ repo, T-530, trả lời trong hội thoại về bản thử
+`docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html`; chưa có xác nhận lời đến từ chủ quán). Lời mở:
+*"tôi muốn tổng quan sẽ sẽ nhìn thấy những gì 1 ngày hoạt đông dc tốt và tổng kết của 1 ngày"*, kèm các mục muốn thấy: nguyên liệu (còn
+gì, thiếu gì phải mua ngay), chuẩn bị cho hôm sau, thời tiết, con người, doanh thu (tổng và chi tiết), số bàn đang ăn và số
+bánh còn thiếu, hiệu quả công việc, đề xuất, món cần làm, mấy giờ có khách và đông lúc nào; và bỏ khối *N việc cần để ý*.
+
+1. **Phải mua ngay** là thứ **còn dùng dưới 1 ngày** (*"đồng ý"*, trả lời đúng câu hỏi này). Lời gợi ý *cần mua* theo số ngày
+   muốn đủ ở lượt 2026-12-01 không đổi.
+2. **Phần tuần và tháng:** *"không cần để cuối nên dài cũng dc"*, trả lời câu *thu còn một dòng mở ra ngăn có được không*.
+
+*Cách đọc của phiên, chưa phải lời* (**F-004**): *còn dùng* bao nhiêu ngày là số còn chia mức dùng trung bình 7 ngày, cùng phép
+của `U-123`; câu 2 đọc là không thu gọn, bày đủ ở cuối trang. Còn hở: luật đề xuất theo ngày (**U-152**) và cách tính món nên
+chuẩn bị cho ngày mai (**U-153**), ở `docs/product/99-unknowns.md`.
 
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 

@@ -138,6 +138,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] NV2-03 **Chưa tick công được ngay ở danh sách, phải mở hồ sơ tìm ngày** — L1, Codex làm, Claude duyệt, sau NV2-02, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-03); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): `NutOCong` + `FormHuyCong` dùng chung; 4 ca test *NV2-03*; Ax-2/Ax-3 dồn sang NV2-09
 - [x] NV2-02 **Nhân viên còn bốn thẻ số mỗi thẻ một nút Đọc lại và sáu dòng chi tiết mỗi người** — L1, Codex làm, Claude duyệt, sau NV2-01, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-02); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, nhánh `NV2`, chưa duyệt độc lập): `NguoiLamNhanVien` thay `TongQuanNhanVien` + bảng; test màn 180 đạt, 1 ca cột đánh giá tạm skip chờ NV2-04; Ax-2/Ax-3 (ảnh, đo Playwright) chưa chạy, gom ở NV2-09
 - [x] NV2-01 **Bản thiết kế Nhân viên v2 còn tám câu để mở, chưa có ADR đổi bố cục và dòng §2 chưa trỏ đích v2** — L1, Claude hỏi chủ repo, lane mở 2026-12-22 ở T-527 · [mô tả](backlog-nhan-vien-v2.md#nv2-01); **xong 2026-12-22**: chủ repo chọn đề xuất ở cả tám câu, ADR-172, dòng §2 *đích v2*
+- [x] T-530 **Bản thử Tổng quan v3 chưa bày đủ tuần/tháng, và câu đề xuất theo ngày chưa thử lần nào** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-530); **xong 2026-12-23**; còn chờ lời ở U-152, U-153
 - [x] T-527 **Bản thử Nhân viên v2 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"commit đi, viết backlog để code theo html"*) · [chi tiết](#t-527); **xong 2026-12-22**: sổ `work/backlog-nhan-vien-v2.md`, chín bước NV2-01…NV2-09 ở Ready
 - [x] T-526 **Bản thử Vận hành v3 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"ok với v3 hãy làm task để chuyển thành code"*) · [chi tiết](#t-526); **xong 2026-12-22**: sổ `work/backlog-van-hanh-v3.md`, chín bước VH3-01…VH3-09 ở Ready
 - [x] NV-16 **Khối *Tiền công* trên hồ sơ nhân viên còn ghi *"chờ chủ quán chốt (C26)"* dù §8.12 điểm 5 (2026-12-10) đã chốt máy không tính, chủ quán tự điền; hồ sơ chưa bày nhịp trả và sổ tiền công** — L1 (FE chỉ bày số backend, `GET /wage-book` đã có), Claude mở 2026-12-22 từ NV-13; Codex làm, Claude duyệt; Codex hết hạn mức tới 2027-01-10 nên Claude tự làm trong `../lean_wt/NV-16` (nhánh `NV-16` từ `P4A-01` `d2378e1`), chủ repo giao 2026-12-22 (*"hãy làm tiếp các task trong backlog trên"*) · [mô tả](backlog_done/backlog_NV.md#nv-16); **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập): bỏ câu C26, khối Tiền công bày nhịp trả và nguyên từng dòng sổ tiền công của người trong kỳ (`GET /wage-book`), không cộng tổng; link sang trang Hôm nay; vitest `nhan-vien` 178/178, gate worktree xanh gồm `fe-check`; đo dev 1440 · 390 px sáng · tối không lỗi, không dưới 44 px
@@ -1214,6 +1215,46 @@ không có mã này nên rơi vào câu mặc định *"Chưa gửi được phi
 - A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì
   báo nhân viên; giỏ giữ nguyên. Chữ cụ thể do người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật). Test FE.
 - A2 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
+<a id="t-530"></a>
+### T-530 — Tổng quan v3 theo một ngày bán: bày đủ tuần/tháng, chạy thử luật đề xuất
+
+Chủ repo 2026-12-23, trả lời bốn câu Claude hỏi sau commit `efb5d290`: *phải mua ngay* là còn dùng dưới 1 ngày (*"đồng ý"*); luật
+đề xuất *"tôi cũng không rõ hãy thử chạy và đưa ra kết"*; phần tuần và tháng *"không cần để cuối nên dài cũng dc"*. Thực hiện:
+Claude, nhánh `L0-tong-quan-ngay`, nền `581d8fa5`; chỉ bản thử và tài liệu, không đổi `fe/` hay `be/`. Chưa có người duyệt độc lập.
+
+Acceptance viết trước khi làm:
+- A1 — Phần tuần/tháng nằm đủ ở cuối trang chính, tổng tiền bằng tổng bốn kênh ở cả hai kỳ và hai lúc xem.
+- A2 — Mỗi luật ứng viên có số lần kêu đo được hoặc ghi rõ là chưa thử được; bản thử chỉ dùng luật được giữ.
+- A3 — 390 px, sáng và tối: không tràn ngang, không điều khiển dưới 44 px, không lỗi trang.
+- A4 — Lời chốt vào `master_plan/shop-facts.md` §8.6, câu chưa chốt thành U-152 và U-153; `./scripts/gate.sh` xanh.
+
+**Kết quả thử.** Hai nguồn, **không nguồn nào là số thật của quán**: (a) chạy lùi 24 ngày (29/11–22/12/2026) trên bộ bán thử của
+repo, khoảng 18 đơn mỗi ngày; (b) mô phỏng quán khoảng 160 đơn mỗi ngày, số đơn dao động 10% và 20%.
+
+| Luật | Kết quả | Kết luận đề xuất |
+|---|---|---|
+| Mai có người báo nghỉ | bộ thử không có ca nghỉ nên chưa đo | giữ: là sự kiện, không cần ngưỡng |
+| Số người khai dưới số tối thiểu | (a) 2/24 ngày | giữ |
+| Có ngày trước hôm nay chưa đối soát | (a) 11/24 | giữ |
+| Sắp tới giờ vắng và còn đơn giao | (a) 1/24 | giữ |
+| Cả ngày ít hơn trung bình bốn ngày cùng thứ từ 20% | (a) 0/24; (b) báo nhầm 7–19%, bắt 72–83% ngày thật sự giảm 30% | giữ |
+| Tới 08:30 ít hơn mức ấy từ 30% | (a) 0/24; (b) báo nhầm 2–10%, bắt 51% | giữ |
+| Bàn đợi lâu còn thiếu món | chưa đo được: bộ thử cho món nào cũng ra sau 10 phút | giữ, số phút chờ chủ repo |
+| Cùng thứ, từ 10% cho cả ngày | (b) báo nhầm 24–33% | bỏ |
+| So với hôm qua từ 20% | (a) 6/24; (b) báo nhầm 11–23% | bỏ |
+| Một ô nửa giờ ít hơn từ 30% | (b) báo nhầm 8–15%, bắt 52% | bỏ |
+| Có giờ đông · có giờ vắng · hôm nay chưa đối soát | (a) 24/24 | bỏ: ngày nào cũng kêu |
+
+Đoán số bánh cho mai, sai lệch trung bình trên (a): bốn ngày cùng thứ 9%, cùng thứ tuần trước 11%, bảy ngày gần nhất 18%, lấy hôm
+nay 25%; trên (b) bốn ngày cùng thứ cũng lệch ít nhất. Script và output: `../lean_wt/_claude_logs/T-530/` (ngoài repo).
+
+**Đã kiểm.** Playwright 390 px, hai lúc xem × sáng/tối: 0 tràn ngang, 0 điều khiển dưới 44 px, 0 lỗi trang, 11 ngăn mở và đóng đúng;
+tổng kỳ bằng tổng kênh ở cả bốn trường hợp.
+
+**Còn lại khi chuyển thành code:** lời ở U-152, U-153; một ADR cho bố cục (bỏ khối việc là khác ADR-152 điểm 1); dòng `/chu-quan`
+của `docs/product/4-fe/01-khung-fe.md` §2; ba chỗ backend chưa có: số đơn hôm nay theo từng nửa giờ, món nên chuẩn bị cho mai,
+đề xuất theo ngày.
+
 <a id="t-527"></a>
 ### T-527 — Backlog chuyển bản thử Nhân viên v2 thành code
 
