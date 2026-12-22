@@ -11,10 +11,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Chỉ dữ liệu của phiên khách; dòng tim, bộ và dòng trong bộ theo id tăng. Giữ dòng ngừng bán, available=false và unavailable_code bằng mã gia.Tinh lúc đọc. Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Chỉ dữ liệu của phiên khách; dòng tim, bộ và dòng trong bộ theo id tăng. Giữ dòng ngừng bán, available=false và unavailable_code bằng mã gia.Tinh lúc đọc. Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         get: operations["customerFavourites"];
         put?: never;
-        /** @description Thả tim dưới khoá theo khách. Cùng món và tập lựa chọn, hoặc cùng combo và tập suất theo số combo thì cộng số lượng. Tổng vượt 99 trả invalid_request; dòng thứ 51 trả favourite_limit_reached (422). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Thả tim dưới khoá theo khách. Cùng món và tập lựa chọn, hoặc cùng combo và tập suất theo số combo thì cộng số lượng. Tổng vượt 99 trả invalid_request; dòng thứ 51 trả favourite_limit_reached (422). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         post: operations["createFavouriteLine"];
         delete?: never;
         options?: never;
@@ -30,7 +30,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Gỡ dòng tim cũ và các suất con, rồi thả tim hình mới theo luật gộp trong cùng giao dịch. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Gỡ dòng tim cũ và các suất con, rồi thả tim hình mới theo luật gộp trong cùng giao dịch. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         put: operations["updateFavouriteLine"];
         post?: never;
         delete?: never;
@@ -48,7 +48,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Đặt removed_at cho dòng tim và các suất con. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Đặt removed_at cho dòng tim và các suất con. Không có, đã gỡ, thuộc bộ hoặc thuộc khách khác trả favourite_line_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         post: operations["removeFavouriteLine"];
         delete?: never;
         options?: never;
@@ -65,7 +65,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Tạo bộ kèm dòng trong cùng giao dịch, không gộp dòng của bộ với dòng tim. Tối đa 20 bộ mỗi khách và 20 dòng mỗi bộ; vượt trả favourite_limit_reached (422). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Tạo bộ kèm dòng trong cùng giao dịch, không gộp dòng của bộ với dòng tim. Tối đa 20 bộ mỗi khách và 20 dòng mỗi bộ; vượt trả favourite_limit_reached (422). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         post: operations["createFavouriteSet"];
         delete?: never;
         options?: never;
@@ -81,7 +81,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Giữ kind; thay tên, gỡ mọi dòng cũ và thêm dòng mới trong cùng giao dịch. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Giữ kind; thay tên, gỡ mọi dòng cũ và thêm dòng mới trong cùng giao dịch. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         put: operations["updateFavouriteSet"];
         post?: never;
         delete?: never;
@@ -99,7 +99,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Đặt removed_at của bộ; bộ và các dòng không còn trong kết quả đọc. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá, tên món hay ảnh. */
+        /** @description Đặt removed_at của bộ; bộ và các dòng không còn trong kết quả đọc. Không có, đã gỡ hoặc thuộc khách khác trả favourite_set_not_found (404). Khách lấy từ phiên, không nhận id khách. Kiểm dòng bằng gia.Tinh trong giao dịch; trả nguyên lỗi và field như POST /price-quotes. Không trả giá hay ảnh; tên món · lựa chọn đi kèm dòng (ADR-169). */
         post: operations["removeFavouriteSet"];
         delete?: never;
         options?: never;
@@ -6256,7 +6256,7 @@ export interface components {
             /** Format: int32 */
             quantity?: number;
         };
-        /** @description Dòng gốc đã chuẩn hoá, không có giá, tên món hay ảnh. Đúng một mã món hoặc combo khác null. option_ids xếp tăng; dòng combo trả []. portions của dòng món là []; của combo theo id suất tăng, tổng suất giữ nguyên như gia.Tinh nhận, một nhóm lớn có thể tách thành nhiều nhóm cùng hình. available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán. */
+        /** @description Dòng gốc đã chuẩn hoá, không có giá hay ảnh. Đúng một mã món hoặc combo khác null. option_ids xếp tăng; dòng combo trả []. portions của dòng món là []; của combo theo id suất tăng, tổng suất giữ nguyên như gia.Tinh nhận, một nhóm lớn có thể tách thành nhiều nhóm cùng hình. available theo gia.Tinh lúc đọc, unavailable_code null khi còn bán. item_name là tên món, hoặc tên combo với dòng combo; option_names cùng thứ tự option_ids. Tên đọc từ bảng thực đơn lúc đọc, kể cả món đã ngừng bán, combo hay lựa chọn đã ẩn; không cất vào yêu thích (ADR-169). Chỉ để hiện: lệnh ghi và POST /price-quotes không nhận tên. */
         FavouriteLine: {
             /** Format: int64 */
             favourite_line_id: number;
@@ -6265,11 +6265,23 @@ export interface components {
             /** Format: int64 */
             menu_combo_id: number | null;
             option_ids: number[];
-            portions: components["schemas"]["PriceLinePortion"][];
+            portions: components["schemas"]["FavouriteLinePortion"][];
             /** Format: int32 */
             quantity: number;
             available: boolean;
             unavailable_code: components["schemas"]["ErrorCode"] | null;
+            item_name: string;
+            option_names: string[];
+        };
+        /** @description Một nhóm suất của dòng combo yêu thích: hình PriceLinePortion cộng tên món và tên lựa chọn (cùng thứ tự option_ids), đọc từ bảng thực đơn lúc đọc kể cả món đã ngừng bán (ADR-169). */
+        FavouriteLinePortion: {
+            /** Format: int64 */
+            menu_item_id: number;
+            /** Format: int32 */
+            quantity: number;
+            option_ids: number[];
+            item_name: string;
+            option_names: string[];
         };
         /** @description Tạo bộ yêu cầu kind, name và lines. Tên rỗng sau btrim, dài quá 60 ký tự, kind lạ hoặc không dòng nào trả invalid_request. Quá 20 dòng trả favourite_limit_reached (422). Các dòng được kiểm cùng gia.Tinh; không gộp dòng trùng trong bộ. image_key (ADR-168) là khoá ảnh trình bày trong FavouriteSetImageKey hoặc null; thiếu = null, nên PUT không gửi là bỏ ảnh; khoá ngoài danh sách hoặc sai kiểu trả invalid_request field image_key. */
         FavouriteSetInput: {

@@ -1,4 +1,4 @@
-# Ngoại lệ của phép so lược đồ sau mỗi lần lùi trong scripts/db-check.sh (TKK-04, ADR-169).
+# Ngoại lệ của phép so lược đồ sau mỗi lần lùi trong scripts/db-check.sh (TKK-04, ADR-170).
 #
 # Một dòng: <tên bước migration, không đuôi>  <bảng>  # <vì sao>
 # Từ lần lùi bước ấy trở xuống (cho tới khi bảng bị gỡ), lược đồ của <bảng> được so KHÔNG TÍNH thứ tự cột:

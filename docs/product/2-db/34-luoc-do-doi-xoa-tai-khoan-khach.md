@@ -89,4 +89,4 @@ của Claude 2026-12-21 từ câu ấy, không phải lời xác nhận riêng c
 **Lùi:** dựng lại bốn cột rỗng, sáu CHECK và quyền UPDATE theo cột như trước; giá trị cũ không trở lại
 (`07-thu-tu-migration.md` §5). Không khoá chặn — cột rỗng hợp lệ với mọi CHECK (chủ repo chọn 2026-12-22).
 Cột dựng lại nằm cuối bảng, nên db-check so `customer_account` không tính thứ tự cột từ bước này trở xuống
-(`scripts/db-check-down-order.ignore`, ADR-169).
+(`scripts/db-check-down-order.ignore`, ADR-170).

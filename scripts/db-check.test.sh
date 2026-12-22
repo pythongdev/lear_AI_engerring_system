@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Test hàm chọn project rác, dấu giữ, chia file, chấm dấu xanh (F-082), so khoá ngoại thiếu chỉ mục (QC-19) và
-# ngoại lệ thứ tự cột khi lùi (TKK-04, ADR-169) của db-check, không cần Docker; dấu sau tiền tố NOTICE vẫn được nhận.
+# ngoại lệ thứ tự cột khi lùi (TKK-04, ADR-170) của db-check, không cần Docker; dấu sau tiền tố NOTICE vẫn được nhận.
 # Nạp đúng định nghĩa từ db-check.sh để phép kiểm không trôi khỏi code chạy thật.
 set -uo pipefail
 
@@ -147,7 +147,7 @@ check_fk "danh sách thiếu rỗng, file miễn rỗng" "" "" ""
 real="$(dirname "$SCRIPT")/db-check-fk-index.ignore"
 check_fk "file miễn thật tự khớp" "$(grep -vE '^[[:space:]]*(#|$)' "$real" | awk '{print $1}')"$'\n' "$(cat "$real")" ""
 
-echo "=== db-check.sh: ngoại lệ thứ tự cột khi lùi (TKK-04, ADR-169) ==="
+echo "=== db-check.sh: ngoại lệ thứ tự cột khi lùi (TKK-04, ADR-170) ==="
 same() { # same <tên ca> <mong đợi: 0 giống · 1 khác> <ảnh trước> <ảnh sau> [bảng…]
   local name="$1" want="$2" a="$3" b="$4" got=1; shift 4
   diff -q <(printf '%s\n' "$a" | db_check_relax_order "$@") <(printf '%s\n' "$b" | db_check_relax_order "$@") >/dev/null && got=0

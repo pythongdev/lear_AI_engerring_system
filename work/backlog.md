@@ -106,11 +106,11 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
-- [ ] YEUTHICHMOI-13 **Dòng yêu thích rời thực đơn không hiện được tên món và lựa chọn** — L2, Claude thiết kế, cần chọn phương án trước, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-13)
 
 <a id="in-progress"></a>
 ## In Progress
-- [x] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Claude làm (chủ repo giao thẳng 2026-12-21; lane ghi Codex làm), sau TKK-03, lane mở 2026-12-10 ở T-436; **xong 2026-12-22** (ADR-169) · [mô tả](#tkk-04)
+- [x] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Claude làm (chủ repo giao thẳng 2026-12-21; lane ghi Codex làm), sau TKK-03, lane mở 2026-12-10 ở T-436; **xong 2026-12-22** (ADR-170) · [mô tả](#tkk-04)
+- [x] YEUTHICHMOI-13 **Dòng yêu thích rời thực đơn không hiện được tên món và lựa chọn** — L2, Claude thiết kế, cần chọn phương án trước, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-13) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; chủ repo chọn đổi hợp đồng, ADR-169)
 - [x] YEUTHICHMOI-12 **Khối *Tạo món yêu thích* thiếu dải bốn bước của bản thiết kế** — L1, Codex làm, Claude duyệt, mở 2026-12-22 ở YEUTHICHMOI-11 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-12) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập)
 - [x] YEUTHICHMOI-11 **Trang Yêu thích sau khi sửa chưa được nghiệm thu so với bản thiết kế mới** — L1, Claude, sau YEUTHICHMOI-01…06 · YEUTHICHMOI-10, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-11) · **xong 2026-12-22** (Claude, chưa duyệt độc lập; mở YEUTHICHMOI-12, YEUTHICHMOI-13)
 - [x] YEUTHICHMOI-10 **Khách chưa chọn được ảnh cho bộ món** — L1, Codex làm, Claude duyệt, sau YEUTHICHMOI-04 · YEUTHICHMOI-09, lane mở 2026-12-20 ở T-513 · [mô tả](backlog-yeu-thich-moi.md#yeuthichmoi-10) · **xong 2026-12-21** (Claude tự làm, chưa duyệt độc lập)
@@ -2369,11 +2369,11 @@ Scope: `db/migrations/`, `docs/product/2-db/34-luoc-do-doi-xoa-tai-khoan-khach.m
 nền P4A-01 `3629a417`; duyệt độc lập: chưa có. Đã làm: migration `20261221120000_bo_cot_giao_cu` bỏ sáu CHECK rồi bốn cột
 `delivery_*` của `customer_account`, lùi dựng lại cột rỗng, CHECK và quyền UPDATE theo cột; BE bỏ route, handler, cửa `LuuGiao`,
 truy vấn `sql/luu_giao` (chủ repo chạy lệnh xoá), ba trường `Profile`; hợp đồng bỏ path, `CustomerDelivery`, ba trường
-`CustomerProfile`, `0.118.0` → `0.119.0` (đổi từ `0.117.0` → `0.118.0` khi gộp P4A-01 sau YEUTHICHMOI-09). Scope mở rộng, có lý do: sqlc sinh lại `models.go` của mọi miền và
+`CustomerProfile`, `0.119.0` → `0.120.0` (đổi từ `0.117.0` → `0.118.0`, rồi `0.119.0`, khi gộp P4A-01 sau YEUTHICHMOI-09 và YEUTHICHMOI-13; ADR của việc này đổi từ 169 thành 170 vì YEUTHICHMOI-13 đã lấy số 169). Scope mở rộng, có lý do: sqlc sinh lại `models.go` của mọi miền và
 `be/sqlc.yaml`; `be/internal/apierr/apierr.go` (sáu dòng ánh xạ tên ràng buộc đã bỏ); hai test `be/cmd/server/`
 (`t264_khach_test.go` chuyển sang sổ địa chỉ, `tkk02_khach_test.go` có `TestI048_TKK04_CuaDemVaTruongCuDaBo`);
 `db/tests/t432_text_length.sql`; `01-hop-dong-api.md` §7; tài liệu `23-…` ghi CHECK đã bỏ; 6 file test FE bỏ ba trường khỏi bản
-giả hồ sơ; `scripts/db-check.sh` + test + `scripts/db-check-down-order.ignore` và ADR-169 (ngoại lệ thứ tự cột sau khi lùi,
+giả hồ sơ; `scripts/db-check.sh` + test + `scripts/db-check-down-order.ignore` và ADR-170 (ngoại lệ thứ tự cột sau khi lùi,
 chủ repo chọn 2026-12-22). Bằng chứng: `./scripts/gate.sh` trong worktree xanh 2026-12-22 (be-check 41/41 gói, db-check 68 bước
 xuôi · lùi · xuôi lại, Gate 1g 172 cửa = 172 dòng ma trận); grep Acceptance 1 chỉ còn `delivery_address` của đơn và
 `delivery_address_id` của sổ. Còn lại: dữ liệu `delivery_*` của dòng không chép được sang sổ ở TKK-01 mất cùng cột (chỉ dữ liệu

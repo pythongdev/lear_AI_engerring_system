@@ -7,7 +7,7 @@
 # sau dọn. Database làm việc `banhcuon` không bị đụng. Chạy migration ở
 # db/migrations/ xuôi từng bước từ số 0, lùi từng bước về
 # số 0 rồi xuôi lại, so lược đồ sau mỗi lần lùi (P2-09; bảng có dòng ở
-# scripts/db-check-down-order.ignore so không tính thứ tự cột từ bước ấy trở xuống — ADR-169), rồi:
+# scripts/db-check-down-order.ignore so không tính thứ tự cột từ bước ấy trở xuống — ADR-170), rồi:
 #   1. mọi khối ```sql và ```sh nằm dưới một tiêu đề `### QC-XX` trong
 #      docs/product/2-db/*.md — lấy thẳng từ tài liệu, không chép
 #      (work/findings.md F-001). Khối sql phải ra 0 dòng, khối sh phải in rỗng;
@@ -109,7 +109,7 @@ db_check_fk_index_compare() {
   ' "$missing" "$ignore" | LC_ALL=C sort
 }
 
-# TKK-04 (ADR-169): ngoại lệ thứ tự cột của phép so sau mỗi lần lùi — file `<bước>  <bảng>  # <lý do>`.
+# TKK-04 (ADR-170): ngoại lệ thứ tự cột của phép so sau mỗi lần lùi — file `<bước>  <bảng>  # <lý do>`.
 # db_check_down_order_tables <bước> <file>: in bảng được miễn từ lần lùi bước ấy, mỗi bảng một dòng.
 db_check_down_order_tables() {
   awk -v step="$1" '/^[[:space:]]*(#|$)/ { next } $1 == step && $2 != "" && $2 != "#" { print $2 }' "$2"
@@ -418,7 +418,7 @@ if [ "$n_mig" -gt 0 ]; then
   time_block migration-up "$block_started"
   if [ "$mig_ok" -eq 1 ]; then
     block_started=$SECONDS
-    # TKK-04 (ADR-169): bảng có dòng ở scripts/db-check-down-order.ignore được so không tính thứ tự cột từ
+    # TKK-04 (ADR-170): bảng có dòng ở scripts/db-check-down-order.ignore được so không tính thứ tự cột từ
     # lần lùi bước ấy trở xuống; dòng miễn sai khuôn hay không lệch gì thì đỏ.
     relaxed=""
     lint="$(db_check_down_order_lint scripts/db-check-down-order.ignore db/migrations)"
@@ -719,7 +719,7 @@ block_started=$SECONDS
 if [ "$n_mig" -gt 0 ] && [ "${top:-0}" != 0 ]; then
   schema_dump > "$snap/seeded"
   empty_steps=0; blocked=0; guard_ok=1; standing="$top"
-  relaxed=""   # ADR-169: cùng ngoại lệ thứ tự cột như vòng lùi ở trên
+  relaxed=""   # ADR-170: cùng ngoại lệ thứ tự cột như vòng lùi ở trên
   for f in $(printf '%s\n' $versions | sort -r); do
     v="${f%%_*}"; before="$(cat "$snap/$v.prev")"
     if out="$(migrate down 1)"; then

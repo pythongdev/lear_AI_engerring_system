@@ -14,8 +14,13 @@ import (
 const docDong = `-- name: DocDong :many
 SELECT l.id, l.favourite_set_id, l.parent_line_id, l.menu_item_id, l.menu_combo_id, l.quantity,
   ARRAY(SELECT o.menu_option_id FROM customer_favourite_line_option o
-        WHERE o.favourite_line_id = l.id ORDER BY o.menu_option_id)::bigint[] AS option_ids
+        WHERE o.favourite_line_id = l.id ORDER BY o.menu_option_id)::bigint[] AS option_ids,
+  COALESCE(i.name, c.name)::text AS item_name,
+  ARRAY(SELECT m.name FROM customer_favourite_line_option o JOIN menu_option m ON m.id = o.menu_option_id
+        WHERE o.favourite_line_id = l.id ORDER BY o.menu_option_id)::text[] AS option_names
 FROM customer_favourite_line l
+LEFT JOIN menu_item i ON i.id = l.menu_item_id
+LEFT JOIN menu_combo c ON c.id = l.menu_combo_id
 WHERE l.customer_account_id = $1 AND l.removed_at IS NULL
   AND (l.favourite_set_id IS NULL OR EXISTS (
     SELECT 1 FROM customer_favourite_set s
@@ -31,6 +36,8 @@ type DocDongRow struct {
 	MenuComboID    pgtype.Int8
 	Quantity       int32
 	OptionIds      []int64
+	ItemName       string
+	OptionNames    []string
 }
 
 func (q *Queries) DocDong(ctx context.Context, customerAccountID int64) ([]DocDongRow, error) {
@@ -50,6 +57,8 @@ func (q *Queries) DocDong(ctx context.Context, customerAccountID int64) ([]DocDo
 			&i.MenuComboID,
 			&i.Quantity,
 			&i.OptionIds,
+			&i.ItemName,
+			&i.OptionNames,
 		); err != nil {
 			return nil, err
 		}

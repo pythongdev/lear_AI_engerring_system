@@ -9043,6 +9043,9 @@ Database cấm `jsonb` ngoài cột `_image` (`QC` kiểu cột) và cấm xoá 
    `GET /menu`. Tổng của một bộ là tổng giá các dòng — bộ món của khách **không** phải combo của quán, không có giá riêng hay giảm giá.
    *Sửa đổi 2026-12-21 (ADR-168, YEUTHICHMOI-09):* bộ món cất thêm **khoá ảnh trình bày khách tự chọn** (`image_key`); đó
    không phải ảnh của thực đơn — ảnh món vẫn đọc từ `GET /menu`, không chụp vào yêu thích.
+   *Sửa đổi 2026-12-22 (ADR-169, YEUTHICHMOI-13):* **tên** món · combo · lựa chọn không còn đọc từ `GET /menu` mà đi kèm
+   dòng yêu thích lúc đọc (`item_name`, `option_names`), backend đọc từ bảng thực đơn kể cả dòng đã ngừng bán; vẫn **không
+   cất** tên vào bảng yêu thích. Giá và ảnh món giữ như trên.
 4. **Kiểm khi ghi bằng đúng bước kiểm của hàm giá**: món/combo/lựa chọn không có, nhóm thiếu lựa chọn, suất không khớp combo ⇒ cùng mã
    lỗi với `price-quotes`. Không viết bước kiểm thứ hai.
 5. **Món ngừng bán, combo ẩn, lựa chọn ẩn sau khi đã lưu:** dòng vẫn giữ và vẫn đọc ra, kèm cờ *không còn bán* do backend tính tại lúc
@@ -10337,10 +10340,42 @@ lên đã sống trong kho tệp `BANHCUON_FILE_DIR` (ADR-142); `AnhSanPham` dù
 
 **Applies to:** `YEUTHICHMOI-08` · `YEUTHICHMOI-09` · `YEUTHICHMOI-10` · ADR-082 · ADR-084 · ADR-085 · ADR-102 · ADR-142.
 
-## ADR-169 — Bước lùi của một bước bỏ cột được so không tính thứ tự cột của đúng bảng ấy, qua một dòng miễn có hạn
+## ADR-169 — Dòng yêu thích mang tên món, combo và lựa chọn, đọc từ bảng thực đơn lúc đọc kể cả dòng đã ngừng bán; không cất tên
+
+**Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `YEUTHICHMOI-13`, mức **L2**). Chủ repo chọn trong câu hỏi có sẵn
+phương án cùng ngày: **đổi hợp đồng** để dòng yêu thích mang tên (không giữ như cũ rồi chỉ đổi chữ), và **giữ chữ *Tạm hết
+hôm nay*** cho cả món đã ngừng bán. Điểm 2–5 là thiết kế của phiên, chủ repo chưa duyệt từng điểm.
+
+**Context:** ADR-145 điểm 3 cho FE đọc tên món từ `GET /menu`. Món chủ quán ngừng bán, combo ẩn hay lựa chọn ẩn rời
+`GET /menu`, còn `FavouriteLine` chỉ mang mã, nên thẻ yêu thích hiện *Món không còn trên thực đơn* đúng lúc khách cần biết
+món nào để bỏ (thấy ở nghiệm thu `YEUTHICHMOI-11`). Database không xoá cứng (`QD-50`), nên tên của mọi mã dòng yêu thích trỏ
+tới vẫn còn trong `menu_item` · `menu_combo` · `menu_option`.
+
+**Decision:**
+1. **`FavouriteLine` thêm `item_name`** (tên món; với dòng combo là tên combo, như `PriceLine.item_name`) và **`option_names`**
+   (tên lựa chọn, cùng thứ tự `option_ids`). Mỗi suất của dòng combo là schema mới `FavouriteLinePortion` = hình
+   `PriceLinePortion` cộng `item_name`, `option_names`. Cả hai trường bắt buộc, không null.
+2. **Tên đọc lúc đọc, từ chính bảng thực đơn**, trong câu đọc dòng của `GET /customer-accounts/current/favourites`, không lọc
+   theo ngừng bán hay ẩn; tên chủ quán sửa thì dòng yêu thích theo tên mới. **Không cất tên** vào bảng yêu thích, không
+   migration.
+3. **FE lấy tên từ dòng đọc ra**, không tra `GET /menu` cho dòng đã lưu; chỉ dòng khách đang soạn ở màn dựng (chưa lưu) còn
+   tra thực đơn. Ảnh món và nhóm lựa chọn để đổi vẫn từ `GET /menu`.
+4. **Lệnh ghi và tính giá không đổi**: thân `POST` · `PUT` yêu thích và `POST /price-quotes` vẫn chỉ mang hình dòng; FE không
+   gửi tên (trường lạ vẫn bị bỏ qua như cũ).
+5. **Chữ hiện không đổi**: dòng không còn bán vẫn ghi *Tạm hết hôm nay* bất kể `unavailable_code` (lời chủ repo).
+
+**Rejected alternatives:**
+- *Giữ hợp đồng, chỉ đổi chữ dự phòng.* Khách vẫn không biết món nào; chủ repo không chọn.
+- *Cất tên vào bảng yêu thích lúc thả tim.* Lệch khi chủ quán đổi tên, thêm cột và migration; tên đã có sẵn ở bảng thực đơn.
+- *`GET /menu` trả cả món ngừng bán.* Đổi nghĩa thực đơn cho mọi màn khách chỉ để phục vụ một trang.
+- *Đường đọc tên riêng theo danh sách mã.* Thêm một lời gọi và một cửa đọc cho đúng dữ liệu đã đọc trong cùng giao dịch.
+
+**Applies to:** `YEUTHICHMOI-13` · ADR-145 · ADR-084 · ADR-102.
+
+## ADR-170 — Bước lùi của một bước bỏ cột được so không tính thứ tự cột của đúng bảng ấy, qua một dòng miễn có hạn
 
 **Status:** Đã chọn 2026-12-22 — chủ repo chọn *"Ngoại lệ hẹp"* và *"Ghi chú không cần chặn"* khi TKK-04 bỏ bốn cột
-`delivery_*` của `customer_account` (ADR-156 điểm 10). Cách viết hàm và file miễn là thiết kế của Claude.
+`delivery_*` của `customer_account` (ADR-156 điểm 10). Cách viết hàm và file miễn là thiết kế của Claude. Viết ở nhánh TKK-04 với số 169; đổi thành 170 khi gộp P4A-01 2026-12-22 vì YEUTHICHMOI-13 đã lấy số 169. Chú thích trong `20261221120000_bo_cot_giao_cu.down.sql` còn ghi ADR-169 vì migration đã commit không được sửa (QC-05); đọc là ADR-170.
 
 **Decision:**
 1. `scripts/db-check.sh` vẫn so lược đồ sau mỗi lần lùi với ảnh chụp trước bước ấy (ADR-065). Bảng có dòng

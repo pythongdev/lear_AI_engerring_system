@@ -111,7 +111,7 @@ của [`01-quy-uoc-du-lieu.md`](01-quy-uoc-du-lieu.md) đỏ khi thiếu — và
 
 1. **Mỗi bước xuôi có đúng một bước lùi, và bước lùi gỡ đúng thứ bước xuôi dựng** — không hơn,
    không kém. *Đúng* nghĩa là đo được: lược đồ sau khi lùi bước *N* giống **từng dòng** ảnh chụp
-   lược đồ trước khi xuôi bước *N* (§4). Một ngoại lệ có hạn (2026-12-22, chủ repo, **ADR-169**): bước
+   lược đồ trước khi xuôi bước *N* (§4). Một ngoại lệ có hạn (2026-12-22, chủ repo, **ADR-170**): bước
    **bỏ cột** thì bước lùi dựng lại cột ở cuối bảng, nên bảng ấy được so không tính thứ tự cột từ lần lùi
    ấy trở xuống, qua một dòng ở `scripts/db-check-down-order.ignore`; bước lùi chỉ thêm lại cột rỗng thì
    không có gì để chặn ở câu 2 (bước 69).
