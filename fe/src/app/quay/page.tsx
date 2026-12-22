@@ -15,6 +15,8 @@ export default function Page() {
         <Link className="underline" href="/quay/san-xuat">Sản xuất</Link>
         <Link className="underline" href="/quay/giao-viec">Giao việc</Link>
         <Link className="underline" href="/quay/dao-tao">Đào tạo</Link>
+        {/* T-468: nhận và duyệt đơn ở trang Vận hành chung với chủ quán (lời chủ repo 2026-12-11). */}
+        <Link className="inline-flex min-h-11 items-center underline" href="/chu-quan/van-hanh">Vận hành</Link>
       </nav>
     </>
   );

@@ -16,7 +16,9 @@ import { taiKhoanVaoThang } from "@/lib/auth/vao-thang";
 
 const TEN_KHUNG: Record<Khung, string> = { "/chu-quan": "Chủ quán", "/quay": "Quầy", "/tram": "Trạm (chỉ xem)" };
 
-export function KhungTheoVai({ khung, children }: { khung: Khung; children: ReactNode }) {
+// cungVao (T-468): khung khác được ở lại trong khung này — vai quầy ở trang Vận hành của /chu-quan. Thanh đầu theo khung
+// của người đăng nhập; quyền vẫn do backend chặn theo từng cửa.
+export function KhungTheoVai({ khung, cungVao, children }: { khung: Khung; cungVao?: readonly Khung[]; children: ReactNode }) {
   const router = useRouter();
   const qc = useQueryClient();
   const [daDoiPhien, setDaDoiPhien] = useState(false);
@@ -41,7 +43,10 @@ export function KhungTheoVai({ khung, children }: { khung: Khung; children: Reac
   const taiKhoan = taiKhoanVaoThang()?.[khung];
   const r = phien.data;
   const s = r?.ok ? r.data : null;
-  const canDoiKhung = !!s && khungCua(s) !== khung;
+  const khungToi = s ? khungCua(s) : null;
+  const oNho = !!khungToi && khungToi !== khung && !!cungVao?.includes(khungToi);
+  const canDoiKhung = !!khungToi && khungToi !== khung && !oNho;
+  const khungDau = oNho && khungToi ? khungToi : khung;
   const canVaoThang = !!taiKhoan && !s?.must_change_password && (r === null || canDoiKhung);
   const diDau = s?.must_change_password ? "/doi-mat-khau" : taiKhoan ? null : r === null ? "/dang-nhap" : s && canDoiKhung ? khungCua(s) : null;
 
@@ -92,13 +97,13 @@ export function KhungTheoVai({ khung, children }: { khung: Khung; children: Reac
   return (
     <div className="min-h-dvh">
       <header className="flex items-center justify-between gap-4 border-b p-3">
-        <span className="font-medium">{TEN_KHUNG[khung]}</span>
+        <span className="font-medium">{TEN_KHUNG[khungDau]}</span>
         <span className="text-sm">
           {s.display_name}
           {s.counter_duty_id ? " · đang đứng quầy" : ""}
         </span>
         <div className="flex items-center gap-2">
-          {khung !== "/chu-quan" && <Link href={`${khung}/ca-nhan`} className="inline-flex min-h-11 items-center px-2 text-sm underline">Cá nhân</Link>}
+          {khungDau !== "/chu-quan" && <Link href={`${khungDau}/ca-nhan`} className="inline-flex min-h-11 items-center px-2 text-sm underline">Cá nhân</Link>}
           <ChuyenGiaoDien />
           <Button
             type="button"
