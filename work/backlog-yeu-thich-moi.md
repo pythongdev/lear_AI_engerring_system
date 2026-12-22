@@ -395,7 +395,15 @@ dòng cho khối này nên bước 01 bỏ sót; nghiệm thu YEUTHICHMOI-11 b�
 - A2 — Ax-1…Ax-3 (khối `TaoMonYeuThich`).
 
 **Scope.** `fe/src/components/khach/yeu-thich.tsx`, `fe/src/components/khach/yeu-thich/`, `fe/src/app/khach/yeu-thich/`.
-**Nhận việc:**
+**Nhận việc:** Claude 2026-12-22 (Codex hết hạn mức), **chưa duyệt độc lập**, worktree `../lean_wt/YEUTHICHMOI`
+nhánh `YEUTHICHMOI`. `nhanBuoc` của `dung-dia.tsx` được xuất ra và `TaoMonYeuThich` (`yeu-thich.tsx`) vẽ
+`<ol class="yt-create-steps" aria-label="Bốn bước dựng bộ món">` từ chính mảng ấy, trên nút *Tạo món yêu thích*; CSS
+`.yt-create-steps` theo `.steps` của bản thiết kế, màu từ token (`--brand-soft-foreground`, `--card`, viền `color-mix`
+trên `--brand`); câu mô tả có dải bước theo sau thì lề dưới 12 px như mẫu. Thẻ mời khi chưa đăng nhập không có dải. Bằng
+chứng: hai ca `YEUTHICHMOI-12` ở `yeu-thich.test.tsx` (đỏ trước khi sửa, 93/93 ca của thư mục xanh sau); ảnh 390 px
+sáng/tối thật cạnh mẫu và số đo (khối không cuộn ngang, không điều khiển dưới 44 px, không lỗi trang; ảnh thật thấp hơn
+mẫu 2 px do chữ nút, không phải lệch cố ý) ở `../lean_wt/_claude_logs/YEUTHICHMOI-12/`; `check-fe-rules`, `fe-check`,
+`./scripts/gate.sh` xanh.
 
 **Prompt cho phiên làm YEUTHICHMOI-12 rồi YEUTHICHMOI-13** (2026-12-22, Claude viết theo yêu cầu chủ repo; dán nguyên
 khối vào phiên mới):

@@ -16,6 +16,7 @@ import type { components } from "@/lib/api/schema";
 import { hetPhien } from "@/lib/khach/session";
 import { KhungKhach, LoiDocKhach } from "./khung";
 import { KHOA, themVaoGio, useGiaCacNhom, type Dong, type Menu } from "./yeu-thich/du-lieu";
+import { nhanBuoc } from "./yeu-thich/dung-dia";
 import { HopSuaBo, type HopBo } from "./yeu-thich/hop-bo";
 import { DongBo, DongMon, Gia, TheBo, TheDong } from "./yeu-thich/the";
 import "./yeu-thich/yeu-thich.css";
@@ -108,7 +109,9 @@ function NoiDung({ data, menu, readAt, menuReadAt, moiDangNhap }: {
   return <>
     <section className="yt-create">
       <p className="yt-eyebrow">THEO KHẨU VỊ CỦA BẠN</p><h2 className="text-lg font-semibold">Một bộ món, đúng ý mình</h2>
-      <p className="yt-muted">Tự chọn món quen, đặt tên riêng và lưu lại cho lần sau.</p><Button className="yt-create-button" onClick={() => setHop({ kind: "rieng" })}><Plus aria-hidden="true" />Tạo món yêu thích</Button>
+      <p className="yt-muted">Tự chọn món quen, đặt tên riêng và lưu lại cho lần sau.</p>
+      <ol className="yt-create-steps" aria-label="Bốn bước dựng bộ món">{nhanBuoc.map((b) => <li key={b}>{b}</li>)}</ol>
+      <Button className="yt-create-button" onClick={() => setHop({ kind: "rieng" })}><Plus aria-hidden="true" />Tạo món yêu thích</Button>
     </section>
     <section aria-label="Bộ món của bạn" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold">Bộ món của bạn</h2><span className="yt-muted">{boRieng.length} bộ</span></div>

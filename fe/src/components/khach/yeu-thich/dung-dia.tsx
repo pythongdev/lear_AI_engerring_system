@@ -24,7 +24,8 @@ import { chiaTuDong, coChia, comboCua, doiSoChia, dongMot, honHopChia, idsChung,
 // YEUTHICHMOI-06 (chủ repo 2026-12-20): bước 3 bỏ món kèm khác, chỉ còn chọn canh — món không nhân không đếm theo lựa chọn
 // (Giò bán rời) chỉ còn thêm được từ *Từ món bạn đã thả tim* ở bước 1.
 const buoc = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên và lưu"];
-const nhanBuoc = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên"];
+// Một nguồn tên bước cho vạch tiến độ ở đây và dải bốn bước của TaoMonYeuThich (YEUTHICHMOI-12).
+export const nhanBuoc = ["Chọn bánh", "Chọn nhân", "Chọn canh", "Đặt tên"];
 const moTa = ["Chạm để thêm một cái. Chạm tiếp để thêm nữa.", "Chọn nhân cho từng dòng. Suất và combo chia được nhân theo từng cái bánh.", "Chọn số bát canh theo mức rau, hoặc tiếp tục nếu không lấy canh.", "Đặt một cái tên để dễ tìm lại lần sau."];
 
 export function DungDia({ bo, menu, yeuThich, dong, moiDangNhap }: {
