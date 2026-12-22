@@ -13,8 +13,8 @@ export function TienCong({ nguoi }: { nguoi: number }) {
   const cong = useNgayCongTrongKy(from, to, nguoi);
   const khoan = useKhoanNhanVien(from, to, nguoi);
   const soNgay = cong.data?.attendance_days.filter((o) => o.worker_person_id === nguoi && o.cancelled_at === null).length;
-  return <section aria-labelledby={id} className="space-y-3 border-t pt-5">
-    <h3 id={id} className="text-lg font-semibold">Tiền công</h3>
+  return <section aria-labelledby={id} className="space-y-3 border-t pt-6">
+    <h3 id={id} className="text-base font-semibold">Tiền công</h3>
     <p className="text-sm text-muted-foreground">Kỳ {ngayHien(from).slice(0, 5)}–{ngayHien(to)} · Chỉ chủ quán xem.</p>
     <section aria-label="Ngày công" className="space-y-2">
       <h4 className="font-medium">Ngày công</h4>

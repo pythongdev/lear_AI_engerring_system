@@ -15,6 +15,7 @@ import {
   type TaiKhoan, type Nguoi, type Duyet, type MoLai,
 } from "./du-lieu-nhan-vien";
 import { FormMenu } from "./form-menu";
+import { leChu, theSatMep } from "./khung-trang";
 
 type Bao = (message: string) => void;
 type Sua = "duyet" | "tu-choi" | "khoa" | "mo-lai" | null;
@@ -115,8 +116,8 @@ function Nhom({ ten, ds, chinhMinh, nguoiTrong, bao }: {
   ten: string; ds: TaiKhoan[]; chinhMinh?: number; nguoiTrong?: Nguoi[]; bao: Bao;
 }) {
   const id = useId();
-  return <section aria-labelledby={id}><Card><CardContent className="space-y-2">
-    <h3 id={id} className="text-lg font-semibold">{ten}</h3>
+  return <section aria-labelledby={id}><Card className={theSatMep}><CardContent className="space-y-2">
+    <h3 id={id} className="text-base font-semibold">{ten}</h3>
     {ds.length === 0 ? <p>Không có tài khoản nào.</p> : <ul>{ds.map((t) =>
       <TheTaiKhoan key={t.account_id} t={t} chinhMinh={t.person_id !== null && t.person_id === chinhMinh}
         nguoiTrong={nguoiTrong} bao={bao} />)}</ul>}
@@ -133,18 +134,20 @@ export function TaiKhoanNhanVien({ query }: { query: ReturnType<typeof useTaiKho
   const daCo = new Set(data?.accounts.map((t) => t.person_id));
   const nguoiTrong = nguoi.data?.people.filter((p) => !p.is_owner && !daCo.has(p.person_id));
   return <section id="tai-khoan" aria-labelledby="tai-khoan-title" className="space-y-6">
-    <h2 id="tai-khoan-title" className="text-xl font-semibold">Tài khoản</h2>
-    {(query.isPending || phien.isPending) && !query.isError &&
-      <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách tài khoản…"}</p>}
-    {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách tài khoản.
-      {data ? ` Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử lại."}
-      {thongBao && " Đã ghi, chưa cập nhật được dữ liệu."}
-    </AlertDescription></Alert>}
-    <Button variant="outline" disabled={query.isFetching || nguoi.isFetching}
-      onClick={() => { void query.refetch(); void nguoi.refetch(); }}>Đọc lại danh sách</Button>
-    {thongBao && <p role="status">{thongBao}</p>}
+    <h2 id="tai-khoan-title" className={`text-xl font-semibold ${leChu}`}>Tài khoản</h2>
+    <div className={`space-y-6 ${leChu}`}>
+      {(query.isPending || phien.isPending) && !query.isError &&
+        <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách tài khoản…"}</p>}
+      {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách tài khoản.
+        {data ? ` Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử lại."}
+        {thongBao && " Đã ghi, chưa cập nhật được dữ liệu."}
+      </AlertDescription></Alert>}
+      <Button variant="outline" disabled={query.isFetching || nguoi.isFetching}
+        onClick={() => { void query.refetch(); void nguoi.refetch(); }}>Đọc lại danh sách</Button>
+      {thongBao && <p role="status">{thongBao}</p>}
+      {data && !phien.isPending && query.isFetching && <p role="status">Đang đọc lại danh sách tài khoản…</p>}
+    </div>
     {data && !phien.isPending && <>
-      {query.isFetching && <p role="status">Đang đọc lại danh sách tài khoản…</p>}
       {nhomTaiKhoan.map((n) => <Nhom key={n.status} ten={n.ten} ds={data.accounts.filter((t) => t.status === n.status)}
         chinhMinh={chinhMinh} nguoiTrong={nguoiTrong} bao={bao} />)}
     </>}

@@ -17,8 +17,8 @@ export function DaoTaoNguoi({ nguoi }: { nguoi: number }) {
   const query = useGhiNhan(nguoi, false);
   const records = query.data?.training_records.filter((r) => r.trainee_person_id === nguoi && r.hidden_at === null);
   const cuoi = records?.at(-1);
-  return <section aria-labelledby={id} className="space-y-3 border-t pt-5">
-    <h3 id={id} className="text-lg font-semibold">Đào tạo</h3>
+  return <section aria-labelledby={id} className="space-y-3 border-t pt-6">
+    <h3 id={id} className="text-base font-semibold">Đào tạo</h3>
     <TrangThaiDocNhanVien query={query} />
     {records && (records.length === 0 ? <p>Chưa có ghi nhận nào.</p> : <>
       <p>Trạng thái chung: {canDaoTao(records).has(nguoi) ? "Cần đào tạo" : "—"}</p>
@@ -40,6 +40,6 @@ export function DaoTaoNguoi({ nguoi }: { nguoi: number }) {
         <NoiDungGhiNhan record={cuoi} />
       </section>}
     </>)}
-    <a className="inline-block text-primary underline underline-offset-4" href={`/chu-quan/dao-tao?nguoi=${nguoi}`}>Mở trang Đào tạo</a>
+    <a className="inline-flex min-h-11 items-center text-primary underline underline-offset-4" href={`/chu-quan/dao-tao?nguoi=${nguoi}`}>Mở trang Đào tạo</a>
   </section>;
 }
