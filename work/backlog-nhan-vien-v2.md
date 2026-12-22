@@ -147,6 +147,10 @@ chi tiết mỗi người dời vào hồ sơ, trang chính chỉ còn nhãn khi
   vẫn giữ tổng người), không xoá. Dòng §2 sửa cùng bước.
 - A6 — Ax-1…Ax-3.
 
+**Bàn giao (2026-12-23).** Claude làm (Codex hết hạn mức), worktree `../lean_wt/NV2`, nhánh `NV2`; chưa duyệt độc lập. A1–A5 có test ở
+`nhan-vien-danh-sach.test.tsx` (khối *NV2-02*), `nhan-vien-viec.test.tsx`, `nhan-vien-nhin-gon.test.tsx`; ca *NV-11 — cột Đánh giá gần nhất*
+để `it.skip`, NV2-04 dựng lại thành tóm tắt mục. Ax-2/Ax-3 chưa chạy (chưa dựng trang thật từ worktree), dồn sang NV2-09.
+
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** `fe/src/app/chu-quan/_components/nhan-vien.tsx`, `nhan-vien-danh-sach.tsx`,
 `nhan-vien-hien-thi.ts`, `fe/src/app/chu-quan/nhan-vien/`, dòng §2 của màn.
 

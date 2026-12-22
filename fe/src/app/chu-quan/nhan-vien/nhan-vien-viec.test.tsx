@@ -72,32 +72,28 @@ describe("NV-12 — việc được giao", () => {
     fail = false; fireEvent.click(screen.getByRole("button", { name: "Đọc lại" }));
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   });
-  it("cột danh sách gọi useViec không lọc một lần, đếm việc sống chưa xong theo người và cùng biên quá hạn", async () => {
+  it("trang chính gọi useViec không lọc một lần; nhãn N việc quá hạn đúng biên, chỉ khi có", async () => {
     const calls = mo(true);
-    const table = await screen.findByRole("table", { name: "Danh sách nhân viên" });
-    await within(table).findByText("3 đang giao · 1 quá hạn");
-    expect(within(table).getByText("1 đang giao · 1 quá hạn")).toBeTruthy();
-    const headers = within(table).getAllByRole("columnheader").map((h) => h.textContent);
-    const index = headers.indexOf("Việc đang giao / quá hạn");
-    expect(headers[index + 1]).toBe("Đào tạo");
-    expect(within(within(table).getAllByRole("row")[3]).getAllByRole("cell")[index].textContent).toBe("—");
+    const hoa = (await screen.findByRole("link", { name: "Xem hồ sơ Hoa" })).closest("li")!;
+    expect(await within(hoa).findByText("1 việc quá hạn")).toBeTruthy();
+    expect(within(screen.getByRole("link", { name: "Xem hồ sơ Mai" }).closest("li")!).getByText("1 việc quá hạn")).toBeTruthy();
+    expect(within(screen.getByRole("link", { name: "Xem hồ sơ Tuấn" }).closest("li")!).queryByText(/quá hạn/)).toBeNull();
     expect(calls.filter((u) => u.pathname.endsWith("/assigned-tasks"))).toHaveLength(1);
     expect(calls.find((u) => u.pathname.endsWith("/assigned-tasks"))!.search).toBe("");
   });
-  it("cột bỏ phần quá hạn khi bằng 0", async () => {
+  it("không việc nào quá hạn thì không có nhãn", async () => {
     mo(true, () => ({ status: 200, body: { assigned_tasks: [task(1)] } }));
-    expect(await screen.findByText("1 đang giao")).toBeTruthy();
-    expect(screen.queryByText(/0 quá hạn/)).toBeNull();
+    await screen.findByRole("link", { name: "Xem hồ sơ Hoa" });
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Cần chú ý / }).textContent).toBe("Cần chú ý 0"));
+    expect(screen.queryByText(/quá hạn/)).toBeNull();
   });
-  it("cột lỗi là Chưa đọc được, không suy thành dấu gạch; đọc lại phục hồi", async () => {
+  it("việc lỗi: báo đúng nguồn, Cần chú ý là – không suy thành 0; đọc lại phục hồi", async () => {
     let fail = true;
     mo(true, () => ({ status: fail ? 500 : 200, body: fail ? { code: "internal_error" } : { assigned_tasks: tasks } }));
-    const table = await screen.findByRole("table", { name: "Danh sách nhân viên" });
-    const index = within(table).getAllByRole("columnheader").findIndex((h) => h.textContent === "Việc đang giao / quá hạn");
-    const cells = within(table).getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[index]);
-    await waitFor(() => expect(cells.flatMap((cell) => within(cell).queryAllByText("Chưa đọc được"))).toHaveLength(3));
-    fail = false; fireEvent.click(within(cells[0]).getByRole("button", { name: "Đọc lại" }));
-    expect(await within(table).findByText("3 đang giao · 1 quá hạn")).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Chưa đọc được việc được giao."));
+    expect(screen.getByRole("button", { name: /^Cần chú ý / }).textContent).toBe("Cần chú ý –");
+    fail = false; fireEvent.click(screen.getByRole("button", { name: "Đọc lại nhân viên" }));
+    expect(await screen.findAllByText("1 việc quá hạn")).toHaveLength(2);
   });
   it("hồ sơ gắn Tiền công → Việc được giao → Đào tạo ở cuối Thông tin", async () => {
     nav.query = "nguoi=3"; mo(true);

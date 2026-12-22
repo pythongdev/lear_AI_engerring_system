@@ -137,8 +137,9 @@ describe("NV-11 — đánh giá", () => {
   });
 });
 
+// ADR-172 (NV2-02): cột này rời trang chính; NV2-04 dựng lại ca thành tóm tắt mục *Đánh giá của chủ quán* trong ngăn hồ sơ.
 describe("NV-11 — cột Đánh giá gần nhất", () => {
-  it("sau Giờ đến, mỗi người đọc không lọc kỳ; dòng đầu, rỗng và lỗi riêng; ghi xong đọc lại cả cột", async () => {
+  it.skip("sau Giờ đến, mỗi người đọc không lọc kỳ; dòng đầu, rỗng và lỗi riêng; ghi xong đọc lại cả cột", async () => {
     let ghi = false;
     const { calls } = moUi(<Page />, (g) => {
       if (g.method !== "GET") { ghi = true; return ok(danhGia()); }
