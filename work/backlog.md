@@ -117,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
 - [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
+- [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
 - [x] QR-02 **Cửa theo dõi bàn chưa trả danh sách lượt (giờ, trạng thái, tiền mỗi lượt)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-02); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `rounds` trong cửa theo dõi bàn, hợp đồng 0.93.0
 - [x] QR-03 **Chưa có cửa công khai báo quán *đang nhận đơn* cho huy hiệu Đang mở** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-03); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `GET /order-intake/status`, hợp đồng 0.94.0
@@ -129,7 +130,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
-- [ ] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](#t-517)
+- [x] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](#t-517); **xong 2026-12-24**: nút *Đem ra* và ngăn *Chọn số* của VH3-04 đã ghi được nước chấm, bàn thành *Đủ món*, câu báo tắt; nay có sáu ca test giữ
 - [x] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](#t-518); **xong 2026-12-24**: khách thấy *"Bàn vừa thanh toán xong, quán đang dọn. Muốn gọi thêm, bạn vui lòng báo nhân viên."*, giỏ giữ nguyên
 - [x] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](#t-544); **xong 2026-12-24**: `./scripts/session-stats.sh` in mỗi phiên một dòng và hai bảng gộp, 158 phiên trong dưới ba giây
 - [ ] T-545 **Hai mươi việc nằm mãi ở In Progress từ tháng 10–11, không ai biết việc nào thật sự còn dở** — L1 · Sonnet high (chỉ sổ việc), mở 2026-12-24, bước 14 của báo cáo ở T-535 · [chi tiết](#t-545)
@@ -1151,6 +1152,30 @@ thể đã có. Điều chưa có là phép kiểm với nước chấm, và b�
 - A3 — Test: bếp chưa bấm xong nước chấm thì ngăn nói còn chờ bếp và không cho chọn số lớn hơn số bếp đã làm.
 - A4 — Dòng nào đỏ thì sửa ít nhất cho đạt; không dòng nào đỏ thì chỉ thêm test. Báo cáo nói rõ là trường hợp nào.
 - A5 — `./scripts/gate.sh` xanh. Đường thật trên backend nằm ở luồng 1 của T-540.
+
+**Bàn giao (2026-12-24).** Thi công: phiên phụ `thi-cong`, Sonnet medium, 3 phút 44 giây, worktree `../lean_wt/T-517`. Duyệt: phiên chính (Opus) đọc cả file test. Trường hợp A4
+*không dòng nào đỏ*: code của VH3-04 đã đúng, chỉ thêm `fe/src/app/chu-quan/van-hanh/nuoc-cham.test.tsx` (sáu ca), không sửa code trang.
+- A1, A2, A3 — mỗi dòng hai ca. Phiên phụ phá thử code rồi khôi phục: bỏ hàng `menu_component_id` null ở phép khớp thì A1 đỏ; không đọc lại bảng, hay bỏ qua nước chấm khi tính phần
+  thiếu, thì A2 đỏ; lấy `missing` thay cho số bếp đã làm thì A3 đỏ.
+- A5 — `./scripts/gate.sh` xanh. Chưa chạy trên backend thật: luồng 1 của T-540.
+- Thấy thêm: khi bàn chỉ còn thiếu thứ không có ô (nước chấm, canh), thẻ ghi *còn thiếu 1* mà năm ô đều 0 → T-546. Bàn đã sang chờ thanh toán thì trang không còn nút đem ra, cho mọi
+  món; đúng thiết kế v3, không mở việc.
+
+<a id="t-546"></a>
+### T-546 — Thẻ bàn không nói còn thiếu thứ gì khi thứ ấy không có ô
+
+**Vì sao.** Thấy khi làm T-517, 2026-12-24. Năm ô ở thẻ *Từng bàn* là Thịt · Mộc nhĩ · Trứng · Chay · Giò. Bàn chỉ còn thiếu nước chấm hay canh thì năm ô đều 0 mà nhãn vẫn ghi *còn
+thiếu*; muốn biết thiếu gì phải mở *chi tiết*.
+
+**Đọc:** `fe/src/app/chu-quan/_components/van-hanh.tsx` (`CacO`, `demCot`, thẻ của khối *Từng bàn*) · `fe/src/app/chu-quan/van-hanh/nuoc-cham.test.tsx` (dữ liệu giả có sẵn).
+
+**Được sửa:** `van-hanh.tsx`, `van-hanh.css` nếu cần, test ở `fe/src/app/chu-quan/van-hanh/`, dòng `/chu-quan/van-hanh` của `docs/product/4-fe/01-khung-fe.md`. **Không đụng:** năm ô, khối *Bếp cần
+làm*, hợp đồng.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — Bàn còn thiếu thứ không có ô thì thẻ có một dòng nêu tên và số, ví dụ *Còn 1 nước chấm*. Không thiếu thứ nào như vậy thì không có dòng ấy. Test FE.
+- A2 — 390 px sáng và tối: thẻ không cao thêm khi không có dòng ấy, không cuộn ngang.
+- A3 — `./scripts/gate.sh` xanh.
 
 <a id="t-518"></a>
 ### T-518 — Lời từ chối khi khách gọi thêm lúc bàn chờ dọn
