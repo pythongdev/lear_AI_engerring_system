@@ -1,13 +1,13 @@
-// Test của trang Tổng quan (P4A-02, lane TQ3): đầu trang, nút đọc lại mọi nguồn, và các khối của bản cũ còn chờ khối thay. Mỗi khối của
+// Test của trang Tổng quan (P4A-02, lane TQ3): đầu trang, nút đọc lại mọi nguồn. Mỗi khối của
 // một ngày bán có file test riêng. Giữ: mục thiếu dữ liệu nói đúng lý do backend trả,
 // ngày bán lấy từ backend.
 import { focusManager } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TongKetKy } from "./_components/tong-ket-ky";
 import Page from "./page";
-import { dem, LOI, mo, tongQuan } from "./tong-quan.test-utils";
+import { dem, LOI, mo } from "./tong-quan.test-utils";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => "/chu-quan", useSearchParams: () => new URLSearchParams("") }));
 // Vùng Cần chú ý có test riêng ở can-chu-y.test.tsx; phần kỳ ở tong-ket-ky.test.tsx.
@@ -51,19 +51,5 @@ describe("đầu trang Tổng quan", () => {
     for (const [path, so] of truoc) await waitFor(() => expect(dem(goi, path), path).toHaveLength(so * 2));
     expect(nut.hasAttribute("disabled")).toBe(false);
     vi.mocked(TongKetKy).mockImplementation(() => <></>);
-  });
-});
-
-describe("khối của bản cũ còn chờ khối thay", () => {
-  it("người đang làm: huy hiệu theo cờ thiếu của backend; chưa khai thì nói đúng lý do, không bày số", async () => {
-    mo(<Page />);
-    const the = await screen.findByRole("region", { name: "Người đang làm" });
-    expect(within(the).getByText("3 người")).toBeTruthy();
-    expect(within(the).getByText("Thiếu 2 người")).toBeTruthy();
-    cleanup();
-    mo(<Page />, { "/owner-overview": tongQuan({ workers_present: { status: "unavailable", name: "Người đang làm", reason: "workers_present_missing" } }) });
-    const chua = await screen.findByRole("region", { name: "Người đang làm" });
-    expect(within(chua).getByText(/POS chưa khai số người đang làm/)).toBeTruthy();
-    expect(within(chua).queryByText(/\d+ người/)).toBeNull();
   });
 });

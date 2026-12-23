@@ -89,8 +89,34 @@ export const tongKet = (p: Partial<K["OwnerPeriodSummary"]> = {}): K["OwnerPerio
   current: soKy(), previous: soKy(), unreconciled_dates: [], supply: [], proposals: [], staffing_days: [], ...p,
 });
 
+export const cong = (id: number, arrived_at: string | null, p: Partial<K["AttendanceDay"]> = {}): K["AttendanceDay"] => ({
+  attendance_day_id: id, worker_person_id: id, worker_name: "", work_date: NGAY, arrived_at, person_id: 1, person_name: "Chủ Lan",
+  created_at: "2026-10-18T23:00:00Z", cancelled_at: null, cancelled_by_person_id: null, cancelled_by_name: null, cancel_note: null, ...p });
+export const hen = (id: number, arrive_at: string, p: Partial<K["ArrivalNotice"]> = {}): K["ArrivalNotice"] => ({
+  arrival_notice_id: id, worker_person_id: id, worker_name: "", work_date: NGAY, arrive_at, sent_by_person_id: 1, sent_at: "2026-10-18T10:00:00Z",
+  confirmed_at: null, replaced_at: null, reminder_count: null, ...p });
+export const nghi = (id: number, leave_date = NGAY, p: Partial<K["LeaveNotice"]> = {}): K["LeaveNotice"] => ({
+  leave_notice_id: id, person_id: id, person_name: "", leave_date, notice_kind: "bao_truoc", created_at: "2026-10-18T10:00:00Z", acknowledged_at: null,
+  acknowledged_by_person_id: null, cancelled_at: null, cancelled_by_person_id: null, can_cancel: true, ...p });
+export const viec = (id: number, assignee_person_id: number, assignee_name: string, done: boolean, due_at: string | null = "2026-10-19T03:00:00Z"): K["AssignedTask"] => ({
+  assigned_task_id: id, content: `Việc ${id}`, assignee_person_id, assignee_name, person_id: 1, person_name: "Chủ Lan", created_at: "2026-10-18T10:00:00Z",
+  due_at, done, marks: [], hidden_at: null, hidden_by_person_id: null, hidden_by_name: null });
+export const troi = (sale_date: string, codes: K["WeatherCode"][] | null, note: string | null = null): K["WeatherDayRead"] => ({ sale_date, read_at: DANG_BAN,
+  weather_day: codes && { sale_date, codes, note, person_id: 1, person_name: "Chủ Lan", recorded_at: "2026-10-18T10:00:00Z" } });
+export const nhanSu = (id: number, p: Partial<K["PeriodSummaryStaff"]> & { display_name: string }): K["PeriodSummaryStaff"] => ({
+  person_id: id, worked: true, work_days: 1, counter_orders: 0, deliveries: 0, cancellations: 0, refunds: 0, ...p });
+const nguoiMau = [[2, "Chị Lan", "quay"], [3, "Anh Hùng", "trang_banh"], [4, "Chị Mai", "gap_banh"], [5, "Cô Hoa", null]] as const;
+
 export const duLieuMau = (): Record<string, unknown> => ({
   "/owner-overview": tongQuan(), "/service-board": bang(), "/counter/queue": hang([donHen(31)]), "/owner-period-summary": tongKet(),
+  "/staff-profiles": { staff_profiles: nguoiMau.map(([person_id, display_name]) => ({ person_id, display_name, start_date: null })) },
+  "/accounts": { accounts: nguoiMau.map(([person_id, display_name, role_code]) => ({ account_id: person_id, person_id, display_name, role_code, status: "hoat_dong" })) },
+  "/attendance-days": { attendance_days: [cong(2, "2026-10-18T22:24:00Z"), cong(3, null)] },
+  "/arrival-notices": { arrival_notices: [hen(2, "2026-10-18T22:30:00Z"), hen(5, "2026-10-18T22:45:00Z")] },
+  "/leave-notices": { leave_notices: [nghi(4)] },
+  "/assigned-tasks": { assigned_tasks: [viec(1, 3, "Anh Hùng", true), viec(2, 3, "Anh Hùng", false)] },
+  "/weather-days/2026-10-19": troi(NGAY, ["mua"], "Mưa nhẹ buổi sáng"), "/weather-days/2026-10-20": troi("2026-10-20", null),
+  "/supply-items": { supply_items: [] }, "/expense-categories": { expense_categories: [] },
 });
 
 /** Bản trả theo đường gọi: "GET /x" hay "PUT /x" thắng "/x"; hàm nhận lời gọi; đường không khai trả 500. */

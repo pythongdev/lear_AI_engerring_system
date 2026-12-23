@@ -79,11 +79,14 @@ function DanhSachThu({ ten, ds, dang, baoLuu }: { ten: string; ds: Thu[]; dang: 
 function TatCa({ ds, dang, baoLuu }: { ds: Thu[]; dang: DangXem; baoLuu: (chu: string) => void }) {
   const thu = useNguyenLieu();
   const loai = useLoaiChi();
-  if (!thu.data || !loai.data) return <>
-    <p role={thu.isError || loai.isError ? "alert" : "status"} className="text-sm">{thu.isError || loai.isError
-      ? "Chưa đọc được loại chi, nên chưa xếp theo loại." : "Đang đọc loại chi…"}</p>
-    <DanhSachThu ten="Tất cả nguyên liệu" ds={ds} dang={dang} baoLuu={baoLuu} />
-  </>;
+  if (!thu.data || !loai.data) {
+    // Đang đọc thì chưa bày: đổi từ danh sách không nhóm sang có nhóm sẽ dựng lại từng dòng và làm mất hộp thoại số ngày đang mở.
+    if (!thu.isError && !loai.isError) return <p role="status" className="text-sm">Đang đọc loại chi…</p>;
+    return <>
+      <p role="alert" className="text-sm">Chưa đọc được loại chi, nên chưa xếp theo loại.</p>
+      <DanhSachThu ten="Tất cả nguyên liệu" ds={ds} dang={dang} baoLuu={baoLuu} />
+    </>;
+  }
   const loaiCua = new Map(thu.data.supply_items.map((t) => [t.supply_item_id, t.expense_category_id]));
   const nhom = loai.data.expense_categories.map((l) => ({ ma: String(l.expense_category_id), ten: l.name,
     ds: ds.filter((t) => loaiCua.get(t.supply_item_id) === l.expense_category_id) }));

@@ -28,7 +28,7 @@ export const lyDoChuaCo: Record<components["schemas"]["OverviewUnavailable"]["re
 // Các khối của phần Lúc này mà vùng này dẫn tới (id cố định ở tong-quan.tsx).
 export const khoiLucNay = {
   tienDo: "ln-tien-do",
-  nguoiDangLam: "ln-nguoi-dang-lam",
+  nguoiDangLam: "con-nguoi",
   conThieu: "ln-con-thieu",
   toiThieu: "ln-so-toi-thieu",
 } as const;
@@ -46,7 +46,7 @@ export function mucLucNay(d: TongQuan): MucChuY[] {
   const nguoi = d.shortages.workers;
   if (nguoi.status === "unavailable") chuaCo("thieu-nguoi", nguoi, khoiLucNay.nguoiDangLam);
   else if (nguoi.short) {
-    ra.push({ khoa: "thieu-nguoi", cau: `Thiếu ${nguoi.missing_workers} người so với số tối thiểu.`, href: `#${khoiLucNay.nguoiDangLam}`, xem: "Xem người đang làm", xuLy: { href: "/chu-quan/nhan-vien", ten: "Mở Nhân viên" } });
+    ra.push({ khoa: "thieu-nguoi", cau: `Thiếu ${nguoi.missing_workers} người so với số tối thiểu.`, href: `#${khoiLucNay.nguoiDangLam}`, xem: "Xem con người", xuLy: { href: "/chu-quan/nhan-vien", ten: "Mở Nhân viên" } });
   }
   const kiemTra = d.shortages.supplies.items.filter((thu) => thu.check_reminder);
   if (kiemTra.length > 0) {

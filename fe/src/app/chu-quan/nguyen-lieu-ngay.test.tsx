@@ -104,7 +104,7 @@ describe("ngăn Nguyên liệu", () => {
   });
 
   it("thẻ: nguyên số backend; null nói chưa tính được, chưa có giá; giá mua gần nhất; ba dạng cùng thứ tự", async () => {
-    bay(cacThu);
+    bay(cacThu, undefined, { "/expense-categories": LOI });
     const ngan = await moNgan();
     const dong = () => within(within(ngan).getByRole("list", { name: "Tất cả nguyên liệu" })).getAllByRole("listitem").map(chu);
     await within(ngan).findByText("Chưa đọc được loại chi, nên chưa xếp theo loại.");
@@ -136,6 +136,15 @@ describe("ngăn Nguyên liệu", () => {
 });
 
 describe("đặt số ngày muốn đủ", () => {
+  it("đang đọc loại chi thì chưa bày dòng nào, nên không có hộp thoại nào bị mất khi danh sách xếp lại", async () => {
+    bay([thu()]);
+    const ngan = await moNgan();
+    if (within(ngan).queryByText("Đang đọc loại chi…")) expect(within(ngan).queryByRole("button", { name: /^Đặt số ngày/ })).toBeNull();
+    const hop = await moHopThoai();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(hop.getByLabelText("Lý do").isConnected).toBe(true);
+  });
+
   it("đặt số ngày: bấm hai lần chỉ một PUT đúng thân, rồi đọc lại tổng kết", async () => {
     const goi = bay([thu()]);
     const hop = await moHopThoai();

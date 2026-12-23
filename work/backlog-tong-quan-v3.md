@@ -172,6 +172,8 @@ chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `thoi-tiet.tsx`, `du-lieu-hom-nay.ts` (chỉ tách phần dùng chung).
 
+**Nhận việc.** Claude tự làm 2026-12-23, nhánh `TQ3`; chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối đạt; ô tick thời tiết 16 px nằm trong nhãn chạm 44 px. Sửa kèm lỗi của TQ3-03: đang đọc loại chi thì tab *Tất cả* chưa bày dòng, để hộp thoại số ngày không bị mất.
+
 <a id="tq3-05"></a>
 ## TQ3-05 — *Tuần này, tháng này* bày đủ ở cuối trang
 

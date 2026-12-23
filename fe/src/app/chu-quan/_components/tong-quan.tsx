@@ -3,16 +3,14 @@
 // bằng NganDay. Số nghiệp vụ do backend trả, màn không tự tính tiền (ADR-086); mục unavailable nói đúng lý do.
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Suspense, useId, useRef, useState, type ReactNode } from "react";
+import { Suspense, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, ChevronRight, RefreshCw } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { components } from "@/lib/api/schema";
 
-import { CanChuY, khoiLucNay, lyDoChuaCo } from "./can-chu-y";
+import { CanChuY } from "./can-chu-y";
+import { ConNguoi } from "./con-nguoi";
 import { useTongQuan } from "./du-lieu-tong-quan";
 import { tenThu } from "./du-lieu-hom-nay";
 import { DoanhThuNgay } from "./doanh-thu-ngay";
@@ -20,26 +18,8 @@ import { gioPhut, ngayDu } from "./khoi-ngay";
 import { leChu, theSatMep, voTrang } from "./khung-trang";
 import { LucNay } from "./luc-nay";
 import { NguyenLieuNgay } from "./nguyen-lieu-ngay";
+import { ThoiTietNgay } from "./thoi-tiet-ngay";
 import { TongKetKy } from "./tong-ket-ky";
-
-function TheSo({ ten, id, canChuY = false, children }: { ten: string; id?: string; canChuY?: boolean; children: ReactNode }) {
-  const tieuDe = useId();
-  return <section id={id} aria-labelledby={tieuDe} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
-    <Card className="flex h-full min-h-32 min-w-0 flex-col gap-1 py-4">
-      <CardHeader className="space-y-0 px-4"><CardTitle className="flex flex-col items-start gap-1">
-        <h2 id={tieuDe} className="text-sm font-normal text-muted-foreground">{ten}</h2>
-        {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
-      </CardTitle></CardHeader>
-      <CardContent className="flex min-w-0 flex-1 flex-col gap-1 px-4">{children}</CardContent>
-    </Card>
-  </section>;
-}
-
-function ChuaCo({ muc }: { muc: components["schemas"]["OverviewUnavailable"] }) {
-  return <p className="mt-auto flex items-start gap-2 text-sm font-medium">
-    <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-destructive" />{lyDoChuaCo[muc.reason]}
-  </p>;
-}
 
 export function TrangTongQuan() {
   return <div className={`${voTrang} max-w-6xl space-y-6`}>
@@ -49,13 +29,15 @@ export function TrangTongQuan() {
     <LucNay />
     <DoanhThuNgay />
     <NguyenLieuNgay />
-    <PhanCu />
+    <ConNguoi />
+    <ThoiTietNgay />
     <TongKetKy />
   </div>;
 }
 
 // Mọi nguồn trang này đọc; nút đọc lại làm mất hiệu lực đúng các khoá ấy (TQ3-01), không đụng phiên đăng nhập.
-const NGUON_TRANG = new Set(["owner-overview", "owner-period-summary", "service-board", "counter/queue", "supply-items", "expense-categories"]);
+const NGUON_TRANG = new Set(["owner-overview", "owner-period-summary", "service-board", "counter/queue", "supply-items", "expense-categories",
+  "staff-profiles", "accounts", "attendance-days", "arrival-notices", "leave-notices", "assigned-tasks", "weather-days"]);
 
 function DauTrang() {
   const query = useTongQuan();
@@ -100,23 +82,4 @@ function LoiVaoQuanLyNgay() {
     </span>
     <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
   </Link>;
-}
-
-// Khối của bản cũ còn chờ khối thay: người đang làm (TQ3-04).
-function PhanCu() {
-  const data = useTongQuan().data;
-  if (!data) return null;
-  const thieuNguoi = data.shortages.workers;
-  return <div className={leChu}>
-    <TheSo ten={data.workers_present.name} id={khoiLucNay.nguoiDangLam} canChuY={data.workers_present.status === "unavailable"}>
-      {data.workers_present.status === "available"
-        ? <>
-          <p className="text-3xl font-bold tabular-nums tracking-tight">{data.workers_present.worker_count} người</p>
-          {thieuNguoi.status === "unavailable" ? <ChuaCo muc={thieuNguoi} />
-            : thieuNguoi.short ? <Badge variant="destructive" className="w-fit text-sm">Thiếu {thieuNguoi.missing_workers} người</Badge>
-              : <p className="text-sm">Không thiếu người</p>}
-        </>
-        : <ChuaCo muc={data.workers_present} />}
-    </TheSo>
-  </div>;
 }
