@@ -298,7 +298,7 @@ func writeErr(c *gin.Context, err error) {
 	}
 	e, name := apierr.FromDB(err)
 	if e.Code == apierr.CodeInternalError {
-		log.Printf("menu: lỗi hệ thống (tên từ chối %q): %v", name, err)
+		log.Printf("menu: lỗi hệ thống, request %s (tên từ chối %q): %v", c.Writer.Header().Get(apierr.HeaderMaRequest), name, err)
 	}
 	apierr.Write(c.Writer, e)
 }

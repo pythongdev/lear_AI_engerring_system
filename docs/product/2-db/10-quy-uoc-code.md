@@ -470,7 +470,11 @@ repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; cá
     trong một tham số như `ServeMux` (Claude chốt 2026-10-11, `T-153` — giữ hành vi, không ghi quyết định đổi; test
     `TestQC12_RouterHEADLenDuongGinChayNhuGET` · `TestQC12_RouterGiuDauGachMaHoaTrongThamSo`). `TestQC12_RouterHEADChayNhuGET`
     chấm đường đọc menu của `gia` (`T-154`) và không được sửa cho xanh.
-  - Router gắn `middleware.GioiHanThan(middleware.ThanToiDa)` đầu tiên: mọi thân không phải `multipart/form-data` bị cắt ở
+  - Router gắn `middleware.NhatKy` rồi `middleware.BatPanic` trước mọi middleware khác: mỗi request một mã `X-Request-Id` và một dòng
+    nhật ký chỉ ghi **mẫu** đường, không ghi đường thật, query, thân, cookie; panic thành `internal_error`. Server dựng ở `newServer`,
+    chạy bằng `phucVu` (tắt êm), không đặt `WriteTimeout` · `ReadTimeout` (Claude chốt 2026-12-23, `T-541`, **ADR-177**; test
+    `TestQC12_NhatKy…` · `TestQC12_Panic…` · `TestQC12_TatEm…` · `TestQC12_ServerCatKetNoiGuiHeaderCham` · `TestQC12_KiemSongTheoDatabase`).
+  - Ngay sau hai lớp ấy, router gắn `middleware.GioiHanThan(middleware.ThanToiDa)`: mọi thân không phải `multipart/form-data` bị cắt ở
     64 KiB, vượt thì bộ đọc JSON lỗi ⇒ `invalid_request`; cửa tải tệp giữ giới hạn riêng (Claude chốt 2026-12-10, `T-431`;
     test `TestQC12_ThanJSONToiDa64KiB` · `TestQC12_ThanMultipartKhongBiCat` · `TestQC12_DonWebThanQuaLonBiTuChoiKhongGhi`).
   - Không `http.ServeMux`, không `gin.WrapH` · `gin.WrapF`, không `NoRoute` chuyển yêu cầu sang bộ định tuyến khác:

@@ -4,11 +4,14 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"net/http"
+	"net"
 	"net/url"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"banhcuon/be/internal/platform/postgres"
+	"banhcuon/be/internal/platform/realtime"
 	"banhcuon/be/internal/taikhoan"
 	"banhcuon/be/internal/troly"
 	"github.com/gin-gonic/gin"
@@ -66,6 +69,18 @@ func main() {
 		log.Fatal(err)
 	}
 	defer pool.Close()
-	server := http.Server{Addr: addr, Handler: newRouterWithBoGioBan(pool, taikhoan.NewAuthenticator(pool), boGioBan, chat)}
-	log.Fatal(server.ListenAndServe())
+	broker := realtime.New(0)
+	server := newServer(routerWithRealtimeBoGioBan(pool, taikhoan.NewAuthenticator(pool), broker, boGioBan, chat))
+	server.RegisterOnShutdown(broker.Close)
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	ctx, thoiNghe := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	context.AfterFunc(ctx, thoiNghe) // lệnh tắt thứ hai giết ngay
+	log.Printf("server chạy ở %s", ln.Addr())
+	if err := phucVu(ctx, server, ln, hanTatEm); err != nil {
+		log.Fatal(err)
+	}
+	log.Print("đã tắt êm")
 }

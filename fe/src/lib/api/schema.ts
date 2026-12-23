@@ -2319,6 +2319,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/healthz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kiểm sống — server còn đáp và database còn trả lời */
+        get: operations["getHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/menu": {
         parameters: {
             query?: never;
@@ -11431,6 +11448,38 @@ export interface operations {
             };
         };
     };
+    getHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Phục vụ được. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "ok";
+                    };
+                };
+            };
+            /** @description Database không trả lời trong 2 giây (internal_error). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getMenu: {
         parameters: {
             query?: never;
@@ -14968,6 +15017,7 @@ type ReadonlyArray<T> = [
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const pathsAccountsGetParametersQueryStatusValues: ReadonlyArray<FlattenedDeepRequired<paths>["/accounts"]["get"]["parameters"]["query"]["status"]> = ["cho_duyet", "hoat_dong", "khoa", "tu_choi"];
 export const pathsStaffReviewsGetParametersQueryPeriod_codeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/staff-reviews"]["get"]["parameters"]["query"]["period_code"]> = ["day", "week", "month"];
+export const pathsHealthzGetResponses200ContentApplicationJsonStatusValues: ReadonlyArray<FlattenedDeepRequired<paths>["/healthz"]["get"]["responses"]["200"]["content"]["application/json"]["status"]> = ["ok"];
 export const chatTurnRequestHistoryRoleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChatTurnRequest"]["history"]["role"]> = ["user", "assistant"];
 export const leaveNoticeNotice_kindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LeaveNotice"]["notice_kind"]> = ["bao_truoc", "dot_xuat"];
 export const weatherCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WeatherCode"]> = ["nang", "mua", "ret", "nom", "gio_to"];

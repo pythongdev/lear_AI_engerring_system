@@ -90,6 +90,9 @@ kiểm mốc database ở mỗi heartbeat và đóng khi đọc/ghi lỗi hoặc
 chờ được nhận đơn của I-008. Phát hiện lỗi mạng vật lý vẫn phụ thuộc việc HTTP/TCP báo lỗi; trạng thái
 còn nhìn thấy trong ADR-097 được định nghĩa bằng luồng HTTP còn mở, không phải một máy đo mạng độc lập.
 
+Server nhận SIGTERM thì đóng mọi luồng ngay (`Broker.Close`), không chờ client đi; màn nối lại khi server lên. Từ lúc ấy quán tính là
+mù như khi luồng đứt, nên đơn khách đang gửi dở có thể bị từ chối: chỉ khởi động lại ngoài giờ bán (2026-12-23, T-541, ADR-177).
+
 ## 4. Nhận việc — xét tên từ chối
 
 | Tên hoặc nhóm | Ánh xạ | Lý do |

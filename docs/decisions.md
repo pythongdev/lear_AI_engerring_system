@@ -10692,3 +10692,26 @@ phục vụ) hiện ở hai ba chỗ, và một bàn bị rải ở năm khối.
 
 **Applies to:** `VH3-01`…`VH3-11` · thay phần bố cục của VH-04 · VH-05 · VH-08 · VH-09 · VH-14 · VH-22 · T-334 · T-512 ·
 ADR-102 · ADR-152.
+
+## ADR-177 — Server Go tắt êm, ghi một dòng mỗi request, có đường kiểm sống
+
+**Status:** **Đã chốt** 2026-12-23 (chủ repo giao: *"làm luôn phần vận hành cho server Go đi"*; các con số và cách làm là Claude Code chọn, `T-541`, mức **L2**).
+
+**Context:** `main.go` gọi thẳng `ListenAndServe`: SIGTERM cắt ngang request, kết nối gửi header chậm giữ chỗ mãi, panic làm đứt kết nối thay
+vì trả lỗi, không có nhật ký request và không có đường nào để máy giám sát hỏi server còn sống không.
+
+**Decision:**
+1. **Tắt êm** khi nhận SIGTERM hay SIGINT: thôi nhận kết nối mới, đóng luồng realtime ngay, chờ request đang chạy tối đa **8 giây** (Docker giết
+   sau 10 giây; giao dịch dài nhất 5 giây), rồi cắt và thoát mã 1. Xong gọn thì thoát mã 0. Lệnh tắt thứ hai giết ngay.
+2. **Hạn chờ:** đọc header 10 giây, kết nối rảnh 2 phút. Không đặt `WriteTimeout` · `ReadTimeout`: chúng cắt luồng realtime và việc tải video.
+3. **Nhật ký:** một dòng mỗi request bằng `log` chuẩn — mã, phương thức, **mẫu** đường, status, thời gian. Không ghi đường thật, query, thân,
+   cookie, IP hay người. Mã do server sinh, trả ở `X-Request-Id`, và có trong dòng lỗi hệ thống của cùng request.
+4. **Panic** thành `internal_error` kèm vết trong nhật ký; đã gửi dở lời đáp thì cắt kết nối.
+5. **`GET /healthz`** công khai, hỏi cả database (hạn 2 giây), nằm trong hợp đồng như mọi đường gọi; lượt đạt không ghi nhật ký.
+
+**Rejected alternatives:**
+- *`gin.Logger` và `gin.Recovery` có sẵn.* Chúng ghi đường thật kèm query, và header của request khi panic: lộ mã QR và phiên đăng nhập.
+- *Để `/healthz` ngoài hợp đồng.* Phải né Gate 1g; một đường gọi không ai khai là thứ cổng ấy sinh ra để chặn.
+- *Đường kiểm sống không hỏi database.* Trả "sống" trong khi không nhận nổi một đơn.
+
+**Applies to:** `be/cmd/server/` · `be/internal/middleware/` · QC-12 · ADR-097 · T-109.

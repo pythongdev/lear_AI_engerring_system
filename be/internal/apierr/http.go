@@ -9,13 +9,16 @@ import (
 	"strconv"
 )
 
+// HeaderMaRequest mang mã request do middleware.NhatKy đặt; dòng lỗi hệ thống ghi lại mã ấy để dò cùng request.
+const HeaderMaRequest = "X-Request-Id"
+
 func WriteError(w http.ResponseWriter, err error) {
 	var e Error
 	if !errors.As(err, &e) {
 		var name string
 		e, name = FromDB(err)
 		if e.Code == CodeInternalError {
-			log.Printf("lỗi hệ thống (tên từ chối %q): %v", name, err)
+			log.Printf("lỗi hệ thống, request %s (tên từ chối %q): %v", w.Header().Get(HeaderMaRequest), name, err)
 		}
 	}
 	Write(w, e)

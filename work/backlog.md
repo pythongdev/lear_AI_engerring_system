@@ -169,6 +169,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] NV2-03 **Chưa tick công được ngay ở danh sách, phải mở hồ sơ tìm ngày** — L1, Codex làm, Claude duyệt, sau NV2-02, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-03); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): `NutOCong` + `FormHuyCong` dùng chung; 4 ca test *NV2-03*; Ax-2/Ax-3 dồn sang NV2-09
 - [x] NV2-02 **Nhân viên còn bốn thẻ số mỗi thẻ một nút Đọc lại và sáu dòng chi tiết mỗi người** — L1, Codex làm, Claude duyệt, sau NV2-01, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-02); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, nhánh `NV2`, chưa duyệt độc lập): `NguoiLamNhanVien` thay `TongQuanNhanVien` + bảng; test màn 180 đạt, 1 ca cột đánh giá tạm skip chờ NV2-04; Ax-2/Ax-3 (ảnh, đo Playwright) chưa chạy, gom ở NV2-09
 - [x] NV2-01 **Bản thiết kế Nhân viên v2 còn tám câu để mở, chưa có ADR đổi bố cục và dòng §2 chưa trỏ đích v2** — L1, Claude hỏi chủ repo, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-01); **xong 2026-12-22**: chủ repo chọn đề xuất ở cả tám câu, ADR-172, dòng §2 *đích v2*
+- [x] T-541 **Server Go tắt là cắt ngang request, không có nhật ký request, không có đường kiểm sống** — L2, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-541); **xong 2026-12-23**: tắt êm 8 giây, hạn chờ, `GET /healthz`, nhật ký mỗi request, panic thành lỗi 500
 - [x] T-534 **Backend dùng Go và thư viện có lỗ hổng đã công bố, `govulncheck` báo 15** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-534); **xong 2026-12-23**: Go 1.27.5, `x/net` 0.64.0, `x/text` 0.44.0, `quic-go` 0.59.1, quét lại còn 0
 - [x] T-533 **Cách tính tiền công theo giờ và lời lãi trong ngày chưa có lời, phần mới của v3 chưa có bước** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-533); **xong 2026-12-23**: đóng U-154, U-155, bản thử lượt năm, mở TQ3-17…TQ3-23
 - [x] T-532 **Bản thử Tổng quan v3 chưa có nguyên liệu, con người ở đầu trang, chưa có giờ về, tiền công, lời lãi** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-532); **xong 2026-12-23**: bản thử lượt bốn, mở U-154, U-155, ADR-175 sửa thứ tự khối
@@ -1331,6 +1332,19 @@ không có mã này nên rơi vào câu mặc định *"Chưa gửi được phi
 - A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì
   báo nhân viên; giỏ giữ nguyên. Chữ cụ thể do người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật). Test FE.
 - A2 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
+<a id="t-541"></a>
+### T-541 — Phần vận hành của server Go
+
+Chủ repo 2026-12-23: *"làm luôn phần vận hành cho server Go đi"* (việc 3 của báo cáo code hệ thống). Claude, worktree `../lean_wt/T-541`, nhánh
+`T-541`, nền `06c5003f`. Chưa có người duyệt độc lập. Quyết định: ADR-177. Không đổi luật nghiệp vụ, database hay màn hình.
+
+Acceptance:
+- A1 — SIGTERM: request đang chạy xong rồi mới thoát mã 0; luồng realtime không giữ việc tắt; quá hạn thì cắt và báo lỗi.
+- A2 — Kết nối gửi header chậm bị đóng; không có hạn ghi chung cắt luồng realtime.
+- A3 — `GET /healthz` trả 200 khi database sống, 500 khi mất.
+- A4 — Mỗi request một dòng nhật ký có mã, không lộ mã QR, số điện thoại hay phiên; panic trả `internal_error` cùng mã ấy.
+- A5 — `./scripts/gate.sh` xanh (test backend trên PostgreSQL thật).
+
 <a id="t-534"></a>
 ### T-534 — Vá Go và thư viện backend theo `govulncheck`
 

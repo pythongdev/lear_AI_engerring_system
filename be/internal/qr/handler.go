@@ -59,7 +59,7 @@ func writeErr(w http.ResponseWriter, err error) {
 	}
 	e, name := apierr.FromDB(err)
 	if e.Code == apierr.CodeInternalError {
-		log.Printf("qr: lỗi hệ thống (tên từ chối %q): %v", name, err)
+		log.Printf("qr: lỗi hệ thống, request %s (tên từ chối %q): %v", w.Header().Get(apierr.HeaderMaRequest), name, err)
 	}
 	apierr.Write(w, e)
 }

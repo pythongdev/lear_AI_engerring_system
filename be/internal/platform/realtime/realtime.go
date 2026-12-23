@@ -29,14 +29,20 @@ type Broker struct {
 	counters   int
 	blindSince time.Time
 	heartbeat  time.Duration
+	tat        chan struct{}
+	dongMotLan sync.Once
 }
 
 func New(heartbeat time.Duration) *Broker {
 	if heartbeat <= 0 {
 		heartbeat = HeartbeatInterval
 	}
-	return &Broker{readers: make(map[chan time.Time]bool), blindSince: time.Now(), heartbeat: heartbeat}
+	return &Broker{readers: make(map[chan time.Time]bool), blindSince: time.Now(), heartbeat: heartbeat, tat: make(chan struct{})}
 }
+
+// Close kết thúc mọi luồng đang mở khi server tắt; luồng mở sau đó kết thúc ngay sau hello.
+func (b *Broker) Close() { b.dongMotLan.Do(func() { close(b.tat) }) }
+
 func (b *Broker) Seeing() (bool, time.Time) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -113,6 +119,8 @@ func (b *Broker) Serve(w http.ResponseWriter, r *http.Request, counter, blind bo
 	for {
 		select {
 		case <-r.Context().Done():
+			return
+		case <-b.tat:
 			return
 		case at := <-ch:
 			if !send("changed", at) {

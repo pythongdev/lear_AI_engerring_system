@@ -52,16 +52,13 @@ func newRouter(pool *pgxpool.Pool, auth authz.Authenticator, chat ...troly.CauHi
 	return routerWithRealtime(pool, auth, realtime.New(0), chat...)
 }
 
-func newRouterWithBoGioBan(pool *pgxpool.Pool, auth authz.Authenticator, boGioBan bool, chat ...troly.CauHinh) *gin.Engine {
-	return routerWithRealtimeBoGioBan(pool, auth, realtime.New(0), boGioBan, chat...)
-}
-
 func routerWithRealtime(pool *pgxpool.Pool, auth authz.Authenticator, b *realtime.Broker, chat ...troly.CauHinh) *gin.Engine {
 	return routerWithRealtimeBoGioBan(pool, auth, b, false, chat...)
 }
 
 func routerWithRealtimeBoGioBan(pool *pgxpool.Pool, auth authz.Authenticator, b *realtime.Broker, boGioBan bool, chat ...troly.CauHinh) *gin.Engine {
 	r := gin.New()
+	r.Use(middleware.NhatKy(duongKiemSong), middleware.BatPanic())
 	r.Use(middleware.GioiHanThan(middleware.ThanToiDa))
 	r.Use(middleware.CungNguon(os.Getenv("BANHCUON_ORIGIN")))
 	r.Use(middleware.Realtime(b))
@@ -69,6 +66,7 @@ func routerWithRealtimeBoGioBan(pool *pgxpool.Pool, auth authz.Authenticator, b 
 	r.HandleMethodNotAllowed = true
 	r.RedirectTrailingSlash = false
 	r.UseRawPath = true
+	kiemSong(r, pool)
 	googleClientID := strings.TrimSpace(os.Getenv("BANHCUON_GOOGLE_CLIENT_ID"))
 	khachService := khach.NewService(pool, taikhoan.SMTPFromEnv()).WithOrigin(os.Getenv("BANHCUON_ORIGIN")).WithGoogle(googleClientID, google.New(googleClientID, google.Options{}))
 	khach.LookupRoute(r, khachService)
