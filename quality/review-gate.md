@@ -55,7 +55,8 @@ chứng được trích dẫn**, không phải lỗi. Đường cố ý không t
 không còn khớp lỗi nào thì gate đỏ cho tới khi gỡ.
 
 Cổng này chỉ biết đường dẫn có mở được không, không biết nó trỏ **đúng chỗ**
-không — việc đó vẫn là Gate 4.
+không — việc đó vẫn là Gate 4. Nó cũng đỏ khi `CLAUDE.md` dài quá 20 000 byte, vì file ấy
+nạp vào mọi phiên (ADR-179): thay câu cũ, đừng viết thêm câu sửa bên cạnh.
 
 ## Gate 2 — Ánh xạ Acceptance → bằng chứng
 
@@ -109,24 +110,29 @@ Không đọc kiểu "xem có hợp lý không" — mắt sẽ trôi. Săn đún
 |---|---|
 | L0 | Gate 1 + liếc diff |
 | L1 | Gate 1–4 |
-| L2 | Gate 1–4, cộng: tự tay chạy lại invariant liên quan trong `quality/invariants.md`, và kiểm tra có **regression test** cho invariant đó |
-| L3 | Duyệt thiết kế **trước** khi có dòng code nào; mỗi task con lại qua Gate 1–4 |
+| L2 | Gate 1–4, cộng: tự tay chạy lại invariant liên quan trong `quality/invariants.md`, kiểm tra có **regression test** cho invariant đó, và **người không viết nó đọc diff** (Gate 6) |
+| L3 | Duyệt thiết kế **trước** khi có dòng code nào; mỗi task con lại qua các cổng của mức nó |
 
 ## Gate 6 — Không tự chấm bài của mình
 
 Session vừa viết code có bias xác nhận rất nặng — nó đã "tin" là code đúng.
 
-Chấm bằng phiên độc lập (có thể dùng công cụ AI còn lại): đưa diff, acceptance và
-nguồn liên quan để đối chiếu, không lấy lời tự giải thích của người viết làm bằng
-chứng. Quy tắc phối hợp và bàn giao: `CLAUDE.md` §7.4.
+Từ L2 trở lên, trước khi nhập vào nhánh chung phải có người **không viết nó** đọc diff
+(2026-12-23, ADR-179): công cụ AI còn lại, hoặc một phiên mới khi công cụ ấy hết hạn mức.
+Chạm tiền, dữ liệu đã lưu hay quyền thì không có ngoại lệ, dù mọi cổng máy đều xanh.
+
+Đưa người duyệt diff, acceptance và nguồn liên quan để đối chiếu, không lấy lời tự giải
+thích của người viết làm bằng chứng. Câu gọi và lệnh chạy chỉ đọc: `docs/prompt-guideline.md`
+§6.3. Quy tắc phối hợp và bàn giao: `CLAUDE.md` §7.4.
 
 ---
 
 ## Gate 7 — Bàn giao nội dung commit
 
-Người bấm commit là người dùng; người **viết** commit là phiên vừa làm. Hết mỗi
-task, và hết mỗi phiên cho phần còn chưa commit, báo cáo phải kết thúc bằng một
-khối `git add` + `git commit` dán chạy được ngay — luật đầy đủ ở `CLAUDE.md` §6.1.
+Chỉ phiên vừa làm mới biết việc này là việc gì và chạm những file nào, nên nó **viết**
+commit. Claude tự chạy commit của task mình khi gate xanh; Codex không bao giờ commit. Phần
+nào phiên không tự commit thì báo cáo phải kết thúc bằng một khối `git add` + `git commit`
+dán chạy được ngay — luật đầy đủ ở `CLAUDE.md` §6, §6.1.
 
 Trong hook Claude Code, `scripts/check-commit-block.sh` chặn kết thúc lượt khi cây còn
 thay đổi **git đang theo dõi** mà lượt đó không đưa ra khối commit nào. File chưa
@@ -156,6 +162,12 @@ Cổng này **không tự cài theo bản clone**: `.git/` không đi theo `git 
 mỗi bản clone chạy `./scripts/install-hooks.sh` một lần. `scripts/brief.sh` kêu ở
 mỗi phiên khi chưa cài. Luật đầy đủ: `CLAUDE.md` §6.2, `docs/decisions.md`
 **ADR-010**.
+
+## Gate 9 — Một commit chỉ mang file của một task
+
+`scripts/hooks/pre-commit` từ chối commit mà file staged không nằm trọn trong scope của
+**một** task (`work/findings.md` **F-025**). Nó bắt trường hợp index còn file của phiên khác:
+hai phiên chung một thư mục thì chung một index. Cài cùng Gate 8.
 
 ## Tự động hoá
 

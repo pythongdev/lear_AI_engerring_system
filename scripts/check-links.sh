@@ -39,6 +39,11 @@
 #     yml yaml sql). Bỏ neo #..., bỏ http(s)/mailto, bỏ chuỗi có ... * < > $ {.
 #   - Mở được = tồn tại so với gốc repo, HOẶC so với thư mục của file đang chấm.
 #
+# TRẦN CỦA CLAUDE.md (T-537, docs/decisions.md ADR-179)
+#   CLAUDE.md nạp vào mọi phiên, nên mỗi câu thừa của nó trả tiền ở mọi lượt. Nó đã được rút gọn một lần (ADR-064) rồi
+#   dài hơn trước sau 85 ngày, vì mỗi luật mới được viết thêm cạnh luật cũ. Quá CLAUDE_MAX byte thì đỏ: thay câu cũ, hoặc
+#   chuyển nội dung sang owner của nó. Đừng nâng số này để cho qua; nâng trần là sửa ADR-179.
+#
 # IGNORE CÓ HẠN — scripts/check-links.ignore
 #   Mỗi dòng "<file> :: <đường dẫn>" kèm lý do. Dòng nào không còn khớp lỗi nào
 #   thì gate ĐỎ: ignore hết hạn phải gỡ, không được nằm lại làm nợ vô hình.
@@ -55,6 +60,7 @@ fi
 cd "$ROOT" || exit 0
 
 IGNORE_FILE="${CHECK_LINKS_IGNORE:-scripts/check-links.ignore}"
+CLAUDE_MAX=20000
 
 # --- tập file được chấm ------------------------------------------------------
 checked() {
@@ -179,6 +185,15 @@ if [ ${#stale[@]} -gt 0 ]; then
   printf '  - %s\n' "${stale[@]}"
   echo "  Gỡ những dòng đó khỏi $IGNORE_FILE."
   rc=1
+fi
+
+if [ -f CLAUDE.md ]; then
+  size="$(wc -c < CLAUDE.md | tr -d ' ')"
+  if [ "$size" -gt "$CLAUDE_MAX" ]; then
+    echo "check-links: FAIL — CLAUDE.md dài $size byte, trần là $CLAUDE_MAX (docs/decisions.md ADR-179):"
+    echo "  Thay câu cũ thay vì viết thêm câu sửa bên cạnh, hoặc chuyển nội dung sang owner của nó."
+    rc=1
+  fi
 fi
 
 [ "$rc" -eq 0 ] && echo "check-links: OK — mọi đường dẫn trong tài liệu chỉ đường đều mở được."

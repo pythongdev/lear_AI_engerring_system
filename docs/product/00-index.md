@@ -18,7 +18,7 @@ Hành vi nghiệp vụ của sản phẩm, cắt theo **pha** ở tầng ngoài 
 | 4 — Frontend | [`4-fe/`](4-fe/01-khung-fe.md) | **đang mở** — xem bảng dưới (mở 2026-10-13, `P4-02`); [kế hoạch pha 4](../../master_plan/FE_master_plan_banh_cuon_ba_thanh.md) (ADR-101) |
 | 5 — Deploy | `5-deploy/` | **chưa mở** |
 
-Thư mục của pha **4–5** chưa tồn tại và cố ý chưa tồn tại: nó ra đời cùng dòng nội dung đầu tiên
+Thư mục của pha **5** chưa tồn tại và cố ý chưa tồn tại: nó ra đời cùng dòng nội dung đầu tiên
 của pha ấy, không sớm hơn. Một file "chưa có gì" là tài liệu nghi lễ (`CLAUDE.md` §3.8), và một
 thư mục rỗng không gỡ được dòng nào cho ai.
 
@@ -100,6 +100,30 @@ tiền tố khác — `P1-XX` (ADR-033).
 | Lược đồ bán combo — mức phụ thu theo món của combo, dòng combo và dòng suất con trên đơn; I-034 (T-193, ADR-117) | [2-db/20-luoc-do-ban-combo.md](2-db/20-luoc-do-ban-combo.md) |
 | Lược đồ lát khoản của người — tạm ứng và thưởng lễ Tết, người nhận, người duyệt và vết sửa: ý định, lý do và ánh xạ `I-028` · `YC-31` · `YC-32`; tên · kiểu · ràng buộc ở file migration (P2A-04, ADR-073, ADR-053 luật 2) | [2-db/14-luoc-do-khoan-cua-nguoi.md](2-db/14-luoc-do-khoan-cua-nguoi.md) |
 | Lược đồ lát khoản chi — loại và nguồn tiền, khoản theo ngày khai, người ghi và vết sửa; I-029 · YC-33 (P2A-05, ADR-106) | [2-db/15-luoc-do-khoan-chi.md](2-db/15-luoc-do-khoan-chi.md) |
+| Lược đồ lát số tối thiểu của ngày; I-018 (T-199, ADR-118) | [2-db/21-luoc-do-so-toi-thieu.md](2-db/21-luoc-do-so-toi-thieu.md) |
+| Lược đồ lát số người đang làm (T-197, ADR-121) | [2-db/22-luoc-do-so-nguoi-dang-lam.md](2-db/22-luoc-do-so-nguoi-dang-lam.md) |
+| Lược đồ lát tài khoản khách và định danh điện thoại; I-033 · I-035 (T-263, ADR-131) | [2-db/23-luoc-do-tai-khoan-khach.md](2-db/23-luoc-do-tai-khoan-khach.md) |
+| Lược đồ lát đăng nhập Google của khách (T-267, ADR-132) | [2-db/24-luoc-do-khach-google.md](2-db/24-luoc-do-khach-google.md) |
+| Lược đồ lát xác nhận Gmail của khách (T-270, ADR-133) | [2-db/25-luoc-do-xac-nhan-gmail.md](2-db/25-luoc-do-xac-nhan-gmail.md) |
+| Lược đồ lát hộp tin trạm ↔ quầy; I-038 (CHAT-12, ADR-137) | [2-db/26-luoc-do-hop-tin.md](2-db/26-luoc-do-hop-tin.md) |
+| Lược đồ lát báo nghỉ, một người nghỉ một ngày; I-039 (CHAT-30, ADR-138) | [2-db/27-luoc-do-bao-nghi.md](2-db/27-luoc-do-bao-nghi.md) |
+| Lược đồ lát sổ gọi model: giữ chỗ trước, chốt một lần; I-040 (CHAT-35, ADR-139) | [2-db/28-luoc-do-so-goi-model.md](2-db/28-luoc-do-so-goi-model.md) |
+| Lược đồ lát món yêu thích và bộ món của khách (YT-03, ADR-145) | [2-db/29-luoc-do-yeu-thich.md](2-db/29-luoc-do-yeu-thich.md) |
+| Lược đồ lát gộp Kho và Nguyên liệu vào Khoản chi (KC-02, ADR-147) | [2-db/30-luoc-do-gop-kho-khoan-chi.md](2-db/30-luoc-do-gop-kho-khoan-chi.md) |
+| Lược đồ lát số ngày muốn đủ của nguyên liệu; I-018 · I-025 (TQ-03, ADR-149) | [2-db/31-luoc-do-so-ngay-muon-du.md](2-db/31-luoc-do-so-ngay-muon-du.md) |
+| Lược đồ lát giờ đến và ngày bắt đầu làm (NV-03, ADR-150) | [2-db/32-luoc-do-gio-den-ngay-bat-dau.md](2-db/32-luoc-do-gio-den-ngay-bat-dau.md) |
+| Lược đồ lát đánh giá theo kỳ và sổ ghi chú về người làm (NV-04, ADR-150) | [2-db/33-luoc-do-danh-gia-ghi-chu.md](2-db/33-luoc-do-danh-gia-ghi-chu.md) |
+| Lược đồ lát đổi số, xoá tài khoản khách và sổ địa chỉ giao; I-035 · I-048 (TKK-01, ADR-156) | [2-db/34-luoc-do-doi-xoa-tai-khoan-khach.md](2-db/34-luoc-do-doi-xoa-tai-khoan-khach.md) |
+| Lược đồ lát dấu gấp và khoá xếp hàng của đơn (T-446, ADR-158) | [2-db/35-luoc-do-don-gap.md](2-db/35-luoc-do-don-gap.md) |
+| Lược đồ lát danh sách *Cần gọi lại* của đơn web (T-461, ADR-159) | [2-db/36-luoc-do-goi-lai-don-web.md](2-db/36-luoc-do-goi-lai-don-web.md) |
+| Lược đồ lát tin giờ đến của người làm; I-050 (QLN-02, ADR-160) | [2-db/37-luoc-do-tin-gio-den.md](2-db/37-luoc-do-tin-gio-den.md) |
+| Lược đồ lát thời tiết (QLN-03, ADR-162) | [2-db/38-luoc-do-thoi-tiet.md](2-db/38-luoc-do-thoi-tiet.md) |
+| Lược đồ lát câu nhắc nhanh (QLN-04, ADR-163) | [2-db/39-luoc-do-nhac-nhanh.md](2-db/39-luoc-do-nhac-nhanh.md) |
+| Lược đồ lát ghi nhanh (QLN-05, ADR-164) | [2-db/40-luoc-do-ghi-nhanh.md](2-db/40-luoc-do-ghi-nhanh.md) |
+| Lược đồ lát tiền công; I-051 (QLN-06, ADR-166) | [2-db/41-luoc-do-tien-cong.md](2-db/41-luoc-do-tien-cong.md) |
+| Lược đồ lát ghi âm của ghi nhanh (QLN-08, ADR-167) | [2-db/42-luoc-do-ghi-am.md](2-db/42-luoc-do-ghi-am.md) |
+| Lược đồ lát ảnh bộ món của khách (YEUTHICHMOI-09, ADR-168) | [2-db/43-luoc-do-anh-bo-mon.md](2-db/43-luoc-do-anh-bo-mon.md) |
+| Lược đồ lát nhận xét phiên bàn; I-052 (T-520, ADR-173) | [2-db/44-luoc-do-nhan-xet-phien-ban.md](2-db/44-luoc-do-nhan-xet-phien-ban.md) |
 | Thứ tự migration và đường lùi — mười một bước theo thứ tự dựng và bước nào đứng trên bước nào · mỗi bước xuôi một bước lùi có khoá chặn (chỉ gỡ chỗ còn rỗng) · cách gỡ một lệnh hỏng (*dirty*, `force`) · dựng lại từ số không · chỗ chứng minh trong `db-check` và Gate 1e; không phải phục hồi dữ liệu — YC-21 (P2-09, ADR-065) | [2-db/07-thu-tu-migration.md](2-db/07-thu-tu-migration.md) |
 | Dữ liệu mồi — menu thật, bàn và mã QR, trạm của thành phần, danh mục hàng mua vào (P2A-06): sinh lúc chạy từ `master_plan/shop-facts.md` bởi `db/seed/seed.pl`, không cất con giá nào; các ca giá bắt buộc tính lại từ database; *người* dựng ở `P2-08` (P2-10) | [2-db/08-du-lieu-moi.md](2-db/08-du-lieu-moi.md) |
 | Bộ đối chiếu bất biến — mỗi tập *"phải rỗng"* của `03-bao-ve-invariant.md` thành một câu `I-0xx/n` ở `db/reconcile/`, một lệnh `scripts/reconcile.sh` sau khi đóng quán (cả nhóm quy ước `QD-XX`) · tập chưa có câu, vì sao, ai nợ · chứng minh biết kêu bằng ngày bán mẫu và lỗi cài (P2-11, ADR-066) | [2-db/09-doi-chieu-bat-bien.md](2-db/09-doi-chieu-bat-bien.md) |

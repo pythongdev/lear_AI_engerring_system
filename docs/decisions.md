@@ -80,7 +80,7 @@ có câu trả lời mới từ người.
 | ADR-061 | **`I-024` — một lần gửi, nhiều nhất một đơn — vào nhóm TIỀN đã có**; đồng nhất lần gửi bằng **dấu lần gửi** do phía gửi đặt một lần, **không** bằng nội dung; vế *một dấu một đơn* và *không đơn nào thiếu dấu* ở **tầng 1**, vế *gửi lại nhận lại đúng đơn* · *cùng dấu khác nội dung bị từ chối* · *giống hệt không phải là trùng* ở **tầng 3**, hai ý định của người là **tầng 4** (`RR-11`); `YC-25` (F-043) | Đã chốt 2026-09-28 (giao cho phiên) | — | T-115; migration ở `T-116` |
 | ADR-062 | Gate 8 chặn thêm **subject trùng từng chữ một commit đã có** trong lịch sử; `git commit --amend` giữ nguyên subject của `HEAD` vẫn qua (F-031, sửa đổi ADR-010) | Đã chốt 2026-09-28 (giao cho phiên) | — | T-117 |
 | ADR-063 | **Mỗi task một file scope `work/scope/<MÃ>.txt`, git bỏ qua** — Gate 3 chấm theo hợp các file scope; Gate 7b chấm khối commit theo file của mã đứng đầu subject; file scope giữ tới khi task đã commit; `work/scope.txt` thành stub chỉ-comment | Đã chốt 2026-09-27 (chủ repo) | — | thay luật khai/gỡ scope của **ADR-043** · đóng T-085 |
-| ADR-064 | **`CLAUDE.md` chỉ giữ luật và con trỏ** — cơ chế của một cổng ở header script của nó, lý do ở ADR; số mục §1–§8 giữ nguyên; bảng §2 giữ đủ hàng (607 → khoảng 410 dòng) | Đã chốt 2026-09-29 (giao cho phiên) | — | T-087 |
+| ADR-064 | **`CLAUDE.md` chỉ giữ luật và con trỏ** — cơ chế của một cổng ở header script của nó, lý do ở ADR; số mục §1–§8 giữ nguyên; bảng §2 giữ đủ hàng (607 → khoảng 410 dòng) | Đã chốt 2026-09-29 (giao cho phiên); *Sửa đổi* 2026-12-23 (ADR-179) | — | T-087 |
 | ADR-065 | **Mỗi bước migration một bước lùi, và bước lùi chỉ gỡ chỗ còn rỗng** — `QC-05` bỏ luật *chỉ đi tới*; mỗi `.up.sql` một `.down.sql` mở đầu bằng khoá chặn (bảng có dòng, cột có giá trị ⇒ từ chối); lùi trên dữ liệu đã ghi là migration mới; `db-check` xuôi · lùi · xuôi lại từng bước và so lược đồ; tên bảng `.md` ↔ migration thành Gate 1e | Đã chốt 2026-09-29 (giao cho phiên) | — | P2-09 |
 | ADR-066 | **Bộ đối chiếu: một câu một TẬP, một lệnh sau khi đóng quán, chứng minh bằng ngày mẫu và lỗi cài** — mỗi tập *"phải rỗng"* của pha 1 là một câu `I-0xx/n` ở `db/reconcile/`; `scripts/reconcile.sh` chạy nhóm `I-0xx` và nhóm quy ước `QD-XX` (bốn phép dạng lệnh viết lại thành SQL); `db-check` chứng minh: ngày bán mẫu đúng ⇒ 0 dòng, mỗi lỗi cài ⇒ đúng tập câu khai | Đã chốt 2026-09-30 (giao cho phiên) | — | P2-11 |
 | ADR-067 | **Cổng pha 2 ký bằng một bước chạy lại được: ba scenario COMMIT thật, đọc lại ở kết nối khác, chấm YC năm kết cục** — `db/scenario/` diễn ba scenario mỗi bước một giao dịch trên database kiểm có dữ liệu mồi; bộ đối chiếu chạy lại trên ngày ấy; mỗi mã YC một dòng *đọc* và một dòng *sai* mang một trong năm kết cục có tên; tất cả là bước 7 của `db-check` | Đã chốt 2026-09-30 (giao cho phiên) | — | P2-13 |
@@ -4329,6 +4329,9 @@ test của chúng · `work/scope/.gitignore` · `work/scope.txt` · `CLAUDE.md` 
 về header script và ADR"* là lời của dòng T-087, mở từ đề xuất tinh gọn chủ repo đồng ý 2026-09-25
 (ADR-051 *Hệ quả*); chủ repo giao làm 2026-09-29 (*"hãy đọc kĩ và hoàn thành task trên"*). Cách
 chia từng đoạn dưới đây là của phiên (Claude Code), chưa review độc lập.
+
+**Sửa đổi 2026-12-23** (T-537, ADR-179): §2 không giữ đủ hàng nữa, hàng sổ việc và danh sách lát lược đồ
+chuyển sang hai file mục lục; file có trần 20 000 byte do Gate 1b chấm. Các điểm khác giữ nguyên.
 
 **Context:** đo 2026-09-29, `CLAUDE.md` dài 607 dòng và nạp vào mọi phiên Claude Code lẫn Codex.
 Phần dày nhất kể lại **cách cổng chạy** — §5 (84 dòng), §6.2 (32), §7.1 (43) — trong khi header của
@@ -10732,3 +10735,54 @@ thứ nằm ngoài git (bản Go, Node, Docker, `node_modules`), test phụ thu�
 `docs/product/1-system-design/` — header `gate-stamp.sh` kể đủ. Dấu chống quên, không chống gian dối.
 
 **Applies to:** `T-536` · F-088 · F-091 · F-092 · ADR-005 · ADR-010 · ADR-144 · `CLAUDE.md` §5, §6.2 · `scripts/gate-stamp.sh`.
+
+## ADR-179 — `CLAUDE.md` chỉ giữ luật đang hiệu lực, dưới 20 000 byte; việc L2 trở lên phải có người thứ hai duyệt
+
+**Status:** **Đã chốt** 2026-12-23 (Claude Code, T-537, mức L1). Chủ repo duyệt hướng này sau khi đọc báo cáo
+`docs/private/report/AI-system/bao-cao-he-thong-ai-2026-12-23.md` (bước 9 và 10): *"có, hãy làm tất cả những gì cần làm để cải
+thiện"*. Câu chữ của bản gọn là chọn của Claude.
+
+**Context:** `CLAUDE.md` nạp vào mọi phiên. ADR-064 đưa nó về 24 528 byte ngày 2026-09-29; tới 2026-12-23 nó lên 38 001 byte. Hai
+nguồn phình: mỗi lần một luật đổi, phiên ấy viết câu sửa **bên cạnh** câu cũ, nên §6 có ba câu về ai được commit và phiên phải tự suy ra
+câu nào thắng; và mỗi lane, mỗi lát lược đồ mới thêm một dòng vào §2. Việc duyệt chéo thì phụ thuộc Codex: khi Codex hết hạn mức,
+nhiều việc nhập thẳng mà chỉ người viết đọc lại.
+
+**Decision:**
+1. **`CLAUDE.md` chỉ nêu luật đang hiệu lực.** Đổi một luật là thay câu cũ. Ngày, người quyết và câu cũ ghi ở bảng lịch sử dưới đây hoặc
+   ở ADR riêng.
+2. **Trần 20 000 byte, máy chấm** (Gate 1b, `scripts/check-links.sh`). Vượt trần thì rút câu hoặc chuyển chỗ. Nâng trần là sửa ADR này.
+3. **Danh sách dài dần thì ở file mục lục:** sổ việc của từng lane ở `work/backlog_index.md`, lát lược đồ ở `docs/product/00-index.md`.
+4. **Số mục giữ nguyên** (§1–§8, §3.1–§3.8, §6.1, §6.2, §7.1–§7.4), vì hơn một nghìn chỗ trong repo trỏ tới chúng (ADR-064). Riêng §5
+   nay là một bảng theo mã cổng, không còn đánh số bước.
+5. **Việc L2 trở lên phải có người không viết nó đọc diff:** công cụ AI còn lại, hoặc một phiên mới không biết gì về lượt làm. Chạm tiền,
+   dữ liệu đã lưu hay quyền thì không có ngoại lệ. Cách làm: `docs/prompt-guideline.md` §6.3.
+
+**Lịch sử các luật làm việc chung.** Câu nguyên văn trước khi rút gọn: `git show 3bb87001:CLAUDE.md`.
+
+| Ngày | Luật | Ai quyết | Nay |
+|---|---|---|---|
+| 2026-08-30 | Chỉ commit khi người dùng yêu cầu; phiên viết sẵn khối commit (ADR-004) | chủ repo | thay ngày 2026-12-08 |
+| 2026-09-25 | Claude và Codex dùng chung một bộ luật (ADR-052) | chủ repo | còn, §7.4 |
+| 2026-09-27 | Trả lời bằng tiếng Việt, văn xuôi; giải thích thì ngắn trước (T-105) | chủ repo | còn, §1 |
+| 2026-09-27 | Claude quyết, Codex thi công (ADR-054) | chủ repo | còn, §7.4 |
+| 2026-10-19 | Gate 9: một commit nằm trong scope của một task (F-025) | chủ repo | còn, §6.2 |
+| 2026-10-23 | Khối commit mở bằng `git reset -q`; file chung tách theo task (T-241) | chủ repo | còn, §6.1 |
+| 2026-10-26 | Chạy mọi lệnh không cần hỏi, trừ lệnh xoá và `git commit` | chủ repo | vế xoá còn, §6; vế commit thay ngày 2026-12-08 |
+| 2026-11-11 | Hook dọn file scope sau commit; script chuyển việc xong sang *Done* (T-320) | Claude | còn, §6.2 |
+| 2026-11-25 | Khối stage nội dung dựng sẵn phải có `set -e` và chặn theo `HEAD` (F-084) | chủ repo | còn, §6.1 |
+| 2026-12-02 | Chạm `fe/` thì nạp skill `fe-nhat-quan` trước (T-392) | chủ repo | còn, §3.1 |
+| 2026-12-08 | Claude tự commit task của mình khi gate xanh; không push (T-410) | chủ repo | còn, §6 |
+| 2026-12-11 | Phiên tự commit thì làm trong worktree riêng (T-465, F-089) | chủ repo | còn, §6 |
+| 2026-12-23 | Gate kiểm theo nội dung; commit có code phải có dấu (T-536, ADR-178) | chủ repo duyệt hướng, Claude chọn cách làm | còn, §5, §6.2 |
+| 2026-12-23 | Khối commit không mang chú thích `#`: zsh của chủ repo coi `#` là một tham số, nên `git reset -q # …` báo lỗi và stage cũ ở lại | Claude | còn, §6.1 |
+
+**Rejected alternatives:**
+- *Chia `CLAUDE.md` thành nhiều file nạp theo thư mục.* Codex không nạp chúng, và một luật nằm ở file không được nạp thì coi như không có.
+- *Chuyển luật sang skill.* Skill chỉ nạp khi phiên nhớ gọi; luật commit và luật duyệt phải có sẵn từ câu đầu.
+- *Chỉ nhắc "viết gọn".* ADR-064 đã nhắc; sau 85 ngày file dài hơn trước lần rút gọn ấy.
+
+**Consequences:** Mỗi phiên đọc ít đi khoảng một nửa. Ai trích `CLAUDE.md` §5 theo số bước thì phải trích theo mã cổng. Trần sát với cỡ
+thật nên thêm một luật nghĩa là bỏ hoặc rút một luật khác, đó là chủ ý.
+
+**Applies to:** `T-537` · ADR-004 · ADR-052 · ADR-054 · ADR-064 · ADR-178 · `CLAUDE.md` · `work/backlog_index.md` · `quality/review-gate.md`
+Gate 5, Gate 6 · `docs/prompt-guideline.md` §6.

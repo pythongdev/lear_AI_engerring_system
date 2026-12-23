@@ -115,6 +115,16 @@ got="$(run "$r")"
 check "AGENTS.md chưa track chỉ ghi chú" 0 "note" "$got"
 check "ghi chú nêu link chết trong AGENTS.md" 0 "? AGENTS.md :: docs/missing.md" "$got"
 
+# 9 — CLAUDE.md có trần độ dài, vì nó nạp vào mọi phiên (T-537, ADR-179). Đúng trần thì qua, quá một byte thì đỏ.
+r="$(newrepo claude-tran)"
+awk 'BEGIN { for (i = 0; i < 19999; i++) printf "x"; print "" }' > "$r/CLAUDE.md"
+commit "$r"
+check "CLAUDE.md dài đúng trần" 0 "OK" "$(run "$r")"
+printf 'y' >> "$r/CLAUDE.md"
+check "CLAUDE.md quá trần một byte" 1 "CLAUDE.md dài 20001 byte, trần là 20000" "$(run "$r")"
+rm "$r/CLAUDE.md"
+check "repo không có CLAUDE.md thì không chấm trần" 0 "OK" "$(run "$r")"
+
 if [ "$fails" -ne 0 ]; then
   echo "check-links.test: FAIL ($fails ca)"
   exit 1
