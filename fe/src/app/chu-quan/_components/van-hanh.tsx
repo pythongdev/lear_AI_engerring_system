@@ -494,7 +494,10 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
   // Ngăn có thể mở lại sau khi Từ chối, lúc ấy phần tử có focus đã mất; đóng ngăn luôn trả focus về nút *Xem chi tiết từng đơn*.
   const nutChiTiet = useRef<HTMLButtonElement>(null);
   const [moKhoi, setMoKhoi] = useState(true), [moDuyet, setMoDuyet] = useState(true);
-  const tenBan = (id: number | null) => data?.sessions.flatMap((p) => p.tables).find((b) => b.dining_table_id === id)?.label;
+  const ban = useBanQuan();
+  // VH3-11: bảng phục vụ lỗi hay chưa có phiên của bàn thì tra nhãn ở /dining-tables (đã đọc sẵn cho nhóm Dọn bàn), không hiện mã bàn.
+  const tenBan = (id: number | null) => (data?.sessions.flatMap((p) => p.tables).find((b) => b.dining_table_id === id)
+    ?? ban.data?.tables.find((b) => b.dining_table_id === id))?.label;
   const serving = data?.sessions.filter((p) => p.service_group === "serving") ?? [];
   const don = [...(hang.data?.orders ?? [])].sort(theoGioNhan);
   const coThu = (d: DonCho) => !!data && d.dining_table_id != null;
@@ -533,7 +536,6 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
     if (r.ok) baoDemRa(r.cau); else if (r.loi) setLoiDem(r.loi);
   }
   // VH3-05: nhóm Thu tiền (bàn chờ thanh toán, rồi bàn đủ món chưa tính tiền) và Dọn bàn (`needs_cleaning` của GET /dining-tables).
-  const ban = useBanQuan();
   const tt = useThuTien(laChu);
   const canThu = phienCanThu(data);
   const nChoThu = canThu.filter((p) => p.session_status === "awaiting_payment").length;

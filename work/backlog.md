@@ -128,6 +128,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] VH3-11 **Bảng phục vụ lỗi thì đơn QR chờ duyệt ghi *Bàn #14*, không ghi nhãn bàn** — L1, Claude, sau VH3-10, chủ repo đồng ý sửa 2026-12-23 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-11)
 - [x] VH3-10 **Đơn chờ duyệt chưa có số cái theo cột nên chưa Cộng thử được trên đơn** — L2 (đổi hợp đồng `GET /counter/queue`), Claude, sau VH3-09, chủ repo chọn 2026-12-22 ở VH3-03 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-10)
 - [x] VH3-09 **Trang Vận hành chưa được nghiệm thu so với v3** — L1, Claude, sau VH3-08, lane mở 2026-12-22 ở T-526 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-09)
 - [x] VH3-08 **Từng bàn chưa có dạng Danh sách, Gọn, Sơ đồ** — L1, Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-07, lane mở 2026-12-22 ở T-526 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-08)
@@ -2504,7 +2505,7 @@ Acceptance: test FE mỗi nút một lời gọi đúng thân, bấm lặp khôn
 `../lean_wt/T-449`, nhánh `claude/T-449`, nền P4A-01 `50756266`; duyệt độc lập: chưa có. Đã làm: chuyển In Progress, viết lại
 phiếu. **Chặn phần code:** trang Vận hành đọc `GET /counter/queue` nhưng chưa bày `active_orders` (đơn đã duyệt, mang
 `urgent_since`, `customer_needed_at`), nên nút và nhãn *Gấp* chưa có chỗ đặt; lane VH3 (T-526) hỏi đúng câu này ở
-`work/backlog-van-hanh-v3.md` VH3-01 câu 6 (làm trước hay sau lane, gắn vào khối nào). Chưa có lời chủ repo thì chỉ được viết
+`work/backlog_done/backlog-van-hanh-v3.md` VH3-01 câu 6 (làm trước hay sau lane, gắn vào khối nào). Chưa có lời chủ repo thì chỉ được viết
 test trước theo hợp đồng. Scope: theo phiếu (`van-hanh.tsx`, `du-lieu-van-hanh.ts`, `van-hanh.css`, `don-gap.tsx` mới,
 `fe/src/app/chu-quan/van-hanh/`, `docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`). Việc tiếp: chủ repo trả lời VH3-01 câu 6.
 

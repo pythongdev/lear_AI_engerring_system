@@ -361,7 +361,7 @@ vào được trang chủ quán (khung theo vai chặn trước), nên phần "k
 quay: null`), không bằng ảnh. Khác v3 có lý do, đều ở dòng §2: không có *Cộng thử* trên đơn chờ (VH3-10), không kèm *Bếp còn
 thiếu N cái* ở câu rỗng, *Chưa có bàn sắp phục vụ để thử thêm.*, màu chỉ qua token (ADR-152), ô Trứng ghi theo loại. Một chỗ
 nhỏ chưa sửa, ghi lại: khi `GET /service-board` lỗi, dòng đơn QR ở nhóm Duyệt ghi *Bàn #14* (không có nhãn bàn để tra) — có
-từ VH3-03, không đổi dữ liệu. A2 — `grep` trong `fe/src/app/chu-quan/` không còn `CongThuGhepDon`, `BangThieuTheoBan`,
+từ VH3-03, không đổi dữ liệu (sửa ở VH3-11). A2 — `grep` trong `fe/src/app/chu-quan/` không còn `CongThuGhepDon`, `BangThieuTheoBan`,
 `KhoiBanDangPhucVu`, `LichSuDemRa`, `HopDemRa`, `SoDoBan`, `MucGap` (`TheSo`, `ThanhNhay` chỉ còn ở trang Tổng quan và Quản lý
 hôm nay, ngoài lane); CSS bỏ lớp chết `.bang-tong-thieu`, `.dong-ghep`, `.chon-ban`, `.serving` · `.waiting` · `.vacant` ·
 `.open`, `.vh-o.tap`, `.vh-bat-dau`, token `--vh-serving-*`. A3 — dòng §2 viết lại (21,8 k → 16,4 k ký tự), bỏ câu về khối đã
@@ -400,6 +400,23 @@ chọn thêm bốn chỗ: (1) nút có cả ở ngăn *Đơn chờ duyệt* như
 bàn hai lần, bản v3 đếm theo đơn; (4) cột nhãn của bảng so sánh rộng 96 → 120 px để *Thêm đơn 512* nằm một dòng. Kiểm: vitest
 `src/app/chu-quan/van-hanh` 97/97, ảnh 390 px sáng/tối vai chủ quán và quầy không cuộn ngang, không nút dưới 44 px
 (`_claude_logs/VH3/10/`).
+
+<a id="vh3-11"></a>
+## VH3-11 — Đơn QR chờ duyệt giữ nhãn bàn khi bảng phục vụ lỗi
+
+**Vì sao.** `tenBan` của nhóm Duyệt chỉ tra nhãn ở `GET /service-board`; cửa ấy lỗi thì dòng đơn rơi về mã bàn trong database
+(*Bàn #14*), có thể khác số dán trên bàn. Ghi ở nghiệm thu VH3-09, chủ repo đồng ý sửa 2026-12-23.
+
+**Acceptance.**
+- A1 — Bảng phục vụ lỗi, `GET /dining-tables` có bàn ⇒ dòng đơn và ngăn *Đơn chờ duyệt* ghi nhãn (*Bàn 14*), không có `#`. Test.
+- A2 — Hai nguồn đều có thì nhãn của bảng phục vụ thắng; không nguồn nào có bàn mới ghi mã bàn. Test.
+
+**Ai làm.** Claude; L1. **Scope.** `van-hanh.tsx`, `van-hanh.test.tsx`, dòng §2.
+
+**Nhận việc.** Claude tự làm 2026-12-23, nhánh `VH3`; **chưa có người duyệt độc lập**. Dùng lại bản đọc `GET /dining-tables` có
+sẵn trong `ViecTiepTheo` (nhóm Dọn bàn), không thêm lời gọi. Ca A1 đỏ với
+mã cũ (*Bàn #140*), xanh sau khi sửa. Kiểm: vitest `src/app/chu-quan/van-hanh` 109/109, `tsc` sạch, ảnh 390 px sáng/tối lúc bảng lỗi ở
+vai chủ quán và quầy (`_claude_logs/VH3/gop/loi-sau*`): *Đơn 512 · Bàn 14*, không cuộn ngang, không nút dưới 44 px.
 
 [v3]: ../../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v3.html
 [v2]: ../../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v2.html

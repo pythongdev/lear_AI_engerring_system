@@ -40,7 +40,8 @@ const hangRong: HangChoChuQuan = { read_at: data.read_at, poll_interval_seconds:
 type TraLoi = { status: number; body: unknown };
 function mo(doc: (n: number) => TraLoi | Promise<TraLoi> = () => ({ status: 200, body: data }),
   docHang: (n: number) => { status: number; body: unknown } = () => ({ status: 200, body: hangRong }), chu = false,
-  ghi?: (path: string) => TraLoi | Promise<TraLoi>, sx: () => TraLoi = () => ({ status: 200, body: { read_at: data.read_at, poll_interval_seconds: 20, rows: [] } })) {
+  ghi?: (path: string) => TraLoi | Promise<TraLoi>, sx: () => TraLoi = () => ({ status: 200, body: { read_at: data.read_at, poll_interval_seconds: 20, rows: [] } }),
+  banQuan: () => TraLoi = () => ({ status: 200, body: { tables: [] } })) {
   let n = 0, hn = 0;
   const goi: { method: string; path: string; body: unknown }[] = [];
   const fetch = async (req: Request) => {
@@ -60,7 +61,7 @@ function mo(doc: (n: number) => TraLoi | Promise<TraLoi> = () => ({ status: 200,
     const r = await (path === "/sessions/current" ? chu ? { status: 200, body: { is_owner: true, counter_duty_id: null } } : { status: 401, body: { code: "unauthenticated" } }
       : path === "/counter/queue" ? docHang(++hn)
         // T-512: trạng thái bàn (chờ dọn) đọc riêng, không tính vào số lần đọc bảng.
-        : path === "/dining-tables" ? { status: 200, body: { tables: [] } }
+        : path === "/dining-tables" ? banQuan()
         // VH3-04: bảng sản xuất (bếp làm xong chưa đem ra) đọc riêng, kéo theo chu kỳ; mặc định chưa làm gì.
         : path === "/production-board" ? sx()
         // T-523: nhận xét phiên bàn đọc riêng, không tính vào số lần đọc bảng.
@@ -137,6 +138,29 @@ describe("Vận hành", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(nutTc));
     expect(goi.some((g) => g.path === "/orders/80/rejection")).toBe(false);
+  });
+  it("VH3-11 A1: bảng phục vụ lỗi thì đơn QR vẫn mang nhãn bàn từ /dining-tables, ở dòng và ở ngăn; không hiện mã bàn", async () => {
+    const don: HangChoChuQuan["orders"][number] = { sales_order_id: 81, channel_code: "qr_table", dining_table_id: 140,
+      created_at: data.read_at, customer_phone: null, customer_needed_at: null, total_vnd: 7000, lines: [dong("Canh bánh cuốn")], items: [] };
+    mo(() => ({ status: 500, body: { code: "internal" } }), () => ({ status: 200, body: { ...hangRong, orders: [don] } }), true, undefined, undefined,
+      () => ({ status: 200, body: { tables: [{ dining_table_id: 140, label: "14", state: "in_session" }] } }));
+    const vung = within(screen.getByRole("region", { name: "Việc tiếp theo" }));
+    const dongDon = await vung.findByRole("listitem", { name: "Đơn 81" });
+    await waitFor(() => expect(dongDon.textContent).toContain("Đơn 81 · Bàn 14 ·"));
+    fireEvent.click(vung.getByRole("button", { name: "Xem chi tiết từng đơn" }));
+    expect((await screen.findByRole("dialog")).textContent).toContain("Đơn 81 · Bàn 14");
+    expect(document.body.textContent).not.toContain("#140");
+  });
+  it("VH3-11 A2: nhãn lấy từ bảng phục vụ trước; cả hai nguồn không có bàn thì mới ghi mã bàn", async () => {
+    const co = (id: number, ban: number): HangChoChuQuan["orders"][number] => ({ sales_order_id: id, channel_code: "qr_table", dining_table_id: ban,
+      created_at: data.read_at, customer_phone: null, customer_needed_at: null, total_vnd: 7000, lines: [dong("Canh bánh cuốn")], items: [] });
+    const b = data.sessions[0].tables[0];
+    mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [co(82, b.dining_table_id), co(83, 999)] } }), true, undefined, undefined,
+      () => ({ status: 200, body: { tables: [{ dining_table_id: b.dining_table_id, label: "77", state: "in_session" }] } }));
+    await bang();
+    const vung = within(screen.getByRole("region", { name: "Việc tiếp theo" }));
+    expect((await vung.findByRole("listitem", { name: "Đơn 82" })).textContent).not.toContain("77");
+    expect(vung.getByRole("listitem", { name: "Đơn 83" }).textContent).toContain("Bàn #999");
   });
   it("bảng phục vụ lỗi vẫn duyệt được đơn chờ trong nhóm Duyệt (T-334, dời ở VH3-03)", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 79, channel_code: "delivery", dining_table_id: null,
