@@ -117,6 +117,8 @@ Never let implementation silently decide an open question. Route it, only if it 
 The brief reads **one bullet under `### Đang mở` = one open question**; written any other way it is
 never seen. Shape contract: `docs/product/99-unknowns.md` → *Cách viết một câu ở đây*.
 
+Take every new number from `./scripts/next-id.sh --take <T|ADR|F|U>`, never by reading a list.
+
 ## 5. Verification
 
 `./scripts/gate.sh` runs these in order. Each script in `scripts/` owns its rule in its header; the
@@ -202,11 +204,11 @@ Their headers own the rules; a person's escape hatch is `git commit --no-verify`
   whose scope does not cover the staged files; and staged code without a stamp for exactly that content
   — run what it names, or give the reason in a body line `Chưa kiểm: <lý do>`.
 - `pre-commit` (Gate 9) refuses staged files that are not all inside **one** task's scope.
-- `post-commit` deletes `work/scope/<ID>.txt` once the task's row is ticked, and prints the commands that
-  remove its worktree and branch.
+- `post-commit` deletes `work/scope/<ID>.txt` once the task's row is ticked.
 
-`./scripts/archive-done.sh` moves ticked, committed rows to *Done* and their descriptions to the archive;
-it only prints until `--apply`.
+Two scripts only print until `--apply`: `./scripts/archive-done.sh` moves ticked, committed rows to *Done*
+and their descriptions to the archive; `./scripts/clean-up.sh` clears finished worktrees, branches and
+scope files, and only the repo owner applies it.
 
 ## 7. Keeping the System Current
 
@@ -216,8 +218,8 @@ it only prints until `--apply`.
 checked at `HEAD`, uncommitted work. Claude gets it from the `SessionStart` hook, Codex runs it
 (`AGENTS.md`); rerun it whenever the state may have moved. It only points: read a fact from its §2 owner,
 and open the file it names when it cut a list (`→ ĐÃ CẮT`). Its dates come from git, so when it contradicts
-what you believe, **the brief wins**: re-read that owner first. Delete a scope file it reports as not In
-Progress only when that task is committed; if you are mid-task, move the task back.
+what you believe, **the brief wins**: re-read that owner first. When it lists your scope file as not In
+Progress and you are mid-task, move the task back.
 
 ### 7.2 During the session — record so the next one can trust it
 

@@ -166,7 +166,7 @@ if [ "$orphan_count" -gt 0 ]; then
   printf '  → CẢNH BÁO: %s file scope không ở In Progress: %s' "$orphan_count" "$orphan_ids"
   [ "$orphan_count" -le 20 ] || printf ' → ĐÃ CẮT (xem ./scripts/check-scope.sh --list)'
   printf '\n'
-  printf '    Nếu task đã commit: xoá file; nếu đã Done mà chưa commit: giữ tới khi commit xong; đang làm: đưa mã về In Progress.\n'
+  printf '    Đã commit: chủ repo dọn bằng ./scripts/clean-up.sh; đã Done mà chưa commit: giữ tới khi commit xong; đang làm: đưa mã về In Progress.\n'
 fi
 if [ "$nscope" -eq 0 ] && [ "$orphan_count" -eq 0 ]; then
   printf '  (not declared — no task in flight, or an L0 change)\n'

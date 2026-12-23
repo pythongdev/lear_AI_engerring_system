@@ -336,8 +336,8 @@ bao giờ chạy Codex với `--dangerously-bypass-approvals-and-sandbox`.
 
 **Tám bước:**
 
-1. **Khoanh việc.** Claude nhận task, chuyển *In Progress*, chấm mức, viết
-   Acceptance vào entry. Worktree tạo từ `HEAD` không thấy thay đổi chưa
+1. **Khoanh việc.** Claude nhận task (việc mới lấy mã bằng `./scripts/next-id.sh --take T`),
+   chuyển *In Progress*, chấm mức, viết Acceptance vào entry. Worktree tạo từ `HEAD` không thấy thay đổi chưa
    commit: task dựa vào thay đổi chưa commit thì nhờ chủ repo commit trước,
    hoặc không giao.
 2. **Tạo worktree:** `git worktree add ../lean_wt/T-XXX -b codex/T-XXX`, rồi

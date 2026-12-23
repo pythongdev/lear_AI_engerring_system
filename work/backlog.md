@@ -117,7 +117,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog_done/backlog-don-khach-luot.md#dkl-02)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
-- [ ] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538)
 - [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
 - [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
@@ -149,6 +148,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-521)
 - [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-173 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
 - [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-173 chủ repo duyệt cùng ngày, mở T-520…T-524
+- [ ] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538)
 - [x] T-537 **`CLAUDE.md` phình lại 37 KB, mục commit xếp chồng bốn câu, `review-gate` và `commands` tả sai cổng** — L1 (luật và tài liệu), Claude, mở 2026-12-23; **xong 2026-12-23**: còn 19,8 KB và có trần do cổng 1b chấm, danh sách sổ và lát sang file mục lục, việc L2 trở lên phải có người thứ hai duyệt (ADR-179) · [chi tiết](#t-537)
 - [x] T-542 **`CLAUDE.md` cấm commit lên `main` nhưng không nói nhánh chung là nhánh nào** — L1 (luật), Claude, chủ repo quyết 2026-12-23; **xong 2026-12-23**: ghi `P4A-01` là nhánh chung · [chi tiết](#t-542)
 - [x] T-536 **Cổng xanh mà test không chạy; hook bị cắt thì im lặng (F-091, F-092)** — L2 (cách cổng hoạt động), Claude, mở 2026-12-23; **xong 2026-12-23**: kết quả kiểm gắn với nội dung và dùng chung mọi worktree, cổng nêu tên phần chưa kiểm, commit có code phải có dấu (ADR-178) · [chi tiết](#t-536)
@@ -1287,6 +1287,14 @@ Acceptance:
 - A2 — Một script liệt kê worktree sạch đã nhập, nhánh đã nhập và file scope mồ côi, kèm lệnh dọn; mặc định chỉ in, chỉ xoá khi chủ repo gõ `--apply`;
   không bao giờ đụng worktree còn thay đổi, chưa nhập hay mới sửa; có test.
 - A3 — `archive-done.sh --apply` chạy thật một lần vào lúc không lane nào sửa sổ việc.
+
+**Đã kiểm 2026-12-23** (Claude viết và tự kiểm):
+- A1 → `scripts/next-id.sh`, `scripts/next-id.test.sh`. Chạy thật: `T-543`, `ADR-180`, `F-093`, và `U-140` vì `U-139` còn nằm chưa commit ở worktree `YEUTHICHMOI-01`.
+  `--take <loại>` giữ chỗ ở thư mục git chung, nên hai phiên gọi cùng lúc nhận hai mã.
+- A2 → `scripts/clean-up.sh`, `scripts/clean-up.test.sh`. Danh sách thật, chỉ in: dọn được 30 worktree, 49 nhánh, 227 file scope. Giữ 101 worktree còn nội dung chưa
+  có ở đâu khác, 104 worktree dở dang mà mọi nội dung đã nằm trong lịch sử, 27 mới dùng, 7 chưa nhập, 2 có `.dev/`, 2 mất thư mục mà commit chưa nhập. `--apply` chưa
+  chạy lần nào trên repo thật: đó là việc của chủ repo.
+- A3 → chờ lane `T-541` nhập xong. Thử nhập `T-541` lên bản đã chuyển sổ (`git merge-tree`) thì `work/backlog.md` xung đột; lên bản chưa chuyển thì không.
 
 <a id="t-539"></a>
 ### T-539 — Chạy bộ kiểm trên GitHub mỗi khi đẩy code

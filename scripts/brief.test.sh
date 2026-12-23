@@ -107,7 +107,7 @@ esac
 # B1b. F-014 + T-085: cảnh báo không được ra lệnh xoá vô điều kiện — task Done mà
 # chưa commit vẫn cần file scope cho Gate 7b. Xoá chỉ khi đã commit.
 case "$out" in
-  *"Nếu task đã commit: xoá file"*"giữ tới khi commit xong"*)
+  *"Đã commit: chủ repo dọn bằng ./scripts/clean-up.sh"*"giữ tới khi commit xong"*)
     echo "  ok   B1b chỉ bảo xoá khi đã commit, giữ khi chưa (F-014, T-085)" ;;
   *) echo "  FAIL B1b — thiếu điều kiện xoá/giữ theo commit"; fails=$((fails + 1)) ;;
 esac
