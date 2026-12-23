@@ -156,9 +156,10 @@ flags, review per level, cold-context review — are in `quality/review-gate.md`
 
 ## 6. Git
 
-- **Own worktree.** Never commit on `main`. A session that commits works in `../lean_wt/<lane>` on its
-  own branch, because the main folder's index is shared (F-089), and comes back with: rebase,
-  `./scripts/gate.sh --full`, `git merge --ff-only`.
+- **Own worktree.** The shared branch is `P4A-01`: start from it and land on it, never start from or
+  commit on `main`. A session that commits works in `../lean_wt/<lane>` on its own branch, because the
+  main folder's index is shared (F-089), and comes back with: rebase, `./scripts/gate.sh --full`,
+  `git merge --ff-only`.
 - **Who does what.** Claude commits its own finished task once the gate is green and reports the hash.
   Codex never commits. Pushing and every deletion — files, branches, worktrees, stashes, containers,
   volumes — belong to the repo owner: hand over the command. Everything else runs without asking

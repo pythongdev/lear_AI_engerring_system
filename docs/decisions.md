@@ -10775,6 +10775,7 @@ nhiều việc nhập thẳng mà chỉ người viết đọc lại.
 | 2026-12-11 | Phiên tự commit thì làm trong worktree riêng (T-465, F-089) | chủ repo | còn, §6 |
 | 2026-12-23 | Gate kiểm theo nội dung; commit có code phải có dấu (T-536, ADR-178) | chủ repo duyệt hướng, Claude chọn cách làm | còn, §5, §6.2 |
 | 2026-12-23 | Khối commit không mang chú thích `#`: zsh của chủ repo coi `#` là một tham số, nên `git reset -q # …` báo lỗi và stage cũ ở lại | Claude | còn, §6.1 |
+| 2026-12-23 | Nhánh chung là `P4A-01`: tách nhánh từ đó, nhập về đó; `main` dừng ở 2026-08-30 nên không tách từ `main` (T-542) | chủ repo | còn, §6 |
 
 **Rejected alternatives:**
 - *Chia `CLAUDE.md` thành nhiều file nạp theo thư mục.* Codex không nạp chúng, và một luật nằm ở file không được nạp thì coi như không có.

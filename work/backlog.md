@@ -150,6 +150,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-173 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
 - [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-173 chủ repo duyệt cùng ngày, mở T-520…T-524
 - [x] T-537 **`CLAUDE.md` phình lại 37 KB, mục commit xếp chồng bốn câu, `review-gate` và `commands` tả sai cổng** — L1 (luật và tài liệu), Claude, mở 2026-12-23; **xong 2026-12-23**: còn 19,8 KB và có trần do cổng 1b chấm, danh sách sổ và lát sang file mục lục, việc L2 trở lên phải có người thứ hai duyệt (ADR-179) · [chi tiết](#t-537)
+- [x] T-542 **`CLAUDE.md` cấm commit lên `main` nhưng không nói nhánh chung là nhánh nào** — L1 (luật), Claude, chủ repo quyết 2026-12-23; **xong 2026-12-23**: ghi `P4A-01` là nhánh chung · [chi tiết](#t-542)
 - [x] T-536 **Cổng xanh mà test không chạy; hook bị cắt thì im lặng (F-091, F-092)** — L2 (cách cổng hoạt động), Claude, mở 2026-12-23; **xong 2026-12-23**: kết quả kiểm gắn với nội dung và dùng chung mọi worktree, cổng nêu tên phần chưa kiểm, commit có code phải có dấu (ADR-178) · [chi tiết](#t-536)
 - [x] T-535 **Bốn chỗ làm cổng kiểm chậm vô ích** — L1 (script), Claude, mở 2026-12-23; **xong 2026-12-23**: soi luật giao diện 39 → 1,6 giây, `.DS_Store` bị bỏ qua, tên file có dấu cách không còn bị coi là code, test script chạy song song · [chi tiết](#t-535)
 - [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
@@ -1297,6 +1298,18 @@ Bước 8 của báo cáo ở T-535. Chọn từ 128 file kịch bản đang n�
 Acceptance:
 - A1 — Ba luồng chạy trên backend và database thật: khách quét QR gọi món tới lúc quầy thu tiền; đơn web giao tận nơi; bán tại quầy rồi đóng ngày.
 - A2 — Một lệnh dựng môi trường riêng, chạy cả ba và dọn sạch; đỏ khi cài lại lỗi của T-517 hoặc T-518.
+
+<a id="t-542"></a>
+### T-542 — Ghi `P4A-01` là nhánh chung
+
+Chủ repo 2026-12-23, sau khi đọc `docs/private/report/claude.md/danh-gia-claude-md-2026-12-23.md`: *"ghi P4A-01 làm nhánh chung, rồi làm T-537"*.
+Bản cũ của `CLAUDE.md` bảo tách nhánh từ `main`, mà `main` dừng ở 2026-08-30; bản gọn của T-537 bỏ câu ấy nhưng chưa nói nhánh chung là nhánh nào.
+Lane: worktree `../lean_wt/T-542`, nhánh `T-542`, nền `973b63e4`.
+
+Acceptance (viết trước khi sửa):
+- A1 — `CLAUDE.md` §6 nói đúng một lần: tách nhánh từ `P4A-01`, nhập về đó, không tách từ `main` và không commit lên `main`.
+- A2 — `CLAUDE.md` vẫn dưới trần 20 000 byte và chừa ít nhất 110 byte cho T-538; không luật nào khác của §6 đổi.
+- A3 — Bảng lịch sử của ADR-179 có dòng ghi luật này và người quyết.
 
 <a id="t-516"></a>
 ### T-516 — Chạy thật vòng *khách gọi thêm* trên trang Vận hành
