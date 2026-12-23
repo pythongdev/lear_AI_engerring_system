@@ -118,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
+- [ ] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](#t-544)
 - [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
 - [x] QR-02 **Cửa theo dõi bàn chưa trả danh sách lượt (giờ, trạng thái, tiền mỗi lượt)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-02); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `rounds` trong cửa theo dõi bàn, hợp đồng 0.93.0
@@ -130,6 +131,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
 - [x] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538); **xong 2026-12-24**: `next-id.sh` giữ chỗ mã, `clean-up.sh` in danh sách để chủ repo dọn, sổ việc đã chuyển 321 dòng và 203 khối mô tả sang lưu trữ
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449)
 - [x] T-525 **Chủ quán không nhận ca chưa lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền được** — L2 (quyền bốn cửa sản xuất và hai cửa tiền, I-012), chủ repo chọn 2026-12-22 sau T-515; Claude tự làm · [chi tiết](#t-525); **xong 2026-12-22** (Claude, worktree `T-525`, chưa duyệt độc lập): sáu cửa sang `quay_hoac_chu_quan`, hợp đồng 0.120.0
@@ -978,6 +980,48 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-543"></a>
+### T-543 — Chọn model và effort theo điều prompt yêu cầu
+
+**Vì sao.** Chủ repo 2026-12-24: *"tôi muốn mỗi prompt sẽ có yêu cầu dùng opus và sonnet với mỗi effort khác nhau, hãy làm guideline dựa trên yêu cầu của
+mỗi prompt đầu vào, và nêu trong trường hợp tôi viết prompt thì hệ thống sẽ xử lý thế nào để chọn model và effort"*. Đo 156 phiên từ 2026-11-23: gần như mọi lượt gọi
+chạy Opus, dù việc là đổi một câu chữ hay thiết kế một lane; phiên mở bằng địa chỉ trang kèm một ý muốn phải sửa lại ở 24 % số phiên, mở bằng phiếu hay mã việc thì
+7–9 %; 70 % số phiên vượt 200 nghìn token. Claude Code không tự chọn model theo prompt, và không hook nào đổi được model hay effort (tài liệu Claude Code, đọc
+2026-12-24), nên chỗ chọn phải nằm ở sổ việc và ở bước đầu của phiên.
+
+**Đọc:** `docs/prompt-guideline.md` · `CLAUDE.md` §3, §7.4 · mục [Task Detail Template](#template) · ADR-051, ADR-179.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — `docs/prompt-guideline.md` có một bảng chọn Opus hay Sonnet và effort theo điều prompt yêu cầu; mỗi hàng có cách nhận ra và ví dụ ở repo này; có luật khi nào
+  nâng bậc.
+- A2 — Có mục nêu từng bước khi chủ repo gõ một câu tự do: Claude Code tự làm gì, phiên làm gì, ba kết cục có thể xảy ra, chủ repo phải gõ gì.
+- A3 — Entry trong sổ việc là prompt của việc ấy, dòng việc mang mức · model · effort. Khuôn ở sổ này và ADR nói cùng một điều; không còn câu nào đòi file prompt riêng.
+- A4 — Phiên phụ thi công và phiên phụ duyệt có định nghĩa sẵn ở `.claude/agents/`, mang sẵn model và effort. Một lượt chạy thật của mỗi loại cho thấy đúng model và effort
+  ấy trong bản ghi phiên.
+- A5 — Cách gọi người duyệt ở `docs/prompt-guideline.md` §6.3 trả về báo cáo đủ. Câu gọi cũ chạy bằng `claude` 2.1.122 ở terminal đã duyệt T-541 bằng Opus 4.7 và chỉ
+  để lại một câu.
+- A6 — Có mục chấm một phiên: hỏi gì ở đầu vào, đo gì ở đầu ra, so với số nào.
+- A7 — `CLAUDE.md` nêu luật bằng vài câu, vẫn dưới 20 000 byte; số mục giữ nguyên.
+
+<a id="t-544"></a>
+### T-544 — Script chấm đầu vào và đầu ra của phiên
+
+**Vì sao.** Ba lần trong tháng 12, một phiên phải tự viết lại script đọc bản ghi phiên để trả lời *phiên này có tốn không, prompt này có tốt không*
+(2026-12-23 hai lần, 2026-12-24 một lần). Có số đo thì bảng chọn model ở T-543 mới sửa được theo thực tế.
+
+**Đọc:** `docs/prompt-guideline.md` mục chấm phiên · `scripts/check-commit-block.sh` (cách repo này đọc bản ghi phiên bằng python3) · script nháp nêu trong phiếu.
+
+**Được sửa:** `scripts/session-stats.sh`, `scripts/session-stats.test.sh` (mới), `.claude/commands/commands.md`. **Không đụng:** hook, cổng, script khác.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — `./scripts/session-stats.sh` in mỗi phiên một dòng: ngày, tên phiên, prompt mở đầu thuộc loại nào, model · effort đã chạy, số câu chủ repo gõ thêm, số câu sửa lại,
+  số câu *tiếp tục* trơn, số lần gọi `git commit`, context lớn nhất, số lần nén, tiền quy đổi theo giá công bố. Mặc định bảy ngày gần nhất; `--days N` đổi số ngày.
+- A2 — Cuối bảng có hai bảng gộp: theo loại prompt mở đầu, và theo model · effort.
+- A3 — Chỉ đọc file trên máy, không gọi mạng, không in nội dung prompt. Chạy xong dưới một phút trên bản ghi thật của repo.
+- A4 — Test dùng bản ghi giả: đếm đúng câu sửa lại, câu *tiếp tục*, lần nén; không tính tin của hook, lệnh gạch chéo và lượt của phiên phụ là câu chủ repo gõ; dòng JSON
+  hỏng không làm script dừng. Test đỏ khi bỏ từng luật đếm ấy.
+- A5 — `./scripts/gate.sh` xanh.
 
 <a id="t-538"></a>
 ### T-538 — Cấp mã việc và dọn dẹp bằng script
