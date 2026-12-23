@@ -519,7 +519,7 @@ cho thấy rời quán đơn giao tận nơi bị backend từ chối `delivery_
 *Đã gửi lượt gọi 5 · tổng 25.000đ*, trạm thêm 10 việc; *Đơn điện thoại* giao tận nơi cần hàng sau 10 phút ⇒ *Đã tạo đơn 4 · tổng 25.000đ*,
 đơn nổ ngay, hiện ở *Đơn đang làm 4* kèm địa chỉ, món, tổng, *10 việc chưa ra bàn* và nút *Rời quán đơn 4*; bấm ⇒ câu S-6 ở trên;
 (4) đã ghi; (5) gate dưới. **Còn lại (ngoài đợt này):** ~~bộ soạn chưa soạn combo và chưa xét `prerequisite_option_ids`~~ — xong ở
-`T-221` 2026-10-21 ([chi tiết](backlog.md#t-221)); rời quán đơn giao chờ **S-6**.
+`T-221` 2026-10-21 ([chi tiết](backlog_archive.md#t-221)); rời quán đơn giao chờ **S-6**.
 
 [↑ đầu file](#top)
 
@@ -635,7 +635,7 @@ lại.* **Còn lại:** `h1` màn QR là nhãn trơ của bàn (*5*); `/dat-mon`
 danh mục · mô tả · ảnh, không trường trả trước) đứng nguyên.
 
 *2026-10-21, chủ repo:* năm câu chữ khách đọc ở trên **được duyệt** (*"Câu chữ chờ duyệt: đồng ý"*), giữ nguyên; `h1` màn QR và `/dat-mon` công
-khai chuyển sang `T-222` ([chi tiết](backlog.md#t-222)).
+khai chuyển sang `T-222` ([chi tiết](backlog_archive.md#t-222)).
 
 [↑ đầu file](#top)
 
