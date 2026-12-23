@@ -2852,6 +2852,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/table-session-ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Khách chấm sao cho phiên bàn của mình.
+         * @description Lớp cong_khai (ADR-173 điểm 3 · 4 · 5). Xét hình trước: rating_ref đúng 32 chữ hex thường (sai trả invalid_request field rating_ref), device_key là UUID chữ thường 8-4-4-4-12 (sai trả invalid_request field device_key), stars nguyên 1…5 (sai trả invalid_request field stars). rating_ref không thuộc phiên nào trả table_session_not_found (404). Hạn: phiên chưa đóng, hoặc đã đóng mà ngày bán lúc mở phiên bằng ngày bán hiện tại (giờ của database); quá hạn trả table_session_feedback_closed (409). Máy đã có lượt hiện hành thì trong cùng giao dịch đánh replaced_at lên lượt ấy (kể cả lượt đã bị ẩn) rồi thêm lượt mới; số cũ giữ nguyên làm vết. Trả lượt hiện hành của máy.
+         */
+        post: operations["rateTableSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/table-session-ratings/{rating_ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Máy này còn chấm được không và đã chấm mấy sao.
+         * @description Lớp cong_khai (ADR-173 điểm 4). rating_ref sai hình trả invalid_request field rating_ref; device_key thiếu hay sai hình trả invalid_request field device_key. Mã không thuộc phiên nào trả table_session_not_found (404). can_rate theo cùng hàm hạn của cửa chấm; my_stars là sao của lượt hiện hành của chính máy, null khi máy chưa chấm. Không trả sao của máy khác.
+         */
+        get: operations["getTableSessionRatingStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/table-session-ratings/{table_session_rating_id}/hiding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chủ quán ẩn một lượt sao, có lý do.
+         * @description Lớp chu_quan (ADR-173 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field table_session_rating_id), reason 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field reason). Lượt không có trả table_session_rating_not_found (404); đã ẩn trả table_session_rating_already_hidden (409). Ẩn ghi lúc, người của phiên và lý do một lần, là UPDATE có vết (lý do mã cửa nhanxet/an_sao); không bỏ ẩn, không xoá. Không xét hạn ngày bán.
+         */
+        post: operations["hideTableSessionRating"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/table-session-notes/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ghi chú phiên bàn của chính người đọc trong một ngày bán.
+         * @description Lớp nguoi_quan (ADR-173 điểm 7). Chỉ ghi chú do chính người của phiên viết, của các phiên mở trong ngày bán được hỏi, chưa bị ẩn, theo thứ tự ghi. Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401).
+         */
+        get: operations["listMyTableSessionNotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/table-session-notes/{table_session_note_id}/hiding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chủ quán ẩn một ghi chú phiên bàn, có lý do.
+         * @description Lớp chu_quan (ADR-173 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field table_session_note_id), reason 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field reason). Ghi chú không có trả table_session_note_not_found (404); đã ẩn trả table_session_note_already_hidden (409). Ẩn ghi lúc, người của phiên và lý do một lần, là UPDATE có vết (lý do mã cửa nhanxet/an_ghi_chu); không bỏ ẩn, không xoá, không sửa chữ. Không xét hạn ngày bán.
+         */
+        post: operations["hideTableSessionNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/table-sessions/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sao và ghi chú của các phiên bàn trong một ngày bán.
+         * @description Lớp quay_hoac_chu_quan (ADR-173 điểm 7). Mỗi phiên mở trong ngày bán được hỏi mà có lượt sao hiện hành hoặc ghi chú hiện cho người đọc: bàn, giờ mở, giờ đóng (lúc ghi hoá đơn của phiên; null khi chưa đóng), từng lượt sao hiện hành (không cộng trung bình) và ghi chú, theo id phiên rồi id dòng. Chủ quán thấy cả dòng đã ẩn, kèm lúc, người và lý do; người đứng quầy không thấy dòng đã ẩn, và ba trường ẩn luôn null. Ngày cũ đọc được như ngày hiện tại. Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401); không đứng quầy và không phải chủ quán trả not_on_counter_duty (403).
+         */
+        get: operations["listTableSessionFeedback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/table-sessions/{table_session_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Người của quán ghi chú cho một phiên bàn.
+         * @description Lớp nguoi_quan (ADR-173 điểm 5 · 6). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field table_session_id), body 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field body). Người viết là người của phiên đăng nhập, thân không khai. Phiên không có trả table_session_not_found (404); quá hạn (cùng hàm hạn của cửa chấm sao) trả table_session_feedback_closed (409). Chữ không sửa được sau khi ghi.
+         */
+        post: operations["createTableSessionNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/table-sessions/{table_session_id}/bill-request": {
         parameters: {
             query?: never;
@@ -4400,6 +4540,8 @@ export interface components {
             session: components["schemas"]["TableProgressSession"] | null;
         };
         TableProgressSession: {
+            /** @description Mã để khách chấm sao cho phiên này (ADR-173 điểm 2); trang QR giữ nó để chấm cả sau khi phiên đóng. Không phải id phiên. */
+            rating_ref: components["schemas"]["RatingRef"];
             /** @description Nhãn các bàn của phiên, cùng thứ tự service-board. */
             tables: string[];
             items: components["schemas"]["ServiceBoardItem"][];
@@ -4416,6 +4558,95 @@ export interface components {
             orders_ahead: number | null;
             /** @description ADR-153 điểm 1 (QR-02): mỗi đơn chưa huỷ của phiên là một lượt, theo created_at rồi id đơn tăng dần. Tổng total_vnd các lượt khác awaiting_counter bằng lines_total_vnd. Rỗng là []. */
             rounds: components["schemas"]["TableProgressRound"][];
+        };
+        /** @description Mã phiên đưa cho khách để chấm sao (ADR-173 điểm 2); 32 chữ hex thường, database sinh, không đổi. */
+        RatingRef: string;
+        /** @description Khoá máy — UUID chữ thường trang QR tự sinh và giữ (ADR-173 điểm 3). */
+        DeviceKey: string;
+        TableSessionRatingInput: {
+            rating_ref: components["schemas"]["RatingRef"];
+            device_key: components["schemas"]["DeviceKey"];
+            stars: number;
+        };
+        /** @description Lượt hiện hành của máy; không mang id, khoá máy hay phiên. */
+        TableSessionRating: {
+            stars: number;
+            created_at: components["schemas"]["Instant"];
+        };
+        TableSessionRatingStatus: {
+            /** @description Còn trong hạn chấm (ADR-173 điểm 5). */
+            can_rate: boolean;
+            /** @description Sao của lượt hiện hành của chính máy; null khi máy chưa chấm. */
+            my_stars: number | null;
+        };
+        TableSessionNoteInput: {
+            body: string;
+        };
+        TableSessionHidingInput: {
+            reason: string;
+        };
+        TableSessionFeedbackRating: {
+            /** Format: int64 */
+            table_session_rating_id: number;
+            stars: number;
+            created_at: components["schemas"]["Instant"];
+            /** @description Lúc ẩn; null là chưa ẩn. */
+            hidden_at: components["schemas"]["Instant"] | null;
+            /** Format: int64 */
+            hidden_by_person_id: number | null;
+            hidden_reason: string | null;
+        };
+        TableSessionNote: {
+            /** Format: int64 */
+            table_session_note_id: number;
+            /** Format: int64 */
+            table_session_id: number;
+            /**
+             * Format: int64
+             * @description Người viết — người của phiên đăng nhập lúc ghi.
+             */
+            person_id: number;
+            person_name: string;
+            body: string;
+            created_at: components["schemas"]["Instant"];
+            /** @description Lúc ẩn; null là chưa ẩn. */
+            hidden_at: components["schemas"]["Instant"] | null;
+            /** Format: int64 */
+            hidden_by_person_id: number | null;
+            hidden_reason: string | null;
+        };
+        TableSessionFeedbackSession: {
+            /** Format: int64 */
+            table_session_id: number;
+            /** @description Nhãn các bàn của phiên, theo id bàn. */
+            tables: string[];
+            opened_at: components["schemas"]["Instant"];
+            /** @description Lúc ghi hoá đơn của phiên; null khi phiên chưa đóng. */
+            closed_at: components["schemas"]["Instant"] | null;
+            /** @description Từng lượt sao hiện hành, không cộng trung bình. Rỗng là []. */
+            ratings: components["schemas"]["TableSessionFeedbackRating"][];
+            /** @description Ghi chú của người quán. Rỗng là []. */
+            notes: components["schemas"]["TableSessionNote"][];
+        };
+        TableSessionFeedback: {
+            sale_date: components["schemas"]["SaleDate"];
+            read_at: components["schemas"]["Instant"];
+            sessions: components["schemas"]["TableSessionFeedbackSession"][];
+        };
+        MyTableSessionNote: {
+            /** Format: int64 */
+            table_session_note_id: number;
+            /** Format: int64 */
+            table_session_id: number;
+            /** @description Nhãn các bàn của phiên, theo id bàn. */
+            tables: string[];
+            body: string;
+            created_at: components["schemas"]["Instant"];
+        };
+        MyTableSessionNotes: {
+            sale_date: components["schemas"]["SaleDate"];
+            read_at: components["schemas"]["Instant"];
+            notes: components["schemas"]["MyTableSessionNote"][];
         };
         TableProgressRound: {
             /**
@@ -6215,7 +6446,7 @@ export interface components {
          * @description Mã lỗi công khai. FE quyết hiện gì theo mã, không theo status, không theo chữ. Mã của một luật do lát dựng cửa của luật ấy thêm (01-hop-dong-api.md §3).
          * @enum {string}
          */
-        ErrorCode: "favourite_line_not_found" | "favourite_set_not_found" | "favourite_limit_reached" | "delivery_address_limit_reached" | "delivery_address_not_found" | "leave_date_in_past" | "leave_notice_day_taken" | "leave_day_attendance_ticked" | "leave_notice_not_found" | "leave_notice_cancel_closed" | "arrival_notice_not_found" | "arrival_notice_replaced" | "identifier_invalid" | "contact_required" | "phone_taken" | "google_login_disabled" | "google_token_invalid" | "login_failed" | "menu_combo_not_found" | "menu_combo_hidden" | "menu_combo_image_missing" | "menu_combo_update_in_sales_hours" | "menu_combo_price_in_sales_hours" | "menu_combo_item_not_found" | "menu_combo_surcharge_in_sales_hours" | "combo_portions_mismatch" | "menu_category_not_found" | "menu_category_hidden" | "menu_category_name_taken" | "menu_item_already_in_category" | "menu_item_image_missing" | "expense_category_not_found" | "expense_not_found" | "expense_item_in_use" | "expense_category_in_use" | "expense_item_name_taken" | "expense_item_not_found" | "expense_item_not_stopped" | "expense_item_move_not_allowed" | "supply_item_already_linked" | "supply_item_stopped" | "supply_item_unit_already_set" | "supply_day_entry_already_recorded" | "supply_item_name_taken" | "supply_day_entry_not_found" | "assigned_task_guide_not_found" | "assigned_task_guide_hidden" | "assigned_task_guide_not_text" | "assigned_task_guide_file_missing" | "file_too_large" | "attendance_day_already_ticked" | "attendance_day_on_leave" | "attendance_day_not_live" | "attendance_day_not_found" | "training_record_not_found" | "training_record_hidden" | "staff_review_period_taken" | "staff_review_not_found" | "staff_review_hidden" | "staff_note_not_found" | "staff_note_hidden" | "assigned_task_not_found" | "person_not_found" | "assigned_task_hidden" | "assigned_task_already_done" | "assigned_task_not_done" | "supply_item_not_found" | "expense_category_name_taken" | "username_taken" | "email_taken" | "password_too_short" | "invalid_credentials" | "login_temporarily_blocked" | "verification_invalid" | "no_pending_email" | "verification_rate_limited" | "reset_token_invalid" | "account_not_pending" | "account_not_active" | "account_not_locked" | "account_person_is_owner" | "cross_origin_write" | "order_intake_already_paused" | "order_intake_not_paused" | "shop_already_blind" | "shop_not_blind" | "intake_state_changed" | "internal_error" | "invalid_request" | "unauthenticated" | "not_on_counter_duty" | "counter_duty_changed" | "owner_only" | "qr_code_not_current" | "dining_table_not_found" | "qr_code_issue_conflict" | "menu_item_name_conflict" | "menu_item_component_conflict" | "menu_component_name_conflict" | "menu_item_not_found" | "menu_option_not_found" | "option_group_not_found" | "menu_option_name_taken" | "menu_option_hidden" | "menu_option_not_hidden" | "menu_option_is_default" | "menu_component_not_found" | "menu_item_component_not_found" | "menu_item_discontinued" | "menu_item_not_discontinued" | "option_combination_invalid" | "message_recipient_invalid" | "station_message_not_found" | "quick_reminder_not_found" | "quick_note_not_found" | "quick_note_done" | "quick_note_recording_exists" | "quick_note_recording_missing" | "pay_rhythm_not_set" | "wage_entry_exists" | "wage_entry_not_found" | "submission_code_conflict" | "dining_table_needs_cleaning" | "dining_table_not_needing_cleaning" | "sales_order_not_found" | "order_callback_not_found" | "table_session_not_found" | "order_transition_not_allowed" | "table_session_transition_not_allowed" | "payment_parts_mismatch" | "debtor_name_mismatch" | "order_intake_paused" | "outside_selling_hours" | "shop_not_seeing_orders" | "delivery_jobs_not_made" | "debt_note_required" | "order_handover_mismatch" | "order_jobs_not_served" | "prepayment_balance_exceeded" | "bill_not_found" | "prepayment_not_found" | "bill_has_no_debt" | "debt_already_settled" | "debt_overpaid" | "order_not_prepayable" | "prepayment_already_received" | "opening_float_already_declared" | "cash_count_already_recorded" | "sale_day_reconciled" | "cash_day_incomplete" | "sale_day_not_reconciled" | "sale_day_already_reconciled" | "paper_ledger_missing" | "paper_position_already_entered" | "paper_ledger_already_declared" | "paper_entries_pending" | "gap_explanation_required" | "station_job_not_found" | "station_job_transition_not_allowed" | "production_batch_not_found" | "production_batch_already_rolled_back" | "production_batch_has_discarded_jobs" | "production_batch_has_served_units" | "station_job_has_wrong_make_note" | "transfer_source_not_available" | "transfer_target_not_waiting" | "wrong_make_note_not_allowed" | "wrong_make_note_not_found" | "wrong_make_note_already_cancelled" | "served_quantity_exceeds_made";
+        ErrorCode: "favourite_line_not_found" | "favourite_set_not_found" | "favourite_limit_reached" | "delivery_address_limit_reached" | "delivery_address_not_found" | "leave_date_in_past" | "leave_notice_day_taken" | "leave_day_attendance_ticked" | "leave_notice_not_found" | "leave_notice_cancel_closed" | "arrival_notice_not_found" | "arrival_notice_replaced" | "identifier_invalid" | "contact_required" | "phone_taken" | "google_login_disabled" | "google_token_invalid" | "login_failed" | "menu_combo_not_found" | "menu_combo_hidden" | "menu_combo_image_missing" | "menu_combo_update_in_sales_hours" | "menu_combo_price_in_sales_hours" | "menu_combo_item_not_found" | "menu_combo_surcharge_in_sales_hours" | "combo_portions_mismatch" | "menu_category_not_found" | "menu_category_hidden" | "menu_category_name_taken" | "menu_item_already_in_category" | "menu_item_image_missing" | "expense_category_not_found" | "expense_not_found" | "expense_item_in_use" | "expense_category_in_use" | "expense_item_name_taken" | "expense_item_not_found" | "expense_item_not_stopped" | "expense_item_move_not_allowed" | "supply_item_already_linked" | "supply_item_stopped" | "supply_item_unit_already_set" | "supply_day_entry_already_recorded" | "supply_item_name_taken" | "supply_day_entry_not_found" | "assigned_task_guide_not_found" | "assigned_task_guide_hidden" | "assigned_task_guide_not_text" | "assigned_task_guide_file_missing" | "file_too_large" | "attendance_day_already_ticked" | "attendance_day_on_leave" | "attendance_day_not_live" | "attendance_day_not_found" | "training_record_not_found" | "training_record_hidden" | "staff_review_period_taken" | "staff_review_not_found" | "staff_review_hidden" | "staff_note_not_found" | "staff_note_hidden" | "assigned_task_not_found" | "person_not_found" | "assigned_task_hidden" | "assigned_task_already_done" | "assigned_task_not_done" | "supply_item_not_found" | "expense_category_name_taken" | "username_taken" | "email_taken" | "password_too_short" | "invalid_credentials" | "login_temporarily_blocked" | "verification_invalid" | "no_pending_email" | "verification_rate_limited" | "reset_token_invalid" | "account_not_pending" | "account_not_active" | "account_not_locked" | "account_person_is_owner" | "cross_origin_write" | "order_intake_already_paused" | "order_intake_not_paused" | "shop_already_blind" | "shop_not_blind" | "intake_state_changed" | "internal_error" | "invalid_request" | "unauthenticated" | "not_on_counter_duty" | "counter_duty_changed" | "owner_only" | "qr_code_not_current" | "dining_table_not_found" | "qr_code_issue_conflict" | "menu_item_name_conflict" | "menu_item_component_conflict" | "menu_component_name_conflict" | "menu_item_not_found" | "menu_option_not_found" | "option_group_not_found" | "menu_option_name_taken" | "menu_option_hidden" | "menu_option_not_hidden" | "menu_option_is_default" | "menu_component_not_found" | "menu_item_component_not_found" | "menu_item_discontinued" | "menu_item_not_discontinued" | "option_combination_invalid" | "message_recipient_invalid" | "station_message_not_found" | "quick_reminder_not_found" | "quick_note_not_found" | "quick_note_done" | "quick_note_recording_exists" | "quick_note_recording_missing" | "pay_rhythm_not_set" | "wage_entry_exists" | "wage_entry_not_found" | "submission_code_conflict" | "dining_table_needs_cleaning" | "dining_table_not_needing_cleaning" | "sales_order_not_found" | "order_callback_not_found" | "table_session_not_found" | "table_session_feedback_closed" | "table_session_rating_not_found" | "table_session_note_not_found" | "table_session_rating_already_hidden" | "table_session_note_already_hidden" | "order_transition_not_allowed" | "table_session_transition_not_allowed" | "payment_parts_mismatch" | "debtor_name_mismatch" | "order_intake_paused" | "outside_selling_hours" | "shop_not_seeing_orders" | "delivery_jobs_not_made" | "debt_note_required" | "order_handover_mismatch" | "order_jobs_not_served" | "prepayment_balance_exceeded" | "bill_not_found" | "prepayment_not_found" | "bill_has_no_debt" | "debt_already_settled" | "debt_overpaid" | "order_not_prepayable" | "prepayment_already_received" | "opening_float_already_declared" | "cash_count_already_recorded" | "sale_day_reconciled" | "cash_day_incomplete" | "sale_day_not_reconciled" | "sale_day_already_reconciled" | "paper_ledger_missing" | "paper_position_already_entered" | "paper_ledger_already_declared" | "paper_entries_pending" | "gap_explanation_required" | "station_job_not_found" | "station_job_transition_not_allowed" | "production_batch_not_found" | "production_batch_already_rolled_back" | "production_batch_has_discarded_jobs" | "production_batch_has_served_units" | "station_job_has_wrong_make_note" | "transfer_source_not_available" | "transfer_target_not_waiting" | "wrong_make_note_not_allowed" | "wrong_make_note_not_found" | "wrong_make_note_already_cancelled" | "served_quantity_exceeds_made";
         /** @description Hình lỗi chung của mọi lời từ chối (01-hop-dong-api.md §3). */
         Error: {
             code: components["schemas"]["ErrorCode"];
@@ -12798,6 +13029,241 @@ export interface operations {
             };
         };
     };
+    rateTableSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableSessionRatingInput"];
+            };
+        };
+        responses: {
+            /** @description Lượt hiện hành của máy vừa chấm. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableSessionRating"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getTableSessionRatingStatus: {
+        parameters: {
+            query: {
+                device_key: components["schemas"]["DeviceKey"];
+            };
+            header?: never;
+            path: {
+                rating_ref: components["schemas"]["RatingRef"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kết quả hiện tại. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableSessionRatingStatus"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    hideTableSessionRating: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_session_rating_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableSessionHidingInput"];
+            };
+        };
+        responses: {
+            /** @description Lượt sao vừa ẩn. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableSessionFeedbackRating"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listMyTableSessionNotes: {
+        parameters: {
+            query?: {
+                /** @description Ngày bán YYYY-MM-DD; vắng là ngày bán hiện tại (database quyết). Sai hình trả invalid_request field sale_date. */
+                sale_date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kết quả hiện tại. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTableSessionNotes"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    hideTableSessionNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_session_note_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableSessionHidingInput"];
+            };
+        };
+        responses: {
+            /** @description Ghi chú vừa ẩn. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableSessionNote"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listTableSessionFeedback: {
+        parameters: {
+            query?: {
+                /** @description Ngày bán YYYY-MM-DD; vắng là ngày bán hiện tại (database quyết). Sai hình trả invalid_request field sale_date. */
+                sale_date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kết quả hiện tại. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableSessionFeedback"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createTableSessionNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableSessionNoteInput"];
+            };
+        };
+        responses: {
+            /** @description Ghi chú vừa ghi. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableSessionNote"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     requestBill: {
         parameters: {
             query?: never;
@@ -14557,7 +15023,7 @@ export const refundRequestSource_method_codeValues: ReadonlyArray<FlattenedDeepR
 export const prepaymentReturnRequestMethod_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PrepaymentReturnRequest"]["method_code"]> = ["cash", "transfer"];
 export const paperEntryRequestKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaperEntryRequest"]["kind"]> = ["table", "takeaway"];
 export const paperEntryRequestHandover_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaperEntryRequest"]["handover_code"]> = ["shop_pickup", "door_delivery"];
-export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ErrorCode"]> = ["favourite_line_not_found", "favourite_set_not_found", "favourite_limit_reached", "delivery_address_limit_reached", "delivery_address_not_found", "leave_date_in_past", "leave_notice_day_taken", "leave_day_attendance_ticked", "leave_notice_not_found", "leave_notice_cancel_closed", "arrival_notice_not_found", "arrival_notice_replaced", "identifier_invalid", "contact_required", "phone_taken", "google_login_disabled", "google_token_invalid", "login_failed", "menu_combo_not_found", "menu_combo_hidden", "menu_combo_image_missing", "menu_combo_update_in_sales_hours", "menu_combo_price_in_sales_hours", "menu_combo_item_not_found", "menu_combo_surcharge_in_sales_hours", "combo_portions_mismatch", "menu_category_not_found", "menu_category_hidden", "menu_category_name_taken", "menu_item_already_in_category", "menu_item_image_missing", "expense_category_not_found", "expense_not_found", "expense_item_in_use", "expense_category_in_use", "expense_item_name_taken", "expense_item_not_found", "expense_item_not_stopped", "expense_item_move_not_allowed", "supply_item_already_linked", "supply_item_stopped", "supply_item_unit_already_set", "supply_day_entry_already_recorded", "supply_item_name_taken", "supply_day_entry_not_found", "assigned_task_guide_not_found", "assigned_task_guide_hidden", "assigned_task_guide_not_text", "assigned_task_guide_file_missing", "file_too_large", "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "training_record_not_found", "training_record_hidden", "staff_review_period_taken", "staff_review_not_found", "staff_review_hidden", "staff_note_not_found", "staff_note_hidden", "assigned_task_not_found", "person_not_found", "assigned_task_hidden", "assigned_task_already_done", "assigned_task_not_done", "supply_item_not_found", "expense_category_name_taken", "username_taken", "email_taken", "password_too_short", "invalid_credentials", "login_temporarily_blocked", "verification_invalid", "no_pending_email", "verification_rate_limited", "reset_token_invalid", "account_not_pending", "account_not_active", "account_not_locked", "account_person_is_owner", "cross_origin_write", "order_intake_already_paused", "order_intake_not_paused", "shop_already_blind", "shop_not_blind", "intake_state_changed", "internal_error", "invalid_request", "unauthenticated", "not_on_counter_duty", "counter_duty_changed", "owner_only", "qr_code_not_current", "dining_table_not_found", "qr_code_issue_conflict", "menu_item_name_conflict", "menu_item_component_conflict", "menu_component_name_conflict", "menu_item_not_found", "menu_option_not_found", "option_group_not_found", "menu_option_name_taken", "menu_option_hidden", "menu_option_not_hidden", "menu_option_is_default", "menu_component_not_found", "menu_item_component_not_found", "menu_item_discontinued", "menu_item_not_discontinued", "option_combination_invalid", "message_recipient_invalid", "station_message_not_found", "quick_reminder_not_found", "quick_note_not_found", "quick_note_done", "quick_note_recording_exists", "quick_note_recording_missing", "pay_rhythm_not_set", "wage_entry_exists", "wage_entry_not_found", "submission_code_conflict", "dining_table_needs_cleaning", "dining_table_not_needing_cleaning", "sales_order_not_found", "order_callback_not_found", "table_session_not_found", "order_transition_not_allowed", "table_session_transition_not_allowed", "payment_parts_mismatch", "debtor_name_mismatch", "order_intake_paused", "outside_selling_hours", "shop_not_seeing_orders", "delivery_jobs_not_made", "debt_note_required", "order_handover_mismatch", "order_jobs_not_served", "prepayment_balance_exceeded", "bill_not_found", "prepayment_not_found", "bill_has_no_debt", "debt_already_settled", "debt_overpaid", "order_not_prepayable", "prepayment_already_received", "opening_float_already_declared", "cash_count_already_recorded", "sale_day_reconciled", "cash_day_incomplete", "sale_day_not_reconciled", "sale_day_already_reconciled", "paper_ledger_missing", "paper_position_already_entered", "paper_ledger_already_declared", "paper_entries_pending", "gap_explanation_required", "station_job_not_found", "station_job_transition_not_allowed", "production_batch_not_found", "production_batch_already_rolled_back", "production_batch_has_discarded_jobs", "production_batch_has_served_units", "station_job_has_wrong_make_note", "transfer_source_not_available", "transfer_target_not_waiting", "wrong_make_note_not_allowed", "wrong_make_note_not_found", "wrong_make_note_already_cancelled", "served_quantity_exceeds_made"];
+export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ErrorCode"]> = ["favourite_line_not_found", "favourite_set_not_found", "favourite_limit_reached", "delivery_address_limit_reached", "delivery_address_not_found", "leave_date_in_past", "leave_notice_day_taken", "leave_day_attendance_ticked", "leave_notice_not_found", "leave_notice_cancel_closed", "arrival_notice_not_found", "arrival_notice_replaced", "identifier_invalid", "contact_required", "phone_taken", "google_login_disabled", "google_token_invalid", "login_failed", "menu_combo_not_found", "menu_combo_hidden", "menu_combo_image_missing", "menu_combo_update_in_sales_hours", "menu_combo_price_in_sales_hours", "menu_combo_item_not_found", "menu_combo_surcharge_in_sales_hours", "combo_portions_mismatch", "menu_category_not_found", "menu_category_hidden", "menu_category_name_taken", "menu_item_already_in_category", "menu_item_image_missing", "expense_category_not_found", "expense_not_found", "expense_item_in_use", "expense_category_in_use", "expense_item_name_taken", "expense_item_not_found", "expense_item_not_stopped", "expense_item_move_not_allowed", "supply_item_already_linked", "supply_item_stopped", "supply_item_unit_already_set", "supply_day_entry_already_recorded", "supply_item_name_taken", "supply_day_entry_not_found", "assigned_task_guide_not_found", "assigned_task_guide_hidden", "assigned_task_guide_not_text", "assigned_task_guide_file_missing", "file_too_large", "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "training_record_not_found", "training_record_hidden", "staff_review_period_taken", "staff_review_not_found", "staff_review_hidden", "staff_note_not_found", "staff_note_hidden", "assigned_task_not_found", "person_not_found", "assigned_task_hidden", "assigned_task_already_done", "assigned_task_not_done", "supply_item_not_found", "expense_category_name_taken", "username_taken", "email_taken", "password_too_short", "invalid_credentials", "login_temporarily_blocked", "verification_invalid", "no_pending_email", "verification_rate_limited", "reset_token_invalid", "account_not_pending", "account_not_active", "account_not_locked", "account_person_is_owner", "cross_origin_write", "order_intake_already_paused", "order_intake_not_paused", "shop_already_blind", "shop_not_blind", "intake_state_changed", "internal_error", "invalid_request", "unauthenticated", "not_on_counter_duty", "counter_duty_changed", "owner_only", "qr_code_not_current", "dining_table_not_found", "qr_code_issue_conflict", "menu_item_name_conflict", "menu_item_component_conflict", "menu_component_name_conflict", "menu_item_not_found", "menu_option_not_found", "option_group_not_found", "menu_option_name_taken", "menu_option_hidden", "menu_option_not_hidden", "menu_option_is_default", "menu_component_not_found", "menu_item_component_not_found", "menu_item_discontinued", "menu_item_not_discontinued", "option_combination_invalid", "message_recipient_invalid", "station_message_not_found", "quick_reminder_not_found", "quick_note_not_found", "quick_note_done", "quick_note_recording_exists", "quick_note_recording_missing", "pay_rhythm_not_set", "wage_entry_exists", "wage_entry_not_found", "submission_code_conflict", "dining_table_needs_cleaning", "dining_table_not_needing_cleaning", "sales_order_not_found", "order_callback_not_found", "table_session_not_found", "table_session_feedback_closed", "table_session_rating_not_found", "table_session_note_not_found", "table_session_rating_already_hidden", "table_session_note_already_hidden", "order_transition_not_allowed", "table_session_transition_not_allowed", "payment_parts_mismatch", "debtor_name_mismatch", "order_intake_paused", "outside_selling_hours", "shop_not_seeing_orders", "delivery_jobs_not_made", "debt_note_required", "order_handover_mismatch", "order_jobs_not_served", "prepayment_balance_exceeded", "bill_not_found", "prepayment_not_found", "bill_has_no_debt", "debt_already_settled", "debt_overpaid", "order_not_prepayable", "prepayment_already_received", "opening_float_already_declared", "cash_count_already_recorded", "sale_day_reconciled", "cash_day_incomplete", "sale_day_not_reconciled", "sale_day_already_reconciled", "paper_ledger_missing", "paper_position_already_entered", "paper_ledger_already_declared", "paper_entries_pending", "gap_explanation_required", "station_job_not_found", "station_job_transition_not_allowed", "production_batch_not_found", "production_batch_already_rolled_back", "production_batch_has_discarded_jobs", "production_batch_has_served_units", "station_job_has_wrong_make_note", "transfer_source_not_available", "transfer_target_not_waiting", "wrong_make_note_not_allowed", "wrong_make_note_not_found", "wrong_make_note_already_cancelled", "served_quantity_exceeds_made"];
 export const favouriteSetInputKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSetInput"]["kind"]> = ["rieng", "da_luu"];
 export const favouriteSetImageKeyValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSetImageKey"]> = ["suat-trung", "suat-gio", "suat-day-du", "day-du-trung-chin", "dia-banh-cuon", "banh-cuon-canh", "gio", "banh-trung", "mam-combo"];
 export const favouriteSetKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSet"]["kind"]> = ["rieng", "da_luu"];

@@ -7,6 +7,11 @@ import type { components } from "@/lib/api/schema";
 
 type K = components["schemas"];
 export type OCong = K["AttendanceDay"];
+/** *N ngày có công · M ô đã huỷ*: đếm ô backend trả, một người một ngày chỉ có một ô sống. */
+export function chuSoCong(rows: OCong[], thang = "") {
+  const song = rows.filter((o) => o.cancelled_at === null).length, huy = rows.length - song;
+  return `${song} ngày có công${thang}${huy ? ` · ${huy} ô đã huỷ` : ""}`;
+}
 export const canDocLaiCong = (f: ApiFailure) => f.kind !== "rejected" || [
   "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "person_not_found",
 ].includes(f.code);

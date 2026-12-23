@@ -39,6 +39,7 @@ import (
 	"banhcuon/be/internal/nhacnhanh"
 	"banhcuon/be/internal/nhandon"
 	"banhcuon/be/internal/nhanvien"
+	"banhcuon/be/internal/nhanxet"
 	"banhcuon/be/internal/platform/realtime"
 	"banhcuon/be/internal/taikhoan"
 	"banhcuon/be/internal/testhelper"
@@ -558,6 +559,40 @@ var cacCaVet = []caVet{
 		id := c.id(t, "INSERT INTO shop.quick_note(body,created_by_person_id) VALUES ('test-ghi',$1) RETURNING id", c.chu)
 		return dichVet{"quick_note", id, c.chu, "hidden_at", nil, "mốc", func() {
 			status, body := c.goi(t, "POST", fmt.Sprintf("/quick-notes/%d/hiding", id), c.chu, nil)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	// Ba cửa sửa của nhận xét phiên bàn (T-521, ADR-173; TestI018_TapCuaSuaKhopTapCa đòi). Lý do vết là mã cửa; chấm lại của
+	// khách qua cửa công khai không có người (bước 71 miễn người cho table_session_rating).
+	{"nhanxet/cham_sao", func(t *testing.T, c canh) dichVet {
+		c.srv = nhanxetSrv(t, c)
+		phien := c.id(t, "INSERT INTO shop.table_session(status) VALUES ('open') RETURNING id")
+		const may = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+		id := c.id(t, "INSERT INTO shop.table_session_rating(table_session_id,device_key,stars) VALUES ($1,$2,4) RETURNING id", phien, may)
+		var ref string
+		if err := c.owner.QueryRow(c.ctx, "SELECT rating_ref FROM shop.table_session WHERE id=$1", phien).Scan(&ref); err != nil {
+			t.Fatal(err)
+		}
+		return dichVet{"table_session_rating", id, 0, "replaced_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", "/table-session-ratings", 0, map[string]any{"rating_ref": ref, "device_key": may, "stars": 2})
+			canDat(t, traLoi{status: status, body: body}, 201)
+		}}
+	}},
+	{"nhanxet/an_sao", func(t *testing.T, c canh) dichVet {
+		c.srv = nhanxetSrv(t, c)
+		phien := c.id(t, "INSERT INTO shop.table_session(status) VALUES ('open') RETURNING id")
+		id := c.id(t, "INSERT INTO shop.table_session_rating(table_session_id,device_key,stars) VALUES ($1,'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',3) RETURNING id", phien)
+		return dichVet{"table_session_rating", id, c.chu, "hidden_reason", nil, "test-chấm nhầm", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/table-session-ratings/%d/hiding", id), c.chu, map[string]any{"reason": "test-chấm nhầm"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"nhanxet/an_ghi_chu", func(t *testing.T, c canh) dichVet {
+		c.srv = nhanxetSrv(t, c)
+		phien := c.id(t, "INSERT INTO shop.table_session(status) VALUES ('open') RETURNING id")
+		id := c.id(t, "INSERT INTO shop.table_session_note(table_session_id,person_id,body) VALUES ($1,$2,'test-ghi') RETURNING id", phien, c.chu)
+		return dichVet{"table_session_note", id, c.chu, "hidden_reason", nil, "test-ghi nhầm", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/table-session-notes/%d/hiding", id), c.chu, map[string]any{"reason": "test-ghi nhầm"})
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
@@ -1304,6 +1339,17 @@ func ghinhanhSrv(t *testing.T, c canh) *httptest.Server {
 	r := gin.New()
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
 	ghinhanh.Routes(r, ghinhanh.NewService(c.pool))
+	srv := httptest.NewServer(r)
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// nhanxetSrv dựng router riêng cho miền nhanxet (T-521), cùng cách ghinhanhSrv.
+func nhanxetSrv(t *testing.T, c canh) *httptest.Server {
+	t.Helper()
+	r := gin.New()
+	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+	nhanxet.Routes(r, nhanxet.NewService(c.pool))
 	srv := httptest.NewServer(r)
 	t.Cleanup(srv.Close)
 	return srv

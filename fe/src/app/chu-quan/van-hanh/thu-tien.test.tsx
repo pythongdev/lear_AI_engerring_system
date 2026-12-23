@@ -1,5 +1,5 @@
 // T-512 (phần B của T-227) — tính tiền, thu tiền (đóng phiên) và dọn bàn trên trang Vận hành. Claude, 2026-12-20.
-// VH3-05 (ADR-172): khối *Thu tiền và dọn bàn* thành hai nhóm *Thu tiền* và *Dọn bàn* của Việc tiếp theo; ca dời, không xoá.
+// VH3-05 (ADR-176): khối *Thu tiền và dọn bàn* thành hai nhóm *Thu tiền* và *Dọn bàn* của Việc tiếp theo; ca dời, không xoá.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { voiBackend, type GoiDen } from "@/components/tai-khoan/test-utils";

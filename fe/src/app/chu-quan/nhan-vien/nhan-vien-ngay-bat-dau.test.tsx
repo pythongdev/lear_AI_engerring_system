@@ -22,7 +22,7 @@ function mo(opts: { ghi?: () => Reply | Promise<Reply>; doc?: (n: number) => Rep
   }}><Khung /></ApiProvider>); return calls;
 }
 async function formSua() {
-  fireEvent.click(await screen.findByRole("button", { name: "Sửa ngày bắt đầu Hoa" }));
+  const nut = await screen.findByRole("button", { name: "Sửa ngày bắt đầu Hoa" }); nut.focus(); fireEvent.click(nut);
   return screen.getByRole("form", { name: "Sửa ngày bắt đầu Hoa" });
 }
 const input = (f: HTMLElement) => within(f).getByLabelText("Ngày bắt đầu");
@@ -36,6 +36,14 @@ describe("NV-10 — sửa ngày bắt đầu", () => {
     expect(calls.filter((g) => g.method === "PUT")).toEqual([{ method: "PUT", path: "/api/people/3/start-date", body: { start_date: "2025-02-02" } }]);
     expect(calls.filter((g) => g.method === "GET")).toHaveLength(2);
     expect((input(await formSua()) as HTMLInputElement).value).toBe("2025-02-03");
+  });
+  it("NV2-06: mở ngăn có tên, chân ngăn Huỷ và Lưu; Huỷ không gửi, focus về nút mở", async () => {
+    const calls = mo(); const f = await formSua();
+    expect(screen.getByRole("dialog", { name: "Sửa ngày bắt đầu Hoa" }).getAttribute("data-component")).toBe("NganDay");
+    expect(within(within(f).getByRole("group", { name: "Lưu hoặc huỷ" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Huỷ", "Lưu"]);
+    fireEvent.click(within(f).getByRole("button", { name: "Huỷ" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Sửa ngày bắt đầu Hoa" })));
+    expect(screen.queryByRole("dialog")).toBeNull(); expect(calls.some((g) => g.method === "PUT")).toBe(false);
   });
   it("Xoá ngày gửi null và đọc lại", async () => {
     const calls = mo(); const f = await formSua(); fireEvent.click(within(f).getByRole("button", { name: "Xoá ngày" }));

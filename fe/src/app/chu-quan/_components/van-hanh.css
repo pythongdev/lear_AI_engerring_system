@@ -68,7 +68,7 @@
 .trang-van-hanh .vh-bao-nut { margin-top:8px; min-height:44px; }
 
 /* VH3-02 — thanh còn thiếu dính dưới đầu trang (bản thử v3 ThanhConThieu): năm ô đều nhau, chạm → khối bếp.
-   Thay dải bốn thẻ số và thanh nhảy của VH-04 (ADR-172). */
+   Thay dải bốn thẻ số và thanh nhảy của VH-04 (ADR-176). */
 .trang-van-hanh .vh-thanh-thieu {
   position:sticky; top:var(--vh-dau-h, 72px); z-index:4; display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
   gap:4px; padding:8px 12px; background:var(--vh-bg); border-bottom:1px solid var(--vh-line);
@@ -232,7 +232,7 @@
 .trang-van-hanh .vh-chon-so { padding:8px 0; border-bottom:1px solid var(--vh-line); }
 .trang-van-hanh .vh-chon-so p { margin:0 0 8px; }
 
-/* VH3-07 (ADR-172, bản thử v3 TungBan + LocTrangThai): sáu ô lọc, thẻ bàn theo trạng thái, một hàng nút. */
+/* VH3-07 (ADR-176, bản thử v3 TungBan + LocTrangThai): sáu ô lọc, thẻ bàn theo trạng thái, một hàng nút. */
 .trang-van-hanh .vh-loc { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
 .trang-van-hanh .vh-loc button { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:44px; padding:8px 12px; border:1px solid var(--vh-line); border-radius:12px; background:var(--vh-card); color:var(--vh-text); text-align:left; }
 .trang-van-hanh .vh-loc button[aria-pressed="true"] { border-color:var(--vh-accent); background:var(--vh-warning-bg); }
@@ -287,3 +287,21 @@
 .trang-van-hanh .table-tile.st-don, .trang-van-hanh .table-tile.st-chua { border-style:dashed; }
 .trang-van-hanh .table-tile.st-trong { background:var(--vh-vacant-bg); color:var(--vh-vacant-ink); }
 .trang-van-hanh .table-tile.mo { opacity:.45; }
+
+/* T-523: khối Nhận xét hôm nay — mỗi phiên một mục, dòng sao và ghi chú dùng .vh-rows; nút 44 px (.vh-sm).
+   Sao vẽ bằng ký tự ★ ☆ màu nhấn kèm chữ *N sao*; dòng đã ẩn ghi chữ *đã ẩn · lý do*, không chỉ bằng màu (ADR-152 điểm 4). */
+.trang-van-hanh .vh-nx { border-top:1px solid var(--vh-line); padding-top:8px; }
+.trang-van-hanh .vh-nx-dau { display:flex; align-items:center; gap:12px; justify-content:space-between; }
+.trang-van-hanh .vh-nx-dau small { display:block; color:var(--vh-muted); font-size:14px; }
+.trang-van-hanh .vh-nx .vh-rows li:first-child { border-top:0; }
+.trang-van-hanh .vh-sao { color:var(--vh-accent); font-size:16px; letter-spacing:0; }
+.trang-van-hanh .vh-nx-chu { margin:0; color:var(--vh-text); overflow-wrap:anywhere; white-space:pre-wrap; }
+.trang-van-hanh .vh-da-an { font-weight:600; color:var(--vh-text); }
+.trang-van-hanh .vh-nx-nhan { display:block; font-weight:600; margin:8px 0 4px; }
+.trang-van-hanh .vh-nx-o {
+  width:100%; min-height:88px; padding:12px; font-size:16px; color:var(--vh-text);
+  background:var(--vh-bg); border:1px solid var(--vh-line); border-radius:8px;
+}
+.trang-van-hanh .vh-nx-loi { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.trang-van-hanh .vh-nx-loi p { margin:0; }
+.trang-van-hanh .vh-nx .vh-sm { min-width:44px; }

@@ -10450,44 +10450,114 @@ tệp (ADR-142), khoá ở `menu_item.image_code` · `menu_combo.image_code`; ha
 
 **Applies to:** `YEUTHICHMOI-14` · ADR-169 · ADR-145 · ADR-142 · ADR-084.
 
-## ADR-172 — Trang Vận hành bày theo vòng đời một bàn (bản thử v3); khối trùng bỏ, mỗi việc một chỗ
+## ADR-172 — Trang Nhân viên theo bản thử v2: trang chính chỉ còn việc chờ và danh sách tick công, chi tiết dời vào ngăn
 
-**Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `VH3-01`, mức **L1**). Chủ repo nhận bố cục: *"ok với v3 hãy làm task
-để chuyển thành code có thể làm thành backlog"* (T-526), và trả lời bảy câu để mở cùng ngày qua hộp chọn (ghi nguyên văn ở
-`work/backlog_done/backlog-van-hanh-v3.md` → VH3-01). Phần *Decision* không do chủ repo trả lời là cách đọc của Claude theo bản thiết kế.
+**Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `NV2-01`, mức **L1**). Chủ repo nhận bố cục cùng ngày: *"commit đi, viết
+backlog để code theo html docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html"*, rồi chọn đề xuất của Claude ở cả
+tám câu NV2-01 (hỏi bằng câu hỏi có lựa chọn, 2026-12-22).
 
-**Context:** Lane VH (2026-12-09…12-11) và T-334 · T-512 · T-514 dựng trang `/chu-quan/van-hanh` thành chín khối: dải bốn thẻ
-số, thanh nhảy năm mục, *Tổng thiếu theo bàn* (thẻ *Tổng còn thiếu* + thẻ từng bàn), *Cộng thử ghép đơn* (chứa hàng chờ và bàn
-sắp phục vụ), *Thu tiền và dọn bàn*, *Bàn đang phục vụ*, *Sơ đồ bàn*, hai *Lịch sử*. Cùng một số (còn thiếu, đơn chờ, bàn đang
-phục vụ) hiện ở hai ba chỗ, và một bàn bị rải ở năm khối. Bản thử v3
-(`docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v3.html`, commit `c2213da0`) gom lại theo câu *bây giờ cần làm gì*.
+**Context:** Trang `/chu-quan/nhan-vien` đo ở 390 px ngày 2026-12-22 cao khoảng 11.300 px, mở một hồ sơ thì khoảng 16.500 px:
+bốn thẻ số xếp chồng, mỗi người sáu cặp chi tiết, hồ sơ chèn giữa trang với chín phần, lịch chấm công 31 dòng, tài khoản trải
+cuối trang. Bản thử v2 (`docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html`, commit `60ca0937`) bớt dòng ở trang
+chính — điều ADR-152 điểm 7 bảo phải hỏi chủ repo trước.
 
 **Decision:**
-1. **Bố cục, từ trên xuống:** đầu trang + báo (giữ VH-03) → **thanh còn thiếu** dính năm ô → **Việc tiếp theo** bốn nhóm theo
-   vòng đời một bàn (Duyệt → Bàn đang phục vụ → Thu tiền → Dọn bàn) → **Bếp cần làm** (chỉ *Thử thêm bàn*, bảng so sánh, ghi
-   chú trứng và nhiều nhân) → **Từng bàn** (sáu ô lọc, bốn dạng Thẻ · Danh sách · Gọn · Sơ đồ).
-2. **Mỗi việc một chỗ.** Tổng còn thiếu chỉ ở thanh; đơn chờ chỉ ở nhóm Duyệt; cộng thử một bàn chỉ ở *Thử thêm bàn*; mọi thứ
-   của một bàn ở thẻ bàn. Bỏ: thẻ số, thanh nhảy, *Cộng thử ghép đơn*, thẻ *Tổng còn thiếu* và thẻ bàn của Tổng thiếu, *Bàn đang
-   phục vụ*, *Lịch sử* cả ngày, khối *Thu tiền và dọn bàn*, *Sơ đồ bàn* khối riêng, ngăn *Đem ra* chạm từng ô.
-3. **Đem ra một lệnh cho cả bàn** qua ngăn *Chọn số*; nút số dừng ở số bếp đã báo xong (chủ repo, câu 2), không có *Hoàn tác*
-   (câu 3). Trang đọc thêm số bếp làm xong khi mở, kéo cùng nhịp hàng chờ (câu 1). Nguồn là `GET /production-board`
-   (Claude chọn khi làm `VH3-04`, 2026-12-22, thay `GET /counter/station-jobs` ghi lúc đầu): cửa công khai, đã gom sẵn `made`
-   theo từng bàn ở `rows[].parts[]` đúng khoá gom (trạm, thành phần, nhân) mà `POST /served-marks` nhận, và là nguồn ngăn
-   ghi đem ra cũ đã dùng; `station-jobs` trả từng việc trạm, FE sẽ phải tự đếm trạng thái để ra cùng số. Một thứ qua nhiều trạm thì phần
-   đem ra được là nhỏ nhất của `made` qua mọi hàng trạm khớp; thân `POST /served-marks` gửi mỗi hàng trạm cùng `quantity`.
-4. *Chờ N phút* là `read_at − first_ordered_at`, FE trừ giờ chỉ để hiện (câu 4). *Cộng thử* chỉ đơn có bàn (câu 5). Sơ đồ bốn
-   cột (câu 7). T-449 · T-463 làm sau lane, gắn vào nhóm Duyệt, thẻ bàn và nhóm *Cần gọi lại* đứng trước Duyệt (câu 6).
-5. **Giữ nguyên** mọi luật dữ liệu của màn: nguồn đọc, lớp quyền `quay_hoac_chu_quan`, hàng chờ chạy khi bảng phục vụ lỗi
-   (T-334), khoảng mù chỉ khép khi bấm, ghi xong chỉ invalidate (ADR-102), tiền nguyên số backend, FE chỉ cộng đếm, thang
-   ADR-152. Ca test của khối bỏ **dời** sang khối nhận việc, không xoá.
+1. **Bố cục.** Đầu trang (một nút đọc lại) → *Cần xử lý* (chỉ khi có việc) → *Người làm* → dòng *Tài khoản đăng nhập*. Hồ sơ,
+   ô công, tài khoản, form và xác nhận mở bằng `NganDay`. Không mất dòng dữ liệu nào: sáu cặp chi tiết mỗi người, chín phần hồ
+   sơ và bốn nhóm tài khoản **dời** vào ngăn. Đây là sửa đổi ADR-152 điểm 7 cho riêng trang này.
+2. **Hồ sơ là ngăn, giữ `?nguoi=`.** `?nguoi=` hợp lệ mở ngăn; đóng ngăn xoá tham số bằng `router.replace`; `?thang=` vẫn chọn
+   tháng của mục Chấm công; mục đang mở trong ngăn không lên URL; giá trị lạ vẫn báo ở trang chính.
+3. **Ô lọc *Cần chú ý*** = người còn việc quá hạn hoặc đang *Cần đào tạo*. Cách bày, không phải luật quán.
+4. **Một nút đọc lại** ở đầu trang đọc lại mọi nguồn của trang chính; nguồn lỗi báo trong một `Alert` dưới đầu trang, nói đúng
+   nguồn kèm mốc bản cũ; số phụ thuộc nguồn lỗi hiện `–`, không thành 0. Trong ngăn hồ sơ mỗi mục giữ nút đọc lại riêng.
+5. **Việc quá hạn lên *Cần xử lý*:** mỗi người một dòng *{tên} · N việc quá hạn*, chạm mở hồ sơ ở mục *Việc được giao*.
+6. **Dạng xem mặc định *Danh sách*;** *Thẻ* và *Gọn* vẫn còn, không nhớ qua lần mở trang.
+7. **Lịch tháng là lưới bảy cột ở mọi bề rộng**, mỗi ngày một nút ≥ 44 px có dấu; chi tiết ô hiện trong ngăn khi chạm ngày.
+   Thay lựa chọn danh sách 31 dòng của NV-15 (ADR-152 điểm 10 vẫn áp cho bảng dữ liệu khác).
+8. **Màn rộng bỏ bảng tám cột**, dùng cùng ba dạng xem trong vùng rộng hơn; ngăn thành hộp giữa màn theo `NganDay`.
+9. **Tick ngay ở danh sách:** mỗi dòng có nút tick/huỷ ô công **hôm nay** (cùng hai cửa của lịch tháng); ngăn tick có nút
+   *Bây giờ* điền giờ máy theo giờ Việt Nam, chủ quán vẫn sửa hoặc để trống.
 
 **Rejected alternatives:**
-- *Giữ bố cục VH, chỉ thêm thanh còn thiếu.* Còn nguyên chỗ trùng chủ repo yêu cầu bỏ khi rà v2.
-- *Bản v2 (bốn khối).* Chủ repo xem cả hai và chọn v3.
-- *Cho chọn số vượt phần bếp báo xong bằng hai lệnh.* Chủ repo chọn không (câu 2); giữ một lần bấm một lệnh.
+- *Chỉ làm gọn từng khối, giữ bố cục.* Lane NV-15 đã làm vậy; trang vẫn cao trên 11.000 px.
+- *Giữ bảng tám cột ở màn rộng.* Hai cách bày cho một danh sách, chủ repo chọn bỏ.
+- *Giữ danh sách 31 dòng.* Chủ repo chọn lưới bảy cột.
 
-**Applies to:** `VH3-01`…`VH3-09` · thay phần bố cục của VH-04 · VH-05 · VH-08 · VH-09 · VH-14 · VH-22 · T-334 · T-512 ·
-ADR-102 · ADR-152.
+**Applies to:** `NV2-01`…`NV2-09` (`work/backlog_done/backlog-nhan-vien-v2.md`) · ADR-152 · ADR-102 · ADR-109 · ADR-166 ·
+`docs/product/4-fe/01-khung-fe.md` §1 và §2 dòng `/chu-quan/nhan-vien`.
+
+## ADR-173 — Nhận xét của một phiên bàn là hai sổ: sao của khách theo khoá máy và mã phiên ngẫu nhiên, chữ của người quán theo người; cùng hạn hết ngày bán, chỉ chủ quán ẩn có lý do
+
+**Status:** **Đã chốt** 2026-12-21 (số cũ ADR-168 trên nhánh T-519…T-524; đổi thành ADR-173 khi nhập `P4A-01` 2026-12-23 vì trùng số với *ảnh bộ món*) — Claude Code viết ở `T-519`, mức **L3**; chủ repo duyệt cùng ngày (*"duyệt ADR-168"*),
+không đổi điểm nào, kể cả ba chỗ *suy ra* ở điểm 3 · 7 · 8. Lời quán: `master_plan/shop-facts.md` §5.5 (chủ repo chọn 2026-12-21, đóng U-140…U-151). Mọi cơ chế dưới
+đây là thiết kế của phiên; chỗ nào là suy ra thì ghi rõ.
+
+**Context:** Chủ repo muốn *"lấy thêm nhận xét của khách nữa hoặc chủ comment cho lượt phục vụ này"*. Lời §5.5: gắn vào
+**phiên bàn**; khách chấm **sao 1–5**, mỗi điện thoại một lượt, không đăng nhập; chủ quán, người đứng quầy, nhân viên khác
+**ghi chữ**; hạn **tới hết ngày bán** của phiên; **chủ quán và người đứng quầy** xem, nhân viên đọc lại dòng mình; **chủ quán
+ẩn có lý do**, không ai sửa. Hệ thống đã có: phiên bàn `table_session` (`open → serving ⇄ awaiting_payment → closed`), cửa
+theo dõi bàn công khai `GET /qr-codes/{code}/progress` **không lộ id** (ADR-148, ADR-153), khoá do trình duyệt sinh cho lần gửi
+(`submission_code`, I-024), trần độ dài chữ (ADR-155), lớp `nguoi_quan` · `quay_hoac_chu_quan` · `chu_quan`
+(`docs/product/3-be/02-vai-va-quyen.md`). Hai khó: (a) sau khi thu tiền, mã QR của bàn trỏ sang phiên của khách **sau**, nên
+khách không tìm lại phiên mình qua mã QR được; (b) không đăng nhập thì *"mỗi điện thoại"* phải nhận bằng thứ máy tự giữ.
+
+**Decision:**
+1. **Hai sổ, không một.** `table_session_rating` — sao của khách; `table_session_note` — chữ của người quán. Khác người viết,
+   khác nội dung, khác quyền đọc (nhân viên đọc lại ghi chú mình, không đọc sao), nên tách bảng thay vì một bảng có cột rỗng.
+   Cả hai chỉ có khoá ngoại tới `table_session` (và `person` cho người quán); **không** bảng tiền nào trỏ tới chúng — nhận
+   xét không chạm hoá đơn, két, đối soát.
+2. **Mã phiên cho khách — `rating_ref`.** `table_session` thêm cột `rating_ref`: 32 chữ hex ngẫu nhiên, duy nhất, sinh lúc mở
+   phiên (phiên cũ được điền trong cùng migration). `TableProgressSession` của `GET /qr-codes/{code}/progress` thêm trường
+   `rating_ref` (cộng thêm ⇒ bậc phụ). Trang QR giữ mã ấy trong `localStorage` theo mã bàn; sau khi phiên đóng, trang vẫn
+   chấm cho **phiên của mình** bằng mã đã giữ. Mã ngẫu nhiên, không đoán được phiên người khác, không lộ id (giữ luật ADR-153).
+3. **Khoá máy — `device_key`.** Trang QR sinh một UUID v4 lần đầu và giữ trong `localStorage`; đó là *"một điện thoại"*
+   (**suy ra**: xoá dữ liệu trình duyệt là thành máy mới — chủ repo đã chọn không đăng nhập nên không có cách chắc hơn). Mỗi
+   (phiên, khoá máy) **nhiều nhất một dòng sao hiện hành**. Chấm lại là **thêm dòng mới** và đánh `replaced_at` lên dòng cũ
+   trong cùng giao dịch — số cũ còn trong máy (vết), không `UPDATE` số sao.
+4. **Cửa của khách, công khai.** `POST /table-session-ratings` `{rating_ref, device_key, stars}` (sao nguyên 1…5); trả lượt
+   hiện hành. `GET /table-session-ratings/{rating_ref}?device_key=…` trả `{can_rate, my_stars}` để trang biết còn hạn và máy
+   đã chấm mấy sao. Không trả sao của máy khác (khách không xem — §5.5 điểm 6). Mã lạ ⇒ `table_session_not_found`; quá hạn ⇒
+   mã mới `table_session_feedback_closed` (409).
+5. **Hạn chung, xét ở backend.** Một dòng sao hay ghi chú chỉ thêm được khi phiên **chưa đóng**, hoặc **đã đóng mà ngày bán
+   của phiên bằng ngày bán hiện tại** (ngày bán lúc phiên mở; không phiên nào bắc qua 00:00 —
+   `docs/product/1-system-design/02-thoi-gian-ngay-ban.md`). Đọc giờ từ database, không từ máy khách. Một hàm xét dùng cho cả
+   cửa khách lẫn cửa người quán.
+6. **Ghi chú của người quán.** Cửa `phien/ghi_chu` — `POST /table-sessions/{table_session_id}/notes` `{body}`, lớp
+   `nguoi_quan` (mọi người có thật của quán: chủ quán, người đứng quầy, nhân viên trạm). Chữ 1…500 ký tự (nhóm *ghi chú, nhận
+   xét* của ADR-155, CHECK `table_session_note_body_length_check`). Người viết là người của phiên đăng nhập, không do thân yêu
+   cầu khai. Chữ đã ghi **không sửa** (vai ghi không có `UPDATE` cột chữ).
+7. **Đọc.** `GET /table-sessions/feedback?sale_date=…` (mặc định ngày bán hiện tại), lớp `quay_hoac_chu_quan`: mỗi phiên
+   của ngày có sao hoặc ghi chú — bàn, giờ mở, giờ đóng, các lượt sao hiện hành (từng lượt, **không** cộng trung bình), các
+   ghi chú (người, giờ, chữ). Dòng đã ẩn: chủ quán thấy kèm *đã ẩn · ai · lúc · lý do*; người đứng quầy không thấy.
+   `GET /table-session-notes/mine?sale_date=…`, lớp `nguoi_quan`: chỉ ghi chú của chính người đọc. **Suy ra:** người đứng
+   quầy được đọc ngày cũ như chủ quán — lời chỉ nói *ai xem*, không nói *xem tới đâu*; chủ repo đổi được.
+8. **Ẩn.** `POST /table-session-ratings/{id}/hiding` · `POST /table-session-notes/{id}/hiding` `{reason}`, lớp `chu_quan`; ghi
+   `hidden_at` · `hidden_by` · `hidden_reason` (lý do 1…500 ký tự) **một lần** — ẩn lại ⇒ `…_already_hidden`; không bỏ ẩn,
+   không xoá (`QD-50`). Ẩn không có hạn ngày (**suy ra**). Khách chấm lại sau khi dòng của máy mình bị ẩn thì dòng mới **hiện**
+   (**suy ra**: lời cho khách chấm lại trong hạn, không nói gì về dòng đã ẩn; chủ repo đổi được).
+9. **Bất biến đề xuất — viết vào `quality/invariants.md` ở `T-520`** cùng test hồi quy và câu đối chiếu (Gate 1i đòi cả ba
+   cùng lúc): *Mỗi (phiên, khoá máy) nhiều nhất MỘT lượt sao hiện hành, sao nguyên 1…5; chữ ghi chú không đổi sau khi ghi;
+   dòng ẩn mang đủ người, lúc, lý do và không bỏ ẩn; không bảng tiền nào có khoá ngoại tới hai sổ.* Vế *hạn hết ngày bán* là
+   luật của cửa, giữ ở tầng 3 bằng test backend `T-521`.
+
+**Rejected alternatives:**
+- *Gắn vào từng lượt gọi hay vào hoá đơn.* Chủ repo chọn phiên bàn (U-140).
+- *Một bảng chung cho sao và chữ.* Hai nhóm người viết, hai quyền đọc; cột rỗng theo loại dòng làm khó ràng buộc.
+- *Khách tìm phiên qua mã QR hiện hành.* Sau khi thu tiền mã trỏ phiên của khách sau — khách vừa ăn xong sẽ chấm nhầm bàn mới.
+- *Trả `table_session_id` cho khách.* Lộ id, đoán được phiên người khác; ADR-153 đã giữ không lộ id.
+- *Bắt khách đăng nhập để chấm.* Chủ repo chọn không (U-144).
+- *Sửa số sao tại chỗ.* Mất vết số cũ; quy ước dữ liệu của repo là sửa có vết.
+- *Cộng trung bình sao ở backend hay FE.* Chưa ai hỏi; hiện từng lượt là đủ để chủ quán đọc. Thêm sau là đổi cộng thêm.
+- *Cho nhân viên trạm đọc mọi ghi chú.* Trái lời U-150.
+
+**Consequences:** năm task con, mỗi task revert được riêng (task sau chỉ thêm, không sửa task trước): `T-520` DB (L2) —
+`rating_ref`, hai bảng, CHECK, chỉ mục duy nhất một phần, quyền vai, bất biến; `T-521` BE + hợp đồng (L2) — năm cửa ghi/đọc,
+mã lỗi mới, dòng ma trận quyền, trường `rating_ref` ở progress; `T-522` FE khách (L1) — khối chấm sao ở `/ban/[ma]`; `T-523`
+FE Vận hành (L1) — sao, ghi chú, ô ghi chú, nút ẩn; `T-524` FE trạm (L1) — ô ghi chú và danh sách *ghi chú của tôi* ở `/tram`
+(trang đang *không một nút* — task ghi lệch có lời). Hợp đồng tăng bậc phụ.
+
+**Applies to:** `T-519` · `T-520` · `T-521` · `T-522` · `T-523` · `T-524` · `master_plan/shop-facts.md` §5.5 · ADR-148 ·
+ADR-153 · ADR-155 · I-024 · `QD-50`.
 
 ## ADR-174 — Hàng chờ của quầy tự đếm số cái của đơn chưa duyệt từ ảnh chụp dòng đơn; test giữ nó bằng bảng phục vụ
 
@@ -10518,4 +10588,45 @@ có đủ thành phần và lựa chọn, nhưng để FE tự tách là chép p
 **Giới hạn đã biết:** phần có trạm đọc từ cấu hình **lúc đọc**. Chủ quán đổi trạm của một thành phần giữa lúc xem và lúc duyệt thì
 số theo cấu hình lúc duyệt, giống chính việc trạm sẽ sinh.
 
-**Applies to:** `VH3-10` · `GET /counter/queue` · ADR-090 điểm 8 · ADR-124 điểm 3 · ADR-172 · I-019.
+**Applies to:** `VH3-10` · `GET /counter/queue` · ADR-090 điểm 8 · ADR-124 điểm 3 · ADR-176 · I-019.
+
+## ADR-176 — Trang Vận hành bày theo vòng đời một bàn (bản thử v3); khối trùng bỏ, mỗi việc một chỗ
+
+**Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `VH3-01`, mức **L1**). Chủ repo nhận bố cục: *"ok với v3 hãy làm task
+để chuyển thành code có thể làm thành backlog"* (T-526), và trả lời bảy câu để mở cùng ngày qua hộp chọn (ghi nguyên văn ở
+`work/backlog_done/backlog-van-hanh-v3.md` → VH3-01). Phần *Decision* không do chủ repo trả lời là cách đọc của Claude theo bản thiết kế.
+Viết ở nhánh `VH3` với số 172; đổi thành 176 khi gộp `P4A-01` 2026-12-23 (chủ repo đồng ý đổi số) vì trang Nhân viên v2 đã lấy số 172, Tổng quan v3 lấy số 175.
+
+**Context:** Lane VH (2026-12-09…12-11) và T-334 · T-512 · T-514 dựng trang `/chu-quan/van-hanh` thành chín khối: dải bốn thẻ
+số, thanh nhảy năm mục, *Tổng thiếu theo bàn* (thẻ *Tổng còn thiếu* + thẻ từng bàn), *Cộng thử ghép đơn* (chứa hàng chờ và bàn
+sắp phục vụ), *Thu tiền và dọn bàn*, *Bàn đang phục vụ*, *Sơ đồ bàn*, hai *Lịch sử*. Cùng một số (còn thiếu, đơn chờ, bàn đang
+phục vụ) hiện ở hai ba chỗ, và một bàn bị rải ở năm khối. Bản thử v3
+(`docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v3.html`, commit `c2213da0`) gom lại theo câu *bây giờ cần làm gì*.
+
+**Decision:**
+1. **Bố cục, từ trên xuống:** đầu trang + báo (giữ VH-03) → **thanh còn thiếu** dính năm ô → **Việc tiếp theo** bốn nhóm theo
+   vòng đời một bàn (Duyệt → Bàn đang phục vụ → Thu tiền → Dọn bàn) → **Bếp cần làm** (chỉ *Thử thêm bàn*, bảng so sánh, ghi
+   chú trứng và nhiều nhân) → **Từng bàn** (sáu ô lọc, bốn dạng Thẻ · Danh sách · Gọn · Sơ đồ).
+   *Bổ sung 2026-12-23 (chủ repo, khi gộp `P4A-01`):* khối *Nhận xét hôm nay* (T-523, ADR-173) đứng cuối trang, sau *Từng bàn*.
+2. **Mỗi việc một chỗ.** Tổng còn thiếu chỉ ở thanh; đơn chờ chỉ ở nhóm Duyệt; cộng thử một bàn chỉ ở *Thử thêm bàn*; mọi thứ
+   của một bàn ở thẻ bàn. Bỏ: thẻ số, thanh nhảy, *Cộng thử ghép đơn*, thẻ *Tổng còn thiếu* và thẻ bàn của Tổng thiếu, *Bàn đang
+   phục vụ*, *Lịch sử* cả ngày, khối *Thu tiền và dọn bàn*, *Sơ đồ bàn* khối riêng, ngăn *Đem ra* chạm từng ô.
+3. **Đem ra một lệnh cho cả bàn** qua ngăn *Chọn số*; nút số dừng ở số bếp đã báo xong (chủ repo, câu 2), không có *Hoàn tác*
+   (câu 3). Trang đọc thêm số bếp làm xong khi mở, kéo cùng nhịp hàng chờ (câu 1). Nguồn là `GET /production-board`
+   (Claude chọn khi làm `VH3-04`, 2026-12-22, thay `GET /counter/station-jobs` ghi lúc đầu): cửa công khai, đã gom sẵn `made`
+   theo từng bàn ở `rows[].parts[]` đúng khoá gom (trạm, thành phần, nhân) mà `POST /served-marks` nhận, và là nguồn ngăn
+   ghi đem ra cũ đã dùng; `station-jobs` trả từng việc trạm, FE sẽ phải tự đếm trạng thái để ra cùng số. Một thứ qua nhiều trạm thì phần
+   đem ra được là nhỏ nhất của `made` qua mọi hàng trạm khớp; thân `POST /served-marks` gửi mỗi hàng trạm cùng `quantity`.
+4. *Chờ N phút* là `read_at − first_ordered_at`, FE trừ giờ chỉ để hiện (câu 4). *Cộng thử* chỉ đơn có bàn (câu 5). Sơ đồ bốn
+   cột (câu 7). T-449 · T-463 làm sau lane, gắn vào nhóm Duyệt, thẻ bàn và nhóm *Cần gọi lại* đứng trước Duyệt (câu 6).
+5. **Giữ nguyên** mọi luật dữ liệu của màn: nguồn đọc, lớp quyền `quay_hoac_chu_quan`, hàng chờ chạy khi bảng phục vụ lỗi
+   (T-334), khoảng mù chỉ khép khi bấm, ghi xong chỉ invalidate (ADR-102), tiền nguyên số backend, FE chỉ cộng đếm, thang
+   ADR-152. Ca test của khối bỏ **dời** sang khối nhận việc, không xoá.
+
+**Rejected alternatives:**
+- *Giữ bố cục VH, chỉ thêm thanh còn thiếu.* Còn nguyên chỗ trùng chủ repo yêu cầu bỏ khi rà v2.
+- *Bản v2 (bốn khối).* Chủ repo xem cả hai và chọn v3.
+- *Cho chọn số vượt phần bếp báo xong bằng hai lệnh.* Chủ repo chọn không (câu 2); giữ một lần bấm một lệnh.
+
+**Applies to:** `VH3-01`…`VH3-11` · thay phần bố cục của VH-04 · VH-05 · VH-08 · VH-09 · VH-14 · VH-22 · T-334 · T-512 ·
+ADR-102 · ADR-152.

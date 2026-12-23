@@ -176,6 +176,20 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   một Gmail chưa từng được xác nhận); cho xoá mà không để lại số hay Gmail nào (đổi CHECK của TKK-01); hay từ chối bằng một mã
   riêng và bảo khách xác nhận Gmail trước. Ai trả lời: chủ repo. Chặn gì: hành vi xoá của loại tài khoản này ở TKK-02 và lời
   hiện ở TKK-03; không chặn các cửa khác.
+<a id="u-152"></a>
+- **U-152** — Tổng quan của một ngày viết **câu đề xuất nào**, và **bàn đợi món bao nhiêu phút** thì nhắc? (Mở 2026-12-23,
+  Claude, T-530; chủ repo: *"tôi cũng không rõ hãy thử chạy và đưa ra kết"*.) Đã chạy thử, kết quả ở `work/backlog.md` T-530.
+  Đề xuất bảy luật chỉ kêu khi có chuyện: mai có người báo nghỉ · số người khai dưới số tối thiểu · có ngày trước hôm nay chưa
+  đối soát · trong 30 phút tới là giờ vắng và còn đơn giao đang chờ · cả ngày bán ít hơn trung bình bốn ngày cùng thứ từ 20% ·
+  từ 08:30 số đơn ít hơn mức ấy từ 30% · bàn đợi từ 15 phút còn thiếu món. Số 15 là số Claude tạm đặt, chưa thử được. Ai trả
+  lời: chủ repo. Chặn gì: phần đề xuất theo ngày của trang Tổng quan; sáu luật theo kỳ R1–R6 không đổi.
+<a id="u-153"></a>
+- **U-153** — **Món nên chuẩn bị cho ngày mai** tính bằng trung bình **bốn ngày cùng thứ gần nhất**, có đúng ý không? (Mở
+  2026-12-23, Claude, T-530: chủ repo chép lại câu này mà không ghi đồng ý, nên chưa coi là lời chốt.) Lượt thử ở T-530 cho
+  thấy cách này lệch ít nhất trong bốn cách, trên dữ liệu máy sinh. Ai trả lời: chủ repo. Chặn gì: dòng *món nên chuẩn bị* ở
+  khối Chuẩn bị ngày mai và cửa backend cho nó; không chặn các dòng khác.
+**Ngày 2026-12-21, T-519 mở U-140…U-151 — đóng cùng ngày** khi chủ repo chọn trong câu hỏi có sẵn phương án (ba lượt).
+Lời đã vào `master_plan/shop-facts.md` §5.5. Mười hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-20, T-513 mở U-139 — đóng 2026-12-21** khi chủ repo trả lời trong hội thoại. Lời đã vào
 `master_plan/shop-facts.md` §4.6 luật 7 *Sửa đổi*. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-10, bản thử *Quản lý hôm nay* mở U-132 và U-133 — đóng cùng ngày** khi chủ repo trả lời trong hội thoại.
@@ -222,6 +236,28 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo chọn 2026-12-21 (T-519), trong câu hỏi có sẵn phương án** — lời đầy đủ ở `master_plan/shop-facts.md` §5.5, cơ
+chế ở **ADR-173**. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán. Câu hỏi cùng gốc: phiếu luồng bán tại bàn của
+chủ repo 2026-12-21, *"lấy thêm nhận xét của khách nữa hoặc chủ comment cho lượt phục vụ này"*.
+<a id="u-140"></a>**U-140** — nhận xét, ghi chú về *một lượt phục vụ* gắn vào đâu (phiên bàn · từng lượt gọi · hoá đơn):
+*"Phiên bàn"*.
+<a id="u-141"></a>**U-141** — ai được viết (khách · chủ quán · người đứng quầy · nhân viên khác, chọn nhiều): **cả bốn**.
+<a id="u-142"></a>**U-142** — có áp cho đơn web không: *"Chỉ bán tại bàn"*.
+<a id="u-143"></a>**U-143** — khách viết lúc nào (khi phiên mở và tới hết ngày bán · chỉ sau thu tiền trong ngày · chỉ khi
+phiên còn mở): *"Khi phiên mở và tới hết ngày bán"*.
+<a id="u-144"></a>**U-144** — khách quét QR không đăng nhập có viết được không: *"Được, không cần đăng nhập"*.
+<a id="u-145"></a>**U-145** — một nhận xét gồm gì (sao 1–5 · chữ · ảnh · nhãn chọn nhanh, chọn nhiều): **chỉ sao 1–5**.
+<a id="u-146"></a>**U-146** — ai xem (chủ quán và người đứng quầy · chỉ chủ quán · mọi người của quán · công khai): *"Chủ quán
+và người đứng quầy"*.
+<a id="u-147"></a>**U-147** — người của quán ghi gì (chỉ chữ · sao và chữ · chỉ sao): *"Chỉ chữ"*.
+<a id="u-148"></a>**U-148** — một phiên nhận mấy lượt sao của khách (mỗi điện thoại một lượt · cả bàn một lượt · không giới
+hạn): *"Mỗi điện thoại một lượt"* — chấm lại trên cùng máy thì thay số cũ.
+<a id="u-149"></a>**U-149** — sửa, ẩn được không (chủ quán ẩn có vết · người viết sửa trong ngày · không sửa không ẩn):
+*"Chủ quán ẩn được, có vết"* — không ai sửa chữ đã ghi; khách chấm lại trên máy mình trong hạn vẫn được.
+<a id="u-150"></a>**U-150** — nhân viên khác có đọc lại ghi chú của chính mình không: *"Đọc lại dòng mình viết"*.
+<a id="u-151"></a>**U-151** — người của quán ghi chú tới lúc nào (như khách · chủ quán không hạn · không hạn cho ai): *"Như
+khách: tới hết ngày bán"*.
 
 **Chủ repo trả lời 2026-12-21 (YEUTHICHMOI-07), bằng lời tự do** — lời ở `master_plan/shop-facts.md` §4.6 luật 7
 *Sửa đổi*. Câu ghi *ai trả lời: chủ quán, qua chủ repo*; lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán.

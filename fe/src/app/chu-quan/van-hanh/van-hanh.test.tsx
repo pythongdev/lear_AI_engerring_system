@@ -63,6 +63,8 @@ function mo(doc: (n: number) => TraLoi | Promise<TraLoi> = () => ({ status: 200,
         : path === "/dining-tables" ? { status: 200, body: { tables: [] } }
         // VH3-04: bảng sản xuất (bếp làm xong chưa đem ra) đọc riêng, kéo theo chu kỳ; mặc định chưa làm gì.
         : path === "/production-board" ? sx()
+        // T-523: nhận xét phiên bàn đọc riêng, không tính vào số lần đọc bảng.
+        : path === "/table-sessions/feedback" ? { status: 200, body: { sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z", sessions: [] } }
         : req.method === "POST" ? ghi ? ghi(path) : { status: 200, body: {} } : doc(++n));
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };
@@ -190,7 +192,7 @@ describe("Vận hành", () => {
     await act(async () => tra());
     await waitFor(() => expect(btn.getAttribute("aria-busy")).toBe("false"));
   });
-  // VH3-02 (thay hai ca VH-04 của bốn thẻ số và thanh nhảy, ADR-172): ca *số đơn chờ* và *bàn đang phục vụ* về nhóm của
+  // VH3-02 (thay hai ca VH-04 của bốn thẻ số và thanh nhảy, ADR-176): ca *số đơn chờ* và *bàn đang phục vụ* về nhóm của
   // Việc tiếp theo ở VH3-03 · VH3-04; ca *hàng chờ lỗi không hiện 0* giữ ở ca dưới cho thanh còn thiếu khi bảng lỗi.
   it("VH3-02: thanh còn thiếu năm ô — missing bàn đang phục vụ, đặt N, N nhiều bằng chữ, ô 0 mờ; cộng thử +N; mọi ô trỏ khối tồn tại", async () => {
     mo(); await bang();
@@ -227,7 +229,7 @@ describe("Vận hành", () => {
     await screen.findByText(/Chưa đọc được tình hình bàn/);
     expect(["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Giò"].map((c) => so(thanh, c))).toEqual(["–", "–", "–", "–", "–"]);
   });
-  // VH3-03 (ADR-172): khối Việc tiếp theo và nhóm Duyệt.
+  // VH3-03 (ADR-176): khối Việc tiếp theo và nhóm Duyệt.
   const donCho = (id: number, created_at: string, extra: Partial<HangChoChuQuan["orders"][number]> = {}): HangChoChuQuan["orders"][number] => ({
     sales_order_id: id, channel_code: "delivery", dining_table_id: null, created_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 7000, items: [],
     lines: [dong("Bánh cuốn", { quantity: 2, options: [{ menu_option_id: 1, option_group_name: "Nhân", option_name: "Thịt", surcharge_vnd: 0 }] })], ...extra });

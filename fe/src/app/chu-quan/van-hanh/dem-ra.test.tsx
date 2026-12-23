@@ -50,7 +50,7 @@ function mo({ quay = 3 as number | null, chu = true, bang = () => ({ status: 200
     return { status: 404, body: { code: "not_found" } };
   });
 }
-// VH3-04 (ADR-172): đem ra một lệnh cho cả bàn — nhóm *Bàn đang phục vụ* của Việc tiếp theo có *Đem ra M* (hết phần bếp làm xong)
+// VH3-04 (ADR-176): đem ra một lệnh cho cả bàn — nhóm *Bàn đang phục vụ* của Việc tiếp theo có *Đem ra M* (hết phần bếp làm xong)
 // và *Chọn số* (ngăn mỗi thứ một hàng nút số, dừng ở phần bếp làm xong — chủ repo 2026-12-22). Ca của ngăn Đem ra từng ô (T-228,
 // T-308, T-313, T-326, VH-07) dời sang đây: quyền, bàn ghép, khoá gom từng trạm, gửi trùng, mã từ chối, đọc lại, lỗi đọc bảng, focus.
 const nhom = async () => within(await screen.findByRole("listitem", { name: "Bàn đang phục vụ" }));

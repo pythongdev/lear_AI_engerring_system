@@ -153,6 +153,10 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `ghinhanh/danh_dau` | `chu_quan` | ADR-164 điểm 3; QLN-05; đánh dấu xong hoặc bỏ đánh dấu, một cửa cho ô `done_at`, có vết |
 | `ghinhanh/an` | `chu_quan` | ADR-164 điểm 4; QLN-05; ẩn ghi chú, có vết, không xoá |
 | `ghinhanh/ghi_am` | `chu_quan` | ADR-167 điểm 2; QLN-08; gắn một tệp ghi âm vào ghi chú chưa xong, chưa ẩn; chỉ thêm, tệp trong kho chung |
+| `nhanxet/cham_sao` | `cong_khai` | ADR-173 điểm 3 · 4 · 5; T-521; khách chấm sao bằng `rating_ref` và khoá máy, không đăng nhập; chấm lại đánh `replaced_at` lượt cũ rồi thêm lượt mới; hạn hết ngày bán của phiên |
+| `nhanxet/ghi_chu` | `nguoi_quan` | ADR-173 điểm 5 · 6; T-521; người của quán ghi chú cho phiên bàn, người viết là người đăng nhập; cùng hàm hạn với cửa chấm sao |
+| `nhanxet/an_sao` | `chu_quan` | ADR-173 điểm 8; T-521; ẩn một lượt sao có lý do, một lần, có vết, không hạn ngày |
+| `nhanxet/an_ghi_chu` | `chu_quan` | ADR-173 điểm 8; T-521; ẩn một ghi chú phiên bàn có lý do, một lần, có vết, không hạn ngày |
 | `tiencong/dat_nhip_tra` | `chu_quan` | ADR-166 điểm 1; QLN-06; đặt hay bỏ nhịp trả của một người làm, có vết |
 | `tiencong/ghi` | `chu_quan` | ADR-166 điểm 2 · 4; QLN-06; ghi một dòng tiền công theo nhịp trả lúc ghi, một dòng sống mỗi kỳ |
 | `tiencong/sua` | `chu_quan` | ADR-166 điểm 5; QLN-06; sửa số tiền một dòng còn sống, có lý do vào vết |

@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.124.0
+  version: 0.125.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -22,6 +22,8 @@ tags:
     description: Sổ câu nhắc nhanh của chủ quán và lượt gửi một câu tới mọi người làm qua hộp tin (QLN-04, ADR-163).
   - name: nhipngay
     description: Nhịp ngày nửa giờ của bốn ngày cùng thứ gần nhất, chỉ đọc cho chủ quán (QLN-07, ADR-165).
+  - name: nhanxet
+    description: Sao của khách và ghi chú của người quán cho một phiên bàn; chủ quán ẩn có lý do (T-521, ADR-173).
   - name: ghinhanh
     description: Ghi nhanh của chủ quán theo ngày bán, đánh dấu xong, ẩn; cuối buổi đọc ghi chú chưa xong (QLN-05, ADR-164).
   - name: tiencong
@@ -5688,6 +5690,246 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /table-session-ratings:
+    post:
+      operationId: rateTableSession
+      tags: [nhanxet]
+      summary: Khách chấm sao cho phiên bàn của mình.
+      description: >-
+        Lớp cong_khai (ADR-173 điểm 3 · 4 · 5). Xét hình trước: rating_ref đúng 32 chữ hex thường (sai trả invalid_request
+        field rating_ref), device_key là UUID chữ thường 8-4-4-4-12 (sai trả invalid_request field device_key), stars nguyên
+        1…5 (sai trả invalid_request field stars). rating_ref không thuộc phiên nào trả table_session_not_found (404). Hạn:
+        phiên chưa đóng, hoặc đã đóng mà ngày bán lúc mở phiên bằng ngày bán hiện tại (giờ của database); quá hạn trả
+        table_session_feedback_closed (409). Máy đã có lượt hiện hành thì trong cùng giao dịch đánh replaced_at lên lượt ấy
+        (kể cả lượt đã bị ẩn) rồi thêm lượt mới; số cũ giữ nguyên làm vết. Trả lượt hiện hành của máy.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableSessionRatingInput'
+      responses:
+        '201':
+          description: Lượt hiện hành của máy vừa chấm.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableSessionRating'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /table-session-ratings/{rating_ref}:
+    get:
+      operationId: getTableSessionRatingStatus
+      tags: [nhanxet]
+      summary: Máy này còn chấm được không và đã chấm mấy sao.
+      description: >-
+        Lớp cong_khai (ADR-173 điểm 4). rating_ref sai hình trả invalid_request field rating_ref; device_key thiếu hay sai
+        hình trả invalid_request field device_key. Mã không thuộc phiên nào trả table_session_not_found (404). can_rate theo
+        cùng hàm hạn của cửa chấm; my_stars là sao của lượt hiện hành của chính máy, null khi máy chưa chấm. Không trả sao
+        của máy khác.
+      parameters:
+        - in: path
+          name: rating_ref
+          required: true
+          schema:
+            $ref: '#/components/schemas/RatingRef'
+        - in: query
+          name: device_key
+          required: true
+          schema:
+            $ref: '#/components/schemas/DeviceKey'
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableSessionRatingStatus'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /table-session-ratings/{table_session_rating_id}/hiding:
+    post:
+      operationId: hideTableSessionRating
+      tags: [nhanxet]
+      summary: Chủ quán ẩn một lượt sao, có lý do.
+      description: >-
+        Lớp chu_quan (ADR-173 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field
+        table_session_rating_id), reason 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field reason).
+        Lượt không có trả table_session_rating_not_found (404); đã ẩn trả table_session_rating_already_hidden (409). Ẩn ghi
+        lúc, người của phiên và lý do một lần, là UPDATE có vết (lý do mã cửa nhanxet/an_sao); không bỏ ẩn, không xoá.
+        Không xét hạn ngày bán.
+      parameters:
+        - in: path
+          name: table_session_rating_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableSessionHidingInput'
+      responses:
+        '200':
+          description: Lượt sao vừa ẩn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableSessionFeedbackRating'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /table-session-notes/mine:
+    get:
+      operationId: listMyTableSessionNotes
+      tags: [nhanxet]
+      summary: Ghi chú phiên bàn của chính người đọc trong một ngày bán.
+      description: >-
+        Lớp nguoi_quan (ADR-173 điểm 7). Chỉ ghi chú do chính người của phiên viết, của các phiên mở trong ngày bán được
+        hỏi, chưa bị ẩn, theo thứ tự ghi. Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401).
+      parameters:
+        - in: query
+          name: sale_date
+          required: false
+          description: Ngày bán YYYY-MM-DD; vắng là ngày bán hiện tại (database quyết). Sai hình trả invalid_request field sale_date.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyTableSessionNotes'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /table-session-notes/{table_session_note_id}/hiding:
+    post:
+      operationId: hideTableSessionNote
+      tags: [nhanxet]
+      summary: Chủ quán ẩn một ghi chú phiên bàn, có lý do.
+      description: >-
+        Lớp chu_quan (ADR-173 điểm 8). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field
+        table_session_note_id), reason 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field reason). Ghi chú
+        không có trả table_session_note_not_found (404); đã ẩn trả table_session_note_already_hidden (409). Ẩn ghi lúc,
+        người của phiên và lý do một lần, là UPDATE có vết (lý do mã cửa nhanxet/an_ghi_chu); không bỏ ẩn, không xoá, không
+        sửa chữ. Không xét hạn ngày bán.
+      parameters:
+        - in: path
+          name: table_session_note_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableSessionHidingInput'
+      responses:
+        '200':
+          description: Ghi chú vừa ẩn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableSessionNote'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /table-sessions/feedback:
+    get:
+      operationId: listTableSessionFeedback
+      tags: [nhanxet]
+      summary: Sao và ghi chú của các phiên bàn trong một ngày bán.
+      description: >-
+        Lớp quay_hoac_chu_quan (ADR-173 điểm 7). Mỗi phiên mở trong ngày bán được hỏi mà có lượt sao hiện hành hoặc ghi chú
+        hiện cho người đọc: bàn, giờ mở, giờ đóng (lúc ghi hoá đơn của phiên; null khi chưa đóng), từng lượt sao hiện hành
+        (không cộng trung bình) và ghi chú, theo id phiên rồi id dòng. Chủ quán thấy cả dòng đã ẩn, kèm lúc, người và lý
+        do; người đứng quầy không thấy dòng đã ẩn, và ba trường ẩn luôn null. Ngày cũ đọc được như ngày hiện tại. Kiểm hình
+        sale_date trước quyền. Không phiên trả unauthenticated (401); không đứng quầy và không phải chủ quán trả
+        not_on_counter_duty (403).
+      parameters:
+        - in: query
+          name: sale_date
+          required: false
+          description: Ngày bán YYYY-MM-DD; vắng là ngày bán hiện tại (database quyết). Sai hình trả invalid_request field sale_date.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableSessionFeedback'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /table-sessions/{table_session_id}/notes:
+    post:
+      operationId: createTableSessionNote
+      tags: [nhanxet]
+      summary: Người của quán ghi chú cho một phiên bàn.
+      description: >-
+        Lớp nguoi_quan (ADR-173 điểm 5 · 6). Xét hình trước quyền: mã nguyên dương (sai trả invalid_request field
+        table_session_id), body 1…500 ký tự có ký tự khác khoảng trắng (sai trả invalid_request field body). Người viết là
+        người của phiên đăng nhập, thân không khai. Phiên không có trả table_session_not_found (404); quá hạn (cùng hàm hạn
+        của cửa chấm sao) trả table_session_feedback_closed (409). Chữ không sửa được sau khi ghi.
+      parameters:
+        - in: path
+          name: table_session_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableSessionNoteInput'
+      responses:
+        '201':
+          description: Ghi chú vừa ghi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableSessionNote'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /table-sessions/{table_session_id}/bill-request:
     post:
       operationId: requestBill
@@ -8434,8 +8676,12 @@ components:
     TableProgressSession:
       type: object
       additionalProperties: false
-      required: [tables, items, lines, lines_total_vnd, served_amount_vnd, pending_lines, orders_ahead, rounds]
+      required: [tables, items, lines, lines_total_vnd, served_amount_vnd, pending_lines, orders_ahead, rounds, rating_ref]
       properties:
+        rating_ref:
+          $ref: '#/components/schemas/RatingRef'
+          description: >-
+            Mã để khách chấm sao cho phiên này (ADR-173 điểm 2); trang QR giữ nó để chấm cả sau khi phiên đóng. Không phải id phiên.
         tables:
           type: array
           description: Nhãn các bàn của phiên, cùng thứ tự service-board.
@@ -8477,6 +8723,202 @@ components:
             total_vnd các lượt khác awaiting_counter bằng lines_total_vnd. Rỗng là [].
           items:
             $ref: '#/components/schemas/TableProgressRound'
+    RatingRef:
+      type: string
+      pattern: '^[0-9a-f]{32}$'
+      description: Mã phiên đưa cho khách để chấm sao (ADR-173 điểm 2); 32 chữ hex thường, database sinh, không đổi.
+    DeviceKey:
+      type: string
+      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      description: Khoá máy — UUID chữ thường trang QR tự sinh và giữ (ADR-173 điểm 3).
+    TableSessionRatingInput:
+      type: object
+      additionalProperties: false
+      required: [rating_ref, device_key, stars]
+      properties:
+        rating_ref:
+          $ref: '#/components/schemas/RatingRef'
+        device_key:
+          $ref: '#/components/schemas/DeviceKey'
+        stars:
+          type: integer
+          minimum: 1
+          maximum: 5
+    TableSessionRating:
+      type: object
+      additionalProperties: false
+      required: [stars, created_at]
+      description: Lượt hiện hành của máy; không mang id, khoá máy hay phiên.
+      properties:
+        stars:
+          type: integer
+          minimum: 1
+          maximum: 5
+        created_at:
+          $ref: '#/components/schemas/Instant'
+    TableSessionRatingStatus:
+      type: object
+      additionalProperties: false
+      required: [can_rate, my_stars]
+      properties:
+        can_rate:
+          type: boolean
+          description: Còn trong hạn chấm (ADR-173 điểm 5).
+        my_stars:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 5
+          description: Sao của lượt hiện hành của chính máy; null khi máy chưa chấm.
+    TableSessionNoteInput:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 500
+    TableSessionHidingInput:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    TableSessionFeedbackRating:
+      type: object
+      additionalProperties: false
+      required: [table_session_rating_id, stars, created_at, hidden_at, hidden_by_person_id, hidden_reason]
+      properties:
+        table_session_rating_id:
+          type: integer
+          format: int64
+        stars:
+          type: integer
+          minimum: 1
+          maximum: 5
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        hidden_at:
+          description: Lúc ẩn; null là chưa ẩn.
+          oneOf:
+            - $ref: '#/components/schemas/Instant'
+            - type: 'null'
+        hidden_by_person_id:
+          type: [integer, 'null']
+          format: int64
+        hidden_reason:
+          type: [string, 'null']
+    TableSessionNote:
+      type: object
+      additionalProperties: false
+      required: [table_session_note_id, table_session_id, person_id, person_name, body, created_at, hidden_at,
+        hidden_by_person_id, hidden_reason]
+      properties:
+        table_session_note_id:
+          type: integer
+          format: int64
+        table_session_id:
+          type: integer
+          format: int64
+        person_id:
+          type: integer
+          format: int64
+          description: Người viết — người của phiên đăng nhập lúc ghi.
+        person_name:
+          type: string
+        body:
+          type: string
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        hidden_at:
+          description: Lúc ẩn; null là chưa ẩn.
+          oneOf:
+            - $ref: '#/components/schemas/Instant'
+            - type: 'null'
+        hidden_by_person_id:
+          type: [integer, 'null']
+          format: int64
+        hidden_reason:
+          type: [string, 'null']
+    TableSessionFeedbackSession:
+      type: object
+      additionalProperties: false
+      required: [table_session_id, tables, opened_at, closed_at, ratings, notes]
+      properties:
+        table_session_id:
+          type: integer
+          format: int64
+        tables:
+          type: array
+          description: Nhãn các bàn của phiên, theo id bàn.
+          items:
+            type: string
+        opened_at:
+          $ref: '#/components/schemas/Instant'
+        closed_at:
+          description: Lúc ghi hoá đơn của phiên; null khi phiên chưa đóng.
+          oneOf:
+            - $ref: '#/components/schemas/Instant'
+            - type: 'null'
+        ratings:
+          type: array
+          description: Từng lượt sao hiện hành, không cộng trung bình. Rỗng là [].
+          items:
+            $ref: '#/components/schemas/TableSessionFeedbackRating'
+        notes:
+          type: array
+          description: Ghi chú của người quán. Rỗng là [].
+          items:
+            $ref: '#/components/schemas/TableSessionNote'
+    TableSessionFeedback:
+      type: object
+      additionalProperties: false
+      required: [sale_date, read_at, sessions]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        read_at:
+          $ref: '#/components/schemas/Instant'
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableSessionFeedbackSession'
+    MyTableSessionNote:
+      type: object
+      additionalProperties: false
+      required: [table_session_note_id, table_session_id, tables, body, created_at]
+      properties:
+        table_session_note_id:
+          type: integer
+          format: int64
+        table_session_id:
+          type: integer
+          format: int64
+        tables:
+          type: array
+          description: Nhãn các bàn của phiên, theo id bàn.
+          items:
+            type: string
+        body:
+          type: string
+        created_at:
+          $ref: '#/components/schemas/Instant'
+    MyTableSessionNotes:
+      type: object
+      additionalProperties: false
+      required: [sale_date, read_at, notes]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        read_at:
+          $ref: '#/components/schemas/Instant'
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyTableSessionNote'
     TableProgressRound:
       type: object
       additionalProperties: false
@@ -12315,6 +12757,11 @@ components:
         - sales_order_not_found
         - order_callback_not_found
         - table_session_not_found
+        - table_session_feedback_closed
+        - table_session_rating_not_found
+        - table_session_note_not_found
+        - table_session_rating_already_hidden
+        - table_session_note_already_hidden
         - order_transition_not_allowed
         - table_session_transition_not_allowed
         - payment_parts_mismatch
@@ -12526,6 +12973,11 @@ components:
         sales_order_not_found: 404
         order_callback_not_found: 404
         table_session_not_found: 404
+        table_session_feedback_closed: 409
+        table_session_rating_not_found: 404
+        table_session_note_not_found: 404
+        table_session_rating_already_hidden: 409
+        table_session_note_already_hidden: 409
         order_transition_not_allowed: 409
         table_session_transition_not_allowed: 409
         payment_parts_mismatch: 422
@@ -13719,6 +14171,35 @@ x-constraint-errors:
   table_session_bill_fkey: internal
   table_session_id_closed_key: internal
   table_session_id_if_closed_key: internal
+  # T-520 lát DB (ADR-173), T-521 xét 2026-12-22: chữ, lý do, sao, khoá máy sai hình và ẩn lại tới được từ cửa; còn lại cửa
+  # không chạm (mã do database sinh, khoá ngoại tới dòng cửa vừa tìm, cửa khoá theo máy trước khi thay lượt) ⇒ internal.
+  table_session_note_body_length_check: invalid_request
+  table_session_note_body_not_blank_check: invalid_request
+  table_session_note_hidden_after_created_check: internal
+  table_session_note_hidden_by_person_fkey: internal
+  table_session_note_hidden_final_check: table_session_note_already_hidden
+  table_session_note_hidden_reason_length_check: invalid_request
+  table_session_note_hidden_reason_not_blank_check: invalid_request
+  table_session_note_hidden_trio_check: internal
+  table_session_note_person_fkey: internal
+  table_session_note_pkey: internal
+  table_session_note_table_session_fkey: internal
+  table_session_rating_device_key_shape_check: invalid_request
+  table_session_rating_hidden_after_created_check: internal
+  table_session_rating_hidden_by_person_fkey: internal
+  table_session_rating_hidden_final_check: table_session_rating_already_hidden
+  table_session_rating_hidden_reason_length_check: invalid_request
+  table_session_rating_hidden_reason_not_blank_check: invalid_request
+  table_session_rating_hidden_trio_check: internal
+  table_session_rating_one_current_key: internal
+  table_session_rating_pkey: internal
+  table_session_rating_ref_fixed_check: internal
+  table_session_rating_ref_key: internal
+  table_session_rating_ref_shape_check: internal
+  table_session_rating_replaced_after_created_check: internal
+  table_session_rating_replaced_final_check: internal
+  table_session_rating_stars_check: invalid_request
+  table_session_rating_table_session_fkey: internal
   table_session_member_cleaned_after_close_check: internal
   table_session_member_dining_table_fkey: internal
   table_session_member_merge_person_required_check: unreviewed

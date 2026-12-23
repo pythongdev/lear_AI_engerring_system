@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
 import type { ApiFailure, ApiResult } from "@/lib/api/client";
 import { loiMenu, oLoiMenu } from "./du-lieu-danh-muc-combo";
 
@@ -33,10 +34,12 @@ export function OMenu<T extends FieldValues>({ form, o, nhan, so = false, option
 }
 
 export function FormMenu<T extends FieldValues, R>({ form, ten, nut, gui, cacO, daLuu, dong, children,
-  loi = loiMenu, oLoi = oLoiMenu }: {
+  loi = loiMenu, oLoi = oLoiMenu, trongNgan = false, nutDong = "Huỷ" }: {
   form: UseFormReturn<T>; ten: string; nut: string; gui: (body: T) => Promise<ApiResult<R>>;
   cacO: FieldPath<T>[]; daLuu: (data: R) => string | void; dong?: () => void; children: ReactNode;
   loi?: (failure: ApiFailure) => string; oLoi?: (failure: ApiFailure) => string | undefined;
+  /** Form trong NganDay: hàng nút là chân ngăn dính đáy, nút đóng đứng trước (NV2-06). */
+  trongNgan?: boolean; nutDong?: string;
 }) {
   const chot = useRef(false);
   const [thongBao, setThongBao] = useState<string | null>(null);
@@ -57,12 +60,13 @@ export function FormMenu<T extends FieldValues, R>({ form, ten, nut, gui, cacO, 
       })(event);
     } finally { chot.current = false; }
   }
+  const nutLuu = <Button type="submit" disabled={ban}>{ban ? "Đang lưu…" : nut}</Button>;
+  const nutThoi = dong && <Button type="button" variant="outline" disabled={ban} onClick={dong}>{nutDong}</Button>;
   return <form aria-label={ten} onSubmit={submit} noValidate className="space-y-4">
     <fieldset disabled={ban} className="space-y-4">{children}</fieldset>
     {thongBao && <Alert role="status"><AlertDescription>{thongBao}</AlertDescription></Alert>}
-    <div className="flex gap-2">
-      <Button type="submit" disabled={ban}>{ban ? "Đang lưu…" : nut}</Button>
-      {dong && <Button type="button" variant="outline" disabled={ban} onClick={dong}>Huỷ</Button>}
-    </div>
+    {trongNgan ? <ThanhHanhDongDay nhan={`${nut} hoặc ${nutDong.toLowerCase()}`}
+      className="[&>button]:min-h-11 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]">{nutThoi}{nutLuu}</ThanhHanhDongDay>
+      : <div className="flex gap-2">{nutLuu}{nutThoi}</div>}
   </form>;
 }

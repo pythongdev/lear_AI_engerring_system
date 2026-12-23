@@ -1,6 +1,6 @@
 "use client";
 
-import { queryOptions, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { call, type ApiClient, type ApiFailure, type ApiResult } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
@@ -25,11 +25,6 @@ export function tuyChonDanhGia(api: ApiClient, worker_person_id: number, period_
 export function useDanhGia(worker_person_id: number, period_code?: KyDanhGia) {
   return useQuery(tuyChonDanhGia(useApi(), worker_person_id, period_code));
 }
-export function useDanhGiaGanNhat(nguoi: readonly { person_id: number }[]) {
-  const api = useApi();
-  return useQueries({ queries: nguoi.map((p) => tuyChonDanhGia(api, p.person_id)) });
-}
-
 export const danhGiaGhiChuDaDoi = (f: ApiFailure) => f.kind === "rejected" && [
   "staff_review_period_taken", "staff_review_hidden", "staff_review_not_found", "staff_note_hidden", "staff_note_not_found",
 ].includes(f.code);

@@ -122,7 +122,7 @@ Cùng lượt, Codex không chạy được (tài khoản ChatGPT bị từ ch�
 VH3-02…VH3-08: Claude thi công, kiểm bằng gate và ảnh chụp, **chưa có người duyệt độc lập** — ghi ở *Nhận việc* mỗi bước.
 
 **Nhận việc.** Claude, 2026-12-22, nhánh `VH3` (worktree `../lean_wt/VH3`, nền `1f41211a`). Không câu nào là luật quán mới
-(đều là bố cục màn và đường đọc), nên không mở `U-XXX`. Ghi ADR-172; dòng `/chu-quan/van-hanh` của §2 trỏ đích v3 và ghi đường
+(đều là bố cục màn và đường đọc), nên không mở `U-XXX`. Ghi ADR-176; dòng `/chu-quan/van-hanh` của §2 trỏ đích v3 và ghi đường
 đọc `station-jobs` từ VH3-04.
 
 <a id="vh3-02"></a>
@@ -210,8 +210,8 @@ quy trước).
 
 **Nhận việc.** Claude tự làm 2026-12-22 (Codex không chạy được, chủ repo cho ở VH3-01), nhánh `VH3`; **chưa có người duyệt
 độc lập**. Mức L1 theo câu 2 (*không cho vượt*). Nguồn số bếp làm xong là `GET /production-board` (`useBangSanXuat`, khoá
-`production-board`, kéo theo chu kỳ backend) chứ không phải `GET /counter/station-jobs` như ADR-172 điểm 3 ghi lúc đầu — Claude
-chọn vì bảng sản xuất đã gom `made` theo bàn đúng khoá gom mà `POST /served-marks` nhận; ADR-172 điểm 3 và dòng §2 sửa cùng
+`production-board`, kéo theo chu kỳ backend) chứ không phải `GET /counter/station-jobs` như ADR-176 điểm 3 ghi lúc đầu — Claude
+chọn vì bảng sản xuất đã gom `made` theo bàn đúng khoá gom mà `POST /served-marks` nhận; ADR-176 điểm 3 và dòng §2 sửa cùng
 bước. Phần đem ra được của một thứ = nhỏ nhất của `made` qua mọi hàng trạm khớp, kẹp bởi `missing`; thân gửi mỗi hàng trạm
 cùng `quantity` (như `HopDemRa` cũ). Hai chỗ khác chữ của A3: hàng nút số là `0…min(7, phần bếp làm xong)` vì không cho vượt;
 lời từ chối qua `loiRaBan` (hàm dịch mã của cửa ghi đem ra, dùng chung với màn Sản xuất) thay `loiVanHanh`. Bàn ghép chỉ

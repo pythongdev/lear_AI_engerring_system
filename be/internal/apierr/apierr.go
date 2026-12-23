@@ -163,12 +163,18 @@ const (
 	CodeShopNotSeeingOrders Code = "shop_not_seeing_orders"
 	CodeDeliveryJobsNotMade Code = "delivery_jobs_not_made"
 
-	CodeSubmissionCodeConflict           Code = "submission_code_conflict"
-	CodeDiningTableNeedsCleaning         Code = "dining_table_needs_cleaning"
-	CodeDiningTableNotNeedingCleaning    Code = "dining_table_not_needing_cleaning"
-	CodeSalesOrderNotFound               Code = "sales_order_not_found"
-	CodeOrderCallbackNotFound            Code = "order_callback_not_found"
-	CodeTableSessionNotFound             Code = "table_session_not_found"
+	CodeSubmissionCodeConflict        Code = "submission_code_conflict"
+	CodeDiningTableNeedsCleaning      Code = "dining_table_needs_cleaning"
+	CodeDiningTableNotNeedingCleaning Code = "dining_table_not_needing_cleaning"
+	CodeSalesOrderNotFound            Code = "sales_order_not_found"
+	CodeOrderCallbackNotFound         Code = "order_callback_not_found"
+	CodeTableSessionNotFound          Code = "table_session_not_found"
+	// T-521 (ADR-173): nhận xét phiên bàn.
+	CodeTableSessionFeedbackClosed       Code = "table_session_feedback_closed"
+	CodeTableSessionRatingNotFound       Code = "table_session_rating_not_found"
+	CodeTableSessionNoteNotFound         Code = "table_session_note_not_found"
+	CodeTableSessionRatingAlreadyHidden  Code = "table_session_rating_already_hidden"
+	CodeTableSessionNoteAlreadyHidden    Code = "table_session_note_already_hidden"
 	CodeOrderTransitionNotAllowed        Code = "order_transition_not_allowed"
 	CodeTableSessionTransitionNotAllowed Code = "table_session_transition_not_allowed"
 	CodePaymentPartsMismatch             Code = "payment_parts_mismatch"
@@ -356,6 +362,11 @@ var statusOf = map[Code]int{
 	CodeSalesOrderNotFound:               404,
 	CodeOrderCallbackNotFound:            404,
 	CodeTableSessionNotFound:             404,
+	CodeTableSessionFeedbackClosed:       409,
+	CodeTableSessionRatingNotFound:       404,
+	CodeTableSessionNoteNotFound:         404,
+	CodeTableSessionRatingAlreadyHidden:  409,
+	CodeTableSessionNoteAlreadyHidden:    409,
 	CodeOrderTransitionNotAllowed:        409,
 	CodeTableSessionTransitionNotAllowed: 409,
 	CodePaymentPartsMismatch:             422,
@@ -459,6 +470,17 @@ var constraintCodes = map[string]Code{
 	"quick_reminder_send_submission_code_key":   CodeSubmissionCodeConflict,
 	// QLN-05 (ADR-164): ghi nhanh — cửa kiểm chữ trước khi ghi.
 	"quick_note_body_check": CodeInvalidRequest,
+	// T-521 (ADR-173): nhận xét phiên bàn — cửa xét hình trước; ẩn lại do trigger từ chối.
+	"table_session_note_body_length_check":               CodeInvalidRequest,
+	"table_session_note_body_not_blank_check":            CodeInvalidRequest,
+	"table_session_note_hidden_reason_length_check":      CodeInvalidRequest,
+	"table_session_note_hidden_reason_not_blank_check":   CodeInvalidRequest,
+	"table_session_rating_hidden_reason_length_check":    CodeInvalidRequest,
+	"table_session_rating_hidden_reason_not_blank_check": CodeInvalidRequest,
+	"table_session_rating_device_key_shape_check":        CodeInvalidRequest,
+	"table_session_rating_stars_check":                   CodeInvalidRequest,
+	"table_session_note_hidden_final_check":              CodeTableSessionNoteAlreadyHidden,
+	"table_session_rating_hidden_final_check":            CodeTableSessionRatingAlreadyHidden,
 	// QLN-08 (ADR-167): ghi âm — mỗi ghi chú một tệp; khoá tệp và cỡ do cửa đặt.
 	"quick_note_recording_one_per_note_key": CodeQuickNoteRecordingExists,
 	// QLN-06 (ADR-166): nhịp trả và sổ tiền công — cửa kiểm trước, còn lại để database giữ hoặc trả mã riêng.

@@ -17,6 +17,7 @@ import { useBangVanHanh, useHangChoChuQuan, useBanQuan, useBangSanXuat, khoaSanX
 import { nhanBan, soBan, tenBanHien } from "./nhan-ban";
 import { phienCanThu, useThuTien } from "./thu-tien-ban";
 import { NganBatDauPhucVu } from "./bat-dau-phuc-vu";
+import { KhoiNhanXet } from "./nhan-xet-phien";
 import "./van-hanh.css";
 
 type Phien = BangVanHanh["sessions"][number];
@@ -35,7 +36,7 @@ const thuCot = (items: ThuVanHanh[], cot: CotHienThi) => items.filter((i) => {
 });
 const khung = "vh-card space-y-2";
 
-// VH3-04 (ADR-172; chủ repo 2026-12-22, VH3-01 câu 1–3): đem ra **một lệnh cho cả bàn**. Phần bếp làm xong chưa đem ra của
+// VH3-04 (ADR-176; chủ repo 2026-12-22, VH3-01 câu 1–3): đem ra **một lệnh cho cả bàn**. Phần bếp làm xong chưa đem ra của
 // một thứ ở một bàn = nhỏ nhất của `made` phần bàn ấy qua mọi hàng trạm khớp khoá gom (một thứ có thể qua hai trạm); số chọn dừng ở
 // đó (không cho vượt, câu 2). Thân `POST /served-marks` gửi mỗi hàng trạm với cùng số cái, như ngăn Đem ra cũ (VH-07).
 type HangSX = BangSanXuat["rows"][number];
@@ -124,7 +125,7 @@ function CacO({ items, them = [], dat = true }: { items: ThuVanHanh[]; them?: Th
     </div>;
   })}</div>;
 }
-// VH3-07 (ADR-172, bản thử v3 TheBan): khối *Từng bàn* — mọi thứ của một bàn ở một thẻ. Trạng thái suy từ `service_group`,
+// VH3-07 (ADR-176, bản thử v3 TheBan): khối *Từng bàn* — mọi thứ của một bàn ở một thẻ. Trạng thái suy từ `service_group`,
 // `session_status`, `missing` cộng và bàn `needs_cleaning` (không thêm trạng thái backend). Một hàng nút theo trạng thái; người chỉ
 // được xem không có nút ghi. Thẻ mang id `vh-ban-{phiên}` để *Xem bàn* ở Việc tiếp theo cuộn tới.
 type TrangThai = "ra" | "du" | "thu" | "sap" | "don" | "chua";
@@ -265,7 +266,7 @@ function thuDon(d: HangChoChuQuan["orders"][number], data: BangVanHanh): ThuThem
     ban: phien ? `p${phien.table_session_id}` : `b${d.dining_table_id}` };
 }
 const theoGioNhan = (a: { created_at: string }, b: { created_at: string }) => Date.parse(a.created_at) - Date.parse(b.created_at);
-// VH3-06 (ADR-172, bản thử v3 BepCanLam): khối bếp chỉ còn thứ không có chỗ khác — nút *Thử thêm bàn sắp phục vụ* (chỗ duy nhất
+// VH3-06 (ADR-176, bản thử v3 BepCanLam): khối bếp chỉ còn thứ không có chỗ khác — nút *Thử thêm bàn sắp phục vụ* (chỗ duy nhất
 // cộng thử một bàn, thay ô tick của *Cộng thử ghép đơn*), bảng so sánh khi đang cộng thử (mỗi bàn một hàng *Thêm*, VH-13; hàng
 // *Sau khi cộng* ở thanh còn thiếu nên không lặp, thay thứ tự T-472) và ghi chú trứng theo loại, nhiều nhân. Chỉ cộng đếm `missing`
 // theo năm cột, không tiền, không ghi gì. *Chờ N phút* = read_at − first_ordered_at, FE trừ chỉ để hiện (VH3-01 câu 4).
@@ -313,7 +314,7 @@ function BepCanLam({ data, serving, waiting, thu, chon, doi }: { data: BangVanHa
     {!coGi && <p className="vh-muted">{tong(truoc) ? "Chưa có bàn sắp phục vụ để thử thêm." : "Bếp không thiếu gì."}</p>}
   </section>;
 }
-// VH3-07 (ADR-172, bản thử v3 TungBan + LocTrangThai): tiêu đề *Từng bàn · N bàn đang mở*, sáu ô lọc (hình + số + chữ, ô 0 tắt,
+// VH3-07 (ADR-176, bản thử v3 TungBan + LocTrangThai): tiêu đề *Từng bàn · N bàn đang mở*, sáu ô lọc (hình + số + chữ, ô 0 tắt,
 // `aria-pressed`), thẻ theo thứ tự trạng thái rồi mã bàn. Thay *Bàn đang phục vụ*, thẻ bàn của Tổng thiếu, *Lịch sử* (VH3-07 A5).
 // VH3-08 (bản v3 `renderBan`): bốn dạng xem cùng danh sách — *Thẻ · Danh sách · Gọn · Sơ đồ*, mặc định Thẻ, không nhớ qua lần mở
 // trang; Danh sách mở thẻ tại chỗ, Gọn và Sơ đồ chạm tên/ô thì về dạng Thẻ và cuộn tới thẻ. Sơ đồ bốn cột (VH3-01 câu 7), thay
@@ -436,7 +437,7 @@ function TungBan({ data, serving, waiting, donCho, duocGhi, laChu, moChonSo }: {
     {batDau && moChonSo && <NganBatDauPhucVu phien={batDau} dong={() => setBatDau(null)} demRa={({ phien: p }) => moChonSo(p)} />}
   </section>;
 }
-// VH3-03 (ADR-172, bản thử v3 ViecTiepTheo): khối đầu trang trả lời *bây giờ cần làm gì*, mỗi bước vòng đời một nhóm có nút
+// VH3-03 (ADR-176, bản thử v3 ViecTiepTheo): khối đầu trang trả lời *bây giờ cần làm gì*, mỗi bước vòng đời một nhóm có nút
 // Ẩn/Hiện riêng (mặc định mở, không nhớ qua lần mở trang): Duyệt (VH3-03) → Bàn đang phục vụ (VH3-04) → Thu tiền → Dọn bàn
 // (VH3-05, thay khối *Thu tiền và dọn bàn* của T-512). Đơn có bàn có nút *Cộng thử* (VH3-10, ADR-174; đơn giao, đến lấy không
 // có — VH3-01 câu 5); bảng phục vụ chưa đọc được thì ẩn nút vì chưa có số để cộng vào.
@@ -661,11 +662,12 @@ function NoiDung({ data, thu, chon, doi, moChonSo, duocGhi, laChu }: {
   const serving = data?.sessions.filter((p) => p.service_group === "serving").sort((a, b) => Math.min(...a.tables.map((t) => t.dining_table_id)) - Math.min(...b.tables.map((t) => t.dining_table_id))) ?? [];
   return <>
     {data && <><BepCanLam data={data} serving={serving} waiting={waiting} thu={thu} chon={chon} doi={doi} />
-      <TungBan data={data} serving={serving} waiting={waiting} donCho={hang.data?.orders ?? []} duocGhi={duocGhi} laChu={laChu} moChonSo={moChonSo} />
-</>}
+      <TungBan data={data} serving={serving} waiting={waiting} donCho={hang.data?.orders ?? []} duocGhi={duocGhi} laChu={laChu} moChonSo={moChonSo} /></>}
+    {/* T-523: đọc riêng GET /table-sessions/feedback, nên vẫn hiện khi bảng bàn lỗi. Cuối trang, sau Từng bàn (chủ repo 2026-12-23). */}
+    <KhoiNhanXet bang={data} duocGhi={duocGhi} laChu={laChu} />
   </>;
 }
-// VH3-02 (ADR-172, bản thử v3 ThanhConThieu): thanh dính dưới đầu trang là nơi duy nhất bày tổng còn thiếu năm cột. Số lớn =
+// VH3-02 (ADR-176, bản thử v3 ThanhConThieu): thanh dính dưới đầu trang là nơi duy nhất bày tổng còn thiếu năm cột. Số lớn =
 // cộng `missing` theo cột của bàn đang phục vụ, cộng thêm bàn và đơn đang cộng thử (+N thay *đặt N*); dòng nhỏ *đặt N* = cộng `ordered`.
 // Chỉ cộng đếm, không tiền. Chưa có bản đọc (lỗi hay đang đọc lần đầu) thì năm ô hiện –, hàng chờ vẫn chạy riêng (T-334).
 // Thay bốn thẻ số và thanh nhảy của VH-04. Chạm ô tới khối Bếp cần làm (VH3-06, thay Tổng thiếu theo bàn).

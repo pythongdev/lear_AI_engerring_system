@@ -105,3 +105,8 @@ func (r repository) luotTruocDon(ctx context.Context, salesOrderID int64, ngay s
 	}
 	return &row.OrdersAhead, nil
 }
+
+// maCham: mã chấm sao của phiên (T-521, ADR-173 điểm 2).
+func (r repository) maCham(ctx context.Context, sessionID int64) (string, error) {
+	return r.q.MaCham(ctx, sessionID)
+}

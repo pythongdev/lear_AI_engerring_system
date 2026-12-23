@@ -91,10 +91,13 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
+- [ ] T-517 **Vận hành chưa có ô ghi đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"* · [chi tiết](#t-517)
+- [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 
-- [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, Codex làm, Claude duyệt, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449)
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
+- [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
+- [ ] T-529 **`npm ci` từ chối vì `fe/package-lock.json` thiếu `@emnapi/runtime` · `@emnapi/core`** — L1 (phụ thuộc), chủ repo chọn mở 2026-12-23, F-090 · [chi tiết](#t-529)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog_done/backlog-don-khach-luot.md#dkl-02)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
@@ -118,10 +121,29 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] VH3-04 **Chưa ghi đem ra một lệnh cho cả bàn: nhóm Bàn đang phục vụ và ngăn Chọn số** — L1 (VH3-01 câu 2: không cho vượt), Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-03, lane mở 2026-12-22 ở T-526 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-04)
 - [x] VH3-03 **Vận hành chưa có khối Việc tiếp theo và nhóm Duyệt, hàng chờ còn ở Cộng thử ghép đơn** — L1, Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-02, lane mở 2026-12-22 ở T-526 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-03); **xong 2026-12-22**: `ViecTiepTheo` nhóm Duyệt, ngăn Đơn chờ duyệt; chưa có Cộng thử trên đơn (VH3-10)
 - [x] VH3-02 **Vận hành chưa có thanh còn thiếu dính, còn dải bốn thẻ số và thanh nhảy** — L1, Claude tự làm (Codex không chạy được, chủ repo 2026-12-22), sau VH3-01, lane mở 2026-12-22 ở T-526 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-02); **xong 2026-12-22**: `ThanhConThieu` thay thẻ số và thanh nhảy
-- [x] VH3-01 **Bản thiết kế Vận hành v3 còn bảy câu để mở và dòng §2 chưa trỏ đích v3** — L1, Claude hỏi chủ repo, ghi ADR đổi bố cục, lane mở 2026-12-22 ở T-526 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-01); **xong 2026-12-22**: bảy câu có lời chủ repo, ADR-172, dòng §2 trỏ v3; Codex không chạy được, chủ repo cho Claude tự thi công cả lane
+- [x] VH3-01 **Bản thiết kế Vận hành v3 còn bảy câu để mở và dòng §2 chưa trỏ đích v3** — L1, Claude hỏi chủ repo, ghi ADR đổi bố cục, lane mở 2026-12-22 ở T-526 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-01); **xong 2026-12-22**: bảy câu có lời chủ repo, ADR-176, dòng §2 trỏ v3; Codex không chạy được, chủ repo cho Claude tự thi công cả lane
+- [x] T-524 **màn trạm chưa cho nhân viên ghi chú phiên bàn và đọc lại dòng mình viết** — L1 (FE trạm), sau T-521, xong 2026-12-23 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-524)
+- [x] T-523 **trang Vận hành chưa hiện sao, ghi chú và nút ẩn của phiên bàn** — L1 (FE Vận hành), sau T-521, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-523)
+- [x] T-522 **trang QR của bàn chưa cho khách chấm sao** — L1 (FE khách), sau T-521, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-522)
+- [x] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-521)
+- [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-173 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
+- [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-173 chủ repo duyệt cùng ngày, mở T-520…T-524
+- [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
+- [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449)
+- [x] NV2-09 **Trang Nhân viên chưa được nghiệm thu so với v2** — L1, Claude, sau NV2-08, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-09); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): đo 34 tình huống ở 390 px sáng/tối và 1280 px, sửa chỗ khác v2 không có lý do, bỏ khối và hàm chết, sổ lane sang `work/backlog_done/`; test màn 212 đạt
+- [x] NV2-08 **Khối Cần xử lý của Nhân viên chỉ có tài khoản chờ duyệt, chưa có việc quá hạn và chưa mở ngăn** — L1, Codex làm, Claude duyệt, sau NV2-07, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-08); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): khối `ViecCanXuLy` mở thẳng ngăn tài khoản hoặc mục Việc của hồ sơ; test màn 209 đạt; đo 390 px sáng/tối
+- [x] NV2-07 **Tài khoản nhân viên trải bốn nhóm ở cuối trang, chưa là một dòng và một ngăn** — L1, Codex làm, Claude duyệt, sau NV2-06, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-07); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): dòng *Tài khoản đăng nhập* + ngăn bốn nhóm; test màn 201 đạt; đo 390 px sáng/tối
+- [x] NV2-06 **Form đánh giá, ghi chú, ẩn và ngày bắt đầu còn là hộp giữa màn, chưa là ngăn** — L1, Codex làm, Claude duyệt, sau NV2-05, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-06); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): `NganFormNhanVien` · `NganAnNhanVien`, `NganDay` thêm `role` · `focusThay`; test màn 195 đạt; đo 390 px sáng/tối
+- [x] NV2-05 **Lịch chấm công tháng là danh sách 31 dòng ở điện thoại, chưa là lưới bảy cột** — L1, Codex làm, Claude duyệt, sau NV2-04, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-05); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): lưới bảy cột, mỗi ngày một `NutOCong`; test màn 192 đạt; đo 390 px sáng/tối không cuộn ngang, nút ≥ 44 px
+- [x] NV2-04 **Hồ sơ nhân viên chèn giữa trang với chín phần nối nhau, chưa là ngăn có tám mục** — L1, Codex làm, Claude duyệt, sau NV2-03, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-04); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): ngăn `HoSoNhanVien`, `NganDay` thêm `onEscapeKeyDown`; test màn 187 đạt; Ax-2/Ax-3 dồn sang NV2-09
+- [x] NV2-03 **Chưa tick công được ngay ở danh sách, phải mở hồ sơ tìm ngày** — L1, Codex làm, Claude duyệt, sau NV2-02, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-03); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): `NutOCong` + `FormHuyCong` dùng chung; 4 ca test *NV2-03*; Ax-2/Ax-3 dồn sang NV2-09
+- [x] NV2-02 **Nhân viên còn bốn thẻ số mỗi thẻ một nút Đọc lại và sáu dòng chi tiết mỗi người** — L1, Codex làm, Claude duyệt, sau NV2-01, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-02); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, nhánh `NV2`, chưa duyệt độc lập): `NguoiLamNhanVien` thay `TongQuanNhanVien` + bảng; test màn 180 đạt, 1 ca cột đánh giá tạm skip chờ NV2-04; Ax-2/Ax-3 (ảnh, đo Playwright) chưa chạy, gom ở NV2-09
+- [x] NV2-01 **Bản thiết kế Nhân viên v2 còn tám câu để mở, chưa có ADR đổi bố cục và dòng §2 chưa trỏ đích v2** — L1, Claude hỏi chủ repo, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-01); **xong 2026-12-22**: chủ repo chọn đề xuất ở cả tám câu, ADR-172, dòng §2 *đích v2*
+- [x] T-530 **Bản thử Tổng quan v3 chưa bày đủ tuần/tháng, và câu đề xuất theo ngày chưa thử lần nào** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-530); **xong 2026-12-23**; còn chờ lời ở U-152, U-153
+- [x] T-527 **Bản thử Nhân viên v2 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"commit đi, viết backlog để code theo html"*) · [chi tiết](#t-527); **xong 2026-12-22**: sổ `work/backlog_done/backlog-nhan-vien-v2.md`, chín bước NV2-01…NV2-09 ở Ready
 - [x] T-526 **Bản thử Vận hành v3 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"ok với v3 hãy làm task để chuyển thành code"*) · [chi tiết](#t-526); **xong 2026-12-22**: sổ `work/backlog-van-hanh-v3.md`, chín bước VH3-01…VH3-09 ở Ready
 - [x] NV-16 **Khối *Tiền công* trên hồ sơ nhân viên còn ghi *"chờ chủ quán chốt (C26)"* dù §8.12 điểm 5 (2026-12-10) đã chốt máy không tính, chủ quán tự điền; hồ sơ chưa bày nhịp trả và sổ tiền công** — L1 (FE chỉ bày số backend, `GET /wage-book` đã có), Claude mở 2026-12-22 từ NV-13; Codex làm, Claude duyệt; Codex hết hạn mức tới 2027-01-10 nên Claude tự làm trong `../lean_wt/NV-16` (nhánh `NV-16` từ `P4A-01` `d2378e1`), chủ repo giao 2026-12-22 (*"hãy làm tiếp các task trong backlog trên"*) · [mô tả](backlog_done/backlog_NV.md#nv-16); **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập): bỏ câu C26, khối Tiền công bày nhịp trả và nguyên từng dòng sổ tiền công của người trong kỳ (`GET /wage-book`), không cộng tổng; link sang trang Hôm nay; vitest `nhan-vien` 178/178, gate worktree xanh gồm `fe-check`; đo dev 1440 · 390 px sáng · tối không lỗi, không dưới 44 px
-- [x] T-468 **Người đứng quầy chưa mở được trang Vận hành để nhận và duyệt đơn** — L1 (FE, cửa backend đã mở cho quầy), lời chủ repo 2026-12-11, mở lại 2026-12-22 (dòng cũ chưa từng có trong sổ, việc dở chỉ còn ở thư mục chính); Claude tự làm, chủ repo giao thẳng; chặn T-449 · T-463; **xong 2026-12-22**, chưa duyệt độc lập · [chi tiết](#t-468)
+- [x] T-468 **Người đứng quầy chưa mở được trang Vận hành để nhận và duyệt đơn** — L1 (FE, cửa backend đã mở cho quầy), lời chủ repo 2026-12-11, mở lại 2026-12-22 (dòng cũ chưa từng có trong sổ, việc dở chỉ còn ở thư mục chính); Claude tự làm, chủ repo giao thẳng; chặn T-449 · T-463; **xong 2026-12-22**, duyệt 2026-12-23 (subagent Claude, đạt có điều kiện ⇒ T-528) · [chi tiết](#t-468)
 - [x] YEUTHICHMOI-14 **Món yêu thích đã ngừng bán hiện khung *Chưa có ảnh* thay vì ảnh xám của món** — L2, Claude thiết kế và làm, mở 2026-12-22 theo lời chủ repo *"Món ngừng bán không hiện ảnh"* · [mô tả](backlog_done/backlog-yeu-thich-moi.md#yeuthichmoi-14) · **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập; ADR-171, hợp đồng 0.122.0)
 - [x] NV-15 **Trang Nhân viên chưa theo luật nhìn gọn ADR-152: mọi nút cao 32 px và link 17–20 px (dưới 44 px), thẻ không sát mép dưới `sm`, danh sách và lịch chấm công là bảng cuộn ngang ở 390 px, *Tài khoản chờ duyệt* đứng sau khối số** — L1 (FE chỉ bày), Claude mở 2026-12-22 từ số đo NV-13; Codex hết hạn mức tới 2027-01-10 nên Claude tự làm trong `../lean_wt/NV-15` · [mô tả](backlog_done/backlog_NV.md#nv-15); **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập): việc chờ trước khối số, thẻ sát mép, vùng chạm 44 px trên vỏ trang và hộp thoại, danh sách và lịch thành dòng dưới `sm`; đo lại 1440 · 390 px sáng · tối: 0 điều khiển dưới 44 px, không cuộn ngang; vitest `nhan-vien` 170/170, `chu-quan` 759/759
 - [x] TKK-04 **Cửa `delivery-profile` và cột `delivery_*` cũ còn sau khi FE đã chuyển sang sổ địa chỉ** — L1, Claude làm (chủ repo giao thẳng 2026-12-21; lane ghi Codex làm), sau TKK-03, lane mở 2026-12-10 ở T-436; **xong 2026-12-22** (ADR-170) · [mô tả](#tkk-04)
@@ -926,6 +948,330 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-519"></a>
+### T-519 — Thiết kế nhận xét · ghi chú của một phiên bàn
+
+Chủ repo 2026-12-21 (phần B của phiếu luồng bán tại bàn): luồng tại bàn kết thúc bằng *"lấy thêm nhận xét của khách nữa hoặc
+chủ comment cho lượt phục vụ này"*; trước đó chưa có luật, bảng, cửa hay màn nào. Đánh giá nhân viên (NV-04, U-130) khác đối
+tượng, không dùng lại. Scope: `docs/product/99-unknowns.md`, `master_plan/shop-facts.md`, `docs/decisions.md`,
+`work/backlog.md` — không sửa `db/`, `be/`, `fe/`.
+
+**Acceptance** (từ phiếu): mọi câu nghiệp vụ có lời ở shop-facts hoặc còn là U-XXX mở chặn đúng task con; ADR được chủ repo
+duyệt trước khi giao task con đầu tiên; mỗi task con revert được độc lập; `./scripts/gate.sh` xanh.
+
+**Đã làm (2026-12-21, Claude).** Ba lượt hỏi có sẵn phương án, mười hai câu, chủ repo trả lời cả mười hai: U-140…U-151 mở và
+đóng cùng ngày, lời ở `master_plan/shop-facts.md` §5.5; thêm lời nước chấm cho T-517 (§6 quy tắc 6). Thiết kế **ADR-173**
+(*Đề xuất*). Bất biến mới đề xuất ở ADR-173 điểm 9, viết vào `quality/invariants.md` ở T-520 cùng test và câu đối chiếu (Gate 1i
+đòi cả ba cùng lúc), nên commit này không sửa file ấy. **Chủ repo duyệt ADR-173 2026-12-21** (*"duyệt ADR-173, tiếp tục T-520"*), không đổi
+điểm nào; T-520 giao cho một phiên khác.
+
+<a id="t-520"></a>
+### T-520 — Lược đồ sao và ghi chú của phiên bàn (ADR-173)
+
+L2, ADR-173 đã duyệt 2026-12-21. Migration mới (một lát, revert bằng down của chính nó): cột `table_session.rating_ref`
+(32 hex, duy nhất, NOT NULL, điền cho phiên cũ); bảng `table_session_rating` (phiên, `device_key` uuid, `stars` 1…5,
+`replaced_at`, `hidden_at` · `hidden_by` · `hidden_reason`); bảng `table_session_note` (phiên, người, `body` 1…500, ẩn như
+trên). Tài liệu lát mới ở `docs/product/2-db/` theo khuôn các lát trước, dòng §2 `CLAUDE.md`.
+
+**Acceptance:**
+- A1 — Test hồi quy SQL viết **trước** lược đồ: hai lượt hiện hành cùng (phiên, máy) bị từ chối; sao 0 hay 6 bị từ chối; vai ghi
+  `UPDATE` chữ ghi chú hay số sao bị từ chối; ẩn thiếu lý do hay ẩn lại bị từ chối; không xoá được dòng.
+- A2 — Bất biến mới (ADR-173 điểm 9) vào `quality/invariants.md` kèm câu đối chiếu `db/reconcile/` và dòng §2.1 nếu cần;
+  Gate 1i xanh.
+- A3 — `db-check`, `check-schema-names`, `./scripts/gate.sh` xanh.
+
+**Bàn giao (2026-12-21, Claude Code):** người làm Claude Code, chưa ai duyệt độc lập; worktree `../lean_wt/T-520`, nhánh
+`T-520` từ `T-516` (`9f7db401`). Migration `20261221120000_nhan_xet_phien_ban` (bước 68), test
+`db/tests/t520_table_session_feedback.sql` viết trước (đỏ: *column "rating_ref" does not exist*), rồi xanh; I-052 ở
+`quality/invariants.md`, `db/reconcile/i052.sql` + `proof/i052_1…5.sql`, dòng ngày mẫu ở `proof/baseline.sql`; tài liệu lát
+`docs/product/2-db/44-luoc-do-nhan-xet-phien-ban.md`, dòng ở `07-thu-tu-migration.md` · `09-doi-chieu-bat-bien.md`, §2
+`CLAUDE.md`. Ngoài phiếu, có lý do: `openapi.yaml` thêm 27 tên `unreviewed` ở `x-constraint-errors` và tăng `0.116.0` →
+`0.117.0` (Gate 1g đọc bảng ấy ở openapi, không ở `01-hop-dong-api.md`); 36 file `be/internal/*/internal/sqlcgen/models.go`
+sinh lại bằng `go tool sqlc generate` (Gate `check-sqlcgen`), không đụng code viết tay, `go build ./...` sạch. Chạy tay trên
+database riêng: ba phiên có sẵn trước migration nhận ba `rating_ref` khác nhau; lùi rỗng gỡ sạch, dựng lại được; lùi khi còn
+một lượt sao bị từ chối. Tên cột theo khuôn repo: `hidden_by_person_id` (phiếu ghi `hidden_by`). Thêm ngoài phiếu: trigger
+giữ `rating_ref` không đổi (`table_session_rating_ref_fixed_check`). Đổi theo quy ước kiểu `QC-04`: `stars integer`, `device_key text` có CHECK hình UUID chữ thường (`table_session_rating_device_key_shape_check`) thay vì `uuid` · `smallint` của phiếu. **Va chạm khi nhập `P4A-01`** (2026-12-22): trên `P4A-01` số ADR-173 đã là *ảnh bộ món* (YEUTHICHMOI-08), bước migration 68 là `anh_bo_mon`, hợp đồng ở `0.118.0` — người nhập nhánh đánh lại số ADR của nhận xét phiên bàn (và mọi chỗ T-520 nhắc ADR-173), dời dòng 07 sang 69, đặt `info.version` lớn hơn cả hai; file lát đã đổi sang `44-…` để khỏi trùng `43-luoc-do-anh-bo-mon.md`. Gate 2026-12-22 trong worktree: `./scripts/gate.sh` xanh — db-check 68 bước xuôi · lùi · xuôi lại, `PASS db/tests/t520_table_session_feedback.sql`, `PASS kêu i052_1…5`, be-check 41/41, fe-check PASS (log ở `../lean_wt/_claude_logs/T-520/gate4.log`). Việc còn lại: `T-521` xét 27 tên ràng buộc khi dựng cửa.
+
+<a id="t-521"></a>
+### T-521 — Cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn (ADR-173)
+
+L2, sau T-520. Hợp đồng trước code (ADR-084): năm đường ở ADR-173 điểm 4 · 6 · 7 · 8, trường `rating_ref` ở
+`TableProgressSession`, mã `table_session_feedback_closed` · `table_session_rating_already_hidden` ·
+`table_session_note_already_hidden`, dòng ma trận ở `docs/product/3-be/02-vai-va-quyen.md`; bậc phụ.
+
+**Acceptance:**
+- A1 — Test backend: hạn — phiên mở, đã đóng cùng ngày bán nhận; đã đóng ngày bán trước từ chối `table_session_feedback_closed`;
+  cùng một hàm xét cho cửa khách và cửa người quán.
+- A2 — Test backend: chấm lại cùng máy thay lượt cũ (lượt cũ có `replaced_at`), máy khác thêm lượt; `rating_ref` lạ trả
+  `table_session_not_found`; `GET …/{rating_ref}` không trả sao của máy khác.
+- A3 — Test backend quyền: ghi chú — nhân viên trạm ghi được; đọc tất cả — người không đứng quầy bị từ chối; `…/mine` chỉ trả
+  dòng của người đọc; ẩn — chỉ chủ quán; người đứng quầy không thấy dòng ẩn, chủ quán thấy kèm lý do.
+- A4 — `check-api-contract`, `be-check`, `./scripts/gate.sh` xanh.
+
+**Bàn giao (2026-12-22, Claude Code tự làm — Codex hết hạn mức tới 2027-01-10; chưa duyệt độc lập):** nhánh `T-521` từ `T-520`
+(`c1567ee0`), worktree `../lean_wt/T-521`. Miền mới `be/internal/nhanxet/` thay vì `phien` — `phien` là đường tính tiền
+(`phien/tinh_tien`), nhận xét không chạm hoá đơn (ADR-173 điểm 1), tách gói để revert riêng; nên mã cửa ghi chú là
+`nhanxet/ghi_chu`, không phải chữ `phien/ghi_chu` của ADR-173 điểm 6. Cửa progress nằm ở `be/internal/tongquan/` (không phải
+`qr/` như phiếu ghi): thêm câu `sql/ma_cham.sql` và trường `rating_ref`.
+- **Lược đồ (chủ repo chọn 2026-12-22, *"Migration mới trong T-521"*):** khách chấm lại qua cửa công khai thì vết
+  `record_revision` không có người, mà `record_revision_person_check` của bước 68 không miễn `table_session_rating` — chạy thật
+  thấy lỗi. Bước 69 `db/migrations/20261222120000_vet_sao_khach` thêm bảng ấy vào miền người rỗng; test
+  `db/tests/t521_public_rerate_revision.sql` (đỏ trước, xanh sau); dòng 69 ở `docs/product/2-db/07-thu-tu-migration.md`, mục
+  *Vết của lần chấm lại* ở `44-luoc-do-nhan-xet-phien-ban.md`.
+- **Hợp đồng `0.117.0` → `0.118.0`** (ghi chú ở `01-hop-dong-api.md` §7): bảy đường, bốn cửa, năm mã — thêm
+  `table_session_rating_not_found` · `table_session_note_not_found` (404) cho cửa ẩn nhận mã dòng không có, phiếu không nêu.
+  Xét đủ 27 tên `unreviewed`. Hàm hạn duy nhất `conHan` (`service.go`), giờ từ `ngayban.DongHo` (now() của database).
+- **Suy ra, chủ repo đổi được:** `…/mine` không trả ghi chú đã bị ẩn; `GET …/{rating_ref}` trả `my_stars` cả khi lượt của máy
+  đã bị ẩn (khách không biết lượt mình bị ẩn); ẩn được cả lượt đã bị thay.
+- **Ngoài phiếu, chạm vì gate đòi:** `be/internal/don/vet_cua_test.go` (ba ca vết `nhanxet/*`, `TestI018_TapCuaSuaKhopTapCa`
+  đòi) và `fe/src/app/ban/theo-doi.test.tsx` (fixture thiếu `rating_ref` bắt buộc — chỉ thêm một trường).
+- **Test:** `TestI052_HanChungChoCuaKhachVaCuaNguoiQuan` (A1, thử làm hỏng hàm hạn thì đỏ) · `TestI052_ChamLaiCungMayThayLuotCu`
+  (A2) · `TestI052_QuyenGhiChuDocVaAn` (A3) · `TestI052_TheoDoiTraMaChamCuaPhien` (progress) · ba ca `TestI018_MoiCuaSuaCoVet/nhanxet/*`.
+  Log ở `../lean_wt/_claude_logs/T-521/`.
+- **Còn lại:** `be/internal/nhanxet/sql/co_phien.sql` và `internal/sqlcgen/co_phien.sql.go` thừa (hàm hạn đã báo phiên không có) —
+  chủ repo xoá rồi `go tool sqlc generate`. Người nhập `P4A-01` đánh lại số ADR-168 (trùng *ảnh bộ món*), bước 68/69 và
+  `info.version`. `T-522` dùng `rating_ref` ở progress + hai cửa khách; `T-523` dùng `GET /table-sessions/feedback`, cửa ghi chú
+  và hai cửa ẩn; `T-524` dùng cửa ghi chú và `GET /table-session-notes/mine`.
+
+<a id="t-522"></a>
+### T-522 — Khách chấm sao ở trang QR của bàn (ADR-173)
+
+L1, sau T-521. Nạp skill `fe-nhat-quan`. Trang `/ban/[ma]` giữ `rating_ref` từ progress và `device_key` trong `localStorage`;
+khối *Chấm bữa ăn* năm sao, hiện khi `can_rate`, kể cả sau khi phiên đóng (đọc bằng mã đã giữ).
+
+**Acceptance:**
+- A1 — Test FE: bấm 4 sao gửi đúng một `POST /table-session-ratings` với mã đã giữ; chấm lại gửi số mới; hiện *bạn đã chấm N sao*.
+- A2 — Test FE: `can_rate` false hay `table_session_feedback_closed` thì khối ẩn hoặc báo hết hạn bằng tiếng Việt; không có
+  `rating_ref` thì không hiện khối.
+- A3 — Chạy thật trên `make dev`: chấm khi đang ăn, thu tiền, mở lại trang và chấm lại cho phiên cũ dù bàn đã sang phiên mới.
+  Chụp 390 px sáng/tối, ngôi sao ≥ 44 px, không cuộn ngang. `fe-check`, `./scripts/gate.sh` xanh.
+
+**Luật thay mã đã giữ — chủ repo chọn 2026-12-22** (câu hỏi có sẵn phương án, Claude viết chữ phương án), chọn *"Giữ cũ tới
+khi hết hạn"*: máy giữ mã cũ khi nó còn `can_rate` và máy chưa gửi lượt gọi QR nào ở phiên mới; mã cũ hết hạn (`can_rate`
+false), không còn (`table_session_not_found`) hay máy gửi lượt gọi QR thành công ở phiên mới thì nhận mã progress đang trả.
+Máy chưa giữ mã nào thì nhận mã đang có (bạn ngồi cùng bàn không tự gọi món vẫn chấm được, §5.5 điểm 3). Ba phương án không
+chọn: giữ nhiều mã; chỉ nhận mã khi máy gửi lượt; ghi đè ngay.
+
+**Bàn giao (2026-12-22, Claude Code tự làm; chưa duyệt độc lập):** nhánh `T-522` từ `T-521` (`109750d5`), worktree
+`../lean_wt/T-522`.
+- **File:** `fe/src/lib/khach/cham-sao.ts` (mới — khoá máy, mã giữ theo bàn, `chonMa`, `useTrangThaiCham` · `useChamSao`) ·
+  `fe/src/app/ban/_components/cham-bua-an.tsx` (mới — `ChamBuaAn`) · `phieu-khach.tsx` (đặt khối dưới `BanDaGoi`, gửi lượt QR
+  ok thì `choNhanMaMoi` và dựng lại khối) · `loi-khach.ts` (`loiChamSao`) · `thuc-don-khach.css` (lớp `.cham-bua-an*`) ·
+  test `fe/src/app/ban/qr-cham-sao.test.tsx` (12 ca, viết trước, thấy đỏ 11/12 trước code) · dòng `/ban/[ma]` §1, §2 và dòng
+  `PhieuKhach` §4 của `docs/product/4-fe/01-khung-fe.md`.
+- **Vị trí khối (Claude quyết):** dưới thẻ *Bàn N đã gọi* ở `/ban/[ma]`, không ở `/theo-doi` — `/theo-doi` đọc phiên hiện hành
+  nên sau khi thu tiền là phiên khách sau. Khối chờ progress đọc xong lần đầu mới hiện, để không bị thẻ phía trên đẩy xuống
+  dưới tay khách (thấy ở lần chạy thật đầu).
+- **Chỗ suy ra (chủ repo đổi được):** câu mời *"Bạn thấy bữa ăn thế nào?"* và câu hết hạn *"Đã hết hạn chấm cho bữa này — quán
+  nhận sao tới hết ngày bán của bữa ăn."* do Claude viết; đọc trạng thái chấm lỗi ngay lần đầu thì khối ẩn, không báo; lời từ
+  chối là hàm riêng `loiChamSao` cạnh `loiKhach` (chữ mặc định của `loiKhach` nói về phiếu gọi món, không hợp).
+- **Test và gate:** `qr-cham-sao.test.tsx` — A1 (một POST với mã đã giữ + khoá máy, bấm lặp chỉ một lời gọi, chấm lại số mới,
+  hiện số của lần đọc lại chứ không của phản hồi POST), A2 (`can_rate` false ẩn, `table_session_feedback_closed` báo tiếng
+  Việt, mất phản hồi báo *chưa rõ* không gửi lại, không mã thì không khối và không gọi cửa chấm), năm ca luật giữ mã; cả bộ
+  `src/app/ban` + `src/lib/khach` 136 ca xanh; `./scripts/gate.sh` xanh (fe-rules, fe-check chạy).
+- **A3 chạy thật** (`make dev` của worktree, database riêng `COMPOSE_PROJECT_NAME=t522` cổng 5452, backend 8192, frontend
+  3122 — để không đụng database dev chung đang ở bước 68 khác của `P4A-01`): máy A gọi món bàn 9, chấm 4 sao; quầy duyệt, xin
+  tính tiền, đóng phiên 6, dọn bàn; máy B gọi món ⇒ phiên 7 mã mới; máy A mở lại vẫn đọc và chấm phiên 6 (2 sao). Database:
+  phiên 6 `closed` có lượt 4 sao `replaced_at` và lượt 2 sao hiện hành. Sao 44 × 44 px, `scrollWidth` 390 = `clientWidth`,
+  không lỗi trang, ảnh sáng/tối. Log, ảnh, script: `../lean_wt/_claude_logs/T-522/`.
+- **Còn lại:** người nhập `P4A-01` đánh lại số ADR-168 (trùng *ảnh bộ món*), bước 68/69 và `info.version` (từ T-520/T-521).
+
+<a id="t-523"></a>
+### T-523 — Sao, ghi chú và nút ẩn ở trang Vận hành (ADR-173)
+
+L1, sau T-521. Nạp skill `fe-nhat-quan`. Khối mới *Nhận xét hôm nay* (thanh nhảy thêm mục) đọc
+`GET /table-sessions/feedback`; mỗi phiên một mục: bàn, giờ, từng lượt sao, ghi chú (người, giờ); ô *Ghi chú* cho phiên đang mở
+và phiên đã đóng trong ngày; nút *Ẩn* kèm ô lý do chỉ với chủ quán.
+
+**Acceptance:**
+- A1 — Test FE: hiện từng lượt sao, không cộng trung bình; ghi chú gửi đúng một `POST …/notes`, đọc lại.
+- A2 — Test FE: nút *Ẩn* chỉ với chủ quán, gửi lý do; dòng ẩn hiện *đã ẩn · lý do* với chủ quán; lời từ chối tiếng Việt.
+- A3 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh; dòng `/chu-quan/van-hanh` của `01-khung-fe.md` cập nhật;
+  chụp 390 px sáng/tối, ≥ 44 px, không cuộn ngang.
+
+**Bàn giao (2026-12-22, Claude Code tự làm; chưa duyệt độc lập):** nhánh `T-523` từ `T-522` (`57c0f965`), worktree
+`../lean_wt/T-523`.
+- **File:** `fe/src/app/chu-quan/_components/du-lieu-nhan-xet.ts` (mới — `useNhanXetNgay`, khoá `table-sessions/feedback`,
+  `loiNhanXet`) · `nhan-xet-phien.tsx` (mới — `KhoiNhanXet`, ngăn ghi chú, ngăn ẩn) · `van-hanh.tsx` (đặt khối cuối trang, mục
+  *Nhận xét* ở thanh nhảy) · `van-hanh.css` (lớp `.vh-nx*`, `.vh-sao`, `.vh-da-an`) · test `fe/src/app/chu-quan/van-hanh/nhan-xet.test.tsx`
+  (10 ca, viết trước, đỏ 9/9 trước code) · `van-hanh.test.tsx` (backend giả trả nhận xét rỗng, không tính vào số lần đọc bảng —
+  không thì khối mới nhận bảng bàn làm nhận xét) · dòng `/chu-quan/van-hanh` §1 và §2 của `docs/product/4-fe/01-khung-fe.md`.
+- **Chỗ suy ra (chủ repo đổi được):** phiên đã đóng trong ngày chưa có sao hay ghi chú thì không có mục để ghi chú — không cửa nào
+  liệt kê phiên đã đóng, `GET /table-sessions/feedback` chỉ trả phiên có nhận xét; phiên đang mở lấy từ `GET /service-board`.
+  Khối đặt cuối trang. Nút *Ghi chú* hiện cho chủ quán hoặc người đứng quầy (người đọc được khối); chữ *Dòng ẩn vẫn được giữ kèm
+  lý do…*, *Đã quá hạn ghi…* do Claude viết.
+- **Test và gate:** `nhan-xet.test.tsx` — A1 (từng lượt sao, không trung bình, ghi chú có người và giờ Việt Nam; một `POST …/notes`
+  khi bấm lặp, chữ cắt khoảng trắng, đọc lại; phiên đang mở chưa có nhận xét vẫn ghi chú được; hai phiên cùng bàn là hai mục khác
+  tên; quá hạn báo tiếng Việt), A2 (chủ quán có nút *Ẩn* ở dòng chưa ẩn, dòng ẩn ghi *đã ẩn · lý do*; người đứng quầy không có nút
+  *Ẩn*; một `POST …/hiding` với lý do, đọc lại; ẩn ghi chú đi cửa ghi chú, ba lời từ chối theo mã; đọc bị `not_on_counter_duty`
+  báo tiếng Việt, các khối khác vẫn chạy). Cả `src/app/chu-quan` 752 ca xanh; `./scripts/gate.sh` xanh.
+- **A3 chạy thật** (backend và frontend của worktree ở cổng 8193 · 3123, database `t522` cổng 5452 của T-522 — không đụng database
+  dev chung): chủ quán ghi chú Bàn 03 (201, báo *Đã ghi chú cho Bàn 03.*), ẩn lượt 2 sao (200, dòng hiện *đã ẩn · Thử chạy thật
+  T-523*); 390 px sáng và tối: `scrollWidth` 390 = `clientWidth`, nút nhỏ nhất 44 × 44, không lỗi trang. Lần chạy đầu nút *Ẩn* rộng
+  43 px và hai phiên cùng bàn trùng tên vùng — đã sửa. Log, ảnh, script: `../lean_wt/_claude_logs/T-523/`.
+- **Còn lại:** người nhập `P4A-01` gộp cả chuỗi T-520…T-523 (đánh lại số ADR-168, bước 68/69, `info.version` như T-522 ghi);
+  `van-hanh.tsx` · dòng §2 có thể chạm với T-468 đã ở `P4A-01` (T-468 sửa khung và layout, không sửa `van-hanh.tsx`).
+
+<a id="t-524"></a>
+### T-524 — Nhân viên trạm ghi chú phiên bàn và đọc lại dòng mình (ADR-173)
+
+L1, sau T-521. Nạp skill `fe-nhat-quan`. `/tram` đang là bảng *chỉ đọc, không một nút* (`01-khung-fe.md`); task thêm một nút
+*Ghi chú bàn* mở ngăn chọn bàn đang có phiên rồi gõ chữ, và danh sách *Ghi chú của tôi hôm nay* — ghi lệch này vào dòng `/tram`
+của `01-khung-fe.md`, lời ở §5.5 điểm 2 · 6.
+
+**Acceptance:**
+- A1 — Test FE: gửi đúng một `POST /table-sessions/{id}/notes`; danh sách chỉ đọc `GET /table-session-notes/mine`.
+- A2 — Test FE: không có chỗ nào hiện sao của khách hay ghi chú của người khác.
+- A3 — `fe-check`, `./scripts/gate.sh` xanh; chụp 390 px sáng/tối, ≥ 44 px.
+
+**Bàn giao (2026-12-23, Claude Code tự làm; chưa duyệt độc lập):** nhánh `T-524` từ `T-523` (`f657019d`), worktree
+`../lean_wt/T-524`.
+- **File:** `fe/src/app/tram/_components/ghi-chu-tram.tsx` (mới — `GhiChuTram`, ngăn ghi chú, `loiGhiChu`) · `fe/src/app/tram/page.tsx`
+  (đặt khối dưới `ManTram`) · test `fe/src/app/tram/ghi-chu.test.tsx` (5 ca, viết trước, đỏ 5/5) · `tram.test.tsx` (ca *không một nút*
+  đổi thành *bảng không nút, nút duy nhất của màn là Ghi chú bàn*) · dòng `/tram` §1 của `docs/product/4-fe/01-khung-fe.md`.
+- **Chọn bàn:** `GET /dining-tables` (công khai, đã dùng ở bảng trạm) trả `table_session_id` cho bàn `in_session`; `GET /service-board`
+  là lớp quầy nên nhân viên trạm không đọc được. Phiên đã đóng trong ngày không chọn được (như T-523).
+- **Test:** A1 (chọn bàn ghép *Bàn 05 + 06*, một `POST /table-sessions/12/notes` khi bấm lặp, chữ cắt khoảng trắng, đọc lại; danh sách
+  bàn · giờ Việt Nam · chữ; rỗng có câu; quá hạn báo tiếng Việt), A2 (không chữ *sao*/★, chỉ bốn đường GET của màn). `./scripts/gate.sh` xanh.
+- **A3 chạy thật** (BE 8194 · FE 3124, database `t522`): khách gọi QR bàn 1 mở phiên 8, nhân viên `trang` ghi chú Bàn 01 (201, danh sách
+  hiện *Bàn 01 · 05:58*) và Bàn 03 (201 — phiên mở từ 2026-12-22 chưa đóng, đúng hạn ADR-173; dòng thuộc ngày bán 2026-12-22 nên không ở
+  danh sách hôm nay, backend xác nhận qua `?sale_date=2026-12-22`). 390 px sáng/tối: `scrollWidth` 390 = `clientWidth`, nút 44 px, không
+  chữ sao, không lỗi trang. Log, ảnh, script: `../lean_wt/_claude_logs/T-524/`.
+- **Còn lại:** thanh đầu `KhungTheoVai` vẫn ghi *Trạm (chỉ xem)* — ngoài scope, chủ repo quyết có đổi chữ không. Người nhập `P4A-01` gộp
+  cả chuỗi T-520…T-524.
+
+<a id="t-516"></a>
+### T-516 — Chạy thật vòng *khách gọi thêm* trên trang Vận hành
+
+Chủ repo 2026-12-21 (phần A của phiếu luồng bán tại bàn): biết chắc vòng *khách gọi thêm lượt* chạy đúng trên
+`/chu-quan/van-hanh`. Chỉ chạy thử và ghi kết quả; lỗi thấy được mở task riêng, không sửa ở task này. Luật đối chiếu:
+`master_plan/shop-facts.md` §6 quy tắc 1 (gọi thêm khi đã bắt đầu thu tiền vẫn cùng phiên, cùng hoá đơn; chỉ thu phần đã
+ra), `docs/product/3-be/04-luong-tai-ban.md` §2 bước 6 (mọi lượt gọi thêm vào phiên `awaiting_payment`, kể cả đơn QR còn chờ
+duyệt, đẩy phiên về `serving`) và §2 bước 4 (bàn cần dọn bị từ chối).
+
+**Acceptance** (từ phiếu): mỗi bước có kết quả kèm ảnh hoặc số đo; mỗi chỗ sai có một task.
+
+**Kết quả (2026-12-21, Claude, `make dev` của repo chính, backend thật, chủ quán đang nhận ca).** Bàn 08, phiên 1138, khách
+là trình duyệt không cookie mở `/ban/8`, chủ quán ở `/chu-quan/van-hanh` 390 px; trạng thái đo bằng `GET /service-board`
+sau mỗi bước.
+
+| Bước | Thấy được | Đúng luật? |
+|---|---|---|
+| 0. Trước | phiên `serving`, Giò đặt 2 · ra 2, tiền đơn 18.000đ | — |
+| 1. Khách quét QR gọi thêm 1 Giò | `POST /qr-codes/8/orders` 201, đơn 1984 `pending_confirmation`, cùng phiên 1138; hàng chờ có đơn | ✓ |
+| 2. Duyệt ở Cộng thử | nút *Duyệt đơn 1984* có; sau duyệt Giò đặt 3 · thiếu 1, hàng chờ rỗng | ✓ |
+| 3. Thẻ bàn ở Tổng thiếu | *Khách đặt 3 · đã ra 2 · còn thiếu 1*, ô Giò *1 · đặt 3* | ✓ |
+| 4. Bếp xong (giả bếp qua API) → *Báo đem ra* → 1 | *Đã ghi đem ra 1 cái Giò cho Bàn 08.*; tiền đơn và bánh đã ra 27.000đ | ✓ |
+| 5. *Tính tiền* | phiên `awaiting_payment`, *Bàn 08 chờ thanh toán: phải thu 27.000đ.* | ✓, nhưng dòng ghi *còn món chưa ra* dù Giò đã ra đủ → **T-517** |
+| 6a. Khách gọi thêm khi chờ thanh toán | đơn 1985 201 `pending_confirmation`; phiên về `serving` **ngay, trước khi duyệt**; khối Thu tiền đổi lại nút *Tính tiền* | ✓ |
+| 6b. Duyệt | Giò đặt 4 · thiếu 1 | ✓ |
+| 7. *Tính tiền* lại → *Thu tiền* → *Tất cả tiền mặt* | phải thu 27.000đ (Giò thứ tư chưa ra không thu), ngăn báo huỷ phần chưa ra; *Đã thu 27.000đ và đóng Bàn 08. Bàn đang chờ dọn.*; bàn `needs_cleaning` | ✓ |
+| 8. Khách mở lại `/ban/8` sau khi đóng | trang gọi món mới, *Đang mở*, giỏ trống | ✓ |
+| 9. Khách gọi thêm lúc bàn chờ dọn | 409 `dining_table_needs_cleaning` đúng luật, nhưng khách thấy *"Chưa gửi được phiếu. Bạn vui lòng kiểm tra lại thông tin."* → **T-518** | luật ✓, lời ✗ |
+
+Không lỗi trang, không cuộn ngang ở 390 px. Sau khi chạy, Bàn 08 được bấm *Đã dọn* (trống lại). Ảnh sáng/tối từng bước,
+script `vong.js` · `sau-dong.js` và `ket-qua.json`: `../lean_wt/_claude_logs/T-515/` (thư mục đặt tên trước khi biết mã
+T-515 đã có phiên khác giữ).
+
+**Thấy ngoài vòng, không mở task:** dữ liệu dev có phiên Bàn 02 · Bàn 03 `serving` với tiền 0đ và đơn QR chờ duyệt từ
+2026-12-15 · 2026-12-20 còn trong hàng chờ — dấu của các lần thử trước, chưa rõ là lỗi; ghi lại để phiên sau tra nếu gặp trên
+dữ liệu thật.
+
+**Bàn giao.** Thực hiện: Claude, worktree `../lean_wt/T-516`, nhánh `T-516`. Duyệt: không cần (chỉ ghi kết quả). Bằng chứng:
+bảng trên và `ket-qua.json`. Việc tiếp: T-517, T-518.
+
+<a id="t-517"></a>
+### T-517 — Ô ghi đem ra nước chấm ở trang Vận hành
+
+Thấy ở T-516 bước 5. Mọi đơn đều sinh một việc **nước chấm** ở trạm canh (`master_plan/shop-facts.md` §6 quy tắc 6), nên
+`GET /service-board` trả một dòng `nước chấm` mỗi phiên với `ordered` tăng theo số đơn. Trang Vận hành không có ô nào ghi đem
+ra thứ ấy (thẻ Tổng thiếu chỉ năm cột Thịt · Mộc nhĩ · Trứng · Chay · Giò, chủ repo chốt 2026-11-11), nên `missing` của nước
+chấm không bao giờ về 0: khối *Thu tiền và dọn bàn* luôn ghi *còn món chưa ra* và ngăn thu tiền luôn báo *sẽ huỷ phần chưa
+ra* — cảnh báo mất nghĩa đúng lúc nó cần. Tiền không sai (nước chấm không có giá).
+
+**Lời:** chủ repo chọn 2026-12-21 trong câu hỏi có sẵn phương án, *"Thêm ô ghi đem ra nước chấm"* (phương án bị bỏ: *không
+tính nước chấm* · *để nguyên*) — ghi ở `master_plan/shop-facts.md` §7.1 dòng 2026-12-21 cùng commit T-519. Quán bấm đem ra
+nước chấm cho mỗi bàn; chưa bấm thì vẫn là chưa ra.
+
+**Acceptance** (viết trước khi làm):
+- A1 — Thẻ bàn đang phục vụ ở Tổng thiếu có cách ghi đem ra nước chấm khi `missing` > 0 (ô hay nút — chọn theo bản thiết kế
+  Vận hành, nạp skill `fe-nhat-quan`); bấm mở ngăn *Đem ra* sẵn có, gửi `POST /served-marks` đúng `menu_component_id` của
+  nước chấm. Test FE.
+- A2 — Bàn chỉ còn thiếu nước chấm, bấm xong thì *Đủ món*, dòng Thu tiền hết *còn món chưa ra*. Test FE.
+- A3 — Chạy thật trên `make dev`: cửa ghi đem ra nhận nước chấm (nếu từ chối thì dừng, báo lại — có thể phải đổi backend,
+  khi ấy task lên L2). Chụp 390 px sáng/tối, ≥ 44 px, không cuộn ngang.
+- A4 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh; dòng `/chu-quan/van-hanh` của `docs/product/4-fe/01-khung-fe.md`
+  ghi ô mới.
+
+<a id="t-518"></a>
+### T-518 — Lời từ chối khi khách gọi thêm lúc bàn chờ dọn
+
+Thấy ở T-516 bước 9. Khách vừa thu tiền xong, bàn `needs_cleaning`, quét QR gọi thêm: backend từ chối đúng luật (409
+`dining_table_needs_cleaning`, `docs/product/3-be/04-luong-tai-ban.md` §2 bước 4), nhưng `fe/src/app/ban/_components/loi-khach.ts`
+không có mã này nên rơi vào câu mặc định *"Chưa gửi được phiếu. Bạn vui lòng kiểm tra lại thông tin."* — khách không có gì
+để sửa. Màn quầy đã có câu riêng (`du-lieu-soan-don.ts`). Không đổi luật, không đổi hợp đồng.
+
+**Acceptance** (viết trước khi làm):
+- A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì
+  báo nhân viên; giỏ giữ nguyên. Chữ cụ thể do người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật). Test FE.
+- A2 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
+<a id="t-530"></a>
+### T-530 — Tổng quan v3 theo một ngày bán: bày đủ tuần/tháng, chạy thử luật đề xuất
+
+Chủ repo 2026-12-23, trả lời bốn câu Claude hỏi sau commit `efb5d290`: *phải mua ngay* là còn dùng dưới 1 ngày (*"đồng ý"*); luật
+đề xuất *"tôi cũng không rõ hãy thử chạy và đưa ra kết"*; phần tuần và tháng *"không cần để cuối nên dài cũng dc"*. Thực hiện:
+Claude, nhánh `L0-tong-quan-ngay`, nền `581d8fa5`; chỉ bản thử và tài liệu, không đổi `fe/` hay `be/`. Chưa có người duyệt độc lập.
+
+Acceptance viết trước khi làm:
+- A1 — Phần tuần/tháng nằm đủ ở cuối trang chính, tổng tiền bằng tổng bốn kênh ở cả hai kỳ và hai lúc xem.
+- A2 — Mỗi luật ứng viên có số lần kêu đo được hoặc ghi rõ là chưa thử được; bản thử chỉ dùng luật được giữ.
+- A3 — 390 px, sáng và tối: không tràn ngang, không điều khiển dưới 44 px, không lỗi trang.
+- A4 — Lời chốt vào `master_plan/shop-facts.md` §8.6, câu chưa chốt thành U-152 và U-153; `./scripts/gate.sh` xanh.
+
+**Kết quả thử.** Hai nguồn, **không nguồn nào là số thật của quán**: (a) chạy lùi 24 ngày (29/11–22/12/2026) trên bộ bán thử của
+repo, khoảng 18 đơn mỗi ngày; (b) mô phỏng quán khoảng 160 đơn mỗi ngày, số đơn dao động 10% và 20%.
+
+| Luật | Kết quả | Kết luận đề xuất |
+|---|---|---|
+| Mai có người báo nghỉ | bộ thử không có ca nghỉ nên chưa đo | giữ: là sự kiện, không cần ngưỡng |
+| Số người khai dưới số tối thiểu | (a) 2/24 ngày | giữ |
+| Có ngày trước hôm nay chưa đối soát | (a) 11/24 | giữ |
+| Sắp tới giờ vắng và còn đơn giao | (a) 1/24 | giữ |
+| Cả ngày ít hơn trung bình bốn ngày cùng thứ từ 20% | (a) 0/24; (b) báo nhầm 7–19%, bắt 72–83% ngày thật sự giảm 30% | giữ |
+| Tới 08:30 ít hơn mức ấy từ 30% | (a) 0/24; (b) báo nhầm 2–10%, bắt 51% | giữ |
+| Bàn đợi lâu còn thiếu món | chưa đo được: bộ thử cho món nào cũng ra sau 10 phút | giữ, số phút chờ chủ repo |
+| Cùng thứ, từ 10% cho cả ngày | (b) báo nhầm 24–33% | bỏ |
+| So với hôm qua từ 20% | (a) 6/24; (b) báo nhầm 11–23% | bỏ |
+| Một ô nửa giờ ít hơn từ 30% | (b) báo nhầm 8–15%, bắt 52% | bỏ |
+| Có giờ đông · có giờ vắng · hôm nay chưa đối soát | (a) 24/24 | bỏ: ngày nào cũng kêu |
+
+Đoán số bánh cho mai, sai lệch trung bình trên (a): bốn ngày cùng thứ 9%, cùng thứ tuần trước 11%, bảy ngày gần nhất 18%, lấy hôm
+nay 25%; trên (b) bốn ngày cùng thứ cũng lệch ít nhất. Script và output: `../lean_wt/_claude_logs/T-530/` (ngoài repo).
+
+**Đã kiểm.** Playwright 390 px, hai lúc xem × sáng/tối: 0 tràn ngang, 0 điều khiển dưới 44 px, 0 lỗi trang, 11 ngăn mở và đóng đúng;
+tổng kỳ bằng tổng kênh ở cả bốn trường hợp.
+
+**Còn lại khi chuyển thành code:** lời ở U-152, U-153; một ADR cho bố cục (bỏ khối việc là khác ADR-152 điểm 1); dòng `/chu-quan`
+của `docs/product/4-fe/01-khung-fe.md` §2; ba chỗ backend chưa có: số đơn hôm nay theo từng nửa giờ, món nên chuẩn bị cho mai,
+đề xuất theo ngày.
+
+<a id="t-527"></a>
+### T-527 — Backlog chuyển bản thử Nhân viên v2 thành code
+
+Chủ repo 2026-12-22, sau khi Claude dựng `docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html` (commit `60ca0937`;
+v1 giữ để so): *"commit đi, viết backlog để code theo html docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html"*.
+Claude mở lane `NV2` ở sổ riêng `work/backlog_done/backlog-nhan-vien-v2.md` theo khuôn lane `VH3` (T-526): v2 là nguồn so duy nhất; bảng đối
+chiếu khối v2 ↔ API ↔ FE thật ↔ bước; chín bước tuần tự vì cùng chạm `nhan-vien.tsx` · `nhan-vien-danh-sach.tsx`; không cửa mới,
+hợp đồng `0.122.0` không đổi. NV2-01 gom tám câu v2 còn để mở (năm câu ở cột ghi chú của bản thử, thêm lịch bảy cột thay danh
+sách 31 dòng của NV-15, màn rộng, tick ngay ở danh sách và nút *Bây giờ*) và ADR đổi bố cục, vì bố cục bớt dòng ở trang chính mà
+ADR-152 điểm 7 bảo phải hỏi trước. Thực hiện: Claude, nhánh `P4A-01`, nền `60ca0937`; chỉ tài liệu, không đổi `fe/`.
+
+Acceptance viết trước khi làm:
+- A1 — Sổ `work/backlog_done/backlog-nhan-vien-v2.md` có link bản thiết kế, lời chủ repo nguyên văn, cách đọc, bảng đối chiếu, mỗi bước có
+  *Vì sao · Acceptance · Ai làm · Scope*.
+- A2 — Mỗi bước một dòng *Ready* ở file này; dòng §2 `CLAUDE.md` trỏ sổ mới.
+- A3 — `./scripts/gate.sh` xanh (Gate 1b mở được mọi link ở `CLAUDE.md`).
 
 <a id="t-526"></a>
 ### T-526 — Backlog chuyển bản thử Vận hành v3 thành code
@@ -2088,19 +2434,77 @@ khách đã xoá chỉ bày cho chủ quán; `/quay` thêm liên kết *Vận h�
 `khung-quay.test.tsx` 5 ca (thêm ca route con và ca không gọi `GET /customer-account-deletions`), `quay.test.tsx` thêm ca T-468;
 ba ca đỏ trước khi sửa. Bằng chứng: `./scripts/gate.sh` xanh trong worktree (fe-check gồm toàn bộ test FE và `next build`).
 Ghi chú môi trường: `npm ci` trong worktree mới từ chối vì `package-lock.json` thiếu `@emnapi/runtime` · `@emnapi/core` (file lock
-không đổi từ T-349) — gate chạy với `node_modules` chép từ thư mục chính; chưa có task. Còn lại: chưa chụp 390 px sáng/tối
-khung quầy ở Vận hành; các liên kết cũ của `nav` *Việc ở quầy* vẫn thấp hơn 44 px (có từ trước, ngoài scope). Việc tiếp: T-449.
+không đổi từ T-349) — gate chạy với `node_modules` chép từ thư mục chính (F-090, task T-529).
+**Nghiệm thu bằng mắt** (2026-12-23, Claude, `make dev` thư mục chính ở P4A-01 có `d5508702`; ảnh, số đo và script ở
+`../lean_wt/_claude_logs/T-468/` — `so-do.json`, `so-do-2.json`, `so-do-3.json`, `anh/`). 390 px sáng và tối, `scrollWidth` 390,
+không `pageerror`. `/quay`: liên kết *Vận hành* hiện, cao 72 px (cả hàng `nav` giãn theo chữ xuống dòng, sáu liên kết chật một
+hàng — có từ trước). Vai quầy đứng quầy ở `/chu-quan/van-hanh`: thanh đầu *Quầy*, *Cá nhân* → `/quay/ca-nhan` 44 px, *Về quầy*
+44 px, không thanh chủ quán, không gọi `GET /customer-account-deletions`; từ chối đơn 1976 → `POST /orders/1976/rejection` 200,
+duyệt đơn 1979 → `POST /orders/1979/approval` 200, vai vẫn `quay` sau khi ghi (đơn 1974, 1975 bị từ chối/duyệt bằng phiên chủ
+quán ở lần đo đầu, do lỗi dưới). Vào thẳng tắt (`NEXT_PUBLIC_DEV_VAO_THANG=0`, cổng 3168 từ worktree T-468): vai quầy mở
+`/chu-quan/khoan-chi` và `/chu-quan` → `/quay`. Chủ quán ở `/chu-quan`, Vận hành, Khoản chi: thanh điều hướng như cũ. **Lệch**:
+trên `make dev` (vào thẳng bật) vai quầy mở trang chủ quán khác thì khung đổi phiên sang chủ quán nhưng `KhungChuQuan` vẫn bày
+*Về quầy*, thiếu thanh chủ quán tới khi tải lại (`so-do-2.json` khoá `vaoThangDev`) — chỉ ở dev ⇒ T-528. Ô đánh dấu 22 px trên
+Vận hành có ở cả hai vai, từ trước.
+**Duyệt độc lập** (2026-12-23): subagent Claude ngữ cảnh lạnh (chủ repo chọn, Codex hết hạn mức), chỉ đọc. Kết luận *đạt có
+điều kiện*: bốn Acceptance có bằng chứng, không lỗ quyền (mọi cửa trang Vận hành thuộc `quay_hoac_chu_quan`, `nguoi_quan` hay
+công khai; không cửa `chu_quan`); chạy lại 11 file test, 145 ca xanh, `check-fe-rules` PASS, `tsc` và `eslint` sạch; không chạy
+`gate.sh`/`next build`. Phát hiện đưa vào T-528: lỗi lệch khung trên; `01-khung-fe.md` dòng Vận hành nói mọi cửa thuộc hai lớp
+trong khi `GET /production-board` · `/dining-tables` công khai (nên trỏ `02-vai-va-quyen.md` §3 thay vì chép); chú thích cũ ở
+`layout.tsx`; phép kiểm vắng `customer-account-deletions` ở `khung-quay.test.tsx` chưa chứng minh đỏ được; thiếu ca vai trạm,
+phải đổi mật khẩu, vào thẳng với phiên quầy ở Vận hành. Việc tiếp: T-528, T-449.
 
 <a id="t-449"></a>
 ### T-449 — Nút Gấp, nhãn Gấp, Khách tới — làm gấp, đổi giờ hẹn ở trang Vận hành
 
 ADR-158 điểm 2 · 4 · 5, **chỉ** trên trang Vận hành (`/chu-quan/van-hanh`) — chủ repo chọn 2026-12-14 *"Chờ T-468 xong"*:
 bỏ màn quầy `/quay`, làm sau `T-468` (ADR-158 *Sửa đổi 2026-12-14*). Cửa backend đã có: T-447 (`dc5e3c8`), T-448
-(`af073bf`), hợp đồng `0.105.0`. Phiếu cũ `../lean_wt/_claude_logs/T-449/phieu.md` còn nói màn quầy — viết lại khi giao. Nút *Gấp* / *Bỏ gấp* trên thẻ đơn đã duyệt; nhãn
+(`af073bf`), hợp đồng `0.105.0`. Phiếu viết lại 2026-12-23 (chỉ trang Vận hành): `../lean_wt/_claude_logs/T-449/phieu.md`; bản cũ nói màn quầy giữ ở
+`phieu-cu-2026-12-14.md` cùng thư mục. Nút *Gấp* / *Bỏ gấp* trên thẻ đơn đã duyệt; nhãn
 *Gấp* (chữ, không chỉ màu); thẻ đơn đặt trước quá giờ hẹn chưa trao có *Khách tới — làm gấp*; đơn tạm gác có ô đổi giờ hẹn.
 Nạp skill `fe-nhat-quan`; chạm 44 px (ADR-152); chỉ invalidate rồi đọc lại (ADR-102).
 Acceptance: test FE mỗi nút một lời gọi đúng thân, bấm lặp không gửi hai lần, lời từ chối hiện tiếng Việt; `check-fe-rules`,
 `fe-check` xanh; Claude chụp 390 px sáng/tối.
+
+**Bàn giao** (2026-12-23). Thực hiện: Claude (chủ repo chọn 2026-12-22 khi Codex hết hạn mức tới 2027-01-10), worktree
+`../lean_wt/T-449`, nhánh `claude/T-449`, nền P4A-01 `50756266`; duyệt độc lập: chưa có. Đã làm: chuyển In Progress, viết lại
+phiếu. **Chặn phần code:** trang Vận hành đọc `GET /counter/queue` nhưng chưa bày `active_orders` (đơn đã duyệt, mang
+`urgent_since`, `customer_needed_at`), nên nút và nhãn *Gấp* chưa có chỗ đặt; lane VH3 (T-526) hỏi đúng câu này ở
+`work/backlog-van-hanh-v3.md` VH3-01 câu 6 (làm trước hay sau lane, gắn vào khối nào). Chưa có lời chủ repo thì chỉ được viết
+test trước theo hợp đồng. Scope: theo phiếu (`van-hanh.tsx`, `du-lieu-van-hanh.ts`, `van-hanh.css`, `don-gap.tsx` mới,
+`fe/src/app/chu-quan/van-hanh/`, `docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`). Việc tiếp: chủ repo trả lời VH3-01 câu 6.
+
+<a id="t-528"></a>
+### T-528 — Khung chủ quán theo phiên mới khi máy dev vào thẳng; sửa câu lớp quyền trang Vận hành
+
+Nguồn: nghiệm thu và duyệt độc lập T-468 (2026-12-23, mục `t-468`). `KhungChuQuan` (`fe/src/app/chu-quan/_components/khung-chu-quan.tsx`)
+đọc `usePhien()` riêng để tính `laQuay`; khi `KhungTheoVai` vào thẳng (dev, `NEXT_PUBLIC_DEV_VAO_THANG=1`) thì `ra()` rồi `vao()`
+gọi `qc.clear()`, khung con đọc lại phiên chủ quán còn `KhungChuQuan` (cha, không vẽ lại) bám query cũ ⇒ thanh đầu *Chủ quán* mà
+vẫn *Về quầy*, không thanh chủ quán, không hộp báo xoá khách, chat khung `/quay`, tới khi tải lại. Production không gặp
+(`taiKhoanVaoThang()` null). Kèm: `docs/product/4-fe/01-khung-fe.md` dòng `/chu-quan/van-hanh` chép lớp quyền và chép sai.
+
+Acceptance (viết trước khi sửa):
+1. Một nguồn khung: `KhungTheoVai` đưa khung đang bày (`khungDau`) xuống con (render-prop hoặc context), `KhungChuQuan` không đọc
+   phiên lần hai. Test: vai quầy ở `/chu-quan/khoan-chi` với vào thẳng bật ⇒ sau khi đổi phiên có thanh chủ quán, không *Về quầy*.
+2. Phép kiểm vắng `GET /customer-account-deletions` ở `khung-quay.test.tsx` chờ một lời gọi khác của trang rồi mới kiểm, và đỏ
+   khi `HopBaoXoaKhach` bày cho vai quầy (thử đột biến, ghi output). Thêm ca vai trạm ở Vận hành ⇒ `/tram`; phải đổi mật khẩu ⇒
+   `/doi-mat-khau`; vào thẳng với phiên quầy ở Vận hành ⇒ ở lại, không gọi `POST /sessions/current/end`.
+3. `01-khung-fe.md` dòng Vận hành: thay câu lớp quyền bằng câu trỏ (*không cửa nào của trang thuộc `chu_quan`; lớp từng cửa:
+   `docs/product/3-be/02-vai-va-quyen.md` §3*); chú thích đầu `fe/src/app/chu-quan/layout.tsx` bỏ "lớp chu_quan".
+4. `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh; Claude đo lại vào thẳng ở 390 px như `so-do-2.json`.
+
+Scope: `fe/src/components/tai-khoan/`, `fe/src/app/chu-quan/_components/khung-chu-quan.tsx`, `fe/src/app/chu-quan/layout.tsx`,
+`fe/src/app/chu-quan/van-hanh/khung-quay.test.tsx`, `docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`.
+
+<a id="t-529"></a>
+### T-529 — Cập nhật `fe/package-lock.json` cho `npm ci` chạy được trong worktree mới
+
+F-090 (`work/findings.md`). Chủ repo chọn mở task 2026-12-23. Đổi file lock là đổi phụ thuộc ⇒ L1; không nâng phiên bản gói nào
+ngoài hai gói thiếu nếu không cần.
+Acceptance: 1. Trong một worktree mới (không chép `node_modules`), `cd fe && npm ci` thành công; ghi output. 2. Diff file lock
+chỉ thêm hoặc sửa mục `@emnapi/runtime`, `@emnapi/core` (và gói kéo theo nếu npm bắt buộc — liệt kê trong Bàn giao).
+3. `./scripts/fe-check.sh` và `./scripts/gate.sh` xanh trong worktree ấy. 4. F-090 chuyển *Fixed* với commit.
+Scope: `fe/package-lock.json`, `fe/package.json` (chỉ khi npm bắt buộc), `work/findings.md`, `work/backlog.md`.
 
 <a id="t-441"></a>
 ### T-441 — Nút ở thanh đầu khung theo vai cao 44 px
@@ -2215,7 +2619,7 @@ nhận phiếu (phiên `01a25fa8-4b2c-70a2-a45f-4235bdabf956`, không sửa gì)
 trong worktree `../lean_wt/TKK-01` (nhánh `codex/TKK-01`, nền `37070a9`) rồi đưa về clone chính bằng patch. Migration
 `20261211120000_tai_khoan_khach_doi_xoa_so_dia_chi` (bước 59); ý định `docs/product/2-db/34-luoc-do-doi-xoa-tai-khoan-khach.md`;
 câu `I-035/5`, `I-048/1…4` và năm file lỗi cài; `I-035/1` nhận `deleted_*`; dòng tạm `I-048` ở §2.1 đã gỡ; miễn chỉ mục
-`deleted_customer_ack_person_fkey`; hợp đồng `0.98.0` → `0.99.0` chỉ thêm 26 tên `unreviewed`; sqlc sinh lại mọi gói;
+`deleted_customer_ack_person_fkey`; hợp đồng `0.98.0` → `0.99.0` chỉ thêm 27 tên `unreviewed`; sqlc sinh lại mọi gói;
 `CLAUDE.md` §2 dòng Schema thêm file 34. Claude sửa test của chính mình một chỗ: sáu câu âm về hình chữ ở
 `i048_delivery_address.sql` chạy trên tài khoản đã đủ 5 địa chỉ nên bị trigger trần chặn trước CHECK (xanh sai lý do,
 thấy ở NOTICE) — nay chạy trên tài khoản còn chỗ và NOTICE nêu đúng tên CHECK. Hai chỗ Claude tự chọn, ghi ở file 34 §4:

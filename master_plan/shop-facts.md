@@ -904,6 +904,32 @@ tự xếp nồi, **không** tự quyết thứ tự làm và **không** đề x
 gom, gom mấy quả, làm trước làm sau là quyết định của người ở bếp và ở quầy. Đây là một **ranh
 giới đã chốt** như bốn ranh giới ở §6.12 — cho máy chia mẻ là đổi phạm vi, phải xin phép chủ quán.
 
+### 5.5 Nhận xét và ghi chú của một phiên bàn — lời 2026-12-21
+
+**Chủ repo chọn trong câu hỏi có sẵn phương án 2026-12-21** (T-519, ba lượt hỏi; chữ của phương án do Claude viết sẵn),
+sau khi mô tả luồng bán tại bàn kết thúc bằng *"lấy thêm nhận xét của khách nữa hoặc chủ comment cho lượt phục vụ này"*.
+Lời của chủ repo, chưa có xác nhận lời đến từ chủ quán. Câu hỏi và phương án: `docs/product/99-unknowns.md` U-140…U-151.
+
+1. **"Một lượt phục vụ" là một PHIÊN BÀN** — một lần khách ngồi bàn, từ lượt gọi đầu tới lúc thu tiền, gồm mọi lượt gọi
+   thêm (§5.1, §6.1). Không gắn vào từng lượt gọi, không gắn vào hoá đơn. **Chỉ bán tại bàn**: đơn giao tận nơi, đến lấy,
+   đặt qua điện thoại không có nhận xét.
+2. **Bốn bên được viết**: khách, chủ quán, người đứng quầy, nhân viên khác (người ở các trạm).
+3. **Khách chỉ chấm sao 1–5** — không chữ, không ảnh, không nhãn chọn nhanh. **Mỗi điện thoại một lượt** cho một phiên;
+   chấm lại trên cùng máy thì **thay** số cũ. **Không cần đăng nhập**: ai đã quét mã QR của bàn trong phiên ấy đều chấm
+   được, máy không biết là ai.
+4. **Người của quán chỉ ghi chữ** — không chấm sao.
+5. **Hạn viết — như nhau cho khách và người của quán:** từ lúc phiên mở, qua lúc thu tiền, **tới hết ngày bán** của
+   phiên ấy; sang ngày bán sau thì thôi.
+6. **Ai xem:** **chủ quán và người đứng quầy** xem mọi sao và ghi chú. Khách không xem. Nhân viên khác **chỉ đọc lại dòng
+   chính mình viết**, không thấy sao của khách hay ghi chú của người khác.
+7. **Sửa và ẩn:** không ai sửa chữ đã ghi. **Chủ quán ẩn** được một dòng, **kèm lý do**; máy giữ ai ẩn, lúc nào, không xoá
+   hẳn. Khách chấm lại trên máy mình trong hạn vẫn được (điểm 3).
+
+*Cách đọc của phiên, chưa phải lời* (**F-004**) — cơ chế ở **ADR-173**: *ngày bán của phiên* là ngày bán lúc phiên mở (không
+phiên nào bắc qua 00:00 — `docs/product/1-system-design/02-thoi-gian-ngay-ban.md`); *mỗi điện thoại* là mỗi trình duyệt
+đã quét mã, nhận ra bằng một khoá ngẫu nhiên máy giữ, xoá dữ liệu trình duyệt là thành máy mới; *người đứng quầy* là người
+đang nhận ca quầy; độ dài ghi chú theo nhóm 500 chữ của ADR-155; chủ quán ẩn được không giới hạn thời gian.
+
 ## 6. Hai mươi bảy quy tắc nghiệp vụ phải đúng
 
 1. **Khách gọi thêm khi quầy đã bắt đầu thu tiền vẫn thuộc CÙNG phiên, CÙNG một hoá đơn.** Phiên
@@ -998,6 +1024,9 @@ giới đã chốt** như bốn ranh giới ở §6.12 — cho máy chia mẻ l�
    nhận thẳng hai trường này là bắt buộc (2026-08-30)** — trước đó chúng mới là suy ra từ luồng.
 6. **Mọi đơn đều có nước chấm — kể cả đơn mang đi.** Trạm `canh` sinh việc cho **mọi** đơn, không
    riêng đơn tại bàn; đơn mang đi thì gói riêng. Bỏ sót là khách nhận bánh không có nước chấm.
+   - **Nước chấm cũng được ghi đem ra** (chủ repo chọn trong câu hỏi có sẵn phương án **2026-12-21**, T-519, nguyên văn
+     *"Thêm ô ghi đem ra nước chấm"*; phương án bị bỏ: *không tính nước chấm vào phần chưa ra* · *để nguyên*). Ở bàn, quán
+     bấm đem ra nước chấm như mọi thứ khác; chưa bấm thì nước chấm vẫn là **chưa ra**. Màn: T-517.
 7. **Quán tự đi giao, và đơn giao tận nơi mang trạng thái "đang giao".** Quầy phải nhìn được đơn
    nào còn trên đường và ai đang cầm tiền chưa về. Giao xong bấm **đã giao + đã thu tiền** cùng lúc.
    - **POS bấm mốc VÀO trạng thái ấy** (chủ quán chốt 2026-09-01, trả lời U-023). Trước đó mới chốt
@@ -1686,6 +1715,9 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-13 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-463, *Sửa đổi 2026-12-13* của ADR-159): khối *Cần gọi lại* **chỉ ở trang Vận hành**, bỏ màn hàng chờ quầy `/quay`, vì người đứng quầy mở trang Vận hành từ T-468 | §6.24 (lượt bốn) |
 | 2026-12-21 | Chủ repo nói (T-515): *"Theo luật đã có, mẻ do người đứng quầy bấm và do chủ quán bấm."* — chủ quán bấm *đã làm xong* theo mẻ mà không cần nhận ca; chủ repo chọn trong câu hỏi có sẵn phương án *"Mở cả cửa đọc"* để chủ quán đọc được việc bếp đang chờ. Lùi mẻ, chuyển, ghi bánh làm sai, cửa tiền không đổi. Xem **ADR-090** *Sửa đổi 2026-12-21* | §5.4 |
 | 2026-12-22 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-525), hai câu T-515 để mở: *"Mở cả ba"* — chủ quán không nhận ca lùi mẻ, chuyển phần đã làm, ghi và huỷ ghi bánh làm sai; *"Mở cả hai"* — chủ quán không nhận ca tính tiền và thu tiền đóng phiên. Huỷ đơn, hoàn tiền, thu nợ và cửa tiền khác của quầy không đổi. Xem **ADR-090** *Sửa đổi 2026-12-22* | §5 · §5.4 |
+| 2026-12-21 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-519, đóng **U-140…U-151**): nhận xét gắn vào **phiên bàn**, chỉ bán tại bàn; **khách chấm sao 1–5**, mỗi điện thoại một lượt, không cần đăng nhập; **chủ quán, người đứng quầy, nhân viên khác ghi chữ**; hạn **tới hết ngày bán**; **chủ quán và người đứng quầy xem**, nhân viên đọc lại dòng mình; chủ quán **ẩn có lý do**, không sửa | §5.5 |
+| 2026-12-21 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-519, thấy ở T-516): **nước chấm cũng được ghi đem ra** ở bàn; chưa bấm thì là chưa ra | §6 quy tắc 6 |
+| 2026-12-23 | Chủ repo trả lời trong hội thoại (T-530): Tổng quan cho thấy một ngày bán và tổng kết của ngày ấy, bỏ khối *N việc cần để ý*; **phải mua ngay** là thứ còn dùng dưới 1 ngày; phần tuần và tháng không cần thu gọn. Luật đề xuất theo ngày và cách tính món cho mai còn mở (U-152, U-153) | §8.6 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2202,6 +2234,20 @@ ngày. *Luật đề xuất:* **"Duyệt R1–R6, ngưỡng cố định"** — 
 giảm từ 20%; R3 một thứ còn dùng ít hơn số ngày muốn đủ của nó; R4 có ngày số người POS khai dưới số tối thiểu; R5 có ngày
 chưa nhập số tối thiểu; R6 có ngày chưa đối soát. Ngưỡng không sửa trên app; không luật nào nêu tên người hay so người với
 người. Cơ chế: `docs/decisions.md` ADR-149.
+
+**Lượt 2026-12-23 — Tổng quan của một ngày bán** (chủ repo, T-530, trả lời trong hội thoại về bản thử
+`docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html`; chưa có xác nhận lời đến từ chủ quán). Lời mở:
+*"tôi muốn tổng quan sẽ sẽ nhìn thấy những gì 1 ngày hoạt đông dc tốt và tổng kết của 1 ngày"*, kèm các mục muốn thấy: nguyên liệu (còn
+gì, thiếu gì phải mua ngay), chuẩn bị cho hôm sau, thời tiết, con người, doanh thu (tổng và chi tiết), số bàn đang ăn và số
+bánh còn thiếu, hiệu quả công việc, đề xuất, món cần làm, mấy giờ có khách và đông lúc nào; và bỏ khối *N việc cần để ý*.
+
+1. **Phải mua ngay** là thứ **còn dùng dưới 1 ngày** (*"đồng ý"*, trả lời đúng câu hỏi này). Lời gợi ý *cần mua* theo số ngày
+   muốn đủ ở lượt 2026-12-01 không đổi.
+2. **Phần tuần và tháng:** *"không cần để cuối nên dài cũng dc"*, trả lời câu *thu còn một dòng mở ra ngăn có được không*.
+
+*Cách đọc của phiên, chưa phải lời* (**F-004**): *còn dùng* bao nhiêu ngày là số còn chia mức dùng trung bình 7 ngày, cùng phép
+của `U-123`; câu 2 đọc là không thu gọn, bày đủ ở cuối trang. Còn hở: luật đề xuất theo ngày (**U-152**) và cách tính món nên
+chuẩn bị cho ngày mai (**U-153**), ở `docs/product/99-unknowns.md`.
 
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 

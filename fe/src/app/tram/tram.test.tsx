@@ -1,4 +1,5 @@
 // Test hồi quy P4-09 (màn trạm) — Claude viết TRƯỚC khi có code (L2). Người thi công làm cho xanh, KHÔNG sửa điều kiện kiểm.
+// Sửa T-524 (2026-12-23, ADR-173): màn thêm đúng một nút *Ghi chú bàn* ngoài bảng; bảng sản xuất vẫn không một nút.
 // Giữ (ADR-090, ADR-102 điểm 1 dòng Trạm, 05-realtime-va-du-phong.md §1.3): màn trạm CHỈ ĐỌC — không một nút nào; bảng là
 // số backend trả từ GET /production-board, gom theo trạm theo thứ tự backend; luôn hiện mốc read_at của lần đọc thành công
 // cuối; phân biệt rỗng vì hết việc với rỗng vì không đọc được; đọc lỗi sau khi đã có bản thì giữ bản cũ kèm cảnh báo; tự kéo
@@ -50,18 +51,18 @@ describe("màn trạm — chỉ đọc", () => {
     expect(within(canh).getByText(/Nước chấm/)).toBeTruthy();
   });
 
-  it("không có một nút nào — lúc có bảng, lúc rỗng, lúc lỗi", async () => {
+  it("bảng không có một nút nào — lúc có bảng, lúc rỗng, lúc lỗi; nút duy nhất của màn là Ghi chú bàn (T-524)", async () => {
     mo();
     await screen.findByRole("region", { name: "Trạm cuon" });
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.queryAllByRole("button").map((b) => b.textContent).filter((t) => t !== "Ghi chú bàn")).toEqual([]);
     cleanup();
     mo(() => ({ status: 200, body: { ...bangMau, rows: [] } }));
     await screen.findByText(/Hết việc/);
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.queryAllByRole("button").map((b) => b.textContent).filter((t) => t !== "Ghi chú bàn")).toEqual([]);
     cleanup();
     mo(() => ({ status: 500, body: { code: "internal_error" } }));
     await screen.findByText(/Không đọc được bảng/);
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.queryAllByRole("button").map((b) => b.textContent).filter((t) => t !== "Ghi chú bàn")).toEqual([]);
   });
 
   it("luôn hiện mốc của lần đọc thành công", async () => {

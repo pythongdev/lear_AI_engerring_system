@@ -391,6 +391,22 @@ BEGIN
   UPDATE person SET pay_rhythm_code = 'theo_ngay' WHERE id = giao;
   INSERT INTO wage_entry (worker_person_id, period_kind_code, period_date, amount_vnd, created_by_person_id, created_at)
   VALUES (giao, 'ngay', pg_temp.bc_ngay(), 250000, chu, pg_temp.bc_luc('10:53'));
+  -- T-520, 2026-12-21: nhận xét của phiên 5 (ADR-173) — hai máy chấm, một máy chấm lại (dòng cũ có replaced_at), người
+  -- đứng quầy ghi chú, chủ quán ẩn một ghi chú có lý do; đủ dòng thật cho I-052. Không chạm tiền, số đếm cuối file không đổi.
+  INSERT INTO table_session_rating (table_session_id, device_key, stars, created_at)
+  SELECT id, '00000000-0000-4000-8000-0000000005a1', 4, pg_temp.bc_luc('07:50') FROM bc WHERE ten = 'phien_5';
+  INSERT INTO table_session_rating (table_session_id, device_key, stars, created_at)
+  SELECT id, '00000000-0000-4000-8000-0000000005b2', 5, pg_temp.bc_luc('07:51') FROM bc WHERE ten = 'phien_5';
+  UPDATE table_session_rating SET replaced_at = pg_temp.bc_luc('07:55')
+   WHERE device_key = '00000000-0000-4000-8000-0000000005a1' AND replaced_at IS NULL;
+  INSERT INTO table_session_rating (table_session_id, device_key, stars, created_at)
+  SELECT id, '00000000-0000-4000-8000-0000000005a1', 3, pg_temp.bc_luc('07:55') FROM bc WHERE ten = 'phien_5';
+  INSERT INTO table_session_note (table_session_id, person_id, body, created_at)
+  SELECT id, a, 'Bàn 5 khen chả ngon, chê nước chấm hơi ngọt', pg_temp.bc_luc('08:00') FROM bc WHERE ten = 'phien_5';
+  INSERT INTO table_session_note (table_session_id, person_id, body, created_at)
+  SELECT id, a, 'ghi nhầm bàn', pg_temp.bc_luc('08:01') FROM bc WHERE ten = 'phien_5';
+  UPDATE table_session_note SET hidden_at = pg_temp.bc_luc('08:05'), hidden_by_person_id = chu, hidden_reason = 'ghi nhầm bàn'
+   WHERE body = 'ghi nhầm bàn';
   -- P2A-07, 2026-10-01: nguyên liệu có mua/dùng; sửa có lý do sinh vết.
   INSERT INTO supply_day_entry (supply_item_id, entry_date, kind_code, entered_measure, person_id)
   SELECT id, pg_temp.bc_ngay(), k, n, chu

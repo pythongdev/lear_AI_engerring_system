@@ -26,6 +26,8 @@ type PhienTheoDoi struct {
 	PendingLines    json.RawMessage `json:"pending_lines"`
 	OrdersAhead     *int64          `json:"orders_ahead"`
 	Rounds          []LuotGoi       `json:"rounds"`
+	// RatingRef: mã khách giữ để chấm sao cho phiên (T-521, ADR-173 điểm 2); không phải id phiên.
+	RatingRef string `json:"rating_ref"`
 }
 
 // LuotGoi: ADR-153 điểm 1 — một đơn chưa huỷ của phiên; không mang id đơn, người hay bàn.
@@ -116,6 +118,10 @@ func theoDoi(ctx context.Context, tx pgx.Tx, ngay, code string) (TheoDoiBan, err
 			if err != nil {
 				return out, err
 			}
+			ref, err := repo.maCham(ctx, phien.TableSessionID)
+			if err != nil {
+				return out, err
+			}
 			labels := make([]string, 0, len(phien.Tables))
 			for _, b := range phien.Tables {
 				labels = append(labels, b.Label)
@@ -123,7 +129,7 @@ func theoDoi(ctx context.Context, tx pgx.Tx, ngay, code string) (TheoDoiBan, err
 			out.Session = &PhienTheoDoi{
 				Tables: labels, Items: phien.Items, Lines: phien.Lines,
 				LinesTotalVnd: phien.LinesTotalVnd, ServedAmountVnd: phien.ServedAmountVnd,
-				PendingLines: pending, OrdersAhead: ahead, Rounds: rounds,
+				PendingLines: pending, OrdersAhead: ahead, Rounds: rounds, RatingRef: ref,
 			}
 			return out, nil
 		}

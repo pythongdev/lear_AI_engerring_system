@@ -77,30 +77,36 @@ function go(o: HTMLElement, nhan: string, giaTri: string) {
   fireEvent.change(within(o).getByLabelText(nhan), { target: { value: giaTri } });
 }
 const oSai = (o: HTMLElement, nhan: string) => within(o).getByLabelText(nhan).getAttribute("aria-invalid");
+// NV2-07: tài khoản nằm trong một ngăn, mỗi lần một nhóm; mỗi việc mở một ngăn chồng lên. Đường tới nút đổi, điều kiện kiểm giữ.
+const bam = (nut: HTMLElement) => { nut.focus(); fireEvent.click(nut); };
+const dongMo = () => screen.findByRole("button", { name: /^Duyệt, khoá, mở lại/ });
+async function moNgan() {
+  if (!screen.queryByRole("dialog", { name: "Tài khoản đăng nhập" })) bam(await dongMo());
+  return screen.findByRole("group", { name: "Nhóm tài khoản" });
+}
+async function nhom(ten: string) {
+  bam(within(await moNgan()).getByRole("button", { name: new RegExp(`^${ten} `) }));
+  return screen.getByRole("region", { name: ten });
+}
+const nhomCuaNut: Record<string, string> = { "Duyệt": "Chờ duyệt", "Từ chối": "Chờ duyệt", "Khoá": "Đang làm", "Mở lại": "Đã khoá" };
 async function mo(nhanNut: string) {
-  fireEvent.click(await screen.findByRole("button", { name: nhanNut }));
+  await nhom(nhomCuaNut[nhanNut.replace(/ \S+$/, "")]);
+  bam(await screen.findByRole("button", { name: nhanNut }));
   return screen.getByRole("form", { name: nhanNut });
 }
-const nhom = (ten: string) => screen.findByRole("region", { name: ten });
-const tenTrong = (vung: HTMLElement) => within(vung).getAllByRole("listitem").map((li) => li.querySelector("h4")?.textContent);
+const tenTrong = (vung: HTMLElement) => within(vung).getAllByRole("listitem").map((li) => li.querySelector("h3")?.textContent);
 
 describe("trang nhân viên — danh sách", () => {
   it("đọc mọi tài khoản một lần, chia bốn nhóm theo thứ tự, giữ thứ tự backend trong nhóm", async () => {
     const goi = moTrang();
-    const cho = await nhom("Chờ duyệt");
-    const dangLam = screen.getByRole("region", { name: "Đang làm" });
-    const khoa = screen.getByRole("region", { name: "Đã khoá" });
-    const tuChoi = screen.getByRole("region", { name: "Đã từ chối" });
-    expect(tenTrong(cho)).toEqual(["Minh", "Bình"]);
-    // NV-14: bốn nhóm là h3 dưới h2 Tài khoản, tên tài khoản là h4.
-    for (const ten of ["Chờ duyệt", "Đang làm", "Đã khoá", "Đã từ chối"]) expect(screen.getByRole("heading", { name: ten, level: 3 })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Tài khoản", level: 2 })).toBeTruthy();
-    expect(tenTrong(dangLam)).toEqual(["Chủ Lan", "Hoa"]);
-    expect(tenTrong(khoa)).toEqual(["Tuấn"]);
-    expect(tenTrong(tuChoi)).toEqual(["Nam"]);
-    for (const [a, b] of [[cho, dangLam], [dangLam, khoa], [khoa, tuChoi]]) {
-      expect(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
+    expect(within(await moNgan()).getAllByRole("button").map((b) => b.textContent)).toEqual(["Chờ duyệt 2", "Đang làm 2", "Đã khoá 1", "Đã từ chối 1"]);
+    expect(tenTrong(await nhom("Chờ duyệt"))).toEqual(["Minh", "Bình"]);
+    expect(tenTrong(await nhom("Đang làm"))).toEqual(["Chủ Lan", "Hoa"]);
+    expect(tenTrong(await nhom("Đã khoá"))).toEqual(["Tuấn"]);
+    expect(tenTrong(await nhom("Đã từ chối"))).toEqual(["Nam"]);
+    // NV-14: tiêu đề ngăn là h2, tên tài khoản là h3 ngay dưới.
+    expect(screen.getByRole("heading", { name: "Tài khoản đăng nhập", level: 2 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Nam", level: 3 })).toBeTruthy();
     // Không lọc theo trạng thái ở backend: một lần đọc cho cả bốn nhóm.
     expect(soLanDoc(goi)).toBe(1);
   });
@@ -112,7 +118,8 @@ describe("trang nhân viên — danh sách", () => {
     expect(hoa.textContent).toContain("0912345678");
     expect(hoa.textContent).toContain("tk3@gmail.com");
     expect(hoa.textContent).toContain("Người tráng bánh");
-    const khoa = screen.getByRole("region", { name: "Đã khoá" });
+    expect(document.body.textContent ?? "").not.toMatch(/mật khẩu/i);
+    const khoa = await nhom("Đã khoá");
     expect(khoa.textContent).toContain("Người đứng quầy");
     expect(khoa.textContent).toContain("Số điện thoại: Chưa có · Gmail: Chưa có");
     expect(document.body.textContent ?? "").not.toMatch(/mật khẩu/i);
@@ -120,8 +127,10 @@ describe("trang nhân viên — danh sách", () => {
 
   it("không có nút xoá, sửa tên, đổi vai hay đặt lại mật khẩu; tài khoản từ chối không có nút nào", async () => {
     moTrang();
+    for (const ten of ["Chờ duyệt", "Đang làm", "Đã khoá", "Đã từ chối"]) {
+      await nhom(ten); expect(screen.queryByRole("button", { name: /xoá|xóa|sửa|đổi vai|đặt lại/i })).toBeNull();
+    }
     const tuChoi = await nhom("Đã từ chối");
-    expect(screen.queryByRole("button", { name: /xoá|xóa|sửa|đổi vai|đặt lại/i })).toBeNull();
     expect(within(tuChoi).queryByRole("button")).toBeNull();
   });
 
@@ -130,11 +139,13 @@ describe("trang nhân viên — danh sách", () => {
     await nhom("Chờ duyệt");
     expect(screen.getByRole("button", { name: "Duyệt Minh" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Từ chối Minh" })).toBeTruthy();
+    await nhom("Đang làm");
     expect(screen.getByRole("button", { name: "Khoá Hoa" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Mở lại Tuấn" })).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole("button", { name: "Khoá Chủ Lan" })).toBeNull());
-    expect(screen.queryByRole("button", { name: "Khoá Tuấn" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Mở lại Hoa" })).toBeNull();
+    await nhom("Đã khoá");
+    expect(screen.getByRole("button", { name: "Mở lại Tuấn" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Khoá Tuấn" })).toBeNull();
   });
 
   it("nhóm trống nói không có", async () => {
@@ -145,7 +156,56 @@ describe("trang nhân viên — danh sách", () => {
 
   it("đọc lỗi: báo không đọc được", async () => {
     moTrang({ doc: () => ({ status: 500, body: { code: "internal_error" } }) });
-    await waitFor(() => expect(screen.getByRole("alert").textContent ?? "").toMatch(/Chưa đọc được danh sách tài khoản/));
+    await waitFor(async () => expect((await dongMo()).textContent).toBe("Duyệt, khoá, mở lại Chưa đọc được danh sách tài khoản"));
+    bam(await dongMo());
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/Chưa đọc được danh sách tài khoản/));
+    expect(screen.queryByRole("group", { name: "Nhóm tài khoản" })).toBeNull();
+  });
+});
+
+describe("NV2-07 — dòng Tài khoản đăng nhập và ngăn", () => {
+  it("dòng có tóm tắt đếm theo nhóm; người trong quán chỉ đọc khi mở ngăn; đóng ngăn focus về dòng", async () => {
+    const goi = moTrang();
+    await waitFor(async () => expect((await dongMo()).textContent).toBe("Duyệt, khoá, mở lại 2 chờ duyệt · 2 đang làm · 1 đã khoá"));
+    expect((await dongMo()).className).toContain("min-h-16");
+    expect(soLanDoc(goi, "/people")).toBe(0);
+    expect(document.getElementById("tai-khoan")).toBeNull();
+    await moNgan(); await waitFor(() => expect(soLanDoc(goi, "/people")).toBe(1));
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const nut = await dongMo(); await waitFor(() => expect(document.activeElement).toBe(nut));
+  });
+  it.each([["Chờ duyệt", mauTaiKhoan.accounts], ["Đang làm", mauTaiKhoan.accounts.filter((t) => t.status !== "cho_duyet")]])("mở ở nhóm %s", async (ten, accounts) => {
+    moTrang({ doc: () => ({ status: 200, body: { accounts } }) });
+    const chon = within(await moNgan()).getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true");
+    expect(chon.map((b) => b.textContent?.replace(/ \d+$/, ""))).toEqual([ten]);
+    expect(screen.getByRole("region", { name: ten })).toBeTruthy();
+  });
+  it("duyệt xong dòng rời nhóm: vẫn ở Chờ duyệt, có lời báo, focus về nút đầu của ngăn", async () => {
+    const daDuyet = { accounts: mauTaiKhoan.accounts.map((t) => t.account_id === 2 ? { ...t, status: "hoat_dong" as const, person_id: 10, role_code: "quay" } : t) };
+    moTrang({ doc: (lan) => ({ status: 200, body: lan === 1 ? mauTaiKhoan : daDuyet }), ghi: () => ketQua(2, "hoat_dong", 10) });
+    const f = await mo("Duyệt Minh"); go(f, "Vai", "quay");
+    fireEvent.click(within(f).getByRole("button", { name: "Xác nhận duyệt" }));
+    expect(await screen.findByText("Đã duyệt Minh.")).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
+    expect(tenTrong(screen.getByRole("region", { name: "Chờ duyệt" }))).toEqual(["Bình"]);
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Chờ duyệt 1"));
+  });
+  it("máy khác đã khoá trước: đọc lại đưa dòng sang nhóm khác, lời Trạng thái đã đổi vẫn còn trong ngăn", async () => {
+    const daKhoa = { accounts: mauTaiKhoan.accounts.map((t) => t.account_id === 3 ? { ...t, status: "khoa" as const } : t) };
+    moTrang({ doc: (lan) => ({ status: 200, body: lan === 1 ? mauTaiKhoan : daKhoa }), ghi: () => ({ status: 409, body: { code: "account_not_active" } }) });
+    const f = await mo("Khoá Hoa"); fireEvent.click(within(f).getByRole("button", { name: "Xác nhận khoá" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(await screen.findByText("Trạng thái tài khoản đã đổi. Đã đọc lại danh sách.")).toBeTruthy();
+    expect(screen.queryByText(/Đã ghi, chưa cập nhật/)).toBeNull();
+  });
+  it("Từ chối và Khoá là hỏi lại (alertdialog) có câu nói hậu quả; Duyệt và Mở lại là form", async () => {
+    moTrang(); await mo("Từ chối Minh");
+    const hoi = screen.getByRole("alertdialog", { name: "Từ chối Minh" });
+    expect(document.getElementById(hoi.getAttribute("aria-describedby")!)?.textContent).toMatch(/không đăng nhập được; lần đăng ký vẫn được giữ/);
+    fireEvent.click(within(hoi).getByRole("button", { name: "Giữ lại" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Từ chối Minh" })));
+    await mo("Duyệt Minh"); expect(screen.getByRole("dialog", { name: "Duyệt Minh" })).toBeTruthy();
   });
 });
 
@@ -247,7 +307,8 @@ describe("trang nhân viên — từ chối, khoá, mở lại", () => {
   it("từ chối qua bước xác nhận; huỷ thì không gửi", async () => {
     const goi = moTrang({ ghi: () => ketQua(5, "tu_choi") });
     let f = await mo("Từ chối Bình");
-    fireEvent.click(within(f).getByRole("button", { name: "Huỷ" }));
+    fireEvent.click(within(f).getByRole("button", { name: "Giữ lại" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(ghi(goi)).toEqual([]);
     f = await mo("Từ chối Bình");
     fireEvent.click(within(f).getByRole("button", { name: "Xác nhận từ chối" }));
@@ -259,7 +320,7 @@ describe("trang nhân viên — từ chối, khoá, mở lại", () => {
   it("khoá: nói mọi phiên kết thúc ngay; gửi đúng tài khoản, báo, đọc lại", async () => {
     const goi = moTrang({ ghi: () => ketQua(3, "khoa", 3) });
     const f = await mo("Khoá Hoa");
-    expect(f.textContent ?? "").toMatch(/phiên.*kết thúc ngay/);
+    expect(screen.getByRole("alertdialog", { name: "Khoá Hoa" }).textContent ?? "").toMatch(/phiên.*kết thúc ngay/);
     fireEvent.click(within(f).getByRole("button", { name: "Xác nhận khoá" }));
     expect(await screen.findByText("Đã khoá tài khoản Hoa.")).toBeTruthy();
     expect(ghi(goi)).toEqual([{ method: "POST", path: "/accounts/3/lock", body: undefined }]);

@@ -844,6 +844,7 @@ type TableSession struct {
 	IsClosed   pgtype.Bool
 	CreatedAt  pgtype.Timestamptz
 	IDIfClosed pgtype.Int8
+	RatingRef  string
 }
 
 type TableSessionMember struct {
@@ -854,6 +855,29 @@ type TableSessionMember struct {
 	CleanedAt      pgtype.Timestamptz
 	CreatedAt      pgtype.Timestamptz
 	PersonID       pgtype.Int8
+}
+
+type TableSessionNote struct {
+	ID               int64
+	TableSessionID   int64
+	PersonID         int64
+	Body             string
+	CreatedAt        pgtype.Timestamptz
+	HiddenAt         pgtype.Timestamptz
+	HiddenByPersonID pgtype.Int8
+	HiddenReason     pgtype.Text
+}
+
+type TableSessionRating struct {
+	ID               int64
+	TableSessionID   int64
+	DeviceKey        string
+	Stars            int32
+	CreatedAt        pgtype.Timestamptz
+	ReplacedAt       pgtype.Timestamptz
+	HiddenAt         pgtype.Timestamptz
+	HiddenByPersonID pgtype.Int8
+	HiddenReason     pgtype.Text
 }
 
 type TrainingRecord struct {

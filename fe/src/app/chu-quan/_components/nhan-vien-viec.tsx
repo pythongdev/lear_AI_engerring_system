@@ -15,7 +15,7 @@ export function ViecDuocGiao({ nguoi }: { nguoi: number }) {
   const query = useViec(nguoi);
   const now = new Date();
   const tasks = query.data?.assigned_tasks.filter((t) => t.assignee_person_id === nguoi && t.hidden_at === null);
-  return <section aria-labelledby={id} className="space-y-3 border-t pt-6">
+  return <section aria-labelledby={id} className="space-y-3">
     <h3 id={id} className="text-base font-semibold">Việc được giao</h3>
     <TrangThaiDocNhanVien query={query} />
     {tasks && (tasks.length === 0 ? <p>Chưa có việc nào.</p> : <ul aria-label="Việc được giao" className="space-y-3">
@@ -29,12 +29,17 @@ export function ViecDuocGiao({ nguoi }: { nguoi: number }) {
   </section>;
 }
 
-export function OViecNhanVien({ query, nguoi, now }: { query: ReturnType<typeof useViec>; nguoi: number; now: Date }) {
-  const tasks = query.data?.assigned_tasks.filter((t) => t.assignee_person_id === nguoi && t.hidden_at === null && !t.done);
-  const quaHan = tasks?.filter((t) => trangThaiViec(t, now) === "Quá hạn").length ?? 0;
-  return <div className="space-y-2 whitespace-normal">
-    {query.isError || query.isPending ? <TrangThaiDocNhanVien query={query} />
-      : query.isFetching && <p role="status" className="text-sm text-muted-foreground">Đang cập nhật…</p>}
-    {tasks && <p>{tasks.length ? `${tasks.length} đang giao${quaHan ? ` · ${quaHan} quá hạn` : ""}` : "—"}</p>}
-  </div>;
+/** Số việc sống, chưa xong, đã quá hạn của từng người; người không có việc quá hạn không có mặt (ADR-172 điểm 3, 5). */
+export function demQuaHan(viec: Viec[], now: Date) {
+  const dem = new Map<number, number>();
+  for (const t of viec) {
+    if (t.hidden_at === null && trangThaiViec(t, now) === "Quá hạn") dem.set(t.assignee_person_id, (dem.get(t.assignee_person_id) ?? 0) + 1);
+  }
+  return dem;
+}
+/** Tóm tắt việc của một người ở dòng mục hồ sơ: chữ thuần, vì dòng mục là một nút (NV2-05). */
+export function tomTatViec(viec: Viec[], nguoi: number, now: Date) {
+  const tasks = viec.filter((t) => t.assignee_person_id === nguoi && t.hidden_at === null && !t.done);
+  const quaHan = tasks.filter((t) => trangThaiViec(t, now) === "Quá hạn").length;
+  return tasks.length ? `${tasks.length} đang giao${quaHan ? ` · ${quaHan} quá hạn` : ""}` : "Không có việc đang giao";
 }

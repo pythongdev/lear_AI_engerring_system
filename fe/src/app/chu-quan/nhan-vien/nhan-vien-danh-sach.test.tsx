@@ -55,6 +55,7 @@ const records: K["TrainingRecords"] = { training_records: [
 type Reply = { status: number; body: unknown };
 function moTrang(overrides: Record<string, () => Reply | Promise<Reply>> = {}) {
   const calls: URL[] = [];
+  const sent: { key: string; body: unknown }[] = [];
   const bodies: Record<string, unknown> = {
     ...duLieuNhanVienRong(),
     "/staff-profiles": profiles, "/attendance-days": attendance, "/training-records": records, "/accounts": accounts,
@@ -64,100 +65,140 @@ function moTrang(overrides: Record<string, () => Reply | Promise<Reply>> = {}) {
     const url = new URL(request.url);
     calls.push(url);
     const path = url.pathname.replace(/^\/api/, "");
-    const reply = overrides[path] ? await overrides[path]() : { status: 200, body: bodies[path] };
+    const key = request.method === "GET" ? path : `${request.method} ${path}`;
+    if (request.method !== "GET") sent.push({ key, body: await request.clone().json().catch(() => null) });
+    const reply = overrides[key] ? await overrides[key]() : { status: 200, body: bodies[path] };
     return new Response(JSON.stringify(reply.body), { status: reply.status, headers: { "content-type": "application/json" } });
   };
   const ui = () => <ApiProvider fetch={fetch}><Page /></ApiProvider>;
   const rendered = render(ui());
-  return { calls, rerender: () => rendered.rerender(ui()) };
+  return { calls, sent, rerender: () => rendered.rerender(ui()) };
 }
-const metric = (name: string) => within(screen.getByRole("region", { name }));
-const table = () => within(screen.getByRole("table", { name: "Danh sách nhân viên" }));
+const loc = (ten: string) => within(screen.getByRole("group", { name: "Lọc người làm" })).getByRole<HTMLButtonElement>("button", { name: new RegExp(`^${ten} `) });
+const list = () => within(screen.getByRole("list", { name: "Danh sách nhân viên" }));
+const dong = (ten: string) => screen.getByRole("link", { name: `Xem hồ sơ ${ten}` }).closest("li")!;
 async function daDoc() { await screen.findByRole("link", { name: "Xem hồ sơ Hoa" }); }
 
-describe("NV-09 — số tổng và danh sách", () => {
-  it("bốn số tổng đúng, bỏ công huỷ và not_yet đã có pass sau; vai chỉ đếm tài khoản đang làm", async () => {
+describe("NV2-02 — đầu trang, ô lọc và danh sách", () => {
+  it("bốn ô lọc đếm đúng, bỏ công huỷ và not_yet đã có pass sau; vai chỉ đếm tài khoản đang làm; đọc mỗi cửa một lần", async () => {
     const { calls } = moTrang();
     await daDoc();
-    await waitFor(() => expect(metric("Hôm nay có đi làm").getByText("2")).toBeTruthy());
-    expect(metric("Tổng người làm").getByText("3")).toBeTruthy();
-    expect(metric("Tổng người làm").getByText(/Người tráng bánh: 1/)).toBeTruthy();
-    expect(metric("Tổng người làm").getByText(/Chưa có tài khoản: 2/)).toBeTruthy();
-    expect(metric("Tài khoản chờ duyệt").getByText("1")).toBeTruthy();
-    expect(metric("Người cần đào tạo").getByText("1")).toBeTruthy();
-    expect(metric("Tài khoản chờ duyệt").getByRole("link").getAttribute("href")).toBe("#tai-khoan");
+    await waitFor(() => expect(loc("Có đi làm").textContent).toBe("Có đi làm 2"));
+    expect(loc("Tất cả").textContent).toBe("Tất cả 3");
+    expect(loc("Chưa tick").textContent).toBe("Chưa tick 1");
+    await waitFor(() => expect(loc("Cần chú ý").textContent).toBe("Cần chú ý 1"));
+    expect(screen.getByText(/Vai: Người tráng bánh: 1 · Chưa có tài khoản: 2/)).toBeTruthy();
+    expect(screen.getByText(/Ô công do chủ quán tick, không phải số người đang ở quán./)).toBeTruthy();
     const request = calls.find((url) => url.pathname.endsWith("/attendance-days"))!;
     expect([...request.searchParams]).toEqual([["from", "2026-12-06"], ["to", "2026-12-06"]]);
-    expect(calls.filter((url) => url.pathname.endsWith("/accounts"))).toHaveLength(1);
-    expect(calls.filter((url) => url.pathname.endsWith("/training-records"))).toHaveLength(1);
+    for (const path of ["/accounts", "/training-records", "/assigned-tasks"]) expect(calls.filter((url) => url.pathname.endsWith(path))).toHaveLength(1);
     expect(calls.find((url) => url.pathname.endsWith("/training-records"))!.search).toBe("");
-    expect(screen.getByRole("heading", { name: "Danh sách nhân viên" }).compareDocumentPosition(screen.getByRole("heading", { name: "Tài khoản" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(calls.some((url) => url.pathname.endsWith("/staff-reviews"))).toBe(false);
+    expect(screen.getByText("Chủ nhật, 06/12/2026", { exact: false })).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("chọn ô lọc chỉ lọc trên màn; Cần chú ý là quá hạn hoặc cần đào tạo", async () => {
+    moTrang(); await daDoc();
+    await waitFor(() => expect(loc("Chưa tick").disabled).toBe(false));
+    fireEvent.click(loc("Chưa tick"));
+    expect(loc("Chưa tick").getAttribute("aria-pressed")).toBe("true");
+    expect(list().getAllByRole("link").map((a) => a.textContent)).toEqual(["Tuấn"]);
+    fireEvent.click(loc("Cần chú ý"));
+    expect(list().getAllByRole("link").map((a) => a.textContent)).toEqual(["Mai"]);
+    fireEvent.click(loc("Tất cả"));
+    expect(list().getAllByRole("link")).toHaveLength(3);
   });
 
   it.each([
-    ["/staff-profiles", "Tổng người làm"], ["/attendance-days", "Hôm nay có đi làm"], ["/training-records", "Người cần đào tạo"],
-  ])("cửa %s lỗi: ô riêng Chưa đọc được, các số khác và tài khoản vẫn hiện", async (path, title) => {
+    ["/attendance-days", "ô công hôm nay", ["Có đi làm", "Chưa tick"]],
+    ["/training-records", "đào tạo", ["Cần chú ý"]],
+    ["/assigned-tasks", "việc được giao", ["Cần chú ý"]],
+  ])("cửa %s lỗi: ô lọc phụ thuộc hiện – và tắt, báo đúng nguồn; nguồn khác vẫn hiện", async (path, ten, cacO) => {
     moTrang({ [path]: () => ({ status: 500, body: { code: "internal_error" } }) });
-    await waitFor(() => expect(metric(title).getByText("Chưa đọc được")).toBeTruthy());
-    expect(metric(title).queryByText("0")).toBeNull();
-    for (const [name, value] of [["Tổng người làm", "3"], ["Hôm nay có đi làm", "2"], ["Tài khoản chờ duyệt", "1"], ["Người cần đào tạo", "1"]]) {
-      if (name !== title) expect(metric(name).getByText(value)).toBeTruthy();
-    }
-    expect(await screen.findByRole("button", { name: "Duyệt Bình" })).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(`Chưa đọc được ${ten}.`));
+    for (const o of cacO) { expect(loc(o).textContent).toBe(`${o} –`); expect(loc(o).disabled).toBe(true); }
+    expect(loc("Tất cả").textContent).toBe("Tất cả 3");
+    expect(await screen.findByText("1 chờ duyệt · 2 đang làm · 1 đã khoá")).toBeTruthy();
   });
 
-  it("cửa tài khoản lỗi: số chờ duyệt không thành 0, dữ liệu nhân viên vẫn hiện", async () => {
+  it("cửa hồ sơ lỗi: Tất cả là –, báo đúng nguồn, không thành 0", async () => {
+    moTrang({ "/staff-profiles": () => ({ status: 500, body: { code: "internal_error" } }) });
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Chưa đọc được danh sách nhân viên."));
+    expect(loc("Tất cả").textContent).toBe("Tất cả –");
+    expect(screen.getByRole("status").textContent).toContain("Chưa đọc được danh sách nhân viên");
+  });
+
+  it("cửa tài khoản lỗi: vai chưa đọc được, người làm vẫn hiện", async () => {
     moTrang({ "/accounts": () => ({ status: 500, body: { code: "internal_error" } }) });
     await daDoc();
-    expect(metric("Tài khoản chờ duyệt").getByText("Chưa đọc được")).toBeTruthy();
-    expect(metric("Tổng người làm").getByText("3")).toBeTruthy();
-    expect(metric("Hôm nay có đi làm").getByText("2")).toBeTruthy();
-    expect(metric("Người cần đào tạo").getByText("1")).toBeTruthy();
-    expect(screen.getByRole("alert").textContent).toContain("Chưa đọc được danh sách tài khoản");
+    await waitFor(() => expect(screen.getByText(/Vai: Chưa đọc được/)).toBeTruthy());
+    expect(loc("Tất cả").textContent).toBe("Tất cả 3");
+    expect(screen.getByRole("alert").textContent).toContain("Chưa đọc được tài khoản.");
+    expect(screen.getByText("Chưa đọc được danh sách tài khoản")).toBeTruthy();
   });
 
-  it("danh sách giữ thứ tự; ngày chưa nhập, giờ Việt Nam, công không giờ và không có công", async () => {
+  it("danh sách giữ thứ tự; giờ Việt Nam, công không giờ, chưa tick; nhãn chỉ khi có chuyện", async () => {
     moTrang(); await daDoc();
-    const rows = table().getAllByRole("row").slice(1);
-    expect(rows.map((row) => within(row).getAllByRole("cell")[0].textContent)).toEqual(["HoaNgười tráng bánh", "Mai—", "TuấnNgười đứng quầy"]);
-    expect(rows[0].textContent).toContain("06/10/2024");
-    expect(rows[0].textContent).toContain("2 năm 2 tháng");
-    expect(within(rows[0]).getByText("00:15")).toBeTruthy();
-    expect(within(rows[1]).getByText("Chưa nhập")).toBeTruthy();
-    expect(within(rows[1]).getByText("Không ghi giờ")).toBeTruthy();
-    expect(within(rows[1]).getByText("Cần đào tạo")).toBeTruthy();
-    expect(within(rows[2]).getByText("Chưa tick")).toBeTruthy();
-    expect(within(rows[2]).getAllByRole("cell")[3].textContent).toBe("—");
-    expect(table().getByRole("columnheader", { name: "Đánh giá gần nhất" })).toBeTruthy();
-    expect(table().getByRole("columnheader", { name: "Việc đang giao / quá hạn" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: /cuộn ngang/ }).getAttribute("tabindex")).toBe("0");
+    await waitFor(() => expect(within(dong("Mai")).getByText("Cần đào tạo")).toBeTruthy());
+    expect(list().getAllByRole("link").map((a) => a.textContent)).toEqual(["Hoa", "Mai", "Tuấn"]);
+    expect(within(dong("Hoa")).getByText("✓ 00:15")).toBeTruthy();
+    expect(within(dong("Hoa")).getByText("Người tráng bánh")).toBeTruthy();
+    expect(within(dong("Hoa")).queryByRole("list")).toBeNull();
+    expect(within(dong("Mai")).getByText("Có")).toBeTruthy();
+    expect(within(dong("Tuấn")).getByRole("button", { name: "Tick có đi làm Tuấn hôm nay" })).toBeTruthy();
+    expect(within(dong("Tuấn")).getByText("Đã khoá")).toBeTruthy();
+    expect(within(dong("Tuấn")).getByText("Ô công đã huỷ")).toBeTruthy();
+  });
+
+  it("ba dạng xem cùng người, cùng nhãn; mặc định Danh sách", async () => {
+    moTrang(); await daDoc();
+    const nhom = within(screen.getByRole("group", { name: "Dạng xem người làm" }));
+    expect(nhom.getByRole("button", { name: "Danh sách" }).getAttribute("aria-pressed")).toBe("true");
+    for (const ten of ["Thẻ", "Gọn"]) {
+      fireEvent.click(nhom.getByRole("button", { name: ten }));
+      expect(list().getAllByRole("link")).toHaveLength(3);
+      expect(within(dong("Tuấn")).getByText("Đã khoá")).toBeTruthy();
+    }
+  });
+
+  it("NV2-09: Gọn chia hai nhóm theo ô công hôm nay kèm số người; ô công lỗi thì không chia đoán", async () => {
+    let loi = false;
+    moTrang({ "/attendance-days": () => loi ? { status: 500, body: { code: "internal_error" } } : { status: 200, body: attendance } }); await daDoc();
+    fireEvent.click(within(screen.getByRole("group", { name: "Dạng xem người làm" })).getByRole("button", { name: "Gọn" }));
+    await waitFor(() => expect(list().getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Có đi làm hôm nay · 2", "Chưa tick · 1"]));
+    expect(within(list().getByRole("list", { name: "Chưa tick" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["Tuấn"]);
+    loi = true; fireEvent.click(screen.getByRole("button", { name: "Đọc lại nhân viên" }));
+    await waitFor(() => expect(list().queryAllByRole("heading", { level: 3 })).toHaveLength(0));
+    expect(list().getAllByRole("link")).toHaveLength(3);
   });
 
   it("danh sách rỗng nói Chưa có người làm nào", async () => {
     moTrang({ "/staff-profiles": () => ({ status: 200, body: { staff_profiles: [] } }) });
     expect(await screen.findByText("Chưa có người làm nào.")).toBeTruthy();
-    expect(metric("Tổng người làm").getByText("0")).toBeTruthy();
+    expect(loc("Tất cả").textContent).toBe("Tất cả 0");
   });
 
   it("đang đọc lần đầu có status, chưa hiện số 0", async () => {
     let resolve!: (reply: Reply) => void;
     moTrang({ "/staff-profiles": () => new Promise((done) => { resolve = done; }) });
-    expect(metric("Tổng người làm").getByRole("status").textContent).toContain("Đang đọc");
-    expect(metric("Tổng người làm").queryByText("0")).toBeNull();
+    expect(screen.getByText("Đang đọc danh sách nhân viên…").getAttribute("role")).toBe("status");
+    expect(loc("Tất cả").textContent).toBe("Tất cả –");
     await act(async () => resolve({ status: 200, body: profiles })); await daDoc();
   });
 
-  it("đọc lại lỗi giữ danh sách cũ kèm mốc; số tổng không giả làm số mới", async () => {
+  it("một nút đọc lại đọc mọi nguồn; lỗi giữ danh sách cũ kèm mốc", async () => {
     let count = 0;
-    moTrang({ "/staff-profiles": () => ++count === 1 ? { status: 200, body: profiles } : { status: 500, body: { code: "internal_error" } } });
+    const { calls } = moTrang({ "/staff-profiles": () => ++count === 1 ? { status: 200, body: profiles } : { status: 500, body: { code: "internal_error" } } });
     await daDoc();
-    fireEvent.click(metric("Tổng người làm").getByRole("button", { name: "Đọc lại" }));
-    await waitFor(() => expect(metric("Tổng người làm").getByText("Chưa đọc được")).toBeTruthy());
-    expect(metric("Tổng người làm").getByText(/bản đọc trước, lúc/)).toBeTruthy();
-    expect(table().getByRole("link", { name: "Xem hồ sơ Hoa" })).toBeTruthy();
+    expect(screen.queryAllByRole("button", { name: "Đọc lại" })).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Đọc lại nhân viên" }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/Chưa đọc được danh sách nhân viên\..*bản đọc trước, lúc/));
+    expect(list().getByRole("link", { name: "Xem hồ sơ Hoa" })).toBeTruthy();
+    for (const path of ["/attendance-days", "/training-records", "/accounts", "/assigned-tasks"]) expect(calls.filter((url) => url.pathname.endsWith(path))).toHaveLength(2);
   });
 
-  it("quay lại cửa sổ và mạng về đọc lại ba cửa mới", async () => {
+  it("quay lại cửa sổ và mạng về đọc lại ba cửa", async () => {
     const { calls } = moTrang(); await daDoc();
     const paths = ["/staff-profiles", "/attendance-days", "/training-records"];
     const count = (path: string) => calls.filter((url) => url.pathname.endsWith(path)).length;
@@ -168,39 +209,117 @@ describe("NV-09 — số tổng và danh sách", () => {
   });
 });
 
+describe("NV2-03 — nút công và ngăn ô công hôm nay", () => {
+  const ngan = () => within(screen.getByRole("dialog"));
+  it("chưa tick: ngăn có giờ đến tuỳ chọn và Bây giờ; gửi một lệnh hôm nay ghép +07:00, báo, đọc lại, focus về nút", async () => {
+    const { sent, calls } = moTrang({ "POST /attendance-days": () => ({ status: 201, body: cong(9, 4, "2026-12-05T18:20:00Z") }) });
+    await daDoc();
+    const nut = await screen.findByRole("button", { name: "Tick có đi làm Tuấn hôm nay" });
+    expect(nut.className).toContain("min-h-11");
+    nut.focus(); fireEvent.click(nut);
+    expect(ngan().getByRole("heading", { name: "Tuấn · hôm nay 06/12/2026" })).toBeTruthy();
+    expect(ngan().getByText("Giờ Việt Nam (GMT+7). Có thể để trống.")).toBeTruthy();
+    fireEvent.click(ngan().getByRole("button", { name: "Bây giờ" }));
+    await waitFor(() => expect((ngan().getByLabelText("Giờ đến (tuỳ chọn)") as HTMLInputElement).value).toBe("01:30"));
+    const truoc = calls.filter((u) => u.pathname.endsWith("/attendance-days")).length;
+    const form = ngan().getByRole("form");
+    fireEvent.submit(form); fireEvent.submit(form);
+    await waitFor(() => expect(screen.getByText("Đã tick có đi làm.")).toBeTruthy());
+    expect(sent).toEqual([{ key: "POST /attendance-days", body: { worker_person_id: 4, work_date: "2026-12-06", arrived_at: "2026-12-06T01:30:00+07:00" } }]);
+    expect(calls.filter((u) => u.pathname.endsWith("/attendance-days")).length).toBeGreaterThan(truoc);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Tick có đi làm Tuấn hôm nay" })));
+  });
+
+  it.each([["Gọn", "Ô công hôm nay Tuấn: ✓ 01:20"], ["Chưa tick", null]])("NV2-09: tick khi đang xem %s làm dòng đổi chỗ: focus theo người ấy, dòng không còn thì về tiêu đề", async (kieu, nut) => {
+    let daTick = false;
+    moTrang({ "/attendance-days": () => ({ status: 200, body: { attendance_days: daTick ? [...attendance.attendance_days, cong(9, 4, "2026-12-05T18:20:00Z")] : attendance.attendance_days } }),
+      "POST /attendance-days": () => { daTick = true; return { status: 201, body: cong(9, 4, "2026-12-05T18:20:00Z") }; } });
+    await daDoc(); await waitFor(() => expect(loc("Chưa tick").disabled).toBe(false));
+    fireEvent.click(kieu === "Gọn" ? screen.getByRole("button", { name: "Gọn" }) : loc("Chưa tick"));
+    const cu = screen.getByRole("button", { name: "Tick có đi làm Tuấn hôm nay" }); cu.focus(); fireEvent.click(cu);
+    fireEvent.submit(ngan().getByRole("form"));
+    await screen.findByText("Đã tick có đi làm."); await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(nut ? screen.getByRole("button", { name: nut }) : screen.getByRole("heading", { name: "Người làm" })));
+  });
+
+  it("để trống giờ thì không gửi arrived_at; mất phản hồi báo chưa rõ, không gửi lại", async () => {
+    const { sent } = moTrang({ "POST /attendance-days": () => { throw new TypeError("mất mạng"); } });
+    fireEvent.click(await screen.findByRole("button", { name: "Tick có đi làm Tuấn hôm nay" }));
+    fireEvent.submit(ngan().getByRole("form"));
+    expect(await ngan().findByText(/Chưa rõ kết quả/)).toBeTruthy();
+    expect(sent).toEqual([{ key: "POST /attendance-days", body: { worker_person_id: 4, work_date: "2026-12-06" } }]);
+  });
+
+  it("đã tick: ngăn xem giờ, câu sửa giờ; huỷ trống báo tại ô không gửi; có ghi chú gửi một lệnh huỷ", async () => {
+    const { sent } = moTrang({ "POST /attendance-days/1/cancellation": () => ({ status: 200, body: cong(1, 3, null, "2026-12-05T18:40:00Z") }) });
+    fireEvent.click(await screen.findByRole("button", { name: "Ô công hôm nay Hoa: ✓ 00:15" }));
+    expect(ngan().getByText("Có đi làm · đến 00:15")).toBeTruthy();
+    expect(ngan().getByText("Muốn sửa giờ đến, hãy huỷ ô công rồi tick lại.")).toBeTruthy();
+    expect(ngan().queryByRole("button", { name: "Bây giờ" })).toBeNull();
+    fireEvent.submit(ngan().getByRole("form"));
+    expect(await ngan().findByText("Không được để trống.")).toBeTruthy();
+    expect(sent).toEqual([]);
+    fireEvent.change(ngan().getByLabelText("Ghi chú huỷ (bắt buộc)"), { target: { value: "Ghi nhầm người" } });
+    fireEvent.submit(ngan().getByRole("form"));
+    await waitFor(() => expect(screen.getByText("Đã huỷ ô công.")).toBeTruthy());
+    expect(sent).toEqual([{ key: "POST /attendance-days/1/cancellation", body: { cancel_note: "Ghi nhầm người" } }]);
+  });
+
+  it("ô công lỗi đọc: không có nút tick đoán", async () => {
+    moTrang({ "/attendance-days": () => ({ status: 500, body: { code: "internal_error" } }) });
+    await daDoc();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("ô công hôm nay"));
+    expect(screen.queryByRole("button", { name: /Tick có đi làm/ })).toBeNull();
+  });
+});
+
 describe("NV-09 — chọn hồ sơ", () => {
   it("Xem hồ sơ dùng router.replace trên đúng route, không thêm lịch sử", async () => {
     moTrang(); await daDoc();
-    fireEvent.click(table().getByRole("link", { name: "Xem hồ sơ Hoa" }));
+    fireEvent.click(list().getByRole("link", { name: "Xem hồ sơ Hoa" }));
     expect(dieuHuong.replace).toHaveBeenCalledWith("/chu-quan/nhan-vien?nguoi=3");
-    expect(screen.queryByRole("button", { name: "Đóng hồ sơ" })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
-  it("mở đúng người qua URL, focus tiêu đề khi đổi người và đóng bỏ nguoi", async () => {
+  it("NV2-04: ?nguoi= mở ngăn hồ sơ; mục trượt vào, Esc lùi về danh mục rồi mới đóng; đổi người mở lại danh mục", async () => {
     dieuHuong.query = "nguoi=3";
     const { rerender } = moTrang();
-    const heading = await screen.findByRole("heading", { name: "Hoa", level: 2 });
-    await waitFor(() => expect(document.activeElement).toBe(heading));
+    const ngan = await screen.findByRole("dialog", { name: "Hoa" });
+    expect(within(ngan).getByText(/Người tráng bánh · đã làm 2 năm 2 tháng/)).toBeTruthy();
+    expect(within(ngan).getByText("Có đi làm · đến 00:15")).toBeTruthy();
+    const thongTin = within(ngan).getByRole("button", { name: /^Thông tin/ });
+    fireEvent.click(thongTin);
     const info = within(screen.getByRole("region", { name: "Thông tin nhân viên" }));
     expect(info.getByText("Đang làm")).toBeTruthy();
     expect(info.getByText("2 năm 2 tháng")).toBeTruthy();
-    expect(info.queryByRole("button")).toBeNull();
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Thông tin nhân viên"));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await waitFor(() => expect(document.activeElement?.getAttribute("data-muc")).toBe("thongtin"));
+    expect(screen.getByRole("dialog", { name: "Hoa" })).toBeTruthy();
     dieuHuong.query = "nguoi=4"; rerender();
-    const next = screen.getByRole("heading", { name: "Tuấn", level: 2 });
-    await waitFor(() => expect(document.activeElement).toBe(next));
-    expect(info.getByText("Đã khoá")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Đóng hồ sơ" }));
+    expect(await screen.findByRole("dialog", { name: "Tuấn" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Mục hồ sơ Tuấn" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
     expect(dieuHuong.replace).toHaveBeenCalledWith("/chu-quan/nhan-vien");
+  });
+  it.each([false, true])("NV2-05: dòng mục hồ sơ là nút chỉ chứa chữ, không lồng nút Đọc lại (việc lỗi=%s)", async (loiViec) => {
+    dieuHuong.query = "nguoi=3";
+    moTrang(loiViec ? { "/assigned-tasks": () => ({ status: 500, body: { code: "internal_error" } }) } : {});
+    const muc = await screen.findByRole("button", { name: /^Việc được giao/ });
+    expect(document.querySelector("button button")).toBeNull();
+    await waitFor(() => expect(muc.textContent).toBe(`Việc được giao${loiViec ? "Chưa đọc được" : "Không có việc đang giao"}`));
+    expect(document.querySelector("button button")).toBeNull();
   });
   it.each(["nguoi=abc", "nguoi=999", "nguoi=0", "nguoi=-3"])("%s không mở hồ sơ, chỉ báo người không có trong danh sách", async (query) => {
     dieuHuong.query = query; moTrang(); await daDoc();
-    expect(screen.queryByRole("button", { name: "Đóng hồ sơ" })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText("Không tìm thấy người này trong danh sách.")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
   it("thiếu nguoi không báo người lạ", async () => {
     moTrang(); await daDoc();
     expect(screen.queryByText("Không tìm thấy người này trong danh sách.")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Đóng hồ sơ" })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 
@@ -212,7 +331,7 @@ describe("NV-09 — lỗi hồ sơ theo code", () => {
     [401, "internal_error", "Mã: internal_error"],
   ])("staff-profiles %s / %s dịch theo code", async (status, code, message) => {
     moTrang({ "/staff-profiles": () => ({ status, body: { code } }) });
-    await waitFor(() => expect(metric("Tổng người làm").getByRole("alert").textContent).toContain(message));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(message));
   });
 });
 

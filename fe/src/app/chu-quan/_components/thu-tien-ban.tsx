@@ -19,7 +19,7 @@ const khoaSauGhi = [["service-board"], ["dining-tables"], ["counter/queue"]] as 
 const docSo = (s: string) => Number(s.replace(/\D/g, "") || "0");
 const gio = (p: Phien) => p.first_ordered_at ? Date.parse(p.first_ordered_at) : Infinity;
 
-// VH3-05 (ADR-172, bản thử v3 bước 3): nhóm *Thu tiền* của Việc tiếp theo — bàn chờ thanh toán trước, bàn đủ món (còn thiếu cộng
+// VH3-05 (ADR-176, bản thử v3 bước 3): nhóm *Thu tiền* của Việc tiếp theo — bàn chờ thanh toán trước, bàn đủ món (còn thiếu cộng
 // = 0, `session_status = serving`) chưa tính tiền sau, trong nhóm theo giờ gọi. Bàn còn thiếu không ở đây (nhóm Bàn đang phục vụ;
 // nút Tính tiền của nó ở thẻ bàn, VH3-07). Bàn ghép một dòng.
 export function phienCanThu(data?: BangVanHanh) {

@@ -309,6 +309,15 @@
 .khach-menu .ban-da-goi__chu b { font-size: 14px; }
 .khach-menu .ban-da-goi__chu small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .khach-menu .ban-da-goi__loi { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+/* T-522: khối Chấm bữa ăn dưới thẻ Bàn đã gọi — năm nút sao 44 px, màu qua token .khach-menu (sáng/tối tự đổi). */
+.khach-menu .cham-bua-an { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); }
+.khach-menu .cham-bua-an__tieu-de { margin: 0; font-size: 14px; font-weight: 700; }
+.khach-menu .cham-bua-an__sao { display: flex; gap: 4px; margin-top: 4px; }
+.khach-menu .cham-bua-an__sao button { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); }
+.khach-menu .cham-bua-an__sao button[data-sang] { color: var(--accent); }
+.khach-menu .cham-bua-an__sao button[data-sang] svg { fill: currentColor; }
+.khach-menu .cham-bua-an__chu { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.khach-menu .cham-bua-an__loi { margin: 4px 0 0; color: var(--destructive); font-size: 12px; }
 .khach-menu.ban-da-goi-ngan { background: var(--bg); color: var(--text); }
 .khach-menu .ban-da-goi__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--field); }
 .khach-menu .ban-da-goi__tabs button { min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 600; }
