@@ -377,6 +377,67 @@ if git -C "$r5" commit -q --no-verify -m "T-436: đi qua lối thoát có chủ 
   echo "  ok   --no-verify vẫn đi qua luật 5"
 else echo "  FAIL --no-verify không đi qua luật 5"; fails=$((fails + 1)); fi
 
+# --- tầng D — luật 6: code sắp commit phải đã kiểm xanh (F-092, T-536, ADR-178) ---
+echo "[test] luật 6 — nội dung code đang stage phải có dấu đã kiểm"
+r6="$TMPROOT/repo6"
+mkdir -p "$r6/scripts/hooks" "$r6/be/sub" "$r6/db" "$r6/docs/product/2-db"
+cp "$HERE/gate-stamp.sh" "$INSTALL" "$r6/scripts/"
+cp "$HOOK" "$HERE/hooks/pre-commit" "$r6/scripts/hooks/"
+git -C "$r6" init -q && git -C "$r6" config user.email t@t && git -C "$r6" config user.name t
+echo 'module x' > "$r6/be/go.mod"; echo 'package x' > "$r6/be/a.go"; echo 'package x' > "$r6/be/b.go"
+echo 'select 1;' > "$r6/db/a.sql"; echo '# lược đồ' > "$r6/docs/product/2-db/a.md"; echo 'dev:' > "$r6/Makefile"
+git -C "$r6" add -A && git -C "$r6" commit -q --no-verify -m "nền của test luật 6"
+( cd "$r6" && bash ./scripts/install-hooks.sh >/dev/null 2>&1 )
+checked6() { # đóng dấu mọi phần của cây hiện tại, như verify.sh làm sau khi xanh
+  (cd "$r6" && bash scripts/gate-stamp.sh state worktree | awk -F'\t' '{ print $1 "\t" $2 "\t1" }' | bash scripts/gate-stamp.sh put)
+}
+c6() { # c6 <exit mong đợi> <tên ca> <đối số của git commit…> — output ở $OUT6
+  local want="$1" name="$2" rc; shift 2
+  OUT6="$(cd "$r6" && git commit -q "$@" 2>&1)"; rc=$?
+  if [ "$rc" = "$want" ]; then echo "  ok   $name (exit $rc)"
+  else echo "  FAIL $name — mong đợi exit $want, nhận $rc: $(printf '%s' "$OUT6" | tr '\n' ' ')"; fails=$((fails + 1)); fi
+}
+says6() { # says6 <tên ca> <chuỗi phải có trong $OUT6>
+  if [[ "$OUT6" == *"$2"* ]]; then echo "  ok   $1"
+  else echo "  FAIL $1 — thiếu: $2 — trong: $(printf '%s' "$OUT6" | tr '\n' ' ')"; fails=$((fails + 1)); fi
+}
+echo '// một' >> "$r6/be/a.go"; git -C "$r6" add -A
+c6 1 "F-092: code ở be/ chưa kiểm" -m "Sửa cách tính tiền ở quầy"
+says6 "lời từ chối nêu phần thiếu" "chưa được kiểm: be"
+says6 "lời từ chối nêu đúng lệnh" "./scripts/verify.sh --only be"
+says6 "lời từ chối nêu lối ghi lý do" "Chưa kiểm: <lý do>"
+checked6
+c6 0 "kiểm xanh rồi thì commit được" -m "Sửa cách tính tiền ở quầy"
+echo '// hai' >> "$r6/be/a.go"; echo 'select 2;' >> "$r6/db/a.sql"; git -C "$r6" add -A
+c6 1 "hai phần cùng thiếu" -m "Sửa cửa ghi và lược đồ"
+says6 "nêu cả hai trong một lệnh" "./scripts/verify.sh --only be,db"
+c6 1 "lý do bỏ trống thì không qua" -m "Sửa cửa ghi và lược đồ" -m "Chưa kiểm:"
+c6 0 "có lý do thì qua" -m "Sửa cửa ghi và lược đồ" -m "Chưa kiểm: nửa đầu của hai commit, bản cuối đã kiểm"
+says6 "và vẫn nhắc phần chưa kiểm" "be, db"
+echo '// ba' >> "$r6/be/a.go"; echo '// ba' >> "$r6/be/b.go"; checked6
+c6 1 "commit một nửa thứ đã kiểm (git commit <file>)" -m "Chỉ sửa một file trong hai" be/a.go
+git -C "$r6" add be/a.go
+c6 1 "stage một nửa thứ đã kiểm" -m "Chỉ sửa một file trong hai"
+git -C "$r6" add -A
+if ( cd "$r6/be/sub" && git commit -q -m "Sửa cả hai file một lượt" >/dev/null 2>&1 ); then
+  echo "  ok   stage đủ thứ đã kiểm thì qua, kể cả khi đứng ở thư mục con"
+else echo "  FAIL stage đủ thứ đã kiểm mà bị chặn ở thư mục con"; fails=$((fails + 1)); fi
+echo '# thêm' >> "$r6/docs/product/2-db/a.md"; git -C "$r6" add -A
+c6 0 "chỉ đổi tài liệu thì không hỏi, dù db-check đọc nó" -m "Ghi rõ lược đồ bán hàng"
+echo 'x:' >> "$r6/Makefile"; git -C "$r6" add -A
+c6 0 "code không thuộc phần nào thì không hỏi" -m "Thêm một lệnh vào Makefile"
+c6 0 "amend chỉ sửa lời commit thì không hỏi" --amend -m "Thêm lệnh x vào Makefile"
+git -C "$r6" checkout -q -b nhanh-hai HEAD~1
+echo '// nhánh hai' >> "$r6/be/b.go"; git -C "$r6" commit -qa --no-verify -m "việc ở nhánh hai"
+git -C "$r6" checkout -q -
+if ( cd "$r6" && git merge -q --no-ff -m "Gộp nhánh hai vào nhánh này" nhanh-hai >/dev/null 2>&1 ); then
+  echo "  ok   merge không bị hỏi (gate ở lượt sau nêu bản ở HEAD chưa kiểm)"
+else echo "  FAIL merge bị chặn"; fails=$((fails + 1)); fi
+printf '#!/usr/bin/env bash\necho hong >&2; exit 2\n' > "$r6/scripts/gate-stamp.sh"
+echo '// bốn' >> "$r6/be/a.go"; git -C "$r6" add be/a.go
+c6 0 "script dấu hỏng thì không khoá mọi commit" -m "Sửa tiếp cửa ghi ở quầy"
+says6 "nhưng nói là không tra được" "không tra được dấu"
+
 if [ "$fails" -eq 0 ]; then
   if [ "$not_checked" -eq 0 ]; then
     echo "[test] commit-msg: tất cả ca đều đạt"

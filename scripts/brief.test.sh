@@ -304,6 +304,26 @@ case "$out" in
 esac
 exit0 "H3" "$rc"
 
+# --- G. Bản ở HEAD đã kiểm tới đâu (T-536, ADR-178, F-092) --------------------
+r="$(newrepo checked no)"
+mkdir -p "$r/be"; echo 'module x' > "$r/be/go.mod"
+cp "$(dirname "$SCRIPT")/gate-stamp.sh" "$r/scripts/"
+git -C "$r" add -A && git -C "$r" commit -qm be
+brief "$r"
+if [ "$rc" = 0 ] && [[ "$out" == *"CHECKED AT HEAD"* ]] && [[ "$out" == *"  be CHƯA KIỂM"* ]] && [[ "$out" == *"gate.sh --full"* ]]; then
+  echo "  ok   G1 bản ở HEAD chưa kiểm: brief nói ra và nêu lệnh"
+else echo "  FAIL G1 brief không nói bản ở HEAD chưa kiểm (exit $rc)"; fails=$((fails + 1)); fi
+(cd "$r" && bash scripts/gate-stamp.sh state head | awk -F'\t' '{ print $1 "\t" $2 "\t5" }' | bash scripts/gate-stamp.sh put)
+brief "$r"
+if [[ "$out" == *"  be đã kiểm 20"* ]] && [[ "$out" != *"gate.sh --full"* ]]; then
+  echo "  ok   G2 đã có dấu: một dòng ngày giờ, không nhắc gì"
+else echo "  FAIL G2 brief không đọc được dấu"; fails=$((fails + 1)); fi
+printf 'exit 2\n' > "$r/scripts/gate-stamp.sh"
+brief "$r"
+if [ "$rc" = 0 ] && [[ "$out" != *"CHECKED AT HEAD"* ]] && [[ "$out" == *"NEXT READY"* ]]; then
+  echo "  ok   G3 script dấu hỏng: brief bỏ mục ấy và vẫn exit 0"
+else echo "  FAIL G3 script dấu hỏng làm hỏng brief (exit $rc)"; fails=$((fails + 1)); fi
+
 # --- C. Danh sách vượt ngưỡng: brief phải NÓI ra phần đã cắt (T-027 · F-012) --
 #
 # Mọi ca ở trên đều dưới ngưỡng, nên không ca nào bắt được lỗi F-012: bốn danh

@@ -7,9 +7,18 @@
 #   ./scripts/gate.sh --hook
 # so it runs when Claude finishes a turn. Exit 2 blocks the stop and feeds the
 # failure back to Claude to fix.
-# Also runnable by hand or from CI: ./scripts/gate.sh
+# By hand: ./scripts/gate.sh — heavy checks run for the parts this tree changed.
+# From CI, or after a merge: ./scripts/gate.sh --full — every heavy part whose
+# exact content has no stamp yet, changed or not (scripts/gate-stamp.sh).
 #
-# verify.sh is skipped when only documentation changed, so doc turns stay fast.
+# KHÔNG IM LẶNG (T-536, ADR-178). Mọi chế độ nêu phần chưa kiểm ở dòng tổng. Ở chế
+# độ hook, gate không chạy bốn bộ kiểm nặng (chúng dài hơn hạn hook, F-091): nội dung
+# chưa kiểm thì chặn lượt ĐÚNG MỘT LẦN cho mỗi nội dung và nói phải chạy gì. Claude Code
+# cắt hook ở giây 180 (.claude/settings.json) mà không báo ai, nên gate tự dừng ở giây
+# GATE_HOOK_LIMIT (150) và nói là chưa kiểm xong.
+#
+# verify.sh is skipped when only documentation changed, so doc turns stay fast;
+# the unchecked parts are still named.
 # check-links.sh và check-doc-status.sh KHÔNG bị bỏ qua: tài liệu là thứ repo này
 # sản xuất, nên lượt chỉ đổi tài liệu là lượt duy nhất trước đây không bị máy chấm
 # gì cả (ADR-005) — và cũng đúng là lượt sinh ra lỗi mà Gate 1c bắt (ADR-032).
@@ -38,6 +47,8 @@
 # không đổi điều kiện đạt/đỏ và exit code của cổng nào. Chi tiết của cổng PASS ·
 # SKIP bị ẩn và đếm (chạy lại chính script đó để xem); chi tiết của FAIL · NOTE
 # luôn in đủ. Test: scripts/gate.test.sh.
+# Script con được gọi qua `bash file`, không chạy thẳng file: macOS soi mỗi file chạy được mới tạo ở lần chạy
+# đầu, 0,2–0,4 giây một file, nên worktree mới từng trả thêm vài giây cho riêng việc ấy (đo 2026-12-23, T-536).
 # T-321 (2026-11-11): đo từng lần gọi cổng và tổng; lấy dòng [time] của Gate 1
 # để in thời gian các bước và ba file test chậm nhất dưới dòng tổng kết.
 
@@ -47,7 +58,13 @@ set -uo pipefail
 # leaves stdin alone: a script or CI job inherits a stdin that may never reach
 # EOF, and reading it there hangs the gate forever instead of running it.
 # Never re-block a turn that is already continuing because of this hook.
-if [ "${1:-}" = "--hook" ] && [ ! -t 0 ]; then
+mode="${1:-}"
+case "$mode" in
+  '' | --hook | --full) ;;
+  *) echo "FAIL  gate     không có lựa chọn $mode — dùng ./scripts/gate.sh hoặc ./scripts/gate.sh --full" >&2; exit 2 ;;
+esac
+input=""
+if [ "$mode" = "--hook" ] && [ ! -t 0 ]; then
   input="$(cat)"
   if printf '%s' "$input" | grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
     exit 0
@@ -56,6 +73,27 @@ fi
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 cd "$ROOT" || exit 0
+
+# Hạn của hook: gate thật chạy ở một nhóm tiến trình riêng (set -m) để dừng được cả các script con.
+if [ "$mode" = "--hook" ] && [ -z "${GATE_HOOK_CHILD:-}" ]; then
+  limit="${GATE_HOOK_LIMIT:-150}"
+  set -m
+  GATE_HOOK_CHILD=1 bash ./scripts/gate.sh --hook <<< "$input" &
+  child=$!
+  set +m
+  while kill -0 "$child" 2>/dev/null; do
+    if [ "$SECONDS" -ge "$limit" ]; then
+      kill -TERM -- "-$child" 2>/dev/null
+      wait "$child" 2>/dev/null
+      printf '%-4s  %-8s %s\n%s\n' FAIL gate "CHƯA KIỂM XONG — hook tự dừng ở giây $limit, trước khi bị cắt; chưa có kết luận nào cho lượt này" \
+        '    Chạy ./scripts/gate.sh rồi đọc kết quả của nó. Máy đang bận hay có script treo thì nói với người dùng.' >&2
+      exit 2
+    fi
+    sleep 0.3
+  done
+  wait "$child"
+  exit $?
+fi
 
 # label <cổng> <tên dòng trạng thái> <script> <exit> <output>
 # In output của một script con thành các dòng có nhãn. Dòng trạng thái là dòng
@@ -82,6 +120,10 @@ label() {
     /^\[[A-Za-z0-9._-]+\] skipped/ {
       nm = $0; sub(/^\[/, "", nm); sub(/\].*/, "", nm)
       t = $0; sub(/^\[[^]]*\] skipped[[:space:]]*/, "", t); add("SKIP", nm, strip(t)); next
+    }
+    /^\[[A-Za-z0-9._-]+\] (đã kiểm|CHƯA KIỂM)/ {
+      nm = $0; sub(/^\[/, "", nm); sub(/\].*/, "", nm)
+      t = $0; sub(/^\[[^]]*\] /, "", t); add(t ~ /^đã kiểm/ ? "PASS" : "NOTE", nm, t); next
     }
     /^(NOTE|FAIL) / { add(substr($0, 1, 4), "", substr($0, 6)); next }
     /^PASS / && gate == "Gate 1i" { add("PASS", "", substr($0, 6)); next }
@@ -128,6 +170,7 @@ gate1_steps=""
 test_times=()
 test_seconds=0
 test_count=0
+tests_wall=""
 
 join_times() {
   local item result=""
@@ -149,6 +192,7 @@ read_gate1_times() {
         test_times+=("$seconds ${name#test:}")
         test_seconds=$((test_seconds + seconds))
         test_count=$((test_count + 1)) ;;
+      tests) tests_wall="$seconds" ;;   # chạy song song nên ngắn hơn tổng của từng file
       *)
         [ -z "$gate1_steps" ] || gate1_steps="$gate1_steps · "
         gate1_steps="$gate1_steps$name ${seconds}s" ;;
@@ -162,7 +206,8 @@ time_report() {
   [ "$gate1_ran" -eq 1 ] || return 0
   if [ "$test_count" -gt 0 ]; then
     [ -z "$steps" ] || steps="$steps · "
-    steps="${steps}test ${test_seconds}s (${test_count} file)"
+    if [ -n "$tests_wall" ]; then steps="${steps}test ${tests_wall}s (${test_count} file song song, cộng lại ${test_seconds}s)"
+    else steps="${steps}test ${test_seconds}s (${test_count} file)"; fi
   fi
   printf '    Gate 1: %s\n' "$steps"
   [ "$test_count" -gt 0 ] || return 0
@@ -176,14 +221,34 @@ time_report() {
   printf '    test chậm nhất: %s\n' "$(join_times "${top[@]}")"
 }
 
+unchecked=""         # "be (đang đổi so với HEAD) · db (bản ở HEAD)"
+unchecked_parts=()   # be db
+unchecked_count=0
+read_unchecked() { # đọc các dòng "[be] CHƯA KIỂM — lý do" của verify.sh
+  local line
+  while IFS= read -r line; do
+    [[ "$line" =~ ^\[([a-z]+)\]\ CHƯA\ KIỂM\ —\ ([^,]*) ]] || continue
+    [ -z "$unchecked" ] || unchecked="$unchecked · "
+    unchecked="$unchecked${BASH_REMATCH[1]} (${BASH_REMATCH[2]})"
+    unchecked_parts[unchecked_count]="${BASH_REMATCH[1]}"
+    unchecked_count=$((unchecked_count + 1))
+  done <<< "$1"
+}
+
+join_parts() { # lệnh chạy đúng các phần còn thiếu
+  local IFS=,
+  printf './scripts/verify.sh --only %s' "${unchecked_parts[*]}"
+}
+
 step() { # step <cổng> <tên dòng trạng thái> <script> [tham số...] — gom output có nhãn
   local out rc started=$SECONDS
-  out="$("./scripts/$3" "${@:4}" 2>&1)"
+  out="$(bash "./scripts/$3" "${@:4}" 2>&1)"
   rc=$?
   gate_times+=("$1 $((SECONDS - started))s")
   if [ "$1" = "Gate 1" ]; then
     gate1_ran=1
     read_gate1_times "$out"
+    read_unchecked "$out"
   fi
   [ "$rc" -ne 0 ] && failed=1
   report="$report$(label "$1" "$2" "$3" "$rc" "$out")"$'\n'
@@ -211,10 +276,16 @@ while IFS= read -r line; do
   esac
 done < <(git -c core.quotepath=false status --porcelain --untracked-files=all)
 
-if [ "$code_changed" -eq 1 ]; then
-  step "Gate 1" "db-check|be-check" verify.sh
+if [ "$code_changed" -eq 1 ] || [ "$mode" = "--full" ]; then
+  step "Gate 1" "db-check|be-check|fe-check" verify.sh ${mode:+"$mode"}
 else
-  report="$report$(printf '%-4s  %-8s %s' SKIP "Gate 1" "verify — chỉ tài liệu đổi, không chạy verify.sh")"$'\n'
+  report="$report$(printf '%-4s  %-8s %s' SKIP "Gate 1" "verify — chỉ tài liệu đổi, không chạy bước tĩnh nào")"$'\n'
+  stamps="$(bash ./scripts/verify.sh --stamps 2>&1)"
+  rc=$?
+  [ "$rc" -eq 0 ] || failed=1
+  stamps="$(printf '%s\n' "$stamps" | grep -v '^===')"
+  read_unchecked "$stamps"
+  [ -z "$stamps" ] || report="$report$(label "Gate 1" "verify" verify.sh "$rc" "$stamps")"$'\n'
 fi
 
 if [ "$failed" -ne 0 ]; then
@@ -224,17 +295,35 @@ if [ "$failed" -ne 0 ]; then
 fi
 
 printf '%s' "$report"
-printf '%-4s  %-8s %s\n' PASS gate "không cổng nào đỏ (SKIP ở trên là cổng không chạy, không phải cổng đạt)"
+if [ -n "$unchecked" ]; then
+  printf '%-4s  %-8s %s\n' PASS gate "không cổng nào đỏ, nhưng CHƯA KIỂM: $unchecked — ./scripts/gate.sh --full chạy nốt"
+else
+  printf '%-4s  %-8s %s\n' PASS gate "không cổng nào đỏ (SKIP ở trên là cổng không chạy, không phải cổng đạt)"
+fi
 time_report
+[ "$mode" = "--hook" ] || exit 0
 
+# Chỉ một lần chặn mỗi lượt (stop_hook_active ở trên), nên Gate 7 và lời báo chưa kiểm nói cùng lúc.
+blocked=0
 # Gate 7 — CLAUDE.md §6.1: the turn hands over the commit content.
-if [ "${1:-}" = "--hook" ] && [ -n "${input:-}" ]; then
-  out="$(printf '%s' "$input" | ./scripts/check-commit-block.sh --hook 2>&1)"
+if [ -n "$input" ]; then
+  out="$(printf '%s' "$input" | bash ./scripts/check-commit-block.sh --hook 2>&1)"
   rc=$?
   if [ "$rc" -ne 0 ]; then
     label "Gate 7" "commit-block" check-commit-block.sh "$rc" "$out" >&2
-    exit "$rc"
+    blocked="$rc"
+  elif [ -n "$out" ]; then
+    label "Gate 7" "commit-block" check-commit-block.sh 0 "$out"
   fi
-  [ -n "$out" ] && label "Gate 7" "commit-block" check-commit-block.sh 0 "$out"
 fi
-exit 0
+if [ "$unchecked_count" -gt 0 ] && bash ./scripts/gate-stamp.sh remind "${unchecked_parts[@]}"; then
+  {
+    printf '%-4s  %-8s %s\n' FAIL gate "nội dung ở $ROOT chưa được kiểm: $unchecked"
+    echo "    Hook không chạy các bộ kiểm này vì chúng dài hơn hạn của hook (ADR-178)."
+    echo "    Lượt này sửa hoặc vừa nhập phần ấy: chạy $(join_parts) rồi đọc kết quả."
+    echo "    Không phải việc của lượt này: không cần chạy, chỉ nói với người dùng một câu là phần nào chưa kiểm."
+    echo "    Lời này hiện một lần cho mỗi nội dung."
+  } >&2
+  blocked=2
+fi
+exit "$blocked"
