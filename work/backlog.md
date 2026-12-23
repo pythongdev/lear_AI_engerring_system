@@ -85,41 +85,42 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] T-517 **Vận hành chưa có ô ghi đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"* · [chi tiết](#t-517)
-- [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
+- [ ] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](#t-517)
+- [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
 - [ ] TQ3-01 **Tổng quan chưa có khối *Lúc này* với bàn đang ăn, bánh còn thiếu và ngăn từng bàn** — L1, Codex làm, Claude duyệt, đủ API, làm đầu tiên, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-01)
 - [ ] TQ3-02 **Tiền của ngày còn là một thẻ tạm tính và một kỳ, chưa thành khối đổi sang *Tổng kết ngày* khi hết giờ** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-02)
 - [ ] TQ3-03 **Nguyên liệu ở Tổng quan chưa chia phải mua ngay · mua thêm · đủ dùng** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-02, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-03)
 - [ ] TQ3-04 **Tổng quan chưa cho thấy ai đã đến và thời tiết hôm nay, ngày mai** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-03, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-04)
-- [ ] TQ3-05 **Phần tuần và tháng còn khối gập và lẫn kỳ một ngày** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-04, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-05)
-- [ ] TQ3-06 **Chưa có cửa đọc số tối thiểu của một ngày bất kỳ** — L2 (BE + hợp đồng), Claude test trước, Codex làm, song song được với TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-06)
-- [ ] TQ3-07 **Backend chưa trả tổng tiền mua theo gợi ý** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-06, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-07)
-- [ ] TQ3-08 **`GET /day-rhythm` chưa trả số đơn của chính ngày ấy theo nửa giờ** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-07, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-08)
-- [ ] TQ3-09 **Backend chưa trả số bánh · trứng · giò đã bán, số đơn mỗi kênh và cờ suất hay món lẻ** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-09)
-- [ ] TQ3-10 **Chưa có cửa đọc món nên chuẩn bị cho ngày mai** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-10)
-- [ ] TQ3-11 **Chưa có cửa đọc đề xuất theo ngày, bảy luật N1–N7** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, TQ3-10, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-11)
-- [ ] TQ3-12 **Doanh thu chưa có ba ô bánh · trứng · giò, số đơn mỗi kênh và chia suất · món lẻ** — L1, Codex làm, Claude duyệt, sau TQ3-02, TQ3-05, TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-12)
-- [ ] TQ3-13 **Tổng quan chưa có khối *Giờ có khách*** — L1, Codex làm, Claude duyệt, sau TQ3-08, TQ3-12, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-13)
-- [ ] TQ3-14 **Tổng quan chưa có khối *Chuẩn bị ngày mai*** — L1, Codex làm, Claude duyệt, sau TQ3-06, TQ3-07, TQ3-10, TQ3-13, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-14)
-- [ ] TQ3-15 **Chưa có khối *Hiệu quả và đề xuất*, còn khối *N việc cần để ý*** — L1, Codex làm, Claude duyệt, sau TQ3-11, TQ3-14, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-15)
-- [ ] TQ3-17 **Chưa có thiết kế cho giờ về, mức mỗi giờ, khoản tháng và công thức lời lãi** — L1, Claude, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-17)
-- [ ] TQ3-18 **Database chưa có giờ quán hẹn về, giờ thực về, mức mỗi giờ của từng người** — L2 (DB), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-18)
-- [ ] TQ3-19 **Backend chưa ghi được giờ về, chưa gợi ý tiền công theo giờ** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-18, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-19)
-- [ ] TQ3-20 **Điện, nước, wifi chưa xem được theo ngày và theo tháng** — L2 (DB + BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-20)
-- [ ] TQ3-21 **Chưa có cửa đọc tiền nguyên liệu và lời lãi của một ngày** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-19, TQ3-20, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-21)
-- [ ] TQ3-22 **Con người chưa có giờ về, tiền công gợi ý và chỗ nhập** — L1, Codex làm, Claude duyệt, sau TQ3-04, TQ3-19, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-22)
-- [ ] TQ3-23 **Tổng quan chưa có tiền nguyên liệu và khối *Lời lãi trong ngày*** — L1, Codex làm, Claude duyệt, sau TQ3-21, TQ3-22, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-23)
-- [ ] TQ3-16 **Trang Tổng quan chưa được nghiệm thu so với v3** — L1, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-16)
+- [ ] TQ3-05 **Phần tuần và tháng còn khối gập và lẫn kỳ một ngày** — L1 · Sonnet high, Codex làm, Claude duyệt, đủ API, sau TQ3-04, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-05)
+- [ ] TQ3-06 **Chưa có cửa đọc số tối thiểu của một ngày bất kỳ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, song song được với TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-06)
+- [ ] TQ3-07 **Backend chưa trả tổng tiền mua theo gợi ý** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-06, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-07)
+- [ ] TQ3-08 **`GET /day-rhythm` chưa trả số đơn của chính ngày ấy theo nửa giờ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-07, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-08)
+- [ ] TQ3-09 **Backend chưa trả số bánh · trứng · giò đã bán, số đơn mỗi kênh và cờ suất hay món lẻ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-09)
+- [ ] TQ3-10 **Chưa có cửa đọc món nên chuẩn bị cho ngày mai** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-10)
+- [ ] TQ3-11 **Chưa có cửa đọc đề xuất theo ngày, bảy luật N1–N7** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, TQ3-10, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-11)
+- [ ] TQ3-12 **Doanh thu chưa có ba ô bánh · trứng · giò, số đơn mỗi kênh và chia suất · món lẻ** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-02, TQ3-05, TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-12)
+- [ ] TQ3-13 **Tổng quan chưa có khối *Giờ có khách*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-08, TQ3-12, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-13)
+- [ ] TQ3-14 **Tổng quan chưa có khối *Chuẩn bị ngày mai*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-06, TQ3-07, TQ3-10, TQ3-13, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-14)
+- [ ] TQ3-15 **Chưa có khối *Hiệu quả và đề xuất*, còn khối *N việc cần để ý*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-11, TQ3-14, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-15)
+- [ ] TQ3-17 **Chưa có thiết kế cho giờ về, mức mỗi giờ, khoản tháng và công thức lời lãi** — L1 · Opus high, Claude, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-17)
+- [ ] TQ3-18 **Database chưa có giờ quán hẹn về, giờ thực về, mức mỗi giờ của từng người** — L2 · Opus high (DB), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-18)
+- [ ] TQ3-19 **Backend chưa ghi được giờ về, chưa gợi ý tiền công theo giờ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-18, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-19)
+- [ ] TQ3-20 **Điện, nước, wifi chưa xem được theo ngày và theo tháng** — L2 · Opus high (DB + BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-20)
+- [ ] TQ3-21 **Chưa có cửa đọc tiền nguyên liệu và lời lãi của một ngày** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-19, TQ3-20, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-21)
+- [ ] TQ3-22 **Con người chưa có giờ về, tiền công gợi ý và chỗ nhập** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-04, TQ3-19, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-22)
+- [ ] TQ3-23 **Tổng quan chưa có tiền nguyên liệu và khối *Lời lãi trong ngày*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-21, TQ3-22, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-23)
+- [ ] TQ3-16 **Trang Tổng quan chưa được nghiệm thu so với v3** — L1 · Sonnet high, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-16)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 
-- [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
-- [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
+- [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
+- [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog_done/backlog-don-khach-luot.md#dkl-02)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
-- [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
+- [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
 - [ ] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](#t-544)
-- [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
+- [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
+- [ ] T-545 **Hai mươi việc nằm mãi ở In Progress từ tháng 10–11, không ai biết việc nào thật sự còn dở** — L1 · Sonnet high (chỉ sổ việc), mở 2026-12-24, bước 14 của báo cáo ở T-535 · [chi tiết](#t-545)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
 - [x] QR-02 **Cửa theo dõi bàn chưa trả danh sách lượt (giờ, trạng thái, tiền mỗi lượt)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-02); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `rounds` trong cửa theo dõi bàn, hợp đồng 0.93.0
 - [x] QR-03 **Chưa có cửa công khai báo quán *đang nhận đơn* cho huy hiệu Đang mở** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-03); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `GET /order-intake/status`, hợp đồng 0.94.0
@@ -133,7 +134,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 - [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
 - [x] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538); **xong 2026-12-24**: `next-id.sh` giữ chỗ mã, `clean-up.sh` in danh sách để chủ repo dọn, sổ việc đã chuyển 321 dòng và 203 khối mô tả sang lưu trữ
-- [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449)
+- [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449)
 - [x] T-525 **Chủ quán không nhận ca chưa lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền được** — L2 (quyền bốn cửa sản xuất và hai cửa tiền, I-012), chủ repo chọn 2026-12-22 sau T-515; Claude tự làm · [chi tiết](#t-525); **xong 2026-12-22** (Claude, worktree `T-525`, chưa duyệt độc lập): sáu cửa sang `quay_hoac_chu_quan`, hợp đồng 0.120.0
 - [x] T-496 **Form `/khach/dang-ky` đặt câu *Khai ít nhất số điện thoại hoặc Gmail* dưới nút Đăng ký, hai ô ấy không thành nhóm, mật khẩu không xem lại được** — L1 (chỉ giao diện; thân lệnh và luật kiểm không đổi), chủ repo yêu cầu 2026-12-15 (*"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"*); Claude làm trong `../lean_wt/T-495` · [chi tiết](#t-496); **xong 2026-12-15**: nhóm số điện thoại · Gmail, ô *Hiện mật khẩu*, test `T-495`
 - [x] T-488 **Trang theo dõi món lặp nhiều dòng cùng tên (mỗi lượt một dòng canh) nên rất dài** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"gom các món trùng tên lại cho gọn"*, Claude làm trong `../lean_wt/T-486` nhánh `T-488` · [chi tiết](#t-488); **xong 2026-12-15**: `gomMon`, test `theo-doi.test.tsx` ca T488
@@ -1048,20 +1049,66 @@ Acceptance:
 <a id="t-539"></a>
 ### T-539 — Chạy bộ kiểm trên GitHub mỗi khi đẩy code
 
-Bước 7 của báo cáo ở T-535. Chờ T-529 vì `npm ci` đang hỏng trên máy sạch.
+Bước 7 của báo cáo ở T-535. Mọi phép kiểm hôm nay chạy trên đúng một máy Mac, nên thứ chỉ có ở máy ấy (gói đã cài, lệnh BSD, file git bỏ qua) không bao giờ
+lộ ra. T-529 đã chữa `npm ci` trên máy sạch.
 
-Acceptance:
+**Đọc:** header của `scripts/gate.sh`, `scripts/verify.sh`, `scripts/gate-stamp.sh`, `scripts/fe-check.sh`, `scripts/be-check.sh`, `scripts/db-check.sh` · `be/go.mod` ·
+`fe/package.json` · entry T-529 ở `work/backlog_archive.md` (cách đã chạy frontend trên Linux).
+
+**Biết trước:** repo trên GitHub đang công khai nên máy chạy của GitHub miễn phí; vì công khai nên workflow chỉ chạy theo `push`, chỉ có quyền đọc và không dùng
+khoá bí mật nào. `be` và `db` cần Docker, `ubuntu-latest` có sẵn. Bản chép của GitHub Actions mặc định chỉ lấy một commit, trong khi vài cổng đọc lịch sử git.
+
+**Được sửa:** `.github/workflows/`, `scripts/` (chỉ chỗ sai vì khác macOS), `.claude/commands/commands.md`. **Không đụng:** luật của cổng; không tắt phép kiểm nào để
+CI xanh.
+
+**Acceptance** (viết 2026-12-23; A3, A4 thêm 2026-12-24 trước khi sửa):
 - A1 — Mỗi lần đẩy `P4A-01` hay `main`, GitHub Actions chạy `./scripts/gate.sh --full` trên máy sạch và kết quả hiện ở trang repo.
 - A2 — Chạy thử một lần xanh, và một lần đỏ khi cài lỗi trên nhánh thử.
+- A3 — Trước khi đẩy: các cổng tĩnh, phần `test` và phần `fe` chạy xanh trong một container Linux từ bản chép sạch của repo. Chỗ nào đỏ vì khác macOS thì script
+  được sửa cho chạy ở cả hai, và test cũ vẫn xanh trên máy Mac.
+- A4 — Workflow tự dừng lượt cũ khi có lượt đẩy mới, có giới hạn thời gian, giữ lại gói đã tải, và tách phần nặng để lượt đỏ nói được phần nào đỏ.
+
+A1 và A2 cần chủ repo đẩy code: phiên AI không đẩy được.
 
 <a id="t-540"></a>
 ### T-540 — Vài luồng chính chạy bằng trình duyệt, nằm trong repo
 
-Bước 8 của báo cáo ở T-535. Chọn từ 128 file kịch bản đang nằm ngoài repo.
+Bước 8 của báo cáo ở T-535. Mỗi lần nghiệm thu, một phiên lại viết kịch bản trình duyệt mới rồi để ngoài repo; đã có 128 file như vậy, không file nào chạy lại được ở
+phiên sau. T-517 và T-518 đều là lỗi chỉ lộ ra khi đi trọn một luồng.
 
-Acceptance:
+**Đọc:** `../lean_wt/_claude_logs/T-515/vong.js`, `sau-dong.js` (luồng QR đã chạy thật) · `../lean_wt/_claude_logs/VH3/du-lieu.js` (cách tạo đơn
+qua API) · `Makefile` và `scripts/` phần `up`, `migrate`, `seed`, `seed-thu`, `tai-khoan-dev`, `ma-qr-so-ban` · `scripts/be-check.sh` (cách dựng PostgreSQL dùng một lần) · `docs/product/3-be/04-luong-tai-ban.md`.
+
+**Đã chọn** (Claude, 2026-12-24): kịch bản nằm ở `e2e/`, có `package.json` và khoá gói riêng, chỉ một phụ thuộc là `playwright` ghim đúng bản. Không cài vào `fe/`, vì
+`fe-check` sẽ phải tải trình duyệt mỗi lượt. Một lệnh là `./scripts/e2e.sh`. Lệnh này **không** nằm trong `./scripts/gate.sh`: nó chạy vài phút, và chỉ cần trước khi nhập
+việc chạm luồng bán.
+
+**Được sửa:** `e2e/`, `scripts/e2e.sh` và test của nó, `.gitignore`, `.claude/commands/commands.md`, `README.md` (cây thư mục). **Không đụng:** `fe/`, `be/`, `db/`, database
+dev đang chạy ở cổng 5433, tiến trình `make dev` của chủ repo.
+
+**Acceptance** (viết 2026-12-23; A3, A4 thêm 2026-12-24 trước khi sửa):
 - A1 — Ba luồng chạy trên backend và database thật: khách quét QR gọi món tới lúc quầy thu tiền; đơn web giao tận nơi; bán tại quầy rồi đóng ngày.
 - A2 — Một lệnh dựng môi trường riêng, chạy cả ba và dọn sạch; đỏ khi cài lại lỗi của T-517 hoặc T-518.
+- A3 — Chạy được trong lúc `make dev` đang chạy: cổng và database riêng. Hỏng giữa chừng vẫn dọn hết tiến trình và container nó tạo.
+- A4 — Bước nào hỏng thì in tên luồng, tên bước, điều mong đợi, điều thấy, và chỗ để ảnh chụp.
+
+<a id="t-545"></a>
+### T-545 — Hai mươi việc còn mở ở In Progress, việc nào còn thật
+
+Bước 14 của báo cáo ở T-535: *"Hai mươi việc còn mở: làm, bỏ, hay trả về hàng chờ?"*. Chủ repo khó trả lời vì sổ không nói việc nào đã xong mà quên tick. Ví dụ
+`make stop-dev` (T-254) đã có trong `Makefile`.
+
+**Đọc:** dòng và entry của T-449, T-406, T-331, T-286, T-279, T-280, T-278, T-276, T-275, T-273, T-269, T-268, T-266, T-259, T-254, T-253, T-248, T-247, T-246, T-233 ở
+`work/backlog.md` · `git log --all --grep=<mã>` · file mà entry nhắc tới.
+
+**Được sửa:** `work/backlog.md`. **Không đụng:** code, file thiết kế.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — Mỗi việc có một kết luận kèm bằng chứng: *đã xong* (commit nào, dòng Acceptance nào có bằng chứng ở đâu), *đã bị việc khác thay* (việc nào, trang nào), hay *còn thật*
+  (còn thiếu gì).
+- A2 — Việc *đã xong* và *đã bị thay* được tick kèm bằng chứng. Việc *còn thật* giữ mở; mỗi việc có một đề nghị làm, bỏ hay trả về *Ready*, để chủ repo chỉ phải trả lời
+  những việc ấy.
+- A3 — Không tick việc nào chỉ dựa vào lời kể trong entry: phải có commit hoặc file thấy được.
 
 <a id="t-517"></a>
 ### T-517 — Ô ghi đem ra nước chấm ở trang Vận hành
@@ -1076,15 +1123,26 @@ ra* — cảnh báo mất nghĩa đúng lúc nó cần. Tiền không sai (nư�
 tính nước chấm* · *để nguyên*) — ghi ở `master_plan/shop-facts.md` §7.1 dòng 2026-12-21 cùng commit T-519. Quán bấm đem ra
 nước chấm cho mỗi bàn; chưa bấm thì vẫn là chưa ra.
 
-**Acceptance** (viết trước khi làm):
-- A1 — Thẻ bàn đang phục vụ ở Tổng thiếu có cách ghi đem ra nước chấm khi `missing` > 0 (ô hay nút — chọn theo bản thiết kế
-  Vận hành, nạp skill `fe-nhat-quan`); bấm mở ngăn *Đem ra* sẵn có, gửi `POST /served-marks` đúng `menu_component_id` của
-  nước chấm. Test FE.
-- A2 — Bàn chỉ còn thiếu nước chấm, bấm xong thì *Đủ món*, dòng Thu tiền hết *còn món chưa ra*. Test FE.
-- A3 — Chạy thật trên `make dev`: cửa ghi đem ra nhận nước chấm (nếu từ chối thì dừng, báo lại — có thể phải đổi backend,
-  khi ấy task lên L2). Chụp 390 px sáng/tối, ≥ 44 px, không cuộn ngang.
-- A4 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh; dòng `/chu-quan/van-hanh` của `docs/product/4-fe/01-khung-fe.md`
-  ghi ô mới.
+**Đọc lại 2026-12-24** (Claude, đọc code ở `529de71b`, chưa chạy): bước VH3-04 đã thay ngăn *Đem ra* cũ bằng ngăn *Chọn số* (`NganChonSo` ở
+`van-hanh.tsx`). Ngăn ấy liệt kê **mọi** thứ còn thiếu, và nút *Đem ra N cái* ghi một lệnh cho cả bàn. Hàng nước chấm của trạm canh mang
+`menu_component_id` null, `POST /served-marks` nhận null cho nước chấm (`docs/product/3-be/07-san-xuat-theo-me.md`, mục *Đã ra bàn*). Vậy chỗ bấm có
+thể đã có. Điều chưa có là phép kiểm với nước chấm, và bằng chứng rằng câu *còn món chưa ra* tắt được.
+
+**Đọc:** `fe/src/app/chu-quan/_components/van-hanh.tsx` (`demRaCua`, `useGuiDemRa`, `NganChonSo`, nhóm *Bàn đang phục vụ* và *Thu tiền* của
+`ViecTiepTheo`) · `fe/src/app/chu-quan/_components/thu-tien-ban.tsx` · `fe/src/app/chu-quan/van-hanh/dem-ra.test.tsx`, `thu-tien.test.tsx` (khuôn test).
+
+**Được sửa:** test ở `fe/src/app/chu-quan/van-hanh/`; `van-hanh.tsx`, `thu-tien-ban.tsx`, `cot-van-hanh.ts` nếu phép kiểm đỏ; dòng
+`/chu-quan/van-hanh` của `docs/product/4-fe/01-khung-fe.md` nếu hành vi đổi. **Không đụng:** hợp đồng, backend, năm cột của *Bếp cần làm*, luật không cho
+đem ra quá số bếp đã làm.
+
+**Acceptance** (viết lại 2026-12-24, trước khi sửa; thay bốn dòng 2026-12-21 vì màn đã đổi):
+- A1 — Test: bàn chỉ còn thiếu một nước chấm mà bếp đã làm. Nút *Đem ra 1 cái* ở nhóm *Bàn đang phục vụ*, và ngăn *Chọn số*, đều gửi `POST /served-marks` với
+  đúng một mục: trạm `canh`, `menu_component_id` null, `filling_option_ids` rỗng, `quantity` 1. Bấm lặp không gửi hai lần.
+- A2 — Test: đọc lại mà bàn không còn thiếu gì thì bàn sang trạng thái đủ món, dòng *Thu tiền* hết câu *còn món chưa ra*, ngăn thu tiền hết câu báo huỷ phần
+  chưa ra. Nước chấm chưa ra thì các câu ấy vẫn còn.
+- A3 — Test: bếp chưa bấm xong nước chấm thì ngăn nói còn chờ bếp và không cho chọn số lớn hơn số bếp đã làm.
+- A4 — Dòng nào đỏ thì sửa ít nhất cho đạt; không dòng nào đỏ thì chỉ thêm test. Báo cáo nói rõ là trường hợp nào.
+- A5 — `./scripts/gate.sh` xanh. Đường thật trên backend nằm ở luồng 1 của T-540.
 
 <a id="t-518"></a>
 ### T-518 — Lời từ chối khi khách gọi thêm lúc bàn chờ dọn
@@ -1094,10 +1152,16 @@ Thấy ở T-516 bước 9. Khách vừa thu tiền xong, bàn `needs_cleaning`,
 không có mã này nên rơi vào câu mặc định *"Chưa gửi được phiếu. Bạn vui lòng kiểm tra lại thông tin."* — khách không có gì
 để sửa. Màn quầy đã có câu riêng (`du-lieu-soan-don.ts`). Không đổi luật, không đổi hợp đồng.
 
-**Acceptance** (viết trước khi làm):
-- A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì
-  báo nhân viên; giỏ giữ nguyên. Chữ cụ thể do người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật). Test FE.
-- A2 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
+**Đọc:** `fe/src/app/ban/_components/loi-khach.ts` · `fe/src/app/ban/_components/phieu-khach.tsx` (chỗ hiện câu) · `fe/src/app/ban/qr-loi-gui-dinh.test.tsx`
+(khuôn test) · `docs/product/3-be/04-luong-tai-ban.md` §2 bước 4.
+
+**Được sửa:** `loi-khach.ts` và test trong `fe/src/app/ban/`. **Không đụng:** luật từ chối, hợp đồng, câu của các mã khác.
+
+**Acceptance** (viết trước khi làm; A2 thêm 2026-12-24):
+- A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì báo nhân viên. Chữ cụ thể do
+  người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật).
+- A2 — Test qua giao diện: khách gửi phiếu, backend trả 409 mã ấy, màn hiện câu mới, giỏ giữ nguyên món. Bỏ dòng vừa thêm thì test đỏ.
+- A3 — `./scripts/gate.sh` xanh.
 <a id="t-512"></a>
 ### T-525 — Chủ quán không nhận ca vẫn lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền
 
