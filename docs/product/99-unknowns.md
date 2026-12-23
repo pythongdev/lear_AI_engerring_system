@@ -176,18 +176,8 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   một Gmail chưa từng được xác nhận); cho xoá mà không để lại số hay Gmail nào (đổi CHECK của TKK-01); hay từ chối bằng một mã
   riêng và bảo khách xác nhận Gmail trước. Ai trả lời: chủ repo. Chặn gì: hành vi xoá của loại tài khoản này ở TKK-02 và lời
   hiện ở TKK-03; không chặn các cửa khác.
-<a id="u-152"></a>
-- **U-152** — Tổng quan của một ngày viết **câu đề xuất nào**, và **bàn đợi món bao nhiêu phút** thì nhắc? (Mở 2026-12-23,
-  Claude, T-530; chủ repo: *"tôi cũng không rõ hãy thử chạy và đưa ra kết"*.) Đã chạy thử, kết quả ở `work/backlog.md` T-530.
-  Đề xuất bảy luật chỉ kêu khi có chuyện: mai có người báo nghỉ · số người khai dưới số tối thiểu · có ngày trước hôm nay chưa
-  đối soát · trong 30 phút tới là giờ vắng và còn đơn giao đang chờ · cả ngày bán ít hơn trung bình bốn ngày cùng thứ từ 20% ·
-  từ 08:30 số đơn ít hơn mức ấy từ 30% · bàn đợi từ 15 phút còn thiếu món. Số 15 là số Claude tạm đặt, chưa thử được. Ai trả
-  lời: chủ repo. Chặn gì: phần đề xuất theo ngày của trang Tổng quan; sáu luật theo kỳ R1–R6 không đổi.
-<a id="u-153"></a>
-- **U-153** — **Món nên chuẩn bị cho ngày mai** tính bằng trung bình **bốn ngày cùng thứ gần nhất**, có đúng ý không? (Mở
-  2026-12-23, Claude, T-530: chủ repo chép lại câu này mà không ghi đồng ý, nên chưa coi là lời chốt.) Lượt thử ở T-530 cho
-  thấy cách này lệch ít nhất trong bốn cách, trên dữ liệu máy sinh. Ai trả lời: chủ repo. Chặn gì: dòng *món nên chuẩn bị* ở
-  khối Chuẩn bị ngày mai và cửa backend cho nó; không chặn các dòng khác.
+**Ngày 2026-12-23, T-530 mở U-152 và U-153 — đóng cùng ngày (T-531)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
+Lời đã vào `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-23* điểm 3–5. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-21, T-519 mở U-140…U-151 — đóng cùng ngày** khi chủ repo chọn trong câu hỏi có sẵn phương án (ba lượt).
 Lời đã vào `master_plan/shop-facts.md` §5.5. Mười hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-20, T-513 mở U-139 — đóng 2026-12-21** khi chủ repo trả lời trong hội thoại. Lời đã vào
@@ -236,6 +226,14 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo chọn 2026-12-23 (T-531), trong câu hỏi có sẵn phương án** — lời ở `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-23* điểm
+3–5, cơ chế ở **ADR-175**. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán.
+<a id="u-152"></a>**U-152** — Tổng quan của một ngày viết câu đề xuất nào (cả bảy · bỏ hai luật so số · bỏ luật bàn đợi): *"Duyệt cả
+bảy"*; bàn đợi món bao nhiêu phút thì nhắc (10 · 15 · 20): *"10 phút"*. Kết quả chạy thử luật ở `work/backlog.md` T-530 đo trên dữ
+liệu máy sinh, không phải số của quán.
+<a id="u-153"></a>**U-153** — món nên chuẩn bị cho ngày mai tính bằng trung bình bốn ngày cùng thứ gần nhất, có đúng ý không: *"Đúng, bốn
+ngày cùng thứ"*.
 
 **Chủ repo chọn 2026-12-21 (T-519), trong câu hỏi có sẵn phương án** — lời đầy đủ ở `master_plan/shop-facts.md` §5.5, cơ
 chế ở **ADR-173**. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán. Câu hỏi cùng gốc: phiếu luồng bán tại bàn của

@@ -1717,7 +1717,8 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-22 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-525), hai câu T-515 để mở: *"Mở cả ba"* — chủ quán không nhận ca lùi mẻ, chuyển phần đã làm, ghi và huỷ ghi bánh làm sai; *"Mở cả hai"* — chủ quán không nhận ca tính tiền và thu tiền đóng phiên. Huỷ đơn, hoàn tiền, thu nợ và cửa tiền khác của quầy không đổi. Xem **ADR-090** *Sửa đổi 2026-12-22* | §5 · §5.4 |
 | 2026-12-21 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-519, đóng **U-140…U-151**): nhận xét gắn vào **phiên bàn**, chỉ bán tại bàn; **khách chấm sao 1–5**, mỗi điện thoại một lượt, không cần đăng nhập; **chủ quán, người đứng quầy, nhân viên khác ghi chữ**; hạn **tới hết ngày bán**; **chủ quán và người đứng quầy xem**, nhân viên đọc lại dòng mình; chủ quán **ẩn có lý do**, không sửa | §5.5 |
 | 2026-12-21 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-519, thấy ở T-516): **nước chấm cũng được ghi đem ra** ở bàn; chưa bấm thì là chưa ra | §6 quy tắc 6 |
-| 2026-12-23 | Chủ repo trả lời trong hội thoại (T-530): Tổng quan cho thấy một ngày bán và tổng kết của ngày ấy, bỏ khối *N việc cần để ý*; **phải mua ngay** là thứ còn dùng dưới 1 ngày; phần tuần và tháng không cần thu gọn. Luật đề xuất theo ngày và cách tính món cho mai còn mở (U-152, U-153) | §8.6 |
+| 2026-12-23 | Chủ repo trả lời trong hội thoại (T-530): Tổng quan cho thấy một ngày bán và tổng kết của ngày ấy, bỏ khối *N việc cần để ý*; **phải mua ngay** là thứ còn dùng dưới 1 ngày; phần tuần và tháng không cần thu gọn. Luật đề xuất theo ngày và cách tính món cho mai: dòng dưới | §8.6 |
+| 2026-12-23 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-531, đóng **U-152**, **U-153**): duyệt **cả bảy** luật đề xuất theo ngày; bàn đợi từ **10 phút** còn thiếu món thì nhắc; món nên chuẩn bị cho mai là trung bình **bốn ngày cùng thứ gần nhất**; bốn thứ trang cũ có mà bản v3 không có chỗ bày thì **dời vào ngăn** | §8.6 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2246,8 +2247,23 @@ bánh còn thiếu, hiệu quả công việc, đề xuất, món cần làm, m�
 2. **Phần tuần và tháng:** *"không cần để cuối nên dài cũng dc"*, trả lời câu *thu còn một dòng mở ra ngăn có được không*.
 
 *Cách đọc của phiên, chưa phải lời* (**F-004**): *còn dùng* bao nhiêu ngày là số còn chia mức dùng trung bình 7 ngày, cùng phép
-của `U-123`; câu 2 đọc là không thu gọn, bày đủ ở cuối trang. Còn hở: luật đề xuất theo ngày (**U-152**) và cách tính món nên
-chuẩn bị cho ngày mai (**U-153**), ở `docs/product/99-unknowns.md`.
+của `U-123`; câu 2 đọc là không thu gọn, bày đủ ở cuối trang.
+
+**Bổ sung cùng ngày 2026-12-23** (chủ repo, T-531, chọn trong câu hỏi có sẵn phương án; đóng U-152, U-153; chưa có xác nhận lời đến
+từ chủ quán). Phương án được chọn đặt trong ngoặc kép.
+
+3. **Câu đề xuất của một ngày** — *"Duyệt cả bảy"*, chỉ kêu khi có chuyện: (1) mai có người báo nghỉ; (2) số người khai dưới số tối
+   thiểu; (3) có ngày cũ chưa đối soát; (4) trong 30 phút tới là giờ vắng và còn đơn giao đang chờ; (5) cả ngày bán ít hơn trung
+   bình bốn ngày cùng thứ từ 20%; (6) từ 08:30 số đơn ít hơn mức ấy từ 30%; (7) bàn đợi lâu còn thiếu món.
+4. **Bàn đợi bao lâu thì nhắc** — *"10 phút"*, thay số 15 mà bản thử tạm đặt. Chưa có số đo nào cho con số này.
+5. **Món nên chuẩn bị cho ngày mai** — *"Đúng, bốn ngày cùng thứ"*: trung bình bốn ngày cùng thứ gần nhất; là gợi ý, chủ quán quyết.
+6. **Bốn thứ trang cũ có mà bản v3 không có chỗ bày** (bảng số người từng ngày, món đã ra và còn thiếu của đơn giao hàng, nhãn *Nên
+   kiểm tra*, câu nhắc ngày chưa nhập số tối thiểu) — *"Dời vào ngăn"*: trang chính giữ như v3; riêng câu nhắc nằm ở đề xuất trong kỳ.
+
+Trong phiếu T-531 chủ repo viết thêm hai giới hạn: đề xuất theo ngày **không chấm điểm và không so người với người**, luật báo nghỉ
+**chỉ nêu tên người đã báo nghỉ**. Sáu luật theo kỳ R1–R6 không đổi. *Cách đọc của phiên, chưa phải lời* (**F-004**): *ít hơn* ở luật 5 và 6
+đều đếm **đơn**, như bản thử và lượt mô phỏng ở T-530; *đợi* ở luật 7 tính từ đơn còn thiếu món cũ nhất của bàn. Điều kiện từng luật:
+`docs/decisions.md` ADR-175 điểm 6.
 
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 

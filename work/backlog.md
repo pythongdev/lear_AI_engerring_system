@@ -102,6 +102,22 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] VH3-07 **Chưa có khối Từng bàn với sáu ô lọc và một thẻ mỗi bàn** — L1, Codex làm, Claude duyệt, sau VH3-06, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-07)
 - [ ] VH3-08 **Từng bàn chưa có dạng Danh sách, Gọn, Sơ đồ** — L1, Codex làm, Claude duyệt, sau VH3-07, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-08)
 - [ ] VH3-09 **Trang Vận hành chưa được nghiệm thu so với v3** — L1, Claude, sau VH3-08, lane mở 2026-12-22 ở T-526 · [mô tả](backlog-van-hanh-v3.md#vh3-09)
+- [ ] TQ3-01 **Tổng quan chưa có khối *Lúc này* với bàn đang ăn, bánh còn thiếu và ngăn từng bàn** — L1, Codex làm, Claude duyệt, đủ API, làm đầu tiên, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-01)
+- [ ] TQ3-02 **Tiền của ngày còn là một thẻ tạm tính và một kỳ, chưa thành khối đổi sang *Tổng kết ngày* khi hết giờ** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-02)
+- [ ] TQ3-03 **Nguyên liệu ở Tổng quan chưa chia phải mua ngay · mua thêm · đủ dùng** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-02, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-03)
+- [ ] TQ3-04 **Tổng quan chưa cho thấy ai đã đến và thời tiết hôm nay, ngày mai** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-03, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-04)
+- [ ] TQ3-05 **Phần tuần và tháng còn khối gập và lẫn kỳ một ngày** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-04, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-05)
+- [ ] TQ3-06 **Chưa có cửa đọc số tối thiểu của một ngày bất kỳ** — L2 (BE + hợp đồng), Claude test trước, Codex làm, song song được với TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-06)
+- [ ] TQ3-07 **Backend chưa trả tổng tiền mua theo gợi ý** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-06, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-07)
+- [ ] TQ3-08 **`GET /day-rhythm` chưa trả số đơn của chính ngày ấy theo nửa giờ** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-07, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-08)
+- [ ] TQ3-09 **Backend chưa trả số bánh · trứng · giò đã bán, số đơn mỗi kênh và cờ suất hay món lẻ** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-09)
+- [ ] TQ3-10 **Chưa có cửa đọc món nên chuẩn bị cho ngày mai** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-10)
+- [ ] TQ3-11 **Chưa có cửa đọc đề xuất theo ngày, bảy luật N1–N7** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, TQ3-10, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-11)
+- [ ] TQ3-12 **Doanh thu chưa có ba ô bánh · trứng · giò, số đơn mỗi kênh và chia suất · món lẻ** — L1, Codex làm, Claude duyệt, sau TQ3-02, TQ3-05, TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-12)
+- [ ] TQ3-13 **Tổng quan chưa có khối *Giờ có khách*** — L1, Codex làm, Claude duyệt, sau TQ3-08, TQ3-12, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-13)
+- [ ] TQ3-14 **Tổng quan chưa có khối *Chuẩn bị ngày mai*** — L1, Codex làm, Claude duyệt, sau TQ3-06, TQ3-07, TQ3-10, TQ3-13, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-14)
+- [ ] TQ3-15 **Chưa có khối *Hiệu quả và đề xuất*, còn khối *N việc cần để ý*** — L1, Codex làm, Claude duyệt, sau TQ3-11, TQ3-14, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-15)
+- [ ] TQ3-16 **Trang Tổng quan chưa được nghiệm thu so với v3** — L1, Claude, sau TQ3-15, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-16)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
@@ -138,7 +154,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] NV2-03 **Chưa tick công được ngay ở danh sách, phải mở hồ sơ tìm ngày** — L1, Codex làm, Claude duyệt, sau NV2-02, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-03); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): `NutOCong` + `FormHuyCong` dùng chung; 4 ca test *NV2-03*; Ax-2/Ax-3 dồn sang NV2-09
 - [x] NV2-02 **Nhân viên còn bốn thẻ số mỗi thẻ một nút Đọc lại và sáu dòng chi tiết mỗi người** — L1, Codex làm, Claude duyệt, sau NV2-01, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-02); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, nhánh `NV2`, chưa duyệt độc lập): `NguoiLamNhanVien` thay `TongQuanNhanVien` + bảng; test màn 180 đạt, 1 ca cột đánh giá tạm skip chờ NV2-04; Ax-2/Ax-3 (ảnh, đo Playwright) chưa chạy, gom ở NV2-09
 - [x] NV2-01 **Bản thiết kế Nhân viên v2 còn tám câu để mở, chưa có ADR đổi bố cục và dòng §2 chưa trỏ đích v2** — L1, Claude hỏi chủ repo, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-01); **xong 2026-12-22**: chủ repo chọn đề xuất ở cả tám câu, ADR-172, dòng §2 *đích v2*
-- [x] T-530 **Bản thử Tổng quan v3 chưa bày đủ tuần/tháng, và câu đề xuất theo ngày chưa thử lần nào** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-530); **xong 2026-12-23**; còn chờ lời ở U-152, U-153
+- [x] T-531 **Bản thử Tổng quan v3 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-23 theo phiếu của chủ repo · [chi tiết](#t-531); **xong 2026-12-23**: đóng U-152, U-153, ADR-175, sổ `work/backlog-tong-quan-v3.md`, mười sáu bước TQ3-01…TQ3-16 ở Ready
+- [x] T-530 **Bản thử Tổng quan v3 chưa bày đủ tuần/tháng, và câu đề xuất theo ngày chưa thử lần nào** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-530); **xong 2026-12-23**; U-152, U-153 đóng cùng ngày ở T-531
 - [x] T-527 **Bản thử Nhân viên v2 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"commit đi, viết backlog để code theo html"*) · [chi tiết](#t-527); **xong 2026-12-22**: sổ `work/backlog_done/backlog-nhan-vien-v2.md`, chín bước NV2-01…NV2-09 ở Ready
 - [x] T-526 **Bản thử Vận hành v3 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"ok với v3 hãy làm task để chuyển thành code"*) · [chi tiết](#t-526); **xong 2026-12-22**: sổ `work/backlog-van-hanh-v3.md`, chín bước VH3-01…VH3-09 ở Ready
 - [x] NV-16 **Khối *Tiền công* trên hồ sơ nhân viên còn ghi *"chờ chủ quán chốt (C26)"* dù §8.12 điểm 5 (2026-12-10) đã chốt máy không tính, chủ quán tự điền; hồ sơ chưa bày nhịp trả và sổ tiền công** — L1 (FE chỉ bày số backend, `GET /wage-book` đã có), Claude mở 2026-12-22 từ NV-13; Codex làm, Claude duyệt; Codex hết hạn mức tới 2027-01-10 nên Claude tự làm trong `../lean_wt/NV-16` (nhánh `NV-16` từ `P4A-01` `d2378e1`), chủ repo giao 2026-12-22 (*"hãy làm tiếp các task trong backlog trên"*) · [mô tả](backlog_done/backlog_NV.md#nv-16); **xong 2026-12-22** (Claude tự làm, chưa duyệt độc lập): bỏ câu C26, khối Tiền công bày nhịp trả và nguyên từng dòng sổ tiền công của người trong kỳ (`GET /wage-book`), không cộng tổng; link sang trang Hôm nay; vitest `nhan-vien` 178/178, gate worktree xanh gồm `fe-check`; đo dev 1440 · 390 px sáng · tối không lỗi, không dưới 44 px
@@ -1215,6 +1232,23 @@ không có mã này nên rơi vào câu mặc định *"Chưa gửi được phi
 - A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì
   báo nhân viên; giỏ giữ nguyên. Chữ cụ thể do người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật). Test FE.
 - A2 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
+<a id="t-531"></a>
+### T-531 — Mở lane TQ3 chuyển bản thử Tổng quan v3 thành code
+
+Chủ repo 2026-12-23 giao phiếu: ghi câu trả lời cho U-152, U-153; viết ADR cho bố cục; mở sổ lane; tách bước backend. Ba câu trả lời để
+trống trong phiếu nên Claude hỏi lại bằng câu hỏi có sẵn phương án, thêm một câu về bốn thứ v3 không có chỗ bày; lời ở
+`master_plan/shop-facts.md` §8.6. Thực hiện: Claude, worktree `../lean_wt/T-531`, nhánh `T-531`, nền `73517646`; chỉ tài liệu, không đổi
+`fe/` hay `be/`. Chưa có người duyệt độc lập.
+
+Acceptance viết trước khi làm:
+- A1 — U-152, U-153 đóng, lời có ngày và người nói ở shop-facts §8.6; không bước nào dựa trên câu chưa chốt.
+- A2 — ADR-175 cho bố cục và bảy luật; dòng `/chu-quan` ở `docs/product/4-fe/01-khung-fe.md` §1, §2 trỏ v3.
+- A3 — Mọi khối của v3 có bước nhận, hoặc ghi lý do bỏ, trong bảng đối chiếu; mỗi bước có *Vì sao · Acceptance · Ai làm · Scope* và mức.
+- A4 — Mười sáu dòng ở *Ready*, một dòng ở §2 `CLAUDE.md`; `./scripts/gate.sh` xanh.
+
+**Kiểm lại hợp đồng `0.123.0`.** T-530 ghi ba chỗ backend chưa có; đọc lại thì là sáu. Ba chỗ thêm: đọc số tối thiểu của ngày mai (chỉ có cửa
+ghi), tổng tiền mua (chỉ có tiền từng thứ, FE không được cộng), số bánh · trứng · giò đã bán cùng số đơn mỗi kênh.
+
 <a id="t-530"></a>
 ### T-530 — Tổng quan v3 theo một ngày bán: bày đủ tuần/tháng, chạy thử luật đề xuất
 
@@ -1251,8 +1285,8 @@ nay 25%; trên (b) bốn ngày cùng thứ cũng lệch ít nhất. Script và o
 **Đã kiểm.** Playwright 390 px, hai lúc xem × sáng/tối: 0 tràn ngang, 0 điều khiển dưới 44 px, 0 lỗi trang, 11 ngăn mở và đóng đúng;
 tổng kỳ bằng tổng kênh ở cả bốn trường hợp.
 
-**Còn lại khi chuyển thành code:** lời ở U-152, U-153; một ADR cho bố cục (bỏ khối việc là khác ADR-152 điểm 1); dòng `/chu-quan`
-của `docs/product/4-fe/01-khung-fe.md` §2; ba chỗ backend chưa có: số đơn hôm nay theo từng nửa giờ, món nên chuẩn bị cho mai,
+**Còn lại khi chuyển thành code** (T-531 nhận hết, 2026-12-23): lời ở U-152, U-153; một ADR cho bố cục (bỏ khối việc là
+khác ADR-152 điểm 1); dòng `/chu-quan` của `docs/product/4-fe/01-khung-fe.md` §2; ba chỗ backend chưa có: số đơn hôm nay theo từng nửa giờ, món nên chuẩn bị cho mai,
 đề xuất theo ngày.
 
 <a id="t-527"></a>

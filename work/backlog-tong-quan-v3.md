@@ -1,0 +1,348 @@
+<a id="top"></a>
+# Sổ mô tả — trang Tổng quan `/chu-quan` theo bản thử v3 (`TQ3-01`…`TQ3-16`)
+
+Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-23 bởi T-531**.
+Lane **TQ3**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
+
+**Bản thiết kế — nguồn so duy nhất của lane:** [tong-quan-ui-ux-pro-max-v3.html][v3] (commit `86aca9c4`). Bản [v2][v2] là bản
+trang thật đang theo (T-510), chỉ để so. Mở ở 390 px, bật *Hiện tên các khối* để gọi đúng tên khối (`data-component`), thử cả
+hai *Lúc xem* (*Đang bán, 08:40* · *Hết giờ bán, 11:20*), sáng và tối, mọi ngăn. **Hai chỗ v3 khác lời đã chốt, theo lời:** bàn
+đợi nhắc từ **10 phút** (v3 vẽ 15); mục *Còn chờ chủ repo* ở cột ghi chú đã trả lời hết ở T-531.
+
+## Lời đã có và cách đọc
+
+Lời chủ repo ở [shop-facts][sf] §8.6 *Lượt 2026-12-23* (sáu điểm); bố cục và cơ chế ở [ADR-175][adr]. Tóm một câu: trang đi theo
+một ngày bán; đang bán thì cho thấy lúc này cần gì, hết giờ thì thành tổng kết ngày; mỗi khối tự báo bằng nhãn cạnh tên khối;
+tuần và tháng bày đủ ở cuối trang.
+
+Cách đọc của Claude, chưa phải lời (F-004):
+
+1. **Ba lúc xem** theo `read_at` backend trả, giờ Việt Nam, dùng `phaTu` đã có (`du-lieu-hom-nay.ts`): *trước 06:00* bày như đang
+   bán với nhãn *Chưa tới giờ bán*; *06:00–11:00* đang bán; *từ 11:00* tổng kết ngày. Sau 11:00 mà còn bàn chưa thu thì khối
+   *Lúc này* vẫn bày bàn ấy, không giấu.
+2. **Tiền của ngày** là `GET /owner-period-summary?period=day` (`current.revenue.total_vnd`), vì tổng, bốn kênh và kỳ trước
+   cùng một nguồn; đây là tiền theo **hoá đơn**, bàn đang ăn chưa thu thì chưa có trong đó. *Tiền bán tạm tính* của
+   `GET /owner-overview` đứng riêng một dòng trong ngăn *Đã bán hôm nay*, giữ tên backend trả. Không cộng hai số.
+3. **Đơn** ở tiền ngày và kỳ là *hoá đơn* (một phiên bàn một hoá đơn); **đơn** ở *Giờ có khách* là đơn khách gọi. Hai số có thể
+   khác nhau; mỗi ngăn ghi một câu nói nó đếm gì.
+4. **Người**: nhãn *Đủ/Thiếu N người* chỉ lấy từ `shortages.workers` (số POS khai), không đếm danh sách người đã tick công.
+5. **Phải mua ngay** xếp bằng `mucDu` đã có: `days_left` < 1, và *Hết theo sổ* cũng vào nhóm này. Thứ `suggested_quantity`
+   `null` không vào ba nhóm mà thành dòng *N thứ chưa tính được*, để ba số không nói quá.
+6. **Không mất gì của trang cũ** (chủ repo chọn *"Dời vào ngăn"*): bảng *Số người từng ngày* → ngăn của mục Người làm trong kỳ;
+   phần đã ra · còn thiếu của đơn giao hàng → tab *Đơn hẹn giờ* của ngăn bàn; nhãn *Nên kiểm tra* → dòng nguyên liệu trong ngăn;
+   câu R5 → *Đề xuất trong kỳ*. Cùng tinh thần, *Đã ra · tại quán*, số lần huỷ · hoàn của từng người, giá mua gần nhất cũng
+   dời vào ngăn của khối tương ứng.
+7. Dùng lại component tầng 2 ở [01-khung-fe.md][khung] §4 trước khi tạo mới: `NganDay` (mọi ngăn), `ChuyenDangXem`,
+   `BoChonLocCham`, `KhoiTrangThaiDoc`, `ThanhHanhDongDay`. *Kéo xuống để đóng* của bản thử không bắt buộc.
+8. Số, tên người, giá mua, ngày trong v3 là minh hoạ, **không** chép vào code. Kết quả thử luật ở T-530 đo trên **dữ liệu máy
+   sinh**; không câu nào trên trang, trong code hay test được viết như số thật của quán.
+
+**Chung cho mọi bước.** Đọc `CLAUDE.md`, chạy `./scripts/brief.sh`, đọc entry và owner liên quan trước khi nhận. Bước chạm `fe/`
+nạp skill `fe-nhat-quan` và `ui-ux-dien-thoai`, mở [v3][v3] ở 390 px cạnh trang thật. Bước FE cùng chạm `tong-quan.tsx` nên làm
+**tuần tự**; bước BE cùng tăng phiên bản hợp đồng nên cũng tuần tự với nhau, nhưng chạy song song được với FE ở worktree khác.
+Khối mới đứng đúng thứ tự v3 ngay từ bước dựng nó; khối cũ gỡ ở **đúng bước** có khối thay. Ca test của khối bị gỡ thì **dời**
+sang khối nhận việc ấy, không xoá: nguồn lỗi không thành 0, giữ bản cũ kèm mốc, gửi trùng, mất phản hồi, `field` vào ô.
+FE không cộng tiền, không đoán số bánh, không chép ngưỡng luật ngày. Dòng §2 của màn sửa **cùng** bước.
+
+- **Ax-1** (mọi bước FE) — `./scripts/check-fe-rules.sh`, `fe-check` và `./scripts/gate.sh` xanh.
+- **Ax-2** (mọi bước FE) — ảnh 390 px sáng và tối, đang bán và hết giờ, đặt cạnh ảnh cùng khối của v3; khác chỗ nào thì có lý do
+  ở dòng §2.
+- **Ax-3** (mọi bước FE) — Playwright 390 px: không cuộn ngang, mọi điều khiển của khối và ngăn ≥ 44 px; ngăn nhận focus khi mở,
+  đóng thì focus về đúng nút đã mở.
+- **Bx-1** (mọi bước BE) — test viết **trước** code, đỏ vì đúng lý do rồi mới xanh; `openapi.yaml` sửa trước code và tăng phiên
+  bản; dòng quyền ở `docs/product/3-be/02-vai-va-quyen.md`; type FE sinh lại; `./scripts/gate.sh` xanh.
+- **Bx-2** (mọi bước BE) — lớp `chu_quan`: không phiên `unauthenticated`, người khác kể cả quầy `owner_only`; kiểm hình trước
+  quyền; chỉ đọc, không cất con số tính ra.
+
+## Bảng đối chiếu
+
+Đối chiếu ngày **2026-12-23** trên nền `73517646`, đọc [hợp đồng][api] `0.123.0` và
+`fe/src/app/chu-quan/_components/` (`tong-quan.tsx`, `can-chu-y.tsx`, `tong-ket-ky.tsx`, `khoi-*.tsx`, `du-lieu-hom-nay.ts`).
+
+| Khối v3 (`data-component`) | API | FE thật hôm nay | Bước |
+|---|---|---|---|
+| `DauTrang` — thứ, ngày, giờ đọc, một nút đọc lại | `GET /owner-overview` (`sale_date`, `read_at`) | có, nút chỉ đọc lại tổng quan và kỳ | TQ3-01 |
+| `LucNay` — bàn đang ăn, bánh còn thiếu, sơ đồ bàn, tiến độ; ngăn *Món cần làm và từng bàn* ba tab | đủ: `GET /service-board`, `GET /owner-overview`, `GET /counter/queue` | lưới bốn thẻ số; ba danh sách gập *Đã ra · Còn thiếu · Giao hàng* | TQ3-01 |
+| ngăn *Số tối thiểu*, hôm nay và ngày mai | ghi: `PUT /daily-minimums/{sale_date}`; **đọc một ngày bất kỳ: chưa có** | `FormToiThieu` cuối phần Lúc này, chỉ hôm nay | hôm nay TQ3-01 · mai TQ3-06, TQ3-14 |
+| `DoanhThuNgay` — tổng, đơn, so hôm qua, ba suất bán nhiều; ngăn *Đã bán hôm nay* | đủ: `GET /owner-period-summary?period=day`, `GET /owner-overview` | kỳ *Hôm nay* của `TongKetKy`; thẻ *Tiền bán tạm tính* | TQ3-02 |
+| ba ô bánh · trứng · giò, đơn mỗi kênh, chia *Suất* · *Món lẻ* | **chưa có** (T-530 ghi *Có sẵn*, kiểm lại thì `ChannelRevenue` chỉ có tiền, `best_sellers` không chia loại, `served_portions` chỉ gồm đơn còn sống) | — | TQ3-09 → TQ3-12 |
+| `NguyenLieu` — ba nhóm có số, danh sách phải mua ngay; ngăn bốn lọc, ba dạng, đặt số ngày | đủ: `supply` của `GET /owner-period-summary`, `GET /supply-items`, `GET /expense-categories`, `PUT /supply-items/{supply_item_id}/target-days` | `ConThieuGi`, `KhoiCanMuaKy`, `HopThoaiSoNgay` | TQ3-03 |
+| `ConNguoi` — ai đến lúc nào, hẹn lúc nào; ngăn *Việc từng người đã làm* | đủ: `GET /staff-profiles`, `/attendance-days`, `/arrival-notices`, `/accounts`, `/assigned-tasks`, tổng kết ngày | thẻ *Người đang làm* (chỉ số POS khai) | TQ3-04 |
+| `ThoiTiet` — hôm nay, ngày mai; ngăn ghi năm ô | đủ: `GET` · `PUT /weather-days/{sale_date}` | chỉ ở `/chu-quan/hom-nay` (`thoi-tiet.tsx`) | TQ3-04 |
+| `TongKetKy` — hai kỳ, bày đủ | đủ: `GET /owner-period-summary?period=week\|month` | `TongKetKy` ba kỳ, khối gập | TQ3-05 |
+| `GioCoKhach` — cột hôm nay chồng cột thường; ngăn bảng số | mức thường: `GET /day-rhythm`; **số hôm nay theo nửa giờ: chưa có** | mức thường ở `/chu-quan/hom-nay` (`nhip-ngay.tsx`) | TQ3-08 → TQ3-13 |
+| `ChuanBiNgayMai` — mua, người, món, giờ, việc, số tối thiểu | người · giờ · việc: đủ. **Tổng tiền mua, món cho mai, đọc số tối thiểu của mai: chưa có** | rải ở `/chu-quan/hom-nay` | TQ3-06, 07, 10 → TQ3-14 |
+| `HieuQuaDeXuat` — tiền · đơn mỗi người, việc giao xong; đề xuất theo ngày | hiệu quả: đủ. **Đề xuất theo ngày: chưa có** | `KhoiHieuQuaKy`; đề xuất chỉ theo kỳ | TQ3-11 → TQ3-15 |
+| `KhungChuQuan` · `TrangTongQuan` — khung và vỏ trang | — | khung admin đã có (`P4A-02`) | không đổi |
+| `NganChiTiet` · `HopThoaiSoNgay` | — | `NganDay`, `HopThoaiSoNgay` | mọi bước FE |
+| **Bỏ:** `CanChuY` (*N việc cần để ý*) | — | đầu trang | TQ3-15, khi mọi nhãn khối đã có |
+| **Bỏ:** bốn thẻ số, ba danh sách gập, `ConThieuGi` | — | phần Lúc này | TQ3-01, TQ3-03, TQ3-04 (nội dung dời theo cách đọc 6) |
+| **Bỏ:** kỳ *Hôm nay* ở bộ chọn kỳ | — | `?ky=ngay` | TQ3-05, vì đã là khối của ngày |
+| **Dời:** lối vào *Quản lý hôm nay* từ đầu xuống cuối trang, như v3 | — | `LoiVaoQuanLyNgay` | TQ3-05 |
+
+## Thứ tự
+
+Đủ API, làm ngay: `TQ3-01` → `TQ3-02` → `TQ3-03` → `TQ3-04` → `TQ3-05`.
+Backend, song song được với năm bước trên: `TQ3-06` → `TQ3-07` → `TQ3-08` → `TQ3-09` → `TQ3-10` → `TQ3-11` (TQ3-10 dùng phép đếm
+của TQ3-09; TQ3-11 dùng phép đếm của TQ3-08).
+FE cần backend: `TQ3-12` (sau 02, 05, 09) → `TQ3-13` (sau 08) → `TQ3-14` (sau 03, 04, 06, 07, 10, 13) → `TQ3-15` (sau 11, 14) → `TQ3-16`.
+
+Nhánh `VH3` chưa nhập về `P4A-01` và đã dùng hợp đồng `0.124.0`: bước BE đầu tiên xem phiên bản trên nền lúc nhận việc rồi mới tăng.
+
+<a id="tq3-01"></a>
+## TQ3-01 — *Lúc này*: bàn đang ăn, bánh còn thiếu và ngăn từng bàn
+
+**Vì sao.** Đang bán, chủ quán cần biết ngay bao nhiêu bàn đang ăn, bếp còn nợ gì. Hôm nay phải đọc bốn thẻ và ba danh sách.
+
+**Acceptance.**
+- A1 — Đầu trang: *Tổng quan*, dòng *{Thứ} dd/mm/yyyy, đọc lúc HH:MM* từ `sale_date` · `read_at`; một nút đọc lại **mọi** nguồn của
+  trang, bấm liền hai lần chỉ đọc thêm một lượt. Test.
+- A2 — Khối *Lúc này* có nhãn *Đang bán* · *Hết giờ bán* · *Chưa tới giờ bán* theo cách đọc 1. Hai số lớn: số bàn của các phiên chưa
+  đóng trên tổng số bàn (bàn ghép đếm đủ bàn), và số bánh còn thiếu kèm trứng, giò; đếm từ `missing` của `items`, xếp loại bằng
+  `cotVanHanh`, thứ lạ không bị bỏ. Sơ đồ bàn ba trạng thái *còn thiếu món · đã ra đủ · trống*, có chữ cho trình đọc màn hình. Test
+  từng trạng thái, bàn ghép, bảng rỗng.
+- A3 — Hết giờ và không còn phiên nào: câu *Không còn bàn nào đang ăn, bếp không còn món nào phải làm.* Còn phiên thì vẫn bày. Test.
+- A4 — Thanh tiến độ giữ `served_banh` / `minimum_banh` và lý do khi `unavailable`; chạm mở ngăn *Số tối thiểu* của hôm nay (form
+  cũ dời vào ngăn, giữ luật gửi). Test.
+- A5 — Ngăn ba tab: *Món cần làm* (mỗi loại một dòng, bàn nào thiếu mấy), *Từng bàn* (chờ lâu nhất trước, giờ gọi, thiếu gì),
+  *Đơn hẹn giờ* (đơn ngoài bàn đang làm, giờ hẹn; dưới là phần đã ra · còn thiếu của đơn giao hàng). *Đã ra · tại quán* ở tab đầu.
+  Lối *Mở Vận hành*. Test.
+- A6 — Gỡ lưới bốn thẻ trừ phần chưa có khối thay, gỡ ba danh sách gập. Nguồn bảng phục vụ lỗi thì khối nói chưa đọc được, không
+  thành 0 bàn. Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** `fe/src/app/chu-quan/_components/` (`tong-quan.tsx`, `form-toi-thieu.tsx`,
+`du-lieu-tong-quan.ts`, file mới của khối), `fe/src/app/chu-quan/*.test.tsx`, dòng §2 · §4 của màn.
+
+<a id="tq3-02"></a>
+## TQ3-02 — *Doanh thu hôm nay*, hết giờ đổi thành *Tổng kết ngày*
+
+**Vì sao.** Trả lời *đã bán được bao nhiêu, tổng và chi tiết* ở một chỗ, thay thẻ tạm tính và kỳ *Hôm nay*.
+
+**Acceptance.**
+- A1 — Số lớn là `current.revenue.total_vnd` của `period=day`; dòng phụ số đơn và tiền hôm qua. Đang bán ghi *Hôm qua cả ngày bán …*,
+  **không** so phần trăm với cả ngày hôm qua; từ 11:00 mới ghi phần trăm bằng `phanTramDoi`. Test hai lúc.
+- A2 — Nhãn *Tạm tính* khi đang bán; hết giờ là *Chưa đối soát* hay *Đã đối soát*, và *Đã đối soát* chỉ khi `unreconciled_dates` rỗng
+  (ADR-149 điểm 4). Test.
+- A3 — Ba dòng bán nhiều nhất theo thứ tự backend kèm số; bề dài thanh chỉ là hình. Chưa có ba ô bánh · trứng · giò, chưa chia *Suất* ·
+  *Món lẻ*: đợi TQ3-12, không đoán theo tên. Test.
+- A4 — Ngăn *Đã bán hôm nay*: bốn kênh đúng thứ tự backend kèm tiền, mọi món và combo, dòng *Tiền bán tạm tính* theo cách đọc 2, câu
+  *đơn là hoá đơn* theo cách đọc 3, lối *Mở sổ ngày* tới `/chu-quan/tong-ket?ngay=<sale_date>`. FE không cộng tiền. Test.
+- A5 — Gỡ thẻ *Tiền bán tạm tính*. Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `du-lieu-tong-ket-ky.ts`, `khoi-doanh-thu-ky.tsx`.
+
+<a id="tq3-03"></a>
+## TQ3-03 — *Nguyên liệu*: phải mua ngay, mua thêm, đủ dùng
+
+**Vì sao.** Lời đã chốt *phải mua ngay là còn dùng dưới 1 ngày* chưa có chỗ nào trên Tổng quan bày đúng như thế.
+
+**Acceptance.**
+- A1 — Nhãn cạnh tên khối *Phải mua N thứ* hoặc *Đủ dùng*. Ba ô *Mua ngay · Mua thêm · Đủ dùng* có số thứ, chạm mở ngăn đúng bộ lọc; thêm
+  dòng *N thứ chưa tính được* khi có (cách đọc 5). Mỗi thứ nằm đúng một nhóm. Test ranh giới `0.9` · `1.0`, *Hết theo sổ*, `null`.
+- A2 — Danh sách phải mua ngay: tên, số còn, còn dùng khoảng mấy ngày, lượng gợi ý; `null` là *Chưa tính được*. Câu *gợi ý, chủ quán
+  quyết* có ở khối hoặc ngăn mỗi khi bày lượng mua (I-025). Test.
+- A3 — Ngăn: bốn bộ lọc có số, ba dạng `ChuyenDangXem`, tab *Tất cả* xếp theo loại chi của thứ ấy, nhãn *Nên kiểm tra* theo
+  `check_reminder`, giá mua gần nhất, nút đặt số ngày mở `HopThoaiSoNgay` cũ (giữ mọi ca gửi). Lối *Mở Khoản chi*. Test.
+- A4 — `/chu-quan/tong-ket` đang trỏ `/chu-quan#ky-can-mua`: đổi sang neo của khối này. Gỡ `ConThieuGi` (phần món còn thiếu đã ở
+  TQ3-01, phần thiếu người giữ tới TQ3-04) và `KhoiCanMuaKy`; câu R3 của kỳ trỏ sang khối này. Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `khoi-nguyen-lieu-ky.tsx`, `khoi-de-xuat-ky.tsx`, `tong-ket.tsx`.
+
+<a id="tq3-04"></a>
+## TQ3-04 — *Con người* và *Thời tiết*
+
+**Vì sao.** Ai đã đến, ai chưa, mai trời thế nào đang nằm ở trang khác.
+
+**Acceptance.**
+- A1 — Nhãn *Đủ N người* · *Thiếu N người* theo cách đọc 4; chưa khai hay chưa đặt số tối thiểu thì nói đúng lý do backend trả. Test.
+- A2 — Mỗi người một dòng: tên, vai, *Đến HH:MM* · *Có đi làm* (không ghi giờ) · *Chưa tick* · *Báo nghỉ*, và *hẹn HH:MM* khi có tin giờ
+  đến còn hiệu lực. Nguồn nào lỗi thì cột ấy nói chưa đọc được, không suy *chưa tick*. Test.
+- A3 — Ngăn *Việc từng người đã làm*: số việc giao xong trên số việc hạn hôm nay, đơn ghi ở quầy, lần giao; thứ tự backend, câu *Máy chỉ
+  đếm, không chấm điểm*, không xếp hạng. Lối *Mở Nhân viên*. Test.
+- A4 — *Thời tiết*: hôm nay chỉ đọc, ngày mai chạm mở ngăn năm ô tick nhiều, ghi chú không bắt buộc; dùng lại hook và luật gửi của
+  `thoi-tiet.tsx`, không chép bản hai. Test.
+- A5 — Gỡ thẻ *Người đang làm*. Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `thoi-tiet.tsx`, `du-lieu-hom-nay.ts` (chỉ tách phần dùng chung).
+
+<a id="tq3-05"></a>
+## TQ3-05 — *Tuần này, tháng này* bày đủ ở cuối trang
+
+**Vì sao.** Lời chủ repo: phần tuần và tháng không thu gọn. Hôm nay phần kỳ có khối gập và lẫn kỳ một ngày.
+
+**Acceptance.**
+- A1 — Hai nút *Tuần này · Tháng này*. `?ky=tuan|thang`; thiếu, lạ hay link cũ `?ky=ngay` thì là tuần. Test.
+- A2 — Bày thẳng, không gập, theo thứ tự v3: tiền và % so kỳ trước, đơn · ngày công · tiền mỗi công, bốn kênh, món bán chạy, người
+  làm, ngày chưa đối soát (mỗi ngày một lối tới sổ ngày), đề xuất trong kỳ. Số backend trả, `null` là *Chưa tính được*. Kỳ gồm hôm nay thì
+  ghi *Hôm nay mới tính tới HH:MM* khi đang bán. Test.
+- A3 — Đề xuất trong kỳ đủ **R1–R6**, kể cả R5 mà v3 không vẽ; ngưỡng và thứ tự không đổi; mỗi câu còn lối tới khối căn cứ. Test.
+- A4 — Ngăn *Số người từng ngày* (bảng `staffing_days`, đánh dấu ngày của R4 · R5, lối tới sổ ngày) mở từ mục Người làm; ngăn *Đã nhập,
+  đã dùng* mở ở cuối. Lần huỷ · hoàn của từng người trong ngăn trước. Test dời từ khối cũ.
+- A5 — Cuối trang có lối *Mở Quản lý hôm nay*; gỡ `LoiVaoQuanLyNgay` ở đầu. Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `tong-ket-ky.tsx`, `khoi-*-ky.tsx`.
+
+<a id="tq3-06"></a>
+## TQ3-06 — BE: đọc số tối thiểu của một ngày bất kỳ
+
+**Vì sao.** Chỉ có cửa ghi `PUT /daily-minimums/{sale_date}`; số của **ngày mai** đã đặt hay chưa thì không màn nào đọc được (trang
+*Quản lý hôm nay* cũng đang để trống bước này).
+
+**Acceptance.** (test trước)
+- A1 — `GET /daily-minimums/{sale_date}` trả `{sale_date, daily_minimum, read_at}`; ngày chưa đặt thì `daily_minimum` là `null`, 200,
+  không lấy số ngày trước (ADR-118 điểm 1). Sai hình ngày: `invalid_request` field `sale_date`.
+- A2 — Đặt bằng `PUT` rồi đọc lại đúng hai số; đọc không sinh vết. Bx-1, Bx-2.
+
+**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongquan/`, `be/cmd/server/`,
+`docs/product/3-be/openapi.yaml`, `02-vai-va-quyen.md`, `fe/src/lib/api/schema.ts`.
+
+<a id="tq3-07"></a>
+## TQ3-07 — BE: tổng tiền mua theo gợi ý
+
+**Vì sao.** v3 ghi *Mua 8 thứ, khoảng … đ, chưa kể 1 thứ chưa có giá*. Backend chỉ trả tiền từng thứ và FE không được cộng tiền.
+
+**Acceptance.** (test trước)
+- A1 — `GET /owner-period-summary` thêm `purchase_total`: số thứ có gợi ý mua > 0, tổng `estimated_cost_vnd` của các thứ ấy, số thứ
+  chưa có giá, số thứ chưa tính được. Tổng bằng đúng phép cộng các dòng `supply` cùng phản hồi. Test có thứ đủ giá, thiếu giá, `null`, đã đủ.
+- A2 — Không thứ nào cần mua: 0 và 0, không `null`. Mô tả hợp đồng ghi *gợi ý, chủ quán quyết; không cất* (I-025). Các trường cũ giữ
+  nguyên. Bx-1, Bx-2.
+
+**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/`, hợp đồng và type như TQ3-06.
+
+<a id="tq3-08"></a>
+## TQ3-08 — BE: số đơn của chính ngày ấy theo từng nửa giờ
+
+**Vì sao.** `GET /day-rhythm` chỉ có mức thường. Khối *Giờ có khách* cần đơn hôm nay ở mỗi ô để so.
+
+**Acceptance.** (test trước)
+- A1 — Mỗi ô của `GET /day-rhythm` thêm số đơn của **chính** `sale_date`; ô chưa bắt đầu hoặc ngày ở tương lai là `null`, ô đã bắt đầu
+  không có đơn là 0. Kèm khoảng đông nhất và giờ vắng của chính ngày ấy theo đúng luật ADR-165 điểm 5–6, `null` khi ngày chưa hết giờ bán.
+- A2 — Claude ghi *Sửa đổi* ADR-165 trước khi viết code: đơn của ngày đang chạy đếm cả đơn đã duyệt chưa thu tiền, bỏ đơn huỷ và đơn chờ
+  duyệt, vì luật ngày mẫu (chỉ đơn có hoá đơn) làm bàn đang ăn biến mất. Test: bàn chưa thu, đơn chờ duyệt, đơn huỷ, đơn ngoài
+  06:00–11:00, mốc đúng 06:30.
+- A3 — Mức thường, ngày mẫu, *Đông nhất*, *Vắng từ* cũ không đổi một số nào. Bx-1, Bx-2.
+
+**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/nhipngay/`, `docs/decisions.md`, hợp đồng và
+type như TQ3-06.
+
+<a id="tq3-09"></a>
+## TQ3-09 — BE: bánh, trứng, giò đã bán; đơn mỗi kênh; suất hay món lẻ
+
+**Vì sao.** Ba thứ v3 bày mà T-530 tưởng đã có. Phép đếm thành phần ở đây cũng là phép của TQ3-10, nên chỉ viết một lần.
+
+**Acceptance.** (test trước)
+- A1 — `PeriodSummaryNumbers` thêm `sold_components`: mỗi thành phần tên và số cái, lấy từ thành phần đã chụp của **đúng** tập đơn
+  `best_sellers` đang dùng (đơn có hoá đơn, không huỷ), kể cả suất con của combo. Test: suất trứng ra 1 trứng và 4 bánh, combo, đơn huỷ.
+- A2 — `ChannelRevenue` thêm `order_count`; bốn kênh cộng lại bằng `order_count` của kỳ. Test.
+- A3 — `SummaryItem` thêm cờ *suất*: món có từ hai loại thành phần trở lên ([shop-facts][sf] §4.5: *bếp làm ra nhiều thứ hơn tên món*). Không
+  suy theo tên. Cách chia này là cách đọc của Claude theo bản thử. Test bảy dòng của §4.5.
+- A4 — `GET /sale-days/{sale_date}/summary` và mọi số cũ giữ nguyên (test T-347 đứng nguyên). Bx-1, Bx-2.
+
+**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/`, hợp đồng và type như TQ3-06.
+
+<a id="tq3-10"></a>
+## TQ3-10 — BE: món nên chuẩn bị cho ngày mai
+
+**Vì sao.** Chủ repo chốt 2026-12-23 (U-153): trung bình **bốn ngày cùng thứ gần nhất**.
+
+**Acceptance.** (test trước)
+- A1 — Cửa đọc mới (đề xuất `GET /next-day-prep`) trả ngày mai theo ngày bán, bốn ngày mẫu, số ngày tính, trung bình mỗi thành phần và mỗi
+  món · combo. Ngày mẫu và luật *chỉ chia cho ngày có bán* dùng lại của ADR-165 điểm 1 và 4; phép đếm là của TQ3-09, không chép SQL thứ hai.
+- A2 — Trung bình làm tròn về số nguyên gần nhất, nửa xa 0, tính trên tổng rồi mới chia. Không ngày nào có bán: trung bình `null`, không
+  phải 0. Test: đủ bốn ngày, một ngày nghỉ, không ngày nào, món mới chỉ bán một ngày, món đã ngừng bán không vào danh sách.
+- A3 — Mô tả ghi *gợi ý, chủ quán quyết*; không cất, không đụng sổ nguyên liệu, không quy ra kg (I-025). Bx-1, Bx-2.
+
+**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/` hoặc gói mới Claude chọn lúc viết phiếu,
+hợp đồng và type như TQ3-06.
+
+<a id="tq3-11"></a>
+## TQ3-11 — BE: đề xuất theo ngày, bảy luật N1–N7
+
+**Vì sao.** Chủ repo duyệt cả bảy luật 2026-12-23 (U-152). Luật ở backend để ngưỡng chỉ có một chỗ.
+
+**Acceptance.** (test trước)
+- A1 — Cửa đọc mới (đề xuất `GET /owner-day-proposals`) trả ngày bán, giờ đọc và danh sách `{rule_code, params}` đúng bảng ở
+  [ADR-175][adr] điểm 6: điều kiện, lúc xét, ngưỡng, thứ tự. Mỗi luật nhiều nhất một mục; không luật nào bật là `[]`.
+- A2 — Mỗi luật có ca **bật**, ca **không bật ngay dưới ngưỡng** và ca **thiếu dữ liệu thì không bật**: N2 chưa khai hoặc chưa đặt số, N4 không
+  có giờ vắng, N5 · N6 không có ngày mẫu. N7: 9 phút không, 10 phút có; bàn gọi thêm chỉ tính từ đơn **còn thiếu món** cũ nhất.
+- A3 — Chỉ N1 mang tên người, và chỉ người đã báo nghỉ, chưa huỷ báo nghỉ. Test đọc cả phản hồi: không tên hay mã người nào khác, không
+  điểm, không so người với người.
+- A4 — N4–N6 dùng chung số của TQ3-08; R1–R6 không đổi. Bx-1, Bx-2.
+
+**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongquan/`, hợp đồng và type như TQ3-06.
+
+<a id="tq3-12"></a>
+## TQ3-12 — Ba ô bánh · trứng · giò, đơn mỗi kênh, *Suất* và *Món lẻ*
+
+**Vì sao.** Đắp phần TQ3-02 và TQ3-05 chừa lại, khi TQ3-09 đã có số.
+
+**Acceptance.**
+- A1 — Ba ô ở khối doanh thu từ `sold_components`, xếp loại bằng đúng hàm `cotVanHanh`; thành phần khác (canh) bày trong ngăn. Test.
+- A2 — Ngăn *Đã bán hôm nay* ghi số đơn mỗi kênh. Ba dòng nhiều nhất chỉ lấy *suất*; ngăn và phần kỳ chia *Suất* · *Món lẻ* · *Combo* theo cờ
+  backend, giữ thứ tự backend trong mỗi nhóm. Test. Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-02, thêm `khoi-doanh-thu-ky.tsx`.
+
+<a id="tq3-13"></a>
+## TQ3-13 — *Giờ có khách*: hôm nay chồng lên ngày thường
+
+**Vì sao.** Trả lời *mấy giờ có khách, đông lúc nào*, và hôm nay có khác thường không.
+
+**Acceptance.**
+- A1 — Mười cột, hôm nay chồng lên mức thường; chạm một cột đọc *{giờ}: N đơn. Thường M đơn*; ô đang chạy ghi *bây giờ* và *cho cả nửa giờ*;
+  ô chưa tới ghi *chưa tới giờ*. Mỗi cột là nút có tên đủ câu, hộp chạm ≥ 44 px chiều cao. Test.
+- A2 — Đang bán: câu *{Thứ} thường đông nhất …, vắng từ …*; hết giờ: *Hôm nay đông nhất …* từ số backend, FE không tự tìm giờ đông. Không ngày
+  mẫu nào thì nói chưa có ngày để so. Test.
+- A3 — Ngăn bảng số, hai tab hôm nay · ngày mai, câu *số đếm theo đơn, không theo đầu người*. Màu theo token, có chú giải bằng chữ.
+  Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `nhip-ngay.tsx` (chỉ tách phần dùng chung).
+
+<a id="tq3-14"></a>
+## TQ3-14 — *Chuẩn bị ngày mai*
+
+**Vì sao.** Sáu việc cho hôm sau đang rải ở nhiều trang.
+
+**Acceptance.**
+- A1 — Sáu dòng theo v3, mỗi dòng mở ngăn của nó: mua (số thứ, tổng tiền từ `purchase_total`, số thứ chưa có giá), người (đi làm trên tổng,
+  ai báo nghỉ), món (TQ3-10), giờ đông · vắng của ngày mai, việc giao hạn ngày mai, số tối thiểu (TQ3-06). Ngày mai là `sale_date` + 1. Test.
+- A2 — Nhãn *Còn N việc* đếm đúng ba thứ: còn thứ cần mua, có người báo nghỉ, chưa đặt số tối thiểu; không còn thì *Đã xong*. Nguồn lỗi thì
+  không ghi *Đã xong*. Test từng tổ hợp.
+- A3 — Ngăn món: bảng *hôm nay · mai* cho bếp làm và khách gọi, `null` là *Chưa có ngày để tính*, câu *gợi ý, chủ quán quyết*. Ngăn người
+  không gợi ý tên ai đứng thay ([shop-facts][sf] §8.12 lượt bốn điểm 2). Ngăn số tối thiểu ghi cho ngày mai bằng form cũ. Test.
+- A4 — Dòng *Đặt số tối thiểu cho mai* ở `/chu-quan/hom-nay` đọc được xong hay chưa. Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `hom-nay.tsx`, `du-lieu-hom-nay.ts`, `form-toi-thieu.tsx`.
+
+<a id="tq3-15"></a>
+## TQ3-15 — *Hiệu quả và đề xuất*; bỏ khối *N việc cần để ý*
+
+**Vì sao.** Đề xuất theo ngày là chỗ cuối cùng nhận việc của khối bị bỏ.
+
+**Acceptance.**
+- A1 — Ba ô tiền mỗi người · đơn mỗi người (số backend của `period=day`) · việc giao xong. `null` là *Chưa tính được*. Test.
+- A2 — Đề xuất theo thứ tự backend, câu ghép ở FE từ `rule_code` và `params`, mỗi câu mở đúng ngăn hoặc trang căn cứ; không có thì *Không có gì
+  phải để ý thêm.*; luôn có câu *Đề xuất là gợi ý, chủ quán quyết.* FE không giữ ngưỡng nào. Test đủ bảy mã.
+- A3 — Lập bảng từng cờ `CanChuY` đang báo → nhãn hoặc câu nào thay (ghi vào bàn giao), mỗi dòng một test; đủ bảng mới gỡ `CanChuY`,
+  `can-chu-y.tsx` và neo `ln-*`. Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `can-chu-y.tsx`, `khoi-nguoi-lam-ky.tsx`, `khoi-de-xuat-ky.tsx`.
+
+<a id="tq3-16"></a>
+## TQ3-16 — Nghiệm thu so với v3, đóng lane
+
+**Acceptance.**
+- A1 — Chạy trang thật trên dữ liệu bán thử, 390 px sáng · tối và 1280 px, ba lúc xem, từng nguồn lỗi; đi hết bảng đối chiếu, mỗi dòng *khớp*
+  hoặc *khác, vì sao*. Đo tràn ngang, nút ≥ 44 px, focus của mọi ngăn.
+- A2 — Đối chiếu số trên trang với phản hồi API cùng lúc đọc; tiền ngày bằng tổng bốn kênh.
+- A3 — Dòng §1 · §2 · §4 viết lại thành một mô tả v3, bỏ câu cũ; hàm và component chết đã gỡ; sổ chuyển sang `work/backlog_done/`, sửa dòng §2
+  của `CLAUDE.md`. `./scripts/gate.sh` xanh.
+
+**Ai làm.** Claude; L1. **Scope.** `fe/src/app/chu-quan/`, `docs/product/4-fe/01-khung-fe.md`, `CLAUDE.md`, `work/`.
+
+[v3]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html
+[v2]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v2.html
+[sf]: ../master_plan/shop-facts.md
+[adr]: ../docs/decisions.md
+[khung]: ../docs/product/4-fe/01-khung-fe.md
+[api]: ../docs/product/3-be/openapi.yaml
