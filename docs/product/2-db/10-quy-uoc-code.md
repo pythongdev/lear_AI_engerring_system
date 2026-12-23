@@ -415,10 +415,10 @@ phương án bị loại: `docs/decisions.md` **ADR-083**. `QC-11`…`QC-14` s�
 repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; các vế *chuyển tiếp* trong từng mục hết hạn
 ở task được nêu. Hai chữ *ô ghi* · *cửa ghi*: **ADR-082** điểm 1. Hai chữ *ô ghi* · *cửa ghi*: **ADR-082** điểm 1.
 
-### QC-11 — Go 1.27.2, một module ở `be/`, phụ thuộc ghim
+### QC-11 — Go 1.27.5, một module ở `be/`, phụ thuộc ghim
 
 - **Quy ước:** backend là **một** module Go ở `be/`, đường dẫn module `banhcuon/be`. Dòng `go` của
-  `be/go.mod` ghim **`go 1.27.2`**, đúng bản dùng ở máy phát triển, bộ kiểm và máy chạy thật. Lệnh `go` cũ hơn
+  `be/go.mod` ghim **`go 1.27.5`**, đúng bản dùng ở máy phát triển, bộ kiểm và máy chạy thật. Lệnh `go` cũ hơn
   tự tải đúng bản ấy (`GOTOOLCHAIN=auto`, mặc định). Không dòng `toolchain` riêng. Lên bản mới là sửa dòng `go`
   **và** mục này trong cùng một lượt. Bản ghim của phụ thuộc:
 
@@ -436,7 +436,7 @@ repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; cá
   hai bản code khác nhau từ cùng một file `.sql`, và phép so của `verify.sh` đỏ ở máy này, xanh ở máy kia.
 - **Phép kiểm:**
   ```sh
-  grep -Eqx 'go 1\.27\.2' be/go.mod 2>/dev/null || echo "be/go.mod không ghim dòng 'go 1.27.2'"
+  grep -Eqx 'go 1\.27\.5' be/go.mod 2>/dev/null || echo "be/go.mod không ghim dòng 'go 1.27.5'"
   grep -Eq '^(require )?[[:space:]]*github.com/jackc/pgx/v5 v5\.11\.0( |$)' be/go.mod 2>/dev/null || echo "be/go.mod không ghim github.com/jackc/pgx/v5 v5.11.0"
   grep -Eq '^(require )?[[:space:]]*github.com/gin-gonic/gin v1\.12\.0( |$)' be/go.mod 2>/dev/null || echo "be/go.mod không ghim github.com/gin-gonic/gin v1.12.0"
   grep -Eq '^[[:space:]]*(require[[:space:]]+)?github.com/sqlc-dev/sqlc v1\.31\.1( |$)' be/go.mod 2>/dev/null || echo "be/go.mod không ghim github.com/sqlc-dev/sqlc v1.31.1"
@@ -444,8 +444,8 @@ repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; cá
   grep -q '^module banhcuon/be$' be/go.mod 2>/dev/null || echo "be/go.mod không khai module banhcuon/be"
   [ -f be/go.sum ] || echo "thiếu be/go.sum"
   ```
-- **Nguồn:** ngôn ngữ — `QC-09`; module là phiên chọn 2026-10-06 (**ADR-083**); Go 1.27.2 và bản ghim của
-  gin, sqlc, pgx là **chủ repo duyệt 2026-10-10** (**ADR-093** điểm 1; Claude tra `proxy.golang.org`, `go.dev/dl`
+- **Nguồn:** ngôn ngữ — `QC-09`; module là phiên chọn 2026-10-06 (**ADR-083**); Go 1.27.5 là **chủ repo
+  yêu cầu 2026-12-23** để vá lỗ hổng (`T-534`, trước đó 1.27.2); bản ghim của gin, sqlc, pgx là **chủ repo duyệt 2026-10-10** (**ADR-093** điểm 1; Claude tra `proxy.golang.org`, `go.dev/dl`
   cùng ngày).
 
 ### QC-12 — Web bằng Gin v1.12.0, chỉ ở tầng handler; mỗi đường gọi một dòng đăng ký viết liền
@@ -690,6 +690,7 @@ repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; cá
 | `T-163` | **2026-10-12** — không đổi luật; `sanxuat` chuyển. Ghi cho miền sau (`QC-13`), Claude thử với sqlc v1.31.1: hàm `arg` · `narg` của sqlc và cột `x.*` bị sqlc viết lại trong code sinh nên Gate 1f báo *lệch nguồn* — dùng `$N` có ép kiểu và liệt kê cột; dòng chú thích ở cột 0 **trong** thân câu bị bỏ, dòng thụt vào thì giữ — thụt chú thích vào; sqlc không sinh tham số null từ `$N::bigint`, nên câu cần null dùng cờ `$N::boolean` hoặc mã 0 khi mã thật bắt đầu từ 1 và handler từ chối ≤ 0 |
 | `T-164` | **2026-10-12** — không đổi luật; `don` chuyển, miền cuối cùng — `be/cmd/server/` không còn đường nào sau `NoRoute`, adapter chờ `T-165` gỡ. Ghi thêm (`QC-13`), Claude thử với sqlc v1.31.1: tham số trong `nullif($N, '')` không ép kiểu sinh `interface{}` — truyền chuỗi Go thì PostgreSQL vẫn suy `text` như trước; tên file `.sql` trùng ở hai thư mục cửa (`be/internal/don/sql/duyet/khoa_don.sql` · `be/internal/don/sql/tu_choi/khoa_don.sql`) gộp vào một file sinh, hợp lệ khi `-- name:` khác nhau |
 | `T-165` | **2026-10-12** — giai đoạn chuyển tiếp kết thúc: `QC-12` bỏ `ServeMux` · `gin.WrapH` · `NoRoute` (Gate 1g đỏ ở `.HandleFunc(` · `.Handle(`), thêm phép kiểm adapter; `QC-13` luật `-- name:` và mục `sqlc.yaml` cho mọi miền có `sql/` (Gate 1f đỏ khi thiếu), thêm phép kiểm `embed`; `QC-14` bỏ vế *chưa chuyển*, thêm phép kiểm `sql/` ⇒ `sqlcgen` |
+| `T-534` | **2026-12-23** — `QC-11` lên `go 1.27.5`, vá lỗ hổng `govulncheck` báo |
 | `P4-02` | **2026-10-13** — `QC-08` dòng `fe/`; `QC-09` trỏ `QC-18`; thêm `QC-18` (frontend) |
 | `P4-03`…`P4-12` | `QC-18` bản ghim, lệnh và cấu hình Next; nối `fe/` vào cổng ở `P4-03` |
 | `P3-04`…`P3-14` | `QC-13` cửa ghi và Gate 1f · `QC-15` kết nối · `QC-16` chạy test bằng `scripts/be-check.sh` · `QC-17` tên test |

@@ -169,6 +169,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] NV2-03 **Chưa tick công được ngay ở danh sách, phải mở hồ sơ tìm ngày** — L1, Codex làm, Claude duyệt, sau NV2-02, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-03); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): `NutOCong` + `FormHuyCong` dùng chung; 4 ca test *NV2-03*; Ax-2/Ax-3 dồn sang NV2-09
 - [x] NV2-02 **Nhân viên còn bốn thẻ số mỗi thẻ một nút Đọc lại và sáu dòng chi tiết mỗi người** — L1, Codex làm, Claude duyệt, sau NV2-01, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-02); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, nhánh `NV2`, chưa duyệt độc lập): `NguoiLamNhanVien` thay `TongQuanNhanVien` + bảng; test màn 180 đạt, 1 ca cột đánh giá tạm skip chờ NV2-04; Ax-2/Ax-3 (ảnh, đo Playwright) chưa chạy, gom ở NV2-09
 - [x] NV2-01 **Bản thiết kế Nhân viên v2 còn tám câu để mở, chưa có ADR đổi bố cục và dòng §2 chưa trỏ đích v2** — L1, Claude hỏi chủ repo, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-01); **xong 2026-12-22**: chủ repo chọn đề xuất ở cả tám câu, ADR-172, dòng §2 *đích v2*
+- [x] T-534 **Backend dùng Go và thư viện có lỗ hổng đã công bố, `govulncheck` báo 15** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-534); **xong 2026-12-23**: Go 1.27.5, `x/net` 0.64.0, `x/text` 0.44.0, `quic-go` 0.59.1, quét lại còn 0
 - [x] T-533 **Cách tính tiền công theo giờ và lời lãi trong ngày chưa có lời, phần mới của v3 chưa có bước** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-533); **xong 2026-12-23**: đóng U-154, U-155, bản thử lượt năm, mở TQ3-17…TQ3-23
 - [x] T-532 **Bản thử Tổng quan v3 chưa có nguyên liệu, con người ở đầu trang, chưa có giờ về, tiền công, lời lãi** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-532); **xong 2026-12-23**: bản thử lượt bốn, mở U-154, U-155, ADR-175 sửa thứ tự khối
 - [x] T-531 **Bản thử Tổng quan v3 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-23 theo phiếu của chủ repo · [chi tiết](#t-531); **xong 2026-12-23**: đóng U-152, U-153, ADR-175, sổ `work/backlog-tong-quan-v3.md`, mười sáu bước TQ3-01…TQ3-16 ở Ready
@@ -1324,6 +1325,21 @@ không có mã này nên rơi vào câu mặc định *"Chưa gửi được phi
 - A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì
   báo nhân viên; giỏ giữ nguyên. Chữ cụ thể do người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật). Test FE.
 - A2 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
+<a id="t-534"></a>
+### T-534 — Vá Go và thư viện backend theo `govulncheck`
+
+Chủ repo 2026-12-23: *"Nâng Go lên 1.27.5 cùng vài thư viện, vì công cụ quét báo 15 lỗ hổng mà backend có dùng tới."* Thực hiện: Claude, worktree
+`../lean_wt/T-534`, nhánh `T-534`, nền `bff6f222`. Chưa có người duyệt độc lập. Chỉ đổi phiên bản, không đổi code Go.
+
+Acceptance:
+- A1 — `govulncheck ./...` không còn lỗ hổng nào mà code đi tới.
+- A2 — Chỉ nâng thư viện có lỗ hổng và gói chúng bắt buộc kéo theo; gin, pgx, sqlc giữ bản ghim.
+- A3 — `QC-11` và Dockerfile mẫu cùng bản Go với `be/go.mod`; `./scripts/gate.sh` xanh (có test backend trên PostgreSQL thật).
+
+**Đã kiểm.** Quét bằng `GOTOOLCHAIN=go1.27.5 go run golang.org/x/vuln/cmd/govulncheck@latest ./...` trong `be/`: *No vulnerabilities found*. Phải đặt
+`GOTOOLCHAIN`, không thì công cụ dựng bằng Go cũ hơn và không đọc được code. Chỉ lên Go 1.27.5 thì còn 8, ở `x/net`, `x/text`, `quic-go`. `x/net`
+0.64.0 đòi `x/text` ≥ 0.44.0, nên không dùng 0.41 như báo cáo ghi; kéo theo `x/crypto` 0.60.0, `x/sync` 0.25.0, `x/sys` 0.50.0.
+
 <a id="t-533"></a>
 ### T-533 — Lời cho cách tính tiền công, lời lãi; bản thử lượt năm; bước TQ3-17…TQ3-23
 

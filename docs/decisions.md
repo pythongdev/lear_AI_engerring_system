@@ -6548,6 +6548,7 @@ từ dự án khác, nên năm điểm giữ tiền và dữ liệu đúng (kế
    `github.com/sqlc-dev/sqlc v1.31.1` là **công cụ**, ghim bằng dòng `tool` của `be/go.mod` và chạy
    `go tool sqlc` · `github.com/jackc/pgx/v5 v5.11.0` giữ, sqlc sinh với `sql_package: pgx/v5` ·
    golang-migrate `v4.20.1` (image ở `compose.yaml`). Thay điểm 6 của ADR-083.
+   *Sửa đổi 2026-12-23 (chủ repo, `T-534`):* Go lên `1.27.5` để vá lỗ hổng; các bản ghim khác giữ nguyên.
 2. **Truy cập database: pgx v5 và code sqlc sinh từ chính file `.sql`.** Thay điểm 1 của ADR-083 ở vế *không
    sinh code*. Vế còn lại giữ nguyên: mỗi câu ghi là **một** file `.sql` dưới `be/internal/<miền>/sql/<cửa>/`,
    và thư mục ấy là cửa ghi của ADR-082 điểm 1. Thêm: mỗi file mang đúng một dòng `-- name:`, tên duy nhất

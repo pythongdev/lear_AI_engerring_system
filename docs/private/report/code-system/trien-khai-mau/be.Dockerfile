@@ -1,5 +1,5 @@
 # MẪU ĐỀ XUẤT (pha 5, T-109 chưa mở). Context build: gốc repo.
-FROM golang:1.27.2-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
 COPY be/go.mod be/go.sum ./
 RUN go mod download
