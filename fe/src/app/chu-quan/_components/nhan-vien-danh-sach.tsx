@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type RefObject } from "react";
+import { useId, useRef, useState, type RefObject } from "react";
 import { Badge } from "@/components/ui/badge";
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
@@ -26,6 +26,8 @@ type DuLieu = {
 type TrangThaiDoc = { isError: boolean; data?: unknown };
 const docDuoc = (query: TrangThaiDoc) => !query.isError && query.data !== undefined;
 const chuaDoc = (query: { isError: boolean }) => query.isError ? "Chưa đọc được" : "Đang đọc…";
+/** Chữ đầu của hai tiếng cuối tên: *Nguyễn Thị Hoa* → *TH*. */
+const chuDau = (ten: string) => ten.trim().split(/\s+/).slice(-2).map((t) => t[0]).join("").toUpperCase();
 type Loc = "tat-ca" | "co-di-lam" | "chua-tick" | "can-chu-y";
 
 // NV2-02 (ADR-172): bốn ô lọc thay bốn thẻ số, ba dạng xem, mỗi người một dòng; nhãn chỉ khi có chuyện.
@@ -37,6 +39,7 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
   const [loc, setLoc] = useState<Loc>("tat-ca");
   const [dang, setDang] = useState<DangXem>("danh-sach");
   const [thongBao, bao] = useState("");
+  const danhSach = useRef<HTMLUListElement>(null);
   const profiles = hoSo.data?.staff_profiles;
   const accounts = taiKhoan.data?.accounts;
   const quaHan = docDuoc(viec) ? demQuaHan(viec.data!.assigned_tasks, new Date()) : undefined;
@@ -62,12 +65,13 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
     const account = accounts?.find((t) => t.person_id === p.person_id);
     const o = oCong?.find((c) => c.worker_person_id === p.person_id);
     const vai = !docDuoc(taiKhoan) ? chuaDoc(taiKhoan) : tenVai(account?.role_code ?? null) ?? "Chưa có tài khoản";
-    const nhan: string[] = [];
+    // Màu qua token và luôn kèm chữ (ADR-152 điểm 4).
+    const nhan: { chu: string; kieu: "destructive" | "outline"; lop?: string }[] = [];
     const n = quaHan?.get(p.person_id) ?? 0;
-    if (n) nhan.push(`${n} việc quá hạn`);
-    if (docDuoc(daoTao) && canHoc.has(p.person_id)) nhan.push("Cần đào tạo");
-    if (account?.status === "khoa") nhan.push("Đã khoá");
-    if (!o && homNayHuy?.some((c) => c.worker_person_id === p.person_id)) nhan.push("Ô công đã huỷ");
+    if (n) nhan.push({ chu: `${n} việc quá hạn`, kieu: "destructive" });
+    if (docDuoc(daoTao) && canHoc.has(p.person_id)) nhan.push({ chu: "Cần đào tạo", kieu: "outline", lop: "border-transparent bg-brand-soft text-brand-soft-foreground" });
+    if (account?.status === "khoa") nhan.push({ chu: "Đã khoá", kieu: "outline" });
+    if (!o && homNayHuy?.some((c) => c.worker_person_id === p.person_id)) nhan.push({ chu: "Ô công đã huỷ", kieu: "outline" });
     const congChu = !coCong ? chuaDoc(cong) : o ? o.arrived_at ? `✓ ${gioVietNam(o.arrived_at)}` : "Có" : "Chưa tick";
     return { p, vai, nhan, congChu, o };
   });
@@ -77,10 +81,32 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault(); mo(duongHoSo(p.person_id));
     }}>{p.display_name}</a>;
+  type Dong = NonNullable<typeof ds>[number];
+  const dongNguoi = ({ p, vai, nhan, congChu, o }: Dong) => <li key={p.person_id} data-person={p.person_id}
+    className={`${dang === "the" ? `${theSatMep} rounded-lg border p-3 max-sm:border-x-0` : "px-4 py-2"} ${chon === p.person_id ? "bg-muted/50" : ""}`}>
+    <div className="flex items-center gap-3">
+      {dang !== "gon" && <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-muted font-semibold">{chuDau(p.display_name)}</span>}
+      <div className="min-w-0 flex-1">
+        {xem(p)}
+        {dang !== "gon" && <p className="text-sm text-muted-foreground">{vai}</p>}
+        {nhan.length > 0 && <ul aria-label={`Cần chú ý · ${p.display_name}`} className="mt-1 flex flex-wrap gap-1">
+          {nhan.map((t) => <li key={t.chu}><Badge variant={t.kieu} className={t.lop}>{t.chu}</Badge></li>)}</ul>}
+      </div>
+      {coCong ? <NutOCong nguoi={p} o={o} huy={homNayHuy?.filter((c) => c.worker_person_id === p.person_id)} ngay={homNay} homNay={homNay} bao={bao} chu={o ? congChu : "Tick"}
+        focusThay={() => danhSach.current?.querySelector<HTMLElement>(`[data-person="${p.person_id}"] button`) ?? tieuDe.current}
+        nut={o ? { variant: "outline", className: "rounded-full border-success bg-success/10 px-3 hover:bg-success/20 dark:border-success dark:bg-success/20 dark:hover:bg-success/30" } : { className: "px-3" }}
+        nhan={o ? `Ô công hôm nay ${p.display_name}: ${congChu}` : `Tick có đi làm ${p.display_name} hôm nay`} />
+        : <span className="shrink-0 text-sm">{congChu}</span>}
+    </div>
+  </li>;
+  // Gọn chia nhóm theo ô công hôm nay như bản thử v2; ô công chưa đọc được thì không chia đoán.
+  const nhomGon = dang === "gon" && coCong && ds ? ([["Có đi làm hôm nay", ds.filter((d) => d.o)], ["Chưa tick", ds.filter((d) => !d.o)]] as [string, Dong[]][])
+    .filter(([, nhom]) => nhom.length > 0) : null;
   return <section aria-labelledby={id} data-component="DanhSachNhanVien" className="min-w-0 space-y-3">
     <h2 id={id} ref={tieuDe} tabIndex={-1} className={`text-xl font-semibold ${leChu}`}>Người làm</h2>
-    <BoChonLocCham nhan="Lọc người làm" className={`flex flex-wrap gap-2 ${leChu}`} dangChon={dangLoc} chon={(ma) => setLoc(ma as Loc)}
-      cacMuc={cacLoc.map((l) => ({ ma: l.ma, disabled: !l.f, ten: <>{l.ten} <span className="tabular-nums">{l.so ?? "–"}</span></> }))} />
+    <BoChonLocCham nhan="Lọc người làm" className={`grid grid-cols-4 gap-1 sm:max-w-xl [&_button]:h-auto [&_button]:min-w-0 [&_button]:justify-start [&_button]:px-2 [&_button]:py-1.5 ${leChu}`} dangChon={dangLoc} chon={(ma) => setLoc(ma as Loc)}
+      cacMuc={cacLoc.map((l) => ({ ma: l.ma, disabled: !l.f, ten: <span className="flex flex-col-reverse items-start leading-5">{l.ten}{" "}
+        <span className={`text-xl tabular-nums ${l.ma === "can-chu-y" && l.so && dangLoc !== l.ma ? "text-brand" : ""}`}>{l.so ?? "–"}</span></span> }))} />
     <p className={`text-sm text-muted-foreground ${leChu}`}>
       {profiles && (docDuoc(taiKhoan)
         ? `Vai: ${[...vaiTram.filter((v) => demVai.has(v.ma)).map((v) => `${v.ten}: ${demVai.get(v.ma)}`), `Chưa có tài khoản: ${demVai.get(null) ?? 0}`].join(" · ")}`
@@ -88,27 +114,15 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
       {profiles && <br />}Ô công do chủ quán tick, không phải số người đang ở quán.
     </p>
     {thongBao && <p role="status" className={leChu}>{thongBao}</p>}
-    <ChuyenDangXem nhan="Dạng xem người làm" dangChon={dang} chon={setDang} className={leChu} />
+    <ChuyenDangXem nhan="Dạng xem người làm" dangChon={dang} chon={setDang} className="max-sm:mx-3 sm:max-w-md" />
     {!profiles && <p role="status" className={leChu}>{hoSo.isError ? "Chưa đọc được danh sách nhân viên." : "Đang đọc danh sách nhân viên…"}</p>}
     {profiles?.length === 0 && <p className={leChu}>Chưa có người làm nào.</p>}
     {profiles && profiles.length > 0 && ds?.length === 0 && <p className={leChu}>Không có ai trong nhóm này.</p>}
-    {!!ds?.length && <ul aria-label="Danh sách nhân viên" data-dang={dang}
+    {!!ds?.length && <ul ref={danhSach} aria-label="Danh sách nhân viên" data-dang={dang}
       className={dang === "the" ? "grid gap-3 sm:grid-cols-2 xl:grid-cols-3" : "divide-y border-y"}>
-      {ds.map(({ p, vai, nhan, congChu, o }) => <li key={p.person_id} data-person={p.person_id}
-        className={`${dang === "the" ? `${theSatMep} rounded-lg border p-3` : "px-4 py-2"} ${chon === p.person_id ? "bg-muted/50" : ""}`}>
-        <div className="flex items-center gap-3">
-          {dang !== "gon" && <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-muted font-semibold">{p.display_name.slice(0, 1)}</span>}
-          <div className="min-w-0 flex-1">
-            {xem(p)}
-            {dang !== "gon" && <p className="text-sm text-muted-foreground">{vai}</p>}
-            {nhan.length > 0 && <ul aria-label={`Cần chú ý · ${p.display_name}`} className="mt-1 flex flex-wrap gap-1">
-              {nhan.map((t) => <li key={t}><Badge variant="outline">{t}</Badge></li>)}</ul>}
-          </div>
-          {coCong ? <NutOCong nguoi={p} o={o} huy={homNayHuy?.filter((c) => c.worker_person_id === p.person_id)} ngay={homNay} homNay={homNay} bao={bao} chu={o ? congChu : "Tick"}
-            nhan={o ? `Ô công hôm nay ${p.display_name}: ${congChu}` : `Tick có đi làm ${p.display_name} hôm nay`} />
-            : <span className="shrink-0 text-sm">{congChu}</span>}
-        </div>
-      </li>)}
+      {nhomGon ? nhomGon.map(([ten, nhom]) => <li key={ten}>
+        <h3 className="bg-muted/50 px-4 py-2 text-sm font-medium text-muted-foreground">{ten} · {nhom.length}</h3>
+        <ul aria-label={ten} className="divide-y border-t">{nhom.map(dongNguoi)}</ul></li>) : ds.map(dongNguoi)}
     </ul>}
   </section>;
 }

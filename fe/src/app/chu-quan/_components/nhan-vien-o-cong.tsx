@@ -11,9 +11,11 @@ import { gioVietNam, ngayHien, vungCham, type HoSo } from "./nhan-vien-hien-thi"
 // NV2-03 (ADR-172 điểm 9): nút công mở ngăn ô công của một ngày — chưa có ô sống thì tick (giờ đến tuỳ chọn, nút Bây giờ chỉ
 // cho hôm nay), có ô sống thì xem giờ và huỷ có ghi chú bắt buộc; ô đã huỷ của ngày đứng sau ô sống. NV2-05: mỗi ngày của lịch
 // tháng cũng là nút này (`nut` đổi cách bày của nút).
-export function NutOCong({ nguoi, o, huy = [], ngay, homNay, bao, chu, nhan, nut }: {
+export function NutOCong({ nguoi, o, huy = [], ngay, homNay, bao, chu, nhan, nut, focusThay }: {
   nguoi: HoSo; o: OCong | undefined; huy?: OCong[]; ngay: string; homNay: string; bao: (m: string) => void; chu: ReactNode; nhan: string;
   nut?: Omit<ComponentProps<typeof Button>, "onClick" | "children">;
+  /** Nơi nhận focus khi ghi xong mà dòng đã đổi chỗ (nhóm Gọn, ô lọc). */
+  focusThay?: ComponentProps<typeof NganDay>["focusThay"];
 }) {
   // Nhớ lúc mở ngày có ô sống hay chưa: đọc lại làm ngăn đổi từ tick sang huỷ (hay ngược lại) thì form cũ mất cùng lời báo.
   const [mo, setMo] = useState<{ coO: boolean } | null>(null);
@@ -24,7 +26,7 @@ export function NutOCong({ nguoi, o, huy = [], ngay, homNay, bao, chu, nhan, nut
   return <>
     <Button type="button" variant={o ? "secondary" : "outline"} {...nut} className={cn("min-h-11 min-w-11 shrink-0 tabular-nums", nut?.className)} aria-label={nhan}
       onClick={() => { baoCaHai(""); setMo({ coO: !!o }); }}>{chu}</Button>
-    <NganDay open={!!mo} onOpenChange={(open) => { if (!open) dong(); }} className={vungCham}
+    <NganDay open={!!mo} onOpenChange={(open) => { if (!open) dong(); }} className={vungCham} focusThay={focusThay}
       tieuDe={`${nguoi.display_name} · ${hom ? "hôm nay " : ""}${ngayHien(ngay)}`}>
       <div data-component="OCongHomNay" className="space-y-3">
         {loiBao && mo && mo.coO !== !!o && <p role="status">{loiBao}</p>}

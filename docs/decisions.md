@@ -10483,7 +10483,7 @@ chính — điều ADR-152 điểm 7 bảo phải hỏi chủ repo trước.
 - *Giữ bảng tám cột ở màn rộng.* Hai cách bày cho một danh sách, chủ repo chọn bỏ.
 - *Giữ danh sách 31 dòng.* Chủ repo chọn lưới bảy cột.
 
-**Applies to:** `NV2-01`…`NV2-09` (`work/backlog-nhan-vien-v2.md`) · ADR-152 · ADR-102 · ADR-109 · ADR-166 ·
+**Applies to:** `NV2-01`…`NV2-09` (`work/backlog_done/backlog-nhan-vien-v2.md`) · ADR-152 · ADR-102 · ADR-109 · ADR-166 ·
 `docs/product/4-fe/01-khung-fe.md` §1 và §2 dòng `/chu-quan/nhan-vien`.
 
 ## ADR-173 — Nhận xét của một phiên bàn là hai sổ: sao của khách theo khoá máy và mã phiên ngẫu nhiên, chữ của người quán theo người; cùng hạn hết ngày bán, chỉ chủ quán ẩn có lý do

@@ -15,7 +15,7 @@ export function ViecDuocGiao({ nguoi }: { nguoi: number }) {
   const query = useViec(nguoi);
   const now = new Date();
   const tasks = query.data?.assigned_tasks.filter((t) => t.assignee_person_id === nguoi && t.hidden_at === null);
-  return <section aria-labelledby={id} className="space-y-3 border-t pt-6">
+  return <section aria-labelledby={id} className="space-y-3">
     <h3 id={id} className="text-base font-semibold">Việc được giao</h3>
     <TrangThaiDocNhanVien query={query} />
     {tasks && (tasks.length === 0 ? <p>Chưa có việc nào.</p> : <ul aria-label="Việc được giao" className="space-y-3">

@@ -325,12 +325,30 @@ v2 có lý do: mỗi người quá hạn một dòng có số việc, không m�
   L1–L10, U1–U9 ghi đạt/lệch kèm bằng chứng.
 - A4 — Sổ này chuyển sang `work/backlog_done/` và dòng §2 của `CLAUDE.md` đổi đường dẫn cùng lượt.
 
+**Bàn giao (2026-12-23).** Claude, worktree `../lean_wt/NV2`; chưa duyệt độc lập (Codex hết hạn mức tới 2027-01-10). Cách đo: trang thật từ
+`next dev` của worktree, API giả ở trình duyệt, Playwright (`../lean_wt/_claude_logs/NV2/chung.mjs`, `nv2-05.mjs`…`nv2-09.mjs`, ảnh ở `anh/`).
+
+- **A1.** 34 tình huống: có việc, không việc, mất kết nối, một nguồn lỗi, ba dạng xem, ngăn hồ sơ và tám mục, mỗi thứ sáng và tối ở 390 px; trang
+  chính ở 1280 px. Không cuộn ngang, không điều khiển < 44 px, 25 lần Tab không ra khỏi ngăn. Khác v2 đã **sửa**: ô lọc một hàng bốn ô số trên
+  chữ dưới, nhãn có màu, nút đã tick viền xanh, chữ đầu hai tiếng, biểu tượng tám mục, *Gọn* chia hai nhóm, kẻ thừa trên tiêu đề mục. Khác v2
+  **có lý do**: ghi ở dòng §2 của màn. Sửa kèm: tick làm dòng đổi nhóm hay rời ô lọc thì focus theo người ấy, không còn thì về *Người làm*.
+- **A2.** `grep` sạch `TongQuanNhanVien`, `OSoTong`, `cotGiua`, `Đóng hồ sơ`, `id="tai-khoan"`, `href="#tai-khoan"` trong code (một ca test còn nhắc
+  neo cũ để giữ nó không quay lại); bỏ hàm chết `useDanhGiaGanNhat`; `HuyChamCong`, `HopThoaiNhanVien`, `OViecNhanVien` đã bỏ ở NV2-05, NV2-06.
+- **A3.** Checklist `fe-nhat-quan`: L1 đạt (không thêm khoá đọc). L2 đạt (ca `field`, `account_not_*`). L3 đạt (chỉ đếm người, ô, việc;
+  `check-fe-rules` xanh). L4 đạt (ca bấm lặp, mất phản hồi). L5 đạt (chỉ invalidate; ca đọc lại lỗi sau ghi). L6 đạt. L7 đạt trên bộ giả mất mạng,
+  chưa thử rút mạng thật. L8 đạt (`+07:00`, ngày Việt Nam; giờ bản đọc trước của tài khoản nay theo giờ Việt Nam). L9, L10 đạt (không đổi cửa, hợp
+  đồng). U1 đạt (`NganDay`, `BoChonLocCham`, `ChuyenDangXem`, `ThanhHanhDongDay`). U2 đạt; dòng mở ngăn là `<button>` thường như dòng mục NV2-04.
+  U3, U4 đạt (không CSS riêng, chỉ token). U5 đạt. U6 đạt (`alertdialog`, focus về nút mở). U7 không đổi. U8, U9 đạt (đo ở A1).
+- **A4.** Sổ này chuyển sang `work/backlog_done/`, dòng §2 của `CLAUDE.md`, ADR-172 và `work/backlog.md` trỏ đường mới.
+- **Còn lại.** Duyệt độc lập NV2-02…NV2-09. Thử tay trên điện thoại thật với backend thật. Lúc mất mạng, `loiNhanVien` ghép câu của lệnh ghi
+  (*Chưa xác nhận được kết quả…*) vào lỗi đọc, lặp cho từng nguồn; chữ có từ NV-09, lane này không đổi.
+
 **Ai làm.** Claude; L1.
 
 [↑ đầu file](#top)
 
-[v2]: ../docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html
-[v1]: ../docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max.html
-[khung]: ../docs/product/4-fe/01-khung-fe.md
-[api]: ../docs/product/3-be/openapi.yaml
-[adr]: ../docs/decisions.md
+[v2]: ../../docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max-v2.html
+[v1]: ../../docs/product/4-fe/thiet_ke/styke/nhan-vien-ui-ux-pro-max.html
+[khung]: ../../docs/product/4-fe/01-khung-fe.md
+[api]: ../../docs/product/3-be/openapi.yaml
+[adr]: ../../docs/decisions.md

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Banknote, CalendarDays, ChartColumn, ChevronLeft, ChevronRight, FileText, GraduationCap, Info, SquareCheck, Star, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NganDay } from "@/components/shared/ngan-day";
 import type { components } from "@/lib/api/schema";
@@ -27,6 +27,9 @@ import { ThongTinNhanVien } from "./nhan-vien-danh-sach";
 
 type OCong = components["schemas"]["AttendanceDays"]["attendance_days"][number];
 export type Muc = "cong" | "danhgia" | "viec" | "daotao" | "tien" | "dem" | "ghichu" | "thongtin";
+const bieuTuong: Record<Muc, LucideIcon> = {
+  cong: CalendarDays, danhgia: Star, viec: SquareCheck, daotao: GraduationCap, tien: Banknote, dem: ChartColumn, ghichu: FileText, thongtin: Info,
+};
 type Q = { isError: boolean; data?: unknown };
 const tom = (q: Q, f: () => ReactNode) => q.isError ? "Chưa đọc được" : q.data === undefined ? "Đang đọc…" : f();
 
@@ -117,12 +120,13 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau
             nhan={o ? `Huỷ ô công hôm nay ${nguoi.display_name}` : `Tick có đi làm ${nguoi.display_name} hôm nay`} />}
         </div>
         <ul aria-label={`Mục hồ sơ ${nguoi.display_name}`} className="divide-y rounded-lg border">
-          {cacMuc.map((m) => <li key={m.ma}><button type="button" data-muc={m.ma} onClick={() => setMuc(m.ma)}
+          {cacMuc.map((m) => { const Icon = bieuTuong[m.ma]; return <li key={m.ma}><button type="button" data-muc={m.ma} onClick={() => setMuc(m.ma)}
             className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted"><Icon className="size-5" /></span>
             <span className="min-w-0 flex-1"><span className="block font-medium">{m.ten}</span>
               <span className="block text-sm text-muted-foreground">{m.tom}</span></span>
             <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-          </button></li>)}
+          </button></li>; })}
         </ul>
       </div>}
     </div>

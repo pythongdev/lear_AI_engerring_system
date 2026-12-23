@@ -17,7 +17,7 @@ export function DaoTaoNguoi({ nguoi }: { nguoi: number }) {
   const query = useGhiNhan(nguoi, false);
   const records = query.data?.training_records.filter((r) => r.trainee_person_id === nguoi && r.hidden_at === null);
   const cuoi = records?.at(-1);
-  return <section aria-labelledby={id} className="space-y-3 border-t pt-6">
+  return <section aria-labelledby={id} className="space-y-3">
     <h3 id={id} className="text-base font-semibold">Đào tạo</h3>
     <TrangThaiDocNhanVien query={query} />
     {records && (records.length === 0 ? <p>Chưa có ghi nhận nào.</p> : <>

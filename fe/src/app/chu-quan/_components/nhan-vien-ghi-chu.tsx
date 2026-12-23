@@ -37,7 +37,7 @@ function DongGhiChu({ t, bao, tieuDe }: { t: GhiChu; bao: Bao; tieuDe: TieuDe })
   return <li><section aria-label={`Ghi chú ${t.staff_note_id}`} className="space-y-2 border-b py-4">
     <p className="whitespace-pre-wrap break-words">{t.body}</p>
     <p className="text-sm text-muted-foreground">{lucNhanVien(t.created_at)} · {t.person_name}</p>
-    <Button variant="outline" className="min-h-11" aria-label={ten} onClick={() => setHoiAn(true)}>Ẩn</Button>
+    <Button variant="outline" className="min-h-11 min-w-11" aria-label={ten} onClick={() => setHoiAn(true)}>Ẩn</Button>
     <NganAnNhanVien ten={ten} mo={hoiAn} dong={() => setHoiAn(false)} ban={an.isPending} focusThay={() => tieuDe.current} gui={async () => {
       const r = await an.mutateAsync({});
       if (!r.ok && danhGiaGhiChuDaDoi(r.failure)) bao(loiDanhGiaGhiChu(r.failure));

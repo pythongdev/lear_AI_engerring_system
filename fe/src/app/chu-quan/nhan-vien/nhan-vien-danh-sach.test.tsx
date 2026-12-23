@@ -162,6 +162,17 @@ describe("NV2-02 — đầu trang, ô lọc và danh sách", () => {
     }
   });
 
+  it("NV2-09: Gọn chia hai nhóm theo ô công hôm nay kèm số người; ô công lỗi thì không chia đoán", async () => {
+    let loi = false;
+    moTrang({ "/attendance-days": () => loi ? { status: 500, body: { code: "internal_error" } } : { status: 200, body: attendance } }); await daDoc();
+    fireEvent.click(within(screen.getByRole("group", { name: "Dạng xem người làm" })).getByRole("button", { name: "Gọn" }));
+    await waitFor(() => expect(list().getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Có đi làm hôm nay · 2", "Chưa tick · 1"]));
+    expect(within(list().getByRole("list", { name: "Chưa tick" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["Tuấn"]);
+    loi = true; fireEvent.click(screen.getByRole("button", { name: "Đọc lại nhân viên" }));
+    await waitFor(() => expect(list().queryAllByRole("heading", { level: 3 })).toHaveLength(0));
+    expect(list().getAllByRole("link")).toHaveLength(3);
+  });
+
   it("danh sách rỗng nói Chưa có người làm nào", async () => {
     moTrang({ "/staff-profiles": () => ({ status: 200, body: { staff_profiles: [] } }) });
     expect(await screen.findByText("Chưa có người làm nào.")).toBeTruthy();
@@ -218,6 +229,18 @@ describe("NV2-03 — nút công và ngăn ô công hôm nay", () => {
     expect(calls.filter((u) => u.pathname.endsWith("/attendance-days")).length).toBeGreaterThan(truoc);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Tick có đi làm Tuấn hôm nay" })));
+  });
+
+  it.each([["Gọn", "Ô công hôm nay Tuấn: ✓ 01:20"], ["Chưa tick", null]])("NV2-09: tick khi đang xem %s làm dòng đổi chỗ: focus theo người ấy, dòng không còn thì về tiêu đề", async (kieu, nut) => {
+    let daTick = false;
+    moTrang({ "/attendance-days": () => ({ status: 200, body: { attendance_days: daTick ? [...attendance.attendance_days, cong(9, 4, "2026-12-05T18:20:00Z")] : attendance.attendance_days } }),
+      "POST /attendance-days": () => { daTick = true; return { status: 201, body: cong(9, 4, "2026-12-05T18:20:00Z") }; } });
+    await daDoc(); await waitFor(() => expect(loc("Chưa tick").disabled).toBe(false));
+    fireEvent.click(kieu === "Gọn" ? screen.getByRole("button", { name: "Gọn" }) : loc("Chưa tick"));
+    const cu = screen.getByRole("button", { name: "Tick có đi làm Tuấn hôm nay" }); cu.focus(); fireEvent.click(cu);
+    fireEvent.submit(ngan().getByRole("form"));
+    await screen.findByText("Đã tick có đi làm."); await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(nut ? screen.getByRole("button", { name: nut }) : screen.getByRole("heading", { name: "Người làm" })));
   });
 
   it("để trống giờ thì không gửi arrived_at; mất phản hồi báo chưa rõ, không gửi lại", async () => {
