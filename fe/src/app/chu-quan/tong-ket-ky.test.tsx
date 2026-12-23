@@ -124,7 +124,8 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
     thamSo = url;
     const goi = voiBackend();
     await screen.findByText("Thứ Tư 07/02/2024 · so với 06/02/2024");
-    expect(docKy(goi)).toEqual([{ method: "GET", path: "/owner-period-summary", period }]);
+    // Khối tiền của ngày luôn đọc period=day; phần kỳ thêm đúng kỳ của URL, không đọc trùng khoá.
+    expect(docKy(goi).map((g) => g.period).sort()).toEqual([...new Set(["day", period])].sort());
     expect(screen.getByRole("button", { name: nhan, pressed: true })).toBeTruthy();
     expect(within(vungKy()).queryByRole("alert")).toBeNull();
     expect(replace).not.toHaveBeenCalled();
@@ -256,7 +257,7 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
     await within(vungKy()).findByRole("alert");
     const lucNay = screen.getByRole("region", { name: "Lúc này" });
     expect(await within(lucNay).findByText("trong 7 bàn")).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Tiền bán tạm tính" })).toBeTruthy();
+    expect((await within(screen.getByRole("region", { name: "Tổng kết ngày" })).findByRole("alert")).textContent).toContain("Chưa đọc được tiền bán của ngày.");
     expect(within(lucNay).queryByRole("alert")).toBeNull();
   });
 

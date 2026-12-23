@@ -134,6 +134,8 @@ chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `du-lieu-tong-ket-ky.ts`, `khoi-doanh-thu-ky.tsx`.
 
+**Nhận việc.** Claude tự làm 2026-12-23, nhánh `TQ3`; chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán · hết giờ đạt.
+
 <a id="tq3-03"></a>
 ## TQ3-03 — *Nguyên liệu*: phải mua ngay, mua thêm, đủ dùng
 

@@ -1,5 +1,5 @@
 // Test của trang Tổng quan (P4A-02, lane TQ3): đầu trang, nút đọc lại mọi nguồn, và các khối của bản cũ còn chờ khối thay. Mỗi khối của
-// một ngày bán có file test riêng. Giữ: tiền tạm tính không bày như doanh thu đã đối soát, mục thiếu dữ liệu nói đúng lý do backend trả,
+// một ngày bán có file test riêng. Giữ: mục thiếu dữ liệu nói đúng lý do backend trả,
 // ngày bán lấy từ backend.
 import { focusManager } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
@@ -55,13 +55,6 @@ describe("đầu trang Tổng quan", () => {
 });
 
 describe("khối của bản cũ còn chờ khối thay", () => {
-  it("tiền tạm tính: đúng số backend trả, nhãn chưa đối soát", async () => {
-    mo(<Page />);
-    const muc = await screen.findByRole("region", { name: "Tiền bán tạm tính" });
-    expect(within(muc).getByText("1.234.000 đ")).toBeTruthy();
-    expect(within(muc).getByText("Chưa đối soát")).toBeTruthy();
-  });
-
   it("người đang làm: huy hiệu theo cờ thiếu của backend; chưa khai thì nói đúng lý do, không bày số", async () => {
     mo(<Page />);
     const the = await screen.findByRole("region", { name: "Người đang làm" });

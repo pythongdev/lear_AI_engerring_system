@@ -15,17 +15,11 @@ import type { components } from "@/lib/api/schema";
 import { CanChuY, khoiLucNay, lyDoChuaCo } from "./can-chu-y";
 import { useTongQuan } from "./du-lieu-tong-quan";
 import { tenThu } from "./du-lieu-hom-nay";
+import { DoanhThuNgay } from "./doanh-thu-ngay";
 import { gioPhut, ngayDu } from "./khoi-ngay";
 import { leChu, theSatMep, voTrang } from "./khung-trang";
 import { LucNay } from "./luc-nay";
 import { TongKetKy } from "./tong-ket-ky";
-
-const tien = new Intl.NumberFormat("vi-VN");
-
-// T-510 (bản thử 2, chỗ đổi 2): số chính cỡ 30 px. Số tiền đủ đồng giữ 24 px dưới sm để không tràn thẻ nửa bề rộng (TQG-03).
-function So({ tien = false, children }: { tien?: boolean; children: ReactNode }) {
-  return <p className={`min-w-0 font-bold tabular-nums tracking-tight [overflow-wrap:anywhere] ${tien ? "text-2xl sm:text-3xl" : "text-3xl"}`}>{children}</p>;
-}
 
 function TheSo({ ten, id, canChuY = false, children }: { ten: string; id?: string; canChuY?: boolean; children: ReactNode }) {
   const tieuDe = useId();
@@ -68,6 +62,7 @@ export function TrangTongQuan() {
     <Suspense fallback={<p role="status">Đang đọc…</p>}><CanChuY /></Suspense>
     <LoiVaoQuanLyNgay />
     <LucNay />
+    <DoanhThuNgay />
     <PhanCu />
     <TongKetKy />
   </div>;
@@ -121,7 +116,7 @@ function LoiVaoQuanLyNgay() {
   </Link>;
 }
 
-// Khối của bản cũ còn chờ khối thay: tiền tạm tính (TQ3-02), còn thiếu gì (TQ3-03), người đang làm (TQ3-04).
+// Khối của bản cũ còn chờ khối thay: còn thiếu gì (TQ3-03), người đang làm (TQ3-04).
 function PhanCu() {
   const id = useId();
   const data = useTongQuan().data;
@@ -131,15 +126,11 @@ function PhanCu() {
   const conLai = data.shortages.supplies.items.filter((thu) => !thu.check_reminder);
   const conThieuGi = kiemTra.length > 0 || thieuNguoi.status === "unavailable" || thieuNguoi.short;
   return <div className="space-y-4">
-      <div className={`grid grid-cols-2 gap-2 ${leChu}`}>
-        <TheSo ten={data.provisional_sales.name}>
-          <So tien>{tien.format(data.provisional_sales.amount_vnd)} đ</So>
-          <p className="mt-auto text-sm text-muted-foreground">Chưa đối soát</p>
-        </TheSo>
+      <div className={leChu}>
         <TheSo ten={data.workers_present.name} id={khoiLucNay.nguoiDangLam} canChuY={data.workers_present.status === "unavailable"}>
           {data.workers_present.status === "available"
             ? <>
-              <So>{data.workers_present.worker_count} người</So>
+              <p className="text-3xl font-bold tabular-nums tracking-tight">{data.workers_present.worker_count} người</p>
               {thieuNguoi.status === "available" && thieuNguoi.short
                 && <Badge variant="destructive" className="w-fit text-sm">Thiếu {thieuNguoi.missing_workers} người</Badge>}
             </>

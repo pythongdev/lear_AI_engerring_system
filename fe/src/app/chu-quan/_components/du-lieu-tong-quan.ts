@@ -8,6 +8,8 @@ import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
+import { phaTu, type Pha } from "./du-lieu-hom-nay";
+
 export type TongQuan = components["schemas"]["OwnerOverview"];
 export type SoToiThieu = components["schemas"]["DailyMinimumInput"];
 const khoaTongQuan = ["owner-overview"] as const;
@@ -23,6 +25,12 @@ export function useTongQuan() {
       return r.data;
     },
   });
+}
+
+/** Lúc của ngày theo giờ đọc backend (ADR-175 điểm 3); chưa đọc được tổng quan thì chưa biết. */
+export function usePha(): Pha | null {
+  const doc = useTongQuan().data?.read_at;
+  return doc ? phaTu(doc) : null;
 }
 
 export function useLuuToiThieu(sale_date: TongQuan["sale_date"]) {
