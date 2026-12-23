@@ -9470,6 +9470,9 @@ chạm thành phép kiểm mắt người của skill `fe-nhat-quan` (U4, U8); m
 
 **Applies to:** T-413 · T-414 · ADR-100 · ADR-102 · `docs/product/4-fe/01-khung-fe.md` §4, §6 hàng *Nhìn gọn (chủ quán)*
 
+**Sửa đổi 2026-12-23** (Claude Code, `T-531`; lời chủ repo ở `T-530`): điểm 1 *Việc trước số* **không** áp cho `/chu-quan`. Trang ấy bỏ khối
+việc gom ở đầu trang, mỗi khối tự báo bằng nhãn cạnh tên khối — **ADR-175**. Các trang chủ quán khác giữ điểm 1.
+
 **Sửa đổi 2026-12-09** (Claude Code, `YEUTHICH-02`; chủ repo chọn *"Đổi --brand cả app"* trong câu hỏi có hai phương án):
 điểm 9 đổi mã sáng của `--brand` từ `#EA6A0C` sang cam đậm `#C2410C`, như bản thiết kế
 `docs/product/4-fe/thiet_ke/styke/yeu-thich-ui-ux-pro-max.html`. Lý do: chữ trắng trên `#EA6A0C` chỉ khoảng 3.2:1, dưới
@@ -10589,6 +10592,58 @@ có đủ thành phần và lựa chọn, nhưng để FE tự tách là chép p
 số theo cấu hình lúc duyệt, giống chính việc trạm sẽ sinh.
 
 **Applies to:** `VH3-10` · `GET /counter/queue` · ADR-090 điểm 8 · ADR-124 điểm 3 · ADR-176 · I-019.
+
+## ADR-175 — Tổng quan đi theo một ngày bán: bỏ khối việc gom, mỗi khối tự báo bằng nhãn; đề xuất theo ngày là bảy luật cố định ở backend
+
+**Status:** **Đã chốt** 2026-12-23 (Claude Code viết ở `T-531`, mức **L1**; phần backend thi công ở các bước **L2** của lane `TQ3`). Lời chủ
+repo: `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-23* — trang cho thấy một ngày bán và tổng kết ngày ấy, bỏ khối *N việc cần để ý*,
+*phải mua ngay* là còn dùng dưới 1 ngày, tuần và tháng bày đủ ở cuối trang, bảy luật theo ngày, bàn đợi 10 phút, bốn ngày cùng thứ, thứ
+v3 không có chỗ thì dời vào ngăn. Cách làm dưới đây là thiết kế của Claude.
+
+**Context:** `/chu-quan` đang theo bản thử 2 (T-510): dải *N việc cần để ý* đứng đầu, rồi bốn thẻ số, ba danh sách gập và phần kỳ có cả kỳ
+một ngày. Bản thử v3 (`docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html`, commit `86aca9c4`) bỏ dải ấy, trái ADR-152
+điểm 1, và cần vài con số backend chưa trả.
+
+**Decision:**
+1. **Bố cục.** Đầu trang → *Lúc này* → *Doanh thu hôm nay* (hết giờ: *Tổng kết ngày*) → *Giờ có khách* → *Nguyên liệu* → *Con người* → *Thời
+   tiết* → *Chuẩn bị ngày mai* → *Hiệu quả và đề xuất* → *Tuần này, tháng này*. Chi tiết mở bằng `NganDay`.
+2. **Không có danh sách việc gom.** Tín hiệu nằm ở nhãn cạnh tên khối (*Phải mua 3 thứ*, *Thiếu 1 người*, *Còn 2 việc*), luôn là chữ. Đây là sửa
+   đổi ADR-152 điểm 1 **chỉ** cho `/chu-quan`. Khối việc cũ chỉ gỡ khi mỗi cờ của nó đã có nhãn hoặc câu thay.
+3. **Lúc của ngày** đọc từ `read_at` backend theo giờ Việt Nam: trước 06:00, đang bán 06:00–11:00, từ 11:00 là tổng kết ngày. Còn bàn chưa thu
+   sau 11:00 thì *Lúc này* vẫn bày.
+4. **Tuần và tháng bày đủ, không gập.** `?ky=tuan|thang`; thiếu, lạ hay `ngay` ⇒ tuần, vì kỳ một ngày đã là các khối ở trên.
+5. **Không mất dòng nào** (ADR-152 điểm 7 giữ): thứ v3 không vẽ thì vào ngăn của khối tương ứng; câu R5 ở lại đề xuất trong kỳ.
+6. **Đề xuất theo ngày: bảy luật, ngưỡng là hằng số backend**, trả `{rule_code, params}`, tính lúc đọc, không cất. *Mức thường* là trung bình
+   các ngày có bán trong bốn ngày cùng thứ gần nhất (ADR-165 điểm 1, 4). Thứ tự trả là thứ tự trong bảng. Thiếu dữ liệu thì luật **không** bật.
+
+   | Mã | Bật khi | Xét lúc |
+   |---|---|---|
+   | N7 | bàn có đơn đã duyệt, còn thiếu món, tạo từ **10 phút** trở lên; đợi tính từ đơn còn thiếu cũ nhất; bàn đợi lâu nhất trước | còn phiên mở |
+   | N4 | còn đơn giao tận nơi đã nhận, chưa đi giao, và đã tới 30 phút trước *Vắng từ* của hôm nay | tới 11:00 |
+   | N6 | số đơn trước 08:30 ≤ **70%** mức thường trước 08:30 | 08:30–11:00 |
+   | N5 | số đơn cả ngày ≤ **80%** mức thường cả ngày | từ 11:00 |
+   | N2 | số người khai gần nhất < số tối thiểu của hôm nay | cả ngày |
+   | N1 | có báo nghỉ chưa huỷ cho ngày mai | cả ngày |
+   | N3 | có ngày từ mùng 1 tới hôm qua chưa đối soát | từ 11:00 |
+
+   N1 là luật **duy nhất** mang tên người, và chỉ tên người đã báo nghỉ — khác ADR-149 điểm 9 vốn chỉ nói R1–R6. Không luật nào chấm điểm
+   hay so người với người; không câu nào gợi ý tên ai đứng thay. R1–R6 không đổi.
+7. **Số do backend trả.** FE không cộng tiền, không đoán số bánh, không giữ ngưỡng N1–N7. Sáu chỗ hợp đồng thiếu được thêm ở `TQ3-06`…`TQ3-11`: đọc
+   số tối thiểu một ngày, tổng tiền mua, đơn hôm nay theo nửa giờ, số cái đã bán và đơn mỗi kênh, món cho ngày mai, đề xuất theo ngày. Chưa
+   có số thì khối chưa bày chỗ ấy, không thay bằng số suy ra.
+
+**Rejected alternatives:**
+- *Giữ dải việc và thêm khối của v3.* Cùng một chuyện nói hai lần; chủ repo bảo bỏ.
+- *Luật theo ngày ở FE.* Ngưỡng sẽ nằm hai nơi và mỗi màn một kết quả; ADR-149, ADR-165 đã để luật ở backend.
+- *Thêm N1–N7 vào `/owner-period-summary`.* Cửa ấy tính trên kỳ; luật ngày đọc bàn đang ăn và báo nghỉ ngày mai.
+- *So với hôm qua, hoặc theo từng ô nửa giờ.* Lượt thử trên dữ liệu máy sinh (bảng ở `work/backlog.md` T-530) báo nhầm nhiều hơn.
+
+**Consequences:** mười sáu bước `TQ3`. Giới hạn đã biết: N3 chỉ nhìn từ mùng 1 như lượt đã thử, nên ngày mùng 1 không nhắc ngày cũ của tháng
+trước. Các ngưỡng mới đo trên dữ liệu máy sinh, riêng 10 phút chưa đo; đổi ngưỡng là sửa hằng số kèm task mới. Số 174 bỏ trống ở nhánh này vì
+nhánh `VH3` đã dùng.
+
+**Applies to:** `T-531` · `TQ3-01`…`TQ3-16` (`work/backlog-tong-quan-v3.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
+`docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan`, §6 hàng *Nhìn gọn*.
 
 ## ADR-176 — Trang Vận hành bày theo vòng đời một bàn (bản thử v3); khối trùng bỏ, mỗi việc một chỗ
 
