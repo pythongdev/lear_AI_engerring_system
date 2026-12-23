@@ -73,7 +73,8 @@ Task + acceptance + verification.
 ### Level 2 — Significant
 New API, database change, or business behavior.
 
-Task + acceptance + invariants + verification. Add a decision when needed.
+Task + acceptance + invariants + verification + review by someone who did not
+write it. Add a decision when needed.
 
 ### Level 3 — Architectural
 New subsystem, major architecture, authentication, payment, or risky migration.

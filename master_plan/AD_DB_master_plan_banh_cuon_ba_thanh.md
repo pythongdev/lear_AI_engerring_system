@@ -115,8 +115,8 @@ không ghi đè (`docs/decisions.md` **ADR-053** luật 2).
 
 `P2A-01` không mở file mới: nó **thêm** vào ba owner sẵn có của pha 1 và của invariant. `P2A-07` ·
 `P2A-08` thêm mục vào `09-doi-chieu-bat-bien.md` và `11-cong-chat-luong-pha-2.md` của cùng thư mục,
-không mở file cổng thứ hai. Mỗi lát sửa hàng *Schema* của `CLAUDE.md` §2 và thêm dòng vào
-`docs/product/00-index.md` trong cùng thay đổi.
+không mở file cổng thứ hai. Mỗi lát thêm dòng vào `docs/product/00-index.md` trong cùng thay đổi; từ
+2026-12-23 danh sách lát chỉ còn ở đó, `CLAUDE.md` §2 không kể tên từng lát nữa (ADR-179).
 
 ---
 

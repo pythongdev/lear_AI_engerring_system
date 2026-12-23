@@ -24,15 +24,9 @@ tick dòng ấy, ghi rõ *(commit tick Done)*.
 | [Vòng chạy một task L1](#vong-chay) | mười bước thủ tục từ nhận task tới khối commit |
 | [Task Detail Template](#template) | khuôn viết một task mới |
 
-**Sáu sổ, một chỗ giữ trạng thái.** Ranh giới giữa chúng là **lane** (`docs/decisions.md`
-**ADR-036**): pha 1 (`P1-01`…`P1-14`) giữ mô tả ở **`work/backlog_SD.md`** (**ADR-034**) · pha 2
-(`P2-01`…`P2-14`) giữ mô tả ở **`work/backlog_DB.md`** (**ADR-049**, dựng 2026-09-20 ở T-081) ·
-pha 3 (`P3-01`…`P3-14`) giữ mô tả ở **`work/backlog_BE.md`** (**ADR-076**, dựng 2026-10-01 ở T-120) ·
-mảng admin (`ADM-01`…`ADM-53`) giữ mô tả ở **`work/backlog_AD.md`** · lược đồ admin
-(`P2A-01`…`P2A-16`) giữ mô tả ở **`work/backlog_AD_DB.md`** (**ADR-068**, dựng 2026-09-30 ở T-122) ·
-mọi thứ còn lại ở file này,
-rồi sang `work/backlog_archive.md` khi xong.
-Dù mô tả nằm ở sổ nào, **file này vẫn là nơi duy nhất giữ trạng thái** — đó là file
+**Nhiều sổ mô tả, một chỗ giữ trạng thái.** Lane nào có file mô tả riêng thì nằm ở mục lục `work/backlog_index.md`
+(`docs/decisions.md` **ADR-034**, **ADR-036**, **ADR-179**); mọi thứ còn lại mô tả ở file này, rồi sang
+`work/backlog_archive.md` khi xong. Dù mô tả nằm ở đâu, **file này vẫn là nơi duy nhất giữ trạng thái**: đó là file
 `scripts/brief.sh` đọc và đẩy vào mọi phiên mới (**ADR-002**).
 
 
@@ -123,7 +117,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog_done/backlog-don-khach-luot.md#dkl-02)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
-- [ ] T-537 **`CLAUDE.md` phình lại 37 KB, mục commit xếp chồng bốn câu, `review-gate` và `commands` tả sai cổng** — L1 (luật và tài liệu), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-537)
 - [ ] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538)
 - [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
 - [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
@@ -156,6 +149,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-521)
 - [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-173 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
 - [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-173 chủ repo duyệt cùng ngày, mở T-520…T-524
+- [x] T-537 **`CLAUDE.md` phình lại 37 KB, mục commit xếp chồng bốn câu, `review-gate` và `commands` tả sai cổng** — L1 (luật và tài liệu), Claude, mở 2026-12-23; **xong 2026-12-23**: còn 19,8 KB và có trần do cổng 1b chấm, danh sách sổ và lát sang file mục lục, việc L2 trở lên phải có người thứ hai duyệt (ADR-179) · [chi tiết](#t-537)
+- [x] T-542 **`CLAUDE.md` cấm commit lên `main` nhưng không nói nhánh chung là nhánh nào** — L1 (luật), Claude, chủ repo quyết 2026-12-23; **xong 2026-12-23**: ghi `P4A-01` là nhánh chung · [chi tiết](#t-542)
 - [x] T-536 **Cổng xanh mà test không chạy; hook bị cắt thì im lặng (F-091, F-092)** — L2 (cách cổng hoạt động), Claude, mở 2026-12-23; **xong 2026-12-23**: kết quả kiểm gắn với nội dung và dùng chung mọi worktree, cổng nêu tên phần chưa kiểm, commit có code phải có dấu (ADR-178) · [chi tiết](#t-536)
 - [x] T-535 **Bốn chỗ làm cổng kiểm chậm vô ích** — L1 (script), Claude, mở 2026-12-23; **xong 2026-12-23**: soi luật giao diện 39 → 1,6 giây, `.DS_Store` bị bỏ qua, tên file có dấu cách không còn bị coi là code, test script chạy song song · [chi tiết](#t-535)
 - [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
@@ -1241,6 +1236,47 @@ Acceptance:
 - A5 — `quality/review-gate.md` và `.claude/commands/commands.md` khớp cổng thật; cách dùng Gemini và luật duyệt khi vắng AI thứ hai có trong
   `docs/prompt-guideline.md`.
 
+**Bảng đối chiếu** (A1) — bản cũ là `git show 3bb87001:CLAUDE.md`:
+
+| Bản cũ | Nay ở đâu |
+|---|---|
+| §1 sản phẩm · vai của file · ngôn ngữ trả lời · giải thích ngắn trước | §1, dịch gọn, đủ ý |
+| §1 câu tả repo là *development operating system* | bỏ; `README.md` đã nói |
+| §1 mức L0–L3 ở `README.md`, prompt theo mức ở `docs/prompt-guideline.md` | câu đầu §3; hàng *How to write a prompt* của §2 |
+| §2 hàng *Shared AI working rules* | §1 |
+| §2 hàng *Schema*, tên 38 lát lược đồ | `docs/product/00-index.md`; 24 lát trước đây chỉ có tên ở `CLAUDE.md` đã được thêm vào đó |
+| §2 các hàng *Tasks — mô tả dài* của từng lane, và kế hoạch `master_plan/` của từng pha | `work/backlog_index.md` |
+| §2 các hàng còn lại | §2, cùng chủ, nhãn ngắn hơn |
+| §2 *Phase ownership boundary* | §2 *Phase boundary*; câu còn chờ chủ repo xác nhận vẫn ở `master_plan/DB_master_plan_banh_cuon_ba_thanh.md` §5 |
+| §2 *Other owners* | hàng tương ứng của §2; `prompt/BA/` ở `README.md`; `master_plan/00-scope.md` tự nói nó đã chuyển nhà |
+| §3 bảng nghĩa vụ | §3; thêm hàng *Diff reviewed by someone who did not write it* (luật mới, ADR-179) |
+| §3 điểm 1–8 | §3 điểm 1–8, cùng số; khối ví dụ pattern của điểm 4 thành một câu, cú pháp đủ ở header `scripts/check-scope.sh` |
+| §4 | §4 |
+| §5 mười một bước | §5, một bảng theo mã cổng; điều kiện đỏ chi tiết ở header từng script |
+| §5 câu `work/` không bị cổng 1b, 1c chấm | header `scripts/check-links.sh`, `scripts/check-doc-status.sh` |
+| §5 nhãn dòng, dấu đã kiểm, xanh phải nêu phần chưa kiểm, file ignore, Codex chạy tay | §5 |
+| §6 ba câu về ai được commit, câu quyền chạy lệnh, câu worktree riêng | hai điểm đầu của §6; ngày và người quyết ở bảng lịch sử của ADR-179 |
+| §6.1 | §6.1; khối mẫu bỏ chú thích `#`, vì zsh của chủ repo coi `#` là tham số |
+| §6.2 ngưỡng 2 từ, 8 ký tự; `--check` | header `scripts/hooks/commit-msg`, `scripts/install-hooks.sh` |
+| §7.1–§7.3 | cùng số mục; câu *brief không bao giờ chặn* ở header `scripts/brief.sh` |
+| §7.4 | §7.4; câu về chat không có quyền đọc repo ở `docs/prompt-guideline.md` §6; bỏ quyền *Codex tự xoá file scope của việc nhỏ* (2026-09-27), vì luật *mọi lệnh xoá là của chủ repo* (2026-10-26) mới hơn |
+| §8 | §8; thêm dòng duyệt ở L2 |
+
+**Đã kiểm 2026-12-23** (Claude viết và tự kiểm):
+- A1 → `wc -c CLAUDE.md`: 38 001 → 19 776 byte; bảng trên, mỗi đoạn của bản cũ một dòng, dò lại từng câu theo bản cũ.
+- A2 → `scripts/check-links.test.sh` ca 9: đúng trần thì qua, quá một byte thì đỏ (ca này đỏ trước khi viết luật), repo không có `CLAUDE.md` thì không chấm.
+- A3 → `CLAUDE.md` §6 còn ba điểm; mười bốn dòng lịch sử ở ADR-179.
+- A4 → `work/backlog_index.md` (24 dòng), `docs/product/00-index.md` (thêm 24 lát). Đoạn *Sáu sổ* của `work/backlog.md` chép lại danh sách ấy với đường dẫn đã cũ,
+  nay chỉ trỏ tới mục lục.
+- A5 → `quality/review-gate.md` sửa Gate 5, 6, 7 và thêm Gate 9; `.claude/commands/commands.md` lấy tên script từ header thay vì chép bảng; `docs/prompt-guideline.md`
+  thêm §6.2 (Gemini) và §6.3 (người thứ hai duyệt).
+
+**Người thứ hai duyệt 2026-12-23** — một phiên Claude khác (phiên viết báo cáo `18063e84`), đọc `973b63e4`: đạt A1–A5; chưa kiểm lệnh `agy`, `codex exec` ở
+`docs/prompt-guideline.md` §6.2, §6.3. Ba chỗ họ nêu đều đúng và đã sửa ở commit nối tiếp:
+- `README.md`, mức L2 chưa nói tới người thứ hai duyệt, trong khi §3 lấy `README.md` làm chủ của các mức ⇒ thêm.
+- `AGENTS.md` còn cho Codex xoá file scope ⇒ bỏ; cùng lúc bỏ con trỏ *Roles* tới một tiểu mục không còn trong `CLAUDE.md` §7.4 (người viết tự thấy khi sửa).
+- Header `scripts/hooks/commit-msg` còn nói commit là quyết định của người dùng ⇒ viết lại; không đổi hành vi.
+
 <a id="t-538"></a>
 ### T-538 — Cấp mã việc và dọn dẹp bằng script
 
@@ -1269,6 +1305,18 @@ Bước 8 của báo cáo ở T-535. Chọn từ 128 file kịch bản đang n�
 Acceptance:
 - A1 — Ba luồng chạy trên backend và database thật: khách quét QR gọi món tới lúc quầy thu tiền; đơn web giao tận nơi; bán tại quầy rồi đóng ngày.
 - A2 — Một lệnh dựng môi trường riêng, chạy cả ba và dọn sạch; đỏ khi cài lại lỗi của T-517 hoặc T-518.
+
+<a id="t-542"></a>
+### T-542 — Ghi `P4A-01` là nhánh chung
+
+Chủ repo 2026-12-23, sau khi đọc `docs/private/report/claude.md/danh-gia-claude-md-2026-12-23.md`: *"ghi P4A-01 làm nhánh chung, rồi làm T-537"*.
+Bản cũ của `CLAUDE.md` bảo tách nhánh từ `main`, mà `main` dừng ở 2026-08-30; bản gọn của T-537 bỏ câu ấy nhưng chưa nói nhánh chung là nhánh nào.
+Lane: worktree `../lean_wt/T-542`, nhánh `T-542`, nền `973b63e4`.
+
+Acceptance (viết trước khi sửa):
+- A1 — `CLAUDE.md` §6 nói đúng một lần: tách nhánh từ `P4A-01`, nhập về đó, không tách từ `main` và không commit lên `main`.
+- A2 — `CLAUDE.md` vẫn dưới trần 20 000 byte và chừa ít nhất 110 byte cho T-538; không luật nào khác của §6 đổi.
+- A3 — Bảng lịch sử của ADR-179 có dòng ghi luật này và người quyết.
 
 <a id="t-516"></a>
 ### T-516 — Chạy thật vòng *khách gọi thêm* trên trang Vận hành

@@ -425,3 +425,56 @@ và ghi vào báo cáo, không tự mở rộng scope.
 4. Câu hỏi còn mở / điều đã phải giả định.
 5. Việc chưa xong.
 ```
+
+### 6.2 Giao việc cho Gemini
+
+Dùng khi Codex hết hạn mức. Vai và giới hạn giống Codex (§6.1): Gemini thi công theo phiếu, không quyết, không commit. Nó khác Codex ở
+hai chỗ: **không tự đọc `AGENTS.md` hay `CLAUDE.md`**, và không chạy được bộ kiểm cần Docker.
+
+Chạy bằng Antigravity CLI `agy`, đứng trong worktree của task; `gemini` CLI từ chối tài khoản cá nhân (đo 2026-12-17):
+
+```bash
+agy --mode accept-edits --model gemini-4-hydrogen-high \
+  --settings <scratchpad>/quyen.json --output-format stream-json --print-timeout 1800s \
+  -p "$(cat <scratchpad>/T-XXX-phieu.md)" > <scratchpad>/T-XXX-gemini.jsonl 2>&1
+```
+
+- **Xem hạn mức trước** bằng `agy usage`: tính theo tuần, chung cho mọi model `gemini-4-hydrogen-*`, hết sau khoảng năm lượt lớn (đo
+  2026-12-17). Tên model xem bằng `agy models`. Báo *plan model not specified* dù đã có `--model` nghĩa là lệnh không ra được mạng.
+- **File quyền** `--settings` khớp theo tiền tố, không có dấu sao: `{"permissions": {"allow": ["command(go)", "command(git diff)"],
+  "deny": ["command(git commit)", "command(git add)"]}}`; cấm cả các lệnh xoá.
+- **Một lệnh bị từ chối là lượt kết thúc ngay**, không lời giải thích. Phiếu phải ghi: mỗi lần một lệnh, không `&&`, không `|`, chỉ dùng
+  những tiền tố đã cho. Log `stream-json` cho thấy lệnh nào bị từ chối.
+- **Chép luật có cổng kiểm vào thẳng phiếu**, đúng những luật việc ấy chạm tới (ví dụ tên test mang mã QC-17, chỉ `repository.go` được
+  import `sqlcgen` theo QC-13). Lỗi của ba lượt đo đầu đều do phiếu thiếu luật (QLN-06, QLN-07).
+- Worktree có `fe/` cần `node_modules` thật; symlink làm `next build` đỏ.
+
+Claude duyệt như với Codex: đọc diff thật và tự chạy gate.
+
+### 6.3 Người thứ hai duyệt
+
+Việc L2 trở lên phải có người **không viết nó** đọc diff trước khi nhập vào nhánh chung (`docs/decisions.md` ADR-179 điểm 5). Người ấy
+là công cụ AI còn lại; công cụ ấy hết hạn mức thì là một **phiên mới**, chưa biết gì về lượt làm. Việc chạm tiền, dữ liệu đã lưu hay
+quyền mà chưa ai duyệt thì không nhập, dù gate xanh.
+
+1. Người viết commit trong worktree của mình khi gate xanh, để người duyệt chấm một bản đứng yên.
+2. Đưa người duyệt đúng câu gọi dưới đây, không kèm lời kể của người viết.
+3. Người duyệt chỉ đọc. Mỗi lỗi có file, dòng, đầu vào cụ thể và kết quả sai.
+4. Người viết sửa lỗi đúng, nêu lý do cho lỗi không sửa, chạy lại phần kiểm bị chạm, rồi ghi vào entry: ai duyệt, commit nào, kết quả.
+
+```text
+Duyệt T-XXX ở <worktree>, commit <a>..<b>. Bạn không viết nó và chưa biết gì về nó.
+Đọc Acceptance của T-XXX trong work/backlog.md, các owner nó chạm (CLAUDE.md §2), rồi đọc diff thật.
+Tìm: chỗ diff không đạt Acceptance; ca làm sai tiền, dữ liệu hay quyền; test không thể đỏ;
+và mọi dòng của bảng red flag ở quality/review-gate.md Gate 4.
+Mỗi lỗi ghi file:dòng, đầu vào cụ thể và kết quả sai. Không sửa file, không commit.
+Không có lỗi thì nói đã kiểm những gì và chưa kiểm được gì.
+```
+
+Chủ repo mở một phiên mới và dán câu ấy vào, hoặc chạy ở terminal, chế độ chỉ đọc (cờ đối chiếu với `--help` của codex-cli và Claude
+Code 2.1.122 ngày 2026-12-23):
+
+```bash
+codex exec -C <worktree> -s read-only -m gpt-6-astra - < <scratchpad>/T-XXX-duyet.md
+(cd <worktree> && claude -p --permission-mode plan "$(cat <scratchpad>/T-XXX-duyet.md)")
+```
