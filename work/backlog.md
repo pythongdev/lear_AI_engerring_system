@@ -21,8 +21,8 @@ tick dòng ấy, ghi rõ *(commit tick Done)*.
 | [Done](#done) | việc đã xong — một dòng mỗi việc |
 | [Chi tiết — việc cần làm](#chi-tiet-can-lam) | mô tả dài của việc chưa xong; con trỏ tới sổ pha 1 và sổ admin |
 | [`work/backlog_archive.md`](backlog_archive.md) | lưu trữ: dòng *Done* nguyên văn cũ, ghi chú lịch sử, mô tả dài mọi việc đã xong |
-| [Vòng chạy một task L1](#vong-chay) | mười bước thủ tục từ nhận task tới khối commit |
-| [Task Detail Template](#template) | khuôn viết một task mới |
+| [Vòng chạy một task L1](#vong-chay) | thứ tự các bước từ mở phiên tới nhập nhánh chung |
+| [Task Detail Template](#template) | cách viết một task mới: entry là prompt |
 
 **Nhiều sổ mô tả, một chỗ giữ trạng thái.** Lane nào có file mô tả riêng thì nằm ở mục lục `work/backlog_index.md`
 (`docs/decisions.md` **ADR-034**, **ADR-036**, **ADR-179**); mọi thứ còn lại mô tả ở file này, rồi sang
@@ -2805,117 +2805,39 @@ luật được dựng LƯỢC ĐỒ** (`P2A-XX`, `work/backlog_AD_DB.md`). Đ�
 [↑ đầu file](#top)
 
 <a id="vong-chay"></a>
-## Vòng chạy một task L1 — mười bước
+## Vòng chạy một task L1
 
-File prompt trong `prompt/**` giữ **nội dung** của task: sửa gì, ở đâu, xong là thế nào. Mười bước
-dưới đây là **thủ tục** — thứ CLAUDE.md bắt mọi task L1+ phải làm và prompt không nhắc lại. Chạy
-prompt mà bỏ thủ tục thì gate xanh nhưng không kiểm gì (bước 2), hoặc phiên sau nhận một backlog
-nói sai sự thật (bước 9).
+Entry giữ **nội dung** của task: sai ở đâu, được sửa gì, xong là thế nào. Các bước dưới đây là **thủ tục** mà mọi task từ L1 phải đi qua; luật
+của từng bước nằm ở `CLAUDE.md`, đây chỉ là thứ tự.
 
-1. Đọc entry của task ở [Chi tiết — việc cần làm](#chi-tiet-can-lam), rồi đọc hết file prompt của
-   nó — cả mục *Constraints* và *Unknowns*, không chỉ *Goal*.
-   Bước pha 2 thì không có file prompt: đọc khối *Nhận việc* của entry (**ADR-051**).
-2. **Khai `work/scope/<MÃ>.txt`** (một file mỗi task, **ADR-063**): chép nguyên khối dòng ở mục
-   *Scope* của prompt, **trước** lần sửa đầu tiên (CLAUDE.md §3.4). Bỏ bước này thì Gate 3 in
-   `scope not declared, skipping` — gate xanh mà không kiểm gì.
-3. Chuyển dòng task từ [Ready](#ready) xuống [In Progress](#in-progress) (§3.3).
-4. Sửa file theo mục *Context* và *Constraints* của prompt, ở trong scope. Cần ra ngoài scope thì
-   sửa file scope của task và **nói ra**, đừng sửa lén.
-5. Gặp dữ kiện nghiệp vụ chưa rõ thì **dừng và hỏi** — không tự quyết. Luật này không có mức L0
-   (§3.5); không hỏi được thì ghi thành U-XXX ở `docs/product.md` → *Unknowns*.
-6. Chạy mục *Verify* của prompt, rồi `./scripts/gate.sh`. Dán **output thật** vào report — "tôi đã
-   test" không phải bằng chứng (§5).
-7. Gate 2: mỗi dòng *Acceptance* phải trỏ được tới **dòng cụ thể** trong file chứng minh nó
-   (`quality/review-gate.md`). Dòng nào không trỏ được là chưa xong.
-8. Dữ kiện mới ghi về đúng nhà của nó (§2, §4), kèm ngày và ai quyết (§7.2). Rồi `grep -rn` những
-   chỗ **trỏ tới** thứ vừa đổi và sửa luôn trong cùng lần — pointer lệch là bug của lần này, không
-   phải task sau.
-9. Xoá dòng task khỏi [In Progress](#in-progress), thêm **một dòng** ở đầu [Done](#done) theo khuôn
-   ở đầu file (không hash — commit chưa có), và chuyển nguyên khối chi tiết lên đầu mục *Chi tiết —
-   việc đã xong* của [`work/backlog_archive.md`](backlog_archive.md#chi-tiet-da-xong) kèm neo (T-086).
-   File scope **giữ** tới khi task đã commit rồi mới xoá (§7.3, **ADR-063**).
-10. Kết thúc bằng **khối `git commit` dán được** (§6.1): liệt kê từng file, không `git add -A`,
-    không kèm file scope. Gate 7 chặn turn nếu thiếu khối này.
+1. Mở phiên đúng model và effort ghi ở dòng việc, gõ `Làm T-XXX`. Phiên lệch bậc thì làm theo `docs/prompt-guideline.md` §7.2.
+2. Tạo worktree và nhánh từ `P4A-01`, khai `work/scope/<MÃ>.txt` **trước** lần sửa đầu (`CLAUDE.md` §3.4). Thiếu file này thì Gate 3 không kiểm gì.
+3. Chuyển dòng việc từ [Ready](#ready) xuống [In Progress](#in-progress).
+4. Đọc entry và những owner entry trỏ tới. Acceptance chưa có thì viết xong mới được sửa.
+5. Sửa trong phạm vi. Gặp luật kinh doanh chưa rõ thì dừng và hỏi; không hỏi được thì ghi câu hỏi mới vào `docs/product/99-unknowns.md`.
+6. Chạy `./scripts/gate.sh`. Mỗi dòng Acceptance trỏ được tới một test hoặc một output thật (`quality/review-gate.md` Gate 2).
+7. Dữ kiện mới ghi về đúng owner, kèm ngày và ai quyết; sửa luôn mọi chỗ trỏ tới thứ vừa đổi.
+8. Ghi bằng chứng vào entry, tick dòng việc, commit, rồi nhập về `P4A-01` (`CLAUDE.md` §6). Việc L2 trở lên phải qua người duyệt trước khi nhập.
+
+Dòng đã tick và đã commit được `./scripts/archive-done.sh --apply` chuyển sang [Done](#done), entry của nó sang `work/backlog_archive.md`.
 
 [↑ đầu file](#top)
 
 <a id="template"></a>
 ## Task Detail Template
 
-Khuôn dưới đây rút ra từ entry **T-012** — entry đầy đủ nhất hiện có. T-012 đã xong 2026-08-30
-nên đọc nó ở [`work/backlog_archive.md`](backlog_archive.md#t-012) như một bản mẫu
-**đã điền** — cả phần đóng task ở cuối, thứ chỉ viết được sau khi làm xong.
+**Entry là prompt** (`docs/decisions.md` ADR-180, 2026-12-24, thay luật *entry trỏ, prompt giữ*). Việc từ L1 trở lên không có file prompt riêng: entry
+viết đủ để một phiên mới, chưa biết gì, làm được ngay. Khuôn của dòng việc và của entry, cho từng mức, nằm ở `docs/prompt-guideline.md` §3; chọn
+model và effort ở §5 của file ấy.
 
-**Luật số một: entry TRỎ, prompt GIỮ.** Entry trả lời *vì sao có task này và mất gì nếu bỏ*.
-File prompt trả lời *sửa dòng nào, xong là thế nào*. Năm thứ **không bao giờ** chép vào entry:
-bảng file/dòng phải sửa · mục *Acceptance* · mục *Verify* · giá và số điện thoại · sơ đồ luồng.
-Chép là tạo bản thứ hai, và bản thứ hai luôn trôi — `work/findings.md` F-001.
+Soát lại trước khi coi entry là viết xong:
 
-**Ngoại lệ thí điểm — lane pha 2** (`docs/decisions.md` **ADR-051**, 2026-09-25): entry ở
-`work/backlog_DB.md` là hồ sơ **duy nhất**, Nghiệm thu và Kiểm chứng nằm trong khối *Nhận việc* của
-nó, không có file prompt. Khuôn riêng ở cuối file ấy. Các lane khác giữ luật số một cho tới khi thí
-điểm được đánh giá.
-
-### Khuôn L1+ — bảy khối bắt buộc
-
-```markdown
-### T-XXX — <hiện trạng đang SAI, không phải việc phải làm>
-
-**Prompt:** `prompt/.../xx-tên-Lx.md` (L?) · **chặn** <task khác, nếu có>
-
-**Goal:**
-Xong rồi thì thế giới khác đi thế nào. Một đoạn.
-
-**Nói một câu, việc phải làm là gì:**
-Một câu việc phải làm, kèm một câu việc **không** phải làm — chỗ người ta hay làm quá tay.
-
-**Vì sao có task này:**
-Gốc rễ, kèm ngày và ai quyết. Nói cả vì sao chỗ này không được sửa trong lần trước.
-
-**Không làm thì mất gì:**
-Hậu quả xếp theo mức nặng, mỗi cái gọi tên task hoặc dữ liệu lãnh đủ. Đây là khối
-quyết định thứ tự ưu tiên — viết mơ hồ ở đây thì task nằm mãi trong Ready.
-
-**Cách hoàn thành — đủ mười bước, 1 tới 10.**
-Luật chung ở [Vòng chạy một task L1](#vong-chay); ở đây viết **việc cụ thể của task
-này** đứng ở đúng bước đó. Bước nào không có gì riêng vẫn phải có một dòng — bỏ trống
-là người đọc tưởng mình đọc sót.
-
-**Acceptance · Verify:** trong file prompt (F-001 — entry này trỏ, prompt giữ).
-```
-
-### Ba khối thêm — chỉ khi có thật
-
-| Khối | Thêm khi |
-|---|---|
-| **Đây là con bug F-XXX** | task là lần lặp lại của một finding đã ghi — nói rõ vì sao vòng rà trước không bắt được |
-| **Thứ tự đọc trước khi sửa file đầu tiên** | phải đọc từ ba file trở lên mới hiểu việc |
-| **Bẫy hay sửa nhầm nhất** | có chỗ sửa đúng-mà-hỏng; hai tới ba cái, mỗi cái một dòng, danh sách đủ để ở *Constraints* của prompt |
-
-### Khuôn L0 — bốn dòng là đủ
-
-L0 là mức thật, không phải cửa lách: sửa lỗi chính tả, đổi tên máy móc, chạy formatter.
-Không bịa thêm khối cho đủ bộ.
-
-```markdown
-### T-XXX — <việc>
-
-**Prompt:** `prompt/.../xx-tên-L0.md` (L0)
-
-**Goal:**
-Một tới ba dòng.
-
-**Acceptance · Verify:** trong file prompt.
-```
-
-### Soát lại trước khi coi entry là viết xong
-
-- [ ] Tiêu đề nói **hiện trạng sai**, không nói cách sửa — để lúc đóng task đọc lại còn biết nó từng hỏng ở đâu.
-- [ ] Mỗi dữ kiện có **ngày** và **ai quyết** (CLAUDE.md §7.2).
-- [ ] "Đúng N" chỉ dùng khi N là **quyết định** của chủ quán; phép đếm của người viết thì phải kèm mốc thời gian và lời mời bổ sung (F-003).
-- [ ] Không có giá, số hotline, sơ đồ hay bảng file/dòng nào bị chép từ nhà thật vào entry (F-001).
-- [ ] Mục *Cách hoàn thành* chạy **liền 1→10**, không nhảy cóc.
-- [ ] Viết lại đáng kể thì để lại một dòng *nghiêng* cuối entry: ngày, ai yêu cầu, đổi cái gì.
+- [ ] Dòng việc nói **hiện trạng sai**, không nói cách sửa, và mang mức cùng phiên ngay sau tên: `— L1 · Sonnet medium`.
+- [ ] Một phiên không đọc cuộc nói chuyện này vẫn biết sửa ở đâu, không được đụng gì, và khi nào là xong.
+- [ ] Lời chủ repo chép nguyên văn, có ngày. Điều phiên tự suy ra ghi riêng là suy ra (F-004).
+- [ ] Giá, số điện thoại, luật, sơ đồ thì **trỏ** tới owner, không chép (F-001).
+- [ ] "Đúng N" chỉ dùng khi N là quyết định của chủ quán (F-003).
+- [ ] Không còn chỗ trống kiểu `<...>`. Chưa biết thì ghi ở *Chưa rõ*.
 
 [↑ đầu file](#top)
 

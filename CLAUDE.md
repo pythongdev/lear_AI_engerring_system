@@ -11,7 +11,7 @@ session. It states **current rules and pointers only**: how a gate works lives i
 why a rule exists and what it replaced in `docs/decisions.md` (ADR-064, ADR-179). Every session pays for
 every line, and Gate 1b is red above 20 000 bytes: replace a rule, never add its correction beside it.
 
-**Ngôn ngữ trả lời** (repo owner, 2026-09-27). Everything Claude or Codex tells the user — answers,
+**Ngôn ngữ trả lời.** Everything Claude or Codex tells the user — answers,
 progress notes, questions, reports (§7.3, §7.4, §8), handoff notes the user will read — is in Vietnamese,
 as plain connected prose: whole sentences joined by reason and consequence (what was done, why, what is
 left, what the user does next), never clipped bullets, tables or bare codes. Use a list only when the
@@ -20,8 +20,8 @@ links to open questions (§7.3), a work order's evidence table (`docs/prompt-gui
 sentences of prose. Every `U-XXX`, `F-XXX`, `T-XXX` named gets a few words saying what it is. This covers
 messages to the user, not the language of documents, code or names.
 
-**Explaining a problem: short first** (repo owner, 2026-09-27): problem → cause → impact → brief
-context, a few sentences of prose. More only when asked.
+**Explaining a problem: short first** — problem → cause → impact → brief context, a few sentences of prose.
+More only when asked.
 
 ## 2. Source of Truth
 
@@ -51,24 +51,29 @@ One fact, one owner. If two files disagree, the owner below wins and the other i
 | Questions to the shop owner about admin, and the answers | `work/backlog_done/admin-questions.md` §3 |
 | Scope of each task in flight | `work/scope/<ID>.txt`, one file per task, ignored by git (ADR-063) |
 | Recurring problems, lessons | `work/findings.md` |
-| How to write a prompt or work order, per level; which AI does what | `docs/prompt-guideline.md` |
+| Writing a prompt, backlog entry or work order; which AI, model and effort for what; judging a session | `docs/prompt-guideline.md` |
 | How to change or review an FE page | `.claude/skills/fe-nhat-quan/SKILL.md` (owns no fact) |
 | How to check LLM output | `quality/review-gate.md` |
 | Risk levels, repo philosophy | `README.md` |
 | Proposals that were **not** adopted | `work/proposals/`: nothing points at them, this table wins, one taken up becomes a task |
 
 **Phase boundary** (ADR-035). A phase's folder is created with its first line of content, and its row
-here changes in the same change. Until then no document may name what that phase will own; doing so is
-a bug even when every gate is green, since Gate 1d catches common shapes only. A new **category** of
+here changes in the same change. Until then no document may name what that phase will own, even
+when every gate is green: Gate 1d catches common shapes only. A new **category** of
 fact gets its row in the change that creates its owner. `docs/product.md` is the pre-split archive:
 read no fact from it.
 
 ## 3. Working Rules
 
 Pick the level (`README.md`) by what breaks if the change is wrong, not by the size of the diff. **Most
-changes are L0 or L1.** L0 is a real level: a typo, a formatting run, a mechanical rename is *change →
-gate → done*. A change is L1+ once it alters behavior, a contract or data. Escalate when being wrong
-reaches money, stored data or a published contract — not to feel safe.
+changes are L0 or L1.** L0 is *change → gate → done*: a typo, a mechanical rename. It is L1+ once it alters
+behavior, a contract or data; escalate when being wrong reaches money, data or a published contract.
+
+**Before the first edit, fit the session to the task** (ADR-180). Take level, model and effort from its backlog
+row, else from `docs/prompt-guideline.md` §5; tell the user in one sentence what you understood and what done
+looks like; compare with yourself (`echo $CLAUDE_EFFORT`). Too weak ⇒ the hard part goes to a stronger
+subagent, or the user switches. Too strong for a long, clear task ⇒ subagent `thi-cong`. Otherwise do it here.
+Asked for a backlog, write each entry as the prompt a fresh session runs from.
 
 | Obligation | L0 | L1 | L2 | L3 | Enforced by |
 |---|:--:|:--:|:--:|:--:|---|
@@ -88,7 +93,7 @@ L2+ task. Then, at every level:
    the patterns in its scope file, the §2 owners it touches, the code and tests under those patterns.
    Touching `fe/` or `docs/product/4-fe/thiet_ke/` ⇒ load skill `fe-nhat-quan` before the first edit
    (Codex reads its `SKILL.md`).
-2. **Focus** — one task at a time, finished before the next is started.
+2. **Focus** — one task per session, finished before the next; past 200k tokens, hand off and open a new one.
 3. **Priority** (L1+) — the top unchecked item of *Ready* in `work/backlog.md` unless the user names
    another; an Open finding that blocks a Ready task goes first. Move the item to *In Progress* when
    you start.
@@ -242,28 +247,22 @@ its §2 owner, found with `grep -n` in the same turn:
 
 ### 7.4 Claude Code and Codex
 
-**Claude leads, Codex implements** (repo owner, 2026-09-27; ADR-054). Claude owns every step where a
+**Claude leads, Codex implements** (ADR-054). Claude owns every step where a
 mistake costs money or invents business truth: picking the task and moving its status, level, Acceptance,
 scope, design, ADRs, unknowns, `master_plan/shop-facts.md`, `quality/invariants.md`, the shop owner's
 answers, review, integration, commit. Codex implements a work order inside its own worktree and scope,
 runs the gate and reports with evidence; it never decides a business question, edits task status or those
 owners, or commits, and an unclear rule stops that part and goes into the report. Claude integrates by
-reading the real diff and rerunning the gate: a report is a claim, not evidence. Work-order template,
-Gemini, and who reviews when the second AI is away: `docs/prompt-guideline.md` §6.
+reading the real diff and rerunning the gate: a report is a claim, not evidence. While Codex is away,
+subagents `thi-cong` and `duyet` take its place. How to hand over: `docs/prompt-guideline.md` §6. On an L0/L1
+task the repo owner hands Codex directly, the owner leads (`AGENTS.md`).
 
-**Small tasks without Claude.** On an L0/L1 task the repo owner hands Codex directly, the owner leads:
-Codex may also move that task's status, write its entry, declare its scope, add an `F-XXX` and an open
-`U-XXX`. Every other limit above stands, closing an unknown included; a task that turns out L2+ or needs
-one of Claude's owners goes back to Claude.
-
-**Working side by side** (ADR-052). One writer per working tree; a reviewer reads once the writer pauses
-at a stable diff. Concurrent work uses separate worktrees, separate tasks and a named integrator, who
-reconciles the backlog and owner files. On taking over, read the brief, the entry, the branch,
-`git status` and the diff: changes may be someone else's. Handoff lives in the task's entry — tool,
-reviewer or "not yet reviewed", branch and base, files, checks run and results, what is left, next action
-— never in per-tool memory. Review starts from acceptance, the owners and the exact diff; findings carry
-location and evidence, the implementer fixes the valid ones and reruns the checks they touch, and an
-opinion never changes business truth (§4).
+**Working side by side** (ADR-052). One writer per working tree; a reviewer reads once the writer pauses at
+a stable diff. Concurrent work uses separate worktrees, separate tasks and a named integrator. On taking
+over, read the brief, the entry, the branch, `git status` and the diff: changes may be someone else's.
+Handoff lives in the task's entry, never in per-tool memory: tool, reviewer or "not yet reviewed", branch
+and base, files, checks and results, what is left, next action. How to review: `quality/review-gate.md` Gate
+6; an opinion never changes business truth (§4).
 
 ## 8. Definition of Done
 

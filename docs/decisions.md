@@ -67,7 +67,7 @@ có câu trả lời mới từ người.
 | ADR-048 | **Ba chỗ pha 1 viết hộ pha 2/3 được VIẾT LẠI BẰNG NGÔN NGỮ TẦNG, không được khai thành ngoại lệ**: `architecture.md` §3.1 · §4 · §12.2 giữ nguyên nghĩa, bỏ tên cột · `bảng.cột` · hợp đồng API; `PAT_API` của Gate 1d nới kèm ca hồi quy | Đã chốt 2026-09-20 | — | **F-040** · **F-041** đóng; ô 10 cổng pha 1 tick ⇒ **10/10** |
 | ADR-049 | Pha 2 chạy theo **kế hoạch riêng** ở `master_plan/`, mã bước là **`P2-XX`**, đầu ra vào thư mục **mới** `docs/product/2-db/` mở cùng dòng nội dung đầu tiên; năm tầng của pha 1 dịch sang pha 2 thành **ràng buộc · giao dịch · một đường ghi · chỗ cất vết · câu truy vấn** | Đã chốt 2026-09-20 | — | mở khoá **P2-01…P2-14**; chép hình dạng của **ADR-033** |
 | ADR-050 | **Năm tầng của pha 1 dịch sang pha 2 thành năm thứ dựng được, mỗi thứ một phép chấm** — ràng buộc thật · ranh giới giao dịch · một đường ghi duy nhất · chỗ cất vết sống độc lập · một câu truy vấn ra 0 dòng; cộng **ba câu pha 2 không được viết ra** (endpoint · route · cơ chế vận hành) và ba luật dịch: không tự hạ tầng · mệnh đề tầng 1 vẫn có câu truy vấn · câu truy vấn chưa bao giờ đỏ là chưa được chứng minh | Đã chốt 2026-09-22 | — | mở khoá **P2-02** và **P2-03**; lane `prompt/DB/` vào Gate 1b |
-| ADR-051 | **Lane pha 2 thí điểm: entry ở `work/backlog_done/backlog_DB.md` là hồ sơ thực thi DUY NHẤT của một bước** — Nghiệm thu và Kiểm chứng viết vào entry lúc nhận việc, không còn file prompt riêng bắt buộc; trạng thái chỉ ở `work/backlog.md` (bỏ cột *Trạng thái* của *Mục lục* và dòng *✅ Xong ngày…*); mức và thứ tự chỉ ở kế hoạch §6 | Đã chốt 2026-09-25 | — | thay luật 2 · 3 của `work/backlog_done/backlog_DB.md` (**ADR-034** hình dạng · **ADR-049**) cho lane pha 2; lane khác giữ nguyên tới khi thí điểm được đánh giá |
+| ADR-051 | **Lane pha 2 thí điểm: entry ở `work/backlog_done/backlog_DB.md` là hồ sơ thực thi DUY NHẤT của một bước** — Nghiệm thu và Kiểm chứng viết vào entry lúc nhận việc, không còn file prompt riêng bắt buộc; trạng thái chỉ ở `work/backlog.md` (bỏ cột *Trạng thái* của *Mục lục* và dòng *✅ Xong ngày…*); mức và thứ tự chỉ ở kế hoạch §6 | Đã chốt 2026-09-25; *Sửa đổi* 2026-12-24 (ADR-180) | — | thay luật 2 · 3 của `work/backlog_done/backlog_DB.md` (**ADR-034** hình dạng · **ADR-049**) cho lane pha 2; từ 2026-12-24 áp cho mọi việc từ L1 |
 | ADR-052 | Claude Code và Codex dùng chung luật; AGENTS.md là điểm vào mỏng | Đã chốt 2026-09-25 | — | T-088; giữ lõi Gate 7, phân biệt hook và chạy trực tiếp |
 | ADR-053 | **Pha 2 dựng trên nền gì và cái gì chứng minh nó còn đúng** — `P2-12` (có chọn DBMS + phiên bản) vào *Cần xong trước* của năm lát `P2-04`…`P2-08`; khi đã có file migration thì **migration thắng** cho tên · kiểu · ràng buộc, `.md` giữ ý định, lệch ⇒ `F-XXX`, `P2-09` biến phép đối chiếu tên bảng thành lệnh; mỗi quy ước dữ liệu của `P2-03` kèm **một phép kiểm chạy được**, gom vào bộ `P2-11` | **Đã chốt** 2026-09-25 — chủ repo xác nhận luật 2 ý 1 (*code dựng database thắng*); ý 2 · 3 là phần suy ra của phiên | — | T-096; đổi *Cần xong trước* của `P2-04`…`P2-08`; không chọn DBMS |
 | ADR-054 | **Claude quyết, Codex thi công** — Claude giữ chọn task, mức, Acceptance, scope, thiết kế, ADR, unknowns, lời chủ quán, duyệt, tích hợp, khối commit; Codex làm theo phiếu trong worktree riêng, không quyết nghiệp vụ, không commit | Đã chốt 2026-09-27 | — | T-100; nối ADR-052; quy trình ở `docs/prompt-guideline.md` §6.1 |
@@ -3503,6 +3503,8 @@ vào danh sách Gate 1b chấm — **F-007**) · `prompt/DB/` → `README.md` m�
 ---
 
 ### ADR-051 — Lane pha 2 thí điểm: entry ở `work/backlog_done/backlog_DB.md` là hồ sơ thực thi DUY NHẤT của một bước, và trạng thái chỉ sống ở `work/backlog.md`
+
+**Sửa đổi 2026-12-24** (T-543, ADR-180): khuôn *một entry là hồ sơ duy nhất* áp cho mọi việc từ L1, không riêng lane pha 2.
 
 **Trạng thái:** Đã chốt 2026-09-25 — chủ repo đồng ý trong phiên đề xuất tinh gọn *"một hồ sơ thực
 thi cho mỗi task, một nơi giữ trạng thái"* (T-083). Phạm vi là **thí điểm trên lane pha 2**
@@ -10810,3 +10812,42 @@ thật nên thêm một luật nghĩa là bỏ hoặc rút một luật khác, �
 
 **Applies to:** `T-537` · ADR-004 · ADR-052 · ADR-054 · ADR-064 · ADR-178 · `CLAUDE.md` · `work/backlog_index.md` · `quality/review-gate.md`
 Gate 5, Gate 6 · `docs/prompt-guideline.md` §6.
+
+## ADR-180 — Model và effort chọn theo điều prompt yêu cầu; entry là prompt; phiên lệch bậc thì giao phiên phụ
+
+**Status:** **Đã chốt** 2026-12-24 (Claude Code, T-543, mức L1). Chủ repo yêu cầu cùng ngày: *"tôi muốn mỗi prompt sẽ có yêu cầu dùng opus và
+sonnet với mỗi effort khác nhau, hãy làm guideline dựa trên yêu cầu của mỗi prompt đầu vào, và nêu trong trường hợp tôi viết prompt thì hệ thống
+sẽ xử lý thế nào để chọn model và effort"*. Các hàng của bảng và cách xử lý câu gõ tự do là chọn của Claude.
+
+**Context:** Từ 2026-11-23 tới 2026-12-24 repo chạy 156 phiên, gần như toàn Opus: việc sửa một câu chữ và việc thiết kế một lane dùng cùng model,
+cùng effort. Claude Code không đọc prompt để chọn model. Hook `UserPromptSubmit` chỉ chặn được câu hoặc thêm ngữ cảnh, `PreModelSwitch` chỉ
+chặn được việc đổi; không hook nào đặt được model hay effort (tài liệu Claude Code, đọc 2026-12-24). Cùng lúc, sổ việc còn giữ luật *entry trỏ,
+prompt giữ* đòi mỗi việc một file prompt, trong khi file prompt cuối cùng được viết ngày 2026-09-29; mọi lane sau đó đã làm theo khuôn thí điểm của
+ADR-051.
+
+**Decision:**
+1. **Bảng chọn có một owner:** `docs/prompt-guideline.md` §5. Model theo câu hỏi *còn phải nghĩ xem thế nào là đúng không*; effort theo câu hỏi *nếu
+   sai thì bao giờ mới biết*.
+2. **Dòng việc trong sổ mang mức, model và effort** ngay sau tên, để brief in ra được và chủ repo biết mở phiên nào.
+3. **Entry là prompt của việc.** Mở rộng ADR-051 từ lane pha 2 ra mọi việc từ L1. Không còn file prompt riêng; phiếu cho Codex và Gemini là ngoại lệ,
+   vì hai công cụ ấy khởi động nguội trong sandbox riêng. Khi được bảo làm backlog, Claude viết entry đủ để một phiên mới chạy được ngay.
+4. **Câu gõ tự do thì phiên xét việc trước khi sửa:** xếp hạng theo bảng, nói lại một câu cho chủ repo, so với model và effort của chính mình. Yếu hơn
+   thì giao phần khó cho phiên phụ mạnh hơn hoặc mời chủ repo đổi; mạnh hơn mà việc dài và rõ thì giao phiên phụ rẻ hơn; còn lại thì tự làm.
+5. **Hai phiên phụ có sẵn model và effort** ở `.claude/agents/`: `thi-cong` (Sonnet medium) và `duyet` (Opus high). Chúng giữ luôn luật làm việc và
+   khuôn báo cáo, nên lời giao ngắn và người duyệt không bị mất báo cáo.
+6. **Một phiên một việc; quá 200 nghìn token thì bàn giao và mở phiên mới.** Bảy mươi phần trăm số phiên đã vượt ngưỡng ấy.
+
+**Rejected alternatives:**
+- *Hook đọc câu gõ rồi nhắc phiên đang lệch bậc.* Một câu ngắn có thời điểm rõ trong `CLAUDE.md` đã được theo gần như mọi lần (báo cáo đánh giá
+  `CLAUDE.md` 2026-12-23). Luật này bị quên hai lần thì mới dựng hook (`CLAUDE.md` §3.8).
+- *Hai lệnh gạch chéo, một cho Sonnet, một cho Opus.* Model của một skill chỉ giữ trong lượt ấy; câu "tiếp tục" sau đó quay về model cũ và đọc lại cả
+  lịch sử.
+- *Chế độ `opusplan` của Claude Code.* Mỗi lần ra vào chế độ kế hoạch là một lần đổi model giữa phiên.
+- *Đặt Sonnet làm mặc định cho mọi phiên.* Câu gõ tự do phần lớn là ý muốn còn chung, và chưa có số đo chất lượng Sonnet ở repo này.
+- *Viết thêm một prompt dài cho mỗi việc trong sổ.* Hai bản của một điều thì lệch nhau (F-001).
+
+**Consequences:** Chủ repo phải chọn đúng hai chữ ở đáy ô nhập khi mở phiên; quên thì bước 4 bắt lại. Phiên phụ dùng chung hạn mức với phiên chính, nên
+giao đi chỉ lợi khi việc dài. Bảng là bản đầu, viết khi chưa có số đo Sonnet; `docs/prompt-guideline.md` §8 nói khi nào sửa nó.
+
+**Applies to:** `T-543` · `T-544` · ADR-051 · ADR-054 · ADR-179 · F-001 · `CLAUDE.md` §3, §7.4 · `docs/prompt-guideline.md` §3, §5, §6.3, §6.4, §7, §8 ·
+`.claude/agents/` · `work/backlog.md` *Task Detail Template*.

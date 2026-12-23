@@ -19,7 +19,8 @@ muốn gì, và sẽ không có cách nào chấm điểm kết quả. Đây là
 được nhiều rác nhất.
 
 Khai báo scope vào `work/scope/<MÃ-TASK>.txt` cùng lúc — mỗi task một file, git
-bỏ qua (ADR-063) — khớp với mục Scope trong prompt.
+bỏ qua (ADR-063) — khớp với mục *Được sửa* của entry. Năm câu chấm một prompt đầu vào:
+`docs/prompt-guideline.md` §8.1.
 
 ## Gate 1 — Máy chấm
 

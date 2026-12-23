@@ -1,17 +1,17 @@
 # Prompt Guideline
 
-Cách viết một prompt để AI làm đúng việc, đúng phạm vi, và có thể kiểm chứng.
+Cách viết một prompt để AI làm đúng việc, đúng phạm vi và kiểm được; cách chọn model và effort cho nó; cách chấm lại một phiên.
 
-Một prompt tốt không phải là prompt dài. Là prompt mà sau khi đọc xong, người khác biết
-**việc gì phải xong**, **được chạm vào cái gì**, và **làm sao biết là đúng**.
+Một prompt tốt không phải là prompt dài. Là prompt mà đọc xong, người khác biết **việc gì phải xong**, **được chạm vào cái gì**,
+**làm sao biết là đúng**, và **phiên nào đủ sức làm**.
 
-Guideline này bám theo ceremony theo rủi ro trong `README.md` (L0 → L3) và dùng lại đúng
-các trường của task trong `work/backlog.md`.
-
-> **Lane pha 2 (thí điểm từ 2026-09-25, `docs/decisions.md` ADR-051):** một bước `P2-XX` không có
-> file prompt riêng. *Scope* · *Acceptance* · *Verify* của nó viết vào khối **Nhận việc** của entry
-> ở `work/backlog_done/backlog_DB.md`, lúc nhận việc; guideline này vẫn là luật cho **cách viết** ba khối ấy.
-> Lời gọi phiên chỉ cần: *"làm P2-XX theo entry của nó ở `work/backlog_done/backlog_DB.md`"*.
+| Bạn đang | Đọc |
+|---|---|
+| Gõ một yêu cầu cho Claude | §7: gõ gì là đủ, và hệ thống làm gì với câu ấy |
+| Là phiên AI vừa nhận một câu tự do | §7, rồi §5 |
+| Viết sổ việc | §3: entry là prompt |
+| Giao việc cho Codex, Gemini, phiên phụ; hay nhờ duyệt | §6 |
+| Muốn biết phiên vừa rồi tốt hay dở | §8 |
 
 ---
 
@@ -28,205 +28,116 @@ Chọn level theo **hậu quả khi sai**, không theo số dòng code.
 
 ### Bộ câu hỏi quyết định
 
-Trả lời 5 câu. Chỉ cần **một** câu "có" ở nhóm dưới là phải nâng level.
+Trả lời 5 câu. Chỉ cần **một** câu "có" là phải nâng level.
 
 1. Thay đổi này có chạm tiền, đơn hàng, hoặc dữ liệu lịch sử không? → tối thiểu L2
 2. Người dùng có nhìn thấy hành vi nghiệp vụ khác đi không? → tối thiểu L2
 3. Có thêm/đổi contract giữa 2 thành phần (API, event, schema) không? → tối thiểu L2
-4. Nếu sai, hệ thống có báo lỗi ngay, hay sai âm thầm rồi vài ngày sau mới phát hiện? → sai âm thầm là L2+
-5. Revert có phải chỉ là revert 1 commit không? → nếu không (đã migrate data, đã gửi tiền, đã publish) thì L3
+4. Nếu sai, hệ thống có sai âm thầm rồi vài ngày sau mới phát hiện không? → tối thiểu L2
+5. Revert có cần nhiều hơn revert 1 commit không (đã migrate data, đã gửi tiền, đã publish)? → L3
 
 ### Quy tắc bổ sung
 
-- Phân vân giữa hai level → chọn level cao hơn. Chi phí viết thừa một mục Constraints rẻ hơn chi phí sửa sai tiền.
+- Phân vân giữa hai level → chọn level cao hơn. Viết thừa một mục Constraints rẻ hơn sửa sai tiền.
 - Không hạ level chỉ vì thay đổi "nhìn có vẻ nhỏ". Sửa một dòng công thức tính tổng tiền vẫn là L2.
 - Không nâng level để cho an toàn hình thức. L3 cho một task đổi màu button là ceremony rỗng.
-- Một prompt = một level. Nếu thấy mình đang viết prompt chứa cả việc L1 lẫn việc L3, đó là dấu hiệu phải tách task.
+- Một prompt = một level. Prompt chứa cả việc L1 lẫn việc L3 là dấu hiệu phải tách task.
 
 ---
 
 ## 2. Sáu khối của một prompt
 
-### Context
+Sáu khối là sáu điều phải trả lời được, không phải sáu tiêu đề phải có. Trong sổ việc chúng mang nhãn ngắn hơn (§3).
 
-Bối cảnh tối thiểu để AI không phải đoán, và không phải đọc cả repo.
-
-Nêu: file/module liên quan, tài liệu nguồn sự thật liên quan (`docs/product/`,
-`docs/product/1-system-design/architecture.md`, `quality/invariants.md`), và trạng thái hiện tại.
+**Context** — bối cảnh tối thiểu để AI không phải đoán và không phải đọc cả repo: file liên quan, owner liên quan, hiện trạng. Không kể
+lịch sử dự án.
 
 - Tốt: "Giá đơn hiện được tính ở `order/pricing.go`. Quy tắc phụ thu nằm ở `docs/product/0-ba/ban-hang/04-gia-thanh-toan.md` mục 4."
 - Tệ: "Đọc codebase rồi tự hiểu."
 
-Context không phải là chỗ kể lịch sử dự án. Chỉ đưa cái cần cho task này.
-
-### Goal
-
-**Một** kết quả nghiệp vụ phải đạt được. Viết theo outcome, không theo cách làm.
+**Goal** — **một** kết quả, viết theo điều người dùng thấy, không theo cách làm. Có chữ "và" nối hai kết quả độc lập thì tách task.
 
 - Tốt: "Đơn có món đã bị ngừng bán vẫn phải giữ nguyên giá và tên món tại thời điểm đặt."
 - Tệ: "Refactor lại pricing cho sạch."
 
-Nếu Goal có chữ "và" nối hai kết quả độc lập → tách thành hai task.
-
-### Scope
-
-Cái gì **được phép** thay đổi, và cái gì **không được** thay đổi.
-
-Phần "Out of scope" quan trọng hơn phần "Scope". Đó là thứ ngăn AI đi refactor lan man.
+**Scope** — cái gì **được** đổi và cái gì **không được** đổi. Phần không được đổi quan trọng hơn: nó ngăn AI đi sửa lan.
 
 - Tốt: "Được sửa: `order/pricing.go`, test của nó. Không được sửa: schema DB, API response shape, module payment."
 - Tệ: "Sửa những gì cần thiết."
 
-### Constraints
-
-Ràng buộc kỹ thuật và nghiệp vụ phải tôn trọng trong lúc làm.
-
-Gồm: invariants phải giữ, tính tương thích ngược, hiệu năng, thư viện được/không được dùng,
-pattern phải theo trong codebase.
+**Constraints** — invariant, tương thích ngược, thư viện, pattern phải theo. Từ L2 trở lên phải trích **đích danh** invariant từ
+`quality/invariants.md`.
 
 - Tốt: "Không đổi chữ ký hàm public. Giữ invariant I-002: snapshot đơn cũ không đổi khi giá sản phẩm đổi."
 - Tệ: "Code cho chuẩn."
 
-Từ L2 trở lên, Constraints phải trích **đích danh** invariant từ `quality/invariants.md`.
+**Acceptance** — điều kiện quan sát được, mỗi dòng trả lời được đúng hay sai. Viết không nổi nghĩa là Goal chưa rõ: quay lại sửa Goal.
 
-### Acceptance
-
-Làm sao nhận ra là đúng. Viết dạng điều kiện quan sát được, không phải cảm tính.
-
-Mỗi dòng acceptance phải trả lời được đúng/sai, không "tuỳ".
-
-- Tốt:
-  - "Đơn cũ chứa món đã đổi giá: tổng tiền không đổi."
-  - "Món ngừng bán không xuất hiện trong menu mới, nhưng vẫn hiển thị đúng trong đơn cũ."
-  - "Chuyển trạng thái đơn không hợp lệ bị từ chối, trả lỗi rõ ràng."
+- Tốt: "Đơn cũ chứa món đã đổi giá: tổng tiền không đổi." · "Chuyển trạng thái đơn không hợp lệ bị từ chối, trả lỗi rõ ràng."
 - Tệ: "Hoạt động tốt, không lỗi."
+- Dòng cuối nói **chủ repo mở gì và thấy gì**. Với chủ repo, *xong* nghĩa là đã nằm trên `P4A-01` và mở ra là thấy. Từ 2026-11-23 tới
+  2026-12-24 chủ repo phải hỏi khoảng mười lần *"đã merge chưa"*, *"tôi chưa thấy thay đổi"*, vì phiên báo xong khi việc còn nằm ở worktree.
 
-Acceptance là hợp đồng. Nếu không viết được acceptance, tức là Goal chưa rõ — quay lại sửa Goal.
+**Verify** — lệnh hoặc thao tác mà người khác chạy lại được, không cần hỏi.
 
-### Verify
-
-Lệnh hoặc thao tác cụ thể để chứng minh acceptance đã đạt.
-
-- Tốt: `./scripts/verify.sh`, `go test ./order/...`, hoặc kịch bản thủ công 3 bước có kết quả mong đợi.
+- Tốt: `./scripts/gate.sh`, `go test ./order/...`, hoặc kịch bản thủ công 3 bước có kết quả mong đợi.
 - Tệ: "Test lại xem sao."
-
-Verify phải chạy được bởi người khác, không cần hỏi lại.
-
-Một câu Verify đếm **chữ** (`grep '<cụm chữ>'` phải rỗng / ra N dòng) chấm mọi chỗ mang cụm chữ ấy,
-không chấm riêng chỗ Acceptance nhắm tới. Sau một lượt tách file, tiêu đề mục có thêm bản sao là H1
-của file con; lượt đang chạy cũng viết thêm câu mới mang cùng chữ. Vì vậy Acceptance nói **mọi chỗ**
-chứ không đếm sẵn số chỗ, và câu `grep` chạy **sau khi viết xong** (2026-09-27, T-104 —
-`work/findings.md` F-019).
+- Một câu Verify đếm **chữ** (`grep '<cụm chữ>'` phải rỗng / ra N dòng) chấm mọi chỗ mang cụm chữ ấy, không chấm riêng chỗ Acceptance
+  nhắm tới. Vì vậy Acceptance nói **mọi chỗ** chứ không đếm sẵn số chỗ, và câu `grep` chạy **sau khi viết xong** (2026-09-27, T-104 —
+  `work/findings.md` F-019).
 
 ---
 
-## 3. Template theo level
+## 3. Entry là prompt
 
-### L0 — Trivial
-
-```text
-Goal:
-<một câu, thay đổi cơ học>
-
-Verify:
-<lệnh>
-```
-
-Ví dụ:
+Việc từ L1 trở lên có đúng **một** bản prompt: entry của nó trong sổ việc (`docs/decisions.md` ADR-180). Khi được bảo *làm backlog*, Claude
+viết từng entry đủ để một phiên mới, chưa biết gì, làm được ngay. Câu mở phiên chỉ còn:
 
 ```text
-Goal:
-Sửa lỗi chính tả "Confrim" thành "Confirm" trong màn hình thanh toán.
-
-Verify:
-grep -r "Confrim" . → không còn kết quả
-./scripts/verify.sh
+Làm T-540
 ```
 
-### L1 — Small
+Không viết thêm một prompt dài để dán. Bản ấy cũ đi ngay khi entry đổi; riêng tháng 12/2026 đã có hai prompt dán vào mà còn nguyên chỗ trống kiểu
+`[TÊN TRANG]`, và một prompt dán vào hai phiên cùng lúc.
 
-```text
-Context:
-<file/module liên quan, trạng thái hiện tại — 1-3 dòng>
+**Dòng việc** mang mức và phiên ngay sau tên, vì brief chỉ in phần đầu của dòng:
 
-Goal:
-<một kết quả>
-
-Scope:
-Được sửa: <danh sách>
-Không được sửa: <danh sách>
-
-Acceptance:
-- <điều kiện quan sát được>
-- <điều kiện quan sát được>
-
-Verify:
-<lệnh>
+```markdown
+- [ ] T-XXX **<hiện trạng đang sai>** — L1 · Sonnet medium, sau T-YYY, mở <ngày> · [chi tiết](#t-xxx)
 ```
 
-### L2 — Significant
+**Entry** L1 và L2:
 
-```text
-Context:
-<file/module liên quan>
-<tài liệu nguồn sự thật liên quan: docs/product/ mục X, quality/invariants.md I-00N>
+```markdown
+<a id="t-xxx"></a>
+### T-XXX — <kết quả cần có>
 
-Goal:
-<một kết quả nghiệp vụ>
+**Vì sao.** <hiện trạng sai, ở đâu; lời chủ repo nguyên văn kèm ngày; không làm thì mất gì>
 
-Scope:
-Được sửa: <danh sách>
-Không được sửa: <danh sách>
+**Đọc:** <owner có số mục · file code · bản mẫu>
 
-Constraints:
-- Giữ invariant: I-00N — <tên invariant>
-- <tương thích ngược / hiệu năng / pattern bắt buộc>
+**Được sửa:** <file>. **Không đụng:** <file, hợp đồng, hành vi>
 
-Acceptance:
-- <happy path>
-- <edge case>
-- <trường hợp phải bị từ chối>
+**Giữ nguyên:** <I-0xx, ADR, luật kinh doanh>
 
-Verify:
-<lệnh test + kiểm tra invariant>
+**Chưa rõ:** <U-XXX, hoặc câu hỏi phải có lời trước khi sửa>
 
-Unknowns:
-- <câu hỏi nghiệp vụ chưa có lời giải — nếu có, hỏi trước khi code>
+**Acceptance** (viết <ngày>, trước khi sửa):
+- A1 — <đầu vào → kết quả nhìn thấy; kiểm bằng gì>
+- A2 — <ca biên, hoặc ca phải bị từ chối>
+- A3 — <chủ repo mở gì, thấy gì>
 ```
 
-### L3 — Architectural
+*Giữ nguyên* bắt buộc từ L2; *Chưa rõ* bỏ đi khi không có. Entry T-518 trong `work/backlog.md` là một mẫu đủ mà ngắn: chỗ sai, vì sao sai,
+điều không được đổi, hai dòng Acceptance.
 
-L3 **không** làm trong một prompt. Prompt L3 là prompt **thiết kế và chia việc**, không phải prompt code.
-
-```text
-Context:
-<vấn đề, ràng buộc hệ thống hiện tại, tài liệu liên quan>
-
-Goal:
-<năng lực hệ thống cần có sau khi xong>
-
-Scope:
-Hệ thống/thành phần bị ảnh hưởng: <danh sách>
-Ngoài phạm vi: <danh sách>
-
-Constraints:
-- <invariants phải giữ xuyên suốt>
-- <ràng buộc vận hành: downtime, migration, rollback>
-
-Deliverables:
-1. Phương án thiết kế + phương án bị loại và lý do
-2. ADR ghi vào docs/decisions.md
-3. Invariants mới ghi vào quality/invariants.md
-4. Chia thành các task L1/L2 trong work/backlog.md, mỗi task có acceptance riêng
-
-Acceptance (của giai đoạn thiết kế):
-- Mỗi task con revert được độc lập
-- Có phương án rollback cho bước rủi ro nhất
-- Không còn unknown nghiệp vụ nào chặn task đầu tiên
-
-Verify:
-Review thiết kế trước khi bắt đầu task đầu tiên.
-```
+- **L0** không cần entry. Một câu là đủ: *"Sửa 'Confrim' thành 'Confirm' ở màn thanh toán, rồi grep lại."*
+- **L3** thì entry là prompt **thiết kế và chia việc**, không phải prompt code. Acceptance của nó: có phương án được chọn, phương án bị loại
+  và lý do; có ADR; invariant mới đã vào `quality/invariants.md`; mỗi task con là một entry riêng, revert được độc lập, có mức và phiên;
+  bước rủi ro nhất có đường lùi; không còn câu hỏi nghiệp vụ nào chặn task đầu tiên.
+- **Việc dở dang** chuyển sang phiên khác thì ghi khối *Bàn giao* vào entry (`CLAUDE.md` §7.4): nhánh, đã xong gì, còn gì, bước kế tiếp. Phiên sau
+  vẫn chỉ cần *"Làm tiếp T-XXX"*.
+- **Phiếu cho Codex, Gemini** (§6.1, §6.2) là ngoại lệ duy nhất: hai công cụ ấy khởi động nguội trong sandbox riêng, nên cần chép luật vào phiếu.
 
 ---
 
@@ -234,76 +145,68 @@ Review thiết kế trước khi bắt đầu task đầu tiên.
 
 | Anti-pattern | Biểu hiện | Sửa thế nào |
 |---|---|---|
-| Prompt mù phạm vi | "Sửa giúp phần đặt hàng" | Liệt kê file được sửa và file cấm sửa |
-| Nhiều goal trong một prompt | Goal có "và", "đồng thời", "tiện thể" | Tách task, làm tuần tự |
+| Ý muốn chung về một trang | "Trang này rối quá", "làm đẹp hơn" | Nói chỗ nào, đang thấy gì, muốn thấy gì; chưa biết thì xin 2–3 phương án trước (§7) |
+| Prompt mù phạm vi | "Sửa giúp phần đặt hàng" | Nêu file được sửa và thứ không được đụng |
+| Nhiều goal trong một prompt | Goal có "và", "đồng thời", "tiện thể" | Tách task, mỗi task một phiên |
+| Dán prompt còn chỗ trống | `[TÊN TRANG]`, `<chỗ cần sửa>` | Điền, hoặc ghi rõ "chỗ trống thì hỏi tôi" |
 | Acceptance cảm tính | "Chạy ổn", "code sạch hơn" | Viết điều kiện đúng/sai quan sát được |
 | Không có Verify | Kết thúc bằng "xong rồi" | Luôn có lệnh chạy được |
 | Đổ cả repo vào context | "Đọc hết rồi làm" | Chỉ đưa file và mục tài liệu liên quan |
 | Để AI tự đặt luật nghiệp vụ | "Tự quyết định cách tính phụ thu" | Ghi unknown, hỏi người, rồi mới code |
 | Ceremony sai level | ADR cho việc đổi màu button | Chọn level theo hậu quả khi sai |
 | Level thấp cho việc chạm tiền | "Chỉ sửa một dòng công thức thôi" | Chạm tiền/dữ liệu lịch sử là L2+ |
-| Prompt kể cách làm thay vì kết quả | "Tạo class X, thêm method Y" | Nêu outcome, để cách làm mở |
+| Prompt kể cách làm thay vì kết quả | "Tạo class X, thêm method Y" | Nêu kết quả, để cách làm mở |
+| Model mạnh cho việc cơ học | Opus xhigh sửa một câu chữ | Chọn theo §5 |
 | Scope trôi giữa chừng | Sửa thêm thứ ngoài task vì "thấy nó xấu" | Ghi vào `work/findings.md` hoặc backlog, không sửa ngay |
 | Đóng task khi chưa verify | Báo xong trước khi chạy test | Verify trước, báo cáo sau |
 
 ---
 
-## 5. Golden Template
+## 5. Chọn model và effort
 
-Template mặc định. Dùng cho mọi task từ L1 trở lên; xoá mục không cần cho L1.
+Hai câu hỏi, trả lời theo điều prompt yêu cầu:
 
-```text
-## Context
-<Module/file liên quan. Trạng thái hiện tại. Tài liệu nguồn sự thật liên quan.>
+1. **Model: còn phải nghĩ xem thế nào là đúng không?** Đích đã rõ, viết được Acceptance ngay → **Sonnet**. Còn phải chọn phương án, tìm nguyên
+   nhân, hoặc sai thì chạm tiền, dữ liệu, quyền, hợp đồng → **Opus**.
+2. **Effort: nếu sai thì bao giờ mới biết?** Thấy ngay khi chạy hay nhìn → **low**, **medium**. Có nhiều trạng thái, nhiều ca biên, hoặc vài ngày
+   sau mới lộ → **high**. Nhiều việc khác sẽ đứng lên kết quả này → **xhigh**.
 
-## Goal
-<Một kết quả nghiệp vụ duy nhất, viết theo outcome.>
+| Prompt yêu cầu | Phiên | Nhận ra bằng | Ví dụ ở repo này |
+|---|---|---|---|
+| Tra một chỗ, sửa chữ, đổi tên máy móc, chạy lệnh có sẵn (L0) | **Sonnet low** | một hai file, nhìn là biết đúng | "giá vốn tính ở file nào"; sửa một câu chữ |
+| Việc nhỏ đã rõ đích (L1) | **Sonnet medium** | viết được Acceptance mà không phải chọn gì | T-518: thêm câu báo cho một mã lỗi đã có |
+| Rõ đích nhưng nhiều trạng thái, nhiều file, hay phải tự dựng cách kiểm (L1) | **Sonnet high** | hơn ba ca phải thử; cần trình duyệt, máy sạch hay dữ liệu thật | T-517, T-540; dựng một khối trang theo bản mẫu đã duyệt |
+| Ý muốn còn chung; so sánh phương án; viết tài liệu cho người khác theo | **Opus medium** | có chữ "gọn hơn", "rối", "có nên"; đúng hay sai do người đọc chấm | "trang đơn của khách rối quá" |
+| Lỗi chưa biết nguyên nhân; việc L2; duyệt diff người khác viết | **Opus high** | sai thì mất tiền, hỏng dữ liệu, hở quyền, hoặc lộ muộn | đổi cửa thu tiền; "bàn đủ bánh vẫn báo thiếu" |
+| Việc L3: kiến trúc, ADR, chia một lane thành sổ việc | **Opus xhigh** | nhiều việc sau dựa vào nó | kế hoạch Tổng quan v3 |
 
-## Scope
-Được sửa:
-- <file/module>
+Viết `Sonnet`, `Opus`, không viết số phiên bản: Claude Code hiểu là bản mới nhất nó biết. Việc rơi vào hai hàng thì theo hàng dưới.
 
-Không được sửa:
-- <file/module/contract>
+**Đổi bậc giữa chừng**
 
-## Constraints
-- Giữ invariant: <I-00N>
-- <ràng buộc kỹ thuật>
+- Bỏ sót bước hay ca biên → nâng effort một bậc. Đổi effort giữa phiên thì bộ nhớ đệm vẫn còn, không phải đọc lại.
+- Sonnet sai hai lượt ở cùng một chỗ, hoặc phải đoán luật → chuyển sang Opus **bằng phiên mới hay phiên phụ**. Đổi model giữa phiên thì cả lịch sử
+  phải đọc lại với giá gấp hai mươi lần giá đọc từ bộ nhớ đệm.
+- Opus xhigh vẫn bế tắc → hỏi riêng **một câu** ở `max`, hoặc ở Fable. Không để `max` làm mức mặc định: tài liệu Claude Code cảnh báo nó hay nghĩ thừa.
+- Một phiên một việc; quá 200 nghìn token thì ghi bàn giao vào entry và mở phiên mới. Sonnet hay Opus đều đắt lên theo độ dài phiên, không theo độ
+  khó của câu cuối.
 
-## Acceptance
-- <điều kiện đúng/sai — happy path>
-- <điều kiện đúng/sai — edge case>
-- <điều kiện đúng/sai — trường hợp phải bị từ chối>
+**Bảng này dựa vào đâu** (2026-12-24)
 
-## Verify
-- <lệnh>
-- ./scripts/verify.sh
+- Tài liệu Claude Code về effort: `low` cho việc nhỏ như đổi tên, `medium` cho việc hằng ngày có phạm vi rõ, `high` khi việc kiểm chứng quan trọng hay
+  có ca biên, ví dụ sửa lỗi trong code có sẵn, `xhigh` cho việc cần suy nghĩ sâu.
+- Giá công bố: Sonnet 5.6 bằng nửa Opus 5.6 ở mọi loại token (2 $ và 10 $ so với 4 $ và 20 $ mỗi triệu token vào và ra).
+- Đo 156 phiên của repo từ 2026-11-23, gần như toàn Opus: mỗi lượt gọi viết ra 759 token ở `medium`, 774 ở `high`, 1 881 ở `xhigh`, 3 300 ở `max`. Lên
+  `high` gần như không tốn thêm; lên `xhigh` thì tốn gấp hai rưỡi.
+- **Chưa có** đủ số đo chất lượng Sonnet ở repo này: trước 2026-12-24 nó mới chạy sáu lượt gọi. Kết quả các việc chạy thử ghi ở §8; bảng sửa theo đó.
 
-## Unknowns
-- <câu hỏi nghiệp vụ chưa có lời giải. Nếu mục này không rỗng, hỏi trước khi code.>
+---
 
-## Report (AI trả lời sau khi làm)
-- Đã thay đổi gì
-- Đã verify bằng cách nào, kết quả ra sao
-- Còn vấn đề gì chưa giải quyết
-```
+## 6. Giao việc
 
-Ba dòng cuối trong **Report** là bắt buộc, khớp với `CLAUDE.md` §7.3.
-
-## 6. Giao việc giữa Claude Code và Codex
-
-Dùng cùng Goal, Scope, Acceptance và Verify cho cả hai công cụ. Luật phối hợp,
+Dùng cùng Goal, Scope, Acceptance và Verify cho mọi công cụ. Luật phối hợp,
 vị trí bàn giao và trách nhiệm người sửa/reviewer nằm ở `CLAUDE.md` §7.4;
-không tạo bản prompt riêng chỉ vì đổi công cụ.
-
-Ví dụ lời gọi review:
-
-```text
-Review task được chỉ định theo acceptance và nguồn của nó.
-Đọc bàn giao trong entry, kiểm tra nhánh và diff hiện tại.
-Chỉ báo lỗi có vị trí và bằng chứng; không sửa file trong lượt review.
-Nêu rõ phần chưa kiểm chứng và những lệnh thực sự đã chạy.
-```
+không tạo bản prompt riêng chỉ vì đổi công cụ. Codex ở §6.1, Gemini ở §6.2, người duyệt ở §6.3, phiên phụ của Claude ở §6.4.
 
 Nếu dùng chat không có quyền đọc repo/chạy lệnh, cung cấp nội dung nguồn liên
 quan cùng diff; kết quả cần một phiên trong repo áp dụng và kiểm chứng.
@@ -322,6 +225,9 @@ test. L3: Claude tách thành lát L1/L2, Codex nhận từng lát. **Không bao
 giao** việc mà kết quả là một sự thật nghiệp vụ: trả lời hay đóng `U-XXX`, sửa
 `master_plan/shop-facts.md`, chốt ADR, ghi lời chủ quán vào `docs/product/`.
 Việc ngắn hơn khoảng mười phút thì Claude tự làm thường rẻ hơn viết phiếu.
+
+**Từ 2026-12-23 tài khoản Codex từ chối mọi model đã thử** (`gpt-6-astra`, `gpt-6-sol`; thử lại 2026-12-24 vẫn vậy). Tới khi nó chạy lại thì
+việc thi công giao phiên phụ (§6.4); phần dưới giữ cho lúc ấy.
 
 **Đo trên máy này 2026-10-12 (Claude Code, P3-11…P3-12):** model mặc định trong `~/.codex/config.toml` bị tài khoản
 ChatGPT từ chối ⇒ luôn gọi kèm `-m gpt-6-astra`; sandbox `workspace-write` không tới được Docker ⇒ Codex chỉ chạy
@@ -368,26 +274,16 @@ bao giờ chạy Codex với `--dangerously-bypass-approvals-and-sandbox`.
    — `resume` của codex-cli 0.157.0 không có cờ `-C`, gọi ngoài repo thì báo *Not inside a trusted directory* (đo 2026-11-25, T-381).
    Tối đa **hai vòng**; vòng ba thì lỗi nằm ở phiếu — Claude tự sửa nốt hoặc viết
    lại phiếu.
-7. **Đưa về và bàn giao:**
-
-   ```bash
-   git -C ../lean_wt/T-XXX add -N .
-   git -C ../lean_wt/T-XXX diff > <scratchpad>/T-XXX.patch
-   git apply <scratchpad>/T-XXX.patch      # trong clone chính
-   ./scripts/gate.sh                       # clone chính: chỉ chạy phần nội dung chưa có dấu
-   git worktree remove ../lean_wt/T-XXX && git branch -D codex/T-XXX
-   ```
-
-   Rồi Claude làm §7.3–§7.4 của `CLAUDE.md`: entry ghi *thực hiện: Codex, duyệt:
-   Claude*, file đổi, lệnh đã chạy và kết quả; chuyển *Done*; dọn scope; viết
-   khối commit §6.1. Gate 7/7b chạy ở lượt này vì đây là lượt của Claude.
+7. **Nhập và đóng.** Claude commit ngay trong worktree ấy, rồi đưa về như mọi việc khác (`CLAUDE.md` §6): rebase lên `P4A-01`,
+   `./scripts/gate.sh --full`, `git merge --ff-only` ở thư mục chính. Entry ghi *thực hiện: Codex, duyệt: Claude*, file đổi, lệnh đã chạy và kết
+   quả. Worktree và nhánh để chủ repo dọn bằng `./scripts/clean-up.sh`.
 8. **Học từ lỗi:** Codex mắc cùng một lỗi hai lần thì mở `F-XXX` và chữa bằng
    một dòng trong mẫu phiếu hoặc `AGENTS.md` (`quality/review-gate.md` →
    *Vòng phản hồi*). Lỗi một lần thì chỉ sửa.
 
 **Nhiều Codex song song** được, nếu mỗi Codex một task, một worktree, một nhánh;
-hai danh sách scope không chạm chung file; và chỉ Claude đưa thay đổi về clone
-chính, từng task một, chạy gate sau mỗi lần.
+hai danh sách scope không chạm chung file; và chỉ Claude nhập vào nhánh chung,
+từng task một, chạy gate sau mỗi lần.
 
 **Mẫu phiếu:**
 
@@ -454,27 +350,131 @@ Claude duyệt như với Codex: đọc diff thật và tự chạy gate.
 ### 6.3 Người thứ hai duyệt
 
 Việc L2 trở lên phải có người **không viết nó** đọc diff trước khi nhập vào nhánh chung (`docs/decisions.md` ADR-179 điểm 5). Người ấy
-là công cụ AI còn lại; công cụ ấy hết hạn mức thì là một **phiên mới**, chưa biết gì về lượt làm. Việc chạm tiền, dữ liệu đã lưu hay
-quyền mà chưa ai duyệt thì không nhập, dù gate xanh.
+là công cụ AI còn lại; công cụ ấy không chạy được thì là một phiên chưa biết gì về lượt làm: phiên phụ `duyet` (§6.4), hoặc một phiên mới
+chạy Opus high. Việc chạm tiền, dữ liệu đã lưu hay quyền mà chưa ai duyệt thì không nhập, dù gate xanh.
 
 1. Người viết commit trong worktree của mình khi gate xanh, để người duyệt chấm một bản đứng yên.
-2. Đưa người duyệt đúng câu gọi dưới đây, không kèm lời kể của người viết.
-3. Người duyệt chỉ đọc. Mỗi lỗi có file, dòng, đầu vào cụ thể và kết quả sai.
-4. Người viết sửa lỗi đúng, nêu lý do cho lỗi không sửa, chạy lại phần kiểm bị chạm, rồi ghi vào entry: ai duyệt, commit nào, kết quả.
+2. Đưa người duyệt đúng câu gọi dưới đây, không kèm lời kể của người viết. Cách duyệt và khuôn báo cáo nằm ở `.claude/agents/duyet.md`.
+3. Người duyệt chỉ đọc. Mỗi lỗi có file, dòng, đầu vào cụ thể và kết quả sai. Tin nhắn cuối của họ là cả bản báo cáo.
+4. Người viết sửa lỗi đúng, nêu lý do cho lỗi không sửa, chạy lại phần kiểm bị chạm, rồi ghi vào entry: ai duyệt, model nào, commit nào, kết quả.
 
 ```text
-Duyệt T-XXX ở <worktree>, commit <a>..<b>. Bạn không viết nó và chưa biết gì về nó.
-Đọc Acceptance của T-XXX trong work/backlog.md, các owner nó chạm (CLAUDE.md §2), rồi đọc diff thật.
-Tìm: chỗ diff không đạt Acceptance; ca làm sai tiền, dữ liệu hay quyền; test không thể đỏ;
-và mọi dòng của bảng red flag ở quality/review-gate.md Gate 4.
-Mỗi lỗi ghi file:dòng, đầu vào cụ thể và kết quả sai. Không sửa file, không commit.
-Không có lỗi thì nói đã kiểm những gì và chưa kiểm được gì.
+Duyệt T-XXX ở <worktree>, commit <a>..<b>, theo .claude/agents/duyet.md.
 ```
 
-Chủ repo mở một phiên mới và dán câu ấy vào, hoặc chạy ở terminal, chế độ chỉ đọc (cờ đối chiếu với `--help` của codex-cli và Claude
-Code 2.1.122 ngày 2026-12-23):
+Codex duyệt bằng `codex exec -C <worktree> -s read-only -m <model> "<câu gọi trên>"`. Không duyệt bằng `claude -p` ở terminal của máy này
+khi chưa chạy `claude update`: bản 2.1.122 ở đó hiểu `opus` là Opus 4.7, và lượt duyệt T-541 ngày 2026-12-23 chỉ để lại một câu.
 
-```bash
-codex exec -C <worktree> -s read-only -m gpt-6-astra - < <scratchpad>/T-XXX-duyet.md
-(cd <worktree> && claude -p --permission-mode plan "$(cat <scratchpad>/T-XXX-duyet.md)")
-```
+### 6.4 Phiên phụ của Claude
+
+Dùng khi Codex không chạy được (tài khoản từ chối mọi model đã thử, đo lại 2026-12-24), hoặc khi phiên đang mở không đúng bậc mà việc cần (§7).
+Luật làm việc và khuôn báo cáo đã nằm trong định nghĩa ở `.claude/agents/`, cùng model và effort đặt sẵn:
+
+| Phiên phụ | Đặt sẵn | Đổi lúc gọi |
+|---|---|---|
+| `thi-cong` | Sonnet medium | `effort: high` cho hàng thứ ba của §5; `model: opus` khi Sonnet đã sai hai lượt |
+| `duyet` | Opus high | không hạ |
+
+1. Phiên chính viết entry, tạo worktree, khai scope như bước 1 và 2 của §6.1, rồi gọi phiên phụ với `model` và `effort` ghi ở dòng việc. Lời
+   giao chỉ còn điều riêng của lượt này:
+
+   ```text
+   Việc: T-XXX, entry trong work/backlog.md.
+   Worktree: <đường dẫn tuyệt đối>, nhánh T-XXX, scope đã khai.
+   Riêng lượt này: <điều đã biết, bẫy, thứ đã thử>.
+   ```
+2. Phiên phụ bắt đầu nguội và không thấy cuộc nói chuyện. Điều chủ repo vừa nói mà entry chưa có thì ghi vào entry trước khi gọi.
+3. Phiên chính duyệt như với Codex: đọc diff thật, tự chạy lại gate, đối chiếu Acceptance. Chưa đạt thì nhắn lại chính phiên phụ ấy, tối đa hai
+   vòng. Đạt thì phiên chính commit và nhập (`CLAUDE.md` §6).
+4. Mỗi lúc nhiều nhất ba phiên phụ, vì chúng dùng chung hạn mức với phiên chính, và nhiều gate cùng lúc tranh nhau Docker (F-088).
+
+Không giao việc phải nói qua nói lại với chủ repo, việc ngắn hơn khoảng mười phút, và việc mà kết quả là một sự thật nghiệp vụ. Chủ repo xem
+phiên phụ đang chạy model và effort nào bằng `/tasks`.
+
+---
+
+## 7. Khi chủ repo gõ một câu tự do
+
+**Claude Code không đọc câu ấy để chọn model.** Nó dùng model và effort chọn lần cuối ở đáy ô nhập (hoặc bằng `/model`), và không hook nào của repo
+đổi được hai thứ ấy. Vì vậy việc chọn nằm ở hai chỗ: dòng việc trong sổ đã ghi sẵn, và phiên nhận câu của bạn xét việc trước khi sửa.
+
+### 7.1 Gõ gì là đủ
+
+| Muốn | Gõ | Ví dụ |
+|---|---|---|
+| Làm việc đã có trong sổ | mã việc | `Làm T-540` |
+| Việc mới, biết rõ muốn gì | chỗ nào, đang thấy gì, muốn thấy gì | "`/khach/don`: đơn đã xong vẫn nằm trên cùng, tôi muốn đơn đang làm ở trên" |
+| Việc mới, mới chỉ thấy khó chịu | điều khó chịu, thêm "đưa 2–3 phương án, chưa sửa" | "trang Tổng quan rối, tìm tiền hôm nay lâu; đưa 2–3 phương án, chưa sửa" |
+| Việc lớn, cần chia nhỏ | "lập backlog cho …" | "lập backlog cho trang Báo cáo tuần": mỗi entry về là một prompt, mỗi dòng có sẵn mức, model, effort |
+| Chỉ hỏi | câu hỏi, thêm "chỉ trả lời" | "giá vốn một suất tính thế nào, chỉ trả lời" |
+| Ép model | tên model và effort ở đầu câu | "Opus high: rà lại cửa thu tiền" |
+
+Phần còn lại của sáu khối do phiên tự điền, và nói lại cho bạn nghe trước khi sửa.
+
+**Đặt sẵn nên để Opus medium**, vì câu gõ tự do phần lớn là hàng thứ tư của §5. Bấm tên model ở đáy ô nhập, chọn model và effort trong cùng một
+bảng. Bậc vừa chọn thành mặc định của model ấy cho mọi phiên sau, trừ `max` chỉ giữ trong phiên. Với việc đã có trong sổ, bạn mở phiên mới, chọn
+đúng model và effort ghi ở dòng việc rồi gõ mã; quên chọn cũng không sao, bước 4 của §7.2 bắt lại.
+
+### 7.2 Phiên làm gì trước lần sửa đầu tiên
+
+1. **Tìm việc.** Câu có mã thì đọc dòng việc: mức, model, effort đã ghi ở đó. Không có mã thì xếp câu vào một hàng của §5. Câu nêu đích danh model hay
+   effort thì theo câu ấy.
+2. **Viết lại thành prompt.** L0 thì nói một câu rồi làm. Từ L1: lấy mã, viết entry theo §3, ghi mức và phiên vào dòng việc.
+3. **Nói lại một câu với chủ repo:** hiểu là gì, xong thì thấy gì ở đâu, mức nào, model và effort nào. Chỉ dừng để hỏi khi thiếu một dữ kiện của quán,
+   hoặc khi hai cách hiểu cho ra hai kết quả khác nhau.
+4. **So với chính mình.** Model ghi ở lời hệ thống của phiên, effort xem bằng `echo $CLAUDE_EFFORT`.
+
+| So ra | Phiên làm | Vì sao |
+|---|---|---|
+| Vừa sức, hoặc mạnh hơn mà việc ngắn (khoảng mười phút) | Làm luôn | Giao đi tốn hơn làm |
+| Mạnh hơn, việc dài và đã rõ đích | Giao `thi-cong` đúng model và effort (§6.4), rồi duyệt diff | Rẻ hơn, và phiên chính không phình |
+| Yếu hơn, phần khó tách ra được (thiết kế, tìm nguyên nhân, duyệt) | Giao phần ấy cho phiên phụ chạy Opus, rồi làm tiếp | Không phải đổi model giữa phiên |
+| Yếu hơn, cả việc cần nói qua nói lại | Chưa sửa gì; mời chủ repo mở phiên mới ở đúng model, hoặc đổi ngay nếu phiên vừa mở | Đổi giữa phiên dài thì phải đọc lại cả lịch sử |
+
+**Bốn câu ví dụ**
+
+| Chủ repo gõ | Xếp vào | Phiên Opus medium làm |
+|---|---|---|
+| "`/khach/don`: đơn đã xong vẫn nằm trên cùng" | L1, Sonnet medium | Việc ngắn: ghi entry, nói lại một câu, tự sửa |
+| "Làm T-540" | dòng việc ghi Sonnet high | Việc dài, đích rõ: giao `thi-cong` với effort high, duyệt diff, nhập |
+| "Trang Tổng quan rối quá" | ý muốn chung, Opus medium | Đúng bậc: đưa 2–3 phương án kèm ảnh, chờ chọn. Chọn xong mới thành entry L1 · Sonnet high |
+| "Bớt tiền ship cho khách quen" | tiền, luật mới: L2, Opus high | Hỏi luật trước (ai là khách quen, bớt bao nhiêu). Có lời rồi mới viết entry, giao hoặc mời đổi bậc |
+
+---
+
+## 8. Chấm một phiên
+
+### 8.1 Đầu vào, chấm lúc mở phiên
+
+Năm câu, trả lời có hay không. Dưới bốn câu "có" thì phiên phải làm xong bước 2 và 3 của §7.2 mới được sửa.
+
+1. Có mã việc, hoặc nêu một chỗ cụ thể?
+2. Chỉ một kết quả, không "và", không "tiện thể"?
+3. Nói được xong thì thấy gì, ở đâu?
+4. Nói được cái gì không được đụng, hoặc entry đã nói?
+5. Model và effort của phiên khớp §5?
+
+### 8.2 Đầu ra, chấm lúc đóng phiên
+
+Script của T-544 đọc bản ghi phiên trên máy và in các số ấy, mỗi phiên một dòng. Cột mốc là 155 phiên từ 2026-11-23 tới 2026-12-24.
+
+| Đo | Phiên tốt | Mốc, hoặc chỗ xem | Xấu thường vì |
+|---|---|---|---|
+| Câu chủ repo phải sửa lại | 0 | 12 % số phiên có ít nhất một; mở bằng địa chỉ trang kèm ý muốn thì 24 %, bằng phiếu hay mã việc thì 7–9 % | đầu vào thiếu đích, phiên không nói lại |
+| Câu "tiếp tục" trơn | 0 hoặc 1 | một phần ba số câu gõ thêm | việc quá to, hết hạn mức, phiên dừng để hỏi thừa |
+| Việc mới xen vào | 0 | trung bình 0,8 mỗi phiên | nhiều việc một phiên |
+| Context lớn nhất | dưới 200 nghìn token | 70 % số phiên vượt; giữa là 261 nghìn | nhiều việc một phiên, đọc cả file lớn |
+| Tiền quy đổi mỗi commit | thấp dần | 2,0 $ khi mở bằng phiếu; 3,3 $ khi mở bằng trang và ý muốn | sửa đi sửa lại, model quá bậc |
+| Dòng Acceptance có bằng chứng | mọi dòng | đọc entry | phiên tin vào trí nhớ |
+| Phải sửa lại sau khi đã báo xong | không | `git log --grep=T-XXX` | thiếu ca biên, thiếu người duyệt |
+
+Một phiên riêng lẻ thì nhìn ba dòng đầu và dòng Acceptance. Muốn biết bảng §5 có đúng không thì gộp theo model và effort, mỗi nhóm ít nhất mười
+phiên; ít hơn thì chỉ là cảm giác. Các số trên là tương quan: phiên mở bằng trang và ý muốn vốn là phiên dò thiết kế, nên một phần câu sửa lại là
+bình thường.
+
+### 8.3 Số xấu thì sửa gì
+
+- Hay bị sửa lại → xin phương án trước khi sửa, và dòng cuối của Acceptance phải nói chủ repo thấy gì.
+- Nhiều "tiếp tục" → chia nhỏ việc; entry phải đủ để phiên không dừng hỏi.
+- Phiên phình → một việc một phiên; giao phần dài cho phiên phụ.
+- Cùng một loại việc mà Sonnet bị trả lại hai lần → nâng hàng ấy của §5, ghi ngày và số đo.
