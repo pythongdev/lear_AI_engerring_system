@@ -1258,10 +1258,10 @@ Acceptance:
 | §6.1 | §6.1; khối mẫu bỏ chú thích `#`, vì zsh của chủ repo coi `#` là tham số |
 | §6.2 ngưỡng 2 từ, 8 ký tự; `--check` | header `scripts/hooks/commit-msg`, `scripts/install-hooks.sh` |
 | §7.1–§7.3 | cùng số mục; câu *brief không bao giờ chặn* ở header `scripts/brief.sh` |
-| §7.4 | §7.4; câu về chat không có quyền đọc repo ở `docs/prompt-guideline.md` §6 |
+| §7.4 | §7.4; câu về chat không có quyền đọc repo ở `docs/prompt-guideline.md` §6; bỏ quyền *Codex tự xoá file scope của việc nhỏ* (2026-09-27), vì luật *mọi lệnh xoá là của chủ repo* (2026-10-26) mới hơn |
 | §8 | §8; thêm dòng duyệt ở L2 |
 
-**Đã kiểm 2026-12-23** (Claude viết và tự kiểm; **chưa có người thứ hai duyệt**):
+**Đã kiểm 2026-12-23** (Claude viết và tự kiểm):
 - A1 → `wc -c CLAUDE.md`: 38 001 → 19 776 byte; bảng trên, mỗi đoạn của bản cũ một dòng, dò lại từng câu theo bản cũ.
 - A2 → `scripts/check-links.test.sh` ca 9: đúng trần thì qua, quá một byte thì đỏ (ca này đỏ trước khi viết luật), repo không có `CLAUDE.md` thì không chấm.
 - A3 → `CLAUDE.md` §6 còn ba điểm; mười bốn dòng lịch sử ở ADR-179.
@@ -1269,6 +1269,12 @@ Acceptance:
   nay chỉ trỏ tới mục lục.
 - A5 → `quality/review-gate.md` sửa Gate 5, 6, 7 và thêm Gate 9; `.claude/commands/commands.md` lấy tên script từ header thay vì chép bảng; `docs/prompt-guideline.md`
   thêm §6.2 (Gemini) và §6.3 (người thứ hai duyệt).
+
+**Người thứ hai duyệt 2026-12-23** — một phiên Claude khác (phiên viết báo cáo `18063e84`), đọc `973b63e4`: đạt A1–A5; chưa kiểm lệnh `agy`, `codex exec` ở
+`docs/prompt-guideline.md` §6.2, §6.3. Ba chỗ họ nêu đều đúng và đã sửa ở commit nối tiếp:
+- `README.md`, mức L2 chưa nói tới người thứ hai duyệt, trong khi §3 lấy `README.md` làm chủ của các mức ⇒ thêm.
+- `AGENTS.md` còn cho Codex xoá file scope ⇒ bỏ; cùng lúc bỏ con trỏ *Roles* tới một tiểu mục không còn trong `CLAUDE.md` §7.4 (người viết tự thấy khi sửa).
+- Header `scripts/hooks/commit-msg` còn nói commit là quyết định của người dùng ⇒ viết lại; không đổi hành vi.
 
 <a id="t-538"></a>
 ### T-538 — Cấp mã việc và dọn dẹp bằng script

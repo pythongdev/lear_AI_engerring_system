@@ -36,9 +36,9 @@
 # ĐƯỜNG THOÁT, nói ra ngay trong thông báo lỗi: `git commit --no-verify`.
 # Không có đường thoát thì hook bị GỠ khỏi máy chứ không được sửa (ADR-003).
 #
-# KHÔNG TỰ SOẠN NỘI DUNG. CLAUDE.md §6 nói commit là quyết định của người dùng,
-# và ADR-004 đã loại phương án hook tự viết commit: một commit máy sinh ra sẽ có
-# đúng chất lượng của `ádg`.
+# KHÔNG TỰ SOẠN NỘI DUNG. Câu commit là của người hay phiên làm task (CLAUDE.md §6);
+# ADR-004 đã loại phương án hook tự viết commit: một commit máy sinh ra sẽ có đúng
+# chất lượng của `ádg`.
 #
 # Cài: ./scripts/install-hooks.sh   (git hook không đi theo bản clone — ADR-010)
 

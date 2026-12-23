@@ -16,7 +16,7 @@ After changes, run `./scripts/gate.sh` and inspect its output. This direct run
 does not execute the transcript-based commit checks (Gate 7/7b). Follow
 `CLAUDE.md` §6.1 to check and hand over the commit block yourself.
 
-In this repo Codex works in one of two modes (`CLAUDE.md` §7.4, *Roles*):
+In this repo Codex works in one of two modes (`CLAUDE.md` §7.4):
 
 - **Work order from Claude** — stay inside its scope, do not decide business
   questions, do not edit task status, decisions, unknowns, shop facts or
@@ -24,8 +24,9 @@ In this repo Codex works in one of two modes (`CLAUDE.md` §7.4, *Roles*):
   for.
 - **Small task straight from the repo owner** (L0/L1, no work order) — the repo
   owner leads, so you may also move that task's own status in
-  `work/backlog.md`, write its detail entry, declare and delete its
-  `work/scope/<ID>.txt`, add an `F-XXX` finding and add an open `U-XXX` question.
+  `work/backlog.md`, write its detail entry, declare its `work/scope/<ID>.txt`
+  (never delete it: the commit does), add an `F-XXX` finding and add an open
+  `U-XXX` question.
   Still never decide a business question, never edit `docs/decisions.md`,
   `master_plan/shop-facts.md` or `quality/invariants.md`, never close an
   unknown, never commit. If the task turns out L2+ or needs one of those files,
