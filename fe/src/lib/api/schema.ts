@@ -5665,6 +5665,8 @@ export interface components {
                 customer_needed_at: string | null;
                 total_vnd: components["schemas"]["MoneyVnd"];
                 lines: components["schemas"]["PriceLine"][];
+                /** @description Số cái của đơn chờ theo thành phần và nhân (VH3-10, ADR-174): đúng các dòng GET /service-board cộng thêm cho bàn khi duyệt đơn này, cùng thứ tự; served luôn 0, missing bằng ordered. Mọi kênh đều có. */
+                items: components["schemas"]["ServiceBoardItem"][];
             }[];
             active_orders: {
                 /** Format: int64 */

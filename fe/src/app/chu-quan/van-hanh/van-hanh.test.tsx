@@ -85,7 +85,7 @@ const nut = (name: string) => screen.getByRole("button", { name });
 describe("Vận hành", () => {
   it("chủ quán không đứng quầy thấy đơn QR, duyệt rồi đọc lại; luồng nhận đơn là counter/events", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 77, channel_code: "qr_table", dining_table_id: 3,
-      created_at: data.read_at, customer_phone: null, customer_needed_at: null, total_vnd: 8000,
+      created_at: data.read_at, customer_phone: null, customer_needed_at: null, total_vnd: 8000, items: [],
       lines: [{ menu_item_id: 1, item_name: "Bánh cuốn", quantity: 2, unit_price_vnd: 4000, line_total_vnd: 8000, components: [], options: [] }] };
     const ban3 = { ...data, sessions: [...data.sessions, phien(3, "waiting", "3")] };
     const goi = mo(() => ({ status: 200, body: ban3 }), (n) => ({ status: 200, body: n === 1 ? { ...hangRong, orders: [don] } : hangRong }), true);
@@ -107,7 +107,7 @@ describe("Vận hành", () => {
   });
   it("chủ quán mở lại trạng thái mù bằng nút và từ chối đơn qua bước xác nhận", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 78, channel_code: "pickup", dining_table_id: null,
-      created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 0, lines: [] };
+      created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 0, lines: [], items: [] };
     const goi = mo(undefined, (n) => ({ status: 200, body: n === 1 ? { ...hangRong, blind_since: data.read_at, orders: [don] } : { ...hangRong, orders: [don] } }), true);
     await bang();
     const vung = within(screen.getByRole("region", { name: "Việc tiếp theo" }));
@@ -121,7 +121,7 @@ describe("Vận hành", () => {
   });
   it("VH-07: Từ chối đơn là ngăn đáy — Giữ đơn đóng không gửi, focus về nút Từ chối; nút xác nhận mang lớp đỏ", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 80, channel_code: "delivery", dining_table_id: null,
-      created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 0, lines: [] };
+      created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 0, lines: [], items: [] };
     const goi = mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [don] } }), true);
     await bang();
     const vung = within(screen.getByRole("region", { name: "Việc tiếp theo" }));
@@ -138,7 +138,7 @@ describe("Vận hành", () => {
   });
   it("bảng phục vụ lỗi vẫn duyệt được đơn chờ trong nhóm Duyệt (T-334, dời ở VH3-03)", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 79, channel_code: "delivery", dining_table_id: null,
-      created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 7000, lines: [dong("Canh bánh cuốn")] };
+      created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 7000, lines: [dong("Canh bánh cuốn")], items: [] };
     const goi = mo(() => ({ status: 403, body: { code: "not_on_counter_duty" } }),
       () => ({ status: 200, body: { ...hangRong, orders: [don] } }), true);
     const vung = within(screen.getByRole("region", { name: "Việc tiếp theo" }));
@@ -220,7 +220,7 @@ describe("Vận hành", () => {
   });
   it("VH3-02: bảng phục vụ lỗi thì năm ô hiện –, hàng chờ vẫn đọc và hiện đơn (T-334)", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 80, channel_code: "pickup", dining_table_id: null,
-      created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 0, lines: [] };
+      created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 0, lines: [], items: [] };
     mo(() => ({ status: 403, body: { code: "not_on_counter_duty" } }), () => ({ status: 200, body: { ...hangRong, orders: [don] } }));
     expect(await screen.findByRole("listitem", { name: "Đơn 80" })).toBeTruthy();
     const thanh = screen.getByRole("navigation", { name: /^Còn thiếu/ });
@@ -229,7 +229,7 @@ describe("Vận hành", () => {
   });
   // VH3-03 (ADR-172): khối Việc tiếp theo và nhóm Duyệt.
   const donCho = (id: number, created_at: string, extra: Partial<HangChoChuQuan["orders"][number]> = {}): HangChoChuQuan["orders"][number] => ({
-    sales_order_id: id, channel_code: "delivery", dining_table_id: null, created_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 7000,
+    sales_order_id: id, channel_code: "delivery", dining_table_id: null, created_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 7000, items: [],
     lines: [dong("Bánh cuốn", { quantity: 2, options: [{ menu_option_id: 1, option_group_name: "Nhân", option_name: "Thịt", surcharge_vnd: 0 }] })], ...extra });
   const viec = () => within(screen.getByRole("region", { name: "Việc tiếp theo" }));
   it("VH3-03 A1: Việc tiếp theo đếm nhóm, nhóm Duyệt xếp theo giờ nhận, Ẩn/Hiện cả khối và từng nhóm, mặc định mở", async () => {
@@ -307,6 +307,80 @@ describe("Vận hành", () => {
     expect(kq.textContent).toBe("");
     expect(thuThem("Bàn C").getAttribute("aria-pressed")).toBe("false");
     expect(goi.filter((g) => g.method !== "GET")).toEqual([]);
+  });
+  // VH3-10 (ADR-174): Cộng thử một đơn chờ có bàn — số cái do backend đếm ở orders[].items, FE chỉ cộng.
+  const cho = (n: number) => ({ ordered: n, served: 0, missing: n });
+  const donBan = (id: number, ban: number, its: ThuVanHanh[], created_at = "2025-02-03T03:10:00Z") =>
+    donCho(id, created_at, { channel_code: "qr_table", dining_table_id: ban, customer_phone: null, items: its });
+  const don96 = donBan(96, 28, [thu("Bánh cuốn", "Thịt", cho(2)), thu("Trứng chín", undefined, cho(1)), thu("nước chấm", undefined, { menu_component_id: null, ...cho(1) })]);
+  const don97 = donBan(97, 31, [thu("Bánh cuốn", "Thịt + mộc nhĩ", cho(4))], "2025-02-03T03:12:00Z");
+  const congThuDon = (id: number) => viec().findByRole("button", { name: `Cộng thử đơn ${id}` });
+  const ketQua = () => viec().getAllByRole("status").find((x) => x.classList.contains("vh-viec-thu"))!;
+  it("VH3-10 A2: đơn có bàn cộng thử vào thanh còn thiếu, dòng kết quả và hàng Thêm đơn; đơn giao không có nút; không ghi gì", async () => {
+    const goi = mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [don96, donCho(98, "2025-02-03T03:14:00Z", { items: [thu("Giò", undefined, cho(3))] })] } }), true);
+    await bang();
+    const nutThu = await congThuDon(96);
+    expect(nutThu.getAttribute("aria-pressed")).toBe("false");
+    expect(within(viec().getByRole("listitem", { name: "Đơn 96" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Duyệt", "Cộng thử", "Từ chối"]);
+    expect(within(viec().getByRole("listitem", { name: "Đơn 98" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Duyệt", "Từ chối"]);
+    fireEvent.click(nutThu);
+    expect(nutThu.getAttribute("aria-pressed")).toBe("true");
+    const thanh = screen.getByRole("navigation", { name: /^Còn thiếu/ });
+    expect(so(thanh, "Thịt")).toBe("16"); expect(o(thanh, "Thịt").querySelector("em")!.textContent).toBe("+2");
+    expect(so(thanh, "Trứng")).toBe("15"); expect(so(thanh, "Giò")).toBe("7");
+    expect(ketQua().querySelector("p")!.textContent).toBe("Cộng thử đơn 96 (Bàn D): bếp thiếu từ 49 lên 52 (+3).");
+    expect(viec().getByRole("listitem", { name: "Đơn chờ duyệt" }).querySelector(".than small")!.textContent).toContain("đang cộng thử 1");
+    const hang = within(soSanh()).getAllByRole("row")[2];
+    expect(within(hang).getByRole("rowheader").textContent).toBe("Thêm đơn 96" + "D · nhận 10:10");
+    expect(hangSS()[1]).toEqual(["+2", "–", "+1", "–", "–"]);
+    // Bàn D đang ra món sẵn nên nhận đơn này vẫn hai bàn cùng ra món.
+    expect((await bep()).getByText(/^Nếu nhận/).textContent).toBe("Nếu nhận đơn 96 (Bàn D): 2 bàn cùng ra món, tổng thiếu từ 49 lên 52 (+3).");
+    fireEvent.click(nutThu);
+    expect(ketQua().textContent).toBe(""); expect(so(thanh, "Thịt")).toBe("14");
+    expect(goi.filter((g) => g.method !== "GET")).toEqual([]);
+  });
+  it("VH3-10 A2: cộng thử cả bàn lẫn đơn của chính bàn ấy — bàn đếm một lần, Bỏ cộng thử bỏ cả hai", async () => {
+    mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [don97, don96] } }), true);
+    await bang();
+    fireEvent.click(thuThem("Bàn C")); fireEvent.click(await congThuDon(97)); fireEvent.click(await congThuDon(96));
+    // Bàn trước, đơn sau; đơn theo giờ nhận như nhóm Duyệt.
+    expect(ketQua().querySelector("p")!.textContent).toBe("Cộng thử C, đơn 96 (Bàn D), đơn 97 (Bàn C): bếp thiếu từ 49 lên 67 (+18).");
+    expect((await bep()).getByText(/^Nếu nhận/).textContent).toContain(": 3 bàn cùng ra món, tổng thiếu từ 49 lên 67 (+18).");
+    fireEvent.click(within(ketQua()).getByRole("button", { name: "Bỏ cộng thử" }));
+    expect(ketQua().textContent).toBe("");
+    expect((await congThuDon(96)).getAttribute("aria-pressed")).toBe("false");
+    expect(thuThem("Bàn C").getAttribute("aria-pressed")).toBe("false");
+  });
+  it("VH3-10 A2: người chỉ được xem chỉ còn Cộng thử; bảng phục vụ lỗi thì không có nút vì chưa có số để cộng vào", async () => {
+    mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [don96] } }));
+    await bang(); await congThuDon(96);
+    expect(within(viec().getByRole("listitem", { name: "Đơn 96" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Cộng thử"]);
+    cleanup();
+    mo(() => ({ status: 403, body: { code: "not_on_counter_duty" } }), () => ({ status: 200, body: { ...hangRong, orders: [don96] } }), true);
+    await screen.findByText(/Chưa đọc được tình hình bàn/);
+    expect(await viec().findByRole("button", { name: "Duyệt đơn 96" })).toBeTruthy();
+    expect(viec().queryByRole("button", { name: /^Cộng thử đơn/ })).toBeNull();
+  });
+  it("VH3-10 A2: đơn đang cộng thử rời hàng chờ (đã duyệt) thì thôi cộng", async () => {
+    mo(undefined, (n) => ({ status: 200, body: n === 1 ? { ...hangRong, orders: [don96] } : hangRong }), true);
+    await bang();
+    fireEvent.click(await congThuDon(96));
+    expect(ketQua().textContent).toContain("đơn 96");
+    fireEvent.click(viec().getByRole("button", { name: "Duyệt đơn 96" }));
+    await waitFor(() => expect(viec().queryByRole("listitem", { name: "Đơn 96" })).toBeNull());
+    expect(ketQua().textContent).toBe("");
+    expect(so(screen.getByRole("navigation", { name: /^Còn thiếu/ }), "Thịt")).toBe("14");
+  });
+  it("VH3-10: ngăn Đơn chờ duyệt có Cộng thử cùng trạng thái với nhóm Duyệt, đầu ngăn báo kết quả", async () => {
+    mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [don96, donCho(98, "2025-02-03T03:14:00Z")] } }), true);
+    await bang(); await congThuDon(96);
+    fireEvent.click(viec().getByRole("button", { name: "Xem chi tiết từng đơn" }));
+    const ngan = within(await screen.findByRole("dialog", { name: "Đơn chờ duyệt · 2" }));
+    expect(ngan.getByRole("status").textContent).toBe("Bếp đang thiếu 49 cái. Chạm Cộng thử ở một đơn có bàn để xem tổng thiếu nếu nhận đơn ấy.");
+    expect(ngan.queryByRole("button", { name: "Cộng thử đơn 98" })).toBeNull();
+    fireEvent.click(ngan.getByRole("button", { name: "Cộng thử đơn 96" }));
+    expect(ngan.getByRole("button", { name: "Cộng thử đơn 96" }).getAttribute("aria-pressed")).toBe("true");
+    expect(ngan.getByRole("status").textContent).toBe("Cộng thử đơn 96 (Bàn D): bếp thiếu từ 49 lên 52 (+3).");
   });
   it("luồng đứt báo mất kết nối; nối lại nhận hello thì đọc bảng mới", async () => {
     const moi = { ...data, sessions: [...data.sessions, phien(3, "waiting", "3")] };
@@ -519,7 +593,7 @@ describe("Vận hành", () => {
   });
   it("VH-08: thẻ đơn chờ có kênh, Chờ duyệt, Nhận lúc, số liên hệ đủ, dòng món, Tổng đơn từ backend; hàng chờ rỗng có câu riêng", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 81, channel_code: "delivery", dining_table_id: null,
-      created_at: "2025-02-03T04:40:00Z", customer_phone: "0901234812", customer_needed_at: null, total_vnd: 70123, lines: [dong("Bánh cuốn", { quantity: 10, options: [{ menu_option_id: 1, option_group_name: "Nhân", option_name: "Thịt + mộc nhĩ", surcharge_vnd: 0 }] })] };
+      created_at: "2025-02-03T04:40:00Z", customer_phone: "0901234812", customer_needed_at: null, total_vnd: 70123, items: [], lines: [dong("Bánh cuốn", { quantity: 10, options: [{ menu_option_id: 1, option_group_name: "Nhân", option_name: "Thịt + mộc nhĩ", surcharge_vnd: 0 }] })] };
     mo(undefined, (n) => ({ status: 200, body: n === 1 ? { ...hangRong, orders: [don] } : hangRong }), true);
     await bang();
     // VH3-03: thẻ đơn đầy đủ nằm trong ngăn *Đơn chờ duyệt*, mở từ *Xem chi tiết từng đơn*.
@@ -608,7 +682,7 @@ describe("Vận hành", () => {
   });
   it("VH3-07 A2/A3: đơn gọi thêm chờ duyệt hiện ở thẻ bàn đang mở; bàn chưa gọi có đơn chờ có Xem đơn", async () => {
     const don = (id: number, ban: number): HangChoChuQuan["orders"][number] => ({ sales_order_id: id, channel_code: "qr_table", dining_table_id: ban,
-      created_at: "2025-02-03T03:10:00Z", customer_phone: null, customer_needed_at: null, total_vnd: 7000, lines: [dong("Canh bánh cuốn")] });
+      created_at: "2025-02-03T03:10:00Z", customer_phone: null, customer_needed_at: null, total_vnd: 7000, lines: [dong("Canh bánh cuốn")], items: [] });
     mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [don(90, 28), don(91, 41)] } }), true);
     const b = await bang();
     await waitFor(() => expect(b.getByRole("group", { name: "Bàn D" }).textContent).toContain("◆ Gọi thêm: đơn 90 chờ duyệt"));

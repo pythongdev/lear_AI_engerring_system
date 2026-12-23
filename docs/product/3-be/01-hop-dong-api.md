@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**VH3-10 (2026-12-23, Claude Code, ADR-174):** tăng MINOR lên `0.124.0` (nhánh `VH3` tách ở `0.122.0`; `0.123.0` là T-521 đã nằm ở `P4A-01`, nên bỏ qua để khỏi trùng khi gộp). `GET /counter/queue`: mỗi `orders[]` thêm `items` bắt buộc (mảng `ServiceBoardItem`) — số cái theo thành phần và nhân mà đơn sẽ thêm vào bảng phục vụ khi duyệt; `served` 0, `missing` = `ordered`. Không đổi `active_orders`, quyền hay mã lỗi.
+
 **YEUTHICHMOI-14 (2026-12-22, Claude Code, ADR-171):** tăng MINOR `0.121.0` → `0.122.0` (đổi từ `0.120.0` → `0.121.0` khi gộp `P4A-01` sau TKK-04, 2026-12-22). `FavouriteLine` thêm `image_url` (bắt buộc, chuỗi hay null): đường đọc ảnh của món (`/menu-items/{id}/image`) hay combo (`/menu-combos/{id}/image`), null khi chưa có ảnh, đọc lúc đọc kể cả món đã ngừng bán và combo đã ẩn; suất `FavouriteLinePortion` không mang ảnh. Không thêm cửa: hai cửa đọc ảnh vốn không lọc ngừng bán hay ẩn. Lệnh ghi và `POST /price-quotes` không đổi.
 
 **TKK-04 (2026-12-21, Claude, ADR-156 điểm 10 — lát dọn):** tăng MINOR `0.120.0` → `0.121.0` (đổi từ `0.117.0` → `0.118.0`, rồi `0.118.0` → `0.119.0`, rồi `0.119.0` → `0.120.0`, khi gộp `P4A-01` sau YEUTHICHMOI-09, YEUTHICHMOI-13 và T-525, 2026-12-22); bỏ `PUT /customer-accounts/current/delivery-profile` (`saveCustomerDelivery`, mã cửa `khach/luu_giao`), schema `CustomerDelivery` và ba trường `delivery_name` · `delivery_phone` · `delivery_address` của `CustomerProfile` — FE đọc bộ giao ở sổ địa chỉ từ TKK-05. `MAJOR` còn `0` nên bỏ trường vẫn tăng `MINOR` (§7).

@@ -10488,3 +10488,34 @@ phục vụ) hiện ở hai ba chỗ, và một bàn bị rải ở năm khối.
 
 **Applies to:** `VH3-01`…`VH3-09` · thay phần bố cục của VH-04 · VH-05 · VH-08 · VH-09 · VH-14 · VH-22 · T-334 · T-512 ·
 ADR-102 · ADR-152.
+
+## ADR-174 — Hàng chờ của quầy tự đếm số cái của đơn chưa duyệt từ ảnh chụp dòng đơn; test giữ nó bằng bảng phục vụ
+
+**Status:** **Đã chốt** 2026-12-23 (Claude Code, `VH3-10`, mức **L2**; chưa có người duyệt độc lập). Chủ repo chọn mở bước
+backend này 2026-12-22 ở `VH3-03` và chốt *Cộng thử* chỉ đơn có bàn (VH3-01 câu 5); nơi đếm và cách giữ cho khớp là thiết kế của
+Claude. Số 174 vì nhánh `P4A-01` đã dùng 172 và 173.
+
+**Context:** Nút *Cộng thử* trên một đơn chờ (bản thử v3) cần biết đơn ấy thêm mấy cái vào từng cột của bếp. Bảng phục vụ đếm số
+ấy từ `station_job`, mà việc trạm chỉ sinh **lúc duyệt** (`sanxuat.NoDon`), nên đơn chờ chưa có gì để đếm. `lines` của hàng chờ
+có đủ thành phần và lựa chọn, nhưng để FE tự tách là chép phép nổ đơn sang tầng thứ hai.
+
+**Decision:**
+1. `GET /counter/queue`: mỗi `orders[]` mang `items`, cùng hình `ServiceBoardItem` và cùng thứ tự với `GET /service-board`;
+   `served` luôn 0, `missing` = `ordered`. Mọi kênh đều có; màn tự quyết đơn nào được cộng. `active_orders` không đổi.
+2. Đếm ngay trong `hang_cho.sql`, từ ảnh chụp `order_line` × `order_line_component`, bằng đúng phép nổ đơn: chỉ thành phần có
+   trạm, số cái = dòng × thành phần, một thành phần qua nhiều trạm vẫn là một cái, mỗi đơn một *nước chấm*. Gom theo thành phần +
+   tập tuỳ chọn nhân như CTE `thu` của `bang_van_hanh.sql`. Không ghi gì, không tính tiền.
+3. Hai phép đếm được giữ bằng nhau bằng test, không bằng lời: `TestI019_DonChoMangSoCaiNhuBangPhucVu` so `items` trước khi duyệt
+   với bảng phục vụ sau khi duyệt; `TestI019_KhoaGomMotDinhNghia` giữ phép tập tuỳ chọn nhân giống `gom.sql`.
+
+**Rejected alternatives:**
+- *FE tự tách từ `lines`.* Trùng logic backend; đổi trạm hay cách nổ đơn thì màn sai lặng lẽ.
+- *Sinh việc trạm ngay khi khách gửi.* Bếp thấy việc của đơn chưa duyệt — trái `shop-facts.md` §6 quy tắc 2.
+- *Đưa phép nổ đơn vào một hàm hay view database cho cả ba câu.* Sạch hơn về một định nghĩa, nhưng phải có migration và đổi đường
+  ghi lúc duyệt đơn chỉ để phục vụ một con số xem thử; làm khi có nơi thứ tư cần phép này.
+- *Một cửa đọc riêng cho mỗi đơn.* Thêm lời gọi mỗi lần bấm, và số đọc lệch mốc với hàng chờ đang hiện.
+
+**Giới hạn đã biết:** phần có trạm đọc từ cấu hình **lúc đọc**. Chủ quán đổi trạm của một thành phần giữa lúc xem và lúc duyệt thì
+số theo cấu hình lúc duyệt, giống chính việc trạm sẽ sinh.
+
+**Applies to:** `VH3-10` · `GET /counter/queue` · ADR-090 điểm 8 · ADR-124 điểm 3 · ADR-172 · I-019.

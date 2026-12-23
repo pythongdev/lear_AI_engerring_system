@@ -34,7 +34,7 @@ const hangMau: CounterQueue = {
   read_at: "2026-10-20T02:15:00Z", poll_interval_seconds: 20, paused_since: null, blind_since: null,
   orders: [{ sales_order_id: 41, channel_code: "delivery", dining_table_id: null, created_at: "2026-10-20T02:10:00Z",
     customer_phone: "0901111111", customer_needed_at: null, total_vnd: 46000,
-    lines: [dong("Bánh cuốn", 1, 35000, ["Thịt"]), dong("Canh", 1, 10000)] }],
+    lines: [dong("Bánh cuốn", 1, 35000, ["Thịt"]), dong("Canh", 1, 10000)], items: [] }],
   active_orders: [
     { sales_order_id: 60, channel_code: "delivery", handover_code: "door_delivery", status: "in_progress", created_at: "2026-10-20T01:50:00Z",
       customer_phone: "0903333333", customer_name: "Chị Hoa", delivery_address: "12 Ngõ Huế", customer_needed_at: null, contact_note: null, urgent_since: null,

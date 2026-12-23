@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.122.0
+  version: 0.124.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -11036,7 +11036,7 @@ components:
           type: array
           items:
             type: object
-            required: [sales_order_id, channel_code, dining_table_id, created_at, customer_phone, customer_needed_at, total_vnd, lines]
+            required: [sales_order_id, channel_code, dining_table_id, created_at, customer_phone, customer_needed_at, total_vnd, lines, items]
             properties:
               sales_order_id:
                 type: integer
@@ -11061,6 +11061,13 @@ components:
                 type: array
                 items:
                   $ref: '#/components/schemas/PriceLine'
+              items:
+                type: array
+                description: >-
+                  Số cái của đơn chờ theo thành phần và nhân (VH3-10, ADR-174): đúng các dòng GET /service-board cộng thêm
+                  cho bàn khi duyệt đơn này, cùng thứ tự; served luôn 0, missing bằng ordered. Mọi kênh đều có.
+                items:
+                  $ref: '#/components/schemas/ServiceBoardItem'
         active_orders:
           type: array
           items:

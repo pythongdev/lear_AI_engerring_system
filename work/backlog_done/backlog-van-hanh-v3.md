@@ -386,8 +386,20 @@ backend). Chủ repo 2026-12-22: chưa có nút ở VH3-03, mở bước backend
 - A2 — Nhóm Duyệt có nút *Cộng thử* `aria-pressed` ở đơn có bàn; dòng kết quả cộng thử, thanh còn thiếu và bảng so sánh cộng cả
   đơn ấy (hàng *Thêm đơn {id}*). Người chỉ được xem chỉ còn *Cộng thử*. Test.
 
-**Ai làm.** Claude (L2: đổi hợp đồng); sau VH3-09. **Scope.** `be/internal/don/`, `docs/product/3-be/openapi.yaml`, `fe/src/lib/api/schema.ts`,
-màn Vận hành.
+**Ai làm.** Claude (L2: đổi hợp đồng); sau VH3-09. **Scope.** `be/internal/nhandon/` (sửa 2026-12-23: câu hàng chờ nằm ở đây, không
+phải `be/internal/don/`), `docs/product/3-be/openapi.yaml`, `fe/src/lib/api/schema.ts`, màn Vận hành.
+
+**Nhận việc.** Claude tự làm 2026-12-23 (Codex không chạy được, chủ repo cho ở VH3-01), nhánh `VH3`; **chưa có người duyệt
+độc lập**. A1 — `items` đếm trong `hang_cho.sql` từ ảnh chụp dòng đơn, vì đơn chưa duyệt chưa có việc trạm (ADR-174); hợp đồng
+`0.124.0`. `TestI019_DonChoMangSoCaiNhuBangPhucVu` gửi một đơn QR (hai dòng cùng nhân, nhiều nhân và thường, canh, giò, combo hai
+suất), so `items` trước duyệt với bảng phục vụ sau duyệt — bằng nhau từng trường; thêm ca gọi thêm và ca đơn đến lấy. Chạy với câu
+cũ thì đỏ *đơn chờ phải mang items*. `TestI019_KhoaGomMotDinhNghia` nay giữ cả phép tập tuỳ chọn nhân của câu hàng chờ. A2 — nút
+*Cộng thử* ở nhóm Duyệt, năm ca test (cộng · bàn và đơn cùng lúc · người chỉ xem và bảng lỗi · đơn rời hàng chờ · ngăn). Claude
+chọn thêm bốn chỗ: (1) nút có cả ở ngăn *Đơn chờ duyệt* như bản v3, chữ nút giữ nguyên *Cộng thử* khi bật (dấu tích +
+`aria-pressed`) thay vì đổi thành *Bỏ cộng thử*; (2) bảng phục vụ chưa đọc được thì ẩn nút; (3) *N bàn cùng ra món* không đếm một
+bàn hai lần, bản v3 đếm theo đơn; (4) cột nhãn của bảng so sánh rộng 96 → 120 px để *Thêm đơn 512* nằm một dòng. Kiểm: vitest
+`src/app/chu-quan/van-hanh` 97/97, ảnh 390 px sáng/tối vai chủ quán và quầy không cuộn ngang, không nút dưới 44 px
+(`_claude_logs/VH3/10/`).
 
 [v3]: ../../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v3.html
 [v2]: ../../docs/product/4-fe/thiet_ke/styke/van-hanh-ui-ux-pro-max-v2.html

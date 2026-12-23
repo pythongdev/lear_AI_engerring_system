@@ -45,6 +45,34 @@ WITH queue_orders AS (
  FROM sales_order o
  WHERE o.status = 'pending_confirmation'
     OR (o.table_session_id IS NULL AND o.status IN ('confirmed', 'in_progress', 'delivering'))
+),
+ -- VH3-10 (ADR-174): số cái của đơn chờ, đúng dòng items GET /service-board sẽ hiện sau khi duyệt. Đơn chưa duyệt
+ -- chưa có việc trạm nên đếm từ ảnh chụp dòng đơn bằng phép nổ đơn (sanxuat/sql/no_don: thành phần có trạm, dòng ×
+ -- thành phần, một nước chấm mỗi đơn) rồi gom như CTE thu của bang_van_hanh.sql. Đổi một trong ba thì đổi cả ba:
+ -- TestI019_DonChoMangSoCaiNhuBangPhucVu so hai đáp số, TestI019_KhoaGomMotDinhNghia giữ tập tuỳ chọn nhân.
+don_vi_cho AS (
+ SELECT l.sales_order_id, l.id AS order_line_id, c.menu_component_id, c.component_name,
+        l.quantity::bigint * c.quantity AS so_cai,
+        CASE WHEN c.takes_filling THEN ARRAY(
+          SELECT DISTINCT x.menu_option_id FROM order_line_option x
+          WHERE x.order_line_id = l.id ORDER BY x.menu_option_id
+        ) ELSE ARRAY[]::bigint[] END AS filling_option_ids
+ FROM queue_orders o JOIN order_line l ON l.sales_order_id = o.id
+ JOIN order_line_component c ON c.order_line_id = l.id
+ WHERE o.status = 'pending_confirmation'
+   AND EXISTS (SELECT 1 FROM menu_component_station s WHERE s.menu_component_id = c.menu_component_id)
+ UNION ALL
+ SELECT o.id, NULL, NULL, 'nước chấm', 1, ARRAY[]::bigint[] FROM queue_orders o WHERE o.status = 'pending_confirmation'
+), thu_cho AS (
+ SELECT d.sales_order_id, d.menu_component_id, d.filling_option_ids, min(d.component_name) AS component_name,
+        sum(d.so_cai)::bigint AS ordered, 0 AS served, sum(d.so_cai)::bigint AS missing,
+        EXISTS (SELECT 1 FROM order_line_option x JOIN menu_option m ON m.id = x.menu_option_id
+          WHERE x.order_line_id = ANY (array_agg(d.order_line_id))
+            AND x.option_group_name = 'Lượng nhân' AND NOT m.is_default) AS extra_filling,
+        coalesce((SELECT jsonb_agg(to_jsonb(opt) ORDER BY opt.option_group_name, opt.option_name)
+          FROM (SELECT DISTINCT x.option_group_name, x.option_name FROM order_line_option x
+            WHERE x.order_line_id = ANY (array_agg(d.order_line_id))) opt), '[]'::jsonb) AS options
+ FROM don_vi_cho d GROUP BY d.sales_order_id, d.menu_component_id, d.filling_option_ids
 )
 SELECT jsonb_build_object('read_at', now(), 'poll_interval_seconds', $1::integer,
  'paused_since', (SELECT started_at FROM order_intake_pause WHERE ended_at IS NULL),
@@ -52,7 +80,9 @@ SELECT jsonb_build_object('read_at', now(), 'poll_interval_seconds', $1::integer
  'orders', coalesce((SELECT jsonb_agg(jsonb_build_object(
    'sales_order_id', id, 'channel_code', channel_code, 'dining_table_id', dining_table_id,
    'created_at', created_at, 'customer_phone', customer_phone, 'customer_needed_at', customer_needed_at,
-   'total_vnd', total_vnd, 'lines', lines)
+   'total_vnd', total_vnd, 'lines', lines,
+   'items', (SELECT coalesce(jsonb_agg(to_jsonb(t) - 'sales_order_id' ORDER BY t.menu_component_id, t.filling_option_ids), '[]'::jsonb)
+     FROM thu_cho t WHERE t.sales_order_id = queue_orders.id))
    ORDER BY created_at, id) FROM queue_orders WHERE status = 'pending_confirmation'), '[]'::jsonb),
  'active_orders', coalesce((SELECT jsonb_agg(jsonb_build_object(
  'sales_order_id', o.id, 'channel_code', o.channel_code, 'handover_code', o.handover_code,

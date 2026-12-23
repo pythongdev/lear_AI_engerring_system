@@ -36,6 +36,20 @@ func TestI019_KhoaGomMotDinhNghia(t *testing.T) {
 			t.Fatalf("khoá gom lệch giữa sql/gom.sql và %s (I-019 tầng 3: một định nghĩa):\n--- gom.sql\n%s\n--- %s\n%s", file, gom, file, ra)
 		}
 	}
+	// hang_cho.sql (VH3-10, ADR-174): đơn chờ chưa có việc trạm nên không chép được cả đoạn; riêng tập tuỳ chọn nhân
+	// phải là cùng một phép, chỉ khác nguồn mã dòng (l.id thay j.order_line_id).
+	i, j := strings.Index(gom, "CASE WHEN c.takes_filling"), strings.Index(gom, "END AS filling_option_ids")
+	if i < 0 || j < i {
+		t.Fatal("đoạn khoá gom không còn phép tập tuỳ chọn nhân")
+	}
+	nhan := strings.Replace(gom[i:j], "j.order_line_id", "l.id", 1)
+	hangCho, err := os.ReadFile("../nhandon/sql/hang_cho.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(hangCho), nhan) {
+		t.Fatalf("../nhandon/sql/hang_cho.sql: tập tuỳ chọn nhân lệch khoá gom (I-019 tầng 3), muốn:\n%s", nhan)
+	}
 	for _, phan := range []string{"j.station_code", "c.menu_component_id", "filling_option_ids", "c.takes_filling"} {
 		if !strings.Contains(gom, phan) {
 			t.Fatalf("đoạn khoá gom thiếu %s — trạm + thành phần gốc + tập tuỳ chọn khi nhận nhân", phan)

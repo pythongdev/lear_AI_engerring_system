@@ -189,7 +189,7 @@
 .trang-van-hanh .vh-gon { color:var(--vh-muted); }
 .trang-van-hanh .vh-so-sanh { background:var(--vh-card); border:1px solid var(--vh-line); border-radius:10px; padding:8px; font-size:14px; }
 .trang-van-hanh .vh-so-sanh > p { margin:0; }
-.trang-van-hanh .ss-row { display:grid; grid-template-columns:96px repeat(5, minmax(0,1fr)); gap:4px; align-items:center; min-height:36px; text-align:center; font-size:16px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .ss-row { display:grid; grid-template-columns:clamp(96px, 31vw, 120px) repeat(5, minmax(0,1fr)); gap:4px; align-items:center; min-height:36px; text-align:center; font-size:16px; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .ss-row + .ss-row { border-top:1px solid var(--vh-line); }
 .trang-van-hanh .ss-h { min-height:24px; font-size:14px; color:var(--vh-muted); }
 .trang-van-hanh .ss-l { text-align:left; font-size:14px; line-height:1.2; color:var(--vh-muted); overflow-wrap:anywhere; }
@@ -253,6 +253,15 @@
 .trang-van-hanh .vh-hd { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
 .trang-van-hanh .vh-hd.mot { grid-template-columns:minmax(0, 1fr); }
 .trang-van-hanh .vh-hd button { min-height:44px; font-size:16px; }
+/* VH3-10 (bản v3 .hd.duyet): Duyệt · Cộng thử · Từ chối ba cột; đơn không có bàn thì Duyệt chiếm hai cột, Từ chối vẫn thẳng cột phải.
+   Nút Cộng thử đang bật: viền nhấn, nền field và dấu tích — cùng kiểu nút Thử thêm bàn ở Bếp cần làm. */
+.trang-van-hanh .vh-hd.duyet { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.trang-van-hanh .vh-hd.duyet > :first-child:nth-last-child(2) { grid-column:span 2; }
+.trang-van-hanh .vh-hd.duyet button { padding:0 4px; gap:4px; }
+.trang-van-hanh .vh-nut-thu[aria-pressed="true"] { background:var(--vh-field); border-color:var(--vh-accent); color:var(--vh-text); }
+.trang-van-hanh .vh-don-thu { display:grid; margin-top:8px; }
+.trang-van-hanh .vh-don-thu button { min-height:44px; font-size:16px; }
+.trang-van-hanh .vh-ngan-thu { margin:0 0 8px; padding:8px 12px; border-radius:8px; background:var(--vh-field); font-size:14px; }
 
 /* VH3-08 (bản v3 .dang, .ds, .gon, .map): nút chuyển dạng, dòng Danh sách, nhóm Gọn, ô Sơ đồ là nút. */
 .trang-van-hanh .vh-dang { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; padding:4px; border-radius:12px; background:var(--vh-field); }

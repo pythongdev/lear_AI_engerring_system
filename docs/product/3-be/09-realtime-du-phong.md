@@ -74,6 +74,8 @@ trả `orders`, `active_orders`, `paused_since`, `blind_since` và cùng hai tr�
 T-218 (2026-10-20, thiết kế Claude): mỗi đơn chờ thêm `total_vnd` và `lines` từ ảnh chụp
 `order_line` · `order_line_component` · `order_line_option`, cùng hình `doc_don.sql`, không tính lại giá.
 Tổng cộng `line_total_vnd` mọi dòng; `lines` lấy dòng không cha theo `id`, lồng suất combo trong `portions`.
+VH3-10 (2026-12-23, ADR-174): mỗi đơn chờ thêm `items` cùng hình bảng phục vụ, đếm từ ảnh chụp dòng đơn vì đơn chưa duyệt
+chưa có việc trạm.
 `active_orders` chỉ gồm đơn ngoài bàn (`table_session_id IS NULL`) ở trạng thái `confirmed` ·
 `in_progress` · `delivering`, theo `created_at` rồi `id`; trả mã đơn, kênh, cách trao, trạng thái,
 mốc tạo, điện thoại, tên khách, địa chỉ, giờ cần hàng, ghi chú liên hệ, cùng tổng và dòng đã chụp.
