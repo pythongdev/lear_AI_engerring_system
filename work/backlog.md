@@ -157,7 +157,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-173 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
 - [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-173 chủ repo duyệt cùng ngày, mở T-520…T-524
 - [ ] T-536 **Cổng xanh mà test không chạy; hook bị cắt thì im lặng (F-091, F-092)** — L2 (cách cổng hoạt động), Claude, sau T-535, mở 2026-12-23 · [chi tiết](#t-536)
-- [ ] T-535 **Bốn chỗ làm cổng kiểm chậm vô ích** — L1 (script), Claude, mở 2026-12-23 · [chi tiết](#t-535)
+- [x] T-535 **Bốn chỗ làm cổng kiểm chậm vô ích** — L1 (script), Claude, mở 2026-12-23; **xong 2026-12-23**: soi luật giao diện 39 → 1,6 giây, `.DS_Store` bị bỏ qua, tên file có dấu cách không còn bị coi là code, test script chạy song song · [chi tiết](#t-535)
 - [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449)
 - [x] NV2-09 **Trang Nhân viên chưa được nghiệm thu so với v2** — L1, Claude, sau NV2-08, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-09); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): đo 34 tình huống ở 390 px sáng/tối và 1280 px, sửa chỗ khác v2 không có lý do, bỏ khối và hàm chết, sổ lane sang `work/backlog_done/`; test màn 212 đạt
@@ -1189,6 +1189,12 @@ Acceptance (viết trước khi sửa):
 - A3 — File chưa track có dấu cách trong tên dưới `docs/` không làm gate coi là đổi code; file có dấu cách ngoài `docs/` vẫn là code. Test viết
   trước, đỏ trên bản cũ.
 - A4 — Khi `scripts/` đổi, `verify.sh` chạy các file test song song: đủ mọi file, output không xen nhau, một file đỏ thì gate đỏ và nêu đúng file.
+
+**Đã kiểm.** Bốn ca mới viết trước và đỏ trên bản cũ. A1: `check-fe-rules.sh` trên `fe/` thật 39 → 1,6 giây; output bản cũ và bản mới giống hệt trên
+`fe/` thật không miễn file nào; ca mới 3.000 dòng chữ Việt đo giây CPU (bản cũ 11 giây). A2: `.gitignore` ở gốc repo. A3: ca 1b của `gate.test.sh`.
+A4: ca 13 của `gate.test.sh` (hai test chờ nhau chỉ xanh khi cùng chạy; một file đỏ thì 7/7 file vẫn chạy, chỉ in output của nó); 21 file mất 61 giây
+thay vì 172 giây cộng lại, `VERIFY_JOBS` đổi số luồng. Chạy song song làm lộ `check-scope.test.sh` đo giờ đồng hồ và chạm đúng ngưỡng 5 giây, nên hai
+phép đo ấy đổi sang giây CPU. `./scripts/gate.sh` xanh trong worktree, 172 giây, gồm trọn `fe-check`.
 
 <a id="t-536"></a>
 ### T-536 — Dấu "đã kiểm" theo nội dung, để cổng luôn nói phần nào chưa kiểm

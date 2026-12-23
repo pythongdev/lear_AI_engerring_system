@@ -69,7 +69,9 @@ for my $f (sort @files) {
         $failed = 1;
         next;
     }
-    open my $h, '<:encoding(UTF-8)', $f or die "$f: $!\n";
+    # Đọc theo byte, không giải mã UTF-8 (T-535): mọi mẫu dưới đây là ASCII, còn vị trí `$-[0]` trên chuỗi
+    # đã giải mã phải đếm lại từ đầu file mỗi lần, nên fe/ thật mất 39 giây thay vì 2.
+    open my $h, '<:raw', $f or die "$f: $!\n";
     my $s = do { local $/; <$h> } // '';
     my $rel = substr($f, length($root) + 1);
     my $is_css = $f =~ /\.css$/;

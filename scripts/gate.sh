@@ -204,6 +204,7 @@ while IFS= read -r line; do
   [ -n "$line" ] || continue
   path="${line:3}"
   case "$path" in *" -> "*) path="${path##* -> }" ;; esac
+  path="${path%\"}"; path="${path#\"}"   # git bọc ngoặc kép tên file có dấu cách (T-535)
   case "$path" in
     docs/*|work/*|quality/*|*.md) ;;
     *) code_changed=1; break ;;
