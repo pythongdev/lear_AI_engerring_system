@@ -193,6 +193,14 @@ if [ -x scripts/install-hooks.sh ]; then
   fi
 fi
 
+# Bản đang ở HEAD đã được kiểm tới đâu (T-536, ADR-178; F-092): dấu theo nội dung, không theo lượt.
+checked="$(bash scripts/gate-stamp.sh summary head 2>/dev/null)" || checked=""
+if [ -n "$checked" ]; then
+  section "CHECKED AT HEAD (scripts/gate-stamp.sh)"
+  printf '  %s\n' "$checked"
+  case "$checked" in *'CHƯA KIỂM'*) printf '  → chạy ./scripts/gate.sh --full trước khi nhập hay mở lane mới từ bản này.\n' ;; esac
+fi
+
 section "NEXT READY (work/backlog.md)"
 block work/backlog.md '## Ready' | grep -E '^- \[ \]' \
   | short_lines \

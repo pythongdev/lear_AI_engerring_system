@@ -268,10 +268,10 @@ ghim của công cụ.
     ```
 
     Dòng `NOTICE` là **lời từ chối nguyên văn** mà `P2-04`…`P2-08` dán vào *Bàn giao*.
-  - **Gate 1:** `scripts/verify.sh` gọi `scripts/db-check.sh` khi có thay đổi dưới `db/`, ở
-    `compose.yaml`, `scripts/db-check.sh`, `scripts/reconcile.sh` hay `docs/product/2-db/`. Lượt **chỉ** đổi tài liệu thì
-    `verify.sh` không chạy (`CLAUDE.md` §5), nên lượt chỉ sửa một câu kiểm trong `.md` phải tự chạy
-    `./scripts/db-check.sh`.
+  - **Gate 1:** `scripts/verify.sh` gọi `scripts/db-check.sh` cho mỗi nội dung mới của `db/`, `compose.yaml`,
+    `scripts/db-check.sh`, `scripts/reconcile.sh` hay `docs/product/2-db/`; nội dung đã xanh một lần thì không chạy lại
+    (**ADR-178**, `T-536`, Claude sửa 2026-12-23). Lượt **chỉ** đổi tài liệu thì gate không chạy nó mà nêu *CHƯA KIỂM: db*
+    (`CLAUDE.md` §5), nên lượt chỉ sửa một câu kiểm trong `.md` phải tự chạy `./scripts/verify.sh --only db`.
 - **Hậu quả nếu làm khác:** một bộ kiểm cần ai đó nhớ gọi là một bộ kiểm không cổng nào đọc
   (`work/findings.md` **F-007**). Chạy trên database làm việc thay vì database rỗng thì một ràng
   buộc chỉ đúng vì dữ liệu cũ tình cờ đạt sẽ xanh nhầm; và migration không bao giờ được chứng minh
@@ -627,9 +627,9 @@ repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; cá
   - Test cần database lấy kết nối qua `be/internal/testhelper/` (đổi tên từ `dbtest` ở `T-151`); thiếu biến môi trường ⇒ test **đỏ**
     với lời chỉ sang `scripts/be-check.sh`. Không `t.Skip`, không `testing.Short`, không database giả,
     không mock driver, không testcontainers (một cách dựng database kiểm, không hai).
-  - **Gate 1:** `scripts/verify.sh` chạy gofmt · `go vet` · `go build` trong `be/`, và gọi
-    `scripts/be-check.sh` khi lượt đổi gì dưới `be/`, `db/`, ở `compose.yaml` hay
-    `scripts/be-check.sh`. Lượt chỉ đổi tài liệu thì không (`CLAUDE.md` §5).
+  - **Gate 1:** `scripts/verify.sh` chạy gofmt · `go vet` · `go build` trong `be/`, và gọi `scripts/be-check.sh` cho mỗi
+    nội dung mới của `be/`, `db/`, `compose.yaml`, `scripts/be-check.sh` hay hợp đồng API; nội dung đã xanh một lần thì không
+    chạy lại (**ADR-178**, `T-536`, Claude sửa 2026-12-23). Lượt chỉ đổi tài liệu thì không chạy (`CLAUDE.md` §5).
 - **Hậu quả nếu làm khác:** test tự bỏ qua khi thiếu database là test không ai biết đã không chạy
   (**F-007**). Test trên database giả xanh vì không có ai để từ chối — tầng 1 và tầng 2 không tồn
   tại ở đó (`P3-03` *Bẫy*). Hai lần chạy dùng chung một database kiểm thì gỡ của nhau (**F-045**).
@@ -759,8 +759,8 @@ repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; cá
   ```
   **Trong cổng** (từ 2026-10-14, `P4-03`): `scripts/verify.sh` luôn chạy `scripts/check-fe-rules.sh` khi có
   `fe/package.json` — bốn phép chặn tĩnh: cộng tiền ở frontend, bộ UI ngoài shadcn (**ADR-100**), cú pháp cache của
-  Next và ghi tay vào cache dữ liệu server (**ADR-102** điểm 2 · 3); và chạy `scripts/fe-check.sh` khi lượt đổi gì
-  dưới `fe/` hay `docs/product/3-be/openapi.yaml` — `npm ci` khi chưa cài, `lint` · `typecheck` · `test` · `build`,
+  Next và ghi tay vào cache dữ liệu server (**ADR-102** điểm 2 · 3); và chạy `scripts/fe-check.sh` cho mỗi nội dung mới
+  của `fe/` hay `docs/product/3-be/openapi.yaml` (**ADR-178**) — `npm ci` khi chưa cài, `lint` · `typecheck` · `test` · `build`,
   rồi sinh lại type vào thư mục tạm và so với file sinh đã commit. Giới hạn của từng phép: header của hai script.
 - **Nguồn:** phiên chọn 2026-10-13 (Claude Code, `P4-02`) trên lựa chọn của **ADR-100** · **ADR-102** — bản ghim,
   tắt hai cờ cache của Next, nén, font hệ thống; số bản tra từ npm cùng ngày.

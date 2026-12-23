@@ -24,12 +24,14 @@ bỏ qua (ADR-063) — khớp với mục Scope trong prompt.
 ## Gate 1 — Máy chấm
 
 ```bash
-./scripts/verify.sh
+./scripts/gate.sh          # phần đang đổi
+./scripts/gate.sh --full   # mọi phần nội dung chưa từng xanh: sau rebase, sau nhập nhánh
 ```
 
 Build, test, lint, format. Deterministic, không phụ thuộc sự chú ý của người đọc.
 
-Đỏ = chưa xong. Không có ngoại lệ, không có "chỉ là lint thôi".
+Đỏ = chưa xong. Không có ngoại lệ, không có "chỉ là lint thôi". **Xanh cũng phải đọc dòng tổng:** nó nêu tên phần
+*CHƯA KIỂM* (ADR-178). Một phần chưa kiểm là một phần chưa có bằng chứng, dù gate xanh (F-092).
 
 **Lỗi cài chỉ làm trong worktree riêng** (2026-10-11, chủ repo, T-167). Muốn chứng
 minh một test biết kêu bằng cách cài lỗi vào code, thì cài trong một worktree tạo
@@ -145,7 +147,9 @@ Luật hẹp, cố ý: bỏ tiền tố `T-XXX: ` nếu có, phần mô tả cò
 ≥ 8 ký tự; và subject không được trùng từng chữ subject của một commit đi tới được
 từ `HEAD` (`work/findings.md` **F-031**, `docs/decisions.md` **ADR-062**) —
 `git commit --amend` giữ nguyên subject của `HEAD` vẫn qua. Subject > 72 ký tự chỉ bị **nhắc**, không chặn — đỏ vì lý do sai còn
-hại hơn không đỏ (ADR-003). Đường thoát `git commit --no-verify` được in ngay
+hại hơn không đỏ (ADR-003). Hai luật nữa so commit với việc đang làm: file staged phải
+nằm trong scope của mã ở subject (**F-089**), và code staged phải có dấu đã kiểm cho đúng
+nội dung ấy, trừ khi thân commit ghi `Chưa kiểm: <lý do>` (**F-092**, ADR-178). Đường thoát `git commit --no-verify` được in ngay
 trong thông báo từ chối. Hook **không** tự soạn nội dung commit (ADR-004).
 
 Cổng này **không tự cài theo bản clone**: `.git/` không đi theo `git clone`, nên
@@ -155,18 +159,16 @@ mỗi phiên khi chưa cài. Luật đầy đủ: `CLAUDE.md` §6.2, `docs/decis
 
 ## Tự động hoá
 
-Trong Claude Code, các kiểm tra dưới đây chạy qua Stop hook trong
-`.claude/settings.json`:
+Trong Claude Code, Stop hook ở `.claude/settings.json` gọi `scripts/gate.sh --hook`
+khi kết thúc lượt, ở thư mục chính. Danh sách cổng và thứ tự: `CLAUDE.md` §5 — không
+chép lại ở đây.
 
-```text
-Stop hook → scripts/gate.sh → check-scope.sh + check-links.sh
-                              + check-doc-status.sh + check-phase-boundary.sh
-                              + verify.sh + check-commit-block.sh
-```
-
-Hook fail sẽ chặn kết thúc lượt và trả lỗi lại cho LLM tự sửa. `verify.sh` được
-bỏ qua khi chỉ có tài liệu thay đổi, và chạy mọi `scripts/*.test.sh` khi không —
-`check-links.sh` thì không bao giờ bị bỏ qua (ADR-005).
+Hook fail sẽ chặn kết thúc lượt và trả lỗi lại cho LLM tự sửa. Các cổng chỉ đọc file
+chạy ở mọi lượt, kể cả lượt chỉ đổi tài liệu (ADR-005). Hook **không** chạy bốn bộ
+kiểm nặng (`fe` · `test` · `be` · `db`): nội dung chưa có dấu đã kiểm thì nó chặn lượt
+một lần, nêu phần và lệnh phải chạy; tới giây 150 mà chưa xong thì tự dừng và nói ra
+(ADR-178). Lane làm trong worktree riêng không đi qua hook này; chỗ chặn của nó là
+Gate 8 lúc commit.
 `check-commit-block.sh` chỉ chạy trong hook mode — chạy tay không có transcript
 để đọc. Codex chạy trực tiếp `./scripts/gate.sh`; cấu hình hook Claude không áp dụng
 cho Codex. Gate xanh ở chế độ này không chứng minh Gate 7/7b đã chạy: tự kiểm tra

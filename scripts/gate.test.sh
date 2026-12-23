@@ -19,8 +19,29 @@ TMPROOT="$(mktemp -d)"
 trap 'rm -rf "$TMPROOT"' EXIT
 fails=0
 
-newrepo() { # newrepo <tên> → repo tạm, mọi cổng giả đều xanh và im như thật
+# Repo mẫu dựng một lần rồi chép cho từng ca: dựng lại từ đầu tốn vài chục tiến trình mỗi ca (T-536).
+template() { # template <thư mục mẫu> <hàm dựng> <thư mục đích>
+  [ -d "$1" ] || "$2" "$1"
+  cp -R "$1" "$3"
+}
+newrepo() { # newrepo <tên> [codes] → repo tạm, mọi cổng giả đều xanh và im như thật
   local d="$TMPROOT/$1"
+  template "$TMPROOT/_mau" build_repo "$d"
+  if [ "${2:-}" = codes ]; then
+    cp "$(dirname "$GATE")/reconcile.sh" "$d/scripts/reconcile.sh"
+    mkdir -p "$d/quality" "$d/db/reconcile" "$d/master_plan" "$d/docs/product/2-db"
+    printf '### I-001\n' > "$d/quality/invariants.md"
+    printf '%s\n' '-- @@ I-001/1 — mẫu' 'SELECT 1;' > "$d/db/reconcile/i001.sql"
+    : > "$d/db/reconcile/qd.sql"
+    printf '%s\n' '| Múi giờ | `Asia/Ho_Chi_Minh` |' '| Giờ bán | 06:00–18:00 |' > "$d/master_plan/shop-facts.md"
+    printf '%s\n' '### QD-01' '```sql' 'SELECT 1;' '```' > "$d/docs/product/2-db/01-quy-uoc-du-lieu.md"
+    printf '### 2.1 Mệnh đề chưa có câu\n' > "$d/docs/product/2-db/09-doi-chieu-bat-bien.md"
+    git -C "$d" add -A >/dev/null 2>&1 && git -C "$d" commit -qm codes >/dev/null 2>&1
+  fi
+  printf '%s' "$d"
+}
+build_repo() { # build_repo <thư mục>
+  local d="$1"
   mkdir -p "$d/scripts" "$d/docs"
   git -C "$d" init -q
   git -C "$d" config user.email t@t
@@ -47,32 +68,21 @@ x.test: OK
 [time] test:x.test.sh 3s
 Verification passed."
   stub "$d" check-commit-block.sh 0 ""
-  if [ "${2:-}" = codes ]; then
-    cp "$(dirname "$GATE")/reconcile.sh" "$d/scripts/reconcile.sh"
-    mkdir -p "$d/quality" "$d/db/reconcile" "$d/master_plan" "$d/docs/product/2-db"
-    printf '### I-001\n' > "$d/quality/invariants.md"
-    printf '%s\n' '-- @@ I-001/1 — mẫu' 'SELECT 1;' > "$d/db/reconcile/i001.sql"
-    : > "$d/db/reconcile/qd.sql"
-    printf '%s\n' '| Múi giờ | `Asia/Ho_Chi_Minh` |' '| Giờ bán | 06:00–18:00 |' > "$d/master_plan/shop-facts.md"
-    printf '%s\n' '### QD-01' '```sql' 'SELECT 1;' '```' > "$d/docs/product/2-db/01-quy-uoc-du-lieu.md"
-    printf '### 2.1 Mệnh đề chưa có câu\n' > "$d/docs/product/2-db/09-doi-chieu-bat-bien.md"
-  fi
   git -C "$d" add -A >/dev/null 2>&1 && git -C "$d" commit -qm init >/dev/null 2>&1
-  printf '%s' "$d"
 }
 
-stub() { # stub <repo> <script> <exit> <output>
-  printf '#!/usr/bin/env bash\ncat <<'"'"'__OUT__'"'"'\n%s\n__OUT__\nexit %s\n' "$4" "$3" > "$1/scripts/$2"
+stub() { # stub <repo> <script> <exit> <output> — verify.sh --stamps của bản giả luôn im: không phần nào thiếu dấu
+  printf '#!/usr/bin/env bash\n[ "${1:-}" != --stamps ] || exit 0\ncat <<'"'"'__OUT__'"'"'\n%s\n__OUT__\nexit %s\n' "$4" "$3" > "$1/scripts/$2"
   chmod +x "$1/scripts/$2"
 }
 
 OUT="" ERR="" RC=0
-run() { # run <repo> [--hook] — gom stdout+stderr vào $OUT, exit vào $RC
+run() { # run <repo> [--hook|--full] — gom stdout+stderr vào $OUT, exit vào $RC
   local r="$1" stdout="$TMPROOT/stdout" stderr="$TMPROOT/stderr"; shift
   if [ "${1:-}" = "--hook" ]; then
-    (cd "$r" && printf '{"transcript_path":"x"}' | ./scripts/gate.sh --hook >"$stdout" 2>"$stderr")
+    (cd "$r" && printf '{"transcript_path":"x"}' | bash ./scripts/gate.sh --hook >"$stdout" 2>"$stderr")
   else
-    (cd "$r" && ./scripts/gate.sh </dev/null >"$stdout" 2>"$stderr")
+    (cd "$r" && bash ./scripts/gate.sh "$@" </dev/null >"$stdout" 2>"$stderr")
   fi
   RC=$?
   OUT="$(cat "$stdout" "$stderr")"
@@ -290,43 +300,53 @@ has "10b Gate 1 có khối, tổng và test" "    Gate 1: db-check:setup 3s · d
 has "10b chỉ file test nằm trong danh sách chậm nhất" "    test chậm nhất: b.test.sh 4s · a.test.sh 2s"
 hasnt "10b không có nhãn riêng cho khối db-check" "PASS  Gate 1   db-check:"
 
-# 11 — verify chạy nhưng bộ test script bỏ qua: SKIP riêng, PASS verify đúng sự thật.
-r="$(newrepo test_skip)"
+# 11 — phần chưa kiểm là NOTE ở Gate 1 và lên dòng tổng; phần đã có dấu là PASS (T-536, F-092).
+r="$(newrepo unchecked)"
 stub "$r" verify.sh 0 "[time] be-static 2s
-[test] skipped — 6 file: không có gì dưới scripts/ đổi và đầu vào riêng của chúng không đổi
+[fe] đã kiểm — fe-check.sh xanh lúc 2026-12-23 10:00 (79 giây) trên đúng nội dung này
+[test] CHƯA KIỂM — bản ở HEAD, 6/22 file scripts/*.test.sh
+[be] CHƯA KIỂM — nội dung đổi trong lúc chạy, kết quả không tính cho bản đang có
 Verification passed."
 echo "y" >> "$r/code.txt"
 run "$r"
-rc "11 verify xanh, test bỏ qua" 0
+rc "11 gõ tay, còn phần chưa kiểm: không chặn" 0
 labels "11"
-has "11 nhãn SKIP của test" "SKIP  Gate 1   test — 6 file: không có gì dưới scripts/ đổi và đầu vào riêng của chúng không đổi"
+has "11 phần đã có dấu là PASS" "PASS  Gate 1   fe — đã kiểm — fe-check.sh xanh lúc 2026-12-23 10:00"
+has "11 phần chưa kiểm là NOTE" "NOTE  Gate 1   test — CHƯA KIỂM — bản ở HEAD, 6/22 file"
+has "11 dòng tổng nêu đủ tên và lý do" "PASS  gate     không cổng nào đỏ, nhưng CHƯA KIỂM: test (bản ở HEAD) · be (nội dung đổi trong lúc chạy) — ./scripts/gate.sh --full chạy nốt"
 has "11 PASS verify không đếm test" "PASS  Gate 1   verify — các bước đã chạy đều qua"
 hasnt "11 không nói test đã chạy" "file scripts/*.test.sh chạy"
 has "11 giữ thời gian bước đã chạy" "    Gate 1: be-static 2s"
 hasnt "11 không có test chậm nhất" "test chậm nhất:"
 
-# 11b — một test chạy, các test khác bỏ qua: vẫn đếm đúng và hiện SKIP.
-r="$(newrepo test_partial)"
-stub "$r" verify.sh 0 "[test] skipped — 5 file: không có gì dưới scripts/ đổi và đầu vào riêng của chúng không đổi
-[test] /abs/scripts/fe-check.test.sh
-[time] test:fe-check.test.sh 1s
+# 11b — file test chạy song song: báo giờ thật của cả nhóm cạnh tổng của từng file.
+r="$(newrepo test_wall)"
+stub "$r" verify.sh 0 "[test] /abs/scripts/a.test.sh
+[time] test:a.test.sh 20s
+[test] /abs/scripts/b.test.sh
+[time] test:b.test.sh 15s
+[time] tests 21s
 Verification passed."
 echo "y" >> "$r/code.txt"
 run "$r"
-rc "11b verify xanh, một test chạy" 0
-labels "11b"
-has "11b nhãn SKIP đếm năm file" "SKIP  Gate 1   test — 5 file: không có gì dưới scripts/ đổi và đầu vào riêng của chúng không đổi"
-has "11b PASS verify đếm một file" "PASS  Gate 1   verify — 1 file scripts/*.test.sh chạy, đều qua"
-has "11b thời gian chỉ test đã chạy" "    Gate 1: test 1s (1 file)"
+rc "11b hai file test song song" 0
+has "11b giờ thật và tổng" "    Gate 1: test 21s (2 file song song, cộng lại 35s)"
+run "$r" --sai
+rc "11c lựa chọn lạ bị từ chối" 2
+has "11c nói dùng gì" "không có lựa chọn --sai"
 
 # 12 — verify.sh thật trong repo tạm: toàn bộ script, một test riêng, hoặc không test.
-newverifyrepo() {
-  local d="$TMPROOT/$1"
+newverifyrepo() { # newverifyrepo <tên>
+  template "$TMPROOT/_mau_verify" build_verify_repo "$TMPROOT/$1"
+  printf '%s' "$TMPROOT/$1"
+}
+build_verify_repo() { # build_verify_repo <thư mục>
+  local d="$1"
   mkdir -p "$d/scripts/hooks" "$d/quality"
   git -C "$d" init -q
   git -C "$d" config user.email t@t
   git -C "$d" config user.name t
-  cp "$(dirname "$GATE")/verify.sh" "$d/scripts/verify.sh"
+  cp "$(dirname "$GATE")/verify.sh" "$(dirname "$GATE")/gate-stamp.sh" "$d/scripts/"
   local test_name
   for test_name in fe-check.test.sh check-write-paths.test.sh check-sqlcgen.test.sh reconcile.test.sh be-check.test.sh probe.test.sh; do
     printf '#!/usr/bin/env bash\necho "[probe] %s ran"\n' "$test_name" > "$d/scripts/$test_name"
@@ -335,46 +355,46 @@ newverifyrepo() {
   echo base > "$d/code.txt"
   echo base > "$d/quality/invariants.md"
   git -C "$d" add -A && git -C "$d" commit -qm init
-  printf '%s' "$d"
 }
 runverify() {
   local d="$1"
-  VOUT="$(cd "$d" && ./scripts/verify.sh 2>&1)"
+  shift
+  VOUT="$(cd "$d" && bash ./scripts/verify.sh "$@" 2>&1)"
   VRC=$?
 }
 r="$(newverifyrepo verify_triggers)"
 echo changed >> "$r/code.txt"
 runverify "$r"
-if [ "$VRC" = 0 ] && [[ "$VOUT" == *'[test] skipped — 6 file: không có gì dưới scripts/ đổi và đầu vào riêng của chúng không đổi'* ]] && [[ "$VOUT" != *'[probe] '* ]]; then
-  ok "12 ngoài mọi danh sách: không test nào chạy, skipped đếm 6"
+if [ "$VRC" = 0 ] && [[ "$VOUT" == *'[test] CHƯA KIỂM — bản ở HEAD, 6/6 file'* ]] && [[ "$VOUT" != *'[probe] '* ]]; then
+  ok "12 ngoài mọi danh sách: không test nào chạy, và nói cả 6 chưa kiểm"
 else bad "12 code ngoài danh sách phải bỏ qua test"; printf '%s\n' "$VOUT" | sed 's/^/       | verify: /'; fi
 r="$(newverifyrepo verify_scripts)"
 echo '# changed' >> "$r/scripts/verify.sh"
 runverify "$r"
 count="$(printf '%s\n' "$VOUT" | grep -c '^\[test\] /' || true)"
-if [ "$VRC" = 0 ] && [ "$count" = 6 ] && [[ "$VOUT" == *'[probe] probe.test.sh ran'* ]] && [[ "$VOUT" != *'[test] skipped'* ]]; then
-  ok "12 scripts/ đổi: cả 6 test chạy, không skipped"
+if [ "$VRC" = 0 ] && [ "$count" = 6 ] && [[ "$VOUT" == *'[probe] probe.test.sh ran'* ]] && [[ "$VOUT" != *'CHƯA KIỂM'* ]]; then
+  ok "12 scripts/ đổi: cả 6 test chạy, không phần nào còn thiếu"
 else bad "12 scripts/ đổi phải chạy cả 6 test"; fi
 r="$(newverifyrepo verify_hook)"
 echo hook > "$r/scripts/hooks/new-hook"
 runverify "$r"
 count="$(printf '%s\n' "$VOUT" | grep -c '^\[test\] /' || true)"
-if [ "$VRC" = 0 ] && [ "$count" = 6 ] && [[ "$VOUT" != *'[test] skipped'* ]]; then
+if [ "$VRC" = 0 ] && [ "$count" = 6 ] && [[ "$VOUT" != *'CHƯA KIỂM'* ]]; then
   ok "12 hook mới: cả 6 test chạy"
 else bad "12 hook mới phải chạy cả 6 test"; fi
 r="$(newverifyrepo verify_fe)"
 mkdir -p "$r/fe/src"; echo changed > "$r/fe/src/a.ts"
 runverify "$r"
 count="$(printf '%s\n' "$VOUT" | grep -c '^\[test\] /' || true)"
-if [ "$VRC" = 0 ] && [ "$count" = 1 ] && [[ "$VOUT" == *'[probe] fe-check.test.sh ran'* ]] && [[ "$VOUT" == *'[test] skipped — 5 file:'* ]]; then
-  ok "12 chỉ fe/: chỉ fe-check chạy, skipped đếm 5"
+if [ "$VRC" = 0 ] && [ "$count" = 1 ] && [[ "$VOUT" == *'[probe] fe-check.test.sh ran'* ]] && [[ "$VOUT" == *'[test] CHƯA KIỂM — bản ở HEAD, 5/6 file'* ]]; then
+  ok "12 chỉ fe/: chỉ fe-check chạy, 5 file kia được nêu là chưa kiểm"
 else bad "12 chỉ fe/ phải chạy riêng fe-check"; fi
 r="$(newverifyrepo verify_owner)"
 echo changed >> "$r/quality/invariants.md"
 runverify "$r"
 count="$(printf '%s\n' "$VOUT" | grep -c '^\[test\] /' || true)"
-if [ "$VRC" = 0 ] && [ "$count" = 1 ] && [[ "$VOUT" == *'[probe] be-check.test.sh ran'* ]] && [[ "$VOUT" == *'[test] skipped — 5 file:'* ]]; then
-  ok "12 chỉ quality/invariants.md: chỉ be-check chạy, skipped đếm 5"
+if [ "$VRC" = 0 ] && [ "$count" = 1 ] && [[ "$VOUT" == *'[probe] be-check.test.sh ran'* ]] && [[ "$VOUT" == *'[test] CHƯA KIỂM — bản ở HEAD, 5/6 file'* ]]; then
+  ok "12 chỉ quality/invariants.md: chỉ be-check chạy, 5 file kia được nêu là chưa kiểm"
 else bad "12 chỉ quality/invariants.md phải chạy riêng be-check"; fi
 
 # 13 — các file test chạy song song (T-535): hai test chờ nhau chỉ xanh khi cùng chạy, output không xen nhau.
@@ -408,6 +428,169 @@ if [ "$VRC" != 0 ] && [ "$count" = 7 ] && [[ "$VOUT" == *'ca hỏng ở đây'* 
   && [[ "$VOUT" != *'[probe] '* ]] && [[ "$VOUT" != *'Verification passed.'* ]]; then
   ok "13 một file đỏ: cả 7 file chạy, nêu đúng file, chỉ in output của nó"
 else bad "13 một file đỏ phải nêu đúng file (exit $VRC, $count file)"; printf '%s\n' "$VOUT" | sed 's/^/       | verify: /'; fi
+
+# 14 — gate, verify và gate-stamp THẬT trên một repo có đủ be/ · fe/ · db/; chỉ bốn bộ kiểm nặng là giả và ghi
+# lại mỗi lần được gọi. Đây là ca hồi quy của F-092: xanh phải nói đúng thứ đã kiểm (T-536, ADR-178).
+mkdir -p "$TMPROOT/bin"
+printf '#!/bin/sh\nexit 0\n' > "$TMPROOT/bin/go"; cp "$TMPROOT/bin/go" "$TMPROOT/bin/gofmt"
+chmod +x "$TMPROOT/bin/go" "$TMPROOT/bin/gofmt"
+PATH="$TMPROOT/bin:$PATH"
+CALLS="$TMPROOT/calls"
+fullrepo() { # fullrepo <tên> → repo tạm với gate.sh, verify.sh, gate-stamp.sh thật
+  local d name
+  d="$(newrepo "$1")"
+  mkdir -p "$d/be" "$d/fe" "$d/db/migrations"
+  echo 'module x' > "$d/be/go.mod"; echo 'package x' > "$d/be/a.go"
+  echo '{}' > "$d/fe/package.json"; echo 'select 1;' > "$d/db/migrations/1.up.sql"
+  cp "$(dirname "$GATE")/verify.sh" "$(dirname "$GATE")/gate-stamp.sh" "$d/scripts/"
+  for name in be fe db; do
+    printf '#!/usr/bin/env bash\necho "%s only=${FE_CHECK_ONLY:-}" >> "%s"\n[ ! -x "%s/during" ] || "%s/during"\necho "%s-check: PASS — giả"\n' \
+      "$name" "$CALLS" "$d/.git" "$d/.git" "$name" > "$d/scripts/$name-check.sh"
+  done
+  printf '#!/usr/bin/env bash\necho test >> "%s"\n' "$CALLS" > "$d/scripts/khac.test.sh"
+  stub "$d" check-sqlcgen.sh 0 "check-sqlcgen: PASS"
+  stub "$d" check-fe-rules.sh 0 "check-fe-rules: PASS"
+  chmod +x "$d"/scripts/*.sh
+  git -C "$d" add -A && git -C "$d" commit -qm 'du phan'
+  : > "$CALLS"
+  printf '%s' "$d"
+}
+calls() { # calls <tên ca> <danh sách mong đợi> — bộ kiểm nặng nào đã chạy từ lần xem trước
+  local got; got="$(cut -d' ' -f1 "$CALLS" | tr '\n' ' ' | sed 's/ $//')"
+  if [ "$got" = "$2" ]; then ok "$1: đã chạy [${2:-không gì}]"; else bad "$1: mong chạy [$2], thật [$got]"; fi
+  : > "$CALLS"
+}
+r="$(fullrepo stamps)"
+run "$r"
+rc "14 cây sạch chưa từng kiểm" 0
+labels "14"
+calls "14 cây sạch, gõ tay" ""
+has "14 cây sạch chưa kiểm thì dòng tổng nói ra" "không cổng nào đỏ, nhưng CHƯA KIỂM: fe (bản ở HEAD) · test (bản ở HEAD) · be (bản ở HEAD) · db (bản ở HEAD)"
+FE_CHECK_ONLY=apigen run "$r" --full
+rc "14 --full" 0
+[ "$(grep -c 'only=$' "$CALLS")" = 3 ] && ok "14 biến thu hẹp phép kiểm không lọt vào" || bad "14 FE_CHECK_ONLY lọt vào bộ kiểm: $(cat "$CALLS")"
+calls "14 --full chạy đủ, phần rẻ trước" "fe test be db"
+hasnt "14 --full xong không còn phần nào thiếu" "CHƯA KIỂM"
+run "$r" --full
+calls "14 --full lần hai, nội dung không đổi" ""
+has "14 nói lúc đã kiểm" "PASS  Gate 1   be — đã kiểm — be-check.sh xanh lúc 20"
+echo '// sua' >> "$r/be/a.go"
+run "$r"
+rc "14 sửa be/" 0
+calls "14 sửa be/ chỉ kiểm be" "be"
+git -C "$r" commit -qam 'sua be'
+run "$r"
+calls "14 commit xong bản đã kiểm" ""
+hasnt "14 commit xong bản đã kiểm thì không thiếu gì" "CHƯA KIỂM"
+echo '// chua kiem' >> "$r/be/a.go"; git -C "$r" commit -qam 'chua kiem'
+run "$r"
+has "14 commit bản chưa kiểm: cây sạch mà vẫn bị nêu (F-092)" "nhưng CHƯA KIỂM: be (bản ở HEAD)"
+echo '# ghi chú' >> "$r/docs/a.md"
+run "$r"
+has "14 lượt chỉ đổi tài liệu cũng nêu" "nhưng CHƯA KIỂM: be (bản ở HEAD)"
+has "14 và không chạy bước tĩnh" "SKIP  Gate 1   verify — chỉ tài liệu đổi"
+calls "14 lượt chỉ đổi tài liệu" ""
+(cd "$r" && bash ./scripts/verify.sh --only be > /dev/null 2>&1)
+calls "14 --only be" "be"
+only="$(fullrepo only)"
+(cd "$only" && bash ./scripts/verify.sh --only fe,db > /dev/null 2>&1)
+calls "14 --only bỏ qua phần không được gọi tên, dù nó cũng chưa kiểm" "fe db"
+runverify "$only" --only be,la
+[ "$VRC" = 2 ] && [[ "$VOUT" == *'--only be,test'* ]] && ok "14 --only với tên lạ: từ chối và in cách dùng" || bad "14 --only tên lạ phải bị từ chối (exit $VRC)"
+calls "14 --only với tên lạ" ""
+# Bộ kiểm đỏ thì không có dấu; sửa cây trong lúc chạy cũng thế.
+printf '#!/usr/bin/env bash\necho "ca đỏ"; exit 1\n' > "$r/.git/during"; chmod +x "$r/.git/during"
+sed 's/^\[ ! -x/set -e; &/' "$r/scripts/fe-check.sh" > "$r/x" && cat "$r/x" > "$r/scripts/fe-check.sh" && rm "$r/x"
+echo '{ }' > "$r/fe/package.json"
+run "$r"
+rc "14 bộ kiểm đỏ" 2
+rm "$r/.git/during"; : > "$CALLS"
+run "$r"
+rc "14 chạy lại sau khi hết đỏ" 0
+calls "14 lượt đỏ không để lại dấu: fe chạy lại, các phần sau nó cũng chưa có dấu" "fe test"
+printf '#!/usr/bin/env bash\necho "// ai do sua" >> "%s/be/a.go"\n' "$r" > "$r/.git/during"; chmod +x "$r/.git/during"
+echo '// lan nua' >> "$r/be/a.go"
+run "$r"
+rm "$r/.git/during"
+has "14 cây đổi trong lúc chạy thì không đóng dấu" "CHƯA KIỂM: be (nội dung đổi trong lúc chạy)"
+: > "$CALLS"; run "$r"
+calls "14 và lượt sau phải kiểm lại" "be"
+
+# 14b — hai phiên cùng cần be-check (F-088): chạy lần lượt; phiên chờ mà nội dung vừa được kiểm thì không chạy lại.
+r="$(fullrepo turns)"
+git -C "$r" worktree add -q "$TMPROOT/turns-hai" HEAD
+printf '#!/usr/bin/env bash\necho bat-dau >> "%s"; sleep 1; echo ket-thuc >> "%s"\n' "$CALLS" "$CALLS" > "$r/.git/during"
+chmod +x "$r/.git/during"
+two() { # hai worktree chạy --only be cùng lúc; output ở $TMPROOT/two.a, two.b
+  : > "$CALLS"
+  (cd "$r" && bash ./scripts/verify.sh --only be > "$TMPROOT/two.a" 2>&1) &
+  (cd "$TMPROOT/turns-hai" && bash ./scripts/verify.sh --only be > "$TMPROOT/two.b" 2>&1) &
+  wait
+}
+two
+[ "$(grep -c bat-dau "$CALLS")" = 1 ] && ok "14b cùng nội dung: chỉ một phiên chạy" || bad "14b cùng nội dung mà chạy $(grep -c bat-dau "$CALLS") lần"
+grep -q '^\[be\] đã kiểm' "$TMPROOT/two.a" "$TMPROOT/two.b" && ok "14b phiên chờ nhận dấu của phiên kia" || bad "14b phiên chờ không nhận dấu"
+grep -q '^\[be\] chờ .*be · ' "$TMPROOT/two.a" "$TMPROOT/two.b" && ok "14b phiên chờ nói đang chờ ai" || bad "14b phiên chờ im lặng"
+echo '// a' >> "$r/be/a.go"; echo '// b' >> "$TMPROOT/turns-hai/be/a.go"
+two
+[ "$(grep -vE '^be ' "$CALLS" | tr '\n' ' ')" = 'bat-dau ket-thuc bat-dau ket-thuc ' ] \
+  && ok "14b khác nội dung: hai lần chạy không chồng nhau" || bad "14b hai lần chạy chồng nhau: $(tr '\n' ' ' < "$CALLS")"
+# Phiên giữ lượt bị giết mà bộ kiểm con còn chạy: lượt vẫn của nó. Con chết nốt thì phiên sau vào được ngay.
+printf '#!/usr/bin/env bash\necho $$ > "%s"; exec sleep 60\n' "$TMPROOT/giu.pid" > "$r/.git/during"
+echo '// c' >> "$r/be/a.go"
+(cd "$r" && exec bash ./scripts/verify.sh --only be > /dev/null 2>&1) & holder=$!
+for i in $(seq 1 100); do [ -s "$TMPROOT/giu.pid" ] && break; sleep 0.1; done
+kill -9 "$holder" 2>/dev/null; wait "$holder" 2>/dev/null
+echo '// d' >> "$TMPROOT/turns-hai/be/a.go"; started=$SECONDS
+(cd "$TMPROOT/turns-hai" && GATE_LOCK_WAIT=30 bash ./scripts/verify.sh --only be > "$TMPROOT/two.b" 2>&1) & waiter=$!
+for i in $(seq 1 100); do grep -q '^\[be\] chờ' "$TMPROOT/two.b" 2>/dev/null && break; sleep 0.1; done
+grep -q '^\[be\] chờ' "$TMPROOT/two.b" && ok "14b bộ kiểm con còn chạy thì vẫn giữ lượt" || bad "14b mất lượt khi bộ kiểm con còn chạy"
+printf '#!/usr/bin/env bash\n' > "$r/.git/during"
+kill "$(cat "$TMPROOT/giu.pid")" 2>/dev/null
+wait "$waiter"
+[ $((SECONDS - started)) -lt 25 ] && ! grep -q 'chạy luôn' "$TMPROOT/two.b" && grep -q 'be-check: PASS' "$TMPROOT/two.b" \
+  && ok "14b tiến trình cuối kết thúc là nhả lượt, không có khoá cũ" || bad "14b khoá còn lại: $(cat "$TMPROOT/two.b")"
+: > "$CALLS"
+
+# 15 — chế độ hook (F-091): không chạy bộ kiểm nặng, chặn đúng một lần cho mỗi nội dung, tự dừng trước hạn.
+r="$(fullrepo hook)"
+run "$r" --full; : > "$CALLS"
+echo '// sua' >> "$r/be/a.go"
+run "$r" --hook
+rc "15 nội dung chưa kiểm chặn lượt" 2
+labels "15"
+calls "15 hook không chạy bộ kiểm nặng" ""
+haserr "15 nêu phần và lý do" "chưa được kiểm: be (đang đổi so với HEAD)"
+haserr "15 nêu đúng lệnh phải chạy" "./scripts/verify.sh --only be rồi đọc kết quả"
+run "$r" --hook
+rc "15 cùng nội dung thì không chặn lần hai" 0
+has "15 nhưng vẫn nói chưa kiểm" "nhưng CHƯA KIỂM: be (đang đổi so với HEAD)"
+echo '// sua tiep' >> "$r/be/a.go"
+stub "$r" check-commit-block.sh 2 "commit-block: turn này chưa giao nội dung commit (CLAUDE.md §6.1)."
+run "$r" --hook
+rc "15 nội dung mới lại chặn" 2
+haserr "15 Gate 7 và lời chưa kiểm nói cùng lượt (Gate 7)" "FAIL  Gate 7   commit-block"
+haserr "15 Gate 7 và lời chưa kiểm nói cùng lượt (dấu)" "chưa được kiểm: test (đang đổi so với HEAD) · be (đang đổi so với HEAD)"
+git -C "$r" checkout -q -- scripts
+(cd "$r" && bash ./scripts/verify.sh --only be > /dev/null 2>&1)
+run "$r" --hook
+rc "15 kiểm xong thì hook qua" 0
+hasnt "15 kiểm xong thì không nêu gì" "CHƯA KIỂM"
+echo '// vao thang' >> "$r/be/a.go"; git -C "$r" commit -qam 'chua kiem'
+run "$r" --hook
+rc "15 bản ở HEAD chưa kiểm cũng chặn một lần" 2
+haserr "15 nói rõ là bản ở HEAD" "chưa được kiểm: be (bản ở HEAD)"
+OUT="$(cd "$r" && printf '{"stop_hook_active": true}' | bash ./scripts/gate.sh --hook 2>&1)"; RC=$?
+rc "15 lượt đang tiếp tục vì hook thì thôi" 0
+[ -z "$OUT" ] && ok "15 và im" || bad "15 lượt đang tiếp tục vẫn in"
+# Một script con treo: hook tự dừng, nói ra, và không để lại tiến trình.
+printf '#!/usr/bin/env bash\necho $$ > "%s"\nsleep 60\n' "$TMPROOT/treo.pid" > "$r/scripts/check-links.sh"
+started=$SECONDS
+GATE_HOOK_LIMIT=2 run "$r" --hook
+rc "15 quá hạn thì chặn, không im" 2
+haserr "15 quá hạn nói chưa kiểm xong" "FAIL  gate     CHƯA KIỂM XONG — hook tự dừng ở giây 2"
+[ $((SECONDS - started)) -lt 30 ] && ok "15 dừng ngay, không chờ script treo" || bad "15 dừng quá chậm: $((SECONDS - started)) giây"
+if kill -0 "$(cat "$TMPROOT/treo.pid")" 2>/dev/null; then bad "15 script treo còn sống"; else ok "15 script treo đã bị dừng theo"; fi
 
 echo
 if [ "$fails" -eq 0 ]; then

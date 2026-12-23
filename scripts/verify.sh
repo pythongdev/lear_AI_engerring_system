@@ -1,175 +1,237 @@
 #!/usr/bin/env bash
 # Gate 1 — the change builds and its tests pass.
 #
-# gate.sh calls it after the file-only gates, and SKIPS it when the turn changed documentation
-# only (ADR-005) — that is why Gates 1b · 1c · 1d · 1e · 1f · 1g · 1h live outside this script and
-# run on every turn. Run by hand: ./scripts/verify.sh
+# gate.sh calls it after the file-only gates (1b…1i, which run on every turn). By hand:
+#   ./scripts/verify.sh                  static steps, then each heavy part this tree changed against HEAD
+#   ./scripts/verify.sh --full           static steps, then every heavy part, changed or not
+#   ./scripts/verify.sh --only be,test   only the heavy parts named: be · fe · db · test
+#   ./scripts/verify.sh --hook           static steps only; says which heavy parts nobody has checked
+#   ./scripts/verify.sh --stamps         runs nothing; says which heavy parts nobody has checked
 #
-# What it runs, in order; each step runs only when its trigger exists:
-#   be    — be/go.mod present: gofmt must list nothing, go vet, go build, check-sqlcgen.sh (regenerate in a temporary tree and compare).
-#           be-check.sh runs when be/, db/, compose.yaml or scripts/be-check.sh
-#           changed; it requires Docker and fails if Docker is unavailable. It runs the
-#           QC-17 test-name check first, so a turn that changes only be/ is checked (F-061).
-#   fe    — fe/package.json present: always check-fe-rules.sh; fe-check.sh runs
-#           lint, typecheck, tests, build and compares generated API types when fe/,
-#           docs/product/3-be/openapi.yaml, scripts/fe-check.sh or
-#           scripts/check-fe-rules.sh changed. Missing node_modules: npm ci.
-#   Node  — package.json present and npm installed: npm test / lint / build,
-#           each only if the package defines it (--if-present).
-#   db    — db/ exists AND this turn changed something under db/, compose.yaml,
-#           scripts/db-check.sh, scripts/reconcile.sh or docs/product/2-db/:
-#           scripts/db-check.sh.
-#           It needs Docker; without Docker db-check.sh FAILS, it does not skip
-#           (docs/product/2-db/10-quy-uoc-code.md QC-07).
-#   test  — scripts/ changed: every scripts/*.test.sh. Otherwise, only tests
-#           whose own real-repo inputs changed; report how many were skipped.
+# Static steps, seconds, each only when its trigger exists:
+#   be    — be/go.mod present: gofmt must list nothing, go vet, go build, check-sqlcgen.sh (regenerate in a
+#           temporary tree and compare).
+#   fe    — fe/package.json present: check-fe-rules.sh.
+#   Node  — package.json at the root and npm installed: npm test / lint / build, each only if defined.
+# Heavy parts, minutes (T-536, ADR-178). Each is keyed by the content of the files it reads: content that
+# already passed — in any worktree, committed or not — is not run again, and a part left out without a stamp
+# always says CHƯA KIỂM, so green never hides an untested tree (F-092). scripts/gate-stamp.sh owns the stamps
+# and the list of files each part reads. Cheapest part first:
+#   fe    — scripts/fe-check.sh: lint, typecheck, tests, build, generated API types; npm ci when needed.
+#   test  — every scripts/*.test.sh, each file its own part. They share nothing, so they run in parallel, at
+#           most VERIFY_JOBS (4) at a time (T-535).
+#   be    — scripts/be-check.sh: every Go test on a real PostgreSQL. Without Docker it FAILS, never skips.
+#   db    — scripts/db-check.sh: migrations up and down, constraints, reconcile, scenarios. Without Docker it
+#           FAILS too (docs/product/2-db/10-quy-uoc-code.md QC-07).
+# be and db both use Docker and take turns across every worktree of this clone (F-088): run side by side they
+# timed out and exhausted Docker's networks, red with nobody at fault.
 #
-# set -e: the first failing step stops the run and the exit code is non-zero.
-# The last line "Verification passed." is what gate.sh labels PASS (T-084).
-# The related-invariant regression test of an L2+ task (CLAUDE.md §3) runs here
-# only if it exists as one of the steps above.
-# T-321 (2026-11-11): in số giây nguyên của mỗi bước đã chạy và mỗi file test;
-# dòng cuối vẫn là "Verification passed." để gate.sh nhận kết quả như trước.
-# T-324 (2026-11-12): lượt đổi fe/ đo 143 giây ở gate, riêng 20 script test tốn
-# 94 giây (gate.test.sh 26 giây, brief.test.sh 20 giây), gần hạn 180 giây của Stop hook.
-# Mọi test chạy khi scripts/ đổi; lượt khác chọn từng test theo đầu vào riêng,
-# để lượt chỉ đổi fe/ không kéo theo cả 20 test script.
-# T-535 (2026-12-23): các file test chạy song song (143 giây tuần tự); xem run_tests.
+# set -e: the first failing step stops the run and the exit code is non-zero. "Verification passed." means the
+# steps that ran are green; gate.sh labels it PASS (T-084) and repeats every CHƯA KIỂM on its own total line.
+# "[time] <step> <n>s" lines are for gate.sh's time report (T-321).
 set -euo pipefail
 
+HERE="$(cd "$(dirname "$0")" && pwd)"
+
+usage() { sed -n 's/^#   \(\.\/scripts\/verify\.sh.*\)$/\1/p' "$0" >&2; exit 2; }
+
+mode=turn
+only=''
+case "${1:-}" in
+  '') ;;
+  --full | --hook | --stamps) mode="${1#--}" ;;
+  --only)
+    mode=only
+    only=",${2:-},"
+    unknown="$only"
+    for part in be fe db test; do unknown="${unknown//,$part,/,}"; done
+    { [ "$unknown" = , ] && [ "$only" != ,, ]; } || usage ;;
+  *) usage ;;
+esac
+
 time_step() { # time_step <tên bước> <lệnh> [đối số...]
-  local name="$1" started=$SECONDS rc
+  local name="$1" started=$SECONDS rc=0
   shift
-  if "$@"; then rc=0; else rc=$?; fi
+  "$@" || rc=$?
   printf '[time] %s %ss\n' "$name" "$((SECONDS - started))"
   return "$rc"
 }
 
-echo "=== Lean AI Engineering Verification ==="
-
-if [ -f "be/go.mod" ]; then
-  static_started=$SECONDS
+# --- static ------------------------------------------------------------------
+# Hai hàm này chạy dưới `||` của time_step nên set -e không có hiệu lực bên trong: mỗi bước tự thoát.
+be_static() {
+  local unformatted
   echo "[be] formatting"
-  test -z "$(gofmt -l be)" || { rc=$?; printf '[time] be-static %ss\n' "$((SECONDS - static_started))"; exit "$rc"; }
+  unformatted="$(gofmt -l be)" || return 1
+  [ -z "$unformatted" ] || { printf '%s\n' "$unformatted"; return 1; }
   echo "[be] vet"
-  (cd be && go vet ./...) || { rc=$?; printf '[time] be-static %ss\n' "$((SECONDS - static_started))"; exit "$rc"; }
+  (cd be && go vet ./...) || return 1
   echo "[be] build"
-  (cd be && go build ./...) || { rc=$?; printf '[time] be-static %ss\n' "$((SECONDS - static_started))"; exit "$rc"; }
+  (cd be && go build ./...) || return 1
   echo "[be] scripts/check-sqlcgen.sh"
-  "$(cd "$(dirname "$0")" && pwd)"/check-sqlcgen.sh || { rc=$?; printf '[time] be-static %ss\n' "$((SECONDS - static_started))"; exit "$rc"; }
-  printf '[time] be-static %ss\n' "$((SECONDS - static_started))"
-  if [ -n "$(git status --porcelain --untracked-files=all -- be db compose.yaml scripts/be-check.sh)" ]; then
-    echo "[be] scripts/be-check.sh"
-    time_step be-check "$(cd "$(dirname "$0")" && pwd)"/be-check.sh
+  bash "$HERE/check-sqlcgen.sh"
+}
+
+node_scripts() {
+  npm test --if-present || return 1
+  npm run lint --if-present || return 1
+  npm run build --if-present
+}
+
+static_steps() {
+  if [ -f be/go.mod ]; then
+    time_step be-static be_static
   else
-    echo "[be] skipped — nothing under be/, db/, compose.yaml or scripts/be-check.sh changed"
+    echo "[be] skipped — no be/go.mod"
   fi
-else
-  echo "[be] skipped — no be/go.mod"
-fi
-
-if [ -f "fe/package.json" ]; then
-  echo "[fe] scripts/check-fe-rules.sh"
-  time_step fe-rules "$(cd "$(dirname "$0")" && pwd)"/check-fe-rules.sh
-  if [ -n "$(git status --porcelain --untracked-files=all -- fe docs/product/3-be/openapi.yaml scripts/fe-check.sh scripts/check-fe-rules.sh)" ]; then
-    echo "[fe] scripts/fe-check.sh"
-    time_step fe-check "$(cd "$(dirname "$0")" && pwd)"/fe-check.sh
+  if [ -f fe/package.json ]; then
+    echo "[fe] scripts/check-fe-rules.sh"
+    time_step fe-rules bash "$HERE/check-fe-rules.sh"
   else
-    echo "[fe] skipped — nothing under fe/, docs/product/3-be/openapi.yaml, scripts/fe-check.sh or scripts/check-fe-rules.sh changed"
+    echo "[fe] skipped — no fe/package.json"
   fi
-else
-  echo "[fe] skipped — no fe/package.json"
-fi
-
-if [ -f "package.json" ]; then
-  echo "[Node] package scripts"
-  if command -v npm >/dev/null 2>&1; then
-    node_started=$SECONDS
-    npm test --if-present || { rc=$?; printf '[time] node %ss\n' "$((SECONDS - node_started))"; exit "$rc"; }
-    npm run lint --if-present || { rc=$?; printf '[time] node %ss\n' "$((SECONDS - node_started))"; exit "$rc"; }
-    npm run build --if-present || { rc=$?; printf '[time] node %ss\n' "$((SECONDS - node_started))"; exit "$rc"; }
-    printf '[time] node %ss\n' "$((SECONDS - node_started))"
+  if [ -f package.json ] && command -v npm >/dev/null 2>&1; then
+    echo "[Node] package scripts"
+    time_step node node_scripts
   fi
-fi
+}
 
-# Database (docs/product/2-db/10-quy-uoc-code.md QC-07): chạy bộ kiểm khi lượt
-# này đổi gì dưới db/, compose.yaml, scripts/db-check.sh, scripts/reconcile.sh
-# (bộ đối chiếu P2-11 — db-check chứng minh nó) hay docs/product/2-db/.
-# Không có Docker thì db-check.sh tự FAIL — không bỏ qua.
-if [ -d db ] && [ -n "$(git status --porcelain --untracked-files=all -- db compose.yaml scripts/db-check.sh scripts/reconcile.sh docs/product/2-db 2>/dev/null)" ]; then
-  echo "[db] scripts/db-check.sh"
-  time_step db-check "$(cd "$(dirname "$0")" && pwd)"/db-check.sh
-else
-  echo "[db] skipped — nothing under db/, compose.yaml, scripts/db-check.sh, scripts/reconcile.sh or docs/product/2-db/ changed"
-fi
-
-# Bảng file test → đầu vào NGOÀI scripts/ đọc từ repo thật. Không có nhánh
-# nghĩa là test chỉ đọc script/fixture; brief.test.sh/E7 chỉ đo trạng thái.
-test_input_changed() { # test_input_changed <tên file test>
-  case "$1" in
-    fe-check.test.sh)          # fe/ thật và hợp đồng API thật
-      set -- fe/ docs/product/3-be/openapi.yaml ;;
-    check-write-paths.test.sh) # chạy check-write-paths.sh trên cây be/ và migration thật
-      set -- be/ db/migrations/ ;;
-    check-sqlcgen.test.sh)     # chép go.mod, go.sum và dùng migration thật
-      set -- be/go.mod be/go.sum db/migrations/ ;;
-    reconcile.test.sh)         # chép QD thật vào fixture
-      set -- db/reconcile/qd.sql ;;
-    be-check.test.sh)          # chép owner QC-17 và invariant thật vào fixture
-      set -- docs/product/2-db/10-quy-uoc-code.md quality/invariants.md ;;
+# --- heavy -------------------------------------------------------------------
+wanted() { # wanted <be|fe|db|test> <changed|same> — chế độ này có chạy phần ấy không
+  case "$mode" in
+    full) return 0 ;;
+    only) [[ "$only" == *",$1,"* ]] ;;
+    turn) [ "$2" = changed ] ;;
     *) return 1 ;;
   esac
-  [ -n "$(git status --porcelain --untracked-files=all -- "$@")" ]
 }
 
-# Mỗi file test tự dựng thư mục tạm riêng, không dùng chung gì, nên chạy song song (T-535):
-# tối đa VERIFY_JOBS file một lúc, file dài nhất chạy trước. Output gom theo từng file; có file
-# đỏ thì các file khác vẫn chạy hết, và chỉ output của file đỏ được in.
-run_tests() { # run_tests <file test>...
-  local logs t name red_count=0 red_names=''
-  logs="$(mktemp -d)"
-  ls -S "$@" | tr '\n' '\0' | xargs -0 -n 1 -P "${VERIFY_JOBS:-4}" bash -c '
-    name="${1##*/}"; started=$SECONDS; rc=0
-    "$1" > "$0/$name.out" 2>&1 < /dev/null || rc=$?
-    echo "$((SECONDS - started))" > "$0/$name.seconds"
-    echo "$rc" > "$0/$name.rc"
-  ' "$logs"
-  for t in "$@"; do
-    name="${t##*/}"
-    if [ "$(cat "$logs/$name.rc" 2>/dev/null)" != 0 ]; then
-      red_count=$((red_count + 1)); red_names="$red_names $name"
-    fi
-  done
-  for t in "$@"; do
-    name="${t##*/}"
-    echo "[test] $t"
-    if [ "$red_count" -eq 0 ] || [ "$(cat "$logs/$name.rc" 2>/dev/null)" != 0 ]; then
-      cat "$logs/$name.out" 2>/dev/null || echo "  không có output — file test không chạy được"
-    fi
-    printf '[time] test:%s %ss\n' "$name" "$(cat "$logs/$name.seconds" 2>/dev/null || echo 0)"
-  done
-  rm -rf "$logs"
-  [ "$red_count" -eq 0 ] || { echo "[test] FAIL — $red_count/$# file đỏ:$red_names"; return 1; }
+why() { if [ "$1" = changed ]; then printf 'đang đổi so với HEAD'; else printf 'bản ở HEAD'; fi; }
+
+# stdin: "phần · mã băm · giây" của các phần vừa xanh. Cây đổi trong lúc chạy thì kết quả không thuộc bản đang
+# có, nên không đóng dấu và nói ra.
+stamp() { # stamp <be|fe|db|test>
+  local moved
+  moved="$(bash "$HERE/gate-stamp.sh" put)" || return 0   # không ghi được thì gate-stamp đã nói; phần này vẫn xanh
+  [ -z "$moved" ] || echo "[$1] CHƯA KIỂM — nội dung đổi trong lúc chạy, kết quả không tính cho bản đang có"
 }
 
-scripts_changed="$(git status --porcelain --untracked-files=all -- scripts/)"
-tests_to_run=()
-tests_to_run_count=0
-skipped_tests=0
-for t in "$(cd "$(dirname "$0")" && pwd)"/*.test.sh; do
-  [ -f "$t" ] || continue
-  if [ -n "$scripts_changed" ] || test_input_changed "${t##*/}"; then
-    tests_to_run+=("$t")
-    tests_to_run_count=$((tests_to_run_count + 1))
-  else
-    skipped_tests=$((skipped_tests + 1))
+# Khoá flock nằm trên fd 9, bộ kiểm con thừa hưởng fd ấy: lượt là của nó tới khi mọi tiến trình của nó kết
+# thúc, kể cả khi verify.sh bị giết trước (lúc đó Docker vẫn đang bận). Xong hết thì nhân tự nhả, không có
+# khoá cũ nào phải dọn.
+waited=0
+take_turn() { # take_turn <phần> — chờ tới lượt; đặt waited=1 nếu đã phải chờ
+  local dir
+  waited=0
+  dir="$(git rev-parse --path-format=absolute --git-common-dir)/gate-stamps"
+  if ! mkdir -p "$dir" 2>/dev/null || ! [ -w "$dir" ]; then return 0; fi   # không ghi được .git: chạy luôn như trước
+  exec 9>> "$dir/turn"
+  if ! perl -MFcntl=:flock -e 'open my $f, ">>&=", 9 or exit 0; exit !flock $f, LOCK_EX | LOCK_NB'; then
+    waited=1
+    sleep 0.3   # phiên kia có thể vừa nhận lượt, chưa kịp ghi tên
+    echo "[$1] chờ bộ kiểm khác xong — $(cat "$dir/turn.owner" 2>/dev/null)"
+    perl -MFcntl=:flock -e '$SIG{ALRM} = sub { exit 1 }; alarm shift; open my $f, ">>&=", 9 or exit 0; flock $f, LOCK_EX' \
+      "${GATE_LOCK_WAIT:-2400}" || echo "NOTE verify — chờ quá ${GATE_LOCK_WAIT:-2400} giây, chạy luôn"
   fi
-done
-if [ "$skipped_tests" -gt 0 ]; then
-  printf '[test] skipped — %s file: không có gì dưới scripts/ đổi và đầu vào riêng của chúng không đổi\n' "$skipped_tests"
-fi
-if [ "$tests_to_run_count" -gt 0 ]; then
-  run_tests "${tests_to_run[@]}"
-fi
+  printf '%s · %s · từ %s\n' "$1" "$PWD" "$(date '+%H:%M')" > "$dir/turn.owner"
+}
 
-echo "Verification passed."
+state_of() { printf '%s\n' "$states" | awk -F'\t' -v p="$1" '$1 == p'; }
+
+heavy() { # heavy <be|fe|db> <script>
+  local part="$1" script="$2" hash='' at='' seconds='' changed='' started
+  IFS=$'\t' read -r _ hash at seconds changed <<< "$(state_of "$part")" || true
+  [ -n "$hash" ] || return 0   # cây này không có phần ấy
+  if [ "$mode" = only ] && ! wanted "$part" "$changed"; then return 0; fi
+  if [ "$at" = - ] && wanted "$part" "$changed" && [ "$part" != fe ]; then
+    take_turn "$part"
+    if [ "$waited" -eq 1 ]; then   # trong lúc chờ, phiên kia có thể vừa kiểm đúng nội dung này
+      states="$(bash "$HERE/gate-stamp.sh" state worktree)"
+      IFS=$'\t' read -r _ hash at seconds changed <<< "$(state_of "$part")" || true
+    fi
+  fi
+  if [ "$at" != - ]; then
+    echo "[$part] đã kiểm — $script xanh lúc $at (${seconds} giây) trên đúng nội dung này"
+  elif wanted "$part" "$changed"; then
+    echo "[$part] scripts/$script"
+    started=$SECONDS
+    # Biến thu hẹp phép kiểm mà lọt vào đây thì dấu sẽ nói quá: luôn chạy bản đầy đủ.
+    time_step "${script%.sh}" env -u FE_CHECK_ONLY -u FE_CHECK_DIR -u FE_CHECK_OPENAPI bash "$HERE/$script"
+    printf '%s\t%s\t%s\n' "$part" "$hash" "$((SECONDS - started))" | stamp "$part"
+  else
+    echo "[$part] CHƯA KIỂM — $(why "$changed")"
+  fi
+  exec 9>&-
+}
+
+script_tests() {
+  local part hash at seconds changed total=0 left=0 left_changed=same latest='' todo='' todo_count=0
+  while IFS=$'\t' read -r part hash at seconds changed; do
+    [[ "$part" == test:* ]] || continue
+    total=$((total + 1))
+    if [ "$at" != - ]; then
+      if [[ "$at" > "$latest" ]]; then latest="$at"; fi
+    elif wanted test "$changed"; then
+      todo="$todo${part#test:}"$'\t'"$hash"$'\n'; todo_count=$((todo_count + 1))
+    else
+      left=$((left + 1))
+      if [ "$changed" = changed ]; then left_changed=changed; fi
+    fi
+  done <<< "$states"
+  if [ "$total" -eq 0 ] || { [ "$mode" = only ] && ! wanted test same; }; then return 0; fi
+  if [ "$left" -gt 0 ]; then
+    echo "[test] CHƯA KIỂM — $(why "$left_changed"), $left/$total file scripts/*.test.sh"
+  elif [ "$todo_count" -lt "$total" ]; then
+    echo "[test] đã kiểm — $((total - todo_count))/$total file scripts/*.test.sh, mới nhất $latest, trên đúng nội dung này"
+  fi
+  if [ "$todo_count" -gt 0 ]; then run_tests "$todo"; fi
+}
+
+# Output gom theo từng file. Có file đỏ thì các file khác vẫn chạy hết, và chỉ output của file đỏ được in.
+run_tests() { # run_tests <"file · mã băm", mỗi dòng một file>
+  local name hash rc seconds red='' red_count=0 count=0 started=$SECONDS
+  logs="$(mktemp -d)"
+  trap 'rm -rf "$logs"' EXIT
+  # File to nhất chạy trước: đó cũng là các bộ test dài nhất, để cuối thì mọi luồng khác phải chờ nó.
+  printf '%s' "$1" | while IFS=$'\t' read -r name hash; do printf '%s %s\n' "$(wc -c < "$HERE/$name")" "$name"; done |
+    sort -rn | sed 's/^ *[0-9]* *//' | tr '\n' '\0' |
+    HERE="$HERE" LOGS="$logs" xargs -0 -n 1 -P "${VERIFY_JOBS:-4}" bash -c '
+      started=$SECONDS; rc=0
+      bash "$HERE/$0" > "$LOGS/$0.out" 2>&1 < /dev/null || rc=$?
+      printf "%s\t%s\n" "$rc" "$((SECONDS - started))" > "$LOGS/$0.result"'
+  while IFS=$'\t' read -r name hash; do
+    [ -n "$name" ] || continue
+    count=$((count + 1))
+    rc='' seconds=0
+    IFS=$'\t' read -r rc seconds 2>/dev/null < "$logs/$name.result" || true
+    if [ "$rc" = 0 ]; then
+      printf 'test:%s\t%s\t%s\n' "$name" "$hash" "$seconds" >> "$logs/green"
+    else
+      red="$red $name"; red_count=$((red_count + 1))
+    fi
+  done <<< "$1"
+  while IFS=$'\t' read -r name hash; do
+    [ -n "$name" ] || continue
+    echo "[test] $HERE/$name"
+    if [ "$red_count" -eq 0 ] || [[ "$red " == *" $name "* ]]; then cat "$logs/$name.out"; fi
+    seconds=0
+    IFS=$'\t' read -r rc seconds 2>/dev/null < "$logs/$name.result" || true
+    printf '[time] test:%s %ss\n' "$name" "$seconds"
+  done <<< "$1"
+  printf '[time] tests %ss\n' "$((SECONDS - started))"
+  if [ -s "$logs/green" ]; then stamp test < "$logs/green"; fi
+  if [ "$red_count" -gt 0 ]; then
+    echo "[test] FAIL — $red_count/$count file đỏ:$red"
+    return 1
+  fi
+}
+
+# --- run ---------------------------------------------------------------------
+echo "=== Lean AI Engineering Verification ==="
+case "$mode" in turn | full | hook) static_steps ;; esac
+states="$(bash "$HERE/gate-stamp.sh" state worktree)"
+heavy fe fe-check.sh
+script_tests
+heavy be be-check.sh
+heavy db db-check.sh
+[ "$mode" = stamps ] || echo "Verification passed."

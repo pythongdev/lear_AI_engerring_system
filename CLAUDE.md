@@ -233,13 +233,13 @@ It runs, in order — each script's header is the owner of how it works:
    `quality/invariants.md` has a reconcile query or a valid §2.1 row in
    `docs/product/2-db/09-doi-chieu-bat-bien.md` (F-080). Every turn; reads
    files only.
-10. `scripts/verify.sh` (Gate 1) — build, tests, `scripts/check-sqlcgen.sh`
-   (regenerate sqlc code and compare), `scripts/db-check.sh` when the
-   database side changed, `scripts/be-check.sh` when `be/` or the database
-   changed, `scripts/check-fe-rules.sh` when `fe/` exists and
-   `scripts/fe-check.sh` when `fe/` or the contract changed, every
-   `scripts/*.test.sh` when `scripts/` changed (otherwise only the tests whose
-   own inputs changed — T-324). Skipped for docs-only turns.
+10. `scripts/verify.sh` (Gate 1) — static steps whenever anything but
+   documentation changed: gofmt, vet, build, `scripts/check-sqlcgen.sh`
+   (regenerate sqlc code and compare), `scripts/check-fe-rules.sh`. Then four
+   heavy parts, each run only for content that has never passed (ADR-178):
+   `fe` (`scripts/fe-check.sh`), `test` (every `scripts/*.test.sh`), `be`
+   (`scripts/be-check.sh`), `db` (`scripts/db-check.sh`). Which files each part
+   reads is declared once, in `scripts/gate-stamp.sh`.
 11. `scripts/check-commit-block.sh` (Gate 7/7b) — **Claude hook mode only**, once
    1–10 are green: the turn must hand over the §6.1 block, and the block's
    file list must fit the scope of the task its subject names (ADR-006,
@@ -249,6 +249,17 @@ Gates 1b, 1c and 1d each take a deliberate exception in their own
 `scripts/*.ignore` file, with a reason; an ignore line that stops matching turns
 the gate red until removed. `work/` (and the folders each header names) is not
 checked by 1b or 1c — a dead path or broken sentence quoted there is evidence.
+
+**Green names what it did not check** (2026-12-23, repo owner approved, ADR-178).
+`./scripts/gate.sh` runs the heavy parts this tree changed;
+`./scripts/gate.sh --full` runs every part whose exact content has no stamp — use
+it after a rebase or a merge; `./scripts/verify.sh --only be,db` runs the named
+parts. The gate's total line and the brief list every part still *CHƯA KIỂM*.
+The Stop hook runs no heavy part: unchecked content blocks the turn once and
+names the command; when it is not this turn's work, one sentence to the user is
+enough. Always go through `verify.sh`, not `be-check.sh` directly: only it
+records the stamp and takes turns on Docker (F-088). A stamp is evidence for
+that content; a report is not.
 
 Codex runs the gate directly: that runs steps 1–10, **not** Gate 7/7b, so Codex
 checks the commit block against §6.1 by hand — file list, scope, and the real
@@ -276,7 +287,8 @@ per-level review, cold-context review — are in `quality/review-gate.md`.
 - **Phiên tự commit thì làm trong worktree riêng** (2026-12-11, chủ repo, T-465,
   F-089): thư mục chính dùng chung một index, nên commit của phiên này cuốn file
   phiên kia vừa `git add`. Phiên nào tự commit thì làm và commit trong worktree
-  riêng của lane mình (`../lean_wt/<lane>`, nhánh riêng), rồi nhập về nhánh chung.
+  riêng của lane mình (`../lean_wt/<lane>`, nhánh riêng), rồi nhập về nhánh chung:
+  rebase, `./scripts/gate.sh --full`, `git merge --ff-only`.
 - One task per commit. Subject: `T-XXX: what changed` (imperative, ≤ 72 chars).
 - Scope is session state and never reaches a commit: `work/scope/` is ignored by
   git and `work/scope.txt` is a comment-only stub (F-020, ADR-063).
@@ -335,7 +347,9 @@ terminal, which never pass through a session turn (F-011). Its header owns the
 rule; in short it refuses a subject that, after an optional `T-XXX: ` prefix,
 is under 2 words or 8 characters, or repeats a subject already reachable from
 `HEAD` (ADR-062), or names a task `<ID>:` whose scope file has patterns while a
-staged file lies outside that scope (F-089, T-465); over 72 characters only warns. Escape hatch:
+staged file lies outside that scope (F-089, T-465), or carries code whose staged
+content has no stamp (F-092, ADR-178) — run what it names, or say why in a body line
+`Chưa kiểm: <lý do>`; over 72 characters only warns. Escape hatch:
 `git commit --no-verify`. It never writes the message for you (ADR-004).
 
 ```bash

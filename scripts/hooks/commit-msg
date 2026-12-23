@@ -28,6 +28,10 @@
 #      T-465). Gate 9 (pre-commit) chạy trước khi có subject nên không so được mã;
 #      hook này là chỗ duy nhất có cả subject lẫn index. Không có file scope của
 #      mã, scope chỉ có chú thích, không có scripts/check-scope.sh ⇒ không chặn.
+#   6. Commit có code thì mọi phần be · fe · db · test mà nó đổi phải có dấu đã kiểm
+#      cho ĐÚNG nội dung đang stage (scripts/gate-stamp.sh; F-092, T-536, ADR-178). Cố
+#      ý commit trước khi kiểm: một dòng `Chưa kiểm: <lý do>` ở thân. Không hỏi: commit
+#      chỉ đổi tài liệu, commit merge, rebase đang chạy lại commit cũ.
 #
 # ĐƯỜNG THOÁT, nói ra ngay trong thông báo lỗi: `git commit --no-verify`.
 # Không có đường thoát thì hook bị GỠ khỏi máy chứ không được sửa (ADR-003).
@@ -202,6 +206,45 @@ if [[ "$subject" =~ ^([A-Z][A-Z0-9]*-[0-9]+): ]]; then
         } >&2
         exit 1
       fi
+    fi
+  fi
+fi
+
+# LUẬT 6 — code sắp commit phải đã kiểm xanh (work/findings.md F-092, T-536, ADR-178).
+# Cây sạch sau commit từng làm gate xanh mà không test nào chạy, nên bản chưa kiểm vào nhánh chung không ai
+# biết. So nội dung INDEX của chính commit này: stage khác thứ đã kiểm thì cũng lộ ra. Không tra được dấu
+# thì chỉ nói, không chặn: hook hỏng mà khoá mọi commit là hook sẽ bị gỡ.
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || root=""
+if [ -n "$root" ] && [ -f "$root/scripts/gate-stamp.sh" ] \
+   && ! git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1 \
+   && [ ! -d "$(git rev-parse --git-path rebase-merge)" ] && [ ! -d "$(git rev-parse --git-path rebase-apply)" ] \
+   && git -c core.quotepath=false diff --cached --name-only 2>/dev/null | grep -qvE '^"?(docs|work|quality)/|\.md"?$'; then
+  if ! missing="$(cd "$root" && bash ./scripts/gate-stamp.sh missing index 2>/dev/null)"; then
+    printf '\nGate 8 — nhắc, KHÔNG chặn: không tra được dấu đã kiểm (chạy thử ./scripts/gate-stamp.sh missing index).\n\n' >&2
+  elif [ -n "$missing" ]; then
+    parts="$(printf '%s\n' "$missing" | paste -sd, - | sed 's/,/, /g')"
+    # Chấp cả bản không dấu, vì bàn phím ở terminal có thể gõ chữ Việt thành dạng tách dấu.
+    if grep -vE '^[[:space:]]*#' "$MSG_FILE" | grep -qE '^(Chưa kiểm|Chua kiem):[[:space:]]*[^[:space:]].{7,}'; then
+      printf '\nGate 8 — nhắc, KHÔNG chặn: commit này được ghi là chưa kiểm: %s.\n\n' "$parts" >&2
+    else
+      cat >&2 <<EOF
+
+Gate 8 — commit bị từ chối: nội dung code đang stage chưa được kiểm: $parts
+
+  Chạy ở chính thư mục này rồi commit lại:
+
+    ./scripts/verify.sh --only $(printf '%s\n' "$missing" | paste -sd, -)
+
+  Vừa kiểm xanh mà vẫn bị từ chối: thứ đang stage khác thứ đã kiểm — xem git status.
+  Cố ý commit trước khi kiểm: thêm một dòng vào thân commit
+
+    Chưa kiểm: <lý do>
+
+Lý do có luật này: work/findings.md F-092 — sau commit cây sạch, và gate từng xanh trên bản chưa
+test nào chạy (docs/decisions.md ADR-178).
+
+EOF
+      exit 1
     fi
   fi
 fi

@@ -5476,17 +5476,17 @@ Gate là bằng chứng duy nhất (§5) và luật commit đòi gate xanh, nên
 10–20 phút và lại cộng thêm tải cho phiên khác. Đỏ do tải trông giống hệt đỏ do lỗi thật: phải đọc log mới phân biệt được.
 
 **Decision / Fix:**
-Chưa sửa. Hướng cần chủ repo chọn: (1) giới hạn số gate chạy đồng thời (khoá file quanh `be-check`/`fe-check`); (2) gate
-dọn mạng compose của chính nó cả khi bị ngắt; (3) nới `testTimeout` FE và hạn chờ của server trong test BE khi tải cao. Trong
-lúc chờ: đọc log, đối chiếu tên test đỏ giữa các lần chạy, chạy lại khi tải thấp; không commit khi gate chưa xanh một lần
-trọn vẹn. Lệnh xoá mạng Docker còn sót là của chủ repo. Thêm: be-check chạy cho một lượt chỉ đổi `fe/` là vì `be/internal/combo/combo_test.go`
+Đã sửa 2026-12-23 theo hướng 1 (T-536, ADR-178 điểm 6): hai bộ kiểm dùng Docker (`be-check`, `db-check`) chạy lần lượt trên cả máy khi
+gọi qua `verify.sh`; hook không còn chạy bộ kiểm nặng, và nội dung đã xanh không chạy lại, nên số lượt chạy cùng lúc giảm hẳn. Còn lại:
+chạy thẳng `./scripts/be-check.sh` thì không xếp hàng — dùng `./scripts/verify.sh --only be`. Hai hướng kia (gate dọn mạng compose khi
+bị ngắt; nới `testTimeout` FE) chỉ làm nếu còn đỏ giả sau khi đã xếp hàng. Lệnh xoá mạng Docker còn sót là của chủ repo. Thêm: be-check chạy cho một lượt chỉ đổi `fe/` là vì `be/internal/combo/combo_test.go`
 đang sửa dở của phiên khác — đỏ của phiên này chặn commit của phiên kia.
 
 **Related task:**
-`QR-12` (nơi thấy)
+`QR-12` (nơi thấy), `T-536` (sửa)
 
 **Status:**
-Open
+Fixed
 
 ### F-089 — Nhiều phiên commit trong cùng một thư mục thì commit của phiên này cuốn theo index của phiên kia
 
@@ -5563,15 +5563,16 @@ dưới `be/` hay `db/` ở thư mục chính thì lặp lại y như vậy. R�
 208 giây, vượt hạn hook) nhưng nằm trong một việc đã đóng, nên brief không in ra cho phiên nào.
 
 **Decision / Fix:**
-Chưa chốt. Đề xuất (báo cáo `docs/private/report/AI-system/bao-cao-he-thong-ai-2026-12-23.md`, mục 4.1 và bước 5): ở chế độ
-hook, gate tự dừng trước hạn và trả lỗi *"chưa kiểm xong"* để phiên chạy tay, thay vì để bị cắt. Chỉ nâng hạn hook thì lượt có
-đổi backend hay database phải chờ khoảng 4–11 phút. Đo lại: lệnh ở mục 8 của báo cáo, `hook_cancelled` phải gần 0.
+Đã sửa 2026-12-23 (T-536, ADR-178): ở chế độ hook gate không chạy bộ kiểm nặng nào, chỉ tra dấu đã kiểm theo nội dung; nội dung chưa
+kiểm thì chặn lượt một lần và nói phải chạy gì; tới giây 150 mà chưa xong thì gate tự dừng và báo *chưa kiểm xong* thay vì để bị cắt.
+Test: `scripts/gate.test.sh` ca 15. Đo lại sau một tuần: lệnh ở mục 8 của báo cáo
+`docs/private/report/AI-system/bao-cao-he-thong-ai-2026-12-23.md`, `hook_cancelled` phải gần 0.
 
 **Related task:**
-Chưa có; liên quan `T-321`, `T-324`, `F-088`
+`T-536` (sửa); liên quan `T-321`, `T-324`, `F-088`
 
 **Status:**
-Open
+Fixed
 
 ### F-092 — Gate chỉ chạy test cho thay đổi chưa commit: chạy ngay sau khi commit hay nhập nhánh thì luôn xanh mà không test nào chạy
 
@@ -5589,13 +5590,12 @@ Cùng họ, ngay 2026-12-23: file mới chưa `git add` thì Gate 1b chỉ in l�
 gate xanh; commit `b38373d3` xong thì Gate 1b đỏ ở nhánh chung cho mọi phiên, tới khi sửa ở `081bf96a`.
 
 **Decision / Fix:**
-Chưa chốt. Đề xuất (cùng báo cáo, mục 4.2 và bước 6): khi test xanh thì ghi mã băm nội dung của `be/`, `db/`, `fe/` vào một chỗ
-dùng chung cho mọi worktree; gate và hook commit so mã ấy thay vì so `git status`. Bản thử tính mã băm mất 0,1 giây; 60 commit
-gần nhất trên `P4A-01` chỉ có 11 nội dung khác nhau ở ba thư mục, nên số lượt chạy test giảm chứ không tăng. Đổi cách gate
-hoạt động nên cần ADR.
+Đã sửa 2026-12-23 (T-536, ADR-178): test xanh thì ghi dấu theo mã băm nội dung, dùng chung mọi worktree; gate nêu tên mọi phần chưa có
+dấu, kể cả khi cây sạch; `./scripts/gate.sh --full` chạy nốt; hook commit từ chối code chưa có dấu; brief nêu trạng thái của bản ở
+`HEAD`. Test: `scripts/gate.test.sh` ca 14, `scripts/gate-stamp.test.sh`, `scripts/commit-msg.test.sh` tầng D.
 
 **Related task:**
-Chưa có; liên quan `F-080`, `T-465`
+`T-536` (sửa); liên quan `F-080`, `T-465`
 
 **Status:**
-Open
+Fixed

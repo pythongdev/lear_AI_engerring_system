@@ -10692,3 +10692,43 @@ phục vụ) hiện ở hai ba chỗ, và một bàn bị rải ở năm khối.
 
 **Applies to:** `VH3-01`…`VH3-11` · thay phần bố cục của VH-04 · VH-05 · VH-08 · VH-09 · VH-14 · VH-22 · T-334 · T-512 ·
 ADR-102 · ADR-152.
+
+## ADR-178 — Gate 1 kiểm theo nội dung, dấu dùng chung mọi worktree; hook không chạy bộ kiểm nặng và không bao giờ im
+
+**Status:** **Đã chốt** 2026-12-23 (Claude Code, T-536, mức **L2**). Chủ repo duyệt hướng này sau khi đọc báo cáo
+`docs/private/report/AI-system/bao-cao-he-thong-ai-2026-12-23.md` (bước 5 và 6): *"có, hãy làm tất cả những gì cần làm để cải
+thiện"*. Cách làm chi tiết dưới đây là chọn của Claude.
+
+**Context:** `verify.sh` chọn phần phải kiểm theo `git status`. Commit xong hay nhập nhánh xong thì cây sạch, nên gate xanh mà không
+test nào chạy: 169 trên 174 lượt hook xanh từ 2026-12-15 (F-092). Khi cây không sạch thì hook lại tự chạy phần nặng, dài hơn hạn 180
+giây của nó, và bị cắt trong im lặng: 639 trên 685 lượt trong nửa đầu tháng 12 (F-091). Nhiều phiên cùng chạy phần nặng thì đỏ giả
+(F-088).
+
+**Decision:**
+1. **Kiểm theo nội dung.** Bốn phần nặng — `fe` · `test` · `be` · `db` — mỗi phần gắn với mã băm của đúng những file nó đọc; danh sách
+   file khai một chỗ, ở `inputs()` của `scripts/gate-stamp.sh`. Xanh thì ghi một *dấu* trong thư mục git chung của mọi worktree. Nội
+   dung đã có dấu thì không chạy lại, đã commit hay chưa, ở worktree nào cũng vậy. Mỗi `scripts/*.test.sh` là một phần riêng.
+2. **Chỉ `verify.sh` ghi dấu**, sau khi bộ kiểm chạy đủ và xanh, và chỉ khi cây chưa đổi từ lúc bắt đầu chạy.
+3. **Ba cách chạy.** `./scripts/gate.sh` kiểm phần đang đổi so với `HEAD`; `--full` kiểm mọi phần chưa có dấu, dùng sau khi rebase hay
+   nhập nhánh và ở CI; `--hook` không chạy phần nặng nào. `./scripts/verify.sh --only <phần>` chạy riêng một phần.
+4. **Không im lặng.** Mọi cách chạy nêu tên phần chưa kiểm ở dòng tổng; brief nêu trạng thái của bản ở `HEAD`. Hook gặp nội dung chưa
+   kiểm thì chặn lượt đúng một lần cho mỗi nội dung và nói phải chạy gì. Hook tự dừng ở giây 150 và báo *chưa kiểm xong*.
+5. **Commit có code phải có dấu** cho đúng nội dung đang stage (Gate 8 luật 6). Cố ý commit trước khi kiểm thì ghi `Chưa kiểm: <lý do>`
+   ở thân commit, để lịch sử còn thấy. Không hỏi commit chỉ đổi tài liệu, merge, và rebase.
+6. **`be` và `db` chạy lần lượt trên một máy**, bằng một khoá đi theo tiến trình đang chạy; phiên chờ xong mà nội dung của mình vừa được
+   kiểm thì không chạy lại (F-088, hướng 1).
+
+**Rejected alternatives:**
+- *Nâng hạn hook.* Mỗi lượt có đổi backend hay database phải chờ 4–11 phút, và commit xong thì vẫn xanh rỗng.
+- *Hook chạy phần nặng ở nền rồi báo sau.* Kết quả về khi lượt đã kết thúc, không ai đọc, và các lượt chạy chồng lên nhau.
+- *Để `be-check.sh`, `db-check.sh`, `fe-check.sh` tự ghi dấu.* Bộ test của chúng chạy với Docker và npm giả ngay trong repo thật, nên sẽ
+  có ngày đóng dấu giả.
+- *Commit file dấu vào repo.* Mọi lane cùng sửa một file ở mỗi commit; dấu cũng chỉ đúng với máy đã chạy.
+- *Chặn `git merge` khi bản nhập chưa kiểm.* Git không gọi hook nào có quyền chặn khi fast-forward; điểm 4 báo ngay ở lượt ấy.
+
+**Consequences:** Rebase xong mà nhánh chung đã đổi cùng phần thì nội dung là mới, phải kiểm lại trước khi nhập. Chủ repo gõ commit tay
+cũng bị hỏi dấu. Lời chặn về bản ở `HEAD` có thể rơi vào một phiên không liên quan; phiên ấy chỉ cần báo lại một câu. Dấu không thấy
+thứ nằm ngoài git (bản Go, Node, Docker, `node_modules`), test phụ thuộc ngày giờ, và vài file `db-check` đọc thêm ở `be/` và
+`docs/product/1-system-design/` — header `gate-stamp.sh` kể đủ. Dấu chống quên, không chống gian dối.
+
+**Applies to:** `T-536` · F-088 · F-091 · F-092 · ADR-005 · ADR-010 · ADR-144 · `CLAUDE.md` §5, §6.2 · `scripts/gate-stamp.sh`.

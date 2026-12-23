@@ -360,7 +360,8 @@ bao giờ chạy Codex với `--dangerously-bypass-approvals-and-sandbox`.
    vụ thì dừng phần đó, ghi vào báo cáo, làm tiếp phần không phụ thuộc.
 6. **Claude duyệt:** đọc báo cáo rồi đọc diff thật
    (`git -C ../lean_wt/T-XXX diff` và `status --short` để thấy file mới); **tự
-   chạy lại gate** trong worktree; đối chiếu Acceptance → bằng chứng và bảng red
+   chạy lại gate** trong worktree — phần `verify.sh` đã đóng dấu cho đúng nội dung
+   ấy thì trả lời ngay, phần Codex không chạy được (Docker) thì chạy ở đây (ADR-178); đối chiếu Acceptance → bằng chứng và bảng red
    flag của `quality/review-gate.md`; kiểm Codex có tự quyết điều lẽ ra phải hỏi.
    Chưa đạt thì gửi lại từng lỗi có vị trí và bằng chứng:
    `(cd ../lean_wt/T-XXX && codex exec resume <session id> -m gpt-6-astra -c sandbox_mode=workspace-write "Sửa 2 điểm: (1) … (2) …")`
@@ -373,7 +374,7 @@ bao giờ chạy Codex với `--dangerously-bypass-approvals-and-sandbox`.
    git -C ../lean_wt/T-XXX add -N .
    git -C ../lean_wt/T-XXX diff > <scratchpad>/T-XXX.patch
    git apply <scratchpad>/T-XXX.patch      # trong clone chính
-   ./scripts/gate.sh                       # chạy lại ở clone chính
+   ./scripts/gate.sh                       # clone chính: chỉ chạy phần nội dung chưa có dấu
    git worktree remove ../lean_wt/T-XXX && git branch -D codex/T-XXX
    ```
 

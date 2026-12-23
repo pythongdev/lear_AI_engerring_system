@@ -156,7 +156,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-521)
 - [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-173 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
 - [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-173 chủ repo duyệt cùng ngày, mở T-520…T-524
-- [ ] T-536 **Cổng xanh mà test không chạy; hook bị cắt thì im lặng (F-091, F-092)** — L2 (cách cổng hoạt động), Claude, sau T-535, mở 2026-12-23 · [chi tiết](#t-536)
+- [x] T-536 **Cổng xanh mà test không chạy; hook bị cắt thì im lặng (F-091, F-092)** — L2 (cách cổng hoạt động), Claude, mở 2026-12-23; **xong 2026-12-23**: kết quả kiểm gắn với nội dung và dùng chung mọi worktree, cổng nêu tên phần chưa kiểm, commit có code phải có dấu (ADR-178) · [chi tiết](#t-536)
 - [x] T-535 **Bốn chỗ làm cổng kiểm chậm vô ích** — L1 (script), Claude, mở 2026-12-23; **xong 2026-12-23**: soi luật giao diện 39 → 1,6 giây, `.DS_Store` bị bỏ qua, tên file có dấu cách không còn bị coi là code, test script chạy song song · [chi tiết](#t-535)
 - [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449)
@@ -1200,7 +1200,7 @@ phép đo ấy đổi sang giây CPU. `./scripts/gate.sh` xanh trong worktree, 1
 ### T-536 — Dấu "đã kiểm" theo nội dung, để cổng luôn nói phần nào chưa kiểm
 
 Chữa F-091 và F-092 theo mục 4.1, 4.2 và bước 5, 6 của báo cáo ở T-535; chủ repo duyệt hướng ấy cùng lời trên. L2 vì sai ở đây thì mọi phiên tưởng đã
-kiểm mà chưa. Thiết kế ở ADR-177.
+kiểm mà chưa. Thiết kế ở ADR-178.
 
 Acceptance (viết trước khi sửa):
 - A1 — `be-check`, `fe-check`, `db-check` và bộ test script chạy đủ và xanh thì ghi một dấu theo mã băm nội dung đầu vào, dùng chung cho mọi worktree.
@@ -1212,7 +1212,20 @@ Acceptance (viết trước khi sửa):
 - A5 — Commit có file code đã stage mà nội dung ấy chưa có dấu thì bị từ chối, nêu phần thiếu; thân commit có dòng `Chưa kiểm: <lý do>` thì qua. Commit
   chỉ đổi tài liệu và merge không bị hỏi.
 - A6 — Mỗi điều trên có test hồi quy, và mỗi test đã được thấy đỏ khi bỏ phần code tương ứng.
-- A7 — Bản nhập về `P4A-01` có đủ bốn dấu; ADR-177, header script, `CLAUDE.md` §5 và `quality/review-gate.md` khớp cách chạy mới; F-091, F-092 đóng.
+- A7 — Bản nhập về `P4A-01` có đủ bốn dấu; ADR-178, header script, `CLAUDE.md` §5 và `quality/review-gate.md` khớp cách chạy mới; F-091, F-092 đóng.
+- A8 (thêm 2026-12-23, trước khi viết phần này) — Hai phiên cùng chạy bộ kiểm dùng Docker thì chạy lần lượt; phiên chờ xong mà nội dung của mình vừa
+  được phiên kia kiểm xanh thì không chạy lại; phiên giữ lượt chết giữa chừng không để lại khoá (F-088, hướng 1).
+
+**Đã kiểm 2026-12-23** (Claude viết và tự kiểm; **chưa có người thứ hai duyệt**):
+- A1 → `scripts/gate-stamp.test.sh` ca 1–7, 9, 9b; `scripts/gate.test.sh` ca 14. Chạy thật `./scripts/gate.sh --full` trong worktree: fe 64 giây, be
+  321 giây, db khoảng 10 phút khi máy còn chạy bộ kiểm của lane khác; bốn dấu được ghi, dòng tổng không còn phần nào chưa kiểm.
+- A2 → `scripts/gate-stamp.test.sh` ca 2, 3; `scripts/gate.test.sh` ca 14.
+- A3 → `scripts/gate.test.sh` ca 15; `scripts/gate-stamp.test.sh` ca 8. A4 → `scripts/gate.test.sh` ca 11, 14.
+- A5 → tầng D của `scripts/commit-msg.test.sh`; thử tay một `git commit` thiếu dấu: bị từ chối và nêu tên phần, thêm dòng `Chưa kiểm:` thì qua.
+- A6 → 22 phép phá code (bỏ từng nhánh của `gate-stamp.sh`, `verify.sh`, `gate.sh`, hook `commit-msg`), cả 22 đều làm ít nhất một ca đỏ.
+- A7 → `./scripts/gate-stamp.sh summary head` ở `P4A-01` sau khi nhập nêu đủ bốn phần *đã kiểm*.
+- A8 → `scripts/gate.test.sh` ca 14b: hai phiên cùng cần `be-check`, một phiên chạy, phiên kia lấy lại dấu.
+- Không thuộc A nào: `docs/product/2-db/10-quy-uoc-code.md` có hai câu tả cách chạy cũ, đã sửa theo.
 
 <a id="t-537"></a>
 ### T-537 — `CLAUDE.md` gọn lại và chỉ giữ luật hiện hành
