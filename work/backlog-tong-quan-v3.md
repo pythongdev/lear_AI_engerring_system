@@ -113,6 +113,9 @@ Nhánh `VH3` chưa nhập về `P4A-01` và đã dùng hợp đồng `0.124.0`: 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** `fe/src/app/chu-quan/_components/` (`tong-quan.tsx`, `form-toi-thieu.tsx`,
 `du-lieu-tong-quan.ts`, file mới của khối), `fe/src/app/chu-quan/*.test.tsx`, dòng §2 · §4 của màn.
 
+**Nhận việc.** Claude tự làm 2026-12-23 (Codex không chạy được: tài khoản không có model của phiếu), nhánh `TQ3`, nền `81b1ae82`;
+chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán · hết giờ: không tràn, không điều khiển nào dưới 44 px, năm ngăn trả focus.
+
 <a id="tq3-02"></a>
 ## TQ3-02 — *Doanh thu hôm nay*, hết giờ đổi thành *Tổng kết ngày*
 
