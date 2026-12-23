@@ -85,8 +85,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](#t-517)
-- [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
 - [ ] TQ3-01 **Tổng quan chưa có khối *Lúc này* với bàn đang ăn, bánh còn thiếu và ngăn từng bàn** — L1, Codex làm, Claude duyệt, đủ API, làm đầu tiên, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-01)
 - [ ] TQ3-02 **Tiền của ngày còn là một thẻ tạm tính và một kỳ, chưa thành khối đổi sang *Tổng kết ngày* khi hết giờ** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-02)
 - [ ] TQ3-03 **Nguyên liệu ở Tổng quan chưa chia phải mua ngay · mua thêm · đủ dùng** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-02, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-03)
@@ -118,9 +116,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
-- [ ] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](#t-544)
 - [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
-- [ ] T-545 **Hai mươi việc nằm mãi ở In Progress từ tháng 10–11, không ai biết việc nào thật sự còn dở** — L1 · Sonnet high (chỉ sổ việc), mở 2026-12-24, bước 14 của báo cáo ở T-535 · [chi tiết](#t-545)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
 - [x] QR-02 **Cửa theo dõi bàn chưa trả danh sách lượt (giờ, trạng thái, tiền mỗi lượt)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-02); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `rounds` trong cửa theo dõi bàn, hợp đồng 0.93.0
 - [x] QR-03 **Chưa có cửa công khai báo quán *đang nhận đơn* cho huy hiệu Đang mở** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-03); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `GET /order-intake/status`, hợp đồng 0.94.0
@@ -133,6 +129,10 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
+- [ ] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](#t-517)
+- [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
+- [ ] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](#t-544)
+- [ ] T-545 **Hai mươi việc nằm mãi ở In Progress từ tháng 10–11, không ai biết việc nào thật sự còn dở** — L1 · Sonnet high (chỉ sổ việc), mở 2026-12-24, bước 14 của báo cáo ở T-535 · [chi tiết](#t-545)
 - [x] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538); **xong 2026-12-24**: `next-id.sh` giữ chỗ mã, `clean-up.sh` in danh sách để chủ repo dọn, sổ việc đã chuyển 321 dòng và 203 khối mô tả sang lưu trữ
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449)
 - [x] T-525 **Chủ quán không nhận ca chưa lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền được** — L2 (quyền bốn cửa sản xuất và hai cửa tiền, I-012), chủ repo chọn 2026-12-22 sau T-515; Claude tự làm · [chi tiết](#t-525); **xong 2026-12-22** (Claude, worktree `T-525`, chưa duyệt độc lập): sáu cửa sang `quay_hoac_chu_quan`, hợp đồng 0.120.0
