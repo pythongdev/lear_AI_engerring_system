@@ -241,7 +241,7 @@ describe("NV-10 — chấm công tháng", () => {
     mo({ rows: [cong(1, "2026-12-01")], ghi: () => ({ status: 400, body: { code: "invalid_request", field: "cancel_note" } }) });
     const d = await huy(); sua(d, "Ghi chú huỷ (bắt buộc)", "Ghi nhầm"); gui(d);
     await waitFor(() => expect(within(d).getByLabelText("Ghi chú huỷ (bắt buộc)").getAttribute("aria-invalid")).toBe("true"));
-    fireEvent.click(within(d).getByRole("button", { name: "Huỷ" }));
+    fireEvent.click(within(d).getByRole("button", { name: "Giữ ô công" }));
     await waitFor(() => expect(document.activeElement).toBe(ngay("01")));
   });
   it("ghi xong đọc lại lỗi giữ bản cũ, mốc và báo đã lưu chưa đọc lại được", async () => {

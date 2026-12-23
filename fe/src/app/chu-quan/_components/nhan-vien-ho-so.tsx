@@ -17,7 +17,7 @@ import { useDanhGia } from "./nhan-vien-danh-gia-du-lieu";
 import { DaoTaoNguoi } from "./nhan-vien-dao-tao";
 import { GhiChuChuQuan } from "./nhan-vien-ghi-chu";
 import { useGhiChuNhanVien } from "./nhan-vien-ghi-chu-du-lieu";
-import { canDaoTao, daLamBaoLau, gioVietNam, ngayHien, type HoSo } from "./nhan-vien-hien-thi";
+import { canDaoTao, daLamBaoLau, gioVietNam, ngayHien, vungCham, type HoSo } from "./nhan-vien-hien-thi";
 import { SuaNgayBatDau } from "./nhan-vien-ngay-bat-dau";
 import { NutOCong } from "./nhan-vien-o-cong";
 import { SoMayDem } from "./nhan-vien-so-dem";
@@ -98,7 +98,7 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong }: {
       noiDung: <><ThongTinNhanVien nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} /><SuaNgayBatDau key={id} nguoi={nguoi} /></> },
   ];
   const dangMo = cacMuc.find((m) => m.ma === muc);
-  return <NganDay open onOpenChange={(open) => { if (!open) dong(); }} className="sm:max-w-2xl max-sm:h-[92dvh] max-sm:max-h-[92dvh]"
+  return <NganDay open onOpenChange={(open) => { if (!open) dong(); }} className={`sm:max-w-2xl max-sm:h-[92dvh] max-sm:max-h-[92dvh] ${vungCham}`}
     tieuDe={nguoi.display_name} moTa={`${vai} · ${nguoi.start_date ? `đã làm ${daLamBaoLau(nguoi.start_date, homNay)}` : "ngày bắt đầu chưa nhập"}`}
     onEscapeKeyDown={(e) => { if (muc) { e.preventDefault(); lui(); } }}>
     <div data-component="HoSoNhanVien">

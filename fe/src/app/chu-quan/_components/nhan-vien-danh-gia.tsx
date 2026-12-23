@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,7 +13,7 @@ import { FormMenu } from "./form-menu";
 import { ngayVietNam } from "./nhan-vien-hien-thi";
 import { cacKyDanhGia, dauKyDanhGia, docKyDanhGia, kyDanhGiaHien, lucNhanVien, tenMucDanhGia } from "./nhan-vien-danh-gia-hien-thi";
 import { danhGiaGhiChuDaDoi, loiDanhGiaGhiChu, useAnDanhGia, useDanhGia, useSuaDanhGia, useThemDanhGia, type DanhGia, type KyDanhGia } from "./nhan-vien-danh-gia-du-lieu";
-import { FormAnNhanVien, HopThoaiNhanVien, loiFormNhanVien, OChuNhanVien, TrangThaiDocNhanVien } from "./nhan-vien-danh-gia-chung";
+import { loiFormNhanVien, NganAnNhanVien, NganFormNhanVien, OChuNhanVien, TrangThaiDocNhanVien } from "./nhan-vien-danh-gia-chung";
 
 const schema = z.object({
   period_start_date: z.string().min(1, "Chọn ngày bắt đầu kỳ."),
@@ -22,16 +22,17 @@ const schema = z.object({
 });
 type Nhap = z.infer<typeof schema>;
 type Bao = (s: string) => void;
+type TieuDe = RefObject<HTMLHeadingElement | null>;
 
-function FormDanhGia({ ky, t, gui, dong, daLuu }: {
-  ky: KyDanhGia; t?: DanhGia; gui: (b: Nhap) => Promise<ApiResult<DanhGia>>; dong: () => void; daLuu: () => void;
+function FormDanhGia({ ky, t, gui, dong, daLuu, cuoi }: {
+  ky: KyDanhGia; t?: DanhGia; gui: (b: Nhap) => Promise<ApiResult<DanhGia>>; dong: () => void; daLuu: () => void; cuoi?: ReactNode;
 }) {
   const id = useId();
   const form = useForm<Nhap>({ resolver: zodResolver(schema), defaultValues: {
     period_start_date: t?.period_start_date ?? dauKyDanhGia(ngayVietNam(new Date()), ky), rating_code: t?.rating_code, remark: t?.remark ?? "",
   } });
   const errors = form.formState.errors;
-  return <FormMenu form={form} ten={t ? "Sửa đánh giá" : "Thêm đánh giá"} nut={t ? "Lưu thay đổi" : "Lưu đánh giá"}
+  return <FormMenu form={form} ten={t ? "Sửa đánh giá" : "Thêm đánh giá"} nut={t ? "Lưu thay đổi" : "Lưu đánh giá"} trongNgan
     gui={gui} cacO={["period_start_date", "rating_code", "remark"]} dong={dong} daLuu={() => { daLuu(); dong(); }} {...loiFormNhanVien}>
     {!t && <Field data-invalid={!!errors.period_start_date}>
       <FieldLabel htmlFor={`${id}-ngay`}>Ngày bắt đầu kỳ</FieldLabel>
@@ -48,16 +49,20 @@ function FormDanhGia({ ky, t, gui, dong, daLuu }: {
       {errors.rating_code && <FieldError id={`${id}-muc-loi`}>{errors.rating_code.message}</FieldError>}
     </fieldset>
     <OChuNhanVien form={form} o="remark" nhan="Nhận xét (tuỳ chọn)" />
+    {cuoi}
   </FormMenu>;
 }
 function ThemDanhGia({ worker, ky, bao }: { worker: number; ky: KyDanhGia; bao: Bao }) {
   const luu = useThemDanhGia(worker);
-  return <HopThoaiNhanVien ten="Thêm đánh giá" nut="Thêm đánh giá" ban={luu.isPending}>{(dong) =>
+  return <NganFormNhanVien ten="Thêm đánh giá" nut="Thêm đánh giá" ban={luu.isPending}>{(dong) =>
     <FormDanhGia ky={ky} gui={(b) => luu.mutateAsync({ ...b, worker_person_id: worker, period_code: ky, remark: b.remark || null })}
       dong={dong} daLuu={() => bao("Đã thêm đánh giá.")} />
-  }</HopThoaiNhanVien>;
+  }</NganFormNhanVien>;
 }
-function DongDanhGia({ t, bao }: { t: DanhGia; bao: Bao }) {
+// Ẩn đi từ trong ngăn sửa như bản thử v2: danh sách mỗi dòng một nút; ẩn xong đóng cả hai ngăn, focus về tiêu đề mục.
+function DongDanhGia({ t, bao, tieuDe }: { t: DanhGia; bao: Bao; tieuDe: TieuDe }) {
+  const [hoiAn, setHoiAn] = useState(false);
+  const veMuc = () => tieuDe.current;
   const sua = useSuaDanhGia(t.worker_person_id, t.staff_review_id);
   const an = useAnDanhGia(t.worker_person_id, t.staff_review_id);
   const ky = kyDanhGiaHien(t.period_code, t.period_start_date);
@@ -71,15 +76,13 @@ function DongDanhGia({ t, bao }: { t: DanhGia; bao: Bao }) {
     <h4 className="font-medium">{ky}</h4><p>{tenMucDanhGia[t.rating_code]}</p>
     <p className="whitespace-pre-wrap break-words">{t.remark ?? "—"}</p>
     <p className="text-sm text-muted-foreground">Người viết: {t.person_name} · Lúc viết: {lucNhanVien(t.created_at)}</p>
-    <div className="flex flex-wrap gap-2">
-      <HopThoaiNhanVien ten={`Sửa đánh giá ${ky}`} nut="Sửa" ban={sua.isPending}>{(dong) =>
-        <FormDanhGia ky={t.period_code} t={t} gui={(b) => kiemTra(() => sua.mutateAsync({ rating_code: b.rating_code, remark: b.remark || null }))}
-          dong={dong} daLuu={() => bao("Đã sửa đánh giá.")} />
-      }</HopThoaiNhanVien>
-      <HopThoaiNhanVien ten={`Ẩn đánh giá ${ky}`} nut="Ẩn" ban={an.isPending}>{(dong) =>
-        <FormAnNhanVien ten={`Ẩn đánh giá ${ky}`} gui={() => kiemTra(() => an.mutateAsync({}))} dong={dong} daLuu={() => bao("Đã ẩn đánh giá.")} />
-      }</HopThoaiNhanVien>
-    </div>
+    <NganFormNhanVien ten={`Sửa đánh giá ${ky}`} nut="Sửa" ban={sua.isPending || an.isPending} focusThay={veMuc}>{(dong) => <>
+      <FormDanhGia ky={t.period_code} t={t} gui={(b) => kiemTra(() => sua.mutateAsync({ rating_code: b.rating_code, remark: b.remark || null }))}
+        dong={dong} daLuu={() => bao("Đã sửa đánh giá.")}
+        cuoi={<Button type="button" variant="destructive" aria-label={`Ẩn đánh giá ${ky}`} onClick={() => setHoiAn(true)}>Ẩn đánh giá này</Button>} />
+      <NganAnNhanVien ten={`Ẩn đánh giá ${ky}`} mo={hoiAn} dong={() => setHoiAn(false)} ban={an.isPending} focusThay={veMuc}
+        gui={() => kiemTra(() => an.mutateAsync({}))} daLuu={() => { bao("Đã ẩn đánh giá."); dong(); }} />
+    </>}</NganFormNhanVien>
   </section></li>;
 }
 export function BoChonKyDanhGia() {
@@ -92,7 +95,7 @@ export function BoChonKyDanhGia() {
       router.replace(`/chu-quan/nhan-vien?${next}`, { scroll: false });
     }}>{k.ten}</Button>)}</div>;
 }
-function NoiDungDanhGia({ worker, ky }: { worker: number; ky: KyDanhGia }) {
+function NoiDungDanhGia({ worker, ky, tieuDe }: { worker: number; ky: KyDanhGia; tieuDe: TieuDe }) {
   const q = useDanhGia(worker, ky);
   const [thongBao, bao] = useState("");
   return <>
@@ -101,17 +104,18 @@ function NoiDungDanhGia({ worker, ky }: { worker: number; ky: KyDanhGia }) {
     {thongBao && <p role="status">{thongBao}</p>}
     <TrangThaiDocNhanVien q={q} ten="đánh giá" daLuu={thongBao.startsWith("Đã ")} />
     {q.data && (q.data.staff_reviews.length === 0 ? <p>Chưa có đánh giá cho loại kỳ này.</p>
-      : <ul aria-label="Danh sách đánh giá">{q.data.staff_reviews.map((t) => <DongDanhGia key={t.staff_review_id} t={t} bao={bao} />)}</ul>)}
+      : <ul aria-label="Danh sách đánh giá">{q.data.staff_reviews.map((t) => <DongDanhGia key={t.staff_review_id} t={t} bao={bao} tieuDe={tieuDe} />)}</ul>)}
   </>;
 }
 export function DanhGiaChuQuan({ worker_person_id }: { worker_person_id: number }) {
   const id = useId();
   const params = useSearchParams();
   const ky = docKyDanhGia(params.get("ky_dg"));
-  return <section aria-labelledby={id} className="min-w-0 space-y-3 border-t pt-6">
-    <h3 id={id} className="text-base font-semibold">Đánh giá của chủ quán</h3><p>Chỉ chủ quán xem.</p>
+  const tieuDe = useRef<HTMLHeadingElement>(null);
+  return <section aria-labelledby={id} className="min-w-0 space-y-3">
+    <h3 id={id} ref={tieuDe} tabIndex={-1} className="text-base font-semibold">Đánh giá của chủ quán</h3><p>Chỉ chủ quán xem.</p>
     <BoChonKyDanhGia></BoChonKyDanhGia>
-    <NoiDungDanhGia key={`${worker_person_id}-${ky.code}`} worker={worker_person_id} ky={ky.code} />
+    <NoiDungDanhGia key={`${worker_person_id}-${ky.code}`} worker={worker_person_id} ky={ky.code} tieuDe={tieuDe} />
   </section>;
 }
 

@@ -35,7 +35,7 @@ type Bao = (message: string) => void;
 export function TickChamCong({ nguoi, ten, ngay, bao, dong, bayGio = false }: { nguoi: number; ten: string; ngay: string; bao: Bao; dong: () => void; bayGio?: boolean }) {
   const luu = useTickCong();
   const form = useForm<z.infer<typeof gioSchema>>({ resolver: zodResolver(gioSchema), defaultValues: { arrived_at: "" } });
-  return <FormMenu form={form} ten={`Tick có đi làm ${ten} ngày ${ngayHien(ngay)}`} nut="Lưu" cacO={["arrived_at"]}
+  return <FormMenu form={form} ten={`Tick có đi làm ${ten} ngày ${ngayHien(ngay)}`} nut="Lưu" trongNgan cacO={["arrived_at"]}
     loi={loiChamCong} oLoi={oLoiChamCong} dong={dong} daLuu={dong}
     gui={async ({ arrived_at }) => {
       const { ketQua, daDocLai } = await luu.mutateAsync({ worker_person_id: nguoi, work_date: ngay,
@@ -57,7 +57,7 @@ export function FormHuyCong({ o, bao, dong }: { o: OCong; bao: Bao; dong: () => 
   const luu = useHuyCong(o.attendance_day_id);
   const form = useForm<z.infer<typeof huySchema>>({ resolver: zodResolver(huySchema), defaultValues: { cancel_note: "" } });
   const ten = `Huỷ ô công ${o.worker_name} ngày ${ngayHien(o.work_date)}`;
-  return <FormMenu form={form} ten={ten} nut="Xác nhận huỷ công" cacO={["cancel_note"]} loi={loiChamCong} oLoi={oLoiChamCong}
+  return <FormMenu form={form} ten={ten} nut="Xác nhận huỷ công" nutDong="Giữ ô công" trongNgan cacO={["cancel_note"]} loi={loiChamCong} oLoi={oLoiChamCong}
     dong={dong} daLuu={dong} gui={async (body) => {
       const { ketQua, daDocLai } = await luu.mutateAsync(body);
       if (ketQua.ok) bao(baoDaGhi(daDocLai, "Đã huỷ ô công."));

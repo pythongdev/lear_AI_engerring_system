@@ -19,6 +19,10 @@ type Props = {
   onCloseAutoFocus?: ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
   /** Màn chặn Esc (preventDefault) khi muốn Esc lùi một bậc trong ngăn thay vì đóng — NV2-04. */
   onEscapeKeyDown?: ComponentProps<typeof DialogContent>["onEscapeKeyDown"];
+  /** alertdialog cho ngăn xác nhận — NV2-06. */
+  role?: "dialog" | "alertdialog";
+  /** Nơi nhận focus khi đóng mà nút đã mở không còn trên trang (dòng vừa bị ẩn) — NV2-06. */
+  focusThay?: () => HTMLElement | null | undefined;
 };
 
 // Ngăn đáy dùng chung (VH-07, 2026-12-10): vẫn là Dialog shadcn — focus vào, giữ Tab, Esc đóng, trả focus về nút mở —
@@ -27,14 +31,17 @@ type Props = {
 // Màu qua token chung (bg-popover, border); chữ, nút và cách gửi do màn cấp.
 // Ngăn mở bằng state (không DialogTrigger) thì Radix trả focus về trigger rỗng — focus rơi về body. Nên ngăn nhớ phần tử
 // đang có focus lúc mở (onOpenAutoFocus chạy trước khi focus dời vào ngăn) và trả về đó lúc đóng, nếu nó còn trên trang.
-export function NganDay({ open, onOpenChange, tieuDe, moTa, chan, nhanChan = "Thao tác", children, className, onCloseAutoFocus, onEscapeKeyDown }: Props) {
+export function NganDay({ open, onOpenChange, tieuDe, moTa, chan, nhanChan = "Thao tác", children, className, onCloseAutoFocus, onEscapeKeyDown, role = "dialog", focusThay }: Props) {
   const truoc = useRef<HTMLElement | null>(null);
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent showCloseButton={false} data-component="NganDay" onEscapeKeyDown={onEscapeKeyDown}
+    <DialogContent showCloseButton={false} data-component="NganDay" role={role} onEscapeKeyDown={onEscapeKeyDown}
       onOpenAutoFocus={() => { truoc.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
       onCloseAutoFocus={(e) => {
         onCloseAutoFocus?.(e);
-        if (!e.defaultPrevented && truoc.current?.isConnected) { e.preventDefault(); truoc.current.focus(); }
+        if (e.defaultPrevented) return;
+        const nho = truoc.current;
+        const ve = nho && nho !== document.body && nho.isConnected ? nho : focusThay?.();
+        if (ve) { e.preventDefault(); ve.focus(); }
       }} className={cn(
       "ngan-day flex max-h-[88dvh] flex-col gap-0 overflow-hidden p-0",
       "max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0",

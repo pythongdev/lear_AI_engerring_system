@@ -29,6 +29,19 @@ describe("NganDay (VH-07)", () => {
     fireEvent.click(within(ngan).getByRole("button", { name: "Đóng" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
+  it("NV2-06: vai alertdialog; nút đã mở biến mất thì focus sang chỗ màn chỉ", async () => {
+    function Xoa() {
+      const [mo, setMo] = useState(false), [con, setCon] = useState(true);
+      return <><h2 id="ve" tabIndex={-1}>Danh sách</h2>
+        {con && <button type="button" onClick={() => setMo(true)}>Ẩn dòng</button>}
+        <NganDay open={mo} onOpenChange={setMo} role="alertdialog" tieuDe="Ẩn dòng này?" focusThay={() => document.getElementById("ve")}>
+          <button type="button" onClick={() => { setCon(false); setMo(false); }}>Xác nhận</button></NganDay></>;
+    }
+    render(<Xoa />);
+    const nut = screen.getByRole("button", { name: "Ẩn dòng" }); nut.focus(); fireEvent.click(nut);
+    fireEvent.click(within(await screen.findByRole("alertdialog", { name: "Ẩn dòng này?" })).getByRole("button", { name: "Xác nhận" }));
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Danh sách"));
+  });
   it.each(["Esc", "Huỷ"])("đóng bằng %s trả focus về nút đã mở, dù không có DialogTrigger", async (cach) => {
     render(<Mau />);
     const mo = screen.getByRole("button", { name: "Mở ngăn" });

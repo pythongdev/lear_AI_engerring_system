@@ -254,6 +254,12 @@ bằng Playwright với API giả (`../lean_wt/_claude_logs/NV2/chung.mjs`): 390
   `nhan-vien-ngay-bat-dau.test.tsx` giữ, chỉ đổi cách tìm hộp.
 - A5 — Ax-1…Ax-3.
 
+**Bàn giao (2026-12-23).** Claude, worktree `../lean_wt/NV2`; chưa duyệt độc lập. `HopThoaiNhanVien` thay bằng `NganFormNhanVien` và
+`NganAnNhanVien`; `FormMenu` thêm `trongNgan` · `nutDong` (trang khác không đổi); `NganDay` thêm `role` · `focusThay`. Ẩn đánh giá đi từ trong
+ngăn sửa như v2 (A2), nên mỗi dòng đánh giá còn một nút *Sửa*. Nút đóng ở xác nhận là *Giữ lại*, ở huỷ công là *Giữ ô công* (chữ của v2).
+Test mới đỏ 15 ca trên code cũ, nay 195 ca của màn xanh. Đo thấy và sửa: ngăn hồ sơ NV2-04 thiếu lớp vùng chạm nên nút kỳ, *Đọc lại* cao
+32 px. Ax-2/Ax-3: 390 px sáng/tối và 1280 px không cuộn ngang, không nút < 44 px, Esc từng bậc trả focus đúng nút.
+
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như NV2-02, thêm `nhan-vien-danh-gia-chung.tsx`, `nhan-vien-danh-gia.tsx`,
 `nhan-vien-ghi-chu.tsx`, `nhan-vien-ngay-bat-dau.tsx`.
 

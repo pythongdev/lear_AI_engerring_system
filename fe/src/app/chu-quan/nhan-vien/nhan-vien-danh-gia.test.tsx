@@ -20,9 +20,12 @@ function mo(opts: { doc?: (g: Goi, lan: number) => Tra | Promise<Tra>; ghi?: (g:
   return moUi(<DanhGiaChuQuan worker_person_id={3} />, (g) => g.method === "GET"
     ? opts.doc?.(g, ++lan) ?? ok({ staff_reviews: [danhGia()] }) : opts.ghi?.(g) ?? ok(danhGia()));
 }
+const bam = (nut: HTMLElement) => { nut.focus(); fireEvent.click(nut); };
 const go = (form: HTMLElement, name: string, value: string) => fireEvent.change(within(form).getByLabelText(name), { target: { value } });
+// NV2-06: ẩn đi từ trong ngăn sửa; ngăn xác nhận chồng lên nên form của ngăn dưới bị che khỏi getByRole.
 async function form(ten = "Thêm đánh giá") {
-  fireEvent.click(await screen.findByRole("button", { name: ten }));
+  if (ten.startsWith("Ẩn ")) bam(await screen.findByRole("button", { name: ten.replace("Ẩn", "Sửa") }));
+  bam(await screen.findByRole("button", { name: ten }));
   const f = screen.getByRole("form");
   if (ten === "Thêm đánh giá") fireEvent.click(within(f).getByRole("radio", { name: "Đạt" }));
   return f;
@@ -90,11 +93,27 @@ describe("NV-11 — đánh giá", () => {
   it("ẩn cần xác nhận, Huỷ không gửi; bấm lặp gửi một thân rỗng rồi đọc lại", async () => {
     const { calls } = mo({ doc: (_, lan) => ok({ staff_reviews: lan === 1 ? [danhGia()] : [] }) });
     let f = await form("Ẩn đánh giá Tuần 07/12–13/12"); expect(daGhi(calls)).toHaveLength(0);
-    fireEvent.click(within(f).getByRole("button", { name: "Huỷ" }));
-    f = await form("Ẩn đánh giá Tuần 07/12–13/12"); fireEvent.submit(f); fireEvent.submit(f);
+    const hoi = screen.getByRole("alertdialog", { name: "Ẩn đánh giá Tuần 07/12–13/12" });
+    expect(document.getElementById(hoi.getAttribute("aria-describedby")!)?.textContent).toBe("Mục này sẽ ẩn khỏi danh sách, nội dung vẫn được giữ.");
+    fireEvent.click(within(f).getByRole("button", { name: "Giữ lại" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    const nutAn = screen.getByRole("button", { name: "Ẩn đánh giá Tuần 07/12–13/12" }); // ngăn sửa vẫn mở
+    await waitFor(() => expect(document.activeElement).toBe(nutAn));
+    bam(nutAn); f = screen.getByRole("form"); fireEvent.submit(f); fireEvent.submit(f);
     await screen.findByText("Đã ẩn đánh giá."); await screen.findByText("Chưa có đánh giá cho loại kỳ này.");
+    expect(screen.queryByRole("dialog")).toBeNull(); expect(screen.queryByRole("alertdialog")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Đánh giá của chủ quán" })));
     expect(daGhi(calls)).toEqual([expect.objectContaining({ path: "/staff-reviews/11/hiding", body: {} })]);
     expect(daDoc(calls, "/staff-reviews")).toHaveLength(2);
+  });
+  it.each(["Thêm đánh giá", "Sửa đánh giá Tuần 07/12–13/12"])("NV2-06: %s mở ngăn, chân ngăn hai nút Huỷ và lưu; đóng trả focus về nút", async (ten) => {
+    mo(); const f = await form(ten);
+    const ngan = screen.getByRole("dialog", { name: ten });
+    expect(ngan.getAttribute("data-component")).toBe("NganDay");
+    expect(within(within(f).getByRole("group", { name: /hoặc huỷ$/ })).getAllByRole("button").map((b) => b.textContent))
+      .toEqual(["Huỷ", ten.startsWith("Thêm") ? "Lưu đánh giá" : "Lưu thay đổi"]);
+    fireEvent.click(within(ngan).getByRole("button", { name: "Đóng" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: ten })));
   });
   it.each(["Thêm đánh giá", "Sửa đánh giá Tuần 07/12–13/12", "Ẩn đánh giá Tuần 07/12–13/12"])("%s mất phản hồi không tự gửi lại", async (ten) => {
     const { calls } = mo({ ghi: () => { throw new TypeError("offline"); } }); const f = await form(ten); fireEvent.submit(f);

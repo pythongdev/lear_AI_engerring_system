@@ -28,18 +28,19 @@ export function NutOCong({ nguoi, o, huy = [], ngay, homNay, bao, chu, nhan, nut
       tieuDe={`${nguoi.display_name} · ${hom ? "hôm nay " : ""}${ngayHien(ngay)}`}>
       <div data-component="OCongHomNay" className="space-y-3">
         {loiBao && mo && mo.coO !== !!o && <p role="status">{loiBao}</p>}
-        {o ? <>
+        {o && <>
           <p className="font-medium">Có đi làm · {o.arrived_at ? `đến ${gioVietNam(o.arrived_at)}` : "không ghi giờ"}</p>
           <p className="text-sm text-muted-foreground">Muốn sửa giờ đến, hãy huỷ ô công rồi tick lại.</p>
-          <FormHuyCong o={o} bao={baoCaHai} dong={dong} />
-        </> : <TickChamCong nguoi={nguoi.person_id} ten={nguoi.display_name} ngay={ngay} bao={baoCaHai} dong={dong} bayGio={hom} />}
-        {huy.length > 0 && <ul aria-label={`Ô công đã huỷ ngày ${ngayHien(ngay)}`} className="divide-y border-t">
+        </>}
+        {huy.length > 0 && <ul aria-label={`Ô công đã huỷ ngày ${ngayHien(ngay)}`} className="divide-y border-y">
           {huy.map((h) => <li key={h.attendance_day_id} className="py-3 text-sm">
             <p className="text-muted-foreground">Đã huỷ{h.arrived_at && ` · giờ đến đã ghi ${gioVietNam(h.arrived_at)}`}</p>
             <p className="break-words whitespace-pre-wrap">{h.cancel_note}</p>
             <p className="text-muted-foreground">Người huỷ: {h.cancelled_by_name}</p>
           </li>)}
         </ul>}
+        {o ? <FormHuyCong o={o} bao={baoCaHai} dong={dong} />
+          : <TickChamCong nguoi={nguoi.person_id} ten={nguoi.display_name} ngay={ngay} bao={baoCaHai} dong={dong} bayGio={hom} />}
       </div>
     </NganDay>
   </>;

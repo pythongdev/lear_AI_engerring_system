@@ -131,6 +131,8 @@ describe("NV-15 — việc trước số, thẻ sát mép, vùng chạm", () => 
     dieuHuong.query = "nguoi=3";
     moTrang();
     fireEvent.click(await screen.findByRole("button", { name: /^Đánh giá của chủ quán/ }));
+    // Ngăn hồ sơ cũng nằm ngoài vỏ trang: nút kỳ và Đọc lại của mục từng chỉ cao 32 px (đo 2026-12-23).
+    expect(screen.getByRole("dialog", { name: "Hoa" }).className).toContain("[&_button]:min-h-11");
     fireEvent.click(await screen.findByRole("button", { name: "Thêm đánh giá" }));
     const hop = (await screen.findAllByRole("dialog")).at(-1)!;
     expect(hop.className).toContain("[&_button]:min-h-11");
