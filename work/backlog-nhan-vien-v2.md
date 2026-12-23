@@ -282,6 +282,12 @@ Test mới đỏ 15 ca trên code cũ, nay 195 ca của màn xanh. Đo thấy v�
   mở; nút ấy biến mất sau ghi thì về nút đầu tiên còn trong ngăn.
 - A5 — Ax-1…Ax-3.
 
+**Bàn giao (2026-12-23).** Claude, worktree `../lean_wt/NV2`; chưa duyệt độc lập. `TaiKhoanNhanVien` là dòng + ngăn, `DongTaiKhoan` mỗi việc
+một `NganDay`. Ca cũ của `nhan-vien.test.tsx` giữ điều kiện kiểm, chỉ đổi đường tới nút (mở ngăn, chọn nhóm) và *Huỷ* thành *Giữ lại* ở hỏi
+lại; ba ca danh sách đổi theo cách bày (tên nhóm là nút, tên tài khoản là `h3`). Thêm 6 ca *NV2-07*. *Nút đầu tiên còn trong ngăn* (A4) đọc là
+nút đầu của thân ngăn (nhóm *Chờ duyệt*), không phải nút *Đóng*. Sửa kèm: giờ của bản đọc trước nay theo giờ Việt Nam. Test đỏ 34 ca trên
+code cũ, nay 201 ca của màn xanh. Ax-2/Ax-3: 390 px sáng/tối và 1280 px không cuộn ngang, không nút < 44 px.
+
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như NV2-02, thêm `nhan-vien-tai-khoan.tsx`, `du-lieu-nhan-vien.ts`.
 
 <a id="nv2-08"></a>

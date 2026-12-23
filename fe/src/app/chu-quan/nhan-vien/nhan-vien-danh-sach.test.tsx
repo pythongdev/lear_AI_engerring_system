@@ -119,7 +119,7 @@ describe("NV2-02 — đầu trang, ô lọc và danh sách", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(`Chưa đọc được ${ten}.`));
     for (const o of cacO) { expect(loc(o).textContent).toBe(`${o} –`); expect(loc(o).disabled).toBe(true); }
     expect(loc("Tất cả").textContent).toBe("Tất cả 3");
-    expect(await screen.findByRole("button", { name: "Duyệt Bình" })).toBeTruthy();
+    expect(await screen.findByText("1 chờ duyệt · 2 đang làm · 1 đã khoá")).toBeTruthy();
   });
 
   it("cửa hồ sơ lỗi: Tất cả là –, báo đúng nguồn, không thành 0", async () => {
@@ -134,7 +134,8 @@ describe("NV2-02 — đầu trang, ô lọc và danh sách", () => {
     await daDoc();
     await waitFor(() => expect(screen.getByText(/Vai: Chưa đọc được/)).toBeTruthy());
     expect(loc("Tất cả").textContent).toBe("Tất cả 3");
-    expect(screen.getAllByRole("alert").map((a) => a.textContent).join(" ")).toContain("Chưa đọc được danh sách tài khoản");
+    expect(screen.getByRole("alert").textContent).toContain("Chưa đọc được tài khoản.");
+    expect(screen.getByText("Chưa đọc được danh sách tài khoản")).toBeTruthy();
   });
 
   it("danh sách giữ thứ tự; giờ Việt Nam, công không giờ, chưa tick; nhãn chỉ khi có chuyện", async () => {

@@ -96,24 +96,23 @@ describe("NV2-05 — lịch chấm công mọi bề rộng", () => {
 });
 
 describe("NV-15 — việc trước số, thẻ sát mép, vùng chạm", () => {
-  it("có tài khoản chờ duyệt thì dòng việc chờ đứng trước khối số và dẫn tới phần Tài khoản", async () => {
+  it("có tài khoản chờ duyệt thì dòng việc chờ đứng trước khối số và mở ngăn Tài khoản", async () => {
     moTrang();
     const viec = await screen.findByRole("region", { name: "Việc cần xử lý" });
     expect(within(viec).getByText(/1 tài khoản chờ duyệt/)).toBeTruthy();
-    const lienKet = within(viec).getByRole("link", { name: "Xem tài khoản chờ duyệt" });
-    expect(lienKet.getAttribute("href")).toBe("#tai-khoan");
-    expect(lienKet.className).toContain("min-h-11");
     const so = screen.getByRole("heading", { name: "Người làm" });
     expect(viec.compareDocumentPosition(so) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(within(viec).getByRole("button", { name: "Xem tài khoản chờ duyệt" }));
+    expect(await screen.findByRole("region", { name: "Chờ duyệt" })).toBeTruthy();
   });
 
   it("không có tài khoản chờ duyệt thì không có dòng việc chờ", async () => {
     moTrang(khongChoDuyet);
-    await screen.findByRole("heading", { name: "Chờ duyệt" });
+    await screen.findByText(/^0 chờ duyệt/);
     expect(screen.queryByRole("region", { name: "Việc cần xử lý" })).toBeNull();
   });
 
-  it("vỏ trang đặt vùng chạm 44 px cho nút và ô nhập; nhóm tài khoản sát mép dưới sm; tiêu đề ngoài thẻ có lề chữ", async () => {
+  it("vỏ trang đặt vùng chạm 44 px cho nút và ô nhập; dòng tài khoản sát mép dưới sm; tiêu đề ngoài thẻ có lề chữ", async () => {
     moTrang();
     const h1 = await screen.findByRole("heading", { level: 1, name: "Nhân viên" });
     const dau = h1.closest("header")!;
@@ -121,10 +120,9 @@ describe("NV-15 — việc trước số, thẻ sát mép, vùng chạm", () => 
     const vo = dau.parentElement!;
     expect(vo.className).toContain("[&_button]:min-h-11");
     expect(vo.className).toContain("[&_select]:min-h-11");
-    const nhom = (await screen.findByRole("heading", { name: "Chờ duyệt" })).closest("[data-slot='card']");
-    expect(nhom?.className).toContain("max-sm:rounded-none");
+    expect(screen.getByRole("button", { name: /^Duyệt, khoá, mở lại/ }).className).toContain("max-sm:rounded-none");
     expect(screen.getByRole("heading", { level: 2, name: "Người làm" }).className).toContain("max-sm:px-3");
-    expect(screen.getByRole("heading", { level: 2, name: "Tài khoản" }).className).toContain("max-sm:px-3");
+    expect(screen.getByRole("heading", { level: 2, name: "Tài khoản đăng nhập" }).className).toContain("max-sm:px-3");
   });
 
   it("hộp thoại của hồ sơ (ngoài vỏ trang) tự đặt vùng chạm 44 px", async () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { loiNhanVien, useCongNhanVien, useHoSoNhanVien, useTaiKhoan } from "./du
 import { NguoiLamNhanVien } from "./nhan-vien-danh-sach";
 import { HoSoNhanVien } from "./nhan-vien-ho-so";
 import { leChu, voTrang } from "./khung-trang";
-import { canDaoTao, lienKetCham, ngayVietNam, vungCham } from "./nhan-vien-hien-thi";
+import { canDaoTao, ngayVietNam, vungCham } from "./nhan-vien-hien-thi";
 import { TaiKhoanNhanVien } from "./nhan-vien-tai-khoan";
 
 function NoiDungNhanVien() {
@@ -23,6 +23,7 @@ function NoiDungNhanVien() {
   const daoTao = useGhiNhan(undefined, false);
   const taiKhoan = useTaiKhoan();
   const viec = useViec();
+  const [moTaiKhoan, datMoTaiKhoan] = useState(false);
   const canHoc = canDaoTao(daoTao.data?.training_records ?? []);
   const oCong = cong.data?.attendance_days.filter((o) => o.cancelled_at === null);
   const ma = thamSo.get("nguoi");
@@ -58,12 +59,12 @@ function NoiDungNhanVien() {
     {/* ADR-152 điểm 1: việc chờ đứng trước khối số; chỉ hiện khi có việc. */}
     {choDuyet > 0 && <section aria-label="Việc cần xử lý" className={`flex flex-wrap items-center gap-x-3 ${leChu}`}>
       <p className="font-medium">{choDuyet} tài khoản chờ duyệt.</p>
-      <a href="#tai-khoan" className={`${lienKetCham} text-primary underline underline-offset-4`}>Xem tài khoản chờ duyệt</a>
+      <Button variant="outline" aria-haspopup="dialog" onClick={() => datMoTaiKhoan(true)}>Xem tài khoản chờ duyệt</Button>
     </section>}
     <NguoiLamNhanVien {...duLieu} chon={id} duongHoSo={duongHoSo} mo={(url) => router.replace(url)} />
     {nguoi && <HoSoNhanVien key={nguoi.person_id} nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} congHomNay={cong.isError ? undefined : cong.data?.attendance_days} dong={() => router.replace(duongHoSo())} />}
     {ma !== null && hoSo.isSuccess && !nguoi && <p className={leChu}>Không tìm thấy người này trong danh sách.</p>}
-    <TaiKhoanNhanVien query={taiKhoan} />
+    <TaiKhoanNhanVien query={taiKhoan} mo={moTaiKhoan} datMo={datMoTaiKhoan} />
   </div>;
 }
 

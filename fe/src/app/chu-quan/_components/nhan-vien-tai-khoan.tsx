@@ -1,14 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
 import { useForm, type FieldPath, type FieldValues, type UseFormReturn } from "react-hook-form";
 import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
+import { NganDay } from "@/components/shared/ngan-day";
 import { usePhien } from "@/lib/auth/session";
 import {
   useTaiKhoan, useNguoi, useDuyet, useTuChoi, useKhoa, useMoLai, loiNhanVien, oLoiNhanVien, tenVai, vaiTram, nhomTaiKhoan,
@@ -16,16 +18,22 @@ import {
 } from "./du-lieu-nhan-vien";
 import { FormMenu } from "./form-menu";
 import { leChu, theSatMep } from "./khung-trang";
+import { vungCham } from "./nhan-vien-hien-thi";
 
-type Bao = (message: string) => void;
+type Bao = (message: string | null) => void;
+type VeDau = () => HTMLElement | null | undefined;
+type QTaiKhoan = ReturnType<typeof useTaiKhoan>;
 type Sua = "duyet" | "tu-choi" | "khoa" | "mo-lai" | null;
+type KetQua = Awaited<ReturnType<ReturnType<typeof useKhoa>["mutateAsync"]>>;
+type Gui<B> = (body: B) => Promise<KetQua>;
 const duyetSchema = z.object({
   role_code: z.string().refine((v) => vaiTram.some((vai) => vai.ma === v), "Chọn vai."),
   person_id: z.number().int().positive().optional(),
 });
 const moLaiSchema = z.object({ temporary_password: z.string().min(8, "Mật khẩu tạm cần ít nhất 8 ký tự.") });
-const ngay = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
-const loi = { loi: loiNhanVien, oLoi: oLoiNhanVien };
+const gioVN = { timeZone: "Asia/Ho_Chi_Minh" };
+const ngay = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", gioVN);
+const loi = { loi: loiNhanVien, oLoi: oLoiNhanVien, trongNgan: true };
 
 function OChon<T extends FieldValues>({ form, o, nhan, dau, options, so = false }: {
   form: UseFormReturn<T>; o: FieldPath<T>; nhan: string; dau: string; options: { gt: string; ten: string }[]; so?: boolean;
@@ -36,7 +44,7 @@ function OChon<T extends FieldValues>({ form, o, nhan, dau, options, so = false 
     <FieldLabel htmlFor={id}>{nhan}</FieldLabel>
     <select id={id} aria-invalid={!!sai} aria-describedby={sai ? `${id}-loi` : undefined}
       {...form.register(o, so ? { setValueAs: (v: string) => (v === "" ? undefined : Number(v)) } : {})}
-      className="h-9 w-full rounded-md border bg-background px-3">
+      className="h-11 w-full rounded-md border bg-background px-3 text-base">
       <option value="">{dau}</option>
       {options.map((v) => <option key={v.gt} value={v.gt}>{v.ten}</option>)}
     </select>
@@ -44,10 +52,9 @@ function OChon<T extends FieldValues>({ form, o, nhan, dau, options, so = false 
   </Field>;
 }
 
-function FormDuyet({ t, nguoiTrong, dong, bao }: { t: TaiKhoan; nguoiTrong?: Nguoi[]; dong: () => void; bao: Bao }) {
-  const luu = useDuyet(t.account_id);
+function FormDuyet({ t, nguoiTrong, gui, dong, bao }: { t: TaiKhoan; nguoiTrong?: Nguoi[]; gui: Gui<Duyet>; dong: () => void; bao: Bao }) {
   const form = useForm<Duyet>({ resolver: zodResolver(duyetSchema), defaultValues: { role_code: "", person_id: undefined } });
-  return <FormMenu form={form} ten={`Duyệt ${t.display_name}`} nut="Xác nhận duyệt" gui={luu.mutateAsync} {...loi}
+  return <FormMenu form={form} ten={`Duyệt ${t.display_name}`} nut="Xác nhận duyệt" gui={gui} {...loi}
     cacO={["role_code", "person_id"]} dong={dong} daLuu={() => { bao(`Đã duyệt ${t.display_name}.`); dong(); }}>
     <OChon form={form} o="role_code" nhan="Vai" dau="Chọn vai" options={vaiTram.map((v) => ({ gt: v.ma, ten: v.ten }))} />
     <OChon form={form} o="person_id" nhan="Người trong quán" so dau={`Tạo người mới: ${t.display_name}`}
@@ -55,21 +62,17 @@ function FormDuyet({ t, nguoiTrong, dong, bao }: { t: TaiKhoan; nguoiTrong?: Ngu
     {!nguoiTrong && <p className="text-sm text-muted-foreground">Chưa đọc được danh sách người — chỉ tạo được người mới.</p>}
   </FormMenu>;
 }
-function FormXacNhan({ ten, nut, loiDan, gui, dong, daLuu }: {
-  ten: string; nut: string; loiDan: string; gui: () => ReturnType<ReturnType<typeof useKhoa>["mutateAsync"]>;
-  dong: () => void; daLuu: () => void;
+function FormXacNhan({ ten, nut, gui, dong, daLuu }: {
+  ten: string; nut: string; gui: () => Promise<KetQua>; dong: () => void; daLuu: () => void;
 }) {
   const form = useForm<Record<string, never>>({ defaultValues: {} });
-  return <FormMenu form={form} ten={ten} nut={nut} gui={() => gui()} cacO={[]} dong={dong} daLuu={daLuu} {...loi}>
-    <p>{loiDan}</p>
-  </FormMenu>;
+  return <FormMenu form={form} ten={ten} nut={nut} nutDong="Giữ lại" gui={() => gui()} cacO={[]} dong={dong} daLuu={daLuu} {...loi}>{null}</FormMenu>;
 }
-function FormMoLai({ t, dong, bao }: { t: TaiKhoan; dong: () => void; bao: Bao }) {
-  const luu = useMoLai(t.account_id);
+function FormMoLai({ t, gui, dong, bao }: { t: TaiKhoan; gui: Gui<MoLai>; dong: () => void; bao: Bao }) {
   const id = useId();
   const form = useForm<MoLai>({ resolver: zodResolver(moLaiSchema), defaultValues: { temporary_password: "" } });
   const sai = form.formState.errors.temporary_password?.message;
-  return <FormMenu form={form} ten={`Mở lại ${t.display_name}`} nut="Xác nhận mở lại" gui={luu.mutateAsync} {...loi}
+  return <FormMenu form={form} ten={`Mở lại ${t.display_name}`} nut="Xác nhận mở lại" gui={gui} {...loi}
     cacO={["temporary_password"]} dong={dong} daLuu={() => {
       bao(`Đã mở lại tài khoản ${t.display_name}. Người ấy đăng nhập bằng mật khẩu tạm và phải đổi ngay ở lần đăng nhập ấy.`);
       dong();
@@ -84,72 +87,116 @@ function FormMoLai({ t, dong, bao }: { t: TaiKhoan; dong: () => void; bao: Bao }
   </FormMenu>;
 }
 
-function TheTaiKhoan({ t, chinhMinh, nguoiTrong, bao }: { t: TaiKhoan; chinhMinh: boolean; nguoiTrong?: Nguoi[]; bao: Bao }) {
+// Một ngăn cho một việc trên một tài khoản (NV2-07): form là dialog, hỏi lại là alertdialog; đang gửi thì không đóng được.
+function NganViec({ ten, hoi, mo, dong, ban, veDau, children }: {
+  ten: string; hoi?: string; mo: boolean; dong: () => void; ban: boolean; veDau: VeDau; children: ReactNode;
+}) {
+  return <NganDay open={mo} onOpenChange={(open) => { if (!open && !ban) dong(); }} role={hoi ? "alertdialog" : "dialog"}
+    tieuDe={ten} moTa={hoi} className={vungCham} focusThay={veDau}>{children}</NganDay>;
+}
+
+function DongTaiKhoan({ t, chinhMinh, nguoiTrong, bao, veDau }: {
+  t: TaiKhoan; chinhMinh: boolean; nguoiTrong?: Nguoi[]; bao: Bao; veDau: VeDau;
+}) {
   const [sua, setSua] = useState<Sua>(null);
-  const tuChoi = useTuChoi(t.account_id);
-  const khoa = useKhoa(t.account_id);
+  const duyet = useDuyet(t.account_id), tuChoi = useTuChoi(t.account_id), khoa = useKhoa(t.account_id), moLai = useMoLai(t.account_id);
+  const ban = duyet.isPending || tuChoi.isPending || khoa.isPending || moLai.isPending;
   const dong = () => setSua(null);
-  const nut = (ma: Exclude<Sua, null>, chu: string) =>
-    <Button variant="outline" aria-label={`${chu} ${t.display_name}`} onClick={() => setSua(ma)}>{chu}</Button>;
-  return <li className="space-y-3 border-b py-4 last:border-0">
-    <h4 className="font-medium">{t.display_name}</h4>
-    <p className="text-sm text-muted-foreground">
-      Số điện thoại: {t.phone ?? "Chưa có"} · Gmail: {t.email ?? "Chưa có"}{t.role_code && ` · Vai: ${tenVai(t.role_code)}`} · Đăng ký ngày {ngay(t.created_at)}
-    </p>
-    {!sua && <div className="flex gap-2">
-      {t.status === "cho_duyet" && <>{nut("duyet", "Duyệt")}{nut("tu-choi", "Từ chối")}</>}
+  const ten = t.display_name;
+  // Trạng thái đã đổi ở máy khác thì đọc lại đưa dòng sang nhóm khác và form mất theo; lời báo phải ở lại ngăn.
+  const kiemTra = <B,>(gui: Gui<B>): Gui<B> => async (body) => {
+    const r = await gui(body);
+    if (!r.ok && r.failure.kind === "rejected" && r.failure.code.startsWith("account_not_")) bao(loiNhanVien(r.failure));
+    return r;
+  };
+  const nut = (ma: Exclude<Sua, null>, chu: string, chinh = false) =>
+    <Button variant={chinh ? "default" : "outline"} aria-label={`${chu} ${ten}`} onClick={() => { bao(null); setSua(ma); }}>{chu}</Button>;
+  const ngan = { dong, ban, veDau };
+  return <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+    <div className="min-w-0 flex-1 basis-52">
+      <h3 className="font-medium break-words">{ten}</h3>
+      <p className="text-sm break-words text-muted-foreground">
+        Số điện thoại: {t.phone ?? "Chưa có"} · Gmail: {t.email ?? "Chưa có"}{t.role_code && ` · Vai: ${tenVai(t.role_code)}`} · Đăng ký ngày {ngay(t.created_at)}
+      </p>
+    </div>
+    <div className="ml-auto flex gap-2 empty:hidden">
+      {t.status === "cho_duyet" && <>{nut("tu-choi", "Từ chối")}{nut("duyet", "Duyệt", true)}</>}
       {t.status === "hoat_dong" && !chinhMinh && nut("khoa", "Khoá")}
       {t.status === "khoa" && nut("mo-lai", "Mở lại")}
-    </div>}
-    {sua === "duyet" && <FormDuyet t={t} nguoiTrong={nguoiTrong} dong={dong} bao={bao} />}
-    {sua === "tu-choi" && <FormXacNhan ten={`Từ chối ${t.display_name}`} nut="Xác nhận từ chối" gui={tuChoi.mutateAsync}
-      loiDan={`${t.display_name} sẽ không đăng nhập được; lần đăng ký vẫn được giữ trong danh sách.`} dong={dong}
-      daLuu={() => { bao(`Đã từ chối ${t.display_name}.`); dong(); }} />}
-    {sua === "khoa" && <FormXacNhan ten={`Khoá ${t.display_name}`} nut="Xác nhận khoá" gui={khoa.mutateAsync}
-      loiDan={`Mọi phiên đăng nhập của ${t.display_name} kết thúc ngay; tài khoản vẫn ở danh sách và mở lại được.`} dong={dong}
-      daLuu={() => { bao(`Đã khoá tài khoản ${t.display_name}.`); dong(); }} />}
-    {sua === "mo-lai" && <FormMoLai t={t} dong={dong} bao={bao} />}
+    </div>
+    <NganViec ten={`Duyệt ${ten}`} mo={sua === "duyet"} {...ngan}>
+      <FormDuyet t={t} nguoiTrong={nguoiTrong} gui={kiemTra(duyet.mutateAsync)} dong={dong} bao={bao} /></NganViec>
+    <NganViec ten={`Từ chối ${ten}`} mo={sua === "tu-choi"} {...ngan}
+      hoi={`${ten} sẽ không đăng nhập được; lần đăng ký vẫn được giữ trong danh sách.`}>
+      <FormXacNhan ten={`Từ chối ${ten}`} nut="Xác nhận từ chối" gui={() => kiemTra<void>(tuChoi.mutateAsync)()} dong={dong}
+        daLuu={() => { bao(`Đã từ chối ${ten}.`); dong(); }} /></NganViec>
+    <NganViec ten={`Khoá ${ten}`} mo={sua === "khoa"} {...ngan}
+      hoi={`Mọi phiên đăng nhập của ${ten} kết thúc ngay; tài khoản vẫn ở danh sách và mở lại được.`}>
+      <FormXacNhan ten={`Khoá ${ten}`} nut="Xác nhận khoá" gui={() => kiemTra<void>(khoa.mutateAsync)()} dong={dong}
+        daLuu={() => { bao(`Đã khoá tài khoản ${ten}.`); dong(); }} /></NganViec>
+    <NganViec ten={`Mở lại ${ten}`} mo={sua === "mo-lai"} {...ngan}>
+      <FormMoLai t={t} gui={kiemTra(moLai.mutateAsync)} dong={dong} bao={bao} /></NganViec>
   </li>;
 }
 
-function Nhom({ ten, ds, chinhMinh, nguoiTrong, bao }: {
-  ten: string; ds: TaiKhoan[]; chinhMinh?: number; nguoiTrong?: Nguoi[]; bao: Bao;
+// Nhóm chọn một lần lúc ngăn có dữ liệu: duyệt xong người cuối thì vẫn đứng ở *Chờ duyệt* (0), không tự nhảy nhóm.
+function CacNhom({ ds, chinhMinh, nguoiTrong, bao, veDau }: {
+  ds: TaiKhoan[]; chinhMinh?: number; nguoiTrong?: Nguoi[]; bao: Bao; veDau: VeDau;
 }) {
-  const id = useId();
-  return <section aria-labelledby={id}><Card className={theSatMep}><CardContent className="space-y-2">
-    <h3 id={id} className="text-base font-semibold">{ten}</h3>
-    {ds.length === 0 ? <p>Không có tài khoản nào.</p> : <ul>{ds.map((t) =>
-      <TheTaiKhoan key={t.account_id} t={t} chinhMinh={t.person_id !== null && t.person_id === chinhMinh}
-        nguoiTrong={nguoiTrong} bao={bao} />)}</ul>}
-  </CardContent></Card></section>;
+  const [nhom, chon] = useState<string>(() => ds.some((t) => t.status === "cho_duyet") ? "cho_duyet" : "hoat_dong");
+  const trong = ds.filter((t) => t.status === nhom);
+  return <>
+    <BoChonLocCham nhan="Nhóm tài khoản" dangChon={nhom} chon={chon} className="grid grid-cols-4 gap-1 [&_button]:h-auto [&_button]:min-w-0 [&_button]:px-1 [&_button]:py-1"
+      cacMuc={nhomTaiKhoan.map((n) => ({ ma: n.status, ten: <span className="flex flex-col leading-5">{n.ten}{" "}
+        <span className="text-base tabular-nums">{ds.filter((t) => t.status === n.status).length}</span></span> }))} />
+    <section aria-label={nhomTaiKhoan.find((n) => n.status === nhom)!.ten}>
+      {trong.length === 0 ? <p>Không có tài khoản nào.</p> : <ul className="divide-y border-y">{trong.map((t) =>
+        <DongTaiKhoan key={t.account_id} t={t} chinhMinh={t.person_id !== null && t.person_id === chinhMinh}
+          nguoiTrong={nguoiTrong} bao={bao} veDau={veDau} />)}</ul>}
+    </section>
+  </>;
 }
 
-export function TaiKhoanNhanVien({ query }: { query: ReturnType<typeof useTaiKhoan> }) {
+function NoiDungTaiKhoan({ query }: { query: QTaiKhoan }) {
   const nguoi = useNguoi();
   const phien = usePhien();
+  const than = useRef<HTMLDivElement>(null);
   const [thongBao, bao] = useState<string | null>(null);
   const data = query.data;
   const chinhMinh = phien.data?.ok ? phien.data.data.person_id : undefined;
   // Gắn được: người chưa có tài khoản và không phải chủ quán — cờ chủ quán không có đường qua màn duyệt (ADR-109 điểm 3).
   const daCo = new Set(data?.accounts.map((t) => t.person_id));
   const nguoiTrong = nguoi.data?.people.filter((p) => !p.is_owner && !daCo.has(p.person_id));
-  return <section id="tai-khoan" aria-labelledby="tai-khoan-title" className="space-y-6">
-    <h2 id="tai-khoan-title" className={`text-xl font-semibold ${leChu}`}>Tài khoản</h2>
-    <div className={`space-y-6 ${leChu}`}>
-      {(query.isPending || phien.isPending) && !query.isError &&
-        <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách tài khoản…"}</p>}
-      {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách tài khoản.
-        {data ? ` Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử lại."}
-        {thongBao && " Đã ghi, chưa cập nhật được dữ liệu."}
-      </AlertDescription></Alert>}
-      <Button variant="outline" disabled={query.isFetching || nguoi.isFetching}
-        onClick={() => { void query.refetch(); void nguoi.refetch(); }}>Đọc lại danh sách</Button>
-      {thongBao && <p role="status">{thongBao}</p>}
-      {data && !phien.isPending && query.isFetching && <p role="status">Đang đọc lại danh sách tài khoản…</p>}
-    </div>
-    {data && !phien.isPending && <>
-      {nhomTaiKhoan.map((n) => <Nhom key={n.status} ten={n.ten} ds={data.accounts.filter((t) => t.status === n.status)}
-        chinhMinh={chinhMinh} nguoiTrong={nguoiTrong} bao={bao} />)}
-    </>}
+  return <div ref={than} data-component="NganTaiKhoan" className="space-y-3">
+    {(query.isPending || phien.isPending) && !query.isError &&
+      <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách tài khoản…"}</p>}
+    {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách tài khoản.
+      {data ? ` Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN", gioVN)}.` : " Hãy thử lại."}
+      {thongBao?.startsWith("Đã ") && " Đã ghi, chưa cập nhật được dữ liệu."}
+    </AlertDescription></Alert>}
+    {thongBao && <p role="status">{thongBao}</p>}
+    {data && !phien.isPending && <CacNhom ds={data.accounts} chinhMinh={chinhMinh} nguoiTrong={nguoiTrong} bao={bao}
+      veDau={() => than.current?.querySelector("button")} />}
+    {data && !phien.isPending && query.isFetching && <p role="status" className="text-sm text-muted-foreground">Đang đọc lại danh sách tài khoản…</p>}
+    <Button variant="outline" disabled={query.isFetching || nguoi.isFetching}
+      onClick={() => { void query.refetch(); void nguoi.refetch(); }}>Đọc lại danh sách</Button>
+  </div>;
+}
+
+/** Dòng *Tài khoản đăng nhập* ở trang chính và ngăn bốn nhóm (NV2-07, ADR-172). Người và phiên chỉ đọc khi mở ngăn. */
+export function TaiKhoanNhanVien({ query, mo, datMo, focusThay }: { query: QTaiKhoan; mo: boolean; datMo: (mo: boolean) => void; focusThay?: VeDau }) {
+  const id = useId();
+  const dem = (s: string) => query.data!.accounts.filter((t) => t.status === s).length;
+  return <section aria-labelledby={id} data-component="TaiKhoanNhanVien" className="space-y-3">
+    <h2 id={id} className={`text-xl font-semibold ${leChu}`}>Tài khoản đăng nhập</h2>
+    <button type="button" aria-haspopup="dialog" onClick={() => datMo(true)}
+      className={`flex min-h-16 w-full items-center gap-3 rounded-lg border bg-card px-3 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring ${theSatMep} max-sm:border-x-0`}>
+      <span className="min-w-0 flex-1"><span className="block font-medium">Duyệt, khoá, mở lại</span>{" "}
+        <span className="block text-sm text-muted-foreground">{query.isError ? "Chưa đọc được danh sách tài khoản"
+          : query.data ? `${dem("cho_duyet")} chờ duyệt · ${dem("hoat_dong")} đang làm · ${dem("khoa")} đã khoá` : "Đang đọc…"}</span></span>
+      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+    </button>
+    <NganDay open={mo} onOpenChange={datMo} tieuDe="Tài khoản đăng nhập" focusThay={focusThay}
+      className={`sm:max-w-2xl max-sm:h-[92dvh] max-sm:max-h-[92dvh] ${vungCham}`}><NoiDungTaiKhoan query={query} /></NganDay>
   </section>;
 }

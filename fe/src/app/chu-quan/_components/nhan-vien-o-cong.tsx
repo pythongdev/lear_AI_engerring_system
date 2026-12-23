@@ -22,7 +22,7 @@ export function NutOCong({ nguoi, o, huy = [], ngay, homNay, bao, chu, nhan, nut
   const baoCaHai = (m: string) => { setLoiBao(m); bao(m); };
   const hom = ngay === homNay;
   return <>
-    <Button type="button" variant={o ? "secondary" : "outline"} {...nut} className={cn("min-h-11 shrink-0 tabular-nums", nut?.className)} aria-label={nhan}
+    <Button type="button" variant={o ? "secondary" : "outline"} {...nut} className={cn("min-h-11 min-w-11 shrink-0 tabular-nums", nut?.className)} aria-label={nhan}
       onClick={() => { baoCaHai(""); setMo({ coO: !!o }); }}>{chu}</Button>
     <NganDay open={!!mo} onOpenChange={(open) => { if (!open) dong(); }} className={vungCham}
       tieuDe={`${nguoi.display_name} · ${hom ? "hôm nay " : ""}${ngayHien(ngay)}`}>
