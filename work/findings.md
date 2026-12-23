@@ -5543,3 +5543,56 @@ Chủ repo chọn 2026-12-23 *"Mở task L1 ở Ready"*: T-529 cập nhật file
 
 **Status:**
 Open
+
+### F-091 — Stop hook bị cắt ở giây 180 mà không nơi nào báo: 639/685 lượt từ 30/11 tới 15/12 không có phán quyết của gate
+
+**Problem:**
+2026-12-23 (Claude Code, lúc viết báo cáo hệ thống AI; đếm từ 156 nhật ký phiên Claude có trên máy, từ 2026-11-22). Hook Stop
+có hạn 180 giây (`.claude/settings.json`). Quá hạn thì nhật ký ghi `hook_cancelled` và lượt vẫn kết thúc bình thường. Từ
+2026-11-30 tới 2026-12-15 16:30 (giờ quán) có 685 lượt: 639 bị cắt, 36 kịp báo đỏ, 10 lỗi hook, **không lượt nào kịp báo
+xanh**. Cả đợt đo: 713 lượt bị cắt. Nguyên nhân: `be/internal/combo/combo_test.go` sửa dở, chưa commit, nằm ở thư mục chính từ
+25/11 tới 15/12, nên mọi lượt của mọi phiên phải chạy `be-check` (trung vị 266 giây trong tháng 12). Hết là nhờ lần nhập
+nhánh ngày 15/12 làm thư mục chính sạch, không phải vì ai sửa.
+
+**Impact:**
+155 lượt trong quãng ấy có sửa file mà không lần nào gate chạy xong: hook bị cắt, phiên cũng không gõ tay. Lần tới có file dở
+dưới `be/` hay `db/` ở thư mục chính thì lặp lại y như vậy. Rủi ro đã được đo từ 2026-11-12 (`T-324`, phần *Còn lại*: `be-check`
+208 giây, vượt hạn hook) nhưng nằm trong một việc đã đóng, nên brief không in ra cho phiên nào.
+
+**Decision / Fix:**
+Chưa chốt. Đề xuất (báo cáo `docs/private/report/AI-system/bao-cao-he-thong-ai-2026-12-23.md`, mục 4.1 và bước 5): ở chế độ
+hook, gate tự dừng trước hạn và trả lỗi *"chưa kiểm xong"* để phiên chạy tay, thay vì để bị cắt. Chỉ nâng hạn hook thì lượt có
+đổi backend hay database phải chờ khoảng 4–11 phút. Đo lại: lệnh ở mục 8 của báo cáo, `hook_cancelled` phải gần 0.
+
+**Related task:**
+Chưa có; liên quan `T-321`, `T-324`, `F-088`
+
+**Status:**
+Open
+
+### F-092 — Gate chỉ chạy test cho thay đổi chưa commit: chạy ngay sau khi commit hay nhập nhánh thì luôn xanh mà không test nào chạy
+
+**Problem:**
+2026-12-23 (Claude Code, cùng báo cáo với F-091). `scripts/verify.sh` gọi `be-check`, `fe-check`, `db-check` chỉ khi `git status`
+thấy thay đổi chưa commit ở vùng ấy. Từ khi các lane làm trong worktree riêng, hook Stop vẫn chấm thư mục chính, nơi không còn
+gì đổi: từ 2026-12-15 16:30, 169/174 lượt hook báo xanh không chạy test nào của be, fe hay db (chỉ `go vet`, `go build`, so code
+sqlc và `check-fe-rules`). Người nhập nhánh chạy lại gate theo `CLAUDE.md` §7.4 cũng gặp đúng chỗ hở này, vì nhập xong thì cây
+đã sạch.
+
+**Impact:**
+Nhánh chung có thể hỏng mà gate vẫn xanh. Lần trước là F-080 (`db-check` đỏ sáu ngày trên bản đã commit); Gate 1i chỉ bịt phần
+mã bất biến, không bịt chỗ hở chung này. Dòng `PASS gate` dễ bị đọc thành "test đã qua", dù mỗi dòng `SKIP` vẫn được in.
+Cùng họ, ngay 2026-12-23: file mới chưa `git add` thì Gate 1b chỉ in lời nhắc (đúng ADR-003), nên phiên viết báo cáo code thấy
+gate xanh; commit `b38373d3` xong thì Gate 1b đỏ ở nhánh chung cho mọi phiên, tới khi sửa ở `081bf96a`.
+
+**Decision / Fix:**
+Chưa chốt. Đề xuất (cùng báo cáo, mục 4.2 và bước 6): khi test xanh thì ghi mã băm nội dung của `be/`, `db/`, `fe/` vào một chỗ
+dùng chung cho mọi worktree; gate và hook commit so mã ấy thay vì so `git status`. Bản thử tính mã băm mất 0,1 giây; 60 commit
+gần nhất trên `P4A-01` chỉ có 11 nội dung khác nhau ở ba thư mục, nên số lượt chạy test giảm chứ không tăng. Đổi cách gate
+hoạt động nên cần ADR.
+
+**Related task:**
+Chưa có; liên quan `F-080`, `T-465`
+
+**Status:**
+Open
