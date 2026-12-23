@@ -1,26 +1,26 @@
 <a id="top"></a>
-# Sổ mô tả — trang Tổng quan `/chu-quan` theo bản thử v3 (`TQ3-01`…`TQ3-16`)
+# Sổ mô tả — trang Tổng quan `/chu-quan` theo bản thử v3 (`TQ3-01`…`TQ3-23`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-23 bởi T-531**.
 Lane **TQ3**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
 
-**Bản thiết kế — nguồn so duy nhất của lane:** [tong-quan-ui-ux-pro-max-v3.html][v3] (lượt bốn, T-532; lane mở trên commit `86aca9c4`). Bản [v2][v2] là bản
+**Bản thiết kế — nguồn so duy nhất của lane:** [tong-quan-ui-ux-pro-max-v3.html][v3] (lượt năm, T-533; lane mở trên commit `86aca9c4`). Bản [v2][v2] là bản
 trang thật đang theo (T-510), chỉ để so. Mở ở 390 px, bật *Hiện tên các khối* để gọi đúng tên khối (`data-component`), thử cả
 hai *Lúc xem* (*Đang bán, 08:40* · *Hết giờ bán, 11:20*), sáng và tối, mọi ngăn. Từ lượt bốn, v3 đã theo
 lời *bàn đợi 10 phút*.
 
 <a id="luot-bon"></a>
-## Lượt bốn 2026-12-23 (T-532) — đọc trước khi nhận bước
+## Lượt bốn và năm 2026-12-23 (T-532, T-533) — đọc trước khi nhận bước
 
 Chủ repo đưa *Nguyên liệu* và *Con người* lên đầu, và thêm giờ về, tiền công theo giờ, tiền nguyên liệu, lời lãi trong ngày
-([shop-facts][sf] §8.6 điểm 7–10, [ADR-175][adr] *Sửa đổi*). Với lane:
+([shop-facts][sf] §8.6 điểm 7–14, [ADR-175][adr] *Sửa đổi*). Với lane:
 
 - **Thứ tự khối** đổi theo ADR-175 *Sửa đổi*. *Lúc này* của TQ3-01 đứng sau hai khối ấy: TQ3-03 đặt *Nguyên liệu* đầu trang, TQ3-04 đặt
   *Con người* ngay sau. Không bước nào phải làm lại nội dung.
-- **TQ3-04 giữ phạm vi cũ** (giờ hẹn đến, giờ thực đến). Cột *Về* và *Tiền công* **không** dựng khi chưa có lời.
-- **Phần mới chưa có bước.** Giờ hẹn về, giờ thực về, mức mỗi giờ, tiền công (U-154) và lời lãi, tổng tiền nguyên liệu, phần trăm (U-155)
-  đều cần lược đồ hoặc hợp đồng mới. Có lời thì mở bước L2 cho backend trước, rồi bước FE; khối `LoiLaiNgay` và ngăn *Tiền nguyên liệu* của
-  v3 là bản so. FE không cộng tiền, không tính phần trăm tiền công.
+- **TQ3-04 giữ phạm vi cũ** (giờ hẹn đến, giờ thực đến). Cột *Về* và *Tiền công* là của TQ3-22, chờ backend.
+- **Phần mới là TQ3-17…TQ3-23**, mở ở T-533 khi chủ repo đã chốt cách tính (U-154, U-155 đóng). Làm sau TQ3-15, **trước** TQ3-16 vì
+  TQ3-16 nghiệm thu cả trang. TQ3-17…TQ3-21 không chạm `fe/` nên chạy sớm hơn được, song song với bước FE. Bản so: khối `NguyenLieu`,
+  `ConNguoi`, `LoiLaiNgay`, ngăn *Tiền nguyên liệu*, *Giờ làm và việc từng người*, *Điện, nước, wifi* của v3.
 
 ## Lời đã có và cách đọc
 
@@ -99,6 +99,7 @@ FE không cộng tiền, không đoán số bánh, không chép ngưỡng luật
 Backend, song song được với năm bước trên: `TQ3-06` → `TQ3-07` → `TQ3-08` → `TQ3-09` → `TQ3-10` → `TQ3-11` (TQ3-10 dùng phép đếm
 của TQ3-09; TQ3-11 dùng phép đếm của TQ3-08).
 FE cần backend: `TQ3-12` (sau 02, 05, 09) → `TQ3-13` (sau 08) → `TQ3-14` (sau 03, 04, 06, 07, 10, 13) → `TQ3-15` (sau 11, 14) → `TQ3-16`.
+**Lượt năm (T-533):** `TQ3-17` → `TQ3-18` → `TQ3-19` → `TQ3-20` → `TQ3-21` (backend, song song được với FE) → `TQ3-22` → `TQ3-23` → rồi mới `TQ3-16`.
 
 Nhánh `VH3` nhập về `P4A-01` 2026-12-23, hợp đồng lên `0.125.0`: bước BE đầu tiên xem phiên bản trên nền lúc nhận việc rồi mới tăng.
 
@@ -351,7 +352,97 @@ hợp đồng và type như TQ3-06.
 - A3 — Dòng §1 · §2 · §4 viết lại thành một mô tả v3, bỏ câu cũ; hàm và component chết đã gỡ; sổ chuyển sang `work/backlog_done/`, sửa dòng §2
   của `CLAUDE.md`. `./scripts/gate.sh` xanh.
 
-**Ai làm.** Claude; L1. **Scope.** `fe/src/app/chu-quan/`, `docs/product/4-fe/01-khung-fe.md`, `CLAUDE.md`, `work/`.
+**Ai làm.** Claude; L1, **sau TQ3-23**. **Scope.** `fe/src/app/chu-quan/`, `docs/product/4-fe/01-khung-fe.md`, `CLAUDE.md`, `work/`.
+
+<a id="tq3-17"></a>
+## TQ3-17 — Thiết kế giờ về, mức mỗi giờ, khoản tháng và lời lãi
+
+**Vì sao.** Bốn bước sau chạm lược đồ, tiền và hợp đồng; nền hôm nay thiếu chỗ cất: `attendance_day` chỉ có `arrived_at` và không cho sửa,
+`arrival_notice` chỉ có giờ đến, `person` chỉ có nhịp trả, khoản chi không biết hoá đơn thuộc tháng nào.
+
+**Acceptance.**
+- A1 — Một ADR trả lời: giờ quán hẹn về nằm ở đâu (cùng tin giờ đến, hay giờ mặc định của người) và ai sửa; giờ thực về ghi thêm vào ô đã
+  tick thế nào khi giờ đến đang không sửa được; mức mỗi giờ đổi giữa chừng thì gợi ý của ngày cũ theo mức nào; một khoản chi mang
+  *tháng của hoá đơn* thế nào, loại chi nào chia theo tháng.
+- A2 — ADR ghi công thức lời lãi với từng khoản **vào** hay **không vào**, không khoản nào trừ hai lần: tiền mua của thứ có theo dõi lượng không
+  trừ vì đã trừ theo lượng dùng; tạm ứng không trừ vì đã nằm trong tiền công. Tiền thưởng, marketing, đồ mua không theo dõi lượng: lời
+  chưa nói, **hỏi chủ repo**, không tự chọn.
+- A3 — `quality/invariants.md`: I-025 thêm vế *lời lãi dùng lượng dùng, tính lúc đọc, không cất*; I-051 giữ *sổ tiền công không nối két*, thêm vế
+  số gợi ý không tự thành dòng sổ; I-029 bỏ hai câu *còn chờ lời* về lãi/lỗ ngày. Mọi vế không phải lời ghi là suy ra.
+
+**Ai làm.** Claude; L1. **Scope.** `docs/decisions.md`, `quality/invariants.md`, `docs/product/99-unknowns.md`, `master_plan/shop-facts.md`.
+
+<a id="tq3-18"></a>
+## TQ3-18 — DB: giờ quán hẹn về, giờ thực về, mức mỗi giờ
+
+**Acceptance.** (test trước, ở `db/tests/`)
+- A1 — Migration theo ADR của TQ3-17, có đường lùi; ô cũ và người cũ giữ `NULL`, không suy giờ về từ lúc máy ghi. Giờ về không trước giờ đến.
+- A2 — Mức mỗi giờ là số nguyên đồng > 0, chỉ người làm có; ghi giờ về và đổi mức đều có vết (QD-52). Vai ghi chỉ được đúng cột cần.
+- A3 — File lược đồ mới ở `docs/product/2-db/`, dòng §2 `CLAUDE.md`, thứ tự migration; `./scripts/db-check.sh` xanh.
+
+**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `db/`, `docs/product/2-db/`, `CLAUDE.md`.
+
+<a id="tq3-19"></a>
+## TQ3-19 — BE: ghi giờ về, đặt mức mỗi giờ, gợi ý tiền công
+
+**Acceptance.** (test trước)
+- A1 — Cửa ghi giờ hẹn về, giờ thực về và mức mỗi giờ, lớp `chu_quan`; sửa có lý do khi ADR đòi.
+- A2 — Cửa đọc một ngày trả cho từng người bốn mốc, số phút làm, số phút làm thêm, mức, `suggested_wage_vnd` và số đã điền nếu có; kèm tổng.
+  Gợi ý = phút từ giờ thực đến tới giờ thực về × mức ÷ 60. Chưa về thì tính tới giờ hẹn về và nói là tạm tính; thiếu giờ đến, mức, hay
+  cả hai giờ về thì `null`, không phải 0. Test: đến sớm, đến muộn, làm thêm, chưa về, thiếu từng thứ, làm tròn đồng.
+- A3 — Số gợi ý **không** tự ghi vào `wage_entry`; `POST /wage-entries` giữ nguyên. Tổng nói rõ mấy người chưa tính được. Bx-1, Bx-2.
+
+**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/chamcong/`, `tiencong/`, `tingioden/` theo ADR, hợp đồng và type như
+TQ3-06.
+
+<a id="tq3-20"></a>
+## TQ3-20 — DB và BE: điện, nước, wifi theo ngày và theo tháng
+
+**Acceptance.** (test trước)
+- A1 — Loại chi đánh dấu được là *trả theo tháng*; khoản của loại ấy mang tháng của hoá đơn. Khoản cũ không bị đoán tháng.
+- A2 — Cửa đọc một tháng trả từng khoản: số cả tháng, số mỗi ngày (chia số ngày của tháng), và *đã ghi hoá đơn* hay *tạm theo tháng trước*; kèm
+  tổng. Tháng trước cũng chưa có thì `null` và nói chưa có số. Test: tháng 28, 30, 31 ngày; ghi hoá đơn rồi thì mọi ngày đổi theo; sửa, xoá
+  mềm hoá đơn.
+- A3 — Phép đối soát két không đổi: hoá đơn vẫn trừ két của ngày người ghi khai (I-021, I-029). Bx-1, Bx-2.
+
+**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `db/`, `docs/product/2-db/`, `be/internal/khoanchi/`, hợp đồng và type như TQ3-06.
+
+<a id="tq3-21"></a>
+## TQ3-21 — BE: tiền nguyên liệu và lời lãi của một ngày
+
+**Acceptance.** (test trước)
+- A1 — Cửa đọc trả tiền bán, từng khoản chi (tiền · phần trăm trên tiền bán · tạm tính hay đã chốt), lãi, đúng công thức ở ADR của TQ3-17. Tiền
+  bán trừ mọi khoản bằng đúng lãi; khi lãi ≥ 0 các phần trăm cộng lại đúng 100. Tiền bán bằng 0 thì phần trăm `null`. Lãi âm trả số âm.
+- A2 — Tiền nguyên liệu từng thứ: lượng dùng × giá mua gần nhất; chưa ghi lượng hôm nay thì theo mức dùng 7 ngày và nói là dự tính; thứ
+  chưa có giá liệt kê riêng, không tính 0. Kèm tiền đã mua hôm nay từng thứ và phần trăm trong tiền nguyên liệu.
+- A3 — Tiền công: người đã điền dùng số đã điền, còn lại dùng gợi ý. Không cất con số tính ra (I-025). Bx-1, Bx-2.
+
+**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/` hoặc gói ADR chọn, hợp đồng và type như TQ3-06.
+
+<a id="tq3-22"></a>
+## TQ3-22 — *Con người*: bốn mốc giờ, tiền công gợi ý, chỗ nhập
+
+**Acceptance.**
+- A1 — Mỗi người một dòng đủ giờ thực và giờ hẹn cho cả đến và về, tiền công và mức mỗi giờ; *Chưa về* khi chưa có giờ. Số đã điền ghi *đã điền*,
+  số gợi ý thì có câu *Máy gợi ý từ giờ làm, chủ quán điền số*. Hết giờ bán có lối *Điền tiền công hôm nay*. Test.
+- A2 — Ngăn *Giờ làm và việc từng người*: sớm · muộn · làm thêm bao nhiêu phút, đã làm bao lâu, mức, gợi ý; giữ phần việc của TQ3-04, không
+  xếp hạng. Test.
+- A3 — Nhập được giờ hẹn về, giờ thực về, mức mỗi giờ ở `/chu-quan/nhan-vien` và `/chu-quan/hom-nay`; ô điền tiền công ở *Hôm nay* hiện gợi ý bên
+  cạnh, không tự điền. Test. Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-04, thêm `fe/src/app/chu-quan/nhan-vien/`, `hom-nay.tsx`.
+
+<a id="tq3-23"></a>
+## TQ3-23 — *Tiền nguyên liệu* và *Lời lãi trong ngày*
+
+**Acceptance.**
+- A1 — Trong *Nguyên liệu*: tiền đã mua, tiền dùng cả ngày, ba thứ tốn tiền nhất; ngăn *Tiền nguyên liệu* hai tab có tiền và phần trăm từng thứ. Test.
+- A2 — Khối *Lời lãi trong ngày* đứng sau *Con người*: lãi hay lỗ bằng chữ, thanh chia có tên và phần trăm từng khoản, khoản nào tạm tính thì nói. FE
+  không cộng, không tính phần trăm. Test lãi, lỗ, thiếu số.
+- A3 — Ngăn *Điện, nước, wifi*: tháng này và tháng trước, mỗi ngày và cả tháng, *đã ghi hoá đơn* hay *tạm theo tháng trước*; lối ghi hoá đơn ở
+  Khoản chi, và ô chọn tháng của hoá đơn ở đó. Test. Ax-1…Ax-3.
+
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-03, thêm file mới của khối và `/chu-quan/khoan-chi`.
 
 [v3]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html
 [v2]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v2.html

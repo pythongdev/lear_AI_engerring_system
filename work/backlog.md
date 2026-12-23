@@ -108,7 +108,14 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TQ3-13 **Tổng quan chưa có khối *Giờ có khách*** — L1, Codex làm, Claude duyệt, sau TQ3-08, TQ3-12, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-13)
 - [ ] TQ3-14 **Tổng quan chưa có khối *Chuẩn bị ngày mai*** — L1, Codex làm, Claude duyệt, sau TQ3-06, TQ3-07, TQ3-10, TQ3-13, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-14)
 - [ ] TQ3-15 **Chưa có khối *Hiệu quả và đề xuất*, còn khối *N việc cần để ý*** — L1, Codex làm, Claude duyệt, sau TQ3-11, TQ3-14, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-15)
-- [ ] TQ3-16 **Trang Tổng quan chưa được nghiệm thu so với v3** — L1, Claude, sau TQ3-15, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-16)
+- [ ] TQ3-17 **Chưa có thiết kế cho giờ về, mức mỗi giờ, khoản tháng và công thức lời lãi** — L1, Claude, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-17)
+- [ ] TQ3-18 **Database chưa có giờ quán hẹn về, giờ thực về, mức mỗi giờ của từng người** — L2 (DB), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-18)
+- [ ] TQ3-19 **Backend chưa ghi được giờ về, chưa gợi ý tiền công theo giờ** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-18, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-19)
+- [ ] TQ3-20 **Điện, nước, wifi chưa xem được theo ngày và theo tháng** — L2 (DB + BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-20)
+- [ ] TQ3-21 **Chưa có cửa đọc tiền nguyên liệu và lời lãi của một ngày** — L2 (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-19, TQ3-20, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-21)
+- [ ] TQ3-22 **Con người chưa có giờ về, tiền công gợi ý và chỗ nhập** — L1, Codex làm, Claude duyệt, sau TQ3-04, TQ3-19, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-22)
+- [ ] TQ3-23 **Tổng quan chưa có tiền nguyên liệu và khối *Lời lãi trong ngày*** — L1, Codex làm, Claude duyệt, sau TQ3-21, TQ3-22, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-23)
+- [ ] TQ3-16 **Trang Tổng quan chưa được nghiệm thu so với v3** — L1, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-16)
 - [x] TKK-02 **Chưa có cửa đổi tên · số · Gmail, xoá tài khoản và sổ địa chỉ cho khách** — L2, Claude làm (Codex hết hạn mức, chủ repo chọn 2026-12-11), sau TKK-01, lane mở 2026-12-10 ở T-436 · [mô tả](#tkk-02)
 
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
@@ -156,6 +163,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] NV2-03 **Chưa tick công được ngay ở danh sách, phải mở hồ sơ tìm ngày** — L1, Codex làm, Claude duyệt, sau NV2-02, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-03); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): `NutOCong` + `FormHuyCong` dùng chung; 4 ca test *NV2-03*; Ax-2/Ax-3 dồn sang NV2-09
 - [x] NV2-02 **Nhân viên còn bốn thẻ số mỗi thẻ một nút Đọc lại và sáu dòng chi tiết mỗi người** — L1, Codex làm, Claude duyệt, sau NV2-01, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-02); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, nhánh `NV2`, chưa duyệt độc lập): `NguoiLamNhanVien` thay `TongQuanNhanVien` + bảng; test màn 180 đạt, 1 ca cột đánh giá tạm skip chờ NV2-04; Ax-2/Ax-3 (ảnh, đo Playwright) chưa chạy, gom ở NV2-09
 - [x] NV2-01 **Bản thiết kế Nhân viên v2 còn tám câu để mở, chưa có ADR đổi bố cục và dòng §2 chưa trỏ đích v2** — L1, Claude hỏi chủ repo, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-01); **xong 2026-12-22**: chủ repo chọn đề xuất ở cả tám câu, ADR-172, dòng §2 *đích v2*
+- [x] T-533 **Cách tính tiền công theo giờ và lời lãi trong ngày chưa có lời, phần mới của v3 chưa có bước** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-533); **xong 2026-12-23**: đóng U-154, U-155, bản thử lượt năm, mở TQ3-17…TQ3-23
 - [x] T-532 **Bản thử Tổng quan v3 chưa có nguyên liệu, con người ở đầu trang, chưa có giờ về, tiền công, lời lãi** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-532); **xong 2026-12-23**: bản thử lượt bốn, mở U-154, U-155, ADR-175 sửa thứ tự khối
 - [x] T-531 **Bản thử Tổng quan v3 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-23 theo phiếu của chủ repo · [chi tiết](#t-531); **xong 2026-12-23**: đóng U-152, U-153, ADR-175, sổ `work/backlog-tong-quan-v3.md`, mười sáu bước TQ3-01…TQ3-16 ở Ready
 - [x] T-530 **Bản thử Tổng quan v3 chưa bày đủ tuần/tháng, và câu đề xuất theo ngày chưa thử lần nào** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-530); **xong 2026-12-23**; U-152, U-153 đóng cùng ngày ở T-531
@@ -1235,6 +1243,24 @@ không có mã này nên rơi vào câu mặc định *"Chưa gửi được phi
 - A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì
   báo nhân viên; giỏ giữ nguyên. Chữ cụ thể do người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật). Test FE.
 - A2 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
+<a id="t-533"></a>
+### T-533 — Lời cho cách tính tiền công, lời lãi; bản thử lượt năm; bước TQ3-17…TQ3-23
+
+Chủ repo 2026-12-23 trả lời ba câu của T-532, rồi chọn bốn vế còn hở; nguyên văn ở `master_plan/shop-facts.md` §8.6 *Lượt bốn cùng ngày*. Chủ repo
+nói lane TQ3 đang chạy ở phiên khác nên task này không viết prompt và không chạm worktree `TQ3`. Thực hiện: Claude, worktree `../lean_wt/T-532`,
+nhánh `T-533`, nền `6e919564`; chỉ bản thử và tài liệu. Chưa có người duyệt độc lập.
+
+Acceptance viết trước khi làm:
+- A1 — U-154, U-155 đóng, lời có ngày và người nói; mỗi lời cũ bị thay hay còn đứng đều nói rõ ở chỗ của nó; cách đọc tách khỏi lời.
+- A2 — Bản thử tính đúng lời: giờ thực, làm thêm cùng mức, chữ *máy gợi ý, chủ quán điền*, lãi theo lượng dùng, điện nước theo ngày và tháng.
+- A3 — 390 px, sáng và tối, hai lúc xem: không tràn ngang, không điều khiển dưới 44 px, không lỗi trang; các khoản cộng bằng tiền bán, phần trăm
+  cộng bằng 100.
+- A4 — Mỗi thứ mới của v3 có bước nhận, có mức và thứ tự; gate xanh.
+
+**Đã kiểm.** Playwright 390 px, hai lúc xem × sáng/tối: 0 tràn ngang (bốn chỗ máy báo là chữ ẩn cho trình đọc màn hình), 0 điều khiển dưới 44 px, 0
+lỗi trang, mọi ngăn mở và đóng đúng. Hết giờ bán: 6.487.000 = 3.495.900 + 658.150 + 100.000 + 40.000 + 2.192.950 đ; 54 + 10 + 1 + 1 + 34 =
+100%. Đang bán: lãi 365.950 đ, 8%. Số là minh hoạ. Script và ảnh: `../lean_wt/_claude_logs/T-533/` (ngoài repo).
+
 <a id="t-532"></a>
 ### T-532 — Tổng quan v3 lượt bốn: nguyên liệu và con người lên đầu, giờ về, tiền công, lời lãi
 
@@ -1253,7 +1279,7 @@ màn hình), 0 điều khiển dưới 44 px, 0 lỗi trang, mọi ngăn mở v�
 40.000 + 2.292.950 đ; 54 + 10 + 1 + 35 = 100%. Theo tiền mua: lãi 3.882.850 đ, 60%. Ca lỗ thử bằng cách tăng khoản chi. Số là minh hoạ. Script và
 ảnh: `../lean_wt/_claude_logs/T-532/` (ngoài repo).
 
-**Còn lại:** lời cho U-154, U-155, rồi mở bước cho lane TQ3 ([ghi chú](backlog-tong-quan-v3.md#luot-bon)).
+**Còn lại:** không; T-533 nhận lời và mở bước.
 
 <a id="t-531"></a>
 ### T-531 — Mở lane TQ3 chuyển bản thử Tổng quan v3 thành code

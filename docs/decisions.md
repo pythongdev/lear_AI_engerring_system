@@ -10645,7 +10645,8 @@ nhánh `VH3` đã dùng.
 **Sửa đổi 2026-12-23 (T-532, lời chủ repo: `master_plan/shop-facts.md` §8.6 điểm 7).** Thứ tự ở điểm 1 đổi thành: Đầu trang → *Nguyên liệu*
 → *Con người* → *Lời lãi trong ngày* → *Lúc này* → *Doanh thu hôm nay* (*Tổng kết ngày*) → *Giờ có khách* → *Thời tiết* → *Chuẩn bị ngày mai* →
 *Hiệu quả và đề xuất* → *Tuần này, tháng này*. *Lời lãi trong ngày* là khối mới; đặt nó sau *Con người* là chọn của Claude, vì nó cộng hai
-khối trên. Giờ về, tiền công theo giờ và lời lãi chưa thi công tới khi U-154, U-155 có lời; các điểm khác giữ nguyên.
+khối trên. Cách tính giờ về, tiền công và lời lãi chủ
+repo chốt cùng ngày (T-533, §8.6 điểm 11–14); thiết kế của phần ấy là ADR riêng viết ở `TQ3-17`. Các điểm khác giữ nguyên.
 
 **Applies to:** `T-531` · `T-532` · `TQ3-01`…`TQ3-16` (`work/backlog-tong-quan-v3.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
 `docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan`, §6 hàng *Nhìn gọn*.

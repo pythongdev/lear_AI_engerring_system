@@ -176,17 +176,8 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   một Gmail chưa từng được xác nhận); cho xoá mà không để lại số hay Gmail nào (đổi CHECK của TKK-01); hay từ chối bằng một mã
   riêng và bảo khách xác nhận Gmail trước. Ai trả lời: chủ repo. Chặn gì: hành vi xoá của loại tài khoản này ở TKK-02 và lời
   hiện ở TKK-03; không chặn các cửa khác.
-<a id="u-154"></a>
-- **U-154** — Tiền công theo giờ của mỗi người tính thế nào? (Mở 2026-12-23, Claude, T-532; lời ở `master_plan/shop-facts.md` §8.6 điểm
-  8–9.) Bốn vế: (1) số giờ tính từ **giờ thực** đến tới giờ thực về, hay theo **giờ hẹn** — tính theo giờ thực thì đến muộn là ít tiền
-  hơn, khác lời `C32`; (2) đến sớm hoặc về muộn hơn giờ hẹn có được tính thêm không; (3) máy tự tính rồi chủ quán sửa được, hay máy chỉ
-  gợi ý bên cạnh số chủ quán tự điền như §8.12 điểm 5; (4) người trả theo tháng có tính theo giờ không. Mức mỗi giờ từng người do chủ
-  quán đặt. Ai trả lời: chủ repo. Chặn gì: cột tiền công, giờ về và khoản *Tiền công* của lời lãi ở lane TQ3; không chặn giờ đến.
-<a id="u-155"></a>
-- **U-155** — Lời lãi trong ngày trừ những khoản nào? (Mở 2026-12-23, Claude, T-532; `E47`, §8.6 điểm 10.) Hai vế: (1) tiền nguyên liệu
-  là tiền **đã mua** hôm ấy hay tiền của **lượng đã dùng** (lượng dùng nhân giá mua gần nhất) — ngày mua cho nhiều ngày thì hai cách ra
-  hai số rất khác; (2) điện, nước, wifi trả theo tháng có chia đều vào từng ngày không. Ai trả lời: chủ repo. Chặn gì: khối *Lời lãi
-  trong ngày* ở lane TQ3.
+**Ngày 2026-12-23, T-532 mở U-154 và U-155 — đóng cùng ngày (T-533)** khi chủ repo trả lời trong hội thoại và chọn trong câu hỏi có sẵn
+phương án. Lời đã vào `master_plan/shop-facts.md` §8.6 điểm 11–14. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-23, T-530 mở U-152 và U-153 — đóng cùng ngày (T-531)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
 Lời đã vào `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-23* điểm 3–5. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-21, T-519 mở U-140…U-151 — đóng cùng ngày** khi chủ repo chọn trong câu hỏi có sẵn phương án (ba lượt).
@@ -237,6 +228,13 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo trả lời 2026-12-23 (T-533), trong hội thoại và trong câu hỏi có sẵn phương án** — lời ở `master_plan/shop-facts.md` §8.6 điểm
+11–14. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán.
+<a id="u-154"></a>**U-154** — tiền công theo giờ của mỗi người tính thế nào: tính *"Từ giờ thực đến"* tới giờ thực về; làm thêm *"Cùng mức mỗi
+giờ"*; *"Máy gợi ý, chủ quán điền"*.
+<a id="u-155"></a>**U-155** — lời lãi trong ngày trừ những khoản nào: nguyên liệu *"tính theo lượng đã dùng"*; điện, nước, wifi *"Chia đều, tạm
+theo tháng trước"*, xem được theo ngày và tổng tháng.
 
 **Chủ repo chọn 2026-12-23 (T-531), trong câu hỏi có sẵn phương án** — lời ở `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-23* điểm
 3–5, cơ chế ở **ADR-175**. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán.
