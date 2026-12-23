@@ -51,3 +51,15 @@ it("T-483: gửi bị từ chối — câu báo dính ngay trên ThanhGio; gửi
   await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Đã gửi lượt gọi"));
   expect(document.querySelector(".qr-loi-gui")).toBeNull();
 });
+
+it("T-518: bàn chờ dọn từ chối lượt gọi — báo quán đang dọn, giỏ giữ nguyên món", async () => {
+  serverBackend(QR_BAN_3);
+  const trang = await BanPage({ params: Promise.resolve({ ma: "ma-cho-don" }) });
+  const b = clientBackend(undefined, () => ({ status: 409, body: { code: "dining_table_needs_cleaning", message: "x" } }));
+  render(<ApiProvider fetch={b.fetch}>{trang}</ApiProvider>);
+  them("Thêm Canh");
+  await guiBep();
+  const bao = await screen.findByRole("alert");
+  expect(bao.textContent).toBe("Bàn vừa thanh toán xong, quán đang dọn. Muốn gọi thêm, bạn vui lòng báo nhân viên.");
+  expect(document.querySelector('[data-component="ThanhGio"]')?.textContent).toContain("1 món");
+});

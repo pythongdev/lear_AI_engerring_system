@@ -130,7 +130,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 - [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
 - [ ] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](#t-517)
-- [ ] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](#t-518)
+- [x] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](#t-518); **xong 2026-12-24**: khách thấy *"Bàn vừa thanh toán xong, quán đang dọn. Muốn gọi thêm, bạn vui lòng báo nhân viên."*, giỏ giữ nguyên
 - [ ] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](#t-544)
 - [ ] T-545 **Hai mươi việc nằm mãi ở In Progress từ tháng 10–11, không ai biết việc nào thật sự còn dở** — L1 · Sonnet high (chỉ sổ việc), mở 2026-12-24, bước 14 của báo cáo ở T-535 · [chi tiết](#t-545)
 - [x] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538); **xong 2026-12-24**: `next-id.sh` giữ chỗ mã, `clean-up.sh` in danh sách để chủ repo dọn, sổ việc đã chuyển 321 dòng và 203 khối mô tả sang lưu trữ
@@ -1162,6 +1162,13 @@ không có mã này nên rơi vào câu mặc định *"Chưa gửi được phi
   người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật).
 - A2 — Test qua giao diện: khách gửi phiếu, backend trả 409 mã ấy, màn hiện câu mới, giỏ giữ nguyên món. Bỏ dòng vừa thêm thì test đỏ.
 - A3 — `./scripts/gate.sh` xanh.
+
+**Bàn giao (2026-12-24).** Thi công: phiên phụ `thi-cong`, Sonnet medium, 2 phút 33 giây, worktree `../lean_wt/T-518`. Duyệt: phiên chính (Opus) đọc diff và chạy lại test.
+- A1, A2 — ca *T-518: bàn chờ dọn từ chối lượt gọi — báo quán đang dọn, giỏ giữ nguyên món* ở `fe/src/app/ban/qr-loi-gui-dinh.test.tsx`: gửi phiếu qua giao diện, backend trả
+  409, so đúng nguyên văn câu mới, thanh giỏ còn *1 món*. Bỏ dòng `case` thì test đỏ, nhận lại câu cũ.
+- A3 — `./scripts/gate.sh` xanh, phần `fe` đóng dấu 2026-12-24 06:04.
+- Chưa xem bằng mắt ở 390 px trên backend thật; luồng 1 của T-540 đi qua đúng chỗ này. Câu chữ do phiên phụ đề xuất, chủ repo đổi được ở `loi-khach.ts`.
+
 <a id="t-512"></a>
 ### T-525 — Chủ quán không nhận ca vẫn lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền
 
