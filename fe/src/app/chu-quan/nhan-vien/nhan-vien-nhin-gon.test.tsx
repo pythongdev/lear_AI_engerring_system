@@ -98,18 +98,18 @@ describe("NV2-05 — lịch chấm công mọi bề rộng", () => {
 describe("NV-15 — việc trước số, thẻ sát mép, vùng chạm", () => {
   it("có tài khoản chờ duyệt thì dòng việc chờ đứng trước khối số và mở ngăn Tài khoản", async () => {
     moTrang();
-    const viec = await screen.findByRole("region", { name: "Việc cần xử lý" });
+    const viec = await screen.findByRole("region", { name: "Cần xử lý" });
     expect(within(viec).getByText(/1 tài khoản chờ duyệt/)).toBeTruthy();
     const so = screen.getByRole("heading", { name: "Người làm" });
     expect(viec.compareDocumentPosition(so) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.click(within(viec).getByRole("button", { name: "Xem tài khoản chờ duyệt" }));
+    fireEvent.click(within(viec).getByRole("button", { name: /tài khoản chờ duyệt/ }));
     expect(await screen.findByRole("region", { name: "Chờ duyệt" })).toBeTruthy();
   });
 
   it("không có tài khoản chờ duyệt thì không có dòng việc chờ", async () => {
     moTrang(khongChoDuyet);
     await screen.findByText(/^0 chờ duyệt/);
-    expect(screen.queryByRole("region", { name: "Việc cần xử lý" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Cần xử lý" })).toBeNull();
   });
 
   it("vỏ trang đặt vùng chạm 44 px cho nút và ô nhập; dòng tài khoản sát mép dưới sm; tiêu đề ngoài thẻ có lề chữ", async () => {

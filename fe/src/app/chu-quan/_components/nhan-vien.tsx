@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useGhiNhan } from "./du-lieu-dao-tao";
 import { loiNhanVien, useCongNhanVien, useHoSoNhanVien, useTaiKhoan } from "./du-lieu-nhan-vien";
 import { NguoiLamNhanVien } from "./nhan-vien-danh-sach";
-import { HoSoNhanVien } from "./nhan-vien-ho-so";
+import { ViecCanXuLy } from "./nhan-vien-can-xu-ly";
+import { HoSoNhanVien, type Muc } from "./nhan-vien-ho-so";
 import { leChu, voTrang } from "./khung-trang";
 import { canDaoTao, ngayVietNam, vungCham } from "./nhan-vien-hien-thi";
 import { TaiKhoanNhanVien } from "./nhan-vien-tai-khoan";
@@ -24,6 +25,11 @@ function NoiDungNhanVien() {
   const taiKhoan = useTaiKhoan();
   const viec = useViec();
   const [moTaiKhoan, datMoTaiKhoan] = useState(false);
+  const [mucDau, datMucDau] = useState<Muc | null>(null);
+  // Ngăn đóng mà nút đã mở không còn (đã xử lý hết) thì focus về tiêu đề *Người làm*.
+  const tieuDe = useRef<HTMLHeadingElement>(null);
+  const veTieuDe = () => tieuDe.current;
+  const moHoSo = (url: string, muc: Muc | null = null) => { datMucDau(muc); router.replace(url); };
   const canHoc = canDaoTao(daoTao.data?.training_records ?? []);
   const oCong = cong.data?.attendance_days.filter((o) => o.cancelled_at === null);
   const ma = thamSo.get("nguoi");
@@ -41,7 +47,6 @@ function NoiDungNhanVien() {
   const loi = nguon.filter(([q]) => q.isError);
   const thu = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"][new Date(`${homNay}T00:00:00Z`).getUTCDay()];
   const docLuc = hoSo.dataUpdatedAt ? new Date(hoSo.dataUpdatedAt).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : null;
-  const choDuyet = taiKhoan.isError ? 0 : taiKhoan.data?.accounts.filter((t) => t.status === "cho_duyet").length ?? 0;
   return <div className={`${voTrang} max-w-7xl space-y-6 ${vungCham}`}>
     <header data-component="DauTrang" className={`flex items-start justify-between gap-3 ${leChu}`}>
       <div className="min-w-0">
@@ -56,15 +61,11 @@ function NoiDungNhanVien() {
       {loi.map(([q, ten]) => <p key={ten}>Chưa đọc được {ten}.{q.error && "kind" in q.error && ` ${loiNhanVien(q.error, true)}`}
         {q.dataUpdatedAt > 0 && ` Đang giữ bản đọc trước, lúc ${new Date(q.dataUpdatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}.`}</p>)}
     </AlertDescription></Alert>}
-    {/* ADR-152 điểm 1: việc chờ đứng trước khối số; chỉ hiện khi có việc. */}
-    {choDuyet > 0 && <section aria-label="Việc cần xử lý" className={`flex flex-wrap items-center gap-x-3 ${leChu}`}>
-      <p className="font-medium">{choDuyet} tài khoản chờ duyệt.</p>
-      <Button variant="outline" aria-haspopup="dialog" onClick={() => datMoTaiKhoan(true)}>Xem tài khoản chờ duyệt</Button>
-    </section>}
-    <NguoiLamNhanVien {...duLieu} chon={id} duongHoSo={duongHoSo} mo={(url) => router.replace(url)} />
-    {nguoi && <HoSoNhanVien key={nguoi.person_id} nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} congHomNay={cong.isError ? undefined : cong.data?.attendance_days} dong={() => router.replace(duongHoSo())} />}
+    <ViecCanXuLy hoSo={hoSo} taiKhoan={taiKhoan} viec={viec} moTaiKhoan={() => datMoTaiKhoan(true)} moViec={(p) => moHoSo(duongHoSo(p), "viec")} />
+    <NguoiLamNhanVien {...duLieu} chon={id} duongHoSo={duongHoSo} mo={(url) => moHoSo(url)} tieuDe={tieuDe} />
+    {nguoi && <HoSoNhanVien key={nguoi.person_id} nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} congHomNay={cong.isError ? undefined : cong.data?.attendance_days} dong={() => moHoSo(duongHoSo())} mucDau={mucDau} focusThay={veTieuDe} />}
     {ma !== null && hoSo.isSuccess && !nguoi && <p className={leChu}>Không tìm thấy người này trong danh sách.</p>}
-    <TaiKhoanNhanVien query={taiKhoan} mo={moTaiKhoan} datMo={datMoTaiKhoan} />
+    <TaiKhoanNhanVien query={taiKhoan} mo={moTaiKhoan} datMo={datMoTaiKhoan} focusThay={veTieuDe} />
   </div>;
 }
 

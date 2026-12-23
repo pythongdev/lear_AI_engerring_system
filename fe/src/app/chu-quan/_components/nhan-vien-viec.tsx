@@ -29,6 +29,14 @@ export function ViecDuocGiao({ nguoi }: { nguoi: number }) {
   </section>;
 }
 
+/** Số việc sống, chưa xong, đã quá hạn của từng người; người không có việc quá hạn không có mặt (ADR-172 điểm 3, 5). */
+export function demQuaHan(viec: Viec[], now: Date) {
+  const dem = new Map<number, number>();
+  for (const t of viec) {
+    if (t.hidden_at === null && trangThaiViec(t, now) === "Quá hạn") dem.set(t.assignee_person_id, (dem.get(t.assignee_person_id) ?? 0) + 1);
+  }
+  return dem;
+}
 /** Tóm tắt việc của một người ở dòng mục hồ sơ: chữ thuần, vì dòng mục là một nút (NV2-05). */
 export function tomTatViec(viec: Viec[], nguoi: number, now: Date) {
   const tasks = viec.filter((t) => t.assignee_person_id === nguoi && t.hidden_at === null && !t.done);

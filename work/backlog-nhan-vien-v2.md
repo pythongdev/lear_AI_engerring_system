@@ -306,6 +306,11 @@ code cũ, nay 201 ca của màn xanh. Ax-2/Ax-3: 390 px sáng/tối và 1280 px 
   hết) thì về tiêu đề *Người làm*. Test.
 - A4 — Ax-1…Ax-3.
 
+**Bàn giao (2026-12-23).** Claude, worktree `../lean_wt/NV2`; chưa duyệt độc lập. Khối ở `nhan-vien-can-xu-ly.tsx`; hàm đếm `demQuaHan` ở
+`nhan-vien-viec.tsx` dùng chung với ô lọc và nhãn. Nguồn đọc lại lỗi thì khối giữ việc của bản đọc trước (ô lọc vẫn `–` như NV2-02). Khác
+v2 có lý do: mỗi người quá hạn một dòng có số việc, không mỗi việc một dòng (NV2-01 câu 4). Test mới `nhan-vien-can-xu-ly.test.tsx` 8 ca; ca
+*NV-15 — việc trước số* giữ. 209 ca của màn xanh.
+
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như NV2-02.
 
 <a id="nv2-09"></a>

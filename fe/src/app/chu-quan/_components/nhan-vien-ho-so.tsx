@@ -26,7 +26,7 @@ import { tomTatViec, ViecDuocGiao } from "./nhan-vien-viec";
 import { ThongTinNhanVien } from "./nhan-vien-danh-sach";
 
 type OCong = components["schemas"]["AttendanceDays"]["attendance_days"][number];
-type Muc = "cong" | "danhgia" | "viec" | "daotao" | "tien" | "dem" | "ghichu" | "thongtin";
+export type Muc = "cong" | "danhgia" | "viec" | "daotao" | "tien" | "dem" | "ghichu" | "thongtin";
 type Q = { isError: boolean; data?: unknown };
 const tom = (q: Q, f: () => ReactNode) => q.isError ? "Chưa đọc được" : q.data === undefined ? "Đang đọc…" : f();
 
@@ -66,10 +66,12 @@ function TomTatGhiChu({ nguoi }: { nguoi: number }) {
 // NV2-04 (ADR-172 điểm 1–2): hồ sơ là ngăn cao mở theo `?nguoi=`; đầu ngăn là ô công hôm nay, dưới là tám mục có một dòng
 // tóm tắt; chạm mục thì nội dung mục (khối cũ, không đổi chữ hay đường đọc) trượt vào trong cùng ngăn. Esc hay nút quay lại
 // về danh mục và trả focus về dòng mục; Esc lần nữa đóng ngăn. Mục đang mở không lên URL.
-export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong }: {
+export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau = null, focusThay }: {
   nguoi: HoSo; taiKhoan: ReturnType<typeof useTaiKhoan>; homNay: string; congHomNay: OCong[] | undefined; dong: () => void;
+  /** Mục mở sẵn khi vào từ *Cần xử lý* (NV2-08); không lên URL. */
+  mucDau?: Muc | null; focusThay?: () => HTMLElement | null;
 }) {
-  const [muc, setMuc] = useState<Muc | null>(null);
+  const [muc, setMuc] = useState<Muc | null>(mucDau);
   const vuaDong = useRef<Muc | null>(null);
   const chiTiet = useRef<HTMLDivElement>(null);
   const [thongBao, bao] = useState("");
@@ -100,7 +102,7 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong }: {
   const dangMo = cacMuc.find((m) => m.ma === muc);
   return <NganDay open onOpenChange={(open) => { if (!open) dong(); }} className={`sm:max-w-2xl max-sm:h-[92dvh] max-sm:max-h-[92dvh] ${vungCham}`}
     tieuDe={nguoi.display_name} moTa={`${vai} · ${nguoi.start_date ? `đã làm ${daLamBaoLau(nguoi.start_date, homNay)}` : "ngày bắt đầu chưa nhập"}`}
-    onEscapeKeyDown={(e) => { if (muc) { e.preventDefault(); lui(); } }}>
+    focusThay={focusThay} onEscapeKeyDown={(e) => { if (muc) { e.preventDefault(); lui(); } }}>
     <div data-component="HoSoNhanVien">
       {thongBao && <p role="status" className="mb-3">{thongBao}</p>}
       {dangMo ? <div ref={chiTiet} key={dangMo.ma} className="space-y-3 motion-safe:animate-in motion-safe:slide-in-from-right-8 motion-safe:duration-200">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type RefObject } from "react";
 import { Badge } from "@/components/ui/badge";
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
@@ -10,7 +10,7 @@ import { nhomTaiKhoan, tenVai, vaiTram, type useCongNhanVien, type useHoSoNhanVi
 import { daLamBaoLau, gioVietNam, lienKetCham, ngayHien, type HoSo } from "./nhan-vien-hien-thi";
 import { leChu, theSatMep } from "./khung-trang";
 import type { useViec } from "./du-lieu-giao-viec";
-import { trangThaiViec } from "./nhan-vien-viec";
+import { demQuaHan } from "./nhan-vien-viec";
 import { NutOCong } from "./nhan-vien-o-cong";
 
 type DuLieu = {
@@ -28,18 +28,9 @@ const docDuoc = (query: TrangThaiDoc) => !query.isError && query.data !== undefi
 const chuaDoc = (query: { isError: boolean }) => query.isError ? "Chưa đọc được" : "Đang đọc…";
 type Loc = "tat-ca" | "co-di-lam" | "chua-tick" | "can-chu-y";
 
-/** Số việc chưa xong đã quá hạn của từng người (ADR-172 điểm 3, 5); undefined khi chưa đọc được việc. */
-export function quaHanTheoNguoi(viec: DuLieu["viec"], now: Date) {
-  if (!docDuoc(viec)) return undefined;
-  const dem = new Map<number, number>();
-  for (const t of viec.data!.assigned_tasks) {
-    if (t.hidden_at === null && trangThaiViec(t, now) === "Quá hạn") dem.set(t.assignee_person_id, (dem.get(t.assignee_person_id) ?? 0) + 1);
-  }
-  return dem;
-}
-
 // NV2-02 (ADR-172): bốn ô lọc thay bốn thẻ số, ba dạng xem, mỗi người một dòng; nhãn chỉ khi có chuyện.
-export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, canHoc, homNay, chon, duongHoSo, mo }: DuLieu & {
+export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, canHoc, homNay, chon, duongHoSo, mo, tieuDe }: DuLieu & {
+  tieuDe: RefObject<HTMLHeadingElement | null>;
   chon?: number; duongHoSo: (id: number) => string; mo: (url: string) => void;
 }) {
   const id = useId();
@@ -48,7 +39,7 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
   const [thongBao, bao] = useState("");
   const profiles = hoSo.data?.staff_profiles;
   const accounts = taiKhoan.data?.accounts;
-  const quaHan = quaHanTheoNguoi(viec, new Date());
+  const quaHan = docDuoc(viec) ? demQuaHan(viec.data!.assigned_tasks, new Date()) : undefined;
   const homNayHuy = cong.data?.attendance_days.filter((o) => o.cancelled_at !== null);
   const coCong = docDuoc(cong) && oCong ? new Set(oCong.map((o) => o.worker_person_id)) : undefined;
   const coChuY = quaHan && docDuoc(daoTao) ? (p: number) => (quaHan.get(p) ?? 0) > 0 || canHoc.has(p) : undefined;
@@ -87,7 +78,7 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
       event.preventDefault(); mo(duongHoSo(p.person_id));
     }}>{p.display_name}</a>;
   return <section aria-labelledby={id} data-component="DanhSachNhanVien" className="min-w-0 space-y-3">
-    <h2 id={id} className={`text-xl font-semibold ${leChu}`}>Người làm</h2>
+    <h2 id={id} ref={tieuDe} tabIndex={-1} className={`text-xl font-semibold ${leChu}`}>Người làm</h2>
     <BoChonLocCham nhan="Lọc người làm" className={`flex flex-wrap gap-2 ${leChu}`} dangChon={dangLoc} chon={(ma) => setLoc(ma as Loc)}
       cacMuc={cacLoc.map((l) => ({ ma: l.ma, disabled: !l.f, ten: <>{l.ten} <span className="tabular-nums">{l.so ?? "–"}</span></> }))} />
     <p className={`text-sm text-muted-foreground ${leChu}`}>
