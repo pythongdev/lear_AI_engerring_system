@@ -131,7 +131,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
 - [ ] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](#t-517)
 - [x] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](#t-518); **xong 2026-12-24**: khách thấy *"Bàn vừa thanh toán xong, quán đang dọn. Muốn gọi thêm, bạn vui lòng báo nhân viên."*, giỏ giữ nguyên
-- [ ] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](#t-544)
+- [x] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](#t-544); **xong 2026-12-24**: `./scripts/session-stats.sh` in mỗi phiên một dòng và hai bảng gộp, 158 phiên trong dưới ba giây
 - [ ] T-545 **Hai mươi việc nằm mãi ở In Progress từ tháng 10–11, không ai biết việc nào thật sự còn dở** — L1 · Sonnet high (chỉ sổ việc), mở 2026-12-24, bước 14 của báo cáo ở T-535 · [chi tiết](#t-545)
 - [x] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538); **xong 2026-12-24**: `next-id.sh` giữ chỗ mã, `clean-up.sh` in danh sách để chủ repo dọn, sổ việc đã chuyển 321 dòng và 203 khối mô tả sang lưu trữ
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449)
@@ -1023,6 +1023,14 @@ chạy Opus, dù việc là đổi một câu chữ hay thiết kế một lane;
 - A4 — Test dùng bản ghi giả: đếm đúng câu sửa lại, câu *tiếp tục*, lần nén; không tính tin của hook, lệnh gạch chéo và lượt của phiên phụ là câu chủ repo gõ; dòng JSON
   hỏng không làm script dừng. Test đỏ khi bỏ từng luật đếm ấy.
 - A5 — `./scripts/gate.sh` xanh.
+
+**Bàn giao (2026-12-24).** Thi công: phiên phụ `thi-cong`, Sonnet medium, 5 phút 7 giây, worktree `../lean_wt/T-544`. Duyệt: phiên chính (Opus) đọc cả hai script, chạy lại, sửa
+hai chỗ do luật nháp của chính phiên chính sai: nhắc tên file `docs/prompt-…` từng bị xếp là *phiếu* (thêm một ca test), và bảng giá thiếu Sonnet 5.5.
+- A1, A2, A3 — chạy thật `--days 40`: 158 phiên, dưới ba giây, không in nội dung prompt; mở bằng trang kèm ý muốn 24 % số phiên bị sửa lại, bằng phiếu 9 %, bằng mã việc 7 %.
+- A4 — `scripts/session-stats.test.sh`, 25 ca, chạy dưới một giây. Phiên phụ bỏ thử từng luật đếm trên bản chép: mỗi luật đều làm test đỏ, trừ bước bỏ qua file cũ theo giờ sửa
+  (chỉ để nhanh, không đổi kết quả).
+- A5 — `./scripts/gate.sh` xanh.
+- Số commit thấp hơn bản nháp ở 30 phiên, vì bản nháp đếm cả `git merge --no-commit` và `git log … commit`. Token của phiên phụ chưa vào cột tiền.
 
 <a id="t-538"></a>
 ### T-538 — Cấp mã việc và dọn dẹp bằng script

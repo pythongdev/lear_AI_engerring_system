@@ -33,6 +33,7 @@ rõ ra. Muốn biết một script làm gì chi tiết hơn thì đọc header c
 | `./scripts/clean-up.sh` | In worktree, nhánh, file scope đã xong việc, và lý do giữ những cái còn lại (`--all` nêu đủ tên); thêm `--apply` thì hỏi một câu rồi dọn. | Khi muốn trả lại đĩa; chỉ chủ repo gõ `--apply`. |
 | `./scripts/archive-done.sh` | In việc sẽ chuyển từ *In Progress* sang *Done*; thêm `--apply` thì làm thật. | Khi *In Progress* dài ra. |
 | `./scripts/reconcile.sh` | Bộ đối chiếu bất biến trên một database thật. | Sau khi đóng quán. |
+| `./scripts/session-stats.sh` | In mỗi phiên một dòng (prompt mở đầu kiểu nào, model, số câu sửa lại, context, tiền quy đổi) và hai bảng gộp; `--days N` đổi số ngày, mặc định 7. | Khi muốn biết một phiên tốn hay bị sửa lại, hay trước khi sửa bảng chọn model. |
 | `./scripts/install-hooks.sh` | Cài hook git của repo vào bản clone này. | Một lần cho mỗi bản clone. |
 | `make help` | Mọi lệnh chạy app, database và server dev. | Khi muốn dựng app. |
 
