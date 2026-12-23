@@ -193,7 +193,14 @@ contains "chỉ orphan: vẫn có note" "1 file scope của việc không ở In
 # 14. Hiệu năng là một phần của hợp đồng hook: cây chính đo 2026-11-11 có 250
 # scope và backlog 690 KB/4 400 dòng, bản đọc backlog mỗi scope mất 8,5 giây.
 # pre-commit gọi --match --task theo từng mã; 250 lần như vậy sẽ quá nửa giờ.
-# Ngưỡng SECONDS rộng để máy chậm không gây test chập chờn.
+# Đo giây CPU, không đo giờ đồng hồ: chạy song song trên máy bận, --list từng chạm đúng ngưỡng 5 giây
+# dù chỉ tốn khoảng một nửa số ấy (T-535, 2026-12-23).
+cpu_seconds() { # cpu_seconds <file nhận output> <lệnh>... — in số giây CPU, làm tròn xuống
+  local out="$1" TIMEFORMAT='%U %S'; shift
+  { time "$@" > "$out" 2>&1; } 2> "$out.cpu"
+  awk '{ print int($1 + $2) }' "$out.cpu"
+}
+in_repo() { (cd "$1" && shift && "$@"); }
 r="$(newrepo many-scopes)"
 {
   echo '## In Progress'
@@ -216,18 +223,14 @@ r="$(newrepo many-scopes)"
 for i in $(seq 1 300); do
   setscope "$r" "$(printf 'T-%03d' "$i")" 'a.txt'
 done
-start=$SECONDS
-list_out="$(cd "$r" && "$SCRIPT" --list)"
-elapsed=$((SECONDS - start))
-same "300 scope, backlog 5 002 dòng: --list đủ 300" 300 "$(printf '%s\n' "$list_out" | grep -c .)"
-if [ "$elapsed" -le 5 ]; then echo "  ok   300 scope: --list trong 5 giây (${elapsed}s)"
-else echo "  FAIL 300 scope: --list mất ${elapsed}s > 5s"; fails=$((fails + 1)); fi
-start=$SECONDS
-match_out="$(cd "$r" && "$SCRIPT" --match --task T-001 a.txt b.txt)"
-elapsed=$((SECONDS - start))
-same "300 scope: --match --task chấm đúng file" "b.txt" "$match_out"
-if [ "$elapsed" -le 2 ]; then echo "  ok   300 scope: --match --task trong 2 giây (${elapsed}s)"
-else echo "  FAIL 300 scope: --match --task mất ${elapsed}s > 2s"; fails=$((fails + 1)); fi
+elapsed="$(cpu_seconds "$TMPROOT/list.out" in_repo "$r" "$SCRIPT" --list)"
+same "300 scope, backlog 5 002 dòng: --list đủ 300" 300 "$(grep -c . "$TMPROOT/list.out")"
+if [ "$elapsed" -le 5 ]; then echo "  ok   300 scope: --list trong 5 giây CPU (${elapsed}s)"
+else echo "  FAIL 300 scope: --list mất ${elapsed}s CPU > 5s"; fails=$((fails + 1)); fi
+elapsed="$(cpu_seconds "$TMPROOT/match.out" in_repo "$r" "$SCRIPT" --match --task T-001 a.txt b.txt)"
+same "300 scope: --match --task chấm đúng file" "b.txt" "$(cat "$TMPROOT/match.out")"
+if [ "$elapsed" -le 2 ]; then echo "  ok   300 scope: --match --task trong 2 giây CPU (${elapsed}s)"
+else echo "  FAIL 300 scope: --match --task mất ${elapsed}s CPU > 2s"; fails=$((fails + 1)); fi
 
 if [ "$fails" -ne 0 ]; then
   echo "check-scope: $fails ca FAIL"; exit 1

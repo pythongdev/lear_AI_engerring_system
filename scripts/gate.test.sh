@@ -120,6 +120,20 @@ hasnt "1 không còn chữ skipping"        "skipping"
 hasnt "1 không còn chữ xanh —"          "xanh —"
 hasnt "1 không còn chữ OK —"            ": OK —"
 
+# 1b — git bọc ngoặc kép tên file có dấu cách (T-535): vẫn là tài liệu nếu nằm dưới docs/, vẫn là code nếu không.
+r="$(newrepo quoted)"
+echo x > "$r/docs/ảnh có dấu cách.png"
+run "$r"
+rc "1b tài liệu có dấu cách" 0
+has   "1b dưới docs/ vẫn là tài liệu"   "SKIP  Gate 1   verify — chỉ tài liệu đổi"
+git -C "$r" add -A && git -C "$r" commit -qm anh
+git -C "$r" mv "docs/ảnh có dấu cách.png" "docs/ảnh đổi tên.png"
+run "$r"
+has   "1b đổi tên trong docs/ vẫn là tài liệu" "SKIP  Gate 1   verify — chỉ tài liệu đổi"
+echo x > "$r/mã có dấu cách.txt"
+run "$r"
+has   "1b ngoài docs/ vẫn là code"      "PASS  Gate 1   verify —"
+
 # 1i — reconcile thật: chỉ thêm mã vào tài liệu vẫn bị cổng tĩnh bắt.
 r="$(newrepo codes codes)"
 run "$r"
@@ -362,6 +376,38 @@ count="$(printf '%s\n' "$VOUT" | grep -c '^\[test\] /' || true)"
 if [ "$VRC" = 0 ] && [ "$count" = 1 ] && [[ "$VOUT" == *'[probe] be-check.test.sh ran'* ]] && [[ "$VOUT" == *'[test] skipped — 5 file:'* ]]; then
   ok "12 chỉ quality/invariants.md: chỉ be-check chạy, skipped đếm 5"
 else bad "12 chỉ quality/invariants.md phải chạy riêng be-check"; fi
+
+# 13 — các file test chạy song song (T-535): hai test chờ nhau chỉ xanh khi cùng chạy, output không xen nhau.
+pairtest() { # pairtest <repo> <tên mình> <tên bạn>
+  cat > "$1/scripts/$2.test.sh" <<T
+#!/usr/bin/env bash
+echo "bat-dau $2"
+touch "$TMPROOT/$2.dang-chay"
+for i in \$(seq 1 100); do [ -e "$TMPROOT/$3.dang-chay" ] && break; sleep 0.1; done
+[ -e "$TMPROOT/$3.dang-chay" ] || { echo "$2 chạy một mình"; exit 1; }
+sleep 0.3
+echo "ket-thuc $2"
+T
+  chmod +x "$1/scripts/$2.test.sh"
+}
+r="$(newverifyrepo verify_parallel)"
+pairtest "$r" doi-a doi-b
+pairtest "$r" doi-b doi-a
+runverify "$r"
+xen="$(printf '%s\n' "$VOUT" | grep -E '^(bat-dau|ket-thuc) ' | tr '\n' ' ')"
+if [ "$VRC" = 0 ] && [ "$xen" = 'bat-dau doi-a ket-thuc doi-a bat-dau doi-b ket-thuc doi-b ' ]; then
+  ok "13 hai test chờ nhau cùng xanh, output từng file liền khối"
+else bad "13 file test phải chạy song song và không xen output (exit $VRC, thứ tự: $xen)"; fi
+# Một file đỏ: các file khác vẫn chạy hết, verify đỏ, nêu đúng file và chỉ in output của file đỏ.
+r="$(newverifyrepo verify_one_red)"
+printf '#!/usr/bin/env bash\necho "ca hỏng ở đây"\nexit 3\n' > "$r/scripts/hong.test.sh"
+chmod +x "$r/scripts/hong.test.sh"
+runverify "$r"
+count="$(printf '%s\n' "$VOUT" | grep -c '^\[time\] test:' || true)"
+if [ "$VRC" != 0 ] && [ "$count" = 7 ] && [[ "$VOUT" == *'ca hỏng ở đây'* ]] && [[ "$VOUT" == *'[test] FAIL — 1/7 file đỏ: hong.test.sh'* ]] \
+  && [[ "$VOUT" != *'[probe] '* ]] && [[ "$VOUT" != *'Verification passed.'* ]]; then
+  ok "13 một file đỏ: cả 7 file chạy, nêu đúng file, chỉ in output của nó"
+else bad "13 một file đỏ phải nêu đúng file (exit $VRC, $count file)"; printf '%s\n' "$VOUT" | sed 's/^/       | verify: /'; fi
 
 echo
 if [ "$fails" -eq 0 ]; then

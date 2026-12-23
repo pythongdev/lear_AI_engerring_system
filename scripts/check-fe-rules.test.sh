@@ -240,4 +240,25 @@ IGNORE="$IGNORE_FILE" check color_ignore_other_file src/app/x/moi.css 1 'src/app
 .moi { color: #111827; }
 CSS
 
+# --- file dài toàn chữ Việt (T-535) ------------------------------------------------------
+# Đọc file theo ký tự UTF-8 thì mỗi lần lấy vị trí là một lần đếm lại từ đầu file: 3.000 dòng mất
+# 11 giây, cả fe/ thật mất 39 giây. Bản đọc theo byte dưới 1 giây. Đo giây CPU để máy bận không làm
+# test chập chờn.
+dai="$TEMP_TREE/long_vietnamese"
+mkdir -p "$dai/src"
+awk 'BEGIN {
+  for (i = 1; i <= 3000; i++) printf "const nhan%d = \"Bánh cuốn nhân thịt mộc nhĩ\"; // dòng chú thích tiếng Việt\n", i
+  print "const tong = mon.price * soLuong;"
+}' > "$dai/src/dai.ts"
+rc=0
+TIMEFORMAT='%U %S'
+{ time FE_RULES_DIR="$dai" FE_RULES_IGNORE=/dev/null "$SCRIPT" > "$TEMP_TREE/dai.out" 2>&1; } 2> "$TEMP_TREE/dai.cpu" || rc=$?
+out="$(cat "$TEMP_TREE/dai.out")"
+cpu="$(awk '{ print int($1 + $2) }' "$TEMP_TREE/dai.cpu")"
+if [ "$rc" != 1 ] || [[ "$out" != *'src/dai.ts:3001: cong-tien: số học với mon.price'* ]] || [ "$cpu" -gt 4 ]; then
+  printf 'FAIL long_vietnamese exit %s, %s giây CPU (muốn exit 1, đúng dòng 3001, không quá 4 giây)\n%s\n' "$rc" "$cpu" "$out"
+  exit 1
+fi
+echo "  ok long_vietnamese (exit $rc, ${cpu} giây CPU): đúng dòng 3001"
+
 echo 'check-fe-rules.test: OK'

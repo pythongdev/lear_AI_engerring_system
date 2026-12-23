@@ -34,6 +34,7 @@
 # 94 giây (gate.test.sh 26 giây, brief.test.sh 20 giây), gần hạn 180 giây của Stop hook.
 # Mọi test chạy khi scripts/ đổi; lượt khác chọn từng test theo đầu vào riêng,
 # để lượt chỉ đổi fe/ không kéo theo cả 20 test script.
+# T-535 (2026-12-23): các file test chạy song song (143 giây tuần tự); xem run_tests.
 set -euo pipefail
 
 time_step() { # time_step <tên bước> <lệnh> [đối số...]
@@ -121,6 +122,36 @@ test_input_changed() { # test_input_changed <tên file test>
   [ -n "$(git status --porcelain --untracked-files=all -- "$@")" ]
 }
 
+# Mỗi file test tự dựng thư mục tạm riêng, không dùng chung gì, nên chạy song song (T-535):
+# tối đa VERIFY_JOBS file một lúc, file dài nhất chạy trước. Output gom theo từng file; có file
+# đỏ thì các file khác vẫn chạy hết, và chỉ output của file đỏ được in.
+run_tests() { # run_tests <file test>...
+  local logs t name red_count=0 red_names=''
+  logs="$(mktemp -d)"
+  ls -S "$@" | tr '\n' '\0' | xargs -0 -n 1 -P "${VERIFY_JOBS:-4}" bash -c '
+    name="${1##*/}"; started=$SECONDS; rc=0
+    "$1" > "$0/$name.out" 2>&1 < /dev/null || rc=$?
+    echo "$((SECONDS - started))" > "$0/$name.seconds"
+    echo "$rc" > "$0/$name.rc"
+  ' "$logs"
+  for t in "$@"; do
+    name="${t##*/}"
+    if [ "$(cat "$logs/$name.rc" 2>/dev/null)" != 0 ]; then
+      red_count=$((red_count + 1)); red_names="$red_names $name"
+    fi
+  done
+  for t in "$@"; do
+    name="${t##*/}"
+    echo "[test] $t"
+    if [ "$red_count" -eq 0 ] || [ "$(cat "$logs/$name.rc" 2>/dev/null)" != 0 ]; then
+      cat "$logs/$name.out" 2>/dev/null || echo "  không có output — file test không chạy được"
+    fi
+    printf '[time] test:%s %ss\n' "$name" "$(cat "$logs/$name.seconds" 2>/dev/null || echo 0)"
+  done
+  rm -rf "$logs"
+  [ "$red_count" -eq 0 ] || { echo "[test] FAIL — $red_count/$# file đỏ:$red_names"; return 1; }
+}
+
 scripts_changed="$(git status --porcelain --untracked-files=all -- scripts/)"
 tests_to_run=()
 tests_to_run_count=0
@@ -138,10 +169,7 @@ if [ "$skipped_tests" -gt 0 ]; then
   printf '[test] skipped — %s file: không có gì dưới scripts/ đổi và đầu vào riêng của chúng không đổi\n' "$skipped_tests"
 fi
 if [ "$tests_to_run_count" -gt 0 ]; then
-  for t in "${tests_to_run[@]}"; do
-    echo "[test] $t"
-    time_step "test:${t##*/}" "$t"
-  done
+  run_tests "${tests_to_run[@]}"
 fi
 
 echo "Verification passed."
