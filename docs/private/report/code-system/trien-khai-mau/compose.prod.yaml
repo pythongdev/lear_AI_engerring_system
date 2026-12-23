@@ -1,0 +1,61 @@
+# MẪU ĐỀ XUẤT — chưa phải cấu hình chạy thật đã duyệt (pha 5, T-109).
+name: banhcuon-prod
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: banhcuon
+      POSTGRES_USER: shop_owner
+      POSTGRES_PASSWORD: ${SHOP_OWNER_PASSWORD:?thiếu}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+      SHOP_APP_PASSWORD: ${SHOP_APP_PASSWORD:?thiếu}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ${NGUON:-../../../../..}/db/init/001-vai-va-schema.sql:/docker-entrypoint-initdb.d/001-vai-va-schema.sql:ro
+      - ./dat-mat-khau.sh:/docker-entrypoint-initdb.d/002-dat-mat-khau.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "shop_owner", "-d", "banhcuon"]
+      interval: 5s
+      retries: 30
+  migrate:
+    image: migrate/migrate:v4.20.1
+    depends_on: { db: { condition: service_healthy } }
+    volumes: ["${NGUON:-../../../../..}/db/migrations:/migrations:ro"]
+    command:
+      - -path=/migrations
+      - -database
+      - postgres://shop_owner:${SHOP_OWNER_PASSWORD}@db:5432/banhcuon?sslmode=disable&search_path=shop&x-migrations-table=%22public%22.%22schema_migrations%22&x-migrations-table-quoted=1
+      - up
+  be:
+    build: { context: "${NGUON:-../../../../..}", dockerfile: "${MAU:-docs/private/report/code-system/trien-khai-mau}/be.Dockerfile" }
+    image: banhcuon-be:${PHIEN_BAN:-thu}
+    restart: unless-stopped
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    environment:
+      BANHCUON_DATABASE_URL: postgres://shop_app:${SHOP_APP_PASSWORD}@db:5432/banhcuon?sslmode=disable
+      BANHCUON_SHOP_TZ: ${SHOP_TZ:?thiếu}
+      BANHCUON_ORIGIN: https://${TEN_MIEN:?thiếu}
+      BANHCUON_FILE_DIR: /files
+    volumes: ["tep:/files"]
+  fe:
+    build:
+      context: "${NGUON:-../../../../..}"
+      dockerfile: "${MAU:-docs/private/report/code-system/trien-khai-mau}/fe.Dockerfile"
+      args: { BANHCUON_SITE_URL: "https://${TEN_MIEN}" }
+    image: banhcuon-fe:${PHIEN_BAN:-thu}
+    restart: unless-stopped
+    depends_on: [be]
+    environment: { BANHCUON_BE_URL: "http://be:8080" }
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [fe]
+    environment: { TEN_MIEN: "${TEN_MIEN}" }
+    ports: ["${CONG_HTTPS:-443}:443", "${CONG_HTTP:-80}:80"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data"]
+  caddy_tep:   # chỉ dùng khi sao lưu
+    image: caddy:2-alpine
+    profiles: ["tools"]
+    volumes: ["tep:/files:ro"]
+volumes: { db-data: {}, tep: {}, caddy-data: {} }
