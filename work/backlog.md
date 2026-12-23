@@ -118,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
 - [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
+- [ ] T-548 **ĐANG CHỜ chủ repo — người làm chưa đăng nhập được bằng Google ở `/dang-nhap`, dù thiết kế đã chốt từ 2026-11-01** — L2 · Opus high (DB + BE + FE), ADR-135, mở 2026-12-24 ở T-545 · [chi tiết](#t-548)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
 - [x] QR-02 **Cửa theo dõi bàn chưa trả danh sách lượt (giờ, trạng thái, tiền mỗi lượt)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-02); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `rounds` trong cửa theo dõi bàn, hợp đồng 0.93.0
 - [x] QR-03 **Chưa có cửa công khai báo quán *đang nhận đơn* cho huy hiệu Đang mở** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-03); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `GET /order-intake/status`, hợp đồng 0.94.0
@@ -133,9 +134,9 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](#t-517); **xong 2026-12-24**: nút *Đem ra* và ngăn *Chọn số* của VH3-04 đã ghi được nước chấm, bàn thành *Đủ món*, câu báo tắt; nay có sáu ca test giữ
 - [x] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](#t-518); **xong 2026-12-24**: khách thấy *"Bàn vừa thanh toán xong, quán đang dọn. Muốn gọi thêm, bạn vui lòng báo nhân viên."*, giỏ giữ nguyên
 - [x] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](#t-544); **xong 2026-12-24**: `./scripts/session-stats.sh` in mỗi phiên một dòng và hai bảng gộp, 158 phiên trong dưới ba giây
-- [ ] T-545 **Hai mươi việc nằm mãi ở In Progress từ tháng 10–11, không ai biết việc nào thật sự còn dở** — L1 · Sonnet high (chỉ sổ việc), mở 2026-12-24, bước 14 của báo cáo ở T-535 · [chi tiết](#t-545)
+- [x] T-545 **Hai mươi việc nằm mãi ở In Progress từ tháng 10–11, không ai biết việc nào thật sự còn dở** — L1 · Sonnet high (chỉ sổ việc), mở 2026-12-24, bước 14 của báo cáo ở T-535 · [chi tiết](#t-545); **xong 2026-12-24**: 14 việc đã xong từ trước, 2 bị việc khác thay, còn 4 chờ chủ repo trả lời (T-449, T-406, T-331, T-286)
 - [x] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538); **xong 2026-12-24**: `next-id.sh` giữ chỗ mã, `clean-up.sh` in danh sách để chủ repo dọn, sổ việc đã chuyển 321 dòng và 203 khối mô tả sang lưu trữ
-- [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449)
+- [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449); **xét lại 2026-12-24**: còn toàn bộ mã FE (*Gấp* / *Bỏ gấp*, nhãn *Gấp*, *Khách tới — làm gấp*, ô đổi giờ hẹn): code giao diện ở `fe/src` (trừ test và kiểu sinh tự động) chưa dùng `urgent_since`, nhánh `claude/T-449` không có commit nào ngoài `P4A-01`; chặn đã hết vì VH3-01 câu 6 trả lời 2026-12-22 (`work/backlog_done/backlog-van-hanh-v3.md`) và VH3-09 đã tick, đề nghị làm
 - [x] T-525 **Chủ quán không nhận ca chưa lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền được** — L2 (quyền bốn cửa sản xuất và hai cửa tiền, I-012), chủ repo chọn 2026-12-22 sau T-515; Claude tự làm · [chi tiết](#t-525); **xong 2026-12-22** (Claude, worktree `T-525`, chưa duyệt độc lập): sáu cửa sang `quay_hoac_chu_quan`, hợp đồng 0.120.0
 - [x] T-496 **Form `/khach/dang-ky` đặt câu *Khai ít nhất số điện thoại hoặc Gmail* dưới nút Đăng ký, hai ô ấy không thành nhóm, mật khẩu không xem lại được** — L1 (chỉ giao diện; thân lệnh và luật kiểm không đổi), chủ repo yêu cầu 2026-12-15 (*"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"*); Claude làm trong `../lean_wt/T-495` · [chi tiết](#t-496); **xong 2026-12-15**: nhóm số điện thoại · Gmail, ô *Hiện mật khẩu*, test `T-495`
 - [x] T-488 **Trang theo dõi món lặp nhiều dòng cùng tên (mỗi lượt một dòng canh) nên rất dài** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-15 *"gom các món trùng tên lại cho gọn"*, Claude làm trong `../lean_wt/T-486` nhánh `T-488` · [chi tiết](#t-488); **xong 2026-12-15**: `gomMon`, test `theo-doi.test.tsx` ca T488
@@ -147,7 +148,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] YEUTHICH-01 **Trang Món yêu thích tự khai bảng màu riêng `--yt-*`, lệch token chung sáng/tối** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-01); **xong 2026-12-09**: chung commit `YEUTHICH-04`
 - [x] YEUTHICH-03 **Lời mở và khối Tạo món yêu thích chưa theo bản thiết kế ui-ux-pro-max** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-03); **xong 2026-12-09**: chung commit `YEUTHICH-04`
 - [x] YEUTHICH-07 **Trạng thái tải, lỗi và mời đăng nhập của trang Món yêu thích còn là chữ trơn** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-07); **xong 2026-12-09**: chung commit `YEUTHICH-04`
-- [ ] T-406 **Bốn trang khách chưa có trên Figma để so mẫu: chi tiết combo, Yêu thích, Đơn, Đăng nhập** — L1 (thiết kế đề xuất ngoài repo, không đổi `fe/`), chủ repo yêu cầu 2026-12-07 (*"hãy làm trang page … yêu cầu codex làm bạn kiểm tra"*), chọn *bản gốc + 2 mẫu* mỗi trang và cài Figma cho Codex; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-406/phieu.md` · [chi tiết](#t-406)
+- [ ] T-406 **Bốn trang khách chưa có trên Figma để so mẫu: chi tiết combo, Yêu thích, Đơn, Đăng nhập** — L1 (thiết kế đề xuất ngoài repo, không đổi `fe/`), chủ repo yêu cầu 2026-12-07 (*"hãy làm trang page … yêu cầu codex làm bạn kiểm tra"*), chọn *bản gốc + 2 mẫu* mỗi trang và cài Figma cho Codex; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-406/phieu.md` · [chi tiết](#t-406); **xét lại 2026-12-24**: còn 12 khung Figma và ảnh duyệt (`../lean_wt/_claude_logs/T-406/figma/` rỗng, báo cáo vòng 4 ghi chưa dựng Combo · Yêu thích · Đơn); Yêu thích và Đơn đã làm lại bằng bản HTML rồi code (YEUTHICHMOI, DKL), chi tiết combo và đăng nhập khách chưa thấy việc thay, đề nghị bỏ
 - [x] T-410 **Skill `fe-nhat-quan` chỉ có dạng chữ, chủ repo chưa xem trực quan được để sửa** — L1 (bản vẽ ngoài repo trên Figma, không đổi skill), chủ repo yêu cầu 2026-12-08 (*"hãy vẽ skill ui ux lên figma để tôi xem trực quan skill như nào rồi tôi sẽ sửa trên đó hãy làm 1 page riêng"*), chọn *"Giao Codex"*; Figma hết lượt gói Starter ngay lần gọi thứ hai, chủ repo đổi sang bản HTML ngoài repo (*"làm trên htm cũng dc nhưng cần ghi rõ tên compoent và khoảng tên khoảng cách tên màu để tỗi dẽ sửa"*); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-410/phieu-html.md` · [chi tiết](#t-410)
 - [x] T-410 **Claude chưa được tự chạy `git commit`** — L1 (luật làm việc), chủ repo cho quyền 2026-12-08 (*"tôi cho bạn quyền commit"*): sửa `CLAUDE.md` §6 · §6.1 · §7.4, *Sửa đổi* ADR-004, gỡ hai dòng chặn commit ở `.claude/settings.json`; Codex vẫn không commit. Bằng chứng: `./scripts/gate.sh` xanh, commit do Claude chạy.
 - [x] T-409 **Trang chủ quán trên điện thoại chừa lề hai bên nên hiện ít thông tin** — L1 (FE chỉ bày + luật khuôn §6 + skill `fe-nhat-quan`), chủ repo yêu cầu 2026-12-07 (*"update lại ui ux skill dạng mobile thì bỏ khoảng cách giữa viền ngoài và component để cho hiện nhiều thông tin hơn"*); Claude làm · [chi tiết](#t-409)
@@ -165,7 +166,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-355 **Chi tiết nguyên liệu thiếu nút xem lịch sử dùng theo tuần và khoảng ngày** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; nút Lịch sử sử dụng trong chi tiết từng nguyên liệu, mặc định 7 ngày và chọn khoảng ngày · [chi tiết](#t-355)
 - [x] T-346 **Bản thiết kế thứ hai cho trang Yêu thích: Mâm quen và món đã thả tim theo nhân, menu thật** — L1 (tệp HTML mẫu mới, không đổi hành vi app), chủ repo yêu cầu 2026-11-18, xong cùng ngày; `favourite/mon-quen.html`, danh mục 13 món khớp §4.9 · §4.3; Codex làm, Claude duyệt và chạy trình duyệt · [chi tiết](#t-346)
 - [x] T-337 **Nút Thêm tất cả vào giỏ trên trang Yêu thích không nổi theo màn hình** — L1 (chỉ đổi vị trí khi cuộn trong bản HTML mẫu), xong 2026-11-16; chân trang cuộn theo nội dung, nút vẫn thêm tất cả món; gate đạt · [chi tiết](#t-337)
-- [ ] T-331 **`make dev-iphone` chỉ có trong worktree Codex, gõ ở repo chính thì báo không có lệnh** — L2 (Origin của dev server và cookie phiên), mở 2026-11-16 theo yêu cầu chủ repo; đưa bản Codex làm dưới nhãn T-328 (trùng mã với việc bố cục Combo) từ `codex/T-328-iphone` vào cây chính · [chi tiết](#t-331)
+- [ ] T-331 **`make dev-iphone` chỉ có trong worktree Codex, gõ ở repo chính thì báo không có lệnh** — L2 (Origin của dev server và cookie phiên), mở 2026-11-16 theo yêu cầu chủ repo; đưa bản Codex làm dưới nhãn T-328 (trùng mã với việc bố cục Combo) từ `codex/T-328-iphone` vào cây chính · [chi tiết](#t-331); **xét lại 2026-12-24**: còn bằng chứng A1 (chưa lần nào ghi `make dev-iphone` chạy ở gốc repo chính và mở `/chu-quan` trên iPhone); mã và tài liệu đã vào ở `a2949113`, đề nghị làm (chủ repo chạy thử một lần rồi tick)
 
 
 
@@ -186,42 +187,42 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [x] T-292 **Xoay ảnh Suất giò 180 độ trên menu khách** — L1, chủ repo giao Codex 2026-11-04; giữ các ảnh khác nguyên chiều · [chi tiết](#t-292)
 
-- [ ] T-286 **Chưa có số đo thật để chọn model cho chat** — L1, chủ repo chọn *"Chạy thử qua API cả ba"* 2026-11-03 (`U-112`); Codex dựng bộ thử ngoài repo, Claude duyệt đạt 2026-11-03; chờ chủ repo tạo khoá API và chạy thật · [chi tiết](#t-286)
-- [ ] T-279 **Bản HTML chi tiết món kể chuyện theo cuộn** — L1, chủ repo giao Codex 2026-10-31; dựa trên ý tưởng đầy đủ và mẫu Paris · [chi tiết](#t-279)
+- [ ] T-286 **Chưa có số đo thật để chọn model cho chat** — L1, chủ repo chọn *"Chạy thử qua API cả ba"* 2026-11-03 (`U-112`); Codex dựng bộ thử ngoài repo, Claude duyệt đạt 2026-11-03; chờ chủ repo tạo khoá API và chạy thật · [chi tiết](#t-286); **xét lại 2026-12-24**: còn khoá API, lượt chạy thật và chọn model (`U-112`): bộ thử có ở `../lean_wt/model-trial/`, mọi lượt chế độ API trong `ket_qua/` đều bỏ qua vì thiếu khoá, đề nghị trả về Ready, ghi *ĐANG CHỜ khoá API*
+- [x] T-279 **Bản HTML chi tiết món kể chuyện theo cuộn** — L1, chủ repo giao Codex 2026-10-31; dựa trên ý tưởng đầy đủ và mẫu Paris · [chi tiết](#t-279); **xét lại 2026-12-24**: xong — commit `6cd5041f`, `4a8ee3eb`, `docs/private/thiet-ke/product-detail/`; liên kết từng làm đỏ Gate 1b đã gỡ ở `538cdd1a`; chưa duyệt độc lập (Acceptance không đòi)
 
-- [ ] T-280 **Lát D — Sửa bản mẫu /dang-nhap theo lời U-111 2026-11-01** — L1, chủ repo đã trả lời U-111 2026-11-01 (Gmail chưa có vai làm việc dùng như khách, chủ quán cấp quyền sau); Codex thi công · [chi tiết](#t-280)
+- [x] T-280 **Lát D — Sửa bản mẫu /dang-nhap theo lời U-111 2026-11-01** — L1, chủ repo đã trả lời U-111 2026-11-01 (Gmail chưa có vai làm việc dùng như khách, chủ quán cấp quyền sau); Codex thi công · [chi tiết](#t-280); **xét lại 2026-12-24**: xong — A1–A3 có trong `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` (commit `210b2128`); A4 (chạy lại kiểm trình duyệt, ảnh 390 px) không có bằng chứng trong repo
 
-- [ ] T-278 **Thiết kế lại trang /dang-nhap có nút đăng nhập nhanh bằng Google** — L1 bản HTML tĩnh (lát 1), chủ repo yêu cầu 2026-10-31 (duyệt phạm vi Google), U-111 đóng 2026-11-01 (ADR-135), Codex đã thi công Lát 1 · [chi tiết](#t-278)
+- [x] T-278 **Thiết kế lại trang /dang-nhap có nút đăng nhập nhanh bằng Google** — L1 bản HTML tĩnh (lát 1), chủ repo yêu cầu 2026-10-31 (duyệt phạm vi Google), U-111 đóng 2026-11-01 (ADR-135), Codex đã thi công Lát 1 · [chi tiết](#t-278); **xét lại 2026-12-24**: xong lát 1 — bản mẫu `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` (commit `210b2128`); A7 (bốn bề ngang, bàn phím) chỉ có lời kể, kịch bản và ảnh ở `/tmp` không còn; lát 2–3 (nút Google thật cho người làm, ADR-135) không nằm trong việc này và chưa thấy dòng việc nào
 
-- [ ] T-276 **Thiết kế tạo combo yêu thích riêng cho khách** — L1, chủ repo giao Codex 2026-10-31; bản HTML minh hoạ · [chi tiết](#t-276)
+- [x] T-276 **Thiết kế tạo combo yêu thích riêng cho khách** — L1, chủ repo giao Codex 2026-10-31; bản HTML minh hoạ · [chi tiết](#t-276); **xét lại 2026-12-24**: đã bị thay — form combo riêng vào cây ở `210b2128`, rồi `YT-01` (`4b2a7a46`) viết lại `favourite.html` không còn phần ấy; trang thật `/khach/yeu-thich` tự dựng bộ món (lane YEUTHICHMOI, `work/backlog_done/backlog-yeu-thich-moi.md`)
 
-- [ ] T-275 **Bản thực hành Paris từ tài nguyên video Creativo** — L1, chủ repo giao Codex 2026-10-31; agent phụ đối chiếu nguồn và duyệt độc lập · [chi tiết](#t-275)
+- [x] T-275 **Bản thực hành Paris từ tài nguyên video Creativo** — L1, chủ repo giao Codex 2026-10-31; agent phụ đối chiếu nguồn và duyệt độc lập · [chi tiết](#t-275); **xét lại 2026-12-24**: xong — commit `3ff2490b`, `docs/private/video-paris-scroll/website/`; liên kết từng làm đỏ Gate 1b đã gỡ ở `538cdd1a`
 
-- [ ] T-273 **Bố trí bốn món theo vòng cung trong bản mẫu menu mâm** — L1, chủ repo giao Codex 2026-10-29 · [chi tiết](#t-273)
+- [x] T-273 **Bố trí bốn món theo vòng cung trong bản mẫu menu mâm** — L1, chủ repo giao Codex 2026-10-29 · [chi tiết](#t-273); **xét lại 2026-12-24**: xong — commit `6b296565`, `docs/private/prompt/menu-mam.html`
 
-- [ ] T-269 **Thẻ COMBO và MÓN LẺ chưa theo mẫu Gemini** — L1, chủ repo giao Codex 2026-10-29 · [chi tiết](#t-269)
+- [x] T-269 **Thẻ COMBO và MÓN LẺ chưa theo mẫu Gemini** — L1, chủ repo giao Codex 2026-10-29 · [chi tiết](#t-269); **xét lại 2026-12-24**: xong — không có commit mang mã; code vào ở `210b2128` (`thuc-don-khach.tsx`, `lua-chon-the.tsx`), ca *nút gộp mở mọi nhóm trong thẻ* ở `thuc-don-khach.test.tsx`; ảnh Playwright chỉ có lời kể
 
-- [ ] T-268 **Gộp món lẻ giống nhau trong giỏ khách** — L1, chủ repo giao Codex 2026-10-28 · [chi tiết](#t-268)
+- [x] T-268 **Gộp món lẻ giống nhau trong giỏ khách** — L1, chủ repo giao Codex 2026-10-28 · [chi tiết](#t-268); **xét lại 2026-12-24**: xong — commit `86814fd3`, gộp ở `fe/src/lib/nhap-khach.ts`, hai ca *món không lựa chọn gộp số lượng* · *nháp cũ gộp cùng tập lựa chọn* ở `thuc-don-khach.test.tsx`
 
-- [ ] T-266 **Sản phẩm và combo chưa có ảnh** — L1, chủ repo giao Codex 2026-10-28 · [chi tiết](#t-266)
+- [x] T-266 **Sản phẩm và combo chưa có ảnh** — L1, chủ repo giao Codex 2026-10-28 · [chi tiết](#t-266); **xét lại 2026-12-24**: xong — commit `17dcb815`, `fe/src/app/chu-quan/_components/anh-san-pham.tsx` và `fe/public/images/san-pham/`
 
-- [ ] T-259 **Gom lựa chọn nhân và lượng nhân thành nút mở bảng trượt** — L1, chủ repo giao Codex 2026-10-26 · [chi tiết](#t-259)
-
-
+- [x] T-259 **Gom lựa chọn nhân và lượng nhân thành nút mở bảng trượt** — L1, chủ repo giao Codex 2026-10-26 · [chi tiết](#t-259); **xét lại 2026-12-24**: đã bị thay — `T-269` đổi sang một nút gộp mở bảng ngay trong thẻ (`lua-chon-the.tsx`), `QR-06` (`8f020dc8`) làm ngăn đáy chọn lựa chọn ở màn QR; bảng trượt riêng theo A của việc này không thấy trong `210b2128`, ảnh và gate chỉ có lời kể
 
 
-- [ ] T-254 **Dừng phiên dev bằng make stop-dev** — L1, chủ repo giao Codex 2026-10-25 · [chi tiết](#t-254)
-
-- [ ] T-253 **Thông tin và form sửa đầy đủ sản phẩm trong HTML** — L1, chủ repo giao Codex 2026-10-25 · [chi tiết](#t-253)
 
 
-- [ ] T-248 **Trang Khoản chi chưa theo bản thiết kế HTML** — chủ repo 2026-10-24 cho phép Codex tiếp tục cả L2; đang đối chiếu nghiệp vụ trước khi mở rộng DB/API · [chi tiết](#t-248)
+- [x] T-254 **Dừng phiên dev bằng make stop-dev** — L1, chủ repo giao Codex 2026-10-25 · [chi tiết](#t-254); **xét lại 2026-12-24**: xong — `make stop-dev` trong `Makefile` và `scripts/stop-dev.sh` (commit `210b2128`, `T-467` `0cbc3cbf` mở rộng); phép thử với server repo khác không có bằng chứng, script lọc theo thư mục `be/` · `fe/` của repo
 
-- [ ] T-247 **Sửa và xoá mục, khoản con, khoản chi trong bản HTML Khoản chi** — L1, chủ repo giao Codex 2026-10-24 · [chi tiết](#t-247)
+- [x] T-253 **Thông tin và form sửa đầy đủ sản phẩm trong HTML** — L1, chủ repo giao Codex 2026-10-25 · [chi tiết](#t-253); **xét lại 2026-12-24**: xong — commit `818b262c`, `docs/product/4-fe/thiet_ke/chu_quan/san_pham/san-pham.html`; chưa kiểm trực quan responsive (Acceptance không đòi)
 
-- [ ] T-246 **Hạn hoàn thành bắt buộc ngày và giờ khi giao việc mới** — L2, DB/API/FE — chủ repo 2026-10-24 cho phép Codex thực hiện xuyên tầng · [chi tiết](#t-246)
 
-- [ ] T-233 **Trang gọi món của khách hiện không có kiểu nào, chưa giống bản thiết kế menu** — CSS module của T-232 bị luật Turbopack trong `next.config.ts` đọc như CSS thường nên mọi `styles.*` rỗng (F-075); viết lại kiểu bằng một file CSS thường trong phạm vi trang và lớp Tailwind, đối chiếu ảnh chụp với `menu.html` ở hai giao diện; hành vi và test giữ nguyên — L1 — mở 2026-10-23 (chủ repo yêu cầu; Codex làm, Claude duyệt) · [chi tiết](#t-233)
+- [x] T-248 **Trang Khoản chi chưa theo bản thiết kế HTML** — chủ repo 2026-10-24 cho phép Codex tiếp tục cả L2; đang đối chiếu nghiệp vụ trước khi mở rộng DB/API · [chi tiết](#t-248); **xét lại 2026-12-24**: xong — migration `20261024140000_khoan_chi_chi_tiet`, `be/internal/khoanchi/t248_test.go`, trang và test `/chu-quan/khoan-chi` (commit `210b2128`, ADR-128); lane KC sau đó làm tiếp trang này
+
+- [x] T-247 **Sửa và xoá mục, khoản con, khoản chi trong bản HTML Khoản chi** — L1, chủ repo giao Codex 2026-10-24 · [chi tiết](#t-247); **xét lại 2026-12-24**: xong — commit `e45b318e`, `b5ee0c37`, `a0978ce5` (`khoan-chi.html`); trang thật đã có đổi tên, xoá mềm (`T-248`); kiểm Node VM và kiểm trực quan không có file trong repo
+
+- [x] T-246 **Hạn hoàn thành bắt buộc ngày và giờ khi giao việc mới** — L2, DB/API/FE — chủ repo 2026-10-24 cho phép Codex thực hiện xuyên tầng · [chi tiết](#t-246); **xét lại 2026-12-24**: xong — commit `6ea8a3d5`, migration `20261024120000_han_giao_viec`, `be/internal/giaoviec/han_test.go`, `giao-viec.test.tsx`; chưa kiểm giao diện trên trình duyệt (Acceptance không đòi)
+
+- [x] T-233 **Trang gọi món của khách hiện không có kiểu nào, chưa giống bản thiết kế menu** — CSS module của T-232 bị luật Turbopack trong `next.config.ts` đọc như CSS thường nên mọi `styles.*` rỗng (F-075); viết lại kiểu bằng một file CSS thường trong phạm vi trang và lớp Tailwind, đối chiếu ảnh chụp với `menu.html` ở hai giao diện; hành vi và test giữ nguyên — L1 — mở 2026-10-23 (chủ repo yêu cầu; Codex làm, Claude duyệt) · [chi tiết](#t-233); **xét lại 2026-12-24**: xong — commit `c1732e1a`, không còn file `*.module.css` dưới `fe/src/app/ban/`; ảnh sáng/tối chỉ có lời kể, trang QR đã làm lại ở lane QR
 
 
 
@@ -1118,6 +1119,54 @@ Bước 14 của báo cáo ở T-535: *"Hai mươi việc còn mở: làm, bỏ,
 - A2 — Việc *đã xong* và *đã bị thay* được tick kèm bằng chứng. Việc *còn thật* giữ mở; mỗi việc có một đề nghị làm, bỏ hay trả về *Ready*, để chủ repo chỉ phải trả lời
   những việc ấy.
 - A3 — Không tick việc nào chỉ dựa vào lời kể trong entry: phải có commit hoặc file thấy được.
+
+**Kết luận 2026-12-24** (phiên phụ `thi-cong`; chỉ đọc file và git, không dựng app, không chạy lại test nào của việc cũ). Mọi commit trong bảng đều nằm trên `P4A-01`
+(`git merge-base --is-ancestor`). Đã tick 16 (14 xong, 2 bị thay), còn mở 4. Dòng Acceptance không có bằng chứng ghi ngay ở dòng việc; ảnh, kịch bản trình duyệt ở `/tmp` của
+các việc 10-2026 không còn đọc được.
+
+| Mã | Kết luận | Bằng chứng | Đề nghị |
+|---|---|---|---|
+| T-449 | còn thật | `40b1167d` chỉ sửa sổ; giao diện chưa dùng `urgent_since`; VH3-01 câu 6 đã trả lời 2026-12-22 | làm |
+| T-406 | còn thật | `_claude_logs/T-406/figma/` rỗng; `bao-cao.md` vòng 4 | bỏ |
+| T-331 | còn thật | `a2949113`; A1 chưa có lần chạy nào được ghi | làm: chạy thử một lần |
+| T-286 | còn thật | `86869670`; `model-trial/ket_qua/` không có lượt hãng thật | trả về Ready, chờ khoá |
+| T-280 | xong | `210b2128`, `dang-nhap.html`; A4 không có bằng chứng | — |
+| T-279 | xong | `6cd5041f`, `4a8ee3eb` | — |
+| T-278 | xong (lát 1) | `210b2128`, `dang-nhap.html`; A7 chỉ có lời kể | — (lát 2–3 chưa có dòng việc) |
+| T-276 | bị thay | `YT-01` `4b2a7a46`; lane YEUTHICHMOI | — |
+| T-275 | xong | `3ff2490b` | — |
+| T-273 | xong | `6b296565` | — |
+| T-269 | xong | `210b2128`, `lua-chon-the.tsx`, test thẻ | — |
+| T-268 | xong | `86814fd3` | — |
+| T-266 | xong | `17dcb815` | — |
+| T-259 | bị thay | `T-269` (`lua-chon-the.tsx`), `QR-06` `8f020dc8` | — |
+| T-254 | xong | `210b2128`, `0cbc3cbf`, `scripts/stop-dev.sh` | — |
+| T-253 | xong | `818b262c` | — |
+| T-248 | xong | `210b2128`, migration `20261024140000`, `t248_test.go` | — |
+| T-247 | xong | `e45b318e`, `b5ee0c37`, `a0978ce5` | — |
+| T-246 | xong | `6ea8a3d5`, `han_test.go` | — |
+| T-233 | xong | `c1732e1a` | — |
+
+**Bàn giao (2026-12-24).** Thi công: phiên phụ `thi-cong`, Sonnet high, 3 phút 37 giây, worktree `../lean_wt/T-545`. Duyệt: phiên chính (Opus) kiểm lại 19 commit và 8 file được dẫn, đọc
+entry của T-246, T-248, T-280, T-331.
+- T-246 và T-248 (chạm database, tiền) xong từ 2026-10 nhưng chưa từng có người duyệt độc lập; lúc ấy luật chưa đòi (ADR-179 có từ 2026-12-23). Lane KC đã sửa tiếp Khoản chi và có
+  duyệt.
+- T-278 đóng ở lát 1. Ba lát thi công của ADR-135 chưa có dòng việc nào nên mở T-548.
+- `fe/src/app/ban/_components/lua-chon-truot.tsx` không còn file nào dùng (bị T-269 thay); xoá là việc của chủ repo.
+
+<a id="t-548"></a>
+### T-548 — Đăng nhập Google cho người làm ở `/dang-nhap`
+
+**Vì sao.** Chủ repo 2026-10-31 muốn trang `/dang-nhap` có nút Google cho khách, nhân viên và chủ quán, rồi trả lời U-111 ngày 2026-11-01. Thiết kế chốt ở ADR-135, bản mẫu HTML xong ở
+T-278 và T-280, nhưng ba lát thi công chưa bao giờ được mở. Hôm nay chỉ trang khách có nút Google (T-267).
+
+**Đọc:** `docs/decisions.md` ADR-135, ADR-132, ADR-131 · `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` · `be/internal/khach/`, `be/internal/google/`,
+`be/internal/taikhoan/` · `fe/src/components/tai-khoan/form-dang-nhap.tsx` · I-033, I-035 ở `quality/invariants.md`.
+
+**Chưa rõ:** chủ repo còn muốn làm không, và trước hay sau pha 5. Chưa có lời thì không nhặt.
+
+**Phiên đầu tiên** viết Acceptance cho ba lát từ ADR-135 rồi tách thành ba dòng việc: bảng `account_google_identity` (DB, L2), cửa `POST /customer-sessions/google` phân nhánh người làm
+(BE và hợp đồng, L2), nút ở trang thật (FE, L1).
 
 <a id="t-517"></a>
 ### T-517 — Ô ghi đem ra nước chấm ở trang Vận hành
