@@ -15,6 +15,7 @@ import { useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
 import { useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
 import { theSatMep } from "./khung-trang";
 import { canCu, cauDeXuat } from "./khoi-de-xuat-ky";
+import { KHOI_NGUYEN_LIEU } from "./khoi-doanh-thu-ky";
 import { kyTheoUrl, tenKy } from "./tong-ket-ky";
 
 type MucChuY = { khoa: string; cau: string; href: string; xem: string; xuLy?: { href: string; ten: string } };
@@ -29,7 +30,6 @@ export const khoiLucNay = {
   tienDo: "ln-tien-do",
   nguoiDangLam: "ln-nguoi-dang-lam",
   conThieu: "ln-con-thieu",
-  conThieuGi: "ln-con-thieu-gi",
   toiThieu: "ln-so-toi-thieu",
 } as const;
 
@@ -44,16 +44,16 @@ export function mucLucNay(d: TongQuan): MucChuY[] {
   if (d.sales_progress.status === "unavailable") chuaCo("tien-do", d.sales_progress, khoiLucNay.toiThieu);
   if (d.workers_present.status === "unavailable") chuaCo("nguoi-dang-lam", d.workers_present, khoiLucNay.nguoiDangLam);
   const nguoi = d.shortages.workers;
-  if (nguoi.status === "unavailable") chuaCo("thieu-nguoi", nguoi, khoiLucNay.conThieuGi);
+  if (nguoi.status === "unavailable") chuaCo("thieu-nguoi", nguoi, khoiLucNay.nguoiDangLam);
   else if (nguoi.short) {
-    ra.push({ khoa: "thieu-nguoi", cau: `Thiếu ${nguoi.missing_workers} người so với số tối thiểu.`, href: `#${khoiLucNay.conThieuGi}`, xem: "Xem còn thiếu gì", xuLy: { href: "/chu-quan/nhan-vien", ten: "Mở Nhân viên" } });
+    ra.push({ khoa: "thieu-nguoi", cau: `Thiếu ${nguoi.missing_workers} người so với số tối thiểu.`, href: `#${khoiLucNay.nguoiDangLam}`, xem: "Xem người đang làm", xuLy: { href: "/chu-quan/nhan-vien", ten: "Mở Nhân viên" } });
   }
   const kiemTra = d.shortages.supplies.items.filter((thu) => thu.check_reminder);
   if (kiemTra.length > 0) {
-    ra.push({ khoa: "nguyen-lieu", cau: `Nên kiểm tra nguyên liệu: ${kiemTra.map((thu) => thu.name).join(", ")}.`, href: `#${khoiLucNay.conThieuGi}`, xem: "Xem còn thiếu gì", xuLy: { href: kiemTra.length === 1 ? `/chu-quan/khoan-chi?thu=${kiemTra[0].supply_item_id}` : "/chu-quan/khoan-chi", ten: "Mở Khoản chi" } });
+    ra.push({ khoa: "nguyen-lieu", cau: `Nên kiểm tra nguyên liệu: ${kiemTra.map((thu) => thu.name).join(", ")}.`, href: `#${KHOI_NGUYEN_LIEU}`, xem: "Xem nguyên liệu", xuLy: { href: kiemTra.length === 1 ? `/chu-quan/khoan-chi?thu=${kiemTra[0].supply_item_id}` : "/chu-quan/khoan-chi", ten: "Mở Khoản chi" } });
   }
   if (d.shortages.menu_items.items.length > 0) {
-    ra.push({ khoa: "mon", cau: `Món khách đặt chưa ra đủ: ${d.shortages.menu_items.items.map((m) => m.name).join(", ")}.`, href: `#${khoiLucNay.conThieuGi}`, xem: "Xem còn thiếu gì", xuLy: { href: "/chu-quan/van-hanh", ten: "Mở Vận hành" } });
+    ra.push({ khoa: "mon", cau: `Món khách đặt chưa ra đủ: ${d.shortages.menu_items.items.map((m) => m.name).join(", ")}.`, href: `#${khoiLucNay.conThieu}`, xem: "Xem còn thiếu", xuLy: { href: "/chu-quan/van-hanh", ten: "Mở Vận hành" } });
   }
   if (d.missing_portions.rows.some((row) => row.quantity > 0)) {
     ra.push({ khoa: "phan", cau: "Bếp còn phần khách đặt chưa ra.", href: `#${khoiLucNay.conThieu}`, xem: "Xem còn thiếu", xuLy: { href: "/chu-quan/van-hanh", ten: "Mở Vận hành" } });

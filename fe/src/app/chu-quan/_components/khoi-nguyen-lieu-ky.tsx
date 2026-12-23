@@ -1,5 +1,5 @@
 "use client";
-// TQ-11: nguyên liệu trong kỳ và gợi ý cần mua. Mọi con số (lượng, số còn, ước tính, lượng gợi ý, đơn giá, ước tiền) là số
+// TQ-11: nguyên liệu đã nhập, đã dùng trong kỳ và hộp thoại số ngày muốn đủ (gợi ý mua ở nguyen-lieu-ngay.tsx, TQ3-03). Mọi con số (lượng, số còn, ước tính, lượng gợi ý, đơn giá, ước tiền) là số
 // backend trả (ADR-149 điểm 6–8, I-025): trình duyệt không tính, không cộng tiền các dòng. Gợi ý luôn kèm nhãn *gợi ý, chủ quán
 // quyết*; null ⇒ chưa tính được / chưa có giá, không đoán. Ô số ngày muốn đủ ghi qua một hộp thoại có lý do (khuôn P4-05).
 
@@ -18,15 +18,14 @@ import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
 import type { components } from "@/lib/api/schema";
 
 import { loiDatSoNgay, useDatSoNgay } from "./du-lieu-tong-ket-ky";
-import { dinhDangTien, khoiCanChuY } from "./khoi-doanh-thu-ky";
 import { theSatMep } from "./khung-trang";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
 type Thu = TongKet["supply"][number];
 
 // Chuỗi thập phân backend ("0.8") chỉ đổi dấu chấm sang dấu phẩy, không đổi thành số.
-function soThapPhan(chuoi: string) { return chuoi.replace(".", ","); }
-function luong(chuoi: string, donVi: string | null) { return donVi ? `${soThapPhan(chuoi)} ${donVi}` : soThapPhan(chuoi); }
+export function soThapPhan(chuoi: string) { return chuoi.replace(".", ","); }
+export function luong(chuoi: string, donVi: string | null) { return donVi ? `${soThapPhan(chuoi)} ${donVi}` : soThapPhan(chuoi); }
 
 // TQG-08: ước tính còn dùng viết ngắn để vừa một dòng chữ phụ.
 function uocTinh(thu: Thu): string {
@@ -56,14 +55,6 @@ export function KhoiGap({ id, ten, nhanPhai, moSan = false, canChuY = false, chi
   </section>;
 }
 
-// T-510: hai khối tách được để trang Tổng quan xếp cột phải từ 1024 px (cần mua trước, nguyên liệu sau — bản thử 2).
-export function KhoiNguyenLieuKy({ data }: { data: TongKet }) {
-  return <div className="grid gap-3 sm:gap-4">
-    <KhoiNguyenLieuDaDungKy data={data} />
-    <KhoiCanMuaKy data={data} />
-  </div>;
-}
-
 export function KhoiNguyenLieuDaDungKy({ data }: { data: TongKet }) {
   return <KhoiGap id="ky-nguyen-lieu" ten="Nguyên liệu trong kỳ" nhanPhai="nhập / dùng">
       {data.supply.length === 0 ? <p className="px-4 py-3 text-sm">Chưa có nguyên liệu nào đang dùng.</p>
@@ -80,57 +71,14 @@ export function KhoiNguyenLieuDaDungKy({ data }: { data: TongKet }) {
     </KhoiGap>;
 }
 
-export function KhoiCanMuaKy({ data }: { data: TongKet }) {
-  return <KhoiGap id="ky-can-mua" ten="Cần mua thêm" moSan canChuY={khoiCanChuY(data).has("ky-can-mua")}
-      nhanPhai={<Badge variant="secondary">chờ quyết</Badge>}>
-      <p className="px-4 pt-3 text-sm font-medium">Gợi ý, chủ quán quyết.</p>
-      {data.supply.length === 0 ? <p className="px-4 py-3 text-sm">Chưa có nguyên liệu nào đang dùng.</p> : <CanMua data={data} />}
-    </KhoiGap>;
-}
-
-// TQ-13, lời chủ repo 2026-12-04 *"Chỉ hiện thứ cần mua"*: gợi ý "0" là đã đủ, gom vào mục *Xem các thứ đã đủ* đóng sẵn;
-// null (chưa tính được) chưa biết là đủ nên hiện thẳng; thứ R3 nhắc luôn hiện thẳng. Chỉ so chuỗi backend, không tính.
-function daDu(thu: Thu, r3: Set<number>) { return thu.suggested_quantity === "0" && !r3.has(thu.supply_item_id); }
-
-function CanMua({ data }: { data: TongKet }) {
-  const r3 = new Set(data.proposals.filter((p) => p.rule_code === "R3").flatMap((p) => p.params.supply_item_ids));
-  const canMua = data.supply.filter((thu) => !daDu(thu, r3));
-  const du = data.supply.filter((thu) => daDu(thu, r3));
-  return <>
-    {canMua.length === 0 ? <p className="px-4 py-3 text-sm">Chưa cần mua thêm thứ nào.</p>
-      : <ul aria-label="Thứ cần mua" className="divide-y">{canMua.map((thu) => <MucCanMua key={thu.supply_item_id} thu={thu} />)}</ul>}
-    {du.length > 0 && <details className="border-t px-4">
-      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Xem các thứ đã đủ ({du.length})</summary>
-      <ul aria-label="Thứ đã đủ" className="-mx-4 divide-y border-t">{du.map((thu) => <MucCanMua key={thu.supply_item_id} thu={thu} />)}</ul>
-    </details>}
-  </>;
-}
-
-// TQG-08: một dòng — tên · ước tiền bên phải; chữ phụ: còn bao lâu · số ngày muốn đủ, lượng gợi ý kèm *gợi ý, chủ quán
-// quyết* (I-0xx, invariants.md — ghi rõ ở từng lượng), giá gần nhất; nút
-// đặt số ngày ngay trong dòng. Số nào null thì nói chưa tính được / chưa có giá, không đoán.
-function MucCanMua({ thu }: { thu: Thu }) {
-  return <li className="space-y-1 px-4 py-3 text-sm">
-    <div className="flex items-baseline gap-3">
-      <p className="min-w-0 flex-1 font-medium">{thu.name}</p>
-      <span className="whitespace-nowrap font-semibold tabular-nums">{thu.estimated_cost_vnd !== null ? `≈ ${dinhDangTien(thu.estimated_cost_vnd)}`
-        : thu.unit_price_vnd === null ? "Chưa có giá" : "Chưa tính được"}</span>
-    </div>
-    <p className="text-xs text-muted-foreground">{uocTinh(thu)} · muốn đủ {thu.target_days} ngày{thu.target_days_is_default ? " (mặc định)" : ""}</p>
-    <p className="text-xs">Lượng gợi ý: {thu.suggested_quantity === null ? "Chưa tính được" : luong(thu.suggested_quantity, thu.purchase_unit)}
-      {" · "}<span className="text-muted-foreground">gợi ý, chủ quán quyết</span></p>
-    {thu.unit_price_vnd !== null && <p className="text-xs text-muted-foreground">Giá mua gần nhất {dinhDangTien(thu.unit_price_vnd)}{thu.purchase_unit ? `/${thu.purchase_unit}` : ""}</p>}
-    <HopThoaiSoNgay thu={thu} />
-  </li>;
-}
-
 const schema = z.object({
   so: z.string(),
   reason: z.string().trim().min(1, "Nhập lý do."),
 });
 
 // Hai nút gửi: *Lưu* gửi số đã nhập, *Về mặc định* gửi null. Một lần bấm một lời gọi; mất phản hồi báo chưa rõ, không gửi lại.
-function HopThoaiSoNgay({ thu }: { thu: Thu }) {
+// baoLuu: màn nhận lời báo đã lưu khi dòng này có thể đổi nhóm và rời danh sách sau lần đọc lại. chu: chữ ngắn trên nút.
+export function HopThoaiSoNgay({ thu, baoLuu, chu = "Đặt số ngày muốn đủ" }: { thu: Thu; baoLuu?: (chu: string) => void; chu?: string }) {
   const [mo, setMo] = useState(false);
   const [thongBao, setThongBao] = useState<string | null>(null);
   const [daLuu, setDaLuu] = useState<string | null>(null);
@@ -158,7 +106,7 @@ function HopThoaiSoNgay({ thu }: { thu: Thu }) {
         const r = await ghi.mutateAsync({ target_days: macDinh ? null : Number(so.trim()), reason });
         if (r.ok) {
           setMo(false);
-          setDaLuu(macDinh ? `Đã đưa ${thu.name} về số ngày mặc định.` : `Đã đặt ${thu.name} muốn đủ ${so.trim()} ngày.`);
+          (baoLuu ?? setDaLuu)(macDinh ? `Đã đưa ${thu.name} về số ngày mặc định.` : `Đã đặt ${thu.name} muốn đủ ${so.trim()} ngày.`);
           return;
         }
         const message = loiDatSoNgay(r.failure);
@@ -179,7 +127,7 @@ function HopThoaiSoNgay({ thu }: { thu: Thu }) {
       if (open) { form.reset({ so: String(thu.target_days), reason: "" }); setThongBao(null); setDaLuu(null); }
       setMo(open);
     }}>
-      <DialogTrigger asChild><Button variant="outline" className="min-h-11" aria-label={`Đặt số ngày muốn đủ ${thu.name}`}>Đặt số ngày muốn đủ</Button></DialogTrigger>
+      <DialogTrigger asChild><Button variant="outline" className="min-h-11" aria-label={`Đặt số ngày muốn đủ ${thu.name}`}>{chu}</Button></DialogTrigger>
       <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-h-none sm:overflow-visible">
         <DialogTitle>Đặt số ngày muốn đủ {thu.name}</DialogTitle>
         <DialogDescription>Lượng gợi ý mua tính để đủ dùng trong số ngày này. Đây là gợi ý, chủ quán quyết.</DialogDescription>

@@ -66,15 +66,4 @@ describe("khối của bản cũ còn chờ khối thay", () => {
     expect(within(chua).getByText(/POS chưa khai số người đang làm/)).toBeTruthy();
     expect(within(chua).queryByText(/\d+ người/)).toBeNull();
   });
-
-  it("còn thiếu gì: số dư và lời nhắc đúng cờ backend trả; thứ nhắc kiểm tra hiện thẳng, thứ khác gom lại", async () => {
-    mo(<Page />);
-    const k = await screen.findByRole("region", { name: "Còn thiếu gì" });
-    expect(k.id).toBe("ln-con-thieu-gi");
-    expect(within(k).getByText("2 cần kiểm tra")).toBeTruthy();
-    expect(within(within(k).getByRole("list", { name: "Nên kiểm tra" })).getAllByRole("listitem").map((li) => li.textContent))
-      .toEqual(["Bột gạoCòn 1 kgNên kiểm tra", "Mộc nhĩCòn 0 kgNên kiểm tra"]);
-    expect(within(k).getByText(/Các thứ khác \(1\)/).closest("details")?.textContent).toMatch(/Hành tây · Còn 8 kg/);
-    expect(within(k).getByText("Thiếu 2 người")).toBeTruthy();
-  });
 });

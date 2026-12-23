@@ -85,9 +85,9 @@ describe("T-408 — mục Cần chú ý chỉ từ cờ backend", () => {
       },
     } as Partial<OwnerOverview>));
     expect(muc.map((m) => [m.cau, m.href])).toEqual([
-      ["Thiếu 2 người so với số tối thiểu.", "#ln-con-thieu-gi"],
-      ["Nên kiểm tra nguyên liệu: Bột gạo, Mộc nhĩ.", "#ln-con-thieu-gi"],
-      ["Món khách đặt chưa ra đủ: Bánh cuốn trứng.", "#ln-con-thieu-gi"],
+      ["Thiếu 2 người so với số tối thiểu.", "#ln-nguoi-dang-lam"],
+      ["Nên kiểm tra nguyên liệu: Bột gạo, Mộc nhĩ.", "#nguyen-lieu"],
+      ["Món khách đặt chưa ra đủ: Bánh cuốn trứng.", "#ln-con-thieu"],
       ["Bếp còn phần khách đặt chưa ra.", "#ln-con-thieu"],
     ]);
   });
@@ -169,7 +169,7 @@ describe("T-412 — liên kết tới trang xử lý", () => {
       shortages: { ...tongQuan().shortages, workers: { status: "unavailable", name: "Thiếu người", reason: "workers_present_missing" } },
     }));
     expect(thieuNguoiChuaCo.map((m) => [m.khoa, m.href, m.xuLy])).toEqual([
-      ["thieu-nguoi", "#ln-con-thieu-gi", undefined],
+      ["thieu-nguoi", "#ln-nguoi-dang-lam", undefined],
     ]);
     expect(ky.map((m) => m.xuLy)).toEqual(Array(6).fill(undefined));
   });
@@ -218,7 +218,7 @@ describe("T-408 — vùng Cần chú ý trên trang", () => {
     expect(mucLucNay).toHaveLength(1);
     expect(mucLucNay[0].querySelector(".rounded-full.bg-destructive")?.getAttribute("aria-hidden")).toBe("true");
     expect(within(mucLucNay[0]).getByRole("link", { name: "Thiếu 2 người so với số tối thiểu." }).getAttribute("href"))
-      .toBe("#ln-con-thieu-gi");
+      .toBe("#ln-nguoi-dang-lam");
     expect(within(mucLucNay[0]).getByRole("link", { name: "Mở Nhân viên" }).getAttribute("href"))
       .toBe("/chu-quan/nhan-vien");
     const mucKy = within(ky).getAllByRole("listitem");
@@ -275,9 +275,9 @@ describe("T-412 — bày hai liên kết trong mỗi mục được chọn", () 
     }) }, { status: 200, body: tongKet() });
     const lucNay = await screen.findByRole("group", { name: "Lúc này" });
     expect(within(lucNay).getAllByRole("listitem").map((item) => within(item).getAllByRole("link").map((link) => [tenLink(link), link.getAttribute("href")]))).toEqual([
-      [["Thiếu 2 người so với số tối thiểu.", "#ln-con-thieu-gi"], ["Mở Nhân viên", "/chu-quan/nhan-vien"]],
-      [["Nên kiểm tra nguyên liệu: Hành.", "#ln-con-thieu-gi"], ["Mở Khoản chi", "/chu-quan/khoan-chi?thu=12"]],
-      [["Món khách đặt chưa ra đủ: Bánh cuốn.", "#ln-con-thieu-gi"], ["Mở Vận hành", "/chu-quan/van-hanh"]],
+      [["Thiếu 2 người so với số tối thiểu.", "#ln-nguoi-dang-lam"], ["Mở Nhân viên", "/chu-quan/nhan-vien"]],
+      [["Nên kiểm tra nguyên liệu: Hành.", "#nguyen-lieu"], ["Mở Khoản chi", "/chu-quan/khoan-chi?thu=12"]],
+      [["Món khách đặt chưa ra đủ: Bánh cuốn.", "#ln-con-thieu"], ["Mở Vận hành", "/chu-quan/van-hanh"]],
       [["Bếp còn phần khách đặt chưa ra.", "#ln-con-thieu"], ["Mở Vận hành", "/chu-quan/van-hanh"]],
     ]);
   });

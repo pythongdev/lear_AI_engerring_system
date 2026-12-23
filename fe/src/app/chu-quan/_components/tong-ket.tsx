@@ -2,7 +2,7 @@
 // Trang Tổng kết của chủ quán (P4A-03, shop-facts §8.6). Ngày xem đi trên URL, mặc định là sale_date backend trả —
 // không dựng từ đồng hồ máy; mọi số là số backend trả, không cộng trừ (ADR-086); món và người giữ thứ tự backend.
 // T-407 (chủ repo 2026-12-07): không bày supply_reminders — đó là số của lúc này, không của ngày đang xem; thay bằng
-// dòng dẫn sang Còn thiếu gì / Cần mua thêm ở Tổng quan, và có lối về tổng quan kỳ.
+// dòng dẫn sang khối Nguyên liệu ở Tổng quan, và có lối về tổng quan kỳ.
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -18,6 +18,7 @@ import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
 import { useTongQuan } from "./du-lieu-tong-quan";
+import { KHOI_NGUYEN_LIEU } from "./khoi-doanh-thu-ky";
 
 type TongKet = components["schemas"]["SaleDaySummary"];
 const tien = new Intl.NumberFormat("vi-VN");
@@ -107,8 +108,8 @@ export function TrangTongKet() {
       </Muc>
     </div>}
     {data && <p className="text-sm text-muted-foreground">
-      Nguyên liệu sắp hết là số của lúc này, không theo ngày đang xem: xem <Link href="/chu-quan" className="underline">Còn thiếu gì</Link>
-      {" "}và <Link href="/chu-quan#ky-can-mua" className="underline">Cần mua thêm</Link> ở Tổng quan.
+      Nguyên liệu sắp hết là số của lúc này, không theo ngày đang xem: xem khối{" "}
+      <Link href={`/chu-quan#${KHOI_NGUYEN_LIEU}`} className="underline">Nguyên liệu</Link> ở Tổng quan.
     </p>}
   </div>;
 }
