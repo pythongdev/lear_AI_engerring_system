@@ -156,6 +156,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] NV2-03 **Chưa tick công được ngay ở danh sách, phải mở hồ sơ tìm ngày** — L1, Codex làm, Claude duyệt, sau NV2-02, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-03); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): `NutOCong` + `FormHuyCong` dùng chung; 4 ca test *NV2-03*; Ax-2/Ax-3 dồn sang NV2-09
 - [x] NV2-02 **Nhân viên còn bốn thẻ số mỗi thẻ một nút Đọc lại và sáu dòng chi tiết mỗi người** — L1, Codex làm, Claude duyệt, sau NV2-01, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-02); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, nhánh `NV2`, chưa duyệt độc lập): `NguoiLamNhanVien` thay `TongQuanNhanVien` + bảng; test màn 180 đạt, 1 ca cột đánh giá tạm skip chờ NV2-04; Ax-2/Ax-3 (ảnh, đo Playwright) chưa chạy, gom ở NV2-09
 - [x] NV2-01 **Bản thiết kế Nhân viên v2 còn tám câu để mở, chưa có ADR đổi bố cục và dòng §2 chưa trỏ đích v2** — L1, Claude hỏi chủ repo, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-01); **xong 2026-12-22**: chủ repo chọn đề xuất ở cả tám câu, ADR-172, dòng §2 *đích v2*
+- [x] T-532 **Bản thử Tổng quan v3 chưa có nguyên liệu, con người ở đầu trang, chưa có giờ về, tiền công, lời lãi** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-532); **xong 2026-12-23**: bản thử lượt bốn, mở U-154, U-155, ADR-175 sửa thứ tự khối
 - [x] T-531 **Bản thử Tổng quan v3 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-23 theo phiếu của chủ repo · [chi tiết](#t-531); **xong 2026-12-23**: đóng U-152, U-153, ADR-175, sổ `work/backlog-tong-quan-v3.md`, mười sáu bước TQ3-01…TQ3-16 ở Ready
 - [x] T-530 **Bản thử Tổng quan v3 chưa bày đủ tuần/tháng, và câu đề xuất theo ngày chưa thử lần nào** — L1, Claude tự làm 2026-12-23 theo lời chủ repo · [chi tiết](#t-530); **xong 2026-12-23**; U-152, U-153 đóng cùng ngày ở T-531
 - [x] T-527 **Bản thử Nhân viên v2 chưa có backlog để chuyển thành code** — L1, Claude tự làm 2026-12-22 (chủ repo: *"commit đi, viết backlog để code theo html"*) · [chi tiết](#t-527); **xong 2026-12-22**: sổ `work/backlog_done/backlog-nhan-vien-v2.md`, chín bước NV2-01…NV2-09 ở Ready
@@ -1234,6 +1235,26 @@ không có mã này nên rơi vào câu mặc định *"Chưa gửi được phi
 - A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì
   báo nhân viên; giỏ giữ nguyên. Chữ cụ thể do người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật). Test FE.
 - A2 — `check-fe-rules`, `fe-check`, `./scripts/gate.sh` xanh.
+<a id="t-532"></a>
+### T-532 — Tổng quan v3 lượt bốn: nguyên liệu và con người lên đầu, giờ về, tiền công, lời lãi
+
+Chủ repo 2026-12-23, nguyên văn ở `master_plan/shop-facts.md` §8.6 *Lượt ba cùng ngày*. Thực hiện: Claude, worktree `../lean_wt/T-532`, nhánh
+`T-532`, nền `a6438890`; chỉ bản thử và tài liệu, không đổi `fe/` hay `be/`. Chưa có người duyệt độc lập.
+
+Acceptance viết trước khi làm:
+- A1 — *Nguyên liệu* rồi *Con người* là hai khối đầu trang; mỗi người đủ bốn mốc giờ, mức mỗi giờ và tiền công trong ngày.
+- A2 — Có tiền nguyên liệu, lời lãi trong ngày và phần trăm từng khoản; các khoản cộng lại bằng tiền bán, phần trăm cộng lại bằng 100; ca lỗ
+  nói đang lỗ.
+- A3 — 390 px, sáng và tối, hai lúc xem: không tràn ngang, không điều khiển dưới 44 px, không lỗi trang, focus của ngăn đúng.
+- A4 — Lời vào shop-facts kèm chỗ khác lời cũ; cách tính chưa có lời thành U-154, U-155; lane TQ3 biết thứ tự mới; gate xanh.
+
+**Đã kiểm.** Playwright 390 px, hai lúc xem × sáng/tối, thêm hai lượt *Lãi theo tiền mua*: 0 tràn ngang (bốn chỗ máy báo là chữ ẩn cho trình đọc
+màn hình), 0 điều khiển dưới 44 px, 0 lỗi trang, mọi ngăn mở và đóng đúng. Hết giờ bán, theo lượng dùng: 6.487.000 = 3.495.900 + 658.150 +
+40.000 + 2.292.950 đ; 54 + 10 + 1 + 35 = 100%. Theo tiền mua: lãi 3.882.850 đ, 60%. Ca lỗ thử bằng cách tăng khoản chi. Số là minh hoạ. Script và
+ảnh: `../lean_wt/_claude_logs/T-532/` (ngoài repo).
+
+**Còn lại:** lời cho U-154, U-155, rồi mở bước cho lane TQ3 ([ghi chú](backlog-tong-quan-v3.md#luot-bon)).
+
 <a id="t-531"></a>
 ### T-531 — Mở lane TQ3 chuyển bản thử Tổng quan v3 thành code
 

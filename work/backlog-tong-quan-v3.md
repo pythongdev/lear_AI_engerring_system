@@ -4,10 +4,23 @@
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-23 bởi T-531**.
 Lane **TQ3**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
 
-**Bản thiết kế — nguồn so duy nhất của lane:** [tong-quan-ui-ux-pro-max-v3.html][v3] (commit `86aca9c4`). Bản [v2][v2] là bản
+**Bản thiết kế — nguồn so duy nhất của lane:** [tong-quan-ui-ux-pro-max-v3.html][v3] (lượt bốn, T-532; lane mở trên commit `86aca9c4`). Bản [v2][v2] là bản
 trang thật đang theo (T-510), chỉ để so. Mở ở 390 px, bật *Hiện tên các khối* để gọi đúng tên khối (`data-component`), thử cả
-hai *Lúc xem* (*Đang bán, 08:40* · *Hết giờ bán, 11:20*), sáng và tối, mọi ngăn. **Hai chỗ v3 khác lời đã chốt, theo lời:** bàn
-đợi nhắc từ **10 phút** (v3 vẽ 15); mục *Còn chờ chủ repo* ở cột ghi chú đã trả lời hết ở T-531.
+hai *Lúc xem* (*Đang bán, 08:40* · *Hết giờ bán, 11:20*), sáng và tối, mọi ngăn. Từ lượt bốn, v3 đã theo
+lời *bàn đợi 10 phút*.
+
+<a id="luot-bon"></a>
+## Lượt bốn 2026-12-23 (T-532) — đọc trước khi nhận bước
+
+Chủ repo đưa *Nguyên liệu* và *Con người* lên đầu, và thêm giờ về, tiền công theo giờ, tiền nguyên liệu, lời lãi trong ngày
+([shop-facts][sf] §8.6 điểm 7–10, [ADR-175][adr] *Sửa đổi*). Với lane:
+
+- **Thứ tự khối** đổi theo ADR-175 *Sửa đổi*. *Lúc này* của TQ3-01 đứng sau hai khối ấy: TQ3-03 đặt *Nguyên liệu* đầu trang, TQ3-04 đặt
+  *Con người* ngay sau. Không bước nào phải làm lại nội dung.
+- **TQ3-04 giữ phạm vi cũ** (giờ hẹn đến, giờ thực đến). Cột *Về* và *Tiền công* **không** dựng khi chưa có lời.
+- **Phần mới chưa có bước.** Giờ hẹn về, giờ thực về, mức mỗi giờ, tiền công (U-154) và lời lãi, tổng tiền nguyên liệu, phần trăm (U-155)
+  đều cần lược đồ hoặc hợp đồng mới. Có lời thì mở bước L2 cho backend trước, rồi bước FE; khối `LoiLaiNgay` và ngăn *Tiền nguyên liệu* của
+  v3 là bản so. FE không cộng tiền, không tính phần trăm tiền công.
 
 ## Lời đã có và cách đọc
 

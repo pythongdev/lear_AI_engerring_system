@@ -10642,7 +10642,12 @@ một ngày. Bản thử v3 (`docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-p
 trước. Các ngưỡng mới đo trên dữ liệu máy sinh, riêng 10 phút chưa đo; đổi ngưỡng là sửa hằng số kèm task mới. Số 174 bỏ trống ở nhánh này vì
 nhánh `VH3` đã dùng.
 
-**Applies to:** `T-531` · `TQ3-01`…`TQ3-16` (`work/backlog-tong-quan-v3.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
+**Sửa đổi 2026-12-23 (T-532, lời chủ repo: `master_plan/shop-facts.md` §8.6 điểm 7).** Thứ tự ở điểm 1 đổi thành: Đầu trang → *Nguyên liệu*
+→ *Con người* → *Lời lãi trong ngày* → *Lúc này* → *Doanh thu hôm nay* (*Tổng kết ngày*) → *Giờ có khách* → *Thời tiết* → *Chuẩn bị ngày mai* →
+*Hiệu quả và đề xuất* → *Tuần này, tháng này*. *Lời lãi trong ngày* là khối mới; đặt nó sau *Con người* là chọn của Claude, vì nó cộng hai
+khối trên. Giờ về, tiền công theo giờ và lời lãi chưa thi công tới khi U-154, U-155 có lời; các điểm khác giữ nguyên.
+
+**Applies to:** `T-531` · `T-532` · `TQ3-01`…`TQ3-16` (`work/backlog-tong-quan-v3.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
 `docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan`, §6 hàng *Nhìn gọn*.
 
 ## ADR-176 — Trang Vận hành bày theo vòng đời một bàn (bản thử v3); khối trùng bỏ, mỗi việc một chỗ

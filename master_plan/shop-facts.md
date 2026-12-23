@@ -1719,6 +1719,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-21 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-519, thấy ở T-516): **nước chấm cũng được ghi đem ra** ở bàn; chưa bấm thì là chưa ra | §6 quy tắc 6 |
 | 2026-12-23 | Chủ repo trả lời trong hội thoại (T-530): Tổng quan cho thấy một ngày bán và tổng kết của ngày ấy, bỏ khối *N việc cần để ý*; **phải mua ngay** là thứ còn dùng dưới 1 ngày; phần tuần và tháng không cần thu gọn. Luật đề xuất theo ngày và cách tính món cho mai: dòng dưới | §8.6 |
 | 2026-12-23 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-531, đóng **U-152**, **U-153**): duyệt **cả bảy** luật đề xuất theo ngày; bàn đợi từ **10 phút** còn thiếu món thì nhắc; món nên chuẩn bị cho mai là trung bình **bốn ngày cùng thứ gần nhất**; bốn thứ trang cũ có mà bản v3 không có chỗ bày thì **dời vào ngăn** | §8.6 |
+| 2026-12-23 | Chủ repo nói trong hội thoại (T-532): Tổng quan đưa **nguyên liệu và con người lên đầu**; mỗi người có giờ quán hẹn đến · giờ thực đến · giờ quán hẹn về · giờ thực về và **tiền công theo giờ, mỗi người một mức khác nhau**; tiền chi cho nguyên liệu, **lời lãi trong ngày**, phần trăm từng khoản. Cách tính chưa chốt: **U-154**, **U-155** | §8.6 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2265,6 +2266,21 @@ Trong phiếu T-531 chủ repo viết thêm hai giới hạn: đề xuất theo 
 đều đếm **đơn**, như bản thử và lượt mô phỏng ở T-530; *đợi* ở luật 7 tính từ đơn còn thiếu món cũ nhất của bàn. Điều kiện từng luật:
 `docs/decisions.md` ADR-175 điểm 6.
 
+**Lượt ba cùng ngày 2026-12-23 — giờ làm, tiền công theo giờ, lời lãi trong ngày** (chủ repo, T-532, trong hội thoại về bản thử v3;
+chưa có xác nhận lời đến từ chủ quán). Nguyên văn: *"update với nguyên liệu và con người lên đầu , con người tôi muốn biết thời gian qui
+định cần đến thời gian thực đến thời gian quán set để về thời gian thực về tiênf lương bao nhiêu mỗi người sẽ có lương theo giừo khác
+nhau tiền dùng để chi tiêu cho nguyên liêu tính lời lãi trong ngày phần trăm tiêu tiền cho mỗi thé như nào"*.
+
+7. **Nguyên liệu và con người đứng đầu trang Tổng quan.**
+8. **Mỗi người bốn mốc giờ:** giờ quán hẹn đến, giờ thực đến, giờ quán hẹn về, giờ thực về.
+9. **Tiền công theo giờ, mỗi người một mức.** Lời này nói khác ba lời cũ: §8.12 điểm 5 (*máy không tự tính, chủ quán tự điền số*), §8.6
+   lượt 2026-12-01 điểm 2 (*đếm ngày công, không giờ công*) và §8.7 `C32` (*đi muộn không bị trừ tiền*). Lời **không** nói nó thay lời
+   nào, cũng không nói mức nào cho ai.
+10. **Tiền chi cho nguyên liệu, lời lãi trong ngày, và mỗi khoản chiếm mấy phần trăm.** Nhắc lại `E47`; công thức lời không nói.
+
+*Còn chờ lời:* cách tính tiền công và ba chỗ khác ở điểm 9 là **U-154**; công thức lãi là **U-155** (`docs/product/99-unknowns.md`). Tới
+khi có lời, ba lời cũ đứng nguyên trong code. Bản thử v3 vẽ một cách tính của Claude để chủ repo xem, không phải luật (**F-004**).
+
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 
 **Chủ quán chốt 2026-09-01, xác nhận lại 2026-09-20** (việc đi hỏi: `work/backlog_done/backlog_AD.md` ADM-53).
@@ -2297,7 +2313,7 @@ máy — vẫn đúng cả ba chứ?*; chủ quán chọn **"Đúng, cả ba m�
 **Phần chưa chốt:** C23 vẫn chưa có tổng đầu người. Không tự đồng nhất “theo buổi /
 theo tuần” ở C26 với “theo ngày / theo tuần” ở C33 thành công thức tính lương;
 cần làm rõ đơn vị tính và kỳ chi trả cùng đơn giá. *(2026-12-10, §8.12 điểm 5: nhịp trả là theo ngày hoặc theo
-tháng, thay "theo tuần"; máy không tính lương, chỉ giữ số chủ quán điền — câu đơn giá không còn cần.)* Các vế còn thiếu được giữ tại
+tháng, thay "theo tuần"; máy không tính lương, chỉ giữ số chủ quán điền — câu đơn giá không còn cần. 2026-12-23, §8.6 điểm 9: chủ repo nói lương theo giờ, mỗi người một mức; cách tính chờ **U-154**.)* Các vế còn thiếu được giữ tại
 `work/backlog_done/admin-questions.md` §3, chưa dùng để chốt hành vi phần mềm.
 C25 nói phân công thường lệ; không tự thay luật POS gánh trạm khi người khác đi
 giao (§6.7), cũng không quyết định máy ghi mốc đổi người ngoài quầy; lời U-055 ngày 2026-09-25 chốt không ghi.
@@ -2696,7 +2712,7 @@ cửa, công thức chi tiết): `docs/decisions.md` **ADR-147**.
 | E44 | Ngoài tiền hàng và lương, các khoản chi được nêu là điện, nước, wifi, xăng xe. |
 | E45 | Điện, nước là khoản cố định hằng tháng; giò, trứng, rau, quất là các khoản mua lặt vặt trong ngày. “Cố định” ở đây chưa chốt số tiền không đổi. |
 | E46 | Chi lặt vặt dùng tiền riêng của chủ quán. Điện, nước, wifi, xăng xe trả **từ két bán hàng** (chủ quán chốt 2026-09-30, trả lời U-066; nguyên văn “từ két bán hàng”). Tiền ấy — cùng tiền tạm ứng và thưởng của §8.7 — rời két **trong ngày, trước lúc đếm két cuối ngày**, không phải lấy từ tiền cuối buổi đã mang về nhà (chủ repo trả lời 2026-10-01 trong phiên T-125, bằng cách chọn trong các phương án có sẵn). Khoản ấy trừ vào két của **ngày người ghi khai cho khoản**, không phải ngày tiền rời két (chủ quán chốt 2026-10-09, đóng `U-072`; nguyên văn “ngày người ghi khai”). Khoản chi nào ngoài các khoản vừa kể thì chưa nói nguồn. |
-| E47 | Muốn xem lãi/lỗ theo ngày. |
+| E47 | Muốn xem lãi/lỗ theo ngày. *Nhắc lại 2026-12-23, §8.6 điểm 10; công thức chờ **U-155**.* |
 | E48 | Muốn biết cả món bán chạy và giờ đông khách. |
 | E49 | Tiền cuối buổi để ở nhà; cần ghi lại đường đi của khoản tiền đó. |
 | E50 | Quán có báo thuế. Chưa nêu loại báo cáo, kỳ báo, người nhận hay nhu cầu phần mềm hỗ trợ. |
@@ -2788,7 +2804,7 @@ chủ quán. Nguyên văn đặt trong ngoặc kép; phần sau dấu ⇒ là c�
    tạo mục note để chủ quán có thể ghi nhanh nếu dc thì có phần ghi âm và cuối buổi có mục nhắc lại để chủ quán nhớ
    làm."* ⇒ (a) danh sách câu nhắc do **chủ quán soạn**, máy không sinh câu; (b) một **mục ghi nhanh** của chủ quán, có
    **ghi âm nếu làm được** (lời để ngỏ: *"nếu dc"*); (c) **cuối buổi** máy **nhắc lại** các ghi chú ấy để chủ quán nhớ làm.
-5. **Tiền công — máy nhắc, chủ quán tự điền số.** Nguyên văn: *"tiền công chỉ cần nhắc chủ quán điền số chủ quán tự điền
+5. **Tiền công — máy nhắc, chủ quán tự điền số.** *(2026-12-23: §8.6 điểm 9 nói lương theo giờ; lời nào đứng là **U-154**.)* Nguyên văn: *"tiền công chỉ cần nhắc chủ quán điền số chủ quán tự điền
    vào cuối buổi có người trả công theo ngày có người trả công theo tháng."* ⇒ máy **không** tự tính tiền công; cuối buổi
    máy **nhắc chủ quán điền số tiền**, chủ quán tự điền. **Mỗi người một nhịp trả: theo ngày hoặc theo tháng.** Lời này
    hẹp câu đơn giá còn mở của `C26` · `C33` (§8.7): không cần đơn giá trên máy. **Lượt ba 2026-12-10** (chủ repo chọn trong câu hỏi
