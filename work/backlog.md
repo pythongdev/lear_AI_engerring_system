@@ -123,6 +123,10 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog_done/backlog-don-khach-luot.md#dkl-02)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
+- [ ] T-537 **`CLAUDE.md` phình lại 37 KB, mục commit xếp chồng bốn câu, `review-gate` và `commands` tả sai cổng** — L1 (luật và tài liệu), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-537)
+- [ ] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538)
+- [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
+- [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
 - [x] QR-01 **Thiết kế lượt gọi của bàn, nguồn *Đang mở* và chỗ giữ thông tin quán chưa có ADR** — L3, Claude thiết kế, chủ repo duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-01); **xong 2026-12-09**: ADR-153 đã chốt
 - [x] QR-02 **Cửa theo dõi bàn chưa trả danh sách lượt (giờ, trạng thái, tiền mỗi lượt)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-02); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `rounds` trong cửa theo dõi bàn, hợp đồng 0.93.0
 - [x] QR-03 **Chưa có cửa công khai báo quán *đang nhận đơn* cho huy hiệu Đang mở** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-03); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `GET /order-intake/status`, hợp đồng 0.94.0
@@ -152,6 +156,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-521 **chưa có cửa chấm sao, ghi chú, ẩn và đọc nhận xét phiên bàn** — L2 (BE + hợp đồng), sau T-520, xong 2026-12-22 (Claude tự làm, chưa duyệt độc lập) · [chi tiết](#t-521)
 - [x] T-520 **chưa có bảng sao của khách và ghi chú của quán cho phiên bàn** — L2 (DB), ADR-173 đã duyệt 2026-12-21, mở 2026-12-21 ở T-519 · [chi tiết](#t-520); **xong 2026-12-22**: migration bước 68, I-052, gate xanh — va chạm số ADR với `P4A-01` ghi ở chi tiết
 - [x] T-519 **Chưa có thiết kế cho nhận xét · ghi chú của một phiên bàn** — L3, chủ repo yêu cầu 2026-12-21 (phần B của phiếu luồng bán tại bàn); Claude thiết kế · [chi tiết](#t-519); **xong 2026-12-21**: lời ở shop-facts §5.5 (U-140…U-151), ADR-173 chủ repo duyệt cùng ngày, mở T-520…T-524
+- [ ] T-536 **Cổng xanh mà test không chạy; hook bị cắt thì im lặng (F-091, F-092)** — L2 (cách cổng hoạt động), Claude, sau T-535, mở 2026-12-23 · [chi tiết](#t-536)
+- [ ] T-535 **Bốn chỗ làm cổng kiểm chậm vô ích** — L1 (script), Claude, mở 2026-12-23 · [chi tiết](#t-535)
 - [x] T-516 **Chưa chạy thật vòng *khách gọi thêm* trên trang Vận hành** — L1 (chỉ chạy thử và ghi kết quả), chủ repo yêu cầu 2026-12-21 (phần A); Claude · [chi tiết](#t-516); **xong 2026-12-21**: Bàn 08 chạy đủ chín bước trên `make dev`, luật đúng ở mọi bước; hai chỗ hiển thị sai mở T-517 · T-518
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449)
 - [x] NV2-09 **Trang Nhân viên chưa được nghiệm thu so với v2** — L1, Claude, sau NV2-08, lane mở 2026-12-22 ở T-527 · [mô tả](backlog_done/backlog-nhan-vien-v2.md#nv2-09); **xong 2026-12-23** (Claude, worktree `../lean_wt/NV2`, chưa duyệt độc lập): đo 34 tình huống ở 390 px sáng/tối và 1280 px, sửa chỗ khác v2 không có lý do, bỏ khối và hàm chết, sổ lane sang `work/backlog_done/`; test màn 212 đạt
@@ -1167,6 +1173,81 @@ của `01-khung-fe.md`, lời ở §5.5 điểm 2 · 6.
   chữ sao, không lỗi trang. Log, ảnh, script: `../lean_wt/_claude_logs/T-524/`.
 - **Còn lại:** thanh đầu `KhungTheoVai` vẫn ghi *Trạm (chỉ xem)* — ngoài scope, chủ repo quyết có đổi chữ không. Người nhập `P4A-01` gộp
   cả chuỗi T-520…T-524.
+
+<a id="t-535"></a>
+### T-535 — Bốn chỗ làm cổng kiểm chậm vô ích
+
+Chủ repo 2026-12-23, sau khi đọc báo cáo hệ thống AI: *"có, hãy làm tất cả những gì cần làm để cải thiện"*. Số đo và lý do ở
+`docs/private/report/AI-system/bao-cao-he-thong-ai-2026-12-23.md` mục 6. Lane của T-535…T-540: worktree `../lean_wt/CONG`, nhánh `CONG`, nền
+`607bf165`, Claude làm; mỗi task một commit rồi nhập về `P4A-01`.
+
+Acceptance (viết trước khi sửa):
+- A1 — `check-fe-rules.sh` trên `fe/` thật dưới 5 giây (trước: 39); output và mã thoát giống hệt bản cũ, cả trên `fe/` thật lẫn trên cây có vi phạm và
+  chữ Việt; `check-fe-rules.test.sh` xanh.
+- A2 — `.DS_Store` không còn hiện trong `git status` hay brief; file `.DS_Store` đang được theo dõi giữ nguyên.
+- A3 — File chưa track có dấu cách trong tên dưới `docs/` không làm gate coi là đổi code; file có dấu cách ngoài `docs/` vẫn là code. Test viết
+  trước, đỏ trên bản cũ.
+- A4 — Khi `scripts/` đổi, `verify.sh` chạy các file test song song: đủ mọi file, output không xen nhau, một file đỏ thì gate đỏ và nêu đúng file.
+
+<a id="t-536"></a>
+### T-536 — Dấu "đã kiểm" theo nội dung, để cổng luôn nói phần nào chưa kiểm
+
+Chữa F-091 và F-092 theo mục 4.1, 4.2 và bước 5, 6 của báo cáo ở T-535; chủ repo duyệt hướng ấy cùng lời trên. L2 vì sai ở đây thì mọi phiên tưởng đã
+kiểm mà chưa. Thiết kế ở ADR-177.
+
+Acceptance (viết trước khi sửa):
+- A1 — `be-check`, `fe-check`, `db-check` và bộ test script chạy đủ và xanh thì ghi một dấu theo mã băm nội dung đầu vào, dùng chung cho mọi worktree.
+  Chạy một phần, đỏ, hay nội dung đổi giữa lúc chạy thì không ghi dấu.
+- A2 — Nội dung giống hệt đã có dấu thì gate báo PASS kèm lúc kiểm và không chạy lại; đổi một byte ở đầu vào thì phần ấy chạy lại.
+- A3 — Ở chế độ hook, gate không chạy bốn bộ kiểm nặng và luôn xong trước hạn: quá hạn tự đặt thì tự dừng và báo *chưa kiểm xong*. Phần đang đổi hoặc
+  bản ở `HEAD` chưa có dấu thì chặn lượt đúng một lần cho mỗi nội dung, nêu tên phần và lệnh phải chạy.
+- A4 — Gate gõ tay nêu tên phần chưa kiểm ở dòng tổng; `--full` chạy mọi phần chưa có dấu kể cả khi cây sạch.
+- A5 — Commit có file code đã stage mà nội dung ấy chưa có dấu thì bị từ chối, nêu phần thiếu; thân commit có dòng `Chưa kiểm: <lý do>` thì qua. Commit
+  chỉ đổi tài liệu và merge không bị hỏi.
+- A6 — Mỗi điều trên có test hồi quy, và mỗi test đã được thấy đỏ khi bỏ phần code tương ứng.
+- A7 — Bản nhập về `P4A-01` có đủ bốn dấu; ADR-177, header script, `CLAUDE.md` §5 và `quality/review-gate.md` khớp cách chạy mới; F-091, F-092 đóng.
+
+<a id="t-537"></a>
+### T-537 — `CLAUDE.md` gọn lại và chỉ giữ luật hiện hành
+
+Mục 4.5, 4.6, 4.8 và bước 9, 10 của báo cáo ở T-535.
+
+Acceptance:
+- A1 — `CLAUDE.md` dưới 20 000 byte; mọi luật còn hiệu lực giữ nguyên nghĩa, kèm bảng đối chiếu câu cũ → chỗ mới trong mục này.
+- A2 — Một cổng tĩnh đỏ khi `CLAUDE.md` vượt trần, có test.
+- A3 — Mục 6 chỉ còn một câu cho mỗi luật commit; lịch sử nằm ở `docs/decisions.md`.
+- A4 — Danh sách file mô tả của từng lane và từng lát lược đồ chuyển sang một file mục lục, `CLAUDE.md` §2 trỏ tới đó.
+- A5 — `quality/review-gate.md` và `.claude/commands/commands.md` khớp cổng thật; cách dùng Gemini và luật duyệt khi vắng AI thứ hai có trong
+  `docs/prompt-guideline.md`.
+
+<a id="t-538"></a>
+### T-538 — Cấp mã việc và dọn dẹp bằng script
+
+Mục 4.4, 4.8 và bước 11 của báo cáo ở T-535.
+
+Acceptance:
+- A1 — Một script in mã `T-XXX` và số ADR kế tiếp chưa ai dùng, nhìn mọi nhánh, mọi worktree và sổ việc; có test.
+- A2 — Một script liệt kê worktree sạch đã nhập, nhánh đã nhập và file scope mồ côi, kèm lệnh dọn; mặc định chỉ in, chỉ xoá khi chủ repo gõ `--apply`;
+  không bao giờ đụng worktree còn thay đổi, chưa nhập hay mới sửa; có test.
+- A3 — `archive-done.sh --apply` chạy thật một lần vào lúc không lane nào sửa sổ việc.
+
+<a id="t-539"></a>
+### T-539 — Chạy bộ kiểm trên GitHub mỗi khi đẩy code
+
+Bước 7 của báo cáo ở T-535. Chờ T-529 vì `npm ci` đang hỏng trên máy sạch.
+
+Acceptance:
+- A1 — Mỗi lần đẩy `P4A-01` hay `main`, GitHub Actions chạy `./scripts/gate.sh --full` trên máy sạch và kết quả hiện ở trang repo.
+- A2 — Chạy thử một lần xanh, và một lần đỏ khi cài lỗi trên nhánh thử.
+
+<a id="t-540"></a>
+### T-540 — Vài luồng chính chạy bằng trình duyệt, nằm trong repo
+
+Bước 8 của báo cáo ở T-535. Chọn từ 128 file kịch bản đang nằm ngoài repo.
+
+Acceptance:
+- A1 — Ba luồng chạy trên backend và database thật: khách quét QR gọi món tới lúc quầy thu tiền; đơn web giao tận nơi; bán tại quầy rồi đóng ngày.
+- A2 — Một lệnh dựng môi trường riêng, chạy cả ba và dọn sạch; đỏ khi cài lại lỗi của T-517 hoặc T-518.
 
 <a id="t-516"></a>
 ### T-516 — Chạy thật vòng *khách gọi thêm* trên trang Vận hành
