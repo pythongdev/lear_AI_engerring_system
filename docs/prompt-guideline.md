@@ -175,7 +175,7 @@ Hai câu hỏi, trả lời theo điều prompt yêu cầu:
 |---|---|---|---|
 | Tra một chỗ, sửa chữ, đổi tên máy móc, chạy lệnh có sẵn (L0) | **Sonnet low** | một hai file, nhìn là biết đúng | "giá vốn tính ở file nào"; sửa một câu chữ |
 | Việc nhỏ đã rõ đích (L1) | **Sonnet medium** | viết được Acceptance mà không phải chọn gì | T-518: thêm câu báo cho một mã lỗi đã có |
-| Rõ đích nhưng nhiều trạng thái, nhiều file, hay phải tự dựng cách kiểm (L1) | **Sonnet high** | hơn ba ca phải thử; cần trình duyệt, máy sạch hay dữ liệu thật | T-517, T-540; dựng một khối trang theo bản mẫu đã duyệt |
+| Rõ đích nhưng nhiều trạng thái, nhiều file, hay phải tự dựng cách kiểm (L1) | **Sonnet high** | hơn ba ca phải thử; cần trình duyệt, máy sạch hay dữ liệu thật | T-539, T-540; dựng một khối trang theo bản mẫu đã duyệt |
 | Ý muốn còn chung; so sánh phương án; viết tài liệu cho người khác theo | **Opus medium** | có chữ "gọn hơn", "rối", "có nên"; đúng hay sai do người đọc chấm | "trang đơn của khách rối quá" |
 | Lỗi chưa biết nguyên nhân; việc L2; duyệt diff người khác viết | **Opus high** | sai thì mất tiền, hỏng dữ liệu, hở quyền, hoặc lộ muộn | đổi cửa thu tiền; "bàn đủ bánh vẫn báo thiếu" |
 | Việc L3: kiến trúc, ADR, chia một lane thành sổ việc | **Opus xhigh** | nhiều việc sau dựa vào nó | kế hoạch Tổng quan v3 |
@@ -198,7 +198,7 @@ Viết `Sonnet`, `Opus`, không viết số phiên bản: Claude Code hiểu là
 - Giá công bố: Sonnet 5.6 bằng nửa Opus 5.6 ở mọi loại token (2 $ và 10 $ so với 4 $ và 20 $ mỗi triệu token vào và ra).
 - Đo 156 phiên của repo từ 2026-11-23, gần như toàn Opus: mỗi lượt gọi viết ra 759 token ở `medium`, 774 ở `high`, 1 881 ở `xhigh`, 3 300 ở `max`. Lên
   `high` gần như không tốn thêm; lên `xhigh` thì tốn gấp hai rưỡi.
-- **Chưa có** đủ số đo chất lượng Sonnet ở repo này: trước 2026-12-24 nó mới chạy sáu lượt gọi. Kết quả các việc chạy thử ghi ở §8; bảng sửa theo đó.
+- **Chưa có** đủ số đo chất lượng Sonnet ở repo này: trước 2026-12-24 nó mới chạy sáu lượt gọi. Các việc đã chạy thử nằm ở §8.4; bảng sửa theo đó.
 
 ---
 
@@ -383,6 +383,9 @@ Luật làm việc và khuôn báo cáo đã nằm trong định nghĩa ở `.cl
    Worktree: <đường dẫn tuyệt đối>, nhánh T-XXX, scope đã khai.
    Riêng lượt này: <điều đã biết, bẫy, thứ đã thử>.
    ```
+
+   Phiên mở từ trước khi có file định nghĩa có thể báo *Agent type 'thi-cong' not found* (gặp 2026-12-24; phiên mở sau thì thấy đủ). Khi ấy gọi
+   `general-purpose` với đúng `model`, `effort`, và mở đầu lời giao bằng: *Đọc `<worktree>/.claude/agents/thi-cong.md` và làm đúng theo nó*.
 2. Phiên phụ bắt đầu nguội và không thấy cuộc nói chuyện. Điều chủ repo vừa nói mà entry chưa có thì ghi vào entry trước khi gọi.
 3. Phiên chính duyệt như với Codex: đọc diff thật, tự chạy lại gate, đối chiếu Acceptance. Chưa đạt thì nhắn lại chính phiên phụ ấy, tối đa hai
    vòng. Đạt thì phiên chính commit và nhập (`CLAUDE.md` §6).
@@ -456,15 +459,21 @@ Năm câu, trả lời có hay không. Dưới bốn câu "có" thì phiên ph�
 
 ### 8.2 Đầu ra, chấm lúc đóng phiên
 
-Script của T-544 đọc bản ghi phiên trên máy và in các số ấy, mỗi phiên một dòng. Cột mốc là 155 phiên từ 2026-11-23 tới 2026-12-24.
+```bash
+./scripts/session-stats.sh             # bảy ngày gần nhất
+./scripts/session-stats.sh --days 30
+```
+
+Script đọc bản ghi phiên trên máy, in mỗi phiên một dòng rồi hai bảng gộp: theo loại câu mở đầu, và theo model · effort. Mốc dưới đây là 158 phiên từ
+2026-11-23 tới 2026-12-24.
 
 | Đo | Phiên tốt | Mốc, hoặc chỗ xem | Xấu thường vì |
 |---|---|---|---|
-| Câu chủ repo phải sửa lại | 0 | 12 % số phiên có ít nhất một; mở bằng địa chỉ trang kèm ý muốn thì 24 %, bằng phiếu hay mã việc thì 7–9 % | đầu vào thiếu đích, phiên không nói lại |
+| Câu chủ repo phải sửa lại | 0 | 12 % số phiên có ít nhất một; mở bằng địa chỉ trang kèm ý muốn thì 24 %, bằng phiếu 9 %, bằng mã việc 7 % | đầu vào thiếu đích, phiên không nói lại |
 | Câu "tiếp tục" trơn | 0 hoặc 1 | một phần ba số câu gõ thêm | việc quá to, hết hạn mức, phiên dừng để hỏi thừa |
 | Việc mới xen vào | 0 | trung bình 0,8 mỗi phiên | nhiều việc một phiên |
 | Context lớn nhất | dưới 200 nghìn token | 70 % số phiên vượt; giữa là 261 nghìn | nhiều việc một phiên, đọc cả file lớn |
-| Tiền quy đổi mỗi commit | thấp dần | 2,0 $ khi mở bằng phiếu; 3,3 $ khi mở bằng trang và ý muốn | sửa đi sửa lại, model quá bậc |
+| Tiền quy đổi mỗi commit | thấp dần | 2,5 $ khi mở bằng phiếu; 3,7 $ khi mở bằng trang và ý muốn | sửa đi sửa lại, model quá bậc |
 | Dòng Acceptance có bằng chứng | mọi dòng | đọc entry | phiên tin vào trí nhớ |
 | Phải sửa lại sau khi đã báo xong | không | `git log --grep=T-XXX` | thiếu ca biên, thiếu người duyệt |
 
@@ -478,3 +487,15 @@ bình thường.
 - Nhiều "tiếp tục" → chia nhỏ việc; entry phải đủ để phiên không dừng hỏi.
 - Phiên phình → một việc một phiên; giao phần dài cho phiên phụ.
 - Cùng một loại việc mà Sonnet bị trả lại hai lần → nâng hàng ấy của §5, ghi ngày và số đo.
+
+### 8.4 Sonnet đã chạy thử ở repo này
+
+Phiên phụ làm, phiên chính (Opus) duyệt diff. *Trả lại* là số lần phải gửi về làm lại. Tiền chỉ tính phiên phụ, chưa tính phần phiên chính viết entry và duyệt.
+
+| Ngày | Việc | Phiên | Trả lại | Phút | Tiền quy đổi |
+|---|---|---|---|---|---|
+| 2026-12-24 | T-518: thêm câu báo cho một mã lỗi | Sonnet medium | 0 | 2,5 | 0,31 $ |
+| 2026-12-24 | T-517: sáu ca test cho việc đem ra nước chấm; kết luận đúng là code đã đủ, không sửa gì | Sonnet medium | 0 | 3,7 | 0,58 $ |
+| 2026-12-24 | T-544: `scripts/session-stats.sh` và 24 ca test; nêu ra chỗ lời giao ghi sai giá | Sonnet medium | 0 | 5,1 | 0,89 $ |
+
+Ba việc còn quá ít để kết luận, và cả ba đều có entry đầy đủ. Thêm một dòng cho mỗi việc giao Sonnet cho tới khi đủ mười.
