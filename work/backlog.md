@@ -120,7 +120,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
-- [ ] T-529 **`npm ci` từ chối vì `fe/package-lock.json` thiếu `@emnapi/runtime` · `@emnapi/core`** — L1 (phụ thuộc), chủ repo chọn mở 2026-12-23, F-090 · [chi tiết](#t-529)
 - [x] DKL-02 **`CustomerOrder` chưa trả `orders_ahead` (số lượt trước bạn) cho đơn web** — L2, Claude test trước, Codex làm, lane mở 2026-12-10 ở T-440 · [mô tả](backlog_done/backlog-don-khach-luot.md#dkl-02)
 - [x] T-420 **Chưa có `ThanhHanhDongDay` dùng chung: hàng nút cuối form mỗi hộp thoại tự xếp** — L1 (FE chỉ bày), ADR-152 điểm 10, chủ repo đồng ý 2026-12-09; hai màn đầu hộp thoại sửa có lý do (`/chu-quan/menu-gia`) và hộp thoại số ngày muốn đủ (Tổng quan); Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-420/phieu.md` · [chi tiết](#t-420); **xong 2026-12-09**: vòng 3 `-bottom-4`, chụp lại 390 sáng/tối
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
@@ -135,6 +134,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-529 **`npm ci` từ chối vì `fe/package-lock.json` thiếu `@emnapi/runtime` · `@emnapi/core`** — L1 (phụ thuộc), Claude, chủ repo giao 2026-12-23, F-090 · [chi tiết](#t-529)
 - [x] VH3-11 **Bảng phục vụ lỗi thì đơn QR chờ duyệt ghi *Bàn #14*, không ghi nhãn bàn** — L1, Claude, sau VH3-10, chủ repo đồng ý sửa 2026-12-23 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-11)
 - [x] VH3-10 **Đơn chờ duyệt chưa có số cái theo cột nên chưa Cộng thử được trên đơn** — L2 (đổi hợp đồng `GET /counter/queue`), Claude, sau VH3-09, chủ repo chọn 2026-12-22 ở VH3-03 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-10)
 - [x] VH3-09 **Trang Vận hành chưa được nghiệm thu so với v3** — L1, Claude, sau VH3-08, lane mở 2026-12-22 ở T-526 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-09)
@@ -2587,6 +2587,16 @@ Acceptance: 1. Trong một worktree mới (không chép `node_modules`), `cd fe 
 chỉ thêm hoặc sửa mục `@emnapi/runtime`, `@emnapi/core` (và gói kéo theo nếu npm bắt buộc — liệt kê trong Bàn giao).
 3. `./scripts/fe-check.sh` và `./scripts/gate.sh` xanh trong worktree ấy. 4. F-090 chuyển *Fixed* với commit.
 Scope: `fe/package-lock.json`, `fe/package.json` (chỉ khi npm bắt buộc), `work/findings.md`, `work/backlog.md`.
+
+**Bàn giao.** Claude làm 2026-12-23, worktree `../lean_wt/T-529`, nhánh `T-529`, nền P4A-01 `607bf165`; duyệt độc lập: chưa có.
+Cách sửa: `npm install --package-lock-only` (Node 24.24.0, npm 11.21.3), `fe/package.json` không đổi.
+1. Trước khi sửa, `npm ci` thoát 1 (`EUSAGE`, thiếu `@emnapi/runtime@1.11.3`, `@emnapi/core@1.11.3`). Sau khi sửa, không chép
+`node_modules`, cache npm trống: máy này `added 764 packages`, thoát 0; container `node:24-slim`: `added 771 packages`, thoát 0.
+2. So từng mục hai bản file lock: không mục nào bị bỏ, không mục cũ nào đổi `version`, `resolved` hay `integrity`. Thêm 8 mục:
+`@emnapi/core` và `@emnapi/runtime` 1.11.3, cùng 6 gói nằm sẵn trong `@tailwindcss/oxide-wasm32-wasi` (`inBundle`: `@emnapi/core`,
+`@emnapi/runtime`, `@emnapi/wasi-threads`, `@napi-rs/wasm-runtime`, `@tybys/wasm-util`, `tslib`). **Rộng hơn Acceptance 2:** npm còn
+tính lại cờ `peer` ở 53 mục cũ; giữ nguyên bản npm sinh, không sửa tay.
+3. `./scripts/gate.sh` (gồm `fe-check`) chạy trong worktree này với bộ gói do `npm ci` cài. Log: `../lean_wt/_claude_logs/T-529/`.
 
 <a id="t-441"></a>
 ### T-441 — Nút ở thanh đầu khung theo vai cao 44 px

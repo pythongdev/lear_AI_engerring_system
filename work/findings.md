@@ -5537,12 +5537,15 @@ ghi — bằng chứng gate yếu hơn ta tưởng. Máy build sạch (CI, tri�
 **Decision / Fix:**
 Chủ repo chọn 2026-12-23 *"Mở task L1 ở Ready"*: T-529 cập nhật file lock, kiểm bằng `npm ci` trong worktree mới không chép
 `node_modules`. Cho tới khi T-529 xong: chép `node_modules` như T-468 và ghi điều đó vào đoạn Bàn giao.
+Đã sửa 2026-12-23 ở commit `T-529:`: chạy `npm install --package-lock-only`, `fe/package.json` và phiên bản các gói cũ không đổi;
+`npm ci` qua trong worktree mới và trong container `node:24-slim`. Từ đây không cần chép `node_modules`; nhánh chưa có commit ấy thì
+nhập nó trước.
 
 **Related task:**
 `T-468` (nơi thấy), `T-349` (lần cuối đổi file lock), `T-529` (sửa)
 
 **Status:**
-Open
+Fixed
 
 ### F-091 — Stop hook bị cắt ở giây 180 mà không nơi nào báo: 639/685 lượt từ 30/11 tới 15/12 không có phán quyết của gate
 
