@@ -122,9 +122,9 @@ Các gói dùng chung: `authz` (quyền), `apierr` (mã lỗi), `platform/postgr
 Ví dụ khách quét QR gọi món:
 
 1. `middleware` cắt thân quá 64 KiB, chặn lệnh ghi từ trang lạ, gắn người đăng nhập (nếu có).
-2. `don/handler.go` kiểm hình dạng dữ liệu.
+2. `be/internal/don/handler.go` kiểm hình dạng dữ liệu.
 3. `authz.RunAs` mở giao dịch (hạn 5 giây) và kiểm quyền **bên trong** giao dịch ấy, nên quyền đổi giữa chừng không lọt.
-4. `don/service.go` tra mã gửi. Gửi lại cùng một đơn thì trả đơn cũ, không tạo đơn thứ hai.
+4. `be/internal/don/service.go` tra mã gửi. Gửi lại cùng một đơn thì trả đơn cũ, không tạo đơn thứ hai.
 5. Kiểm giờ bán, tạm dừng nhận đơn, và quầy có đang mở màn hình không.
 6. Khoá phiên bàn hoặc mở phiên mới, rồi gọi `gia.Tinh` tính giá từ database. Giá do máy khách gửi không được dùng.
 7. Ghi đơn. Đơn được xác nhận ngay thì sinh việc cho bếp trong cùng giao dịch; đơn khách tự gửi chờ quầy duyệt.
@@ -186,7 +186,7 @@ Bốn luật giữ cho màn hình không nói sai:
 | `khoan-chi.tsx` 667 dòng, có dòng dài tới 992 ký tự | Rất khó đọc và khó xem diff. Go có `gofmt` ép định dạng, FE chưa có bộ nào | Thêm Prettier, định dạng một lần trong một commit riêng, rồi tách file |
 | `van-hanh.tsx` 788 dòng | Trang dùng nhiều nhất và sửa nhiều nhất | Tách theo khối: đơn chờ, bàn, bếp, thu tiền |
 | 14 chỗ import chéo giữa các trang hoặc từ `components/` vào trang | Trái luật ba tầng; sửa trang chủ quán có thể làm hỏng trang khách | Chuyển `AnhSanPham`, `cot-van-hanh`, `du-lieu-me` sang `components/shared/` |
-| Mẫu `if (!r.ok) throw r.failure` lặp 73 lần ở 38 file | Dài dòng, dễ quên | Một hàm `doc(api.GET(...))` trong `lib/api/client.ts` |
+| Mẫu `if (!r.ok) throw r.failure` lặp 73 lần ở 38 file | Dài dòng, dễ quên | Một hàm `doc(api.GET(...))` trong `fe/src/lib/api/client.ts` |
 | Câu báo "phiên đã hết" viết lại khoảng 30 lần | Cùng một lỗi nhưng mỗi trang một câu | Một bảng lỗi chung, mỗi màn chỉ ghi đè câu riêng |
 
 ## 6. Ba phần phối hợp thế nào
