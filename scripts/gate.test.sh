@@ -555,6 +555,12 @@ run "$r"
 rc "14 quy ước code hỏng ở be/" 2
 haserr "14 nêu quy ước ấy" "FAIL  Gate 1   QC-16"
 calls "14 mà không cần dựng database" ""
+(cd "$r" && bash ./scripts/verify.sh --only be > "$TMPROOT/only.out" 2>&1); rc=$?
+[ "$rc" != 0 ] && grep -q 'FAIL QC-16' "$TMPROOT/only.out" && ok "14 --only cũng chấm quy ước code" || bad "14 --only bỏ qua quy ước code (exit $rc)"
+git -C "$r" add -A; git -C "$r" commit -qm 'quy uoc hong'
+run "$r"
+rc "14 commit rồi, cây sạch: quy ước code hỏng vẫn đỏ" 2
+haserr "14 cây sạch vẫn nêu quy ước ấy" "QC-16"
 
 # 14b — hai phiên cùng cần be-check (F-088): chạy lần lượt; phiên chờ mà nội dung vừa được kiểm thì không chạy lại.
 r="$(fullrepo turns)"

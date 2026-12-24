@@ -274,6 +274,13 @@ Go (chúng đọc file nào).
 - A5 → `scripts/gate.test.sh` ca 13 (file test đọc file chưa khai), `scripts/commit-msg.test.sh` tầng D (commit giữa lúc rebase). Phá bảy chỗ mới, mỗi chỗ làm ít nhất một ca đỏ.
 - A6 → `scripts/gate.test.sh` ca 14: sửa `be/` lúc `db` đang chạy, lúc `fe` đang chạy, và sửa đầu vào của `db` lúc `be` đang chạy.
 
+**Duyệt độc lập 2026-12-24** (phiên phụ `duyet`, Opus high, commit `b8c6afcb`): nhập được, ba điểm nên sửa, đã sửa cả ba.
+- Commit xong, cây sạch, hay chạy `--only`, thì khối `sh` của quy ước code không chạy mà cổng vẫn nói *đã kiểm*. Nay `verify.sh` chạy chúng ở mọi chế độ; `scripts/gate.test.sh` ca 14 giữ
+  cả hai đường.
+- `audit` bỏ sót đường dẫn trong `${BIEN:-duong/dan}`. Nay thấy (`scripts/gate-stamp.test.sh` ca 12); `quality/invariants.md` thành miễn trừ có lý do. Hai dạng còn lọt ghi ở đầu `gate-stamp.sh`.
+- Ca *cây thật của repo* ở `scripts/check-write-paths.test.sh` xanh cả khi thiếu `be/`. Nay đòi đúng chữ `PASS`.
+- Biết mà chấp nhận: `be` phụ thuộc `docs/product/2-db/`, nên sửa một câu ở đó cũng đòi chạy lại `be`.
+
 <a id="t-539"></a>
 ### T-539 — Chạy bộ kiểm trên GitHub mỗi khi đẩy code
 

@@ -279,7 +279,7 @@ done < <(git -c core.quotepath=false status --porcelain --untracked-files=all)
 if [ "$code_changed" -eq 1 ] || [ "$mode" = "--full" ]; then
   step "Gate 1" "db-check|be-check|fe-check" verify.sh ${mode:+"$mode"}
 else
-  report="$report$(printf '%-4s  %-8s %s' SKIP "Gate 1" "verify — chỉ tài liệu đổi, không chạy bước tĩnh nào")"$'\n'
+  report="$report$(printf '%-4s  %-8s %s' SKIP "Gate 1" "verify — chỉ tài liệu đổi hoặc cây sạch, không chạy gofmt, vet, build, luật FE")"$'\n'
   stamps="$(bash ./scripts/verify.sh --stamps 2>&1)"
   rc=$?
   [ "$rc" -eq 0 ] || failed=1

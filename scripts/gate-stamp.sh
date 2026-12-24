@@ -12,7 +12,7 @@
 #     verify.sh chạy nó trong bản chép do `export` dựng, chỉ có những file ấy: đọc file chưa khai là đỏ tại chỗ.
 #   · be · fe · db chạy ngay trong cây (db-check dọn database cũ theo dấu nằm ở .git thật), nên `audit` dò đường
 #     dẫn của repo nêu trong script và test của chúng, ở mọi lượt verify.sh. Nó không thấy đường dẫn ghép từ biến
-#     lúc chạy: thêm nguồn đọc kiểu ấy thì khai bằng tay.
+#     lúc chạy (kể cả "$HERE/x.sh"), hay nằm ở file Go không phải _test.go: thêm nguồn đọc kiểu ấy thì khai bằng tay.
 #   shop-facts.md chỉ băm những mục bộ kiểm đọc, hàm facts(): khoảng hai ngày một lần chủ quán có lời mới ở phần
 #   còn lại, băm cả file thì mỗi lời ấy đòi chạy lại be và db.
 # DẤU NẰM Ở <git common dir>/gate-stamps/stamps.tsv: dùng chung mọi worktree, không theo git đi đâu. Mỗi dòng:
@@ -53,7 +53,8 @@ FACTS=master_plan/shop-facts.md
 FACTS_READERS='scripts/be-check.sh scripts/db-check.sh scripts/reconcile.sh db/seed/du-lieu-thu.pl
   be/internal/combo/combo_test.go be/internal/don/mang_di_test.go be/internal/don/trang_thai_nhan_don_test.go'
 # Đường dẫn chỉ được nhắc trong lời in ra, không được đọc: audit bỏ qua. Mỗi mục là <phần>:<đường dẫn>.
-ONLY_MENTIONED='fe:work/findings.md'
+# quality/invariants.md thì reconcile.sh có đọc, nhưng Gate 1i so mã của nó ở mọi lượt (xem KHÔNG BẮT ở đầu file).
+ONLY_MENTIONED='fe:work/findings.md be:quality/invariants.md db:quality/invariants.md'
 
 declared() { # "phần · đường dẫn" cho mọi phần; dòng test:<file> chỉ ghi đầu vào ngoài scripts/
   # reconcile.sh và những gì nó đọc: test Go, db-check và test của chính nó đều gọi nó.
@@ -174,7 +175,7 @@ audit() {
         } else { $text =~ s{^\s*#[^\n]*}{}gm; $text =~ s{\s#\s[^\n]*}{}g }
         $text .= " compose.yaml " if $text =~ /docker compose/;   # docker compose tự đọc file này
         print "$ENV{PART}\tshop-facts.md mà chưa có tên ở FACTS_READERS\t$file\n" if $text =~ /shop-facts\.md/ && !$reader{$file};
-        while ($text =~ m{(?<![\w-])($top)(?![\w-])}g) {
+        while ($text =~ m{(?:(?<![\w-])|(?<=:-))($top)(?![\w-])}g) {
           my $path = $1;
           next if !-e $path || $mentioned{"$ENV{PART}:$path"} || grep { index("$path/", "$_/") == 0 } @declared;
           print "$ENV{PART}\t$path\t$file\n" unless $seen{$path}++;

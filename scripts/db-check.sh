@@ -11,7 +11,7 @@
 #   1. mọi khối ```sql và ```sh nằm dưới một tiêu đề `### QC-XX` trong
 #      docs/product/2-db/*.md — lấy thẳng từ tài liệu, không chép
 #      (work/findings.md F-001). Khối sql phải ra 0 dòng, khối sh phải in rỗng. Khối sh soi cả be/ và fe/ mà
-#      không cần database: `--sh-only` chỉ chạy chúng, và verify.sh gọi nó ở mọi lượt có code đổi (F-093);
+#      không cần database: `--sh-only` chỉ chạy chúng, và verify.sh gọi nó ở mọi lượt (F-093);
 #   3. từng file db/tests/*.sql, mỗi file trong một transaction rồi ROLLBACK.
 # Tham số `:schema`… lấy từ bảng §0 của 01-quy-uoc-du-lieu.md; múi giờ của quán
 # lấy từ master_plan/shop-facts.md §1. Bước 4: dựng dữ liệu mồi (db/seed/, P2-10)

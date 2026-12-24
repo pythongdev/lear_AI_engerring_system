@@ -222,6 +222,8 @@ audit "12 thêm một file đọc shop-facts.md" 1 "FACTS_READERS" "be/internal/
 gotest ''
 printf '%s\n' '# docs/ghi-chu.md' 'cat docs/ghi-chu.md  # đọc' > "$r/scripts/db-check.sh"
 audit "12 script shell" 1 "db đọc docs/ghi-chu.md  ← scripts/db-check.sh"
+echo 'cat "${X:-docs/ghi-chu.md}"' > "$r/scripts/db-check.sh"
+audit "12 giá trị mặc định của biến shell" 1 "db đọc docs/ghi-chu.md  ← scripts/db-check.sh"
 echo 'docker compose up' > "$r/scripts/db-check.sh"; echo 'services: {}' > "$r/compose.yaml"
 audit "12 docker compose tự đọc compose.yaml, và file ấy đã khai" 0
 sed 's/ db compose.yaml / db /' "$STAMP" > "$TMPROOT/thieu.sh"; chmod +x "$TMPROOT/thieu.sh"

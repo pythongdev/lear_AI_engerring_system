@@ -4,16 +4,17 @@
 # gate.sh calls it after the file-only gates (1b…1i, which run on every turn). By hand:
 #   ./scripts/verify.sh                  static steps, then each heavy part this tree changed against HEAD
 #   ./scripts/verify.sh --full           static steps, then every heavy part, changed or not
-#   ./scripts/verify.sh --only be,test   only the heavy parts named: be · fe · db · test
+#   ./scripts/verify.sh --only be,test   qc-sh, then only the heavy parts named: be · fe · db · test
 #   ./scripts/verify.sh --hook           static steps only; says which heavy parts nobody has checked
-#   ./scripts/verify.sh --stamps         runs nothing; says which heavy parts nobody has checked
+#   ./scripts/verify.sh --stamps         qc-sh only; says which heavy parts nobody has checked
 #
 # Static steps, seconds, each only when its trigger exists:
 #   be    — be/go.mod present: gofmt must list nothing, go vet, go build, check-sqlcgen.sh (regenerate in a
 #           temporary tree and compare).
 #   fe    — fe/package.json present: check-fe-rules.sh.
 #   qc-sh — docs/product/2-db/ present: db-check.sh --sh-only, the code conventions (QC-XX) that read be/ and
-#           fe/ and need no database. They run here every time, so a change in be/ does not cost a db-check.
+#           fe/ and need no database. They run in every mode, clean tree included, because no stamp
+#           covers them; so a change in be/ does not cost a db-check.
 #   Node  — package.json at the root and npm installed: npm test / lint / build, each only if defined.
 # Heavy parts, minutes (T-536, ADR-178). Each is keyed by the content of the files it reads: content that
 # already passed — in any worktree, committed or not — is not run again, and a part left out without a stamp
@@ -82,6 +83,13 @@ node_scripts() {
   npm run build --if-present
 }
 
+code_rules() {
+  if [ -d docs/product/2-db ] && [ -f "$HERE/db-check.sh" ]; then
+    echo "[qc] scripts/db-check.sh --sh-only"
+    time_step qc-sh bash "$HERE/db-check.sh" --sh-only
+  fi
+}
+
 static_steps() {
   echo "[stamp] scripts/gate-stamp.sh audit"
   time_step stamp-audit bash "$HERE/gate-stamp.sh" audit
@@ -96,10 +104,7 @@ static_steps() {
   else
     echo "[fe] skipped — no fe/package.json"
   fi
-  if [ -d docs/product/2-db ] && [ -f "$HERE/db-check.sh" ]; then
-    echo "[qc] scripts/db-check.sh --sh-only"
-    time_step qc-sh bash "$HERE/db-check.sh" --sh-only
-  fi
+  code_rules
   if [ -f package.json ] && command -v npm >/dev/null 2>&1; then
     echo "[Node] package scripts"
     time_step node node_scripts
@@ -259,7 +264,10 @@ run_tests() { # run_tests <"file · mã băm", mỗi dòng một file>
 
 # --- run ---------------------------------------------------------------------
 echo "=== Lean AI Engineering Verification ==="
-case "$mode" in turn | full | hook) static_steps ;; esac
+case "$mode" in
+  turn | full | hook) static_steps ;;
+  only | stamps) code_rules ;;   # không dấu nào giữ kết quả này, nên cây sạch hay --only cũng phải chấm
+esac
 heavy fe fe-check.sh
 script_tests
 heavy be be-check.sh

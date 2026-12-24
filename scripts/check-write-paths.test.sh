@@ -257,7 +257,7 @@ check "SET (a, b): cột thứ hai" 0 "sales_order${TAB}sửa${TAB}note${TAB}ord
 
 # 16 — cây thật của repo ⇒ đạt
 got="$(cd "$ROOT" && "$SCRIPT" 2>&1)"; rc=$?
-check "cây thật của repo: đạt" 0 "check-write-paths:" "$rc|$(printf '%s' "$got" | tr '\n' ' ')"
+check "cây thật của repo: đạt" 0 "check-write-paths: PASS" "$rc|$(printf '%s' "$got" | tr '\n' ' ')"
 
 # 17 — bổ sung P3-03: vòng đời bảng, ONLY, chú thích và loại ghi bị cấm.
 c="$(base doi_ten)"

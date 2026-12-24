@@ -10771,7 +10771,7 @@ từng nói *đã kiểm trên đúng nội dung này* khi giá ở `shop-facts.
    `fe`, `db` thì mọi lượt có code đổi đều dò đường dẫn mà script và test của chúng nêu (`gate-stamp.sh audit`).
 2. **`shop-facts.md` chỉ băm những mục bộ kiểm đọc**: mục 1–4 và mọi mục `seed.pl` gọi tên. Trong 60 ngày, 45 commit sửa file ấy mà chỉ 13
    commit chạm các mục này. File mới muốn đọc `shop-facts.md` phải ghi tên vào danh sách, không thì đỏ.
-3. **Khối `sh` của quy ước code chạy ở mọi lượt có code đổi** (`db-check.sh --sh-only`, 2,5 giây). Chúng soi `be/` và `fe/` mà trước đây
+3. **Khối `sh` của quy ước code chạy ở mọi lượt**, cây sạch và `--only` cũng vậy (`db-check.sh --sh-only`, 2,5 giây). Chúng soi `be/` và `fe/` mà trước đây
    chỉ chạy trong `db-check`, nên sửa Go sai quy ước giao dịch (`QC-13`) hay thêm `t.Skip` (`QC-16`) không ai thấy tới lần đổi `db/` sau.
 4. **Cuối lượt so lại với cây đang có.** Sửa code trong lúc một phần đang chạy thì phần đã nói *đã kiểm* bị rút lại.
 
