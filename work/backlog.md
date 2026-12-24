@@ -85,10 +85,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] TQ3-01 **Tổng quan chưa có khối *Lúc này* với bàn đang ăn, bánh còn thiếu và ngăn từng bàn** — L1, Codex làm, Claude duyệt, đủ API, làm đầu tiên, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-01)
-- [ ] TQ3-02 **Tiền của ngày còn là một thẻ tạm tính và một kỳ, chưa thành khối đổi sang *Tổng kết ngày* khi hết giờ** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-02)
-- [ ] TQ3-03 **Nguyên liệu ở Tổng quan chưa chia phải mua ngay · mua thêm · đủ dùng** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-02, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-03)
-- [ ] TQ3-04 **Tổng quan chưa cho thấy ai đã đến và thời tiết hôm nay, ngày mai** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-03, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-04)
 - [ ] TQ3-05 **Phần tuần và tháng còn khối gập và lẫn kỳ một ngày** — L1 · Sonnet high, Codex làm, Claude duyệt, đủ API, sau TQ3-04, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-05)
 - [ ] TQ3-06 **Chưa có cửa đọc số tối thiểu của một ngày bất kỳ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, song song được với TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-06)
 - [ ] TQ3-07 **Backend chưa trả tổng tiền mua theo gợi ý** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-06, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-07)
@@ -130,6 +126,10 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] TQ3-04 **Tổng quan chưa cho thấy ai đã đến và thời tiết hôm nay, ngày mai** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-03, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-04); **xong 2026-12-23**: khối Con người, khối Thời tiết, gỡ thẻ Người đang làm
+- [x] TQ3-03 **Nguyên liệu ở Tổng quan chưa chia phải mua ngay · mua thêm · đủ dùng** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-02, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-03); **xong 2026-12-23**: khối Nguyên liệu ba nhóm, ngăn bốn lọc ba dạng
+- [x] TQ3-02 **Tiền của ngày còn là một thẻ tạm tính và một kỳ, chưa thành khối đổi sang *Tổng kết ngày* khi hết giờ** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-02); **xong 2026-12-23**: khối Doanh thu hôm nay đổi thành Tổng kết ngày, ngăn Đã bán hôm nay
+- [x] TQ3-01 **Tổng quan chưa có khối *Lúc này* với bàn đang ăn, bánh còn thiếu và ngăn từng bàn** — L1, Codex làm, Claude duyệt, đủ API, làm đầu tiên, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-01); **xong 2026-12-23**: khối Lúc này, ngăn ba tab, ngăn số tối thiểu, một nút đọc lại
 - [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
 - [x] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](#t-517); **xong 2026-12-24**: nút *Đem ra* và ngăn *Chọn số* của VH3-04 đã ghi được nước chấm, bàn thành *Đủ món*, câu báo tắt; nay có sáu ca test giữ
 - [x] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](#t-518); **xong 2026-12-24**: khách thấy *"Bàn vừa thanh toán xong, quán đang dọn. Muốn gọi thêm, bạn vui lòng báo nhân viên."*, giỏ giữ nguyên

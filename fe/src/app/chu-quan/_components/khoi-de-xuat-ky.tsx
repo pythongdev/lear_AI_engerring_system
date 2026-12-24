@@ -55,7 +55,7 @@ export function TomTatKy({ data }: { data: TongKet }) {
 }
 
 const tenCanCu: Record<DeXuat["rule_code"], string> = {
-  R1: "Xem doanh thu", R2: "Xem theo kênh", R3: "Xem cần mua thêm", R4: "Xem người làm", R5: "Xem người làm", R6: "Xem đối soát",
+  R1: "Xem doanh thu", R2: "Xem theo kênh", R3: "Xem nguyên liệu", R4: "Xem người làm", R5: "Xem người làm", R6: "Xem đối soát",
 };
 export function canCu(ma: DeXuat["rule_code"]) { return { href: `#${khoiCuaLuat[ma]}`, ten: tenCanCu[ma] }; }
 

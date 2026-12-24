@@ -1,0 +1,242 @@
+"use client";
+// TQ3-01 (ADR-175): khối *Lúc này* — bao nhiêu bàn đang ăn, bếp còn nợ gì; ngăn *Món cần làm và từng bàn* và ngăn *Số tối thiểu*.
+// Bàn và món đọc GET /service-board, tiến độ và phần giao hàng đọc GET /owner-overview, đơn hẹn giờ đọc GET /counter/queue. Màn chỉ
+// đếm cái và bàn backend trả (không tiền); nguồn lỗi thì nói chưa đọc được, không thành 0.
+
+import Link from "next/link";
+import { useState } from "react";
+
+import { NganDay } from "@/components/shared/ngan-day";
+import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
+import type { components } from "@/lib/api/schema";
+import { SHOP_DELIVERY_HOURS } from "@/lib/seo";
+
+import { khoiLucNay, lyDoChuaCo } from "./can-chu-y";
+import { cotVanHanh, tenCot, type ThuVanHanh } from "./cot-van-hanh";
+import { phaTu, type Pha } from "./du-lieu-hom-nay";
+import { useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
+import { useBangVanHanh, useHangCho, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
+import { FormToiThieu } from "./form-toi-thieu";
+import { DongMoNgan, DongSo, gioPhut, KhoiNgay, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { leChu, theSatMep } from "./khung-trang";
+import { nhanBan, tenBanHien } from "./nhan-ban";
+
+type Phien = BangVanHanh["sessions"][number];
+type Phan = components["schemas"]["OverviewPortion"];
+
+export const nhanLuc: Record<Pha, string> = { truoc: "Chưa tới giờ bán", dang: "Đang bán", cuoi: "Hết giờ bán" };
+
+// ---- Đếm trên số backend trả ----
+type Nhom = "banh" | "trung" | "gio" | "khac";
+/** Nhóm và tên đọc được của một thứ, xếp loại bằng đúng `cotVanHanh`. Thứ lạ vào *khac* với tên đã chụp, không bị bỏ. */
+export function loaiThu(thu: ThuVanHanh): { nhom: Nhom; ten: string; thuTu: number } {
+  const { cot, dong } = cotVanHanh(thu);
+  const thuTu = tenCot.indexOf(cot);
+  const nhieu = thu.extra_filling ? " nhiều nhân" : "";
+  switch (cot) {
+    case "Thịt": case "Mộc nhĩ": case "Chay": return { nhom: "banh", ten: `Bánh ${cot.toLowerCase()}${nhieu}`, thuTu };
+    case "Trứng": return { nhom: "trung", ten: `Trứng ${dong}${nhieu}`, thuTu };
+    case "Canh": return { nhom: "khac", ten: "Canh", thuTu };
+    default: return { nhom: dong === "Giò" ? "gio" : "khac", ten: `${dong.charAt(0).toUpperCase()}${dong.slice(1)}${nhieu}`, thuTu };
+  }
+}
+export function demThieu(phien: Phien[]): Record<Nhom, number> {
+  const ra = { banh: 0, trung: 0, gio: 0, khac: 0 };
+  for (const p of phien) for (const t of p.items) ra[loaiThu(t).nhom] += t.missing;
+  return ra;
+}
+type TrangThaiBan = "thieu" | "du" | "chua-goi" | "trong";
+const tenTrangThai: Record<TrangThaiBan, string> = { thieu: "còn thiếu món", du: "đã ra đủ", "chua-goi": "chưa gọi món", trong: "trống" };
+const mauBan: Record<TrangThaiBan, string> = {
+  thieu: "bg-brand font-bold text-brand-foreground", du: "bg-brand/30 font-semibold text-foreground",
+  "chua-goi": "bg-card font-semibold text-foreground ring-1 ring-inset ring-brand", trong: "bg-card text-muted-foreground",
+};
+const trangThaiPhien = (p: Phien): TrangThaiBan => p.items.some((t) => t.missing > 0) ? "thieu" : p.items.length > 0 ? "du" : "chua-goi";
+/** Mọi bàn của quán theo mã bàn: bàn ghép là nhiều ô cùng trạng thái. */
+export function soDoBan(b: BangVanHanh) {
+  return [
+    ...b.sessions.flatMap((p) => p.tables.map((t) => ({ ...t, trangThai: trangThaiPhien(p) }))),
+    ...b.empty_tables.map((t) => ({ ...t, trangThai: "trong" as const })),
+  ].sort((x, y) => x.dining_table_id - y.dining_table_id);
+}
+/** Món cần làm: mỗi loại một dòng, kèm bàn nào thiếu mấy; thứ tự cột của trang Vận hành. */
+export function monCanLam(phien: Phien[]) {
+  const theoTen = new Map<string, { ten: string; thuTu: number; so: number; ban: Map<string, number> }>();
+  for (const p of phien) for (const t of p.items) {
+    if (t.missing <= 0) continue;
+    const { ten, thuTu } = loaiThu(t);
+    const dong = theoTen.get(ten) ?? { ten, thuTu, so: 0, ban: new Map<string, number>() };
+    dong.so += t.missing;
+    dong.ban.set(nhanBan(p), (dong.ban.get(nhanBan(p)) ?? 0) + t.missing);
+    theoTen.set(ten, dong);
+  }
+  return [...theoTen.values()].sort((a, b) => a.thuTu - b.thuTu);
+}
+/** Từng bàn, chờ lâu nhất trước; phiên chưa gọi món đứng cuối. */
+export function tungBan(phien: Phien[]) {
+  return [...phien].sort((a, b) => (a.first_ordered_at === null ? 1 : 0) - (b.first_ordered_at === null ? 1 : 0)
+    || Date.parse(a.first_ordered_at ?? "") - Date.parse(b.first_ordered_at ?? "") || a.table_session_id - b.table_session_id);
+}
+const phutTruoc = (doc: string, moc: string) => Math.max(0, Math.floor((Date.parse(doc) - Date.parse(moc)) / 60_000));
+function thieuCua(p: Phien) {
+  const gom = new Map<string, number>();
+  for (const t of p.items) if (t.missing > 0) gom.set(loaiThu(t).ten, (gom.get(loaiThu(t).ten) ?? 0) + t.missing);
+  return [...gom].map(([ten, so]) => `${so} ${ten.toLowerCase()}`).join(", ");
+}
+
+// ---- Ngăn *Món cần làm và từng bàn* ----
+export type TabBan = "mon" | "ban" | "hen";
+const cacTab = [{ ma: "mon", ten: "Món cần làm" }, { ma: "ban", ten: "Từng bàn" }, { ma: "hen", ten: "Đơn hẹn giờ" }];
+const tenKenhDon = { delivery: "Web giao hàng", pickup: "Web đến lấy", phone_preorder: "Đặt trước qua điện thoại" } as const;
+const danhSach = "divide-y";
+const tieuDeNho = "pt-3 text-base font-semibold";
+
+function DanhSachPhan({ ten, rows, trong }: { ten: string; rows: Phan[]; trong: string }) {
+  return <>
+    <h3 className={tieuDeNho}>{ten}</h3>
+    {rows.length === 0 ? <p className="text-sm text-muted-foreground">{trong}</p>
+      : <ul aria-label={ten} className={danhSach}>{rows.map((r, i) => <DongSo key={i} ten={r.component_name} so={r.quantity} />)}</ul>}
+  </>;
+}
+
+function TabMon({ bang, tongQuan }: { bang?: BangVanHanh; tongQuan?: TongQuan }) {
+  const mon = bang ? monCanLam(bang.sessions) : [];
+  return <>
+    {!bang ? <p role="alert">Chưa đọc được tình hình bàn.</p>
+      : mon.length === 0 ? <p>Bếp không còn món nào phải làm cho khách tại bàn.</p>
+        : <ul aria-label="Món cần làm" className={danhSach}>{mon.map((m) => <DongSo key={m.ten} ten={m.ten}
+          phu={[...m.ban].map(([b, so]) => `${b}: ${so}`).join(", ")} so={<b>{m.so}</b>} />)}</ul>}
+    {!tongQuan ? <p role="alert">Chưa đọc được phần đã ra tại quán.</p> : <>
+      {tongQuan.shortages.menu_items.items.length > 0 && <>
+        <h3 className={tieuDeNho}>Khách đặt chưa ra đủ</h3>
+        <ul aria-label="Khách đặt chưa ra đủ" className={danhSach}>{tongQuan.shortages.menu_items.items.map((m, i) => <DongSo key={i}
+          ten={m.name} phu={`Khách đặt ${m.ordered}, đã ra ${m.served}`} />)}</ul>
+      </>}
+      <DanhSachPhan ten="Đã ra · tại quán" rows={tongQuan.served_portions.rows.filter((r) => r.group === "in_store")}
+        trong="Chưa có món nào đã ra tại quán." />
+      <p className="text-sm text-muted-foreground">Phần đã ra tính tới {gioPhut(tongQuan.served_portions.read_at)}.</p>
+    </>}
+  </>;
+}
+
+function TabBan({ bang }: { bang?: BangVanHanh }) {
+  if (!bang) return <p role="alert">Chưa đọc được tình hình bàn.</p>;
+  if (bang.sessions.length === 0) return <p>Không có bàn nào đang ăn.</p>;
+  return <ul aria-label="Từng bàn" className={danhSach}>{tungBan(bang.sessions).map((p) => {
+    const tt = trangThaiPhien(p);
+    const thieu = thieuCua(p);
+    return <DongSo key={p.table_session_id} ten={nhanBan(p)}
+      phu={p.first_ordered_at === null ? "Chưa có đơn nào được duyệt"
+        : `Gọi ${gioPhut(p.first_ordered_at)}, ${phutTruoc(bang.read_at, p.first_ordered_at)} phút trước${thieu ? `. Thiếu ${thieu}` : ""}`}
+      so={tt === "thieu" ? <NhanKhoi kieu="danger">Còn thiếu</NhanKhoi> : tt === "du" ? <NhanKhoi kieu="ok">Đã ra đủ</NhanKhoi> : undefined} />;
+  })}</ul>;
+}
+
+function TabHen({ hang, loiHang, tongQuan }: { hang?: HangChoChuQuan; loiHang: boolean; tongQuan?: TongQuan }) {
+  const don = hang ? [...hang.active_orders].sort((a, b) =>
+    (a.customer_needed_at === null ? 1 : 0) - (b.customer_needed_at === null ? 1 : 0)
+    || Date.parse(a.customer_needed_at ?? a.created_at) - Date.parse(b.customer_needed_at ?? b.created_at)) : [];
+  return <>
+    {!hang ? <p role={loiHang ? "alert" : "status"}>{loiHang ? "Chưa đọc được đơn hẹn giờ." : "Đang đọc đơn hẹn giờ…"}</p>
+      : don.length === 0 ? <p>Không có đơn hẹn giờ nào đang làm.</p>
+        : <ul aria-label="Đơn hẹn giờ" className={danhSach}>{don.map((d) => <DongSo key={d.sales_order_id}
+          ten={`${tenKenhDon[d.channel_code]} · đơn ${d.sales_order_id}`}
+          phu={`${d.lines.map((l) => `${l.quantity} ${l.item_name}`).join(", ")}${d.status === "delivering" ? " · đang đi giao" : ""}`}
+          so={d.customer_needed_at ? <b>{gioPhut(d.customer_needed_at)}</b> : "Chưa hẹn giờ"} />)}</ul>}
+    <p className="text-sm text-muted-foreground">Quán nhận ship trước {SHOP_DELIVERY_HOURS.truoc} và sau {SHOP_DELIVERY_HOURS.sau}.</p>
+    {!tongQuan ? <p role="alert">Chưa đọc được phần của đơn giao hàng.</p> : <>
+      <DanhSachPhan ten="Giao hàng · đã ra" rows={tongQuan.served_portions.rows.filter((r) => r.group === "online")}
+        trong="Chưa có món nào đã ra cho đơn giao hàng." />
+      <DanhSachPhan ten="Giao hàng · còn thiếu" rows={tongQuan.missing_portions.rows.filter((r) => r.group === "online")}
+        trong="Đơn giao hàng không còn thiếu món nào." />
+    </>}
+  </>;
+}
+
+export function NganTungBan({ tab, doiTab, dong }: { tab: TabBan; doiTab: (t: TabBan) => void; dong: () => void }) {
+  const bang = useBangVanHanh();
+  const hang = useHangCho();
+  const tongQuan = useTongQuan();
+  const b = bang.data;
+  return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Món cần làm và từng bàn" className="sm:max-w-lg"
+    moTa={b ? `${b.sessions.flatMap((p) => p.tables).length} bàn đang ăn, lúc ${gioPhut(b.read_at)}.` : "Chưa đọc được tình hình bàn."}>
+    <BoChonLocCham nhan="Cách xem" cacMuc={cacTab} dangChon={tab} chon={(ma) => doiTab(ma as TabBan)}
+      className="grid grid-cols-3 gap-1 [&_button]:h-auto [&_button]:px-2 [&_button]:whitespace-normal" />
+    {tab === "mon" ? <TabMon bang={b} tongQuan={tongQuan.data} /> : tab === "ban" ? <TabBan bang={b} />
+      : <TabHen hang={hang.data} loiHang={hang.isError} tongQuan={tongQuan.data} />}
+    <Link href="/chu-quan/van-hanh" className="inline-flex min-h-11 items-center underline underline-offset-4">Mở Vận hành</Link>
+  </NganDay>;
+}
+
+// ---- Khối trên trang ----
+function TienDo({ d }: { d: TongQuan }) {
+  const [mo, setMo] = useState(false);
+  const t = d.sales_progress;
+  const co = t.status === "available";
+  return <div id={khoiLucNay.toiThieu} className="scroll-mt-4">
+    <DongMoNgan onClick={() => setMo(true)}
+      chinh={co ? `Bánh và trứng đã ra: ${t.served_banh} / ${t.minimum_banh}` : t.name}
+      phu={co ? "Số sau là số tối thiểu của ngày" : lyDoChuaCo[t.reason]}
+      them={co && t.minimum_banh > 0 && <span role="img" aria-label={`Đã ra ${t.served_banh} trên ${t.minimum_banh} bánh và trứng`}
+        className="mt-1 block h-2 overflow-hidden rounded-full bg-brand/20">
+        <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.max(0, t.served_banh / t.minimum_banh * 100))}%` }} />
+      </span>} />
+    <NganDay open={mo} onOpenChange={setMo} tieuDe="Số tối thiểu" moTa={`Hôm nay, ${ngayDu(d.sale_date)}`}>
+      <FormToiThieu key={d.sale_date} data={d} />
+    </NganDay>
+  </div>;
+}
+
+function DangAn({ b, moNgan }: { b: BangVanHanh; moNgan: () => void }) {
+  const ban = soDoBan(b);
+  const dangAn = ban.filter((x) => x.trangThai !== "trong").length;
+  const thieu = demThieu(b.sessions);
+  const cot = Math.min(15, Math.max(1, ban.length));
+  return <div className={`relative space-y-3 rounded-xl border bg-brand-soft p-3 text-brand-soft-foreground ${theSatMep} max-sm:border-x-0`}>
+    <dl className="grid grid-cols-2 gap-3 text-sm">
+      <div><dt className="font-semibold">Bàn đang ăn</dt>
+        <dd><strong className="block text-3xl tabular-nums tracking-tight text-foreground">{dangAn}</strong>trong {ban.length} bàn</dd></div>
+      <div><dt className="font-semibold">Bánh còn thiếu</dt>
+        <dd><strong className="block text-3xl tabular-nums tracking-tight text-foreground">{thieu.banh}</strong>
+          và {thieu.trung} trứng, {thieu.gio} giò{thieu.khac > 0 && <span className="block">thêm {thieu.khac} thứ khác</span>}</dd></div>
+    </dl>
+    <ul aria-label="Sơ đồ bàn" className="grid gap-0.5 text-sm tabular-nums" style={{ gridTemplateColumns: `repeat(${cot}, minmax(0, 1fr))` }}>
+      {ban.map((x) => <li key={x.dining_table_id} className={`grid h-7 place-items-center overflow-hidden rounded-sm ${mauBan[x.trangThai]}`}>
+        <span aria-hidden="true">{x.label.replace(/^bàn\s+/i, "")}</span>
+        <span className="sr-only">{tenBanHien(x.label)}: {tenTrangThai[x.trangThai]}</span>
+      </li>)}
+    </ul>
+    <p aria-hidden="true" className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+      {(["thieu", "du", "trong"] as const).map((t) => <span key={t} className="inline-flex items-center gap-1">
+        <i className={`size-3 rounded-sm ${mauBan[t]}`} />{t === "thieu" ? "Còn thiếu món" : t === "du" ? "Đã ra đủ" : "Trống"}</span>)}
+    </p>
+    {/* Cả khối là vùng chạm của một nút duy nhất: lớp phủ after: của nút. */}
+    <NutMoNgan onClick={moNgan} className="border-t border-brand/30 px-0 hover:bg-transparent after:absolute after:inset-0">Món cần làm và từng bàn</NutMoNgan>
+  </div>;
+}
+
+export function LucNay() {
+  const bang = useBangVanHanh();
+  const tongQuan = useTongQuan();
+  const [tab, setTab] = useState<TabBan | null>(null);
+  const b = bang.data;
+  const d = tongQuan.data;
+  const moc = d?.read_at ?? b?.read_at;
+  const pha = moc ? phaTu(moc) : null;
+  return <KhoiNgay id="luc-nay" ma="LucNay" ten="Lúc này" nhan={pha && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>}>
+    <div id={khoiLucNay.conThieu} className="scroll-mt-4 space-y-3">
+      {bang.isPending && <p role="status" className={leChu}>Đang đọc tình hình bàn…</p>}
+      {bang.isError && <LoiNguon>{b ? `Không đọc được tình hình bàn mới. Đang hiện bản đọc lúc ${gioPhut(b.read_at)}.`
+        : "Chưa đọc được tình hình bàn, nên chưa biết bao nhiêu bàn đang ăn."}</LoiNguon>}
+      {b && (b.sessions.length === 0 && pha === "cuoi"
+        ? <TheKhoi><p className="p-3">Không còn bàn nào đang ăn, bếp không còn món nào phải làm.</p>
+          <NutMoNgan onClick={() => setTab("mon")}>Món đã ra và đơn hẹn giờ</NutMoNgan></TheKhoi>
+        : <DangAn b={b} moNgan={() => setTab("mon")} />)}
+      {tongQuan.isPending && <p role="status" className={leChu}>Đang đọc tổng quan…</p>}
+      {tongQuan.isError && <LoiNguon>{d ? `Không đọc được bản mới. Đang hiện bản đọc lúc ${gioPhut(d.read_at)} của ngày bán ${ngayDu(d.sale_date)}.`
+        : "Không đọc được tổng quan."}</LoiNguon>}
+      {d && <TheKhoi><TienDo d={d} /></TheKhoi>}
+    </div>
+    {tab && <NganTungBan tab={tab} doiTab={setTab} dong={() => setTab(null)} />}
+  </KhoiNgay>;
+}

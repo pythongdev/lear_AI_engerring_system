@@ -7,6 +7,7 @@ import { ApiProvider } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
 import Page from "./page";
+import { bang, hang } from "./tong-quan.test-utils";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
 type TraLoi = { status: number; body?: unknown };
@@ -92,7 +93,9 @@ function voiBackend(traLoiKy: (g: GoiDen) => TraLoi | Promise<TraLoi> = () => ({
     goi.push(g);
     const r = g.path === "/owner-overview" ? traLoiLucNay
       : g.path === "/owner-period-summary" ? await traLoiKy(g)
-        : { status: 500, body: { code: "internal_error" } };
+        : g.path === "/service-board" ? { status: 200, body: bang() }
+          : g.path === "/counter/queue" ? { status: 200, body: hang() }
+            : { status: 500, body: { code: "internal_error" } };
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };
   render(<ApiProvider fetch={fetch}><Page /></ApiProvider>);
@@ -121,7 +124,8 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
     thamSo = url;
     const goi = voiBackend();
     await screen.findByText("Thứ Tư 07/02/2024 · so với 06/02/2024");
-    expect(docKy(goi)).toEqual([{ method: "GET", path: "/owner-period-summary", period }]);
+    // Khối tiền của ngày luôn đọc period=day; phần kỳ thêm đúng kỳ của URL, không đọc trùng khoá.
+    expect(docKy(goi).map((g) => g.period).sort()).toEqual([...new Set(["day", period])].sort());
     expect(screen.getByRole("button", { name: nhan, pressed: true })).toBeTruthy();
     expect(within(vungKy()).queryByRole("alert")).toBeNull();
     expect(replace).not.toHaveBeenCalled();
@@ -176,7 +180,7 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
     voiBackend(() => cho);
     expect(within(vungKy()).getByRole("status").textContent).toBe("Đang đọc tổng kết kỳ…");
     const lucNay = screen.getByRole("region", { name: "Lúc này" });
-    expect(await within(lucNay).findByText("4 bàn")).toBeTruthy();
+    expect(await within(lucNay).findByText("trong 7 bàn")).toBeTruthy();
     expect(lucNay.compareDocumentPosition(vungKy()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Lúc này", level: 2 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Tổng kết theo kỳ", level: 2 })).toBeTruthy();
@@ -252,8 +256,8 @@ describe("TQ-09 — tổng kết theo kỳ trên /chu-quan", () => {
     voiBackend(() => ({ status: 500, body: { code: "internal_error" } }));
     await within(vungKy()).findByRole("alert");
     const lucNay = screen.getByRole("region", { name: "Lúc này" });
-    expect(within(lucNay).getByText("4 bàn")).toBeTruthy();
-    expect(within(lucNay).getByRole("region", { name: "Tiền bán tạm tính" })).toBeTruthy();
+    expect(await within(lucNay).findByText("trong 7 bàn")).toBeTruthy();
+    expect((await within(screen.getByRole("region", { name: "Tổng kết ngày" })).findByRole("alert")).textContent).toContain("Chưa đọc được tiền bán của ngày.");
     expect(within(lucNay).queryByRole("alert")).toBeNull();
   });
 

@@ -1,6 +1,6 @@
 // TQ-12: tóm tắt kỳ chỉ ghép số backend đã trả; đề xuất R1–R6 ghép câu từ rule_code + params, không mang người, mỗi câu
 // bấm được tới khối chứa con số căn cứ (ADR-149 điểm 9 và Sửa đổi 2026-12-03).
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { components } from "@/lib/api/schema";
@@ -8,7 +8,7 @@ import type { components } from "@/lib/api/schema";
 import { KhoiDeXuatKy, TomTatKy } from "./_components/khoi-de-xuat-ky";
 import { KhoiDoanhThuKy } from "./_components/khoi-doanh-thu-ky";
 import { KhoiNguoiLamKy } from "./_components/khoi-nguoi-lam-ky";
-import { KhoiNguyenLieuKy } from "./_components/khoi-nguyen-lieu-ky";
+import { NguyenLieuNgay } from "./_components/nguyen-lieu-ngay";
 import { ApiProvider } from "@/lib/api/provider";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
@@ -50,8 +50,8 @@ function tongKet(p: Partial<TongKet> = {}): TongKet {
 }
 
 function bayCaTrang(data: TongKet) {
-  render(<ApiProvider fetch={async () => new Response(null, { status: 500 })}>
-    <TomTatKy data={data} /><KhoiDoanhThuKy data={data} /><KhoiNguyenLieuKy data={data} />
+  render(<ApiProvider fetch={async () => new Response(JSON.stringify(data), { status: 200, headers: { "content-type": "application/json" } })}>
+    <TomTatKy data={data} /><KhoiDoanhThuKy data={data} /><NguyenLieuNgay />
     <KhoiNguoiLamKy data={data} /><KhoiDeXuatKy data={data} />
   </ApiProvider>);
 }
@@ -110,7 +110,7 @@ describe("đề xuất cải thiện", () => {
     expect(muc.map((li) => li.textContent)).toEqual([
       "R1 Doanh thu kỳ này giảm 10% so với kỳ trước. Xem doanh thu",
       "R2 Doanh thu giảm từ 20% trở lên ở: Tại bàn (quét QR và nhân viên đặt hộ), Web đến lấy. Xem theo kênh",
-      "R3 Còn dùng ít hơn số ngày muốn đủ: Thịt heo, nguyên liệu số 99. Xem cần mua thêm",
+      "R3 Còn dùng ít hơn số ngày muốn đủ: Thịt heo, nguyên liệu số 99. Xem nguyên liệu",
       "R4 1 ngày số người POS khai ít hơn số tối thiểu: 05/02/2024. Xem người làm",
       "R5 2 ngày chưa nhập số tối thiểu: 06/02/2024, 07/02/2024. Xem người làm",
       "R6 2 ngày trước hôm nay chưa đối soát: 05/02/2024, 06/02/2024. Xem đối soát",
@@ -123,7 +123,7 @@ describe("đề xuất cải thiện", () => {
     expect(khoi.textContent).not.toContain("Chị Hoa");
   });
 
-  it("khối đích của liên kết chứa con số căn cứ (R1, R2, R3, R6); cả trang không nói đã đối soát khi còn ngày", () => {
+  it("khối đích của liên kết chứa con số căn cứ (R1, R2, R3, R6); cả trang không nói đã đối soát khi còn ngày", async () => {
     bayCaTrang(tongKet({
       unreconciled_dates: ["2024-02-05", "2024-02-06"],
       current: so({ revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 900000 },
@@ -143,8 +143,7 @@ describe("đề xuất cải thiện", () => {
     expect(dich("R1")).toContain("900.000 đ");
     expect(dich("R1")).toContain("Kỳ trước: 1.000.000 đ");
     expect(dich("R2")).toContain("Tại bàn (quét QR và nhân viên đặt hộ)");
-    expect(dich("R3")).toContain("Thịt heo");
-    expect(dich("R3")).toContain("muốn đủ 3 ngày");
+    await waitFor(() => expect(dich("R3")).toContain("Mua thêm1 thứ"));
     expect(dich("R6")).toContain("05/02/2024");
     expect(dich("R6")).toContain("06/02/2024");
     expect(document.body.textContent?.toLowerCase()).not.toContain("đã đối soát");

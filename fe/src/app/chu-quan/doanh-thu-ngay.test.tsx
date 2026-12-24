@@ -1,0 +1,103 @@
+// TQ3-02: tiền của ngày — *Doanh thu hôm nay* khi đang bán, *Tổng kết ngày* khi hết giờ. Số là số backend trả, FE không cộng tiền.
+import { focusManager } from "@tanstack/react-query";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { DoanhThuNgay } from "./_components/doanh-thu-ngay";
+import { HET_GIO, LOI, mo, NGAY, soKy, tongKet, tongQuan } from "./tong-quan.test-utils";
+
+afterEach(() => { cleanup(); focusManager.setFocused(undefined); });
+
+const tienKy = (total_vnd: number) => ({ table_session_vnd: total_vnd, standalone_vnd: 0, refunds_vnd: 0, total_vnd });
+const nay = soKy({
+  revenue: tienKy(2_850_000), order_count: 41,
+  by_channel: [{ group_code: "table_session", total_vnd: 2_000_000 }, { group_code: "delivery", total_vnd: 500_000 },
+    { group_code: "pickup", total_vnd: 350_000 }, { group_code: "phone_preorder", total_vnd: 0 }],
+  best_sellers: { items: [{ menu_item_id: 5, name: "Bánh cuốn", quantity: 80 }, { menu_item_id: 1, name: "Suất trứng chín", quantity: 40 },
+    { menu_item_id: 2, name: "Suất giò", quantity: 20 }, { menu_item_id: 3, name: "Canh", quantity: 7 }],
+  combos: [{ menu_combo_id: 9, name: "Combo sáng", quantity: 3 }] },
+});
+const ky = (p = {}) => tongKet({ current: nay, previous: soKy({ revenue: tienKy(3_000_000) }), unreconciled_dates: [NGAY], ...p });
+const hetGio = { "/owner-overview": tongQuan({ read_at: HET_GIO }) };
+const chu = (e: Element) => e.textContent?.replace(/\u00a0/g, " ");
+
+describe("khối tiền của ngày", () => {
+  it("đang bán: tổng backend, số đơn, hôm qua cả ngày; không so phần trăm; nhãn Tạm tính", async () => {
+    mo(<DoanhThuNgay />, { "/owner-period-summary": ky() });
+    const k = await screen.findByRole("region", { name: "Doanh thu hôm nay" });
+    expect(await within(k).findByText("2.850.000 đ")).toBeTruthy();
+    expect(chu(k)).toContain("41 đơn. Hôm qua cả ngày bán 3.000.000 đ.");
+    expect(chu(k)).not.toMatch(/%/);
+    expect(await within(k).findByText("Tạm tính")).toBeTruthy();
+  });
+
+  it("từ 11:00 đổi thành Tổng kết ngày và mới so phần trăm với hôm qua", async () => {
+    mo(<DoanhThuNgay />, { "/owner-period-summary": ky(), ...hetGio });
+    const k = await screen.findByRole("region", { name: "Tổng kết ngày" });
+    expect(chu(k)).toContain("41 đơn. Tiền giảm 5% so với hôm qua (3.000.000 đ).");
+    expect(within(k).queryByText("Tạm tính")).toBeNull();
+  });
+
+  it("hôm qua không có doanh thu: nói không có gì để so", async () => {
+    mo(<DoanhThuNgay />, { "/owner-period-summary": ky({ previous: soKy() }), ...hetGio });
+    const k = await screen.findByRole("region", { name: "Tổng kết ngày" });
+    expect(chu(k)).toContain("41 đơn. Hôm qua không có doanh thu để so.");
+  });
+
+  it.each([[[NGAY], "Chưa đối soát", "Đã đối soát"], [[], "Đã đối soát", "Chưa đối soát"]])(
+    "hết giờ, unreconciled_dates %j: nhãn %s", async (unreconciled_dates, co, khong) => {
+      mo(<DoanhThuNgay />, { "/owner-period-summary": ky({ unreconciled_dates }), ...hetGio });
+      const k = await screen.findByRole("region", { name: "Tổng kết ngày" });
+      expect(within(k).getByText(co)).toBeTruthy();
+      expect(within(k).queryByText(khong)).toBeNull();
+    });
+
+  it("ba món nhiều nhất theo thứ tự backend kèm số; chưa có đơn thì nói chưa có", async () => {
+    mo(<DoanhThuNgay />, { "/owner-period-summary": ky() });
+    const ds = await screen.findByRole("list", { name: "Bán nhiều nhất" });
+    expect(within(ds).getAllByRole("listitem").map(chu)).toEqual(["Bánh cuốn80", "Suất trứng chín40", "Suất giò20"]);
+    cleanup();
+    mo(<DoanhThuNgay />, { "/owner-period-summary": ky({ current: soKy() }) });
+    expect(await screen.findByText("Chưa có món nào bán trong ngày.")).toBeTruthy();
+  });
+
+  it("nguồn lỗi: nói chưa đọc được, không thành 0 đ; đọc lại lỗi thì giữ bản cũ", async () => {
+    mo(<DoanhThuNgay />, { "/owner-period-summary": LOI });
+    expect((await screen.findByRole("alert")).textContent).toContain("Chưa đọc được tiền bán của ngày.");
+    expect(screen.queryByText(/\d đ/)).toBeNull();
+    cleanup();
+    let loi = false;
+    mo(<DoanhThuNgay />, { "/owner-period-summary": () => loi ? LOI : { status: 200, body: ky() } });
+    await screen.findByText("2.850.000 đ");
+    loi = true;
+    act(() => { focusManager.setFocused(false); focusManager.setFocused(true); });
+    expect((await screen.findByRole("alert")).textContent).toContain("Đang hiện bản đọc trước của ngày 19/10/2026.");
+    expect(screen.getByText("2.850.000 đ")).toBeTruthy();
+  });
+});
+
+describe("ngăn Đã bán hôm nay", () => {
+  it("bốn kênh theo thứ tự backend, mọi món và combo, tiền tạm tính là dòng riêng, lối mở sổ ngày; đóng thì focus về nút", async () => {
+    mo(<DoanhThuNgay />, { "/owner-period-summary": ky() });
+    const nut = await screen.findByRole("button", { name: "Từng món và từng kênh bán" });
+    nut.focus();
+    fireEvent.click(nut);
+    const ngan = await screen.findByRole("dialog", { name: "Đã bán hôm nay" });
+    const dong = (ten: string) => within(within(ngan).getByRole("list", { name: ten })).getAllByRole("listitem").map(chu);
+    expect(dong("Theo kênh bán")).toEqual(["Tại bàn (quét QR và nhân viên đặt hộ)2.000.000 đ", "Web giao hàng500.000 đ", "Web đến lấy350.000 đ", "Đặt trước qua điện thoại0 đ"]);
+    expect(dong("Món")).toEqual(["Bánh cuốn80", "Suất trứng chín40", "Suất giò20", "Canh7"]);
+    expect(dong("Combo")).toEqual(["Combo sáng3"]);
+    expect(chu(ngan)).toContain("Tiền bán tạm tính");
+    expect(chu(ngan)).toContain("1.234.000 đ");
+    expect(within(ngan).getByText(/Đơn ở đây là hoá đơn/)).toBeTruthy();
+    expect(within(ngan).getByRole("link", { name: "Mở sổ ngày" }).getAttribute("href")).toBe(`/chu-quan/tong-ket?ngay=${NGAY}`);
+    fireEvent.click(within(ngan).getByRole("button", { name: "Đóng" }));
+    await waitFor(() => expect(document.activeElement).toBe(nut));
+  });
+
+  it("tổng quan lỗi: ngăn nói chưa đọc được tiền tạm tính, không bày 0", async () => {
+    mo(<DoanhThuNgay />, { "/owner-period-summary": ky(), "/owner-overview": LOI });
+    fireEvent.click(await screen.findByRole("button", { name: "Từng món và từng kênh bán" }));
+    expect(within(await screen.findByRole("dialog")).getByText("Chưa đọc được tiền bán tạm tính.")).toBeTruthy();
+  });
+});

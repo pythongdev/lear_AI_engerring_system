@@ -127,6 +127,9 @@ Nhánh `VH3` nhập về `P4A-01` 2026-12-23, hợp đồng lên `0.125.0`: bư�
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** `fe/src/app/chu-quan/_components/` (`tong-quan.tsx`, `form-toi-thieu.tsx`,
 `du-lieu-tong-quan.ts`, file mới của khối), `fe/src/app/chu-quan/*.test.tsx`, dòng §2 · §4 của màn.
 
+**Nhận việc.** Claude tự làm 2026-12-23 (Codex không chạy được: tài khoản không có model của phiếu), nhánh `TQ3`, nền `81b1ae82`;
+chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán · hết giờ: không tràn, không điều khiển nào dưới 44 px, năm ngăn trả focus.
+
 <a id="tq3-02"></a>
 ## TQ3-02 — *Doanh thu hôm nay*, hết giờ đổi thành *Tổng kết ngày*
 
@@ -145,6 +148,8 @@ Nhánh `VH3` nhập về `P4A-01` 2026-12-23, hợp đồng lên `0.125.0`: bư�
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `du-lieu-tong-ket-ky.ts`, `khoi-doanh-thu-ky.tsx`.
 
+**Nhận việc.** Claude tự làm 2026-12-23, nhánh `TQ3`; chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán · hết giờ đạt.
+
 <a id="tq3-03"></a>
 ## TQ3-03 — *Nguyên liệu*: phải mua ngay, mua thêm, đủ dùng
 
@@ -162,6 +167,8 @@ Nhánh `VH3` nhập về `P4A-01` 2026-12-23, hợp đồng lên `0.125.0`: bư�
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `khoi-nguyen-lieu-ky.tsx`, `khoi-de-xuat-ky.tsx`, `tong-ket.tsx`.
 
+**Nhận việc.** Claude tự làm 2026-12-23, nhánh `TQ3`; chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối đạt. Khác v3: thêm dòng *N thứ chưa tính được* (cách đọc 5).
+
 <a id="tq3-04"></a>
 ## TQ3-04 — *Con người* và *Thời tiết*
 
@@ -178,6 +185,8 @@ Nhánh `VH3` nhập về `P4A-01` 2026-12-23, hợp đồng lên `0.125.0`: bư�
 - A5 — Gỡ thẻ *Người đang làm*. Ax-1…Ax-3.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `thoi-tiet.tsx`, `du-lieu-hom-nay.ts` (chỉ tách phần dùng chung).
+
+**Nhận việc.** Claude tự làm 2026-12-23, nhánh `TQ3`; chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối đạt; ô tick thời tiết 16 px nằm trong nhãn chạm 44 px. Sửa kèm lỗi của TQ3-03: đang đọc loại chi thì tab *Tất cả* chưa bày dòng, để hộp thoại số ngày không bị mất.
 
 <a id="tq3-05"></a>
 ## TQ3-05 — *Tuần này, tháng này* bày đủ ở cuối trang

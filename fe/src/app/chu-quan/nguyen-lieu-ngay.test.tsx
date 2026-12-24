@@ -1,0 +1,231 @@
+// TQ3-03: khối *Nguyên liệu* một ngày. Mỗi thứ đúng một nhóm; số là số backend trả, null không đoán; lượng mua luôn kèm *gợi ý, chủ quán
+// quyết* (ADR-149 điểm 6–8, I-025). Ca gửi số ngày muốn đủ dời từ tong-ket-ky-nguyen-lieu.test.tsx (TQ-11).
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import type { GoiDen } from "@/components/tai-khoan/test-utils";
+import type { components } from "@/lib/api/schema";
+
+import { NguyenLieuNgay, nhomMua } from "./_components/nguyen-lieu-ngay";
+import { dem, LOI, mo, tongKet } from "./tong-quan.test-utils";
+
+afterEach(cleanup);
+
+type Thu = components["schemas"]["PeriodSupplyItem"];
+const uoc = (days_left: string | null, status: Thu["usage_estimate"]["status"] = "ready") => ({ status, usage_days: 7, used_in_window: "21", days_left });
+function thu(p: Partial<Thu> = {}): Thu {
+  return {
+    supply_item_id: 1, name: "Bột gạo", purchase_unit: "kg", purchased_in_period: "20", used_in_period: "12.5", balance: "7.5",
+    check_reminder: false, usage_estimate: uoc("0.9"),
+    // estimated_cost_vnd cố ý khác lượng × đơn giá: FE phải bày nguyên số backend, không tự nhân.
+    target_days: 3, target_days_is_default: true, suggested_quantity: "1.5", unit_price_vnd: 30000, estimated_cost_vnd: 45001, ...p,
+  };
+}
+const cacThu = [
+  thu(),
+  thu({ supply_item_id: 2, name: "Rau thơm", usage_estimate: uoc(null, "out_by_ledger"), balance: "0", suggested_quantity: "0.8", unit_price_vnd: null, estimated_cost_vnd: null, target_days: 5, target_days_is_default: false }),
+  thu({ supply_item_id: 3, name: "Hành", usage_estimate: uoc("1.0"), check_reminder: true }),
+  thu({ supply_item_id: 4, name: "Giò", usage_estimate: uoc("6.0"), suggested_quantity: "0", estimated_cost_vnd: 0 }),
+  thu({ supply_item_id: 5, name: "Trứng", purchase_unit: "quả", usage_estimate: uoc(null, "no_usage"), suggested_quantity: null, estimated_cost_vnd: null }),
+];
+function bay(supply: Thu[], ghi: () => { status: number; body?: unknown } = () => ({ status: 200, body: {} }), doi = {}) {
+  return mo(<NguyenLieuNgay />, { "/owner-period-summary": tongKet({ supply }), "PUT /supply-items/1/target-days": ghi, ...doi });
+}
+const docKy = (g: GoiDen[]) => dem(g, "/owner-period-summary");
+const ghi = (g: GoiDen[]) => g.filter((x) => x.method === "PUT");
+const chu = (e: Element) => e.textContent?.replace(/\u00a0/g, " ");
+const khoi = () => screen.findByRole("region", { name: "Nguyên liệu" });
+async function moNgan(nut: RegExp | string = /Tất cả \d+ thứ/) {
+  fireEvent.click(await screen.findByRole("button", { name: nut }));
+  return screen.findByRole("dialog", { name: "Nguyên liệu" });
+}
+async function moHopThoai(ten = "Bột gạo") {
+  if (!screen.queryByRole("dialog")) await moNgan();
+  fireEvent.click(await screen.findByRole("button", { name: `Đặt số ngày muốn đủ ${ten}` }));
+  return within(await screen.findByRole("dialog", { name: `Đặt số ngày muốn đủ ${ten}` }));
+}
+
+describe("xếp nhóm", () => {
+  it.each([
+    [uoc("0.9"), "1.5", "gap"], [uoc("1.0"), "1.5", "them"], [uoc("5.0"), "0", "du"], [uoc(null, "out_by_ledger"), null, "gap"],
+    [uoc(null, "no_usage"), null, "chua"], [uoc(null, "zero_usage"), null, "chua"],
+  ] as const)("%j, gợi ý %s ⇒ %s", (usage_estimate, suggested_quantity, nhom) => {
+    expect(nhomMua(thu({ usage_estimate, suggested_quantity }))).toBe(nhom);
+  });
+});
+
+describe("khối Nguyên liệu", () => {
+  it("nhãn đếm thứ phải mua, ba ô số, dòng chưa tính được, danh sách phải mua ngay kèm chữ gợi ý", async () => {
+    bay(cacThu);
+    const k = await khoi();
+    expect(await within(k).findByText("Phải mua 2 thứ")).toBeTruthy();
+    expect(["Mua ngay", "Mua thêm", "Đủ dùng"].map((t) => chu(within(k).getByRole("button", { name: new RegExp(`^${t}`) }))))
+      .toEqual(["Mua ngay2 thứ", "Mua thêm1 thứ", "Đủ dùng1 thứ"]);
+    expect(within(k).getByRole("button", { name: "1 thứ chưa tính được" })).toBeTruthy();
+    expect(within(within(k).getByRole("list", { name: "Phải mua ngay" })).getAllByRole("listitem").map(chu)).toEqual([
+      "Bột gạoCòn 7,5 kg, dùng được khoảng 0,9 ngày1,5 kggợi ý mua", "Rau thơmCòn 0 kg, hết theo sổ0,8 kggợi ý mua",
+    ]);
+    expect(within(k).getByText("Lượng mua là gợi ý, chủ quán quyết.")).toBeTruthy();
+    expect(chu(k)).not.toMatch(/Tổng|Cộng/);
+  });
+
+  it("không thứ nào phải mua ngay: Đủ dùng; mọi thứ chưa tính được thì không nói đủ", async () => {
+    bay([cacThu[3]]);
+    expect(await within(await khoi()).findByText("Đủ dùng", { selector: ".rounded-full" })).toBeTruthy();
+    cleanup();
+    bay([cacThu[4]]);
+    const k = await khoi();
+    expect(await within(k).findByText("Chưa tính được", { selector: ".rounded-full" })).toBeTruthy();
+    expect(within(k).queryByText("Đủ dùng", { selector: ".rounded-full" })).toBeNull();
+  });
+
+  it("nguồn lỗi: nói chưa đọc được, không nhãn, không số", async () => {
+    mo(<NguyenLieuNgay />, { "/owner-period-summary": LOI });
+    const k = await khoi();
+    expect((await within(k).findByRole("alert")).textContent).toContain("Chưa đọc được nguyên liệu.");
+    expect(within(k).queryByText(/thứ|Đủ dùng/)).toBeNull();
+  });
+});
+
+describe("ngăn Nguyên liệu", () => {
+  it("mỗi ô mở ngăn đúng bộ lọc; bốn bộ lọc có số; đóng thì focus về đúng ô", async () => {
+    bay(cacThu);
+    const o = await screen.findByRole("button", { name: /^Mua thêm/ });
+    o.focus();
+    const ngan = await moNgan(/^Mua thêm/);
+    const loc = within(ngan).getByRole("group", { name: "Lọc nguyên liệu" });
+    expect(within(loc).getAllByRole("button").map(chu)).toEqual(["Mua ngay2", "Mua thêm1", "Đủ dùng1", "Tất cả5"]);
+    expect(within(loc).getByRole("button", { pressed: true }).textContent).toBe("Mua thêm1");
+    expect(within(within(ngan).getByRole("list", { name: "Mua thêm" })).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(ngan).getByText("Nên kiểm tra")).toBeTruthy();
+    expect(within(ngan).getByRole("link", { name: "Mở Khoản chi" }).getAttribute("href")).toBe("/chu-quan/khoan-chi");
+    fireEvent.click(within(ngan).getByRole("button", { name: "Đóng" }));
+    await waitFor(() => expect(document.activeElement).toBe(o));
+  });
+
+  it("thẻ: nguyên số backend; null nói chưa tính được, chưa có giá; giá mua gần nhất; ba dạng cùng thứ tự", async () => {
+    bay(cacThu, undefined, { "/expense-categories": LOI });
+    const ngan = await moNgan();
+    const dong = () => within(within(ngan).getByRole("list", { name: "Tất cả nguyên liệu" })).getAllByRole("listitem").map(chu);
+    await within(ngan).findByText("Chưa đọc được loại chi, nên chưa xếp theo loại.");
+    expect(dong()[0]).toContain("Muốn đủ 3 ngày (mặc định)Gợi ý mua 1,5 kg, khoảng 45.001 đGiá mua gần nhất 30.000 đ/kg");
+    expect(dong()[1]).toContain("Muốn đủ 5 ngàyGợi ý mua 0,8 kg, chưa có giá");
+    expect(dong()[1]).not.toContain("Giá mua gần nhất");
+    expect(dong()[4]).toContain("Còn 7,5 quả, chưa ghi ngày dùng");
+    expect(dong()[4]).toContain("Lượng gợi ý: Chưa tính được");
+    expect(within(ngan).getByText("Số còn theo sổ. Lượng mua là gợi ý, chủ quán quyết.")).toBeTruthy();
+    for (const dang of ["Danh sách", "Gọn"]) {
+      fireEvent.click(within(ngan).getByRole("button", { name: dang }));
+      expect(dong().map((t) => cacThu.findIndex((x) => t?.startsWith(x.name)))).toEqual([0, 1, 2, 3, 4]);
+    }
+    expect(dong()[2]).toBe("HànhMua thêmNên kiểm tra7,5 kg");
+  });
+
+  it("Tất cả xếp theo loại chi của thứ ấy; thứ chưa có loại đứng cuối, không mất", async () => {
+    const loai = (expense_category_id: number, name: string) => ({ expense_category_id, name, paid_from_till: true, tracks_supply: true });
+    bay(cacThu, undefined, {
+      "/expense-categories": { expense_categories: [loai(8, "Gia vị"), loai(9, "Thực phẩm"), loai(10, "Điện nước")] },
+      "/supply-items": { supply_items: [[1, 9], [2, 8], [3, 9], [4, 9], [5, null]].map(([supply_item_id, expense_category_id]) => ({ supply_item_id, expense_category_id })) },
+    });
+    const ngan = await moNgan();
+    await within(ngan).findByRole("list", { name: "Thực phẩm" });
+    const ten = (l: string) => within(within(ngan).getByRole("list", { name: l })).getAllByRole("listitem").map((x) => cacThu.find((t) => x.textContent?.startsWith(t.name))?.name);
+    expect(within(ngan).getAllByRole("heading", { level: 3 }).map(chu)).toEqual(["Gia vị", "Thực phẩm", "Chưa xếp loại chi"]);
+    expect([ten("Gia vị"), ten("Thực phẩm"), ten("Chưa xếp loại chi")]).toEqual([["Rau thơm"], ["Bột gạo", "Hành", "Giò"], ["Trứng"]]);
+  });
+});
+
+describe("đặt số ngày muốn đủ", () => {
+  it("đang đọc loại chi thì chưa bày dòng nào, nên không có hộp thoại nào bị mất khi danh sách xếp lại", async () => {
+    bay([thu()]);
+    const ngan = await moNgan();
+    if (within(ngan).queryByText("Đang đọc loại chi…")) expect(within(ngan).queryByRole("button", { name: /^Đặt số ngày/ })).toBeNull();
+    const hop = await moHopThoai();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(hop.getByLabelText("Lý do").isConnected).toBe(true);
+  });
+
+  it("đặt số ngày: bấm hai lần chỉ một PUT đúng thân, rồi đọc lại tổng kết", async () => {
+    const goi = bay([thu()]);
+    const hop = await moHopThoai();
+    fireEvent.change(hop.getByLabelText("Số ngày muốn đủ"), { target: { value: "5" } });
+    fireEvent.change(hop.getByLabelText("Lý do"), { target: { value: "Cuối tuần đông" } });
+    const luu = hop.getByRole("button", { name: "Lưu" });
+    fireEvent.click(luu);
+    fireEvent.click(luu);
+    await waitFor(() => expect(docKy(goi).length).toBe(2));
+    expect(ghi(goi)).toEqual([{ method: "PUT", path: "/supply-items/1/target-days", body: { target_days: 5, reason: "Cuối tuần đông" } }]);
+    expect(await screen.findByText("Đã đặt Bột gạo muốn đủ 5 ngày.")).toBeTruthy();
+  });
+
+  it("về mặc định gửi target_days null; nút tắt khi đang dùng mặc định", async () => {
+    const goi = bay([thu({ target_days: 5, target_days_is_default: false }), thu({ supply_item_id: 2, name: "Giò" })]);
+    const hop = await moHopThoai();
+    fireEvent.change(hop.getByLabelText("Lý do"), { target: { value: "Bỏ đặt riêng" } });
+    fireEvent.click(hop.getByRole("button", { name: "Về mặc định" }));
+    await waitFor(() => expect(docKy(goi).length).toBe(2));
+    expect(ghi(goi).map((g) => g.body)).toEqual([{ target_days: null, reason: "Bỏ đặt riêng" }]);
+
+    const hopGio = await moHopThoai("Giò");
+    expect((hopGio.getByRole("button", { name: "Về mặc định" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("bấm Về mặc định bị chặn vì thiếu lý do rồi bấm Lưu: gửi số đã nhập, không mang cờ mặc định", async () => {
+    const goi = bay([thu({ target_days: 5, target_days_is_default: false })]);
+    const hop = await moHopThoai();
+    fireEvent.change(hop.getByLabelText("Số ngày muốn đủ"), { target: { value: "7" } });
+    fireEvent.click(hop.getByRole("button", { name: "Về mặc định" }));
+    expect(await hop.findByText("Nhập lý do.")).toBeTruthy();
+    fireEvent.change(hop.getByLabelText("Lý do"), { target: { value: "Thử lại" } });
+    fireEvent.click(hop.getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(ghi(goi).length).toBe(1));
+    expect(ghi(goi)[0].body).toEqual({ target_days: 7, reason: "Thử lại" });
+  });
+
+  it("miền số ngày theo hợp đồng int32: 1000000000 gửi được, 2147483648 bị chặn", async () => {
+    const goi = bay([thu()]);
+    const hop = await moHopThoai();
+    fireEvent.change(hop.getByLabelText("Lý do"), { target: { value: "x" } });
+    fireEvent.change(hop.getByLabelText("Số ngày muốn đủ"), { target: { value: "2147483648" } });
+    fireEvent.click(hop.getByRole("button", { name: "Lưu" }));
+    expect(await hop.findByText("Nhập số nguyên từ 1 trở lên.")).toBeTruthy();
+    expect(ghi(goi)).toEqual([]);
+    fireEvent.change(hop.getByLabelText("Số ngày muốn đủ"), { target: { value: "1000000000" } });
+    fireEvent.click(hop.getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(ghi(goi).map((g) => g.body)).toEqual([{ target_days: 1000000000, reason: "x" }]));
+  });
+
+  it("thiếu lý do hay số không hợp lệ: không gửi", async () => {
+    const goi = bay([thu()]);
+    const hop = await moHopThoai();
+    fireEvent.click(hop.getByRole("button", { name: "Lưu" }));
+    expect(await hop.findByText("Nhập lý do.")).toBeTruthy();
+    fireEvent.change(hop.getByLabelText("Lý do"), { target: { value: "x" } });
+    fireEvent.change(hop.getByLabelText("Số ngày muốn đủ"), { target: { value: "0" } });
+    fireEvent.click(hop.getByRole("button", { name: "Lưu" }));
+    expect(await hop.findByText("Nhập số nguyên từ 1 trở lên.")).toBeTruthy();
+    expect(ghi(goi)).toEqual([]);
+  });
+
+  it("backend từ chối kèm field: chữ lỗi gắn đúng ô, không đọc lại", async () => {
+    const goi = bay([thu()], () => ({ status: 400, body: { code: "invalid_request", field: "target_days" } }));
+    const hop = await moHopThoai();
+    fireEvent.change(hop.getByLabelText("Lý do"), { target: { value: "x" } });
+    fireEvent.click(hop.getByRole("button", { name: "Lưu" }));
+    const o = hop.getByLabelText("Số ngày muốn đủ");
+    await waitFor(() => expect(o.getAttribute("aria-invalid")).toBe("true"));
+    expect(document.getElementById(o.getAttribute("aria-describedby") ?? "")?.textContent).toBe("Nhập số nguyên từ 1 trở lên.");
+    expect(docKy(goi).length).toBe(1);
+  });
+
+  it("mất phản hồi: báo chưa rõ kết quả, không gửi lại ngầm, không đọc lại", async () => {
+    const goi = bay([thu()], () => { throw new TypeError("Failed to fetch"); });
+    const hop = await moHopThoai();
+    fireEvent.change(hop.getByLabelText("Lý do"), { target: { value: "x" } });
+    fireEvent.click(hop.getByRole("button", { name: "Lưu" }));
+    expect(await hop.findByRole("alert")).toHaveProperty("textContent",
+      "Chưa rõ kết quả lưu vì không nhận được phản hồi. Hãy đọc lại tổng kết để kiểm tra, không gửi lại.");
+    expect(ghi(goi).length).toBe(1);
+    expect(docKy(goi).length).toBe(1);
+  });
+});

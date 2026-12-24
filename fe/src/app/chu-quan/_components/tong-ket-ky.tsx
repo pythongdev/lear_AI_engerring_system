@@ -11,7 +11,7 @@ import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-to
 import { KhoiDeXuatKy, TomTatKy } from "./khoi-de-xuat-ky";
 import { duongSoNgay, KhoiDoanhThuKy } from "./khoi-doanh-thu-ky";
 import { KhoiHieuQuaKy, KhoiNguoiLamTrongKy } from "./khoi-nguoi-lam-ky";
-import { KhoiCanMuaKy, KhoiNguyenLieuDaDungKy } from "./khoi-nguyen-lieu-ky";
+import { KhoiNguyenLieuDaDungKy } from "./khoi-nguyen-lieu-ky";
 import { leChu } from "./khung-trang";
 
 const cacKy = [
@@ -87,14 +87,13 @@ function NoiDungTongKetKy({ id }: { id: string }) {
     </p>}
     {data?.current.order_count === 0 && <p className={leChu}>Kỳ này chưa có đơn nào.</p>}
     {data && <TomTatKy data={data} />}
-    {/* T-510 (chỗ đổi 6): từ 1024 px hai cột — doanh thu, người làm | cần mua, nguyên liệu, hiệu quả, đề xuất. */}
+    {/* T-510 (chỗ đổi 6): từ 1024 px hai cột — doanh thu, người làm | nguyên liệu, hiệu quả, đề xuất. */}
     {data && <div className="grid gap-3 lg:grid-cols-[3fr_2fr] lg:items-start">
       <div className="grid min-w-0 gap-3">
         <KhoiDoanhThuKy data={data} />
         <KhoiNguoiLamTrongKy data={data} />
       </div>
       <div className="grid min-w-0 gap-3">
-        <KhoiCanMuaKy data={data} />
         <KhoiNguyenLieuDaDungKy data={data} />
         <KhoiHieuQuaKy data={data} />
         <KhoiDeXuatKy data={data} />

@@ -29,6 +29,16 @@ export function loiVanHanh(f: ApiFailure) {
   return `Hãy đọc lại. Mã: ${f.kind === "rejected" ? f.code : f.kind}.`;
 }
 
+// TQ3-01: Tổng quan đọc cùng cửa, cùng khoá nhưng không kéo theo chu kỳ (01-khung-fe.md §2 dòng /chu-quan).
+export function useHangCho() {
+  const api = useApi();
+  return useQuery({ queryKey: ["counter/queue"], queryFn: async (): Promise<HangChoChuQuan> => {
+    const r = await call(api.GET("/counter/queue"));
+    if (!r.ok) throw r.failure;
+    return r.data;
+  } });
+}
+
 // T-512: trạng thái bàn (chờ dọn) đọc ở GET /dining-tables — cùng khoá với màn quầy; empty_tables của bảng gộp bàn chờ dọn.
 export type BanQuan = components["schemas"]["DiningTables"]["tables"][number];
 export function useBanQuan() {

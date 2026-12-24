@@ -162,14 +162,13 @@ describe("trang tổng kết theo ngày bán", () => {
     expect(chu).not.toMatch(/hạng|điểm|top|#\s?\d/i);
   });
 
-  it("T-407: không bày nhắc nguyên liệu của lúc này trên sổ một ngày, chỉ dẫn sang Còn thiếu gì và Cần mua thêm", async () => {
+  it("T-407: không bày nhắc nguyên liệu của lúc này trên sổ một ngày, chỉ dẫn sang khối Nguyên liệu", async () => {
     thamSo = "ngay=2026-10-15";
     moTrang();
     await screen.findByRole("region", { name: "Doanh thu" });
     expect(screen.queryByRole("region", { name: "Cảnh báo sắp hết" })).toBeNull();
     expect(document.body.textContent ?? "").not.toMatch(/Bột gạo/);
-    expect(screen.getByRole("link", { name: "Còn thiếu gì" }).getAttribute("href")).toBe("/chu-quan");
-    expect(screen.getByRole("link", { name: "Cần mua thêm" }).getAttribute("href")).toBe("/chu-quan#ky-can-mua");
+    expect(screen.getByRole("link", { name: "Nguyên liệu" }).getAttribute("href")).toBe("/chu-quan#nguyen-lieu");
   });
 
   it("T-407: có lối về tổng quan kỳ", async () => {

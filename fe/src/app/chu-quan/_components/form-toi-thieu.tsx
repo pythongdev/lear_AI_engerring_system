@@ -55,10 +55,9 @@ export function FormToiThieu({ data }: { data: TongQuan }) {
 
   return (
     <form onSubmit={gui} noValidate className="flex max-w-xl flex-col gap-3" aria-label="Số tối thiểu của ngày">
-      <h2 className="text-xl font-semibold">Số tối thiểu của ngày</h2>
       {/* T-510 (bản thử 2, chỗ đổi 4): hai ô đứng cạnh nhau; từ 640 px nút không kéo hết bề rộng. */}
       <div className="grid grid-cols-2 items-start gap-3">
-      {([ ["minimum_banh", "Số bánh tối thiểu", null], ["minimum_workers", "Số người tối thiểu", "Dưới số này, thẻ Người đang làm báo thiếu."] ] as const).map(([ten, nhan, goiY]) => {
+      {([ ["minimum_banh", "Số bánh tối thiểu", null], ["minimum_workers", "Số người tối thiểu", "Ít người hơn số này thì khối Con người báo thiếu."] ] as const).map(([ten, nhan, goiY]) => {
         const loi = form.formState.errors[ten]?.message;
         const moTa = [goiY ? `${ten}-goi-y` : null, loi ? `${ten}-loi` : null].filter(Boolean).join(" ") || undefined;
         return (
