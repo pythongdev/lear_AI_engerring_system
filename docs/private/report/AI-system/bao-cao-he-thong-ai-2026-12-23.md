@@ -309,7 +309,7 @@ kế ở bước 6.
 
 ### Nhóm C. Làm dần
 
-7. **Kiểm trên GitHub.** Sửa `fe/package-lock.json` trước (`T-529`), vì hiện `npm ci` hỏng trên máy sạch. Xong khi mỗi lần đẩy
+7. **Kiểm trên GitHub.** `npm ci` đã chạy được trên máy sạch từ 2026-12-23 (`T-529`), nên bước này không còn bị chặn. Xong khi mỗi lần đẩy
    code đều có kết quả kiểm từ một máy khác. Cách này cũng bớt tải cho máy đang làm việc.
 8. **Ba tới năm kịch bản trình duyệt trong repo**: khách quét QR gọi món tới lúc quầy thu tiền, đơn web giao tận nơi, và bán tại
    quầy rồi đóng ngày.

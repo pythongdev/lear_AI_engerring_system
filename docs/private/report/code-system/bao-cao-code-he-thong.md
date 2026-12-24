@@ -17,19 +17,21 @@ kết quả ở mục 7, file mẫu ở [trien-khai-mau/](trien-khai-mau/).
 | Phần | Đánh giá | Lý do chính |
 |---|---|---|
 | Database | Rất tốt | Luật nằm trong ràng buộc có tên; không xoá cứng; mọi lần sửa để lại vết; migration có đường lùi |
-| Backend | Tốt | Một khuôn cho mọi miền, mọi lệnh ghi qua một cửa có quyền; còn thiếu phần vận hành (tắt êm, nhật ký, kiểm sống) |
+| Backend | Tốt | Một khuôn cho mọi miền, mọi lệnh ghi qua một cửa có quyền; phần vận hành đã thêm ở `T-541` |
 | Frontend | Khá tốt | Kiểu dữ liệu sinh từ hợp đồng, không tự tính tiền; vài file quá lớn và import chéo giữa các trang |
 | Phối hợp ba phần | Rất tốt | Hợp đồng được máy so mỗi lượt; realtime có đường dự phòng |
 | Triển khai, vận hành | Chưa có | Không có cấu hình chạy thật, sao lưu, theo dõi |
 | Bảo trì | Tốt về luật, nặng về thủ tục | Nhiều bộ kiểm; đổi lại có 298 worktree, 261 nhánh, `backlog.md` gần 9.000 dòng |
 
-Năm việc nên làm trước, theo thứ tự:
+Năm việc nên làm trước, theo thứ tự (việc 1, 2 và 3 đã xong ngày 2026-12-23):
 
-1. Sửa `fe/package-lock.json` (`T-529`): hiện `npm ci` hỏng trên máy sạch, nên không dựng được bản FE để triển khai.
-2. Lên Go 1.27.5 và nâng `golang.org/x/net`, `golang.org/x/text`: `govulncheck` báo 15 lỗ hổng mà code backend có đi tới.
-3. Thêm phần vận hành cho server Go: tắt êm, hạn chờ đọc header, đường kiểm sống, nhật ký request (mục 7.3).
+1. **Đã xong:** sửa `fe/package-lock.json` (`T-529`). `npm ci` nay chạy được trên máy sạch, đã thử ở worktree mới và container `node:24-slim` (commit `83a47d7a`).
+2. **Đã xong:** lên Go 1.27.5 và nâng ba thư viện `golang.org/x/net`, `golang.org/x/text`, `quic-go` (`T-534`). `govulncheck` từng báo
+   15 lỗ hổng mà code backend có đi tới, quét lại còn 0.
+3. Thêm phần vận hành cho server Go: tắt êm, hạn chờ đọc header, đường kiểm sống, nhật ký request (mục 7.3). **Xong 2026-12-23 (`T-541`).**
 4. Mở pha 5 (`T-109`): sao lưu và phục hồi thử. Yêu cầu đã chốt là phải xong trước khi bán thật.
-5. Đẩy code lên GitHub: nhánh `P4A-01` đang có 44 commit chưa có trên `origin` (theo lần fetch gần nhất), còn `main` dừng ở 2026-08-30.
+5. Giữ bản sao code ngoài máy này. Nhánh `P4A-01` đã đẩy lên GitHub lúc 10:31 ngày 2026-12-23, còn `main` dừng ở 2026-08-30.
+   Repo ấy đang **công khai**: ai cũng đọc được `docs/private/` và chính báo cáo này. Không cố ý thì chuyển sang riêng tư.
 
 ## 2. Bức tranh chung
 
@@ -50,7 +52,7 @@ mở ra Internet. Toàn hệ thống được thiết kế để chạy **một 
 | Phần | Công nghệ (bản ghim) | Quy mô |
 |---|---|---|
 | Database | PostgreSQL 17, golang-migrate 4.20.1 | 88 bảng, 71 bước migration (4.449 dòng SQL), 142 trigger, 84 file test |
-| Backend | Go 1.27.2, Gin 1.12, pgx 5.11, sqlc 1.31 | 25.164 dòng viết tay, 50.819 dòng sinh tự động, 38.681 dòng test (582 hàm test), 228 đường gọi |
+| Backend | Go 1.27.5, Gin 1.12, pgx 5.11, sqlc 1.31 | 25.164 dòng viết tay, 50.819 dòng sinh tự động, 38.681 dòng test (582 hàm test), 228 đường gọi |
 | Frontend | Next 16.4.6, React 19.3, TypeScript 5.9, TanStack Query 5, Tailwind 4, shadcn/ui | 42 trang, 19.525 dòng viết tay, 23.673 dòng test (135 file) |
 | Hợp đồng | OpenAPI, bản 0.125.0 | 14.478 dòng |
 
@@ -257,18 +259,21 @@ tải nhiều người dùng.
 
 | Việc | Hiện tại | Mức cần |
 |---|---|---|
-| `fe/package-lock.json` thiếu `@emnapi/core`, `@emnapi/runtime` (`F-090`, `T-529`) | `npm ci` dừng với lỗi `EUSAGE`. Chạy `npm install --package-lock-only` trên bản sao thì `npm ci` qua, `package.json` không đổi | **Chặn triển khai** |
+| `fe/package-lock.json` thiếu `@emnapi/core`, `@emnapi/runtime` (`F-090`, `T-529`) | `npm ci` dừng với lỗi `EUSAGE`. Chạy `npm install --package-lock-only` trên bản sao thì `npm ci` qua, `package.json` không đổi | **Đã sửa** 2026-12-23 (`83a47d7a`) |
 | `fe/next.config.ts` thiếu `output: "standalone"` | Image phải mang cả `node_modules` | Cần cho file mẫu |
-| Thư viện có lỗ hổng | `govulncheck`: 15 lỗ hổng code có đi tới, sửa bằng Go 1.27.5, `x/net` 0.64, `x/text` 0.41. `npm audit`: phần chạy thật chỉ 2 mức vừa; 2 mức nghiêm trọng nằm ở công cụ phát triển | **Trước khi mở ra Internet** |
-| Tắt êm | `main.go` gọi thẳng `ListenAndServe`; nhận SIGTERM là chết ngay (mã 143), request dở bị cắt. Database vẫn an toàn vì giao dịch tự lùi | Nên có |
-| Hạn chờ của server | Không đặt `ReadHeaderTimeout`, kết nối chậm có thể giữ chỗ mãi | Nên có |
-| Kiểm sống | Không có đường `/healthz`; phải mượn `/menu` | Nên có |
-| Nhật ký | Chỉ ghi lỗi hệ thống, không ghi request, không mã request | Nên có, để tra sự cố |
-| Lỗi panic | Router không gắn bộ bắt panic: tiến trình không chết, nhưng người dùng thấy kết nối đứt thay vì lỗi 500 | Nên có |
+| Thư viện có lỗ hổng | `govulncheck`: 15 lỗ hổng code có đi tới, sửa bằng Go 1.27.5, `x/net` 0.64.0, `x/text` 0.44.0, `quic-go` 0.59.1. `npm audit`: phần chạy thật chỉ 2 mức vừa; 2 mức nghiêm trọng nằm ở công cụ phát triển | Backend: **đã sửa** 2026-12-23 (`T-534`), quét lại còn 0. Frontend: còn, xử lý **trước khi mở ra Internet** |
+| Tắt êm | `main.go` gọi thẳng `ListenAndServe`; nhận SIGTERM là chết ngay (mã 143), request dở bị cắt. Database vẫn an toàn vì giao dịch tự lùi | **Đã sửa** 2026-12-23 (`T-541`): chờ request xong tối đa 8 giây |
+| Hạn chờ của server | Không đặt `ReadHeaderTimeout`, kết nối chậm có thể giữ chỗ mãi | **Đã sửa** 2026-12-23 (`T-541`) |
+| Kiểm sống | Không có đường `/healthz`; phải mượn `/menu` | **Đã sửa** 2026-12-23 (`T-541`): `GET /healthz` |
+| Nhật ký | Chỉ ghi lỗi hệ thống, không ghi request, không mã request | **Đã sửa** 2026-12-23 (`T-541`) |
+| Lỗi panic | Router không gắn bộ bắt panic: tiến trình không chết, nhưng người dùng thấy kết nối đứt thay vì lỗi 500 | **Đã sửa** 2026-12-23 (`T-541`) |
 
 Không đặt hạn ghi chung (`WriteTimeout`) cho server: nó sẽ cắt luồng realtime.
 
 Hai biến phải có **lúc build** frontend, đặt lúc chạy thì vô tác dụng: `BANHCUON_SITE_URL` và mọi biến `NEXT_PUBLIC_…`.
+File mẫu **mới truyền biến thứ nhất**. Muốn có đăng nhập Google, ô chat của người làm và thư đặt lại mật khẩu thì phải thêm
+`NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_CHAT_ENABLED` vào bước build, và `BANHCUON_GOOGLE_CLIENT_ID`, các biến `BANHCUON_SMTP_…` vào backend.
+Thiếu chúng thì hệ thống vẫn chạy, chỉ các phần ấy tắt.
 Không bao giờ bật `BANHCUON_DEV_BO_GIO_BAN` và `NEXT_PUBLIC_DEV_VAO_THANG` trên máy thật; server tự từ chối biến thứ nhất khi địa chỉ không phải localhost.
 
 ### 7.4 Cách cập nhật phiên bản đề xuất
@@ -313,14 +318,14 @@ và Docker hết dải mạng khi nhiều phiên cùng chạy.
 | Worktree và nhánh tồn đọng | 298 worktree, 261 nhánh | Bạn chạy `git worktree prune`, rồi xoá dần nhánh đã nhập |
 | `main` không còn dùng | Dừng ở 2026-08-30, kém nhánh đang làm 1.069 commit | Nhập `P4A-01` vào `main` tại một mốc gate xanh, từ đó phát hành từ `main` |
 | Sổ việc quá dài | `backlog.md` 8.910 dòng, 346 việc xong còn nằm ở mục đang làm | `./scripts/archive-done.sh --apply` |
-| Không có CI | Gate chỉ chạy trên máy này | GitHub Actions chạy ba bộ kiểm khi đẩy code; cần sửa `T-529` trước |
+| Không có CI | Gate chỉ chạy trên máy này | GitHub Actions chạy ba bộ kiểm khi đẩy code |
 | Code sinh lặp | 34.706 dòng `models.go` | Bật `omit_unused_structs`: thử trên bản sao, còn 218 dòng, tổng code sinh từ 50.819 xuống 16.331 dòng, `go build` vẫn qua |
 
 ## 9. Lộ trình đề xuất
 
 | Đợt | Việc | Vì sao ở đây |
 |---|---|---|
-| 1. Gỡ chặn | `T-529`; đẩy nhánh lên GitHub; nâng Go và hai thư viện; bật `omit_unused_structs` | Nhỏ, độc lập, mở đường cho mọi việc sau |
+| 1. Gỡ chặn | `T-529` (đã xong); đẩy nhánh lên GitHub; nâng Go và ba thư viện (`T-534`, đã xong); bật `omit_unused_structs` | Nhỏ, độc lập, mở đường cho mọi việc sau |
 | 2. Sẵn sàng vận hành | Tắt êm, hạn chờ, `/healthz`, nhật ký request, bắt panic; `output: "standalone"` | Sửa ở `main.go`, `router.go`, `next.config.ts`; không đụng nghiệp vụ |
 | 3. Pha 5 (`T-109`) | Thuê VPS, đưa file mẫu thành thật, sao lưu ra ngoài máy, diễn tập phục hồi, CI | Bắt buộc trước khi bán thật |
 | 4. Dọn cho dễ sửa | Prettier; tách `khoan-chi.tsx`, `van-hanh.tsx`, `don.Tao`; gỡ 14 import chéo; gom câu báo lỗi | Làm dần, mỗi lần một file, test sẵn có giữ hành vi |
