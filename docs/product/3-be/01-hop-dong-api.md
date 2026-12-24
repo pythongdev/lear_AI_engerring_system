@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TQ3-08 (2026-12-24, Claude Code, ADR-165 Sửa đổi 2026-12-24):** tăng MINOR `0.128.0` → `0.129.0`; `GET /day-rhythm` thêm `day_orders` ở mỗi ô và `day_peak_from` · `day_peak_to` · `day_quiet_from` của chính ngày được hỏi. Mức thường không đổi một số nào, không thêm mã lỗi.
+
 **TQ3-07 (2026-12-24, Claude Code, ADR-175 điểm 7):** tăng MINOR `0.127.0` → `0.128.0`; `GET /owner-period-summary` thêm `purchase_total` bắt buộc (schema `PeriodPurchaseTotal`): số thứ cần mua theo gợi ý, tổng tiền, số thứ chưa có giá, số thứ chưa tính được, cộng từ chính các dòng `supply`. Trường cũ giữ nguyên, không thêm mã lỗi.
 
 **TQ3-06 (2026-12-24, Claude Code, ADR-175 điểm 7):** tăng MINOR `0.126.0` → `0.127.0`; thêm `GET /daily-minimums/{sale_date}` (`getDailyMinimum`, lớp `chu_quan`, chỉ đọc), schema `DailyMinimumOfDay`: ngày chưa đặt trả `daily_minimum` null, không lấy số ngày trước. Cửa ghi `PUT` không đổi, không thêm mã lỗi.

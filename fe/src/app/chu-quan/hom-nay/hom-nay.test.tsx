@@ -63,8 +63,8 @@ const GIO_O = ["06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "0
 const TB_O = ["2.0", "5.3", "26.0", "34.0", "28.7", "12.0", "8.0", "4.0", "3.3", "1.0"];
 const nhip = (p: Record<string, unknown> = {}) => ({ sale_date: NGAY,
   sample_dates: ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"], days_counted: 3,
-  slots: GIO_O.map((start, i) => ({ start, order_count: Math.round(Number(TB_O[i]) * 3), average_orders: TB_O[i] })),
-  peak_from: "07:00", peak_to: "08:30", quiet_from: "09:30", read_at: LUC.truoc, ...p });
+  slots: GIO_O.map((start, i) => ({ start, order_count: Math.round(Number(TB_O[i]) * 3), average_orders: TB_O[i], day_orders: null })),
+  peak_from: "07:00", peak_to: "08:30", quiet_from: "09:30", day_peak_from: null, day_peak_to: null, day_quiet_from: null, read_at: LUC.truoc, ...p });
 
 // QLN-14: sổ tiền công — Hoa trả theo ngày, Mai trả theo tháng; 2026-12-12 là thứ Bảy, 2026-12-11 là thứ Sáu.
 const THU_SAU = "2026-12-11";

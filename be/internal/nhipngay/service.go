@@ -9,6 +9,7 @@ import (
 
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/authz"
+	"banhcuon/be/internal/ngayban"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -23,17 +24,22 @@ type O struct {
 	Start         string  `json:"start"`
 	OrderCount    int64   `json:"order_count"`
 	AverageOrders *string `json:"average_orders"`
+	DayOrders     *int64  `json:"day_orders"`
 }
 
 type NhipNgay struct {
-	SaleDate    string    `json:"sale_date"`
-	SampleDates []string  `json:"sample_dates"`
-	DaysCounted int64     `json:"days_counted"`
-	Slots       []O       `json:"slots"`
-	PeakFrom    *string   `json:"peak_from"`
-	PeakTo      *string   `json:"peak_to"`
-	QuietFrom   *string   `json:"quiet_from"`
-	ReadAt      time.Time `json:"read_at"`
+	SaleDate    string   `json:"sale_date"`
+	SampleDates []string `json:"sample_dates"`
+	DaysCounted int64    `json:"days_counted"`
+	Slots       []O      `json:"slots"`
+	PeakFrom    *string  `json:"peak_from"`
+	PeakTo      *string  `json:"peak_to"`
+	QuietFrom   *string  `json:"quiet_from"`
+	// Của chính sale_date; null khi ngày chưa hết giờ bán (ADR-165 Sửa đổi 2026-12-24 điểm 3).
+	DayPeakFrom  *string   `json:"day_peak_from"`
+	DayPeakTo    *string   `json:"day_peak_to"`
+	DayQuietFrom *string   `json:"day_quiet_from"`
+	ReadAt       time.Time `json:"read_at"`
 }
 
 type Service struct{ pool *pgxpool.Pool }
@@ -60,24 +66,25 @@ func (s *Service) Doc(ctx context.Context, personID int64, saleDate string) (out
 	}
 	err = authz.Read(ctx, s.pool, personID, authz.NeedOwner, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		homNay, luc, e := r.homNay(ctx)
+		luc, e := ngayban.DongHo(ctx, tx)
 		if e != nil {
 			return e
 		}
-		var d time.Time
+		luc = luc.In(shopLoc)
+		d := time.Date(luc.Year(), luc.Month(), luc.Day(), 0, 0, 0, 0, time.UTC)
 		if date != nil {
 			d = *date
-		} else {
-			d, e = time.Parse("2006-01-02", homNay)
-			if e != nil {
-				return e
-			}
 		}
 		rows, e := r.doc(ctx, d.Format("2006-01-02"))
 		if e != nil {
 			return e
 		}
-		out = tinhNhipNgay(d, rows, luc.In(shopLoc))
+		chinhNgay, e := r.docChinhNgay(ctx, d.Format("2006-01-02"))
+		if e != nil {
+			return e
+		}
+		out = tinhNhipNgay(d, rows, luc)
+		out.themChinhNgay(d, chinhNgay)
 		return nil
 	})
 	return
@@ -115,7 +122,35 @@ func tinhNhipNgay(d time.Time, rows []oDem, readAt time.Time) NhipNgay {
 		}
 	}
 
-	var peakFrom, peakTo, quietFrom *string
+	peakFrom, peakTo, quietFrom := khoangDong(tong)
+	return NhipNgay{
+		SaleDate:    d.Format("2006-01-02"),
+		SampleDates: sampleDates,
+		DaysCounted: daysCounted,
+		Slots:       slots,
+		PeakFrom:    peakFrom,
+		PeakTo:      peakTo,
+		QuietFrom:   quietFrom,
+		ReadAt:      readAt,
+	}
+}
+
+// themChinhNgay điền số của chính ngày d theo lúc đọc: ô chưa bắt đầu là null, giờ đông chỉ có khi hết giờ bán.
+func (n *NhipNgay) themChinhNgay(d time.Time, tong [10]int64) {
+	moCua := time.Date(d.Year(), d.Month(), d.Day(), 6, 0, 0, 0, shopLoc)
+	for i := range n.Slots {
+		if !n.ReadAt.Before(moCua.Add(time.Duration(i) * 30 * time.Minute)) {
+			so := tong[i]
+			n.Slots[i].DayOrders = &so
+		}
+	}
+	if !n.ReadAt.Before(moCua.Add(5 * time.Hour)) {
+		n.DayPeakFrom, n.DayPeakTo, n.DayQuietFrom = khoangDong(tong)
+	}
+}
+
+// khoangDong tính Đông nhất và Vắng từ trên tổng đơn mười ô (ADR-165 điểm 5–6); không đơn nào thì cả ba nil.
+func khoangDong(tong [10]int64) (peakFrom, peakTo, quietFrom *string) {
 	var maxVal int64
 	peakIdx := -1
 	for i := 0; i < 10; i++ {
@@ -145,15 +180,5 @@ func tinhNhipNgay(d time.Time, rows []oDem, readAt time.Time) NhipNgay {
 			}
 		}
 	}
-
-	return NhipNgay{
-		SaleDate:    d.Format("2006-01-02"),
-		SampleDates: sampleDates,
-		DaysCounted: daysCounted,
-		Slots:       slots,
-		PeakFrom:    peakFrom,
-		PeakTo:      peakTo,
-		QuietFrom:   quietFrom,
-		ReadAt:      readAt,
-	}
+	return peakFrom, peakTo, quietFrom
 }

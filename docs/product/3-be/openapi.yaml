@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.128.0
+  version: 0.129.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -7701,7 +7701,7 @@ components:
           description: Có ghi âm nghe được — ghi chú có tệp và chưa xong, chưa ẩn (ADR-167 điểm 8).
     DayRhythmSlot:
       type: object
-      required: [start, order_count, average_orders]
+      required: [start, order_count, average_orders, day_orders]
       properties:
         start:
           type: string
@@ -7713,9 +7713,16 @@ components:
         average_orders:
           type: [string, 'null']
           description: Trung bình đơn mỗi ngày có bán (chuỗi đúng một chữ số thập phân, làm tròn nửa xa 0); null khi days_counted = 0.
+        day_orders:
+          type: [integer, 'null']
+          format: int64
+          minimum: 0
+          description: >-
+            Số đơn của chính sale_date trong ô — đơn đã duyệt, chưa huỷ, kể cả chưa thu tiền (ADR-165 Sửa đổi 2026-12-24).
+            Ô chưa bắt đầu tính theo read_at, và mọi ô của ngày ở tương lai, là null; ô đã bắt đầu không có đơn là 0.
     DayRhythm:
       type: object
-      required: [sale_date, sample_dates, days_counted, slots, peak_from, peak_to, quiet_from, read_at]
+      required: [sale_date, sample_dates, days_counted, slots, peak_from, peak_to, quiet_from, day_peak_from, day_peak_to, day_quiet_from, read_at]
       properties:
         sale_date:
           $ref: '#/components/schemas/SaleDate'
@@ -7742,6 +7749,15 @@ components:
         quiet_from:
           type: [string, 'null']
           description: Giờ đầu ô Vắng từ đầu tiên sau khoảng Đông nhất; null khi không có.
+        day_peak_from:
+          type: [string, 'null']
+          description: Như peak_from nhưng của chính sale_date; null khi ngày ấy chưa hết giờ bán (trước 11:00) hoặc không có đơn.
+        day_peak_to:
+          type: [string, 'null']
+          description: Như peak_to nhưng của chính sale_date; null cùng lúc với day_peak_from.
+        day_quiet_from:
+          type: [string, 'null']
+          description: Như quiet_from nhưng của chính sale_date; null khi chưa hết giờ bán hoặc không có ô vắng.
         read_at:
           $ref: '#/components/schemas/Instant'
     QuickNotes:

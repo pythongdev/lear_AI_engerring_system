@@ -75,10 +75,12 @@ func (k khung) nguoi(t *testing.T, ten string, chu bool) int64 {
 
 // Kiểu đơn mồi.
 const (
-	mangDi  = "mang_di"  // đơn mang đi có hoá đơn — tính
-	taiBan  = "tai_ban"  // đơn tại bàn, hoá đơn của phiên bàn — tính
-	daHuy   = "da_huy"   // đơn huỷ — không tính
-	chuaThu = "chua_thu" // đơn chưa có hoá đơn — không tính
+	mangDi   = "mang_di"   // đơn mang đi có hoá đơn — tính
+	taiBan   = "tai_ban"   // đơn tại bàn, hoá đơn của phiên bàn — tính
+	daHuy    = "da_huy"    // đơn huỷ — không tính
+	chuaThu  = "chua_thu"  // đơn chưa có hoá đơn — không tính
+	dangAn   = "dang_an"   // TQ3-08: đơn đã duyệt của bàn còn mở, chưa thu tiền
+	choDuyet = "cho_duyet" // TQ3-08: đơn chờ duyệt
 )
 
 // don thêm n đơn cùng kiểu, mốc `ngay giờ` giờ Việt Nam.
@@ -105,8 +107,17 @@ func (k khung) don(t *testing.T, ngay, gio, kieu string, n int) {
 					    (('`+moc+`'::timestamptz + interval '10 minutes') AT TIME ZONE 'Asia/Ho_Chi_Minh')::date);
 				END $$`)
 				return e
+			case dangAn:
+				_, e := tx.Exec(k.ctx, `DO $$ DECLARE ban bigint; s bigint; BEGIN
+					INSERT INTO shop.dining_table(label) VALUES ('test-tq308-ban-`+fmt.Sprint(dem)+`') RETURNING id INTO ban;
+					INSERT INTO shop.table_session(status) VALUES ('serving') RETURNING id INTO s;
+					INSERT INTO shop.table_session_member(table_session_id,dining_table_id,session_closed) VALUES (s,ban,false);
+					INSERT INTO shop.sales_order(channel_code,status,table_session_id,dining_table_id,submission_code,created_at)
+					  VALUES ('staff_pos','in_progress',s,ban,gen_random_uuid()::text,'`+moc+`');
+				END $$`)
+				return e
 			default:
-				status := map[string]string{mangDi: "completed", daHuy: "cancelled", chuaThu: "confirmed"}[kieu]
+				status := map[string]string{mangDi: "completed", daHuy: "cancelled", chuaThu: "confirmed", choDuyet: "pending_confirmation"}[kieu]
 				var o int64
 				if e := tx.QueryRow(k.ctx, `INSERT INTO shop.sales_order(channel_code,status,handover_code,customer_phone,
 					delivery_address,customer_needed_at,submission_code,created_at)

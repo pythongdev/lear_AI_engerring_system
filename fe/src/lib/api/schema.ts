@@ -4044,6 +4044,11 @@ export interface components {
             order_count: number;
             /** @description Trung bình đơn mỗi ngày có bán (chuỗi đúng một chữ số thập phân, làm tròn nửa xa 0); null khi days_counted = 0. */
             average_orders: string | null;
+            /**
+             * Format: int64
+             * @description Số đơn của chính sale_date trong ô — đơn đã duyệt, chưa huỷ, kể cả chưa thu tiền (ADR-165 Sửa đổi 2026-12-24). Ô chưa bắt đầu tính theo read_at, và mọi ô của ngày ở tương lai, là null; ô đã bắt đầu không có đơn là 0.
+             */
+            day_orders: number | null;
         };
         DayRhythm: {
             sale_date: components["schemas"]["SaleDate"];
@@ -4062,6 +4067,12 @@ export interface components {
             peak_to: string | null;
             /** @description Giờ đầu ô Vắng từ đầu tiên sau khoảng Đông nhất; null khi không có. */
             quiet_from: string | null;
+            /** @description Như peak_from nhưng của chính sale_date; null khi ngày ấy chưa hết giờ bán (trước 11:00) hoặc không có đơn. */
+            day_peak_from: string | null;
+            /** @description Như peak_to nhưng của chính sale_date; null cùng lúc với day_peak_from. */
+            day_peak_to: string | null;
+            /** @description Như quiet_from nhưng của chính sale_date; null khi chưa hết giờ bán hoặc không có ô vắng. */
+            day_quiet_from: string | null;
             read_at: components["schemas"]["Instant"];
         };
         QuickNotes: {

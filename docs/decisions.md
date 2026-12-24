@@ -10229,7 +10229,17 @@ giờ bán, chữ *Đông nhất 07:00–08:30* và *Vắng từ …*. Chưa có
 - *FE tự tính Đông nhất · Vắng từ.* Luật nằm hai nơi; backend trả sẵn để mọi màn đọc cùng một kết quả.
 - *Đếm theo `bill.booked_at`.* Mốc thu tiền trễ hơn lúc khách gọi; nhịp đông là lúc khách tới.
 
-**Applies to:** `QLN-07` · `QLN-15` · `master_plan/shop-facts.md` §1 · §8.12 điểm 3 · ADR-149.
+**Sửa đổi 2026-12-24 (TQ3-08, Claude; thiết kế, không phải lời quán).** Cửa trả thêm số của **chính ngày được hỏi** để màn so hôm nay với mức
+thường. Bốn ngày mẫu, trung bình, *Đông nhất* và *Vắng từ* của mức thường không đổi.
+1. *Đơn của chính ngày ấy* là đơn đã duyệt và chưa huỷ (`id_if_approved` có giá trị, `status <> 'cancelled'`), **kể cả chưa thu tiền**; đơn mới và
+   đơn chờ duyệt không tính. Khác điểm 2 vì ngày đang chạy: luật *phải có hoá đơn* sẽ làm bàn đang ăn biến mất khỏi biểu đồ. Mốc, ngày và mười ô theo
+   điểm 2 và 3. Hệ quả: đơn đã duyệt mà không bao giờ thu tiền được đếm ở đây nhưng không vào mức thường của tuần sau.
+2. Ô chưa bắt đầu tính theo lúc đọc, và mọi ô của ngày ở tương lai, là `null`; ô đã bắt đầu mà không có đơn là 0.
+3. Khoảng đông và giờ vắng của chính ngày ấy theo đúng luật ở điểm 5–6, chỉ có khi ngày đã hết giờ bán (lúc đọc từ 11:00 của ngày ấy); trước đó là `null`,
+   vì đỉnh của nửa buổi chưa phải đỉnh của ngày.
+4. Lúc đọc lấy từ `ngayban.DongHo` như mọi cửa khác, để một phản hồi chỉ có một mốc.
+
+**Applies to:** `QLN-07` · `QLN-15` · `TQ3-08` · `master_plan/shop-facts.md` §1 · §8.12 điểm 3 · ADR-149.
 
 ## ADR-166 — Tiền công là sổ ghi chủ quán điền: nhịp trả là thuộc tính của người; mỗi dòng một người làm · một kỳ (một ngày, hoặc một tuần kết thúc thứ Bảy) · một số nguyên VND > 0; sửa số và bỏ dòng có lý do, không xoá; sổ không chạm két
 

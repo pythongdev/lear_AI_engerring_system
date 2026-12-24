@@ -271,6 +271,8 @@ chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/nhipngay/`, `docs/decisions.md`, hợp đồng và
 type như TQ3-06.
 
+**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.129.0`, ADR-165 *Sửa đổi 2026-12-24*; test `TestQC14_NhipNgayDonCuaChinhNgay` viết trước (đỏ vì thiếu `day_orders`). Lúc đọc đổi sang `ngayban.DongHo` để giả được giờ. Chưa duyệt độc lập.
+
 <a id="tq3-09"></a>
 ## TQ3-09 — BE: bánh, trứng, giò đã bán; đơn mỗi kênh; suất hay món lẻ
 
