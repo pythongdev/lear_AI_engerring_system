@@ -124,6 +124,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] QR-03 **Chưa có cửa công khai báo quán *đang nhận đơn* cho huy hiệu Đang mở** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-03); **xong 2026-12-09** (Claude làm, Codex hết hạn mức): `GET /order-intake/status`, hợp đồng 0.94.0
 - [x] QR-04 **Đầu trang QR chưa có dải ba bước, ô tìm và danh mục chưa dính** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-04); **xong 2026-12-09** (Claude làm): đầu màn, dải ba bước, ô tìm + danh mục dính; ảnh 390 px để QR-13
 - [x] QR-05 **Menu QR là thẻ ảnh to, chưa có dạng Danh sách gọn và nút chuyển dạng** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-05)
+- [ ] T-552 **Sổ việc còn 560 KB dù chỉ có 47 việc chưa xong: mục *Done* chỉ có tăng, script lưu trữ giữ lại hàng chục khối cũ** — L1 · Sonnet high (script, test, sổ và một dòng luật), mở 2026-12-24, chủ repo đồng ý mở cùng ngày · [chi tiết](#t-552)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
@@ -983,6 +984,33 @@ Dòng *Done* nguyên văn trước 2026-09-28 và mọi hồ sơ đã xong: [`wo
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-552"></a>
+### T-552 — Mục *Done* của sổ việc chỉ giữ các dòng mới nhất, phần cũ sang sổ lưu trữ
+
+**Vì sao.** Chủ repo 2026-12-24 hỏi *"work/backlog.md có quá lớn không có cần làm archive không"*, rồi trả lời *"có, chạy script lưu trữ rồi commit, mở việc L1"*
+cho đề nghị chuyển các dòng *Done* cũ sang `work/backlog_archive.md`. Đo 2026-12-24, ngay sau khi chạy `./scripts/archive-done.sh --apply`: sổ còn 560 KB, riêng
+mục *Done* khoảng 290 KB (hơn 700 dòng), vì script chỉ chuyển khối mô tả còn dòng của việc thì ở lại. Script còn giữ lại nhiều việc đã xong vì *chưa có commit
+mang mã*, *neo không khớp mã*, *mã có hai dòng Done* hoặc *hai khối mô tả*; và 30 liên kết *chi tiết* trong sổ trỏ tới neo không tồn tại (T-260, T-407, T-515…).
+Không làm thì sổ tiếp tục phình và phiên nào cũng phải tìm từng đoạn trong một file không đọc hết được.
+
+**Đọc:** `scripts/archive-done.sh` và `scripts/archive-done.test.sh` · phần đầu file này (quy ước một dòng mỗi việc, T-086) · `scripts/clean-up.sh` (`judge_scopes`),
+`scripts/hooks/post-commit`, `scripts/check-scope.sh`, `scripts/check-doc-status.sh`, `scripts/next-id.sh`: những chỗ đọc sổ việc và có thể đang trông vào dòng đã tick.
+
+**Được sửa:** `scripts/archive-done.sh`, `scripts/archive-done.test.sh`, `work/backlog.md`, `work/backlog_archive.md`, dòng *State of every task* ở `CLAUDE.md` §2, và script
+đọc sổ nào thật sự hỏng khi dòng cũ rời đi, kèm test của nó. **Không đụng:** nội dung của mọi dòng và mọi khối (chỉ chuyển chỗ và sửa liên kết), việc chưa tick, thứ tự *Ready*.
+
+**Giữ nguyên:** trạng thái của việc chưa xong chỉ nằm ở `work/backlog.md` (ADR-002). Sổ lưu trữ chỉ thêm, không sửa nội dung cũ. `CLAUDE.md` dưới 20 000 byte (cổng 1b).
+
+**Suy ra, chủ repo chưa nói riêng:** giữ khoảng 30 dòng *Done* mới nhất là con số Claude đề nghị; để nó thành một hằng ở đầu script cho dễ đổi.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — sổ có nhiều dòng *Done* hơn mức giữ → `--apply` chuyển các dòng cũ nhất sang mục riêng của sổ lưu trữ, giữ nguyên thứ tự và sửa liên kết để vẫn mở được; test ở `scripts/archive-done.test.sh`.
+- A2 — chạy `--apply` lần thứ hai không đổi gì; không có `--apply` thì không ghi file nào; test cả hai.
+- A3 — việc đã tick mà không có commit mang mã vẫn chuyển được khi dòng tick của nó đã nằm trong commit; dòng tick chưa commit thì vẫn bị giữ. Mỗi việc còn bị giữ có lý do in ra.
+- A4 — so mọi dòng của hai sổ trước và sau: không mất, không lặp dòng nào, ngoài khác biệt ở liên kết; số liên kết trỏ hụt trong `work/backlog.md` từ 30 về 0.
+- A5 — việc có dòng đã sang sổ lưu trữ: `clean-up.sh` vẫn dọn được file scope của nó, cổng 3 không báo *mã chưa có dòng*, `next-id.sh` không cấp lại mã; mỗi điều một test hoặc một lần chạy có dán kết quả.
+- A6 — `work/backlog.md` dưới 300 KB; `./scripts/gate.sh --full` xanh.
 
 <a id="t-543"></a>
 ### T-543 — Chọn model và effort theo điều prompt yêu cầu
