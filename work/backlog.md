@@ -110,7 +110,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
-- [ ] T-557 **Cổng kiểm đường dẫn mất gần 5 giây mỗi lượt và nuôi 246 dòng miễn trừ cho năm file chép từ dự án cũ** — L1 · Sonnet high, làm được ngay, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-557)
 - [ ] T-558 **File scope cũ làm Gate 3 cho sửa 599 file không việc nào xin, `clean-up.sh` bỏ sót 43 file scope, `brief.sh` có lúc sát hạn 20 giây** — L1 · Sonnet high, làm được ngay, song song được với T-557, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-558)
 - [ ] T-559 **`gate.sh` ghi `FAIL` cho phần đã xanh khi một phần khác đỏ; bốn lỗi nhỏ ở script và hook** — L1 · Sonnet high, sau T-543 (nhánh ấy đang sửa cùng file), mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-559)
 - [ ] T-560 **Không lệnh nào báo thư viện có lỗ hổng: 15 lỗ hổng backend và 24 lỗ hổng frontend đều tìm ra bằng tay** — L1 · Sonnet high, sau T-539, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-560)
@@ -126,6 +125,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 - [x] T-555 **Hai trang cùng bày một ngày bán: Tổng quan (`/chu-quan`) và Quản lý hôm nay** — L1 (FE) · Opus high, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-555); **xong 2026-12-24**: trang cũ bỏ, `/chu-quan` chuyển thẳng, mọi cảnh báo cũ có chỗ ở trang mới; chờ chủ repo xoá hai file rỗng
 - [x] T-554 **Sổ chưa ghi lời chủ repo: lãi ngày có trừ tiền thưởng, marketing và đồ mua không theo dõi số lượng** — L1 (chỉ tài liệu) · Opus, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-554); **xong 2026-12-24**: cả ba khoản đều trừ (§8.6 điểm 15), mở U-156 cho khoản chi lớn
+- [x] T-557 **Cổng kiểm đường dẫn mất gần 5 giây mỗi lượt và nuôi 246 dòng miễn trừ cho năm file chép từ dự án cũ** — L1 · Sonnet high, làm được ngay, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-557)
 - [x] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540); **xong 2026-12-24**: `./scripts/e2e.sh` chạy ba luồng trên trình duyệt thật trong 81 giây, dựng và dọn môi trường riêng
 - [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
 - [x] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547); **xong 2026-12-24**: bản khai đủ file và có máy canh, quy ước code chấm ở mọi lượt, đã có người duyệt độc lập
@@ -498,6 +498,14 @@ thêm một dòng miễn trừ có lý do cho `docs/decisions.md`; hai file kia 
   đường dẫn chết. Dán kết quả so.
 - A3 — `./scripts/check-links.sh` trên cây thật dưới 1 giây, đo ba lần.
 - A4 — Năm file không còn; `scripts/check-links.ignore` còn 21 dòng có hiệu lực; `./scripts/gate.sh` xanh.
+
+**Kết quả** (2026-12-24, Claude, worktree `../lean_wt/T-557`, nhánh `T-557`, gốc `5bc13842`):
+- A1 — 15 ca cũ không sửa ca nào, đều xanh. Thêm năm ca: đường chết có neo, một đường nêu nhiều lần chỉ báo một lần, dòng miễn trừ lặp, chuỗi không phải đường dẫn, bộ đọc
+  hỏng thì đỏ. Bốn ca đầu cũng xanh trên bản cũ; ca cuối là nhánh mới, vì bản cũ không dùng Perl.
+- A2 — So bằng `cmp` cả đầu ra lẫn mã thoát trên bản clone của cây thật: đang xanh 0/0 · thêm đường chết 1/1 · thêm dòng miễn trừ thừa 1/1 · file chưa track 0/0 · ba thứ cùng lúc
+  1/1 · danh sách miễn trừ rỗng 1/1 (271 dòng in ra). Thêm thư mục chính 0/0. Bảy lần đều giống hệt.
+- A3 — 0,157 · 0,148 · 0,148 giây; bản cũ đo cùng lúc 4,80 · 4,11 giây.
+- A4 — 246 dòng rời danh sách, thêm một dòng cho ADR-103, còn 21. Chủ repo đã chạy khối `git rm` ở trên 2026-12-24; `./scripts/gate.sh` xanh sau đó.
 
 <a id="t-558"></a>
 ### T-558 — File scope bỏ quên hết hiệu lực, và brief không còn chậm vì chúng

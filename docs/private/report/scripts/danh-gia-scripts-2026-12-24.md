@@ -85,9 +85,11 @@ FAIL  Gate 1   db-check — 2 ca đỏ
 lượt bằng Perl: **0,17 giây**, cùng kết quả trên cây hiện tại. Bản thử mới chạy trên cây đang xanh, nên bản thật phải qua đủ `check-links.test.sh`.
 
 **Danh sách miễn trừ.** 258 trên 266 dòng của `scripts/check-links.ignore` là đường dẫn chết trong `docs/private/`, chủ yếu ở các trang mục lục chép
-từ dự án cũ. Riêng `docs/private/fe/PAGES_INDEX.md` chiếm 168 dòng, và chú thích ghi là gỡ khi pha 4 quyết xong. Mười một bước FE admin đã xong, nên
+từ dự án cũ. Riêng file mục lục `PAGES_INDEX.md` trong `docs/private/fe/` chiếm 168 dòng, và chú thích ghi là gỡ khi pha 4 quyết xong. Mười một bước FE admin đã xong, nên
 nay quyết được: bỏ năm file mục lục ấy thì danh sách còn 20 dòng. Khi bỏ phải sửa luôn những tài liệu còn nhắc `PAGES_INDEX.md`: sổ quyết định, kế hoạch
 FE ở `master_plan/` và chính báo cáo này. Không nên miễn cả `docs/private/`, vì cổng vẫn bắt được lỗi thật ở đó.
+
+**Đã làm ở `T-557` (2026-12-24).** Cổng chạy trong 0,15 giây và in giống hệt bản cũ; năm file mục lục rời repo, danh sách còn 21 dòng.
 
 ### 3.4 `clean-up.sh` bỏ lại hai nhóm lẽ ra dọn được
 

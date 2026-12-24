@@ -7197,6 +7197,9 @@ khoản của người, khoản chi (§8.10) — chưa có bước; thêm hay kh
 cho máy hiện *ước tính còn dùng N ngày* (chỉ để xem, không nhắc, không chặn bán) và gộp trang Kho cùng trang Nguyên liệu
 vào trang Khoản chi — lời ở `master_plan/shop-facts.md` §8.10 *Lượt 2026-11-22*; thiết kế dựng ở `work/backlog_done/backlog_KC.md` KC-01.
 
+**Sửa đổi 2026-12-24 (T-557, chủ repo).** `PAGES_INDEX.md` và bốn file mục lục cùng nguồn trong `docs/private/fe/shared/` rời repo; chủ repo, khi được
+hỏi có bỏ năm file ấy không, trả lời: *"bỏ"*. Các câu trên giữ nguyên làm lịch sử. Đọc lại bản cũ: `git show 5bc13842:docs/private/fe/PAGES_INDEX.md`.
+
 ### ADR-104 — Lời chủ quán 2026-10-14 lật hai luật đã dựng: tài khoản có mật khẩu thay chọn tên, SSE thay Telegram
 
 **Trạng thái:** **Đã chốt** 2026-10-14 — lời chủ quán do chủ repo chuyển trong hội thoại (Claude Code, task `T-180`).

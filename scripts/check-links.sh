@@ -62,110 +62,90 @@ cd "$ROOT" || exit 0
 IGNORE_FILE="${CHECK_LINKS_IGNORE:-scripts/check-links.ignore}"
 CLAUDE_MAX=20000
 
-# --- tập file được chấm ------------------------------------------------------
-checked() {
-  case "$1" in
-    work/*|prompt/maintenance/*) return 1 ;;
-    AGENTS.md|CLAUDE.md|README.md|docs/*|quality/*|master_plan/*|prompt/BA/*|prompt/SD/*|prompt/AD/*|prompt/DB/*|.claude/*) return 0 ;;
-    *) return 1 ;;
-  esac
+# --- đọc mọi tài liệu trong một lượt ------------------------------------------
+# Một tiến trình Perl đọc hết các file (T-557): vòng lặp bash trên từng dòng mất gần 5 giây ở mọi lượt.
+# In ra mỗi dòng một kết quả, theo thứ tự gặp: "D <file> :: <đường>" file git đang theo dõi, làm gate đỏ ·
+# "N …" file chưa track, chỉ ghi chú (ADR-003) · "S …" dòng ignore không khớp lỗi nào.
+scan() {
+  perl - "$IGNORE_FILE" <<'PERL'
+use strict;
+use warnings;
+
+my ($ignore_file) = @ARGV;
+
+sub git_files {
+  open(my $g, "-|", "git", "ls-files", @_) or die "không chạy được git: $!\n";
+  chomp(my @f = <$g>);
+  close($g) or die "git ls-files thoát lỗi\n";
+  return @f;
 }
 
-# --- rút đường dẫn ra khỏi một file .md --------------------------------------
-extract() {
-  awk '
-    /^[[:space:]]*```/ { infence = !infence; next }
-    infence { next }
-    {
-      line = $0
-      while (match(line, /\]\([^)]+\)/)) {
-        p = substr(line, RSTART + 2, RLENGTH - 3)
-        print p
-        line = substr(line, RSTART + RLENGTH)
-      }
-      line = $0
-      while (match(line, /`[^`]+`/)) {
-        p = substr(line, RSTART + 1, RLENGTH - 2)
-        print p
-        line = substr(line, RSTART + RLENGTH)
-      }
+# Hai dòng ignore giống hệt nhau: chỉ dòng đầu được tính là khớp, dòng sau là thừa.
+my (@ign, @hit, %ign_at);
+if (-f $ignore_file) {
+  open(my $i, "<", $ignore_file) or die "$ignore_file: $!\n";
+  while (my $line = <$i>) {
+    $line =~ s/#.*//s;
+    $line =~ s/^\s+|\s+$//g;
+    next if $line eq "";
+    $ign_at{$line} = @ign unless exists $ign_at{$line};
+    push @ign, $line;
+    push @hit, 0;
+  }
+}
+
+my %tracked = map { $_ => 1 } git_files("*.md");
+my %seen;    # một file nêu cùng một đường chết nhiều lần → báo một lần
+
+for my $f (git_files("--cached", "--others", "--exclude-standard", "*.md")) {
+  # tập file được chấm — "CHẤM FILE NÀO" ở đầu file
+  next unless $f =~ m{^(?:(?:AGENTS|CLAUDE|README)\.md\z|(?:docs|quality|master_plan|prompt/(?:BA|SD|AD|DB)|\.claude)/)};
+  next unless -f $f;
+  my $dir = $f =~ m{^(.*)/} ? $1 : ".";
+
+  open(my $h, "<", $f) or die "$f: $!\n";
+  my $infence = 0;
+  while (my $line = <$h>) {
+    if ($line =~ /^\s*```/) { $infence = !$infence; next }
+    next if $infence;
+    chomp $line;
+    for my $p ($line =~ /\]\(([^)]+)\)/g, $line =~ /`([^`]+)`/g) {
+      $p =~ s/#.*//s;                                         # bỏ neo
+      next if $p =~ m{^(?:https?://|mailto:)};
+      next if $p =~ /\.\.\.|[*<>\$\{ ]/;
+      next unless $p =~ m{/};                                 # không có "/" → không coi là đường dẫn
+      next unless $p =~ /\.(?:md|sh|go|ts|js|json|txt|yml|yaml|sql)\z/;
+      next if -e $p || -e "$dir/$p";
+
+      my $entry = "$f :: $p";
+      if (exists $ign_at{$entry}) { $hit[$ign_at{$entry}] = 1; next }
+      next if $seen{$entry}++;
+      print $tracked{$f} ? "D " : "N ", $entry, "\n";
     }
-  ' "$1"
+  }
+  close $h;
 }
 
-dead=()          # "file :: path" — file git đang theo dõi, làm gate đỏ
-notes=()         # "file :: path" — file chưa track, chỉ ghi chú (ADR-003)
-declare -a ign_pat=() ign_hit=()
-
-tracked_list="$(git ls-files '*.md')"
-is_tracked() {
-  case $'\n'"$tracked_list"$'\n' in *$'\n'"$1"$'\n'*) return 0 ;; esac
-  return 1
+for my $i (0 .. $#ign) { print "S $ign[$i]\n" unless $hit[$i] }
+PERL
 }
 
-if [ -f "$IGNORE_FILE" ]; then
-  while IFS= read -r line || [ -n "$line" ]; do
-    line="${line%%#*}"
-    line="${line#"${line%%[![:space:]]*}"}"
-    line="${line%"${line##*[![:space:]]}"}"
-    [ -n "$line" ] || continue
-    ign_pat+=("$line")
-    ign_hit+=(0)
-  done < "$IGNORE_FILE"
-fi
+# Không đọc được thì phải đỏ: im lặng ở đây là gate xanh mà chưa chấm gì.
+found="$(scan)" || {
+  echo "check-links: FAIL — không đọc hết được tài liệu, chưa chấm đường dẫn nào (lỗi in ở trên)."
+  exit 1
+}
 
-while IFS= read -r f; do
-  checked "$f" || continue
-  [ -f "$f" ] || continue
-  dir="$(dirname "$f")"
-  while IFS= read -r p; do
-    p="${p%%#*}"                                   # bỏ neo
-    [ -n "$p" ] || continue
-    case "$p" in
-      http://*|https://*|mailto:*|\#*) continue ;;
-      *...*|*\**|*\<*|*\>*|*\$*|*\{*|*" "*) continue ;;
-      */*) ;;
-      *) continue ;;                               # không có "/" → không coi là đường dẫn
-    esac
-    case "$p" in
-      *.md|*.sh|*.go|*.ts|*.js|*.json|*.txt|*.yml|*.yaml|*.sql) ;;
-      *) continue ;;
-    esac
-    [ -e "$p" ] && continue
-    [ -e "$dir/$p" ] && continue
-
-    entry="$f :: $p"
-    skip=0
-    for i in "${!ign_pat[@]}"; do
-      if [ "${ign_pat[$i]}" = "$entry" ]; then
-        ign_hit[$i]=1
-        skip=1
-        break
-      fi
-    done
-    [ "$skip" -eq 1 ] && continue
-
-    # một file nêu cùng một đường chết nhiều lần → báo một lần
-    if is_tracked "$f"; then
-      seen=0
-      for d in ${dead[@]+"${dead[@]}"}; do
-        [ "$d" = "$entry" ] && { seen=1; break; }
-      done
-      [ "$seen" -eq 0 ] && dead+=("$entry")
-    else
-      seen=0
-      for d in ${notes[@]+"${notes[@]}"}; do
-        [ "$d" = "$entry" ] && { seen=1; break; }
-      done
-      [ "$seen" -eq 0 ] && notes+=("$entry")
-    fi
-  done < <(extract "$f")
-done < <(git ls-files --cached --others --exclude-standard '*.md')
-
+dead=()
+notes=()
 stale=()
-for i in "${!ign_pat[@]}"; do
-  [ "${ign_hit[$i]}" -eq 0 ] && stale+=("${ign_pat[$i]}")
-done
+while IFS= read -r line; do
+  case "$line" in
+    "D "*) dead+=("${line#D }") ;;
+    "N "*) notes+=("${line#N }") ;;
+    "S "*) stale+=("${line#S }") ;;
+  esac
+done <<< "$found"
 
 rc=0
 if [ ${#notes[@]} -gt 0 ]; then

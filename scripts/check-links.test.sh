@@ -125,6 +125,34 @@ check "CLAUDE.md quá trần một byte" 1 "CLAUDE.md dài 20001 byte, trần l�
 rm "$r/CLAUDE.md"
 check "repo không có CLAUDE.md thì không chấm trần" 0 "OK" "$(run "$r")"
 
+# 10 — các nhánh trước T-557 chưa có ca nào
+r="$(newrepo trung)"
+printf '`design/a.md` rồi [lại](design/a.md#muc), và\n`design/a.md` lần nữa.\n' > "$r/docs/a.md"
+commit "$r"
+got="$(run "$r")"
+check "đường chết có neo vẫn bị bắt" 1 "docs/a.md :: design/a.md" "$got"
+n="$(printf '%s' "$got" | grep -o 'docs/a.md :: design/a.md' | wc -l | tr -d ' ')"
+check "một đường chết nêu ba lần chỉ báo một lần" 1 "" "$n|"
+
+r="$(newrepo ignore-trung)"
+printf 'Xem `design/a.md`.\n' > "$r/docs/a.md"
+printf 'docs/a.md :: design/a.md   # T-999\ndocs/a.md :: design/a.md   # T-998\n' > "$r/ign.txt"
+commit "$r"
+check "dòng ignore lặp lại là dòng thừa" 1 "hết hạn" "$(run "$r")"
+
+r="$(newrepo khong-phai-duong)"
+printf '`https://x.vn/a.md` `docs/*.md` `docs/<ma>.md` `$D/a.md` `a/{b}.md` `a/.../b.md` `sh a/b.sh` `khong-co-gach.md` `a/b.png` `mailto:a/b.md`\n' > "$r/docs/a.md"
+commit "$r"
+check "URL, mẫu, lệnh, đuôi lạ không phải đường dẫn" 0 "OK" "$(run "$r")"
+
+# 11 — bộ đọc hỏng thì gate đỏ, không được xanh mà chưa chấm gì (T-557)
+r="$(newrepo perl-hong)"
+commit "$r"
+mkdir "$TMPROOT/bin"
+printf '#!/bin/sh\nexit 3\n' > "$TMPROOT/bin/perl"
+chmod +x "$TMPROOT/bin/perl"
+check "bộ đọc hỏng thì đỏ" 1 "chưa chấm đường dẫn nào" "$(PATH="$TMPROOT/bin:$PATH" run "$r")"
+
 if [ "$fails" -ne 0 ]; then
   echo "check-links.test: FAIL ($fails ca)"
   exit 1

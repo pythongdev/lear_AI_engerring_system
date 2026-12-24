@@ -50,7 +50,7 @@ là trang **có cửa ở pha 3**. Danh sách và điều kiện mở: §6a — 
 | [`05-realtime-va-du-phong.md`](../docs/product/1-system-design/05-realtime-va-du-phong.md) §1.3 | màn trạm chỉ đọc; màn rỗng trông thế nào là việc pha 4 |
 | [`10-quy-uoc-code.md`](../docs/product/2-db/10-quy-uoc-code.md) `QC-08` · `QC-09` · **ADR-100** | `fe/` ở gốc; Next.js + TypeScript, Node 24 LTS; shadcn/ui, TanStack Query, Zustand |
 | `docs/private/fe/fe_guidance/` | **đề xuất tham khảo** (render, tải, state, component) — `P4-01` chọn cái gì thành luật |
-| `docs/private/fe/PAGES_INDEX.md` · `docs/private/fe/shared/` | bản chép dự án khác — **chỉ** cảm hứng bố cục, không phải danh sách màn |
+| `docs/private/fe/shared/` | bản chép dự án khác — **chỉ** cảm hứng bố cục, không phải danh sách màn |
 
 ## 4. Chỗ đang chặn
 
@@ -93,7 +93,7 @@ xong trong một phiên, bước to (`P4-07`, `P4-08`) được chẻ tiếp ở
 ## 6a. Mười một bước admin — `P4A-01`…`P4A-11`, đều đang bị chặn
 
 **Nguồn:** chủ repo 2026-10-13 (**ADR-103**): thêm bước admin **bị chặn**, theo **đúng các trang admin** của
-`docs/private/fe/PAGES_INDEX.md`. Tên route ở cột hai là **tên nguồn** trong bản ấy, không phải route đã chốt
+`PAGES_INDEX.md`, bản chép dự án khác, đã rời repo 2026-12-24 (`T-557`; đọc lại bằng git, lệnh ở **ADR-103**). Tên route ở cột hai là **tên nguồn** trong bản ấy, không phải route đã chốt
 (owner route ra đời ở `P4-02`). Mô tả dài của từng bước: [`work/backlog_done/backlog_FE_AD.md`](../work/backlog_done/backlog_FE_AD.md).
 Cách làm theo **ADR-102**, không theo JWT · WebSocket của `PAGES_INDEX.md`.
 
