@@ -11,9 +11,12 @@ afterEach(() => { cleanup(); focusManager.setFocused(undefined); });
 const tienKy = (total_vnd: number) => ({ table_session_vnd: total_vnd, standalone_vnd: 0, refunds_vnd: 0, total_vnd });
 const nay = soKy({
   revenue: tienKy(2_850_000), order_count: 41,
-  by_channel: [{ group_code: "table_session", total_vnd: 2_000_000 , order_count: 0}, { group_code: "delivery", total_vnd: 500_000 , order_count: 0},
-    { group_code: "pickup", total_vnd: 350_000 , order_count: 0}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0}],
-  sold_components: [], best_sellers: { items: [{ menu_item_id: 5, name: "Bánh cuốn", quantity: 80, is_portion: false }, { menu_item_id: 1, name: "Suất trứng chín", quantity: 40, is_portion: true },
+  by_channel: [{ group_code: "table_session", total_vnd: 2_000_000, order_count: 30}, { group_code: "delivery", total_vnd: 500_000, order_count: 6},
+    { group_code: "pickup", total_vnd: 350_000, order_count: 5}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0}],
+  // Tên thành phần như menu của quán; hai loại trứng và một thứ ngoài ba ô.
+  sold_components: [{ menu_component_id: 1, name: "Bánh cuốn", quantity: 1240 }, { menu_component_id: 2, name: "Trứng chín", quantity: 40 }, { menu_component_id: 4, name: "Giò", quantity: 27 },
+    { menu_component_id: 3, name: "Trứng tái", quantity: 5 }, { menu_component_id: 5, name: "Canh bánh cuốn", quantity: 9 }, { menu_component_id: 6, name: "Món mới", quantity: 2 }],
+  best_sellers: { items: [{ menu_item_id: 5, name: "Bánh cuốn", quantity: 80, is_portion: false }, { menu_item_id: 1, name: "Suất trứng chín", quantity: 40, is_portion: true },
     { menu_item_id: 2, name: "Suất giò", quantity: 20, is_portion: true }, { menu_item_id: 3, name: "Canh", quantity: 7, is_portion: false }],
   combos: [{ menu_combo_id: 9, name: "Combo sáng", quantity: 3 }] },
 });
@@ -52,13 +55,25 @@ describe("khối tiền của ngày", () => {
       expect(within(k).queryByText(khong)).toBeNull();
     });
 
-  it("ba món nhiều nhất theo thứ tự backend kèm số; chưa có đơn thì nói chưa có", async () => {
+  it("ba dòng nhiều nhất chỉ lấy suất, theo thứ tự backend; chưa có đơn hay chưa có suất thì nói đúng thứ chưa có", async () => {
     mo(<DoanhThuNgay />, { "/owner-period-summary": ky() });
-    const ds = await screen.findByRole("list", { name: "Bán nhiều nhất" });
-    expect(within(ds).getAllByRole("listitem").map(chu)).toEqual(["Bánh cuốn80", "Suất trứng chín40", "Suất giò20"]);
+    const ds = await screen.findByRole("list", { name: "Suất bán nhiều nhất" });
+    expect(within(ds).getAllByRole("listitem").map(chu)).toEqual(["Suất trứng chín40 suất", "Suất giò20 suất"]);
     cleanup();
     mo(<DoanhThuNgay />, { "/owner-period-summary": ky({ current: soKy() }) });
     expect(await screen.findByText("Chưa có món nào bán trong ngày.")).toBeTruthy();
+    cleanup();
+    mo(<DoanhThuNgay />, { "/owner-period-summary": ky({ current: soKy({ best_sellers: { items: [{ menu_item_id: 3, name: "Canh", quantity: 7, is_portion: false }], combos: [] } }) }) });
+    expect(await screen.findByText("Chưa có suất nào bán trong ngày.")).toBeTruthy();
+  });
+
+  it("TQ3-12: ba ô bánh, trứng, giò từ sold_components, trứng gộp mọi loại; thứ khác không bị bỏ mà vào ngăn", async () => {
+    mo(<DoanhThuNgay />, { "/owner-period-summary": ky() });
+    const o = await screen.findByRole("list", { name: "Bánh, trứng, giò đã bán" });
+    expect(within(o).getAllByRole("listitem").map(chu)).toEqual(["Bánh cuốn1.240", "Trứng45", "Giò27"]);
+    fireEvent.click(screen.getByRole("button", { name: "Từng món và từng kênh bán" }));
+    const khac = within(await screen.findByRole("dialog")).getByRole("list", { name: "Thành phần khác đã bán" });
+    expect(within(khac).getAllByRole("listitem").map(chu)).toEqual(["Canh bánh cuốn9", "Món mới2"]);
   });
 
   it("nguồn lỗi: nói chưa đọc được, không thành 0 đ; đọc lại lỗi thì giữ bản cũ", async () => {
@@ -84,8 +99,9 @@ describe("ngăn Đã bán hôm nay", () => {
     fireEvent.click(nut);
     const ngan = await screen.findByRole("dialog", { name: "Đã bán hôm nay" });
     const dong = (ten: string) => within(within(ngan).getByRole("list", { name: ten })).getAllByRole("listitem").map(chu);
-    expect(dong("Theo kênh bán")).toEqual(["Tại bàn (quét QR và nhân viên đặt hộ)2.000.000 đ", "Web giao hàng500.000 đ", "Web đến lấy350.000 đ", "Đặt trước qua điện thoại0 đ"]);
-    expect(dong("Món")).toEqual(["Bánh cuốn80", "Suất trứng chín40", "Suất giò20", "Canh7"]);
+    expect(dong("Theo kênh bán")).toEqual(["Tại bàn (quét QR và nhân viên đặt hộ)30 đơn2.000.000 đ", "Web giao hàng6 đơn500.000 đ", "Web đến lấy5 đơn350.000 đ", "Đặt trước qua điện thoại0 đơn0 đ"]);
+    expect(dong("Suất")).toEqual(["Suất trứng chín40", "Suất giò20"]);
+    expect(dong("Món lẻ")).toEqual(["Bánh cuốn80", "Canh7"]);
     expect(dong("Combo")).toEqual(["Combo sáng3"]);
     expect(chu(ngan)).toContain("Tiền bán tạm tính");
     expect(chu(ngan)).toContain("1.234.000 đ");

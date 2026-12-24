@@ -5,7 +5,7 @@ export type ThuVanHanh = components["schemas"]["ServiceBoardItem"];
 export const tenCot = ["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Canh", "Khác"] as const;
 export type CotVanHanh = typeof tenCot[number];
 
-export function cotVanHanh(thu: ThuVanHanh): { cot: CotVanHanh; dong: string } {
+export function cotVanHanh(thu: Pick<ThuVanHanh, "component_name" | "options">): { cot: CotVanHanh; dong: string } {
   if (thu.component_name === "Bánh cuốn") {
     const nhan = thu.options.find((o) => o.option_group_name === "Nhân")?.option_name;
     if (nhan === "Thịt") return { cot: "Thịt", dong: "" };

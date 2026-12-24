@@ -64,6 +64,15 @@ function BaSo({ ten, so: giaTri, phu }: { ten: string; so: ReactNode; phu: React
     <span className="text-sm text-muted-foreground">{phu}</span></li>;
 }
 
+/** Suất hay món lẻ theo cờ backend trả; thứ tự trong mỗi nhóm giữ của backend, nhóm rỗng thì bỏ. */
+export function nhomBan({ items, combos }: TongKetKyData["current"]["best_sellers"]) {
+  const mon = (suat: boolean) => items.filter((m) => m.is_portion === suat).map((m) => ({ ma: m.menu_item_id, ten: m.name, so: m.quantity }));
+  return [
+    { ten: "Suất", ds: mon(true) }, { ten: "Món lẻ", ds: mon(false) },
+    { ten: "Combo", ds: combos.map((m) => ({ ma: m.menu_combo_id, ten: m.name, so: m.quantity })) },
+  ].filter((n) => n.ds.length > 0);
+}
+
 /** tinhToi: giờ đọc backend khi kỳ còn gồm hôm nay và quán đang bán; null ⇒ không ghi. */
 export function KhoiDoanhThuKy({ data, tinhToi = null }: { data: TongKetKyData; tinhToi?: string | null }) {
   const nay = data.current;
@@ -72,13 +81,7 @@ export function KhoiDoanhThuKy({ data, tinhToi = null }: { data: TongKetKyData; 
   const co = khoiCanChuY(data);
   const chua = data.unreconciled_dates;
   const coSoSanh = phanTramDoi(nay.revenue.total_vnd, truoc.revenue.total_vnd) !== null;
-  const { items, combos } = nay.best_sellers;
-  // Suất hay món lẻ theo cờ backend trả; thứ tự trong mỗi nhóm giữ của backend.
-  const banChay = [
-    { ten: "Suất bán chạy", ds: items.filter((m) => m.is_portion).map((m) => ({ ma: m.menu_item_id, ten: m.name, so: m.quantity })) },
-    { ten: "Món lẻ bán chạy", ds: items.filter((m) => !m.is_portion).map((m) => ({ ma: m.menu_item_id, ten: m.name, so: m.quantity })) },
-    { ten: "Combo bán chạy", ds: combos.map((m) => ({ ma: m.menu_combo_id, ten: m.name, so: m.quantity })) },
-  ].filter((n) => n.ds.length > 0);
+  const banChay = nhomBan(nay.best_sellers);
   return <>
     <MucKy id="ky-doanh-thu" ten="Tiền bán trong kỳ" an canChuY={co.has("ky-doanh-thu")}>
       <p className="text-3xl font-bold tabular-nums tracking-tight [overflow-wrap:anywhere]">{dinhDangTien(nay.revenue.total_vnd)}</p>
@@ -101,8 +104,8 @@ export function KhoiDoanhThuKy({ data, tinhToi = null }: { data: TongKetKyData; 
       })}</ul>
     </MucKy>
     {banChay.length === 0 && <MucKy id="ky-ban-chay" ten="Món bán chạy"><p className="text-sm text-muted-foreground">Chưa có món nào bán trong kỳ.</p></MucKy>}
-    {banChay.map((n, i) => <MucKy key={n.ten} id={i === 0 ? "ky-ban-chay" : `ky-ban-chay-${i + 1}`} ten={n.ten}>
-      <ol aria-label={`${n.ten} trong kỳ`} className={dsKy}>{n.ds.map((m) => <DongSo key={m.ma} ten={m.ten} so={<b>{dinhDangSo(m.so)}</b>} />)}</ol>
+    {banChay.map((n, i) => <MucKy key={n.ten} id={i === 0 ? "ky-ban-chay" : `ky-ban-chay-${i + 1}`} ten={`${n.ten} bán chạy`}>
+      <ol aria-label={`${n.ten} bán chạy trong kỳ`} className={dsKy}>{n.ds.map((m) => <DongSo key={m.ma} ten={m.ten} so={<b>{dinhDangSo(m.so)}</b>} />)}</ol>
     </MucKy>)}
   </>;
 }

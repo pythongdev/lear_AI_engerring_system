@@ -340,6 +340,8 @@ hợp đồng và type như TQ3-06.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-02, thêm `khoi-doanh-thu-ky.tsx`.
 
+**Nhận việc.** Claude tự làm 2026-12-25, nhánh `TQ3-05`. `sold_components` không kèm nhân nên *Bánh cuốn* xếp theo tên ở cột *Khác* của `cotVanHanh`; hai loại trứng gộp một ô. Phần kỳ đã chia nhóm từ TQ3-05. Ảnh và số đo: `../lean_wt/_claude_logs/TQ3b/` (`tien.mjs`).
+
 <a id="tq3-13"></a>
 ## TQ3-13 — *Giờ có khách*: hôm nay chồng lên ngày thường
 
