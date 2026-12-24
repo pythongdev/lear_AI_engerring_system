@@ -126,7 +126,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
-- [ ] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547)
+- [x] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547); **xong 2026-12-24**: bản khai đủ file và có máy canh, quy ước code chấm ở mọi lượt, đã có người duyệt độc lập
 - [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449); **xét lại 2026-12-24**: còn toàn bộ mã FE (*Gấp* / *Bỏ gấp*, nhãn *Gấp*, *Khách tới — làm gấp*, ô đổi giờ hẹn): code giao diện ở `fe/src` (trừ test và kiểu sinh tự động) chưa dùng `urgent_since`, nhánh `claude/T-449` không có commit nào ngoài `P4A-01`; chặn đã hết vì VH3-01 câu 6 trả lời 2026-12-22 (`work/backlog_done/backlog-van-hanh-v3.md`) và VH3-09 đã tick, đề nghị làm
 - [ ] T-406 **Bốn trang khách chưa có trên Figma để so mẫu: chi tiết combo, Yêu thích, Đơn, Đăng nhập** — L1 (thiết kế đề xuất ngoài repo, không đổi `fe/`), chủ repo yêu cầu 2026-12-07 (*"hãy làm trang page … yêu cầu codex làm bạn kiểm tra"*), chọn *bản gốc + 2 mẫu* mỗi trang và cài Figma cho Codex; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-406/phieu.md` · [chi tiết](#t-406); **xét lại 2026-12-24**: còn 12 khung Figma và ảnh duyệt (`../lean_wt/_claude_logs/T-406/figma/` rỗng, báo cáo vòng 4 ghi chưa dựng Combo · Yêu thích · Đơn); Yêu thích và Đơn đã làm lại bằng bản HTML rồi code (YEUTHICHMOI, DKL), chi tiết combo và đăng nhập khách chưa thấy việc thay, đề nghị bỏ
@@ -290,6 +290,7 @@ Go (chúng đọc file nào).
 - `audit` bỏ sót đường dẫn trong `${BIEN:-duong/dan}`. Nay thấy (`scripts/gate-stamp.test.sh` ca 12); `quality/invariants.md` thành miễn trừ có lý do. Hai dạng còn lọt ghi ở đầu `gate-stamp.sh`.
 - Ca *cây thật của repo* ở `scripts/check-write-paths.test.sh` xanh cả khi thiếu `be/`. Nay đòi đúng chữ `PASS`.
 - Biết mà chấp nhận: `be` phụ thuộc `docs/product/2-db/`, nên sửa một câu ở đó cũng đòi chạy lại `be`.
+- A7 → `./scripts/gate.sh --full` xanh 2026-12-24 trên chồng T-547, T-539, T-543: `be` 42/42 gói, `db` 71 bước, 25 file test. Phần sửa sau lượt duyệt do người viết tự kiểm, chưa có người thứ hai đọc.
 
 <a id="t-539"></a>
 ### T-539 — Chạy bộ kiểm trên GitHub mỗi khi đẩy code
