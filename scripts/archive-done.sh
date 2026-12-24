@@ -3,7 +3,7 @@
 # --apply mới ghi hai file, sau khi đã tính đủ các dòng và khối cần chuyển.
 #
 # Chuyển gì:
-#   1. Dòng đã tick ở In Progress lên đầu Done.
+#   1. Dòng đã tick ở In Progress, hoặc tick thẳng ở Ready (T-556), lên đầu Done.
 #   2. Khối mô tả của việc đã xong sang work/backlog_archive.md.
 #   3. T-552: Done chỉ giữ KEEP dòng trên cùng (mới nhất); phần cũ sang mục *Dòng Done đã rời sổ việc* của
 #      archive, giữ nguyên thứ tự. Trạng thái của việc CHƯA xong vẫn chỉ ở work/backlog.md.
@@ -56,8 +56,9 @@ function task_header(s, parts, id) {
 }
 function row_id(s, parts) {
   if (s !~ /^- \[[ x]\] [A-Z][A-Z0-9]*-[0-9]+([[:space:]]|$)/) return ""
-  split(s, parts, " ")
-  return parts[3]
+  # Cắt sau "- [x] " chứ không đếm từ: "- [ ]" có dấu cách ở giữa nên lệch một từ (T-556).
+  split(substr(s, 7), parts, /[[:space:]]/)
+  return parts[1]
 }
 function replace_literal(s, old, new, p, result) {
   result = ""
@@ -90,7 +91,7 @@ function print_old_rows(i) {
 # Một dòng của Done, theo thứ tự sẽ đứng: trong mức giữ thì ở lại, quá mức thì sang archive cùng các dòng nối của nó.
 function place_done_row(i, j, id) {
   if (++nranked <= keep) return
-  # Mã còn một dòng tick bị giữ ở In Progress: rời sổ một nửa thì lượt sau hết lý do giữ và tự chuyển nốt.
+  # Mã còn một dòng tick bị giữ ở Ready hay In Progress: rời sổ một nửa thì lượt sau hết lý do giữ và tự chuyển nốt.
   id = row_id(b[i])
   if (id != "" && candidate[id] && !moved_line[id]) return
   if (!committed(i, id)) { uncommitted_old++; return }
@@ -151,9 +152,8 @@ END {
     id = row_id(b[i])
     if (id == "") continue
     add_id(id)
-    if (section == "## Ready") ready[id]++
-    if (section == "## In Progress") {
-      progress[id]++
+    if (section == "## Ready" || section == "## In Progress") {
+      open_at[id]++
       if (b[i] ~ /^- \[x\] /) {
         if (committed(i, id)) candidate[id]++
         else reason(id, "chưa có commit mang mã, dòng tick cũng chưa commit")
@@ -200,7 +200,7 @@ END {
   }
   for (i = 1; i <= nb; i++) {
     id = row_id(b[i])
-    if (id != "" && b[i] ~ /^- \[x\] / && section_at[i] == "## In Progress" &&
+    if (id != "" && b[i] ~ /^- \[x\] / && (section_at[i] == "## Ready" || section_at[i] == "## In Progress") &&
         committed(i, id) && reasons[id] == "") {
       move_row[i] = 1
       moved_line[id]++
@@ -211,7 +211,7 @@ END {
     id = block_id[k]
     if (reasons[id] != "") continue
     if (done[id] + moved_line[id] + archived[id] == 0) reason(id, "khối không có dòng của mã ở Done")
-    else if (ready[id] > 0 || progress[id] > moved_line[id]) reason(id, "mã còn dòng ở Ready hoặc In Progress")
+    else if (open_at[id] > moved_line[id]) reason(id, "mã còn dòng ở Ready hoặc In Progress")
     else {
       move_block[k] = 1
       moved_block[id] = k
@@ -219,8 +219,8 @@ END {
       blocks++
     }
   }
-  # Dòng vừa rời In Progress đứng đầu Done, nên được xếp hạng trước.
-  for (i = in_at + 1; i < done_at; i++) if (move_row[i]) place_done_row(i)
+  # Dòng vừa rời Ready, In Progress đứng đầu Done, nên được xếp hạng trước.
+  for (i = 1; i < done_at; i++) if (move_row[i]) place_done_row(i)
   for (i = done_at + 1; i <= nb && b[i] !~ /^## /; i++) if (b[i] ~ /^- \[x\] /) place_done_row(i)
   # Hai danh sách dùng chung kết quả tính, không đụng hai file ở chế độ thử.
   if (mode == "dry") {
@@ -258,7 +258,7 @@ END {
       last_blank = (b[i] == "")
     }
     if (i == insert_done_at) {
-      for (j = in_at + 1; j < done_at; j++) {
+      for (j = 1; j < done_at; j++) {
         if (!move_row[j] || leave[j]) continue
         last_blank = 0
         print rewrite_remaining(b[j]) > out_b

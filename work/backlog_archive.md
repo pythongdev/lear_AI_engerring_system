@@ -951,6 +951,28 @@ Chi tiết từng task ở [**Chi tiết — việc cần làm**](backlog.md#chi
 <a id="done-roi-so"></a>
 ## Dòng *Done* đã rời sổ việc, từ 2026-12-24
 
+- [x] YEUTHICH-07 **Trạng thái tải, lỗi và mời đăng nhập của trang Món yêu thích còn là chữ trơn** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-426 · [mô tả](backlog_mon_yeu_thich.md#yeuthich-07); **xong 2026-12-09**: chung commit `YEUTHICH-04`
+- [x] T-409 **Trang chủ quán trên điện thoại chừa lề hai bên nên hiện ít thông tin** — L1 (FE chỉ bày + luật khuôn §6 + skill `fe-nhat-quan`), chủ repo yêu cầu 2026-12-07 (*"update lại ui ux skill dạng mobile thì bỏ khoảng cách giữa viền ngoài và component để cho hiện nhiều thông tin hơn"*); Claude làm · [chi tiết](#t-409)
+- [x] T-368 **Tạo tài khoản khách thử để đăng nhập trang Yêu thích trên máy dev** — L1, chủ repo yêu cầu và xong 2026-11-23; tài khoản khách trong database làm việc đăng nhập và đọc Yêu thích đạt, thông tin ở `docs/command/tai-khoan-dev.md` · [chi tiết](#t-368)
+- [x] T-366 **Các khối dưới Mua nguyên liệu còn nhiều viền bao** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-22; bỏ viền khung và căn hai lịch sử sát mép nội dung như Mua nguyên liệu · [chi tiết](#t-366)
+- [x] T-365 **Khung Mua nguyên liệu còn viền ngoài** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-22: bỏ viền khung ngoài riêng mục Mua nguyên liệu · [chi tiết](#t-365)
+- [x] T-362 **Khối Tổng tiền theo khoảng ngày cần gọn hơn** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-22; rút nội dung và bố cục chọn nhanh · [chi tiết](#t-362)
+- [x] T-361 **Bốn khu khoản chi cần đầu khối gọn và bảng mỗi ngày một hàng** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; áp dụng cho Điện, nước; Đồ dùng cho quán; Sổ khoản chi; Các khoản chi · [chi tiết](#t-361)
+- [x] T-360 **Lịch sử mua hàng cần trình bày giống lịch sử sử dụng nguyên liệu** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; tiêu đề và nút cùng hàng, bảng gộp theo ngày nhập · [chi tiết](#t-360)
+- [x] T-359 **Lịch sử sử dụng nguyên liệu cần liệt kê theo từng ngày** — L1 (chỉ bản HTML xem thử), chủ repo bổ sung và xong 2026-11-21: mỗi ngày một hàng; đầu khối chỉ còn tiêu đề và nút Hiện/Ẩn cùng hàng · [chi tiết](#t-359)
+- [x] T-358 **Bộ lọc ngày của nguyên liệu cần mở bằng nút ngay tại đầu bảng** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; nút Lọc ngày mở hai ô chọn ngày và giữ lọc khi thu gọn · [chi tiết](#t-358)
+- [x] T-357 **Hai lịch sử nguyên liệu cần nằm cùng hàng và có nút Ẩn/Hiện riêng** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; hai khung cạnh nhau trên màn rộng, nút Ẩn/Hiện độc lập · [chi tiết](#t-357)
+- [x] T-356 **Điện nước và đồ dùng chưa mở chi tiết, lịch sử theo từng khoản con như nguyên liệu** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; nút tên mở chi tiết ngay dưới dòng, nút lịch sử xem các lần chi trong 7 ngày và chọn khoảng ngày · [chi tiết](#t-356)
+- [x] T-355 **Chi tiết nguyên liệu thiếu nút xem lịch sử dùng theo tuần và khoảng ngày** — L1 (chỉ bản HTML xem thử), chủ repo yêu cầu và xong 2026-11-21; nút Lịch sử sử dụng trong chi tiết từng nguyên liệu, mặc định 7 ngày và chọn khoảng ngày · [chi tiết](#t-355)
+- [x] T-346 **Bản thiết kế thứ hai cho trang Yêu thích: Mâm quen và món đã thả tim theo nhân, menu thật** — L1 (tệp HTML mẫu mới, không đổi hành vi app), chủ repo yêu cầu 2026-11-18, xong cùng ngày; `favourite/mon-quen.html`, danh mục 13 món khớp §4.9 · §4.3; Codex làm, Claude duyệt và chạy trình duyệt · [chi tiết](#t-346)
+- [x] T-337 **Nút Thêm tất cả vào giỏ trên trang Yêu thích không nổi theo màn hình** — L1 (chỉ đổi vị trí khi cuộn trong bản HTML mẫu), xong 2026-11-16; chân trang cuộn theo nội dung, nút vẫn thêm tất cả món; gate đạt · [chi tiết](#t-337)
+- [x] T-295 **Canh bánh cuốn hiện ba nút chọn mức rau trên menu khách** — L1, chủ repo yêu cầu 2026-11-05; ba nút chọn trên thẻ món, test 16/16 và gate đạt · [chi tiết](#t-295)
+- [x] T-294 **Dùng ảnh mới cho mọi thẻ combo trên menu khách** — L1, chủ repo giao Codex 2026-11-04; ảnh nguồn trong `docs/private/anh/final/` · [chi tiết](#t-294)
+- [x] T-293 **Dùng ảnh mới cho combo Đầy đủ trứng chín trên menu khách** — L1, chủ repo giao Codex 2026-11-04; ảnh nguồn trong `docs/private/anh/anh-kick-co4-3/` · [chi tiết](#t-293)
+- [x] T-292 **Xoay ảnh Suất giò 180 độ trên menu khách** — L1, chủ repo giao Codex 2026-11-04; giữ các ảnh khác nguyên chiều · [chi tiết](#t-292)
+- [x] T-280 **Lát D — Sửa bản mẫu /dang-nhap theo lời U-111 2026-11-01** — L1, chủ repo đã trả lời U-111 2026-11-01 (Gmail chưa có vai làm việc dùng như khách, chủ quán cấp quyền sau); Codex thi công · [chi tiết](#t-280); **xét lại 2026-12-24**: xong — A1–A3 có trong `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` (commit `210b2128`); A4 (chạy lại kiểm trình duyệt, ảnh 390 px) không có bằng chứng trong repo
+- [x] T-278 **Thiết kế lại trang /dang-nhap có nút đăng nhập nhanh bằng Google** — L1 bản HTML tĩnh (lát 1), chủ repo yêu cầu 2026-10-31 (duyệt phạm vi Google), U-111 đóng 2026-11-01 (ADR-135), Codex đã thi công Lát 1 · [chi tiết](#t-278); **xét lại 2026-12-24**: xong lát 1 — bản mẫu `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` (commit `210b2128`); A7 (bốn bề ngang, bàn phím) chỉ có lời kể, kịch bản và ảnh ở `/tmp` không còn; lát 2–3 (nút Google thật cho người làm, ADR-135) không nằm trong việc này và chưa thấy dòng việc nào
+- [x] CHAT-02 **Thiết kế nhánh chat không model, rồi nhánh model phần chỉ đọc** — L3, chủ repo duyệt ADR-137 2026-11-01; lượt hai: chủ repo duyệt ADR-139 2026-11-04 (lớp model, sổ ngân sách `CHAT-35`, dữ liệu gửi ra, mở `U-118`); thẻ lệnh ghi để lượt ba · [mô tả](backlog_CHAT.md#chat-02)
 - [x] T-276 **Thiết kế tạo combo yêu thích riêng cho khách** — L1, chủ repo giao Codex 2026-10-31; bản HTML minh hoạ · [chi tiết](#t-276); **xét lại 2026-12-24**: đã bị thay — form combo riêng vào cây ở `210b2128`, rồi `YT-01` (`4b2a7a46`) viết lại `favourite.html` không còn phần ấy; trang thật `/khach/yeu-thich` tự dựng bộ món (lane YEUTHICHMOI, `work/backlog_done/backlog-yeu-thich-moi.md`)
 - [x] T-269 **Thẻ COMBO và MÓN LẺ chưa theo mẫu Gemini** — L1, chủ repo giao Codex 2026-10-29 · [chi tiết](#t-269); **xét lại 2026-12-24**: xong — không có commit mang mã; code vào ở `210b2128` (`thuc-don-khach.tsx`, `lua-chon-the.tsx`), ca *nút gộp mở mọi nhóm trong thẻ* ở `thuc-don-khach.test.tsx`; ảnh Playwright chỉ có lời kể
 - [x] T-259 **Gom lựa chọn nhân và lượng nhân thành nút mở bảng trượt** — L1, chủ repo giao Codex 2026-10-26 · [chi tiết](#t-259); **xét lại 2026-12-24**: đã bị thay — `T-269` đổi sang một nút gộp mở bảng ngay trong thẻ (`lua-chon-the.tsx`), `QR-06` (`8f020dc8`) làm ngăn đáy chọn lựa chọn ở màn QR; bảng trượt riêng theo A của việc này không thấy trong `210b2128`, ảnh và gate chỉ có lời kể
@@ -1696,6 +1718,230 @@ Chi tiết từng task ở [**Chi tiết — việc cần làm**](backlog.md#chi
 - [x] T-002 Đảo nhà thật về `master_plan/shop-facts.md` (ADR-001) — 2026-08-30 · `7228d36` (commit tick *Done*) · [chi tiết](#t-002)
 
 <a id="chi-tiet-da-xong"></a>
+<a id="t-556"></a>
+### T-556 — Gỡ bốn mã đã xong mà script lưu trữ không tự chuyển
+
+**Vì sao.** Chủ repo 2026-12-24: *"xử lý bốn mã còn bị giữ T-410, CHAT-02, T-470, T-420"* (bốn mã nêu ở cuối T-552).
+
+**Từng mã:**
+- T-420 có dòng, đã tick, nhưng nằm ở *Ready* nên script không thấy; câu *không có dòng nào trong sổ* ở T-552 là sai. Bảy dòng khác cùng cảnh. Script nay đọc cả dòng tick ở *Ready*.
+- T-470: khối *Chia thanh Thêm vào giỏ* là bản viết đầu của T-471 (commit `470e82db`), từng mang nhầm mã. Chuyển nguyên văn xuống dưới khối T-471 ở sổ lưu trữ.
+- T-410 là hai việc khác nhau, đều có commit. Giữ mã, vì commit và ADR-004 đã trỏ tới; mỗi dòng ghi thêm hash của mình.
+- CHAT-02 là hai lượt của một việc, cả hai đã xong. Đưa dòng còn ở *In Progress* lên *Done*.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — dòng tick ở *Ready* đã commit thì lên *Done*, khối sang sổ lưu trữ; việc còn lát mở thì giữ khối: ca *tick ở Ready* ở `scripts/archive-done.test.sh`.
+- A2 — chạy `./scripts/archive-done.sh`: không mã nào trong bốn mã còn ở *Bị giữ*, chạy `--apply` lần hai không đổi byte.
+- A3 — không mất dòng nào, không có liên kết hụt; `./scripts/gate.sh --full` xanh.
+
+**Bằng chứng** (Claude, 2026-12-24, nhánh `T-556`, L1 nên chưa ai khác duyệt):
+- A1 — sáu ca *tick ở Ready* đạt. Ca *việc còn lát mở* đỏ lần đầu và lộ một lỗi có sẵn: `row_id` trả `]` cho dòng `- [ ]`, nên script không biết mã nào còn mở. Đã sửa; soát lại
+  sổ thật, chưa có mô tả nào của việc đang mở bị chuyển nhầm.
+- A2 — bốn mã đã rời danh sách *Bị giữ*; `--apply` lần hai in `0 dòng, 0 khối đã chuyển`, không đổi byte.
+- A3 — so hai sổ đã sắp xếp trước và sau: chỉ khác phần viết ở việc này; không có liên kết hụt trong `work/backlog.md`.
+
+<a id="t-552"></a>
+### T-552 — Mục *Done* của sổ việc chỉ giữ các dòng mới nhất, phần cũ sang sổ lưu trữ
+
+**Vì sao.** Chủ repo 2026-12-24 hỏi *"work/backlog.md có quá lớn không có cần làm archive không"*, rồi trả lời *"có, chạy script lưu trữ rồi commit, mở việc L1"*
+cho đề nghị chuyển các dòng *Done* cũ sang `work/backlog_archive.md`. Đo 2026-12-24, ngay sau khi chạy `./scripts/archive-done.sh --apply`: sổ còn 560 KB, riêng
+mục *Done* khoảng 290 KB (hơn 700 dòng), vì script chỉ chuyển khối mô tả còn dòng của việc thì ở lại. Script còn giữ lại nhiều việc đã xong vì *chưa có commit
+mang mã*, *neo không khớp mã*, *mã có hai dòng Done* hoặc *hai khối mô tả*; và 30 liên kết *chi tiết* trong sổ trỏ tới neo không tồn tại (T-260, T-407, T-515…).
+Không làm thì sổ tiếp tục phình và phiên nào cũng phải tìm từng đoạn trong một file không đọc hết được.
+
+**Đọc:** `scripts/archive-done.sh` và `scripts/archive-done.test.sh` · phần đầu file này (quy ước một dòng mỗi việc, T-086) · `scripts/clean-up.sh` (`judge_scopes`),
+`scripts/hooks/post-commit`, `scripts/check-scope.sh`, `scripts/check-doc-status.sh`, `scripts/next-id.sh`: những chỗ đọc sổ việc và có thể đang trông vào dòng đã tick.
+
+**Được sửa:** `scripts/archive-done.sh`, `scripts/archive-done.test.sh`, `work/backlog.md`, `work/backlog_archive.md`, dòng *State of every task* ở `CLAUDE.md` §2, và script
+đọc sổ nào thật sự hỏng khi dòng cũ rời đi, kèm test của nó. **Không đụng:** nội dung của mọi dòng và mọi khối (chỉ chuyển chỗ và sửa liên kết), việc chưa tick, thứ tự *Ready*.
+
+**Giữ nguyên:** trạng thái của việc chưa xong chỉ nằm ở `work/backlog.md` (ADR-002). Sổ lưu trữ chỉ thêm, không sửa nội dung cũ. `CLAUDE.md` dưới 20 000 byte (cổng 1b).
+
+**Suy ra, chủ repo chưa nói riêng:** giữ khoảng 30 dòng *Done* mới nhất là con số Claude đề nghị; để nó thành một hằng ở đầu script cho dễ đổi.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — sổ có nhiều dòng *Done* hơn mức giữ → `--apply` chuyển các dòng cũ nhất sang mục riêng của sổ lưu trữ, giữ nguyên thứ tự và sửa liên kết để vẫn mở được; test ở `scripts/archive-done.test.sh`.
+- A2 — chạy `--apply` lần thứ hai không đổi gì; không có `--apply` thì không ghi file nào; test cả hai.
+- A3 — việc đã tick mà không có commit mang mã vẫn chuyển được khi dòng tick của nó đã nằm trong commit; dòng tick chưa commit thì vẫn bị giữ. Mỗi việc còn bị giữ có lý do in ra.
+- A4 — so mọi dòng của hai sổ trước và sau: không mất, không lặp dòng nào, ngoài khác biệt ở liên kết; số liên kết trỏ hụt trong `work/backlog.md` từ 30 về 0.
+- A5 — việc có dòng đã sang sổ lưu trữ: `clean-up.sh` vẫn dọn được file scope của nó, cổng 3 không báo *mã chưa có dòng*, `next-id.sh` không cấp lại mã; mỗi điều một test hoặc một lần chạy có dán kết quả.
+- A6 — `work/backlog.md` dưới 300 KB; `./scripts/gate.sh --full` xanh.
+
+**Bằng chứng** (Claude, 2026-12-24, nhánh `T-552`, chưa ai khác duyệt vì là L1):
+- A1, A2, A3 — ca *Done dài* · *lượt sau* · *dòng tick chưa commit* ở `scripts/archive-done.test.sh`; trên sổ thật, lần chạy thứ hai in `0 dòng, 0 khối đã chuyển` và không đổi byte.
+- A4 — so hai sổ đã sắp xếp trước và sau khi chạy: chỉ thêm tiêu đề và neo của mục mới. 27 khối được đặt lại đúng neo. Chín liên kết trỏ tới khối chưa từng có
+  trong lịch sử git (T-289, T-290, T-291, T-297, T-298, T-300, T-301, T-304, T-305) thì gỡ liên kết, giữ câu chữ của dòng.
+- A5 — `check-scope.sh` và hook `post-commit` đọc thêm sổ lưu trữ, có ca ở `check-scope.test.sh`, `post-commit.test.sh`; chạy trên file scope thật của thư mục chính, số mã *unknown* giữ
+  nguyên 90. `clean-up.sh` và `next-id.sh` đã đọc sổ lưu trữ từ trước; `next-id.sh T` in `T-553`.
+- A6 — 122 KB.
+
+**Còn bị giữ, cần người xem:** T-410 và CHAT-02 có hai dòng tick cùng mã; T-470 có hai khối cùng mã; T-420 có khối và commit nhưng không có dòng nào trong sổ.
+
+<a id="t-551"></a>
+### T-551 — Quản lý hôm nay bày theo bản thử v3
+
+**Vì sao.** Chủ repo 2026-12-24 thôi làm trang Tổng quan và muốn `/chu-quan/hom-nay` giống `tong-quan-ui-ux-pro-max-v3.html`.
+
+**Acceptance.**
+- A1 — Khối của v3 đã đủ API đứng đúng thứ tự ở cả ba pha; khối việc cũ còn đủ, phần kỳ ở cuối.
+- A2 — Không mất thao tác nào: gửi giờ, tick công, báo nghỉ, việc giao, ghi nhanh, tiền công, thời tiết; ca chống gửi trùng vẫn xanh.
+- A3 — Mỗi nguồn đọc một lần khi mở trang; một nút đọc lại mọi nguồn; lối nhảy trong trang dẫn tới khối có thật.
+- A4 — 390 px sáng · tối, đang bán · hết giờ: không cuộn ngang, focus của ngăn đúng.
+- A5 — Sổ lane TQ3, ADR-175 và dòng §2 của màn trỏ đích mới.
+
+**Bằng chứng.** A1, A3: các ca *T-551* ở `fe/src/app/chu-quan/hom-nay/hom-nay.test.tsx`; A2: các ca `QLN-10`…`QLN-17` cùng file. A4: Playwright trên
+`next dev` với API giả, ảnh ở `../lean_wt/_claude_logs/T-551/anh/`. Chưa có người khác duyệt.
+
+<a id="t-553"></a>
+### T-553 — Xét script cài của `fsevents` và `unrs-resolver`
+
+Chủ repo 2026-12-24 dán cảnh báo `install-scripts` của `npm ci`: *"hãy fix"*. Claude, worktree `../lean_wt/T-553`, nền `a8c981da`. Chưa có người duyệt độc lập.
+Chọn chặn (`allowScripts: false` ở `fe/package.json`), không cho phép: hai gói đã kèm bản dựng sẵn, script chỉ dùng khi thiếu bản ấy.
+
+Acceptance:
+- A1 — `npm ci` không còn cảnh báo `install-scripts`, trên máy này và ở `node:24-slim`.
+- A2 — Hai gói vẫn nạp được khi script bị chặn; `./scripts/gate.sh --full` xanh (có lint, test, build FE).
+
+**Đã kiểm (2026-12-24).** A1 → `npm ci` thoát 0 ở cả hai nơi, không còn dòng `install-scripts`. A2 → `require` được `unrs-resolver` trên cả hai, `fsevents` trên
+macOS; gate xanh. Còn lời báo `eslint@9.39.5` hết hỗ trợ: không thuộc việc này. Log: `../lean_wt/_claude_logs/T-553/`.
+
+<a id="t-550"></a>
+### T-550 — Vá thư viện frontend theo `npm audit`
+
+Chủ repo 2026-12-24: *"sửa lỗi frontend báo"*, sau khi báo cáo code nói phần chạy thật của frontend còn 2 lỗ hổng. Claude, worktree
+`../lean_wt/T-550`, nhánh `T-550`, nền `ff71b80a`. Chưa có người duyệt độc lập. Chỉ đổi phiên bản gói, không đổi code hay màn hình.
+
+Acceptance:
+- A1 — `npm audit` và `npm audit --omit=dev` trong `fe/` đều báo 0.
+- A2 — Chỉ nâng bản ghim nào không nâng thì không vá được; `docs/product/2-db/10-quy-uoc-code.md` ghi cùng bản với `fe/package.json`.
+- A3 — `npm ci` chạy được từ đầu trên máy này và trong container `node:24-slim` (F-090 không tái diễn); `./scripts/gate.sh --full` xanh.
+
+**Đã kiểm (2026-12-24).**
+- A1 → `npm audit` và `npm audit --omit=dev`: *found 0 vulnerabilities*. Trước đó là 24 (2 nghiêm trọng, 7 cao, 15 vừa), phần chạy thật 2 mức vừa.
+- A2 → `npm audit fix` vá được phần lớn; còn `minimatch` và `zod` nằm trong `shadcn` nên phải nâng 4.21.4 → 4.24.1. Khối kiểm bản ghim ở
+  `docs/product/2-db/10-quy-uoc-code.md` không in dòng lệch nào. Phần chạy thật chỉ đổi `fast-uri` 3.1.9, `semver` 7.8.6, `source-map-js` 1.3.0.
+- A3 → `npm ci` thoát 0 trên máy này và ở `node:24-slim`; `./scripts/gate.sh --full` xanh, 788 giây. File `tailwind.css` mà `globals.css` nạp từ
+  `shadcn` giống hệt bản cũ. Chưa thử `npx shadcn add` bằng bản mới. Log: `../lean_wt/_claude_logs/T-550/`.
+
+<a id="t-470"></a>
+### T-470 — Nút *Đơn đã đặt* mở trang theo dõi của bàn máy đã nhớ
+
+Lời chủ repo 2026-12-12: *"hãy để http://localhost:3000/khach/don thành http://localhost:3000/ban/3/theo-doi"*. Claude hỏi lại;
+chủ repo chọn **"Nút tab dẫn sang theo-doi"**: máy nhớ bàn (`ban-tren-may`, T-464/T-469) thì nút *Đơn đã đặt* của `ThanhTabKhach`
+mở `/ban/{ma}/theo-doi`; máy chưa nhớ bàn thì vẫn `/khach/don`; `/khach/don` giữ nguyên, gõ địa chỉ vẫn vào (đơn web không mất).
+Suy luận của Claude, chưa hỏi lại: `/ban/[ma]/theo-doi` có thêm thanh tab đáy, mục *Đơn đã đặt* sáng ở đó, để khách không mắc kẹt.
+Acceptance: test FE — (1) không nhớ bàn ⇒ href `/khach/don` (test cũ giữ); (2) nhớ bàn `ma-3` ⇒ href `/ban/ma-3/theo-doi`;
+(3) ở `/ban/ma-3/theo-doi` mục *Đơn đã đặt* có `aria-current="page"` và `coThanhTabKhach` đúng; gate phần FE xanh; chạy thật.
+Phạm vi (`work/scope/T-470.txt`): `fe/src/components/khach/thanh-tab-khach.tsx`, `fe/src/components/khach/thanh-tab-khach.test.tsx`,
+`fe/src/app/ban/[ma]/theo-doi/page.tsx`, `fe/src/components/shared/o-chat-khach.test.tsx` (kỳ vọng độ cao nút chat ở trang theo dõi đổi theo thanh tab), `work/backlog.md`.
+
+<a id="t-420"></a>
+### T-420 — `ThanhHanhDongDay` dùng chung
+
+ADR-152 điểm 10. Hai màn đầu được chọn khác bản đề xuất T-413 (bản ấy ghi `/khach/tai-khoan`). Đây là lựa chọn của Claude
+2026-12-09, với hai lý do:
+- trang khách có `ThanhTabKhach` cố định ở đáy, một thanh dính đáy sẽ chồng lên nó;
+- ADR-152 là luật cho trang chủ quán.
+
+Vì vậy dùng hai hộp thoại cùng khuôn:
+- `HopThoaiSuaCoLyDo` (`fe/src/app/chu-quan/_components/hop-thoai-sua-co-ly-do.tsx`, khoảng dòng 89–92), nút *Lưu/Ngừng bán* ·
+  *Huỷ*;
+- `HopThoaiSoNgay` (`khoi-nguyen-lieu-ky.tsx`, khoảng dòng 167–172), nút *Lưu* · *Về mặc định* · *Huỷ*.
+
+Acceptance:
+1. Có `fe/src/components/shared/thanh-hanh-dong-day.tsx` kèm test riêng. Nó bọc các nút do màn truyền, giữ thứ tự, có
+   `role="group"` với nhãn do màn đặt.
+   - Dưới `sm`: các nút chia đều bề ngang, mỗi nút cao ≥ 44 px, dính đáy vùng cuộn của hộp thoại (`sticky bottom-0`), nền
+     `bg-background`, kẻ trên.
+   - Từ `sm`: một hàng nút như cũ.
+2. Hai hộp thoại dùng nó. Chữ, thứ tự nút, kiểu `submit`/`button`, trạng thái tắt khi đang gửi và test hiện có không đổi.
+3. Thêm dòng §4 của `docs/product/4-fe/01-khung-fe.md`. `./scripts/gate.sh` xanh. Claude mở hai hộp thoại ở 390 và chụp lại.
+
+**Bàn giao giữa chừng 2026-12-09** (Claude, hết context).
+
+Đã xong:
+- Codex làm hai vòng (phiếu, báo cáo ở `../lean_wt/_claude_logs/T-420/`).
+- Vòng 2 sửa `bg-background` → `bg-popover` và thêm `rounded-b-xl`.
+- Test 40/40 và `check-fe-rules` xanh.
+- Claude đã đọc diff: lề âm `-mx-4 -mb-4` khớp `p-4` của `DialogContent`. Hai `DialogContent` thêm
+  `max-h-[calc(100dvh-2rem)] overflow-y-auto` dưới `sm`.
+
+Gate đã chạy, log ở `../lean_wt/_claude_logs/T-420/gate.log`.
+
+Còn lại:
+1. Đọc kết quả gate.
+2. Chụp hai hộp thoại ở 390, cả sáng lẫn tối.
+3. Tick task.
+4. Commit tách riêng dòng backlog của T-420 (backlog có nhiều dòng chưa commit của task khác).
+
+**Vòng 3** (2026-12-09, Claude chụp ở 390). Gate chạy lại xanh, nhưng ảnh cho thấy thanh nút đè lên nửa dưới ô *Lý do* ở cả hai
+hộp thoại, sáng lẫn tối, và để trống 16 px dưới thanh. Hộp thoại không cuộn (`scrollHeight` 304 = `clientHeight`).
+
+Nguyên nhân: Chrome tính `sticky bottom-0` theo mép trong phần lề `p-4` của vùng cuộn. Thanh nút lấn lề bằng `-mb-4`, nên bị đẩy lên
+16 px. Sửa: `bottom-0` → `-bottom-4`, khớp với lượng lề đã lấn. Acceptance 1 đọc *dính đáy* theo nghĩa đó. Test chỉ kiểm lớp, nên
+lỗi này chỉ ảnh chụp mới bắt được.
+
+**Bàn giao 2026-12-09 12:20** (Claude, hết context):
+- Phiếu vòng 3: `../lean_wt/_claude_logs/T-420/phieu-vong3.md`. Lần chạy Codex đầu dừng vì hết hạn mức (mở lại khoảng 13:05)
+  và chưa sửa file nào (`codex-vong3.log`).
+- Claude đã thử `bottom:-1rem` bằng `addStyleTag`: thanh 501–574, đáy hộp 574, ô *Lý do* kết thúc ở 485, không còn đè.
+  Script: `chup.js` (chụp và đo bốn ảnh) và `thu-sua.js` trong cùng thư mục.
+- Gate lần 2 trước vòng 3 xanh (`gate2.log`).
+
+Còn lại:
+1. Giao vòng 3.
+2. Đọc diff.
+3. Chạy `gate.sh` (tắt `make dev` trước).
+4. Chụp lại bằng `chup.js`.
+5. Tick và commit (blob backlog = HEAD + đúng dòng T-420).
+
+**Vòng 3 xong 2026-12-09 18:2x** (Claude, phiên YEUTHICH — T-420 chặn YEUTHICH-06/08 vì chúng dùng `ThanhHanhDongDay`). Codex hết
+hạn mức nên Claude tự áp bản sửa đã thử: `sticky bottom-0` → `sticky -bottom-4` (test lớp sửa theo). Chụp lại bằng `chup.js`, ảnh ở
+`../lean_wt/_claude_logs/T-420/anh-vong3/`: thanh đáy 574 / 596 trùng đáy hộp, ô *Lý do* không còn bị đè, mọi nút cao 44 px,
+`scrollWidth` 390, không `pageerror`, sáng và tối. Test 40/40 của ba file. Gate đầy đủ vòng 2 xanh (`gate2.log`); sau vòng 3 chạy
+`check-fe-rules` và `fe-check` (xem commit).
+
+<a id="t-410"></a>
+### T-410 — Vẽ skill `fe-nhat-quan` thành một page Figma để chủ repo sửa
+
+Chủ repo 2026-12-08: *"hãy vẽ skill ui ux lên figma để tôi xem trực quan skill như nào rồi tôi sẽ sửa trên đó hãy làm 1 page
+riêng"*; chọn *"Giao Codex"* (Claude nêu: lần chạy cuối của T-406 Codex chưa kết nối được Figma, gói Starter ít lượt gọi). Claude
+đọc: "skill ui ux" là `.claude/skills/fe-nhat-quan/SKILL.md` (bản trong cây làm việc); file Figma là `x4GNdTWzRdCTLPam1Oe5yU`
+(hệ thiết kế T-405), thêm **một page mới**; chữ trên bản vẽ chép nguyên từ skill, mỗi mục một khung đặt tên theo mã (L1…L10,
+U1…U8, bước) để chủ repo sửa và Claude đối chiếu ngược về `SKILL.md` — bản vẽ không phải owner, sửa trên Figma chỉ thành luật khi
+Claude đưa vào owner (CLAUDE.md §2, skill tự nói *"Luật mới phải vào owner trước"*). Không đổi file nào trong repo ngoài backlog.
+Thực hiện: Codex; người duyệt: Claude.
+
+**Đổi hướng 2026-12-08** (chủ repo): Codex dừng ở lần gọi Figma thứ hai vì gói Starter hết lượt (báo cáo
+`../lean_wt/_claude_logs/T-410/bao-cao.md`); chủ repo chọn *"làm trên htm cũng dc nhưng cần ghi rõ tên compoent và khoảng tên
+khoảng cách tên màu để tỗi dẽ sửa"*. Bản vẽ thành một file HTML ngoài repo `../lean_wt/_claude_logs/T-410/skill-fe-nhat-quan.html`
+(không thêm bản sao chữ của skill vào repo — một fact một owner). Claude đọc *"tên component, tên khoảng cách, tên màu"* là tên
+**thật** của FE: component trong `fe/src/components/ui/`, lớp khoảng cách Tailwind (`p-4`, `gap-2`…), token màu trong
+`fe/src/app/globals.css` (`card`, `muted-foreground`, `destructive`…) — mỗi khối trên trang hiện nhãn ghi ba thứ ấy. Acceptance
+dưới đây thay Acceptance Figma bên dưới nữa (giữ lại làm lịch sử).
+
+**Bàn giao 2026-12-08**: Codex làm (phiếu `../lean_wt/_claude_logs/T-410/phieu-html.md`, báo cáo `bao-cao-html.md`), Claude
+duyệt: tự chụp 1440 và 390 (`../lean_wt/_claude_logs/T-410/duyet/`), so chữ L1, L3, L5, L8, U2, U4, U8 với `SKILL.md` khớp
+nguyên văn, 35 `id` đủ B1–B6, L1–L10, U1–U8, không cuộn ngang ở 390. Chủ repo sửa bằng cách chỉ mã khối và nhãn; Claude đưa vào
+owner rồi vào skill (task mới).
+
+Acceptance (HTML):
+1. File HTML tự đứng (không tải gì từ mạng), mở được bằng trình duyệt; có đủ các vùng của Acceptance Figma 1 (đầu trang, Trước
+   khi sửa, Khuôn để đối chiếu, L1–L10, U1–U8 kèm hình U8 trước/sau, Chế độ rà soát, Cập nhật skill) và mọi mục khác của skill.
+2. Mỗi khối có `id` đúng mã (`L1`, `U8`, `B3`…) và một nhãn nhỏ ghi: tên component FE tương ứng, lớp khoảng cách, token màu
+   dùng; màu lấy từ biến CSS chép từ `globals.css` (cùng tên), có bảng chú giải token màu và thang khoảng cách ở đầu trang.
+3. Nhãn *Máy chặn* / *Mắt người* phân biệt bằng chữ, không chỉ màu; chữ khớp `SKILL.md` (Claude so ít nhất 5 mục).
+4. Claude chụp 1440 và 390; repo không đổi ngoài `work/backlog.md`; `./scripts/gate.sh` xanh.
+
+Acceptance:
+1. File Figma có page *Skill · fe-nhat-quan (T-410)* với sáu vùng: đầu trang (mục đích, nguồn, ngày), *Trước khi sửa* (6 bước
+   nối mũi tên), *Khuôn để đối chiếu*, *Checklist Logic* L1–L10, *Checklist UI/UX* U1–U8 (U8 kèm hình điện thoại 390 trước/sau
+   T-409), *Chế độ rà soát* (5 bước) và *Cập nhật skill khi dự án đổi*.
+2. Mỗi mục checklist một khung tên đúng mã, có câu hỏi, owner, cách kiểm; cách kiểm có nhãn *Máy chặn* / *Mắt người* phân biệt.
+3. Chữ khớp `SKILL.md` (Claude so ngẫu nhiên ít nhất 5 mục); dùng biến màu và component có sẵn của file, không mã màu rời.
+4. Ảnh chụp page ở `../lean_wt/_claude_logs/T-410/figma/`; báo cáo `bao-cao.md` có id page, id từng vùng.
+5. Repo không đổi ngoài `work/backlog.md`; `./scripts/gate.sh` xanh.
+
 <a id="t-525"></a>
 ### T-525 — Chủ quán không nhận ca vẫn lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền
 
@@ -4135,6 +4381,18 @@ Chữ bên trái thành nút mở ngăn chọn (QR-06). Nút + : đã có dòng 
 Acceptance: test `T-471` ở `fe/src/app/ban/qr-the-danh-sach.test.tsx` — (1) + thêm thẳng, không mở hộp thoại, đếm 1 rồi 2;
 (2) + của combo thêm thẳng; (3) bấm chữ bên trái mở ngăn chọn; test cũ của `fe/src/app/ban/` xanh; gate xanh.
 Phạm vi (`work/scope/T-471.txt`): `fe/src/app/ban/_components/thuc-don-khach.tsx`, `fe/src/app/ban/_components/thuc-don-khach.css`,
+`fe/src/app/ban/qr-the-danh-sach.test.tsx`, `work/backlog.md`.
+
+**Bản viết đầu của mục này, lúc việc còn mang nhầm mã T-470** (chuyển nguyên văn sang đây ở T-556, 2026-12-24):
+
+Lời chủ repo 2026-12-12, ở `/ban/3` dạng Thẻ: *"chia nút thêm vào giỏ thành 2 phần. phần bên tay phải là − 0 + khách khi vào nút +
+là chọn mua thêm số lượng luôn không vào mục detail pop up để chọn nhân. nếu khách muốn chọn nhân thì ấn vào nút detail bên trái"*.
+Cách làm (Claude quyết): chỉ màn QR, dạng Thẻ và Gọn (dạng Danh sách giữ nút + Thêm của QR-17; trang web `/dat-mon` không đổi).
+Chữ bên trái thành nút mở ngăn chọn (QR-06). Nút + : đã có dòng của món/combo thì cộng 1 vào dòng cuối, giữ lựa chọn khách đã chọn
+ở ngăn; chưa có thì thêm một phần với lựa chọn mặc định của menu (`chonNhom`) — không đặt mặc định mới. − giữ như cũ.
+Acceptance: test `T-470` ở `fe/src/app/ban/qr-the-danh-sach.test.tsx` — (1) + thêm thẳng, không mở hộp thoại, đếm 1 rồi 2;
+(2) + của combo thêm thẳng; (3) bấm chữ bên trái mở ngăn chọn; test cũ của `fe/src/app/ban/` xanh; gate xanh.
+Phạm vi (`work/scope/T-470.txt`): `fe/src/app/ban/_components/thuc-don-khach.tsx`, `fe/src/app/ban/_components/thuc-don-khach.css`,
 `fe/src/app/ban/qr-the-danh-sach.test.tsx`, `work/backlog.md`.
 
 <a id="t-465"></a>

@@ -412,5 +412,52 @@ check 'lượt sau: dòng mới rời sổ đứng trên các dòng rời trư�
   test "$(awk '/^## /{d=/rời sổ/} d && /^- /{print $3}' work/backlog_archive.md | head -2 | tr '\n' ' ')" = 'T-171 T-170 '
 check 'lượt sau: chỉ có một mục dòng rời sổ' test "$(grep -c 'id="done-roi-so"' work/backlog_archive.md)" -eq 1
 
+# T-556: việc tick thẳng ở Ready (T-420 ở sổ thật) cũng là việc đã xong.
+cat > work/backlog.md <<'EOF'
+## Ready
+
+- [ ] T-700 còn chờ · [chi tiết](#t-700)
+- [x] T-701 tick ở Ready · [chi tiết](#t-701)
+- [x] T-702 tick ở Ready, còn lát khác đang mở · [chi tiết](#t-702)
+
+## In Progress
+
+- [ ] T-702 lát hai
+- [x] T-703 tick ở In Progress
+
+## Done
+
+- [x] T-704 xong từ trước
+
+## Chi tiết — việc cần làm
+
+<a id="t-700"></a>
+### T-700 — Khối
+
+Nội dung T-700.
+
+<a id="t-701"></a>
+### T-701 — Khối
+
+Nội dung T-701.
+
+<a id="t-702"></a>
+### T-702 — Khối
+
+Nội dung T-702.
+EOF
+output="$(./scripts/archive-done.sh)"
+check 'tick ở Ready, chưa commit: giữ kèm lý do' has 'T-701 — chưa có commit mang mã, dòng tick cũng chưa commit'
+git add -A
+git -c core.hooksPath=/dev/null commit -qm 'nền: sổ có dòng tick ở Ready'
+output="$(./scripts/archive-done.sh --apply)"
+check 'tick ở Ready: dòng lên Done' \
+  test "$(awk '/^## /{d=($0=="## Done")} d && /^- /{print $3}' work/backlog.md | tr '\n' ' ')" = 'T-701 T-702 T-703 T-704 '
+check 'tick ở Ready: khối sang archive' grep -Fxq 'Nội dung T-701.' work/backlog_archive.md
+check 'tick ở Ready: việc chờ và việc còn lát mở giữ khối' \
+  sh -c 'grep -Fxq "Nội dung T-700." work/backlog.md && grep -Fxq "Nội dung T-702." work/backlog.md'
+check 'tick ở Ready: dòng chờ còn ở Ready' \
+  test "$(awk '/^## /{d=($0=="## Ready")} d && /^- /{print $3, $4}' work/backlog.md)" = '] T-700'
+
 if [ "$fails" -eq 0 ]; then echo 'archive-done.test: PASS'; exit 0; fi
 echo "archive-done.test: FAIL — $fails ca"; exit 1
