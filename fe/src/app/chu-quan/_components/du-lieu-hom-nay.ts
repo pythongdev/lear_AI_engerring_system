@@ -62,15 +62,9 @@ export function phaTu(readAt: string): Pha {
   const [h] = gioQuan.format(new Date(readAt)).split(":").map(Number);
   return h < 6 ? "truoc" : h < 11 ? "dang" : "cuoi";
 }
-export const tenPha: Record<Pha, string> = { truoc: "Trước giờ mở", dang: "Đang bán", cuoi: "Cuối buổi" };
-/** Thứ tự khối theo pha — bảng ORDER của bản thiết kế (Nhịp ngày từ QLN-15). Khối *Cuối buổi* từ QLN-13 mới có phần
- * nhắc lại ghi nhanh; các bước đóng ngày và tiền công thêm ở QLN-14. */
-export type MaKhoi = "now" | "nguoi" | "viec" | "nl" | "ghi" | "nhip" | "hq" | "cuoi" | "tt";
-export const thuTuKhoi: Record<Pha, MaKhoi[]> = {
-  truoc: ["now", "nguoi", "viec", "nl", "ghi", "nhip", "hq", "cuoi", "tt"],
-  dang: ["now", "nhip", "viec", "ghi", "nl", "nguoi", "hq", "cuoi", "tt"],
-  cuoi: ["now", "cuoi", "ghi", "tt", "hq", "nl", "viec", "nguoi", "nhip"],
-};
+/** Chỗ mà một dòng nhắc hay một bước đóng ngày dẫn tới; neo của các khối trên trang (T-551: thứ tự khối cố định theo bản thử v3). */
+export type MaKhoi = "nguoi" | "viec" | "nl" | "cuoi" | "tt";
+export const neoKhoi: Record<MaKhoi, string> = { nguoi: "#con-nguoi", viec: "#s-viec", nl: "#nguyen-lieu", cuoi: "#s-cuoi", tt: "#thoi-tiet" };
 
 // ---- Việc trong ngày bán: hạn thuộc `sale_date` theo giờ Việt Nam. ----
 const ngayQuan = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -112,8 +106,7 @@ export function canLamBayGio(v: {
   return dong;
 }
 
-// ---- QLN-17: giờ bán và thứ trong tuần cho đầu trang (giờ bán 06:00–11:00, shop-facts §1 — cùng mốc với phaTu). ----
-export const GIO_BAN = "06:00–11:00";
+// ---- QLN-17: thứ trong tuần cho đầu trang. ----
 const TEN_THU = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 export const tenThu = (ngay: string) => TEN_THU[new Date(`${ngay}T00:00:00Z`).getUTCDay()];
 

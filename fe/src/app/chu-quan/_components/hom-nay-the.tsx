@@ -1,10 +1,10 @@
 "use client";
 // QLN-17 (work/backlog_done/backlog-quan-ly-ngay.md): tám phần của bản thiết kế
-// docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html mà trang thật còn thiếu — chủ repo 2026-12-20
+// docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html mà trang thật còn thiếu (phần 1, 2 đã bỏ ở T-551) — chủ repo 2026-12-20
 // *"hãy làm đúng như thiết kế"*. Khối chỉ bày số backend trả; trình duyệt chỉ đếm dòng, so ngưỡng ngày đủ và nhóm
 // việc theo giờ hạn — không cộng tiền hay lượng. Ghi xong chỉ làm mất hiệu lực rồi đọc lại (ADR-102).
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Bell, Check, Clock, CloudRain, Eye, NotebookPen, Package, Send, User } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 import { loiGiaoViec, useDanhDau } from "./du-lieu-giao-viec";
 import {
-  doDaiThanh, mucDu, nhomViec, tenMucDu, type BieuTuong, type DongCanLam, type LoaiDong, type MaKhoi, type MucDu,
+  doDaiThanh, mucDu, neoKhoi, nhomViec, tenMucDu, type BieuTuong, type DongCanLam, type LoaiDong, type MucDu,
   type NhomViec, type Pha, type TinGioDen, type TongKetNgay, type ViecNgay,
 } from "./du-lieu-hom-nay";
 import { dinhDangTien } from "./khoi-doanh-thu-ky";
@@ -22,43 +22,6 @@ import { gioVietNam } from "./nhan-vien-hien-thi";
 
 const soThap = (chuoi: string) => chuoi.replace(".", ",");
 const luong = (chuoi: string, donVi: string | null) => `${soThap(chuoi)}${donVi ? ` ${donVi}` : ""}`;
-
-// ---- (1) Bốn ô số đầu trang: mỗi ô dẫn tới khối của nó. ----
-export type OSo = { nhan: string; so: string; phu: string; den: MaKhoi };
-export function TheSoDau({ o }: { o: OSo[] }) {
-  return <nav aria-label="Tóm tắt hôm nay" className="grid grid-cols-2 gap-2 max-sm:px-3">
-    {o.map((x, i) => <a key={x.nhan} href={`#s-${x.den}`}
-      className={`flex min-h-11 flex-col gap-1 rounded-xl border bg-card p-3 text-card-foreground no-underline ${i === 0 ? "border-brand" : ""}`}>
-      <span className="text-sm text-muted-foreground">{x.nhan}</span>
-      <strong className="text-xl font-semibold tabular-nums">{x.so}</strong>
-      <small className="text-sm text-muted-foreground">{x.phu}</small>
-    </a>)}
-  </nav>;
-}
-
-// ---- (2) Dải chip nhảy tới khối, khối đang xem có aria-current. ----
-const CHIP: { ma: MaKhoi; ten: string }[] = [
-  { ma: "now", ten: "Bây giờ" }, { ma: "nhip", ten: "Nhịp ngày" }, { ma: "nguoi", ten: "Người làm" }, { ma: "nl", ten: "Nguyên liệu" },
-  { ma: "viec", ten: "Việc giao" }, { ma: "ghi", ten: "Ghi nhanh" }, { ma: "hq", ten: "Hiệu quả" }, { ma: "cuoi", ten: "Cuối buổi" },
-];
-export function ThanhNhay({ soViecNgay }: { soViecNgay: number }) {
-  const [dang, setDang] = useState<MaKhoi>("now");
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) setDang(e.target.id.replace(/^s-/, "") as MaKhoi);
-    }), { rootMargin: "-140px 0px -60% 0px" });
-    CHIP.forEach((c) => { const el = document.getElementById(`s-${c.ma}`); if (el) io.observe(el); });
-    return () => io.disconnect();
-  }, []);
-  return <nav aria-label="Đi tới khối" className="sticky top-0 z-10 -mx-0 flex gap-2 overflow-x-auto bg-background py-2 max-sm:px-3">
-    {CHIP.map((c) => <a key={c.ma} href={`#s-${c.ma}`} aria-current={dang === c.ma ? "true" : undefined}
-      onClick={() => setDang(c.ma)}
-      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border bg-muted px-4 text-sm font-medium text-foreground no-underline aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground">
-      {c.ten}{c.ma === "now" && soViecNgay > 0 && <b className="rounded-full bg-brand px-2 text-sm text-brand-foreground">{soViecNgay}</b>}
-    </a>)}
-  </nav>;
-}
 
 // ---- (3) Cần làm bây giờ: biểu tượng (luôn kèm chữ), câu chính, dòng phụ, nút dẫn tới chỗ làm. ----
 const BIEU: Record<BieuTuong, typeof Bell> = { chuong: Bell, hop: Package, nguoi: User, may: CloudRain, "dong-ho": Clock, ghi: NotebookPen };
@@ -75,7 +38,7 @@ export function DanhSachCanLam({ dong }: { dong: DongCanLam[] }) {
         <p className="font-semibold">{d.chu}</p>
         {d.phu && <p className="text-sm text-muted-foreground">{d.phu}</p>}
       </div>
-      <a href={`#s-${d.den}`} className="inline-flex min-h-11 shrink-0 items-center px-2 font-semibold text-primary underline-offset-4 hover:underline"
+      <a href={neoKhoi[d.den]} className="inline-flex min-h-11 shrink-0 items-center px-2 font-semibold text-primary underline-offset-4 hover:underline"
         aria-label={`${d.nut}: ${d.chu}`}>{d.nut}</a>
     </li>;
   })}</ul>;

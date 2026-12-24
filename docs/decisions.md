@@ -10654,6 +10654,12 @@ nhánh `VH3` đã dùng.
 khối trên. Cách tính giờ về, tiền công và lời lãi chủ
 repo chốt cùng ngày (T-533, §8.6 điểm 11–14); thiết kế của phần ấy là ADR riêng viết ở `TQ3-17`. Các điểm khác giữ nguyên.
 
+**Sửa đổi 2026-12-24 (T-551).** Lời chủ repo: *"không cần làm tổng quan ui nữa, toàn bộ nội dung của tổng quan ui đã chuyển sang /chu-quan/hom-nay"*,
+rồi *"hãy làm /chu-quan/hom-nay giống với tong-quan-ui-ux-pro-max-v3.html, có thể làm backlog mới hoặc sửa backlog-tong-quan-v3"*. Trang dựng v3 là
+*Quản lý hôm nay*, không phải `/chu-quan`. Cách đọc của Claude, chưa phải lời: bốn khối việc mà v3 không vẽ (*Cần làm bây giờ*, *Việc giao*, *Ghi
+nhanh*, *Cuối buổi*) giữ là thẻ, đứng sau *Hiệu quả*, trước phần kỳ; thứ tự khối không đổi theo pha nữa; `/chu-quan` còn nguyên tới khi chủ repo
+quyết bỏ hay chuyển hướng.
+
 **Applies to:** `T-531` · `T-532` · `TQ3-01`…`TQ3-16` (`work/backlog-tong-quan-v3.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
 `docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan`, §6 hàng *Nhìn gọn*.
 

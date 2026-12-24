@@ -58,7 +58,8 @@ export function NhipNgayKhoi({ data, lucNay }: { data: NhipNgay; lucNay: string 
       </p>
     </div>
 
-    <table className="sr-only">
+    {/* Lớp ẩn đặt ở div: bảng không co theo sr-only nên từng làm trang tràn ngang ở 390 px (T-551). */}
+    <div className="sr-only"><table>
       <caption>Số đơn trung bình mỗi nửa giờ</caption>
       <thead><tr><th scope="col">Giờ</th><th scope="col">Đơn trung bình</th><th scope="col">Nhận ship</th><th scope="col">Giờ đông</th><th scope="col">Việc lúc vắng</th></tr></thead>
       <tbody>{data.slots.map((o) => <tr key={o.start}>
@@ -68,7 +69,7 @@ export function NhipNgayKhoi({ data, lucNay }: { data: NhipNgay; lucNay: string 
         <td>{dong(o) ? "Giờ đông" : "Không"}</td>
         <td>{vang(o) ? "Việc lúc vắng" : "Không"}</td>
       </tr>)}</tbody>
-    </table>
+    </table></div>
 
     {data.peak_from !== null && data.peak_to !== null && <p className="border-t pt-2">
       <b>Đông nhất {data.peak_from}–{data.peak_to}</b>

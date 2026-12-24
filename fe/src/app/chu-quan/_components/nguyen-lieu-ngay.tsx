@@ -3,7 +3,7 @@
 // gợi ý, tiền từng thứ là số backend trả (`supply` của kỳ day; không đổi theo kỳ); màn chỉ xếp nhóm và đếm thứ, không cộng tiền (I-025).
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
@@ -116,7 +116,8 @@ export function NganNguyenLieu({ supply, loc, doiLoc, dong }: { supply: Thu[]; l
   </NganDay>;
 }
 
-export function NguyenLieuNgay() {
+/** `them`: hàng mở ngăn riêng của màn, đứng cuối thẻ (T-551). */
+export function NguyenLieuNgay({ them }: { them?: ReactNode } = {}) {
   const q = useTongKetKy("day");
   const [loc, setLoc] = useState<LocNguyenLieu | null>(null);
   const supply = q.data?.supply;
@@ -143,6 +144,7 @@ export function NguyenLieuNgay() {
         </div>}
         {chua > 0 && <NutMoNgan onClick={() => setLoc("tat")}>{chua} thứ chưa tính được</NutMoNgan>}
         <NutMoNgan onClick={() => setLoc("tat")}>Tất cả {supply.length} thứ quán đang có</NutMoNgan>
+        {them}
       </TheKhoi>)}
     </div>
     {supply && loc && <NganNguyenLieu supply={supply} loc={loc} doiLoc={setLoc} dong={() => setLoc(null)} />}

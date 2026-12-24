@@ -25,7 +25,7 @@ này trong cùng thay đổi. Lane đã xong thì file chuyển vào `work/backl
 | `KC-01`…`KC-19` | trang Khoản chi | `work/backlog_done/backlog_KC.md` | T-363 |
 | `TQ-01`…`TQ-14` | trang Tổng quan theo kỳ | `work/backlog_done/backlog_TQ.md` | T-389 |
 | `TQG-01`…`TQG-10` | trang Tổng quan `/chu-quan`, bản thiết kế đầu | `work/backlog_done/backlog-tong-quan.md` | T-492 |
-| `TQ3-01`…`TQ3-23` | trang Tổng quan làm lại theo bản thử v3 | `work/backlog-tong-quan-v3.md` | T-531 |
+| `TQ3-01`…`TQ3-23` | trang Quản lý hôm nay làm lại theo bản thử Tổng quan v3 (đổi đích 2026-12-24, T-551) | `work/backlog-tong-quan-v3.md` | T-531 |
 | `NV-01`…`NV-16` | trang Nhân viên | `work/backlog_done/backlog_NV.md` | T-394 |
 | `NV2-01`…`NV2-09` | trang Nhân viên làm lại theo bản thử v2 | `work/backlog_done/backlog-nhan-vien-v2.md` | T-527 |
 | `QR-01`…`QR-17` | trang gọi món QR `/ban/[ma]` | `work/backlog_done/backlog-qr.md` | T-427 |

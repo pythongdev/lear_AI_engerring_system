@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — trang Tổng quan `/chu-quan` theo bản thử v3 (`TQ3-01`…`TQ3-23`)
+# Sổ mô tả — trang Quản lý hôm nay `/chu-quan/hom-nay` theo bản thử Tổng quan v3 (`TQ3-01`…`TQ3-23`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-23 bởi T-531**.
 Lane **TQ3**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
@@ -8,6 +8,20 @@ Lane **TQ3**. Mỗi entry là mô tả để giao bước, không phải lời c
 trang thật đang theo (T-510), chỉ để so. Mở ở 390 px, bật *Hiện tên các khối* để gọi đúng tên khối (`data-component`), thử cả
 hai *Lúc xem* (*Đang bán, 08:40* · *Hết giờ bán, 11:20*), sáng và tối, mọi ngăn. Từ lượt bốn, v3 đã theo
 lời *bàn đợi 10 phút*.
+
+<a id="luot-sau"></a>
+## Lượt sáu 2026-12-24 (T-551) — đích đổi sang *Quản lý hôm nay*, đọc trước mọi phần dưới
+
+Chủ repo thôi làm trang Tổng quan, muốn `/chu-quan/hom-nay` giống bản thử v3 ([ADR-175][adr] *Sửa đổi 2026-12-24*). Từ đây, chỗ nào trong
+sổ nói *Tổng quan*, `/chu-quan` hay `tong-quan.tsx` là nơi **đặt khối** thì đọc là *Quản lý hôm nay*, `/chu-quan/hom-nay`, `hom-nay.tsx`; test
+đặt ở `fe/src/app/chu-quan/hom-nay/`. Phần backend không đổi.
+
+- **T-551 đã dựng** thứ tự v3 bằng khối của TQ3-01…TQ3-04, cùng *Giờ có khách* (mức thường), *Hiệu quả hôm nay* và phần kỳ hai nút.
+- **TQ3-05** còn: bày đủ không gập, ngăn *Số người từng ngày*, ngăn *Đã nhập, đã dùng*. A1 đã xong ở trang mới; A5 bỏ, vì đã ở chính trang ấy.
+- **TQ3-13** còn: cột hôm nay chồng cột thường. **TQ3-14** thêm khối *Chuẩn bị ngày mai* sau *Thời tiết*, và nối bước *Đặt số tối thiểu cho mai*.
+- **TQ3-15** còn ba ô đầu khối và đề xuất theo ngày; giữ thẻ đánh giá từng người của trang. `CanChuY` không có ở trang mới nên A3 bỏ.
+- **TQ3-22, TQ3-23** thêm cột *Về*, *Tiền công* vào `ConNguoi`, tiền vào `NguyenLieuNgay`, và khối *Lời lãi trong ngày* ngay sau `ConNguoi`.
+- **TQ3-16** nghiệm thu `/chu-quan/hom-nay`. Bỏ hay chuyển hướng `/chu-quan` là câu chủ repo chưa trả lời; bước nào cũng không tự làm.
 
 <a id="luot-bon"></a>
 ## Lượt bốn và năm 2026-12-23 (T-532, T-533) — đọc trước khi nhận bước

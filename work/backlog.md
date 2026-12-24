@@ -127,6 +127,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-551 **Trang Quản lý hôm nay chưa giống bản thử Tổng quan v3** — L1 · Opus (FE), Claude, chủ repo yêu cầu 2026-12-24, trên các khối TQ3-01…TQ3-04 · [chi tiết](#t-551); **xong 2026-12-24**: mười hai khối theo thứ tự v3, lane TQ3 đổi đích sang `/chu-quan/hom-nay`
 - [x] TQ3-04 **Tổng quan chưa cho thấy ai đã đến và thời tiết hôm nay, ngày mai** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-03, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-04); **xong 2026-12-23**: khối Con người, khối Thời tiết, gỡ thẻ Người đang làm
 - [x] TQ3-03 **Nguyên liệu ở Tổng quan chưa chia phải mua ngay · mua thêm · đủ dùng** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-02, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-03); **xong 2026-12-23**: khối Nguyên liệu ba nhóm, ngăn bốn lọc ba dạng
 - [x] TQ3-02 **Tiền của ngày còn là một thẻ tạm tính và một kỳ, chưa thành khối đổi sang *Tổng kết ngày* khi hết giờ** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-02); **xong 2026-12-23**: khối Doanh thu hôm nay đổi thành Tổng kết ngày, ngăn Đã bán hôm nay
@@ -1013,6 +1014,21 @@ Không làm thì sổ tiếp tục phình và phiên nào cũng phải tìm từ
 - A6 — `work/backlog.md` dưới 300 KB; `./scripts/gate.sh --full` xanh.
 
 <a id="t-543"></a>
+<a id="t-551"></a>
+### T-551 — Quản lý hôm nay bày theo bản thử v3
+
+**Vì sao.** Chủ repo 2026-12-24 thôi làm trang Tổng quan và muốn `/chu-quan/hom-nay` giống `tong-quan-ui-ux-pro-max-v3.html`.
+
+**Acceptance.**
+- A1 — Khối của v3 đã đủ API đứng đúng thứ tự ở cả ba pha; khối việc cũ còn đủ, phần kỳ ở cuối.
+- A2 — Không mất thao tác nào: gửi giờ, tick công, báo nghỉ, việc giao, ghi nhanh, tiền công, thời tiết; ca chống gửi trùng vẫn xanh.
+- A3 — Mỗi nguồn đọc một lần khi mở trang; một nút đọc lại mọi nguồn; lối nhảy trong trang dẫn tới khối có thật.
+- A4 — 390 px sáng · tối, đang bán · hết giờ: không cuộn ngang, focus của ngăn đúng.
+- A5 — Sổ lane TQ3, ADR-175 và dòng §2 của màn trỏ đích mới.
+
+**Bằng chứng.** A1, A3: các ca *T-551* ở `fe/src/app/chu-quan/hom-nay/hom-nay.test.tsx`; A2: các ca `QLN-10`…`QLN-17` cùng file. A4: Playwright trên
+`next dev` với API giả, ảnh ở `../lean_wt/_claude_logs/T-551/anh/`. Chưa có người khác duyệt.
+
 ### T-543 — Chọn model và effort theo điều prompt yêu cầu
 
 **Vì sao.** Chủ repo 2026-12-24: *"tôi muốn mỗi prompt sẽ có yêu cầu dùng opus và sonnet với mỗi effort khác nhau, hãy làm guideline dựa trên yêu cầu của

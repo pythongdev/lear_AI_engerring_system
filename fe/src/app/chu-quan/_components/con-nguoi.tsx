@@ -3,7 +3,7 @@
 // không đếm danh sách người đã tick công. Nguồn nào lỗi thì cột của nguồn ấy nói chưa đọc được, không suy ra *chưa tick*.
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { NganDay } from "@/components/shared/ngan-day";
 
@@ -56,7 +56,8 @@ function NganViecNguoi({ ngay, dong }: { ngay: string; dong: () => void }) {
   </NganDay>;
 }
 
-export function ConNguoi() {
+/** `them`: hàng mở ngăn riêng của màn, đứng trước hàng *Việc từng người đã làm* (T-551). */
+export function ConNguoi({ them }: { them?: ReactNode } = {}) {
   const tongQuan = useTongQuan();
   const d = tongQuan.data;
   const ngay = d?.sale_date;
@@ -102,6 +103,7 @@ export function ConNguoi() {
               {congCua(n.person_id) && nghi.has(n.person_id) && <span className="block text-sm text-muted-foreground">có báo nghỉ</span>}
             </>} />;
           })}</ul>)}
+        {them}
         {ngay && <NutMoNgan onClick={() => setMo(true)}>Việc từng người đã làm</NutMoNgan>}
       </TheKhoi>
     </div>

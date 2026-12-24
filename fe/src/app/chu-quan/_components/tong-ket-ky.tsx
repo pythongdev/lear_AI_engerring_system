@@ -39,36 +39,41 @@ export function dongKy(ky: { from: string; to: string; days: number; previous_fr
   return `${nay} · so với ${khoang(ky.previous_from, ky.previous_to)}`;
 }
 
+/** Nơi bày phần kỳ: đường của trang, và có kỳ *Hôm nay* hay không. Trang có khối riêng cho ngày thì chỉ tuần và tháng (T-551). */
+export type NoiBay = { duong: string; ten: string; coNgay: boolean };
+const TREN_TONG_QUAN: NoiBay = { duong: "/chu-quan", ten: "Tổng kết theo kỳ", coNgay: true };
+
 // TQG-06: nút ba đoạn liền (bản thiết kế `BoChonKy`); vẫn `role="group"` + `aria-pressed` như BoChonLocCham.
-export function BoChonKy({ period }: { period: SummaryPeriodCode }) {
+export function BoChonKy({ period, tren = TREN_TONG_QUAN }: { period: SummaryPeriodCode; tren?: NoiBay }) {
   const router = useRouter();
-  return <div role="group" aria-label="Chọn kỳ tổng kết" className="grid w-full grid-cols-3 gap-1 rounded-xl bg-muted p-1 sm:w-90">
-    {cacKy.map((muc) => {
+  return <div role="group" aria-label="Chọn kỳ tổng kết" className={`grid w-full gap-1 rounded-xl bg-muted p-1 sm:w-90 ${tren.coNgay ? "grid-cols-3" : "grid-cols-2"}`}>
+    {cacKy.filter((muc) => tren.coNgay || muc.period !== "day").map((muc) => {
       const chon = muc.period === period;
       return <Button key={muc.ky} type="button" variant="ghost" aria-pressed={chon}
         className={`min-h-11 font-semibold ${chon ? "bg-card text-foreground shadow-sm hover:bg-card dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary" : "text-muted-foreground"}`}
-        onClick={() => router.replace(`/chu-quan?ky=${muc.ky}`)}>{muc.ten}</Button>;
+        onClick={() => router.replace(`${tren.duong}?ky=${muc.ky}`, ...(tren.coNgay ? [] : [{ scroll: false }]))}>{muc.ten}</Button>;
     })}
   </div>;
 }
 
 // T-510 (bản thử 2, chỗ đổi 5): tiêu đề và bộ chọn kỳ cùng một hàng từ 640 px.
-function DauKy({ id, children }: { id: string; children?: ReactNode }) {
+function DauKy({ id, ten, children }: { id: string; ten: string; children?: ReactNode }) {
   return <div className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${leChu}`}>
-    <h2 id={id} className="text-xl font-semibold">Tổng kết theo kỳ</h2>
+    <h2 id={id} className="text-xl font-semibold">{ten}</h2>
     {children}
   </div>;
 }
 
-function NoiDungTongKetKy({ id }: { id: string }) {
+function NoiDungTongKetKy({ id, tren }: { id: string; tren: NoiBay }) {
   const thamSo = useSearchParams();
-  const period = kyTheoUrl(thamSo.get("ky"));
+  const theoUrl = kyTheoUrl(thamSo.get("ky"));
+  const period = theoUrl === "day" && !tren.coNgay ? "week" : theoUrl;
   const query = useTongKetKy(period);
   const data = query.data;
   const ky = data?.period;
 
   return <div className="space-y-3">
-    <DauKy id={id}><BoChonKy period={period} /></DauKy>
+    <DauKy id={id} ten={tren.ten}><BoChonKy period={period} tren={tren} /></DauKy>
     <KhoiTrangThaiDoc dangTaiLanDau={query.isPending} chuTai="Đang đọc tổng kết kỳ…"
       dangCapNhat={!!data && query.isFetching} chuCapNhat="Đang cập nhật…"
       className={leChu} classNameCapNhat="text-sm text-muted-foreground"
@@ -102,9 +107,9 @@ function NoiDungTongKetKy({ id }: { id: string }) {
   </div>;
 }
 
-export function TongKetKy() {
+export function TongKetKy({ tren = TREN_TONG_QUAN }: { tren?: NoiBay } = {}) {
   const id = useId();
   return <section aria-labelledby={id} className="border-t pt-6">
-    <Suspense fallback={<><DauKy id={id} /><p role="status">Đang đọc tổng kết kỳ…</p></>}><NoiDungTongKetKy id={id} /></Suspense>
+    <Suspense fallback={<><DauKy id={id} ten={tren.ten} /><p role="status">Đang đọc tổng kết kỳ…</p></>}><NoiDungTongKetKy id={id} tren={tren} /></Suspense>
   </section>;
 }
