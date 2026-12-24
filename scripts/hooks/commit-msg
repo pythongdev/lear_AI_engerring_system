@@ -13,7 +13,8 @@
 # được giữa người gõ tay và git là đây.
 #
 # LUẬT — cố ý hẹp, chỉ chặn cái RỖNG NGHĨA, không chấm văn phong:
-#   1. Bỏ tiền tố `T-XXX: ` nếu có (CLAUDE.md §6 cho phép L0 không mang mã task).
+#   1. Bỏ tiền tố `<MÃ>: ` nếu có, mã của mọi lane chứ không chỉ `T-` (khuôn mã như LUẬT 5; CLAUDE.md §6 cho
+#      phép L0 không mang mã task).
 #   2. Phần mô tả còn lại phải có ≥ 2 từ và ≥ 8 ký tự.
 #      `dsfg` `adg` `ádg` `sdgf` `sdfg` — một từ, 3–4 ký tự — chết ở đây.
 #      `Fix typo` — hai từ, 8 ký tự — qua. Đó là mức thấp nhất còn nói được điều gì.
@@ -67,10 +68,7 @@ esac
 
 # Bỏ tiền tố mã task để chấm phần thật sự mô tả thay đổi.
 desc="$subject"
-case "$desc" in
-  T-[0-9][0-9][0-9]:*) desc="${desc#T-[0-9][0-9][0-9]:}" ;;
-  T-[0-9][0-9]:*)      desc="${desc#T-[0-9][0-9]:}" ;;
-esac
+if [[ "$desc" =~ ^[A-Z][A-Z0-9]*-[0-9]+: ]]; then desc="${desc#*:}"; fi
 desc="${desc#"${desc%%[![:space:]]*}"}"
 
 words="$(printf '%s\n' "$desc" | tr -s '[:space:]' '\n' | grep -c .)"

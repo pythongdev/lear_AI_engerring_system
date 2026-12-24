@@ -110,7 +110,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
-- [ ] T-559 **`gate.sh` ghi `FAIL` cho phần đã xanh khi một phần khác đỏ; bốn lỗi nhỏ ở script và hook** — L1 · Sonnet high, sau T-543 (nhánh ấy đang sửa cùng file), mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-559)
 - [ ] T-560 **Không lệnh nào báo thư viện có lỗ hổng: 15 lỗ hổng backend và 24 lỗ hổng frontend đều tìm ra bằng tay** — L1 · Sonnet high, sau T-539, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-560)
 - [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
 - [ ] T-562 **Repo công khai mà git không bỏ qua `.env` ở gốc và ở `be/`, và commit nhận cả file khoá riêng** — L1 · Sonnet medium, không gấp, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-562)
@@ -122,6 +121,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-559 **`gate.sh` ghi `FAIL` cho phần đã xanh khi một phần khác đỏ; bốn lỗi nhỏ ở script và hook** — L1 · Sonnet high, sau T-543 (nhánh ấy đang sửa cùng file), mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-559)
 - [x] T-558 **File scope cũ làm Gate 3 cho sửa 599 file không việc nào xin, `clean-up.sh` bỏ sót 43 file scope, `brief.sh` có lúc sát hạn 20 giây** — L1 · Sonnet high, làm được ngay, song song được với T-557, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-558)
 - [x] T-555 **Hai trang cùng bày một ngày bán: Tổng quan (`/chu-quan`) và Quản lý hôm nay** — L1 (FE) · Opus high, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-555); **xong 2026-12-24**: trang cũ bỏ, `/chu-quan` chuyển thẳng, mọi cảnh báo cũ có chỗ ở trang mới; chờ chủ repo xoá hai file rỗng
 - [x] T-554 **Sổ chưa ghi lời chủ repo: lãi ngày có trừ tiền thưởng, marketing và đồ mua không theo dõi số lượng** — L1 (chỉ tài liệu) · Opus, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-554); **xong 2026-12-24**: cả ba khoản đều trừ (§8.6 điểm 15), mở U-156 cho khoản chi lớn
@@ -555,6 +555,17 @@ cổng; ngưỡng hai từ, tám ký tự của Gate 8.
 - A4 — Dòng thứ ba có `!` ở `.claude/commands/commands.md` in ra đủ hai lệnh hook là `brief.sh` và `gate.sh --hook`; nay nó in `"command": "\"` hai lần vì mẫu dừng ở dấu nháy đầu.
 - A5 — Gate 8 bỏ mọi mã lane trước khi đếm chữ, không chỉ `T-`: `QLN-07: sua` bị từ chối, `QLN-07: sửa nút thu tiền` qua. Test cả hai.
 - A6 — `session-stats.sh` xếp câu mở đầu có mã của lane chưa biết tên, ví dụ `YEUTHICHMOI-02`, vào *mã/sổ việc*; `UTF-8` và `opus-5` thì không. Test cả ba.
+- A7 — `./scripts/gate.sh` xanh.
+
+**Kết quả** (2026-12-24, Claude, worktree `../lean_wt/T-559`, nhánh `T-559`):
+- A1 — Ca `7b` ở `gate.test.sh`: fe và be là `PASS`, db là `FAIL`, cả cổng thoát 2. File test đỏ (`[test] FAIL — …` của `verify.sh`) trước đây không được đọc là một phần báo đỏ; nay có dòng
+  `FAIL` riêng nêu tên file, nên fe xanh cũng giữ `PASS`.
+- A2 — Ca `7b`: thoát 1 mà chỉ có dòng `PASS` thì dòng ấy là `FAIL`. Ca 6 không sửa, vẫn xanh.
+- A3 — Bước *Node* và dòng header của nó đã bỏ; `git log --all -- package.json` rỗng.
+- A4 — Lệnh mới in đủ `brief.sh` và `gate.sh --hook`.
+- A5 — `commit-msg.test.sh`: `QLN-07: sua` bị từ chối, `QLN-07: sửa nút thu tiền` qua. Khuôn mã là khuôn của LUẬT 5.
+- A6 — Ca `5b` ở `session-stats.test.sh`: `YEUTHICHMOI-02` vào *mã/sổ việc*; `UTF-8`, `opus-5` thì không. `ADR-179` cùng các mã tài liệu khác cũng không: Claude tự chọn, để cách xếp cũ của
+  chúng không đổi. Trên bản ghi 30 ngày, bốn nhóm giữ nguyên số phiên.
 - A7 — `./scripts/gate.sh` xanh.
 
 <a id="t-560"></a>

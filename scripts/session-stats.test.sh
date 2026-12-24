@@ -105,6 +105,9 @@ ghi(d + '/dddddddd.jsonl', [
     nguoi('có nên sửa docs/prompt-guideline.md không'),
     may('d1', model='claude-sonnet-5-6'),
 ])
+for ten, cau in (('Phiên E', 'làm YEUTHICHMOI-02'), ('Phiên F', 'file này có phải UTF-8 không'),
+                 ('Phiên G', 'opus-5 với sonnet khác gì nhau'), ('Phiên H', 'giải thích ADR-179')):
+    ghi(d + '/lane/' + ten[-1] + '.jsonl', [{'type': 'ai-title', 'aiTitle': ten}, nguoi(cau), may('l1')])
 ghi(d + '/cccccccc.jsonl', [{'type': 'ai-title', 'aiTitle': 'Phiên cũ'}, nguoi('cũ', cu=20), may('c1')])
 PY
 python3 "$TMP/gia.py" "$TMP/ban-ghi"
@@ -138,6 +141,13 @@ run --days 30
 has "5 --days nới ra thì thấy phiên cũ" "Phiên cũ" "$OUT"
 run --days 0; eq "5 --days 0 bị từ chối" "2" "$?"
 run --la; eq "5 cờ lạ bị từ chối" "2" "$?"
+
+# 5b — mã của lane chưa biết tên (T-559), để ở thư mục riêng cho các số gộp ở trên không đổi
+OUT="$(SESSION_STATS_DIR="$TMP/ban-ghi/lane" bash "$SCRIPT" 2>&1)"
+eq "5b mã của lane lạ" "mã/sổ việc" "$(cell 'Phiên E' 3)"
+eq "5b UTF-8 không phải mã" "câu khác" "$(cell 'Phiên F' 3)"
+eq "5b opus-5 không phải mã" "câu khác" "$(cell 'Phiên G' 3)"
+eq "5b mã của tài liệu không phải mã việc" "câu khác" "$(cell 'Phiên H' 3)"
 
 # 6 — không có SESSION_STATS_DIR: thư mục suy từ gốc repo, gọi từ worktree nào cũng vậy
 R="$TMP/code/lean_x"

@@ -102,6 +102,9 @@ fi
 # cho phép so mã của Gate 1i); mọi dòng
 # khác là chi tiết. Exit khác 0 mà script không in dòng đỏ nào ⇒ thêm một dòng
 # FAIL ở đầu, để cổng đỏ không bao giờ trông như đạt.
+# Gate 1 gồm nhiều phần chung một mã thoát (T-559): khi có phần tự báo đỏ, phần tự báo đạt giữ PASS, để người
+# đọc không đi tìm lỗi ở phần không hỏng. Không phần nào tự báo đỏ mà vẫn thoát lỗi ⇒ chữ "đạt" không được tin,
+# dòng ấy là FAIL như ở mọi cổng khác.
 label() {
   printf '%s\n' "$5" | awk -v gate="$1" -v names="$2" -v script="$3" -v rc="$4" '
     function add(lab, name, text) {
@@ -109,6 +112,8 @@ label() {
       cur = n; if (lab == "FAIL") hadfail = 1
       if (lab == "PASS" || lab == "SKIP") last = n
     }
+    # dòng tự báo đạt: exit 0 là PASS; Gate 1 đỏ thì chờ tới END mới biết có phần nào khác báo đỏ không
+    function passed(name, text) { add(rc == 0 ? "PASS" : (gate == "Gate 1" ? "CHO" : "FAIL"), name, text) }
     BEGIN { cur = 0 }   # chi tiết trước dòng trạng thái đầu nằm ở det[0]
     function strip(t) { sub(/^[[:space:]]*(—|-|:)[[:space:]]*/, "", t); return t }
     /^[[:space:]]*$/ { next }
@@ -121,18 +126,23 @@ label() {
       nm = $0; sub(/^\[/, "", nm); sub(/\].*/, "", nm)
       t = $0; sub(/^\[[^]]*\] skipped[[:space:]]*/, "", t); add("SKIP", nm, strip(t)); next
     }
+    gate == "Gate 1" && /^\[[A-Za-z0-9._-]+\] FAIL/ {
+      nm = $0; sub(/^\[/, "", nm); sub(/\].*/, "", nm)
+      t = $0; sub(/^\[[^]]*\] FAIL/, "", t); red = 1; add("FAIL", nm, strip(t)); next
+    }
     /^\[[A-Za-z0-9._-]+\] (đã kiểm|CHƯA KIỂM)/ {
       nm = $0; sub(/^\[/, "", nm); sub(/\].*/, "", nm)
       t = $0; sub(/^\[[^]]*\] /, "", t); add(t ~ /^đã kiểm/ ? "PASS" : "NOTE", nm, t); next
     }
-    /^(NOTE|FAIL) / { add(substr($0, 1, 4), "", substr($0, 6)); next }
+    /^(NOTE|FAIL) / { if (/^FAIL/) red = 1; add(substr($0, 1, 4), "", substr($0, 6)); next }
     /^PASS / && gate == "Gate 1i" { add("PASS", "", substr($0, 6)); next }
     match($0, "^(" names "): ") {
       nm = substr($0, 1, RLENGTH - 2); t = substr($0, RLENGTH + 1)
-      if (t ~ /^(FAIL|ĐỎ)([[:space:]]|$)/)       { sub(/^(FAIL|ĐỎ)/, "", t); add("FAIL", nm, strip(t)) }
+      if (t ~ /^(FAIL|ĐỎ)([[:space:]]|$)/)       { sub(/^(FAIL|ĐỎ)/, "", t); red = 1; add("FAIL", nm, strip(t)) }
       else if (t ~ /^note([[:space:]]|:|$)/)     { sub(/^note/, "", t); add("NOTE", nm, strip(t)) }
       else if (t ~ /skipping\.?$/)               { sub(/,?[[:space:]]*skipping\.?$/, "", t); add("SKIP", nm, t) }
-      else if (t ~ /^(OK|xanh|PASS)([[:space:]]|$)/) { sub(/^(OK|xanh|PASS)/, "", t); add(rc == 0 ? "PASS" : "FAIL", nm, strip(t)) }
+      else if (t ~ /^(OK|xanh|PASS)([[:space:]]|$)/) { sub(/^(OK|xanh|PASS)/, "", t); passed(nm, strip(t)) }
+      else if (t ~ /(^| )PASS( |$)|đều qua\.?$/) passed(nm, t)   # "apigen PASS — …", "tất cả ca đều qua."
       else add(rc == 0 ? "PASS" : "FAIL", nm, t)
       next
     }
@@ -143,6 +153,7 @@ label() {
       } else hidden++
     }
     END {
+      for (i = 1; i <= n; i++) if (lab_[i] == "CHO") { lab_[i] = red ? "PASS" : "FAIL"; if (!red) hadfail = 1 }
       if (rc != 0 && !hadfail) {
         printf "%-4s  %-8s %s — thoát mã %s\n", "FAIL", gate, script, rc
         printf "%s", det[0]; det[0] = ""

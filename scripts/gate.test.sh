@@ -237,6 +237,36 @@ hasnt "7 không nói ẩn chi tiết"         "chi tiết ẩn"
 haserr "7 thời gian Gate 1 trên stderr" "    Gate 1: test 4s (1 file)"
 haserr "7 test chậm nhất trên stderr"   "    test chậm nhất: x.test.sh 4s"
 
+# 7b — Gate 1 đỏ vì một phần (T-559): phần tự báo đạt giữ PASS, chỉ phần hỏng là FAIL.
+r="$(newrepo vpart)"
+stub "$r" verify.sh 1 "fe-check: apigen PASS — schema.ts khớp hợp đồng
+fe-check: PASS
+be-check: PASS — mọi test backend đều đạt (42/42 gói)
+  ca đỏ của db
+db-check: FAIL — 2 ca đỏ"
+echo "y" >> "$r/code.txt"
+run "$r"
+rc "7b một phần đỏ thì cả cổng đỏ" 2
+labels "7b"
+has   "7b be xanh là PASS"              "PASS  Gate 1   be-check — mọi test backend đều đạt"
+has   "7b apigen xanh là PASS"          "PASS  Gate 1   fe-check — apigen PASS"
+has   "7b db đỏ là FAIL"                "FAIL  Gate 1   db-check — 2 ca đỏ"
+has   "7b chi tiết vẫn hiện"            "      ca đỏ của db"
+hasnt "7b không FAIL cho phần xanh"     "FAIL  Gate 1   be-check"
+stub "$r" verify.sh 1 "fe-check: PASS
+[test] /abs/scripts/x.test.sh
+  FAIL ca 2 — sai
+[test] FAIL — 1/3 file đỏ: x.test.sh"
+run "$r"
+rc "7b file test đỏ" 2
+has   "7b fe xanh, file test đỏ: fe là PASS" "PASS  Gate 1   fe-check"
+has   "7b nêu file test đỏ"             "FAIL  Gate 1   test — 1/3 file đỏ: x.test.sh"
+stub "$r" verify.sh 1 "be-check: PASS — mọi test backend đều đạt (42/42 gói)"
+run "$r"
+rc "7b không phần nào báo đỏ mà thoát 1" 2
+has   "7b khi ấy chữ PASS không được tin" "FAIL  Gate 1   be-check — mọi test backend"
+hasnt "7b không PASS nào cho Gate 1"    "PASS  Gate 1 "
+
 # 8 — Gate 7 (hook) chặn: FAIL trên stderr, exit giữ nguyên.
 r="$(newrepo g7)"
 stub "$r" check-commit-block.sh 2 "commit-block: turn này chưa giao nội dung commit (CLAUDE.md §6.1).

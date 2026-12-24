@@ -15,7 +15,6 @@
 #   qc-sh — docs/product/2-db/ present: db-check.sh --sh-only, the code conventions (QC-XX) that read be/ and
 #           fe/ and need no database. They run in every mode, clean tree included, because no stamp
 #           covers them; so a change in be/ does not cost a db-check.
-#   Node  — package.json at the root and npm installed: npm test / lint / build, each only if defined.
 # Heavy parts, minutes (T-536, ADR-178). Each is keyed by the content of the files it reads: content that
 # already passed — in any worktree, committed or not — is not run again, and a part left out without a stamp
 # always says CHƯA KIỂM, so green never hides an untested tree (F-092). scripts/gate-stamp.sh owns the stamps
@@ -77,12 +76,6 @@ be_static() {
   bash "$HERE/check-sqlcgen.sh"
 }
 
-node_scripts() {
-  npm test --if-present || return 1
-  npm run lint --if-present || return 1
-  npm run build --if-present
-}
-
 code_rules() {
   if [ -d docs/product/2-db ] && [ -f "$HERE/db-check.sh" ]; then
     echo "[qc] scripts/db-check.sh --sh-only"
@@ -105,10 +98,6 @@ static_steps() {
     echo "[fe] skipped — no fe/package.json"
   fi
   code_rules
-  if [ -f package.json ] && command -v npm >/dev/null 2>&1; then
-    echo "[Node] package scripts"
-    time_step node node_scripts
-  fi
 }
 
 # --- heavy -------------------------------------------------------------------

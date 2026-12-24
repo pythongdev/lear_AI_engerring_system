@@ -53,6 +53,9 @@ CUA_MAY = ('<task-notification>', '<local-command', '<command-name>', '<command-
            '<bash-', 'Stop hook feedback', 'Caveat:', 'This session is being continued')
 # "git commit", kể cả "git -C <thư mục> commit"; không tính "--no-commit" hay "git log ... commit".
 LENH_COMMIT = re.compile(r'''\bgit(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--no-pager))*\s+commit(?![\w-])''')
+# Mã việc của một lane chưa có tên trong loai_mo_dau: chữ HOA, gạch, hai hay ba chữ số. Mã của tài liệu (ADR, U, F…) và tên
+# chuẩn (UTF-16, ISO-…) cùng hình nhưng không phải việc.
+MA_LANE = re.compile(r'\b(?!(?:ADR|QC|QD|U|F|I|UTF|ISO|SHA)-)[A-Z][A-Z0-9]*-\d{2,3}(?![\w-])')
 LOAI = {'phieu': 'phiếu', 'ma': 'mã/sổ việc', 'trang': 'trang + ý muốn', 'khac': 'câu khác'}
 
 
@@ -70,7 +73,7 @@ def loai_mo_dau(x):
     dan = '<pasted_content' in x and len(x) > 600 and not re.search(r'make dev|command not found', t[:300])
     if dan or '_claude_logs' in t or re.search(r'\bdoc\b.*(tiep-tuc|handoff|prompt)', t):
         return 'phieu'
-    if re.search(r'backlog|\b(t|tkk|qln|kc|tq|vh|qr|yt|nv2?|dkl|tqg|vh3|tq3)-\d+|findings\.md', t):
+    if re.search(r'backlog|\b(t|tkk|qln|kc|tq|vh|qr|yt|nv2?|dkl|tqg|vh3|tq3)-\d+|findings\.md', t) or MA_LANE.search(x):
         return 'ma'
     if re.search(r'http://|\.html|/khach|/chu-quan|make dev', t):
         return 'trang'

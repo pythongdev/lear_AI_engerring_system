@@ -108,6 +108,9 @@ msg 0 "L1 có mã task"     "T-025: chặn subject rỗng nghĩa bằng commit-m
 msg 0 "L0 hai từ tối thiểu" "Fix typo"
 msg 0 "L0 không mã task"  "Sửa chính tả trong README"
 msg 0 "mã task hai chữ số" "T-25: sửa chính tả"
+msg 1 "mã của lane khác + một từ (T-559)" "QLN-07: sua"
+msg 1 "mã lane có chữ số + một từ"        "TQ3-05: sửa-hết-cả"
+msg 0 "mã của lane khác, mô tả đủ"        "QLN-07: sửa nút thu tiền"
 
 # Nội dung git tự sinh — không chấm.
 msg 0 "merge commit"  "Merge branch 'main' into merge_first_time"

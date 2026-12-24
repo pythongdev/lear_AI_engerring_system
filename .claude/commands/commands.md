@@ -13,7 +13,7 @@ Hook git, và hook phiên khai trong `.claude/settings.json`:
 
 !`grep -m1 -E '^# ' scripts/hooks/*`
 
-!`grep -o '"command": "[^"]*"' .claude/settings.json 2>/dev/null || echo "(không có settings.json)"`
+!`grep '"command":' .claude/settings.json 2>/dev/null || echo "(không có settings.json)"`
 
 ## Việc của bạn
 
