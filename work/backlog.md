@@ -464,6 +464,10 @@ dev đang chạy ở cổng 5433, tiến trình `make dev` của chủ repo.
 **Vì sao.** Chủ repo 2026-10-31 muốn trang `/dang-nhap` có nút Google cho khách, nhân viên và chủ quán, rồi trả lời U-111 ngày 2026-11-01. Thiết kế chốt ở ADR-135, bản mẫu HTML xong ở
 T-278 và T-280, nhưng ba lát thi công chưa bao giờ được mở. Hôm nay chỉ trang khách có nút Google (T-267).
 
+**Đã có mã nháp** (thấy 2026-12-24): Codex viết đủ ba lát ngày 2026-11-01 ở bốn worktree `T-278-google-*` mà không commit. Nay giữ ở nhánh `T-548-google-nhap`, commit
+`ef228644`: 83 file, nền `ab731b3d` (2026-11-03), mới build và vet backend, chưa chạy test hay db-check, chưa ai duyệt. Đọc trước khi làm lại từ đầu, nhưng đừng nhập thẳng: nền cũ gần hai tháng, và
+bản nháp sửa ADR-135 so với bản ở nhánh chung (liên kết người làm trỏ tới danh tính Google của khách, `customer_google_identity`, thay vì giữ `sub` riêng), chưa ai chốt chọn bên nào.
+
 **Đọc:** `docs/decisions.md` ADR-135, ADR-132, ADR-131 · `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` · `be/internal/khach/`, `be/internal/google/`,
 `be/internal/taikhoan/` · `fe/src/components/tai-khoan/form-dang-nhap.tsx` · I-033, I-035 ở `quality/invariants.md`.
 
