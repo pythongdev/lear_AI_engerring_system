@@ -81,8 +81,8 @@ export const hang = (active_orders: DonDangLam[] = []): K["CounterQueue"] => ({
 
 export const soKy = (p: Partial<K["PeriodSummaryNumbers"]> = {}): K["PeriodSummaryNumbers"] => ({
   revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 0 }, order_count: 0,
-  by_channel: (["table_session", "delivery", "pickup", "phone_preorder"] as const).map((group_code) => ({ group_code, total_vnd: 0 })),
-  best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0, revenue_per_work_day_vnd: null, orders_per_person: null, ...p,
+  by_channel: (["table_session", "delivery", "pickup", "phone_preorder"] as const).map((group_code) => ({ group_code, total_vnd: 0 , order_count: 0})),
+  sold_components: [], best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0, revenue_per_work_day_vnd: null, orders_per_person: null, ...p,
 });
 export const tongKet = (p: Partial<K["OwnerPeriodSummary"]> = {}): K["OwnerPeriodSummary"] => ({
   period: { code: "day", from: NGAY, to: NGAY, days: 1, previous_from: "2026-10-18", previous_to: "2026-10-18" },

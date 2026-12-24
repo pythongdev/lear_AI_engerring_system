@@ -21,10 +21,10 @@ function so(p: Partial<So> = {}): So {
   return {
     revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 0 }, order_count: 0,
     by_channel: [
-      { group_code: "table_session", total_vnd: 0 }, { group_code: "delivery", total_vnd: 0 },
-      { group_code: "pickup", total_vnd: 0 }, { group_code: "phone_preorder", total_vnd: 0 },
+      { group_code: "table_session", total_vnd: 0 , order_count: 0}, { group_code: "delivery", total_vnd: 0 , order_count: 0},
+      { group_code: "pickup", total_vnd: 0 , order_count: 0}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0},
     ],
-    best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0,
+    sold_components: [], best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0,
     revenue_per_work_day_vnd: null, orders_per_person: null, ...p,
   };
 }
@@ -128,8 +128,8 @@ describe("đề xuất cải thiện", () => {
       unreconciled_dates: ["2024-02-05", "2024-02-06"],
       current: so({ revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 900000 },
         by_channel: [
-          { group_code: "table_session", total_vnd: 100 }, { group_code: "delivery", total_vnd: 0 },
-          { group_code: "pickup", total_vnd: 0 }, { group_code: "phone_preorder", total_vnd: 0 },
+          { group_code: "table_session", total_vnd: 100 , order_count: 0}, { group_code: "delivery", total_vnd: 0 , order_count: 0},
+          { group_code: "pickup", total_vnd: 0 , order_count: 0}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0},
         ] }),
       proposals: [dx("R1"), dx("R2", { group_codes: ["table_session"] }), dx("R3", { supply_item_ids: [7] }),
         dx("R6", { dates: ["2024-02-05", "2024-02-06"] })],

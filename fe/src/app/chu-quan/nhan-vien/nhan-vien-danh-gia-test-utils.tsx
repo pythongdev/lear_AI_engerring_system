@@ -7,8 +7,8 @@ export type K = components["schemas"];
 export function duLieuNhanVienRong() {
   const soTong: K["PeriodSummaryNumbers"] = {
     revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 0 }, order_count: 0,
-    by_channel: (["table_session", "delivery", "pickup", "phone_preorder"] as const).map((group_code) => ({ group_code, total_vnd: 0 })),
-    best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0,
+    by_channel: (["table_session", "delivery", "pickup", "phone_preorder"] as const).map((group_code) => ({ group_code, total_vnd: 0 , order_count: 0})),
+    sold_components: [], best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0,
     revenue_per_work_day_vnd: null, orders_per_person: null,
   };
   return {

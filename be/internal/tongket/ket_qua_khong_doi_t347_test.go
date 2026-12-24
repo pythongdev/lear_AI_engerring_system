@@ -79,6 +79,11 @@ func TestI014_TongKetKetQuaKhongDoiT347(t *testing.T) {
 				// Hai trường TQ-04 thêm chỉ cửa theo kỳ đọc; cửa một ngày bỏ qua khi unmarshal vào Summary.
 				delete(sau, "order_count")
 				delete(sau, "by_channel")
+				// TQ3-09: như trên — sold_components và is_portion chỉ có ở cửa theo kỳ.
+				delete(sau, "sold_components")
+				for _, mon := range sau["best_sellers"].(map[string]any)["items"].([]any) {
+					delete(mon.(map[string]any), "is_portion")
+				}
 				// TQ-06: cửa một ngày bỏ work_days khi unmarshal vào Staff cũ.
 				for _, nguoi := range sau["staff"].([]any) {
 					delete(nguoi.(map[string]any), "work_days")

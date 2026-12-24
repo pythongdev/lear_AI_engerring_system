@@ -4372,6 +4372,32 @@ export interface components {
              * @description Tiền bill trừ hoàn của bill thuộc nhóm, có thể âm.
              */
             total_vnd: number;
+            /**
+             * Format: int64
+             * @description Số hoá đơn của nhóm (một phiên bàn một hoá đơn); bốn nhóm cộng lại bằng order_count của kỳ.
+             */
+            order_count: number;
+        };
+        SoldComponent: {
+            /** Format: int64 */
+            menu_component_id: number;
+            /** @description Tên hiện tại của thành phần (Bánh cuốn, Trứng tái, Giò…). */
+            name: string;
+            /** Format: int64 */
+            quantity: number;
+        };
+        PeriodBestSellers: {
+            items: components["schemas"]["PeriodSummaryItem"][];
+            combos: components["schemas"]["SummaryCombo"][];
+        };
+        PeriodSummaryItem: {
+            /** Format: int64 */
+            menu_item_id: number;
+            name: string;
+            /** Format: int64 */
+            quantity: number;
+            /** @description Món là một suất — có từ hai loại thành phần trở lên; false là món lẻ (shop-facts §4.5). Không suy theo tên. */
+            is_portion: boolean;
         };
         PeriodSummaryStaff: {
             /** Format: int64 */
@@ -4399,7 +4425,9 @@ export interface components {
             order_count: number;
             /** @description Đúng thứ tự table_session, delivery, pickup, phone_preorder; mỗi nhóm xuất hiện một lần. */
             by_channel: components["schemas"]["ChannelRevenue"][];
-            best_sellers: components["schemas"]["SummaryBestSellers"];
+            best_sellers: components["schemas"]["PeriodBestSellers"];
+            /** @description Số cái theo thành phần đã chụp của đúng tập đơn best_sellers đang đếm (có hoá đơn trong kỳ, không huỷ), kể cả suất trong combo; xếp số cái giảm dần rồi menu_component_id tăng dần; rỗng là []. */
+            sold_components: components["schemas"]["SoldComponent"][];
             /** @description Xếp theo person_id tăng dần; không điểm, không hạng; rỗng là []. */
             staff: components["schemas"]["PeriodSummaryStaff"][];
             /**

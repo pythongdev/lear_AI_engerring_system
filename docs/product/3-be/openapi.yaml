@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.129.0
+  version: 0.130.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -8350,7 +8350,7 @@ components:
     ChannelRevenue:
       type: object
       additionalProperties: false
-      required: [group_code, total_vnd]
+      required: [group_code, total_vnd, order_count]
       properties:
         group_code:
           type: string
@@ -8359,6 +8359,56 @@ components:
           type: integer
           format: int64
           description: Tiền bill trừ hoàn của bill thuộc nhóm, có thể âm.
+        order_count:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Số hoá đơn của nhóm (một phiên bàn một hoá đơn); bốn nhóm cộng lại bằng order_count của kỳ.
+    SoldComponent:
+      type: object
+      additionalProperties: false
+      required: [menu_component_id, name, quantity]
+      properties:
+        menu_component_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+          description: Tên hiện tại của thành phần (Bánh cuốn, Trứng tái, Giò…).
+        quantity:
+          type: integer
+          format: int64
+          minimum: 1
+    PeriodBestSellers:
+      type: object
+      additionalProperties: false
+      required: [items, combos]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodSummaryItem'
+        combos:
+          type: array
+          items:
+            $ref: '#/components/schemas/SummaryCombo'
+    PeriodSummaryItem:
+      type: object
+      additionalProperties: false
+      required: [menu_item_id, name, quantity, is_portion]
+      properties:
+        menu_item_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        quantity:
+          type: integer
+          format: int64
+          minimum: 1
+        is_portion:
+          type: boolean
+          description: Món là một suất — có từ hai loại thành phần trở lên; false là món lẻ (shop-facts §4.5). Không suy theo tên.
     PeriodSummaryStaff:
       type: object
       additionalProperties: false
@@ -8396,7 +8446,7 @@ components:
     PeriodSummaryNumbers:
       type: object
       additionalProperties: false
-      required: [revenue, order_count, by_channel, best_sellers, staff, people, work_days, revenue_per_work_day_vnd, orders_per_person]
+      required: [revenue, order_count, by_channel, sold_components, best_sellers, staff, people, work_days, revenue_per_work_day_vnd, orders_per_person]
       properties:
         revenue:
           $ref: '#/components/schemas/PeriodRevenue'
@@ -8412,7 +8462,14 @@ components:
           items:
             $ref: '#/components/schemas/ChannelRevenue'
         best_sellers:
-          $ref: '#/components/schemas/SummaryBestSellers'
+          $ref: '#/components/schemas/PeriodBestSellers'
+        sold_components:
+          type: array
+          description: >-
+            Số cái theo thành phần đã chụp của đúng tập đơn best_sellers đang đếm (có hoá đơn trong kỳ, không huỷ), kể cả
+            suất trong combo; xếp số cái giảm dần rồi menu_component_id tăng dần; rỗng là [].
+          items:
+            $ref: '#/components/schemas/SoldComponent'
         staff:
           type: array
           description: Xếp theo person_id tăng dần; không điểm, không hạng; rỗng là [].

@@ -87,7 +87,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="ready"></a>
 ## Ready
 - [ ] TQ3-05 **Phần tuần và tháng còn khối gập và lẫn kỳ một ngày** — L1 · Sonnet high, Codex làm, Claude duyệt, đủ API, sau TQ3-04, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-05)
-- [ ] TQ3-09 **Backend chưa trả số bánh · trứng · giò đã bán, số đơn mỗi kênh và cờ suất hay món lẻ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-09)
 - [ ] TQ3-10 **Chưa có cửa đọc món nên chuẩn bị cho ngày mai** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-10)
 - [ ] TQ3-11 **Chưa có cửa đọc đề xuất theo ngày, bảy luật N1–N7** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, TQ3-10, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-11)
 - [ ] TQ3-12 **Doanh thu chưa có ba ô bánh · trứng · giò, số đơn mỗi kênh và chia suất · món lẻ** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-02, TQ3-05, TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-12)
@@ -117,6 +116,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] TQ3-09 **Backend chưa trả số bánh · trứng · giò đã bán, số đơn mỗi kênh và cờ suất hay món lẻ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-09)
 - [x] TQ3-08 **`GET /day-rhythm` chưa trả số đơn của chính ngày ấy theo nửa giờ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-07, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-08)
 - [x] TQ3-07 **Backend chưa trả tổng tiền mua theo gợi ý** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-06, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-07)
 - [x] TQ3-06 **Chưa có cửa đọc số tối thiểu của một ngày bất kỳ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, song song được với TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-06)

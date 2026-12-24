@@ -33,10 +33,10 @@ function tongKet(supply: Thu[], proposals: TongKet["proposals"] = []): TongKet {
   const so: TongKet["current"] = {
     revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 0 }, order_count: 1,
     by_channel: [
-      { group_code: "table_session", total_vnd: 0 }, { group_code: "delivery", total_vnd: 0 },
-      { group_code: "pickup", total_vnd: 0 }, { group_code: "phone_preorder", total_vnd: 0 },
+      { group_code: "table_session", total_vnd: 0 , order_count: 0}, { group_code: "delivery", total_vnd: 0 , order_count: 0},
+      { group_code: "pickup", total_vnd: 0 , order_count: 0}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0},
     ],
-    best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0,
+    sold_components: [], best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0,
     revenue_per_work_day_vnd: null, orders_per_person: null,
   };
   return {

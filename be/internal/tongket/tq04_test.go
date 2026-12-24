@@ -145,7 +145,13 @@ func TestQC14_MonBanChayKhoangVaKyRong(t *testing.T) {
 	runFixture(t, tx, revenueFixture)
 	runFixture(t, tx, bestStaffFixture)
 	r := newRepository(tx)
-	if got, want := readKhoang(t, r, "2186-05-01", "2186-05-01").BestSellers, readSummary(t, tx, "2186-05-01").BestSellers; !reflect.DeepEqual(got, want) {
+	// Kỳ thêm cờ suất (TQ3-09); phần còn lại phải bằng từng dòng.
+	banChay := readKhoang(t, r, "2186-05-01", "2186-05-01").BestSellers
+	got := BestSellers{Combos: banChay.Combos}
+	for _, mon := range banChay.Items {
+		got.Items = append(got.Items, mon.Item)
+	}
+	if want := readSummary(t, tx, "2186-05-01").BestSellers; !reflect.DeepEqual(got, want) {
 		t.Fatalf("món bán chạy một ngày lệch: %+v / %+v", got, want)
 	}
 	empty := readKhoang(t, r, "2190-01-01", "2190-01-31")

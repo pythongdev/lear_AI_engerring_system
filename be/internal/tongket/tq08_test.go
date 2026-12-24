@@ -14,7 +14,7 @@ import (
 func i32(v int32) *int32 { return &v }
 
 func kenhSo(ts, dl, pu, ph int64) []KenhDoanhThu {
-	return []KenhDoanhThu{{"table_session", ts}, {"delivery", dl}, {"pickup", pu}, {"phone_preorder", ph}}
+	return []KenhDoanhThu{{GroupCode: "table_session", TotalVnd: ts}, {GroupCode: "delivery", TotalVnd: dl}, {GroupCode: "pickup", TotalVnd: pu}, {GroupCode: "phone_preorder", TotalVnd: ph}}
 }
 
 func soKy(total int64, ch []KenhDoanhThu) KySo {

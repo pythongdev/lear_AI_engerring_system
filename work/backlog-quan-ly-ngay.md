@@ -288,6 +288,8 @@ type như TQ3-06.
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/`, hợp đồng và type như TQ3-06.
 
+**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.130.0`; test `TestQC14_SoCaiDaBanDonMoiKenhVaCoSuat` viết trước. Test T-347 chỉ thêm hai dòng bỏ qua trường mới của cửa theo kỳ, như TQ-04, TQ-06 đã làm; số cũ không đổi. Cờ suất đọc theo cấu tạo món hiện tại. Chưa duyệt độc lập.
+
 <a id="tq3-10"></a>
 ## TQ3-10 — BE: món nên chuẩn bị cho ngày mai
 

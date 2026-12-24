@@ -19,10 +19,10 @@ function so(p: Partial<So> = {}): So {
     revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 0 },
     order_count: 0,
     by_channel: [
-      { group_code: "table_session", total_vnd: 0 }, { group_code: "delivery", total_vnd: 0 },
-      { group_code: "pickup", total_vnd: 0 }, { group_code: "phone_preorder", total_vnd: 0 },
+      { group_code: "table_session", total_vnd: 0 , order_count: 0}, { group_code: "delivery", total_vnd: 0 , order_count: 0},
+      { group_code: "pickup", total_vnd: 0 , order_count: 0}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0},
     ],
-    best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0,
+    sold_components: [], best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0,
     revenue_per_work_day_vnd: null, orders_per_person: null, ...p,
   };
 }
@@ -65,16 +65,16 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
         revenue: { table_session_vnd: 1000000, standalone_vnd: 334000, refunds_vnd: 100000, total_vnd: 1234000 },
         order_count: 7,
         by_channel: [
-          { group_code: "table_session", total_vnd: 900000 }, { group_code: "delivery", total_vnd: -20000 },
-          { group_code: "pickup", total_vnd: 354000 }, { group_code: "phone_preorder", total_vnd: 0 },
+          { group_code: "table_session", total_vnd: 900000 , order_count: 0}, { group_code: "delivery", total_vnd: -20000 , order_count: 0},
+          { group_code: "pickup", total_vnd: 354000 , order_count: 0}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0},
         ],
       }),
       previous: so({
         revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 1000000 },
         order_count: 5,
         by_channel: [
-          { group_code: "phone_preorder", total_vnd: 0 }, { group_code: "pickup", total_vnd: 400000 },
-          { group_code: "delivery", total_vnd: 100000 }, { group_code: "table_session", total_vnd: 500000 },
+          { group_code: "phone_preorder", total_vnd: 0 , order_count: 0}, { group_code: "pickup", total_vnd: 400000 , order_count: 0},
+          { group_code: "delivery", total_vnd: 100000 , order_count: 0}, { group_code: "table_session", total_vnd: 500000 , order_count: 0},
         ],
       }),
     }));
@@ -153,8 +153,8 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
   });
 
   it("món bán chạy theo thứ tự backend; rỗng có chữ", () => {
-    bay(tongKet({ current: so({ best_sellers: {
-      items: [{ menu_item_id: 2, name: "Bánh cuốn", quantity: 40 }, { menu_item_id: 1, name: "Giò", quantity: 9 }],
+    bay(tongKet({ current: so({ sold_components: [], best_sellers: {
+      items: [{ menu_item_id: 2, name: "Bánh cuốn", quantity: 40, is_portion: false }, { menu_item_id: 1, name: "Giò", quantity: 9, is_portion: false }],
       combos: [{ menu_combo_id: 3, name: "Đầy đủ trứng chín", quantity: 12 }],
     } }) }));
     const banChay = within(screen.getByRole("region", { name: "Món bán chạy" }));

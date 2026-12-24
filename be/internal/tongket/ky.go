@@ -29,8 +29,27 @@ type KyRevenue struct {
 }
 
 type KenhDoanhThu struct {
-	GroupCode string `json:"group_code"`
-	TotalVnd  int64  `json:"total_vnd"`
+	GroupCode  string `json:"group_code"`
+	TotalVnd   int64  `json:"total_vnd"`
+	OrderCount int64  `json:"order_count"`
+}
+
+// ThanhPhanBan là số cái bếp đã làm ra cho các đơn đã bán, theo thành phần đã chụp (TQ3-09).
+type ThanhPhanBan struct {
+	MenuComponentID int64  `json:"menu_component_id"`
+	Name            string `json:"name"`
+	Quantity        int64  `json:"quantity"`
+}
+
+// MonKy thêm cờ suất vào Item; cửa một ngày giữ nguyên hình Item (TQ3-09).
+type MonKy struct {
+	Item
+	IsPortion bool `json:"is_portion"`
+}
+
+type BanChayKy struct {
+	Items  []MonKy `json:"items"`
+	Combos []Combo `json:"combos"`
 }
 
 type NguoiKy struct {
@@ -48,7 +67,8 @@ type KySo struct {
 	Revenue              KyRevenue      `json:"revenue"`
 	OrderCount           int64          `json:"order_count"`
 	ByChannel            []KenhDoanhThu `json:"by_channel"`
-	BestSellers          BestSellers    `json:"best_sellers"`
+	SoldComponents       []ThanhPhanBan `json:"sold_components"`
+	BestSellers          BanChayKy      `json:"best_sellers"`
 	Staff                []NguoiKy      `json:"staff"`
 	People               int64          `json:"people"`
 	WorkDays             int64          `json:"work_days"`

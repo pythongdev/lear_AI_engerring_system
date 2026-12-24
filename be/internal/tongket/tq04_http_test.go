@@ -189,7 +189,7 @@ END $$;`)
 		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days", "purchase_total")
 		tq04Object(t, top["period"], "code", "from", "to", "previous_from", "previous_to", "days")
 		for _, key := range []string{"current", "previous"} {
-			so := tq04Object(t, top[key], "revenue", "order_count", "by_channel", "best_sellers", "staff", "people", "work_days", "revenue_per_work_day_vnd", "orders_per_person")
+			so := tq04Object(t, top[key], "revenue", "order_count", "by_channel", "sold_components", "best_sellers", "staff", "people", "work_days", "revenue_per_work_day_vnd", "orders_per_person")
 			tq04Object(t, so["revenue"], "table_session_vnd", "standalone_vnd", "refunds_vnd", "total_vnd")
 			best := tq04Object(t, so["best_sellers"], "items", "combos")
 			if string(best["items"]) != "[]" || string(best["combos"]) != "[]" {
@@ -204,7 +204,7 @@ END $$;`)
 				t.Fatalf("cần bốn nhóm: %s", so["by_channel"])
 			}
 			for i, group := range groups {
-				g := tq04Object(t, group, "group_code", "total_vnd")
+				g := tq04Object(t, group, "group_code", "total_vnd", "order_count")
 				if string(g["group_code"]) != strconv.Quote(codes[i]) || (i > 0 && string(g["total_vnd"]) != "0") {
 					t.Fatalf("nhóm thứ %d: %s", i, group)
 				}

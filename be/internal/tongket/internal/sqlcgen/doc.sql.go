@@ -38,7 +38,9 @@ WITH bills AS (
  UNION ALL SELECT 3, 'pickup'
  UNION ALL SELECT 4, 'phone_preorder'
 ), channels AS (
- SELECT g.position, g.group_code, coalesce(sum(a.amount_vnd),0)::bigint AS total_vnd
+ -- TQ3-09: đơn là hoá đơn, cùng phép đếm với order_count của cả khoảng.
+ SELECT g.position, g.group_code, coalesce(sum(a.amount_vnd),0)::bigint AS total_vnd,
+        (SELECT count(*) FROM bills b WHERE b.group_code = g.group_code) AS order_count
  FROM channel_groups g
  LEFT JOIN channel_amounts a ON a.group_code = g.group_code
  GROUP BY g.position, g.group_code
@@ -48,8 +50,16 @@ WITH bills AS (
  UNION
  SELECT o.id FROM bills b JOIN sales_order o ON o.table_session_id = b.table_session_id
  WHERE o.status <> 'cancelled'
+), sold_components AS (
+ -- TQ3-09: thành phần đã chụp của đúng tập orders; dòng con của combo giữ số suất đã nhân sẵn.
+ SELECT c.menu_component_id, m.name, sum(l.quantity::bigint * c.quantity)::bigint AS quantity
+ FROM order_line l JOIN orders o ON o.id = l.sales_order_id
+ JOIN order_line_component c ON c.order_line_id = l.id JOIN menu_component m ON m.id = c.menu_component_id
+ GROUP BY c.menu_component_id, m.name
 ), items AS (
- SELECT l.menu_item_id, m.name, sum(l.quantity)::bigint AS quantity
+ -- is_portion: bếp làm ra từ hai loại thứ trở lên (shop-facts §4.5), không suy theo tên.
+ SELECT l.menu_item_id, m.name, sum(l.quantity)::bigint AS quantity,
+        (SELECT count(*) FROM menu_item_component c WHERE c.menu_item_id = l.menu_item_id) >= 2 AS is_portion
  FROM order_line l JOIN orders o ON o.id = l.sales_order_id JOIN menu_item m ON m.id = l.menu_item_id
  GROUP BY l.menu_item_id, m.name
 ), combos AS (
@@ -89,7 +99,8 @@ SELECT jsonb_build_object(
    'standalone_vnd',standalone_vnd,'refunds_vnd',refunds_vnd,
    'total_vnd',table_session_vnd + standalone_vnd - refunds_vnd) FROM revenue),
  'order_count', (SELECT count(*) FROM bills),
- 'by_channel', (SELECT jsonb_agg(jsonb_build_object('group_code',group_code,'total_vnd',total_vnd) ORDER BY position) FROM channels),
+ 'by_channel', (SELECT jsonb_agg(jsonb_build_object('group_code',group_code,'total_vnd',total_vnd,'order_count',order_count) ORDER BY position) FROM channels),
+ 'sold_components', coalesce((SELECT jsonb_agg(to_jsonb(s) ORDER BY quantity DESC, menu_component_id) FROM sold_components s),'[]'::jsonb),
  'best_sellers', jsonb_build_object(
    'items', coalesce((SELECT jsonb_agg(to_jsonb(i) ORDER BY quantity DESC, menu_item_id) FROM items i),'[]'::jsonb),
    'combos', coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY quantity DESC, menu_combo_id) FROM combos c),'[]'::jsonb)),

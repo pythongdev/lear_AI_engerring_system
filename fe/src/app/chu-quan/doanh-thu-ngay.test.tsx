@@ -11,10 +11,10 @@ afterEach(() => { cleanup(); focusManager.setFocused(undefined); });
 const tienKy = (total_vnd: number) => ({ table_session_vnd: total_vnd, standalone_vnd: 0, refunds_vnd: 0, total_vnd });
 const nay = soKy({
   revenue: tienKy(2_850_000), order_count: 41,
-  by_channel: [{ group_code: "table_session", total_vnd: 2_000_000 }, { group_code: "delivery", total_vnd: 500_000 },
-    { group_code: "pickup", total_vnd: 350_000 }, { group_code: "phone_preorder", total_vnd: 0 }],
-  best_sellers: { items: [{ menu_item_id: 5, name: "Bánh cuốn", quantity: 80 }, { menu_item_id: 1, name: "Suất trứng chín", quantity: 40 },
-    { menu_item_id: 2, name: "Suất giò", quantity: 20 }, { menu_item_id: 3, name: "Canh", quantity: 7 }],
+  by_channel: [{ group_code: "table_session", total_vnd: 2_000_000 , order_count: 0}, { group_code: "delivery", total_vnd: 500_000 , order_count: 0},
+    { group_code: "pickup", total_vnd: 350_000 , order_count: 0}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0}],
+  sold_components: [], best_sellers: { items: [{ menu_item_id: 5, name: "Bánh cuốn", quantity: 80, is_portion: false }, { menu_item_id: 1, name: "Suất trứng chín", quantity: 40, is_portion: true },
+    { menu_item_id: 2, name: "Suất giò", quantity: 20, is_portion: true }, { menu_item_id: 3, name: "Canh", quantity: 7, is_portion: false }],
   combos: [{ menu_combo_id: 9, name: "Combo sáng", quantity: 3 }] },
 });
 const ky = (p = {}) => tongKet({ current: nay, previous: soKy({ revenue: tienKy(3_000_000) }), unreconciled_dates: [NGAY], ...p });
