@@ -112,3 +112,12 @@ func (r repository) docSoNguyenLieuKy(ctx context.Context, from, to string) ([]S
 	}
 	return out, nil
 }
+
+func (r repository) docDangBan(ctx context.Context) ([]dangBan, error) {
+	rows, err := r.q.DocDangBan(ctx)
+	out := make([]dangBan, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, dangBan{loai: row.Loai, id: row.ID, ten: row.Name, isPortion: row.IsPortion})
+	}
+	return out, err
+}

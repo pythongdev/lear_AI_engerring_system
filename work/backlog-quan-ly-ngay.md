@@ -305,6 +305,8 @@ type như TQ3-06.
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/` hoặc gói mới Claude chọn lúc viết phiếu,
 hợp đồng và type như TQ3-06.
 
+**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.131.0`, cửa `GET /next-day-prep`; ba test `ChuanBiNgayMai` viết trước. *Ngày có bán* là ngày có hoá đơn (ADR-175 *Sửa đổi 2026-12-24*). Mọi món đang bán đều có dòng, kể cả số 0. Chưa duyệt độc lập.
+
 <a id="tq3-11"></a>
 ## TQ3-11 — BE: đề xuất theo ngày, bảy luật N1–N7
 

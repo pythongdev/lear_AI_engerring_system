@@ -10684,6 +10684,11 @@ thiếu được thêm, là chọn của Claude: hàng *Đơn giao, đến lấy
 lỗi; tên từng thứ ở dòng *nguyên liệu cần kiểm tra*; câu kênh bán giảm (R2) của ngày, ngoài mặt trang chỉ nói từ 11:00 vì trước đó so nửa ngày
 với cả ngày hôm qua thì kênh nào cũng giảm. Ở điểm 2, *chỉ cho `/chu-quan`* đọc là chỉ cho `/chu-quan/hom-nay`.
 
+**Sửa đổi 2026-12-24 (TQ3-10, thiết kế của Claude).** *Món nên chuẩn bị cho mai* (chủ repo chốt trung bình bốn ngày cùng thứ, U-153): ngày mẫu theo
+ADR-165 điểm 1, nhưng *ngày có bán* ở đây là ngày có ít nhất một **hoá đơn**, không phải một đơn trong 06:00–11:00, vì số cái đếm theo hoá đơn của
+tổng kết kỳ; tử và mẫu phải cùng một tập ngày. Danh sách gồm mọi món, combo **đang bán** kể cả số 0; thành phần đếm cả phần từng làm cho món
+nay đã ngừng.
+
 **Applies to:** `T-531` · `T-532` · `T-551` · `T-555` · `TQ3-01`…`TQ3-16` (`work/backlog-quan-ly-ngay.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
 `docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.
 

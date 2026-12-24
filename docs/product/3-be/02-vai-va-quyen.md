@@ -120,6 +120,9 @@ bằng `unauthenticated`; người ngoài quầy không phải chủ quán đọ
 **Cửa đọc số tối thiểu một ngày (TQ3-06, 2026-12-24, Claude Code):** `GET /daily-minimums/{sale_date}` thuộc lớp
 `chu_quan`, cùng lớp với cửa ghi `tongquan/dat_toi_thieu` của chính số ấy; người khác, kể cả đang đứng quầy, nhận `owner_only`.
 
+**Cửa đọc món nên chuẩn bị (TQ3-10, 2026-12-24, Claude Code):** `GET /next-day-prep` thuộc lớp `chu_quan` như tổng kết kỳ, vì cùng
+số bán; người khác, kể cả đang đứng quầy, nhận `owner_only`.
+
 ## 3. Ma trận cửa × lớp
 
 Mỗi cửa ghi của backend — thư mục `be/internal/<gói>/sql/<cửa>/` (`QC-13`) — có **đúng một** dòng, và

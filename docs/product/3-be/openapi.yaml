@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.130.0
+  version: 0.131.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -804,6 +804,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/QuickReminderSending'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /next-day-prep:
+    get:
+      operationId: getNextDayPrep
+      tags: [tongket]
+      summary: Món nên chuẩn bị cho ngày mai, theo trung bình bốn ngày cùng thứ gần nhất.
+      description: >-
+        TQ3-10, lớp chu_quan, chỉ đọc. Gợi ý, chủ quán quyết: tính lúc đọc, không cất, không đụng sổ nguyên liệu, không quy ra
+        kg (I-025). Ngày mai là ngày bán hiện tại cộng một. Đếm như best_sellers và sold_components của owner-period-summary,
+        chỉ chia cho ngày có hoá đơn. Không phiên trả unauthenticated (401); người khác, kể cả đang đứng quầy, trả owner_only (403).
+      responses:
+        '200':
+          description: Kết quả hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NextDayPrep'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -7699,6 +7721,91 @@ components:
         has_recording:
           type: boolean
           description: Có ghi âm nghe được — ghi chú có tệp và chưa xong, chưa ẩn (ADR-167 điểm 8).
+    NextDayPrep:
+      type: object
+      additionalProperties: false
+      required: [sale_date, sample_dates, days_counted, components, items, combos, read_at]
+      properties:
+        sale_date:
+          description: Ngày mai theo ngày bán.
+          $ref: '#/components/schemas/SaleDate'
+        sample_dates:
+          type: array
+          description: Bốn ngày cùng thứ trước ngày mai (−28, −21, −14, −7), cũ → mới.
+          items:
+            $ref: '#/components/schemas/SaleDate'
+        days_counted:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 4
+          description: Số ngày mẫu có ít nhất một hoá đơn.
+        components:
+          type: array
+          description: >-
+            Mọi thành phần của các món đang bán, bán nhiều trước. Đếm cả phần từng làm cho món nay đã ngừng, vì vẫn là thứ bếp đã làm ra.
+          items:
+            $ref: '#/components/schemas/NextDayComponent'
+        items:
+          type: array
+          description: Mọi món đang bán, bán nhiều trước; món đã ngừng bán không có. Kể cả suất trong combo.
+          items:
+            $ref: '#/components/schemas/NextDayItem'
+        combos:
+          type: array
+          description: Mọi combo đang bán, bán nhiều trước.
+          items:
+            $ref: '#/components/schemas/NextDayCombo'
+        read_at:
+          $ref: '#/components/schemas/Instant'
+    NextDayComponent:
+      type: object
+      additionalProperties: false
+      required: [menu_component_id, name, average_quantity]
+      properties:
+        menu_component_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        average_quantity:
+          type: [integer, 'null']
+          format: int64
+          minimum: 0
+          description: Tổng số đã bán chia days_counted, làm tròn về số nguyên gần nhất, nửa xa 0; null khi days_counted = 0.
+    NextDayItem:
+      type: object
+      additionalProperties: false
+      required: [menu_item_id, name, is_portion, average_quantity]
+      properties:
+        menu_item_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        is_portion:
+          type: boolean
+          description: Như PeriodSummaryItem.is_portion.
+        average_quantity:
+          type: [integer, 'null']
+          format: int64
+          minimum: 0
+          description: Tổng số đã bán chia days_counted, làm tròn về số nguyên gần nhất, nửa xa 0; null khi days_counted = 0.
+    NextDayCombo:
+      type: object
+      additionalProperties: false
+      required: [menu_combo_id, name, average_quantity]
+      properties:
+        menu_combo_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        average_quantity:
+          type: [integer, 'null']
+          format: int64
+          minimum: 0
+          description: Tổng số đã bán chia days_counted, làm tròn về số nguyên gần nhất, nửa xa 0; null khi days_counted = 0.
     DayRhythmSlot:
       type: object
       required: [start, order_count, average_orders, day_orders]

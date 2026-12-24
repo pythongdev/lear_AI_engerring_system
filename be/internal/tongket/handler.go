@@ -11,6 +11,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	h := handler{svc: svc}
 	r.GET("/sale-days/:sale_date/summary", h.doc)
 	r.GET("/owner-period-summary", h.docKy)
+	r.GET("/next-day-prep", h.docNgayMai)
 }
 
 type handler struct{ svc *Service }
@@ -23,6 +24,16 @@ func (h handler) docKy(c *gin.Context) {
 	}
 	id, _ := middleware.Nguoi(c)
 	out, err := h.svc.DocKy(c.Request.Context(), id, period)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, 200, out)
+}
+
+func (h handler) docNgayMai(c *gin.Context) {
+	id, _ := middleware.Nguoi(c)
+	out, err := h.svc.DocNgayMai(c.Request.Context(), id)
 	if err != nil {
 		apierr.WriteError(c.Writer, err)
 		return

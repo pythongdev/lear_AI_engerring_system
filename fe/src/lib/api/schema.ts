@@ -336,6 +336,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/next-day-prep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Món nên chuẩn bị cho ngày mai, theo trung bình bốn ngày cùng thứ gần nhất.
+         * @description TQ3-10, lớp chu_quan, chỉ đọc. Gợi ý, chủ quán quyết: tính lúc đọc, không cất, không đụng sổ nguyên liệu, không quy ra kg (I-025). Ngày mai là ngày bán hiện tại cộng một. Đếm như best_sellers và sold_components của owner-period-summary, chỉ chia cho ngày có hoá đơn. Không phiên trả unauthenticated (401); người khác, kể cả đang đứng quầy, trả owner_only (403).
+         */
+        get: operations["getNextDayPrep"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/day-rhythm": {
         parameters: {
             query?: never;
@@ -4034,6 +4054,56 @@ export interface components {
             /** @description Có ghi âm nghe được — ghi chú có tệp và chưa xong, chưa ẩn (ADR-167 điểm 8). */
             has_recording: boolean;
         };
+        NextDayPrep: {
+            /** @description Ngày mai theo ngày bán. */
+            sale_date: components["schemas"]["SaleDate"];
+            /** @description Bốn ngày cùng thứ trước ngày mai (−28, −21, −14, −7), cũ → mới. */
+            sample_dates: components["schemas"]["SaleDate"][];
+            /**
+             * Format: int64
+             * @description Số ngày mẫu có ít nhất một hoá đơn.
+             */
+            days_counted: number;
+            /** @description Mọi thành phần của các món đang bán, bán nhiều trước. Đếm cả phần từng làm cho món nay đã ngừng, vì vẫn là thứ bếp đã làm ra. */
+            components: components["schemas"]["NextDayComponent"][];
+            /** @description Mọi món đang bán, bán nhiều trước; món đã ngừng bán không có. Kể cả suất trong combo. */
+            items: components["schemas"]["NextDayItem"][];
+            /** @description Mọi combo đang bán, bán nhiều trước. */
+            combos: components["schemas"]["NextDayCombo"][];
+            read_at: components["schemas"]["Instant"];
+        };
+        NextDayComponent: {
+            /** Format: int64 */
+            menu_component_id: number;
+            name: string;
+            /**
+             * Format: int64
+             * @description Tổng số đã bán chia days_counted, làm tròn về số nguyên gần nhất, nửa xa 0; null khi days_counted = 0.
+             */
+            average_quantity: number | null;
+        };
+        NextDayItem: {
+            /** Format: int64 */
+            menu_item_id: number;
+            name: string;
+            /** @description Như PeriodSummaryItem.is_portion. */
+            is_portion: boolean;
+            /**
+             * Format: int64
+             * @description Tổng số đã bán chia days_counted, làm tròn về số nguyên gần nhất, nửa xa 0; null khi days_counted = 0.
+             */
+            average_quantity: number | null;
+        };
+        NextDayCombo: {
+            /** Format: int64 */
+            menu_combo_id: number;
+            name: string;
+            /**
+             * Format: int64
+             * @description Tổng số đã bán chia days_counted, làm tròn về số nguyên gần nhất, nửa xa 0; null khi days_counted = 0.
+             */
+            average_quantity: number | null;
+        };
         DayRhythmSlot: {
             /** @description Giờ đầu ô nửa giờ HH:MM (từ 06:00 đến 10:30). */
             start: string;
@@ -7625,6 +7695,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuickReminderSending"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getNextDayPrep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kết quả hiện tại. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextDayPrep"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
