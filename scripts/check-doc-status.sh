@@ -201,7 +201,8 @@ for f in $files; do
 done
 [ -f "$TMP/blocks" ] || : > "$TMP/blocks"
 
-awk -F'\t' -v IGN="$IGN" '
+# LC_ALL=C: length() đếm byte trên mọi awk, nên câu trích dài như nhau ở macOS và Linux (T-539).
+LC_ALL=C awk -F'\t' -v IGN="$IGN" '
   BEGIN {
     # "câu này còn treo" — thì hiện tại
     OPEN_LANG = "CHƯA CHỐT|chưa chốt|còn để mở|còn mở|chưa rõ|chưa ai trả lời|chưa có lời giải|chưa được trả lời|chưa hỏi|chưa được hỏi|đang chờ chủ quán|hôm nay bị từ chối"
@@ -273,7 +274,13 @@ awk -F'\t' -v IGN="$IGN" '
       }
     }
   }
-  function short(t) { return (length(t) > 150) ? substr(t, 1, 150) "…" : t }
+  # Cắt theo TỪ: cắt theo byte thì xẻ đôi chữ tiếng Việt.
+  function short(t,   n, w, i, cut) {
+    if (length(t) <= 150) return t
+    n = split(t, w, " "); cut = w[1]
+    for (i = 2; i <= n && length(cut " " w[i]) <= 150; i++) cut = cut " " w[i]
+    return cut "…"
+  }
   END {
     for (i = 1; i <= ig_n; i++)
       if (!ig_hit[i]) {

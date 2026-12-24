@@ -326,6 +326,11 @@ A1 và A2 cần chủ repo đẩy code: phiên AI không đẩy được.
 - A4 — `concurrency` có `cancel-in-progress`, `timeout-minutes` 15–40, cache Go và npm, `fe` · `test` · `be` · `db` là bốn job riêng. Chưa chạy trên GitHub.
 - Container thử là arm64, máy của GitHub là x86_64: chỗ khác nhau ấy chỉ lượt đẩy thật mới cho biết.
 
+**Hai lượt đẩy đầu, 2026-12-24.** Lượt 51552336362 và 51559675921: `static`, `fe`, `be`, `db` xanh; `test` đỏ đúng một ca, `brief.test.sh` E3 (dòng dài 286 byte, trần 210).
+- Nguyên nhân: `length()` của gawk ở locale UTF-8 đếm ký tự, của awk macOS và mawk đếm byte. Tái hiện bằng gawk 5.3.2 trên code chưa sửa: đúng 286 byte.
+- Sửa: ba chỗ cắt chữ tiếng Việt (`short_lines` và mục Unknowns ở `brief.sh`, `short` ở `check-doc-status.sh`) chạy awk với `LC_ALL=C`. Hai lỗi cùng gốc sửa kèm: câu trích
+  bị cắt giữa chữ; `[-—:]` ăn hai byte đầu của dấu “. Ca mới U4b, 15. Ba awk ra cùng số byte: 196, 104, 143.
+
 <a id="t-549"></a>
 ### T-549 — Backend viết mọi mốc giờ theo múi giờ quán, máy đặt ở đâu cũng vậy
 

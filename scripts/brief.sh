@@ -82,8 +82,9 @@ block() {
 }
 
 # Cắt theo từ: substr() trên byte có thể xẻ đôi chữ tiếng Việt (xem Unknowns).
+# LC_ALL=C để length() đếm byte trên mọi awk: gawk ở locale UTF-8 đếm ký tự, awk của macOS và mawk đếm byte (T-539).
 short_lines() {
-  awk '{
+  LC_ALL=C awk '{
     if (length($0) <= 200) { print; next }
     n = split($0, words, " "); line = ""
     for (i = 1; i <= n; i++) {
@@ -220,17 +221,17 @@ openu="$(block docs/product/99-unknowns.md '## Unknowns' \
   | awk 'BEGIN { open = 1 }
          /^### / { open = ($0 ~ /^###[ \t]+Đang mở/); next }
          open' \
-  | awk '
+  | LC_ALL=C awk '
       function flush(   id, rest, cut, n, w, i) {
         if (item == "") return
         if (match(item, /U-[0-9]+/)) {
           id   = substr(item, RSTART, RLENGTH)
           rest = substr(item, RSTART + RLENGTH)
           gsub(/[*_`~]/, "", rest)                 # in đậm/nghiêng không phải dữ liệu
-          sub(/^[ \t]*[-—:]+[ \t]*/, "", rest)     # dấu nối ngay sau định danh
+          sub(/^[ \t]*([-:]|—)+[ \t]*/, "", rest)  # dấu nối ngay sau định danh; — trong [ ] là ba byte rời
           gsub(/[ \t]+/, " ", rest)                # dòng đã nối lại -> một khoảng trắng
           sub(/^ /, "", rest); sub(/ $/, "", rest)
-          # Cắt theo TỪ, không theo ký tự: substr() ở đây đếm byte, nên cắt giữa
+          # Cắt theo TỪ, không theo ký tự: substr() ở đây đếm byte (LC_ALL=C), nên cắt giữa
           # một chữ tiếng Việt là để lại byte hỏng, và regex kế tiếp chết vì
           # "towc: multibyte conversion failure" — brief mất luôn mục Unknowns.
           if (length(rest) > 96) {

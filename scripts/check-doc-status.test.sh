@@ -250,6 +250,17 @@ Ai xác nhận đơn trả trước thì **chưa rõ** — xem **U-005** ở *Un
 EOF
 check "14. tên file có dấu, đã track ⇒ vẫn bị chấm" 1 "ĐÃ ĐÓNG: U-005" "$(run "$d")"
 
+# Ca 15 — câu trích dài được cắt ở ranh giới từ, trần đếm BYTE trên mọi awk (T-539). Cắt giữa chữ để lại byte hỏng
+# trên awk đếm byte (macOS, mawk); awk đếm ký tự (gawk) thì in dài gấp rưỡi.
+d="$(newrepo c15)"
+long=""; for i in $(seq 1 40); do long="${long}điệnthoại "; done
+printf 'Câu này chưa rõ, xem U-005: %s\n' "$long" > "$d/docs/product/0-ba/ban-hang/06-ngoai-le.md"
+got="$(run "$d")"
+check "15. câu trích dài ⇒ cắt sau trọn một từ" 1 "điệnthoại…" "$got"
+size="$(DOC_STATUS_IGNORE=ign.txt "$SCRIPT" "$d" 2>&1 | grep '^ *Câu này' | tr -d '\n' | wc -c | tr -d ' ')"
+if [ "$size" -gt 0 ] && [ "$size" -le 160 ]; then echo "  ok   15. dòng trích không quá 160 byte ($size)"
+else echo "  FAIL 15. dòng trích dài $size byte"; fails=$((fails + 1)); fi
+
 echo
 if [ "$fails" -eq 0 ]; then
   echo "check-doc-status.test: tất cả ca qua."

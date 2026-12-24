@@ -240,6 +240,15 @@ case "$u" in
 esac
 exit0 "U4" "$rc"
 
+# U4b. Trần 96 đếm BYTE trên mọi awk (T-539): gawk ở locale UTF-8 đếm ký tự, nên cùng một câu dài gấp rưỡi trên GitHub.
+#      Dấu “ chung hai byte đầu với —: gỡ dấu nối theo byte là để lại nửa chữ (mawk).
+long=""; for i in $(seq 1 40); do long="${long}điệnthoại "; done
+unknowns "$r" "### Đang mở" "" "- U-005 — $long" "- U-007 “câu trong ngoặc”"
+size="$(printf '%s\n' "$u" | grep 'U-005' | tr -d '\n' | wc -c | tr -d ' ')"
+if [ "$size" -le 115 ]; then echo "  ok   U4b câu hỏi dài cắt theo byte ($size)"
+else echo "  FAIL U4b câu hỏi dài $size byte"; fails=$((fails + 1)); fi
+has   "U4b giữ nguyên dấu ngoặc đứng ngay sau mã" "U-007 — “câu trong ngoặc”"
+
 # U5. Vùng mở rỗng → (none), KHÔNG được rơi xuống đọc vùng đã đóng.
 unknowns "$r" "### Đang mở" "" "Chưa còn câu nào mở." "" \
   "### Đã có lời giải" "" "- U-004 — đã đóng."
