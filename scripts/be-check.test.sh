@@ -128,6 +128,7 @@ case "\$1" in
     cat >/dev/null   # lệnh go test thật cũng có thể đọc đầu vào chuẩn (xem chú thích ở docker giả)
     pkg="\${@: -1}"
     printf 'gotest app=%s owner=%s pkg=%s\\n' "\$BANHCUON_TEST_APP_DSN" "\$BANHCUON_TEST_OWNER_DSN" "\$pkg" >> "\$FAKE_LOG"
+    printf 'gotz %s\\n' "\${TZ:-không-đặt}" >> "\$FAKE_LOG"
     if [ "\$pkg" = "$bad" ]; then echo "FAIL \$pkg"; exit 1; fi
     echo "ok  \$pkg" ;;
 esac
@@ -137,7 +138,8 @@ EOS
 }
 
 run_goi() { # run_goi <thư mục> → in output, trả mã thoát của be-check.sh
-  ( cd "$1" && FAKE_LOG="$1/fake.log" PATH="$1/bin:$PATH" ./scripts/be-check.sh 2>&1 )
+  # TZ=UTC như máy chạy của GitHub: ca múi giờ phải đỏ được cả trên máy đang để giờ Việt Nam.
+  ( cd "$1" && TZ=UTC FAKE_LOG="$1/fake.log" PATH="$1/bin:$PATH" ./scripts/be-check.sh 2>&1 )
 }
 
 dbname() { sed -E 's#^.*@[^/]*/([^?]*).*$#\1#'; } # tên database trong một DSN
@@ -176,6 +178,13 @@ if [ "$bad_pair" = 0 ]; then echo "  ok   hai DSN của một gói cùng trỏ m
 else echo "  FAIL DSN app và DSN chủ của một gói trỏ hai database"; fails=$((fails + 1)); fi
 if [ "$missing_create" = 0 ] && [ "$ntest" = 3 ]; then echo "  ok   mỗi database của gói được sao từ database mẫu (CREATE DATABASE … TEMPLATE banhcuon)"
 else echo "  FAIL thiếu lệnh CREATE DATABASE … TEMPLATE banhcuon cho ít nhất một gói"; fails=$((fails + 1)); fi
+
+# T-539: múi giờ của máy không được quyết kết quả test Go.
+if [ "$(printf '%s\n' "$log" | grep -c '^gotz Asia/Ho_Chi_Minh$')" = 3 ]; then
+  echo "  ok   máy để UTC ⇒ go test vẫn chạy ở múi giờ quán"
+else
+  echo "  FAIL go test chạy ở múi giờ của máy: $(printf '%s\n' "$log" | grep '^gotz ' | tr '\n' ' ')"; fails=$((fails + 1))
+fi
 
 d="$TMPROOT/goido"; mkrepo_goi "$d" "banhcuon/be/internal/b"
 out="$(run_goi "$d")"; rc=$?

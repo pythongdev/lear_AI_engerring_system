@@ -5621,3 +5621,24 @@ sang một repo trống rồi chạy bộ kiểm ở đó; thiếu file nào th�
 
 **Status:**
 Fixed
+
+### F-094 — Backend viết mốc giờ theo múi giờ của máy đang chạy, không theo múi giờ quán
+
+**Problem:**
+2026-12-24 (Claude Code, T-539). `be/cmd/server/main.go` đưa `BANHCUON_SHOP_TZ` cho kết nối database nhưng không đặt cho Go. Trường nào PostgreSQL dựng JSON thì mang
+`+07:00`; trường nào Go tự viết thì theo giờ của máy. Mọi máy từ trước tới nay ở giờ Việt Nam nên không ai thấy; chạy test trên Linux giờ UTC thì
+`TestI004_DonGapDungDauHangVaDemVaoLuot` và `TestI018_MoiCuaSuaCoVet/don/needed_at` đỏ.
+
+**Impact:**
+Chưa sai số nào: hai chuỗi là cùng một thời điểm, và các chỗ frontend đã xem đều đổi giờ bằng múi giờ nêu rõ. Nhưng máy chủ thuê thường để UTC, nên tới lúc triển
+khai (T-109) thì phản hồi API lẫn hai kiểu viết, và chỗ nào so mốc bằng chuỗi hay cắt chuỗi để lấy ngày sẽ sai. `be-check.sh` đang ghim múi giờ quán, nên CI
+không thấy điều này.
+
+**Decision / Fix:**
+Sửa ở T-549: đặt múi giờ quán cho cả tiến trình lúc khởi động, rồi bỏ dòng ghim trong `be-check.sh`.
+
+**Related task:**
+`T-549` (sửa); liên quan `T-539`, `T-109`
+
+**Status:**
+Open

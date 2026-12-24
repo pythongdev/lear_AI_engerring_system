@@ -109,7 +109,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
-- [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
 - [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
 - [ ] T-557 **Cổng kiểm đường dẫn mất gần 5 giây mỗi lượt và nuôi 246 dòng miễn trừ cho năm file chép từ dự án cũ** — L1 · Sonnet high, làm được ngay, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-557)
@@ -119,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
 - [ ] T-562 **Repo công khai mà git không bỏ qua `.env` ở gốc và ở `be/`, và commit nhận cả file khoá riêng** — L1 · Sonnet medium, không gấp, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-562)
 - [ ] T-548 **ĐANG CHỜ chủ repo — người làm chưa đăng nhập được bằng Google ở `/dang-nhap`, dù thiết kế đã chốt từ 2026-11-01** — L2 · Opus high (DB + BE + FE), ADR-135, mở 2026-12-24 ở T-545 · [chi tiết](#t-548)
+- [ ] T-549 **Đặt server ở máy để giờ UTC thì cùng một mốc giờ, cửa này trả đuôi `Z`, cửa kia trả `+07:00`** — L1 · Sonnet medium, nên xong trước T-109 (triển khai), mở 2026-12-24 ở T-539 · [chi tiết](#t-549)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
@@ -127,6 +127,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 - [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
 - [ ] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547)
+- [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449); **xét lại 2026-12-24**: còn toàn bộ mã FE (*Gấp* / *Bỏ gấp*, nhãn *Gấp*, *Khách tới — làm gấp*, ô đổi giờ hẹn): code giao diện ở `fe/src` (trừ test và kiểu sinh tự động) chưa dùng `urgent_since`, nhánh `claude/T-449` không có commit nào ngoài `P4A-01`; chặn đã hết vì VH3-01 câu 6 trả lời 2026-12-22 (`work/backlog_done/backlog-van-hanh-v3.md`) và VH3-09 đã tick, đề nghị làm
 - [ ] T-406 **Bốn trang khách chưa có trên Figma để so mẫu: chi tiết combo, Yêu thích, Đơn, Đăng nhập** — L1 (thiết kế đề xuất ngoài repo, không đổi `fe/`), chủ repo yêu cầu 2026-12-07 (*"hãy làm trang page … yêu cầu codex làm bạn kiểm tra"*), chọn *bản gốc + 2 mẫu* mỗi trang và cài Figma cho Codex; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-406/phieu.md` · [chi tiết](#t-406); **xét lại 2026-12-24**: còn 12 khung Figma và ảnh duyệt (`../lean_wt/_claude_logs/T-406/figma/` rỗng, báo cáo vòng 4 ghi chưa dựng Combo · Yêu thích · Đơn); Yêu thích và Đơn đã làm lại bằng bản HTML rồi code (YEUTHICHMOI, DKL), chi tiết combo và đăng nhập khách chưa thấy việc thay, đề nghị bỏ
 
@@ -304,6 +305,30 @@ CI xanh.
 - A4 — Workflow tự dừng lượt cũ khi có lượt đẩy mới, có giới hạn thời gian, giữ lại gói đã tải, và tách phần nặng để lượt đỏ nói được phần nào đỏ.
 
 A1 và A2 cần chủ repo đẩy code: phiên AI không đẩy được.
+
+**Đã kiểm 2026-12-24.** Thi công: phiên phụ, Sonnet high. Duyệt: Claude (Opus), đọc diff và chạy lại cổng.
+- A1, A2 — **chờ chủ repo đẩy.** `.github/workflows/gate.yml` đã qua `actionlint` 1.7.12, trừ một lời: bản ấy chưa biết nhãn `ubuntu-26.04`.
+- A3 — container Ubuntu 26.04, bản clone sạch: cổng tĩnh xanh; `fe-check: PASS` 233 giây; 25/25 file test; thêm `db-check: PASS` 604 giây và `be-check: PASS` 42/42 gói, 323 giây.
+  `be` lúc đầu đỏ hai test vì máy để giờ UTC. `be-check.sh` nay chạy Go ở múi giờ quán, có ca test canh; phần gốc ở `be/` là T-549 (F-094).
+- A4 — `concurrency` có `cancel-in-progress`, `timeout-minutes` 15–40, cache Go và npm, `fe` · `test` · `be` · `db` là bốn job riêng. Chưa chạy trên GitHub.
+- Container thử là arm64, máy của GitHub là x86_64: chỗ khác nhau ấy chỉ lượt đẩy thật mới cho biết.
+
+<a id="t-549"></a>
+### T-549 — Backend viết mọi mốc giờ theo múi giờ quán, máy đặt ở đâu cũng vậy
+
+**Vì sao.** T-539 (2026-12-24) chạy bộ test backend trên Linux để giờ UTC: hai test đỏ vì Go viết mốc giờ theo múi giờ của **máy**, còn PostgreSQL viết theo múi giờ
+quán. Hai chuỗi cùng một thời điểm, nên hôm nay không sai số nào và mọi máy đang chạy đều ở giờ Việt Nam. `docs/product/1-system-design/02-thoi-gian-ngay-ban.md` đòi *múi giờ của quán, ở
+mọi tầng*. Chi tiết: F-094.
+
+**Đọc:** F-094 · `be/cmd/server/main.go`, `be/cmd/khoitao-chu-quan/main.go` · `scripts/be-check.sh` (dòng `export TZ`) · `be/cmd/server/t447_don_gap_test.go`,
+`be/internal/don/vet_cua_test.go`.
+
+**Được sửa:** `be/cmd/`, `be/internal/testhelper/`, hai file test trên, `scripts/be-check.sh`, `scripts/be-check.test.sh`. **Không đụng:** hợp đồng API, migration.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — Server chạy với `TZ=UTC`: `urgent_since` ở phản hồi của `POST /orders/{id}/urgency` giống từng ký tự với `active_orders`, đuôi `+07:00`.
+- A2 — Bỏ dòng `export TZ` trong `be-check.sh` rồi chạy `TZ=UTC ./scripts/verify.sh --only be`: xanh. Ca test canh dòng ấy đổi theo.
+- A3 — `BANHCUON_SHOP_TZ` không phải một múi giờ có thật thì server không khởi động và nói rõ biến nào sai.
 
 <a id="t-540"></a>
 ### T-540 — Vài luồng chính chạy bằng trình duyệt, nằm trong repo

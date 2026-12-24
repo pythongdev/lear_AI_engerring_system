@@ -1,0 +1,108 @@
+# Chạy bộ kiểm trên máy sạch của GitHub mỗi khi đẩy code (T-539).
+#
+# Năm job chạy song song; cộng lại đúng bằng ./scripts/gate.sh --full, và mỗi job chỉ gọi script của repo, không
+# chép luật nào vào đây. Tách vậy để trang Actions nói ngay phần nào đỏ, và cả lượt dài bằng phần lâu nhất.
+#   static = mọi cổng chỉ đọc file (gate.sh) + các bước tĩnh (verify.sh --hook)
+#   fe · test · be · db = bốn bộ kiểm nặng (verify.sh --only <phần>)
+# Thêm phần nặng mới vào scripts/verify.sh thì phải thêm job ở đây: không phép kiểm nào tự nhắc việc đó.
+#
+# Repo công khai: chỉ chạy theo push và nút chạy tay, quyền chỉ đọc, không dùng khoá bí mật nào.
+# fetch-depth: 0 vì vài cổng đọc lịch sử git.
+name: gate
+
+on:
+  push:
+    branches: [P4A-01, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Cổng tĩnh
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: be/go.mod
+          cache-dependency-path: be/go.sum
+      - name: Cổng chỉ đọc file
+        run: ./scripts/gate.sh
+      - name: Bước tĩnh (gofmt, vet, build, code sinh, luật FE)
+        run: ./scripts/verify.sh --hook
+
+  fe:
+    name: Frontend
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: fe/package.json
+          cache: npm
+          cache-dependency-path: fe/package-lock.json
+      - run: ./scripts/verify.sh --only fe
+
+  test:
+    name: Test của script
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: fe/package.json
+          cache: npm
+          cache-dependency-path: fe/package-lock.json
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: be/go.mod
+          cache-dependency-path: be/go.sum
+      # fe-check.test.sh so hợp đồng bằng CLI thật khi fe/ đã cài gói, bằng CLI giả khi chưa. gate.sh --full chạy
+      # phần fe trước nên luôn có gói thật; job này phải tự cài.
+      - name: Cài gói frontend
+        run: npm ci --prefix fe
+      - run: ./scripts/verify.sh --only test
+
+  be:
+    name: Backend trên PostgreSQL
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: be/go.mod
+          cache-dependency-path: be/go.sum
+      - run: ./scripts/verify.sh --only be
+
+  db:
+    name: Database
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: ./scripts/verify.sh --only db

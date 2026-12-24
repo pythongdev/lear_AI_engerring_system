@@ -26,6 +26,7 @@ rõ ra. Muốn biết một script làm gì chi tiết hơn thì đọc header c
 | `./scripts/brief.sh` | In trạng thái sống của hệ thống. Chỉ trỏ, không bao giờ chặn. | Khi nghi trạng thái đã đổi; Claude Code tự chạy ở `SessionStart`. |
 | `./scripts/gate.sh` | Mọi cổng, và phần nặng của những gì đang đổi. | Sau mỗi thay đổi. |
 | `./scripts/gate.sh --full` | Mọi cổng, và mọi phần nặng mà nội dung hiện tại chưa từng xanh. | Sau rebase, sau nhập nhánh, trước khi push. |
+| `gh run watch` | Theo một lượt kiểm trên GitHub. Mỗi lần đẩy `P4A-01` hay `main`, `.github/workflows/gate.yml` chạy đủ những gì `gate.sh --full` chạy, mỗi phần một job. | Sau khi push; lượt đỏ thì `gh run view --log-failed`. |
 | `./scripts/verify.sh --only be,db` | Chỉ những phần nặng được nêu: `fe` · `test` · `be` · `db`. | Khi commit bị từ chối vì một phần chưa kiểm. |
 | `./scripts/gate-stamp.sh summary head` | Phần nào của bản ở `HEAD` đã kiểm, phần nào chưa. | Trước khi nhập nhánh hay push. |
 | `./scripts/check-scope.sh --list` | Mọi file scope đang có và task của nó. | Khi brief cảnh báo scope không ở *In Progress*. |
