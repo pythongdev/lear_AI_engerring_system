@@ -233,6 +233,39 @@ describe("TQ-09 — tổng kết theo kỳ trên Quản lý hôm nay", () => {
     expect(within(vungKy()).queryByRole("alert")).toBeNull();
   });
 
+  // read_at của tongQuan là 13:21 giờ Việt Nam (đã hết giờ bán); 01:40Z là 08:40.
+  it.each([
+    ["đang bán", "2024-02-07T01:40:00Z", "2024-02-07", true],
+    ["hết giờ bán", "2024-02-07T06:21:37Z", "2024-02-07", false],
+    ["ngày bán ngoài kỳ", "2024-02-08T01:40:00Z", "2024-02-08", false],
+  ])("A2: kỳ gồm hôm nay và đang bán thì ghi giờ tính tới — %s", async (_ten, read_at, sale_date, co) => {
+    voiBackend(undefined, { status: 200, body: { ...tongQuan, read_at, sale_date } });
+    await screen.findByText(/07\/02\/2024 · so với/);
+    await within(screen.getByRole("region", { name: "Lúc này" })).findByText("trong 7 bàn");
+    expect(within(vungKy()).queryAllByText(/Hôm nay mới tính tới 08:40\./)).toHaveLength(co ? 1 : 0);
+  });
+
+  it("A2, A4: các mục đúng thứ tự v3; ngăn Số người từng ngày mở từ mục Người làm và từ đề xuất R4", async () => {
+    voiBackend(() => ({ status: 200, body: tongKet({
+      staffing_days: [{ sale_date: "2024-02-07", minimum_workers: 3, declared_workers: 2 }],
+      proposals: [{ rule_code: "R4", params: { group_codes: [], supply_item_ids: [], dates: ["2024-02-07"] } }],
+    }) }));
+    await screen.findByText(/07\/02\/2024 · so với/);
+    const ky = within(vungKy());
+    expect(ky.getAllByRole("region").map((v) => v.id)).toEqual(["ky-doanh-thu", "ky-kenh", "ky-ban-chay", "ky-nguoi-lam", "ky-doi-soat", "ky-de-xuat"]);
+    expect(vungKy().querySelector("details")).toBeNull();
+    for (const ten of ["Số người từng ngày", "Xem số người từng ngày"]) {
+      const nut = ky.getByRole("button", { name: ten });
+      nut.focus();
+      fireEvent.click(nut);
+      const ngan = screen.getByRole("dialog", { name: "Số người từng ngày" });
+      expect(within(ngan).getByText("Khai ít hơn số tối thiểu")).toBeTruthy();
+      fireEvent.click(within(ngan).getByRole("button", { name: "Đóng" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(document.activeElement).toBe(nut);
+    }
+  });
+
   it("lỗi /owner-period-summary không che phần Lúc này", async () => {
     voiBackend(() => ({ status: 500, body: { code: "internal_error" } }));
     await within(vungKy()).findByRole("alert");

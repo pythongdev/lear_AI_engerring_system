@@ -1,19 +1,21 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useId, type ReactNode } from "react";
+import { Suspense, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 
+import { phaTu } from "./du-lieu-hom-nay";
 import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-tong-ket-ky";
-import { KhoiDeXuatKy, TomTatKy } from "./khoi-de-xuat-ky";
-import { KhoiDoanhThuKy } from "./khoi-doanh-thu-ky";
-import { KhoiHieuQuaKy, KhoiNguoiLamTrongKy } from "./khoi-nguoi-lam-ky";
-import { KhoiNguyenLieuDaDungKy } from "./khoi-nguyen-lieu-ky";
+import { useTongQuan } from "./du-lieu-tong-quan";
+import { KhoiDeXuatKy } from "./khoi-de-xuat-ky";
+import { KhoiDoanhThuKy, KhoiDoiSoatKy } from "./khoi-doanh-thu-ky";
+import { KhoiNgay, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { KhoiNguoiLamKy, NganSoNguoiKy } from "./khoi-nguoi-lam-ky";
+import { NganNguyenLieuKy } from "./khoi-nguyen-lieu-ky";
 import { leChu } from "./khung-trang";
 
-const TEN = "Tuần này, tháng này";
 // Kỳ một ngày không ở đây: trang có khối riêng cho ngày bán (T-551, T-555).
 const cacKy = [
   { ky: "tuan", period: "week", ten: "Tuần này" },
@@ -52,23 +54,18 @@ function BoChonKy({ period }: { period: SummaryPeriodCode }) {
   </div>;
 }
 
-// T-510 (bản thử 2, chỗ đổi 5): tiêu đề và bộ chọn kỳ cùng một hàng từ 640 px.
-function DauKy({ id, children }: { id: string; children?: ReactNode }) {
-  return <div className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${leChu}`}>
-    <h2 id={id} className="text-xl font-semibold">{TEN}</h2>
-    {children}
-  </div>;
-}
-
-function NoiDungTongKetKy({ id }: { id: string }) {
-  const thamSo = useSearchParams();
-  const period = kyTheoUrl(thamSo.get("ky"));
+function NoiDungTongKetKy() {
+  const period = kyTheoUrl(useSearchParams().get("ky"));
   const query = useTongKetKy(period);
+  const tongQuan = useTongQuan().data;
+  const [ngan, setNgan] = useState<"nguoi" | "nl" | null>(null);
   const data = query.data;
   const ky = data?.period;
+  // Kỳ còn gồm hôm nay và quán đang bán ⇒ ghi giờ đọc backend. Ngày và giờ lấy từ tổng quan, không từ đồng hồ máy.
+  const tinhToi = tongQuan && ky && ky.from <= tongQuan.sale_date && tongQuan.sale_date <= ky.to && phaTu(tongQuan.read_at) === "dang" ? tongQuan.read_at : null;
 
   return <div className="space-y-3">
-    <DauKy id={id}><BoChonKy period={period} /></DauKy>
+    <div className={leChu}><BoChonKy period={period} /></div>
     <KhoiTrangThaiDoc dangTaiLanDau={query.isPending} chuTai="Đang đọc tổng kết kỳ…"
       dangCapNhat={!!data && query.isFetching} chuCapNhat="Đang cập nhật…"
       className={leChu} classNameCapNhat="text-sm text-muted-foreground"
@@ -82,26 +79,23 @@ function NoiDungTongKetKy({ id }: { id: string }) {
     <div aria-live="polite" aria-atomic="true" className={leChu}>
       {ky && <p className="text-sm text-muted-foreground">{dongKy(ky)}</p>}
     </div>
-    {data?.current.order_count === 0 && <p className={leChu}>Kỳ này chưa có đơn nào.</p>}
-    {data && <TomTatKy data={data} />}
-    {/* T-510 (chỗ đổi 6): từ 1024 px hai cột — doanh thu, người làm | nguyên liệu, hiệu quả, đề xuất. */}
-    {data && <div className="grid gap-3 lg:grid-cols-[3fr_2fr] lg:items-start">
-      <div className="grid min-w-0 gap-3">
-        <KhoiDoanhThuKy data={data} />
-        <KhoiNguoiLamTrongKy data={data} />
-      </div>
-      <div className="grid min-w-0 gap-3">
-        <KhoiNguyenLieuDaDungKy data={data} />
-        <KhoiHieuQuaKy data={data} />
-        <KhoiDeXuatKy data={data} />
-      </div>
-    </div>}
+    {data && <TheKhoi>
+      {data.current.order_count === 0 && <p className="p-3">Kỳ này chưa có đơn nào.</p>}
+      <KhoiDoanhThuKy data={data} tinhToi={tinhToi} />
+      <KhoiNguoiLamKy data={data} />
+      <NutMoNgan onClick={() => setNgan("nguoi")}>Số người từng ngày</NutMoNgan>
+      <KhoiDoiSoatKy data={data} />
+      <KhoiDeXuatKy data={data} moSoNguoi={() => setNgan("nguoi")} />
+      <NutMoNgan onClick={() => setNgan("nl")}>Nguyên liệu đã nhập, đã dùng</NutMoNgan>
+    </TheKhoi>}
+    {data && ngan === "nguoi" && <NganSoNguoiKy data={data} khoang={khoang(data.period.from, data.period.to)} dong={() => setNgan(null)} />}
+    {data && ngan === "nl" && <NganNguyenLieuKy data={data} khoang={khoang(data.period.from, data.period.to)} dong={() => setNgan(null)} />}
   </div>;
 }
 
+// TQ3-05 (ADR-175): cuối trang, bày thẳng không gập; hai bảng dài nằm trong ngăn.
 export function TongKetKy() {
-  const id = useId();
-  return <section aria-labelledby={id} className="border-t pt-6">
-    <Suspense fallback={<><DauKy id={id} /><p role="status">Đang đọc tổng kết kỳ…</p></>}><NoiDungTongKetKy id={id} /></Suspense>
-  </section>;
+  return <KhoiNgay id="ky" ma="TongKetKy" ten="Tuần này, tháng này">
+    <Suspense fallback={<p role="status" className={leChu}>Đang đọc tổng kết kỳ…</p>}><NoiDungTongKetKy /></Suspense>
+  </KhoiNgay>;
 }

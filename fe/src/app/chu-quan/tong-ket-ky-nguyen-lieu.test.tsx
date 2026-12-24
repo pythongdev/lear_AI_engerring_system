@@ -1,5 +1,5 @@
 // TQ-11: nguyên liệu đã nhập, đã dùng trong kỳ. Gợi ý mua và ô số ngày muốn đủ có test ở nguyen-lieu-ngay.test.tsx (TQ3-03).
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiProvider } from "@/lib/api/provider";
@@ -71,23 +71,25 @@ describe("nguyên liệu trong kỳ", () => {
         usage_estimate: { status: "no_usage", usage_days: 0, used_in_window: "0", days_left: null },
         suggested_quantity: null, unit_price_vnd: 3000, estimated_cost_vnd: null }),
     ]);
-    const nguyenLieu = within(await screen.findByRole("region", { name: "Nguyên liệu trong kỳ" }));
-    // TQG-08: bảng sáu cột thành danh sách — dòng: tên · nhập / dùng; chữ phụ: số còn · ước tính; nhãn nhắc kiểm tra.
+    fireEvent.click(await screen.findByRole("button", { name: "Nguyên liệu đã nhập, đã dùng" }));
+    const nguyenLieu = within(screen.getByRole("dialog", { name: "Đã nhập, đã dùng" }));
     const dong = within(nguyenLieu.getByRole("list", { name: "Nguyên liệu đã nhập và đã dùng" })).getAllByRole("listitem").map((li) => li.textContent);
     expect(dong).toEqual([
-      "Bột gạo20 kg / 12,5 kgSố còn 7,5 kg · còn ~2,5 ngày",
-      "Rau thơm20 kg / 12,5 kgSố còn 7,5 kg · hết theo sổNhắc POS kiểm tra",
-      "Trứng20 quả / 12,5 quảSố còn 7,5 quả · chưa ghi ngày dùng",
+      "Bột gạoSố còn 7,5 kg · còn ~2,5 ngàyNhập 20 kgDùng 12,5 kg",
+      "Rau thơmSố còn 7,5 kg · hết theo sổ Nhắc POS kiểm traNhập 20 kgDùng 12,5 kg",
+      "TrứngSố còn 7,5 quả · chưa ghi ngày dùngNhập 20 quảDùng 12,5 quả",
     ]);
-    expect(nguyenLieu.queryByRole("table")).toBeNull();
   });
 
-  it("TQG-08: Nguyên liệu trong kỳ gập đóng sẵn, có id cố định", async () => {
-    voiBackend([thu()]);
-    const nguyenLieu = await screen.findByRole("region", { name: "Nguyên liệu trong kỳ" });
-    expect(nguyenLieu.id).toBe("ky-nguyen-lieu");
-    expect((nguyenLieu.querySelector("details") as HTMLDetailsElement).open).toBe(false);
-    fireEvent.click(nguyenLieu.querySelector("summary") as HTMLElement);
-    expect((nguyenLieu.querySelector("details") as HTMLDetailsElement).open).toBe(true);
+  it("đóng ngăn thì focus về đúng nút đã mở; chưa có nguyên liệu thì có chữ", async () => {
+    voiBackend([]);
+    const nut = await screen.findByRole("button", { name: "Nguyên liệu đã nhập, đã dùng" });
+    nut.focus();
+    fireEvent.click(nut);
+    const ngan = screen.getByRole("dialog", { name: "Đã nhập, đã dùng" });
+    expect(within(ngan).getByText("Chưa có nguyên liệu nào đang dùng.")).toBeTruthy();
+    fireEvent.click(within(ngan).getByRole("button", { name: "Đóng" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(nut);
   });
 });

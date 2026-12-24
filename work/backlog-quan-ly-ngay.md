@@ -224,6 +224,8 @@ chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `tong-ket-ky.tsx`, `khoi-*-ky.tsx`.
 
+**Nhận việc.** Claude tự làm 2026-12-25 (Codex không chạy được), nhánh `TQ3-05`. Test dời sang `tong-ket-ky*.test.tsx`; ảnh và số đo 390 px sáng, tối, đang bán, hết giờ ở `../lean_wt/_claude_logs/TQ3b/` (`ky.mjs`): không cuộn ngang, không điều khiển dưới 44 px, focus về đúng nút. Chia *Suất* · *Món lẻ* · *Combo* của phần kỳ (TQ3-12 A2) làm luôn ở đây.
+
 <a id="tq3-06"></a>
 ## TQ3-06 — BE: đọc số tối thiểu của một ngày bất kỳ
 

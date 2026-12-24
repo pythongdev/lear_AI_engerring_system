@@ -1,21 +1,19 @@
 "use client";
-// TQ-10: doanh thu, kênh, đối soát, món bán chạy của tổng kết theo kỳ. Mọi số tiền là số backend trả (ADR-086, ADR-149);
-// trình duyệt chỉ định dạng, riêng phần trăm thay đổi đi qua phanTramDoi (ADR-149 điểm 3). Chữ *đã đối soát* chỉ hiện khi
-// unreconciled_dates rỗng (ADR-149 điểm 4).
+// TQ-10, bày lại ở TQ3-05: tiền, ba con số, kênh, món bán chạy và ngày chưa đối soát của *Tuần này, tháng này* — các mục của một thẻ, bày
+// thẳng, không gập. Mọi số là số backend trả (ADR-086, ADR-149); trình duyệt chỉ định dạng, riêng phần trăm thay đổi đi qua phanTramDoi
+// (ADR-149 điểm 3). Chữ *đã đối soát* chỉ hiện khi unreconciled_dates rỗng (ADR-149 điểm 4).
 
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
 
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { components } from "@/lib/api/schema";
 
-import { theSatMep } from "./khung-trang";
-import { chuPhanTram } from "./phan-tram-doi";
+import type { TongKetKyData } from "./du-lieu-tong-ket-ky";
+import { DongSo, gioPhut, NhanKhoi } from "./khoi-ngay";
+import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
 
-type TongKet = components["schemas"]["OwnerPeriodSummary"];
 type MaKenh = components["schemas"]["ChannelRevenue"]["group_code"];
-type MaLuat = TongKet["proposals"][number]["rule_code"];
+type MaLuat = TongKetKyData["proposals"][number]["rule_code"];
 
 /** Neo của khối *Nguyên liệu* một ngày (nguyen-lieu-ngay.tsx): đích của R3 và của trang Tổng kết. */
 export const KHOI_NGUYEN_LIEU = "nguyen-lieu";
@@ -23,16 +21,17 @@ export const KHOI_NGUYEN_LIEU = "nguyen-lieu";
 export const khoiCuaLuat: Record<MaLuat, string> = {
   R1: "ky-doanh-thu", R2: "ky-kenh", R3: KHOI_NGUYEN_LIEU, R4: "ky-nguoi-lam", R5: "ky-nguoi-lam", R6: "ky-doi-soat",
 };
-// T-408: khối nào đang có cờ backend — khối căn cứ của mỗi đề xuất, khối đối soát khi còn ngày chưa đối soát, khối đề xuất
-// khi có đề xuất. Chỉ đọc danh sách backend trả; FE không đặt ngưỡng.
-export function khoiCanChuY(data: TongKet): Set<string> {
+// T-408: mục nào đang có cờ backend — mục căn cứ của mỗi đề xuất, mục đối soát khi còn ngày chưa đối soát. Chỉ đọc danh sách
+// backend trả; FE không đặt ngưỡng.
+export function khoiCanChuY(data: TongKetKyData): Set<string> {
   const ra = new Set(data.proposals.map((d) => khoiCuaLuat[d.rule_code]));
   if (data.unreconciled_dates.length > 0) ra.add("ky-doi-soat");
-  if (data.proposals.length > 0) ra.add("ky-de-xuat");
   return ra;
 }
 
 const so = new Intl.NumberFormat("vi-VN");
+/** Số đếm có dấu chấm hàng nghìn. */
+export function dinhDangSo(n: number) { return so.format(n); }
 export function dinhDangTien(vnd: number) { return `${so.format(vnd)} đ`; }
 export function ngayBanKy(ngay: string) { return ngay.split("-").reverse().join("/"); }
 // T-407: mỗi ngày bán trong kỳ dẫn sang sổ một ngày; ngày đi nguyên chuỗi backend trả.
@@ -45,85 +44,76 @@ export const tenKenh: Record<MaKenh, string> = {
   phone_preorder: "Đặt trước qua điện thoại",
 };
 
-// canChuY: nhãn chữ *Cần chú ý* màu destructive; T-510 (bản thử 2) bỏ nền và viền đỏ, thẻ giữ nền trung tính.
-// dem: nhãn đếm trung tính cạnh tiêu đề (đề xuất).
-export function KhoiKy({ id, ten, canChuY = false, dem, children }: { id: string; ten: string; canChuY?: boolean; dem?: number; children: ReactNode }) {
-  const tieuDe = useId();
-  return <section id={id} aria-labelledby={tieuDe} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
-    <Card className={`h-full gap-3 ${theSatMep}`}>
-    <CardHeader><CardTitle className="flex flex-wrap items-center gap-2"><h3 id={tieuDe}>{ten}</h3>
-      {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
-      {dem !== undefined && dem > 0 && <Badge variant="secondary" className="tabular-nums">{dem}</Badge>}</CardTitle></CardHeader>
-    <CardContent className="space-y-3">{children}</CardContent>
-  </Card></section>;
-}
+/** Chuỗi thập phân backend ("2.5") chỉ đổi dấu chấm sang dấu phẩy, không đổi thành số. */
+export function soThapPhan(chuoi: string) { return chuoi.replace(".", ","); }
 
-function DoiSoat({ ngay }: { ngay: string[] }) {
-  if (ngay.length === 0) return <p className="text-sm">Đã đối soát mọi ngày trong kỳ.</p>;
-  // T-510 (chỗ đổi 5): ngày chưa đối soát thành lưới ô chạm ≥ 44 px, ghi đủ năm (kỳ tuần có thể vắt qua năm mới).
-  return <>
-    <p className="text-sm text-muted-foreground">Doanh thu kỳ chưa chắc: {ngay.length} ngày chưa đối soát.</p>
-    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">{ngay.map((d) => <li key={d}><Link href={duongSoNgay(d)}
-      className="grid min-h-11 place-items-center rounded-lg border text-sm font-medium tabular-nums transition-colors hover:bg-muted">{ngayBanKy(d)}</Link></li>)}</ul>
-  </>;
-}
-
-// TQG-07: một phần của thẻ gộp — mỗi phần vẫn là một vùng có id riêng (neo của đề xuất) và nhãn riêng.
-function PhanKy({ id, ten, canChuY = false, children }: { id: string; ten: string; canChuY?: boolean; children: ReactNode }) {
+/** Một mục của thẻ kỳ: một vùng có id riêng (neo của đề xuất) và tên riêng. `an` là tên chỉ cho trình đọc màn hình. */
+export function MucKy({ id, ten, an = false, canChuY = false, children }: { id: string; ten: string; an?: boolean; canChuY?: boolean; children: ReactNode }) {
   const tieuDe = useId();
-  return <section id={id} aria-labelledby={tieuDe} data-can-chu-y={canChuY || undefined}
-    className="min-w-0 scroll-mt-4 space-y-2 border-t px-4 py-4 first:border-t-0">
-    <div className="flex flex-wrap items-center gap-2"><h3 id={tieuDe} className="font-semibold">{ten}</h3>
-      {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}</div>
+  return <section id={id} aria-labelledby={tieuDe} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4 p-3">
+    <div className={an && !canChuY ? undefined : "flex flex-wrap items-center gap-2 pb-1"}><h3 id={tieuDe} className={an ? "sr-only" : "text-base font-semibold"}>{ten}</h3>
+      {canChuY && <NhanKhoi kieu="danger">Cần chú ý</NhanKhoi>}</div>
     {children}
   </section>;
 }
+export const dsKy = "divide-y";
 
-// T-510 (chỗ đổi 5): cột hạng theo thứ tự backend trả, số đứng bên phải; ba hạng đầu nền --brand-soft.
-function DongBanChay({ hang, ten, so: soLuong }: { hang: number; ten: string; so: number }) {
-  return <li className="flex min-h-11 items-center gap-3 py-2">
-    <span className={`grid size-6 shrink-0 place-items-center rounded-md text-xs font-bold tabular-nums ${hang <= 3 ? "bg-brand-soft text-brand-soft-foreground" : "bg-muted text-muted-foreground"}`}>{hang}</span>
-    <span className="min-w-0 flex-1">{ten}</span>
-    <span className="tabular-nums">× {soLuong}</span>
-  </li>;
+function BaSo({ ten, so: giaTri, phu }: { ten: string; so: ReactNode; phu: ReactNode }) {
+  return <li className="flex min-w-0 flex-col p-3"><span className="text-sm text-muted-foreground">{ten}</span>
+    <strong className="text-base font-bold tabular-nums [overflow-wrap:anywhere]">{giaTri}</strong>
+    <span className="text-sm text-muted-foreground">{phu}</span></li>;
 }
 
-// TQG-07: bản thiết kế `DoanhThuKy` — một thẻ: tổng sau hoàn, theo kênh, đối soát, món bán chạy. Không vẽ thanh so sánh
-// giữa các kênh: thanh phải chia tiền kênh cho tiền kênh lớn nhất, còn ADR-149 điểm 3 chỉ giao FE phép % đổi (cách đọc 5).
-export function KhoiDoanhThuKy({ data }: { data: TongKet }) {
+/** tinhToi: giờ đọc backend khi kỳ còn gồm hôm nay và quán đang bán; null ⇒ không ghi. */
+export function KhoiDoanhThuKy({ data, tinhToi = null }: { data: TongKetKyData; tinhToi?: string | null }) {
   const nay = data.current;
   const truoc = data.previous;
   const truocTheoKenh = new Map(truoc.by_channel.map((k) => [k.group_code, k.total_vnd]));
-  const banChay = nay.best_sellers;
   const co = khoiCanChuY(data);
-  return <Card className={`gap-0 py-0 ${theSatMep}`}>
-    <PhanKy id="ky-doanh-thu" ten="Doanh thu trong kỳ" canChuY={co.has("ky-doanh-thu")}>
+  const chua = data.unreconciled_dates;
+  const coSoSanh = phanTramDoi(nay.revenue.total_vnd, truoc.revenue.total_vnd) !== null;
+  const { items, combos } = nay.best_sellers;
+  // Suất hay món lẻ theo cờ backend trả; thứ tự trong mỗi nhóm giữ của backend.
+  const banChay = [
+    { ten: "Suất bán chạy", ds: items.filter((m) => m.is_portion).map((m) => ({ ma: m.menu_item_id, ten: m.name, so: m.quantity })) },
+    { ten: "Món lẻ bán chạy", ds: items.filter((m) => !m.is_portion).map((m) => ({ ma: m.menu_item_id, ten: m.name, so: m.quantity })) },
+    { ten: "Combo bán chạy", ds: combos.map((m) => ({ ma: m.menu_combo_id, ten: m.name, so: m.quantity })) },
+  ].filter((n) => n.ds.length > 0);
+  return <>
+    <MucKy id="ky-doanh-thu" ten="Tiền bán trong kỳ" an canChuY={co.has("ky-doanh-thu")}>
       <p className="text-3xl font-bold tabular-nums tracking-tight [overflow-wrap:anywhere]">{dinhDangTien(nay.revenue.total_vnd)}</p>
-      <p className="text-sm text-muted-foreground">Sau hoàn · {nay.order_count} đơn (kỳ trước {truoc.order_count} đơn)</p>
-      <p className="text-sm">Kỳ trước: {dinhDangTien(truoc.revenue.total_vnd)} · {chuPhanTram(nay.revenue.total_vnd, truoc.revenue.total_vnd)}</p>
-      <p className="text-xs text-muted-foreground">Đơn là hoá đơn; một phiên bàn là một hoá đơn.</p>
-      {data.unreconciled_dates.length > 0 && <p className="text-sm">
-        <a href="#ky-doi-soat" className="inline-flex min-h-11 items-center underline">Doanh thu kỳ chưa chắc: {data.unreconciled_dates.length} ngày chưa đối soát.</a>
-      </p>}
-    </PhanKy>
-    <PhanKy id="ky-kenh" ten="Theo kênh" canChuY={co.has("ky-kenh")}>
-      <ul className="divide-y">{nay.by_channel.map((k) => {
+      <p className="text-sm text-muted-foreground">{coSoSanh
+        ? `Tiền ${chuPhanTram(nay.revenue.total_vnd, truoc.revenue.total_vnd)} so với kỳ trước (${dinhDangTien(truoc.revenue.total_vnd)}).`
+        : "Kỳ trước không có doanh thu để so."}{tinhToi && ` Hôm nay mới tính tới ${gioPhut(tinhToi)}.`}</p>
+      <p className="text-sm text-muted-foreground">Tiền là số sau hoàn. Đơn là hoá đơn; một phiên bàn là một hoá đơn.</p>
+      {chua.length > 0 && <a href="#ky-doi-soat" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">Doanh thu kỳ chưa chắc: {chua.length} ngày chưa đối soát.</a>}
+    </MucKy>
+    <ul aria-label="Đơn và ngày công trong kỳ" className="grid grid-cols-3 divide-x">
+      <BaSo ten="Đơn" so={dinhDangSo(nay.order_count)} phu={`kỳ trước ${dinhDangSo(truoc.order_count)}`} />
+      <BaSo ten="Ngày công" so={dinhDangSo(nay.work_days)} phu={`${nay.people} người`} />
+      <BaSo ten="Tiền mỗi công" so={nay.revenue_per_work_day_vnd === null ? "Chưa tính được" : dinhDangTien(nay.revenue_per_work_day_vnd)} phu="tiền bán chia ngày công" />
+    </ul>
+    <MucKy id="ky-kenh" ten="Theo kênh bán" canChuY={co.has("ky-kenh")}>
+      <ul aria-label="Theo kênh bán trong kỳ" className={dsKy}>{nay.by_channel.map((k) => {
         const kyTruoc = truocTheoKenh.get(k.group_code) ?? 0;
-        return <li key={k.group_code} className="flex min-h-12 flex-wrap items-baseline gap-x-3 py-2">
-          <span className="min-w-0 flex-1 text-sm font-medium">{tenKenh[k.group_code]}</span>
-          <span className="whitespace-nowrap text-sm font-semibold tabular-nums">{dinhDangTien(k.total_vnd)}</span>
-          <span className="w-full text-xs text-muted-foreground">kỳ trước {dinhDangTien(kyTruoc)} · {chuPhanTram(k.total_vnd, kyTruoc)}</span>
-        </li>;
+        const doi = phanTramDoi(k.total_vnd, kyTruoc) === null ? "không có tiền bán để so" : `${dinhDangTien(kyTruoc)}, ${chuPhanTram(k.total_vnd, kyTruoc)}`;
+        return <DongSo key={k.group_code} ten={tenKenh[k.group_code]} phu={`Kỳ trước ${doi}`} so={<b className="whitespace-nowrap">{dinhDangTien(k.total_vnd)}</b>} />;
       })}</ul>
-    </PhanKy>
-    <PhanKy id="ky-doi-soat" ten="Đối soát" canChuY={co.has("ky-doi-soat")}>
-      <DoiSoat ngay={data.unreconciled_dates} />
-    </PhanKy>
-    <PhanKy id="ky-ban-chay" ten="Món bán chạy">
-      {banChay.items.length === 0 && banChay.combos.length === 0 ? <p className="text-sm text-muted-foreground">Chưa có món nào bán trong kỳ.</p> : <>
-        {banChay.items.length > 0 && <ol aria-label="Món lẻ" className="divide-y text-sm">{banChay.items.map((m, i) => <DongBanChay key={m.menu_item_id} hang={i + 1} ten={m.name} so={m.quantity} />)}</ol>}
-        {banChay.combos.length > 0 && <ol aria-label="Combo" className="divide-y text-sm">{banChay.combos.map((m, i) => <DongBanChay key={m.menu_combo_id} hang={i + 1} ten={m.name} so={m.quantity} />)}</ol>}
-      </>}
-    </PhanKy>
-  </Card>;
+    </MucKy>
+    {banChay.length === 0 && <MucKy id="ky-ban-chay" ten="Món bán chạy"><p className="text-sm text-muted-foreground">Chưa có món nào bán trong kỳ.</p></MucKy>}
+    {banChay.map((n, i) => <MucKy key={n.ten} id={i === 0 ? "ky-ban-chay" : `ky-ban-chay-${i + 1}`} ten={n.ten}>
+      <ol aria-label={`${n.ten} trong kỳ`} className={dsKy}>{n.ds.map((m) => <DongSo key={m.ma} ten={m.ten} so={<b>{dinhDangSo(m.so)}</b>} />)}</ol>
+    </MucKy>)}
+  </>;
+}
+
+/** Ngày chưa đối soát: mỗi ngày một lối tới sổ của đúng ngày ấy, ghi đủ năm (kỳ tuần có thể vắt qua năm mới). */
+export function KhoiDoiSoatKy({ data }: { data: TongKetKyData }) {
+  const ngay = data.unreconciled_dates;
+  const ten = ngay.length === 0 ? "Đối soát" : `Chưa đối soát ${ngay.length} ngày${ngay.includes(data.period.to) ? `, tính cả ${ngayBanKy(data.period.to)}` : ""}`;
+  return <MucKy id="ky-doi-soat" ten={ten} canChuY={ngay.length > 0}>
+    {ngay.length === 0 ? <p className="text-sm">Đã đối soát mọi ngày trong kỳ.</p>
+      : <ul aria-label="Ngày chưa đối soát" className="grid grid-cols-3 gap-2 sm:grid-cols-5">{ngay.map((d) => <li key={d}><Link href={duongSoNgay(d)}
+        className="grid min-h-11 place-items-center rounded-lg border text-sm font-medium tabular-nums transition-colors hover:bg-muted">{ngayBanKy(d)}</Link></li>)}</ul>}
+  </MucKy>;
 }

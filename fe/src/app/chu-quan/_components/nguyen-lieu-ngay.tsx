@@ -15,8 +15,8 @@ import { useNguyenLieu } from "./du-lieu-nguyen-lieu";
 import { mucDu } from "./du-lieu-hom-nay";
 import { loiTongKetKy, useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
 import { DongSo, KhoiNgay, LoiNguon, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
-import { dinhDangTien, KHOI_NGUYEN_LIEU } from "./khoi-doanh-thu-ky";
-import { HopThoaiSoNgay, luong, soThapPhan } from "./khoi-nguyen-lieu-ky";
+import { dinhDangTien, KHOI_NGUYEN_LIEU, soThapPhan } from "./khoi-doanh-thu-ky";
+import { HopThoaiSoNgay, luong } from "./khoi-nguyen-lieu-ky";
 import { leChu } from "./khung-trang";
 
 type Thu = TongKetKyData["supply"][number];

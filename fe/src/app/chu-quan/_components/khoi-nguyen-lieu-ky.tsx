@@ -3,28 +3,28 @@
 // backend trả (ADR-149 điểm 6–8, I-025): trình duyệt không tính, không cộng tiền các dòng. Gợi ý luôn kèm nhãn *gợi ý, chủ quán
 // quyết*; null ⇒ chưa tính được / chưa có giá, không đoán. Ô số ngày muốn đủ ghi qua một hộp thoại có lý do (khuôn P4-05).
 
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ChevronDown, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { NganDay } from "@/components/shared/ngan-day";
 import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
 import type { components } from "@/lib/api/schema";
 
 import { loiDatSoNgay, useDatSoNgay } from "./du-lieu-tong-ket-ky";
-import { theSatMep } from "./khung-trang";
+import { soThapPhan } from "./khoi-doanh-thu-ky";
+import { DongSo } from "./khoi-ngay";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
 type Thu = TongKet["supply"][number];
 
-// Chuỗi thập phân backend ("0.8") chỉ đổi dấu chấm sang dấu phẩy, không đổi thành số.
-export function soThapPhan(chuoi: string) { return chuoi.replace(".", ","); }
 export function luong(chuoi: string, donVi: string | null) { return donVi ? `${soThapPhan(chuoi)} ${donVi}` : soThapPhan(chuoi); }
 
 // TQG-08: ước tính còn dùng viết ngắn để vừa một dòng chữ phụ.
@@ -37,38 +37,15 @@ function uocTinh(thu: Thu): string {
   }
 }
 
-// TQG-08: khối gập cùng kiểu Lúc này (bản thiết kế `details.list`); id giữ làm neo của đề xuất R3 và dải Cần chú ý.
-export function KhoiGap({ id, ten, nhanPhai, moSan = false, canChuY = false, children }: {
-  id: string; ten: string; nhanPhai: ReactNode; moSan?: boolean; canChuY?: boolean; children: ReactNode;
-}) {
-  const idTen = useId();
-  return <section id={id} aria-labelledby={idTen} data-can-chu-y={canChuY || undefined} className="min-w-0 scroll-mt-4">
-    <details open={moSan || canChuY} className={`group min-w-0 overflow-hidden rounded-xl border bg-card ${theSatMep}`}>
-      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 [&::-webkit-details-marker]:hidden">
-        <h3 id={idTen} className="font-semibold">{ten}</h3>
-        {canChuY && <Badge variant="destructive">Cần chú ý</Badge>}
-        <span className="ml-auto text-sm text-muted-foreground">{nhanPhai}</span>
-        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="border-t">{children}</div>
-    </details>
-  </section>;
-}
-
-export function KhoiNguyenLieuDaDungKy({ data }: { data: TongKet }) {
-  return <KhoiGap id="ky-nguyen-lieu" ten="Nguyên liệu trong kỳ" nhanPhai="nhập / dùng">
-      {data.supply.length === 0 ? <p className="px-4 py-3 text-sm">Chưa có nguyên liệu nào đang dùng.</p>
-        : <ul aria-label="Nguyên liệu đã nhập và đã dùng" className="divide-y">{data.supply.map((thu) => <li key={thu.supply_item_id}
-          className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-2 text-sm">
-          <span className="min-w-0 flex-1 font-medium">{thu.name}</span>
-          <span className="whitespace-nowrap tabular-nums">{luong(thu.purchased_in_period, thu.purchase_unit)} / {luong(thu.used_in_period, thu.purchase_unit)}</span>
-          <span className="flex w-full flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span>Số còn {luong(thu.balance, thu.purchase_unit)} · {uocTinh(thu)}</span>
-            {thu.check_reminder && <Badge variant="destructive">Nhắc POS kiểm tra</Badge>}
-          </span>
-        </li>)}</ul>}
-      <p className="px-4 py-2 text-xs text-muted-foreground">Số còn và ước tính tính tới hôm nay, không đổi theo kỳ đang xem.</p>
-    </KhoiGap>;
+/** Ngăn *Đã nhập, đã dùng* của kỳ đang xem (TQ3-05). */
+export function NganNguyenLieuKy({ data, khoang, dong }: { data: TongKet; khoang: string; dong: () => void }) {
+  return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Đã nhập, đã dùng" className="sm:max-w-lg"
+    moTa={`${khoang}. Số còn và ước tính tính tới hôm nay, không đổi theo kỳ đang xem.`}>
+    {data.supply.length === 0 ? <p className="text-sm">Chưa có nguyên liệu nào đang dùng.</p>
+      : <ul aria-label="Nguyên liệu đã nhập và đã dùng" className="divide-y">{data.supply.map((thu) => <DongSo key={thu.supply_item_id} ten={thu.name}
+        phu={<>{`Số còn ${luong(thu.balance, thu.purchase_unit)} · ${uocTinh(thu)}`}{thu.check_reminder && <> <Badge variant="destructive">Nhắc POS kiểm tra</Badge></>}</>}
+        so={<><span className="block">Nhập {luong(thu.purchased_in_period, thu.purchase_unit)}</span><span className="block">Dùng {luong(thu.used_in_period, thu.purchase_unit)}</span></>} />)}</ul>}
+  </NganDay>;
 }
 
 const schema = z.object({

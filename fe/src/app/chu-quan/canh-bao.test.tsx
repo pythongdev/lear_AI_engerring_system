@@ -111,11 +111,11 @@ describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
 });
 
 describe("T-555 — cờ của tuần và tháng báo ở phần kỳ", () => {
-  it("ngày chưa đối soát đếm ở tóm tắt; mỗi đề xuất một câu, R4 và R5 kèm ngày", async () => {
+  it("ngày chưa đối soát đếm ở đầu mục; mỗi đề xuất một câu, R4 và R5 kèm ngày", async () => {
     mo(<TrangHomNay />, { "/owner-period-summary": tongKet({ unreconciled_dates: ["2026-10-18", NGAY], supply: [thu(1, "Bột gạo", false)],
       proposals: [luat("R3", { supply_item_ids: [1] }), luat("R4", { dates: ["2026-10-18"] }), luat("R5", { dates: ["2026-10-17"] })] }) });
     const k = await vung("Tuần này, tháng này");
-    expect(chu(await within(k).findByRole("region", { name: "Tóm tắt kỳ" }))).toContain("Chưa đối soát2ngày");
+    expect(await within(k).findByRole("region", { name: /^Chưa đối soát 2 ngày/ })).toBeTruthy();
     expect(chu(k)).toContain("Còn dùng ít hơn số ngày muốn đủ: Bột gạo.");
     expect(chu(k)).toContain("1 ngày số người POS khai ít hơn số tối thiểu: 18/10/2026.");
     expect(chu(k)).toContain("1 ngày chưa nhập số tối thiểu: 17/10/2026.");

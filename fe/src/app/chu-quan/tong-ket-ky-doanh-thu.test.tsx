@@ -1,12 +1,12 @@
-// TQ-10: khối doanh thu, kênh, đối soát, món bán chạy, người làm, hiệu quả chỉ bày số backend trả. Phép duy nhất trên tiền
+// TQ-10, bày lại ở TQ3-05: tiền, kênh, đối soát, món bán chạy, người làm và ngăn Số người từng ngày chỉ bày số backend trả. Phép duy nhất trên tiền
 // là phanTramDoi (ADR-149 điểm 3); chữ *đã đối soát* chỉ khi unreconciled_dates rỗng (ADR-149 điểm 4).
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
-import { KhoiDoanhThuKy } from "./_components/khoi-doanh-thu-ky";
-import { KhoiNguoiLamKy } from "./_components/khoi-nguoi-lam-ky";
+import { KhoiDoanhThuKy, KhoiDoiSoatKy } from "./_components/khoi-doanh-thu-ky";
+import { KhoiNguoiLamKy, NganSoNguoiKy } from "./_components/khoi-nguoi-lam-ky";
 import { chuPhanTram, phanTramDoi } from "./_components/phan-tram-doi";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
@@ -35,8 +35,13 @@ function tongKet(p: Partial<TongKet> = {}): TongKet {
 }
 
 function bay(data: TongKet) {
-  render(<><KhoiDoanhThuKy data={data} /><KhoiNguoiLamKy data={data} /></>);
+  render(<><KhoiDoanhThuKy data={data} /><KhoiNguoiLamKy data={data} /><KhoiDoiSoatKy data={data} /></>);
 }
+function bayNgan(data: TongKet) {
+  render(<NganSoNguoiKy data={data} khoang="05/02/2024 – 07/02/2024" dong={() => {}} />);
+  return within(screen.getByRole("dialog", { name: "Số người từng ngày" }));
+}
+const chuCacDong = (ds: HTMLElement) => within(ds).getAllByRole("listitem").map((li) => li.textContent);
 
 describe("phanTramDoi — ADR-149 điểm 3", () => {
   it("giảm, tăng, nửa xa 0, không đổi, không so khi kỳ trước <= 0", () => {
@@ -78,24 +83,31 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
         ],
       }),
     }));
-    const doanhThu = within(screen.getByRole("region", { name: "Doanh thu trong kỳ" }));
+    const doanhThu = within(screen.getByRole("region", { name: "Tiền bán trong kỳ" }));
     expect(doanhThu.getByText("1.234.000 đ")).toBeTruthy();
-    expect(doanhThu.getByText(/Kỳ trước: 1\.000\.000 đ · tăng 23%/)).toBeTruthy();
-    expect(doanhThu.getByText("Sau hoàn · 7 đơn (kỳ trước 5 đơn)")).toBeTruthy();
-
-    const kenh = within(screen.getByRole("region", { name: "Theo kênh" })).getAllByRole("listitem").map((li) => li.textContent);
-    expect(kenh).toEqual([
-      "Tại bàn (quét QR và nhân viên đặt hộ)900.000 đkỳ trước 500.000 đ · tăng 80%",
-      "Web giao hàng-20.000 đkỳ trước 100.000 đ · giảm 120%",
-      "Web đến lấy354.000 đkỳ trước 400.000 đ · giảm 12%",
-      "Đặt trước qua điện thoại0 đkỳ trước 0 đ · Kỳ trước không có doanh thu để so",
+    expect(doanhThu.getByText("Tiền tăng 23% so với kỳ trước (1.000.000 đ).")).toBeTruthy();
+    expect(chuCacDong(screen.getByRole("list", { name: "Đơn và ngày công trong kỳ" }))[0]).toBe("Đơn7kỳ trước 5");
+    expect(chuCacDong(screen.getByRole("list", { name: "Theo kênh bán trong kỳ" }))).toEqual([
+      "Tại bàn (quét QR và nhân viên đặt hộ)Kỳ trước 500.000 đ, tăng 80%900.000 đ",
+      "Web giao hàngKỳ trước 100.000 đ, giảm 120%-20.000 đ",
+      "Web đến lấyKỳ trước 400.000 đ, giảm 12%354.000 đ",
+      "Đặt trước qua điện thoạiKỳ trước không có tiền bán để so0 đ",
     ]);
+  });
+
+  it("kỳ trước không có doanh thu: không có phần trăm; giờ tính tới chỉ hiện khi màn truyền vào, theo giờ Việt Nam", () => {
+    render(<KhoiDoanhThuKy data={tongKet()} />);
+    expect(screen.getByText("Kỳ trước không có doanh thu để so.")).toBeTruthy();
+    expect(screen.queryByText(/Hôm nay mới tính tới/)).toBeNull();
+    cleanup();
+    render(<KhoiDoanhThuKy data={tongKet()} tinhToi="2024-02-07T01:40:00Z" />);
+    expect(screen.getByText(/Hôm nay mới tính tới 08:40\./)).toBeTruthy();
   });
 
   // TQ-14 (ADR-149 Sửa đổi 2026-12-04): bảng từng ngày là căn cứ của R4 · R5 — bày nguyên số backend, null có chữ, ngày R4 · R5
   // nêu được đánh dấu theo `proposals` (FE không tự so số khai với số tối thiểu).
-  it("bảng số người từng ngày: nguyên số backend, null có chữ, đánh dấu ngày R4 · R5 nêu", () => {
-    bay(tongKet({
+  it("ngăn Số người từng ngày: nguyên số backend, null có chữ, đánh dấu ngày R4 · R5 nêu", () => {
+    const khoi = bayNgan(tongKet({
       staffing_days: [
         { sale_date: "2024-02-05", minimum_workers: 3, declared_workers: 2 },
         // Cố ý: khai < tối thiểu nhưng R4 không nêu ⇒ FE không tự đánh dấu.
@@ -107,7 +119,6 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
         { rule_code: "R5", params: { group_codes: [], supply_item_ids: [], dates: ["2024-02-07"] } },
       ],
     }));
-    const khoi = within(screen.getByRole("region", { name: "Người làm trong kỳ" }));
     const bang = within(khoi.getByRole("table", { name: "Số người từng ngày" }));
     const dong = bang.getAllByRole("row").map((r) => Array.from(r.children).map((c) => c.textContent));
     expect(dong).toEqual([
@@ -120,8 +131,8 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
     expect(bang.getByRole("link", { name: "06/02/2024" }).getAttribute("href")).toBe("/chu-quan/tong-ket?ngay=2024-02-06");
   });
 
-  it("staffing_days rỗng: không bày bảng từng ngày", () => {
-    bay(tongKet());
+  it("staffing_days rỗng: ngăn có chữ, không bày bảng", () => {
+    expect(bayNgan(tongKet()).getByText("Kỳ này chưa có ngày nào.")).toBeTruthy();
     expect(screen.queryByRole("table", { name: "Số người từng ngày" })).toBeNull();
   });
 
@@ -132,83 +143,69 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
 
     bay(tongKet({ unreconciled_dates: ["2024-02-06", "2024-02-07"] }));
     expect(document.body.textContent?.toLowerCase()).not.toContain("đã đối soát");
-    const doiSoat = within(screen.getByRole("region", { name: "Đối soát" }));
-    expect(doiSoat.getByText("Doanh thu kỳ chưa chắc: 2 ngày chưa đối soát.")).toBeTruthy();
+    // 07/02 là ngày cuối kỳ backend trả, tức hôm nay của quán: đầu mục nói rõ có tính cả ngày ấy.
+    const doiSoat = within(screen.getByRole("region", { name: "Chưa đối soát 2 ngày, tính cả 07/02/2024" }));
     expect(doiSoat.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["06/02/2024", "07/02/2024"]);
     expect(doiSoat.getAllByRole("link").map((a) => a.getAttribute("href")))
       .toEqual(["/chu-quan/tong-ket?ngay=2024-02-06", "/chu-quan/tong-ket?ngay=2024-02-07"]);
-    const lienKet = within(screen.getByRole("region", { name: "Doanh thu trong kỳ" })).getByRole("link");
+    const lienKet = within(screen.getByRole("region", { name: /Tiền bán trong kỳ/ })).getByRole("link", { name: "Doanh thu kỳ chưa chắc: 2 ngày chưa đối soát." });
     expect(lienKet.getAttribute("href")).toBe("#ky-doi-soat");
   });
 
-  it("TQG-07: doanh thu, kênh, đối soát, món bán chạy chung một thẻ, mỗi phần giữ id neo; không vẽ thanh so sánh kênh", () => {
-    bay(tongKet({ unreconciled_dates: ["2024-02-06"] }));
-    const vung = ["Doanh thu trong kỳ", "Theo kênh", "Đối soát", "Món bán chạy"].map((ten) => screen.getByRole("region", { name: ten }));
-    expect(vung.map((v) => v.id)).toEqual(["ky-doanh-thu", "ky-kenh", "ky-doi-soat", "ky-ban-chay"]);
-    const the = vung[0].parentElement;
-    expect(vung.every((v) => v.parentElement === the)).toBe(true);
-    expect(within(vung[2]).getByText("Cần chú ý")).toBeTruthy();
-    expect(within(vung[1]).queryByRole("img")).toBeNull();
-    expect(vung[1].querySelector("[style]")).toBeNull();
+  it("TQ3-05: không khối gập nào; mục có cờ backend mang chữ Cần chú ý", () => {
+    bay(tongKet({ unreconciled_dates: ["2024-02-06"], proposals: [{ rule_code: "R4", params: { group_codes: [], supply_item_ids: [], dates: ["2024-02-05"] } }] }));
+    expect(document.querySelector("details")).toBeNull();
+    expect(Array.from(document.querySelectorAll("[data-can-chu-y]")).map((e) => e.id)).toEqual(["ky-nguoi-lam", "ky-doi-soat"]);
+    for (const e of document.querySelectorAll<HTMLElement>("[data-can-chu-y]")) expect(within(e).getByText("Cần chú ý")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Chưa đối soát 1 ngày" })).toBeTruthy();
   });
 
-  it("món bán chạy theo thứ tự backend; rỗng có chữ", () => {
-    bay(tongKet({ current: so({ sold_components: [], best_sellers: {
-      items: [{ menu_item_id: 2, name: "Bánh cuốn", quantity: 40, is_portion: false }, { menu_item_id: 1, name: "Giò", quantity: 9, is_portion: false }],
-      combos: [{ menu_combo_id: 3, name: "Đầy đủ trứng chín", quantity: 12 }],
+  it("món bán chạy: suất và món lẻ tách theo cờ backend, giữ thứ tự backend; rỗng có chữ", () => {
+    bay(tongKet({ current: so({ best_sellers: {
+      items: [{ menu_item_id: 2, name: "Suất đầy đủ", quantity: 1940, is_portion: true }, { menu_item_id: 1, name: "Giò", quantity: 9, is_portion: false },
+        { menu_item_id: 5, name: "Suất chay", quantity: 4, is_portion: true }],
+      combos: [{ menu_combo_id: 3, name: "Combo nhà", quantity: 12 }],
     } }) }));
-    const banChay = within(screen.getByRole("region", { name: "Món bán chạy" }));
-    expect(within(banChay.getByRole("list", { name: "Món lẻ" })).getAllByRole("listitem").map((li) => li.textContent))
-      .toEqual(["1Bánh cuốn× 40", "2Giò× 9"]); // T-510: cột hạng đứng trước tên
-    expect(within(banChay.getByRole("list", { name: "Combo" })).getAllByRole("listitem").map((li) => li.textContent))
-      .toEqual(["1Đầy đủ trứng chín× 12"]);
+    expect(chuCacDong(screen.getByRole("list", { name: "Suất bán chạy trong kỳ" }))).toEqual(["Suất đầy đủ1.940", "Suất chay4"]);
+    expect(chuCacDong(screen.getByRole("list", { name: "Món lẻ bán chạy trong kỳ" }))).toEqual(["Giò9"]);
+    expect(chuCacDong(screen.getByRole("list", { name: "Combo bán chạy trong kỳ" }))).toEqual(["Combo nhà12"]);
     cleanup();
     bay(tongKet());
     expect(screen.getByText("Chưa có món nào bán trong kỳ.")).toBeTruthy();
   });
 
-  it("người làm theo thứ tự backend, không sắp lại; hiệu quả null ⇒ Chưa tính được, chuỗi 2.5 ⇒ 2,5", () => {
-    bay(tongKet({ current: so({
-      people: 2, work_days: 5, revenue_per_work_day_vnd: null, orders_per_person: null,
+  it("người làm theo thứ tự backend, không sắp lại; huỷ và hoàn của từng người ở ngăn", () => {
+    const data = tongKet({ current: so({
+      people: 2, work_days: 5,
       staff: [
         { person_id: 9, display_name: "Người B", worked: true, work_days: 2, counter_orders: 1, deliveries: 0, cancellations: 0, refunds: 0 },
         { person_id: 3, display_name: "Người A", worked: true, work_days: 3, counter_orders: 8, deliveries: 2, cancellations: 1, refunds: 1 },
       ],
-    }) }));
-    const nguoi = within(screen.getByRole("region", { name: "Người làm trong kỳ" }));
-    expect(nguoi.getByText("2 người · 5 ngày công")).toBeTruthy();
-    expect(within(nguoi.getByRole("list", { name: "Người làm" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "Người B2 côngĐơn ở quầy 1 · Lần giao 0 · Lần huỷ 0 · Lần hoàn 0",
-      "Người A3 côngĐơn ở quầy 8 · Lần giao 2 · Lần huỷ 1 · Lần hoàn 1",
+    }) });
+    bay(data);
+    expect(chuCacDong(screen.getByRole("list", { name: "Đơn và ngày công trong kỳ" }))[1]).toBe("Ngày công52 người");
+    expect(chuCacDong(screen.getByRole("list", { name: "Người làm trong kỳ" }))).toEqual([
+      "Người BĐơn ở quầy 1 · Lần giao 02 công", "Người AĐơn ở quầy 8 · Lần giao 23 công",
     ]);
-    const hieuQua = within(screen.getByRole("region", { name: "Hiệu quả công việc" }));
-    // TQG-09: hai dòng nhãn · số bên phải; bỏ câu *chờ chủ quán chốt* (công thức đã chốt ở ADR-149, cách đọc 4).
-    expect(hieuQua.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Doanh thu / ngày côngChưa tính được", "Đơn / ngườiChưa tính được"]);
-    expect(hieuQua.queryByText(/chờ chủ quán chốt/)).toBeNull();
     cleanup();
-
-    bay(tongKet({ current: so({ revenue_per_work_day_vnd: 246800, orders_per_person: "2.5" }) }));
-    expect(within(screen.getByRole("region", { name: "Hiệu quả công việc" })).getAllByRole("listitem").map((li) => li.textContent))
-      .toEqual(["Doanh thu / ngày công246.800 đ", "Đơn / người2,5"]);
-  });
-
-  it("TQG-09: R4 · R5 trỏ tới thì Người làm mở sẵn và chứa bảng từng ngày; không R4 · R5 thì đóng; đầu khối đếm người", () => {
-    const ngay = [{ sale_date: "2024-02-05", minimum_workers: 3, declared_workers: 2 }];
-    bay(tongKet({ staffing_days: ngay, proposals: [{ rule_code: "R4", params: { group_codes: [], supply_item_ids: [], dates: ["2024-02-05"] } }] }));
-    const khoi = screen.getByRole("region", { name: "Người làm trong kỳ" });
-    expect(khoi.id).toBe("ky-nguoi-lam");
-    expect((khoi.querySelector("details") as HTMLDetailsElement).open).toBe(true);
-    expect(within(khoi).getByRole("table", { name: "Số người từng ngày" })).toBeTruthy();
-    expect(within(khoi.querySelector("summary") as HTMLElement).getByText(/\d+ người/)).toBeTruthy();
+    expect(chuCacDong(bayNgan(data).getByRole("list", { name: "Lần huỷ và lần hoàn từng người" }))).toEqual(["Người BHuỷ 0 · Hoàn 0", "Người AHuỷ 1 · Hoàn 1"]);
     cleanup();
-    bay(tongKet({ staffing_days: ngay }));
-    expect((screen.getByRole("region", { name: "Người làm trong kỳ" }).querySelector("details") as HTMLDetailsElement).open).toBe(false);
-  });
-
-  it("sáu khối có id cố định cho liên kết đề xuất", () => {
     bay(tongKet());
-    for (const id of ["ky-doanh-thu", "ky-kenh", "ky-doi-soat", "ky-ban-chay", "ky-nguoi-lam", "ky-hieu-qua"]) {
-      expect(document.getElementById(id)).not.toBeNull();
-    }
+    expect(screen.getByText("Chưa có ai trong kỳ.")).toBeTruthy();
+  });
+
+  it("hiệu quả: null ⇒ Chưa tính được, chuỗi 2.5 ⇒ 2,5, tiền mỗi công là số backend", () => {
+    const moiCong = () => chuCacDong(screen.getByRole("list", { name: "Đơn và ngày công trong kỳ" }))[2];
+    const moiNguoi = (d: TongKet) => bayNgan(d).getByRole("list", { name: "Đơn mỗi người" }).textContent;
+    bay(tongKet());
+    expect(moiCong()).toContain("Chưa tính được");
+    cleanup();
+    expect(moiNguoi(tongKet())).toBe("Đơn / ngườiChưa tính được");
+    cleanup();
+    const co = tongKet({ current: so({ revenue_per_work_day_vnd: 246800, orders_per_person: "2.5" }) });
+    bay(co);
+    expect(moiCong()).toContain("246.800 đ");
+    cleanup();
+    expect(moiNguoi(co)).toBe("Đơn / người2,5");
   });
 });
