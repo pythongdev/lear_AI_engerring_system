@@ -4466,10 +4466,34 @@ export interface components {
             proposals: components["schemas"]["PeriodProposal"][];
             /** @description Các thứ chưa ngừng dùng, xếp theo supply_item_id tăng dần; rỗng là []. Gợi ý, chủ quán quyết; tính lúc đọc, không cất. */
             supply: components["schemas"]["PeriodSupplyItem"][];
+            purchase_total: components["schemas"]["PeriodPurchaseTotal"];
             /** @description Mỗi ngày bán của kỳ này from đến to một dòng, tăng dần, đúng period.days dòng. Cùng nguồn với R4 và R5 (số tối thiểu của ngày, số khai gần nhất), là căn cứ để bày cạnh đề xuất; chỉ đọc, không tính thêm. */
             staffing_days: components["schemas"]["PeriodStaffingDay"][];
             /** @description Ngày chưa đối soát trong kỳ hiện tại, tăng dần; rỗng là []. */
             unreconciled_dates: components["schemas"]["SaleDate"][];
+        };
+        /** @description Tổng của đúng các dòng supply cùng phản hồi. Gợi ý, chủ quán quyết; tính lúc đọc, không cất (I-025). */
+        PeriodPurchaseTotal: {
+            /**
+             * Format: int64
+             * @description Số thứ có suggested_quantity lớn hơn 0, kể cả thứ chưa có giá.
+             */
+            item_count: number;
+            /**
+             * Format: int64
+             * @description Tổng estimated_cost_vnd của các thứ ấy; chưa kể thứ chưa có giá. Không thứ nào cần mua thì 0.
+             */
+            total_vnd: number;
+            /**
+             * Format: int64
+             * @description Trong item_count, số thứ chưa có giá nên chưa vào total_vnd.
+             */
+            unpriced_count: number;
+            /**
+             * Format: int64
+             * @description Số thứ chưa tính được lượng gợi ý (suggested_quantity null); không nằm trong item_count.
+             */
+            uncomputed_count: number;
         };
         PeriodStaffingDay: {
             sale_date: components["schemas"]["SaleDate"];

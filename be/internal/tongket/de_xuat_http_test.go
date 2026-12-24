@@ -94,7 +94,7 @@ INSERT INTO workers_present_declaration(sale_date,worker_count,created_at) VALUE
 		if w.Code != 200 {
 			t.Fatalf("%s: %d %s", period, w.Code, w.Body.String())
 		}
-		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days")
+		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days", "purchase_total")
 		var proposals []json.RawMessage
 		if err = json.Unmarshal(top["proposals"], &proposals); err != nil || proposals == nil {
 			t.Fatalf("proposals phải là mảng: %s, %v", top["proposals"], err)

@@ -86,7 +86,7 @@ export const soKy = (p: Partial<K["PeriodSummaryNumbers"]> = {}): K["PeriodSumma
 });
 export const tongKet = (p: Partial<K["OwnerPeriodSummary"]> = {}): K["OwnerPeriodSummary"] => ({
   period: { code: "day", from: NGAY, to: NGAY, days: 1, previous_from: "2026-10-18", previous_to: "2026-10-18" },
-  current: soKy(), previous: soKy(), unreconciled_dates: [], supply: [], proposals: [], staffing_days: [], ...p,
+  current: soKy(), previous: soKy(), unreconciled_dates: [], supply: [], proposals: [], purchase_total: { item_count: 0, total_vnd: 0, unpriced_count: 0, uncomputed_count: 0 }, staffing_days: [], ...p,
 });
 
 export const cong = (id: number, arrived_at: string | null, p: Partial<K["AttendanceDay"]> = {}): K["AttendanceDay"] => ({

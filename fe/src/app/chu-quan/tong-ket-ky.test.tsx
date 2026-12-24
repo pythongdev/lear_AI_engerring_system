@@ -77,7 +77,7 @@ function tongKet(p: Partial<TongKet> = {}): TongKet {
     period: { code: "day", from: "2024-02-07", to: "2024-02-07", days: 1,
       previous_from: "2024-02-06", previous_to: "2024-02-06" },
     current: { ...so, order_count: 3 }, previous: so,
-    unreconciled_dates: [], supply: [], proposals: [], staffing_days: [], ...p,
+    unreconciled_dates: [], supply: [], proposals: [], purchase_total: { item_count: 0, total_vnd: 0, unpriced_count: 0, uncomputed_count: 0 }, staffing_days: [], ...p,
   };
 }
 

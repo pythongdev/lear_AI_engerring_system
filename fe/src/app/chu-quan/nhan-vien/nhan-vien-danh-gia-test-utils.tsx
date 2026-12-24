@@ -24,7 +24,7 @@ export function duLieuNhanVienRong() {
     "/staff-notes": { staff_notes: [] } satisfies K["StaffNotes"],
     "/owner-period-summary": {
       period: { code: "day", from: "2026-12-06", to: "2026-12-06", previous_from: "2026-12-05", previous_to: "2026-12-05", days: 1 },
-      current: soTong, previous: soTong, unreconciled_dates: [], supply: [], proposals: [], staffing_days: [],
+      current: soTong, previous: soTong, unreconciled_dates: [], supply: [], proposals: [], purchase_total: { item_count: 0, total_vnd: 0, unpriced_count: 0, uncomputed_count: 0 }, staffing_days: [],
     } satisfies K["OwnerPeriodSummary"],
   };
 }

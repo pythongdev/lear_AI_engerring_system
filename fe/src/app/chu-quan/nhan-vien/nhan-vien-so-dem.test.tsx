@@ -16,7 +16,7 @@ const numbers: K["PeriodSummaryNumbers"] = {
 };
 const data: K["OwnerPeriodSummary"] = {
   period: { code: "day", from: "2026-12-03", to: "2026-12-03", previous_from: "2026-12-02", previous_to: "2026-12-02", days: 1 },
-  current: numbers, previous: numbers, unreconciled_dates: [], supply: [], proposals: [], staffing_days: [],
+  current: numbers, previous: numbers, unreconciled_dates: [], supply: [], proposals: [], purchase_total: { item_count: 0, total_vnd: 0, unpriced_count: 0, uncomputed_count: 0 }, staffing_days: [],
 };
 function CungNguon() { useTongKetKy("day"); return null; }
 describe("NV-11 — số máy đếm", () => {

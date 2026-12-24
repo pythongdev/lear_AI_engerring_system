@@ -253,6 +253,8 @@ chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/`, hợp đồng và type như TQ3-06.
 
+**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.128.0`; test `TestI025_TongMuaTheoGoiY` viết trước (đỏ vì chưa có kiểu), test HTTP so tổng với các dòng `supply`. Chưa duyệt độc lập.
+
 <a id="tq3-08"></a>
 ## TQ3-08 — BE: số đơn của chính ngày ấy theo từng nửa giờ
 

@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.127.0
+  version: 0.128.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -8518,7 +8518,7 @@ components:
     OwnerPeriodSummary:
       type: object
       additionalProperties: false
-      required: [period, current, previous, unreconciled_dates, supply, proposals, staffing_days]
+      required: [period, current, previous, unreconciled_dates, supply, purchase_total, proposals, staffing_days]
       properties:
         period:
           $ref: '#/components/schemas/SummaryPeriod'
@@ -8537,6 +8537,8 @@ components:
           description: Các thứ chưa ngừng dùng, xếp theo supply_item_id tăng dần; rỗng là []. Gợi ý, chủ quán quyết; tính lúc đọc, không cất.
           items:
             $ref: '#/components/schemas/PeriodSupplyItem'
+        purchase_total:
+          $ref: '#/components/schemas/PeriodPurchaseTotal'
         staffing_days:
           type: array
           maxItems: 31
@@ -8552,6 +8554,32 @@ components:
           description: Ngày chưa đối soát trong kỳ hiện tại, tăng dần; rỗng là [].
           items:
             $ref: '#/components/schemas/SaleDate'
+    PeriodPurchaseTotal:
+      type: object
+      additionalProperties: false
+      required: [item_count, total_vnd, unpriced_count, uncomputed_count]
+      description: Tổng của đúng các dòng supply cùng phản hồi. Gợi ý, chủ quán quyết; tính lúc đọc, không cất (I-025).
+      properties:
+        item_count:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Số thứ có suggested_quantity lớn hơn 0, kể cả thứ chưa có giá.
+        total_vnd:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Tổng estimated_cost_vnd của các thứ ấy; chưa kể thứ chưa có giá. Không thứ nào cần mua thì 0.
+        unpriced_count:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Trong item_count, số thứ chưa có giá nên chưa vào total_vnd.
+        uncomputed_count:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Số thứ chưa tính được lượng gợi ý (suggested_quantity null); không nằm trong item_count.
     PeriodStaffingDay:
       type: object
       additionalProperties: false

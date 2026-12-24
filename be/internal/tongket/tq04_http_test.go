@@ -186,7 +186,7 @@ END $$;`)
 		if w.Code != 200 {
 			t.Fatalf("chủ quán: %d %s", w.Code, w.Body.String())
 		}
-		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days")
+		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days", "purchase_total")
 		tq04Object(t, top["period"], "code", "from", "to", "previous_from", "previous_to", "days")
 		for _, key := range []string{"current", "previous"} {
 			so := tq04Object(t, top[key], "revenue", "order_count", "by_channel", "best_sellers", "staff", "people", "work_days", "revenue_per_work_day_vnd", "orders_per_person")

@@ -106,7 +106,7 @@ INSERT INTO workers_present_declaration(sale_date,worker_count,created_at) VALUE
 		if w.Code != 200 {
 			t.Fatalf("%s: %d %s", period, w.Code, w.Body.String())
 		}
-		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days")
+		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days", "purchase_total")
 		var ky struct {
 			From string `json:"from"`
 			Days int    `json:"days"`

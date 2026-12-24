@@ -2,6 +2,7 @@ package tongket
 
 import (
 	"fmt"
+	"math"
 	"math/big"
 
 	"banhcuon/be/internal/nguyenlieu"
@@ -73,4 +74,35 @@ func goiYMua(balance, usedInWindow string, usageDays, targetDays int32, unitPric
 	}
 	vnd := tien.Int64()
 	return &chuoi, &vnd, nil
+}
+
+// TongMua cộng các dòng gợi ý của cùng phản hồi; gợi ý, chủ quán quyết, không cất (TQ3-07, I-025).
+type TongMua struct {
+	ItemCount       int64 `json:"item_count"`
+	TotalVnd        int64 `json:"total_vnd"`
+	UnpricedCount   int64 `json:"unpriced_count"`
+	UncomputedCount int64 `json:"uncomputed_count"`
+}
+
+func tongMua(supply []NguyenLieuKy) (out TongMua, err error) {
+	for _, thu := range supply {
+		if thu.SuggestedQuantity == nil {
+			out.UncomputedCount++
+			continue
+		}
+		// goiYMua trả đúng "0" khi đã đủ, không bao giờ âm.
+		if *thu.SuggestedQuantity == "0" {
+			continue
+		}
+		out.ItemCount++
+		if thu.EstimatedCostVnd == nil {
+			out.UnpricedCount++
+			continue
+		}
+		if *thu.EstimatedCostVnd > math.MaxInt64-out.TotalVnd {
+			return TongMua{}, fmt.Errorf("tổng tiền mua theo gợi ý vượt giới hạn int64")
+		}
+		out.TotalVnd += *thu.EstimatedCostVnd
+	}
+	return out, nil
 }

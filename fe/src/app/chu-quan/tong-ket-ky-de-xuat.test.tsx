@@ -39,7 +39,7 @@ function tongKet(p: Partial<TongKet> = {}): TongKet {
       staff: [{ person_id: 4, display_name: "Chị Hoa", worked: true, work_days: 3, counter_orders: 9, deliveries: 1, cancellations: 0, refunds: 0 }],
     }),
     previous: so({ revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 1000000 } }),
-    unreconciled_dates: [], proposals: [], staffing_days: [],
+    unreconciled_dates: [], proposals: [], purchase_total: { item_count: 0, total_vnd: 0, unpriced_count: 0, uncomputed_count: 0 }, staffing_days: [],
     supply: [{
       supply_item_id: 7, name: "Thịt heo", purchase_unit: "kg", purchased_in_period: "0", used_in_period: "0", balance: "1",
       check_reminder: false, usage_estimate: { status: "ready", usage_days: 7, used_in_window: "7", days_left: "1.0" },

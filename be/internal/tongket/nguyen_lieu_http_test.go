@@ -118,7 +118,7 @@ END $$;`)
 		if w.Code != 200 {
 			t.Fatalf("%s: %d %s", period, w.Code, w.Body.String())
 		}
-		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days")
+		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days", "purchase_total")
 		var rawItems []json.RawMessage
 		if err = json.Unmarshal(top["supply"], &rawItems); err != nil || rawItems == nil {
 			t.Fatalf("supply phải là mảng: %s, %v", top["supply"], err)
@@ -140,6 +140,25 @@ END $$;`)
 				t.Fatalf("phải lấy nguyên dữ liệu nguyenlieu theo id: %+v, nguồn %+v", item, source)
 			}
 			byName[item.Name] = item
+		}
+		// TQ3-07: tổng bằng đúng phép cộng các dòng supply cùng phản hồi.
+		tq04Object(t, top["purchase_total"], "item_count", "total_vnd", "unpriced_count", "uncomputed_count")
+		var tong tongket.TongMua
+		for _, item := range summary.Supply {
+			switch {
+			case item.SuggestedQuantity == nil:
+				tong.UncomputedCount++
+			case *item.SuggestedQuantity != "0":
+				tong.ItemCount++
+				if item.EstimatedCostVnd == nil {
+					tong.UnpricedCount++
+				} else {
+					tong.TotalVnd += *item.EstimatedCostVnd
+				}
+			}
+		}
+		if summary.PurchaseTotal != tong || tong.ItemCount < 2 || tong.UnpricedCount < 1 || tong.UncomputedCount < 1 || tong.TotalVnd < 1133 {
+			t.Fatalf("%s: purchase_total %+v, cộng từ supply %+v", period, summary.PurchaseTotal, tong)
 		}
 		priced := byName["test-tq05-http có giá"]
 		if priced.TargetDays != 3 || priced.TargetDaysIsDefault || priced.Balance != "-3" || priced.UnitPriceVnd == nil || *priced.UnitPriceVnd != 151 ||

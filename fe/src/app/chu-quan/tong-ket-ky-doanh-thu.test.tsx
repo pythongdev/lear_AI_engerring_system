@@ -30,7 +30,7 @@ function so(p: Partial<So> = {}): So {
 function tongKet(p: Partial<TongKet> = {}): TongKet {
   return {
     period: { code: "week", from: "2024-02-05", to: "2024-02-07", days: 3, previous_from: "2024-01-29", previous_to: "2024-01-31" },
-    current: so(), previous: so(), unreconciled_dates: [], supply: [], proposals: [], staffing_days: [], ...p,
+    current: so(), previous: so(), unreconciled_dates: [], supply: [], proposals: [], purchase_total: { item_count: 0, total_vnd: 0, unpriced_count: 0, uncomputed_count: 0 }, staffing_days: [], ...p,
   };
 }
 

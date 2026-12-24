@@ -67,6 +67,7 @@ type PeriodSummary struct {
 	Previous          KySo           `json:"previous"`
 	UnreconciledDates []string       `json:"unreconciled_dates"`
 	Supply            []NguyenLieuKy `json:"supply"`
+	PurchaseTotal     TongMua        `json:"purchase_total"`
 	Proposals         []DeXuat       `json:"proposals"`
 	StaffingDays      []NgayNguoiLam `json:"staffing_days"`
 }
@@ -177,6 +178,9 @@ func (s *Service) DocKy(ctx context.Context, nguoi int64, period string) (out Pe
 			TargetDays: item.TargetDays, TargetDaysIsDefault: item.TargetDaysIsDefault,
 			SuggestedQuantity: qty, UnitPriceVnd: so.UnitPriceVnd, EstimatedCostVnd: cost,
 		})
+	}
+	if out.PurchaseTotal, err = tongMua(out.Supply); err != nil {
+		return out, err
 	}
 	out.UnreconciledDates = make([]string, 0)
 	from, err := time.Parse(time.DateOnly, out.Period.From)
