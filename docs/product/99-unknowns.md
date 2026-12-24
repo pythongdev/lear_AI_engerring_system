@@ -14,7 +14,7 @@
      (docs/decisions.md ADR-007 · work/findings.md F-008). Chuyển mấy dòng dưới
      đây xuống dưới tiêu đề ấy là đẻ ra đúng bấy nhiêu câu hỏi ma. -->
 
-- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444).
+- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444); U-156 về khoản chi lớn trong lãi ngày mở 2026-12-24 (T-554).
 - [Cách viết một câu ở đây](#cach-viet) — hợp đồng hình dạng giữa mục này và `scripts/brief.sh`;
   đọc nó trước khi thêm, sửa hay đóng một câu
 - [Đã có lời giải](#da-co-loi-giai) — câu đã đóng, xếp theo lượt trả lời của chủ quán, kèm nguyên
@@ -176,6 +176,11 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   một Gmail chưa từng được xác nhận); cho xoá mà không để lại số hay Gmail nào (đổi CHECK của TKK-01); hay từ chối bằng một mã
   riêng và bảo khách xác nhận Gmail trước. Ai trả lời: chủ repo. Chặn gì: hành vi xoá của loại tài khoản này ở TKK-02 và lời
   hiện ở TKK-03; không chặn các cửa khác.
+<a id="u-156"></a>
+- **U-156** — Một khoản chi lớn (tiền thưởng, marketing, hay đồ mua không theo dõi số lượng dùng được nhiều ngày) trừ **hết vào lãi của ngày
+  chi**, hay **chia ra nhiều ngày**, và chia thì chia mấy ngày? (Mở 2026-12-24, Claude, T-554.) Chủ repo đã trả lời *"có"* cho câu ba khoản ấy có
+  trừ vào lãi ngày không (`master_plan/shop-facts.md` §8.6 điểm 15); lời ấy không nói trừ vào ngày nào. Ai trả lời: chủ repo, `TQ3-17` hỏi.
+  Chặn gì: công thức lời lãi trong ADR của `TQ3-17` và cửa đọc ở `TQ3-21`; không chặn phần giờ về và mức mỗi giờ.
 **Ngày 2026-12-23, T-532 mở U-154 và U-155 — đóng cùng ngày (T-533)** khi chủ repo trả lời trong hội thoại và chọn trong câu hỏi có sẵn
 phương án. Lời đã vào `master_plan/shop-facts.md` §8.6 điểm 11–14. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-23, T-530 mở U-152 và U-153 — đóng cùng ngày (T-531)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
@@ -234,7 +239,8 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 <a id="u-154"></a>**U-154** — tiền công theo giờ của mỗi người tính thế nào: tính *"Từ giờ thực đến"* tới giờ thực về; làm thêm *"Cùng mức mỗi
 giờ"*; *"Máy gợi ý, chủ quán điền"*.
 <a id="u-155"></a>**U-155** — lời lãi trong ngày trừ những khoản nào: nguyên liệu *"tính theo lượng đã dùng"*; điện, nước, wifi *"Chia đều, tạm
-theo tháng trước"*, xem được theo ngày và tổng tháng.
+theo tháng trước"*, xem được theo ngày và tổng tháng. Tiền thưởng, marketing, đồ mua không theo dõi số lượng: *"có"* trừ (chủ repo 2026-12-24,
+T-554, §8.6 điểm 15); còn hở U-156.
 
 **Chủ repo chọn 2026-12-23 (T-531), trong câu hỏi có sẵn phương án** — lời ở `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-23* điểm
 3–5, cơ chế ở **ADR-175**. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán.

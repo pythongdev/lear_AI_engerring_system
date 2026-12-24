@@ -1721,6 +1721,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-23 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-531, đóng **U-152**, **U-153**): duyệt **cả bảy** luật đề xuất theo ngày; bàn đợi từ **10 phút** còn thiếu món thì nhắc; món nên chuẩn bị cho mai là trung bình **bốn ngày cùng thứ gần nhất**; bốn thứ trang cũ có mà bản v3 không có chỗ bày thì **dời vào ngăn** | §8.6 |
 | 2026-12-23 | Chủ repo nói trong hội thoại (T-532): Tổng quan đưa **nguyên liệu và con người lên đầu**; mỗi người có giờ quán hẹn đến · giờ thực đến · giờ quán hẹn về · giờ thực về và **tiền công theo giờ, mỗi người một mức khác nhau**; tiền chi cho nguyên liệu, **lời lãi trong ngày**, phần trăm từng khoản. Cách tính: dòng dưới | §8.6 |
 | 2026-12-23 | Chủ repo trả lời trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-533, đóng **U-154**, **U-155**): công theo giờ tính **từ giờ thực đến tới giờ thực về**, làm thêm **cùng mức mỗi giờ**; **máy gợi ý, chủ quán điền** số; lãi ngày trừ nguyên liệu theo **lượng đã dùng**; điện, nước, wifi **chia đều theo ngày, tạm theo tháng trước**, và có tổng tháng | §8.6 |
+| 2026-12-24 | Chủ repo trả lời trong hội thoại (T-554), nguyên văn *"có"*: lãi ngày trừ cả **tiền thưởng, tiền marketing và đồ mua không theo dõi số lượng**; marketing vẫn là tiền riêng, không rời két. Khoản chi lớn trừ một ngày hay chia nhiều ngày thì chưa có lời (mở **U-156**) | §8.6 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2297,6 +2298,15 @@ dùng số đã điền, chưa điền thì dùng số gợi ý; tiền của l�
 mức dùng trung bình 7 ngày; người trả theo tháng cũng có mức mỗi giờ, nhịp trả chỉ nói **lúc nào trả**. Đếm *ngày công* ở phần tuần và
 tháng (lượt 2026-12-01 điểm 2) không đổi.
 
+**Lượt năm 2026-12-24 — ba khoản nữa trừ vào lãi ngày** (chủ repo, T-554, trả lời trong hội thoại; chưa có xác nhận lời đến từ chủ quán).
+Câu hỏi: *"Khi tính lãi trong ngày, có trừ tiền thưởng, tiền marketing và đồ mua không theo dõi số lượng không?"* Trả lời, nguyên văn: *"có"*.
+
+15. **Tiền thưởng, tiền marketing và đồ mua không theo dõi số lượng đều trừ vào lãi ngày**, thêm vào các khoản ở điểm 14. Marketing vẫn trả bằng
+    **tiền riêng** của chủ quán, không rời két (`U-093`, §8.10): trừ vào lãi **không** có nghĩa là vào phép đếm két.
+
+*Chỗ còn hở, chưa có lời:* chữ *"có"* không nói một khoản chi lớn trừ hết vào ngày chi hay chia ra nhiều ngày. Câu ấy là **U-156** ở
+`docs/product/99-unknowns.md`, bước `TQ3-17` hỏi trước khi viết công thức; tới lúc có lời thì không ai tự chọn.
+
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 
 **Chủ quán chốt 2026-09-01, xác nhận lại 2026-09-20** (việc đi hỏi: `work/backlog_done/backlog_AD.md` ADM-53).
@@ -2728,13 +2738,13 @@ cửa, công thức chi tiết): `docs/decisions.md` **ADR-147**.
 | E44 | Ngoài tiền hàng và lương, các khoản chi được nêu là điện, nước, wifi, xăng xe. |
 | E45 | Điện, nước là khoản cố định hằng tháng; giò, trứng, rau, quất là các khoản mua lặt vặt trong ngày. “Cố định” ở đây chưa chốt số tiền không đổi. |
 | E46 | Chi lặt vặt dùng tiền riêng của chủ quán. Điện, nước, wifi, xăng xe trả **từ két bán hàng** (chủ quán chốt 2026-09-30, trả lời U-066; nguyên văn “từ két bán hàng”). Tiền ấy — cùng tiền tạm ứng và thưởng của §8.7 — rời két **trong ngày, trước lúc đếm két cuối ngày**, không phải lấy từ tiền cuối buổi đã mang về nhà (chủ repo trả lời 2026-10-01 trong phiên T-125, bằng cách chọn trong các phương án có sẵn). Khoản ấy trừ vào két của **ngày người ghi khai cho khoản**, không phải ngày tiền rời két (chủ quán chốt 2026-10-09, đóng `U-072`; nguyên văn “ngày người ghi khai”). Khoản chi nào ngoài các khoản vừa kể thì chưa nói nguồn. |
-| E47 | Muốn xem lãi/lỗ theo ngày. *Công thức 2026-12-23: §8.6 điểm 14.* |
+| E47 | Muốn xem lãi/lỗ theo ngày. *Công thức 2026-12-23 và 2026-12-24: §8.6 điểm 14, 15.* |
 | E48 | Muốn biết cả món bán chạy và giờ đông khách. |
 | E49 | Tiền cuối buổi để ở nhà; cần ghi lại đường đi của khoản tiền đó. |
 | E50 | Quán có báo thuế. Chưa nêu loại báo cáo, kỳ báo, người nhận hay nhu cầu phần mềm hỗ trợ. |
 | E51 | Cần theo dõi việc người đi giao nộp tiền về. Chưa trả lời đã từng nộp thiếu hoặc nộp muộn hay chưa. |
 
-**Giới hạn lời đáp** *(2026-12-23: cách phân bổ chi phí tháng và công thức lãi/lỗ đã có lời, §8.6 điểm 14)*: chưa chốt chu kỳ wifi/xăng xe, cách phân bổ chi phí tháng
+**Giới hạn lời đáp** *(2026-12-23: cách phân bổ chi phí tháng và công thức lãi/lỗ đã có lời, §8.6 điểm 14, 15; còn hở U-156)*: chưa chốt chu kỳ wifi/xăng xe, cách phân bổ chi phí tháng
 vào lãi/lỗ ngày, công thức lãi/lỗ, cách ghi nhận tiền riêng, người ghi/nhận tiền
 cuối buổi, hạn nộp và xử lý thiếu/muộn của người giao. Giò, trứng, rau, quất
 là tiền hàng; không suy thành một khoản chi khác để cộng trùng với mua hàng.
@@ -2749,7 +2759,7 @@ phải một mục riêng có ngân sách hay chiến dịch. Nguồn tiền c�
 
 **Lượt năm 2026-10-14 — marketing trả bằng TIỀN RIÊNG** (T-187, đóng `U-093`; chủ repo trả lời trong hội thoại:
 *"tiền riêng"*). Chi phí marketing trả từ **tiền riêng của chủ quán**, không rời két bán hàng — nên không vào phép đếm
-két cuối ngày (**ADR-074**: nguồn tiền nằm trên loại chi).
+két cuối ngày (**ADR-074**: nguồn tiền nằm trên loại chi). Khoản ấy có trừ vào lãi ngày (§8.6 điểm 15, 2026-12-24).
 
 **Lượt sáu 2026-10-15 — CHỈ CHỦ QUÁN ghi khoản chi** (T-192, đóng `U-095`; chủ repo trả lời trong hội thoại: *"chỉ chủ
 quán dc ghi"*). Một khoản chi — mọi loại, kể cả loại trả từ két — chỉ chủ quán ghi được; người đứng quầy không ghi.

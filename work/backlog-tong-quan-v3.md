@@ -27,7 +27,7 @@ sổ nói *Tổng quan*, `/chu-quan` hay `tong-quan.tsx` là nơi **đặt khố
 ## Lượt bốn và năm 2026-12-23 (T-532, T-533) — đọc trước khi nhận bước
 
 Chủ repo đưa *Nguyên liệu* và *Con người* lên đầu, và thêm giờ về, tiền công theo giờ, tiền nguyên liệu, lời lãi trong ngày
-([shop-facts][sf] §8.6 điểm 7–14, [ADR-175][adr] *Sửa đổi*). Với lane:
+([shop-facts][sf] §8.6 điểm 7–15, [ADR-175][adr] *Sửa đổi*). Với lane:
 
 - **Thứ tự khối** đổi theo ADR-175 *Sửa đổi*. *Lúc này* của TQ3-01 đứng sau hai khối ấy: TQ3-03 đặt *Nguyên liệu* đầu trang, TQ3-04 đặt
   *Con người* ngay sau. Không bước nào phải làm lại nội dung.
@@ -388,8 +388,9 @@ hợp đồng và type như TQ3-06.
   tick thế nào khi giờ đến đang không sửa được; mức mỗi giờ đổi giữa chừng thì gợi ý của ngày cũ theo mức nào; một khoản chi mang
   *tháng của hoá đơn* thế nào, loại chi nào chia theo tháng.
 - A2 — ADR ghi công thức lời lãi với từng khoản **vào** hay **không vào**, không khoản nào trừ hai lần: tiền mua của thứ có theo dõi lượng không
-  trừ vì đã trừ theo lượng dùng; tạm ứng không trừ vì đã nằm trong tiền công. Tiền thưởng, marketing, đồ mua không theo dõi lượng: lời
-  chưa nói, **hỏi chủ repo**, không tự chọn.
+  trừ vì đã trừ theo lượng dùng; tạm ứng không trừ vì đã nằm trong tiền công. Tiền thưởng, marketing, đồ mua không theo dõi lượng **đều
+  trừ** (chủ repo 2026-12-24, [shop-facts][sf] §8.6 điểm 15); marketing trừ vào lãi mà vẫn không vào phép đếm két (U-093). Còn hở, **hỏi chủ
+  repo trước khi viết công thức**: một khoản chi lớn trừ hết vào ngày chi hay chia ra nhiều ngày ([U-156][uk]); không tự chọn.
 - A3 — `quality/invariants.md`: I-025 thêm vế *lời lãi dùng lượng dùng, tính lúc đọc, không cất*; I-051 giữ *sổ tiền công không nối két*, thêm vế
   số gợi ý không tự thành dòng sổ; I-029 bỏ hai câu *còn chờ lời* về lãi/lỗ ngày. Mọi vế không phải lời ghi là suy ra.
 
@@ -470,6 +471,7 @@ TQ3-06.
 [v3]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html
 [v2]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v2.html
 [sf]: ../master_plan/shop-facts.md
+[uk]: ../docs/product/99-unknowns.md#u-156
 [adr]: ../docs/decisions.md
 [khung]: ../docs/product/4-fe/01-khung-fe.md
 [api]: ../docs/product/3-be/openapi.yaml

@@ -124,6 +124,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-554 **Sổ chưa ghi lời chủ repo: lãi ngày có trừ tiền thưởng, marketing và đồ mua không theo dõi số lượng** — L1 (chỉ tài liệu) · Opus, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-554); **xong 2026-12-24**: cả ba khoản đều trừ (§8.6 điểm 15), mở U-156 cho khoản chi lớn
 - [x] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540); **xong 2026-12-24**: `./scripts/e2e.sh` chạy ba luồng trên trình duyệt thật trong 81 giây, dựng và dọn môi trường riêng
 - [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
 - [x] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547); **xong 2026-12-24**: bản khai đủ file và có máy canh, quy ước code chấm ở mọi lượt, đã có người duyệt độc lập
@@ -339,6 +340,20 @@ mọi tầng*. Chi tiết: F-094.
 - A1 — Server chạy với `TZ=UTC`: `urgent_since` ở phản hồi của `POST /orders/{id}/urgency` giống từng ký tự với `active_orders`, đuôi `+07:00`.
 - A2 — Bỏ dòng `export TZ` trong `be-check.sh` rồi chạy `TZ=UTC ./scripts/verify.sh --only be`: xanh. Ca test canh dòng ấy đổi theo.
 - A3 — `BANHCUON_SHOP_TZ` không phải một múi giờ có thật thì server không khởi động và nói rõ biến nào sai.
+
+<a id="t-554"></a>
+### T-554 — Ghi lời chủ repo về lời lãi trong ngày
+
+**Vì sao.** Chủ repo 2026-12-24 trả lời *"có"* cho câu hỏi mà `TQ3-17` đang phải đi hỏi. Không ghi vào owner thì bước ấy hỏi lại, hoặc tự chọn.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — `master_plan/shop-facts.md` §8.6 có lượt mới đủ câu hỏi, nguyên văn lời, ngày, người nói; bảng §7.1 có dòng của lời ấy.
+- A2 — `TQ3-17` A2 thôi *hỏi chủ repo* về ba khoản; không chỗ nào khác còn nói ba khoản chưa có lời.
+- A3 — Vế lời không nói (khoản chi lớn trừ một ngày hay chia nhiều ngày) là câu mở **U-156**, không ai chọn hộ.
+- A4 — Marketing vẫn là tiền riêng, không vào phép đếm két (`U-093`, `I-021`, `I-029` không đổi).
+
+**Bằng chứng.** Tìm `thưởng`, `marketing`, `không theo dõi` cạnh `lãi` ở `master_plan/`, `docs/`, `quality/`, `work/`: chỉ còn các chỗ đã sửa. Hai câu *còn chờ
+lời* về lãi/lỗ ngày ở `I-029` để nguyên, vì gỡ chúng là A3 của `TQ3-17`. `./scripts/gate.sh` xanh.
 
 <a id="t-540"></a>
 ### T-540 — Vài luồng chính chạy bằng trình duyệt, nằm trong repo
