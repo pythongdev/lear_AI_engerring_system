@@ -4885,6 +4885,9 @@ người được chấm được (lát không cấm, không đòi). Không câu
 `docs/product/1-system-design/04-yeu-cau-du-lieu.md` `YC-30` · ADR-035 · ADR-053 · ADR-065 · ADR-069 ·
 `work/findings.md` F-046 · `docs/product/99-unknowns.md` U-071.
 
+**Sửa đổi 2026-12-25** (Claude Code, `T-564`; không đổi quyết định): vế *"lời chủ quán không nói … có tick bù không"* ở điểm 5 nay
+có lời — chủ repo chọn 2026-12-07 cho tick bù mọi ngày đã qua (`master_plan/shop-facts.md` §8.7). Lược đồ vốn đã nhận ô cho ngày đã qua.
+
 ### ADR-073 — Tạm ứng và thưởng: HAI bảng, mỗi khoản một dòng; người duyệt là một dấu riêng chỉ tạm ứng có; vai ghi chỉ sửa được số tiền · người nhận · ngày; không cột nào nối sang két
 
 **Trạng thái:** **Đã chốt** 2026-09-30, **giao cho phiên** (Claude Code, bước `P2A-04`; thi công:

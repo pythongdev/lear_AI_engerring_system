@@ -1702,6 +1702,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-11-22 | Chủ repo trả lời trong hội thoại (T-363), phần lớn chọn trong câu hỏi có sẵn phương án: nguyên liệu ở Khoản chi và ở sổ nguyên liệu là **cùng một thứ**; trang Khoản chi **thay cả trang Kho lẫn trang Nguyên liệu**; ngày nhập **ghi riêng** trên khoản chi; số còn = **hiệu số máy tính**; máy **hiện ước tính còn dùng N ngày** (chỉ để xem); xoá nguyên liệu đã dùng = **ngừng dùng, giữ lịch sử**; thêm nguyên liệu kèm tiền **một lần bấm** (đóng U-120…U-125) | §8.10 · §8.4 |
 | 2026-12-01 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-389): trang Tổng quan tổng kết **Hôm nay · Tuần này · Tháng này** (so kỳ trước cùng độ dài); người làm đếm **ngày công**; máy **gợi ý lượng mua** (chủ quán quyết, số ngày muốn đủ chủ quán đặt); đề xuất cải thiện máy viết theo **luật cố định** chủ quán duyệt (mở U-127, U-128) | §8.6 · §8.4 |
 | 2026-12-03 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-394): chủ quán tick công **kèm giờ đến, không bắt buộc** (U-129); chủ quán **đánh giá từng người theo ngày · tuần · tháng, ba mức + nhận xét, chỉ chủ quán xem** (U-130); **ngày bắt đầu do chủ quán nhập, không lưu số điện thoại**; **sổ ghi chú riêng, chỉ chủ quán** | §8.7 |
+| 2026-12-07 | Chủ repo chọn trong câu hỏi có sẵn phương án khi nghiệm thu `NV-13`: *"Cho tick bù mọi ngày đã qua"* — chủ quán tick công được cho mọi ngày đã qua. Lời này nằm trong bản nháp chưa commit ở `../lean_wt/NV-14`, tới 2026-12-25 mới vào sổ (T-564) | §8.7 |
 | 2026-12-10 | Chủ repo trả lời trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-435, đóng **U-107**, **U-108**, **U-126**): khách **tự đổi tên, số, Gmail** — số và Gmail kiểm trùng, đổi phải gõ mật khẩu, Gmail mới xác nhận qua thư; khách **tự xoá tài khoản**, máy giữ trong database ghi *chủ tài khoản đã xoá*, số và Gmail được đăng ký mới; mỗi tài khoản **nhớ tối đa 5 địa chỉ giao**, khách chọn một cái mặc định. Thay vế *nhớ một bộ* đang tạm dùng ở ADR-131 điểm 6 | §8.8 (lượt bảy) |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-436): xác nhận bốn cách đọc của lượt bảy (tên đổi tự do; xoá phải gõ mật khẩu và đăng xuất mọi máy; sửa ở form chỉ cho đơn ấy; xoá xong Google tạo mới được, Gmail mới qua thư); tài khoản không mật khẩu **bấm lại nút Google** thay mật khẩu; bỏ địa chỉ mặc định thì **địa chỉ cũ nhất** thành mặc định | §8.8 (lượt bảy) |
 | 2026-12-10 | Chủ repo chọn trong câu hỏi có sẵn phương án (T-436, đóng **U-134**): khách tự xoá tài khoản thì **trang chủ quán hiện thông báo bật lên** | §8.8 (lượt bảy) |
@@ -2380,8 +2381,10 @@ cách chọn trong hai câu hỏi có sẵn phương án, và xác nhận đó l
   nhầm được huỷ bằng một nút huỷ; ô đã huỷ **không biến mất**, nó ở lại cùng phần ghi chú.
   **Ghi chú huỷ là BẮT BUỘC, và chỉ CHỦ QUÁN bấm huỷ** (chủ quán chốt 2026-10-09, đóng `U-071`).
   Nguyên văn: *"ghi chú có bắt buộc chỉ chủ quán dc làm"*.
-- **Lời không nói:** chủ quán
-  có tick bù cho một ngày đã qua được không; một ô ngày đổi ra lương thế nào khi `C26` nói *theo
+- **Tick bù ngày đã qua: được** (chủ repo chọn 2026-12-07 khi nghiệm thu `NV-13`, phương án *"Cho tick bù mọi
+  ngày đã qua"*; ghi vào đây 2026-12-25, `T-564`): chủ quán tick *có đi làm* cho bất kỳ ngày nào đã qua, không chỉ
+  hôm nay. Tick cho ngày **chưa tới** vẫn chưa có lời (ADR-150 *Sửa đổi 2026-12-04*).
+- **Lời không nói:** một ô ngày đổi ra lương thế nào khi `C26` nói *theo
   buổi và theo tuần*. Không tự suy vế nào. `C32` (đi muộn không trừ tiền) và `C35` (nhân viên xem
   công của chính mình) đứng nguyên.
 

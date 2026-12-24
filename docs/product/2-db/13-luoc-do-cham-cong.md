@@ -117,7 +117,7 @@ cột trạng thái hay mã có/không để cần bảng ánh xạ `QD-40`.
 | Ngưỡng đi muộn — **C32**, `master_plan/shop-facts.md` §8.7 | không giờ tới, không ngưỡng, không dấu đi muộn | chủ quán; Claude ghi lời trước khi dựng |
 | Ngày nghỉ — **C30**, cùng owner | không ô không mang nghĩa ngày nghỉ đã ghi; không chỗ cất loại nghỉ | chủ quán; Claude làm rõ vế còn thiếu |
 | Công đổi ra lương — **C26 · C33**, cùng owner | không đơn giá, không công thức hay khoản tiền nối từ ô | chủ quán làm rõ đơn vị, kỳ trả và đơn giá; Claude quyết thiết kế sau |
-| Ô cho ngày đã qua | ngày của ô tách lúc tick; lát không cấm, không quyết hộ quy tắc tick bù | owner chưa có lời; ADR-072 điểm 5 giữ chỗ này mở |
+| Ô cho ngày đã qua | ngày của ô tách lúc tick; lát không cấm, nên đã khớp lời dưới đây, không đổi gì | **được tick bù** — chủ repo chọn 2026-12-07 (`master_plan/shop-facts.md` §8.7); trước đó ADR-072 điểm 5 để mở |
 | Câu đối chiếu `I-027` | đã có câu `db/reconcile/i027.sql` và lỗi cài ở `db/reconcile/proof/` (P2A-07, 2026-10-01); ánh xạ ở [`09-doi-chieu-bat-bien.md`](09-doi-chieu-bat-bien.md) §1 · §2 | `P2A-07` đã viết câu và lỗi cài, 2026-10-01 |
 
 **Tham số của `01-quy-uoc-du-lieu.md` §0:** lát không thêm bảng nào vào `:bang_ky_thuat` hay
