@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TQ3-06 (2026-12-24, Claude Code, ADR-175 điểm 7):** tăng MINOR `0.126.0` → `0.127.0`; thêm `GET /daily-minimums/{sale_date}` (`getDailyMinimum`, lớp `chu_quan`, chỉ đọc), schema `DailyMinimumOfDay`: ngày chưa đặt trả `daily_minimum` null, không lấy số ngày trước. Cửa ghi `PUT` không đổi, không thêm mã lỗi.
+
 **T-541 (2026-12-23, Claude Code, ADR-177):** tăng MINOR `0.125.0` → `0.126.0`; thêm `GET /healthz` (`getHealth`, công khai, chỉ đọc): 200 khi database trả lời, 500 `internal_error` khi không. Không đổi đường nào có sẵn, không thêm mã lỗi. Mọi lời đáp mang thêm header `X-Request-Id` để dò nhật ký; client không cần đọc.
 
 **VH3-10 (2026-12-23, Claude Code, ADR-174):** tăng MINOR lên `0.124.0` (nhánh `VH3` tách ở `0.122.0`; `0.123.0` là T-521 đã nằm ở `P4A-01`, nên bỏ qua để khỏi trùng khi gộp); `0.124.0` → `0.125.0` khi gộp `P4A-01` 2026-12-23, vì bản `0.124.0` đã commit ở nhánh chưa có các cửa nhận xét của T-521. `GET /counter/queue`: mỗi `orders[]` thêm `items` bắt buộc (mảng `ServiceBoardItem`) — số cái theo thành phần và nhân mà đơn sẽ thêm vào bảng phục vụ khi duyệt; `served` 0, `missing` = `ordered`. Không đổi `active_orders`, quyền hay mã lỗi.

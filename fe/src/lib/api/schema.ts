@@ -691,7 +691,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Hai số tối thiểu đã đặt của một ngày bán bất kỳ.
+         * @description TQ3-06: lớp chu_quan, chỉ đọc, không sinh vết. Ngày chưa đặt trả daily_minimum null với 200, không lấy số ngày trước (ADR-118 điểm 1). Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401); người khác, kể cả đang đứng quầy, trả owner_only (403).
+         */
+        get: operations["getDailyMinimum"];
         /**
          * Chủ quán nhập cả hai số tối thiểu của một ngày bán.
          * @description Tạo hoặc sửa nguyên tử; không kế thừa ngày trước. Sửa có vết với lý do mã cửa tongquan/dat_toi_thieu. Cho phép ngày hợp lệ bất kỳ.
@@ -4551,6 +4555,12 @@ export interface components {
             person_id: number;
             created_at: components["schemas"]["Instant"];
         };
+        DailyMinimumOfDay: {
+            sale_date: components["schemas"]["SaleDate"];
+            /** @description Null khi ngày ấy chưa đặt. */
+            daily_minimum: components["schemas"]["DailyMinimum"] | null;
+            read_at: components["schemas"]["Instant"];
+        };
         TableProgress: {
             table_label: string;
             read_at: components["schemas"]["Instant"];
@@ -8196,6 +8206,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerPeriodSummary"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getDailyMinimum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sale_date: components["schemas"]["SaleDate"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Số của đúng ngày được hỏi, hoặc null khi chưa đặt. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyMinimumOfDay"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */

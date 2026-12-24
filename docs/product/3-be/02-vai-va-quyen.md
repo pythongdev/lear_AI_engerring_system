@@ -117,6 +117,9 @@ người ngoài quầy không phải chủ quán vẫn bị `not_on_counter_duty
 `quay_hoac_chu_quan`, đọc mọi tin. Theo ADR-137 điểm 5; cả hai từ chối không phiên hoặc chỉ cookie khách
 bằng `unauthenticated`; người ngoài quầy không phải chủ quán đọc hộp quầy nhận `not_on_counter_duty`.
 
+**Cửa đọc số tối thiểu một ngày (TQ3-06, 2026-12-24, Claude Code):** `GET /daily-minimums/{sale_date}` thuộc lớp
+`chu_quan`, cùng lớp với cửa ghi `tongquan/dat_toi_thieu` của chính số ấy; người khác, kể cả đang đứng quầy, nhận `owner_only`.
+
 ## 3. Ma trận cửa × lớp
 
 Mỗi cửa ghi của backend — thư mục `be/internal/<gói>/sql/<cửa>/` (`QC-13`) — có **đúng một** dòng, và

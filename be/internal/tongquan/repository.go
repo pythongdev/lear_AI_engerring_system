@@ -21,6 +21,16 @@ func (r repository) dat(ctx context.Context, ngay string, p ToiThieuInput) (ToiT
 	return ToiThieu{ToiThieuInput: ToiThieuInput{row.MinimumBanh, row.MinimumWorkers}, SaleDate: row.SaleDate, PersonID: row.PersonID, CreatedAt: row.CreatedAt.Time}, err
 }
 
+// toiThieu trả nil khi ngày ấy chưa đặt số nào.
+func (r repository) toiThieu(ctx context.Context, ngay string) (*ToiThieu, error) {
+	rows, err := r.q.ToiThieuCuaNgay(ctx, ngay)
+	if err != nil || len(rows) == 0 {
+		return nil, err
+	}
+	row := rows[0]
+	return &ToiThieu{ToiThieuInput: ToiThieuInput{row.MinimumBanh, row.MinimumWorkers}, SaleDate: row.SaleDate, PersonID: row.PersonID, CreatedAt: row.CreatedAt.Time}, nil
+}
+
 func (r repository) tong(ctx context.Context, ngay string) (out soTong, err error) {
 	raw, err := r.q.Tong(ctx, ngay)
 	if err != nil {

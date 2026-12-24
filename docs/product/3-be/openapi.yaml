@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.126.0
+  version: 0.127.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1460,6 +1460,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
   /daily-minimums/{sale_date}:
+    get:
+      operationId: getDailyMinimum
+      tags: [tongquan]
+      summary: Hai số tối thiểu đã đặt của một ngày bán bất kỳ.
+      description: >-
+        TQ3-06: lớp chu_quan, chỉ đọc, không sinh vết. Ngày chưa đặt trả daily_minimum null với 200, không lấy số
+        ngày trước (ADR-118 điểm 1). Kiểm hình sale_date trước quyền. Không phiên trả unauthenticated (401); người
+        khác, kể cả đang đứng quầy, trả owner_only (403).
+      parameters:
+        - in: path
+          name: sale_date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Số của đúng ngày được hỏi, hoặc null khi chưa đặt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyMinimumOfDay'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     put:
       operationId: putDailyMinimum
       tags: [tongquan]
@@ -8687,6 +8714,20 @@ components:
           format: int64
           description: Người tạo; người sửa nằm trong record_revision.
         created_at:
+          $ref: '#/components/schemas/Instant'
+    DailyMinimumOfDay:
+      type: object
+      additionalProperties: false
+      required: [sale_date, daily_minimum, read_at]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        daily_minimum:
+          description: Null khi ngày ấy chưa đặt.
+          oneOf:
+            - $ref: '#/components/schemas/DailyMinimum'
+            - type: 'null'
+        read_at:
           $ref: '#/components/schemas/Instant'
     TableProgress:
       type: object

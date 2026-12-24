@@ -12,6 +12,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.GET("/owner-overview", h.doc)
 	r.GET("/service-board", h.docBang)
 	r.GET("/qr-codes/:code/progress", h.theoDoi)
+	r.GET("/daily-minimums/:sale_date", h.docToiThieu)
 	r.PUT("/daily-minimums/:sale_date", h.dat)
 	r.POST("/workers-present-declarations", h.khai)
 	r.GET("/workers-present", h.docNguoi)
@@ -38,11 +39,34 @@ func (h handler) doc(c *gin.Context) {
 	apierr.JSON(c.Writer, 200, out)
 }
 
-func (h handler) dat(c *gin.Context) {
+// ngayHopLe đọc sale_date của đường gọi; sai hình thì đã ghi lời từ chối.
+func ngayHopLe(c *gin.Context) (string, bool) {
 	ngay := c.Param("sale_date")
 	d, err := time.Parse("2006-01-02", ngay)
 	if err != nil || d.Year() < 1 || d.Format("2006-01-02") != ngay {
 		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "sale_date"})
+		return "", false
+	}
+	return ngay, true
+}
+
+func (h handler) docToiThieu(c *gin.Context) {
+	ngay, ok := ngayHopLe(c)
+	if !ok {
+		return
+	}
+	id, _ := middleware.Nguoi(c)
+	out, err := h.svc.DocToiThieu(c.Request.Context(), id, ngay)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, 200, out)
+}
+
+func (h handler) dat(c *gin.Context) {
+	ngay, ok := ngayHopLe(c)
+	if !ok {
 		return
 	}
 	var p ToiThieuInput

@@ -238,6 +238,8 @@ chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongquan/`, `be/cmd/server/`,
 `docs/product/3-be/openapi.yaml`, `02-vai-va-quyen.md`, `fe/src/lib/api/schema.ts`.
 
+**Nhận việc.** Claude tự làm 2026-12-24 (Codex không chạy được), nhánh `TQ3-06`, hợp đồng `0.127.0`; test `TestYC16_DocSoToiThieuMotNgay` viết trước, đỏ 404 rồi xanh. Chưa duyệt độc lập.
+
 <a id="tq3-07"></a>
 ## TQ3-07 — BE: tổng tiền mua theo gợi ý
 
