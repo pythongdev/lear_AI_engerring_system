@@ -132,6 +132,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] TQ3-03 **Nguyên liệu ở Tổng quan chưa chia phải mua ngay · mua thêm · đủ dùng** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-02, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-03); **xong 2026-12-23**: khối Nguyên liệu ba nhóm, ngăn bốn lọc ba dạng
 - [x] TQ3-02 **Tiền của ngày còn là một thẻ tạm tính và một kỳ, chưa thành khối đổi sang *Tổng kết ngày* khi hết giờ** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-01, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-02); **xong 2026-12-23**: khối Doanh thu hôm nay đổi thành Tổng kết ngày, ngăn Đã bán hôm nay
 - [x] TQ3-01 **Tổng quan chưa có khối *Lúc này* với bàn đang ăn, bánh còn thiếu và ngăn từng bàn** — L1, Codex làm, Claude duyệt, đủ API, làm đầu tiên, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-01); **xong 2026-12-23**: khối Lúc này, ngăn ba tab, ngăn số tối thiểu, một nút đọc lại
+- [x] T-550 **Frontend dùng thư viện có lỗ hổng đã công bố, `npm audit` báo 24** — L1, Claude tự làm 2026-12-24 theo lời chủ repo · [chi tiết](#t-550); **xong 2026-12-24**: `npm audit` còn 0, chỉ nâng bản ghim `shadcn` lên 4.24.1
 - [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449); **xét lại 2026-12-24**: còn toàn bộ mã FE (*Gấp* / *Bỏ gấp*, nhãn *Gấp*, *Khách tới — làm gấp*, ô đổi giờ hẹn): code giao diện ở `fe/src` (trừ test và kiểu sinh tự động) chưa dùng `urgent_since`, nhánh `claude/T-449` không có commit nào ngoài `P4A-01`; chặn đã hết vì VH3-01 câu 6 trả lời 2026-12-22 (`work/backlog_done/backlog-van-hanh-v3.md`) và VH3-09 đã tick, đề nghị làm
 - [x] T-470 **Khách gọi tại bàn bấm *Đơn đã đặt* thì ra `/khach/don`, không ra trang theo dõi của bàn `/ban/[ma]/theo-doi`** — L1 (chỉ FE), chủ repo yêu cầu 2026-12-12; Claude làm · [chi tiết](#t-470)
@@ -350,6 +351,24 @@ dev đang chạy ở cổng 5433, tiến trình `make dev` của chủ repo.
 - A2 — Một lệnh dựng môi trường riêng, chạy cả ba và dọn sạch; đỏ khi cài lại lỗi của T-517 hoặc T-518.
 - A3 — Chạy được trong lúc `make dev` đang chạy: cổng và database riêng. Hỏng giữa chừng vẫn dọn hết tiến trình và container nó tạo.
 - A4 — Bước nào hỏng thì in tên luồng, tên bước, điều mong đợi, điều thấy, và chỗ để ảnh chụp.
+
+<a id="t-550"></a>
+### T-550 — Vá thư viện frontend theo `npm audit`
+
+Chủ repo 2026-12-24: *"sửa lỗi frontend báo"*, sau khi báo cáo code nói phần chạy thật của frontend còn 2 lỗ hổng. Claude, worktree
+`../lean_wt/T-550`, nhánh `T-550`, nền `ff71b80a`. Chưa có người duyệt độc lập. Chỉ đổi phiên bản gói, không đổi code hay màn hình.
+
+Acceptance:
+- A1 — `npm audit` và `npm audit --omit=dev` trong `fe/` đều báo 0.
+- A2 — Chỉ nâng bản ghim nào không nâng thì không vá được; `docs/product/2-db/10-quy-uoc-code.md` ghi cùng bản với `fe/package.json`.
+- A3 — `npm ci` chạy được từ đầu trên máy này và trong container `node:24-slim` (F-090 không tái diễn); `./scripts/gate.sh --full` xanh.
+
+**Đã kiểm (2026-12-24).**
+- A1 → `npm audit` và `npm audit --omit=dev`: *found 0 vulnerabilities*. Trước đó là 24 (2 nghiêm trọng, 7 cao, 15 vừa), phần chạy thật 2 mức vừa.
+- A2 → `npm audit fix` vá được phần lớn; còn `minimatch` và `zod` nằm trong `shadcn` nên phải nâng 4.21.4 → 4.24.1. Khối kiểm bản ghim ở
+  `docs/product/2-db/10-quy-uoc-code.md` không in dòng lệch nào. Phần chạy thật chỉ đổi `fast-uri` 3.1.9, `semver` 7.8.6, `source-map-js` 1.3.0.
+- A3 → `npm ci` thoát 0 trên máy này và ở `node:24-slim`; `./scripts/gate.sh --full` xanh, 788 giây. File `tailwind.css` mà `globals.css` nạp từ
+  `shadcn` giống hệt bản cũ. Chưa thử `npx shadcn add` bằng bản mới. Log: `../lean_wt/_claude_logs/T-550/`.
 
 <a id="t-548"></a>
 ### T-548 — Đăng nhập Google cho người làm ở `/dang-nhap`

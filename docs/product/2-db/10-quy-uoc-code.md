@@ -715,7 +715,7 @@ repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; cá
   | `next` · `eslint-config-next` | `16.4.6` | khung App Router (`QC-09`) và luật lint đi kèm — nâng vá bảo mật 2026-11-19 (`T-349`, chủ repo quyết, Codex làm, Claude duyệt; GHSA-mfr8-8qww-v76h · GHSA-vc7v-qv4w-wrv8; F-076) |
   | `react` · `react-dom` | `19.3.0` | |
   | `typescript` | `5.9.3` | bản `create-next-app` 16.4.0 chọn |
-  | `shadcn` | `4.21.4` | CLI primitive, chạy `npx shadcn add` trong `fe/` (**ADR-100** điểm 3); khởi tạo nền Radix, kiểu `radix-nova`, màu nền `neutral` — `fe/components.json` |
+  | `shadcn` | `4.24.1` | CLI primitive, chạy `npx shadcn add` trong `fe/` (**ADR-100** điểm 3); khởi tạo nền Radix, kiểu `radix-nova`, màu nền `neutral` — `fe/components.json` |
   | `tailwindcss` | `4.3.3` | |
   | `@tanstack/react-query` | `5.104.2` | dữ liệu server (**ADR-102** điểm 4) |
   | `zustand` | `5.0.15` | nháp và tên đang chọn (**ADR-102** điểm 4) |
@@ -754,7 +754,7 @@ repo duyệt 2026-10-10 — Gin, sqlc, cấu trúc kết hợp: **ADR-093**; cá
   [ -f fe/package-lock.json ] || echo "thiếu fe/package-lock.json"
   grep -qx 'save-exact=true' fe/.npmrc 2>/dev/null || echo "fe/.npmrc không đặt save-exact=true"
   grep -nE '"[^"]+": "[~^><=*]' fe/package.json | grep -v '"node":' | sed 's/^/fe\/package.json dải phiên bản: /'
-  for pv in next:16.4.6 eslint-config-next:16.4.6 react:19.3.0 react-dom:19.3.0 shadcn:4.21.4 @tanstack/react-query:5.104.2 zustand:5.0.15 openapi-typescript:7.13.0 openapi-fetch:0.17.0 react-hook-form:7.90.0 zod:4.6.7 vitest:5.0.4; do
+  for pv in next:16.4.6 eslint-config-next:16.4.6 react:19.3.0 react-dom:19.3.0 shadcn:4.24.1 @tanstack/react-query:5.104.2 zustand:5.0.15 openapi-typescript:7.13.0 openapi-fetch:0.17.0 react-hook-form:7.90.0 zod:4.6.7 vitest:5.0.4; do
     grep -qF "\"${pv%%:*}\": \"${pv#*:}\"" fe/package.json || echo "fe/package.json không ghim ${pv%%:*} ${pv#*:}"
   done
   for s in dev build start; do grep -qE "\"$s\": \"NEXT_TELEMETRY_DISABLED=1 " fe/package.json || echo "lệnh npm $s không tắt telemetry"; done
