@@ -112,6 +112,12 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
 - [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
+- [ ] T-557 **Cổng kiểm đường dẫn mất gần 5 giây mỗi lượt và nuôi 246 dòng miễn trừ cho năm file chép từ dự án cũ** — L1 · Sonnet high, làm được ngay, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-557)
+- [ ] T-558 **File scope cũ làm Gate 3 cho sửa 599 file không việc nào xin, `clean-up.sh` bỏ sót 43 file scope, `brief.sh` có lúc sát hạn 20 giây** — L1 · Sonnet high, làm được ngay, song song được với T-557, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-558)
+- [ ] T-559 **`gate.sh` ghi `FAIL` cho phần đã xanh khi một phần khác đỏ; bốn lỗi nhỏ ở script và hook** — L1 · Sonnet high, sau T-543 (nhánh ấy đang sửa cùng file), mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-559)
+- [ ] T-560 **Không lệnh nào báo thư viện có lỗ hổng: 15 lỗ hổng backend và 24 lỗ hổng frontend đều tìm ra bằng tay** — L1 · Sonnet high, sau T-539, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-560)
+- [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
+- [ ] T-562 **Repo công khai mà git không bỏ qua `.env` ở gốc và ở `be/`, và commit nhận cả file khoá riêng** — L1 · Sonnet medium, không gấp, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-562)
 - [ ] T-548 **ĐANG CHỜ chủ repo — người làm chưa đăng nhập được bằng Google ở `/dang-nhap`, dù thiết kế đã chốt từ 2026-11-01** — L2 · Opus high (DB + BE + FE), ADR-135, mở 2026-12-24 ở T-545 · [chi tiết](#t-548)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
@@ -308,6 +314,142 @@ làm*, hợp đồng.
 - A1 — Bàn còn thiếu thứ không có ô thì thẻ có một dòng nêu tên và số, ví dụ *Còn 1 nước chấm*. Không thiếu thứ nào như vậy thì không có dòng ấy. Test FE.
 - A2 — 390 px sáng và tối: thẻ không cao thêm khi không có dòng ấy, không cuộn ngang.
 - A3 — `./scripts/gate.sh` xanh.
+
+<a id="t-557"></a>
+### T-557 — Gate 1b chạy dưới một giây, và năm file mục lục của dự án cũ rời repo
+
+**Vì sao.** `scripts/check-links.sh` chạy ở mọi lượt và mất 4,5 tới 5,1 giây, gần nửa thời gian chờ cuối lượt; lượt máy bận mất 19 giây. Nó đọc từng dòng bằng
+vòng lặp bash trên 353 file tài liệu. Cùng lúc, 246 trên 266 dòng của `scripts/check-links.ignore` chỉ để miễn cho năm file mục lục chép từ dự án "claude
+restaurant". Chủ repo 2026-12-24, khi được hỏi *"Có bỏ năm file mục lục chép từ dự án cũ trong docs/private/fe/ không?"*, trả lời: *"bỏ"*.
+
+**Đọc:** `docs/private/report/scripts/danh-gia-scripts-2026-12-24.md` mục 3.3 · header của `scripts/check-links.sh` · `scripts/check-links.test.sh` · bản thử một lượt đọc bằng Perl, 0,17 giây:
+`../lean_wt/_claude_logs/scripts-2026-12-24/check-links-ban-thu.pl` (mới chạy trên cây đang xanh, chỉ in ba con số; chưa có phần in lỗi và trần `CLAUDE.md`).
+
+**Được sửa:** `scripts/check-links.sh`, `scripts/check-links.test.sh` (chỉ thêm ca), `scripts/check-links.ignore`, năm file dưới đây, và ba chỗ còn nhắc
+`docs/private/fe/PAGES_INDEX.md`: `docs/decisions.md` (thêm một dòng *Sửa đổi* ở ADR-103, không sửa chữ cũ), `master_plan/FE_master_plan_banh_cuon_ba_thanh.md`, báo cáo
+scripts. **Không đụng:** luật của cổng (file nào bị chấm, dạng đường dẫn nào được nhận, trần 20 000 byte), câu chữ của mọi dòng `FAIL` và `note`, các file khác trong
+`docs/private/fe/`.
+
+**Xoá file là việc của chủ repo** (`CLAUDE.md` §6): phiên không chạy được `git rm`, và không tìm đường khác để xoá. Sửa xong mọi thứ còn lại thì đưa đúng khối này, chờ chủ
+repo chạy, rồi mới chạy cổng và commit chung một lần. Tách hai commit thì cổng đỏ ở giữa.
+
+```bash
+cd ~/Desktop/code/lean_wt/T-557
+git rm docs/private/fe/PAGES_INDEX.md docs/private/fe/shared/_INDEX_STATE_MANAGEMENT.md docs/private/fe/shared/_INDEX_SHARING_COMPONENT.md docs/private/fe/shared/WIREFRAME_INDEX.md docs/private/fe/shared/_INDEX_RENDERING_STRATEGY.md
+```
+
+**Biết trước:** đã chạy thử việc bỏ năm file: 246 dòng miễn trừ hết hạn, 20 dòng còn lại, và đúng ba tài liệu kể trên có đường dẫn chết. ADR là lịch sử nên giữ nguyên câu cũ và
+thêm một dòng miễn trừ có lý do cho `docs/decisions.md`; hai file kia thì sửa câu.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — Mọi ca cũ của `check-links.test.sh` xanh mà không sửa ca nào. Thêm ca cho nhánh chưa có test, nếu thấy.
+- A2 — Bản cũ và bản mới in giống hệt nhau trên cây thật ở bốn tình huống: đang xanh; thêm một đường dẫn chết; thêm một dòng miễn trừ thừa; thêm một file `.md` chưa track có
+  đường dẫn chết. Dán kết quả so.
+- A3 — `./scripts/check-links.sh` trên cây thật dưới 1 giây, đo ba lần.
+- A4 — Năm file không còn; `scripts/check-links.ignore` còn 21 dòng có hiệu lực; `./scripts/gate.sh` xanh.
+
+<a id="t-558"></a>
+### T-558 — File scope bỏ quên hết hiệu lực, và brief không còn chậm vì chúng
+
+**Vì sao.** Gate 3 cho sửa một file nếu bất kỳ file scope nào còn được tính cho phép, và mã không có dòng nào trong sổ thì luôn được tính. Đo ở thư mục chính 2026-12-24: 89 file scope như
+vậy, cũ nhất từ tháng 9; trong 612 file Gate 3 đang cho sửa, 599 file chỉ nhờ chúng, nên một phiên sửa nhầm vào đó vẫn xanh. `clean-up.sh` còn giữ 43 file scope của việc đã tick
+chỉ vì không commit nào mang mã. `brief.sh` mất khoảng 3,3 trong 3,9 giây để gọi bốn năm chương trình cho mỗi file scope; có lần nó mất 19,2 giây trên hạn 20 giây của hook.
+
+**Đọc:** `docs/private/report/scripts/danh-gia-scripts-2026-12-24.md` mục 3.1, 3.4, 3.5 · header của `scripts/check-scope.sh`, `scripts/clean-up.sh`, `scripts/brief.sh` · hàm `committed` ở
+`scripts/archive-done.sh` (luật *dòng tick đã nằm trong HEAD*, T-552).
+
+**Được sửa:** `scripts/check-scope.sh`, `scripts/clean-up.sh`, `scripts/brief.sh` và test của ba script ấy; dòng của Gate 3 ở `CLAUDE.md` §5 nếu câu ở đó thành sai (file ấy sát trần 20 000 byte: thay
+chữ, không thêm). **Không đụng:** `--match --task <MÃ>` mà hai hook git đang gọi, luật của `pre-commit`, file scope thật ở `work/scope/`.
+
+**Suy ra, chủ repo chưa nói riêng:** 7 ngày là con số Claude đề nghị. Để nó thành một hằng ở đầu script.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — File scope không có dòng ở cả hai sổ: sửa lần cuối quá 7 ngày thì Gate 3 không tính nữa và `--list` nói rõ là cũ; trong 7 ngày thì vẫn tính như nay. Test cả hai, đặt giờ file bằng `touch -t`.
+- A2 — `clean-up.sh` xếp vào nhóm dọn được file scope của việc mà dòng tick đã nằm trong `HEAD`, kể cả khi không commit nào mang mã; dòng tick chưa commit thì vẫn giữ. Test cả hai.
+- A3 — `brief.sh` in giống hệt từng byte trước và sau trên cây thật, trừ dòng do A1 đổi; với 300 file scope giả thì chạy dưới 2 giây. Dán số đo trước và sau.
+- A4 — Chạy `./scripts/check-scope.sh --list` và `./scripts/clean-up.sh` ở thư mục chính, dán số file scope còn được tính và số còn bị giữ.
+- A5 — `./scripts/gate.sh` xanh.
+
+<a id="t-559"></a>
+### T-559 — Bản in của cổng nói đúng phần nào đỏ, và bốn lỗi nhỏ được sửa
+
+**Vì sao.** Backend xanh mà database đỏ thì `gate.sh` in `FAIL  Gate 1   be-check — mọi test … đều đạt` ngay trên dòng đỏ thật. Hàm `label` gắn nhãn theo mã thoát chung của `verify.sh`, không theo từng
+phần. Nhật ký một tháng có khoảng 44 bản in như vậy; người đọc đi tìm lỗi ở phần không hỏng.
+
+**Đọc:** `docs/private/report/scripts/danh-gia-scripts-2026-12-24.md` mục 3.2, 3.6, 4 · phần *NHÃN* ở header `scripts/gate.sh` và hàm `label` · ca 6 và 7 của `scripts/gate.test.sh` · LUẬT 2 và LUẬT 5 ở `scripts/hooks/commit-msg`.
+
+**Được sửa:** `scripts/gate.sh`, `scripts/verify.sh`, `scripts/session-stats.sh`, `scripts/hooks/commit-msg`, test của bốn file ấy, `.claude/commands/commands.md`. **Không đụng:** điều kiện đạt hay đỏ và mã thoát của mọi
+cổng; ngưỡng hai từ, tám ký tự của Gate 8.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — `verify.sh` thoát 1, be báo `PASS`, db báo `FAIL` → bản in có `PASS` cho be, `FAIL` cho db, và cả cổng vẫn đỏ. Test ở `gate.test.sh`.
+- A2 — Script thoát khác 0 mà không phần nào báo đỏ → vẫn có dòng `FAIL`; ca 6 cũ xanh nguyên văn.
+- A3 — `verify.sh` không còn bước *Node* (nó chờ `package.json` ở gốc repo, file ấy chưa từng có trong lịch sử git); header sửa theo.
+- A4 — Dòng thứ ba có `!` ở `.claude/commands/commands.md` in ra đủ hai lệnh hook là `brief.sh` và `gate.sh --hook`; nay nó in `"command": "\"` hai lần vì mẫu dừng ở dấu nháy đầu.
+- A5 — Gate 8 bỏ mọi mã lane trước khi đếm chữ, không chỉ `T-`: `QLN-07: sua` bị từ chối, `QLN-07: sửa nút thu tiền` qua. Test cả hai.
+- A6 — `session-stats.sh` xếp câu mở đầu có mã của lane chưa biết tên, ví dụ `YEUTHICHMOI-02`, vào *mã/sổ việc*; `UTF-8` và `opus-5` thì không. Test cả ba.
+- A7 — `./scripts/gate.sh` xanh.
+
+<a id="t-560"></a>
+### T-560 — Một lệnh báo thư viện nào của repo có lỗ hổng đã công bố
+
+**Vì sao.** Hai ngày 23 và 24/12, quét tay ra 15 lỗ hổng ở backend (T-534) và 24 ở frontend (T-550). Tháng 11, một khuyến cáo của Next.js còn làm `next build` đỏ thất thường (F-076). Không lần nào có
+lệnh báo trước. Chủ repo 2026-12-24 nhận kết luận của báo cáo scripts, trong đó có thêm lệnh này.
+
+**Đọc:** `docs/private/report/scripts/danh-gia-scripts-2026-12-24.md` mục 5.1 · T-534 và T-550 ở `work/backlog_archive.md` hay `work/backlog.md` (cách đã quét) · `.github/workflows/gate.yml` của T-539 · `scripts/fe-check.sh`
+(cách một script nói *không chạy được* khác với *đỏ*).
+
+**Được sửa:** `scripts/vuln-check.sh` và test của nó (mới), `.github/workflows/vuln.yml` (mới), `.claude/commands/commands.md`. **Không đụng:** `scripts/gate.sh` và `scripts/verify.sh`: kết quả quét đổi theo ngày dù code không đổi,
+nên không được làm đỏ một lượt sửa code. Không tự nâng thư viện nào; thấy lỗ hổng thì báo.
+
+**Biết trước:**
+- `govulncheck` phải chạy với `GOTOOLCHAIN` đúng bản Go ở `be/go.mod`, không thì nó không đọc được code (T-534).
+- Lịch `schedule` của GitHub chỉ chạy từ nhánh mặc định. Nhánh ấy đang là `main` cũ từ 2026-08-30, nên lịch chưa có tác dụng tới khi chủ repo đổi nhánh mặc định sang `P4A-01`. Vì vậy workflow phải chạy cả khi đẩy
+  `P4A-01` và khi bấm tay.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — Lệnh đỏ khi `govulncheck` báo lỗ hổng mà code của `be/` đi tới, hoặc `npm audit` báo lỗ hổng ở gói `fe/` chạy thật; lỗ hổng chỉ ở công cụ dev thì in `NOTE`, không đỏ. Test bằng lệnh giả.
+- A2 — Mất mạng hay thiếu công cụ → thoát mã riêng và nói *chưa quét được*, không bao giờ in như đã sạch. Test.
+- A3 — Chạy thật trên repo hôm nay, dán kết quả.
+- A4 — Workflow riêng, quyền chỉ đọc, không khoá bí mật; chạy khi đẩy `P4A-01`, khi bấm tay và hằng tuần. Phần chạy thật trên GitHub chờ chủ repo đẩy code, ghi rõ là chưa kiểm.
+
+<a id="t-561"></a>
+### T-561 — Dọn được worktree mà mọi nội dung đã có trong lịch sử
+
+**Vì sao.** `clean-up.sh` xếp 104 worktree vào nhóm *còn thay đổi chưa commit, mọi nội dung đã có trong lịch sử*: bản nháp của việc đã nhập, bỏ đi không mất gì. Nó chỉ gợi ý `git worktree remove --force` cho từng cái, và không
+ai gõ 104 lệnh. Đĩa đang đầy 94 %, còn 27 GB (đo 2026-12-24).
+
+**Đọc:** `docs/private/report/scripts/danh-gia-scripts-2026-12-24.md` mục 3.4 · header `scripts/clean-up.sh`, nhất là *HAI LỚP CHẶN KHI DỌN*, và hàm `in_history` · `CLAUDE.md` §6 (xoá là việc của chủ repo).
+
+**Được sửa:** `scripts/clean-up.sh`, `scripts/clean-up.test.sh`, `docs/decisions.md` (một ADR, vì việc này bỏ lời hứa *không bao giờ kèm --force*), dòng của lệnh ở `.claude/commands/commands.md`. **Không đụng:** nhóm *có nội dung
+chưa ở đâu khác* (102 worktree) và cách `--apply` đang chạy.
+
+**Giữ nguyên:** phiên AI không bao giờ tự dọn được; lệnh chỉ chạy khi có người ở terminal và người ấy gõ xác nhận.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — Có một lựa chọn riêng cho nhóm này; `--apply` như nay không đụng tới nhóm. Lựa chọn ấy in đủ tên, nêu số lượng, hỏi xác nhận bằng một chữ khác chữ `XOA`.
+- A2 — Ngay trước khi gỡ từng worktree, script xét lại bằng đúng phép của `in_history`. File vừa đổi sau lúc in danh sách thì worktree ấy được giữ và nêu tên. Test bằng cách đổi file giữa hai bước.
+- A3 — Không bao giờ gỡ: worktree có nội dung chưa ở đâu khác, đang khoá, có file riêng git bỏ qua (`.dev/`, `.env`), hay mới dùng trong 24 giờ. Mỗi điều một ca test, trong repo tạm.
+- A4 — Không có terminal thì thoát 2 và không xoá gì; test.
+- A5 — Người không viết đã duyệt diff (L2). Phiên không chạy lựa chọn này trên repo thật; đưa lệnh cho chủ repo.
+
+<a id="t-562"></a>
+### T-562 — File `.env` và khoá riêng không vào được commit
+
+**Vì sao.** Repo công khai và sẽ giữ công khai (ADR-181), nên thứ đã đẩy lên là coi như đã lộ. Chủ repo 2026-12-24 nhận đề xuất thêm một phép chặn. Lúc viết việc, Claude kiểm lại thì GitHub **đã bật** *secret scanning* và *push protection* cho
+repo: khoá của các nhà cung cấp phổ biến bị chặn lúc đẩy. Phần còn hở là file `.env`, mật khẩu tự đặt và khoá riêng, nên việc này nhỏ hơn báo cáo ban đầu và không gấp. Quét 2026-12-24 chưa thấy khoá nào trong file đang theo dõi.
+
+**Đọc:** ADR-181 · `docs/private/report/scripts/danh-gia-scripts-2026-12-24.md` mục 5.2 · `scripts/hooks/pre-commit` · `.gitignore`.
+
+**Được sửa:** `.gitignore`, `scripts/hooks/pre-commit`, `scripts/pre-commit.test.sh`, dòng của Gate 9 ở `CLAUDE.md` §6.2 (thay chữ, file sát trần). **Không đụng:** luật scope của Gate 9; không thêm mẫu khoá của nhà cung cấp, vì GitHub đã giữ danh sách ấy.
+
+**Bẫy:** `pre-commit` thoát sớm khi không file scope nào có pattern, là đúng tình trạng của mọi worktree mới, và khi tìm thấy scope phủ hết. Phép chặn mới phải đứng trước cả hai chỗ ấy.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — `.env` và `be/.env` được git bỏ qua, như `fe/.env` hiện nay; `env.mau` và `.env.example` thì không. Dán kết quả `git check-ignore`.
+- A2 — Commit có file `.env` (dù `git add -f`), file `.pem` hay `.key`, hoặc dòng thêm mới chứa phần mở đầu của một khoá riêng thì bị từ chối, kể cả khi worktree chưa khai scope. Lời từ chối nêu tên file, không in nội dung.
+- A3 — Commit xoá một file như vậy thì qua. `git commit --no-verify` vẫn là đường thoát, có nêu trong lời từ chối.
+- A4 — Test ở `pre-commit.test.sh`; chuỗi mẫu trong test được ghép lúc chạy để chính file test commit được. `./scripts/gate.sh` xanh.
 
 <a id="t-451-459"></a>
 ### T-451…T-459 — Chín lát dọn mã màu viết thẳng (sau T-450)

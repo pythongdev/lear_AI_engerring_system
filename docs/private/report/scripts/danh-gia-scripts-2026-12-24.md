@@ -4,6 +4,9 @@ Viết 2026-12-24 (Claude Code) theo yêu cầu của chủ repo, trên nhánh `
 [báo cáo hệ thống AI](../AI-system/bao-cao-he-thong-ai-2026-12-23.md) và [báo cáo `CLAUDE.md`](../claude.md/danh-gia-claude-md-2026-12-23.md).
 Báo cáo này chỉ đánh giá và đề xuất; chưa script nào bị sửa.
 
+**Cập nhật cùng ngày:** bạn đã chốt hai câu ở mục 7, và các đề xuất đã thành sáu việc `T-557` tới `T-562` trong [sổ việc](../../../../work/backlog.md#ready). Tình trạng
+của chúng chỉ xem ở sổ. Hai chỗ báo cáo nói sai lúc đầu đã sửa ở mục 5: GitHub đã chặn sẵn phần lớn khoá bí mật, và lịch chạy hằng tuần chưa dùng được.
+
 ## 1. Kết luận
 
 **Giữ cả bộ, sửa sáu chỗ, thêm hai lệnh, không xoá script nào.** Các cổng kiểm bắt được lỗi thật và phần lớn chạy dưới một giây. Chỗ yếu
@@ -15,7 +18,7 @@ không nằm ở luật mà ở ba thứ quanh nó: một nhãn báo sai, một 
 | Cổng báo `FAIL` cho phần đã xanh | Sửa `scripts/gate.sh` (3.2) | Cao |
 | Cổng đường dẫn mất gần 5 giây mỗi lượt | Viết lại phần đọc file của `scripts/check-links.sh` (3.3) | Cao |
 | Không lệnh nào báo thư viện có lỗ hổng | **Thêm** một lệnh quét (5.1) | Cao |
-| Repo công khai mà không gì chặn khoá bí mật lọt vào commit | **Thêm** một luật vào hook `pre-commit` (5.2) | Cao |
+| Git không bỏ qua `.env` ở gốc và ở `be/`; commit nhận cả file khoá riêng | **Thêm** một luật vào hook `pre-commit` (5.2) | Thấp |
 | `clean-up.sh` bỏ lại 104 worktree và 43 file scope | Nới hai điều kiện (3.4) | Vừa |
 | `brief.sh` có lúc sát hạn 20 giây | Đọc file scope một lượt (3.5) | Vừa |
 | Ba lỗi nhỏ | Sửa kèm việc khác (3.6) | Thấp |
@@ -78,12 +81,13 @@ FAIL  Gate 1   db-check — 2 ca đỏ
 
 **Vấn đề.** `check-links.sh` mất 4,5 tới 5,1 giây và chạy ở *mọi* lượt, tức gần nửa thời gian chờ cuối lượt hiện nay. Có lượt máy bận nó mất 19 giây.
 
-**Nguyên nhân.** Script đọc từng dòng bằng vòng lặp bash và gọi thêm chương trình khác cho mỗi file trong 353 file tài liệu. Tôi viết thử bản đọc một lượt bằng Perl: **0,17 giây**, cùng kết quả trên
-cây hiện tại. Bản thử mới chạy trên cây đang xanh, nên bản thật phải qua đủ `check-links.test.sh`.
+**Nguyên nhân.** Script đọc từng dòng bằng vòng lặp bash và gọi thêm chương trình khác cho mỗi file trong 353 file tài liệu. Tôi viết thử bản đọc một
+lượt bằng Perl: **0,17 giây**, cùng kết quả trên cây hiện tại. Bản thử mới chạy trên cây đang xanh, nên bản thật phải qua đủ `check-links.test.sh`.
 
 **Danh sách miễn trừ.** 258 trên 266 dòng của `scripts/check-links.ignore` là đường dẫn chết trong `docs/private/`, chủ yếu ở các trang mục lục chép
 từ dự án cũ. Riêng `docs/private/fe/PAGES_INDEX.md` chiếm 168 dòng, và chú thích ghi là gỡ khi pha 4 quyết xong. Mười một bước FE admin đã xong, nên
-nay quyết được: bỏ năm file mục lục ấy thì danh sách còn 20 dòng. Khi bỏ phải sửa luôn hai tài liệu còn nhắc `PAGES_INDEX.md`: sổ quyết định và kế hoạch FE ở `master_plan/`. Không nên miễn cả `docs/private/`, vì cổng vẫn bắt được lỗi thật ở đó.
+nay quyết được: bỏ năm file mục lục ấy thì danh sách còn 20 dòng. Khi bỏ phải sửa luôn những tài liệu còn nhắc `PAGES_INDEX.md`: sổ quyết định, kế hoạch
+FE ở `master_plan/` và chính báo cáo này. Không nên miễn cả `docs/private/`, vì cổng vẫn bắt được lỗi thật ở đó.
 
 ### 3.4 `clean-up.sh` bỏ lại hai nhóm lẽ ra dọn được
 
@@ -129,12 +133,14 @@ Trong hai ngày 23 và 24/12, quét tay tìm ra 15 lỗ hổng ở backend (`T-5
 thất thường ([F-076](../../../../work/findings.md#L5098)). Cả ba lần đều không có lệnh nào báo trước.
 
 Nên thêm `vuln-check.sh`: chạy `govulncheck` cho `be/` và `npm audit` cho `fe/`, chỉ báo đỏ với lỗ hổng mà code hoặc bản chạy thật dùng tới. Không đưa vào
-`gate.sh`, vì kết quả đổi theo ngày dù code không đổi. Chỗ hợp là lịch chạy hằng tuần trên GitHub, sau khi `T-539` nhập.
+`gate.sh`, vì kết quả đổi theo ngày dù code không đổi. Chỗ hợp là một lượt chạy riêng trên GitHub mỗi khi đẩy code, sau khi `T-539` nhập. Lịch hằng tuần thì
+chưa dùng được: GitHub chỉ chạy lịch ở nhánh mặc định, và nhánh ấy đang là `main` cũ từ 30/8.
 
-### 5.2 Chặn khoá bí mật ngay lúc commit
+### 5.2 Chặn `.env` và khoá riêng lúc commit
 
-Repo trên GitHub đang **công khai**, mà không hook nào nhìn vào nội dung file. Tôi quét các file đang được theo dõi theo bảy mẫu khoá phổ biến và không thấy khoá nào,
-nên đây là phòng ngừa. Nên thêm một luật vào `pre-commit`: từ chối file `.env`, file khoá riêng, và dòng thêm mới khớp mẫu khoá.
+Repo trên GitHub công khai, nên thứ đã đẩy lên là coi như đã lộ. GitHub đã bật sẵn việc chặn khoá của các nhà cung cấp phổ biến lúc đẩy code, và tôi quét các file đang
+theo dõi theo bảy mẫu khoá thì không thấy khoá nào. Phần còn hở là file `.env` (git mới bỏ qua ở `fe/`), mật khẩu tự đặt và khoá riêng. Nên thêm một luật nhỏ vào
+`pre-commit` cho phần ấy; không gấp.
 
 **Điều cần biết kèm theo:** `docs/private/` có 568 file đã đẩy lên GitHub, nên thư mục mang tên *private* này không riêng tư, kể cả các báo cáo ở đây.
 
@@ -143,25 +149,23 @@ nên đây là phòng ngừa. Nên thêm một luật vào `pre-commit`: từ ch
 | Việc | Lấp chỗ nào |
 |---|---|
 | `T-547` | Đổi giá quán mà cổng vẫn nói đã kiểm; việc này mới có ở nhánh `T-539`, chờ nhập |
-| [T-539](../../../../work/backlog.md#L309) | Chạy bộ kiểm trên máy của GitHub mỗi lần đẩy code |
-| [T-540](../../../../work/backlog.md#L333) | Lệnh chạy vài luồng bán hàng bằng trình duyệt |
+| [T-539](../../../../work/backlog.md#t-539) | Chạy bộ kiểm trên máy của GitHub mỗi lần đẩy code |
+| [T-540](../../../../work/backlog.md#t-540) | Lệnh chạy vài luồng bán hàng bằng trình duyệt |
 | `T-109` (pha 5) | Lệnh sao lưu và phục hồi database; bản mẫu ở [trien-khai-mau](../code-system/trien-khai-mau/) |
 
 Ngoài những thứ trên, tôi khuyên **không thêm cổng mới**. Mỗi cổng kéo theo một file test và thời gian chờ ở mọi lượt.
 
 ## 6. Thứ tự làm
 
-1. **Bạn** chạy `./scripts/clean-up.sh --apply`. Xong khi `./scripts/check-scope.sh --list` còn dưới 70 dòng (nay là 303).
-2. Nhập `T-547` rồi `T-539` trước, vì hai nhánh này đang sửa `gate.sh`, `verify.sh` và `gate-stamp.sh`.
-3. Một việc L1 cho 3.2 và 3.3. Xong khi có test cho ca *một phần xanh, một phần đỏ*, và Gate 1b chạy dưới 1 giây.
-4. Một việc L1 cho 5.1 và 5.2.
-5. Một việc L1 cho 3.4, 3.5 và luật 7 ngày ở 3.1. Các lỗi ở 3.6 sửa kèm.
+1. **Bạn** chạy `./scripts/clean-up.sh --apply`. Xong khi `./scripts/check-scope.sh --list` còn dưới 70 dòng (lúc đo là 303).
+2. `T-557` (3.3) và `T-558` (3.1, 3.4, 3.5) làm được ngay, song song được. `T-557` dừng giữa chừng một lần để bạn chạy lệnh xoá năm file.
+3. Nhập `T-547`, `T-539`, `T-543` trước, rồi làm `T-559` (3.2, 3.6) và `T-560` (5.1), vì ba nhánh ấy đang sửa cùng những file này.
+4. `T-561` (nhóm 104 worktree ở 3.4) sau `T-558`. `T-562` (5.2) lúc nào cũng được.
 
-## 7. Bạn cần quyết
+## 7. Bạn đã quyết (2026-12-24)
 
-1. **Repo có nên tiếp tục công khai không?** Tôi khuyên chuyển sang riêng tư nếu `docs/private/` có thứ bạn không muốn người lạ đọc. Khi ấy GitHub Actions
-   dùng hạn mức phút theo gói của bạn, nên cần xem lại `T-539`.
-2. **Bỏ năm file mục lục chép từ dự án cũ trong `docs/private/fe/` không?** Tôi khuyên bỏ, vì việc cần tới chúng đã xong.
+1. **Repo trên GitHub giữ công khai**, ghi ở `ADR-181` trong [sổ quyết định](../../../decisions.md).
+2. **Bỏ năm file mục lục chép từ dự án cũ** trong `docs/private/fe/`, làm ở `T-557`.
 
 ## 8. Giới hạn của các con số
 

@@ -10857,3 +10857,21 @@ giao đi chỉ lợi khi việc dài. Bảng là bản đầu, viết khi chưa 
 
 **Applies to:** `T-543` · `T-544` · ADR-051 · ADR-054 · ADR-179 · F-001 · `CLAUDE.md` §3, §7.4 · `docs/prompt-guideline.md` §3, §5, §6.3, §6.4, §7, §8 ·
 `.claude/agents/` · `work/backlog.md` *Task Detail Template*.
+
+## ADR-181 — Repo trên GitHub giữ công khai
+
+**Status:** **Đã chốt** 2026-12-24 (chủ repo). Được hỏi *"Repo trên GitHub có nên tiếp tục công khai không?"*, sau khi đã được báo rằng `docs/private/` có 568 file
+đã đẩy lên đó và ai cũng đọc được, chủ repo trả lời: *"để công khai"*.
+
+**Decision:**
+1. Repo giữ công khai. Mọi file được commit là file cả thế giới đọc được, kể cả `docs/private/`: chữ *private* ở đó nghĩa là ghi chép riêng của chủ repo, không phải nội dung kín.
+2. Không commit khoá, mật khẩu, file `.env`, hay thông tin riêng của khách và người làm. Thứ ấy đã lỡ đẩy lên thì coi như đã lộ: đổi khoá trước, dọn lịch sử sau.
+
+Điểm 2 là hệ quả Claude rút ra từ lời chốt, chủ repo chưa nói riêng.
+
+**Why:** GitHub cho repo công khai dùng Actions miễn phí, nên bộ kiểm trên máy sạch (T-539) không tốn hạn mức. Kiểm 2026-12-24: *secret scanning* và *push protection* đang bật, nên khoá của các nhà cung cấp phổ biến
+bị chặn lúc đẩy; file `.env`, mật khẩu tự đặt và khoá riêng thì không ai chặn (T-562).
+
+**Rejected alternatives:** *chuyển sang riêng tư* — Claude gợi ý nếu `docs/private/` có thứ không muốn người lạ đọc; chủ repo không chọn.
+
+**Applies to:** `CLAUDE.md` §6 · `docs/private/` · `T-539` · `T-560` · `T-562`.
