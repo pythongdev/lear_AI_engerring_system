@@ -428,6 +428,13 @@ if [ "$VRC" != 0 ] && [ "$count" = 7 ] && [[ "$VOUT" == *'ca hỏng ở đây'* 
   && [[ "$VOUT" != *'[probe] '* ]] && [[ "$VOUT" != *'Verification passed.'* ]]; then
   ok "13 một file đỏ: cả 7 file chạy, nêu đúng file, chỉ in output của nó"
 else bad "13 một file đỏ phải nêu đúng file (exit $VRC, $count file)"; printf '%s\n' "$VOUT" | sed 's/^/       | verify: /'; fi
+# File test đọc một file ngoài đầu vào đã khai của nó: đỏ ngay, không để lại một dấu nói quá (F-093, T-547).
+r="$(newverifyrepo verify_undeclared)"
+printf '#!/usr/bin/env bash\ngrep -q base "$(dirname "$0")/../code.txt"\n' > "$r/scripts/doc-lau.test.sh"
+runverify "$r"
+if [ "$VRC" != 0 ] && [[ "$VOUT" == *'code.txt: No such file'* ]] && [[ "$VOUT" == *'1/7 file đỏ: doc-lau.test.sh'* ]]; then
+  ok "13 file test đọc file chưa khai thì đỏ, nêu tên file ấy"
+else bad "13 file test đọc file chưa khai phải đỏ (exit $VRC)"; printf '%s\n' "$VOUT" | sed 's/^/       | verify: /'; fi
 
 # 14 — gate, verify và gate-stamp THẬT trên một repo có đủ be/ · fe/ · db/; chỉ bốn bộ kiểm nặng là giả và ghi
 # lại mỗi lần được gọi. Đây là ca hồi quy của F-092: xanh phải nói đúng thứ đã kiểm (T-536, ADR-178).
@@ -515,6 +522,39 @@ rm "$r/.git/during"
 has "14 cây đổi trong lúc chạy thì không đóng dấu" "CHƯA KIỂM: be (nội dung đổi trong lúc chạy)"
 : > "$CALLS"; run "$r"
 calls "14 và lượt sau phải kiểm lại" "be"
+# Sửa phần khác trong lúc một phần đang chạy: không được nói theo ảnh chụp lúc đầu (F-093). `during` chạy ở mọi bộ
+# kiểm giả, nên nó tự xoá mình sau lần đầu.
+during_once() { printf '#!/usr/bin/env bash\nrm "$0"\n%s\n' "$1" > "$r/.git/during"; chmod +x "$r/.git/during"; }
+r="$(fullrepo while_running)"
+run "$r" --full; : > "$CALLS"
+mkdir -p "$r/docs/product/1-system-design"; echo '# YC' > "$r/docs/product/1-system-design/04-yeu-cau-du-lieu.md"   # chỉ db đọc
+during_once "echo '// xen vao' >> '$r/be/a.go'"
+run "$r" --full
+calls "14 sửa be/ trong lúc db đang chạy" "db"
+has "14 be đã nói là đã kiểm thì phải rút lại" "nhưng CHƯA KIỂM: be (nội dung đổi trong lúc chạy)"
+echo '{ "a": 1 }' > "$r/fe/package.json"
+during_once "echo '// xen nua' >> '$r/be/a.go'"
+run "$r"
+calls "14 sửa be/ trong lúc fe đang chạy: be chạy trên bản mới" "fe be"
+hasnt "14 và không còn gì thiếu" "CHƯA KIỂM"
+echo '// sua be' >> "$r/be/a.go"
+during_once "echo '- YC-01' >> '$r/docs/product/1-system-design/04-yeu-cau-du-lieu.md'"
+run "$r"
+calls "14 sửa đầu vào của db trong lúc be đang chạy: db chạy trên bản mới" "be db"
+# Hai bước tĩnh canh đầu vào (F-093): bộ kiểm đọc file chưa khai, và quy ước code soi be/ mà không cần database.
+printf 'package x\nvar a = "../docs/a.md"\n' > "$r/be/a_test.go"
+run "$r"
+rc "14 bộ kiểm đọc file chưa khai" 2
+haserr "14 nêu file ấy" "be đọc docs/a.md  ← be/a_test.go"
+printf 'package x\n' > "$r/be/a_test.go"
+mkdir -p "$r/docs/product/2-db"; echo '# quy ước' > "$r/docs/product/2-db/a.md"
+sed 's/^echo "db only/[ "${1:-}" != --sh-only ] || { echo "FAIL QC-16 (sh):"; exit 1; }\n&/' "$r/scripts/db-check.sh" > "$r/x" \
+  && cat "$r/x" > "$r/scripts/db-check.sh" && rm "$r/x"
+: > "$CALLS"
+run "$r"
+rc "14 quy ước code hỏng ở be/" 2
+haserr "14 nêu quy ước ấy" "FAIL  Gate 1   QC-16"
+calls "14 mà không cần dựng database" ""
 
 # 14b — hai phiên cùng cần be-check (F-088): chạy lần lượt; phiên chờ mà nội dung vừa được kiểm thì không chạy lại.
 r="$(fullrepo turns)"

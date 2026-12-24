@@ -3686,6 +3686,9 @@ Acceptance (viết trước khi sửa):
 - A8 → `scripts/gate.test.sh` ca 14b: hai phiên cùng cần `be-check`, một phiên chạy, phiên kia lấy lại dấu.
 - Không thuộc A nào: `docs/product/2-db/10-quy-uoc-code.md` có hai câu tả cách chạy cũ, đã sửa theo.
 
+**Duyệt độc lập 2026-12-24** (phiên phụ mới, Opus high, chưa đọc lượt làm). A6 chưa đạt và có một lỗi nặng: danh sách file mỗi phần đọc thiếu, nên
+đổi giá ở `shop-facts.md` mà cổng vẫn nói *đã kiểm* (F-093). Cả bốn điểm người duyệt nêu xử lý ở T-547 (dấu *đã kiểm* phải tính đủ đầu vào).
+
 <a id="t-537"></a>
 ### T-537 — `CLAUDE.md` gọn lại và chỉ giữ luật hiện hành
 

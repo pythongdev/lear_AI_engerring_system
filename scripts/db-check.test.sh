@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Test hàm chọn project rác, dấu giữ, chia file, chấm dấu xanh (F-082), so khoá ngoại thiếu chỉ mục (QC-19) và
 # ngoại lệ thứ tự cột khi lùi (TKK-04, ADR-170) của db-check, không cần Docker; dấu sau tiền tố NOTICE vẫn được nhận.
-# Nạp đúng định nghĩa từ db-check.sh để phép kiểm không trôi khỏi code chạy thật.
+# Nạp đúng định nghĩa từ db-check.sh để phép kiểm không trôi khỏi code chạy thật. Cuối file: chế độ --sh-only (T-547).
 set -uo pipefail
 
 SCRIPT="$(cd "$(dirname "$0")" && pwd)/db-check.sh"
@@ -174,6 +174,20 @@ check_out "dòng thiếu lý do, bước không còn, thiếu bảng" $'dòng mi
   "$(db_check_down_order_lint "$TMPROOT/down-bad" "$TMPROOT/mig")"
 check_out "file miễn thật đúng khuôn với migration thật" "" \
   "$(db_check_down_order_lint "$(dirname "$SCRIPT")/db-check-down-order.ignore" "$(dirname "$SCRIPT")/../db/migrations")"
+
+# --sh-only (F-093, T-547): khối sh của tài liệu chạy riêng; khối sql bị bỏ qua, và không đụng tới docker.
+sh_only() { # sh_only <tên ca> <exit> <output mong đợi> <khối sh>
+  local d="$TMPROOT/sh-only" out rc
+  mkdir -p "$d/docs/product/2-db" "$d/bin"
+  printf '#!/bin/sh\necho docker bị gọi; exit 1\n' > "$d/bin/docker"; chmod +x "$d/bin/docker"
+  printf '%s\n' '### QC-01 — có sql' '```sql' 'SELECT 1;' '```' '### QC-16 — có sh' '```sh' "$4" '```' '### QD-01' '```sh' 'echo sai' '```' \
+    > "$d/docs/product/2-db/10.md"
+  git -C "$d" init -q 2>/dev/null
+  out="$(cd "$d" && PATH="$d/bin:$PATH" bash "$SCRIPT" --sh-only 2>&1)"; rc=$?
+  check_out "$1" "$2: $3" "$rc: $out"
+}
+sh_only "--sh-only: khối in rỗng thì qua" 0 "PASS QC-16 (sh) — rỗng" 'true'
+sh_only "--sh-only: khối in ra gì thì đỏ" 1 $'FAIL QC-16 (sh):\n     t.Skip' 'echo t.Skip'
 
 if [ "$fails" -ne 0 ]; then
   echo "db-check: $fails ca FAIL"

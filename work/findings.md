@@ -5599,3 +5599,25 @@ dấu, kể cả khi cây sạch; `./scripts/gate.sh --full` chạy nốt; hook 
 
 **Status:**
 Fixed
+
+### F-093 — Danh sách "bộ kiểm đọc những file nào" viết tay thì thiếu: đổi giá ở `shop-facts.md` mà cổng vẫn nói đã kiểm
+
+**Problem:**
+2026-12-24 (Claude Code). Dấu *đã kiểm* của T-536 băm những file khai ở `scripts/gate-stamp.sh`. Người duyệt độc lập, chưa đọc lượt làm,
+thử đổi file mà bộ kiểm đọc và thấy cổng vẫn PASS. Danh sách thiếu `master_plan/shop-facts.md`, `scripts/reconcile.sh`,
+`scripts/check-write-paths.sh`, sáu file ở `docs/product/`, và cả ba lần tôi đoán lại sau đó cũng sai: `seed.pl` đọc thêm mục 5.3, 8.4 và 8.10;
+test của `reconcile.sh` đọc gián tiếp qua script nó gọi; `db-check` chạy các khối `sh` trong tài liệu quy ước, và chúng soi cả `be/`, `fe/`.
+
+**Impact:**
+Cùng họ với F-092: xanh mà chưa kiểm. Giá, giờ bán hay một quy ước code có thể hỏng ở nhánh chung mà mọi phiên thấy *đã kiểm*.
+
+**Decision / Fix:**
+Đã sửa 2026-12-24 (T-547, ADR-178 *Sửa đổi*). Bài học dùng lại được: đừng đọc code rồi liệt kê file nó đọc. Chép đúng những file đã khai
+sang một repo trống rồi chạy bộ kiểm ở đó; thiếu file nào thì nó tự nói. `./scripts/gate-stamp.sh export <phần> <thư mục>` dựng bản chép
+ấy. Phép canh mới cũng phải bị thử bằng cách phá: bỏ từng dòng khai cho thấy `audit` bản đầu bỏ sót mọi đường dẫn đứng ngay sau dấu `"`.
+
+**Related task:**
+`T-547` (sửa); liên quan `T-536`, `F-092`
+
+**Status:**
+Fixed

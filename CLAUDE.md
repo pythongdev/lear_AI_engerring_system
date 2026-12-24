@@ -140,7 +140,7 @@ first nine only read files and run on every turn, documentation-only turns inclu
 | 1g | `check-api-contract.sh` | contract, code and migrations disagree, or the contract changed without a new version |
 | 1h | `check-gin-imports.sh` | Gin is imported outside handlers, server and middleware |
 | 1i | `reconcile.sh --codes` | an invariant has neither a reconcile query nor a valid exemption |
-| 1 | `verify.sh` | format, vet, build, generated code or FE rules fail; then the heavy parts below. Skipped when only documentation changed |
+| 1 | `verify.sh` | format, vet, build, generated code, FE or QC rules fail; then the heavy parts below. Skipped when only documentation changed |
 | 7 | `check-commit-block.sh` | Claude hook only, once the rest is green: the turn hands over no §6.1 block, or one that leaves the task's scope |
 
 **Heavy parts run once per content** (ADR-178): `fe` (`fe-check.sh`), `test` (every

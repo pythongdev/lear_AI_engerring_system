@@ -126,6 +126,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
+- [ ] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547)
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449); **xét lại 2026-12-24**: còn toàn bộ mã FE (*Gấp* / *Bỏ gấp*, nhãn *Gấp*, *Khách tới — làm gấp*, ô đổi giờ hẹn): code giao diện ở `fe/src` (trừ test và kiểu sinh tự động) chưa dùng `urgent_since`, nhánh `claude/T-449` không có commit nào ngoài `P4A-01`; chặn đã hết vì VH3-01 câu 6 trả lời 2026-12-22 (`work/backlog_done/backlog-van-hanh-v3.md`) và VH3-09 đã tick, đề nghị làm
 - [ ] T-406 **Bốn trang khách chưa có trên Figma để so mẫu: chi tiết combo, Yêu thích, Đơn, Đăng nhập** — L1 (thiết kế đề xuất ngoài repo, không đổi `fe/`), chủ repo yêu cầu 2026-12-07 (*"hãy làm trang page … yêu cầu codex làm bạn kiểm tra"*), chọn *bản gốc + 2 mẫu* mỗi trang và cài Figma cho Codex; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-406/phieu.md` · [chi tiết](#t-406); **xét lại 2026-12-24**: còn 12 khung Figma và ảnh duyệt (`../lean_wt/_claude_logs/T-406/figma/` rỗng, báo cáo vòng 4 ghi chưa dựng Combo · Yêu thích · Đơn); Yêu thích và Đơn đã làm lại bằng bản HTML rồi code (YEUTHICHMOI, DKL), chi tiết combo và đăng nhập khách chưa thấy việc thay, đề nghị bỏ
 
@@ -238,6 +239,40 @@ chạy Opus, dù việc là đổi một câu chữ hay thiết kế một lane;
   để lại một câu.
 - A6 — Có mục chấm một phiên: hỏi gì ở đầu vào, đo gì ở đầu ra, so với số nào.
 - A7 — `CLAUDE.md` nêu luật bằng vài câu, vẫn dưới 20 000 byte; số mục giữ nguyên.
+
+<a id="t-547"></a>
+### T-547 — Dấu *đã kiểm* phải tính đủ những file mà bộ kiểm đọc
+
+**Vì sao.** T-536 gắn kết quả kiểm vào mã băm của *những file bộ kiểm đọc*, nhưng danh sách ấy viết tay và thiếu. Người duyệt độc lập (2026-12-24, phiên mới, Opus high) thử trong bản
+chép: làm hỏng dòng giờ nhận ship ở `master_plan/shop-facts.md`, hay bỏ một migration, thì bộ kiểm thật đỏ mà cổng vẫn PASS cả bốn phần. `shop-facts.md` giữ giá và giờ bán, nên đây
+đúng là loại *xanh mà chưa kiểm* của F-092. Không test nào canh danh sách ấy.
+
+**Đọc:** `scripts/gate-stamp.sh`, `scripts/verify.sh`, `scripts/gate-stamp.test.sh` · ADR-178 · F-092 · `scripts/be-check.sh`, `scripts/db-check.sh`, `scripts/reconcile.sh`, `db/seed/*.pl` và test
+Go (chúng đọc file nào).
+
+**Được sửa:** các script và test ở trên, `scripts/commit-msg.test.sh`, ADR-178, `work/findings.md`. **Không đụng:** hook `commit-msg`, các bộ kiểm. Thêm giữa chừng, 2026-12-24:
+`scripts/db-check.sh` (chế độ `--sh-only`), `QC-07` và một hàng ở `CLAUDE.md` §5, vì bản chép cho thấy các khối `sh` của quy ước code soi cả `be/` và `fe/`.
+
+**Đã đo** (2026-12-24): 60 ngày qua có 45 commit sửa `shop-facts.md`, 13 commit chạm những mục bộ kiểm đọc. Băm cả file thì mỗi lời mới của chủ quán bắt chạy lại 14 phút.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — Đổi một dòng ở mục nào của `shop-facts.md` mà bộ kiểm đọc, hay ở bất kỳ file nào khác mà `be`, `db` hay một file test đọc, thì phần ấy hết dấu và cổng nói *CHƯA KIỂM*; hoặc phép kiểm
+  đọc file ấy chạy lại ở mọi lượt. Đổi các mục không ai đọc thì không phần nào mất dấu. (Bản đầu viết *mục 1–4*; phép thử ở A2 cho thấy còn mục 5.3, 8.4, 8.10, nên sửa câu này.)
+- A2 — Danh sách được chứng minh đủ: `be-check.sh`, `db-check.sh` và mọi `scripts/*.test.sh` chạy xanh trong một bản chép chỉ có đúng những file đã khai.
+- A3 — Có test canh về sau: một bộ kiểm hay test Go nêu một đường dẫn của repo chưa khai thì `gate-stamp.test.sh` đỏ và nêu tên file ấy. Miễn trừ nào cũng có lý do.
+- A4 — Chỉ còn một danh sách: thêm đầu vào mới không phải nhớ sửa chỗ thứ hai.
+- A5 — Bỏ từng dòng khai riêng của các file test, hay bỏ miễn trừ rebase ở hook `commit-msg`, thì có test đỏ.
+- A6 — Có người sửa code trong lúc phần khác đang chạy thì cổng không nói *đã kiểm* theo ảnh chụp cũ.
+- A7 — `./scripts/gate.sh --full` xanh; người không viết duyệt lại.
+
+**Đã kiểm 2026-12-24** (Claude viết):
+- A1 → `scripts/gate-stamp.test.sh` ca 5 và 11; `scripts/gate.test.sh` ca 14 cho hai bước tĩnh.
+- A2 → `gate-stamp.sh export` rồi chạy trong bản chép: `be-check` PASS 42/42 gói, 324 giây. `db-check` có 454 dòng PASS; 12 dòng đỏ đều thuộc hai nhóm cố ý không khai: khối `sh`
+  của quy ước code, và tên test hành vi ở `be/` mà Gate 1i chấm mọi lượt. 25 file test chạy trong bản chép ở mọi lượt, nên tự chứng minh.
+- A3 → `scripts/gate-stamp.test.sh` ca 12. Bỏ lần lượt 24 dòng khai của `be` · `fe` · `db`: `audit` đỏ ở 21; ba dòng còn lại là chính thư mục và script của bộ kiểm, ca 5 giữ.
+- A4 → `declared()` là danh sách duy nhất; hằng số `TOPS` đã bỏ.
+- A5 → `scripts/gate.test.sh` ca 13 (file test đọc file chưa khai), `scripts/commit-msg.test.sh` tầng D (commit giữa lúc rebase). Phá bảy chỗ mới, mỗi chỗ làm ít nhất một ca đỏ.
+- A6 → `scripts/gate.test.sh` ca 14: sửa `be/` lúc `db` đang chạy, lúc `fe` đang chạy, và sửa đầu vào của `db` lúc `be` đang chạy.
 
 <a id="t-539"></a>
 ### T-539 — Chạy bộ kiểm trên GitHub mỗi khi đẩy code

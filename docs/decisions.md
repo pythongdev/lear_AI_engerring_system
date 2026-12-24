@@ -10740,7 +10740,7 @@ giây của nó, và bị cắt trong im lặng: 639 trên 685 lượt trong n�
 
 **Decision:**
 1. **Kiểm theo nội dung.** Bốn phần nặng — `fe` · `test` · `be` · `db` — mỗi phần gắn với mã băm của đúng những file nó đọc; danh sách
-   file khai một chỗ, ở `inputs()` của `scripts/gate-stamp.sh`. Xanh thì ghi một *dấu* trong thư mục git chung của mọi worktree. Nội
+   file khai một chỗ, ở `declared()` của `scripts/gate-stamp.sh`. Xanh thì ghi một *dấu* trong thư mục git chung của mọi worktree. Nội
    dung đã có dấu thì không chạy lại, đã commit hay chưa, ở worktree nào cũng vậy. Mỗi `scripts/*.test.sh` là một phần riêng.
 2. **Chỉ `verify.sh` ghi dấu**, sau khi bộ kiểm chạy đủ và xanh, và chỉ khi cây chưa đổi từ lúc bắt đầu chạy.
 3. **Ba cách chạy.** `./scripts/gate.sh` kiểm phần đang đổi so với `HEAD`; `--full` kiểm mọi phần chưa có dấu, dùng sau khi rebase hay
@@ -10762,10 +10762,25 @@ giây của nó, và bị cắt trong im lặng: 639 trên 685 lượt trong n�
 
 **Consequences:** Rebase xong mà nhánh chung đã đổi cùng phần thì nội dung là mới, phải kiểm lại trước khi nhập. Chủ repo gõ commit tay
 cũng bị hỏi dấu. Lời chặn về bản ở `HEAD` có thể rơi vào một phiên không liên quan; phiên ấy chỉ cần báo lại một câu. Dấu không thấy
-thứ nằm ngoài git (bản Go, Node, Docker, `node_modules`), test phụ thuộc ngày giờ, và vài file `db-check` đọc thêm ở `be/` và
-`docs/product/1-system-design/` — header `gate-stamp.sh` kể đủ. Dấu chống quên, không chống gian dối.
+thứ nằm ngoài git (bản Go, Node, Docker, `node_modules`) và test phụ thuộc ngày giờ — header `gate-stamp.sh` kể đủ. Dấu chống quên,
+không chống gian dối.
 
-**Applies to:** `T-536` · F-088 · F-091 · F-092 · ADR-005 · ADR-010 · ADR-144 · `CLAUDE.md` §5, §6.2 · `scripts/gate-stamp.sh`.
+**Sửa đổi 2026-12-24** (Claude, T-547, sau lượt duyệt độc lập của T-536; F-093). Danh sách file mỗi phần đọc viết tay và thiếu, nên cổng
+từng nói *đã kiểm trên đúng nội dung này* khi giá ở `shop-facts.md` đã đổi. Nay:
+1. **Danh sách phải đủ, và có máy canh.** File test của script chạy trong một bản chép chỉ có đầu vào đã khai: đọc file khác là đỏ. `be`,
+   `fe`, `db` thì mọi lượt có code đổi đều dò đường dẫn mà script và test của chúng nêu (`gate-stamp.sh audit`).
+2. **`shop-facts.md` chỉ băm những mục bộ kiểm đọc**: mục 1–4 và mọi mục `seed.pl` gọi tên. Trong 60 ngày, 45 commit sửa file ấy mà chỉ 13
+   commit chạm các mục này. File mới muốn đọc `shop-facts.md` phải ghi tên vào danh sách, không thì đỏ.
+3. **Khối `sh` của quy ước code chạy ở mọi lượt có code đổi** (`db-check.sh --sh-only`, 2,5 giây). Chúng soi `be/` và `fe/` mà trước đây
+   chỉ chạy trong `db-check`, nên sửa Go sai quy ước giao dịch (`QC-13`) hay thêm `t.Skip` (`QC-16`) không ai thấy tới lần đổi `db/` sau.
+4. **Cuối lượt so lại với cây đang có.** Sửa code trong lúc một phần đang chạy thì phần đã nói *đã kiểm* bị rút lại.
+
+Loại: *băm cả `shop-facts.md`* (mỗi lời mới của chủ quán đòi 14 phút); *chạy cả `be` và `db` trong bản chép* (`db-check` dọn database cũ và
+chừa những cái có dấu giữ nằm ở `.git` thật; bản chép không thấy dấu ấy nên sẽ xoá nhầm); *khai `be/` cho `db`* (mỗi lần sửa Go thêm chín
+phút). Biết mà chấp nhận: `git commit --amend` chỉ sửa lời thì hook không hỏi dấu, nên có thể làm mất dòng `Chưa kiểm:`; nội dung ấy vẫn bị
+nêu là *bản ở HEAD chưa kiểm* ở mọi lượt.
+
+**Applies to:** `T-536` · `T-547` · F-088 · F-091 · F-092 · F-093 · ADR-005 · ADR-010 · ADR-144 · `CLAUDE.md` §5, §6.2 · `scripts/gate-stamp.sh`.
 
 ## ADR-179 — `CLAUDE.md` chỉ giữ luật đang hiệu lực, dưới 20 000 byte; việc L2 trở lên phải có người thứ hai duyệt
 

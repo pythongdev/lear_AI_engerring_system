@@ -433,6 +433,19 @@ git -C "$r6" checkout -q -
 if ( cd "$r6" && git merge -q --no-ff -m "Gộp nhánh hai vào nhánh này" nhanh-hai >/dev/null 2>&1 ); then
   echo "  ok   merge không bị hỏi (gate ở lượt sau nêu bản ở HEAD chưa kiểm)"
 else echo "  FAIL merge bị chặn"; fails=$((fails + 1)); fi
+# Rebase dừng vì xung đột, gỡ xong gõ `git commit`: commit cũ chưa kiểm thì không bị hỏi lại (gate --full sau rebase
+# mới kiểm). `git rebase --continue` thì git không gọi hook này.
+git -C "$r6" checkout -q -b nhanh-ba HEAD~1
+echo '// nhánh ba' >> "$r6/be/a.go"; git -C "$r6" commit -qa --no-verify -m "việc ở nhánh ba"
+git -C "$r6" checkout -q -b nen-moi HEAD~1
+echo '// nền mới' >> "$r6/be/a.go"; git -C "$r6" commit -qa --no-verify -m "việc ở nền mới"
+git -C "$r6" checkout -q nhanh-ba
+git -C "$r6" rebase -q nen-moi >/dev/null 2>&1
+if [ -d "$r6/.git/rebase-merge" ]; then
+  echo 'package x // gộp hai bản' > "$r6/be/a.go"; git -C "$r6" add be/a.go
+  c6 0 "git commit giữa lúc rebase không bị hỏi" -m "việc ở nhánh ba"
+  GIT_EDITOR=true git -C "$r6" rebase --continue >/dev/null 2>&1 || git -C "$r6" rebase --abort
+else echo "  FAIL ca rebase không dựng được xung đột"; fails=$((fails + 1)); fi
 printf '#!/usr/bin/env bash\necho hong >&2; exit 2\n' > "$r6/scripts/gate-stamp.sh"
 echo '// bốn' >> "$r6/be/a.go"; git -C "$r6" add be/a.go
 c6 0 "script dấu hỏng thì không khoá mọi commit" -m "Sửa tiếp cửa ghi ở quầy"

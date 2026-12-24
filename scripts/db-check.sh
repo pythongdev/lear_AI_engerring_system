@@ -10,7 +10,8 @@
 # scripts/db-check-down-order.ignore so không tính thứ tự cột từ bước ấy trở xuống — ADR-170), rồi:
 #   1. mọi khối ```sql và ```sh nằm dưới một tiêu đề `### QC-XX` trong
 #      docs/product/2-db/*.md — lấy thẳng từ tài liệu, không chép
-#      (work/findings.md F-001). Khối sql phải ra 0 dòng, khối sh phải in rỗng;
+#      (work/findings.md F-001). Khối sql phải ra 0 dòng, khối sh phải in rỗng. Khối sh soi cả be/ và fe/ mà
+#      không cần database: `--sh-only` chỉ chạy chúng, và verify.sh gọi nó ở mọi lượt có code đổi (F-093);
 #   3. từng file db/tests/*.sql, mỗi file trong một transaction rồi ROLLBACK.
 # Tham số `:schema`… lấy từ bảng §0 của 01-quy-uoc-du-lieu.md; múi giờ của quán
 # lấy từ master_plan/shop-facts.md §1. Bước 4: dựng dữ liệu mồi (db/seed/, P2-10)
@@ -37,7 +38,6 @@ ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || ROOT="$(cd "$(dirname "$0
 cd "$ROOT" || exit 1
 
 PROJECT="banhcuon_check_$$_$(date +%s)_${RANDOM}"
-echo "NOTE db-check — compose project $PROJECT"
 DOCS=docs/product/2-db
 PARAMS_FILE="$DOCS/01-quy-uoc-du-lieu.md"
 export DB_PORT=0
@@ -183,6 +183,40 @@ cleanup_on_exit() {
   exit "$status"
 }
 
+# Khối ```sql và ```sh dưới mỗi `### QC-XX` của tài liệu: mã · ngôn ngữ · file · thân, cách nhau bằng \036.
+qc_blocks() {
+  local f
+  for f in "$DOCS"/*.md; do
+    awk -v file="$f" '
+      /^## /                                  { code="" }
+      /^### QC-[0-9]+/                        { code=$2 }
+      /^### QD-[0-9]+/                        { code="" }
+      code!="" && !inb && /^ *```(sql|sh) *$/ { inb=1; lang=$0; gsub(/[ `]/,"",lang); body=""; next }
+      inb && /^ *``` *$/                      { printf "%s\t%s\t%s\t%s\036", code, lang, file, body; inb=0; next }
+      inb                                     { body = body $0 "\n" }
+    ' "$f"
+  done
+}
+sh_block() { # sh_block <mã> <thân> — in ra gì là đỏ
+  local out
+  out="$(bash -c "$2" </dev/null 2>&1)"
+  if [ -z "$out" ]; then echo "PASS $1 (sh) — rỗng"
+  else fail "$1 (sh):"; printf '%s\n' "$out" | sed 's/^/     /'
+  fi
+}
+
+if [ "${1:-}" = "--sh-only" ]; then
+  n_blocks=0
+  while IFS="$(printf '\t')" read -r -d $'\036' code lang file body; do
+    [ "$lang" = sh ] || continue
+    n_blocks=$((n_blocks + 1))
+    sh_block "$code" "$body"
+  done < <(qc_blocks)
+  [ "$n_blocks" -gt 0 ] || fail "không tìm thấy khối sh nào trong $DOCS/*.md"
+  exit "$failed"
+fi
+
+echo "NOTE db-check — compose project $PROJECT"
 block_started=$SECONDS
 if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
   echo "db-check: FAIL — Docker không chạy. Bật Docker rồi chạy lại ./scripts/db-check.sh"
@@ -496,16 +530,7 @@ time_block params "$block_started"
 # --- 1. khối kiểm trong tài liệu --------------------------------------------
 block_started=$SECONDS
 blocks="$(mktemp)"
-for f in "$DOCS"/*.md; do
-  awk -v file="$f" '
-    /^## /                                  { code="" }
-    /^### QC-[0-9]+/                        { code=$2 }
-    /^### QD-[0-9]+/                        { code="" }
-    code!="" && !inb && /^ *```(sql|sh) *$/ { inb=1; lang=$0; gsub(/[ `]/,"",lang); body=""; next }
-    inb && /^ *``` *$/                      { printf "%s\t%s\t%s\t%s\036", code, lang, file, body; inb=0; next }
-    inb                                     { body = body $0 "\n" }
-  ' "$f"
-done > "$blocks"
+qc_blocks > "$blocks"
 
 n_blocks=0
 while IFS="$(printf '\t')" read -r -d $'\036' code lang file body; do
@@ -519,10 +544,7 @@ while IFS="$(printf '\t')" read -r -d $'\036' code lang file body; do
       fail "$code (sql) — câu kiểm không chạy được:"; printf '%s\n' "$out" | sed 's/^/     /'
     fi
   else
-    out="$(bash -c "$body" </dev/null 2>&1)"
-    if [ -z "$out" ]; then echo "PASS $code (sh) — rỗng"
-    else fail "$code (sh):"; printf '%s\n' "$out" | sed 's/^/     /'
-    fi
+    sh_block "$code" "$body"
   fi
 done < "$blocks"
 [ "$n_blocks" -gt 0 ] || fail "không tìm thấy khối kiểm nào trong $DOCS/*.md"

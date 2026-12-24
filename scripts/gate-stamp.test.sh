@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test cho scripts/gate-stamp.sh (T-536, ADR-178). Chạy tay: ./scripts/gate-stamp.test.sh
+# Test cho scripts/gate-stamp.sh (T-536, T-547, ADR-178). Chạy tay: ./scripts/gate-stamp.test.sh
 #
 # Mỗi ca dựng một repo git tạm có đủ be/ · db/ · fe/ · scripts/ giả. Điều phải giữ: dấu đi theo NỘI DUNG,
 # không theo worktree, commit hay `git status`; và băm không đụng index hay kho object của repo thật.
@@ -100,6 +100,12 @@ same "5 migration đổi: be và db" "be db" "$(st "$r" missing worktree | tr '\
 git -C "$r" checkout -q -- .
 echo '# x' >> "$r/scripts/khac.test.sh"
 same "5 scripts/ đổi: mọi file test, gọi chung là test" "test" "$(st "$r" missing worktree)"
+mark "$r" test:fe-check.test.sh test:khac.test.sh
+for part in be fe db; do
+  echo 'exit 0' > "$r/scripts/$part-check.sh"
+  same "5 script $part-check.sh đổi: $part và các file test" "$part test" "$(st "$r" missing worktree | tr '\n' ' ' | sed 's/ $//')"
+  rm "$r/scripts/$part-check.sh"
+done
 
 # 6 — index khác cây: thứ sắp commit chưa kiểm thì phải thấy.
 r="$(newrepo index)"
@@ -156,6 +162,86 @@ out="$(st "$r" summary head)"
   && ok "10 summary đủ bốn nhóm" || bad "10 summary: $out"
 r="$TMPROOT/trong"; mkdir -p "$r"; git -C "$r" init -q
 same "10 repo trống: không phần nào, không lỗi" "0:" "$(out="$(st "$r" state worktree 2>&1)"; echo "$?:$out")"
+
+# 11 — shop-facts.md: chỉ những mục bộ kiểm đọc mới làm hết dấu (F-093). Mục nào thì đọc ở chính seed.pl.
+gone() { st "$1" state worktree | awk -F'\t' '$3 == "-" { print $1 }' | tr '\n' ' ' | sed 's/ $//'; }   # phần hết dấu
+factsrepo() { # factsrepo <tên> — đóng dấu mọi phần của một repo có shop-facts.md và seed.pl
+  local d; d="$(newrepo "$1")"
+  mkdir -p "$d/master_plan" "$d/db/seed"
+  printf '%s\n' '# Quán' 'mở đầu' '## 1. Quán' '| Giờ bán | 06:00 |' '## 4. Menu' '### 4.2 Giá' '| Bánh | 5 |' '## 5. Luồng' \
+    'lời chung' '### 5.1 Tại bàn' 'lời 5.1' '### 5.3 Xuống bếp' 'việc bếp' '#### nhỏ hơn' 'vẫn 5.3' '### 5.4 Theo mẻ' \
+    'lời 5.4' '## 7. Nhật ký' 'lời 7' > "$d/master_plan/shop-facts.md"
+  printf '%s\n' "my @a = section('### 4.2 ');" "my @b = section('### 5.3 ');" > "$d/db/seed/seed.pl"
+  echo 'exit 0' > "$d/scripts/reconcile.test.sh"
+  git -C "$d" add -A && git -C "$d" commit -qm facts
+  mark "$d" $(st "$d" state worktree | cut -f1)
+  printf '%s' "$d"
+}
+r="$(factsrepo facts)"
+facts_line() { sed -i.bak "s/$1/$1 đổi/" "$r/master_plan/shop-facts.md" && rm "$r/master_plan/shop-facts.md.bak"; }   # thêm chữ vào một dòng
+for line in 'mở đầu' 'lời chung' 'lời 5.1' 'lời 5.4' 'lời 7'; do facts_line "$line"; done
+same "11 lời mới ở các mục không ai đọc: không phần nào hết dấu" "" "$(gone "$r")"
+for line in '06:00' 'Bánh' 'việc bếp' 'vẫn 5.3'; do
+  facts_line "$line"
+  same "11 đổi dòng '$line': be, db và test của reconcile" "be db test:reconcile.test.sh" "$(gone "$r")"
+  mark "$r" be db test:reconcile.test.sh
+done
+echo "my @c = section('### 5.4 ');" >> "$r/db/seed/seed.pl"; mark "$r" be db test:reconcile.test.sh
+facts_line 'lời 5.4'
+same "11 seed.pl đọc thêm mục nào thì mục ấy được tính" "be db test:reconcile.test.sh" "$(gone "$r")"
+
+# 12 — audit: bộ kiểm nêu một đường dẫn chưa khai thì đỏ, nêu tên cả hai file.
+audit() { # audit <tên ca> <exit> [chuỗi phải có]...
+  local name="$1" want="$2" out rc text; shift 2
+  out="$(st "$r" audit 2>&1)"; rc=$?
+  for text in "$@"; do [[ "$out" == *"$text"* ]] || { bad "$name — thiếu: $text — trong: $out"; return; }; done
+  same "$name" "$want" "$rc"
+}
+mkdir -p "$r/be/internal/x"
+gotest() { printf 'package x\n%s\n' "$1" > "$r/be/internal/x/x_test.go"; }
+audit "12 mọi thứ đã khai" 0 "gate-stamp audit: PASS"
+echo x > "$r/docs/ảnh món.md"   # git bọc ngoặc kép tên có dấu: không được làm lạc tên thư mục gốc
+gotest 'var a = "../../../docs/ghi-chu.md"'
+audit "12 đường dẫn viết liền" 1 "be đọc docs/ghi-chu.md  ← be/internal/x/x_test.go"
+gotest 'var a = filepath.Join(goc, "docs", "ghi-chu.md")'
+audit "12 đường dẫn ghép bằng filepath.Join" 1 "be đọc docs/ghi-chu.md"
+gotest '// xem docs/ghi-chu.md
+var a = 1 // như docs/ghi-chu.md
+/* docs/ghi-chu.md */'
+audit "12 chỉ nhắc trong chú thích" 0
+gotest 'var a = "../*/sql/*.sql"
+var b = "docs/ghi-chu.md"
+var c = "../*/sql/*.sql"'
+audit "12 mẫu glob có /* không nuốt phần code ở giữa" 1 "be đọc docs/ghi-chu.md"
+gotest 'var a = "docs/khong-co-that.md"'
+audit "12 đường dẫn không có thật" 0
+gotest 'var a = "db/migrations/1.up.sql"'
+audit "12 nằm dưới một thư mục đã khai" 0
+gotest 'var a = "master_plan/shop-facts.md"'
+audit "12 thêm một file đọc shop-facts.md" 1 "FACTS_READERS" "be/internal/x/x_test.go"
+gotest ''
+printf '%s\n' '# docs/ghi-chu.md' 'cat docs/ghi-chu.md  # đọc' > "$r/scripts/db-check.sh"
+audit "12 script shell" 1 "db đọc docs/ghi-chu.md  ← scripts/db-check.sh"
+echo 'docker compose up' > "$r/scripts/db-check.sh"; echo 'services: {}' > "$r/compose.yaml"
+audit "12 docker compose tự đọc compose.yaml, và file ấy đã khai" 0
+sed 's/ db compose.yaml / db /' "$STAMP" > "$TMPROOT/thieu.sh"; chmod +x "$TMPROOT/thieu.sh"
+STAMP="$TMPROOT/thieu.sh" audit "12 bỏ compose.yaml khỏi danh sách" 1 "db đọc compose.yaml"
+
+# 13 — export: đúng những file đã khai, shop-facts.md chỉ còn mục được đọc, và là một repo git.
+out="$TMPROOT/ban-chep"
+echo '// chưa commit' >> "$r/be/a.go"
+st "$r" export test:reconcile.test.sh "$out"; same "13 export chạy được" 0 "$?"
+same "13 chỉ có đầu vào đã khai" "docs/product/2-db/10-quy-uoc-code.md master_plan/shop-facts.md scripts" \
+  "$(git -C "$out" ls-files | sed 's|^scripts/.*|scripts|' | sort -u | tr '\n' ' ' | sed 's/ $//')"
+same "13 shop-facts.md mất các mục không ai đọc" "## 1.|## 4.|### 4.2|### 5.3|#### nhỏ|### 5.4" \
+  "$(grep '^#' "$out/master_plan/shop-facts.md" | cut -d' ' -f1,2 | paste -sd'|' -)"
+same "13 gốc repo là chính bản chép" "$(cd "$out" && pwd -P)" "$(cd "$out/scripts" && cd "$(git rev-parse --show-toplevel)" && pwd -P)"
+st "$r" export be "$out-be" && grep -q 'chưa commit' "$out-be/be/a.go" && ok "13 lấy bản đang có trong cây, chưa cần commit" \
+  || bad "13 export phải lấy bản đang có trong cây"
+mkdir -p "$r/fe/node_modules"; echo x > "$r/fe/node_modules/cli"
+st "$r" export test:fe-check.test.sh "$out-fe" && [ -f "$out-fe/fe/node_modules/cli" ] \
+  && ok "13 node_modules đã cài thì dùng được trong bản chép" || bad "13 bản chép có fe/ mà thiếu node_modules đã cài"
+st "$r" export test:khong-co.test.sh "$out-khong" 2> /dev/null; same "13 phần không có thì đỏ" 2 "$?"
 
 echo
 if [ "$fails" -eq 0 ]; then echo "gate-stamp.test: tất cả ca đều qua."

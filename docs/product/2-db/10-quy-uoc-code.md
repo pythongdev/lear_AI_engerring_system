@@ -268,9 +268,10 @@ ghim của công cụ.
     ```
 
     Dòng `NOTICE` là **lời từ chối nguyên văn** mà `P2-04`…`P2-08` dán vào *Bàn giao*.
-  - **Gate 1:** `scripts/verify.sh` gọi `scripts/db-check.sh` cho mỗi nội dung mới của `db/`, `compose.yaml`,
-    `scripts/db-check.sh`, `scripts/reconcile.sh` hay `docs/product/2-db/`; nội dung đã xanh một lần thì không chạy lại
-    (**ADR-178**, `T-536`, Claude sửa 2026-12-23). Lượt **chỉ** đổi tài liệu thì gate không chạy nó mà nêu *CHƯA KIỂM: db*
+  - **Gate 1:** `scripts/verify.sh` gọi `scripts/db-check.sh` cho mỗi nội dung mới của những file nó đọc (danh sách ở
+    `scripts/gate-stamp.sh`); nội dung đã xanh một lần thì không chạy lại. Riêng các khối `sh` của tài liệu này soi cả
+    `be/` và `fe/`, nên chạy ở **mọi** lượt có code đổi, không cần database: `./scripts/db-check.sh --sh-only`
+    (**ADR-178**, `T-536`, `T-547`, Claude sửa 2026-12-24). Lượt **chỉ** đổi tài liệu thì gate không chạy nó mà nêu *CHƯA KIỂM: db*
     (`CLAUDE.md` §5), nên lượt chỉ sửa một câu kiểm trong `.md` phải tự chạy `./scripts/verify.sh --only db`.
 - **Hậu quả nếu làm khác:** một bộ kiểm cần ai đó nhớ gọi là một bộ kiểm không cổng nào đọc
   (`work/findings.md` **F-007**). Chạy trên database làm việc thay vì database rỗng thì một ràng
