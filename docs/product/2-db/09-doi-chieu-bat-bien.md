@@ -78,7 +78,7 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-024` | 1 → `I-024/1` · 2 → `I-024/2` · 3 → `I-024/3` |
 | `I-025` | 1 → `I-025/1` · 2 → `I-025/2` · miền tỉ lệ nhắc → `I-025/3` · chuỗi vết danh mục/tỉ lệ → `I-025/4` (T-186/P3A-08, 2026-10-16); danh sách cột cho phép tỉ lệ, vẫn cấm định lượng/kết luận: `db/tests/i025_supply_numbers_entered_by_a_person.sql` |
 | `I-026` | 1 · 2 → §2 · 3 → `I-026/3` · 4 → `I-026/4` |
-| `I-027` | 1 → `I-027/1` · 2 → `I-027/2` · 3 → `I-027/3` · 4 → `I-027/4` |
+| `I-027` | 1 → `I-027/1` · 2 → `I-027/2` · 3 → `I-027/3` · 4 → `I-027/4` · giờ về sau giờ đến → `I-027/5` (`TQ3-18`) |
 | `I-028` | 1 → `I-028/1` · 2 → `I-028/2` · 3 → `I-028/3` · 4 → `I-028/4` · 5 · 6 → §2 |
 | `I-029` | đủ loại · tiền · ngày · người/lúc ghi → `I-029/1`; loại đủ tên, nguồn → `I-029/2`; chuỗi vết → `I-029/3`; nguồn két và ngày khai → `I-021/1`; nghĩa tiền hàng/lương do người đọc danh sách, không tự đoán |
 | `I-030` | đủ bốn câu → `I-030/1` · ai được làm (tạo, sửa, ẩn, đánh dấu) → `I-030/2` · sự kiện thiếu người/lúc → `I-030/3` · ẩn thiếu người/lúc → `I-030/4`; sửa có vết dùng `I-018/1` |
@@ -92,9 +92,10 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-046` | cờ mục, cờ khoản con và nối → `I-046/1` · một thứ nối nhiều khoản con → `I-046/2` · lệch tên → `I-046/3` · lệch trạng thái ngừng → `I-046/4` · ghi mới hoặc sửa/dời con số sau ngừng → `I-046/5`; sửa có vết dùng `I-018/1` |
 | `I-048` | trần 5 chưa bỏ → `I-048/1` · nhiều nhất một mặc định → `I-048/2` · đã bỏ thì không mặc định → `I-048/3` · số người nhận đã chuẩn hoá → `I-048/4`; mốc bỏ ghi một lần, chữ không rỗng có trần, một chủ không đổi, tài khoản đã xoá không thêm → tầng 1 (`db/tests/i048_delivery_address.sql`); sửa có vết dùng `I-018/1` |
 | `I-049` | đơn web vào `cancelled` sau dòng gọi lại đầu tiên mà không có dòng → `I-049/1` · dòng trỏ đơn ngoài delivery · pickup hay chưa `cancelled` → `I-049/2`; một dòng mỗi đơn, bộ ba gọi cùng có hoặc cùng rỗng, đã gọi không đổi, vai ghi không chèn hay xoá → tầng 1 (`db/tests/t461_order_callback_list.sql`); sửa có vết dùng `I-018/1` |
-| `I-050` | một tin hiệu lực mỗi người mỗi ngày làm → `I-050/1` · chỉ người nhận xác nhận → `I-050/2` · không xác nhận tin đã bị thay → `I-050/3`; xác nhận và mốc thay ghi một lần, xác nhận không ghi ô công → tầng 1 (`db/tests/qln02_arrival_notice.sql`); sửa có vết dùng `I-018/1` |
+| `I-050` | một tin hiệu lực mỗi người mỗi ngày làm → `I-050/1` · chỉ người nhận xác nhận → `I-050/2` · không xác nhận tin đã bị thay → `I-050/3` · giờ hẹn về sau giờ hẹn đến → `I-050/4`; xác nhận và mốc thay ghi một lần, xác nhận không ghi ô công → tầng 1 (`db/tests/qln02_arrival_notice.sql`); sửa có vết dùng `I-018/1` |
 | `I-051` | số > 0 → `I-051/1` · kỳ tuần mang thứ Bảy → `I-051/2` · một dòng sống mỗi người mỗi kỳ → `I-051/3` · không dòng hay nhịp của chủ quán → `I-051/4` · không khoá ngoại ngoài `person` → `I-051/5`; dòng đã bỏ không đổi, vai ghi không đổi người · kỳ · người ghi, không xoá → tầng 1 (`db/tests/qln06_wage_entry.sql`); sửa có vết dùng `I-018/1` |
 | `I-052` | sao 1…5 → `I-052/1` · một lượt hiện hành mỗi (phiên, máy) → `I-052/2` · dòng ẩn đủ người, lúc, lý do → `I-052/3` · sao, chữ, phiên, máy, người viết không đổi, mốc thay một lần, không bỏ ẩn → `I-052/4` (đọc vết) · không khoá ngoại ngoài `table_session` và `person` → `I-052/5`; vai ghi không sửa sao · chữ, không xoá, `rating_ref` không đổi → tầng 1 (`db/tests/t520_table_session_feedback.sql`); hạn hết ngày bán → tầng 3 (`T-521`) |
+| `I-053` | số > 0 → `I-053/1` · một dòng sống mỗi người mỗi ngày hiệu lực → `I-053/2` · không mức của chủ quán → `I-053/3` · không khoá ngoại ngoài `person` → `I-053/4`; dòng đã bỏ không đổi, vai ghi không đổi người · ngày hiệu lực · người ghi, không xoá → tầng 1 (`db/tests/tq318_leave_time_hourly_rate.sql`); sửa có vết dùng `I-018/1` |
 
 Vế mà pha 1 đã nói thẳng là **không có tập** (`I-022` vế ngược, `I-023` vế *không đoán được*, hai vế
 của `I-024`) không có dòng nào ở đây: chúng là kịch bản của `quality/invariants.md`, không phải phép
@@ -117,6 +118,7 @@ migration), nên khi bảng chưa có dòng nào thì một trigger hỏng từ 
 QLN-02 (2026-12-14, Claude Code, ADR-160): `I-050/1…3` ở `db/reconcile/i050.sql`; mỗi câu có file lỗi cùng số.
 QLN-06 (2026-12-17, Claude Code, ADR-166): `I-051/1…5` ở `db/reconcile/i051.sql`; mỗi câu có file lỗi cùng số.
 T-520 (2026-12-21, Claude Code, ADR-173): `I-052/1…5` ở `db/reconcile/i052.sql`; mỗi câu có file lỗi cùng số. `I-052/4` chỉ thấy lần đổi để lại vết; lần đổi tắt trigger vết thì `QD-52` kêu.
+TQ3-18 (2026-12-24, Claude Code, ADR-182): `I-053/1…4` ở `db/reconcile/i053.sql`, thêm `I-027/5` và `I-050/4`; mỗi câu có file lỗi cùng số.
 `I-033/7` chỉ xét username/email khi có giá trị theo ADR-131; thiếu cả hai liên hệ
 thuộc `I-035/1`.
 

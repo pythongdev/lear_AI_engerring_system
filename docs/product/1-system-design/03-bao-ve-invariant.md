@@ -408,8 +408,8 @@ phải câu mệnh đề; lời của từng mệnh đề đọc ở nhà của 
 2. **Hiệu số là một con số, không phải một phán quyết.** Hiệu số âm không bị từ chối; máy không
    thay chủ quán kết luận thiếu hay đủ.
 3. **`I-027` là một ô cho một ngày, không phải một mốc giờ.** Lời đóng `U-065` · `U-069`
-   (2026-09-30): chủ quán tick, mỗi người mỗi ngày một ô. Đừng dựng giờ tới, giờ về hay ô theo
-   buổi. Tick nhầm thì **huỷ**, ô đã huỷ ở lại (lời đóng `U-070`); lời đóng [U-071](../99-unknowns.md)
+   (2026-09-30): chủ quán tick, mỗi người mỗi ngày một ô, không ô theo buổi. Ô **có thể** mang giờ đến (từ `NV-03`) và
+   giờ về (từ `TQ3-18`, 2026-12-24); hai giờ ấy không sinh khoản trừ hay nhãn đi muộn. Tick nhầm thì **huỷ**, ô đã huỷ ở lại (lời đóng `U-070`); lời đóng [U-071](../99-unknowns.md)
    (2026-10-09) bắt buộc ghi chú và chỉ cho chủ quán huỷ — siết ở `T-141`.
 4. **Tạm ứng, thưởng và khoản chi của loại nguồn két vào phép trừ két, mỗi khoản ĐÚNG MỘT ngày
    bán.** Lời [U-066](../99-unknowns.md) · [U-067](../99-unknowns.md) (2026-09-30, *từ két bán

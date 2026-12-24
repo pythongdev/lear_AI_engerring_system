@@ -25,3 +25,6 @@ WHERE (a.cancelled_at IS NOT NULL AND p.id IS NULL)
 SELECT a.id AS o, a.person_id AS nguoi_tick
 FROM attendance_day a JOIN person p ON p.id = a.person_id
 WHERE NOT p.is_owner
+
+-- @@ I-027/5 — ô có giờ về không sau giờ đến
+SELECT id AS o, arrived_at, left_at FROM attendance_day WHERE left_at <= arrived_at

@@ -14,3 +14,6 @@ WHERE confirmed_by_person_id IS NOT NULL AND confirmed_by_person_id <> worker_pe
 -- @@ I-050/3 — tin giờ đến được xác nhận sau lúc đã bị thay
 SELECT id, worker_person_id, confirmed_at, replaced_at FROM arrival_notice
 WHERE confirmed_at IS NOT NULL AND replaced_at IS NOT NULL AND confirmed_at > replaced_at
+
+-- @@ I-050/4 — tin có giờ hẹn về không sau giờ hẹn đến
+SELECT id, worker_person_id, arrive_at, leave_at FROM arrival_notice WHERE leave_at <= arrive_at

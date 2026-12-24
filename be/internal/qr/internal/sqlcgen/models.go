@@ -43,6 +43,7 @@ type ArrivalNotice struct {
 	ConfirmedByPersonID pgtype.Int8
 	ReplacedAt          pgtype.Timestamptz
 	CreatedAt           pgtype.Timestamptz
+	LeaveAt             pgtype.Timestamptz
 }
 
 type AssignedTask struct {
@@ -86,6 +87,7 @@ type AttendanceDay struct {
 	CancelledByPersonID pgtype.Int8
 	CancelNote          pgtype.Text
 	ArrivedAt           pgtype.Timestamptz
+	LeftAt              pgtype.Timestamptz
 }
 
 type Bill struct {
@@ -310,6 +312,17 @@ type HolidayBonu struct {
 	PaidDate       pgtype.Date
 	PersonID       int64
 	CreatedAt      pgtype.Timestamptz
+}
+
+type HourlyRate struct {
+	ID                int64
+	WorkerPersonID    int64
+	EffectiveDate     pgtype.Date
+	AmountVnd         int64
+	CreatedByPersonID int64
+	CreatedAt         pgtype.Timestamptz
+	VoidedAt          pgtype.Timestamptz
+	VoidedByPersonID  pgtype.Int8
 }
 
 type LeaveNotice struct {

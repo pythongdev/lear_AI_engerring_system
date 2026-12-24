@@ -1307,7 +1307,14 @@ cho ngưỡng (kế hoạch lược đồ admin §3 điểm 2).
 *Lượt 2026-12-03*):* một ô **có thể** mang **giờ đến** (`arrived_at`) do chủ quán điền lúc tick, không bắt buộc.
 Giờ đến không đổi mệnh đề: vẫn một người, một ngày, nhiều nhất một ô còn hiệu lực; giờ đến không sinh khoản trừ,
 không sinh nhãn đi muộn; ghi sai giờ thì huỷ ô (ghi chú bắt buộc) rồi tick lại — vai ghi không sửa được giờ
-tại chỗ (ADR-150 điểm 1). Nó không nói về **ngày nghỉ**: `C30` chốt nghỉ đột xuất không
+tại chỗ (ADR-150 điểm 1).
+
+*Sửa 2026-12-24 (Claude Code, `TQ3-18`; lời chủ repo 2026-12-23, `master_plan/shop-facts.md` §8.6 điểm 8–13; thiết kế ADR-182 điểm 2 · 4):* một ô
+**có thể** mang **giờ về** (`left_at`), chủ quán ghi sau lúc tick, sửa được tại chỗ có lý do và vết, phải sau giờ đến; ô đã huỷ không đổi giờ về. Vẫn một
+người, một ngày, nhiều nhất một ô còn hiệu lực. Từ hai giờ ấy máy **đọc ra** tiền công gợi ý, chủ quán mới là người điền số (I-051): không ô nào sinh khoản trừ, không
+có ngưỡng hay nhãn đi muộn, và không bảng nào cất số gợi ý. Đến muộn thì ít phút làm hơn nên số gợi ý nhỏ hơn; đó là cách tính theo giờ thực làm, không phải khoản trừ.
+
+Mệnh đề không nói về **ngày nghỉ**: `C30` chốt nghỉ đột xuất không
 trừ tiền và chưa rõ vế nghỉ có báo trước, và một ngày không có ô không phải một ngày nghỉ đã ghi. Nó
 cũng không nói một ô ngày đổi ra lương thế nào (`C26` nói *theo buổi và theo tuần*, `C33`).
 
@@ -1335,7 +1342,8 @@ bản dương: chủ quán tick cho hai người ngày 2026-09-21 và cho một 
 ba ô **được nhận**, đọc lại đúng ai có đi làm ngày nào và ai đã tick; không khoản trừ nào sinh ra.
 Kiểm ngược: mọi ô có đúng một người, một ngày và một người tick là chủ quán; không cặp (người, ngày)
 nào có hơn một ô còn hiệu lực; mọi ô đã huỷ có người huỷ và lúc huỷ; và đọc lược đồ ⇒ không
-đường nào đi từ một ô tới một khoản trừ, không chỗ nào cất giờ tới hay một ngưỡng đi muộn.
+đường nào đi từ một ô tới một khoản trừ, không chỗ nào cất một ngưỡng đi muộn. Giờ về (`TQ3-18`): giờ về không sau giờ đến, hay đổi giờ
+về của ô đã huỷ ⇒ **bị từ chối** (`db/tests/tq318_leave_time_hourly_rate.sql`, `I-027/5`).
 
 *Viết ở P2A-01, 2026-09-30, Claude Code — từ lời chủ quán `C31` · `C32` (2026-09-25); bản ấy nói
 *nhân viên tự bấm, mỗi lần chấm một mốc giờ*. **Viết lại ở P2A-03, 2026-09-30, Claude Code** — theo
@@ -2035,13 +2043,15 @@ dòng ⇒ **bị từ chối hoặc không xảy ra**. Dương: từ chối đơ
 
 **Invariant:**
 Lời `master_plan/shop-facts.md` §8.12 điểm 1 (lượt hai · ba 2026-12-10, lượt năm 2026-12-14, chủ repo). Thiết kế
-**ADR-160** điểm 1 · 2. Bốn vế:
+**ADR-160** điểm 1 · 2. Năm vế:
 
 - Với mỗi (người nhận, ngày làm), số tin `arrival_notice` **chưa bị thay** (`replaced_at` rỗng) không vượt **1**. Gửi lại
   là thay tin cũ — tin cũ ở lại với mốc bị thay, ghi một lần.
 - Tin đã xác nhận mang người xác nhận **bằng** người nhận; lúc xác nhận ghi một lần, không bỏ.
 - Tin đã bị thay **không** nhận xác nhận.
 - Xác nhận tin giờ đến **không** thêm, sửa hay huỷ dòng `attendance_day` nào.
+- *Thêm 2026-12-24 (`TQ3-18`, ADR-182 điểm 1):* tin **có thể** mang **giờ hẹn về** (`leave_at`), khi có thì **sau** giờ hẹn đến. Người làm xác nhận cả tin; giờ hẹn về
+  không sửa tại chỗ, đổi là gửi tin mới thay tin cũ và xác nhận lại.
 
 **Mệnh đề không nói** ai được gửi (chủ quán — quyền của cửa, tầng 3), giờ đến có thuộc ngày làm theo múi giờ quán (tầng 3,
 như ADR-150), hay *báo mỗi giờ* (con số tính lúc đọc, ADR-160 điểm 4 — hành vi của cửa đọc, giữ ở tầng 3 bằng test backend
@@ -2055,7 +2065,8 @@ nhận hộ làm chủ quán tin rằng người ấy đã biết giờ. Xác nh
 Kịch bản âm: tin hiệu lực thứ hai cho cùng người cùng ngày; người khác xác nhận hộ; xác nhận tin đã bị thay; đổi hay bỏ lúc
 xác nhận; đổi hay bỏ mốc bị thay; vai ghi đổi người nhận, ngày, giờ, mã, người gửi, lúc gửi hay xoá dòng ⇒ **bị từ chối**.
 Dương: gửi, thay, xác nhận tin mới; số dòng `attendance_day` không đổi; xác nhận để lại vết. Test hồi quy
-`db/tests/qln02_arrival_notice.sql` viết trước lược đồ; đối chiếu `db/reconcile/i050.sql` (`I-050/1…3`).
+`db/tests/qln02_arrival_notice.sql` viết trước lược đồ; đối chiếu `db/reconcile/i050.sql` (`I-050/1…4`).
+Giờ hẹn về không sau giờ hẹn đến, hay vai ghi đổi giờ hẹn về ⇒ **bị từ chối** (`db/tests/tq318_leave_time_hourly_rate.sql`).
 
 *Viết ở QLN-02, 2026-12-14, Claude Code — từ lời §8.12 điểm 1 và thiết kế **ADR-160**.*
 
@@ -2123,3 +2134,28 @@ viết, lúc ghi hay xoá dòng; đổi `rating_ref` ⇒ **bị từ chối**. D
 Test hồi quy `db/tests/t520_table_session_feedback.sql` viết trước lược đồ; đối chiếu `db/reconcile/i052.sql` (`I-052/1…5`).
 
 *Viết ở T-520, 2026-12-21, Claude Code — từ lời §5.5 và thiết kế **ADR-173** điểm 9.*
+
+### I-053 — Mỗi mức mỗi giờ sống là MỘT người làm · MỘT ngày hiệu lực · MỘT số nguyên VND > 0; mỗi người mỗi ngày hiệu lực nhiều nhất một dòng sống; bảng mức KHÔNG nối với sổ tiền nào
+
+**Invariant:**
+Lời `master_plan/shop-facts.md` §8.6 điểm 8–13 (2026-12-23, chủ repo): mỗi người một mức riêng, máy gợi ý, chủ quán điền. Bảng riêng có ngày hiệu lực là
+thiết kế **ADR-182** điểm 3, chủ repo đồng ý 2026-12-24. Năm vế:
+
+- Số tiền mỗi dòng `hourly_rate` là số nguyên VND **lớn hơn 0**.
+- Với mỗi (người làm, ngày hiệu lực), số dòng **chưa bỏ** không vượt **1**: mức của một ngày — dòng sống có ngày hiệu lực muộn nhất không sau ngày ấy — chỉ có một câu trả lời.
+- Người của dòng là người làm, **không** phải chủ quán.
+- Dòng đã bỏ **không** đổi; người, ngày hiệu lực, người ghi và lúc ghi không đổi sau khi ghi. Sửa số để lại vết (`QD-52`), không xoá dòng (`QD-50`).
+- `hourly_rate` chỉ có khoá ngoại tới `person`, và **không** bảng nào có khoá ngoại tới nó: mức chỉ để tính số gợi ý lúc đọc, không tự thành dòng tiền công (`I-051`).
+
+**Mệnh đề không nói** ai được đặt mức, lý do khi sửa hay bỏ, hay ngày hiệu lực được lùi về quá khứ tới đâu — luật của cửa, giữ ở tầng 3 bằng test backend của `TQ3-19`.
+
+**Why:**
+Hai mức sống cùng ngày thì tiền công gợi ý, và lời lãi của ngày, đổi theo dòng nào được đọc trước. Mức ghi đè tại chỗ mà không có ngày hiệu lực thì một lần tăng lương viết lại
+tiền công của mọi ngày cũ. Mức 0 làm một ngày công trông như không tốn tiền, trong khi *chưa đặt mức* phải nói là chưa có.
+
+**Verification:**
+Kịch bản âm: mức 0 hay âm; dòng sống thứ hai cùng người cùng ngày hiệu lực; mức của chủ quán; bỏ thiếu người; đổi dòng đã bỏ; vai ghi đổi người, ngày hiệu lực, người ghi, lúc
+ghi hay xoá dòng ⇒ **bị từ chối**. Dương: hai mức hai ngày hiệu lực, ngày trước mức đầu chưa có mức, ngày giữa giữ mức cũ; sửa số để lại vết; bỏ rồi ghi lại cùng ngày hiệu lực. Test hồi quy
+`db/tests/tq318_leave_time_hourly_rate.sql` viết trước lược đồ; đối chiếu `db/reconcile/i053.sql` (`I-053/1…4`).
+
+*Viết ở TQ3-18, 2026-12-24, Claude Code — từ lời §8.6 điểm 8–13 và thiết kế **ADR-182** điểm 3.*

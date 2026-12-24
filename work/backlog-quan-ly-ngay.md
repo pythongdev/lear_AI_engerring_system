@@ -436,7 +436,17 @@ hợp đồng và type như TQ3-06.
   ghi chỉ được đúng cột cần. I-050 thêm vế giờ hẹn về; mệnh đề của bảng mức đi cùng câu đối chiếu.
 - A3 — File lược đồ mới ở `docs/product/2-db/`, dòng §2 `CLAUDE.md`, thứ tự migration; `./scripts/db-check.sh` xanh.
 
-**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `db/`, `docs/product/2-db/`, `CLAUDE.md`.
+**Ai làm.** Claude viết test rồi làm (Codex hết hạn mức tới 2027-01-10), phiên phụ `duyet` duyệt; L2. **Scope.** `db/`, `docs/product/2-db/`,
+`docs/product/00-index.md`, hợp đồng (tên ràng buộc), `quality/invariants.md`, `docs/decisions.md`, `models.go` sinh lại.
+
+**Kết quả.** Bước 72 `20261224120000_gio_ve_muc_gio`: `arrival_notice.leave_at`, `attendance_day.left_at`, bảng `hourly_rate`; ý định ở
+`docs/product/2-db/45-luoc-do-gio-ve-muc-gio.md`. `CLAUDE.md` §2 đã trỏ mọi file lược đồ qua `00-index.md`, nên không cần dòng mới.
+
+| Acceptance | Bằng chứng (`./scripts/verify.sh --only be,db`) |
+|---|---|
+| A1 | `db/tests/tq318_leave_time_hourly_rate.sql` khối 0, 1, 3, 4; `xuôi` và `lùi 20261224120000_gio_ve_muc_gio` về lược đồ giống hệt |
+| A2 | cùng file, khối 1, 2, 4, 5, 6; I-050 và I-027 sửa, I-053 mới; `I-027/5`, `I-050/4`, `I-053/1…4` đều kêu trước lỗi cài |
+| A3 | file 45, dòng 72 ở `07-thu-tu-migration.md`; db-check xanh: 72 bước, 84 file test |
 
 <a id="tq3-19"></a>
 ## TQ3-19 — BE: ghi giờ về, đặt mức mỗi giờ, gợi ý tiền công

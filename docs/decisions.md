@@ -10932,7 +10932,8 @@ bị chặn lúc đẩy; file `.env`, mật khẩu tự đặt và khoá riêng 
 ## ADR-182 — Lời lãi một ngày tính lúc đọc từ sổ người đã ghi; mỗi đồng chi trừ đúng một lần; giờ hẹn về đi cùng tin giờ đến, giờ thực về ghi thêm vào ô công, mức mỗi giờ có ngày hiệu lực
 
 **Status:** **Đã chốt** 2026-12-24 (Claude Code viết ở `TQ3-17`, mức **L1**, chỉ thiết kế; thi công ở các bước **L2** `TQ3-18`…`TQ3-21`). Lời chủ repo:
-`master_plan/shop-facts.md` §8.6 điểm 8–19. Chỗ nào ghi *(chọn của Claude)* là thiết kế hay suy ra, chưa phải lời.
+`master_plan/shop-facts.md` §8.6 điểm 8–19. Chỗ nào ghi *(chọn của Claude)* là thiết kế hay suy ra.
+Chủ repo đồng ý mọi chỗ ấy cùng ngày: *"đồng ý các chỗ bạn chọn"*.
 
 **Context:** Chủ quán muốn thấy bốn mốc giờ của từng người, tiền công theo giờ và lời lãi của một ngày. `attendance_day` mới có giờ đến và không cho sửa
 (ADR-150), `arrival_notice` mới có giờ hẹn đến (ADR-160), người làm chưa có mức mỗi giờ, khoản chi không biết hoá đơn thuộc tháng nào. Tên bảng, tên cột
@@ -11000,9 +11001,9 @@ dưới đây là ý định; migration thắng (ADR-053).
 - *Trừ theo tiền mua nguyên liệu.* Trái lời *"tính theo lượng đã dùng"*, và ngày mua nhiều sẽ lỗ giả.
 - *Cất lãi mỗi ngày vào một bảng.* Hoá đơn tháng ghi muộn sẽ phải viết lại ba mươi dòng, và có hai nguồn cho một số.
 
-**Consequences:** `TQ3-18` thêm hai cột giờ và bảng mức; `TQ3-19` thêm cửa ghi và số gợi ý; `TQ3-20` thêm cờ tháng, tháng hoá đơn, số ngày chia; `TQ3-21` là cửa lời
+**Consequences:** `TQ3-18` thêm hai cột giờ và bảng mức `hourly_rate`; bản đầu của ADR này sót **I-027**, mệnh đề cấm ô công mang giờ về, nên `TQ3-18` sửa mệnh đề ấy; `TQ3-19` thêm cửa ghi và số gợi ý; `TQ3-20` thêm cờ tháng, tháng hoá đơn, số ngày chia; `TQ3-21` là cửa lời
 lãi. Mệnh đề *mỗi khoản chi vào lãi đúng một lần, các phần cộng lại bằng cả khoản* vào `quality/invariants.md` cùng lát của nó, kèm câu đối chiếu (F-080).
 Giới hạn đã biết: hai hoá đơn một tháng của cùng loại thì cộng lại, nên mới ghi một trong hai thì trang vẫn nói *đã ghi hoá đơn*; giá
 mua chỉ có khi lần nhập ghi cả tiền lẫn lượng.
 
-**Applies to:** `TQ3-17`…`TQ3-23` · `T-563` · ADR-147 · ADR-149 · ADR-150 · ADR-160 · ADR-166 · ADR-175 · I-021 · I-025 · I-029 · I-050 · I-051 · U-156.
+**Applies to:** `TQ3-17`…`TQ3-23` · `T-563` · ADR-147 · ADR-149 · ADR-150 · ADR-160 · ADR-166 · ADR-175 · I-021 · I-025 · I-027 · I-029 · I-050 · I-051 · I-053 · U-156.

@@ -208,7 +208,7 @@ BEGIN
   -- Vế "không ô nào sinh khoản trừ" và "không giờ tới, không ngưỡng đi muộn" (tầng 3, kiểm bằng
   -- ĐỌC LƯỢC ĐỒ): lát có đúng một bảng, và danh sách cột của nó là đúng danh sách dưới đây. Thêm
   -- một cột — giờ về, buổi, đi muộn, một khoản trừ — là đổi mệnh đề I-027 trước, rồi mới đổi dòng này.
-  -- arrived_at thêm 2026-12-04 (NV-03) sau khi I-027 ghi Sửa 2026-12-04.
+  -- arrived_at thêm 2026-12-04 (NV-03) sau khi I-027 ghi Sửa 2026-12-04; left_at thêm 2026-12-24 (TQ3-18), sau Sửa 2026-12-24.
   SELECT string_agg(table_name::text, ',' ORDER BY table_name::text COLLATE "C") INTO cols
   FROM information_schema.tables WHERE table_schema = 'shop' AND table_name LIKE 'attendance%';
   IF cols IS DISTINCT FROM 'attendance_day' THEN
@@ -216,10 +216,10 @@ BEGIN
   END IF;
   SELECT string_agg(column_name::text, ',' ORDER BY column_name::text COLLATE "C") INTO cols
   FROM information_schema.columns WHERE table_schema = 'shop' AND table_name = 'attendance_day';
-  IF cols IS DISTINCT FROM 'arrived_at,cancel_note,cancelled_at,cancelled_by_person_id,created_at,id,person_id,work_date,worker_person_id' THEN
+  IF cols IS DISTINCT FROM 'arrived_at,cancel_note,cancelled_at,cancelled_by_person_id,created_at,id,left_at,person_id,work_date,worker_person_id' THEN
     RAISE EXCEPTION 'I-027: cột của attendance_day khác danh sách đã duyệt: %', cols;
   END IF;
-  RAISE NOTICE 'I-027 đọc lược đồ — attendance_day: % — giờ đến tuỳ chọn (NV-03), không buổi, không ngưỡng đi muộn, không khoản trừ', cols;
+  RAISE NOTICE 'I-027 đọc lược đồ — attendance_day: % — giờ đến (NV-03) và giờ về (TQ3-18) tuỳ chọn, không buổi, không ngưỡng đi muộn, không khoản trừ', cols;
 
   -- Không đường nào đi từ một ô tới thứ khác: không khoá ngoại nào ngoài ba khoá trỏ về người,
   -- không bảng nào trỏ vào ô; không hàm nào của schema nhắc tới ô; không trigger nào ngoài trigger vết.
@@ -231,19 +231,21 @@ BEGIN
          OR (x.relname LIKE 'attendance%' AND y.relname <> 'person'));
   IF n <> 0 THEN RAISE EXCEPTION 'I-027: % khoá ngoại nối ô chấm công với bảng ngoài người', n; END IF;
   -- Một ngoại lệ có tên (T-141): hàm gác người huỷ chỉ ĐỌC person và từ chối, không ghi bảng nào.
+  -- Cùng khuôn (TQ3-18): hàm gác giờ về chỉ đọc chính dòng ô và từ chối.
   -- Ngoại lệ thứ hai (CHAT-30, 2026-11-04, ADR-138 điểm 4, I-039): hai hàm chặn ngày đã báo nghỉ chỉ ĐỌC ô hoặc báo nghỉ
   -- và từ chối; không câu INSERT · UPDATE … SET · DELETE nào, nên vẫn không có đường từ ô tới một khoản trừ.
   SELECT COUNT(*) INTO n FROM pg_proc f JOIN pg_namespace ns ON ns.oid = f.pronamespace
   WHERE ns.nspname = 'shop' AND f.prosrc ILIKE '%attendance%'
-    AND NOT (f.proname = 'attendance_day_cancelled_by_owner' AND f.prosrc !~* '\m(insert|update|delete)\M')
+    AND NOT (f.proname IN ('attendance_day_cancelled_by_owner', 'attendance_day_left_at_guard') AND f.prosrc !~* '\m(insert|update|delete)\M')
     AND NOT (f.proname IN ('attendance_day_on_leave_guard', 'leave_notice_guard')
              AND f.prosrc !~* '(\minsert\s+into\M|\mdelete\s+from\M|\mupdate\s+[a-z_.]+\s+set\M)');
   IF n <> 0 THEN RAISE EXCEPTION 'I-027: % hàm của schema nhắc tới ô chấm công — một đường đi từ ô tới thứ khác', n; END IF;
   SELECT COUNT(*) INTO n FROM pg_trigger g JOIN pg_class c ON c.oid = g.tgrelid
   JOIN pg_namespace ns ON ns.oid = c.relnamespace JOIN pg_proc f ON f.oid = g.tgfoid
   WHERE ns.nspname = 'shop' AND c.relname LIKE 'attendance%' AND NOT g.tgisinternal
-    AND f.proname NOT IN ('record_revision_capture', 'attendance_day_cancelled_by_owner', 'attendance_day_on_leave_guard');
-  IF n <> 0 THEN RAISE EXCEPTION 'I-027: % trigger ngoài trigger vết và trigger gác người huỷ trên ô chấm công', n; END IF;
-  RAISE NOTICE 'I-027 đọc lược đồ — 0 khoá ngoại ngoài ba khoá về người, 0 hàm nhắc tới ô ngoài hàm gác người huỷ (chỉ đọc), 0 trigger ngoài trigger vết, trigger gác người huỷ và trigger chặn ngày nghỉ ⇒ không đường nào tới một khoản trừ';
+    AND f.proname NOT IN ('record_revision_capture', 'attendance_day_cancelled_by_owner', 'attendance_day_on_leave_guard',
+                          'attendance_day_left_at_guard');
+  IF n <> 0 THEN RAISE EXCEPTION 'I-027: % trigger ngoài trigger vết và các trigger gác đã duyệt trên ô chấm công', n; END IF;
+  RAISE NOTICE 'I-027 đọc lược đồ — 0 khoá ngoại ngoài ba khoá về người, 0 hàm nhắc tới ô ngoài các hàm gác (chỉ đọc), 0 trigger ngoài trigger vết, gác người huỷ, chặn ngày nghỉ và gác giờ về ⇒ không đường nào tới một khoản trừ';
   SET CONSTRAINTS ALL IMMEDIATE;
 END $$;

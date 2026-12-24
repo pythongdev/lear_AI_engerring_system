@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.132.0
+  version: 0.133.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -14235,6 +14235,8 @@ x-constraint-errors:
   attendance_day_cancelled_after_created_check: internal
   attendance_day_cancelled_by_iff_cancelled_check: internal
   attendance_day_cancelled_by_person_fkey: internal
+  attendance_day_left_after_arrived_check: unreviewed
+  attendance_day_left_at_live_check: unreviewed
   attendance_day_one_live_per_worker_day_key: attendance_day_already_ticked
   attendance_day_person_fkey: internal
   attendance_day_pkey: internal
@@ -14802,6 +14804,16 @@ x-constraint-errors:
   wage_entry_week_ends_saturday_check: internal
   wage_entry_worker_not_owner_check: internal
   wage_entry_worker_person_fkey: person_not_found
+  hourly_rate_created_by_person_fkey: unreviewed
+  hourly_rate_one_live_key: unreviewed
+  hourly_rate_pkey: internal
+  hourly_rate_positive_amount_check: unreviewed
+  hourly_rate_voided_after_created_check: unreviewed
+  hourly_rate_voided_by_person_fkey: unreviewed
+  hourly_rate_voided_final_check: unreviewed
+  hourly_rate_voided_pair_check: unreviewed
+  hourly_rate_worker_not_owner_check: unreviewed
+  hourly_rate_worker_person_fkey: unreviewed
   # QLN-02 (ADR-160): tin giờ đến — lát BE duyệt 2026-12-14; tên cửa không chạm hay chặn trước là internal.
   arrival_notice_confirm_live_check: arrival_notice_replaced
   arrival_notice_confirmed_after_sent_check: internal
@@ -14809,6 +14821,7 @@ x-constraint-errors:
   arrival_notice_confirmed_by_person_fkey: internal
   arrival_notice_confirmed_by_worker_check: internal
   arrival_notice_confirmed_once_check: internal
+  arrival_notice_leave_after_arrive_check: unreviewed
   arrival_notice_one_live_key: internal
   arrival_notice_pkey: internal
   arrival_notice_replaced_after_sent_check: internal
