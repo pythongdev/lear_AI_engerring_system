@@ -1,3 +1,6 @@
 # File hệ thống của macOS, không thuộc sản phẩm (T-535). File sinh khi build và khi chạy phiên có
 # .gitignore riêng ở fe/ và work/scope/.
 .DS_Store
+# Gói của bộ chạy luồng bằng trình duyệt (scripts/e2e.sh) và ảnh, log của lượt đỏ.
+e2e/node_modules/
+e2e/ket-qua/

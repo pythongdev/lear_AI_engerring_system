@@ -109,7 +109,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
-- [ ] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540)
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
 - [ ] T-557 **Cổng kiểm đường dẫn mất gần 5 giây mỗi lượt và nuôi 246 dòng miễn trừ cho năm file chép từ dự án cũ** — L1 · Sonnet high, làm được ngay, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-557)
 - [ ] T-558 **File scope cũ làm Gate 3 cho sửa 599 file không việc nào xin, `clean-up.sh` bỏ sót 43 file scope, `brief.sh` có lúc sát hạn 20 giây** — L1 · Sonnet high, làm được ngay, song song được với T-557, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-558)
@@ -125,6 +124,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540); **xong 2026-12-24**: `./scripts/e2e.sh` chạy ba luồng trên trình duyệt thật trong 81 giây, dựng và dọn môi trường riêng
 - [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
 - [x] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547); **xong 2026-12-24**: bản khai đủ file và có máy canh, quy ước code chấm ở mọi lượt, đã có người duyệt độc lập
 - [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
@@ -361,6 +361,15 @@ dev đang chạy ở cổng 5433, tiến trình `make dev` của chủ repo.
 - A2 — Một lệnh dựng môi trường riêng, chạy cả ba và dọn sạch; đỏ khi cài lại lỗi của T-517 hoặc T-518.
 - A3 — Chạy được trong lúc `make dev` đang chạy: cổng và database riêng. Hỏng giữa chừng vẫn dọn hết tiến trình và container nó tạo.
 - A4 — Bước nào hỏng thì in tên luồng, tên bước, điều mong đợi, điều thấy, và chỗ để ảnh chụp.
+
+**Đã kiểm 2026-12-24.** Thi công: phiên phụ `thi-cong`, Sonnet high. Duyệt: phiên chính (Opus medium) đọc cả diff, chạy lại ba luồng trên `P4A-01` sau T-551, vá một chỗ.
+- A1 → `e2e: PASS — ba luồng xanh (81 giây)`, 18 bước. Tiền cuối: bàn QR 21.000đ, đơn giao 34.000đ, bàn quầy gọi 17.000đ, két 55.000đ không lệch, Tổng kết 72.000đ.
+- A2 → cài lại lỗi T-518 thì đỏ ở luồng 1 bước 7, lỗi T-517 thì đỏ ở luồng 1 bước 4 (phiên phụ chạy, trên bản trước khi nối lên T-551).
+- A3 → `scripts/e2e.test.sh`: cổng và project riêng, dọn sạch khi xanh, đỏ, migrate hỏng, backend chết, TERM. Một lượt thật chạy cạnh `make dev`, số dòng của database dev không đổi.
+- A4 → hai lượt đỏ ở A2 in đủ luồng, bước, mong đợi, thấy, đường dẫn ảnh.
+- Phiên chính vá: `e2e.sh` từng dùng `fe/node_modules` có sẵn dù lệch `package-lock.json`, nên có thể kiểm trên thư viện cũ. Nay so với bản khoá, lệch thì `npm ci` trong bản chép; có ca test.
+- Chọn: giao xong, khai và đếm két, ký ngày gọi thẳng API vì chưa có màn. Chưa thử trên Linux và Ctrl+C gõ tay.
+- Thấy thêm, chưa mở việc: database vừa dựng chưa có thống kê thì trang Vận hành đọc chậm vài giây (kịch bản chạy `ANALYZE` sau khi mồi); thẻ bàn ghi *Tiền đơn 0đ* khi khách đã gọi mà chưa đem ra.
 
 <a id="t-548"></a>
 ### T-548 — Đăng nhập Google cho người làm ở `/dang-nhap`
