@@ -10668,7 +10668,7 @@ thiếu được thêm, là chọn của Claude: hàng *Đơn giao, đến lấy
 lỗi; tên từng thứ ở dòng *nguyên liệu cần kiểm tra*; câu kênh bán giảm (R2) của ngày, ngoài mặt trang chỉ nói từ 11:00 vì trước đó so nửa ngày
 với cả ngày hôm qua thì kênh nào cũng giảm. Ở điểm 2, *chỉ cho `/chu-quan`* đọc là chỉ cho `/chu-quan/hom-nay`.
 
-**Applies to:** `T-531` · `T-532` · `T-551` · `T-555` · `TQ3-01`…`TQ3-16` (`work/backlog-tong-quan-v3.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
+**Applies to:** `T-531` · `T-532` · `T-551` · `T-555` · `TQ3-01`…`TQ3-16` (`work/backlog-quan-ly-ngay.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
 `docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.
 
 ## ADR-176 — Trang Vận hành bày theo vòng đời một bàn (bản thử v3); khối trùng bỏ, mỗi việc một chỗ

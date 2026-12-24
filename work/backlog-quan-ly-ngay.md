@@ -1,5 +1,8 @@
 <a id="top"></a>
-# Sổ mô tả — trang Quản lý hôm nay `/chu-quan/hom-nay` theo bản thử Tổng quan v3 (`TQ3-01`…`TQ3-23`)
+# Sổ mô tả "Quản lý ngày" — trang Quản lý hôm nay `/chu-quan/hom-nay` theo bản thử Tổng quan v3 (`TQ3-01`…`TQ3-23`)
+
+Sổ này khác [backlog_done/backlog-quan-ly-ngay.md](backlog_done/backlog-quan-ly-ngay.md), sổ đã đóng của lane QLN (`QLN-01`…`QLN-17`), dù trùng tên file.
+Trước 2026-12-24 sổ này tên `backlog-tong-quan-v3`.
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-23 bởi T-531**.
 Lane **TQ3**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
@@ -374,8 +377,8 @@ hợp đồng và type như TQ3-06.
   hoặc *khác, vì sao*. Đo tràn ngang, nút ≥ 44 px, focus của mọi ngăn.
 - A2 — Đối chiếu số trên trang với phản hồi API cùng lúc đọc; tiền ngày bằng tổng bốn kênh.
 - A3 — Dòng §1 · §2 · §4 viết lại thành một mô tả v3, bỏ câu cũ, gộp hai dòng `/chu-quan/hom-nay` của §2; hàm và component chết đã gỡ (trang cũ và
-  chuyển hướng đã xong ở T-555); sổ chuyển sang `work/backlog_done/`, sửa dòng §2
-  của `CLAUDE.md`. `./scripts/gate.sh` xanh.
+  chuyển hướng đã xong ở T-555); sổ chuyển sang `work/backlog_done/` **với tên khác**, vì ở đó
+  đã có `backlog-quan-ly-ngay.md` của lane QLN; sửa dòng §2 của `CLAUDE.md`. `./scripts/gate.sh` xanh.
 
 **Ai làm.** Claude; L1, **sau TQ3-23**. **Scope.** `fe/src/app/chu-quan/`, `docs/product/4-fe/01-khung-fe.md`, `CLAUDE.md`, `work/`.
 
