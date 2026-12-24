@@ -1,0 +1,41 @@
+# Báo thư viện có lỗ hổng đã công bố (T-560). Tách khỏi gate.yml vì kết quả đổi theo ngày dù code không đổi: đỏ ở đây không
+# có nghĩa là lượt đẩy ấy làm hỏng gì. Luật đỏ hay không nằm ở header của scripts/vuln-check.sh; thoát mã 3 cũng làm job
+# đỏ, khi ấy đọc dòng CHƯA QUÉT ĐƯỢC rồi chạy lại.
+#
+# schedule chỉ chạy từ nhánh mặc định của repo. Nhánh ấy đang là main, chưa có file này, nên lịch hằng tuần chưa có tác
+# dụng tới khi chủ repo đổi nhánh mặc định sang P4A-01.
+#
+# Repo công khai: quyền chỉ đọc, không dùng khoá bí mật nào.
+name: vuln
+
+on:
+  push:
+    branches: [P4A-01]
+  schedule:
+    - cron: '23 1 * * 1' # 08:23 thứ Hai, giờ Việt Nam
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vuln-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Lỗ hổng thư viện
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: be/go.mod
+          cache-dependency-path: be/go.sum
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: fe/package.json
+      - run: ./scripts/vuln-check.sh

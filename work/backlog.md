@@ -110,7 +110,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
-- [ ] T-560 **Không lệnh nào báo thư viện có lỗ hổng: 15 lỗ hổng backend và 24 lỗ hổng frontend đều tìm ra bằng tay** — L1 · Sonnet high, sau T-539, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-560)
 - [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
 - [ ] T-562 **Repo công khai mà git không bỏ qua `.env` ở gốc và ở `be/`, và commit nhận cả file khoá riêng** — L1 · Sonnet medium, không gấp, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-562)
 - [ ] T-548 **ĐANG CHỜ chủ repo — người làm chưa đăng nhập được bằng Google ở `/dang-nhap`, dù thiết kế đã chốt từ 2026-11-01** — L2 · Opus high (DB + BE + FE), ADR-135, mở 2026-12-24 ở T-545 · [chi tiết](#t-548)
@@ -121,6 +120,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-560 **Không lệnh nào báo thư viện có lỗ hổng: 15 lỗ hổng backend và 24 lỗ hổng frontend đều tìm ra bằng tay** — L1 · Sonnet high, sau T-539, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-560)
 - [x] T-559 **`gate.sh` ghi `FAIL` cho phần đã xanh khi một phần khác đỏ; bốn lỗi nhỏ ở script và hook** — L1 · Sonnet high, sau T-543 (nhánh ấy đang sửa cùng file), mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-559)
 - [x] T-558 **File scope cũ làm Gate 3 cho sửa 599 file không việc nào xin, `clean-up.sh` bỏ sót 43 file scope, `brief.sh` có lúc sát hạn 20 giây** — L1 · Sonnet high, làm được ngay, song song được với T-557, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-558)
 - [x] TQ3-17 **Chưa có thiết kế cho giờ về, mức mỗi giờ, khoản tháng và công thức lời lãi** — L1 · Opus high, Claude, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-17); **xong 2026-12-24**: ADR-182, đóng U-156, bốn lời mới ở `shop-facts.md` §8.6 điểm 16–19
@@ -604,6 +604,14 @@ nên không được làm đỏ một lượt sửa code. Không tự nâng thư
 - A2 — Mất mạng hay thiếu công cụ → thoát mã riêng và nói *chưa quét được*, không bao giờ in như đã sạch. Test.
 - A3 — Chạy thật trên repo hôm nay, dán kết quả.
 - A4 — Workflow riêng, quyền chỉ đọc, không khoá bí mật; chạy khi đẩy `P4A-01`, khi bấm tay và hằng tuần. Phần chạy thật trên GitHub chờ chủ repo đẩy code, ghi rõ là chưa kiểm.
+
+**Kết quả** (2026-12-24, Claude, worktree `../lean_wt/T-560`, nhánh `T-560`):
+- A1 — Ca 2–5 ở `vuln-check.test.sh`. Quét thật bản code trước T-534 và T-550: thoát 1, `be` 15 lỗ hổng code gọi tới, `fe` 2 gói chạy thật và 22 gói dev ở dòng `NOTE`, khớp số đã quét tay.
+- A2 — Ca 6–10: mất mạng, báo cáo rỗng hay đứt giữa chừng, thiếu `go`, `npm`, `python3` → thoát 3, dòng *CHƯA QUÉT ĐƯỢC*, không có dòng `PASS` cho phần ấy. Có `FAIL` thì 1 thắng 3.
+- A3 — Repo hôm nay, 4 giây, thoát 0: `PASS  be  không có lỗ hổng nào mà code của be/ gọi tới` · `PASS  fe  không gói nào của bản chạy thật có lỗ hổng`; không có `NOTE` nào.
+- A4 — `.github/workflows/vuln.yml`: `contents: read`, không khoá bí mật; chạy khi đẩy `P4A-01`, khi bấm tay, và 08:23 thứ Hai. `actionlint` 1.7.12 chỉ không biết nhãn `ubuntu-26.04`, như ở T-539.
+  **Chưa kiểm trên GitHub:** chờ chủ repo đẩy. Lịch hằng tuần còn chờ đổi nhánh mặc định.
+- `e2e/` không được quét, vì A1 chỉ nêu `fe/` và `be/`.
 
 <a id="t-561"></a>
 ### T-561 — Dọn được worktree mà mọi nội dung đã có trong lịch sử

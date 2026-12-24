@@ -35,6 +35,7 @@ rõ ra. Muốn biết một script làm gì chi tiết hơn thì đọc header c
 | `./scripts/archive-done.sh` | In việc sẽ chuyển từ *In Progress* sang *Done*; thêm `--apply` thì làm thật. | Khi *In Progress* dài ra. |
 | `./scripts/reconcile.sh` | Bộ đối chiếu bất biến trên một database thật. | Sau khi đóng quán. |
 | `./scripts/e2e.sh` | Dựng database, backend, frontend riêng, chạy ba luồng chính trên trình duyệt thật rồi gỡ sạch; không nằm trong `gate.sh`. Cần Docker; lần đầu cài playwright trong `e2e/`. | Trước khi nhập việc chạm luồng gọi món, giao hàng, thu tiền, đối soát. |
+| `./scripts/vuln-check.sh` | Báo thư viện của `be/` và `fe/` có lỗ hổng đã công bố; chỉ báo, không nâng gì, không nằm trong `gate.sh`. Thoát 1 là có lỗ hổng phải xử lý, 3 là chưa quét được. Cần mạng. `.github/workflows/vuln.yml` cũng chạy nó. | Trước khi push, sau khi nâng thư viện. |
 | `./scripts/session-stats.sh` | In mỗi phiên một dòng (prompt mở đầu kiểu nào, model, số câu sửa lại, context, tiền quy đổi) và hai bảng gộp; `--days N` đổi số ngày, mặc định 7. | Khi muốn biết một phiên tốn hay bị sửa lại, hay trước khi sửa bảng chọn model. |
 | `./scripts/install-hooks.sh` | Cài hook git của repo vào bản clone này. | Một lần cho mỗi bản clone. |
 | `make help` | Mọi lệnh chạy app, database và server dev. | Khi muốn dựng app. |
