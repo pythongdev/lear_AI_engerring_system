@@ -8339,148 +8339,24 @@ test SQL riêng chứng minh combo *Hỗn hợp* 2 Thịt + 1 Mộc nhĩ ra đú
 có một hàng mới cho mỗi (suất con có nhóm Nhân) × *Mộc nhĩ* khi seed chạy lại — giá trị khởi tạo
 bằng `menu_option.surcharge_vnd` = +1.000, nhân với số bánh ở hàm giá đã có.
 
-## ADR-135 — Nút Google ở `/dang-nhap` không tạo tài khoản người làm; Gmail chưa có vai làm việc đi về không gian khách; chủ quán cấp quyền sau
+## ADR-135 — Google dùng ngay như khách; quyền làm việc và liên kết do chủ quán cấp riêng
 
-**Status:** **Đã chốt** 2026-11-01 — Claude Code thiết kế (task `T-278`, mức **L2**). Hai vế quyết định do chủ repo
-trả lời `U-111` cùng ngày trong hội thoại: lượt một *"cho đang kí bằng gmail không cần duyệt"* (Gmail chưa có tài
-khoản người làm thì không chờ ai duyệt), lượt hai *"Dùng ngay như khách; chủ quán cấp quyền làm việc khi cần"* (chọn
-giữa *dùng ngay như khách* và *vai trò nhân viên mặc định*); cùng ngày chủ repo mở nút Google ở `/dang-nhap` cho **cả
-người làm và chủ quán** (thay vế 1 lượt bốn của `master_plan/shop-facts.md` §8.8 ở chỗ *"chỉ trang khách"*). Nguyên văn
-và chỗ ở `master_plan/shop-facts.md` §8.8 *lượt sáu* (ghi cùng thay đổi này, không hoãn thành L0 doc riêng — `CLAUDE.md`
-§7.2). Phần còn lại là thiết kế của phiên.
+**Status:** Đã chốt 2026-11-01. Chủ repo chọn nguyên văn “cho đang kí bằng gmail không cần duyệt” và “Dùng ngay như khách; chủ quán cấp quyền làm việc khi cần”; lời ở shop-facts §8.8 lượt sáu, U-111 đã có lời. Cùng ngày chủ repo cho Codex làm lead và triển khai tiếp L2 sau khi Claude hết hạn mức. Những điểm kỹ thuật dưới đây là thiết kế của lead, sửa các thiếu sót review ADR-135 ban đầu; không phải thêm lời nghiệp vụ.
 
-**Context:** ADR-131 vẫn giữ *tài khoản người làm phải được chủ quán duyệt* (ADR-109 điểm 1); ADR-132 loại nút Google
-cho người làm vì luật ấy. Chủ repo giờ cho nút Google chạy cho mọi đối tượng ở `/dang-nhap` nhưng vẫn không muốn Google
-tự tạo tài khoản người làm — Gmail chưa có vai làm việc thì vào không gian khách như một đăng ký khách bình thường. Chủ
-quán cấp quyền sau là một hành động **thủ công** của chủ quán, bằng cách tạo `account` theo luồng cũ (tự đăng ký +
-duyệt, hoặc chủ quán tạo tay nếu lát sau mở) rồi gắn `sub` của người ấy vào `account` ở trang nhân viên. ADR-131 điểm
-3 câu *"Một số điện thoại có thể vừa là tài khoản người làm vừa là tài khoản khách — hai không gian tách nhau"* vẫn
-đúng với Gmail: một người có thể có cả hai, và chúng không bao giờ tự chuyển thành nhau.
+**Decision (T-278, acceptance B1–B7 viết trước code):**
 
-**Decision:**
+1. Giữ `/customer-sessions/google` thuần khách như ADR-132; thêm `POST /sessions/google` với `{credential,tai_quay?:boolean}` cho nút Google chung ở `/dang-nhap`. `khach` đã phụ thuộc `taikhoan` nên orchestration nằm ở `khach`, inject service người làm để không có vòng import. Bộ kiểm Google dùng chung JWKS/RS256. Tra subject đã kiểm ở bảng liên kết người làm trước; không có liên kết thì đi đúng luồng Google khách, tạo khách và phiên ngay. Không so email để tự tạo account, person hay quyền. Khách cố chọn tai_quay bị từ chối, không tạo ca hoặc phiên làm việc.
+2. `/sessions/google` trả body phẳng có `space: khach|nguoi_lam` và lần lượt CustomerProfile hoặc Session, đặt đúng cookie của nhánh. Nhánh người làm dùng `login_session`, kiểm account hoạt động, account lock và kết thúc phiên như mật khẩu. Liên kết có nhưng account khoá thì từ chối, không fallback thành nhân viên qua cookie khách. `/customer-sessions/google` vẫn cho khách dùng độc lập dù cùng người có quyền làm việc; hai cookie không thay thế nhau.
+3. `account_google_identity`: khoá id bigint identity, account_id duy nhất FK account; customer_google_identity_id duy nhất FK customer_google_identity; created_at và created_by_person_id FK person. Subject chỉ đọc qua customer_google_identity.google_sub_code (COLLATE C) đã được Google xác minh, không nhân bản hay nhận sub do client tự nhập. Chỉ thêm, không sửa/xoá; ghi dấu người cấp và bảo vệ owner/actor/active ở DB; link không tạo quyền. Một Google chỉ gắn một account, một account chỉ một Google. Thu hồi làm việc qua cửa khoá account có sẵn, không xoá lịch sử liên kết.
+4. Chủ quán dùng `GET /customer-accounts` (NeedOwner, kiểm lại phiên) đọc các khách đã có Google, tên/Gmail và account được gắn. `POST /customer-accounts/{customer_account_id}/work-access` (NeedOwner) nhận **hoặc** `{existing_account_id}` để gắn một account hoạt động có sẵn (kể cả account chủ quán hiện hữu), **hoặc** `{role_code,person_id?}` để tạo account làm việc không mật khẩu rồi duyệt/cấp vai trong cùng giao dịch như cửa duyet. Bốn vai nhân viên như ADR-109; không tạo owner mới và không gắn person chủ quán vào account mới. Không đoán account bằng email: xung đột yêu cầu chọn account hiện hữu. Chủ quán tự gắn: đăng nhập Google như khách một lần để có chứng cứ subject, đăng nhập quán bằng mật khẩu, chọn Gmail của mình và account chủ quán có sẵn. Toàn bộ tạo account/person/cấp vai/link lùi cùng nhau nếu lỗi. Dùng lại các ô ghi dang_ky/duyet/doi_trang_thai/tao_nguoi; link có ô gan_google theo_cua_goi, không nhân đôi SQL ghi.
+5. `tai_quay` là hành động chọn rõ của người đăng nhập, có hiệu lực với cả mật khẩu lẫn Google đã được cấp quyền; mở phiên và kết thúc/mở counter_duty trong cùng giao dịch DangNhap như C36. Không tự bắt đầu ca khi bỏ chọn. Google-only có thể đứng quầy mà không bị buộc tạo mật khẩu. Đây là mở phương thức xác thực cho cùng mốc thao tác đã có, không mở ca từ phiên khách.
+6. `sessionResult` đọc mật khẩu mới nhất nếu có; không có mật khẩu thì must_change_password=false, nhưng mọi lỗi khác phải trả lỗi. Nếu đang có mật khẩu tạm thì giữ true ở cả mở Google và đọc phiên, không hardcode bỏ yêu cầu đổi. Giữ đường đặt lại/đổi mật khẩu và thu hồi phiên như I-033. Mở Google không tự đổi mật khẩu hay vai.
+7. Khách cũ có mật khẩu nối Google qua `POST /customer-accounts/current/google-link` sau khi có phiên khách và JWT Google hợp lệ; Gmail Google phải khớp Gmail **đã xác nhận** của chính tài khoản. Chèn qua ô SQL Google hiện có, không auto nối lúc đăng nhập. Link của người khác/trùng subject từ chối; account chưa xác nhận Gmail phải xác nhận trước. Không tạo person/account. UI tài khoản khách có thao tác nối Google, báo lỗi/hoàn tất rõ ràng.
+8. UI `/dang-nhap` theo bản mẫu đã duyệt, Google trước form mật khẩu, dùng nút chính thức GIS khi có Client ID, có trạng thái nạp/lỗi/chưa bật; cùng checkbox tai_quay cho hai cách. Phiên khách chuyển tài khoản khách; phiên người làm chuyển theo vai hoặc đổi mật khẩu tạm. Trang nhân viên của chủ quán có khu vực chọn khách Google và cấp/gắn quyền. Mọi mutation không retry ngầm, sau ghi đọc lại dữ liệu; không dùng cache khách để mở khung người làm.
 
-1. **Một cửa `POST /customer-sessions/google`** phục vụ nút Google ở **cả hai** trang `/dang-nhap` và `/khach/dang-nhap`.
-   Thân `{credential}` giữ nguyên như ADR-132 điểm 2; bộ kiểm JWKS/RS256 giữ nguyên (`be/internal/google/verifier.go` của
-   T-267). Mã lỗi của ADR-132 (`google_login_disabled`, `google_token_invalid`, `email_taken`) giữ nguyên; cộng thêm
-   `account_not_active` (xem điểm 4) và `account_counter_only` (xem điểm 6). Vì cửa nằm trong `be/internal/khach/` và
-   mở phiên người làm, service phải nhận inject của `taikhoan` service (ô ghi `login_session` tiếp tục ở
-   `be/internal/taikhoan/`, không copy ra ô khác — Gate 1f).
-2. **Phân nhánh theo `sub` chỉ ở BẢNG NGƯỜI LÀM:** sau khi xác thực token lấy `sub`, cửa đọc
-   `account_google_identity.google_sub_code = sub` (tên theo QD-60/61, `COLLATE "C"`). **Có** →
-   nhánh người làm (điểm 4). **Không có** → nhánh khách (điểm 5). Hai nhánh không chồng chéo: `sub` nằm
-   trong `account_google_identity` không nhìn ra `customer_google_identity`, và ngược lại. Một người có cả
-   tài khoản khách và tài khoản người làm cùng một Google thì **cả hai bảng cùng có `sub`** (hai bản ghi riêng, hai
-   không gian riêng); cửa ưu tiên nhánh người làm.
-3. **Response có thêm `space: "khach" | "nguoi_lam"`** để FE biết điều hướng mà không cần hai cửa. FE `/dang-nhap`
-   nhận `space=nguoi_lam` → `sauDangNhap(data)` như form mật khẩu; nhận `space=khach` → một thông báo *"Chưa gắn vai
-   làm việc. Bạn đang dùng không gian khách; chủ quán cấp quyền khi cần."* rồi chuyển `/khach/tai-khoan`. FE
-   `/khach/dang-nhap` nhận `space=nguoi_lam` → thông báo tương tự rồi chuyển trang người làm; `space=khach` →
-   `/khach/tai-khoan` như ADR-132.
-4. **Nhánh người làm (sub có trong `account_google_identity`):**
-   - **Kiểm `account.status = 'hoat_dong'`** trong cùng giao dịch, trùng với gate `login_session_account_guard`
-     (`db/migrations/20261014170000_tai_khoan.up.sql` dòng 83–105). Account `cho_duyet`, `tu_choi` hoặc `khoa` → trả
-     `account_not_active`, **không fallback khách** (không mở `customer_session` cho `sub` cũng đã có ở
-     `customer_google_identity`): dùng phiên khách để đi vòng qua khoá tài khoản người làm là phá luật khoá.
-   - **Mở `login_session` mới** cho `account` (token hash như form mật khẩu), KHÔNG mở `counter_duty` (điểm 6).
-     Response body tương đương `POST /sessions` (ADR-109 điểm 2): `account_id`, `role_code`, `is_owner`,
-     `must_change_password`, kèm `space="nguoi_lam"`.
-   - **`must_change_password`** đọc theo luật `I-033` qua `account_password` của account ấy: có bản mật khẩu tạm còn
-     hiệu lực (chủ quán đặt, `is_temporary=true` chưa đổi) → `true`; không có bản mật khẩu nào (Google-only) → `false`
-     (không có mật khẩu tạm thì không có mật khẩu nào buộc đổi); bản mật khẩu đã đổi → `false`. **Không hardcode false
-     cho phiên Google** — bỏ cờ *buộc đổi* vòng qua Google là lách `I-033`. Hệ quả: tài khoản Google-only mở phiên qua
-     Google xong vẫn gọi được `GET /sessions/current` (sessionResult vẫn chạy khi `account_password` rỗng — Lát B phải
-     sửa truy vấn hiện tại để không FAIL `no rows` ở `be/internal/taikhoan/service.go:137–146`).
-   - **Khoá/thu hồi:** cùng ngắt mọi `login_session` của account như đường mật khẩu (`I-033` vế 4). `customer_session`
-     của khách cùng Gmail KHÔNG bị ngắt — hai không gian tách.
-5. **Nhánh khách (sub không có trong `account_google_identity`):** như ADR-132 điểm 4 không đổi. `sub` có trong
-   `customer_google_identity` → mở `customer_session`; `sub` mới → giao dịch tạo `customer_account` +
-   `customer_google_identity` + `customer_session`; Gmail đã có `customer_account` mật khẩu nhưng chưa nối Google thì
-   từ chối `email_taken` (ADR-132 điểm 5). Response có `space="khach"`.
-6. **`tai_quay` giữ nguyên:** chỉ form mật khẩu có checkbox *Đăng nhập tại quầy* (ADR-109 điểm 7). Nút Google không
-   mở `counter_duty`. Tài khoản `account` chỉ có Google (chưa đặt mật khẩu) muốn đứng quầy thì phải đặt mật khẩu
-   trước **rồi** đăng nhập lại bằng mật khẩu + `tai_quay`. Hai đường đặt mật khẩu đã có hoặc sẽ có:
-   - **Đường quên mật khẩu** (có từ ADR-109): yêu cầu `account.email`. Tài khoản tạo bằng chủ quán có `account.email`
-     → chạy được.
-   - **Đường tự đặt khi đã có phiên** (lát sau): `POST /accounts/current/password` (NeedPerson). Mở ADR phụ khi làm
-     cửa gắn Google (xem điểm 7).
-   Trường hợp cấp vai *quầy* cho tài khoản chưa có mật khẩu thì chủ quán **phải báo người ấy đặt mật khẩu trước ca
-   đứng quầy**; đây là nghiệp vụ (không phải máy chặn). Nếu người ấy bấm Google rồi tick `tai_quay` ở form mật khẩu
-   thiếu mật khẩu, form mật khẩu từ chối như hiện nay (`invalid_credentials`); không có đường mở `counter_duty` ngoài
-   form mật khẩu trong lát này. (Mã mới `account_counter_only` dành cho ca Lát B cân nhắc đổi hành vi; cho tới đó
-   không dùng.)
-7. **Bảng mới `account_google_identity` (`id` UUID, `account_id` FK duy nhất, `google_sub_code` text `COLLATE "C"`
-   duy nhất, `created_at`, `created_by_account_id` FK, `created_by_person_id` FK có thể NULL)**: chỉ thêm, không
-   UPDATE, không khoá ngoại tới `person` (quyền vẫn đọc qua `account` → `person`). Hai cột *ai gắn* mang vết `I-018`
-   cho hành động cấp quyền. Dòng chỉ được tạo bằng **cửa chủ quán** (điểm 8), **không** bằng cửa Google ở điểm 1:
-   tránh chiếm tài khoản bằng cách tạo `account.email` khớp Gmail của nạn nhân rồi bấm Google.
-8. **Cửa chủ quán gắn Google với một `account` — thiết kế cùng ADR này, thi công ở Lát B:**
-   - `POST /accounts/{account_id}/google-link` — `NeedOwner`, body `{credential}` (JWT Google của người ấy, chủ quán
-     đưa người ấy bấm nút Google trên máy chủ quán). Service kiểm `credential` qua `google.Verifier` lấy `sub`,
-     kiểm `account.status = 'hoat_dong'`, kiểm `sub` chưa nằm trong `account_google_identity` (một `sub` chỉ gắn một
-     `account`); chèn `account_google_identity`. Trả `201 Created`. Mã lỗi: `account_not_found`, `account_not_active`,
-     `google_token_invalid`, `google_sub_taken`, `account_already_linked`. Cùng `sub` có trong `customer_google_identity`
-     KHÔNG chặn gắn (đó là tài khoản khách của người ấy).
-   - **Chủ quán gắn chính Google của mình**: cùng cửa, `account_id` là của chủ quán, chủ quán tự bấm Google trên máy
-     chủ quán. Vì cửa `NeedOwner` nên chủ quán phải đang có phiên — tức là chủ quán đã đăng nhập bằng mật khẩu một lần
-     để gắn Google; sau đó mới dùng Google đăng nhập được.
-   - **Trang nhân viên** của chủ quán thêm thao tác *"Gắn Google"* bên cạnh tài khoản `account` đã *hoat_dong*; chi
-     tiết UI dời sang task FE Lát C.
-   - **Gỡ liên kết** `DELETE /accounts/{account_id}/google-link` — `NeedOwner`, mở ở Lát B nếu dễ ghép; mặc định
-     mở sau. Gỡ không khoá account; chỉ xoá dòng `account_google_identity`.
-9. **Chia bốn lát:**
-   - **Lát D (L1, gộp vào `T-278` — không mở task riêng):** cập nhật bản mẫu HTML
-     `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` theo lời lượt sáu (bỏ chú thích *"chờ chủ quán
-     duyệt"* và *"U-111 còn mở"*, thêm thông báo không gian khách, thêm trạng thái minh hoạ `space_khach`); cùng lượt
-     commit với owner updates (shop-facts, ADR này, invariants) — ghi vào CÙNG thay đổi theo `CLAUDE.md` §7.2.
-   - **Lát A (L2, `T-281` khi mở):** migration `account_google_identity` theo điểm 7 + `db/tests/i037_staff_google_identity.sql`
-     viết trước lược đồ, đóng vào `scripts/check-schema-names` & `check-write-paths`. Thêm invariant `I-037` chuyên về bảng
-     này (song song `I-035` cho khách Google). **Độc lập, chạy trên HEAD được** — không phụ thuộc T-264/T-267/T-270.
-   - **Lát B (L2, `T-282` khi mở):** BE — (i) mở rộng `POST /customer-sessions/google` theo điểm 2–6 (nhánh người
-     làm thêm vào trong `be/internal/khach/google.go`, inject `taikhoan` service, sửa `sessionResult` ở
-     `be/internal/taikhoan/service.go` chịu được `account_password` rỗng); (ii) thêm cửa `POST /accounts/{id}/google-link`
-     theo điểm 8 (file mới `be/internal/taikhoan/google_link.go`, cập nhật `02-vai-va-quyen.md` và `openapi.yaml`
-     tăng phiên bản phụ). **Phụ thuộc T-264/T-267 commit** (file `be/internal/khach/google.go` và `be/internal/google/`
-     của T-267 phải nằm ở HEAD) **và Lát A commit** (bảng `account_google_identity`).
-   - **Lát C (L2, `T-284` khi mở, giữ `T-283` cho chat):** FE — (i) `GoogleNguoiLam` trong
-     `fe/src/components/tai-khoan/form-dang-nhap.tsx` gọi cùng endpoint, điều hướng theo `space`; (ii) thao tác
-     *"Gắn Google"* ở `fe/src/app/chu-quan/_components/nhan-vien.tsx` cho tài khoản đã *hoat_dong*; (iii) chủ quán
-     tự gắn Google cho mình. **Phụ thuộc T-265/T-267 commit** (component `GoogleKhach` làm khuôn) và Lát B commit.
+**Verification:** test DB trước migration cho FK/unique/owner/actor/active/immutable và rollback; BE trước triển khai cho khách mới không person, cấp quyền chỉ owner, owner tự gắn, chống tự ghép email, xung đột không orphan, khoá/thu hồi, Google-only đọc phiên, giữ mật khẩu tạm, ca quầy chọn/bỏ chọn, cookie separation; FE/browser cho layout, điều hướng, lỗi, pending/no-config, cấp quyền và self-link. Cập nhật I-033/I-035 và I-037 theo lược đồ thật. Không dùng DELETE liên kết hoặc bỏ cờ mật khẩu tạm để né kiểm.
 
-**Why:** cùng một cửa và một luồng Google cho hai không gian giữ *hai không gian tách nhau* của ADR-131 mà không mở
-đường tự tạo `account`; `account.email` chủ quán nhập không được tự dùng làm chứng cớ ai sở hữu Gmail (chủ quán có thể
-nhập nhầm hoặc chép từ CV), nên cấp quyền phải là một hành động thủ công có kiểm. Gmail chưa có vai làm việc vẫn đi
-qua cửa Google (không bắt người ta chuyển sang trang khác) — họ dùng được ngay như khách, và chủ quán cấp quyền sau mà
-không phá luật *tài khoản người làm phải được chủ quán duyệt*. Kiểm `account.status='hoat_dong'` ở nhánh người làm và
-không fallback khách khi khoá giữ luật khoá/thu hồi của `I-033` một đường duy nhất, không mở lỗ cho Google đi vòng.
-Đọc `account_password` theo nguyên trạng cho `must_change_password` giữ ràng buộc *mật khẩu tạm phải đổi lần sau* ở
-`I-033` ngay cả khi phiên mở bằng Google.
-
-**Rejected alternatives:** *tự liên kết nếu Gmail Google khớp `account.email`* — rủi ro chiếm trước (chủ quán vô ý
-tạo `account.email` khớp Gmail người khác, kẻ ấy bấm Google là vào vai nhân viên); *tạo `account` trạng thái `cho_duyet`
-qua Google* — chủ repo đã loại bằng câu *"dùng ngay như khách"*; *hai cửa Google riêng cho hai không gian* — FE phải
-đoán hai lần, backend trùng lặp kiểm JWKS, không giảm rủi ro gì so với một cửa phân nhánh theo `sub`; *gắn tạm quyền
-mặc định cho tài khoản mới* — chủ repo đã loại bằng lời chọn thứ nhất giữa hai phương án; *hardcode `must_change_password=false`
-cho phiên Google* — tắt một ràng buộc hiện có của `I-033` mà không có lời chủ quán cho phép, review độc lập chặn;
-*mở `counter_duty` tự động khi bấm Google nếu vai có quầy* — lời đáp không nói mở, và vé 4 lượt hai (2026-10-14) đang
-dành chữ *đăng nhập ở quầy là mốc đổi người* cho form mật khẩu + checkbox.
-
-**Consequences:** `I-033` thêm hai ca Verification (phiên Google kiểm `account.status`; `must_change_password` đọc
-`account_password` không khác đường mật khẩu); `I-035` thêm vé *hai bảng Google tách nhau* (một `sub` có thể tồn tại
-ở cả hai bảng là hai bản ghi độc lập cho hai không gian). `I-037` mới sinh ra ở Lát A chuyên về `account_google_identity`.
-Hợp đồng tăng phiên bản phụ ở Lát B khi thêm `space` và cửa `/accounts/{id}/google-link`. `master_plan/shop-facts.md`
-§8.8 lượt sáu đã ghi lời chủ repo (cùng thay đổi này, không phải L0 doc riêng). `fe/src/app/dang-nhap/page.tsx` và
-`fe/src/components/tai-khoan/form-dang-nhap.tsx` đổi ở Lát C; `fe/src/app/chu-quan/_components/nhan-vien.tsx` thêm
-thao tác gắn Google ở Lát C. Cửa `sessionResult` của `be/internal/taikhoan/service.go` phải sửa ở Lát B để chịu được
-account không có `account_password` (truy vấn hiện tại dùng JOIN sẽ 0 rows với Google-only; cần LEFT JOIN hoặc câu
-tách).
-
-**Applies to:** `T-278` (gộp Lát D) · `T-281` (Lát A, khi mở) · `T-282` (Lát B, khi mở) · `T-284` (Lát C, khi mở —
-tránh `T-283` của ADR-136); `db/migrations/`, `db/tests/i037_staff_google_identity.sql`; `be/internal/khach/`,
-`be/internal/google/`, `be/internal/taikhoan/`, `be/cmd/server/router.go`; `docs/product/3-be/openapi.yaml` ·
-`02-vai-va-quyen.md`; `fe/src/components/tai-khoan/`, `fe/src/components/khach/`, `fe/src/app/chu-quan/_components/`;
-`fe/src/lib/auth/`; `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html`.
-
----
+**Applies to:** T-278; be/internal/taikhoan, be/internal/khach, db/migrations, db/tests/i037_staff_google_identity.sql, docs/product/3-be/openapi.yaml, fe/src/app/dang-nhap, fe/src/app/chu-quan/_components/nhan-vien.tsx, fe/src/components/khach.
 
 ## ADR-136 — Chat là một mặt mới, không phải một đường ghi mới
 

@@ -1610,13 +1610,13 @@ phiên khách cho `sub` cùng đang có ở `customer_google_identity` để đi
 hồi của vế 4. Khoá một `account` đang có liên kết Google ⇒ mọi `login_session` của account đóng với lý
 do; `customer_session` của khách cùng Gmail (nếu có) **không đóng** — hai không gian tách
 (`I-035`). `must_change_password` của phiên Google đọc `account_password` theo cùng luật của vế 3:
-bản mật khẩu tạm `is_temporary=true` còn hiệu lực ⇒ `true`; không có bản mật khẩu nào (Google-only) ⇒
+bản mật khẩu tạm `must_change_password=true` còn hiệu lực ⇒ `true`; không có bản mật khẩu nào (Google-only, có liên kết I-037 do chủ quán cấp) ⇒
 `false`; bản đã đổi ⇒ `false` — **không hardcode `false` cho Google** là bật ràng buộc *mật khẩu tạm
 phải đổi lần sau* một đường duy nhất, không chừa cửa Google.
 
 *Viết ở P2A-14, 2026-10-14, Claude Code — từ lời chủ quán đóng `U-083` · `U-088` và thiết kế
 **ADR-109** chủ repo duyệt. Chỗ suy ra ghi ở mục Why. Kịch bản đường Google thêm 2026-11-01, Claude
-Code lead `T-278`, từ lời chủ repo đóng `U-111` và thiết kế **ADR-135** cùng ngày.*
+Code lead `T-278`, từ lời chủ repo đóng `U-111` và thiết kế **ADR-135** cùng ngày. Codex sửa thiết kế theo quyền lead chủ repo trao cùng ngày; chọn tai_quay cho Google dùng cùng mốc C36 như mật khẩu.*
 
 ### I-034 — Một combo trên đơn mang giá combo chủ quán đặt CỘNG mức phụ thu chủ quán đặt cho từng suất; mỗi suất chọn nhân riêng theo luật của món ấy; một combo trên đơn luôn đủ suất
 
@@ -1701,15 +1701,7 @@ chờ không giữ chỗ (trùng chờ, hay trùng `email` đã xác nhận củ
 hai tài khoản cùng một `email` đã xác nhận ⇒ **bị từ chối**; lần khách tự xác nhận để lại vết người sửa rỗng. Test
 hồi quy `i035_email_verification` viết trước lược đồ.
 
-*Thêm 2026-11-01 (T-278, Claude Code lead, **ADR-135**):* một `google_sub_code` có thể tồn tại ĐỒNG THỜI ở
-`customer_google_identity` và `account_google_identity` — đó là hai bản ghi độc lập của một người có cả tài
-khoản khách và tài khoản người làm cùng một Google. Cửa `POST /customer-sessions/google` tra `account_google_identity`
-trước; có liên kết người làm ⇒ nhánh người làm (`I-033` chi phối); không có ⇒ nhánh khách (`I-035` chi phối, không
-đổi). Không có đường trong luật này cho phép Gmail hay `sub` của bên khách tự nâng thành người làm; và không có đường
-nào cho phép phiên khách chạm bảng người làm hay trực quầy. Kịch bản âm thêm: `account_google_identity` không có
-`google_sub_code`, `COLLATE "C"` sai, hai dòng cùng `sub` cho hai `account`, một `account` có hai liên kết Google,
-dòng thiếu `created_by_account_id` ⇒ **bị từ chối** (Lát A, `T-281`, viết test `db/tests/i037_staff_google_identity.sql`
-trước lược đồ).
+*Sửa thiết kế 2026-11-01 (T-278, Codex lead theo quyền chủ repo, **ADR-135**):* subject Google tiếp tục ở `customer_google_identity.google_sub_code`; liên kết người làm trỏ đúng danh tính đã kiểm qua `account_google_identity.customer_google_identity_id`, không sao chép subject hay tự ghép email. `/customer-sessions/google` vẫn chỉ mở phiên khách. Cửa chung `/sessions/google` tra liên kết để mở đúng không gian; cookie khách không mở quyền làm việc. Hai liên kết vào cùng account hoặc cùng danh tính, dòng thiếu actor chủ quán và dòng bị sửa/xoá đều bị từ chối theo I-037. Cấp quyền và tạo account/person lùi cùng nhau khi lỗi; test i037 viết trước migration và test BE viết trước service.
 
 *Viết ở T-262, 2026-10-27, Claude Code — từ lời §8.8 lượt ba và thiết kế **ADR-131** chủ repo duyệt. Test hồi quy
 `i035_customer_account_apart_from_staff` viết trước lược đồ, vào `db/tests/` cùng lát `T-263`.*
@@ -1728,3 +1720,13 @@ trùng ⇒ **bị từ chối**. Kịch bản dương: gửi tới một ngườ
 tới bảng tiến độ; ghi tin không đổi số dòng và trạng thái của việc trạm, phiên, việc giao. Test hồi quy `i038_station_message.sql` viết trước lược đồ.
 
 *Viết ở CHAT-02, 2026-11-01, Claude Code.*
+
+### I-037 — Liên kết Google làm việc chỉ do chủ quán cấp cho account hoạt động; không tự nâng khách thành người làm
+
+**Invariant:** Một account liên kết nhiều nhất một danh tính Google đã được xác thực ở customer_google_identity; một danh tính ấy liên kết nhiều nhất một account. Liên kết có người cấp là chủ quán và mốc cấp, chỉ thêm, không sửa/xoá. Đăng nhập Google công khai không tạo liên kết, account, person hoặc vai làm việc. Cấp account và liên kết là một giao dịch: lỗi không để lại người/account mồ côi. Định danh khách và người làm vẫn dùng hai phiên/cookie riêng theo I-035; cùng một người dùng được cả hai không gian nhưng cookie khách không mở cửa làm việc.
+
+**Why:** Chủ repo chọn dùng ngay như khách và chủ quán cấp quyền khi cần (2026-11-01, shop-facts §8.8 lượt sáu). Google chứng minh danh tính, không cấp vai. Tra liên kết theo subject đã kiểm và hành động owner rõ ràng giữ quyền khỏi việc tự nhận bằng email trùng.
+
+**Verification:** db/tests/i037_staff_google_identity.sql kiểm unique/FK/owner/actor/active/immutable; db/reconcile/i037.sql đọc ngược các liên kết sai hình. BE kiểm cấp quyền không phải owner bị từ chối, cấp mới và gắn account chủ quán đã có, race/xung đột lùi toàn bộ, Google mới chỉ có phiên khách, cookie khách không truy cập làm việc, khoá/thu hồi có hiệu lực, Google-only đọc phiên và chọn trực quầy hoạt động, mật khẩu tạm giữ cờ đổi. Kiểm công khai không tự ghép Gmail. Test được viết trước implementation T-278.
+
+*Viết 2026-11-01, Codex lead theo quyền chủ repo trao trong hội thoại; thiết kế ADR-135. Tên bảng/cột/ràng buộc theo migration mới và file lược đồ 26.*

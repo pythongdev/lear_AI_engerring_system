@@ -366,3 +366,5 @@ Ba mã verification_invalid (400), no_pending_email (409), verification_rate_lim
 Nhận việc: ràng buộc Gmail chờ và email trên mã là internal vì đã chuẩn hoá trước khi ghi; khoá chính,
 FK, băm, thời hạn do server cấp; dùng một lần đã khoá tài khoản và đọc lại mã trước khi sửa. Các ràng buộc
 ấy là internal; xung đột customer_account_email_key vẫn email_taken. Tên chặn đường lùi chỉ ở down, không thuộc bảng ánh xạ mà Gate 1g đọc từ up (cùng khuôn lát trước).
+
+T-278 (2026-11-01, chủ repo cho Codex làm lead, ADR-135): 0.54.0 → 0.55.0. Thêm Google chung `/sessions/google` với response phân biệt `space` và lựa chọn trực quầy, danh sách Google/cấp quyền chỉ chủ quán, và nối Google từ phiên khách đã xác nhận Gmail. Endpoint Google khách cũ không đổi không gian/cookie. Liên kết dùng danh tính đã kiểm, không ghép Gmail ngầm; ba mã `google_identity_taken`, `google_email_mismatch`, `work_access_required` và ánh xạ migration mới được khai cùng hợp đồng.

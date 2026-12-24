@@ -41,3 +41,14 @@ func (q *Queries) DoiMatKhauMoc(ctx context.Context) (interface{}, error) {
 	err := row.Scan(&now)
 	return now, err
 }
+
+const ganGoogleMoc = `-- name: GanGoogleMoc :one
+SELECT now()
+`
+
+func (q *Queries) GanGoogleMoc(ctx context.Context) (interface{}, error) {
+	row := q.db.QueryRow(ctx, ganGoogleMoc)
+	var now interface{}
+	err := row.Scan(&now)
+	return now, err
+}

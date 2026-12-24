@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.54.0
+  version: 0.55.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3987,6 +3987,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
   /customer-accounts:
+    get:
+      operationId: listGoogleWorkCandidates
+      tags: [taikhoan]
+      summary: Chỉ chủ quán đọc khách đã xác thực Google để cấp hoặc gắn quyền
+      responses:
+        '200':
+          description: Thành công theo ADR-135; không tự cấp quyền làm việc.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleWorkCandidates'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     post:
       operationId: registerCustomer
       tags: [khach]
@@ -4301,6 +4318,89 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /sessions/google:
+    post:
+      operationId: loginGoogle
+      tags: [khach]
+      summary: Google chung — người mới dùng ngay như khách; người được cấp quyền mở phiên làm việc
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleSessionRequest'
+      responses:
+        '201':
+          description: Thành công theo ADR-135; không tự cấp quyền làm việc.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleSession'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-accounts/{customer_account_id}/work-access:
+    post:
+      operationId: grantGoogleWorkAccess
+      tags: [taikhoan]
+      summary: Chỉ chủ quán cấp vai nhân viên hoặc gắn account hoạt động hiện hữu
+      parameters:
+        - name: customer_account_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleWorkAccess'
+      responses:
+        '200':
+          description: Thành công theo ADR-135; không tự cấp quyền làm việc.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResult'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /customer-accounts/current/google-link:
+    post:
+      operationId: linkCustomerGoogle
+      tags: [khach]
+      summary: Nối Google vào tài khoản khách đã có phiên và Gmail đã xác nhận
+      security:
+        - CustomerIdentity: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleCredential'
+      responses:
+        '200':
+          description: Thành công theo ADR-135; không tự cấp quyền làm việc.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfile'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   securitySchemes:
     CustomerIdentity:
@@ -4328,6 +4428,79 @@ components:
         password:
           type: string
           minLength: 8
+    GoogleSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [credential]
+      properties:
+        credential:
+          type: string
+          minLength: 1
+        tai_quay:
+          type: boolean
+          default: false
+    GoogleSession:
+      oneOf:
+        - allOf:
+            - $ref: '#/components/schemas/CustomerProfile'
+            - type: object
+              required: [space]
+              properties:
+                space:
+                  type: string
+                  enum: [khach]
+        - allOf:
+            - $ref: '#/components/schemas/Session'
+            - type: object
+              required: [space]
+              properties:
+                space:
+                  type: string
+                  enum: [nguoi_lam]
+    GoogleWorkCandidates:
+      type: object
+      required: [customers]
+      properties:
+        customers:
+          type: array
+          items:
+            type: object
+            required: [customer_account_id, display_name, email, work_account_id, work_role_code]
+            properties:
+              customer_account_id:
+                type: integer
+                format: int64
+                minimum: 1
+              display_name:
+                type: string
+              email:
+                type: string
+              work_account_id:
+                type: [integer, "null"]
+                format: int64
+              work_role_code:
+                type: [string, "null"]
+    GoogleWorkAccess:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [existing_account_id]
+          properties:
+            existing_account_id:
+              type: integer
+              format: int64
+              minimum: 1
+        - type: object
+          additionalProperties: false
+          required: [role_code]
+          properties:
+            role_code:
+              type: string
+              enum: [quay, trang_banh, gap_banh, canh_don_ban]
+            person_id:
+              type: integer
+              format: int64
+              minimum: 1
     GoogleCredential:
       type: object
       additionalProperties: false
@@ -7512,6 +7685,9 @@ components:
         - phone_taken
         - google_login_disabled
         - google_token_invalid
+        - google_identity_taken
+        - google_email_mismatch
+        - work_access_required
         - login_failed
         - menu_combo_not_found
         - menu_combo_hidden
@@ -7643,6 +7819,9 @@ components:
         phone_taken: 409
         google_login_disabled: 503
         google_token_invalid: 401
+        google_identity_taken: 409
+        google_email_mismatch: 409
+        work_access_required: 403
         login_failed: 401
         menu_combo_not_found: 404
         menu_combo_hidden: 409
@@ -8753,3 +8932,12 @@ x-constraint-errors:
   customer_email_verification_token_key: internal
   customer_email_verification_used_at_check: internal
   customer_email_verification_used_once_check: internal
+  account_google_identity_pkey: internal
+  account_google_identity_account_fkey: invalid_request
+  account_google_identity_customer_google_fkey: invalid_request
+  account_google_identity_created_by_person_fkey: invalid_request
+  account_google_identity_account_key: google_identity_taken
+  account_google_identity_customer_google_key: google_identity_taken
+  account_google_identity_actor_check: invalid_request
+  account_google_identity_owner_check: owner_only
+  account_google_identity_active_account_check: account_not_active

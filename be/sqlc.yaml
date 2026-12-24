@@ -185,6 +185,7 @@ sql:
       - internal/taikhoan/sql
       - internal/taikhoan/sql/dang_ky
       - internal/taikhoan/sql/dang_nhap
+      - internal/taikhoan/sql/gan_google
       - internal/taikhoan/sql/dang_xuat
       - internal/taikhoan/sql/dat_lai
       - internal/taikhoan/sql/doi_mat_khau
@@ -314,6 +315,7 @@ sql:
       - internal/khach/sql/xac_nhan
       - internal/khach/sql/gui_xac_nhan
       - internal/khach/sql/google
+      - internal/khach/sql/gan_google
       - internal/khach/sql/dang_ky
       - internal/khach/sql/dang_nhap
       - internal/khach/sql/dang_xuat

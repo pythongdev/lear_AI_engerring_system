@@ -49,18 +49,24 @@ export function usePhien() {
   });
 }
 
+/** Cùng cách dọn cache và báo đổi phiên cho mọi phương thức đăng nhập người làm. */
+export function useNhanPhienMoi() {
+  const qc = useQueryClient();
+  return () => { qc.clear(); baoDoiPhien(); };
+}
+
 export type DangNhapVao = { identifier: string; password: string; tai_quay: boolean };
 
 export function useDangNhap() {
   const api = useApi();
-  const qc = useQueryClient();
+  const nhanPhien = useNhanPhienMoi();
   return useMutation({
+    retry: false,
     mutationFn: (vao: DangNhapVao) => call(api.POST("/sessions", { body: vao })),
     onSuccess: (r) => {
       if (!r.ok) return;
       // Xoá sạch cache của người trước; khung đọc lại phiên từ backend (không ghi tay cache — ADR-102 điểm 3).
-      qc.clear();
-      baoDoiPhien();
+      nhanPhien();
     },
   });
 }

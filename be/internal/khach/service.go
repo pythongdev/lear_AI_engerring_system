@@ -57,6 +57,7 @@ type attempt struct {
 	until time.Time
 }
 type Service struct {
+	workAccess     *taikhoan.Service
 	origin         string
 	googleClientID string
 	googleVerifier google.Verifier

@@ -280,3 +280,7 @@ không tự gửi lại khi mất phản hồi; thiếu ma không gọi. Hiện 
 bằng câu của phiếu; thành công làm mới cache phiên khách, không lấy hồ sơ trả về làm phiên đăng nhập.
 Trang tài khoản đọc pending_email từ GET /customer-sessions/current, báo đã gửi thư và Gmail đang chờ,
 nút gửi lại gọi POST /customer-accounts/current/email-verification; verification_rate_limited báo thử sau một giờ.
+
+## Đăng nhập Google chung và cấp quyền — T-278, 2026-11-01
+
+Theo ADR-135 và lời chủ repo đóng U-111, `/dang-nhap` có nút Google trước mật khẩu và cùng lựa chọn bắt đầu trực quầy; `POST /sessions/google` phân biệt `space` để sang tài khoản khách hoặc khung theo vai. Khách Google mới dùng ngay, không thành person/account. `/khach/dang-nhap` vẫn gọi endpoint Google thuần khách. Chủ quán đọc `GET /customer-accounts` và dùng `POST /customer-accounts/{customer_account_id}/work-access` từ trang Nhân viên để cấp bốn vai nhân viên hoặc chọn account hoạt động đã có, kể cả chính chủ quán; không có vai owner trong cấp mới. Tài khoản khách dùng `POST /customer-accounts/current/google-link` để nối Google sau khi đã đăng nhập, chỉ Gmail đã xác nhận và đúng danh tính. Pending/lỗi/Google chưa cấu hình hiện rõ, mutation không retry ngầm, sau ghi đọc lại dữ liệu.

@@ -31,9 +31,10 @@ WHERE p.password_hash IS NULL OR p.password_hash NOT LIKE '$argon2id$%'
 SELECT a.id FROM account a JOIN person p ON p.id = a.person_id
 WHERE a.role_code = 'owner' AND NOT p.is_owner
 
--- @@ I-033/6 — tài khoản hoạt động không có bản mật khẩu nào
+-- @@ I-033/6 — tài khoản hoạt động không có mật khẩu hoặc Google do chủ quán cấp
 SELECT a.id FROM account a WHERE a.status = 'hoat_dong'
 AND NOT EXISTS (SELECT 1 FROM account_password p WHERE p.account_id = a.id)
+AND NOT EXISTS (SELECT 1 FROM account_google_identity g WHERE g.account_id = a.id)
 
 -- @@ I-033/7 — định danh không chuẩn hoá hoặc không duy nhất
 SELECT a.id FROM account a

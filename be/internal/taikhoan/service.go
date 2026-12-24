@@ -140,7 +140,7 @@ func sessionResult(ctx context.Context, r repository, a account, duty int64) (Se
 		return Session{}, err
 	}
 	pw, err := r.DocMatKhau(ctx, a.ID)
-	if err != nil {
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return Session{}, err
 	}
 	return Session{p.ID, p.DisplayName, a.RoleCode.String, p.IsOwner, pw.MustChangePassword, duty}, nil
@@ -179,34 +179,7 @@ func (s *Service) login(ctx context.Context, username, password string, atCounte
 			return fail(apierr.CodeLoginFailed)
 		}
 		s.success(a.ID)
-		if err = actor(ctx, tx, a.PersonID.Int64); err != nil {
-			return err
-		}
-		var duty int64
-		if atCounter {
-			old, err := nguoi.KhoaQuay(ctx, tx)
-			if err != nil {
-				return err
-			}
-			if old != 0 {
-				if err = nguoi.KhepKhoang(ctx, tx, old, DangNhap.Code); err != nil {
-					return err
-				}
-			}
-			duty, err = nguoi.MoKhoang(ctx, tx, a.PersonID.Int64)
-			if err != nil {
-				return err
-			}
-		}
-		var hash []byte
-		token, hash, err = newToken()
-		if err != nil {
-			return err
-		}
-		if err = r.MoPhien(ctx, moPhienParams{AccountID: a.ID, TokenHash: hash, CounterDutyID: nullableID(duty)}); err != nil {
-			return err
-		}
-		out, err = sessionResult(ctx, r, account(a), duty)
+		out, token, err = openLoginSession(ctx, tx, r, account(a), atCounter)
 		return err
 	})
 	return out, token, err
@@ -420,29 +393,9 @@ func (s *Service) decide(ctx context.Context, person, id int64, action, role str
 		status, target, targetRole := a.Status, a.PersonID.Int64, a.RoleCode.String
 		switch action {
 		case "approval":
-			switch role {
-			case "quay", "trang_banh", "gap_banh", "canh_don_ban":
-			default:
-				return fail(apierr.CodeInvalidRequest)
-			}
-			target = link
-			if target < 0 {
-				return fail(apierr.CodeInvalidRequest)
-			}
-			if target > 0 {
-				isOwner, err := r.personIsOwner(ctx, target)
-				if err != nil {
-					return err
-				}
-				if isOwner {
-					return apierr.Error{Code: apierr.CodeAccountPersonIsOwner, Field: "person_id"}
-				}
-			}
-			if target == 0 {
-				target, err = nguoi.TaoNguoi(ctx, tx, a.RequestedDisplayName, false)
-				if err != nil {
-					return err
-				}
+			target, err = approvalPerson(ctx, tx, r, a.RequestedDisplayName, role, link)
+			if err != nil {
+				return err
 			}
 			status, targetRole = "hoat_dong", role
 		case "rejection":

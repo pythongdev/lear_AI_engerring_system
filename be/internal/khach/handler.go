@@ -3,6 +3,7 @@ package khach
 import (
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/authz"
+	"banhcuon/be/internal/taikhoan"
 	"github.com/gin-gonic/gin"
 	"net/http"
 	"strconv"
@@ -15,6 +16,8 @@ func Routes(r *gin.Engine, s *Service) {
 	r.POST("/customer-accounts", h.register)
 	r.POST("/customer-sessions", h.login)
 	r.POST("/customer-sessions/google", h.google)
+	r.POST("/sessions/google", h.sharedGoogle)
+	r.POST("/customer-accounts/current/google-link", h.linkGoogle)
 	r.GET("/customer-sessions/current", h.current)
 	r.POST("/customer-sessions/current/end", h.logout)
 	r.PUT("/customer-accounts/current/delivery-profile", h.delivery)
@@ -176,4 +179,42 @@ func (h handler) verify(c *gin.Context) {
 }
 func (h handler) resend(c *gin.Context) {
 	result(c, 202, map[string]string{"status": "ok"}, h.s.resend(c.Request.Context(), cookie(c)))
+}
+
+func (h handler) sharedGoogle(c *gin.Context) {
+	var in struct {
+		Credential string `json:"credential"`
+		AtCounter  bool   `json:"tai_quay"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	out, token, err := h.s.sharedGoogle(c.Request.Context(), in.Credential, in.AtCounter)
+	if err != nil {
+		result(c, 201, nil, err)
+		return
+	}
+	if out.Space == "nguoi_lam" {
+		http.SetCookie(c.Writer, &http.Cookie{Name: taikhoan.CookiePhien, Value: token, Path: "/", MaxAge: 604800, HttpOnly: true, Secure: true, SameSite: http.SameSiteStrictMode})
+		result(c, 201, struct {
+			Space string `json:"space"`
+			taikhoan.Session
+		}{out.Space, out.Worker}, nil)
+		return
+	}
+	setCookie(c, token, 604800)
+	result(c, 201, struct {
+		Space string `json:"space"`
+		Profile
+	}{out.Space, out.Customer}, nil)
+}
+func (h handler) linkGoogle(c *gin.Context) {
+	var in struct {
+		Credential string `json:"credential"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	out, err := h.s.linkOwnGoogle(c.Request.Context(), cookie(c), in.Credential)
+	result(c, 200, out, err)
 }

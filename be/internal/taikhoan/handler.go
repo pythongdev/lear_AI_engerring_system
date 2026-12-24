@@ -3,6 +3,7 @@ package taikhoan
 import (
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/middleware"
+	"encoding/json"
 	"github.com/gin-gonic/gin"
 	"net/http"
 	"strconv"
@@ -22,6 +23,8 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.POST("/accounts/:account_id/rejection", h.reject)
 	r.POST("/accounts/:account_id/lock", h.lock)
 	r.POST("/accounts/:account_id/unlock", h.unlock)
+	r.GET("/customer-accounts", h.googleCustomers)
+	r.POST("/customer-accounts/:customer_account_id/work-access", h.grantGoogleWorkAccess)
 }
 
 type handler struct{ s *Service }
@@ -141,5 +144,50 @@ func (h handler) decide(c *gin.Context, action string) {
 	}
 	person, _ := middleware.Nguoi(c)
 	out, err := h.s.decide(c.Request.Context(), person, id, action, in.Role, in.PersonID, in.Password, cookie(c))
+	result(c, 200, out, err)
+}
+
+func (h handler) googleCustomers(c *gin.Context) {
+	person, _ := middleware.Nguoi(c)
+	customers, err := h.s.GoogleCustomers(c.Request.Context(), person, cookie(c))
+	result(c, 200, struct {
+		Customers []GoogleCustomer `json:"customers"`
+	}{customers}, err)
+}
+func (h handler) grantGoogleWorkAccess(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("customer_account_id"), 10, 64)
+	if err != nil || id <= 0 {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "customer_account_id"})
+		return
+	}
+	var raw struct {
+		ExistingAccountID json.RawMessage `json:"existing_account_id"`
+		RoleCode          json.RawMessage `json:"role_code"`
+		PersonID          json.RawMessage `json:"person_id"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &raw) {
+		return
+	}
+	var in GoogleWorkAccess
+	bad := func() { apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest}) }
+	if len(raw.ExistingAccountID) > 0 {
+		if len(raw.RoleCode) > 0 || len(raw.PersonID) > 0 || json.Unmarshal(raw.ExistingAccountID, &in.ExistingAccountID) != nil || in.ExistingAccountID == nil {
+			bad()
+			return
+		}
+	} else {
+		var role *string
+		if json.Unmarshal(raw.RoleCode, &role) != nil || role == nil {
+			bad()
+			return
+		}
+		in.RoleCode = *role
+		if len(raw.PersonID) > 0 && (json.Unmarshal(raw.PersonID, &in.PersonID) != nil || in.PersonID == nil) {
+			bad()
+			return
+		}
+	}
+	person, _ := middleware.Nguoi(c)
+	out, err := h.s.GrantGoogleWorkAccess(c.Request.Context(), person, cookie(c), id, in)
 	result(c, 200, out, err)
 }

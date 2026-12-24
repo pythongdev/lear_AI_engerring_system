@@ -47,3 +47,28 @@ describe("T-267 Google cho khách", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 });
+
+describe("T-278 nối Google vào tài khoản khách đã đăng nhập", () => {
+  it("gửi credential tới cửa liên kết, không mở lại phiên hoặc chuyển trang", async () => {
+    const { TaiKhoanKhach } = await import("./tai-khoan");
+    const calls: { method: string; path: string; body: unknown }[] = [];
+    const profile = { customer_account_id: 8, display_name: "Lan", phone: null, email: "lan@gmail.com", pending_email: null, delivery_name: null, delivery_phone: null, delivery_address: null };
+    render(<ApiProvider fetch={async (request) => {
+      const body = await request.text();
+      calls.push({ method: request.method, path: new URL(request.url).pathname, body: body ? JSON.parse(body) : null });
+      return new Response(JSON.stringify(profile), { status: 200, headers: { "content-type": "application/json" } });
+    }}><TaiKhoanKhach /></ApiProvider>);
+    await screen.findByRole("region", { name: "Liên kết Google" });
+    await waitFor(() => expect(initialize).toHaveBeenCalled());
+    await act(async () => { callback({ credential: "link-token" }); });
+    expect(await screen.findByText("Đã liên kết Google với tài khoản của bạn.")).toBeTruthy();
+    expect(calls.filter((c) => c.method === "POST")).toEqual([{ method: "POST", path: "/api/customer-accounts/current/google-link", body: { credential: "link-token" } }]);
+    expect(replace).not.toHaveBeenCalled();
+  });
+  it("Gmail đang chờ xác nhận thì chưa cho nối Google", async () => {
+    const { TaiKhoanKhach } = await import("./tai-khoan");
+    render(<ApiProvider fetch={async () => new Response(JSON.stringify({ customer_account_id: 8, display_name: "Lan", phone: null, email: null, pending_email: "lan@gmail.com", delivery_name: null, delivery_phone: null, delivery_address: null }), { status: 200, headers: { "content-type": "application/json" } })}><TaiKhoanKhach /></ApiProvider>);
+    expect(await screen.findByText(/Xác nhận Gmail trước khi liên kết Google/)).toBeTruthy();
+    expect(initialize).not.toHaveBeenCalled();
+  });
+});

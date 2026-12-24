@@ -10,6 +10,7 @@ import { useApi } from "@/lib/api/provider";
 import { loiTaiKhoan } from "@/lib/auth/messages";
 import { hetPhien, useChuyenDangNhap, useDonPhienKhach, usePhienKhach } from "@/lib/khach/session";
 import { KhungKhach, LoiDocKhach } from "./khung";
+import { GoogleKhach } from "./google";
 import { FormKhach, matKhau, batBuoc } from "./form";
 
 const delivery = z.object({ delivery_name: z.string(), delivery_phone: z.string(), delivery_address: z.string() });
@@ -56,7 +57,17 @@ export function TaiKhoanKhach() {
       {p.pending_email && <section aria-label="Xác nhận Gmail" className="space-y-2">
         <p>Gmail {p.pending_email} đang chờ xác nhận</p>
         <p>Đã gửi thư xác nhận tới {p.pending_email}. Mở thư và bấm link trong 24 giờ.</p>
+        <p>Xác nhận Gmail trước khi liên kết Google.</p>
         <Button disabled={busy} onClick={() => void guiLai()}>Gửi lại thư xác nhận</Button>
+      </section>}
+      {p.email && process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && <section aria-label="Liên kết Google" className="space-y-3">
+        <h2 className="font-semibold">Liên kết Google</h2>
+        <p>Dùng Google có cùng Gmail đã xác nhận để đăng nhập nhanh vào tài khoản này.</p>
+        <GoogleKhach action="link" showDivider={false} disabled={busy} success={async () => {
+          setLoi(null);
+          const read = await phien.refetch();
+          setNotice(read.isError ? "Đã liên kết Google nhưng chưa đọc lại được tài khoản. Hãy đọc lại để kiểm tra." : "Đã liên kết Google với tài khoản của bạn.");
+        }} />
       </section>}
       {notice && <Bao loai="tin">{notice}</Bao>}
       <section aria-label="Thông tin giao đã nhớ" className="space-y-3"><h2 className="font-semibold">Thông tin giao đã nhớ</h2>

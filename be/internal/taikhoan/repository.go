@@ -60,3 +60,23 @@ func textPointer(v pgtype.Text) *string {
 	}
 	return &v.String
 }
+
+func (r repository) googleCustomers(ctx context.Context) ([]GoogleCustomer, error) {
+	rows, err := r.GoogleCustomers(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]GoogleCustomer, 0, len(rows))
+	for _, a := range rows {
+		var id *int64
+		if a.WorkAccountID.Valid {
+			v := a.WorkAccountID.Int64
+			id = &v
+		}
+		out = append(out, GoogleCustomer{CustomerAccountID: a.CustomerAccountID, DisplayName: a.DisplayName, Email: a.Email.String, WorkAccountID: id, WorkRoleCode: textPointer(a.WorkRoleCode)})
+	}
+	return out, nil
+}
+func (r repository) grantGoogle(ctx context.Context, account, identity, actor int64) error {
+	return r.GanGoogle(ctx, sqlcgen.GanGoogleParams{AccountID: account, CustomerGoogleIdentityID: identity, CreatedByPersonID: actor})
+}

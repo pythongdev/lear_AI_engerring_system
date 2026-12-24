@@ -174,6 +174,22 @@ if [ "$n_mig" -gt 0 ]; then
         fi
       done
     fi
+    if [ "$v" = 20261101120000 ]; then
+      if out="$({ echo 'BEGIN; SET search_path = shop;';
+                  cat db/migrations/20261101120000_google_work_access.up.sql;
+                  cat db/tests/i037_staff_google_identity.sql;
+                  echo '\echo T278_TEST_GREEN';
+                  cat db/migrations/20261101120000_google_work_access.down.sql;
+                  echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
+        fail "T-278 đường lùi — không từ chối liên kết quyền Google đã ghi"
+      elif printf '%s\n' "$out" | grep -q '^T278_TEST_GREEN$' &&
+           printf '%s\n' "$out" | grep -q 'account_google_identity đang giữ dữ liệu'; then
+        echo "PASS T-278 test Google quyền xanh; đường lùi từ chối liên kết đã ghi"
+      else
+        fail "T-278 test Google quyền hoặc khoá chặn — lỗi khác điều cần chứng minh:"
+        printf '%s\n' "$out" | tail -12
+      fi
+    fi
     if [ "$v" = 20261028120000 ]; then
       if out="$({ echo 'BEGIN;'; echo 'SET search_path = shop;';
                   cat db/migrations/20261028120000_khach_google.up.sql;

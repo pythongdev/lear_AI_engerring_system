@@ -10,6 +10,7 @@ var (
 	DoiMatKhau   = authz.Door{Code: "taikhoan/doi_mat_khau", Need: authz.NeedPerson}
 	DoiTrangThai = authz.Door{Code: "taikhoan/doi_trang_thai", Need: authz.NeedCallingDoor}
 	Duyet        = authz.Door{Code: "taikhoan/duyet", Need: authz.NeedOwner}
+	GanGoogle    = authz.Door{Code: "taikhoan/gan_google", Need: authz.NeedCallingDoor}
 	GhiMatKhau   = authz.Door{Code: "taikhoan/ghi_mat_khau", Need: authz.NeedCallingDoor}
 	KetThucPhien = authz.Door{Code: "taikhoan/ket_thuc_phien", Need: authz.NeedCallingDoor}
 	Khoa         = authz.Door{Code: "taikhoan/khoa", Need: authz.NeedOwner}

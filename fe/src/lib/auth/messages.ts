@@ -2,6 +2,10 @@
 import type { ApiFailure, ErrorCode } from "@/lib/api/client";
 
 const CHU: Partial<Record<ErrorCode, string>> = {
+  google_identity_taken: "Google này đã được gắn với tài khoản khác. Hãy kiểm tra lại tài khoản.",
+  google_email_mismatch: "Hãy dùng Google có cùng Gmail đã xác nhận của tài khoản này.",
+  work_access_required: "Tài khoản Google này chưa được cấp quyền làm việc. Bỏ chọn đăng nhập tại quầy để dùng như khách.",
+  account_not_active: "Tài khoản làm việc chưa hoạt động hoặc đã bị khoá. Hãy liên hệ chủ quán.",
   google_login_disabled: "Đăng nhập bằng Google chưa sẵn sàng. Vui lòng thử lại sau.",
   google_token_invalid: "Chưa đăng nhập được bằng Google. Vui lòng thử lại.",
   no_pending_email: "Tài khoản không có Gmail đang chờ xác nhận.",

@@ -17,6 +17,9 @@ type Code string
 const (
 	CodeGoogleLoginDisabled            Code = "google_login_disabled"
 	CodeGoogleTokenInvalid             Code = "google_token_invalid"
+	CodeGoogleIdentityTaken            Code = "google_identity_taken"
+	CodeGoogleEmailMismatch            Code = "google_email_mismatch"
+	CodeWorkAccessRequired             Code = "work_access_required"
 	CodeIdentifierInvalid              Code = "identifier_invalid"
 	CodeContactRequired                Code = "contact_required"
 	CodePhoneTaken                     Code = "phone_taken"
@@ -166,6 +169,9 @@ const (
 var statusOf = map[Code]int{
 	CodeGoogleLoginDisabled:            503,
 	CodeGoogleTokenInvalid:             401,
+	CodeGoogleIdentityTaken:            409,
+	CodeGoogleEmailMismatch:            409,
+	CodeWorkAccessRequired:             403,
 	CodeIdentifierInvalid:              400,
 	CodeContactRequired:                400,
 	CodePhoneTaken:                     409,
@@ -308,18 +314,26 @@ var statusOf = map[Code]int{
 // internal, unreviewed hay chưa từng thấy — là lỗi hệ thống chung, không bao giờ là ghi thành công
 // (ADR-082 điểm 5.3).
 var constraintCodes = map[string]Code{
-	"account_contact_check":                   CodeContactRequired,
-	"account_phone_check":                     CodeIdentifierInvalid,
-	"account_phone_key":                       CodePhoneTaken,
-	"customer_account_contact_check":          CodeContactRequired,
-	"customer_account_phone_check":            CodeIdentifierInvalid,
-	"customer_account_phone_key":              CodePhoneTaken,
-	"customer_account_email_check":            CodeIdentifierInvalid,
-	"customer_account_email_key":              CodeEmailTaken,
-	"customer_account_display_name_check":     CodeInvalidRequest,
-	"customer_account_delivery_name_check":    CodeInvalidRequest,
-	"customer_account_delivery_phone_check":   CodeIdentifierInvalid,
-	"customer_account_delivery_address_check": CodeInvalidRequest,
+	"account_google_identity_account_key":            CodeGoogleIdentityTaken,
+	"account_google_identity_customer_google_key":    CodeGoogleIdentityTaken,
+	"account_google_identity_customer_google_fkey":   CodeInvalidRequest,
+	"account_google_identity_account_fkey":           CodeInvalidRequest,
+	"account_google_identity_created_by_person_fkey": CodeInvalidRequest,
+	"account_google_identity_actor_check":            CodeInvalidRequest,
+	"account_google_identity_owner_check":            CodeOwnerOnly,
+	"account_google_identity_active_account_check":   CodeAccountNotActive,
+	"account_contact_check":                          CodeContactRequired,
+	"account_phone_check":                            CodeIdentifierInvalid,
+	"account_phone_key":                              CodePhoneTaken,
+	"customer_account_contact_check":                 CodeContactRequired,
+	"customer_account_phone_check":                   CodeIdentifierInvalid,
+	"customer_account_phone_key":                     CodePhoneTaken,
+	"customer_account_email_check":                   CodeIdentifierInvalid,
+	"customer_account_email_key":                     CodeEmailTaken,
+	"customer_account_display_name_check":            CodeInvalidRequest,
+	"customer_account_delivery_name_check":           CodeInvalidRequest,
+	"customer_account_delivery_phone_check":          CodeIdentifierInvalid,
+	"customer_account_delivery_address_check":        CodeInvalidRequest,
 
 	"production_batch_no_discarded_jobs_check":         CodeProductionBatchHasDiscardedJobs,
 	"daily_minimum_banh_positive_check":                CodeInvalidRequest,

@@ -106,6 +106,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `taikhoan/doi_mat_khau` | `nguoi_quan` | Phiếu T-190, ADR-109; cửa doi_mat_khau |
 | `taikhoan/doi_trang_thai` | `theo_cua_goi` | Phiếu T-190, ADR-109; cửa doi_trang_thai |
 | `taikhoan/duyet` | `chu_quan` | Phiếu T-190, ADR-109; cửa duyet |
+| `taikhoan/gan_google` | `theo_cua_goi` | T-278, ADR-135; chỉ gọi từ giao dịch cấp quyền đã kiểm chủ quán, chèn liên kết Google |
 | `taikhoan/ghi_mat_khau` | `theo_cua_goi` | Phiếu T-190, ADR-109; cửa ghi_mat_khau |
 | `taikhoan/ket_thuc_phien` | `theo_cua_goi` | Phiếu T-190, ADR-109; cửa ket_thuc_phien |
 | `taikhoan/khoa` | `chu_quan` | Phiếu T-190, ADR-109; cửa khoa |
@@ -225,6 +226,7 @@ P3A-08 (2026-10-15, phiếu Claude): `GET /supply-stock` chỉ lớp `chu_quan`;
 | `khach/gui_xac_nhan` | `khach` | ADR-133; T-270; tạo mã cho Gmail chờ của chính phiên |
 | `khach/dang_ky` | `cong_khai` | ADR-131; T-264 |
 | `khach/google` | `cong_khai` | ADR-132; T-267; kiểm ID token trước giao dịch, tái dùng cửa tạo tài khoản và mở phiên |
+| `khach/gan_google` | `khach` | T-278, ADR-135; chỉ phiên khách hiện hữu nối Google cùng Gmail đã xác nhận |
 | `khach/dang_nhap` | `cong_khai` | ADR-131; T-264 |
 | `khach/dang_xuat` | `khach` | ADR-131; T-264 |
 | `khach/doi_mat_khau` | `khach` | ADR-131; T-264 |

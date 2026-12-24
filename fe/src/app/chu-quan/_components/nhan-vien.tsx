@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { usePhien } from "@/lib/auth/session";
 import {
   useTaiKhoan, useNguoi, useDuyet, useTuChoi, useKhoa, useMoLai, loiNhanVien, oLoiNhanVien, tenVai, vaiTram,
-  type TaiKhoan, type Nguoi, type Duyet, type MoLai,
+  useKhachGoogle, useCapQuyenGoogle,
+  type TaiKhoan, type Nguoi, type Duyet, type MoLai, type KhachGoogle, type VaiLamViec,
 } from "./du-lieu-nhan-vien";
 import { FormMenu } from "./form-menu";
 
@@ -129,11 +130,83 @@ function Nhom({ ten, ds, chinhMinh, nguoiTrong, bao }: {
   </CardContent></Card></section>;
 }
 
+
+const capGoogleSchema = z.object({
+  role_code: z.enum(["quay", "trang_banh", "gap_banh", "canh_don_ban"], { error: "Chọn vai." }),
+  person_id: z.number().int().positive().optional(),
+});
+const ganGoogleSchema = z.object({ existing_account_id: z.number({ error: "Chọn tài khoản đang hoạt động." }).int().positive("Chọn tài khoản đang hoạt động.") });
+function FormCapGoogle({ khach, accounts, nguoiTrong, dong, bao }: {
+  khach: KhachGoogle; accounts: TaiKhoan[]; nguoiTrong?: Nguoi[]; dong: () => void; bao: Bao;
+}) {
+  const [ganCoSan, setGanCoSan] = useState(false);
+  return <div className="space-y-4">
+    <div className="flex flex-wrap gap-2" aria-label="Cách cấp quyền">
+      <Button type="button" variant={ganCoSan ? "outline" : "default"} aria-pressed={!ganCoSan} onClick={() => setGanCoSan(false)}>Tạo tài khoản làm việc</Button>
+      <Button type="button" variant={ganCoSan ? "default" : "outline"} aria-pressed={ganCoSan} onClick={() => setGanCoSan(true)}>Gắn tài khoản đã có</Button>
+    </div>
+    {ganCoSan ? <FormGanGoogle khach={khach} accounts={accounts} dong={dong} bao={bao} /> : <FormCapGoogleMoi khach={khach} nguoiTrong={nguoiTrong} dong={dong} bao={bao} />}
+  </div>;
+}
+function FormCapGoogleMoi({ khach, nguoiTrong, dong, bao }: { khach: KhachGoogle; nguoiTrong?: Nguoi[]; dong: () => void; bao: Bao }) {
+  const luu = useCapQuyenGoogle(khach.customer_account_id);
+  const form = useForm<{ role_code: VaiLamViec; person_id?: number }>({ resolver: zodResolver(capGoogleSchema), defaultValues: { person_id: undefined } });
+  return <FormMenu form={form} ten={`Cấp quyền cho ${khach.display_name}`} nut="Xác nhận cấp quyền"
+    gui={luu.mutateAsync} cacO={["role_code", "person_id"]} dong={dong} {...loi}
+    daLuu={() => { bao(`Đã cấp quyền làm việc cho ${khach.display_name}. Người này có thể dùng Google để đăng nhập làm việc.`); dong(); }}>
+    <p className="text-sm">Cấp quyền cho {khach.display_name} · {khach.email}. Tài khoản khách vẫn được giữ riêng.</p>
+    <OChon form={form} o="role_code" nhan="Vai" dau="Chọn vai" options={vaiTram.map((v) => ({ gt: v.ma, ten: v.ten }))} />
+    <OChon form={form} o="person_id" nhan="Người trong quán" so dau={`Tạo người mới: ${khach.display_name}`}
+      options={(nguoiTrong ?? []).map((p) => ({ gt: String(p.person_id), ten: p.display_name }))} />
+    {!nguoiTrong && <p className="text-sm text-muted-foreground">Chưa đọc được danh sách người — chỉ tạo được người mới.</p>}
+  </FormMenu>;
+}
+function FormGanGoogle({ khach, accounts, dong, bao }: { khach: KhachGoogle; accounts: TaiKhoan[]; dong: () => void; bao: Bao }) {
+  const luu = useCapQuyenGoogle(khach.customer_account_id);
+  const form = useForm<{ existing_account_id: number }>({ resolver: zodResolver(ganGoogleSchema) });
+  return <FormMenu form={form} ten={`Cấp quyền cho ${khach.display_name}`} nut="Xác nhận gắn Google"
+    gui={luu.mutateAsync} cacO={["existing_account_id"]} dong={dong} {...loi}
+    daLuu={() => { bao(`Đã gắn Google của ${khach.display_name} với tài khoản đang hoạt động.`); dong(); }}>
+    <p className="text-sm">Kiểm tra đúng người trước khi gắn {khach.email}. Vai và quyền của tài khoản được giữ nguyên.</p>
+    <OChon form={form} o="existing_account_id" nhan="Tài khoản đang hoạt động" so dau="Chọn đúng tài khoản"
+      options={accounts.filter((a) => a.status === "hoat_dong").map((a) => ({ gt: String(a.account_id), ten: `${a.display_name} · ${a.email ?? a.phone ?? ""} · ${tenVai(a.role_code)}` }))} />
+  </FormMenu>;
+}
+function CapQuyenTuGoogle({ accounts, nguoiTrong, bao }: { accounts: TaiKhoan[]; nguoiTrong?: Nguoi[]; bao: Bao }) {
+  const query = useKhachGoogle();
+  const id = useId();
+  const [selected, chon] = useState("");
+  const khach = query.data?.customers.find((c) => c.customer_account_id === Number(selected));
+  return <section aria-label="Cấp quyền từ Google" className="rounded-lg border bg-card p-4 space-y-4">
+    <h2 className="text-lg font-semibold">Cấp quyền từ Google</h2>
+    <p className="text-sm text-muted-foreground">Người cần được cấp quyền đăng nhập Google như khách một lần để xuất hiện ở đây. Để gắn Google của chính mình, chủ quán chọn Gmail của mình rồi chọn Gắn tài khoản đã có.</p>
+    {query.isPending && <p role="status">Đang đọc danh sách Gmail Google…</p>}
+    {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách Gmail Google.
+      {query.data ? ` Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : ""} Hãy đọc lại trước khi cấp quyền.
+    </AlertDescription></Alert>}
+    <Button type="button" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>Đọc lại Gmail Google</Button>
+    {query.data && <>
+      {query.data.customers.length === 0 ? <p>Chưa có khách đăng nhập bằng Google.</p> : <Field>
+        <FieldLabel htmlFor={id}>Gmail Google</FieldLabel>
+        <select id={id} value={selected} disabled={query.isFetching} className="min-h-11 w-full rounded-md border bg-background px-3" onChange={(event) => chon(event.target.value)}>
+          <option value="">Chọn Gmail và tên người cần cấp quyền</option>
+          {query.data.customers.map((c) => <option key={c.customer_account_id} value={c.customer_account_id} disabled={c.work_account_id !== null}>
+            {c.email} — {c.display_name}{c.work_account_id !== null ? ` · Đã gắn: ${tenVai(c.work_role_code)}` : ""}
+          </option>)}
+        </select>
+      </Field>}
+      {khach && khach.work_account_id === null && !query.isFetching && <FormCapGoogle key={khach.customer_account_id} khach={khach} accounts={accounts} nguoiTrong={nguoiTrong} dong={() => chon("")} bao={bao} />}
+      {khach?.work_account_id != null && <p role="status">Google này đã được cấp quyền. Hãy kiểm tra tài khoản trong danh sách người làm.</p>}
+    </>}
+  </section>;
+}
+
 export function TrangNhanVien() {
   const query = useTaiKhoan();
   const nguoi = useNguoi();
   const phien = usePhien();
   const [thongBao, bao] = useState<string | null>(null);
+  const [hienGoogle, setHienGoogle] = useState(false);
   const data = query.data;
   const chinhMinh = phien.data?.ok ? phien.data.data.person_id : undefined;
   // Gắn được: người chưa có tài khoản và không phải chủ quán — cờ chủ quán không có đường qua màn duyệt (ADR-109 điểm 3).
@@ -150,6 +223,10 @@ export function TrangNhanVien() {
     <Button variant="outline" disabled={query.isFetching || nguoi.isFetching}
       onClick={() => { void query.refetch(); void nguoi.refetch(); }}>Đọc lại danh sách</Button>
     {thongBao && <p role="status">{thongBao}</p>}
+    {data && phien.data?.ok && phien.data.data.is_owner && <>
+      <Button variant="outline" type="button" aria-expanded={hienGoogle} onClick={() => setHienGoogle((hien) => !hien)}>Cấp quyền từ Google</Button>
+      {hienGoogle && <CapQuyenTuGoogle accounts={data.accounts} nguoiTrong={nguoiTrong} bao={bao} />}
+    </>}
     {data && !phien.isPending && <>
       {query.isFetching && <p role="status">Đang đọc lại danh sách tài khoản…</p>}
       {nhom.map((n) => <Nhom key={n.status} ten={n.ten} ds={data.accounts.filter((t) => t.status === n.status)}
