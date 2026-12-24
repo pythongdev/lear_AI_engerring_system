@@ -9477,7 +9477,7 @@ chạm thành phép kiểm mắt người của skill `fe-nhat-quan` (U4, U8); m
 
 **Applies to:** T-413 · T-414 · ADR-100 · ADR-102 · `docs/product/4-fe/01-khung-fe.md` §4, §6 hàng *Nhìn gọn (chủ quán)*
 
-**Sửa đổi 2026-12-23** (Claude Code, `T-531`; lời chủ repo ở `T-530`): điểm 1 *Việc trước số* **không** áp cho `/chu-quan`. Trang ấy bỏ khối
+**Sửa đổi 2026-12-23** (Claude Code, `T-531`; lời chủ repo ở `T-530`): điểm 1 *Việc trước số* **không** áp cho `/chu-quan` (từ 2026-12-24 là `/chu-quan/hom-nay`, `T-555`). Trang ấy bỏ khối
 việc gom ở đầu trang, mỗi khối tự báo bằng nhãn cạnh tên khối — **ADR-175**. Các trang chủ quán khác giữ điểm 1.
 
 **Sửa đổi 2026-12-09** (Claude Code, `YEUTHICH-02`; chủ repo chọn *"Đổi --brand cả app"* trong câu hỏi có hai phương án):
@@ -10661,8 +10661,15 @@ rồi *"hãy làm /chu-quan/hom-nay giống với tong-quan-ui-ux-pro-max-v3.htm
 nhanh*, *Cuối buổi*) giữ là thẻ, đứng sau *Hiệu quả*, trước phần kỳ; thứ tự khối không đổi theo pha nữa; `/chu-quan` còn nguyên tới khi chủ repo
 quyết bỏ hay chuyển hướng.
 
-**Applies to:** `T-531` · `T-532` · `TQ3-01`…`TQ3-16` (`work/backlog-tong-quan-v3.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
-`docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan`, §6 hàng *Nhìn gọn*.
+**Sửa đổi 2026-12-24 (T-555).** Chủ repo trả lời câu còn mở ở trên: trang Tổng quan **bỏ**, `/chu-quan` chuyển thẳng phía server sang
+`/chu-quan/hom-nay`, giữ `?ky=tuan|thang`. `/chu-quan` vẫn là tên khung và nơi đăng nhập xong đi vào. Menu bỏ mục *Tổng quan*. Khối việc cũ đã gỡ
+đúng điều kiện ở điểm 2: mỗi cờ của nó có chỗ báo trên mặt trang mới, giữ bằng `fe/src/app/chu-quan/canh-bao.test.tsx`. Bốn chỗ trang mới từng
+thiếu được thêm, là chọn của Claude: hàng *Đơn giao, đến lấy, đặt trước còn thiếu N phần*; hàng *Khách tại quán còn thiếu N phần* khi bảng bàn đọc
+lỗi; tên từng thứ ở dòng *nguyên liệu cần kiểm tra*; câu kênh bán giảm (R2) của ngày, ngoài mặt trang chỉ nói từ 11:00 vì trước đó so nửa ngày
+với cả ngày hôm qua thì kênh nào cũng giảm. Ở điểm 2, *chỉ cho `/chu-quan`* đọc là chỉ cho `/chu-quan/hom-nay`.
+
+**Applies to:** `T-531` · `T-532` · `T-551` · `T-555` · `TQ3-01`…`TQ3-16` (`work/backlog-tong-quan-v3.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
+`docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.
 
 ## ADR-176 — Trang Vận hành bày theo vòng đời một bàn (bản thử v3); khối trùng bỏ, mỗi việc một chỗ
 

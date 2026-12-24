@@ -14,6 +14,11 @@ export type TongQuan = components["schemas"]["OwnerOverview"];
 export type SoToiThieu = components["schemas"]["DailyMinimumInput"];
 const khoaTongQuan = ["owner-overview"] as const;
 
+export const lyDoChuaCo: Record<components["schemas"]["OverviewUnavailable"]["reason"], string> = {
+  daily_minimum_missing: "Chưa nhập số tối thiểu của ngày",
+  workers_present_missing: "POS chưa khai số người đang làm",
+};
+
 export function useTongQuan() {
   const api = useApi();
   return useQuery({
@@ -47,7 +52,7 @@ export function useLuuToiThieu(sale_date: TongQuan["sale_date"]) {
 }
 
 export function loiGhi(failure: ApiFailure): string {
-  if (failure.kind === "no_response") return "Chưa rõ kết quả lưu vì không nhận được phản hồi. Hãy đọc lại tổng quan để kiểm tra.";
+  if (failure.kind === "no_response") return "Chưa rõ kết quả lưu vì không nhận được phản hồi. Hãy đọc lại trang để kiểm tra.";
   if (failure.kind === "unexpected") return "Phản hồi không đúng hợp đồng. Chưa xác nhận được kết quả lưu.";
   switch (failure.code) {
     case "invalid_request": return "Dữ liệu chưa hợp lệ. Hãy nhập số nguyên từ 1 trở lên.";

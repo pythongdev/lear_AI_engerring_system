@@ -1,6 +1,6 @@
 "use client";
 // QLN-10: dữ liệu trang *Quản lý hôm nay* (work/backlog_done/backlog-quan-ly-ngay.md). Chỉ cửa đã có; mọi số là số backend trả. Dùng lại
-// hook của Tổng quan, Tổng kết kỳ, Nhân viên, Giao việc với cùng khoá; ở đây chỉ thêm chấm công một ngày và báo nghỉ sắp tới.
+// hook của GET /owner-overview, Tổng kết kỳ, Nhân viên, Giao việc với cùng khoá; ở đây chỉ thêm chấm công một ngày và báo nghỉ sắp tới.
 // Ghi xong chỉ làm mất hiệu lực rồi đọc lại (ADR-102 điểm 2). Ngày bán lấy từ `sale_date` của GET /owner-overview.
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -63,8 +63,11 @@ export function phaTu(readAt: string): Pha {
   return h < 6 ? "truoc" : h < 11 ? "dang" : "cuoi";
 }
 /** Chỗ mà một dòng nhắc hay một bước đóng ngày dẫn tới; neo của các khối trên trang (T-551: thứ tự khối cố định theo bản thử v3). */
-export type MaKhoi = "nguoi" | "viec" | "nl" | "cuoi" | "tt";
-export const neoKhoi: Record<MaKhoi, string> = { nguoi: "#con-nguoi", viec: "#s-viec", nl: "#nguyen-lieu", cuoi: "#s-cuoi", tt: "#thoi-tiet" };
+export type MaKhoi = "nguoi" | "viec" | "nl" | "cuoi" | "tt" | "toiThieu";
+/** id cố định của chỗ trong khối *Lúc này* và *Con người* mà nơi khác dẫn tới. */
+export const khoiLucNay = { nguoiDangLam: "con-nguoi", conThieu: "ln-con-thieu", toiThieu: "ln-so-toi-thieu" } as const;
+export const neoKhoi: Record<MaKhoi, string> = { nguoi: `#${khoiLucNay.nguoiDangLam}`, viec: "#s-viec", nl: "#nguyen-lieu", cuoi: "#s-cuoi", tt: "#thoi-tiet",
+  toiThieu: `#${khoiLucNay.toiThieu}` };
 
 // ---- Việc trong ngày bán: hạn thuộc `sale_date` theo giờ Việt Nam. ----
 const ngayQuan = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -83,7 +86,7 @@ export function canLamBayGio(v: {
   pha: Pha; chuaTick: number | null; baoNghiChuaXem: number | null; canKiem: number | null;
   viecChuaXong: number | null; goiYMua: number | null; ghiChuaXong?: number | null;
   chuaXacNhan?: { ten: string; hen: string }[] | null; duoiMotNgay?: { ten: string; con: string }[] | null;
-  thoiTiet?: { chu: string; phu?: string } | null; tenChuaTick?: string[] | null;
+  thoiTiet?: { chu: string; phu?: string } | null; tenChuaTick?: string[] | null; tenCanKiem?: string[];
 }): DongCanLam[] {
   const dong: DongCanLam[] = [];
   const x = v.chuaXacNhan ?? [];
@@ -97,7 +100,8 @@ export function canLamBayGio(v: {
   if (v.chuaTick) dong.push({ ma: "tick", loai: "tin", bieu: "nguoi", nut: "Tick", den: "nguoi",
     chu: `Chưa tick có đi làm cho ${v.chuaTick} người`, phu: v.tenChuaTick && v.tenChuaTick.length > 0 ? v.tenChuaTick.join(", ") : undefined });
   if (v.baoNghiChuaXem) dong.push({ ma: "bao-nghi", loai: "canh", bieu: "chuong", nut: "Xem", den: "nguoi", chu: `${v.baoNghiChuaXem} báo nghỉ chưa xem` });
-  if (v.canKiem) dong.push({ ma: "kiem", loai: "canh", bieu: "hop", nut: "Xem", den: "nl", chu: `${v.canKiem} nguyên liệu cần kiểm tra` });
+  if (v.canKiem) dong.push({ ma: "kiem", loai: "canh", bieu: "hop", nut: "Xem", den: "nl", chu: `${v.canKiem} nguyên liệu cần kiểm tra`,
+    phu: v.tenCanKiem?.join(", ") || undefined });
   if (v.pha !== "truoc" && v.viecChuaXong) dong.push({ ma: "viec", loai: "tin", bieu: "dong-ho", nut: "Xem", den: "viec", chu: `${v.viecChuaXong} việc hạn hôm nay chưa xong` });
   // QLN-13: cuối buổi nhắc lại ghi nhanh chưa xong (shop-facts §8.12 điểm 4 (c)); số từ cửa đọc cuối buổi.
   if (v.pha === "cuoi" && v.ghiChuaXong) dong.push({ ma: "ghi", loai: "canh", bieu: "ghi", nut: "Xem", den: "cuoi", chu: `${v.ghiChuaXong} ghi nhanh chưa xong` });
@@ -136,7 +140,7 @@ export function nhomViec(due_at: string, quiet_from: string | null): NhomViec {
   return quiet_from !== null && gio >= quiet_from ? "vang" : "ban";
 }
 
-// Các hook dùng lại (Tổng quan, Giao việc) khai lỗi là Error nhưng ném `r.failure` — mọi nguồn ở đây đều ném ApiFailure.
+// Các hook dùng lại (tổng quan ngày, Giao việc) khai lỗi là Error nhưng ném `r.failure` — mọi nguồn ở đây đều ném ApiFailure.
 export function loiDocHomNay(loi: unknown): string {
   const failure = loi as ApiFailure;
   if (failure.kind === "no_response") return "Không nhận được phản hồi từ máy chủ.";

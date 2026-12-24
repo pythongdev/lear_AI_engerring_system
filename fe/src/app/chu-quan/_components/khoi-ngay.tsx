@@ -1,6 +1,6 @@
 "use client";
 // TQ3 (ADR-175, bản thử docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html): vỏ chung của các khối một ngày bán trên
-// Tổng quan. Mỗi khối tự báo bằng nhãn chữ cạnh tên khối; chi tiết mở bằng NganDay. Chỉ bày, không đọc dữ liệu.
+// Quản lý hôm nay. Mỗi khối tự báo bằng nhãn chữ cạnh tên khối; chi tiết mở bằng NganDay. Chỉ bày, không đọc dữ liệu.
 
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";

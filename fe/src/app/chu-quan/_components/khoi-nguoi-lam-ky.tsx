@@ -18,7 +18,7 @@ function soThapPhan(chuoi: string) { return chuoi.replace(".", ","); }
 // TQG-09: Người làm thành khối gập (bản thiết kế `NguoiLamTrongKy`) — mở sẵn khi R4 · R5 trỏ tới, để link *Xem người làm*
 // thấy ngay bảng từng ngày; mỗi người một dòng tên · ngày công, các lần đếm thành chữ phụ. Hợp đồng không có vai của người
 // nên dòng không có vai (lời chủ repo 2026-12-15 số 4: số backend chưa trả thì bỏ).
-// T-510: hai khối tách được để trang Tổng quan xếp người làm cột trái, hiệu quả cột phải từ 1024 px (bản thử 2).
+// T-510: hai khối tách được để phần kỳ xếp người làm cột trái, hiệu quả cột phải từ 1024 px (bản thử 2).
 export function KhoiNguoiLamKy({ data }: { data: TongKet }) {
   return <div className="grid gap-3 sm:gap-4">
     <KhoiNguoiLamTrongKy data={data} />

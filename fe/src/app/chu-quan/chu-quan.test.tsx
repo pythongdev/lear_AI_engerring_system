@@ -7,22 +7,17 @@ import { voiBackend } from "@/components/tai-khoan/test-utils";
 
 import { mucChuQuan } from "./_components/muc-chu-quan";
 import Layout from "./layout";
-import Page from "./page";
 
 const replace = vi.fn();
-let duongDan = "/chu-quan";
+let duongDan = "/chu-quan/hom-nay";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
   usePathname: () => duongDan,
 }));
-// TQ-09: ca ở đây kiểm khung và điều hướng; phần tổng kết theo kỳ có test riêng ở tong-ket-ky.test.tsx.
-vi.mock("./_components/tong-ket-ky", () => ({ TongKetKy: () => null }));
-// T-408: vùng Cần chú ý có test riêng ở can-chu-y.test.tsx.
-vi.mock("./_components/can-chu-y", async (goc) => ({ ...(await goc<typeof import("./_components/can-chu-y")>()), CanChuY: () => null }));
 
 beforeEach(() => {
   replace.mockReset();
-  duongDan = "/chu-quan";
+  duongDan = "/chu-quan/hom-nay";
 });
 afterEach(cleanup);
 
@@ -32,7 +27,7 @@ const phien = (chuQuan: boolean) => ({
 });
 
 function moKhung(status: number, body: unknown) {
-  return voiBackend(<Layout><Page /></Layout>, () => ({ status, body }));
+  return voiBackend(<Layout><h1>Nội dung trang</h1></Layout>, () => ({ status, body }));
 }
 
 function moNhom(nav: HTMLElement, ten: string) {
@@ -48,24 +43,24 @@ function routeThieuTrang(danhSach: readonly { nhan: string; route: string }[]) {
 }
 
 describe("khung chủ quán", () => {
-  it("chủ quán: hiện Tổng quan là trang hiện tại và nội dung con", async () => {
+  it("chủ quán: Quản lý hôm nay đứng đầu menu, là trang hiện tại, và hiện nội dung con; không còn mục Tổng quan (T-555)", async () => {
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
-    const muc = within(nav).getByRole("link", { name: "Tổng quan" });
-    expect(muc.getAttribute("href")).toBe("/chu-quan");
-    expect(muc.getAttribute("aria-current")).toBe("page");
-    expect(within(nav).getAllByRole("link")).toHaveLength(4);
+    const muc = within(nav).getAllByRole("link");
+    expect(muc.map((m) => m.textContent)).toEqual(["Quản lý hôm nay", "Vận hành", "Tổng kết"]);
+    expect(muc[0].getAttribute("href")).toBe("/chu-quan/hom-nay");
+    expect(muc[0].getAttribute("aria-current")).toBe("page");
     expect(within(nav).getAllByRole("button")).toHaveLength(3);
     expect(within(nav).queryByRole("link", { name: "Sản phẩm" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "Tổng quan" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Nội dung trang" })).toBeTruthy();
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("đường dẫn con không làm Tổng quan sáng; Tổng kết sáng", async () => {
+  it("ở Tổng kết thì Tổng kết sáng, Quản lý hôm nay không", async () => {
     duongDan = "/chu-quan/tong-ket";
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation");
-    expect(within(nav).getByRole("link", { name: "Tổng quan" }).getAttribute("aria-current")).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Quản lý hôm nay" }).getAttribute("aria-current")).toBeNull();
     const tongKet = within(nav).getByRole("link", { name: "Tổng kết" });
     expect(tongKet.getAttribute("href")).toBe("/chu-quan/tong-ket");
     expect(tongKet.getAttribute("aria-current")).toBe("page");
@@ -130,7 +125,7 @@ describe("khung chủ quán", () => {
     for (const [ten, cacTrang] of cacNhom) {
       const nut = moNhom(nav, ten);
       expect(nut.getAttribute("aria-expanded")).toBe("true");
-      expect(within(nav).getAllByRole("link")).toHaveLength(4 + cacTrang.length);
+      expect(within(nav).getAllByRole("link")).toHaveLength(3 + cacTrang.length);
       for (const trang of cacTrang) expect(within(nav).getByRole("link", { name: trang })).toBeTruthy();
     }
     expect(within(nav).getByRole("button", { name: "Bán hàng" }).getAttribute("aria-expanded")).toBe("false");
@@ -175,19 +170,18 @@ describe("khung chủ quán", () => {
     moKhung(200, phien(false));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/quay"));
     expect(screen.queryByRole("navigation")).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Tổng quan" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Nội dung trang" })).toBeNull();
   });
 
   it("401 unauthenticated: chuyển về /dang-nhap, không hiện nav hay nội dung con", async () => {
     moKhung(401, { code: "unauthenticated" });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
     expect(screen.queryByRole("navigation")).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Tổng quan" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Nội dung trang" })).toBeNull();
   });
 
   it("mọi mục có page.tsx thật; phát hiện route giả trong bản sao", () => {
     expect(mucChuQuan).toEqual([
-      { nhan: "Tổng quan", route: "/chu-quan", nhom: "truc_tiep" },
       { nhan: "Quản lý hôm nay", route: "/chu-quan/hom-nay", nhom: "truc_tiep" },
       { nhan: "Vận hành", route: "/chu-quan/van-hanh", nhom: "truc_tiep" },
       { nhan: "Tổng kết", route: "/chu-quan/tong-ket", nhom: "truc_tiep" },

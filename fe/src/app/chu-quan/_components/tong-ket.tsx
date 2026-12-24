@@ -2,7 +2,7 @@
 // Trang Tổng kết của chủ quán (P4A-03, shop-facts §8.6). Ngày xem đi trên URL, mặc định là sale_date backend trả —
 // không dựng từ đồng hồ máy; mọi số là số backend trả, không cộng trừ (ADR-086); món và người giữ thứ tự backend.
 // T-407 (chủ repo 2026-12-07): không bày supply_reminders — đó là số của lúc này, không của ngày đang xem; thay bằng
-// dòng dẫn sang khối Nguyên liệu ở Tổng quan, và có lối về tổng quan kỳ.
+// dòng dẫn sang khối Nguyên liệu ở Quản lý hôm nay, và có lối về trang ấy (T-555: trang Tổng quan cũ đã bỏ).
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -57,7 +57,7 @@ export function TrangTongKet() {
   return <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <h1 className="text-2xl font-semibold">Tổng kết</h1>
-      <Link href="/chu-quan" className="text-sm underline">Về tổng quan kỳ</Link>
+      <Link href="/chu-quan/hom-nay" className="text-sm underline">Về Quản lý hôm nay</Link>
     </div>
     <div className="space-y-2">
       <Label htmlFor="ngay-ban">Ngày bán</Label>
@@ -109,7 +109,7 @@ export function TrangTongKet() {
     </div>}
     {data && <p className="text-sm text-muted-foreground">
       Nguyên liệu sắp hết là số của lúc này, không theo ngày đang xem: xem khối{" "}
-      <Link href={`/chu-quan#${KHOI_NGUYEN_LIEU}`} className="underline">Nguyên liệu</Link> ở Tổng quan.
+      <Link href={`/chu-quan/hom-nay#${KHOI_NGUYEN_LIEU}`} className="underline">Nguyên liệu</Link> ở Quản lý hôm nay.
     </p>}
   </div>;
 }

@@ -1,5 +1,5 @@
 "use client";
-// TQ3-04 (ADR-175): khối *Thời tiết* của Tổng quan — hôm nay chỉ đọc, ngày mai chạm mở ngăn ghi. Form, hook và luật gửi là của
+// TQ3-04 (ADR-175): khối *Thời tiết* của Quản lý hôm nay — hôm nay chỉ đọc, ngày mai chạm mở ngăn ghi. Form, hook và luật gửi là của
 // ThoiTietNgayMai (thoi-tiet.tsx, QLN-12), không có bản hai.
 
 import { Cloud, CloudRain, Droplets, Snowflake, Sun, Wind, type LucideIcon } from "lucide-react";

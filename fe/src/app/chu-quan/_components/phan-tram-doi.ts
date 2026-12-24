@@ -1,6 +1,6 @@
 // TQ-10: phép phần trăm thay đổi so với kỳ trước — ADR-149 điểm 3 giao phép này cho FE. Đây là phép duy nhất trên số
 // tiền ở trình duyệt; mọi số tiền khác hiện nguyên số backend trả. Kỳ trước <= 0 ⇒ không so (null).
-// Làm tròn tới số nguyên gần nhất, nửa xa 0 (thiết kế Claude Code 2026-12-03, ghi ở 01-khung-fe.md §2 dòng /chu-quan).
+// Làm tròn tới số nguyên gần nhất, nửa xa 0 (thiết kế Claude Code 2026-12-03, ghi ở 01-khung-fe.md §2 dòng /chu-quan/hom-nay).
 // Tính bằng BigInt để không lệch ở số lớn (rà độc lập TQ-13, 2026-12-04: 360,5% từng ra 360 qua số thực).
 const KHONG = BigInt(0);
 const MOT = BigInt(1);

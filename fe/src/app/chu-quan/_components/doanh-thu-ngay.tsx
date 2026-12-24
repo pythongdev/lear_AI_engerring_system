@@ -12,6 +12,7 @@ import { loiTongKetKy, useTongKetKy, type TongKetKyData } from "./du-lieu-tong-k
 import { usePha, useTongQuan } from "./du-lieu-tong-quan";
 import type { Pha } from "./du-lieu-hom-nay";
 import { DongSo, KhoiNgay, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { cauDeXuat } from "./khoi-de-xuat-ky";
 import { dinhDangTien, duongSoNgay, tenKenh } from "./khoi-doanh-thu-ky";
 import { leChu } from "./khung-trang";
 import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
@@ -22,6 +23,14 @@ function soHomQua(d: TongKetKyData, pha: Pha | null): string {
   if (pha !== "cuoi") return `Hôm qua cả ngày bán ${dinhDangTien(qua)}.`;
   if (phanTramDoi(nay, qua) === null) return "Hôm qua không có doanh thu để so.";
   return `Tiền ${chuPhanTram(nay, qua)} so với hôm qua (${dinhDangTien(qua)}).`;
+}
+
+/** Kênh bán giảm nhiều so với hôm qua: luật R2 của backend, màn không đặt ngưỡng. Hôm qua là cả ngày bán nên ngoài ngăn chỉ nói từ 11:00. */
+function KenhGiam({ d, pha }: { d: TongKetKyData; pha: Pha | null }) {
+  const r2 = d.proposals.find((p) => p.rule_code === "R2");
+  if (!r2) return null;
+  const cau = cauDeXuat(r2, d);
+  return <p className="text-sm">{pha === "cuoi" ? "So với hôm qua" : "So với cả ngày hôm qua"}, {cau.charAt(0).toLowerCase()}{cau.slice(1)}</p>;
 }
 
 function NhanTien({ d, pha }: { d: TongKetKyData; pha: Pha | null }) {
@@ -43,11 +52,13 @@ function BanNhieuNhat({ d }: { d: TongKetKyData }) {
 const tieuDeNho = "pt-3 text-base font-semibold";
 function NganDaBan({ d, dong }: { d: TongKetKyData; dong: () => void }) {
   const tongQuan = useTongQuan().data;
+  const pha = usePha();
   const { items, combos } = d.current.best_sellers;
   return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Đã bán hôm nay" className="sm:max-w-lg"
     moTa={`${dinhDangTien(d.current.revenue.total_vnd)}, ${d.current.order_count} đơn, ngày ${ngayDu(d.period.to)}.`}>
     <h3 className={tieuDeNho}>Theo kênh bán</h3>
     <ul aria-label="Theo kênh bán" className="divide-y">{d.current.by_channel.map((k) => <DongSo key={k.group_code} ten={tenKenh[k.group_code]} so={dinhDangTien(k.total_vnd)} />)}</ul>
+    <KenhGiam d={d} pha={pha} />
     <p className="text-sm text-muted-foreground">Đơn ở đây là hoá đơn: một phiên bàn là một hoá đơn, bàn đang ăn chưa thu tiền thì chưa có. Tiền là số sau hoàn.</p>
     {tongQuan ? <ul aria-label="Tiền tạm tính" className="divide-y border-t"><DongSo ten={tongQuan.provisional_sales.name}
       phu="Cộng các suất đã ra hết, chưa đối soát" so={dinhDangTien(tongQuan.provisional_sales.amount_vnd)} /></ul>
@@ -75,6 +86,7 @@ export function DoanhThuNgay() {
         <div className="p-3">
           <p className="text-3xl font-bold tabular-nums tracking-tight [overflow-wrap:anywhere]">{dinhDangTien(d.current.revenue.total_vnd)}</p>
           <p className="text-sm text-muted-foreground">{d.current.order_count} đơn. {soHomQua(d, pha)}</p>
+          {pha === "cuoi" && <KenhGiam d={d} pha={pha} />}
         </div>
         <BanNhieuNhat d={d} />
         <NutMoNgan onClick={() => setMo(true)}>Từng món và từng kênh bán</NutMoNgan>

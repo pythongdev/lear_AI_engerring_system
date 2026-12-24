@@ -1,4 +1,4 @@
-// TQ3-04: *Con người* (ai đến, ai hẹn, ai nghỉ) và *Thời tiết* trên Tổng quan. Nguồn lỗi không thành *chưa tick*; máy chỉ đếm, không chấm điểm.
+// TQ3-04: *Con người* (ai đến, ai hẹn, ai nghỉ) và *Thời tiết* trên Quản lý hôm nay. Nguồn lỗi không thành *chưa tick*; máy chỉ đếm, không chấm điểm.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 

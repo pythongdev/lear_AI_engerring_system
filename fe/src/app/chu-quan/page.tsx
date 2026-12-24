@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { TrangTongQuan } from "./_components/tong-quan";
+type SearchParams = Promise<{ ky?: string | string[] }>;
 
-export const metadata: Metadata = { title: "Chủ quán" };
-
-export default function Page() {
-  return <TrangTongQuan />;
+// T-555: trang Tổng quan cũ đã bỏ. `/chu-quan` vẫn là tên khung và nơi đăng nhập xong vào, nên chuyển tiếp ở đây; link cũ giữ kỳ tuần, tháng.
+export default async function Page({ searchParams }: { searchParams: SearchParams }) {
+  const { ky } = await searchParams;
+  redirect(ky === "tuan" || ky === "thang" ? `/chu-quan/hom-nay?ky=${ky}` : "/chu-quan/hom-nay");
 }

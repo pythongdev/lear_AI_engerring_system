@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useId, type ReactNode } from "react";
 
@@ -9,22 +8,22 @@ import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 
 import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-tong-ket-ky";
 import { KhoiDeXuatKy, TomTatKy } from "./khoi-de-xuat-ky";
-import { duongSoNgay, KhoiDoanhThuKy } from "./khoi-doanh-thu-ky";
+import { KhoiDoanhThuKy } from "./khoi-doanh-thu-ky";
 import { KhoiHieuQuaKy, KhoiNguoiLamTrongKy } from "./khoi-nguoi-lam-ky";
 import { KhoiNguyenLieuDaDungKy } from "./khoi-nguyen-lieu-ky";
 import { leChu } from "./khung-trang";
 
+const TEN = "Tuần này, tháng này";
+// Kỳ một ngày không ở đây: trang có khối riêng cho ngày bán (T-551, T-555).
 const cacKy = [
-  { ky: "ngay", period: "day", ten: "Hôm nay" },
   { ky: "tuan", period: "week", ten: "Tuần này" },
   { ky: "thang", period: "month", ten: "Tháng này" },
 ] as const;
 
-// Kỳ đang xem đọc từ `?ky=` — thiếu hay lạ ⇒ day. Dùng chung với vùng Cần chú ý để hai nơi cùng một khoá đọc.
-export function kyTheoUrl(ky: string | null): SummaryPeriodCode {
-  return cacKy.find((muc) => muc.ky === ky)?.period ?? "day";
+// Kỳ đang xem đọc từ `?ky=` — thiếu hay lạ ⇒ tuần.
+function kyTheoUrl(ky: string | null): SummaryPeriodCode {
+  return cacKy.find((muc) => muc.ky === ky)?.period ?? "week";
 }
-export function tenKy(period: SummaryPeriodCode) { return cacKy.find((muc) => muc.period === period)?.ten ?? ""; }
 
 // SaleDate đã là ngày bán của quán: chỉ đổi cách viết, không tính khoảng ngày. Thứ trong tuần đọc theo UTC của chính
 // chuỗi ngày (không theo đồng hồ máy), nên không lệch ngày dù máy ở múi giờ nào (TQG-06).
@@ -39,41 +38,37 @@ export function dongKy(ky: { from: string; to: string; days: number; previous_fr
   return `${nay} · so với ${khoang(ky.previous_from, ky.previous_to)}`;
 }
 
-/** Nơi bày phần kỳ: đường của trang, và có kỳ *Hôm nay* hay không. Trang có khối riêng cho ngày thì chỉ tuần và tháng (T-551). */
-export type NoiBay = { duong: string; ten: string; coNgay: boolean };
-const TREN_TONG_QUAN: NoiBay = { duong: "/chu-quan", ten: "Tổng kết theo kỳ", coNgay: true };
-
-// TQG-06: nút ba đoạn liền (bản thiết kế `BoChonKy`); vẫn `role="group"` + `aria-pressed` như BoChonLocCham.
-export function BoChonKy({ period, tren = TREN_TONG_QUAN }: { period: SummaryPeriodCode; tren?: NoiBay }) {
+// TQG-06: nút liền đoạn (bản thiết kế `BoChonKy`); vẫn `role="group"` + `aria-pressed` như BoChonLocCham. Phần kỳ ở cuối trang nên
+// đổi kỳ không cuộn lên đầu.
+function BoChonKy({ period }: { period: SummaryPeriodCode }) {
   const router = useRouter();
-  return <div role="group" aria-label="Chọn kỳ tổng kết" className={`grid w-full gap-1 rounded-xl bg-muted p-1 sm:w-90 ${tren.coNgay ? "grid-cols-3" : "grid-cols-2"}`}>
-    {cacKy.filter((muc) => tren.coNgay || muc.period !== "day").map((muc) => {
+  return <div role="group" aria-label="Chọn kỳ tổng kết" className="grid w-full grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:w-90">
+    {cacKy.map((muc) => {
       const chon = muc.period === period;
       return <Button key={muc.ky} type="button" variant="ghost" aria-pressed={chon}
         className={`min-h-11 font-semibold ${chon ? "bg-card text-foreground shadow-sm hover:bg-card dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary" : "text-muted-foreground"}`}
-        onClick={() => router.replace(`${tren.duong}?ky=${muc.ky}`, ...(tren.coNgay ? [] : [{ scroll: false }]))}>{muc.ten}</Button>;
+        onClick={() => router.replace(`/chu-quan/hom-nay?ky=${muc.ky}`, { scroll: false })}>{muc.ten}</Button>;
     })}
   </div>;
 }
 
 // T-510 (bản thử 2, chỗ đổi 5): tiêu đề và bộ chọn kỳ cùng một hàng từ 640 px.
-function DauKy({ id, ten, children }: { id: string; ten: string; children?: ReactNode }) {
+function DauKy({ id, children }: { id: string; children?: ReactNode }) {
   return <div className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${leChu}`}>
-    <h2 id={id} className="text-xl font-semibold">{ten}</h2>
+    <h2 id={id} className="text-xl font-semibold">{TEN}</h2>
     {children}
   </div>;
 }
 
-function NoiDungTongKetKy({ id, tren }: { id: string; tren: NoiBay }) {
+function NoiDungTongKetKy({ id }: { id: string }) {
   const thamSo = useSearchParams();
-  const theoUrl = kyTheoUrl(thamSo.get("ky"));
-  const period = theoUrl === "day" && !tren.coNgay ? "week" : theoUrl;
+  const period = kyTheoUrl(thamSo.get("ky"));
   const query = useTongKetKy(period);
   const data = query.data;
   const ky = data?.period;
 
   return <div className="space-y-3">
-    <DauKy id={id} ten={tren.ten}><BoChonKy period={period} tren={tren} /></DauKy>
+    <DauKy id={id}><BoChonKy period={period} /></DauKy>
     <KhoiTrangThaiDoc dangTaiLanDau={query.isPending} chuTai="Đang đọc tổng kết kỳ…"
       dangCapNhat={!!data && query.isFetching} chuCapNhat="Đang cập nhật…"
       className={leChu} classNameCapNhat="text-sm text-muted-foreground"
@@ -87,9 +82,6 @@ function NoiDungTongKetKy({ id, tren }: { id: string; tren: NoiBay }) {
     <div aria-live="polite" aria-atomic="true" className={leChu}>
       {ky && <p className="text-sm text-muted-foreground">{dongKy(ky)}</p>}
     </div>
-    {ky && period === "day" && <p className={`text-sm ${leChu}`}>
-      <Link href={duongSoNgay(ky.from)} className="inline-flex min-h-11 items-center underline">Xem sổ ngày này</Link>
-    </p>}
     {data?.current.order_count === 0 && <p className={leChu}>Kỳ này chưa có đơn nào.</p>}
     {data && <TomTatKy data={data} />}
     {/* T-510 (chỗ đổi 6): từ 1024 px hai cột — doanh thu, người làm | nguyên liệu, hiệu quả, đề xuất. */}
@@ -107,9 +99,9 @@ function NoiDungTongKetKy({ id, tren }: { id: string; tren: NoiBay }) {
   </div>;
 }
 
-export function TongKetKy({ tren = TREN_TONG_QUAN }: { tren?: NoiBay } = {}) {
+export function TongKetKy() {
   const id = useId();
   return <section aria-labelledby={id} className="border-t pt-6">
-    <Suspense fallback={<><DauKy id={id} ten={tren.ten} /><p role="status">Đang đọc tổng kết kỳ…</p></>}><NoiDungTongKetKy id={id} tren={tren} /></Suspense>
+    <Suspense fallback={<><DauKy id={id} /><p role="status">Đang đọc tổng kết kỳ…</p></>}><NoiDungTongKetKy id={id} /></Suspense>
   </section>;
 }

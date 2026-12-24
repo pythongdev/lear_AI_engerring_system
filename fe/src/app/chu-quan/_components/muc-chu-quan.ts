@@ -1,7 +1,6 @@
 // Danh sách DUY NHẤT các trang và nhóm điều hướng của khung chủ quán (P4A-01, T-335). Mỗi bước thêm mục của mình cùng lượt dựng trang;
 // test chu-quan.test.tsx đỏ khi một mục trỏ tới route chưa có page.tsx.
 export const mucChuQuan = [
-  { nhan: "Tổng quan", route: "/chu-quan", nhom: "truc_tiep" },
   { nhan: "Quản lý hôm nay", route: "/chu-quan/hom-nay", nhom: "truc_tiep" },
   { nhan: "Vận hành", route: "/chu-quan/van-hanh", nhom: "truc_tiep" },
   { nhan: "Tổng kết", route: "/chu-quan/tong-ket", nhom: "truc_tiep" },

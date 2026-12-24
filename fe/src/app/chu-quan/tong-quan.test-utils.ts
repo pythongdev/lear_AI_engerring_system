@@ -1,4 +1,4 @@
-// Dữ liệu và backend giả cho test các khối của Tổng quan (lane TQ3). Không phải file test — không chạy riêng. Số là minh hoạ.
+// Dữ liệu và backend giả cho test các khối của Quản lý hôm nay (lane TQ3). Không phải file test — không chạy riêng. Số là minh hoạ.
 import type { ReactElement } from "react";
 
 import { voiBackend, type GoiDen } from "@/components/tai-khoan/test-utils";

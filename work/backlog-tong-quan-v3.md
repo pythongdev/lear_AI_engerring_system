@@ -12,16 +12,18 @@ lời *bàn đợi 10 phút*.
 <a id="luot-sau"></a>
 ## Lượt sáu 2026-12-24 (T-551) — đích đổi sang *Quản lý hôm nay*, đọc trước mọi phần dưới
 
-Chủ repo thôi làm trang Tổng quan, muốn `/chu-quan/hom-nay` giống bản thử v3 ([ADR-175][adr] *Sửa đổi 2026-12-24*). Từ đây, chỗ nào trong
+Chủ repo thôi làm trang Tổng quan, muốn `/chu-quan/hom-nay` giống bản thử v3 ([ADR-175][adr] *Sửa đổi 2026-12-24*); cùng ngày trang cũ đã bỏ,
+`/chu-quan` chuyển thẳng sang trang mới (T-555). Từ đây, chỗ nào trong
 sổ nói *Tổng quan*, `/chu-quan` hay `tong-quan.tsx` là nơi **đặt khối** thì đọc là *Quản lý hôm nay*, `/chu-quan/hom-nay`, `hom-nay.tsx`; test
 đặt ở `fe/src/app/chu-quan/hom-nay/`. Phần backend không đổi.
 
 - **T-551 đã dựng** thứ tự v3 bằng khối của TQ3-01…TQ3-04, cùng *Giờ có khách* (mức thường), *Hiệu quả hôm nay* và phần kỳ hai nút.
 - **TQ3-05** còn: bày đủ không gập, ngăn *Số người từng ngày*, ngăn *Đã nhập, đã dùng*. A1 đã xong ở trang mới; A5 bỏ, vì đã ở chính trang ấy.
 - **TQ3-13** còn: cột hôm nay chồng cột thường. **TQ3-14** thêm khối *Chuẩn bị ngày mai* sau *Thời tiết*, và nối bước *Đặt số tối thiểu cho mai*.
-- **TQ3-15** còn ba ô đầu khối và đề xuất theo ngày; giữ thẻ đánh giá từng người của trang. `CanChuY` không có ở trang mới nên A3 bỏ.
+- **TQ3-15** còn ba ô đầu khối và đề xuất theo ngày; giữ thẻ đánh giá từng người của trang. A3 đã xong ở T-555: `CanChuY` đã gỡ, mỗi cờ của nó
+  có chỗ báo ở trang mới và một ca trong `canh-bao.test.tsx`.
 - **TQ3-22, TQ3-23** thêm cột *Về*, *Tiền công* vào `ConNguoi`, tiền vào `NguyenLieuNgay`, và khối *Lời lãi trong ngày* ngay sau `ConNguoi`.
-- **TQ3-16** nghiệm thu `/chu-quan/hom-nay`. Bỏ hay chuyển hướng `/chu-quan` là câu chủ repo chưa trả lời; bước nào cũng không tự làm.
+- **TQ3-16** nghiệm thu `/chu-quan/hom-nay`. Câu *bỏ hay chuyển hướng `/chu-quan`* đã có lời: chuyển thẳng (chủ repo 2026-12-24, làm ở T-555).
 
 <a id="luot-bon"></a>
 ## Lượt bốn và năm 2026-12-23 (T-532, T-533) — đọc trước khi nhận bước
@@ -84,7 +86,7 @@ FE không cộng tiền, không đoán số bánh, không chép ngưỡng luật
 ## Bảng đối chiếu
 
 Đối chiếu ngày **2026-12-23** trên nền `73517646`, đọc [hợp đồng][api] `0.123.0` và
-`fe/src/app/chu-quan/_components/` (`tong-quan.tsx`, `can-chu-y.tsx`, `tong-ket-ky.tsx`, `khoi-*.tsx`, `du-lieu-hom-nay.ts`).
+`fe/src/app/chu-quan/_components/` (`hom-nay.tsx`, `tong-ket-ky.tsx`, `khoi-*.tsx`, `du-lieu-hom-nay.ts`).
 
 | Khối v3 (`data-component`) | API | FE thật hôm nay | Bước |
 |---|---|---|---|
@@ -352,18 +354,17 @@ hợp đồng và type như TQ3-06.
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `hom-nay.tsx`, `du-lieu-hom-nay.ts`, `form-toi-thieu.tsx`.
 
 <a id="tq3-15"></a>
-## TQ3-15 — *Hiệu quả và đề xuất*; bỏ khối *N việc cần để ý*
+## TQ3-15 — *Hiệu quả và đề xuất* theo ngày
 
-**Vì sao.** Đề xuất theo ngày là chỗ cuối cùng nhận việc của khối bị bỏ.
+**Vì sao.** Trang chưa có ba số hiệu quả và bảy đề xuất của ngày. Khối *N việc cần để ý* đã gỡ ở T-555.
 
 **Acceptance.**
 - A1 — Ba ô tiền mỗi người · đơn mỗi người (số backend của `period=day`) · việc giao xong. `null` là *Chưa tính được*. Test.
 - A2 — Đề xuất theo thứ tự backend, câu ghép ở FE từ `rule_code` và `params`, mỗi câu mở đúng ngăn hoặc trang căn cứ; không có thì *Không có gì
   phải để ý thêm.*; luôn có câu *Đề xuất là gợi ý, chủ quán quyết.* FE không giữ ngưỡng nào. Test đủ bảy mã.
-- A3 — Lập bảng từng cờ `CanChuY` đang báo → nhãn hoặc câu nào thay (ghi vào bàn giao), mỗi dòng một test; đủ bảng mới gỡ `CanChuY`,
-  `can-chu-y.tsx` và neo `ln-*`. Ax-1…Ax-3.
+- A3 — ~~Bảng cờ của `CanChuY` rồi gỡ nó~~ đã xong 2026-12-24 ở T-555; bước này chỉ giữ `canh-bao.test.tsx` xanh. Ax-1…Ax-3.
 
-**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `can-chu-y.tsx`, `khoi-nguoi-lam-ky.tsx`, `khoi-de-xuat-ky.tsx`.
+**Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `khoi-nguoi-lam-ky.tsx`, `khoi-de-xuat-ky.tsx`.
 
 <a id="tq3-16"></a>
 ## TQ3-16 — Nghiệm thu so với v3, đóng lane
@@ -372,7 +373,8 @@ hợp đồng và type như TQ3-06.
 - A1 — Chạy trang thật trên dữ liệu bán thử, 390 px sáng · tối và 1280 px, ba lúc xem, từng nguồn lỗi; đi hết bảng đối chiếu, mỗi dòng *khớp*
   hoặc *khác, vì sao*. Đo tràn ngang, nút ≥ 44 px, focus của mọi ngăn.
 - A2 — Đối chiếu số trên trang với phản hồi API cùng lúc đọc; tiền ngày bằng tổng bốn kênh.
-- A3 — Dòng §1 · §2 · §4 viết lại thành một mô tả v3, bỏ câu cũ; hàm và component chết đã gỡ; sổ chuyển sang `work/backlog_done/`, sửa dòng §2
+- A3 — Dòng §1 · §2 · §4 viết lại thành một mô tả v3, bỏ câu cũ, gộp hai dòng `/chu-quan/hom-nay` của §2; hàm và component chết đã gỡ (trang cũ và
+  chuyển hướng đã xong ở T-555); sổ chuyển sang `work/backlog_done/`, sửa dòng §2
   của `CLAUDE.md`. `./scripts/gate.sh` xanh.
 
 **Ai làm.** Claude; L1, **sau TQ3-23**. **Scope.** `fe/src/app/chu-quan/`, `docs/product/4-fe/01-khung-fe.md`, `CLAUDE.md`, `work/`.

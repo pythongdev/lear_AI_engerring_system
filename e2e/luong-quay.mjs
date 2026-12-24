@@ -41,7 +41,7 @@ export async function luongQuay(chung) {
     const dem = await goiApi(quay, "POST", "/cash-counts", xap(DAU_KET + chung.tienMat));
     dung(dem.status === 201, "đếm két 201", dem);
     const ngayBan = dem.body.sale_date;
-    await dangNhap(chu, "chu@quan.test", "chuquan123", { toi: "/chu-quan" });
+    await dangNhap(chu, "chu@quan.test", "chuquan123", { toi: "/chu-quan/hom-nay" });
     const so = await goiApi(chu, "GET", `/sale-days/${ngayBan}/cash-reconciliation`);
     dung(so.status === 200 && so.body.expected_vnd === chung.tienMat && so.body.opening_float_vnd === DAU_KET && so.body.gap_vnd === 0,
       `tiền mặt bán ${chung.tienMat}, đầu két ${DAU_KET}, lệch 0`, so);

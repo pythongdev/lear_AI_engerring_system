@@ -3,7 +3,8 @@
 // (01-khung-fe.md §2, 02-thoi-gian-ngay-ban.md); mọi số tiền là số backend trả, frontend không cộng trừ (ADR-086);
 // món và người giữ đúng thứ tự backend, người làm là số đếm — không chấm điểm, không xếp hạng (shop-facts §8.6);
 // nhắc kiểm tra nguyên liệu là kết quả hiện tại, không phải ảnh của ngày đang xem (hợp đồng 0.40.0) — vì thế T-407
-// (chủ repo 2026-12-07) bỏ khối ấy khỏi sổ một ngày, thay bằng dòng dẫn sang Tổng quan, và thêm lối về tổng quan kỳ.
+// (chủ repo 2026-12-07) bỏ khối ấy khỏi sổ một ngày, thay bằng dòng dẫn sang khối Nguyên liệu, và thêm lối về trang có khối ấy;
+// T-555 (chủ repo 2026-12-24): trang ấy là Quản lý hôm nay, trang Tổng quan cũ đã bỏ.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -168,13 +169,13 @@ describe("trang tổng kết theo ngày bán", () => {
     await screen.findByRole("region", { name: "Doanh thu" });
     expect(screen.queryByRole("region", { name: "Cảnh báo sắp hết" })).toBeNull();
     expect(document.body.textContent ?? "").not.toMatch(/Bột gạo/);
-    expect(screen.getByRole("link", { name: "Nguyên liệu" }).getAttribute("href")).toBe("/chu-quan#nguyen-lieu");
+    expect(screen.getByRole("link", { name: "Nguyên liệu" }).getAttribute("href")).toBe("/chu-quan/hom-nay#nguyen-lieu");
   });
 
-  it("T-407: có lối về tổng quan kỳ", async () => {
+  it("T-407: có lối về Quản lý hôm nay", async () => {
     moTrang();
     await screen.findByRole("region", { name: "Doanh thu" });
-    expect(screen.getByRole("link", { name: "Về tổng quan kỳ" }).getAttribute("href")).toBe("/chu-quan");
+    expect(screen.getByRole("link", { name: "Về Quản lý hôm nay" }).getAttribute("href")).toBe("/chu-quan/hom-nay");
   });
 
   it("ngày trên URL sai: backend từ chối, trang báo ngày không hợp lệ", async () => {

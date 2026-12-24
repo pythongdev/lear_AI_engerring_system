@@ -1,4 +1,4 @@
-// TQ3-01 — khối *Lúc này* của Tổng quan: bàn đang ăn, bánh còn thiếu, ngăn ba tab, ngăn Số tối thiểu. Các ca của bốn thẻ số và ba danh
+// TQ3-01 — khối *Lúc này* của Quản lý hôm nay: bàn đang ăn, bánh còn thiếu, ngăn ba tab, ngăn Số tối thiểu. Các ca của bốn thẻ số và ba danh
 // sách gập cũ (P4A-02, TQG-03, TQG-04) dời về đây. Giữ: nguồn lỗi không thành 0, bản cũ kèm mốc, một lần bấm một lời gửi, field vào ô.
 import { focusManager } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
@@ -58,7 +58,7 @@ describe("khối Lúc này", () => {
     });
 
   it("hết giờ, không còn phiên: một câu, không bày số 0; còn phiên thì vẫn bày bàn ấy", async () => {
-    mo(<LucNay />, { "/owner-overview": tongQuan({ read_at: HET_GIO }), "/service-board": bang({ sessions: [], read_at: HET_GIO }) });
+    mo(<LucNay />, { "/owner-overview": tongQuan({ read_at: HET_GIO, missing_portions: { status: "available", read_at: HET_GIO, rows: [] } }), "/service-board": bang({ sessions: [], read_at: HET_GIO }) });
     expect(await screen.findByText("Không còn bàn nào đang ăn, bếp không còn món nào phải làm.")).toBeTruthy();
     expect(screen.queryByText("Bàn đang ăn")).toBeNull();
     cleanup();
@@ -181,7 +181,7 @@ describe("tiến độ và ngăn Số tối thiểu", () => {
     }
   });
 
-  it("một PUT tới ngày bán backend trả, bấm hai lần vẫn một lần gửi, rồi đọc lại tổng quan", async () => {
+  it("một PUT tới ngày bán backend trả, bấm hai lần vẫn một lần gửi, rồi đọc lại số của ngày", async () => {
     const goi = mo(<LucNay />, { "PUT /daily-minimums/2026-10-19": { sale_date: "2026-10-19", minimum_banh: 300, minimum_workers: 6, person_id: 1, created_at: "2026-10-19T06:30:00Z" } });
     const ngan = await moForm();
     fireEvent.change(within(ngan).getByLabelText("Số bánh tối thiểu"), { target: { value: "300" } });

@@ -11,10 +11,9 @@ import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import type { components } from "@/lib/api/schema";
 import { SHOP_DELIVERY_HOURS } from "@/lib/seo";
 
-import { khoiLucNay, lyDoChuaCo } from "./can-chu-y";
 import { cotVanHanh, tenCot, type ThuVanHanh } from "./cot-van-hanh";
-import { phaTu, type Pha } from "./du-lieu-hom-nay";
-import { useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
+import { khoiLucNay, phaTu, type Pha } from "./du-lieu-hom-nay";
+import { lyDoChuaCo, useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
 import { useBangVanHanh, useHangCho, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { FormToiThieu } from "./form-toi-thieu";
 import { DongMoNgan, DongSo, gioPhut, KhoiNgay, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
@@ -215,6 +214,15 @@ function DangAn({ b, moNgan }: { b: BangVanHanh; moNgan: () => void }) {
   </div>;
 }
 
+/** Phần khách đã đặt mà bếp chưa ra và ô bàn ở trên không đếm tới; không còn phần nào thì không bày hàng. */
+function DongConThieu({ ten, rows, moNgan }: { ten: string; rows: Phan[]; moNgan: () => void }) {
+  const gom = new Map<string, number>();
+  for (const r of rows) gom.set(r.component_name, (gom.get(r.component_name) ?? 0) + r.quantity);
+  if (gom.size === 0) return null;
+  return <div><DongMoNgan onClick={moNgan} chinh={`${ten} còn thiếu ${[...gom.values()].reduce((a, b) => a + b, 0)} phần`}
+    phu={[...gom].map(([mon, so]) => `${so} ${mon.toLowerCase()}`).join(", ")} /></div>;
+}
+
 export function LucNay() {
   const bang = useBangVanHanh();
   const tongQuan = useTongQuan();
@@ -223,19 +231,24 @@ export function LucNay() {
   const d = tongQuan.data;
   const moc = d?.read_at ?? b?.read_at;
   const pha = moc ? phaTu(moc) : null;
+  const thieu = d?.missing_portions.rows.filter((r) => r.quantity > 0);
   return <KhoiNgay id="luc-nay" ma="LucNay" ten="Lúc này" nhan={pha && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>}>
     <div id={khoiLucNay.conThieu} className="scroll-mt-4 space-y-3">
       {bang.isPending && <p role="status" className={leChu}>Đang đọc tình hình bàn…</p>}
       {bang.isError && <LoiNguon>{b ? `Không đọc được tình hình bàn mới. Đang hiện bản đọc lúc ${gioPhut(b.read_at)}.`
         : "Chưa đọc được tình hình bàn, nên chưa biết bao nhiêu bàn đang ăn."}</LoiNguon>}
       {b && (b.sessions.length === 0 && pha === "cuoi"
-        ? <TheKhoi><p className="p-3">Không còn bàn nào đang ăn, bếp không còn món nào phải làm.</p>
+        ? <TheKhoi><p className="p-3">Không còn bàn nào đang ăn{thieu?.length === 0 && ", bếp không còn món nào phải làm"}.</p>
           <NutMoNgan onClick={() => setTab("mon")}>Món đã ra và đơn hẹn giờ</NutMoNgan></TheKhoi>
         : <DangAn b={b} moNgan={() => setTab("mon")} />)}
-      {tongQuan.isPending && <p role="status" className={leChu}>Đang đọc tổng quan…</p>}
+      {tongQuan.isPending && <p role="status" className={leChu}>Đang đọc tiến độ của ngày…</p>}
       {tongQuan.isError && <LoiNguon>{d ? `Không đọc được bản mới. Đang hiện bản đọc lúc ${gioPhut(d.read_at)} của ngày bán ${ngayDu(d.sale_date)}.`
-        : "Không đọc được tổng quan."}</LoiNguon>}
-      {d && <TheKhoi><TienDo d={d} /></TheKhoi>}
+        : "Chưa đọc được tiến độ của ngày và phần của đơn giao hàng."}</LoiNguon>}
+      {d && <TheKhoi>
+        {!b && bang.isError && <DongConThieu ten="Khách tại quán" rows={thieu?.filter((r) => r.group === "in_store") ?? []} moNgan={() => setTab("mon")} />}
+        <DongConThieu ten="Đơn giao, đến lấy, đặt trước" rows={thieu?.filter((r) => r.group === "online") ?? []} moNgan={() => setTab("hen")} />
+        <TienDo d={d} />
+      </TheKhoi>}
     </div>
     {tab && <NganTungBan tab={tab} doiTab={setTab} dong={() => setTab(null)} />}
   </KhoiNgay>;

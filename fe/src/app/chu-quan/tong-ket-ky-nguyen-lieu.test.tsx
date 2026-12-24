@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
-import Page from "./page";
+import { TongKetKy } from "./_components/tong-ket-ky";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
 type Thu = TongKet["supply"][number];
@@ -14,14 +14,9 @@ type GoiDen = { method: string; path: string; body: unknown };
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-  usePathname: () => "/chu-quan",
+  usePathname: () => "/chu-quan/hom-nay",
   useSearchParams: () => new URLSearchParams(),
 }));
-// Ca ở đây chỉ kiểm phần tổng kết kỳ; phần Lúc này có test riêng ở tong-quan.test.tsx.
-vi.mock("./_components/tong-quan", async () => {
-  const { TongKetKy } = await import("./_components/tong-ket-ky");
-  return { TrangTongQuan: () => <TongKetKy /> };
-});
 
 afterEach(cleanup);
 
@@ -62,7 +57,7 @@ function voiBackend(supply: Thu[], traLoiGhi: () => TraLoi = () => ({ status: 20
     if (r === "mat-phan-hoi") throw new TypeError("Failed to fetch");
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };
-  render(<ApiProvider fetch={fetch}><Page /></ApiProvider>);
+  render(<ApiProvider fetch={fetch}><TongKetKy /></ApiProvider>);
   return goi;
 }
 describe("nguyên liệu trong kỳ", () => {

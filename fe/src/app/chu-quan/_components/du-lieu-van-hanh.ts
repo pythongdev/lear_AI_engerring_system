@@ -29,7 +29,7 @@ export function loiVanHanh(f: ApiFailure) {
   return `Hãy đọc lại. Mã: ${f.kind === "rejected" ? f.code : f.kind}.`;
 }
 
-// TQ3-01: Tổng quan đọc cùng cửa, cùng khoá nhưng không kéo theo chu kỳ (01-khung-fe.md §2 dòng /chu-quan).
+// TQ3-01: Quản lý hôm nay đọc cùng cửa, cùng khoá nhưng không kéo theo chu kỳ (01-khung-fe.md §2 dòng /chu-quan/hom-nay).
 export function useHangCho() {
   const api = useApi();
   return useQuery({ queryKey: ["counter/queue"], queryFn: async (): Promise<HangChoChuQuan> => {

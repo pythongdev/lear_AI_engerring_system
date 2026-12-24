@@ -675,6 +675,9 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
     expect(trangThai("Ghi thời tiết ngày mai").getByText("Chưa xong")).toBeTruthy();
     expect(trangThai("Đếm két").queryByText(/xong/)).toBeNull();
     expect(trangThai("Đếm két").getByRole("link").getAttribute("href")).toBe("/chu-quan/tong-ket");
+    // T-555: ô số tối thiểu ở ngay trang này, và cửa hiện có chỉ nhận số của ngày đang mở.
+    expect(trangThai("Đặt số tối thiểu cho mai").getByRole("link").getAttribute("href")).toBe("#ln-so-toi-thieu");
+    expect(trangThai("Đặt số tối thiểu cho mai").getByText(/sáng mai mới đặt được cho mai/)).toBeTruthy();
   });
 });
 
@@ -779,6 +782,12 @@ describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
   it("(4) đầu trang ghi thứ, ngày và giờ đọc backend trả", async () => {
     mo();
     expect(await screen.findByText("Thứ Bảy 12/12/2026, đọc lúc 05:30")).toBeTruthy();
+  });
+
+  it("(4) chưa đọc được lần nào thì đầu trang không bịa giờ đọc", async () => {
+    mo({ doc: (g) => g.path === "/owner-overview" ? { status: 500, body: { code: "internal_error" } } : undefined });
+    await screen.findByText(/Chưa đọc được ngày bán\. /);
+    expect(screen.queryByText(/đọc lúc/)).toBeNull();
   });
 
   it("T-551: hàng mở ngăn người làm nói đã xác nhận mấy người, còn mấy người chưa tick", async () => {

@@ -47,7 +47,6 @@ import { gioVietNam, ngayHien } from "./nhan-vien-hien-thi";
 const mocGio = (ms: number) => new Date(ms).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" });
 // Chuỗi thập phân backend ("0.8") chỉ đổi dấu chấm sang dấu phẩy, không đổi thành số.
 const luong = (chuoi: string, donVi: string | null) => `${chuoi.replace(".", ",")}${donVi ? ` ${donVi}` : ""}`;
-const KY_CUA_TRANG = { duong: "/chu-quan/hom-nay", ten: "Tuần này, tháng này", coNgay: false };
 
 /** Khối việc quản lý: vỏ chung của trang (KhoiNgay), thân có lề. */
 function Khoi({ id, ma, ten, nhan, children }: { id: string; ma: string; ten: string; nhan?: ReactNode; children: ReactNode }) {
@@ -106,6 +105,7 @@ export function TrangHomNay() {
   // QLN-17: số cho các dòng của *Cần làm bây giờ* — chỉ đếm dòng, so ngưỡng ngày đủ.
   const tinNgay = [...tinSong(gioDen.data?.arrival_notices ?? []).values()];
   const chuaXacNhan = tinNgay.filter((t) => t.confirmed_at === null);
+  const canKiem = supply.filter((s) => s.check_reminder);
   const canDeY = supply.filter((s) => ["duoi1", "het"].includes(mucDu(s.usage_estimate)));
   const wNay = ttNay.data?.weather_day;
   const tenTroi = wNay && wNay.codes.length > 0 ? wNay.codes.map((m) => tenThoiTiet[m]).join(", ") : null;
@@ -120,14 +120,15 @@ export function TrangHomNay() {
     { ma: "ket", nd: "Đếm két và đối soát ngày", sub: "xem ở Tổng kết ngày", den: "/chu-quan/tong-ket", xong: null },
     { ma: "nl", nd: "Ghi nguyên liệu nhập hôm nay", sub: "Khoản chi → Kho", den: "/chu-quan/khoan-chi", xong: null },
     { ma: "tt", nd: "Ghi thời tiết ngày mai", sub: "hiện ở việc giao ngày mai", den: neoKhoi.tt, xong: ttMai.data ? ttMai.data.weather_day !== null : null },
-    { ma: "min", nd: "Đặt số tối thiểu cho mai", sub: "bánh và người, ở Tổng quan", den: "/chu-quan", xong: null },
+    { ma: "min", nd: "Đặt số tối thiểu cho mai", sub: "bánh và người, ở khối Lúc này; sáng mai mới đặt được cho mai", den: neoKhoi.toiThieu, xong: null },
     { ma: "gui", nd: "Gửi giờ đến ngày mai", sub: "ở khối Con người", den: neoKhoi.nguoi, xong: null },
   ];
   const dong = canLamBayGio({
     pha,
     chuaTick,
     baoNghiChuaXem: baoNghi.data ? baoNghiSong.filter((b) => b.acknowledged_at === null).length : null,
-    canKiem: tongKet.data ? supply.filter((s) => s.check_reminder).length : null,
+    canKiem: tongKet.data ? canKiem.length : null,
+    tenCanKiem: canKiem.map((s) => s.name),
     viecChuaXong: viec.data ? viecNgay.filter((v) => !v.done).length : null,
     goiYMua: tongKet.data ? supply.filter((s) => s.suggested_quantity !== null && s.suggested_quantity !== "0").length : null,
     ghiChuaXong: ghiCuoi.data ? ghiCuoi.data.notes.length : null,
@@ -196,7 +197,7 @@ export function TrangHomNay() {
     </Khoi>
     </>}
 
-    <TongKetKy tren={KY_CUA_TRANG} />
+    <TongKetKy />
 
     <NganDay open={moKho} onOpenChange={setMoKho} tieuDe="Đã dùng và cần mua" className="sm:max-w-lg" moTa={`Ngày ${ngayHien(ngayBan)}`}>
       <DocNguon q={tongKet} ten="nguyên liệu">{(data) => <NguyenLieuTab data={data} pha={pha} macDinh={tabNguyenLieu[pha]} />}</DocNguon>

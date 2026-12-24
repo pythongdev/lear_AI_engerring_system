@@ -94,17 +94,17 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TQ3-10 **Chưa có cửa đọc món nên chuẩn bị cho ngày mai** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-10)
 - [ ] TQ3-11 **Chưa có cửa đọc đề xuất theo ngày, bảy luật N1–N7** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, TQ3-10, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-11)
 - [ ] TQ3-12 **Doanh thu chưa có ba ô bánh · trứng · giò, số đơn mỗi kênh và chia suất · món lẻ** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-02, TQ3-05, TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-12)
-- [ ] TQ3-13 **Tổng quan chưa có khối *Giờ có khách*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-08, TQ3-12, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-13)
-- [ ] TQ3-14 **Tổng quan chưa có khối *Chuẩn bị ngày mai*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-06, TQ3-07, TQ3-10, TQ3-13, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-14)
-- [ ] TQ3-15 **Chưa có khối *Hiệu quả và đề xuất*, còn khối *N việc cần để ý*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-11, TQ3-14, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-15)
+- [ ] TQ3-13 **Quản lý hôm nay chưa so được giờ có khách của hôm nay với mức thường ở khối *Giờ có khách*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-08, TQ3-12, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-13)
+- [ ] TQ3-14 **Quản lý hôm nay chưa có khối *Chuẩn bị ngày mai*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-06, TQ3-07, TQ3-10, TQ3-13, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-14)
+- [ ] TQ3-15 **Quản lý hôm nay chưa có ba số hiệu quả và đề xuất của ngày** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-11, TQ3-14, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-15)
 - [ ] TQ3-17 **Chưa có thiết kế cho giờ về, mức mỗi giờ, khoản tháng và công thức lời lãi** — L1 · Opus high, Claude, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-17)
 - [ ] TQ3-18 **Database chưa có giờ quán hẹn về, giờ thực về, mức mỗi giờ của từng người** — L2 · Opus high (DB), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-18)
 - [ ] TQ3-19 **Backend chưa ghi được giờ về, chưa gợi ý tiền công theo giờ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-18, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-19)
 - [ ] TQ3-20 **Điện, nước, wifi chưa xem được theo ngày và theo tháng** — L2 · Opus high (DB + BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-20)
 - [ ] TQ3-21 **Chưa có cửa đọc tiền nguyên liệu và lời lãi của một ngày** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-19, TQ3-20, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-21)
 - [ ] TQ3-22 **Con người chưa có giờ về, tiền công gợi ý và chỗ nhập** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-04, TQ3-19, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-22)
-- [ ] TQ3-23 **Tổng quan chưa có tiền nguyên liệu và khối *Lời lãi trong ngày*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-21, TQ3-22, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-23)
-- [ ] TQ3-16 **Trang Tổng quan chưa được nghiệm thu so với v3** — L1 · Sonnet high, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-16)
+- [ ] TQ3-23 **Quản lý hôm nay chưa có tiền nguyên liệu và khối *Lời lãi trong ngày*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-21, TQ3-22, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-tong-quan-v3.md#tq3-23)
+- [ ] TQ3-16 **Quản lý hôm nay chưa được nghiệm thu so với v3** — L1 · Sonnet high, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-16)
 
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
@@ -124,6 +124,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-555 **Hai trang cùng bày một ngày bán: Tổng quan (`/chu-quan`) và Quản lý hôm nay** — L1 (FE) · Opus high, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-555); **xong 2026-12-24**: trang cũ bỏ, `/chu-quan` chuyển thẳng, mọi cảnh báo cũ có chỗ ở trang mới; chờ chủ repo xoá hai file rỗng
 - [x] T-554 **Sổ chưa ghi lời chủ repo: lãi ngày có trừ tiền thưởng, marketing và đồ mua không theo dõi số lượng** — L1 (chỉ tài liệu) · Opus, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-554); **xong 2026-12-24**: cả ba khoản đều trừ (§8.6 điểm 15), mở U-156 cho khoản chi lớn
 - [x] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540); **xong 2026-12-24**: `./scripts/e2e.sh` chạy ba luồng trên trình duyệt thật trong 81 giây, dựng và dọn môi trường riêng
 - [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
@@ -340,6 +341,55 @@ mọi tầng*. Chi tiết: F-094.
 - A1 — Server chạy với `TZ=UTC`: `urgent_since` ở phản hồi của `POST /orders/{id}/urgency` giống từng ký tự với `active_orders`, đuôi `+07:00`.
 - A2 — Bỏ dòng `export TZ` trong `be-check.sh` rồi chạy `TZ=UTC ./scripts/verify.sh --only be`: xanh. Ca test canh dòng ấy đổi theo.
 - A3 — `BANHCUON_SHOP_TZ` không phải một múi giờ có thật thì server không khởi động và nói rõ biến nào sai.
+
+<a id="t-555"></a>
+### T-555 — Bỏ trang Tổng quan cũ, `/chu-quan` chuyển thẳng sang Quản lý hôm nay
+
+**Vì sao.** T-551 đã bày Quản lý hôm nay theo bản thử v3, nên hai trang cùng bày một ngày bán. Chủ repo 2026-12-24 thôi làm trang Tổng quan.
+
+**Acceptance** (viết 2026-12-24, trước khi sửa):
+- A1 — Mở `/chu-quan` thì tới `/chu-quan/hom-nay`; `?ky=tuan` và `?ky=thang` giữ được, `ky` lạ và tham số khác thì bỏ.
+- A2 — Menu chủ quán không còn mục *Tổng quan*; *Quản lý hôm nay* đứng đầu và sáng khi ở trang ấy.
+- A3 — Không link hay câu chữ nào trên màn còn dẫn tới trang Tổng quan.
+- A4 — Gỡ trang, khối *Cần chú ý* và kỳ *Hôm nay* của phần kỳ; mỗi cờ ở bảng dưới có chỗ báo ở trang mới, mỗi chỗ có ca test.
+- A5 — Test của các khối còn sống vẫn giữ; có test chuyển hướng.
+- A6 — `01-khung-fe.md` §1, §2, §4, ADR-175 và sổ lane nói đúng trang đang chạy.
+- Không đổi: chuỗi `/chu-quan` là tên khung (đăng nhập, `KhungTheoVai`, chat), backend, hợp đồng, quyền vào Vận hành của vai quầy.
+
+**Bảng cờ của khối *Cần chú ý*** (cột cuối là phần T-555 phải thêm):
+
+| Cờ backend | Chỗ báo ở Quản lý hôm nay | Thêm ở T-555 |
+|---|---|---|
+| chưa nhập số tối thiểu (`sales_progress`) | *Lúc này*, dòng *Tiến độ bán* | — |
+| POS chưa khai số người (`workers_present`, `shortages.workers`) | nhãn khối *Con người* | — |
+| thiếu người (`short`) | nhãn *Thiếu N người* khối *Con người*; ngăn có lối *Mở Nhân viên* | — |
+| nguyên liệu nên kiểm tra (`check_reminder`) | *Cần làm bây giờ*; nhãn trong ngăn *Nguyên liệu* | tên từng thứ ở dòng nhắc, trước chỉ có số đếm |
+| món khách tại quán chưa ra đủ (`menu_items`, `missing_portions` nhóm `in_store`) | *Lúc này*: *Bánh còn thiếu*, sơ đồ bàn, ngăn *Món cần làm* | dòng riêng khi bảng bàn đọc lỗi |
+| phần của đơn giao, đến lấy, đặt trước chưa ra (`missing_portions` nhóm `online`) | trước chỉ nằm trong tab *Đơn hẹn giờ* của ngăn | dòng riêng ở *Lúc này*; câu hết giờ thôi nói *bếp không còn món nào* khi còn phần này |
+| ngày chưa đối soát (`unreconciled_dates`) | ô *Chưa đối soát* và thẻ *Đối soát* của phần kỳ; nhãn khối tiền từ 11:00 | — |
+| R1, tiền của ngày giảm | *Tổng kết ngày* từ 11:00: *Tiền giảm X% so với hôm qua* | — |
+| R2, kênh bán của ngày giảm từ 20% | chưa có chỗ nào | *Tổng kết ngày* từ 11:00 và ngăn *Đã bán hôm nay* |
+| R3, còn dùng ít hơn số ngày muốn đủ | nhãn *Mua ngay*, *Mua thêm* khối *Nguyên liệu*; đề xuất của phần kỳ | — |
+| R4, R5 | của ngày: hai dòng *thiếu người*, *chưa nhập số tối thiểu* ở trên; của tuần, tháng: đề xuất của phần kỳ | — |
+| một nguồn đọc lỗi | từng khối tự báo nguồn của mình | — |
+
+**Bằng chứng.**
+- A1: `chuyen-huong.test.tsx`; Playwright 390 px sáng và tối, bốn đường (`/chu-quan`, `?ky=thang`, `?ky=tuan&x=1`, `?ky=la`) tới đúng chỗ, đăng nhập bằng form đi
+  `/chu-quan` → `/chu-quan/hom-nay`, vai quầy vẫn mở được Vận hành. A2: `chu-quan.test.tsx`, và menu đo trên trình duyệt: ba lối trực tiếp, mỗi lối cao 44 px.
+- A3: `tong-ket.test.tsx`, `hom-nay.test.tsx` (bước số tối thiểu dẫn tới ô ở *Lúc này*). A4: `canh-bao.test.tsx`, mười ca theo bảng trên.
+- Không tràn ngang ở mọi ảnh. Bộ chụp, ảnh: `../lean_wt/_claude_logs/T-555/`.
+- Kịch bản quầy `e2e/luong-quay.mjs` (T-540) từng chờ đăng nhập xong ở `/chu-quan`, nay chờ `/chu-quan/hom-nay`; `./scripts/e2e.sh` ba luồng xanh 2026-12-24.
+
+**Ca test đã bỏ** (nói riêng về trang cũ):
+- `can-chu-y.test.tsx`, cả 14 ca của khối *Cần chú ý* (T-408, T-412, T-416, T-510); phần cờ nào báo ở đâu thay bằng `canh-bao.test.tsx`.
+- `tong-quan.test.tsx`, ca đầu trang bày thứ, ngày, giờ đọc và ca một nút đọc lại mọi nguồn: `hom-nay.test.tsx` đã có ca tương đương; ca *chưa có dữ liệu thì không
+  bịa giờ đọc* dời sang đó.
+- `tong-ket-ky.test.tsx`: ca T-407 *kỳ Hôm nay dẫn sang sổ của ngày ấy*, và vế kỳ `day` ở các ca chọn kỳ.
+
+**Khác trang cũ, có chủ ý.** Trang cũ có lối mở thẳng một nguyên liệu ở Khoản chi (`?thu=`) khi chỉ một thứ cần kiểm tra; trang mới dẫn tới khối *Nguyên liệu*, trong
+ngăn có lối *Mở Khoản chi* chung.
+
+**Còn lại cho chủ repo.** `_components/tong-quan.tsx` và `_components/can-chu-y.tsx` không ai dùng nữa, chỉ còn một dòng ghi chú, vì phiên AI không được chạy lệnh xoá.
 
 <a id="t-554"></a>
 ### T-554 — Ghi lời chủ repo về lời lãi trong ngày

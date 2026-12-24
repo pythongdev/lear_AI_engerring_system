@@ -68,7 +68,7 @@ function DoiSoat({ ngay }: { ngay: string[] }) {
   </>;
 }
 
-// TQG-07: một phần của thẻ gộp — mỗi phần vẫn là một vùng có id riêng (neo của đề xuất và dải Cần chú ý) và nhãn riêng.
+// TQG-07: một phần của thẻ gộp — mỗi phần vẫn là một vùng có id riêng (neo của đề xuất) và nhãn riêng.
 function PhanKy({ id, ten, canChuY = false, children }: { id: string; ten: string; canChuY?: boolean; children: ReactNode }) {
   const tieuDe = useId();
   return <section id={id} aria-labelledby={tieuDe} data-can-chu-y={canChuY || undefined}
