@@ -394,10 +394,12 @@ hợp đồng và type như TQ3-06.
   *tháng của hoá đơn* thế nào, loại chi nào chia theo tháng.
 - A2 — ADR ghi công thức lời lãi với từng khoản **vào** hay **không vào**, không khoản nào trừ hai lần: tiền mua của thứ có theo dõi lượng không
   trừ vì đã trừ theo lượng dùng; tạm ứng không trừ vì đã nằm trong tiền công. Tiền thưởng, marketing, đồ mua không theo dõi lượng **đều
-  trừ** (chủ repo 2026-12-24, [shop-facts][sf] §8.6 điểm 15); marketing trừ vào lãi mà vẫn không vào phép đếm két (U-093). Còn hở, **hỏi chủ
-  repo trước khi viết công thức**: một khoản chi lớn trừ hết vào ngày chi hay chia ra nhiều ngày ([U-156][uk]); không tự chọn.
+  trừ** (chủ repo 2026-12-24, [shop-facts][sf] §8.6 điểm 15); marketing trừ vào lãi mà vẫn không vào phép đếm két (U-093). Khoản chi lớn trừ
+  một ngày hay nhiều ngày ([U-156][uk]): đã hỏi, có lời ở §8.6 điểm 16.
 - A3 — `quality/invariants.md`: I-025 thêm vế *lời lãi dùng lượng dùng, tính lúc đọc, không cất*; I-051 giữ *sổ tiền công không nối két*, thêm vế
   số gợi ý không tự thành dòng sổ; I-029 bỏ hai câu *còn chờ lời* về lãi/lỗ ngày. Mọi vế không phải lời ghi là suy ra.
+
+**Kết quả 2026-12-24.** Thiết kế ở [ADR-182][adr]; bốn lời mới ở [shop-facts][sf] §8.6 điểm 16–19. Bốn bước dưới đây đã sửa theo.
 
 **Ai làm.** Claude; L1. **Scope.** `docs/decisions.md`, `quality/invariants.md`, `docs/product/99-unknowns.md`, `master_plan/shop-facts.md`.
 
@@ -405,8 +407,10 @@ hợp đồng và type như TQ3-06.
 ## TQ3-18 — DB: giờ quán hẹn về, giờ thực về, mức mỗi giờ
 
 **Acceptance.** (test trước, ở `db/tests/`)
-- A1 — Migration theo ADR của TQ3-17, có đường lùi; ô cũ và người cũ giữ `NULL`, không suy giờ về từ lúc máy ghi. Giờ về không trước giờ đến.
-- A2 — Mức mỗi giờ là số nguyên đồng > 0, chỉ người làm có; ghi giờ về và đổi mức đều có vết (QD-52). Vai ghi chỉ được đúng cột cần.
+- A1 — Migration theo [ADR-182][adr] điểm 1–3, có đường lùi: giờ hẹn về ở `arrival_notice`, giờ thực về ở `attendance_day`, bảng mức có ngày hiệu lực. Ô, tin
+  và người cũ giữ `NULL`, không suy giờ về từ lúc máy ghi. Giờ về phải sau giờ đến; ô đã huỷ không nhận giờ về.
+- A2 — Mức mỗi giờ là số nguyên đồng > 0, chỉ người làm có, mỗi người mỗi ngày hiệu lực một dòng sống; ghi giờ về và đổi mức đều có vết (QD-52). Vai
+  ghi chỉ được đúng cột cần. I-050 thêm vế giờ hẹn về; mệnh đề của bảng mức đi cùng câu đối chiếu.
 - A3 — File lược đồ mới ở `docs/product/2-db/`, dòng §2 `CLAUDE.md`, thứ tự migration; `./scripts/db-check.sh` xanh.
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `db/`, `docs/product/2-db/`, `CLAUDE.md`.
@@ -415,24 +419,28 @@ hợp đồng và type như TQ3-06.
 ## TQ3-19 — BE: ghi giờ về, đặt mức mỗi giờ, gợi ý tiền công
 
 **Acceptance.** (test trước)
-- A1 — Cửa ghi giờ hẹn về, giờ thực về và mức mỗi giờ, lớp `chu_quan`; sửa có lý do khi ADR đòi.
+- A1 — Cửa gửi tin giờ đến nhận thêm giờ hẹn về; cửa ghi giờ thực về và cửa mức mỗi giờ mới; đều lớp `chu_quan`, sửa có lý do theo [ADR-182][adr] điểm 1–3.
 - A2 — Cửa đọc một ngày trả cho từng người bốn mốc, số phút làm, số phút làm thêm, mức, `suggested_wage_vnd` và số đã điền nếu có; kèm tổng.
   Gợi ý = phút từ giờ thực đến tới giờ thực về × mức ÷ 60. Chưa về thì tính tới giờ hẹn về và nói là tạm tính; thiếu giờ đến, mức, hay
-  cả hai giờ về thì `null`, không phải 0. Test: đến sớm, đến muộn, làm thêm, chưa về, thiếu từng thứ, làm tròn đồng.
+  cả hai giờ về thì `null`, không phải 0. Test: đến sớm, đến muộn, làm thêm, chưa về, đến sau cả giờ hẹn về, thiếu từng thứ, làm tròn đồng, đổi mức
+  giữa tháng thì ngày trước ngày hiệu lực giữ mức cũ.
 - A3 — Số gợi ý **không** tự ghi vào `wage_entry`; `POST /wage-entries` giữ nguyên. Tổng nói rõ mấy người chưa tính được. Bx-1, Bx-2.
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/chamcong/`, `tiencong/`, `tingioden/` theo ADR, hợp đồng và type như
 TQ3-06.
 
 <a id="tq3-20"></a>
-## TQ3-20 — DB và BE: điện, nước, wifi theo ngày và theo tháng
+## TQ3-20 — DB và BE: điện, nước, wifi theo ngày và theo tháng; khoản chi chia nhiều ngày
 
 **Acceptance.** (test trước)
-- A1 — Loại chi đánh dấu được là *trả theo tháng*; khoản của loại ấy mang tháng của hoá đơn. Khoản cũ không bị đoán tháng.
+- A1 — Loại chi đánh dấu được là *trả theo tháng*; khoản mới của loại ấy mang tháng của hoá đơn. Khoản cũ không bị đoán tháng ([ADR-182][adr] điểm 5).
 - A2 — Cửa đọc một tháng trả từng khoản: số cả tháng, số mỗi ngày (chia số ngày của tháng), và *đã ghi hoá đơn* hay *tạm theo tháng trước*; kèm
   tổng. Tháng trước cũng chưa có thì `null` và nói chưa có số. Test: tháng 28, 30, 31 ngày; ghi hoá đơn rồi thì mọi ngày đổi theo; sửa, xoá
   mềm hoá đơn.
-- A3 — Phép đối soát két không đổi: hoá đơn vẫn trừ két của ngày người ghi khai (I-021, I-029). Bx-1, Bx-2.
+- A3 — Phép đối soát két không đổi: hoá đơn vẫn trừ két của ngày người ghi khai (I-021, I-029). Tháng hoá đơn và số ngày chia sửa được cả khi ngày
+  chi đã đối soát, có lý do. Bx-1, Bx-2.
+- A4 — Khoản chi mang số ngày chia, mặc định 1, tối đa 366, không đi cùng tháng hoá đơn, không cho loại có theo dõi lượng (ADR-182 điểm 6). Test chia
+  1.000.000đ cho 3 ngày và cho tháng 31 ngày: cộng các phần đúng bằng cả khoản (điểm 10).
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `db/`, `docs/product/2-db/`, `be/internal/khoanchi/`, hợp đồng và type như TQ3-06.
 
@@ -440,11 +448,14 @@ TQ3-06.
 ## TQ3-21 — BE: tiền nguyên liệu và lời lãi của một ngày
 
 **Acceptance.** (test trước)
-- A1 — Cửa đọc trả tiền bán, từng khoản chi (tiền · phần trăm trên tiền bán · tạm tính hay đã chốt), lãi, đúng công thức ở ADR của TQ3-17. Tiền
+- A1 — Cửa đọc trả tiền bán, từng khoản chi (tiền · phần trăm trên tiền bán · đã chốt, tạm tính hay còn thiếu), lãi, đúng công thức ở [ADR-182][adr]. Tiền
   bán trừ mọi khoản bằng đúng lãi; khi lãi ≥ 0 các phần trăm cộng lại đúng 100. Tiền bán bằng 0 thì phần trăm `null`. Lãi âm trả số âm.
 - A2 — Tiền nguyên liệu từng thứ: lượng dùng × giá mua gần nhất; chưa ghi lượng hôm nay thì theo mức dùng 7 ngày và nói là dự tính; thứ
   chưa có giá liệt kê riêng, không tính 0. Kèm tiền đã mua hôm nay từng thứ và phần trăm trong tiền nguyên liệu.
-- A3 — Tiền công: người đã điền dùng số đã điền, còn lại dùng gợi ý. Không cất con số tính ra (I-025). Bx-1, Bx-2.
+- A3 — Tiền công theo ADR-182 điểm 9: số đã điền của ngày, rồi phần của số đã điền theo tuần chia theo giờ làm, rồi gợi ý. Test: tổng bảy ngày bằng
+  đúng số tuần; ngày thiếu giờ; người có cả số ngày lẫn số tuần. Không cất con số tính ra (I-025). Bx-1, Bx-2.
+- A4 — Mỗi khoản chi vào lãi đúng một lần: test một khoản của từng loại, khoản chia nhiều ngày, hoá đơn tháng, mua thứ có theo dõi lượng (không vào), tạm
+  ứng (không vào), loại chi mới thêm (vào). Mệnh đề ấy vào `quality/invariants.md` kèm câu đối chiếu. Ngày nghỉ không bị trừ nguyên liệu dự tính.
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/` hoặc gói ADR chọn, hợp đồng và type như TQ3-06.
 
@@ -456,7 +467,7 @@ TQ3-06.
   số gợi ý thì có câu *Máy gợi ý từ giờ làm, chủ quán điền số*. Hết giờ bán có lối *Điền tiền công hôm nay*. Test.
 - A2 — Ngăn *Giờ làm và việc từng người*: sớm · muộn · làm thêm bao nhiêu phút, đã làm bao lâu, mức, gợi ý; giữ phần việc của TQ3-04, không
   xếp hạng. Test.
-- A3 — Nhập được giờ hẹn về, giờ thực về, mức mỗi giờ ở `/chu-quan/nhan-vien` và `/chu-quan/hom-nay`; ô điền tiền công ở *Hôm nay* hiện gợi ý bên
+- A3 — Giờ hẹn về nhập cùng chỗ gửi giờ đến. Nhập được giờ thực về, mức mỗi giờ (kèm ngày hiệu lực) ở `/chu-quan/nhan-vien` và `/chu-quan/hom-nay`; ô điền tiền công ở *Hôm nay* hiện gợi ý bên
   cạnh, không tự điền. Test. Ax-1…Ax-3.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-04, thêm `fe/src/app/chu-quan/nhan-vien/`, `hom-nay.tsx`.
@@ -470,6 +481,8 @@ TQ3-06.
   không cộng, không tính phần trăm. Test lãi, lỗ, thiếu số.
 - A3 — Ngăn *Điện, nước, wifi*: tháng này và tháng trước, mỗi ngày và cả tháng, *đã ghi hoá đơn* hay *tạm theo tháng trước*; lối ghi hoá đơn ở
   Khoản chi, và ô chọn tháng của hoá đơn ở đó. Test. Ax-1…Ax-3.
+- A4 — Ở Khoản chi: bật cờ *trả theo tháng* cho một loại; ô *chia mấy ngày* cho khoản của loại không theo dõi lượng, để trống là 1. Khối lời lãi còn khoản
+  thiếu số thì nói lãi đang cao hơn thật và thiếu gì (ADR-182 điểm 12). Test.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-03, thêm file mới của khối và `/chu-quan/khoan-chi`.
 

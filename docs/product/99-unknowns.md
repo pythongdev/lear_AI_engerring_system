@@ -176,11 +176,8 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   một Gmail chưa từng được xác nhận); cho xoá mà không để lại số hay Gmail nào (đổi CHECK của TKK-01); hay từ chối bằng một mã
   riêng và bảo khách xác nhận Gmail trước. Ai trả lời: chủ repo. Chặn gì: hành vi xoá của loại tài khoản này ở TKK-02 và lời
   hiện ở TKK-03; không chặn các cửa khác.
-<a id="u-156"></a>
-- **U-156** — Một khoản chi lớn (tiền thưởng, marketing, hay đồ mua không theo dõi số lượng dùng được nhiều ngày) trừ **hết vào lãi của ngày
-  chi**, hay **chia ra nhiều ngày**, và chia thì chia mấy ngày? (Mở 2026-12-24, Claude, T-554.) Chủ repo đã trả lời *"có"* cho câu ba khoản ấy có
-  trừ vào lãi ngày không (`master_plan/shop-facts.md` §8.6 điểm 15); lời ấy không nói trừ vào ngày nào. Ai trả lời: chủ repo, `TQ3-17` hỏi.
-  Chặn gì: công thức lời lãi trong ADR của `TQ3-17` và cửa đọc ở `TQ3-21`; không chặn phần giờ về và mức mỗi giờ.
+**Ngày 2026-12-24, T-554 mở U-156 — đóng cùng ngày (TQ3-17)** khi chủ repo chọn trong câu hỏi có sẵn phương án. Lời đã vào
+`master_plan/shop-facts.md` §8.6 điểm 16. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-23, T-532 mở U-154 và U-155 — đóng cùng ngày (T-533)** khi chủ repo trả lời trong hội thoại và chọn trong câu hỏi có sẵn
 phương án. Lời đã vào `master_plan/shop-facts.md` §8.6 điểm 11–14. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-23, T-530 mở U-152 và U-153 — đóng cùng ngày (T-531)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
@@ -234,13 +231,18 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
 
+**Chủ repo chọn 2026-12-24 (TQ3-17), trong câu hỏi có sẵn phương án** — lời ở `master_plan/shop-facts.md` §8.6 điểm 16–19, cơ chế ở
+**ADR-182**. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán.
+<a id="u-156"></a>**U-156** — một khoản chi lớn trừ hết vào lãi của ngày chi hay chia ra nhiều ngày: *"Chọn số ngày khi ghi"*, để trống thì trừ
+hết ngày chi.
+
 **Chủ repo trả lời 2026-12-23 (T-533), trong hội thoại và trong câu hỏi có sẵn phương án** — lời ở `master_plan/shop-facts.md` §8.6 điểm
 11–14. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán.
 <a id="u-154"></a>**U-154** — tiền công theo giờ của mỗi người tính thế nào: tính *"Từ giờ thực đến"* tới giờ thực về; làm thêm *"Cùng mức mỗi
 giờ"*; *"Máy gợi ý, chủ quán điền"*.
 <a id="u-155"></a>**U-155** — lời lãi trong ngày trừ những khoản nào: nguyên liệu *"tính theo lượng đã dùng"*; điện, nước, wifi *"Chia đều, tạm
 theo tháng trước"*, xem được theo ngày và tổng tháng. Tiền thưởng, marketing, đồ mua không theo dõi số lượng: *"có"* trừ (chủ repo 2026-12-24,
-T-554, §8.6 điểm 15); còn hở U-156.
+T-554, §8.6 điểm 15); khoản chi lớn: U-156 ở trên.
 
 **Chủ repo chọn 2026-12-23 (T-531), trong câu hỏi có sẵn phương án** — lời ở `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-23* điểm
 3–5, cơ chế ở **ADR-175**. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán.

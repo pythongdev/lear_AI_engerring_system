@@ -1193,6 +1193,9 @@ Mệnh đề của **mảng quản trị** — sổ nguyên liệu ở mức *s�
   và *tổng* ước tiền của các gợi ý mua (Claude suy ra từ bản thử v3, chưa phải lời) — **tính lúc đọc, không cất**, đọc cùng câu *gợi ý,
   chủ quán quyết*. Vẫn cấm như vế 2026-12-01.
   Lời: `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-23* điểm 1; cơ chế: ADR-175.
+  **Sửa 2026-12-24 (TQ3-17):** máy được **hiện** tiền nguyên liệu và *lời lãi* của một ngày, tính từ con số *đã dùng* người nhập (lời chủ repo, §8.6 điểm
+  14) — **tính lúc đọc, không cất**. Suy ra, chưa phải lời: ngày chưa có con số *đã dùng* thì lấy mức dùng trung bình và ghi rõ *dự tính*; số dự tính
+  không bao giờ thành một con số trong sổ. Vẫn cấm như vế 2026-12-01. Cơ chế: **ADR-182** điểm 8, 13.
 - **Sửa một con số đã nhập là một lần cập nhật.** Nó để lại bản trước, bản sau, lý do và người sửa
   theo `I-018`; không có đường sửa đè.
 
@@ -1417,7 +1420,8 @@ khoảng ấy **chưa xoá mềm**, không phải một con số ghi riêng. T�
 Khoản chi của loại mang nguồn két trừ vào két của **ngày người ghi khai cho khoản** (chủ quán chốt
 2026-10-09, đóng **U-072**) — vế ngày ở `I-021`.
 
-**Mệnh đề không nói** chu kỳ của wifi và xăng xe (`E45`), hay cách phân bổ khoản tháng vào lãi/lỗ ngày (`E47`).
+**Mệnh đề không nói** chu kỳ của wifi và xăng xe (`E45`). Một khoản chi vào lãi ngày thế nào là phép đọc ở **ADR-182** (lời chủ repo 2026-12-23 và 2026-12-24,
+`master_plan/shop-facts.md` §8.6 điểm 14–18). Phép ấy không đổi ngày chi, nguồn tiền hay hạng tử *chi từ két* của khoản nào.
 
 **Giới hạn đã biết:** máy giữ được rằng mỗi khoản chi **mang đúng một loại trong danh sách**. Máy
 **không ngăn được** một người gõ tiền mua trứng dưới một loại khác, và cũng không ngăn được người
@@ -1427,8 +1431,7 @@ không; khai sai thì phép trừ két của `I-021` lệch đúng bằng khoả
 
 **Why:**
 Hệ thống cộng được mọi đồng đi **vào** quán và chưa biết một đồng nào đi **ra**. Chủ quán muốn xem
-lãi/lỗ theo ngày (`E47`); phép tính ấy còn chờ lời, nhưng đầu vào của nó — từng khoản chi có loại,
-số tiền, ngày — đã đủ lời để ghi. Tiền nguyên liệu được ghi tại đây theo lời mới của chủ repo 2026-10-24; một lần chi không được cộng hai lần. Vế *số tiền lớn hơn 0* là **suy ra**
+lãi/lỗ theo ngày (`E47`), và đầu vào của phép tính ấy là từng khoản chi có loại, số tiền, ngày. Tiền nguyên liệu được ghi tại đây theo lời mới của chủ repo 2026-10-24; một lần chi không được cộng hai lần. Vế *số tiền lớn hơn 0* là **suy ra**
 (`CLAUDE.md` §7.2), cùng lý do với `I-028`.
 
 **Verification:**
@@ -2068,6 +2071,10 @@ Lời `master_plan/shop-facts.md` §8.12 điểm 5 và lượt bốn điểm 1 �
 - Người của dòng là người làm, **không** phải chủ quán.
 - `wage_entry` chỉ có khoá ngoại tới `person`, và **không** bảng nào có khoá ngoại tới `wage_entry`: sổ tiền công không trừ
   vào két, không vào đối chiếu két.
+
+**Thêm 2026-12-24 (TQ3-17):** máy hiện **số gợi ý** từ giờ làm và mức mỗi giờ, nhưng số ấy **không tự thành** dòng `wage_entry`; dòng chỉ có khi chủ quán ghi
+(lời chủ repo: *"Máy gợi ý, chủ quán điền"*, §8.6 điểm 13). Lời lãi ngày **đọc** sổ này để trừ tiền công (ADR-182 điểm 9); suy ra: đọc như vậy không phải
+nối với két, và chia số của tuần ra từng ngày là phép đọc, không thêm hay sửa dòng nào.
 
 **Mệnh đề không nói** loại kỳ khớp nhịp của người lúc ghi, ngày của kỳ không sau hôm nay, hay ai được ghi (chủ quán) — các
 vế ấy là luật của cửa, giữ ở tầng 3 bằng test backend của QLN-06. Máy **không** cộng dòng thành lương (§8.12 điểm 5): không

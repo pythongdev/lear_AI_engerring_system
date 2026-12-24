@@ -9378,6 +9378,9 @@ Huỷ một ô công không có ⇒ `attendance_day_not_found` (404), cùng khu�
 gồm cả ô đã huỷ (FE cần dấu huỷ để hiện). Tick cho `work_date` sau hôm nay của quán **chưa quyết** — cửa để database xét như
 hiện có, test không chạm.
 
+**Sửa đổi 2026-12-24** (Claude Code, `TQ3-17`): điểm 1 vẫn đúng cho giờ **đến**. Giờ **về** là cột thứ hai của ô công, ghi thêm và sửa được có lý do mà không phải
+huỷ ô — **ADR-182** điểm 2.
+
 **Sửa đổi 2026-12-05** (Claude Code, `NV-07`; thiết kế hợp đồng, không phải lời chủ quán — không đổi quyết định): làm rõ điểm 7.
 Ngoài `staff_review_period_taken` thêm bốn mã theo khuôn `training_record_*`: `staff_review_not_found`, `staff_note_not_found`
 (404), `staff_review_hidden`, `staff_note_hidden` (409, sửa hay ẩn một dòng đã ẩn). Hai cửa đọc nhận thêm `include_hidden`
@@ -10656,7 +10659,7 @@ nhánh `VH3` đã dùng.
 → *Con người* → *Lời lãi trong ngày* → *Lúc này* → *Doanh thu hôm nay* (*Tổng kết ngày*) → *Giờ có khách* → *Thời tiết* → *Chuẩn bị ngày mai* →
 *Hiệu quả và đề xuất* → *Tuần này, tháng này*. *Lời lãi trong ngày* là khối mới; đặt nó sau *Con người* là chọn của Claude, vì nó cộng hai
 khối trên. Cách tính giờ về, tiền công và lời lãi chủ
-repo chốt cùng ngày (T-533, §8.6 điểm 11–14); thiết kế của phần ấy là ADR riêng viết ở `TQ3-17`. Các điểm khác giữ nguyên.
+repo chốt cùng ngày (T-533, §8.6 điểm 11–14); thiết kế của phần ấy là **ADR-182** (`TQ3-17`). Các điểm khác giữ nguyên.
 
 **Sửa đổi 2026-12-24 (T-551).** Lời chủ repo: *"không cần làm tổng quan ui nữa, toàn bộ nội dung của tổng quan ui đã chuyển sang /chu-quan/hom-nay"*,
 rồi *"hãy làm /chu-quan/hom-nay giống với tong-quan-ui-ux-pro-max-v3.html, có thể làm backlog mới hoặc sửa backlog-tong-quan-v3"*. Trang dựng v3 là
@@ -10903,3 +10906,81 @@ bị chặn lúc đẩy; file `.env`, mật khẩu tự đặt và khoá riêng 
 **Rejected alternatives:** *chuyển sang riêng tư* — Claude gợi ý nếu `docs/private/` có thứ không muốn người lạ đọc; chủ repo không chọn.
 
 **Applies to:** `CLAUDE.md` §6 · `docs/private/` · `T-539` · `T-560` · `T-562`.
+
+## ADR-182 — Lời lãi một ngày tính lúc đọc từ sổ người đã ghi; mỗi đồng chi trừ đúng một lần; giờ hẹn về đi cùng tin giờ đến, giờ thực về ghi thêm vào ô công, mức mỗi giờ có ngày hiệu lực
+
+**Status:** **Đã chốt** 2026-12-24 (Claude Code viết ở `TQ3-17`, mức **L1**, chỉ thiết kế; thi công ở các bước **L2** `TQ3-18`…`TQ3-21`). Lời chủ repo:
+`master_plan/shop-facts.md` §8.6 điểm 8–19. Chỗ nào ghi *(chọn của Claude)* là thiết kế hay suy ra, chưa phải lời.
+
+**Context:** Chủ quán muốn thấy bốn mốc giờ của từng người, tiền công theo giờ và lời lãi của một ngày. `attendance_day` mới có giờ đến và không cho sửa
+(ADR-150), `arrival_notice` mới có giờ hẹn đến (ADR-160), người làm chưa có mức mỗi giờ, khoản chi không biết hoá đơn thuộc tháng nào. Tên bảng, tên cột
+dưới đây là ý định; migration thắng (ADR-053).
+
+**Decision — giờ và mức:**
+1. **Giờ quán hẹn về là cột `arrival_notice.leave_at`**, trống được, sau `arrive_at`, cùng ngày làm theo múi giờ quán. Người làm xác nhận cả tin. Đổi giờ
+   về là gửi tin mới thay tin cũ và xác nhận lại, đúng luật I-050; chỉ chủ quán gửi. Tin cũ giữ trống. Không có giờ mặc định ở hồ sơ. Ở lại làm thêm thì
+   **không** gửi tin mới: phần quá giờ hẹn đọc ra từ giờ thực về.
+2. **Giờ thực về là cột `attendance_day.left_at`**, trống được, chủ quán ghi sau lúc tick qua một cửa riêng *(chọn của Claude)*. Vai ghi được `UPDATE`
+   đúng thêm cột này, chỉ trên ô chưa huỷ. Ghi lần đầu không cần lý do; sửa hay bỏ giờ đã ghi thì có lý do, có vết. Phải sau giờ đến, thuộc ngày làm,
+   không ở tương lai. Giờ đến giữ luật cũ: sai thì huỷ ô rồi tick lại, và ghi lại giờ về trên ô mới.
+3. **Mức mỗi giờ là một bảng riêng có ngày hiệu lực** (người làm · số nguyên đồng > 0 · hiệu lực từ ngày), không phải một cột của người *(chọn của
+   Claude)*. Mức của một ngày là dòng còn sống có ngày hiệu lực muộn nhất mà không sau ngày ấy. **Đổi mức không đổi gợi ý của ngày trước ngày hiệu lực.**
+   Mỗi người mỗi ngày hiệu lực một dòng sống; sửa số hay bỏ dòng có lý do; chủ quán không có mức.
+4. **Tiền công gợi ý của một ngày** = số phút từ giờ thực đến tới giờ thực về × mức ÷ 60, làm tròn nửa lên tới đồng. Làm thêm = số phút quá giờ hẹn về, cùng
+   mức, nằm sẵn trong số ấy. Chưa ghi giờ về thì tính tới giờ hẹn về và là *tạm tính*. Thiếu giờ đến, thiếu mức, thiếu cả hai giờ về, hoặc giờ về
+   đem tính không sau giờ đến ⇒ `null`, không phải 0. Số gợi ý không tự thành dòng `wage_entry` (I-051).
+
+**Decision — khoản tháng và khoản chia ngày:**
+5. **Loại chi mang cờ *trả theo tháng*.** Chủ quán bật cho Điện, Nước, Wifi; đổi được, có lý do và vết. Khoản chi mới của loại ấy phải mang **tháng của hoá đơn**
+   (mùng 1 của tháng). Khoản cũ để trống, không ai đoán. Khoản nào mang tháng thì chia theo tháng; không mang thì theo điểm 6, dù loại của nó có cờ hay
+   không: **cách chia đọc từ chính khoản chi**, nên bật hay tắt cờ không tính lại khoản cũ.
+6. **Khoản chi mang số ngày chia**, mặc định 1, từ 1 tới 366 *(trần là chọn của Claude)*, đếm từ ngày chi. Không dùng cùng tháng của hoá đơn, không
+   dùng cho loại có theo dõi lượng. Tiền thưởng cũng chia được, nhưng hôm nay app chưa có cửa ghi thưởng (ADR-150 điểm 8): cột ấy đi cùng cửa ghi ở
+   `T-563`; tới lúc đó khoản thưởng trừ hết vào ngày trả.
+7. Tháng của hoá đơn và số ngày chia **không** đổi ngày chi, nguồn tiền hay phép đối soát két (I-021, I-029), nên sửa được cả khi ngày chi đã đối soát, có lý do.
+
+**Decision — công thức của một ngày D:** `lãi = tiền bán − nguyên liệu − tiền công − khoản tháng − chi khác − thưởng`
+
+| Khoản | Vào công thức thế nào |
+|---|---|
+| Tiền bán | `revenue.total_vnd` của ngày D, đúng số trang đang bày: sau hoàn, một nguồn với tổng kết ngày (ADR-149 điểm 3) |
+| Nguyên liệu | **vào**, theo lượng dùng của D × giá mua gần nhất **tính tới D** (điểm 8) |
+| Tiền công | **vào**, theo điểm 9 |
+| Điện, nước, wifi | **vào**: tổng hoá đơn của tháng chứa D, từng loại, chia số ngày của tháng. Tháng ấy chưa có hoá đơn thì tạm lấy tổng tháng liền trước, vẫn chia số ngày của tháng chứa D; tháng trước cũng chưa có ⇒ `null` |
+| Chi khác | **vào**: mọi khoản chưa xoá, không mang tháng hoá đơn, của loại **không** theo dõi lượng — xăng xe, marketing, đồ mua không theo dõi lượng, và loại thêm sau này — phần của D theo số ngày chia |
+| Tiền thưởng | **vào**, phần của D |
+| Tiền mua thứ có theo dõi lượng | **không vào**: đã trừ theo lượng dùng |
+| Tạm ứng | **không vào**: là tiền công trả trước |
+| Tiền đầu két, tiền cuối buổi mang về, lệch két | **không vào**: không phải khoản chi |
+
+8. **Nguyên liệu.** Đơn giá là tổng tiền ÷ lượng của lần nhập gần nhất không sau D (cách tìm như ADR-149 điểm 8), giữ dạng phân số tới phép nhân cuối rồi
+   mới làm tròn nửa lên tới đồng; giá mua sau này không đổi lãi của ngày cũ. Có con số *đã dùng* của D thì dùng nó, kể cả 0. Chưa có thì lấy mức dùng
+   trung bình tính tới D (ADR-147 điểm 8), là *dự tính*, và chỉ khi D có hoá đơn hoặc có người đi làm: ngày nghỉ không bị trừ nguyên liệu đoán. Thứ chưa có
+   giá, hoặc có mua mà chưa tính được lượng dùng, thì **nêu tên riêng**, không tính là 0.
+9. **Tiền công của một người ở D**, dừng ở dòng đúng đầu tiên: (a) có số đã điền cho ngày D ⇒ số ấy; (b) có số đã điền cho tuần chứa D ⇒ phần của D; (c) có ô
+   công ⇒ số gợi ý; (d) không có gì ⇒ không có khoản. Tuần là bảy ngày kết thúc ở thứ Bảy của dòng (ADR-166). Phần của D chia theo số phút làm của các ngày có ô
+   công chưa có số riêng. Còn một ngày trong số ấy không tính được phút thì chia đều cho chúng; không có ngày nào thì cả số vào thứ Bảy. Vế chia đều và vế
+   thứ Bảy là chọn của Claude, để tổng luôn đúng bằng số đã điền.
+10. **Chia không mất đồng nào.** Phần thứ *i* khi chia số tiền *A* theo trọng số là `floor(A × cộng dồn tới i ÷ tổng) − floor(A × cộng dồn tới i−1 ÷ tổng)`. Áp cho
+    tháng, số ngày chia và tuần công: cộng mọi phần lại đúng bằng *A*.
+11. **Phần trăm** tính trên tiền bán, số nguyên. Lãi ≥ 0 thì phần trăm của các khoản và của lãi cộng đúng 100, chia phần dư cho số lẻ lớn nhất. Lãi âm thì từng
+    khoản làm tròn riêng và không hứa cộng ra 100. Tiền bán bằng 0 ⇒ `null`.
+12. **Thiếu số thì nói thiếu.** Mỗi khoản mang trạng thái *đã chốt*, *tạm tính* hay *còn thiếu*, kèm tên thứ và người còn thiếu. Phần chưa biết không được
+    trừ, nên khi còn khoản thiếu thì trang phải nói lãi đang **cao hơn thật**, không được bày như số chốt.
+13. **Tính lúc đọc, không cất** (I-025): một cửa đọc một ngày ở gói `tongket`, lớp chủ quán. Ghi hoá đơn, giờ về hay số tiền công muộn thì lãi của ngày cũ đổi
+    theo, đúng lời *ghi rồi thì mọi ngày của tháng tính lại*. FE không cộng, không chia, không tính phần trăm.
+
+**Rejected alternatives:**
+- *Trừ khoản lớn hết ngày chi*, *chia đều cả tháng* · *chia số tuần đều theo ngày*, *luôn dùng số gợi ý* · *giờ về cố định ở hồ sơ* — chủ repo không chọn.
+- *Mức mỗi giờ là cột của người.* Tăng mức là viết lại tiền công gợi ý, tức viết lại lãi, của mọi ngày cũ chưa điền số.
+- *Huỷ ô rồi tick lại để ghi giờ về.* Ngày nào cũng phải huỷ mọi ô; vết đầy những lần huỷ không phải sửa sai.
+- *Đoán tháng của hoá đơn từ ngày chi.* Tiền điện tháng 11 thường trả trong tháng 12.
+- *Trừ theo tiền mua nguyên liệu.* Trái lời *"tính theo lượng đã dùng"*, và ngày mua nhiều sẽ lỗ giả.
+- *Cất lãi mỗi ngày vào một bảng.* Hoá đơn tháng ghi muộn sẽ phải viết lại ba mươi dòng, và có hai nguồn cho một số.
+
+**Consequences:** `TQ3-18` thêm hai cột giờ và bảng mức; `TQ3-19` thêm cửa ghi và số gợi ý; `TQ3-20` thêm cờ tháng, tháng hoá đơn, số ngày chia; `TQ3-21` là cửa lời
+lãi. Mệnh đề *mỗi khoản chi vào lãi đúng một lần, các phần cộng lại bằng cả khoản* vào `quality/invariants.md` cùng lát của nó, kèm câu đối chiếu (F-080).
+Giới hạn đã biết: hai hoá đơn một tháng của cùng loại thì cộng lại, nên mới ghi một trong hai thì trang vẫn nói *đã ghi hoá đơn*; giá
+mua chỉ có khi lần nhập ghi cả tiền lẫn lượng.
+
+**Applies to:** `TQ3-17`…`TQ3-23` · `T-563` · ADR-147 · ADR-149 · ADR-150 · ADR-160 · ADR-166 · ADR-175 · I-021 · I-025 · I-029 · I-050 · I-051 · U-156.
