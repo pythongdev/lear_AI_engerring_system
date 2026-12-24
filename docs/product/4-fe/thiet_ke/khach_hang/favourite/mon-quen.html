@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Món quen · Yêu thích</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; --bg: #000000; --card: #1F2937; --line: #2D3748; --muted: #9CA3AF; --accent: #FF7A1A; --field: #374151; --text: #F9FAFB; --page: #0a0a0a; --notch: #0f172a; --banner: #3a2310; --banner-ink: #7c4a23; --badge: #3a2a18; --ink: #374151; --error: #f87171; --on-accent: #111827; }
+    :root[data-theme=light] { color-scheme: light; --bg: #FFFFFF; --card: #F3F4F6; --line: #E5E7EB; --muted: #6B7280; --accent: #EA6A0C; --field: #E5E7EB; --text: #111827; --page: #F3F4F6; --notch: #E5E7EB; --banner: #FDE8D4; --banner-ink: #C2702F; --badge: #FDECDC; --error: #b91c1c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--text); background: var(--page); font: 13px/1.65 'Be Vietnam Pro', system-ui, sans-serif; }
+    button, input, select { font: inherit; color: inherit; }
+    button, select, input[type=text] { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+    button, select, a { min-height: 44px; }
+    button { min-width: 44px; padding: 10px 13px; cursor: pointer; }
+    button:disabled { opacity: .4; cursor: default; }
+    button:hover:not(:disabled), a:hover { filter: brightness(1.12); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; }
+    h1, h2, h3, h4, p { margin: 0; }
+    h1 { font-size: 26px; line-height: 1.3; letter-spacing: -.035em; }
+    h2 { font-size: 20px; line-height: 1.4; letter-spacing: -.025em; }
+    h3 { font-size: 16px; line-height: 1.5; }
+    h4 { font-size: 14px; }
+    [hidden] { display: none !important; }
+    [data-component] { position: relative; min-width: 0; }
+    .nhan-component { display: table; max-width: 100%; overflow-wrap: anywhere; padding: 2px 6px; margin: 0 0 9px; border-radius: 4px; background: var(--ink); color: white; font: 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 0; text-transform: none; font-weight: 400; }
+    body:has(#hien-ten:not(:checked)) .nhan-component { display: none; }
+    .muted { color: var(--muted); }
+    .price { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .design-toggle { max-width: 430px; margin: 20px auto 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 12px; }
+    .design-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .design-tools label { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; margin-right: auto; }
+    .design-tools a { padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; }
+    .profile-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 8px; }
+    select { max-width: 100%; padding: 9px 11px; }
+    input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: 0 0 auto; }
+    .phone { width: 100%; max-width: 430px; margin: 16px auto 28px; padding: 0 18px 16px; background: var(--bg); border: 1px solid var(--notch); border-radius: 26px; }
+    .status { height: 32px; position: relative; font-size: 10px; padding: 0 4px; }
+    .status::after { content: ''; position: absolute; width: 116px; height: 13px; border-radius: 12px; background: var(--notch); top: 6px; left: 50%; transform: translateX(-50%); }
+    .top-nav { padding: 8px 0 22px; border-bottom: 1px solid var(--line); }
+    .top-nav .row { margin-bottom: 18px; }
+    .back-link { color: var(--muted); }
+    .cart-button { border-radius: 24px; background: var(--card); }
+    .top-nav p { margin-top: 7px; color: var(--muted); }
+    .section { margin-top: 28px; }
+    .section-heading { align-items: baseline; margin-bottom: 15px; }
+    .section-heading > span { font-size: 11px; color: var(--muted); }
+    .mam-card { padding: 18px 16px 14px; border: 1px solid var(--banner-ink); background: linear-gradient(135deg, var(--banner), var(--bg) 85%); border-radius: 18px; margin-bottom: 12px; }
+    .mam-card h3 { overflow-wrap: anywhere; }
+    .mam-lines { padding: 0; margin: 14px 0; list-style: none; color: var(--muted); font-size: 12px; }
+    .mam-lines li + li { margin-top: 9px; }
+    .mam-lines .soup-line { border-top: 1px solid var(--banner-ink); padding-top: 9px; }
+    .mam-total { padding-top: 12px; border-top: 1px solid var(--banner-ink); }
+    .mam-total strong { font-size: 19px; }
+    .mam-card .primary { width: 100%; margin-top: 14px; }
+    .mam-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .mam-actions button { border-color: transparent; background: transparent; color: var(--muted); padding: 8px 12px; }
+    .mam-actions button:first-child { margin-left: auto; }
+    .create-mam { width: 100%; min-height: 70px; border: 1px dashed var(--banner-ink); border-radius: 16px; color: var(--accent); background: var(--bg); font-weight: 500; }
+    .group-heading { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; font-weight: 500; margin: 20px 0 10px; }
+    .group-heading::after { content: ''; height: 1px; background: var(--line); flex: 1; }
+    .item-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
+    .item-heading { display: grid; grid-template-columns: 74px minmax(0, 1fr) 44px; gap: 10px; align-items: start; }
+    .art { width: 74px; height: 82px; border-radius: 12px; background: var(--banner); display: grid; place-items: center; overflow: hidden; }
+    .art > * { grid-area: 1 / 1; }
+    .art span { padding: 6px; font-size: 10px; color: var(--muted); text-align: center; }
+    .art.soup span { font-size: 32px; }
+    .art img { width: 100%; height: 100%; object-fit: cover; }
+    .group-badge { display: inline-block; font-size: 10px; line-height: 1.5; padding: 3px 7px; background: var(--bg); border-radius: 5px; color: var(--muted); margin-bottom: 6px; }
+    .item-heading h3 { font-size: 15px; }
+    .heart { border: 0; background: transparent; color: var(--accent); font-size: 23px; padding: 0; line-height: 44px; }
+    .composition { font-size: 11px; color: var(--muted); margin-top: 12px; }
+    .segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; gap: 2px; background: var(--bg); border-radius: 11px; margin-top: 14px; }
+    .segments button { min-width: 0; padding: 7px 2px; border-color: transparent; font-size: 11px; border-radius: 8px; }
+    .segments button[aria-pressed=true] { background: var(--badge); color: var(--accent); border-color: var(--banner-ink); font-weight: 600; }
+    .item-price { margin: 14px 0 10px; font-size: 18px; font-weight: 600; }
+    .item-price small { font-size: 11px; color: var(--muted); font-weight: 400; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .stepper { display: inline-flex; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; flex: 0 0 auto; }
+    .stepper button { padding: 4px; border: 0; background: transparent; font-size: 19px; }
+    .stepper output { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+    .quantity { display: flex; align-items: center; gap: 5px; }
+    .quantity > small { font-size: 10px; color: var(--muted); }
+    .add-item { background: var(--bg); border-color: var(--banner-ink); color: var(--accent); font-size: 12px; padding: 9px 11px; }
+    .footer { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 28px; }
+    .footer strong { font-size: 20px; }
+    .footer .primary { width: 100%; margin-top: 14px; }
+    .footer p { font-size: 11px; color: var(--muted); margin-top: 5px; }
+    .bottom-nav { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 16px; }
+    .nav-items { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; color: var(--muted); }
+    .nav-items > * { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; font-size: 10px; white-space: nowrap; }
+    .nav-items i { font-style: normal; font-size: 19px; line-height: 1.3; margin-bottom: 3px; }
+    .nav-items [aria-current] { color: var(--accent); }
+    .demo { text-align: center; font-size: 10px; color: var(--muted); margin-top: 22px; }
+    .reset { display: block; margin: 5px auto 0; border: 0; color: var(--muted); font-size: 11px; text-decoration: underline; text-underline-offset: 4px; }
+    .empty { padding: 32px 18px; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 18px; margin-top: 24px; }
+    .empty h2 { margin-bottom: 12px; }
+    .empty p { color: var(--muted); }
+    .empty a { justify-content: center; border-radius: 10px; margin-top: 20px; padding: 10px 18px; }
+    .empty button { display: block; margin: 10px auto 0; background: transparent; border-color: transparent; color: var(--muted); }
+    dialog[data-component] { position: absolute; inset: 0; margin: auto; width: calc(100% - 24px); max-width: 430px; max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 20px 16px; }
+    dialog::backdrop { background: #000b; }
+    dialog h2 { margin-bottom: 10px; }
+    .dialog-intro { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+    .name-label { font-weight: 600; }
+    input[type=text] { width: 100%; min-height: 48px; padding: 11px; margin-top: 7px; background: var(--card); }
+    .field-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+    .form-error { color: var(--error); font-size: 12px; margin-top: 6px; }
+    .form-error:empty { display: none; }
+    fieldset { min-width: 0; padding: 0; margin: 22px 0 0; border: 0; }
+    legend { font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 5px; }
+    .choice { border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .choice-label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+    .choice-label span { min-width: 0; }
+    .choice-label small { display: block; color: var(--muted); font-size: 11px; }
+    .choice-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .choice-controls select { flex: 1 1 120px; min-width: 0; }
+    .variant-button { border: 0; background: transparent; color: var(--accent); font-size: 11px; margin-top: 5px; }
+    .dialog-summary { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
+    .dialog-summary p { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+    .notice { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 10; width: calc(100% - 24px); max-width: 406px; padding: 12px 14px; border: 1px solid var(--banner-ink); border-radius: 14px; background: var(--card); box-shadow: 0 10px 36px #0006; }
+    .notice-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    .notice button { color: var(--accent); }
+    @media (max-width: 460px) {
+      .design-toggle { margin: 0 auto; border-radius: 0; border-width: 0 0 1px; }
+      .phone { margin: 0 auto; border: 0; border-radius: 0; min-height: 100dvh; }
+      .status { display: none; }
+      .top-nav { padding-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="design-toggle" data-component="DesignToolbar" aria-label="Thanh thiết kế">
+    <span class="nhan-component">DesignToolbar</span>
+    <div class="design-tools">
+      <label><input id="hien-ten" type="checkbox"> Hiện tên khối</label>
+      <button id="theme" type="button" aria-pressed="false">Bật sáng</button>
+      <a href="favourite.html">Bản cũ</a>
+    </div>
+    <div class="profile-control">
+      <label for="profile">Hồ sơ khách minh hoạ</label>
+      <select id="profile"><option value="khach-quen">Khách quen</option><option value="khach-moi">Khách mới</option></select>
+    </div>
+  </aside>
+  <main class="phone">
+    <div class="status row" aria-hidden="true"><span>9:41</span><span>•••</span></div>
+    <header class="top-nav" data-component="FavouritesTopNav">
+      <span class="nhan-component">FavouritesTopNav</span>
+      <div class="row"><a class="back-link" href="../menu/menu.html">← Thực đơn</a><button class="cart-button" id="cart" type="button" aria-label="Giỏ hàng minh hoạ, 0 phần">Giỏ (0)</button></div>
+      <h1>Yêu thích</h1><p>Món quen và mâm của bạn</p>
+    </header>
+    <section id="empty" class="empty" data-component="EmptyState" aria-labelledby="empty-title" hidden>
+      <span class="nhan-component">EmptyState</span>
+      <h2 id="empty-title">Món quen bắt đầu từ đây</h2>
+      <p>Bấm ♡ ở thực đơn để giữ món hay gọi, rồi gộp chúng thành mâm quen</p>
+      <a class="primary" href="../menu/menu.html">Mở thực đơn</a>
+      <button type="button" data-create>＋ Soạn mâm mới</button>
+    </section>
+    <section id="mam-section" class="section" data-component="MamQuenSection" aria-labelledby="mam-title">
+      <span class="nhan-component">MamQuenSection</span>
+      <div class="row section-heading"><h2 id="mam-title">Mâm quen</h2><span id="mam-count"></span></div>
+      <div id="mams"></div>
+      <button type="button" class="create-mam" data-create>＋ Soạn mâm mới</button>
+    </section>
+    <section id="favourite-section" class="section" data-component="FavouriteListSection" aria-labelledby="favourite-title">
+      <span class="nhan-component">FavouriteListSection</span>
+      <h2 id="favourite-title">Món đã thả tim (0)</h2>
+      <div id="favourites"></div>
+    </section>
+    <footer id="footer" class="footer" data-component="FavouritesFooter">
+      <span class="nhan-component">FavouritesFooter</span>
+      <div class="row"><span id="total-label"></span><strong class="price" id="total"></strong></div>
+      <p id="soup-total"></p>
+      <button type="button" class="primary" id="add-all">Thêm tất cả món đã thả tim vào giỏ</button>
+    </footer>
+    <nav class="bottom-nav" data-component="ClientBottomNav" aria-label="Điều hướng">
+      <span class="nhan-component">ClientBottomNav</span>
+      <div class="nav-items">
+        <a href="../menu/menu.html"><i aria-hidden="true">⌂</i>Thực đơn</a>
+        <span><i aria-hidden="true">▤</i>Đơn</span>
+        <a href="mon-quen.html" aria-current="page"><i aria-hidden="true">♥</i>Thích</a>
+        <span><i aria-hidden="true">◉</i>Theo dõi</span>
+        <span><i aria-hidden="true">⚙</i>Cài đặt</span>
+      </div>
+    </nav>
+    <p class="demo">Bản thiết kế tương tác · Lưu trên trình duyệt này</p>
+    <p class="demo" id="storage-note" role="status" hidden></p>
+    <button class="reset" id="reset" type="button">Đặt lại dữ liệu minh hoạ</button>
+  </main>
+  <dialog id="mam-dialog" data-component="MamEditorDialog" aria-labelledby="editor-title" aria-describedby="editor-description">
+    <span class="nhan-component">MamEditorDialog</span>
+    <form id="mam-form" novalidate>
+      <h2 id="editor-title">Soạn mâm mới</h2>
+      <p class="dialog-intro" id="editor-description">Chọn món, chọn nhân rồi đặt một cái tên dễ nhớ.</p>
+      <label class="name-label" for="mam-name">Tên mâm</label>
+      <input id="mam-name" type="text" required maxlength="60" placeholder="Ví dụ: Bữa sáng cả nhà" autocomplete="off" aria-describedby="name-hint name-error">
+      <p class="field-hint" id="name-hint">Bắt buộc · Tối đa 60 ký tự</p>
+      <p class="form-error" id="name-error" role="status"></p>
+      <div id="choices"></div>
+      <div class="dialog-summary">
+        <div class="row"><span id="selection-count"></span><strong class="price" id="selection-total"></strong></div>
+        <p id="selection-soup"></p>
+        <p class="form-error" id="selection-error" role="status"></p>
+        <div class="dialog-actions"><button type="button" id="cancel-editor">Huỷ</button><button class="primary" type="submit">Lưu mâm</button></div>
+      </div>
+    </form>
+  </dialog>
+  <div class="notice" id="notice" hidden>
+    <p id="notice-message" role="status" aria-live="polite"></p>
+    <div class="notice-actions"><button type="button" id="undo" hidden>Hoàn tác</button><button type="button" id="close-notice">Đóng</button></div>
+  </div>
+  <script>
+    // Danh mục duy nhất: thứ tự và nhóm §4.9; chép nguyên giá §4.3, thành phần §4.5.
+    // Combo dùng chung một nhân trong bản thiết kế; không mô phỏng từng suất con.
+    const catalogue = [
+      { id: 'day-du-chin', name: 'Đầy đủ trứng chín', group: 'Combo', prices: [26000, 30000, 34000], includes: '3 cái bánh cuốn + 1 quả trứng + 1 chiếc giò', image: 'suat-day-du.jpeg' },
+      { id: 'day-du-tai', name: 'Đầy đủ trứng tái', group: 'Combo', prices: [26000, 30000, 34000], includes: '3 cái bánh cuốn + 1 quả trứng + 1 chiếc giò', image: 'suat-day-du.jpeg' },
+      { id: 'day-du-vang', name: 'Đầy đủ trứng vàng', group: 'Combo', prices: [26000, 30000, 34000], includes: '3 cái bánh cuốn + 1 quả trứng + 1 chiếc giò', image: 'suat-day-du.jpeg' },
+      { id: 'suat-gio', name: 'Suất giò', group: 'Combo', prices: [21000, 25000, 29000], includes: '1 chiếc giò + 4 cái bánh cuốn', image: 'suat-gio.jpeg' },
+      { id: 'suat-trung-chin', name: 'Suất trứng chín', group: 'Combo', prices: [20000, 25000, 30000], includes: '1 quả trứng + 4 cái bánh cuốn', image: 'suat-trung.jpeg' },
+      { id: 'suat-trung-tai', name: 'Suất trứng tái', group: 'Combo', prices: [20000, 25000, 30000], includes: '1 quả trứng + 4 cái bánh cuốn', image: 'suat-trung.jpeg' },
+      { id: 'suat-trung-vang', name: 'Suất trứng vàng', group: 'Combo', prices: [20000, 25000, 30000], includes: '1 quả trứng + 4 cái bánh cuốn', image: 'suat-trung.jpeg' },
+      { id: 'banh-cuon', name: 'Bánh cuốn', group: 'Món lẻ', prices: [3000, 4000, 5000], image: 'banh-cuon.png', unit: 'cái' },
+      { id: 'gio', name: 'Giò bán rời', group: 'Món lẻ', price: 9000, image: 'gio.jpeg' },
+      { id: 'canh', name: 'Canh bánh cuốn', group: 'Món lẻ', price: 0, unit: 'bát' },
+      { id: 'trung-chin', name: 'Bánh trứng chín', group: 'Món lẻ', prices: [8000, 9000, 10000], image: 'trung.jpeg' },
+      { id: 'trung-tai', name: 'Bánh trứng tái', group: 'Món lẻ', prices: [8000, 9000, 10000], image: 'trung.jpeg' },
+      { id: 'trung-vang', name: 'Bánh trứng vàng', group: 'Món lẻ', prices: [8000, 9000, 10000], image: 'trung.jpeg' }
+    ];
+    const fillings = [{ id: 'chay', name: 'Chay' }, { id: 'thuong', name: 'Thịt thường' }, { id: 'nhieu', name: 'Thịt nhiều' }];
+    const menu = new Map(catalogue.map(item => [item.id, item]));
+    const imageRoot = '../../../../../../fe/public/images/san-pham/';
+    const storagePrefix = 'customer-mon-quen-design-v1-';
+    const $ = selector => document.querySelector(selector);
+    const money = value => new Intl.NumberFormat('vi-VN').format(value) + 'đ';
+    const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const copyItem = ({ id, filling, qty }) => ({ id, filling, qty });
+    const sameItem = (a, b) => a.id === b.id && a.filling === b.filling;
+    const fillingName = id => fillings.find(filling => filling.id === id)?.name || '';
+    const unitPrice = item => menu.get(item.id).prices?.[fillings.findIndex(filling => filling.id === item.filling)] ?? menu.get(item.id).price;
+    const total = items => items.reduce((sum, item) => sum + unitPrice(item) * item.qty, 0);
+    const quantity = items => items.reduce((sum, item) => sum + item.qty, 0);
+    const soupQuantity = items => quantity(items.filter(item => item.id === 'canh'));
+    const foodQuantity = items => quantity(items.filter(item => item.id !== 'canh'));
+
+    // Dữ liệu mẫu chỉ giữ mã món, nhân, số lượng; tên và giá tra lại từ catalogue.
+    function sample(profile) {
+      if (profile === 'khach-moi') return { favourites: [], mams: [] };
+      return {
+        favourites: [
+          { id: 'banh-cuon', filling: 'nhieu', qty: 5 },
+          { id: 'gio', filling: null, qty: 2 },
+          { id: 'canh', filling: null, qty: 2 },
+          { id: 'day-du-chin', filling: 'thuong', qty: 1 },
+          { id: 'suat-gio', filling: 'chay', qty: 1 }
+        ],
+        mams: [
+          { name: 'Sáng chủ nhật cả nhà', items: [
+            { id: 'day-du-chin', filling: 'thuong', qty: 2 },
+            { id: 'suat-trung-tai', filling: 'chay', qty: 1 },
+            { id: 'canh', filling: null, qty: 3 }
+          ] },
+          { name: 'Bữa nhanh đi làm', items: [{ id: 'suat-gio', filling: 'thuong', qty: 1 }] }
+        ]
+      };
+    }
+    function cleanItems(items) {
+      const result = [];
+      for (const item of Array.isArray(items) ? items : []) {
+        const product = menu.get(item?.id);
+        if (!product || !Number.isSafeInteger(item.qty) || item.qty < 1) continue;
+        const filling = product.prices ? (fillings.some(f => f.id === item.filling) ? item.filling : 'thuong') : null;
+        const clean = { id: product.id, filling, qty: item.qty };
+        const duplicate = result.find(other => sameItem(other, clean));
+        if (!duplicate) result.push(clean);
+        else if (Number.isSafeInteger(duplicate.qty + clean.qty)) duplicate.qty += clean.qty;
+      }
+      return result;
+    }
+    function storageUnavailable() {
+      $('#storage-note').hidden = false;
+      $('#storage-note').textContent = 'Trình duyệt không cho lưu. Thay đổi vẫn được giữ trong phiên này.';
+    }
+    function loadProfile(profile) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storagePrefix + profile));
+        if (saved && Array.isArray(saved.favourites) && Array.isArray(saved.mams)) {
+          return {
+            favourites: cleanItems(saved.favourites),
+            mams: saved.mams.filter(mam => typeof mam?.name === 'string' && mam.name.trim()).map(mam => ({
+              name: mam.name.trim().slice(0, 60), items: cleanItems(mam.items)
+            })).filter(mam => mam.items.length)
+          };
+        }
+      } catch { storageUnavailable(); }
+      return sample(profile);
+    }
+    let profile = 'khach-quen';
+    let state = loadProfile(profile);
+    let cart = [];
+    const sessions = new Map();
+    function persist() {
+      sessions.set(profile, { state, cart });
+      const data = {
+        favourites: state.favourites.map(copyItem),
+        mams: state.mams.map(mam => ({ name: mam.name, items: mam.items.map(copyItem) }))
+      };
+      try { localStorage.setItem(storagePrefix + profile, JSON.stringify(data)); }
+      catch { storageUnavailable(); }
+    }
+
+    let undoAction = null;
+    let noticeTimer;
+    function closeNotice() {
+      clearTimeout(noticeTimer);
+      $('#notice').hidden = true;
+      undoAction = null;
+    }
+    function notice(message, undo = null) {
+      closeNotice();
+      $('#notice-message').textContent = message;
+      $('#notice').hidden = false;
+      $('#undo').hidden = !undo;
+      undoAction = undo;
+      if (!undo) noticeTimer = setTimeout(closeNotice, 5000);
+    }
+    $('#close-notice').onclick = closeNotice;
+    $('#undo').onclick = () => { const action = undoAction; closeNotice(); action?.(); };
+    function stepper(item, index, context) {
+      const name = escape(menu.get(item.id).name);
+      return `<span class="quantity"><span class="stepper"><button type="button" data-${context}-qty="${index}" data-delta="-1" aria-label="Giảm ${name}" ${item.qty <= 1 ? 'disabled' : ''}>−</button><output>${item.qty}</output><button type="button" data-${context}-qty="${index}" data-delta="1" aria-label="Tăng ${name}">＋</button></span>${item.id === 'canh' ? '<small>bát</small>' : ''}</span>`;
+    }
+    function art(product) {
+      return `<div class="art ${product.id === 'canh' ? 'soup' : ''}"><span aria-hidden="true">${product.id === 'canh' ? '🥣' : 'Ảnh món'}</span>${product.image ? `<img src="${imageRoot + product.image}" alt="${escape(product.name)}" loading="lazy">` : ''}</div>`;
+    }
+    document.addEventListener('error', event => {
+      if (event.target instanceof HTMLImageElement) event.target.hidden = true;
+    }, true);
+    function itemCard(item) {
+      const product = menu.get(item.id);
+      const index = state.favourites.indexOf(item);
+      return `<article class="item-card" data-component="FavouriteItemCard" data-favourite="${index}">
+        <span class="nhan-component">FavouriteItemCard</span>
+        <div class="item-heading">${art(product)}<div><span class="group-badge">${product.group}</span><h3>${product.name}</h3></div><button type="button" class="heart" data-remove="${index}" aria-label="Bỏ yêu thích ${product.name} ${fillingName(item.filling)}">♥</button></div>
+        ${product.includes ? `<p class="composition">gồm ${product.includes}</p>` : ''}
+        ${product.prices ? `<div class="segments" role="group" aria-label="Chọn nhân cho ${product.name}">${fillings.map(filling => `<button type="button" data-filling="${filling.id}" data-item="${index}" aria-pressed="${item.filling === filling.id}">${filling.name}</button>`).join('')}</div>` : ''}
+        <p class="item-price"><span class="price">${money(unitPrice(item))}</span>${product.id === 'canh' ? '<small> · không tính tiền</small>' : product.unit ? `<small> /${product.unit}</small>` : ''}</p>
+        <div class="item-actions">${stepper(item, index, 'item')}<button class="add-item" type="button" data-add="${index}">Thêm vào giỏ</button></div>
+      </article>`;
+    }
+    function mamCard(mam, index) {
+      const foods = mam.items.filter(item => item.id !== 'canh');
+      const bowls = soupQuantity(mam.items);
+      return `<article class="mam-card" data-component="MamCard" data-mam="${index}">
+        <span class="nhan-component">MamCard</span><h3>${escape(mam.name)}</h3>
+        <ul class="mam-lines">${foods.map(item => `<li>${item.qty} × ${menu.get(item.id).name}${item.filling ? ' · ' + fillingName(item.filling) : ''} — ${money(unitPrice(item) * item.qty)}</li>`).join('')}${bowls ? `<li class="soup-line">${menu.get('canh').name} × ${bowls} bát · không tính tiền</li>` : ''}</ul>
+        <div class="row mam-total"><span>Tổng mâm</span><strong class="price">${money(total(mam.items))}</strong></div>
+        <button type="button" class="primary" data-add-mam="${index}">Thêm cả mâm vào giỏ</button>
+        <div class="mam-actions"><button type="button" data-edit="${index}" aria-label="Sửa mâm ${escape(mam.name)}">Sửa</button><button type="button" data-delete="${index}" aria-label="Xoá mâm ${escape(mam.name)}">Xoá</button></div>
+      </article>`;
+    }
+    function render(focusSelector) {
+      const empty = !state.favourites.length && !state.mams.length;
+      $('#empty').hidden = !empty;
+      $('#mam-section').hidden = empty;
+      $('#favourite-section').hidden = !state.favourites.length;
+      $('#footer').hidden = !state.favourites.length;
+      $('#mam-count').textContent = state.mams.length + ' mâm';
+      $('#mams').innerHTML = state.mams.map(mamCard).join('');
+      $('#favourite-title').textContent = `Món đã thả tim (${state.favourites.length})`;
+      $('#favourites').innerHTML = ['Món lẻ', 'Combo'].map(group => {
+        const items = catalogue.filter(product => product.group === group).flatMap(product => state.favourites.filter(item => item.id === product.id));
+        return items.length ? `<h3 class="group-heading">${group}</h3>${items.map(itemCard).join('')}` : '';
+      }).join('');
+      $('#total-label').textContent = foodQuantity(state.favourites) + ' phần ·';
+      $('#total').textContent = money(total(state.favourites));
+      const bowls = soupQuantity(state.favourites);
+      $('#soup-total').textContent = bowls ? `${menu.get('canh').name} × ${bowls} bát · không tính tiền` : '';
+      $('#cart').textContent = `Giỏ (${quantity(cart)})`;
+      $('#cart').setAttribute('aria-label', `Giỏ hàng minh hoạ, ${quantity(cart)} phần và bát đã chọn`);
+      if (focusSelector) $(focusSelector)?.focus({ preventScroll: true });
+    }
+    function addToCart(items) {
+      cart = cleanItems([...cart, ...items.map(copyItem)]);
+      render();
+      notice(`Đã thêm ${foodQuantity(items)} phần${soupQuantity(items) ? ' và ' + soupQuantity(items) + ' bát canh' : ''} vào giỏ minh hoạ.`);
+    }
+    $('#add-all').onclick = () => addToCart(state.favourites);
+    $('#cart').onclick = () => notice(`Giỏ minh hoạ: ${foodQuantity(cart)} phần · ${money(total(cart))}${soupQuantity(cart) ? ' · ' + soupQuantity(cart) + ' bát canh' : ''}.`);
+    $('#favourites').onclick = event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.filling !== undefined) {
+        const index = Number(button.dataset.item);
+        const item = state.favourites[index];
+        const filling = button.dataset.filling;
+        if (state.favourites.some((other, i) => i !== index && sameItem(other, { ...item, filling }))) {
+          notice(`Món này với nhân ${fillingName(filling)} đã có trong danh sách`);
+          return;
+        }
+        item.filling = filling;
+        persist();
+        render(`[data-item="${index}"][data-filling="${filling}"]`);
+      }
+      if (button.dataset.itemQty !== undefined) {
+        const index = Number(button.dataset.itemQty);
+        state.favourites[index].qty = Math.max(1, state.favourites[index].qty + Number(button.dataset.delta));
+        persist();
+        render(`[data-item-qty="${index}"][data-delta="${button.dataset.delta}"]`);
+      }
+      if (button.dataset.add !== undefined) addToCart([state.favourites[Number(button.dataset.add)]]);
+      if (button.dataset.remove !== undefined) {
+        const index = Number(button.dataset.remove);
+        const [removed] = state.favourites.splice(index, 1);
+        persist();
+        render();
+        notice(`Đã bỏ ${menu.get(removed.id).name} khỏi món đã thả tim.`, () => {
+          const existing = state.favourites.find(item => sameItem(item, removed));
+          if (existing) existing.qty += removed.qty;
+          else state.favourites.splice(index, 0, removed);
+          persist();
+          render(`[data-remove="${state.favourites.indexOf(existing || removed)}"]`);
+          notice('Đã khôi phục món đã thả tim.');
+        });
+        $('#undo').focus({ preventScroll: true });
+      }
+    };
+
+    let draft = [];
+    let editing = null;
+    let editorTrigger = null;
+    let selectionAttempted = false;
+    const favouriteGroup = 'Từ món đã thả tim';
+    function nextFilling(item) {
+      return fillings.find(filling => !draft.some(row => row.id === item.id && row.filling === filling.id));
+    }
+    function selectedItems() { return draft.filter(item => item.selected).map(copyItem); }
+    function openEditor(index = null) {
+      closeNotice();
+      editorTrigger = document.activeElement;
+      editing = index;
+      selectionAttempted = false;
+      const mam = index === null ? null : state.mams[index];
+      draft = [
+        ...state.favourites.map(item => ({ ...copyItem(item), group: favouriteGroup, selected: false })),
+        ...catalogue.map(product => ({ id: product.id, filling: product.prices ? 'thuong' : null, qty: 1, group: product.group, selected: false }))
+      ];
+      for (const item of mam?.items || []) {
+        let row = draft.find(other => !other.selected && sameItem(other, item));
+        if (!row) {
+          row = { ...copyItem(item), group: menu.get(item.id).group, selected: false };
+          draft.push(row);
+        }
+        Object.assign(row, copyItem(item), { selected: true });
+      }
+      $('#mam-form').reset();
+      $('#mam-name').value = mam?.name || '';
+      $('#mam-name').removeAttribute('aria-invalid');
+      $('#name-error').textContent = '';
+      $('#selection-error').textContent = '';
+      $('#editor-title').textContent = mam ? 'Sửa mâm' : 'Soạn mâm mới';
+      renderChoices();
+      $('#mam-dialog').showModal();
+      $('#mam-name').focus();
+    }
+    function renderChoices(focusSelector) {
+      $('#choices').innerHTML = [favouriteGroup, 'Món lẻ', 'Combo'].map(group => {
+        const rows = draft.map((item, index) => ({ item, index })).filter(row => row.item.group === group);
+        return `<fieldset><legend>${group}</legend>${rows.length ? rows.map(({ item, index }) => {
+          const product = menu.get(item.id);
+          return `<div class="choice" data-choice-row="${index}">
+            <label class="choice-label" for="choice-${index}"><input id="choice-${index}" type="checkbox" data-select="${index}" ${item.selected ? 'checked' : ''} aria-describedby="choice-error-${index}"><span>${product.name}<small>${money(unitPrice(item))}${item.id === 'canh' ? ' · không tính tiền' : product.unit ? ' /' + product.unit : ''}</small></span></label>
+            <div class="choice-controls">${product.prices ? `<select data-choice-filling="${index}" aria-label="Nhân cho ${product.name}">${fillings.map(filling => `<option value="${filling.id}" ${filling.id === item.filling ? 'selected' : ''}>${filling.name}</option>`).join('')}</select>` : ''}${stepper(item, index, 'choice')}</div>
+            ${product.prices && item.selected && nextFilling(item) ? `<button type="button" class="variant-button" data-variant="${index}">＋ Thêm nhân khác</button>` : ''}
+            <p class="form-error" id="choice-error-${index}" role="status">${escape(item.error || '')}</p>
+          </div>`;
+        }).join('') : '<p class="muted">Chưa có món đã thả tim.</p>'}</fieldset>`;
+      }).join('');
+      document.querySelectorAll('[data-choice-qty]').forEach(button => {
+        const item = draft[Number(button.dataset.choiceQty)];
+        button.disabled = !item.selected || (button.dataset.delta === '-1' && item.qty <= 1);
+      });
+      const items = selectedItems();
+      $('#selection-count').textContent = `${items.filter(item => item.id !== 'canh').length} món · ${foodQuantity(items)} phần`;
+      $('#selection-total').textContent = money(total(items));
+      $('#selection-soup').textContent = `${menu.get('canh').name} × ${soupQuantity(items)} bát · không tính tiền`;
+      $('#selection-error').textContent = selectionAttempted && !items.length ? 'Chọn ít nhất một món cho mâm.' : '';
+      if (focusSelector) $(focusSelector)?.focus({ preventScroll: true });
+    }
+    function duplicateChoice(index, candidate) {
+      return draft.some((item, i) => i !== index && item.selected && sameItem(item, candidate));
+    }
+    $('#choices').onchange = event => {
+      const target = event.target;
+      const index = Number(target.dataset.select ?? target.dataset.choiceFilling);
+      const item = draft[index];
+      if (!item) return;
+      item.error = '';
+      if (target.dataset.select !== undefined) {
+        if (target.checked && duplicateChoice(index, item)) item.error = 'Lựa chọn này đã có trong mâm. Hãy đổi nhân hoặc tăng số lượng ở dòng đã chọn.';
+        else item.selected = target.checked;
+      }
+      if (target.dataset.choiceFilling !== undefined) {
+        if (item.selected && duplicateChoice(index, { ...item, filling: target.value })) item.error = 'Món với nhân này đã có trong mâm. Hãy tăng số lượng ở dòng đã chọn.';
+        else item.filling = target.value;
+      }
+      renderChoices(target.dataset.select !== undefined ? `#choice-${index}` : `[data-choice-filling="${index}"]`);
+    };
+    $('#choices').onclick = event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.choiceQty !== undefined) {
+        const index = Number(button.dataset.choiceQty);
+        draft[index].qty = Math.max(1, draft[index].qty + Number(button.dataset.delta));
+        renderChoices(`[data-choice-qty="${index}"][data-delta="${button.dataset.delta}"]`);
+      }
+      if (button.dataset.variant !== undefined) {
+        const item = draft[Number(button.dataset.variant)];
+        const filling = nextFilling(item);
+        if (!filling) return;
+        draft.push({ id: item.id, filling: filling.id, qty: 1, selected: false, group: item.group });
+        renderChoices(`#choice-${draft.length - 1}`);
+      }
+    };
+    function validateName() {
+      const name = $('#mam-name').value.trim();
+      const error = !name ? 'Nhập tên mâm để lưu.' : name.length > 60 ? 'Tên mâm tối đa 60 ký tự.' : '';
+      $('#name-error').textContent = error;
+      $('#mam-name').setAttribute('aria-invalid', String(!!error));
+      return !error;
+    }
+    $('#mam-name').oninput = () => { if ($('#mam-name').hasAttribute('aria-invalid')) validateName(); };
+    $('#mam-form').onsubmit = event => {
+      event.preventDefault();
+      selectionAttempted = true;
+      const nameValid = validateName();
+      const items = selectedItems();
+      renderChoices();
+      if (!nameValid) { $('#mam-name').focus(); return; }
+      if (!items.length) { $('#choices input')?.focus(); return; }
+      const mam = { name: $('#mam-name').value.trim(), items };
+      if (editing === null) state.mams.push(mam);
+      else state.mams[editing] = mam;
+      persist();
+      const savedIndex = editing === null ? state.mams.length - 1 : editing;
+      $('#mam-dialog').close();
+      render(`[data-edit="${savedIndex}"]`);
+      notice('Đã lưu mâm quen.');
+    };
+    $('#cancel-editor').onclick = () => $('#mam-dialog').close();
+    $('#mam-dialog').addEventListener('close', () => {
+      draft = [];
+      if (editorTrigger?.isConnected) editorTrigger.focus({ preventScroll: true });
+    });
+    document.querySelectorAll('[data-create]').forEach(button => { button.onclick = () => openEditor(); });
+    $('#mams').onclick = event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.edit !== undefined) openEditor(Number(button.dataset.edit));
+      if (button.dataset.addMam !== undefined) addToCart(state.mams[Number(button.dataset.addMam)].items);
+      if (button.dataset.delete !== undefined) {
+        const index = Number(button.dataset.delete);
+        if (!window.confirm(`Xoá mâm “${state.mams[index].name}”?`)) return;
+        state.mams.splice(index, 1);
+        persist();
+        render();
+        notice('Đã xoá mâm.');
+      }
+    };
+    $('#profile').onchange = event => {
+      closeNotice();
+      $('#mam-dialog').close();
+      sessions.set(profile, { state, cart });
+      profile = event.target.value;
+      const session = sessions.get(profile);
+      state = session?.state || loadProfile(profile);
+      cart = session?.cart || [];
+      render();
+    };
+    $('#theme').onclick = () => {
+      const light = document.documentElement.dataset.theme !== 'light';
+      document.documentElement.dataset.theme = light ? 'light' : 'dark';
+      $('#theme').textContent = light ? 'Bật tối' : 'Bật sáng';
+      $('#theme').setAttribute('aria-pressed', String(light));
+    };
+    $('#reset').onclick = () => {
+      closeNotice();
+      state = sample(profile);
+      cart = [];
+      persist();
+      render();
+      notice('Đã đặt lại dữ liệu minh hoạ của hồ sơ này.');
+    };
+    render();
+  </script>
+</body>
+</html>
