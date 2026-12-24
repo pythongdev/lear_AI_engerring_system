@@ -12,7 +12,8 @@
 #   Worktree    không còn thay đổi nào (kể cả file chưa track) · HEAD đã nằm trong nhánh chung · không bị khoá · không
 #               có file riêng git bỏ qua, trừ thứ sinh lại được (node_modules, .next, file scope…) · để yên đủ 24 giờ.
 #   Nhánh       đã nằm trong nhánh chung · không worktree nào giữ, hoặc worktree giữ nó cũng dọn được · để yên đủ 24 giờ.
-#   File scope  ở thư mục chính · việc đã tick và đã có commit, hoặc không có dòng nào trong hai sổ việc và không còn nhánh
+#   File scope  ở thư mục chính · việc đã tick và đã commit (có commit mang mã, hoặc dòng tick đã nằm trong
+#               nhánh chung — cùng luật với archive-done.sh, T-552), hoặc không có dòng nào trong hai sổ việc và không còn nhánh
 #               hay worktree cùng tên · không file nào đang đổi khớp pattern của nó · để yên đủ 24 giờ.
 #   "Nhánh chung" là nhánh đang mở ở thư mục chính của repo. Nhánh ấy, main và master không bao giờ vào danh sách.
 #   Số giờ đổi được bằng CLEAN_UP_HOURS.
@@ -83,7 +84,7 @@ if [ "${1:-}" = "--xet-scope" ]; then
   case "$state" in
     mo) say giu "việc chưa xong" ;;
     lane) say giu "không có dòng trong sổ, nhưng còn nhánh hay worktree cùng tên" ;;
-    chuacommit) say giu "đã tick, chưa thấy commit nào mang mã ấy" ;;
+    chuacommit) say giu "đã tick, dòng tick chưa commit và chưa thấy commit nào mang mã ấy" ;;
   esac
   ! recent "work/scope/$id.txt" || say giu "mới sửa trong $HOURS giờ"
   if [ -n "${CHANGED:-}" ]; then
@@ -189,12 +190,14 @@ judge_scopes() {
   done |
     awk '
       FILENAME == ARGV[1] { if (match($0, /^[A-Z][A-Z0-9]*-[0-9]+:/)) done[substr($0, 1, RLENGTH - 1)] = 1; next }
-      FILENAME == ARGV[2] { if ($0 ~ /^- \[[ x]\] /) { split(substr($0, 7), w, /[ \t]/); row[w[1]] = substr($0, 4, 1) } next }
-      FILENAME == ARGV[3] { alive[$0] = 1; next }
+      FILENAME == ARGV[2] { if ($0 ~ /^- \[x\] /) { split(substr($0, 7), w, /[ \t]/); done[w[1]] = 1 } next }
+      FILENAME == ARGV[3] { if ($0 ~ /^- \[[ x]\] /) { split(substr($0, 7), w, /[ \t]/); row[w[1]] = substr($0, 4, 1) } next }
+      FILENAME == ARGV[4] { alive[$0] = 1; next }
       !($0 in row)   { print (($0 in alive) ? "lane" : "khong") "\t" $0; next }
       row[$0] != "x" { print "mo\t" $0; next }
       { print (($0 in done) ? "xong" : "chuacommit") "\t" $0 }
-    ' <(git log --format=%s "$target") <(cat work/backlog_archive.md work/backlog.md 2>/dev/null) <(printf '%s\n' "$alive") - |
+    ' <(git log --format=%s "$target") \
+      <(for f in work/backlog_archive.md work/backlog.md; do git show "$target:$f" 2>/dev/null; done) <(cat work/backlog_archive.md work/backlog.md 2>/dev/null) <(printf '%s\n' "$alive") - |
     tr '\n' '\0' |
     CLEAN_UP_HOURS="$HOURS" xargs -0 -n1 -P "$JOBS" bash "$SELF" --xet-scope
 }

@@ -27,6 +27,10 @@
 # T-319 (2026-11-11): chỉ hợp scope của task ở In Progress (kể cả đã tick)
 # và mã chưa có dòng backlog. Scope của task ở mục khác là orphan, bỏ khỏi Gate 3;
 # --list là chủ duy nhất phân loại để brief dùng lại, tránh chép luật (F-001).
+# T-558 (2026-12-24): mã không có dòng ở cả hai sổ chỉ được tính trong SCOPE_STALE_DAYS ngày kể từ lần sửa cuối của
+# file; quá hạn thì --list ghi `stale` và Gate 3 không tính. Đo ở cây chính: 599 trên 612 file cổng đang cho sửa chỉ nhờ
+# scope loại này, cũ nhất ba tháng. Còn làm việc ấy thì sửa lại file scope, hoặc thêm dòng vào sổ. Hỏi đích danh bằng
+# `--match --task` (hook git, Gate 7) thì không xét tuổi. 7 ngày là số Claude đề nghị, chủ repo chưa nói riêng.
 # Không có file active/unknown nào mang pattern → scope not declared, skip.
 #
 # TRACKED vs UNTRACKED (đổi 2026-08-30, T-010 — xem docs/decisions.md ADR-003):
@@ -59,6 +63,8 @@
 # rỗng — cho mọi file (work/findings.md F-001).
 
 set -uo pipefail
+
+SCOPE_STALE_DAYS=7
 
 MODE="gate"
 case "${1:-}" in
@@ -138,6 +144,14 @@ if [ "$fast_task_match" -eq 0 ] && [ -f work/backlog.md ]; then
   ' "${books[@]}")
 fi
 
+# File scope sửa lần cuối quá SCOPE_STALE_DAYS ngày: một lần find cho cả thư mục.
+stale_ids=" "
+if [ "$fast_task_match" -eq 0 ] && [ ${#tasks[@]} -eq 0 ] && [ -d "$SCOPE_DIR" ]; then
+  while IFS= read -r f; do
+    f="${f##*/}"; stale_ids="$stale_ids${f%.txt} "
+  done < <(find "$SCOPE_DIR" -maxdepth 1 -name '*.txt' -mmin "+$((SCOPE_STALE_DAYS * 1440))" 2>/dev/null)
+fi
+
 # rules: "<chỉ số file>|a|<pattern>" hoặc "<chỉ số file>|d|<pattern>"
 rules=()
 # rstart/rend: khoảng luật của từng file trong mảng rules. Trước T-319, mỗi lần hỏi một
@@ -147,6 +161,7 @@ rstart=()
 rend=()
 nfiles=0
 orphans=0
+stale_indices=()
 unknown_ids=()
 for i in "${!files[@]}"; do
   id="${files[$i]##*/}"; id="${id%.txt}"
@@ -155,7 +170,11 @@ for i in "${!files[@]}"; do
   if [ "$fast_task_match" -eq 0 ]; then
     case "$active_ids" in
       *" $id "*) state=active ;;
-      *) case "$other_ids" in *" $id "*) state=orphan ;; esac ;;
+      *)
+        case "$other_ids" in
+          *" $id "*) state=orphan ;;
+          *) case "$stale_ids" in *" $id "*) state=stale ;; esac ;;
+        esac ;;
     esac
   fi
   states+=("$state")
@@ -177,11 +196,13 @@ for i in "${!files[@]}"; do
     printf '%s\t%s\n' "$state" "$id"
     continue
   fi
-  if [ "$fast_task_match" -eq 1 ] || [ "$state" != orphan ]; then
+  if [ "$fast_task_match" -eq 1 ] || { [ "$state" != orphan ] && [ "$state" != stale ]; }; then
     selected+=("$i")
   fi
   if [ "$state" = orphan ]; then
     orphans=$((orphans + 1)); orphan_indices+=("$i")
+  elif [ "$state" = stale ]; then
+    stale_indices+=("$i")
   elif [ "$state" = unknown ]; then
     unknown_ids+=("$id")
   fi
@@ -224,6 +245,9 @@ fi
 if [ "$orphans" -gt 0 ]; then
   echo "check-scope: note — $orphans file scope của việc không ở In Progress bị bỏ qua (xem: ./scripts/check-scope.sh --list)"
 fi
+if [ ${#stale_indices[@]} -gt 0 ]; then
+  echo "check-scope: note — ${#stale_indices[@]} file scope không có dòng trong sổ và quá $SCOPE_STALE_DAYS ngày không sửa, không tính nữa (xem: ./scripts/check-scope.sh --list)"
+fi
 if [ ${#unknown_ids[@]} -gt 0 ]; then
   echo "check-scope: note — mã chưa có dòng trong work/backlog.md: ${unknown_ids[*]}"
 fi
@@ -251,6 +275,7 @@ fi
 
 violations=()
 orphan_matches=()
+stale_matches=()
 untracked=()
 while IFS= read -r line; do
   [ -n "$line" ] || continue
@@ -276,6 +301,11 @@ while IFS= read -r line; do
       if file_allows "$i" "$path"; then matched="${matched:+$matched }${ids[$i]}"; fi
     done
     orphan_matches+=("$matched")
+    matched=""
+    for i in ${stale_indices[@]+"${stale_indices[@]}"}; do
+      if file_allows "$i" "$path"; then matched="${matched:+$matched }${ids[$i]}"; fi
+    done
+    stale_matches+=("$matched")
   fi
 done < <(git -c core.quotepath=false status --porcelain --untracked-files=all)
 
@@ -290,6 +320,7 @@ if [ ${#violations[@]} -gt 0 ]; then
   for i in "${!violations[@]}"; do
     printf '  - %s\n' "${violations[$i]}"
     [ -n "${orphan_matches[$i]}" ] && printf '    khớp scope của %s; đang làm thì đưa %s về In Progress.\n' "${orphan_matches[$i]}" "${orphan_matches[$i]}"
+    [ -n "${stale_matches[$i]}" ] && printf '    khớp scope đã quá hạn của %s; đang làm thì thêm dòng vào work/backlog.md, hoặc sửa lại file scope ấy.\n' "${stale_matches[$i]}"
   done
   echo "Revert them, or update your $SCOPE_DIR/<MÃ-TASK>.txt if the task scope genuinely changed."
   exit 1

@@ -246,6 +246,28 @@ same "archive chỉ có dòng chưa tick: unknown" unknown "$(state_of T-003)"
 if [ "$elapsed" -le 5 ]; then echo "  ok   archive 3 000 dòng: --list trong 5 giây CPU (${elapsed}s)"
 else echo "  FAIL archive 3 000 dòng: --list mất ${elapsed}s CPU > 5s"; fails=$((fails + 1)); fi
 
+# --- T-558: mã không có dòng ở cả hai sổ chỉ được tính trong 7 ngày kể từ lần sửa cuối. ---
+days_ago() { date -v-"$1"d +%Y%m%d%H%M 2>/dev/null || date -d "$1 days ago" +%Y%m%d%H%M; }
+r="$(newrepo stale)"
+printf '## In Progress\n\n- [ ] T-001 đang làm\n\n## Done\n\n- [x] T-002 xong\n' > "$r/work/backlog.md"
+git -C "$r" add -A; git -C "$r" commit -qm so
+setscope "$r" T-001 "khac.txt"; setscope "$r" T-002 "khac.txt"; setscope "$r" L0-cu "a.txt"; setscope "$r" L0-moi "b.txt"
+touch -t "$(days_ago 8)" "$r/work/scope/L0-cu.txt" "$r/work/scope/T-001.txt" "$r/work/scope/T-002.txt"
+touch -t "$(days_ago 6)" "$r/work/scope/L0-moi.txt"
+same "--list: quá 7 ngày là stale, trong 7 ngày vẫn unknown, mã có dòng không xét tuổi" \
+  "L0-cu=stale L0-moi=unknown T-001=active T-002=orphan " \
+  "$(in_repo "$r" "$SCRIPT" --list | awk -F '\t' '{ print $2 "=" $1 }' | LC_ALL=C sort | tr '\n' ' ')"
+echo two > "$r/b.txt"
+check "scope không có dòng, sửa 6 ngày trước: vẫn được tính" 0 "$(run "$r")"
+contains "nói có file scope quá hạn" "1 file scope không có dòng trong sổ và quá 7 ngày" "$(run_out "$r")"
+echo two > "$r/a.txt"
+check "scope không có dòng, sửa 8 ngày trước: không tính" 1 "$(run "$r")"
+contains "nêu scope quá hạn nào khớp" "khớp scope đã quá hạn của L0-cu" "$(run_out "$r")"
+same "--match không kèm mã cũng không tính scope quá hạn" "a.txt" "$(in_repo "$r" "$SCRIPT" --match a.txt b.txt)"
+same "--match --task đích danh thì không xét tuổi" "b.txt" "$(in_repo "$r" "$SCRIPT" --match --task L0-cu a.txt b.txt)"
+touch "$r/work/scope/L0-cu.txt"
+check "sửa lại file scope thì được tính lại" 0 "$(run "$r")"
+
 if [ "$fails" -ne 0 ]; then
   echo "check-scope: $fails ca FAIL"; exit 1
 fi

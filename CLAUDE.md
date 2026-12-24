@@ -131,7 +131,7 @@ first nine only read files and run on every turn, documentation-only turns inclu
 
 | Gate | Script | Red when |
 |---|---|---|
-| 3 | `check-scope.sh` | a changed tracked file is outside the scope of every task *In Progress* (or not yet listed). An untracked one is only a `NOTE`: put it in scope or delete it |
+| 3 | `check-scope.sh` | a changed tracked file is outside the scope of every task *In Progress* (or unlisted, scope < 7 days old). Untracked is only a `NOTE`: put it in scope or delete it |
 | 1b | `check-links.sh` | a pointer document names a path that does not open, or this file is too big |
 | 1c | `check-doc-status.sh` | one ID has two states in two places |
 | 1d | `check-phase-boundary.sh` | a phase document names what a later phase owns |

@@ -71,10 +71,11 @@ git -C "$R" config commit.gpgsign false
 cat > "$R/work/backlog.md" <<'E'
 - [x] T-001 **xong, đã commit**
 - [ ] T-002 **đang làm**
-- [x] T-003 **đã tick, chưa commit**
+- [ ] T-003 **tick sau commit nền**
 - [x] T-004 **xong, nhưng còn file đang đổi khớp pattern**
 - [x] T-005 **xong, scope vừa sửa**
 - [ ] T-007 **mở lại sau khi đã lưu**
+- [x] T-008 **dòng tick đã commit, không commit nào mang mã**
 E
 printf -- '- [x] T-006 **đã chuyển sang sổ lưu**\n- [x] T-007 **bản lưu cũ**\n' > "$R/work/backlog_archive.md"
 printf '*.txt\n' > "$R/work/scope/.gitignore"
@@ -106,10 +107,12 @@ git -C "$R" branch moi-da-nhap chung
 git -C "$R" branch cu-chua-nhap chuanhap; age_branch cu-chua-nhap
 age_branch chung; age_branch main
 
-for t in T-001 T-002 T-003 T-004 T-005 T-006 T-007 L0-cu chuanhap; do printf '%s/\n' "thumuc-$t" > "$R/work/scope/$t.txt"; done
+for t in T-001 T-002 T-003 T-004 T-005 T-006 T-007 T-008 L0-cu chuanhap; do printf '%s/\n' "thumuc-$t" > "$R/work/scope/$t.txt"; done
 printf 'b.txt\n' > "$R/work/scope/T-004.txt"
-for t in T-001 T-002 T-003 T-004 T-006 T-007 L0-cu chuanhap; do touch -t "$OLD" "$R/work/scope/$t.txt"; done
+for t in T-001 T-002 T-003 T-004 T-006 T-007 T-008 L0-cu chuanhap; do touch -t "$OLD" "$R/work/scope/$t.txt"; done
 echo đang-sửa >> "$R/b.txt"
+sed 's/^- \[ \] T-003 .*/- [x] T-003 **đã tick, chưa commit**/' "$R/work/backlog.md" > "$TMP/so.md"
+cat "$TMP/so.md" > "$R/work/backlog.md"
 
 before="$(state)"
 out="$(cd "$R" && bash "$SCRIPT" 2>&1)"; rc=$?
@@ -136,11 +139,11 @@ has "4 nhánh chưa nhập thì giữ" "chưa nhập vào nhánh chung: cu-chua-
 hasnt "4 không bao giờ nhắc main" "main" "$b"
 
 s="$(block 'FILE SCOPE dọn được')"
-eq "5 scope của việc đã commit, kể cả đã sang sổ lưu, và scope mồ côi" "L0-cu T-001 T-006" \
+eq "5 scope của việc đã commit, kể cả đã sang sổ lưu, và scope mồ côi" "L0-cu T-001 T-006 T-008" \
   "$(printf '%s\n' "$s" | grep -v giữ | awk '{ print $1 }' | tr '\n' ' ' | sed 's/ $//')"
 has "5 việc chưa xong, kể cả vừa mở lại, thì giữ" "việc chưa xong: T-002, T-007" "$s"
 has "5 không có dòng trong sổ nhưng lane còn mở thì giữ" "còn nhánh hay worktree cùng tên: chuanhap" "$s"
-has "5 đã tick mà chưa có commit thì giữ" "chưa thấy commit nào mang mã ấy: T-003" "$s"
+has "5 dòng tick chưa commit, không commit nào mang mã thì giữ" "chưa thấy commit nào mang mã ấy: T-003" "$s"
 has "5 còn file đang đổi khớp pattern thì giữ" "còn file đang đổi khớp pattern: T-004" "$s"
 has "5 vừa sửa thì giữ" "mới sửa trong 24 giờ: T-005" "$s"
 
@@ -164,7 +167,7 @@ has "8 worktree trùng đầu tên với chỗ đang đứng vẫn được xét
 # 9 — dọn thật
 out="$(apply XOA)"; rc=$?
 eq "9 dọn xong thoát 0" 0 "$rc"
-has "9 báo số mục" "đã dọn 6 mục, 0 mục git từ chối" "$out"
+has "9 báo số mục" "đã dọn 7 mục, 0 mục git từ chối" "$out"
 eq "9 worktree còn lại" "chuanhap chuatrack dalay dev khoa moi rieng sach-sua staged" "$(ls "$TMP/wt" | tr '\n' ' ' | sed 's/ $//')"
 eq "9 nhánh còn lại" "chuanhap chuatrack chung cu-chua-nhap dalay dev khoa main moi moi-da-nhap rieng sach-sua staged" \
   "$(git -C "$R" for-each-ref --format='%(refname:short)' refs/heads | tr '\n' ' ' | sed 's/ $//')"

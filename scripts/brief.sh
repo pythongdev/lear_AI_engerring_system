@@ -121,56 +121,44 @@ scope_ok=0
 if [ -x ./scripts/check-scope.sh ]; then
   scope_list="$(./scripts/check-scope.sh --list 2>/dev/null)" && scope_ok=1
 fi
-nscope=0
-orphan_count=0
-orphan_ids=""
-more_count=0
-more_ids=""
+scope_files=()
 while IFS= read -r sf; do
-  [ -f "$sf" ] || continue
-  scope="$(grep -vE '^\s*(#|$)' "$sf")"
-  [ -n "$scope" ] || continue
-  id="$(basename "$sf" .txt)"
-  state=""
-  if [ "$scope_ok" -eq 1 ]; then
-    state="$(printf '%s\n' "$scope_list" | awk -F '\t' -v id="$id" '$2 == id { print $1; exit }')"
-  fi
-  if [ "$state" = orphan ]; then
-    orphan_count=$((orphan_count + 1))
-    [ "$orphan_count" -gt 20 ] || orphan_ids="${orphan_ids:+$orphan_ids, }$id"
-    continue
-  fi
-  nscope=$((nscope + 1))
-  if [ "$nscope" -gt "$MAX_SCOPE" ]; then
-    more_count=$((more_count + 1))
-    [ "$more_count" -gt 20 ] || more_ids="${more_ids:+$more_ids, }$id"
-    continue
-  fi
-  printf '  %s:\n' "$sf"
-  npat="$(printf '%s\n' "$scope" | grep -c .)"
-  printf '%s\n' "$scope" | head -n "$MAX_SCOPE_PAT" | sed 's/^/    /'
-  if [ "$npat" -gt "$MAX_SCOPE_PAT" ]; then
-    printf '    → ĐÃ CẮT: in %s/%s pattern. Còn lại chỉ có ở %s.\n' "$MAX_SCOPE_PAT" "$npat" "$sf"
-  fi
-  if [ "$state" = unknown ]; then
-    printf '    → %s chưa có dòng trong work/backlog.md\n' "$id"
-  fi
+  [ -f "$sf" ] && [ -r "$sf" ] && scope_files+=("$sf")
 done < <(ls -t work/scope/*.txt 2>/dev/null)
-if [ "$more_count" -gt 0 ]; then
-  printf '  → ĐÃ CẮT: in %s/%s file scope đang được tính (mới sửa trước). Còn %s file: %s' \
-    "$MAX_SCOPE" "$nscope" "$more_count" "$more_ids"
-  [ "$more_count" -le 20 ] || printf ' …'
-  printf '\n    Pattern của chúng chỉ có ở work/scope/<MÃ>.txt; danh sách đủ: ./scripts/check-scope.sh --list\n'
-fi
-if [ "$orphan_count" -gt 0 ]; then
-  printf '  → CẢNH BÁO: %s file scope không ở In Progress: %s' "$orphan_count" "$orphan_ids"
-  [ "$orphan_count" -le 20 ] || printf ' → ĐÃ CẮT (xem ./scripts/check-scope.sh --list)'
-  printf '\n'
-  printf '    Đã commit: chủ repo dọn bằng ./scripts/clean-up.sh; đã Done mà chưa commit: giữ tới khi commit xong; đang làm: đưa mã về In Progress.\n'
-fi
-if [ "$nscope" -eq 0 ] && [ "$orphan_count" -eq 0 ]; then
-  printf '  (not declared — no task in flight, or an L0 change)\n'
-fi
+# Một lượt awk cho mọi file (T-558): gọi bốn năm chương trình cho mỗi file từng đẩy brief sát hạn 20 giây của hook.
+awk -v ok="$scope_ok" -v max="$MAX_SCOPE" -v maxpat="$MAX_SCOPE_PAT" '
+  function add(list, n, id) { return n > 20 ? list : list (list == "" ? "" : ", ") id }
+  function finish(   id, st, i) {
+    if (npat == 0) return
+    id = file; sub(/^.*\//, "", id); sub(/\.txt$/, "", id)
+    st = (ok && (id in state)) ? state[id] : ""
+    if (st == "orphan") { orphans++; orphan_ids = add(orphan_ids, orphans, id); return }
+    if (st == "stale") { stales++; stale_ids = add(stale_ids, stales, id); return }
+    if (++nscope > max) { more++; more_ids = add(more_ids, more, id); return }
+    printf "  %s:\n", file
+    for (i = 1; i <= npat && i <= maxpat; i++) print "    " pat[i]
+    if (npat > maxpat) printf "    → ĐÃ CẮT: in %s/%s pattern. Còn lại chỉ có ở %s.\n", maxpat, npat, file
+    if (st == "unknown") printf "    → %s chưa có dòng trong work/backlog.md\n", id
+  }
+  FILENAME == ARGV[1] { if (split($0, f, "\t") > 1 && !(f[2] in state)) state[f[2]] = f[1]; next }
+  FNR == 1 { finish(); file = FILENAME; npat = 0 }
+  /^[[:space:]]*(#|$)/ { next }
+  { pat[++npat] = $0 }
+  END {
+    finish()
+    if (more) {
+      printf "  → ĐÃ CẮT: in %s/%s file scope đang được tính (mới sửa trước). Còn %s file: %s%s\n", max, nscope, more, more_ids, (more > 20 ? " …" : "")
+      print "    Pattern của chúng chỉ có ở work/scope/<MÃ>.txt; danh sách đủ: ./scripts/check-scope.sh --list"
+    }
+    if (orphans) {
+      printf "  → CẢNH BÁO: %s file scope không ở In Progress: %s%s\n", orphans, orphan_ids, (orphans > 20 ? " → ĐÃ CẮT (xem ./scripts/check-scope.sh --list)" : "")
+      print "    Đã commit: chủ repo dọn bằng ./scripts/clean-up.sh; đã Done mà chưa commit: giữ tới khi commit xong; đang làm: đưa mã về In Progress."
+    }
+    if (stales)
+      printf "  → %s file scope quá hạn, không có dòng trong sổ nên Gate 3 không tính: %s%s\n", stales, stale_ids, (stales > 20 ? " → ĐÃ CẮT (xem ./scripts/check-scope.sh --list)" : "")
+    if (!nscope && !orphans && !stales) print "  (not declared — no task in flight, or an L0 change)"
+  }
+' <(printf '%s\n' "$scope_list") ${scope_files[@]+"${scope_files[@]}"}
 if [ -n "$open_tasks" ]; then
   printf '  → a task is open. Finish or hand it off before starting another.\n'
 fi

@@ -110,7 +110,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
-- [ ] T-558 **File scope cũ làm Gate 3 cho sửa 599 file không việc nào xin, `clean-up.sh` bỏ sót 43 file scope, `brief.sh` có lúc sát hạn 20 giây** — L1 · Sonnet high, làm được ngay, song song được với T-557, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-558)
 - [ ] T-559 **`gate.sh` ghi `FAIL` cho phần đã xanh khi một phần khác đỏ; bốn lỗi nhỏ ở script và hook** — L1 · Sonnet high, sau T-543 (nhánh ấy đang sửa cùng file), mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-559)
 - [ ] T-560 **Không lệnh nào báo thư viện có lỗ hổng: 15 lỗ hổng backend và 24 lỗ hổng frontend đều tìm ra bằng tay** — L1 · Sonnet high, sau T-539, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-560)
 - [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
@@ -123,6 +122,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-558 **File scope cũ làm Gate 3 cho sửa 599 file không việc nào xin, `clean-up.sh` bỏ sót 43 file scope, `brief.sh` có lúc sát hạn 20 giây** — L1 · Sonnet high, làm được ngay, song song được với T-557, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-558)
 - [x] T-555 **Hai trang cùng bày một ngày bán: Tổng quan (`/chu-quan`) và Quản lý hôm nay** — L1 (FE) · Opus high, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-555); **xong 2026-12-24**: trang cũ bỏ, `/chu-quan` chuyển thẳng, mọi cảnh báo cũ có chỗ ở trang mới; chờ chủ repo xoá hai file rỗng
 - [x] T-554 **Sổ chưa ghi lời chủ repo: lãi ngày có trừ tiền thưởng, marketing và đồ mua không theo dõi số lượng** — L1 (chỉ tài liệu) · Opus, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-554); **xong 2026-12-24**: cả ba khoản đều trừ (§8.6 điểm 15), mở U-156 cho khoản chi lớn
 - [x] T-557 **Cổng kiểm đường dẫn mất gần 5 giây mỗi lượt và nuôi 246 dòng miễn trừ cho năm file chép từ dự án cũ** — L1 · Sonnet high, làm được ngay, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-557)
@@ -527,6 +527,14 @@ chữ, không thêm). **Không đụng:** `--match --task <MÃ>` mà hai hook gi
 - A2 — `clean-up.sh` xếp vào nhóm dọn được file scope của việc mà dòng tick đã nằm trong `HEAD`, kể cả khi không commit nào mang mã; dòng tick chưa commit thì vẫn giữ. Test cả hai.
 - A3 — `brief.sh` in giống hệt từng byte trước và sau trên cây thật, trừ dòng do A1 đổi; với 300 file scope giả thì chạy dưới 2 giây. Dán số đo trước và sau.
 - A4 — Chạy `./scripts/check-scope.sh --list` và `./scripts/clean-up.sh` ở thư mục chính, dán số file scope còn được tính và số còn bị giữ.
+- A5 — `./scripts/gate.sh` xanh.
+
+**Kết quả** (2026-12-24, Claude, worktree `../lean_wt/T-558`, nhánh `T-558`):
+- A1 — Tám ca mới ở `check-scope.test.sh`: 8 ngày thì `--list` ghi `stale` và cổng đỏ, 6 ngày thì vẫn tính, sửa lại file thì tính lại. Hỏi đích danh bằng `--match --task` không xét tuổi.
+- A2 — `clean-up.test.sh`: `T-008` (tick đã nằm trong nhánh chung, không commit nào mang mã) dọn được; `T-003` (tick chưa commit) được giữ. Ca `T-003` cũ có dòng tick nằm sẵn trong
+  commit nền, trái với tên của nó, nên dựng lại cho đúng.
+- A3 — Cây thật, cùng một `check-scope.sh`: `cmp` giống từng byte (8 009 byte). 300 file scope giả: trước 4,37 · 3,40 giây, sau 1,71 · 1,09 giây, bản in của mục scope giống hệt.
+- A4 — Thư mục chính, sau lượt dọn của chủ repo: file scope được tính từ 9 còn 4 (3 active, 1 unknown), 5 quá hạn, 52 orphan. `clean-up.sh`: dọn được từ 0 lên 42, còn giữ 19.
 - A5 — `./scripts/gate.sh` xanh.
 
 <a id="t-559"></a>

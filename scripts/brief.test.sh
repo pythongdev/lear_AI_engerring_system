@@ -691,6 +691,23 @@ if head -c 400 "$BOUT" | grep -qF '→ CẢNH BÁO: brief dài'; then
 else echo '  FAIL E8 cảnh báo ngoài 400 byte đầu'; fails=$((fails + 1)); fi
 exit0 "E8 vượt trần" "$rc"
 
+# E9. T-558: scope quá hạn vào một dòng riêng, không in pattern, không tính là đang khai.
+r="$(newrepo e9 no)"; SCOPE_ID=L0-cu setscope "$r" "pattern-cu/"
+touch -t "$(date -v-8d +%Y%m%d%H%M 2>/dev/null || date -d '8 days ago' +%Y%m%d%H%M)" "$r/work/scope/L0-cu.txt"
+b="$(cd "$r" && "$SCRIPT" 2>&1)"
+case "$b" in
+  *pattern-cu*) echo "  FAIL E9 còn in pattern của scope quá hạn"; fails=$((fails + 1)) ;;
+  *"1 file scope quá hạn, không có dòng trong sổ nên Gate 3 không tính: L0-cu"*) echo "  ok   E9 scope quá hạn chỉ còn một dòng nêu mã" ;;
+  *) echo "  FAIL E9 không nói tới scope quá hạn"; fails=$((fails + 1)) ;;
+esac
+
+# E10. T-558: 300 file scope không được làm brief chậm lại. Đo giây CPU, như check-scope.test.sh.
+r="$(newrepo e10 yes)"
+for i in $(seq 1 300); do SCOPE_ID="L0-$i" setscope "$r" "a-$i/" "b-$i/" "c-$i/"; done
+cpu="$(TIMEFORMAT='%U %S'; { time (cd "$r" && "$SCRIPT" >/dev/null 2>&1); } 2>&1 | awk '{ print int($1 + $2) }')"
+if [ "$cpu" -lt 2 ]; then echo "  ok   E10 300 file scope: brief dưới 2 giây CPU (${cpu}s)"
+else echo "  FAIL E10 300 file scope: brief mất ${cpu}s CPU"; fails=$((fails + 1)); fi
+
 if [ "$fails" -ne 0 ]; then
   echo "brief: $fails ca FAIL"; exit 1
 fi
