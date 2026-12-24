@@ -125,7 +125,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
-- [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
+- [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
 - [ ] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547)
 - [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449); **xét lại 2026-12-24**: còn toàn bộ mã FE (*Gấp* / *Bỏ gấp*, nhãn *Gấp*, *Khách tới — làm gấp*, ô đổi giờ hẹn): code giao diện ở `fe/src` (trừ test và kiểu sinh tự động) chưa dùng `urgent_since`, nhánh `claude/T-449` không có commit nào ngoài `P4A-01`; chặn đã hết vì VH3-01 câu 6 trả lời 2026-12-22 (`work/backlog_done/backlog-van-hanh-v3.md`) và VH3-09 đã tick, đề nghị làm
@@ -240,6 +240,15 @@ chạy Opus, dù việc là đổi một câu chữ hay thiết kế một lane;
   để lại một câu.
 - A6 — Có mục chấm một phiên: hỏi gì ở đầu vào, đo gì ở đầu ra, so với số nào.
 - A7 — `CLAUDE.md` nêu luật bằng vài câu, vẫn dưới 20 000 byte; số mục giữ nguyên.
+
+**Đã kiểm 2026-12-24** (Claude viết). Duyệt độc lập cùng ngày: phiên phụ mới, Opus high, các commit `4252e034`, `81385d40`, `05fe1f82`, `e62d6946`, `c3e500c3`; bảy điểm, sửa sáu.
+- A1 → `docs/prompt-guideline.md` §5; số token mỗi effort nay tách Opus 5.5 (đủ mẫu) và 5.6 (mẫu nhỏ). A2 → §7, thêm hàng *đúng model, chỉ thiếu effort* và câu nhắc bậc vừa chọn ở lại cho
+  phiên sau. A6 → §8. A7 → `CLAUDE.md` dưới 20 000 byte.
+- A3 → §3, ADR-180 điểm 3 và dòng *Sửa đổi* của ADR-051 nay nói cùng một điều: viết Acceptance khi lập backlog, soát lại lúc nhận. TQ3-01…04 đã đóng ở T-551 trong lúc sửa, nên không gắn nhãn nữa.
+  Dòng mở trước 2026-12-24 chưa có nhãn thì phiên nhận việc ghi vào.
+- A4 → bản ghi phiên 2026-12-24: `thi-cong` làm T-540 chạy Sonnet 5.6 high (truyền lúc gọi), `duyet` làm T-547 chạy Opus 5.6 high (đặt sẵn).
+- A5 → lượt duyệt T-547 dùng nguyên văn câu gọi ở §6.3 và trả về báo cáo đủ bốn phần.
+- Không sửa: người duyệt tính 78 % số phiên vượt 200 nghìn token. Đếm lại từ `session-stats.sh --days 40` ra 110/159, tức 69 %, nên giữ *70 %*.
 
 <a id="t-547"></a>
 ### T-547 — Dấu *đã kiểm* phải tính đủ những file mà bộ kiểm đọc

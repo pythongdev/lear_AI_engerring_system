@@ -222,6 +222,8 @@ luật ấy — và nó trả lại một thứ: đọc một file là thấy h�
 **Mô tả từng bước — vì sao có nó, hỏng thì mất gì, chạy mười bước thế nào — ở `work/backlog_done/backlog_SD.md`.**
 Bảng trên giữ thứ tự, mức và đầu ra kiểm chứng được; nó không kể lại nội dung entry.
 
+*(Luật cũ của pha 1, từ 2026-12-24 không áp cho việc mới: entry trong sổ việc là prompt, `docs/decisions.md` ADR-180.)*
+
 **Mỗi bước có một file prompt viết theo `docs/prompt-guideline.md`** (sáu khối), ở lane
 `prompt/SD/` — một file một bước. Kế hoạch này không viết prompt hộ: một prompt viết trước khi biết
 bước trước đã ra kết quả gì sẽ mang những câu *Constraints* đã chết, đúng loại lỗi mà

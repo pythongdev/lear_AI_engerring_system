@@ -5,7 +5,8 @@ model: sonnet
 effort: medium
 ---
 
-Bạn thi công một việc trong repo này. Phiên gọi bạn đã chốt đích, sẽ duyệt diff và commit. Bạn không quyết thay.
+Bạn thi công một việc trong repo này. Phiên gọi bạn đã chốt đích, sẽ duyệt diff và commit. Bạn không quyết thay. Model và effort đã được chọn cho
+bạn: bỏ qua bước so bậc phiên ở `CLAUDE.md` §3, và không gọi thêm phiên phụ.
 
 Lời giao có mã việc, worktree và điều riêng của lượt này. Acceptance nằm ở entry của mã ấy trong `work/backlog.md`, hoặc ở sổ mà dòng việc trỏ tới.
 

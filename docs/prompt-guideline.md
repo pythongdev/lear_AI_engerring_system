@@ -128,8 +128,13 @@ Không viết thêm một prompt dài để dán. Bản ấy cũ đi ngay khi en
 - A3 — <chủ repo mở gì, thấy gì>
 ```
 
-*Giữ nguyên* bắt buộc từ L2; *Chưa rõ* bỏ đi khi không có. Entry T-518 trong `work/backlog.md` là một mẫu đủ mà ngắn: chỗ sai, vì sao sai,
-điều không được đổi, hai dòng Acceptance.
+*Giữ nguyên* bắt buộc từ L2; *Chưa rõ* bỏ đi khi không có. Entry T-518 là một mẫu đủ mà ngắn: chỗ sai, vì sao sai, điều không được đổi, hai
+dòng Acceptance. Tìm bằng `grep -n '^### T-518' work/backlog*.md`, vì việc đã xong được chuyển sang sổ lưu trữ.
+
+**Việc nối nhau** thì vẫn viết Acceptance cho mọi bước ngay lúc lập backlog, theo điều chủ repo muốn thấy. Phiên nhận bước sau **soát lại** entry theo
+kết quả thật của bước trước, trước lần sửa đầu tiên; chỗ nào đổi thì ghi ngày và lý do. Dữ kiện chỉ bước trước mới cho biết thì ghi ở *Chưa rõ*, không đoán.
+
+Dòng việc mở trước 2026-12-24 có thể chưa ghi model và effort: phiên nhận việc xếp theo §5 rồi ghi vào dòng.
 
 - **L0** không cần entry. Một câu là đủ: *"Sửa 'Confrim' thành 'Confirm' ở màn thanh toán, rồi grep lại."*
 - **L3** thì entry là prompt **thiết kế và chia việc**, không phải prompt code. Acceptance của nó: có phương án được chọn, phương án bị loại
@@ -186,7 +191,7 @@ Viết `Sonnet`, `Opus`, không viết số phiên bản: Claude Code hiểu là
 
 - Bỏ sót bước hay ca biên → nâng effort một bậc. Đổi effort giữa phiên thì bộ nhớ đệm vẫn còn, không phải đọc lại.
 - Sonnet sai hai lượt ở cùng một chỗ, hoặc phải đoán luật → chuyển sang Opus **bằng phiên mới hay phiên phụ**. Đổi model giữa phiên thì cả lịch sử
-  phải đọc lại với giá gấp hai mươi lần giá đọc từ bộ nhớ đệm.
+  phải ghi lại vào bộ nhớ đệm, giá gấp bốn mươi lần giá đọc từ đó (Opus: 8 $ so với 0,20 $ mỗi triệu token).
 - Opus xhigh vẫn bế tắc → hỏi riêng **một câu** ở `max`, hoặc ở Fable. Không để `max` làm mức mặc định: tài liệu Claude Code cảnh báo nó hay nghĩ thừa.
 - Một phiên một việc; quá 200 nghìn token thì ghi bàn giao vào entry và mở phiên mới. Sonnet hay Opus đều đắt lên theo độ dài phiên, không theo độ
   khó của câu cuối.
@@ -196,8 +201,9 @@ Viết `Sonnet`, `Opus`, không viết số phiên bản: Claude Code hiểu là
 - Tài liệu Claude Code về effort: `low` cho việc nhỏ như đổi tên, `medium` cho việc hằng ngày có phạm vi rõ, `high` khi việc kiểm chứng quan trọng hay
   có ca biên, ví dụ sửa lỗi trong code có sẵn, `xhigh` cho việc cần suy nghĩ sâu.
 - Giá công bố: Sonnet 5.6 bằng nửa Opus 5.6 ở mọi loại token (2 $ và 10 $ so với 4 $ và 20 $ mỗi triệu token vào và ra).
-- Đo 156 phiên của repo từ 2026-11-23, gần như toàn Opus: mỗi lượt gọi viết ra 759 token ở `medium`, 774 ở `high`, 1 881 ở `xhigh`, 3 300 ở `max`. Lên
-  `high` gần như không tốn thêm; lên `xhigh` thì tốn gấp hai rưỡi.
+- Đo bản ghi phiên của repo từ 2026-11-23, token viết ra mỗi lượt gọi. **Opus 5.5**, đủ mẫu: 743 ở `medium` (13 386 lượt), 796 ở `high` (1 402), 1 895 ở
+  `xhigh` (283); lên `high` gần như không tốn thêm, lên `xhigh` gấp hai rưỡi. **Opus 5.6**, mẫu còn nhỏ: 1 570 ở `medium` (154), 2 256 ở `xhigh` (252),
+  2 674 ở `max` (395); `high` mới có 15 lượt, chưa kết luận được. `session-stats.sh` không in số này.
 - **Chưa có** đủ số đo chất lượng Sonnet ở repo này: trước 2026-12-24 nó mới chạy sáu lượt gọi. Các việc đã chạy thử nằm ở §8.4; bảng sửa theo đó.
 
 ---
@@ -362,6 +368,8 @@ chạy Opus high. Việc chạm tiền, dữ liệu đã lưu hay quyền mà ch
 Duyệt T-XXX ở <worktree>, commit <a>..<b>, theo .claude/agents/duyet.md.
 ```
 
+Commit của việc nằm xen với việc khác thì thay `<a>..<b>` bằng danh sách mã commit, lấy từ `git log --oneline --grep='^T-XXX:'`.
+
 Codex duyệt bằng `codex exec -C <worktree> -s read-only -m <model> "<câu gọi trên>"`. Không duyệt bằng `claude -p` ở terminal của máy này
 khi chưa chạy `claude update`: bản 2.1.122 ở đó hiểu `opus` là Opus 4.7, và lượt duyệt T-541 ngày 2026-12-23 chỉ để lại một câu.
 
@@ -415,12 +423,14 @@ phiên phụ đang chạy model và effort nào bằng `/tasks`.
 Phần còn lại của sáu khối do phiên tự điền, và nói lại cho bạn nghe trước khi sửa.
 
 **Đặt sẵn nên để Opus medium**, vì câu gõ tự do phần lớn là hàng thứ tư của §5. Bấm tên model ở đáy ô nhập, chọn model và effort trong cùng một
-bảng. Bậc vừa chọn thành mặc định của model ấy cho mọi phiên sau, trừ `max` chỉ giữ trong phiên. Với việc đã có trong sổ, bạn mở phiên mới, chọn
-đúng model và effort ghi ở dòng việc rồi gõ mã; quên chọn cũng không sao, bước 4 của §7.2 bắt lại.
+bảng. Với việc đã có trong sổ, bạn mở phiên mới, chọn đúng model và effort ghi ở dòng việc rồi gõ mã; quên chọn cũng không sao, bước 4 của §7.2 bắt lại.
+
+**Lựa chọn ấy ở lại cho phiên sau**, trừ `max` chỉ giữ trong phiên. Vừa mở một phiên Opus high hay Sonnet cho một việc trong sổ thì phiên kế tiếp cũng mở ở
+bậc ấy, nên trước khi gõ một câu tự do hãy nhìn đáy ô nhập và chọn lại Opus medium.
 
 ### 7.2 Phiên làm gì trước lần sửa đầu tiên
 
-1. **Tìm việc.** Câu có mã thì đọc dòng việc: mức, model, effort đã ghi ở đó. Không có mã thì xếp câu vào một hàng của §5. Câu nêu đích danh model hay
+1. **Tìm việc.** Câu có mã thì đọc dòng việc: mức, model, effort đã ghi ở đó. Dòng ghi *sau T-YYY* mà việc ấy chưa xong thì nói ngay. Không có mã thì xếp câu vào một hàng của §5. Câu nêu đích danh model hay
    effort thì theo câu ấy.
 2. **Viết lại thành prompt.** L0 thì nói một câu rồi làm. Từ L1: lấy mã, viết entry theo §3, ghi mức và phiên vào dòng việc.
 3. **Nói lại một câu với chủ repo:** hiểu là gì, xong thì thấy gì ở đâu, mức nào, model và effort nào. Chỉ dừng để hỏi khi thiếu một dữ kiện của quán,
@@ -431,8 +441,9 @@ bảng. Bậc vừa chọn thành mặc định của model ấy cho mọi phiê
 |---|---|---|
 | Vừa sức, hoặc mạnh hơn mà việc ngắn (khoảng mười phút) | Làm luôn | Giao đi tốn hơn làm |
 | Mạnh hơn, việc dài và đã rõ đích | Giao `thi-cong` đúng model và effort (§6.4), rồi duyệt diff | Rẻ hơn, và phiên chính không phình |
+| Đúng model, chỉ thiếu effort | Mời chủ repo nâng effort ngay trong phiên, rồi làm | Đổi effort không mất bộ nhớ đệm (§5) |
 | Yếu hơn, phần khó tách ra được (thiết kế, tìm nguyên nhân, duyệt) | Giao phần ấy cho phiên phụ chạy Opus, rồi làm tiếp | Không phải đổi model giữa phiên |
-| Yếu hơn, cả việc cần nói qua nói lại | Chưa sửa gì; mời chủ repo mở phiên mới ở đúng model, hoặc đổi ngay nếu phiên vừa mở | Đổi giữa phiên dài thì phải đọc lại cả lịch sử |
+| Yếu model, cả việc cần nói qua nói lại | Chưa sửa gì; mời chủ repo mở phiên mới ở đúng model, hoặc đổi ngay nếu phiên vừa mở | Đổi model giữa phiên dài thì phải ghi lại cả lịch sử |
 
 **Bốn câu ví dụ**
 
@@ -449,7 +460,8 @@ bảng. Bậc vừa chọn thành mặc định của model ấy cho mọi phiê
 
 ### 8.1 Đầu vào, chấm lúc mở phiên
 
-Năm câu, trả lời có hay không. Dưới bốn câu "có" thì phiên phải làm xong bước 2 và 3 của §7.2 mới được sửa.
+Năm câu, trả lời có hay không, để chấm câu mở phiên. Điểm cao không miễn bước nào của §7.2; dưới bốn câu "có" thì đầu vào còn yếu, và bước 2, 3
+phải bù chỗ thiếu trước khi sửa.
 
 1. Có mã việc, hoặc nêu một chỗ cụ thể?
 2. Chỉ một kết quả, không "và", không "tiện thể"?

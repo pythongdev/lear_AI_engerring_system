@@ -3504,7 +3504,8 @@ vào danh sách Gate 1b chấm — **F-007**) · `prompt/DB/` → `README.md` m�
 
 ### ADR-051 — Lane pha 2 thí điểm: entry ở `work/backlog_done/backlog_DB.md` là hồ sơ thực thi DUY NHẤT của một bước, và trạng thái chỉ sống ở `work/backlog.md`
 
-**Sửa đổi 2026-12-24** (T-543, ADR-180): khuôn *một entry là hồ sơ duy nhất* áp cho mọi việc từ L1, không riêng lane pha 2.
+**Sửa đổi 2026-12-24** (T-543, ADR-180): khuôn *một entry là hồ sơ duy nhất* áp cho mọi việc từ L1, không riêng lane pha 2. Vế thời điểm ở
+điểm 1 (*Nghiệm thu chỉ viết khi mọi bước phụ thuộc đã `Done`*) không còn áp dụng: viết ngay khi lập backlog, soát lại lúc nhận việc (ADR-180 điểm 3).
 
 **Trạng thái:** Đã chốt 2026-09-25 — chủ repo đồng ý trong phiên đề xuất tinh gọn *"một hồ sơ thực
 thi cho mỗi task, một nơi giữ trạng thái"* (T-083). Phạm vi là **thí điểm trên lane pha 2**
@@ -10852,6 +10853,8 @@ ADR-051.
 2. **Dòng việc trong sổ mang mức, model và effort** ngay sau tên, để brief in ra được và chủ repo biết mở phiên nào.
 3. **Entry là prompt của việc.** Mở rộng ADR-051 từ lane pha 2 ra mọi việc từ L1. Không còn file prompt riêng; phiếu cho Codex và Gemini là ngoại lệ,
    vì hai công cụ ấy khởi động nguội trong sandbox riêng. Khi được bảo làm backlog, Claude viết entry đủ để một phiên mới chạy được ngay.
+   Việc nối nhau cũng có Acceptance từ đầu; phiên nhận bước sau soát lại theo kết quả thật của bước trước. Rủi ro viết sớm thành đoán (F-013,
+   F-017) chặn bằng lượt soát ấy và bằng mục *Chưa rõ*, thay cho việc để trống (Claude, 2026-12-24, sau lượt duyệt độc lập T-543).
 4. **Câu gõ tự do thì phiên xét việc trước khi sửa:** xếp hạng theo bảng, nói lại một câu cho chủ repo, so với model và effort của chính mình. Yếu hơn
    thì giao phần khó cho phiên phụ mạnh hơn hoặc mời chủ repo đổi; mạnh hơn mà việc dài và rõ thì giao phiên phụ rẻ hơn; còn lại thì tự làm.
 5. **Hai phiên phụ có sẵn model và effort** ở `.claude/agents/`: `thi-cong` (Sonnet medium) và `duyet` (Opus high). Chúng giữ luôn luật làm việc và

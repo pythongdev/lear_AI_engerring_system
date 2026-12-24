@@ -16,6 +16,9 @@ After changes, run `./scripts/gate.sh` and inspect its output. This direct run
 does not execute the transcript-based commit checks (Gate 7/7b). Follow
 `CLAUDE.md` §6.1 to check and hand over the commit block yourself.
 
+The step *fit the session to the task* in `CLAUDE.md` §3 is for Claude sessions. Codex skips it: whoever starts
+Codex has already chosen its model and effort.
+
 In this repo Codex works in one of two modes (`CLAUDE.md` §7.4):
 
 - **Work order from Claude** — stay inside its scope, do not decide business
