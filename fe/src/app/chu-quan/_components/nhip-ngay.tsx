@@ -1,83 +1,161 @@
 "use client";
-// QLN-15 (work/backlog_done/backlog-quan-ly-ngay.md): khối *Nhịp ngày* (`NhipNgay` của bản thiết kế quan-ly-ngay-ui-ux-pro-max.html).
-// Số mỗi ô, *Đông nhất* và *Vắng từ* do backend tính theo ADR-165; ở đây chỉ bày. Dải *Nhận ship* theo giờ nhận ship của quán
-// (shop-facts §1, hằng `SHOP_DELIVERY_HOURS`), dải *Việc lúc vắng* là các ô từ `quiet_from`. Cột vẽ cho mắt (aria-hidden);
-// người đọc màn hình đọc bảng chữ thay thế cùng số.
+// QLN-15, bày lại ở TQ3-13 (ADR-175): khối *Giờ có khách* — đơn của chính ngày bán chồng lên mức thường cùng thứ, và ngăn bảng số hôm nay ·
+// ngày mai. Số mỗi ô, *Đông nhất* và *Vắng từ* (của ngày thường lẫn của hôm nay) do backend tính theo ADR-165; ở đây chỉ bày, không tự tìm giờ
+// đông. *Nhận ship* theo giờ nhận ship của quán (shop-facts §1, hằng `SHOP_DELIVERY_HOURS`).
 
+import { useState } from "react";
+
+import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
+import { congNgay } from "@/components/shared/du-lieu-bao-nghi";
+import { NganDay } from "@/components/shared/ngan-day";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SHOP_DELIVERY_HOURS } from "@/lib/seo";
 
-import type { NhipNgay } from "./du-lieu-hom-nay";
+import { loiDocHomNay, phaTu, thuCua, useNhipNgay, type NhipNgay } from "./du-lieu-hom-nay";
+import { useTongQuan } from "./du-lieu-tong-quan";
+import { gioPhut, KhoiNgay, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { leChu } from "./khung-trang";
 
 type O = NhipNgay["slots"][number];
 // Chuỗi thập phân backend ("26.0") chỉ đổi dấu chấm sang dấu phẩy.
 const so = (chuoi: string) => chuoi.replace(".", ",");
-const THU = ["Chủ nhật", "thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy"];
-// Thứ đọc theo UTC của chính chuỗi ngày bán, không theo đồng hồ máy.
-const thuCua = (ngay: string) => THU[new Date(`${ngay}T00:00:00Z`).getUTCDay()];
-const gioQuan = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const THU = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+const tenThuCua = (ngay: string) => THU[thuCua(ngay)];
 /** Ô nửa giờ chứa một mốc, theo giờ Việt Nam: "07:42" → "07:30". */
-const oCua = (moc: string) => { const [h, m] = gioQuan.format(new Date(moc)).split(":"); return `${h}:${m < "30" ? "00" : "30"}`; };
+const oCua = (moc: string) => { const [h, m] = gioPhut(moc).split(":"); return `${h}:${m < "30" ? "00" : "30"}`; };
+const cuoiO = (start: string) => start.endsWith(":00") ? `${start.slice(0, 2)}:30` : `${String(Number(start.slice(0, 2)) + 1).padStart(2, "0")}:00`;
+const nhanShip = (o: O) => o.start < SHOP_DELIVERY_HOURS.truoc || o.start >= SHOP_DELIVERY_HOURS.sau;
 
-export function NhipNgayKhoi({ data, lucNay }: { data: NhipNgay; lucNay: string | null }) {
-  const thu = thuCua(data.sale_date);
-  const soMau = data.sample_dates.length;
-  if (data.days_counted === 0) return <p>Chưa có đơn nào ở {soMau} {thu} gần nhất để tính nhịp.</p>;
+type Moc = { tu: string | null; den: string | null; vang: string | null };
+const mocThuong = (d: NhipNgay): Moc => ({ tu: d.peak_from, den: d.peak_to, vang: d.quiet_from });
+const mocHomNay = (d: NhipNgay): Moc => ({ tu: d.day_peak_from, den: d.day_peak_to, vang: d.day_quiet_from });
+const laDong = (o: O, m: Moc) => m.tu !== null && m.den !== null && o.start >= m.tu && o.start < m.den;
+const laVang = (o: O, m: Moc) => m.vang !== null && o.start >= m.vang;
 
-  const dong = (o: O) => data.peak_from !== null && data.peak_to !== null && o.start >= data.peak_from && o.start < data.peak_to;
-  const ship = (o: O) => o.start < SHOP_DELIVERY_HOURS.truoc || o.start >= SHOP_DELIVERY_HOURS.sau;
-  const vang = (o: O) => data.quiet_from !== null && o.start >= data.quiet_from;
-  const oNay = lucNay ? oCua(lucNay) : null;
-  // Chiều cao cột theo tổng đơn của ô — mọi ô cùng mẫu số `days_counted`, nên tỉ lệ tổng là tỉ lệ trung bình.
-  const lonNhat = Math.max(1, ...data.slots.map((o) => o.order_count));
-  const tbDong = data.slots.filter(dong).map((o) => o.average_orders).filter((t): t is string => t !== null)
-    .sort((a, b) => Number(a) - Number(b));
+const chuaCoMau = (d: NhipNgay) => `Chưa có đơn nào ở ${d.sample_dates.length} ${tenThuCua(d.sale_date)} gần nhất để so.`;
 
+function CauGio({ d, cuoi }: { d: NhipNgay; cuoi: boolean }) {
+  const m = cuoi ? mocHomNay(d) : mocThuong(d);
+  const dau = cuoi ? "Hôm nay đông nhất" : `${tenThuCua(d.sale_date)} thường đông nhất`;
   return <>
-    <div aria-hidden="true">
-      <div className="grid h-28 grid-cols-10 items-end gap-1 pt-5">
-        {data.slots.map((o) => <div key={o.start} style={{ height: `${Math.round((o.order_count / lonNhat) * 100)}%` }}
-          className={`relative min-h-1.5 rounded-t-md rounded-b-sm ${dong(o) ? "bg-brand" : "bg-primary/20"} ${o.start === oNay ? "outline-2 outline-offset-1 outline-foreground" : ""}`}>
-          <span className="absolute inset-x-0 -top-5 text-center text-xs font-semibold tabular-nums">{o.average_orders ? so(o.average_orders) : ""}</span>
-        </div>)}
-      </div>
-      <div className="mt-1 grid grid-cols-10 gap-1 text-center text-xs text-muted-foreground tabular-nums">
-        {data.slots.map((o) => <span key={o.start}>{o.start.endsWith(":00") ? `${Number(o.start.slice(0, 2))}h` : ""}</span>)}
-      </div>
-      <div className="mt-1.5 grid grid-cols-10 gap-1">
-        {data.slots.map((o, i) => <span key={o.start} className={`flex h-5 items-center justify-center overflow-hidden rounded text-xs font-semibold ${ship(o) ? "border border-dashed border-success text-success" : ""}`}>
-          {ship(o) && (i === 0 || !ship(data.slots[i - 1])) ? "ship" : ""}</span>)}
-      </div>
-      <div className="mt-1.5 grid grid-cols-10 gap-1">
-        {data.slots.map((o, i) => <span key={o.start} className={`flex h-5 items-center justify-center overflow-hidden rounded text-xs font-semibold ${vang(o) ? "bg-muted" : ""}`}>
-          {vang(o) && (i === 0 || !vang(data.slots[i - 1])) ? "dọn" : ""}</span>)}
-      </div>
-      <p className="mt-1.5 flex flex-wrap gap-3 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1"><i className="inline-block size-3 rounded-sm bg-brand" />Giờ đông</span>
-        <span className="inline-flex items-center gap-1"><i className="inline-block size-3 rounded-sm border border-dashed border-success" />Nhận ship</span>
-        <span className="inline-flex items-center gap-1"><i className="inline-block size-3 rounded-sm bg-muted" />Việc lúc vắng</span>
-      </p>
-    </div>
-
-    {/* Lớp ẩn đặt ở div: bảng không co theo sr-only nên từng làm trang tràn ngang ở 390 px (T-551). */}
-    <div className="sr-only"><table>
-      <caption>Số đơn trung bình mỗi nửa giờ</caption>
-      <thead><tr><th scope="col">Giờ</th><th scope="col">Đơn trung bình</th><th scope="col">Nhận ship</th><th scope="col">Giờ đông</th><th scope="col">Việc lúc vắng</th></tr></thead>
-      <tbody>{data.slots.map((o) => <tr key={o.start}>
-        <th scope="row">{o.start}</th>
-        <td>{o.average_orders ? so(o.average_orders) : "Chưa có"}</td>
-        <td>{ship(o) ? "Nhận ship" : "Không"}</td>
-        <td>{dong(o) ? "Giờ đông" : "Không"}</td>
-        <td>{vang(o) ? "Việc lúc vắng" : "Không"}</td>
-      </tr>)}</tbody>
-    </table></div>
-
-    {data.peak_from !== null && data.peak_to !== null && <p className="border-t pt-2">
-      <b>Đông nhất {data.peak_from}–{data.peak_to}</b>
-      {tbDong.length > 0 && ` (trung bình ${so(tbDong[0])}–${so(tbDong[tbDong.length - 1])} đơn mỗi nửa giờ)`}: giữ đủ các trạm, chưa cho ai đi giao.
-      {data.quiet_from !== null && <> <b>Vắng từ {data.quiet_from}</b>: lúc cho một người đi giao và làm việc dọn dẹp.</>}
-    </p>}
-    <p className="text-sm text-muted-foreground">
-      Máy tự tính từ đơn đã bán thật ở {data.days_counted} ngày có bán trong {soMau} {thu} gần nhất, chủ quán không phải đặt. Số trên cột là đơn trung bình mỗi nửa giờ.
-    </p>
+    {m.tu !== null && m.den !== null ? <p><b>{dau} {m.tu}–{m.den}</b>{m.vang !== null && `, vắng từ ${m.vang}`}.</p>
+      : cuoi && <p>Hôm nay chưa có đơn nào trong giờ bán.</p>}
+    {d.days_counted === 0 && <p className="text-sm text-muted-foreground">{chuaCoMau(d)}</p>}
   </>;
+}
+
+/** Câu đọc của một ô: số đơn hôm nay và mức thường; ô đang chạy nói rõ mức thường là của cả nửa giờ. */
+function cauO(o: O, dangChay: boolean, coMau: boolean): { nay: string; thuong: string } {
+  return {
+    nay: o.day_orders === null ? `${o.start}–${cuoiO(o.start)}: chưa tới giờ.` : `${o.start}–${dangChay ? "bây giờ" : cuoiO(o.start)}: ${o.day_orders} đơn.`,
+    thuong: coMau && o.average_orders !== null ? `Thường ${so(o.average_orders)} đơn${dangChay ? " cho cả nửa giờ" : ""}.` : "Chưa có ngày thường để so.",
+  };
+}
+
+function BieuDo({ d }: { d: NhipNgay }) {
+  const pha = phaTu(d.read_at);
+  const cuoi = pha === "cuoi";
+  const oNay = pha === "dang" ? oCua(d.read_at) : null;
+  const moc = cuoi ? mocHomNay(d) : mocThuong(d);
+  const [chon, setChon] = useState<string | null>(null);
+  const start = chon ?? oNay ?? moc.tu ?? d.slots[0]?.start;
+  const oChon = d.slots.find((o) => o.start === start) ?? d.slots[0];
+  const coMau = d.days_counted > 0;
+  // Chiều cao cột chỉ là hình: so với cột cao nhất đang bày.
+  const tb = (o: O) => o.average_orders === null ? 0 : Number(o.average_orders);
+  const max = Math.max(1, ...d.slots.map((o) => Math.max(tb(o), o.day_orders ?? 0)));
+  const cao = (n: number) => ({ height: `${Math.round(n * 100 / max)}%` });
+  if (!oChon) return null;
+  const doc = cauO(oChon, oChon.start === oNay, coMau);
+  const luoi = "grid grid-cols-10 text-center text-sm tabular-nums";
+  return <div className="space-y-2 p-3">
+    <CauGio d={d} cuoi={cuoi} />
+    <p role="status" className="min-h-12 rounded-lg bg-muted px-2 py-1 text-sm"><b className="text-base">{doc.nay}</b><br />{doc.thuong}</p>
+    <div>
+      <div role="group" aria-label="Số đơn mỗi nửa giờ, chạm một cột để xem số" className="grid grid-cols-10">{d.slots.map((o) => {
+        const c = cauO(o, o.start === oNay, coMau);
+        return <button key={o.start} type="button" aria-pressed={o.start === oChon.start} aria-label={`${c.nay} ${c.thuong}`} onClick={() => setChon(o.start)}
+          className="relative h-32 rounded-t-lg border-b border-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-muted">
+          <span aria-hidden="true" className="absolute inset-x-0 top-2 bottom-0">
+            <span data-cot="thuong" style={cao(tb(o))} className="absolute bottom-0 left-1/2 w-6 -translate-x-1/2 rounded-t bg-foreground/20 dark:bg-foreground/30" />
+            {o.day_orders !== null && <span data-cot="nay" style={cao(o.day_orders)} className="absolute bottom-0 left-1/2 w-3 -translate-x-1/2 rounded-t bg-brand" />}
+          </span>
+        </button>;
+      })}</div>
+      <div aria-hidden="true">
+        <div className={`${luoi} mt-1 font-semibold`}>{d.slots.map((o) => <span key={o.start}>{o.day_orders ?? ""}</span>)}</div>
+        <div className={`${luoi} text-muted-foreground`}>{d.slots.map((o) => <span key={o.start}>{o.start.endsWith(":00") ? `${Number(o.start.slice(0, 2))}h` : ""}</span>)}</div>
+        <div className="mt-1 grid grid-cols-10 gap-1 text-center text-sm font-semibold">
+          <Dai o={d.slots} trung={(o) => laDong(o, moc)} chu="Đông" className="bg-brand-soft text-brand-soft-foreground" />
+          <Dai o={d.slots} trung={(o) => laVang(o, moc)} chu="Vắng" className="bg-muted text-muted-foreground" />
+        </div>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1"><i className="inline-block h-3 w-2 rounded-sm bg-brand" />Đơn hôm nay, số dưới cột</span>
+          <span className="inline-flex items-center gap-1"><i className="inline-block size-3 rounded-sm bg-foreground/20 dark:bg-foreground/30" />{tenThuCua(d.sale_date)} thường ngày</span>
+        </p>
+      </div>
+    </div>
+  </div>;
+}
+/** Dải nối các ô liền nhau của một khoảng backend nêu. */
+function Dai({ o, trung, chu, className }: { o: O[]; trung: (o: O) => boolean; chu: string; className: string }) {
+  const dau = o.findIndex(trung);
+  if (dau < 0) return null;
+  const n = o.filter(trung).length;
+  return <span style={{ gridColumn: `${dau + 1} / span ${n}`, gridRow: 1 }} className={`overflow-hidden rounded whitespace-nowrap ${className}`}>{chu}</span>;
+}
+
+function BangSo({ d, homNay }: { d: NhipNgay; homNay: boolean }) {
+  const cuoi = homNay && phaTu(d.read_at) === "cuoi";
+  const moc = cuoi ? mocHomNay(d) : mocThuong(d);
+  return <>
+    <CauGio d={d} cuoi={cuoi} />
+    <Table aria-label={homNay ? "Số đơn mỗi nửa giờ, hôm nay" : "Số đơn mỗi nửa giờ, ngày mai"} className="tabular-nums [&_td]:px-2 [&_th]:px-2">
+      <TableHeader><TableRow><TableHead scope="col">Giờ</TableHead>{homNay && <TableHead scope="col">Hôm nay</TableHead>}<TableHead scope="col">Thường</TableHead></TableRow></TableHeader>
+      <TableBody>{d.slots.map((o) => <TableRow key={o.start}>
+        <TableHead scope="row" className="font-normal"><span className="flex flex-wrap items-center gap-1 py-1">{o.start}–{cuoiO(o.start)}
+          {laDong(o, moc) && <NhanKhoi kieu="info">Đông</NhanKhoi>}{laVang(o, moc) && <NhanKhoi kieu="info">Vắng</NhanKhoi>}
+          {nhanShip(o) && <NhanKhoi kieu="info">Nhận ship</NhanKhoi>}</span></TableHead>
+        {homNay && <TableCell>{o.day_orders ?? "Chưa tới giờ"}</TableCell>}
+        <TableCell>{o.average_orders === null ? "Chưa có" : so(o.average_orders)}</TableCell>
+      </TableRow>)}</TableBody>
+    </Table>
+    <p className="text-sm text-muted-foreground">Giờ đông: giữ đủ các trạm, chưa cho ai đi giao. Giờ vắng: lúc cho một người đi giao và làm việc dọn dẹp.</p>
+    <p className="text-sm text-muted-foreground">{d.days_counted > 0 && `Mức thường là trung bình ${d.days_counted} ngày có bán trong ${d.sample_dates.length} ${tenThuCua(d.sale_date)} gần nhất. `}Số đếm theo đơn khách gọi, không theo đầu người.</p>
+  </>;
+}
+
+// `nay` là chính lượt đọc của khối: mở ngăn không đọc lại.
+function NganGio({ ngay, nay, dong }: { ngay: string; nay: ReturnType<typeof useNhipNgay>; dong: () => void }) {
+  const [tab, setTab] = useState<"nay" | "mai">("nay");
+  const mai = congNgay(ngay, 1);
+  // Ngày mai chỉ đọc khi mở tab ấy.
+  const cuaMai = useNhipNgay(tab === "mai" ? mai : undefined);
+  const q = tab === "nay" ? nay : cuaMai;
+  return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Khách theo giờ" moTa="Số đơn mỗi nửa giờ." className="sm:max-w-lg">
+    <BoChonLocCham nhan="Chọn ngày" className="grid grid-cols-2 gap-2" dangChon={tab} chon={(ma) => setTab(ma as "nay" | "mai")}
+      cacMuc={[{ ma: "nay", ten: `Hôm nay, ${tenThuCua(ngay)}` }, { ma: "mai", ten: `Ngày mai, ${tenThuCua(mai)}` }]} />
+    {q.isPending && <p role="status">Đang đọc nhịp ngày…</p>}
+    {q.isError && <LoiNguon>{q.data ? "Chưa đọc lại được nhịp ngày. Đang hiện bản đọc trước." : "Chưa đọc được nhịp ngày."} {loiDocHomNay(q.error)}</LoiNguon>}
+    {q.data && <BangSo d={q.data} homNay={tab === "nay"} />}
+  </NganDay>;
+}
+
+export function GioCoKhach() {
+  const ngay = useTongQuan().data?.sale_date;
+  const q = useNhipNgay(ngay);
+  const [mo, setMo] = useState(false);
+  const d = q.data;
+  return <KhoiNgay id="gio-co-khach" ma="GioCoKhach" ten="Giờ có khách">
+    <div className="space-y-3">
+      {ngay && q.isPending && <p role="status" className={leChu}>Đang đọc nhịp ngày…</p>}
+      {!ngay && <p className={`text-sm text-muted-foreground ${leChu}`}>Chưa đọc được ngày bán.</p>}
+      {q.isError && <LoiNguon>{d ? `Chưa đọc lại được nhịp ngày. Đang hiện bản lúc ${gioPhut(d.read_at)}, ngày ${ngayDu(d.sale_date)}.` : "Chưa đọc được nhịp ngày."} {loiDocHomNay(q.error)}</LoiNguon>}
+      {d && <TheKhoi>
+        <BieuDo d={d} />
+        <NutMoNgan onClick={() => setMo(true)}>Bảng số từng nửa giờ</NutMoNgan>
+      </TheKhoi>}
+    </div>
+    {ngay && mo && <NganGio ngay={ngay} nay={q} dong={() => setMo(false)} />}
+  </KhoiNgay>;
 }

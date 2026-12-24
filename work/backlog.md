@@ -86,7 +86,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] TQ3-13 **Quản lý hôm nay chưa so được giờ có khách của hôm nay với mức thường ở khối *Giờ có khách*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-08, TQ3-12, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-13)
 - [ ] TQ3-14 **Quản lý hôm nay chưa có khối *Chuẩn bị ngày mai*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-06, TQ3-07, TQ3-10, TQ3-13, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-14)
 - [ ] TQ3-15 **Quản lý hôm nay chưa có ba số hiệu quả và đề xuất của ngày** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-11, TQ3-14, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-15)
 - [ ] TQ3-18 **Database chưa có giờ quán hẹn về, giờ thực về, mức mỗi giờ của từng người** — L2 · Opus high (DB), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-18)
@@ -112,6 +111,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] TQ3-13 **Quản lý hôm nay chưa so được giờ có khách của hôm nay với mức thường ở khối *Giờ có khách*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-08, TQ3-12, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-13)
 - [x] TQ3-12 **Doanh thu chưa có ba ô bánh · trứng · giò, số đơn mỗi kênh và chia suất · món lẻ** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-02, TQ3-05, TQ3-09, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-12)
 - [x] TQ3-05 **Phần tuần và tháng còn khối gập và lẫn kỳ một ngày** — L1 · Sonnet high, Codex làm, Claude duyệt, đủ API, sau TQ3-04, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-05)
 - [x] TQ3-11 **Chưa có cửa đọc đề xuất theo ngày, bảy luật N1–N7** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-08, TQ3-10, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-11)

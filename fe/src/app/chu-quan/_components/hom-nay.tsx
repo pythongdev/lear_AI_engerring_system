@@ -28,7 +28,7 @@ import { BaBuoc, DanhSachCanLam, DauTheNguoi, NguyenLieuTab, TheHieuQua, ViecGia
 import { ThuTuDongNgay, TraLuong, type BuocDong } from "./cuoi-buoi";
 import { GhiNhanh, GhiNhanhCuoiBuoi } from "./ghi-nhanh";
 import { NhacNhanh } from "./nhac-nhanh";
-import { NhipNgayKhoi } from "./nhip-ngay";
+import { GioCoKhach } from "./nhip-ngay";
 import { BaoGioDen, HopGuiGioDen, TrangThaiGioDen } from "./gio-den";
 import { ThoiTietHomNay } from "./thoi-tiet";
 import { ConNguoi } from "./con-nguoi";
@@ -75,11 +75,11 @@ export function TrangHomNay() {
   const viec = useViec();
   const tongKet = useTongKetKy("day");
   // QLN-11: tin giờ đến của ngày bán, kéo theo nhịp riêng để thông báo mỗi giờ tới khi trang để yên (ADR-160 điểm 4).
+  const nhip = useNhipNgay(ngay);
   const gioDen = useTinGioDen(ngay, true);
   // QLN-13: ghi nhanh chưa xong của ngày bán (cửa đọc cuối buổi, ADR-164 điểm 5) — cho dòng nhắc ở pha Cuối buổi.
   const ghiCuoi = useGhiNhanhCuoiBuoi(ngay);
   // QLN-15: nhịp ngày của ngày bán (ADR-165).
-  const nhip = useNhipNgay(ngay);
   // QLN-14: phần tiền công chỉ cho phiên chủ quán; thời tiết mai và sổ tiền công cho dấu xong của các bước đóng ngày.
   const phien = usePhien();
   const laChuQuan = !!phien.data?.ok && phien.data.data.is_owner;
@@ -159,9 +159,7 @@ export function TrangHomNay() {
     <ConNguoi them={d && <DongMoNgan onClick={() => setMoNguoi(true)} chinh="Gửi giờ đến, tick có đi làm, báo nghỉ" phu={chuNguoi || undefined} />} />
     <LucNay />
     <DoanhThuNgay />
-    <Khoi id="gio-co-khach" ma="GioCoKhach" ten="Giờ có khách">
-      <DocNguon q={nhip} ten="nhịp ngày">{(data) => <NhipNgayKhoi data={data} lucNay={d && pha === "dang" ? d.read_at : null} />}</DocNguon>
-    </Khoi>
+    <GioCoKhach />
     <ThoiTietNgay />
     {d && <Khoi id="hieu-qua" ma="HieuQuaDeXuat" ten="Hiệu quả hôm nay">
       <DocNguon q={tongKet} ten="số máy đếm">{(data) => data.current.staff.length === 0 ? <p>Chưa có ai đi làm hôm nay.</p>

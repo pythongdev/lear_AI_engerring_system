@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { focusManager, onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { congNgay } from "@/components/shared/du-lieu-bao-nghi";
 import { ApiProvider } from "@/lib/api/provider";
 import Page from "./page";
 import { mucDu, nhomViec } from "../_components/du-lieu-hom-nay";
@@ -485,6 +486,7 @@ describe("QLN-13 — Nhắc nhanh và Ghi nhanh", () => {
   });
 });
 
+// Bảng số, Đông nhất, Vắng từ, chưa có ngày mẫu: dời sang gio-co-khach.test.tsx (TQ3-13).
 describe("QLN-15 — Nhịp ngày", () => {
   const vungNhip = async () => within(await screen.findByRole("region", { name: "Giờ có khách" }));
 
@@ -493,48 +495,12 @@ describe("QLN-15 — Nhịp ngày", () => {
     await vungNhip();
     await waitFor(() => expect(doc(calls, "/day-rhythm")).toHaveLength(1));
     expect([...doc(calls, "/day-rhythm")[0].url.searchParams]).toEqual([["sale_date", NGAY]]);
-  });
-
-  it("bảng chữ thay thế: mười hàng đúng giờ và số trung bình backend, Nhận ship theo giờ quán, Việc lúc vắng từ quiet_from", async () => {
-    mo();
-    const v = await vungNhip();
-    const bang = within(await v.findByRole("table", { name: /Số đơn trung bình mỗi nửa giờ/ }));
-    const hang = bang.getAllByRole("row").slice(1);
-    expect(hang).toHaveLength(10);
-    const o = hang.map((r) => [within(r).getByRole("rowheader").textContent, ...within(r).getAllByRole("cell").map((c) => c.textContent)]);
-    expect(o.map((h) => h[0])).toEqual(GIO_O);
-    expect(o.map((h) => h[1])).toEqual(TB_O.map((t) => t.replace(".", ",")));
-    // Nhận ship: trước 07:00 và từ 09:00 (shop-facts §1).
-    expect(o.map((h) => h[2] === "Nhận ship")).toEqual([true, true, false, false, false, false, true, true, true, true]);
-    // Đông nhất 07:00–08:30 gồm ba ô 07:00, 07:30, 08:00.
-    expect(o.map((h) => h[3] === "Giờ đông")).toEqual([false, false, true, true, true, false, false, false, false, false]);
-    expect(o.map((h) => h[4] === "Việc lúc vắng")).toEqual([false, false, false, false, false, false, false, true, true, true]);
-  });
-
-  it("chữ Đông nhất · Vắng từ lấy đúng mốc backend, kèm khoảng trung bình của các ô đông", async () => {
-    mo();
-    const v = await vungNhip();
-    expect((await v.findByText(/^Đông nhất/)).textContent).toBe("Đông nhất 07:00–08:30");
-    expect(v.getByText(/trung bình 26,0–34,0 đơn mỗi nửa giờ/)).toBeTruthy();
-    expect(v.getByText(/^Vắng từ/).textContent).toBe("Vắng từ 09:30");
-    expect(v.getByText(/3 ngày có bán trong 4 thứ Bảy gần nhất/)).toBeTruthy();
-  });
-
-  it("không có Vắng từ thì không nói Vắng từ, không vẽ Việc lúc vắng", async () => {
-    mo({ doc: (g) => g.path === "/day-rhythm" ? { status: 200, body: nhip({ quiet_from: null }) } : undefined });
-    const v = await vungNhip();
-    await v.findByText(/^Đông nhất/);
-    expect(v.queryByText(/^Vắng từ/)).toBeNull();
-    expect(v.queryAllByRole("cell", { name: "Việc lúc vắng" })).toHaveLength(0);
-  });
-
-  it("chưa có ngày nào có bán: báo chưa đủ đơn, không vẽ cột, không Đông nhất", async () => {
-    mo({ doc: (g) => g.path === "/day-rhythm" ? { status: 200, body: nhip({ days_counted: 0, peak_from: null, peak_to: null, quiet_from: null,
-      slots: GIO_O.map((start) => ({ start, order_count: 0, average_orders: null })) }) } : undefined });
-    const v = await vungNhip();
-    await v.findByText(/Chưa có đơn nào ở 4 thứ Bảy gần nhất để tính nhịp/);
-    expect(v.queryByText(/^Đông nhất/)).toBeNull();
-    expect(v.queryByRole("table")).toBeNull();
+    // TQ3-13: ngày mai (sale_date cộng một) chỉ đọc khi mở tab của nó trong ngăn.
+    fireEvent.click(await screen.findByRole("button", { name: "Bảng số từng nửa giờ" }));
+    expect(doc(calls, "/day-rhythm")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: /^Ngày mai, / }));
+    await waitFor(() => expect(doc(calls, "/day-rhythm")).toHaveLength(2));
+    expect([...doc(calls, "/day-rhythm")[1].url.searchParams]).toEqual([["sale_date", congNgay(NGAY, 1)]]);
   });
 
   it("đọc lỗi: báo theo mã, các khối khác vẫn hiện", async () => {

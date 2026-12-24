@@ -357,6 +357,8 @@ hợp đồng và type như TQ3-06.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `nhip-ngay.tsx` (chỉ tách phần dùng chung).
 
+**Nhận việc.** Claude tự làm 2026-12-25, nhánh `TQ3-05`. Ca của *Nhịp ngày* dời sang `gio-co-khach.test.tsx`. Cột rộng 37 px, cao 128 px ở 390 px: A1 chỉ đòi chiều cao. Ảnh và số đo: `../lean_wt/_claude_logs/TQ3b/` (`gio.mjs`).
+
 <a id="tq3-14"></a>
 ## TQ3-14 — *Chuẩn bị ngày mai*
 
