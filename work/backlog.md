@@ -131,11 +131,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [ ] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543)
-- [x] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](#t-517); **xong 2026-12-24**: nút *Đem ra* và ngăn *Chọn số* của VH3-04 đã ghi được nước chấm, bàn thành *Đủ món*, câu báo tắt; nay có sáu ca test giữ
-- [x] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](#t-518); **xong 2026-12-24**: khách thấy *"Bàn vừa thanh toán xong, quán đang dọn. Muốn gọi thêm, bạn vui lòng báo nhân viên."*, giỏ giữ nguyên
-- [x] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](#t-544); **xong 2026-12-24**: `./scripts/session-stats.sh` in mỗi phiên một dòng và hai bảng gộp, 158 phiên trong dưới ba giây
-- [x] T-545 **Hai mươi việc nằm mãi ở In Progress từ tháng 10–11, không ai biết việc nào thật sự còn dở** — L1 · Sonnet high (chỉ sổ việc), mở 2026-12-24, bước 14 của báo cáo ở T-535 · [chi tiết](#t-545); **xong 2026-12-24**: 14 việc đã xong từ trước, 2 bị việc khác thay, còn 4 chờ chủ repo trả lời (T-449, T-406, T-331, T-286)
-- [x] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](#t-538); **xong 2026-12-24**: `next-id.sh` giữ chỗ mã, `clean-up.sh` in danh sách để chủ repo dọn, sổ việc đã chuyển 321 dòng và 203 khối mô tả sang lưu trữ
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449); **xét lại 2026-12-24**: còn toàn bộ mã FE (*Gấp* / *Bỏ gấp*, nhãn *Gấp*, *Khách tới — làm gấp*, ô đổi giờ hẹn): code giao diện ở `fe/src` (trừ test và kiểu sinh tự động) chưa dùng `urgent_since`, nhánh `claude/T-449` không có commit nào ngoài `P4A-01`; chặn đã hết vì VH3-01 câu 6 trả lời 2026-12-22 (`work/backlog_done/backlog-van-hanh-v3.md`) và VH3-09 đã tick, đề nghị làm
 - [x] T-525 **Chủ quán không nhận ca chưa lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền được** — L2 (quyền bốn cửa sản xuất và hai cửa tiền, I-012), chủ repo chọn 2026-12-22 sau T-515; Claude tự làm · [chi tiết](#t-525); **xong 2026-12-22** (Claude, worktree `T-525`, chưa duyệt độc lập): sáu cửa sang `quay_hoac_chu_quan`, hợp đồng 0.120.0
 - [x] T-496 **Form `/khach/dang-ky` đặt câu *Khai ít nhất số điện thoại hoặc Gmail* dưới nút Đăng ký, hai ô ấy không thành nhóm, mật khẩu không xem lại được** — L1 (chỉ giao diện; thân lệnh và luật kiểm không đổi), chủ repo yêu cầu 2026-12-15 (*"dùng skill ui-ux-pro-max chỉnh lại trang /khach/dang-ky"*); Claude làm trong `../lean_wt/T-495` · [chi tiết](#t-496); **xong 2026-12-15**: nhóm số điện thoại · Gmail, ô *Hiện mật khẩu*, test `T-495`
@@ -188,7 +183,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-292 **Xoay ảnh Suất giò 180 độ trên menu khách** — L1, chủ repo giao Codex 2026-11-04; giữ các ảnh khác nguyên chiều · [chi tiết](#t-292)
 
 - [ ] T-286 **Chưa có số đo thật để chọn model cho chat** — L1, chủ repo chọn *"Chạy thử qua API cả ba"* 2026-11-03 (`U-112`); Codex dựng bộ thử ngoài repo, Claude duyệt đạt 2026-11-03; chờ chủ repo tạo khoá API và chạy thật · [chi tiết](#t-286); **xét lại 2026-12-24**: còn khoá API, lượt chạy thật và chọn model (`U-112`): bộ thử có ở `../lean_wt/model-trial/`, mọi lượt chế độ API trong `ket_qua/` đều bỏ qua vì thiếu khoá, đề nghị trả về Ready, ghi *ĐANG CHỜ khoá API*
-- [x] T-279 **Bản HTML chi tiết món kể chuyện theo cuộn** — L1, chủ repo giao Codex 2026-10-31; dựa trên ý tưởng đầy đủ và mẫu Paris · [chi tiết](#t-279); **xét lại 2026-12-24**: xong — commit `6cd5041f`, `4a8ee3eb`, `docs/private/thiet-ke/product-detail/`; liên kết từng làm đỏ Gate 1b đã gỡ ở `538cdd1a`; chưa duyệt độc lập (Acceptance không đòi)
 
 - [x] T-280 **Lát D — Sửa bản mẫu /dang-nhap theo lời U-111 2026-11-01** — L1, chủ repo đã trả lời U-111 2026-11-01 (Gmail chưa có vai làm việc dùng như khách, chủ quán cấp quyền sau); Codex thi công · [chi tiết](#t-280); **xét lại 2026-12-24**: xong — A1–A3 có trong `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` (commit `210b2128`); A4 (chạy lại kiểm trình duyệt, ảnh 390 px) không có bằng chứng trong repo
 
@@ -196,15 +190,11 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [x] T-276 **Thiết kế tạo combo yêu thích riêng cho khách** — L1, chủ repo giao Codex 2026-10-31; bản HTML minh hoạ · [chi tiết](#t-276); **xét lại 2026-12-24**: đã bị thay — form combo riêng vào cây ở `210b2128`, rồi `YT-01` (`4b2a7a46`) viết lại `favourite.html` không còn phần ấy; trang thật `/khach/yeu-thich` tự dựng bộ món (lane YEUTHICHMOI, `work/backlog_done/backlog-yeu-thich-moi.md`)
 
-- [x] T-275 **Bản thực hành Paris từ tài nguyên video Creativo** — L1, chủ repo giao Codex 2026-10-31; agent phụ đối chiếu nguồn và duyệt độc lập · [chi tiết](#t-275); **xét lại 2026-12-24**: xong — commit `3ff2490b`, `docs/private/video-paris-scroll/website/`; liên kết từng làm đỏ Gate 1b đã gỡ ở `538cdd1a`
 
-- [x] T-273 **Bố trí bốn món theo vòng cung trong bản mẫu menu mâm** — L1, chủ repo giao Codex 2026-10-29 · [chi tiết](#t-273); **xét lại 2026-12-24**: xong — commit `6b296565`, `docs/private/prompt/menu-mam.html`
 
 - [x] T-269 **Thẻ COMBO và MÓN LẺ chưa theo mẫu Gemini** — L1, chủ repo giao Codex 2026-10-29 · [chi tiết](#t-269); **xét lại 2026-12-24**: xong — không có commit mang mã; code vào ở `210b2128` (`thuc-don-khach.tsx`, `lua-chon-the.tsx`), ca *nút gộp mở mọi nhóm trong thẻ* ở `thuc-don-khach.test.tsx`; ảnh Playwright chỉ có lời kể
 
-- [x] T-268 **Gộp món lẻ giống nhau trong giỏ khách** — L1, chủ repo giao Codex 2026-10-28 · [chi tiết](#t-268); **xét lại 2026-12-24**: xong — commit `86814fd3`, gộp ở `fe/src/lib/nhap-khach.ts`, hai ca *món không lựa chọn gộp số lượng* · *nháp cũ gộp cùng tập lựa chọn* ở `thuc-don-khach.test.tsx`
 
-- [x] T-266 **Sản phẩm và combo chưa có ảnh** — L1, chủ repo giao Codex 2026-10-28 · [chi tiết](#t-266); **xét lại 2026-12-24**: xong — commit `17dcb815`, `fe/src/app/chu-quan/_components/anh-san-pham.tsx` và `fe/public/images/san-pham/`
 
 - [x] T-259 **Gom lựa chọn nhân và lượng nhân thành nút mở bảng trượt** — L1, chủ repo giao Codex 2026-10-26 · [chi tiết](#t-259); **xét lại 2026-12-24**: đã bị thay — `T-269` đổi sang một nút gộp mở bảng ngay trong thẻ (`lua-chon-the.tsx`), `QR-06` (`8f020dc8`) làm ngăn đáy chọn lựa chọn ở màn QR; bảng trượt riêng theo A của việc này không thấy trong `210b2128`, ảnh và gate chỉ có lời kể
 
@@ -213,16 +203,12 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [x] T-254 **Dừng phiên dev bằng make stop-dev** — L1, chủ repo giao Codex 2026-10-25 · [chi tiết](#t-254); **xét lại 2026-12-24**: xong — `make stop-dev` trong `Makefile` và `scripts/stop-dev.sh` (commit `210b2128`, `T-467` `0cbc3cbf` mở rộng); phép thử với server repo khác không có bằng chứng, script lọc theo thư mục `be/` · `fe/` của repo
 
-- [x] T-253 **Thông tin và form sửa đầy đủ sản phẩm trong HTML** — L1, chủ repo giao Codex 2026-10-25 · [chi tiết](#t-253); **xét lại 2026-12-24**: xong — commit `818b262c`, `docs/product/4-fe/thiet_ke/chu_quan/san_pham/san-pham.html`; chưa kiểm trực quan responsive (Acceptance không đòi)
 
 
 - [x] T-248 **Trang Khoản chi chưa theo bản thiết kế HTML** — chủ repo 2026-10-24 cho phép Codex tiếp tục cả L2; đang đối chiếu nghiệp vụ trước khi mở rộng DB/API · [chi tiết](#t-248); **xét lại 2026-12-24**: xong — migration `20261024140000_khoan_chi_chi_tiet`, `be/internal/khoanchi/t248_test.go`, trang và test `/chu-quan/khoan-chi` (commit `210b2128`, ADR-128); lane KC sau đó làm tiếp trang này
 
-- [x] T-247 **Sửa và xoá mục, khoản con, khoản chi trong bản HTML Khoản chi** — L1, chủ repo giao Codex 2026-10-24 · [chi tiết](#t-247); **xét lại 2026-12-24**: xong — commit `e45b318e`, `b5ee0c37`, `a0978ce5` (`khoan-chi.html`); trang thật đã có đổi tên, xoá mềm (`T-248`); kiểm Node VM và kiểm trực quan không có file trong repo
 
-- [x] T-246 **Hạn hoàn thành bắt buộc ngày và giờ khi giao việc mới** — L2, DB/API/FE — chủ repo 2026-10-24 cho phép Codex thực hiện xuyên tầng · [chi tiết](#t-246); **xét lại 2026-12-24**: xong — commit `6ea8a3d5`, migration `20261024120000_han_giao_viec`, `be/internal/giaoviec/han_test.go`, `giao-viec.test.tsx`; chưa kiểm giao diện trên trình duyệt (Acceptance không đòi)
 
-- [x] T-233 **Trang gọi món của khách hiện không có kiểu nào, chưa giống bản thiết kế menu** — CSS module của T-232 bị luật Turbopack trong `next.config.ts` đọc như CSS thường nên mọi `styles.*` rỗng (F-075); viết lại kiểu bằng một file CSS thường trong phạm vi trang và lớp Tailwind, đối chiếu ảnh chụp với `menu.html` ở hai giao diện; hành vi và test giữ nguyên — L1 — mở 2026-10-23 (chủ repo yêu cầu; Codex làm, Claude duyệt) · [chi tiết](#t-233); **xét lại 2026-12-24**: xong — commit `c1732e1a`, không còn file `*.module.css` dưới `fe/src/app/ban/`; ảnh sáng/tối chỉ có lời kể, trang QR đã làm lại ở lane QR
 
 
 
@@ -236,6 +222,20 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="done"></a>
 ## Done
 
+- [x] T-517 **Chưa có phép kiểm nào cho việc đem ra nước chấm: bàn đủ bánh vẫn hiện *còn món chưa ra*, thu tiền luôn báo huỷ phần chưa ra** — L1 · Sonnet medium, mở 2026-12-21 ở T-516, chủ repo chọn *"Thêm ô ghi đem ra nước chấm"*; đọc lại 2026-12-24: chỗ bấm có thể đã có từ VH3-04 · [chi tiết](backlog_archive.md#t-517); **xong 2026-12-24**: nút *Đem ra* và ngăn *Chọn số* của VH3-04 đã ghi được nước chấm, bàn thành *Đủ món*, câu báo tắt; nay có sáu ca test giữ
+- [x] T-518 **Khách quét QR gọi thêm lúc bàn chờ dọn chỉ thấy *"kiểm tra lại thông tin"*** — L1 · Sonnet medium, mở 2026-12-21 ở T-516 · [chi tiết](backlog_archive.md#t-518); **xong 2026-12-24**: khách thấy *"Bàn vừa thanh toán xong, quán đang dọn. Muốn gọi thêm, bạn vui lòng báo nhân viên."*, giỏ giữ nguyên
+- [x] T-544 **Muốn biết một phiên tốt hay dở phải viết lại script phân tích từ đầu** — L1 · Sonnet medium (một script), sau T-543, mở 2026-12-24 · [chi tiết](backlog_archive.md#t-544); **xong 2026-12-24**: `./scripts/session-stats.sh` in mỗi phiên một dòng và hai bảng gộp, 158 phiên trong dưới ba giây
+- [x] T-545 **Hai mươi việc nằm mãi ở In Progress từ tháng 10–11, không ai biết việc nào thật sự còn dở** — L1 · Sonnet high (chỉ sổ việc), mở 2026-12-24, bước 14 của báo cáo ở T-535 · [chi tiết](backlog_archive.md#t-545); **xong 2026-12-24**: 14 việc đã xong từ trước, 2 bị việc khác thay, còn 4 chờ chủ repo trả lời (T-449, T-406, T-331, T-286)
+- [x] T-538 **Hai phiên lấy trùng mã việc; worktree, nhánh và file scope không ai dọn** — L1 (hai script), Claude, sau T-536, mở 2026-12-23 · [chi tiết](backlog_archive.md#t-538); **xong 2026-12-24**: `next-id.sh` giữ chỗ mã, `clean-up.sh` in danh sách để chủ repo dọn, sổ việc đã chuyển 321 dòng và 203 khối mô tả sang lưu trữ
+- [x] T-279 **Bản HTML chi tiết món kể chuyện theo cuộn** — L1, chủ repo giao Codex 2026-10-31; dựa trên ý tưởng đầy đủ và mẫu Paris · [chi tiết](backlog_archive.md#t-279); **xét lại 2026-12-24**: xong — commit `6cd5041f`, `4a8ee3eb`, `docs/private/thiet-ke/product-detail/`; liên kết từng làm đỏ Gate 1b đã gỡ ở `538cdd1a`; chưa duyệt độc lập (Acceptance không đòi)
+- [x] T-275 **Bản thực hành Paris từ tài nguyên video Creativo** — L1, chủ repo giao Codex 2026-10-31; agent phụ đối chiếu nguồn và duyệt độc lập · [chi tiết](backlog_archive.md#t-275); **xét lại 2026-12-24**: xong — commit `3ff2490b`, `docs/private/video-paris-scroll/website/`; liên kết từng làm đỏ Gate 1b đã gỡ ở `538cdd1a`
+- [x] T-273 **Bố trí bốn món theo vòng cung trong bản mẫu menu mâm** — L1, chủ repo giao Codex 2026-10-29 · [chi tiết](backlog_archive.md#t-273); **xét lại 2026-12-24**: xong — commit `6b296565`, `docs/private/prompt/menu-mam.html`
+- [x] T-268 **Gộp món lẻ giống nhau trong giỏ khách** — L1, chủ repo giao Codex 2026-10-28 · [chi tiết](backlog_archive.md#t-268); **xét lại 2026-12-24**: xong — commit `86814fd3`, gộp ở `fe/src/lib/nhap-khach.ts`, hai ca *món không lựa chọn gộp số lượng* · *nháp cũ gộp cùng tập lựa chọn* ở `thuc-don-khach.test.tsx`
+- [x] T-266 **Sản phẩm và combo chưa có ảnh** — L1, chủ repo giao Codex 2026-10-28 · [chi tiết](backlog_archive.md#t-266); **xét lại 2026-12-24**: xong — commit `17dcb815`, `fe/src/app/chu-quan/_components/anh-san-pham.tsx` và `fe/public/images/san-pham/`
+- [x] T-253 **Thông tin và form sửa đầy đủ sản phẩm trong HTML** — L1, chủ repo giao Codex 2026-10-25 · [chi tiết](backlog_archive.md#t-253); **xét lại 2026-12-24**: xong — commit `818b262c`, `docs/product/4-fe/thiet_ke/chu_quan/san_pham/san-pham.html`; chưa kiểm trực quan responsive (Acceptance không đòi)
+- [x] T-247 **Sửa và xoá mục, khoản con, khoản chi trong bản HTML Khoản chi** — L1, chủ repo giao Codex 2026-10-24 · [chi tiết](backlog_archive.md#t-247); **xét lại 2026-12-24**: xong — commit `e45b318e`, `b5ee0c37`, `a0978ce5` (`khoan-chi.html`); trang thật đã có đổi tên, xoá mềm (`T-248`); kiểm Node VM và kiểm trực quan không có file trong repo
+- [x] T-246 **Hạn hoàn thành bắt buộc ngày và giờ khi giao việc mới** — L2, DB/API/FE — chủ repo 2026-10-24 cho phép Codex thực hiện xuyên tầng · [chi tiết](backlog_archive.md#t-246); **xét lại 2026-12-24**: xong — commit `6ea8a3d5`, migration `20261024120000_han_giao_viec`, `be/internal/giaoviec/han_test.go`, `giao-viec.test.tsx`; chưa kiểm giao diện trên trình duyệt (Acceptance không đòi)
+- [x] T-233 **Trang gọi món của khách hiện không có kiểu nào, chưa giống bản thiết kế menu** — CSS module của T-232 bị luật Turbopack trong `next.config.ts` đọc như CSS thường nên mọi `styles.*` rỗng (F-075); viết lại kiểu bằng một file CSS thường trong phạm vi trang và lớp Tailwind, đối chiếu ảnh chụp với `menu.html` ở hai giao diện; hành vi và test giữ nguyên — L1 — mở 2026-10-23 (chủ repo yêu cầu; Codex làm, Claude duyệt) · [chi tiết](backlog_archive.md#t-233); **xét lại 2026-12-24**: xong — commit `c1732e1a`, không còn file `*.module.css` dưới `fe/src/app/ban/`; ảnh sáng/tối chỉ có lời kể, trang QR đã làm lại ở lane QR
 - [x] T-529 **`npm ci` từ chối vì `fe/package-lock.json` thiếu `@emnapi/runtime` · `@emnapi/core`** — L1 (phụ thuộc), Claude, chủ repo giao 2026-12-23, F-090 · [chi tiết](backlog_archive.md#t-529)
 - [x] VH3-11 **Bảng phục vụ lỗi thì đơn QR chờ duyệt ghi *Bàn #14*, không ghi nhãn bàn** — L1, Claude, sau VH3-10, chủ repo đồng ý sửa 2026-12-23 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-11)
 - [x] VH3-10 **Đơn chờ duyệt chưa có số cái theo cột nên chưa Cộng thử được trên đơn** — L2 (đổi hợp đồng `GET /counter/queue`), Claude, sau VH3-09, chủ repo chọn 2026-12-22 ở VH3-03 · [mô tả](backlog_done/backlog-van-hanh-v3.md#vh3-10)
@@ -441,7 +441,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] VH-02 **`GET /service-board` chưa trả mốc gọi của phiên (chủ repo chọn thêm 2026-12-09)** — L2, Claude test trước, Codex làm, lane mở 2026-12-09 ở T-429 · [mô tả](backlog_done/backlog-van-hanh.md#vh-02); **xong 2026-12-10**: Claude, `first_ordered_at` ở hợp đồng 0.96.0
 - [x] VH-06 **Thẻ bàn ở Tổng thiếu chưa có nút Hiện món đã đặt (khách gọi, tách thành phần, đã đem ra)** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog_done/backlog-van-hanh.md#vh-06); **xong 2026-12-10**: Claude tự làm, ba phần; chữ *lúc* thêm sau VH-02
 - [x] QR-06 **Nhóm lựa chọn mở sẵn trong thẻ, chưa thành ngăn đáy có Canh kèm** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-427 · [mô tả](backlog_done/backlog-qr.md#qr-06)
-- [x] T-428 **Đơn giao đặt trên web từ 07:00 đến 09:00 chưa báo khách là giao sau 9h** — L2 (câu báo theo giờ server, có thể chạm hợp đồng), chủ repo chọn *"Vẫn nhận, báo giao sau 9h"* 2026-12-09 (đóng U-131); Claude thiết kế nguồn giờ, Codex làm · [chi tiết](#t-428); **xong 2026-12-10**: `delivery_deferred` ở `GET /order-intake/status`, câu báo ở `/dat-mon`, hợp đồng 0.95.0
+- [x] T-428 **Đơn giao đặt trên web từ 07:00 đến 09:00 chưa báo khách là giao sau 9h** — L2 (câu báo theo giờ server, có thể chạm hợp đồng), chủ repo chọn *"Vẫn nhận, báo giao sau 9h"* 2026-12-09 (đóng U-131); Claude thiết kế nguồn giờ, Codex làm · [chi tiết](backlog_archive.md#t-428); **xong 2026-12-10**: `delivery_deferred` ở `GET /order-intake/status`, câu báo ở `/dat-mon`, hợp đồng 0.95.0
 - [x] T-431 **Thân JSON gửi lên không bị giới hạn kích thước: trang công khai gửi được một tên khách vài MB và database ghi nguyên** — L1 (thêm middleware, không đổi hợp đồng: thân quá lớn trả `invalid_request` như mọi JSON hỏng), mở 2026-12-10 từ lượt rà database thứ ba (DB-E), chủ repo bảo *"bạn hãy làm tiếp"*; Claude làm · [chi tiết](backlog_archive.md#t-431); **xong 2026-12-10**: `middleware.GioiHanThan` 64 KiB gắn đầu router; đơn web tên 100 000 chữ trước 201, nay 400 `invalid_request`, không ghi; be-check 35/35, db-check xanh trong worktree `../lean_wt/T-431`
 - [x] VH-03 **Đầu trang Vận hành chưa có trạng thái luồng và nút đọc lại biểu tượng; báo khoảng mù chưa ở đầu; trang tự khai màu `--vh-*`** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog_done/backlog-van-hanh.md#vh-03); **xong 2026-12-09**: Claude tự làm (Codex hết hạn mức)
 - [x] VH-04 **Vận hành chưa có dải bốn thẻ số và thanh nhảy dính** — L1, Codex làm, Claude duyệt, lane mở 2026-12-09 ở T-429 · [mô tả](backlog_done/backlog-van-hanh.md#vh-04); **xong 2026-12-09**: Claude tự làm
@@ -1007,55 +1007,6 @@ chạy Opus, dù việc là đổi một câu chữ hay thiết kế một lane;
 - A6 — Có mục chấm một phiên: hỏi gì ở đầu vào, đo gì ở đầu ra, so với số nào.
 - A7 — `CLAUDE.md` nêu luật bằng vài câu, vẫn dưới 20 000 byte; số mục giữ nguyên.
 
-<a id="t-544"></a>
-### T-544 — Script chấm đầu vào và đầu ra của phiên
-
-**Vì sao.** Ba lần trong tháng 12, một phiên phải tự viết lại script đọc bản ghi phiên để trả lời *phiên này có tốn không, prompt này có tốt không*
-(2026-12-23 hai lần, 2026-12-24 một lần). Có số đo thì bảng chọn model ở T-543 mới sửa được theo thực tế.
-
-**Đọc:** `docs/prompt-guideline.md` mục chấm phiên · `scripts/check-commit-block.sh` (cách repo này đọc bản ghi phiên bằng python3) · script nháp nêu trong phiếu.
-
-**Được sửa:** `scripts/session-stats.sh`, `scripts/session-stats.test.sh` (mới), `.claude/commands/commands.md`. **Không đụng:** hook, cổng, script khác.
-
-**Acceptance** (viết 2026-12-24, trước khi sửa):
-- A1 — `./scripts/session-stats.sh` in mỗi phiên một dòng: ngày, tên phiên, prompt mở đầu thuộc loại nào, model · effort đã chạy, số câu chủ repo gõ thêm, số câu sửa lại,
-  số câu *tiếp tục* trơn, số lần gọi `git commit`, context lớn nhất, số lần nén, tiền quy đổi theo giá công bố. Mặc định bảy ngày gần nhất; `--days N` đổi số ngày.
-- A2 — Cuối bảng có hai bảng gộp: theo loại prompt mở đầu, và theo model · effort.
-- A3 — Chỉ đọc file trên máy, không gọi mạng, không in nội dung prompt. Chạy xong dưới một phút trên bản ghi thật của repo.
-- A4 — Test dùng bản ghi giả: đếm đúng câu sửa lại, câu *tiếp tục*, lần nén; không tính tin của hook, lệnh gạch chéo và lượt của phiên phụ là câu chủ repo gõ; dòng JSON
-  hỏng không làm script dừng. Test đỏ khi bỏ từng luật đếm ấy.
-- A5 — `./scripts/gate.sh` xanh.
-
-**Bàn giao (2026-12-24).** Thi công: phiên phụ `thi-cong`, Sonnet medium, 5 phút 7 giây, worktree `../lean_wt/T-544`. Duyệt: phiên chính (Opus) đọc cả hai script, chạy lại, sửa
-hai chỗ do luật nháp của chính phiên chính sai: nhắc tên file `docs/prompt-…` từng bị xếp là *phiếu* (thêm một ca test), và bảng giá thiếu Sonnet 5.5.
-- A1, A2, A3 — chạy thật `--days 40`: 158 phiên, dưới ba giây, không in nội dung prompt; mở bằng trang kèm ý muốn 24 % số phiên bị sửa lại, bằng phiếu 9 %, bằng mã việc 7 %.
-- A4 — `scripts/session-stats.test.sh`, 25 ca, chạy dưới một giây. Phiên phụ bỏ thử từng luật đếm trên bản chép: mỗi luật đều làm test đỏ, trừ bước bỏ qua file cũ theo giờ sửa
-  (chỉ để nhanh, không đổi kết quả).
-- A5 — `./scripts/gate.sh` xanh.
-- Số commit thấp hơn bản nháp ở 30 phiên, vì bản nháp đếm cả `git merge --no-commit` và `git log … commit`. Token của phiên phụ chưa vào cột tiền.
-
-<a id="t-538"></a>
-### T-538 — Cấp mã việc và dọn dẹp bằng script
-
-Mục 4.4, 4.8 và bước 11 của báo cáo ở T-535.
-
-Acceptance:
-- A1 — Một script in mã `T-XXX` và số ADR kế tiếp chưa ai dùng, nhìn mọi nhánh, mọi worktree và sổ việc; có test.
-- A2 — Một script liệt kê worktree sạch đã nhập, nhánh đã nhập và file scope mồ côi, kèm lệnh dọn; mặc định chỉ in, chỉ xoá khi chủ repo gõ `--apply`;
-  không bao giờ đụng worktree còn thay đổi, chưa nhập hay mới sửa; có test.
-- A3 — `archive-done.sh --apply` chạy thật một lần vào lúc không lane nào sửa sổ việc.
-
-**Đã kiểm 2026-12-23** (Claude viết và tự kiểm):
-- A1 → `scripts/next-id.sh`, `scripts/next-id.test.sh`. Chạy thật: `T-543`, `ADR-180`, `F-093`, và `U-140` vì `U-139` còn nằm chưa commit ở worktree `YEUTHICHMOI-01`.
-  `--take <loại>` giữ chỗ ở thư mục git chung, nên hai phiên gọi cùng lúc nhận hai mã.
-- A2 → `scripts/clean-up.sh`, `scripts/clean-up.test.sh`. Danh sách thật, chỉ in: dọn được 30 worktree, 49 nhánh, 227 file scope. Giữ 101 worktree còn nội dung chưa
-  có ở đâu khác, 104 worktree dở dang mà mọi nội dung đã nằm trong lịch sử, 27 mới dùng, 7 chưa nhập, 2 có `.dev/`, 2 mất thư mục mà commit chưa nhập. `--apply` chưa
-  chạy lần nào trên repo thật: đó là việc của chủ repo.
-- A3 → `T-541` nhập xong thì chạy `./scripts/archive-done.sh --apply` thật, 2026-12-24, ở một phiên khác. Sổ việc từ 1,37 MB còn 0,6 MB. So từng dòng trước và sau:
-  16 486 dòng cả hai bên, 229 dòng khác nhau chỉ vì đường dẫn `#t-xxx` được viết lại. Hai con trỏ ở `work/backlog_FE.md` tới `t-221`, `t-222` sửa theo. Lane `TQ3` chưa
-  nhập và vốn đã đụng `P4A-01` ở sổ này: khi gộp thì lấy bản của `P4A-01` rồi tick lại bốn dòng `TQ3-01`…`TQ3-04`.
-- Diff của A1, A2 được phiên 2026-12-24 (không viết nó) đọc trước khi nhập: không thấy lỗi.
-
 <a id="t-539"></a>
 ### T-539 — Chạy bộ kiểm trên GitHub mỗi khi đẩy code
 
@@ -1102,58 +1053,6 @@ dev đang chạy ở cổng 5433, tiến trình `make dev` của chủ repo.
 - A3 — Chạy được trong lúc `make dev` đang chạy: cổng và database riêng. Hỏng giữa chừng vẫn dọn hết tiến trình và container nó tạo.
 - A4 — Bước nào hỏng thì in tên luồng, tên bước, điều mong đợi, điều thấy, và chỗ để ảnh chụp.
 
-<a id="t-545"></a>
-### T-545 — Hai mươi việc còn mở ở In Progress, việc nào còn thật
-
-Bước 14 của báo cáo ở T-535: *"Hai mươi việc còn mở: làm, bỏ, hay trả về hàng chờ?"*. Chủ repo khó trả lời vì sổ không nói việc nào đã xong mà quên tick. Ví dụ
-`make stop-dev` (T-254) đã có trong `Makefile`.
-
-**Đọc:** dòng và entry của T-449, T-406, T-331, T-286, T-279, T-280, T-278, T-276, T-275, T-273, T-269, T-268, T-266, T-259, T-254, T-253, T-248, T-247, T-246, T-233 ở
-`work/backlog.md` · `git log --all --grep=<mã>` · file mà entry nhắc tới.
-
-**Được sửa:** `work/backlog.md`. **Không đụng:** code, file thiết kế.
-
-**Acceptance** (viết 2026-12-24, trước khi sửa):
-- A1 — Mỗi việc có một kết luận kèm bằng chứng: *đã xong* (commit nào, dòng Acceptance nào có bằng chứng ở đâu), *đã bị việc khác thay* (việc nào, trang nào), hay *còn thật*
-  (còn thiếu gì).
-- A2 — Việc *đã xong* và *đã bị thay* được tick kèm bằng chứng. Việc *còn thật* giữ mở; mỗi việc có một đề nghị làm, bỏ hay trả về *Ready*, để chủ repo chỉ phải trả lời
-  những việc ấy.
-- A3 — Không tick việc nào chỉ dựa vào lời kể trong entry: phải có commit hoặc file thấy được.
-
-**Kết luận 2026-12-24** (phiên phụ `thi-cong`; chỉ đọc file và git, không dựng app, không chạy lại test nào của việc cũ). Mọi commit trong bảng đều nằm trên `P4A-01`
-(`git merge-base --is-ancestor`). Đã tick 16 (14 xong, 2 bị thay), còn mở 4. Dòng Acceptance không có bằng chứng ghi ngay ở dòng việc; ảnh, kịch bản trình duyệt ở `/tmp` của
-các việc 10-2026 không còn đọc được.
-
-| Mã | Kết luận | Bằng chứng | Đề nghị |
-|---|---|---|---|
-| T-449 | còn thật | `40b1167d` chỉ sửa sổ; giao diện chưa dùng `urgent_since`; VH3-01 câu 6 đã trả lời 2026-12-22 | làm |
-| T-406 | còn thật | `_claude_logs/T-406/figma/` rỗng; `bao-cao.md` vòng 4 | bỏ |
-| T-331 | còn thật | `a2949113`; A1 chưa có lần chạy nào được ghi | làm: chạy thử một lần |
-| T-286 | còn thật | `86869670`; `model-trial/ket_qua/` không có lượt hãng thật | trả về Ready, chờ khoá |
-| T-280 | xong | `210b2128`, `dang-nhap.html`; A4 không có bằng chứng | — |
-| T-279 | xong | `6cd5041f`, `4a8ee3eb` | — |
-| T-278 | xong (lát 1) | `210b2128`, `dang-nhap.html`; A7 chỉ có lời kể | — (lát 2–3 chưa có dòng việc) |
-| T-276 | bị thay | `YT-01` `4b2a7a46`; lane YEUTHICHMOI | — |
-| T-275 | xong | `3ff2490b` | — |
-| T-273 | xong | `6b296565` | — |
-| T-269 | xong | `210b2128`, `lua-chon-the.tsx`, test thẻ | — |
-| T-268 | xong | `86814fd3` | — |
-| T-266 | xong | `17dcb815` | — |
-| T-259 | bị thay | `T-269` (`lua-chon-the.tsx`), `QR-06` `8f020dc8` | — |
-| T-254 | xong | `210b2128`, `0cbc3cbf`, `scripts/stop-dev.sh` | — |
-| T-253 | xong | `818b262c` | — |
-| T-248 | xong | `210b2128`, migration `20261024140000`, `t248_test.go` | — |
-| T-247 | xong | `e45b318e`, `b5ee0c37`, `a0978ce5` | — |
-| T-246 | xong | `6ea8a3d5`, `han_test.go` | — |
-| T-233 | xong | `c1732e1a` | — |
-
-**Bàn giao (2026-12-24).** Thi công: phiên phụ `thi-cong`, Sonnet high, 3 phút 37 giây, worktree `../lean_wt/T-545`. Duyệt: phiên chính (Opus) kiểm lại 19 commit và 8 file được dẫn, đọc
-entry của T-246, T-248, T-280, T-331.
-- T-246 và T-248 (chạm database, tiền) xong từ 2026-10 nhưng chưa từng có người duyệt độc lập; lúc ấy luật chưa đòi (ADR-179 có từ 2026-12-23). Lane KC đã sửa tiếp Khoản chi và có
-  duyệt.
-- T-278 đóng ở lát 1. Ba lát thi công của ADR-135 chưa có dòng việc nào nên mở T-548.
-- `fe/src/app/ban/_components/lua-chon-truot.tsx` không còn file nào dùng (bị T-269 thay); xoá là việc của chủ repo.
-
 <a id="t-548"></a>
 ### T-548 — Đăng nhập Google cho người làm ở `/dang-nhap`
 
@@ -1167,48 +1066,6 @@ T-278 và T-280, nhưng ba lát thi công chưa bao giờ được mở. Hôm na
 
 **Phiên đầu tiên** viết Acceptance cho ba lát từ ADR-135 rồi tách thành ba dòng việc: bảng `account_google_identity` (DB, L2), cửa `POST /customer-sessions/google` phân nhánh người làm
 (BE và hợp đồng, L2), nút ở trang thật (FE, L1).
-
-<a id="t-517"></a>
-### T-517 — Ô ghi đem ra nước chấm ở trang Vận hành
-
-Thấy ở T-516 bước 5. Mọi đơn đều sinh một việc **nước chấm** ở trạm canh (`master_plan/shop-facts.md` §6 quy tắc 6), nên
-`GET /service-board` trả một dòng `nước chấm` mỗi phiên với `ordered` tăng theo số đơn. Trang Vận hành không có ô nào ghi đem
-ra thứ ấy (thẻ Tổng thiếu chỉ năm cột Thịt · Mộc nhĩ · Trứng · Chay · Giò, chủ repo chốt 2026-11-11), nên `missing` của nước
-chấm không bao giờ về 0: khối *Thu tiền và dọn bàn* luôn ghi *còn món chưa ra* và ngăn thu tiền luôn báo *sẽ huỷ phần chưa
-ra* — cảnh báo mất nghĩa đúng lúc nó cần. Tiền không sai (nước chấm không có giá).
-
-**Lời:** chủ repo chọn 2026-12-21 trong câu hỏi có sẵn phương án, *"Thêm ô ghi đem ra nước chấm"* (phương án bị bỏ: *không
-tính nước chấm* · *để nguyên*) — ghi ở `master_plan/shop-facts.md` §7.1 dòng 2026-12-21 cùng commit T-519. Quán bấm đem ra
-nước chấm cho mỗi bàn; chưa bấm thì vẫn là chưa ra.
-
-**Đọc lại 2026-12-24** (Claude, đọc code ở `529de71b`, chưa chạy): bước VH3-04 đã thay ngăn *Đem ra* cũ bằng ngăn *Chọn số* (`NganChonSo` ở
-`van-hanh.tsx`). Ngăn ấy liệt kê **mọi** thứ còn thiếu, và nút *Đem ra N cái* ghi một lệnh cho cả bàn. Hàng nước chấm của trạm canh mang
-`menu_component_id` null, `POST /served-marks` nhận null cho nước chấm (`docs/product/3-be/07-san-xuat-theo-me.md`, mục *Đã ra bàn*). Vậy chỗ bấm có
-thể đã có. Điều chưa có là phép kiểm với nước chấm, và bằng chứng rằng câu *còn món chưa ra* tắt được.
-
-**Đọc:** `fe/src/app/chu-quan/_components/van-hanh.tsx` (`demRaCua`, `useGuiDemRa`, `NganChonSo`, nhóm *Bàn đang phục vụ* và *Thu tiền* của
-`ViecTiepTheo`) · `fe/src/app/chu-quan/_components/thu-tien-ban.tsx` · `fe/src/app/chu-quan/van-hanh/dem-ra.test.tsx`, `thu-tien.test.tsx` (khuôn test).
-
-**Được sửa:** test ở `fe/src/app/chu-quan/van-hanh/`; `van-hanh.tsx`, `thu-tien-ban.tsx`, `cot-van-hanh.ts` nếu phép kiểm đỏ; dòng
-`/chu-quan/van-hanh` của `docs/product/4-fe/01-khung-fe.md` nếu hành vi đổi. **Không đụng:** hợp đồng, backend, năm cột của *Bếp cần làm*, luật không cho
-đem ra quá số bếp đã làm.
-
-**Acceptance** (viết lại 2026-12-24, trước khi sửa; thay bốn dòng 2026-12-21 vì màn đã đổi):
-- A1 — Test: bàn chỉ còn thiếu một nước chấm mà bếp đã làm. Nút *Đem ra 1 cái* ở nhóm *Bàn đang phục vụ*, và ngăn *Chọn số*, đều gửi `POST /served-marks` với
-  đúng một mục: trạm `canh`, `menu_component_id` null, `filling_option_ids` rỗng, `quantity` 1. Bấm lặp không gửi hai lần.
-- A2 — Test: đọc lại mà bàn không còn thiếu gì thì bàn sang trạng thái đủ món, dòng *Thu tiền* hết câu *còn món chưa ra*, ngăn thu tiền hết câu báo huỷ phần
-  chưa ra. Nước chấm chưa ra thì các câu ấy vẫn còn.
-- A3 — Test: bếp chưa bấm xong nước chấm thì ngăn nói còn chờ bếp và không cho chọn số lớn hơn số bếp đã làm.
-- A4 — Dòng nào đỏ thì sửa ít nhất cho đạt; không dòng nào đỏ thì chỉ thêm test. Báo cáo nói rõ là trường hợp nào.
-- A5 — `./scripts/gate.sh` xanh. Đường thật trên backend nằm ở luồng 1 của T-540.
-
-**Bàn giao (2026-12-24).** Thi công: phiên phụ `thi-cong`, Sonnet medium, 3 phút 44 giây, worktree `../lean_wt/T-517`. Duyệt: phiên chính (Opus) đọc cả file test. Trường hợp A4
-*không dòng nào đỏ*: code của VH3-04 đã đúng, chỉ thêm `fe/src/app/chu-quan/van-hanh/nuoc-cham.test.tsx` (sáu ca), không sửa code trang.
-- A1, A2, A3 — mỗi dòng hai ca. Phiên phụ phá thử code rồi khôi phục: bỏ hàng `menu_component_id` null ở phép khớp thì A1 đỏ; không đọc lại bảng, hay bỏ qua nước chấm khi tính phần
-  thiếu, thì A2 đỏ; lấy `missing` thay cho số bếp đã làm thì A3 đỏ.
-- A5 — `./scripts/gate.sh` xanh. Chưa chạy trên backend thật: luồng 1 của T-540.
-- Thấy thêm: khi bàn chỉ còn thiếu thứ không có ô (nước chấm, canh), thẻ ghi *còn thiếu 1* mà năm ô đều 0 → T-546. Bàn đã sang chờ thanh toán thì trang không còn nút đem ra, cho mọi
-  món; đúng thiết kế v3, không mở việc.
 
 <a id="t-546"></a>
 ### T-546 — Thẻ bàn không nói còn thiếu thứ gì khi thứ ấy không có ô
@@ -1225,31 +1082,6 @@ làm*, hợp đồng.
 - A1 — Bàn còn thiếu thứ không có ô thì thẻ có một dòng nêu tên và số, ví dụ *Còn 1 nước chấm*. Không thiếu thứ nào như vậy thì không có dòng ấy. Test FE.
 - A2 — 390 px sáng và tối: thẻ không cao thêm khi không có dòng ấy, không cuộn ngang.
 - A3 — `./scripts/gate.sh` xanh.
-
-<a id="t-518"></a>
-### T-518 — Lời từ chối khi khách gọi thêm lúc bàn chờ dọn
-
-Thấy ở T-516 bước 9. Khách vừa thu tiền xong, bàn `needs_cleaning`, quét QR gọi thêm: backend từ chối đúng luật (409
-`dining_table_needs_cleaning`, `docs/product/3-be/04-luong-tai-ban.md` §2 bước 4), nhưng `fe/src/app/ban/_components/loi-khach.ts`
-không có mã này nên rơi vào câu mặc định *"Chưa gửi được phiếu. Bạn vui lòng kiểm tra lại thông tin."* — khách không có gì
-để sửa. Màn quầy đã có câu riêng (`du-lieu-soan-don.ts`). Không đổi luật, không đổi hợp đồng.
-
-**Đọc:** `fe/src/app/ban/_components/loi-khach.ts` · `fe/src/app/ban/_components/phieu-khach.tsx` (chỗ hiện câu) · `fe/src/app/ban/qr-loi-gui-dinh.test.tsx`
-(khuôn test) · `docs/product/3-be/04-luong-tai-ban.md` §2 bước 4.
-
-**Được sửa:** `loi-khach.ts` và test trong `fe/src/app/ban/`. **Không đụng:** luật từ chối, hợp đồng, câu của các mã khác.
-
-**Acceptance** (viết trước khi làm; A2 thêm 2026-12-24):
-- A1 — `loiKhach` có câu riêng cho `dining_table_needs_cleaning`, nói bàn vừa thanh toán xong, quán đang dọn, muốn gọi thêm thì báo nhân viên. Chữ cụ thể do
-  người làm đề xuất trong bàn giao, chủ repo đổi được (không phải luật).
-- A2 — Test qua giao diện: khách gửi phiếu, backend trả 409 mã ấy, màn hiện câu mới, giỏ giữ nguyên món. Bỏ dòng vừa thêm thì test đỏ.
-- A3 — `./scripts/gate.sh` xanh.
-
-**Bàn giao (2026-12-24).** Thi công: phiên phụ `thi-cong`, Sonnet medium, 2 phút 33 giây, worktree `../lean_wt/T-518`. Duyệt: phiên chính (Opus) đọc diff và chạy lại test.
-- A1, A2 — ca *T-518: bàn chờ dọn từ chối lượt gọi — báo quán đang dọn, giỏ giữ nguyên món* ở `fe/src/app/ban/qr-loi-gui-dinh.test.tsx`: gửi phiếu qua giao diện, backend trả
-  409, so đúng nguyên văn câu mới, thanh giỏ còn *1 món*. Bỏ dòng `case` thì test đỏ, nhận lại câu cũ.
-- A3 — `./scripts/gate.sh` xanh, phần `fe` đóng dấu 2026-12-24 06:04.
-- Chưa xem bằng mắt ở 390 px trên backend thật; luồng 1 của T-540 đi qua đúng chỗ này. Câu chữ do phiên phụ đề xuất, chủ repo đổi được ở `loi-khach.ts`.
 
 <a id="t-512"></a>
 ### T-525 — Chủ quán không nhận ca vẫn lùi mẻ, chuyển, ghi bánh làm sai, tính tiền và thu tiền
@@ -1911,32 +1743,6 @@ xuôi · lùi · xuôi lại, Gate 1g 172 cửa = 172 dòng ma trận); grep Acc
 `delivery_address_id` của sổ. Còn lại: dữ liệu `delivery_*` của dòng không chép được sang sổ ở TKK-01 mất cùng cột (chỉ dữ liệu
 máy dev — `34-…` §6); truy vấn `sql/mac_dinh.sql` (`MacDinh`) không còn ai gọi, để lại chờ chủ repo quyết có xoá không.
 
-<a id="t-428"></a>
-### T-428 — Báo giao sau 9h cho đơn giao đặt từ 07:00 đến 09:00
-
-**Lời chủ repo 2026-12-09:** chọn *"Vẫn nhận, báo giao sau 9h"* cho câu U-131 (shop-facts §1 dòng *Giờ nhận ship*): quán chỉ
-nhận ship trước 07:00 và sau 09:00; đơn giao đặt trên web trong khung ấy vẫn nhận, khách được báo đơn giao sau 09:00.
-**Cách đọc, chưa phải lời:** câu báo hiện ở `/dat-mon` khi khách chọn giao tận nơi, và sau khi gửi thành công; *trong khung
-07:00–09:00* phải xét theo đồng hồ **server** (01-khung-fe §2) — nguồn có thể là một trường thêm vào `GET /order-intake/status`
-của ADR-153 điểm 2 (cần một dòng *Sửa đổi* của ADR-153) hoặc lời báo trong phản hồi gửi đơn. Đơn hotline giờ ấy chưa có lời.
-**Acceptance (Claude chốt 2026-12-10 khi nhận, thiết kế ở ADR-153 *Sửa đổi 2026-12-10*):**
-1. `GET /order-intake/status` trả thêm `delivery_deferred` (bắt buộc, boolean). Test backend viết trước
-   (`be/internal/don/trang_thai_nhan_don_test.go`, `TestI008_HoanGiao*` — tên mang mã I-008 theo QC-17): bốn mốc giờ quán 06:59 → `false`, 07:00 → `true`, 07:30 →
-   `true`, 09:00 → `false`, mốc đọc từ dòng *Giờ nhận ship* của shop-facts; khi tạm dừng trong 07:30 vẫn `true` (độc lập với
-   `accepting_orders`); gửi đơn `delivery` lúc 07:30 vẫn 201. Đúng bốn khoá trả về.
-2. Hợp đồng `IntakeStatus` thêm trường, `info.version` tăng bậc phụ, `schema.ts` sinh lại; `check-api-contract` xanh.
-3. `/dat-mon`: test FE viết trước (`fe/src/app/dat-mon/t428.test.tsx`) — `true` thì có câu báo `role="status"` chứa giờ từ
-   `SHOP_DELIVERY_HOURS`, nút *Đặt đơn* không bị khoá vì câu ấy; `false` hay lỗi đọc thì không có câu; không sửa
-   `fe/src/app/ban/_components/phieu-khach.tsx`.
-4. `./scripts/gate.sh` xanh phần của task; Claude chụp `/dat-mon` ở 390 sáng/tối với `delivery_deferred` giả `true`.
-
-
-**Bàn giao 2026-12-10.** Thực hiện: Codex (worktree `../lean_wt/T-428`, nhánh `codex/T-428`; phiếu, báo cáo, gate, ảnh ở
-`../lean_wt/_claude_logs/T-428/`). Duyệt: Claude — đọc diff, đưa về cây chính, `./scripts/gate.sh` xanh đủ (be-check 35/35 gói trên
-PostgreSQL thật gồm `TestI008_HoanGiao*`, db-check, check-api-contract 0.95.0, fe-check). Test đổi tên từ `TestT428_*` sang
-`TestI008_*` theo QC-17. Ảnh `/dat-mon` 390 sáng/tối với `delivery_deferred` giả `true` (chặn đường ở trình duyệt vì backend dev
-đang chạy là bản cũ): câu báo hiện, `scrollWidth` 390, không `pageerror`. Không sửa `fe/src/app/ban/`. Còn mở: đơn hotline trong
-khung 07:00–09:00 chưa có lời (ghi ở ADR-153 *Sửa đổi 2026-12-10*).
 <a id="t-425"></a>
 ### T-425 — Đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật
 
@@ -2835,42 +2641,6 @@ tiên) — cố ý bỏ vế *không đoán được* của I-023 trên máy dev
 **Bàn giao:** thực hiện và kiểm: Claude 2026-10-23. File: `db/seed/ma-qr-so-ban.sql`, `Makefile`, `docs/command/make.md`. Bằng chứng:
 `NOTICE: ma-qr-so-ban: đổi 15 bàn`, lượt hai `đổi 0 bàn`; `curl localhost:8080/qr-codes/1` → `{"label":"1"}`. Sau `make reset` phải chạy lại lệnh.
 
-<a id="t-233"></a>
-### T-233 — Trang gọi món của khách hiện không có kiểu nào, chưa giống bản thiết kế menu
-
-**Yêu cầu:** chủ repo 2026-10-23, mở `http://localhost:3000/ban/<mã>` và `docs/product/4-fe/thiet_ke/khach_hang/menu/menu.html`: *"yêu cầu
-codex chỉnh lại để giống với menu.html — css và tailwind"*. **Mức:** L1 — chỉ trình bày màn khách; không chạm hợp đồng, cửa ghi, tiền.
-
-**Claude đo 2026-10-23:** chụp hai trang bằng Chrome headless ở bề ngang 480px — trang thật là chữ trơn trên nền tối, không thẻ, không khung,
-không màu nhấn. HTML phục vụ không có thuộc tính `class` trên `main` hay `article`; file CSS phục vụ có `.page`, `.card` không băm và tên
-nguồn `thuc-don-khach.module.css.css`. Gốc: luật `turbopack.rules["*.css"]` (`as: "*.css"`) trong `fe/next.config.ts` khớp cả `*.module.css` và
-gắn lại đuôi `.css`, nên file mất nghĩa module, `styles.*` là `undefined` (F-075). Test không thấy vì vitest tự xử lý CSS module.
-
-**Claude quyết 2026-10-23 (trình bày, không phải luật quán):** (1) không sửa `next.config.ts` — luật ấy nạp Tailwind cho cả app; thay vào đó
-bỏ `thuc-don-khach.module.css`, kiểu của trang khách là một file CSS thường import từ `phieu-khach.tsx`, mọi selector nằm dưới một lớp gốc
-của trang (token màu, thứ Tailwind khó viết), còn bố cục dùng lớp Tailwind đọc token qua `var(--…)`; (2) giữ nguyên mọi quyết định (1)–(6) của
-T-232, trong đó phần **không** làm; (3) thêm ô ảnh giữ chỗ trên thẻ như bản thiết kế, chỉ là khối trang trí có biểu tượng `lucide`
-`aria-hidden`, không ảnh thật; (4) nút gửi được thêm số món và tổng `aria-hidden` như `CartBottomBar` nhưng tên truy cập giữ đúng chữ cũ;
-(5) nút xoá dòng thành biểu tượng thùng rác, tên truy cập vẫn `Xoá dòng N`; ô `Số lượng` giữ là ô số, chỉ thu nhỏ theo `.compact`.
-
-**Acceptance** (viết 2026-10-23, trước khi giao):
-- [ ] Ảnh chụp `/ban/<mã>` ở 480px, sáng và tối, có đủ khối của bản thiết kế mà T-232 đã làm: đầu trang hàng ngang, dải giỏ với nút cam bo tròn và chip, ô tìm nền `--field`, nhãn mục nhạt, thẻ ba cột (ô ảnh · chữ · giá + bớt/thêm) nền `--card` viền bo 10px, huy hiệu ×N, tóm tắt đơn là thẻ, nút gửi cam cao 52px rộng hết khung `max-width: 472px` — Claude chụp và so với `menu.html`.
-- [ ] Không còn file `*.module.css` dưới `fe/src/app/ban/`; mọi selector của file CSS mới bắt đầu bằng lớp gốc của trang; màu chỉ qua token của `menu.html` (giá trị sáng · tối như `thuc-don-khach.module.css` hiện có), tối theo `.dark` sẵn có.
-- [ ] `khach-qr.test.tsx` và `dat-mon.test.tsx` giữ nguyên từng byte và xanh; `thuc-don-khach.test.tsx` xanh, chỉ đổi nếu phép kiểm dựa vào chữ hiển thị đã đổi theo quyết định (5).
-- [ ] Không sửa `next.config.ts`, `globals.css`, `components/ui/`, `BoSoanMon`; không thêm phụ thuộc.
-- [ ] `01-khung-fe.md` dòng `ThucDonKhach` nói kiểu ở file CSS thường; `./scripts/gate.sh` xanh; Claude chạy lại `fe-check`.
-
-**Bàn giao:** thực hiện: Codex (worktree `../lean_wt/T-233`, nhánh `codex/T-233`, nền `2a8df0f`, chưa gỡ) · duyệt: Claude 2026-10-23 — đọc
-diff bốn file; Codex dùng `.khach-menu:where(.dark *)` cho bộ tối và `<button>` thường cho nút gửi (tên truy cập giữ nguyên, số món và tổng
-`aria-hidden`). Claude sửa một chỗ: mục COMBO / MÓN LẺ rỗng thì ẩn cả nhãn (menu hiện không có combo nào nên nhãn đứng trơ). Codex không chạy
-được gate trong sandbox (cache Go); Claude chạy ở clone chính: `./scripts/gate.sh` xanh, `fe-check` 454/454 test, build qua (lần đầu dừng ở
-`SecurityFatalError` của Next.js, chạy lại thì qua). Ảnh Chrome headless `/ban/<mã>` hai giao diện: đầu trang, dải giỏ cam, ô tìm, thẻ ba cột
-có ô ảnh, stepper, nền và màu đúng token của `menu.html`. Còn lại: (a) `fe/src/app/ban/_components/thuc-don-khach.module.css` chưa xoá — lệnh
-xoá của Claude bị từ chối, file không còn được import; (b) chưa thấy luật `@media (max-width:480px)` trên ảnh vì Chrome headless không thu cửa
-sổ dưới ~500px; (c) chưa chụp tóm tắt đơn có dòng và nút gửi khi có tổng — headless không bấm thêm món được.
-
-[↑ đầu file](#top)
-
 <a id="t-171"></a>
 ### T-171 · T-172 — Hai nhánh chen nhau không có test (F-064 · F-065)
 
@@ -2994,52 +2764,6 @@ Soát lại trước khi coi entry là viết xong:
 
 [↑ đầu file](#top)
 
-<a id="t-246"></a>
-### T-246 — Hạn hoàn thành bắt buộc ngày và giờ khi giao việc mới
-
-**Lời chủ repo 2026-10-24:** “ngày và giờ”, “bắt buộc khi giao việc”, rồi “cho phép bạn có quyền làm” sau khi Codex nêu ranh giới L2. Chủ repo cho phép Codex thiết kế/triển khai xuyên DB/API/FE trong lượt này; không commit.
-
-**Thiết kế:** `due_at` là một instant; FE nhập ngày giờ Việt Nam (+07:00), API nhận RFC3339 có offset. POST bắt buộc có hạn; PUT cho phép bỏ trường để giữ hạn cũ, khi có trường phải hợp lệ. Việc cũ chưa có hạn giữ null, không backfill thời điểm giả. Không thêm luật hạn phải ở tương lai vì chủ repo chưa yêu cầu. Quyền và lý do sửa giữ nguyên.
-
-**Acceptance viết trước:**
-- POST thiếu/null/rỗng/sai ngày giờ hoặc không offset bị từ chối 400 invalid_request field=due_at; đúng thì ghi và đọc lại đúng instant.
-- PUT đổi hạn có lý do và vết trước/sau; bỏ due_at giữ nguyên; việc cũ null vẫn đọc/sửa được.
-- FE bắt nhập ngày giờ khi giao mới, gửi RFC3339 +07:00 dù máy dùng múi giờ khác; sửa hiện lại giờ Việt Nam, không xoá hạn đã có; hiển thị hạn và trạng thái chưa có hạn của việc cũ.
-- Test hồi quy backend/FE; sinh sqlc/type; gate và báo đúng phần không chạy được.
-
-**Thực hiện:** Codex; chưa review độc lập.
-
-**Bàn giao 2026-10-24:** Codex thực hiện trên nhánh `P4A-01`, nền `7108eb1`; chưa được review độc lập. Đã thêm cặp migration và áp dụng **đúng một bước** trên database phát triển: `docker compose run --rm migrate up 1` in `20261024120000/u han_giao_viec (18.486375ms)`; trước đó phiên bản là `20261022120000`. Không gán hạn cho dữ liệu cũ. Triển khai lại backend đang chạy để nhận trường API mới, rồi tải lại FE.
-
-**Acceptance → bằng chứng:** kiểm request thiếu/null/rỗng/ngày sai/không offset ở `TestQC14_HinhGiaoViecTruocQuyenVaDatabase`; bắt hạn ở service tại `TestI030_TaoViecKhongHanBiChanTruocDatabase`; lưu/đọc/đổi hạn có vết và giữ việc cũ ở `TestI030_HanHoanThanhLuuDocSuaCoVet`; chặn mất hạn khi lùi migration ở `TestI030_LuiMigrationKhongLamMatHan`. Hai test tích hợp mới đã PASS trên PostgreSQL thật trong gate. Test phân quyền cũ được bổ sung due_at hợp lệ để tiếp tục kiểm quyền, không đổi assertion.
-
-**FE:** `npm test -- --run src/app/chu-quan/giao-viec/giao-viec.test.tsx`: `Tests 27 passed (27)`; kiểm bắt buộc nhập, gửi `+07:00`, đổi hạn có lý do, không xoá hạn đã có, lỗi API gắn đúng ô. Lượt chạy `TZ=America/New_York` của 26 test trước khi bổ sung ca lỗi field cũng PASS. Lượt `./scripts/fe-check.sh` đạt sinh type/lint/typecheck và `35 passed / 474 tests passed`, dừng ở build do Turbopack `binding to a port — Operation not permitted`, kể cả khi chạy `require_escalated`; sau đó thêm một ca field, tổng hiện tại 475. `./scripts/check-write-paths.sh`: `111 ô ghi, 95 cửa`; `./scripts/check-sqlcgen.sh`: tập file và nội dung khớp bản sinh lại.
-
-**Kết quả cuối:** `./scripts/gate.sh` với `require_escalated` trả 2; Gate 3, 1b–1h PASS. Toàn bộ backend PostgreSQL PASS (riêng giao việc: `ok banhcuon/be/internal/giaoviec 1.834s`, hai test lưu/vết và chặn rollback PASS), frontend `35 passed / 475 tests passed`; verify dừng ở production build Turbopack `binding to a port — Operation not permitted (os error 1)`. Dòng nhãn Gate 1 gắn FAIL lên be-check dù phần mô tả ghi mọi test đạt vì wrapper dùng exit code của cả verify; nguyên nhân thực nằm ở lỗi build bên dưới. `./scripts/db-check.sh` chạy riêng ngoài sandbox: `PASS — 36 bước xuôi · lùi · xuôi lại, 19 khối kiểm QC, 52 file test, dữ liệu mồi + §4.8, khoá chặn, 147 câu đối chiếu, 149 lỗi cài, ba scenario + ngày quản trị, 37 mã YC`. Cột trên DB phát triển đã đọc lại: `due_at|timestamp with time zone|YES`.
-
-**Còn lại:** giữ In Progress vì gate chưa xanh do môi trường build; cần chạy lại build/gate trên môi trường cho Turbopack mở cổng và kiểm giao diện trực tiếp. Chưa kiểm responsive trên trình duyệt, chưa commit. Khối commit phải chỉ stage phần ADR-127 trong `docs/decisions.md` và đoạn hạn hoàn thành của T-246 trong `master_plan/shop-facts.md` vì hai file đã có diff từ trước; các model sqlc của mọi miền chỉ thêm trường DueAt do sinh từ schema chung.
-
-<a id="t-247"></a>
-### T-247 — Sửa và xoá trong bản thiết kế Khoản chi
-
-Chủ repo yêu cầu 2026-10-24; chỉ bản HTML minh hoạ, không đổi API hay dữ liệu thật. Codex thực hiện, chưa review độc lập.
-
-Acceptance: sửa tên mục và khoản con, đồng bộ tên vào sổ; từ nút Sửa của khoản con/mục có thể chọn lần ghi theo ngày để sửa tiền; sửa khoản chi giữ yêu cầu lý do; xoá có xác nhận và cập nhật tổng/bộ lọc; chặn xoá mục hoặc khoản con còn khoản chi (chủ repo chọn 2026-10-24); đếm toàn bộ khoản chi, kể cả ngoài bộ lọc. Không thay đổi số tiền khi chỉ đổi tên.
-
-Scope: `docs/product/4-fe/thiet_ke/chu_quan/khoan-chi/khoan-chi.html`, `work/backlog.md`.
-
-**Bàn giao T-247 — 2026-10-24:** Codex thực hiện trên nhánh `P4A-01`, chưa review độc lập. Có form đổi tên mục/khoản con (đồng bộ tên sổ, giữ số tiền, chặn trùng), xoá khoản chi với lý do/xác nhận, xoá mục/khoản con khi không còn khoản chi. Chủ repo chọn chặn xoá khi còn khoản chi; kiểm trên toàn bộ dữ liệu minh hoạ, không chỉ các dòng đang lọc. Cho phép chuyển khoản chi bằng form sửa có sẵn. Mọi thao tác chỉ ở bộ nhớ trình duyệt, không đổi dữ liệu thật. Kiểm bằng Node VM: đổi tên, giữ tổng, chặn trùng, xác nhận, xoá khoản chi cập nhật tổng, chặn xoá mục có dữ liệu, xoá khoản con/mục rỗng đều PASS. Gate trực tiếp lần đầu bị chặn Docker; chạy lại ngoài sandbox trả 2 do Turbopack không được mở cổng (`Operation not permitted`). Các cổng scope, tài liệu, hợp đồng đạt; backend test đạt. Giữ In Progress vì gate chưa xanh. Cần chạy lại gate ở môi trường cho phép mở cổng và kiểm tra trực quan; chưa commit. Kiểm bổ sung PASS: chặn xoá cả khoản chi ngoài bộ lọc, đổi tên mục giữ liên kết khoản chi.
-
-**Bổ sung T-247 — chủ repo 2026-10-24:** nút Sửa mở cả đổi tên và danh sách các lần ghi (ngày, số tiền, người ghi); chọn Sửa tiền mở đúng form sửa khoản chi có lý do. Tiền sửa cập nhật vào lần ghi cũ và tổng, không thêm dòng. Tên đang nhập phải lưu trước khi chuyển sang sửa tiền. Kiểm Node VM PASS: chọn đúng khoản theo mục/khoản con, nạp số tiền/ngày, sửa tiền giữ số dòng và cập nhật tổng, bảo vệ tên chưa lưu. Chưa kiểm trực quan. Gate chạy lại ngoài sandbox vẫn trả 2 tại Turbopack mở cổng bị chặn; giữ In Progress, chưa commit.
-
-**Bổ sung giao diện T-247 — chủ repo 2026-10-24:** thêm Ẩn/Hiện toàn bộ nội dung từng mục chi, giữ tiêu đề và số khoản con; trạng thái riêng không mất khi lọc/sửa dữ liệu. Bỏ hai thẻ tổng Trả từ két và Tiền riêng, chỉ giữ Tổng chi trong kỳ; bộ lọc và dữ liệu nguồn tiền vẫn giữ nguyên.
-
-**Kiểm tra phần Ẩn/Hiện T-247:** Node VM PASS: thu gọn từng mục độc lập, giữ trạng thái sau render, chỉ còn thẻ tổng chi; các kiểm tra sửa/xoá và sửa tiền vẫn PASS. Gate 2026-10-24 chạy lại ngoài sandbox trả 2 do build Turbopack bị chặn mở cổng (`Operation not permitted`), các test backend đạt. Chưa kiểm trực quan; giữ In Progress chờ gate xanh.
-
-**Bổ sung yêu cầu T-247 — 2026-10-24:** thêm nút Ẩn/Hiện cho toàn bộ bảng “Các khoản chi”. Acceptance: mặc định hiện; ẩn cả bảng và thông báo rỗng, giữ tiêu đề/nút; bấm lại hiện; trạng thái không mất khi đổi bộ lọc, thuộc tính aria-expanded đồng bộ.
-
-**Kiểm tra nút bảng T-247 — 2026-10-24:** đã thêm Ẩn/Hiện cho bảng “Các khoản chi”, mặc định hiện, giữ tiêu đề và trạng thái khi lọc. Node VM PASS: JavaScript hợp lệ, ba lần bấm đồng bộ hidden/nhãn/aria-expanded. Chưa kiểm trực quan. Gate trực tiếp trả 2 do Docker; chạy lại ngoài sandbox trả 2 tại build FE vì Turbopack không được mở cổng (`Operation not permitted`). Giữ In Progress, chưa commit.
-
 <a id="t-248"></a>
 ### T-248 — Trang Khoản chi chưa theo bản thiết kế HTML
 
@@ -3050,17 +2774,6 @@ Scope: `docs/product/4-fe/thiet_ke/chu_quan/khoan-chi/khoan-chi.html`, `work/bac
 **Phạm vi ban đầu:** component và CSS Khoản chi, page, test trang, `work/backlog.md`, owner khung FE. Câu hỏi đã gửi chủ repo: có đưa tiền nguyên liệu vào Khoản chi và dùng xoá mềm có lý do/chặn ngày đối soát hay giữ nguyên luật hiện tại. Chưa đổi dữ liệu tài chính khi chưa có câu trả lời.
 
 **Lời chốt T-248 — chủ repo 2026-10-24:** “Cho phép nguyên liệu trong Khoản chi; xoá mềm có lý do, chặn ngày đã đối soát”. Mở rộng scope DB, API, owner liên quan theo quyền làm tiếp; ADR-128 giữ thiết kế. Dữ liệu cũ không có khoản con giữ nguyên. Acceptance bổ sung: khoản con đúng mục, rename có vết, xoá mềm có vết/không xoá cứng, chặn mục/khoản con còn khoản trên mọi ngày và chặn khoản cả tiền riêng của ngày đã ký; tổng API và cả hai phép tính két bỏ khoản đã xoá. Tên đã xoá vẫn được giữ duy nhất, nguồn không đổi. Agent FE ở worktree `/private/tmp/t248-fe`, root tích hợp; agent khảo sát backend chỉ đọc.
-
-<a id="t-253"></a>
-### T-253 — Thông tin và form sửa đầy đủ sản phẩm trong HTML
-
-Chủ repo yêu cầu 2026-10-25. Chỉ sửa bản thiết kế, không đổi hợp đồng hay dữ liệu thật. Codex thực hiện, chưa review độc lập.
-
-Acceptance viết trước: liệt kê ảnh, tên, mã, mô tả, danh mục, trạng thái, giá tính từ các thành phần; sửa mọi thuộc tính nhập được, gồm ảnh URL hoặc tải ảnh máy; thêm/bỏ thành phần, nạp đúng dữ liệu, lưu cập nhật bản minh hoạ và huỷ không ghi; giá tổng tự tính. Ảnh/mô tả là đề xuất minh hoạ, không phải trường API đã có. Chạy gate và báo đúng giới hạn kiểm tra.
-
-**Bàn giao 2026-10-25:** Codex trên nhánh `P4A-01`, nền `52aef5a`, chưa review độc lập. File HTML có ảnh (URL/tệp tối đa 5 MB, xem trước và ảnh dự phòng), tên, mã chỉ đọc, mô tả, danh mục, trạng thái, bảng thành phần gồm tên/giá/số lượng/nhận nhân; giá tổng tự tính. Form thêm và sửa dùng chung, lưu trong bộ nhớ phiên xem; Huỷ không ghi. Không đổi API/FE thật. Ảnh/mô tả và các giá là minh hoạ.
-
-Kiểm bằng jsdom tại `/private/tmp/t253-check.cjs`: PASS nạp đúng món, sửa toàn bộ trường nhập, tổng giá, huỷ, thêm/bỏ thành phần, thêm món, chặn tên trùng; PASS đọc ảnh máy, chặn lưu khi đang đọc và lưu ảnh data URL. JavaScript hợp lệ; diff hai file không có lỗi whitespace; scope T-253 khớp; index trống khi kiểm. Chưa kiểm trực quan responsive trên trình duyệt. Gate trực tiếp trả 2: scope và Gate 1b–1h PASS, dừng backend vì không truy cập Docker; lần chạy ngoài sandbox tại `/private/tmp/t253-gate-escalated.log` chưa hoàn tất, tiến trình gate 99826, đang ở db-check (phép QD-10, truy vấn active, không chờ khoá khi kiểm). Không sửa phép đối chiếu ngoài scope. Giữ In Progress đến khi có kết quả gate/kiểm trực quan. Bước tiếp theo: đọc log lần chạy ngoài sandbox sau khi tiến trình kết thúc; chưa được ghi gate xanh. `work/backlog.md` đã có diff việc khác từ trước, cần stage riêng phần T-253. Chưa commit.
 
 <a id="t-254"></a>
 ### T-254 — Dừng phiên dev bằng make stop-dev
@@ -3115,33 +2828,6 @@ Lựa chọn đã hiện sẵn ở cột Giá; thành phần cần `GET /menu-ca
 
 **Bằng chứng ảnh lớn 2026-10-26:** Playwright `/private/tmp/t259-image-ui.cjs` → PASS toàn bộ thẻ combo/món tại 320/390/472/768px: ảnh đúng 72×72px trên mobile và 96×96px màn lớn, nội dung trái/giá trên phải, hai nút chọn xếp dọc, không tràn ngang, Chay ẩn lượng và thêm combo hoạt động, pageErrors=[] (`/private/tmp/t259-image-ui.log`). Đã xem ảnh sáng `/private/tmp/t259-image-light.png`, có ảnh tối cùng tiền tố. Chỉ sửa kích thước CSS, không thay dữ liệu hay hành vi. Gate `/private/tmp/t259-image-gate.log` đang chạy; chưa kết luận lượt mới xanh. Snapshot commit đã điều chỉnh theo HEAD 2ce23a4; index thật trống, chưa commit.
 
-<a id="t-266"></a>
-### T-266 — Sản phẩm và combo chưa có ảnh
-
-**Goal:** Bổ sung vùng ảnh trên danh sách và chi tiết sản phẩm, combo của chủ quán; dùng đúng ảnh chủ repo gửi cho bánh cuốn.
-
-**Nguồn:** Chủ repo yêu cầu 2026-10-28 tại `/chu-quan/san-pham`. Đây là thay đổi trình bày L1, chưa thêm cơ chế tải ảnh lên hay lưu ảnh trong DB/API.
-
-**Nghiệm thu trước khi sửa:** Mọi sản phẩm, kể cả chưa xếp danh mục hoặc ngừng bán, và mọi combo có vùng ảnh; ảnh xuất hiện cả trong chi tiết; ảnh bánh cuốn đúng tệp chủ repo gửi; món chưa có tệp riêng và ảnh tải lỗi có hình giữ chỗ cùng nhãn rõ ràng; không thay đổi giá, trạng thái hay các thao tác hiện có.
-
-**Phạm vi:** Component ảnh dùng chung trong thư mục component chủ quán, trang sản phẩm, trang combo và CSS combo, tài nguyên ảnh công khai trong `fe/public/images/san-pham/`, hồ sơ này; khai báo trong `work/scope/T-266.txt`.
-
-**Bàn giao:** Codex thực hiện, chưa được duyệt độc lập; nhánh `P4A-01`, nền `5451284`. Cây đã có nhiều thay đổi của việc khác, bao gồm `work/backlog.md`; chỉ bổ sung mục việc này. Chủ repo chỉ định tệp `docs/product/4-fe/thiet_ke/anh/banh-cuon.png`; bản public trùng nguyên tệp gốc (đã kiểm bằng `cmp`); dùng ảnh giò, trứng, suất giò/trứng/đầy đủ từ Downloads cho các tên tương ứng, các biến thể chín/tái/vàng dùng chung ảnh minh hoạ theo loại. Canh và combo tên mới chưa có ảnh riêng dùng ảnh minh hoạ đĩa bánh cuốn có nhãn; món mới chưa có ánh xạ có khung giữ chỗ. Kiểm chứng: 57 kiểm thử riêng của hai trang đạt; gate chạy đầy đủ FE: 36 tệp/518 kiểm thử đạt, lint, typecheck, apigen và build đều đạt; render 13 tên món/combo trỏ đúng tệp, ảnh bánh cuốn khớp nguyên tệp gốc, cả 7 ảnh tải qua bộ tối ưu Next trả HTTP 200. `./scripts/gate.sh` thoát 2: phần DB báo đỏ khi xuôi lại và khi lùi migration tài khoản khách `20261027120000_tai_khoan_khach`, còn các hàm `customer_password_reset_used_guard`/`customer_session_ended_guard` trong lược đồ; đây là lỗi ngoài phạm vi L1, chuyển Claude xử lý. Log gốc: `/tmp/t266-gate.log`. Giữ In Progress vì gate chung chưa đạt; bước tiếp theo là Claude sửa bước lùi migration và chạy lại gate, rồi đóng việc thêm ảnh. Chưa commit; khối commit dùng blob riêng của backlog để không gom thay đổi việc khác.
-
-
-<a id="t-268"></a>
-### T-268 — Gộp món lẻ giống nhau trong giỏ khách
-
-**Yêu cầu:** chủ repo 2026-10-28 muốn món lẻ giống nhau ở `/ban/3` gộp một dòng và cộng số lượng.
-
-**Mức:** L1, chỉ đổi nháp giỏ khách ở FE; không đổi hợp đồng, cách tính tiền hay dữ liệu đơn đã lưu.
-
-**Acceptance (trước code):** cùng mã món và cùng tập lựa chọn thì cộng số lượng, kể cả món không lựa chọn và nháp cũ; khác mã món hoặc bất kỳ lựa chọn nào vẫn tách dòng. Giữ thứ tự xuất hiện đầu tiên, sửa số lượng/xoá/bớt đúng dòng; báo giá và gửi đơn dùng số lượng đã gộp. Không gộp dòng có số lượng đang nhập trống/không hợp lệ.
-
-**Scope:** `fe/src/lib/nhap-khach.ts`, `fe/src/app/ban/thuc-don-khach.test.tsx`, `docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`.
-
-**Bàn giao 2026-10-28:** Codex thực hiện trên nhánh `P4A-01`, nền `d9d7e26`, chưa duyệt độc lập. Gộp món lẻ trong `useNhapKhach.sua` và `dungLai`, dùng mã món + tập lựa chọn đã sắp thứ tự; không tính tiền ở FE. Nháp cũ và thêm từ chi tiết dùng cùng đường gộp; combo giữ xử lý hiện có. Bằng chứng acceptance: kiểm thử thẻ món xác nhận cộng số lượng, báo giá backend, sửa/bớt; kiểm thử món không lựa chọn xác nhận gộp, xoá cả dòng, thân gửi đúng số lượng; kiểm thử nháp cũ xác nhận đảo thứ tự lựa chọn vẫn gộp, khác rau/mã món tách riêng, ô trống không mất. Nhóm liên quan 4 tệp/46 kiểm thử đạt; `./scripts/fe-check.sh` đạt apigen, lint, typecheck, 39 tệp/542 kiểm thử và build; sau bổ sung kiểm thân gửi chạy lại tệp tóm tắt 12/12 đạt. Log frontend `/tmp/t268-fe.log`. Đã đọc diff, không thêm dependency/đổi API; kiểm whitespace các tệp của việc này đạt, scope riêng đạt, index chính trống. Cây có nhiều thay đổi từ trước; khối commit phải dùng blob tách riêng backlog và owner FE. Gate trên cây chính `/tmp/t268-gate.log` còn chạy database ở PID 35443 (gate PID 22365); không tuyên bố gate xanh. Kiểm bản commit tách riêng trong `/tmp/t268-review` (có bổ sung nút lựa chọn chưa track từ nền để resolve import): `./scripts/gate.sh` thoát 2; scope, doc-status, schema, cửa ghi, hợp đồng, Gin đạt; links đỏ do tài liệu nền thiếu, verify đỏ tại typecheck vì nền `d9d7e26` có giao diện tài khoản khách nhưng hợp đồng/type chưa có `CustomerProfile` và các endpoint tài khoản khách. Log `/tmp/t268-isolated-gate.log`. Không sửa các owner API L2 ngoài phạm vi. Giữ In Progress; bước tiếp theo Claude tích hợp hợp đồng/type và tài liệu nền, đọc log gate cây chính rồi chạy lại gate. Đã kiểm nội dung stage tách riêng và whitespace trong worktree kiểm tra; index cây chính không thay đổi, chưa commit.
-
 <a id="t-269"></a>
 ### T-269 — Thẻ COMBO và MÓN LẺ chưa theo mẫu Gemini
 
@@ -3161,39 +2847,6 @@ Lựa chọn đã hiện sẵn ở cột Giá; thành phần cần `GET /menu-ca
 
 **Bàn giao cuối lượt 2026-10-29:** Phần giao diện đã xong; `npm --prefix fe test` đạt 40 files/548 tests, build production exit 0 (`/tmp/t269-build.log`), lint/typecheck/check-fe-rules đều đạt. Gate tách riêng tại `/tmp/t269-review` exit 2: HEAD đã có liên kết thiếu tới hai tài liệu profile và mã tài khoản phụ thuộc kiểu API chưa commit; log `/tmp/t269-isolated-gate.log`, không sửa các phần ngoài scope. Gate cây chung đã chạy trực tiếp, còn đang kiểm ở `/tmp/t269-gate.log`; chưa tuyên bố gate xanh, giữ In Progress để lần sau đọc kết quả và nghiệm thu gate. Snapshot commit chỉ chứa bảy file của T-269 ở `/tmp/t269-commit/`, index diễn tập tại `/tmp/t269-review` đã kiểm diff/whitespace và Gate 9; index cây chính trống. Bước tiếp theo: đọc kết quả gate cây chung, xử lý việc nền bằng đúng task phụ trách nếu cần, rồi chuyển Done khi đủ điều kiện. Không commit hay gửi đơn thật; không đổi tóm tắt.
 
-
-<a id="t-273"></a>
-### T-273 — Bố trí bốn món theo vòng cung trong bản mẫu menu mâm
-
-Chủ repo giao trực tiếp Codex ngày 2026-10-29; L1, chỉ bản HTML minh hoạ.
-Phạm vi: `docs/private/prompt/menu-mam.html`, `work/backlog.md`.
-
-Acceptance cập nhật trước lượt sửa 2026-10-29 theo yêu cầu mới của chủ repo: (1) mặc định bốn mâm nằm trên vòng cung, có tên và giá ở 320/390/430px và desktop; (2) nút trước/sau hoặc vuốt ngang dịch một món để xem đủ sáu món, không tự thêm vào giỏ và không nhận cuộn dọc là vuốt; (3) bấm mâm đổi chi tiết, giữ lựa chọn và giỏ; (4) lọc đúng bốn combo/hai món lẻ, không nhân đôi món để đủ bốn; (5) ví dụ 64.000đ, tăng/giảm/bỏ và giỏ trống giữ đúng; (6) chạy gate và báo kết quả thật. Yêu cầu vòng cung thay cho lưới sáu món ở lượt trước.
-
-Thực hiện: Codex; chưa có duyệt độc lập. Nhánh `P4A-01`, base `6dea88f`; cây có thay đổi của nhiều task từ trước, không đưa vào task này.
-
-Bàn giao Codex 2026-10-29: lưới ba cột hai hàng thay carousel; bấm mâm đổi chi tiết; bỏ xử lý vuốt và nút chuyển mâm. Đã đọc diff, không thêm dependency hay đổi giá/cách tính. Chrome headless PASS ở 320×700, 390×844, 430×932, 1280×900: sáu nút món nằm trong viewport, không tràn ngang và không bị thanh đáy che. PASS các thao tác chọn không thêm giỏ, ví dụ 64.000đ và thành phần [7,2,0,2,2], khác nhân thành dòng riêng, lọc 4/2/6, giữ giỏ/lựa chọn, tăng/giảm/bỏ, mở/đóng đơn, giỏ trống.
-
-Gate ở worktree riêng `/tmp/menu-grid-273-check` từ HEAD: Gate 3, 1c, 1e, 1f, 1g, 1h PASS; 1d và verify SKIP (chỉ tài liệu). Gate 1b FAIL vì prompt profile có từ HEAD trỏ hai file `customer_profile.md` và `customer_profile_loading.md` chưa tồn tại trong HEAD. Không sửa tài liệu profile ngoài phạm vi. Task giữ In Progress vì gate chưa xanh; phần giao diện đã hoàn tất. Log `/tmp/menu-grid-273-isolated-gate.log`, ảnh `/tmp/menu-grid-273.png`. Chưa duyệt độc lập, chưa commit. Bước tiếp: lead xử lý liên kết profile rồi chạy lại gate và chuyển Done.
-
-Lượt sửa vòng cung 2026-10-29 theo yêu cầu mới: hiển thị tối đa bốn mâm theo cung, có tên và giá; nút trước/sau và vuốt ngang dịch cửa sổ từng món, dừng đúng hai biên. Bấm mâm đổi chi tiết, không thêm giỏ. Lọc hai món lẻ chỉ hiện hai mâm. Đã đọc diff, không thêm dependency, không đổi dữ liệu minh hoạ hay phép tính. Chrome headless PASS 320×700, 390×844, 430×932, 1280×900: bốn mâm theo cung, không tràn ngang hoặc đè nút; thao tác cảm ứng qua Chrome DevTools Input PASS vuốt trái/phải và cuộn dọc không đổi mâm. PASS nút/biên, chọn mâm, ví dụ 64.000đ, khác nhân thành dòng riêng, lọc 4/2/4, giữ lựa chọn và giỏ, tăng/giảm/bỏ, mở/đóng đơn và giỏ trống. Ảnh `/tmp/menu-arc-273.png`, kịch bản kiểm `/tmp/menu-arc-test.cjs`. Gate chạy lại trên snapshot chỉ chứa task này: exit 2, Gate 3/1c/1e/1f/1g/1h PASS, 1d/verify SKIP; Gate 1b vẫn FAIL đúng hai liên kết profile thiếu từ HEAD như ghi ở lượt trước, log `/tmp/menu-arc-273-gate.log`. Giữ In Progress vì gate chưa xanh; phần vòng cung hoàn tất, chờ lead gỡ lỗi liên kết ngoài phạm vi rồi nghiệm thu. Chưa commit, chưa có duyệt độc lập. Khối commit mới của lượt vòng cung thay khối commit lưới ở lượt trước.
-
-<a id="t-275"></a>
-### T-275 — Bản thực hành Paris từ tài nguyên video Creativo
-
-Chủ repo giao trực tiếp 2026-10-31: đọc `docs/private/video-paris-scroll/prompts.md`, thực hành giống video Creativo tại mốc 77 giây, dùng agent phụ đảm bảo chất lượng. L1, chỉ dựng website tĩnh độc lập trong `docs/private/video-paris-scroll/website/`; backlog và scope là hồ sơ công việc. Không sửa ứng dụng quán, owner nghiệp vụ hoặc triển khai lên mạng.
-
-Acceptance trước triển khai (Codex, 2026-10-31): (A1) kiểm kê frame thật: hiện 0 frame, không có định dạng/kích thước/thứ tự để công bố; dừng phần hiệu ứng theo prompt, dùng ảnh tĩnh có nhãn, không bịa tên frame; nếu chủ repo cho phép chuẩn bị frame từ video thật thì ghi rõ thay đổi; (A2) dùng tài nguyên thật từ Drive tác giả, đường dẫn tương đối phục vụ từ website/; (A3) bố cục tạp chí với điều hướng, hero, giới thiệu, ba địa điểm, hành trình một ngày, footer, nội dung tiếng Việt không bịa giá/đánh giá; (A4) không tràn ngang 320/390/430/1280px, bàn phím và reduced-motion dùng được, có xử lý ảnh lỗi; (A5) server gốc website/ không có request ảnh lỗi hay JavaScript lỗi, ghi cách chạy và giới hạn thực tế; (A6) agent độc lập đọc artifact và bằng chứng, chạy `./scripts/gate.sh`, đọc diff và bàn giao commit chỉ chứa task này.
-
-Thực hiện Codex, agent `reference_review` đối chiếu nguồn và agent `quality_review` duyệt artifact/trình duyệt độc lập, đều chỉ đọc. Nhánh `P4A-01`, nền `39f2143`. Cây có nhiều thay đổi từ trước ngoài phạm vi và task khác đang thêm backlog; không gộp vào việc này. Tài liệu nguồn ngoài website/ giữ nguyên theo prompt.
-
-Cập nhật phạm vi được chủ repo xác nhận 2026-10-31: “Dùng video gốc để làm tiếp hiệu ứng cuộn”. Cho phép tách `Plane window.mp4` thật vào `website/assets/frames/` dù assets/frames/ gốc đang rỗng. Acceptance A1 bổ sung: kiểm kê chuỗi thật sau tách; cuộn xuôi/ngược đúng frame; canvas giữ tỷ lệ, resize/DPR, requestAnimationFrame, tải trước và cache có giới hạn, ưu tiên frame đầu, trạng thái tải/lỗi, reduced-motion dùng ảnh tĩnh. Giữ mọi sản phẩm trong website/.
-
-Bàn giao Codex 2026-10-31: đã dựng HTML/CSS/JS tĩnh trong website/, 157 JPEG 1280×720 từ video thật 1920×1080/30fps/10,433s của tác giả, tách 15fps, 4,66 MiB. Nguồn và hash video ở website/assets/sources.json; frames.json lấy danh sách file thật theo số. Canvas cuộn hai chiều, resize/DPR, RAF theo sự kiện, cache 10 và tải đồng thời 3; lỗi ảnh/manifest giữ cảnh hoặc về poster, reduced-motion bỏ request chuỗi. Nội dung Paris tiếng Việt, liên kết nội trang, không đặt tour/backend/triển khai. Cách chạy trong website/README.md.
-
-Acceptance → bằng chứng: A1/A2: ffprobe + kiểm manifest 157 file tồn tại/duy nhất/thứ tự số; Chrome xác nhận frame 0→39→78→140→156→78→0 tương ứng cuộn 0→25→50→90→100→50→0%, reviewer kiểm thêm 80%→125, cache≤10 và pending≤3. A3: đọc HTML và xem ảnh hero/nội dung; A4/A5: Chrome PASS 320×700, 390×844 DPR3, 430×932, 1280×900; reviewer PASS thêm 320×568 DPR2; không tràn ngang, resize, keyboard skip, href có đích, giảm chuyển động mở đầu + đổi trực tiếp, tắt JS, manifest 404/toàn bộ frame 404/một frame lỗi đều xử lý; đường bình thường 0 lỗi JS/HTTP. Kịch bản/log chính `/tmp/paris-scroll-task/browser-check.cjs`, `browser-results.txt`, ảnh hero/content; duyệt độc lập `/tmp/paris-quality-review.json`, `/tmp/paris-quality-review.cjs`, `/tmp/paris-review-extra.cjs`; reviewer không phát hiện lỗi chặn. Node syntax và whitespace PASS; không thêm dependency hoặc sửa ứng dụng quán. Chưa kiểm Safari/thiết bị thật/trình đọc màn hình.
-
-A6: đã đọc diff/red flags và chạy gate. Gate trên cây chung khởi chạy nhưng bị dừng (exit 143), không có kết quả để tuyên bố xanh. Gate trực tiếp trên worktree `/tmp/paris-scroll-task/review-tree` từ HEAD chỉ ghép task Paris: exit 2, scope/1c/1e/1f/1g/1h PASS, 1d và verify SKIP (gate coi docs/ là tài liệu); Gate 1b FAIL đúng hai link từ file profile-gemini.md có sẵn trong HEAD tới `customer_profile.md` và `customer_profile_loading.md` chưa tồn tại trong HEAD. Log `/tmp/paris-scroll-task/isolated-gate.log`. Không sửa profile ngoài phạm vi; giữ In Progress vì gate chưa xanh. Phần website đã được kiểm xong. Bước tiếp theo: lead xử lý liên kết profile theo task riêng, chạy lại gate rồi nghiệm thu Done. Backlog commit được tách blob chỉ chứa phần Paris trên HEAD; manifest liệt kê từng tệp từ git, index cây chính giữ nguyên, không commit.
 
 <a id="t-276"></a>
 ### T-276 — Thiết kế tạo combo yêu thích riêng cho khách
@@ -3261,42 +2914,6 @@ Acceptance (mỗi dòng có bằng chứng trong báo cáo Codex):
 
 Phiếu Codex đầy đủ ở `/tmp/google-login-claude-handoff/next-work-order.txt` — chưa trong repo. Nền `HEAD = 4a8ee3e`; không phụ thuộc baseline chưa commit nào. Worktree `../lean_wt/T-280` nhánh `codex/T-280`.
 
-
-<a id="t-279"></a>
-### T-279 — Bản HTML chi tiết món kể chuyện theo cuộn
-
-Chủ repo yêu cầu 2026-10-31: dựng file HTML xem trước trang product detail theo `docs/private/thiet-ke/y-tuong-day-du.md`, tương tự bản Paris trong `docs/private/video-paris-scroll`. L1, bản mẫu cục bộ; không đổi nghiệp vụ hay ứng dụng thật.
-
-Phạm vi: `docs/private/thiet-ke/product-detail/` và phần hồ sơ việc này trong `work/backlog.md`. Ảnh gốc đọc từ `docs/private/anh/Vibrant Vietnamese Rice Roll Feast.png`, sao chép vào thư mục bản mẫu để mở độc lập.
-
-Acceptance ghi trước khi thi công: A1 — năm nhịp toàn cảnh, tiến gần, khám phá ảnh, chọn phần, kết bằng toàn cảnh; nền kem, nâu, cam đất và xanh lá. A2 — ảnh phóng/dịch theo cuộn; hỗ trợ giảm chuyển động và mở trực tiếp file HTML. A3 — lựa chọn, số lượng và tổng tiền minh hoạ cập nhật; thêm giỏ và xem giỏ hoạt động trong bộ nhớ, ghi rõ không gửi đơn thật. A4 — không tràn ngang ở 320/390/430/1280px, điều khiển có nhãn và dùng bàn phím được. A5 — tự đọc diff, kiểm JavaScript và trình duyệt, chạy trực tiếp `./scripts/gate.sh`, bàn giao commit chỉ chứa việc này.
-
-Bàn giao đang làm: Codex, chưa duyệt độc lập; nhánh `P4A-01`, nền `3ff2490`. Cây chung và backlog đã có nhiều diff việc khác; không gom chúng vào commit. Chưa commit.
-
-Bằng chứng 2026-10-31: A1 — tự xem ảnh Chrome desktop 1280px và mobile 320px (hero, khối chuyển cảnh và khối chọn phần); có đủ năm nhịp, dùng ảnh gốc và CSS/JS inline, không thêm dependency. A2 — Chrome mở trực tiếp file://, cuộn 0/50/90/100% rồi trở về đầu đổi đúng chương 1/2/3 và transform ảnh; giảm chuyển động tĩnh, bật/tắt trực tiếp được, không JS vẫn đọc đủ ba mô tả. A3 — phần 49.000đ + thêm 7.000đ × 2 = 112.000đ, thêm hai lần gộp 4 phần = 224.000đ, bỏ món về giỏ trống; yêu thích, Escape và trả focus về nút giỏ đạt. A4 — Chrome 320×700, 390×844, 430×932, 1280×900 không tràn ngang; skip link bằng Tab/Enter, anchor, ảnh, 0 lỗi JavaScript và 0 request ngoài. Kịch bản và output ở `/tmp/t279-preview/check.cjs`, `/tmp/t279-preview/results.txt`; ảnh trong cùng thư mục. A5 — JavaScript hợp lệ, đã đọc diff/red flags, không đổi API hay nghiệp vụ; index cây chính giữ trống.
-
-Gate trực tiếp cây chung được khởi chạy, dừng lượt của phiên này vì check-scope vẫn chạy nhiều phút chưa ra output; không tuyên bố kết quả cây chung. Gate trên worktree riêng `/tmp/t279-preview/review-tree` từ HEAD chỉ có bản HTML, ảnh và hồ sơ việc này thoát 2: Gate 3/1c/1e/1f/1g/1h PASS, 1d và verify SKIP (docs-only); Gate 1b FAIL do hai đường dẫn nền trong `docs/private/prompt/profile-gemini.md` tới `customer_profile.md` và `customer_profile_loading.md` không có từ HEAD. Log `/tmp/t279-preview/gate-review.log`. Không sửa phần hồ sơ khách ngoài phạm vi. Giữ In Progress vì gate chưa xanh; giao diện đã đủ để chủ repo xem. Bước tiếp theo: lead xử lý hai liên kết nền rồi chạy lại gate để nghiệm thu. Chưa duyệt độc lập, chưa commit. Backlog trong khối commit được tách blob chỉ chứa T-279; các diff CLAUDE.md, Makefile, BE/DB/FE, tài liệu và backlog của việc khác giữ ngoài khối commit.
-
-
-Bổ sung yêu cầu chủ repo 2026-10-31: tạo ảnh mới và để người xem khám phá món theo hướng gợi cảm giác thèm ăn. Tiếp tục cùng phạm vi bản mẫu. Acceptance bổ sung trước sửa: B1 — tạo và lưu hai ảnh đồ ăn cận cảnh (đũa nâng bánh, chạm nước chấm) bằng công cụ imagegen tích hợp; ảnh chỉ minh hoạ. B2 — đưa ảnh vào hero/khối khám phá; có ba góc chọn trực tiếp bằng nút và chuyển theo cuộn, ảnh tải trước để không trắng khi đổi, giảm chuyển động vẫn chọn góc được. B3 — giữ thao tác chọn phần và giỏ thử, kiểm lại 320/390/430/1280px và bàn phím, lỗi ảnh có đường lùi; chạy gate trên snapshot riêng và bàn giao phần việc này.
-
-Bộ prompt cuối (công cụ imagegen tích hợp, không dùng CLI):
-
-**Ảnh lift**
-
-```text
-Use case: ads-marketing. Asset type: photorealistic food photography for an immersive Vietnamese banh cuon product detail website. Create one portrait 2:3 image, no collage. Extreme delicious close-up at table level: two elegant dark wooden chopsticks enter from the upper right, lifting a single tender freshly steamed Vietnamese banh cuon rice roll just above a warm ivory ceramic plate of other rolls. The very thin translucent glossy rice sheet drapes naturally; an open end reveals finely minced cooked pork and wood ear mushroom filling; tiny crisp golden fried shallot flakes on top. A very subtle wisp of real steam visible against a softly blurred dark warm wooden restaurant background. Plate in lower half, lifted roll sharp at center upper half, sauce bowl and green herbs only softly out of focus in the back. Rich natural food textures, realistic edible portions, warm sidelight, appetizing moist highlights, cinematic shallow depth of field, professional macro food photography, restrained highlights, honey amber and warm cream palette. Fill frame with food, clean subject silhouette. No raw eggs, no cheese, no sushi, no spring roll wrappers, no visible hands, no people, no text, no typography, no logo, no watermark. This is an illustrative concept shot, make the Vietnamese steamed rice roll unmistakable.
-```
-
-**Ảnh dip**
-
-```text
-Use case: ads-marketing. Asset type: photorealistic food photography for an immersive Vietnamese banh cuon product detail website. Create one portrait 2:3 image, no collage. A mouthwatering macro shot: dark wooden chopsticks enter diagonally from upper right, gently dipping a soft translucent Vietnamese steamed rice roll with cooked minced pork and wood ear mushroom filling into a small handmade warm ivory ceramic bowl of clear amber Vietnamese nuoc cham dipping sauce. A few tiny red chili rings and golden shallot pieces float on the surface. The lower tip of the glossy rice roll touches the sauce; a small realistic droplet clings to its edge and delicate concentric ripples catch warm light. Focus on the lifted roll and sauce contact at center. Background: softly blurred plate of banh cuon rolls, green herbs, dark warm wooden table, natural moody amber restaurant lighting. Same visual family as an upscale editorial photo of chopsticks lifting a rice roll. Realistic culinary proportions, thin tender rice sheet with soft folds, appetizing real moisture, crisp macro detail, cinematic shallow depth of field, no plastic or waxy appearance, no exaggerated splashing. No raw eggs, no cheese, no sushi, no spring rolls, no hands, no people, no text, no logos, no watermark. This is a food concept illustration.
-```
-
-Bàn giao bổ sung 2026-10-31: Codex thực hiện trên nhánh `P4A-01`, nền `6cd5041` (bản HTML đầu đã được chủ repo commit). B1 — imagegen tích hợp tạo hai PNG 1024×1536 ở `assets/banh-cuon-nang-banh.png`, `assets/banh-cuon-cham-sot.png`; đã xem cả hai, sao chép vào repo, giữ ảnh gốc. Bộ prompt cuối lưu nguyên văn ngay trên. B2 — ảnh cận cảnh làm hero (trên điện thoại ảnh đứng trước chữ), chuyển mờ ba cảnh theo cuộn hoặc chọn trực tiếp; nút Ngắm kỹ hơn hoạt động, ảnh mới chỉ hiện khi tải xong; giữ cảnh khi cuộn nhẹ, cuộn xa tiếp tục hành trình. B3 — Chrome mở file:// PASS 320×700, 390×844, 430×932, 1280×900: ảnh tải, không tràn ngang, đúng ba chương, chọn bằng click/Enter, ảnh cảnh đã chọn có opacity 1 sau chuyển, zoom/reset, giảm chuyển động và đổi trực tiếp, không JS còn nội dung, skip link, tổng 112.000đ, giỏ gộp 4 phần 224.000đ và bỏ món, Escape trả focus, 0 lỗi JS/request ngoài. Cài lỗi đường dẫn ảnh cận cảnh và hero trong trình duyệt: cả hai tự về ảnh gốc, cảnh vẫn hiện. Output `/tmp/t279-images/browser.log`, `extra.log`; kịch bản `check.cjs`, `extra.cjs` và ảnh hero/explore/story/order trong cùng thư mục. Đã đọc diff và kiểm whitespace/JavaScript, không thêm dependency hoặc đổi nghiệp vụ. Chưa duyệt độc lập.
-
-Gate bổ sung: trực tiếp cây chung khởi chạy nhưng dừng lượt của phiên này khi check-scope chưa ra output; không kết luận cây chung. Gate worktree chỉ chứa phần bổ sung `/tmp/t279-images/review-tree` exit 2, log `gate-review.log`: Gate 3/1c/1e/1f/1g/1h PASS, 1d/verify SKIP (docs-only), Gate 1b vẫn FAIL đúng hai đường dẫn profile thiếu từ HEAD đã nêu ở bàn giao trước. Giữ In Progress; bước tiếp theo lead xử lý link nền rồi chạy lại gate. Phần ảnh và trải nghiệm đã xong để xem trước; đã mở lại HTML. Backlog bàn giao tách blob theo HEAD chỉ thêm phần bổ sung T-279, không gom các thay đổi sẵn có ở CLAUDE.md, Makefile, BE/DB/FE, tài liệu và các task khác; index cây chính không đổi, chưa commit.
 
 <a id="t-286"></a>
 ### T-286 — Chưa có số đo thật để chọn model cho chat
