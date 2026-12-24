@@ -261,7 +261,7 @@ tải nhiều người dùng.
 |---|---|---|
 | `fe/package-lock.json` thiếu `@emnapi/core`, `@emnapi/runtime` (`F-090`, `T-529`) | `npm ci` dừng với lỗi `EUSAGE`. Chạy `npm install --package-lock-only` trên bản sao thì `npm ci` qua, `package.json` không đổi | **Đã sửa** 2026-12-23 (`83a47d7a`) |
 | `fe/next.config.ts` thiếu `output: "standalone"` | Image phải mang cả `node_modules` | Cần cho file mẫu |
-| Thư viện có lỗ hổng | `govulncheck`: 15 lỗ hổng code có đi tới, sửa bằng Go 1.27.5, `x/net` 0.64.0, `x/text` 0.44.0, `quic-go` 0.59.1. `npm audit`: phần chạy thật chỉ 2 mức vừa; 2 mức nghiêm trọng nằm ở công cụ phát triển | Backend: **đã sửa** 2026-12-23 (`T-534`), quét lại còn 0. Frontend: còn, xử lý **trước khi mở ra Internet** |
+| Thư viện có lỗ hổng | `govulncheck`: 15 lỗ hổng code có đi tới, sửa bằng Go 1.27.5, `x/net` 0.64.0, `x/text` 0.44.0, `quic-go` 0.59.1. `npm audit`: phần chạy thật chỉ 2 mức vừa; 2 mức nghiêm trọng nằm ở công cụ phát triển | Backend: **đã sửa** 2026-12-23 (`T-534`), quét lại còn 0. Frontend: **đã sửa** 2026-12-24 (`T-550`), `npm audit` còn 0 |
 | Tắt êm | `main.go` gọi thẳng `ListenAndServe`; nhận SIGTERM là chết ngay (mã 143), request dở bị cắt. Database vẫn an toàn vì giao dịch tự lùi | **Đã sửa** 2026-12-23 (`T-541`): chờ request xong tối đa 8 giây |
 | Hạn chờ của server | Không đặt `ReadHeaderTimeout`, kết nối chậm có thể giữ chỗ mãi | **Đã sửa** 2026-12-23 (`T-541`) |
 | Kiểm sống | Không có đường `/healthz`; phải mượn `/menu` | **Đã sửa** 2026-12-23 (`T-541`): `GET /healthz` |
