@@ -160,3 +160,105 @@ func (r repository) docDong(ctx context.Context, from, to time.Time) ([]WageEntr
 	}
 	return out, nil
 }
+
+func (r repository) gioQuan(ctx context.Context) (*time.Location, error) {
+	zone, err := r.q.MuiGio(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return time.LoadLocation(zone)
+}
+
+func timeIn(t pgtype.Timestamptz, loc *time.Location) *time.Time {
+	if !t.Valid {
+		return nil
+	}
+	v := t.Time.In(loc)
+	return &v
+}
+
+func (r repository) docLuc(ctx context.Context) (time.Time, error) {
+	loc, err := r.gioQuan(ctx)
+	if err != nil {
+		return time.Time{}, err
+	}
+	t, err := r.hienTai(ctx)
+	return t.In(loc), err
+}
+
+func (r repository) datMuc(ctx context.Context, workerID int64, tuNgay time.Time, muc int64) (int64, error) {
+	return r.q.DatMuc(ctx, sqlcgen.DatMucParams{WorkerPersonID: workerID, EffectiveDate: pgDate(tuNgay), AmountVnd: muc})
+}
+
+func (r repository) khoaMuc(ctx context.Context, id int64) (int64, error) {
+	return r.q.KhoaMuc(ctx, id)
+}
+
+func (r repository) suaMuc(ctx context.Context, id, muc int64) error {
+	return r.q.SuaMuc(ctx, sqlcgen.SuaMucParams{ID: id, AmountVnd: muc})
+}
+
+func (r repository) boMuc(ctx context.Context, id int64) (int64, error) { return r.q.BoMuc(ctx, id) }
+
+// docMuc với id = 0 đọc mọi mức chưa bỏ.
+func (r repository) docMuc(ctx context.Context, id int64) ([]HourlyRate, error) {
+	loc, err := r.gioQuan(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := r.q.DocMuc(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]HourlyRate, 0, len(rows))
+	for _, v := range rows {
+		out = append(out, HourlyRate{
+			HourlyRateID: v.ID, WorkerPersonID: v.WorkerPersonID, WorkerName: v.WorkerName,
+			EffectiveDate: v.EffectiveDate.Time.Format("2006-01-02"), AmountVnd: v.AmountVnd,
+			CreatedByPersonID: v.CreatedByPersonID, CreatedAt: v.CreatedAt.Time.In(loc), VoidedAt: timeIn(v.VoidedAt, loc),
+		})
+	}
+	return out, nil
+}
+
+func (r repository) muc(ctx context.Context, id int64) (HourlyRate, error) {
+	rows, err := r.docMuc(ctx, id)
+	if err != nil {
+		return HourlyRate{}, err
+	}
+	if len(rows) == 0 {
+		return HourlyRate{}, pgx.ErrNoRows
+	}
+	return rows[0], nil
+}
+
+func (r repository) congNgay(ctx context.Context, ngay time.Time) ([]DayWagePerson, error) {
+	loc, err := r.gioQuan(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := r.q.CongNgay(ctx, pgDate(ngay))
+	if err != nil {
+		return nil, err
+	}
+	out := make([]DayWagePerson, 0, len(rows))
+	for _, v := range rows {
+		p := DayWagePerson{
+			WorkerPersonID: v.WorkerPersonID, WorkerName: v.WorkerName,
+			ArriveAt: timeIn(v.ArriveAt, loc), ArrivedAt: timeIn(v.ArrivedAt, loc),
+			LeaveAt: timeIn(v.LeaveAt, loc), LeftAt: timeIn(v.LeftAt, loc),
+		}
+		if v.AttendanceDayID.Valid {
+			p.AttendanceDayID = &v.AttendanceDayID.Int64
+		}
+		if v.Muc > 0 {
+			p.HourlyRateVnd = &v.Muc
+		}
+		if v.WageEntryID.Valid {
+			p.RecordedWage = &RecordedWage{WageEntryID: v.WageEntryID.Int64, PeriodKind: v.PeriodKindCode.String,
+				PeriodDate: v.PeriodDate.Time.Format("2006-01-02"), AmountVnd: v.AmountVnd.Int64}
+		}
+		out = append(out, p)
+	}
+	return out, nil
+}

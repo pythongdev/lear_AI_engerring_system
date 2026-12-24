@@ -90,10 +90,10 @@ export const tongKet = (p: Partial<K["OwnerPeriodSummary"]> = {}): K["OwnerPerio
 });
 
 export const cong = (id: number, arrived_at: string | null, p: Partial<K["AttendanceDay"]> = {}): K["AttendanceDay"] => ({
-  attendance_day_id: id, worker_person_id: id, worker_name: "", work_date: NGAY, arrived_at, person_id: 1, person_name: "Chủ Lan",
+  attendance_day_id: id, worker_person_id: id, worker_name: "", work_date: NGAY, arrived_at, left_at: null, person_id: 1, person_name: "Chủ Lan",
   created_at: "2026-10-18T23:00:00Z", cancelled_at: null, cancelled_by_person_id: null, cancelled_by_name: null, cancel_note: null, ...p });
 export const hen = (id: number, arrive_at: string, p: Partial<K["ArrivalNotice"]> = {}): K["ArrivalNotice"] => ({
-  arrival_notice_id: id, worker_person_id: id, worker_name: "", work_date: NGAY, arrive_at, sent_by_person_id: 1, sent_at: "2026-10-18T10:00:00Z",
+  arrival_notice_id: id, worker_person_id: id, worker_name: "", work_date: NGAY, arrive_at, leave_at: null, sent_by_person_id: 1, sent_at: "2026-10-18T10:00:00Z",
   confirmed_at: null, replaced_at: null, reminder_count: null, ...p });
 export const nghi = (id: number, leave_date = NGAY, p: Partial<K["LeaveNotice"]> = {}): K["LeaveNotice"] => ({
   leave_notice_id: id, person_id: id, person_name: "", leave_date, notice_kind: "bao_truoc", created_at: "2026-10-18T10:00:00Z", acknowledged_at: null,

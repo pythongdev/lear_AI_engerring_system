@@ -12,12 +12,24 @@ import (
 )
 
 const khoa = `-- name: Khoa :one
-SELECT cancelled_at FROM attendance_day WHERE id = $1 FOR UPDATE
+SELECT cancelled_at, work_date, arrived_at, left_at FROM attendance_day WHERE id = $1 FOR UPDATE
 `
 
-func (q *Queries) Khoa(ctx context.Context, id int64) (pgtype.Timestamptz, error) {
+type KhoaRow struct {
+	CancelledAt pgtype.Timestamptz
+	WorkDate    pgtype.Date
+	ArrivedAt   pgtype.Timestamptz
+	LeftAt      pgtype.Timestamptz
+}
+
+func (q *Queries) Khoa(ctx context.Context, id int64) (KhoaRow, error) {
 	row := q.db.QueryRow(ctx, khoa, id)
-	var cancelled_at pgtype.Timestamptz
-	err := row.Scan(&cancelled_at)
-	return cancelled_at, err
+	var i KhoaRow
+	err := row.Scan(
+		&i.CancelledAt,
+		&i.WorkDate,
+		&i.ArrivedAt,
+		&i.LeftAt,
+	)
+	return i, err
 }

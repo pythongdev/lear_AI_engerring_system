@@ -43,18 +43,29 @@ func (r repository) quyNgay(ctx context.Context, moc time.Time) (string, error) 
 func (r repository) ghi(ctx context.Context, p YeuCau) (int64, error) {
 	return r.q.Ghi(ctx, sqlcgen.GhiParams{WorkerPersonID: p.WorkerID, WorkDate: date(p.WorkDate), ArrivedAt: instant(p.ArrivedAt)})
 }
-func (r repository) khoa(ctx context.Context, id int64) error {
-	cancelled, err := r.q.Khoa(ctx, id)
+
+// oSong là ô còn hiệu lực đã khoá, đủ để xét giờ về.
+type oSong struct {
+	workDate          string
+	arrivedAt, leftAt *time.Time
+}
+
+func (r repository) khoa(ctx context.Context, id int64) (o oSong, err error) {
+	row, err := r.q.Khoa(ctx, id)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return apierr.Error{Code: apierr.CodeAttendanceDayNotFound}
+		return o, apierr.Error{Code: apierr.CodeAttendanceDayNotFound}
 	}
 	if err != nil {
-		return err
+		return o, err
 	}
-	if cancelled.Valid {
-		return apierr.Error{Code: apierr.CodeAttendanceDayNotLive}
+	if row.CancelledAt.Valid {
+		return o, apierr.Error{Code: apierr.CodeAttendanceDayNotLive}
 	}
-	return nil
+	return oSong{workDate: row.WorkDate.Time.Format("2006-01-02"),
+		arrivedAt: timePtr(row.ArrivedAt, time.UTC), leftAt: timePtr(row.LeftAt, time.UTC)}, nil
+}
+func (r repository) ghiGioVe(ctx context.Context, id int64, ve *time.Time) error {
+	return r.q.GhiGioVe(ctx, sqlcgen.GhiGioVeParams{ID: id, LeftAt: instant(ve)})
 }
 func (r repository) huy(ctx context.Context, id int64, note string) error {
 	return r.q.Huy(ctx, sqlcgen.HuyParams{ID: id, CancelNote: pgtype.Text{String: note, Valid: true}})
@@ -82,7 +93,7 @@ func (r repository) doc(ctx context.Context, id, worker int64, from, to time.Tim
 	}
 	for _, v := range rows {
 		x := Dong{ID: v.ID, WorkerID: v.WorkerPersonID, WorkerName: v.WorkerName,
-			WorkDate: v.WorkDate.Time.Format("2006-01-02"), ArrivedAt: timePtr(v.ArrivedAt, loc),
+			WorkDate: v.WorkDate.Time.Format("2006-01-02"), ArrivedAt: timePtr(v.ArrivedAt, loc), LeftAt: timePtr(v.LeftAt, loc),
 			PersonID: v.PersonID, PersonName: v.PersonName, CreatedAt: v.CreatedAt.Time.In(loc),
 			CancelledAt: timePtr(v.CancelledAt, loc), CancelledByName: textPtr(v.CancelledByName), CancelNote: textPtr(v.CancelNote)}
 		if v.CancelledByPersonID.Valid {

@@ -28,10 +28,11 @@ var gioQuan = func() *time.Location {
 }()
 
 type YeuCau struct {
-	SubmissionCode string `json:"submission_code"`
-	WorkerPersonID int64  `json:"worker_person_id"`
-	WorkDate       string `json:"work_date"`
-	ArriveAt       string `json:"arrive_at"`
+	SubmissionCode string  `json:"submission_code"`
+	WorkerPersonID int64   `json:"worker_person_id"`
+	WorkDate       string  `json:"work_date"`
+	ArriveAt       string  `json:"arrive_at"`
+	LeaveAt        *string `json:"leave_at"`
 }
 type Tin struct {
 	ID             int64      `json:"arrival_notice_id"`
@@ -39,6 +40,7 @@ type Tin struct {
 	WorkerName     string     `json:"worker_name"`
 	WorkDate       string     `json:"work_date"`
 	ArriveAt       time.Time  `json:"arrive_at"`
+	LeaveAt        *time.Time `json:"leave_at"`
 	SentByPersonID int64      `json:"sent_by_person_id"`
 	SentAt         time.Time  `json:"sent_at"`
 	ConfirmedAt    *time.Time `json:"confirmed_at"`
@@ -60,6 +62,10 @@ func ngay(raw, field string) (time.Time, error) {
 		return time.Time{}, invalid(field)
 	}
 	return d, nil
+}
+
+func cungGio(a, b *time.Time) bool {
+	return (a == nil) == (b == nil) && (a == nil || a.Equal(*b))
 }
 
 // Gui: hình → quyền → dấu gửi lại → luật → thay tin hiệu lực cũ rồi thêm tin mới, cùng giao dịch (ADR-160 điểm 2 · 3).
@@ -86,6 +92,15 @@ func (s *Service) Gui(ctx context.Context, personID int64, p YeuCau) (out Tin, r
 		err = invalid("arrive_at")
 		return
 	}
+	var leave *time.Time
+	if p.LeaveAt != nil {
+		ve, e := time.Parse(time.RFC3339, *p.LeaveAt)
+		if e != nil || !ve.After(arrive) || ve.In(gioQuan).Format("2006-01-02") != p.WorkDate {
+			err = invalid("leave_at")
+			return
+		}
+		leave = &ve
+	}
 	for attempt := 0; attempt < 4; attempt++ {
 		replay = false
 		err = authz.RunAs(ctx, s.pool, authz.Caller{PersonID: personID}, Gui, func(tx pgx.Tx, _ authz.Granted) error {
@@ -97,7 +112,7 @@ func (s *Service) Gui(ctx context.Context, personID int64, p YeuCau) (out Tin, r
 					return e
 				}
 				if saved.SentByPersonID != personID || saved.WorkerPersonID != p.WorkerPersonID ||
-					saved.WorkDate != p.WorkDate || !saved.ArriveAt.Equal(arrive) {
+					saved.WorkDate != p.WorkDate || !saved.ArriveAt.Equal(arrive) || !cungGio(saved.LeaveAt, leave) {
 					return apierr.Error{Code: apierr.CodeSubmissionCodeConflict}
 				}
 				out, replay = saved, true
@@ -119,7 +134,7 @@ func (s *Service) Gui(ctx context.Context, personID int64, p YeuCau) (out Tin, r
 			if e = r.thay(ctx, p.WorkerPersonID, date); e != nil {
 				return e
 			}
-			id, e = r.gui(ctx, p.WorkerPersonID, date, arrive, p.SubmissionCode)
+			id, e = r.gui(ctx, p.WorkerPersonID, date, arrive, leave, p.SubmissionCode)
 			if e != nil {
 				return e
 			}

@@ -40,7 +40,7 @@ const coChoDuyet: K["Accounts"] = { accounts: [
 const khongChoDuyet: K["Accounts"] = { accounts: coChoDuyet.accounts.filter((t) => t.status !== "cho_duyet") };
 const attendance: K["AttendanceDays"] = { attendance_days: [{
   attendance_day_id: 1, worker_person_id: 3, worker_name: "Hoa", work_date: "2026-12-06", arrived_at: "2026-12-05T17:15:00Z",
-  person_id: 1, person_name: "Chủ Lan", created_at: "2026-12-05T18:00:00Z",
+  left_at: null, person_id: 1, person_name: "Chủ Lan", created_at: "2026-12-05T18:00:00Z",
   cancelled_at: null, cancelled_by_person_id: null, cancelled_by_name: null, cancel_note: null,
 }] };
 const records: K["TrainingRecords"] = { training_records: [{

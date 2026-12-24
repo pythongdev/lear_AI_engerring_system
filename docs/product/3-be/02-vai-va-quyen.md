@@ -170,6 +170,10 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `tiencong/ghi` | `chu_quan` | ADR-166 điểm 2 · 4; QLN-06; ghi một dòng tiền công theo nhịp trả lúc ghi, một dòng sống mỗi kỳ |
 | `tiencong/sua` | `chu_quan` | ADR-166 điểm 5; QLN-06; sửa số tiền một dòng còn sống, có lý do vào vết |
 | `tiencong/bo` | `chu_quan` | ADR-166 điểm 5; QLN-06; đánh dấu bỏ một dòng còn sống, có lý do vào vết, không xoá |
+| `tiencong/dat_muc` | `chu_quan` | ADR-182 điểm 3; TQ3-19; đặt mức mỗi giờ của một người từ một ngày hiệu lực |
+| `tiencong/sua_muc` | `chu_quan` | ADR-182 điểm 3; TQ3-19; sửa số tiền một mức chưa bỏ, có lý do vào vết |
+| `tiencong/bo_muc` | `chu_quan` | ADR-182 điểm 3; TQ3-19; bỏ một mức, có lý do vào vết, không xoá |
+| `GET /hourly-rates` · `GET /day-wages/{work_date}` | `chu_quan` | ADR-182 điểm 3 · 4; TQ3-19; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
 | `hoptin/quay_gui` | `quay` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `hoptin/gui_ve_quay` | `nguoi_quan` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `troly/giu_cho` | `cong_khai` | ADR-139 điểm 5 · 6; CHAT-03; cửa nội bộ không có đường gọi, chỉ gói troly gọi; lượt khách không có phiên |
@@ -354,6 +358,7 @@ kể cả đang đứng quầy, trả `owner_only`. Cửa đọc dùng `authz.Re
 | `GET /attendance-days` | `chu_quan` | NV-05; đọc khoảng ngày, gồm ô đã huỷ |
 | `chamcong/ghi` | `chu_quan` | NV-05; `POST /attendance-days`, người tick là người gọi |
 | `chamcong/huy` | `chu_quan` | NV-05; `POST /attendance-days/{attendance_day_id}/cancellation`, người huỷ là người gọi |
+| `chamcong/ghi_gio_ve` | `chu_quan` | TQ3-19, ADR-182 điểm 2; `PUT /attendance-days/{attendance_day_id}/left-at`, sửa hay bỏ giờ đã ghi cần lý do |
 
 NV-06 (2026-12-04, phiếu Claude; ADR-150 điểm 2 · 6 · 9): hồ sơ nhân viên và ngày bắt đầu chỉ chủ quán.
 Kiểm hình trước quyền và database; cửa đọc dùng `authz.Read` với `authz.NeedOwner`. `Person` và

@@ -433,6 +433,7 @@ sql:
       - internal/chamcong/sql
       - internal/chamcong/sql/ghi
       - internal/chamcong/sql/huy
+      - internal/chamcong/sql/ghi_gio_ve
     gen:
       go:
         package: sqlcgen
@@ -504,6 +505,9 @@ sql:
       - internal/tiencong/sql/ghi
       - internal/tiencong/sql/sua
       - internal/tiencong/sql/bo
+      - internal/tiencong/sql/dat_muc
+      - internal/tiencong/sql/sua_muc
+      - internal/tiencong/sql/bo_muc
     gen:
       go:
         package: sqlcgen

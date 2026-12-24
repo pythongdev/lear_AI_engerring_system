@@ -21,6 +21,8 @@
 //   - Mỗi tin: arrival_notice_id, worker_person_id, worker_name, work_date, arrive_at, sent_by_person_id, sent_at,
 //     confirmed_at, replaced_at, reminder_count. reminder_count (ADR-160 điểm 4) = số giờ tròn từ sent_at tới now() khi
 //     tin chưa bị thay, chưa xác nhận và work_date ≥ hôm nay; còn lại null.
+//   - TQ3-19 (ADR-182 điểm 1): thân nhận thêm leave_at (RFC 3339 hoặc null, bỏ được); phải sau arrive_at và thuộc work_date theo
+//     giờ Việt Nam ⇒ sai: 400 field leave_at. Mỗi tin trả leave_at|null; cùng dấu mà khác giờ về ⇒ 409.
 //   - Không phiên ⇒ 401 unauthenticated ở cả bốn đường.
 package tingioden_test
 
@@ -187,7 +189,7 @@ func maGui(t *testing.T) string {
 
 func id(t *testing.T, m map[string]any) int64 {
 	t.Helper()
-	for _, truong := range []string{"arrival_notice_id", "worker_person_id", "worker_name", "work_date", "arrive_at",
+	for _, truong := range []string{"arrival_notice_id", "worker_person_id", "worker_name", "work_date", "arrive_at", "leave_at",
 		"sent_by_person_id", "sent_at", "confirmed_at", "replaced_at", "reminder_count"} {
 		if _, co := m[truong]; !co {
 			t.Fatalf("tin thiếu %q: %v", truong, m)
@@ -332,4 +334,66 @@ func TestI050_BaoMoiGioVaTinCuaToi(t *testing.T) {
 		}
 	}
 	tuChoi(t, k.goi(t, "GET", "/arrival-notices/mine", 0, nil), 401, "unauthenticated", "")
+}
+
+// TQ3-19 — giờ hẹn về đi cùng tin giờ đến; đổi giờ về là gửi tin mới và người làm xác nhận lại (shop-facts §8.6 điểm 19, I-050).
+func TestI050_TQ319_GioHenVeDiCungTin(t *testing.T) {
+	k := dung(t)
+	mai := k.ngay(1)
+	tin := func(ma string, ve any) map[string]any {
+		b := gui(k, k.nv, mai, k.gio(1, "05:30"), ma)
+		b["leave_at"] = ve
+		return b
+	}
+	for _, sai := range []any{"11:00", "", k.gio(1, "05:30"), k.gio(1, "05:00"), k.gio(2, "00:30"), 5} {
+		tuChoi(t, k.goi(t, "POST", "/arrival-notices", k.chu, tin(maGui(t), sai)), 400, "invalid_request", "leave_at")
+	}
+	bang := func(r traVe, muon string) {
+		t.Helper()
+		co, err := time.Parse(time.RFC3339, fmt.Sprint(r.body["leave_at"]))
+		can, _ := time.Parse(time.RFC3339, muon)
+		if err != nil || !co.Equal(can) {
+			t.Fatalf("leave_at muốn %s: %s", muon, r.raw)
+		}
+	}
+	ma := maGui(t)
+	r := k.goi(t, "POST", "/arrival-notices", k.chu, tin(ma, k.gio(1, "11:00")))
+	canDat(t, r, 201)
+	cu := id(t, r.body)
+	bang(r, k.gio(1, "11:00"))
+	r = k.goi(t, "POST", "/arrival-notices", k.chu, tin(ma, k.gio(1, "11:00")))
+	canDat(t, r, 200)
+	for _, khac := range []any{k.gio(1, "11:30"), nil} {
+		tuChoi(t, k.goi(t, "POST", "/arrival-notices", k.chu, tin(ma, khac)), 409, "submission_code_conflict", "")
+	}
+	r = k.goi(t, "POST", fmt.Sprintf("/arrival-notices/%d/confirmation", cu), k.nv, nil)
+	canDat(t, r, 200)
+	bang(r, k.gio(1, "11:00"))
+	// Đổi giờ về: tin mới thay tin cũ, chờ xác nhận lại.
+	r = k.goi(t, "POST", "/arrival-notices", k.chu, tin(maGui(t), k.gio(1, "11:30")))
+	canDat(t, r, 201)
+	if r.body["confirmed_at"] != nil {
+		t.Fatalf("tin đổi giờ về phải chờ xác nhận lại: %s", r.raw)
+	}
+	cua := danhSach(t, k.goi(t, "GET", "/arrival-notices/mine", k.nv, nil))
+	if len(cua) != 1 || id(t, cua[0]) == cu {
+		t.Fatalf("người làm chỉ thấy tin mới: %v", cua)
+	}
+	bang(traVe{body: cua[0]}, k.gio(1, "11:30"))
+	ngay := danhSach(t, k.goi(t, "GET", "/arrival-notices?work_date="+mai, k.chu, nil))
+	thay := 0
+	for _, x := range ngay {
+		if x["worker_person_id"] == float64(k.nv) && x["leave_at"] != nil {
+			thay++
+		}
+	}
+	if thay != 2 {
+		t.Fatalf("cửa đọc theo ngày phải mang giờ hẹn về: %v", ngay)
+	}
+	// Bỏ trường hay gửi null là tin không hẹn giờ về.
+	r = k.goi(t, "POST", "/arrival-notices", k.chu, gui(k, k.nv2, mai, k.gio(1, "05:30"), maGui(t)))
+	canDat(t, r, 201)
+	if r.body["leave_at"] != nil {
+		t.Fatalf("bỏ trường thì leave_at là null: %s", r.raw)
+	}
 }

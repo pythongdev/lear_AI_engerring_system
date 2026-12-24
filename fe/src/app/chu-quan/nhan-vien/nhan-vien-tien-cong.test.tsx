@@ -14,7 +14,7 @@ const payments: K["StaffPayments"] = {
 };
 const day = (id: number, extra: Partial<K["AttendanceDay"]> = {}): K["AttendanceDay"] => ({
   attendance_day_id: id, worker_person_id: 3, worker_name: "Hoa", work_date: `2026-12-0${id}`,
-  arrived_at: null, person_id: 1, person_name: "Lan", created_at: "2026-12-01T00:00:00Z",
+  arrived_at: null, left_at: null, person_id: 1, person_name: "Lan", created_at: "2026-12-01T00:00:00Z",
   cancelled_at: null, cancelled_by_person_id: null, cancelled_by_name: null, cancel_note: null, ...extra,
 });
 const attendance: K["AttendanceDays"] = { attendance_days: [day(1), day(2),

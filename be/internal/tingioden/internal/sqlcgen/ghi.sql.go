@@ -12,14 +12,15 @@ import (
 )
 
 const gui = `-- name: Gui :one
-INSERT INTO arrival_notice (worker_person_id, work_date, arrive_at, submission_code)
-VALUES ($1, $2, $3, $4) RETURNING id
+INSERT INTO arrival_notice (worker_person_id, work_date, arrive_at, leave_at, submission_code)
+VALUES ($1, $2, $3, $4, $5) RETURNING id
 `
 
 type GuiParams struct {
 	WorkerPersonID int64
 	WorkDate       pgtype.Date
 	ArriveAt       pgtype.Timestamptz
+	LeaveAt        pgtype.Timestamptz
 	SubmissionCode string
 }
 
@@ -28,6 +29,7 @@ func (q *Queries) Gui(ctx context.Context, arg GuiParams) (int64, error) {
 		arg.WorkerPersonID,
 		arg.WorkDate,
 		arg.ArriveAt,
+		arg.LeaveAt,
 		arg.SubmissionCode,
 	)
 	var id int64

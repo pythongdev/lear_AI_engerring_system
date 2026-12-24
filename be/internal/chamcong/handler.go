@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/middleware"
@@ -16,6 +17,7 @@ func Routes(r *gin.Engine, s *Service) {
 	r.GET("/attendance-days", h.doc)
 	r.POST("/attendance-days", h.ghi)
 	r.POST("/attendance-days/:attendance_day_id/cancellation", h.huy)
+	r.PUT("/attendance-days/:attendance_day_id/left-at", h.gioVe)
 }
 
 type handler struct{ svc *Service }
@@ -118,5 +120,42 @@ func (h handler) huy(c *gin.Context) {
 		return
 	}
 	out, err := h.svc.Huy(c.Request.Context(), nguoi(c), id, strings.TrimSpace(note))
+	tra(c, 200, out, err)
+}
+
+func (h handler) gioVe(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("attendance_day_id"), 10, 64)
+	if err != nil || id <= 0 {
+		sai(c, "attendance_day_id")
+		return
+	}
+	var raw struct {
+		LeftAt json.RawMessage `json:"left_at"`
+		Reason json.RawMessage `json:"reason"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &raw) {
+		return
+	}
+	var value *string
+	if json.Unmarshal(raw.LeftAt, &value) != nil { // thiếu khoá cũng sai: bỏ giờ phải gửi null
+		sai(c, "left_at")
+		return
+	}
+	var ve *time.Time
+	if value != nil {
+		moc, err := time.Parse(time.RFC3339Nano, *value)
+		if err != nil {
+			sai(c, "left_at")
+			return
+		}
+		moc = time.UnixMicro(moc.UnixMicro()) // độ mịn của timestamptz, để so đúng giờ đang có
+		ve = &moc
+	}
+	var reason string
+	if len(raw.Reason) > 0 && (json.Unmarshal(raw.Reason, &reason) != nil || utf8.RuneCountInString(reason) > 500) {
+		sai(c, "reason")
+		return
+	}
+	out, err := h.svc.GioVe(c.Request.Context(), nguoi(c), id, ve, strings.TrimSpace(reason))
 	tra(c, 200, out, err)
 }

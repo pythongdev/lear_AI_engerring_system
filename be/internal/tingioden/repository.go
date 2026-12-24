@@ -24,11 +24,16 @@ func (r repository) homNay(ctx context.Context) (time.Time, error) {
 func (r repository) thay(ctx context.Context, worker int64, date time.Time) error {
 	return r.q.Thay(ctx, sqlcgen.ThayParams{WorkerPersonID: worker, WorkDate: pgtype.Date{Time: date, Valid: true}})
 }
-func (r repository) gui(ctx context.Context, worker int64, date, arrive time.Time, code string) (int64, error) {
+func (r repository) gui(ctx context.Context, worker int64, date, arrive time.Time, leave *time.Time, code string) (int64, error) {
+	var ve pgtype.Timestamptz
+	if leave != nil {
+		ve = pgtype.Timestamptz{Time: *leave, Valid: true}
+	}
 	return r.q.Gui(ctx, sqlcgen.GuiParams{
 		WorkerPersonID: worker,
 		WorkDate:       pgtype.Date{Time: date, Valid: true},
 		ArriveAt:       pgtype.Timestamptz{Time: arrive, Valid: true},
+		LeaveAt:        ve,
 		SubmissionCode: code,
 	})
 }

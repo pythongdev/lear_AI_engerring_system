@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.133.0
+  version: 0.134.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -477,9 +477,9 @@ paths:
       description: >-
         Lớp chu_quan; người gửi là người của phiên. Kiểm hình trước quyền: submission_code UUID, worker_person_id nguyên
         dương, work_date YYYY-MM-DD, arrive_at RFC 3339 thuộc work_date theo giờ Việt Nam (sai trả invalid_request kèm
-        field). Không phải chủ quán trả owner_only (403). Tra dấu trước luật: cùng dấu, cùng người gửi, người nhận, ngày và
-        giờ trả 200 tin ở trạng thái hiện tại; khác trả submission_code_conflict (409). work_date trước hôm nay theo lịch
-        Việt Nam trả invalid_request field work_date; người nhận không có trả person_not_found (404). Người nhận đã có tin
+        field); leave_at tuỳ chọn, có thì sau arrive_at và thuộc work_date (sai trả field leave_at). Không phải chủ quán trả
+        owner_only (403). Tra dấu trước luật: cùng dấu, cùng người gửi, người nhận, ngày và hai giờ
+        trả 200 tin ở trạng thái hiện tại; khác trả submission_code_conflict (409). work_date trước hôm nay theo lịch Việt Nam trả invalid_request field work_date; người nhận không có trả person_not_found (404). Người nhận đã có tin
         đang hiệu lực ngày ấy thì tin cũ ghi replaced_at và tin mới được thêm, cùng giao dịch (tin mới thay tin cũ,
         shop-facts §8.12 lượt năm). Tranh chấp khoá dấu hay khoá một tin hiệu lực chạy lại cả giao dịch tối đa bốn lần.
         Không ghi ô có đi làm. Không phiên hoặc chỉ cookie khách trả unauthenticated (401).
@@ -1225,6 +1225,157 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WageEntry'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /hourly-rates:
+    get:
+      operationId: listHourlyRates
+      tags: [tiencong]
+      summary: Đọc mọi mức mỗi giờ chưa bỏ.
+      description: >-
+        Lớp chu_quan. Mức chưa bỏ của mọi người làm, xếp tên người, mã người, rồi ngày hiệu lực mới nhất trước. Mức của một ngày là
+        dòng có effective_date muộn nhất mà không sau ngày ấy (ADR-182 điểm 3).
+      responses:
+        '200':
+          description: Các mức chưa bỏ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HourlyRates'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createHourlyRate
+      tags: [tiencong]
+      summary: Đặt mức mỗi giờ của một người từ một ngày hiệu lực.
+      description: >-
+        Lớp chu_quan. Xét hình → quyền → dữ liệu. worker_person_id nguyên dương; effective_date YYYY-MM-DD, được ở quá khứ hay tương
+        lai; amount_vnd nguyên từ 1 tới 1000000000 (trần kỹ thuật). Người không có trả person_not_found (404); người là chủ quán trả
+        invalid_request field worker_person_id; đã có mức chưa bỏ cùng người cùng ngày trả hourly_rate_exists (409). Mức mới không đổi
+        gợi ý của ngày trước effective_date.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HourlyRateInput'
+      responses:
+        '201':
+          description: Mức vừa đặt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HourlyRate'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /hourly-rates/{hourly_rate_id}:
+    put:
+      operationId: amendHourlyRate
+      tags: [tiencong]
+      summary: Sửa số tiền của một mức chưa bỏ, có lý do vào vết.
+      description: >-
+        Lớp chu_quan. Xét hình → quyền → dữ liệu. hourly_rate_id nguyên dương; amount_vnd nguyên từ 1 tới 1000000000; reason có chữ
+        khác khoảng trắng, tối đa 500 ký tự. Mức không có hoặc đã bỏ trả hourly_rate_not_found (404). Đặt đúng số đang có trả 200,
+        không ghi. Sửa số đổi gợi ý của mọi ngày dùng mức này; tăng mức thì đặt mức mới.
+      parameters:
+        - in: path
+          name: hourly_rate_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HourlyRateAmendment'
+      responses:
+        '200':
+          description: Mức sau khi sửa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HourlyRate'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /hourly-rates/{hourly_rate_id}/voiding:
+    post:
+      operationId: voidHourlyRate
+      tags: [tiencong]
+      summary: Bỏ một mức mỗi giờ, có lý do vào vết.
+      description: >-
+        Lớp chu_quan. Xét hình → quyền → dữ liệu. hourly_rate_id nguyên dương; reason có chữ khác khoảng trắng, tối đa 500 ký tự. Mức
+        không có hoặc đã bỏ trả hourly_rate_not_found (404). Ghi voided_at và người bỏ; không xoá.
+      parameters:
+        - in: path
+          name: hourly_rate_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HourlyRateVoiding'
+      responses:
+        '200':
+          description: Mức đã bỏ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HourlyRate'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /day-wages/{work_date}:
+    get:
+      operationId: getDayWages
+      tags: [tiencong]
+      summary: Bốn mốc giờ và tiền công gợi ý của từng người trong một ngày.
+      description: >-
+        Lớp chu_quan; chỉ đọc, không cất số nào và không tự thêm dòng wage_entry (I-051). work_date YYYY-MM-DD, sai trả invalid_request
+        field work_date. people gồm người làm có ô công sống, tin giờ đến đang hiệu lực hoặc số đã điền cho đúng ngày ấy; xếp tên
+        rồi mã người. Gợi ý = số phút từ giờ thực đến tới giờ thực về × mức ÷ 60, làm tròn nửa lên tới đồng; chưa ghi giờ về thì tính
+        tới giờ hẹn về và is_provisional là true; thiếu thứ nào thì null và nêu ở missing (ADR-182 điểm 4). suggested_total_vnd cộng các
+        gợi ý tính được; null khi có người đi làm mà không ai tính được.
+      parameters:
+        - in: path
+          name: work_date
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Giờ làm và tiền công gợi ý của ngày.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayWages'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -2305,6 +2456,45 @@ paths:
       responses:
         '200':
           description: Ô đã huỷ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceDay'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /attendance-days/{attendance_day_id}/left-at:
+    put:
+      operationId: setAttendanceLeftAt
+      tags: [chamcong]
+      summary: Ghi, sửa hoặc bỏ giờ thực về của một ô công.
+      description: >-
+        Lớp chu_quan. Xét hình → quyền → dữ liệu. attendance_day_id nguyên dương; left_at bắt buộc có khoá, là mốc RFC 3339 có
+        offset hoặc null (null là bỏ giờ đã ghi); reason tuỳ chọn, có thì là chuỗi tối đa 500 ký tự. Ô không có trả
+        attendance_day_not_found (404), ô đã huỷ trả attendance_day_not_live (409). Giờ về phải sau giờ đến nếu ô có giờ đến, thuộc
+        work_date theo múi giờ quán và không sau đồng hồ quán, sai trả invalid_request field left_at. Ghi lần đầu không cần reason,
+        vết mang mã cửa chamcong/ghi_gio_ve; sửa hay bỏ giờ đã ghi mà reason thiếu chữ trả invalid_request field reason, có thì
+        reason vào vết. Đặt đúng giờ đang có trả 200, không ghi (ADR-182 điểm 2).
+      parameters:
+        - in: path
+          name: attendance_day_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceLeftAt'
+      responses:
+        '200':
+          description: Ô công sau khi ghi.
           content:
             application/json:
               schema:
@@ -7620,9 +7810,13 @@ components:
           type: string
           format: date-time
           description: Giờ đến, RFC 3339, thuộc work_date theo giờ Việt Nam.
+        leave_at:
+          type: [string, 'null']
+          format: date-time
+          description: Giờ quán hẹn về, RFC 3339, sau arrive_at và thuộc work_date; bỏ hoặc null là không hẹn.
     ArrivalNotice:
       type: object
-      required: [arrival_notice_id, worker_person_id, worker_name, work_date, arrive_at, sent_by_person_id, sent_at, confirmed_at, replaced_at, reminder_count]
+      required: [arrival_notice_id, worker_person_id, worker_name, work_date, arrive_at, leave_at, sent_by_person_id, sent_at, confirmed_at, replaced_at, reminder_count]
       properties:
         arrival_notice_id:
           type: integer
@@ -7637,6 +7831,10 @@ components:
           format: date
         arrive_at:
           $ref: '#/components/schemas/Instant'
+        leave_at:
+          type: [string, 'null']
+          format: date-time
+          description: Giờ quán hẹn về; null là tin không hẹn giờ về.
         sent_by_person_id:
           type: integer
           format: int64
@@ -7951,6 +8149,175 @@ components:
           type: [string, 'null']
           format: date-time
           description: Lúc bỏ dòng; null là dòng chưa bỏ.
+    HourlyRate:
+      type: object
+      required: [hourly_rate_id, worker_person_id, worker_name, effective_date, amount_vnd, created_by_person_id, created_at, voided_at]
+      properties:
+        hourly_rate_id:
+          type: integer
+          format: int64
+        worker_person_id:
+          type: integer
+          format: int64
+        worker_name:
+          type: string
+        effective_date:
+          type: string
+          format: date
+        amount_vnd:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 1000000000
+        created_by_person_id:
+          type: integer
+          format: int64
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        voided_at:
+          type: [string, 'null']
+          format: date-time
+    HourlyRates:
+      type: object
+      required: [hourly_rates, read_at]
+      properties:
+        hourly_rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/HourlyRate'
+        read_at:
+          $ref: '#/components/schemas/Instant'
+    HourlyRateInput:
+      type: object
+      required: [worker_person_id, effective_date, amount_vnd]
+      properties:
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        effective_date:
+          type: string
+          format: date
+        amount_vnd:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 1000000000
+    HourlyRateAmendment:
+      type: object
+      required: [amount_vnd, reason]
+      properties:
+        amount_vnd:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 1000000000
+        reason:
+          type: string
+          maxLength: 500
+          pattern: '\S'
+    HourlyRateVoiding:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          pattern: '\S'
+    DayWageRecorded:
+      type: object
+      description: Số chủ quán đã điền — dòng của đúng ngày ấy, không có thì dòng tuần chứa ngày ấy.
+      required: [wage_entry_id, period_kind, period_date, amount_vnd]
+      properties:
+        wage_entry_id:
+          type: integer
+          format: int64
+        period_kind:
+          type: string
+          enum: [ngay, tuan]
+        period_date:
+          type: string
+          format: date
+        amount_vnd:
+          type: integer
+          format: int64
+    DayWagePerson:
+      type: object
+      required: [worker_person_id, worker_name, attendance_day_id, arrive_at, arrived_at, leave_at, left_at, worked_minutes, overtime_minutes, hourly_rate_vnd, suggested_wage_vnd, is_provisional, missing, recorded_wage]
+      properties:
+        worker_person_id:
+          type: integer
+          format: int64
+        worker_name:
+          type: string
+        attendance_day_id:
+          type: [integer, 'null']
+          format: int64
+          description: Ô công còn hiệu lực; null là chưa tick công.
+        arrive_at:
+          type: [string, 'null']
+          format: date-time
+          description: Giờ quán hẹn đến.
+        arrived_at:
+          type: [string, 'null']
+          format: date-time
+          description: Giờ thực đến.
+        leave_at:
+          type: [string, 'null']
+          format: date-time
+          description: Giờ quán hẹn về.
+        left_at:
+          type: [string, 'null']
+          format: date-time
+          description: Giờ thực về.
+        worked_minutes:
+          type: [integer, 'null']
+          format: int64
+          description: Số phút tròn từ giờ thực đến tới giờ thực về, hoặc tới giờ hẹn về khi is_provisional.
+        overtime_minutes:
+          type: [integer, 'null']
+          format: int64
+          description: Số phút ở lại quá giờ hẹn về, đã nằm trong worked_minutes; null khi chưa về hoặc tin không hẹn giờ về.
+        hourly_rate_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Mức mỗi giờ của ngày ấy; null là chưa đặt.
+        suggested_wage_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Tiền công máy gợi ý; chủ quán mới là người điền số. Null khi chưa tính được, không phải 0.
+        is_provisional:
+          type: boolean
+        missing:
+          type: array
+          description: Thứ còn thiếu để tính gợi ý; rỗng khi tính được.
+          items:
+            type: string
+            enum: [attendance_day, arrived_at, left_at, hourly_rate]
+        recorded_wage:
+          anyOf:
+            - $ref: '#/components/schemas/DayWageRecorded'
+            - type: 'null'
+    DayWages:
+      type: object
+      required: [work_date, people, suggested_total_vnd, uncounted_count, read_at]
+      properties:
+        work_date:
+          type: string
+          format: date
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayWagePerson'
+        suggested_total_vnd:
+          type: [integer, 'null']
+          format: int64
+        uncounted_count:
+          type: integer
+          format: int64
+          description: Số người có ô công mà chưa tính được gợi ý.
+        read_at:
+          $ref: '#/components/schemas/Instant'
     WageEntryInput:
       type: object
       required: [worker_person_id, period_date, amount_vnd]
@@ -10162,9 +10529,19 @@ components:
           format: int64
         hidden_by_name:
           type: [string, 'null']
+    AttendanceLeftAt:
+      type: object
+      required: [left_at]
+      properties:
+        left_at:
+          type: [string, 'null']
+          format: date-time
+        reason:
+          type: string
+          maxLength: 500
     AttendanceDay:
       type: object
-      required: [attendance_day_id, worker_person_id, worker_name, work_date, arrived_at, person_id, person_name, created_at, cancelled_at, cancelled_by_person_id, cancelled_by_name, cancel_note]
+      required: [attendance_day_id, worker_person_id, worker_name, work_date, arrived_at, left_at, person_id, person_name, created_at, cancelled_at, cancelled_by_person_id, cancelled_by_name, cancel_note]
       properties:
         attendance_day_id:
           type: integer
@@ -10182,6 +10559,10 @@ components:
         arrived_at:
           type: [string, 'null']
           format: date-time
+        left_at:
+          type: [string, 'null']
+          format: date-time
+          description: Giờ thực về do chủ quán ghi; null là chưa ghi.
         person_id:
           type: integer
           format: int64
@@ -13140,6 +13521,8 @@ components:
         - pay_rhythm_not_set
         - wage_entry_exists
         - wage_entry_not_found
+        - hourly_rate_exists
+        - hourly_rate_not_found
         - submission_code_conflict
         - dining_table_needs_cleaning
         - dining_table_not_needing_cleaning
@@ -13356,6 +13739,8 @@ components:
         pay_rhythm_not_set: 409
         wage_entry_exists: 409
         wage_entry_not_found: 404
+        hourly_rate_exists: 409
+        hourly_rate_not_found: 404
         submission_code_conflict: 409
         dining_table_needs_cleaning: 409
         dining_table_not_needing_cleaning: 409
@@ -14235,8 +14620,8 @@ x-constraint-errors:
   attendance_day_cancelled_after_created_check: internal
   attendance_day_cancelled_by_iff_cancelled_check: internal
   attendance_day_cancelled_by_person_fkey: internal
-  attendance_day_left_after_arrived_check: unreviewed
-  attendance_day_left_at_live_check: unreviewed
+  attendance_day_left_after_arrived_check: invalid_request
+  attendance_day_left_at_live_check: attendance_day_not_live
   attendance_day_one_live_per_worker_day_key: attendance_day_already_ticked
   attendance_day_person_fkey: internal
   attendance_day_pkey: internal
@@ -14804,16 +15189,16 @@ x-constraint-errors:
   wage_entry_week_ends_saturday_check: internal
   wage_entry_worker_not_owner_check: internal
   wage_entry_worker_person_fkey: person_not_found
-  hourly_rate_created_by_person_fkey: unreviewed
-  hourly_rate_one_live_key: unreviewed
+  hourly_rate_created_by_person_fkey: internal
+  hourly_rate_one_live_key: hourly_rate_exists
   hourly_rate_pkey: internal
-  hourly_rate_positive_amount_check: unreviewed
-  hourly_rate_voided_after_created_check: unreviewed
-  hourly_rate_voided_by_person_fkey: unreviewed
-  hourly_rate_voided_final_check: unreviewed
-  hourly_rate_voided_pair_check: unreviewed
-  hourly_rate_worker_not_owner_check: unreviewed
-  hourly_rate_worker_person_fkey: unreviewed
+  hourly_rate_positive_amount_check: invalid_request
+  hourly_rate_voided_after_created_check: internal
+  hourly_rate_voided_by_person_fkey: internal
+  hourly_rate_voided_final_check: internal
+  hourly_rate_voided_pair_check: internal
+  hourly_rate_worker_not_owner_check: internal
+  hourly_rate_worker_person_fkey: person_not_found
   # QLN-02 (ADR-160): tin giờ đến — lát BE duyệt 2026-12-14; tên cửa không chạm hay chặn trước là internal.
   arrival_notice_confirm_live_check: arrival_notice_replaced
   arrival_notice_confirmed_after_sent_check: internal
@@ -14821,7 +15206,7 @@ x-constraint-errors:
   arrival_notice_confirmed_by_person_fkey: internal
   arrival_notice_confirmed_by_worker_check: internal
   arrival_notice_confirmed_once_check: internal
-  arrival_notice_leave_after_arrive_check: unreviewed
+  arrival_notice_leave_after_arrive_check: invalid_request
   arrival_notice_one_live_key: internal
   arrival_notice_pkey: internal
   arrival_notice_replaced_after_sent_check: internal

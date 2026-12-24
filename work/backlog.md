@@ -86,7 +86,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="ready"></a>
 ## Ready
-- [ ] TQ3-19 **Backend chưa ghi được giờ về, chưa gợi ý tiền công theo giờ** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-18, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-19)
 - [ ] TQ3-20 **Điện, nước, wifi chưa xem được theo ngày và theo tháng** — L2 · Opus high (DB + BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-20)
 - [ ] TQ3-21 **Chưa có cửa đọc tiền nguyên liệu và lời lãi của một ngày** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-19, TQ3-20, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-21)
 - [ ] TQ3-22 **Con người chưa có giờ về, tiền công gợi ý và chỗ nhập** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-04, TQ3-19, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-22)
@@ -125,6 +124,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-559 **`gate.sh` ghi `FAIL` cho phần đã xanh khi một phần khác đỏ; bốn lỗi nhỏ ở script và hook** — L1 · Sonnet high, sau T-543 (nhánh ấy đang sửa cùng file), mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-559)
 - [x] T-558 **File scope cũ làm Gate 3 cho sửa 599 file không việc nào xin, `clean-up.sh` bỏ sót 43 file scope, `brief.sh` có lúc sát hạn 20 giây** — L1 · Sonnet high, làm được ngay, song song được với T-557, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-558)
 - [x] TQ3-18 **Database chưa có giờ quán hẹn về, giờ thực về, mức mỗi giờ của từng người** — L2 · Opus high (DB), Claude làm (Codex hết hạn mức tới 2027-01-10), phiên phụ `duyet` duyệt, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-18); **xong 2026-12-25**, `duyet` (Opus) đã duyệt
+- [x] TQ3-19 **Backend chưa ghi được giờ về, chưa gợi ý tiền công theo giờ** — L2 · Opus high (BE + hợp đồng), Claude làm (Codex hết hạn mức tới 2027-01-10), phiên phụ `duyet` duyệt, sau TQ3-18, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-19); **xong 2026-12-25**, `duyet` (Opus) đã duyệt
 - [x] TQ3-17 **Chưa có thiết kế cho giờ về, mức mỗi giờ, khoản tháng và công thức lời lãi** — L1 · Opus high, Claude, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-17); **xong 2026-12-24**: ADR-182, đóng U-156, bốn lời mới ở `shop-facts.md` §8.6 điểm 16–19
 - [x] T-555 **Hai trang cùng bày một ngày bán: Tổng quan (`/chu-quan`) và Quản lý hôm nay** — L1 (FE) · Opus high, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-555); **xong 2026-12-24**: trang cũ bỏ, `/chu-quan` chuyển thẳng, mọi cảnh báo cũ có chỗ ở trang mới; chờ chủ repo xoá hai file rỗng
 - [x] T-554 **Sổ chưa ghi lời chủ repo: lãi ngày có trừ tiền thưởng, marketing và đồ mua không theo dõi số lượng** — L1 (chỉ tài liệu) · Opus, Claude, chủ repo giao 2026-12-24 · [chi tiết](#t-554); **xong 2026-12-24**: cả ba khoản đều trừ (§8.6 điểm 15), mở U-156 cho khoản chi lớn

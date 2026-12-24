@@ -626,6 +626,41 @@ var cacCaVet = []caVet{
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
+	// Ba cửa sửa của TQ3-19 (ADR-182 điểm 2 · 3): mức mỗi giờ và giờ thực về.
+	{"tiencong/sua_muc", func(t *testing.T, c canh) dichVet {
+		c.srv = tiencongSrv(t, c)
+		nguoi := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, `INSERT INTO shop.hourly_rate(worker_person_id,effective_date,amount_vnd,created_by_person_id)
+			VALUES ($1,'2190-01-02',30000,$2) RETURNING id`, nguoi, c.chu)
+		return dichVet{"hourly_rate", id, c.chu, "amount_vnd", float64(30000), float64(32000), func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/hourly-rates/%d", id), c.chu, map[string]any{"amount_vnd": 32000, "reason": "sửa mức kiểm vết"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"tiencong/bo_muc", func(t *testing.T, c canh) dichVet {
+		c.srv = tiencongSrv(t, c)
+		nguoi := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, `INSERT INTO shop.hourly_rate(worker_person_id,effective_date,amount_vnd,created_by_person_id)
+			VALUES ($1,'2190-01-02',30000,$2) RETURNING id`, nguoi, c.chu)
+		return dichVet{"hourly_rate", id, c.chu, "voided_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/hourly-rates/%d/voiding", id), c.chu, map[string]any{"reason": "bỏ mức kiểm vết"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"chamcong/ghi_gio_ve", func(t *testing.T, c canh) dichVet {
+		r := gin.New()
+		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+		chamcong.Routes(r, chamcong.NewService(c.pool))
+		srv := httptest.NewServer(r)
+		t.Cleanup(srv.Close)
+		c.srv = srv
+		worker := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, "INSERT INTO shop.attendance_day(worker_person_id,work_date) VALUES ($1,'2026-01-05') RETURNING id", worker)
+		return dichVet{"attendance_day", id, c.chu, "left_at", nil, "mốc", func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/attendance-days/%d/left-at", id), c.chu, map[string]any{"left_at": "2026-01-05T11:00:00+07:00"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
 	// Cửa huỷ ô công (NV-05, Claude thêm khi duyệt: TestI018_TapCuaSuaKhopTapCa đòi). Lý do vết là ghi chú huỷ;
 	// người làm riêng và ngày xa để không vướng ô sống hay báo nghỉ của ca khác.
 	{"chamcong/huy", func(t *testing.T, c canh) dichVet {

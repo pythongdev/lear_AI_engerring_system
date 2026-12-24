@@ -37,7 +37,7 @@ const accounts: K["Accounts"] = { accounts: [
 ] };
 const cong = (id: number, person: number, arrived: string | null, cancelled: string | null = null): K["AttendanceDay"] => ({
   attendance_day_id: id, worker_person_id: person, worker_name: "Người làm", work_date: "2026-12-06",
-  arrived_at: arrived, person_id: 1, person_name: "Chủ Lan", created_at: "2026-12-05T18:00:00Z",
+  arrived_at: arrived, left_at: null, person_id: 1, person_name: "Chủ Lan", created_at: "2026-12-05T18:00:00Z",
   cancelled_at: cancelled, cancelled_by_person_id: cancelled ? 1 : null,
   cancelled_by_name: cancelled ? "Chủ Lan" : null, cancel_note: cancelled ? "Ghi nhầm" : null,
 });

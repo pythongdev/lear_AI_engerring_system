@@ -2,7 +2,7 @@
 WITH notices AS (
  SELECT m.id, m.work_date, jsonb_build_object(
  'arrival_notice_id', m.id, 'worker_person_id', m.worker_person_id, 'worker_name', p.display_name,
- 'work_date', to_char(m.work_date, 'YYYY-MM-DD'), 'arrive_at', m.arrive_at,
+ 'work_date', to_char(m.work_date, 'YYYY-MM-DD'), 'arrive_at', m.arrive_at, 'leave_at', m.leave_at,
  'sent_by_person_id', m.sent_by_person_id, 'sent_at', m.sent_at,
  'confirmed_at', m.confirmed_at, 'replaced_at', m.replaced_at,
  'reminder_count', CASE WHEN m.replaced_at IS NULL AND m.confirmed_at IS NULL

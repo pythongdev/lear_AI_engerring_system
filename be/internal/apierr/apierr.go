@@ -41,6 +41,8 @@ const (
 	CodePayRhythmNotSet                Code = "pay_rhythm_not_set"
 	CodeWageEntryExists                Code = "wage_entry_exists"
 	CodeWageEntryNotFound              Code = "wage_entry_not_found"
+	CodeHourlyRateExists               Code = "hourly_rate_exists"
+	CodeHourlyRateNotFound             Code = "hourly_rate_not_found"
 	CodeGoogleLoginDisabled            Code = "google_login_disabled"
 	CodeGoogleTokenInvalid             Code = "google_token_invalid"
 	CodeIdentifierInvalid              Code = "identifier_invalid"
@@ -232,6 +234,8 @@ var statusOf = map[Code]int{
 	CodePayRhythmNotSet:                409,
 	CodeWageEntryExists:                409,
 	CodeWageEntryNotFound:              404,
+	CodeHourlyRateExists:               409,
+	CodeHourlyRateNotFound:             404,
 	CodeGoogleLoginDisabled:            503,
 	CodeGoogleTokenInvalid:             401,
 	CodeIdentifierInvalid:              400,
@@ -484,22 +488,29 @@ var constraintCodes = map[string]Code{
 	// QLN-08 (ADR-167): ghi âm — mỗi ghi chú một tệp; khoá tệp và cỡ do cửa đặt.
 	"quick_note_recording_one_per_note_key": CodeQuickNoteRecordingExists,
 	// QLN-06 (ADR-166): nhịp trả và sổ tiền công — cửa kiểm trước, còn lại để database giữ hoặc trả mã riêng.
-	"person_pay_rhythm_check":             CodeInvalidRequest,
-	"wage_entry_positive_amount_check":    CodeInvalidRequest,
-	"wage_entry_one_live_key":             CodeWageEntryExists,
-	"wage_entry_worker_person_fkey":       CodePersonNotFound,
-	"arrival_notice_worker_person_fkey":   CodePersonNotFound,
-	"arrival_notice_confirm_live_check":   CodeArrivalNoticeReplaced,
-	"station_message_submission_code_key": CodeSubmissionCodeConflict,
-	"account_contact_check":               CodeContactRequired,
-	"account_phone_check":                 CodeIdentifierInvalid,
-	"account_phone_key":                   CodePhoneTaken,
-	"customer_account_contact_check":      CodeContactRequired,
-	"customer_account_phone_check":        CodeIdentifierInvalid,
-	"customer_account_phone_key":          CodePhoneTaken,
-	"customer_account_email_check":        CodeIdentifierInvalid,
-	"customer_account_email_key":          CodeEmailTaken,
-	"customer_account_display_name_check": CodeInvalidRequest,
+	"person_pay_rhythm_check":          CodeInvalidRequest,
+	"wage_entry_positive_amount_check": CodeInvalidRequest,
+	"wage_entry_one_live_key":          CodeWageEntryExists,
+	"wage_entry_worker_person_fkey":    CodePersonNotFound,
+	// TQ3-19 (ADR-182): giờ hẹn về, giờ thực về, mức mỗi giờ.
+	"arrival_notice_leave_after_arrive_check": CodeInvalidRequest,
+	"attendance_day_left_after_arrived_check": CodeInvalidRequest,
+	"attendance_day_left_at_live_check":       CodeAttendanceDayNotLive,
+	"hourly_rate_one_live_key":                CodeHourlyRateExists,
+	"hourly_rate_positive_amount_check":       CodeInvalidRequest,
+	"hourly_rate_worker_person_fkey":          CodePersonNotFound,
+	"arrival_notice_worker_person_fkey":       CodePersonNotFound,
+	"arrival_notice_confirm_live_check":       CodeArrivalNoticeReplaced,
+	"station_message_submission_code_key":     CodeSubmissionCodeConflict,
+	"account_contact_check":                   CodeContactRequired,
+	"account_phone_check":                     CodeIdentifierInvalid,
+	"account_phone_key":                       CodePhoneTaken,
+	"customer_account_contact_check":          CodeContactRequired,
+	"customer_account_phone_check":            CodeIdentifierInvalid,
+	"customer_account_phone_key":              CodePhoneTaken,
+	"customer_account_email_check":            CodeIdentifierInvalid,
+	"customer_account_email_key":              CodeEmailTaken,
+	"customer_account_display_name_check":     CodeInvalidRequest,
 
 	"production_batch_no_discarded_jobs_check":         CodeProductionBatchHasDiscardedJobs,
 	"daily_minimum_banh_positive_check":                CodeInvalidRequest,

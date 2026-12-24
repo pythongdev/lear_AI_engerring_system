@@ -527,7 +527,7 @@ describe.each([
 // QLN-11: tin giờ đến trong HopTin của người làm (ADR-160).
 const tinGio = (p: Partial<components["schemas"]["ArrivalNotice"]> = {}): components["schemas"]["ArrivalNotice"] => ({
   arrival_notice_id: 21, worker_person_id: 5, worker_name: "Lan", work_date: "2026-11-05", arrive_at: "2026-11-05T05:30:00+07:00",
-  sent_by_person_id: 2, sent_at: "2026-11-04T20:00:00+07:00", confirmed_at: null, replaced_at: null, reminder_count: null, ...p,
+  leave_at: null, sent_by_person_id: 2, sent_at: "2026-11-04T20:00:00+07:00", confirmed_at: null, replaced_at: null, reminder_count: null, ...p,
 });
 const dsGio = (ds: components["schemas"]["ArrivalNotice"][]) => json({ arrival_notices: ds, read_at: "2026-11-04T21:00:00+07:00" });
 

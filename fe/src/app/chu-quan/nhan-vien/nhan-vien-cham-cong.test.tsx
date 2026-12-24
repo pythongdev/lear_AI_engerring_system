@@ -18,7 +18,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); focusManager.setFocused(undefined); onlineManager.setOnline(true); });
 const cong = (id: number, ngay: string, huy = false): Cong => ({
   attendance_day_id: id, worker_person_id: 3, worker_name: "Hoa", work_date: ngay,
-  arrived_at: "2026-12-01T00:30:00Z", person_id: 1, person_name: "Chủ Lan", created_at: "2026-12-01T01:00:00Z",
+  arrived_at: "2026-12-01T00:30:00Z", left_at: null, person_id: 1, person_name: "Chủ Lan", created_at: "2026-12-01T01:00:00Z",
   cancelled_at: huy ? "2026-12-02T01:00:00Z" : null, cancelled_by_person_id: huy ? 1 : null,
   cancelled_by_name: huy ? "Chủ Lan" : null, cancel_note: huy ? "Ghi nhầm giờ" : null,
 });

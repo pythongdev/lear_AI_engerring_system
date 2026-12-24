@@ -10952,6 +10952,10 @@ dưới đây là ý định; migration thắng (ADR-053).
 4. **Tiền công gợi ý của một ngày** = số phút từ giờ thực đến tới giờ thực về × mức ÷ 60, làm tròn nửa lên tới đồng. Làm thêm = số phút quá giờ hẹn về, cùng
    mức, nằm sẵn trong số ấy. Chưa ghi giờ về thì tính tới giờ hẹn về và là *tạm tính*. Thiếu giờ đến, thiếu mức, thiếu cả hai giờ về, hoặc giờ về
    đem tính không sau giờ đến ⇒ `null`, không phải 0. Số gợi ý không tự thành dòng `wage_entry` (I-051).
+   *Thêm 2026-12-25 (`TQ3-19`, chọn của Claude; chủ repo đồng ý cùng ngày: "đồng ý cả năm chỗ bạn chọn ở TQ3-19"):* đến sau cả giờ hẹn về thì làm thêm đếm từ giờ thực đến, để phần thêm luôn nằm trong số phút làm;
+   chưa ghi giờ về hay tin không hẹn giờ về thì làm thêm là `null`. Tổng của ngày cộng các gợi ý tính được và nêu số người có ô công chưa tính được; có người đi làm mà không ai tính được
+   thì tổng là `null`. Số đã điền của một người là dòng của đúng ngày, không có thì dòng tuần chứa ngày ấy. Ngày hiệu lực của mức được ở quá khứ hay tương lai. Mức có trần kỹ thuật
+   1 000 000 000 đồng để phép nhân không tràn.
 
 **Decision — khoản tháng và khoản chia ngày:**
 5. **Loại chi mang cờ *trả theo tháng*.** Chủ quán bật cho Điện, Nước, Wifi; đổi được, có lý do và vết. Khoản chi mới của loại ấy phải mang **tháng của hoá đơn**

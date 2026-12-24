@@ -459,8 +459,14 @@ hợp đồng và type như TQ3-06.
   giữa tháng thì ngày trước ngày hiệu lực giữ mức cũ.
 - A3 — Số gợi ý **không** tự ghi vào `wage_entry`; `POST /wage-entries` giữ nguyên. Tổng nói rõ mấy người chưa tính được. Bx-1, Bx-2.
 
-**Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/chamcong/`, `tiencong/`, `tingioden/` theo ADR, hợp đồng và type như
-TQ3-06.
+**Ai làm.** Claude viết test rồi làm (Codex hết hạn mức tới 2027-01-10), phiên phụ `duyet` duyệt; L2. **Scope.** `be/internal/chamcong/`, `tiencong/`,
+`tingioden/`, `apierr/`, `don/vet_cua_test.go`, `be/sqlc.yaml`, hợp đồng, `02-vai-va-quyen.md`, ADR-182, type FE và dữ liệu mẫu ở test FE.
+
+| Acceptance | Bằng chứng |
+|---|---|
+| A1 | `TestI050_TQ319_GioHenVeDiCungTin` · `TestI027_TQ319_GhiSuaBoGioVe` · `TestI053_MucGioDatSuaBo` · `TestQC14_MucGioVaTienCongNgayChiChuQuan`; ba ca vết ở `be/internal/don/vet_cua_test.go` |
+| A2 | `TestI053_TinhCongGoiYTuGioLam` (17 ca: sớm, muộn, làm thêm, chưa về, đến sau giờ hẹn về, thiếu từng thứ, làm tròn) · `TestI051_TienCongNgayGoiYKhongTuGhi` (đổi mức giữa tháng, tổng) |
+| A3 | `TestI051_TienCongNgayGoiYKhongTuGhi`: đọc không thêm dòng `wage_entry`; `uncounted_count` nêu số người chưa tính được; `POST /wage-entries` không đổi |
 
 <a id="tq3-20"></a>
 ## TQ3-20 — DB và BE: điện, nước, wifi theo ngày và theo tháng; khoản chi chia nhiều ngày

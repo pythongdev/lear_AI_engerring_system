@@ -20,8 +20,8 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Hình một ô công trong phản hồi (ADR-150 điểm 5): đúng 12 trường, ô đã huỷ vẫn đọc được.
-var nv05Keys = []string{"attendance_day_id", "worker_person_id", "worker_name", "work_date", "arrived_at", "person_id",
+// Hình một ô công trong phản hồi (ADR-150 điểm 5; left_at từ TQ3-19): đúng 13 trường, ô đã huỷ vẫn đọc được.
+var nv05Keys = []string{"attendance_day_id", "worker_person_id", "worker_name", "work_date", "arrived_at", "left_at", "person_id",
 	"person_name", "created_at", "cancelled_at", "cancelled_by_person_id", "cancelled_by_name", "cancel_note"}
 
 type nv05Day struct {
@@ -30,6 +30,7 @@ type nv05Day struct {
 	WorkerName      string     `json:"worker_name"`
 	WorkDate        string     `json:"work_date"`
 	ArrivedAt       *time.Time `json:"arrived_at"`
+	LeftAt          *time.Time `json:"left_at"`
 	Person          int64      `json:"person_id"`
 	PersonName      string     `json:"person_name"`
 	CreatedAt       time.Time  `json:"created_at"`
