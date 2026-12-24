@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.131.0
+  version: 0.132.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1533,6 +1533,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DailyMinimum'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-day-proposals:
+    get:
+      operationId: getOwnerDayProposals
+      tags: [tongquan]
+      summary: Đề xuất của ngày bán hiện tại, bảy luật cố định N1–N7.
+      description: >-
+        TQ3-11, ADR-175 điểm 6 (điều kiện, lúc xét, ngưỡng). Lớp chu_quan, chỉ đọc; gợi ý tính lúc đọc, không cất, chủ quán quyết.
+        Thiếu dữ liệu thì luật không bật. Chỉ N1 mang tên người, và chỉ người đã báo nghỉ ngày mai, chưa huỷ báo nghỉ; không chấm
+        điểm, không so người với người. Không phiên trả unauthenticated (401); người khác, kể cả đang đứng quầy, trả owner_only (403).
+      responses:
+        '200':
+          description: Đề xuất đang bật lúc đọc.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerDayProposals'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -8923,6 +8945,96 @@ components:
           description: Người tạo; người sửa nằm trong record_revision.
         created_at:
           $ref: '#/components/schemas/Instant'
+    OwnerDayProposals:
+      type: object
+      additionalProperties: false
+      required: [sale_date, read_at, proposals]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        read_at:
+          $ref: '#/components/schemas/Instant'
+        proposals:
+          type: array
+          maxItems: 7
+          description: Theo thứ tự N7, N4, N6, N5, N2, N1, N3; mỗi luật nhiều nhất một mục; không luật nào bật là [].
+          items:
+            $ref: '#/components/schemas/DayProposal'
+    DayProposal:
+      type: object
+      additionalProperties: false
+      required: [rule_code, params]
+      properties:
+        rule_code:
+          type: string
+          enum: [N1, N2, N3, N4, N5, N6, N7]
+        params:
+          $ref: '#/components/schemas/DayProposalParams'
+    DayProposalParams:
+      type: object
+      additionalProperties: false
+      required: [people, tables, dates, order_count, usual_orders, worker_count, minimum_workers, quiet_from]
+      description: Luôn đủ khoá; trường không thuộc luật đang bật là [] hoặc null.
+      properties:
+        people:
+          type: array
+          description: N1 — người đã báo nghỉ ngày mai, theo person_id tăng dần.
+          items:
+            type: object
+            additionalProperties: false
+            required: [person_id, display_name]
+            properties:
+              person_id:
+                type: integer
+                format: int64
+              display_name:
+                type: string
+        tables:
+          type: array
+          description: N7 — bàn đợi từ 10 phút còn thiếu món, đợi lâu nhất trước.
+          items:
+            type: object
+            additionalProperties: false
+            required: [table_session_id, table_labels, waiting_minutes]
+            properties:
+              table_session_id:
+                type: integer
+                format: int64
+              table_labels:
+                type: array
+                description: Nhãn mọi bàn của phiên, kể cả bàn ghép.
+                items:
+                  type: string
+              waiting_minutes:
+                type: integer
+                format: int64
+                minimum: 10
+                description: Số phút trọn từ đơn đã duyệt còn thiếu món cũ nhất.
+        dates:
+          type: array
+          description: N3 — ngày chưa đối soát từ mùng 1 tới hôm qua, tăng dần.
+          items:
+            $ref: '#/components/schemas/SaleDate'
+        order_count:
+          type: [integer, 'null']
+          format: int64
+          minimum: 0
+          description: N4 — số đơn giao tận nơi chưa đi. N5 — đơn cả ngày. N6 — đơn trước 08:30.
+        usual_orders:
+          type: [string, 'null']
+          pattern: '^[0-9]+\.[0-9]$'
+          description: N5, N6 — mức thường cùng khoảng giờ với order_count, một chữ số thập phân.
+        worker_count:
+          type: [integer, 'null']
+          format: int32
+          description: N2 — số người khai gần nhất.
+        minimum_workers:
+          type: [integer, 'null']
+          format: int32
+          description: N2 — số tối thiểu của hôm nay.
+        quiet_from:
+          type: [string, 'null']
+          description: N4 — giờ vắng thường ngày cùng thứ (HH:MM), như quiet_from của day-rhythm.
     DailyMinimumOfDay:
       type: object
       additionalProperties: false

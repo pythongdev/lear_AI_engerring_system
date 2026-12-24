@@ -10,6 +10,7 @@ import (
 func Routes(r *gin.Engine, svc *Service) {
 	h := handler{svc: svc}
 	r.GET("/owner-overview", h.doc)
+	r.GET("/owner-day-proposals", h.docDeXuatNgay)
 	r.GET("/service-board", h.docBang)
 	r.GET("/qr-codes/:code/progress", h.theoDoi)
 	r.GET("/daily-minimums/:sale_date", h.docToiThieu)
@@ -32,6 +33,16 @@ func (h handler) theoDoi(c *gin.Context) {
 func (h handler) doc(c *gin.Context) {
 	id, _ := middleware.Nguoi(c)
 	out, err := h.svc.Doc(c.Request.Context(), id)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, 200, out)
+}
+
+func (h handler) docDeXuatNgay(c *gin.Context) {
+	id, _ := middleware.Nguoi(c)
+	out, err := h.svc.DocDeXuatNgay(c.Request.Context(), id)
 	if err != nil {
 		apierr.WriteError(c.Writer, err)
 		return

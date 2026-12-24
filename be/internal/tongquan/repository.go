@@ -120,3 +120,26 @@ func (r repository) luotTruocDon(ctx context.Context, salesOrderID int64, ngay s
 func (r repository) maCham(ctx context.Context, sessionID int64) (string, error) {
 	return r.q.MaCham(ctx, sessionID)
 }
+
+// Ba nguồn riêng của đề xuất theo ngày (TQ3-11).
+func (r repository) banCho(ctx context.Context) ([]BanCho, error) {
+	rows, err := r.q.BanCho(ctx)
+	out := make([]BanCho, 0, len(rows))
+	for _, x := range rows {
+		out = append(out, BanCho{TableSessionID: x.TableSessionID, TableLabels: x.TableLabels, tu: x.ChoTu.Time})
+	}
+	return out, err
+}
+
+func (r repository) donGiaoChuaDi(ctx context.Context, ngay string) (int64, error) {
+	return r.q.DonGiaoChuaDi(ctx, ngay)
+}
+
+func (r repository) baoNghi(ctx context.Context, ngay string) ([]NguoiNghi, error) {
+	rows, err := r.q.BaoNghiCuaNgay(ctx, ngay)
+	out := make([]NguoiNghi, 0, len(rows))
+	for _, x := range rows {
+		out = append(out, NguoiNghi{PersonID: x.PersonID, DisplayName: x.DisplayName})
+	}
+	return out, err
+}

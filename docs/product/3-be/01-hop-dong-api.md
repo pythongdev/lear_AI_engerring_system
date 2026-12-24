@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TQ3-11 (2026-12-24, Claude Code, ADR-175 điểm 6):** tăng MINOR `0.131.0` → `0.132.0`; thêm `GET /owner-day-proposals` (`getOwnerDayProposals`, lớp `chu_quan`, chỉ đọc): bảy luật N1–N7 dạng `{rule_code, params}`, câu chữ do FE ghép. Schema `OwnerDayProposals` · `DayProposal` · `DayProposalParams`, không thêm mã lỗi. R1–R6 không đổi.
+
 **TQ3-10 (2026-12-24, Claude Code, ADR-175 Sửa đổi 2026-12-24):** tăng MINOR `0.130.0` → `0.131.0`; thêm `GET /next-day-prep` (`getNextDayPrep`, lớp `chu_quan`, chỉ đọc): trung bình bốn ngày cùng thứ của từng thành phần, món, combo đang bán; không ngày mẫu nào có bán thì trung bình null. Schema `NextDayPrep` · `NextDayComponent` · `NextDayItem` · `NextDayCombo`, không thêm mã lỗi.
 
 **TQ3-09 (2026-12-24, Claude Code, ADR-175 điểm 7):** tăng MINOR `0.129.0` → `0.130.0`; `current` và `previous` của `GET /owner-period-summary` thêm `sold_components` (số cái theo thành phần đã chụp, kể cả suất trong combo), `by_channel[].order_count` (số hoá đơn) và `best_sellers.items[].is_portion` (từ hai loại thành phần trở lên). Schema mới `SoldComponent` · `PeriodBestSellers` · `PeriodSummaryItem`; `GET /sale-days/{sale_date}/summary` giữ nguyên hình.

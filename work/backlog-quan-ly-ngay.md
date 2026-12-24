@@ -238,7 +238,7 @@ chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongquan/`, `be/cmd/server/`,
 `docs/product/3-be/openapi.yaml`, `02-vai-va-quyen.md`, `fe/src/lib/api/schema.ts`.
 
-**Nhận việc.** Claude tự làm 2026-12-24 (Codex không chạy được), nhánh `TQ3-06`, hợp đồng `0.127.0`; test `TestYC16_DocSoToiThieuMotNgay` viết trước, đỏ 404 rồi xanh. Chưa duyệt độc lập.
+**Nhận việc.** Claude tự làm 2026-12-24 (Codex không chạy được), nhánh `TQ3-06`, hợp đồng `0.127.0`; test `TestYC16_DocSoToiThieuMotNgay` viết trước, đỏ 404 rồi xanh. Duyệt độc lập 2026-12-24 (subagent `duyet`): đạt.
 
 <a id="tq3-07"></a>
 ## TQ3-07 — BE: tổng tiền mua theo gợi ý
@@ -253,7 +253,7 @@ chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/`, hợp đồng và type như TQ3-06.
 
-**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.128.0`; test `TestI025_TongMuaTheoGoiY` viết trước (đỏ vì chưa có kiểu), test HTTP so tổng với các dòng `supply`. Chưa duyệt độc lập.
+**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.128.0`; test `TestI025_TongMuaTheoGoiY` viết trước (đỏ vì chưa có kiểu), test HTTP so tổng với các dòng `supply`. Duyệt độc lập 2026-12-24 (subagent `duyet`): đạt.
 
 <a id="tq3-08"></a>
 ## TQ3-08 — BE: số đơn của chính ngày ấy theo từng nửa giờ
@@ -271,7 +271,7 @@ chưa duyệt độc lập. Ảnh và số đo 390 px sáng · tối, đang bán
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/nhipngay/`, `docs/decisions.md`, hợp đồng và
 type như TQ3-06.
 
-**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.129.0`, ADR-165 *Sửa đổi 2026-12-24*; test `TestQC14_NhipNgayDonCuaChinhNgay` viết trước (đỏ vì thiếu `day_orders`). Lúc đọc đổi sang `ngayban.DongHo` để giả được giờ. Chưa duyệt độc lập.
+**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.129.0`, ADR-165 *Sửa đổi 2026-12-24*; test `TestQC14_NhipNgayDonCuaChinhNgay` viết trước (đỏ vì thiếu `day_orders`). Lúc đọc đổi sang `ngayban.DongHo` để giả được giờ. Duyệt độc lập 2026-12-24 (subagent `duyet`): đạt.
 
 <a id="tq3-09"></a>
 ## TQ3-09 — BE: bánh, trứng, giò đã bán; đơn mỗi kênh; suất hay món lẻ
@@ -288,7 +288,7 @@ type như TQ3-06.
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/`, hợp đồng và type như TQ3-06.
 
-**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.130.0`; test `TestQC14_SoCaiDaBanDonMoiKenhVaCoSuat` viết trước. Test T-347 chỉ thêm hai dòng bỏ qua trường mới của cửa theo kỳ, như TQ-04, TQ-06 đã làm; số cũ không đổi. Cờ suất đọc theo cấu tạo món hiện tại. Chưa duyệt độc lập.
+**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.130.0`; test `TestQC14_SoCaiDaBanDonMoiKenhVaCoSuat` viết trước. Test T-347 chỉ thêm hai dòng bỏ qua trường mới của cửa theo kỳ, như TQ-04, TQ-06 đã làm; số cũ không đổi. Cờ suất đọc theo cấu tạo món hiện tại. Duyệt độc lập 2026-12-24 (subagent `duyet`): đạt.
 
 <a id="tq3-10"></a>
 ## TQ3-10 — BE: món nên chuẩn bị cho ngày mai
@@ -305,7 +305,7 @@ type như TQ3-06.
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/` hoặc gói mới Claude chọn lúc viết phiếu,
 hợp đồng và type như TQ3-06.
 
-**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.131.0`, cửa `GET /next-day-prep`; ba test `ChuanBiNgayMai` viết trước. *Ngày có bán* là ngày có hoá đơn (ADR-175 *Sửa đổi 2026-12-24*). Mọi món đang bán đều có dòng, kể cả số 0. Chưa duyệt độc lập.
+**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.131.0`, cửa `GET /next-day-prep`; ba test `ChuanBiNgayMai` viết trước. *Ngày có bán* là ngày có hoá đơn (ADR-175 *Sửa đổi 2026-12-24*). Mọi món đang bán đều có dòng, kể cả số 0. Duyệt độc lập 2026-12-24 (subagent `duyet`): đạt.
 
 <a id="tq3-11"></a>
 ## TQ3-11 — BE: đề xuất theo ngày, bảy luật N1–N7
@@ -322,6 +322,9 @@ hợp đồng và type như TQ3-06.
 - A4 — N4–N6 dùng chung số của TQ3-08; R1–R6 không đổi. Bx-1, Bx-2.
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongquan/`, hợp đồng và type như TQ3-06.
+
+**Nhận việc.** Claude tự làm 2026-12-24, nhánh `TQ3-06`, hợp đồng `0.132.0`, cửa `GET /owner-day-proposals`; ba test `DeXuatNgay` viết trước, đủ ca bật, ngay dưới ngưỡng và thiếu dữ liệu cho từng luật. Duyệt độc lập 2026-12-24 (subagent `duyet`): chặn vì A4 thiếu ca đi hết đường;
+đã thêm `tq311_nguon_den_luat_test.go`, ca này đỏ với cả sáu lỗi nối nguồn mà người duyệt cài.
 
 <a id="tq3-12"></a>
 ## TQ3-12 — Ba ô bánh · trứng · giò, đơn mỗi kênh, *Suất* và *Món lẻ*

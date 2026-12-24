@@ -10689,6 +10689,10 @@ ADR-165 điểm 1, nhưng *ngày có bán* ở đây là ngày có ít nhất m�
 tổng kết kỳ; tử và mẫu phải cùng một tập ngày. Danh sách gồm mọi món, combo **đang bán** kể cả số 0; thành phần đếm cả phần từng làm cho món
 nay đã ngừng.
 
+**Sửa đổi 2026-12-24 (TQ3-11, thiết kế của Claude, làm rõ điểm 6).** *Vắng từ của hôm nay* ở N4 là giờ vắng của **mức thường** cùng thứ, vì giờ vắng
+của chính hôm nay chỉ có sau 11:00. Đơn giao của N4 là đơn đã xác nhận hoặc đang làm, hẹn tới hết hôm nay; đơn đặt cho ngày sau không tính. N5, N6
+so tổng đơn hôm nay theo ADR-165 *Sửa đổi 2026-12-24* với tổng ngày mẫu chia số ngày tính, bằng số nguyên; mức thường bằng 0 thì không bật.
+
 **Applies to:** `T-531` · `T-532` · `T-551` · `T-555` · `TQ3-01`…`TQ3-16` (`work/backlog-quan-ly-ngay.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
 `docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.
 

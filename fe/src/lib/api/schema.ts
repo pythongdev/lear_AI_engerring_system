@@ -728,6 +728,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-day-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Đề xuất của ngày bán hiện tại, bảy luật cố định N1–N7.
+         * @description TQ3-11, ADR-175 điểm 6 (điều kiện, lúc xét, ngưỡng). Lớp chu_quan, chỉ đọc; gợi ý tính lúc đọc, không cất, chủ quán quyết. Thiếu dữ liệu thì luật không bật. Chỉ N1 mang tên người, và chỉ người đã báo nghỉ ngày mai, chưa huỷ báo nghỉ; không chấm điểm, không so người với người. Không phiên trả unauthenticated (401); người khác, kể cả đang đứng quầy, trả owner_only (403).
+         */
+        get: operations["getOwnerDayProposals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/service-board": {
         parameters: {
             query?: never;
@@ -4688,6 +4708,59 @@ export interface components {
             person_id: number;
             created_at: components["schemas"]["Instant"];
         };
+        OwnerDayProposals: {
+            sale_date: components["schemas"]["SaleDate"];
+            read_at: components["schemas"]["Instant"];
+            /** @description Theo thứ tự N7, N4, N6, N5, N2, N1, N3; mỗi luật nhiều nhất một mục; không luật nào bật là []. */
+            proposals: components["schemas"]["DayProposal"][];
+        };
+        DayProposal: {
+            /** @enum {string} */
+            rule_code: "N1" | "N2" | "N3" | "N4" | "N5" | "N6" | "N7";
+            params: components["schemas"]["DayProposalParams"];
+        };
+        /** @description Luôn đủ khoá; trường không thuộc luật đang bật là [] hoặc null. */
+        DayProposalParams: {
+            /** @description N1 — người đã báo nghỉ ngày mai, theo person_id tăng dần. */
+            people: {
+                /** Format: int64 */
+                person_id: number;
+                display_name: string;
+            }[];
+            /** @description N7 — bàn đợi từ 10 phút còn thiếu món, đợi lâu nhất trước. */
+            tables: {
+                /** Format: int64 */
+                table_session_id: number;
+                /** @description Nhãn mọi bàn của phiên, kể cả bàn ghép. */
+                table_labels: string[];
+                /**
+                 * Format: int64
+                 * @description Số phút trọn từ đơn đã duyệt còn thiếu món cũ nhất.
+                 */
+                waiting_minutes: number;
+            }[];
+            /** @description N3 — ngày chưa đối soát từ mùng 1 tới hôm qua, tăng dần. */
+            dates: components["schemas"]["SaleDate"][];
+            /**
+             * Format: int64
+             * @description N4 — số đơn giao tận nơi chưa đi. N5 — đơn cả ngày. N6 — đơn trước 08:30.
+             */
+            order_count: number | null;
+            /** @description N5, N6 — mức thường cùng khoảng giờ với order_count, một chữ số thập phân. */
+            usual_orders: string | null;
+            /**
+             * Format: int32
+             * @description N2 — số người khai gần nhất.
+             */
+            worker_count: number | null;
+            /**
+             * Format: int32
+             * @description N2 — số tối thiểu của hôm nay.
+             */
+            minimum_workers: number | null;
+            /** @description N4 — giờ vắng thường ngày cùng thứ (HH:MM), như quiet_from của day-rhythm. */
+            quiet_from: string | null;
+        };
         DailyMinimumOfDay: {
             sale_date: components["schemas"]["SaleDate"];
             /** @description Null khi ngày ấy chưa đặt. */
@@ -8434,6 +8507,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DailyMinimum"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerDayProposals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đề xuất đang bật lúc đọc. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerDayProposals"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -15231,6 +15333,7 @@ export const summaryPeriodCodeValues: ReadonlyArray<FlattenedDeepRequired<compon
 export const channelRevenueGroup_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChannelRevenue"]["group_code"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
 export const periodProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PeriodProposal"]["rule_code"]> = ["R1", "R2", "R3", "R4", "R5", "R6"];
 export const periodProposalParamsGroup_codesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PeriodProposal"]["params"]["group_codes"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
+export const dayProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProposal"]["rule_code"]> = ["N1", "N2", "N3", "N4", "N5", "N6", "N7"];
 export const tableProgressRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableProgressRound"]["status"]> = ["awaiting_counter", "in_kitchen", "kitchen_done"];
 export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceBoardSession"]["service_group"]> = ["serving", "waiting", "no_order"];
 export const overviewUnavailableReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewUnavailable"]["reason"]> = ["daily_minimum_missing", "workers_present_missing"];
