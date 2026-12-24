@@ -118,19 +118,24 @@ fi
 
 # Tập mã có dòng task ở In Progress và ở mục khác. Chỉ đường --list, gate,
 # và --match không tìm thấy file theo mã mới cần phân loại. Awk đọc backlog
-# đúng một lần, rồi bash tra mã trọn vẹn trong hai chuỗi có dấu cách phân cách.
+# và archive đúng một lần, rồi bash tra mã trọn vẹn trong hai chuỗi có dấu cách phân cách.
 active_ids=" "
 other_ids=" "
 if [ "$fast_task_match" -eq 0 ] && [ -f work/backlog.md ]; then
+  books=(work/backlog.md)
+  [ -f work/backlog_archive.md ] && books+=(work/backlog_archive.md)
   while IFS=$'\t' read -r kind id; do
     if [ "$kind" = A ]; then active_ids="$active_ids$id "; else other_ids="$other_ids$id "; fi
   done < <(awk '
-    /^## / { progress = ($0 == "## In Progress") }
+    FNR == 1 { progress = 0; old = (FILENAME == "work/backlog_archive.md") }
+    # T-552: dòng Done cũ đã sang archive. Chỉ dòng đã tick mới đọc, và không bao giờ là In Progress.
+    old { if ($0 !~ /^- \[x\] /) next }
+    !old && /^## / { progress = ($0 == "## In Progress") }
     /^- \[[ x]\] / {
       code = substr($0, 7); sub(/[[:space:]].*$/, "", code)
       if (code != "") print (progress ? "A" : "O") "\t" code
     }
-  ' work/backlog.md)
+  ' "${books[@]}")
 fi
 
 # rules: "<chỉ số file>|a|<pattern>" hoặc "<chỉ số file>|d|<pattern>"

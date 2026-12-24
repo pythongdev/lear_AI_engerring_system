@@ -49,9 +49,14 @@ if ! [[ "$subject" =~ ^([A-Z][A-Z0-9]*-[0-9]+): ]]; then
 fi
 id="${BASH_REMATCH[1]}"
 scope="work/scope/$id.txt"
+# Sổ giữ dòng của mã. Dòng Done cũ đã sang archive (T-552); còn dòng ở backlog thì backlog thắng.
+book=work/backlog.md
+if [ -f work/backlog_archive.md ] && ! grep -Eq "^- \[[ x]\] ${id}([[:space:]]|$)" "$book" 2>/dev/null; then
+  book=work/backlog_archive.md
+fi
 
 if [ -f "$scope" ]; then
-  if [ -f work/backlog.md ] && grep -Eq "^- \[x\] ${id}([[:space:]]|$)" work/backlog.md; then
+  if [ -f "$book" ] && grep -Eq "^- \[x\] ${id}([[:space:]]|$)" "$book"; then
     if rm -- "$scope"; then
       printf 'post-commit: đã xoá %s — %s đã tick và vừa commit.\n' "$scope" "$id"
     else

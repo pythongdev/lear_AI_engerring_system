@@ -232,6 +232,20 @@ same "300 scope: --match --task chấm đúng file" "b.txt" "$(cat "$TMPROOT/mat
 if [ "$elapsed" -le 2 ]; then echo "  ok   300 scope: --match --task trong 2 giây CPU (${elapsed}s)"
 else echo "  FAIL 300 scope: --match --task mất ${elapsed}s CPU > 2s"; fails=$((fails + 1)); fi
 
+# --- T-552: dòng Done cũ sống ở archive. Vắng khỏi backlog không được làm scope cũ sống lại. ---
+printf '## In Progress\n\n- [ ] T-002 đang mở\n\n## Done\n' > "$r/work/backlog.md"
+{
+  printf -- '- [x] T-001 xong từ lâu\n- [x] T-002 lượt trước\n- [ ] T-003 chưa tick\n'
+  for i in $(seq 1 3000); do printf -- '- [x] D-%04d việc khác\n' "$i"; done
+} > "$r/work/backlog_archive.md"
+elapsed="$(cpu_seconds "$TMPROOT/arch.out" in_repo "$r" "$SCRIPT" --list)"
+state_of() { awk -F '\t' -v id="$1" '$2 == id { print $1 }' "$TMPROOT/arch.out"; }
+same "archive có dòng tick: orphan" orphan "$(state_of T-001)"
+same "archive có dòng tick nhưng backlog đang mở: active" active "$(state_of T-002)"
+same "archive chỉ có dòng chưa tick: unknown" unknown "$(state_of T-003)"
+if [ "$elapsed" -le 5 ]; then echo "  ok   archive 3 000 dòng: --list trong 5 giây CPU (${elapsed}s)"
+else echo "  FAIL archive 3 000 dòng: --list mất ${elapsed}s CPU > 5s"; fails=$((fails + 1)); fi
+
 if [ "$fails" -ne 0 ]; then
   echo "check-scope: $fails ca FAIL"; exit 1
 fi

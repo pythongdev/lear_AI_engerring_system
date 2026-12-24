@@ -46,8 +46,8 @@ One fact, one owner. If two files disagree, the owner below wins and the other i
 | The only price function and its test cases | `docs/product/3-be/03-ham-gia.md` |
 | Routes, components, data source of each screen | `docs/product/4-fe/01-khung-fe.md`; measures ADR-102, UI stack ADR-100 |
 | Static page designs — proposals with sample numbers, not a contract | `docs/product/4-fe/thiet_ke/` |
-| State of **every** task | `work/backlog.md` |
-| Long description of a task | `work/backlog.md`; a phase or lane with its own file, and its plan (order, levels, gates): `work/backlog_index.md`; finished tasks: `work/backlog_archive.md`, append only |
+| State of **open** tasks, 30 newest done | `work/backlog.md` |
+| Long description of a task | `work/backlog.md`; a phase or lane with its own file, and its plan (order, levels, gates): `work/backlog_index.md`; finished: `work/backlog_archive.md`, append only |
 | Questions to the shop owner about admin, and the answers | `work/backlog_done/admin-questions.md` §3 |
 | Scope of each task in flight | `work/scope/<ID>.txt`, one file per task, ignored by git (ADR-063) |
 | Recurring problems, lessons | `work/findings.md` |
@@ -211,8 +211,8 @@ Their headers own the rules; a person's escape hatch is `git commit --no-verify`
 - `pre-commit` (Gate 9) refuses staged files that are not all inside **one** task's scope.
 - `post-commit` deletes `work/scope/<ID>.txt` once the task's row is ticked.
 
-Two scripts only print until `--apply`: `./scripts/archive-done.sh` moves ticked, committed rows to *Done*
-and their descriptions to the archive; `./scripts/clean-up.sh` clears finished worktrees, branches and
+Two scripts only print until `--apply`: `./scripts/archive-done.sh` moves ticked, committed rows to *Done*,
+descriptions and old rows to the archive; `./scripts/clean-up.sh` clears finished worktrees, branches and
 scope files, and only the repo owner applies it.
 
 ## 7. Keeping the System Current

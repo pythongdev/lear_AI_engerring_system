@@ -335,5 +335,82 @@ check 'tiêu đề thiếu neo: khối T-262 không bị cuốn theo' grep -Fxq 
 check 'tiêu đề thiếu neo: archive không có T-262 hay T-259' \
   sh -c '! grep -Eq "Nội dung T-(262|259)\\." work/backlog_archive.md'
 
+# T-552: Done chỉ giữ 30 dòng mới nhất; bằng chứng xong là commit mang mã hoặc dòng tick đã ở HEAD.
+long="$tmp/long"
+mkdir -p "$long/work" "$long/scripts"
+cp "$here/archive-done.sh" "$long/scripts/"
+cd "$long" || exit 1
+git init -q
+git config user.name Test
+git config user.email test@example.test
+{
+  printf '%s\n' '## Ready' '' '- [ ] T-900 còn chờ' '' '## In Progress' '' \
+    '- [x] T-501 không commit nào mang mã · [chi tiết](#t-501)' '- [ ] T-502 đang làm' '- [x] T-101 lượt hai' '' '## Done' ''
+  for i in $(seq 1 32); do
+    printf -- '- [x] T-%d xong\n' "$((200 - i))"
+    [ "$i" -ne 31 ] || printf '  dòng nối của T-169\n'
+    [ "$((i % 8))" -ne 0 ] || printf '\n\n'
+  done
+  printf '%s\n' '- [x] T-100 xong · [chi tiết](backlog_archive.md#arc) · [khối](#t-100) · [đang làm](#t-502)' \
+    '- [x] DOC-3b mã lạ' '- [x] T-101 lượt một' '' 'Chân mục.' '' '## Chi tiết — việc cần làm' '' \
+    '<a id="t-501"></a>' '### T-501 — Khối' '' 'Nội dung T-501.' '' \
+    '<a id="t-100"></a>' '### T-100 — Khối' '' 'Nội dung T-100.' '' \
+    '<a id="t-502"></a>' '### T-502 — Khối' '' 'Nội dung T-502, xem [cũ](#t-100).'
+} > work/backlog.md
+printf '%s\n' '# Archive' '' '<a id="chi-tiet-da-xong"></a>' '## Chi tiết — việc đã xong' '' \
+  '<a id="arc"></a>' '### ARC — Cũ' '' 'Xem [T-100](backlog.md#t-100).' > work/backlog_archive.md
+cp work/backlog.md "$tmp/long.b"; cp work/backlog_archive.md "$tmp/long.a"
+output="$(./scripts/archive-done.sh)"
+check 'Done dài, chưa commit: không dòng nào được chuyển, nêu số bị giữ' \
+  has 'Dòng Done cũ sang archive: 0 dòng, giữ 30 dòng mới nhất; 5 dòng quá mức nhưng chưa commit nên ở lại'
+check 'dòng tick chưa commit: giữ kèm lý do' has 'T-501 — chưa có commit mang mã, dòng tick cũng chưa commit'
+git add -A
+git -c core.hooksPath=/dev/null commit -qm 'nền: sổ có dòng tick, subject không mang mã'
+output="$(./scripts/archive-done.sh)"
+check 'Done dài: chạy thử nêu số dòng' has 'Dòng Done cũ sang archive: 5 dòng, giữ 30 dòng mới nhất'
+check 'Done dài: chạy thử không đổi file nào' \
+  sh -c 'cmp -s work/backlog.md "$1" && cmp -s work/backlog_archive.md "$2"' sh "$tmp/long.b" "$tmp/long.a"
+output="$(./scripts/archive-done.sh --apply)"
+check 'Done dài: tóm tắt' has '1 dòng, 2 khối đã chuyển'
+done_rows="$(awk '/^## /{d=($0=="## Done")} d && /^- /{print $3}' work/backlog.md)"
+want_rows="$(echo T-501; for i in $(seq 1 29); do echo "T-$((200 - i))"; done)"
+check 'Done dài: 30 dòng mới nhất, việc vừa xong đứng đầu, cùng dòng T-101 bị giữ' test "$done_rows" = "$want_rows"$'\n'T-101
+cat > "$tmp/long.want" <<'EOF'
+# Archive
+
+<a id="done-roi-so"></a>
+## Dòng *Done* đã rời sổ việc, từ 2026-12-24
+
+- [x] T-170 xong
+- [x] T-169 xong
+  dòng nối của T-169
+- [x] T-168 xong
+- [x] T-100 xong · [chi tiết](#arc) · [khối](#t-100) · [đang làm](backlog.md#t-502)
+- [x] DOC-3b mã lạ
+
+<a id="chi-tiet-da-xong"></a>
+EOF
+check 'mã còn dòng tick bị giữ ở In Progress: dòng Done của nó cũng ở lại' \
+  test "$(grep -c '^- \[x\] T-101 ' work/backlog.md)" -eq 2
+check 'Done dài: phần cũ sang archive đúng thứ tự, đúng link' \
+  sh -c 'head -n 13 work/backlog_archive.md | cmp -s - "$1"' sh "$tmp/long.want"
+head -n 13 work/backlog_archive.md | diff -u "$tmp/long.want" - || true
+check 'link cũ của archive tới khối vừa sang thì trỏ tại chỗ' grep -Fq 'Xem [T-100](#t-100).' work/backlog_archive.md
+check 'link ở lại tới khối vừa đi' grep -Fq 'xem [cũ](backlog_archive.md#t-100)' work/backlog.md
+check 'Done dài: không còn hai dòng trống liền nhau trong Done' \
+awk '/^## /{d=($0=="## Done")} d && $0=="" && p {bad=1} {p=($0=="")} END{exit bad}' work/backlog.md
+cp work/backlog.md "$tmp/long.b"; cp work/backlog_archive.md "$tmp/long.a"
+output="$(./scripts/archive-done.sh --apply)"
+check 'Done dài: lần hai không chuyển gì' has '0 dòng, 0 khối đã chuyển'
+check 'Done dài: lần hai không đổi byte' \
+  sh -c 'cmp -s work/backlog.md "$1" && cmp -s work/backlog_archive.md "$2"' sh "$tmp/long.b" "$tmp/long.a"
+git add -A
+git -c core.hooksPath=/dev/null commit -qm 'nền: sau lượt một'
+sed 's/^- \[x\] T-501/- [x] T-600 vừa xong\n&/' work/backlog.md | awk '{gsub(/\\n/,"\n")}1' > "$tmp/x" && mv "$tmp/x" work/backlog.md
+output="$(./scripts/archive-done.sh --apply)"
+check 'lượt sau: dòng mới rời sổ đứng trên các dòng rời trước' \
+  test "$(awk '/^## /{d=/rời sổ/} d && /^- /{print $3}' work/backlog_archive.md | head -2 | tr '\n' ' ')" = 'T-171 T-170 '
+check 'lượt sau: chỉ có một mục dòng rời sổ' test "$(grep -c 'id="done-roi-so"' work/backlog_archive.md)" -eq 1
+
 if [ "$fails" -eq 0 ]; then echo 'archive-done.test: PASS'; exit 0; fi
 echo "archive-done.test: FAIL — $fails ca"; exit 1

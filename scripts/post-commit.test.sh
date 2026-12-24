@@ -53,6 +53,14 @@ check 'chưa tick: commit thật thoát 0 và giữ scope' test -f work/scope/CH
 check 'chưa tick: in lý do task nhiều commit' contains 'dòng của CHAT-17 chưa tick [x] (task nhiều commit)'
 check 'chưa tick: scope mã khác còn nguyên' test -f work/scope/T-12.txt
 
+printf '%s\n' '- [x] T-13 xong từ lâu' '- [x] CHAT-17 lượt cũ' > work/backlog_archive.md
+printf 'scope\n' > work/scope/T-13.txt
+commit_case 'T-13: sửa thêm việc đã rời sổ'
+check 'dòng tick ở archive (T-552): xoá scope' test ! -e work/scope/T-13.txt
+commit_case 'CHAT-17: lát hai của việc mở lại'
+check 'archive có dòng tick nhưng backlog còn mở: giữ scope' test -f work/scope/CHAT-17.txt
+rm work/backlog_archive.md
+
 commit_case 'ghi thay đổi không mang mã'
 check 'subject không mã: commit thật thoát 0 và hook im lặng' silent
 check 'subject không mã: scope khác còn nguyên' test -f work/scope/T-12.txt
