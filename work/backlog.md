@@ -127,6 +127,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-553 **`npm ci` ở `fe/` cảnh báo hai gói có script cài chưa ai xét** — L1, Claude tự làm 2026-12-24 theo lời chủ repo · [chi tiết](#t-553); **xong 2026-12-24**: chặn script cài của `fsevents` và `unrs-resolver`, cả hai đã có bản dựng sẵn
 - [x] T-551 **Trang Quản lý hôm nay chưa giống bản thử Tổng quan v3** — L1 · Opus (FE), Claude, chủ repo yêu cầu 2026-12-24, trên các khối TQ3-01…TQ3-04 · [chi tiết](#t-551); **xong 2026-12-24**: mười hai khối theo thứ tự v3, lane TQ3 đổi đích sang `/chu-quan/hom-nay`
 - [x] TQ3-04 **Tổng quan chưa cho thấy ai đã đến và thời tiết hôm nay, ngày mai** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-03, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-04); **xong 2026-12-23**: khối Con người, khối Thời tiết, gỡ thẻ Người đang làm
 - [x] TQ3-03 **Nguyên liệu ở Tổng quan chưa chia phải mua ngay · mua thêm · đủ dùng** — L1, Codex làm, Claude duyệt, đủ API, sau TQ3-02, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-tong-quan-v3.md#tq3-03); **xong 2026-12-23**: khối Nguyên liệu ba nhóm, ngăn bốn lọc ba dạng
@@ -351,6 +352,19 @@ dev đang chạy ở cổng 5433, tiến trình `make dev` của chủ repo.
 - A2 — Một lệnh dựng môi trường riêng, chạy cả ba và dọn sạch; đỏ khi cài lại lỗi của T-517 hoặc T-518.
 - A3 — Chạy được trong lúc `make dev` đang chạy: cổng và database riêng. Hỏng giữa chừng vẫn dọn hết tiến trình và container nó tạo.
 - A4 — Bước nào hỏng thì in tên luồng, tên bước, điều mong đợi, điều thấy, và chỗ để ảnh chụp.
+
+<a id="t-553"></a>
+### T-553 — Xét script cài của `fsevents` và `unrs-resolver`
+
+Chủ repo 2026-12-24 dán cảnh báo `install-scripts` của `npm ci`: *"hãy fix"*. Claude, worktree `../lean_wt/T-553`, nền `a8c981da`. Chưa có người duyệt độc lập.
+Chọn chặn (`allowScripts: false` ở `fe/package.json`), không cho phép: hai gói đã kèm bản dựng sẵn, script chỉ dùng khi thiếu bản ấy.
+
+Acceptance:
+- A1 — `npm ci` không còn cảnh báo `install-scripts`, trên máy này và ở `node:24-slim`.
+- A2 — Hai gói vẫn nạp được khi script bị chặn; `./scripts/gate.sh --full` xanh (có lint, test, build FE).
+
+**Đã kiểm (2026-12-24).** A1 → `npm ci` thoát 0 ở cả hai nơi, không còn dòng `install-scripts`. A2 → `require` được `unrs-resolver` trên cả hai, `fsevents` trên
+macOS; gate xanh. Còn lời báo `eslint@9.39.5` hết hỗ trợ: không thuộc việc này. Log: `../lean_wt/_claude_logs/T-553/`.
 
 <a id="t-550"></a>
 ### T-550 — Vá thư viện frontend theo `npm audit`
