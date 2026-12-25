@@ -14,16 +14,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { NganDay } from "@/components/shared/ngan-day";
 
-import { useToiThieuNgay, useTongQuan } from "./du-lieu-tong-quan";
+import { useTongQuan } from "./du-lieu-tong-quan";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useViec } from "./du-lieu-giao-viec";
 import { usePhien } from "@/lib/auth/session";
-import { congNgay } from "@/components/shared/du-lieu-bao-nghi";
 import {
   canLamBayGio, loiDaBiet, loiDocHomNay, mucDu, neoKhoi, phaTu, tabNguyenLieu, tenThoiTiet, tinSong,
-  useBaoNghiSapToi, useCongNgay, useDaBiet, useGhiNhanhCuoiBuoi, useNhipNgay, useSoTienCong, useThoiTiet, useTinGioDen, tienCongXong,
-  viecHomNay,
+  useBaoNghiSapToi, useCongNgay, useDaBiet, useGhiNhanhCuoiBuoi, useNhipNgay, useThoiTiet, useTinGioDen,
+  viecHomNay, type MaViecCuoi,
 } from "./du-lieu-hom-nay";
 import { BaBuoc, DanhSachCanLam, DauTheNguoi, NguyenLieuTab, TheHieuQua, ViecGiaoTick, cacBuoc } from "./hom-nay-the";
 import { ThuTuDongNgay, TraLuong, type BuocDong } from "./cuoi-buoi";
@@ -44,6 +43,7 @@ import { LoiLaiNgay } from "./loi-lai-ngay";
 import { LucNay } from "./luc-nay";
 import { NguyenLieuNgay } from "./nguyen-lieu-ngay";
 import { KhoiBanHang, KhoiCuoiBuoi, KhoiKy, KhoiLoiLai, KhoiNguoiViec, KhoiNguyenLieu } from "./sau-khoi";
+import { useDiLam, useViecCuoiBuoi } from "./viec-cuoi-buoi";
 import { ThoiTietNgay } from "./thoi-tiet-ngay";
 import { TongKetKy } from "./tong-ket-ky";
 import { voTrang } from "./khung-trang";
@@ -87,14 +87,12 @@ export function TrangHomNay() {
   // QLN-13: ghi nhanh chưa xong của ngày bán (cửa đọc cuối buổi, ADR-164 điểm 5) — cho dòng nhắc ở pha Cuối buổi.
   const ghiCuoi = useGhiNhanhCuoiBuoi(ngay);
   // QLN-15: nhịp ngày của ngày bán (ADR-165).
-  // QLN-14: phần tiền công chỉ cho phiên chủ quán; thời tiết mai và sổ tiền công cho dấu xong của các bước đóng ngày.
+  // QLN-14: phần tiền công chỉ cho phiên chủ quán. HNG-02: dấu xong của các bước đóng ngày đọc cùng chỗ với dải năm số.
   const phien = usePhien();
-  const laChuQuan = !!phien.data?.ok && phien.data.data.is_owner;
-  const ttMai = useThoiTiet(ngay ? congNgay(ngay, 1) : undefined);
-  const toiThieuMai = useToiThieuNgay(ngay ? congNgay(ngay, 1) : undefined);
+  const vai = phien.data?.ok ? phien.data.data.is_owner : undefined, laChuQuan = vai === true;
+  const diLam = useDiLam(ngay), viecCuoi = useViecCuoiBuoi(ngay, vai).ds;
   // QLN-17: thời tiết hôm nay cho dòng *Cần làm bây giờ* (cùng khoá với dải ở Việc giao).
   const ttNay = useThoiTiet(ngay);
-  const soTien = useSoTienCong(ngay, laChuQuan);
   const [moNguoi, setMoNguoi] = useState(false);
   const [nganMai, setNganMai] = useState<MaNganMai | null>(null);
   const [moKho, setMoKho] = useState(false);
@@ -109,7 +107,7 @@ export function TrangHomNay() {
   const baoNghiSong = (baoNghi.data?.leave_notices ?? []).filter((b) => b.cancelled_at === null);
   const viecNgay = viec.data ? viecHomNay(viec.data.assigned_tasks, ngayBan) : [];
   const supply = tongKet.data?.supply ?? [];
-  const nguoiChuaTick = hoSo.data && cong.data ? nguoi.filter((n) => !congSong.some((o) => o.worker_person_id === n.person_id)) : null;
+  const nguoiChuaTick = diLam.chuaTick ?? null;
   const chuaTick = nguoiChuaTick ? nguoiChuaTick.length : null;
   // QLN-17: số cho các dòng của *Cần làm bây giờ* — chỉ đếm dòng, so ngưỡng ngày đủ.
   const tinNgay = [...tinSong(gioDen.data?.arrival_notices ?? []).values()];
@@ -119,19 +117,17 @@ export function TrangHomNay() {
   const wNay = ttNay.data?.weather_day;
   const tenTroi = wNay && wNay.codes.length > 0 ? wNay.codes.map((m) => tenThoiTiet[m]).join(", ") : null;
   // Dấu xong chỉ khi có số backend; bước chưa có cửa đọc để null (dòng §2 của route).
+  const xong = (ma: MaViecCuoi) => viecCuoi?.find((v) => v.ma === ma)?.xong ?? null;
   const buocDong: BuocDong[] = [
-    { ma: "tick", nd: "Tick có đi làm cho từng người", sub: "kèm giờ đến nếu muốn", den: neoKhoi.nguoi, xong: chuaTick === null ? null : chuaTick === 0 },
-    { ma: "viec", nd: "Đánh dấu việc giao đã xong", sub: "việc chưa xong chuyển sang mai hay bỏ", den: neoKhoi.viec,
-      xong: viec.data ? viecNgay.every((v) => v.done) : null },
-    { ma: "ghi", nd: "Xem lại ghi nhanh hôm nay", sub: "", den: neoKhoi.cuoi, xong: ghiCuoi.data ? ghiCuoi.data.notes.length === 0 : null },
-    ...(laChuQuan ? [{ ma: "luong", nd: "Điền tiền công", sub: "trước khi đếm két", den: "#tra-luong",
-      xong: soTien.data ? tienCongXong(soTien.data, ngayBan) : null }] : []),
+    { ma: "tick", nd: "Tick có đi làm cho từng người", sub: "kèm giờ đến nếu muốn", den: neoKhoi.nguoi, xong: xong("tick") },
+    { ma: "viec", nd: "Đánh dấu việc giao đã xong", sub: "việc chưa xong chuyển sang mai hay bỏ", den: neoKhoi.viec, xong: xong("viec") },
+    { ma: "ghi", nd: "Xem lại ghi nhanh hôm nay", sub: "", den: neoKhoi.cuoi, xong: xong("ghi") },
+    ...(laChuQuan ? [{ ma: "luong", nd: "Điền tiền công", sub: "trước khi đếm két", den: "#tra-luong", xong: xong("luong") }] : []),
     { ma: "ket", nd: "Đếm két và đối soát ngày", sub: "xem ở Tổng kết ngày", den: "/chu-quan/tong-ket", xong: null },
     { ma: "nl", nd: "Ghi nguyên liệu nhập hôm nay", sub: "Khoản chi → Kho", den: "/chu-quan/khoan-chi", xong: null },
-    { ma: "tt", nd: "Ghi thời tiết ngày mai", sub: "hiện ở việc giao ngày mai", den: neoKhoi.tt, xong: ttMai.data ? ttMai.data.weather_day !== null : null },
-    { ma: "min", nd: "Đặt số tối thiểu cho mai", sub: "bánh và người, ở khối Chuẩn bị ngày mai", den: neoKhoi.mai,
-      xong: toiThieuMai.data ? toiThieuMai.data.daily_minimum !== null : null },
-    { ma: "gui", nd: "Gửi giờ đến ngày mai", sub: "ở khối Con người", den: neoKhoi.nguoi, xong: null },
+    { ma: "tt", nd: "Ghi thời tiết ngày mai", sub: "hiện ở việc giao ngày mai", den: neoKhoi.tt, xong: xong("tt") },
+    { ma: "min", nd: "Đặt số tối thiểu cho mai", sub: "bánh và người, ở khối Chuẩn bị ngày mai", den: neoKhoi.mai, xong: xong("min") },
+    { ma: "gui", nd: "Gửi giờ đến ngày mai", sub: "ở khối Con người", den: neoKhoi.nguoi, xong: xong("gui") },
   ];
   const dong = canLamBayGio({
     pha,
@@ -149,16 +145,14 @@ export function TrangHomNay() {
   });
 
   const chuNguoi = [
-    gioDen.data && hoSo.data && `${tinNgay.length - chuaXacNhan.length}/${nguoi.length} người đã xác nhận giờ đến`,
+    gioDen.data && hoSo.data && `${tinNgay.length - chuaXacNhan.length}/${(diLam.ds ?? nguoi).length} người đã xác nhận giờ đến`,
     chuaTick !== null && (chuaTick === 0 ? "đã tick đủ" : `${chuaTick} chưa tick`),
   ].filter(Boolean).join(", ");
   const viecXong = viecNgay.filter((v) => v.done).length;
 
-  // Bước máy đếm được: `null` ở các bước này là nguồn chưa đọc được, khác ba bước chưa có cửa đọc.
-  const buocDem = buocDong.filter((b) => !["ket", "nl", "gui"].includes(b.ma)).map((b) => b.xong);
-
   // Sáu khối theo ADR-184; hai cột là hai khối DOM nên trình đọc màn hình vẫn đọc đúng thứ tự của điện thoại.
   return <main className={`${voTrang} @container max-w-6xl space-y-4`}>
+    <KhungAnHien pha={d ? pha : null} daDoc={!tongQuan.isPending} ngay={ngay} laChuQuan={vai}>
     <DauTrang ten="Quản lý hôm nay" />
     {!d && <DocNguon q={tongQuan} ten="ngày bán">{() => null}</DocNguon>}
     {d && tongQuan.isError && <Alert role="alert"><AlertDescription>
@@ -167,7 +161,6 @@ export function TrangHomNay() {
     </AlertDescription></Alert>}
     <BaoGioDen ds={gioDen.data?.arrival_notices} />
 
-    <KhungAnHien pha={d ? pha : null} daDoc={!tongQuan.isPending}>
     {d && <>
       <Khoi id="s-now" ma="CanLamBayGio" ten="Cần làm bây giờ" nhan={dong.length > 0 && <NhanKhoi kieu="info">{dong.length} dòng</NhanKhoi>}>
         <DanhSachCanLam dong={dong} />
@@ -206,11 +199,11 @@ export function TrangHomNay() {
       </div>
       <div className="min-w-0 space-y-2 sm:space-y-4">
         <KhoiLoiLai><LoiLaiNgay /></KhoiLoiLai>
-        <KhoiCuoiBuoi buoc={d ? buocDem : null} ghiChuaXong={ghiCuoi.data ? ghiCuoi.data.notes.length : null}>
+        <KhoiCuoiBuoi ghiChuaXong={ghiCuoi.data ? ghiCuoi.data.notes.length : null}>
           {d && <Khoi id="s-cuoi" ma="CuoiBuoi" ten="Cuối buổi" tom="Các bước đóng ngày, ghi nhanh chưa xong, tiền công">
             <ThuTuDongNgay buoc={buocDong} />
             <GhiNhanhCuoiBuoi ngayBan={ngayBan} />
-            <div id="tra-luong" className="scroll-mt-4"><TraLuong ngayBan={ngayBan} laChuQuan={laChuQuan} /></div>
+            <div id="tra-luong" className="scroll-mt-2"><TraLuong ngayBan={ngayBan} laChuQuan={laChuQuan} /></div>
           </Khoi>}
           <ChuanBiNgayMai tongQuan={tongQuan} mo={nganMai} doiMo={setNganMai} />
           <ThoiTietNgay />

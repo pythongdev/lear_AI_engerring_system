@@ -697,7 +697,7 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
     } });
     const v = await vungCuoi();
     const ds = within(await v.findByRole("list", { name: "Các bước đóng ngày" }));
-    await waitFor(() => expect(v.getByText("2/6 bước có dấu đã xong")).toBeTruthy());
+    await waitFor(() => expect(v.getByText("3/7 bước có dấu đã xong")).toBeTruthy());
     const buoc = ds.getAllByRole("listitem");
     expect(buoc).toHaveLength(9);
     const trangThai = (ten: string) => within(buoc.find((b) => b.textContent?.includes(ten))!);
@@ -706,6 +706,8 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
     expect(trangThai("Xem lại ghi nhanh").getByText("Đã xong")).toBeTruthy();
     expect(trangThai("Điền tiền công").getByText("Đã xong")).toBeTruthy();
     expect(trangThai("Ghi thời tiết ngày mai").getByText("Chưa xong")).toBeTruthy();
+    // HNG-02: việc gửi giờ đến nay biết được từ tin của ngày mai (bản giả trả cùng hai tin cho mọi ngày).
+    expect(trangThai("Gửi giờ đến ngày mai").getByText("Đã xong")).toBeTruthy();
     expect(trangThai("Đếm két").queryByText(/xong/)).toBeNull();
     expect(trangThai("Đếm két").getByRole("link").getAttribute("href")).toBe("/chu-quan/tong-ket");
     // TQ3-14 A4: đọc được số của ngày mai nên biết xong hay chưa.

@@ -192,7 +192,12 @@ biểu đồ hẹp hơn 44 px (đã biết từ v3). Chiều dài 390 px mở s�
 *Suy ra của Claude, chưa phải lời* (F-004): người báo nghỉ hôm nay không nằm trong mẫu của ô *Người* và không bị nhắc tick. Hôm nay trang vẫn đếm họ, nên ngày
 nào có người nghỉ thì bước *Tick có đi làm* không bao giờ xong. Việc thứ bảy (tin giờ đến) trước nay để *máy không biết*; nay tính được từ tin của ngày mai.
 
-**Phiên.** L1 · Sonnet high, sau HNG-01. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau HNG-01. **Nhận việc.** Claude Opus 5.6, nhánh `HNG`, gốc `b2d28f36`.
+
+**Đã làm 2026-12-25.** Lúc này ô *Mua ngay* tới phần `nguyen-lieu`; HNG-03 đổi sang `nl-gap`. Tóm tắt *Người và việc* đếm cùng mẫu với dải. Ngày bán và vai do trang đưa
+xuống qua `useNgayTrang`: component nào tự nghe nguồn thì vẽ lại ở nhịp khác và gọi thừa một lượt đọc, nên phần mới nào cần ngày bán ở nhãn, tóm tắt hay dải thì dùng hook ấy.
+Nhãn lúc của ngày cạnh nút *Hiện cả 6 khối* (bản mẫu vẽ) để HNG-05, vì khối *Bán hàng* đang mang nhãn ấy. Bằng chứng: `dai-nam-so.test.tsx`; chạy trang thật ở 320 · 360 · 390 ·
+1280 px: không tràn, khối nằm cách dải đúng 8 px (`../lean_wt/_claude_logs/HNG/dai.mjs`).
 
 <a id="hng-03"></a>
 ## HNG-03 — Khối *Nguyên liệu*: mua ngay, mua thêm, đủ dùng, tiền

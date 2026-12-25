@@ -170,7 +170,7 @@ function TienDo({ d }: { d: TongQuan }) {
   const [mo, setMo] = useState(false);
   const t = d.sales_progress;
   const co = t.status === "available";
-  return <div id={khoiLucNay.toiThieu} className="scroll-mt-4">
+  return <div id={khoiLucNay.toiThieu} className="scroll-mt-2">
     <DongMoNgan onClick={() => setMo(true)}
       chinh={co ? `Bánh và trứng đã ra: ${t.served_banh} / ${t.minimum_banh}` : t.name}
       phu={co ? "Số sau là số tối thiểu của ngày" : lyDoChuaCo[t.reason]}
@@ -234,7 +234,7 @@ export function LucNay() {
   const chuaCoBan = bang.isError ? "Chưa đọc được tình hình bàn" : "Đang đọc tình hình bàn…";
   const thieu = d?.missing_portions.rows.filter((r) => r.quantity > 0);
   return <KhoiNgay id="luc-nay" ma="LucNay" ten="Lúc này" nhanChung tom={!b ? chuaCoBan : `${dangAn} bàn đang ăn, còn thiếu ${thieuBan!.banh} bánh`} nhan={pha && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>}>
-    <div id={khoiLucNay.conThieu} className="scroll-mt-4 space-y-3">
+    <div id={khoiLucNay.conThieu} className="scroll-mt-2 space-y-3">
       {bang.isPending && <p role="status" className={leTrong}>Đang đọc tình hình bàn…</p>}
       {bang.isError && <LoiNguon>{b ? `Không đọc được tình hình bàn mới. Đang hiện bản đọc lúc ${gioPhut(b.read_at)}.`
         : "Chưa đọc được tình hình bàn, nên chưa biết bao nhiêu bàn đang ăn."}</LoiNguon>}

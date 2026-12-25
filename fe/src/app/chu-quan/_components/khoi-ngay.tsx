@@ -40,8 +40,8 @@ export function KhoiNgay({ id, ma, ten, tenPhan, nhan, nhanChung = false, tom, c
   const trong = useTrongKhoi();
   if (trong && PHAN_CUA_KHOI[trong.ma].includes(id))
     return <PhanGap id={id} ma={ma} ten={tenPhan ?? ten} nhan={nhanChung ? undefined : nhan} tom={tom}>{children}</PhanGap>;
-  if (trong) return <div id={id === trong.ma ? undefined : id} data-component={ma} className="min-w-0 scroll-mt-4">{children}</div>;
-  return <section id={id} aria-labelledby={idTen} data-component={ma} className={cn("min-w-0 scroll-mt-4", className)}>
+  if (trong) return <div id={id === trong.ma ? undefined : id} data-component={ma} className="min-w-0 scroll-mt-2">{children}</div>;
+  return <section id={id} aria-labelledby={idTen} data-component={ma} className={cn("min-w-0 scroll-mt-2", className)}>
     <div className={`mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 ${leChu}`}>
       <h2 id={idTen} className="text-xl font-semibold">{ten}</h2>
       {nhan}

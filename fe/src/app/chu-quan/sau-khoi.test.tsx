@@ -159,7 +159,7 @@ describe("A5 — phần chưa mở thì chưa gọi cửa riêng của nó", () 
   it("lúc đang bán không đọc đánh giá; mở phần Hiệu quả từng người mới đọc; nhãn và tóm tắt vẫn đủ số", async () => {
     const goi = luc(DANG_BAN, { "/owner-period-summary": tongKet({ current: soKy({ staff: [nhanSu(2, { display_name: "Chị Lan" })] }) }), "/staff-reviews": { staff_reviews: [] } });
     await daDoc();
-    await waitFor(() => expect(matNgoai("Người và việc")).toMatch(/Thiếu 2 người.*2\/4 có mặt · việc giao xong 1\/2/));
+    await waitFor(() => expect(matNgoai("Người và việc")).toMatch(/Thiếu 2 người.*2\/3 có mặt · việc giao xong 1\/2/));
     expect(dem(goi, "/staff-reviews")).toHaveLength(0);
     fireEvent.click(nut("Người và việc"));
     expect(dem(goi, "/staff-reviews")).toHaveLength(0);

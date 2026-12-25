@@ -76,6 +76,34 @@ export function viecHomNay(viec: ViecNgay[], ngay: string) {
   return viec.filter((v) => v.hidden_at === null && typeof v.due_at === "string" && ngayCuaMoc(v.due_at) === ngay);
 }
 
+// ---- HNG-02: ai đi làm một ngày, và bảy việc cuối buổi. ----
+type NguoiLam = { person_id: number };
+export const coODiLam = (cong: K["AttendanceDay"][], person_id: number, ngay: string) =>
+  cong.some((o) => o.worker_person_id === person_id && o.cancelled_at === null && o.work_date === ngay);
+/** Người đi làm ngày `ngay`: mọi người trừ ai có báo nghỉ còn hiệu lực của ngày ấy. Báo nghỉ mà vẫn được tick thì là có đi làm (suy ra của Claude 2026-12-25). */
+export function nguoiDiLam<T extends NguoiLam>(nguoi: T[], nghi: K["LeaveNotice"][], ngay: string, cong: K["AttendanceDay"][] = []) {
+  return nguoi.filter((n) => coODiLam(cong, n.person_id, ngay) || !nghi.some((b) => b.person_id === n.person_id && b.cancelled_at === null && b.leave_date === ngay));
+}
+export type MaViecCuoi = "tick" | "viec" | "ghi" | "luong" | "tt" | "min" | "gui";
+export type ViecCuoi = { ma: MaViecCuoi; /** `null`: chưa đọc được nguồn của việc này. */ xong: boolean | null };
+/** Chỗ duy nhất đếm bảy việc cuối buổi (HNG-02 A2). Nguồn chưa đọc được là `undefined`. Phiên không phải chủ quán thì không có việc tiền công. */
+export function bayViecCuoiBuoi(v: {
+  ngay: string; mai: string; laChuQuan: boolean | undefined; nguoi?: NguoiLam[]; cong?: K["AttendanceDay"][]; nghi?: K["LeaveNotice"][]; viec?: ViecNgay[];
+  ghiChuaXong?: number; soTien?: SoTienCong; troiMai?: K["WeatherDayRead"]; toiThieuMai?: { daily_minimum: unknown }; gioDenMai?: TinGioDen[];
+}): ViecCuoi[] {
+  const { nguoi, cong, nghi } = v;
+  const tinMai = v.gioDenMai && tinSong(v.gioDenMai);
+  return [
+    { ma: "tick", xong: nguoi && cong && nghi ? nguoiDiLam(nguoi, nghi, v.ngay, cong).every((n) => coODiLam(cong, n.person_id, v.ngay)) : null },
+    { ma: "viec", xong: v.viec ? viecHomNay(v.viec, v.ngay).every((x) => x.done) : null },
+    { ma: "ghi", xong: v.ghiChuaXong === undefined ? null : v.ghiChuaXong === 0 },
+    ...(v.laChuQuan === false ? [] : [{ ma: "luong", xong: v.soTien ? tienCongXong(v.soTien, v.ngay) : null } as const]),
+    { ma: "tt", xong: v.troiMai ? v.troiMai.weather_day !== null : null },
+    { ma: "min", xong: v.toiThieuMai ? v.toiThieuMai.daily_minimum !== null : null },
+    { ma: "gui", xong: nguoi && nghi && tinMai ? nguoiDiLam(nguoi, nghi, v.mai).every((n) => tinMai.has(n.person_id)) : null },
+  ];
+}
+
 // ---- Cần làm bây giờ: chỉ các luật cố định của phiếu QLN-10, trên dữ liệu đã đọc. ----
 // QLN-17: mỗi dòng thêm loại (biểu tượng + màu, luôn kèm chữ), dòng phụ và chữ nút theo bản thiết kế; thêm dòng
 // *chưa xác nhận giờ đến*, *nguyên liệu dưới 1 ngày* và *thời tiết hôm nay*.

@@ -5,13 +5,12 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
-import { KhoiLon } from "./an-hien";
+import { KhoiLon, useNgayTrang } from "./an-hien";
 import { NhanNguoi } from "./con-nguoi";
 import { cauKenhGiam } from "./doanh-thu-ngay";
 import { useViec } from "./du-lieu-giao-viec";
-import { nhanLuc, useCongNgay, useNhipNgay, viecHomNay } from "./du-lieu-hom-nay";
+import { nhanLuc, useNhipNgay, viecHomNay } from "./du-lieu-hom-nay";
 import { useLoiLai } from "./du-lieu-loi-lai";
-import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { lyDoChuaCo, usePha, useTongQuan } from "./du-lieu-tong-quan";
 import { useBangVanHanh } from "./du-lieu-van-hanh";
@@ -22,6 +21,7 @@ import { demThieu, soDoBan } from "./luc-nay";
 import { nhomMua } from "./nguyen-lieu-ngay";
 import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
 import { kyTheoUrl, tenKy } from "./tong-ket-ky";
+import { useDiLam, useViecCuoiBuoi } from "./viec-cuoi-buoi";
 import { useViecNgayMai } from "./viec-ngay-mai";
 
 type Nguon = { data?: unknown; isError: boolean };
@@ -51,19 +51,17 @@ export function KhoiNguyenLieu({ children }: { children: ReactNode }) {
 }
 
 export function KhoiNguoiViec({ children }: { children: ReactNode }) {
-  const tongQuan = useTongQuan(), d = tongQuan.data, ngay = d?.sale_date;
-  const hoSo = useHoSoNhanVien(), cong = useCongNgay(ngay), viec = useViec();
-  const nguoi = hoSo.data?.staff_profiles;
-  const coMat = nguoi && cong.data && ngay ? nguoi.filter((n) => cong.data.attendance_days.some((o) => o.worker_person_id === n.person_id && o.cancelled_at === null && o.work_date === ngay)).length : null;
+  const tongQuan = useTongQuan(), d = tongQuan.data, { ngay } = useNgayTrang();
+  const viec = useViec(), diLam = useDiLam(ngay);
   const ds = viec.data && ngay ? viecHomNay(viec.data.assigned_tasks, ngay) : null;
   return <KhoiLon ma="ng" cn="NguoiVaViec" ten="Người và việc" nhan={d && <NhanNguoi d={d} />} tom={<Tom so={<>
-    {coMat === null ? chuaDoc("ai có mặt", tongQuan, hoSo, cong) : `${coMat}/${nguoi!.length} có mặt`} · {ds === null ? chuaDoc("việc giao", tongQuan, viec).toLowerCase()
+    {!diLam.ds ? chuaDoc("ai có mặt", tongQuan, ...diLam.nguon) : `${diLam.ds.length - diLam.chuaTick!.length}/${diLam.ds.length} có mặt`} · {ds === null ? chuaDoc("việc giao", tongQuan, viec).toLowerCase()
       : ds.length === 0 ? "không có việc giao" : `việc giao xong ${ds.filter((v) => v.done).length}/${ds.length}`}</>} />}>{children}</KhoiLon>;
 }
 
 export function KhoiBanHang({ children }: { children: ReactNode }) {
   const tongQuan = useTongQuan(), d = tongQuan.data, pha = usePha();
-  const ky = useTongKetKy("day"), bang = useBangVanHanh(), nhip = useNhipNgay(d?.sale_date);
+  const ky = useTongKetKy("day"), bang = useBangVanHanh(), nhip = useNhipNgay(useNgayTrang().ngay);
   const k = ky.data, b = bang.data;
   const dangAn = b && soDoBan(b).filter((x) => x.trangThai !== "trong").length;
   const thieu = b && demThieu(b.sessions);
@@ -84,7 +82,7 @@ export function KhoiBanHang({ children }: { children: ReactNode }) {
 }
 
 export function KhoiLoiLai({ children }: { children: ReactNode }) {
-  const tongQuan = useTongQuan(), q = useLoiLai(tongQuan.data?.sale_date), x = q.data;
+  const tongQuan = useTongQuan(), q = useLoiLai(useNgayTrang().ngay), x = q.data;
   const thieu = x ? [...new Set(x.lines.flatMap((d) => d.status === "missing" ? d.missing_names : []))] : [];
   return <KhoiLon ma="lai" cn="LoiLaiNgay" ten="Lời lãi" nhan={x && <NhanLoiLai x={x} />} tomKhiAn tom={<Tom
     so={!x ? chuaDoc("lời lãi", tongQuan, q) : x.revenue_vnd === 0 ? `Dự tính chi ${tien(x.expense_total_vnd)} cả ngày`
@@ -92,10 +90,9 @@ export function KhoiLoiLai({ children }: { children: ReactNode }) {
     co={[thieu.length > 0 && `Chưa trừ được ${tenGon(thieu, "tên")}`, x && x.supplies.unassigned_purchases.length > 0 && "Có khoản mua chưa ghi là thứ gì"]} />}>{children}</KhoiLon>;
 }
 
-/** `buoc`: các bước đóng ngày mà máy đếm được; `null` là nguồn của bước chưa đọc được. */
-export function KhoiCuoiBuoi({ buoc, ghiChuaXong, children }: { buoc: (boolean | null)[] | null; ghiChuaXong: number | null; children: ReactNode }) {
-  const mai = useViecNgayMai(useTongQuan().data?.sale_date);
-  const dem = !buoc ? null : buoc.some((x) => x === null) ? "Đóng ngày –, chưa đọc đủ" : `Đóng ngày xong ${buoc.filter(Boolean).length}/${buoc.length} bước máy đếm được`;
+export function KhoiCuoiBuoi({ ghiChuaXong, children }: { ghiChuaXong: number | null; children: ReactNode }) {
+  const { ngay, laChuQuan } = useNgayTrang(), mai = useViecNgayMai(ngay), buoc = useViecCuoiBuoi(ngay, laChuQuan).ds;
+  const dem = !buoc ? null : buoc.some((x) => x.xong === null) ? "Đóng ngày –, chưa đọc đủ" : `Đóng ngày xong ${buoc.filter((x) => x.xong).length}/${buoc.length} việc`;
   return <KhoiLon ma="cuoi" cn="CuoiBuoiVaNgayMai" ten="Cuối buổi, ngày mai" tom={<Tom so={noi(dem ?? "Đóng ngày –", mai.chu && `ngày mai: ${mai.chu.toLowerCase()}`,
     ghiChuaXong !== null && ghiChuaXong > 0 && `${ghiChuaXong} ghi chú chưa xong`)} />}>{children}</KhoiLon>;
 }

@@ -13,10 +13,14 @@ import { Button } from "@/components/ui/button";
 import type { Pha } from "./du-lieu-hom-nay";
 import { MO_SAN, PHAN_CUA_KHOI, PHAN_CUA_NEO, SAU_KHOI, type MaKhoiLon } from "./mo-san";
 
-type Khung = { dangMo: (ma: string) => boolean; doi: (ma: string, mo: boolean) => void; toi: (ma: string) => void };
+type Khung = { dangMo: (ma: string) => boolean; doi: (ma: string, mo: boolean) => void; toi: (ma: string, o?: string) => void; ngay: string | undefined; laChuQuan: boolean | undefined };
 const KhungCtx = createContext<Khung | null>(null);
 /** Khối lớn đang bọc quanh, và nó có đang hiện không. */
 const TrongKhoiCtx = createContext<{ ma: MaKhoiLon; hien: boolean } | null>(null);
+/** Mở khối, mở phần của một id rồi cuộn tới. `o`: bộ chọn của ô nhận con trỏ; không có thì tiêu đề nhận. */
+export const useToi = () => useContext(KhungCtx)!.toi;
+/** Ngày bán và vai do trang đưa xuống. Mỗi nơi tự nghe nguồn thì vẽ lại ở nhịp khác nhau, khối dựng sau sẽ đọc lại nguồn vừa đọc (HNG-02). */
+export const useNgayTrang = () => { const k = useContext(KhungCtx); return { ngay: k?.ngay, laChuQuan: k?.laChuQuan }; };
 export const useTrongKhoi = () => useContext(TrongKhoiCtx);
 
 const khoiCua = (phan: string) => SAU_KHOI.find((k) => k === phan || PHAN_CUA_KHOI[k].includes(phan));
@@ -28,35 +32,38 @@ function duongToi(neo: string): { khoi: MaKhoiLon; phan: string | null } | null 
 }
 
 /** Cuộn tới và đưa focus vào tiêu đề. Ngăn trượt đang đóng còn giữ focus và trả nó về nút cũ, nên đợi ngăn gỡ xong rồi mới tới. */
-function denCho(ma: string, coFocus: boolean) {
+function denCho(ma: string, coFocus: boolean, o?: string) {
   const cho = document.getElementById(ma);
   if (!cho) return;
   const tinh = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   cho.scrollIntoView?.({ block: "start", behavior: tinh || !coFocus ? "auto" : "smooth" });
+  const oNhan = o && cho.querySelector<HTMLElement>(o);
+  if (oNhan) { oNhan.focus({ preventScroll: true }); return; }
   const ten = cho.matches("h2, h3") ? cho : cho.querySelector<HTMLElement>("h2, h3");
   if (!coFocus || !ten) return;
   if (!ten.hasAttribute("tabindex")) ten.tabIndex = -1;
   ten.focus({ preventScroll: true });
 }
 
-export function KhungAnHien({ pha, daDoc, children }: {
+export function KhungAnHien({ pha, daDoc, ngay, laChuQuan, children }: {
   /** Lúc của ngày; `null` khi chưa đọc được ngày bán. */
   pha: Pha | null;
   /** Lượt đọc ngày bán đầu tiên đã xong, dù được hay lỗi. */
-  daDoc: boolean; children: ReactNode;
+  daDoc: boolean;
+  ngay: string | undefined; /** `undefined`: chưa biết vai. */ laChuQuan: boolean | undefined; children: ReactNode;
 }) {
   // Mở sẵn chỉ đặt một lần; khối người dùng đã tự bấm nằm ở `bam` và luôn thắng.
   const [san, setSan] = useState<ReadonlySet<string> | null>(null);
   if (pha && !san) setSan(new Set(MO_SAN[pha]));
   const [bam, setBam] = useState<Record<string, boolean>>({});
-  const [dich, setDich] = useState<{ ma: string } | null>(null);
+  const [dich, setDich] = useState<{ ma: string; o?: string } | null>(null);
   const dangMo = (ma: string) => bam[ma] ?? san?.has(ma) ?? false;
   const doi = (ma: string, mo: boolean) => setBam((cu) => ({ ...cu, [ma]: mo }));
-  function toi(ma: string) {
+  function toi(ma: string, o?: string) {
     const duong = duongToi(ma);
     if (!duong) return;
     setBam((cu) => ({ ...cu, [duong.khoi]: true, ...(duong.phan && { [duong.phan]: true }) }));
-    setDich({ ma });
+    setDich({ ma, o });
   }
 
   useEffect(() => {
@@ -64,7 +71,7 @@ export function KhungAnHien({ pha, daDoc, children }: {
     let hen: ReturnType<typeof setTimeout>;
     const thu = (lan: number) => {
       if (lan < 40 && document.querySelector('[data-component="NganDay"]')) hen = setTimeout(() => thu(lan + 1), 25);
-      else denCho(dich.ma, true);
+      else denCho(dich.ma, true, dich.o);
     };
     thu(0);
     return () => clearTimeout(hen);
@@ -101,7 +108,7 @@ export function KhungAnHien({ pha, daDoc, children }: {
     toi(neo);
   }
 
-  return <KhungCtx.Provider value={{ dangMo, doi, toi }}><div className="space-y-4" onClick={batNeo}>{children}</div></KhungCtx.Provider>;
+  return <KhungCtx.Provider value={{ dangMo, doi, toi, ngay, laChuQuan }}><div className="space-y-4" onClick={batNeo}>{children}</div></KhungCtx.Provider>;
 }
 
 export function NutCaSauKhoi() {
@@ -140,7 +147,7 @@ export function KhoiLon({ ma, cn: ten0, ten, nhan, tom, tomKhiAn = false, childr
   const id = useId();
   const mo = khung?.dangMo(ma) ?? true;
   return <section id={ma} data-khoi={ma} data-component={ten0} aria-labelledby={`${id}-ten`}
-    className="min-w-0 scroll-mt-4 overflow-clip border-y bg-card text-card-foreground sm:rounded-xl sm:border-x">
+    className="min-w-0 scroll-mt-2 overflow-clip border-y bg-card text-card-foreground sm:rounded-xl sm:border-x">
     <HangDau cap={2} idTen={`${id}-ten`} ten={ten} nhan={nhan} tom={tomKhiAn && mo ? undefined : tom} mo={mo} doi={() => khung?.doi(ma, !mo)} vung={`${id}-than`} />
     <div id={`${id}-than`} hidden={!mo}><TrongKhoiCtx.Provider value={{ ma, hien: mo }}>
       <div className="divide-y border-t">{children}</div>
@@ -157,7 +164,7 @@ export function PhanGap({ id, ma, ten, nhan, tom, children }: { id: string; ma: 
   const hien = mo && (trong?.hien ?? true);
   const [daHien, setDaHien] = useState(hien);
   if (hien && !daHien) setDaHien(true);
-  return <section id={id} data-phan={id} data-component={ma} aria-labelledby={`${idTen}-ten`} className="min-w-0 scroll-mt-4">
+  return <section id={id} data-phan={id} data-component={ma} aria-labelledby={`${idTen}-ten`} className="min-w-0 scroll-mt-2">
     <HangDau cap={3} idTen={`${idTen}-ten`} ten={ten} nhan={nhan} tom={mo ? undefined : tom} mo={mo} doi={() => khung?.doi(id, !mo)} vung={`${idTen}-than`} />
     <div id={`${idTen}-than`} hidden={!mo}>{daHien && children}</div>
   </section>;

@@ -25,10 +25,11 @@ import { NganGio } from "./nhip-ngay";
 type DeXuatNgay = components["schemas"]["OwnerDayProposals"];
 type DeXuat = DeXuatNgay["proposals"][number];
 
-export function useDeXuatNgay() {
+/** `bat`: dải năm số chờ có ngày bán, để cùng lượt đọc với khối đề xuất (HNG-02). */
+export function useDeXuatNgay(bat = true) {
   const api = useApi();
   return useQuery<DeXuatNgay, ApiFailure>({
-    queryKey: khoaDeXuatNgay,
+    queryKey: khoaDeXuatNgay, enabled: bat,
     queryFn: async () => {
       const r = await call(api.GET("/owner-day-proposals"));
       if (!r.ok) throw r.failure;
