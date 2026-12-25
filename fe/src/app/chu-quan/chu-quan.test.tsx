@@ -30,8 +30,8 @@ function moKhung(status: number, body: unknown) {
   return voiBackend(<Layout><h1>Nội dung trang</h1></Layout>, () => ({ status, body }));
 }
 
-function moNhom(nav: HTMLElement, ten: string) {
-  const nut = within(nav).getByRole("button", { name: new RegExp(`^${ten}`) });
+function moTrangKhac(nav: HTMLElement) {
+  const nut = within(nav).getByRole("button", { name: /^Trang khác/ });
   fireEvent.click(nut);
   return nut;
 }
@@ -47,10 +47,10 @@ describe("khung chủ quán", () => {
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
     const muc = within(nav).getAllByRole("link");
-    expect(muc.map((m) => m.textContent)).toEqual(["Quản lý hôm nay", "Vận hành", "Tổng kết"]);
+    expect(muc.map((m) => m.getAttribute("aria-label") ?? m.textContent)).toEqual(["Quản lý hôm nay", "Vận hành", "Tổng kết"]);
     expect(muc[0].getAttribute("href")).toBe("/chu-quan/hom-nay");
     expect(muc[0].getAttribute("aria-current")).toBe("page");
-    expect(within(nav).getAllByRole("button")).toHaveLength(3);
+    expect(within(nav).getAllByRole("button").map((n) => n.textContent)).toEqual(["Trang khác"]);
     expect(within(nav).queryByRole("link", { name: "Sản phẩm" })).toBeNull();
     expect(screen.getByRole("heading", { name: "Nội dung trang" })).toBeTruthy();
     expect(replace).not.toHaveBeenCalled();
@@ -70,7 +70,7 @@ describe("khung chủ quán", () => {
     duongDan = "/chu-quan/san-pham";
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation");
-    moNhom(nav, "Bán hàng");
+    moTrangKhac(nav);
     const sanPham = within(nav).getByRole("link", { name: "Sản phẩm" });
     expect(sanPham.getAttribute("href")).toBe("/chu-quan/san-pham");
     expect(sanPham.getAttribute("aria-current")).toBe("page");
@@ -81,7 +81,7 @@ describe("khung chủ quán", () => {
     duongDan = "/chu-quan/danh-muc";
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation");
-    moNhom(nav, "Bán hàng");
+    moTrangKhac(nav);
     const danhMuc = within(nav).getByRole("link", { name: "Danh mục" });
     expect(danhMuc.getAttribute("href")).toBe("/chu-quan/danh-muc");
     expect(danhMuc.getAttribute("aria-current")).toBe("page");
@@ -94,72 +94,80 @@ describe("khung chủ quán", () => {
     duongDan = "/chu-quan/nhan-vien";
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation");
-    moNhom(nav, "Nhân sự");
+    moTrangKhac(nav);
     const nhanVien = within(nav).getByRole("link", { name: "Nhân viên" });
     expect(nhanVien.getAttribute("href")).toBe("/chu-quan/nhan-vien");
     expect(nhanVien.getAttribute("aria-current")).toBe("page");
   });
 
-  it.each([["Vận hành", "/chu-quan/van-hanh", null], ["Giao việc", "/chu-quan/giao-viec", "Nhân sự"], ["Khoản chi", "/chu-quan/khoan-chi", "Kho & chi"], ["Đào tạo", "/chu-quan/dao-tao", "Nhân sự"]])("%s sáng ở route của nó", async (nhan, route, nhom) => {
+  // T-572 A2: ở mọi trang đúng một trong bốn ô nổi; trang trong bảng thì ô *Trang khác* ghi tên trang ấy.
+  it.each(mucChuQuan.map((m) => [m.nhan, m.route, m.nhom] as const))("%s: đúng một ô nổi", async (nhan, route, nhom) => {
     duongDan = route;
     moKhung(200, phien(true));
-    const nav = await screen.findByRole("navigation");
-    if (nhom) {
-      const nut = within(nav).getByRole("button", { name: `${nhom} · ${nhan}` });
-      expect(nut.className).toContain("font-semibold");
+    const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
+    const nut = within(nav).getByRole("button");
+    const noi = [...within(nav).getAllByRole("link"), nut].filter((o) => o.classList.contains("bg-primary"));
+    expect(noi).toHaveLength(1);
+    if (nhom === "truc_tiep") {
+      expect(noi[0]).toBe(within(nav).getByRole("link", { name: nhan }));
+      expect(nut.textContent).toBe("Trang khác");
+    } else {
+      expect(noi[0]).toBe(nut);
+      expect(nut.textContent).toBe(nhan);
+      expect(nut.getAttribute("aria-label")).toBe(`Trang khác · ${nhan}`);
       fireEvent.click(nut);
     }
     const muc = within(nav).getByRole("link", { name: nhan });
     expect(muc.getAttribute("href")).toBe(route);
-    expect(muc.getAttribute("aria-current")).toBe("page");
+    expect(within(nav).getAllByRole("link").filter((m) => m.getAttribute("aria-current") === "page")).toEqual([muc]);
   });
 
-  it("ba nhóm mở đúng các trang, chỉ một nhóm mở mỗi lần", async () => {
+  it("Trang khác mở đủ ba nhóm, mỗi nhóm đúng các trang", async () => {
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
-    const cacNhom = [
+    const nut = moTrangKhac(nav);
+    expect(nut.getAttribute("aria-expanded")).toBe("true");
+    for (const [ten, cacTrang] of [
       ["Bán hàng", ["Sản phẩm", "Menu & giá", "Danh mục", "Combo", "Topping"]],
       ["Nhân sự", ["Nhân viên", "Giao việc", "Đào tạo"]],
       ["Kho & chi", ["Khoản chi"]],
-    ] as const;
-    for (const [ten, cacTrang] of cacNhom) {
-      const nut = moNhom(nav, ten);
-      expect(nut.getAttribute("aria-expanded")).toBe("true");
-      expect(within(nav).getAllByRole("link")).toHaveLength(3 + cacTrang.length);
-      for (const trang of cacTrang) expect(within(nav).getByRole("link", { name: trang })).toBeTruthy();
+    ] as const) {
+      expect(within(within(nav).getByRole("list", { name: ten })).getAllByRole("link").map((m) => m.textContent)).toEqual(cacTrang);
     }
-    expect(within(nav).getByRole("button", { name: "Bán hàng" }).getAttribute("aria-expanded")).toBe("false");
+    expect(within(nav).getAllByRole("link")).toHaveLength(mucChuQuan.length);
   });
 
-  it("mọi mục trực tiếp, nút nhóm và link trong bảng con có lớp chiều cao tối thiểu 44 px", async () => {
+  it("mọi ô và mọi trang trong bảng có vùng chạm từ 44 px", async () => {
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
-    const nutNhom = within(nav).getAllByRole("button");
+    const nut = moTrangKhac(nav);
+    for (const muc of [...within(nav).getAllByRole("link"), nut]) {
+      expect(muc.classList.contains("min-h-11") || muc.classList.contains("min-h-14")).toBe(true);
+    }
+  });
 
-    for (const muc of [...within(nav).getAllByRole("link"), ...nutNhom]) {
-      expect(muc.classList.contains("min-h-11")).toBe(true);
-    }
-    for (const nut of nutNhom) {
-      fireEvent.click(nut);
-      for (const muc of within(nav).getAllByRole("link")) {
-        expect(muc.classList.contains("min-h-11")).toBe(true);
-      }
-    }
+  it("chạm lớp phủ thì thu bảng", async () => {
+    moKhung(200, phien(true));
+    const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
+    const nut = moTrangKhac(nav);
+    fireEvent.click(nav.querySelector("[data-lop-phu]")!);
+    expect(nut.getAttribute("aria-expanded")).toBe("false");
+    expect(within(nav).getAllByRole("link")).toHaveLength(3);
   });
 
   it("Escape, bấm ngoài và chọn trang đều thu nhóm", async () => {
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
-    const nut = moNhom(nav, "Bán hàng");
+    const nut = moTrangKhac(nav);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(nut.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(nut);
 
-    moNhom(nav, "Bán hàng");
+    moTrangKhac(nav);
     fireEvent.pointerDown(document.body);
     expect(nut.getAttribute("aria-expanded")).toBe("false");
 
-    moNhom(nav, "Bán hàng");
+    moTrangKhac(nav);
     const combo = within(nav).getByRole("link", { name: "Combo" });
     combo.addEventListener("click", (event) => event.preventDefault(), { once: true });
     fireEvent.click(combo);

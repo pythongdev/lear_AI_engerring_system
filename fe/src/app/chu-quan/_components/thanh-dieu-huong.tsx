@@ -1,38 +1,59 @@
 "use client";
-// Thanh điều hướng khung chủ quán — tầng 3 (01-khung-fe.md §4). Mục khớp đúng đường dẫn mang aria-current.
+// Thanh điều hướng khung chủ quán — tầng 3 (01-khung-fe.md §4, T-572). Bốn ô: ba lối trực tiếp và *Trang khác* mở bảng ba nhóm.
+// Dưới sm: dính đáy màn hình, vì mép trên đã dành cho thanh dính của từng trang. Từ sm: một hàng ở đầu trang.
+// Ô của trang đang mở là nền đặc --primary; màu cam để dành cho việc cần chú ý (ADR-152 điểm 4).
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { ChartNoAxesColumn, ChefHat, ChevronDown, ClipboardList, LayoutGrid, type LucideIcon } from "lucide-react";
+import { cn } from "cn";
 
 import { mucChuQuan } from "./muc-chu-quan";
 
+type Muc = typeof mucChuQuan[number];
+type MucTrucTiep = Extract<Muc, { nhom: "truc_tiep" }>;
+const laTrucTiep = (muc: Muc): muc is MucTrucTiep => muc.nhom === "truc_tiep";
+
+// Thêm lối trực tiếp mà quên biểu tượng thì typecheck đỏ. `gon`: chữ ngắn cho ô ở đáy; tên đầy đủ vẫn ở aria-label.
+const bieuTuongMuc: Record<MucTrucTiep["route"], { hinh: LucideIcon; gon?: string }> = {
+  "/chu-quan/hom-nay": { hinh: ClipboardList, gon: "Hôm nay" },
+  "/chu-quan/van-hanh": { hinh: ChefHat },
+  "/chu-quan/tong-ket": { hinh: ChartNoAxesColumn },
+};
 const nhomQuanLy = [
   { ma: "ban_hang", nhan: "Bán hàng" },
   { ma: "nhan_su", nhan: "Nhân sự" },
   { ma: "kho_chi", nhan: "Kho & chi" },
 ] as const;
-type MaNhom = typeof nhomQuanLy[number]["ma"];
-const lopMuc = "inline-flex min-h-11 items-center gap-1 rounded-lg px-3 py-1.5 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2";
+
+const lopFocus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+const lopO = cn(
+  "flex min-h-14 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors active:opacity-80",
+  "sm:min-h-11 sm:w-auto sm:flex-row sm:gap-2 sm:rounded-lg sm:px-4", lopFocus,
+);
+const lopSang = "bg-primary font-semibold text-primary-foreground";
+const lopThuong = "text-muted-foreground hover:bg-muted hover:text-foreground";
 
 export function ThanhDieuHuong() {
   const duongDan = usePathname();
-  const [mo, setMo] = useState<{ duongDan: string; ma: MaNhom } | null>(null);
-  const dangMo = mo?.duongDan === duongDan ? mo.ma : null;
+  // Nhớ đường dẫn lúc mở: sang trang khác là bảng tự thu, không cần effect.
+  const [moO, setMoO] = useState<string | null>(null);
+  const dangMo = moO !== null && moO === duongDan;
   const navRef = useRef<HTMLElement>(null);
   const nutMo = useRef<HTMLButtonElement>(null);
-  const panelId = useId();
-  const mucHienTai = mucChuQuan.find((muc) => muc.route === duongDan);
+  const id = useId();
+  const hienTai = mucChuQuan.find((muc) => muc.route === duongDan);
+  const oTrangKhac = hienTai && !laTrucTiep(hienTai) ? hienTai : null;
 
   useEffect(() => {
     if (!dangMo) return;
     const bamNgoai = (event: PointerEvent) => {
-      if (event.target instanceof Node && !navRef.current?.contains(event.target)) setMo(null);
+      if (event.target instanceof Node && !navRef.current?.contains(event.target)) setMoO(null);
     };
     const bamPhim = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMo(null);
+        setMoO(null);
         nutMo.current?.focus();
       }
     };
@@ -45,52 +66,55 @@ export function ThanhDieuHuong() {
   }, [dangMo]);
 
   return (
-    <nav ref={navRef} aria-label="Trang chủ quán" className="mb-3 min-w-0 border-b pb-2">
-      <ul className="flex flex-wrap items-center gap-1">
-        {mucChuQuan.filter((muc) => muc.nhom === "truc_tiep").map((muc) => (
-          <li key={muc.route}>
-            <Link
-              href={muc.route}
-              aria-current={duongDan === muc.route ? "page" : undefined}
-              onClick={() => setMo(null)}
-              className={`${lopMuc} aria-[current=page]:bg-muted aria-[current=page]:font-semibold`}
-            >
-              {muc.nhan}
+    <nav ref={navRef} aria-label="Trang chủ quán" data-component="ThanhDieuHuong"
+      className="z-50 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 sm:relative sm:mb-3 sm:border-b sm:pb-2">
+      {/* Lớp phủ nằm trong nav nên lần chạm để thu bảng không rơi xuống nút của trang bên dưới. */}
+      {dangMo && <div aria-hidden="true" data-lop-phu onClick={() => setMoO(null)} className="fixed inset-0 bg-overlay sm:hidden" />}
+      <ul className="relative grid grid-cols-4 gap-1 border-t bg-background px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] sm:flex sm:border-0 sm:p-0">
+        {mucChuQuan.filter(laTrucTiep).map((muc) => {
+          const { hinh: Hinh, gon } = bieuTuongMuc[muc.route];
+          const dangO = duongDan === muc.route;
+          return <li key={muc.route} className="min-w-0">
+            <Link href={muc.route} aria-label={gon ? muc.nhan : undefined} aria-current={dangO ? "page" : undefined}
+              onClick={() => setMoO(null)} className={cn(lopO, dangO ? lopSang : lopThuong)}>
+              <Hinh aria-hidden="true" className="size-5 shrink-0" />
+              {gon ? <><span className="sm:hidden">{gon}</span><span className="max-sm:hidden">{muc.nhan}</span></> : <span>{muc.nhan}</span>}
             </Link>
-          </li>
-        ))}
-        {nhomQuanLy.map((nhom) => {
-          const dangO = mucHienTai?.nhom === nhom.ma;
-          return <li key={nhom.ma}>
-            <button
-              type="button"
-              aria-label={`${nhom.nhan}${dangO ? ` · ${mucHienTai.nhan}` : ""}`}
-              aria-expanded={dangMo === nhom.ma}
-              aria-controls={panelId}
-              onClick={(event) => {
-                nutMo.current = event.currentTarget;
-                setMo(dangMo === nhom.ma ? null : { duongDan, ma: nhom.ma });
-              }}
-              className={`${lopMuc} ${dangO || dangMo === nhom.ma ? "bg-muted font-semibold" : ""}`}
-            >
-              {nhom.nhan}{dangO && <span className="font-normal text-muted-foreground">· {mucHienTai.nhan}</span>}
-              <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${dangMo === nhom.ma ? "rotate-180" : ""}`} />
-            </button>
           </li>;
         })}
+        <li className="min-w-0">
+          <button ref={nutMo} type="button" aria-label={oTrangKhac ? `Trang khác · ${oTrangKhac.nhan}` : undefined}
+            aria-expanded={dangMo} aria-controls={id} onClick={() => setMoO(dangMo ? null : duongDan)}
+            className={cn(lopO, oTrangKhac ? lopSang : lopThuong, dangMo && !oTrangKhac && "bg-muted text-foreground")}>
+            <LayoutGrid aria-hidden="true" className="size-5 shrink-0" />
+            <span className="max-w-full truncate">{oTrangKhac?.nhan ?? "Trang khác"}</span>
+            <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform max-sm:hidden", dangMo && "rotate-180")} />
+          </button>
+        </li>
       </ul>
-      <div id={panelId} hidden={!dangMo} className="mt-2 rounded-lg border bg-background p-2 shadow-sm">
-        {nhomQuanLy.filter((nhom) => nhom.ma === dangMo).map((nhom) => <div key={nhom.ma}>
-          <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">{nhom.nhan}</p>
-          <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
-            {mucChuQuan.filter((muc) => muc.nhom === nhom.ma).map((muc) => <li key={muc.route} className="min-w-0">
-              <Link href={muc.route} aria-current={duongDan === muc.route ? "page" : undefined} onClick={() => setMo(null)}
-                className="block min-h-11 rounded-md px-2 py-2 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-muted aria-[current=page]:font-semibold">
-                {muc.nhan}
-              </Link>
-            </li>)}
-          </ul>
-        </div>)}
+      <div id={id} hidden={!dangMo}
+        className={cn(
+          "absolute inset-x-0 max-h-[70dvh] overflow-y-auto border bg-popover p-4 text-popover-foreground",
+          "max-sm:bottom-full max-sm:rounded-t-2xl max-sm:border-x-0 max-sm:border-b-0",
+          "sm:top-full sm:mt-1 sm:max-w-2xl sm:rounded-xl sm:shadow-lg",
+          "animate-in fade-in slide-in-from-bottom-2 duration-150 sm:slide-in-from-top-2 motion-reduce:animate-none",
+        )}>
+        {dangMo && <div className="grid gap-4 sm:grid-cols-3">
+          {nhomQuanLy.map((nhom) => <div key={nhom.ma} className="min-w-0">
+            <p id={`${id}-${nhom.ma}`} className="px-2 pb-1 text-sm text-muted-foreground">{nhom.nhan}</p>
+            <ul aria-labelledby={`${id}-${nhom.ma}`} className="grid grid-cols-3 gap-1 sm:grid-cols-1">
+              {mucChuQuan.filter((muc) => muc.nhom === nhom.ma).map((muc) => {
+                const dangO = duongDan === muc.route;
+                return <li key={muc.route} className="min-w-0">
+                  <Link href={muc.route} aria-current={dangO ? "page" : undefined} onClick={() => setMoO(null)}
+                    className={cn("flex min-h-11 items-center rounded-lg px-2 text-sm", lopFocus, dangO ? lopSang : "hover:bg-muted")}>
+                    {muc.nhan}
+                  </Link>
+                </li>;
+              })}
+            </ul>
+          </div>)}
+        </div>}
       </div>
     </nav>
   );

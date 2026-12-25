@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
 import type { Khung } from "@/lib/auth/khung";
@@ -30,6 +31,8 @@ function VoOChat({ khung, personId, nguoiBam }: { khung: Khung; personId: number
   const [daMoBaoNghi, setDaMoBaoNghi] = useState(false);
   const nutMo = useRef<HTMLButtonElement>(null);
   const id = useId();
+  // Khung chủ quán có thanh điều hướng ở đáy điện thoại (T-572): nút và bảng nằm trên thanh ấy.
+  const trenThanhDay = khung === "/chu-quan";
 
   function dong() {
     setMo(false);
@@ -41,7 +44,7 @@ function VoOChat({ khung, personId, nguoiBam }: { khung: Khung; personId: number
       <Button
         ref={nutMo}
         type="button"
-        className="fixed right-4 bottom-4 z-40 min-h-11"
+        className={cn("fixed right-4 bottom-4 z-40 min-h-11", trenThanhDay && "max-sm:bottom-[calc(5rem+env(safe-area-inset-bottom))]")}
         aria-expanded={mo}
         aria-controls={mo ? `${id}-bang` : undefined}
         onClick={() => { setDaMo(true); setMo(true); }}
@@ -55,7 +58,10 @@ function VoOChat({ khung, personId, nguoiBam }: { khung: Khung; personId: number
           aria-modal={false}
           aria-labelledby={`${id}-tieu-de`}
           hidden={!mo}
-          className="fixed right-4 bottom-16 z-40 max-h-[calc(100dvh-5rem)] w-80 max-w-[calc(100vw-2rem)] space-y-4 overflow-y-auto rounded-xl border bg-background p-4 text-foreground shadow-lg"
+          className={cn(
+            "fixed right-4 bottom-16 z-40 max-h-[calc(100dvh-5rem)] w-80 max-w-[calc(100vw-2rem)] space-y-4 overflow-y-auto rounded-xl border bg-background p-4 text-foreground shadow-lg",
+            trenThanhDay && "max-sm:bottom-[calc(8rem+env(safe-area-inset-bottom))] max-sm:max-h-[calc(100dvh-9rem-env(safe-area-inset-bottom))]",
+          )}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.preventDefault();

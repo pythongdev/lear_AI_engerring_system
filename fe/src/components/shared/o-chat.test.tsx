@@ -100,6 +100,14 @@ describe("CHAT-04 — vỏ ô chat", () => {
     }
   });
 
+  it.each([["/chu-quan", true], ["/quay", false], ["/tram", false]] as const)("T-572 khung %s: nút và bảng nâng trên thanh đáy = %s", async (khung, nang) => {
+    dung(<OChat khung={khung} />);
+    const nut = await moChat();
+    for (const n of [nut, screen.getByRole("dialog", { name: "Trò chuyện" })]) {
+      expect(n.className.includes("max-sm:bottom-")).toBe(nang);
+    }
+  });
+
   it("A1 bảng mở vẫn bấm và gõ ngoài bảng; Esc bên ngoài không đóng chat", async () => {
     const bam = vi.fn();
     dung(<><OChat khung="/tram" /><button onClick={bam}>Nút ngoài</button><input aria-label="Ô ngoài" /></>);

@@ -36,6 +36,8 @@ export function KhungChuQuan({ children }: { children: ReactNode }) {
         </>
       )}
       {children}
+      {/* T-572: chừa chỗ cho thanh ở đáy và nút Trò chuyện nổi trên nó, để dòng cuối trang không bị che. */}
+      {!laQuay && <div aria-hidden="true" data-dem-day className="h-[calc(7.5rem+env(safe-area-inset-bottom))] sm:hidden" />}
       <OChat khung={laQuay ? "/quay" : "/chu-quan"} />
     </KhungTheoVai>
   );

@@ -26,6 +26,8 @@ describe("T-468 vai quầy ở trang Vận hành", () => {
     expect(screen.getByRole("link", { name: "Về quầy" }).getAttribute("href")).toBe("/quay");
     expect(screen.getByRole("link", { name: "Cá nhân" }).getAttribute("href")).toBe("/quay/ca-nhan");
     expect(screen.queryByRole("navigation", { name: "Trang chủ quán" })).toBeNull();
+    // T-572: không có thanh ở đáy thì không chừa chỗ cho nó.
+    expect(document.querySelector("[data-dem-day]")).toBeNull();
     expect(document.querySelector("[data-khung-chat]")?.getAttribute("data-khung-chat")).toBe("/quay");
     expect(replace).not.toHaveBeenCalled();
   });
@@ -47,6 +49,7 @@ describe("T-468 vai quầy ở trang Vận hành", () => {
     await waitFor(() => expect(goi.some((g) => g.path === "/customer-account-deletions")).toBe(true));
     expect(screen.getByText("Chủ quán")).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Trang chủ quán" })).toBeTruthy();
+    expect(document.querySelector("[data-dem-day]")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Về quầy" })).toBeNull();
     expect(replace).not.toHaveBeenCalled();
   });

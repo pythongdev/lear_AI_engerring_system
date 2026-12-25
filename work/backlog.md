@@ -118,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-572 **Thanh điều hướng chủ quán xuống hai hàng, khó thấy đang ở trang nào, cuộn xuống là mất** — L1 (FE dùng chung, owner FE) · Opus high, Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-572); **xong 2026-12-25**: thanh bốn ô ở đáy điện thoại, trang đang mở là ô nền đặc
 - [x] T-571 **Bản mẫu Quản lý hôm nay sáu khối đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-571); **xong 2026-12-25**: ADR-184, sổ `work/backlog-quan-ly-hom-nay-gon.md`, mười bước HNG-01…HNG-10 ở Ready
 - [x] T-565 **`/dang-nhap` đang là trang của nhân viên, còn khách phải vào `/khach/dang-nhap`** — L1 · Sonnet high (FE), ADR-183 điểm 8, làm được ngay, mở 2026-12-25 ở T-548 · [chi tiết](#t-565)
 - [x] T-570 **Tiền rau bị trừ hai lần khi khoản mua chưa ghi là thứ gì mà rau ấy có ghi lượng đã dùng** — L2 · Opus high (BE + hợp đồng + FE), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-570)
@@ -239,6 +240,31 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-572"></a>
+### T-572 — Thanh điều hướng chủ quán nằm dưới đáy trên điện thoại, nổi rõ trang đang mở
+
+**Vì sao.** Chủ repo 2026-12-25, kèm ảnh thanh sáu mục xuống hai hàng: *"dung ui-ux-pro-max-skill đê sửa desing trên hãy làm cho đẹp đơn giản tiện
+nổi lên trang nào đang làm . vị trí nên để ở đâu"*. Chỗ đặt, số ô và màu là Claude chọn, chủ repo chưa duyệt:
+- **Dưới đáy** trên điện thoại (dưới `sm`): mép trên đã có ba lớp dính ở Vận hành và sắp có dải năm số của Quản lý hôm nay (ADR-184 điểm 4). Từ `sm` là một
+  hàng ở đầu trang như cũ.
+- **Bốn ô**: ba lối trực tiếp và ô *Trang khác* mở một bảng chia ba nhóm. Sáu ô thì chật và quá mốc năm ô của skill.
+- **Trang đang mở là nền đặc `--primary`**, không dùng cam: ADR-152 điểm 4 dành cam cho việc cần chú ý.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa code):
+- A1 — Bốn ô một hàng ở 320, 390 và 1280 px, không cuộn ngang, mọi chỗ bấm cao ≥ 44 px; dưới `sm` thanh vẫn ở đáy khi cuộn.
+- A2 — Đúng một ô nổi ở mọi route của `mucChuQuan`; ở trang trong *Trang khác* thì ô ấy ghi tên trang đang mở.
+- A3 — Đủ mười hai trang như trước, danh sách vẫn đọc từ `muc-chu-quan.ts`; Esc, bấm ngoài và chọn trang đều thu bảng, Esc trả focus về nút.
+- A4 — Thanh không che cuối trang; nút và bảng *Trò chuyện* nằm trên thanh. Người đứng quầy ở Vận hành không thấy thanh này và nút của họ không đổi chỗ.
+- A5 — Ảnh thật ở 390 px sáng và tối, 1280 px; `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-25; Chromium, backend máy dev; ảnh ở `../lean_wt/_claude_logs/T-572/`). A1 — đo ở 320/390/640/1280 px: bốn ô cùng một hàng,
+`scrollWidth` bằng bề rộng màn, ô ở đáy cao 56 px, còn lại 44 px; cuộn hết trang Vận hành thanh vẫn ở y = 779–844. Ở 320 px chữ *Menu & giá* thiếu 2 px nên
+có dấu ba chấm, từ 360 px hiện đủ. A2, A3 — `fe/src/app/chu-quan/chu-quan.test.tsx`, ca *đúng một ô nổi* chạy cho đủ mười hai route, ca *đủ ba nhóm*, ca
+*Escape, bấm ngoài*, ca *chạm lớp phủ*. A4 — nút *Trò chuyện* ở y = 720–764, trên thanh; `khung-quay.test.tsx` và ca *T-572* của `o-chat.test.tsx`.
+Chưa thử trên iPhone thật. Chưa có người duyệt độc lập (L1).
+
+[↑ đầu file](#top)
 
 <a id="t-571"></a>
 ### T-571 — Mở lane HNG chuyển bản mẫu Quản lý hôm nay sáu khối thành trang thật
