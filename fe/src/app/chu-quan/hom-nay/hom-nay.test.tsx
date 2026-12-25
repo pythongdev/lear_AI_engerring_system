@@ -164,17 +164,17 @@ const chuanBi = async () => within(await screen.findByRole("region", { name: "Ch
 const thuTuTieuDe = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
 
 describe("QLN-10 — Quản lý hôm nay", () => {
-  it.each(["truoc", "dang", "cuoi"] as const)("HNG-01 A1: pha %s — hai khối tạm, rồi đúng sáu khối theo thứ tự cố định", async (pha) => {
+  it.each(["truoc", "dang", "cuoi"] as const)("HNG-01 A1: pha %s — đúng sáu khối theo thứ tự cố định, không còn khối nhắc chung (HNG-08)", async (pha) => {
     mo({ lucDoc: LUC[pha] });
-    await screen.findByRole("region", { name: "Cuối buổi" });
-    expect(thuTuTieuDe()).toEqual(["Cần làm bây giờ", "Đề xuất", "Nguyên liệu", "Người và việc", "Bán hàng", "Lời lãi", "Cuối buổi, ngày mai", "Tuần này, tháng này"]);
+    await screen.findByText(/, đọc lúc /);
+    expect(thuTuTieuDe()).toEqual(["Nguyên liệu", "Người và việc", "Bán hàng", "Lời lãi", "Cuối buổi, ngày mai", "Tuần này, tháng này"]);
   });
 
   it("T-551: mọi lối nhảy trong trang dẫn tới khối có thật", async () => {
     mo({ lucDoc: LUC.cuoi });
-    await screen.findByText("1 ghi nhanh chưa xong");
+    await screen.findByRole("region", { name: "Ghi nhanh · 1 chưa xong" });
     const neo = screen.getAllByRole("link").map((a) => a.getAttribute("href")!).filter((h) => h.startsWith("#"));
-    expect(neo.length).toBeGreaterThan(5);
+    expect(neo.length).toBeGreaterThan(4);
     for (const h of neo) expect(document.getElementById(h.slice(1)), h).toBeTruthy();
   });
 
@@ -208,7 +208,7 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     expect(doc(calls, "/owner-period-summary")[0].url.searchParams.get("period")).toBe("day");
   });
 
-  it("HNG-07 A5: báo nghỉ chưa xem báo ở khối Cuối buổi, ngày mai mọi pha; mua cho mai chỉ từ 11:00; Cần làm bây giờ không nhắc lại", async () => {
+  it("HNG-07 A5: báo nghỉ chưa xem báo ở khối Cuối buổi, ngày mai mọi pha; mua cho mai chỉ từ 11:00", async () => {
     const mat = async () => (await screen.findByRole("region", { name: "Cuối buổi, ngày mai" })).firstElementChild!;
     mo({ lucDoc: LUC.truoc });
     await waitFor(async () => expect((await mat()).textContent).toContain("1 báo nghỉ chưa xem"));
@@ -216,8 +216,6 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     cleanup();
     mo({ lucDoc: LUC.cuoi, doc: (g) => g.path === "/owner-period-summary" ? { status: 200, body: { ...tongKet, purchase_total: { item_count: 5, total_vnd: 1, unpriced_count: 0, uncomputed_count: 0 } } } : undefined });
     await waitFor(async () => expect((await mat()).textContent).toContain("Mua 5 thứ cho ngày mai"));
-    await screen.findByRole("region", { name: "Có mặt 1/2" });
-    expect(screen.getByRole("region", { name: "Cần làm bây giờ" }).textContent).not.toMatch(/tick|xác nhận giờ đến|việc hạn|mưa|báo nghỉ|mua/i);
   });
 
   it("tick có đi làm: hai lần gửi nhanh chỉ một lời ghi, rồi đọc lại chấm công", async () => {
@@ -517,44 +515,33 @@ describe("QLN-13 — Nhắc nhanh và Ghi nhanh", () => {
     expect(doc(calls, "/quick-reminders").length).toBeGreaterThan(docTruoc);
   });
 
-  it("ghi chú chưa xong hiện lại ở Cuối buổi, ghi chú đã xong thì không; Cần làm bây giờ nhắc ở pha Cuối buổi", async () => {
+  it("HNG-08 A2: một danh sách của ngày bán; ghi chú chưa xong chỉ hiện một lần, ghi chú đã xong gạch ngang; tên phần đếm cái chưa xong", async () => {
     const calls = mo({ lucDoc: LUC.cuoi });
-    const cuoi = within(await screen.findByRole("region", { name: "Cuối buổi" }));
-    expect(await cuoi.findByText("Gọi thợ sửa bếp ga")).toBeTruthy();
-    expect(cuoi.queryByText("Trả tiền gas")).toBeNull();
+    const v = within(await screen.findByRole("region", { name: "Ghi nhanh · 1 chưa xong" }));
+    expect((await v.findByText("Trả tiền gas")).className).toMatch(/line-through/);
+    expect(screen.getAllByText("Gọi thợ sửa bếp ga")).toHaveLength(1);
     expect(doc(calls, "/quick-notes/end-of-day")[0].url.searchParams.get("sale_date")).toBe(NGAY);
-    const now = within(screen.getByRole("region", { name: "Cần làm bây giờ" }));
-    expect((await now.findByRole("link", { name: "Xem: 1 ghi nhanh chưa xong" })).getAttribute("href")).toBe("#s-cuoi");
-    // Khối Ghi nhanh vẫn hiện cả ghi chú đã xong, gạch ngang.
-    const ghiVung = within(screen.getByRole("region", { name: "Ghi nhanh" }));
-    expect((await ghiVung.findByText("Trả tiền gas")).className).toMatch(/line-through/);
-  });
-
-  it("pha khác không có dòng nhắc ghi nhanh ở Cần làm bây giờ", async () => {
-    mo({ lucDoc: LUC.dang });
-    const now = within(await screen.findByRole("region", { name: "Cần làm bây giờ" }));
-    await now.findByText("Chưa có việc cần làm ngay.");
-    expect(now.queryByText(/ghi nhanh chưa xong/)).toBeNull();
+    expect(screen.getByRole("region", { name: "Cuối buổi, ngày mai" }).firstElementChild!.textContent).toContain("1 ghi chú chưa xong");
   });
 
   it("Lưu ghi chú: bấm hai lần chỉ một lời gọi, rồi đọc lại cả ghi nhanh và cuối buổi", async () => {
     const calls = mo();
-    const vung = within(await screen.findByRole("region", { name: "Ghi nhanh" }));
+    const vung = within(await screen.findByRole("region", { name: /^Ghi nhanh/ }));
     await vung.findByText("Gọi thợ sửa bếp ga");
     fireEvent.change(vung.getByLabelText("Ghi chú nhanh"), { target: { value: "Đặt thêm 5 kg bột gạo" } });
     const truoc = [doc(calls, "/quick-notes").length, doc(calls, "/quick-notes/end-of-day").length];
     const form = vung.getByRole("form", { name: "Ghi nhanh" });
     fireEvent.submit(form); fireEvent.submit(form);
-    await vung.findByText("Đã lưu — sẽ nhắc lại ở bước Cuối buổi.");
+    await vung.findByText("Đã lưu ghi chú.");
     expect(ghi(calls).map((g) => [g.path, g.body])).toEqual([["/quick-notes", { body: "Đặt thêm 5 kg bột gạo" }]]);
     expect(doc(calls, "/quick-notes").length).toBeGreaterThan(truoc[0]);
     expect(doc(calls, "/quick-notes/end-of-day").length).toBeGreaterThan(truoc[1]);
     expect((vung.getByLabelText("Ghi chú nhanh") as HTMLTextAreaElement).value).toBe("");
   });
 
-  it("đánh dấu xong ngay ở Cuối buổi: một PUT done true rồi đọc lại", async () => {
+  it("đánh dấu xong ở Ghi nhanh: một PUT done true rồi đọc lại", async () => {
     const calls = mo({ lucDoc: LUC.cuoi });
-    const cuoi = within(await screen.findByRole("region", { name: "Cuối buổi" }));
+    const cuoi = within(await screen.findByRole("region", { name: /^Ghi nhanh/ }));
     fireEvent.click(await cuoi.findByRole("checkbox", { name: "Đánh dấu xong: Gọi thợ sửa bếp ga" }));
     await cuoi.findByText("Đã đánh dấu xong.");
     expect(ghi(calls).map((g) => [g.method, g.path, g.body])).toEqual([["PUT", "/quick-notes/41/done", { done: true }]]);
@@ -562,7 +549,7 @@ describe("QLN-13 — Nhắc nhanh và Ghi nhanh", () => {
 
   it("ẩn ghi chú đã bị ẩn ở máy khác: báo theo mã quick_note_not_found", async () => {
     mo({ ghi: (g) => g.path === "/quick-notes/41/hiding" ? { status: 404, body: { code: "quick_note_not_found", message: "x" } } : undefined });
-    const vung = within(await screen.findByRole("region", { name: "Ghi nhanh" }));
+    const vung = within(await screen.findByRole("region", { name: /^Ghi nhanh/ }));
     fireEvent.click(await vung.findByRole("button", { name: "Ẩn ghi chú: Gọi thợ sửa bếp ga" }));
     expect((await vung.findByRole("alert")).textContent).toBe("Ghi chú này đã bị ẩn hoặc không còn. Đã đọc lại danh sách.");
   });
@@ -590,7 +577,7 @@ describe("QLN-15 — Nhịp ngày", () => {
 });
 
 describe("QLN-14 — các bước đóng ngày ở Cuối buổi, tiền công ở Người và việc (HNG-04)", () => {
-  const vungCuoi = async () => within(await screen.findByRole("region", { name: "Cuối buổi" }));
+  const vungCuoi = async () => within(await screen.findByRole("region", { name: /^Đóng ngày/ }));
   const vungTien = async () => within(await within(await screen.findByRole("region", { name: "Tiền công" })).findByRole("group", { name: "Tiền công — chủ quán tự điền" }));
 
   it("đọc sổ tiền công đúng ngày bán backend", async () => {
@@ -638,9 +625,11 @@ describe("QLN-14 — các bước đóng ngày ở Cuối buổi, tiền công �
     const calls = mo({ lucDoc: LUC.cuoi, doc: (g) => g.path === "/sessions/current"
       ? { status: 200, body: { person_id: 3, display_name: "Hoa", role_code: "quay", is_owner: false, must_change_password: false } } : undefined });
     const v = await vungCuoi();
-    await v.findByText(/Tick có đi làm cho từng người/);
+    await v.findByText("Tick có đi làm");
     await waitFor(() => expect(doc(calls, "/sessions/current")).toHaveLength(1));
     expect(document.getElementById("ng-cong")).toBeNull();
+    expect(v.getAllByRole("listitem")).toHaveLength(5);
+    expect(v.queryByText("Điền tiền công")).toBeNull();
     expect(screen.queryByText(/Tiền công hôm nay của/)).toBeNull();
     expect(doc(calls, "/wage-book")).toHaveLength(0);
   });
@@ -730,32 +719,30 @@ describe("QLN-14 — các bước đóng ngày ở Cuối buổi, tiền công �
     await waitFor(() => expect(doc(calls, "/wage-book")).toHaveLength(2));
   });
 
-  it("các bước đóng ngày: dấu xong chỉ ở bước có số backend, đếm trên các bước ấy", async () => {
+  it("HNG-08 A1: sáu bước; dấu xong chỉ ở bốn bước có số backend, đầu phần nói bước kế tiếp chưa xong", async () => {
     mo({ lucDoc: LUC.cuoi, doc: (g) => {
       if (g.path === "/quick-notes/end-of-day") return { status: 200, body: { sale_date: NGAY, notes: [], read_at: LUC.cuoi } };
       if (g.path === "/wage-book") return { status: 200, body: soTien({ entries: [dongTien(), dongTien({ wage_entry_id: 62, worker_person_id: 4,
         worker_name: "Mai", period_kind: "tuan", amount_vnd: 1500000 })] }) };
+      if (g.path === "/owner-day-proposals") return { status: 200, body: { sale_date: NGAY, read_at: LUC.cuoi, proposals: [] } };
       return undefined;
     } });
-    const v = await vungCuoi();
-    const ds = within(await v.findByRole("list", { name: "Các bước đóng ngày" }));
-    await waitFor(() => expect(v.getByText("2/7 bước có dấu đã xong")).toBeTruthy());
-    const buoc = ds.getAllByRole("listitem");
-    expect(buoc).toHaveLength(9);
-    const trangThai = (ten: string) => within(buoc.find((b) => b.textContent?.includes(ten))!);
-    expect(trangThai("Tick có đi làm").getByText("Chưa xong")).toBeTruthy();
-    expect(trangThai("Đánh dấu việc giao").getByText("Chưa xong")).toBeTruthy();
-    expect(trangThai("Xem lại ghi nhanh").getByText("Đã xong")).toBeTruthy();
-    expect(trangThai("Điền tiền công").getByText("Đã xong")).toBeTruthy();
-    expect(trangThai("Ghi thời tiết ngày mai").getByText("Chưa xong")).toBeTruthy();
-    // HNG-02: việc gửi giờ đến biết được từ tin của ngày mai.
-    expect(trangThai("Gửi giờ đến ngày mai").getByText("Chưa xong")).toBeTruthy();
-    expect(trangThai("Đếm két").queryByText(/xong/)).toBeNull();
-    expect(trangThai("Đếm két").getByRole("link").getAttribute("href")).toBe("/chu-quan/tong-ket");
-    // TQ3-14 A4: đọc được số của ngày mai nên biết xong hay chưa.
-    expect(trangThai("Đặt số tối thiểu cho mai").getByRole("link").getAttribute("href")).toBe("#cuoi-mai");
-    expect(await trangThai("Đặt số tối thiểu cho mai").findByText("Chưa xong")).toBeTruthy();
-    expect(document.getElementById("cuoi-mai")).toBeTruthy();
+    const v = within(await screen.findByRole("region", { name: "Đóng ngày · xong 2/4" }));
+    expect(v.getByText("Tiếp theo: tick có đi làm.")).toBeTruthy();
+    expect(v.getAllByRole("listitem").map((b) => [...b.querySelectorAll("p")].map((x) => x.textContent).join(": "))).toEqual(["Tick có đi làm: 1/2 người", "Đánh dấu việc giao: Xong 0/1 việc",
+      "Xem lại ghi nhanh: Đã xong, không còn ghi chú nào", "Điền tiền công: Đã xong, đã điền đủ", "Đếm két và đối soát ngày: Ở trang Tổng kết", "Ghi nguyên liệu nhập hôm nay: Ở trang Khoản chi"]);
+    expect(v.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Làm", "#ng-mat"], ["Làm", "#ng-viec"], ["Xem", "#cuoi-ghi"], ["Xem", "#ng-cong"],
+      ["Mở", "/chu-quan/tong-ket"], ["Mở", "/chu-quan/khoan-chi"]]);
+    // HNG-08 A3: nhãn khối cùng con số với ô của dải, 2/7 xong là còn 5.
+    expect(screen.getByRole("button", { name: /^Cuối buổi: 2\/7 việc xong/ })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Cuối buổi, ngày mai" })).getByText("Còn 5 việc")).toBeTruthy();
+  });
+
+  it("HNG-08 A1: một nguồn lỗi thì bước ấy nói chưa đọc được, tên phần không đếm, khối không mang nhãn", async () => {
+    mo({ lucDoc: LUC.cuoi, doc: (g) => g.path === "/wage-book" ? { status: 500, body: { code: "internal_error" } } : undefined });
+    const v = within(await screen.findByRole("region", { name: "Đóng ngày" }));
+    expect((await v.findByText("Chưa đọc được")).closest("li")!.textContent).toContain("Điền tiền công");
+    expect(within(screen.getByRole("region", { name: "Cuối buổi, ngày mai" })).queryByText(/^(Còn \d+ việc|Đã xong)$/)).toBeNull();
   });
 });
 
@@ -780,7 +767,7 @@ describe("QLN-08 — ghi âm của ghi nhanh", () => {
     Object.defineProperty(URL, "revokeObjectURL", { value: () => {}, configurable: true, writable: true });
   };
   afterEach(() => datMay(false));
-  const vungGhi = async () => within(await screen.findByRole("region", { name: "Ghi nhanh" }));
+  const vungGhi = async () => within(await screen.findByRole("region", { name: /^Ghi nhanh/ }));
 
   it("ghi chú có ghi âm hiện trình phát đọc cửa nghe; ghi chú không có ghi âm thì không", async () => {
     mo({ doc: (g) => g.path === "/quick-notes" ? { status: 200, body: { sale_date: NGAY, read_at: LUC.truoc,
@@ -815,7 +802,7 @@ describe("QLN-08 — ghi âm của ghi nhanh", () => {
     expect(ghi(calls)[0]).toMatchObject({ method: "POST", path: "/quick-notes", body: { body: "Ghi âm" } });
     expect(ghi(calls)[1]).toMatchObject({ method: "POST", path: "/quick-notes/43/recording" });
     expect(String(ghi(calls)[1].body)).toContain('name="file"');
-    expect(await v.findByText("Đã lưu — sẽ nhắc lại ở bước Cuối buổi.")).toBeTruthy();
+    expect(await v.findByText("Đã lưu ghi chú.")).toBeTruthy();
     expect(v.queryByLabelText("Nghe thử ghi âm vừa ghi")).toBeNull();
   });
 
@@ -844,13 +831,8 @@ describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
   it("(3) HNG-04 A5: chưa xác nhận giờ đến ở nhãn, tên người và thời tiết ở tóm tắt khối Người và việc", async () => {
     mo({ doc: (g) => g.path === `/weather-days/${NGAY}` ? { status: 200, body: { sale_date: NGAY, read_at: LUC.truoc, weather_day: {
       sale_date: NGAY, codes: ["mua"], note: "Dựng bạt hiên trước 06:30", person_id: 1, person_name: "Chủ", recorded_at: "2026-12-11T13:15:00Z" } } } : undefined });
-    const vung = within(await screen.findByRole("region", { name: "Cần làm bây giờ" }));
-    await vung.findByText("Chưa có việc cần làm ngay.");
-    // HNG-03: thứ sắp hết báo ở nhãn khối Nguyên liệu và phần Mua ngay, không nhắc lại ở đây.
-    expect(vung.queryByText(/chỉ đủ dưới 1 ngày|nguyên liệu cần kiểm tra/)).toBeNull();
     const nl = within(await screen.findByRole("region", { name: "Mua ngay · 1 thứ" })).getByRole("listitem");
     expect(nl.textContent).toContain("Còn 0,1 kg, dùng được khoảng 0,1 ngày");
-    expect(vung.queryByText(/Hôm nay mưa|chưa xác nhận|Chưa tick/)).toBeNull();
     const ng = screen.getByRole("region", { name: "Người và việc" });
     await waitFor(() => expect(ng.textContent).toContain("Hoa chưa xác nhận giờ đến"));
     expect(ng.firstElementChild!.textContent).toContain("hôm nay mưa");

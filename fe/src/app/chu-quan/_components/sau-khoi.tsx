@@ -8,7 +8,7 @@ import { Suspense, type ReactNode } from "react";
 import { KhoiLon, useNgayTrang } from "./an-hien";
 import { cauKenhGiam, DoanhThuNgay } from "./doanh-thu-ngay";
 import { useViec } from "./du-lieu-giao-viec";
-import { chuaDienCong, nhanLuc, tenThoiTiet, tinSong, useBaoNghiSapToi, useNhipNgay, useSoTienCong, useThoiTiet, useTinGioDen, viecHomNay } from "./du-lieu-hom-nay";
+import { chuaDienCong, nhanLuc, tenThoiTiet, tinSong, useBaoNghiSapToi, useGhiNhanhCuoiBuoi, useNhipNgay, useSoTienCong, useThoiTiet, useTinGioDen, viecHomNay } from "./du-lieu-hom-nay";
 import { useLoiLai } from "./du-lieu-loi-lai";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { lyDoChuaCo, usePha, useTongQuan } from "./du-lieu-tong-quan";
@@ -114,18 +114,21 @@ export function KhoiLoiLai({ children }: { children: ReactNode }) {
     co={[thieu.length > 0 && `Chưa trừ được ${tenGon(thieu, "tên")}`, x && x.supplies.unassigned_purchases.length > 0 && "Có khoản mua chưa ghi là thứ gì"]} />}>{children}</KhoiLon>;
 }
 
-/** Báo nghỉ chưa xem và N1 báo mọi lúc; mua cho mai chỉ từ 11:00, trước đó khối *Nguyên liệu* đã nói (HNG-07 A5). */
-export function KhoiCuoiBuoi({ ghiChuaXong, children }: { ghiChuaXong: number | null; children: ReactNode }) {
+/** Báo nghỉ chưa xem, N1 và N3 báo mọi lúc; mua cho mai chỉ từ 11:00, trước đó khối *Nguyên liệu* đã nói (HNG-07 A5). */
+export function KhoiCuoiBuoi({ children }: { children: ReactNode }) {
   const { ngay, laChuQuan } = useNgayTrang(), pha = usePha(), mai = useViecNgayMai(ngay, laChuQuan), buoc = useViecCuoiBuoi(ngay, laChuQuan).ds;
   const nghi = useBaoNghiSapToi(ngay), mua = useTongKetKy("day").data?.purchase_total.item_count ?? 0, dx = useDeXuatNgay(!!ngay).data;
   const chuaXem = nghi.data?.leave_notices.filter((b) => b.cancelled_at === null && b.acknowledged_at === null).length ?? 0;
-  const n1 = dx?.proposals.find((x) => x.rule_code === "N1");
+  const n1 = dx?.proposals.find((x) => x.rule_code === "N1"), n3 = dx?.proposals.find((x) => x.rule_code === "N3"), cau3 = n3 && cauDeXuatNgay(n3, dx!.sale_date);
+  const ghi = useGhiNhanhCuoiBuoi(ngay).data?.notes.length ?? 0;
+  // Cùng con số với ô *Cuối buổi* của dải: đủ nguồn mới nói còn mấy việc.
+  const con = pha === "cuoi" && buoc && buoc.every((x) => x.xong !== null) ? buoc.filter((x) => !x.xong).length : null;
   const dem = !buoc ? null : buoc.some((x) => x.xong === null) ? "Đóng ngày –, chưa đọc đủ" : `Đóng ngày xong ${buoc.filter((x) => x.xong).length}/${buoc.length} việc`;
-  return <KhoiLon ma="cuoi" cn="CuoiBuoiVaNgayMai" ten="Cuối buổi, ngày mai" tom={<Tom so={noi(dem ?? "Đóng ngày –", mai.gon && `ngày mai ${mai.gon}`,
-    ghiChuaXong !== null && ghiChuaXong > 0 && `${ghiChuaXong} ghi chú chưa xong`)} co={[
+  return <KhoiLon ma="cuoi" cn="CuoiBuoiVaNgayMai" ten="Cuối buổi, ngày mai" nhan={con !== null && (con > 0 ? <NhanKhoi kieu="danger">Còn {con} việc</NhanKhoi> : <NhanKhoi kieu="ok">Đã xong</NhanKhoi>)} tom={<Tom so={noi(dem ?? "Đóng ngày –", mai.gon && `ngày mai ${mai.gon}`, ghi > 0 && `${ghi} ghi chú chưa xong`)} co={[
     chuaXem > 0 && `${chuaXem} báo nghỉ chưa xem`,
     !nghi.data && nghi.isError && "Chưa đọc được báo nghỉ",
     n1 && cauDeXuatNgay(n1, dx!.sale_date).chinh,
+    cau3 && `${cau3.chinh}: ${cau3.phu}`,
     pha === "cuoi" && mua > 0 && `Mua ${mua} thứ cho ngày mai`,
   ]} />}>{children}</KhoiLon>;
 }

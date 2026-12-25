@@ -16,7 +16,6 @@ const luat = (rule_code: DeXuat["rule_code"], p: Partial<DeXuat["params"]> = {})
 const deXuat = (...proposals: DeXuat[]) => ({ "/owner-day-proposals": { sale_date: NGAY, read_at: DANG_BAN, proposals } });
 const nhip = { sale_date: NGAY, sample_dates: [], days_counted: 0, slots: [], peak_from: null, peak_to: null, quiet_from: null, day_peak_from: null, day_peak_to: null, day_quiet_from: null, read_at: DANG_BAN };
 const trang = (doi: Record<string, unknown> = {}) => mo(<Page />, { "/day-rhythm": nhip, ...deXuat(), ...doi });
-const khoi = async () => within(await screen.findByRole("region", { name: "Đề xuất" }));
 /** Phần *Kết quả từng người* gập sẵn trong khối đang ẩn lúc đang bán: mở khối rồi mở phần. */
 const phanHieuQua = async () => {
   const an = screen.queryByRole("button", { name: "Hiện Người và việc" });
@@ -51,47 +50,43 @@ describe("A1 — ba số của ngày", () => {
 });
 
 describe("A2 — bảy luật", () => {
-  it("N3 mở sổ của ngày cũ nhất; các luật khác có chỗ ở khối của nó nên không nhắc lại ở đây", async () => {
+  it("N3 ở bước đếm két của Đóng ngày: mở sổ của ngày cũ nhất, tóm tắt khối cũng nêu; một lượt đọc cho cả trang", async () => {
     const goi = trang(deXuat(N3, N1, N7, N2));
-    const ds = within(await (await khoi()).findByRole("list", { name: "Đề xuất" }));
-    expect(ds.getAllByRole("listitem").map(chu)).toEqual(["Đối soát 2 ngày cũ13/10, 17/10 chưa đối soát"]);
-    expect(ds.getByRole("link").getAttribute("href")).toBe("/chu-quan/tong-ket?ngay=2026-10-13");
-    expect(dem(goi, "/owner-day-proposals")).toHaveLength(1);
-    expect((await khoi()).getByText("Đề xuất là gợi ý, chủ quán quyết.")).toBeTruthy();
-  });
-
-  it("N1 ở khối Cuối buổi, ngày mai: tóm tắt nêu người đã báo nghỉ, thấy cả khi khối ẩn (HNG-07)", async () => {
-    trang(deXuat(N1));
     const cuoi = await screen.findByRole("region", { name: "Cuối buổi, ngày mai" });
-    expect(await within(cuoi).findByText("Xếp người thay Chị Mai, Cô Hoa ngày mai")).toBeTruthy();
-    expect(within(cuoi).getByRole("button", { name: "Hiện Cuối buổi, ngày mai" })).toBeTruthy();
+    expect(await within(cuoi).findByText("Đối soát 2 ngày cũ: 13/10, 17/10 chưa đối soát")).toBeTruthy();
+    fireEvent.click(within(cuoi).getByRole("button", { name: "Hiện Cuối buổi, ngày mai" }));
+    fireEvent.click(within(cuoi).getByRole("button", { name: /^Hiện Đóng ngày/ }));
+    const loi = await within(cuoi).findByRole("link", { name: "Đối soát 2 ngày cũ: 13/10, 17/10 chưa đối soát" });
+    expect(loi.getAttribute("href")).toBe("/chu-quan/tong-ket?ngay=2026-10-13");
+    expect(loi.closest("li")!.textContent).toContain("Đếm két và đối soát ngày");
+    expect(dem(goi, "/owner-day-proposals")).toHaveLength(1);
   });
 
-  it("N4–N7 ở khối Bán hàng: nhãn đếm bàn đợi lâu, câu ở tóm tắt; không nhắc lại ở Đề xuất", async () => {
+  it("N3 nhiều ngày thì nêu ba ngày cũ nhất và số ngày còn lại", async () => {
+    trang(deXuat(luat("N3", { dates: ["2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12"] })));
+    expect(await within(await screen.findByRole("region", { name: "Cuối buổi, ngày mai" })).findByText("Đối soát 5 ngày cũ: 08/10, 09/10, 10/10 và 2 ngày khác chưa đối soát")).toBeTruthy();
+  });
+
+  it("N4–N7 ở khối Bán hàng: nhãn đếm bàn đợi lâu, câu ở tóm tắt", async () => {
     trang(deXuat(N7, N4, N6, N5));
     const ban = await screen.findByRole("region", { name: "Bán hàng" });
     expect(await within(ban).findByText("2 bàn đợi lâu")).toBeTruthy();
     const mat = chu(ban.firstElementChild!);
     for (const c of ["Cho một người đi giao từ 09:30: 2 đơn giao đang chờ, Thứ Hai thường vắng từ lúc ấy", "Hôm nay vắng hơn hẳn thường ngày: 71 đơn đầu buổi, thường 108,3",
       "Hôm nay bán ít hơn hẳn thường ngày: 120 đơn cả ngày, thường 162,0"]) expect(mat).toContain(c);
-    expect((await khoi()).queryByRole("list", { name: "Đề xuất" })).toBeNull();
   });
 
-  it("chỉ có N2: nói việc nằm ở khối của nó, không nói không có gì; khối Người và việc mang nhãn Thiếu", async () => {
+  it("N2 ở nhãn khối Người và việc", async () => {
     trang(deXuat(N2));
-    expect(await (await khoi()).findByText("Việc cần để ý đã nằm ở khối của nó bên dưới.")).toBeTruthy();
-    expect((await khoi()).queryByText("Không có gì phải để ý thêm.")).toBeNull();
-    expect(within(screen.getByRole("region", { name: "Người và việc" })).getByText("Thiếu 2 người")).toBeTruthy();
+    expect(await within(await screen.findByRole("region", { name: "Người và việc" })).findByText("Thiếu 2 người")).toBeTruthy();
   });
 
-  it("không luật nào bật: Không có gì phải để ý thêm; đọc lỗi thì không nói câu ấy", async () => {
-    trang();
-    expect(await (await khoi()).findByText("Không có gì phải để ý thêm.")).toBeTruthy();
-    cleanup();
+  it("đọc lỗi: Đóng ngày nói chưa biết còn ngày cũ nào, không im lặng", async () => {
     trang({ "/owner-day-proposals": LOI });
-    expect(await (await khoi()).findByText(/^Chưa đọc được đề xuất của ngày\./)).toBeTruthy();
-    expect((await khoi()).queryByText("Không có gì phải để ý thêm.")).toBeNull();
-    expect((await khoi()).getByText("Đề xuất là gợi ý, chủ quán quyết.")).toBeTruthy();
+    const cuoi = await screen.findByRole("region", { name: "Cuối buổi, ngày mai" });
+    fireEvent.click(within(cuoi).getByRole("button", { name: "Hiện Cuối buổi, ngày mai" }));
+    fireEvent.click(within(cuoi).getByRole("button", { name: /^Hiện Đóng ngày/ }));
+    expect(await within(cuoi).findByText("Chưa đọc được còn ngày cũ nào chưa đối soát.")).toBeTruthy();
   });
 
   it("giữ thẻ của từng người dưới ba số", async () => {

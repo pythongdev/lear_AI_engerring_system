@@ -28,7 +28,7 @@ const khoi = (ten: string) => screen.getByRole("region", { name: ten });
 /** Mã khối và phần đang mở, đọc từ DOM; phần của khối đang ẩn vẫn đọc được. */
 const maDangMo = () => [...document.querySelectorAll<HTMLElement>("[data-khoi], [data-phan]")]
   .filter((e) => e.querySelector("button[aria-expanded]")!.getAttribute("aria-expanded") === "true").map((e) => e.id).sort();
-const daDoc = () => screen.findByText("Cần làm bây giờ");
+const daDoc = () => screen.findByText(/, đọc lúc /);
 const chu = (e: Element | null) => e?.textContent?.replace(/\u00a0/g, " ") ?? "";
 /** Phần chữ của khối còn thấy khi khối ẩn: tên, nhãn, tóm tắt. */
 const matNgoai = (ten: string) => chu(khoi(ten).firstElementChild);
@@ -40,7 +40,7 @@ describe("A1, A2 — sáu khối, mỗi khối và mỗi phần một nút", () 
     const ds = [...document.querySelectorAll<HTMLElement>("[data-khoi]")];
     expect(ds.map((e) => e.querySelector("h2")!.textContent)).toEqual(TEN);
     expect(ds.map((e) => [...e.querySelectorAll("[data-phan]")].map((p) => p.id))).toEqual(SAU_KHOI.map((k) => [...PHAN_CUA_KHOI[k]]));
-    for (const id of ["s-now", "de-xuat"]) expect(document.getElementById(id)!.closest("[data-khoi]"), id).toBeNull();
+    expect(document.querySelectorAll("h2")).toHaveLength(6);
   });
 
   it("nút đổi chữ, tên đọc và aria; chạm chỗ trống ở hàng đầu cũng đổi, chạm liên kết thì không", async () => {

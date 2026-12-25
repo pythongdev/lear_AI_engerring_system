@@ -1,5 +1,5 @@
 "use client";
-// QLN-13 (work/backlog_done/backlog-quan-ly-ngay.md): khối *Ghi nhanh* (`GhiNhanh`) và phần nhắc lại ở *Cuối buổi* (`GhiNhanhCuoiBuoi`).
+// QLN-13 (work/backlog_done/backlog-quan-ly-ngay.md): phần *Ghi nhanh* (`GhiNhanhNgay`, ô ghi và danh sách ở `GhiNhanh`).
 // Ghi chú của chủ quán theo ngày bán backend (ADR-164); cuối buổi đọc cửa riêng trả ghi chú chưa xong của ngày
 // (shop-facts §8.12 điểm 4 (c)). Ghi âm (QLN-08, ADR-167): ghi bằng MediaRecorder của trình duyệt, tự dừng sau 5 phút; chữ
 // lưu trước, tệp gắn sau — tệp lỗi thì giữ bản ghi để gửi lại. Ghi xong chỉ làm mất hiệu lực rồi đọc lại.
@@ -11,10 +11,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 import type { ApiFailure, ApiResult } from "@/lib/api/client";
 
+import { useNgayBan } from "./an-hien";
 import {
   duongGhiAm, GHI_AM_TOI_DA_MS, loiDocHomNay, loiGhiAm, loiGhiNhanh, useGhiNhanh, useGhiNhanhCuoiBuoi, useSuaGhiNhanh,
   type GhiChuNhanh,
 } from "./du-lieu-hom-nay";
+import { KhoiNgay, leTrong } from "./khoi-ngay";
 import { gioVietNam } from "./nhan-vien-hien-thi";
 
 /** Một khoá ghi dùng chung cho mọi nút của một danh sách: một lần bấm một lời gọi. */
@@ -137,7 +139,7 @@ export function GhiNhanh({ ngayBan }: { ngayBan: string }) {
       const g = await s.ghiAm(r.data.quick_note_id, tep);
       if (!g.ok) setChoGui({ id: r.data.quick_note_id, tep });
       return g;
-    }, "Đã lưu — sẽ nhắc lại ở bước Cuối buổi.", xongHet,
+    }, "Đã lưu ghi chú.", xongHet,
     (f) => tep ? `Đã lưu chữ của ghi chú. ${loiGhiAm(f)}` : loiGhiNhanh(f));
   }
   return <div data-component="GhiNhanh" className="space-y-3">
@@ -172,20 +174,16 @@ export function GhiNhanh({ ngayBan }: { ngayBan: string }) {
     {q.isPending && q.fetchStatus !== "idle" && <p role="status" className="text-sm text-muted-foreground">Đang đọc ghi nhanh…</p>}
     {q.isError && <p role="alert" className="text-sm">Chưa đọc được ghi nhanh. {loiDocHomNay(q.error)}</p>}
     {q.data && (q.data.notes.length === 0 ? <p>Hôm nay chưa ghi gì.</p> : <DanhSachGhiChu ds={q.data.notes} l={l} />)}
-    <p className="text-sm text-muted-foreground">Mọi ghi chú chưa xong sẽ hiện lại ở bước Cuối buổi.</p>
+    <p className="text-sm text-muted-foreground">Chỉ chủ quán thấy.</p>
   </div>;
 }
 
-/** Phần *Ghi nhanh chưa xong* của khối Cuối buổi: đọc cửa cuối buổi, tick xong được ngay tại đây. */
-export function GhiNhanhCuoiBuoi({ ngayBan }: { ngayBan: string }) {
-  const q = useGhiNhanhCuoiBuoi(ngayBan);
-  const l = useLamMot();
-  const tieuDe = useId();
-  return <div role="group" aria-labelledby={tieuDe} data-component="GhiNhanhCuoiBuoi" className="space-y-2">
-    <h3 id={tieuDe} className="text-base font-semibold">Ghi nhanh chưa xong</h3>
-    <Bao l={l} />
-    {q.isPending && q.fetchStatus !== "idle" && <p role="status" className="text-sm text-muted-foreground">Đang đọc ghi nhanh chưa xong…</p>}
-    {q.isError && <p role="alert" className="text-sm">Chưa đọc được ghi nhanh chưa xong. {loiDocHomNay(q.error)}</p>}
-    {q.data && (q.data.notes.length === 0 ? <p>Không còn ghi nhanh nào chưa xong hôm nay.</p> : <DanhSachGhiChu ds={q.data.notes} l={l} />)}
-  </div>;
+/** Phần *Ghi nhanh* của khối *Cuối buổi, ngày mai* (HNG-08): một ô ghi, một danh sách của ngày bán, nên ghi chú chưa xong chỉ hiện một lần. */
+export function GhiNhanhNgay() {
+  const ngay = useNgayBan(), con = useGhiNhanhCuoiBuoi(ngay), ds = con.data?.notes;
+  const moi = ds?.reduce<GhiChuNhanh | undefined>((a, b) => !a || Date.parse(b.created_at) > Date.parse(a.created_at) ? b : a, undefined);
+  return <KhoiNgay id="cuoi-ghi" ma="GhiNhanhNgay" ten={ds && ds.length > 0 ? `Ghi nhanh · ${ds.length} chưa xong` : "Ghi nhanh"}
+    tom={!ds ? (con.isError ? "Chưa đọc được ghi nhanh" : "Ghi chữ hoặc ghi âm") : moi ? `Mới nhất: ${moi.body}` : "Không còn ghi chú nào chưa xong"}>
+    {ngay ? <div className="px-3 pb-3"><GhiNhanh ngayBan={ngay} /></div> : <p className={leTrong}>Chưa biết ngày bán nên chưa ghi được.</p>}
+  </KhoiNgay>;
 }

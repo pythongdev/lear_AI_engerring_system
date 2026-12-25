@@ -355,7 +355,11 @@ ADR-164, ADR-167.
   ẩn cả sáu khối mà vẫn thấy cờ; không cờ nào bật thì không có câu nào. Chạy lại ca ấy với một chỗ báo bị gỡ thì phải đỏ.
 - A5 — Ax-1…Ax-4.
 
-**Phiên.** L1 · Sonnet high, sau HNG-07. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau HNG-07. **Nhận việc.** Claude Opus 5.6, nhánh `HNG`, gốc `f9486996`.
+
+**Đã làm 2026-12-25.** N3 có hơn bốn ngày thì nêu ba ngày cũ nhất và số ngày còn lại. Bằng chứng: `canh-bao.test.tsx` có 26 ca, mỗi cờ một ca, cùng một ca ngày yên;
+gỡ thử bốn chỗ báo (N3, báo nghỉ, đơn giao còn thiếu, chưa xác nhận giờ) thì ca của đúng cờ ấy đỏ. Đo ở 320 · 360 · 390 · 1280 px bằng `KHOI=cuoi TEN=n8 node
+../lean_wt/_claude_logs/HNG/phan.mjs`: không tràn.
 
 <a id="hng-09"></a>
 ## HNG-09 — *Tuần này, tháng này*: số chính luôn hiện, sáu phần gập

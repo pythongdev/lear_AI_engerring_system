@@ -1,38 +1,62 @@
 "use client";
-// QLN-14 (work/backlog_done/backlog-quan-ly-ngay.md): các bước đóng ngày (`ThuTuDongNgay`) theo bản thiết kế
-// docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html. Dấu *xong* chỉ ở bước có số backend; bước chưa có cửa đọc chỉ dẫn tới
-// màn làm. Phần điền tiền công sang `tien-cong-ngay.tsx` (HNG-04).
+// QLN-14, HNG-08 (ADR-184): phần *Đóng ngày* — sáu bước theo thứ tự làm. Bốn bước đầu có dấu xong từ hàm bảy việc cuối buổi (`bayViecCuoiBuoi`); đếm két và
+// ghi nguyên liệu nhập thì máy không có số để biết nên không có dấu, chỉ mở trang của nó. Ba bước của ngày mai ở *Chuẩn bị ngày mai*. N3 đứng ở bước đếm két.
 
 import Link from "next/link";
-import { useId } from "react";
+import { Check } from "lucide-react";
+import { cn } from "cn";
 
-import { Badge } from "@/components/ui/badge";
+import { useNgayBan, useNgayTrang } from "./an-hien";
+import { chuaDienCong, useGhiNhanhCuoiBuoi, useSoTienCong, viecHomNay, type MaViecCuoi } from "./du-lieu-hom-nay";
+import { useViec } from "./du-lieu-giao-viec";
+import { useTongQuan } from "./du-lieu-tong-quan";
+import { cauDeXuatNgay, useDeXuatNgay } from "./hieu-qua-ngay";
+import { KhoiNgay, leTrong, LoiNguon } from "./khoi-ngay";
+import { useDiLam, useViecCuoiBuoi } from "./viec-cuoi-buoi";
 
-export type BuocDong = { ma: string; nd: string; sub: string; den: string; xong: boolean | null };
+type Buoc = { ma: string; ten: string; phu: string; den: string; /** `null`: chưa đọc được; không có: máy không biết đã xong chưa. */ xong?: boolean | null };
+const thuong = (s: string) => s[0].toLowerCase() + s.slice(1);
 
-/** Chín bước theo thứ tự của bản thiết kế; `xong` = null là bước máy chưa có số để biết. */
-export function ThuTuDongNgay({ buoc }: { buoc: BuocDong[] }) {
-  const tieuDe = useId();
-  const coDau = buoc.filter((b) => b.xong !== null);
-  const daXong = coDau.filter((b) => b.xong).length;
-  return <div className="space-y-2">
-    <h3 id={tieuDe} className="text-base font-semibold">Các bước đóng ngày</h3>
-    <p className="text-sm text-muted-foreground">
-      <span>{daXong}/{coDau.length} bước có dấu đã xong</span> · bước không dấu chủ quán tự xem ở màn làm.
-    </p>
-    <ol aria-labelledby={tieuDe} className="divide-y">{buoc.map((b, i) => {
-      const lam = b.xong ? "Xem" : b.xong === false ? "Làm" : "Mở";
-      const lop = "inline-flex min-h-11 min-w-11 items-center justify-end underline";
-      return <li key={b.ma} className="flex min-h-11 items-center justify-between gap-3 py-2">
-        <div className="min-w-0 space-y-0.5">
-          <p className="font-medium">{i + 1}. {b.nd}</p>
-          <p className="text-sm text-muted-foreground">
-            {b.sub}{b.xong !== null && <>{b.sub && " · "}<Badge variant={b.xong ? "secondary" : "outline"} className="text-sm">{b.xong ? "Đã xong" : "Chưa xong"}</Badge></>}
-          </p>
-        </div>
-        {b.den.startsWith("#") ? <a href={b.den} className={lop} aria-label={`${lam}: ${b.nd}`}>{lam}</a>
-          : <Link href={b.den} className={lop} aria-label={`${lam}: ${b.nd}`}>{lam}</Link>}
-      </li>;
-    })}</ol>
-  </div>;
+export function DongNgay() {
+  const ngay = useNgayBan(), { laChuQuan } = useNgayTrang(), tongQuan = useTongQuan();
+  const { ds: bay, loi } = useViecCuoiBuoi(ngay, laChuQuan);
+  const diLam = useDiLam(ngay), viec = useViec(), ghi = useGhiNhanhCuoiBuoi(ngay), so = useSoTienCong(ngay, laChuQuan === true), deXuat = useDeXuatNgay(!!ngay);
+  const chuaCo = (q: { isError: boolean } | boolean) => (typeof q === "boolean" ? q : q.isError) ? "chưa đọc được" : "đang đọc…";
+  const viecNay = viec.data && ngay ? viecHomNay(viec.data.assigned_tasks, ngay) : null;
+  const conGhi = ghi.data?.notes.length, conCong = so.data && ngay ? chuaDienCong(so.data, ngay).length : undefined;
+  const dau = (ma: MaViecCuoi) => bay?.find((v) => v.ma === ma)?.xong ?? null;
+  const buoc: Buoc[] = [
+    { ma: "tick", ten: "Tick có đi làm", den: "#ng-mat", xong: dau("tick"), phu: diLam.ds && diLam.chuaTick ? `${diLam.ds.length - diLam.chuaTick.length}/${diLam.ds.length} người` : chuaCo(diLam.loi) },
+    { ma: "viec", ten: "Đánh dấu việc giao", den: "#ng-viec", xong: dau("viec"), phu: !viecNay ? chuaCo(viec) : viecNay.length === 0 ? "không có việc hạn hôm nay" : `xong ${viecNay.filter((v) => v.done).length}/${viecNay.length} việc` },
+    { ma: "ghi", ten: "Xem lại ghi nhanh", den: "#cuoi-ghi", xong: dau("ghi"), phu: conGhi === undefined ? chuaCo(ghi) : conGhi > 0 ? `${conGhi} ghi chú chưa xong` : "không còn ghi chú nào" },
+    ...(laChuQuan ? [{ ma: "luong", ten: "Điền tiền công", den: "#ng-cong", xong: dau("luong"), phu: conCong === undefined ? chuaCo(so) : conCong > 0 ? `còn ${conCong} người` : "đã điền đủ" }] : []),
+    { ma: "ket", ten: "Đếm két và đối soát ngày", den: "/chu-quan/tong-ket", phu: "ở trang Tổng kết" },
+    { ma: "nl", ten: "Ghi nguyên liệu nhập hôm nay", den: "/chu-quan/khoan-chi", phu: "ở trang Khoản chi" },
+  ];
+  const biet = buoc.filter((b) => b.xong !== undefined), daXong = biet.filter((b) => b.xong).length, thieu = biet.some((b) => b.xong === null);
+  const ke = biet.find((b) => b.xong === false);
+  const tiep = ke ? `Tiếp theo: ${thuong(ke.ten)}` : thieu ? (loi ? "Chưa đọc đủ để biết bước nào chưa xong" : "Đang đọc các bước…") : "Còn đếm két và ghi nguyên liệu nhập";
+  const n3 = deXuat.data?.proposals.find((x) => x.rule_code === "N3"), cauN3 = n3 && cauDeXuatNgay(n3, deXuat.data!.sale_date);
+
+  return <KhoiNgay id="cuoi-dong" ma="DongNgay" ten={ngay && !thieu ? `Đóng ngày · xong ${daXong}/${biet.length}` : "Đóng ngày"} tom={ngay && tiep}>
+    {!ngay ? (tongQuan.isError ? <LoiNguon>Chưa đọc được ngày bán, nên chưa biết đóng ngày nào.</LoiNguon> : <p role="status" className={leTrong}>Đang đọc ngày bán…</p>)
+      : <div className="space-y-2 px-3 pb-3">
+        <p data-tiep className="text-sm text-muted-foreground">{tiep}.</p>
+        <ol aria-label="Các bước đóng ngày" className="divide-y">{buoc.map((b, i) => {
+          const lam = b.xong ? "Xem" : b.xong === undefined ? "Mở" : "Làm";
+          const nut = { className: "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-end font-semibold underline underline-offset-4", "aria-label": `${lam}: ${b.ten}`, children: lam };
+          return <li key={b.ma} className="flex items-center gap-3 py-2">
+            <span aria-hidden="true" className={cn("grid size-8 shrink-0 place-items-center rounded-lg text-sm font-semibold tabular-nums", b.xong ? "bg-success/10 text-success" : "bg-muted")}>{b.xong ? <Check className="size-4" /> : i + 1}</span>
+            <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+              <p className="font-medium">{b.ten}</p>
+              <p className="text-sm text-muted-foreground tabular-nums">{b.xong ? "Đã xong, " : ""}{b.xong ? b.phu : b.phu[0].toUpperCase() + b.phu.slice(1)}</p>
+              {b.ma === "ket" && n3 && cauN3 && <Link href={`/chu-quan/tong-ket?ngay=${n3.params.dates[0]}`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{cauN3.chinh}: {cauN3.phu}</Link>}
+              {b.ma === "ket" && !deXuat.data && deXuat.isError && <p role="alert" className="text-sm">Chưa đọc được còn ngày cũ nào chưa đối soát.</p>}
+            </div>
+            {b.den.startsWith("#") ? <a href={b.den} {...nut} /> : <Link href={b.den} {...nut} />}
+          </li>;
+        })}</ol>
+        <p className="text-sm text-muted-foreground">Hai bước cuối chủ quán tự xem đã xong chưa, máy không đếm.</p>
+      </div>}
+  </KhoiNgay>;
 }

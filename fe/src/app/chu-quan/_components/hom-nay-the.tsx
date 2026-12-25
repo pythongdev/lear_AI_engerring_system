@@ -5,41 +5,17 @@
 // việc theo giờ hạn — không cộng tiền hay lượng. Ghi xong chỉ làm mất hiệu lực rồi đọc lại (ADR-102).
 
 import { useRef, useState } from "react";
-import { Bell, Clock, NotebookPen, Package } from "lucide-react";
+import { Clock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 
 import { loiGiaoViec, useDanhDau } from "./du-lieu-giao-viec";
-import {
-  neoKhoi, nhomViec, type BieuTuong, type DongCanLam, type LoaiDong,
-  type NhomViec, type TongKetNgay, type ViecNgay,
-} from "./du-lieu-hom-nay";
+import { nhomViec, type NhomViec, type TongKetNgay, type ViecNgay } from "./du-lieu-hom-nay";
 import { loiDanhGiaGhiChu, useAnDanhGia, useDanhGia, useSuaDanhGia, useThemDanhGia, type DanhGia } from "./nhan-vien-danh-gia-du-lieu";
 import { gioVietNam } from "./nhan-vien-hien-thi";
 
-
-// ---- (3) Cần làm bây giờ: biểu tượng (luôn kèm chữ), câu chính, dòng phụ, nút dẫn tới chỗ làm. ----
-const BIEU: Record<BieuTuong, typeof Bell> = { chuong: Bell, hop: Package, ghi: NotebookPen };
-const MAU: Record<LoaiDong, string> = {
-  canh: "bg-brand-soft text-brand-soft-foreground", tin: "bg-muted text-foreground",
-};
-export function DanhSachCanLam({ dong }: { dong: DongCanLam[] }) {
-  if (dong.length === 0) return <p>Chưa có việc cần làm ngay.</p>;
-  return <ul className="divide-y rounded-xl border">{dong.map((d) => {
-    const Hinh = BIEU[d.bieu];
-    return <li key={d.ma} data-loai={d.loai} className="flex min-h-11 items-center gap-3 p-3">
-      <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${MAU[d.loai]}`}><Hinh aria-hidden="true" className="size-4" /></span>
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold">{d.chu}</p>
-        {d.phu && <p className="text-sm text-muted-foreground">{d.phu}</p>}
-      </div>
-      <a href={neoKhoi[d.den]} className="inline-flex min-h-11 shrink-0 items-center px-2 font-semibold text-primary underline-offset-4 hover:underline"
-        aria-label={`${d.nut}: ${d.chu}`}>{d.nut}</a>
-    </li>;
-  })}</ul>;
-}
 
 // ---- (6) Việc giao: ô tick ngay trên trang, chia nhóm theo lúc. ----
 const TEN_NHOM = (quiet: string | null): Record<NhomViec, string> => ({

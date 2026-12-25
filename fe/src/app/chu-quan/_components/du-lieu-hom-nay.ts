@@ -62,9 +62,6 @@ export function phaTu(readAt: string): Pha {
   return h < 6 ? "truoc" : h < 11 ? "dang" : "cuoi";
 }
 export const nhanLuc: Record<Pha, string> = { truoc: "Chưa tới giờ bán", dang: "Đang bán", cuoi: "Hết giờ bán" };
-/** Chỗ mà một dòng nhắc hay một bước đóng ngày dẫn tới; neo của các khối trên trang (T-551: thứ tự khối cố định theo bản thử v3). */
-export type MaKhoi = "nguoi" | "viec" | "nl" | "cuoi" | "mai";
-export const neoKhoi: Record<MaKhoi, string> = { nguoi: "#ng-mat", viec: "#ng-viec", nl: "#nl", cuoi: "#s-cuoi", mai: "#cuoi-mai" };
 
 // ---- Việc trong ngày bán: hạn thuộc `sale_date` theo giờ Việt Nam. ----
 const ngayQuan = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -99,21 +96,6 @@ export function bayViecCuoiBuoi(v: {
     { ma: "min", xong: v.toiThieuMai ? v.toiThieuMai.daily_minimum !== null : null },
     { ma: "gui", xong: nguoi && nghi && tinMai ? nguoiDiLam(nguoi, nghi, v.mai).every((n) => tinMai.has(n.person_id)) : null },
   ];
-}
-
-// ---- Cần làm bây giờ: chỉ các luật cố định của phiếu QLN-10, trên dữ liệu đã đọc. ----
-// QLN-17: mỗi dòng thêm loại (biểu tượng + màu, luôn kèm chữ), dòng phụ và chữ nút theo bản thiết kế; thêm dòng
-// *chưa xác nhận giờ đến* và *thời tiết hôm nay*. HNG-03, HNG-04, HNG-07: mọi dòng trừ ghi nhanh đã về nhãn và tóm tắt của khối nó thuộc về.
-export type LoaiDong = "canh" | "tin";
-export type BieuTuong = "chuong" | "hop" | "ghi";
-export type DongCanLam = { ma: string; chu: string; phu?: string; loai: LoaiDong; bieu: BieuTuong; nut: string; den: MaKhoi };
-export function canLamBayGio(v: {
-  pha: Pha; ghiChuaXong?: number | null;
-}): DongCanLam[] {
-  const dong: DongCanLam[] = [];
-  // QLN-13: cuối buổi nhắc lại ghi nhanh chưa xong (shop-facts §8.12 điểm 4 (c)); số từ cửa đọc cuối buổi.
-  if (v.pha === "cuoi" && v.ghiChuaXong) dong.push({ ma: "ghi", loai: "canh", bieu: "ghi", nut: "Xem", den: "cuoi", chu: `${v.ghiChuaXong} ghi nhanh chưa xong` });
-  return dong;
 }
 
 // ---- QLN-17: thứ trong tuần cho đầu trang. ----

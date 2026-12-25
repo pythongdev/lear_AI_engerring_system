@@ -56,7 +56,7 @@ export function DauTrang({ ten }: { ten: string }) {
         {tenThu(query.data.sale_date)} {ngayDu(query.data.sale_date)}, đọc lúc {gioPhut(query.data.read_at)}
       </p>}
     </div>
-    <Button type="button" variant="outline" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label="Ghi nhanh" disabled={!query.data} onClick={() => toi("s-ghi", "textarea")}>
+    <Button type="button" variant="outline" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label="Ghi nhanh" disabled={!query.data} onClick={() => toi("cuoi-ghi", "textarea")}>
       <Pencil className="size-5" aria-hidden="true" />
     </Button>
     <Button type="button" variant="outline" size="icon" className="min-h-11 min-w-11 shrink-0"

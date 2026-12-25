@@ -1,29 +1,25 @@
 "use client";
-// TQ3-15 (ADR-175 điểm 6), tách hai ở HNG-01: đề xuất N1–N7, và ba số hiệu quả của ngày. Ba số và mọi đề xuất là của backend; màn chỉ ghép câu từ `rule_code` và
-// `params`, giữ nguyên thứ tự, không giữ ngưỡng. Mỗi câu mở đúng ngăn hay trang có con số căn cứ. Chỉ N1 mang tên, là người đã báo nghỉ.
+// TQ3-15 (ADR-175 điểm 6): câu của bảy đề xuất N1–N7 trong ngày, và ba số hiệu quả của ngày. Ba số và mọi đề xuất là của backend; màn chỉ ghép câu từ
+// `rule_code` và `params`, không giữ ngưỡng. Mỗi đề xuất nằm ở khối của nó (HNG-08): N1 *Chuẩn bị ngày mai*, N2 *Người và việc*, N3 *Đóng ngày*, N4–N7 *Bán hàng*.
 
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
-import { loiDocHomNay, tenThu, type ViecNgay } from "./du-lieu-hom-nay";
+import { tenThu, type ViecNgay } from "./du-lieu-hom-nay";
 import type { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { khoaDeXuatNgay } from "./du-lieu-tong-quan";
 import { BaSo, dinhDangSo, dinhDangTien, soThapPhan } from "./khoi-doanh-thu-ky";
-import { gioPhut, KhoiNgay, LoiNguon, TheKhoi } from "./khoi-ngay";
-import { leChu } from "./khung-trang";
+import { KhoiNgay, TheKhoi } from "./khoi-ngay";
 import { soBan, tenBanHien } from "./nhan-ban";
 
 type DeXuatNgay = components["schemas"]["OwnerDayProposals"];
 type DeXuat = DeXuatNgay["proposals"][number];
 
-/** `bat`: dải năm số chờ có ngày bán, để cùng lượt đọc với khối đề xuất (HNG-02). */
+/** `bat`: dải năm số chờ có ngày bán, để mọi khối dùng câu đề xuất chung một lượt đọc (HNG-02). */
 export function useDeXuatNgay(bat = true) {
   const api = useApi();
   return useQuery<DeXuatNgay, ApiFailure>({
@@ -49,33 +45,8 @@ export function cauDeXuatNgay({ rule_code, params: p }: DeXuat, sale_date: strin
     case "N5": return { chinh: "Hôm nay bán ít hơn hẳn thường ngày", phu: `${don} đơn cả ngày${thuong}` };
     case "N2": return { chinh: "Gọi thêm người hôm nay", phu: `POS khai ${p.worker_count} người, cần ${p.minimum_workers}` };
     case "N1": return { chinh: `Xếp người thay ${p.people.map((n) => n.display_name).join(", ")} ngày mai`, phu: "Đã báo nghỉ ngày mai" };
-    case "N3": return { chinh: `Đối soát ${p.dates.length} ngày cũ`, phu: `${p.dates.map(ngayThang).join(", ")} chưa đối soát` };
+    case "N3": return { chinh: `Đối soát ${p.dates.length} ngày cũ`, phu: `${p.dates.length <= 4 ? p.dates.map(ngayThang).join(", ") : `${p.dates.slice(0, 3).map(ngayThang).join(", ")} và ${p.dates.length - 3} ngày khác`} chưa đối soát` };
   }
-}
-
-/** N3 là đề xuất duy nhất chưa có chỗ trong khối nào: tạm đứng trên sáu khối, luôn hiện, tới HNG-08. N1 ở *Chuẩn bị ngày mai* (HNG-07), N2 ở *Người
- * và việc* (HNG-04), N4–N7 ở *Bán hàng* (HNG-05). */
-export function DeXuatNgayBan() {
-  const q = useDeXuatNgay();
-  const d = q.data;
-  const cu = d?.proposals.find((x) => x.rule_code === "N3");
-  const cau = d && cu && cauDeXuatNgay(cu, d.sale_date);
-  return <KhoiNgay id="de-xuat" ma="DeXuatNgay" ten="Đề xuất">
-    <div className="space-y-3">
-      {q.isError && <LoiNguon>{d ? `Chưa đọc lại được đề xuất. Đang hiện bản lúc ${gioPhut(d.read_at)}.` : "Chưa đọc được đề xuất của ngày."} {loiDocHomNay(q.error)}</LoiNguon>}
-      {(q.isPending || d) && <TheKhoi>
-        {q.isPending && <p role="status" className="p-3">Đang đọc đề xuất…</p>}
-        {d && (!cu || !cau ? <p className="p-3">{d.proposals.length === 0 ? "Không có gì phải để ý thêm." : "Việc cần để ý đã nằm ở khối của nó bên dưới."}</p>
-          : <ul aria-label="Đề xuất"><li>
-            <Button asChild variant="ghost" className="h-auto min-h-14 w-full justify-start gap-3 rounded-none px-3 py-2 text-left text-base font-normal whitespace-normal">
-              <Link href={`/chu-quan/tong-ket?ngay=${cu.params.dates[0]}`}>
-                <span className="min-w-0 flex-1"><span className="block font-semibold">{cau.chinh}</span><span className="block text-sm text-muted-foreground">{cau.phu}</span></span>
-                <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" />
-              </Link></Button></li></ul>)}
-      </TheKhoi>}
-      <p className={`text-sm text-muted-foreground ${leChu}`}>Đề xuất là gợi ý, chủ quán quyết.</p>
-    </div>
-  </KhoiNgay>;
 }
 
 /** Ba số của ngày; `children` là thẻ từng người. */
