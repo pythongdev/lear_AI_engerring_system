@@ -98,7 +98,10 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
 - [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
 - [ ] T-562 **Repo công khai mà git không bỏ qua `.env` ở gốc và ở `be/`, và commit nhận cả file khoá riêng** — L1 · Sonnet medium, không gấp, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-562)
-- [ ] T-548 **ĐANG CHỜ chủ repo — người làm chưa đăng nhập được bằng Google ở `/dang-nhap`, dù thiết kế đã chốt từ 2026-11-01** — L2 · Opus high (DB + BE + FE), ADR-135, mở 2026-12-24 ở T-545 · [chi tiết](#t-548)
+- [ ] T-565 **`/dang-nhap` đang là trang của nhân viên, còn khách phải vào `/khach/dang-nhap`** — L1 · Sonnet high (FE), ADR-183 điểm 8, làm được ngay, mở 2026-12-25 ở T-548 · [chi tiết](#t-565)
+- [ ] T-566 **Database chưa có chỗ giữ Google của tài khoản người làm** — L2 · Opus high (DB), test trước, ADR-183 điểm 2, mở 2026-12-25 ở T-548 · [chi tiết](#t-566)
+- [ ] T-567 **Backend chưa có cửa Google cho người làm và cửa tự gắn Google** — L2 · Opus high (BE + hợp đồng), test trước, sau T-566, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-567)
+- [ ] T-568 **Trang đăng nhập nhân viên chưa có nút Google, người làm chưa tự gắn được Google** — L1 · Sonnet high (FE), sau T-565, T-567, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-568)
 - [ ] T-549 **Đặt server ở máy để giờ UTC thì cùng một mốc giờ, cửa này trả đuôi `Z`, cửa kia trả `+07:00`** — L1 · Sonnet medium, nên xong trước T-109 (triển khai), mở 2026-12-24 ở T-539 · [chi tiết](#t-549)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
@@ -106,6 +109,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-548 **Chưa rõ người làm đăng nhập bằng Google thế nào: bản nháp và ADR-135 khác nhau, chưa ai chọn** — L2 (chỉ thiết kế) · Claude, chủ repo chốt 2026-12-25, ADR-183, chia thành T-565 … T-568 · [chi tiết](#t-548)
 - [x] TQ3-20 **Điện, nước, wifi chưa xem được theo ngày và theo tháng** — L2 · Opus high (DB + BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-20); **xong 2026-12-25**, `duyet` (Opus) đã duyệt
 - [x] TQ3-15 **Quản lý hôm nay chưa có ba số hiệu quả và đề xuất của ngày** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-11, TQ3-14, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-15)
 - [x] TQ3-14 **Quản lý hôm nay chưa có khối *Chuẩn bị ngày mai*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-06, TQ3-07, TQ3-10, TQ3-13, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-14)
@@ -461,22 +465,81 @@ dev đang chạy ở cổng 5433, tiến trình `make dev` của chủ repo.
 - Thấy thêm, chưa mở việc: database vừa dựng chưa có thống kê thì trang Vận hành đọc chậm vài giây (kịch bản chạy `ANALYZE` sau khi mồi); thẻ bàn ghi *Tiền đơn 0đ* khi khách đã gọi mà chưa đem ra.
 
 <a id="t-548"></a>
-### T-548 — Đăng nhập Google cho người làm ở `/dang-nhap`
+### T-548 — Thiết kế đăng nhập Google cho người làm
 
-**Vì sao.** Chủ repo 2026-10-31 muốn trang `/dang-nhap` có nút Google cho khách, nhân viên và chủ quán, rồi trả lời U-111 ngày 2026-11-01. Thiết kế chốt ở ADR-135, bản mẫu HTML xong ở
-T-278 và T-280, nhưng ba lát thi công chưa bao giờ được mở. Hôm nay chỉ trang khách có nút Google (T-267).
+**Đã làm 2026-12-25 (Claude).** Chủ repo so bản nháp với ADR-135 rồi chốt hướng thứ ba: trang nhân viên riêng, Google mới thì chờ duyệt, người có
+mật khẩu tự gắn. Lời ở `master_plan/shop-facts.md` §8.8 *lượt tám*, thiết kế ở `docs/decisions.md` **ADR-183** (thay ADR-135). Chưa đổi code; thi công
+là T-565 … T-568. Chưa có người thứ hai đọc ADR-183: phiên nhận T-566 đọc phản biện nó trước khi viết lược đồ.
 
-**Đã có mã nháp** (thấy 2026-12-24): Codex viết đủ ba lát ngày 2026-11-01 ở bốn worktree `T-278-google-*` mà không commit. Nay giữ ở nhánh `T-548-google-nhap`, commit
-`ef228644`: 83 file, nền `ab731b3d` (2026-11-03), mới build và vet backend, chưa chạy test hay db-check, chưa ai duyệt. Đọc trước khi làm lại từ đầu, nhưng đừng nhập thẳng: nền cũ gần hai tháng, và
-bản nháp sửa ADR-135 so với bản ở nhánh chung (liên kết người làm trỏ tới danh tính Google của khách, `customer_google_identity`, thay vì giữ `sub` riêng), chưa ai chốt chọn bên nào.
+**Mã nháp của Codex** ở nhánh `T-548-google-nhap`, commit `ef228644` (nền `ab731b3d`, 2026-11-03; mới build và vet backend, chưa ai duyệt) theo thiết kế
+khác. **Chỉ đọc tham khảo, không nhập:** nó đụng nhánh chung ở 14 file. Đáng đọc: tách `openLoginSession` ở `be/internal/taikhoan/google.go`, trigger vết ở
+migration `20261101120000_google_work_access`, các ca ở `be/internal/khach/t278_work_google_test.go`.
 
-**Đọc:** `docs/decisions.md` ADR-135, ADR-132, ADR-131 · `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` · `be/internal/khach/`, `be/internal/google/`,
-`be/internal/taikhoan/` · `fe/src/components/tai-khoan/form-dang-nhap.tsx` · I-033, I-035 ở `quality/invariants.md`.
+<a id="t-565"></a>
+### T-565 — `/dang-nhap` thành trang của khách, nhân viên có địa chỉ riêng
 
-**Chưa rõ:** chủ repo còn muốn làm không, và trước hay sau pha 5. Chưa có lời thì không nhặt.
+**Vì sao.** Chủ repo 2026-12-25: *"làm trang đăng nhập cho nhân viên riêng . còn ai dùng trang đăng nhâpj mặc định là khách"*, và chọn *"Đổi: /dang-nhap là khách"*.
 
-**Phiên đầu tiên** viết Acceptance cho ba lát từ ADR-135 rồi tách thành ba dòng việc: bảng `account_google_identity` (DB, L2), cửa `POST /customer-sessions/google` phân nhánh người làm
-(BE và hợp đồng, L2), nút ở trang thật (FE, L1).
+**Đọc:** `docs/decisions.md` ADR-183 điểm 8 · `docs/product/4-fe/01-khung-fe.md` §1, §2 (dòng `/dang-nhap`, `/khach/dang-nhap`) · skill `fe-nhat-quan` ·
+`fe/src/components/tai-khoan/`, `fe/src/components/khach/`, `fe/src/lib/khach/session.ts`.
+
+**Được sửa:** route và liên kết ở `fe/src/`, test của chúng, `docs/product/4-fe/01-khung-fe.md`, `scripts/e2e.sh`, `docs/command/tai-khoan-dev.md`,
+`docs/command/ket-boi-iphone.md`. **Không đụng:** backend, hợp đồng, nút Google của người làm (T-568), nội dung hai form.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — `/dang-nhap`, `/dang-ky` mở form khách; `/nhan-vien/dang-nhap`, `/nhan-vien/dang-ky` mở form người làm. Test FE.
+- A2 — `/khach/dang-nhap`, `/khach/dang-ky` chuyển sang địa chỉ mới, giữ query. Test FE.
+- A3 — Khung người làm hết phiên, đăng xuất, đổi mật khẩu xong đều về `/nhan-vien/dang-nhap`; khách về `/dang-nhap`. `grep` không còn liên kết nội bộ tới địa chỉ cũ.
+- A4 — Trang khách có liên kết nhỏ sang trang nhân viên. Thanh tab khách vẫn sáng đúng mục ở địa chỉ mới.
+- A5 — 390 px, sáng và tối: không cuộn ngang ở bốn trang. `./scripts/gate.sh` xanh.
+
+<a id="t-566"></a>
+### T-566 — Bảng giữ Google của tài khoản người làm
+
+**Đọc:** ADR-183 điểm 2, 4, 5 · `quality/invariants.md` I-018, I-033, I-035 · `docs/product/2-db/01-quy-uoc-du-lieu.md` · `docs/product/2-db/07-thu-tu-migration.md`.
+
+**Được sửa:** một migration mới, `db/tests/`, `db/reconcile/`, tài liệu lát mới ở `docs/product/2-db/`, `quality/invariants.md`, mã sinh sqlc. **Không đụng:** bảng khách, cửa HTTP.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- B1 — Test viết trước lược đồ, đỏ vì chưa có bảng. Âm: trùng `sub`, trùng tài khoản, `sub` rỗng, vai ghi UPDATE hay DELETE ⇒ bị từ chối.
+- B2 — Dương: tài khoản `cho_duyet` không mật khẩu có liên kết; một `sub` đứng ở cả bảng khách và bảng người làm; khách xoá tài khoản thì liên kết người làm còn nguyên.
+- B3 — Gắn vào tài khoản đã có thì để lại vết với đúng người; tạo cùng lúc với tài khoản thì không bịa vết.
+- B4 — Mệnh đề mới ở `quality/invariants.md` có câu đối chiếu; đường lùi từ chối khi bảng có dòng.
+- B5 — `./scripts/verify.sh --only db` và `./scripts/gate.sh` xanh; người không viết duyệt diff.
+
+<a id="t-567"></a>
+### T-567 — Cửa Google cho người làm và cửa tự gắn
+
+**Đọc:** ADR-183 điểm 1, 3–7 · ADR-109 điểm 7 · `docs/product/3-be/01-hop-dong-api.md` · `docs/product/3-be/02-vai-va-quyen.md` · `be/internal/taikhoan/`, `be/internal/google/`.
+
+**Được sửa:** `be/internal/taikhoan/`, `be/internal/apierr/`, `be/cmd/server/router.go`, hợp đồng và ma trận quyền, type sinh ở `fe/src/lib/api/schema.ts`. **Không đụng:** `POST /customer-sessions/google`, `be/internal/khach/`.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa; mỗi dòng ít nhất một test chạy PostgreSQL thật):
+- C1 — Google lạ ⇒ 202, một tài khoản `cho_duyet` và một liên kết, không `person`, không cookie, không trực quầy kể cả khi gửi `tai_quay`. Hai lời gọi cùng lúc ⇒ vẫn một tài khoản.
+- C2 — Chủ quán duyệt xong, bấm Google lại ⇒ có phiên đúng vai; đọc phiên hiện tại chạy được khi tài khoản không có mật khẩu.
+- C3 — Chờ duyệt, bị từ chối, bị khoá ⇒ đúng mã lỗi, không phiên nào, không phiên khách. Khoá tài khoản ⇒ phiên mở bằng Google hết hiệu lực.
+- C4 — Gmail trùng tài khoản khác ⇒ `email_taken`, không nối, không để lại dòng mồ côi.
+- C5 — Tự gắn: đúng mật khẩu ⇒ được; sai mật khẩu, `sub` của người khác, tài khoản đã có Google khác, chưa đăng nhập ⇒ bị từ chối; gắn lại đúng `sub` ⇒ không thêm dòng.
+- C6 — `tai_quay` bằng Google khép khoảng người trước, mở khoảng người này trong cùng giao dịch.
+- C7 — Tài khoản đang có mật khẩu tạm vào bằng Google ⇒ `must_change_password=true`.
+- C8 — `./scripts/verify.sh --only be` và `./scripts/gate.sh` xanh; người không viết duyệt diff.
+
+<a id="t-568"></a>
+### T-568 — Nút Google ở trang nhân viên, và chỗ tự gắn
+
+**Đọc:** ADR-183 · skill `fe-nhat-quan` · `fe/src/components/khach/google.tsx` (`NutGoogle`, dùng lại) · `fe/src/components/tai-khoan/form-dang-nhap.tsx` ·
+bản mẫu `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` (vẽ theo ADR-135, chỗ nào khác thì ADR-183 thắng).
+
+**Được sửa:** `fe/src/components/tai-khoan/`, chỗ dùng chung của `NutGoogle`, trang cá nhân của quầy, trạm và chủ quán, test, `docs/product/4-fe/01-khung-fe.md`. **Không đụng:** backend, luồng Google của khách.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- D1 — Trang nhân viên có nút Google; ô *Đăng nhập tại quầy* áp dụng cho cả Google và mật khẩu. Test FE.
+- D2 — Google lạ ⇒ báo *đã gửi yêu cầu, chờ chủ quán duyệt*, ở lại trang; mỗi mã lỗi của ADR-183 có câu riêng; mất phản hồi thì không gửi lại ngầm. Test FE.
+- D3 — Người đã đăng nhập gắn Google được bằng cách gõ mật khẩu hiện tại rồi bấm Google; gắn xong có lời báo. Test FE.
+- D4 — Chưa cấu hình Client ID ⇒ không vẽ nút, form mật khẩu chạy như cũ.
+- D5 — 390 px, sáng và tối, không cuộn ngang; `./scripts/gate.sh` xanh.
+
+**Chưa rõ:** chủ quán đặt chỗ tự gắn ở trang nào; phiên làm đề xuất theo `01-khung-fe.md` rồi hỏi nếu có hai chỗ hợp lý.
 
 <a id="t-546"></a>
 ### T-546 — Thẻ bàn không nói còn thiếu thứ gì khi thứ ấy không có ô

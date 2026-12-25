@@ -1724,6 +1724,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-23 | Chủ repo trả lời trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-533, đóng **U-154**, **U-155**): công theo giờ tính **từ giờ thực đến tới giờ thực về**, làm thêm **cùng mức mỗi giờ**; **máy gợi ý, chủ quán điền** số; lãi ngày trừ nguyên liệu theo **lượng đã dùng**; điện, nước, wifi **chia đều theo ngày, tạm theo tháng trước**, và có tổng tháng | §8.6 |
 | 2026-12-24 | Chủ repo trả lời trong hội thoại (T-554), nguyên văn *"có"*: lãi ngày trừ cả **tiền thưởng, tiền marketing và đồ mua không theo dõi số lượng**; marketing vẫn là tiền riêng, không rời két. Khoản chi lớn trừ một ngày hay chia nhiều ngày thì hỏi tiếp ở dòng dưới (**U-156**) | §8.6 |
 | 2026-12-24 | Chủ repo chọn trong câu hỏi có sẵn phương án (TQ3-17, đóng **U-156**): khoản chi lớn **chọn số ngày chia khi ghi**, để trống thì trừ hết ngày chi; số tiền công của cả tuần **chia lại cho các ngày theo giờ làm**; xăng xe và **mọi loại chi khác đều trừ** vào lãi ngày; giờ quán hẹn về **gửi cùng giờ đến**, xác nhận một lần | §8.6 |
+| 2026-12-25 | Chủ repo nói trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-548): **trang đăng nhập riêng cho nhân viên**, trang mặc định `/dang-nhap` là của **khách**; Google chưa gắn bấm ở trang nhân viên thì **gửi yêu cầu chờ duyệt**; người có tài khoản mật khẩu **tự gắn** Google sau khi đăng nhập; Google ở trang nhân viên **đứng quầy được**. Thay ba vế của lượt sáu | §8.8 (lượt tám) |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2595,6 +2596,27 @@ là mặc định mà sổ còn địa chỉ khác thì **địa chỉ thêm s�
 quán hiện một thông báo bật lên** cho biết khách ấy đã xoá. *Cách đọc của phiên, chưa ai xác nhận:* thông báo hiện ở mọi
 trang chủ quán cho tới khi chủ quán bấm *Đã biết*, chỉ chủ quán thấy (không người đứng quầy), ghi tên khách, số và Gmail
 cũ, giờ xoá; máy không đẩy tin ra ngoài app.
+
+**Lượt tám 2026-12-25 — trang đăng nhập RIÊNG cho nhân viên; trang mặc định là của KHÁCH; Google đứng quầy được** (T-548;
+chủ repo nói trong hội thoại rồi chọn bốn câu có sẵn phương án do Claude viết). Nguyên văn:
+
+> *"làm trang đăng nhập cho nhân viên riêng . còn ai dùng trang đăng nhâpj mặc định là khách. người đăng nhập bằng google
+> băng trang đăng nhập nhân viên được đứng quầy"*
+> Bốn câu chọn: *"Gửi yêu cầu, chờ duyệt"* · *"Tự gắn sau khi đăng nhập"* · *"Đổi: /dang-nhap là khách"* · *"Ghi thiết kế,
+> xếp vào hàng chờ"*.
+
+1. **Hai trang, hai loại người.** `/dang-nhap` là trang của khách; nhân viên và chủ quán có địa chỉ riêng `/nhan-vien/dang-nhap`.
+   Trang nào mở không gian ấy: nút Google ở trang khách không bao giờ mở phiên làm việc.
+2. **Google chưa gắn tài khoản làm việc, bấm ở trang nhân viên** thì máy ghi một **yêu cầu chờ duyệt** như đăng ký nhân viên
+   hiện nay; chủ quán duyệt và chọn vai xong thì người ấy vào được bằng Google. **Thay vế 1 lượt sáu** ở trang nhân viên;
+   vế 1 lượt hai (tài khoản làm việc chỉ dùng được sau khi chủ quán duyệt) giữ nguyên.
+3. **Người đã có tài khoản mật khẩu tự gắn Google của mình** sau khi đăng nhập. **Thay vế 2 lượt sáu** ở chỗ chủ quán gắn hộ.
+4. **Đăng nhập bằng Google ở trang nhân viên được đứng quầy.** **Thay vế 3 lượt sáu.** Lần đăng nhập ấy vẫn là mốc đổi người ở
+   quầy như vế 4 lượt hai.
+
+*Cách đọc của phiên, chưa ai xác nhận:* đứng quầy bằng Google vẫn phải tick *Đăng nhập tại quầy* như form mật khẩu; tự gắn Google
+phải gõ lại mật khẩu hiện tại, vì máy quầy dùng chung có thể còn phiên của người trước; trang đăng ký cũng tách theo cùng cách.
+Thiết kế: `docs/decisions.md` **ADR-183**.
 
 **Lời này KHÔNG chạm chấm công.** *Lúc này ai đứng quầy* và *hôm nay người này làm mấy giờ* là hai
 câu khác nhau; câu thứ hai là mức 2 của §8.7 đã có lời đáp `C30` · `C31` · `C32` ngày 2026-09-25 ở §8.7; các vế còn thiếu

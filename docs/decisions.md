@@ -145,7 +145,7 @@ có câu trả lời mới từ người.
 | ADR-131 | **Đăng nhập bằng số điện thoại hoặc Gmail, khách có tài khoản riêng** (`T-262`): một ô định danh chuẩn hoá; tài khoản người làm thêm số điện thoại, thư và tên đăng nhập thành tuỳ chọn; khách ở bảng, cookie và lớp quyền `khach` riêng, không bao giờ chạm `person`; đơn web gắn tài khoản khách; ba lát `T-263` → `T-264` → `T-265` | Đã chốt 2026-10-27 (chủ repo duyệt, T-262) | — | ADR-109 · ADR-085 · I-035 · `U-105`…`U-108` |
 | ADR-132 | **Khách đăng ký và đăng nhập bằng nút Google** (`T-267`): FE lấy Google ID token bằng Google Identity Services, BE tự kiểm chữ ký RS256 qua JWKS bằng thư viện chuẩn của Go; bảng chỉ thêm `customer_google_identity` nối `sub` với tài khoản khách; cửa `POST /customer-sessions/google`; Gmail đã có tài khoản mật khẩu thì từ chối, không tự nối; chỉ khách | Đã chốt 2026-10-29 (chủ repo duyệt, T-267) | — | ADR-131 · I-035 · PT-8 |
 | ADR-133 | **Xác nhận Gmail khách qua thư** (`T-270`): Gmail khách tự gõ nằm ở `pending_email` tới khi bấm link 24 giờ; chỉ `email` đã xác nhận mới duy nhất, mới dùng để đăng nhập và nhận thư đặt lại; khách dùng được ngay; gửi lại tối đa 3 thư một giờ; Gmail từ Google vào thẳng `email`; chỉ khách | Đã chốt 2026-10-29 (chủ repo chọn từng vế, T-270) | — | ADR-131 · ADR-132 · I-035 · PT-7 |
-| ADR-135 | **Nút Google ở `/dang-nhap` không tạo tài khoản người làm — Gmail chưa có vai làm việc đi về không gian khách** (`T-278`): cùng cửa `POST /customer-sessions/google` xử lý nút Google của cả hai trang; chỉ khi `sub` đã nằm trong bảng mới `account_google_identity` thì mở phiên **người làm** theo vai của `account`; không có liên kết → tạo/đăng nhập **customer_account** và chuyển `/khach/tai-khoan` kèm thông báo *"Dùng như khách; chủ quán cấp quyền khi cần"*; chủ quán cấp quyền sau bằng cách tạo `account` theo luồng cũ rồi gắn `sub` trong trang nhân viên (lát sau); `tai_quay` giữ nguyên — Google không mở trực quầy, chỉ form mật khẩu mở | Đã chốt 2026-11-01 (chủ repo trả lời U-111 hai lượt, T-278) | — | ADR-109 · ADR-131 · ADR-132 · I-035 |
+| ADR-135 | **Nút Google ở `/dang-nhap` không tạo tài khoản người làm — Gmail chưa có vai làm việc đi về không gian khách** (`T-278`): cùng cửa `POST /customer-sessions/google` xử lý nút Google của cả hai trang; chỉ khi `sub` đã nằm trong bảng mới `account_google_identity` thì mở phiên **người làm** theo vai của `account`; không có liên kết → tạo/đăng nhập **customer_account** và chuyển `/khach/tai-khoan` kèm thông báo *"Dùng như khách; chủ quán cấp quyền khi cần"*; chủ quán cấp quyền sau bằng cách tạo `account` theo luồng cũ rồi gắn `sub` trong trang nhân viên (lát sau); `tai_quay` giữ nguyên — Google không mở trực quầy, chỉ form mật khẩu mở | Đã chốt 2026-11-01 (chủ repo trả lời U-111 hai lượt, T-278); **bị ADR-183 thay** 2026-12-25 | ADR-183 | ADR-109 · ADR-131 · ADR-132 · I-035 |
 | ADR-136 | **Chat là một mặt mới, không phải một đường ghi mới** (`T-283`): trợ lý chỉ gọi đúng các cửa đã có, dưới chính phiên người đang chat, quyền kiểm tại mốc ghi; lời model không tự ghi — mọi lệnh ghi qua thẻ người bấm xác nhận; giá và số liệu chỉ lấy từ công cụ đọc; tin báo trạm ↔ POS là dữ liệu riêng, không phải tiến độ; model là phụ thuộc ngoài có đường suy giảm, chat không bao giờ là đường duy nhất | **Đã chốt** 2026-11-01 (chủ repo duyệt, CHAT-01) | CAO nếu bỏ qua (chạm đơn, quyền) | lane `CHAT` · U-112…U-117 · ADR-011 · ADR-085 · ADR-097 |
 | ADR-137 | **Nhánh chat không model** (CHAT-02 lượt một): vỏ ô chat sau cờ; cửa đọc *việc của tôi*; bảng chỉ thêm `station_message` tách khỏi tiến độ; POS chọn người nhận từng lần, không định tuyến theo vai; không thêm luồng SSE | Đã chốt 2026-11-01 (chủ repo duyệt, CHAT-02) | CAO nếu bỏ qua (tin thành tiến độ, lộ tin riêng) | ADR-136 · ADR-011 · ADR-097 · I-038 |
 | **Giả định BA — cả năm ĐÃ ĐƯỢC THAY bằng quy tắc thật, 2026-09-02** ||||
@@ -8458,6 +8458,9 @@ bằng `menu_option.surcharge_vnd` = +1.000, nhân với số bánh ở hàm gi�
 
 ## ADR-135 — Nút Google ở `/dang-nhap` không tạo tài khoản người làm; Gmail chưa có vai làm việc đi về không gian khách; chủ quán cấp quyền sau
 
+**Sửa đổi 2026-12-25 (T-548, Claude Code; lời chủ repo ở `master_plan/shop-facts.md` §8.8 *lượt tám*): bị ADR-183 thay.** Nội dung dưới giữ
+làm vết, không thi công theo.
+
 **Status:** **Đã chốt** 2026-11-01 — Claude Code thiết kế (task `T-278`, mức **L2**). Hai vế quyết định do chủ repo
 trả lời `U-111` cùng ngày trong hội thoại: lượt một *"cho đang kí bằng gmail không cần duyệt"* (Gmail chưa có tài
 khoản người làm thì không chờ ai duyệt), lượt hai *"Dùng ngay như khách; chủ quán cấp quyền làm việc khi cần"* (chọn
@@ -11011,3 +11014,53 @@ Giới hạn đã biết: hai hoá đơn một tháng của cùng loại thì c�
 mua chỉ có khi lần nhập ghi cả tiền lẫn lượng.
 
 **Applies to:** `TQ3-17`…`TQ3-23` · `T-563` · ADR-147 · ADR-149 · ADR-150 · ADR-160 · ADR-166 · ADR-175 · I-021 · I-025 · I-027 · I-029 · I-050 · I-051 · I-053 · U-156.
+
+## ADR-183 — Người làm có trang đăng nhập riêng; Google mới bấm ở đó là một yêu cầu chờ duyệt; người có mật khẩu tự gắn Google
+
+**Status:** **Đã chốt** 2026-12-25 — Claude Code thiết kế (task `T-548`, mức **L2**) từ lời chủ repo cùng ngày,
+`master_plan/shop-facts.md` §8.8 *lượt tám*. **Thay ADR-135**; điểm nào của ADR-135 còn giữ thì ghi rõ ở dưới. Chưa có code.
+
+**Context:** ADR-135 cho cả hai trang dùng chung một cửa Google, ưu tiên nhánh người làm, và chủ quán gắn hộ trên máy mình. Người
+vừa làm vừa là khách của quán vì thế không vào được không gian khách bằng Google. Chủ repo nay tách hẳn hai trang. Bản nháp của
+Codex (nhánh `T-548-google-nhap`, `ef228644`) có cửa riêng, nhưng liên kết trỏ `customer_google_identity`; ADR-156 điểm 2 (2026-12-10)
+nhả dòng ấy khi khách xoá tài khoản, nên một Google có thể gắn hai tài khoản làm việc.
+
+**Decision:**
+
+1. **Hai cửa, mỗi cửa một không gian.** `POST /customer-sessions/google` giữ nguyên như ADR-132, chỉ mở phiên khách, không tra bảng
+   người làm. Cửa mới `POST /sessions/google` ở `be/internal/taikhoan/`, công khai, thân `{credential, tai_quay?}`, chỉ phục vụ trang
+   nhân viên và không bao giờ mở phiên khách. Bộ kiểm `be/internal/google/` dùng chung.
+2. **Bảng `account_google_identity` giữ `sub` riêng** (giữ từ ADR-135): `id` bigint identity, `account_id` duy nhất, `google_sub_code`
+   `COLLATE "C"` duy nhất, `created_at`. Chỉ thêm, không sửa, không xoá; không khoá ngoại tới bảng khách. Gắn vào tài khoản đã có là
+   một lần sửa tài khoản, có vết theo I-018. Bỏ hai cột *ai gắn* của ADR-135, vì dòng chỉ ra đời từ chính người ấy.
+3. **`sub` đã gắn:** `hoat_dong` ⇒ mở `login_session` như mật khẩu; `cho_duyet` ⇒ từ chối `account_pending`; `tu_choi`, `khoa` ⇒
+   từ chối `account_not_active`. Không nhánh nào rơi về phiên khách.
+4. **`sub` chưa gắn:** một giao dịch tạo `account` `cho_duyet` (tên và Gmail lấy từ token đã kiểm, không mật khẩu, không `person`) và
+   dòng liên kết; trả 202 `{status: "cho_duyet"}`, không phiên, không trực quầy. Chủ quán duyệt bằng cửa duyệt đang có. Hai lần bấm
+   cùng lúc chỉ ra một yêu cầu. Gmail đã thuộc một `account` khác ⇒ `email_taken`, **không tự nối theo Gmail**: lời báo mời đăng
+   nhập bằng mật khẩu rồi tự gắn.
+5. **Tự gắn:** `POST /accounts/current/google-link`, lớp `nguoi_quan`, thân `{credential, current_password}`, chỉ gắn vào tài khoản của
+   phiên đang mở, kể cả chủ quán. Sai mật khẩu ⇒ `invalid_credentials`; `sub` của tài khoản khác, hay tài khoản đã có Google khác ⇒
+   `google_identity_taken`; gắn lại đúng `sub` cũ ⇒ thành công, không thêm dòng. Gmail Google không cần trùng `account.email`.
+6. **Đứng quầy:** `tai_quay` đi cùng logic và cùng giao dịch với đường mật khẩu (ADR-109 điểm 7), nên `C36` vẫn có một nguồn.
+7. **Tài khoản không có mật khẩu:** `sessionResult` trả `must_change_password=false` khi không có bản mật khẩu nào, mọi lỗi khác vẫn là
+   lỗi; đang có mật khẩu tạm thì vẫn `true` (giữ từ ADR-135). Muốn có mật khẩu thì dùng đường quên mật khẩu qua Gmail.
+8. **Địa chỉ:** `/dang-nhap`, `/dang-ky` là của khách; `/nhan-vien/dang-nhap`, `/nhan-vien/dang-ky` là của người làm. `/khach/dang-nhap`,
+   `/khach/dang-ky` chuyển sang địa chỉ mới, giữ nguyên query. Trang khách có một liên kết nhỏ sang trang nhân viên. `/quen-mat-khau`,
+   `/doi-mat-khau` và các trang khách khác không đổi.
+
+**Why:** trang người ta mở đã nói họ muốn vào không gian nào, nên máy không phải đoán. Yêu cầu chờ duyệt dùng lại đúng luồng đăng ký,
+màn duyệt và luật I-033 đang chạy, nên không cần màn gắn hộ. Mật khẩu hiện tại ở điểm 5 chặn người sau gắn Google của mình vào phiên
+người trước để quên trên máy quầy; lối vào ấy sẽ sống lâu hơn cả lần đổi mật khẩu.
+
+**Rejected alternatives:** *một cửa chung, ưu tiên người làm* (ADR-135) — khoá người làm khỏi không gian khách; *trỏ sang
+`customer_google_identity`* (bản nháp) — vòng đời của nó thuộc khách, ADR-156 nhả được; *tự nối khi trùng Gmail* — `account.email` do
+người ta tự gõ và chưa xác nhận; *chủ quán chọn Gmail trong danh sách khách* (bản nháp) — tên do khách tự đặt, dễ gắn nhầm; *chủ quán
+gắn hộ trên máy mình* (ADR-135) — chủ repo chọn tự gắn.
+
+**Consequences:** nhân viên phải lưu lại địa chỉ mới. Chưa có đường gỡ hay đổi Google đã gắn; cần thu hồi thì chủ quán khoá tài khoản.
+Người bị từ chối không gửi lại yêu cầu bằng Google ấy được, như đăng ký bằng mật khẩu hôm nay. Mệnh đề của bảng mới vào
+`quality/invariants.md` cùng lát DB; mã `account_google_identity` ở hai đoạn *T-278* của I-033 và I-035 được sửa lại lúc ấy.
+
+**Applies to:** `T-565` (địa chỉ) · `T-566` (DB) · `T-567` (BE, hợp đồng) · `T-568` (FE) · ADR-109 · ADR-131 · ADR-132 · ADR-135 · ADR-156 ·
+I-018 · I-033 · I-035.

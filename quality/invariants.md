@@ -1665,6 +1665,9 @@ bản mật khẩu tạm `is_temporary=true` còn hiệu lực ⇒ `true`; khôn
 `false`; bản đã đổi ⇒ `false` — **không hardcode `false` cho Google** là bật ràng buộc *mật khẩu tạm
 phải đổi lần sau* một đường duy nhất, không chừa cửa Google.
 
+*Sửa 2026-12-25 (T-548, **ADR-183** thay ADR-135; chưa có code):* cửa Google của người làm là `POST /sessions/google`, tách khỏi cửa khách.
+Tài khoản chờ duyệt, bị từ chối hay bị khoá bấm Google vẫn **không có phiên nào**; Google mới chỉ tạo tài khoản *chờ duyệt*.
+
 *Viết ở P2A-14, 2026-10-14, Claude Code — từ lời chủ quán đóng `U-083` · `U-088` và thiết kế
 **ADR-109** chủ repo duyệt. Chỗ suy ra ghi ở mục Why. Kịch bản đường Google thêm 2026-11-01, Claude
 Code lead `T-278`, từ lời chủ repo đóng `U-111` và thiết kế **ADR-135** cùng ngày.*
@@ -1761,6 +1764,9 @@ nào cho phép phiên khách chạm bảng người làm hay trực quầy. Kị
 `google_sub_code`, `COLLATE "C"` sai, hai dòng cùng `sub` cho hai `account`, một `account` có hai liên kết Google,
 dòng thiếu `created_by_account_id` ⇒ **bị từ chối** (Lát A, `T-281`, viết test `db/tests/i037_staff_google_identity.sql`
 trước lược đồ).
+
+*Sửa 2026-12-25 (T-548, **ADR-183** thay ADR-135; chưa có code):* cửa Google của khách **không** tra bảng người làm nữa; hai không gian tách
+từ trang và từ cửa. Dòng liên kết do chính người làm tạo nên không mang cột *ai gắn*. Vế một `sub` đứng được ở cả hai bảng giữ nguyên.
 
 *Sửa 2026-12-10 (TKK-01, Claude Code, **ADR-156**; lời `master_plan/shop-facts.md` §8.8 *lượt bảy*):* khách tự xoá tài
 khoản thì máy **giữ dòng**: số, Gmail dời sang `deleted_phone` · `deleted_email`, cột sống rỗng, `sub` Google được nhả —

@@ -371,7 +371,7 @@ của `C30` (§8.7). Câu ghi *ai trả lời: chủ quán* nhưng lời là c�
 
 | Câu đã đóng | Lời chủ repo | Owner |
 |---|---|---|
-| ~~U-111 — Người làm bấm nút *Tiếp tục với Google* ở `/dang-nhap` thì máy xử sao?~~ | Lượt một: *"cho đang kí bằng gmail không cần duyệt"*. Lượt hai (chọn giữa *dùng ngay như khách* và *vai trò nhân viên mặc định*): *"Dùng ngay như khách; chủ quán cấp quyền làm việc khi cần"*. | `master_plan/shop-facts.md` §8.8 · **ADR-135** điểm 1–2 |
+| ~~U-111 — Người làm bấm nút *Tiếp tục với Google* ở `/dang-nhap` thì máy xử sao?~~ | Lượt một: *"cho đang kí bằng gmail không cần duyệt"*. Lượt hai (chọn giữa *dùng ngay như khách* và *vai trò nhân viên mặc định*): *"Dùng ngay như khách; chủ quán cấp quyền làm việc khi cần"*. | `master_plan/shop-facts.md` §8.8 · **ADR-135** điểm 1–2 · **thay 2026-12-25** ở trang nhân viên: §8.8 *lượt tám*, **ADR-183** |
 
 **Chủ repo trả lời 2026-10-29 (T-271), trong hội thoại.** Lời đáp đã vào owner (`master_plan/shop-facts.md` §4.4
 đoạn *Lựa chọn Mộc nhĩ và chế độ Hỗn hợp*) và **ADR-134** điểm 2, 5.
