@@ -11,17 +11,22 @@ import { Button } from "@/components/ui/button";
 
 import { loiDocHomNay, tenThoiTiet, tenThu, useThoiTiet, type MaThoiTiet } from "./du-lieu-hom-nay";
 import { useTongQuan } from "./du-lieu-tong-quan";
-import { KhoiNgay, LoiNguon, ngayDu, TheKhoi } from "./khoi-ngay";
-import { leChu } from "./khung-trang";
+import { KhoiNgay, leTrong, LoiNguon, ngayDu, TheKhoi } from "./khoi-ngay";
 import { ThoiTietNgayMai } from "./thoi-tiet";
 
 const hinh: Record<MaThoiTiet, LucideIcon> = { nang: Sun, mua: CloudRain, ret: Snowflake, nom: Droplets, gio_to: Wind };
 
+function chuTroi(q: ReturnType<typeof useThoiTiet>): string {
+  const w = q.data?.weather_day;
+  return !q.data ? (q.isError ? "Chưa đọc được" : "Đang đọc…") : !w ? "Chưa ghi"
+    : w.codes.length === 0 ? "Không tick ô nào" : w.codes.map((m) => tenThoiTiet[m]).join(", ");
+}
+const noiTroi = (ten: string, q: ReturnType<typeof useThoiTiet>) => `${ten}: ${chuTroi(q).toLowerCase()}`;
+
 function O({ ten, q, moi }: { ten: string; q: ReturnType<typeof useThoiTiet>; moi?: string }) {
   const w = q.data?.weather_day;
   const Icon = w && w.codes.length > 0 ? hinh[w.codes[0]] : Cloud;
-  const chu = !q.data ? (q.isError ? "Chưa đọc được" : "Đang đọc…") : !w ? "Chưa ghi"
-    : w.codes.length === 0 ? "Không tick ô nào" : w.codes.map((m) => tenThoiTiet[m]).join(", ");
+  const chu = chuTroi(q);
   return <>
     <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted"><Icon className="size-5" /></span>
     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
@@ -41,10 +46,10 @@ export function ThoiTietNgay() {
   const qMai = useThoiTiet(mai);
   const [mo, setMo] = useState(false);
   const loi = qNay.isError ? qNay : qMai.isError ? qMai : null;
-  return <KhoiNgay id="thoi-tiet" ma="ThoiTiet" ten="Thời tiết">
+  return <KhoiNgay id="thoi-tiet" ma="ThoiTiet" ten="Thời tiết" tom={noiTroi("Hôm nay", qNay) + " · " + noiTroi("ngày mai", qMai)}>
     <div className="space-y-3">
       {!ngay && (tongQuan.isError ? <LoiNguon>Chưa đọc được ngày bán, nên chưa đọc được thời tiết.</LoiNguon>
-        : <p role="status" className={leChu}>Đang đọc thời tiết…</p>)}
+        : <p role="status" className={leTrong}>Đang đọc thời tiết…</p>)}
       {loi && <LoiNguon>Không đọc được thời tiết{loi.data ? " mới, đang hiện bản đọc trước" : ""}. {loiDocHomNay(loi.error)}</LoiNguon>}
       {ngay && <TheKhoi className="grid grid-cols-2 divide-x divide-y-0">
         <div role="group" aria-label="Thời tiết hôm nay" className="flex min-w-0 items-start gap-3 p-3"><O ten="Hôm nay" q={qNay} /></div>

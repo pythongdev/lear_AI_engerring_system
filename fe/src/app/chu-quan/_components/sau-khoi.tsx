@@ -1,0 +1,114 @@
+"use client";
+// HNG-01 (ADR-184 điểm 4): sáu khối của Quản lý hôm nay với nhãn và dòng tóm tắt. Khối đang ẩn vẫn phải báo việc của nó, nên nhãn và tóm tắt
+// đọc thẳng nguồn, không chờ thân khối dựng. Màn chỉ đếm dòng và đếm cái backend trả; nguồn chưa đọc được thì nói đúng nguồn ấy, không thành 0.
+
+import { useSearchParams } from "next/navigation";
+import { Suspense, type ReactNode } from "react";
+
+import { KhoiLon } from "./an-hien";
+import { NhanNguoi } from "./con-nguoi";
+import { cauKenhGiam } from "./doanh-thu-ngay";
+import { useViec } from "./du-lieu-giao-viec";
+import { nhanLuc, useCongNgay, useNhipNgay, viecHomNay } from "./du-lieu-hom-nay";
+import { useLoiLai } from "./du-lieu-loi-lai";
+import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
+import { useTongKetKy } from "./du-lieu-tong-ket-ky";
+import { lyDoChuaCo, usePha, useTongQuan } from "./du-lieu-tong-quan";
+import { useBangVanHanh } from "./du-lieu-van-hanh";
+import { dinhDangSo, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
+import { NhanKhoi } from "./khoi-ngay";
+import { NhanLoiLai } from "./loi-lai-ngay";
+import { demThieu, soDoBan } from "./luc-nay";
+import { nhomMua } from "./nguyen-lieu-ngay";
+import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
+import { kyTheoUrl, tenKy } from "./tong-ket-ky";
+import { useViecNgayMai } from "./viec-ngay-mai";
+
+type Nguon = { data?: unknown; isError: boolean };
+/** *Chưa đọc được X* khi lỗi mà chưa có bản nào, *Đang đọc X…* khi còn chờ. */
+export const chuaDoc = (ten: string, ...q: Nguon[]) => q.some((x) => x.data === undefined && x.isError) ? `Chưa đọc được ${ten}` : `Đang đọc ${ten}…`;
+const noi = (...x: (string | false | null | undefined)[]) => x.filter(Boolean).join(" · ");
+/** Danh sách dài thì ba tên và số còn lại; tên đủ ở thân khối. */
+export const tenGon = (ds: string[], loai = "thứ") => ds.length <= 4 ? ds.join(", ") : `${ds.slice(0, 3).join(", ")} và ${ds.length - 3} ${loai} khác`;
+
+/** Dòng tóm tắt: các con số, rồi mỗi cờ một dòng đậm hơn. */
+function Tom({ so, co = [] }: { so?: ReactNode; co?: (string | false | null | undefined)[] }) {
+  return <>{so && <p>{so}</p>}{co.filter(Boolean).map((c) => <p key={c as string} data-co className="font-medium text-foreground">{c}</p>)}</>;
+}
+
+export function KhoiNguyenLieu({ children }: { children: ReactNode }) {
+  const q = useTongKetKy("day");
+  const ds = q.data?.supply;
+  const nhom = (n: ReturnType<typeof nhomMua>) => (ds ?? []).filter((t) => nhomMua(t) === n);
+  const gap = nhom("gap"), them = nhom("them"), du = nhom("du"), chua = nhom("chua"), kiem = (ds ?? []).filter((t) => t.check_reminder);
+  const nhan = ds && ds.length > 0 && (gap.length > 0 ? <NhanKhoi kieu="danger">Phải mua {gap.length} thứ</NhanKhoi>
+    : chua.length === ds.length ? <NhanKhoi kieu="info">Chưa tính được</NhanKhoi> : <NhanKhoi kieu="ok">Đủ dùng</NhanKhoi>);
+  return <KhoiLon ma="nl" cn="NguyenLieu" ten="Nguyên liệu" nhan={nhan} tom={<Tom
+    so={!ds ? chuaDoc("nguyên liệu", q) : ds.length === 0 ? "Chưa có nguyên liệu nào đang dùng"
+      : gap.length > 0 ? tenGon(gap.map((t) => t.name))
+        : noi(them.length > 0 && `Mua thêm ${them.length} thứ`, du.length > 0 && `Đủ dùng ${du.length} thứ`, chua.length > 0 && `${chua.length} thứ chưa tính được`)}
+    co={[kiem.length > 0 && `Nên kiểm tra ${tenGon(kiem.map((t) => t.name))}`]} />}>{children}</KhoiLon>;
+}
+
+export function KhoiNguoiViec({ children }: { children: ReactNode }) {
+  const tongQuan = useTongQuan(), d = tongQuan.data, ngay = d?.sale_date;
+  const hoSo = useHoSoNhanVien(), cong = useCongNgay(ngay), viec = useViec();
+  const nguoi = hoSo.data?.staff_profiles;
+  const coMat = nguoi && cong.data && ngay ? nguoi.filter((n) => cong.data.attendance_days.some((o) => o.worker_person_id === n.person_id && o.cancelled_at === null && o.work_date === ngay)).length : null;
+  const ds = viec.data && ngay ? viecHomNay(viec.data.assigned_tasks, ngay) : null;
+  return <KhoiLon ma="ng" cn="NguoiVaViec" ten="Người và việc" nhan={d && <NhanNguoi d={d} />} tom={<Tom so={<>
+    {coMat === null ? chuaDoc("ai có mặt", tongQuan, hoSo, cong) : `${coMat}/${nguoi!.length} có mặt`} · {ds === null ? chuaDoc("việc giao", tongQuan, viec).toLowerCase()
+      : ds.length === 0 ? "không có việc giao" : `việc giao xong ${ds.filter((v) => v.done).length}/${ds.length}`}</>} />}>{children}</KhoiLon>;
+}
+
+export function KhoiBanHang({ children }: { children: ReactNode }) {
+  const tongQuan = useTongQuan(), d = tongQuan.data, pha = usePha();
+  const ky = useTongKetKy("day"), bang = useBangVanHanh(), nhip = useNhipNgay(d?.sale_date);
+  const k = ky.data, b = bang.data;
+  const dangAn = b && soDoBan(b).filter((x) => x.trangThai !== "trong").length;
+  const thieu = b && demThieu(b.sessions);
+  const phan = (g: "in_store" | "online") => d ? d.missing_portions.rows.filter((r) => r.group === g).reduce((n, r) => n + r.quantity, 0) : 0;
+  // Bàn đọc được thì đếm theo bàn, cùng số với thân khối; bảng bàn lỗi thì lấy phần còn thiếu của tổng quan.
+  const taiQuan = thieu ? noi(thieu.banh > 0 && `${thieu.banh} bánh`, thieu.trung > 0 && `${thieu.trung} trứng`, thieu.gio > 0 && `${thieu.gio} giò`, thieu.khac > 0 && `${thieu.khac} thứ khác`).replaceAll(" · ", ", ")
+    : bang.isError && phan("in_store") > 0 ? `${phan("in_store")} phần` : "";
+  const tienBan = !k ? chuaDoc("tiền bán", ky) : `${tien(k.current.revenue.total_vnd)} · ${dinhDangSo(k.current.order_count)} đơn`;
+  const banAn = dangAn === undefined ? chuaDoc("tình hình bàn", bang).toLowerCase() : dangAn > 0 && `${dangAn} bàn đang ăn`;
+  const dong = pha === "truoc" && nhip.data?.peak_from && nhip.data.peak_to ? `Thường đông nhất ${nhip.data.peak_from}–${nhip.data.peak_to}` : null;
+  return <KhoiLon ma="ban" cn="BanHang" ten="Bán hàng" nhan={pha && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>} tom={<Tom so={noi(tienBan, banAn, dong)} co={[
+    taiQuan && `Khách tại quán chờ ${taiQuan}`,
+    phan("online") > 0 && `Đơn giao, đến lấy, đặt trước chờ ${phan("online")} phần`,
+    d && d.sales_progress.status === "unavailable" && lyDoChuaCo[d.sales_progress.reason],
+    !d && tongQuan.isError && "Chưa đọc được tiến độ của ngày",
+    k && pha === "cuoi" && cauKenhGiam(k, pha),
+  ]} />}>{children}</KhoiLon>;
+}
+
+export function KhoiLoiLai({ children }: { children: ReactNode }) {
+  const tongQuan = useTongQuan(), q = useLoiLai(tongQuan.data?.sale_date), x = q.data;
+  const thieu = x ? [...new Set(x.lines.flatMap((d) => d.status === "missing" ? d.missing_names : []))] : [];
+  return <KhoiLon ma="lai" cn="LoiLaiNgay" ten="Lời lãi" nhan={x && <NhanLoiLai x={x} />} tomKhiAn tom={<Tom
+    so={!x ? chuaDoc("lời lãi", tongQuan, q) : x.revenue_vnd === 0 ? `Dự tính chi ${tien(x.expense_total_vnd)} cả ngày`
+      : x.profit_vnd < 0 ? `Lỗ ${tien(Math.abs(x.profit_vnd))}` : `Lãi ${tien(x.profit_vnd)}${x.profit_percent === null ? "" : `, bằng ${x.profit_percent}% tiền bán`}`}
+    co={[thieu.length > 0 && `Chưa trừ được ${tenGon(thieu, "tên")}`, x && x.supplies.unassigned_purchases.length > 0 && "Có khoản mua chưa ghi là thứ gì"]} />}>{children}</KhoiLon>;
+}
+
+/** `buoc`: các bước đóng ngày mà máy đếm được; `null` là nguồn của bước chưa đọc được. */
+export function KhoiCuoiBuoi({ buoc, ghiChuaXong, children }: { buoc: (boolean | null)[] | null; ghiChuaXong: number | null; children: ReactNode }) {
+  const mai = useViecNgayMai(useTongQuan().data?.sale_date);
+  const dem = !buoc ? null : buoc.some((x) => x === null) ? "Đóng ngày –, chưa đọc đủ" : `Đóng ngày xong ${buoc.filter(Boolean).length}/${buoc.length} bước máy đếm được`;
+  return <KhoiLon ma="cuoi" cn="CuoiBuoiVaNgayMai" ten="Cuối buổi, ngày mai" tom={<Tom so={noi(dem ?? "Đóng ngày –", mai.chu && `ngày mai: ${mai.chu.toLowerCase()}`,
+    ghiChuaXong !== null && ghiChuaXong > 0 && `${ghiChuaXong} ghi chú chưa xong`)} />}>{children}</KhoiLon>;
+}
+
+function TomKy() {
+  const period = kyTheoUrl(useSearchParams().get("ky"));
+  const q = useTongKetKy(period), x = q.data;
+  if (!x) return <Tom so={chuaDoc("tổng kết kỳ", q)} />;
+  const nay = x.current.revenue.total_vnd, truoc = x.previous.revenue.total_vnd, chua = x.unreconciled_dates.length;
+  // Đổi kỳ mà bản mới chưa tới thì tên kỳ theo bản đang giữ.
+  return <Tom so={`${tenKy(x.period.code)} ${tien(nay)}${phanTramDoi(nay, truoc) === null ? "" : `, ${chuPhanTram(nay, truoc)}`}`}
+    co={[chua > 0 && `${chua} ngày chưa đối soát`, x.proposals.length > 0 && `${x.proposals.length} đề xuất`]} />;
+}
+export function KhoiKy({ children }: { children: ReactNode }) {
+  return <KhoiLon ma="ky" cn="TongKetKy" ten="Tuần này, tháng này" tomKhiAn tom={<Suspense fallback={<p>Đang đọc tổng kết kỳ…</p>}><TomKy /></Suspense>}>{children}</KhoiLon>;
+}

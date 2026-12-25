@@ -156,7 +156,12 @@ Bước này chỉ gom và gập, chưa đổi hình bên trong: làm xong là c
   nhận cờ ấy; ghi tên các khối tạm mở ở dòng §2. Không có lúc nào giữa lane mà một cờ biến mất.
 - A9 — Ax-1…Ax-4.
 
-**Phiên.** L1 · Sonnet high. **Nhận việc.**
+**Phiên.** L1 · Sonnet high. **Nhận việc.** 2026-12-25, Claude Opus 5.6, worktree `../lean_wt/HNG`, nhánh `HNG`, gốc `9535b21c`.
+
+**Đã làm 2026-12-25.** A1 đọc hẹp ở hai khối: *Lời lãi* và *Tuần này, tháng này* chỉ có một khối cũ nên bày thẳng, không thêm nút gập thứ hai (bản mẫu cũng vẽ thế).
+Khối *Nguyên liệu* cũ tách hai phần vì vốn là hai thẻ. A8: mọi cờ đã có chỗ ở nhãn hay tóm tắt, không khối nào phải tạm mở. Tóm tắt của phần chỉ hiện khi phần gập.
+Bằng chứng: `sau-khoi.test.tsx` (A1–A6, A8); chạy trang thật với backend dev ở 320 · 360 · 390 · 1280 px: không cuộn ngang, chữ chỉ 14 · 16 · 20 · 24 · 30 px, chỉ mười cột
+biểu đồ hẹp hơn 44 px (đã biết từ v3). Chiều dài 390 px mở sẵn: 6.428 · 4.641 · 7.253 px theo ba lúc. Bộ chụp: `../lean_wt/_claude_logs/HNG/chup.mjs`.
 
 <a id="hng-02"></a>
 ## HNG-02 — Đầu trang dính, dải năm số và nút Ghi nhanh

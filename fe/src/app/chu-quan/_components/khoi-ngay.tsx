@@ -9,7 +9,9 @@ import { cn } from "cn";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
+import { PhanGap, useTrongKhoi } from "./an-hien";
 import { leChu, theSatMep } from "./khung-trang";
+import { PHAN_CUA_KHOI } from "./mo-san";
 
 const GIO_QUAN = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 /** "HH:MM" giờ Việt Nam của một mốc backend. */
@@ -26,11 +28,19 @@ export function NhanKhoi({ kieu, children }: { kieu: KieuNhan; children: ReactNo
   return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 text-sm font-semibold ${mauNhan[kieu]}`}>{children}</span>;
 }
 
-/** Một khối của trang: tên khối, nhãn tự báo, thân. `ma` là tên component ở bản thử, `id` là neo. */
-export function KhoiNgay({ id, ma, ten, nhan, children, className }: {
-  id: string; ma: string; ten: string; nhan?: ReactNode; children: ReactNode; className?: string;
+/** Lề của chữ đứng ngoài thẻ trong một khối: khối đã là một thẻ nên chữ luôn cần lề, cả ở màn rộng (HNG-01). */
+export const leTrong = "px-3";
+
+/** Một khối của trang: tên khối, nhãn tự báo, thân. `ma` là tên component ở bản thử, `id` là neo. Nằm trong một trong sáu khối (HNG-01) thì
+ * thành một phần gập được; `tenPhan`, `tom` là tên và tóm tắt của phần; `nhanChung`: khối lớn đã báo nhãn này nên phần không nhắc lại. */
+export function KhoiNgay({ id, ma, ten, tenPhan, nhan, nhanChung = false, tom, children, className }: {
+  id: string; ma: string; ten: string; tenPhan?: string; nhan?: ReactNode; nhanChung?: boolean; tom?: ReactNode; children: ReactNode; className?: string;
 }) {
   const idTen = useId();
+  const trong = useTrongKhoi();
+  if (trong && PHAN_CUA_KHOI[trong.ma].includes(id))
+    return <PhanGap id={id} ma={ma} ten={tenPhan ?? ten} nhan={nhanChung ? undefined : nhan} tom={tom}>{children}</PhanGap>;
+  if (trong) return <div id={id === trong.ma ? undefined : id} data-component={ma} className="min-w-0 scroll-mt-4">{children}</div>;
   return <section id={id} aria-labelledby={idTen} data-component={ma} className={cn("min-w-0 scroll-mt-4", className)}>
     <div className={`mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 ${leChu}`}>
       <h2 id={idTen} className="text-xl font-semibold">{ten}</h2>
@@ -42,6 +52,7 @@ export function KhoiNgay({ id, ma, ten, nhan, children, className }: {
 
 /** Thẻ phẳng của khối; các phần bên trong ngăn bằng đường kẻ. */
 export function TheKhoi({ children, className }: { children: ReactNode; className?: string }) {
+  if (useTrongKhoi()) return <div className={cn("divide-y", className)}>{children}</div>;
   return <div className={cn("divide-y overflow-hidden rounded-xl border bg-card text-card-foreground", theSatMep, "max-sm:border-x-0", className)}>{children}</div>;
 }
 
@@ -81,5 +92,6 @@ export function DongSo({ ten, phu, so, className }: { ten: ReactNode; phu?: Reac
 
 /** Nguồn đọc của khối lỗi: nói đúng nguồn, có bản cũ thì ghi mốc của bản ấy. Không bao giờ thay bằng 0. */
 export function LoiNguon({ children }: { children: ReactNode }) {
-  return <Alert role="alert" className="max-sm:rounded-none max-sm:border-x-0"><AlertDescription>{children}</AlertDescription></Alert>;
+  const trong = useTrongKhoi();
+  return <Alert role="alert" className={trong ? "rounded-none border-x-0" : "max-sm:rounded-none max-sm:border-x-0"}><AlertDescription>{children}</AlertDescription></Alert>;
 }

@@ -11,6 +11,13 @@ const dieuHuong = vi.hoisted(() => ({ ky: "", replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: dieuHuong.replace }), usePathname: () => "/chu-quan/hom-nay",
   useSearchParams: () => new URLSearchParams(dieuHuong.ky) }));
 
+// HNG-01: các ca ở đây nói về nội dung từng khối nên mọi khối, mọi phần mở sẵn; mở sẵn theo lúc của ngày kiểm ở sau-khoi.test.tsx.
+vi.mock("../_components/mo-san", async (goc) => {
+  const m = await goc<typeof import("../_components/mo-san")>();
+  const het = [...m.SAU_KHOI, ...Object.values(m.PHAN_CUA_KHOI).flat()];
+  return { ...m, MO_SAN: { truoc: het, dang: het, cuoi: het } };
+});
+
 // QLN-10 (work/backlog_done/backlog-quan-ly-ngay.md): trang Quản lý hôm nay, chỉ khối dùng cửa đã có.
 type Reply = { status: number; body: unknown };
 type Goi = { method: string; path: string; url: URL; body: unknown };
@@ -153,11 +160,10 @@ const nganTroi = () => ngan(/^Ngày mai/, "Thời tiết ngày mai");
 const thuTuTieuDe = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
 
 describe("QLN-10 — Quản lý hôm nay", () => {
-  it.each(["truoc", "dang", "cuoi"] as const)("T-551: pha %s — khối của bản thử v3 đứng trước theo đúng thứ tự, rồi khối việc, cuối là kỳ", async (pha) => {
+  it.each(["truoc", "dang", "cuoi"] as const)("HNG-01 A1: pha %s — hai khối tạm, rồi đúng sáu khối theo thứ tự cố định", async (pha) => {
     mo({ lucDoc: LUC[pha] });
     await screen.findByRole("region", { name: "Cuối buổi" });
-    expect(thuTuTieuDe()).toEqual(["Nguyên liệu", "Con người", "Lời lãi trong ngày", "Lúc này", pha === "cuoi" ? "Tổng kết ngày" : "Doanh thu hôm nay", "Giờ có khách",
-      "Thời tiết", "Chuẩn bị ngày mai", "Hiệu quả và đề xuất", "Cần làm bây giờ", "Việc giao hôm nay", "Ghi nhanh", "Cuối buổi", "Tuần này, tháng này"]);
+    expect(thuTuTieuDe()).toEqual(["Cần làm bây giờ", "Đề xuất", "Nguyên liệu", "Người và việc", "Bán hàng", "Lời lãi", "Cuối buổi, ngày mai", "Tuần này, tháng này"]);
   });
 
   it("T-551: mọi lối nhảy trong trang dẫn tới khối có thật", async () => {
@@ -878,7 +884,7 @@ describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
   it("(8) hiệu quả: thẻ từng người với ba số; đánh giá hôm nay — chọn, đổi, bấm lại để bỏ; mỗi lần một lời ghi rồi đọc lại", async () => {
     let co: Record<string, unknown> | null = null;
     const calls = mo({ doc: (g) => g.path === "/staff-reviews" ? { status: 200, body: { staff_reviews: co ? [danhGia(co)] : [] } } : undefined });
-    const vung = within(await screen.findByRole("region", { name: "Hiệu quả và đề xuất" }));
+    const vung = within(await screen.findByRole("region", { name: "Hiệu quả từng người" }));
     const nhom = await vung.findByRole("group", { name: "Đánh giá hôm nay của Mai" });
     const the = nhom.closest("li")!;
     expect(the.textContent).toContain("5đơn ghi khi đứng quầy");

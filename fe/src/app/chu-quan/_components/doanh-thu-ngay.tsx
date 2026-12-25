@@ -12,10 +12,9 @@ import { cotVanHanh } from "./cot-van-hanh";
 import { loiTongKetKy, useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
 import { usePha, useTongQuan } from "./du-lieu-tong-quan";
 import type { Pha } from "./du-lieu-hom-nay";
-import { DongSo, KhoiNgay, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { DongSo, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
 import { cauDeXuat } from "./khoi-de-xuat-ky";
 import { dinhDangSo, dinhDangTien, duongSoNgay, nhomBan, tenKenh } from "./khoi-doanh-thu-ky";
-import { leChu } from "./khung-trang";
 import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
 
 function soHomQua(d: TongKetKyData, pha: Pha | null): string {
@@ -27,11 +26,15 @@ function soHomQua(d: TongKetKyData, pha: Pha | null): string {
 }
 
 /** Kênh bán giảm nhiều so với hôm qua: luật R2 của backend, màn không đặt ngưỡng. Hôm qua là cả ngày bán nên ngoài ngăn chỉ nói từ 11:00. */
-function KenhGiam({ d, pha }: { d: TongKetKyData; pha: Pha | null }) {
+export function cauKenhGiam(d: TongKetKyData, pha: Pha | null): string | null {
   const r2 = d.proposals.find((p) => p.rule_code === "R2");
   if (!r2) return null;
   const cau = cauDeXuat(r2, d);
-  return <p className="text-sm">{pha === "cuoi" ? "So với hôm qua" : "So với cả ngày hôm qua"}, {cau.charAt(0).toLowerCase()}{cau.slice(1)}</p>;
+  return `${pha === "cuoi" ? "So với hôm qua" : "So với cả ngày hôm qua"}, ${cau.charAt(0).toLowerCase()}${cau.slice(1)}`;
+}
+function KenhGiam({ d, pha }: { d: TongKetKyData; pha: Pha | null }) {
+  const cau = cauKenhGiam(d, pha);
+  return cau && <p className="text-sm">{cau}</p>;
 }
 
 function NhanTien({ d, pha }: { d: TongKetKyData; pha: Pha | null }) {
@@ -95,9 +98,10 @@ export function DoanhThuNgay() {
   const pha = usePha();
   const [mo, setMo] = useState(false);
   const d = q.data;
-  return <KhoiNgay id="tien-ngay" ma="DoanhThuNgay" ten={pha === "cuoi" ? "Tổng kết ngày" : "Doanh thu hôm nay"} nhan={d && <NhanTien d={d} pha={pha} />}>
+  return <KhoiNgay id="tien-ngay" ma="DoanhThuNgay" ten={pha === "cuoi" ? "Tổng kết ngày" : "Doanh thu hôm nay"} nhan={d && <NhanTien d={d} pha={pha} />}
+    tom={d ? `${dinhDangTien(d.current.revenue.total_vnd)}, ${dinhDangSo(d.current.order_count)} đơn` : q.isError ? "Chưa đọc được tiền bán của ngày" : "Đang đọc tiền bán của ngày…"}>
     <div className="space-y-3">
-      {q.isPending && <p role="status" className={leChu}>Đang đọc tiền bán của ngày…</p>}
+      {q.isPending && <p role="status" className={leTrong}>Đang đọc tiền bán của ngày…</p>}
       {q.isError && <LoiNguon>{d ? `Không đọc được bản mới. Đang hiện bản đọc trước của ngày ${ngayDu(d.period.to)}.`
         : "Chưa đọc được tiền bán của ngày."} {loiTongKetKy(q.error)}</LoiNguon>}
       {d && <TheKhoi>

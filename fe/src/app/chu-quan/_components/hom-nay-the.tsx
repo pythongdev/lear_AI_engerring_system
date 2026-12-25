@@ -110,7 +110,7 @@ function DongViec({ v, vang }: { v: ViecNgay; vang: boolean }) {
         <b className="block">{v.content}</b>
         <small className="text-sm text-muted-foreground">{v.assignee_name} · hạn <span className="tabular-nums">{gioVietNam(v.due_at!)}</span> hôm nay</small>
       </span>
-      {v.done && <Badge variant="secondary" className="bg-success/10 text-success">✓ Xong</Badge>}
+      {v.done && <Badge variant="secondary" className="text-sm bg-success/10 text-success">✓ Xong</Badge>}
     </label>
     {loi && <p role="alert" className="pt-2 text-sm text-destructive">{loi}</p>}
   </li>;

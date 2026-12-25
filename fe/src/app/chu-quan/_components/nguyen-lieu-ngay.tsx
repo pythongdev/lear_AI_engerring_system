@@ -14,10 +14,9 @@ import { useLoaiChi } from "./du-lieu-khoan-chi";
 import { useNguyenLieu } from "./du-lieu-nguyen-lieu";
 import { mucDu } from "./du-lieu-hom-nay";
 import { loiTongKetKy, useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
-import { DongSo, KhoiNgay, LoiNguon, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { DongSo, KhoiNgay, leTrong, LoiNguon, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
 import { dinhDangTien, KHOI_NGUYEN_LIEU, soThapPhan } from "./khoi-doanh-thu-ky";
 import { HopThoaiSoNgay, luong } from "./khoi-nguyen-lieu-ky";
-import { leChu } from "./khung-trang";
 import { TienNguyenLieu } from "./tien-nguyen-lieu";
 import { useTongQuan } from "./du-lieu-tong-quan";
 
@@ -136,11 +135,12 @@ export function NguyenLieuNgay({ them }: { them?: ReactNode } = {}) {
   const nhom = (n: NhomMua) => (supply ?? []).filter((t) => nhomMua(t) === n);
   const gap = nhom("gap");
   const chua = nhom("chua").length;
-  return <KhoiNgay id={KHOI_NGUYEN_LIEU} ma="NguyenLieu" ten="Nguyên liệu" nhan={supply && supply.length > 0
+  return <><KhoiNgay id={KHOI_NGUYEN_LIEU} ma="NguyenLieu" ten="Nguyên liệu" tenPhan="Mua ngay, mua thêm, đủ dùng" nhanChung
+    tom={supply ? `${gap.length} mua ngay · ${nhom("them").length} mua thêm · ${nhom("du").length} đủ dùng` : undefined} nhan={supply && supply.length > 0
     && (gap.length > 0 ? <NhanKhoi kieu="danger">Phải mua {gap.length} thứ</NhanKhoi>
       : chua === supply.length ? <NhanKhoi kieu="info">Chưa tính được</NhanKhoi> : <NhanKhoi kieu="ok">Đủ dùng</NhanKhoi>)}>
     <div className="space-y-3">
-      {q.isPending && <p role="status" className={leChu}>Đang đọc nguyên liệu…</p>}
+      {q.isPending && <p role="status" className={leTrong}>Đang đọc nguyên liệu…</p>}
       {q.isError && <LoiNguon>{supply ? "Không đọc được bản mới. Đang hiện bản đọc trước." : "Chưa đọc được nguyên liệu."} {loiTongKetKy(q.error)}</LoiNguon>}
       {supply && (supply.length === 0 ? <TheKhoi><p className="p-3">Chưa có nguyên liệu nào đang dùng.</p></TheKhoi> : <TheKhoi>
         <div className="grid grid-cols-3 divide-x">{(["gap", "them", "du"] as const).map((n) => <Button key={n} type="button" variant="ghost"
@@ -158,9 +158,10 @@ export function NguyenLieuNgay({ them }: { them?: ReactNode } = {}) {
         <NutMoNgan onClick={() => setLoc("tat")}>Tất cả {supply.length} thứ quán đang có</NutMoNgan>
         {them}
       </TheKhoi>)}
-      {/* Thẻ riêng: tiền đọc từ cửa lời lãi, nên cửa tổng kết lỗi hay rỗng cũng không che nó. */}
-      <TheKhoi><TienNguyenLieu ngay={tongQuan.data?.sale_date} /></TheKhoi>
     </div>
     {supply && loc && <NganNguyenLieu supply={supply} loc={loc} doiLoc={setLoc} dong={() => setLoc(null)} />}
-  </KhoiNgay>;
+  </KhoiNgay>
+    {/* Khối riêng: tiền đọc từ cửa lời lãi, nên cửa tổng kết lỗi hay rỗng cũng không che nó. */}
+    <TienNguyenLieu ngay={tongQuan.data?.sale_date} />
+  </>;
 }

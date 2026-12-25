@@ -1,5 +1,5 @@
 "use client";
-// TQ3-15 (ADR-175 điểm 6): khối *Hiệu quả và đề xuất* của ngày. Ba số và mọi đề xuất là của backend; màn chỉ ghép câu từ `rule_code` và
+// TQ3-15 (ADR-175 điểm 6), tách hai ở HNG-01: đề xuất N1–N7, và ba số hiệu quả của ngày. Ba số và mọi đề xuất là của backend; màn chỉ ghép câu từ `rule_code` và
 // `params`, giữ nguyên thứ tự, không giữ ngưỡng. Mỗi câu mở đúng ngăn hay trang có con số căn cứ. Chỉ N1 mang tên, là người đã báo nghỉ.
 
 import Link from "next/link";
@@ -55,29 +55,22 @@ export function cauDeXuatNgay({ rule_code, params: p }: DeXuat, sale_date: strin
 }
 
 type MaNgan = "ban" | "hen" | "mon" | "gio";
-export function HieuQuaDeXuat({ ngay, ky, viec, nhip, moNguoi, moNguoiMai, children }: {
-  ngay: string; ky: ReturnType<typeof useTongKetKy>; viec: { ds: ViecNgay[] | undefined; loi: boolean }; nhip: ReturnType<typeof useNhipNgay>;
+/** Bảy đề xuất N1–N7 của ngày. HNG-01: tạm đứng trên sáu khối, luôn hiện, tới khi mỗi đề xuất có chỗ trong khối của nó (HNG-04…HNG-08). */
+export function DeXuatNgayBan({ ngay, nhip, moNguoi, moNguoiMai }: {
+  ngay: string; nhip: ReturnType<typeof useNhipNgay>;
   /** Hai ngăn có sẵn của trang: *Người làm hôm nay*, *Người làm ngày mai*. */
-  moNguoi: () => void; moNguoiMai: () => void; children: ReactNode;
+  moNguoi: () => void; moNguoiMai: () => void;
 }) {
   const q = useDeXuatNgay();
   const [mo, setMo] = useState<MaNgan | null>(null);
-  const nay = ky.data?.current;
-  const chuaCo = (loi: boolean) => loi ? "Chưa đọc được" : "Đang đọc…";
-  const so = (v: string | null | undefined) => v === undefined ? chuaCo(ky.isError) : v ?? "Chưa tính được";
   const d = q.data;
   const viecMo: Partial<Record<DeXuat["rule_code"], () => void>> = {
     N7: () => setMo("ban"), N4: () => setMo("hen"), N6: () => setMo("gio"), N5: () => setMo("gio"), N2: moNguoi, N1: moNguoiMai,
   };
-  return <KhoiNgay id="hieu-qua" ma="HieuQuaDeXuat" ten="Hiệu quả và đề xuất">
+  return <KhoiNgay id="de-xuat" ma="DeXuatNgay" ten="Đề xuất">
     <div className="space-y-3">
       {q.isError && <LoiNguon>{d ? `Chưa đọc lại được đề xuất. Đang hiện bản lúc ${gioPhut(d.read_at)}.` : "Chưa đọc được đề xuất của ngày."} {loiDocHomNay(q.error)}</LoiNguon>}
-      <TheKhoi>
-        <ul aria-label="Hiệu quả của ngày" className="grid grid-cols-3 divide-x">
-          <BaSo ten="Tiền mỗi người" so={so(nay && (nay.revenue_per_work_day_vnd === null ? null : dinhDangTien(nay.revenue_per_work_day_vnd)))} />
-          <BaSo ten="Đơn mỗi người" so={so(nay && (nay.orders_per_person === null ? null : soThapPhan(nay.orders_per_person)))} />
-          <BaSo ten="Việc giao xong" so={!viec.ds ? chuaCo(viec.loi) : viec.ds.length === 0 ? "Không có việc" : `${viec.ds.filter((v) => v.done).length}/${viec.ds.length}`} />
-        </ul>
+      {(q.isPending || d) && <TheKhoi>
         {q.isPending && <p role="status" className="p-3">Đang đọc đề xuất…</p>}
         {d && (d.proposals.length === 0 ? <p className="p-3">Không có gì phải để ý thêm.</p>
           : <ul aria-label="Đề xuất" className="divide-y">{d.proposals.map((x) => {
@@ -90,11 +83,32 @@ export function HieuQuaDeXuat({ ngay, ky, viec, nhip, moNguoi, moNguoiMai, child
                 </Link></Button>
               : <DongMoNgan {...cau} onClick={viecMo[x.rule_code]} />}</li>;
           })}</ul>)}
-      </TheKhoi>
+      </TheKhoi>}
       <p className={`text-sm text-muted-foreground ${leChu}`}>Đề xuất là gợi ý, chủ quán quyết.</p>
-      {children}
     </div>
     {(mo === "ban" || mo === "hen" || mo === "mon") && <NganTungBan tab={mo} doiTab={setMo} dong={() => setMo(null)} />}
     {mo === "gio" && <NganGio ngay={ngay} nay={nhip} dong={() => setMo(null)} />}
+  </KhoiNgay>;
+}
+
+/** Ba số của ngày; `children` là thẻ từng người. */
+export function HieuQuaNgay({ ky, viec, children }: { ky: ReturnType<typeof useTongKetKy>; viec: { ds: ViecNgay[] | undefined; loi: boolean }; children: ReactNode }) {
+  const nay = ky.data?.current;
+  const chuaCo = (loi: boolean) => loi ? "Chưa đọc được" : "Đang đọc…";
+  const so = (v: string | null | undefined) => v === undefined ? chuaCo(ky.isError) : v ?? "Chưa tính được";
+  const tien = so(nay && (nay.revenue_per_work_day_vnd === null ? null : dinhDangTien(nay.revenue_per_work_day_vnd)));
+  const don = so(nay && (nay.orders_per_person === null ? null : soThapPhan(nay.orders_per_person)));
+  return <KhoiNgay id="hieu-qua" ma="HieuQuaNgay" ten="Hiệu quả từng người"
+    tom={!nay ? `${chuaCo(ky.isError)} số của ngày`.replace("… số", " số") : nay.revenue_per_work_day_vnd === null ? "Có số khi có người đi làm và có đơn" : `${tien} và ${don} đơn mỗi người`}>
+    <div className="space-y-3">
+      <TheKhoi>
+        <ul aria-label="Hiệu quả của ngày" className="grid grid-cols-3 divide-x">
+          <BaSo ten="Tiền mỗi người" so={tien} />
+          <BaSo ten="Đơn mỗi người" so={don} />
+          <BaSo ten="Việc giao xong" so={!viec.ds ? chuaCo(viec.loi) : viec.ds.length === 0 ? "Không có việc" : `${viec.ds.filter((v) => v.done).length}/${viec.ds.length}`} />
+        </ul>
+      </TheKhoi>
+      {children}
+    </div>
   </KhoiNgay>;
 }

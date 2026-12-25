@@ -12,11 +12,10 @@ import { chuThieu, useGioCongNgay, type CongNguoi } from "./du-lieu-cong-ngay";
 import { khoiLucNay, loiDocHomNay, phaTu, tinSong, useBaoNghiSapToi, useCongNgay, useTinGioDen } from "./du-lieu-hom-nay";
 import { tenVai, useHoSoNhanVien, useTaiKhoan } from "./du-lieu-nhan-vien";
 import { lyDoChuaCo, useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
-import { gioPhut, KhoiNgay, LoiNguon, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { gioPhut, KhoiNgay, leTrong, LoiNguon, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
 import { NganGioLam } from "./gio-lam-nguoi";
-import { leChu } from "./khung-trang";
 
-function NhanNguoi({ d }: { d: TongQuan }) {
+export function NhanNguoi({ d }: { d: TongQuan }) {
   const n = d.shortages.workers;
   if (n.status === "unavailable") return <NhanKhoi kieu="info">{lyDoChuaCo[n.reason]}</NhanKhoi>;
   return n.short ? <NhanKhoi kieu="danger">Thiếu {n.missing_workers} người</NhanKhoi> : <NhanKhoi kieu="ok">Đủ {n.worker_count} người</NhanKhoi>;
@@ -77,9 +76,9 @@ export function ConNguoi({ them }: { them?: ReactNode } = {}) {
   const coCu = loi.some(([q]) => (q as typeof cong).data !== undefined);
   const khai = d && cauKhai(d);
 
-  return <KhoiNgay id={khoiLucNay.nguoiDangLam} ma="ConNguoi" ten="Con người" nhan={d && <NhanNguoi d={d} />}>
+  return <KhoiNgay id={khoiLucNay.nguoiDangLam} ma="ConNguoi" ten="Con người" nhanChung tom="Giờ đến, giờ về và tiền công từng người" nhan={d && <NhanNguoi d={d} />}>
     <div className="space-y-3">
-      {hoSo.isPending && <p role="status" className={leChu}>Đang đọc người làm…</p>}
+      {hoSo.isPending && <p role="status" className={leTrong}>Đang đọc người làm…</p>}
       {hoSo.isError && <LoiNguon>{nguoi ? "Không đọc được danh sách người làm mới. Đang hiện bản đọc trước." : "Chưa đọc được danh sách người làm."} {loiDocHomNay(hoSo.error)}</LoiNguon>}
       {tongQuan.isError && !d && <LoiNguon>Chưa đọc được ngày bán, nên chưa biết ai đã đến và quán đủ người chưa.</LoiNguon>}
       {loi.length > 0 && <LoiNguon>Không đọc được {loi.map(([, ten]) => ten as string).join(", ")}.{coCu && " Chỗ nào còn số là bản đọc trước."}</LoiNguon>}

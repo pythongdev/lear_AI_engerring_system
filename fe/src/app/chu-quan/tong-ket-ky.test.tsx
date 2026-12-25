@@ -99,6 +99,9 @@ function voiBackend(traLoiKy: (g: GoiDen) => TraLoi | Promise<TraLoi> = () => ({
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };
   render(<ApiProvider fetch={fetch}><Page /></ApiProvider>);
+  // HNG-01: chưa đọc được ngày bán thì khối nào cũng ẩn; các ca ở đây xem phần kỳ và *Lúc này* nên mở tay ngay từ đầu.
+  fireEvent.click(screen.getByRole("button", { name: "Hiện cả 6 khối" }));
+  for (const ten of ["Lúc này", "Doanh thu hôm nay"]) fireEvent.click(screen.getByRole("button", { name: `Hiện ${ten}` }));
   return goi;
 }
 // Lượt đọc của phần kỳ; các khối của ngày đọc cùng cửa với period=day.
@@ -163,7 +166,7 @@ describe("TQ-09 — tổng kết theo kỳ trên Quản lý hôm nay", () => {
     const lucNay = screen.getByRole("region", { name: "Lúc này" });
     expect(await within(lucNay).findByText("trong 7 bàn")).toBeTruthy();
     expect(lucNay.compareDocumentPosition(vungKy()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Lúc này", level: 2 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Lúc này", level: 3 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Tuần này, tháng này", level: 2 })).toBeTruthy();
     await act(async () => tra({ status: 200, body: tongKet() }));
     await waitFor(() => expect(within(vungKy()).queryByRole("status")).toBeNull());

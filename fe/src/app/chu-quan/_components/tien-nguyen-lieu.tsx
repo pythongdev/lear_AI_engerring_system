@@ -10,7 +10,7 @@ import { NganDay } from "@/components/shared/ngan-day";
 
 import { dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { dongCua, useLoiLai, type LoiLai, type TienThu } from "./du-lieu-loi-lai";
-import { DongSo, NutMoNgan } from "./khoi-ngay";
+import { DongSo, KhoiNgay, NutMoNgan, TheKhoi } from "./khoi-ngay";
 import { luong } from "./khoi-nguyen-lieu-ky";
 
 export type CachXemTien = "dung" | "mua";
@@ -66,13 +66,13 @@ export function MuaChuaGan({ x, className }: { x: LoiLai; className?: string }) 
   </div>;
 }
 
-/** Phần *Tiền nguyên liệu hôm nay* trong thẻ của khối *Nguyên liệu*. */
+/** *Tiền nguyên liệu hôm nay*: phần thứ hai của khối *Nguyên liệu*. */
 export function TienNguyenLieu({ ngay }: { ngay: string | undefined }) {
   const q = useLoiLai(ngay);
   const [mo, setMo] = useState(false);
   const x = q.data, d = x && dongCua(x, "supplies");
-  return <section aria-label="Tiền nguyên liệu hôm nay" className="divide-y">
-    <h3 className="px-3 pt-3 pb-1 text-base font-semibold">Tiền nguyên liệu hôm nay</h3>
+  return <KhoiNgay id="tien-nguyen-lieu" ma="TienNguyenLieu" ten="Tiền nguyên liệu hôm nay"
+    tom={!x ? (q.isError ? "Chưa đọc được tiền nguyên liệu" : "Đang đọc tiền nguyên liệu…") : d?.amount_vnd == null ? "Chưa tính được tiền dùng cả ngày" : `Dùng cả ngày ${tien(d.amount_vnd)}, ${nhanDung(x)}`}><TheKhoi>
     {!x && (q.isError ? <p role="alert" className="p-3 text-sm">Chưa đọc được tiền nguyên liệu.</p> : <p role="status" className="p-3 text-sm">Đang đọc tiền nguyên liệu…</p>)}
     {x && q.isError && <p role="alert" className="p-3 text-sm">Không đọc được bản mới. Đang hiện bản đọc trước.</p>}
     {x && d && (x.supplies.items.length === 0 ? x.supplies.unassigned_purchases.length === 0 && <p className="p-3 text-sm text-muted-foreground">Hôm nay chưa có thứ nào mua hay dùng.</p> : <>
@@ -88,5 +88,5 @@ export function TienNguyenLieu({ ngay }: { ngay: string | undefined }) {
     </>)}
     {x && <MuaChuaGan x={x} className="p-3 text-sm" />}
     {x && mo && <NganTienNguyenLieu x={x} dau="dung" dong={() => setMo(false)} />}
-  </section>;
+  </TheKhoi></KhoiNgay>;
 }

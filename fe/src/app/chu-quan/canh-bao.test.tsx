@@ -11,6 +11,12 @@ import { bang, HET_GIO, LOI, mo, NGAY, soKy, tongKet, tongQuan } from "./tong-qu
 type K = components["schemas"];
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => "/chu-quan/hom-nay", useSearchParams: () => new URLSearchParams("") }));
+// HNG-01: các ca ở đây nói về nội dung từng khối nên mọi khối, mọi phần mở sẵn; mở sẵn theo lúc của ngày kiểm ở sau-khoi.test.tsx.
+vi.mock("./_components/mo-san", async (goc) => {
+  const m = await goc<typeof import("./_components/mo-san")>();
+  const het = [...m.SAU_KHOI, ...Object.values(m.PHAN_CUA_KHOI).flat()];
+  return { ...m, MO_SAN: { truoc: het, dang: het, cuoi: het } };
+});
 afterEach(cleanup);
 
 const vung = (ten: string) => screen.findByRole("region", { name: ten });
@@ -29,19 +35,19 @@ const conThieu = (...rows: ReturnType<typeof phan>[]): Partial<K["OwnerOverview"
 const hetGio = { read_at: HET_GIO };
 
 describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
-  it("chưa nhập số tối thiểu báo ở Lúc này; POS chưa khai số người báo ở Con người", async () => {
+  it("chưa nhập số tối thiểu báo ở Lúc này; POS chưa khai số người báo ở nhãn Người và việc", async () => {
     mo(<TrangHomNay />, { "/owner-overview": tongQuan({
       sales_progress: { status: "unavailable", name: "Tiến độ bán", reason: "daily_minimum_missing" },
       workers_present: { status: "unavailable", name: "Người đang làm", reason: "workers_present_missing" },
       shortages: { ...tongQuan().shortages, workers: { status: "unavailable", name: "Thiếu người", reason: "workers_present_missing" } },
     }) });
     expect(await within(await vung("Lúc này")).findByText("Chưa nhập số tối thiểu của ngày")).toBeTruthy();
-    expect(await within(await vung("Con người")).findByText("POS chưa khai số người đang làm")).toBeTruthy();
+    expect(await within(await vung("Người và việc")).findByText("POS chưa khai số người đang làm")).toBeTruthy();
   });
 
-  it("thiếu người so với số tối thiểu báo ở nhãn Con người", async () => {
+  it("thiếu người so với số tối thiểu báo ở nhãn Người và việc", async () => {
     mo(<TrangHomNay />);
-    expect(await within(await vung("Con người")).findByText("Thiếu 2 người")).toBeTruthy();
+    expect(await within(await vung("Người và việc")).findByText("Thiếu 2 người")).toBeTruthy();
   });
 
   it("nguyên liệu nên kiểm tra: Cần làm bây giờ nêu tên từng thứ, dẫn tới khối Nguyên liệu", async () => {
@@ -112,7 +118,7 @@ describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
     mo(<TrangHomNay />, { "/owner-overview": tongQuan({ ...conThieu(phan("in_store", "Giò", 0), phan("online", "Giò", 0)),
       shortages: { ...tongQuan().shortages, workers: { status: "available", name: "Thiếu người", worker_count: 5, minimum_workers: 5, short: false, missing_workers: 0 } } }),
       "/owner-period-summary": tongKet({ supply: [thu(1, "Bột gạo", false)] }), "/service-board": bang({ sessions: [] }) });
-    expect(await within(await vung("Con người")).findByText("Đủ 5 người")).toBeTruthy();
+    expect(await within(await vung("Người và việc")).findByText("Đủ 5 người")).toBeTruthy();
     await vung("Cần làm bây giờ");
     expect(screen.queryByText(/còn thiếu \d+ phần|cần kiểm tra|giảm từ 20%/)).toBeNull();
   });

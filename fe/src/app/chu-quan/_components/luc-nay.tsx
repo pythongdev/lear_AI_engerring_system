@@ -12,18 +12,16 @@ import type { components } from "@/lib/api/schema";
 import { SHOP_DELIVERY_HOURS } from "@/lib/seo";
 
 import { cotVanHanh, tenCot, type ThuVanHanh } from "./cot-van-hanh";
-import { khoiLucNay, phaTu, type Pha } from "./du-lieu-hom-nay";
+import { khoiLucNay, nhanLuc, phaTu } from "./du-lieu-hom-nay";
 import { lyDoChuaCo, useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
 import { useBangVanHanh, useHangCho, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { FormToiThieu } from "./form-toi-thieu";
-import { DongMoNgan, DongSo, gioPhut, KhoiNgay, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
-import { leChu, theSatMep } from "./khung-trang";
+import { DongMoNgan, DongSo, gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { theSatMep } from "./khung-trang";
 import { nhanBan, tenBanHien } from "./nhan-ban";
 
 type Phien = BangVanHanh["sessions"][number];
 type Phan = components["schemas"]["OverviewPortion"];
-
-export const nhanLuc: Record<Pha, string> = { truoc: "Chưa tới giờ bán", dang: "Đang bán", cuoi: "Hết giờ bán" };
 
 // ---- Đếm trên số backend trả ----
 type Nhom = "banh" | "trung" | "gio" | "khac";
@@ -231,17 +229,20 @@ export function LucNay() {
   const d = tongQuan.data;
   const moc = d?.read_at ?? b?.read_at;
   const pha = moc ? phaTu(moc) : null;
+  const dangAn = b && soDoBan(b).filter((x) => x.trangThai !== "trong").length;
+  const thieuBan = b && demThieu(b.sessions);
+  const chuaCoBan = bang.isError ? "Chưa đọc được tình hình bàn" : "Đang đọc tình hình bàn…";
   const thieu = d?.missing_portions.rows.filter((r) => r.quantity > 0);
-  return <KhoiNgay id="luc-nay" ma="LucNay" ten="Lúc này" nhan={pha && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>}>
+  return <KhoiNgay id="luc-nay" ma="LucNay" ten="Lúc này" nhanChung tom={!b ? chuaCoBan : `${dangAn} bàn đang ăn, còn thiếu ${thieuBan!.banh} bánh`} nhan={pha && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>}>
     <div id={khoiLucNay.conThieu} className="scroll-mt-4 space-y-3">
-      {bang.isPending && <p role="status" className={leChu}>Đang đọc tình hình bàn…</p>}
+      {bang.isPending && <p role="status" className={leTrong}>Đang đọc tình hình bàn…</p>}
       {bang.isError && <LoiNguon>{b ? `Không đọc được tình hình bàn mới. Đang hiện bản đọc lúc ${gioPhut(b.read_at)}.`
         : "Chưa đọc được tình hình bàn, nên chưa biết bao nhiêu bàn đang ăn."}</LoiNguon>}
       {b && (b.sessions.length === 0 && pha === "cuoi"
         ? <TheKhoi><p className="p-3">Không còn bàn nào đang ăn{thieu?.length === 0 && ", bếp không còn món nào phải làm"}.</p>
           <NutMoNgan onClick={() => setTab("mon")}>Món đã ra và đơn hẹn giờ</NutMoNgan></TheKhoi>
         : <DangAn b={b} moNgan={() => setTab("mon")} />)}
-      {tongQuan.isPending && <p role="status" className={leChu}>Đang đọc tiến độ của ngày…</p>}
+      {tongQuan.isPending && <p role="status" className={leTrong}>Đang đọc tiến độ của ngày…</p>}
       {tongQuan.isError && <LoiNguon>{d ? `Không đọc được bản mới. Đang hiện bản đọc lúc ${gioPhut(d.read_at)} của ngày bán ${ngayDu(d.sale_date)}.`
         : "Chưa đọc được tiến độ của ngày và phần của đơn giao hàng."}</LoiNguon>}
       {d && <TheKhoi>

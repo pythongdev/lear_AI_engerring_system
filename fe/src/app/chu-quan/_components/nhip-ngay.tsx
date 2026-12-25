@@ -13,8 +13,7 @@ import { SHOP_DELIVERY_HOURS } from "@/lib/seo";
 
 import { loiDocHomNay, phaTu, thuCua, useNhipNgay, type NhipNgay } from "./du-lieu-hom-nay";
 import { useTongQuan } from "./du-lieu-tong-quan";
-import { gioPhut, KhoiNgay, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
-import { leChu } from "./khung-trang";
+import { gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
 
 type O = NhipNgay["slots"][number];
 // Chuỗi thập phân backend ("26.0") chỉ đổi dấu chấm sang dấu phẩy.
@@ -34,6 +33,10 @@ const laVang = (o: O, m: Moc) => m.vang !== null && o.start >= m.vang;
 
 const chuaCoMau = (d: NhipNgay) => `Chưa có đơn nào ở ${d.sample_dates.length} ${tenThuCua(d.sale_date)} gần nhất để so.`;
 
+function TomGio({ d }: { d: NhipNgay }) {
+  const cuoi = phaTu(d.read_at) === "cuoi", m = cuoi ? mocHomNay(d) : mocThuong(d);
+  return <>{m.tu === null || m.den === null ? "Chưa có ngày để so" : `${cuoi ? "Hôm nay" : "Thường"} đông nhất ${m.tu}–${m.den}`}</>;
+}
 function CauGio({ d, cuoi }: { d: NhipNgay; cuoi: boolean }) {
   const m = cuoi ? mocHomNay(d) : mocThuong(d);
   const dau = cuoi ? "Hôm nay đông nhất" : `${tenThuCua(d.sale_date)} thường đông nhất`;
@@ -146,10 +149,11 @@ export function GioCoKhach() {
   const q = useNhipNgay(ngay);
   const [mo, setMo] = useState(false);
   const d = q.data;
-  return <KhoiNgay id="gio-co-khach" ma="GioCoKhach" ten="Giờ có khách">
+  return <KhoiNgay id="gio-co-khach" ma="GioCoKhach" ten="Giờ có khách"
+    tom={!d ? (q.isError ? "Chưa đọc được nhịp ngày" : "Số đơn mỗi nửa giờ") : <TomGio d={d} />}>
     <div className="space-y-3">
-      {ngay && q.isPending && <p role="status" className={leChu}>Đang đọc nhịp ngày…</p>}
-      {!ngay && <p className={`text-sm text-muted-foreground ${leChu}`}>Chưa đọc được ngày bán.</p>}
+      {ngay && q.isPending && <p role="status" className={leTrong}>Đang đọc nhịp ngày…</p>}
+      {!ngay && <p className={`text-sm text-muted-foreground ${leTrong}`}>Chưa đọc được ngày bán.</p>}
       {q.isError && <LoiNguon>{d ? `Chưa đọc lại được nhịp ngày. Đang hiện bản lúc ${gioPhut(d.read_at)}, ngày ${ngayDu(d.sale_date)}.` : "Chưa đọc được nhịp ngày."} {loiDocHomNay(q.error)}</LoiNguon>}
       {d && <TheKhoi>
         <BieuDo d={d} />

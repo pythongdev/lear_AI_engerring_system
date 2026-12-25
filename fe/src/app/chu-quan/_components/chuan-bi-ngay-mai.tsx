@@ -18,10 +18,10 @@ import { useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
 import { useMonNgayMai, useToiThieuNgay, type useTongQuan } from "./du-lieu-tong-quan";
 import { FormToiThieu } from "./form-toi-thieu";
 import { dinhDangSo } from "./khoi-doanh-thu-ky";
-import { DongMoNgan, DongSo, gioPhut, KhoiNgay, LoiNguon, ngayDu, NhanKhoi, TheKhoi } from "./khoi-ngay";
-import { leChu } from "./khung-trang";
+import { DongMoNgan, DongSo, gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, TheKhoi } from "./khoi-ngay";
 import { NganGio } from "./nhip-ngay";
 import { chuTienMua, NganNguyenLieu, type LocNguyenLieu } from "./nguyen-lieu-ngay";
+import { useViecNgayMai } from "./viec-ngay-mai";
 
 type Mon = NonNullable<ReturnType<typeof useMonNgayMai>["data"]>;
 type Nguon = { data?: unknown; isError: boolean };
@@ -69,13 +69,9 @@ export function ChuanBiNgayMai({ tongQuan, mo, doiMo }: { tongQuan: ReturnType<t
   const dat = toiThieu.data?.daily_minimum;
   const tb = mon.data && tongLoai(mon.data);
 
-  // Đúng ba thứ (A2): còn thứ cần mua, có người báo nghỉ, chưa đặt số tối thiểu. null là chưa biết; chưa biết thì không ghi *Đã xong*.
-  const ba = [mua ? mua.item_count > 0 : null, nghiTrongDs ? nghiTrongDs.length > 0 : null, toiThieu.data ? dat === null : null];
-  const con = ba.filter((x) => x === true).length;
-  const duNguon = ba.every((x) => x !== null) && !ky.isError && !hoSo.isError && !baoNghi.isError && !toiThieu.isError;
-  const nhan = con > 0 ? <NhanKhoi kieu="danger">{duNguon ? "Còn" : "Còn ít nhất"} {con} việc</NhanKhoi>
-    : duNguon ? <NhanKhoi kieu="ok">Đã xong</NhanKhoi>
-      : [ky, hoSo, baoNghi, toiThieu].some((q) => q.isError) ? <NhanKhoi kieu="info">Chưa đọc đủ</NhanKhoi> : null;
+  // Đúng ba thứ (A2): còn thứ cần mua, có người báo nghỉ, chưa đặt số tối thiểu; chưa biết thì không ghi *Đã xong*.
+  const v = useViecNgayMai(ngay);
+  const nhan = v.chu && <NhanKhoi kieu={v.con > 0 ? "danger" : v.duNguon ? "ok" : "info"}>{v.chu}</NhanKhoi>;
 
   const hang: Record<MaNganMai, { chinh: ReactNode; phu?: ReactNode }> = {
     mua: !mua ? chuaCo("thứ cần mua", ky)
@@ -99,11 +95,13 @@ export function ChuanBiNgayMai({ tongQuan, mo, doiMo }: { tongQuan: ReturnType<t
   const moDuoc: Record<MaNganMai, boolean> = { mua: !!ky.data, nguoi: !!nguoi && !!nghiTrongDs, mon: !!mon.data, gio: !!ngay, viec: !!viecMai, toiThieu: !!toiThieu.data };
   const moTa = mai ? `${tenThu(mai)}, ${ngayDu(mai)}` : "";
 
-  return <KhoiNgay id="chuan-bi-ngay-mai" ma="ChuanBiNgayMai" ten="Chuẩn bị ngày mai" nhan={ngay && nhan}>
+  return <><KhoiNgay id="chuan-bi-ngay-mai" ma="ChuanBiNgayMai" ten="Chuẩn bị ngày mai" nhan={ngay && nhan} tom={ngay && <>{hang.mua.chinh} · {hang.nguoi.chinh}</>}>
     {!ngay ? (tongQuan.isError ? <LoiNguon>Chưa đọc được ngày bán, nên chưa biết ngày mai là ngày nào.</LoiNguon>
-      : <p role="status" className={leChu}>Đang đọc ngày bán…</p>)
+      : <p role="status" className={leTrong}>Đang đọc ngày bán…</p>)
       : <TheKhoi>{(["mua", "nguoi", "mon", "gio", "viec", "toiThieu"] as const).map((ma) => <DongMoNgan key={ma} icon={bieuTuong[ma]} {...hang[ma]}
         disabled={!moDuoc[ma]} onClick={() => { if (ma === "mua") setLoc("mua"); doiMo(ma); }} />)}</TheKhoi>}
+  </KhoiNgay>
+    {/* Ngăn đứng ngoài phần: đề xuất N1 mở được cả khi phần này chưa hiện lần nào. */}
     {ky.data && mo === "mua" && <NganNguyenLieu supply={ky.data.supply} mua={ky.data.purchase_total} loc={loc} doiLoc={setLoc} dong={dong} />}
     {(!nguoi || !nghiTrongDs) && mo === "nguoi" && <NganDay open onOpenChange={dong} tieuDe="Người làm ngày mai" moTa={moTa}><p role="alert">{chuaCo("người làm ngày mai", hoSo, baoNghi).chinh}</p></NganDay>}
     {nguoi && nghiTrongDs && mo === "nguoi" && <NganDay open onOpenChange={dong} tieuDe="Người làm ngày mai" className="sm:max-w-lg"
@@ -122,7 +120,7 @@ export function ChuanBiNgayMai({ tongQuan, mo, doiMo }: { tongQuan: ReturnType<t
     {mai && toiThieu.data && mo === "toiThieu" && <NganDay open onOpenChange={dong} tieuDe="Số tối thiểu" moTa={`Ngày mai, ${moTa}`}>
       <FormToiThieu key={mai} ngay={mai} coSan={dat ?? {}} />
     </NganDay>}
-  </KhoiNgay>;
+  </>;
 }
 
 function NganViec({ viec, moTa, dong }: { viec: ViecNgay[]; moTa: string; dong: () => void }) {

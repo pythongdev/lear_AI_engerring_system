@@ -41,7 +41,7 @@ export function ThuTuDongNgay({ buoc }: { buoc: BuocDong[] }) {
         <div className="min-w-0 space-y-0.5">
           <p className="font-medium">{i + 1}. {b.nd}</p>
           <p className="text-sm text-muted-foreground">
-            {b.sub}{b.xong !== null && <>{b.sub && " · "}<Badge variant={b.xong ? "secondary" : "outline"}>{b.xong ? "Đã xong" : "Chưa xong"}</Badge></>}
+            {b.sub}{b.xong !== null && <>{b.sub && " · "}<Badge variant={b.xong ? "secondary" : "outline"} className="text-sm">{b.xong ? "Đã xong" : "Chưa xong"}</Badge></>}
           </p>
         </div>
         {b.den.startsWith("#") ? <a href={b.den} className={lop} aria-label={`${lam}: ${b.nd}`}>{lam}</a>

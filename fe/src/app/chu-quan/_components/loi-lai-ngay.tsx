@@ -16,8 +16,7 @@ import { loiDocHomNay, phaTu } from "./du-lieu-hom-nay";
 import { cuoiThangTruoc, dongCua, soThang, useKhoanThang, useLoiLai, type DongLoiLai, type LoiLai } from "./du-lieu-loi-lai";
 import { useTongQuan } from "./du-lieu-tong-quan";
 import { NganGioLam } from "./gio-lam-nguoi";
-import { DongSo, gioPhut, KhoiNgay, LoiNguon, ngayDu, NhanKhoi, TheKhoi } from "./khoi-ngay";
-import { leChu } from "./khung-trang";
+import { DongSo, gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, TheKhoi } from "./khoi-ngay";
 import { MuaChuaGan, NganTienNguyenLieu } from "./tien-nguyen-lieu";
 
 export const KHOI_LOI_LAI = "loi-lai";
@@ -80,6 +79,11 @@ function NganChiKhac({ x, dong }: { x: LoiLai; dong: () => void }) {
   </NganDay>;
 }
 
+export function NhanLoiLai({ x }: { x: LoiLai }) {
+  return x.status === "missing" ? <NhanKhoi kieu="danger">Còn thiếu số</NhanKhoi>
+    : <NhanKhoi kieu={x.status === "final" ? "ok" : "info"}>{x.status === "final" ? "Đủ số" : "Tạm tính"}</NhanKhoi>;
+}
+
 type Ngan = "supplies" | "wages" | "monthly_expenses" | "khac";
 export function LoiLaiNgay() {
   const tongQuan = useTongQuan();
@@ -88,11 +92,9 @@ export function LoiLaiNgay() {
   const [ngan, setNgan] = useState<Ngan | null>(null);
   const x = q.data;
   const dong = () => setNgan(null);
-  const nhan = x && (x.status === "missing" ? <NhanKhoi kieu="danger">Còn thiếu số</NhanKhoi>
-    : <NhanKhoi kieu={x.status === "final" ? "ok" : "info"}>{x.status === "final" ? "Đủ số" : "Tạm tính"}</NhanKhoi>);
-  return <KhoiNgay id={KHOI_LOI_LAI} ma="LoiLaiNgay" ten="Lời lãi trong ngày" nhan={nhan}>
+  return <KhoiNgay id={KHOI_LOI_LAI} ma="LoiLaiNgay" ten="Lời lãi trong ngày" nhan={x && <NhanLoiLai x={x} />}>
     <div className="space-y-3">
-      {!x && !q.isError && !tongQuan.isError && <p role="status" className={leChu}>Đang đọc lời lãi…</p>}
+      {!x && !q.isError && !tongQuan.isError && <p role="status" className={leTrong}>Đang đọc lời lãi…</p>}
       {!ngay && tongQuan.isError && <LoiNguon>Chưa đọc được ngày bán, nên chưa biết lời lãi.</LoiNguon>}
       {q.isError && <LoiNguon>{x ? "Không đọc được bản mới. Đang hiện bản đọc trước." : "Chưa đọc được lời lãi."} {loiDocHomNay(q.error)}</LoiNguon>}
       {x && <The x={x} mo={setNgan} />}

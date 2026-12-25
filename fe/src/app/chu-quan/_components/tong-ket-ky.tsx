@@ -11,10 +11,9 @@ import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-to
 import { useTongQuan } from "./du-lieu-tong-quan";
 import { KhoiDeXuatKy } from "./khoi-de-xuat-ky";
 import { KhoiDoanhThuKy, KhoiDoiSoatKy } from "./khoi-doanh-thu-ky";
-import { KhoiNgay, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { KhoiNgay, leTrong, NutMoNgan, TheKhoi } from "./khoi-ngay";
 import { KhoiNguoiLamKy, NganSoNguoiKy } from "./khoi-nguoi-lam-ky";
 import { NganNguyenLieuKy } from "./khoi-nguyen-lieu-ky";
-import { leChu } from "./khung-trang";
 
 // Kỳ một ngày không ở đây: trang có khối riêng cho ngày bán (T-551, T-555).
 const cacKy = [
@@ -23,7 +22,8 @@ const cacKy = [
 ] as const;
 
 // Kỳ đang xem đọc từ `?ky=` — thiếu hay lạ ⇒ tuần.
-function kyTheoUrl(ky: string | null): SummaryPeriodCode {
+export const tenKy = (code: string) => cacKy.find((muc) => muc.period === code)?.ten ?? "Kỳ này";
+export function kyTheoUrl(ky: string | null): SummaryPeriodCode {
   return cacKy.find((muc) => muc.ky === ky)?.period ?? "week";
 }
 
@@ -64,11 +64,11 @@ function NoiDungTongKetKy() {
   // Kỳ còn gồm hôm nay và quán đang bán ⇒ ghi giờ đọc backend. Ngày và giờ lấy từ tổng quan, không từ đồng hồ máy.
   const tinhToi = tongQuan && ky && ky.from <= tongQuan.sale_date && tongQuan.sale_date <= ky.to && phaTu(tongQuan.read_at) === "dang" ? tongQuan.read_at : null;
 
-  return <div className="space-y-3">
-    <div className={leChu}><BoChonKy period={period} /></div>
+  return <div className="space-y-3 pt-3">
+    <div className={leTrong}><BoChonKy period={period} /></div>
     <KhoiTrangThaiDoc dangTaiLanDau={query.isPending} chuTai="Đang đọc tổng kết kỳ…"
       dangCapNhat={!!data && query.isFetching} chuCapNhat="Đang cập nhật…"
-      className={leChu} classNameCapNhat="text-sm text-muted-foreground"
+      className={leTrong} classNameCapNhat="text-sm text-muted-foreground"
       loi={query.isError ? <>
         <p>{ky
           ? `Không đọc được tổng kết kỳ mới. Đang hiện kỳ ${ngayBan(ky.from)} – ${ngayBan(ky.to)}.`
@@ -76,7 +76,7 @@ function NoiDungTongKetKy() {
         <p>{loiTongKetKy(query.error)}</p>
       </> : undefined}
       docLai={() => void query.refetch()} chuDocLai="Đọc lại" dangDocLai={query.isFetching} />
-    <div aria-live="polite" aria-atomic="true" className={leChu}>
+    <div aria-live="polite" aria-atomic="true" className={leTrong}>
       {ky && <p className="text-sm text-muted-foreground">{dongKy(ky)}</p>}
     </div>
     {data && <TheKhoi>
@@ -96,6 +96,6 @@ function NoiDungTongKetKy() {
 // TQ3-05 (ADR-175): cuối trang, bày thẳng không gập; hai bảng dài nằm trong ngăn.
 export function TongKetKy() {
   return <KhoiNgay id="ky" ma="TongKetKy" ten="Tuần này, tháng này">
-    <Suspense fallback={<p role="status" className={leChu}>Đang đọc tổng kết kỳ…</p>}><NoiDungTongKetKy /></Suspense>
+    <Suspense fallback={<p role="status" className={leTrong}>Đang đọc tổng kết kỳ…</p>}><NoiDungTongKetKy /></Suspense>
   </KhoiNgay>;
 }

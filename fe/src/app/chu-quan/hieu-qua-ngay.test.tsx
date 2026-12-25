@@ -1,4 +1,4 @@
-// TQ3-15: *Hiệu quả và đề xuất* của ngày — ba số backend, bảy luật N1–N7 thành câu, mỗi câu mở đúng ngăn hay trang căn cứ.
+// TQ3-15, tách hai ở HNG-01: ba số backend ở phần *Hiệu quả từng người*; bảy luật N1–N7 thành câu, mỗi câu mở đúng ngăn hay trang căn cứ.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -16,9 +16,17 @@ const luat = (rule_code: DeXuat["rule_code"], p: Partial<DeXuat["params"]> = {})
 const deXuat = (...proposals: DeXuat[]) => ({ "/owner-day-proposals": { sale_date: NGAY, read_at: DANG_BAN, proposals } });
 const nhip = { sale_date: NGAY, sample_dates: [], days_counted: 0, slots: [], peak_from: null, peak_to: null, quiet_from: null, day_peak_from: null, day_peak_to: null, day_quiet_from: null, read_at: DANG_BAN };
 const trang = (doi: Record<string, unknown> = {}) => mo(<Page />, { "/day-rhythm": nhip, ...deXuat(), ...doi });
-const khoi = async () => within(await screen.findByRole("region", { name: "Hiệu quả và đề xuất" }));
+const khoi = async () => within(await screen.findByRole("region", { name: "Đề xuất" }));
+/** Phần *Hiệu quả từng người* gập sẵn trong khối đang ẩn lúc đang bán: mở khối rồi mở phần. */
+const phanHieuQua = async () => {
+  const an = screen.queryByRole("button", { name: "Hiện Người và việc" });
+  if (an) fireEvent.click(an);
+  const nut = await screen.findByRole("button", { name: /(Ẩn|Hiện) Hiệu quả từng người/ });
+  if (nut.getAttribute("aria-expanded") === "false") fireEvent.click(nut);
+  return within(screen.getByRole("region", { name: "Hiệu quả từng người" }));
+};
 const chu = (e: Element) => e.textContent?.replace(/ /g, " ");
-const baSo = async () => within((await khoi()).getByRole("list", { name: "Hiệu quả của ngày" })).getAllByRole("listitem").map(chu);
+const baSo = async () => within((await phanHieuQua()).getByRole("list", { name: "Hiệu quả của ngày" })).getAllByRole("listitem").map(chu);
 
 const N7 = luat("N7", { tables: [{ table_session_id: 1, table_labels: ["Bàn 5"], waiting_minutes: 14 }, { table_session_id: 2, table_labels: ["Bàn 2", "Bàn 3"], waiting_minutes: 11 }] });
 const N4 = luat("N4", { order_count: 2, quiet_from: "09:30" });
@@ -93,8 +101,8 @@ describe("A2 — bảy luật", () => {
     expect((await khoi()).getByText("Đề xuất là gợi ý, chủ quán quyết.")).toBeTruthy();
   });
 
-  it("giữ thẻ của từng người dưới đề xuất", async () => {
+  it("giữ thẻ của từng người dưới ba số", async () => {
     trang({ "/assigned-tasks": { assigned_tasks: [viec(1, 3, "Anh Hùng", true)] } });
-    expect(await (await khoi()).findByText(/Máy đếm, không xếp hạng/)).toBeTruthy();
+    expect(await (await phanHieuQua()).findByText(/Máy đếm, không xếp hạng/)).toBeTruthy();
   });
 });
