@@ -2172,8 +2172,8 @@ ghi hay xoá dòng ⇒ **bị từ chối**. Dương: hai mức hai ngày hiệu
 **Invariant:**
 Lời `master_plan/shop-facts.md` §8.6 điểm 14–18 (2026-12-23 · 2026-12-24, chủ repo): *mỗi khoản trừ một lần*. Cách chia là thiết kế **ADR-182** điểm 5 · 6 · 8–10. Bốn vế:
 
-- Mỗi dòng `expense` chưa xoá đi đúng **một** trong ba đường: mang tháng hoá đơn thì chia cho các ngày của tháng ấy; gắn với một thứ có theo dõi lượng thì **không** trừ, vì thứ ấy
-  đã trừ theo lượng dùng; còn lại thì trừ theo số ngày chia kể từ ngày chi. Loại chi chủ quán thêm sau này tự vào đường thứ ba.
+- Mỗi dòng `expense` chưa xoá đi đúng **một** trong ba đường: mang tháng hoá đơn thì chia cho các ngày của tháng ấy; thuộc mục có theo dõi lượng thì **không** trừ, dù đã ghi là thứ nào
+  hay chưa, vì nguyên liệu trừ theo lượng dùng (`T-570`); còn lại thì trừ theo số ngày chia kể từ ngày chi. Loại chi chủ quán thêm sau này tự vào đường thứ ba.
 - Các phần của một khoản chi, một khoản thưởng cộng qua mọi ngày bằng **đúng** số tiền của khoản, không mất và không thừa đồng nào.
 - Số tiền công đã điền cho một tuần chia lại cho bảy ngày của tuần cũng cộng đúng bằng số ấy.
 - Tạm ứng, tiền đầu két và lệch két **không** vào lãi: chúng không phải khoản chi của ngày.

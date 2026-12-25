@@ -1,11 +1,11 @@
--- TQ3-21 — I-054, ADR-182 điểm 5 · 6 · 8 · 10; mỗi tập phải rỗng.
+-- TQ3-21, sửa ở T-570 — I-054, ADR-182 điểm 5 · 6 · 8 · 10; mỗi tập phải rỗng.
 
 -- @@ I-054/1 — khoản chi còn sống không đi đúng một đường vào lãi
 SELECT id, theo_thang, theo_ngay, theo_luong FROM (
   SELECT e.id,
     (e.bill_month IS NOT NULL)::int AS theo_thang,
-    (e.bill_month IS NULL AND (NOT c.tracks_supply OR e.expense_item_id IS NULL))::int AS theo_ngay,
-    (c.tracks_supply AND e.expense_item_id IS NOT NULL)::int AS theo_luong
+    (e.bill_month IS NULL AND NOT c.tracks_supply)::int AS theo_ngay,
+    c.tracks_supply::int AS theo_luong
   FROM expense e JOIN expense_category c ON c.id = e.expense_category_id
   WHERE e.deleted_at IS NULL
 ) duong

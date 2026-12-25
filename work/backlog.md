@@ -108,6 +108,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] T-565 **`/dang-nhap` đang là trang của nhân viên, còn khách phải vào `/khach/dang-nhap`** — L1 · Sonnet high (FE), ADR-183 điểm 8, làm được ngay, mở 2026-12-25 ở T-548 · [chi tiết](#t-565)
+- [x] T-570 **Tiền rau bị trừ hai lần khi khoản mua chưa ghi là thứ gì mà rau ấy có ghi lượng đã dùng** — L2 · Opus high (BE + hợp đồng + FE), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-570)
 - [x] T-548 **Chưa rõ người làm đăng nhập bằng Google thế nào: bản nháp và ADR-135 khác nhau, chưa ai chọn** — L2 (chỉ thiết kế) · Claude, chủ repo chốt 2026-12-25, ADR-183, chia thành T-565 … T-568 · [chi tiết](#t-548)
 - [x] T-549 **Đặt server ở máy để giờ UTC thì cùng một mốc giờ, cửa này trả đuôi `Z`, cửa kia trả `+07:00`** — L1 · Sonnet medium, nên xong trước T-109 (triển khai), mở 2026-12-24 ở T-539 · [chi tiết](#t-549); **xong 2026-12-25**: server tự đặt giờ quán lúc khởi động, sai tên múi giờ thì không chạy
 - [x] TQ3-20 **Điện, nước, wifi chưa xem được theo ngày và theo tháng** — L2 · Opus high (DB + BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-20); **xong 2026-12-25**, `duyet` (Opus) đã duyệt
@@ -363,6 +364,28 @@ mọi tầng*. Chi tiết: F-094.
 - A3 — `TestQC06_MuiGioSaiThiKhongKhoiDong`: `Asia/Ha_Noi` và `Local` đều bị từ chối, lời báo nêu tên biến và giá trị.
 - Ngoài phạm vi viết ban đầu: thêm `be/internal/platform/postgres/mui_gio.go` để hai chương trình và bộ test dùng chung một hàm; luật ghi ở `QC-06`. Hai file test nêu ở
   *Được sửa* không phải đổi.
+
+<a id="t-570"></a>
+### T-570 — Khoản mua chưa ghi là thứ gì không trừ vào lãi lần thứ hai
+
+**Vì sao.** Chủ repo 2026-12-25: *"sửa chỗ tiền rau bị trừ hai lần"*. Bản TQ3-21 trừ khoản mua thuộc mục có theo dõi lượng mà chưa gắn thứ nào vào *chi khác*;
+ngày có ghi lượng dùng của thứ ấy thì tiền bị trừ thêm lần nữa theo lượng dùng.
+
+**Acceptance** (viết trước khi sửa code):
+- A1 — Khoản mua thuộc mục có theo dõi lượng không trừ vào lãi ngày nào, dù đã gắn thứ hay chưa; nguyên liệu chỉ trừ theo lượng dùng. Xăng xe và loại không theo dõi lượng vẫn trừ như cũ.
+- A2 — Khoản chưa gắn thứ được nêu tên mục và số tiền ở đúng ngày trả; dòng nguyên liệu của ngày ấy không bao giờ là *đã chốt*.
+- A3 — Trang Quản lý hôm nay nói khoản nào chưa trừ, vì sao và sửa ở đâu; không nói lãi cao hơn thật chỉ vì khoản này. 390 px, sáng và tối.
+- A4 — `I-054` và câu đối chiếu `I-054/1` theo luật mới; file chứng minh vẫn kêu.
+
+**Đã làm 2026-12-25** (Claude viết; phiên phụ `duyet` duyệt, không lỗi chặn, nêu bốn chỗ câu chữ trên màn; bốn chỗ sửa sau lượt duyệt, chỉ ở FE và tài liệu).
+
+| Acceptance | Bằng chứng |
+|---|---|
+| A1, A2 | `TestI054_LoiLaiNgayTruMoiKhoanDungMotLan` (PostgreSQL thật; ngày 12/6 vừa có khoản chưa gắn vừa có lượng dùng) · `TestI054_LaiBangTienBanTruMoiKhoan` |
+| A3 | `fe/src/app/chu-quan/loi-lai-ngay.test.tsx` (ba ca mới); chụp ở 390 px sáng và tối với dữ liệu giả, rộng 390, không lỗi trang |
+| A4 | `./scripts/verify.sh --only db`: `db/reconcile/i054.sql` rỗng trên dữ liệu đúng, `proof/i054_1.sql` vẫn kêu |
+
+**Giới hạn.** Trang chỉ đọc ngày bán hiện tại, nên khoản ghi lùi cho hôm trước không được nhắc trên màn. Khoản trả từ két của ngày đã đối soát thì không gắn thứ được nữa.
 
 <a id="t-563"></a>
 ### T-563 — Cửa ghi tiền thưởng, có số ngày chia

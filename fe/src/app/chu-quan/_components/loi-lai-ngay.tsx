@@ -18,7 +18,7 @@ import { useTongQuan } from "./du-lieu-tong-quan";
 import { NganGioLam } from "./gio-lam-nguoi";
 import { DongSo, gioPhut, KhoiNgay, LoiNguon, ngayDu, NhanKhoi, TheKhoi } from "./khoi-ngay";
 import { leChu } from "./khung-trang";
-import { NganTienNguyenLieu } from "./tien-nguyen-lieu";
+import { MuaChuaGan, NganTienNguyenLieu } from "./tien-nguyen-lieu";
 
 export const KHOI_LOI_LAI = "loi-lai";
 type Ma = DongLoiLai["code"];
@@ -126,6 +126,7 @@ function The({ x, mo }: { x: LoiLai; mo: (n: Ngan) => void }) {
     </div>
     {thieu.length > 0 && <div role="note" className="p-3 text-sm"><b>{lo ? "Lỗ thật còn nhiều hơn số này" : "Lãi này đang cao hơn thật"}</b>, vì chưa trừ được:
       <ul className="list-disc pl-5">{thieu.map((d) => <li key={d.code}>{chuThieu[d.code]} {tenGon(d.missing_names)}</li>)}</ul></div>}
+    <MuaChuaGan x={x} className="p-3 text-sm" />
     <ul aria-label="Mỗi khoản chiếm bao nhiêu phần trăm tiền bán" className="divide-y tabular-nums">
       {cac.map((d) => {
         const than = <Than mau={mau[d.code]} ten={tenKhoan(x, d.code)} phu={phuKhoan(d)} pt={d.revenue_percent} />, n = noiMo(d.code);

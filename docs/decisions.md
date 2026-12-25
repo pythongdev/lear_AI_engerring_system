@@ -10989,8 +10989,11 @@ dưới đây là ý định; migration thắng (ADR-053).
    mới làm tròn nửa lên tới đồng; giá mua sau này không đổi lãi của ngày cũ. Có con số *đã dùng* của D thì dùng nó, kể cả 0. Chưa có thì lấy mức dùng
    trung bình tính tới D (ADR-147 điểm 8), là *dự tính*, và chỉ khi D có hoá đơn hoặc có người đi làm: ngày nghỉ không bị trừ nguyên liệu đoán. Thứ chưa có
    giá, hoặc có mua mà chưa tính được lượng dùng, thì **nêu tên riêng**, không tính là 0.
-   *Thêm 2026-12-25 (`TQ3-21`, chọn của Claude, chủ repo chưa xem):* khoản chi của loại có theo dõi lượng mà **không gắn thứ nào** thì lượng dùng không bao giờ trừ
-   tới, nên trừ hết ngày chi, ở *chi khác*. Thứ đã ngừng dùng trước hay trong ngày D chỉ tính khi D có con số *đã dùng*. *Tiền đã mua hôm nay* lấy theo ngày nhập hàng.
+   *Thêm 2026-12-25 (`TQ3-21`, chọn của Claude, chủ repo chưa xem):* Thứ đã ngừng dùng trước hay trong ngày D chỉ tính khi D có con số *đã dùng*. *Tiền đã mua hôm nay* lấy theo ngày nhập hàng.
+   *Sửa 2026-12-25 (`T-570`; chủ repo: "sửa chỗ tiền rau bị trừ hai lần"):* khoản chi của loại có theo dõi lượng **không bao giờ trừ ở chi khác**, kể cả khi chưa gắn
+   thứ nào; bản đầu trừ nó hết ngày chi, nên tiền rau bị trừ thêm một lần bên cạnh lượng dùng. *Chọn của Claude:* ngày trả nêu tên mục và số tiền, dòng nguyên
+   liệu thành *tạm tính*, vì máy không biết thứ ấy đã có lượng dùng hay chưa. Gắn thứ cho khoản ấy ở Khoản chi là hết; khoản trả từ két của ngày đã đối soát thì không
+   sửa được nữa, nên lời nhắc của ngày ấy ở lại, còn lãi vẫn đúng.
 9. **Tiền công của một người ở D**, dừng ở dòng đúng đầu tiên: (a) có số đã điền cho ngày D ⇒ số ấy; (b) có số đã điền cho tuần chứa D ⇒ phần của D; (c) có ô
    công ⇒ số gợi ý; (d) không có gì ⇒ không có khoản. Tuần là bảy ngày kết thúc ở thứ Bảy của dòng (ADR-166). Phần của D chia theo số phút làm của các ngày có ô
    công chưa có số riêng. Còn một ngày trong số ấy không tính được phút thì chia đều cho chúng; không có ngày nào thì cả số vào thứ Bảy. Vế chia đều và vế

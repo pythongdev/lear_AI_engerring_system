@@ -171,6 +171,17 @@ func TestI054_LaiBangTienBanTruMoiKhoan(t *testing.T) {
 		thieu.Lines[2].Status != TamTinh || thieu.Lines[3].Status != DaChot || tong(thieu) != 100 {
 		t.Fatalf("thiếu số: %+v", thieu)
 	}
+	// Khoản mua chưa ghi là thứ gì (T-570): không đổi đồng nào của lãi, chỉ làm dòng nguyên liệu và cả ngày thành tạm tính.
+	chuaGan := dayDu
+	chuaGan.RevenueVnd = 1000
+	chuaGan.Supplies.Unassigned = []MuaChuaGan{{ExpenseID: 1, CategoryName: "Rau", AmountVnd: 500}}
+	if err := chuaGan.tinh(thang); err != nil {
+		t.Fatal(err)
+	}
+	kiem(t, chuaGan)
+	if chuaGan.ProfitVnd != du.ProfitVnd || chuaGan.Lines[0].Status != TamTinh || len(chuaGan.Lines[0].MissingNames) != 0 || chuaGan.Status != TamTinh || chuaGan.Supplies.PurchasedTotalVnd != du.Supplies.PurchasedTotalVnd {
+		t.Fatalf("khoản mua chưa gắn: %+v", chuaGan)
+	}
 	tran := DayProfit{Other: []KhoanNgay{{AmountVnd: math.MaxInt64}, {AmountVnd: 1}}}
 	if err := tran.tinh(khoanchi.TraThang{}); err == nil {
 		t.Fatal("tổng tràn int64 phải báo lỗi")

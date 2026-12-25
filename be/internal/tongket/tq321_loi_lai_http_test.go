@@ -62,7 +62,8 @@ BEGIN
 
  INSERT INTO expense_category(name,paid_from_till) VALUES('tq321 Xăng xe',true) RETURNING id INTO xang;
  INSERT INTO expense_category(name,paid_from_till) VALUES('tq321 Quảng cáo',false) RETURNING id INTO mkt;
- INSERT INTO expense(expense_category_id,amount_vnd,paid_date) VALUES(xang,40,'2019-06-11'),(rau,7,'2019-06-11');
+ -- 7 đồng mục Rau không ghi là thứ gì: nêu tên, không trừ, kể cả ngày 12 có ghi lượng dùng (T-570).
+ INSERT INTO expense(expense_category_id,amount_vnd,paid_date) VALUES(xang,40,'2019-06-11'),(rau,7,'2019-06-11'),(rau,5,'2019-06-12'),(rau,3,'2019-06-14');
  INSERT INTO expense(expense_category_id,amount_vnd,paid_date,deleted_at,deleted_by_person_id) VALUES(xang,999,'2019-06-11',now(),chu);
  INSERT INTO expense(expense_category_id,amount_vnd,paid_date,spread_days) VALUES(mkt,1000,'2019-06-10',3);
 
@@ -157,8 +158,11 @@ func TestI054_LoiLaiNgayTruMoiKhoanDungMotLan(t *testing.T) {
 				t.Fatalf("%s: %s phải là mảng", ngay, khoa)
 			}
 		}
-		if string(tq04Object(t, top["supplies"], "purchased_total_vnd", "purchased_revenue_percent", "items")["items"]) == "null" {
+		if string(tq04Object(t, top["supplies"], "purchased_total_vnd", "purchased_revenue_percent", "items", "unassigned_purchases")["items"]) == "null" {
 			t.Fatalf("%s: supplies.items phải là mảng", ngay)
+		}
+		if strings.Contains(string(top["supplies"]), `"unassigned_purchases":null`) {
+			t.Fatalf("%s: supplies.unassigned_purchases phải là mảng", ngay)
 		}
 		var out tongket.DayProfit
 		if e := json.Unmarshal(w.Body.Bytes(), &out); e != nil {
@@ -177,13 +181,13 @@ func TestI054_LoiLaiNgayTruMoiKhoanDungMotLan(t *testing.T) {
 		return out
 	}
 
-	// Ngày bán: nguyên liệu 67 (dự tính), công 50 + 600, tháng 100 + 10, chi khác 40 + 7 + 333, thưởng 16. Tạm ứng, khoản đã xoá và
-	// tiền mua gạo không vào.
+	// Ngày bán: nguyên liệu 67 (dự tính), công 50 + 600, tháng 100 + 10, chi khác 40 + 333, thưởng 16. Tạm ứng, khoản đã xoá,
+	// tiền mua gạo và 7 đồng mua rau chưa ghi là thứ gì không vào.
 	ngay := doc("2019-06-11")
-	if muon := []int64{67, 650, 110, 380, 16}; !reflect.DeepEqual(tien(ngay), muon) {
+	if muon := []int64{67, 650, 110, 373, 16}; !reflect.DeepEqual(tien(ngay), muon) {
 		t.Fatalf("năm khoản: muốn %v, nhận %v", muon, tien(ngay))
 	}
-	if ngay.RevenueVnd != 10000 || ngay.ExpenseTotalVnd != 1223 || ngay.ProfitVnd != 8777 || ngay.Status != tongket.ConThieu {
+	if ngay.RevenueVnd != 10000 || ngay.ExpenseTotalVnd != 1216 || ngay.ProfitVnd != 8784 || ngay.Status != tongket.ConThieu {
 		t.Fatalf("lãi: %+v", ngay)
 	}
 	var phanTram int64
@@ -201,6 +205,24 @@ func TestI054_LoiLaiNgayTruMoiKhoanDungMotLan(t *testing.T) {
 		t.Fatalf("nguyên liệu: %+v", ngay.Supplies)
 	}
 
+	// Mua thứ có theo dõi lượng mà chưa ghi là thứ gì (T-570): đúng ngày trả thì nêu tên và số tiền, không ngày nào trừ. Ngày 12 vừa có
+	// khoản ấy vừa có lượng dùng: trước đây cả hai cùng trừ. Ngày 14 nghỉ, không có gì khác: nguyên liệu 0 đồng nhưng là tạm tính.
+	for _, c := range []struct {
+		ngay            string
+		tien, dung      int64
+		khac            int64
+		trangThaiDongNL string
+	}{{"2019-06-11", 7, 67, 373, tongket.ConThieu}, {"2019-06-12", 5, 50, 334, tongket.ConThieu}, {"2019-06-14", 3, 0, 0, tongket.TamTinh}} {
+		x := doc(c.ngay)
+		ds := x.Supplies.Unassigned
+		if len(ds) != 1 || ds[0].CategoryName != "tq321 Rau" || ds[0].AmountVnd != c.tien || ds[0].ExpenseID == 0 {
+			t.Fatalf("%s, khoản chưa gắn: %+v", c.ngay, ds)
+		}
+		if tien(x)[0] != c.dung || tien(x)[3] != c.khac || x.Lines[0].Status != c.trangThaiDongNL {
+			t.Fatalf("%s, khoản chưa gắn không được trừ: %+v", c.ngay, x.Lines)
+		}
+	}
+
 	// Ngày mua: tiền đã mua đứng riêng, không vào lãi.
 	mua := doc("2019-06-10")
 	if mua.Supplies.PurchasedTotalVnd != 100 || mua.RevenueVnd != 0 || mua.ProfitPercent != nil || mua.Lines[0].RevenuePercent != nil ||
@@ -215,6 +237,9 @@ func TestI054_LoiLaiNgayTruMoiKhoanDungMotLan(t *testing.T) {
 		co        bool
 	}{{"2019-06-04", 40, 80, true}, {"2019-06-05", 40, 0, true}, {"2019-06-06", 0, 0, false}} {
 		x := doc(c.ngay)
+		if len(x.Supplies.Unassigned) != 0 {
+			t.Fatalf("%s không có khoản chưa gắn: %+v", c.ngay, x.Supplies)
+		}
 		if tien(x)[0] != c.tien || x.Supplies.PurchasedTotalVnd != c.mua || (len(x.Supplies.Items) == 1) != c.co {
 			t.Fatalf("thứ ngừng dùng, %s: %+v", c.ngay, x.Supplies)
 		}
@@ -245,7 +270,7 @@ func TestI054_LoiLaiNgayTruMoiKhoanDungMotLan(t *testing.T) {
 			}
 		}
 	}
-	if dien != 3001+300 || khac != 40+7+1000 || thuong != 31 || cong != 450 {
+	if dien != 3001+300 || khac != 40+1000 || thuong != 31 || cong != 450 {
 		t.Fatalf("cộng cả tháng: tháng %d, chi khác %d, thưởng %d, công %d", dien, khac, thuong, cong)
 	}
 	if demSo() != truoc {

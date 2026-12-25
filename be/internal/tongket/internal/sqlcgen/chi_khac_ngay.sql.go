@@ -18,7 +18,7 @@ FROM expense e
 JOIN expense_category c ON c.id = e.expense_category_id
 LEFT JOIN expense_item x ON x.id = e.expense_item_id
 WHERE e.deleted_at IS NULL AND e.bill_month IS NULL
-  AND (NOT c.tracks_supply OR e.expense_item_id IS NULL)
+  AND NOT c.tracks_supply
   AND e.paid_date BETWEEN $1::text::date - 365 AND $1::text::date
   AND e.paid_date + e.spread_days > $1::text::date
 ORDER BY e.id
@@ -34,8 +34,8 @@ type DocChiKhacNgayRow struct {
 	NgayThu      int32
 }
 
-// Chi khác phủ ngày $1: khoản không mang tháng hoá đơn, không gắn với thứ có theo dõi lượng. Khoản của loại theo dõi lượng mà chưa
-// gắn thứ nào thì lượng dùng không bao giờ trừ tới, nên trừ ở đây (I-054).
+// Chi khác phủ ngày $1: khoản không mang tháng hoá đơn, của loại không theo dõi lượng. Loại theo dõi lượng thì lãi trừ theo lượng dùng,
+// kể cả khi khoản mua chưa ghi là thứ nào: trừ thêm ở đây là hai lần (I-054, T-570).
 func (q *Queries) DocChiKhacNgay(ctx context.Context, dollar_1 string) ([]DocChiKhacNgayRow, error) {
 	rows, err := q.db.Query(ctx, docChiKhacNgay, dollar_1)
 	if err != nil {

@@ -129,7 +129,7 @@ export const loiLai = (p: Partial<K["DayProfit"]> = {}): K["DayProfit"] => ({ sa
     thuNgay(2, "Bột gạo", { used_quantity: "12.5", used_source: "estimated", cost_vnd: 300_000, cost_percent: 26, purchased_quantity: "20", purchased_vnd: 500_000, purchased_percent: 71 }),
     thuNgay(3, "Mộc nhĩ", { used_quantity: "1", used_source: "estimated", cost_vnd: 150_000, cost_percent: 12 }),
     thuNgay(4, "Hành", { used_quantity: "2", used_source: "estimated", cost_vnd: 50_000, cost_percent: 5 }),
-  ] },
+  ], unassigned_purchases: [] },
   wages: [{ worker_person_id: 2, worker_name: "Chị Lan", amount_vnd: 900_000, source: "suggested" }],
   other_expenses: [{ expense_id: 1, category_name: "Xăng xe", item_name: null, amount_vnd: 50_000, total_vnd: 50_000, paid_date: NGAY, spread_days: 1 },
     { expense_id: 2, category_name: "Quảng cáo", item_name: "Tờ rơi", amount_vnd: 250_000, total_vnd: 1_000_000, paid_date: "2026-10-18", spread_days: 4 }],

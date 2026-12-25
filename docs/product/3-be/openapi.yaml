@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.137.0
+  version: 0.138.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3589,7 +3589,7 @@ paths:
       summary: Chủ quán đọc lời lãi của một ngày (ADR-182 điểm 8–13).
       description: >-
         Lãi = tiền bán − nguyên liệu − tiền công − khoản trả theo tháng − chi khác − tiền thưởng. Tính lúc đọc, không cất. Tiền mua
-        thứ có theo dõi lượng không trừ vì đã trừ theo lượng dùng; tạm ứng không trừ vì là tiền công trả trước. Khoản còn thiếu số thì
+        thuộc mục có theo dõi lượng không trừ vì đã trừ theo lượng dùng; tạm ứng không trừ vì là tiền công trả trước. Khoản còn thiếu số thì
         phần chưa biết không được trừ, nên lãi đang cao hơn thật.
       parameters:
         - name: sale_date
@@ -11844,7 +11844,7 @@ components:
             type: string
     DaySuppliesCost:
       type: object
-      required: [purchased_total_vnd, purchased_revenue_percent, items]
+      required: [purchased_total_vnd, purchased_revenue_percent, items, unassigned_purchases]
       properties:
         purchased_total_vnd:
           type: integer
@@ -11859,6 +11859,23 @@ components:
           description: Thứ có dùng, có mua hay còn thiếu số trong ngày; tốn tiền nhất trước, chưa tính được sau cùng.
           items:
             $ref: '#/components/schemas/DaySupplyCost'
+        unassigned_purchases:
+          type: array
+          description: Khoản mua trả trong ngày, thuộc mục có theo dõi lượng mà chưa ghi là thứ nào. Không trừ vào lãi và không nằm trong purchased_total_vnd; có khoản như vậy thì dòng supplies không bao giờ là final.
+          items:
+            $ref: '#/components/schemas/DayUnassignedPurchase'
+    DayUnassignedPurchase:
+      type: object
+      required: [expense_id, category_name, amount_vnd]
+      properties:
+        expense_id:
+          type: integer
+          format: int64
+        category_name:
+          type: string
+        amount_vnd:
+          type: integer
+          format: int64
     DaySupplyCost:
       type: object
       required: [supply_item_id, name, purchase_unit, used_quantity, used_source, cost_vnd, cost_percent, missing, purchased_quantity, purchased_vnd, purchased_percent]

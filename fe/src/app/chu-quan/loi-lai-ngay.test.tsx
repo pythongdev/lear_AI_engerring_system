@@ -70,6 +70,15 @@ describe("Lời lãi trong ngày", () => {
     expect(chu(await (await khoi()).findByRole("note"))).toBe("Lãi này đang cao hơn thật, vì chưa trừ được:giá hoặc lượng dùng của Giò, Hành, Gạo và 2 tên khác");
   });
 
+  it("khoản mua chưa ghi là thứ gì: nói tên mục, số tiền, chưa trừ và sửa ở đâu; không nói lãi cao hơn thật", async () => {
+    mo(<LoiLaiNgay />, { [LAI]: loiLai({ supplies: { ...loiLai().supplies, unassigned_purchases: [{ expense_id: 9, category_name: "Rau", amount_vnd: 500_000 }] } }) });
+    const k = await khoi(), CAU = "Có khoản mua chưa ghi là thứ gì:Rau 500.000 đKhoản này không trừ vào lãi, vì nguyên liệu chỉ trừ theo lượng đã dùng; tiền đã mua cũng chưa gồm nó. Ở Khoản chi, sửa khoản và chọn thứ đã mua; mục chưa có thứ nào thì thêm thứ trước.";
+    expect(chu(await k.findByRole("note"))).toBe(CAU);
+    const { n } = await moNgan(/^Nguyên liệu dùng cả ngày/, "Tiền nguyên liệu");
+    expect(chu(n.getByRole("note"))).toBe(CAU);
+    expect(n.getByRole("link", { name: "Mở Khoản chi" }).getAttribute("href")).toBe("/chu-quan/khoan-chi");
+  });
+
   it("chưa bán đồng nào: phần trăm là dấu gạch và nói vì sao", async () => {
     mo(<LoiLaiNgay />, { [LAI]: loiLai({ revenue_vnd: 0, profit_vnd: -100, profit_percent: null, lines: [dongLai("supplies", 100, null)] }) });
     expect(await (await khoi()).findByText(/Chưa có tiền bán nên chưa tính phần trăm\./)).toBeTruthy();
@@ -139,6 +148,20 @@ describe("Tiền nguyên liệu hôm nay", () => {
     fireEvent.click(n.getByRole("button", { name: "Đã mua hôm nay" }));
     expect(dong()).toEqual(["Bột gạo20 kg500.000 đ71%", "Thịt2 kg200.000 đ29%"]);
     expect(n.getByText(/Bằng 18% tiền bán\..*Tiền mua không trừ vào lãi/)).toBeTruthy();
+  });
+  it("chỉ có khoản mua chưa ghi là thứ gì: vẫn nói khoản ấy", async () => {
+    mo(<TienNguyenLieu ngay={NGAY} />, { [LAI]: loiLai({ supplies: { ...loiLai().supplies, items: [], unassigned_purchases: [{ expense_id: 9, category_name: "Rau", amount_vnd: 20_000 }] } }) });
+    const v = await vung();
+    expect(chu(await v.findByRole("note"))).toContain("Rau 20.000 đ");
+    expect(v.queryByText("Hôm nay chưa có thứ nào mua hay dùng.")).toBeNull();
+  });
+  it("mọi thứ đã ghi lượng dùng mà có khoản mua chưa ghi là thứ gì: vẫn nói theo lượng đã ghi, không nói dự tính", async () => {
+    mo(<TienNguyenLieu ngay={NGAY} />, { [LAI]: loiLai({ supplies: { ...loiLai().supplies, items: [thuNgay(1, "Thịt", { used_quantity: "5", used_source: "recorded", cost_vnd: 1_200_000, cost_percent: 100 })],
+      unassigned_purchases: [{ expense_id: 9, category_name: "Rau", amount_vnd: 20_000 }] } }) });
+    expect(await (await vung()).findByText("Dùng cả ngày, theo lượng đã ghi")).toBeTruthy();
+    const { n } = await moNgan("Tiền và phần trăm từng thứ", "Tiền nguyên liệu");
+    fireEvent.click(n.getByRole("button", { name: "Đã mua hôm nay" }));
+    expect(n.getByText("Chưa khoản mua nào ghi rõ là thứ gì.")).toBeTruthy();
   });
   it("cửa tổng kết lỗi thì tiền nguyên liệu vẫn hiện, vì hai nguồn đọc riêng", async () => {
     mo(<NguyenLieuNgay />, { "/owner-period-summary": LOI });

@@ -1825,7 +1825,7 @@ export interface paths {
         };
         /**
          * Chủ quán đọc lời lãi của một ngày (ADR-182 điểm 8–13).
-         * @description Lãi = tiền bán − nguyên liệu − tiền công − khoản trả theo tháng − chi khác − tiền thưởng. Tính lúc đọc, không cất. Tiền mua thứ có theo dõi lượng không trừ vì đã trừ theo lượng dùng; tạm ứng không trừ vì là tiền công trả trước. Khoản còn thiếu số thì phần chưa biết không được trừ, nên lãi đang cao hơn thật.
+         * @description Lãi = tiền bán − nguyên liệu − tiền công − khoản trả theo tháng − chi khác − tiền thưởng. Tính lúc đọc, không cất. Tiền mua thuộc mục có theo dõi lượng không trừ vì đã trừ theo lượng dùng; tạm ứng không trừ vì là tiền công trả trước. Khoản còn thiếu số thì phần chưa biết không được trừ, nên lãi đang cao hơn thật.
          */
         get: operations["getDayProfit"];
         put?: never;
@@ -6290,6 +6290,15 @@ export interface components {
             purchased_revenue_percent: number | null;
             /** @description Thứ có dùng, có mua hay còn thiếu số trong ngày; tốn tiền nhất trước, chưa tính được sau cùng. */
             items: components["schemas"]["DaySupplyCost"][];
+            /** @description Khoản mua trả trong ngày, thuộc mục có theo dõi lượng mà chưa ghi là thứ nào. Không trừ vào lãi và không nằm trong purchased_total_vnd; có khoản như vậy thì dòng supplies không bao giờ là final. */
+            unassigned_purchases: components["schemas"]["DayUnassignedPurchase"][];
+        };
+        DayUnassignedPurchase: {
+            /** Format: int64 */
+            expense_id: number;
+            category_name: string;
+            /** Format: int64 */
+            amount_vnd: number;
         };
         DaySupplyCost: {
             /** Format: int64 */

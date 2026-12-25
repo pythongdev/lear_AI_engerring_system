@@ -47,10 +47,19 @@ type NguyenLieuNgay struct {
 	PurchasedPercent  *int64  `json:"purchased_percent"`
 }
 
+// MuaChuaGan là khoản mua thuộc mục có theo dõi lượng mà chưa ghi là thứ nào, trả trong ngày. Không trừ vào lãi: nguyên liệu trừ theo
+// lượng dùng, trừ thêm ở đây là hai lần (T-570).
+type MuaChuaGan struct {
+	ExpenseID    int64  `json:"expense_id"`
+	CategoryName string `json:"category_name"`
+	AmountVnd    int64  `json:"amount_vnd"`
+}
+
 type SuppliesCost struct {
 	PurchasedTotalVnd       int64            `json:"purchased_total_vnd"`
 	PurchasedRevenuePercent *int64           `json:"purchased_revenue_percent"`
 	Items                   []NguyenLieuNgay `json:"items"`
+	Unassigned              []MuaChuaGan     `json:"unassigned_purchases"`
 }
 
 // KhoanNgay là phần của một khoản chi khác rơi vào ngày đang đọc; TotalVnd là cả khoản.
@@ -111,6 +120,9 @@ func (s *Service) DocLoiLai(ctx context.Context, nguoi int64, ngay string) (out 
 		}
 		out.RevenueVnd = so.Revenue.TotalVnd
 		if out.Supplies.Items, e = repo.docNguyenLieuNgay(ctx, ngay, so.OrderCount > 0 || so.People > 0); e != nil {
+			return e
+		}
+		if out.Supplies.Unassigned, e = repo.docMuaChuaGan(ctx, ngay); e != nil {
 			return e
 		}
 		if out.Wages, e = tiencong.CongVaoLaiTrongGiaoDich(ctx, tx, ngay); e != nil {
@@ -178,6 +190,7 @@ func (p *DayProfit) tinh(thang khoanchi.TraThang) error {
 			nl.them(x.CostVnd, x.Name, x.UsedSource != nil && *x.UsedSource == DuTinh)
 		}
 	}
+	nl.tamTinh = nl.tamTinh || len(p.Supplies.Unassigned) > 0
 	for _, x := range p.Wages {
 		cong.them(x.AmountVnd, x.WorkerName, x.Source == tiencong.TuGoiY)
 	}
@@ -401,6 +414,15 @@ func chuHoacNil(s string) *string {
 		return nil
 	}
 	return &s
+}
+
+func (r repository) docMuaChuaGan(ctx context.Context, ngay string) ([]MuaChuaGan, error) {
+	rows, err := r.q.DocMuaChuaGanNgay(ctx, ngay)
+	out := []MuaChuaGan{}
+	for _, d := range rows {
+		out = append(out, MuaChuaGan{ExpenseID: d.ID, CategoryName: d.CategoryName, AmountVnd: d.AmountVnd})
+	}
+	return out, err
 }
 
 func (r repository) docChiKhacNgay(ctx context.Context, ngay string) ([]KhoanNgay, error) {
