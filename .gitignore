@@ -4,3 +4,7 @@
 # Gói của bộ chạy luồng bằng trình duyệt (scripts/e2e.sh) và ảnh, log của lượt đỏ.
 e2e/node_modules/
 e2e/ket-qua/
+# Bí mật của máy: repo công khai (ADR-181, T-562). Mẫu không có giá trị thật thì commit được.
+.env
+.env.*
+!.env.example

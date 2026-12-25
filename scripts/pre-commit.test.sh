@@ -64,6 +64,56 @@ if printf '%s' "$out" | grep -q 'Gần nhất là T-5: 2/3' \
 else echo "  FAIL lời từ chối không chỉ thẳng file thừa: $out"; fails=$((fails + 1)); fi
 git checkout -q -- .; git reset -q; rm -f work/scope/T-5.txt
 
+# T-562: file bí mật bị chặn trước mọi lối thoát sớm. Chuỗi mẫu ghép lúc chạy để chính file này commit được.
+dau="-----BEGIN"; duoi="PRIVATE KEY-----"
+mat="noi-dung-khong-duoc-in"
+bimat() { # bimat <exit mong đợi> <tên ca> <đường dẫn> <nội dung>
+  local want="$1" name="$2" f="$3" out rc xau=""
+  git reset -q; mkdir -p "$(dirname "$f")"; printf '%s\n' "$4" > "$f"; git add -f -- "$f"
+  out="$(scripts/hooks/pre-commit 2>&1)"; rc=$?
+  if [ "$want" = 1 ]; then
+    printf '%s' "$out" | grep -qF -- "$f" || xau="không nêu tên file"
+    printf '%s' "$out" | grep -qF -- '--no-verify' || xau="$xau; không nêu lối thoát"
+    printf '%s' "$out" | grep -qF -- "$mat" && xau="$xau; in nội dung file"
+  fi
+  if [ "$rc" = "$want" ] && [ -z "$xau" ]; then echo "  ok   $name (exit $rc)"
+  else echo "  FAIL $name — mong đợi exit $want, nhận $rc${xau:+; $xau}: $(printf '%s' "$out" | tr '\n' ' ')"; fails=$((fails + 1)); fi
+  git reset -q; rm -f -- "$f"; git checkout -q -- . 2>/dev/null
+}
+mkdir "$TMPROOT/scope"; mv work/scope/*.txt "$TMPROOT/scope/"
+bimat 1 "chưa khai scope: .env ở gốc" .env "MK=$mat"
+bimat 1 "chưa khai scope: khoá riêng dán vào file thường" a/ghi-chu.md "$dau RSA $duoi $mat"
+printf 'a/\n' > work/scope/T-1.txt
+bimat 1 "trong scope: a/.env" a/.env "MK=$mat"
+bimat 1 "trong scope: a/.env.local" a/.env.local "MK=$mat"
+bimat 1 "trong scope: .pem" a/may-chu.pem "$mat"
+bimat 1 "trong scope: .KEY viết hoa" a/may-chu.KEY "$mat"
+bimat 1 "tên có dấu cách và tiếng Việt" "a/khoá riêng.pem" "$mat"
+for loai in "" "EC " "OPENSSH " "ENCRYPTED " "PGP "; do
+  bimat 1 "phần mở đầu khoá: ${loai:-PKCS8 }" a/x.txt "k = $dau $loai$duoi $mat"
+done
+bimat 0 ".env.example qua" a/.env.example "MK="
+bimat 0 "env.mau qua" a/env.mau "MK="
+bimat 0 "khoá công khai qua" a/x.txt "$dau PUBLIC KEY-----"
+bimat 0 "tên gần giống qua" a/keyboard.env.ts "x"
+# File lớn: phép tìm không được bỏ sót vì đường ống đóng sớm.
+bimat 1 "khoá ở đầu một file lớn" a/lon.txt "$dau $duoi $mat
+$(awk 'BEGIN{for(i=0;i<60000;i++)print "dong " i}')"
+# Đổi tên một khoá đang có thành tên thường: nội dung vẫn là khoá.
+printf '%s\n' "$dau $duoi" "$(awk 'BEGIN{for(i=0;i<50;i++)print i}')" > a/cu.pem; echo 1 > a/.env
+git add -f a/cu.pem a/.env; git commit -q --no-verify -m "nền có file bí mật"
+git mv a/cu.pem a/cu.txt
+if scripts/hooks/pre-commit >/dev/null 2>&1; then echo "  FAIL đổi tên khoá thành .txt mà qua"; fails=$((fails + 1))
+else echo "  ok   đổi tên khoá thành .txt vẫn bị chặn"; fi
+git reset -q --hard
+printf '%s\n' "$dau $duoi" > a/x.txt; git add a/x.txt; git commit -q --no-verify -m "nền có dòng khoá"
+bimat 0 "gỡ dòng khoá khỏi file thì qua" a/x.txt "sạch"
+git rm -q a/cu.pem a/.env
+if out="$(scripts/hooks/pre-commit 2>&1)"; then echo "  ok   commit xoá file bí mật thì qua"
+else echo "  FAIL commit xoá file bí mật bị chặn: $out"; fails=$((fails + 1)); fi
+git commit -q --no-verify -m "gỡ file bí mật khỏi nền"
+rm -f work/scope/T-1.txt; mv "$TMPROOT/scope/"*.txt work/scope/
+
 # Tầng thật: cài hook rồi git commit.
 ./scripts/install-hooks.sh >/dev/null 2>&1
 echo w >> a/x.txt; echo w >> b/y.txt; git add a/x.txt b/y.txt

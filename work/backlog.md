@@ -104,7 +104,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
-- [ ] T-562 **Repo công khai mà git không bỏ qua `.env` ở gốc và ở `be/`, và commit nhận cả file khoá riêng** — L1 · Sonnet medium, không gấp, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-562)
 - [ ] T-566 **Database chưa có chỗ giữ Google của tài khoản người làm** — L2 · Opus high (DB), test trước, ADR-183 điểm 2, mở 2026-12-25 ở T-548 · [chi tiết](#t-566)
 - [ ] T-567 **Backend chưa có cửa Google cho người làm và cửa tự gắn Google** — L2 · Opus high (BE + hợp đồng), test trước, sau T-566, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-567)
 - [ ] T-568 **Trang đăng nhập nhân viên chưa có nút Google, người làm chưa tự gắn được Google** — L1 · Sonnet high (FE), sau T-565, T-567, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-568)
@@ -149,6 +148,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
 - [x] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547); **xong 2026-12-24**: bản khai đủ file và có máy canh, quy ước code chấm ở mọi lượt, đã có người duyệt độc lập
 - [x] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539); **xong 2026-12-25**: mỗi lần đẩy `P4A-01` hay `main`, GitHub chạy đủ năm job trong khoảng 11 phút
+- [x] T-562 **Repo công khai mà git không bỏ qua `.env` ở gốc và ở `be/`, và commit nhận cả file khoá riêng** — L1 · Sonnet medium, không gấp, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-562); **xong 2026-12-25**
 - [x] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546); **xong 2026-12-25**
 - [x] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528); **xong 2026-12-25**
 - [x] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1 · Sonnet high, Claude, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463); **xong 2026-12-25**: nhóm đầu của *Việc tiếp theo*
@@ -850,6 +850,10 @@ repo: khoá của các nhà cung cấp phổ biến bị chặn lúc đẩy. Ph�
 - A2 — Commit có file `.env` (dù `git add -f`), file `.pem` hay `.key`, hoặc dòng thêm mới chứa phần mở đầu của một khoá riêng thì bị từ chối, kể cả khi worktree chưa khai scope. Lời từ chối nêu tên file, không in nội dung.
 - A3 — Commit xoá một file như vậy thì qua. `git commit --no-verify` vẫn là đường thoát, có nêu trong lời từ chối.
 - A4 — Test ở `pre-commit.test.sh`; chuỗi mẫu trong test được ghép lúc chạy để chính file test commit được. `./scripts/gate.sh` xanh.
+
+**Bàn giao** (2026-12-25). Claude làm ở worktree `../lean_wt/T-449`, nhánh `T-562`; chưa có người duyệt độc lập (L1). A1: `git check-ignore -v`
+trả `.gitignore:8:.env` cho `.env` và `be/.env`; `env.mau`, `.env.example` không bị bỏ qua. A2–A4: các ca T-562 ở `scripts/pre-commit.test.sh`
+(14 ca đỏ trên hook cũ). Quét lại cùng ngày: không file `.env`, `.pem`, `.key` nào đang theo dõi hay từng có trong lịch sử.
 
 <a id="t-451-459"></a>
 ### T-451…T-459 — Chín lát dọn mã màu viết thẳng (sau T-450)

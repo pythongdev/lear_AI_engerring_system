@@ -10,7 +10,12 @@
 #   scripts/check-scope.sh --match --task <MÃ> <path>...
 # để hai bản so khớp không trôi khỏi nhau (F-001).
 #
-# KHÔNG CHẶN khi: không file nào staged; hoặc không file scope nào có pattern (L0 không khai scope —
+# LUẬT THỨ HAI, đứng trước (T-562): repo công khai (ADR-181) nên không nhận file `.env`, `.env.*` (trừ
+# `.env.example`), `.pem`, `.key`, hay dòng thêm mới mang phần mở đầu của một khoá riêng. Chạy cả khi chưa khai
+# scope. Commit xoá file như vậy thì qua. Khoá của nhà cung cấp do GitHub push protection chặn lúc đẩy, không
+# chép mẫu của họ vào đây. Lời từ chối chỉ nêu tên file, không in nội dung.
+#
+# LUẬT SCOPE KHÔNG CHẶN khi: không file nào staged; hoặc không file scope nào có pattern (L0 không khai scope —
 # CLAUDE.md §3; khi ấy hook không biết task nào là của ai, nên im lặng thay vì đoán).
 # THOÁT HIỂM: git commit --no-verify. Hook không sửa index, không tự bỏ file nào ra.
 
@@ -18,6 +23,32 @@ set -uo pipefail
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 cd "$ROOT" || exit 0
+
+# -z: tên có dấu tiếng Việt không bị git trích dẫn. --no-renames: khoá đổi tên vẫn hiện đủ dòng thêm mới.
+dau_khoa='-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY'
+diff_moi() { git --literal-pathspecs diff --cached --no-ext-diff --no-textconv --no-color --no-renames --diff-filter=d "$@"; }
+bi_mat=()
+while IFS= read -r -d '' f; do
+  ten="$(printf '%s' "${f##*/}" | tr '[:upper:]' '[:lower:]')"
+  case "$ten" in
+    .env.example) ;;
+    .env | .env.* | *.pem | *.key) bi_mat+=("$f") ;;
+  esac
+done < <(diff_moi --name-only -z)
+# -G lọc nhanh file có dòng đổi khớp mẫu; đếm lại trên dòng thêm mới, vì -G nhận cả dòng bị xoá. Dùng grep -c, không -q:
+# -q đóng ống sớm, cùng pipefail thì file lớn bị coi là không khớp.
+while IFS= read -r -d '' f; do
+  n="$(diff_moi -U0 -- "$f" | grep -cE "^\+.*$dau_khoa")"
+  [ "${n:-0}" -gt 0 ] && bi_mat+=("$f")
+done < <(diff_moi --name-only -z -G"$dau_khoa")
+if [ "${#bi_mat[@]}" -gt 0 ]; then
+  {
+    echo "pre-commit (Gate 9): repo công khai, không commit file bí mật hay khoá riêng (T-562)."
+    printf '%s\n' "${bi_mat[@]}" | sort -u | sed 's/^/    /'
+    echo "  Bỏ khỏi commit: git restore --staged <file>. Không phải bí mật thật: git commit --no-verify."
+  } >&2
+  exit 1
+fi
 
 staged=()
 while IFS= read -r f; do

@@ -201,13 +201,13 @@ Verified: ./scripts/gate.sh green."
 
 ### 6.2 Git hooks
 
-`./scripts/install-hooks.sh` installs them, once per clone; the brief warns while they are missing.
-Their headers own the rules; a person's escape hatch is `git commit --no-verify`.
+`./scripts/install-hooks.sh` installs them, once per clone; the brief warns while missing.
+Headers own the rules; a person's escape hatch is `git commit --no-verify`.
 
 - `commit-msg` (Gate 8) refuses a subject that says nothing, repeats an earlier one, or names a task
   whose scope does not cover the staged files; and staged code without a stamp for exactly that content
   — run what it names, or give the reason in a body line `Chưa kiểm: <lý do>`.
-- `pre-commit` (Gate 9) refuses staged files that are not all inside **one** task's scope.
+- `pre-commit` (Gate 9) refuses `.env`, private keys, and staged files not all in **one** task's scope.
 - `post-commit` deletes `work/scope/<ID>.txt` once the task's row is ticked.
 
 Two scripts only print until `--apply`: `./scripts/archive-done.sh` moves ticked, committed rows to *Done*,
