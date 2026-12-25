@@ -110,7 +110,7 @@ check_green() {
 check_green "NOTICE chen trước dấu" CHAT12 $'psql:<stdin>:CHAT12_TEST_GREEN\n238: NOTICE: mẫu' 0
 check_green "không có dấu" CHAT12 'psql:<stdin>:238: NOTICE: mẫu' 1
 check_green "dấu là đuôi chữ khác" CHAT12 'XCHAT12_TEST_GREEN' 1
-for marker in CHAT12 CHAT30 CHAT35 T146 T175 T267 T270; do
+for marker in CHAT12 CHAT30 CHAT35 T146 T175 T267 T270 T566; do
   check_green "$marker đứng riêng một dòng" "$marker" "${marker}_TEST_GREEN" 0
 done
 check_green "sai dấu của bước khác" CHAT12 'CHAT30_TEST_GREEN' 1

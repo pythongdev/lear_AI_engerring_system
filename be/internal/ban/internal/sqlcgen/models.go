@@ -22,6 +22,14 @@ type Account struct {
 	Phone                pgtype.Text
 }
 
+type AccountGoogleIdentity struct {
+	ID            int64
+	AccountID     int64
+	GoogleSubCode string
+	CreatedAt     pgtype.Timestamptz
+	ReleasedAt    pgtype.Timestamptz
+}
+
 type AccountPassword struct {
 	ID                 int64
 	AccountID          int64

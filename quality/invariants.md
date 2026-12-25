@@ -1606,7 +1606,7 @@ hơn 0.
 
 **Invariant:**
 Mệnh đề của tài khoản đăng nhập (`master_plan/shop-facts.md` §8.8, lời đóng `U-083` · `U-088`,
-2026-10-14; thiết kế `docs/decisions.md` **ADR-109**, chủ repo duyệt cùng ngày). Tám vế (vế cuối thêm 2026-10-19):
+2026-10-14; thiết kế `docs/decisions.md` **ADR-109**, chủ repo duyệt cùng ngày). Chín vế (hai vế cuối thêm 2026-12-25 và 2026-10-19):
 
 - **Một tài khoản, nhiều nhất một người; một người, nhiều nhất một tài khoản.** Tài khoản *chờ duyệt*
   hay *bị từ chối* chưa gắn người nào; tài khoản *hoạt động* hay *khoá* gắn đúng một người thuộc tập
@@ -1616,13 +1616,17 @@ Mệnh đề của tài khoản đăng nhập (`master_plan/shop-facts.md` §8.8
 - **Mật khẩu chỉ tồn tại dạng băm argon2id.** Không chỗ nào cất mật khẩu thô hay mã hoá hai chiều; mỗi
   lần đặt mật khẩu là một bản mới, bản cũ ở lại, mật khẩu hiện hành là bản mới nhất. Mật khẩu tạm do
   chủ quán đặt mang tên chủ quán và buộc đổi ở lần đăng nhập kế.
-- **Chỉ tài khoản hoạt động có phiên còn hiệu lực.** Khoá, đặt lại, đổi mật khẩu hay đăng xuất kết thúc
+- **Chỉ tài khoản hoạt động có phiên còn hiệu lực.** Khoá, đặt lại, đổi mật khẩu, gỡ Google hay đăng xuất kết thúc
   phiên kèm lý do; một phiên đã kết thúc không mở lại được.
 - **Mã phiên và mã đặt lại chỉ tồn tại dạng băm** và có hạn: phiên sống nhiều nhất 7 ngày kể từ lúc mở,
   mã đặt lại nhiều nhất 30 phút và dùng nhiều nhất một lần, trong hạn.
 - **Đăng nhập ở quầy gắn đúng một khoảng trực quầy, và khoảng ấy là của chính người đăng nhập** — không
   có chỗ cất mốc đổi người thứ hai ngoài trực quầy (`YC-15`).
 - **Tài khoản không bị xoá cứng**; đổi trạng thái, vai hay người gắn là cập nhật có vết theo `I-018`.
+- **Mỗi Google còn hiệu lực nối đúng một tài khoản người làm, và ngược lại.** Gắn vào tài khoản đã có chỉ do chính chủ của tài khoản đang
+  hoạt động, để lại vết theo `I-018`; mỗi liên kết nhả một lần, và khỏi tài khoản đã duyệt thì chỉ chính chủ hoặc
+  chủ quán gỡ được, để lại vết. Tài khoản hoạt động có ít
+  nhất một lối vào: mật khẩu hoặc Google còn hiệu lực. *(Thêm 2026-12-25, Claude Code, `T-566`, từ **ADR-183**.)*
 - **Duyệt không trao cờ chủ quán.** Một lần chủ quán duyệt không gắn tài khoản vào người mang cờ chủ quán; tài khoản của
   chủ quán chỉ ra đời qua đường khởi tạo trên máy chủ. *(Thêm 2026-10-19, Claude Code, `T-203` — từ **ADR-109** điểm 3
   chủ repo đã duyệt 2026-10-14; lộ ở **F-071**.)*
@@ -1668,6 +1672,11 @@ phải đổi lần sau* một đường duy nhất, không chừa cửa Google.
 
 *Sửa 2026-12-25 (T-548, **ADR-183** thay ADR-135; chưa có code):* cửa Google của người làm là `POST /sessions/google`, tách khỏi cửa khách.
 Tài khoản chờ duyệt, bị từ chối hay bị khoá bấm Google vẫn **không có phiên nào**; Google mới chỉ tạo tài khoản *chờ duyệt*.
+
+*Thêm 2026-12-25 (T-566, Claude Code, **ADR-183**):* kịch bản âm của liên kết: trùng `sub`, trùng tài khoản, `sub` rỗng hay quá 255 ký tự; vai ghi
+sửa `sub`, chuyển tài khoản, xoá, tự đặt mốc tạo; gắn vào tài khoản đã có mà không phải chính chủ, thiếu lý do, hay tài khoản chưa hoạt động;
+nhả lần hai, người khác gỡ khỏi tài khoản đã duyệt, gỡ lối vào cuối cùng ⇒ **bị từ chối**. Dương: tài khoản chờ duyệt không mật khẩu có liên kết, không vết;
+nhả khỏi yêu cầu bấm nhầm rồi tự gắn, đủ vết. Test hồi quy `db/tests/i033_staff_google_identity.sql` viết trước lược đồ.
 
 *Viết ở P2A-14, 2026-10-14, Claude Code — từ lời chủ quán đóng `U-083` · `U-088` và thiết kế
 **ADR-109** chủ repo duyệt. Chỗ suy ra ghi ở mục Why. Kịch bản đường Google thêm 2026-11-01, Claude
@@ -1767,7 +1776,8 @@ dòng thiếu `created_by_account_id` ⇒ **bị từ chối** (Lát A, `T-281`,
 trước lược đồ).
 
 *Sửa 2026-12-25 (T-548, **ADR-183** thay ADR-135; chưa có code):* cửa Google của khách **không** tra bảng người làm nữa; hai không gian tách
-từ trang và từ cửa. Dòng liên kết do chính người làm tạo nên không mang cột *ai gắn*. Vế một `sub` đứng được ở cả hai bảng giữ nguyên.
+từ trang và từ cửa. Dòng liên kết do chính người làm tạo nên không mang cột *ai gắn*; người gắn đọc ở vết. Vế một `sub` đứng được ở cả hai bảng giữ nguyên. Test thật là
+`db/tests/i033_staff_google_identity.sql` (T-566), không phải tên `i037_…` nêu ở đoạn trên.
 
 *Sửa 2026-12-10 (TKK-01, Claude Code, **ADR-156**; lời `master_plan/shop-facts.md` §8.8 *lượt bảy*):* khách tự xoá tài
 khoản thì máy **giữ dòng**: số, Gmail dời sang `deleted_phone` · `deleted_email`, cột sống rỗng, `sub` Google được nhả —

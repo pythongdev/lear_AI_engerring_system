@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**T-566 lát DB (2026-12-25, Claude Code, ADR-183):** tăng MINOR `0.138.0` → `0.139.0`; chỉ thêm mười tên ràng buộc của `account_google_identity` ở `x-constraint-errors` (khoá chính `internal`, còn lại `unreviewed`); không đổi đường gọi, mã hay thân. `T-567` duyệt từng tên khi dựng cửa.
+
 **T-570 (2026-12-25, Claude Code, ADR-182 điểm 8):** tăng MINOR `0.137.0` → `0.138.0`. `DaySuppliesCost` thêm `unassigned_purchases`: khoản mua thuộc mục có theo dõi lượng mà chưa ghi là thứ nào. Khoản ấy rời `other_expenses`, nên không còn trừ vào lãi.
 
 **TQ3-21 (2026-12-25, Claude Code, ADR-182 điểm 8–13):** tăng MINOR `0.136.0` → `0.137.0`. Thêm `GET /sale-days/{sale_date}/profit` (`getDayProfit`, lớp `chu_quan`, chỉ đọc): năm khoản luôn đủ mặt và đúng thứ tự trong `lines`, lãi, phần trăm, từng thứ nguyên liệu, từng người, từng khoản chi khác và thưởng. Từng loại trả theo tháng đọc ở `GET /monthly-expenses`. Không đổi trường cũ nào.

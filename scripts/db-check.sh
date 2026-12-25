@@ -28,7 +28,7 @@
 # trước §8 và ở §9, trừ danh sách YC chưa có lát của file cổng §9.3). Không có Docker, hay database
 # không lên ⇒ FAIL, không bỏ qua: một bộ kiểm im lặng khi thiếu máy là một bộ
 # kiểm không ai biết đã không chạy.
-# F-082: bảy bước CHAT12/CHAT30/CHAT35/T146/T175/T267/T270 dùng chung phép chấm
+# F-082: tám bước CHAT12/CHAT30/CHAT35/T146/T175/T267/T270/T566 dùng chung phép chấm
 # dấu *_TEST_GREEN ở cuối dòng, đứng đầu dòng hoặc ngay sau dấu hai chấm.
 # Output compose exec vẫn gộp stdout/stderr để kiểm lời từ chối và in khi đỏ;
 # nhận cả psql:<stdin>:<dấu> khi NOTICE bị xen, không nhận đuôi của chữ khác.
@@ -382,6 +382,23 @@ if [ "$n_mig" -gt 0 ]; then
           printf '%s\n' "$out" | tail -12
         fi
       done
+    fi
+    if [ "$v" = 20261225140000 ]; then
+      # T-566: test Google của người làm xanh rồi lùi có liên kết phải bị chặn; giao dịch không giữ dữ liệu.
+      if out="$({ echo 'BEGIN; SET search_path = shop;';
+                  cat db/migrations/20261225140000_google_nguoi_lam.up.sql;
+                  cat db/tests/i033_staff_google_identity.sql;
+                  echo '\echo T566_TEST_GREEN';
+                  cat db/migrations/20261225140000_google_nguoi_lam.down.sql;
+                  echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
+        fail "T-566 đường lùi — không từ chối liên kết Google của người làm đã ghi"
+      elif db_check_test_green T566 "$out" &&
+           printf '%s\n' "$out" | grep -q 'account_google_identity đang giữ dữ liệu'; then
+        echo "PASS T-566 test Google người làm xanh; đường lùi từ chối liên kết đã ghi"
+      else
+        fail "T-566 test Google người làm hoặc khoá chặn — lỗi khác điều cần chứng minh:"
+        printf '%s\n' "$out" | tail -12
+      fi
     fi
     if [ "$v" = 20261028120000 ]; then
       if out="$({ echo 'BEGIN;'; echo 'SET search_path = shop;';

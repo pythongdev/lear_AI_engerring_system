@@ -720,3 +720,40 @@ END $$;
 -- Ngày mẫu phải qua MỌI ràng buộc hoãn, như lúc COMMIT.
 SET CONSTRAINTS ALL IMMEDIATE;
 SET CONSTRAINTS ALL DEFERRED;
+
+-- T-566: hai lối Google HỢP LỆ của người làm (ADR-183) mà I-033/6, I-033/13 bản cũ kêu nhầm — tài khoản hoạt động chỉ có Google,
+-- và nhân viên tự gắn Google vào tài khoản mật khẩu của mình sau khi nhả nó khỏi yêu cầu chờ duyệt bấm nhầm.
+DO $$
+DECLARE chu bigint := pg_temp.bc_nguoi('Chủ quán'); p1 bigint; p2 bigint; a1 bigint; a2 bigint; thua bigint;
+        old_actor text := current_setting('shop.actor_person_id', true);
+        old_reason text := current_setting('shop.revision_reason', true);
+BEGIN
+  INSERT INTO person (display_name) VALUES ('Mẫu chỉ có Google') RETURNING id INTO p1;
+  INSERT INTO person (display_name) VALUES ('Mẫu tự gắn Google') RETURNING id INTO p2;
+  PERFORM set_config('shop.actor_person_id', chu::text, true);
+  PERFORM set_config('shop.revision_reason', 'duyệt tài khoản', true);
+  INSERT INTO account (email, requested_display_name) VALUES ('mau.google.t566@example.com', 'Mẫu chỉ có Google') RETURNING id INTO a1;
+  INSERT INTO account_google_identity (account_id, google_sub_code) VALUES (a1, 'mau-t566-1');
+  UPDATE account SET status = 'hoat_dong', person_id = p1, role_code = 'quay', decided_at = now(), decided_by_person_id = chu WHERE id = a1;
+
+  INSERT INTO account (phone, requested_display_name, status, person_id, role_code, decided_at, decided_by_person_id, created_at)
+  VALUES ('0911000566', 'Mẫu tự gắn Google', 'hoat_dong', p2, 'quay', now(), chu, now() - interval '1 day') RETURNING id INTO a2;
+  INSERT INTO account_password (account_id, password_hash) VALUES (a2, '$argon2id$mau-t566');
+  INSERT INTO account (email, requested_display_name) VALUES ('mau.thua.t566@example.com', 'Mẫu bấm nhầm') RETURNING id INTO thua;
+  INSERT INTO account_google_identity (account_id, google_sub_code) VALUES (thua, 'mau-t566-2');
+  PERFORM set_config('shop.actor_person_id', p2::text, true);
+  PERFORM set_config('shop.revision_reason', 'tự gắn Google', true);
+  UPDATE account_google_identity SET released_at = now() WHERE account_id = thua;
+  INSERT INTO account_google_identity (account_id, google_sub_code) VALUES (a2, 'mau-t566-2');
+  -- Chính chủ gỡ Google khỏi tài khoản còn mật khẩu (U-157): I-033/18 không được kêu.
+  UPDATE account_google_identity SET released_at = now() WHERE account_id = a2;
+  -- Gắn lại rồi chủ quán gỡ; và yêu cầu người khác đã nhả Google mới được duyệt sau, có mật khẩu: cả hai hợp lệ.
+  INSERT INTO account_google_identity (account_id, google_sub_code) VALUES (a2, 'mau-t566-3');
+  PERFORM set_config('shop.actor_person_id', chu::text, true);
+  UPDATE account_google_identity SET released_at = now() WHERE account_id = a2 AND released_at IS NULL;
+  INSERT INTO person (display_name) VALUES ('Mẫu duyệt sau khi nhả') RETURNING id INTO p1;
+  INSERT INTO account_password (account_id, password_hash) VALUES (thua, '$argon2id$mau-t566');
+  UPDATE account SET status = 'hoat_dong', person_id = p1, role_code = 'quay', decided_at = now(), decided_by_person_id = chu WHERE id = thua;
+  PERFORM set_config('shop.actor_person_id', coalesce(old_actor, ''), true);
+  PERFORM set_config('shop.revision_reason', coalesce(old_reason, ''), true);
+END $$;

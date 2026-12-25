@@ -39,7 +39,7 @@ Test viết trước của Claude: `db/tests/i033_account_session_and_reset.sql`
 |---|---|
 | Hình trạng thái, người, vai, quyết định | tầng 1: CHECK, FK và UNIQUE; `I-033/1` |
 | Tên đăng nhập và email | tầng 1: CHECK chuẩn hoá, UNIQUE; `I-033/7` |
-| Mật khẩu chỉ thêm, băm, dấu người đặt | tầng 1: CHECK tiền tố và cờ, FK, không quyền sửa/xoá; bản hiện hành sai băm `I-033/4`, dấu bản `I-033/8`, hoạt động thiếu bản `I-033/6` |
+| Mật khẩu chỉ thêm, băm, dấu người đặt | tầng 1: CHECK tiền tố và cờ, FK, không quyền sửa/xoá; bản hiện hành sai băm `I-033/4`, dấu bản `I-033/8`, hoạt động thiếu cả bản mật khẩu lẫn Google `I-033/6` ([48](48-luoc-do-google-nguoi-lam.md)) |
 | Mở phiên khi hoạt động | tầng 1: trigger có tên `login_session_active_account_check`; khoá dòng tài khoản khi xét. `I-033/2` tìm phiên chưa kết thúc, chưa hết hạn của tài khoản không hoạt động |
 | Phiên gắn đúng người trực quầy | tầng 1: trigger `login_session_duty_person_check`, FK và UNIQUE; `I-033/3` |
 | Băm và hạn, kết thúc có lý do | tầng 1: CHECK; `I-033/9` và `I-033/10` |

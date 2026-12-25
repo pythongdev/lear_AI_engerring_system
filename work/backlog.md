@@ -102,7 +102,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
-- [ ] T-566 **Database chưa có chỗ giữ Google của tài khoản người làm** — L2 · Opus high (DB), test trước, ADR-183 điểm 2, mở 2026-12-25 ở T-548 · [chi tiết](#t-566)
 - [ ] T-567 **Backend chưa có cửa Google cho người làm và cửa tự gắn Google** — L2 · Opus high (BE + hợp đồng), test trước, sau T-566, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-567)
 - [ ] T-568 **Trang đăng nhập nhân viên chưa có nút Google, người làm chưa tự gắn được Google** — L1 · Sonnet high (FE), sau T-565, T-567, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-568)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
@@ -116,6 +115,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-573 **Khoản chi còn nằm trong bảng *Trang khác*, mở phải bấm hai lần** — L1 (FE dùng chung, owner FE) · Opus high, Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-573); **xong 2026-12-25**: năm ô, *Khoản chi* đứng thứ tư
 - [x] T-572 **Thanh điều hướng chủ quán xuống hai hàng, khó thấy đang ở trang nào, cuộn xuống là mất** — L1 (FE dùng chung, owner FE) · Opus high, Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-572); **xong 2026-12-25**: thanh bốn ô ở đáy điện thoại, trang đang mở là ô nền đặc
 - [x] HNG-01 **Mười bốn khối của Quản lý hôm nay mở hết, muốn làm một việc phải cuộn qua mười ba khối khác** — L1 · Sonnet high (FE), làm được ngay, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-01)
+- [x] T-566 **Database chưa có chỗ giữ Google của tài khoản người làm** — L2 · Opus high (DB), test trước, ADR-183 điểm 2, mở 2026-12-25 ở T-548 · [chi tiết](#t-566)
 - [x] T-571 **Bản mẫu Quản lý hôm nay sáu khối đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-571); **xong 2026-12-25**: ADR-184, sổ `work/backlog-quan-ly-hom-nay-gon.md`, mười bước HNG-01…HNG-10 ở Ready
 - [x] T-565 **`/dang-nhap` đang là trang của nhân viên, còn khách phải vào `/khach/dang-nhap`** — L1 · Sonnet high (FE), ADR-183 điểm 8, làm được ngay, mở 2026-12-25 ở T-548 · [chi tiết](#t-565)
 - [x] T-570 **Tiền rau bị trừ hai lần khi khoản mua chưa ghi là thứ gì mà rau ấy có ghi lượng đã dùng** — L2 · Opus high (BE + hợp đồng + FE), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-570)
@@ -622,10 +622,18 @@ khẩu, trang đăng ký cũng tách): *"ba điều đó đúng ý tôi"*. Thêm
 
 **Acceptance** (viết 2026-12-25, trước khi sửa):
 - B1 — Test viết trước lược đồ, đỏ vì chưa có bảng. Âm: trùng `sub`, trùng tài khoản, `sub` rỗng, vai ghi UPDATE hay DELETE ⇒ bị từ chối.
+  *Sửa 2026-12-25 sau phản biện ADR-183, trước khi viết lược đồ:* vai ghi được UPDATE đúng cột `released_at`, một lần; khỏi tài khoản đã duyệt thì chỉ chính chủ hoặc chủ quán (`U-157`).
 - B2 — Dương: tài khoản `cho_duyet` không mật khẩu có liên kết; một `sub` đứng ở cả bảng khách và bảng người làm; khách xoá tài khoản thì liên kết người làm còn nguyên.
 - B3 — Gắn vào tài khoản đã có thì để lại vết với đúng người; tạo cùng lúc với tài khoản thì không bịa vết.
 - B4 — Mệnh đề mới ở `quality/invariants.md` có câu đối chiếu; đường lùi từ chối khi bảng có dòng.
 - B5 — `./scripts/verify.sh --only db` và `./scripts/gate.sh` xanh; người không viết duyệt diff.
+
+**Đã làm 2026-12-25 (Claude, Opus medium).** Phiên phụ `duyet` đọc phản biện ADR-183 trước; nó bắt được `sub` kẹt ở yêu cầu bấm nhầm (nay có `released_at`) và hai
+câu đối chiếu kêu nhầm (`I-033/6`, `I-033/13`). Lược đồ: `docs/product/2-db/48-luoc-do-google-nguoi-lam.md`. `U-157` (ai gỡ được Google) chủ repo đáp trong lúc làm: cả hai; luật vào cùng migration.
+- B1, B2, B3 → `db/tests/i033_staff_google_identity.sql`: chạy trước lược đồ thì đỏ `relation "account_google_identity" does not exist`, sau lược đồ thì xanh.
+- B4 → `I-033/16` … `I-033/18` và tám file lỗi cài mới; ngày mẫu có hai ca hợp lệ; `db-check` khối T-566 chứng minh đường lùi từ chối khi có liên kết.
+- B5 → `db-check` 75 bước, 87 file test; `be-check` 42/42 gói; `./scripts/gate.sh --full` xanh. Phiên phụ `duyet` thứ hai duyệt diff: lược đồ và quyền đúng, không deadlock;
+  nó bỏ thử từng luật và thấy sáu vế không test nào canh, cả sáu đã có ca hoặc file lỗi, hai ca hai kết nối chuyển sang C15.
 
 <a id="t-567"></a>
 ### T-567 — Cửa Google cho người làm và cửa tự gắn
@@ -644,6 +652,16 @@ khẩu, trang đăng ký cũng tách): *"ba điều đó đúng ý tôi"*. Thêm
 - C7 — Tài khoản đang có mật khẩu tạm vào bằng Google ⇒ `must_change_password=true`.
 - C8 — `./scripts/verify.sh --only be` và `./scripts/gate.sh` xanh; người không viết duyệt diff.
 
+*Thêm 2026-12-25 từ phản biện ADR-183 ở T-566 (phiên phụ `duyet` đọc code, chưa chạy):*
+- C9 — Hai lời gọi Google lạ cùng lúc ⇒ **cả hai** trả 202. Chúng va ở `account_email_key`, nên phải tra lại `sub` rồi mới kết luận `email_taken` (khuôn `be/internal/khach/google.go`).
+- C10 — Tự gắn khi `sub` đang ở tài khoản `cho_duyet` hay `tu_choi` ⇒ nhả rồi gắn, một giao dịch, vết mang tên chính chủ. Duyệt một tài khoản không còn mật khẩu lẫn Google ⇒ bị từ chối.
+- C11 — Tài khoản chỉ có Google gọi đổi mật khẩu hay tự gắn ⇒ mã lỗi có tên, không phải `internal_error` (`changePassword` đang trả thẳng `pgx.ErrNoRows`).
+- C12 — Cửa tự gắn đếm lần sai mật khẩu chung bộ đếm với đăng nhập.
+- C13 — Tên Google rỗng hay quá 100 ký tự, Gmail có chữ hoa ⇒ vẫn tạo được yêu cầu, theo cùng cách chuẩn hoá của đường khách.
+- C15 — Hai kết nối: giao dịch gắn mở trước lúc tài khoản ra đời vẫn để lại vết; khoá, duyệt, nhả chen nhau ra đúng trạng thái và không deadlock. Mọi cửa duyệt, gắn, nhả, gỡ khoá dòng `account` trước rồi mới đọc hay sửa liên kết (nhả từ yêu cầu thừa thì khoá cả tài khoản của yêu cầu ấy); làm ngược là deadlock, đã thấy ở lượt duyệt T-566. Mốc nhả ghi `greatest(now(), created_at)`.
+- C16 — Gỡ Google (ADR-183 điểm 9): chính chủ kèm mật khẩu, chủ quán với tài khoản hoạt động hay đang khoá ⇒ được, có vết, mọi phiên kết thúc `go_google`, khoảng trực quầy của phiên ấy xử như đổi mật khẩu. Có câu đối chiếu tìm phiên mở trước lần gỡ mà chưa kết thúc (khuôn `I-033/15`). Sai mật khẩu, người khác, chưa gắn Google, chưa có mật khẩu ⇒ bị từ chối đúng mã.
+- C14 — Khoá tài khoản chen giữa lúc bấm Google ⇒ `account_not_active` (đọc `account` bằng khoá dòng rồi mới xét trạng thái).
+
 <a id="t-568"></a>
 ### T-568 — Nút Google ở trang nhân viên, và chỗ tự gắn
 
@@ -657,6 +675,7 @@ bản mẫu `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` (vẽ
 - D2 — Google lạ ⇒ báo *đã gửi yêu cầu, chờ chủ quán duyệt*, ở lại trang; mỗi mã lỗi của ADR-183 có câu riêng; mất phản hồi thì không gửi lại ngầm. Test FE.
 - D3 — Người đã đăng nhập gắn Google được bằng cách gõ mật khẩu hiện tại rồi bấm Google; gắn xong có lời báo. Test FE.
 - D4 — Chưa cấu hình Client ID ⇒ không vẽ nút, form mật khẩu chạy như cũ.
+- D6 — Gỡ Google (ADR-183 điểm 9): chính chủ gõ mật khẩu rồi gỡ; chủ quán gỡ cho nhân viên ở chỗ duyệt và khoá tài khoản, có hỏi lại. Chưa có mật khẩu thì nói cách đặt mật khẩu trước. Test FE.
 - D5 — 390 px, sáng và tối, không cuộn ngang; `./scripts/gate.sh` xanh.
 
 **Chưa rõ:** chủ quán đặt chỗ tự gắn ở trang nào; phiên làm đề xuất theo `01-khung-fe.md` rồi hỏi nếu có hai chỗ hợp lý.

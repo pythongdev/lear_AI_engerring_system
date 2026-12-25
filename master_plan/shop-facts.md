@@ -1726,6 +1726,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-24 | Chủ repo chọn trong câu hỏi có sẵn phương án (TQ3-17, đóng **U-156**): khoản chi lớn **chọn số ngày chia khi ghi**, để trống thì trừ hết ngày chi; số tiền công của cả tuần **chia lại cho các ngày theo giờ làm**; xăng xe và **mọi loại chi khác đều trừ** vào lãi ngày; giờ quán hẹn về **gửi cùng giờ đến**, xác nhận một lần | §8.6 |
 | 2026-12-25 | Chủ repo nói trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-548): **trang đăng nhập riêng cho nhân viên**, trang mặc định `/dang-nhap` là của **khách**; Google chưa gắn bấm ở trang nhân viên thì **gửi yêu cầu chờ duyệt**; người có tài khoản mật khẩu **tự gắn** Google sau khi đăng nhập; Google ở trang nhân viên **đứng quầy được**. Thay ba vế của lượt sáu | §8.8 (lượt tám) |
 | 2026-12-25 | Chủ repo nói trong hội thoại (T-571): trang **Quản lý hôm nay** phải đơn giản, gom tập trung, có Ẩn/Hiện như Vận hành; xem bản mẫu sáu khối rồi nói *"duyệt bản này, làm backlog làm trang thật đi"*. Thay vế *tuần và tháng không cần thu gọn* của 2026-12-23 | §8.6 điểm 20, 21 |
+| 2026-12-25 | Chủ repo trả lời trong hội thoại (T-566, đóng **U-157**): Google đã gắn vào tài khoản người làm thì **chủ quán và chính người ấy đều gỡ được** | §8.8 (lượt tám điểm 5) |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2625,6 +2626,7 @@ chủ repo nói trong hội thoại rồi chọn bốn câu có sẵn phương �
 3. **Người đã có tài khoản mật khẩu tự gắn Google của mình** sau khi đăng nhập. **Thay vế 2 lượt sáu** ở chỗ chủ quán gắn hộ.
 4. **Đăng nhập bằng Google ở trang nhân viên được đứng quầy.** **Thay vế 3 lượt sáu.** Lần đăng nhập ấy vẫn là mốc đổi người ở
    quầy như vế 4 lượt hai.
+5. **Gỡ Google đã gắn:** *"cả hai, chủ quán và chính người ấy đều gỡ được"* (chủ repo, cùng ngày, đóng `U-157`, T-566).
 
 **Chủ repo xác nhận 2026-12-25** (T-565, *"ba điều đó đúng ý tôi"*) ba điều phiên trước suy ra: đứng quầy bằng Google vẫn phải tick *Đăng nhập tại quầy* như form mật khẩu; tự gắn Google
 phải gõ lại mật khẩu hiện tại, vì máy quầy dùng chung có thể còn phiên của người trước; trang đăng ký cũng tách theo cùng cách.

@@ -31,9 +31,11 @@ WHERE p.password_hash IS NULL OR p.password_hash NOT LIKE '$argon2id$%'
 SELECT a.id FROM account a JOIN person p ON p.id = a.person_id
 WHERE a.role_code = 'owner' AND NOT p.is_owner
 
--- @@ I-033/6 — tài khoản hoạt động không có bản mật khẩu nào
+-- @@ I-033/6 — tài khoản hoạt động không có lối vào: không bản mật khẩu nào, không liên kết Google còn hiệu lực
+-- Vế Google thêm 2026-12-25 (T-566, ADR-183 điểm 4, 7).
 SELECT a.id FROM account a WHERE a.status = 'hoat_dong'
 AND NOT EXISTS (SELECT 1 FROM account_password p WHERE p.account_id = a.id)
+AND NOT EXISTS (SELECT 1 FROM account_google_identity g WHERE g.account_id = a.id AND g.released_at IS NULL)
 
 -- @@ I-033/7 — định danh không chuẩn hoá hoặc không duy nhất
 SELECT a.id FROM account a
@@ -52,7 +54,7 @@ SELECT s.id FROM login_session s LEFT JOIN account a ON a.id = s.account_id
 WHERE a.id IS NULL OR s.token_hash IS NULL OR octet_length(s.token_hash) <> 32
  OR s.created_at IS NULL OR s.expires_at IS NULL OR s.expires_at <= s.created_at OR s.expires_at > s.created_at + interval '7 days'
  OR (s.ended_at IS NULL) <> (s.end_reason IS NULL) OR s.ended_at < s.created_at
- OR s.end_reason NOT IN ('dang_xuat', 'doi_mat_khau', 'dat_lai_mat_khau', 'khoa_tai_khoan')
+ OR s.end_reason NOT IN ('dang_xuat', 'doi_mat_khau', 'dat_lai_mat_khau', 'khoa_tai_khoan', 'go_google')
  OR EXISTS (SELECT 1 FROM login_session t WHERE t.id <> s.id AND t.token_hash = s.token_hash)
 
 -- @@ I-033/10 — mã đặt lại sai hình băm, hạn hoặc lúc dùng
@@ -72,9 +74,11 @@ AND before_image ->> 'used_at' IS NOT NULL
 
 -- @@ I-033/13 — người duyệt, từ chối, khoá hoặc sửa một tài khoản không phải chủ quán
 -- Tầng 3 (ADR-109 điểm 2; khuôn I-030/2 · I-032/8): đọc cờ chủ quán hiện hành. Thêm 2026-10-14, P2A-15, Claude Code.
+-- Vết chính chủ tự gắn Google chỉ khác khoá account_google_identity nên không tính; người ký của nó thuộc I-033/17 (T-566).
 WITH thao_tac AS (
   SELECT id AS dong, decided_by_person_id AS person_id FROM account WHERE decided_by_person_id IS NOT NULL
   UNION ALL SELECT target_row, person_id FROM record_revision WHERE target_table_code = 'account'
+    AND (before_image - 'account_google_identity') IS DISTINCT FROM (after_image - 'account_google_identity')
 )
 SELECT x.* FROM thao_tac x JOIN person p ON p.id = x.person_id WHERE NOT p.is_owner
 
@@ -92,3 +96,33 @@ WHERE r.used_at IS NOT NULL
   AND (NOT EXISTS (SELECT 1 FROM account_password p WHERE p.account_id = r.account_id AND p.created_at = r.used_at)
        OR EXISTS (SELECT 1 FROM login_session s WHERE s.account_id = r.account_id AND s.created_at < r.used_at
                     AND (s.ended_at IS NULL OR s.ended_at > r.used_at)))
+
+-- @@ I-033/16 — liên kết Google của người làm sai hình, thiếu tài khoản, hoặc hai dòng chưa nhả cùng sub hay cùng tài khoản
+-- T-566, ADR-183 điểm 2.
+SELECT g.id FROM account_google_identity g LEFT JOIN account a ON a.id = g.account_id
+WHERE a.id IS NULL OR btrim(coalesce(g.google_sub_code, '')) = '' OR length(g.google_sub_code) > 255
+ OR (g.released_at IS NULL AND EXISTS (SELECT 1 FROM account_google_identity t WHERE t.id <> g.id AND t.released_at IS NULL
+       AND (t.google_sub_code = g.google_sub_code OR t.account_id = g.account_id)))
+
+-- @@ I-033/17 — Google gắn vào tài khoản đã có mà không có vết mang tên chính chủ
+-- Tạo cùng giao dịch với tài khoản thì hai mốc tạo bằng nhau và không có vết (T-566, ADR-183 điểm 2, 5).
+SELECT g.id FROM account_google_identity g JOIN account a ON a.id = g.account_id
+WHERE g.created_at <> a.created_at
+  AND NOT EXISTS (SELECT 1 FROM record_revision r
+                  WHERE r.target_table_code = 'account' AND r.target_row = a.id AND r.person_id = a.person_id
+                    AND r.after_image -> 'account_google_identity' @> jsonb_build_array(jsonb_build_object('id', g.id))
+                    AND NOT r.before_image -> 'account_google_identity' @> jsonb_build_array(jsonb_build_object('id', g.id)))
+
+-- @@ I-033/18 — liên kết Google bị sửa sau khi đã nhả, hoặc bị gỡ khỏi tài khoản đã duyệt mà người gỡ không phải chính chủ hay chủ quán
+-- Đọc vết (khuôn I-033/11, /12). Tài khoản đã duyệt không về lại chờ duyệt hay bị từ chối, nên có vết duyệt đứng trước vết nhả là
+-- gỡ khỏi tài khoản đang dùng hoặc đang khoá (T-566, ADR-183 điểm 2, 9; U-157).
+SELECT v.id FROM record_revision v
+LEFT JOIN account a ON a.id = (v.after_image ->> 'account_id')::bigint
+LEFT JOIN person p ON p.id = v.person_id
+WHERE v.target_table_code = 'account_google_identity'
+  AND (v.before_image ->> 'released_at' IS NOT NULL
+       OR (v.after_image ->> 'released_at' IS NOT NULL
+           AND (p.is_owner OR p.id = a.person_id) IS NOT TRUE
+           AND EXISTS (SELECT 1 FROM record_revision d
+                       WHERE d.target_table_code = 'account' AND d.target_row = a.id
+                         AND d.after_image ->> 'status' IN ('hoat_dong', 'khoa') AND d.revised_at < v.revised_at)))

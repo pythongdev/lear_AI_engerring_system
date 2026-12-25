@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.138.0
+  version: 0.139.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -15130,6 +15130,16 @@ x-constraint-errors:
   account_decided_by_person_fkey: unreviewed
   account_email_check: invalid_request
   account_email_key: email_taken
+  account_google_identity_account_fkey: unreviewed
+  account_google_identity_account_key: unreviewed
+  account_google_identity_pkey: internal
+  account_google_identity_release_last_way_check: unreviewed
+  account_google_identity_release_person_check: unreviewed
+  account_google_identity_released_at_check: unreviewed
+  account_google_identity_released_once_check: unreviewed
+  account_google_identity_self_link_check: unreviewed
+  account_google_identity_sub_check: unreviewed
+  account_google_identity_sub_key: unreviewed
   account_password_account_fkey: unreviewed
   account_password_hash_check: unreviewed
   account_password_pkey: internal

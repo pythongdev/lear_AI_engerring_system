@@ -11044,9 +11044,9 @@ nhả dòng ấy khi khách xoá tài khoản, nên một Google có thể gắn
 1. **Hai cửa, mỗi cửa một không gian.** `POST /customer-sessions/google` giữ nguyên như ADR-132, chỉ mở phiên khách, không tra bảng
    người làm. Cửa mới `POST /sessions/google` ở `be/internal/taikhoan/`, công khai, thân `{credential, tai_quay?}`, chỉ phục vụ trang
    nhân viên và không bao giờ mở phiên khách. Bộ kiểm `be/internal/google/` dùng chung.
-2. **Bảng `account_google_identity` giữ `sub` riêng** (giữ từ ADR-135): `id` bigint identity, `account_id` duy nhất, `google_sub_code`
-   `COLLATE "C"` duy nhất, `created_at`. Chỉ thêm, không sửa, không xoá; không khoá ngoại tới bảng khách. Gắn vào tài khoản đã có là
-   một lần sửa tài khoản, có vết theo I-018. Bỏ hai cột *ai gắn* của ADR-135, vì dòng chỉ ra đời từ chính người ấy.
+2. **Bảng `account_google_identity` giữ `sub` riêng** (giữ từ ADR-135): `id` bigint identity, `account_id`, `google_sub_code`
+   `COLLATE "C"`, `created_at`, `released_at`; trong các dòng chưa nhả, mỗi `sub` và mỗi tài khoản đứng một lần. Không xoá, chỉ ghi
+   mốc nhả một lần; không khoá ngoại tới bảng khách. Gắn vào tài khoản đã có là một lần sửa tài khoản, có vết theo I-018. Bỏ hai cột *ai gắn* của ADR-135, vì dòng chỉ ra đời từ chính người ấy.
 3. **`sub` đã gắn:** `hoat_dong` ⇒ mở `login_session` như mật khẩu; `cho_duyet` ⇒ từ chối `account_pending`; `tu_choi`, `khoa` ⇒
    từ chối `account_not_active`. Không nhánh nào rơi về phiên khách.
 4. **`sub` chưa gắn:** một giao dịch tạo `account` `cho_duyet` (tên và Gmail lấy từ token đã kiểm, không mật khẩu, không `person`) và
@@ -11054,14 +11054,21 @@ nhả dòng ấy khi khách xoá tài khoản, nên một Google có thể gắn
    cùng lúc chỉ ra một yêu cầu. Gmail đã thuộc một `account` khác ⇒ `email_taken`, **không tự nối theo Gmail**: lời báo mời đăng
    nhập bằng mật khẩu rồi tự gắn.
 5. **Tự gắn:** `POST /accounts/current/google-link`, lớp `nguoi_quan`, thân `{credential, current_password}`, chỉ gắn vào tài khoản của
-   phiên đang mở, kể cả chủ quán. Sai mật khẩu ⇒ `invalid_credentials`; `sub` của tài khoản khác, hay tài khoản đã có Google khác ⇒
-   `google_identity_taken`; gắn lại đúng `sub` cũ ⇒ thành công, không thêm dòng. Gmail Google không cần trùng `account.email`.
+   phiên đang mở, kể cả chủ quán. Sai mật khẩu ⇒ `invalid_credentials`; `sub` đang ở một tài khoản `cho_duyet` hay
+   `tu_choi` ⇒ nhả ở đó rồi gắn vào tài khoản này, cùng giao dịch; `sub` của tài khoản `hoat_dong` hay `khoa`, hay tài khoản này đã có
+   Google khác ⇒ `google_identity_taken`; gắn lại đúng `sub` cũ ⇒ thành công, không thêm dòng. Gmail Google không cần trùng `account.email`.
 6. **Đứng quầy:** `tai_quay` đi cùng logic và cùng giao dịch với đường mật khẩu (ADR-109 điểm 7), nên `C36` vẫn có một nguồn.
 7. **Tài khoản không có mật khẩu:** `sessionResult` trả `must_change_password=false` khi không có bản mật khẩu nào, mọi lỗi khác vẫn là
    lỗi; đang có mật khẩu tạm thì vẫn `true` (giữ từ ADR-135). Muốn có mật khẩu thì dùng đường quên mật khẩu qua Gmail.
 8. **Địa chỉ:** `/dang-nhap`, `/dang-ky` là của khách; `/nhan-vien/dang-nhap`, `/nhan-vien/dang-ky` là của người làm. `/khach/dang-nhap`,
    `/khach/dang-ky` chuyển sang địa chỉ mới, giữ nguyên query. Trang khách có một liên kết nhỏ sang trang nhân viên. `/quen-mat-khau`,
    `/doi-mat-khau` và các trang khách khác không đổi.
+
+9. **Gỡ Google** (thêm 2026-12-25, chủ repo đóng `U-157`: chủ quán và chính người ấy đều gỡ được). Chính chủ:
+   `POST /accounts/current/google-link/release`, thân `{current_password}`. Chủ quán: `POST /accounts/{account_id}/google-link/release`,
+   với tài khoản `hoat_dong` hay `khoa`. Cả hai để lại vết và kết thúc mọi phiên của tài khoản ấy (`go_google`), để người gắn trộm rơi
+   ra ngay. Tài khoản chưa có mật khẩu thì từ chối `google_last_login_way`: gỡ là mất lối vào. Đổi Google là gỡ rồi gắn lại. *Suy ra của
+   phiên:* gõ lại mật khẩu, kết thúc phiên và chặn gỡ lối vào cuối.
 
 **Why:** trang người ta mở đã nói họ muốn vào không gian nào, nên máy không phải đoán. Yêu cầu chờ duyệt dùng lại đúng luồng đăng ký,
 màn duyệt và luật I-033 đang chạy, nên không cần màn gắn hộ. Mật khẩu hiện tại ở điểm 5 chặn người sau gắn Google của mình vào phiên
@@ -11072,9 +11079,13 @@ người trước để quên trên máy quầy; lối vào ấy sẽ sống lâ
 người ta tự gõ và chưa xác nhận; *chủ quán chọn Gmail trong danh sách khách* (bản nháp) — tên do khách tự đặt, dễ gắn nhầm; *chủ quán
 gắn hộ trên máy mình* (ADR-135) — chủ repo chọn tự gắn.
 
-**Consequences:** nhân viên phải lưu lại địa chỉ mới. Chưa có đường gỡ hay đổi Google đã gắn; cần thu hồi thì chủ quán khoá tài khoản.
+**Consequences:** nhân viên phải lưu lại địa chỉ mới. Yêu cầu thừa đã mất Google nằm lại chờ chủ quán từ chối; cửa duyệt không nhận tài khoản không còn lối vào.
 Người bị từ chối không gửi lại yêu cầu bằng Google ấy được, như đăng ký bằng mật khẩu hôm nay. Mệnh đề của bảng mới vào
 `quality/invariants.md` cùng lát DB; mã `account_google_identity` ở hai đoạn *T-278* của I-033 và I-035 được sửa lại lúc ấy.
+
+**Sửa 2026-12-25 (T-566, phiên phụ `duyet` đọc phản biện, Claude Code chốt):** bản đầu để `sub` duy nhất vĩnh viễn. Người đã có tài khoản mật
+khẩu mà lỡ bấm Google trước thì `sub` kẹt ở một yêu cầu thừa, không bao giờ tự gắn được, trái lời chủ repo. Vì thế thêm `released_at` theo
+khuôn ADR-156 điểm 2. Nhả bằng token Google của chính người ấy và mật khẩu của tài khoản nhận nên không mở đường chiếm tài khoản.
 
 **Applies to:** `T-565` (địa chỉ) · `T-566` (DB) · `T-567` (BE, hợp đồng) · `T-568` (FE) · ADR-109 · ADR-131 · ADR-132 · ADR-135 · ADR-156 ·
 I-018 · I-033 · I-035.
