@@ -92,6 +92,17 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-563 **App chưa có chỗ ghi tiền thưởng, nên lãi ngày không trừ được khoản ấy** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), Claude test trước, sau TQ3-20, trước TQ3-21, mở 2026-12-24 ở TQ3-17 · [chi tiết](#t-563)
 - [x] TQ3-16 **Quản lý hôm nay chưa được nghiệm thu so với v3** — L1 · Sonnet high, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-16)
 
+- [ ] HNG-01 **Mười bốn khối của Quản lý hôm nay mở hết, muốn làm một việc phải cuộn qua mười ba khối khác** — L1 · Sonnet high (FE), làm được ngay, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-01)
+- [ ] HNG-02 **Khối gập lại thì chưa có chỗ nào luôn thấy khối nào đang có việc** — L1 · Sonnet high (FE), sau HNG-01, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-02)
+- [ ] HNG-03 **Việc *phải mua nguyên liệu* nhắc ở bốn khối, xem đủ lượng và tiền phải mở ngăn** — L1 · Sonnet high (FE), sau HNG-02, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-03)
+- [ ] HNG-04 **Tick có đi làm phải mở ngăn mà nhắc ở ba khối; tiền công một người nằm ở hai khối** — L1 · Sonnet high (FE), sau HNG-03, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-04)
+- [ ] HNG-05 **Bàn đang ăn, tiền bán và giờ đông nằm rải ở bốn khối** — L1 · Sonnet high (FE), sau HNG-04, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-05)
+- [ ] HNG-06 **Khối *Lời lãi* mở hai ngăn bày lại thứ đã có ở khối trên** — L1 · Sonnet medium (FE), sau HNG-05, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-06)
+- [ ] HNG-07 **Việc chuẩn bị ngày mai rải ở ba khối, mỗi việc một ngăn** — L1 · Sonnet high (FE), sau HNG-06, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-07)
+- [ ] HNG-08 **Danh sách *Cần làm bây giờ* và khối đề xuất nhắc lần hai thứ các khối đã báo; đóng ngày và ghi nhanh còn hai khối riêng** — L1 · Sonnet high (FE), sau HNG-07, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-08)
+- [ ] HNG-09 **Phần tuần và tháng bày hết chi tiết, dài nhất trang** — L1 · Sonnet high (FE), sau HNG-08, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-09)
+- [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-10)
+
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
 - [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
@@ -107,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-571 **Bản mẫu Quản lý hôm nay sáu khối đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-571); **xong 2026-12-25**: ADR-184, sổ `work/backlog-quan-ly-hom-nay-gon.md`, mười bước HNG-01…HNG-10 ở Ready
 - [x] T-565 **`/dang-nhap` đang là trang của nhân viên, còn khách phải vào `/khach/dang-nhap`** — L1 · Sonnet high (FE), ADR-183 điểm 8, làm được ngay, mở 2026-12-25 ở T-548 · [chi tiết](#t-565)
 - [x] T-570 **Tiền rau bị trừ hai lần khi khoản mua chưa ghi là thứ gì mà rau ấy có ghi lượng đã dùng** — L2 · Opus high (BE + hợp đồng + FE), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-570)
 - [x] T-548 **Chưa rõ người làm đăng nhập bằng Google thế nào: bản nháp và ADR-135 khác nhau, chưa ai chọn** — L2 (chỉ thiết kế) · Claude, chủ repo chốt 2026-12-25, ADR-183, chia thành T-565 … T-568 · [chi tiết](#t-548)
@@ -227,6 +239,21 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-571"></a>
+### T-571 — Mở lane HNG chuyển bản mẫu Quản lý hôm nay sáu khối thành trang thật
+
+**Vì sao.** Chủ repo 2026-12-25, sau khi xem bản mẫu ở commit `c00942cb`: *"duyệt bản này, làm backlog làm trang thật đi"*. Bản mẫu mới là một file HTML với số
+minh hoạ; ADR-175 đang nói ngược nó ở hai chỗ (mười bốn khối, phần kỳ không gập).
+
+**Acceptance** (viết 2026-12-25, trước khi sửa owner):
+- A1 — Lời chủ repo có ngày ở `master_plan/shop-facts.md` §8.6, tách khỏi cách đọc của Claude; ADR-184 nói điểm nào của ADR-175 đổi, điểm nào đứng.
+- A2 — Mỗi khối cũ, mỗi ngăn, mỗi cờ và mỗi chỗ bản mẫu vẽ mà backend không trả đều có một dòng trong sổ lane, kèm bước nhận.
+- A3 — Mười bước, mỗi bước là prompt chạy được bằng câu *Làm HNG-XX*, có mức, model, effort; sau bước nào trang cũng dùng được.
+- A4 — Mười dòng ở *Ready*, một dòng ở `work/backlog_index.md`, dòng của trang ở khung FE và đầu file bản mẫu đã trỏ đúng; `./scripts/gate.sh` xanh.
+
+**Đã làm 2026-12-25** (Claude, worktree `../lean_wt/hom-nay-gon`, chỉ tài liệu, không đổi `fe/`): A1 → §8.6 điểm 20, 21 và ADR-184. A2 → bốn bảng của
+`work/backlog-quan-ly-hom-nay-gon.md`, đối chiếu với code ở `c00942cb` và hợp đồng `0.138.0`. A3, A4 → các dòng `HNG-01`…`HNG-10`. Chưa có người duyệt độc lập.
 
 <a id="t-543"></a>
 ### T-543 — Chọn model và effort theo điều prompt yêu cầu

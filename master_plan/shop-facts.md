@@ -1725,6 +1725,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-24 | Chủ repo trả lời trong hội thoại (T-554), nguyên văn *"có"*: lãi ngày trừ cả **tiền thưởng, tiền marketing và đồ mua không theo dõi số lượng**; marketing vẫn là tiền riêng, không rời két. Khoản chi lớn trừ một ngày hay chia nhiều ngày thì hỏi tiếp ở dòng dưới (**U-156**) | §8.6 |
 | 2026-12-24 | Chủ repo chọn trong câu hỏi có sẵn phương án (TQ3-17, đóng **U-156**): khoản chi lớn **chọn số ngày chia khi ghi**, để trống thì trừ hết ngày chi; số tiền công của cả tuần **chia lại cho các ngày theo giờ làm**; xăng xe và **mọi loại chi khác đều trừ** vào lãi ngày; giờ quán hẹn về **gửi cùng giờ đến**, xác nhận một lần | §8.6 |
 | 2026-12-25 | Chủ repo nói trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-548): **trang đăng nhập riêng cho nhân viên**, trang mặc định `/dang-nhap` là của **khách**; Google chưa gắn bấm ở trang nhân viên thì **gửi yêu cầu chờ duyệt**; người có tài khoản mật khẩu **tự gắn** Google sau khi đăng nhập; Google ở trang nhân viên **đứng quầy được**. Thay ba vế của lượt sáu | §8.8 (lượt tám) |
+| 2026-12-25 | Chủ repo nói trong hội thoại (T-571): trang **Quản lý hôm nay** phải đơn giản, gom tập trung, có Ẩn/Hiện như Vận hành; xem bản mẫu sáu khối rồi nói *"duyệt bản này, làm backlog làm trang thật đi"*. Thay vế *tuần và tháng không cần thu gọn* của 2026-12-23 | §8.6 điểm 20, 21 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2250,7 +2251,8 @@ bánh còn thiếu, hiệu quả công việc, đề xuất, món cần làm, m�
 
 1. **Phải mua ngay** là thứ **còn dùng dưới 1 ngày** (*"đồng ý"*, trả lời đúng câu hỏi này). Lời gợi ý *cần mua* theo số ngày
    muốn đủ ở lượt 2026-12-01 không đổi.
-2. **Phần tuần và tháng:** *"không cần để cuối nên dài cũng dc"*, trả lời câu *thu còn một dòng mở ra ngăn có được không*.
+2. **Phần tuần và tháng:** *"không cần để cuối nên dài cũng dc"*, trả lời câu *thu còn một dòng mở ra ngăn có được không*. Từ 2026-12-25
+   điểm 21 thay.
 
 *Cách đọc của phiên, chưa phải lời* (**F-004**): *còn dùng* bao nhiêu ngày là số còn chia mức dùng trung bình 7 ngày, cùng phép
 của `U-123`; câu 2 đọc là không thu gọn, bày đủ ở cuối trang.
@@ -2319,6 +2321,16 @@ U-156; chưa có xác nhận lời đến từ chủ quán). Phương án đư�
     người ấy xác nhận lại.
 
 Công thức đủ và các chỗ Claude tự chọn: `docs/decisions.md` **ADR-182**.
+
+**Lượt bảy 2026-12-25 — trang Quản lý hôm nay gom lại** (chủ repo, T-571, trong hội thoại; chưa có xác nhận lời đến từ chủ quán).
+
+20. **Trang phải đơn giản, gom tập trung, có Ẩn/Hiện như trang Vận hành** — *"đơn giản gom tập trung, dùng các function hide and show kiển như
+    trong vận hành"*.
+21. **Duyệt bản mẫu gom sáu khối** (`docs/product/4-fe/thiet_ke/styke/quan-ly-hom-nay-ui-ux-pro-max.html`) — *"duyệt bản này, làm backlog làm trang
+    thật đi"*. Trong bản ấy phần tuần và tháng chỉ để số chính luôn hiện, chi tiết thì gập, khác điểm 2.
+
+*Cách đọc của phiên, chưa phải lời* (**F-004**): bản mẫu ghi hai chỗ *cần chủ repo chọn* (gập phần tuần và tháng; mỗi lúc trong ngày mở sẵn khối khác
+nhau); lời duyệt không nhắc riêng từng chỗ, nên đọc là nhận cả hai theo cách bản mẫu vẽ. Cách dựng: `docs/decisions.md` **ADR-184**.
 
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 

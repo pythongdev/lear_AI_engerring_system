@@ -10700,6 +10700,9 @@ nay đã ngừng.
 của chính hôm nay chỉ có sau 11:00. Đơn giao của N4 là đơn đã xác nhận hoặc đang làm, hẹn tới hết hôm nay; đơn đặt cho ngày sau không tính. N5, N6
 so tổng đơn hôm nay theo ADR-165 *Sửa đổi 2026-12-24* với tổng ngày mẫu chia số ngày tính, bằng số nguyên; mức thường bằng 0 thì không bật.
 
+**Sửa đổi 2026-12-25 (T-571).** Chủ repo duyệt bản mẫu gom sáu khối có Ẩn/Hiện: **ADR-184** thay bố cục ở điểm 1 và *không gập* ở điểm 4. Các điểm 2, 3, 5,
+6, 7 đứng nguyên. Trang đổi dần theo lane `HNG`.
+
 **Applies to:** `T-531` · `T-532` · `T-551` · `T-555` · `TQ3-01`…`TQ3-16` (`work/backlog_done/backlog-quan-ly-hom-nay-v3.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
 `docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.
 
@@ -11073,3 +11076,43 @@ Người bị từ chối không gửi lại yêu cầu bằng Google ấy đư�
 
 **Applies to:** `T-565` (địa chỉ) · `T-566` (DB) · `T-567` (BE, hợp đồng) · `T-568` (FE) · ADR-109 · ADR-131 · ADR-132 · ADR-135 · ADR-156 ·
 I-018 · I-033 · I-035.
+
+## ADR-184 — Quản lý hôm nay gom còn sáu khối có Ẩn/Hiện; khối đang ẩn vẫn phải báo việc của nó; mỗi việc một chỗ làm
+
+**Status:** **Đã chốt** 2026-12-25 (Claude Code viết ở `T-571`, mức **L1**, chỉ FE). Chủ repo xem bản mẫu
+`docs/product/4-fe/thiet_ke/styke/quan-ly-hom-nay-ui-ux-pro-max.html` (commit `c00942cb`) rồi nói: *"duyệt bản này, làm backlog làm trang thật
+đi"* (`master_plan/shop-facts.md` §8.6 điểm 20, 21). Bản mẫu quyết bố cục; các vế không có trong bản mẫu là thiết kế của Claude. Sửa **ADR-175**
+điểm 1 và điểm 4.
+
+**Context:** Trang dựng theo v3 có mười bốn khối mở hết, dài 11.953 px ở 390 px với dữ liệu máy dev. Một chuyện nhắc ở nhiều nơi: *phải mua
+nguyên liệu* ở bốn khối, *tick có đi làm* ở ba khối mà muốn làm lại phải mở ngăn. Trang Vận hành (ADR-176) đã có Ẩn/Hiện và chủ repo muốn cùng cách ấy.
+
+**Decision:**
+1. **Sáu khối, thứ tự cố định:** *Nguyên liệu* → *Người và việc* → *Bán hàng* → *Lời lãi* → *Cuối buổi, ngày mai* → *Tuần này, tháng này*. Mười bốn khối cũ
+   thành phần của sáu khối này. Vùng nội dung rộng từ 800 px thì hai cột, ba khối mỗi cột.
+2. **Ẩn/Hiện hai tầng**, khối và phần, cùng nút với trang Vận hành. Ẩn không gỡ nội dung, nên chữ đang gõ và ghi âm không mất. Thân của phần dựng ở
+   lần mở đầu rồi giữ, vì có phần tốn mỗi người một lượt đọc.
+3. **Mở sẵn theo lúc của ngày** (`read_at`, ADR-175 điểm 3), đặt **một lần** khi mở trang; đổi lúc trong khi trang đang mở không tự mở hay đóng khối nào.
+   Không nhớ qua lần mở sau.
+4. **Khối đang ẩn vẫn phải báo.** Cờ gấp nhất ở nhãn cạnh tên khối, cờ khác ở dòng tóm tắt; thêm một dải năm số dính trên cùng, chạm số nào tới khối ấy.
+   ADR-175 điểm 2 vì thế vẫn đúng: dải là số và lối đi, không phải danh sách việc gom.
+5. **Mỗi việc một chỗ làm.** Nơi khác chỉ dẫn tới, không mở ngăn trùng. Việc bản mẫu vẽ làm tại chỗ thì làm tại chỗ; danh sách dài và thứ bản mẫu không vẽ
+   giữ ngăn đang có.
+6. **Tuần và tháng:** hai nút kỳ, số chính và ba ô luôn hiện khi khối hiện; sáu phần chi tiết gập, mỗi phần một dòng tóm tắt. Thay ADR-175 điểm 4.
+7. **Giữ nguyên** ADR-175 điểm 2, 3, 5, 6, 7; ADR-152; mọi luật của tiền công, giờ đến, lời lãi (ADR-160, ADR-166, ADR-182). Không API mới, không đổi hợp
+   đồng. Số nào bản mẫu vẽ mà backend không trả thì trang không bày, không tự tính.
+
+**Why:** chủ quán mở trang này nhiều lần một ngày, mỗi lần để làm một việc. Gập lại thì tới việc nhanh; nhưng gập mà giấu cờ thì tệ hơn trang dài, nên
+điểm 4 là điều kiện để điểm 2 được phép.
+
+**Rejected alternatives:**
+- *Mở sẵn tất cả như Vận hành.* Vận hành có ít khối; ở đây trang lại dài như cũ.
+- *Nhớ khối nào đang ẩn.* Hôm sau mở ra có thể thiếu đúng khối đang có việc.
+- *Bỏ hết ngăn trượt.* Bảng khách theo giờ, tiền từng thứ, bốn lọc nguyên liệu bày thẳng thì mất phần gọn vừa có.
+- *Tách thành nhiều trang con.* Chủ repo xin gom tập trung, không xin chia ra.
+
+**Consequences:** mười bước `HNG`, làm tuần tự vì cùng sửa một file. Ngăn *Đã dùng và cần mua*, *Người làm hôm nay*, *Người làm ngày mai*, *Thời tiết ngày
+mai* không còn. `fe/src/app/chu-quan/canh-bao.test.tsx` thành phép kiểm cho điểm 4. Tới khi lane xong, trang đang chạy còn theo ADR-175.
+
+**Applies to:** `T-571` · `HNG-01`…`HNG-10` (`work/backlog-quan-ly-hom-nay-gon.md`) · ADR-152 · ADR-175 · ADR-176 · ADR-182 · `docs/product/4-fe/01-khung-fe.md` §1,
+§2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.

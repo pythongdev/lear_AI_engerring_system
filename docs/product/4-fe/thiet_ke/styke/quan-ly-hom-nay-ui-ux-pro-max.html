@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quản lý hôm nay · gom sáu khối, Ẩn/Hiện · bản thử ui-ux-pro-max</title>
 <!--
-  BẢN THỬ — đề xuất, số minh hoạ, không phải hợp đồng. Không đọc API, không lưu.
+  BẢN MẪU ĐÃ DUYỆT 2026-12-25 (chủ repo, T-571, ADR-184) — số minh hoạ, không phải hợp đồng. Không đọc API, không lưu.
   2026-12-25, chủ repo yêu cầu: thiết kế lại /chu-quan/hom-nay cho đơn giản, gom tập trung, dùng Ẩn/Hiện như /chu-quan/van-hanh.
   Trang thật lúc ấy có mười bốn khối mở hết. Bản này gom còn sáu khối; mỗi khối có một dòng tóm tắt luôn hiện và nút Ẩn/Hiện,
   các phần trong khối cũng vậy (cùng cách với khối Việc tiếp theo của Vận hành). Mỗi việc chỉ còn một chỗ làm.
   Bản trước của trang này: tong-quan-ui-ux-pro-max-v3.html (trang thật đang theo bản ấy, ADR-175).
-  Chỗ khác quyết định đã chốt, chờ chủ repo chọn: xem cột ghi chú, mục "Cần chủ repo chọn".
+  Trang thật dựng theo bản này ở lane HNG; chỗ trang thật sẽ khác bản mẫu ghi ở work/backlog-quan-ly-hom-nay-gon.md.
   SỐ, TÊN NGƯỜI, GIÁ MUA, TIỀN CÔNG là MINH HOẠ, không phải số của quán; giá món theo master_plan/shop-facts.md §4.3.
   Trang thật: mọi phép cộng, chia, phần trăm dưới đây do backend trả, màn chỉ bày.
   Route, component, đường gọi thật do docs/product/4-fe/01-khung-fe.md nắm (dòng /chu-quan/hom-nay); không thêm luật mới.
@@ -309,9 +309,9 @@ body.show-names .cn{display:block}
     <tr><td>Tuần này, tháng này</td><td>Giữ ở cuối trang, từng phần có Ẩn/Hiện</td></tr>
   </table>
 
-  <h3>Cần chủ repo chọn</h3>
+  <h3>Đã duyệt 2026-12-25</h3>
   <ol>
-    <li><b>Tuần và tháng.</b> Ngày 23/12/2026 chủ repo bảo phần này không thu gọn. Bản này để số chính luôn hiện, còn kênh, món, người, nguyên liệu, đối soát, đề xuất thì gập. Nếu vẫn muốn bày hết, chỉ cần mở sẵn sáu phần ấy.</li>
+    <li><b>Tuần và tháng.</b> Ngày 23/12/2026 chủ repo bảo phần này không thu gọn. Bản này để số chính luôn hiện, còn kênh, món, người, nguyên liệu, đối soát, đề xuất thì gập; cách này thay lời ngày 23/12.</li>
     <li><b>Khối mở sẵn theo lúc.</b> Vận hành mở sẵn tất cả. Bản này mở sẵn hai khối theo lúc để trang ngắn.</li>
   </ol>
 
