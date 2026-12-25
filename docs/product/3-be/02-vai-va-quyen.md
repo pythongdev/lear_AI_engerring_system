@@ -174,6 +174,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `tiencong/sua_muc` | `chu_quan` | ADR-182 điểm 3; TQ3-19; sửa số tiền một mức chưa bỏ, có lý do vào vết |
 | `tiencong/bo_muc` | `chu_quan` | ADR-182 điểm 3; TQ3-19; bỏ một mức, có lý do vào vết, không xoá |
 | `GET /hourly-rates` · `GET /day-wages/{work_date}` | `chu_quan` | ADR-182 điểm 3 · 4; TQ3-19; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
+| `GET /sale-days/{sale_date}/profit` | `chu_quan` | ADR-182 điểm 8–13; TQ3-21; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc giá mua, tiền công từng người nên quầy không xem được |
 | `hoptin/quay_gui` | `quay` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `hoptin/gui_ve_quay` | `nguoi_quan` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `troly/giu_cho` | `cong_khai` | ADR-139 điểm 5 · 6; CHAT-03; cửa nội bộ không có đường gọi, chỉ gói troly gọi; lượt khách không có phiên |

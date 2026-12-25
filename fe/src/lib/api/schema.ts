@@ -1816,6 +1816,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sale-days/{sale_date}/profit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc lời lãi của một ngày (ADR-182 điểm 8–13).
+         * @description Lãi = tiền bán − nguyên liệu − tiền công − khoản trả theo tháng − chi khác − tiền thưởng. Tính lúc đọc, không cất. Tiền mua thứ có theo dõi lượng không trừ vì đã trừ theo lượng dùng; tạm ứng không trừ vì là tiền công trả trước. Khoản còn thiếu số thì phần chưa biết không được trừ, nên lãi đang cao hơn thật.
+         */
+        get: operations["getDayProfit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/monthly-expenses": {
         parameters: {
             query?: never;
@@ -6199,6 +6219,169 @@ export interface components {
              * @description Phần của đúng ngày date; null khi missing.
              */
             day_vnd: number | null;
+        };
+        DayProfit: {
+            sale_date: components["schemas"]["SaleDate"];
+            /**
+             * Format: int64
+             * @description Tiền bán của ngày sau hoàn, đúng revenue.total_vnd của tổng kết ngày; âm được khi hoàn nhiều hơn bán.
+             */
+            revenue_vnd: number;
+            /**
+             * Format: int64
+             * @description Tổng amount_vnd của các khoản có số.
+             */
+            expense_total_vnd: number;
+            /**
+             * Format: int64
+             * @description revenue_vnd trừ expense_total_vnd; âm là lỗ.
+             */
+            profit_vnd: number;
+            /**
+             * Format: int64
+             * @description Phần trăm nguyên trên tiền bán; null khi tiền bán không dương. Lãi không âm thì số này cộng mọi revenue_percent đúng bằng 100.
+             */
+            profit_percent: number | null;
+            /**
+             * @description Trạng thái kém chắc nhất trong các khoản. missing thì lãi đang cao hơn thật.
+             * @enum {string}
+             */
+            status: "final" | "provisional" | "missing";
+            /** @description Đúng năm khoản, theo thứ tự supplies, wages, monthly_expenses, other_expenses, holiday_bonuses. */
+            lines: components["schemas"]["DayProfitLine"][];
+            supplies: components["schemas"]["DaySuppliesCost"];
+            wages: components["schemas"]["DayProfitWage"][];
+            other_expenses: components["schemas"]["DayProfitExpense"][];
+            holiday_bonuses: components["schemas"]["DayProfitBonus"][];
+            /** Format: date-time */
+            read_at: string;
+        };
+        DayProfitLine: {
+            /** @enum {string} */
+            code: "supplies" | "wages" | "monthly_expenses" | "other_expenses" | "holiday_bonuses";
+            /**
+             * Format: int64
+             * @description null khi có dòng thiếu mà không dòng nào có số; không có dòng nào thì là 0.
+             */
+            amount_vnd: number | null;
+            /**
+             * Format: int64
+             * @description null khi chưa có số tiền, hoặc tiền bán không dương.
+             */
+            revenue_percent: number | null;
+            /**
+             * @description final là số người đã ghi; provisional là số tạm tính; missing là còn phần chưa biết.
+             * @enum {string}
+             */
+            status: "final" | "provisional" | "missing";
+            /** @description Tên thứ, người hay loại chi còn thiếu số. */
+            missing_names: string[];
+        };
+        DaySuppliesCost: {
+            /**
+             * Format: int64
+             * @description Tiền mua các thứ nhập trong ngày, theo ngày nhập hàng; không vào lãi.
+             */
+            purchased_total_vnd: number;
+            /**
+             * Format: int64
+             * @description Phần trăm nguyên trên tiền bán; null khi tiền bán không dương.
+             */
+            purchased_revenue_percent: number | null;
+            /** @description Thứ có dùng, có mua hay còn thiếu số trong ngày; tốn tiền nhất trước, chưa tính được sau cùng. */
+            items: components["schemas"]["DaySupplyCost"][];
+        };
+        DaySupplyCost: {
+            /** Format: int64 */
+            supply_item_id: number;
+            name: string;
+            purchase_unit: string | null;
+            /** @description Lượng dùng, tối đa ba số thập phân; null khi không có số. */
+            used_quantity: string | null;
+            /**
+             * @description recorded là số đã ghi của ngày; estimated là trung bình tối đa 7 ngày có ghi gần nhất.
+             * @enum {string|null}
+             */
+            used_source: "recorded" | "estimated" | null;
+            /**
+             * Format: int64
+             * @description Lượng dùng nhân giá mua gần nhất tính tới ngày này.
+             */
+            cost_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Phần trăm nguyên trong tiền nguyên liệu; các dòng cộng đúng 100.
+             */
+            cost_percent: number | null;
+            /**
+             * @description price là chưa có giá mua; usage là có mua mà chưa ghi lượng dùng lần nào; null là không thiếu.
+             * @enum {string|null}
+             */
+            missing: "price" | "usage" | null;
+            /** @description Lượng nhập trong ngày. */
+            purchased_quantity: string | null;
+            /**
+             * Format: int64
+             * @description Tiền mua của lần nhập trong ngày; 0 khi không mua.
+             */
+            purchased_vnd: number;
+            /**
+             * Format: int64
+             * @description Phần trăm nguyên trong purchased_total_vnd; null khi không mua.
+             */
+            purchased_percent: number | null;
+        };
+        DayProfitWage: {
+            /** Format: int64 */
+            worker_person_id: number;
+            worker_name: string;
+            /**
+             * Format: int64
+             * @description null khi thiếu giờ hay thiếu mức mỗi giờ.
+             */
+            amount_vnd: number | null;
+            /**
+             * @description recorded_day là số đã điền cho ngày, cộng cả số tuần khi thứ Bảy phải gánh; recorded_week là phần của số đã điền cho tuần; suggested là máy gợi ý từ giờ làm.
+             * @enum {string}
+             */
+            source: "recorded_day" | "recorded_week" | "suggested" | "missing";
+        };
+        DayProfitExpense: {
+            /** Format: int64 */
+            expense_id: number;
+            category_name: string;
+            item_name: string | null;
+            /**
+             * Format: int64
+             * @description Phần của ngày này.
+             */
+            amount_vnd: number;
+            /**
+             * Format: int64
+             * @description Cả khoản.
+             */
+            total_vnd: number;
+            paid_date: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            spread_days: number;
+        };
+        DayProfitBonus: {
+            /** Format: int64 */
+            holiday_bonus_id: number;
+            worker_name: string;
+            /**
+             * Format: int64
+             * @description Phần của ngày này.
+             */
+            amount_vnd: number;
+            /**
+             * Format: int64
+             * @description Cả khoản.
+             */
+            total_vnd: number;
+            paid_date: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            spread_days: number;
         };
         MonthlyExpenses: {
             date: components["schemas"]["SaleDate"];
@@ -11222,6 +11405,37 @@ export interface operations {
             };
         };
     };
+    getDayProfit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sale_date: components["schemas"]["SaleDate"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayProfit"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getMonthlyExpenses: {
         parameters: {
             query: {
@@ -16188,6 +16402,10 @@ export const supplyUsageEstimateStatusValues: ReadonlyArray<FlattenedDeepRequire
 export const supplyDayEntryKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupplyDayEntry"]["kind"]> = ["purchased", "used"];
 export const createSupplyDayEntryKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CreateSupplyDayEntry"]["kind"]> = ["purchased", "used"];
 export const monthlyExpenseStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MonthlyExpense"]["status"]> = ["billed", "previous_month", "missing"];
+export const dayProfitStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProfit"]["status"]> = ["final", "provisional", "missing"];
+export const dayProfitLineCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProfitLine"]["code"]> = ["supplies", "wages", "monthly_expenses", "other_expenses", "holiday_bonuses"];
+export const dayProfitLineStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProfitLine"]["status"]> = ["final", "provisional", "missing"];
+export const dayProfitWageSourceValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProfitWage"]["source"]> = ["recorded_day", "recorded_week", "suggested", "missing"];
 export const successStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Success"]["status"]> = ["ok"];
 export const accountResultStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AccountResult"]["status"]> = ["cho_duyet", "hoat_dong", "khoa", "tu_choi"];
 export const sessionRole_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Session"]["role_code"]> = ["owner", "quay", "trang_banh", "gap_banh", "canh_don_ban"];

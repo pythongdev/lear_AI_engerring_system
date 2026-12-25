@@ -2166,3 +2166,28 @@ ghi hay xoá dòng ⇒ **bị từ chối**. Dương: hai mức hai ngày hiệu
 `db/tests/tq318_leave_time_hourly_rate.sql` viết trước lược đồ; đối chiếu `db/reconcile/i053.sql` (`I-053/1…4`).
 
 *Viết ở TQ3-18, 2026-12-24, Claude Code — từ lời §8.6 điểm 8–13 và thiết kế **ADR-182** điểm 3.*
+
+### I-054 — Mỗi khoản chi và mỗi khoản thưởng vào lãi ngày ĐÚNG MỘT LẦN; các phần chia theo ngày hay theo tháng cộng lại bằng ĐÚNG cả khoản
+
+**Invariant:**
+Lời `master_plan/shop-facts.md` §8.6 điểm 14–18 (2026-12-23 · 2026-12-24, chủ repo): *mỗi khoản trừ một lần*. Cách chia là thiết kế **ADR-182** điểm 5 · 6 · 8–10. Bốn vế:
+
+- Mỗi dòng `expense` chưa xoá đi đúng **một** trong ba đường: mang tháng hoá đơn thì chia cho các ngày của tháng ấy; gắn với một thứ có theo dõi lượng thì **không** trừ, vì thứ ấy
+  đã trừ theo lượng dùng; còn lại thì trừ theo số ngày chia kể từ ngày chi. Loại chi chủ quán thêm sau này tự vào đường thứ ba.
+- Các phần của một khoản chi, một khoản thưởng cộng qua mọi ngày bằng **đúng** số tiền của khoản, không mất và không thừa đồng nào.
+- Số tiền công đã điền cho một tuần chia lại cho bảy ngày của tuần cũng cộng đúng bằng số ấy.
+- Tạm ứng, tiền đầu két và lệch két **không** vào lãi: chúng không phải khoản chi của ngày.
+
+**Mệnh đề không nói** lãi của ngày là số chốt: hoá đơn, giờ về hay giá mua ghi muộn thì lãi của ngày cũ đổi theo (ADR-182 điểm 13), và lãi không cất ở đâu (`I-025`). Tiền mua của thứ
+theo dõi lượng và tiền dùng của nó **không** hứa bằng nhau: hàng còn tồn, hao, đổi giá.
+
+**Why:**
+Trừ hai lần thì ngày trông như lỗ, sót một khoản thì trông như lãi hơn thật, và không trang nào cho chủ quán thấy chỗ sai: con số vẫn trơn tru. Chia làm tròn từng phần riêng thì một khoản
+chia ba mươi ngày lệch vài đồng mỗi khoản, cộng cả tháng không khớp sổ Khoản chi.
+
+**Verification:**
+Mỗi loại một khoản trong cùng một ngày: chi thường, chia nhiều ngày, hoá đơn tháng, mua thứ có theo dõi lượng, tạm ứng, loại mới thêm, khoản đã xoá; cộng lãi qua mọi ngày của tháng rồi so với từng
+khoản. Test hồi quy `be/internal/tongket/tq321_loi_lai_http_test.go`, `be/internal/tiencong/vao_lai_test.go`; phép chia `be/internal/khoanchi/tq320_test.go`; đối chiếu
+`db/reconcile/i054.sql` (`I-054/1…3`).
+
+*Viết ở TQ3-21, 2026-12-25, Claude Code — từ lời §8.6 điểm 14–18 và thiết kế **ADR-182**.*

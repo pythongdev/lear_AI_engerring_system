@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.136.0
+  version: 0.137.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3576,6 +3576,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Expense'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /sale-days/{sale_date}/profit:
+    get:
+      operationId: getDayProfit
+      tags: [tongket]
+      summary: Chủ quán đọc lời lãi của một ngày (ADR-182 điểm 8–13).
+      description: >-
+        Lãi = tiền bán − nguyên liệu − tiền công − khoản trả theo tháng − chi khác − tiền thưởng. Tính lúc đọc, không cất. Tiền mua
+        thứ có theo dõi lượng không trừ vì đã trừ theo lượng dùng; tạm ứng không trừ vì là tiền công trả trước. Khoản còn thiếu số thì
+        phần chưa biết không được trừ, nên lãi đang cao hơn thật.
+      parameters:
+        - name: sale_date
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayProfit'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -11742,6 +11770,199 @@ components:
           type: [integer, 'null']
           format: int64
           description: Phần của đúng ngày date; null khi missing.
+    DayProfit:
+      type: object
+      required: [sale_date, revenue_vnd, expense_total_vnd, profit_vnd, profit_percent, status, lines, supplies, wages, other_expenses, holiday_bonuses, read_at]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        revenue_vnd:
+          type: integer
+          format: int64
+          description: Tiền bán của ngày sau hoàn, đúng revenue.total_vnd của tổng kết ngày; âm được khi hoàn nhiều hơn bán.
+        expense_total_vnd:
+          type: integer
+          format: int64
+          description: Tổng amount_vnd của các khoản có số.
+        profit_vnd:
+          type: integer
+          format: int64
+          description: revenue_vnd trừ expense_total_vnd; âm là lỗ.
+        profit_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Phần trăm nguyên trên tiền bán; null khi tiền bán không dương. Lãi không âm thì số này cộng mọi revenue_percent đúng bằng 100.
+        status:
+          type: string
+          enum: [final, provisional, missing]
+          description: Trạng thái kém chắc nhất trong các khoản. missing thì lãi đang cao hơn thật.
+        lines:
+          type: array
+          description: Đúng năm khoản, theo thứ tự supplies, wages, monthly_expenses, other_expenses, holiday_bonuses.
+          items:
+            $ref: '#/components/schemas/DayProfitLine'
+        supplies:
+          $ref: '#/components/schemas/DaySuppliesCost'
+        wages:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayProfitWage'
+        other_expenses:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayProfitExpense'
+        holiday_bonuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayProfitBonus'
+        read_at:
+          type: string
+          format: date-time
+    DayProfitLine:
+      type: object
+      required: [code, amount_vnd, revenue_percent, status, missing_names]
+      properties:
+        code:
+          type: string
+          enum: [supplies, wages, monthly_expenses, other_expenses, holiday_bonuses]
+        amount_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: null khi có dòng thiếu mà không dòng nào có số; không có dòng nào thì là 0.
+        revenue_percent:
+          type: [integer, 'null']
+          format: int64
+          description: null khi chưa có số tiền, hoặc tiền bán không dương.
+        status:
+          type: string
+          enum: [final, provisional, missing]
+          description: final là số người đã ghi; provisional là số tạm tính; missing là còn phần chưa biết.
+        missing_names:
+          type: array
+          description: Tên thứ, người hay loại chi còn thiếu số.
+          items:
+            type: string
+    DaySuppliesCost:
+      type: object
+      required: [purchased_total_vnd, purchased_revenue_percent, items]
+      properties:
+        purchased_total_vnd:
+          type: integer
+          format: int64
+          description: Tiền mua các thứ nhập trong ngày, theo ngày nhập hàng; không vào lãi.
+        purchased_revenue_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Phần trăm nguyên trên tiền bán; null khi tiền bán không dương.
+        items:
+          type: array
+          description: Thứ có dùng, có mua hay còn thiếu số trong ngày; tốn tiền nhất trước, chưa tính được sau cùng.
+          items:
+            $ref: '#/components/schemas/DaySupplyCost'
+    DaySupplyCost:
+      type: object
+      required: [supply_item_id, name, purchase_unit, used_quantity, used_source, cost_vnd, cost_percent, missing, purchased_quantity, purchased_vnd, purchased_percent]
+      properties:
+        supply_item_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        purchase_unit:
+          type: [string, 'null']
+        used_quantity:
+          type: [string, 'null']
+          description: Lượng dùng, tối đa ba số thập phân; null khi không có số.
+        used_source:
+          type: [string, 'null']
+          enum: [recorded, estimated, null]
+          description: recorded là số đã ghi của ngày; estimated là trung bình tối đa 7 ngày có ghi gần nhất.
+        cost_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Lượng dùng nhân giá mua gần nhất tính tới ngày này.
+        cost_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Phần trăm nguyên trong tiền nguyên liệu; các dòng cộng đúng 100.
+        missing:
+          type: [string, 'null']
+          enum: [price, usage, null]
+          description: price là chưa có giá mua; usage là có mua mà chưa ghi lượng dùng lần nào; null là không thiếu.
+        purchased_quantity:
+          type: [string, 'null']
+          description: Lượng nhập trong ngày.
+        purchased_vnd:
+          type: integer
+          format: int64
+          description: Tiền mua của lần nhập trong ngày; 0 khi không mua.
+        purchased_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Phần trăm nguyên trong purchased_total_vnd; null khi không mua.
+    DayProfitWage:
+      type: object
+      required: [worker_person_id, worker_name, amount_vnd, source]
+      properties:
+        worker_person_id:
+          type: integer
+          format: int64
+        worker_name:
+          type: string
+        amount_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: null khi thiếu giờ hay thiếu mức mỗi giờ.
+        source:
+          type: string
+          enum: [recorded_day, recorded_week, suggested, missing]
+          description: recorded_day là số đã điền cho ngày, cộng cả số tuần khi thứ Bảy phải gánh; recorded_week là phần của số đã điền cho tuần; suggested là máy gợi ý từ giờ làm.
+    DayProfitExpense:
+      type: object
+      required: [expense_id, category_name, item_name, amount_vnd, total_vnd, paid_date, spread_days]
+      properties:
+        expense_id:
+          type: integer
+          format: int64
+        category_name:
+          type: string
+        item_name:
+          type: [string, 'null']
+        amount_vnd:
+          type: integer
+          format: int64
+          description: Phần của ngày này.
+        total_vnd:
+          type: integer
+          format: int64
+          description: Cả khoản.
+        paid_date:
+          $ref: '#/components/schemas/SaleDate'
+        spread_days:
+          type: integer
+          format: int64
+    DayProfitBonus:
+      type: object
+      required: [holiday_bonus_id, worker_name, amount_vnd, total_vnd, paid_date, spread_days]
+      properties:
+        holiday_bonus_id:
+          type: integer
+          format: int64
+        worker_name:
+          type: string
+        amount_vnd:
+          type: integer
+          format: int64
+          description: Phần của ngày này.
+        total_vnd:
+          type: integer
+          format: int64
+          description: Cả khoản.
+        paid_date:
+          $ref: '#/components/schemas/SaleDate'
+        spread_days:
+          type: integer
+          format: int64
     MonthlyExpenses:
       type: object
       required: [date, month, days_in_month, items, month_total_vnd, day_total_vnd, missing_count]

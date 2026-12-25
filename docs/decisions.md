@@ -10989,14 +10989,18 @@ dưới đây là ý định; migration thắng (ADR-053).
    mới làm tròn nửa lên tới đồng; giá mua sau này không đổi lãi của ngày cũ. Có con số *đã dùng* của D thì dùng nó, kể cả 0. Chưa có thì lấy mức dùng
    trung bình tính tới D (ADR-147 điểm 8), là *dự tính*, và chỉ khi D có hoá đơn hoặc có người đi làm: ngày nghỉ không bị trừ nguyên liệu đoán. Thứ chưa có
    giá, hoặc có mua mà chưa tính được lượng dùng, thì **nêu tên riêng**, không tính là 0.
+   *Thêm 2026-12-25 (`TQ3-21`, chọn của Claude, chủ repo chưa xem):* khoản chi của loại có theo dõi lượng mà **không gắn thứ nào** thì lượng dùng không bao giờ trừ
+   tới, nên trừ hết ngày chi, ở *chi khác*. Thứ đã ngừng dùng trước hay trong ngày D chỉ tính khi D có con số *đã dùng*. *Tiền đã mua hôm nay* lấy theo ngày nhập hàng.
 9. **Tiền công của một người ở D**, dừng ở dòng đúng đầu tiên: (a) có số đã điền cho ngày D ⇒ số ấy; (b) có số đã điền cho tuần chứa D ⇒ phần của D; (c) có ô
    công ⇒ số gợi ý; (d) không có gì ⇒ không có khoản. Tuần là bảy ngày kết thúc ở thứ Bảy của dòng (ADR-166). Phần của D chia theo số phút làm của các ngày có ô
    công chưa có số riêng. Còn một ngày trong số ấy không tính được phút thì chia đều cho chúng; không có ngày nào thì cả số vào thứ Bảy. Vế chia đều và vế
    thứ Bảy là chọn của Claude, để tổng luôn đúng bằng số đã điền.
+   *Thêm 2026-12-25 (`TQ3-21`, chọn của Claude, chủ repo chưa xem):* thứ Bảy phải gánh số tuần mà chính nó đã có số riêng thì cộng cả hai, vì bỏ số tuần là một khoản
+   chi không ngày nào trừ. Số gợi ý luôn là *tạm tính*, kể cả khi đủ giờ: chủ quán chưa điền.
 10. **Chia không mất đồng nào.** Phần thứ *i* khi chia số tiền *A* theo trọng số là `floor(A × cộng dồn tới i ÷ tổng) − floor(A × cộng dồn tới i−1 ÷ tổng)`. Áp cho
     tháng, số ngày chia và tuần công: cộng mọi phần lại đúng bằng *A*.
 11. **Phần trăm** tính trên tiền bán, số nguyên. Lãi ≥ 0 thì phần trăm của các khoản và của lãi cộng đúng 100, chia phần dư cho số lẻ lớn nhất. Lãi âm thì từng
-    khoản làm tròn riêng và không hứa cộng ra 100. Tiền bán bằng 0 ⇒ `null`.
+    khoản làm tròn riêng và không hứa cộng ra 100. Tiền bán bằng 0 ⇒ `null`; tiền bán âm (hoàn nhiều hơn bán) cũng `null` (chọn của Claude, `TQ3-21`).
 12. **Thiếu số thì nói thiếu.** Mỗi khoản mang trạng thái *đã chốt*, *tạm tính* hay *còn thiếu*, kèm tên thứ và người còn thiếu. Phần chưa biết không được
     trừ, nên khi còn khoản thiếu thì trang phải nói lãi đang **cao hơn thật**, không được bày như số chốt.
 13. **Tính lúc đọc, không cất** (I-025): một cửa đọc một ngày ở gói `tongket`, lớp chủ quán. Ghi hoá đơn, giờ về hay số tiền công muộn thì lãi của ngày cũ đổi
@@ -11015,7 +11019,7 @@ lãi. Mệnh đề *mỗi khoản chi vào lãi đúng một lần, các phần 
 Giới hạn đã biết: hai hoá đơn một tháng của cùng loại thì cộng lại, nên mới ghi một trong hai thì trang vẫn nói *đã ghi hoá đơn*; giá
 mua chỉ có khi lần nhập ghi cả tiền lẫn lượng.
 
-**Applies to:** `TQ3-17`…`TQ3-23` · `T-563` · ADR-147 · ADR-149 · ADR-150 · ADR-160 · ADR-166 · ADR-175 · I-021 · I-025 · I-027 · I-029 · I-050 · I-051 · I-053 · U-156.
+**Applies to:** `TQ3-17`…`TQ3-23` · `T-563` · ADR-147 · ADR-149 · ADR-150 · ADR-160 · ADR-166 · ADR-175 · I-021 · I-025 · I-027 · I-029 · I-050 · I-051 · I-053 · I-054 · U-156.
 
 ## ADR-183 — Người làm có trang đăng nhập riêng; Google mới bấm ở đó là một yêu cầu chờ duyệt; người có mật khẩu tự gắn Google
 

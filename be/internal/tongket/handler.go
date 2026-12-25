@@ -10,6 +10,7 @@ import (
 func Routes(r *gin.Engine, svc *Service) {
 	h := handler{svc: svc}
 	r.GET("/sale-days/:sale_date/summary", h.doc)
+	r.GET("/sale-days/:sale_date/profit", h.docLoiLai)
 	r.GET("/owner-period-summary", h.docKy)
 	r.GET("/next-day-prep", h.docNgayMai)
 }
@@ -41,11 +42,34 @@ func (h handler) docNgayMai(c *gin.Context) {
 	apierr.JSON(c.Writer, 200, out)
 }
 
-func (h handler) doc(c *gin.Context) {
+// ngayBan kiểm hình ngày trên đường dẫn trước mọi thứ khác; sai thì đã trả lời lỗi.
+func ngayBan(c *gin.Context) (string, bool) {
 	ngay := c.Param("sale_date")
 	d, err := time.Parse("2006-01-02", ngay)
 	if err != nil || d.Year() < 1 || d.Format("2006-01-02") != ngay {
 		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "sale_date"})
+		return "", false
+	}
+	return ngay, true
+}
+
+func (h handler) docLoiLai(c *gin.Context) {
+	ngay, ok := ngayBan(c)
+	if !ok {
+		return
+	}
+	id, _ := middleware.Nguoi(c)
+	out, err := h.svc.DocLoiLai(c.Request.Context(), id, ngay)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, 200, out)
+}
+
+func (h handler) doc(c *gin.Context) {
+	ngay, ok := ngayBan(c)
+	if !ok {
 		return
 	}
 	id, _ := middleware.Nguoi(c)

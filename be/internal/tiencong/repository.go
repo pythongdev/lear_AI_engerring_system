@@ -262,3 +262,7 @@ func (r repository) congNgay(ctx context.Context, ngay time.Time) ([]DayWagePers
 	}
 	return out, nil
 }
+
+func (r repository) congTuan(ctx context.Context, chuNhat time.Time) ([]sqlcgen.CongTuanRow, error) {
+	return r.q.CongTuan(ctx, pgDate(chuNhat))
+}

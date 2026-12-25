@@ -96,6 +96,7 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-051` | số > 0 → `I-051/1` · kỳ tuần mang thứ Bảy → `I-051/2` · một dòng sống mỗi người mỗi kỳ → `I-051/3` · không dòng hay nhịp của chủ quán → `I-051/4` · không khoá ngoại ngoài `person` → `I-051/5`; dòng đã bỏ không đổi, vai ghi không đổi người · kỳ · người ghi, không xoá → tầng 1 (`db/tests/qln06_wage_entry.sql`); sửa có vết dùng `I-018/1` |
 | `I-052` | sao 1…5 → `I-052/1` · một lượt hiện hành mỗi (phiên, máy) → `I-052/2` · dòng ẩn đủ người, lúc, lý do → `I-052/3` · sao, chữ, phiên, máy, người viết không đổi, mốc thay một lần, không bỏ ẩn → `I-052/4` (đọc vết) · không khoá ngoại ngoài `table_session` và `person` → `I-052/5`; vai ghi không sửa sao · chữ, không xoá, `rating_ref` không đổi → tầng 1 (`db/tests/t520_table_session_feedback.sql`); hạn hết ngày bán → tầng 3 (`T-521`) |
 | `I-053` | số > 0 → `I-053/1` · một dòng sống mỗi người mỗi ngày hiệu lực → `I-053/2` · không mức của chủ quán → `I-053/3` · không khoá ngoại ngoài `person` → `I-053/4`; dòng đã bỏ không đổi, vai ghi không đổi người · ngày hiệu lực · người ghi, không xoá → tầng 1 (`db/tests/tq318_leave_time_hourly_rate.sql`); sửa có vết dùng `I-018/1` |
+| `I-054` | mỗi khoản chi còn sống đi đúng một đường vào lãi → `I-054/1` · phần theo ngày của khoản chi cộng đúng cả khoản, tháng hoá đơn là mùng 1 → `I-054/2` · phần theo ngày của khoản thưởng cộng đúng cả khoản → `I-054/3`; số tuần công chia lại đúng bằng số đã điền, và cửa đọc trừ đúng từng khoản → tầng 3 (`be/internal/tongket/tq321_loi_lai_http_test.go`, `be/internal/tiencong/vao_lai_test.go`) |
 
 Vế mà pha 1 đã nói thẳng là **không có tập** (`I-022` vế ngược, `I-023` vế *không đoán được*, hai vế
 của `I-024`) không có dòng nào ở đây: chúng là kịch bản của `quality/invariants.md`, không phải phép
@@ -119,6 +120,7 @@ QLN-02 (2026-12-14, Claude Code, ADR-160): `I-050/1…3` ở `db/reconcile/i050.
 QLN-06 (2026-12-17, Claude Code, ADR-166): `I-051/1…5` ở `db/reconcile/i051.sql`; mỗi câu có file lỗi cùng số.
 T-520 (2026-12-21, Claude Code, ADR-173): `I-052/1…5` ở `db/reconcile/i052.sql`; mỗi câu có file lỗi cùng số. `I-052/4` chỉ thấy lần đổi để lại vết; lần đổi tắt trigger vết thì `QD-52` kêu.
 TQ3-18 (2026-12-24, Claude Code, ADR-182): `I-053/1…4` ở `db/reconcile/i053.sql`, thêm `I-027/5` và `I-050/4`; mỗi câu có file lỗi cùng số.
+TQ3-21 (2026-12-25, Claude Code, ADR-182): `I-054/1…3` ở `db/reconcile/i054.sql`; mỗi câu có file lỗi cùng số. Ba câu đọc cách chia khai trên dòng, viết lại phép chia bằng SQL; chúng không gọi code Go, nên phần Go do test tầng 3 giữ.
 `I-033/7` chỉ xét username/email khi có giá trị theo ADR-131; thiếu cả hai liên hệ
 thuộc `I-035/1`.
 

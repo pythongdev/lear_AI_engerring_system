@@ -501,6 +501,15 @@ Cách chia đi qua cửa ghi `khoanchi/sua` vì Gate 1f chỉ cho mỗi ô một
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `be/internal/tongket/` hoặc gói ADR chọn, hợp đồng và type như TQ3-06.
 
+**Đã làm 2026-12-25** (Claude viết; phiên phụ `duyet` duyệt: không lỗi tiền, đòi thêm test phần trăm và dữ liệu thứ đã ngừng, đã thêm sau lượt ấy).
+
+| Acceptance | Bằng chứng (`./scripts/verify.sh --only be,db`) |
+|---|---|
+| A1 | `TestI054_PhanTramCongDung100KhiLai` · `TestI054_LaiBangTienBanTruMoiKhoan` · `TestI054_LoiLaiNgayTruMoiKhoanDungMotLan` (qua HTTP, có quyền) |
+| A2 | `TestI025_TienNguyenLieuTungThu` · `TestI054_PhanTramVaThuTuNguyenLieu` |
+| A3 | `TestI054_CongVaoLaiKhongMatDongNaoCuaSoDaDien` (tổng tuần, thiếu giờ, cả số ngày lẫn số tuần) |
+| A4 | `TestI054_LoiLaiNgayTruMoiKhoanDungMotLan`; I-054 ở `quality/invariants.md`, `db/reconcile/i054.sql` ba câu, mỗi câu có chứng minh kêu ở `db/reconcile/proof/` |
+
 <a id="tq3-22"></a>
 ## TQ3-22 — *Con người*: bốn mốc giờ, tiền công gợi ý, chỗ nhập
 
