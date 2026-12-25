@@ -671,6 +671,8 @@ FE thiếu ô mới. Test ở `be/internal/taikhoan/google_test.go`, chạy qua 
 - C14, C15 → `TestI033_GoogleTranhVoiKhoaVaDuyet` (giữ khoá dòng, xếp hàng từng lời gọi rồi thả). Lượt duyệt 2026-12-25 (agent `duyet`) tìm ra hai ca chen còn hỏng, đã sửa và có test:
   gắn Google đang ở tài khoản đã duyệt deadlock với cửa gỡ hộ → `TestI033_GanGoogleCuaChuQuanKhongDeadlock`; phiên mở trong lúc lời gỡ hay khoá chờ làm vướng
   CHECK mốc kết thúc → `TestI033_PhienMoTrongLucChoGoVanBiKetThuc`. Vế *giao dịch mở trước lúc tài khoản ra đời* không cửa nào tạo ra được, luật nằm ở trigger T-566.
+- **Duyệt lại 2026-12-25** (agent `duyet`, ở `7e8e0562`): phần sửa ổn. Cố ý để lại: đối chiếu `I-033/19` (và `/15`, cùng khuôn) có thể báo nhầm một phiên hợp lệ
+  khi giao dịch đăng nhập mở trước lời gỡ mà lấy được khoá sau nó; khe rất hẹp, mới dựng được bằng SQL, chưa gặp qua HTTP. Thấy câu ấy kêu thì so hai mốc trước.
 - C16 → `TestI033_GoGoogleKetThucMoiPhien`; câu đối chiếu `I-033/19` và file lỗi `i033_19.sql`.
 
 <a id="t-568"></a>
