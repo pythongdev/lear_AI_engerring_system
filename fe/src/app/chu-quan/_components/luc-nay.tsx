@@ -181,7 +181,7 @@ function TienDo({ d }: { d: TongQuan }) {
         <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.max(0, t.served_banh / t.minimum_banh * 100))}%` }} />
       </span>} />
     <NganDay open={mo} onOpenChange={setMo} tieuDe="Số tối thiểu" moTa={`Hôm nay, ${ngayDu(d.sale_date)}`}>
-      <FormToiThieu key={d.sale_date} data={d} />
+      <FormToiThieu key={d.sale_date} ngay={d.sale_date} coSan={{ minimum_banh: t.status === "available" ? t.minimum_banh : undefined, minimum_workers: d.shortages.workers.minimum_workers }} />
     </NganDay>
   </div>;
 }

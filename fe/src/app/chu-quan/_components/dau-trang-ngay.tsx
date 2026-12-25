@@ -15,7 +15,7 @@ import { leChu } from "./khung-trang";
 // Mọi nguồn trang đọc; nút đọc lại làm mất hiệu lực đúng các khoá ấy (TQ3-01), không đụng phiên đăng nhập.
 const NGUON_TRANG = new Set(["owner-overview", "owner-period-summary", "service-board", "counter/queue", "supply-items", "expense-categories",
   "staff-profiles", "accounts", "attendance-days", "arrival-notices", "leave-notices", "assigned-tasks", "weather-days",
-  "day-rhythm", "quick-notes", "quick-reminders", "wage-book", "staff-reviews"]);
+  "day-rhythm", "daily-minimums", "next-day-prep", "quick-notes", "quick-reminders", "wage-book", "staff-reviews"]);
 
 export function DauTrang({ ten }: { ten: string }) {
   const query = useTongQuan();

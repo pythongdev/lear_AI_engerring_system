@@ -13,7 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { NganDay } from "@/components/shared/ngan-day";
 
-import { useTongQuan } from "./du-lieu-tong-quan";
+import { useToiThieuNgay, useTongQuan } from "./du-lieu-tong-quan";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useViec } from "./du-lieu-giao-viec";
@@ -33,6 +33,7 @@ import { BaoGioDen, HopGuiGioDen, TrangThaiGioDen } from "./gio-den";
 import { ThoiTietHomNay } from "./thoi-tiet";
 import { ConNguoi } from "./con-nguoi";
 import { DauTrang } from "./dau-trang-ngay";
+import { ChuanBiNgayMai } from "./chuan-bi-ngay-mai";
 import { DoanhThuNgay } from "./doanh-thu-ngay";
 import { DongMoNgan, KhoiNgay, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
 import { LucNay } from "./luc-nay";
@@ -84,6 +85,7 @@ export function TrangHomNay() {
   const phien = usePhien();
   const laChuQuan = !!phien.data?.ok && phien.data.data.is_owner;
   const ttMai = useThoiTiet(ngay ? congNgay(ngay, 1) : undefined);
+  const toiThieuMai = useToiThieuNgay(ngay ? congNgay(ngay, 1) : undefined);
   // QLN-17: thời tiết hôm nay cho dòng *Cần làm bây giờ* (cùng khoá với dải ở Việc giao).
   const ttNay = useThoiTiet(ngay);
   const soTien = useSoTienCong(ngay, laChuQuan);
@@ -120,7 +122,8 @@ export function TrangHomNay() {
     { ma: "ket", nd: "Đếm két và đối soát ngày", sub: "xem ở Tổng kết ngày", den: "/chu-quan/tong-ket", xong: null },
     { ma: "nl", nd: "Ghi nguyên liệu nhập hôm nay", sub: "Khoản chi → Kho", den: "/chu-quan/khoan-chi", xong: null },
     { ma: "tt", nd: "Ghi thời tiết ngày mai", sub: "hiện ở việc giao ngày mai", den: neoKhoi.tt, xong: ttMai.data ? ttMai.data.weather_day !== null : null },
-    { ma: "min", nd: "Đặt số tối thiểu cho mai", sub: "bánh và người, ở khối Lúc này; sáng mai mới đặt được cho mai", den: neoKhoi.toiThieu, xong: null },
+    { ma: "min", nd: "Đặt số tối thiểu cho mai", sub: "bánh và người, ở khối Chuẩn bị ngày mai", den: neoKhoi.mai,
+      xong: toiThieuMai.data ? toiThieuMai.data.daily_minimum !== null : null },
     { ma: "gui", nd: "Gửi giờ đến ngày mai", sub: "ở khối Con người", den: neoKhoi.nguoi, xong: null },
   ];
   const dong = canLamBayGio({
@@ -161,6 +164,7 @@ export function TrangHomNay() {
     <DoanhThuNgay />
     <GioCoKhach />
     <ThoiTietNgay />
+    <ChuanBiNgayMai tongQuan={tongQuan} />
     {d && <Khoi id="hieu-qua" ma="HieuQuaDeXuat" ten="Hiệu quả hôm nay">
       <DocNguon q={tongKet} ten="số máy đếm">{(data) => data.current.staff.length === 0 ? <p>Chưa có ai đi làm hôm nay.</p>
         : <ul className="space-y-3">{data.current.staff.map((n) => {

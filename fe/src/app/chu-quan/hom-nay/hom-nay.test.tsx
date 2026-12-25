@@ -121,6 +121,7 @@ function mo(opts: { lucDoc?: string; ngayBan?: string; doc?: (g: Goi, lan: numbe
           submission_code: (g.body as { submission_code?: string } | undefined)?.submission_code, sent_at: "2026-12-12T01:20:00Z",
           messages: [tinNhac(3), tinNhac(4)] },
         "/day-rhythm": nhip(),
+        [`/daily-minimums/${congNgay(NGAY, 1)}`]: { sale_date: congNgay(NGAY, 1), daily_minimum: null, read_at: LUC.truoc },
         "/quick-notes": { sale_date: NGAY, notes: [ghiMo, ghiXong], read_at: LUC.truoc },
         "/quick-notes/end-of-day": { sale_date: NGAY, notes: [ghiMo], read_at: LUC.truoc },
         "/quick-notes#post": ghiNhanh({ quick_note_id: 43, body: (g.body as { body?: string } | undefined)?.body }),
@@ -156,7 +157,7 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     mo({ lucDoc: LUC[pha] });
     await screen.findByRole("region", { name: "Cuối buổi" });
     expect(thuTuTieuDe()).toEqual(["Nguyên liệu", "Con người", "Lúc này", pha === "cuoi" ? "Tổng kết ngày" : "Doanh thu hôm nay", "Giờ có khách",
-      "Thời tiết", "Hiệu quả hôm nay", "Cần làm bây giờ", "Việc giao hôm nay", "Ghi nhanh", "Cuối buổi", "Tuần này, tháng này"]);
+      "Thời tiết", "Chuẩn bị ngày mai", "Hiệu quả hôm nay", "Cần làm bây giờ", "Việc giao hôm nay", "Ghi nhanh", "Cuối buổi", "Tuần này, tháng này"]);
   });
 
   it("T-551: mọi lối nhảy trong trang dẫn tới khối có thật", async () => {
@@ -182,10 +183,12 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     const calls = mo();
     const nut = await screen.findByRole("button", { name: "Đọc lại số liệu" });
     const nguon = ["/owner-overview", "/service-board", "/attendance-days", "/arrival-notices", "/day-rhythm", "/quick-notes", "/quick-notes/end-of-day",
-      "/quick-reminders", "/wage-book", "/assigned-tasks", `/weather-days/${NGAY}`];
-    await waitFor(() => { for (const n of nguon) expect(doc(calls, n), n).toHaveLength(1); });
+      "/quick-reminders", "/wage-book", "/assigned-tasks", `/weather-days/${NGAY}`, "/next-day-prep", `/daily-minimums/${congNgay(NGAY, 1)}`];
+    // Tin giờ đến và nhịp ngày đọc cho hai ngày: hôm nay và ngày mai (TQ3-14).
+    const luot = (n: string) => ["/arrival-notices", "/day-rhythm"].includes(n) ? 2 : 1;
+    await waitFor(() => { for (const n of nguon) expect(doc(calls, n), n).toHaveLength(luot(n)); });
     fireEvent.click(nut); fireEvent.click(nut);
-    await waitFor(() => { for (const n of nguon) expect(doc(calls, n), n).toHaveLength(2); });
+    await waitFor(() => { for (const n of nguon) expect(doc(calls, n), n).toHaveLength(2 * luot(n)); });
   });
 
   it("đọc ngày bán từ backend: chấm công và báo nghỉ theo sale_date", async () => {
@@ -262,7 +265,7 @@ describe("QLN-11 — giờ đến phía chủ quán", () => {
     expect(within(vung.getByRole("list", { name: "Ba bước của Mai" })).getByText("Đã xác nhận").parentElement!.textContent).toBe("Đã xác nhận21:00");
     expect(vung.getByRole("button", { name: "Nhắc lại giờ đến cho Hoa" })).toBeTruthy();
     expect(vung.queryByRole("button", { name: "Nhắc lại giờ đến cho Mai" })).toBeNull();
-    expect(doc(calls, "/arrival-notices")[0].url.searchParams.get("work_date")).toBe(NGAY);
+    expect(doc(calls, "/arrival-notices").map((g) => g.url.searchParams.get("work_date"))).toContain(NGAY);
   });
 
   it("Nhắc lại: bấm hai lần chỉ một lời gọi, gửi lại đúng giờ hẹn với dấu mới, rồi đọc lại", async () => {
@@ -490,17 +493,13 @@ describe("QLN-13 — Nhắc nhanh và Ghi nhanh", () => {
 describe("QLN-15 — Nhịp ngày", () => {
   const vungNhip = async () => within(await screen.findByRole("region", { name: "Giờ có khách" }));
 
-  it("đọc nhịp của ngày bán backend trả, một lần, khoá theo ngày", async () => {
+  it("đọc nhịp của ngày bán và ngày mai, mỗi ngày một lần; mở ngăn không đọc lại", async () => {
     const calls = mo();
     await vungNhip();
-    await waitFor(() => expect(doc(calls, "/day-rhythm")).toHaveLength(1));
-    expect([...doc(calls, "/day-rhythm")[0].url.searchParams]).toEqual([["sale_date", NGAY]]);
-    // TQ3-13: ngày mai (sale_date cộng một) chỉ đọc khi mở tab của nó trong ngăn.
+    const ngayDoc = () => doc(calls, "/day-rhythm").map((g) => g.url.searchParams.get("sale_date")).sort();
+    await waitFor(() => expect(ngayDoc()).toEqual([NGAY, congNgay(NGAY, 1)]));
     fireEvent.click(await screen.findByRole("button", { name: "Bảng số từng nửa giờ" }));
-    expect(doc(calls, "/day-rhythm")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: /^Ngày mai, / }));
-    await waitFor(() => expect(doc(calls, "/day-rhythm")).toHaveLength(2));
-    expect([...doc(calls, "/day-rhythm")[1].url.searchParams]).toEqual([["sale_date", congNgay(NGAY, 1)]]);
+    expect(ngayDoc()).toEqual([NGAY, congNgay(NGAY, 1)]);
   });
 
   it("đọc lỗi: báo theo mã, các khối khác vẫn hiện", async () => {
@@ -630,7 +629,7 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
     } });
     const v = await vungCuoi();
     const ds = within(await v.findByRole("list", { name: "Các bước đóng ngày" }));
-    await waitFor(() => expect(v.getByText("2/5 bước có dấu đã xong")).toBeTruthy());
+    await waitFor(() => expect(v.getByText("2/6 bước có dấu đã xong")).toBeTruthy());
     const buoc = ds.getAllByRole("listitem");
     expect(buoc).toHaveLength(9);
     const trangThai = (ten: string) => within(buoc.find((b) => b.textContent?.includes(ten))!);
@@ -641,9 +640,10 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
     expect(trangThai("Ghi thời tiết ngày mai").getByText("Chưa xong")).toBeTruthy();
     expect(trangThai("Đếm két").queryByText(/xong/)).toBeNull();
     expect(trangThai("Đếm két").getByRole("link").getAttribute("href")).toBe("/chu-quan/tong-ket");
-    // T-555: ô số tối thiểu ở ngay trang này, và cửa hiện có chỉ nhận số của ngày đang mở.
-    expect(trangThai("Đặt số tối thiểu cho mai").getByRole("link").getAttribute("href")).toBe("#ln-so-toi-thieu");
-    expect(trangThai("Đặt số tối thiểu cho mai").getByText(/sáng mai mới đặt được cho mai/)).toBeTruthy();
+    // TQ3-14 A4: đọc được số của ngày mai nên biết xong hay chưa.
+    expect(trangThai("Đặt số tối thiểu cho mai").getByRole("link").getAttribute("href")).toBe("#chuan-bi-ngay-mai");
+    expect(await trangThai("Đặt số tối thiểu cho mai").findByText("Chưa xong")).toBeTruthy();
+    expect(document.getElementById("chuan-bi-ngay-mai")).toBeTruthy();
   });
 });
 

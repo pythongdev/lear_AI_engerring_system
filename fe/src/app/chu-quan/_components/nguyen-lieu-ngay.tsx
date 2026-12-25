@@ -97,21 +97,30 @@ function TatCa({ ds, dang, baoLuu }: { ds: Thu[]; dang: DangXem; baoLuu: (chu: s
   </div>)}</>;
 }
 
-export type LocNguyenLieu = "gap" | "them" | "du" | "tat";
-export function NganNguyenLieu({ supply, loc, doiLoc, dong }: { supply: Thu[]; loc: LocNguyenLieu; doiLoc: (l: LocNguyenLieu) => void; dong: () => void }) {
+/** `mua`: mọi thứ có lượng gợi ý mua, mở từ *Chuẩn bị ngày mai*; bốn nút lọc không có nó nên chọn nút nào là rời danh sách ấy. */
+export type LocNguyenLieu = "gap" | "them" | "du" | "tat" | "mua";
+const canMua = (t: Thu) => t.suggested_quantity !== null && t.suggested_quantity !== "0";
+type TongMua = TongKetKyData["purchase_total"];
+/** Tổng tiền là số backend cộng (`purchase_total`); màn không cộng các dòng. */
+export const chuTienMua = (m: TongMua) => [
+  m.unpriced_count < m.item_count ? `Khoảng ${dinhDangTien(m.total_vnd)}${m.unpriced_count > 0 ? `, chưa kể ${m.unpriced_count} thứ chưa có giá` : ""}` : m.item_count > 0 ? "Chưa thứ nào có giá" : null,
+  m.uncomputed_count > 0 ? `${m.uncomputed_count} thứ chưa tính được` : null,
+].filter(Boolean).join(". ");
+export function NganNguyenLieu({ supply, mua, loc, doiLoc, dong }: { supply: Thu[]; mua?: TongMua; loc: LocNguyenLieu; doiLoc: (l: LocNguyenLieu) => void; dong: () => void }) {
   const [dang, setDang] = useState<DangXem>("the");
   const [daLuu, setDaLuu] = useState("");
-  const theo = (n: LocNguyenLieu) => n === "tat" ? supply : supply.filter((t) => nhomMua(t) === n);
+  const theo = (n: LocNguyenLieu) => n === "tat" ? supply : n === "mua" ? supply.filter(canMua) : supply.filter((t) => nhomMua(t) === n);
   const ds = theo(loc);
   return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Nguyên liệu" className="sm:max-w-lg"
     moTa="Số còn theo sổ. Lượng mua là gợi ý, chủ quán quyết.">
     <BoChonLocCham nhan="Lọc nguyên liệu" dangChon={loc} chon={(ma) => doiLoc(ma as LocNguyenLieu)}
       cacMuc={(["gap", "them", "du", "tat"] as const).map((ma) => ({ ma, ten: <span>{ma === "tat" ? "Tất cả" : tenNhom[ma]}<br />{theo(ma).length}</span> }))}
       className="grid grid-cols-4 gap-1 [&_button]:h-auto [&_button]:px-1 [&_button]:py-1 [&_button]:whitespace-normal" />
+    {loc === "mua" && mua && <p className="rounded-lg bg-muted px-3 py-2 text-sm"><b className="block text-base">Mua cho ngày mai: {mua.item_count} thứ</b>{chuTienMua(mua)}</p>}
     <ChuyenDangXem nhan="Dạng hiển thị nguyên liệu" dangChon={dang} chon={setDang} />
     {daLuu && <p role="status" className="text-sm">{daLuu}</p>}
     {ds.length === 0 ? <p>Không có thứ nào.</p>
-      : loc === "tat" ? <TatCa ds={ds} dang={dang} baoLuu={setDaLuu} /> : <DanhSachThu ten={tenNhom[loc]} ds={ds} dang={dang} baoLuu={setDaLuu} />}
+      : loc === "tat" ? <TatCa ds={ds} dang={dang} baoLuu={setDaLuu} /> : <DanhSachThu ten={loc === "mua" ? "Mua cho ngày mai" : tenNhom[loc]} ds={ds} dang={dang} baoLuu={setDaLuu} />}
     <Link href="/chu-quan/khoan-chi" className="inline-flex min-h-11 items-center underline underline-offset-4">Mở Khoản chi</Link>
   </NganDay>;
 }

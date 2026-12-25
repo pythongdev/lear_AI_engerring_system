@@ -375,6 +375,8 @@ hợp đồng và type như TQ3-06.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `hom-nay.tsx`, `du-lieu-hom-nay.ts`, `form-toi-thieu.tsx`.
 
+**Nhận việc.** Claude làm, 2026-12-25, nhánh `TQ3-05` (Codex vắng). A1, A2, A3 → `fe/src/app/chu-quan/chuan-bi-ngay-mai.test.tsx` (sáu dòng, từng nguồn lỗi, 14 tổ hợp nhãn, sáu ngăn, một PUT tới đúng ngày mai); A4 → `hom-nay.test.tsx` ca *các bước đóng ngày*. Một nguồn lỗi mà còn việc thì ghi *Còn ít nhất N việc*, không thì *Chưa đọc đủ* — cách nói này Claude chọn, entry chỉ cấm *Đã xong*. Đo 390 px sáng và tối, sáu ngăn: không cuộn ngang, điều khiển ≥ 44 px, focus về nút mở. L1, người viết tự duyệt.
+
 <a id="tq3-15"></a>
 ## TQ3-15 — *Hiệu quả và đề xuất* theo ngày
 

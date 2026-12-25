@@ -13,6 +13,7 @@ import { phaTu, type Pha } from "./du-lieu-hom-nay";
 export type TongQuan = components["schemas"]["OwnerOverview"];
 export type SoToiThieu = components["schemas"]["DailyMinimumInput"];
 const khoaTongQuan = ["owner-overview"] as const;
+const khoaToiThieu = "daily-minimums";
 
 export const lyDoChuaCo: Record<components["schemas"]["OverviewUnavailable"]["reason"], string> = {
   daily_minimum_missing: "Chưa nhập số tối thiểu của ngày",
@@ -38,6 +39,32 @@ export function usePha(): Pha | null {
   return doc ? phaTu(doc) : null;
 }
 
+/** Số tối thiểu đã đặt của một ngày bất kỳ; chưa đặt là `daily_minimum` null (TQ3-14). */
+export function useToiThieuNgay(sale_date: string | undefined) {
+  const api = useApi();
+  return useQuery<components["schemas"]["DailyMinimumOfDay"], ApiFailure>({
+    queryKey: [khoaToiThieu, sale_date], enabled: !!sale_date,
+    queryFn: async () => {
+      const r = await call(api.GET("/daily-minimums/{sale_date}", { params: { path: { sale_date: sale_date! } } }));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    },
+  });
+}
+
+/** Món nên chuẩn bị cho ngày bán kế tiếp; ngày do backend chọn (TQ3-10, TQ3-14). */
+export function useMonNgayMai() {
+  const api = useApi();
+  return useQuery<components["schemas"]["NextDayPrep"], ApiFailure>({
+    queryKey: ["next-day-prep"],
+    queryFn: async () => {
+      const r = await call(api.GET("/next-day-prep"));
+      if (!r.ok) throw r.failure;
+      return r.data;
+    },
+  });
+}
+
 export function useLuuToiThieu(sale_date: TongQuan["sale_date"]) {
   const api = useApi();
   const qc = useQueryClient();
@@ -46,7 +73,7 @@ export function useLuuToiThieu(sale_date: TongQuan["sale_date"]) {
       params: { path: { sale_date } }, body,
     })),
     onSuccess: async (r) => {
-      if (r.ok) await qc.invalidateQueries({ queryKey: khoaTongQuan });
+      if (r.ok) await Promise.all([qc.invalidateQueries({ queryKey: khoaTongQuan }), qc.invalidateQueries({ queryKey: [khoaToiThieu] })]);
     },
   });
 }

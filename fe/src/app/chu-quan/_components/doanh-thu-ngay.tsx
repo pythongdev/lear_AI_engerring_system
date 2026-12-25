@@ -40,9 +40,9 @@ function NhanTien({ d, pha }: { d: TongKetKyData; pha: Pha | null }) {
   return d.unreconciled_dates.length === 0 ? <NhanKhoi kieu="ok">Đã đối soát</NhanKhoi> : <NhanKhoi kieu="info">Chưa đối soát</NhanKhoi>;
 }
 
-type LoaiBan = "banh" | "trung" | "gio" | "khac";
+export type LoaiBan = "banh" | "trung" | "gio" | "khac";
 /** Loại của một thành phần đã bán, xếp bằng đúng `cotVanHanh`. Số đã bán không kèm nhân, nên bánh cuốn về cột *Khác* với tên của nó. */
-function loaiBan(component_name: string): LoaiBan {
+export function loaiBan(component_name: string): LoaiBan {
   const { cot, dong } = cotVanHanh({ component_name, options: [] });
   if (cot === "Trứng") return "trung";
   if (cot !== "Khác") return "khac";

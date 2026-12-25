@@ -126,8 +126,8 @@ function BangSo({ d, homNay }: { d: NhipNgay; homNay: boolean }) {
 }
 
 // `nay` là chính lượt đọc của khối: mở ngăn không đọc lại.
-function NganGio({ ngay, nay, dong }: { ngay: string; nay: ReturnType<typeof useNhipNgay>; dong: () => void }) {
-  const [tab, setTab] = useState<"nay" | "mai">("nay");
+export function NganGio({ ngay, nay, dong, moTab = "nay" }: { ngay: string; nay: ReturnType<typeof useNhipNgay>; dong: () => void; moTab?: "nay" | "mai" }) {
+  const [tab, setTab] = useState<"nay" | "mai">(moTab);
   const mai = congNgay(ngay, 1);
   // Ngày mai chỉ đọc khi mở tab ấy.
   const cuaMai = useNhipNgay(tab === "mai" ? mai : undefined);

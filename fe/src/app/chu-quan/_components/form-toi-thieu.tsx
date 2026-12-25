@@ -12,21 +12,19 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-import { loiGhi, useLuuToiThieu, type SoToiThieu, type TongQuan } from "./du-lieu-tong-quan";
+import { loiGhi, useLuuToiThieu, type SoToiThieu } from "./du-lieu-tong-quan";
 
 const soNguyen = z.number({ error: "Nhập số nguyên từ 1 trở lên." }).int("Nhập số nguyên.").min(1, "Nhập số từ 1 trở lên.");
 const schema = z.object({ minimum_banh: soNguyen, minimum_workers: soNguyen });
 
-export function FormToiThieu({ data }: { data: TongQuan }) {
-  const luu = useLuuToiThieu(data.sale_date);
+/** `coSan`: số đã đặt của đúng ngày ấy; ngày chưa đặt thì ô trống, không lấy số ngày khác. */
+export function FormToiThieu({ ngay, coSan }: { ngay: string; coSan: Partial<SoToiThieu> }) {
+  const luu = useLuuToiThieu(ngay);
   const chot = useRef(false);
   const [thongBao, setThongBao] = useState<string | null>(null);
   const form = useForm<SoToiThieu>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      minimum_banh: data.sales_progress.status === "available" ? data.sales_progress.minimum_banh : undefined,
-      minimum_workers: data.shortages.workers.minimum_workers,
-    },
+    defaultValues: { minimum_banh: coSan.minimum_banh, minimum_workers: coSan.minimum_workers },
   });
 
   async function gui(event: FormEvent<HTMLFormElement>) {
