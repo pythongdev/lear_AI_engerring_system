@@ -56,7 +56,7 @@ function DanhSachGhiChu({ ds, l }: { ds: GhiChuNhanh[]; l: ReturnType<typeof use
         {g.has_recording && <audio controls preload="none" src={duongGhiAm(g.quick_note_id)} aria-label={`Ghi âm: ${g.body}`}
           className="h-11 w-full" />}
       </div>
-      <Button variant="outline" className="min-h-11" disabled={l.dang} aria-label={`Ẩn ghi chú: ${g.body}`}
+      <Button variant="outline" className="min-h-11 min-w-11" disabled={l.dang} aria-label={`Ẩn ghi chú: ${g.body}`}
         onClick={() => void l.lam((s) => s.an(g.quick_note_id), "Đã ẩn ghi chú.")}>Ẩn</Button>
     </li>;
   })}</ul>;

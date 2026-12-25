@@ -11133,7 +11133,7 @@ nguyên liệu* ở bốn khối, *tick có đi làm* ở ba khối mà muốn l
 **Consequences:** mười bước `HNG`, làm tuần tự vì cùng sửa một file. Ngăn *Đã dùng và cần mua*, *Người làm hôm nay*, *Người làm ngày mai*, *Thời tiết ngày
 mai* không còn. `fe/src/app/chu-quan/canh-bao.test.tsx` thành phép kiểm cho điểm 4. Tới khi lane xong, trang đang chạy còn theo ADR-175.
 
-**Applies to:** `T-571` · `HNG-01`…`HNG-10` (`work/backlog-quan-ly-hom-nay-gon.md`) · ADR-152 · ADR-175 · ADR-176 · ADR-182 · `docs/product/4-fe/01-khung-fe.md` §1,
+**Applies to:** `T-571` · `HNG-01`…`HNG-10` (`work/backlog_done/backlog-quan-ly-hom-nay-gon.md`) · ADR-152 · ADR-175 · ADR-176 · ADR-182 · `docs/product/4-fe/01-khung-fe.md` §1,
 §2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.
 
 ## ADR-185 — `clean-up.sh --apply-drafts` được gỡ worktree bằng `--force`, vì script tự xét lại ngay trước khi gỡ

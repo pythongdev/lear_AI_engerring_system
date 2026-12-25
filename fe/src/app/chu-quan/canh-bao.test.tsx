@@ -123,7 +123,7 @@ describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
   });
 });
 
-// HNG-08 A4: mỗi dòng của bảng cờ (work/backlog-quan-ly-hom-nay-gon.md#bang-co) một ca. Khối ẩn thì chỉ còn hàng đầu của nó: tên, nhãn, tóm tắt.
+// HNG-08 A4: mỗi dòng của bảng cờ (work/backlog_done/backlog-quan-ly-hom-nay-gon.md#bang-co) một ca. Khối ẩn thì chỉ còn hàng đầu của nó: tên, nhãn, tóm tắt.
 describe("HNG-08 — ẩn cả sáu khối mà vẫn thấy cờ", () => {
   const MAI = "2026-10-20", TRUOC = "2026-10-18T22:20:00Z";
   const PHIEN = { "/sessions/current": { person_id: 1, display_name: "Chủ", role_code: "owner", is_owner: true, must_change_password: false } };
@@ -180,12 +180,48 @@ describe("HNG-08 — ẩn cả sáu khối mà vẫn thấy cờ", () => {
     expect(document.querySelectorAll("[data-khoi] > [hidden]")).toHaveLength(6);
   });
 
+  it("HNG-10: tóm tắt đếm đúng bốn bước của phần Đóng ngày; việc của ngày mai đếm riêng, không vào hai chỗ", async () => {
+    mo(<TrangHomNay />, { ...yen, ...ghi("Gọi thợ") });
+    await anHet();
+    await waitFor(() => expect(mat("cuoi")).toMatch(/Đóng ngày xong 3\/4 bước · ngày mai (còn \d việc|đã xong) · 1 ghi chú chưa xong/));
+    expect(document.querySelector("#cuoi-dong h3")!.textContent).toBe("Đóng ngày · xong 3/4");
+  });
+
   it("ngày yên: không khối nào có câu cờ, không nhãn đỏ nào", async () => {
     mo(<TrangHomNay />, yen);
     await anHet();
     for (const [id, c] of [["ng", "Đủ 5 người"], ["lai", "Lãi 1.499.998 đ"], ["cuoi", "Đóng ngày xong"], ["ky", "0 đ"]] as const) await waitFor(() => expect(mat(id)).toContain(c));
     expect([...document.querySelectorAll("[data-tom] [data-co]")].map((e) => e.textContent)).toEqual([]);
     expect(["nl", "ng", "ban", "lai", "cuoi", "ky"].map(mat).join(" ")).not.toMatch(/Phải mua|Thiếu \d|Chưa tick|chưa xác nhận|đợi lâu|chưa đối soát|chưa xem|chưa xong/);
+  });
+});
+
+// HNG-10 A2: nguồn của một cờ đọc lỗi thì khối đang ẩn nói đúng nguồn ấy; im lặng thì đọc thành không có việc.
+describe("HNG-10 — ẩn cả sáu khối, nguồn lỗi vẫn được gọi tên", () => {
+  const PHIEN = { "/sessions/current": { person_id: 1, display_name: "Chủ", role_code: "owner", is_owner: true, must_change_password: false } };
+  const cuoi = { ...PHIEN, "/owner-overview": tongQuan(hetGio) };
+  it.each([
+    ["giờ hẹn", "ng", "Chưa đọc được giờ hẹn đến", { ...PHIEN, "/arrival-notices": LOI }],
+    ["sổ tiền công, từ 11:00", "ng", "Chưa đọc được sổ tiền công", { ...cuoi, "/wage-book": LOI }],
+    ["thời tiết hôm nay", "ng", "Chưa đọc được thời tiết hôm nay", { ...PHIEN, [`/weather-days/${NGAY}`]: LOI }],
+    ["đề xuất N1, N3", "cuoi", "Chưa đọc được đề xuất xếp người thay và ngày cũ chưa đối soát", { ...PHIEN, "/owner-day-proposals": LOI }],
+    ["thứ cần mua, từ 11:00", "cuoi", "Chưa đọc được thứ cần mua cho ngày mai", { ...cuoi, "/owner-period-summary": LOI }],
+    ["ghi nhanh", "cuoi", "chưa đọc được ghi nhanh", { ...PHIEN, "/quick-notes/end-of-day": LOI }],
+    ["ngày bán", "cuoi", "Chưa đọc được ngày bán", { ...PHIEN, "/owner-overview": LOI }],
+  ] as [string, string, string, Record<string, unknown>][])("%s", async (_ten, khoi, cau, doi) => {
+    mo(<TrangHomNay />, doi);
+    const mat = () => chu(document.getElementById(khoi)!.firstElementChild!)!;
+    await waitFor(() => expect(mat()).toContain(cau));
+    // Chỉ nói thêm nguồn lỗi, không nói thay cờ nào thành đã xong.
+    expect(mat()).not.toMatch(/Đã xong|đã xong/);
+  });
+
+  it("trước 11:00 thì sổ tiền công và thứ cần mua chưa phải việc của lúc này, nên không báo", async () => {
+    mo(<TrangHomNay />, { ...PHIEN, "/wage-book": LOI, "/owner-period-summary": LOI });
+    await screen.findByText(/, đọc lúc /);
+    await waitFor(() => expect(chu(document.getElementById("nl")!)).toContain("Chưa đọc được nguyên liệu"));
+    expect(chu(document.getElementById("ng")!.firstElementChild!)).not.toContain("sổ tiền công");
+    expect(chu(document.getElementById("cuoi")!.firstElementChild!)).not.toContain("thứ cần mua");
   });
 });
 

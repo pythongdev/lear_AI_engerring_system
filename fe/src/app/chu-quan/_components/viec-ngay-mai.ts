@@ -7,6 +7,9 @@ import { useViecCuoiBuoi } from "./viec-cuoi-buoi";
 
 const TEN: Partial<Record<MaViecCuoi, string>> = { tt: "thời tiết", min: "số tối thiểu", gui: "giờ đến" };
 
+/** Việc của ngày mai, không phải bước đóng ngày hôm nay. */
+export const laViecMai = (ma: MaViecCuoi) => ma in TEN;
+
 /** `con`: tên việc còn lại. `chu` là câu của phần, `gon` là câu ngắn của khối; `null` khi còn đang đọc mà chưa biết việc nào. */
 export function useViecNgayMai(ngay: string | undefined, laChuQuan: boolean | undefined) {
   const { ds, loi } = useViecCuoiBuoi(ngay, laChuQuan);

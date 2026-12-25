@@ -4,7 +4,6 @@
 // của trang Vận hành. Khối đứng ngoài `KhungAnHien` (test từng khối, khối tạm trên đầu trang) thì luôn mở.
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useIsFetching } from "@tanstack/react-query";
 import {
   Armchair, Box, ChartNoAxesColumn, ChevronDown, CircleCheck, Clock, Coins, Lightbulb, ListChecks, Moon, Pencil, Plus, Send, ShoppingCart, Store, Sun, User, type LucideIcon,
 } from "lucide-react";
@@ -46,11 +45,11 @@ function duongToi(neo: string): { khoi: MaKhoiLon; phan: string | null } | null 
 }
 
 /** Cuộn tới và đưa focus vào tiêu đề. Ngăn trượt đang đóng còn giữ focus và trả nó về nút cũ, nên đợi ngăn gỡ xong rồi mới tới. */
-function denCho(ma: string, coFocus: boolean, o?: string) {
+function denCho(ma: string, coFocus: boolean, o?: string, ngayLap = false) {
   const cho = document.getElementById(ma);
   if (!cho) return;
   const tinh = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  cho.scrollIntoView?.({ block: "start", behavior: tinh || !coFocus ? "auto" : "smooth" });
+  cho.scrollIntoView?.({ block: "start", behavior: tinh || ngayLap ? "auto" : "smooth" });
   const oNhan = o && cho.querySelector<HTMLElement>(o);
   if (oNhan) { oNhan.focus({ preventScroll: true }); return; }
   const ten = cho.matches("h2, h3") ? cho : cho.querySelector<HTMLElement>("h2, h3");
@@ -102,10 +101,15 @@ export function KhungAnHien({ pha, daDoc, ngay, laChuQuan, children }: {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- neo chỉ đọc được ở trình duyệt, và chỉ một lần
     toi(neo);
   }, [daDoc]);
-  // Khối phía trên đọc xong sau thì đẩy chỗ ấy đi, nên cuộn lại mỗi lúc các lượt đọc lắng xuống, tới khi người dùng chạm vào trang.
-  const neoCho = useRef<string | null>(null);
-  const dangDoc = useIsFetching();
-  useEffect(() => { if (dangDoc === 0 && neoCho.current) denCho(neoCho.current, false); }, [dangDoc]);
+  // Khối phía trên đọc xong sau thì đẩy chỗ ấy đi, nên cuộn lại mỗi lần trang đổi chiều cao, tới khi người dùng chạm vào trang. Nghe chiều cao chứ
+  // không nghe lượt đọc, vì lượt đọc báo xong trước khi khối kịp vẽ. Phần chỉ dựng sau khi đọc xong (#ky-ds) cũng tới lúc này mới nhận focus (HNG-10).
+  const neoCho = useRef<string | null>(null), than = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => { if (neoCho.current) denCho(neoCho.current, document.activeElement === document.body, undefined, true); });
+    ro.observe(than.current!);
+    return () => ro.disconnect();
+  }, []);
   useEffect(() => {
     const thoi = () => { neoCho.current = null; };
     const cac = ["wheel", "touchstart", "pointerdown", "keydown"];
@@ -122,16 +126,21 @@ export function KhungAnHien({ pha, daDoc, ngay, laChuQuan, children }: {
     toi(neo);
   }
 
-  return <KhungCtx.Provider value={{ dangMo, doi, toi, ngay, laChuQuan }}><div className="space-y-4" onClick={batNeo}>{children}</div></KhungCtx.Provider>;
+  return <KhungCtx.Provider value={{ dangMo, doi, toi, ngay, laChuQuan }}><div ref={than} className="space-y-4" onClick={batNeo}>{children}</div></KhungCtx.Provider>;
 }
 
 /** `luc`: nhãn lúc của ngày, đứng đây vì nhãn khối *Bán hàng* nhường cho bàn đợi lâu (HNG-05). */
 export function NutCaSauKhoi({ luc }: { luc?: ReactNode }) {
   const khung = useContext(KhungCtx)!;
   const moHet = SAU_KHOI.every(khung.dangMo);
+  const nut = useRef<HTMLButtonElement>(null);
+  function bam() {
+    if (moHet && document.activeElement?.closest("[data-khoi]")) nut.current?.focus({ preventScroll: true });
+    for (const k of SAU_KHOI) khung.doi(k, !moHet);
+  }
   return <div className="flex items-center justify-between gap-2 max-sm:px-3">
     <span>{luc}</span>
-    <Button type="button" variant="outline" className="min-h-11" onClick={() => { for (const k of SAU_KHOI) khung.doi(k, !moHet); }}>{moHet ? "Ẩn cả 6 khối" : "Hiện cả 6 khối"}</Button>
+    <Button ref={nut} type="button" variant="outline" className="min-h-11" onClick={bam}>{moHet ? "Ẩn cả 6 khối" : "Hiện cả 6 khối"}</Button>
   </div>;
 }
 
@@ -140,8 +149,14 @@ function HangDau({ cap, Hinh, idTen, ten, nhan, tom, mo, doi, vung }: {
   cap: 2 | 3; Hinh?: LucideIcon; idTen: string; ten: string; nhan?: ReactNode; tom?: ReactNode; mo: boolean; doi: () => void; vung: string;
 }) {
   const The = cap === 2 ? "h2" : "h3";
+  const nut = useRef<HTMLButtonElement>(null);
+  /** Chỗ sắp ẩn đang giữ con trỏ thì focus về nút, không rơi khỏi trang. Chạm chỗ trống thì trình duyệt đã bỏ focus trước khi tới đây (HNG-10 A5). */
+  function bam(choTrong: boolean) {
+    if (mo && (choTrong || document.getElementById(vung)?.contains(document.activeElement))) nut.current?.focus({ preventScroll: true });
+    doi();
+  }
   return <div className={cn("flex cursor-pointer items-center gap-3 px-3", cap === 2 ? "py-3" : "min-h-15 py-2")}
-    onClick={(e) => { if (!(e.target as Element).closest("button, a, input, label")) doi(); }}>
+    onClick={(e) => { if (!(e.target as Element).closest("button, a, input, label")) bam(true); }}>
     {Hinh && <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-muted"><Hinh className="size-4" /></span>}
     <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -149,8 +164,8 @@ function HangDau({ cap, Hinh, idTen, ten, nhan, tom, mo, doi, vung }: {
       </div>
       {tom && <div data-tom className="text-sm text-muted-foreground tabular-nums [overflow-wrap:anywhere]">{tom}</div>}
     </div>
-    <Button type="button" variant={cap === 2 ? "outline" : "ghost"} className={cn("min-h-11 shrink-0 gap-1 px-3 text-sm font-semibold aria-expanded:bg-transparent", cap === 3 && "-mr-2 px-2")}
-      aria-expanded={mo} aria-controls={vung} aria-label={`${mo ? "Ẩn" : "Hiện"} ${ten}`} onClick={doi}>
+    <Button ref={nut} type="button" variant={cap === 2 ? "outline" : "ghost"} className={cn("min-h-11 shrink-0 gap-1 px-3 text-sm font-semibold aria-expanded:bg-transparent", cap === 3 && "-mr-2 px-2")}
+      aria-expanded={mo} aria-controls={vung} aria-label={`${mo ? "Ẩn" : "Hiện"} ${ten}`} onClick={() => bam(false)}>
       {mo ? "Ẩn" : "Hiện"}<ChevronDown aria-hidden="true" className={cn("size-4 transition-transform motion-reduce:transition-none", mo && "rotate-180")} />
     </Button>
   </div>;

@@ -23,11 +23,13 @@ import { GioCoKhach } from "./nhip-ngay";
 import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
 import { kyTheoUrl, tenKy } from "./tong-ket-ky";
 import { useDiLam, useViecCuoiBuoi } from "./viec-cuoi-buoi";
-import { useViecNgayMai } from "./viec-ngay-mai";
+import { laViecMai, useViecNgayMai } from "./viec-ngay-mai";
 
 type Nguon = { data?: unknown; isError: boolean };
 /** *Chưa đọc được X* khi lỗi mà chưa có bản nào, *Đang đọc X…* khi còn chờ. */
 export const chuaDoc = (ten: string, ...q: Nguon[]) => q.some((x) => x.data === undefined && x.isError) ? `Chưa đọc được ${ten}` : `Đang đọc ${ten}…`;
+/** Câu cờ của một nguồn lỗi; còn đang đọc thì chưa nói gì. Khối đang ẩn mà im lặng thì đọc thành không có việc (HNG-10 A2). */
+const coLoi = (ten: string, q: Nguon) => q.data === undefined && q.isError && `Chưa đọc được ${ten}`;
 const noi = (...x: (string | false | null | undefined)[]) => x.filter(Boolean).join(" · ");
 /** Danh sách dài thì ba tên và số còn lại; tên đủ ở thân khối. */
 export const tenGon = (ds: string[], loai = "thứ") => ds.length <= 4 ? ds.join(", ") : `${ds.slice(0, 3).join(", ")} và ${ds.length - 3} ${loai} khác`;
@@ -54,7 +56,7 @@ export function KhoiNguyenLieu({ children }: { children: ReactNode }) {
 /** Nhãn lấy cờ đầu tiên đúng; cờ nào không lên được nhãn thì ở tóm tắt, không nhắc hai lần (HNG-04 A5). */
 export function KhoiNguoiViec({ children }: { children: ReactNode }) {
   const tongQuan = useTongQuan(), d = tongQuan.data, { ngay, laChuQuan } = useNgayTrang(), pha = usePha();
-  const viec = useViec(), diLam = useDiLam(ngay), gioDen = useTinGioDen(ngay), troi = useThoiTiet(ngay).data?.weather_day, so = useSoTienCong(ngay, laChuQuan === true).data;
+  const viec = useViec(), diLam = useDiLam(ngay), gioDen = useTinGioDen(ngay), troiQ = useThoiTiet(ngay), troi = troiQ.data?.weather_day, soQ = useSoTienCong(ngay, laChuQuan === true), so = soQ.data;
   const ds = viec.data && ngay ? viecHomNay(viec.data.assigned_tasks, ngay) : null;
   const pos = d?.shortages.workers, chua = diLam.chuaTick ?? [];
   const tin = tinSong((gioDen.data?.arrival_notices ?? []).filter((t) => t.work_date === ngay));
@@ -71,7 +73,8 @@ export function KhoiNguoiViec({ children }: { children: ReactNode }) {
     {!diLam.ds ? chuaDoc("ai có mặt", tongQuan, ...diLam.nguon) : `${diLam.ds.length - diLam.chuaTick!.length}/${diLam.ds.length} có mặt`} · {ds === null ? chuaDoc("việc giao", tongQuan, viec).toLowerCase()
       : ds.length === 0 ? "không có việc giao" : `việc giao xong ${ds.filter((v) => v.done).length}/${ds.length}`}
     {troi && troi.codes.length > 0 && ` · hôm nay ${troi.codes.map((m) => tenThoiTiet[m].toLowerCase()).join(", ")}`}</>}
-    co={[chuaXN.length > 0 && `${tenGon(chuaXN.map((n) => n.display_name), "người")} chưa xác nhận giờ đến`, chuaCong > 0 && co !== "cong" && `Còn ${chuaCong} người chưa điền tiền công`, co !== "pos" && lyDo]} />}>{children}</KhoiLon>;
+    co={[chuaXN.length > 0 && `${tenGon(chuaXN.map((n) => n.display_name), "người")} chưa xác nhận giờ đến`, chuaCong > 0 && co !== "cong" && `Còn ${chuaCong} người chưa điền tiền công`, co !== "pos" && lyDo,
+      coLoi("giờ hẹn đến", gioDen), pha === "cuoi" && coLoi("sổ tiền công", soQ), coLoi("thời tiết hôm nay", troiQ)]} />}>{children}</KhoiLon>;
 }
 
 /** Còn bàn đang ăn hay đang trong giờ bán thì bàn đứng đầu, ngoài ra tiền đứng đầu. Nhãn là bàn đợi lâu của luật N7; màn không đặt mốc phút. */
@@ -116,20 +119,24 @@ export function KhoiLoiLai({ children }: { children: ReactNode }) {
 
 /** Báo nghỉ chưa xem, N1 và N3 báo mọi lúc; mua cho mai chỉ từ 11:00, trước đó khối *Nguyên liệu* đã nói (HNG-07 A5). */
 export function KhoiCuoiBuoi({ children }: { children: ReactNode }) {
-  const { ngay, laChuQuan } = useNgayTrang(), pha = usePha(), mai = useViecNgayMai(ngay, laChuQuan), buoc = useViecCuoiBuoi(ngay, laChuQuan).ds;
-  const nghi = useBaoNghiSapToi(ngay), mua = useTongKetKy("day").data?.purchase_total.item_count ?? 0, dx = useDeXuatNgay(!!ngay).data;
+  const tongQuan = useTongQuan(), { ngay, laChuQuan } = useNgayTrang(), pha = usePha(), mai = useViecNgayMai(ngay, laChuQuan), buoc = useViecCuoiBuoi(ngay, laChuQuan).ds;
+  const nghi = useBaoNghiSapToi(ngay), ky = useTongKetKy("day"), mua = ky.data?.purchase_total.item_count ?? 0, deXuat = useDeXuatNgay(!!ngay), dx = deXuat.data;
   const chuaXem = nghi.data?.leave_notices.filter((b) => b.cancelled_at === null && b.acknowledged_at === null).length ?? 0;
   const n1 = dx?.proposals.find((x) => x.rule_code === "N1"), n3 = dx?.proposals.find((x) => x.rule_code === "N3"), cau3 = n3 && cauDeXuatNgay(n3, dx!.sale_date);
-  const ghi = useGhiNhanhCuoiBuoi(ngay).data?.notes.length ?? 0;
+  const ghiQ = useGhiNhanhCuoiBuoi(ngay), ghi = ghiQ.data?.notes.length ?? 0;
   // Cùng con số với ô *Cuối buổi* của dải: đủ nguồn mới nói còn mấy việc.
   const con = pha === "cuoi" && buoc && buoc.every((x) => x.xong !== null) ? buoc.filter((x) => !x.xong).length : null;
-  const dem = !buoc ? null : buoc.some((x) => x.xong === null) ? "Đóng ngày –, chưa đọc đủ" : `Đóng ngày xong ${buoc.filter((x) => x.xong).length}/${buoc.length} việc`;
-  return <KhoiLon ma="cuoi" cn="CuoiBuoiVaNgayMai" ten="Cuối buổi, ngày mai" nhan={con !== null && (con > 0 ? <NhanKhoi kieu="danger">Còn {con} việc</NhanKhoi> : <NhanKhoi kieu="ok">Đã xong</NhanKhoi>)} tom={<Tom so={noi(dem ?? "Đóng ngày –", mai.gon && `ngày mai ${mai.gon}`, ghi > 0 && `${ghi} ghi chú chưa xong`)} co={[
+  // *Đóng ngày* đếm đúng các bước của phần cùng tên; ba việc của ngày mai đã đếm riêng ở `mai`.
+  const dong = buoc?.filter((x) => !laViecMai(x.ma));
+  const dem = !dong ? (tongQuan.isError ? "Chưa đọc được ngày bán" : "Đang đọc ngày bán…") : dong.some((x) => x.xong === null) ? "Đóng ngày –, chưa đọc đủ" : `Đóng ngày xong ${dong.filter((x) => x.xong).length}/${dong.length} bước`;
+  return <KhoiLon ma="cuoi" cn="CuoiBuoiVaNgayMai" ten="Cuối buổi, ngày mai" nhan={con !== null && (con > 0 ? <NhanKhoi kieu="danger">Còn {con} việc</NhanKhoi> : <NhanKhoi kieu="ok">Đã xong</NhanKhoi>)} tom={<Tom so={noi(dem, ngay && mai.gon && `ngày mai ${mai.gon}`, ghi > 0 ? `${ghi} ghi chú chưa xong` : !ghiQ.data && ghiQ.isError && "chưa đọc được ghi nhanh")} co={[
     chuaXem > 0 && `${chuaXem} báo nghỉ chưa xem`,
     !nghi.data && nghi.isError && "Chưa đọc được báo nghỉ",
     n1 && cauDeXuatNgay(n1, dx!.sale_date).chinh,
     cau3 && `${cau3.chinh}: ${cau3.phu}`,
+    coLoi("đề xuất xếp người thay và ngày cũ chưa đối soát", deXuat),
     pha === "cuoi" && mua > 0 && `Mua ${mua} thứ cho ngày mai`,
+    pha === "cuoi" && coLoi("thứ cần mua cho ngày mai", ky),
   ]} />}>{children}</KhoiLon>;
 }
 

@@ -1,4 +1,4 @@
-// HNG-01 (ADR-184, work/backlog-quan-ly-hom-nay-gon.md): sáu khối có Ẩn/Hiện của Quản lý hôm nay.
+// HNG-01 (ADR-184, work/backlog_done/backlog-quan-ly-hom-nay-gon.md): sáu khối có Ẩn/Hiện của Quản lý hôm nay.
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -115,6 +115,26 @@ describe("A3 — ẩn không gỡ", () => {
       expect(screen.getByText(/^Đang ghi âm…/)).toBeTruthy();
       expect([dung.mock.calls.length, tatMay.mock.calls.length]).toEqual([0, 0]);
     } finally { cleanup(); vi.unstubAllGlobals(); Reflect.deleteProperty(navigator, "mediaDevices"); }
+  });
+});
+
+// HNG-10 A5: ẩn chỗ đang giữ con trỏ thì focus về nút vừa thành Hiện, không rơi ra ngoài trang. Safari trên iPhone không đưa focus vào nút khi chạm,
+// nên lúc bấm Ẩn ô chữ vẫn đang giữ focus; `fireEvent.click` cũng không đổi focus nên ca này đúng tình huống ấy.
+describe("HNG-10 A5 — ẩn khi con trỏ đang ở trong", () => {
+  const vaoO = async () => { luc(HET_GIO); await daDoc(); if (!dangMo("Ghi nhanh")) fireEvent.click(nut("Ghi nhanh")); const o = await screen.findByLabelText("Ghi chú nhanh"); o.focus(); expect(document.activeElement).toBe(o); return o; };
+  it.each(["Ghi nhanh", "Cuối buổi, ngày mai"])("bấm nút Ẩn của %s", async (ten) => {
+    await vaoO(); fireEvent.click(nut(ten)); expect(document.activeElement).toBe(nut(ten));
+  });
+  it("chạm chỗ trống ở hàng đầu", async () => {
+    const o = await vaoO(); o.blur(); fireEvent.click(document.getElementById("cuoi")!.firstElementChild!);
+    expect(dangMo("Cuối buổi, ngày mai")).toBe(false); expect(document.activeElement).toBe(nut("Cuối buổi, ngày mai"));
+  });
+  it("Ẩn cả 6 khối: focus về nút của cả sáu khối", async () => {
+    const o = await vaoO(); fireEvent.click(screen.getByText("Hiện cả 6 khối")); expect(document.activeElement).toBe(o);
+    fireEvent.click(screen.getByText("Ẩn cả 6 khối")); expect(document.activeElement).toBe(screen.getByText("Hiện cả 6 khối"));
+  });
+  it("con trỏ ở khối khác thì ẩn khối này không giành focus", async () => {
+    const o = await vaoO(); fireEvent.click(nut("Lời lãi")); expect(document.activeElement).toBe(o);
   });
 });
 
@@ -261,6 +281,25 @@ describe("A6 — lối nhảy dẫn tới chỗ đang hiện", () => {
     luc(HET_GIO);
     await waitFor(() => expect(document.activeElement?.textContent).toMatch(/^Mua thêm/));
     expect(dangMo("Nguyên liệu")).toBe(true);
+  });
+
+  it("mở trang kèm #ky-ds: phần ấy chỉ dựng khi tổng kết kỳ đọc được, trang dài ra lúc đó thì nó nhận focus; đã chạm vào trang thì thôi", async () => {
+    let doiCao = () => {};
+    vi.stubGlobal("ResizeObserver", class { constructor(private f: () => void) {} observe(e: Element) { if (!e.classList.contains("sticky")) doiCao = this.f; } unobserve() {} disconnect() {} });
+    try {
+      window.history.replaceState(null, "", "/chu-quan/hom-nay#ky-ds");
+      let hong = true;
+      luc(HET_GIO, { "/owner-period-summary": () => hong ? LOI : { status: 200, body: tongKet() } });
+      await screen.findByText(/Không đọc được tổng kết kỳ/);
+      expect(document.getElementById("ky-ds")).toBeNull();
+      hong = false;
+      fireEvent.click(screen.getByRole("button", { name: "Đọc lại số liệu" }));
+      await waitFor(() => expect(document.getElementById("ky-ds")).toBeTruthy());
+      doiCao();
+      expect(document.activeElement?.closest("[data-phan]")?.id).toBe("ky-ds");
+      cuon.mockClear(); fireEvent.pointerDown(document.body); doiCao();
+      expect(cuon).not.toHaveBeenCalled();
+    } finally { vi.unstubAllGlobals(); }
   });
 });
 

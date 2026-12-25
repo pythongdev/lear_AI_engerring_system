@@ -2,7 +2,7 @@
 # Sổ mô tả — trang Quản lý hôm nay `/chu-quan/hom-nay` gom còn sáu khối (`HNG-01`…`HNG-10`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-25 bởi T-571**. Lane **HNG**. Mỗi entry là prompt của bước ấy:
-phiên mới chỉ cần câu *Làm HNG-01*. **Nhận việc** để trống tới lúc nhận.
+phiên mới chỉ cần câu *Làm HNG-01*. **Nhận việc** để trống tới lúc nhận. **Lane đóng 2026-12-26 ở HNG-10**, còn chờ lời chủ repo (A7).
 
 **Bản mẫu, nguồn so duy nhất của lane:** [quan-ly-hom-nay-ui-ux-pro-max.html][mau] (commit `c00942cb`). Mở ở 390 px, bật *Hiện tên các khối*, thử cả ba lúc xem,
 sáng và tối, *Màn rộng*. Mã của phần (`nl-gap`, `cuoi-mai`…) trong sổ này là mã trong bản mẫu (`p-<mã>`). Trang đang chạy theo [bản thử v3][v3], lane TQ3 đã
@@ -402,11 +402,46 @@ nguyên liệu không có tiền ở `tong-ket-ky-nguyen-lieu.test.tsx`. Đo ở
   này chuyển sang `work/backlog_done/`, đổi dòng ở `work/backlog_index.md`. `./scripts/gate.sh --full` xanh.
 - A7 — Chủ repo mở `/chu-quan/hom-nay` trên điện thoại và nói được hay chưa; lời ghi vào đây.
 
-**Phiên.** L1 · Opus high, người không viết các bước trên, sau HNG-09. **Nhận việc.**
+**Phiên.** L1 · Opus high, người không viết các bước trên, sau HNG-09. **Nhận việc.** 2026-12-26, Claude Opus 5.6 (phiên không viết HNG-01…HNG-09), nhánh `HNG`, gốc `c368c8d3`.
 
-[mau]: ../docs/product/4-fe/thiet_ke/styke/quan-ly-hom-nay-ui-ux-pro-max.html
-[v3]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html
-[khung]: ../docs/product/4-fe/01-khung-fe.md
-[api]: ../docs/product/3-be/openapi.yaml
-[sf]: ../master_plan/shop-facts.md
-[adr]: ../docs/decisions.md
+**Đã làm 2026-12-26.** Chạy trang thật với backend thật, dữ liệu T-408 trong một database riêng, đồng hồ của database đặt ở 08:45, 11:20 và 05:20 hôm sau nên không phải
+sửa phản hồi. Bộ đo ở `../lean_wt/_claude_logs/HNG10/`.
+
+*Năm chỗ lệch tìm được, đã sửa, mỗi chỗ có test:*
+
+1. Ẩn khối khi con trỏ đang ở trong thì focus rơi khỏi trang, hoặc nằm lại trong ô đã ẩn (chạm trên iPhone không đưa focus vào nút). Nay về đúng nút *Hiện*, cả với
+   *Ẩn cả 6 khối*. `sau-khoi.test.tsx`, nhóm *HNG-10 A5*.
+2. Khối ẩn im lặng khi nguồn của một cờ lỗi: giờ hẹn, sổ tiền công, thời tiết hôm nay, đề xuất N1 và N3, thứ cần mua, ghi nhanh, ngày bán. Nay gọi tên nguồn ấy.
+   `canh-bao.test.tsx`, nhóm *HNG-10*, bảy ca.
+3. Tóm tắt ghi *Đóng ngày xong 0/7 việc* cạnh phần *Đóng ngày · xong 0/4*, lại đếm ba việc của ngày mai hai lần. Nay *0/4 bước*, đúng bản mẫu; nhãn và dải vẫn bảy việc.
+4. Vào trang bằng `#neo` từ trang khác: có lúc tiêu đề dừng dưới dải số (lệch tới 18 px), và `#ky-ds` không nhận focus, vì trang cuộn lại trước khi khối kịp vẽ. Nay cuộn theo
+   chiều cao thật của trang; đo ba lượt đều cách dải 8 px, riêng `#ky-ds` ở cuối trang nên trang hết chỗ cuộn, tiêu đề vẫn nằm trọn dưới dải.
+5. Nút *Ẩn* của ghi chú rộng 40 px, nay từ 44 px.
+
+*Bằng chứng từng dòng:*
+
+- A1 — Không cuộn ngang ở 360, 390, 1280 px, sáng và tối, ba lúc; chữ chỉ 14 · 16 · 20 · 24 · 30 px; không lỗi JavaScript. Bốn bảng đối chiếu: *mười bốn khối cũ* **khớp** cả 15 dòng
+  (21 phần có mặt đúng khối, *Lời lãi* bày thẳng, `CanLamBayGio` không còn); *ngăn giữ, bỏ* **khớp** cả 13 dòng (15 nút mở đúng ngăn, năm ngăn đã bỏ không còn); *bảng cờ* **khớp** cả
+  14 dòng (26 ca *ẩn cả sáu khối* của `canh-bao.test.tsx` xanh, trang thật có mặt cờ của cả 14 dòng), riêng *mua cho mai* lấy số từ `purchase_total` chứ không đếm `supply`, vì đó là tổng
+  backend trả; *khác bản mẫu* **khớp** cả 7 dòng. Dưới 44 px còn ô vuông của checkbox (24 px, nằm trong nhãn cao 44 px) và mười cột giờ (34–37 px, lý do ở §2 khung FE).
+- A2 — Cho 27 cửa đọc lần lượt trả 500: không vỡ, dải là `–`, không khối nào thành 0 hay *Đã xong*, nguồn lỗi được gọi tên. `sessions/current` lỗi thì khung chủ quán từ chối
+  cả trang, như mọi trang khác. Đọc lại lỗi hết thì giữ nguyên bản cũ kèm giờ đọc.
+- A3 — 20 con số lúc 11:20 và 20 con số lúc 05:20 trùng phản hồi API cùng lượt đọc, gồm năm ô của dải, tiền bán, lãi, chi, tuần, bốn kênh.
+- A4 — Ở 390 px, trang cũ là commit `9535b21c` trên cùng dữ liệu:
+
+| Lúc | Trước lane | Sau lane | Còn |
+|---|---|---|---|
+| Trước giờ mở, 05:20 | 9.479 px | 3.475 px | 37% |
+| Đang bán, 08:45 | 10.969 px | 3.013–3.142 px | 27–29% |
+| Hết giờ, 11:20 | 11.966 px | 3.596 px | 30% |
+
+- A5 — Năm ô của dải, nút bút chì, Ẩn/Hiện chạy bằng bàn phím; 15 ngăn đều nhận focus khi mở và trả về đúng nút khi đóng.
+- A6 — §1, §2, §4 của khung FE viết lại theo sáu khối. Không còn hàm hay component chết của trang, trừ file `thoi-tiet-ngay.tsx` không ai gọi: chủ repo đã xoá ở cây chính, chưa commit.
+- A7 — Chờ chủ repo.
+
+[mau]: ../../docs/product/4-fe/thiet_ke/styke/quan-ly-hom-nay-ui-ux-pro-max.html
+[v3]: ../../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html
+[khung]: ../../docs/product/4-fe/01-khung-fe.md
+[api]: ../../docs/product/3-be/openapi.yaml
+[sf]: ../../master_plan/shop-facts.md
+[adr]: ../../docs/decisions.md
