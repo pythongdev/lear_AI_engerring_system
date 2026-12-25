@@ -127,14 +127,36 @@ func dung(t *testing.T) khung {
 	k.datGio(t, k.dong+2*time.Hour)
 	k.chu = k.so(t, "INSERT INTO shop.person (display_name, is_owner) VALUES ($1, true) RETURNING id", "test-chủ quán · "+t.Name())
 	k.quay = k.so(t, "INSERT INTO shop.person (display_name, is_owner) VALUES ($1, false) RETURNING id", "test-người quầy · "+t.Name())
+	if err := k.dungCa(t.Name()); err != nil {
+		t.Fatal(err)
+	}
+	return k
+}
+
+// dungCa chịu lệch đồng hồ nhỏ; chỉ trả thành công khi ca mới đã có quyền quầy tại mốc database.
+func (k khung) dungCa(tenTest string) error {
+	ctx := k.ctx
+	var batDau time.Time
 	dongCaLoi := false
 	if err := k.coVet(func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, "UPDATE shop.counter_duty SET ended_at = now() WHERE ended_at IS NULL"); err != nil {
+		var lechXa bool
+		if err := tx.QueryRow(ctx, `SELECT coalesce(max(started_at) > now() + interval '1 second', false)
+			FROM shop.counter_duty WHERE ended_at IS NULL`).Scan(&lechXa); err != nil {
+			return err
+		}
+		if lechXa {
+			dongCaLoi = true
+			return fmt.Errorf("ca đang mở bắt đầu sau mốc giao dịch quá 1 giây")
+		}
+		if _, err := tx.Exec(ctx, `UPDATE shop.counter_duty
+			SET ended_at = greatest(now(), started_at + interval '1 microsecond') WHERE ended_at IS NULL`); err != nil {
 			dongCaLoi = true
 			return err
 		}
-		_, err := tx.Exec(ctx, "INSERT INTO shop.counter_duty (person_id, started_at) VALUES ($1, now())", k.quay)
-		return err
+		// Khoảng [started_at, ended_at) cho phép ca mới bắt đầu đúng lúc ca cũ kết thúc.
+		return tx.QueryRow(ctx, `INSERT INTO shop.counter_duty (person_id, started_at)
+			VALUES ($1, greatest(now(), (SELECT max(ended_at) FROM shop.counter_duty)))
+			RETURNING started_at`, k.quay).Scan(&batDau)
 	}); err != nil {
 		if dongCaLoi {
 			var giaoDich, dongHo time.Time
@@ -143,14 +165,108 @@ func dung(t *testing.T) khung {
 				COALESCE(jsonb_agg(jsonb_build_object('id', id, 'person_id', person_id, 'started_at', started_at) ORDER BY id), '[]'::jsonb)
 				FROM shop.counter_duty WHERE ended_at IS NULL`).Scan(&giaoDich, &dongHo, &caMo)
 			if loiDoc != nil {
-				t.Fatalf("%s: đóng ca lỗi: %v; đọc đồng hồ và ca đang mở lỗi: %v", t.Name(), err, loiDoc)
+				return fmt.Errorf("%s: đóng ca lỗi: %v; đọc đồng hồ và ca đang mở lỗi: %v", tenTest, err, loiDoc)
 			}
-			t.Fatalf("%s: đóng ca lỗi: %v; transaction_timestamp=%s; clock_timestamp=%s; ca đang mở (id, person_id, started_at)=%s",
-				t.Name(), err, giaoDich, dongHo, caMo)
+			return fmt.Errorf("%s: đóng ca lỗi: %v; transaction_timestamp=%s; clock_timestamp=%s; ca đang mở (id, person_id, started_at)=%s",
+				tenTest, err, giaoDich, dongHo, caMo)
 		}
+		return err
+	}
+
+	// Không ngủ theo chênh lệch với đồng hồ Go: kiemQuay dùng now() của PostgreSQL.
+	choCtx, cancel := context.WithTimeout(ctx, 1100*time.Millisecond)
+	defer cancel()
+	nhip := time.NewTicker(5 * time.Millisecond)
+	defer nhip.Stop()
+	var dongHo time.Time
+	for {
+		if err := k.owner.QueryRow(choCtx, "SELECT clock_timestamp()").Scan(&dongHo); err != nil {
+			return fmt.Errorf("%s: chờ ca quầy có hiệu lực: %w; started_at=%s; clock_timestamp=%s", tenTest, err, batDau, dongHo)
+		}
+		if !batDau.After(dongHo) {
+			return nil
+		}
+		select {
+		case <-choCtx.Done():
+			return fmt.Errorf("%s: chờ ca quầy có hiệu lực: %w; started_at=%s; clock_timestamp=%s", tenTest, choCtx.Err(), batDau, dongHo)
+		case <-nhip.C:
+		}
+	}
+}
+
+// caiCaLech commit một ca của người khác trước khi gọi dungCa. Dọn cả mốc tương lai,
+// vì chỉ đóng ca lệch một giờ sẽ để lại max(ended_at) làm hỏng các test chạy sau.
+func (k khung) caiCaLech(t *testing.T, lech string) {
+	t.Helper()
+	nguoi := k.so(t, "INSERT INTO shop.person (display_name) VALUES ($1) RETURNING id", "test-người có ca lệch · "+t.Name())
+	var id int64
+	var mocDon time.Time
+	if err := k.coVet(func(tx pgx.Tx) error {
+		if _, err := tx.Exec(k.ctx, `UPDATE shop.counter_duty
+			SET ended_at = greatest(now(), started_at + interval '1 microsecond') WHERE ended_at IS NULL`); err != nil {
+			return err
+		}
+		if err := tx.QueryRow(k.ctx, `SELECT greatest(now(), (SELECT max(ended_at) FROM shop.counter_duty))`).Scan(&mocDon); err != nil {
+			return err
+		}
+		return tx.QueryRow(k.ctx, `INSERT INTO shop.counter_duty (person_id, started_at)
+			VALUES ($1, clock_timestamp() + $2::interval) RETURNING id`, nguoi, lech).Scan(&id)
+	}); err != nil {
 		t.Fatal(err)
 	}
-	return k
+	t.Cleanup(func() {
+		if err := k.coVet(func(tx pgx.Tx) error {
+			_, err := tx.Exec(k.ctx, `UPDATE shop.counter_duty SET started_at = $2, ended_at = $2::timestamptz + interval '1 microsecond'
+				WHERE id = $1`, id, mocDon)
+			return err
+		}); err != nil {
+			t.Errorf("dọn ca cài lệch: %v", err)
+		}
+	})
+}
+
+func TestYC15_F078_DungChiuCaMoLechNho(t *testing.T) {
+	k := dung(t)
+	k.caiCaLech(t, "200 milliseconds")
+	if err := k.dungCa(t.Name()); err != nil {
+		t.Fatal(err)
+	}
+	var dangTruc bool
+	if err := k.owner.QueryRow(k.ctx, `SELECT EXISTS (SELECT 1 FROM shop.counter_duty
+		WHERE person_id = $1 AND tstzrange(started_at, ended_at, '[)') @> now())`, k.quay).Scan(&dangTruc); err != nil {
+		t.Fatal(err)
+	}
+	if !dangTruc {
+		t.Fatal("ca mới chưa có hiệu lực theo kiemQuay")
+	}
+	tuChoi(t, k.goi(t, "GET", "/menu-combos", k.quay, nil), http.StatusForbidden, "owner_only", "")
+}
+
+func TestYC15_F078_DungTuChoiCaMoLechXa(t *testing.T) {
+	k := dung(t)
+	k.caiCaLech(t, "1 hour")
+	anhCa := func() string {
+		t.Helper()
+		var anh string
+		if err := k.owner.QueryRow(k.ctx, `SELECT coalesce(jsonb_agg(to_jsonb(d) ORDER BY id), '[]'::jsonb)
+			FROM shop.counter_duty d`).Scan(&anh); err != nil {
+			t.Fatal(err)
+		}
+		return anh
+	}
+	truoc := anhCa()
+	err := k.dungCa(t.Name())
+	if err == nil {
+		t.Fatal("ca mở lệch một giờ phải bị từ chối")
+	}
+	for _, canCo := range []string{t.Name(), "đóng ca lỗi:", "transaction_timestamp=", "clock_timestamp=", "ca đang mở (id, person_id, started_at)="} {
+		if !strings.Contains(err.Error(), canCo) {
+			t.Errorf("lời chẩn đoán thiếu %q: %v", canCo, err)
+		}
+	}
+	if sau := anhCa(); sau != truoc {
+		t.Fatalf("từ chối ca lệch xa mà dữ liệu ca đổi:\ntrước: %s\nsau: %s", truoc, sau)
+	}
 }
 
 // mon dựng một món thẳng ở database — thêm món là bước P3A-07. Món dựng ra không có thành phần nên GET /menu không

@@ -5178,11 +5178,14 @@ test của `combo` hoặc do đồng hồ — không còn do gói khác để l�
 
 *Chữa 2026-11-25 (T-381, Codex làm, Claude duyệt):* `dung` đóng ca tại `greatest(now(), started_at + 1 µs)` và mở ca mới tại mốc đóng lớn nhất, chờ tới khi ca có hiệu lực; ca mở lệch quá một giây vẫn đỏ với lời chẩn đoán. Claude trả câu dựng về bản cũ, giữ test mới: `TestYC15_F078_DungChiuCaMoLechNho` đỏ với đúng lời `counter_duty_ended_after_started_check` của finding; bản sửa xanh, `be-check` 33/33 gói. Nguyên nhân gốc của đồng hồ (cùng mốc hay chỉnh lùi) vẫn chưa đo — test nay chịu được cả hai.
 
+*Bổ sung 2026-12-24 (T-381, Claude):* bản sửa trên chỉ nằm chưa commit ở `../lean_wt/T-381` từ 2026-11-25, không nhánh nào có, nên suốt một tháng
+finding ghi đã đóng mà nhánh chung vẫn chạy bản cũ. Thấy khi soát worktree trước khi xoá; nay đã commit. Đóng một finding thì phải nêu được commit chữa nó.
+
 **Related task:**
 `T-310`
 
 **Status:**
-Closed 2026-11-25 (T-381)
+Closed 2026-12-24 (T-381; bản sửa viết 2026-11-25, tới ngày này mới vào nhánh chung)
 
 ### F-079 — Hook `commit-msg` nhận biết `--amend` bằng `ps`; nơi nào chặn `ps` thì hai ca `--amend` của test đỏ và gate đỏ giả
 
