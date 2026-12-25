@@ -267,8 +267,8 @@ khối chưa dựng thì không hiện, không để khung trống.
 
 **Phiên.** L1 · Opus high, người không viết các bước trên, sau TKY-16. **Nhận việc.**
 
-[mau]: ../docs/product/4-fe/thiet_ke/chu_quan/tong-ket/tong-ket-tuan-thang-nam.html
-[ngay]: ../docs/product/4-fe/thiet_ke/chu_quan/tong-ket/tong-ket-v2.html
+[mau]: ../docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html
+[ngay]: ../docs/product/4-fe/thiet_ke/styke/tong-ket-v2.html
 [sf]: ../master_plan/shop-facts.md
 [adr]: ../docs/decisions.md
 [khung]: ../docs/product/4-fe/01-khung-fe.md

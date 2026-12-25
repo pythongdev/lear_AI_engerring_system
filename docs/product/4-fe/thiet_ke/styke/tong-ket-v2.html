@@ -7,9 +7,9 @@
 <!--
   BẢN ĐỀ XUẤT 2026-12-25 (Claude Code, chủ repo yêu cầu). Chủ repo tự commit bản này cùng ngày (29836032). Số minh hoạ, không phải hợp đồng. Không đọc API, không lưu.
   Trang thật hôm nay (/chu-quan/tong-ket) có ba khối: Doanh thu, Món bán chạy, Hiệu suất nhân viên. Bản này đề xuất năm khối cho sổ
-  MỘT ngày bán. Từ ADR-186 trang Tổng kết có bốn kỳ, đây là kỳ Ngày; ba kỳ kia: tong-ket-tuan-thang-nam.html. Bản trước: tong-ket.html.
+  MỘT ngày bán. Từ ADR-186 trang Tổng kết có bốn kỳ, đây là kỳ Ngày; ba kỳ kia: tong-ket-tuan-thang-nam.html. Bản trước: ../chu_quan/tong-ket/tong-ket.html.
   Khối Két và đối soát còn chờ U-159, U-160 (docs/product/99-unknowns.md); các khối khác dựng ở TKY-04.
-  Khuôn, token, thang chữ và lề: ../../styke/quan-ly-hom-nay-ui-ux-pro-max.html (đã duyệt, ADR-184) và ADR-152.
+  Khuôn, token, thang chữ và lề: quan-ly-hom-nay-ui-ux-pro-max.html (đã duyệt, ADR-184) và ADR-152.
   SỐ, TÊN NGƯỜI, GIÁ MUA, TIỀN CÔNG là MINH HOẠ. Trang thật: mọi phép cộng, trừ, phần trăm dưới đây do backend trả, màn chỉ bày.
   Luật két lấy từ master_plan/shop-facts.md §6.10, §8.5 và quality/invariants.md I-021; file này không thêm luật nào.
   Route, đường gọi thật do docs/product/4-fe/01-khung-fe.md nắm (dòng /chu-quan/tong-ket).
@@ -260,7 +260,7 @@ body.show-be .can-be{display:block}
   <label><input type="checkbox" id="rong"> Màn rộng</label>
   <label><input type="checkbox" id="show-names"> Hiện tên các khối</label>
   <a href="http://localhost:3000/chu-quan/tong-ket">Trang thật đang chạy</a>
-  <a href="tong-ket.html">Bản mẫu cũ</a>
+  <a href="../chu_quan/tong-ket/tong-ket.html">Bản mẫu cũ</a>
 </div>
 
 <div class="wrap">
@@ -276,7 +276,7 @@ body.show-be .can-be{display:block}
     <div class="cong-cu"><span id="doc-luc" class="num"></span><button type="button" class="btn-o nho" id="tat-ca"></button></div>
     <div class="ngay-cu num" id="ngay-cu"></div>
     <main id="main" data-component="TrangTongKet"></main>
-    <p class="foot">Tuần này, tháng này và nguyên liệu còn trong kho xem ở <a href="../../styke/quan-ly-hom-nay-ui-ux-pro-max.html">Quản lý hôm nay</a>. Bản đề xuất, số và tên người là minh hoạ.</p>
+    <p class="foot">Tuần này, tháng này và nguyên liệu còn trong kho xem ở <a href="quan-ly-hom-nay-ui-ux-pro-max.html">Quản lý hôm nay</a>. Bản đề xuất, số và tên người là minh hoạ.</p>
   </div>
   <div class="toast" role="status" aria-live="polite" id="toast"></div>
 </div>
@@ -545,7 +545,7 @@ function kLai(){
     + (s===HOM_NAY ? `<div class="trong"><div class="o-bao"><p><b>Còn hai việc để lãi thành số thật</b></p><p>Điền tiền công ba người trả theo ngày, và ghi lượng nguyên liệu đã dùng hôm nay.</p><div class="hang-nut"><button type="button" class="btn-o nho" data-toast="Mở phần Tiền công ở Quản lý hôm nay.">Điền tiền công</button><button type="button" class="btn-o nho" data-toast="Mở Khoản chi, phần nguyên liệu.">Ghi lượng dùng</button></div></div></div>` : '')
     + phan('lai-khoan', I.list, '', 'Từng khoản', `Phần trăm tính trên tiền bán`, `<ul class="ds">${chi.map(([m,ten,t,phu],i) => `<li><span class="mau ${m}" aria-hidden="true"></span><div class="t"><b>${ten}</b><small class="num">${tien(t)}${phu ? `, ${phu}` : ''}</small></div><span class="pt num">${p[i]}%</span></li>`).join('')}${lo ? '' : `<li><span class="mau m-lai" aria-hidden="true"></span><div class="t"><b>Lãi</b><small class="num">${tien(l)}</small></div><span class="pt num">${p.at(-1)}%</span></li>`}</ul>`)
     + phan('lai-nl', I.box, '', 'Nguyên liệu tốn nhất', `${x.nl[0][0]}, ${tien(max)}`, `<ul class="ds">${top.map(([ten,q,dv,t]) => `<li><div class="t"><b>${ten}</b><small class="num">${le(q)} ${dv}</small><i class="thanh" style="width:${Math.round(t/max*100)}%"></i></div><div class="r num"><b>${tien(t)}</b></div></li>`).join('')}${dong('Các thứ còn lại','',tien(conLai))}</ul><p class="phu">Lượng dùng nhân giá mua gần nhất.</p>`)
-    + phan('lai-chi', I.coin, '', 'Khoản chi ghi trong ngày', `2 khoản, ${tien(x.xang+nghin(1906000*x.f))}`, `<ul class="ds">${dong('Mua nguyên liệu','Tiền riêng. Tính vào lãi theo lượng dùng, không theo tiền mua',tien(nghin(1906000*x.f)))}${dong('Xăng xe giao hàng','Trả từ két',tien(x.xang))}</ul><div class="hang-nut"><a class="btn-o" href="../khoan-chi/khoan-chi.html">Mở Khoản chi ngày này</a></div>`), true);
+    + phan('lai-chi', I.coin, '', 'Khoản chi ghi trong ngày', `2 khoản, ${tien(x.xang+nghin(1906000*x.f))}`, `<ul class="ds">${dong('Mua nguyên liệu','Tiền riêng. Tính vào lãi theo lượng dùng, không theo tiền mua',tien(nghin(1906000*x.f)))}${dong('Xăng xe giao hàng','Trả từ két',tien(x.xang))}</ul><div class="hang-nut"><a class="btn-o" href="../chu_quan/khoan-chi/khoan-chi.html">Mở Khoản chi ngày này</a></div>`), true);
 }
 
 /* ---------- 4. Người làm ---------- */

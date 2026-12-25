@@ -11169,7 +11169,7 @@ Như với `--apply`, commit chỉ còn trong reflog của một `HEAD` rời ha
 ## ADR-186 — Tổng kết có bốn kỳ Ngày, Tuần, Tháng, Năm; số cả kỳ cộng từ phép của một ngày; thiếu số thì nói chưa đủ, không kết luận
 
 **Status:** **Đã chốt** 2026-12-25 (Claude Code viết ở `T-575`, mức **L3**: thêm cửa đọc và một bảng). Chủ repo nhận bốn đề xuất: *"làm theo đề xuất của
-bạn"* (`master_plan/shop-facts.md` §8.6 điểm 22–25). Bản mẫu: `docs/product/4-fe/thiet_ke/chu_quan/tong-ket/tong-ket-tuan-thang-nam.html`. Mốc ở điểm 23, 24 của
+bạn"* (`master_plan/shop-facts.md` §8.6 điểm 22–25). Bản mẫu: `docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html`. Mốc ở điểm 23, 24 của
 §8.6 là số đã nhận; các vế còn lại dưới đây là thiết kế của Claude. Sửa **ADR-184** điểm 1, 6 và **ADR-149** điểm 1, **chỉ từ khi `TKY-16` xong**.
 
 **Context:** Chủ repo muốn nhìn cả quán theo tuần, tháng, năm: món, thời tiết, nguyên liệu, khách, vận hành, bài học, có nên mở rộng. `/owner-period-summary` chỉ

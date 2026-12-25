@@ -2336,7 +2336,7 @@ nhau); lời duyệt không nhắc riêng từng chỗ, nên đọc là nhận c
 **Lượt tám cùng ngày 2026-12-25 — tổng kết tuần, tháng, năm** (chủ repo, T-575, trong hội thoại; chưa có xác nhận lời đến từ chủ quán). Lời mở:
 *"làm tổng kết theo tuần và tháng thống món nào ngon thời tiết tháng ngueyen liệu để tôi nhìn tông quan quán trong tuần tháng năm … làm sao để vận
 hành tuán trơn tru bai học kinh nghiệm nên mở rong như nào khách hàng là ai nhu cầu như nào quán cần cai thiện gì"*. Claude đưa bản mẫu
-`docs/product/4-fe/thiet_ke/chu_quan/tong-ket/tong-ket-tuan-thang-nam.html` kèm bốn câu cần chọn; trả lời: *"Bốn câu cần bạn chọn làm theo đề xuất
+`docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html` kèm bốn câu cần chọn; trả lời: *"Bốn câu cần bạn chọn làm theo đề xuất
 của bạn"*. Bốn điều được nhận, theo đúng câu Claude viết lúc hỏi:
 
 22. **Gom Ngày, Tuần, Tháng, Năm vào trang Tổng kết**; Quản lý hôm nay chỉ giữ một dòng tóm tắt. Thay điểm 2 và vế tuần, tháng của điểm 21.
