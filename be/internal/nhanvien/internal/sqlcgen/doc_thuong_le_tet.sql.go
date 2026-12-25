@@ -12,7 +12,7 @@ import (
 )
 
 const docThuongLeTet = `-- name: DocThuongLeTet :many
-SELECT id, amount_vnd, paid_date
+SELECT id, amount_vnd, paid_date, spread_days
 FROM holiday_bonus
 WHERE worker_person_id = $1
   AND paid_date >= $2::date
@@ -27,9 +27,10 @@ type DocThuongLeTetParams struct {
 }
 
 type DocThuongLeTetRow struct {
-	ID        int64
-	AmountVnd int64
-	PaidDate  pgtype.Date
+	ID         int64
+	AmountVnd  int64
+	PaidDate   pgtype.Date
+	SpreadDays int32
 }
 
 func (q *Queries) DocThuongLeTet(ctx context.Context, arg DocThuongLeTetParams) ([]DocThuongLeTetRow, error) {
@@ -41,7 +42,12 @@ func (q *Queries) DocThuongLeTet(ctx context.Context, arg DocThuongLeTetParams) 
 	var items []DocThuongLeTetRow
 	for rows.Next() {
 		var i DocThuongLeTetRow
-		if err := rows.Scan(&i.ID, &i.AmountVnd, &i.PaidDate); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.AmountVnd,
+			&i.PaidDate,
+			&i.SpreadDays,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

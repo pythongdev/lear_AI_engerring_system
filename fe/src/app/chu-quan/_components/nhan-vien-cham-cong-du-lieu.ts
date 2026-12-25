@@ -13,7 +13,7 @@ export function chuSoCong(rows: OCong[], thang = "") {
   return `${song} ngày có công${thang}${huy ? ` · ${huy} ô đã huỷ` : ""}`;
 }
 export const canDocLaiCong = (f: ApiFailure) => f.kind !== "rejected" || [
-  "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "person_not_found",
+  "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "person_not_found", "holiday_bonus_not_found",
 ].includes(f.code);
 
 export function useChamCongThang(from: string, to: string, worker_person_id: number) {
@@ -25,8 +25,8 @@ export function useChamCongThang(from: string, to: string, worker_person_id: num
   } });
 }
 
-// Dùng cho ba lệnh NV-10: phân biệt kết quả ghi với lần đọc lại, không lấy phản hồi ghi để vá cache.
-export function useGhiNhanVien<B, R>(key: "attendance-days" | "staff-profiles", gui: (body: B) => Promise<ApiResult<R>>) {
+// Dùng cho ba lệnh NV-10 và cửa thưởng (T-563): phân biệt kết quả ghi với lần đọc lại, không lấy phản hồi ghi để vá cache.
+export function useGhiNhanVien<B, R>(key: "attendance-days" | "staff-profiles" | "staff-payments", gui: (body: B) => Promise<ApiResult<R>>) {
   const qc = useQueryClient();
   return useMutation({ retry: false, mutationFn: async (body: B) => {
     const ketQua = await gui(body);

@@ -89,7 +89,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TQ3-21 **Chưa có cửa đọc tiền nguyên liệu và lời lãi của một ngày** — L2 · Opus high (BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-19, TQ3-20, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-21)
 - [ ] TQ3-22 **Con người chưa có giờ về, tiền công gợi ý và chỗ nhập** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-04, TQ3-19, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-22)
 - [ ] TQ3-23 **Quản lý hôm nay chưa có tiền nguyên liệu và khối *Lời lãi trong ngày*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-21, TQ3-22, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog-quan-ly-ngay.md#tq3-23)
-- [ ] T-563 **App chưa có chỗ ghi tiền thưởng, nên lãi ngày không trừ được khoản ấy** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), Claude test trước, sau TQ3-20, trước TQ3-21, mở 2026-12-24 ở TQ3-17 · [chi tiết](#t-563)
+- [x] T-563 **App chưa có chỗ ghi tiền thưởng, nên lãi ngày không trừ được khoản ấy** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), Claude test trước, sau TQ3-20, trước TQ3-21, mở 2026-12-24 ở TQ3-17 · [chi tiết](#t-563)
 - [ ] TQ3-16 **Quản lý hôm nay chưa được nghiệm thu so với v3** — L1 · Sonnet high, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog-quan-ly-ngay.md#tq3-16)
 
 - [ ] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463)
@@ -369,6 +369,17 @@ có từ trước, nhưng app chỉ đọc nó qua `GET /staff-payments`, chưa 
 - A3 — Chỗ ghi ở hồ sơ người làm tại `/chu-quan/nhan-vien`, 390 px. Test.
 
 **Chưa rõ.** Tạm ứng cũng chưa có cửa ghi; chủ repo chưa hỏi, nên hỏi trước khi làm kèm.
+
+**Đã làm 2026-12-25** (Claude viết; phiên phụ `duyet` duyệt, không lỗi chặn. Sau lượt duyệt chỉ đổi chỗ câu báo *Đã ghi thưởng* ở FE và thêm
+`spread_days` vào danh sách cột của `db/scenario/yc.sql`).
+
+| Acceptance | Bằng chứng |
+|---|---|
+| A1 | `TestI028_T563_HinhKhoanThuongTruocQuyen` · `TestI028_T563_ChuQuanGhiSuaThuongCoVet`; ca vết `holiday_bonus` ở `be/internal/don/vet_cua_test.go`; `db/tests/t563_bonus_spread_days.sql` |
+| A2 | `TestI021_T563_ThuongTruKetNgayTraCaKhoanVaKhoaSauDoiSoat` · `db/tests/i028_advance_and_bonus_name_a_worker.sql` |
+| A3 | `fe/src/app/chu-quan/nhan-vien/nhan-vien-thuong.test.tsx` (14 ca); đo ở 390 px sáng và tối |
+
+**Chưa có test:** bước lùi của migration từ chối khi đã có khoản chia nhiều ngày.
 
 <a id="t-555"></a>
 ### T-555 — Bỏ trang Tổng quan cũ, `/chu-quan` chuyển thẳng sang Quản lý hôm nay

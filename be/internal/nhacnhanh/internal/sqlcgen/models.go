@@ -315,6 +315,7 @@ type HolidayBonu struct {
 	PaidDate       pgtype.Date
 	PersonID       int64
 	CreatedAt      pgtype.Timestamptz
+	SpreadDays     int32
 }
 
 type HourlyRate struct {

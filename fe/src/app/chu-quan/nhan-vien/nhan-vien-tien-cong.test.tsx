@@ -10,7 +10,7 @@ type Reply = { status: number; body: unknown };
 const payments: K["StaffPayments"] = {
   advances: [{ staff_advance_id: 1, paid_date: "2026-12-01", amount_vnd: 123456, approver_person_id: 1 },
     { staff_advance_id: 2, paid_date: "2026-12-02", amount_vnd: 654321, approver_person_id: 1 }],
-  holiday_bonuses: [{ holiday_bonus_id: 1, paid_date: "2026-12-03", amount_vnd: 78901 }],
+  holiday_bonuses: [{ holiday_bonus_id: 1, paid_date: "2026-12-03", amount_vnd: 78901, spread_days: 1 }],
 };
 const day = (id: number, extra: Partial<K["AttendanceDay"]> = {}): K["AttendanceDay"] => ({
   attendance_day_id: id, worker_person_id: 3, worker_name: "Hoa", work_date: `2026-12-0${id}`,

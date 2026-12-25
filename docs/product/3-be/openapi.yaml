@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.135.0
+  version: 0.136.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -4179,6 +4179,72 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /holiday-bonuses:
+    post:
+      operationId: createHolidayBonus
+      tags: [nhanvien]
+      summary: Chủ quán ghi một khoản thưởng cho người làm.
+      description: |
+        Lớp chu_quan (T-563, ADR-182 điểm 6, 7); cửa nhanvien/ghi_thuong. Kiểm hình trước quyền, sai trả invalid_request ở trường sai.
+        Người không có trả person_not_found (404); người là chủ quán trả invalid_request field worker_person_id; paid_date sau hôm nay
+        theo giờ quán trả invalid_request field paid_date. Khoản trừ két bán hàng của paid_date, cả khoản (I-021, I-028), nên ngày đã
+        đối soát trả sale_day_reconciled (409). spread_days chỉ đổi lãi ngày.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WriteHolidayBonus'
+      responses:
+        '201':
+          description: Khoản thưởng vừa ghi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HolidayBonus'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /holiday-bonuses/{holiday_bonus_id}:
+    put:
+      operationId: updateHolidayBonus
+      tags: [nhanvien]
+      summary: Chủ quán sửa một khoản thưởng, có lý do vào vết.
+      description: |
+        Lớp chu_quan (T-563, ADR-182 điểm 6, 7); cửa nhanvien/sua_thuong. Thay cả bốn ô; giữ người ghi lần đầu, không xoá.
+        Từ chối như createHolidayBonus; khoản không có trả holiday_bonus_not_found (404). Đổi số tiền hay ngày trả thì ngày cũ và ngày
+        mới đều phải chưa đối soát, nếu không trả sale_day_reconciled (409); chỉ đổi số ngày chia hay người nhận thì được cả khi ngày
+        trả đã đối soát, vì két không đổi. Gửi đúng các số đang có trả 200, không ghi vết.
+      parameters:
+        - name: holiday_bonus_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateHolidayBonus'
+      responses:
+        '200':
+          description: Khoản thưởng sau khi sửa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HolidayBonus'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /staff-payments:
     get:
       operationId: listStaffPayments
@@ -4190,8 +4256,8 @@ paths:
         from và to bắt buộc là ngày YYYY-MM-DD, thiếu hoặc sai trả field tương ứng;
         to trước from trả field=to. Khoảng gồm cả hai đầu. Không phiên trả unauthenticated,
         người không phải chủ quán trả owner_only. Mỗi mảng xếp paid_date rồi id tăng dần,
-        rỗng trả []. Số tiền nguyên VND đọc từ bảng; không tổng, không cộng thành lương,
-        không cửa ghi (C26, C33 còn mở).
+        rỗng trả []. Số tiền nguyên VND đọc từ bảng; không tổng, không cộng thành lương.
+        Tạm ứng chưa có cửa ghi; thưởng ghi ở createHolidayBonus.
       parameters:
         - name: worker_person_id
           in: query
@@ -12016,7 +12082,7 @@ components:
     HolidayBonus:
       type: object
       additionalProperties: false
-      required: [holiday_bonus_id, amount_vnd, paid_date]
+      required: [holiday_bonus_id, amount_vnd, paid_date, spread_days]
       properties:
         holiday_bonus_id:
           type: integer
@@ -12027,6 +12093,61 @@ components:
         paid_date:
           type: string
           format: date
+        spread_days:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 366
+          description: Khoản chia cho mấy ngày kể từ paid_date khi tính lãi ngày; 1 là tính hết vào ngày trả.
+    WriteHolidayBonus:
+      type: object
+      required: [worker_person_id, amount_vnd, paid_date]
+      properties:
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        amount_vnd:
+          type: integer
+          format: int64
+          minimum: 1
+        paid_date:
+          type: string
+          format: date
+          description: Ngày trả; két của ngày này trừ cả khoản.
+        spread_days:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 366
+          description: Chia khoản cho mấy ngày kể từ paid_date khi tính lãi ngày; bỏ trống là 1.
+    UpdateHolidayBonus:
+      type: object
+      required: [worker_person_id, amount_vnd, paid_date, spread_days, reason]
+      properties:
+        worker_person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        amount_vnd:
+          type: integer
+          format: int64
+          minimum: 1
+        paid_date:
+          type: string
+          format: date
+          description: Ngày trả; két của ngày này trừ cả khoản.
+        spread_days:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 366
+          description: Như WriteHolidayBonus.
+        reason:
+          maxLength: 500
+          type: string
+          minLength: 1
+          description: Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa.
     StaffPayments:
       type: object
       additionalProperties: false
@@ -13667,6 +13788,7 @@ components:
         - staff_review_hidden
         - staff_note_not_found
         - staff_note_hidden
+        - holiday_bonus_not_found
         - assigned_task_not_found
         - person_not_found
         - assigned_task_hidden
@@ -13845,6 +13967,7 @@ components:
         staff_review_hidden: 409
         staff_note_not_found: 404
         staff_note_hidden: 409
+        holiday_bonus_not_found: 404
         assigned_task_not_found: 404
         person_not_found: 404
         assigned_task_hidden: 409
@@ -14882,10 +15005,11 @@ x-constraint-errors:
   dining_table_label_key: internal
   dining_table_label_not_blank_check: internal
   dining_table_pkey: internal
-  holiday_bonus_person_fkey: unreviewed
+  holiday_bonus_person_fkey: internal
   holiday_bonus_pkey: internal
-  holiday_bonus_positive_amount_check: unreviewed
-  holiday_bonus_worker_person_fkey: unreviewed
+  holiday_bonus_positive_amount_check: internal
+  holiday_bonus_spread_days_range_check: internal
+  holiday_bonus_worker_person_fkey: internal
   menu_component_base_price_non_negative_check: invalid_request
   menu_component_name_key: menu_component_name_conflict
   menu_component_name_not_blank_check: invalid_request

@@ -892,6 +892,19 @@ var cacCaVet = []caVet{
 			canDat(t, c.post(t, fmt.Sprintf("/staff-reviews/%d/hiding", id), c.chu, map[string]any{}), 200)
 		}}
 	}},
+	{"nhanvien/sua_thuong", func(t *testing.T, c canh) dichVet {
+		c.srv = nhanvienSrv(t, c)
+		worker := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		than := map[string]any{"worker_person_id": worker, "amount_vnd": 50000, "paid_date": "2025-10-24", "spread_days": 1}
+		created := c.post(t, "/holiday-bonuses", c.chu, than)
+		canDat(t, created, 201)
+		id := created.so(t, "holiday_bonus_id")
+		than["spread_days"], than["reason"] = 5, "chia thưởng kiểm vết"
+		return dichVet{"holiday_bonus", id, c.chu, "spread_days", float64(1), float64(5), func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/holiday-bonuses/%d", id), c.chu, than)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
 	{"nhanvien/an_ghi_chu", func(t *testing.T, c canh) dichVet {
 		c.srv = nhanvienSrv(t, c)
 		worker := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())

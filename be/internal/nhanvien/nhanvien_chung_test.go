@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"banhcuon/be/internal/ket"
 	"banhcuon/be/internal/middleware"
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/nhanvien"
@@ -69,6 +70,7 @@ func nvSetup(t *testing.T, tag string) nvEnv {
 	e.r = gin.New()
 	e.r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(pool)))
 	nhanvien.Routes(e.r, nhanvien.NewService(pool))
+	ket.Routes(e.r, ket.NewService(pool)) // T-563: két của ngày trả thưởng
 	e.sessions = map[int64]string{e.chu: testhelper.Session(t, e.chu), e.worker: testhelper.Session(t, e.worker), e.worker2: testhelper.Session(t, e.worker2)}
 	return e
 }

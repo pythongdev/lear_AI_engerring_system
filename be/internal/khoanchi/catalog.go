@@ -3,6 +3,7 @@ package khoanchi
 import (
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/authz"
+	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/nguyenlieu"
 	"banhcuon/be/internal/vongdoi"
 	"context"
@@ -264,7 +265,7 @@ func (s *Service) XoaKhoan(ctx context.Context, actor, id int64, reason string) 
 			return notFound(err, apierr.CodeExpenseNotFound)
 		}
 		// Chủ repo 2026-10-24: cả tiền riêng cũng không xoá ngày đã đối soát.
-		if err = khoaNgay(ctx, tx, []string{cu.PaidDate}); err != nil {
+		if err = ngayban.KhoaChuaKy(ctx, tx, cu.PaidDate); err != nil {
 			return err
 		}
 		return vongdoi.CoVet(ctx, tx, reason, func() error { return repo.xoa(ctx, id) })

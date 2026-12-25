@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// NV-08 (ADR-150 điểm 8, 9): đọc tạm ứng và thưởng lễ Tết theo người và khoảng ngày; không tổng, không cửa ghi.
+// NV-08 (ADR-150 điểm 8, 9): đọc tạm ứng và thưởng lễ Tết theo người và khoảng ngày; không tổng.
 func TestQC14_NV08_HinhKhoanCuaNguoiTruocQuyenVaDatabase(t *testing.T) {
 	nvShapeBeforeAuth(t, []struct{ method, path, body, field string }{
 		{"GET", "/staff-payments?from=2191-12-01&to=2191-12-31", "", "worker_person_id"},
@@ -70,8 +70,8 @@ INSERT INTO holiday_bonus(worker_person_id,amount_vnd,paid_date) VALUES
 	if len(bonuses) != 1 {
 		t.Fatalf("thưởng gồm cả ngày cuối khoảng, bỏ ngày sau: %s", top["holiday_bonuses"])
 	}
-	b := nvObject(t, bonuses[0], "holiday_bonus_id", "amount_vnd", "paid_date")
-	if string(b["amount_vnd"]) != "2000000" || string(b["paid_date"]) != `"2191-12-31"` {
+	b := nvObject(t, bonuses[0], "holiday_bonus_id", "amount_vnd", "paid_date", "spread_days")
+	if string(b["amount_vnd"]) != "2000000" || string(b["paid_date"]) != `"2191-12-31"` || string(b["spread_days"]) != "1" {
 		t.Fatalf("thưởng: %s", bonuses[0])
 	}
 	// Khoảng rỗng: hai mảng [] chứ không null.

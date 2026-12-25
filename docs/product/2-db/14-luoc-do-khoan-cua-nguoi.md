@@ -9,6 +9,8 @@ thuộc file migration
 File này giữ **ý định, lý do và ánh xạ** sang `I-028` / `YC-31` / `YC-32`; tên bảng và tên ràng
 buộc chỉ để trỏ, không chép kiểu hay điều kiện thành bản thứ hai (**F-001**). Hai bản lệch ⇒ một dòng `F-XXX`.
 
+*Lát sau thêm cột `spread_days` cho `holiday_bonus` (T-563, 2026-12-25): [47-luoc-do-thuong-chia-ngay.md](47-luoc-do-thuong-chia-ngay.md).*
+
 **File này KHÔNG sở hữu:**
 - **lời chủ quán** — `master_plan/shop-facts.md` §8.7; chỉ trỏ, không chép lời;
 - **mệnh đề và tầng bảo vệ** — `quality/invariants.md` `I-028` và

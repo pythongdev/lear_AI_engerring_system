@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/middleware"
@@ -15,6 +16,8 @@ func Routes(r *gin.Engine, s *Service) {
 	h := handler{s}
 	r.GET("/staff-profiles", h.docHoSo)
 	r.GET("/staff-payments", h.docKhoanCuaNguoi)
+	r.POST("/holiday-bonuses", h.ghiThuong)
+	r.PUT("/holiday-bonuses/:holiday_bonus_id", h.suaThuong)
 	r.PUT("/people/:person_id/start-date", h.suaNgayBatDau)
 	r.GET("/staff-reviews", h.docDanhGia)
 	r.POST("/staff-reviews", h.themDanhGia)
@@ -71,6 +74,76 @@ func (h handler) docKhoanCuaNguoi(c *gin.Context) {
 		return
 	}
 	out, err := h.svc.DocKhoanCuaNguoi(c.Request.Context(), nguoi(c), id, tu, den)
+	tra(c, out, err)
+}
+
+// docYeuCauThuong kiểm hình trước quyền; sửa thì mọi ô bắt buộc và có lý do, ghi thì số ngày chia bỏ trống là 1.
+func docYeuCauThuong(c *gin.Context, sua bool) (p YeuCauThuong, reason string, ok bool) {
+	var raw struct {
+		WorkerPersonID json.RawMessage `json:"worker_person_id"`
+		AmountVnd      json.RawMessage `json:"amount_vnd"`
+		PaidDate       json.RawMessage `json:"paid_date"`
+		SpreadDays     json.RawMessage `json:"spread_days"`
+		Reason         json.RawMessage `json:"reason"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &raw) {
+		return
+	}
+	if json.Unmarshal(raw.WorkerPersonID, &p.WorkerPersonID) != nil || p.WorkerPersonID <= 0 {
+		sai(c, "worker_person_id")
+		return
+	}
+	if json.Unmarshal(raw.AmountVnd, &p.AmountVnd) != nil || p.AmountVnd <= 0 {
+		sai(c, "amount_vnd")
+		return
+	}
+	if json.Unmarshal(raw.PaidDate, &p.PaidDate) != nil {
+		sai(c, "paid_date")
+		return
+	}
+	if d, err := time.Parse("2006-01-02", p.PaidDate); err != nil || d.Year() < 1 || d.Format("2006-01-02") != p.PaidDate {
+		sai(c, "paid_date")
+		return
+	}
+	if len(raw.SpreadDays) == 0 && !sua {
+		p.SpreadDays = 1
+	} else if json.Unmarshal(raw.SpreadDays, &p.SpreadDays) != nil || p.SpreadDays < 1 || p.SpreadDays > TranNgayChiaThuong {
+		sai(c, "spread_days")
+		return
+	}
+	if sua {
+		if json.Unmarshal(raw.Reason, &reason) != nil {
+			sai(c, "reason")
+			return
+		}
+		reason = strings.TrimSpace(reason)
+		if reason == "" || utf8.RuneCountInString(reason) > 500 || strings.ContainsRune(reason, 0) {
+			sai(c, "reason")
+			return
+		}
+	}
+	return p, reason, true
+}
+
+func (h handler) ghiThuong(c *gin.Context) {
+	p, _, ok := docYeuCauThuong(c, false)
+	if !ok {
+		return
+	}
+	out, err := h.svc.GhiThuong(c.Request.Context(), nguoi(c), p)
+	traMa(c, 201, out, err)
+}
+
+func (h handler) suaThuong(c *gin.Context) {
+	id, ok := maDuongDan(c, "holiday_bonus_id")
+	if !ok {
+		return
+	}
+	p, reason, ok := docYeuCauThuong(c, true)
+	if !ok {
+		return
+	}
+	out, err := h.svc.SuaThuong(c.Request.Context(), nguoi(c), id, p, reason)
 	tra(c, out, err)
 }
 

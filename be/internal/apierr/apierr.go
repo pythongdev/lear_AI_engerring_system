@@ -77,6 +77,7 @@ const (
 	CodeStaffReviewHidden              Code = "staff_review_hidden"
 	CodeStaffNoteNotFound              Code = "staff_note_not_found"
 	CodeStaffNoteHidden                Code = "staff_note_hidden"
+	CodeHolidayBonusNotFound           Code = "holiday_bonus_not_found"
 
 	CodeAssignedTaskNotFound    Code = "assigned_task_not_found"
 	CodePersonNotFound          Code = "person_not_found"
@@ -274,6 +275,7 @@ var statusOf = map[Code]int{
 	CodeStaffReviewHidden:              409,
 	CodeStaffNoteNotFound:              404,
 	CodeStaffNoteHidden:                409,
+	CodeHolidayBonusNotFound:           404,
 
 	CodeAssignedTaskNotFound:          404,
 	CodePersonNotFound:                404,

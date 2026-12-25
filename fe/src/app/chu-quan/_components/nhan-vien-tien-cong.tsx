@@ -1,10 +1,12 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
 import { lienKetCham, ngayHien, ngayVietNam } from "./nhan-vien-hien-thi";
 import { useKhoanNhanVien, useNgayCongTrongKy, useSoTienCongTrongKy } from "./nhan-vien-tien-cong-du-lieu";
+import { SuaThuong, ThemThuong } from "./nhan-vien-thuong";
 import { TrangThaiDocNhanVien } from "./nhan-vien-tien-cong-trang-thai";
 
 type SoTienCong = components["schemas"]["WageBook"];
@@ -27,16 +29,34 @@ function SoTienCongNguoi({ so, nguoi }: { so: SoTienCong; nguoi: number }) {
   </>;
 }
 
+/** Ngày cuối của một tháng YYYY-MM theo lịch. */
+const cuoiThang = (thang: string) => { const [y, m] = thang.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+const doiThang = (thang: string, buoc: number) => { const [y, m] = thang.split("-").map(Number); return new Date(Date.UTC(y, m - 1 + buoc, 1)).toISOString().slice(0, 7); };
+
 export function TienCong({ nguoi }: { nguoi: number }) {
   const id = useId();
-  const to = ngayVietNam(new Date());
-  const from = `${to.slice(0, 7)}-01`;
+  const [baoThuong, setBaoThuong] = useState("");
+  const homNay = ngayVietNam(new Date());
+  // Thưởng ghi hay sửa được cho ngày trả đã qua, nên phải xem được tháng cũ (T-563); mặc định là tháng này.
+  const [thang, setThang] = useState(homNay.slice(0, 7));
+  const thangNay = thang === homNay.slice(0, 7);
+  const from = `${thang}-01`, to = thangNay ? homNay : cuoiThang(thang);
+  const dongBao = useRef<HTMLParagraphElement>(null);
+  const daGhiThuong = (chu: string, ngayTra: string) => { setBaoThuong(chu); setThang(ngayTra.slice(0, 7)); };
+  // Đổi tháng thì nút mở ngăn bị gỡ trong lúc đọc, nên focus về câu báo thay vì rơi về body.
+  useEffect(() => { if (document.activeElement === document.body) dongBao.current?.focus(); }, [thang, baoThuong]);
+  const chuyen = (buoc: number) => { setBaoThuong(""); setThang(doiThang(thang, buoc)); };
   const cong = useNgayCongTrongKy(from, to, nguoi);
   const khoan = useKhoanNhanVien(from, to, nguoi);
   const so = useSoTienCongTrongKy(from, to);
   const soNgay = cong.data?.attendance_days.filter((o) => o.worker_person_id === nguoi && o.cancelled_at === null).length;
   return <section aria-labelledby={id} className="space-y-3">
     <h3 id={id} className="text-base font-semibold">Tiền công</h3>
+    <div className="flex items-center justify-between gap-2">
+      <Button variant="outline" size="icon" className="size-11" aria-label="Kỳ tháng trước" onClick={() => chuyen(-1)}><ChevronLeft aria-hidden="true" /></Button>
+      <p className="font-medium">Tháng {thang.slice(5)}/{thang.slice(0, 4)}</p>
+      <Button variant="outline" size="icon" className="size-11" aria-label="Kỳ tháng sau" disabled={thangNay} onClick={() => chuyen(1)}><ChevronRight aria-hidden="true" /></Button>
+    </div>
     <p className="text-sm text-muted-foreground">Kỳ {ngayHien(from).slice(0, 5)}–{ngayHien(to)} · Chỉ chủ quán xem.</p>
     <section aria-label="Ngày công" className="space-y-2">
       <h4 className="font-medium">Ngày công</h4>
@@ -51,6 +71,8 @@ export function TienCong({ nguoi }: { nguoi: number }) {
       <a className={`${lienKetCham} text-primary underline underline-offset-4`} href="/chu-quan/hom-nay">Điền tiền công ở trang Hôm nay, khối Cuối buổi</a>
     </section>
     <section aria-label="Tạm ứng và thưởng lễ Tết" className="space-y-3">
+      {/* Đứng ngoài khối đọc: đổi sang tháng chưa đọc được vẫn phải thấy khoản đã lưu. */}
+      {baoThuong && <p ref={dongBao} tabIndex={-1} role="status">{baoThuong}</p>}
       <TrangThaiDocNhanVien query={khoan} docLai={false} />
       {khoan.data && <div className="grid gap-4 sm:grid-cols-2">
         <section aria-label="Tạm ứng" className="space-y-2">
@@ -62,8 +84,12 @@ export function TienCong({ nguoi }: { nguoi: number }) {
         <section aria-label="Thưởng lễ Tết" className="space-y-2">
           <h4 className="font-medium">Thưởng lễ Tết</h4>
           {khoan.data.holiday_bonuses.length === 0 ? <p>Không có khoản nào trong kỳ.</p> : <ul className="space-y-2">
-            {khoan.data.holiday_bonuses.map((k) => <li key={k.holiday_bonus_id}>{ngayHien(k.paid_date)} · <span className="tabular-nums">{k.amount_vnd.toLocaleString("vi-VN")} đ</span></li>)}
+            {khoan.data.holiday_bonuses.map((k) => <li key={k.holiday_bonus_id} className="flex min-h-11 items-center justify-between gap-2">
+              <span>{ngayHien(k.paid_date)} · <span className="tabular-nums">{k.amount_vnd.toLocaleString("vi-VN")} đ</span>{k.spread_days > 1 && ` · chia ${k.spread_days} ngày`}</span>
+              <SuaThuong khoan={k} nguoi={nguoi} nhom={so.data?.people ?? []} bao={daGhiThuong} />
+            </li>)}
           </ul>}
+          <ThemThuong nguoi={nguoi} homNay={homNay} bao={daGhiThuong} />
         </section>
       </div>}
     </section>

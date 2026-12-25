@@ -1398,6 +1398,7 @@ buổi ⇒ vào hạng tử *chi từ két* của **một** ngày bán, không n
 *Viết ở P2A-01, 2026-09-30, Claude Code — từ lời chủ quán `C28` · `C29` (2026-09-25). Một chỗ suy ra
 ghi rõ ở mục Why; câu *tiền lấy từ đâu* mở thành **U-067** cùng lượt.*
 *Thêm vế thứ năm ở T-125, 2026-10-01 — từ lời đóng `U-067`; **ADR-074**.*
+*Thêm 2026-12-25 (T-563, ADR-182 điểm 6, 7): khoản thưởng mang số ngày chia, chỉ để tính lãi ngày; két vẫn trừ cả khoản ở đúng ngày trả, nên vế thứ năm không đổi.*
 
 ### I-029 — Mỗi khoản chi đọc ra được LOẠI · SỐ TIỀN · NGÀY · AI GHI; tiền nguyên liệu được ghi theo mục, lương ở luồng người làm
 

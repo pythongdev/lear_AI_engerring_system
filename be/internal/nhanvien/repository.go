@@ -60,9 +60,29 @@ func (r repository) docKhoanCuaNguoi(ctx context.Context, worker int64, tu, den 
 	for _, row := range bonuses {
 		out.HolidayBonuses = append(out.HolidayBonuses, HolidayBonus{
 			HolidayBonusID: row.ID, AmountVnd: row.AmountVnd, PaidDate: row.PaidDate.Time.Format("2006-01-02"),
+			SpreadDays: row.SpreadDays,
 		})
 	}
 	return out, nil
+}
+
+func (r repository) khoaThuong(ctx context.Context, id int64) (YeuCauThuong, error) {
+	row, err := r.q.KhoaThuong(ctx, id)
+	if err != nil {
+		return YeuCauThuong{}, err
+	}
+	return YeuCauThuong{
+		WorkerPersonID: row.WorkerPersonID, AmountVnd: row.AmountVnd,
+		PaidDate: row.PaidDate.Time.Format("2006-01-02"), SpreadDays: row.SpreadDays,
+	}, nil
+}
+
+func (r repository) ghiThuong(ctx context.Context, p YeuCauThuong) (int64, error) {
+	return r.q.GhiThuong(ctx, sqlcgen.GhiThuongParams{WorkerPersonID: p.WorkerPersonID, AmountVnd: p.AmountVnd, Column3: p.PaidDate, SpreadDays: p.SpreadDays})
+}
+
+func (r repository) suaThuong(ctx context.Context, id int64, p YeuCauThuong) error {
+	return r.q.SuaThuong(ctx, sqlcgen.SuaThuongParams{ID: id, WorkerPersonID: p.WorkerPersonID, AmountVnd: p.AmountVnd, Column4: p.PaidDate, SpreadDays: p.SpreadDays})
 }
 
 func (r repository) khoaNhanVien(ctx context.Context, id int64, field string) error {

@@ -10,6 +10,8 @@ sql:
       - internal/nhanvien/sql/an_danh_gia
       - internal/nhanvien/sql/them_ghi_chu
       - internal/nhanvien/sql/an_ghi_chu
+      - internal/nhanvien/sql/ghi_thuong
+      - internal/nhanvien/sql/sua_thuong
     gen:
       go:
         package: sqlcgen

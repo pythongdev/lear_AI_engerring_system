@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**T-563 (2026-12-25, Claude Code, ADR-182 điểm 6, 7):** tăng MINOR `0.135.0` → `0.136.0`. Thêm `POST /holiday-bonuses` (`createHolidayBonus`) và `PUT /holiday-bonuses/{holiday_bonus_id}` (`updateHolidayBonus`), lớp `chu_quan`; mã `holiday_bonus_not_found` (404). `HolidayBonus` thêm `spread_days`. Năm tên ràng buộc của `holiday_bonus` đã duyệt: cửa chặn trước từng ca nên đều `internal`.
+
 **TQ3-20 (2026-12-25, Claude Code, ADR-182 điểm 5–7, 10):** tăng MINOR `0.134.0` → `0.135.0`. Thêm `GET /monthly-expenses` (`getMonthlyExpenses`, chỉ đọc), `PUT /expense-categories/{expense_category_id}/billed-monthly` (`setExpenseCategoryBilledMonthly`) và `PUT /expenses/{expense_id}/allocation` (`updateExpenseAllocation`, đi cùng cửa ghi `khoanchi/sua`), đều lớp `chu_quan`. `ExpenseCategory` thêm `billed_monthly`; `Expense` thêm `bill_month`, `spread_days`; ba thân ghi nhận thêm các trường ấy, đều bỏ trống được, và sửa khoản mà không gửi thì giữ số cũ. Không thêm mã lỗi.
 
 **TQ3-19 (2026-12-25, Claude Code, ADR-182 điểm 1–4):** tăng MINOR `0.133.0` → `0.134.0`. Thêm sáu đường lớp `chu_quan`: `PUT /attendance-days/{attendance_day_id}/left-at`, `GET` · `POST /hourly-rates`, `PUT /hourly-rates/{hourly_rate_id}`, `POST /hourly-rates/{hourly_rate_id}/voiding`, `GET /day-wages/{work_date}`; hai mã `hourly_rate_exists` (409), `hourly_rate_not_found` (404). `ArrivalNotice` và `AttendanceDay` thêm trường `leave_at`, `left_at`; `SendArrivalNotice` nhận `leave_at` tuỳ chọn, nên client cũ gửi như trước vẫn đúng. Mười hai tên ràng buộc của lát DB đã duyệt.

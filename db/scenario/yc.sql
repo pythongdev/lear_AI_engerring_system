@@ -852,7 +852,7 @@ BEGIN
   PERFORM pg_temp.yc_khong_cho('YC-32', 'cất sẵn loại thưởng ngày đông khách',
     $d$(SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns
       WHERE table_schema = 'shop' AND table_name = 'holiday_bonus') =
-      ARRAY['id','worker_person_id','amount_vnd','paid_date','person_id','created_at']$d$, 'không cột loại thưởng');
+      ARRAY['id','worker_person_id','amount_vnd','paid_date','person_id','created_at','spread_days']$d$, 'không cột loại thưởng');
   PERFORM pg_temp.yc_khong_cho('YC-32', 'gắn khoản thưởng rời két vào ngày bán khác ngày khai',
     $d$NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'shop'
       AND table_name = 'holiday_bonus' AND column_name = 'sale_date')$d$,

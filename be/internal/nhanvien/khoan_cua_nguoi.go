@@ -19,6 +19,7 @@ type HolidayBonus struct {
 	HolidayBonusID int64  `json:"holiday_bonus_id"`
 	AmountVnd      int64  `json:"amount_vnd"`
 	PaidDate       string `json:"paid_date"`
+	SpreadDays     int32  `json:"spread_days"`
 }
 
 type StaffPayments struct {

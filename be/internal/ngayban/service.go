@@ -3,6 +3,7 @@ package ngayban
 
 import (
 	"context"
+	"sort"
 	"time"
 
 	"banhcuon/be/internal/apierr"
@@ -25,6 +26,28 @@ func Khoa(ctx context.Context, tx pgx.Tx, ngay string, ky bool) error {
 
 func DaKy(ctx context.Context, tx pgx.Tx, ngay string) (bool, error) {
 	return newRepository(tx).daKy(ctx, ngay)
+}
+
+// KhoaChuaKy giữ các ngày theo thứ tự tăng, bỏ ngày trùng, và từ chối nếu một ngày đã ký.
+func KhoaChuaKy(ctx context.Context, tx pgx.Tx, ngay ...string) error {
+	xep := append([]string(nil), ngay...)
+	sort.Strings(xep)
+	for i, d := range xep {
+		if i > 0 && d == xep[i-1] {
+			continue
+		}
+		if err := Khoa(ctx, tx, d, false); err != nil {
+			return err
+		}
+		ky, err := DaKy(ctx, tx, d)
+		if err != nil {
+			return err
+		}
+		if ky {
+			return apierr.Error{Code: apierr.CodeSaleDayReconciled}
+		}
+	}
+	return nil
 }
 
 // ChoGhi đọc một mốc, quy ngày bằng PostgreSQL, rồi giữ ngày chưa ký cho tới COMMIT.

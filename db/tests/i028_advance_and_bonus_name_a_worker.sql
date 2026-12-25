@@ -333,7 +333,7 @@ BEGIN
   RAISE NOTICE 'I-028 đọc lược đồ — staff_advance: %', cols;
   SELECT string_agg(column_name::text, ',' ORDER BY column_name::text COLLATE "C") INTO cols
   FROM information_schema.columns WHERE table_schema = 'shop' AND table_name = 'holiday_bonus';
-  IF cols IS DISTINCT FROM 'amount_vnd,created_at,id,paid_date,person_id,worker_person_id' THEN
+  IF cols IS DISTINCT FROM 'amount_vnd,created_at,id,paid_date,person_id,spread_days,worker_person_id' THEN
     RAISE EXCEPTION 'I-028: cột của holiday_bonus khác danh sách đã duyệt: %', cols;
   END IF;
   RAISE NOTICE 'I-028 đọc lược đồ — holiday_bonus: % — không người duyệt, không loại thưởng, không chỗ cho thưởng ngày đông khách', cols;

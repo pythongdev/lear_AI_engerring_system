@@ -9362,7 +9362,8 @@ nhưng hợp đồng 0.86.0 **không có cửa** chấm công, tạm ứng hay t
    `staff_review_period_taken` (409); kỳ sai thứ Hai / mùng 1 ⇒ `invalid_request`, `field = period_start_date`.
 8. **Cửa đọc tạm ứng và thưởng**, gói `nhanvien`: `GET /staff-payments?worker_person_id&from&to` ⇒ `{advances: [{staff_advance_id,
    amount_vnd, paid_date, approver_person_id}], holiday_bonuses: [{holiday_bonus_id, amount_vnd, paid_date}]}`, xếp theo
-   `paid_date` rồi id. **Không tổng**, không cửa ghi (cách đọc 6 của sổ NV; C26 · C33 còn mở).
+   `paid_date` rồi id. **Không tổng**, không cửa ghi (cách đọc 6 của sổ NV; C26 · C33 còn mở). *Sửa 2026-12-25 (`T-563`):* thưởng có cửa ghi, cửa sửa và
+   thêm `spread_days` (ADR-182 điểm 6); tạm ứng vẫn chỉ đọc.
 9. **Quyền: mọi cửa ở điểm 5–8, kể cả đọc, lớp chủ quán (`authz.NeedOwner`)** — lời *chỉ chủ quán xem* (điểm 2, 4 của lượt
    2026-12-03), C34 (*chỉ chủ quán xem bảng lương*) và §8.7 (*chủ quán tick hết*). Mỗi cửa một dòng ma trận ở
    `docs/product/3-be/02-vai-va-quyen.md`. **Không** thêm mệnh đề `I-0xx` mới: quyền đọc là luật cửa, test `owner_only` của
@@ -10965,9 +10966,10 @@ dưới đây là ý định; migration thắng (ADR-053).
    (mùng 1 của tháng). Khoản cũ để trống, không ai đoán. Khoản nào mang tháng thì chia theo tháng; không mang thì theo điểm 6, dù loại của nó có cờ hay
    không: **cách chia đọc từ chính khoản chi**, nên bật hay tắt cờ không tính lại khoản cũ.
 6. **Khoản chi mang số ngày chia**, mặc định 1, từ 1 tới 366 *(trần là chọn của Claude)*, đếm từ ngày chi. Không dùng cùng tháng của hoá đơn, không
-   dùng cho loại có theo dõi lượng. Tiền thưởng cũng chia được, nhưng hôm nay app chưa có cửa ghi thưởng (ADR-150 điểm 8): cột ấy đi cùng cửa ghi ở
-   `T-563`; tới lúc đó khoản thưởng trừ hết vào ngày trả.
-7. Tháng của hoá đơn và số ngày chia **không** đổi ngày chi, nguồn tiền hay phép đối soát két (I-021, I-029), nên sửa được cả khi ngày chi đã đối soát, có lý do.
+   dùng cho loại có theo dõi lượng. Tiền thưởng cũng chia được, cùng trần: `holiday_bonus.spread_days`, ghi ở cửa thưởng mở tại `T-563` (2026-12-25);
+   khoản thưởng cũ chia 1 ngày. Khoản thưởng ghi nhầm thì sửa được mọi ô kể cả người nhận, chưa có cửa huỷ hẳn (chọn của Claude, chủ repo chưa xem).
+7. Tháng của hoá đơn và số ngày chia **không** đổi ngày chi, nguồn tiền hay phép đối soát két (I-021, I-029), nên sửa được cả khi ngày chi đã đối soát, có lý do. Người nhận
+   của khoản thưởng cũng vậy, vì két không đổi (`T-563`, chọn của Claude).
 
 **Decision — công thức của một ngày D:** `lãi = tiền bán − nguyên liệu − tiền công − khoản tháng − chi khác − thưởng`
 

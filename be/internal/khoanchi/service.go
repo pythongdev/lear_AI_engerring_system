@@ -156,7 +156,7 @@ func ghiTrongGiaoDich(ctx context.Context, tx pgx.Tx, p YeuCau) (Khoan, error) {
 		return Khoan{}, err
 	}
 	if tuKet {
-		if err := khoaNgay(ctx, tx, []string{p.PaidDate}); err != nil {
+		if err := ngayban.KhoaChuaKy(ctx, tx, p.PaidDate); err != nil {
 			return Khoan{}, err
 		}
 	}
@@ -192,7 +192,7 @@ func (s *Service) SuaKhoan(ctx context.Context, nguoi, id int64, p YeuCau) (out 
 		if ketMoi {
 			ngay = append(ngay, p.PaidDate)
 		}
-		if err := khoaNgay(ctx, tx, ngay); err != nil {
+		if err := ngayban.KhoaChuaKy(ctx, tx, ngay...); err != nil {
 			return err
 		}
 		if err := vongdoi.CoVet(ctx, tx, p.Reason, func() error { return repo.sua(ctx, id, p) }); err != nil {
@@ -248,26 +248,6 @@ func kiemKhoan(ctx context.Context, tx pgx.Tx, repo repository, p *YeuCau, cu *k
 	return category.PaidFromTill, supply, nil
 }
 
-// Khoá chung theo thứ tự ngày, bỏ ngày trùng; cửa ký dùng khoá riêng cùng ngày.
-func khoaNgay(ctx context.Context, tx pgx.Tx, ngay []string) error {
-	sort.Strings(ngay)
-	for i, d := range ngay {
-		if i > 0 && d == ngay[i-1] {
-			continue
-		}
-		if err := ngayban.Khoa(ctx, tx, d, false); err != nil {
-			return err
-		}
-		ky, err := ngayban.DaKy(ctx, tx, d)
-		if err != nil {
-			return err
-		}
-		if ky {
-			return apierr.Error{Code: apierr.CodeSaleDayReconciled}
-		}
-	}
-	return nil
-}
 func (s *Service) Doc(ctx context.Context, nguoi int64, loc BoLoc) (out DanhSach, err error) {
 	out = DanhSach{From: loc.From, To: loc.To, DayTotals: []TongNgay{}, CategoryTotals: []TongLoai{}, ItemTotals: []TongCon{}}
 	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
