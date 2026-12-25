@@ -130,7 +130,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-540 **Không có kịch bản trình duyệt nào trong repo; 128 file kịch bản nằm ngoài git** — L1 · Sonnet high, sau T-539, mở 2026-12-23 · [chi tiết](#t-540); **xong 2026-12-24**: `./scripts/e2e.sh` chạy ba luồng trên trình duyệt thật trong 81 giây, dựng và dọn môi trường riêng
 - [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
 - [x] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547); **xong 2026-12-24**: bản khai đủ file và có máy canh, quy ước code chấm ở mọi lượt, đã có người duyệt độc lập
-- [ ] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539)
+- [x] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539); **xong 2026-12-25**: mỗi lần đẩy `P4A-01` hay `main`, GitHub chạy đủ năm job trong khoảng 11 phút
 - [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449); **xét lại 2026-12-24**: còn toàn bộ mã FE (*Gấp* / *Bỏ gấp*, nhãn *Gấp*, *Khách tới — làm gấp*, ô đổi giờ hẹn): code giao diện ở `fe/src` (trừ test và kiểu sinh tự động) chưa dùng `urgent_since`, nhánh `claude/T-449` không có commit nào ngoài `P4A-01`; chặn đã hết vì VH3-01 câu 6 trả lời 2026-12-22 (`work/backlog_done/backlog-van-hanh-v3.md`) và VH3-09 đã tick, đề nghị làm
 - [ ] T-406 **Bốn trang khách chưa có trên Figma để so mẫu: chi tiết combo, Yêu thích, Đơn, Đăng nhập** — L1 (thiết kế đề xuất ngoài repo, không đổi `fe/`), chủ repo yêu cầu 2026-12-07 (*"hãy làm trang page … yêu cầu codex làm bạn kiểm tra"*), chọn *bản gốc + 2 mẫu* mỗi trang và cài Figma cho Codex; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-406/phieu.md` · [chi tiết](#t-406); **xét lại 2026-12-24**: còn 12 khung Figma và ảnh duyệt (`../lean_wt/_claude_logs/T-406/figma/` rỗng, báo cáo vòng 4 ghi chưa dựng Combo · Yêu thích · Đơn); Yêu thích và Đơn đã làm lại bằng bản HTML rồi code (YEUTHICHMOI, DKL), chi tiết combo và đăng nhập khách chưa thấy việc thay, đề nghị bỏ
 
@@ -320,10 +320,13 @@ CI xanh.
 A1 và A2 cần chủ repo đẩy code: phiên AI không đẩy được.
 
 **Đã kiểm 2026-12-24.** Thi công: phiên phụ, Sonnet high. Duyệt: Claude (Opus), đọc diff và chạy lại cổng.
-- A1, A2 — **chờ chủ repo đẩy.** `.github/workflows/gate.yml` đã qua `actionlint` 1.7.12, trừ một lời: bản ấy chưa biết nhãn `ubuntu-26.04`.
+- A1 — chủ repo đẩy `b32ca2d3`, [lượt 51571523241](https://github.com/pythongdev/lear_AI_engerring_system/actions/runs/51571523241) xanh đủ năm job, 11 phút 25 giây.
+- A2 — lượt xanh như trên. [Lượt 51711381450](https://github.com/pythongdev/lear_AI_engerring_system/actions/runs/51711381450), 2026-12-25, nhánh thử `thu-do-ci` thêm một file test thoát mã 1:
+  chỉ job "Test của script" đỏ (`1/28 file đỏ: zz-thu-do.test.sh`), bốn job kia xanh. Nhánh thử đã xoá.
+- `.github/workflows/gate.yml` đã qua `actionlint` 1.7.12, trừ một lời: bản ấy chưa biết nhãn `ubuntu-26.04`.
 - A3 — container Ubuntu 26.04, bản clone sạch: cổng tĩnh xanh; `fe-check: PASS` 233 giây; 25/25 file test; thêm `db-check: PASS` 604 giây và `be-check: PASS` 42/42 gói, 323 giây.
   `be` lúc đầu đỏ hai test vì máy để giờ UTC. `be-check.sh` nay chạy Go ở múi giờ quán, có ca test canh; phần gốc ở `be/` là T-549 (F-094).
-- A4 — `concurrency` có `cancel-in-progress`, `timeout-minutes` 15–40, cache Go và npm, `fe` · `test` · `be` · `db` là bốn job riêng. Chưa chạy trên GitHub.
+- A4 — `concurrency` có `cancel-in-progress`, `timeout-minutes` 15–40, cache Go và npm, `fe` · `test` · `be` · `db` là bốn job riêng. Đã chạy trên GitHub ở A1, A2; việc tự dừng lượt cũ chưa gặp lần nào.
 - Container thử là arm64, máy của GitHub là x86_64: chỗ khác nhau ấy chỉ lượt đẩy thật mới cho biết.
 
 **Hai lượt đẩy đầu, 2026-12-24.** Lượt 51552336362 và 51559675921: `static`, `fe`, `be`, `db` xanh; `test` đỏ đúng một ca, `brief.test.sh` E3 (dòng dài 286 byte, trần 210).
