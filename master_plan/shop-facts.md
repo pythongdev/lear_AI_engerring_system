@@ -2253,7 +2253,7 @@ bánh còn thiếu, hiệu quả công việc, đề xuất, món cần làm, m�
 1. **Phải mua ngay** là thứ **còn dùng dưới 1 ngày** (*"đồng ý"*, trả lời đúng câu hỏi này). Lời gợi ý *cần mua* theo số ngày
    muốn đủ ở lượt 2026-12-01 không đổi.
 2. **Phần tuần và tháng:** *"không cần để cuối nên dài cũng dc"*, trả lời câu *thu còn một dòng mở ra ngăn có được không*. Từ 2026-12-25
-   điểm 21 thay.
+   điểm 21 thay, rồi điểm 22.
 
 *Cách đọc của phiên, chưa phải lời* (**F-004**): *còn dùng* bao nhiêu ngày là số còn chia mức dùng trung bình 7 ngày, cùng phép
 của `U-123`; câu 2 đọc là không thu gọn, bày đủ ở cuối trang.
@@ -2332,6 +2332,23 @@ Công thức đủ và các chỗ Claude tự chọn: `docs/decisions.md` **ADR-
 
 *Cách đọc của phiên, chưa phải lời* (**F-004**): bản mẫu ghi hai chỗ *cần chủ repo chọn* (gập phần tuần và tháng; mỗi lúc trong ngày mở sẵn khối khác
 nhau); lời duyệt không nhắc riêng từng chỗ, nên đọc là nhận cả hai theo cách bản mẫu vẽ. Cách dựng: `docs/decisions.md` **ADR-184**.
+
+**Lượt tám cùng ngày 2026-12-25 — tổng kết tuần, tháng, năm** (chủ repo, T-575, trong hội thoại; chưa có xác nhận lời đến từ chủ quán). Lời mở:
+*"làm tổng kết theo tuần và tháng thống món nào ngon thời tiết tháng ngueyen liệu để tôi nhìn tông quan quán trong tuần tháng năm … làm sao để vận
+hành tuán trơn tru bai học kinh nghiệm nên mở rong như nào khách hàng là ai nhu cầu như nào quán cần cai thiện gì"*. Claude đưa bản mẫu
+`docs/product/4-fe/thiet_ke/chu_quan/tong-ket/tong-ket-tuan-thang-nam.html` kèm bốn câu cần chọn; trả lời: *"Bốn câu cần bạn chọn làm theo đề xuất
+của bạn"*. Bốn điều được nhận, theo đúng câu Claude viết lúc hỏi:
+
+22. **Gom Ngày, Tuần, Tháng, Năm vào trang Tổng kết**; Quản lý hôm nay chỉ giữ một dòng tóm tắt. Thay điểm 2 và vế tuần, tháng của điểm 21.
+23. **Một ngày trơn tru** là ngày: đủ người, không quá **3** bàn đợi trên **10 phút**, không huỷ, không hoàn, không làm sai món, không dừng nhận đơn,
+    két đã đối soát.
+24. **Năm điều kiện để tính tới quán thứ hai:** kín 15 bàn ít nhất **nửa** số ngày; lãi từ **30%** tiền bán ba tháng liền; cứ **10** ngày thì **8** ngày trơn
+    tru; vắng một người vẫn ra món dưới **11 phút**; khách cũ quay lại nhiều hơn kỳ trước.
+25. **Được đếm khách quay lại theo số điện thoại và tài khoản.** Trang chỉ hiện con số, không hiện tên hay số máy.
+
+*Cách đọc của phiên, chưa phải lời* (**F-004**): lời nhận cả bốn câu một lượt, không nhắc riêng con số nào, nên các mốc ở điểm 23, 24 là số Claude đặt và
+chủ repo nhận. Ba câu Claude hỏi trước đó về bản mẫu một ngày (`tong-ket-v2.html`) **chưa** được trả lời: hai câu về đếm két thành **U-159**, **U-160**; câu khối
+nào đứng đầu giữ như bản mẫu vẽ, vì chủ repo tự commit bản ấy. Cách dựng: `docs/decisions.md` **ADR-186**.
 
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 

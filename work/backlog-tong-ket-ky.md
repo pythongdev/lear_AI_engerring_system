@@ -1,0 +1,275 @@
+<a id="top"></a>
+# Sổ mô tả — trang Tổng kết `/chu-quan/tong-ket` theo Ngày, Tuần, Tháng, Năm (`TKY-01`…`TKY-17`)
+
+Trạng thái chỉ ở `work/backlog.md`, do Claude giữ. Mở **2026-12-25 bởi T-575**. Mỗi entry là prompt của bước ấy: phiên mới chỉ cần câu *Làm TKY-01*.
+**Nhận việc** để trống tới lúc nhận.
+
+**Bản mẫu, nguồn so duy nhất của lane:** ba kỳ dài [tong-ket-tuan-thang-nam.html][mau]; kỳ Ngày [tong-ket-v2.html][ngay]. Mở ở 390 px, bật *Hiện tên các khối* và *Đánh
+dấu chỗ chưa có số thật*, thử cả công tắc *lúc mới dùng*, sáng và tối, *Màn rộng*. Mã phần trong sổ này (`nhin-nhip`, `vh-vuong`…) là mã trong bản mẫu (`p-<mã>`).
+
+**Lời đã có:** [shop-facts][sf] §8.6 điểm 22–25. **Cơ chế:** [ADR-186][adr]. Bản mẫu quyết bố cục; luật tính ở ADR-149, ADR-182, ADR-186. Số trong bản mẫu là minh hoạ.
+
+## Chung cho mọi bước
+
+Đọc `CLAUDE.md`, chạy `./scripts/brief.sh`, đọc ADR-186 trọn. Bước chạm `fe/` nạp skill `fe-nhat-quan` và `ui-ux-dien-thoai`. Bước BE đọc `docs/product/3-be/01-hop-dong-api.md`
+§2, §7 trước khi sửa hợp đồng; code mới ở `be/internal/tongket/` hoặc gói mới nếu file quá dài, bước ấy tự chọn và ghi lại.
+
+- **L1** — Màn không cộng tiền, không chia phần trăm, không giữ ngưỡng ([khung FE][khung] §6). Tổng, trung bình, phần trăm, mốc do backend trả.
+- **L2** — Chưa ghi khác với không có (ADR-186 điểm 5). Không bao giờ hiện 0, *Đủ* hay *Trơn tru* khi nguồn thiếu.
+- **L3** — Mỗi khối đọc cửa của mình. Khối ẩn vẫn có dòng tóm tắt; khối lỗi báo riêng, giữ bản cũ.
+- **L4** — Không câu nào nêu tên người làm; phản hồi phần khách không mang tên, số máy hay mã khách.
+- **L5** — Danh sách món, nguyên liệu, nhóm khách có nút *Thẻ · Danh sách · Gọn*; ba dạng cùng dữ liệu, cùng thứ tự.
+
+**Acceptance chung:**
+- **Ax-1** — `./scripts/gate.sh` xanh; bước BE thêm `./scripts/verify.sh --only be`, bước có migration thêm `db`, bước FE thêm `fe`.
+- **Ax-2** (BE) — Test viết trước. Có ca: kỳ trống, kỳ có ngày nghỉ, tháng 2 so tháng 1, tuần vắt qua hai tháng, ngày trước ngày đầu tiên có số, không phiên, sai vai.
+- **Ax-3** (FE) — Ảnh trang thật cạnh bản mẫu ở 390 px, sáng và tối; đo ở 320, 390, 1280 px: không cuộn ngang, nút và ô cao từ 44 px, chữ chỉ 14 · 16 · 20 · 24 · 30 px.
+
+## Số nào có, số nào chưa
+
+Đối chiếu ngày **2026-12-25** với code ở `037b1ca9`, [hợp đồng][api] `0.140.0`.
+
+| Số trong bản mẫu | Nguồn gốc | Còn thiếu | Bước |
+|---|---|---|---|
+| Tiền bán, đơn, kênh, món của kỳ | truy vấn `DocTongKet` | kỳ cũ, năm, từng ngày | TKY-01 |
+| Lãi, tiền đi đâu | `DocLoiLai`, một ngày một lần | cộng cả kỳ | TKY-02 |
+| Món lên, xuống; khách lưu; gọi thêm trong bữa | `order_line`, `customer_favourite_line` | cửa đọc | TKY-05 |
+| Thời tiết, thứ, giờ | `weather_day`, giờ tạo đơn | cửa đọc nhiều ngày | TKY-06 |
+| Lượng dùng, lượng mua, giá mua | `supply_day_entry`, khoản chi | tiền theo kỳ, giá hai kỳ. Lượng hỏng **chưa ghi ở đâu** | TKY-07 |
+| Nhóm khách, khách quay lại, nhu cầu, sao | đơn, lựa chọn đã chụp, `table_session_rating` | cửa đọc. Khách từ đâu tới, đi mấy người **chưa ghi** | TKY-08 |
+| Phút chờ, bàn đợi | vết `made` → `served` | cửa đọc nhiều ngày | TKY-11 |
+| Đủ người | `workers_present_declaration`, `daily_minimum` | **chưa màn nào khai** | TKY-10 |
+| Dừng nhận đơn, huỷ, hoàn, két | có cửa ghi | **chưa màn nào nhập** | `P4-08`, `P4-11` |
+| Bài học | không có | bảng, cửa, màn | TKY-13, TKY-14 |
+
+## Thứ tự
+
+`TKY-01` → `TKY-02` → `TKY-03` là phần dùng được đầu tiên: ba kỳ có khối *Nhìn chung*. Sau đó `TKY-04`…`TKY-09` độc lập nhau về nghĩa nhưng cùng sửa trang, nên làm tuần tự.
+`TKY-10` → `TKY-11` → `TKY-12`; `TKY-13` → `TKY-14`; `TKY-15` cần số của các khối trước. `TKY-16` sau `HNG-10` và `TKY-15`. `TKY-17` cuối. Dừng sau bước nào trang cũng dùng được:
+khối chưa dựng thì không hiện, không để khung trống.
+
+<a id="tky-01"></a>
+## TKY-01 — Cửa đọc *Nhìn chung* của tuần, tháng, năm bất kỳ
+
+**Vì sao.** `/owner-period-summary` chỉ tính tới hôm nay, nên không xem lại được tháng trước, và không có năm. Mọi khối sau dùng lại phần đầu của cửa này.
+
+**Đọc:** `be/internal/tongket/ky.go`, `repository.go`, `sql/doc.sql` · ADR-149 điểm 2, 3 · ADR-186 điểm 1–4 · `docs/product/1-system-design/02-thoi-gian-ngay-ban.md` · I-014.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Một cửa nhận `period=week|month|year` và `date`; trả khoảng ngày, kỳ trước cùng số ngày, số ngày **có bán** của hai kỳ, ngày đầu tiên có số. `date` sau hôm nay hay sai hình
+  thì từ chối có `field`. Phần đầu là một schema dùng chung.
+- A2 — Tiền bán, số đơn, từng kênh của hai kỳ, và từng ngày: tiền, số đơn, thời tiết (`null` là chưa ghi). Kỳ năm trả thêm từng tháng: tiền, số ngày bán, tiền mỗi ngày bán.
+- A3 — Test: tổng kỳ bằng tổng các ngày của `/sale-days/{sale_date}/summary`; tuần và tháng này bằng `/owner-period-summary` cùng lúc đọc.
+- A4 — Phần trăm đổi do backend tính; hai kỳ khác số ngày bán thì tính trên mỗi ngày bán và có cờ nói vậy.
+- A5 — Đo kỳ năm trên dữ liệu bán thử (`make seed-ban-thu`, nhân ra đủ 365 ngày trong database tạm): ghi số mili giây. Quá 1 giây thì sửa truy vấn trước khi xong. Ax-1, Ax-2.
+
+**Phiên.** L2 · Opus high, làm được ngay. **Nhận việc.**
+
+<a id="tky-02"></a>
+## TKY-02 — Lãi cả kỳ và *Tiền đi đâu*
+
+**Vì sao.** Lãi mới tính được từng ngày. Một năm là 365 lần gọi `DocLoiLai`, mỗi lần nhiều truy vấn.
+
+**Đọc:** `be/internal/tongket/loi_lai.go`, `be/internal/khoanchi/`, `be/internal/tiencong/` · ADR-182 điểm 8–13 · ADR-186 điểm 3.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Cửa của TKY-01 thêm lãi, từng khoản chi và phần trăm trên tiền bán của hai kỳ; các phần trăm cộng đúng 100.
+- A2 — Test bất biến: lãi kỳ **bằng đúng** tổng lãi từng ngày của `/sale-days/{sale_date}/profit`, từng khoản cũng vậy, trên tháng có tiền công trả theo tuần, khoản chia nhiều ngày, hoá đơn
+  điện nước chưa ghi, ngày lỗ.
+- A3 — Ngày còn thiếu số thì đếm và nêu thiếu gì; lãi của kỳ mang cờ *tạm tính*. Từng tháng của kỳ năm có lãi và phần trăm.
+- A4 — Cả năm dưới 2 giây trên dữ liệu của TKY-01 A5, ghi số đo. Phải viết truy vấn theo khoảng thì A2 vẫn nguyên. Ax-1, Ax-2.
+
+**Phiên.** L2 · Opus high (tiền), sau TKY-01. **Nhận việc.**
+
+<a id="tky-03"></a>
+## TKY-03 — Trang Tổng kết có bốn kỳ và khối *Nhìn chung*
+
+**Vì sao.** Từ bước này chủ quán xem được tuần, tháng, năm. Kỳ Ngày giữ nguyên nội dung đang chạy.
+
+**Đọc:** bản mẫu, hàm `kNhin`, `nhip`, `dai` · `fe/src/app/chu-quan/_components/tong-ket.tsx`, `tong-ket-ky.tsx`, `an-hien.tsx`, `dai-nam-so.tsx` · ADR-186 điểm 1.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Nút *Ngày · Tuần · Tháng · Năm* và hai nút kỳ trước, kỳ sau, đều theo URL. `?ngay=` cũ mở kỳ Ngày như trước. Đổi kỳ giữ khối đang mở. Test.
+- A2 — *Nhìn chung* có: tiền bán, câu so kỳ trước, ba ô, *Ba điều đáng chú ý* (chỉ điều có số; chạm thì tới khối), *Từng ngày* (cột cho tuần, lịch cho tháng, 12 cột cho năm), *Tiền đi đâu*. Chạm
+  một ngày mở được sổ ngày ấy.
+- A3 — Dải năm số chỉ hiện ô có nguồn; ô *Chờ*, *Sao* vào dải ở TKY-12, TKY-09.
+- A4 — Mới dùng máy, kỳ chưa đủ ngày: nói *số có từ dd/mm* và *chưa có kỳ trước đủ ngày để so*. Test từng trạng thái: tải, lỗi, trống, một ngày.
+- A5 — Dòng của trang ở [khung FE][khung] §1, §2 viết lại. Ax-1, Ax-3.
+
+**Phiên.** L1 · Sonnet high, sau TKY-02. **Nhận việc.**
+
+<a id="tky-04"></a>
+## TKY-04 — Kỳ Ngày: lời lãi, so cùng thứ tuần trước, giờ đông, người làm, chuyện trong ngày
+
+**Vì sao.** Sổ một ngày đang chỉ có ba khối; backend đã đọc được các số này cho ngày cũ. **Không** làm khối *Két và đối soát*: phần ấy ở `P4-11`, còn chờ U-159, U-160.
+
+**Đọc:** bản mẫu Ngày, hàm `kBan`, `kLai`, `kNguoi`, `kChuyen` · các cửa `/sale-days/{sale_date}/profit`, `/day-rhythm`, `/weather-days/{sale_date}`, `/quick-notes`, `/table-sessions/feedback`, `/day-wages/{work_date}`.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Bốn khối theo bản mẫu, dùng lại component của Quản lý hôm nay khi cùng nghĩa. Chỗ bản mẫu ghi *Cần thêm backend* thì không bày, kê vào entry.
+- A2 — Câu so *cùng thứ tuần trước* lấy từ backend; hợp đồng chưa trả thì thêm vào `summary` trong bước này và nâng mức thành L2.
+- A3 — Sát mép điện thoại, tiêu đề *Món*, *Combo* không đứng trống khi chưa bán. Ax-1, Ax-3.
+
+**Phiên.** L1 · Sonnet high, sau TKY-03. **Nhận việc.**
+
+<a id="tky-05"></a>
+## TKY-05 — *Món khách thích*
+
+**Đọc:** bản mẫu, hàm `kMon`, `lenXuong` · ADR-186 điểm 4, 6 · `be/internal/yeuthich/`.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Cửa đọc: suất và từng món, số bán mỗi ngày bán, đổi bao nhiêu so kỳ trước; kỳ năm so ba tháng đầu năm. Cách đếm món **bằng** `best_sellers` của cùng khoảng. Test.
+- A2 — Món đổi từ 8% mới vào danh sách lên, xuống. Món mới bán hay đã ngừng thì nói vậy, không ra phần trăm vô nghĩa.
+- A3 — *Dấu hiệu khách thấy ngon*: số tài khoản đang lưu món, phần trăm phiên bàn gọi lại đúng món ấy ở đơn sau. Trang nói rõ khách không chấm từng món. Ax-1…Ax-3.
+
+**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-03. **Nhận việc.**
+
+<a id="tky-06"></a>
+## TKY-06 — *Thời tiết, thứ và giờ*
+
+**Đọc:** bản mẫu, hàm `theoTroi`, `thuGio`, `kTroi` · `be/internal/nhipngay/` · ADR-186 điểm 6.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Mỗi loại thời tiết: số ngày, tiền mỗi ngày, lệch so với ngày **cùng thứ**, lệch của đơn giao. Dưới 3 ngày thì `null`. Test một ca mưa toàn rơi vào thứ Hai: lệch phải là 0.
+- A2 — Trung bình theo thứ và lưới thứ × nửa giờ 06:00–11:00. Kỳ tuần lấy 28 ngày, trang ghi rõ. Số ngày chưa ghi thời tiết hiện ra.
+- A3 — Lưới là bảng có tiêu đề hàng, cột; đọc được khi không thấy màu. Ax-1…Ax-3.
+
+**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-05. **Nhận việc.**
+
+<a id="tky-07"></a>
+## TKY-07 — *Nguyên liệu* của kỳ
+
+**Đọc:** bản mẫu, hàm `kNL`, `giaDoi` · `be/internal/tongket/nguyen_lieu.go`, `loi_lai.go` (`tienMotThu`) · ADR-149 điểm 6, 8 · I-025.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Từng thứ: lượng dùng, tiền dùng, lượng mua. Tổng tiền dùng **bằng** khoản nguyên liệu của TKY-02. Test.
+- A2 — Giá mua cuối kỳ so cuối kỳ trước, tiền tốn thêm vì lên giá. Chưa có giá thì nói chưa có, không coi là 0.
+- A3 — *Mua so với dùng* nói phần dư *còn trong kho hoặc đã hỏng*, không gọi là hao hụt. Ax-1…Ax-3.
+
+**Phiên.** L2 · Opus high (tiền; BE + hợp đồng, rồi FE), sau TKY-06. **Nhận việc.**
+
+<a id="tky-08"></a>
+## TKY-08 — Cửa đọc *Khách và nhu cầu*
+
+**Vì sao.** Phần này đụng số điện thoại khách, nên tách riêng để duyệt kỹ.
+
+**Đọc:** ADR-186 điểm 8 · [shop-facts][sf] §8.6 điểm 25 · I-035 · bản mẫu, hàm `nhomKhach`, `kKhach` · `be/internal/nhanxet/`.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Sáu nhóm theo thứ, giờ, số suất, kênh; mỗi đơn vào **đúng một** nhóm, tổng đơn và tiền bằng tổng kỳ. Test.
+- A2 — Khách quay lại: gộp số đã chuẩn hoá với tài khoản mang cùng số thành một người. Trả số người, đơn mỗi người, phần đơn của khách cũ, khách mới. Test: phản hồi và log không có số máy, tên, mã
+  khách; tài khoản đã xoá không đếm lại được thành người.
+- A3 — Nhu cầu: phần trăm chọn từng loại nhân, nhiều nhân, mức rau; số đơn giao đặt 07:00–09:00; phân bố sao, sao của bàn đợi quá 10 phút và bàn khác (mỗi bên từ 3 bàn mới trả).
+- A4 — Chỉ chủ quán đọc được. Ax-1, Ax-2.
+
+**Phiên.** L2 · Opus high (dữ liệu khách), sau TKY-07; duyệt độc lập trước khi nhập. **Nhận việc.**
+
+<a id="tky-09"></a>
+## TKY-09 — Khối *Khách và nhu cầu*
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Năm phần theo bản mẫu; nhóm khách có ba dạng. *Điều máy chưa biết* có ba câu hỏi và nút đưa vào Ghi nhanh, bấm hai lần không ra hai ghi chú. Test.
+- A2 — Câu *máy chia nhóm theo giờ đến, số suất và cách đặt* và câu *khách ngồi bàn không đếm được* luôn hiện. Ô *Sao* vào dải. Ax-1, Ax-3.
+
+**Phiên.** L1 · Sonnet high, sau TKY-08. **Nhận việc.**
+
+<a id="tky-10"></a>
+## TKY-10 — Màn quầy có chỗ khai số người đang làm
+
+**Vì sao.** Cửa `/workers-present-declarations` có từ T-199 nhưng chưa màn nào gọi, nên Quản lý hôm nay luôn báo *POS chưa khai số người* và cờ thiếu người không bật được.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Người đang đứng quầy khai số người, thấy số vừa khai và lúc khai, khai lại được trong ngày. Một chạm mở, hai chạm xong. Ngoài quầy thì nói lời từ chối theo mã. Test gửi trùng, mất phản hồi.
+- A2 — Quản lý hôm nay đọc được số mới và cờ thiếu người bật đúng. Ax-1, Ax-3.
+
+**Phiên.** L1 · Sonnet high, làm được ngay, không chờ bước nào. **Nhận việc.**
+
+<a id="tky-11"></a>
+## TKY-11 — Cửa đọc *Quán chạy có trơn tru không*
+
+**Đọc:** ADR-186 điểm 5, 7 · [shop-facts][sf] §8.6 điểm 23 · `be/internal/tongquan/sql/bang_van_hanh.sql` (vết `made` → `served`) · luật N7 ở `be/internal/tongquan/de_xuat_ngay.go` (`choMonToiThieu`) · bản mẫu, hàm `vuongCua`, `kVanHanh`.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Mỗi ngày bán, bảy điều kiện, mỗi điều kiện *đạt*, *vướng* hay *chưa ghi*. Ngày trơn tru là đủ bảy điều *đạt*. Trả ba số: trơn tru, vướng, chưa đủ số; hôm nay không tính. Test từng điều kiện ở
+  cả ba giá trị.
+- A2 — Phút chờ: từ lúc đơn tại bàn được duyệt tới lần đem ra cuối; giờ đông là 07:00–09:00. Bàn đợi quá 10 phút dùng cùng mốc với N7. Đơn huỷ, bàn chưa ra món không làm lệch trung bình. Test.
+- A3 — *Chưa ghi* quyết thế nào cho từng điều kiện thì viết thành bảng trong entry này trước khi code: ví dụ không dòng nào trong `order_intake_pause` nghĩa là không dừng, hay chưa ai bấm. Điều nào không
+  phân biệt được từ dữ liệu thì nói rõ ở trang.
+- A4 — Kỳ trước, sáu nếp (n trên N ngày), danh sách ngày vướng gần nhất. Không tên người. Ax-1, Ax-2.
+
+**Phiên.** L2 · Opus high, sau TKY-09, TKY-10. **Nhận việc.**
+
+<a id="tky-12"></a>
+## TKY-12 — Khối *Quán chạy có trơn tru không*
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Ba phần theo bản mẫu, thêm dòng *N ngày chưa đủ số* kèm thứ còn thiếu và lối tới chỗ nhập. Nhãn khối không xanh khi còn ngày chưa đủ số. Test.
+- A2 — Ô *Chờ* vào dải; *Ba điều đáng chú ý* có điều về vận hành. Ax-1, Ax-3.
+
+**Phiên.** L1 · Sonnet high, sau TKY-11. **Nhận việc.**
+
+<a id="tky-13"></a>
+## TKY-13 — Sổ bài học: bảng, cửa ghi và kết quả trước, sau
+
+**Đọc:** ADR-186 điểm 9 · `docs/product/2-db/01-quy-uoc-du-lieu.md`, `07-thu-tu-migration.md`, `10-quy-uoc-code.md` · bảng `quick_note` làm khuôn (ADR-164) · bản mẫu, hàm `xetBai`, `DO`, `canSua`.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Một bảng: việc thử, ngày bắt đầu, mã số đo, người ghi, ẩn có vết. Migration lên, xuống, dựng lại từ đầu đều chạy. File `luoc-do` mới và dòng của nó ở `docs/product/00-index.md`.
+- A2 — Ghi, đọc, ẩn; chỉ chủ quán; ghi có dấu lần gửi nên gửi lại không ra hai dòng. Test.
+- A3 — Kết quả tính lúc đọc theo ADR-186 điểm 9, từng số đo có hướng tốt riêng. Chưa đủ ngày trước hoặc sau thì *đang thử*, không phần trăm. Test bốn kết quả.
+- A4 — *Nên sửa gì trước*: tối đa bốn việc, theo luật cố định trả mã kèm số làm chứng. Ax-1, Ax-2.
+
+**Phiên.** L2 · Opus high (DB + BE + hợp đồng), sau TKY-12; duyệt độc lập trước khi nhập. **Nhận việc.**
+
+<a id="tky-14"></a>
+## TKY-14 — Khối *Bài học và việc cần sửa*
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Ba phần theo bản mẫu. *Thử việc này* ghi vào sổ rồi nút thành *Đang thử*, còn nguyên sau khi tải lại trang. Form bắt buộc có việc; mất phản hồi thì nói chưa rõ kết quả. Test.
+- A2 — Câu *hai thứ đổi cùng lúc thì không biết nhờ việc nào* luôn hiện. Ẩn một bài có hỏi lại. Ax-1, Ax-3.
+
+**Phiên.** L1 · Sonnet high, sau TKY-13. **Nhận việc.**
+
+<a id="tky-15"></a>
+## TKY-15 — *Có nên mở rộng chưa*
+
+**Đọc:** [shop-facts][sf] §8.6 điểm 24 · ADR-186 điểm 6, 7 · bản mẫu, hàm `dieuKien`, `kMoRong`.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Năm điều kiện, mỗi điều *đạt*, *chưa* hay *chưa đủ số*, kèm số. Kín bàn: lúc đông nhất cả 15 bàn cùng có phiên mở; số bàn đọc từ `dining_table`, không viết cứng. Test từng điều.
+- A2 — Kỳ tuần chỉ có lối sang tháng, năm. Chưa đủ ba tháng số thì nói vậy, không đưa bốn hướng.
+- A3 — Bốn hướng theo bản mẫu. Hướng giao 07:00–09:00: chi phí một người lấy từ mức mỗi giờ đang có; chưa có thì để trống ô ấy, không đặt số. Trang nói rõ giờ nhận giao hiện nay là luật chủ quán đã
+  chốt (§1), đổi thì chủ quán đổi. Hướng quán thứ hai nêu thứ máy không biết. Ax-1…Ax-3.
+
+**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-14. **Nhận việc.**
+
+<a id="tky-16"></a>
+## TKY-16 — Quản lý hôm nay chỉ còn một dòng về tuần, tháng
+
+**Vì sao.** [shop-facts][sf] §8.6 điểm 22. Làm sau cùng để lúc nào chủ quán cũng còn một chỗ xem tuần, tháng.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Khối *Tuần này, tháng này* còn một dòng: tiền tuần này, đổi bao nhiêu, số đề xuất, nút mở Tổng kết đúng kỳ. Mọi thứ đang có trong khối có chỗ ở Tổng kết hoặc ở khối khác; kê từng dòng vào entry,
+  gồm R1–R6, *Số người từng ngày*, *Đã nhập, đã dùng*, ngày chưa đối soát.
+- A2 — `?ky=tuan|thang` cũ và mọi liên kết trong app dẫn tới đúng chỗ mới. `canh-bao.test.tsx` xanh, không cờ nào mất.
+- A3 — Component chết được gỡ; `/owner-period-summary` còn ai gọi thì ghi rõ. ADR-184 điểm 1, 6 và ADR-149 điểm 1 thêm dòng *Sửa đổi*. Ax-1, Ax-3.
+
+**Phiên.** L1 · Sonnet high, sau `HNG-10`, TKY-15. **Nhận việc.**
+
+<a id="tky-17"></a>
+## TKY-17 — Nghiệm thu so với bản mẫu, đóng lane
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Trang thật, backend thật, dữ liệu bán thử, 320 · 390 · 1280 px, sáng và tối, bốn kỳ, gồm kỳ cũ và lúc mới dùng máy. Đi hết bản mẫu, mỗi phần *khớp* hoặc *khác, vì sao*.
+- A2 — Từng cửa đọc lần lượt trả 500: chỉ khối ấy báo. Đối chiếu hai mươi con số với phản hồi API; tiền tháng so với cộng tay từng ngày.
+- A3 — Dòng §1, §2, §4 của [khung FE][khung] thành một mô tả. Sổ này sang `work/backlog_done/`, đổi dòng ở `work/backlog_index.md`. `./scripts/gate.sh --full` xanh.
+- A4 — Chủ repo mở trang trên điện thoại và nói được hay chưa; lời ghi vào đây.
+
+**Phiên.** L1 · Opus high, người không viết các bước trên, sau TKY-16. **Nhận việc.**
+
+[mau]: ../docs/product/4-fe/thiet_ke/chu_quan/tong-ket/tong-ket-tuan-thang-nam.html
+[ngay]: ../docs/product/4-fe/thiet_ke/chu_quan/tong-ket/tong-ket-v2.html
+[sf]: ../master_plan/shop-facts.md
+[adr]: ../docs/decisions.md
+[khung]: ../docs/product/4-fe/01-khung-fe.md
+[api]: ../docs/product/3-be/openapi.yaml

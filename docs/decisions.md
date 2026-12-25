@@ -9248,7 +9248,8 @@ trước, hợp đồng sau.
 
 ## ADR-149 — Tổng kết theo kỳ của chủ quán: một cửa đọc cộng trên khoảng ngày bán bằng chính truy vấn tổng kết một ngày, gợi ý mua tính lúc đọc, sáu luật đề xuất cố định
 
-**Status:** **Đã chốt** 2026-12-01 — Claude Code thiết kế ở `TQ-01` (mức **L3**, lane `work/backlog_done/backlog_TQ.md`). Bốn lời nền là
+**Status:** **Đã chốt** 2026-12-01 — Claude Code thiết kế ở `TQ-01` (mức **L3**, lane `work/backlog_done/backlog_TQ.md`). Chỗ bày tuần, tháng
+đổi theo **ADR-186** khi `TKY-16` xong; cách tính đứng nguyên. Bốn lời nền là
 lời chủ repo ở `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-01*; số ngày muốn đủ (U-127) và danh sách luật (U-128) chủ repo
 chọn cùng ngày trong câu hỏi có sẵn phương án. Cách tính (điểm 2–8) là thiết kế của Claude, chưa phải lời chủ quán.
 
@@ -11100,7 +11101,7 @@ I-018 · I-033 · I-035.
 **Status:** **Đã chốt** 2026-12-25 (Claude Code viết ở `T-571`, mức **L1**, chỉ FE). Chủ repo xem bản mẫu
 `docs/product/4-fe/thiet_ke/styke/quan-ly-hom-nay-ui-ux-pro-max.html` (commit `c00942cb`) rồi nói: *"duyệt bản này, làm backlog làm trang thật
 đi"* (`master_plan/shop-facts.md` §8.6 điểm 20, 21). Bản mẫu quyết bố cục; các vế không có trong bản mẫu là thiết kế của Claude. Sửa **ADR-175**
-điểm 1 và điểm 4.
+điểm 1 và điểm 4. Khối *Tuần này, tháng này* thu còn một dòng theo **ADR-186**, khi `TKY-16` xong.
 
 **Context:** Trang dựng theo v3 có mười bốn khối mở hết, dài 11.953 px ở 390 px với dữ liệu máy dev. Một chuyện nhắc ở nhiều nơi: *phải mua
 nguyên liệu* ở bốn khối, *tick có đi làm* ở ba khối mà muốn làm lại phải mở ngăn. Trang Vận hành (ADR-176) đã có Ẩn/Hiện và chủ repo muốn cùng cách ấy.
@@ -11164,3 +11165,47 @@ xoá file chưa commit thì mất cùng worktree. Đổi tên, xoá trong 24 gi�
 Như với `--apply`, commit chỉ còn trong reflog của một `HEAD` rời hay ở `refs/worktree/*`, và file đặt trong thư mục dựng lại được (`build/`, `.next/`…) không được canh.
 
 **Applies to:** `scripts/clean-up.sh` · `scripts/clean-up.test.sh` ca 12–15 · `CLAUDE.md` §6 · `T-538` · `T-558` · `T-561`.
+
+## ADR-186 — Tổng kết có bốn kỳ Ngày, Tuần, Tháng, Năm; số cả kỳ cộng từ phép của một ngày; thiếu số thì nói chưa đủ, không kết luận
+
+**Status:** **Đã chốt** 2026-12-25 (Claude Code viết ở `T-575`, mức **L3**: thêm cửa đọc và một bảng). Chủ repo nhận bốn đề xuất: *"làm theo đề xuất của
+bạn"* (`master_plan/shop-facts.md` §8.6 điểm 22–25). Bản mẫu: `docs/product/4-fe/thiet_ke/chu_quan/tong-ket/tong-ket-tuan-thang-nam.html`. Mốc ở điểm 23, 24 của
+§8.6 là số đã nhận; các vế còn lại dưới đây là thiết kế của Claude. Sửa **ADR-184** điểm 1, 6 và **ADR-149** điểm 1, **chỉ từ khi `TKY-16` xong**.
+
+**Context:** Chủ repo muốn nhìn cả quán theo tuần, tháng, năm: món, thời tiết, nguyên liệu, khách, vận hành, bài học, có nên mở rộng. `/owner-period-summary` chỉ
+tính tới hôm nay, không nhận kỳ cũ, không có năm, không có lãi. Lãi mới tính được từng ngày (`DocLoiLai`). Nhiều số vận hành có cửa ghi mà chưa có màn nhập:
+số người POS khai, dừng nhận đơn, huỷ đơn, hoàn tiền, đếm két (đối chiếu `fe/src` ở `037b1ca9`).
+
+**Decision:**
+1. **Một trang, bốn kỳ.** `/chu-quan/tong-ket?ky=ngay|tuan|thang|nam&ngay=YYYY-MM-DD`; thiếu `ky` là *ngày*, nên mọi liên kết `?ngay=` đang có còn đúng. Kỳ là kỳ chứa
+   `ngay`: tuần từ thứ Hai, tháng từ mùng 1, năm từ 01/01, cắt ở ngày bán hôm nay.
+2. **Mỗi khối một cửa đọc**, cùng tham số `period=week|month|year` và `date`, cùng một phần đầu do backend trả: khoảng ngày, kỳ trước, số ngày bán của hai kỳ, ngày
+   đầu tiên có số. Lớp chủ quán. Khối nào lỗi thì chỉ khối ấy báo. `/owner-period-summary` giữ nguyên.
+3. **Một phép tính.** Tiền bán cả kỳ dùng chính truy vấn của một ngày trên khoảng ngày (ADR-149 điểm 3); lãi cả kỳ bằng **tổng lãi từng ngày** của ADR-182. Test
+   so tổng kỳ với tổng các ngày, lệch một đồng là đỏ. Tính lúc đọc, không cất; chậm thì viết truy vấn theo khoảng, giữ nguyên test ấy.
+4. **So kỳ trước.** Cùng số ngày, theo ADR-149 điểm 2. Hai kỳ khác số ngày **có bán** (nghỉ Tết, tháng thiếu) thì so tiền mỗi ngày bán và nói cả hai số ngày. Năm đầu
+   không có năm trước thì nói chưa có, không so.
+5. **Chưa ghi khác với không có.** Mỗi điều kiện vận hành có ba giá trị: đạt, vướng, **chưa ghi**. Ngày còn điều kiện chưa ghi thì không phải ngày trơn tru, cũng không
+   phải ngày vướng: đếm riêng thành *chưa đủ số*, kèm tên thứ còn thiếu.
+6. **Đủ số mới kết luận.** Thời tiết so với trung bình các ngày **cùng thứ** trong khoảng, mỗi loại từ **3** ngày trở lên mới có phần trăm. Kỳ tuần lấy **28 ngày** gần nhất cho
+   thời tiết và giờ đông. Món lên hay xuống từ **8%** mỗi ngày bán. Phần mở rộng không hiện ở kỳ tuần, và cần đủ ba tháng số.
+7. **Ngưỡng nằm ở backend**, là hằng số có tên; FE chỉ bày và ghép câu theo mã, như R1–R6. Không câu nào nêu tên người làm.
+8. **Khách quay lại** đếm theo số điện thoại đã chuẩn hoá hoặc tài khoản của đơn web và điện thoại. Phản hồi chỉ có con số: không tên, không số máy, không mã khách. Khách
+   ngồi bàn không để lại dấu nên không đếm. Nhóm khách đặt tên theo việc họ làm; không đoán tuổi hay nghề.
+9. **Bài học là sổ có số đo.** Một bảng mới: việc thử, ngày bắt đầu, số dùng để đo. Kết quả tính lúc đọc: 28 ngày trước so với tối đa 28 ngày sau; dưới 14 ngày là
+   *đang thử*; đổi từ 8% theo hướng tốt là *có tác dụng*. Ẩn có vết, không xoá.
+10. **Quản lý hôm nay đổi sau cùng.** Lane `HNG` làm xong như đã duyệt. Khi trang Tổng kết chạy đủ, khối *Tuần này, tháng này* mới thu còn một dòng tóm tắt và nút mở.
+
+**Why:** chủ quán dựa vào trang này để quyết chuyện lớn, nên một kết luận sai tốn hơn một ô trống. Điểm 5 và 6 là chỗ trang được phép nói *chưa biết*.
+
+**Rejected alternatives:**
+- *Mở rộng `/owner-period-summary`.* Một cửa ôm tám khối thì chậm khối nào cả trang chờ khối ấy, và trang đang chạy phải đổi theo.
+- *Cất sẵn số từng ngày vào bảng tổng hợp.* Sổ cũ vẫn sửa được (tiền công, giá mua, số đếm két), bản cất sẽ lệch. Chỉ nghĩ lại khi đo thấy truy vấn theo khoảng vẫn chậm.
+- *Nhờ dịch vụ AI viết nhận xét.* Câu theo luật cố định thì kiểm được và luôn trỏ về con số.
+- *Coi ngày chưa nhập là không có chuyện gì.* Trang sẽ khen quán trơn tru đúng lúc không ai ghi sổ.
+
+**Consequences:** thêm khoảng bảy cửa đọc, một bảng và ba cửa của sổ bài học, qua mười bảy bước `TKY`. Khối vận hành và phần mở rộng còn nhiều *chưa đủ số* tới khi có màn nhập
+(`TKY-10`, `P4-08`, `P4-11`). Năm đầu dùng máy chưa có so sánh năm.
+
+**Applies to:** `T-575` · `TKY-01`…`TKY-17` (`work/backlog-tong-ket-ky.md`) · ADR-149 · ADR-152 · ADR-182 · ADR-184 · `docs/product/4-fe/01-khung-fe.md` §2 dòng
+`/chu-quan/tong-ket` · `P4-11`.

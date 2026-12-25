@@ -27,6 +27,7 @@ này trong cùng thay đổi. Lane đã xong thì file chuyển vào `work/backl
 | `TQG-01`…`TQG-10` | trang Tổng quan `/chu-quan`, bản thiết kế đầu | `work/backlog_done/backlog-tong-quan.md` | T-492 |
 | `TQ3-01`…`TQ3-23` | trang Quản lý hôm nay làm lại theo bản thử Tổng quan v3 (đổi đích 2026-12-24, T-551) | `work/backlog_done/backlog-quan-ly-hom-nay-v3.md` (đóng 2026-12-25) | T-531 |
 | `HNG-01`…`HNG-10` | trang Quản lý hôm nay gom còn sáu khối có Ẩn/Hiện | `work/backlog-quan-ly-hom-nay-gon.md` | T-571 (ADR-184) |
+| `TKY-01`…`TKY-17` | trang Tổng kết theo Ngày, Tuần, Tháng, Năm | `work/backlog-tong-ket-ky.md` | T-575 (ADR-186) |
 | `NV-01`…`NV-16` | trang Nhân viên | `work/backlog_done/backlog_NV.md` | T-394 |
 | `NV2-01`…`NV2-09` | trang Nhân viên làm lại theo bản thử v2 | `work/backlog_done/backlog-nhan-vien-v2.md` | T-527 |
 | `QR-01`…`QR-17` | trang gọi món QR `/ban/[ma]` | `work/backlog_done/backlog-qr.md` | T-427 |

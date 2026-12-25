@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tổng kết · sổ một ngày bán, năm khối · bản đề xuất v2</title>
 <!--
-  BẢN ĐỀ XUẤT 2026-12-25 (Claude Code, chủ repo yêu cầu), CHƯA DUYỆT. Số minh hoạ, không phải hợp đồng. Không đọc API, không lưu.
+  BẢN ĐỀ XUẤT 2026-12-25 (Claude Code, chủ repo yêu cầu). Chủ repo tự commit bản này cùng ngày (29836032). Số minh hoạ, không phải hợp đồng. Không đọc API, không lưu.
   Trang thật hôm nay (/chu-quan/tong-ket) có ba khối: Doanh thu, Món bán chạy, Hiệu suất nhân viên. Bản này đề xuất năm khối cho sổ
-  MỘT ngày bán; tuần và tháng ở lại Quản lý hôm nay (T-407), nên không có bộ chọn kỳ. Bản trước: tong-ket.html cùng thư mục.
+  MỘT ngày bán. Từ ADR-186 trang Tổng kết có bốn kỳ, đây là kỳ Ngày; ba kỳ kia: tong-ket-tuan-thang-nam.html. Bản trước: tong-ket.html.
+  Khối Két và đối soát còn chờ U-159, U-160 (docs/product/99-unknowns.md); các khối khác dựng ở TKY-04.
   Khuôn, token, thang chữ và lề: ../../styke/quan-ly-hom-nay-ui-ux-pro-max.html (đã duyệt, ADR-184) và ADR-152.
   SỐ, TÊN NGƯỜI, GIÁ MUA, TIỀN CÔNG là MINH HOẠ. Trang thật: mọi phép cộng, trừ, phần trăm dưới đây do backend trả, màn chỉ bày.
   Luật két lấy từ master_plan/shop-facts.md §6.10, §8.5 và quality/invariants.md I-021; file này không thêm luật nào.
@@ -667,6 +668,7 @@ document.addEventListener('change', e => {
   if (t.id==='show-be') document.body.classList.toggle('show-be', t.checked);
 });
 addEventListener('resize', () => { xepKhoi(); do_(); });
+const mo_ = location.hash.slice(1); if (cacNgay().includes(mo_)) S.ngay = mo_; // mở từ lịch của tong-ket-tuan-thang-nam.html
 moSan(S.ngay); ve();
 </script>
 </body>

@@ -94,6 +94,24 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-10)
 
+- [ ] TKY-01 **Không xem lại được tuần, tháng đã qua, và chưa có tổng kết năm** — L2 · Opus high (BE + hợp đồng), làm được ngay, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-01)
+- [ ] TKY-02 **Lãi chỉ tính được từng ngày, chưa có lãi của tuần, tháng, năm** — L2 · Opus high (BE, tiền), sau TKY-01, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-02)
+- [ ] TKY-03 **Trang Tổng kết chỉ có một ngày, chưa có tuần, tháng, năm** — L1 · Sonnet high (FE), sau TKY-02, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-03)
+- [ ] TKY-04 **Sổ một ngày chưa có lời lãi, giờ đông, người làm và so cùng thứ** — L1 · Sonnet high (FE), sau TKY-03, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-04)
+- [ ] TKY-05 **Chưa biết món nào đang lên, món nào đang xuống** — L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-03, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-05)
+- [ ] TKY-06 **Chưa biết thời tiết, thứ và giờ ảnh hưởng tiền bán ra sao** — L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-05, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-06)
+- [ ] TKY-07 **Chưa có tiền nguyên liệu và giá mua thay đổi của cả kỳ** — L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-06, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-07)
+- [ ] TKY-08 **Chưa đếm được khách quay lại và khách cần gì** — L2 · Opus high (BE, dữ liệu khách), sau TKY-07, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-08)
+- [ ] TKY-09 **Trang Tổng kết chưa có khối *Khách và nhu cầu*** — L1 · Sonnet high (FE), sau TKY-08, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-09)
+- [ ] TKY-10 **Quầy chưa có chỗ khai số người đang làm** — L1 · Sonnet high (FE), làm được ngay, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-10)
+- [ ] TKY-11 **Chưa đếm được ngày trơn tru và ngày vướng** — L2 · Opus high (BE + hợp đồng), sau TKY-09, TKY-10, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-11)
+- [ ] TKY-12 **Trang Tổng kết chưa có khối *Quán chạy có trơn tru không*** — L1 · Sonnet high (FE), sau TKY-11, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-12)
+- [ ] TKY-13 **Bài học của quán chưa có chỗ ghi và đo trước, sau** — L2 · Opus high (DB + BE + hợp đồng), sau TKY-12, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-13)
+- [ ] TKY-14 **Trang Tổng kết chưa có khối *Bài học và việc cần sửa*** — L1 · Sonnet high (FE), sau TKY-13, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-14)
+- [ ] TKY-15 **Chưa có năm điều kiện để biết lúc nào nên mở rộng** — L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-14, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-15)
+- [ ] TKY-16 **Tuần và tháng bày ở hai trang** — L1 · Sonnet high (FE), sau HNG-10, TKY-15, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-16)
+- [ ] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-17)
+
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-574 **`clean-up.sh --apply` có thể gỡ worktree mang commit chưa nhập khi repo có một worktree `--orphan`** — L2 · Opus medium (xoá không lấy lại được), làm được ngay, mở 2026-12-25 từ lượt duyệt T-561 · [chi tiết](#t-574)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
@@ -102,6 +120,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-575 **Bản mẫu Tổng kết tuần, tháng, năm đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-575); **xong 2026-12-25**: ADR-186, sổ `work/backlog-tong-ket-ky.md`, mười bảy bước TKY-01…TKY-17 ở Ready, hai câu mở U-159, U-160
 - [x] HNG-09 **Phần tuần và tháng bày hết chi tiết, dài nhất trang** — L1 · Sonnet high (FE), sau HNG-08, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-09)
 - [x] HNG-08 **Danh sách *Cần làm bây giờ* và khối đề xuất nhắc lần hai thứ các khối đã báo; đóng ngày và ghi nhanh còn hai khối riêng** — L1 · Sonnet high (FE), sau HNG-07, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-08)
 - [x] HNG-07 **Việc chuẩn bị ngày mai rải ở ba khối, mỗi việc một ngăn** — L1 · Sonnet high (FE), sau HNG-06, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-07)
@@ -285,6 +304,21 @@ có dấu ba chấm, từ 360 px hiện đủ. A2, A3 — `fe/src/app/chu-quan/c
 Chưa thử trên iPhone thật. Chưa có người duyệt độc lập (L1).
 
 [↑ đầu file](#top)
+
+<a id="t-575"></a>
+### T-575 — Mở lane TKY dựng trang Tổng kết theo Ngày, Tuần, Tháng, Năm
+
+**Vì sao.** Chủ repo 2026-12-25 muốn nhìn cả quán theo tuần, tháng, năm, xem bản mẫu rồi trả lời bốn câu cần chọn: *"làm theo đề xuất của bạn"*. Bản mẫu là HTML với số
+minh hoạ; ADR-149 và ADR-184 đang để tuần, tháng ở trang khác.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa owner):
+- A1 — Lời chủ repo có ngày ở `master_plan/shop-facts.md` §8.6, tách khỏi cách đọc của Claude; câu chưa được trả lời thành U-XXX; ADR-186 nói điểm nào của ADR cũ đổi, từ lúc nào.
+- A2 — Sổ lane có bảng *số nào có, số nào chưa*, đối chiếu với code; mỗi thứ còn thiếu có bước nhận.
+- A3 — Mỗi bước là prompt chạy được bằng câu *Làm TKY-XX*, có mức, model, effort, Acceptance; dừng sau bước nào trang cũng dùng được.
+- A4 — Bản mẫu mở được ở 390 px, sáng và tối, không lỗi trang; đầu file trỏ đúng ADR và lane; các dòng ở *Ready*, `work/backlog_index.md`, khung FE khớp; `./scripts/gate.sh` xanh.
+
+**Đã làm 2026-12-25** (Claude, worktree `../lean_wt/tong-ket-ky`, chỉ tài liệu và bản mẫu, không đổi `fe/`, `be/`): A1 → §8.6 điểm 22–25, U-159, U-160, ADR-186. A2 → bảng của
+`work/backlog-tong-ket-ky.md`, đối chiếu ở `037b1ca9`, hợp đồng `0.140.0`. A3 → `TKY-01`…`TKY-17`. A4 → đo bằng Playwright, số đo ở thân commit. Chưa có người duyệt độc lập.
 
 <a id="t-571"></a>
 ### T-571 — Mở lane HNG chuyển bản mẫu Quản lý hôm nay sáu khối thành trang thật

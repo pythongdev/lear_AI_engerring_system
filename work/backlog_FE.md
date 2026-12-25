@@ -650,6 +650,9 @@ khai chuyển sang `T-222` ([chi tiết](backlog_archive.md#t-222)).
 tạm dừng · tiếp tục nhận đơn, đổi mã QR. Một ngày bán giả đi hết qua màn ⇒ đối soát 0đ lệch. Ngày bán của mọi màn
 lấy từ backend, không từ đồng hồ máy (`docs/product/4-fe/01-khung-fe.md` §2, 2026-10-19).
 
+**Bản mẫu** (2026-12-25, T-575): khối *Két và đối soát* của `docs/product/4-fe/thiet_ke/chu_quan/tong-ket/tong-ket-v2.html`. Còn chờ chủ quán ở U-159 (ngày cũ quên
+đếm két) và U-160 (ai đếm két). Dừng nhận đơn và đếm két là hai trong bảy điều kiện *ngày trơn tru* của `TKY-11` (ADR-186).
+
 **Nhận việc:** —
 
 [↑ đầu file](#top)

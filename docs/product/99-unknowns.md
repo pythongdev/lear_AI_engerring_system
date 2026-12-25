@@ -168,6 +168,15 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   ngoài không? (Mở 2026-11-04, Claude, CHAT-02 lượt hai.) Lời §8.11 điểm 5 cấm gửi dữ liệu cá nhân ra ngoài; bộ lọc của ADR-139 điểm 7 ẩn được
   số điện thoại và địa chỉ thư, **không** nhận ra tên hay địa chỉ gõ tự do. Ai trả lời: chủ repo (chấp nhận chỗ hở, hay chỉ cho dùng model
   chạy trong máy quán, hay chặn câu nghi có tên). Chặn gì: cắm hãng thật vào lane `CHAT`; không chặn thi công với nhà cung cấp giả.
+<a id="u-159"></a>
+- **U-159** — Ngày cũ **quên đếm két** thì đóng ngày ấy thế nào? (Mở 2026-12-25, Claude, T-575.) Máy chỉ nhận số đếm cho ngày bán hiện tại, nên ngày quên
+  đếm trả `cash_day_incomplete` và không bao giờ đối soát được; nó nằm mãi trong danh sách chưa đối soát. Hai hướng: đóng ngày với ghi chú *không đếm két*
+  (Claude nghiêng về hướng này, vì số ghi bù sau nhiều ngày không còn là số đếm thật); hay cho chủ quán ghi bù số đếm kèm lý do. Ai trả lời: chủ quán.
+  Chặn gì: nút đóng ngày cũ ở `P4-11`; không chặn đếm két của hôm nay.
+<a id="u-160"></a>
+- **U-160** — **Ai đếm két** trên máy: chỉ chủ quán ở trang Tổng kết, hay cả người đứng quầy ở màn quầy? (Mở 2026-12-25, Claude, T-575.) Lời đã có chỉ nói
+  việc đếm xảy ra buổi tối và chỉ chủ quán bấm *đối soát xong* (`master_plan/shop-facts.md` §6.10); chưa nói ai gõ số đếm. Ai trả lời: chủ quán. Chặn gì: màn đếm
+  két ở quầy của `P4-11`; không chặn khối *Két và đối soát* của chủ quán.
 <a id="u-158"></a>
 - **U-158** — Chủ quán **từ chối nhầm** một yêu cầu gửi bằng Google thì người ấy gửi lại bằng cách nào? (Mở 2026-12-25, Claude, T-566.) Gmail ấy
   đã bị yêu cầu cũ giữ, nên bấm Google lại hay đăng ký bằng cùng Gmail đều bị từ chối; đăng ký bằng số điện thoại hoặc Gmail khác thì được.
