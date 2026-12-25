@@ -282,6 +282,8 @@ type Expense struct {
 	DeletedAt         pgtype.Timestamptz
 	DeletedByPersonID pgtype.Int8
 	ReceivedDate      pgtype.Date
+	BillMonth         pgtype.Date
+	SpreadDays        int32
 }
 
 type ExpenseCategory struct {
@@ -292,6 +294,7 @@ type ExpenseCategory struct {
 	DeletedAt         pgtype.Timestamptz
 	DeletedByPersonID pgtype.Int8
 	TracksSupply      bool
+	BilledMonthly     bool
 }
 
 type ExpenseItem struct {

@@ -386,6 +386,14 @@ BEGIN
   FROM expense_category WHERE name IN ('Điện', 'Marketing');
   UPDATE expense SET amount_vnd = 501000
   WHERE expense_category_id = (SELECT id FROM expense_category WHERE name = 'Marketing');
+  -- TQ3-20: vết trên ghi trước khi có hai cột cách chia, nên ảnh của nó không có hai khoá ấy; lần đổi cách chia đầu tiên
+  -- sau đó là lần sửa đúng, I-029/3 không được đọc thành đứt chuỗi (hàm chuoi_vet_dut).
+  UPDATE record_revision SET before_image = before_image - 'bill_month' - 'spread_days',
+                             after_image = after_image - 'bill_month' - 'spread_days'
+  WHERE target_table_code = 'expense' AND target_row = (SELECT e.id FROM expense e JOIN expense_category c
+    ON c.id = e.expense_category_id WHERE c.name = 'Marketing');
+  UPDATE expense SET spread_days = 3
+  WHERE expense_category_id = (SELECT id FROM expense_category WHERE name = 'Marketing');
   -- QLN-06, 2026-12-17: một người trả theo ngày và một dòng tiền công của ngày mẫu — đủ dòng thật cho qd21_so_am;
   -- sổ ghi, không trừ két (ADR-166), nên số đếm cuối file không đổi.
   UPDATE person SET pay_rhythm_code = 'theo_ngay' WHERE id = giao;

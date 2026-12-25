@@ -12,7 +12,7 @@ import (
 )
 
 const doc = `-- name: Doc :many
-SELECT e.id, e.expense_category_id, c.name AS category_name, c.paid_from_till, e.amount_vnd, e.paid_date::text AS paid_date, e.person_id, p.display_name AS person_name, e.created_at, e.expense_item_id, i.name AS item_name, COALESCE(e.received_date::text, '')::text AS received_date
+SELECT e.id, e.expense_category_id, c.name AS category_name, c.paid_from_till, e.amount_vnd, e.paid_date::text AS paid_date, e.person_id, p.display_name AS person_name, e.created_at, e.expense_item_id, i.name AS item_name, COALESCE(e.received_date::text, '')::text AS received_date, COALESCE(e.bill_month::text, '')::text AS bill_month, e.spread_days
 FROM expense e JOIN expense_category c ON c.id = e.expense_category_id JOIN person p ON p.id = e.person_id LEFT JOIN expense_item i ON i.id = e.expense_item_id
 WHERE e.deleted_at IS NULL AND e.paid_date >= $1::text::date AND e.paid_date <= $2::text::date
   AND ($3::bigint = 0 OR e.expense_category_id = $3::bigint)
@@ -43,6 +43,8 @@ type DocRow struct {
 	ExpenseItemID     pgtype.Int8
 	ItemName          pgtype.Text
 	ReceivedDate      string
+	BillMonth         string
+	SpreadDays        int32
 }
 
 func (q *Queries) Doc(ctx context.Context, arg DocParams) ([]DocRow, error) {
@@ -74,6 +76,8 @@ func (q *Queries) Doc(ctx context.Context, arg DocParams) ([]DocRow, error) {
 			&i.ExpenseItemID,
 			&i.ItemName,
 			&i.ReceivedDate,
+			&i.BillMonth,
+			&i.SpreadDays,
 		); err != nil {
 			return nil, err
 		}

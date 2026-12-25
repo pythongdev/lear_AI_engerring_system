@@ -26,8 +26,8 @@ type GoiDen = { method: string; path: string; query: URLSearchParams; body: unkn
 
 const con = (id: number, name: string, supply: number): K["ExpenseItem"] => ({ expense_item_id: id, expense_category_id: 3, name, supply_item_id: supply, last_paid_date: null });
 const loai: K["ExpenseCategory"][] = [
-  { expense_category_id: 2, name: "Điện", paid_from_till: true, tracks_supply: false, last_paid_date: null, items: [] },
-  { expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, last_paid_date: "2026-10-18", items: [
+  { expense_category_id: 2, name: "Điện", paid_from_till: true, tracks_supply: false, billed_monthly: false, last_paid_date: null, items: [] },
+  { expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, billed_monthly: false, last_paid_date: "2026-10-18", items: [
     con(31, "Bột gạo", 7), con(32, "Hành khô", 8), con(33, "Trứng", 9), con(34, "Muối", 10), con(35, "Mắm", 12), con(36, "Tiêu", 13),
   ] },
 ];

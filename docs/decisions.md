@@ -11005,7 +11005,7 @@ dưới đây là ý định; migration thắng (ADR-053).
 - *Trừ theo tiền mua nguyên liệu.* Trái lời *"tính theo lượng đã dùng"*, và ngày mua nhiều sẽ lỗ giả.
 - *Cất lãi mỗi ngày vào một bảng.* Hoá đơn tháng ghi muộn sẽ phải viết lại ba mươi dòng, và có hai nguồn cho một số.
 
-**Consequences:** `TQ3-18` thêm hai cột giờ và bảng mức `hourly_rate`; bản đầu của ADR này sót **I-027**, mệnh đề cấm ô công mang giờ về, nên `TQ3-18` sửa mệnh đề ấy; `TQ3-19` thêm cửa ghi và số gợi ý; `TQ3-20` thêm cờ tháng, tháng hoá đơn, số ngày chia; `TQ3-21` là cửa lời
+**Consequences:** `TQ3-18` thêm hai cột giờ và bảng mức `hourly_rate`; bản đầu của ADR này sót **I-027**, mệnh đề cấm ô công mang giờ về, nên `TQ3-18` sửa mệnh đề ấy; `TQ3-19` thêm cửa ghi và số gợi ý; `TQ3-20` thêm cờ tháng, tháng hoá đơn, số ngày chia; chọn của Claude ở `TQ3-20`, 2026-12-25: loại đã tắt cờ vẫn đọc hoá đơn của tháng có hoá đơn, nhưng không tạm tính cho tháng sau; `TQ3-21` là cửa lời
 lãi. Mệnh đề *mỗi khoản chi vào lãi đúng một lần, các phần cộng lại bằng cả khoản* vào `quality/invariants.md` cùng lát của nó, kèm câu đối chiếu (F-080).
 Giới hạn đã biết: hai hoá đơn một tháng của cùng loại thì cộng lại, nên mới ghi một trong hai thì trang vẫn nói *đã ghi hoá đơn*; giá
 mua chỉ có khi lần nhập ghi cả tiền lẫn lượng.

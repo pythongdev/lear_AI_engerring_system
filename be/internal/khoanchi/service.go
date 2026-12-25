@@ -36,6 +36,7 @@ type Loai struct {
 	Name         string     `json:"name"`
 	PaidFromTill bool       `json:"paid_from_till"`
 	TracksSupply bool       `json:"tracks_supply"`
+	Monthly      bool       `json:"billed_monthly"` // trả theo tháng (ADR-182 điểm 5)
 }
 type Khoan struct {
 	ItemID       *int64    `json:"expense_item_id"`
@@ -47,6 +48,8 @@ type Khoan struct {
 	Amount       int64     `json:"amount_vnd"`
 	PaidDate     string    `json:"paid_date"`
 	ReceivedDate *string   `json:"received_date"`
+	BillMonth    *string   `json:"bill_month"`
+	SpreadDays   int64     `json:"spread_days"`
 	PersonID     int64     `json:"person_id"`
 	PersonName   string    `json:"person_name"`
 	CreatedAt    time.Time `json:"created_at"`
@@ -59,6 +62,10 @@ type YeuCau struct {
 	ReceivedDate     *string `json:"received_date"`
 	PurchasedMeasure *string `json:"purchased_measure"`
 	Reason           string  `json:"reason"`
+	BillMonth        *string `json:"bill_month"`
+	SpreadDays       int64   `json:"spread_days"`
+	MonthSent        bool    `json:"-"`
+	SpreadSent       bool    `json:"-"`
 	ReceivedSent     bool    `json:"-"`
 	MeasureSent      bool    `json:"-"`
 }
@@ -76,6 +83,8 @@ func (p *YeuCau) UnmarshalJSON(b []byte) error {
 	*p = YeuCau(v)
 	_, p.ReceivedSent = fields["received_date"]
 	_, p.MeasureSent = fields["purchased_measure"]
+	_, p.MonthSent = fields["bill_month"]
+	_, p.SpreadSent = fields["spread_days"]
 	return nil
 }
 
@@ -114,10 +123,10 @@ type Service struct{ pool *pgxpool.Pool }
 
 func NewService(pool *pgxpool.Pool) *Service { return &Service{pool: pool} }
 
-func (s *Service) ThemLoai(ctx context.Context, nguoi int64, ten string, tuKet, tracks bool) (out Loai, err error) {
+func (s *Service) ThemLoai(ctx context.Context, nguoi int64, ten string, tuKet, tracks, thang bool) (out Loai, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, ThemLoai, func(tx pgx.Tx) error {
 		var e error
-		out, e = newRepository(tx).themLoai(ctx, ten, tuKet, tracks)
+		out, e = newRepository(tx).themLoai(ctx, ten, tuKet, tracks, thang)
 		return e
 	})
 	return
@@ -142,7 +151,7 @@ func (s *Service) GhiKhoan(ctx context.Context, nguoi int64, p YeuCau) (out Khoa
 }
 func ghiTrongGiaoDich(ctx context.Context, tx pgx.Tx, p YeuCau) (Khoan, error) {
 	repo := newRepository(tx)
-	tuKet, supply, err := kiemKhoan(ctx, tx, repo, &p)
+	tuKet, supply, err := kiemKhoan(ctx, tx, repo, &p, nil)
 	if err != nil {
 		return Khoan{}, err
 	}
@@ -165,20 +174,20 @@ func ghiTrongGiaoDich(ctx context.Context, tx pgx.Tx, p YeuCau) (Khoan, error) {
 func (s *Service) SuaKhoan(ctx context.Context, nguoi, id int64, p YeuCau) (out Khoan, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, Sua, func(tx pgx.Tx) error {
 		repo := newRepository(tx)
-		ngayCu, ketCu, err := repo.khoaKhoan(ctx, id)
+		cu, err := repo.khoaKhoan(ctx, id)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return apierr.Error{Code: apierr.CodeExpenseNotFound}
 		}
 		if err != nil {
 			return err
 		}
-		ketMoi, _, err := kiemKhoan(ctx, tx, repo, &p)
+		ketMoi, _, err := kiemKhoan(ctx, tx, repo, &p, &cu)
 		if err != nil {
 			return err
 		}
 		var ngay []string
-		if ketCu {
-			ngay = append(ngay, ngayCu)
+		if cu.PaidFromTill {
+			ngay = append(ngay, cu.PaidDate)
 		}
 		if ketMoi {
 			ngay = append(ngay, p.PaidDate)
@@ -194,7 +203,7 @@ func (s *Service) SuaKhoan(ctx context.Context, nguoi, id int64, p YeuCau) (out 
 	})
 	return
 }
-func kiemKhoan(ctx context.Context, tx pgx.Tx, repo repository, p *YeuCau) (bool, *int64, error) {
+func kiemKhoan(ctx context.Context, tx pgx.Tx, repo repository, p *YeuCau, cu *khoanDangKhoa) (bool, *int64, error) {
 	moc, err := ngayban.DongHo(ctx, tx)
 	if err != nil {
 		return false, nil, err
@@ -211,6 +220,9 @@ func kiemKhoan(ctx context.Context, tx pgx.Tx, repo repository, p *YeuCau) (bool
 		return false, nil, apierr.Error{Code: apierr.CodeExpenseCategoryNotFound}
 	}
 	if err != nil {
+		return false, nil, err
+	}
+	if err := kiemChia(category, cu, p); err != nil {
 		return false, nil, err
 	}
 	var supply *int64

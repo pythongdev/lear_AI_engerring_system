@@ -27,7 +27,7 @@ type Tra = { status: number; body?: unknown };
 type GoiDen = { method: string; path: string; query: URLSearchParams };
 
 const con = (id: number, name: string, supply: number): K["ExpenseItem"] => ({ expense_item_id: id, expense_category_id: 3, name, supply_item_id: supply, last_paid_date: null });
-const loai: K["ExpenseCategory"][] = [{ expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, last_paid_date: "2026-10-18",
+const loai: K["ExpenseCategory"][] = [{ expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, billed_monthly: false, last_paid_date: "2026-10-18",
   items: [con(31, "Bột gạo", 7), con(32, "Hành khô", 8), con(33, "Trứng", 9)] }];
 const uoc: K["SupplyUsageEstimate"] = { status: "no_usage", usage_days: 0, used_in_window: "0", days_left: null };
 const thu = (id: number, name: string, unit: string | null, item: number): K["SupplyItem"] => ({ supply_item_id: id, name, purchase_unit: unit, purchased_total: "10",
@@ -42,7 +42,7 @@ const soTung: Record<string, K["SupplyItemDetail"]> = {
   9: { ...so[2], entries: [dong(5, 9, "2026-10-16", "used", "6")] },
 };
 const chi = (id: number, item: number, name: string, amt: number, paid: string, rec: string | null, who: string): K["Expense"] => ({
-  expense_id: id, expense_category_id: 3, category_name: "Nguyên liệu chính", paid_from_till: false, amount_vnd: amt, paid_date: paid, received_date: rec,
+  expense_id: id, expense_category_id: 3, category_name: "Nguyên liệu chính", paid_from_till: false, amount_vnd: amt, paid_date: paid, received_date: rec, bill_month: null, spread_days: 1,
   person_id: 1, person_name: who, created_at: `${paid}T01:00:00Z`, expense_item_id: item, item_name: name });
 const mua: K["Expenses"] = { from: "2026-09-19", to: "2026-10-18", total_vnd: 410000, day_totals: [], expenses: [
   chi(44, 31, "Bột gạo", 100000, "2026-10-10", "2026-10-09", "Hoa"), chi(43, 33, "Trứng", 60000, "2026-10-16", null, "Hoa"),

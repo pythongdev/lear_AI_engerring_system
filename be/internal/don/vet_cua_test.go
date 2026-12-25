@@ -709,6 +709,20 @@ var cacCaVet = []caVet{
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
+	{"khoanchi/dat_tra_thang", func(t *testing.T, c canh) dichVet {
+		r := gin.New()
+		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+		khoanchi.Routes(r, khoanchi.NewService(c.pool))
+		srv := httptest.NewServer(r)
+		t.Cleanup(srv.Close)
+		c.srv = srv
+		loai := c.id(t, "INSERT INTO shop.expense_category(name,paid_from_till) VALUES ($1,true) RETURNING id", t.Name())
+		return dichVet{"expense_category", loai, c.chu, "billed_monthly", false, true, func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/expense-categories/%d/billed-monthly", loai), c.chu,
+				map[string]any{"billed_monthly": true, "reason": "trả theo tháng kiểm vết"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
 	{"khoanchi/sua_khoan_con", func(t *testing.T, c canh) dichVet {
 		r := gin.New()
 		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))

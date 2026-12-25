@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.134.0
+  version: 0.135.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3213,6 +3213,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /expense-categories/{expense_category_id}/billed-monthly:
+    put:
+      operationId: setExpenseCategoryBilledMonthly
+      tags: [khoanchi]
+      summary: Bật hoặc tắt cờ trả theo tháng của loại chi, có lý do (ADR-182 điểm 5).
+      description: Không đụng khoản đã ghi; khoản cũ không bị đoán tháng. Bật cho loại có theo dõi lượng trả invalid_request ở billed_monthly.
+      parameters:
+        - name: expense_category_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetBilledMonthly'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /expense-items:
     post:
       operationId: createExpenseItem
@@ -3510,6 +3543,64 @@ paths:
       responses:
         '204':
           description: Thành công.
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /expenses/{expense_id}/allocation:
+    put:
+      operationId: updateExpenseAllocation
+      tags: [khoanchi]
+      summary: Đổi tháng của hoá đơn và số ngày chia của một khoản chi, có lý do (ADR-182 điểm 6–7).
+      description: Thay cả hai con số. Đổi được cả khi ngày chi đã đối soát, vì hai con số này không đổi ngày chi, nguồn tiền hay két. Tháng chỉ nhận ở loại trả theo tháng hoặc khoản đã mang tháng; loại trả theo tháng không bỏ được tháng đã ghi; có tháng hay loại theo dõi lượng thì số ngày chia phải là 1. Sai trả invalid_request ở trường sai.
+      parameters:
+        - name: expense_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateExpenseAllocation'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /monthly-expenses:
+    get:
+      operationId: getMonthlyExpenses
+      tags: [khoanchi]
+      summary: Chủ quán đọc các khoản trả theo tháng — số cả tháng và phần của một ngày (ADR-182 điểm 5, 10).
+      description: Tháng là tháng chứa date. Mỗi loại đang trả theo tháng một dòng, thêm loại đã tắt cờ nhưng còn hoá đơn của tháng ấy. Tháng chưa có hoá đơn thì tạm lấy tổng tháng liền trước, chia số ngày của tháng đang đọc; tháng trước cũng chưa có thì null. Phần của các ngày cộng lại đúng bằng số cả tháng, nên hai ngày có thể lệch nhau 1 đồng.
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonthlyExpenses'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -11370,9 +11461,12 @@ components:
         tracks_supply:
           type: boolean
           description: Bắt buộc khai lúc tạo; không sửa được.
+        billed_monthly:
+          type: boolean
+          description: Loại trả theo tháng (ADR-182 điểm 5); bỏ trống là không. Không đi cùng tracks_supply.
     ExpenseCategory:
       type: object
-      required: [expense_category_id, name, paid_from_till, tracks_supply]
+      required: [expense_category_id, name, paid_from_till, tracks_supply, billed_monthly]
       properties:
         last_paid_date:
           type: [string, 'null']
@@ -11392,6 +11486,9 @@ components:
           type: boolean
         tracks_supply:
           type: boolean
+        billed_monthly:
+          type: boolean
+          description: Khoản mới của loại này phải mang tháng của hoá đơn (ADR-182 điểm 5).
     ExpenseCategories:
       type: object
       required: [expense_categories]
@@ -11427,6 +11524,16 @@ components:
           type: string
           pattern: '^(0|[1-9][0-9]{0,8})(\.[0-9]{1,3})?$'
           description: Chỉ khi tạo khoản chi của khoản con nối; đặt con số mua vào của ngày nhập.
+        bill_month:
+          type: [string, 'null']
+          format: date
+          description: Mùng 1 của tháng hoá đơn. Bắt buộc với loại trả theo tháng, loại khác không nhận.
+        spread_days:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 366
+          description: Chia khoản chi cho mấy ngày kể từ paid_date; bỏ trống là 1. Có bill_month hay loại theo dõi lượng thì phải là 1.
         reason:
           maxLength: 500
           type: string
@@ -11451,6 +11558,16 @@ components:
           $ref: '#/components/schemas/SaleDate'
         received_date:
           $ref: '#/components/schemas/SaleDate'
+        bill_month:
+          type: [string, 'null']
+          format: date
+          description: Như WriteExpense; không gửi thì giữ tháng cũ. Khoản cũ chưa có tháng vẫn sửa được mà không phải khai.
+        spread_days:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 366
+          description: Như WriteExpense; không gửi thì giữ số cũ.
         reason:
           maxLength: 500
           type: string
@@ -11458,7 +11575,7 @@ components:
           description: Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa.
     Expense:
       type: object
-      required: [expense_id, expense_category_id, category_name, paid_from_till, amount_vnd, paid_date, received_date, person_id, person_name, created_at]
+      required: [expense_id, expense_category_id, category_name, paid_from_till, amount_vnd, paid_date, received_date, bill_month, spread_days, person_id, person_name, created_at]
       properties:
         item_name:
           type: [string, 'null']
@@ -11489,6 +11606,16 @@ components:
         received_date:
           type: [string, 'null']
           format: date
+        bill_month:
+          type: [string, 'null']
+          format: date
+          description: Mùng 1 của tháng hoá đơn; null là khoản không trả theo tháng hoặc khoản cũ chưa ai khai tháng.
+        spread_days:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 366
+          description: Khoản chia cho mấy ngày kể từ paid_date; 1 là tính hết vào ngày chi.
         person_id:
           type: integer
           format: int64
@@ -11498,6 +11625,85 @@ components:
           description: person.display_name của người ghi lần đầu.
         created_at:
           $ref: '#/components/schemas/Instant'
+    SetBilledMonthly:
+      type: object
+      required: [billed_monthly, reason]
+      properties:
+        billed_monthly:
+          type: boolean
+        reason:
+          maxLength: 500
+          type: string
+          minLength: 1
+          description: Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa.
+    UpdateExpenseAllocation:
+      type: object
+      required: [bill_month, spread_days, reason]
+      properties:
+        bill_month:
+          type: [string, 'null']
+          format: date
+          description: Mùng 1 của tháng hoá đơn, hoặc null.
+        spread_days:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 366
+        reason:
+          maxLength: 500
+          type: string
+          minLength: 1
+          description: Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa.
+    MonthlyExpense:
+      type: object
+      required: [expense_category_id, name, status, month_vnd, day_vnd]
+      properties:
+        expense_category_id:
+          type: integer
+          format: int64
+          minimum: 1
+        name:
+          type: string
+        status:
+          type: string
+          enum: [billed, previous_month, missing]
+          description: billed — đã ghi hoá đơn của tháng; previous_month — tạm theo tổng tháng liền trước; missing — chưa có số.
+        month_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Tổng hoá đơn của loại; null khi missing.
+        day_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Phần của đúng ngày date; null khi missing.
+    MonthlyExpenses:
+      type: object
+      required: [date, month, days_in_month, items, month_total_vnd, day_total_vnd, missing_count]
+      properties:
+        date:
+          $ref: '#/components/schemas/SaleDate'
+        month:
+          $ref: '#/components/schemas/SaleDate'
+          description: Mùng 1 của tháng chứa date.
+        days_in_month:
+          type: integer
+          minimum: 28
+          maximum: 31
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthlyExpense'
+        month_total_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Cộng các dòng có số; null khi có dòng mà không dòng nào có số.
+        day_total_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Cộng day_vnd các dòng có số; null như month_total_vnd.
+        missing_count:
+          type: integer
+          description: Số loại chưa có số; lớn hơn 0 thì hai tổng còn thiếu.
     ExpenseDayTotal:
       type: object
       required: [paid_date, expense_count, total_vnd]
@@ -15085,6 +15291,12 @@ x-constraint-errors:
   expense_item_category_fkey: internal
   expense_item_deleted_by_person_fkey: internal
   expense_deleted_by_person_fkey: internal
+  # TQ3-20 (ADR-182): cửa chặn trước từng ca, nên tên lọt ra ngoài là lỗi của mình.
+  expense_category_monthly_not_supply_check: internal
+  expense_bill_month_first_day_check: internal
+  expense_spread_days_range_check: internal
+  expense_month_or_spread_check: internal
+  expense_allocation_category_check: internal
 
   # T-264 — ràng buộc khách; các tên nội bộ được chặn bởi phiên/luồng ghi.
   account_contact_check: contact_required

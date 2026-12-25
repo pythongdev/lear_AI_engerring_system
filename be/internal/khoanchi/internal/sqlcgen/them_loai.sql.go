@@ -10,31 +10,39 @@ import (
 )
 
 const themLoai = `-- name: ThemLoai :one
-INSERT INTO expense_category (name, paid_from_till, tracks_supply) VALUES ($1, $2, $3)
-RETURNING id, name, paid_from_till, tracks_supply
+INSERT INTO expense_category (name, paid_from_till, tracks_supply, billed_monthly) VALUES ($1, $2, $3, $4)
+RETURNING id, name, paid_from_till, tracks_supply, billed_monthly
 `
 
 type ThemLoaiParams struct {
-	Name         string
-	PaidFromTill bool
-	TracksSupply bool
+	Name          string
+	PaidFromTill  bool
+	TracksSupply  bool
+	BilledMonthly bool
 }
 
 type ThemLoaiRow struct {
-	ID           int64
-	Name         string
-	PaidFromTill bool
-	TracksSupply bool
+	ID            int64
+	Name          string
+	PaidFromTill  bool
+	TracksSupply  bool
+	BilledMonthly bool
 }
 
 func (q *Queries) ThemLoai(ctx context.Context, arg ThemLoaiParams) (ThemLoaiRow, error) {
-	row := q.db.QueryRow(ctx, themLoai, arg.Name, arg.PaidFromTill, arg.TracksSupply)
+	row := q.db.QueryRow(ctx, themLoai,
+		arg.Name,
+		arg.PaidFromTill,
+		arg.TracksSupply,
+		arg.BilledMonthly,
+	)
 	var i ThemLoaiRow
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
 		&i.PaidFromTill,
 		&i.TracksSupply,
+		&i.BilledMonthly,
 	)
 	return i, err
 }

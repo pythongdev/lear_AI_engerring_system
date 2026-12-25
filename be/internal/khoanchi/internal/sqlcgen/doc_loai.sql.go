@@ -10,17 +10,18 @@ import (
 )
 
 const docLoai = `-- name: DocLoai :many
-SELECT c.id, c.name, c.paid_from_till, c.tracks_supply,
+SELECT c.id, c.name, c.paid_from_till, c.tracks_supply, c.billed_monthly,
   COALESCE((SELECT max(e.paid_date)::text FROM expense e WHERE e.expense_category_id = c.id AND e.deleted_at IS NULL), '')::text AS last_paid_date
 FROM expense_category c WHERE c.deleted_at IS NULL ORDER BY c.name
 `
 
 type DocLoaiRow struct {
-	ID           int64
-	Name         string
-	PaidFromTill bool
-	TracksSupply bool
-	LastPaidDate string
+	ID            int64
+	Name          string
+	PaidFromTill  bool
+	TracksSupply  bool
+	BilledMonthly bool
+	LastPaidDate  string
 }
 
 func (q *Queries) DocLoai(ctx context.Context) ([]DocLoaiRow, error) {
@@ -37,6 +38,7 @@ func (q *Queries) DocLoai(ctx context.Context) ([]DocLoaiRow, error) {
 			&i.Name,
 			&i.PaidFromTill,
 			&i.TracksSupply,
+			&i.BilledMonthly,
 			&i.LastPaidDate,
 		); err != nil {
 			return nil, err

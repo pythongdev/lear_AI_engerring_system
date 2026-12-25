@@ -259,12 +259,12 @@ func (s *Service) ThemThuKemTien(ctx context.Context, actor, category int64, nam
 func (s *Service) XoaKhoan(ctx context.Context, actor, id int64, reason string) error {
 	return authz.Run(ctx, s.pool, actor, Xoa, func(tx pgx.Tx) error {
 		repo := newRepository(tx)
-		date, _, err := repo.khoaKhoan(ctx, id)
+		cu, err := repo.khoaKhoan(ctx, id)
 		if err != nil {
 			return notFound(err, apierr.CodeExpenseNotFound)
 		}
 		// Chủ repo 2026-10-24: cả tiền riêng cũng không xoá ngày đã đối soát.
-		if err = khoaNgay(ctx, tx, []string{date}); err != nil {
+		if err = khoaNgay(ctx, tx, []string{cu.PaidDate}); err != nil {
 			return err
 		}
 		return vongdoi.CoVet(ctx, tx, reason, func() error { return repo.xoa(ctx, id) })

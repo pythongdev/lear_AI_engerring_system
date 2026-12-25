@@ -1645,6 +1645,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/expense-categories/{expense_category_id}/billed-monthly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Bật hoặc tắt cờ trả theo tháng của loại chi, có lý do (ADR-182 điểm 5).
+         * @description Không đụng khoản đã ghi; khoản cũ không bị đoán tháng. Bật cho loại có theo dõi lượng trả invalid_request ở billed_monthly.
+         */
+        put: operations["setExpenseCategoryBilledMonthly"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/expense-items": {
         parameters: {
             query?: never;
@@ -1771,6 +1791,46 @@ export interface paths {
         post?: never;
         /** Xoá mềm có lý do và vết; cả tiền riêng cũng chặn sale_day_reconciled. Khoản đã xoá không vào tổng hoặc két và không sửa được. */
         delete: operations["deleteExpense"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expenses/{expense_id}/allocation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Đổi tháng của hoá đơn và số ngày chia của một khoản chi, có lý do (ADR-182 điểm 6–7).
+         * @description Thay cả hai con số. Đổi được cả khi ngày chi đã đối soát, vì hai con số này không đổi ngày chi, nguồn tiền hay két. Tháng chỉ nhận ở loại trả theo tháng hoặc khoản đã mang tháng; loại trả theo tháng không bỏ được tháng đã ghi; có tháng hay loại theo dõi lượng thì số ngày chia phải là 1. Sai trả invalid_request ở trường sai.
+         */
+        put: operations["updateExpenseAllocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monthly-expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc các khoản trả theo tháng — số cả tháng và phần của một ngày (ADR-182 điểm 5, 10).
+         * @description Tháng là tháng chứa date. Mỗi loại đang trả theo tháng một dòng, thêm loại đã tắt cờ nhưng còn hoá đơn của tháng ấy. Tháng chưa có hoá đơn thì tạm lấy tổng tháng liền trước, chia số ngày của tháng đang đọc; tháng trước cũng chưa có thì null. Phần của các ngày cộng lại đúng bằng số cả tháng, nên hai ngày có thể lệch nhau 1 đồng.
+         */
+        get: operations["getMonthlyExpenses"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5951,6 +6011,8 @@ export interface components {
             paid_from_till: boolean;
             /** @description Bắt buộc khai lúc tạo; không sửa được. */
             tracks_supply: boolean;
+            /** @description Loại trả theo tháng (ADR-182 điểm 5); bỏ trống là không. Không đi cùng tracks_supply. */
+            billed_monthly?: boolean;
         };
         ExpenseCategory: {
             /**
@@ -5964,6 +6026,8 @@ export interface components {
             name: string;
             paid_from_till: boolean;
             tracks_supply: boolean;
+            /** @description Khoản mới của loại này phải mang tháng của hoá đơn (ADR-182 điểm 5). */
+            billed_monthly: boolean;
         };
         ExpenseCategories: {
             expense_categories: components["schemas"]["ExpenseCategory"][];
@@ -5984,6 +6048,16 @@ export interface components {
             received_date?: components["schemas"]["SaleDate"];
             /** @description Chỉ khi tạo khoản chi của khoản con nối; đặt con số mua vào của ngày nhập. */
             purchased_measure?: string;
+            /**
+             * Format: date
+             * @description Mùng 1 của tháng hoá đơn. Bắt buộc với loại trả theo tháng, loại khác không nhận.
+             */
+            bill_month?: string | null;
+            /**
+             * Format: int64
+             * @description Chia khoản chi cho mấy ngày kể từ paid_date; bỏ trống là 1. Có bill_month hay loại theo dõi lượng thì phải là 1.
+             */
+            spread_days?: number;
             /** @description Bắt buộc khi purchased_measure sửa một con số đã có và khác. */
             reason?: string;
         };
@@ -5996,6 +6070,16 @@ export interface components {
             amount_vnd: number;
             paid_date: components["schemas"]["SaleDate"];
             received_date?: components["schemas"]["SaleDate"];
+            /**
+             * Format: date
+             * @description Như WriteExpense; không gửi thì giữ tháng cũ. Khoản cũ chưa có tháng vẫn sửa được mà không phải khai.
+             */
+            bill_month?: string | null;
+            /**
+             * Format: int64
+             * @description Như WriteExpense; không gửi thì giữ số cũ.
+             */
+            spread_days?: number;
             /** @description Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa. */
             reason: string;
         };
@@ -6018,11 +6102,76 @@ export interface components {
             paid_date: components["schemas"]["SaleDate"];
             /** Format: date */
             received_date: string | null;
+            /**
+             * Format: date
+             * @description Mùng 1 của tháng hoá đơn; null là khoản không trả theo tháng hoặc khoản cũ chưa ai khai tháng.
+             */
+            bill_month: string | null;
+            /**
+             * Format: int64
+             * @description Khoản chia cho mấy ngày kể từ paid_date; 1 là tính hết vào ngày chi.
+             */
+            spread_days: number;
             /** Format: int64 */
             person_id: number;
             /** @description person.display_name của người ghi lần đầu. */
             person_name: string;
             created_at: components["schemas"]["Instant"];
+        };
+        SetBilledMonthly: {
+            billed_monthly: boolean;
+            /** @description Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa. */
+            reason: string;
+        };
+        UpdateExpenseAllocation: {
+            /**
+             * Format: date
+             * @description Mùng 1 của tháng hoá đơn, hoặc null.
+             */
+            bill_month: string | null;
+            /** Format: int64 */
+            spread_days: number;
+            /** @description Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa. */
+            reason: string;
+        };
+        MonthlyExpense: {
+            /** Format: int64 */
+            expense_category_id: number;
+            name: string;
+            /**
+             * @description billed — đã ghi hoá đơn của tháng; previous_month — tạm theo tổng tháng liền trước; missing — chưa có số.
+             * @enum {string}
+             */
+            status: "billed" | "previous_month" | "missing";
+            /**
+             * Format: int64
+             * @description Tổng hoá đơn của loại; null khi missing.
+             */
+            month_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Phần của đúng ngày date; null khi missing.
+             */
+            day_vnd: number | null;
+        };
+        MonthlyExpenses: {
+            date: components["schemas"]["SaleDate"];
+            /** @description Mùng 1 của tháng chứa date. */
+            month: components["schemas"]["SaleDate"];
+            days_in_month: number;
+            items: components["schemas"]["MonthlyExpense"][];
+            /**
+             * Format: int64
+             * @description Cộng các dòng có số; null khi có dòng mà không dòng nào có số.
+             */
+            month_total_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Cộng day_vnd các dòng có số; null như month_total_vnd.
+             */
+            day_total_vnd: number | null;
+            /** @description Số loại chưa có số; lớn hơn 0 thì hai tổng còn thiếu. */
+            missing_count: number;
         };
         ExpenseDayTotal: {
             paid_date: components["schemas"]["SaleDate"];
@@ -10576,6 +10725,41 @@ export interface operations {
             };
         };
     };
+    setExpenseCategoryBilledMonthly: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBilledMonthly"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategory"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     createExpenseItem: {
         parameters: {
             query?: never;
@@ -10906,6 +11090,72 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateExpenseAllocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExpenseAllocation"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMonthlyExpenses: {
+        parameters: {
+            query: {
+                date: components["schemas"]["SaleDate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyExpenses"];
+                };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
             default: {
@@ -15784,6 +16034,7 @@ export const supplyItemReminder_statusValues: ReadonlyArray<FlattenedDeepRequire
 export const supplyUsageEstimateStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupplyUsageEstimate"]["status"]> = ["ready", "out_by_ledger", "no_usage", "zero_usage"];
 export const supplyDayEntryKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupplyDayEntry"]["kind"]> = ["purchased", "used"];
 export const createSupplyDayEntryKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CreateSupplyDayEntry"]["kind"]> = ["purchased", "used"];
+export const monthlyExpenseStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MonthlyExpense"]["status"]> = ["billed", "previous_month", "missing"];
 export const successStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Success"]["status"]> = ["ok"];
 export const accountResultStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AccountResult"]["status"]> = ["cho_duyet", "hoat_dong", "khoa", "tu_choi"];
 export const sessionRole_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Session"]["role_code"]> = ["owner", "quay", "trang_banh", "gap_banh", "canh_don_ban"];

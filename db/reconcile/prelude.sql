@@ -71,7 +71,10 @@ RETURNS boolean LANGUAGE sql STABLE AS $f$
   WITH vet AS (
     SELECT jsonb_populate_record(p_hien_tai, before_image) AS ban_truoc,
            jsonb_populate_record(p_hien_tai, after_image) AS ban_sau,
-           jsonb_populate_record(p_hien_tai, lag(after_image) OVER (ORDER BY revised_at, id))
+           -- Cột thêm sau lần vết trước không có trong ảnh ấy: lấy từ ảnh trước của chính lần này, không
+           -- lấy từ dòng hiện tại, để lần sửa cột mới đầu tiên không bị đọc thành đứt chuỗi (TQ3-20).
+           jsonb_populate_record(jsonb_populate_record(p_hien_tai, before_image),
+                                 lag(after_image) OVER (ORDER BY revised_at, id))
              AS ban_sau_truoc,
            row_number() OVER (ORDER BY revised_at, id) AS thu_tu,
            row_number() OVER (ORDER BY revised_at DESC, id DESC) AS tu_cuoi

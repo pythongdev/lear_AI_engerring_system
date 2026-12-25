@@ -10,19 +10,28 @@ import (
 )
 
 const khoaKhoan = `-- name: KhoaKhoan :one
-SELECT e.paid_date::text AS paid_date, c.paid_from_till
+SELECT e.paid_date::text AS paid_date, c.paid_from_till, e.expense_category_id, COALESCE(e.bill_month::text, '')::text AS bill_month, e.spread_days
 FROM expense e JOIN expense_category c ON c.id = e.expense_category_id
 WHERE e.id = $1 AND e.deleted_at IS NULL FOR UPDATE OF e
 `
 
 type KhoaKhoanRow struct {
-	PaidDate     string
-	PaidFromTill bool
+	PaidDate          string
+	PaidFromTill      bool
+	ExpenseCategoryID int64
+	BillMonth         string
+	SpreadDays        int32
 }
 
 func (q *Queries) KhoaKhoan(ctx context.Context, id int64) (KhoaKhoanRow, error) {
 	row := q.db.QueryRow(ctx, khoaKhoan, id)
 	var i KhoaKhoanRow
-	err := row.Scan(&i.PaidDate, &i.PaidFromTill)
+	err := row.Scan(
+		&i.PaidDate,
+		&i.PaidFromTill,
+		&i.ExpenseCategoryID,
+		&i.BillMonth,
+		&i.SpreadDays,
+	)
 	return i, err
 }

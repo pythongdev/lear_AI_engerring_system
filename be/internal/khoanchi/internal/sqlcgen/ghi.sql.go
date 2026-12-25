@@ -12,8 +12,8 @@ import (
 )
 
 const ghi = `-- name: Ghi :one
-INSERT INTO expense (expense_category_id, amount_vnd, paid_date, expense_item_id, received_date)
-VALUES ($1, $2, $3::text::date, $4, NULLIF($5::text, '')::date) RETURNING id
+INSERT INTO expense (expense_category_id, amount_vnd, paid_date, expense_item_id, received_date, bill_month, spread_days)
+VALUES ($1, $2, $3::text::date, $4, NULLIF($5::text, '')::date, NULLIF($6::text, '')::date, $7) RETURNING id
 `
 
 type GhiParams struct {
@@ -22,6 +22,8 @@ type GhiParams struct {
 	Column3           string
 	ExpenseItemID     pgtype.Int8
 	Column5           string
+	Column6           string
+	SpreadDays        int32
 }
 
 func (q *Queries) Ghi(ctx context.Context, arg GhiParams) (int64, error) {
@@ -31,6 +33,8 @@ func (q *Queries) Ghi(ctx context.Context, arg GhiParams) (int64, error) {
 		arg.Column3,
 		arg.ExpenseItemID,
 		arg.Column5,
+		arg.Column6,
+		arg.SpreadDays,
 	)
 	var id int64
 	err := row.Scan(&id)

@@ -13,8 +13,8 @@ type Tra = { status: number; body?: unknown };
 type Goi = { method: string; path: string; body: unknown; query: URLSearchParams };
 const con = (id: number, name: string, supply: number): K["ExpenseItem"] => ({ expense_item_id: id, expense_category_id: 3, name, supply_item_id: supply, last_paid_date: null });
 const loai: K["ExpenseCategory"][] = [
-  { expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, last_paid_date: null, items: [con(31, "Bột gạo", 7), con(32, "Hành khô", 8)] },
-  { expense_category_id: 4, name: "Điện", paid_from_till: true, tracks_supply: false, last_paid_date: null, items: [] },
+  { expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, billed_monthly: false, last_paid_date: null, items: [con(31, "Bột gạo", 7), con(32, "Hành khô", 8)] },
+  { expense_category_id: 4, name: "Điện", paid_from_till: true, tracks_supply: false, billed_monthly: false, last_paid_date: null, items: [] },
 ];
 const thu = (id: number, name: string, extra: Partial<K["SupplyItem"]> = {}): K["SupplyItem"] => ({
   supply_item_id: id, name, expense_item_id: null, expense_category_id: null, stopped_at: null, purchase_unit: "kg",

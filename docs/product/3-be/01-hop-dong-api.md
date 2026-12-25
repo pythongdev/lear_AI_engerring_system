@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TQ3-20 (2026-12-25, Claude Code, ADR-182 điểm 5–7, 10):** tăng MINOR `0.134.0` → `0.135.0`. Thêm `GET /monthly-expenses` (`getMonthlyExpenses`, chỉ đọc), `PUT /expense-categories/{expense_category_id}/billed-monthly` (`setExpenseCategoryBilledMonthly`) và `PUT /expenses/{expense_id}/allocation` (`updateExpenseAllocation`, đi cùng cửa ghi `khoanchi/sua`), đều lớp `chu_quan`. `ExpenseCategory` thêm `billed_monthly`; `Expense` thêm `bill_month`, `spread_days`; ba thân ghi nhận thêm các trường ấy, đều bỏ trống được, và sửa khoản mà không gửi thì giữ số cũ. Không thêm mã lỗi.
+
 **TQ3-19 (2026-12-25, Claude Code, ADR-182 điểm 1–4):** tăng MINOR `0.133.0` → `0.134.0`. Thêm sáu đường lớp `chu_quan`: `PUT /attendance-days/{attendance_day_id}/left-at`, `GET` · `POST /hourly-rates`, `PUT /hourly-rates/{hourly_rate_id}`, `POST /hourly-rates/{hourly_rate_id}/voiding`, `GET /day-wages/{work_date}`; hai mã `hourly_rate_exists` (409), `hourly_rate_not_found` (404). `ArrivalNotice` và `AttendanceDay` thêm trường `leave_at`, `left_at`; `SendArrivalNotice` nhận `leave_at` tuỳ chọn, nên client cũ gửi như trước vẫn đúng. Mười hai tên ràng buộc của lát DB đã duyệt.
 
 **TQ3-18 lát DB (2026-12-24, Claude Code, ADR-182):** tăng MINOR `0.132.0` → `0.133.0`; chỉ thêm 13 tên ràng buộc của `arrival_notice.leave_at`, `attendance_day.left_at` và bảng `hourly_rate` ở `x-constraint-errors` (khoá chính `internal`, còn lại `unreviewed`); không đổi đường gọi, mã hay thân. `TQ3-19` duyệt từng tên khi dựng cửa.

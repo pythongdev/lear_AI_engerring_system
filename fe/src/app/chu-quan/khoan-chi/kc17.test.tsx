@@ -16,7 +16,7 @@ afterEach(() => { cleanup(); nav.search = ""; nav.replace.mockReset(); });
 
 type K = components["schemas"];
 const category: K["ExpenseCategory"] = {
-  expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, last_paid_date: null,
+  expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, billed_monthly: false, last_paid_date: null,
   items: [{ expense_item_id: 31, expense_category_id: 3, name: "Bột gạo", supply_item_id: 7, last_paid_date: null }],
 };
 const supply = (id: number, name: string, extra: Partial<K["SupplyItem"]> = {}): K["SupplyItem"] => ({

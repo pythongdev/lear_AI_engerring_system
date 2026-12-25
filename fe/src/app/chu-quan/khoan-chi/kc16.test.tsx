@@ -27,10 +27,10 @@ type GoiDen = { method: string; path: string; query: URLSearchParams; body: unkn
 const con = (id: number, name: string, supply: number, cat = 3): K["ExpenseItem"] => ({ expense_item_id: id, expense_category_id: cat, name, supply_item_id: supply, last_paid_date: null });
 // Mục 3 theo dõi lượng, tiền riêng. Mục 4 theo dõi nhưng trả từ két (khác nguồn). Mục 5 theo dõi, tiền riêng (chuyển được).
 const loaiDu: K["ExpenseCategory"][] = [
-  { expense_category_id: 2, name: "Điện", paid_from_till: true, tracks_supply: false, last_paid_date: null, items: [] },
-  { expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, last_paid_date: null, items: [con(31, "Bột gạo", 7), con(32, "Hành khô", 8)] },
-  { expense_category_id: 4, name: "Đồ đóng gói", paid_from_till: true, tracks_supply: true, last_paid_date: null, items: [] },
-  { expense_category_id: 5, name: "Rau gia vị", paid_from_till: false, tracks_supply: true, last_paid_date: null, items: [] },
+  { expense_category_id: 2, name: "Điện", paid_from_till: true, tracks_supply: false, billed_monthly: false, last_paid_date: null, items: [] },
+  { expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, billed_monthly: false, last_paid_date: null, items: [con(31, "Bột gạo", 7), con(32, "Hành khô", 8)] },
+  { expense_category_id: 4, name: "Đồ đóng gói", paid_from_till: true, tracks_supply: true, billed_monthly: false, last_paid_date: null, items: [] },
+  { expense_category_id: 5, name: "Rau gia vị", paid_from_till: false, tracks_supply: true, billed_monthly: false, last_paid_date: null, items: [] },
 ];
 const uoc: K["SupplyUsageEstimate"] = { status: "ready", usage_days: 2, used_in_window: "7", days_left: "3.7" };
 const thu = (id: number, name: string, extra: Partial<K["SupplyItem"]> = {}): K["SupplyItem"] => ({

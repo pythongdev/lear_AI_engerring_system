@@ -15,8 +15,8 @@ vi.mock("next/navigation", () => ({
 }));
 afterEach(() => { cleanup(); nav.search = ""; nav.replace.mockReset(); });
 type K = components["schemas"];
-const loai: K["ExpenseCategory"][] = [{ expense_category_id: 2, name: "Điện", paid_from_till: true, tracks_supply: false }, { expense_category_id: 1, name: "Marketing", paid_from_till: false, tracks_supply: false }];
-const khoan: K["Expense"] = { expense_id: 9, expense_category_id: 2, category_name: "Điện", paid_from_till: false, amount_vnd: 125000, paid_date: "2026-10-18", received_date: null, person_id: 1, person_name: "Hoa", created_at: "2026-10-18T01:00:00Z" };
+const loai: K["ExpenseCategory"][] = [{ expense_category_id: 2, name: "Điện", paid_from_till: true, tracks_supply: false, billed_monthly: false }, { expense_category_id: 1, name: "Marketing", paid_from_till: false, tracks_supply: false, billed_monthly: false }];
+const khoan: K["Expense"] = { expense_id: 9, expense_category_id: 2, category_name: "Điện", paid_from_till: false, amount_vnd: 125000, paid_date: "2026-10-18", received_date: null, bill_month: null, spread_days: 1, person_id: 1, person_name: "Hoa", created_at: "2026-10-18T01:00:00Z" };
 const ds: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [khoan], total_vnd: 987654, day_totals: [] };
 type Tra = { status: number; body?: unknown };
 type GoiDen = { method: string; path: string; body: unknown };
@@ -264,11 +264,11 @@ describe("KC-08 — bố cục và thu gọn khoản chi", () => {
     // JSDOM kiểm CSS xếp dọc; kích thước và media query vẫn cần trình duyệt thật.
     render(<style>{readFileSync("src/app/chu-quan/_components/khoan-chi.css", "utf8")}</style>);
     const categories = [
-      { expense_category_id: 41, name: "Bao bì", paid_from_till: false, tracks_supply: false },
-      { expense_category_id: 9, name: "Thuê mặt bằng", paid_from_till: true, tracks_supply: false },
-      { expense_category_id: 27, name: "Vận chuyển", paid_from_till: false, tracks_supply: false },
-      { expense_category_id: 3, name: "Sửa chữa", paid_from_till: true, tracks_supply: false },
-      { expense_category_id: 18, name: "Internet", paid_from_till: false, tracks_supply: false },
+      { expense_category_id: 41, name: "Bao bì", paid_from_till: false, tracks_supply: false, billed_monthly: false },
+      { expense_category_id: 9, name: "Thuê mặt bằng", paid_from_till: true, tracks_supply: false, billed_monthly: false },
+      { expense_category_id: 27, name: "Vận chuyển", paid_from_till: false, tracks_supply: false, billed_monthly: false },
+      { expense_category_id: 3, name: "Sửa chữa", paid_from_till: true, tracks_supply: false, billed_monthly: false },
+      { expense_category_id: 18, name: "Internet", paid_from_till: false, tracks_supply: false, billed_monthly: false },
     ].slice(0, count);
     mo({ loai: () => ({ status: 200, body: { expense_categories: categories } }) });
     const list = await screen.findByRole("list", { name: "Danh sách loại chi" });

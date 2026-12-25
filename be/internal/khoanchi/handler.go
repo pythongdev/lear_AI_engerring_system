@@ -28,6 +28,9 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.PUT("/expense-items/:expense_item_id", h.suaCon)
 	r.DELETE("/expense-items/:expense_item_id", h.xoaCon)
 	r.DELETE("/expenses/:expense_id", h.xoaKhoan)
+	r.PUT("/expense-categories/:expense_category_id/billed-monthly", h.datTraThang)
+	r.PUT("/expenses/:expense_id/allocation", h.chiaKhoan)
+	r.GET("/monthly-expenses", h.docTraThang)
 }
 
 type handler struct{ svc *Service }
@@ -45,6 +48,7 @@ func (h handler) themLoai(c *gin.Context) {
 		Name         string `json:"name"`
 		PaidFromTill *bool  `json:"paid_from_till"`
 		TracksSupply *bool  `json:"tracks_supply"`
+		Monthly      bool   `json:"billed_monthly"`
 	}
 	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
 		return
@@ -62,7 +66,11 @@ func (h handler) themLoai(c *gin.Context) {
 		sai(c, "tracks_supply")
 		return
 	}
-	out, err := h.svc.ThemLoai(c.Request.Context(), nguoi(c), p.Name, *p.PaidFromTill, *p.TracksSupply)
+	if p.Monthly && *p.TracksSupply {
+		sai(c, "billed_monthly")
+		return
+	}
+	out, err := h.svc.ThemLoai(c.Request.Context(), nguoi(c), p.Name, *p.PaidFromTill, *p.TracksSupply, p.Monthly)
 	if err != nil {
 		apierr.WriteError(c.Writer, err)
 		return
@@ -108,6 +116,9 @@ func docYeuCau(c *gin.Context, sua bool) (YeuCau, bool) {
 	}
 	if p.CategoryID <= 0 {
 		sai(c, "expense_category_id")
+		return p, false
+	}
+	if !cachChiaHopLe(c, p) {
 		return p, false
 	}
 	p.Reason = strings.TrimSpace(p.Reason)
@@ -426,4 +437,82 @@ func (h handler) xoaKhoan(c *gin.Context) {
 	}
 	err := h.svc.XoaKhoan(c.Request.Context(), nguoi(c), id, p.Reason)
 	respondCatalog(c, nil, err, 204)
+}
+
+// cachChiaHopLe kiểm hình của tháng hoá đơn (mùng 1) và số ngày chia; luật theo loại chi ở kiemChia.
+func cachChiaHopLe(c *gin.Context, p YeuCau) bool {
+	if p.BillMonth != nil && (!ngayHopLe(*p.BillMonth) || !strings.HasSuffix(*p.BillMonth, "-01")) {
+		sai(c, "bill_month")
+		return false
+	}
+	if p.SpreadSent && (p.SpreadDays < 1 || p.SpreadDays > TranNgayChia) {
+		sai(c, "spread_days")
+		return false
+	}
+	return true
+}
+func (h handler) datTraThang(c *gin.Context) {
+	id, ok := readID(c, "expense_category_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		Monthly *bool  `json:"billed_monthly"`
+		Reason  string `json:"reason"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	if p.Monthly == nil {
+		sai(c, "billed_monthly")
+		return
+	}
+	p.Reason = strings.TrimSpace(p.Reason)
+	if p.Reason == "" {
+		sai(c, "reason")
+		return
+	}
+	out, err := h.svc.DatCoTraThang(c.Request.Context(), nguoi(c), id, *p.Monthly, p.Reason)
+	respondCatalog(c, out, err, 200)
+}
+func (h handler) chiaKhoan(c *gin.Context) {
+	id, ok := readID(c, "expense_id")
+	if !ok {
+		return
+	}
+	var b struct {
+		BillMonth  json.RawMessage `json:"bill_month"`
+		SpreadDays *int64          `json:"spread_days"`
+		Reason     string          `json:"reason"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &b) {
+		return
+	}
+	// Cửa này thay cả hai con số, nên thiếu một là lỗi chứ không phải "giữ nguyên".
+	p := YeuCau{MonthSent: true, SpreadSent: true, Reason: strings.TrimSpace(b.Reason)}
+	if b.BillMonth == nil || json.Unmarshal(b.BillMonth, &p.BillMonth) != nil {
+		sai(c, "bill_month")
+		return
+	}
+	if b.SpreadDays != nil {
+		p.SpreadDays = *b.SpreadDays
+	}
+	if !cachChiaHopLe(c, p) {
+		return
+	}
+	if p.Reason == "" {
+		sai(c, "reason")
+		return
+	}
+	out, err := h.svc.SuaCachChia(c.Request.Context(), nguoi(c), id, p)
+	respondCatalog(c, out, err, 200)
+}
+func (h handler) docTraThang(c *gin.Context) {
+	ngay := c.Query("date")
+	if !ngayHopLe(ngay) {
+		sai(c, "date")
+		return
+	}
+	out, err := h.svc.DocTraThang(c.Request.Context(), nguoi(c), ngay)
+	respondCatalog(c, out, err, 200)
 }

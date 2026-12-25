@@ -122,7 +122,7 @@ describe("ngăn Nguyên liệu", () => {
   });
 
   it("Tất cả xếp theo loại chi của thứ ấy; thứ chưa có loại đứng cuối, không mất", async () => {
-    const loai = (expense_category_id: number, name: string) => ({ expense_category_id, name, paid_from_till: true, tracks_supply: true });
+    const loai = (expense_category_id: number, name: string) => ({ expense_category_id, name, paid_from_till: true, tracks_supply: true, billed_monthly: false });
     bay(cacThu, undefined, {
       "/expense-categories": { expense_categories: [loai(8, "Gia vị"), loai(9, "Thực phẩm"), loai(10, "Điện nước")] },
       "/supply-items": { supply_items: [[1, 9], [2, 8], [3, 9], [4, 9], [5, null]].map(([supply_item_id, expense_category_id]) => ({ supply_item_id, expense_category_id })) },

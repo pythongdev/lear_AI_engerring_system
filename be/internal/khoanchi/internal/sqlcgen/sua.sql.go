@@ -12,7 +12,7 @@ import (
 )
 
 const sua = `-- name: Sua :exec
-UPDATE expense SET expense_category_id = $2, amount_vnd = $3, paid_date = $4::text::date, expense_item_id = $5, received_date = NULLIF($6::text, '')::date WHERE id = $1
+UPDATE expense SET expense_category_id = $2, amount_vnd = $3, paid_date = $4::text::date, expense_item_id = $5, received_date = NULLIF($6::text, '')::date, bill_month = NULLIF($7::text, '')::date, spread_days = $8 WHERE id = $1
 `
 
 type SuaParams struct {
@@ -22,6 +22,8 @@ type SuaParams struct {
 	Column4           string
 	ExpenseItemID     pgtype.Int8
 	Column6           string
+	Column7           string
+	SpreadDays        int32
 }
 
 func (q *Queries) Sua(ctx context.Context, arg SuaParams) error {
@@ -32,6 +34,8 @@ func (q *Queries) Sua(ctx context.Context, arg SuaParams) error {
 		arg.Column4,
 		arg.ExpenseItemID,
 		arg.Column6,
+		arg.Column7,
+		arg.SpreadDays,
 	)
 	return err
 }

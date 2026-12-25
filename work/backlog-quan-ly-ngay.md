@@ -483,6 +483,9 @@ hợp đồng và type như TQ3-06.
 
 **Ai làm.** Claude viết test trước, Codex làm, Claude duyệt; L2. **Scope.** `db/`, `docs/product/2-db/`, `be/internal/khoanchi/`, hợp đồng và type như TQ3-06.
 
+**Nhận việc.** 2026-12-25, Claude làm (Codex hết hạn mức), phiên phụ `duyet` duyệt; nhánh `TQ3-20`, nhập sau `TQ3-18`, `TQ3-19`. Hợp đồng 0.135.0, bước migration 73.
+Cách chia đi qua cửa ghi `khoanchi/sua` vì Gate 1f chỉ cho mỗi ô một cửa. A1: `TestI029_BatCoKhongDoanThangCuaKhoanCu`; A2: `TestI029_ThangTheoHoaDonVaTamTheoThangTruoc`; A3: `TestI021_CachChiaSuaDuocSauDoiSoatVaKhongDoiKet`; A4: `TestI029_PhanChiaCongLaiDungCaKhoan`, `TestI029_CachChiaSaiBiTuChoi`.
+
 <a id="tq3-21"></a>
 ## TQ3-21 — BE: tiền nguyên liệu và lời lãi của một ngày
 
@@ -520,7 +523,8 @@ hợp đồng và type như TQ3-06.
   không cộng, không tính phần trăm. Test lãi, lỗ, thiếu số.
 - A3 — Ngăn *Điện, nước, wifi*: tháng này và tháng trước, mỗi ngày và cả tháng, *đã ghi hoá đơn* hay *tạm theo tháng trước*; lối ghi hoá đơn ở
   Khoản chi, và ô chọn tháng của hoá đơn ở đó. Test. Ax-1…Ax-3.
-- A4 — Ở Khoản chi: bật cờ *trả theo tháng* cho một loại; ô *chia mấy ngày* cho khoản của loại không theo dõi lượng, để trống là 1. Khối lời lãi còn khoản
+- A4 — Ở Khoản chi: bật cờ *trả theo tháng* cho một loại; ô *chia mấy ngày* cho khoản của loại không theo dõi lượng, để trống là 1. Chuyển khoản
+  đang mang tháng sang loại không trả theo tháng thì form gửi `bill_month: null` (`TQ3-20`). Khối lời lãi còn khoản
   thiếu số thì nói lãi đang cao hơn thật và thiếu gì (ADR-182 điểm 12). Test.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-03, thêm file mới của khối và `/chu-quan/khoan-chi`.
