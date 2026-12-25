@@ -150,7 +150,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
 - [x] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547); **xong 2026-12-24**: bản khai đủ file và có máy canh, quy ước code chấm ở mọi lượt, đã có người duyệt độc lập
 - [x] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539); **xong 2026-12-25**: mỗi lần đẩy `P4A-01` hay `main`, GitHub chạy đủ năm job trong khoảng 11 phút
-- [ ] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, **Claude làm** (chủ repo chọn 2026-12-22, Codex hết hạn mức), sau T-447 · T-448 · T-468 (ADR-158); bắt đầu 2026-12-23, phiếu mới; phần code chờ chỗ đặt (VH3-01 câu 6) · [chi tiết](#t-449); **xét lại 2026-12-24**: còn toàn bộ mã FE (*Gấp* / *Bỏ gấp*, nhãn *Gấp*, *Khách tới — làm gấp*, ô đổi giờ hẹn): code giao diện ở `fe/src` (trừ test và kiểu sinh tự động) chưa dùng `urgent_since`, nhánh `claude/T-449` không có commit nào ngoài `P4A-01`; chặn đã hết vì VH3-01 câu 6 trả lời 2026-12-22 (`work/backlog_done/backlog-van-hanh-v3.md`) và VH3-09 đã tick, đề nghị làm
+- [x] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, Claude, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449); **xong 2026-12-25**: nhóm *Đơn đang làm* trong *Việc tiếp theo*
 - [ ] T-406 **Bốn trang khách chưa có trên Figma để so mẫu: chi tiết combo, Yêu thích, Đơn, Đăng nhập** — L1 (thiết kế đề xuất ngoài repo, không đổi `fe/`), chủ repo yêu cầu 2026-12-07 (*"hãy làm trang page … yêu cầu codex làm bạn kiểm tra"*), chọn *bản gốc + 2 mẫu* mỗi trang và cài Figma cho Codex; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-406/phieu.md` · [chi tiết](#t-406); **xét lại 2026-12-24**: còn 12 khung Figma và ảnh duyệt (`../lean_wt/_claude_logs/T-406/figma/` rỗng, báo cáo vòng 4 ghi chưa dựng Combo · Yêu thích · Đơn); Yêu thích và Đơn đã làm lại bằng bản HTML rồi code (YEUTHICHMOI, DKL), chi tiết combo và đăng nhập khách chưa thấy việc thay, đề nghị bỏ
 
 - [ ] T-331 **`make dev-iphone` chỉ có trong worktree Codex, gõ ở repo chính thì báo không có lệnh** — L2 (Origin của dev server và cookie phiên), mở 2026-11-16 theo yêu cầu chủ repo; đưa bản Codex làm dưới nhãn T-328 (trùng mã với việc bố cục Combo) từ `codex/T-328-iphone` vào cây chính · [chi tiết](#t-331); **xét lại 2026-12-24**: còn bằng chứng A1 (chưa lần nào ghi `make dev-iphone` chạy ở gốc repo chính và mở `/chu-quan` trên iPhone); mã và tài liệu đã vào ở `a2949113`, đề nghị làm (chủ repo chạy thử một lần rồi tick)
@@ -852,13 +852,11 @@ Nạp skill `fe-nhat-quan`; chạm 44 px (ADR-152); chỉ invalidate rồi đọ
 Acceptance: test FE mỗi nút một lời gọi đúng thân, bấm lặp không gửi hai lần, lời từ chối hiện tiếng Việt; `check-fe-rules`,
 `fe-check` xanh; Claude chụp 390 px sáng/tối.
 
-**Bàn giao** (2026-12-23). Thực hiện: Claude (chủ repo chọn 2026-12-22 khi Codex hết hạn mức tới 2027-01-10), worktree
-`../lean_wt/T-449`, nhánh `claude/T-449`, nền P4A-01 `50756266`; duyệt độc lập: chưa có. Đã làm: chuyển In Progress, viết lại
-phiếu. **Chặn phần code:** trang Vận hành đọc `GET /counter/queue` nhưng chưa bày `active_orders` (đơn đã duyệt, mang
-`urgent_since`, `customer_needed_at`), nên nút và nhãn *Gấp* chưa có chỗ đặt; lane VH3 (T-526) hỏi đúng câu này ở
-`work/backlog_done/backlog-van-hanh-v3.md` VH3-01 câu 6 (làm trước hay sau lane, gắn vào khối nào). Chưa có lời chủ repo thì chỉ được viết
-test trước theo hợp đồng. Scope: theo phiếu (`van-hanh.tsx`, `du-lieu-van-hanh.ts`, `van-hanh.css`, `don-gap.tsx` mới,
-`fe/src/app/chu-quan/van-hanh/`, `docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`). Việc tiếp: chủ repo trả lời VH3-01 câu 6.
+**Bàn giao** (2026-12-25). Claude làm ở worktree `../lean_wt/T-449`, nhánh `T-449-fe`; chưa có người duyệt độc lập (L1). Chủ repo
+chọn 2026-12-25 *"Nhóm mới Đơn đang làm"*: hai chỗ của VH3-01 câu 6 chưa làm được, vì cửa gấp từ chối đơn chưa duyệt và
+`GET /service-board` không trả mã đơn hay dấu gấp. Bằng chứng: chín ca ở `fe/src/app/chu-quan/van-hanh/don-gap.test.tsx` (đỏ
+trước khi có code); ảnh và số đo 390 px sáng/tối ở `../lean_wt/_claude_logs/T-449/`, dữ liệu giả. Chưa thử tay với backend thật.
+Còn lại: đơn tại bàn chưa làm gấp được trên màn, cần backend trả thêm dữ liệu; chưa mở việc.
 
 <a id="t-528"></a>
 ### T-528 — Khung chủ quán theo phiên mới khi máy dev vào thẳng; sửa câu lớp quyền trang Vận hành

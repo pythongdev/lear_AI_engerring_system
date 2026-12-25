@@ -10735,6 +10735,8 @@ phục vụ) hiện ở hai ba chỗ, và một bàn bị rải ở năm khối.
    đem ra được là nhỏ nhất của `made` qua mọi hàng trạm khớp; thân `POST /served-marks` gửi mỗi hàng trạm cùng `quantity`.
 4. *Chờ N phút* là `read_at − first_ordered_at`, FE trừ giờ chỉ để hiện (câu 4). *Cộng thử* chỉ đơn có bàn (câu 5). Sơ đồ bốn
    cột (câu 7). T-449 · T-463 làm sau lane, gắn vào nhóm Duyệt, thẻ bàn và nhóm *Cần gọi lại* đứng trước Duyệt (câu 6).
+   **Sửa 2026-12-25 (T-449):** chủ repo chọn *"Nhóm mới Đơn đang làm"* ngay sau Duyệt cho nhãn và nút *Gấp*, thay hai chỗ của
+   câu 6 — cửa gấp từ chối đơn chưa duyệt, và `GET /service-board` không trả mã đơn hay dấu gấp để gắn vào thẻ bàn.
 5. **Giữ nguyên** mọi luật dữ liệu của màn: nguồn đọc, lớp quyền `quay_hoac_chu_quan`, hàng chờ chạy khi bảng phục vụ lỗi
    (T-334), khoảng mù chỉ khép khi bấm, ghi xong chỉ invalidate (ADR-102), tiền nguyên số backend, FE chỉ cộng đếm, thang
    ADR-152. Ca test của khối bỏ **dời** sang khối nhận việc, không xoá.

@@ -102,6 +102,7 @@
 .trang-van-hanh .vh-viec-con > li { display:flex; flex-wrap:wrap; gap:8px; min-height:52px; padding:4px 0 8px; border-bottom:1px dashed var(--vh-line); }
 .trang-van-hanh .vh-viec-con > li:last-child { border-bottom:0; }
 .trang-van-hanh .vh-viec-con .than { flex:1 1 100%; }
+.trang-van-hanh .vh-gap { margin:4px 0; }
 .trang-van-hanh .vh-hd { display:grid; grid-template-columns:2fr 1fr; gap:8px; width:100%; }
 .trang-van-hanh .vh-hd button, .trang-van-hanh .vh-viec-con .cuoi button { min-height:44px; }
 .trang-van-hanh .vh-viec-thu:not(:empty) {

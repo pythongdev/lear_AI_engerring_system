@@ -17,6 +17,7 @@ import { useBangVanHanh, useHangChoChuQuan, useBanQuan, useBangSanXuat, khoaSanX
 import { nhanBan, soBan, tenBanHien } from "./nhan-ban";
 import { phienCanThu, useThuTien } from "./thu-tien-ban";
 import { NganBatDauPhucVu } from "./bat-dau-phuc-vu";
+import { NhomDonDangLam } from "./don-gap";
 import { KhoiNhanXet } from "./nhan-xet-phien";
 import "./van-hanh.css";
 
@@ -438,7 +439,7 @@ function TungBan({ data, serving, waiting, donCho, duocGhi, laChu, moChonSo }: {
   </section>;
 }
 // VH3-03 (ADR-176, bản thử v3 ViecTiepTheo): khối đầu trang trả lời *bây giờ cần làm gì*, mỗi bước vòng đời một nhóm có nút
-// Ẩn/Hiện riêng (mặc định mở, không nhớ qua lần mở trang): Duyệt (VH3-03) → Bàn đang phục vụ (VH3-04) → Thu tiền → Dọn bàn
+// Ẩn/Hiện riêng (mặc định mở, không nhớ qua lần mở trang): Duyệt (VH3-03) → Đơn đang làm (T-449, don-gap.tsx) → Bàn đang phục vụ (VH3-04) → Thu tiền → Dọn bàn
 // (VH3-05, thay khối *Thu tiền và dọn bàn* của T-512). Đơn có bàn có nút *Cộng thử* (VH3-10, ADR-174; đơn giao, đến lấy không
 // có — VH3-01 câu 5); bảng phục vụ chưa đọc được thì ẩn nút vì chưa có số để cộng vào.
 type DonCho = HangChoChuQuan["orders"][number];
@@ -493,13 +494,14 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
   const [moNgan, setMoNgan] = useState(false);
   // Ngăn có thể mở lại sau khi Từ chối, lúc ấy phần tử có focus đã mất; đóng ngăn luôn trả focus về nút *Xem chi tiết từng đơn*.
   const nutChiTiet = useRef<HTMLButtonElement>(null);
-  const [moKhoi, setMoKhoi] = useState(true), [moDuyet, setMoDuyet] = useState(true);
+  const [moKhoi, setMoKhoi] = useState(true), [moDuyet, setMoDuyet] = useState(true), [moLam, setMoLam] = useState(true);
   const ban = useBanQuan();
   // VH3-11: bảng phục vụ lỗi hay chưa có phiên của bàn thì tra nhãn ở /dining-tables (đã đọc sẵn cho nhóm Dọn bàn), không hiện mã bàn.
   const tenBan = (id: number | null) => (data?.sessions.flatMap((p) => p.tables).find((b) => b.dining_table_id === id)
     ?? ban.data?.tables.find((b) => b.dining_table_id === id))?.label;
   const serving = data?.sessions.filter((p) => p.service_group === "serving") ?? [];
   const don = [...(hang.data?.orders ?? [])].sort(theoGioNhan);
+  const dangLam = hang.data?.active_orders ?? [];
   const coThu = (d: DonCho) => !!data && d.dining_table_id != null;
   const nutThu = (d: DonCho) => {
     const id = d.sales_order_id, bat = chonDon.includes(id);
@@ -541,7 +543,7 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
   const nChoThu = canThu.filter((p) => p.session_status === "awaiting_payment").length;
   const choDon = ban.data?.tables.filter((b) => b.state === "needs_cleaning") ?? [];
   const [moThu, setMoThu] = useState(true), [moDon, setMoDon] = useState(true);
-  const soNhom = [don, dangRa, canThu, choDon].filter((x) => x.length).length;
+  const soNhom = [don, dangLam, dangRa, canThu, choDon].filter((x) => x.length).length;
   const the = (d: DonCho, tuNgan: boolean) => <TheDon key={d.sales_order_id} don={d} tenBan={tenBan} duocGhi={duocGhi} dangGhi={dangGhi}
     duyet={() => void gui("duyet", d.sales_order_id)} tuChoi={() => moTuChoi(d.sales_order_id, tuNgan)} nutThu={nutThu(d)} />;
   return <section id="vh-viec" aria-label="Việc tiếp theo" className={`${khung} vh-khoi`}>
@@ -574,6 +576,8 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
             <li className="cuoi"><Button ref={nutChiTiet} variant="outline" className="vh-sm" onClick={() => setMoNgan(true)}>Xem chi tiết từng đơn</Button></li>
           </ul>
         </li>}
+        {hang.data && dangLam.length > 0 && <NhomDonDangLam don={dangLam} readAt={hang.data.read_at} duocGhi={duocGhi} bao={setBao} mo={moLam} vung="vh-viec-lam"
+          anHien={<NutAnHien mo={moLam} doi={() => setMoLam(!moLam)} ten="các đơn đang làm" vung="vh-viec-lam" />} />}
         {dangRa.length > 0 && <li className="nhom" aria-label="Bàn đang phục vụ">
           <span className="vh-g warn" aria-hidden="true">●</span>
           <span className="than"><b>{dangRa.length} bàn đang phục vụ</b><small>Còn thiếu {cong(dangRa.flatMap((p) => p.items), "missing")} · đã đem ra {cong(dangRa.flatMap((p) => p.items), "served")} / khách đặt {cong(dangRa.flatMap((p) => p.items), "ordered")} cái{tongLamXong > 0 && ` · bếp làm xong ${tongLamXong} chưa đem ra`}</small></span>
