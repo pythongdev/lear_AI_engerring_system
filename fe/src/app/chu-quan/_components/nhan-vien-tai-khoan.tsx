@@ -11,9 +11,11 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { NganDay } from "@/components/shared/ngan-day";
+import { GoogleCuaToi, coGoogleCuaToi } from "@/components/tai-khoan/google-cua-toi";
 import { usePhien } from "@/lib/auth/session";
+import type { ApiResult } from "@/lib/api/client";
 import {
-  useTaiKhoan, useNguoi, useDuyet, useTuChoi, useKhoa, useMoLai, loiNhanVien, oLoiNhanVien, tenVai, vaiTram, nhomTaiKhoan,
+  useTaiKhoan, useNguoi, useDuyet, useTuChoi, useKhoa, useMoLai, useGoGoogleCua, loiNhanVien, oLoiNhanVien, tenVai, vaiTram, nhomTaiKhoan,
   type TaiKhoan, type Nguoi, type Duyet, type MoLai,
 } from "./du-lieu-nhan-vien";
 import { FormMenu } from "./form-menu";
@@ -23,8 +25,8 @@ import { vungCham } from "./nhan-vien-hien-thi";
 type Bao = (message: string | null) => void;
 type VeDau = () => HTMLElement | null | undefined;
 type QTaiKhoan = ReturnType<typeof useTaiKhoan>;
-type Sua = "duyet" | "tu-choi" | "khoa" | "mo-lai" | null;
-type KetQua = Awaited<ReturnType<ReturnType<typeof useKhoa>["mutateAsync"]>>;
+type Sua = "duyet" | "tu-choi" | "khoa" | "mo-lai" | "go-google" | "google-toi" | null;
+type KetQua = ApiResult<unknown>;
 type Gui<B> = (body: B) => Promise<KetQua>;
 const duyetSchema = z.object({
   role_code: z.string().refine((v) => vaiTram.some((vai) => vai.ma === v), "Chọn vai."),
@@ -100,13 +102,14 @@ function DongTaiKhoan({ t, chinhMinh, nguoiTrong, bao, veDau }: {
 }) {
   const [sua, setSua] = useState<Sua>(null);
   const duyet = useDuyet(t.account_id), tuChoi = useTuChoi(t.account_id), khoa = useKhoa(t.account_id), moLai = useMoLai(t.account_id);
-  const ban = duyet.isPending || tuChoi.isPending || khoa.isPending || moLai.isPending;
+  const goGoogle = useGoGoogleCua(t.account_id);
+  const ban = duyet.isPending || tuChoi.isPending || khoa.isPending || moLai.isPending || goGoogle.isPending;
   const dong = () => setSua(null);
   const ten = t.display_name;
   // Trạng thái đã đổi ở máy khác thì đọc lại đưa dòng sang nhóm khác và form mất theo; lời báo phải ở lại ngăn.
   const kiemTra = <B,>(gui: Gui<B>): Gui<B> => async (body) => {
     const r = await gui(body);
-    if (!r.ok && r.failure.kind === "rejected" && r.failure.code.startsWith("account_not_")) bao(loiNhanVien(r.failure));
+    if (!r.ok && r.failure.kind === "rejected" && (r.failure.code.startsWith("account_not_") || r.failure.code === "google_not_linked")) bao(loiNhanVien(r.failure));
     return r;
   };
   const nut = (ma: Exclude<Sua, null>, chu: string, chinh = false) =>
@@ -116,11 +119,13 @@ function DongTaiKhoan({ t, chinhMinh, nguoiTrong, bao, veDau }: {
     <div className="min-w-0 flex-1 basis-52">
       <h3 className="font-medium break-words">{ten}</h3>
       <p className="text-sm break-words text-muted-foreground">
-        Số điện thoại: {t.phone ?? "Chưa có"} · Gmail: {t.email ?? "Chưa có"}{t.role_code && ` · Vai: ${tenVai(t.role_code)}`} · Đăng ký ngày {ngay(t.created_at)}
+        Số điện thoại: {t.phone ?? "Chưa có"} · Gmail: {t.email ?? "Chưa có"}{t.role_code && ` · Vai: ${tenVai(t.role_code)}`}{t.google_linked && " · Đã gắn Google"} · Đăng ký ngày {ngay(t.created_at)}
       </p>
     </div>
-    <div className="ml-auto flex gap-2 empty:hidden">
+    <div className="ml-auto flex flex-wrap justify-end gap-2 empty:hidden">
       {t.status === "cho_duyet" && <>{nut("tu-choi", "Từ chối")}{nut("duyet", "Duyệt", true)}</>}
+      {(t.status === "hoat_dong" || t.status === "khoa") && t.google_linked && !chinhMinh && nut("go-google", "Gỡ Google")}
+      {chinhMinh && coGoogleCuaToi(t.google_linked) && nut("google-toi", "Google của tôi")}
       {t.status === "hoat_dong" && !chinhMinh && nut("khoa", "Khoá")}
       {t.status === "khoa" && nut("mo-lai", "Mở lại")}
     </div>
@@ -134,6 +139,11 @@ function DongTaiKhoan({ t, chinhMinh, nguoiTrong, bao, veDau }: {
       hoi={`Mọi phiên đăng nhập của ${ten} kết thúc ngay; tài khoản vẫn ở danh sách và mở lại được.`}>
       <FormXacNhan ten={`Khoá ${ten}`} nut="Xác nhận khoá" gui={() => kiemTra<void>(khoa.mutateAsync)()} dong={dong}
         daLuu={() => { bao(`Đã khoá tài khoản ${ten}.`); dong(); }} /></NganViec>
+    <NganViec ten={`Gỡ Google của ${ten}`} mo={sua === "go-google"} {...ngan}
+      hoi={`Mọi máy đang mở tài khoản của ${ten} phải đăng nhập lại bằng mật khẩu. Người ấy tự gắn lại Google được.`}>
+      <FormXacNhan ten={`Gỡ Google của ${ten}`} nut="Xác nhận gỡ Google" gui={() => kiemTra<void>(goGoogle.mutateAsync)()} dong={dong}
+        daLuu={() => { bao(`Đã gỡ Google của ${ten}.`); dong(); }} /></NganViec>
+    <NganViec ten="Google của tôi" mo={sua === "google-toi"} {...ngan}><GoogleCuaToi /></NganViec>
     <NganViec ten={`Mở lại ${ten}`} mo={sua === "mo-lai"} {...ngan}>
       <FormMoLai t={t} gui={kiemTra(moLai.mutateAsync)} dong={dong} bao={bao} /></NganViec>
   </li>;

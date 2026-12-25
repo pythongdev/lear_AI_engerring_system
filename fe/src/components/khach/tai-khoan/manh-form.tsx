@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NganDay } from "@/components/shared/ngan-day";
-import { NutGoogle } from "../google";
+import { NutGoogle } from "@/components/shared/nut-google";
 
 type OProps = ComponentProps<typeof Input> & { id: string; nhan: string; goiY?: string; loi?: string; toiDa?: number; tuyChon?: boolean };
 export function ONhap({ id, nhan, goiY, loi, toiDa, tuyChon, value, ...input }: OProps) {

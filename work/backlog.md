@@ -98,7 +98,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-574 **`clean-up.sh --apply` có thể gỡ worktree mang commit chưa nhập khi repo có một worktree `--orphan`** — L2 · Opus medium (xoá không lấy lại được), làm được ngay, mở 2026-12-25 từ lượt duyệt T-561 · [chi tiết](#t-574)
-- [ ] T-568 **Trang đăng nhập nhân viên chưa có nút Google, người làm chưa tự gắn được Google** — L1 · Sonnet high (FE), sau T-565, T-567, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-568)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
@@ -115,6 +114,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-573 **Khoản chi còn nằm trong bảng *Trang khác*, mở phải bấm hai lần** — L1 (FE dùng chung, owner FE) · Opus high, Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-573); **xong 2026-12-25**: năm ô, *Khoản chi* đứng thứ tư
 - [x] T-572 **Thanh điều hướng chủ quán xuống hai hàng, khó thấy đang ở trang nào, cuộn xuống là mất** — L1 (FE dùng chung, owner FE) · Opus high, Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-572); **xong 2026-12-25**: thanh bốn ô ở đáy điện thoại, trang đang mở là ô nền đặc
 - [x] HNG-01 **Mười bốn khối của Quản lý hôm nay mở hết, muốn làm một việc phải cuộn qua mười ba khối khác** — L1 · Sonnet high (FE), làm được ngay, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-01)
+- [x] T-568 **Trang đăng nhập nhân viên chưa có nút Google, người làm chưa tự gắn được Google** — L1 · Sonnet high (FE), sau T-565, T-567, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-568)
 - [x] T-567 **Backend chưa có cửa Google cho người làm và cửa tự gắn Google** — L2 · Opus high (BE + hợp đồng), test trước, sau T-566, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-567)
 - [x] T-566 **Database chưa có chỗ giữ Google của tài khoản người làm** — L2 · Opus high (DB), test trước, ADR-183 điểm 2, mở 2026-12-25 ở T-548 · [chi tiết](#t-566)
 - [x] T-571 **Bản mẫu Quản lý hôm nay sáu khối đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-571); **xong 2026-12-25**: ADR-184, sổ `work/backlog-quan-ly-hom-nay-gon.md`, mười bước HNG-01…HNG-10 ở Ready
@@ -690,7 +690,12 @@ bản mẫu `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` (vẽ
 - D7 — Hai mã mới ở màn đang có: `account_no_login_way` khi duyệt tài khoản, `password_not_set` khi đổi mật khẩu; mỗi mã một câu nói cách làm tiếp. Trang biết đã gắn hay chưa qua `google_linked` (T-567). Test FE.
 - D5 — 390 px, sáng và tối, không cuộn ngang; `./scripts/gate.sh` xanh.
 
-**Chưa rõ:** chủ quán đặt chỗ tự gắn ở trang nào; phiên làm đề xuất theo `01-khung-fe.md` rồi hỏi nếu có hai chỗ hợp lý.
+**Đã chọn** chỗ tự gắn của chủ quán: nút *Google của tôi* ở dòng của mình trong ngăn *Tài khoản đăng nhập*, vì khung chủ quán không có trang Cá nhân.
+
+**Đã làm 2026-12-25 (Claude, Opus medium).** `NutGoogle` nâng lên `components/shared`. Bằng chứng:
+- D1, D2, D4 → `fe/src/components/tai-khoan/google.test.tsx`, nhóm *nút Google ở trang đăng nhập nhân viên*; D3 → nhóm *tự gắn*; D6 → nhóm *tự gỡ* và `nhan-vien.test.tsx` nhóm *Google*.
+- D7 → ca *duyệt yêu cầu không còn lối vào* và ca *đổi mật khẩu khi tài khoản chỉ có Google*.
+- D5 → sáu màn chụp bằng Chromium 390 px, sáng và tối, backend giả: bề rộng trang và ngăn đều 390, ô và nút của mình cao 44 px. Nút Google thật chưa thử vì máy chưa có Client ID.
 
 <a id="t-546"></a>
 ### T-546 — Thẻ bàn không nói còn thiếu thứ gì khi thứ ấy không có ô

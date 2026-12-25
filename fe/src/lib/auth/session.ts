@@ -65,6 +65,48 @@ export function useDangNhap() {
   });
 }
 
+type GoogleVao = { credential: string; tai_quay: boolean };
+
+/** Google của người làm (ADR-183): 201 là một phiên, 202 là yêu cầu vừa gửi — không phiên, nên không đụng cache. */
+export function useDangNhapGoogle() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (vao: GoogleVao) => call(api.POST("/sessions/google", { body: vao })),
+    onSuccess: (r) => {
+      if (!r.ok || "status" in r.data) return;
+      qc.clear();
+      baoDoiPhien();
+    },
+  });
+}
+
+/** Tự gắn Google (ADR-183 điểm 5): phiên giữ nguyên, chỉ đọc lại `google_linked`. */
+export function useGanGoogle() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { credential: string; current_password: string }) => call(api.POST("/accounts/current/google-link", { body })),
+    onSuccess: async (r) => {
+      if (r.ok) await Promise.all([KHOA_PHIEN, ["accounts"]].map((queryKey) => qc.invalidateQueries({ queryKey })));
+    },
+  });
+}
+
+/** Tự gỡ Google (ADR-183 điểm 9): backend kết thúc mọi phiên, kể cả phiên này ⇒ dọn như đăng xuất. */
+export function useGoGoogle() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (current_password: string) => call(api.POST("/accounts/current/google-link/release", { body: { current_password } })),
+    onSuccess: (r) => {
+      if (!r.ok) return;
+      qc.clear();
+      baoDoiPhien();
+    },
+  });
+}
+
 export function useDangXuat() {
   const api = useApi();
   const qc = useQueryClient();

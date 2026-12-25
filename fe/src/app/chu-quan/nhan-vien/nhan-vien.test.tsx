@@ -51,7 +51,7 @@ const mauNguoi = {
     { person_id: 9, display_name: "Cô Mai", is_owner: false },
   ],
 };
-const phien = { person_id: 1, display_name: "Chủ Lan", role_code: "owner", is_owner: true, must_change_password: false, counter_duty_id: 0 };
+const phien = { person_id: 1, display_name: "Chủ Lan", role_code: "owner", is_owner: true, must_change_password: false, counter_duty_id: 0, google_linked: false };
 
 type TraLoi = { status: number; body?: unknown };
 function moTrang(tl: { doc?: (lan: number) => TraLoi; nguoi?: () => TraLoi; ghi?: (g: GoiDen) => TraLoi } = {}) {
@@ -363,5 +363,65 @@ describe("trang nhân viên — từ chối, khoá, mở lại", () => {
     fireEvent.click(within(f).getByRole("button", { name: "Xác nhận khoá" }));
     await waitFor(() => expect(f.textContent ?? "").toMatch(/Trạng thái tài khoản đã đổi/));
     await waitFor(() => expect(soLanDoc(goi)).toBe(2));
+  });
+});
+
+// T-568 (ADR-183 điểm 9): chủ quán gỡ Google của người làm; Google của chính mình thì phải gõ mật khẩu.
+describe("trang nhân viên — Google", () => {
+  const coGoogle = (...ids: number[]) => ({ doc: () => ({ status: 200, body: { accounts: mauTaiKhoan.accounts.map((t) => ({ ...t, google_linked: ids.includes(t.account_id) })) } }) });
+
+  it("nút Gỡ Google chỉ ở tài khoản đang làm hay đã khoá có gắn Google", async () => {
+    moTrang(coGoogle(2, 3, 4));
+    expect(within(await nhom("Chờ duyệt")).queryByRole("button", { name: /Gỡ Google/ })).toBeNull();
+    const dangLam = await nhom("Đang làm");
+    expect(within(dangLam).getAllByRole("button", { name: /Gỡ Google/ }).map((b) => b.getAttribute("aria-label"))).toEqual(["Gỡ Google Hoa"]);
+    expect(dangLam.textContent).toContain("Đã gắn Google");
+    expect(within(await nhom("Đã khoá")).getByRole("button", { name: "Gỡ Google Tuấn" })).toBeTruthy();
+  });
+
+  it("hỏi lại rồi mới gỡ, gửi một lời, đọc lại danh sách", async () => {
+    const goi = moTrang({ ...coGoogle(3), ghi: () => ({ status: 200, body: { status: "ok" } }) });
+    await nhom("Đang làm");
+    bam(screen.getByRole("button", { name: "Gỡ Google Hoa" }));
+    const hoi = screen.getByRole("alertdialog", { name: "Gỡ Google của Hoa" });
+    expect(ghi(goi)).toEqual([]);
+    const nut = within(hoi).getByRole("button", { name: "Xác nhận gỡ Google" });
+    fireEvent.click(nut); fireEvent.click(nut);
+    expect(await screen.findByText("Đã gỡ Google của Hoa.")).toBeTruthy();
+    expect(ghi(goi)).toEqual([{ method: "POST", path: "/accounts/3/google-link/release", body: undefined }]);
+    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
+  });
+
+  it("người ấy chưa có mật khẩu: nói cách làm tiếp", async () => {
+    moTrang({ ...coGoogle(3), ghi: () => ({ status: 409, body: { code: "google_last_login_way" } }) });
+    await nhom("Đang làm");
+    bam(screen.getByRole("button", { name: "Gỡ Google Hoa" }));
+    const hoi = screen.getByRole("alertdialog", { name: "Gỡ Google của Hoa" });
+    fireEvent.click(within(hoi).getByRole("button", { name: "Xác nhận gỡ Google" }));
+    await waitFor(() => expect(hoi.textContent).toMatch(/Quên mật khẩu trước/));
+  });
+
+  it("duyệt yêu cầu không còn lối vào: bảo từ chối, đọc lại", async () => {
+    const goi = moTrang({ ghi: () => ({ status: 409, body: { code: "account_no_login_way" } }) });
+    const f = await mo("Duyệt Minh");
+    go(f, "Vai", "quay");
+    fireEvent.click(within(f).getByRole("button", { name: "Xác nhận duyệt" }));
+    await waitFor(() => expect(f.textContent).toMatch(/Hãy từ chối yêu cầu này/));
+    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
+  });
+
+  it("dòng của chính mình: Google của tôi, gỡ phải gõ mật khẩu qua cửa của chính chủ", async () => {
+    phien.google_linked = true;
+    try {
+      const goi = moTrang({ ...coGoogle(1), ghi: () => ({ status: 401, body: { code: "invalid_credentials" } }) });
+      await nhom("Đang làm");
+      bam(await screen.findByRole("button", { name: "Google của tôi Chủ Lan" }));
+      const ngan = await screen.findByRole("dialog", { name: "Google của tôi" });
+      fireEvent.click(within(ngan).getByRole("button", { name: "Gỡ Google" }));
+      go(ngan, "Mật khẩu hiện tại", "sai");
+      fireEvent.click(within(ngan).getByRole("button", { name: "Xác nhận gỡ Google" }));
+      await waitFor(() => expect(oSai(ngan, "Mật khẩu hiện tại")).toBe("true"));
+      expect(ghi(goi)).toEqual([{ method: "POST", path: "/accounts/current/google-link/release", body: { current_password: "sai" } }]);
+    } finally { phien.google_linked = false; }
   });
 });

@@ -4,6 +4,12 @@ import type { ApiFailure, ErrorCode } from "@/lib/api/client";
 const CHU: Partial<Record<ErrorCode, string>> = {
   google_login_disabled: "Đăng nhập bằng Google chưa sẵn sàng. Vui lòng thử lại sau.",
   google_token_invalid: "Chưa đăng nhập được bằng Google. Vui lòng thử lại.",
+  account_pending: "Yêu cầu của bạn đang chờ chủ quán duyệt. Duyệt xong thì bấm lại nút Google.",
+  account_not_active: "Tài khoản này đã bị khoá hoặc bị từ chối. Hãy hỏi chủ quán.",
+  password_not_set: "Tài khoản này chưa có mật khẩu. Hãy đăng xuất, bấm Quên mật khẩu ở trang đăng nhập nhân viên để đặt qua Gmail.",
+  google_identity_taken: "Google này đang gắn với tài khoản khác, hoặc tài khoản của bạn đã gắn một Google khác.",
+  google_last_login_way: "Tài khoản chưa có mật khẩu nên gỡ Google là không còn cách vào. Hãy đăng xuất, bấm Quên mật khẩu để đặt mật khẩu trước.",
+  google_not_linked: "Tài khoản này không còn gắn Google.",
   no_pending_email: "Tài khoản không có Gmail đang chờ xác nhận.",
   verification_invalid: "Link xác nhận không còn dùng được. Đăng nhập rồi bấm Gửi lại thư xác nhận.",
   verification_rate_limited: "Đã gửi nhiều lần, thử lại sau một giờ.",

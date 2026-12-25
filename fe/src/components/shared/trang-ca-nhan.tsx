@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
+import { GoogleCuaToi } from "@/components/tai-khoan/google-cua-toi";
 import { Button } from "@/components/ui/button";
 import { call } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
@@ -87,6 +88,7 @@ export function TrangCaNhan({ khung }: { khung: "/quay" | "/tram" }) {
     <section aria-label="Tài khoản" className="space-y-3 rounded border p-4">
       <h2 className="text-lg font-semibold">Tài khoản</h2>
       <Link href="/doi-mat-khau" className="inline-flex min-h-11 items-center underline">Đổi mật khẩu</Link>
+      <GoogleCuaToi key={s.person_id} />
     </section>
   </div>;
 }

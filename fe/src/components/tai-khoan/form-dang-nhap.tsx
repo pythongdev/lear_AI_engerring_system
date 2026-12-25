@@ -4,16 +4,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { NutGoogle } from "@/components/shared/nut-google";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { sauDangNhap, type Khung } from "@/lib/auth/khung";
 import { loiTaiKhoan } from "@/lib/auth/messages";
-import { useDangNhap, type DangNhapVao } from "@/lib/auth/session";
+import { useDangNhap, useDangNhapGoogle, type DangNhapVao } from "@/lib/auth/session";
 import { taiKhoanVaoThang } from "@/lib/auth/vao-thang";
 
 import { Bao, NutGui, TheTaiKhoan, Truong } from "./khung-form";
@@ -23,6 +24,8 @@ const schema = z.object({
   password: z.string().min(1, "Nhập mật khẩu."),
   tai_quay: z.boolean(),
 });
+
+const GMAIL_DA_CO = "Gmail này đã có tài khoản đặt bằng mật khẩu. Hãy đăng nhập bằng mật khẩu, rồi gắn Google ở trang Cá nhân.";
 
 const NUT_VAO_NHANH: { khung: Khung; nhan: string }[] = [
   { khung: "/chu-quan", nhan: "Chủ quán" },
@@ -34,7 +37,10 @@ export function FormDangNhap() {
   const router = useRouter();
   const dangNhap = useDangNhap();
   const taiKhoanDev = taiKhoanVaoThang();
+  const google = useDangNhapGoogle();
+  const dangGuiGoogle = useRef(false);
   const [loi, setLoi] = useState<string | null>(null);
+  const [tin, setTin] = useState<string | null>(null);
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: { identifier: "", password: "", tai_quay: false },
@@ -42,6 +48,7 @@ export function FormDangNhap() {
 
   const dangNhapBang = async (vao: DangNhapVao) => {
     setLoi(null);
+    setTin(null);
     const r = await dangNhap.mutateAsync(vao);
     if (!r.ok) {
       setLoi(loiTaiKhoan(r.failure));
@@ -50,6 +57,21 @@ export function FormDangNhap() {
     router.replace(sauDangNhap(r.data));
   };
   const gui = form.handleSubmit(dangNhapBang);
+  // Ô "tại quầy" đọc lúc bấm, chung cho cả hai cách vào (ADR-183 điểm 6).
+  const vaoBangGoogle = async (credential: string) => {
+    if (dangGuiGoogle.current || dangNhap.isPending) return;
+    dangGuiGoogle.current = true;
+    setLoi(null);
+    setTin(null);
+    try {
+      const r = await google.mutateAsync({ credential, tai_quay: form.getValues("tai_quay") });
+      if (!r.ok) setLoi(loiTaiKhoan(r.failure, { email_taken: GMAIL_DA_CO }));
+      else if ("status" in r.data) setTin("Đã gửi yêu cầu, chờ chủ quán duyệt. Duyệt xong thì bấm lại nút Google để vào.");
+      else router.replace(sauDangNhap(r.data));
+    } finally {
+      dangGuiGoogle.current = false;
+    }
+  };
 
   return (
     <TheTaiKhoan tieuDe="Đăng nhập">
@@ -69,8 +91,15 @@ export function FormDangNhap() {
           )}
         />
         {loi ? <Bao loai="loi">{loi}</Bao> : null}
-        <NutGui dangGui={dangNhap.isPending}>Đăng nhập</NutGui>
+        {tin ? <Bao loai="tin">{tin}</Bao> : null}
+        <NutGui dangGui={dangNhap.isPending || google.isPending}>Đăng nhập</NutGui>
       </form>
+      {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && <div className="flex flex-col gap-3">
+        <p className="text-center text-sm text-muted-foreground">hoặc</p>
+        <NutGoogle onCredential={vaoBangGoogle} dangGui={google.isPending || dangNhap.isPending} />
+        {google.isPending && <p role="status">Đang đăng nhập bằng Google…</p>}
+        <p className="text-sm text-muted-foreground">Lần đầu bấm Google là gửi yêu cầu cho chủ quán duyệt.</p>
+      </div>}
       {taiKhoanDev && (
         <section aria-label="Vào nhanh khi dev" className="flex flex-col gap-3 rounded-md border p-3">
           <p className="font-medium">Vào nhanh khi dev</p>

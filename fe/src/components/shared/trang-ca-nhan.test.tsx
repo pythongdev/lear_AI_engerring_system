@@ -9,6 +9,7 @@ import type { components } from "@/lib/api/schema";
 import type { Session } from "@/lib/auth/khung";
 import { TrangCaNhan } from "./trang-ca-nhan";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a> }));
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });

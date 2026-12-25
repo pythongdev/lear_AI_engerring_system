@@ -20,6 +20,8 @@ export const nhomTaiKhoan = [
 ] as const;
 
 type KetQua = components["schemas"]["AccountResult"];
+// Máy khác vừa đổi trạng thái hay vừa gỡ Google: danh sách đang bày đã cũ.
+const DA_DOI = ["account_person_is_owner", "invalid_request", "google_not_linked", "account_no_login_way"];
 
 // Bốn vai trạm duyệt được (shop-facts.md §3); `owner` chỉ lệnh khởi tạo đặt được (ADR-109 điểm 3, Sửa đổi).
 export const vaiTram = [
@@ -48,11 +50,11 @@ export function useNguoi() {
 }
 
 // Duyệt có thể tạo người mới, nên đọc lại cả `people`; trạng thái đã đổi ở máy khác cũng đọc lại.
-function useGhiTaiKhoan<B>(gui: (body: B) => Promise<ApiResult<KetQua>>) {
+function useGhiTaiKhoan<B, R = KetQua>(gui: (body: B) => Promise<ApiResult<R>>) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: gui, retry: false, onSuccess: async (r) => {
     if (r.ok || (r.failure.kind === "rejected" &&
-      (r.failure.code.startsWith("account_not_") || r.failure.code === "account_person_is_owner" || r.failure.code === "invalid_request"))) {
+      (r.failure.code.startsWith("account_not_") || DA_DOI.includes(r.failure.code)))) {
       await Promise.all(["accounts", "people"].map((key) => qc.invalidateQueries({ queryKey: [key] })));
     }
   } });
@@ -76,6 +78,12 @@ export function useMoLai(account_id: number) {
   return useGhiTaiKhoan((body: MoLai) => call(api.POST("/accounts/{account_id}/unlock", { ...duong(account_id), body })));
 }
 
+/** Chủ quán gỡ Google của người làm (ADR-183 điểm 9); của chính mình thì qua `GoogleCuaToi`, có mật khẩu. */
+export function useGoGoogleCua(account_id: number) {
+  const api = useApi();
+  return useGhiTaiKhoan(() => call(api.POST("/accounts/{account_id}/google-link/release", duong(account_id))));
+}
+
 export function loiNhanVien(failure: ApiFailure, doc = false) {
   if (failure.kind !== "rejected") return "Chưa xác nhận được kết quả. Hãy đọc lại danh sách để kiểm tra.";
   if (doc && failure.code !== "unauthenticated" && failure.code !== "owner_only") return "Không đọc được. Mã: " + failure.code;
@@ -84,6 +92,9 @@ export function loiNhanVien(failure: ApiFailure, doc = false) {
     case "account_not_active":
     case "account_not_locked": return "Trạng thái tài khoản đã đổi. Đã đọc lại danh sách.";
     case "account_person_is_owner": return "Người đã chọn là chủ quán — tài khoản chủ quán chỉ tạo trên máy chủ. Hãy chọn người khác hoặc tạo người mới.";
+    case "account_no_login_way": return "Yêu cầu này không còn Google lẫn mật khẩu, duyệt xong cũng không ai vào được: Google ấy đã chuyển sang tài khoản khác. Hãy từ chối yêu cầu này.";
+    case "google_not_linked": return "Google của người này đã được gỡ trước đó. Đã đọc lại danh sách.";
+    case "google_last_login_way": return "Người này chưa có mật khẩu, gỡ Google là không vào được nữa. Nhờ họ đặt bằng Quên mật khẩu trước, hoặc khoá rồi mở lại kèm mật khẩu tạm.";
     case "password_too_short": return "Mật khẩu tạm cần ít nhất 8 ký tự.";
     case "invalid_request": return "Dữ liệu chưa hợp lệ — người đã chọn có thể vừa có tài khoản. Đã đọc lại danh sách.";
     case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
