@@ -12,12 +12,12 @@ export const PHAN_CUA_KHOI: Record<MaKhoiLon, readonly string[]> = {
   ng: ["ng-mat", "ng-viec", "ng-cong", "ng-nhac", "ng-hq"],
   ban: ["ban-ban", "ban-thu", "ban-gio"],
   lai: [],
-  cuoi: ["s-cuoi", "chuan-bi-ngay-mai", "thoi-tiet", "s-ghi"],
+  cuoi: ["s-cuoi", "cuoi-mai", "s-ghi"],
   ky: [],
 };
 /** Mở sẵn, đặt một lần lúc biết `read_at`. */
 export const MO_SAN: Record<Pha, readonly string[]> = {
-  truoc: ["nl", "ng", "ky", "nl-gap", "ng-mat", "ban-gio", "chuan-bi-ngay-mai"],
-  dang: ["nl", "ban", "ky", "nl-gap", "ng-viec", "ban-ban", "chuan-bi-ngay-mai"],
+  truoc: ["nl", "ng", "ky", "nl-gap", "ng-mat", "ban-gio", "cuoi-mai"],
+  dang: ["nl", "ban", "ky", "nl-gap", "ng-viec", "ban-ban", "cuoi-mai"],
   cuoi: ["lai", "cuoi", "ky", "nl-gap", "ng-cong", "ban-thu", "s-cuoi"],
 };

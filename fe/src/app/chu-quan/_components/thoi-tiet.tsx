@@ -1,5 +1,5 @@
 "use client";
-// QLN-12 (work/backlog_done/backlog-quan-ly-ngay.md): khối *Thời tiết ngày mai* (`ThoiTietNgayMai`) và dải *Hôm nay: …* (`ThoiTietHomNay`)
+// QLN-12 (work/backlog_done/backlog-quan-ly-ngay.md): form *Thời tiết ngày mai* (`ThoiTietNgayMai`, nằm trong *Chuẩn bị ngày mai* từ HNG-07) và dải *Hôm nay: …* (`ThoiTietHomNay`)
 // ở đầu *Việc giao*. Năm ô tick được nhiều ô (shop-facts §8.12 lượt ba — bản thiết kế dùng nút chọn một, lời quán thắng).
 // Ghi bằng PUT cho ngày mai (ADR-162), xong chỉ làm mất hiệu lực rồi đọc lại.
 
@@ -67,7 +67,7 @@ export function ThoiTietNgayMai({ ngayBan }: { ngayBan: string }) {
     {daGhi && !nhap && <p className="text-sm text-muted-foreground">Đã ghi lúc {gioVietNam(daGhi.recorded_at)} · {daGhi.person_name}</p>}
     {loi && <p role="alert" id={loiId} className="text-sm text-destructive">{loi.chu}</p>}
     {bao && <p role="status" className="text-sm">{bao}</p>}
-    <Button type="submit" className="min-h-11" disabled={dangLuu}>{dangLuu ? "Đang lưu…" : "Lưu"}</Button>
+    <Button type="submit" variant="outline" className="min-h-11" disabled={dangLuu}>{dangLuu ? "Đang lưu…" : "Lưu thời tiết"}</Button>
   </form>;
 }
 

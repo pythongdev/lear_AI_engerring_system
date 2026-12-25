@@ -6,7 +6,7 @@ import type { components } from "@/lib/api/schema";
 
 import { TrangHomNay } from "./_components/hom-nay";
 import { MO_SAN, PHAN_CUA_KHOI, SAU_KHOI } from "./_components/mo-san";
-import { bang, cong, DANG_BAN, dem, dongLai, hen, HET_GIO, loiLai, LOI, mo, nhanSu, soKy, tongKet, tongQuan } from "./tong-quan.test-utils";
+import { bang, cong, DANG_BAN, dem, dongLai, hen, HET_GIO, loiLai, LOI, mo, nghi, nhanSu, soKy, tongKet, tongQuan } from "./tong-quan.test-utils";
 
 type K = components["schemas"];
 
@@ -351,8 +351,21 @@ describe("A8 — ẩn cả sáu khối vẫn thấy cờ", () => {
     await waitFor(() => expect(matNgoai("Tuần này, tháng này")).toContain("Tuần này 0 đ2 ngày chưa đối soát1 đề xuất"));
   });
 
+  it.each([["đang bán", DANG_BAN, false], ["hết giờ", HET_GIO, true]] as const)("HNG-07: %s — báo nghỉ chưa xem, N1 mọi lúc; mua cho ngày mai chỉ từ 11:00", async (_ten, read_at, coMua) => {
+    luc(read_at, { "/leave-notices": { leave_notices: [nghi(4, "2026-10-20"), nghi(3, "2026-10-22", { cancelled_at: DANG_BAN })] },
+      "/daily-minimums/2026-10-20": { sale_date: "2026-10-20", daily_minimum: null, read_at },
+      "/owner-period-summary": tongKet({ purchase_total: { item_count: 5, total_vnd: 1, unpriced_count: 0, uncomputed_count: 0 } }),
+      "/owner-day-proposals": { sale_date: "2026-10-19", read_at, proposals: [{ rule_code: "N1", params: { people: [{ person_id: 4, display_name: "Chị Mai" }], tables: [], dates: [], order_count: null, usual_orders: null,
+        worker_count: null, minimum_workers: null, quiet_from: null } }] } });
+    await anHet();
+    await waitFor(() => { const m = matNgoai("Cuối buổi, ngày mai"); for (const c of ["1 báo nghỉ chưa xem", "Xếp người thay Chị Mai ngày mai", "ngày mai còn 3 việc"]) expect(m).toContain(c); });
+    if (coMua) await waitFor(() => expect(matNgoai("Cuối buổi, ngày mai")).toContain("Mua 5 thứ cho ngày mai"));
+    else expect(matNgoai("Cuối buổi, ngày mai")).not.toMatch(/Mua \d/);
+  });
+
   it("không cờ nào bật thì tóm tắt không có câu cờ nào", async () => {
-    luc(DANG_BAN, { "/owner-overview": tongQuan({ missing_portions: { status: "available", read_at: DANG_BAN, rows: [] } }), "/service-board": bang({ sessions: [] }), "/arrival-notices": { arrival_notices: [] } });
+    luc(DANG_BAN, { "/owner-overview": tongQuan({ missing_portions: { status: "available", read_at: DANG_BAN, rows: [] } }), "/service-board": bang({ sessions: [] }), "/arrival-notices": { arrival_notices: [] },
+      "/leave-notices": { leave_notices: [nghi(4, "2026-10-19", { acknowledged_at: DANG_BAN })] } });
     await anHet();
     await waitFor(() => expect(matNgoai("Lời lãi")).toContain("Lãi 1.499.998 đ"));
     await waitFor(() => expect(matNgoai("Người và việc")).toContain("có mặt"));

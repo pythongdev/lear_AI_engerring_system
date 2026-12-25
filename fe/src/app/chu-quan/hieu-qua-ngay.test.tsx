@@ -1,11 +1,11 @@
-// TQ3-15, tách hai ở HNG-01: ba số backend ở phần *Kết quả từng người*; bảy luật N1–N7 thành câu, mỗi câu mở đúng ngăn hay trang căn cứ.
+// TQ3-15, tách hai ở HNG-01: ba số backend ở phần *Kết quả từng người*; bảy luật N1–N7 thành câu, mỗi câu ở khối của nó.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
 import Page from "./hom-nay/page";
-import { DANG_BAN, dem, LOI, mo, NGAY, nghi, soKy, tongKet, viec } from "./tong-quan.test-utils";
+import { DANG_BAN, dem, LOI, mo, NGAY, soKy, tongKet, viec } from "./tong-quan.test-utils";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => "/chu-quan/hom-nay", useSearchParams: () => new URLSearchParams() }));
 afterEach(cleanup);
@@ -35,11 +35,6 @@ const N5 = luat("N5", { order_count: 120, usual_orders: "162.0" });
 const N2 = luat("N2", { worker_count: 3, minimum_workers: 4 });
 const N1 = luat("N1", { people: [{ person_id: 4, display_name: "Chị Mai" }, { person_id: 5, display_name: "Cô Hoa" }] });
 const N3 = luat("N3", { dates: ["2026-10-13", "2026-10-17"] });
-const cau: [DeXuat, string, string | null][] = [
-  [N1, "Xếp người thay Chị Mai, Cô Hoa ngày maiĐã báo nghỉ ngày mai", "Người làm ngày mai"],
-  [N3, "Đối soát 2 ngày cũ13/10, 17/10 chưa đối soát", null],
-];
-
 describe("A1 — ba số của ngày", () => {
   it("tiền, đơn mỗi người là số backend của kỳ ngày; việc đếm theo hạn hôm nay", async () => {
     trang({ "/owner-period-summary": tongKet({ current: soKy({ revenue_per_work_day_vnd: 1_234_567, orders_per_person: "12.5" }) }) });
@@ -56,13 +51,20 @@ describe("A1 — ba số của ngày", () => {
 });
 
 describe("A2 — bảy luật", () => {
-  it("giữ đúng thứ tự backend trả, kể cả khi khác thứ tự của luật", async () => {
+  it("N3 mở sổ của ngày cũ nhất; các luật khác có chỗ ở khối của nó nên không nhắc lại ở đây", async () => {
     const goi = trang(deXuat(N3, N1, N7, N2));
     const ds = within(await (await khoi()).findByRole("list", { name: "Đề xuất" }));
-    // N2 và N4–N7 rời danh sách: có chỗ ở khối *Người và việc*, *Bán hàng* (HNG-04, HNG-05).
-    expect(ds.getAllByRole("listitem").map(chu)).toEqual([cau[1][1], cau[0][1]]);
+    expect(ds.getAllByRole("listitem").map(chu)).toEqual(["Đối soát 2 ngày cũ13/10, 17/10 chưa đối soát"]);
+    expect(ds.getByRole("link").getAttribute("href")).toBe("/chu-quan/tong-ket?ngay=2026-10-13");
     expect(dem(goi, "/owner-day-proposals")).toHaveLength(1);
     expect((await khoi()).getByText("Đề xuất là gợi ý, chủ quán quyết.")).toBeTruthy();
+  });
+
+  it("N1 ở khối Cuối buổi, ngày mai: tóm tắt nêu người đã báo nghỉ, thấy cả khi khối ẩn (HNG-07)", async () => {
+    trang(deXuat(N1));
+    const cuoi = await screen.findByRole("region", { name: "Cuối buổi, ngày mai" });
+    expect(await within(cuoi).findByText("Xếp người thay Chị Mai, Cô Hoa ngày mai")).toBeTruthy();
+    expect(within(cuoi).getByRole("button", { name: "Hiện Cuối buổi, ngày mai" })).toBeTruthy();
   });
 
   it("N4–N7 ở khối Bán hàng: nhãn đếm bàn đợi lâu, câu ở tóm tắt; không nhắc lại ở Đề xuất", async () => {
@@ -77,28 +79,9 @@ describe("A2 — bảy luật", () => {
 
   it("chỉ có N2: nói việc nằm ở khối của nó, không nói không có gì; khối Người và việc mang nhãn Thiếu", async () => {
     trang(deXuat(N2));
-    expect(await (await khoi()).findByText("Việc của hôm nay nằm ở khối Người và việc, Bán hàng.")).toBeTruthy();
+    expect(await (await khoi()).findByText("Việc cần để ý đã nằm ở khối của nó bên dưới.")).toBeTruthy();
     expect((await khoi()).queryByText("Không có gì phải để ý thêm.")).toBeNull();
     expect(within(screen.getByRole("region", { name: "Người và việc" })).getByText("Thiếu 2 người")).toBeTruthy();
-  });
-
-  it.each(cau)("%#: câu và ngăn hay trang căn cứ", async (l, chuCau, ngan) => {
-    trang({ ...deXuat(l), "/leave-notices": { leave_notices: [nghi(4, "2026-10-20")] } });
-    const ds = within(await (await khoi()).findByRole("list", { name: "Đề xuất" }));
-    expect(chu(ds.getByRole("listitem"))).toBe(chuCau);
-    if (ngan === null) { expect(ds.getByRole("link").getAttribute("href")).toBe("/chu-quan/tong-ket?ngay=2026-10-13"); return; }
-    const nut = ds.getByRole("button");
-    nut.focus(); fireEvent.click(nut);
-    const hop = within(await screen.findByRole("dialog", { name: ngan }));
-    if (l === N1) expect(await hop.findByText("Báo nghỉ")).toBeTruthy();
-    fireEvent.click(hop.getByRole("button", { name: "Đóng" }));
-    await waitFor(() => expect(document.activeElement).toBe(nut));
-  });
-
-  it("N1 khi danh sách người đọc lỗi: ngăn vẫn mở và nói chưa đọc được", async () => {
-    trang({ ...deXuat(N1), "/staff-profiles": LOI });
-    fireEvent.click(await (await khoi()).findByRole("button", { name: /^Xếp người thay/ }));
-    expect(await within(await screen.findByRole("dialog", { name: "Người làm ngày mai" })).findByText("Chưa đọc được người làm ngày mai")).toBeTruthy();
   });
 
   it("không luật nào bật: Không có gì phải để ý thêm; đọc lỗi thì không nói câu ấy", async () => {

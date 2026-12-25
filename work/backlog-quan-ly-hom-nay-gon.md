@@ -329,7 +329,12 @@ thời tiết tick được nhiều ô.
 *Suy ra của Claude, chưa phải lời* (F-004): bản mẫu vẽ sẵn giờ trong ô; lấy giờ ấy từ giờ hẹn hôm nay là để chủ quán khỏi gõ lại, và chưa bấm *Gửi* thì chưa ai
 nhận gì.
 
-**Phiên.** L1 · Sonnet high, sau HNG-06. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau HNG-06. **Nhận việc.** Claude Opus 5.6, nhánh `HNG`, gốc `00182e0a`.
+
+**Đã làm 2026-12-25.** Ô giờ của ngày mai và ngăn *Gửi giờ đến* của hôm nay dùng chung một hook gửi; ngăn ấy bỏ ô chọn ngày. *Suy ra của Claude, chưa phải lời:* người đã có
+tin mà không ai sửa giờ thì không gửi lần hai, *Gửi lại* chỉ tới người chưa xác nhận, vì tin mới làm mất lời xác nhận cũ. `fe/src/app/chu-quan/_components/thoi-tiet-ngay.tsx`
+không còn ai dùng; xoá tệp là việc của chủ repo. Bằng chứng: `chuan-bi-ngay-mai.test.tsx`, `hom-nay.test.tsx` (QLN-11, QLN-12), `sau-khoi.test.tsx`; đo ở 320 · 360 · 390 ·
+1280 px bằng `KHOI=cuoi TEN=n7 node ../lean_wt/_claude_logs/HNG/phan.mjs`: không tràn.
 
 <a id="hng-08"></a>
 ## HNG-08 — *Đóng ngày*, *Ghi nhanh*, và gỡ *Cần làm bây giờ*

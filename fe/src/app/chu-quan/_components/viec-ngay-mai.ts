@@ -1,22 +1,18 @@
 "use client";
-// Ba việc của *Chuẩn bị ngày mai* mà máy biết (TQ3-14 A2); nhãn của phần và tóm tắt của khối *Cuối buổi, ngày mai* đọc cùng một chỗ (HNG-01).
+// Ba việc của *Chuẩn bị ngày mai*: thời tiết, số tối thiểu, giờ đến (HNG-07 A5). Dấu xong lấy từ hàm bảy việc cuối buổi, nên phần này, tóm tắt của
+// khối *Cuối buổi, ngày mai* và dải năm số luôn cùng một con số.
 
-import { congNgay } from "@/components/shared/du-lieu-bao-nghi";
+import type { MaViecCuoi } from "./du-lieu-hom-nay";
+import { useViecCuoiBuoi } from "./viec-cuoi-buoi";
 
-import { useBaoNghiSapToi } from "./du-lieu-hom-nay";
-import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
-import { useTongKetKy } from "./du-lieu-tong-ket-ky";
-import { useToiThieuNgay } from "./du-lieu-tong-quan";
+const TEN: Partial<Record<MaViecCuoi, string>> = { tt: "thời tiết", min: "số tối thiểu", gui: "giờ đến" };
 
-/** Ba việc cho ngày mai mà máy biết: thứ cần mua, người báo nghỉ, số tối thiểu chưa đặt. `null` là chưa biết. */
-export function useViecNgayMai(ngay: string | undefined) {
-  const mai = ngay ? congNgay(ngay, 1) : undefined;
-  const ky = useTongKetKy("day"), hoSo = useHoSoNhanVien(), baoNghi = useBaoNghiSapToi(ngay), toiThieu = useToiThieuNgay(mai);
-  const mua = ky.data?.purchase_total, nguoi = hoSo.data?.staff_profiles;
-  const nghi = baoNghi.data?.leave_notices.filter((b) => b.cancelled_at === null && b.leave_date === mai);
-  const ba = [mua ? mua.item_count > 0 : null, nguoi && nghi ? nguoi.some((n) => nghi.some((b) => b.person_id === n.person_id)) : null,
-    toiThieu.data ? toiThieu.data.daily_minimum === null : null];
-  const con = ba.filter((x) => x === true).length, loi = [ky, hoSo, baoNghi, toiThieu].some((q) => q.isError);
-  const duNguon = !loi && ba.every((x) => x !== null);
-  return { con, duNguon, loi, chu: con > 0 ? `${duNguon ? "Còn" : "Còn ít nhất"} ${con} việc` : duNguon ? "Đã xong" : loi ? "Chưa đọc đủ" : null };
+/** `con`: tên việc còn lại. `chu` là câu của phần, `gon` là câu ngắn của khối; `null` khi còn đang đọc mà chưa biết việc nào. */
+export function useViecNgayMai(ngay: string | undefined, laChuQuan: boolean | undefined) {
+  const { ds, loi } = useViecCuoiBuoi(ngay, laChuQuan);
+  const ba = (ds ?? []).filter((x) => TEN[x.ma]);
+  const con = ba.filter((x) => x.xong === false).map((x) => TEN[x.ma]!), thieu = !ds || ba.some((x) => x.xong === null);
+  const chuaDu = loi ? "chưa đọc đủ" : null;
+  if (con.length > 0) return { con, chu: `Còn ${con.join(", ")}${thieu && chuaDu ? `; phần khác ${chuaDu}` : ""}`, gon: `còn ${thieu ? "ít nhất " : ""}${con.length} việc` };
+  return { con, chu: thieu ? chuaDu && "Chưa đọc đủ" : "Đã xong", gon: thieu ? chuaDu : "đã xong" };
 }

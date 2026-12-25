@@ -3,7 +3,7 @@
 // lần trước lần render (fe-02 §3); lời từ chối có field gắn đúng ô.
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -17,8 +17,10 @@ import { loiGhi, useLuuToiThieu, type SoToiThieu } from "./du-lieu-tong-quan";
 const soNguyen = z.number({ error: "Nhập số nguyên từ 1 trở lên." }).int("Nhập số nguyên.").min(1, "Nhập số từ 1 trở lên.");
 const schema = z.object({ minimum_banh: soNguyen, minimum_workers: soNguyen });
 
-/** `coSan`: số đã đặt của đúng ngày ấy; ngày chưa đặt thì ô trống, không lấy số ngày khác. */
-export function FormToiThieu({ ngay, coSan }: { ngay: string; coSan: Partial<SoToiThieu> }) {
+/** `coSan`: số đã đặt của đúng ngày ấy; ngày chưa đặt thì ô trống, không lấy số ngày khác. `ten`: tên đọc của form, vì form của hôm nay và của
+ * ngày mai có thể cùng mở (HNG-07 A3); `id` của ô cũng riêng từng form vì thế. */
+export function FormToiThieu({ ngay, coSan, ten = "Số tối thiểu của ngày" }: { ngay: string; coSan: Partial<SoToiThieu>; ten?: string }) {
+  const goc = useId();
   const luu = useLuuToiThieu(ngay);
   const chot = useRef(false);
   const [thongBao, setThongBao] = useState<string | null>(null);
@@ -52,20 +54,20 @@ export function FormToiThieu({ ngay, coSan }: { ngay: string; coSan: Partial<SoT
   }
 
   return (
-    <form onSubmit={gui} noValidate className="flex max-w-xl flex-col gap-3" aria-label="Số tối thiểu của ngày">
+    <form onSubmit={gui} noValidate className="flex max-w-xl flex-col gap-3" aria-label={ten}>
       {/* T-510 (bản thử 2, chỗ đổi 4): hai ô đứng cạnh nhau; từ 640 px nút không kéo hết bề rộng. */}
       <div className="grid grid-cols-2 items-start gap-3">
-      {([ ["minimum_banh", "Số bánh tối thiểu", null], ["minimum_workers", "Số người tối thiểu", "Ít người hơn số này thì khối Con người báo thiếu."] ] as const).map(([ten, nhan, goiY]) => {
-        const loi = form.formState.errors[ten]?.message;
-        const moTa = [goiY ? `${ten}-goi-y` : null, loi ? `${ten}-loi` : null].filter(Boolean).join(" ") || undefined;
+      {([ ["minimum_banh", "Số bánh tối thiểu", null], ["minimum_workers", "Số người tối thiểu", "Ít người hơn số này thì khối Người và việc báo thiếu."] ] as const).map(([o, nhan, goiY]) => {
+        const loi = form.formState.errors[o]?.message, id = `${goc}-${o}`;
+        const moTa = [goiY ? `${id}-goi-y` : null, loi ? `${id}-loi` : null].filter(Boolean).join(" ") || undefined;
         return (
-          <Field key={ten} data-invalid={loi ? true : undefined}>
-            <FieldLabel htmlFor={ten}>{nhan}</FieldLabel>
-            <Input id={ten} type="number" min={1} step={1} className="min-h-11" aria-invalid={loi ? true : undefined}
+          <Field key={o} data-invalid={loi ? true : undefined}>
+            <FieldLabel htmlFor={id}>{nhan}</FieldLabel>
+            <Input id={id} type="number" min={1} step={1} className="min-h-11" aria-invalid={loi ? true : undefined}
               aria-describedby={moTa}
-              {...form.register(ten, { valueAsNumber: true })} />
-            {goiY && <FieldDescription id={`${ten}-goi-y`}>{goiY}</FieldDescription>}
-            {loi && <FieldError id={`${ten}-loi`}>{loi}</FieldError>}
+              {...form.register(o, { valueAsNumber: true })} />
+            {goiY && <FieldDescription id={`${id}-goi-y`}>{goiY}</FieldDescription>}
+            {loi && <FieldError id={`${id}-loi`}>{loi}</FieldError>}
           </Field>
         );
       })}

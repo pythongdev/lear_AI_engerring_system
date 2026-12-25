@@ -1,11 +1,10 @@
-// TQ3-04, HNG-04: phần *Có mặt* (ai đến, ai hẹn, ai nghỉ), phần *Tiền công* và *Thời tiết* trên Quản lý hôm nay. Nguồn lỗi không thành *chưa tick*; máy chỉ đếm, không chấm điểm.
+// TQ3-04, HNG-04: phần *Có mặt* (ai đến, ai hẹn, ai nghỉ), và phần *Tiền công* trên Quản lý hôm nay. Nguồn lỗi không thành *chưa tick*; máy chỉ đếm, không chấm điểm.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { CoMat } from "./_components/con-nguoi";
 import { TienCongNgay } from "./_components/tien-cong-ngay";
-import { ThoiTietNgay } from "./_components/thoi-tiet-ngay";
-import { cong, congNgay, congNguoi, dem, hen, HET_GIO, LOI, mo, nghi, nhanSu, soKy, tongKet, tongQuan, troi, viec } from "./tong-quan.test-utils";
+import { cong, congNgay, congNguoi, hen, HET_GIO, LOI, mo, nghi, nhanSu, soKy, tongKet, tongQuan, viec } from "./tong-quan.test-utils";
 
 afterEach(cleanup);
 const chu = (e: Element) => e.textContent;
@@ -140,41 +139,5 @@ describe("ngăn Giờ làm và việc từng người — phần việc", () => 
     const ngan = await screen.findByRole("dialog");
     expect(await within(ngan).findByText(/Chưa đọc được việc giao/)).toBeTruthy();
     expect(within(ngan).queryByText("Không có việc hạn hôm nay")).toBeNull();
-  });
-});
-
-describe("khối Thời tiết", () => {
-  it("hôm nay chỉ đọc; ngày mai mở ngăn, tick nhiều ô, bấm hai lần một PUT cho ngày mai rồi đọc lại", async () => {
-    let daGhi = false;
-    const goi = mo(<ThoiTietNgay />, {
-      "/weather-days/2026-10-20": () => ({ status: 200, body: troi("2026-10-20", daGhi ? ["nang", "gio_to"] : null) }),
-      "PUT /weather-days/2026-10-20": () => { daGhi = true; return { status: 200, body: troi("2026-10-20", ["nang", "gio_to"]).weather_day }; },
-    });
-    const k = await khoi("Thời tiết");
-    const nay = await within(k).findByRole("group", { name: "Thời tiết hôm nay" });
-    await waitFor(() => expect(chu(nay)).toBe("Hôm nayMưaMưa nhẹ buổi sáng"));
-    expect(within(nay).queryByRole("button")).toBeNull();
-    const nut = await within(k).findByRole("button", { name: /Ngày mai.*Chưa ghi.*Ghi thời tiết/ });
-    nut.focus();
-    fireEvent.click(nut);
-    const ngan = await screen.findByRole("dialog", { name: "Thời tiết ngày mai" });
-    expect(within(ngan).getByText("Thứ Ba, 20/10/2026")).toBeTruthy();
-    fireEvent.click(within(ngan).getByRole("checkbox", { name: "Gió to" }));
-    fireEvent.click(within(ngan).getByRole("checkbox", { name: "Nắng" }));
-    const luu = within(ngan).getByRole("button", { name: "Lưu" });
-    fireEvent.click(luu);
-    fireEvent.click(luu);
-    expect(await within(ngan).findByText(/Đã ghi thời tiết ngày/)).toBeTruthy();
-    expect(dem(goi, "/weather-days/2026-10-20", "PUT").map((g) => g.body)).toEqual([{ codes: ["nang", "gio_to"], note: null }]);
-    fireEvent.click(within(ngan).getByRole("button", { name: "Đóng" }));
-    await waitFor(() => expect(document.activeElement).toBe(nut));
-    expect(chu(nut)).toBe("Ngày maiNắng, Gió toChạm để sửa");
-  });
-
-  it("nguồn lỗi: nói chưa đọc được, không nói chưa ghi", async () => {
-    mo(<ThoiTietNgay />, { "/weather-days/2026-10-19": LOI });
-    const k = await khoi("Thời tiết");
-    expect(await within(k).findByRole("alert")).toBeTruthy();
-    expect(chu(within(k).getByRole("group", { name: "Thời tiết hôm nay" }))).toBe("Hôm nayChưa đọc được");
   });
 });

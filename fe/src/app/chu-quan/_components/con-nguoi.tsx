@@ -11,7 +11,6 @@ import { lechDen } from "./du-lieu-cong-ngay";
 import { loiDocHomNay, tinSong, useBaoNghiSapToi, useCongNgay, useTinGioDen, type TinGioDen } from "./du-lieu-hom-nay";
 import { tenVai, useHoSoNhanVien, useTaiKhoan } from "./du-lieu-nhan-vien";
 import { useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
-import { BaoNghiSapToi } from "./bao-nghi-sap-toi";
 import { HopGuiGioDen, TrangThaiGioDen } from "./gio-den";
 import { NutGioVe } from "./gio-ve";
 import { gioPhut, KhoiNgay, LoiNguon, NhanKhoi } from "./khoi-ngay";
@@ -94,11 +93,9 @@ export function CoMat() {
           o={cong.data?.attendance_days.find((x) => x.worker_person_id === n.person_id && x.cancelled_at === null && x.work_date === ngay)}
           chuaCong={cong.data ? null : cong.isError ? "Chưa đọc được công" : "Đang đọc…"} nghi={nghiSong.some((b) => b.person_id === n.person_id && b.leave_date === ngay)} />;
       })}</ul>)}
-      {ngay && nguoi && nguoi.length > 0 && <div className="flex flex-wrap gap-2">{(["nay", "mai"] as const).map((cho) =>
-        <HopGuiGioDen key={cho} cho={cho} ngayBan={ngay} nguoi={nguoi} baoNghi={nghiSong} bao={bao} />)}</div>}
+      {ngay && nguoi && nguoi.length > 0 && <HopGuiGioDen ngayBan={ngay} nguoi={nguoi} baoNghi={nghiSong} bao={bao} />}
       <p className="text-sm text-muted-foreground">Chủ quán gửi giờ, người ấy bấm xác nhận, tới quán thì chủ quán tick. Xác nhận không thay ô có đi làm. Huỷ tick cần ghi chú, ở trang Nhân viên.</p>
       <p className="text-sm text-muted-foreground">Người đứng quầy không đi giao. Lúc vắng có thể cho một người đi giao, người đứng quầy gánh trạm của người ấy.</p>
-      {baoNghi.data && <div><h4 className="pt-2 font-semibold">Báo nghỉ sắp tới</h4><BaoNghiSapToi ds={nghiSong} /></div>}
     </div>
   </KhoiNgay>;
 }

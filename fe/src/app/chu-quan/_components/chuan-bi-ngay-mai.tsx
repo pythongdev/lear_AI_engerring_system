@@ -1,26 +1,31 @@
 "use client";
-// TQ3-14 (ADR-175): khối *Chuẩn bị ngày mai* — sáu dòng, mỗi dòng mở ngăn của nó. Ngày mai là `sale_date` cộng một. Mỗi dòng nói đúng nguồn
-// của mình khi đang đọc hay đọc lỗi; số tiền, số trung bình là của backend. Không gợi ý tên ai đứng thay (shop-facts §8.12 lượt bốn điểm 2).
+// TQ3-14, HNG-07 (ADR-184): phần *Chuẩn bị ngày mai*, làm từ trên xuống ngay tại chỗ — năm dòng cần biết, báo nghỉ sắp tới, thời tiết, số tối thiểu, giờ
+// đến. Ngày mai là `sale_date` cộng một. Mỗi dòng nói đúng nguồn của mình khi đang đọc hay đọc lỗi; số tiền, số trung bình là của backend. Chỉ *món*,
+// *giờ đông*, *việc giao* còn mở ngăn vì có danh sách dài. Không gợi ý tên ai đứng thay (shop-facts §8.12 lượt bốn điểm 2).
 
 import Link from "next/link";
-import { CalendarClock, ClipboardCheck, ShoppingCart, Soup, Target, Users } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { congNgay } from "@/components/shared/du-lieu-bao-nghi";
 import { NganDay } from "@/components/shared/ngan-day";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+import { useNgayBan, useNgayTrang } from "./an-hien";
+import { BaoNghiSapToi } from "./bao-nghi-sap-toi";
 import { loaiBan, type LoaiBan } from "./doanh-thu-ngay";
-import { gioHen, phaTu, tenThu, tinSong, useBaoNghiSapToi, useNhipNgay, useTinGioDen, viecHomNay, type ViecNgay } from "./du-lieu-hom-nay";
+import { nguoiDiLam, phaTu, tenThu, useBaoNghiSapToi, useNhipNgay, useTinGioDen, viecHomNay, type ViecNgay } from "./du-lieu-hom-nay";
 import { useViec } from "./du-lieu-giao-viec";
 import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
-import { useMonNgayMai, useToiThieuNgay, type useTongQuan } from "./du-lieu-tong-quan";
+import { useMonNgayMai, useToiThieuNgay, useTongQuan } from "./du-lieu-tong-quan";
 import { FormToiThieu } from "./form-toi-thieu";
+import { GioDenNgayMai } from "./gio-den";
+import { useDeXuatNgay } from "./hieu-qua-ngay";
 import { dinhDangSo } from "./khoi-doanh-thu-ky";
-import { DongMoNgan, DongSo, gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, TheKhoi } from "./khoi-ngay";
+import { DongMoNgan, DongSo, gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu } from "./khoi-ngay";
 import { NganGio } from "./nhip-ngay";
-import { chuTienMua, NganNguyenLieu, type LocNguyenLieu } from "./nguyen-lieu-ngay";
+import { chuTienMua } from "./nguyen-lieu-ngay";
+import { ThoiTietNgayMai } from "./thoi-tiet";
 import { useViecNgayMai } from "./viec-ngay-mai";
 
 type Mon = NonNullable<ReturnType<typeof useMonNgayMai>["data"]>;
@@ -38,89 +43,87 @@ function tongLoai(m: Mon): Record<LoaiBan, number> | null {
   return ra;
 }
 
-export type MaNganMai = "mua" | "nguoi" | "mon" | "gio" | "viec" | "toiThieu";
-const bieuTuong: Record<MaNganMai, ReactNode> = {
-  mua: <ShoppingCart className="size-5" />, nguoi: <Users className="size-5" />, mon: <Soup className="size-5" />,
-  gio: <CalendarClock className="size-5" />, viec: <ClipboardCheck className="size-5" />, toiThieu: <Target className="size-5" />,
+/** Tên phần: *Chuẩn bị thứ Bảy 26/12*; chưa biết ngày bán thì *Chuẩn bị ngày mai*. */
+const tenPhan = (mai: string) => { const t = tenThu(mai), [, thang, ngay] = mai.split("-"); return `Chuẩn bị ${t[0].toLowerCase()}${t.slice(1)} ${ngay}/${thang}`; };
+const Muc = ({ ten, children }: { ten: string; children: ReactNode }) => {
+  const id = useId();
+  return <section aria-labelledby={id} className="space-y-2 px-3 py-3"><h4 id={id} className="font-semibold">{ten}</h4>{children}</section>;
 };
+const Chu = ({ chinh, phu }: { chinh: ReactNode; phu?: ReactNode }) => <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><span className="block font-semibold">{chinh}</span>
+  {phu && <span className="block text-sm text-muted-foreground tabular-nums">{phu}</span>}</span>;
 
-/** `tongQuan` do trang truyền: khối dựng cùng nhịp với trang nên các nguồn chung chỉ một lượt đọc.
- * `mo`: ngăn đang mở do trang giữ, vì đề xuất N1 cũng mở ngăn *Người làm ngày mai* (TQ3-15). */
-export function ChuanBiNgayMai({ tongQuan, mo, doiMo }: { tongQuan: ReturnType<typeof useTongQuan>; mo: MaNganMai | null; doiMo: (ma: MaNganMai | null) => void }) {
-  const ngay = tongQuan.data?.sale_date;
+export function ChuanBiNgayMai() {
+  const tongQuan = useTongQuan(), ngay = useNgayBan(), { laChuQuan } = useNgayTrang();
   const mai = ngay ? congNgay(ngay, 1) : undefined;
   const ky = useTongKetKy("day");
   const hoSo = useHoSoNhanVien();
   const baoNghi = useBaoNghiSapToi(ngay);
-  const gioDen = useTinGioDen(mai);
+  const tinMai = useTinGioDen(mai), tinNay = useTinGioDen(ngay);
   const mon = useMonNgayMai();
   const nhipNay = useNhipNgay(ngay);
   const nhip = useNhipNgay(mai);
   const viec = useViec();
   const toiThieu = useToiThieuNgay(mai);
-  const [loc, setLoc] = useState<LocNguyenLieu>("mua");
-  const dong = () => doiMo(null);
+  const deXuat = useDeXuatNgay(!!ngay);
+  const v = useViecNgayMai(ngay, laChuQuan);
+  const [mo, setMo] = useState<"mon" | "gio" | "viec" | null>(null);
+  const dong = () => setMo(null);
 
   const mua = ky.data?.purchase_total;
   const nguoi = hoSo.data?.staff_profiles;
-  const nghi = baoNghi.data?.leave_notices.filter((b) => b.cancelled_at === null && b.leave_date === mai);
-  const nghiTrongDs = nguoi && nghi && nguoi.filter((n) => nghi.some((b) => b.person_id === n.person_id));
+  const nghiSong = baoNghi.data?.leave_notices.filter((b) => b.cancelled_at === null);
+  const diLam = nguoi && nghiSong && mai ? nguoiDiLam(nguoi, nghiSong, mai) : undefined;
+  const nghiMai = nguoi && diLam ? nguoi.filter((n) => !diLam.includes(n)) : [];
+  const xepThay = deXuat.data?.proposals.find((x) => x.rule_code === "N1")?.params.people ?? [];
   const viecMai = viec.data && mai ? [...viecHomNay(viec.data.assigned_tasks, mai)].sort((a, b) => Date.parse(a.due_at!) - Date.parse(b.due_at!)) : undefined;
   const dat = toiThieu.data?.daily_minimum;
   const tb = mon.data && tongLoai(mon.data);
-
-  // Đúng ba thứ (A2): còn thứ cần mua, có người báo nghỉ, chưa đặt số tối thiểu; chưa biết thì không ghi *Đã xong*.
-  const v = useViecNgayMai(ngay);
-  const nhan = v.chu && <NhanKhoi kieu={v.con > 0 ? "danger" : v.duNguon ? "ok" : "info"}>{v.chu}</NhanKhoi>;
-
-  const hang: Record<MaNganMai, { chinh: ReactNode; phu?: ReactNode }> = {
-    mua: !mua ? chuaCo("thứ cần mua", ky)
-      : { chinh: mua.item_count > 0 ? `Mua ${mua.item_count} thứ` : "Không phải mua thêm thứ nào", phu: noi(chuTienMua(mua), banCu(ky)) },
-    nguoi: !nguoi || !nghiTrongDs ? chuaCo("người làm ngày mai", hoSo, baoNghi)
-      : { chinh: `${nguoi.length - nghiTrongDs.length} trong ${nguoi.length} người đi làm`,
-        phu: noi(nghiTrongDs.length > 0 ? `${nghiTrongDs.map((n) => n.display_name).join(", ")} báo nghỉ` : "Chưa ai báo nghỉ", banCu(hoSo, baoNghi)) },
-    mon: !mon.data ? chuaCo("món nên chuẩn bị", mon)
-      : { chinh: tb ? `Khoảng ${dinhDangSo(tb.banh)} bánh, ${dinhDangSo(tb.trung)} trứng, ${dinhDangSo(tb.gio)} giò` : "Món nên chuẩn bị",
-        phu: noi(tb ? `Theo ${mon.data.days_counted} ${tenThu(mon.data.sale_date)} gần nhất có bán` : "Chưa có ngày để tính", banCu(mon)) },
-    gio: !nhip.data ? chuaCo("giờ đông của ngày mai", nhip)
-      : nhip.data.peak_from === null || nhip.data.peak_to === null ? { chinh: "Giờ đông, giờ vắng", phu: noi("Chưa có ngày để tính", banCu(nhip)) }
-        : { chinh: `Thường đông nhất ${nhip.data.peak_from}–${nhip.data.peak_to}`, phu: noi(nhip.data.quiet_from !== null && `Vắng từ ${nhip.data.quiet_from}`, banCu(nhip)) },
-    viec: !viecMai ? chuaCo("việc giao", viec)
-      : { chinh: viecMai.length > 0 ? `${viecMai.length} việc đã giao` : "Chưa giao việc nào hạn ngày mai",
-        phu: noi(viecMai.length > 0 && `Việc sớm nhất phải xong lúc ${gioPhut(viecMai[0].due_at!)}`, banCu(viec)) },
-    toiThieu: !toiThieu.data ? chuaCo("số tối thiểu của ngày mai", toiThieu)
-      : { chinh: "Số tối thiểu", phu: noi(dat ? `${dinhDangSo(dat.minimum_banh)} bánh và trứng, ${dat.minimum_workers} người` : "Chưa đặt cho ngày mai", banCu(toiThieu)) },
-  };
-  // Dòng chỉ mở được khi ngăn của nó có gì để bày.
-  const moDuoc: Record<MaNganMai, boolean> = { mua: !!ky.data, nguoi: !!nguoi && !!nghiTrongDs, mon: !!mon.data, gio: !!ngay, viec: !!viecMai, toiThieu: !!toiThieu.data };
   const moTa = mai ? `${tenThu(mai)}, ${ngayDu(mai)}` : "";
 
-  return <><KhoiNgay id="chuan-bi-ngay-mai" ma="ChuanBiNgayMai" ten="Chuẩn bị ngày mai" nhan={ngay && nhan} tom={ngay && <>{hang.mua.chinh} · {hang.nguoi.chinh}</>}>
-    {!ngay ? (tongQuan.isError ? <LoiNguon>Chưa đọc được ngày bán, nên chưa biết ngày mai là ngày nào.</LoiNguon>
+  const cauMua = !mua ? chuaCo("thứ cần mua", ky)
+    : { chinh: mua.item_count > 0 ? `Mua ${mua.item_count} thứ` : "Không phải mua thêm thứ nào", phu: noi(chuTienMua(mua), banCu(ky)) };
+  const cauNguoi = !nguoi || !diLam ? chuaCo("người làm ngày mai", hoSo, baoNghi)
+    : { chinh: `${diLam.length} trong ${nguoi.length} người đi làm`,
+      phu: noi(nghiMai.length > 0 ? `${nghiMai.map((n) => n.display_name).join(", ")} báo nghỉ` : "Chưa ai báo nghỉ", banCu(hoSo, baoNghi)) };
+  const cauMon = !mon.data ? chuaCo("món nên chuẩn bị", mon)
+    : { chinh: tb ? `Khoảng ${dinhDangSo(tb.banh)} bánh, ${dinhDangSo(tb.trung)} trứng, ${dinhDangSo(tb.gio)} giò` : "Món nên chuẩn bị",
+      phu: noi(tb ? `Theo ${mon.data.days_counted} ${tenThu(mon.data.sale_date)} gần nhất có bán` : "Chưa có ngày để tính", banCu(mon)) };
+  const cauGio = !nhip.data ? chuaCo("giờ đông của ngày mai", nhip)
+    : nhip.data.peak_from === null || nhip.data.peak_to === null ? { chinh: "Giờ đông, giờ vắng", phu: noi("Chưa có ngày để tính", banCu(nhip)) }
+      : { chinh: `Thường đông nhất ${nhip.data.peak_from}–${nhip.data.peak_to}`, phu: noi(nhip.data.quiet_from !== null && `Vắng từ ${nhip.data.quiet_from}`, banCu(nhip)) };
+  const cauViec = !viecMai ? chuaCo("việc giao", viec)
+    : { chinh: viecMai.length > 0 ? `${viecMai.length} việc đã giao` : "Chưa giao việc nào hạn ngày mai",
+      phu: noi(viecMai.length > 0 && `Việc sớm nhất phải xong lúc ${gioPhut(viecMai[0].due_at!)}`, banCu(viec)) };
+
+  return <KhoiNgay id="cuoi-mai" ma="ChuanBiNgayMai" ten="Chuẩn bị ngày mai" tenPhan={mai && tenPhan(mai)} tom={ngay && v.chu}>
+    {!ngay || !mai ? (tongQuan.isError ? <LoiNguon>Chưa đọc được ngày bán, nên chưa biết ngày mai là ngày nào.</LoiNguon>
       : <p role="status" className={leTrong}>Đang đọc ngày bán…</p>)
-      : <TheKhoi>{(["mua", "nguoi", "mon", "gio", "viec", "toiThieu"] as const).map((ma) => <DongMoNgan key={ma} icon={bieuTuong[ma]} {...hang[ma]}
-        disabled={!moDuoc[ma]} onClick={() => { if (ma === "mua") setLoc("mua"); doiMo(ma); }} />)}</TheKhoi>}
-  </KhoiNgay>
-    {/* Ngăn đứng ngoài phần: đề xuất N1 mở được cả khi phần này chưa hiện lần nào. */}
-    {ky.data && mo === "mua" && <NganNguyenLieu supply={ky.data.supply} mua={ky.data.purchase_total} loc={loc} doiLoc={setLoc} dong={dong} />}
-    {(!nguoi || !nghiTrongDs) && mo === "nguoi" && <NganDay open onOpenChange={dong} tieuDe="Người làm ngày mai" moTa={moTa}><p role="alert">{chuaCo("người làm ngày mai", hoSo, baoNghi).chinh}</p></NganDay>}
-    {nguoi && nghiTrongDs && mo === "nguoi" && <NganDay open onOpenChange={dong} tieuDe="Người làm ngày mai" className="sm:max-w-lg"
-      moTa={`${nguoi.length - nghiTrongDs.length} trong ${nguoi.length} người, ${moTa}`}>
-      <ul aria-label="Người làm ngày mai" className="divide-y">{nguoi.map((n) => {
-        const tin = tinSong(gioDen.data?.arrival_notices ?? []).get(n.person_id);
-        return <DongSo key={n.person_id} ten={n.display_name} so={nghiTrongDs.includes(n) ? <NhanKhoi kieu="danger">Báo nghỉ</NhanKhoi>
-          : tin ? `Hẹn ${gioHen(tin)}` : gioDen.data ? "Chưa hẹn giờ" : "Chưa đọc được giờ hẹn"} />;
-      })}</ul>
-      {nghiTrongDs.length > 0 && <p className="text-sm text-muted-foreground">Ai đứng thay là chủ quán quyết.</p>}
-      <Link href="#ng-mat" onClick={dong} className="inline-flex min-h-11 items-center underline underline-offset-4">Gửi giờ đến ở khối Người và việc</Link>
-    </NganDay>}
+      : <div className="divide-y">
+        {v.chu && <p data-con-viec className="px-3 pb-2 text-sm text-muted-foreground">{v.chu}{v.chu.endsWith(".") ? "" : "."}</p>}
+        <ul aria-label="Cần biết cho ngày mai" className="divide-y">
+          <li><a href="#nl-gap" className="flex min-h-14 items-center gap-3 px-3 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
+            <Chu {...cauMua} /><span className="text-sm font-semibold underline underline-offset-4">Xem</span></a></li>
+          <li className="space-y-2 px-3 py-2"><Chu {...cauNguoi} />
+            {xepThay.length > 0 && <p className="font-medium">Xếp người thay {xepThay.map((n) => n.display_name).join(", ")}. Ai đứng thay là chủ quán quyết.</p>}
+            {nghiSong && nghiSong.length > 0 && <BaoNghiSapToi mai={mai} ds={nghiSong} />}</li>
+          <li><DongMoNgan {...cauMon} disabled={!mon.data} onClick={() => setMo("mon")} /></li>
+          <li><DongMoNgan {...cauGio} onClick={() => setMo("gio")} /></li>
+          <li><DongMoNgan {...cauViec} disabled={!viecMai} onClick={() => setMo("viec")} /></li>
+        </ul>
+        <div className="px-3 py-3"><ThoiTietNgayMai key={mai} ngayBan={ngay} /></div>
+        <Muc ten="Số tối thiểu ngày mai">
+          {toiThieu.isError && <p role="alert" className="text-sm">{toiThieu.data ? "Chưa đọc lại được số tối thiểu, đang hiện bản đọc trước." : "Chưa đọc được số tối thiểu của ngày mai."}</p>}
+          {toiThieu.data ? <FormToiThieu key={mai} ngay={mai} coSan={dat ?? {}} ten="Số tối thiểu ngày mai" /> : !toiThieu.isError && <p role="status" className="text-sm text-muted-foreground">Đang đọc số tối thiểu…</p>}
+        </Muc>
+        <Muc ten="Giờ đến ngày mai">
+          {!diLam ? <p className="text-sm">{chuaCo("người làm ngày mai", hoSo, baoNghi).chinh}</p>
+            : diLam.length === 0 ? <p>Không có ai đi làm ngày mai.</p> : <GioDenNgayMai key={mai} ngayBan={ngay} nguoi={diLam} tin={tinMai} nay={tinNay} />}
+        </Muc>
+      </div>}
     {mon.data && mo === "mon" && <NganMon mon={mon.data} ky={ky.data} docLuc={tongQuan.data?.read_at} dong={dong} />}
     {ngay && mo === "gio" && <NganGio ngay={ngay} nay={nhipNay} moTab="mai" dong={dong} />}
     {viecMai && mo === "viec" && <NganViec viec={viecMai} moTa={moTa} dong={dong} />}
-    {mai && toiThieu.data && mo === "toiThieu" && <NganDay open onOpenChange={dong} tieuDe="Số tối thiểu" moTa={`Ngày mai, ${moTa}`}>
-      <FormToiThieu key={mai} ngay={mai} coSan={dat ?? {}} />
-    </NganDay>}
-  </>;
+  </KhoiNgay>;
 }
 
 function NganViec({ viec, moTa, dong }: { viec: ViecNgay[]; moTa: string; dong: () => void }) {
