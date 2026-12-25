@@ -6,6 +6,8 @@
 <title>Tổng kết · tuần, tháng, năm · bản mẫu</title>
 <!--
   BẢN MẪU ĐÃ DUYỆT 2026-12-25 (chủ repo: "làm theo đề xuất của bạn"). Dựng thật theo ADR-186, lane TKY ở work/backlog-tong-ket-ky.md.
+  PHẦN THÊM 2026-12-26, CHƯA DUYỆT (T-576; chủ repo xin góc nhìn vận hành, tài chính, con người, kế toán): mọi khối, phần có id trong MOI, trên màn
+  mang nhãn "Mới thêm". Chưa bước TKY nào dựng các phần ấy. Nguồn số và câu cần chọn: mục "Phần chờ duyệt" của sổ lane.
   Số minh hoạ, không phải hợp đồng. Không đọc API, không lưu.
   Nối tiếp tong-ket-v2.html (sổ một ngày). Bản này thêm Tuần, Tháng, Năm: nhìn chung, món, khách, thời tiết, nguyên liệu, vận hành, bài học, mở rộng.
   Khuôn, token, thang chữ và lề: quan-ly-hom-nay-ui-ux-pro-max.html (đã duyệt, ADR-184) và ADR-152.
@@ -246,15 +248,28 @@ body.show-be .can-be{display:block}
 .hoi{margin:0;padding-left:20px}
 .hoi li{padding:4px 0}
 .chua::before{content:"Chưa ghi: "}
+/* Phần mới thêm 26/12, sáu góc nhìn và phép thử */
+.nhan-moi{display:none}
+body.show-moi .nhan-moi{display:inline-flex}
+.phan .dau .ten{gap:0 8px}
+.goc-nhin button{align-items:flex-start}
+.goc-nhin .ten{display:flex;flex-wrap:wrap;gap:0 8px;align-items:center}
+.goc-nhin svg.mui{align-self:center}
+.buoc{display:grid;grid-template-columns:44px minmax(56px,auto) 44px;align-items:center;gap:4px;flex:none;text-align:center}
+.buoc button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);border-radius:var(--r);background:var(--card);transition:background var(--t-fast)}
+.buoc button:active{background:var(--muted)}
+.buoc button:disabled{color:var(--muted-foreground);opacity:.5}
+.buoc output{font-weight:600;font-size:14px;line-height:20px}
+.cong-lai{border-top:1px solid var(--foreground)!important}
 .notes .tt{white-space:nowrap}
 @container (max-width:379px){.dai5 strong{font-size:16px}.the dl{grid-template-columns:1fr}.nhiet{border-spacing:1px}}
 @container (min-width:800px){.chon-ky{padding-left:24px;padding-right:24px}}
 </style>
 </head>
-<body>
+<body class="show-moi">
 
 <div class="design-bar">
-  <b>Bản mẫu đã duyệt · Tổng kết tuần, tháng, năm</b>
+  <b>Bản mẫu Tổng kết tuần, tháng, năm. Phần mang nhãn <i>Mới thêm</i> đang chờ bạn duyệt</b>
   <div class="pha" role="group" aria-label="Xem thử một kỳ">
     <button type="button" data-thu="tuan|2026-12-25">Tuần này</button>
     <button type="button" data-thu="thang|2026-12-25">Tháng này</button>
@@ -262,6 +277,7 @@ body.show-be .can-be{display:block}
     <button type="button" data-thu="nam|2026-12-25">Năm nay</button>
   </div>
   <label><input type="checkbox" id="it"> Thử lúc mới dùng, số liệu có từ 14/12</label>
+  <label><input type="checkbox" id="show-moi" checked> Đánh dấu phần mới thêm</label>
   <label><input type="checkbox" id="show-be"> Đánh dấu chỗ chưa có số thật</label>
   <label><input type="checkbox" id="dark"> Chế độ tối</label>
   <label><input type="checkbox" id="rong"> Màn rộng</label>
@@ -287,35 +303,53 @@ body.show-be .can-be{display:block}
 </div>
 
 <aside class="notes" aria-label="Ghi chú thiết kế">
-  <h2>Mỗi khối trả lời một câu bạn hỏi</h2>
+  <h2>Mới thêm: nhìn quán như từng người phụ trách</h2>
+  <p>Khối <i>Quán nhìn từ sáu góc</i> nói mỗi góc một câu, chạm thì tới chỗ cần xem.</p>
   <table>
-    <tr><th>Bạn hỏi</th><th>Khối</th><th>Số thật</th></tr>
-    <tr><td>Cái nhìn tổng quan nhất</td><td>Nhìn chung</td><td>Tuần này, tháng này đã có tiền bán. Lãi, kỳ cũ và cả năm phải cộng thêm</td></tr>
-    <tr><td>Món nào ngon</td><td>Món khách thích</td><td>Có số bán. Chưa có lời chấm từng món</td></tr>
-    <tr><td>Khách là ai, cần gì</td><td>Khách và nhu cầu</td><td>Đã ghi đơn, giờ, lựa chọn, sao. Chưa ghi khách từ đâu tới</td></tr>
-    <tr><td>Thời tiết</td><td>Thời tiết, thứ và giờ</td><td>Đã ghi từng ngày, chưa gộp</td></tr>
-    <tr><td>Nguyên liệu</td><td>Nguyên liệu</td><td>Đã ghi mua, dùng, giá. Chưa ghi hao hụt</td></tr>
-    <tr><td>Vận hành trơn tru</td><td>Quán chạy có trơn tru không</td><td>Chờ món, làm sai món đã ghi. Số người, dừng nhận đơn, huỷ, hoàn, đếm két chưa có màn nhập</td></tr>
-    <tr><td>Bài học, cần cải thiện gì</td><td>Bài học và việc cần sửa</td><td>Chưa có chỗ lưu bài học</td></tr>
-    <tr><td>Nên mở rộng thế nào</td><td>Có nên mở rộng chưa</td><td>Tính được từ các khối trên</td></tr>
+    <tr><th>Góc</th><th>Người ấy sẽ hỏi</th><th>Xem ở</th></tr>
+    <tr><td>Bán hàng</td><td>Bán qua đâu, món nào lên xuống</td><td>Nhìn chung, Món khách thích</td></tr>
+    <tr><td>Khách</td><td>Khách là ai, vì sao quay lại</td><td>Khách và nhu cầu</td></tr>
+    <tr><td>Vận hành</td><td>Chậm ở khâu nào, bàn đủ chưa, giao có đúng hẹn, đồ nghề có ổn</td><td>Quán chạy có trơn tru không</td></tr>
+    <tr><td>Con người</td><td>Ai đang quá tải, vắng ai thì quán đứng, một giờ công bán được bao nhiêu</td><td>Con người</td></tr>
+    <tr><td>Tài chính</td><td>Bán bao nhiêu thì hoà vốn, lãi mà sao không thấy tiền, hết tháng được bao nhiêu, đổi giá thì sao</td><td>Tài chính</td></tr>
+    <tr><td>Kế toán</td><td>Số đã chắc chưa, két có khớp, ai còn nợ, đưa gì cho kế toán</td><td>Kế toán</td></tr>
+    <tr><td>Chủ quán</td><td>Chuyện gì có thể làm quán khựng lại</td><td>Bài học và việc cần sửa</td></tr>
   </table>
 
-  <h3>Bốn mức có số thật</h3>
+  <h3>Cố ý không làm</h3>
+  <p>Giá vốn và lãi của từng món: ngày 25/09 bạn nói không muốn biết. Trang chỉ cho thấy món nào bán nhiều.</p>
+
+  <h3>Cần bạn chọn</h3>
+  <ol>
+    <li><b>Tiền thuê nhà và công của bạn.</b> Lúc kể các khoản chi, bạn chưa nhắc hai khoản này. Quán có thuê nhà không? Lãi có trừ công của bạn không, mỗi tháng bao nhiêu? Trong lúc chờ, bạn thử được ở <i>Tài chính, Thử đổi một thứ</i>.</li>
+    <li><b>Lúc nào thì một góc báo <i>Để ý</i>.</b> Tôi tạm đặt: tiền bán giảm từ 5%, dưới 4 sao, dưới 60% ngày trơn tru, có ngày thiếu người, lãi dưới 30%, còn ngày chưa đối soát hoặc két lệch.</li>
+    <li><b>Nợ mối và hoá đơn mua hàng.</b> Bạn nói mua hàng lúc trả ngay lúc nợ, trao đổi qua tin nhắn. Có muốn ghi vào máy còn nợ mối nào bao nhiêu, và số hoá đơn nếu có, không?</li>
+    <li><b>Việc định kỳ.</b> Có muốn máy nhắc ngày kiểm bình ga, rửa máy hút khói, khám sức khoẻ, giấy tờ sắp hết hạn không? Bốn việc trên màn là tôi đề nghị, chưa phải lời của bạn.</li>
+  </ol>
+
+  <h3>Số thật có tới đâu</h3>
   <p>Bật <i>Đánh dấu chỗ chưa có số thật</i> để thấy đúng chỗ trên màn.</p>
   <ol>
     <li><b>Đọc được ngay:</b> tiền bán, số đơn, từng kênh, món, nguyên liệu và ngày công của tuần này, tháng này.</li>
-    <li><b>Đã ghi, cần cộng lại:</b> lãi cả kỳ, tuần và tháng cũ, cả năm, thời tiết, giờ đông theo thứ, phút chờ món, khách quay lại, giá mua thay đổi.</li>
+    <li><b>Đã ghi, cần cộng lại:</b> lãi cả kỳ, kỳ cũ, cả năm, thời tiết, giờ đông, phút chờ, khách quay lại, giá mua, giờ công, hoà vốn, dòng tiền, tiền mặt và chuyển khoản, khách nợ, tạm ứng.</li>
     <li><b>Backend nhận được nhưng chưa có màn nhập:</b> số người POS khai, dừng nhận đơn, huỷ đơn, hoàn tiền, đếm két. Chưa nhập thì trang phải nói <i>chưa đủ số</i>, không được tính là ngày trơn tru.</li>
-    <li><b>Chưa ghi:</b> số người mỗi bàn, khách biết quán từ đâu, món nào ngon theo lời khách, hao hụt nguyên liệu, bài học và việc đang thử.</li>
+    <li><b>Chưa ghi ở đâu:</b> mối hàng và chứng từ mua, nợ mối, số dư ngân hàng, đã trả công hay chưa, ai được dạy việc nào, việc định kỳ, hao hụt, khách từ đâu tới, bài học đang thử.</li>
   </ol>
+
+  <h3>Về thuế và sổ sách</h3>
+  <ul>
+    <li>Tên bốn quyển sổ, hạn giữ 5 năm: Thông tư 152/2025/TT-BTC, Điều 3, 5 và 6, đọc từ Công báo số 51 ngày 23/01/2026.</li>
+    <li>Thuế suất, kỳ khai: trong năm 2026 có vài nghị định sửa nhau, tôi chưa đọc được bản gốc nên trang không tính.</li>
+    <li>Các bài tôi đọc đều nói hộ bán trên 1 tỷ một năm phải dùng hoá đơn điện tử. Hãy hỏi kế toán xem quán thuộc diện nào.</li>
+  </ul>
 
   <h3>Cách máy rút ra kết luận</h3>
   <ul>
-    <li>Thời tiết so với cùng thứ trong tuần, để ngày mưa rơi vào thứ Hai không bị tính oan.</li>
-    <li>Dưới ba ngày cùng loại thì máy nói chưa đủ, không đưa phần trăm.</li>
-    <li>Tuần quá ngắn để xét thời tiết và giờ đông, nên hai phần ấy lấy bốn tuần gần nhất.</li>
-    <li>Tên nhóm khách đặt theo việc họ làm (ăn sớm, đi đông, đặt giao). Máy không đoán tuổi hay nghề.</li>
-    <li>Trang không nêu tên người làm, theo luật đề xuất đã duyệt.</li>
+    <li>Thời tiết so với cùng thứ trong tuần, để ngày mưa rơi vào thứ Hai không bị tính oan. Dưới ba ngày cùng loại thì máy nói chưa đủ.</li>
+    <li>Tuần quá ngắn để xét thời tiết, giờ đông và giờ công, nên lấy bốn tuần gần nhất.</li>
+    <li>Nhóm khách đặt theo việc họ làm. Máy không đoán tuổi hay nghề.</li>
+    <li>Phần con người ghi theo việc, không nêu tên, không chấm điểm.</li>
+    <li>Hoà vốn: tiền công, điện nước, xăng của một ngày chia cho phần còn lại sau nguyên liệu.</li>
   </ul>
 
   <h3>Bạn đã chọn, 25/12/2026</h3>
@@ -357,7 +391,15 @@ const I = {
   wrench:svg('<path d="M14.500 6.500a4 4 0 0 1 5-1l-2.500 2.500 1.500 1.500L21 7a4 4 0 0 1-5.500 5L8 19.500 4.500 16 12 8.500a4 4 0 0 1 2.500-2z"/>'),
   book:svg('<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>'),
   plus:svg('<path d="M12 5v14M5 12h14"/>'),
-  minus:svg('<path d="M6 12h12"/>')
+  minus:svg('<path d="M6 12h12"/>'),
+  team:svg('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/>'),
+  pie:svg('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.500A9 9 0 0 1 20.500 8H16z"/>'),
+  swap:svg('<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>'),
+  safe:svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.500"/><path d="M12 8.500V7M12 17v-1.500M8.500 12H7M17 12h-1.500"/>'),
+  file:svg('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'),
+  shield:svg('<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/>'),
+  flame:svg('<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>'),
+  table:svg('<path d="M3 9h18M5 9v10M19 9v10M8 9V6h8v3"/>')
 };
 const tien = n => (n<0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString('vi-VN') + '\u00a0đ';
 const le = (n, k = 1) => n.toLocaleString('vi-VN', {maximumFractionDigits:k});
@@ -387,7 +429,13 @@ const NL = [['Giò',165,'cái',6000],['Trứng',6,'vỉ',100000],['Nhân thịt'
   ['Bột bánh cuốn',11,'kg',18000],['Gạo',4,'kg',20000],['Mộc nhĩ',0.4,'kg',180000],['Măng',2,'kg',35000],['Hộp đựng bánh cuốn',1,'túi',55000]];
 const GIA_CU = {'Giò':[['2026-07-01',5800]],'Trứng':[['2026-04-01',92000],['2026-10-15',96000]],'Nhân thịt':[['2026-06-01',112000],['2026-11-26',124000]],'Nhân thịt mộc nhĩ':[['2026-06-01',108000],['2026-11-26',115000]]}; // [trước ngày, giá]
 const MUA = [1.04,1.05,1.03,1.04,1.02,1.08,1.1,1.12,1.15,1.06];
-const NGUOI = [{den:324,hen:330,ve:672,gia:30000},{den:298,hen:300,ve:635,gia:36000},{den:341,hen:330,ve:660,gia:27000},{den:344,hen:345,ve:690,gia:24000}];
+const NGUOI = [{den:324,hen:330,ve:672,henVe:660,gia:30000},{den:298,hen:300,ve:635,henVe:630,gia:36000},{den:341,hen:330,ve:660,henVe:660,gia:27000},{den:344,hen:345,ve:690,henVe:690,gia:24000}];
+const VAI = ['Đứng quầy','Tráng bánh','Gấp bánh','Canh và dọn'];
+const THAY = [['Tráng bánh',1,'Chưa ai học. Vắng người này là quán không ra được bánh'],['Canh và dọn',1,'Một người học từ 08/12, chưa làm được'],['Gấp bánh',2,'Người gấp bánh và người đứng quầy'],['Đứng quầy',3,'Người đứng quầy, người gấp bánh và chủ quán']];
+const VIEC_SOT = {'2026-12-25':1,'2026-12-22':1,'2026-12-13':2}; // mỗi ngày giao năm việc, cùng số với tong-ket-v2.html
+const NO = [{ngay:'2026-03-19',tien:90000,ai:'Bàn 3',tra:'2026-04-02'},{ngay:'2026-07-08',tien:80000,ai:'Đơn đặt trước',tra:'2026-07-15'},{ngay:'2026-10-11',tien:55000,ai:'Bàn 12'},{ngay:'2026-11-21',tien:60000,ai:'Bàn 7'},{ngay:'2026-11-28',tien:125000,ai:'Đơn giao',tra:'2026-12-04'}];
+const UNG = [{ngay:'2026-05-20',tien:500000},{ngay:'2026-08-14',tien:1000000},{ngay:'2026-11-12',tien:500000},{ngay:'2026-12-09',tien:500000},{ngay:'2026-12-19',tien:300000}];
+const MANG = {'2026-03-11':['Mất mạng',12],'2026-05-23':['Mất mạng',20],'2026-07-19':['Mất điện',35],'2026-09-02':['Mất mạng',8],'2026-12-05':['Mất điện',45]};
 const CHUYEN = {
   '2026-12-25':{troi:['Mưa','Rét'],sao:[[5,0],[3,1],[5,0]]}, '2026-12-24':{troi:['Rét'],sao:[[5,0],[4,0]]},
   '2026-12-23':{troi:['Nắng'],nghi:true,huy:1,hoan:25000,sao:[[2,1]]}, '2026-12-22':{troi:['Mưa','Gió to'],sao:[]},
@@ -429,23 +477,28 @@ function ngayBan(s){
   const nl = NL.map(([ten,q,dv,g]) => { const dung = ten==='Giò' ? gio : q*f, gia = giaMua(ten,s,g); return [ten, dung, dv, Math.round(dung*gia/100)*100, gia]; });
   nl.push(['Hai mươi thứ khác', 0, '', Math.round(400900*f/100)*100, 0]);
   const thieu = c ? !!c.nghi : cu && h===9;
-  const nguoi = NGUOI.map((n,i) => { const l = nay ? 0 : (h+i*5)%9-3, v = nay ? 0 : (h+i)%7; return {muon:n.den+l-n.hen, tien:thieu && i===2 ? 0 : Math.round((n.ve+v-n.den-l)*n.gia/60)}; });
+  const phien = cu && !thieu && !cuoiTuan(s) && h===5 ? (ngayT(s)%2 ? 0 : 2) : -1; // nghỉ phiên, chủ quán đứng thay; tráng bánh và canh chưa ai thay được
+  const nguoi = NGUOI.map((n,i) => { const l = nay ? 0 : (h+i*5)%9-3-(i===2 && h%3 ? 9 : 0), v = nay ? 0 : (h+i)%7, nghi = thieu && i===2 || i===phien, phut = nghi ? 0 : n.ve+v-n.den-l; return {nghi, phut, them:nghi ? 0 : Math.max(0, n.ve+v-n.henVe), muon:nghi ? 0 : n.den+l-n.hen, tien:Math.round(phut*n.gia/60)}; });
   const chi = [tong(nl, n => n[3]), tong(nguoi, n => n.tien), 100000, 40000];
   const cho = (s<'2026-12-02' ? 11.2 : 10) + (f-1)*14 + (thieu ? 3.5 : 0) + (s==='2026-12-05' ? 2 : 0), doi = Math.max(0, Math.round((cho-9.5)*1.6));
   const sao = c ? c.sao : Array.from({length:h%4}, (_,i) => doi>3 && i===0 ? [3-(h+i)%2,1] : [(h+i*3)%5===0 ? 4 : 5,0]);
   const x = {s, f, ban:tho-hoan, tho, hoan, don, oGio, kenh, mon, nl, chi, lai:tho-hoan-tong(chi), cho, doi, thieu, sao, troi:w, ghi:c && c.ghi, kin:f>=1.08, hen:Math.round(kenh[1][2]*.38),
-    muon:nguoi.filter((n,i) => n.muon>=5 && !(thieu && i===2)).length, dung:(ngayT(s)*7+thang(s)*5)%23===0 ? 35 : 0, huy:c ? c.huy||0 : cu && (ngayT(s)*5+thang(s)*3)%11===0 ? 1 : 0, sai:(ngayT(s)+thang(s))%7===0 ? 1 : 0,
+    muon:nguoi.filter(n => n.muon>=5).length, nguoi, phien:phien>=0, nghiBao:thieu ? (c || ngayT(s)%2===0 ? 'truoc' : 'dot') : '', dung:(ngayT(s)*7+thang(s)*5)%23===0 ? 35 : 0, huy:c ? c.huy||0 : cu && (ngayT(s)*5+thang(s)*3)%11===0 ? 1 : 0, sai:(ngayT(s)+thang(s))%7===0 ? 1 : 0,
     chuaKet:c ? c.chuaKet : cu && h===7 && thang(s)%3===2 ? 'quên đếm két' : '', nep:{min:![2,11].includes(h), nl:h%6!==5, troi:!!w, cong:h!==14}};
+  x.mat = nay ? 3912000 : nghin(tho*.6); x.lech = x.chuaKet ? 0 : s==='2026-12-23' ? -20000 : cu && (ngayT(s)*3+thang(s))%29===0 ? (h%2 ? -20000 : 10000) : 0;
+  x.khau = [1.1, 3.4+(f-1)*3, 0, 1.3]; x.khau[2] = cho-tong(x.khau); x.ngoi = 18+h%4-(f>1.1 ? 1 : 0); x.kinPhut = x.kin ? 20+h : 0; x.treGiao = Math.min(kenh[1][2], h%5===0 ? 3 : h%3===0 ? 1 : 0); x.viec = 5-(VIEC_SOT[s] || (cu && h%6===0 ? 1 : 0));
   const v = []; if (thieu) v.push('Thiếu người'); if (doi>3) v.push('Khách chờ món'); if (x.dung) v.push('Dừng nhận đơn'); if (x.huy || hoan) v.push('Huỷ hay hoàn'); if (x.sai) v.push('Làm sai món'); if (x.chuaKet) v.push('Chưa đối soát');
   x.vuong = v; nho.set(s, x); return x;
 }
 
 /* ---------- Gộp nhiều ngày ---------- */
-let S = {loai:'thang', neo:HOM_NAY, chon:null, it:false, mo:new Set(['nhin','nhin-nhip']), dang:{mon:'the',nl:'the',kh:'the'}, nhap:{viec:'',do:'cho'}, loi:false};
+let S = {loai:'thang', neo:HOM_NAY, chon:null, it:false, mo:new Set(['nhin','goc','nhin-nhip']), dang:{mon:'the',nl:'the',kh:'the',ng:'the'}, thu:{gia:0,don:0,nl:0,nguoi:0,nha:0}, nhap:{viec:'',do:'cho'}, loi:false};
 const DAU_DL = () => S.it ? '2026-12-14' : '2026-01-01';
 const max2 = (a,b) => a>b ? a : b, min2 = (a,b) => a<b ? a : b;
 const soNgay = (a,b) => Math.round((D(b)-D(a))/864e5)+1;
 const nhoGop = new Map();
+// Hoá đơn điện, nước, wifi của tháng trước trả vào ngày 5; mỗi ngày trong tháng tính 100.000 đ
+function hoaDon(tu, den){ const r = []; for (let m = tu.slice(0,8)+'05'; m<=den; m = cong(m,31).slice(0,8)+'05') if (m>=tu) { const cuoi = cong(m,-5), t = ngayT(cuoi)*100000; r.push({ngay:m, thang:thang(cuoi), dien:t-900000, nuoc:620000, wifi:280000, t}); } return r; }
 function gop(tu, den){
   const khoa = tu+den; if (nhoGop.has(khoa)) return nhoGop.get(khoa);
   const ng = []; for (let s = tu; s<=den; s = cong(s,1)) { const x = ngayBan(s); if (x) ng.push(x); }
@@ -454,7 +507,11 @@ function gop(tu, den){
     kenh:[0,1,2,3].map(i => [ng[0].kenh[i][0], cot(x => x.kenh[i][1]), cot(x => x.kenh[i][2])]), mon:MON.map(([ten,nhom,gia],i) => ({ten,nhom,gia,n:cot(x => x.mon[i].n)})),
     nl:ng[0].nl.map((k,i) => ({ten:k[0], dv:k[2], q:cot(x => x.nl[i][1]), t:cot(x => x.nl[i][3]), gia:ng.at(-1).nl[i][4], mua:MUA[i] ? cot(x => x.nl[i][1])*MUA[i] : 0})),
     cho:cot(x => x.cho)/n, doi:cot(x => x.doi), doiCT:tong(ng.filter(x => cuoiTuan(x.s)), x => x.doi), thieu:ng.filter(x => x.thieu), muon:cot(x => x.muon), dungLan:ng.filter(x => x.dung).length, dung:cot(x => x.dung), huy:cot(x => x.huy), hoanLan:ng.filter(x => x.hoan).length, sai:cot(x => x.sai),
-    hen:cot(x => x.hen), kin:ng.filter(x => x.kin).length, chuaKet:ng.filter(x => x.chuaKet), sao:ng.flatMap(x => x.sao), xong, tron:xong.filter(x => !x.vuong.length).length};
+    hen:cot(x => x.hen), kin:ng.filter(x => x.kin).length, chuaKet:ng.filter(x => x.chuaKet), sao:ng.flatMap(x => x.sao), xong, tron:xong.filter(x => !x.vuong.length).length,
+    vai:VAI.map((ten,i) => ({ten, ngay:ng.filter(x => !x.nguoi[i].nghi).length, phut:cot(x => x.nguoi[i].phut), them:cot(x => x.nguoi[i].them), tien:cot(x => x.nguoi[i].tien), muon:ng.filter(x => x.nguoi[i].muon>=5).length})), phien:ng.filter(x => x.phien).length, nghiTruoc:ng.filter(x => x.nghiBao==='truoc').length, nghiDot:ng.filter(x => x.nghiBao==='dot').length,
+    mat:cot(x => x.mat), lech:ng.filter(x => x.lech), khau:[0,1,2,3].map(i => cot(x => x.khau[i])/n), ngoi:cot(x => x.ngoi)/n, kinPhut:cot(x => x.kinPhut), treGiao:cot(x => x.treGiao), viec:cot(x => x.viec),
+    noMoi:NO.filter(x => x.ngay>=tu && x.ngay<=den), noThu:NO.filter(x => x.ngay>=DAU_DL() && x.tra>=tu && x.tra<=den), noCon:NO.filter(x => x.ngay>=DAU_DL() && x.ngay<=den && !(x.tra<=den)), ung:UNG.filter(x => x.ngay>=tu && x.ngay<=den), hoaDon:hoaDon(tu,den), mang:ng.filter(x => MANG[x.s]).map(x => [x.s, ...MANG[x.s]])};
+  a.gio = tong(a.vai, x => x.phut)/60; a.muaDu = tong(a.nl, (x) => x.mua ? nghin(x.t*(x.mua/x.q-1)) : 0); a.co = a.chi[1]+a.chi[2]+a.chi[3]; a.ck = a.tho-a.mat-tong(a.noMoi, x => x.tien);
   nhoGop.set(khoa, a); return a;
 }
 const tbSao = a => a.length ? tong(a, x => x[0])/a.length : 0;
@@ -475,10 +532,11 @@ const nutAn = (id, ten) => { const m = S.mo.has(id); return `<button type="butto
 const badge = (l, t) => `<span class="badge ${l}">${t}</span>`;
 const gopThem = t => `<div class="can-be">${t}</div>`;
 const chuaGhi = t => `<div class="can-be chua">${t}</div>`;
+const MOI = new Set(['goc','ng','tc','kt','nhin-kenh','vh-khau','vh-ban','vh-giao','vh-may','bh-rui']), nhanMoi = id => MOI.has(id) ? '<span class="badge info nhan-moi">Mới thêm</span>' : '';
 const khoi = (id, cn, ten, nhan, tom, than, trung = false) => `<section class="khoi" id="k-${id}" aria-labelledby="h-${id}" data-component="${cn}"><div class="cn">${cn}</div>
-  <div class="dau" data-dau="${id}"><div class="t"><div class="ten"><h2 id="h-${id}" tabindex="-1">${ten}</h2>${nhan}</div><p class="num" ${trung ? `data-trung="${id}" ${S.mo.has(id) ? 'hidden' : ''}` : ''}>${tom}</p></div>${nutAn(id, ten)}</div>
+  <div class="dau" data-dau="${id}"><div class="t"><div class="ten"><h2 id="h-${id}" tabindex="-1">${ten}</h2>${nhan}${nhanMoi(id)}</div><p class="num" ${trung ? `data-trung="${id}" ${S.mo.has(id) ? 'hidden' : ''}` : ''}>${tom}</p></div>${nutAn(id, ten)}</div>
   <div id="t-${id}" ${S.mo.has(id) ? '' : 'hidden'}>${than}</div></section>`;
-const phan = (id, icon, kieu, ten, tom, than) => `<div class="phan" id="p-${id}"><div class="dau" data-dau="${id}"><span class="g ${kieu}">${icon}</span><div class="t"><h3 id="h-${id}" tabindex="-1">${ten}</h3><p class="num">${tom}</p></div>${nutAn(id, ten)}</div>
+const phan = (id, icon, kieu, ten, tom, than) => `<div class="phan" id="p-${id}"><div class="dau" data-dau="${id}"><span class="g ${kieu}">${icon}</span><div class="t"><div class="ten"><h3 id="h-${id}" tabindex="-1">${ten}</h3>${nhanMoi(id)}</div><p class="num">${tom}</p></div>${nutAn(id, ten)}</div>
   <div class="than-phan" id="t-${id}" ${S.mo.has(id) ? '' : 'hidden'}>${than}</div></div>`;
 const dong = (t, phu, r = '', rp = '', duoi = '') => `<li><div class="t"><b>${t}</b>${phu ? `<small class="num">${phu}</small>` : ''}${duoi}</div>${r!=='' ? `<div class="r num"><b>${r}</b>${rp ? `<small>${rp}</small>` : ''}</div>` : ''}</li>`;
 const thanh = p => `<i class="thanh" style="width:${Math.max(2, Math.round(p))}%"></i>`;
@@ -561,12 +619,13 @@ function nhip(k){
 }
 function kNhin(k){
   const a = k.a, b = k.b, chi = [['m-nl','Nguyên liệu',a.chi[0]],['m-cong','Tiền công',a.chi[1]],['m-thang','Điện, nước, wifi',a.chi[2]],['m-khac','Xăng xe giao hàng',a.chi[3]]], p = tron100([...chi.map(c => c[2]), a.lai], a.ban);
-  const tot = [...a.ng].sort((x,y) => y.ban-x.ban)[0];
+  const tot = [...a.ng].sort((x,y) => y.ban-x.ban)[0], pK = tron100(a.kenh.map(x => x[1]), a.tho);
   return khoi('nhin','NhinChung','Nhìn chung','', `Bán ${tienGon(a.ban)}, lãi ${p.at(-1)}%${b ? `, ${soBan(k).cau}` : ''}`,
     `<div class="trong"><p class="lon num">${tien(a.ban)}</p><p class="phu num" style="margin-top:4px">${b ? `${hoa(soBan(k).cau)} so với ${soTruoc(k)}.${soBan(k).them}` : k.loai==='nam' && !S.it ? 'Chưa có số năm trước để so.' : 'Chưa có kỳ trước đủ ngày để so.'} Mỗi ngày bán ${tien(nghin(a.ban/a.n))}.</p>
       <div class="ba num"><div><span>Lãi</span><strong>${tienGon(a.lai)}</strong></div><div><span>Đơn</span><strong>${le(a.don)}</strong></div><div><span>Mỗi đơn</span><strong>${tien(Math.round(a.ban/a.don/100)*100)}</strong></div></div>
       <p class="nhom-ten">Ba điều đáng chú ý</p><ul class="ba-dieu" style="margin-top:8px">${baDieu(k).map(([kh,ph,ic,t,g]) => `<li><button type="button" data-toi="${kh}" data-phan="${ph}"><span class="g">${ic}</span><span class="t num"><b>${t}</b><small>${g}</small></span><svg class="mui" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></li>`).join('')}</ul>${gopThem('lãi cả kỳ; tuần, tháng cũ và cả năm')}</div>`
     + phan('nhin-nhip', I.bars, '', k.loai==='nam' ? 'Từng tháng' : 'Từng ngày', k.loai==='nam' ? 'Chạm một tháng để xem' : `Cao nhất ${thuong1(thu(tot.s))} ${dm(tot.s)}, ${tienGon(tot.ban)}`, nhip(k))
+    + phan('nhin-kenh', I.phone, '', 'Bán qua đâu', `Tại bàn ${pK[0]}% tiền bán, còn lại là khách mang đi`, `<ul class="ds">${a.kenh.map((x,i) => dong(x[0], `${le(x[2])} đơn, mỗi đơn ${tien(Math.round(x[1]/x[2]/100)*100)}${b ? `, ${doi(x[1]/a.n, b.kenh[i][1]/b.n)}` : ''}`, `${pK[i]}%`, tienGon(x[1]), thanh(x[1]/a.kenh[0][1]*100))).join('')}</ul>${b ? '<p class="phu">Tăng giảm tính theo tiền bán mỗi ngày.</p>' : ''}`)
     + phan('nhin-lai', I.coin, '', 'Tiền đi đâu', `Bán 100.000 đ thì lãi ${tien(p.at(-1)*1000)}`,
       `<div class="chia" aria-hidden="true" style="margin:0 0 8px">${chi.map(c => `<i class="${c[0]}" style="flex:${c[2]}"></i>`).join('')}<i class="m-lai" style="flex:${a.lai}"></i></div><ul class="ds">${chi.map(([m,ten,t],i) => `<li><span class="mau ${m}" aria-hidden="true"></span><div class="t"><b>${ten}</b><small class="num">${tien(t)}${b ? `, kỳ trước ${phan100(b.chi[i],b.ban)}%` : ''}</small></div><span class="pt num">${p[i]}%</span></li>`).join('')}<li><span class="mau m-lai" aria-hidden="true"></span><div class="t"><b>Lãi</b><small class="num">${tien(a.lai)}${b ? `, kỳ trước ${phan100(b.lai,b.ban)}%` : ''}</small></div><span class="pt num">${p.at(-1)}%</span></li></ul>`), true);
 }
@@ -632,10 +691,16 @@ function kNL(k){
 const NEP = [['min','Đặt số tối thiểu từ hôm trước'],['nguoi','Đủ người trong giờ bán'],['nl','Ghi nguyên liệu đã dùng'],['cong','Điền tiền công'],['troi','Ghi thời tiết'],['ket','Đếm két và đối soát']];
 const giuNep = (x, m) => m==='nguoi' ? !x.thieu : m==='ket' ? !x.chuaKet : x.nep[m];
 function kVanHanh(k){
-  const a = k.a, b = k.b, v = vuongCua(a), n = a.xong.length, ti = phan100(a.tron,n), nep = NEP.map(([m,t]) => [t, a.xong.filter(x => giuNep(x,m)).length]).sort((x,y) => x[1]-y[1]), sotNep = n-nep[0][1];
+  const a = k.a, b = k.b, v = vuongCua(a), n = a.xong.length, n0 = a.n, ti = phan100(a.tron,n), nep = NEP.map(([m,t]) => [t, a.xong.filter(x => giuNep(x,m)).length]).sort((x,y) => x[1]-y[1]), sotNep = n-nep[0][1];
   const so = [['Phút chờ món giờ đông', a.cho, b?.cho, x => le(x)+' phút', 1],['Bàn đợi quá 10 phút', a.doi, b?.doi, x => le(x)+' bàn', 1],['Ngày thiếu người', a.thieu.length, b?.thieu.length, x => x+' ngày', 1],['Lần đến muộn từ 5 phút', a.muon, b?.muon, x => le(x)+' lần', 1],['Dừng nhận đơn', a.dung, b?.dung, x => le(x)+' phút', 1],['Đơn huỷ và lần hoàn tiền', a.huy+a.hoanLan, b && b.huy+b.hoanLan, x => x+' lần', 1],['Làm sai món', a.sai, b?.sai, x => x+' lần', 1]];
+  const KH = ['Nhận đơn vào bếp','Tráng bánh','Gấp bánh, xếp đĩa','Mang ra bàn'], ngT = a.ng.filter(x => !cuoiTuan(x.s)), ngC = a.ng.filter(x => cuoiTuan(x.s)), tbK = (d,i) => d.length ? tong(d, x => x.khau[i])/d.length : 0, cham = a.khau.indexOf(Math.max(...a.khau));
+  const luot = a.kenh[0][2]/a.n/15, trong = 4*30*15/(a.ngoi+2), dong79 = tong(a.ng, x => tong(x.oGio.slice(2,6)))/n0*(a.kenh[0][2]/a.don), dung79 = phan100(dong79,trong), giao = a.kenh[1][2], dungHen = phan100(giao-a.treGiao,giao);
   return khoi('vh','VanHanhKy','Quán chạy có trơn tru không', ti<60 ? badge('can',`${a.tron}/${n} ngày`) : badge('ok',`${a.tron}/${n} ngày`), v.length ? `Vướng nhiều nhất: ${v[0][0].toLowerCase()}, ${v[0][1]} ngày` : 'Không ngày nào vướng',
     phan('vh-vuong', I.gear, v.length ? 'can' : 'xong', 'Vướng ở đâu', `${n-a.tron} trên ${n} ngày có ít nhất một chỗ vướng`, v.length ? `<ul class="ds">${v.map(([t,c]) => dong(t, hoa(noi([...a.xong.filter(x => x.vuong.includes(t)).slice(-4).reverse().map(x => `${thuong1(THU[wd(x.s)])} ${dm(x.s)}`), ...(c>4 ? [`${c-4} ngày trước đó`] : [])])), `${c} ngày`, '', thanh(c/n*100))).join('')}</ul><p class="phu">Không tính hôm nay vì ngày chưa xong. Một ngày có thể vướng hai chỗ.</p>${gopThem('gộp số liệu vận hành nhiều ngày')}` : '<p style="margin:0">Đủ người, món ra kịp, không đơn nào huỷ.</p>')
+    + phan('vh-khau', I.flame, a.khau[cham]>4.5 ? 'can' : '', 'Chậm ở khâu nào', `Lâu nhất: ${thuong1(KH[cham])}, ${le(a.khau[cham])} phút`, `<ul class="ds">${KH.map((t,i) => dong(t, ngT.length && ngC.length ? `Ngày thường ${le(tbK(ngT,i))}, cuối tuần ${le(tbK(ngC,i))} phút` : '', `${le(a.khau[i])} phút`, '', thanh(a.khau[i]/a.cho*100))).join('')}</ul><p class="phu">Cộng lại là ${le(a.cho)} phút chờ món giờ đông. Muốn nhanh hơn thì thêm tay ở khâu lâu nhất trước.</p>${gopThem('lúc mỗi trạm bấm xong một món')}`)
+    + phan('vh-ban', I.table, dung79>=90 ? 'can' : '', 'Bàn và lượt khách', `Mỗi bàn đón ${le(luot)} lượt một sáng`, `<ul class="ds">${dong('Khách ngồi trung bình', 'Từ lúc gọi món tới lúc trả bàn', `${le(a.ngoi,0)} phút`)}${dong('Từ 07:00 tới 09:00', `15 bàn đón được nhiều nhất khoảng ${le(trong,0)} lượt, đang đón ${le(dong79,0)}`, `${dung79}%`, 'sức chứa', `<div class="ranh"><i style="width:${Math.min(100,dung79)}%"></i></div>`)}${dong('Ngày kín cả 15 bàn', a.kin ? `Mỗi lần kín khoảng ${le(a.kinPhut/a.kin,0)} phút` : 'Kỳ này lúc nào cũng còn bàn', `${a.kin} ngày`)}</ul><p class="phu">${dung79>=90 ? 'Giờ đông gần hết chỗ. Dọn bàn nhanh hơn 2 phút cũng như thêm một bàn.' : 'Giờ đông vẫn còn chỗ. Chưa cần thêm bàn.'}</p>${gopThem('lúc mở và đóng từng bàn')}${chuaGhi('khách thấy hết bàn rồi bỏ đi')}`)
+    + phan('vh-giao', I.truck, dungHen<90 ? 'can' : '', 'Giao hàng', `${dungHen}% đơn tới đúng hẹn`, `<ul class="ds">${dong('Đơn giao tận nơi', b ? `Mỗi ngày ${le(giao/a.n)}, kỳ trước ${le(b.kenh[1][2]/b.n)}` : `Mỗi ngày ${le(giao/a.n)}`, le(giao), 'đơn')}${dong('Tới muộn hơn giờ hẹn', '', le(a.treGiao), 'đơn')}${dong('Đặt giờ đông, phải hẹn sau 09:00', '', le(a.hen), 'đơn')}${dong('Xăng xe cho một đơn', `Tính cả kỳ là ${tien(a.chi[3])}`, tien(Math.round(a.chi[3]/giao/100)*100))}</ul>${gopThem('giờ hẹn và giờ giao xong')}${chuaGhi('người giao nộp tiền về lúc nào, đủ hay thiếu')}`)
+    + phan('vh-may', I.shield, a.mang.length ? 'can' : '', 'Điện, mạng, đồ nghề', a.mang.length ? `${a.mang.length} lần mất điện hay mất mạng, ${tong(a.mang, x => x[2])} phút` : 'Không lần nào mất điện, mất mạng', `${a.mang.length ? `<ul class="ds">${a.mang.map(x => dong(`${x[1]} ${dm(x[0])}`, 'Bán bằng sổ giấy rồi nhập lại', `${x[2]} phút`)).join('')}</ul>` : ''}<p class="nhom-ten" ${a.mang.length ? '' : 'style="margin-top:0"'}>Việc định kỳ nên có ngày hẹn</p><ul class="ds">${['Kiểm bình ga, dây điện','Rửa nồi tráng, máy hút khói','Khám sức khoẻ người làm','Giấy tờ an toàn thực phẩm'].map(t => dong(t, 'Chưa ghi lần gần nhất')).join('')}</ul><div class="hang-nut"><button type="button" class="btn-o" data-toast="Đã thêm bốn việc định kỳ vào Ghi nhanh của hôm nay.">Thêm vào Ghi nhanh</button></div>${chuaGhi('việc định kỳ, giấy tờ có hạn và ngày làm gần nhất')}`)
     + phan('vh-so', I.hist, '', 'So với kỳ trước', b ? `Chờ món ${le(b.cho)} xuống ${le(a.cho)} phút`.replace('xuống', a.cho>b.cho ? 'lên' : 'xuống') : `Chờ món trung bình ${le(a.cho)} phút`, `<ul class="ds">${so.map(([t,x,y,f]) => dong(t, b ? `Kỳ trước ${f(y)}` : '', f(x), b ? (Math.abs(x-y)<.05 ? 'như cũ' : x<y ? 'tốt hơn' : 'kém hơn') : '')).join('')}</ul>${gopThem('phút chờ món, tính từ lúc nhận đơn tới lúc đem ra')}`)
     + phan('vh-nep', I.check, sotNep ? 'can' : 'xong', 'Sáu nếp giữ quán chạy đều', sotNep ? `Bỏ sót nhiều nhất: ${thuong1(nep[0][0])}, ${sotNep} ngày` : 'Ngày nào cũng đủ', `<ul class="ds">${nep.map(([t,c]) => dong(t,'',`${c}/${n}`,'',`<div class="ranh"><i style="width:${phan100(c,n)}%"></i></div>`)).join('')}</ul><p class="phu">Giữ đủ sáu nếp này thì số trong trang mới đúng, và ngày hôm sau đỡ phải xoay xở.</p>`));
 }
@@ -663,6 +728,7 @@ function kBaiHoc(k){
   const cs = canSua(k), bai = BAI.filter(x => x.ngay<=k.den && x.ngay>DAU_DL()).sort((x,y) => y.ngay<x.ngay ? -1 : 1), xet = bai.map(x => ({...x, ...xetBai(x)})), tot = xet.filter(x => x.nhan.includes('Có tác dụng')).length, dangThu = id => BAI.some(x => x.id===id);
   return khoi('bh','BaiHocVaCaiThien','Bài học và việc cần sửa', cs.length ? badge('can',`${cs.length} việc`) : '', cs.length ? `Sửa trước: ${thuong1(cs[0].ten)}` : 'Chưa có việc nào cần sửa',
     phan('bh-sua', I.wrench, cs.length ? 'can' : 'xong', 'Nên sửa gì trước', cs.length ? 'Xếp theo mức khách thấy rõ nhất' : 'Kỳ này chưa có việc nào', cs.length ? `<ul class="the">${cs.map((x,i) => `<li><b>${i+1}. ${x.ten}</b><p class="phu num" style="margin-top:4px">${x.so}</p><p style="margin:8px 0 0">Thử: ${thuong1(x.thu)}</p><div class="hang-nut">${dangThu(x.id) ? '<button type="button" class="btn-o" disabled>Đang thử</button>' : `<button type="button" class="btn-o" id="thu-${x.id}" data-nhan="${x.id}" aria-label="Thử việc này: ${esc(x.ten)}">Thử việc này</button>`}</div></li>`).join('')}</ul>` : '<p style="margin:0">Món ra kịp, giá mua đứng yên, két đối soát đủ.</p>')
+    + phan('bh-rui', I.shield, 'can', 'Chỗ quán dễ khựng lại', 'Bốn chuyện nên lo trước khi nó xảy ra', `<ul class="the">${ruiRo(k).map(([t,g,x]) => `<li><b>${t}</b><p class="phu num" style="margin-top:4px">${g}</p><p style="margin:8px 0 0">${x}</p></li>`).join('')}</ul>${chuaGhi('mua của mối nào, có mối thứ hai không')}`)
     + phan('bh-bai', I.book, '', 'Đã thử gì, kết quả ra sao', bai.length ? `${bai.length} việc, ${tot} việc có tác dụng` : 'Chưa ghi việc nào', `${xet.length ? `<ul class="the">${xet.map(x => `<li><div class="ten" style="display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center"><b>${esc(x.viec)}</b>${x.nhan}</div><p class="phu num" style="margin-top:4px">Từ ${dm(x.ngay)}. ${x.cau}.</p></li>`).join('')}</ul>` : '<p style="margin:0">Ghi việc bạn định thử. Sau hai tuần máy tự so trước và sau.</p>'}<p class="phu">Máy so 28 ngày trước với 28 ngày sau. Hai thứ đổi cùng lúc thì không biết nhờ việc nào.</p>${chuaGhi('sổ bài học: thử việc gì, từ ngày nào, đo bằng số nào')}`)
     + phan('bh-ghi', I.pen, '', 'Ghi một việc muốn thử', 'Một việc, một con số để đo', `<div class="o-nhap"><label for="viec">Việc định thử</label><textarea id="viec" aria-describedby="viec-loi" aria-invalid="${S.loi}">${esc(S.nhap.viec)}</textarea><p class="loi" id="viec-loi" ${S.loi ? '' : 'hidden'}>Ghi việc định thử trước khi lưu.</p><label for="do-bang" style="margin-top:12px">Đo bằng số nào</label><select id="do-bang">${['cho','doi','ban','giao','nl'].map(d => `<option value="${d}" ${S.nhap.do===d ? 'selected' : ''}>${DO[d][0]}</option>`).join('')}</select></div><button type="button" class="btn" id="luu-viec" style="width:100%">Bắt đầu thử từ hôm nay</button>`));
 }
@@ -694,8 +760,109 @@ function kMoRong(k){
     + huong('mr-hai', I.shop, '4. Mở quán thứ hai', `Đạt ${dat} trên 5 điều kiện`, [['Vì sao để cuối','Tốn nhất và khó bỏ nhất. Chỗ vướng ở quán này sẽ theo sang quán kia.'],['Máy tính được',`Quán này lãi ${tien(nghin(a.lai/a.n))} một ngày bán, chưa trừ tiền thuê nhà nếu có.`],['Bạn cần có','Tiền thuê, tiền sửa quán, số vốn, và một người trông được quán cũ thay bạn.']]));
 }
 
+/* ---------- 9. Sáu góc nhìn: mỗi góc một câu, chạm thì tới khối của góc ấy ---------- */
+const hoaVon = a => (a.co/a.n)/(1-a.chi[0]/a.ban);
+const dutKet = a => a.chuaKet.length || a.lech.length;
+function kGoc(k){
+  const a = k.a, b = k.b, n = a.xong.length, sp = b ? soBan(k) : null, top = [...a.mon].filter(m => m.nhom==='suat').sort((x,y) => y.n-x.n)[0], q = KHACH[k.loai], lai = phan100(a.lai,a.ban), motTay = THAY.filter(x => x[1]===1);
+  const ket = [a.chuaKet.length && `${a.chuaKet.length} ngày chưa đối soát`, a.lech.length && `${a.lech.length} ngày két lệch`].filter(Boolean);
+  const g = [
+    ['Bán hàng', I.bars, !!sp && sp.p<=-5, `${sp ? hoa(sp.cau) : `Mỗi ngày bán ${tienGon(a.ban/a.n)}`}. Bán nhiều nhất là ${thuong1(top.ten)}`, 'mon', 'mon-doi'],
+    ['Khách', I.user, a.sao.length>4 && tbSao(a.sao)<4, `${a.sao.length ? `Chấm ${le(tbSao(a.sao))} sao` : 'Chưa bàn nào chấm sao'}, ${Math.round(q[1]*100)}% đơn mang đi là khách cũ`, 'kh', 'kh-can'],
+    ['Vận hành', I.gear, phan100(a.tron,n)<60, `${a.tron} trên ${n} ngày trơn tru, khách chờ ${le(a.cho)} phút`, 'vh', 'vh-khau'],
+    ['Con người', I.team, a.thieu.length>0, `${a.thieu.length ? `Thiếu người ${a.thieu.length} ngày` : 'Đủ người mọi ngày'}. ${motTay.length} việc chỉ một người làm được`, 'ng', 'ng-thay'],
+    ['Tài chính', I.pie, lai<30, `Lãi ${lai}%. Bán ${tienGon(hoaVon(a))} một ngày là đủ hoà vốn`, 'tc', 'tc-hv'],
+    ['Kế toán', I.file, !!dutKet(a), ket.length ? hoa(noi(ket)) : 'Ngày nào cũng đã đối soát, két khớp', 'kt', 'kt-ket']
+  ], can = g.filter(x => x[2]);
+  return khoi('goc','SauGocNhin','Quán nhìn từ sáu góc', can.length ? badge('can',`${can.length} góc cần để ý`) : badge('ok','Cả sáu góc ổn'), can.length ? `Để ý: ${noi(can.map((x,i) => i ? x[0].toLowerCase() : thuong1(x[0])))}` : 'Chưa góc nào phải lo',
+    `<div class="trong"><ul class="ba-dieu goc-nhin" style="margin:0">${g.map(([ten,ic,c,cau,kh,ph]) => `<li><button type="button" id="g-${kh}" data-toi="${kh}" data-phan="${ph}"><span class="g ${c ? 'can' : 'xong'}">${ic}</span><span class="t num"><span class="ten"><b>${ten}</b>${c ? badge('can','Để ý') : badge('ok','Ổn')}</span><small>${cau}.</small></span><svg class="mui" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></li>`).join('')}</ul></div>`);
+}
+
+/* ---------- 10. Con người: theo việc, không theo tên ---------- */
+const gioLam = p => `${le(p/60,0)} giờ`;
+function kNguoi(k){
+  const a = k.a, b = k.b, gc = a.ban/a.gio, tuan = TU2.map(w => { const d = k.nen.ng.filter(x => wd(x.s)===w), g = tong(d, x => tong(x.nguoi, y => y.phut))/60; return {w, n:d.length, v:g ? tong(d, x => x.ban)/g : 0}; }).filter(x => x.n), hi = tuan.reduce((x,y) => y.v>x.v ? y : x), lo = tuan.reduce((x,y) => y.v<x.v ? y : x), them = tong(a.vai, x => x.them);
+  const nghi = x => a.n-x.ngay, nghiCau = x => nghi(x) ? `Nghỉ ${nghi(x)} ngày` : 'Không nghỉ ngày nào', lien = a.vai.filter(x => !nghi(x)), ds = [...a.vai].sort((x,y) => y.tien-x.tien);
+  const vai = S.dang.ng==='gon' ? `<ul class="ds gon num">${ds.map(x => `<li><span class="t">${x.ten}</span><b>${gioLam(x.phut)}</b></li>`).join('')}</ul>` : S.dang.ng==='ds' ? `<ul class="ds">${ds.map(x => dong(x.ten, `${gioLam(x.phut)}. ${nghiCau(x)}`, tien(nghin(x.tien)))).join('')}</ul>`
+    : `<ul class="the">${ds.map(x => `<li><div class="hang"><b>${x.ten}</b><b class="num">${tien(nghin(x.tien))}</b></div><dl class="num"><div><dt>Giờ làm</dt><dd>${gioLam(x.phut)}</dd></div><div><dt>Làm quá giờ hẹn</dt><dd>${x.them>=60 ? `${le(x.them/60)} giờ` : `${x.them} phút`}</dd></div><div><dt>Ngày đi làm</dt><dd>${x.ngay} trên ${a.n}</dd></div><div><dt>Đến muộn từ 5 phút</dt><dd>${x.muon ? `${x.muon} lần` : 'Không lần nào'}</dd></div></dl></li>`).join('')}</ul>`;
+  const t7 = a.ng.filter(x => wd(x.s)===6), dg = [0,0,0]; t7.forEach(x => VAI.forEach((_,i) => { const v = (hat(x.s)+i*4)%10; dg[v<5 ? 0 : v<9 ? 1 : 2]++; }));
+  return khoi('ng','ConNguoiKy','Con người', a.thieu.length ? badge('can',`Thiếu ${a.thieu.length} ngày`) : badge('ok','Đủ người'), `${le(a.gio,0)} giờ công, hết ${tienGon(a.chi[1])}, bằng ${phan100(a.chi[1],a.ban)}% tiền bán`,
+    phan('ng-cong', I.team, '', 'Ai làm bao nhiêu', `Bốn việc, ${le(a.gio/a.n)} giờ công một ngày`, `${chonDang('ng','người làm')}${vai}<p class="phu">Trang này ghi theo việc. Tên, đánh giá và ghi chú từng người ở trang Nhân viên.</p>${gopThem('giờ làm và tiền công của cả kỳ')}`)
+    + phan('ng-suat', I.bars, '', 'Một giờ công bán được bao nhiêu', `${tien(nghin(gc))}${b ? `, ${doi(gc, b.ban/b.gio)}` : ''}`, `<ul class="ds">${tuan.map(x => dong(THU[x.w], '', tien(nghin(x.v)), '', thanh(x.v/hi.v*100))).join('')}</ul><p style="margin:8px 0 0">${hi.v/lo.v>=1.12 ? `${THU[hi.w]} mỗi người gánh nặng hơn ${thuong1(THU[lo.w])} ${Math.round((hi.v/lo.v-1)*100)}%. Thêm người thì thêm vào hôm ấy trước.` : 'Ngày nào cũng nặng như nhau, chưa cần xếp lại lịch.'}</p><p class="phu">Tiền bán chia cho giờ làm của cả quán, không chấm riêng ai. Trung bình ${k.nen.n} ngày.</p>${gopThem('tiền bán chia giờ công theo thứ')}`)
+    + phan('ng-den', I.clock, a.thieu.length ? 'can' : '', 'Đi làm, đến muộn, nghỉ', `${a.nghiTruoc+a.nghiDot+a.phien} ngày có người nghỉ, ${le(a.muon)} lần đến muộn`, `<ul class="ds">${dong('Nghỉ có người đứng thay', 'Chủ quán ra đứng quầy', `${a.phien} ngày`)}${dong('Nghỉ báo trước, thiếu người', '', `${a.nghiTruoc} ngày`)}${dong('Nghỉ đột xuất, thiếu người', '', `${a.nghiDot} ngày`)}${dong('Đến muộn từ 5 phút', b ? `Kỳ trước ${le(b.muon)} lần` : '', `${le(a.muon)} lần`)}${dong('Làm quá giờ hẹn về', 'Đã tính vào tiền công, cùng mức mỗi giờ', `${le(them/60,0)} giờ`)}</ul>${lien.length && a.n>=7 ? `<div class="o-bao can" style="margin:12px 0 0"><p><b>${lien.length} việc không ai nghỉ ngày nào trong ${a.n} ngày bán.</b></p><p>${hoa(noi(lien.map((x,i) => i ? thuong1(x.ten) : x.ten)))}. Mệt quá thì người ta bỏ việc. Nên xếp ngày nghỉ luân phiên.</p></div>` : ''}`)
+    + phan('ng-thay', I.swap, 'can', 'Ai thay được ai', `${THAY.filter(x => x[1]===1).length} trên 4 việc chỉ có một người làm được`, `<ul class="ds">${THAY.map(([t,c,g]) => `<li><span class="g ${c===1 ? 'can' : 'xong'}">${c}</span><div class="t"><b>${t}</b><small>${g}</small></div></li>`).join('')}</ul><p class="phu">Số trong vòng tròn là số người làm được việc ấy. Mỗi việc nên có ít nhất hai người.</p>${chuaGhi('mỗi lần đào tạo là cho việc nào; hiện chỉ ghi làm được hay chưa')}`)
+    + phan('ng-hoc', I.check, '', 'Việc giao và đánh giá', `Xong ${le(a.viec)} trên ${le(a.n*5)} việc đã giao`, `<ul class="ds">${dong('Việc giao xong trong ngày', '', `${phan100(a.viec,a.n*5)}%`, '', `<div class="ranh"><i style="width:${phan100(a.viec,a.n*5)}%"></i></div>`)}${t7.length ? dong('Bạn đánh giá người làm', `Tốt ${dg[0]}, Đạt ${dg[1]}, Cần cố gắng ${dg[2]}`, `${tong(dg)} lần`) : dong('Bạn đánh giá người làm', 'Kỳ này chưa ghi lần nào')}</ul><p class="phu">Chỉ bạn thấy phần này. Máy chỉ đếm, không chấm điểm ai.</p>${gopThem('đếm việc giao và lần đánh giá trong kỳ')}`));
+}
+
+/* ---------- 11. Tài chính ---------- */
+// Lãi theo nhịp: tuần thì từng ngày, tháng thì từng tuần, năm thì từng tháng
+function nhipLai(k){
+  const m = new Map(); k.a.ng.forEach(x => { const w = (wd(x.s)+6)%7, id = k.loai==='tuan' ? x.s : k.loai==='nam' ? x.s.slice(0,7) : cong(x.s,-w), o = m.get(id) || {id, dau:x.s, ban:0, lai:0, n:0}; o.cuoi = x.s; o.ban += x.ban; o.lai += x.lai; o.n++; m.set(id,o); });
+  return [...m.values()].map(o => ({...o, ten:k.loai==='tuan' ? `${THU[wd(o.dau)]} ${dm(o.dau)}` : k.loai==='nam' ? `Tháng ${thang(o.dau)}` : o.dau===o.cuoi ? `Ngày ${dm(o.dau)}` : `${dm(o.dau)} tới ${dm(o.cuoi)}`}));
+}
+function duKien(k){
+  if (k.den>=k.het) return null;
+  const n28 = gop(max2(cong(k.den,-27), DAU_DL()), k.den), tb = (w,f) => { const d = n28.ng.filter(x => wd(x.s)===w); return d.length ? tong(d,f)/d.length : tong(n28.ng,f)/n28.n; };
+  const con = []; for (let s = cong(k.den,1); s<=k.het; s = cong(s,1)) if (!nghiTet(s)) con.push(s);
+  const cuT = k.loai==='tuan' ? cong(k.goc,-7) : k.loai==='thang' ? cong(k.goc,-1).slice(0,8)+'01' : null, cu = cuT && cuT>=DAU_DL() ? gop(cuT, cong(k.goc,-1)) : null;
+  return {con:con.length, ban:k.a.ban+tong(con, s => tb(wd(s), x => x.ban)), lai:k.a.lai+tong(con, s => tb(wd(s), x => x.lai)), cu, moiNgay:tong(con, s => tb(wd(s), x => x.ban))/con.length};
+}
+const THU_ = [['gia','Giá mỗi suất','Cộng vào giá bán của bảy suất',1,-3,5,x => `${x>0 ? '+' : x<0 ? '−' : ''}${Math.abs(x)}.000 đ`.replace(/^0\.000/,'0')],['don','Số đơn','Nhiều hay ít hơn hiện nay',5,-30,50,x => `${x>0 ? '+' : x<0 ? '−' : ''}${Math.abs(x)}%`],['nl','Giá nguyên liệu','Lên hay xuống so với kỳ này',5,-20,40,x => `${x>0 ? '+' : x<0 ? '−' : ''}${Math.abs(x)}%`],['nguoi','Thêm người làm','27.000 đ một giờ, 5 giờ rưỡi một ngày',1,0,2,x => `${x} người`],['nha','Tiền nhà, công của bạn','Máy chưa tính. Không có thì để 0',1,0,30,x => x ? `${x} tr/tháng` : '0 đ']];
+function thuTinh(a){
+  const d = 1/a.n, ban = a.ban*d, nl = a.chi[0]*d, co = a.co*d, suat = tong(a.mon.filter(m => m.nhom==='suat'), m => m.n)*d, tinh = t => { const h = 1+t.don/100, B = (ban+suat*t.gia*1000)*h, N = nl*h*(1+t.nl/100), C = co+t.nguoi*27000*5.5+t.nha*1e6/30; return {lai:(B-N-C)*30, hv:B>N ? C/(1-N/B) : Infinity, ti:(B-N-C)/B*100}; };
+  return {goc:tinh({gia:0,don:0,nl:0,nguoi:0,nha:0}), moi:tinh(S.thu), doi:Object.values(S.thu).some(Boolean)};
+}
+function kTaiChinh(k){
+  const a = k.a, b = k.b, r = a.chi[0]/a.ban, hv = hoaVon(a), lai = phan100(a.lai,a.ban), kem = [...a.ng].sort((x,y) => x.ban-y.ban)[0], oTb = O.map((_,i) => tong(a.ng, x => x.oGio[i])), oT = tong(oTb), donHv = Math.ceil(hv/(a.ban/a.don));
+  let luy = 0, gio = '11:00'; for (let i = 0; i<O.length; i++) { luy += oTb[i]; if (luy/oT*a.ban/a.n>=hv) { gio = oCuoi(i); break; } }
+  const nang = a.chi[0]+a.chi[1], tN = phan100(nang,a.ban), nl = nhipLai(k), nMax = nl.reduce((x,y) => y.lai/y.n>x.lai/x.n ? y : x), nMin = nl.reduce((x,y) => y.lai/y.n<x.lai/x.n ? y : x), lo = a.ng.filter(x => x.lai<0).length;
+  const hd = tong(a.hoaDon, x => x.t), moi = tong(a.noMoi, x => x.tien), thu_ = tong(a.noThu, x => x.tien), that = a.lai-a.muaDu+a.chi[2]-hd-moi+thu_, ung = tong(a.ung, x => x.tien), ket = a.mat-a.hoan-a.chi[3]-hd-ung, nh = a.ck+thu_, rieng = -(a.chi[0]+a.muaDu)-(a.chi[1]-ung);
+  const tru = n => n===0 ? '0 đ' : (n>0 ? '+' : '')+tien(n), dk = duKien(k), t = thuTinh(a), m = k.loai==='nam' ? theoThang(k) : null, mM = m && m.reduce((x,y) => (y.a.chi[0]+y.a.chi[1])/y.a.ban>(x.a.chi[0]+x.a.chi[1])/x.a.ban ? y : x), pN = x => (x.a.chi[0]+x.a.chi[1])/x.a.ban*100;
+  const truoc = b && {nl:phan100(b.chi[0],b.ban), cong:phan100(b.chi[1],b.ban)}, lM = Math.round(t.moi.lai), lG = Math.round(t.goc.lai), canThem = dk && dk.cu ? (dk.cu.ban-a.ban)/dk.con : 0;
+  return khoi('tc','TaiChinhKy','Tài chính', badge(lai>=30 ? 'ok' : 'can',`Lãi ${lai}%`), `Bán ${tienGon(hv)} một ngày là hoà vốn, đang bán ${tienGon(a.ban/a.n)}`,
+    phan('tc-hv', I.pie, '', 'Bán bao nhiêu thì hoà vốn', `${tien(nghin(hv))} một ngày, khoảng ${donHv} đơn`, `<ul class="ds">${dong('Bán hay không vẫn phải chi', 'Tiền công, điện nước wifi, xăng xe', tien(nghin(a.co/a.n)), 'một ngày')}${dong('Bán 100.000 đ, trừ nguyên liệu', 'Phần này để trả các khoản trên, dư ra mới là lãi', tien(Math.round((1-r)*100)*1000), 'còn lại')}${dong('Thường đủ hoà vốn trước', 'Từ giờ ấy trở đi mới là lãi', gio)}${dong('Ngày kém nhất trong kỳ', `${thu(kem.s)} ${dm(kem.s)}, bán ${tien(kem.ban)}`, `${le(kem.ban/hv)} lần`, 'mức hoà vốn')}</ul><p class="phu">Chưa tính công của bạn, đồ hỏng phải thay, thuế, và tiền thuê nhà nếu có. Thử cộng thêm ở phần <i>Thử đổi một thứ</i>.</p>${gopThem('mức hoà vốn từ các khoản chi của kỳ')}`)
+    + phan('tc-chi', I.coin, tN>65 ? 'can' : '', 'Hai khoản nặng nhất', `Nguyên liệu và tiền công lấy ${tN}% tiền bán`, `<ul class="ds">${dong('Nguyên liệu', truoc ? `Kỳ trước ${truoc.nl}%` : '', `${phan100(a.chi[0],a.ban)}%`, tienGon(a.chi[0]), thanh(phan100(a.chi[0],a.ban)))}${dong('Tiền công', truoc ? `Kỳ trước ${truoc.cong}%` : '', `${phan100(a.chi[1],a.ban)}%`, tienGon(a.chi[1]), thanh(phan100(a.chi[1],a.ban)))}</ul>${m ? `<p class="nhom-ten">Cộng hai khoản, từng tháng</p><ul class="ds gon num">${m.map(x => `<li><span style="width:72px">Tháng ${x.m}</span><span class="t"><i class="thanh" style="margin:0;width:${Math.round(pN(x))}%"></i></span><b>${Math.round(pN(x))}%</b></li>`).join('')}</ul><p class="phu">Nặng nhất tháng ${mM.m}.</p>` : ''}<p class="phu">Cứ thêm 1% là mỗi tháng lãi bớt khoảng ${tien(nghin(a.ban/a.n*30/100))}.</p>${gopThem('tiền nguyên liệu và tiền công của cả kỳ')}`)
+    + phan('tc-nhip', I.bars, lo ? 'can' : '', 'Lãi lên xuống ra sao', nl.length>1 ? `Lãi cao nhất: ${thuong1(nMax.ten)}` : `Mỗi ngày lãi ${tien(nghin(a.lai/a.n))}`, `<ul class="ds">${nl.map(x => dong(x.ten, `${k.loai==='tuan' ? '' : `${x.n} ngày, `}${k.loai==='tuan' ? 'Bán' : 'bán'} ${tienGon(x.ban)}, lãi ${phan100(x.lai,x.ban)}%`, tienGon(x.lai/x.n), k.loai==='tuan' ? '' : 'một ngày', thanh(Math.max(0,x.lai/x.n)/(nMax.lai/nMax.n)*100))).join('')}</ul><p style="margin:8px 0 0">${lo ? `${lo} ngày bị lỗ.` : 'Không ngày nào bị lỗ.'}${nl.length>1 ? ` Kém nhất là ${thuong1(nMin.ten)}.` : ''}</p>${gopThem('lãi từng ngày, cộng theo tuần và tháng')}`)
+    + phan('tc-dong', I.swap, that<a.lai*.8 ? 'can' : '', 'Lãi có thành tiền trong tay không', `Lãi ${tienGon(a.lai)}, tiền tăng thật ${tienGon(that)}`, `<ul class="ds">${dong('Lãi trên sổ', '', tien(a.lai))}${dong('Mua dư so với đã dùng', 'Còn trong kho hoặc đã hỏng', tru(-a.muaDu))}${dong('Điện, nước, wifi', hd ? `Sổ tính ${tienGon(a.chi[2])}, đã trả ${tienGon(hd)}` : 'Sổ đã trừ, hoá đơn chưa tới hạn trả', tru(a.chi[2]-hd))}${dong('Khách nợ và trả nợ', moi || thu_ ? `Nợ mới ${tien(moi)}, thu nợ cũ ${tien(thu_)}` : 'Không ai nợ thêm hay trả nợ', tru(thu_-moi))}<li class="cong-lai"><div class="t"><b>Tiền tăng thật</b></div><div class="r num"><b>${tien(that)}</b></div></li></ul><p class="nhom-ten">Số tiền ấy nằm ở đâu</p><ul class="ds">${dong('Tiền mặt mang về nhà', 'Tiền khách trả, trừ khoản trả từ két', tru(ket))}${dong('Vào tài khoản ngân hàng', '', tru(nh))}${dong('Bạn bỏ tiền riêng ra trả', 'Mua nguyên liệu, tiền công. Kể cả hàng mua nợ mối', tru(rieng))}</ul>${gopThem('ghép tiền thu, tiền chi và hàng còn lại')}${chuaGhi('đường đi của tiền sau khi mang về nhà (bạn đã nói cần ghi); hàng mua nợ đã trả mối chưa; tiền công đã trả chưa')}`)
+    + (dk ? phan('tc-du', I.updown, '', `Hết ${k.ten} được bao nhiêu`, `Khoảng ${tienGon(dk.ban)}, lãi ${tienGon(dk.lai)}`, `<ul class="ds">${dong('Đã bán', `${a.n} ngày`, tienGon(a.ban))}${dong('Còn lại', `${dk.con} ngày, mỗi ngày khoảng ${tien(nghin(dk.moiNgay))}`, tienGon(dk.ban-a.ban))}${dk.cu ? dong(`Cả ${k.ten} trước`, `${dk.cu.n} ngày bán`, tienGon(dk.cu.ban)) : ''}</ul>${dk.cu ? `<p style="margin:8px 0 0">${canThem<=0 ? `Đã vượt cả ${k.ten} trước.` : canThem<=dk.moiNgay ? `Mỗi ngày còn lại bán từ ${tien(nghin(canThem))} là bằng ${k.ten} trước. Giữ nhịp này là đủ.` : `Muốn bằng ${k.ten} trước, mỗi ngày còn lại phải bán ${tien(nghin(canThem))}, cao hơn nhịp hiện nay.`}</p>` : ''}<p class="phu">Ước theo trung bình cùng thứ của 28 ngày gần nhất.</p>${gopThem('dự kiến hết kỳ')}`) : '')
+    + phan('tc-thu', I.gear, '', 'Thử đổi một thứ', 'Bấm thêm bớt, xem lãi một tháng đổi ra sao', `<ul class="ds">${THU_.map(([ma,ten,g,b1,lo,hi,f]) => `<li><div class="t"><b>${ten}</b><small class="num">${g}</small></div><div class="buoc"><button type="button" id="b-${ma}" data-buoc="${ma}|-${b1}" aria-label="Bớt: ${ten}" ${S.thu[ma]<=lo ? 'disabled' : ''}>${I.minus}</button><output class="num" id="o-${ma}">${f(S.thu[ma])}</output><button type="button" id="t2-${ma}" data-buoc="${ma}|${b1}" aria-label="Thêm: ${ten}" ${S.thu[ma]>=hi ? 'disabled' : ''}>${I.plus}</button></div></li>`).join('')}</ul>
+      <div class="o-bao ${lM<lG*.9 ? 'can' : ''}" style="margin:12px 0 0" role="status"><p class="num"><b>${t.doi ? `Lãi một tháng ${lM<0 ? 'thành lỗ' : 'thành'} ${tienGon2(lM)}, ${lM>=lG ? 'thêm' : 'bớt'} ${tienGon2(Math.abs(lM-lG))}` : `Hiện nay lãi khoảng ${tienGon2(lG)} một tháng`}</b></p><p class="num">${isFinite(t.moi.hv) ? `Hoà vốn ở ${tien(nghin(t.moi.hv))} một ngày.` : 'Bán giá này thì không đủ tiền nguyên liệu.'}</p></div>${t.doi ? '<div class="hang-nut"><button type="button" class="btn-o" id="thu-lai">Về như hiện nay</button></div>' : ''}<p class="phu">Tính cho 30 ngày bán, theo số của kỳ này. Tăng giá thì khách có thể bớt gọi; máy không đoán được, bạn tự bớt số đơn để thử.</p>`));
+}
+const tienGon2 = n => tienGon(Math.abs(n));
+
+/* ---------- 12. Kế toán ---------- */
+const quy = s => Math.ceil(thang(s)/3);
+function kKeToan(k){
+  const a = k.a, b = k.b, n = a.xong.length, hd = tong(a.hoaDon, x => x.t), ung = tong(a.ung, x => x.tien), noCon = tong(a.noCon, x => x.tien), lech = tong(a.lech, x => x.lech), nl = a.xong.filter(x => !x.nep.nl).length, cg = a.xong.filter(x => !x.nep.cong).length, thuNo = tong(a.noThu, x => x.tien), moi = tong(a.noMoi, x => x.tien);
+  // Tháng nào có ngày bán trong kỳ mà hoá đơn chưa về thì khoản điện, nước, wifi của tháng ấy còn tạm tính
+  const thangThieu = theoThang({...k, tu:a.tu, den:a.den}).map(x => x.m).filter(m => HOM_NAY<cong(`${a.den.slice(0,5)}${String(m).padStart(2,'0')}-28`,4).slice(0,8)+'05');
+  const tam = [[a.chuaKet.length, 'Két chưa đối soát', `${a.chuaKet.length} ngày`, 'Tiền bán của ngày ấy chưa được kiểm'],[nl, 'Chưa ghi lượng đã dùng', `${nl} ngày`, 'Máy tạm lấy trung bình 7 ngày'],[cg, 'Chưa điền tiền công', `${cg} ngày`, 'Máy tạm lấy giờ làm nhân mức mỗi giờ'],[thangThieu.length, 'Chưa có hoá đơn điện, nước, wifi', `Tháng ${noi(thangThieu.map(String))}`, 'Máy tạm lấy hoá đơn tháng trước']], con = tam.filter(x => x[0]);
+  const chiRa = [['Mua nguyên liệu', a.chi[0]+a.muaDu, 0],['Tiền công', a.chi[1]-ung, 0],['Tạm ứng cho người làm', ung, 1],['Điện', tong(a.hoaDon, x => x.dien), 1],['Nước', tong(a.hoaDon, x => x.nuoc), 1],['Wifi', tong(a.hoaDon, x => x.wifi), 1],['Xăng xe giao hàng', a.chi[3], 1],['Hoàn tiền cho khách', a.hoan, 1]].filter(x => x[1]), tK = tong(chiRa.filter(x => x[2]), x => x[1]), tR = tong(chiRa.filter(x => !x[2]), x => x[1]);
+  const Q = quy(k.den), namT = k.den.slice(0,5), qs = []; for (let i = 1; i<=Q; i++) { const tu = `${namT}${String(i*3-2).padStart(2,'0')}-01`, den = min2(cong(cong(tu,92).slice(0,8)+'01',-1), HOM_NAY); if (den>=DAU_DL()) qs.push([i, gop(max2(tu,DAU_DL()), den), den]); }
+  const noiKy = (dau,den) => { const thieu = dau<DAU_DL(), dang = den===HOM_NAY && den<cong(cong(dau,92).slice(0,8)+'01',-1); return thieu ? `Máy chỉ có số từ ${dm(DAU_DL())}${dang ? ` tới ${dm(den)}` : ''}` : dang ? `Tới ${dm(den)}` : ''; }, ngayK = x => `${THU[wd(x.s)]} ${dm(x.s)}`;
+  return khoi('kt','KeToanKy','Kế toán', dutKet(a) ? badge('can',`${a.chuaKet.length+a.lech.length} ngày cần xem`) : badge('ok','Két khớp'), con.length ? `Lãi kỳ này còn tạm tính ở ${con.length} chỗ` : 'Sổ đủ, lãi kỳ này là số chắc',
+    phan('kt-du', I.check, con.length ? 'can' : 'xong', 'Lãi này đã chắc chưa', con.length ? `Còn ${con.length} chỗ tạm tính` : 'Mọi khoản đều là số thật', con.length ? `<ul class="ds">${con.map(([,t,r_,g]) => dong(t, g, r_)).join('')}</ul><p class="phu">Ghi bù xong thì lãi của những ngày ấy tự tính lại.</p>` : '<p style="margin:0">Két đối soát đủ, đã ghi lượng dùng, tiền công và hoá đơn tháng.</p>')
+    + phan('kt-ket', I.safe, dutKet(a) ? 'can' : 'xong', 'Két khớp hay lệch', `${n-a.chuaKet.length} trên ${n} ngày đã đối soát${lech ? `, tổng lệch ${tien(lech)}` : ''}`, a.lech.length || a.chuaKet.length ? `${a.lech.length ? `<p class="nhom-ten" style="margin-top:0">Ngày lệch</p><ul class="ds">${a.lech.slice(-5).reverse().map(x => dong(ngayK(x), x.s==='2026-12-23' ? 'Trả thừa tiền thối cho khách' : x.lech<0 ? 'Đếm thiếu, đã ghi giải thích' : 'Đếm thừa, đã ghi giải thích', `${x.lech>0 ? '+' : ''}${tien(x.lech)}`)).join('')}</ul>${a.lech.length>5 ? `<p class="phu">Và ${a.lech.length-5} ngày trước đó.</p>` : ''}` : ''}${a.chuaKet.length ? `<p class="nhom-ten">Ngày chưa đối soát</p><ul class="ds">${a.chuaKet.slice(-5).reverse().map(x => dong(ngayK(x), hoa(x.chuaKet))).join('')}</ul>${a.chuaKet.length>5 ? `<p class="phu">Và ${a.chuaKet.length-5} ngày trước đó.</p>` : ''}` : ''}<p class="phu">Luật của quán: lệch một đồng cũng phải ghi lý do.</p>` : '<p style="margin:0">Ngày nào đếm cũng khớp.</p>')
+    + phan('kt-tra', I.coin, '', 'Khách trả bằng gì', `Tiền mặt ${phan100(a.mat,a.tho)}%, chuyển khoản ${phan100(a.ck,a.tho)}%`, `<ul class="ds">${dong('Tiền mặt', 'Đã đếm trong két', tien(a.mat), '', thanh(a.mat/a.tho*100))}${dong('Chuyển khoản', '', tien(a.ck), '', thanh(a.ck/a.tho*100))}${moi ? dong('Khách nợ lại', '', tien(moi)) : ''}</ul><div class="o-bao" style="margin:12px 0 0"><p><b>Sao kê ngân hàng phải có đủ ${tien(a.ck+thuNo)}.</b></p><p>Mã chuyển khoản của quán cố định nên máy không tự biết tiền đã về. Mỗi tuần cộng sao kê một lần rồi so với số này.</p></div>${gopThem('tiền mặt và chuyển khoản của cả kỳ')}${chuaGhi('số tiền thật trên sao kê')}`)
+    + phan('kt-chi', I.list, '', 'Tiền đã chi ra', `Từ két ${tienGon(tK)}, tiền riêng ${tienGon(tR)}`, `<ul class="ds">${chiRa.map(([t,x,kt]) => dong(t, kt ? (t==='Tạm ứng cho người làm' ? 'Từ két, trừ vào tiền công sau' : 'Từ két') : 'Tiền riêng của bạn', tien(x))).join('')}<li class="cong-lai"><div class="t"><b>Cộng</b></div><div class="r num"><b>${tien(tK+tR)}</b></div></li></ul><p class="phu">Đây là tiền đã trả trong kỳ, nên khác phần <i>Tiền đi đâu</i>: hàng mua dư và hoá đơn tháng trước cũng nằm ở đây. Hàng mua nợ thì máy đang coi như đã trả.</p>`)
+    + phan('kt-no', I.hist, noCon ? 'can' : '', 'Còn phải thu, phải trả', noCon ? `Khách còn nợ ${tien(noCon)}` : 'Không khách nào còn nợ', `<ul class="ds">${a.noCon.map(x => dong(x.ai, `Nợ từ ${dm(x.ngay)}, đã ${soNgay(x.ngay,k.den)-1} ngày`, tien(x.tien))).join('')}${k.den===HOM_NAY ? dong('Khách đã trả trước', 'Đơn 8 suất, giao sáng 26/12', tien(240000), 'quán còn phải giao') : ''}${dong('Đã tạm ứng trong kỳ', ung ? `${a.ung.length} lần, trừ vào tiền công sau` : 'Không lần nào', tien(ung))}</ul>${chuaGhi('quán còn nợ mối hàng nào bao nhiêu')}`)
+    + phan('kt-thue', I.file, '', 'Số đưa cho kế toán', `Doanh thu quý ${Q}: ${tienGon(qs.at(-1)[1].ban)}${DAU_DL()>`${namT}${String(Q*3-2).padStart(2,'0')}-01` ? ', chưa đủ quý' : ''}`, `<ul class="ds">${qs.map(([i,g,den]) => dong(`Quý ${i}`, noiKy(`${namT}${String(i*3-2).padStart(2,'0')}-01`, den), tien(g.ban))).join('')}${qs.length>1 ? `<li class="cong-lai"><div class="t"><b>Từ đầu năm</b></div><div class="r num"><b>${tien(tong(qs, x => x[1].ban))}</b></div></li>` : ''}</ul>
+      <p class="nhom-ten">Bốn quyển sổ, máy giúp được tới đâu</p><ul class="ds">${dong('Sổ doanh thu, mẫu S2b', 'Có tiền bán từng ngày. Thiếu số hoá đơn điện tử')}${dong('Sổ doanh thu và chi phí, mẫu S2c', 'Có từng khoản chi. Thiếu số chứng từ, khấu hao')}${dong('Sổ nguyên liệu, mẫu S2d', 'Có lượng nhập, dùng, còn. Thiếu hoá đơn hay bảng kê mua hàng')}${dong('Sổ tiền, mẫu S2e', 'Có tiền mặt đã đếm. Thiếu số dư ngân hàng')}</ul><div class="hang-nut"><button type="button" class="btn-o" data-toast="Bản mẫu chưa có tệp thật.">Tải số của ${k.ten} này</button></div><p class="phu">Bốn sổ này dành cho quán nộp thuế thu nhập theo lãi. Nộp theo phần trăm doanh thu thì chỉ cần một sổ doanh thu, mẫu S2a. Sổ giữ ít nhất 5 năm. Trang không tính thuế: nộp bao nhiêu, ngày nào thì hỏi kế toán.</p>${chuaGhi('số hoá đơn, bảng kê khi mua hàng; số dư ngân hàng')}`));
+}
+
+/* ---------- 13. Chỗ quán dễ khựng lại, nằm trong khối Bài học ---------- */
+function ruiRo(k){
+  const a = k.a, ct = tong(a.ng.filter(x => cuoiTuan(x.s)), x => x.ban), nCt = a.ng.filter(x => cuoiTuan(x.s)).length, gioT = a.nl[0], top = [...a.nl].filter(x => x.gia).sort((x,y) => y.t-x.t)[0], thang30 = a.co/a.n*30;
+  return [
+    ['Người tráng bánh nghỉ', `Chỉ một người làm được. Nghỉ một buổi là mất khoảng ${tien(nghin(a.ban/a.n))} tiền bán.`, 'Cho một người học tráng bánh sau 10:00, lúc quán vắng.'],
+    [`${top.ten} lên giá hoặc hết hàng`, `${top.ten} chiếm ${phan100(top.t,a.chi[0])}% tiền nguyên liệu. Lên 10% thì mỗi tháng lãi bớt ${tien(nghin(top.t/a.n*30*.1))}.`, 'Có sẵn số của một mối thứ hai.'],
+    ...(nCt ? [['Cuối tuần gặp mưa to', `Thứ Bảy và Chủ nhật mang về ${phan100(ct,a.ban)}% tiền bán.`, 'Hôm ấy báo khách quen trên Zalo là quán vẫn giao trước 07:00 và sau 09:00.']] : []),
+    ['Phải đóng cửa dài ngày', `Một tuần không bán là mất khoảng ${tienGon(a.lai/a.n*7)} tiền lãi. Công, điện nước, xăng một tháng hết ${tienGon(thang30)}.`, `Để riêng ít nhất ${tienGon(thang30)}, chỉ dùng khi quán phải nghỉ.`]
+  ];
+}
+
 /* ---------- Dải năm số, vẽ trang ---------- */
-const KHOI = ['nhin','mon','kh','tt','nl','vh','bh','mr'], COT = [['nhin','mon','tt','nl'],['kh','vh','bh','mr']];
+const KHOI = ['nhin','goc','mon','kh','tt','nl','vh','ng','tc','kt','bh','mr'], COT = [['nhin','mon','kh','tt','nl','bh'],['goc','vh','ng','tc','kt','mr']];
 function dai(k){
   const a = k.a, b = k.b, g = b && soBan(k).p;
   return [['nhin','nhin-nhip','Bán',a.ban>=1e9 ? le(a.ban/1e9)+' tỷ' : tienGon(a.ban),b ? (g ? `${g>0 ? 'tăng' : 'giảm'} ${Math.abs(g)}%` : 'như cũ') : `${a.n} ngày`,b && g<=-10],['nhin','nhin-lai','Lãi',phan100(a.lai,a.ban)+'%','tiền bán',a.lai<=0],['kh','kh-nhom','Đơn',le(Math.round(a.don/a.n)),'một ngày',false],['vh','vh-so','Chờ',le(a.cho),'phút',a.cho>12],['kh','kh-sao','Sao',a.sao.length ? le(tbSao(a.sao)) : '–',a.sao.length ? 'trên 5' : 'chưa chấm',a.sao.length>4 && tbSao(a.sao)<4]]
@@ -708,12 +875,12 @@ function ve(){
   document.querySelectorAll('[data-ky]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ky===S.loai));
   document.querySelectorAll('[data-thu]').forEach(b => { const [l,n] = b.dataset.thu.split('|'); const co = n>=DAU_DL(); b.disabled = !co; b.setAttribute('aria-pressed', co && l===S.loai && n>=k.goc && n<=k.het); });
   $('#dai').innerHTML = dai(k);
-  $('#main').innerHTML = `<div>${kNhin(k)}${kMon(k)}${kKhach(k)}${kTroi(k)}${kNL(k)}${kVanHanh(k)}${kBaiHoc(k)}${kMoRong(k)}</div><div></div>`;
+  $('#main').innerHTML = `<div>${kNhin(k)}${kGoc(k)}${kMon(k)}${kKhach(k)}${kTroi(k)}${kNL(k)}${kVanHanh(k)}${kNguoi(k)}${kTaiChinh(k)}${kKeToan(k)}${kBaiHoc(k)}${kMoRong(k)}</div><div></div>`;
   xepKhoi(); if (id && document.getElementById(id)) document.getElementById(id).focus({preventScroll:true}); do_();
 }
 function xepKhoi(){ const m = $('#main'), rong = $('#scroll').clientWidth>=800, [a,b] = m.children, k = i => $('#k-'+i); if (rong) { COT[0].forEach(i => a.append(k(i))); COT[1].forEach(i => b.append(k(i))); } else KHOI.forEach(i => a.append(k(i))); }
 const moHet = () => KHOI.every(k => S.mo.has(k));
-function do_(){ const p = $('.phone'); p.style.setProperty('--dau', $('#appbar').offsetHeight+'px'); p.style.setProperty('--thanh', $('#dai').offsetHeight+'px'); $('#tat-ca').textContent = moHet() ? 'Ẩn cả 8 khối' : 'Hiện cả 8 khối'; }
+function do_(){ const p = $('.phone'); p.style.setProperty('--dau', $('#appbar').offsetHeight+'px'); p.style.setProperty('--thanh', $('#dai').offsetHeight+'px'); $('#tat-ca').textContent = moHet() ? `Ẩn cả ${KHOI.length} khối` : `Hiện cả ${KHOI.length} khối`; }
 function anHien(id, mo = !S.mo.has(id)){
   mo ? S.mo.add(id) : S.mo.delete(id);
   const n = $('#n-'+id); if (!n) return; const ten = $('#h-'+id).textContent;
@@ -741,6 +908,8 @@ document.addEventListener('click', e => {
   if ((b = q('[data-dang]'))) { S.dang[b.dataset.dang] = b.dataset.v; return ve(); }
   if ((b = q('[data-nhan]'))) { const x = canSua(ky()).find(y => y.id===b.dataset.nhan); BAI.push({id:x.id, ngay:HOM_NAY, viec:x.thu.replace(/\.$/,''), do:x.do}); S.mo.add('bh-bai'); ve(); toiKhoi('bh','bh-bai'); return bao('Đã ghi. Đủ hai tuần máy sẽ so trước và sau.'); }
   if ((b = q('[data-toast]'))) return bao(b.dataset.toast);
+  if ((b = q('[data-buoc]'))) { const [m,d] = b.dataset.buoc.split('|'), x = THU_.find(y => y[0]===m); S.thu[m] = Math.min(x[5], Math.max(x[4], S.thu[m]+Number(d))); const id = b.id; ve(); const moi = document.getElementById(id); return moi.disabled ? moi.parentElement.querySelector('button:not(:disabled)').focus({preventScroll:true}) : undefined; }
+  if (q('#thu-lai')) { Object.keys(S.thu).forEach(m => S.thu[m] = 0); ve(); return $('#h-tc-thu').focus({preventScroll:true}); }
   if (q('#luu-viec')) { S.loi = !S.nhap.viec.trim(); if (S.loi) { ve(); return $('#viec').focus(); } BAI.push({ngay:HOM_NAY, viec:S.nhap.viec.trim(), do:S.nhap.do}); S.nhap = {viec:'',do:'cho'}; S.mo.delete('bh-ghi'); ve(); toiKhoi('bh','bh-bai'); return bao('Đã ghi. Đủ hai tuần máy sẽ so trước và sau.'); }
   if (q('#tat-ca')) { const mo = !moHet(); KHOI.forEach(k => anHien(k, mo)); return; }
   if ((b = q('[data-dau]')) && !q('button,a,input,label,select,textarea')) return anHien(b.dataset.dau);
@@ -753,6 +922,7 @@ document.addEventListener('change', e => {
   if (t.id==='dark') document.documentElement.classList.toggle('dark', t.checked);
   if (t.id==='rong') { document.body.classList.toggle('rong', t.checked); xepKhoi(); do_(); }
   if (t.id==='show-names') document.body.classList.toggle('show-names', t.checked);
+  if (t.id==='show-moi') document.body.classList.toggle('show-moi', t.checked);
   if (t.id==='show-be') document.body.classList.toggle('show-be', t.checked);
 });
 addEventListener('resize', () => { xepKhoi(); do_(); });

@@ -395,6 +395,10 @@ const CHUYEN = { // chuyện riêng của vài ngày
   '2026-12-13':{troi:['Nắng'],viec:[3,5],sao:[['Bàn 1','07:45',5,'']],ghi:[['Đông quá, quên đếm két','11:50',false]]},
   '2026-12-05':{troi:['Nồm'],troiGhi:'Mất điện 08:15 tới 09:00',viec:[5,5],sao:[],ghi:[['Nhập nốt sổ giấy lúc mất điện','09:20',false]]}
 };
+const RA_KET = { // tiền trả từ két trong ngày, cùng số với tong-ket-tuan-thang-nam.html
+  '2026-12-05':[['Tiền điện tháng 11, trả từ két',-2100000],['Tiền nước tháng 11, trả từ két',-620000],['Wifi tháng 11, trả từ két',-280000]],
+  '2026-12-09':[['Tạm ứng cho người làm',-500000]], '2026-12-19':[['Tạm ứng cho người làm',-300000]]
+};
 const CHU = 'Chủ quán';
 const KET = { // trạng thái két từng ngày; ngày không ghi ở đây là đã đối soát, khớp
   '2026-12-25':{tt:'chua_dem'},
@@ -426,10 +430,10 @@ function ngayBan(s){
   const mat = s===HOM_NAY ? 3912000 : nghin(ban*0.6);
   const gio = demMon(mon).find(m => m.ten==='Giò bán rời').n;   // mỗi giò bán ra dùng một cái giò
   const nl = NL.map(([ten,q,dv,g]) => { const dung = ten==='Giò' ? gio : q*f; return [ten, dung, dv, Math.round(dung*g/100)*100]; }).concat([['Hai mươi thứ khác', null, '', Math.round(NL_KHAC*f/100)*100]]);
-  const nguoi = NGUOI.map((n,i) => { const nghi = c.nghi && c.nghi[n.id], lech = s===HOM_NAY ? 0 : (hat(s)+i*5)%9-3, den = n.den+lech, ve = n.ve+(s===HOM_NAY ? 0 : (hat(s)+i)%7);
+  const nguoi = NGUOI.map((n,i) => { const nghi = c.nghi && c.nghi[n.id], lech = s===HOM_NAY ? 0 : (hat(s)+i*5)%9-3-(i===2 && hat(s)%3 ? 9 : 0), den = n.den+lech, ve = n.ve+(s===HOM_NAY ? 0 : (hat(s)+i)%7);
     return {...n, nghi, den, ve, phut:ve-den, cong:nghi ? 0 : Math.round((ve-den)*n.gia/60), don:n.quay ? don : 0, giao:nghi ? 0 : Math.round((n.giao||0)*f), huy:n.quay ? (c.huy||[]).length : 0, hoan:n.quay ? (c.hoan||[]).length : 0}; });
   const xang = 40000, dau = tong(Object.entries(DAU_KET), ([m,t]) => m*t);
-  const khoanKet = [['Khách trả tiền mặt', mat], ['Xăng xe giao hàng, trả từ két', -xang], ...(hoan ? [['Hoàn tiền mặt cho khách', -hoan]] : [])];
+  const khoanKet = [['Khách trả tiền mặt', mat], ['Xăng xe giao hàng, trả từ két', -xang], ...(RA_KET[s] || []), ...(hoan ? [['Hoàn tiền mặt cho khách', -hoan]] : [])];
   const x = {s, f, c, mon, ban:ban-hoan, tho:ban, hoan, don, oGio, kenh, mat, ck:ban-mat, nl, nguoi, xang, dau, khoanKet, phaiCo:tong(khoanKet, k => k[1])};
   nhoDay.set(s, x); return x;
 }

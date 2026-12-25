@@ -177,6 +177,10 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
 - **U-160** — **Ai đếm két** trên máy: chỉ chủ quán ở trang Tổng kết, hay cả người đứng quầy ở màn quầy? (Mở 2026-12-25, Claude, T-575.) Lời đã có chỉ nói
   việc đếm xảy ra buổi tối và chỉ chủ quán bấm *đối soát xong* (`master_plan/shop-facts.md` §6.10); chưa nói ai gõ số đếm. Ai trả lời: chủ quán. Chặn gì: màn đếm
   két ở quầy của `P4-11`; không chặn khối *Két và đối soát* của chủ quán.
+<a id="u-161"></a>
+- **U-161** — Quán có trả **tiền thuê nhà** không, và lãi có trừ **công của chủ quán** không, mỗi tháng bao nhiêu? (Mở 2026-12-26, Claude, T-576.) Lời `E44`
+  (`master_plan/shop-facts.md` §8.10) kể điện, nước, wifi, xăng xe, không nhắc hai khoản này, và cũng không nói là không có. Công thức lãi của ADR-182 vì vậy chưa trừ. Ai trả
+  lời: chủ quán. Chặn gì: mức hoà vốn và phép *Thử đổi một thứ* ở phần chờ duyệt của `work/backlog-tong-ket-ky.md`; không chặn `TKY-02`, vốn làm đúng công thức đang có.
 <a id="u-158"></a>
 - **U-158** — Chủ quán **từ chối nhầm** một yêu cầu gửi bằng Google thì người ấy gửi lại bằng cách nào? (Mở 2026-12-25, Claude, T-566.) Gmail ấy
   đã bị yêu cầu cũ giữ, nên bấm Google lại hay đăng ký bằng cùng Gmail đều bị từ chối; đăng ký bằng số điện thoại hoặc Gmail khác thì được.

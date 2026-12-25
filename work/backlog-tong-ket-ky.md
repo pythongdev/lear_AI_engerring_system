@@ -9,6 +9,9 @@ dấu chỗ chưa có số thật*, thử cả công tắc *lúc mới dùng*, s
 
 **Lời đã có:** [shop-facts][sf] §8.6 điểm 22–25. **Cơ chế:** [ADR-186][adr]. Bản mẫu quyết bố cục; luật tính ở ADR-149, ADR-182, ADR-186. Số trong bản mẫu là minh hoạ.
 
+**Chưa thuộc bước nào:** khối, phần mang nhãn *Mới thêm* (thêm 2026-12-26, T-576) còn chờ chủ repo duyệt. Bước `TKY` không dựng chúng, `TKY-17` không so chúng. Kê ở
+[Phần chờ duyệt](#cho-duyet).
+
 ## Chung cho mọi bước
 
 Đọc `CLAUDE.md`, chạy `./scripts/brief.sh`, đọc ADR-186 trọn. Bước chạm `fe/` nạp skill `fe-nhat-quan` và `ui-ux-dien-thoai`. Bước BE đọc `docs/product/3-be/01-hop-dong-api.md`
@@ -41,6 +44,28 @@ dấu chỗ chưa có số thật*, thử cả công tắc *lúc mới dùng*, s
 | Đủ người | `workers_present_declaration`, `daily_minimum` | **chưa màn nào khai** | TKY-10 |
 | Dừng nhận đơn, huỷ, hoàn, két | có cửa ghi | **chưa màn nào nhập** | `P4-08`, `P4-11` |
 | Bài học | không có | bảng, cửa, màn | TKY-13, TKY-14 |
+
+<a id="cho-duyet"></a>
+## Phần chờ duyệt — sáu góc nhìn (T-576, 2026-12-26)
+
+Chủ repo xin thêm góc nhìn *"vận hành, tài chính, con người, kế toán"*. Duyệt phần nào thì phần ấy mới thành bước. Nguồn đối chiếu 2026-12-26 với migration ở `c368c8d3`.
+
+| Phần trong bản mẫu | Nguồn đã có | Chưa ghi ở đâu |
+|---|---|---|
+| `goc` Quán nhìn từ sáu góc | số của các khối khác | ngưỡng *Để ý* là Claude tạm đặt |
+| `nhin-kenh` Bán qua đâu | cửa của TKY-01 | — |
+| `vh-khau`, `vh-ban` Khâu chậm, lượt bàn | vết món theo trạm, `table_session` | khách bỏ đi vì hết bàn |
+| `vh-giao` Giao hàng | giờ hẹn, giờ giao xong, khoản xăng xe | người giao nộp tiền về lúc nào (`E51`) |
+| `vh-may` Điện, mạng, đồ nghề | `shop_blind_spell` | bốn việc định kỳ là Claude đề nghị, chưa phải lời quán |
+| `ng` Con người, theo việc, không nêu tên | giờ đến, giờ về, tiền công, `staff_review`, `assigned_task_mark` | `training_record` không nói dạy việc nào |
+| `tc` Hoà vốn, lãi theo nhịp, dòng tiền, hết kỳ, thử đổi | lãi của TKY-02, `bill`, `expense`, `staff_advance` | đường đi của tiền mang về nhà (`E49`), nợ mối (`B16`), U-161 |
+| `kt` Két, cách trả, tiền chi, còn nợ, số cho kế toán | `cash_count`, `bill`, `expense` | số dư ngân hàng, chứng từ mua |
+| `bh-rui` Chỗ dễ khựng lại | số của khối trên | mối thứ hai |
+
+- **Không làm giá vốn, lãi từng món:** chủ quán đã nói không muốn biết (`B22`, [shop-facts][sf] §8.4).
+- **Không tính thuế.** `E50` chỉ nói quán có báo thuế, chưa nói cách. Tên bốn sổ S2b–S2e, sổ S2a và hạn giữ 5 năm đọc từ Thông tư 152/2025/TT-BTC, Điều 3, 5, 6 (Công báo số 51,
+  23/01/2026). Thuế suất, kỳ khai chưa đọc được từ văn bản gốc.
+- **Chủ repo cần chọn:** mục *Cần bạn chọn* cạnh bản mẫu, gồm U-161.
 
 ## Thứ tự
 

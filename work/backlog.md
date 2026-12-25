@@ -119,6 +119,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-10); đã nghiệm thu 2026-12-26, năm chỗ lệch đã sửa kèm test, **chỉ còn A7**: chủ repo mở trang trên điện thoại và nói được hay chưa
+- [x] T-576 **Bản mẫu Tổng kết tuần, tháng, năm chưa nhìn quán từ vận hành, con người, tài chính, kế toán** — L1 · Opus xhigh (thiết kế), Claude, chủ repo yêu cầu 2026-12-26 · [chi tiết](#t-576); **xong 2026-12-26**: thêm bốn khối và sáu phần, gắn nhãn *Mới thêm*, chờ chủ repo duyệt; mở U-161 về tiền thuê nhà và công chủ quán
 - [x] T-575 **Bản mẫu Tổng kết tuần, tháng, năm đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-575); **xong 2026-12-25**: ADR-186, sổ `work/backlog-tong-ket-ky.md`, mười bảy bước TKY-01…TKY-17 ở Ready, hai câu mở U-159, U-160
 - [x] HNG-09 **Phần tuần và tháng bày hết chi tiết, dài nhất trang** — L1 · Sonnet high (FE), sau HNG-08, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-09)
 - [x] HNG-08 **Danh sách *Cần làm bây giờ* và khối đề xuất nhắc lần hai thứ các khối đã báo; đóng ngày và ghi nhanh còn hai khối riêng** — L1 · Sonnet high (FE), sau HNG-07, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-08)
@@ -303,6 +304,22 @@ có dấu ba chấm, từ 360 px hiện đủ. A2, A3 — `fe/src/app/chu-quan/c
 Chưa thử trên iPhone thật. Chưa có người duyệt độc lập (L1).
 
 [↑ đầu file](#top)
+
+<a id="t-576"></a>
+### T-576 — Thêm góc nhìn vận hành, con người, tài chính, kế toán vào bản mẫu Tổng kết theo kỳ
+
+**Vì sao.** Chủ repo 2026-12-26: *"hãy thêm thông tin với góc nhìn 1 nhà hàng từ vận hành, tài chính, con người, kế toán"*. Bản mẫu tám khối trả lời *bán được gì*,
+chưa trả lời ai đang quá tải, bán bao nhiêu thì hoà vốn, lãi có thành tiền không, đưa gì cho kế toán.
+
+**Acceptance** (viết 2026-12-26):
+- A1 — Mỗi góc có một câu kết luận có số ở khối *Quán nhìn từ sáu góc*, chạm thì tới đúng phần, phần ấy mở ra và nằm trong màn.
+- A2 — Phần mới khớp phép cộng ở mọi kỳ: hai cách tính dòng tiền bằng nhau, tiền công theo việc bằng tiền công của kỳ, tiền mặt cộng chuyển khoản cộng nợ bằng tiền bán trước hoàn; 25 ngày tháng 12 trùng bản Ngày.
+- A3 — Không trái lời đã có: không giá vốn từng món (`B22`), không nêu tên người làm, không tính thuế khi chưa có văn bản gốc. Chỗ chưa ghi ở đâu đều được đánh dấu.
+- A4 — Đo ở 320, 390, 1024 px, sáng và tối, năm kỳ, có và không có lúc mới dùng máy: không cuộn ngang, nút từ 44 px, chữ năm bậc, không lỗi trang.
+- A5 — Phần mới phân biệt được với phần đã duyệt; sổ lane nói bước TKY nào cũng chưa dựng chúng. `./scripts/gate.sh` xanh.
+
+**Đã làm 2026-12-26** (Claude, worktree `../lean_wt/tong-ket-ky`, chỉ bản mẫu và tài liệu). A1, A2, A4 đo bằng Playwright: sáu góc tới đúng phần, 69 kỳ và 25 ngày khớp, 88 tổ hợp
+không lỗi. A3 → bỏ phần lãi từng món sau khi đọc `B22`. A5 → nhãn *Mới thêm*, mục *Phần chờ duyệt* của `work/backlog-tong-ket-ky.md`. Chưa có người duyệt độc lập.
 
 <a id="t-575"></a>
 ### T-575 — Mở lane TKY dựng trang Tổng kết theo Ngày, Tuần, Tháng, Năm
