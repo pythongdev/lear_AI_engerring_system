@@ -11,7 +11,6 @@ import type { components } from "@/lib/api/schema";
 import { congNgay } from "@/components/shared/du-lieu-bao-nghi";
 
 type K = components["schemas"];
-export type BaoNghiNgay = K["LeaveNotice"];
 export type ViecNgay = K["AssignedTask"];
 export type TongKetNgay = K["OwnerPeriodSummary"];
 
@@ -278,7 +277,6 @@ export function loiThoiTiet(failure: ApiFailure): string {
 
 // ---- QLN-13: Nhắc nhanh (ADR-163) và Ghi nhanh (ADR-164). Chỉ chủ quán; ghi xong chỉ làm mất hiệu lực rồi đọc lại. ----
 export type CauNhac = K["QuickReminder"];
-export type LuotGuiNhac = K["QuickReminderSending"];
 export type GhiChuNhanh = K["QuickNote"];
 
 export function useCauNhac() {

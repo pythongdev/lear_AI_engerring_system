@@ -36,7 +36,7 @@ export function ThuTuDongNgay({ buoc }: { buoc: BuocDong[] }) {
     </p>
     <ol aria-labelledby={tieuDe} className="divide-y">{buoc.map((b, i) => {
       const lam = b.xong ? "Xem" : b.xong === false ? "Làm" : "Mở";
-      const lop = "inline-flex min-h-11 items-center underline";
+      const lop = "inline-flex min-h-11 min-w-11 items-center justify-end underline";
       return <li key={b.ma} className="flex min-h-11 items-center justify-between gap-3 py-2">
         <div className="min-w-0 space-y-0.5">
           <p className="font-medium">{i + 1}. {b.nd}</p>

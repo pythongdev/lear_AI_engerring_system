@@ -37,8 +37,8 @@ describe("khối Con người", () => {
     mo(<ConNguoi />);
     const k = await khoi();
     await waitFor(() => expect(dong(k)).toEqual([
-      ["Chị LanNgười đứng quầy", "05:24hẹn 05:30", "Chưa về", "196.000đtạm tính35.000đ/giờ"],
-      ["Anh HùngNgười tráng bánh", "Có đi làm", "Chưa về", "Chưa tínhchưa ghi giờ đến, chưa có giờ về35.000đ/giờ"],
+      ["Chị LanNgười đứng quầy", "05:24hẹn 05:30", "Chưa về", "196.000 đtạm tính35.000 đ/giờ"],
+      ["Anh HùngNgười tráng bánh", "Có đi làm", "Chưa về", "Chưa tínhchưa ghi giờ đến, chưa có giờ về35.000 đ/giờ"],
       ["Chị MaiNgười gấp bánh", "Báo nghỉ", "–", "–"], ["Cô HoaChưa có vai", "Chưa tickhẹn 05:45", "–", "–"],
     ]));
   });
@@ -78,14 +78,14 @@ describe("TQ3-22 — tiền công gợi ý và giờ về", () => {
       mo(<ConNguoi />, { ...lanVe, "/day-wages/2026-10-19": nguoi({ suggested_wage_vnd: 203000,
         recorded_wage: { wage_entry_id: 1, period_kind, period_date: "2026-10-19", amount_vnd: 210000 } }) });
       const k = await khoi();
-      await waitFor(() => expect(dong(k)[0].slice(1)).toEqual(["05:24hẹn 05:30", "11:12hẹn 11:00", `210.000đ${nhan}35.000đ/giờ`]));
+      await waitFor(() => expect(dong(k)[0].slice(1)).toEqual(["05:24hẹn 05:30", "11:12hẹn 11:00", `210.000 đ${nhan}35.000 đ/giờ`]));
       cleanup();
     }
   });
   it("dòng tổng là số backend, nói rõ còn ai chưa tính; câu dẫn nói chủ quán điền số", async () => {
     mo(<ConNguoi />);
     const k = await khoi();
-    expect(chu((await within(k).findByRole("rowheader", { name: /Tổng gợi ý hôm nay/ })).closest("tr")!)).toBe("Tổng gợi ý hôm naychưa gồm 1 người chưa tính được196.000đ");
+    expect(chu((await within(k).findByRole("rowheader", { name: /Tổng gợi ý hôm nay/ })).closest("tr")!)).toBe("Tổng gợi ý hôm naychưa gồm 1 người chưa tính được196.000 đ");
     expect(within(k).getByText(/Máy gợi ý từ giờ làm, chủ quán điền số\.[^]*tạm tính tới giờ hẹn về/)).toBeTruthy();
     expect(within(k).queryByRole("link", { name: "Điền tiền công hôm nay" })).toBeNull();
     cleanup();
@@ -107,7 +107,7 @@ describe("TQ3-22 — tiền công gợi ý và giờ về", () => {
     const bang = within(await ngan.findByRole("table", { name: "Giờ của Chị Lan" }));
     expect(bang.getAllByRole("row").slice(1).map(chu)).toEqual(["Đến05:3005:24sớm 6 phút", "Về11:0011:12làm thêm 12 phút"]);
     const so = ngan.getByRole("list", { name: "Tiền công và việc của Chị Lan" });
-    expect(within(so).getAllByRole("listitem").map(chu).slice(0, 3)).toEqual(["Đã làm5 giờ 48 phút", "Mức mỗi giờ35.000đ", "Tiền công gợi ý203.000đ"]);
+    expect(within(so).getAllByRole("listitem").map(chu).slice(0, 3)).toEqual(["Đã làm5 giờ 48 phút", "Mức mỗi giờ35.000 đ", "Tiền công gợi ý203.000 đ"]);
   });
 });
 

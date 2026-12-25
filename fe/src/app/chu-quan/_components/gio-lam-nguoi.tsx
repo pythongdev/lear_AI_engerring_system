@@ -4,9 +4,9 @@
 
 import Link from "next/link";
 
-import { tien } from "@/components/shared/dong-mon-da-ghi";
 import { NganDay } from "@/components/shared/ngan-day";
 
+import { dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { chuThieu, lechDen, lechVe, thoiLuong, useGioCongNgay, type CongNguoi } from "./du-lieu-cong-ngay";
 import { useViec } from "./du-lieu-giao-viec";
 import { viecHomNay } from "./du-lieu-hom-nay";

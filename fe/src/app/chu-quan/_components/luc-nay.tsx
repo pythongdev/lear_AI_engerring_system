@@ -245,7 +245,8 @@ export function LucNay() {
       {tongQuan.isError && <LoiNguon>{d ? `Không đọc được bản mới. Đang hiện bản đọc lúc ${gioPhut(d.read_at)} của ngày bán ${ngayDu(d.sale_date)}.`
         : "Chưa đọc được tiến độ của ngày và phần của đơn giao hàng."}</LoiNguon>}
       {d && <TheKhoi>
-        {!b && bang.isError && <DongConThieu ten="Khách tại quán" rows={thieu?.filter((r) => r.group === "in_store") ?? []} moNgan={() => setTab("mon")} />}
+        {/* Đã lỗi một lần thì giữ hàng cả lúc đang đọc lại: mở ngăn là đọc lại, mất nút thì đóng ngăn không còn chỗ trả focus. */}
+        {!b && bang.errorUpdateCount > 0 && <DongConThieu ten="Khách tại quán" rows={thieu?.filter((r) => r.group === "in_store") ?? []} moNgan={() => setTab("mon")} />}
         <DongConThieu ten="Đơn giao, đến lấy, đặt trước" rows={thieu?.filter((r) => r.group === "online") ?? []} moNgan={() => setTab("hen")} />
         <TienDo d={d} />
       </TheKhoi>}

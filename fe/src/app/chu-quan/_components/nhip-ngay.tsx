@@ -102,7 +102,7 @@ function Dai({ o, trung, chu, className }: { o: O[]; trung: (o: O) => boolean; c
   const dau = o.findIndex(trung);
   if (dau < 0) return null;
   const n = o.filter(trung).length;
-  return <span style={{ gridColumn: `${dau + 1} / span ${n}`, gridRow: 1 }} className={`overflow-hidden rounded whitespace-nowrap ${className}`}>{chu}</span>;
+  return <span style={{ gridColumn: `${dau + 1} / span ${n}`, gridRow: 1 }} className={`w-max min-w-full justify-self-center rounded whitespace-nowrap ${className}`}>{chu}</span>;
 }
 
 function BangSo({ d, homNay }: { d: NhipNgay; homNay: boolean }) {

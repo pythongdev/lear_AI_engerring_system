@@ -6,8 +6,8 @@
 import { useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 
-import { tien } from "@/components/shared/dong-mon-da-ghi";
 
+import { dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { chuThieu, useGioCongNgay, type CongNguoi } from "./du-lieu-cong-ngay";
 import { khoiLucNay, loiDocHomNay, phaTu, tinSong, useBaoNghiSapToi, useCongNgay, useTinGioDen } from "./du-lieu-hom-nay";
 import { tenVai, useHoSoNhanVien, useTaiKhoan } from "./du-lieu-nhan-vien";

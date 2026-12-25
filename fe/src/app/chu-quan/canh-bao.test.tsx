@@ -83,6 +83,14 @@ describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
     expect(k.getByRole("alert").textContent).toContain("Chưa đọc được tình hình bàn");
   });
 
+  it("bảng bàn đọc lỗi: mở ngăn là đọc lại, đóng ngăn thì focus vẫn về đúng hàng đã bấm", async () => {
+    mo(<TrangHomNay />, { "/service-board": LOI });
+    const nut = await within(await vung("Lúc này")).findByRole("button", { name: /^Khách tại quán còn thiếu/ });
+    nut.focus(); fireEvent.click(nut);
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Đóng" }));
+    await waitFor(() => expect(document.activeElement).toBe(nut));
+  });
+
   it("tiền và kênh bán của ngày giảm: Tổng kết ngày nói từ 11:00; đang bán thì chỉ nói trong ngăn, so với cả ngày hôm qua", async () => {
     const ky = tongKet({ current: soKy({ revenue: tien(800_000), order_count: 9 }), previous: soKy({ revenue: tien(1_000_000) }),
       proposals: [luat("R1"), luat("R2", { group_codes: ["delivery"] })] });

@@ -3,7 +3,7 @@
 // docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html). Chỉ khối có cửa backend; khối chờ backend chưa hiện,
 // không dựng giả. Mọi số là số backend trả — trình duyệt chỉ đếm dòng để ghép câu nhắc, không cộng tiền hay lượng.
 // T-551 (chủ repo 2026-12-24): bày theo bản thử docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html, dùng lại khối của
-// lane TQ3; khối *Lời lãi trong ngày* là TQ3-23. Bố trí trạm chỉ nhắc luật, không tên người (lời chủ repo 2026-12-11, §8.12 lượt bốn).
+// lane TQ3; khối *Lời lãi trong ngày* là `loi-lai-ngay.tsx`. Bố trí trạm chỉ nhắc luật, không tên người (lời chủ repo 2026-12-11, §8.12 lượt bốn).
 
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";

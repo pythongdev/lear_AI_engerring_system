@@ -1,8 +1,8 @@
 <a id="top"></a>
 # Sổ mô tả "Quản lý ngày" — trang Quản lý hôm nay `/chu-quan/hom-nay` theo bản thử Tổng quan v3 (`TQ3-01`…`TQ3-23`)
 
-Sổ này khác [backlog_done/backlog-quan-ly-ngay.md](backlog_done/backlog-quan-ly-ngay.md), sổ đã đóng của lane QLN (`QLN-01`…`QLN-17`), dù trùng tên file.
-Trước 2026-12-24 sổ này tên `backlog-tong-quan-v3`.
+Sổ này khác [backlog-quan-ly-ngay.md](backlog-quan-ly-ngay.md), sổ đã đóng của lane QLN (`QLN-01`…`QLN-17`).
+Trước 2026-12-24 sổ này tên `backlog-tong-quan-v3`, trước 2026-12-25 tên `backlog-quan-ly-ngay`. **Lane đóng 2026-12-25 ở TQ3-16.**
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-23 bởi T-531**.
 Lane **TQ3**. Mỗi entry là mô tả để giao bước, không phải lời cho phép làm ngay; **Nhận việc** để trống tới lúc nhận.
@@ -405,6 +405,23 @@ hợp đồng và type như TQ3-06.
 
 **Ai làm.** Claude; L1, **sau TQ3-23**. **Scope.** `fe/src/app/chu-quan/`, `docs/product/4-fe/01-khung-fe.md`, `CLAUDE.md`, `work/`.
 
+**Đã nghiệm thu 2026-12-25** (Claude). Chạy trang thật với backend thật trên database riêng: dữ liệu mồi, bộ bán thử T-408 (1.004 hoá đơn), và
+khoản mua, lượng dùng, công có giờ, hoá đơn tháng, tiền thưởng ghi qua đúng cửa. Ba pha đổi bằng cách thay `read_at` trong phản hồi.
+
+| Acceptance | Bằng chứng |
+|---|---|
+| A1, bề rộng và nút | 390 px sáng · tối × ba pha, 1280 px sáng · tối: không tràn ngang; mọi điều khiển ≥ 44 px, trừ mười cột *Giờ có khách* 37 × 128 px (lý do ở §2 của khung FE) và ô tick 24 px nằm trong nhãn 44 px. 30 nút mở ngăn: focus vào ngăn, đóng thì về đúng nút |
+| A1, từng nguồn lỗi | 26 cửa đọc lần lượt trả 500: trang không vỡ, khối dùng nguồn ấy nói chưa đọc được; giờ hẹn ngày mai chỉ báo trong ngăn của nó |
+| A2 | mười số trên trang khớp phản hồi API (tiền ngày, lãi, chi, từng khoản, đã mua, công gợi ý); tiền ngày 919.000 = bàn 653.000 + đơn lẻ 266.000; tiền bán trừ các khoản bằng đúng lãi, phần trăm cộng đúng 100 |
+| A3 | dòng §1, §2 (gộp hai dòng), sổ này chuyển chỗ. `CLAUDE.md` §2 trỏ mọi sổ lane qua `work/backlog_index.md`, nên sửa ở file ấy. Hai kiểu dữ liệu không ai dùng đã gỡ |
+
+Đối chiếu từng khối với ảnh v3 ở 390 px: `DauTrang`, `NguyenLieu`, `LucNay`, *Số tối thiểu*, `DoanhThuNgay`, `ThoiTiet`, `GioCoKhach`, `ChuanBiNgayMai`
+**khớp**. **Khác**, lý do ở câu *Khác v3* của §2: `LoiLaiNgay` (nhãn trạng thái, dòng nói thiếu số), `ConNguoi` (thêm lối vào các việc của trang cũ),
+`HieuQuaDeXuat` (giữ thẻ từng người), `TongKetKy` (thêm R5, *Combo*). Các mục **Bỏ** và **Dời** đều xong (T-555).
+
+Lỗi thấy và sửa ở lượt này: liên kết *Làm · Mở · Xem* của Cuối buổi chỉ rộng 23–32 px; nhãn *Đông* bị cắt chữ khi rộng một cột; bảng bàn
+lỗi thì đóng ngăn mất focus (test ở `canh-bao.test.tsx`); thanh lời lãi thiếu màu của v3 và tiền viết liền *đ* khác phần còn lại của trang.
+
 <a id="tq3-17"></a>
 ## TQ3-17 — Thiết kế giờ về, mức mỗi giờ, khoản tháng và lời lãi
 
@@ -556,10 +573,10 @@ Cách chia đi qua cửa ghi `khoanchi/sua` vì Gate 1f chỉ cho mỗi ô một
 | A4 | `khoan-chi-cach-chia.test.tsx` (16 ca): cờ, chia ngày, `bill_month: null`, cửa đổi cách chia |
 | Ax-2, Ax-3 | Chromium 390 px, sáng và tối, đang bán và hết giờ: rộng 390, không phần tử nào của khối mới tràn, điều khiển mới ≥ 44 px, đóng ngăn nào focus cũng về đúng nút |
 
-[v3]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html
-[v2]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v2.html
-[sf]: ../master_plan/shop-facts.md
-[uk]: ../docs/product/99-unknowns.md#u-156
-[adr]: ../docs/decisions.md
-[khung]: ../docs/product/4-fe/01-khung-fe.md
-[api]: ../docs/product/3-be/openapi.yaml
+[v3]: ../../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html
+[v2]: ../../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v2.html
+[sf]: ../../master_plan/shop-facts.md
+[uk]: ../../docs/product/99-unknowns.md#u-156
+[adr]: ../../docs/decisions.md
+[khung]: ../../docs/product/4-fe/01-khung-fe.md
+[api]: ../../docs/product/3-be/openapi.yaml

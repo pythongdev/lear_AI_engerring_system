@@ -7,11 +7,11 @@ import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "cn";
 
-import { tien } from "@/components/shared/dong-mon-da-ghi";
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { NganDay } from "@/components/shared/ngan-day";
 import { Button } from "@/components/ui/button";
 
+import { dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { loiDocHomNay, phaTu } from "./du-lieu-hom-nay";
 import { cuoiThangTruoc, dongCua, soThang, useKhoanThang, useLoiLai, type DongLoiLai, type LoiLai } from "./du-lieu-loi-lai";
 import { useTongQuan } from "./du-lieu-tong-quan";
@@ -22,9 +22,9 @@ import { NganTienNguyenLieu } from "./tien-nguyen-lieu";
 
 export const KHOI_LOI_LAI = "loi-lai";
 type Ma = DongLoiLai["code"];
-// Đậm nhạt theo màu chữ của giao diện, nên thấy được ở cả sáng lẫn tối; tên và phần trăm luôn đi kèm ở danh sách.
-const mau: Record<Ma, string> = { supplies: "bg-foreground/80", wages: "bg-foreground/60", monthly_expenses: "bg-foreground/45",
-  other_expenses: "bg-foreground/30", holiday_bonuses: "bg-foreground/15" };
+// Màu như v3: hai khoản lớn mang màu thương hiệu, khoản còn lại là độ đậm của màu chữ; tên và phần trăm luôn đi kèm ở danh sách.
+const mau: Record<Ma, string> = { supplies: "bg-brand", wages: "bg-brand/60", monthly_expenses: "bg-foreground/70",
+  other_expenses: "bg-foreground/40", holiday_bonuses: "bg-foreground/20" };
 const chuThieu: Record<Ma, string> = { supplies: "giá hoặc lượng dùng của", wages: "giờ làm hoặc mức giờ của", monthly_expenses: "hoá đơn của",
   other_expenses: "số tiền của", holiday_bonuses: "số tiền của" };
 
@@ -144,7 +144,7 @@ function The({ x, mo }: { x: LoiLai; mo: (n: Ngan) => void }) {
 }
 
 function Than({ mau, ten, phu, pt }: { mau: string; ten: string; phu: string; pt: number | null }) {
-  return <><span aria-hidden="true" className={cn("size-3 shrink-0 rounded-sm", mau)} />
+  return <><span aria-hidden="true" className={cn("size-3 shrink-0 rounded-xs", mau)} />
     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><span className="block font-medium">{ten}</span><span className="block text-sm text-muted-foreground">{phu}</span></span>
     <span className="shrink-0 text-right font-semibold">{pt === null ? "–" : `${pt}%`}</span></>;
 }

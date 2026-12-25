@@ -10700,7 +10700,7 @@ nay đã ngừng.
 của chính hôm nay chỉ có sau 11:00. Đơn giao của N4 là đơn đã xác nhận hoặc đang làm, hẹn tới hết hôm nay; đơn đặt cho ngày sau không tính. N5, N6
 so tổng đơn hôm nay theo ADR-165 *Sửa đổi 2026-12-24* với tổng ngày mẫu chia số ngày tính, bằng số nguyên; mức thường bằng 0 thì không bật.
 
-**Applies to:** `T-531` · `T-532` · `T-551` · `T-555` · `TQ3-01`…`TQ3-16` (`work/backlog-quan-ly-ngay.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
+**Applies to:** `T-531` · `T-532` · `T-551` · `T-555` · `TQ3-01`…`TQ3-16` (`work/backlog_done/backlog-quan-ly-hom-nay-v3.md`) · ADR-149 · ADR-152 · ADR-165 · I-025 ·
 `docs/product/4-fe/01-khung-fe.md` §1, §2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.
 
 ## ADR-176 — Trang Vận hành bày theo vòng đời một bàn (bản thử v3); khối trùng bỏ, mỗi việc một chỗ

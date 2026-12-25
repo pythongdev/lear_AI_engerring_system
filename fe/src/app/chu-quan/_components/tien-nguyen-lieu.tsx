@@ -5,10 +5,10 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { tien } from "@/components/shared/dong-mon-da-ghi";
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { NganDay } from "@/components/shared/ngan-day";
 
+import { dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { dongCua, useLoiLai, type LoiLai, type TienThu } from "./du-lieu-loi-lai";
 import { DongSo, NutMoNgan } from "./khoi-ngay";
 import { luong } from "./khoi-nguyen-lieu-ky";
