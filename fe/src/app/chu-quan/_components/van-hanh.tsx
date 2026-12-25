@@ -127,6 +127,8 @@ function CacO({ items, them = [], dat = true }: { items: ThuVanHanh[]; them?: Th
     </div>;
   })}</div>;
 }
+// T-546: thứ còn thiếu mà không thuộc ô nào của CacO (canh, nước chấm), để thẻ không ghi *còn thiếu* trong khi năm ô đều 0.
+const thieuNgoaiO = (items: ThuVanHanh[]) => demGon(items.filter((i) => !cotTongThieu.some((c) => thuCot([i], c).length)).map((i) => ({ ...i, ordered: i.missing })));
 // VH3-07 (ADR-176, bản thử v3 TheBan): khối *Từng bàn* — mọi thứ của một bàn ở một thẻ. Trạng thái suy từ `service_group`,
 // `session_status`, `missing` cộng và bàn `needs_cleaning` (không thêm trạng thái backend). Một hàng nút theo trạng thái; người chỉ
 // được xem không có nút ghi. Thẻ mang id `vh-ban-{phiên}` để *Xem bàn* ở Việc tiếp theo cuộn tới.
@@ -157,7 +159,7 @@ function TheBan({ phien, history, readAt, donCho, duocGhi, viec, moChonSo, batDa
   const maBan = new Set(phien.tables.map((b) => b.dining_table_id));
   const don = donCho.filter((d) => d.dining_table_id != null && maBan.has(d.dining_table_id));
   const lan = new Set(history.filter((h) => maBan.has(h.dining_table_id)).map((h) => `${h.dining_table_id}@${Date.parse(h.served_at)}`)).size;
-  const m = phutCho(phien, readAt);
+  const m = phutCho(phien, readAt), ngoaiO = thieuNgoaiO(phien.items);
   const nut = (chu: string, lam: () => void, chinh = false) => <Button key={chu} variant={chinh ? "default" : "outline"} className={chinh ? "vh-primary" : undefined}
     disabled={viec.dangGhi} aria-label={`${chu} ${ban}`} onClick={lam}>{chu}</Button>;
   const hanhDong = !duocGhi ? [] : tt === "sap" ? (moChonSo && mot ? [nut("Bắt đầu phục vụ", () => batDau(phien), true)] : [])
@@ -177,6 +179,7 @@ function TheBan({ phien, history, readAt, donCho, duocGhi, viec, moChonSo, batDa
           <div className="vh-tien-do"><span className="thanh" aria-hidden="true"><i style={{ width: `${D ? Math.round(R / D * 100) : 0}%` }} /></span>
             <small>Đã ra {R} / khách đặt {D} cái · còn thiếu {T}</small></div>
           <CacO items={phien.items} />
+          {ngoaiO && <p className="vh-need-sub vh-ngoai-o">Còn {ngoaiO}</p>}
         </> : <p className="vh-need-sub">Đã ra đủ <b>{R}</b> cái: {gonTheo(phien.items, "served")}</p>}
       {tt === "thu" ? <>
         <p className="vh-ban-thu"><span>Phải thu</span><b>{tien(phien.served_amount_vnd)}</b></p>

@@ -103,7 +103,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-10)
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
-- [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
 - [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
 - [ ] T-562 **Repo công khai mà git không bỏ qua `.env` ở gốc và ở `be/`, và commit nhận cả file khoá riêng** — L1 · Sonnet medium, không gấp, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-562)
 - [ ] T-566 **Database chưa có chỗ giữ Google của tài khoản người làm** — L2 · Opus high (DB), test trước, ADR-183 điểm 2, mở 2026-12-25 ở T-548 · [chi tiết](#t-566)
@@ -150,6 +149,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
 - [x] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547); **xong 2026-12-24**: bản khai đủ file và có máy canh, quy ước code chấm ở mọi lượt, đã có người duyệt độc lập
 - [x] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539); **xong 2026-12-25**: mỗi lần đẩy `P4A-01` hay `main`, GitHub chạy đủ năm job trong khoảng 11 phút
+- [x] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546); **xong 2026-12-25**
 - [x] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528); **xong 2026-12-25**
 - [x] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1 · Sonnet high, Claude, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463); **xong 2026-12-25**: nhóm đầu của *Việc tiếp theo*
 - [x] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, Claude, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449); **xong 2026-12-25**: nhóm *Đơn đang làm* trong *Việc tiếp theo*
@@ -676,6 +676,9 @@ làm*, hợp đồng.
 - A1 — Bàn còn thiếu thứ không có ô thì thẻ có một dòng nêu tên và số, ví dụ *Còn 1 nước chấm*. Không thiếu thứ nào như vậy thì không có dòng ấy. Test FE.
 - A2 — 390 px sáng và tối: thẻ không cao thêm khi không có dòng ấy, không cuộn ngang.
 - A3 — `./scripts/gate.sh` xanh.
+
+**Bàn giao** (2026-12-25). Claude làm ở worktree `../lean_wt/T-449`, nhánh `T-546-fe`; chưa có người duyệt độc lập (L1). A1: bốn ca *T-546* ở
+`fe/src/app/chu-quan/van-hanh/nuoc-cham.test.tsx`. A2: ảnh và số đo ở `../lean_wt/_claude_logs/T-546/`, `/api` giả.
 
 <a id="t-557"></a>
 ### T-557 — Gate 1b chạy dưới một giây, và năm file mục lục của dự án cũ rời repo

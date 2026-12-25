@@ -32,12 +32,15 @@ const hangCanh = (ordered: number, made: number): components["schemas"]["Product
 });
 
 // Backend giả có trạng thái: ghi đem ra hay tính tiền xong thì lần đọc sau trả bảng mới.
-function mo({ trangThai = "serving", donHang = 1, daLam = 1 } = {}) {
+function mo({ trangThai = "serving", donHang = 1, daLam = 1, items }: { trangThai?: string; donHang?: number; daLam?: number; items?: ThuVanHanh[] } = {}) {
   let phien = trangThai, daRa = 0;
   return voiBackend(<Page />, (g: GoiDen) => {
     if (g.path === "/order-callbacks") return { status: 200, body: { callbacks: [] } };
     if (g.path === "/sessions/current") return { status: 200, body: { person_id: 7, display_name: "Chủ", role_code: "chu_quan", is_owner: true, must_change_password: false, counter_duty_id: 3 } };
-    if (g.path === "/service-board") return { status: 200, body: bang(phien, nuocCham(donHang, daRa)) };
+    if (g.path === "/service-board") {
+      const b = bang(phien, nuocCham(donHang, daRa));
+      return { status: 200, body: items ? { ...b, sessions: b.sessions.map((p) => ({ ...p, items })) } : b };
+    }
     if (g.path === "/production-board") return { status: 200, body: { read_at: "2025-02-03T03:17:30Z", poll_interval_seconds: 20, rows: daRa < donHang ? [hangCanh(donHang, daLam)] : [] } };
     if (g.path === "/dining-tables") return { status: 200, body: { tables: [] } };
     if (g.path === "/served-marks") {
@@ -124,5 +127,28 @@ describe("Vận hành — đem ra nước chấm (T-517)", () => {
     expect(so.getAllByRole("button").map((x) => x.textContent)).toEqual(["0", "1"]);
     expect(ngan.textContent).toContain("còn thiếu 2 · bếp xong 1");
     expect(ngan.textContent).toContain("Còn 1 cái bếp chưa làm xong.");
+  });
+});
+
+describe("Vận hành — thẻ bàn nói thứ còn thiếu mà không có ô (T-546)", () => {
+  const canh = (ordered: number, served: number): ThuVanHanh => ({ menu_component_id: 90, component_name: "Canh bánh cuốn", filling_option_ids: [], options: [], extra_filling: false, ordered, served, missing: ordered - served });
+  const gio: ThuVanHanh = { ...canh(2, 0), menu_component_id: 95, component_name: "Giò" };
+  const dong = async () => {
+    await screen.findByRole("region", { name: "Từng bàn" });
+    expect(theBan().querySelectorAll(".vh-o")).toHaveLength(5);
+    return theBan().querySelector(".vh-ngoai-o")?.textContent;
+  };
+  it.each(["serving", "awaiting_payment"])("A1: chỉ còn nước chấm (%s): năm ô đều 0 và có dòng nêu tên, số", async (trangThai) => {
+    mo({ trangThai });
+    expect(await dong()).toBe("Còn 1 nước chấm");
+    expect([...theBan().querySelectorAll(".vh-o strong")].map((x) => x.textContent)).toEqual(["0", "0", "0", "0", "0"]);
+  });
+  it("A1: thiếu cả canh lẫn nước chấm: đếm số còn thiếu, không đếm số đặt; thứ đã có ô không lặp", async () => {
+    mo({ items: [{ ...thit, served: 1, missing: 3 }, gio, canh(5, 3), nuocCham(2, 1)] });
+    expect(await dong()).toBe("Còn 2 canh · 1 nước chấm");
+  });
+  it("A1: chỉ thiếu thứ có ô, canh và nước chấm đã ra đủ: không có dòng ấy", async () => {
+    mo({ items: [{ ...thit, served: 1, missing: 3 }, gio, canh(2, 2), nuocCham(1, 1)] });
+    expect(await dong()).toBeUndefined();
   });
 });
