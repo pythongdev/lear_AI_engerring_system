@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
-import { tuyChonKeo } from "@/lib/realtime/tin-hieu";
+import { chuKyKeoMs, tuyChonKeo } from "@/lib/realtime/tin-hieu";
 
 export type BangVanHanh = components["schemas"]["ServiceBoard"];
 export type HangChoChuQuan = components["schemas"]["CounterQueue"];
@@ -23,6 +23,18 @@ export function useHangChoChuQuan() {
     if (!r.ok) throw r.failure;
     return r.data;
   } });
+}
+// T-463 (ADR-159 điểm 4–5): đơn web quán đã bỏ mà chưa ai gọi khách. Cửa không trả poll_interval_seconds nên kéo theo nhịp mặc
+// định 20 giây như hàng chờ; cửa chỉ cho người đứng quầy hoặc chủ quán nên người chỉ được xem không gọi.
+export type MucGoiLai = components["schemas"]["OrderCallbackEntry"];
+export function useCanGoiLai(duocGhi: boolean) {
+  const api = useApi();
+  return useQuery({ queryKey: ["order-callbacks"], enabled: duocGhi, refetchInterval: chuKyKeoMs(undefined), refetchIntervalInBackground: true,
+    queryFn: async (): Promise<MucGoiLai[]> => {
+      const r = await call(api.GET("/order-callbacks"));
+      if (!r.ok) throw r.failure;
+      return r.data.callbacks;
+    } });
 }
 export function loiVanHanh(f: ApiFailure) {
   if (f.kind === "rejected" && f.code === "unauthenticated") return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";

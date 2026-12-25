@@ -36,6 +36,7 @@ function mo({ chuQuan = true, docNhanXet, ghi = (g: GoiDen): TraLoi => {
 } }: { chuQuan?: boolean; docNhanXet?: () => TraLoi; ghi?: (g: GoiDen) => TraLoi } = {}) {
   return voiBackend(<Page />, (g: GoiDen): TraLoi => {
     if (g.method === "POST") return ghi(g);
+    if (g.path === "/order-callbacks") return { status: 200, body: { callbacks: [] } };
     if (g.path === "/sessions/current") return { status: 200, body: dangNhap(chuQuan ? null : 3, chuQuan) };
     if (g.path === "/service-board") return { status: 200, body: bang };
     if (g.path === "/table-sessions/feedback") return docNhanXet ? docNhanXet() : { status: 200, body: nhanXet(chuQuan) };

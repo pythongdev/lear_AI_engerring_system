@@ -31,6 +31,7 @@ function mo({ quay = 3 as number | null, chu = true, bang = data, ghi = (g: GoiD
 } } = {}) {
   return voiBackend(<Page />, (g: GoiDen): TraLoi => {
     if (g.method === "POST") return ghi(g);
+    if (g.path === "/order-callbacks") return { status: 200, body: { callbacks: [] } };
     if (g.path === "/sessions/current") return { status: 200, body: dangNhap(quay, chu) };
     if (g.path === "/service-board") return { status: 200, body: bang };
     if (g.path === "/dining-tables") return { status: 200, body: banQuan };

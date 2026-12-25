@@ -13,10 +13,11 @@ import { loiRaBan } from "@/app/quay/san-xuat/du-lieu-ra-ban";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { BaoMatKetNoi, TinHieuProvider, useTrangThaiTinHieu } from "@/lib/realtime/tin-hieu";
 import { cotVanHanh, tenCot, tenThu, type CotVanHanh, type ThuVanHanh } from "./cot-van-hanh";
-import { useBangVanHanh, useHangChoChuQuan, useBanQuan, useBangSanXuat, khoaSanXuatVanHanh, loiVanHanh, type BangSanXuat, type BangVanHanh, type BanQuan, type HangChoChuQuan } from "./du-lieu-van-hanh";
+import { useBangVanHanh, useCanGoiLai, useHangChoChuQuan, useBanQuan, useBangSanXuat, khoaSanXuatVanHanh, loiVanHanh, type BangSanXuat, type BangVanHanh, type BanQuan, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { nhanBan, soBan, tenBanHien } from "./nhan-ban";
 import { phienCanThu, useThuTien } from "./thu-tien-ban";
 import { NganBatDauPhucVu } from "./bat-dau-phuc-vu";
+import { NhomCanGoiLai } from "./can-goi-lai";
 import { NhomDonDangLam } from "./don-gap";
 import { KhoiNhanXet } from "./nhan-xet-phien";
 import "./van-hanh.css";
@@ -439,7 +440,7 @@ function TungBan({ data, serving, waiting, donCho, duocGhi, laChu, moChonSo }: {
   </section>;
 }
 // VH3-03 (ADR-176, bản thử v3 ViecTiepTheo): khối đầu trang trả lời *bây giờ cần làm gì*, mỗi bước vòng đời một nhóm có nút
-// Ẩn/Hiện riêng (mặc định mở, không nhớ qua lần mở trang): Duyệt (VH3-03) → Đơn đang làm (T-449, don-gap.tsx) → Bàn đang phục vụ (VH3-04) → Thu tiền → Dọn bàn
+// Ẩn/Hiện riêng (mặc định mở, không nhớ qua lần mở trang): Cần gọi lại (T-463, can-goi-lai.tsx) → Duyệt (VH3-03) → Đơn đang làm (T-449, don-gap.tsx) → Bàn đang phục vụ (VH3-04) → Thu tiền → Dọn bàn
 // (VH3-05, thay khối *Thu tiền và dọn bàn* của T-512). Đơn có bàn có nút *Cộng thử* (VH3-10, ADR-174; đơn giao, đến lấy không
 // có — VH3-01 câu 5); bảng phục vụ chưa đọc được thì ẩn nút vì chưa có số để cộng vào.
 type DonCho = HangChoChuQuan["orders"][number];
@@ -494,7 +495,9 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
   const [moNgan, setMoNgan] = useState(false);
   // Ngăn có thể mở lại sau khi Từ chối, lúc ấy phần tử có focus đã mất; đóng ngăn luôn trả focus về nút *Xem chi tiết từng đơn*.
   const nutChiTiet = useRef<HTMLButtonElement>(null);
-  const [moKhoi, setMoKhoi] = useState(true), [moDuyet, setMoDuyet] = useState(true), [moLam, setMoLam] = useState(true);
+  const [moKhoi, setMoKhoi] = useState(true), [moDuyet, setMoDuyet] = useState(true), [moLam, setMoLam] = useState(true), [moGoi, setMoGoi] = useState(true);
+  const goiLai = useCanGoiLai(duocGhi);
+  const canGoi = duocGhi ? goiLai.data ?? [] : [];
   const ban = useBanQuan();
   // VH3-11: bảng phục vụ lỗi hay chưa có phiên của bàn thì tra nhãn ở /dining-tables (đã đọc sẵn cho nhóm Dọn bàn), không hiện mã bàn.
   const tenBan = (id: number | null) => (data?.sessions.flatMap((p) => p.tables).find((b) => b.dining_table_id === id)
@@ -543,7 +546,7 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
   const nChoThu = canThu.filter((p) => p.session_status === "awaiting_payment").length;
   const choDon = ban.data?.tables.filter((b) => b.state === "needs_cleaning") ?? [];
   const [moThu, setMoThu] = useState(true), [moDon, setMoDon] = useState(true);
-  const soNhom = [don, dangLam, dangRa, canThu, choDon].filter((x) => x.length).length;
+  const soNhom = [canGoi, don, dangLam, dangRa, canThu, choDon].filter((x) => x.length).length;
   const the = (d: DonCho, tuNgan: boolean) => <TheDon key={d.sales_order_id} don={d} tenBan={tenBan} duocGhi={duocGhi} dangGhi={dangGhi}
     duyet={() => void gui("duyet", d.sales_order_id)} tuChoi={() => moTuChoi(d.sales_order_id, tuNgan)} nutThu={nutThu(d)} />;
   return <section id="vh-viec" aria-label="Việc tiếp theo" className={`${khung} vh-khoi`}>
@@ -554,11 +557,16 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
       <KetQuaCongThu serving={serving} thu={thu} boChon={boChon} />
       {hang.isPending && <p role="status">Đang đọc đơn chờ…</p>}
       {hang.isError && <p role="alert">Chưa đọc được đơn chờ. {loiVanHanh(hang.error as unknown as ApiFailure)} <Button variant="outline" onClick={() => void hang.refetch()}>Đọc lại đơn chờ</Button></p>}
+      {duocGhi && goiLai.isPending && <p role="status">Đang đọc đơn cần gọi lại…</p>}
+      {duocGhi && goiLai.isError && <p role="alert">Chưa đọc được đơn cần gọi lại. {loiVanHanh(goiLai.error as unknown as ApiFailure)} <Button variant="outline" onClick={() => void goiLai.refetch()}>Đọc lại đơn cần gọi</Button></p>}
+      {duocGhi && goiLai.data?.length === 0 && <p className="vh-muted">Không có đơn cần gọi lại.</p>}
       {ban.isError && <p role="alert">Chưa đọc được bàn chờ dọn. {loiVanHanh(ban.error as unknown as ApiFailure)}</p>}
       {/* VH3-05: mọi bàn còn thiếu đã ở nhóm Bàn đang phục vụ hay Thu tiền, nên câu rỗng thôi kèm *Bếp còn thiếu N cái* của v3. */}
       {hang.data && !ban.isPending && !soNhom && <p className="vh-muted">Không có việc chờ.</p>}
       {loiDem && <p role="alert">{loiDem}</p>}
       {soNhom > 0 && <ul className="vh-viec">
+        {canGoi.length > 0 && <NhomCanGoiLai muc={canGoi} readAt={hang.data?.read_at ?? data?.read_at} bao={setBao} mo={moGoi} vung="vh-viec-goi"
+          anHien={<NutAnHien mo={moGoi} doi={() => setMoGoi(!moGoi)} ten="các đơn cần gọi lại" vung="vh-viec-goi" />} />}
         {don.length > 0 && <li className="nhom" aria-label="Đơn chờ duyệt">
           <span className="vh-g warn" aria-hidden="true">◆</span>
           <span className="than"><b>{don.length} đơn chờ duyệt</b><small>Sớm nhất nhận lúc {gioPhut(don[0].created_at)} · bếp chưa làm khi chưa duyệt{nDonThu > 0 && ` · đang cộng thử ${nDonThu}`}</small></span>

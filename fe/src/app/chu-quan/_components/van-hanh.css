@@ -103,6 +103,7 @@
 .trang-van-hanh .vh-viec-con > li:last-child { border-bottom:0; }
 .trang-van-hanh .vh-viec-con .than { flex:1 1 100%; }
 .trang-van-hanh .vh-gap { margin:4px 0; }
+.trang-van-hanh .vh-goi { justify-content:center; min-width:0; font-size:16px; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .vh-hd { display:grid; grid-template-columns:2fr 1fr; gap:8px; width:100%; }
 .trang-van-hanh .vh-hd button, .trang-van-hanh .vh-viec-con .cuoi button { min-height:44px; }
 .trang-van-hanh .vh-viec-thu:not(:empty) {

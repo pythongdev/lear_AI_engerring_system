@@ -28,6 +28,7 @@ function mo(active: Don[] | ((n: number) => Don[]), { ghi = () => ({ status: 200
       : path === "/counter/queue" ? { status: 200, body: { read_at: READ, poll_interval_seconds: 20, paused_since: null, blind_since: null, orders: [], active_orders: typeof active === "function" ? active(++hn) : active } }
       : path === "/dining-tables" ? { status: 200, body: { tables: [] } }
       : path === "/production-board" ? { status: 200, body: { read_at: READ, poll_interval_seconds: 20, rows: [] } }
+      : path === "/order-callbacks" ? { status: 200, body: { callbacks: [] } }
       : path === "/table-sessions/feedback" ? { status: 200, body: { sale_date: "2025-02-03", read_at: READ, sessions: [] } }
       : { status: 200, body: bang };
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });

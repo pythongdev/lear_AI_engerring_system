@@ -30,6 +30,7 @@ type TraLoi = { status: number; body?: unknown };
 function mo({ quay = 3 as number | null, chu = true, me = (): TraLoi => ({ status: 201, body: { production_batch_id: 50, made_at: "2025-02-03T03:18:00Z", station_job_ids: [101, 102] } }) } = {}) {
   return voiBackend(<Page />, (g: GoiDen): TraLoi => {
     if (g.path === "/production-batches") return me();
+    if (g.path === "/order-callbacks") return { status: 200, body: { callbacks: [] } };
     if (g.path === "/sessions/current") return { status: 200, body: { person_id: 7, display_name: "Chủ", role_code: "chu_quan", is_owner: chu, must_change_password: false, counter_duty_id: quay } };
     if (g.path === "/service-board") return { status: 200, body: data };
     if (g.path === "/counter/station-jobs") return { status: 200, body: jobs };

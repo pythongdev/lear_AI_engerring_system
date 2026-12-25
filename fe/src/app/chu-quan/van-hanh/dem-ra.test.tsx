@@ -43,6 +43,7 @@ const phienDangNhap = (counter_duty_id: number | null, is_owner: boolean) => ({ 
 type TraLoi = { status: number; body?: unknown };
 function mo({ quay = 3 as number | null, chu = true, bang = () => ({ status: 200, body: board }) as TraLoi, ghi = () => ({ status: 200, body: { station_job_ids: [1, 2, 3, 4], completed_order_ids: [] } }) as TraLoi } = {}) {
   return voiBackend(<Page />, (g: GoiDen): TraLoi => {
+    if (g.path === "/order-callbacks") return { status: 200, body: { callbacks: [] } };
     if (g.path === "/sessions/current") return { status: 200, body: phienDangNhap(quay, chu) };
     if (g.path === "/service-board") return { status: 200, body: data };
     if (g.path === "/production-board") return bang();

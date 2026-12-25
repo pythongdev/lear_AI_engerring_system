@@ -64,6 +64,8 @@ function mo(doc: (n: number) => TraLoi | Promise<TraLoi> = () => ({ status: 200,
         : path === "/dining-tables" ? banQuan()
         // VH3-04: bảng sản xuất (bếp làm xong chưa đem ra) đọc riêng, kéo theo chu kỳ; mặc định chưa làm gì.
         : path === "/production-board" ? sx()
+        // T-463: danh sách cần gọi lại đọc riêng, không tính vào số lần đọc bảng.
+        : path === "/order-callbacks" ? { status: 200, body: { callbacks: [] } }
         // T-523: nhận xét phiên bàn đọc riêng, không tính vào số lần đọc bảng.
         : path === "/table-sessions/feedback" ? { status: 200, body: { sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z", sessions: [] } }
         : req.method === "POST" ? ghi ? ghi(path) : { status: 200, body: {} } : doc(++n));

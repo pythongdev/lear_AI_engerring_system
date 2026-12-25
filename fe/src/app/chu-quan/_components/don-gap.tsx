@@ -19,9 +19,10 @@ const GIO_QUAN = 7 * 3600_000;
 // Giờ quán dạng YYYY-MM-DDTHH:MM — vừa là giá trị ô datetime-local, vừa để hiện; không dùng múi giờ máy.
 const giaTriO = (s: string) => new Date(Date.parse(s) + GIO_QUAN).toISOString().slice(0, 16);
 const gioPhut = (s: string) => giaTriO(s).slice(11);
-function chuHen(hen: string, readAt: string) {
-  const [ngay, gio] = giaTriO(hen).split("T");
-  return `hẹn ${gio}${ngay === giaTriO(readAt).slice(0, 10) ? "" : ` ngày ${ngay.slice(8)}/${ngay.slice(5, 7)}`}`;
+// Giờ quán, kèm ngày khi không cùng ngày với lúc đọc hoặc chưa có lúc đọc.
+export function chuLuc(luc: string, readAt: string | undefined) {
+  const [ngay, gio] = giaTriO(luc).split("T");
+  return `${gio}${readAt && ngay === giaTriO(readAt).slice(0, 10) ? "" : ` ngày ${ngay.slice(8)}/${ngay.slice(5, 7)}`}`;
 }
 // Đơn tạm gác (ADR-158 điểm 4): đã xác nhận mà chưa có việc trạm; cửa needed-at chỉ nhận đơn như thế.
 const tamGac = (d: DonLam) => d.status === "confirmed" && d.unserved_jobs === 0 && d.customer_needed_at != null;
@@ -30,16 +31,17 @@ const quaHen = (d: DonLam, readAt: string) => d.customer_needed_at != null && Da
 function loiDonGap(f: ApiFailure) {
   if (f.kind === "no_response") return "Chưa rõ máy chủ đã ghi hay chưa. Hãy xem lại đơn trước khi bấm lại.";
   if (f.kind === "rejected") switch (f.code) {
-    case "not_on_counter_duty": return "Bạn chưa đứng quầy. Hãy nhận ca quầy trước khi đổi đơn.";
+    case "not_on_counter_duty": return "Bạn chưa đứng quầy. Hãy nhận ca quầy trước khi thao tác với đơn.";
     case "order_transition_not_allowed": return "Đơn đã đổi trạng thái nên không làm được việc này nữa. Hãy xem lại đơn.";
     case "sales_order_not_found": return "Không còn đơn này. Hãy đọc lại hàng chờ.";
+    case "order_callback_not_found": return "Đơn này không có trong danh sách cần gọi lại. Hãy đọc lại.";
     case "invalid_request": return "Giờ hẹn chưa đúng. Hãy chọn lại ngày và giờ.";
   }
   return loiVanHanh(f);
 }
 
 // Một lần bấm một lời gọi: `chot` chặn bấm lặp tới khi đọc lại xong; sau ghi chỉ invalidate rồi đọc lại (ADR-102).
-function useGhiDon() {
+export function useGhiDon() {
   const qc = useQueryClient();
   const chot = useRef(false);
   const [dangGhi, setDangGhi] = useState(false);
@@ -114,7 +116,7 @@ export function NhomDonDangLam({ don, readAt, duocGhi, bao, anHien, mo, vung }: 
           <span className="than"><b><Icon aria-hidden="true" className="vh-kenh" />Đơn {d.sales_order_id} · {giao ? "Giao tận nơi" : "Khách đến lấy"} · {tien(d.total_vnd)}</b>
             {d.urgent_since && <span className="vh-badge warn vh-gap">Gấp</span>}
             <small>Nhận <time dateTime={d.created_at}>{gioPhut(d.created_at)}</time>
-              {d.customer_needed_at && ` · ${chuHen(d.customer_needed_at, readAt)}`}
+              {d.customer_needed_at && ` · hẹn ${chuLuc(d.customer_needed_at, readAt)}`}
               {d.status !== "delivering" && quaHen(d, readAt) && " · đã qua giờ hẹn"}
               {d.status === "delivering" ? " · đang giao" : gac ? " · chưa xuống bếp" : d.unserved_jobs > 0 ? ` · còn ${d.unserved_jobs} việc` : " · đã đủ món"}</small>
             {lienHe && <small>{lienHe}</small>}</span>
