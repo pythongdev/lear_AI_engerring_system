@@ -38,14 +38,15 @@ function tongLoai(m: Mon): Record<LoaiBan, number> | null {
   return ra;
 }
 
-type MaNgan = "mua" | "nguoi" | "mon" | "gio" | "viec" | "toiThieu";
-const bieuTuong: Record<MaNgan, ReactNode> = {
+export type MaNganMai = "mua" | "nguoi" | "mon" | "gio" | "viec" | "toiThieu";
+const bieuTuong: Record<MaNganMai, ReactNode> = {
   mua: <ShoppingCart className="size-5" />, nguoi: <Users className="size-5" />, mon: <Soup className="size-5" />,
   gio: <CalendarClock className="size-5" />, viec: <ClipboardCheck className="size-5" />, toiThieu: <Target className="size-5" />,
 };
 
-/** `tongQuan` do trang truyền: khối dựng cùng nhịp với trang nên các nguồn chung chỉ một lượt đọc. */
-export function ChuanBiNgayMai({ tongQuan }: { tongQuan: ReturnType<typeof useTongQuan> }) {
+/** `tongQuan` do trang truyền: khối dựng cùng nhịp với trang nên các nguồn chung chỉ một lượt đọc.
+ * `mo`: ngăn đang mở do trang giữ, vì đề xuất N1 cũng mở ngăn *Người làm ngày mai* (TQ3-15). */
+export function ChuanBiNgayMai({ tongQuan, mo, doiMo }: { tongQuan: ReturnType<typeof useTongQuan>; mo: MaNganMai | null; doiMo: (ma: MaNganMai | null) => void }) {
   const ngay = tongQuan.data?.sale_date;
   const mai = ngay ? congNgay(ngay, 1) : undefined;
   const ky = useTongKetKy("day");
@@ -57,9 +58,8 @@ export function ChuanBiNgayMai({ tongQuan }: { tongQuan: ReturnType<typeof useTo
   const nhip = useNhipNgay(mai);
   const viec = useViec();
   const toiThieu = useToiThieuNgay(mai);
-  const [mo, setMo] = useState<MaNgan | null>(null);
   const [loc, setLoc] = useState<LocNguyenLieu>("mua");
-  const dong = () => setMo(null);
+  const dong = () => doiMo(null);
 
   const mua = ky.data?.purchase_total;
   const nguoi = hoSo.data?.staff_profiles;
@@ -77,7 +77,7 @@ export function ChuanBiNgayMai({ tongQuan }: { tongQuan: ReturnType<typeof useTo
     : duNguon ? <NhanKhoi kieu="ok">Đã xong</NhanKhoi>
       : [ky, hoSo, baoNghi, toiThieu].some((q) => q.isError) ? <NhanKhoi kieu="info">Chưa đọc đủ</NhanKhoi> : null;
 
-  const hang: Record<MaNgan, { chinh: ReactNode; phu?: ReactNode }> = {
+  const hang: Record<MaNganMai, { chinh: ReactNode; phu?: ReactNode }> = {
     mua: !mua ? chuaCo("thứ cần mua", ky)
       : { chinh: mua.item_count > 0 ? `Mua ${mua.item_count} thứ` : "Không phải mua thêm thứ nào", phu: noi(chuTienMua(mua), banCu(ky)) },
     nguoi: !nguoi || !nghiTrongDs ? chuaCo("người làm ngày mai", hoSo, baoNghi)
@@ -96,15 +96,16 @@ export function ChuanBiNgayMai({ tongQuan }: { tongQuan: ReturnType<typeof useTo
       : { chinh: "Số tối thiểu", phu: noi(dat ? `${dinhDangSo(dat.minimum_banh)} bánh và trứng, ${dat.minimum_workers} người` : "Chưa đặt cho ngày mai", banCu(toiThieu)) },
   };
   // Dòng chỉ mở được khi ngăn của nó có gì để bày.
-  const moDuoc: Record<MaNgan, boolean> = { mua: !!ky.data, nguoi: !!nguoi && !!nghiTrongDs, mon: !!mon.data, gio: !!ngay, viec: !!viecMai, toiThieu: !!toiThieu.data };
+  const moDuoc: Record<MaNganMai, boolean> = { mua: !!ky.data, nguoi: !!nguoi && !!nghiTrongDs, mon: !!mon.data, gio: !!ngay, viec: !!viecMai, toiThieu: !!toiThieu.data };
   const moTa = mai ? `${tenThu(mai)}, ${ngayDu(mai)}` : "";
 
   return <KhoiNgay id="chuan-bi-ngay-mai" ma="ChuanBiNgayMai" ten="Chuẩn bị ngày mai" nhan={ngay && nhan}>
     {!ngay ? (tongQuan.isError ? <LoiNguon>Chưa đọc được ngày bán, nên chưa biết ngày mai là ngày nào.</LoiNguon>
       : <p role="status" className={leChu}>Đang đọc ngày bán…</p>)
       : <TheKhoi>{(["mua", "nguoi", "mon", "gio", "viec", "toiThieu"] as const).map((ma) => <DongMoNgan key={ma} icon={bieuTuong[ma]} {...hang[ma]}
-        disabled={!moDuoc[ma]} onClick={() => { if (ma === "mua") setLoc("mua"); setMo(ma); }} />)}</TheKhoi>}
+        disabled={!moDuoc[ma]} onClick={() => { if (ma === "mua") setLoc("mua"); doiMo(ma); }} />)}</TheKhoi>}
     {ky.data && mo === "mua" && <NganNguyenLieu supply={ky.data.supply} mua={ky.data.purchase_total} loc={loc} doiLoc={setLoc} dong={dong} />}
+    {(!nguoi || !nghiTrongDs) && mo === "nguoi" && <NganDay open onOpenChange={dong} tieuDe="Người làm ngày mai" moTa={moTa}><p role="alert">{chuaCo("người làm ngày mai", hoSo, baoNghi).chinh}</p></NganDay>}
     {nguoi && nghiTrongDs && mo === "nguoi" && <NganDay open onOpenChange={dong} tieuDe="Người làm ngày mai" className="sm:max-w-lg"
       moTa={`${nguoi.length - nghiTrongDs.length} trong ${nguoi.length} người, ${moTa}`}>
       <ul aria-label="Người làm ngày mai" className="divide-y">{nguoi.map((n) => {

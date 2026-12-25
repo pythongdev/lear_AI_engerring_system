@@ -390,6 +390,8 @@ hợp đồng và type như TQ3-06.
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-01, thêm `khoi-nguoi-lam-ky.tsx`, `khoi-de-xuat-ky.tsx`.
 
+**Nhận việc.** Claude làm, 2026-12-25, nhánh `TQ3-05` (Codex vắng). A1, A2 → `fe/src/app/chu-quan/hieu-qua-ngay.test.tsx` (ba số, `null` khác nguồn lỗi, đủ bảy mã kèm ngăn hay trang căn cứ, thứ tự backend, rỗng, lỗi); A3 → `canh-bao.test.tsx` xanh. Tên khối đổi từ *Hiệu quả hôm nay* sang *Hiệu quả và đề xuất* theo v3. N3 dẫn tới trang Tổng kết của ngày sớm nhất vì trang này chưa có ngăn đối soát. Đo 390 px sáng và tối: không cuộn ngang, focus về nút mở. L1, người viết tự duyệt.
+
 <a id="tq3-16"></a>
 ## TQ3-16 — Nghiệm thu so với v3, đóng lane
 

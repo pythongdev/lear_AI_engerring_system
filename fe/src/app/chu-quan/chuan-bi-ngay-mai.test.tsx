@@ -1,15 +1,19 @@
 // TQ3-14: *Chuẩn bị ngày mai* — sáu dòng, sáu ngăn, nhãn *Còn N việc* đếm đúng ba thứ. Nguồn lỗi không bao giờ thành *Đã xong* hay số 0.
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
-import { ChuanBiNgayMai } from "./_components/chuan-bi-ngay-mai";
+import { ChuanBiNgayMai, type MaNganMai } from "./_components/chuan-bi-ngay-mai";
 import { useTongQuan } from "./_components/du-lieu-tong-quan";
 import { DANG_BAN, dem, hen, HET_GIO, LOI, mo, NGAY, nghi, soKy, tongKet, tongQuan, viec } from "./tong-quan.test-utils";
 
 type K = components["schemas"];
-function Khoi() { return <ChuanBiNgayMai tongQuan={useTongQuan()} />; }
+function Khoi() {
+  const [ngan, setNgan] = useState<MaNganMai | null>(null);
+  return <ChuanBiNgayMai tongQuan={useTongQuan()} mo={ngan} doiMo={setNgan} />;
+}
 afterEach(cleanup);
 
 // NGAY 2026-10-19 là thứ Hai ⇒ ngày mai 2026-10-20, thứ Ba.

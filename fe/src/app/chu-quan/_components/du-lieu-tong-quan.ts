@@ -14,6 +14,7 @@ export type TongQuan = components["schemas"]["OwnerOverview"];
 export type SoToiThieu = components["schemas"]["DailyMinimumInput"];
 const khoaTongQuan = ["owner-overview"] as const;
 const khoaToiThieu = "daily-minimums";
+export const khoaDeXuatNgay = ["owner-day-proposals"] as const;
 
 export const lyDoChuaCo: Record<components["schemas"]["OverviewUnavailable"]["reason"], string> = {
   daily_minimum_missing: "Chưa nhập số tối thiểu của ngày",
@@ -73,7 +74,8 @@ export function useLuuToiThieu(sale_date: TongQuan["sale_date"]) {
       params: { path: { sale_date } }, body,
     })),
     onSuccess: async (r) => {
-      if (r.ok) await Promise.all([qc.invalidateQueries({ queryKey: khoaTongQuan }), qc.invalidateQueries({ queryKey: [khoaToiThieu] })]);
+      if (r.ok) await Promise.all([qc.invalidateQueries({ queryKey: khoaTongQuan }), qc.invalidateQueries({ queryKey: [khoaToiThieu] }),
+        qc.invalidateQueries({ queryKey: khoaDeXuatNgay })]);
     },
   });
 }

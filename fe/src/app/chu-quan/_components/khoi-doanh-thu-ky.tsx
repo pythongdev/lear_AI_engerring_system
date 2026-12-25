@@ -58,10 +58,10 @@ export function MucKy({ id, ten, an = false, canChuY = false, children }: { id: 
 }
 export const dsKy = "divide-y";
 
-function BaSo({ ten, so: giaTri, phu }: { ten: string; so: ReactNode; phu: ReactNode }) {
+export function BaSo({ ten, so: giaTri, phu }: { ten: string; so: ReactNode; phu?: ReactNode }) {
   return <li className="flex min-w-0 flex-col p-3"><span className="text-sm text-muted-foreground">{ten}</span>
     <strong className="text-base font-bold tabular-nums [overflow-wrap:anywhere]">{giaTri}</strong>
-    <span className="text-sm text-muted-foreground">{phu}</span></li>;
+    {phu && <span className="text-sm text-muted-foreground">{phu}</span>}</li>;
 }
 
 /** Suất hay món lẻ theo cờ backend trả; thứ tự trong mỗi nhóm giữ của backend, nhóm rỗng thì bỏ. */

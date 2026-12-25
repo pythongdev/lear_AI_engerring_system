@@ -157,7 +157,7 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     mo({ lucDoc: LUC[pha] });
     await screen.findByRole("region", { name: "Cuối buổi" });
     expect(thuTuTieuDe()).toEqual(["Nguyên liệu", "Con người", "Lúc này", pha === "cuoi" ? "Tổng kết ngày" : "Doanh thu hôm nay", "Giờ có khách",
-      "Thời tiết", "Chuẩn bị ngày mai", "Hiệu quả hôm nay", "Cần làm bây giờ", "Việc giao hôm nay", "Ghi nhanh", "Cuối buổi", "Tuần này, tháng này"]);
+      "Thời tiết", "Chuẩn bị ngày mai", "Hiệu quả và đề xuất", "Cần làm bây giờ", "Việc giao hôm nay", "Ghi nhanh", "Cuối buổi", "Tuần này, tháng này"]);
   });
 
   it("T-551: mọi lối nhảy trong trang dẫn tới khối có thật", async () => {
@@ -183,7 +183,7 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     const calls = mo();
     const nut = await screen.findByRole("button", { name: "Đọc lại số liệu" });
     const nguon = ["/owner-overview", "/service-board", "/attendance-days", "/arrival-notices", "/day-rhythm", "/quick-notes", "/quick-notes/end-of-day",
-      "/quick-reminders", "/wage-book", "/assigned-tasks", `/weather-days/${NGAY}`, "/next-day-prep", `/daily-minimums/${congNgay(NGAY, 1)}`];
+      "/quick-reminders", "/wage-book", "/assigned-tasks", `/weather-days/${NGAY}`, "/next-day-prep", "/owner-day-proposals", `/daily-minimums/${congNgay(NGAY, 1)}`];
     // Tin giờ đến và nhịp ngày đọc cho hai ngày: hôm nay và ngày mai (TQ3-14).
     const luot = (n: string) => ["/arrival-notices", "/day-rhythm"].includes(n) ? 2 : 1;
     await waitFor(() => { for (const n of nguon) expect(doc(calls, n), n).toHaveLength(luot(n)); });
@@ -816,7 +816,7 @@ describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
   it("(8) hiệu quả: thẻ từng người với ba số; đánh giá hôm nay — chọn, đổi, bấm lại để bỏ; mỗi lần một lời ghi rồi đọc lại", async () => {
     let co: Record<string, unknown> | null = null;
     const calls = mo({ doc: (g) => g.path === "/staff-reviews" ? { status: 200, body: { staff_reviews: co ? [danhGia(co)] : [] } } : undefined });
-    const vung = within(await screen.findByRole("region", { name: "Hiệu quả hôm nay" }));
+    const vung = within(await screen.findByRole("region", { name: "Hiệu quả và đề xuất" }));
     const nhom = await vung.findByRole("group", { name: "Đánh giá hôm nay của Mai" });
     const the = nhom.closest("li")!;
     expect(the.textContent).toContain("5đơn ghi khi đứng quầy");
