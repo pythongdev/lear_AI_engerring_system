@@ -14,6 +14,8 @@ import { loiTaiKhoan } from "@/lib/auth/messages";
 import { ngheDoiPhien, useDangNhap, useDangXuat, usePhien } from "@/lib/auth/session";
 import { taiKhoanVaoThang } from "@/lib/auth/vao-thang";
 
+import { KhungDau } from "./khung-dau";
+
 const TEN_KHUNG: Record<Khung, string> = { "/chu-quan": "Chủ quán", "/quay": "Quầy", "/tram": "Trạm (chỉ xem)" };
 
 // cungVao (T-468): khung khác được ở lại trong khung này — vai quầy ở trang Vận hành của /chu-quan. Thanh đầu theo khung
@@ -123,7 +125,7 @@ export function KhungTheoVai({ khung, cungVao, children }: { khung: Khung; cungV
         </div>
       </header>
       {/* T-409: khung chủ quán không lề ngang dưới sm — từng màn tự đặt lề (01-khung-fe.md §6 hàng *Bề rộng điện thoại*). */}
-      <main className={khung === "/chu-quan" ? "py-6 sm:p-6" : "p-6"}>{children}</main>
+      <main className={khung === "/chu-quan" ? "py-6 sm:p-6" : "p-6"}><KhungDau.Provider value={khungDau}>{children}</KhungDau.Provider></main>
     </div>
   );
 }

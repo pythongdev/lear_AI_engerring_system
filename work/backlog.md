@@ -102,7 +102,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] HNG-09 **Phần tuần và tháng bày hết chi tiết, dài nhất trang** — L1 · Sonnet high (FE), sau HNG-08, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-09)
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-10)
 
-- [ ] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528)
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
 - [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
@@ -151,6 +150,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-543 **Prompt không nói chạy model nào, effort nào; câu gõ tự do không qua bước xét việc nào** — L1 · Opus medium (luật và tài liệu), Claude, chủ repo yêu cầu 2026-12-24 · [chi tiết](#t-543); **xong 2026-12-24**: bảng chọn Sonnet · Opus và effort ở `docs/prompt-guideline.md` §5, hai phiên phụ có sẵn model, đã có người duyệt độc lập
 - [x] T-547 **Đổi giá trong `shop-facts.md` mà cổng vẫn nói backend và database *đã kiểm trên đúng nội dung này*** — L2 · Opus high (luật của cổng), Claude, mở 2026-12-24 từ lượt duyệt độc lập T-536 · [chi tiết](#t-547); **xong 2026-12-24**: bản khai đủ file và có máy canh, quy ước code chấm ở mọi lượt, đã có người duyệt độc lập
 - [x] T-539 **Chưa có máy nào khác chạy bộ kiểm: không có GitHub Actions** — L1 · Sonnet high, sau T-529 · T-536, mở 2026-12-23 · [chi tiết](#t-539); **xong 2026-12-25**: mỗi lần đẩy `P4A-01` hay `main`, GitHub chạy đủ năm job trong khoảng 11 phút
+- [x] T-528 **Vai quầy bị máy dev vào thẳng đổi sang chủ quán thì trang chủ quán vẫn bày thanh *Về quầy*; `01-khung-fe.md` nói sai lớp quyền trang Vận hành** — L1 · Sonnet high (FE), mở 2026-12-23 từ nghiệm thu và duyệt T-468 · [chi tiết](#t-528); **xong 2026-12-25**
 - [x] T-463 **Vận hành chưa có khối *Cần gọi lại* với nút gọi và *Đã gọi*** — L1 · Sonnet high, Claude, sau T-462 · T-468 (ADR-159) · [chi tiết](#t-463); **xong 2026-12-25**: nhóm đầu của *Việc tiếp theo*
 - [x] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, Claude, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449); **xong 2026-12-25**: nhóm *Đơn đang làm* trong *Việc tiếp theo*
 - [ ] T-406 **Bốn trang khách chưa có trên Figma để so mẫu: chi tiết combo, Yêu thích, Đơn, Đăng nhập** — L1 (thiết kế đề xuất ngoài repo, không đổi `fe/`), chủ repo yêu cầu 2026-12-07 (*"hãy làm trang page … yêu cầu codex làm bạn kiểm tra"*), chọn *bản gốc + 2 mẫu* mỗi trang và cài Figma cho Codex; Codex làm, Claude duyệt; phiếu `../lean_wt/_claude_logs/T-406/phieu.md` · [chi tiết](#t-406); **xét lại 2026-12-24**: còn 12 khung Figma và ảnh duyệt (`../lean_wt/_claude_logs/T-406/figma/` rỗng, báo cáo vòng 4 ghi chưa dựng Combo · Yêu thích · Đơn); Yêu thích và Đơn đã làm lại bằng bản HTML rồi code (YEUTHICHMOI, DKL), chi tiết combo và đăng nhập khách chưa thấy việc thay, đề nghị bỏ
@@ -928,6 +928,11 @@ Acceptance (viết trước khi sửa):
 
 Scope: `fe/src/components/tai-khoan/`, `fe/src/app/chu-quan/_components/khung-chu-quan.tsx`, `fe/src/app/chu-quan/layout.tsx`,
 `fe/src/app/chu-quan/van-hanh/khung-quay.test.tsx`, `docs/product/4-fe/01-khung-fe.md`, `work/backlog.md`.
+
+**Bàn giao** (2026-12-25). Claude làm ở worktree `../lean_wt/T-449`, nhánh `T-528-fe`; chưa có người duyệt độc lập (L1). Bằng chứng:
+`fe/src/app/chu-quan/van-hanh/khung-quay.test.tsx` (ca vào thẳng đỏ trên mã cũ; đột biến bày `HopBaoXoaKhach` cho quầy làm ca đầu
+đỏ), số đo 390 px và output đột biến ở `../lean_wt/_claude_logs/T-528/` (`/api` giả). Acceptance 3 đổi câu: *không cửa nào thuộc
+`chu_quan`* không còn đúng từ T-523 — `nhanxet/an_sao` và `nhanxet/an_ghi_chu` là `chu_quan`.
 
 <a id="tkk-01"></a>
 #### TKK-01 — Lược đồ: dấu đã xoá, đổi số, nhả Google, sổ địa chỉ (L2)
