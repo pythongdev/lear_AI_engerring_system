@@ -158,8 +158,8 @@ describe("NV-16 — nhịp trả và sổ tiền công chủ quán đã điền"
     expect(document.body.textContent).not.toContain("C26");
     expect(document.body.textContent).not.toMatch(/chờ chủ quán chốt/);
     expect(screen.getByText("Máy gợi ý từ giờ làm; chủ quán tự điền từng ngày hoặc từng tuần theo nhịp trả của người.")).toBeTruthy();
-    const link = screen.getByRole("link", { name: "Điền tiền công ở trang Hôm nay, khối Cuối buổi" });
-    expect(link.getAttribute("href")).toBe("/chu-quan/hom-nay");
+    const link = screen.getByRole("link", { name: "Điền tiền công ở trang Hôm nay, khối Người và việc" });
+    expect(link.getAttribute("href")).toBe("/chu-quan/hom-nay#ng-cong");
     expect(link.className).toContain("min-h-11");
   });
   it.each([[9, "Nhịp trả: theo ngày"], [11, "Nhịp trả: chưa đặt"], [42, "Người này chưa có trong sổ tiền công."]])(

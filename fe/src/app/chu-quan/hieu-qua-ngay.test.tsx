@@ -1,4 +1,4 @@
-// TQ3-15, tách hai ở HNG-01: ba số backend ở phần *Hiệu quả từng người*; bảy luật N1–N7 thành câu, mỗi câu mở đúng ngăn hay trang căn cứ.
+// TQ3-15, tách hai ở HNG-01: ba số backend ở phần *Kết quả từng người*; bảy luật N1–N7 thành câu, mỗi câu mở đúng ngăn hay trang căn cứ.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -17,13 +17,13 @@ const deXuat = (...proposals: DeXuat[]) => ({ "/owner-day-proposals": { sale_dat
 const nhip = { sale_date: NGAY, sample_dates: [], days_counted: 0, slots: [], peak_from: null, peak_to: null, quiet_from: null, day_peak_from: null, day_peak_to: null, day_quiet_from: null, read_at: DANG_BAN };
 const trang = (doi: Record<string, unknown> = {}) => mo(<Page />, { "/day-rhythm": nhip, ...deXuat(), ...doi });
 const khoi = async () => within(await screen.findByRole("region", { name: "Đề xuất" }));
-/** Phần *Hiệu quả từng người* gập sẵn trong khối đang ẩn lúc đang bán: mở khối rồi mở phần. */
+/** Phần *Kết quả từng người* gập sẵn trong khối đang ẩn lúc đang bán: mở khối rồi mở phần. */
 const phanHieuQua = async () => {
   const an = screen.queryByRole("button", { name: "Hiện Người và việc" });
   if (an) fireEvent.click(an);
-  const nut = await screen.findByRole("button", { name: /(Ẩn|Hiện) Hiệu quả từng người/ });
+  const nut = await screen.findByRole("button", { name: /(Ẩn|Hiện) Kết quả từng người/ });
   if (nut.getAttribute("aria-expanded") === "false") fireEvent.click(nut);
-  return within(screen.getByRole("region", { name: "Hiệu quả từng người" }));
+  return within(screen.getByRole("region", { name: "Kết quả từng người" }));
 };
 const chu = (e: Element) => e.textContent?.replace(/ /g, " ");
 const baSo = async () => within((await phanHieuQua()).getByRole("list", { name: "Hiệu quả của ngày" })).getAllByRole("listitem").map(chu);
@@ -40,7 +40,6 @@ const cau: [DeXuat, string, string | null][] = [
   [N4, "Cho một người đi giao từ 09:302 đơn giao đang chờ, Thứ Hai thường vắng từ lúc ấy", "Món cần làm và từng bàn"],
   [N6, "Hôm nay vắng hơn hẳn thường ngày71 đơn đầu buổi, thường 108,3", "Khách theo giờ"],
   [N5, "Hôm nay bán ít hơn hẳn thường ngày120 đơn cả ngày, thường 162,0", "Khách theo giờ"],
-  [N2, "Gọi thêm người hôm nayPOS khai 3 người, cần 4", "Người làm hôm nay"],
   [N1, "Xếp người thay Chị Mai, Cô Hoa ngày maiĐã báo nghỉ ngày mai", "Người làm ngày mai"],
   [N3, "Đối soát 2 ngày cũ13/10, 17/10 chưa đối soát", null],
 ];
@@ -64,9 +63,17 @@ describe("A2 — bảy luật", () => {
   it("giữ đúng thứ tự backend trả, kể cả khi khác thứ tự của luật", async () => {
     const goi = trang(deXuat(N3, N1, N7, N2));
     const ds = within(await (await khoi()).findByRole("list", { name: "Đề xuất" }));
-    expect(ds.getAllByRole("listitem").map(chu)).toEqual([cau[6][1], cau[5][1], cau[0][1], cau[4][1]]);
+    // N2 rời danh sách từ HNG-04: thành nhãn *Thiếu N người* của khối *Người và việc*.
+    expect(ds.getAllByRole("listitem").map(chu)).toEqual([cau[5][1], cau[4][1], cau[0][1]]);
     expect(dem(goi, "/owner-day-proposals")).toHaveLength(1);
     expect((await khoi()).getByText("Đề xuất là gợi ý, chủ quán quyết.")).toBeTruthy();
+  });
+
+  it("chỉ có N2: nói việc nằm ở khối Người và việc, không nói không có gì; khối ấy mang nhãn Thiếu", async () => {
+    trang(deXuat(N2));
+    expect(await (await khoi()).findByText("Việc về người hôm nay nằm ở khối Người và việc.")).toBeTruthy();
+    expect((await khoi()).queryByText("Không có gì phải để ý thêm.")).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Người và việc" })).getByText("Thiếu 2 người")).toBeTruthy();
   });
 
   it.each(cau)("%#: câu và ngăn hay trang căn cứ", async (l, chuCau, ngan) => {

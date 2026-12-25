@@ -72,7 +72,7 @@ export function TienCong({ nguoi, ten = "người này" }: { nguoi: number; ten?
       <TrangThaiDocNhanVien query={so} docLai={false} />
       {so.data && <SoTienCongNguoi so={so.data} nguoi={nguoi} />}
       <p className="text-sm text-muted-foreground">Máy gợi ý từ giờ làm; chủ quán tự điền từng ngày hoặc từng tuần theo nhịp trả của người.</p>
-      <a className={`${lienKetCham} text-primary underline underline-offset-4`} href="/chu-quan/hom-nay">Điền tiền công ở trang Hôm nay, khối Cuối buổi</a>
+      <a className={`${lienKetCham} text-primary underline underline-offset-4`} href="/chu-quan/hom-nay#ng-cong">Điền tiền công ở trang Hôm nay, khối Người và việc</a>
     </section>
     <section aria-label="Mức mỗi giờ" className="space-y-2">
       <h4 className="font-medium">Mức mỗi giờ</h4>

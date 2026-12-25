@@ -5,7 +5,7 @@
 // việc theo giờ hạn — không cộng tiền hay lượng. Ghi xong chỉ làm mất hiệu lực rồi đọc lại (ADR-102).
 
 import { useRef, useState } from "react";
-import { Bell, Check, Clock, CloudRain, Eye, NotebookPen, Package, Send, User } from "lucide-react";
+import { Bell, Clock, NotebookPen, Package } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,15 +14,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { loiGiaoViec, useDanhDau } from "./du-lieu-giao-viec";
 import {
   neoKhoi, nhomViec, type BieuTuong, type DongCanLam, type LoaiDong,
-  type NhomViec, type TinGioDen, type TongKetNgay, type ViecNgay,
+  type NhomViec, type TongKetNgay, type ViecNgay,
 } from "./du-lieu-hom-nay";
-import { dinhDangTien } from "./khoi-doanh-thu-ky";
 import { loiDanhGiaGhiChu, useAnDanhGia, useDanhGia, useSuaDanhGia, useThemDanhGia, type DanhGia } from "./nhan-vien-danh-gia-du-lieu";
 import { gioVietNam } from "./nhan-vien-hien-thi";
 
 
 // ---- (3) Cần làm bây giờ: biểu tượng (luôn kèm chữ), câu chính, dòng phụ, nút dẫn tới chỗ làm. ----
-const BIEU: Record<BieuTuong, typeof Bell> = { chuong: Bell, hop: Package, nguoi: User, may: CloudRain, "dong-ho": Clock, ghi: NotebookPen };
+const BIEU: Record<BieuTuong, typeof Bell> = { chuong: Bell, hop: Package, ghi: NotebookPen };
 const MAU: Record<LoaiDong, string> = {
   canh: "bg-brand-soft text-brand-soft-foreground", tin: "bg-muted text-foreground",
 };
@@ -40,38 +39,6 @@ export function DanhSachCanLam({ dong }: { dong: DongCanLam[] }) {
         aria-label={`${d.nut}: ${d.chu}`}>{d.nut}</a>
     </li>;
   })}</ul>;
-}
-
-// ---- (5) Thẻ người làm: giờ hẹn, ba bước *Đã gửi · Đã xác nhận · Có đi làm*, nút trong thẻ. ----
-type Buoc = { xong: boolean; cho: boolean; Hinh: typeof Bell; chu: string; phu: string };
-export function cacBuoc(tin: TinGioDen | undefined, den: { arrived_at: string | null } | undefined): Buoc[] {
-  return [
-    tin ? { xong: true, cho: false, Hinh: Send, chu: "Đã gửi", phu: gioVietNam(tin.sent_at) }
-      : { xong: false, cho: false, Hinh: Send, chu: "Chưa gửi", phu: "giờ đến" },
-    tin?.confirmed_at ? { xong: true, cho: false, Hinh: Check, chu: "Đã xác nhận", phu: gioVietNam(tin.confirmed_at) }
-      : tin ? { xong: false, cho: true, Hinh: Eye, chu: "Chưa xác nhận", phu: "báo bạn mỗi giờ" }
-        : { xong: false, cho: false, Hinh: Clock, chu: "Chưa xác nhận", phu: "chưa có tin" },
-    den ? { xong: true, cho: false, Hinh: Check, chu: "Có đi làm", phu: den.arrived_at ? `đến ${gioVietNam(den.arrived_at)}` : "đã tick" }
-      : { xong: false, cho: false, Hinh: User, chu: "Chưa tick", phu: "chưa tới" },
-  ];
-}
-export function BaBuoc({ ten, buoc }: { ten: string; buoc: Buoc[] }) {
-  return <ul aria-label={`Ba bước của ${ten}`} className="grid grid-cols-3 gap-2">{buoc.map((b) => <li key={b.chu}
-    data-xong={b.xong || undefined}
-    className={`flex gap-1 rounded-lg p-2 text-sm ${b.xong ? "bg-success/10 text-success" : b.cho ? "bg-brand-soft text-brand-soft-foreground" : "bg-muted text-muted-foreground"}`}>
-    <b.Hinh aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-    <span className="min-w-0"><b className="block">{b.chu}</b>{b.phu}</span>
-  </li>)}</ul>;
-}
-/** Đầu thẻ: chữ cái tên, tên, giờ hẹn đến lấy từ tin giờ đến (chưa gửi thì không có giờ hẹn). */
-export function DauTheNguoi({ ten, hen, henVe }: { ten: string; hen: string | null; henVe?: string | null }) {
-  const chu = (ten.trim().split(/\s+/).pop() ?? ten).charAt(0).toUpperCase();
-  return <div className="flex items-center gap-3">
-    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted font-semibold">{chu}</span>
-    <b className="min-w-0 flex-1 text-base">{ten}</b>
-    {hen && <span className="text-right"><strong className="block text-xl tabular-nums">{hen}</strong>
-      <small className="text-sm text-muted-foreground">giờ hẹn đến{henVe && `, về ${henVe}`}</small></span>}
-  </div>;
 }
 
 // ---- (6) Việc giao: ô tick ngay trên trang, chia nhóm theo lúc. ----

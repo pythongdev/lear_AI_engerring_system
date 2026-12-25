@@ -64,9 +64,9 @@ export function phaTu(readAt: string): Pha {
 export const nhanLuc: Record<Pha, string> = { truoc: "Chưa tới giờ bán", dang: "Đang bán", cuoi: "Hết giờ bán" };
 /** Chỗ mà một dòng nhắc hay một bước đóng ngày dẫn tới; neo của các khối trên trang (T-551: thứ tự khối cố định theo bản thử v3). */
 export type MaKhoi = "nguoi" | "viec" | "nl" | "cuoi" | "tt" | "toiThieu" | "mai";
-/** id cố định của chỗ trong khối *Lúc này* và *Con người* mà nơi khác dẫn tới. */
-export const khoiLucNay = { nguoiDangLam: "con-nguoi", conThieu: "ln-con-thieu", toiThieu: "ln-so-toi-thieu" } as const;
-export const neoKhoi: Record<MaKhoi, string> = { nguoi: `#${khoiLucNay.nguoiDangLam}`, viec: "#s-viec", nl: "#nl", cuoi: "#s-cuoi", tt: "#thoi-tiet",
+/** id cố định của chỗ trong khối *Lúc này* mà nơi khác dẫn tới. */
+export const khoiLucNay = { conThieu: "ln-con-thieu", toiThieu: "ln-so-toi-thieu" } as const;
+export const neoKhoi: Record<MaKhoi, string> = { nguoi: "#ng-mat", viec: "#ng-viec", nl: "#nl", cuoi: "#s-cuoi", tt: "#thoi-tiet",
   toiThieu: `#${khoiLucNay.toiThieu}`, mai: "#chuan-bi-ngay-mai" };
 
 // ---- Việc trong ngày bán: hạn thuộc `sale_date` theo giờ Việt Nam. ----
@@ -106,26 +106,15 @@ export function bayViecCuoiBuoi(v: {
 
 // ---- Cần làm bây giờ: chỉ các luật cố định của phiếu QLN-10, trên dữ liệu đã đọc. ----
 // QLN-17: mỗi dòng thêm loại (biểu tượng + màu, luôn kèm chữ), dòng phụ và chữ nút theo bản thiết kế; thêm dòng
-// *chưa xác nhận giờ đến* và *thời tiết hôm nay*. HNG-03: hai dòng nguyên liệu về nhãn và tóm tắt của khối *Nguyên liệu*.
+// *chưa xác nhận giờ đến* và *thời tiết hôm nay*. HNG-03, HNG-04: dòng nguyên liệu, giờ đến, tick, việc giao và thời tiết về nhãn và tóm tắt của khối nó thuộc về.
 export type LoaiDong = "canh" | "tin";
-export type BieuTuong = "chuong" | "hop" | "nguoi" | "may" | "dong-ho" | "ghi";
+export type BieuTuong = "chuong" | "hop" | "ghi";
 export type DongCanLam = { ma: string; chu: string; phu?: string; loai: LoaiDong; bieu: BieuTuong; nut: string; den: MaKhoi };
 export function canLamBayGio(v: {
-  pha: Pha; chuaTick: number | null; baoNghiChuaXem: number | null;
-  viecChuaXong: number | null; goiYMua: number | null; ghiChuaXong?: number | null;
-  chuaXacNhan?: { ten: string; hen: string }[] | null;
-  thoiTiet?: { chu: string; phu?: string } | null; tenChuaTick?: string[] | null;
+  pha: Pha; baoNghiChuaXem: number | null; goiYMua: number | null; ghiChuaXong?: number | null;
 }): DongCanLam[] {
   const dong: DongCanLam[] = [];
-  const x = v.chuaXacNhan ?? [];
-  if (x.length > 0) dong.push({ ma: "gio-den", loai: "canh", bieu: "chuong", nut: "Xem", den: "nguoi",
-    chu: x.length === 1 ? `${x[0].ten} chưa xác nhận giờ đến` : `${x.length} người chưa xác nhận giờ đến`,
-    phu: x.length === 1 ? `Hẹn ${x[0].hen} · app báo bạn mỗi giờ` : x.map((n) => n.ten).join(", ") });
-  if (v.thoiTiet) dong.push({ ma: "thoi-tiet", loai: "tin", bieu: "may", nut: "Xem", den: "viec", chu: v.thoiTiet.chu, phu: v.thoiTiet.phu });
-  if (v.chuaTick) dong.push({ ma: "tick", loai: "tin", bieu: "nguoi", nut: "Tick", den: "nguoi",
-    chu: `Chưa tick có đi làm cho ${v.chuaTick} người`, phu: v.tenChuaTick && v.tenChuaTick.length > 0 ? v.tenChuaTick.join(", ") : undefined });
   if (v.baoNghiChuaXem) dong.push({ ma: "bao-nghi", loai: "canh", bieu: "chuong", nut: "Xem", den: "nguoi", chu: `${v.baoNghiChuaXem} báo nghỉ chưa xem` });
-  if (v.pha !== "truoc" && v.viecChuaXong) dong.push({ ma: "viec", loai: "tin", bieu: "dong-ho", nut: "Xem", den: "viec", chu: `${v.viecChuaXong} việc hạn hôm nay chưa xong` });
   // QLN-13: cuối buổi nhắc lại ghi nhanh chưa xong (shop-facts §8.12 điểm 4 (c)); số từ cửa đọc cuối buổi.
   if (v.pha === "cuoi" && v.ghiChuaXong) dong.push({ ma: "ghi", loai: "canh", bieu: "ghi", nut: "Xem", den: "cuoi", chu: `${v.ghiChuaXong} ghi nhanh chưa xong` });
   if (v.pha === "cuoi" && v.goiYMua) dong.push({ ma: "mua", loai: "tin", bieu: "hop", nut: "Xem", den: "nl", chu: `Gợi ý mua cho mai: ${v.goiYMua} thứ`,
@@ -504,8 +493,9 @@ export const coODienHomNay = (nhip: NguoiTraCong["pay_rhythm"], ngay: string) =>
 export const dongCuaNguoi = (so: SoTienCong, person_id: number, ngay: string) =>
   so.entries.find((e) => e.worker_person_id === person_id && e.period_date === ngay && e.voided_at === null);
 /** Bước *Điền tiền công* xong khi mọi người đã có nhịp trả và ai có ô hôm nay đều đã có số (suy ra 2026-12-17, QLN-14). */
-export const tienCongXong = (so: SoTienCong, ngay: string) =>
-  so.people.every((p) => p.pay_rhythm !== null && (!coODienHomNay(p.pay_rhythm, ngay) || !!dongCuaNguoi(so, p.person_id, ngay)));
+export const chuaDienCong = (so: SoTienCong, ngay: string) =>
+  so.people.filter((p) => p.pay_rhythm === null || (coODienHomNay(p.pay_rhythm, ngay) && !dongCuaNguoi(so, p.person_id, ngay)));
+export const tienCongXong = (so: SoTienCong, ngay: string) => chuaDienCong(so, ngay).length === 0;
 
 export function loiTienCong(failure: ApiFailure): string {
   if (failure.kind !== "rejected") return "Chưa rõ đã lưu chưa. Đã đọc lại sổ; kiểm tra trước khi lưu lần nữa.";

@@ -6,10 +6,9 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { KhoiLon, useNgayTrang } from "./an-hien";
-import { NhanNguoi } from "./con-nguoi";
 import { cauKenhGiam } from "./doanh-thu-ngay";
 import { useViec } from "./du-lieu-giao-viec";
-import { nhanLuc, useNhipNgay, viecHomNay } from "./du-lieu-hom-nay";
+import { chuaDienCong, nhanLuc, tenThoiTiet, tinSong, useNhipNgay, useSoTienCong, useThoiTiet, useTinGioDen, viecHomNay } from "./du-lieu-hom-nay";
 import { useLoiLai } from "./du-lieu-loi-lai";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { lyDoChuaCo, usePha, useTongQuan } from "./du-lieu-tong-quan";
@@ -50,13 +49,27 @@ export function KhoiNguyenLieu({ children }: { children: ReactNode }) {
     co={[kiem.length > 0 && `Nên kiểm tra ${tenGon(kiem.map((t) => t.name))}`]} />}>{children}</KhoiLon>;
 }
 
+/** Nhãn lấy cờ đầu tiên đúng; cờ nào không lên được nhãn thì ở tóm tắt, không nhắc hai lần (HNG-04 A5). */
 export function KhoiNguoiViec({ children }: { children: ReactNode }) {
-  const tongQuan = useTongQuan(), d = tongQuan.data, { ngay } = useNgayTrang();
-  const viec = useViec(), diLam = useDiLam(ngay);
+  const tongQuan = useTongQuan(), d = tongQuan.data, { ngay, laChuQuan } = useNgayTrang(), pha = usePha();
+  const viec = useViec(), diLam = useDiLam(ngay), gioDen = useTinGioDen(ngay), troi = useThoiTiet(ngay).data?.weather_day, so = useSoTienCong(ngay, laChuQuan === true).data;
   const ds = viec.data && ngay ? viecHomNay(viec.data.assigned_tasks, ngay) : null;
-  return <KhoiLon ma="ng" cn="NguoiVaViec" ten="Người và việc" nhan={d && <NhanNguoi d={d} />} tom={<Tom so={<>
+  const pos = d?.shortages.workers, chua = diLam.chuaTick ?? [];
+  const tin = tinSong((gioDen.data?.arrival_notices ?? []).filter((t) => t.work_date === ngay));
+  const chuaXN = chua.filter((n) => tin.get(n.person_id)?.confirmed_at === null);
+  const lyDo = pos?.status === "unavailable" ? lyDoChuaCo[pos.reason] : null;
+  const chuaCong = pha === "cuoi" && so && ngay ? chuaDienCong(so, ngay).length : 0;
+  const co = pos?.status === "available" && pos.short ? "thieu" : pha === "truoc" && chuaXN.length > 0 ? "xn" : chua.length > 0 ? "tick"
+    : chuaCong > 0 ? "cong" : "pos";
+  const nhan = co === "xn" ? <NhanKhoi kieu="danger">{chuaXN.length} chưa xác nhận</NhanKhoi> : co === "tick" ? <NhanKhoi kieu="danger">Chưa tick {chua.length}</NhanKhoi>
+    : co === "cong" ? <NhanKhoi kieu="danger">Điền tiền công</NhanKhoi> : pos?.status === "available"
+      ? (pos.short ? <NhanKhoi kieu="danger">Thiếu {pos.missing_workers} người</NhanKhoi> : <NhanKhoi kieu="ok">Đủ {pos.worker_count} người</NhanKhoi>)
+      : lyDo && <NhanKhoi kieu="info">{lyDo}</NhanKhoi>;
+  return <KhoiLon ma="ng" cn="NguoiVaViec" ten="Người và việc" nhan={nhan} tom={<Tom so={<>
     {!diLam.ds ? chuaDoc("ai có mặt", tongQuan, ...diLam.nguon) : `${diLam.ds.length - diLam.chuaTick!.length}/${diLam.ds.length} có mặt`} · {ds === null ? chuaDoc("việc giao", tongQuan, viec).toLowerCase()
-      : ds.length === 0 ? "không có việc giao" : `việc giao xong ${ds.filter((v) => v.done).length}/${ds.length}`}</>} />}>{children}</KhoiLon>;
+      : ds.length === 0 ? "không có việc giao" : `việc giao xong ${ds.filter((v) => v.done).length}/${ds.length}`}
+    {troi && troi.codes.length > 0 && ` · hôm nay ${troi.codes.map((m) => tenThoiTiet[m].toLowerCase()).join(", ")}`}</>}
+    co={[chuaXN.length > 0 && `${tenGon(chuaXN.map((n) => n.display_name), "người")} chưa xác nhận giờ đến`, chuaCong > 0 && co !== "cong" && `Còn ${chuaCong} người chưa điền tiền công`, co !== "pos" && lyDo]} />}>{children}</KhoiLon>;
 }
 
 export function KhoiBanHang({ children }: { children: ReactNode }) {

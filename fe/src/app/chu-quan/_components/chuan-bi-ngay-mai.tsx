@@ -112,7 +112,7 @@ export function ChuanBiNgayMai({ tongQuan, mo, doiMo }: { tongQuan: ReturnType<t
           : tin ? `Hẹn ${gioHen(tin)}` : gioDen.data ? "Chưa hẹn giờ" : "Chưa đọc được giờ hẹn"} />;
       })}</ul>
       {nghiTrongDs.length > 0 && <p className="text-sm text-muted-foreground">Ai đứng thay là chủ quán quyết.</p>}
-      <Link href="#con-nguoi" onClick={dong} className="inline-flex min-h-11 items-center underline underline-offset-4">Gửi giờ đến ở khối Con người</Link>
+      <Link href="#ng-mat" onClick={dong} className="inline-flex min-h-11 items-center underline underline-offset-4">Gửi giờ đến ở khối Người và việc</Link>
     </NganDay>}
     {mon.data && mo === "mon" && <NganMon mon={mon.data} ky={ky.data} docLuc={tongQuan.data?.read_at} dong={dong} />}
     {ngay && mo === "gio" && <NganGio ngay={ngay} nay={nhipNay} moTab="mai" dong={dong} />}

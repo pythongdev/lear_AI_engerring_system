@@ -7,49 +7,42 @@
 // (`an-hien.tsx`, `sau-khoi.tsx`, chỗ của từng khối ở `mo-san.ts`); *Cần làm bây giờ* và đề xuất tạm đứng trên, luôn hiện. Bố trí trạm chỉ nhắc luật, không tên người (lời chủ repo 2026-12-11, §8.12 lượt bốn).
 
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { NganDay } from "@/components/shared/ngan-day";
 
 import { useTongQuan } from "./du-lieu-tong-quan";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
-import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useViec } from "./du-lieu-giao-viec";
 import { usePhien } from "@/lib/auth/session";
 import {
-  canLamBayGio, loiDaBiet, loiDocHomNay, neoKhoi, phaTu, tenThoiTiet, tinSong,
-  useBaoNghiSapToi, useCongNgay, useDaBiet, useGhiNhanhCuoiBuoi, useNhipNgay, useThoiTiet, useTinGioDen,
+  canLamBayGio, loiDocHomNay, neoKhoi, phaTu,   useBaoNghiSapToi, useCongNgay, useGhiNhanhCuoiBuoi, useNhipNgay, useTinGioDen,
   viecHomNay, type MaViecCuoi,
 } from "./du-lieu-hom-nay";
-import { BaBuoc, DanhSachCanLam, DauTheNguoi, TheHieuQua, ViecGiaoTick, cacBuoc } from "./hom-nay-the";
-import { ThuTuDongNgay, TraLuong, type BuocDong } from "./cuoi-buoi";
+import { DanhSachCanLam, TheHieuQua, ViecGiaoTick } from "./hom-nay-the";
+import { ThuTuDongNgay, type BuocDong } from "./cuoi-buoi";
 import { GhiNhanh, GhiNhanhCuoiBuoi } from "./ghi-nhanh";
 import { NhacNhanh } from "./nhac-nhanh";
 import { GioCoKhach } from "./nhip-ngay";
-import { BaoGioDen, HopGuiGioDen, TrangThaiGioDen } from "./gio-den";
-import { NutGioVe } from "./gio-ve";
+import { BaoGioDen } from "./gio-den";
 import { ThoiTietHomNay } from "./thoi-tiet";
 import { KhungAnHien, NutCaSauKhoi } from "./an-hien";
-import { ConNguoi } from "./con-nguoi";
+import { CoMat } from "./con-nguoi";
 import { DauTrang } from "./dau-trang-ngay";
 import { ChuanBiNgayMai, type MaNganMai } from "./chuan-bi-ngay-mai";
 import { DeXuatNgayBan, HieuQuaNgay } from "./hieu-qua-ngay";
 import { DoanhThuNgay } from "./doanh-thu-ngay";
-import { DongMoNgan, KhoiNgay, NhanKhoi, TheKhoi } from "./khoi-ngay";
+import { KhoiNgay, NhanKhoi, TheKhoi } from "./khoi-ngay";
 import { LoiLaiNgay } from "./loi-lai-ngay";
 import { LucNay } from "./luc-nay";
 import { NguyenLieuNgay } from "./nguyen-lieu-ngay";
 import { KhoiBanHang, KhoiCuoiBuoi, KhoiKy, KhoiLoiLai, KhoiNguoiViec, KhoiNguyenLieu } from "./sau-khoi";
-import { useDiLam, useViecCuoiBuoi } from "./viec-cuoi-buoi";
+import { TienCongNgay } from "./tien-cong-ngay";
+import { useViecCuoiBuoi } from "./viec-cuoi-buoi";
 import { ThoiTietNgay } from "./thoi-tiet-ngay";
 import { TongKetKy } from "./tong-ket-ky";
 import { voTrang } from "./khung-trang";
-import { TickChamCong } from "./nhan-vien-cham-cong-form";
-import { Checkbox } from "@/components/ui/checkbox";
-import { gioVietNam, ngayHien } from "./nhan-vien-hien-thi";
 
 const mocGio = (ms: number) => new Date(ms).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" });
 
@@ -74,7 +67,6 @@ function DocNguon<T, E>({ q, ten, children }: { q: UseQueryResult<T, E>; ten: st
 export function TrangHomNay() {
   const tongQuan = useTongQuan();
   const ngay = tongQuan.data?.sale_date;
-  const hoSo = useHoSoNhanVien();
   const cong = useCongNgay(ngay);
   const baoNghi = useBaoNghiSapToi(ngay);
   const viec = useViec();
@@ -88,10 +80,7 @@ export function TrangHomNay() {
   // QLN-14: phần tiền công chỉ cho phiên chủ quán. HNG-02: dấu xong của các bước đóng ngày đọc cùng chỗ với dải năm số.
   const phien = usePhien();
   const vai = phien.data?.ok ? phien.data.data.is_owner : undefined, laChuQuan = vai === true;
-  const diLam = useDiLam(ngay), viecCuoi = useViecCuoiBuoi(ngay, vai).ds;
-  // QLN-17: thời tiết hôm nay cho dòng *Cần làm bây giờ* (cùng khoá với dải ở Việc giao).
-  const ttNay = useThoiTiet(ngay);
-  const [moNguoi, setMoNguoi] = useState(false);
+  const viecCuoi = useViecCuoiBuoi(ngay, vai).ds;
   const [nganMai, setNganMai] = useState<MaNganMai | null>(null);
 
   // Chưa có ngày bán thì các khối của v3 vẫn dựng và tự báo đang đọc; khối cần ngày bán chỉ dựng khi có `d`, nên hai giá trị thay
@@ -99,47 +88,29 @@ export function TrangHomNay() {
   const d = tongQuan.data;
   const pha = d ? phaTu(d.read_at) : "truoc";
   const ngayBan = d?.sale_date ?? "";
-  const nguoi = hoSo.data?.staff_profiles ?? [];
   const congSong = (cong.data?.attendance_days ?? []).filter((o) => o.cancelled_at === null && o.work_date === ngayBan);
-  const baoNghiSong = (baoNghi.data?.leave_notices ?? []).filter((b) => b.cancelled_at === null);
   const viecNgay = viec.data ? viecHomNay(viec.data.assigned_tasks, ngayBan) : [];
   const supply = tongKet.data?.supply ?? [];
-  const nguoiChuaTick = diLam.chuaTick ?? null;
-  const chuaTick = nguoiChuaTick ? nguoiChuaTick.length : null;
-  // QLN-17: số cho các dòng của *Cần làm bây giờ* — chỉ đếm dòng, so ngưỡng ngày đủ.
-  const tinNgay = [...tinSong(gioDen.data?.arrival_notices ?? []).values()];
-  const chuaXacNhan = tinNgay.filter((t) => t.confirmed_at === null);
-  const wNay = ttNay.data?.weather_day;
-  const tenTroi = wNay && wNay.codes.length > 0 ? wNay.codes.map((m) => tenThoiTiet[m]).join(", ") : null;
   // Dấu xong chỉ khi có số backend; bước chưa có cửa đọc để null (dòng §2 của route).
   const xong = (ma: MaViecCuoi) => viecCuoi?.find((v) => v.ma === ma)?.xong ?? null;
   const buocDong: BuocDong[] = [
     { ma: "tick", nd: "Tick có đi làm cho từng người", sub: "kèm giờ đến nếu muốn", den: neoKhoi.nguoi, xong: xong("tick") },
     { ma: "viec", nd: "Đánh dấu việc giao đã xong", sub: "việc chưa xong chuyển sang mai hay bỏ", den: neoKhoi.viec, xong: xong("viec") },
     { ma: "ghi", nd: "Xem lại ghi nhanh hôm nay", sub: "", den: neoKhoi.cuoi, xong: xong("ghi") },
-    ...(laChuQuan ? [{ ma: "luong", nd: "Điền tiền công", sub: "trước khi đếm két", den: "#tra-luong", xong: xong("luong") }] : []),
+    ...(laChuQuan ? [{ ma: "luong", nd: "Điền tiền công", sub: "trước khi đếm két", den: "#ng-cong", xong: xong("luong") }] : []),
     { ma: "ket", nd: "Đếm két và đối soát ngày", sub: "xem ở Tổng kết ngày", den: "/chu-quan/tong-ket", xong: null },
     { ma: "nl", nd: "Ghi nguyên liệu nhập hôm nay", sub: "Khoản chi → Kho", den: "/chu-quan/khoan-chi", xong: null },
     { ma: "tt", nd: "Ghi thời tiết ngày mai", sub: "hiện ở việc giao ngày mai", den: neoKhoi.tt, xong: xong("tt") },
     { ma: "min", nd: "Đặt số tối thiểu cho mai", sub: "bánh và người, ở khối Chuẩn bị ngày mai", den: neoKhoi.mai, xong: xong("min") },
-    { ma: "gui", nd: "Gửi giờ đến ngày mai", sub: "ở khối Con người", den: neoKhoi.nguoi, xong: xong("gui") },
+    { ma: "gui", nd: "Gửi giờ đến ngày mai", sub: "ở khối Người và việc", den: neoKhoi.nguoi, xong: xong("gui") },
   ];
   const dong = canLamBayGio({
     pha,
-    chuaTick,
-    baoNghiChuaXem: baoNghi.data ? baoNghiSong.filter((b) => b.acknowledged_at === null).length : null,
-    viecChuaXong: viec.data ? viecNgay.filter((v) => !v.done).length : null,
+    baoNghiChuaXem: baoNghi.data ? baoNghi.data.leave_notices.filter((b) => b.cancelled_at === null && b.acknowledged_at === null).length : null,
     goiYMua: tongKet.data ? supply.filter((s) => s.suggested_quantity !== null && s.suggested_quantity !== "0").length : null,
     ghiChuaXong: ghiCuoi.data ? ghiCuoi.data.notes.length : null,
-    chuaXacNhan: chuaXacNhan.map((t) => ({ ten: t.worker_name, hen: gioVietNam(t.arrive_at) })),
-    thoiTiet: tenTroi ? { chu: `Hôm nay ${tenTroi.toLowerCase()} — chủ quán đã ghi`, phu: wNay?.note ?? undefined } : null,
-    tenChuaTick: nguoiChuaTick?.map((n) => n.display_name) ?? null,
   });
 
-  const chuNguoi = [
-    gioDen.data && hoSo.data && `${tinNgay.length - chuaXacNhan.length}/${(diLam.ds ?? nguoi).length} người đã xác nhận giờ đến`,
-    chuaTick !== null && (chuaTick === 0 ? "đã tick đủ" : `${chuaTick} chưa tick`),
-  ].filter(Boolean).join(", ");
   const viecXong = viecNgay.filter((v) => v.done).length;
 
   // Sáu khối theo ADR-184; hai cột là hai khối DOM nên trình đọc màn hình vẫn đọc đúng thứ tự của điện thoại.
@@ -158,7 +129,7 @@ export function TrangHomNay() {
         <DanhSachCanLam dong={dong} />
         <p className="text-sm text-muted-foreground">Mỗi dòng sinh theo luật cố định và dẫn tới chỗ làm. Máy nhắc, chủ quán quyết.</p>
       </Khoi>
-      <DeXuatNgayBan ngay={ngayBan} nhip={nhip} moNguoi={() => setMoNguoi(true)} moNguoiMai={() => setNganMai("nguoi")} />
+      <DeXuatNgayBan ngay={ngayBan} nhip={nhip} moNguoiMai={() => setNganMai("nguoi")} />
     </>}
     <NutCaSauKhoi />
     <div className="grid items-start gap-2 sm:gap-4 @min-[800px]:grid-cols-2">
@@ -167,15 +138,15 @@ export function TrangHomNay() {
           <NguyenLieuNgay />
         </KhoiNguyenLieu>
         <KhoiNguoiViec>
-          <ConNguoi them={d && <DongMoNgan onClick={() => setMoNguoi(true)} chinh="Gửi giờ đến, tick có đi làm, báo nghỉ" phu={chuNguoi || undefined} />} />
-          {d && <Khoi id="s-viec" ma="ViecGiao" ten="Việc giao hôm nay" nhan={viec.data && viecNgay.length > 0
-            && <NhanKhoi kieu={viecXong === viecNgay.length ? "ok" : "info"}>Xong {viecXong}/{viecNgay.length}</NhanKhoi>}
-            tom={viec.data ? (viecNgay.length === 0 ? "Không có việc nào hạn hôm nay. Nhắc nhanh cả quán" : "Tick việc đã xong, nhắc nhanh cả quán") : viec.isError ? "Chưa đọc được việc giao" : "Đang đọc việc giao…"}>
+          <CoMat />
+          {d && <Khoi id="ng-viec" ma="ViecGiao" ten={viec.data ? `Việc giao ${viecXong}/${viecNgay.length}` : "Việc giao"} tom={!viec.data ? (viec.isError ? "Chưa đọc được việc giao" : "Đang đọc việc giao…")
+            : viecNgay.length === 0 ? "Không có việc nào hạn hôm nay" : viecXong === viecNgay.length ? "Đã xong hết" : `Còn ${viecNgay.length - viecXong} việc`}>
             <ThoiTietHomNay ngayBan={ngayBan} />
             <DocNguon q={viec} ten="việc giao">{() => <ViecGiaoTick viec={viecNgay} quietFrom={nhip.data?.quiet_from ?? null} />}</DocNguon>
             <Link href="/chu-quan/giao-viec" className="inline-flex min-h-11 items-center underline underline-offset-4">Mở Giao việc</Link>
-            <NhacNhanh />
           </Khoi>}
+          {d && laChuQuan && <TienCongNgay ngay={ngayBan} moO={pha === "cuoi"} />}
+          <Khoi id="ng-nhac" ma="NhacNhanh" ten="Nhắc nhanh cả quán" tom="Chạm một câu để gửi vào hộp tin mọi người làm"><NhacNhanh /></Khoi>
           {d && <HieuQuaNgay ky={tongKet} viec={{ ds: viec.data && viecNgay, loi: viec.isError }}><TheKhoi><div className="space-y-3 p-3">
             <DocNguon q={tongKet} ten="số máy đếm">{(data) => data.current.staff.length === 0 ? <p>Chưa có ai đi làm hôm nay.</p>
               : <ul className="space-y-3">{data.current.staff.map((n) => {
@@ -192,10 +163,9 @@ export function TrangHomNay() {
       <div className="min-w-0 space-y-2 sm:space-y-4">
         <KhoiLoiLai><LoiLaiNgay /></KhoiLoiLai>
         <KhoiCuoiBuoi ghiChuaXong={ghiCuoi.data ? ghiCuoi.data.notes.length : null}>
-          {d && <Khoi id="s-cuoi" ma="CuoiBuoi" ten="Cuối buổi" tom="Các bước đóng ngày, ghi nhanh chưa xong, tiền công">
+          {d && <Khoi id="s-cuoi" ma="CuoiBuoi" ten="Cuối buổi" tom="Các bước đóng ngày, ghi nhanh chưa xong">
             <ThuTuDongNgay buoc={buocDong} />
             <GhiNhanhCuoiBuoi ngayBan={ngayBan} />
-            <div id="tra-luong" className="scroll-mt-2"><TraLuong ngayBan={ngayBan} laChuQuan={laChuQuan} /></div>
           </Khoi>}
           <ChuanBiNgayMai tongQuan={tongQuan} mo={nganMai} doiMo={setNganMai} />
           <ThoiTietNgay />
@@ -208,78 +178,6 @@ export function TrangHomNay() {
       </div>
     </div>
 
-    <NganDay open={moNguoi} onOpenChange={setMoNguoi} tieuDe="Người làm hôm nay" className="sm:max-w-lg" moTa={`Ngày ${ngayHien(ngayBan)}`}>
-      <NguoiLam ngay={ngayBan} hoSo={hoSo} cong={cong} gioDen={gioDen} baoNghi={baoNghiSong} />
-      <h3 className="pt-2 text-base font-semibold">Bố trí trạm</h3>
-      <p>Người đứng quầy không đi giao. Lúc vắng có thể cho một người đi giao — người đứng quầy gánh trạm của người ấy.</p>
-      <h3 className="pt-2 text-base font-semibold">Báo nghỉ sắp tới</h3>
-      <DocNguon q={baoNghi} ten="báo nghỉ">{() => <BaoNghiSapToi ds={baoNghiSong} />}</DocNguon>
-    </NganDay>
     </KhungAnHien>
   </main>;
-}
-
-function NguoiLam({ ngay, hoSo, cong, gioDen, baoNghi }: {
-  ngay: string;
-  hoSo: ReturnType<typeof useHoSoNhanVien>;
-  cong: ReturnType<typeof useCongNgay>;
-  gioDen: ReturnType<typeof useTinGioDen>;
-  baoNghi: { person_id: number; leave_date: string; cancelled_at: string | null }[];
-}) {
-  const [mo, setMo] = useState<number | null>(null);
-  const [thongBao, bao] = useState("");
-  const tinNgay = tinSong(gioDen.data?.arrival_notices ?? []);
-  return <>
-    <p className="text-sm text-muted-foreground">Ba bước của mỗi người: chủ quán gửi giờ qua hộp tin → người ấy bấm xác nhận → chủ quán tick có đi làm. Xác nhận không thay ô có đi làm.</p>
-    {hoSo.data && <HopGuiGioDen ngayBan={ngay} nguoi={hoSo.data.staff_profiles} baoNghi={baoNghi} bao={bao} />}
-    {thongBao && <p role="status">{thongBao}</p>}
-    <DocNguon q={gioDen} ten="tin giờ đến">{() => null}</DocNguon>
-    <DocNguon q={hoSo} ten="người làm">{(hs) => <DocNguon q={cong} ten="chấm công">{(c) => hs.staff_profiles.length === 0
-      ? <p>Chưa có người làm.</p>
-      : <ul className="space-y-3">{hs.staff_profiles.map((n) => {
-        const o = c.attendance_days.find((x) => x.worker_person_id === n.person_id && x.cancelled_at === null && x.work_date === ngay);
-        const tin = tinNgay.get(n.person_id);
-        return <li key={n.person_id} data-component="TheNguoi" className="space-y-3 rounded-xl border p-3">
-          <DauTheNguoi ten={n.display_name} hen={tin ? gioVietNam(tin.arrive_at) : null} henVe={tin?.leave_at ? gioVietNam(tin.leave_at) : null} />
-          <BaBuoc ten={n.display_name} buoc={cacBuoc(tin, o)} />
-          <div className="flex flex-wrap gap-2 [&>*]:flex-1">
-            {gioDen.data && <TrangThaiGioDen ten={n.display_name} ngay={ngay} tin={tin} bao={bao} chiNut />}
-            <label className="inline-flex min-h-11 items-center justify-center gap-3 rounded-lg border px-3 font-medium">
-              <Checkbox className="size-6" checked={!!o || mo === n.person_id} disabled={!!o}
-                aria-label={`Tick có đi làm ${n.display_name} hôm nay`}
-                aria-describedby={o ? `huy-${n.person_id}` : undefined}
-                onCheckedChange={(c) => { bao(""); setMo(c === true ? n.person_id : null); }} />Có đi làm
-            </label>
-          </div>
-          {o && <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
-            <span>{o.left_at ? `Về lúc ${gioVietNam(o.left_at)}` : "Chưa ghi giờ về"}</span><NutGioVe o={o} ten={n.display_name} bao={bao} /></div>}
-          {o && <p id={`huy-${n.person_id}`} className="text-sm text-muted-foreground">Huỷ tick cần ghi chú — ở trang Nhân viên.</p>}
-          {!o && mo === n.person_id && <TickChamCong nguoi={n.person_id} ten={n.display_name} ngay={ngay} bao={bao} dong={() => setMo(null)} />}
-        </li>;
-      })}</ul>}</DocNguon>}</DocNguon>
-  </>;
-}
-
-function BaoNghiSapToi({ ds }: { ds: { leave_notice_id: number; person_name: string; leave_date: string; notice_kind: string; acknowledged_at: string | null }[] }) {
-  const daBiet = useDaBiet();
-  const [loi, setLoi] = useState("");
-  // Chặn bấm lặp ngay trong cùng lượt sự kiện: isPending chỉ đổi sau lần vẽ lại.
-  const dangGhi = useRef(false);
-  if (ds.length === 0) return <p>Không có báo nghỉ nào sắp tới.</p>;
-  return <>
-    {loi && <p role="alert" className="text-destructive">{loi}</p>}
-    <ul className="divide-y">{ds.map((b) => <li key={b.leave_notice_id} className="flex min-h-11 flex-wrap items-center justify-between gap-2 py-2">
-      <span>{b.person_name} · nghỉ {ngayHien(b.leave_date)} · {b.notice_kind === "dot_xuat" ? "đột xuất" : "báo trước"}</span>
-      {b.acknowledged_at ? <span className="text-sm text-muted-foreground">Đã biết</span>
-        : <Button variant="outline" className="min-h-11" disabled={daBiet.isPending} aria-label={`Đã biết báo nghỉ của ${b.person_name} ngày ${ngayHien(b.leave_date)}`}
-          onClick={() => {
-            if (dangGhi.current) return;
-            dangGhi.current = true; setLoi("");
-            daBiet.mutate(b.leave_notice_id, {
-              onSuccess: (r) => { if (!r.ok) setLoi(loiDaBiet(r.failure)); },
-              onSettled: () => { dangGhi.current = false; },
-            });
-          }}>Đã biết</Button>}
-    </li>)}</ul>
-  </>;
 }

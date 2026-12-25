@@ -248,7 +248,13 @@ phần.
 - A6 — Trang Nhân viên đang ghi *Điền tiền công ở trang Hôm nay, khối Cuối buổi*: đổi thành khối *Người và việc*, bấm vào mở đúng `ng-cong`. Test.
 - A7 — Ax-1…Ax-4.
 
-**Phiên.** L1 · Sonnet high, sau HNG-03. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau HNG-03. **Nhận việc.** Claude Opus 5.6, nhánh `HNG`, gốc `b91c4b16`.
+
+**Đã làm 2026-12-25.** Ngăn *Người làm hôm nay* và thẻ ba bước bỏ; tiền công sang `tien-cong-ngay.tsx`. Hai thứ đứng tạm ở *Có mặt* cho tới HNG-07: *Báo nghỉ sắp tới* kèm
+nút *Đã biết* (dòng *báo nghỉ chưa xem* dẫn tới đây) và nút *Gửi giờ đến ngày mai*. Cờ bị nhãn khác che thì xuống tóm tắt khối, thêm *Còn N người chưa điền tiền công*. Khối
+đề xuất chỉ còn N2 thì nói việc ở khối *Người và việc*. Bằng chứng: `con-nguoi.test.tsx`, `hom-nay.test.tsx`, `sau-khoi.test.tsx`, `hieu-qua-ngay.test.tsx`,
+`nhan-vien-tien-cong.test.tsx`; đo ở 320 · 360 · 390 · 1280 px bằng `KHOI=ng TEN=n4 node ../lean_wt/_claude_logs/HNG/phan.mjs`: không tràn, chữ 14 · 16 · 20 px, ô tick 24 px
+nằm trong nhãn chạm được cao 44 px.
 
 <a id="hng-05"></a>
 ## HNG-05 — Khối *Bán hàng*

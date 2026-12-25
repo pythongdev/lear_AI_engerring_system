@@ -57,24 +57,26 @@ export function cauDeXuatNgay({ rule_code, params: p }: DeXuat, sale_date: strin
 
 type MaNgan = "ban" | "hen" | "mon" | "gio";
 /** Bảy đề xuất N1–N7 của ngày. HNG-01: tạm đứng trên sáu khối, luôn hiện, tới khi mỗi đề xuất có chỗ trong khối của nó (HNG-04…HNG-08). */
-export function DeXuatNgayBan({ ngay, nhip, moNguoi, moNguoiMai }: {
+export function DeXuatNgayBan({ ngay, nhip, moNguoiMai }: {
   ngay: string; nhip: ReturnType<typeof useNhipNgay>;
-  /** Hai ngăn có sẵn của trang: *Người làm hôm nay*, *Người làm ngày mai*. */
-  moNguoi: () => void; moNguoiMai: () => void;
+  /** Ngăn có sẵn của trang: *Người làm ngày mai*. */
+  moNguoiMai: () => void;
 }) {
   const q = useDeXuatNgay();
   const [mo, setMo] = useState<MaNgan | null>(null);
   const d = q.data;
+  // N2 (gọi thêm người) đã là nhãn *Thiếu N người* và câu POS khai ở khối *Người và việc* (HNG-04).
+  const con = d?.proposals.filter((x) => x.rule_code !== "N2") ?? [];
   const viecMo: Partial<Record<DeXuat["rule_code"], () => void>> = {
-    N7: () => setMo("ban"), N4: () => setMo("hen"), N6: () => setMo("gio"), N5: () => setMo("gio"), N2: moNguoi, N1: moNguoiMai,
+    N7: () => setMo("ban"), N4: () => setMo("hen"), N6: () => setMo("gio"), N5: () => setMo("gio"), N1: moNguoiMai,
   };
   return <KhoiNgay id="de-xuat" ma="DeXuatNgay" ten="Đề xuất">
     <div className="space-y-3">
       {q.isError && <LoiNguon>{d ? `Chưa đọc lại được đề xuất. Đang hiện bản lúc ${gioPhut(d.read_at)}.` : "Chưa đọc được đề xuất của ngày."} {loiDocHomNay(q.error)}</LoiNguon>}
       {(q.isPending || d) && <TheKhoi>
         {q.isPending && <p role="status" className="p-3">Đang đọc đề xuất…</p>}
-        {d && (d.proposals.length === 0 ? <p className="p-3">Không có gì phải để ý thêm.</p>
-          : <ul aria-label="Đề xuất" className="divide-y">{d.proposals.map((x) => {
+        {d && (con.length === 0 ? <p className="p-3">{d.proposals.length === 0 ? "Không có gì phải để ý thêm." : "Việc về người hôm nay nằm ở khối Người và việc."}</p>
+          : <ul aria-label="Đề xuất" className="divide-y">{con.map((x) => {
             const cau = cauDeXuatNgay(x, d.sale_date);
             return <li key={x.rule_code}>{x.rule_code === "N3"
               ? <Button asChild variant="ghost" className="h-auto min-h-14 w-full justify-start gap-3 rounded-none px-3 py-2 text-left text-base font-normal whitespace-normal">
@@ -99,7 +101,7 @@ export function HieuQuaNgay({ ky, viec, children }: { ky: ReturnType<typeof useT
   const so = (v: string | null | undefined) => v === undefined ? chuaCo(ky.isError) : v ?? "Chưa tính được";
   const tien = so(nay && (nay.revenue_per_work_day_vnd === null ? null : dinhDangTien(nay.revenue_per_work_day_vnd)));
   const don = so(nay && (nay.orders_per_person === null ? null : soThapPhan(nay.orders_per_person)));
-  return <KhoiNgay id="hieu-qua" ma="HieuQuaNgay" ten="Hiệu quả từng người"
+  return <KhoiNgay id="ng-hq" ma="HieuQuaNgay" ten="Kết quả từng người"
     tom={!nay ? `${chuaCo(ky.isError)} số của ngày`.replace("… số", " số") : nay.revenue_per_work_day_vnd === null ? "Có số khi có người đi làm và có đơn" : `${tien} và ${don} đơn mỗi người`}>
     <div className="space-y-3">
       <TheKhoi>

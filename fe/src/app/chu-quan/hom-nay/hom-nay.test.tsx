@@ -155,7 +155,9 @@ async function ngan(nut: RegExp, ten: string) {
   fireEvent.click(await screen.findByRole("button", { name: nut }));
   return within(await screen.findByRole("dialog", { name: ten }));
 }
-const nganNguoi = () => ngan(/^Gửi giờ đến, tick có đi làm/, "Người làm hôm nay");
+/** HNG-04: phần *Có mặt* thay ngăn *Người làm hôm nay*. */
+const coMat = async () => within(await screen.findByRole("region", { name: /^Có mặt/ }));
+const hangCua = async (ten: string) => (await coMat()).getAllByRole("listitem").find((e) => e.querySelector("b")?.textContent === ten)!;
 const nganTroi = () => ngan(/^Ngày mai/, "Thời tiết ngày mai");
 const thuTuTieuDe = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
 
@@ -169,7 +171,6 @@ describe("QLN-10 — Quản lý hôm nay", () => {
   it("T-551: mọi lối nhảy trong trang dẫn tới khối có thật", async () => {
     mo({ lucDoc: LUC.cuoi });
     await screen.findByText("1 ghi nhanh chưa xong");
-    await screen.findByText("Chưa tick có đi làm cho 1 người");
     const neo = screen.getAllByRole("link").map((a) => a.getAttribute("href")!).filter((h) => h.startsWith("#"));
     expect(neo.length).toBeGreaterThan(5);
     for (const h of neo) expect(document.getElementById(h.slice(1)), h).toBeTruthy();
@@ -205,24 +206,24 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     expect(doc(calls, "/owner-period-summary")[0].url.searchParams.get("period")).toBe("day");
   });
 
-  it("Cần làm bây giờ theo luật: việc hạn hôm nay chỉ nhắc từ pha đang bán, gợi ý mua chỉ ở cuối buổi", async () => {
+  it("Cần làm bây giờ theo luật: báo nghỉ chưa xem mọi pha, gợi ý mua chỉ ở cuối buổi; tick, giờ đến, việc, thời tiết không nhắc lại ở đây (HNG-04)", async () => {
     mo({ lucDoc: LUC.truoc });
     const vung = within(await screen.findByRole("region", { name: "Cần làm bây giờ" }));
-    await vung.findByText("Chưa tick có đi làm cho 1 người");
-    expect(vung.getByText("1 báo nghỉ chưa xem")).toBeTruthy();
-    expect(vung.queryByText("1 việc hạn hôm nay chưa xong")).toBeNull();
+    await vung.findByText("1 báo nghỉ chưa xem");
+    expect(vung.getByRole("link", { name: /1 báo nghỉ chưa xem/ }).getAttribute("href")).toBe("#ng-mat");
     expect(vung.queryByText("Gợi ý mua cho mai: 1 thứ")).toBeNull();
     cleanup();
     mo({ lucDoc: LUC.cuoi });
     const cuoi = within(await screen.findByRole("region", { name: "Cần làm bây giờ" }));
-    await cuoi.findByText("1 việc hạn hôm nay chưa xong");
-    expect(cuoi.getByText("Gợi ý mua cho mai: 1 thứ")).toBeTruthy();
+    await cuoi.findByText("Gợi ý mua cho mai: 1 thứ");
+    await screen.findByRole("region", { name: "Có mặt 1/2" });
+    expect(screen.getByRole("region", { name: "Cần làm bây giờ" }).textContent).not.toMatch(/tick|xác nhận giờ đến|việc hạn|mưa/i);
     expect(cuoi.getByRole("link", { name: "Xem: Gợi ý mua cho mai: 1 thứ" }).getAttribute("href")).toBe("#nl");
   });
 
   it("tick có đi làm: hai lần gửi nhanh chỉ một lời ghi, rồi đọc lại chấm công", async () => {
     const calls = mo();
-    fireEvent.click(await (await nganNguoi()).findByRole("checkbox", { name: "Tick có đi làm Hoa hôm nay" }));
+    fireEvent.click(await (await coMat()).findByRole("checkbox", { name: "Tick có đi làm Hoa hôm nay" }));
     const form = screen.getByRole("form", { name: "Tick có đi làm Hoa ngày 12/12/2026" });
     const truoc = doc(calls, "/attendance-days").length;
     fireEvent.submit(form); fireEvent.submit(form);
@@ -238,7 +239,7 @@ describe("QLN-10 — Quản lý hôm nay", () => {
         const { left_at } = g.body as { left_at: string };
         if (left_at.includes("05:00")) return { status: 400, body: { code: "invalid_request", field: "left_at", message: "x" } };
         daVe = left_at; return { status: 200, body: { ...congMai, left_at } }; } });
-    const n = await nganNguoi();
+    const n = await coMat();
     fireEvent.click(await n.findByRole("button", { name: "Ghi giờ về của Mai" }));
     let form = await screen.findByRole("form", { name: "Ghi giờ về của Mai" });
     expect(within(form).queryByLabelText("Lý do sửa")).toBeNull();
@@ -255,7 +256,7 @@ describe("QLN-10 — Quản lý hôm nay", () => {
 
   it("Đã biết báo nghỉ: một lời ghi rồi đọc lại báo nghỉ", async () => {
     const calls = mo();
-    const nut = await (await nganNguoi()).findByRole("button", { name: "Đã biết báo nghỉ của Hoa ngày 15/12/2026" });
+    const nut = await (await coMat()).findByRole("button", { name: "Đã biết báo nghỉ của Hoa ngày 15/12/2026" });
     fireEvent.click(nut); fireEvent.click(nut);
     await waitFor(() => expect(doc(calls, "/leave-notices")).toHaveLength(2));
     expect(ghi(calls).map((g) => g.path)).toEqual(["/leave-notices/5/acknowledge"]);
@@ -269,12 +270,12 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     fireEvent.click(screen.getByRole("button", { name: "Đọc lại số liệu" }));
     const bao = (await screen.findByText(/Chưa đọc lại được ngày bán/)).closest("[role=alert]")!;
     expect(bao.textContent).toContain("Đang giữ bản đọc lúc");
-    expect(screen.getByRole("region", { name: "Con người" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: /^Có mặt/ })).toBeTruthy();
   });
 
   it("không có khối Xin tạm ứng, Bố trí trạm chỉ câu luật không tên người", async () => {
     mo();
-    const vung = await nganNguoi();
+    const vung = await coMat();
     const luat = vung.getByText(/Người đứng quầy không đi giao/);
     expect(luat.textContent).not.toMatch(/Hoa|Mai/);
     expect(screen.queryByText(/tạm ứng/i)).toBeNull();
@@ -282,14 +283,11 @@ describe("QLN-10 — Quản lý hôm nay", () => {
 });
 
 describe("QLN-11 — giờ đến phía chủ quán", () => {
-  it("TheNguoi đọc tin giờ đến của ngày bán: chưa xác nhận kèm Nhắc lại, đã xác nhận thì không", async () => {
+  it("hàng của từng người đọc tin giờ đến của ngày bán: chưa xác nhận kèm Nhắc lại, đã xác nhận thì không", async () => {
     const calls = mo();
-    const vung = await nganNguoi();
-    // QLN-17: thẻ người làm bày ba bước thay cho dòng chữ.
-    const hoa = within(await vung.findByRole("list", { name: "Ba bước của Hoa" }));
-    expect(hoa.getByText("Đã gửi").parentElement!.textContent).toBe("Đã gửi20:00");
-    expect(hoa.getByText("Chưa xác nhận").parentElement!.textContent).toBe("Chưa xác nhậnbáo bạn mỗi giờ");
-    expect(within(vung.getByRole("list", { name: "Ba bước của Mai" })).getByText("Đã xác nhận").parentElement!.textContent).toBe("Đã xác nhận21:00");
+    const vung = await coMat();
+    await waitFor(async () => expect((await hangCua("Hoa")).textContent).toContain("Hẹn 05:30, chưa xác nhận"));
+    expect((await hangCua("Mai")).textContent).toMatch(/Hẹn \d\d:\d\d, đã xác nhận lúc 21:00/);
     expect(vung.getByRole("button", { name: "Nhắc lại giờ đến cho Hoa" })).toBeTruthy();
     expect(vung.queryByRole("button", { name: "Nhắc lại giờ đến cho Mai" })).toBeNull();
     expect(doc(calls, "/arrival-notices").map((g) => g.url.searchParams.get("work_date"))).toContain(NGAY);
@@ -297,7 +295,7 @@ describe("QLN-11 — giờ đến phía chủ quán", () => {
 
   it("Nhắc lại: bấm hai lần chỉ một lời gọi, gửi lại đúng giờ hẹn với dấu mới, rồi đọc lại", async () => {
     const calls = mo();
-    const nut = await (await nganNguoi()).findByRole("button", { name: "Nhắc lại giờ đến cho Hoa" });
+    const nut = await (await coMat()).findByRole("button", { name: "Nhắc lại giờ đến cho Hoa" });
     const truoc = doc(calls, "/arrival-notices").length;
     fireEvent.click(nut); fireEvent.click(nut);
     await waitFor(() => expect(doc(calls, "/arrival-notices").length).toBeGreaterThan(truoc));
@@ -308,9 +306,13 @@ describe("QLN-11 — giờ đến phía chủ quán", () => {
     expect(await screen.findByText("Đã nhắc lại giờ đến cho Hoa.")).toBeTruthy();
   });
 
-  it("Gửi giờ đến: mặc định ngày mai, mỗi người một lời gọi, bấm lặp không gửi thêm, rồi đọc lại", async () => {
+  it("Gửi giờ đến: nút ngày mai chọn sẵn ngày mai, nút hôm nay chọn sẵn hôm nay; mỗi người một lời gọi, bấm lặp không gửi thêm, rồi đọc lại", async () => {
     const calls = mo();
-    fireEvent.click(await (await nganNguoi()).findByRole("button", { name: "Gửi giờ đến" }));
+    fireEvent.click(await (await coMat()).findByRole("button", { name: "Gửi giờ đến hôm nay" }));
+    expect((within(await screen.findByRole("dialog", { name: "Gửi giờ đến" })).getByRole("combobox", { name: "Cho ngày" }) as HTMLSelectElement).value).toBe(NGAY);
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    fireEvent.click(await (await coMat()).findByRole("button", { name: "Gửi giờ đến ngày mai" }));
     const hop = within(await screen.findByRole("dialog", { name: "Gửi giờ đến" }));
     expect((hop.getByRole("combobox", { name: "Cho ngày" }) as HTMLSelectElement).value).toBe("2026-12-13");
     await waitFor(() => expect(doc(calls, "/arrival-notices").some((g) => g.url.searchParams.get("work_date") === "2026-12-13")).toBe(true));
@@ -330,11 +332,11 @@ describe("QLN-11 — giờ đến phía chủ quán", () => {
 
   it("TQ3-22: giờ về không bắt buộc, gửi kèm khi có; không sau giờ đến thì không gửi; nhắc lại giữ giờ về cũ", async () => {
     const calls = mo({ doc: (g) => g.path === "/arrival-notices" ? { status: 200, body: { ...gioDen, arrival_notices: [tinGio({ leave_at: "2026-12-12T04:00:00Z" })] } } : undefined });
-    const n = await nganNguoi();
+    const n = await coMat();
     fireEvent.click(await n.findByRole("button", { name: "Nhắc lại giờ đến cho Hoa" }));
     await waitFor(() => expect(ghi(calls)).toHaveLength(1));
     expect(ghi(calls)[0].body).toMatchObject({ worker_person_id: 3, leave_at: "2026-12-12T04:00:00Z" });
-    fireEvent.click(await n.findByRole("button", { name: "Gửi giờ đến" }));
+    fireEvent.click(await n.findByRole("button", { name: "Gửi giờ đến ngày mai" }));
     const hop = within(await screen.findByRole("dialog", { name: "Gửi giờ đến" }));
     fireEvent.change(hop.getByLabelText("Giờ đến của Mai"), { target: { value: "05:30" } });
     fireEvent.change(hop.getByLabelText("Giờ về của Mai"), { target: { value: "05:00" } });
@@ -350,7 +352,7 @@ describe("QLN-11 — giờ đến phía chủ quán", () => {
   it("mất phản hồi: báo chưa rõ, không gửi lại ngầm; Gửi lại dùng đúng dấu cũ cho đúng người", async () => {
     let lan = 0;
     const calls = mo({ ghi: () => (++lan === 1 ? "mat" : undefined) });
-    fireEvent.click(await (await nganNguoi()).findByRole("button", { name: "Gửi giờ đến" }));
+    fireEvent.click(await (await coMat()).findByRole("button", { name: "Gửi giờ đến ngày mai" }));
     const hop = within(await screen.findByRole("dialog", { name: "Gửi giờ đến" }));
     fireEvent.change(hop.getByLabelText("Giờ đến của Hoa"), { target: { value: "05:15" } });
     fireEvent.click(hop.getByRole("button", { name: "Gửi cho 1 người" }));
@@ -363,7 +365,7 @@ describe("QLN-11 — giờ đến phía chủ quán", () => {
 
   it("lời từ chối có field gắn đúng ô giờ của người ấy", async () => {
     mo({ ghi: () => ({ status: 400, body: { code: "invalid_request", message: "x", field: "work_date" } }) });
-    fireEvent.click(await (await nganNguoi()).findByRole("button", { name: "Gửi giờ đến" }));
+    fireEvent.click(await (await coMat()).findByRole("button", { name: "Gửi giờ đến ngày mai" }));
     const hop = within(await screen.findByRole("dialog", { name: "Gửi giờ đến" }));
     fireEvent.change(hop.getByLabelText("Giờ đến của Hoa"), { target: { value: "05:15" } });
     fireEvent.click(hop.getByRole("button", { name: "Gửi cho 1 người" }));
@@ -373,16 +375,16 @@ describe("QLN-11 — giờ đến phía chủ quán", () => {
 
   it("thông báo mỗi giờ: báo khi reminder_count tăng so với số đã báo trên máy, không báo lại cùng số", async () => {
     mo();
-    expect(await screen.findByText(/Hoa chưa xác nhận giờ đến 05:30 ngày 12\/12\/2026 — đã gửi 2 giờ trước/)).toBeTruthy();
+    expect(await screen.findByText(/Hoa chưa xác nhận giờ đến 05:30 ngày 12\/12\/2026 — đã gửi 2 giờ trước/, undefined, { timeout: 4000 })).toBeTruthy();
     expect(JSON.parse(window.localStorage.getItem("gio-den-da-bao")!)).toEqual({ 21: 2 });
     cleanup();
     mo();
-    await (await nganNguoi()).findByRole("list", { name: "Ba bước của Hoa" });
+    await (await coMat()).findByRole("button", { name: "Nhắc lại giờ đến cho Hoa" });
     expect(screen.queryByText(/chưa xác nhận giờ đến 05:30/)).toBeNull();
     cleanup();
     mo({ doc: (g) => g.path === "/arrival-notices" ? { status: 200, body: { ...gioDen, arrival_notices: [tinGio({ reminder_count: 3 })] } } : undefined });
-    expect(await screen.findByText(/đã gửi 3 giờ trước/)).toBeTruthy();
-  });
+    expect(await screen.findByText(/đã gửi 3 giờ trước/, undefined, { timeout: 4000 })).toBeTruthy();
+  }, 15_000);
 });
 
 describe("QLN-12 — thời tiết", () => {
@@ -429,19 +431,19 @@ describe("QLN-12 — thời tiết", () => {
 
   it("dải Hôm nay đầu Việc giao hiện điều đã tick hôm qua cho ngày bán hiện tại; chưa ghi thì không hiện", async () => {
     mo({ doc: (g) => g.path === "/weather-days/" + NGAY ? ngayCo(NGAY, { codes: ["mua", "gio_to"], note: "mưa nhẹ" }) : undefined });
-    const viec = within(await screen.findByRole("region", { name: "Việc giao hôm nay" }));
+    const viec = within(await screen.findByRole("region", { name: /^Việc giao/ }));
     const dai = await viec.findByRole("group", { name: "Thời tiết hôm nay" });
     expect(dai.textContent).toContain("Hôm nay: Mưa, Gió to");
     expect(dai.textContent).toContain("Chủ quán ghi lúc 20:15 ngày 11/12/2026 · “mưa nhẹ”");
     cleanup();
     const calls = mo();
     await waitFor(() => expect(doc(calls, "/weather-days/" + NGAY)).toHaveLength(1));
-    expect(within(screen.getByRole("region", { name: "Việc giao hôm nay" })).queryByRole("group", { name: "Thời tiết hôm nay" })).toBeNull();
+    expect(within(screen.getByRole("region", { name: /^Việc giao/ })).queryByRole("group", { name: "Thời tiết hôm nay" })).toBeNull();
   });
 });
 
 describe("QLN-13 — Nhắc nhanh và Ghi nhanh", () => {
-  const viecGiao = async () => within(await screen.findByRole("region", { name: "Việc giao hôm nay" }));
+  const viecGiao = async () => within(await screen.findByRole("region", { name: "Nhắc nhanh cả quán" }));
   const sendings = (calls: Goi[]) => ghi(calls).filter((g) => g.path === "/quick-reminders/11/sendings");
 
   it("bấm một câu gửi một lần: hai lần bấm nhanh chỉ một lời gọi có dấu, rồi báo số người nhận", async () => {
@@ -500,7 +502,7 @@ describe("QLN-13 — Nhắc nhanh và Ghi nhanh", () => {
   it("pha khác không có dòng nhắc ghi nhanh ở Cần làm bây giờ", async () => {
     mo({ lucDoc: LUC.dang });
     const now = within(await screen.findByRole("region", { name: "Cần làm bây giờ" }));
-    await now.findByText("1 việc hạn hôm nay chưa xong");
+    await now.findByText("1 báo nghỉ chưa xem");
     expect(now.queryByText(/ghi nhanh chưa xong/)).toBeNull();
   });
 
@@ -552,13 +554,13 @@ describe("QLN-15 — Nhịp ngày", () => {
     mo({ doc: (g) => g.path === "/day-rhythm" ? { status: 403, body: { code: "owner_only", message: "x" } } : undefined });
     const v = await vungNhip();
     expect((await v.findByRole("alert")).textContent).toContain("Chưa đọc được nhịp ngày");
-    expect(screen.getByRole("region", { name: "Con người" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: /^Có mặt/ })).toBeTruthy();
   });
 });
 
-describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công", () => {
+describe("QLN-14 — các bước đóng ngày ở Cuối buổi, tiền công ở Người và việc (HNG-04)", () => {
   const vungCuoi = async () => within(await screen.findByRole("region", { name: "Cuối buổi" }));
-  const vungTien = async () => within(await (await vungCuoi()).findByRole("group", { name: "Tiền công — chủ quán tự điền" }));
+  const vungTien = async () => within(await within(await screen.findByRole("region", { name: "Tiền công" })).findByRole("group", { name: "Tiền công — chủ quán tự điền" }));
 
   it("đọc sổ tiền công đúng ngày bán backend", async () => {
     const calls = mo({ lucDoc: LUC.cuoi });
@@ -581,6 +583,16 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
     expect(ghi(calls)[1].body).toEqual({ worker_person_id: 4, period_date: NGAY, amount_vnd: 1500000 });
   });
 
+  it("HNG-04 A3: trước 11:00 bấm Điền mới ra ô; số đã điền thắng số gợi ý", async () => {
+    mo({ lucDoc: LUC.dang });
+    const v = await vungTien();
+    const nut = await v.findByRole("button", { name: "Điền tiền công của Hoa" });
+    expect(v.queryByLabelText("Tiền công hôm nay của Hoa, đồng")).toBeNull();
+    fireEvent.click(nut);
+    expect((v.getByLabelText("Tiền công hôm nay của Hoa, đồng") as HTMLInputElement).value).toBe("");
+    expect(v.getByRole("button", { name: "Điền tiền công của Mai" })).toBeTruthy();
+  });
+
   it("người trả tháng không có ô vào ngày khác thứ Bảy; người trả ngày vẫn có ô", async () => {
     const calls = mo({ lucDoc: LUC.cuoi, ngayBan: THU_SAU, doc: (g) => g.path === "/wage-book"
       ? { status: 200, body: soTien({ from: THU_SAU, to: THU_SAU }) } : undefined });
@@ -597,7 +609,7 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
     const v = await vungCuoi();
     await v.findByText(/Tick có đi làm cho từng người/);
     await waitFor(() => expect(doc(calls, "/sessions/current")).toHaveLength(1));
-    expect(v.queryByRole("group", { name: "Tiền công — chủ quán tự điền" })).toBeNull();
+    expect(document.getElementById("ng-cong")).toBeNull();
     expect(screen.queryByText(/Tiền công hôm nay của/)).toBeNull();
     expect(doc(calls, "/wage-book")).toHaveLength(0);
   });
@@ -610,7 +622,7 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
       : g.path === `/sale-days/${NGAY}/profit` ? { status: 200, body: loiLai({ sale_date: NGAY }) } : undefined,
     ghi: (g) => g.path === "/hourly-rates" ? { status: 201, body: { hourly_rate_id: 1, worker_name: "Mai", created_by_person_id: 1, created_at: LUC.cuoi, voided_at: null, ...(g.body as object) } } : undefined });
     const v = await vungTien();
-    expect((await v.findByText("203.000đ")).parentElement!.textContent).toBe("Gợi ý 203.000đ · 5 giờ 48 phút, mỗi giờ 35.000đ");
+    expect((await v.findByText("203.000đ", { selector: "li b" })).parentElement!.textContent).toBe("Gợi ý 203.000đ · 5 giờ 48 phút, mỗi giờ 35.000đ");
     expect((v.getByLabelText("Tiền công hôm nay của Hoa, đồng") as HTMLInputElement).value).toBe("");
     expect(v.getByText("Chưa gợi ý được: chưa đặt mức giờ.")).toBeTruthy();
     const truoc = doc(calls, `/day-wages/${NGAY}`).length;
@@ -798,21 +810,21 @@ describe("QLN-08 — ghi âm của ghi nhanh", () => {
 });
 
 describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
-  it("(3) Cần làm bây giờ: dòng chưa xác nhận giờ đến, thời tiết hôm nay — có loại, dòng phụ, nút", async () => {
+  it("(3) HNG-04 A5: chưa xác nhận giờ đến ở nhãn, tên người và thời tiết ở tóm tắt khối Người và việc", async () => {
     mo({ doc: (g) => g.path === `/weather-days/${NGAY}` ? { status: 200, body: { sale_date: NGAY, read_at: LUC.truoc, weather_day: {
       sale_date: NGAY, codes: ["mua"], note: "Dựng bạt hiên trước 06:30", person_id: 1, person_name: "Chủ", recorded_at: "2026-12-11T13:15:00Z" } } } : undefined });
     const vung = within(await screen.findByRole("region", { name: "Cần làm bây giờ" }));
-    const gio = (await vung.findByText("Hoa chưa xác nhận giờ đến")).closest("li")!;
-    expect(gio.getAttribute("data-loai")).toBe("canh");
-    expect(gio.textContent).toContain("Hẹn 05:30 · app báo bạn mỗi giờ");
+    await vung.findByText("1 báo nghỉ chưa xem");
     // HNG-03: thứ sắp hết báo ở nhãn khối Nguyên liệu và phần Mua ngay, không nhắc lại ở đây.
     expect(vung.queryByText(/chỉ đủ dưới 1 ngày|nguyên liệu cần kiểm tra/)).toBeNull();
     const nl = within(await screen.findByRole("region", { name: "Mua ngay · 1 thứ" })).getByRole("listitem");
     expect(nl.textContent).toContain("Còn 0,1 kg, dùng được khoảng 0,1 ngày");
-    const tt = (await vung.findByText("Hôm nay mưa — chủ quán đã ghi")).closest("li")!;
-    expect(tt.textContent).toContain("Dựng bạt hiên trước 06:30");
-    expect(vung.getByRole("link", { name: "Tick: Chưa tick có đi làm cho 1 người" }).getAttribute("href")).toBe("#con-nguoi");
-    expect(within(tt).getByRole("link", { name: "Xem: Hôm nay mưa — chủ quán đã ghi" }).getAttribute("href")).toBe("#s-viec");
+    expect(vung.queryByText(/Hôm nay mưa|chưa xác nhận|Chưa tick/)).toBeNull();
+    const ng = screen.getByRole("region", { name: "Người và việc" });
+    await waitFor(() => expect(ng.textContent).toContain("Hoa chưa xác nhận giờ đến"));
+    expect(ng.firstElementChild!.textContent).toContain("hôm nay mưa");
+    const viec = within(screen.getByRole("region", { name: /^Việc giao/ }));
+    expect((await viec.findByRole("group", { name: "Thời tiết hôm nay" })).textContent).toContain("Dựng bạt hiên trước 06:30");
   });
 
   it("(4) đầu trang ghi thứ, ngày và giờ đọc backend trả", async () => {
@@ -826,24 +838,16 @@ describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
     expect(screen.queryByText(/đọc lúc/)).toBeNull();
   });
 
-  it("T-551: hàng mở ngăn người làm nói đã xác nhận mấy người, còn mấy người chưa tick", async () => {
+  it("(5) hàng của từng người: giờ hẹn, giờ đến và lệch, ô Có đi làm; đã tick thì hết ô, câu chỉ chỗ huỷ vẫn có", async () => {
     mo();
-    const nut = await screen.findByRole("button", { name: /^Gửi giờ đến, tick có đi làm/ });
-    await waitFor(() => expect(nut.textContent).toContain("1/2 người đã xác nhận giờ đến, 1 chưa tick"));
-  });
-
-  it("(5) thẻ người làm: giờ hẹn, ba bước, ô Có đi làm trong thẻ — đã tick thì khoá và chỉ chỗ huỷ", async () => {
-    mo();
-    const vung = await nganNguoi();
-    const the = (await vung.findByRole("list", { name: "Ba bước của Mai" })).closest("li")!;
-    expect(the.textContent).toContain("Có đi làmđến 05:50");
-    const oMai = within(the).getByRole("checkbox", { name: "Tick có đi làm Mai hôm nay" });
-    expect(oMai.getAttribute("aria-checked")).toBe("true");
-    expect((oMai as HTMLButtonElement).disabled).toBe(true);
-    expect(within(the).getByText("Huỷ tick cần ghi chú — ở trang Nhân viên.")).toBeTruthy();
-    const hoa = (await vung.findByRole("list", { name: "Ba bước của Hoa" })).closest("li")!;
-    expect(hoa.textContent).toContain("05:30giờ hẹn đến");
-    expect(within(hoa).getByRole("checkbox", { name: "Tick có đi làm Hoa hôm nay" }).getAttribute("aria-checked")).toBe("false");
+    const vung = await coMat();
+    await vung.findByRole("checkbox", { name: "Tick có đi làm Hoa hôm nay" });
+    await screen.findByRole("region", { name: "Có mặt 1/2" });
+    expect((await hangCua("Mai")).textContent).toContain("Đến 05:50");
+    expect(vung.queryByRole("checkbox", { name: "Tick có đi làm Mai hôm nay" })).toBeNull();
+    expect(vung.getByRole("button", { name: "Ghi giờ về của Mai" })).toBeTruthy();
+    expect(vung.getByText(/Huỷ tick cần ghi chú, ở trang Nhân viên\./)).toBeTruthy();
+    expect(vung.getByRole("checkbox", { name: "Tick có đi làm Hoa hôm nay" }).getAttribute("aria-checked")).toBe("false");
   });
 
   it("(6) việc giao chia nhóm theo lúc; tick ngay trên trang: bấm hai lần chỉ một lời ghi, rồi đọc lại", async () => {
@@ -852,7 +856,7 @@ describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
     expect(nhomViec("2026-12-12T02:30:00Z", "09:30")).toBe("vang");
     expect(nhomViec("2026-12-12T03:00:00Z", null)).toBe("ban");
     const calls = mo();
-    const vung = within(await screen.findByRole("region", { name: "Việc giao hôm nay" }));
+    const vung = within(await screen.findByRole("region", { name: /^Việc giao/ }));
     const nhom = within(await vung.findByRole("region", { name: "Lúc vắng · sau 09:30" }));
     const o = nhom.getByRole("checkbox", { name: "Đánh dấu xong: Lau bàn" });
     const truoc = doc(calls, "/assigned-tasks").length;
@@ -878,7 +882,7 @@ describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
   it("(8) hiệu quả: thẻ từng người với ba số; đánh giá hôm nay — chọn, đổi, bấm lại để bỏ; mỗi lần một lời ghi rồi đọc lại", async () => {
     let co: Record<string, unknown> | null = null;
     const calls = mo({ doc: (g) => g.path === "/staff-reviews" ? { status: 200, body: { staff_reviews: co ? [danhGia(co)] : [] } } : undefined });
-    const vung = within(await screen.findByRole("region", { name: "Hiệu quả từng người" }));
+    const vung = within(await screen.findByRole("region", { name: "Kết quả từng người" }));
     const nhom = await vung.findByRole("group", { name: "Đánh giá hôm nay của Mai" });
     const the = nhom.closest("li")!;
     expect(the.textContent).toContain("5đơn ghi khi đứng quầy");

@@ -6,7 +6,7 @@ import type { components } from "@/lib/api/schema";
 
 import { TrangHomNay } from "./_components/hom-nay";
 import { MO_SAN, PHAN_CUA_KHOI, SAU_KHOI } from "./_components/mo-san";
-import { bang, DANG_BAN, dem, dongLai, HET_GIO, loiLai, LOI, mo, nhanSu, soKy, tongKet, tongQuan } from "./tong-quan.test-utils";
+import { bang, cong, DANG_BAN, dem, dongLai, hen, HET_GIO, loiLai, LOI, mo, nhanSu, soKy, tongKet, tongQuan } from "./tong-quan.test-utils";
 
 type K = components["schemas"];
 
@@ -87,11 +87,14 @@ describe("A3 — ẩn không gỡ", () => {
   });
 
   it("số tiền công đang gõ còn nguyên", async () => {
+    // Khối này ẩn sẵn sau giờ bán; mở phần Tiền công thì ô điền mở sẵn.
     luc(HET_GIO, { "/wage-book": { from: "2026-10-19", to: "2026-10-19", people: [{ person_id: 3, display_name: "Anh Hùng", pay_rhythm: "theo_ngay" }], entries: [], read_at: HET_GIO } });
+    await daDoc();
+    fireEvent.click(nut("Người và việc"));
     const o = await screen.findByRole<HTMLInputElement>("textbox", { name: /Anh Hùng/ });
     fireEvent.change(o, { target: { value: "250000" } });
-    fireEvent.click(screen.getByRole("button", { name: "Ẩn Cuối buổi, ngày mai" }));
-    fireEvent.click(screen.getByRole("button", { name: "Hiện Cuối buổi, ngày mai" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ẩn Người và việc" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hiện Người và việc" }));
     expect(screen.getByRole("textbox", { name: /Anh Hùng/ })).toBe(o);
     expect(o.value).toBe("250000");
   });
@@ -156,14 +159,14 @@ describe("A4 — mở sẵn theo lúc của ngày, đặt một lần", () => {
 });
 
 describe("A5 — phần chưa mở thì chưa gọi cửa riêng của nó", () => {
-  it("lúc đang bán không đọc đánh giá; mở phần Hiệu quả từng người mới đọc; nhãn và tóm tắt vẫn đủ số", async () => {
+  it("lúc đang bán không đọc đánh giá; mở phần Kết quả từng người mới đọc; nhãn và tóm tắt vẫn đủ số", async () => {
     const goi = luc(DANG_BAN, { "/owner-period-summary": tongKet({ current: soKy({ staff: [nhanSu(2, { display_name: "Chị Lan" })] }) }), "/staff-reviews": { staff_reviews: [] } });
     await daDoc();
     await waitFor(() => expect(matNgoai("Người và việc")).toMatch(/Thiếu 2 người.*2\/3 có mặt · việc giao xong 1\/2/));
     expect(dem(goi, "/staff-reviews")).toHaveLength(0);
     fireEvent.click(nut("Người và việc"));
     expect(dem(goi, "/staff-reviews")).toHaveLength(0);
-    fireEvent.click(nut("Hiệu quả từng người"));
+    fireEvent.click(nut("Kết quả từng người"));
     await waitFor(() => expect(dem(goi, "/staff-reviews")).toHaveLength(1));
   });
 });
@@ -175,9 +178,9 @@ describe("A6 — lối nhảy dẫn tới chỗ đang hiện", () => {
       suggested_quantity: "6", unit_price_vnd: null, estimated_cost_vnd: null } as K["OwnerPeriodSummary"]["supply"][number];
     luc(LUC[pha], { "/owner-period-summary": tongKet({ supply: [thit], unreconciled_dates: ["2026-10-18"] }) });
     await waitFor(() => expect(matNgoai("Nguyên liệu")).toContain("Nên kiểm tra Thịt"));
-    await screen.findByText(/^Chưa tick có đi làm/);
+    await waitFor(() => expect(matNgoai("Người và việc")).toContain("có mặt"));
     const neo = [...new Set([...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute("href")!))];
-    expect(neo.length).toBeGreaterThan(2);
+    expect(neo.length).toBeGreaterThan(1);
     for (const h of neo) {
       // Tìm theo chữ, không theo vai: tính tên của mọi nút trên trang đầy đủ rất chậm, lặp theo từng neo thì hết giờ.
       if (!screen.queryByText("Ẩn cả 6 khối")) fireEvent.click(screen.getByText("Hiện cả 6 khối"));
@@ -223,6 +226,30 @@ describe("A8 — ẩn cả sáu khối vẫn thấy cờ", () => {
     expect(matNgoai("Người và việc")).toContain("POS chưa khai số người đang làm");
   });
 
+  describe("người: nhãn lấy cờ đầu tiên đúng, cờ bị che thì ở tóm tắt (HNG-04 A5)", () => {
+    const DU = { shortages: { ...tongQuan().shortages, workers: { status: "available" as const, name: "Thiếu người" as const, worker_count: 3, minimum_workers: 3, short: false, missing_workers: 0 } } };
+    const nguoi = { "/staff-profiles": { staff_profiles: [{ person_id: 2, display_name: "Chị Lan" }, { person_id: 3, display_name: "Anh Hùng" }] } };
+    const tin = { "/arrival-notices": { arrival_notices: [hen(3, "2026-10-18T22:30:00Z", { confirmed_at: null })] } };
+    const so = (entries: unknown[]) => ({ "/wage-book": { from: "2026-10-19", to: "2026-10-19", people: [{ person_id: 2, display_name: "Chị Lan", pay_rhythm: "theo_ngay" }], entries, read_at: HET_GIO } });
+    const dong = { wage_entry_id: 1, worker_person_id: 2, worker_name: "Chị Lan", period_kind: "ngay", period_date: "2026-10-19", amount_vnd: 1, voided_at: null };
+    const lan = { "/attendance-days": { attendance_days: [cong(2, "2026-10-18T22:24:00Z")] } }, caHai = { "/attendance-days": { attendance_days: [cong(2, "2026-10-18T22:24:00Z"), cong(3, "2026-10-18T22:24:00Z")] } };
+    const ca: [string, string, string, Record<string, unknown>, object, string][] = [
+      ["thiếu người đứng trước chưa tick", DANG_BAN, "Thiếu 2 người", lan, {}, "1/2 có mặt"],
+      ["trước giờ mở, chưa xác nhận", TRUOC, "1 chưa xác nhận", { ...tin, ...lan }, DU, "Anh Hùng chưa xác nhận giờ đến"],
+      ["đang bán, chưa tick", DANG_BAN, "Chưa tick 1", { ...tin, ...lan }, DU, "1/2 có mặt"],
+      ["hết giờ, chưa tick che tiền công", HET_GIO, "Chưa tick 1", { ...so([]), ...lan }, DU, "Còn 1 người chưa điền tiền công"],
+      ["hết giờ, chưa điền tiền công", HET_GIO, "Điền tiền công", { ...so([]), ...caHai }, DU, "2/2 có mặt"],
+      ["đang bán thì chưa nhắc tiền công", DANG_BAN, "Đủ 3 người", { ...so([]), ...caHai }, DU, "2/2 có mặt"],
+      ["hết giờ, điền đủ", HET_GIO, "Đủ 3 người", { ...so([dong]), ...caHai }, DU, "2/2 có mặt"],
+    ];
+    it.each(ca)("%s", async (_ten, read_at, nhan, doi, tq, tom) => {
+      luc(read_at, { ...nguoi, ...doi, "/owner-overview": tongQuan({ read_at, ...tq }) });
+      await anHet();
+      await waitFor(() => { const m = matNgoai("Người và việc"); expect(m).toContain(nhan); expect(m).toContain(tom); });
+      expect(khoi("Người và việc").querySelectorAll("h2 ~ span").length).toBeLessThanOrEqual(1);
+    });
+  });
+
   it("bán hàng: món tại quán, đơn giao còn thiếu, chưa nhập số tối thiểu", async () => {
     luc(DANG_BAN, { "/owner-overview": tongQuan({ missing_portions: { status: "available", read_at: DANG_BAN, rows: [phan("in_store", "Trứng", 5), phan("online", "Giò", 3)] },
       sales_progress: { status: "unavailable", name: "Tiến độ bán", reason: "daily_minimum_missing" } }) });
@@ -265,9 +292,10 @@ describe("A8 — ẩn cả sáu khối vẫn thấy cờ", () => {
   });
 
   it("không cờ nào bật thì tóm tắt không có câu cờ nào", async () => {
-    luc(DANG_BAN, { "/owner-overview": tongQuan({ missing_portions: { status: "available", read_at: DANG_BAN, rows: [] } }), "/service-board": bang({ sessions: [] }) });
+    luc(DANG_BAN, { "/owner-overview": tongQuan({ missing_portions: { status: "available", read_at: DANG_BAN, rows: [] } }), "/service-board": bang({ sessions: [] }), "/arrival-notices": { arrival_notices: [] } });
     await anHet();
     await waitFor(() => expect(matNgoai("Lời lãi")).toContain("Lãi 1.499.998 đ"));
+    await waitFor(() => expect(matNgoai("Người và việc")).toContain("có mặt"));
     expect(document.querySelectorAll("[data-tom] [data-co]")).toHaveLength(0);
   });
 });

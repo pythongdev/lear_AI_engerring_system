@@ -1,5 +1,5 @@
 "use client";
-// QLN-13 (work/backlog_done/backlog-quan-ly-ngay.md): *Nhắc nhanh cho cả quán* (`NhacNhanh`) trong khối Việc giao. Sổ câu do chủ quán
+// QLN-13 (work/backlog_done/backlog-quan-ly-ngay.md): *Nhắc nhanh cả quán* (`NhacNhanh`), một phần của khối *Người và việc* từ HNG-04. Sổ câu do chủ quán
 // soạn, máy không sinh câu (shop-facts §8.12 điểm 4 (a)). Bấm một câu gửi một lượt tới mọi người làm (ADR-163 điểm 4):
 // một lần bấm một lời gọi; chưa rõ kết quả thì giữ dấu để *Gửi lại* đúng lượt ấy, backend không tạo tin trùng.
 
@@ -23,7 +23,6 @@ export function NhacNhanh() {
   const [dangGui, setDangGui] = useState(false);
   // Chặn bấm lặp ngay trong cùng lượt sự kiện: state chỉ đổi sau lần vẽ lại.
   const chot = useRef(false);
-  const tieuDe = useId();
 
   async function guiCau(cau: CauNhac, dauCu?: string) {
     if (chot.current) return;
@@ -43,12 +42,7 @@ export function NhacNhanh() {
   }
 
   const cau = q.data?.reminders ?? [];
-  return <div role="group" aria-labelledby={tieuDe} data-component="NhacNhanh" className="space-y-3 border-t pt-3">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 id={tieuDe} className="text-base font-semibold">Nhắc nhanh cho cả quán</h3>
-      <Button variant="outline" className="min-h-11" aria-pressed={sua} onClick={() => { setSua(!sua); setBao(""); setLoi(""); }}>
-        {sua ? "Xong sửa" : "Sửa danh sách"}</Button>
-    </div>
+  return <div role="group" aria-label="Nhắc nhanh cho cả quán" data-component="NhacNhanh" className="space-y-3">
     {q.isPending && q.fetchStatus !== "idle" && <p role="status" className="text-sm text-muted-foreground">Đang đọc câu nhắc…</p>}
     {q.isError && <p role="alert" className="text-sm">Chưa đọc được câu nhắc. {loiDocHomNay(q.error)}</p>}
     {sua ? <SuaDanhSach cau={cau} />
@@ -63,6 +57,7 @@ export function NhacNhanh() {
         onClick={() => void guiCau(chuaRo.cau, chuaRo.dau)}>Gửi lại</Button>}
     </div>}
     {bao && <p role="status" className="text-sm">{bao}</p>}
+    <Button variant="outline" className="min-h-11" aria-pressed={sua} onClick={() => { setSua(!sua); setBao(""); setLoi(""); }}>{sua ? "Xong sửa" : "Sửa danh sách"}</Button>
     <p className="text-sm text-muted-foreground">Danh sách do chủ quán soạn; máy không tự sinh câu. Bấm một câu để gửi vào hộp tin của mọi người làm, kể cả người hôm nay nghỉ.</p>
   </div>;
 }

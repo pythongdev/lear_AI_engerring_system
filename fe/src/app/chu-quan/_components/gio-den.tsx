@@ -93,14 +93,15 @@ type Dong = { chon: boolean; gio: string; ve: string | null; dau: string | null;
 const GIO_HOP_LE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Ngăn *Gửi giờ đến*: chọn ngày (hôm nay · mai), tick người, giờ đến và giờ về nếu hẹn; một người một lời gọi. */
-export function HopGuiGioDen({ ngayBan, nguoi, baoNghi, bao, bieuTuong = false }: {
+export function HopGuiGioDen({ ngayBan, nguoi, baoNghi, bao, cho }: {
   ngayBan: string; nguoi: Nguoi[]; baoNghi: BaoNghi[]; bao: (s: string) => void;
-  /** QLN-17: nút ở đầu trang chỉ có biểu tượng (bản thiết kế), kèm nhãn đọc được. */
-  bieuTuong?: boolean;
+  /** Ngày chọn sẵn khi mở; trong hộp vẫn đổi được. */
+  cho: "nay" | "mai";
 }) {
   const [mo, setMo] = useState(false);
   const mai = congNgay(ngayBan, 1);
-  const [ngay, setNgay] = useState(mai);
+  const dau = cho === "nay" ? ngayBan : mai;
+  const [ngay, setNgay] = useState(dau);
   const tin = useTinGioDen(mo ? ngay : undefined);
   const song = tinSong(tin.data?.arrival_notices ?? []);
   const [dong, setDong] = useState<Record<number, Dong>>({});
@@ -145,12 +146,10 @@ export function HopGuiGioDen({ ngayBan, nguoi, baoNghi, bao, bieuTuong = false }
 
   return <Dialog open={mo} onOpenChange={(m) => {
     if (dangGui) return;
-    if (m) { setNgay(mai); setDong({}); }
+    if (m) { setNgay(dau); setDong({}); }
     setMo(m);
   }}>
-    <DialogTrigger asChild>{bieuTuong
-      ? <Button variant="outline" className="size-11" aria-label="Gửi giờ đến cho người làm"><Send aria-hidden="true" /></Button>
-      : <Button variant="outline" className="min-h-11"><Send aria-hidden="true" />Gửi giờ đến</Button>}</DialogTrigger>
+    <DialogTrigger asChild><Button variant="outline" className="min-h-11"><Send aria-hidden="true" />Gửi giờ đến {cho === "nay" ? "hôm nay" : "ngày mai"}</Button></DialogTrigger>
     <DialogContent data-component="HopGuiGioDen" className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
       <DialogTitle>Gửi giờ đến</DialogTitle>
       <DialogDescription>Mỗi người nhận một tin trong hộp tin và bấm Xác nhận. Giờ về để trống được. Gửi lại cho cùng người cùng ngày thì tin mới thay tin cũ.</DialogDescription>
