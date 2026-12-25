@@ -380,7 +380,11 @@ tiết, nên lời sau thay lời trước (ADR-184 điểm 6).
   Test.
 - A5 — Khối ẩn: tóm tắt có tổng, phần trăm đổi, số đề xuất và số ngày chưa đối soát. Ax-1…Ax-4.
 
-**Phiên.** L1 · Sonnet high, sau HNG-08. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau HNG-08. **Nhận việc.** Claude Opus 5.6, nhánh `HNG`, gốc `037b1ca9`.
+
+**Đã làm 2026-12-25.** R4 và R5 nay mở phần *Người làm*, nơi câu nêu ngày thiếu đứng đầu; bảng từng ngày ở ngăn ngay trong phần ấy. Biểu tượng trước tên phần làm cho mọi
+phần của trang ở bước này. Bằng chứng: A1, A2, A3 (R4), A4 ở `tong-ket-ky.test.tsx`; đích của R1, R2, R3, R4, R6 ở `tong-ket-ky-de-xuat.test.tsx`; A5 ở `sau-khoi.test.tsx`; phần
+nguyên liệu không có tiền ở `tong-ket-ky-nguyen-lieu.test.tsx`. Đo ở 320 · 360 · 390 · 1280 px bằng `KHOI=ky TEN=n9 node ../lean_wt/_claude_logs/HNG/phan.mjs`: không tràn.
 
 <a id="hng-10"></a>
 ## HNG-10 — Nghiệm thu so với bản mẫu, đóng lane

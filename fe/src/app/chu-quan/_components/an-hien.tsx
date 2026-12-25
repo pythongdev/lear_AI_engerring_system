@@ -5,7 +5,9 @@
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useIsFetching } from "@tanstack/react-query";
-import { ChevronDown } from "lucide-react";
+import {
+  Armchair, Box, ChartNoAxesColumn, ChevronDown, CircleCheck, Clock, Coins, Lightbulb, ListChecks, Moon, Pencil, Plus, Send, ShoppingCart, Store, Sun, User, type LucideIcon,
+} from "lucide-react";
 import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,13 @@ export function useNgayBan() {
   const khung = useContext(KhungCtx), tu = useTongQuan().data?.sale_date;
   return khung ? khung.ngay : tu;
 }
+
+/** Hình của từng phần, theo bản mẫu; chỉ để nhận ra phần, chữ mới mang nghĩa (HNG-09). */
+const HINH: Record<string, LucideIcon> = {
+  "nl-gap": ShoppingCart, "nl-them": Plus, "nl-du": CircleCheck, "nl-tien": Coins, "ng-mat": User, "ng-viec": ListChecks, "ng-cong": Coins, "ng-nhac": Send, "ng-hq": ChartNoAxesColumn,
+  "ban-ban": Armchair, "ban-thu": Store, "ban-gio": Clock, "cuoi-dong": Moon, "cuoi-mai": Sun, "cuoi-ghi": Pencil,
+  "ky-kenh": Store, "ky-mon": ChartNoAxesColumn, "ky-nguoi": User, "ky-nl": Box, "ky-ds": CircleCheck, "ky-dx": Lightbulb,
+};
 
 const khoiCua = (phan: string) => SAU_KHOI.find((k) => k === phan || PHAN_CUA_KHOI[k].includes(phan));
 /** Khối và phần phải mở để thấy được một neo; `null` là neo không thuộc sáu khối. */
@@ -127,12 +136,13 @@ export function NutCaSauKhoi({ luc }: { luc?: ReactNode }) {
 }
 
 /** Hàng đầu của khối hay phần: tên, nhãn, tóm tắt, nút Ẩn/Hiện. Chạm chỗ trống cũng đổi; bàn phím và trình đọc màn hình dùng nút. */
-function HangDau({ cap, idTen, ten, nhan, tom, mo, doi, vung }: {
-  cap: 2 | 3; idTen: string; ten: string; nhan?: ReactNode; tom?: ReactNode; mo: boolean; doi: () => void; vung: string;
+function HangDau({ cap, Hinh, idTen, ten, nhan, tom, mo, doi, vung }: {
+  cap: 2 | 3; Hinh?: LucideIcon; idTen: string; ten: string; nhan?: ReactNode; tom?: ReactNode; mo: boolean; doi: () => void; vung: string;
 }) {
   const The = cap === 2 ? "h2" : "h3";
   return <div className={cn("flex cursor-pointer items-center gap-3 px-3", cap === 2 ? "py-3" : "min-h-15 py-2")}
     onClick={(e) => { if (!(e.target as Element).closest("button, a, input, label")) doi(); }}>
+    {Hinh && <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-muted"><Hinh className="size-4" /></span>}
     <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <The id={idTen} tabIndex={-1} className={cn("font-semibold outline-none focus-visible:underline", cap === 2 ? "text-xl" : "text-base")}>{ten}</The>{nhan}
@@ -172,7 +182,7 @@ export function PhanGap({ id, ma, ten, nhan, tom, children }: { id: string; ma: 
   const [daHien, setDaHien] = useState(hien);
   if (hien && !daHien) setDaHien(true);
   return <section id={id} data-phan={id} data-component={ma} aria-labelledby={`${idTen}-ten`} className="min-w-0 scroll-mt-2">
-    <HangDau cap={3} idTen={`${idTen}-ten`} ten={ten} nhan={nhan} tom={mo ? undefined : tom} mo={mo} doi={() => khung?.doi(id, !mo)} vung={`${idTen}-than`} />
+    <HangDau cap={3} Hinh={HINH[id]} idTen={`${idTen}-ten`} ten={ten} nhan={nhan} tom={mo ? undefined : tom} mo={mo} doi={() => khung?.doi(id, !mo)} vung={`${idTen}-than`} />
     <div id={`${idTen}-than`} hidden={!mo}>{daHien && children}</div>
   </section>;
 }

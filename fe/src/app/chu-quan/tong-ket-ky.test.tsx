@@ -249,25 +249,59 @@ describe("TQ-09 — tổng kết theo kỳ trên Quản lý hôm nay", () => {
     expect(within(vungKy()).queryAllByText(/Hôm nay mới tính tới 08:40\./)).toHaveLength(co ? 1 : 0);
   });
 
-  it("A2, A4: các mục đúng thứ tự v3; ngăn Số người từng ngày mở từ mục Người làm và từ đề xuất R4", async () => {
-    voiBackend(() => ({ status: 200, body: tongKet({
-      staffing_days: [{ sale_date: "2024-02-07", minimum_workers: 3, declared_workers: 2 }],
-      proposals: [{ rule_code: "R4", params: { group_codes: [], supply_item_ids: [], dates: ["2024-02-07"] } }],
-    }) }));
+  const R4 = { staffing_days: [{ sale_date: "2024-02-07", minimum_workers: 3, declared_workers: 2 }], unreconciled_dates: ["2024-02-06"],
+    supply: [{ supply_item_id: 1, name: "Bột gạo", purchase_unit: "kg", purchased_in_period: "20", used_in_period: "0", balance: "7.5", check_reminder: false,
+      usage_estimate: { status: "ready", usage_days: 7, used_in_window: "21", days_left: "2.5" }, target_days: 3, target_days_is_default: true, suggested_quantity: "1.5", unit_price_vnd: null, estimated_cost_vnd: null }],
+    proposals: [{ rule_code: "R4", params: { group_codes: [], supply_item_ids: [], dates: ["2024-02-07"] } }] } as Partial<TongKet>;
+  const nutPhan = (id: string) => document.getElementById(id)!.querySelector<HTMLButtonElement>("button[aria-expanded]")!;
+
+  it("HNG-09 A1, A2: số chính luôn hiện; sáu phần gập đúng thứ tự, mỗi phần một dòng tóm tắt không có phần trăm hay tiền nguyên liệu", async () => {
+    voiBackend(() => ({ status: 200, body: tongKet({ ...R4, current: { ...tongKet().current, order_count: 3, people: 2, work_days: 5,
+      staff: [{ person_id: 4, display_name: "Chị Hoa", worked: true, work_days: 5, counter_orders: 9, deliveries: 1, cancellations: 0, refunds: 0 }],
+      best_sellers: { items: [{ menu_item_id: 1, name: "Suất trứng", quantity: 1240, is_portion: true }], combos: [] } } }) }));
     await screen.findByText(/07\/02\/2024 · so với/);
     const ky = within(vungKy());
-    expect(ky.getAllByRole("region").map((v) => v.id)).toEqual(["ky-doanh-thu", "ky-kenh", "ky-ban-chay", "ky-nguoi-lam", "ky-doi-soat", "ky-de-xuat"]);
-    expect(vungKy().querySelector("details")).toBeNull();
-    for (const ten of ["Số người từng ngày", "Xem số người từng ngày"]) {
-      const nut = ky.getByRole("button", { name: ten });
-      nut.focus();
-      fireEvent.click(nut);
-      const ngan = screen.getByRole("dialog", { name: "Số người từng ngày" });
-      expect(within(ngan).getByText("Khai ít hơn số tối thiểu")).toBeTruthy();
-      fireEvent.click(within(ngan).getByRole("button", { name: "Đóng" }));
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-      expect(document.activeElement).toBe(nut);
-    }
+    expect(ky.getByRole("region", { name: "Tiền bán trong kỳ" })).toBeTruthy();
+    expect(ky.getByRole("list", { name: "Đơn và ngày công trong kỳ" }).textContent).toMatch(/^Đơn3.*Ngày công5.*Tiền mỗi công/);
+    const phan = [...vungKy().querySelectorAll<HTMLElement>("[data-phan]")];
+    expect(phan.map((p) => [p.id, nutPhan(p.id).getAttribute("aria-expanded"), p.querySelector("h3")!.textContent, p.querySelector("[data-tom]")!.textContent!.replace(/\u00a0/g, " ")])).toEqual([
+      ["ky-kenh", "false", "Theo kênh bán", "Tại bàn 0 đ"], ["ky-mon", "false", "Món bán chạy", "Suất trứng, 1.240 suất"], ["ky-nguoi", "false", "Người làm", "5 ngày công của 2 người"],
+      ["ky-nl", "false", "Nguyên liệu nhập và dùng", "1 thứ đã nhập, 0 thứ đã dùng"], ["ky-ds", "false", "Chưa đối soát 1 ngày", "06/02"],
+      ["ky-dx", "false", "Đề xuất · 1", "1 ngày số người POS khai ít hơn số tối thiểu"],
+    ]);
+  });
+
+  it("HNG-09 A2, A3: đề xuất R4 mở phần Người làm và đưa focus tới đó; ngăn Số người từng ngày mở từ phần ấy, đóng thì focus về nút", async () => {
+    voiBackend(() => ({ status: 200, body: tongKet(R4) }));
+    await screen.findByText(/07\/02\/2024 · so với/);
+    fireEvent.click(nutPhan("ky-dx"));
+    fireEvent.click(within(vungKy()).getByRole("link", { name: "Xem người làm" }));
+    const nguoi = document.getElementById("ky-nguoi")!;
+    await waitFor(() => expect(document.activeElement).toBe(nguoi.querySelector("h3")));
+    expect(nutPhan("ky-nguoi").getAttribute("aria-expanded")).toBe("true");
+    const nut = within(nguoi).getByRole("button", { name: "Số người từng ngày" });
+    nut.focus();
+    fireEvent.click(nut);
+    const ngan = screen.getByRole("dialog", { name: "Số người từng ngày" });
+    expect(within(ngan).getByText("Khai ít hơn số tối thiểu")).toBeTruthy();
+    fireEvent.click(within(ngan).getByRole("button", { name: "Đóng" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(nut);
+  });
+
+  it("HNG-09 A4: đổi kỳ không đóng phần đang mở; kỳ mới lỗi thì giữ kỳ cũ và nói đúng khoảng ngày đang hiện", async () => {
+    let loi = false;
+    voiBackend(() => loi ? { status: 500, body: { code: "internal_error" } } : { status: 200, body: tongKet(R4) });
+    await screen.findByText(/07\/02\/2024 · so với/);
+    fireEvent.click(nutPhan("ky-ds"));
+    fireEvent.click(screen.getByRole("button", { name: "Tháng này" }));
+    await waitFor(() => expect(within(vungKy()).queryByText("Đang cập nhật…")).toBeNull());
+    expect(nutPhan("ky-ds").getAttribute("aria-expanded")).toBe("true");
+    loi = true;
+    act(() => { focusManager.setFocused(false); focusManager.setFocused(true); });
+    expect((await within(vungKy()).findByRole("alert")).textContent).toContain("Đang hiện kỳ 07/02/2024 – 07/02/2024.");
+    expect(nutPhan("ky-ds").getAttribute("aria-expanded")).toBe("true");
+    expect(within(vungKy()).getByRole("link", { name: "06/02/2024" })).toBeTruthy();
   });
 
   it("lỗi /owner-period-summary không che phần Bàn đang ăn", async () => {

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
-import { KhoiDoanhThuKy, KhoiDoiSoatKy } from "./_components/khoi-doanh-thu-ky";
+import { KhoiDoanhThuKy, KhoiDoiSoatKy, KhoiKenhKy, KhoiMonKy } from "./_components/khoi-doanh-thu-ky";
 import { KhoiNguoiLamKy, NganSoNguoiKy } from "./_components/khoi-nguoi-lam-ky";
 import { chuPhanTram, phanTramDoi } from "./_components/phan-tram-doi";
 
@@ -35,7 +35,7 @@ function tongKet(p: Partial<TongKet> = {}): TongKet {
 }
 
 function bay(data: TongKet) {
-  render(<><KhoiDoanhThuKy data={data} /><KhoiNguoiLamKy data={data} /><KhoiDoiSoatKy data={data} /></>);
+  render(<><KhoiDoanhThuKy data={data} /><KhoiKenhKy data={data} /><KhoiMonKy data={data} /><KhoiNguoiLamKy data={data} moSoNguoi={() => {}} /><KhoiDoiSoatKy data={data} /></>);
 }
 function bayNgan(data: TongKet) {
   render(<NganSoNguoiKy data={data} khoang="05/02/2024 – 07/02/2024" dong={() => {}} />);
@@ -149,14 +149,13 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
     expect(doiSoat.getAllByRole("link").map((a) => a.getAttribute("href")))
       .toEqual(["/chu-quan/tong-ket?ngay=2024-02-06", "/chu-quan/tong-ket?ngay=2024-02-07"]);
     const lienKet = within(screen.getByRole("region", { name: /Tiền bán trong kỳ/ })).getByRole("link", { name: "Doanh thu kỳ chưa chắc: 2 ngày chưa đối soát." });
-    expect(lienKet.getAttribute("href")).toBe("#ky-doi-soat");
+    expect(lienKet.getAttribute("href")).toBe("#ky-ds");
   });
 
-  it("TQ3-05: không khối gập nào; mục có cờ backend mang chữ Cần chú ý", () => {
+  it("mục có cờ backend mang chữ Cần chú ý; R4 nêu ngày ngay đầu phần Người làm", () => {
     bay(tongKet({ unreconciled_dates: ["2024-02-06"], proposals: [{ rule_code: "R4", params: { group_codes: [], supply_item_ids: [], dates: ["2024-02-05"] } }] }));
-    expect(document.querySelector("details")).toBeNull();
-    expect(Array.from(document.querySelectorAll("[data-can-chu-y]")).map((e) => e.id)).toEqual(["ky-nguoi-lam", "ky-doi-soat"]);
-    for (const e of document.querySelectorAll<HTMLElement>("[data-can-chu-y]")) expect(within(e).getByText("Cần chú ý")).toBeTruthy();
+    expect(screen.getAllByText("Cần chú ý").map((e) => e.closest("section")!.id)).toEqual(["ky-nguoi", "ky-ds"]);
+    expect(within(document.getElementById("ky-nguoi")!).getByText("1 ngày số người POS khai ít hơn số tối thiểu: 05/02/2024.")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Chưa đối soát 1 ngày" })).toBeTruthy();
   });
 

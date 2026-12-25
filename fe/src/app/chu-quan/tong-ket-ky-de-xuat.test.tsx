@@ -1,12 +1,12 @@
 // TQ-12, bày lại ở TQ3-05: đề xuất R1–R6 ghép câu từ rule_code + params, không mang người, mỗi câu
 // bấm được tới khối chứa con số căn cứ (ADR-149 điểm 9 và Sửa đổi 2026-12-03).
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
-import { KhoiDeXuatKy } from "./_components/khoi-de-xuat-ky";
-import { KhoiDoanhThuKy, KhoiDoiSoatKy } from "./_components/khoi-doanh-thu-ky";
+import { KhoiDeXuatKy, tomDeXuat } from "./_components/khoi-de-xuat-ky";
+import { KhoiDoanhThuKy, KhoiDoiSoatKy, KhoiKenhKy } from "./_components/khoi-doanh-thu-ky";
 import { KhoiNguoiLamKy } from "./_components/khoi-nguoi-lam-ky";
 import { NguyenLieuNgay } from "./_components/nguyen-lieu-ngay";
 import { KhoiNguyenLieu } from "./_components/sau-khoi";
@@ -50,18 +50,17 @@ function tongKet(p: Partial<TongKet> = {}): TongKet {
   };
 }
 
-const moSoNguoi = vi.fn();
 function bayCaTrang(data: TongKet) {
   render(<ApiProvider fetch={async (r: Request) => new Response(JSON.stringify(data), { status: r.url.includes("/owner-period-summary") ? 200 : 500, headers: { "content-type": "application/json" } })}>
-    <KhoiDoanhThuKy data={data} /><KhoiNguyenLieu><NguyenLieuNgay /></KhoiNguyenLieu>
-    <KhoiNguoiLamKy data={data} /><KhoiDoiSoatKy data={data} /><KhoiDeXuatKy data={data} moSoNguoi={moSoNguoi} />
+    <KhoiDoanhThuKy data={data} /><KhoiKenhKy data={data} /><KhoiNguyenLieu><NguyenLieuNgay /></KhoiNguyenLieu>
+    <KhoiNguoiLamKy data={data} moSoNguoi={() => {}} /><KhoiDoiSoatKy data={data} /><KhoiDeXuatKy data={data} />
   </ApiProvider>);
 }
 
 describe("đề xuất trong kỳ", () => {
   it("không luật nào bật ⇒ có chữ, vẫn có nhãn gợi ý", () => {
-    render(<KhoiDeXuatKy data={tongKet()} moSoNguoi={moSoNguoi} />);
-    const khoi = within(screen.getByRole("region", { name: "Đề xuất trong kỳ" }));
+    render(<KhoiDeXuatKy data={tongKet()} />);
+    const khoi = within(screen.getByRole("region", { name: /^Đề xuất · / }));
     expect(khoi.getByText("Không có đề xuất nào trong kỳ này.")).toBeTruthy();
     expect(khoi.getByText("Gợi ý, chủ quán quyết.")).toBeTruthy();
   });
@@ -75,29 +74,33 @@ describe("đề xuất trong kỳ", () => {
       dx("R5", { dates: ["2024-02-06", "2024-02-07"] }),
       dx("R6", { dates: ["2024-02-05", "2024-02-06"] }),
     ] }));
-    const khoi = screen.getByRole("region", { name: "Đề xuất trong kỳ" });
+    const khoi = screen.getByRole("region", { name: /^Đề xuất · / });
     const muc = within(khoi).getAllByRole("listitem");
     expect(muc.map((li) => li.textContent)).toEqual([
       "Doanh thu kỳ này giảm 10% so với kỳ trước.Xem tiền bán",
       "Doanh thu giảm từ 20% trở lên ở: Tại bàn (quét QR và nhân viên đặt hộ), Web đến lấy.Xem theo kênh",
       "Còn dùng ít hơn số ngày muốn đủ: Thịt heo, nguyên liệu số 99.Xem nguyên liệu",
-      "1 ngày số người POS khai ít hơn số tối thiểu: 05/02/2024.Xem số người từng ngày",
-      "2 ngày chưa nhập số tối thiểu: 06/02/2024, 07/02/2024.Xem số người từng ngày",
+      "1 ngày số người POS khai ít hơn số tối thiểu: 05/02/2024.Xem người làm",
+      "2 ngày chưa nhập số tối thiểu: 06/02/2024, 07/02/2024.Xem người làm",
       "2 ngày trước hôm nay chưa đối soát: 05/02/2024, 06/02/2024.Xem ngày chưa đối soát",
     ]);
-    muc.forEach((li, i) => {
-      if (i === 3 || i === 4) return; // R4 · R5 mở ngăn, ngay dưới
+    muc.forEach((li) => {
       const href = within(li).getByRole("link").getAttribute("href") ?? "";
       expect(href.startsWith("#")).toBe(true);
       expect(document.getElementById(href.slice(1))).not.toBeNull();
     });
-    moSoNguoi.mockClear();
-    for (const i of [3, 4]) fireEvent.click(within(muc[i]).getByRole("button", { name: "Xem số người từng ngày" }));
-    expect(moSoNguoi).toHaveBeenCalledTimes(2);
     expect(khoi.textContent).not.toContain("Chị Hoa");
   });
 
-  it("khối đích của liên kết chứa con số căn cứ (R1, R2, R3, R6); cả trang không nói đã đối soát khi còn ngày", async () => {
+  it.each([
+    [[dx("R3", { supply_item_ids: [7, 99] }), dx("R1")], "2 thứ còn dùng ít hơn số ngày muốn đủ, và 1 đề xuất khác"],
+    [[dx("R2", { group_codes: ["pickup"] })], "Doanh thu giảm từ 20% trở lên ở 1 kênh"],
+    [[dx("R1")], "Doanh thu kỳ này giảm 10% so với kỳ trước"],
+  ])("HNG-09: tóm tắt khi gập đếm chứ không liệt kê %#", (proposals, chu) => {
+    expect(tomDeXuat(proposals, tongKet({ proposals }))).toBe(chu);
+  });
+
+  it("khối đích của liên kết chứa con số căn cứ (R1, R2, R3, R4, R6); cả trang không nói đã đối soát khi còn ngày", async () => {
     bayCaTrang(tongKet({
       unreconciled_dates: ["2024-02-05", "2024-02-06"],
       current: so({ revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 900000 },
@@ -106,10 +109,10 @@ describe("đề xuất trong kỳ", () => {
           { group_code: "pickup", total_vnd: 0 , order_count: 0}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0},
         ] }),
       proposals: [dx("R1"), dx("R2", { group_codes: ["table_session"] }), dx("R3", { supply_item_ids: [7] }),
-        dx("R6", { dates: ["2024-02-05", "2024-02-06"] })],
+        dx("R4", { dates: ["2024-02-04"] }), dx("R6", { dates: ["2024-02-05", "2024-02-06"] })],
     }));
     const dich = (loi: string) => {
-      const li = within(screen.getByRole("region", { name: "Đề xuất trong kỳ" })).getAllByRole("listitem")
+      const li = within(screen.getByRole("region", { name: /^Đề xuất · / })).getAllByRole("listitem")
         .find((x) => x.textContent?.includes(loi));
       const href = within(li as HTMLElement).getByRole("link").getAttribute("href") ?? "";
       return document.getElementById(href.slice(1))?.textContent ?? "";
@@ -118,6 +121,7 @@ describe("đề xuất trong kỳ", () => {
     expect(dich("Xem tiền bán")).toContain("kỳ trước (1.000.000 đ)");
     expect(dich("Xem theo kênh")).toContain("Tại bàn (quét QR và nhân viên đặt hộ)");
     await waitFor(() => expect(dich("Xem nguyên liệu")).toContain("Mua thêm · 1 thứ"));
+    expect(dich("Xem người làm")).toContain("04/02/2024");
     expect(dich("Xem ngày chưa đối soát")).toContain("05/02/2024");
     expect(dich("Xem ngày chưa đối soát")).toContain("06/02/2024");
     expect(document.body.textContent?.toLowerCase()).not.toContain("đã đối soát");

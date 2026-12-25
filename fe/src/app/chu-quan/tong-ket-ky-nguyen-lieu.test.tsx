@@ -71,7 +71,7 @@ describe("nguyên liệu trong kỳ", () => {
         usage_estimate: { status: "no_usage", usage_days: 0, used_in_window: "0", days_left: null },
         suggested_quantity: null, unit_price_vnd: 3000, estimated_cost_vnd: null }),
     ]);
-    fireEvent.click(await screen.findByRole("button", { name: "Nguyên liệu đã nhập, đã dùng" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Mọi thứ đã nhập, đã dùng" }));
     const nguyenLieu = within(screen.getByRole("dialog", { name: "Đã nhập, đã dùng" }));
     const dong = within(nguyenLieu.getByRole("list", { name: "Nguyên liệu đã nhập và đã dùng" })).getAllByRole("listitem").map((li) => li.textContent);
     expect(dong).toEqual([
@@ -81,9 +81,19 @@ describe("nguyên liệu trong kỳ", () => {
     ]);
   });
 
+  it("HNG-09: phần của kỳ chỉ đếm thứ, không có tiền; bày tối đa tám thứ có nhập hay dùng", async () => {
+    voiBackend([...Array.from({ length: 9 }, (_, i) => thu({ supply_item_id: i + 1, name: `Thứ ${i + 1}`, purchased_in_period: i === 0 ? "0" : "5" })),
+      thu({ supply_item_id: 20, name: "Không động tới", purchased_in_period: "0", used_in_period: "0.000" })]);
+    const phan = await screen.findByRole("region", { name: "Nguyên liệu nhập và dùng" });
+    const ds = within(within(phan).getByRole("list", { name: "Nguyên liệu nhập và dùng trong kỳ" })).getAllByRole("listitem").map((li) => li.textContent);
+    expect(ds).toHaveLength(8);
+    expect(ds[1]).toBe("Thứ 2Đã nhập 5 kg12,5 kgđã dùng");
+    expect(phan.textContent).not.toMatch(/[0-9] đ(?!ã)|%|Không động tới/);
+  });
+
   it("đóng ngăn thì focus về đúng nút đã mở; chưa có nguyên liệu thì có chữ", async () => {
     voiBackend([]);
-    const nut = await screen.findByRole("button", { name: "Nguyên liệu đã nhập, đã dùng" });
+    const nut = await screen.findByRole("button", { name: "Mọi thứ đã nhập, đã dùng" });
     nut.focus();
     fireEvent.click(nut);
     const ngan = screen.getByRole("dialog", { name: "Đã nhập, đã dùng" });

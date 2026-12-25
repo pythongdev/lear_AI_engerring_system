@@ -10,10 +10,10 @@ import { phaTu } from "./du-lieu-hom-nay";
 import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-tong-ket-ky";
 import { useTongQuan } from "./du-lieu-tong-quan";
 import { KhoiDeXuatKy } from "./khoi-de-xuat-ky";
-import { KhoiDoanhThuKy, KhoiDoiSoatKy } from "./khoi-doanh-thu-ky";
-import { KhoiNgay, leTrong, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { KhoiDoanhThuKy, KhoiDoiSoatKy, KhoiKenhKy, KhoiMonKy } from "./khoi-doanh-thu-ky";
+import { KhoiNgay, leTrong, TheKhoi } from "./khoi-ngay";
 import { KhoiNguoiLamKy, NganSoNguoiKy } from "./khoi-nguoi-lam-ky";
-import { NganNguyenLieuKy } from "./khoi-nguyen-lieu-ky";
+import { KhoiNguyenLieuKy, NganNguyenLieuKy } from "./khoi-nguyen-lieu-ky";
 
 // Kỳ một ngày không ở đây: trang có khối riêng cho ngày bán (T-551, T-555).
 const cacKy = [
@@ -82,18 +82,19 @@ function NoiDungTongKetKy() {
     {data && <TheKhoi>
       {data.current.order_count === 0 && <p className="p-3">Kỳ này chưa có đơn nào.</p>}
       <KhoiDoanhThuKy data={data} tinhToi={tinhToi} />
-      <KhoiNguoiLamKy data={data} />
-      <NutMoNgan onClick={() => setNgan("nguoi")}>Số người từng ngày</NutMoNgan>
+      <KhoiKenhKy data={data} />
+      <KhoiMonKy data={data} />
+      <KhoiNguoiLamKy data={data} moSoNguoi={() => setNgan("nguoi")} />
+      <KhoiNguyenLieuKy data={data} moNgan={() => setNgan("nl")} />
       <KhoiDoiSoatKy data={data} />
-      <KhoiDeXuatKy data={data} moSoNguoi={() => setNgan("nguoi")} />
-      <NutMoNgan onClick={() => setNgan("nl")}>Nguyên liệu đã nhập, đã dùng</NutMoNgan>
+      <KhoiDeXuatKy data={data} />
     </TheKhoi>}
     {data && ngan === "nguoi" && <NganSoNguoiKy data={data} khoang={khoang(data.period.from, data.period.to)} dong={() => setNgan(null)} />}
     {data && ngan === "nl" && <NganNguyenLieuKy data={data} khoang={khoang(data.period.from, data.period.to)} dong={() => setNgan(null)} />}
   </div>;
 }
 
-// TQ3-05 (ADR-175): cuối trang, bày thẳng không gập; hai bảng dài nằm trong ngăn.
+// HNG-09 (ADR-184 điểm 6): số chính luôn hiện, chi tiết ở sáu phần gập; hai bảng dài nằm trong ngăn. Phần đang mở do khung giữ nên đổi kỳ không đóng nó.
 export function TongKetKy() {
   return <KhoiNgay id="ky" ma="TongKetKy" ten="Tuần này, tháng này">
     <Suspense fallback={<p role="status" className={leTrong}>Đang đọc tổng kết kỳ…</p>}><NoiDungTongKetKy /></Suspense>

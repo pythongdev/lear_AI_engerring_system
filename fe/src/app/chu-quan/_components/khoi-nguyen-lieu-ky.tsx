@@ -19,8 +19,8 @@ import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
 import type { components } from "@/lib/api/schema";
 
 import { loiDatSoNgay, useDatSoNgay } from "./du-lieu-tong-ket-ky";
-import { soThapPhan } from "./khoi-doanh-thu-ky";
-import { DongSo } from "./khoi-ngay";
+import { PhanKy, soThapPhan } from "./khoi-doanh-thu-ky";
+import { DongSo, NutMoNgan } from "./khoi-ngay";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
 type Thu = TongKet["supply"][number];
@@ -35,6 +35,19 @@ function uocTinh(thu: Thu): string {
     case "no_usage": return "chưa ghi ngày dùng";
     case "zero_usage": return "chưa tính được (dùng 0)";
   }
+}
+
+const co = (luongKy: string) => Number(luongKy) !== 0;
+/** Phần *Nguyên liệu nhập và dùng* (HNG-09): chỉ đếm thứ, vì kỳ không có tiền nguyên liệu. Tám dòng đầu theo thứ tự backend, đủ ở ngăn. */
+export function KhoiNguyenLieuKy({ data, moNgan }: { data: TongKet; moNgan: () => void }) {
+  const nhap = data.supply.filter((t) => co(t.purchased_in_period)).length, dung = data.supply.filter((t) => co(t.used_in_period)).length;
+  const ds = data.supply.filter((t) => co(t.purchased_in_period) || co(t.used_in_period)).slice(0, 8);
+  return <PhanKy id="ky-nl" ma="NguyenLieuKy" ten="Nguyên liệu nhập và dùng" tom={`${nhap} thứ đã nhập, ${dung} thứ đã dùng`}>
+    {ds.length === 0 ? <p className="text-sm">Trong kỳ chưa ghi nhập hay dùng thứ nào.</p>
+      : <ul aria-label="Nguyên liệu nhập và dùng trong kỳ" className="divide-y">{ds.map((t) => <DongSo key={t.supply_item_id} ten={t.name} phu={`Đã nhập ${luong(t.purchased_in_period, t.purchase_unit)}`}
+        so={<><b className="block">{luong(t.used_in_period, t.purchase_unit)}</b><span className="text-sm text-muted-foreground">đã dùng</span></>} />)}</ul>}
+    <div className="-mx-3 -mb-3 border-t"><NutMoNgan onClick={moNgan}>Mọi thứ đã nhập, đã dùng</NutMoNgan></div>
+  </PhanKy>;
 }
 
 /** Ngăn *Đã nhập, đã dùng* của kỳ đang xem (TQ3-05). */

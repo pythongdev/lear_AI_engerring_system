@@ -1,5 +1,5 @@
 "use client";
-// TQ-10, bày lại ở TQ3-05: mục *Người làm* của *Tuần này, tháng này* và ngăn *Số người từng ngày*. Thứ tự người theo backend (person_id);
+// TQ-10, bày lại ở TQ3-05, HNG-09: phần *Người làm* của *Tuần này, tháng này* và ngăn *Số người từng ngày*. Thứ tự người theo backend (person_id);
 // không điểm, không hạng, không tô ai (ADR-149 điểm 5, shop-facts §8.6). Hợp đồng không có vai của người nên dòng không có vai.
 
 import Link from "next/link";
@@ -8,16 +8,21 @@ import { NganDay } from "@/components/shared/ngan-day";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from "@/components/ui/table";
 
 import type { TongKetKyData } from "./du-lieu-tong-ket-ky";
-import { dinhDangSo, dsKy, duongSoNgay, khoiCanChuY, MucKy, ngayBanKy, soThapPhan } from "./khoi-doanh-thu-ky";
-import { DongSo } from "./khoi-ngay";
+import { dinhDangSo, dsKy, duongSoNgay, ngayBanKy, PhanKy, soThapPhan } from "./khoi-doanh-thu-ky";
+import { cauDeXuat } from "./khoi-de-xuat-ky";
+import { DongSo, NutMoNgan } from "./khoi-ngay";
 
-export function KhoiNguoiLamKy({ data }: { data: TongKetKyData }) {
-  const { staff } = data.current;
-  return <MucKy id="ky-nguoi-lam" ten="Người làm" canChuY={khoiCanChuY(data).has("ky-nguoi-lam")}>
+/** R4 · R5 đưa tới đây: câu nêu ngày thiếu người đứng đầu phần, bảng đủ từng ngày ở ngăn. */
+export function KhoiNguoiLamKy({ data, moSoNguoi }: { data: TongKetKyData; moSoNguoi: () => void }) {
+  const { staff, work_days, people } = data.current;
+  const cau = data.proposals.filter((d) => d.rule_code === "R4" || d.rule_code === "R5");
+  return <PhanKy id="ky-nguoi" ma="NguoiLamKy" ten="Người làm" tom={staff.length === 0 ? "Chưa có ai trong kỳ" : `${dinhDangSo(work_days)} ngày công của ${people} người`} canChuY={cau.length > 0}>
+    {cau.map((d) => <p key={d.rule_code} className="font-medium">{cauDeXuat(d, data)}</p>)}
     {staff.length === 0 ? <p className="text-sm text-muted-foreground">Chưa có ai trong kỳ.</p>
       : <ul aria-label="Người làm trong kỳ" className={dsKy}>{staff.map((n) => <DongSo key={n.person_id} ten={n.display_name}
         phu={`Đơn ở quầy ${dinhDangSo(n.counter_orders)} · Lần giao ${dinhDangSo(n.deliveries)}`} so={<b>{n.work_days} công</b>} />)}</ul>}
-  </MucKy>;
+    <div className="-mx-3 -mb-3 border-t"><NutMoNgan onClick={moSoNguoi}>Số người từng ngày</NutMoNgan></div>
+  </PhanKy>;
 }
 
 /** Ngăn *Số người từng ngày*: căn cứ của R4 · R5, và lần huỷ · hoàn của từng người. */
