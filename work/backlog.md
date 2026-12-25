@@ -118,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-577 **Kéo trang Vận hành xuống, đầu trang vẫn dính và chiếm chỗ dù không cần xem** — L1 · Sonnet medium (FE), Claude, chủ repo yêu cầu 2026-12-26; Acceptance: cuộn xuống ở 390 px thì đầu trang (tên trang, ngày bán, tín hiệu, nút đọc lại) đi khỏi màn, thanh năm ô còn thiếu dính sát mép trên, ở đầu trang vẫn hiện đủ; **xong 2026-12-26**
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-10); đã nghiệm thu 2026-12-26, năm chỗ lệch đã sửa kèm test, **chỉ còn A7**: chủ repo mở trang trên điện thoại và nói được hay chưa
 - [x] T-576 **Bản mẫu Tổng kết tuần, tháng, năm chưa nhìn quán từ vận hành, con người, tài chính, kế toán** — L1 · Opus xhigh (thiết kế), Claude, chủ repo yêu cầu 2026-12-26 · [chi tiết](#t-576); **xong 2026-12-26**: thêm bốn khối và sáu phần, gắn nhãn *Mới thêm*, chờ chủ repo duyệt; mở U-161 về tiền thuê nhà và công chủ quán
 - [x] T-575 **Bản mẫu Tổng kết tuần, tháng, năm đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-575); **xong 2026-12-25**: ADR-186, sổ `work/backlog-tong-ket-ky.md`, mười bảy bước TKY-01…TKY-17 ở Ready, hai câu mở U-159, U-160

@@ -37,3 +37,10 @@ it("VH-22 · VH3-08: sơ đồ bàn bốn cột, không có luật đổi số c
   expect(css).toMatch(/\.table-map \{[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   expect(css.match(/\.table-map \{[^}]*grid-template-columns/g)).toHaveLength(1);
 });
+// T-577 (chủ repo 2026-12-26): kéo xuống chỉ còn thanh còn thiếu dính ở mép trên, đầu trang cuộn đi.
+it("T-577: đầu trang không dính, thanh còn thiếu dính ở mép trên", () => {
+  const luat = (lop: string) => css.match(new RegExp(`\\.trang-van-hanh \\.${lop} \\{([^}]*)\\}`))?.[1] ?? "";
+  expect(luat("vh-dau")).toMatch(/display:flex/);
+  expect(luat("vh-dau")).not.toMatch(/position:/);
+  expect(luat("vh-thanh-thieu")).toMatch(/position:sticky; top:0;/);
+});

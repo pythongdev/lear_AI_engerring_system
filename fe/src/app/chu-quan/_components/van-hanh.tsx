@@ -769,19 +769,18 @@ function NoiDungTrangVanHanh() {
   const thu = data ? [...waiting.filter((p) => chon.includes(p.table_session_id)).map(thuBan),
     ...(hang.data?.orders ?? []).filter((d) => d.dining_table_id != null && chonDon.includes(d.sales_order_id)).sort(theoGioNhan).map((d) => thuDon(d, data))] : [];
   // Lề âm chỉ từ sm: khung chủ quán dưới sm không lề ngang (01-khung-fe §6 *Bề rộng điện thoại*), từ sm là p-6 (VH-12).
-  const dau = useRef<HTMLElement>(null);
-  const [caoDau, setCaoDau] = useState(72);
+  const goc = useRef<HTMLDivElement>(null);
   const [caoThanh, setCaoThanh] = useState(100);
-  // Đo đầu trang và thanh còn thiếu (VH3-03): dòng kết quả cộng thử dính ngay dưới thanh, khối cuộn tới không bị che.
+  // Đo thanh còn thiếu (VH3-03): dòng kết quả cộng thử dính ngay dưới thanh, khối cuộn tới không bị che.
   useEffect(() => {
-    const el = dau.current, thanh = el?.parentElement?.querySelector<HTMLElement>(".vh-thanh-thieu");
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => { setCaoDau(el.offsetHeight); if (thanh) setCaoThanh(thanh.offsetHeight); });
-    ro.observe(el); if (thanh) ro.observe(thanh);
+    const thanh = goc.current?.querySelector<HTMLElement>(".vh-thanh-thieu");
+    if (!thanh || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setCaoThanh(thanh.offsetHeight));
+    ro.observe(thanh);
     return () => ro.disconnect();
   }, []);
-  return <div className="trang-van-hanh -mb-3 sm:-mx-2 sm:-mb-2 min-w-0 max-w-7xl space-y-2" style={{ "--vh-dau-h": `${caoDau}px`, "--vh-thanh-h": `${caoThanh}px` } as CSSProperties}>
-    <header ref={dau} className="vh-dau">
+  return <div ref={goc} className="trang-van-hanh -mb-3 sm:-mx-2 sm:-mb-2 min-w-0 max-w-7xl space-y-2" style={{ "--vh-thanh-h": `${caoThanh}px` } as CSSProperties}>
+    <header className="vh-dau">
       <div className="min-w-0 flex-1">
         <h1>Vận hành</h1>
         <p>{query.data && <span>Ngày bán {ngayBan(query.data.sale_date)} · đọc lúc <time dateTime={query.data.read_at}>{gio(query.data.read_at)}</time></span>}<ChamTinHieu /></p>

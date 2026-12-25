@@ -41,10 +41,9 @@
 .trang-van-hanh .border { border-color:var(--vh-line); }
 .trang-van-hanh .vh-alert { background:var(--vh-card); color:var(--vh-text); border:1px solid var(--vh-line); box-shadow:none; }
 
-/* Đầu trang dính (bản thiết kế .appbar): thanh điều hướng chủ quán không dính nên top:0 không đè nó. */
+/* Đầu trang cuộn đi như nội dung thường; chỉ thanh còn thiếu dính (T-577, chủ repo 2026-12-26). */
 .trang-van-hanh .vh-dau {
-  position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:8px 12px;
-  background:color-mix(in oklch, var(--vh-bg) 92%, transparent); backdrop-filter:blur(8px);
+  display:flex; align-items:center; gap:12px; padding:8px 12px;
   border-bottom:1px solid var(--vh-line);
 }
 .trang-van-hanh .vh-dau h1 { font-size:24px; font-weight:600; line-height:1.2; letter-spacing:-.02em; margin:0; }
@@ -67,10 +66,10 @@
 .trang-van-hanh .vh-bao b, .trang-van-hanh .vh-bao-dut b { font-size:16px; }
 .trang-van-hanh .vh-bao-nut { margin-top:8px; min-height:44px; }
 
-/* VH3-02 — thanh còn thiếu dính dưới đầu trang (bản thử v3 ThanhConThieu): năm ô đều nhau, chạm → khối bếp.
+/* VH3-02 — thanh còn thiếu dính ở mép trên (bản thử v3 ThanhConThieu): năm ô đều nhau, chạm → khối bếp.
    Thay dải bốn thẻ số và thanh nhảy của VH-04 (ADR-176). */
 .trang-van-hanh .vh-thanh-thieu {
-  position:sticky; top:var(--vh-dau-h, 72px); z-index:4; display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+  position:sticky; top:0; z-index:4; display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
   gap:4px; padding:8px 12px; background:var(--vh-bg); border-bottom:1px solid var(--vh-line);
 }
 .trang-van-hanh .vh-thanh-thieu a { min-width:0; display:flex; flex-direction:column; gap:4px; color:var(--vh-text); text-decoration:none; }
@@ -107,7 +106,7 @@
 .trang-van-hanh .vh-hd { display:grid; grid-template-columns:2fr 1fr; gap:8px; width:100%; }
 .trang-van-hanh .vh-hd button, .trang-van-hanh .vh-viec-con .cuoi button { min-height:44px; }
 .trang-van-hanh .vh-viec-thu:not(:empty) {
-  position:sticky; top:calc(var(--vh-dau-h, 72px) + var(--vh-thanh-h, 100px)); z-index:3; margin:0 0 8px; padding:8px 12px;
+  position:sticky; top:var(--vh-thanh-h, 100px); z-index:3; margin:0 0 8px; padding:8px 12px;
   background:var(--vh-field); border:1px solid var(--vh-line); border-radius:8px;
 }
 .trang-van-hanh .vh-viec-thu p { margin:0 0 8px; color:var(--vh-text); }
@@ -117,7 +116,7 @@
 @media (max-width: 639px) {
   .trang-van-hanh .vh-card { border-radius:0; border-left:0; border-right:0; padding:8px 12px; }
 }
-.trang-van-hanh .vh-khoi { scroll-margin-top:calc(var(--vh-dau-h, 72px) + var(--vh-thanh-h, 100px) + 8px); }
+.trang-van-hanh .vh-khoi { scroll-margin-top:calc(var(--vh-thanh-h, 100px) + 8px); }
 @media (prefers-reduced-motion: no-preference) { html:has(.trang-van-hanh) { scroll-behavior:smooth; } }
 
 /* VH-05 — Tổng thiếu theo bàn thành thẻ năm ô (bản thiết kế .need, .cells). Ô số 0 mờ; ô có nút đem ra có viền nhấn. */
