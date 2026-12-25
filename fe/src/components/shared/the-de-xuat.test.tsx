@@ -399,7 +399,7 @@ describe("CHAT-11 bảng cửa của bản chạy và mặt khách", () => {
 // ——— Mức OChat: người bấm lấy từ phiên, đổi người loại thẻ ———
 
 const nguoiA: Session = {
-  person_id: 1, display_name: "Người A", role_code: "trang_banh", is_owner: false, must_change_password: false, counter_duty_id: 0,
+  person_id: 1, display_name: "Người A", role_code: "trang_banh", is_owner: false, must_change_password: false, counter_duty_id: 0, google_linked: false,
 };
 const nguoiB: Session = { ...nguoiA, person_id: 2, display_name: "Người B" };
 

@@ -57,7 +57,7 @@ type Nghi = components["schemas"]["LeaveNotice"];
 
 const lan: Session = {
   person_id: 5, display_name: "Lan", role_code: "canh_don_ban", is_owner: false,
-  must_change_password: false, counter_duty_id: 0,
+  must_change_password: false, counter_duty_id: 0, google_linked: false,
 };
 const hoa: Session = { ...lan, person_id: 6, display_name: "Hoa", role_code: "trang_banh" };
 const pos: Session = { ...lan, person_id: 1, display_name: "Minh", role_code: "quay", counter_duty_id: 9 };

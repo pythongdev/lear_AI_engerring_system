@@ -29,7 +29,7 @@ const profiles: K["StaffProfiles"] = { staff_profiles: [
 ] };
 const account = (id: number, name: string, status: string, person: number | null, role: string | null): K["Accounts"]["accounts"][number] => ({
   account_id: id, display_name: name, status, person_id: person, role_code: role,
-  username: name, phone: null, email: null, created_at: "2026-01-01T00:00:00Z",
+  username: name, phone: null, email: null, created_at: "2026-01-01T00:00:00Z", google_linked: false,
 });
 const accounts: K["Accounts"] = { accounts: [
   account(1, "Chủ Lan", "hoat_dong", 1, "owner"), account(3, "Hoa", "hoat_dong", 3, "trang_banh"),

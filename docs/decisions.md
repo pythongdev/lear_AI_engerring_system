@@ -11032,7 +11032,7 @@ mua chỉ có khi lần nhập ghi cả tiền lẫn lượng.
 ## ADR-183 — Người làm có trang đăng nhập riêng; Google mới bấm ở đó là một yêu cầu chờ duyệt; người có mật khẩu tự gắn Google
 
 **Status:** **Đã chốt** 2026-12-25 — Claude Code thiết kế (task `T-548`, mức **L2**) từ lời chủ repo cùng ngày,
-`master_plan/shop-facts.md` §8.8 *lượt tám*. **Thay ADR-135**; điểm nào của ADR-135 còn giữ thì ghi rõ ở dưới. Chưa có code.
+`master_plan/shop-facts.md` §8.8 *lượt tám*. **Thay ADR-135**; điểm nào của ADR-135 còn giữ thì ghi rõ ở dưới. Địa chỉ ở `T-565`, DB ở `T-566`, backend ở `T-567`; còn FE (`T-568`).
 
 **Context:** ADR-135 cho cả hai trang dùng chung một cửa Google, ưu tiên nhánh người làm, và chủ quán gắn hộ trên máy mình. Người
 vừa làm vừa là khách của quán vì thế không vào được không gian khách bằng Google. Chủ repo nay tách hẳn hai trang. Bản nháp của
@@ -11086,6 +11086,11 @@ Người bị từ chối không gửi lại yêu cầu bằng Google ấy đư�
 **Sửa 2026-12-25 (T-566, phiên phụ `duyet` đọc phản biện, Claude Code chốt):** bản đầu để `sub` duy nhất vĩnh viễn. Người đã có tài khoản mật
 khẩu mà lỡ bấm Google trước thì `sub` kẹt ở một yêu cầu thừa, không bao giờ tự gắn được, trái lời chủ repo. Vì thế thêm `released_at` theo
 khuôn ADR-156 điểm 2. Nhả bằng token Google của chính người ấy và mật khẩu của tài khoản nhận nên không mở đường chiếm tài khoản.
+
+**Bổ sung 2026-12-25 (T-567, Claude Code, chi tiết khi dựng cửa):** chưa có mật khẩu mà tự gắn hay đổi mật khẩu ⇒ `password_not_set`; duyệt yêu cầu đã mất cả
+Google lẫn mật khẩu ⇒ `account_no_login_way`; gỡ khi chưa gắn ⇒ `google_not_linked`. Chủ quán gỡ Google của **chính mình** phải đi cửa có mật khẩu; cửa gỡ hộ từ chối
+`invalid_request`, nếu không thì phiên chủ quán để quên trên máy quầy gỡ được. Gỡ Google không khép khoảng trực quầy, như đổi mật khẩu. `Session` và `Accounts` thêm
+`google_linked` để FE biết vẽ nút gắn hay gỡ. Các điều này là suy ra của phiên từ điểm 5 và 9.
 
 **Applies to:** `T-565` (địa chỉ) · `T-566` (DB) · `T-567` (BE, hợp đồng) · `T-568` (FE) · ADR-109 · ADR-131 · ADR-132 · ADR-135 · ADR-156 ·
 I-018 · I-033 · I-035.

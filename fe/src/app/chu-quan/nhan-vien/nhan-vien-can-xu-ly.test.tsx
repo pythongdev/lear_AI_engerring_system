@@ -17,7 +17,7 @@ beforeEach(() => { nav.search = ""; nav.replace.mockReset(); vi.useFakeTimers({ 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const tk = (account_id: number, display_name: string, status: K["Accounts"]["accounts"][number]["status"], person_id: number | null = null): K["Accounts"]["accounts"][number] =>
-  ({ account_id, display_name, status, person_id, role_code: person_id ? "quay" : null, username: display_name, phone: null, email: null, created_at: "2026-12-01T00:00:00Z" });
+  ({ account_id, display_name, status, person_id, role_code: person_id ? "quay" : null, username: display_name, phone: null, email: null, created_at: "2026-12-01T00:00:00Z", google_linked: false });
 const viec = (assigned_task_id: number, assignee_person_id: number, due_at: string | null, extra = {}) => ({
   assigned_task_id, assignee_person_id, assignee_name: "Người làm", content: `Việc ${assigned_task_id}`, due_at, done: false,
   person_id: 1, person_name: "Chủ Lan", created_at: "2026-12-01T00:00:00Z", hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, ...extra,

@@ -126,3 +126,9 @@ WHERE v.target_table_code = 'account_google_identity'
            AND EXISTS (SELECT 1 FROM record_revision d
                        WHERE d.target_table_code = 'account' AND d.target_row = a.id
                          AND d.after_image ->> 'status' IN ('hoat_dong', 'khoa') AND d.revised_at < v.revised_at)))
+
+-- @@ I-033/19 — phiên mở từ trước lần gỡ Google mà chưa kết thúc tới lúc ấy
+-- Gỡ và kết thúc mọi phiên là một giao dịch, cùng một mốc (T-567, ADR-183 điểm 9; khuôn I-033/15). Yêu cầu chờ duyệt không có phiên.
+SELECT s.id FROM login_session s JOIN account_google_identity g ON g.account_id = s.account_id
+WHERE g.released_at IS NOT NULL AND s.created_at < g.released_at
+  AND (s.ended_at IS NULL OR s.ended_at > g.released_at)

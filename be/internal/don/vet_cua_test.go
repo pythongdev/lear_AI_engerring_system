@@ -972,6 +972,25 @@ var cacCaVet = []caVet{
 			}
 		}}
 	}},
+	{"taikhoan/ghi_google", func(t *testing.T, c canh) dichVet {
+		c.srv = taikhoanSrv(t, c, nil)
+		testhelper.Session(t, c.quay)
+		acc := c.docSo(t, "SELECT id FROM shop.account WHERE person_id=$1", c.quay)
+		var id int64
+		if err := c.coVet(func(tx pgx.Tx) error {
+			// Chỉ chính chủ gắn được Google vào tài khoản đã có (T-566).
+			if _, err := tx.Exec(c.ctx, "SELECT set_config('shop.actor_person_id', $1::bigint::text, true)", c.quay); err != nil {
+				return err
+			}
+			return tx.QueryRow(c.ctx, "INSERT INTO shop.account_google_identity (account_id, google_sub_code) VALUES ($1, $2) RETURNING id",
+				acc, fmt.Sprintf("sub.vet.%d", acc)).Scan(&id)
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return dichVet{"account_google_identity", id, c.chu, "released_at", nil, "mốc", func() {
+			canDat(t, c.post(t, fmt.Sprintf("/accounts/%d/google-link/release", acc), c.chu, map[string]any{}), 200)
+		}}
+	}},
 	{"taikhoan/dat_lai", func(t *testing.T, c canh) dichVet {
 		thu := &thuVet{}
 		c.srv = taikhoanSrv(t, c, thu)

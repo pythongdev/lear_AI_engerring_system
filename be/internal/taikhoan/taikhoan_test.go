@@ -74,7 +74,7 @@ func dung(t *testing.T) khung {
 	origin := "http://" + srv.Listener.Addr().String()
 	r.Use(middleware.CungNguon(origin))
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(pool)))
-	taikhoan.Routes(r, taikhoan.NewService(pool, thu))
+	taikhoan.Routes(r, taikhoan.NewService(pool, thu).WithGoogle("khach-hang-test", googleGia{}))
 	nguoi.Routes(r, nguoi.NewService(pool))
 	srv.Start()
 	t.Cleanup(srv.Close)

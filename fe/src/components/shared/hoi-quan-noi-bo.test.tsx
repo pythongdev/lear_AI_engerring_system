@@ -149,7 +149,7 @@ describe("CHAT-09 mặt khách không đổi", () => {
 // ——— Mức OChat: khung truyền xuống và đổi người ———
 
 const nguoiA: Session = {
-  person_id: 1, display_name: "Người A", role_code: "trang_banh", is_owner: false, must_change_password: false, counter_duty_id: 0,
+  person_id: 1, display_name: "Người A", role_code: "trang_banh", is_owner: false, must_change_password: false, counter_duty_id: 0, google_linked: false,
 };
 const nguoiB: Session = { ...nguoiA, person_id: 2, display_name: "Người B" };
 

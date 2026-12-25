@@ -1,6 +1,7 @@
 package taikhoan
 
 import (
+	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/taikhoan/internal/sqlcgen"
 	"context"
 	"errors"
@@ -59,4 +60,37 @@ func textPointer(v pgtype.Text) *string {
 		return nil
 	}
 	return &v.String
+}
+
+// subCuaTaiKhoan trả chuỗi rỗng khi tài khoản chưa gắn Google (cột có CHECK khác rỗng).
+func (r repository) subCuaTaiKhoan(ctx context.Context, id int64) (string, error) {
+	sub, err := r.SubCuaTaiKhoan(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
+	return sub, err
+}
+
+// taiKhoanCuaSub trả 0 khi Google này chưa gắn đâu.
+func (r repository) taiKhoanCuaSub(ctx context.Context, sub string) (int64, error) {
+	id, err := r.TaiKhoanCuaSub(ctx, sub)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, nil
+	}
+	return id, err
+}
+func (r repository) ganSub(ctx context.Context, id int64, sub string) error {
+	return r.GanSub(ctx, sqlcgen.GanSubParams{AccountID: id, GoogleSubCode: sub})
+}
+
+// conLoiVao từ chối duyệt một yêu cầu đã mất Google và không có mật khẩu: duyệt xong không ai vào được (ADR-183).
+func (r repository) conLoiVao(ctx context.Context, id int64) error {
+	if _, err := r.DocMatKhau(ctx, id); !errors.Is(err, pgx.ErrNoRows) {
+		return err
+	}
+	sub, err := r.subCuaTaiKhoan(ctx, id)
+	if err == nil && sub == "" {
+		return fail(apierr.CodeAccountNoLoginWay)
+	}
+	return err
 }

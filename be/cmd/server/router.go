@@ -68,7 +68,8 @@ func routerWithRealtimeBoGioBan(pool *pgxpool.Pool, auth authz.Authenticator, b 
 	r.UseRawPath = true
 	kiemSong(r, pool)
 	googleClientID := strings.TrimSpace(os.Getenv("BANHCUON_GOOGLE_CLIENT_ID"))
-	khachService := khach.NewService(pool, taikhoan.SMTPFromEnv()).WithOrigin(os.Getenv("BANHCUON_ORIGIN")).WithGoogle(googleClientID, google.New(googleClientID, google.Options{}))
+	googleVerifier := google.New(googleClientID, google.Options{})
+	khachService := khach.NewService(pool, taikhoan.SMTPFromEnv()).WithOrigin(os.Getenv("BANHCUON_ORIGIN")).WithGoogle(googleClientID, googleVerifier)
 	khach.LookupRoute(r, khachService)
 	r.Use(middleware.GanNguoi(auth))
 	tongquan.Routes(r, tongquan.NewService(pool))
@@ -90,7 +91,7 @@ func routerWithRealtimeBoGioBan(pool *pgxpool.Pool, auth authz.Authenticator, b 
 	phien.Routes(r, phien.NewService(pool))
 	nguoi.Routes(r, nguoi.NewService(pool))
 	nhanvien.Routes(r, nhanvien.NewService(pool))
-	taikhoan.Routes(r, taikhoan.NewService(pool, taikhoan.SMTPFromEnv()))
+	taikhoan.Routes(r, taikhoan.NewService(pool, taikhoan.SMTPFromEnv()).WithGoogle(googleClientID, googleVerifier))
 	khach.Routes(r, khachService)
 	yeuthich.Routes(r, yeuthich.NewService(pool))
 	tratruoc.Routes(r, tratruoc.NewService(pool))

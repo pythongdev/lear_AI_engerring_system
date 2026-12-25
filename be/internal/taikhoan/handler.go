@@ -12,9 +12,13 @@ func Routes(r *gin.Engine, svc *Service) {
 	h := handler{svc}
 	r.POST("/accounts", h.register)
 	r.POST("/sessions", h.login)
+	r.POST("/sessions/google", h.google)
 	r.GET("/sessions/current", h.current)
 	r.POST("/sessions/current/end", h.logout)
 	r.POST("/accounts/current/password", h.changePassword)
+	r.POST("/accounts/current/google-link", h.linkGoogle)
+	r.POST("/accounts/current/google-link/release", h.releaseGoogle)
+	r.POST("/accounts/:account_id/google-link/release", h.releaseGoogleFor)
 	r.POST("/password-reset-requests", h.requestReset)
 	r.POST("/password-resets", h.reset)
 	r.GET("/accounts", h.list)
@@ -60,6 +64,57 @@ func (h handler) login(c *gin.Context) {
 		setCookie(c, token, 7*24*60*60)
 	}
 	result(c, 201, out, err)
+}
+func (h handler) google(c *gin.Context) {
+	var in struct {
+		Credential string `json:"credential"`
+		AtCounter  bool   `json:"tai_quay"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	out, token, err := h.s.loginGoogle(c.Request.Context(), in.Credential, in.AtCounter)
+	if err == nil && token == "" { // Google mới: một yêu cầu chờ duyệt, không phiên (ADR-183 điểm 4).
+		result(c, 202, map[string]string{"status": "cho_duyet"}, nil)
+		return
+	}
+	if err == nil {
+		setCookie(c, token, 7*24*60*60)
+	}
+	result(c, 201, out, err)
+}
+func (h handler) linkGoogle(c *gin.Context) {
+	var in struct {
+		Credential string `json:"credential"`
+		Current    string `json:"current_password"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	id, _ := middleware.Nguoi(c)
+	ok(c, h.s.linkGoogle(c.Request.Context(), id, cookie(c), in.Credential, in.Current))
+}
+func (h handler) releaseGoogle(c *gin.Context) {
+	var in struct {
+		Current string `json:"current_password"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &in) {
+		return
+	}
+	id, _ := middleware.Nguoi(c)
+	err := h.s.releaseGoogle(c.Request.Context(), id, cookie(c), in.Current)
+	if err == nil {
+		setCookie(c, "", -1)
+	}
+	ok(c, err)
+}
+func (h handler) releaseGoogleFor(c *gin.Context) {
+	id, valid := accountID(c)
+	if !valid {
+		return
+	}
+	person, _ := middleware.Nguoi(c)
+	ok(c, h.s.releaseGoogleFor(c.Request.Context(), person, id, cookie(c)))
 }
 func (h handler) current(c *gin.Context) {
 	id, _ := middleware.Nguoi(c)
@@ -123,10 +178,17 @@ func (h handler) approve(c *gin.Context) { h.decide(c, "approval") }
 func (h handler) reject(c *gin.Context)  { h.decide(c, "rejection") }
 func (h handler) lock(c *gin.Context)    { h.decide(c, "lock") }
 func (h handler) unlock(c *gin.Context)  { h.decide(c, "unlock") }
-func (h handler) decide(c *gin.Context, action string) {
+func accountID(c *gin.Context) (int64, bool) {
 	id, err := strconv.ParseInt(c.Param("account_id"), 10, 64)
 	if err != nil || id <= 0 {
 		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest})
+		return 0, false
+	}
+	return id, true
+}
+func (h handler) decide(c *gin.Context, action string) {
+	id, ok := accountID(c)
+	if !ok {
 		return
 	}
 	var in struct {

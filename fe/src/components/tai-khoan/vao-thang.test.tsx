@@ -31,7 +31,7 @@ const cacKhung = [
 const phien = (khung: Khung, them: Partial<Session> = {}): Session => {
   const vai = cacKhung.find((k) => k.khung === khung)!;
   return { person_id: 7, display_name: "Người thử", role_code: vai.role_code, is_owner: vai.is_owner,
-    counter_duty_id: vai.tai_quay ? 3 : 0, must_change_password: false, ...them };
+    counter_duty_id: vai.tai_quay ? 3 : 0, google_linked: false, must_change_password: false, ...them };
 };
 const chuaDangNhap = { status: 401, body: { code: "unauthenticated" } };
 const lenhGhi = (goi: GoiDen[]) => goi.filter((g) => g.method === "POST");

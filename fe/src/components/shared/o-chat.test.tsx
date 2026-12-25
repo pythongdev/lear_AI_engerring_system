@@ -29,7 +29,7 @@ vi.mock("@/app/chu-quan/_components/thanh-dieu-huong", () => ({ ThanhDieuHuong: 
 
 const nguoiA: Session = {
   person_id: 1, display_name: "Người A", role_code: "quay", is_owner: false,
-  must_change_password: false, counter_duty_id: 1,
+  must_change_password: false, counter_duty_id: 1, google_linked: false,
 };
 const nguoiB: Session = { ...nguoiA, person_id: 2, display_name: "Người B" };
 const nhanMo = "Mở trò chuyện";

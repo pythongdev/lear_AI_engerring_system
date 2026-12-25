@@ -6,7 +6,7 @@ import { khungCua, sauDangNhap, type Session } from "./khung";
 import { loiTaiKhoan } from "./messages";
 
 const s = (p: Partial<Session>): Session => ({
-  person_id: 1, display_name: "A", role_code: "quay", is_owner: false, must_change_password: false, counter_duty_id: 0, ...p,
+  person_id: 1, display_name: "A", role_code: "quay", is_owner: false, must_change_password: false, counter_duty_id: 0, google_linked: false, ...p,
 });
 
 describe("khung theo vai — vai chọn màn, không mở quyền (ADR-109 điểm 3)", () => {

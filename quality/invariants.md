@@ -1670,13 +1670,17 @@ bản mật khẩu tạm `is_temporary=true` còn hiệu lực ⇒ `true`; khôn
 `false`; bản đã đổi ⇒ `false` — **không hardcode `false` cho Google** là bật ràng buộc *mật khẩu tạm
 phải đổi lần sau* một đường duy nhất, không chừa cửa Google.
 
-*Sửa 2026-12-25 (T-548, **ADR-183** thay ADR-135; chưa có code):* cửa Google của người làm là `POST /sessions/google`, tách khỏi cửa khách.
+*Sửa 2026-12-25 (T-548, **ADR-183** thay ADR-135):* cửa Google của người làm là `POST /sessions/google`, tách khỏi cửa khách.
 Tài khoản chờ duyệt, bị từ chối hay bị khoá bấm Google vẫn **không có phiên nào**; Google mới chỉ tạo tài khoản *chờ duyệt*.
 
 *Thêm 2026-12-25 (T-566, Claude Code, **ADR-183**):* kịch bản âm của liên kết: trùng `sub`, trùng tài khoản, `sub` rỗng hay quá 255 ký tự; vai ghi
 sửa `sub`, chuyển tài khoản, xoá, tự đặt mốc tạo; gắn vào tài khoản đã có mà không phải chính chủ, thiếu lý do, hay tài khoản chưa hoạt động;
 nhả lần hai, người khác gỡ khỏi tài khoản đã duyệt, gỡ lối vào cuối cùng ⇒ **bị từ chối**. Dương: tài khoản chờ duyệt không mật khẩu có liên kết, không vết;
 nhả khỏi yêu cầu bấm nhầm rồi tự gắn, đủ vết. Test hồi quy `db/tests/i033_staff_google_identity.sql` viết trước lược đồ.
+
+*Thêm 2026-12-25 (T-567, Claude Code, **ADR-183**):* kịch bản ở cửa, `be/internal/taikhoan/google_test.go`: Google lạ thành đúng một yêu cầu kể cả khi bấm hai lần cùng lúc;
+chờ duyệt, bị từ chối, bị khoá không có phiên; Gmail trùng không tự nối; tự gắn và gỡ phải đúng mật khẩu, sai thì đếm chung với đăng nhập; gỡ kết thúc mọi phiên;
+khoá, duyệt, gắn, gỡ tranh nhau một tài khoản ra đúng trạng thái theo thứ tự khoá.
 
 *Viết ở P2A-14, 2026-10-14, Claude Code — từ lời chủ quán đóng `U-083` · `U-088` và thiết kế
 **ADR-109** chủ repo duyệt. Chỗ suy ra ghi ở mục Why. Kịch bản đường Google thêm 2026-11-01, Claude
@@ -1775,7 +1779,7 @@ nào cho phép phiên khách chạm bảng người làm hay trực quầy. Kị
 dòng thiếu `created_by_account_id` ⇒ **bị từ chối** (Lát A, `T-281`, viết test `db/tests/i037_staff_google_identity.sql`
 trước lược đồ).
 
-*Sửa 2026-12-25 (T-548, **ADR-183** thay ADR-135; chưa có code):* cửa Google của khách **không** tra bảng người làm nữa; hai không gian tách
+*Sửa 2026-12-25 (T-548, **ADR-183** thay ADR-135):* cửa Google của khách **không** tra bảng người làm nữa; hai không gian tách
 từ trang và từ cửa. Dòng liên kết do chính người làm tạo nên không mang cột *ai gắn*; người gắn đọc ở vết. Vế một `sub` đứng được ở cả hai bảng giữ nguyên. Test thật là
 `db/tests/i033_staff_google_identity.sql` (T-566), không phải tên `i037_…` nêu ở đoạn trên.
 

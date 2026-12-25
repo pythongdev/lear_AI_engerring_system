@@ -42,6 +42,50 @@ func (q *Queries) DuyetMoc(ctx context.Context) (interface{}, error) {
 	return now, err
 }
 
+const ganGoogleMoc = `-- name: GanGoogleMoc :one
+SELECT now()
+`
+
+func (q *Queries) GanGoogleMoc(ctx context.Context) (interface{}, error) {
+	row := q.db.QueryRow(ctx, ganGoogleMoc)
+	var now interface{}
+	err := row.Scan(&now)
+	return now, err
+}
+
+const goGoogleHoMoc = `-- name: GoGoogleHoMoc :one
+SELECT now()
+`
+
+func (q *Queries) GoGoogleHoMoc(ctx context.Context) (interface{}, error) {
+	row := q.db.QueryRow(ctx, goGoogleHoMoc)
+	var now interface{}
+	err := row.Scan(&now)
+	return now, err
+}
+
+const goGoogleMoc = `-- name: GoGoogleMoc :one
+SELECT now()
+`
+
+func (q *Queries) GoGoogleMoc(ctx context.Context) (interface{}, error) {
+	row := q.db.QueryRow(ctx, goGoogleMoc)
+	var now interface{}
+	err := row.Scan(&now)
+	return now, err
+}
+
+const googleMoc = `-- name: GoogleMoc :one
+SELECT now()
+`
+
+func (q *Queries) GoogleMoc(ctx context.Context) (interface{}, error) {
+	row := q.db.QueryRow(ctx, googleMoc)
+	var now interface{}
+	err := row.Scan(&now)
+	return now, err
+}
+
 const khoaMoc = `-- name: KhoaMoc :one
 SELECT now()
 `

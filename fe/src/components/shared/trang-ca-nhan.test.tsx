@@ -16,7 +16,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 type Viec = components["schemas"]["MyAssignedTask"];
 const phien: Session = {
   person_id: 7, display_name: "Lan", role_code: "quay", is_owner: false,
-  must_change_password: false, counter_duty_id: 0,
+  must_change_password: false, counter_duty_id: 0, google_linked: false,
 };
 const viec = (sua: Partial<Viec> = {}): Viec => ({
   assigned_task_id: 1, content: "Chuẩn bị bánh", due_at: "2026-11-24T23:30:00Z",

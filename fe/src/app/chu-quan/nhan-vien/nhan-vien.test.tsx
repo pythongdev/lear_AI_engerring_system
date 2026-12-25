@@ -27,7 +27,7 @@ function tk(account_id: number, display_name: string, status: TaiKhoan["status"]
   role_code: string | null = null): TaiKhoan {
   return {
     account_id, phone: account_id === 3 ? "0912345678" : null, username: display_name.toLowerCase().replace(/\s+/g, ""), email: account_id === 4 ? null : `tk${account_id}@gmail.com`,
-    display_name, status, role_code, person_id, created_at: "2026-10-18T02:00:00Z",
+    display_name, status, role_code, person_id, created_at: "2026-10-18T02:00:00Z", google_linked: false,
   };
 }
 

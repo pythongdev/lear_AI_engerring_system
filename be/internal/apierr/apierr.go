@@ -116,6 +116,12 @@ const (
 	CodeAccountNotActive        Code = "account_not_active"
 	CodeAccountNotLocked        Code = "account_not_locked"
 	CodeAccountPersonIsOwner    Code = "account_person_is_owner"
+	CodeAccountPending          Code = "account_pending"
+	CodeAccountNoLoginWay       Code = "account_no_login_way"
+	CodePasswordNotSet          Code = "password_not_set"
+	CodeGoogleIdentityTaken     Code = "google_identity_taken"
+	CodeGoogleLastLoginWay      Code = "google_last_login_way"
+	CodeGoogleNotLinked         Code = "google_not_linked"
 	CodeCrossOriginWrite        Code = "cross_origin_write"
 
 	CodePaperLedgerMissing          Code = "paper_ledger_missing"
@@ -312,6 +318,12 @@ var statusOf = map[Code]int{
 	CodeAccountNotActive:        409,
 	CodeAccountNotLocked:        409,
 	CodeAccountPersonIsOwner:    409,
+	CodeAccountPending:          409,
+	CodeAccountNoLoginWay:       409,
+	CodePasswordNotSet:          409,
+	CodeGoogleIdentityTaken:     409,
+	CodeGoogleLastLoginWay:      409,
+	CodeGoogleNotLinked:         409,
 	CodeCrossOriginWrite:        403,
 
 	CodePaperLedgerMissing:          409,
@@ -548,13 +560,16 @@ var constraintCodes = map[string]Code{
 	"expense_item_supply_item_key":                     CodeSupplyItemAlreadyLinked,
 	"supply_day_entry_supply_item_stopped_check":       CodeSupplyItemStopped,
 
-	"account_username_key":                 CodeUsernameTaken,
-	"account_email_key":                    CodeEmailTaken,
-	"account_username_check":               CodeInvalidRequest,
-	"account_email_check":                  CodeInvalidRequest,
-	"account_requested_display_name_check": CodeInvalidRequest,
-	"account_person_key":                   CodeInvalidRequest,
-	"account_person_fkey":                  CodeInvalidRequest,
+	"account_username_key":                           CodeUsernameTaken,
+	"account_email_key":                              CodeEmailTaken,
+	"account_google_identity_account_key":            CodeGoogleIdentityTaken,
+	"account_google_identity_sub_key":                CodeGoogleIdentityTaken,
+	"account_google_identity_release_last_way_check": CodeGoogleLastLoginWay,
+	"account_username_check":                         CodeInvalidRequest,
+	"account_email_check":                            CodeInvalidRequest,
+	"account_requested_display_name_check":           CodeInvalidRequest,
+	"account_person_key":                             CodeInvalidRequest,
+	"account_person_fkey":                            CodeInvalidRequest,
 
 	"bill_paper_position_key":                      CodePaperPositionAlreadyEntered,
 	"order_intake_pause_one_at_a_time_excl":        CodeOrderIntakeAlreadyPaused,

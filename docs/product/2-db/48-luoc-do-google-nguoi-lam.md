@@ -24,13 +24,13 @@ Trong các dòng chưa nhả, mỗi `sub` và mỗi tài khoản đứng một l
 | Vai ghi chỉ chèn hai cột `account_id`, `google_sub_code` và chỉ sửa `released_at` | quyền theo cột; tự đặt `created_at` là né được vết |
 
 `login_session.end_reason` nhận thêm `go_google`: gỡ Google kết thúc mọi phiên của tài khoản (ADR-183 điểm 9). Database không biết token Google hay mật khẩu có
-đúng không: cửa ở `T-567` kiểm.
+đúng không: các cửa ở `be/internal/taikhoan/google.go` kiểm (T-567). Duyệt một yêu cầu đã mất Google và không có mật khẩu cũng do cửa duyệt từ chối.
 
 ## 3. Đối chiếu và đường lùi
 
 `I-033/16` tìm liên kết sai hình hoặc trùng, `I-033/17` tìm lần gắn sau không có vết mang tên chính chủ, `I-033/18` tìm
 liên kết bị sửa sau khi nhả hay bị người khác gỡ khỏi tài khoản đã duyệt. `I-033/6` nay nhận tài khoản hoạt động
-chỉ có Google; `I-033/13` bỏ qua vết tự gắn. Test viết trước: `db/tests/i033_staff_google_identity.sql`.
+chỉ có Google; `I-033/13` bỏ qua vết tự gắn. `I-033/19` (T-567) tìm phiên mở từ trước lần gỡ mà chưa kết thúc. Test viết trước: `db/tests/i033_staff_google_identity.sql`.
 
 Đường lùi khoá bảng, từ chối khi đã có dòng (`account_google_identity_rollback_check`) hay còn phiên kết thúc vì
 `go_google` (`login_session_go_google_rollback_check`); không có mới gỡ.

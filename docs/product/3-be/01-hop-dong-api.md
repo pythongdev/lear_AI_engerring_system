@@ -145,6 +145,12 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**T-567 (2026-12-25, Claude Code, ADR-183):** tăng MINOR `0.139.0` → `0.140.0`. Thêm bốn đường của người làm: `POST /sessions/google`, `POST /accounts/current/google-link`,
+`POST /accounts/current/google-link/release`, `POST /accounts/{account_id}/google-link/release`; sáu mã `account_pending`, `account_no_login_way`, `password_not_set`,
+`google_identity_taken`, `google_last_login_way`, `google_not_linked`; ô `google_linked` ở `Session` và `Accounts` cho trang tự gắn và trang duyệt tài khoản. `POST /accounts/current/password` nay trả
+`password_not_set` khi tài khoản chỉ có Google. Chín tên ràng buộc của `account_google_identity` đã duyệt: hai chỉ mục và luật *lối vào cuối* thành mã, sáu tên còn lại `internal` vì cửa kiểm trước
+(người gỡ, chính chủ, gỡ một lần, mốc nhả, hình của `sub`, khoá ngoại do cửa vừa đọc và khoá dòng tài khoản).
+
 **T-566 lát DB (2026-12-25, Claude Code, ADR-183):** tăng MINOR `0.138.0` → `0.139.0`; chỉ thêm mười tên ràng buộc của `account_google_identity` ở `x-constraint-errors` (khoá chính `internal`, còn lại `unreviewed`); không đổi đường gọi, mã hay thân. `T-567` duyệt từng tên khi dựng cửa.
 
 **T-570 (2026-12-25, Claude Code, ADR-182 điểm 8):** tăng MINOR `0.137.0` → `0.138.0`. `DaySuppliesCost` thêm `unassigned_purchases`: khoản mua thuộc mục có theo dõi lượng mà chưa ghi là thứ nào. Khoản ấy rời `other_expenses`, nên không còn trừ vào lãi.

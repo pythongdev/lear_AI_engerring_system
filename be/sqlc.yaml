@@ -215,7 +215,12 @@ sql:
       - internal/taikhoan/sql/doi_mat_khau
       - internal/taikhoan/sql/doi_trang_thai
       - internal/taikhoan/sql/duyet
+      - internal/taikhoan/sql/gan_google
+      - internal/taikhoan/sql/ghi_google
       - internal/taikhoan/sql/ghi_mat_khau
+      - internal/taikhoan/sql/go_google
+      - internal/taikhoan/sql/go_google_ho
+      - internal/taikhoan/sql/google
       - internal/taikhoan/sql/ket_thuc_phien
       - internal/taikhoan/sql/khoa
       - internal/taikhoan/sql/khoi_tao

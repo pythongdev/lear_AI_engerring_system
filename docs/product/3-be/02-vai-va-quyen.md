@@ -140,6 +140,11 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `taikhoan/doi_mat_khau` | `nguoi_quan` | Phiếu T-190, ADR-109; cửa doi_mat_khau |
 | `taikhoan/doi_trang_thai` | `theo_cua_goi` | Phiếu T-190, ADR-109; cửa doi_trang_thai |
 | `taikhoan/duyet` | `chu_quan` | Phiếu T-190, ADR-109; cửa duyet |
+| `taikhoan/google` | `cong_khai` | ADR-183 điểm 3, 4; T-567; kiểm ID token trước giao dịch, tài khoản hoạt động mới có phiên |
+| `taikhoan/gan_google` | `nguoi_quan` | ADR-183 điểm 5; T-567; gõ lại mật khẩu, chỉ tài khoản của phiên đang mở |
+| `taikhoan/go_google` | `nguoi_quan` | ADR-183 điểm 9, `U-157`; T-567; gõ lại mật khẩu |
+| `taikhoan/go_google_ho` | `chu_quan` | ADR-183 điểm 9, `U-157`; T-567; tài khoản người khác, hoạt động hay đang khoá |
+| `taikhoan/ghi_google` | `theo_cua_goi` | ADR-183 điểm 2; T-567; giữ ô thêm và mốc nhả của `account_google_identity` |
 | `taikhoan/ghi_mat_khau` | `theo_cua_goi` | Phiếu T-190, ADR-109; cửa ghi_mat_khau |
 | `taikhoan/ket_thuc_phien` | `theo_cua_goi` | Phiếu T-190, ADR-109; cửa ket_thuc_phien |
 | `taikhoan/khoa` | `chu_quan` | Phiếu T-190, ADR-109; cửa khoa |

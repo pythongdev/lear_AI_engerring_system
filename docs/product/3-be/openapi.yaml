@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.139.0
+  version: 0.140.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3735,6 +3735,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /sessions/google:
+    post:
+      operationId: loginGoogle
+      tags: [taikhoan]
+      summary: Đăng nhập người làm bằng Google — ADR-183
+      description: >-
+        Google đã gắn vào tài khoản hoạt động thì mở phiên như mật khẩu (201), kể cả tai_quay. Google chưa gắn đâu thì tạo một
+        yêu cầu chờ chủ quán duyệt (202), không phiên, không trực quầy. Đang chờ duyệt trả account_pending; bị từ chối hay bị khoá trả
+        account_not_active; Gmail đã thuộc một tài khoản khác trả email_taken, không tự nối. Không bao giờ mở phiên khách.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffGoogleLogin'
+      responses:
+        '201':
+          description: Mở phiên người làm theo ADR-183 điểm 3.
+          headers:
+            Set-Cookie:
+              description: Cookie HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800 khi mở, 0 khi xoá.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '202':
+          description: Đã gửi yêu cầu, chờ chủ quán duyệt (ADR-183 điểm 4). Không đặt cookie.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffGoogleRequested'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /sessions/current:
     get:
       operationId: currentSession
@@ -3796,6 +3836,65 @@ paths:
       responses:
         '200':
           description: Thành công theo ADR-109.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /accounts/current/google-link:
+    post:
+      operationId: linkCurrentGoogle
+      tags: [taikhoan]
+      summary: Tự gắn Google vào tài khoản của phiên đang mở — ADR-183 điểm 5
+      description: >-
+        Sai mật khẩu trả invalid_credentials, đếm chung với đăng nhập; chưa có mật khẩu trả password_not_set. Google của tài khoản
+        hoạt động hay đang khoá khác, hay tài khoản này đã có Google khác, trả google_identity_taken. Google đang ở một yêu cầu chờ duyệt
+        hay đã bị từ chối thì chuyển về đây. Gắn lại đúng Google cũ trả thành công.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffGoogleLink'
+      responses:
+        '200':
+          description: Đã gắn theo ADR-183.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /accounts/current/google-link/release:
+    post:
+      operationId: releaseCurrentGoogle
+      tags: [taikhoan]
+      summary: Chính chủ gỡ Google — ADR-183 điểm 9
+      description: >-
+        Kết thúc mọi phiên của tài khoản, kể cả phiên này. Sai mật khẩu trả invalid_credentials; chưa có mật khẩu trả
+        google_last_login_way; chưa gắn Google trả google_not_linked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password]
+              properties:
+                current_password:
+                  type: string
+      responses:
+        '200':
+          description: Đã gỡ theo ADR-183; cookie phiên bị xoá.
           content:
             application/json:
               schema:
@@ -3950,6 +4049,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AccountResult'
+        default:
+          description: Lỗi theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /accounts/{account_id}/google-link/release:
+    post:
+      operationId: releaseAccountGoogle
+      tags: [taikhoan]
+      summary: Chủ quán gỡ Google của một tài khoản — ADR-183 điểm 9
+      description: >-
+        Tài khoản hoạt động hay đang khoá; kết thúc mọi phiên của nó. Trạng thái khác hay không có tài khoản trả account_not_active;
+        chưa có mật khẩu trả google_last_login_way; chưa gắn Google trả google_not_linked. Tài khoản của chính người bấm trả
+        invalid_request, vì gỡ của mình phải gõ mật khẩu.
+      parameters:
+        - in: path
+          name: account_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Đã gỡ theo ADR-183.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
         default:
           description: Lỗi theo ErrorCode và x-http-status.
           content:
@@ -12068,9 +12197,34 @@ components:
         person_id:
           type: integer
           format: int64
+    StaffGoogleLogin:
+      type: object
+      required: [credential]
+      properties:
+        credential:
+          type: string
+          minLength: 1
+        tai_quay:
+          type: boolean
+    StaffGoogleRequested:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [cho_duyet]
+    StaffGoogleLink:
+      type: object
+      required: [credential, current_password]
+      properties:
+        credential:
+          type: string
+          minLength: 1
+        current_password:
+          type: string
     Session:
       type: object
-      required: [person_id, display_name, role_code, is_owner, must_change_password, counter_duty_id]
+      required: [person_id, display_name, role_code, is_owner, must_change_password, counter_duty_id, google_linked]
       properties:
         person_id:
           type: integer
@@ -12087,6 +12241,9 @@ components:
         counter_duty_id:
           type: integer
           format: int64
+        google_linked:
+          type: boolean
+          description: Tài khoản đang gắn một Google (T-567, ADR-183).
     Accounts:
       type: object
       required: [accounts]
@@ -12095,7 +12252,7 @@ components:
           type: array
           items:
             type: object
-            required: [account_id, username, phone, email, display_name, status, role_code, person_id, created_at]
+            required: [account_id, username, phone, email, display_name, status, role_code, person_id, created_at, google_linked]
             properties:
               account_id:
                 type: integer
@@ -12116,6 +12273,9 @@ components:
               created_at:
                 type: string
                 format: date-time
+              google_linked:
+                type: boolean
+                description: Tài khoản đang gắn một Google (T-567, ADR-183).
     Person:
       type: object
       additionalProperties: false
@@ -14047,6 +14207,12 @@ components:
         - account_not_active
         - account_not_locked
         - account_person_is_owner
+        - account_pending
+        - account_no_login_way
+        - password_not_set
+        - google_identity_taken
+        - google_last_login_way
+        - google_not_linked
         - cross_origin_write
         - order_intake_already_paused
         - order_intake_not_paused
@@ -14226,6 +14392,12 @@ components:
         account_not_active: 409
         account_not_locked: 409
         account_person_is_owner: 409
+        account_pending: 409
+        account_no_login_way: 409
+        password_not_set: 409
+        google_identity_taken: 409
+        google_last_login_way: 409
+        google_not_linked: 409
         cross_origin_write: 403
         order_intake_already_paused: 409
         order_intake_not_paused: 409
@@ -15130,16 +15302,16 @@ x-constraint-errors:
   account_decided_by_person_fkey: unreviewed
   account_email_check: invalid_request
   account_email_key: email_taken
-  account_google_identity_account_fkey: unreviewed
-  account_google_identity_account_key: unreviewed
+  account_google_identity_account_fkey: internal
+  account_google_identity_account_key: google_identity_taken
   account_google_identity_pkey: internal
-  account_google_identity_release_last_way_check: unreviewed
-  account_google_identity_release_person_check: unreviewed
-  account_google_identity_released_at_check: unreviewed
-  account_google_identity_released_once_check: unreviewed
-  account_google_identity_self_link_check: unreviewed
-  account_google_identity_sub_check: unreviewed
-  account_google_identity_sub_key: unreviewed
+  account_google_identity_release_last_way_check: google_last_login_way
+  account_google_identity_release_person_check: internal
+  account_google_identity_released_at_check: internal
+  account_google_identity_released_once_check: internal
+  account_google_identity_self_link_check: internal
+  account_google_identity_sub_check: internal
+  account_google_identity_sub_key: google_identity_taken
   account_password_account_fkey: unreviewed
   account_password_hash_check: unreviewed
   account_password_pkey: internal

@@ -98,7 +98,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-574 **`clean-up.sh --apply` có thể gỡ worktree mang commit chưa nhập khi repo có một worktree `--orphan`** — L2 · Opus medium (xoá không lấy lại được), làm được ngay, mở 2026-12-25 từ lượt duyệt T-561 · [chi tiết](#t-574)
-- [ ] T-567 **Backend chưa có cửa Google cho người làm và cửa tự gắn Google** — L2 · Opus high (BE + hợp đồng), test trước, sau T-566, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-567)
 - [ ] T-568 **Trang đăng nhập nhân viên chưa có nút Google, người làm chưa tự gắn được Google** — L1 · Sonnet high (FE), sau T-565, T-567, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-568)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
@@ -116,6 +115,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-573 **Khoản chi còn nằm trong bảng *Trang khác*, mở phải bấm hai lần** — L1 (FE dùng chung, owner FE) · Opus high, Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-573); **xong 2026-12-25**: năm ô, *Khoản chi* đứng thứ tư
 - [x] T-572 **Thanh điều hướng chủ quán xuống hai hàng, khó thấy đang ở trang nào, cuộn xuống là mất** — L1 (FE dùng chung, owner FE) · Opus high, Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-572); **xong 2026-12-25**: thanh bốn ô ở đáy điện thoại, trang đang mở là ô nền đặc
 - [x] HNG-01 **Mười bốn khối của Quản lý hôm nay mở hết, muốn làm một việc phải cuộn qua mười ba khối khác** — L1 · Sonnet high (FE), làm được ngay, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-01)
+- [x] T-567 **Backend chưa có cửa Google cho người làm và cửa tự gắn Google** — L2 · Opus high (BE + hợp đồng), test trước, sau T-566, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-567)
 - [x] T-566 **Database chưa có chỗ giữ Google của tài khoản người làm** — L2 · Opus high (DB), test trước, ADR-183 điểm 2, mở 2026-12-25 ở T-548 · [chi tiết](#t-566)
 - [x] T-571 **Bản mẫu Quản lý hôm nay sáu khối đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-571); **xong 2026-12-25**: ADR-184, sổ `work/backlog-quan-ly-hom-nay-gon.md`, mười bước HNG-01…HNG-10 ở Ready
 - [x] T-565 **`/dang-nhap` đang là trang của nhân viên, còn khách phải vào `/khach/dang-nhap`** — L1 · Sonnet high (FE), ADR-183 điểm 8, làm được ngay, mở 2026-12-25 ở T-548 · [chi tiết](#t-565)
@@ -663,6 +663,16 @@ câu đối chiếu kêu nhầm (`I-033/6`, `I-033/13`). Lược đồ: `docs/pr
 - C16 — Gỡ Google (ADR-183 điểm 9): chính chủ kèm mật khẩu, chủ quán với tài khoản hoạt động hay đang khoá ⇒ được, có vết, mọi phiên kết thúc `go_google`, khoảng trực quầy của phiên ấy xử như đổi mật khẩu. Có câu đối chiếu tìm phiên mở trước lần gỡ mà chưa kết thúc (khuôn `I-033/15`). Sai mật khẩu, người khác, chưa gắn Google, chưa có mật khẩu ⇒ bị từ chối đúng mã.
 - C14 — Khoá tài khoản chen giữa lúc bấm Google ⇒ `account_not_active` (đọc `account` bằng khoá dòng rồi mới xét trạng thái).
 
+**Đã làm 2026-12-25 (Claude, Opus medium).** Bốn đường mới, sáu mã lỗi, ô `google_linked`; hợp đồng 0.140.0. Phạm vi thêm `be/sqlc.yaml`, `db/reconcile/` (C16 đòi câu đối chiếu) và mười hai dữ liệu giả của test
+FE thiếu ô mới. Test ở `be/internal/taikhoan/google_test.go`, chạy qua HTTP và PostgreSQL thật:
+- C1, C13 → `TestI033_GoogleLaThanhYeuCauChoDuyet`; C1, C9 → `TestI033_HaiLanBamGoogleLaCungLucRaMotYeuCau`; C2, C11 → `TestI033_DuyetXongVaoBangGoogleKhongCanMatKhau`.
+- C3 → `TestI033_GoogleCuaTaiKhoanKhongHoatDongBiTuChoi`; C4 → `TestI033_GmailTrungKhongTuNoi`; C5 → `TestI033_TuGanGoogleCanDungMatKhau`; C6 → `TestYC15_GoogleTaiQuayKhepNguoiTruocMoNguoiNay`.
+- C7 → `TestI033_MatKhauTamVanPhaiDoiKhiVaoBangGoogle`; C10 → `TestI033_TuGanNhaKhoiYeuCauThua`; C12 → `TestI033_SaiMatKhauKhiTuGanDemChungVoiDangNhap`.
+- C14, C15 → `TestI033_GoogleTranhVoiKhoaVaDuyet` (giữ khoá dòng, xếp hàng từng lời gọi rồi thả). Lượt duyệt 2026-12-25 (agent `duyet`) tìm ra hai ca chen còn hỏng, đã sửa và có test:
+  gắn Google đang ở tài khoản đã duyệt deadlock với cửa gỡ hộ → `TestI033_GanGoogleCuaChuQuanKhongDeadlock`; phiên mở trong lúc lời gỡ hay khoá chờ làm vướng
+  CHECK mốc kết thúc → `TestI033_PhienMoTrongLucChoGoVanBiKetThuc`. Vế *giao dịch mở trước lúc tài khoản ra đời* không cửa nào tạo ra được, luật nằm ở trigger T-566.
+- C16 → `TestI033_GoGoogleKetThucMoiPhien`; câu đối chiếu `I-033/19` và file lỗi `i033_19.sql`.
+
 <a id="t-568"></a>
 ### T-568 — Nút Google ở trang nhân viên, và chỗ tự gắn
 
@@ -677,6 +687,7 @@ bản mẫu `docs/product/4-fe/thiet_ke/chu_quan/dang_nhap/dang-nhap.html` (vẽ
 - D3 — Người đã đăng nhập gắn Google được bằng cách gõ mật khẩu hiện tại rồi bấm Google; gắn xong có lời báo. Test FE.
 - D4 — Chưa cấu hình Client ID ⇒ không vẽ nút, form mật khẩu chạy như cũ.
 - D6 — Gỡ Google (ADR-183 điểm 9): chính chủ gõ mật khẩu rồi gỡ; chủ quán gỡ cho nhân viên ở chỗ duyệt và khoá tài khoản, có hỏi lại. Chưa có mật khẩu thì nói cách đặt mật khẩu trước. Test FE.
+- D7 — Hai mã mới ở màn đang có: `account_no_login_way` khi duyệt tài khoản, `password_not_set` khi đổi mật khẩu; mỗi mã một câu nói cách làm tiếp. Trang biết đã gắn hay chưa qua `google_linked` (T-567). Test FE.
 - D5 — 390 px, sáng và tối, không cuộn ngang; `./scripts/gate.sh` xanh.
 
 **Chưa rõ:** chủ quán đặt chỗ tự gắn ở trang nào; phiên làm đề xuất theo `01-khung-fe.md` rồi hỏi nếu có hai chỗ hợp lý.

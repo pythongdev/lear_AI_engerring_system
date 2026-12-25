@@ -5,6 +5,7 @@ import (
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/dinhdanh"
+	"banhcuon/be/internal/google"
 	"banhcuon/be/internal/nguoi"
 	"banhcuon/be/internal/vongdoi"
 	"context"
@@ -30,6 +31,9 @@ type Service struct {
 	mail     Mailer
 	mu       sync.Mutex
 	attempts map[int64]attempt
+
+	googleClientID string
+	googleVerifier google.Verifier
 }
 
 func NewService(pool *pgxpool.Pool, mail Mailer) *Service {
@@ -55,6 +59,7 @@ type Session struct {
 	IsOwner            bool   `json:"is_owner"`
 	MustChangePassword bool   `json:"must_change_password"`
 	CounterDutyID      int64  `json:"counter_duty_id"`
+	GoogleLinked       bool   `json:"google_linked"`
 }
 type Account struct {
 	AccountID   int64     `json:"account_id"`
@@ -66,6 +71,8 @@ type Account struct {
 	RoleCode    *string   `json:"role_code"`
 	PersonID    *int64    `json:"person_id"`
 	CreatedAt   time.Time `json:"created_at"`
+
+	GoogleLinked bool `json:"google_linked"`
 }
 
 func fail(c apierr.Code) error                             { return apierr.Error{Code: c} }
@@ -139,11 +146,16 @@ func sessionResult(ctx context.Context, r repository, a account, duty int64) (Se
 	if err != nil {
 		return Session{}, err
 	}
+	// Tài khoản chỉ có Google không có bản mật khẩu nào ⇒ không có gì phải đổi (ADR-183 điểm 7).
 	pw, err := r.DocMatKhau(ctx, a.ID)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return Session{}, err
+	}
+	sub, err := r.subCuaTaiKhoan(ctx, a.ID)
 	if err != nil {
 		return Session{}, err
 	}
-	return Session{p.ID, p.DisplayName, a.RoleCode.String, p.IsOwner, pw.MustChangePassword, duty}, nil
+	return Session{p.ID, p.DisplayName, a.RoleCode.String, p.IsOwner, pw.MustChangePassword, duty, sub != ""}, nil
 }
 func (s *Service) login(ctx context.Context, username, password string, atCounter bool) (Session, string, error) {
 	var out Session
@@ -179,37 +191,47 @@ func (s *Service) login(ctx context.Context, username, password string, atCounte
 			return fail(apierr.CodeLoginFailed)
 		}
 		s.success(a.ID)
-		if err = actor(ctx, tx, a.PersonID.Int64); err != nil {
-			return err
-		}
-		var duty int64
-		if atCounter {
-			old, err := nguoi.KhoaQuay(ctx, tx)
-			if err != nil {
-				return err
-			}
-			if old != 0 {
-				if err = nguoi.KhepKhoang(ctx, tx, old, DangNhap.Code); err != nil {
-					return err
-				}
-			}
-			duty, err = nguoi.MoKhoang(ctx, tx, a.PersonID.Int64)
-			if err != nil {
-				return err
-			}
-		}
-		var hash []byte
-		token, hash, err = newToken()
-		if err != nil {
-			return err
-		}
-		if err = r.MoPhien(ctx, moPhienParams{AccountID: a.ID, TokenHash: hash, CounterDutyID: nullableID(duty)}); err != nil {
-			return err
-		}
-		out, err = sessionResult(ctx, r, account(a), duty)
+		out, token, err = openSession(ctx, tx, r, account(a), atCounter, DangNhap.Code)
 		return err
 	})
 	return out, token, err
+}
+
+// openSession là chỗ duy nhất mở phiên người làm, cho cả mật khẩu và Google: tai_quay khép khoảng người trước và mở
+// khoảng người này trong cùng giao dịch (C36; ADR-109 điểm 7, ADR-183 điểm 6). Dòng account đã được khoá.
+func openSession(ctx context.Context, tx pgx.Tx, r repository, a account, atCounter bool, door string) (Session, string, error) {
+	fail := func(err error) (Session, string, error) { return Session{}, "", err }
+	if err := actor(ctx, tx, a.PersonID.Int64); err != nil {
+		return fail(err)
+	}
+	var duty int64
+	if atCounter {
+		old, err := nguoi.KhoaQuay(ctx, tx)
+		if err != nil {
+			return fail(err)
+		}
+		if old != 0 {
+			if err = nguoi.KhepKhoang(ctx, tx, old, door); err != nil {
+				return fail(err)
+			}
+		}
+		duty, err = nguoi.MoKhoang(ctx, tx, a.PersonID.Int64)
+		if err != nil {
+			return fail(err)
+		}
+	}
+	token, hash, err := newToken()
+	if err != nil {
+		return fail(err)
+	}
+	if err = r.MoPhien(ctx, moPhienParams{AccountID: a.ID, TokenHash: hash, CounterDutyID: nullableID(duty)}); err != nil {
+		return fail(err)
+	}
+	out, err := sessionResult(ctx, r, a, duty)
+	if err != nil {
+		return fail(err)
+	}
+	return out, token, nil
 }
 
 // Khoá account trước, rồi đọc lại phiên: khoá/đổi mật khẩu chen vào không vượt qua kiểm tra.
@@ -278,6 +300,9 @@ func (s *Service) changePassword(ctx context.Context, person int64, token, curre
 			return err
 		}
 		pw, err := r.DocMatKhau(ctx, a.ID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return fail(apierr.CodePasswordNotSet)
+		}
 		if err != nil {
 			return err
 		}
@@ -385,7 +410,7 @@ func (s *Service) list(ctx context.Context, person int64, status string) ([]Acco
 				v := a.RoleCode.String
 				role = &v
 			}
-			out = append(out, Account{AccountID: a.ID, Username: a.Username.String, Email: textPointer(a.Email), Phone: textPointer(a.Phone), DisplayName: a.RequestedDisplayName, Status: a.Status, RoleCode: role, PersonID: p, CreatedAt: a.CreatedAt.Time})
+			out = append(out, Account{AccountID: a.ID, Username: a.Username.String, Email: textPointer(a.Email), Phone: textPointer(a.Phone), DisplayName: a.RequestedDisplayName, Status: a.Status, RoleCode: role, PersonID: p, CreatedAt: a.CreatedAt.Time, GoogleLinked: a.GoogleLinked})
 		}
 		return nil
 	})
@@ -424,6 +449,9 @@ func (s *Service) decide(ctx context.Context, person, id int64, action, role str
 			case "quay", "trang_banh", "gap_banh", "canh_don_ban":
 			default:
 				return fail(apierr.CodeInvalidRequest)
+			}
+			if err = r.conLoiVao(ctx, id); err != nil {
+				return err
 			}
 			target = link
 			if target < 0 {
