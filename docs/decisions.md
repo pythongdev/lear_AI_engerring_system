@@ -10944,6 +10944,7 @@ bị chặn lúc đẩy; file `.env`, mật khẩu tự đặt và khoá riêng 
 **Status:** **Đã chốt** 2026-12-24 (Claude Code viết ở `TQ3-17`, mức **L1**, chỉ thiết kế; thi công ở các bước **L2** `TQ3-18`…`TQ3-21`). Lời chủ repo:
 `master_plan/shop-facts.md` §8.6 điểm 8–19. Chỗ nào ghi *(chọn của Claude)* là thiết kế hay suy ra.
 Chủ repo đồng ý mọi chỗ ấy cùng ngày: *"đồng ý các chỗ bạn chọn"*.
+Tiền thuê nhà và công của chủ quán vào *khoản tháng* từ 2026-12-26: **ADR-187** điểm 1.
 
 **Context:** Chủ quán muốn thấy bốn mốc giờ của từng người, tiền công theo giờ và lời lãi của một ngày. `attendance_day` mới có giờ đến và không cho sửa
 (ADR-150), `arrival_notice` mới có giờ hẹn đến (ADR-160), người làm chưa có mức mỗi giờ, khoản chi không biết hoá đơn thuộc tháng nào. Tên bảng, tên cột
@@ -11171,6 +11172,7 @@ Như với `--apply`, commit chỉ còn trong reflog của một `HEAD` rời ha
 **Status:** **Đã chốt** 2026-12-25 (Claude Code viết ở `T-575`, mức **L3**: thêm cửa đọc và một bảng). Chủ repo nhận bốn đề xuất: *"làm theo đề xuất của
 bạn"* (`master_plan/shop-facts.md` §8.6 điểm 22–25). Bản mẫu: `docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html`. Mốc ở điểm 23, 24 của
 §8.6 là số đã nhận; các vế còn lại dưới đây là thiết kế của Claude. Sửa **ADR-184** điểm 1, 6 và **ADR-149** điểm 1, **chỉ từ khi `TKY-16` xong**.
+Thêm sáu góc nhìn, cách đóng ngày không đếm két và tám bước `TKY-18`…`TKY-25`: **ADR-187**.
 
 **Context:** Chủ repo muốn nhìn cả quán theo tuần, tháng, năm: món, thời tiết, nguyên liệu, khách, vận hành, bài học, có nên mở rộng. `/owner-period-summary` chỉ
 tính tới hôm nay, không nhận kỳ cũ, không có năm, không có lãi. Lãi mới tính được từng ngày (`DocLoiLai`). Nhiều số vận hành có cửa ghi mà chưa có màn nhập:
@@ -11209,3 +11211,42 @@ số người POS khai, dừng nhận đơn, huỷ đơn, hoàn tiền, đếm k
 
 **Applies to:** `T-575` · `TKY-01`…`TKY-17` (`work/backlog-tong-ket-ky.md`) · ADR-149 · ADR-152 · ADR-182 · ADR-184 · `docs/product/4-fe/01-khung-fe.md` §2 dòng
 `/chu-quan/tong-ket` · `P4-11`.
+
+## ADR-187 — Lãi trừ cả tiền thuê nhà và công của chủ quán qua loại chi trả theo tháng; ngày quên đếm két đóng được mà không gọi là khớp; trang Tổng kết nhìn quán từ sáu góc
+
+**Status:** **Đã chốt** 2026-12-26 (Claude Code viết ở `T-578`, mức **L3**, chỉ thiết kế; thi công ở `TKY-18`…`TKY-25`). Lời chủ repo: `master_plan/shop-facts.md` §8.6 điểm 26–31,
+*"các câu hỏi còn lại làm theo đề xuất của bạn"*. Chỗ ghi *(chọn của Claude)* là thiết kế hay suy ra. Mốc lãi còn mở ở **U-162**.
+
+**Context:** Công thức lãi của ADR-182 chưa kể hai khoản lớn nhất ngoài nguyên liệu và tiền công. Ngày quên đếm két trả `cash_day_incomplete` mãi mãi. Bản mẫu Tổng kết theo kỳ có thêm bốn khối và
+sáu phần, cần thứ chưa ghi ở đâu: nợ mối, chứng từ mua, việc định kỳ, ai làm được trạm nào.
+
+**Decision:**
+1. **Tiền thuê nhà và công của chủ quán là hai loại chi *trả theo tháng*** của ADR-182 điểm 5, nên vào `khoản tháng`: chia đều cho số ngày của tháng, tháng chưa ghi thì tạm lấy tháng trước.
+   **Không đổi công thức, không đổi backend**: màn Khoản chi đang chạy tạo được loại ấy. Chỉ tiêu đề ngăn chi tiết của trang lãi còn ghi cứng
+   *Điện, nước, wifi*, sửa ở `TKY-04`. Chủ quán không có dòng ở sổ tiền công (ADR-182 điểm 3 đứng nguyên) *(chọn của Claude)*.
+2. **Công của chủ quán mang một cờ trên loại chi** *(chọn của Claude)*, vì đó là khoản trừ trên sổ mà tiền không rời tay chủ quán. Cờ chỉ dùng cho phép *lãi có thành tiền không* và *tiền đã chi ra*, không
+   đổi lãi. Loại mang cờ không được trả từ két. Thêm ở `TKY-23`.
+3. **Đóng ngày không đếm két** là một kết cục riêng cạnh *đối soát xong*: chỉ chủ quán, chỉ ngày bán đã qua và chưa có số đếm, bắt buộc lý do. Ngày ấy khoá như ngày đã đối soát *(chọn của Claude)*, nhưng không
+   có số lệch, không bao giờ hiện là *khớp*, và không là ngày trơn tru: điều kiện két của ADR-186 điểm 5 ở giá trị *chưa ghi*. Còn lượt bán trên giấy chưa nhập thì chưa đóng được.
+4. **Đếm két** giữ quyền đang có: người đứng quầy hoặc chủ quán. Màn đếm có ở cả hai nơi.
+5. **Nợ mối:** một lần mua ghi **một** chỗ, có hay chưa trả tiền. Mua nợ vẫn vào lượng nhập và giá mua như mua trả ngay; trả nợ là tiền ra, không trừ lãi lần nữa. Trả dần được, như khách nợ *(chọn của
+   Claude; `B16` chưa nói)*. Số chứng từ là chữ tự do, trống được. Không đọc tin nhắn của mối.
+6. **Việc định kỳ:** tên, khoảng cách tính bằng ngày, lần làm gần nhất; ngày hẹn tính lúc đọc. Trong app, không gửi ra ngoài. Không có sẵn việc nào: bốn việc ở bản mẫu là ví dụ, trang không nói đó là
+   nghĩa vụ theo luật.
+7. **Sáu góc** chỉ ghép số các khối đã có, không có phép tính riêng. Góc nào thiếu nguồn thì nói *chưa đủ số*, không nói *Ổn*. Mốc *Để ý* là hằng số ở backend (ADR-186 điểm 7).
+8. **Khối Con người theo trạm, không theo tên**, chủ quán xem. *Ai thay được ai* cần một sổ nhỏ: người nào làm được trạm nào, chủ quán tick. Trang chỉ hiện số người của mỗi trạm. Không so người với người.
+9. **Không tính giá vốn hay lãi từng món** (`B22`). **Không tính thuế**, không nói quán phải mở sổ nào: chỉ gom số theo quý để đưa kế toán. Tên mẫu sổ theo Thông tư 152/2025/TT-BTC, kiểm lại văn bản
+   lúc dựng `TKY-24`.
+
+**Why:** thiếu tiền nhà và công của chính chủ quán thì lãi trông cao hơn thật, và mọi kết luận dựa vào nó đều lạc quan sai. Điểm 1 dùng đúng thứ đang chạy, nên số đúng từ hôm chủ quán ghi hai khoản.
+
+**Rejected alternatives:**
+- *Ghi công của chủ quán vào sổ tiền công.* Sổ ấy cho người làm: có ô chấm công, mức giờ, xác nhận tin. Chủ quán không có những thứ ấy.
+- *Một ô cài đặt "chi cố định mỗi tháng".* Thành nguồn thứ hai của khoản chi, không có vết, và đổi số hôm nay sẽ đổi lãi năm ngoái.
+- *Cho ghi bù số đếm két.* Con số nhớ lại sau nhiều ngày không phải số đếm; nó làm két trông khớp đúng lúc không ai biết.
+- *Giữ mốc lãi 30%.* Mốc ấy đặt cho phép tính cũ. Đổi mốc là việc của chủ quán, nên thành U-162.
+
+**Consequences:** lãi ngày trên trang đang chạy giảm từ tháng chủ quán bắt đầu ghi hai khoản; tháng cũ muốn đúng thì ghi cả tháng cũ. Mỗi tháng phải ghi lại hai khoản: quên một tháng thì máy tạm lấy tháng
+trước, quên hai tháng thì ngày ấy báo còn thiếu. `docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html` là bản mẫu của cả bốn khối.
+
+**Applies to:** `T-576` · `T-578` · `TKY-02` · `TKY-11` · `TKY-15` · `TKY-17`…`TKY-25` · `P4-11` · ADR-079 · ADR-089 · ADR-182 · ADR-186 · I-021.

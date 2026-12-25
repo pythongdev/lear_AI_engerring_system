@@ -168,19 +168,10 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   ngoài không? (Mở 2026-11-04, Claude, CHAT-02 lượt hai.) Lời §8.11 điểm 5 cấm gửi dữ liệu cá nhân ra ngoài; bộ lọc của ADR-139 điểm 7 ẩn được
   số điện thoại và địa chỉ thư, **không** nhận ra tên hay địa chỉ gõ tự do. Ai trả lời: chủ repo (chấp nhận chỗ hở, hay chỉ cho dùng model
   chạy trong máy quán, hay chặn câu nghi có tên). Chặn gì: cắm hãng thật vào lane `CHAT`; không chặn thi công với nhà cung cấp giả.
-<a id="u-159"></a>
-- **U-159** — Ngày cũ **quên đếm két** thì đóng ngày ấy thế nào? (Mở 2026-12-25, Claude, T-575.) Máy chỉ nhận số đếm cho ngày bán hiện tại, nên ngày quên
-  đếm trả `cash_day_incomplete` và không bao giờ đối soát được; nó nằm mãi trong danh sách chưa đối soát. Hai hướng: đóng ngày với ghi chú *không đếm két*
-  (Claude nghiêng về hướng này, vì số ghi bù sau nhiều ngày không còn là số đếm thật); hay cho chủ quán ghi bù số đếm kèm lý do. Ai trả lời: chủ quán.
-  Chặn gì: nút đóng ngày cũ ở `P4-11`; không chặn đếm két của hôm nay.
-<a id="u-160"></a>
-- **U-160** — **Ai đếm két** trên máy: chỉ chủ quán ở trang Tổng kết, hay cả người đứng quầy ở màn quầy? (Mở 2026-12-25, Claude, T-575.) Lời đã có chỉ nói
-  việc đếm xảy ra buổi tối và chỉ chủ quán bấm *đối soát xong* (`master_plan/shop-facts.md` §6.10); chưa nói ai gõ số đếm. Ai trả lời: chủ quán. Chặn gì: màn đếm
-  két ở quầy của `P4-11`; không chặn khối *Két và đối soát* của chủ quán.
-<a id="u-161"></a>
-- **U-161** — Quán có trả **tiền thuê nhà** không, và lãi có trừ **công của chủ quán** không, mỗi tháng bao nhiêu? (Mở 2026-12-26, Claude, T-576.) Lời `E44`
-  (`master_plan/shop-facts.md` §8.10) kể điện, nước, wifi, xăng xe, không nhắc hai khoản này, và cũng không nói là không có. Công thức lãi của ADR-182 vì vậy chưa trừ. Ai trả
-  lời: chủ quán. Chặn gì: mức hoà vốn và phép *Thử đổi một thứ* ở phần chờ duyệt của `work/backlog-tong-ket-ky.md`; không chặn `TKY-02`, vốn làm đúng công thức đang có.
+<a id="u-162"></a>
+- **U-162** — **Mốc lãi** để tính tới quán thứ hai, và để góc Tài chính báo *Để ý*, là bao nhiêu khi lãi đã trừ tiền thuê nhà và công chủ quán? (Mở 2026-12-26, Claude, T-578.) Mốc **30%**
+  (`master_plan/shop-facts.md` §8.6 điểm 24) được nhận lúc lãi chưa trừ hai khoản ấy. Claude đề nghị **20%**, bản mẫu đang vẽ theo số này. Ai trả lời: chủ quán. Chặn gì: hằng số mốc lãi ở
+  `TKY-15` và `TKY-25`; không chặn bước nào khác.
 <a id="u-158"></a>
 - **U-158** — Chủ quán **từ chối nhầm** một yêu cầu gửi bằng Google thì người ấy gửi lại bằng cách nào? (Mở 2026-12-25, Claude, T-566.) Gmail ấy
   đã bị yêu cầu cũ giữ, nên bấm Google lại hay đăng ký bằng cùng Gmail đều bị từ chối; đăng ký bằng số điện thoại hoặc Gmail khác thì được.
@@ -247,6 +238,12 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo trả lời 2026-12-26 (T-578), trong hội thoại** — lời ở `master_plan/shop-facts.md` §8.6 điểm 26, 28, 29, cơ chế ở **ADR-187**. Lời là của chủ repo, chưa có xác nhận
+lời đến từ chủ quán.
+<a id="u-161"></a>**U-161** — tiền thuê nhà và công của chủ quán: *"có"* cả hai, trừ vào lãi, mỗi khoản một số theo tháng. Số tiền ghi ở sổ Khoản chi, không chép vào repo công khai.
+<a id="u-160"></a>**U-160** — ai đếm két: người đứng quầy hoặc chủ quán; chỉ chủ quán bấm *đối soát xong*.
+<a id="u-159"></a>**U-159** — ngày cũ quên đếm két: đóng ngày với ghi chú *không đếm két*, không ghi bù.
 
 <a id="u-157"></a>**U-157** — ai gỡ được Google đã gắn vào tài khoản người làm: *"cả hai, chủ quán và chính người ấy đều gỡ được"* (chủ repo,
 2026-12-25, T-566). Lời ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 5; cách làm ở ADR-183 điểm 9.

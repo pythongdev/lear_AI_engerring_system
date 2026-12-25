@@ -108,7 +108,15 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TKY-14 **Trang Tổng kết chưa có khối *Bài học và việc cần sửa*** — L1 · Sonnet high (FE), sau TKY-13, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-14)
 - [ ] TKY-15 **Chưa có năm điều kiện để biết lúc nào nên mở rộng** — L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-14, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-15)
 - [ ] TKY-16 **Tuần và tháng bày ở hai trang** — L1 · Sonnet high (FE), sau HNG-10, TKY-15, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-16)
-- [ ] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-17)
+- [ ] TKY-18 **Quên đếm két một buổi thì ngày ấy không bao giờ đóng được** — L2 · Opus high (tiền, DB + BE + hợp đồng), làm được ngay, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-18)
+- [ ] TKY-19 **Mua hàng nợ mối thì máy không ghi được** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), làm được ngay, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-19)
+- [ ] TKY-20 **Việc định kỳ như kiểm bình ga chưa có ai nhắc** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), làm được ngay, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-20)
+- [ ] TKY-21 **Chưa biết chậm ở khâu nào, bàn quay mấy lượt, giao có đúng hẹn** — L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-12, TKY-20, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-21)
+- [ ] TKY-22 **Trang Tổng kết chưa có khối *Con người*** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau TKY-21, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-22)
+- [ ] TKY-23 **Trang Tổng kết chưa có khối *Tài chính*: hoà vốn, lãi có thành tiền không** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau TKY-22, TKY-19, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-23)
+- [ ] TKY-24 **Trang Tổng kết chưa có khối *Kế toán*** — L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau TKY-23, TKY-18, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-24)
+- [ ] TKY-25 **Chưa có chỗ nhìn cả quán từ sáu góc** — L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-24, TKY-09, TKY-14, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-25)
+- [ ] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-17)
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-574 **`clean-up.sh --apply` có thể gỡ worktree mang commit chưa nhập khi repo có một worktree `--orphan`** — L2 · Opus medium (xoá không lấy lại được), làm được ngay, mở 2026-12-25 từ lượt duyệt T-561 · [chi tiết](#t-574)
@@ -120,6 +128,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 - [x] T-577 **Kéo trang Vận hành xuống, đầu trang vẫn dính và chiếm chỗ dù không cần xem** — L1 · Sonnet medium (FE), Claude, chủ repo yêu cầu 2026-12-26; Acceptance: cuộn xuống ở 390 px thì đầu trang (tên trang, ngày bán, tín hiệu, nút đọc lại) đi khỏi màn, thanh năm ô còn thiếu dính sát mép trên, ở đầu trang vẫn hiện đủ; **xong 2026-12-26**
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-10); đã nghiệm thu 2026-12-26, năm chỗ lệch đã sửa kèm test, **chỉ còn A7**: chủ repo mở trang trên điện thoại và nói được hay chưa
+- [x] T-578 **Lãi chưa trừ tiền nhà và công của chủ quán; phần sáu góc nhìn đã duyệt nhưng chưa có bước dựng** — L1 · Opus xhigh (ADR, chia bước), Claude, chủ repo trả lời 2026-12-26 · [chi tiết](#t-578); **xong 2026-12-26**: ADR-187, đóng U-159, U-160, U-161, mở U-162 về mốc lãi, tám bước TKY-18…TKY-25 ở Ready
 - [x] T-576 **Bản mẫu Tổng kết tuần, tháng, năm chưa nhìn quán từ vận hành, con người, tài chính, kế toán** — L1 · Opus xhigh (thiết kế), Claude, chủ repo yêu cầu 2026-12-26 · [chi tiết](#t-576); **xong 2026-12-26**: thêm bốn khối và sáu phần, gắn nhãn *Mới thêm*, chờ chủ repo duyệt; mở U-161 về tiền thuê nhà và công chủ quán
 - [x] T-575 **Bản mẫu Tổng kết tuần, tháng, năm đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-575); **xong 2026-12-25**: ADR-186, sổ `work/backlog-tong-ket-ky.md`, mười bảy bước TKY-01…TKY-17 ở Ready, hai câu mở U-159, U-160
 - [x] HNG-09 **Phần tuần và tháng bày hết chi tiết, dài nhất trang** — L1 · Sonnet high (FE), sau HNG-08, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-09)
@@ -305,6 +314,20 @@ có dấu ba chấm, từ 360 px hiện đủ. A2, A3 — `fe/src/app/chu-quan/c
 Chưa thử trên iPhone thật. Chưa có người duyệt độc lập (L1).
 
 [↑ đầu file](#top)
+
+<a id="t-578"></a>
+### T-578 — Ghi lời chủ repo về tiền nhà, công chủ quán, két; đưa hai khoản vào bản mẫu; chia bước cho sáu góc nhìn
+
+**Vì sao.** Chủ repo 2026-12-26 trả lời các câu T-576 hỏi. Hai khoản mới đổi nghĩa của chữ *lãi* ở cả hai bản mẫu và ở mốc 30% đã nhận hôm trước.
+
+**Acceptance** (viết 2026-12-26):
+- A1 — Lời có ngày ở `master_plan/shop-facts.md` §8.6, §8.10, tách khỏi cách đọc của Claude; ba câu U đóng; chỗ lời chưa phủ thành U mới. Không chép số tiền riêng của chủ quán vào tài liệu.
+- A2 — Hai bản mẫu cùng một phép lãi: 25 ngày tháng 12 trùng từng đồng; mọi kỳ có lãi bằng bán trừ chi; hai đường tính dòng tiền bằng nhau. Bản Ngày vẽ được việc đóng ngày không đếm két.
+- A3 — ADR-187 nói điểm nào dùng thứ đang chạy, điểm nào phải dựng. Mỗi phần của bản mẫu có một bước nhận, hoặc được kê là chưa bước nào làm.
+- A4 — Đo lại 88 tổ hợp không lỗi; `./scripts/gate.sh` xanh.
+
+**Đã làm 2026-12-26** (Claude, worktree `../lean_wt/tong-ket-ky`, chỉ bản mẫu và tài liệu). A2, A4 đo bằng Playwright, số đo ở thân commit. Kiểm code ở `522e54ca`: màn Khoản chi tạo được loại *trả theo
+tháng* trả bằng tiền riêng, nên hai khoản ghi được ngay, không chờ bước nào. Chưa có người duyệt độc lập.
 
 <a id="t-576"></a>
 ### T-576 — Thêm góc nhìn vận hành, con người, tài chính, kế toán vào bản mẫu Tổng kết theo kỳ

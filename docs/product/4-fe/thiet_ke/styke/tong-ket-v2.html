@@ -8,7 +8,7 @@
   BẢN ĐỀ XUẤT 2026-12-25 (Claude Code, chủ repo yêu cầu). Chủ repo tự commit bản này cùng ngày (29836032). Số minh hoạ, không phải hợp đồng. Không đọc API, không lưu.
   Trang thật hôm nay (/chu-quan/tong-ket) có ba khối: Doanh thu, Món bán chạy, Hiệu suất nhân viên. Bản này đề xuất năm khối cho sổ
   MỘT ngày bán. Từ ADR-186 trang Tổng kết có bốn kỳ, đây là kỳ Ngày; ba kỳ kia: tong-ket-tuan-thang-nam.html. Bản trước: ../chu_quan/tong-ket/tong-ket.html.
-  Khối Két và đối soát còn chờ U-159, U-160 (docs/product/99-unknowns.md); các khối khác dựng ở TKY-04.
+  Khối Két và đối soát dựng ở P4-11 theo ADR-187 (đóng U-159, U-160); các khối khác dựng ở TKY-04.
   Khuôn, token, thang chữ và lề: quan-ly-hom-nay-ui-ux-pro-max.html (đã duyệt, ADR-184) và ADR-152.
   SỐ, TÊN NGƯỜI, GIÁ MUA, TIỀN CÔNG là MINH HOẠ. Trang thật: mọi phép cộng, trừ, phần trăm dưới đây do backend trả, màn chỉ bày.
   Luật két lấy từ master_plan/shop-facts.md §6.10, §8.5 và quality/invariants.md I-021; file này không thêm luật nào.
@@ -199,8 +199,10 @@ body.rong .phone{width:1024px;border-radius:16px}
 .mau{width:12px;height:12px;border-radius:3px;flex:none}
 .m-nl{background:var(--brand)}
 .m-cong{background:color-mix(in oklab,var(--brand) 55%,var(--card))}
-.m-thang{background:color-mix(in oklab,var(--foreground) 62%,var(--card))}
-.m-khac{background:color-mix(in oklab,var(--foreground) 34%,var(--card))}
+.m-chu{background:color-mix(in oklab,var(--brand) 28%,var(--card))}
+.m-nha{background:color-mix(in oklab,var(--foreground) 82%,var(--card))}
+.m-thang{background:color-mix(in oklab,var(--foreground) 52%,var(--card))}
+.m-khac{background:color-mix(in oklab,var(--foreground) 28%,var(--card))}
 .m-lai{background:var(--success)}
 .pt{width:44px;text-align:right;font-weight:600;flex:none}
 
@@ -315,11 +317,12 @@ body.show-be .can-be{display:block}
     <li>Danh sách đơn huỷ, lần hoàn tiền kèm lý do.</li>
   </ol>
 
-  <h3>Cần bạn chọn</h3>
+  <h3>Bạn đã chọn, 26/12/2026</h3>
   <ol>
-    <li><b>Ngày cũ quên đếm két.</b> Hiện máy chỉ nhận số đếm trong đúng ngày bán, nên ngày ấy không bao giờ đối soát được. Cho chủ quán ghi bù số đếm kèm lý do, hay cho đóng ngày với ghi chú <i>không đếm két</i>?</li>
-    <li><b>Chỗ đếm két.</b> Bản này đặt ngay trong Tổng kết, không mở trang mới. Người đứng quầy có cần đếm két ở màn quầy không, hay chỉ chủ quán đếm?</li>
-    <li><b>Thứ tự khối.</b> Bản này để Két lên đầu vì đó là việc phải làm. Nếu bạn mở trang chủ yếu để xem lãi thì đổi Lời lãi lên đầu.</li>
+    <li><b>Ngày cũ quên đếm két</b> thì đóng ngày ấy với ghi chú <i>không đếm két</i>, không ghi bù số đoán.</li>
+    <li><b>Ai đếm két.</b> Người đứng quầy hoặc bạn. Chỉ bạn bấm <i>đối soát xong</i>.</li>
+    <li><b>Thứ tự khối.</b> Két đứng đầu vì đó là việc phải làm.</li>
+    <li><b>Tiền thuê nhà và công của bạn</b> trừ vào lãi, chia đều từng ngày.</li>
   </ol>
 
   <h3>Bỏ khỏi bản mẫu cũ</h3>
@@ -444,13 +447,13 @@ const KHOI = ['ket','ban','lai','ng','ch'];
 const so = {}; // sổ két từng ngày, giữ khi đổi ngày
 function soKet(s){
   if (so[s]) return so[s];
-  const k = KET[s] || {}, x = ngayBan(s), lech = k.lech || 0, daDem = !['chua_dem','quen'].includes(k.tt);
+  const k = KET[s] || {}, x = ngayBan(s), lech = k.lech || 0, daDem = !['chua_dem','quen','khong_dem'].includes(k.tt);
   return so[s] = {tt:k.tt || 'xong', giay:k.giay || null, dem:daDem ? Object.entries(DAU_KET).reduce((t,[m,n]) => ({...t, [m]:(t[m]||0)+n}), toTuTien(x.phaiCo+lech)) : {}, nhap:{}, sua:false, lyDo:'', giaiThich:'', loi:'',
     dau:k.tt ? [] : (k.dau || [['11:'+String(25+hat(s)).padStart(2,'0'), dm(s), 0, null]])};
 }
 const demDuoc = k => tong(Object.entries(k.dem), ([m,t]) => m*t);
 const lechCua = s => { const x = ngayBan(s), k = soKet(s); return demDuoc(k)-x.dau-x.phaiCo; };
-const chuaXong = s => soKet(s).tt!=='xong';
+const chuaXong = s => !['xong','khong_dem'].includes(soKet(s).tt);
 const cacNgay = () => { const a = []; for (let s = DAU_SO; s<=HOM_NAY; s = cong(s,1)) a.push(s); return a; };
 let S = {ngay:HOM_NAY, mo:new Set(), oGio:3, dangMon:'the', dangNguoi:'the'};
 function moSan(s){
@@ -477,10 +480,10 @@ function tron100(ds, t){ const p = ds.map(x => x/t*100), kq = p.map(Math.floor),
 
 /* ---------- 1. Két và đối soát ---------- */
 function kKet(){
-  const s = S.ngay, x = ngayBan(s), k = soKet(s), dem = demDuoc(k), l = lechCua(s), coDem = !['chua_dem','quen'].includes(k.tt), xong = k.tt==='xong';
-  const nhan = xong ? badge('ok','Đã đối soát') : k.tt==='chua_dem' ? badge('danger','Chưa đếm két') : k.tt==='quen' ? badge('danger','Không có số đếm') : k.tt==='giay' ? badge('can',`Còn ${k.giay[1]} lượt trên giấy`) : badge('can','Chưa đối soát');
+  const s = S.ngay, x = ngayBan(s), k = soKet(s), dem = demDuoc(k), l = lechCua(s), coDem = !['chua_dem','quen','khong_dem'].includes(k.tt), xong = k.tt==='xong';
+  const nhan = xong ? badge('ok','Đã đối soát') : k.tt==='chua_dem' ? badge('danger','Chưa đếm két') : k.tt==='quen' ? badge('danger','Quên đếm két') : k.tt==='khong_dem' ? badge('info','Đóng, không đếm két') : k.tt==='giay' ? badge('can',`Còn ${k.giay[1]} lượt trên giấy`) : badge('can','Chưa đối soát');
   const chuLech = l===0 ? 'Két khớp' : `Két ${l<0 ? 'thiếu' : 'thừa'} ${tien(Math.abs(l))}`;
-  const tom = k.tt==='chua_dem' ? 'Đếm và lưu xong, máy mới cho biết két có khớp không' : k.tt==='quen' ? 'Hôm ấy không ai đếm két' : `${chuLech}, đếm được ${tien(dem)}`;
+  const tom = k.tt==='chua_dem' ? 'Đếm và lưu xong, máy mới cho biết két có khớp không' : k.tt==='quen' ? 'Hôm ấy không ai đếm két' : k.tt==='khong_dem' ? 'Ngày đã đóng, không biết két khớp hay lệch' : `${chuLech}, đếm được ${tien(dem)}`;
   const bang = to => `<table class="dem num"><thead><tr><th scope="col">Mệnh giá</th><th scope="col">Số tờ</th><th scope="col">Thành tiền</th></tr></thead><tbody>${MENH_GIA.filter(m => to[m]).map(m => `<tr><th scope="row">${le(m)}</th><td>${to[m]}</td><td>${tien(m*to[m])}</td></tr>`).join('')}</tbody></table>`;
   const nhapDuoc = k.tt==='chua_dem' || k.sua, tongNhap = tong(MENH_GIA, m => m*(k.nhap[m]||0));
   const oDem = `<table class="dem num"><thead><tr><th scope="col">Mệnh giá</th><th scope="col">Số tờ</th><th scope="col">Thành tiền</th></tr></thead>
@@ -498,8 +501,8 @@ function kKet(){
     : `${l!==0 ? `<div class="o-nhap" style="margin-top:12px"><label for="giai-thich">Vì sao ${l<0 ? 'thiếu' : 'thừa'} ${tien(Math.abs(l))}</label><textarea id="giai-thich" ${k.loi==='gt' ? 'aria-invalid="true" aria-describedby="loi-gt"' : ''}>${esc(k.giaiThich)}</textarea>${k.loi==='gt' ? '<p class="loi" id="loi-gt" role="alert">Két lệch thì phải ghi giải thích.</p>' : ''}</div>` : ''}
        <div class="hang-nut"><button type="button" class="btn" id="ky">Đối soát xong</button></div>`;
   const b1 = phan('ket-dau', I.check, 'xong', `Tiền đầu két ${tien(x.dau)}`, 'Khai đầu buổi, sửa được khi ngày khác thường', bang(DAU_KET)+canBe('đọc lại từng mệnh giá đã khai'));
-  if (k.tt==='quen') return khoi('ket','KetVaDoiSoat','Két và đối soát', nhan, tom, `<div class="trong"><div class="o-bao can"><p><b>Ngày này chưa đối soát được.</b></p><p>Máy chỉ nhận số đếm trong đúng ngày bán, và hôm ấy không ai đếm.</p></div>
-      <p style="margin:0" class="num">Theo sổ, tiền bán còn trong két phải là <b>${tien(x.phaiCo)}</b>.</p>${canBe('cho ghi bù ngày cũ, chờ bạn chọn cách (câu 1 bên phải)')}</div>${b1}${pCk(x)}`);
+  if (['quen','khong_dem'].includes(k.tt)) return khoi('ket','KetVaDoiSoat','Két và đối soát', nhan, tom, `<div class="trong">${k.tt==='quen' ? `<div class="o-bao can"><p><b>Hôm ấy quên đếm két.</b></p><p>Đừng ghi bù một con số đoán. Đóng ngày và ghi là không đếm két.</p></div>` : `<div class="o-bao"><p><b>Đã đóng, không đếm két.</b></p><p>${esc(k.giaiThich)}. Ngày này không tính là khớp, cũng không tính là lệch.</p></div>`}
+      <p style="margin:0" class="num">Theo sổ, tiền bán còn trong két phải là <b>${tien(x.phaiCo)}</b>.</p>${k.tt==='quen' ? `<div class="o-nhap" style="margin-top:12px"><label for="giai-thich">Vì sao không đếm</label><textarea id="giai-thich" ${k.loi==='gt' ? 'aria-invalid="true" aria-describedby="loi-gt"' : ''}>${esc(k.giaiThich)}</textarea>${k.loi==='gt' ? '<p class="loi" id="loi-gt" role="alert">Ghi vì sao hôm ấy không đếm két.</p>' : ''}</div><div class="hang-nut"><button type="button" class="btn" id="dong-ngay">Đóng ngày, không đếm két</button></div>` : ''}${canBe('đóng một ngày cũ không có số đếm')}</div>${b1}${pCk(x)}`);
   return khoi('ket','KetVaDoiSoat','Két và đối soát', nhan, tom, b1
     + phan('ket-dem', coDem && !k.sua ? I.check : '2', coDem && !k.sua ? 'xong' : 'can', coDem ? (k.sua ? (xong ? 'Sửa số đếm' : 'Đếm lại') : `Đã đếm ${tien(dem)}`) : 'Đếm két', coDem ? 'Theo từng mệnh giá' : 'Nhập số tờ, máy nhân và cộng',
       nhapDuoc ? oDem : bang(k.dem)+`<div class="hang-nut"><button type="button" class="btn-o" id="sua-dem">${xong ? 'Sửa số đếm' : 'Đếm lại'}</button></div>${xong ? '' : canBe('cho đếm lại trước khi bấm đối soát xong')}`)
@@ -535,9 +538,11 @@ function kBan(){
 }
 
 /* ---------- 3. Lời lãi ---------- */
+// Tiền thuê nhà, công của chủ quán: chia đều cho số ngày của tháng (ADR-187)
+const soNgayT = s => Number(cong(cong(s.slice(0,8)+'28',4).slice(0,8)+'01',-1).slice(8));
 function loiLai(s){
   const x = ngayBan(s), tam = s===HOM_NAY, du = s==='2026-12-13';
-  const chi = [['m-nl','Nguyên liệu đã dùng',tong(x.nl, n => n[3]),tam || du ? 'dự tính' : ''],['m-cong','Tiền công',tong(x.nguoi, n => n.cong),tam ? 'máy gợi ý, chưa điền' : ''],['m-thang','Điện, nước, wifi',100000,'chia đều cả tháng'],['m-khac','Xăng xe giao hàng',x.xang,'']];
+  const chi = [['m-nl','Nguyên liệu đã dùng',tong(x.nl, n => n[3]),tam || du ? 'dự tính' : ''],['m-cong','Tiền công người làm',tong(x.nguoi, n => n.cong),tam ? 'máy gợi ý, chưa điền' : ''],['m-chu','Công của bạn',Math.round(15000000/soNgayT(s)),'15 triệu, chia đều cả tháng'],['m-nha','Tiền thuê nhà',Math.round(5000000/soNgayT(s)),'5 triệu, chia đều cả tháng'],['m-thang','Điện, nước, wifi',100000,'chia đều cả tháng'],['m-khac','Xăng xe giao hàng',x.xang,'']];
   const tc = tong(chi, c => c[2]), l = x.ban-tc; return {x, chi, tc, l, tam:tam || du, p:tron100([...chi.map(c => c[2]), Math.max(0,l)], x.ban)};
 }
 function kLai(){
@@ -576,8 +581,8 @@ function kChuyen(){
 /* ---------- Dải năm số, vẽ trang ---------- */
 function dai(){
   const s = S.ngay, x = ngayBan(s), k = soKet(s), l = lechCua(s), L = loiLai(s), c = x.c, p = pt(x.ban, ngayBan(cong(s,-7)).ban);
-  const coDem = !['chua_dem','quen'].includes(k.tt), lam = x.nguoi.filter(n => !n.nghi).length, nho = c.sao.length+c.ghi.length;
-  const ds = [['ket','Két',coDem ? (l===0 ? 'Khớp' : 'Lệch') : '–',k.tt==='xong' ? 'đã xong' : coDem ? 'chưa xong' : 'chưa đếm',k.tt!=='xong'],
+  const coDem = !['chua_dem','quen','khong_dem'].includes(k.tt), lam = x.nguoi.filter(n => !n.nghi).length, nho = c.sao.length+c.ghi.length;
+  const ds = [['ket','Két',coDem ? (l===0 ? 'Khớp' : 'Lệch') : '–',k.tt==='xong' ? 'đã xong' : k.tt==='khong_dem' ? 'không đếm' : coDem ? 'chưa xong' : 'chưa đếm',chuaXong(s)],
     ['ban','Bán',trieu(x.ban)+' tr',p===0 ? 'bằng' : `${p>0 ? 'tăng' : 'giảm'} ${Math.abs(p)}%`,false],['lai','Lãi',L.p.at(-1)+'%','tiền bán',false],
     ['ng','Người',lam,'đi làm',lam<4],['ch','Chuyện',nho,'ghi lại',false]];
   return ds.map(([k,ten,so,duoi,canh]) => `<button type="button" id="d-${k}" data-toi="${k}" class="${canh ? 'can' : ''}"><span>${ten}</span><strong>${so}</strong><span>${duoi}</span></button>`).join('');
@@ -653,6 +658,7 @@ document.addEventListener('click', e => {
   if (q('#tat-ca')) { const mo = !moHet(); KHOI.forEach(k => anHien(k, mo)); return; }
   if (q('#luu-dem')) return luuDem();
   if (q('#ky')) return kyNgay();
+  if (q('#dong-ngay')) { const k = soKet(S.ngay); if (!k.giaiThich.trim()) { k.loi = 'gt'; ve(); return $('#giai-thich').focus(); } k.loi = ''; k.giaiThich = k.giaiThich.trim(); k.tt = 'khong_dem'; ve(); bao('Đã đóng ngày, ghi là không đếm két.'); return $('#h-ket') && $('#h-ket').focus(); }
   if (q('#sua-dem')) { const k = soKet(S.ngay); k.sua = true; k.nhap = {...k.dem}; ve(); return toiKhoi('ket','ket-dem'); }
   if (q('#thoi-sua')) { const k = soKet(S.ngay); k.sua = false; k.loi = ''; return ve(); }
   if ((b = q('[data-dau]')) && !q('button,a,input,label')) return anHien(b.dataset.dau);

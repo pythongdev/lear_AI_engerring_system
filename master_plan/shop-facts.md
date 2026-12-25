@@ -1727,6 +1727,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-25 | Chủ repo nói trong hội thoại rồi chọn trong câu hỏi có sẵn phương án (T-548): **trang đăng nhập riêng cho nhân viên**, trang mặc định `/dang-nhap` là của **khách**; Google chưa gắn bấm ở trang nhân viên thì **gửi yêu cầu chờ duyệt**; người có tài khoản mật khẩu **tự gắn** Google sau khi đăng nhập; Google ở trang nhân viên **đứng quầy được**. Thay ba vế của lượt sáu | §8.8 (lượt tám) |
 | 2026-12-25 | Chủ repo nói trong hội thoại (T-571): trang **Quản lý hôm nay** phải đơn giản, gom tập trung, có Ẩn/Hiện như Vận hành; xem bản mẫu sáu khối rồi nói *"duyệt bản này, làm backlog làm trang thật đi"*. Thay vế *tuần và tháng không cần thu gọn* của 2026-12-23 | §8.6 điểm 20, 21 |
 | 2026-12-25 | Chủ repo trả lời trong hội thoại (T-566, đóng **U-157**): Google đã gắn vào tài khoản người làm thì **chủ quán và chính người ấy đều gỡ được** | §8.8 (lượt tám điểm 5) |
+| 2026-12-26 | Chủ repo trả lời trong hội thoại (T-578, đóng **U-159**, **U-160**, **U-161**): **tiền thuê nhà và công của chủ quán trừ vào lãi**; nhận các đề xuất còn lại: sáu góc nhìn và mốc *Để ý*, đóng ngày quên đếm két với ghi chú, ai đếm két, ghi nợ mối và chứng từ, nhắc việc định kỳ | §8.6 điểm 26–31 · §8.10 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2347,8 +2348,23 @@ của bạn"*. Bốn điều được nhận, theo đúng câu Claude viết lú
 25. **Được đếm khách quay lại theo số điện thoại và tài khoản.** Trang chỉ hiện con số, không hiện tên hay số máy.
 
 *Cách đọc của phiên, chưa phải lời* (**F-004**): lời nhận cả bốn câu một lượt, không nhắc riêng con số nào, nên các mốc ở điểm 23, 24 là số Claude đặt và
-chủ repo nhận. Ba câu Claude hỏi trước đó về bản mẫu một ngày (`tong-ket-v2.html`) **chưa** được trả lời: hai câu về đếm két thành **U-159**, **U-160**; câu khối
+chủ repo nhận. Ba câu Claude hỏi trước đó về bản mẫu một ngày (`tong-ket-v2.html`) **chưa** được trả lời: hai câu về đếm két thành **U-159**, **U-160** (trả lời ở điểm 28, 29 dưới); câu khối
 nào đứng đầu giữ như bản mẫu vẽ, vì chủ repo tự commit bản ấy. Cách dựng: `docs/decisions.md` **ADR-186**.
+
+**Lượt chín 2026-12-26 — sáu góc nhìn, tiền nhà, công chủ quán, két** (chủ repo, T-578, trong hội thoại; chưa có xác nhận lời đến từ chủ quán). Lời mở:
+*"hãy thêm thông tin với goc nhìn 1 nhà hàng từ vận hành, tài chính, con người, kế toán"*. Claude thêm phần ấy vào bản mẫu rồi hỏi; trả lời: tiền thuê nhà *"có"*, công của
+chủ quán trừ vào lãi *"có"*, kèm số tiền mỗi tháng của từng khoản; *"các câu hỏi còn lại làm theo đề xuất của bạn"*.
+
+26. **Tiền thuê nhà và công của chủ quán đều trừ vào lãi**, mỗi khoản một số tiền theo tháng. Số tiền chủ quán ghi vào sổ Khoản chi, không chép ở đây vì repo công khai.
+27. **Sáu góc nhìn** (bán hàng, khách, vận hành, con người, tài chính, kế toán) vào trang Tổng kết. Một góc báo *Để ý* khi: tiền bán giảm từ **5%**; dưới **4** sao; dưới **60%** ngày
+    trơn tru; có ngày thiếu người; còn ngày chưa đối soát hoặc két lệch. Mốc lãi của góc Tài chính còn mở: **U-162**.
+28. **Ngày cũ quên đếm két** thì đóng ngày ấy với ghi chú *không đếm két*; không ghi bù số đếm. Đóng **U-159**.
+29. **Người đứng quầy hoặc chủ quán đếm két**; chỉ chủ quán bấm *đối soát xong* như cũ. Đóng **U-160**.
+30. **Ghi nợ mối và số chứng từ khi mua hàng** (nối tiếp `B16`, `B17`, §8.4).
+31. **Máy nhắc việc định kỳ**: chủ quán đặt tên việc và khoảng cách, máy nhắc khi tới hẹn.
+
+*Cách đọc của phiên, chưa phải lời* (**F-004**): lời nhận các đề xuất một lượt, không nhắc riêng con số nào, nên mốc ở điểm 27 là số Claude đặt. Câu U-160 lúc hỏi chưa kèm đề xuất;
+điểm 29 là phương án Claude chọn, khớp quyền đang có của cửa đếm két. Đọc lời ấy là cũng duyệt cho dựng thật phần thêm của bản mẫu. Cách dựng: `docs/decisions.md` **ADR-187**.
 
 ### 8.7 Mảng CON NGƯỜI — làm tới **cả ba mức**: ai đang trực trạm · chấm công · tính lương
 
@@ -2827,6 +2843,9 @@ phải một mục riêng có ngân sách hay chiến dịch. Nguồn tiền c�
 **Lượt năm 2026-10-14 — marketing trả bằng TIỀN RIÊNG** (T-187, đóng `U-093`; chủ repo trả lời trong hội thoại:
 *"tiền riêng"*). Chi phí marketing trả từ **tiền riêng của chủ quán**, không rời két bán hàng — nên không vào phép đếm
 két cuối ngày (**ADR-074**: nguồn tiền nằm trên loại chi). Khoản ấy có trừ vào lãi ngày (§8.6 điểm 15, 2026-12-24).
+
+**Bổ sung 2026-12-26 — TIỀN THUÊ NHÀ và CÔNG CỦA CHỦ QUÁN** (chủ repo, T-578, đóng `U-161`): cả hai có thật, theo tháng, và trừ vào lãi (§8.6 điểm 26). Thêm vào danh sách của `E44`. Trả từ
+két hay tiền riêng thì lời không nói; chủ quán chọn khi tạo loại chi (`E46`).
 
 **Lượt sáu 2026-10-15 — CHỈ CHỦ QUÁN ghi khoản chi** (T-192, đóng `U-095`; chủ repo trả lời trong hội thoại: *"chỉ chủ
 quán dc ghi"*). Một khoản chi — mọi loại, kể cả loại trả từ két — chỉ chủ quán ghi được; người đứng quầy không ghi.
