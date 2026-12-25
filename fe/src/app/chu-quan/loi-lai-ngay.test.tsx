@@ -130,12 +130,16 @@ describe("ngăn Điện, nước, wifi", () => {
 
 describe("Tiền nguyên liệu hôm nay", () => {
   const vung = async () => within(await screen.findByRole("region", { name: "Tiền nguyên liệu hôm nay" }));
-  it("đã mua, dùng cả ngày, đúng ba thứ tốn tiền nhất theo thứ tự backend", async () => {
+  it("đã mua, dùng cả ngày, năm thứ tốn tiền nhất theo thứ tự backend", async () => {
     mo(<TienNguyenLieu ngay={NGAY} />);
     const v = await vung();
     expect(chu((await v.findByText("Đã mua 2 thứ")).parentElement!)).toBe("Đã mua 2 thứ700.000 đ");
     expect(chu(v.getByText("Dùng cả ngày, dự tính").parentElement!)).toBe("Dùng cả ngày, dự tính1.200.000 đ");
-    expect(v.getAllByRole("listitem").map(chu)).toEqual(["Thịt700.000 đ57% tiền nguyên liệu", "Bột gạo300.000 đ26% tiền nguyên liệu", "Mộc nhĩ150.000 đ12% tiền nguyên liệu"]);
+    expect(v.getAllByRole("listitem").map(chu)).toEqual(["Thịt700.000 đ57% tiền nguyên liệu", "Bột gạo300.000 đ26% tiền nguyên liệu", "Mộc nhĩ150.000 đ12% tiền nguyên liệu", "Hành50.000 đ5% tiền nguyên liệu"]);
+    cleanup();
+    mo(<TienNguyenLieu ngay={NGAY} />, { [LAI]: loiLai({ supplies: { ...loiLai().supplies, items: [1, 2, 3, 4, 5, 6].map((i) => thuNgay(i, `Thứ ${i}`, { cost_vnd: 700 - i, cost_percent: 10 })) } }) });
+    await (await vung()).findByText("Thứ 5");
+    expect((await vung()).queryByText("Thứ 6")).toBeNull();
   });
   it("ngăn hai tab: tiền và phần trăm từng thứ; tab đã mua xếp theo tiền mua và nói không trừ vào lãi", async () => {
     mo(<TienNguyenLieu ngay={NGAY} />, { [LAI]: loiLai({ supplies: { ...loiLai().supplies, items: [...loiLai().supplies.items, thuNgay(5, "Giò", { missing: "price", used_quantity: "1", used_source: "recorded" }), thuNgay(6, "Rau", { missing: "usage" })] } }) });

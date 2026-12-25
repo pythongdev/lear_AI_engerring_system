@@ -217,7 +217,12 @@ Nhãn lúc của ngày cạnh nút *Hiện cả 6 khối* (bản mẫu vẽ) đ�
   rời *Cần làm bây giờ*; khối ẩn vẫn thấy cả hai cờ. Test.
 - A5 — Ax-1…Ax-4.
 
-**Phiên.** L1 · Sonnet high, sau HNG-02. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau HNG-02. **Nhận việc.** Claude Opus 5.6, nhánh `HNG`, gốc `c4964a33`.
+
+**Đã làm 2026-12-25.** Neo `#nguyen-lieu` cũ thành `#nl` (R3 của kỳ và trang Tổng kết theo cùng hằng `KHOI_NGUYEN_LIEU`). Dòng *Gợi ý mua cho mai* ở *Cần làm bây giờ* còn tới HNG-07.
+Thanh màu *đủ mấy ngày* của tab cũ bỏ, số ngày vẫn ghi bằng chữ. Bản mẫu vẽ biểu tượng trước tên mỗi phần, trang thật chưa có: làm một lượt cho mọi phần ở HNG-09, sau khi phần nào
+cũng đã ở chỗ cuối của nó. Bằng chứng: `nguyen-lieu-ngay.test.tsx`, `loi-lai-ngay.test.tsx`, `sau-khoi.test.tsx`, `canh-bao.test.tsx`; đo ở 320 · 360 · 390 · 1280 px bằng
+`KHOI=nl TEN=n3 node ../lean_wt/_claude_logs/HNG/phan.mjs`: không tràn, nút từ 44 px, chữ 14 · 16 · 20 px.
 
 <a id="hng-04"></a>
 ## HNG-04 — Khối *Người và việc*

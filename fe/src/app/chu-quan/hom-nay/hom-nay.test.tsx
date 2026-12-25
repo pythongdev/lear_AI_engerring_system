@@ -210,7 +210,6 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     const vung = within(await screen.findByRole("region", { name: "Cần làm bây giờ" }));
     await vung.findByText("Chưa tick có đi làm cho 1 người");
     expect(vung.getByText("1 báo nghỉ chưa xem")).toBeTruthy();
-    expect(vung.getByText("1 nguyên liệu cần kiểm tra")).toBeTruthy();
     expect(vung.queryByText("1 việc hạn hôm nay chưa xong")).toBeNull();
     expect(vung.queryByText("Gợi ý mua cho mai: 1 thứ")).toBeNull();
     cleanup();
@@ -218,7 +217,7 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     const cuoi = within(await screen.findByRole("region", { name: "Cần làm bây giờ" }));
     await cuoi.findByText("1 việc hạn hôm nay chưa xong");
     expect(cuoi.getByText("Gợi ý mua cho mai: 1 thứ")).toBeTruthy();
-    expect(cuoi.getByRole("link", { name: "Xem: Gợi ý mua cho mai: 1 thứ" }).getAttribute("href")).toBe("#nguyen-lieu");
+    expect(cuoi.getByRole("link", { name: "Xem: Gợi ý mua cho mai: 1 thứ" }).getAttribute("href")).toBe("#nl");
   });
 
   it("tick có đi làm: hai lần gửi nhanh chỉ một lời ghi, rồi đọc lại chấm công", async () => {
@@ -799,16 +798,17 @@ describe("QLN-08 — ghi âm của ghi nhanh", () => {
 });
 
 describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
-  it("(3) Cần làm bây giờ: dòng chưa xác nhận giờ đến, nguyên liệu dưới 1 ngày, thời tiết hôm nay — có loại, dòng phụ, nút", async () => {
+  it("(3) Cần làm bây giờ: dòng chưa xác nhận giờ đến, thời tiết hôm nay — có loại, dòng phụ, nút", async () => {
     mo({ doc: (g) => g.path === `/weather-days/${NGAY}` ? { status: 200, body: { sale_date: NGAY, read_at: LUC.truoc, weather_day: {
       sale_date: NGAY, codes: ["mua"], note: "Dựng bạt hiên trước 06:30", person_id: 1, person_name: "Chủ", recorded_at: "2026-12-11T13:15:00Z" } } } : undefined });
     const vung = within(await screen.findByRole("region", { name: "Cần làm bây giờ" }));
     const gio = (await vung.findByText("Hoa chưa xác nhận giờ đến")).closest("li")!;
     expect(gio.getAttribute("data-loai")).toBe("canh");
     expect(gio.textContent).toContain("Hẹn 05:30 · app báo bạn mỗi giờ");
-    const nl = (await vung.findByText("Thịt chỉ đủ dưới 1 ngày")).closest("li")!;
-    expect(nl.getAttribute("data-loai")).toBe("gap");
-    expect(nl.textContent).toContain("Thịt còn 0,1 kg");
+    // HNG-03: thứ sắp hết báo ở nhãn khối Nguyên liệu và phần Mua ngay, không nhắc lại ở đây.
+    expect(vung.queryByText(/chỉ đủ dưới 1 ngày|nguyên liệu cần kiểm tra/)).toBeNull();
+    const nl = within(await screen.findByRole("region", { name: "Mua ngay · 1 thứ" })).getByRole("listitem");
+    expect(nl.textContent).toContain("Còn 0,1 kg, dùng được khoảng 0,1 ngày");
     const tt = (await vung.findByText("Hôm nay mưa — chủ quán đã ghi")).closest("li")!;
     expect(tt.textContent).toContain("Dựng bạt hiên trước 06:30");
     expect(vung.getByRole("link", { name: "Tick: Chưa tick có đi làm cho 1 người" }).getAttribute("href")).toBe("#con-nguoi");
@@ -861,7 +861,7 @@ describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
     expect(ghi(calls)).toEqual([expect.objectContaining({ method: "POST", path: "/assigned-tasks/7/marks", body: { mark: "done" } })]);
   });
 
-  it("(7) nguyên liệu ba tab, tab mặc định theo pha, nhãn đủ mấy ngày theo ngưỡng của bản thiết kế", async () => {
+  it("(7) ngưỡng đủ mấy ngày của bản thiết kế; lượng đã dùng hôm nay và lượng cần mua của từng thứ ở ngăn Nguyên liệu", async () => {
     expect(mucDu({ status: "ready", days_left: "0.9" })).toBe("duoi1");
     expect(mucDu({ status: "ready", days_left: "1.0" })).toBe("duoi2");
     expect(mucDu({ status: "ready", days_left: "1.9" })).toBe("duoi2");
@@ -869,18 +869,10 @@ describe("QLN-17 — các phần của bản thiết kế còn dùng", () => {
     expect(mucDu({ status: "out_by_ledger", days_left: null })).toBe("het");
     expect(mucDu({ status: "no_usage", days_left: null })).toBe("chua-co");
     mo();
-    const vung = await ngan(/^Đã dùng hôm nay/, "Đã dùng và cần mua");
-    expect((await vung.findByRole("tab", { name: "Đủ hôm nay?" })).getAttribute("aria-selected")).toBe("true");
-    const panel = within(vung.getByRole("tabpanel"));
-    expect(panel.getByText("0,1 ngày")).toBeTruthy();
-    expect(panel.getByText("◆ Dưới 1 ngày")).toBeTruthy();
-    fireEvent.click(vung.getByRole("tab", { name: "Đã dùng" }));
-    expect(within(vung.getByRole("tabpanel")).getByText("3,1 kg")).toBeTruthy();
-    cleanup();
-    mo({ lucDoc: LUC.cuoi });
-    const cuoi = await ngan(/^Đã dùng hôm nay/, "Đã dùng và cần mua");
-    expect((await cuoi.findByRole("tab", { name: "Mai cần mua" })).getAttribute("aria-selected")).toBe("true");
-    expect(within(cuoi.getByRole("tabpanel")).getByText("6,2 kg")).toBeTruthy();
+    const vung = await ngan(/^Mọi thứ, đặt số ngày/, "Nguyên liệu");
+    const the = (await vung.findByText("Thịt")).closest("li")!;
+    expect(the.textContent).toContain("Đã dùng hôm nay 3,1 kg");
+    expect(the.textContent).toContain("Gợi ý mua 6,2 kg");
   });
 
   it("(8) hiệu quả: thẻ từng người với ba số; đánh giá hôm nay — chọn, đổi, bấm lại để bỏ; mỗi lần một lời ghi rồi đọc lại", async () => {

@@ -50,12 +50,10 @@ describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
     expect(await within(await vung("Người và việc")).findByText("Thiếu 2 người")).toBeTruthy();
   });
 
-  it("nguyên liệu nên kiểm tra: Cần làm bây giờ nêu tên từng thứ, dẫn tới khối Nguyên liệu", async () => {
+  it("nguyên liệu nên kiểm tra: tóm tắt khối Nguyên liệu nêu tên từng thứ; Cần làm bây giờ không nhắc lại", async () => {
     mo(<TrangHomNay />, { "/owner-period-summary": tongKet({ supply: [thu(1, "Bột gạo", true), thu(3, "Hành tây", false), thu(2, "Mộc nhĩ", true)] }) });
-    const k = within(await vung("Cần làm bây giờ"));
-    const dong = (await k.findByText("2 nguyên liệu cần kiểm tra")).closest("li")!;
-    expect(within(dong).getByText("Bột gạo, Mộc nhĩ")).toBeTruthy();
-    expect(within(dong).getByRole("link").getAttribute("href")).toBe("#nguyen-lieu");
+    expect(await within(await vung("Nguyên liệu")).findByText("Nên kiểm tra Bột gạo, Mộc nhĩ")).toBeTruthy();
+    expect(chu(await vung("Cần làm bây giờ"))).not.toMatch(/nguyên liệu|kiểm tra/);
   });
 
   it("món của khách tại quán chưa ra đủ báo ở Lúc này", async () => {

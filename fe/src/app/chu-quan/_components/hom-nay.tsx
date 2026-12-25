@@ -20,11 +20,11 @@ import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useViec } from "./du-lieu-giao-viec";
 import { usePhien } from "@/lib/auth/session";
 import {
-  canLamBayGio, loiDaBiet, loiDocHomNay, mucDu, neoKhoi, phaTu, tabNguyenLieu, tenThoiTiet, tinSong,
+  canLamBayGio, loiDaBiet, loiDocHomNay, neoKhoi, phaTu, tenThoiTiet, tinSong,
   useBaoNghiSapToi, useCongNgay, useDaBiet, useGhiNhanhCuoiBuoi, useNhipNgay, useThoiTiet, useTinGioDen,
   viecHomNay, type MaViecCuoi,
 } from "./du-lieu-hom-nay";
-import { BaBuoc, DanhSachCanLam, DauTheNguoi, NguyenLieuTab, TheHieuQua, ViecGiaoTick, cacBuoc } from "./hom-nay-the";
+import { BaBuoc, DanhSachCanLam, DauTheNguoi, TheHieuQua, ViecGiaoTick, cacBuoc } from "./hom-nay-the";
 import { ThuTuDongNgay, TraLuong, type BuocDong } from "./cuoi-buoi";
 import { GhiNhanh, GhiNhanhCuoiBuoi } from "./ghi-nhanh";
 import { NhacNhanh } from "./nhac-nhanh";
@@ -38,7 +38,7 @@ import { DauTrang } from "./dau-trang-ngay";
 import { ChuanBiNgayMai, type MaNganMai } from "./chuan-bi-ngay-mai";
 import { DeXuatNgayBan, HieuQuaNgay } from "./hieu-qua-ngay";
 import { DoanhThuNgay } from "./doanh-thu-ngay";
-import { DongMoNgan, KhoiNgay, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { DongMoNgan, KhoiNgay, NhanKhoi, TheKhoi } from "./khoi-ngay";
 import { LoiLaiNgay } from "./loi-lai-ngay";
 import { LucNay } from "./luc-nay";
 import { NguyenLieuNgay } from "./nguyen-lieu-ngay";
@@ -52,8 +52,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { gioVietNam, ngayHien } from "./nhan-vien-hien-thi";
 
 const mocGio = (ms: number) => new Date(ms).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" });
-// Chuỗi thập phân backend ("0.8") chỉ đổi dấu chấm sang dấu phẩy, không đổi thành số.
-const luong = (chuoi: string, donVi: string | null) => `${chuoi.replace(".", ",")}${donVi ? ` ${donVi}` : ""}`;
 
 /** Khối việc quản lý: vỏ chung của trang (KhoiNgay), thân có lề. */
 function Khoi({ children, ...p }: { id: string; ma: string; ten: string; nhan?: ReactNode; tom?: ReactNode; children: ReactNode }) {
@@ -95,7 +93,6 @@ export function TrangHomNay() {
   const ttNay = useThoiTiet(ngay);
   const [moNguoi, setMoNguoi] = useState(false);
   const [nganMai, setNganMai] = useState<MaNganMai | null>(null);
-  const [moKho, setMoKho] = useState(false);
 
   // Chưa có ngày bán thì các khối của v3 vẫn dựng và tự báo đang đọc; khối cần ngày bán chỉ dựng khi có `d`, nên hai giá trị thay
   // dưới đây không bao giờ hiện ra. Dựng cùng lúc cũng để các khối chung một lượt đọc, không đọc lại khi khối tới sau.
@@ -112,8 +109,6 @@ export function TrangHomNay() {
   // QLN-17: số cho các dòng của *Cần làm bây giờ* — chỉ đếm dòng, so ngưỡng ngày đủ.
   const tinNgay = [...tinSong(gioDen.data?.arrival_notices ?? []).values()];
   const chuaXacNhan = tinNgay.filter((t) => t.confirmed_at === null);
-  const canKiem = supply.filter((s) => s.check_reminder);
-  const canDeY = supply.filter((s) => ["duoi1", "het"].includes(mucDu(s.usage_estimate)));
   const wNay = ttNay.data?.weather_day;
   const tenTroi = wNay && wNay.codes.length > 0 ? wNay.codes.map((m) => tenThoiTiet[m]).join(", ") : null;
   // Dấu xong chỉ khi có số backend; bước chưa có cửa đọc để null (dòng §2 của route).
@@ -133,13 +128,10 @@ export function TrangHomNay() {
     pha,
     chuaTick,
     baoNghiChuaXem: baoNghi.data ? baoNghiSong.filter((b) => b.acknowledged_at === null).length : null,
-    canKiem: tongKet.data ? canKiem.length : null,
-    tenCanKiem: canKiem.map((s) => s.name),
     viecChuaXong: viec.data ? viecNgay.filter((v) => !v.done).length : null,
     goiYMua: tongKet.data ? supply.filter((s) => s.suggested_quantity !== null && s.suggested_quantity !== "0").length : null,
     ghiChuaXong: ghiCuoi.data ? ghiCuoi.data.notes.length : null,
     chuaXacNhan: chuaXacNhan.map((t) => ({ ten: t.worker_name, hen: gioVietNam(t.arrive_at) })),
-    duoiMotNgay: canDeY.map((s) => ({ ten: s.name, con: luong(s.balance, s.purchase_unit) })),
     thoiTiet: tenTroi ? { chu: `Hôm nay ${tenTroi.toLowerCase()} — chủ quán đã ghi`, phu: wNay?.note ?? undefined } : null,
     tenChuaTick: nguoiChuaTick?.map((n) => n.display_name) ?? null,
   });
@@ -172,7 +164,7 @@ export function TrangHomNay() {
     <div className="grid items-start gap-2 sm:gap-4 @min-[800px]:grid-cols-2">
       <div className="min-w-0 space-y-2 sm:space-y-4">
         <KhoiNguyenLieu>
-          <NguyenLieuNgay them={<NutMoNgan onClick={() => setMoKho(true)}>Đã dùng hôm nay, mai cần mua</NutMoNgan>} />
+          <NguyenLieuNgay />
         </KhoiNguyenLieu>
         <KhoiNguoiViec>
           <ConNguoi them={d && <DongMoNgan onClick={() => setMoNguoi(true)} chinh="Gửi giờ đến, tick có đi làm, báo nghỉ" phu={chuNguoi || undefined} />} />
@@ -216,10 +208,6 @@ export function TrangHomNay() {
       </div>
     </div>
 
-    <NganDay open={moKho} onOpenChange={setMoKho} tieuDe="Đã dùng và cần mua" className="sm:max-w-lg" moTa={`Ngày ${ngayHien(ngayBan)}`}>
-      <DocNguon q={tongKet} ten="nguyên liệu">{(data) => <NguyenLieuTab data={data} pha={pha} macDinh={tabNguyenLieu[pha]} />}</DocNguon>
-      <Link href="/chu-quan/khoan-chi" className="inline-flex min-h-11 items-center underline underline-offset-4">Mở Khoản chi</Link>
-    </NganDay>
     <NganDay open={moNguoi} onOpenChange={setMoNguoi} tieuDe="Người làm hôm nay" className="sm:max-w-lg" moTa={`Ngày ${ngayHien(ngayBan)}`}>
       <NguoiLam ngay={ngayBan} hoSo={hoSo} cong={cong} gioDen={gioDen} baoNghi={baoNghiSong} />
       <h3 className="pt-2 text-base font-semibold">Bố trí trạm</h3>

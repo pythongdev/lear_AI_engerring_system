@@ -28,7 +28,7 @@ function useNamO(): O[] {
   const daBan = !!x && x.revenue_vnd > 0, lo = daBan && x.profit_vnd < 0;
   const xong = cuoi.ds?.filter((v) => v.xong).length ?? 0, thieuNguon = !cuoi.ds || cuoi.ds.some((v) => v.xong === null);
   return [
-    { ma: "nguyen-lieu", ten: "Mua ngay", khoi: "Nguyên liệu", ...(k ? { so: dinhDangSo(gap), duoi: "thứ", can: gap > 0 } : chua(ky.isError)) },
+    { ma: "nl-gap", ten: "Mua ngay", khoi: "Nguyên liệu", ...(k ? { so: dinhDangSo(gap), duoi: "thứ", can: gap > 0 } : chua(ky.isError)) },
     { ma: "ng", ten: "Người", khoi: "Người và việc", ...(diLam.ds && diLam.chuaTick
       ? { so: `${diLam.ds.length - diLam.chuaTick.length}/${diLam.ds.length}`, duoi: "có mặt", can: diLam.chuaTick.length > 0 } : chua(loiNgay || diLam.loi)) },
     { ma: "ban", ten: "Bán", khoi: "Bán hàng", ...(k ? { so: dinhDangSo(k.current.order_count), duoi: banDoi > 0 ? `${banDoi} bàn đợi` : "đơn", can: banDoi > 0 } : chua(ky.isError)) },

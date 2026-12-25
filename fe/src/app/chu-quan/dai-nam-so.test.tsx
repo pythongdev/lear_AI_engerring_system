@@ -152,7 +152,7 @@ describe("A2 — bảy việc cuối buổi đếm ở một hàm", () => {
 });
 
 describe("A3, A4 — chạm ô và nút Ghi nhanh", () => {
-  it.each([["Mua ngay", "nguyen-lieu"], ["Người", "ng"], ["Bán", "ban"], ["Lãi", "lai"], ["Cuối buổi", "cuoi"]])("chạm %s: khối đang ẩn thì mở, cuộn tới, tiêu đề nhận focus", async (ten, id) => {
+  it.each([["Mua ngay", "nl-gap"], ["Người", "ng"], ["Bán", "ban"], ["Lãi", "lai"], ["Cuối buổi", "cuoi"]])("chạm %s: khối đang ẩn thì mở, cuộn tới, tiêu đề nhận focus", async (ten, id) => {
     trang();
     await screen.findByText("Cần làm bây giờ");
     fireEvent.click(screen.getByRole("button", { name: "Hiện cả 6 khối" }));

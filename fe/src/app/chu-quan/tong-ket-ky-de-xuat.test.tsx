@@ -9,6 +9,7 @@ import { KhoiDeXuatKy } from "./_components/khoi-de-xuat-ky";
 import { KhoiDoanhThuKy, KhoiDoiSoatKy } from "./_components/khoi-doanh-thu-ky";
 import { KhoiNguoiLamKy } from "./_components/khoi-nguoi-lam-ky";
 import { NguyenLieuNgay } from "./_components/nguyen-lieu-ngay";
+import { KhoiNguyenLieu } from "./_components/sau-khoi";
 import { ApiProvider } from "@/lib/api/provider";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
@@ -51,8 +52,8 @@ function tongKet(p: Partial<TongKet> = {}): TongKet {
 
 const moSoNguoi = vi.fn();
 function bayCaTrang(data: TongKet) {
-  render(<ApiProvider fetch={async () => new Response(JSON.stringify(data), { status: 200, headers: { "content-type": "application/json" } })}>
-    <KhoiDoanhThuKy data={data} /><NguyenLieuNgay />
+  render(<ApiProvider fetch={async (r: Request) => new Response(JSON.stringify(data), { status: r.url.includes("/owner-period-summary") ? 200 : 500, headers: { "content-type": "application/json" } })}>
+    <KhoiDoanhThuKy data={data} /><KhoiNguyenLieu><NguyenLieuNgay /></KhoiNguyenLieu>
     <KhoiNguoiLamKy data={data} /><KhoiDoiSoatKy data={data} /><KhoiDeXuatKy data={data} moSoNguoi={moSoNguoi} />
   </ApiProvider>);
 }
@@ -116,7 +117,7 @@ describe("đề xuất trong kỳ", () => {
     expect(dich("Xem tiền bán")).toContain("900.000 đ");
     expect(dich("Xem tiền bán")).toContain("kỳ trước (1.000.000 đ)");
     expect(dich("Xem theo kênh")).toContain("Tại bàn (quét QR và nhân viên đặt hộ)");
-    await waitFor(() => expect(dich("Xem nguyên liệu")).toContain("Mua thêm1 thứ"));
+    await waitFor(() => expect(dich("Xem nguyên liệu")).toContain("Mua thêm · 1 thứ"));
     expect(dich("Xem ngày chưa đối soát")).toContain("05/02/2024");
     expect(dich("Xem ngày chưa đối soát")).toContain("06/02/2024");
     expect(document.body.textContent?.toLowerCase()).not.toContain("đã đối soát");

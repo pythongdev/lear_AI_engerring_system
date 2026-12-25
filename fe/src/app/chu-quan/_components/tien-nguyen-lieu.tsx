@@ -1,5 +1,5 @@
 "use client";
-// TQ3-23 A1 (ADR-182 điểm 8, 12): tiền nguyên liệu của ngày — đã mua, dùng cả ngày, ba thứ tốn tiền nhất, và ngăn từng thứ hai tab.
+// TQ3-23 A1 (ADR-182 điểm 8, 12): tiền nguyên liệu của ngày — đã mua, dùng cả ngày, năm thứ tốn tiền nhất, và ngăn từng thứ hai tab.
 // Tiền đã mua không vào lãi; lãi trừ theo lượng dùng.
 
 import Link from "next/link";
@@ -66,12 +66,12 @@ export function MuaChuaGan({ x, className }: { x: LoiLai; className?: string }) 
   </div>;
 }
 
-/** *Tiền nguyên liệu hôm nay*: phần thứ hai của khối *Nguyên liệu*. */
+/** *Tiền nguyên liệu hôm nay*: phần cuối của khối *Nguyên liệu*. */
 export function TienNguyenLieu({ ngay }: { ngay: string | undefined }) {
   const q = useLoiLai(ngay);
   const [mo, setMo] = useState(false);
   const x = q.data, d = x && dongCua(x, "supplies");
-  return <KhoiNgay id="tien-nguyen-lieu" ma="TienNguyenLieu" ten="Tiền nguyên liệu hôm nay"
+  return <KhoiNgay id="nl-tien" ma="TienNguyenLieu" ten="Tiền nguyên liệu hôm nay"
     tom={!x ? (q.isError ? "Chưa đọc được tiền nguyên liệu" : "Đang đọc tiền nguyên liệu…") : d?.amount_vnd == null ? "Chưa tính được tiền dùng cả ngày" : `Dùng cả ngày ${tien(d.amount_vnd)}, ${nhanDung(x)}`}><TheKhoi>
     {!x && (q.isError ? <p role="alert" className="p-3 text-sm">Chưa đọc được tiền nguyên liệu.</p> : <p role="status" className="p-3 text-sm">Đang đọc tiền nguyên liệu…</p>)}
     {x && q.isError && <p role="alert" className="p-3 text-sm">Không đọc được bản mới. Đang hiện bản đọc trước.</p>}
@@ -81,7 +81,7 @@ export function TienNguyenLieu({ ngay }: { ngay: string | undefined }) {
         <div className="px-3 py-2"><dt className="text-sm text-muted-foreground">Dùng cả ngày, {nhanDung(x)}</dt>
           <dd className="text-xl font-semibold tabular-nums">{d.amount_vnd === null ? "Chưa tính được" : tien(d.amount_vnd)}</dd></div>
       </dl>
-      {coTien(x).length > 0 && <ul aria-label="Ba thứ tốn tiền nhất trong ngày" className="divide-y px-3">{coTien(x).slice(0, 3).map((t) => <DongSo key={t.supply_item_id}
+      {coTien(x).length > 0 && <ul aria-label="Thứ tốn tiền nhất trong ngày" className="divide-y px-3">{coTien(x).slice(0, 5).map((t) => <DongSo key={t.supply_item_id}
         ten={<>{t.name}<span aria-hidden="true" className="mt-1 block h-1.5 rounded-full bg-brand" style={{ width: `${t.cost_percent ?? 0}%` }} /></>}
         so={<>{tien(t.cost_vnd!)}{t.cost_percent !== null && <span className="block text-sm text-muted-foreground">{t.cost_percent}% tiền nguyên liệu</span>}</>} />)}</ul>}
       <NutMoNgan onClick={() => setMo(true)}>Tiền và phần trăm từng thứ</NutMoNgan>

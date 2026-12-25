@@ -13,20 +13,18 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 import { loiGiaoViec, useDanhDau } from "./du-lieu-giao-viec";
 import {
-  doDaiThanh, mucDu, neoKhoi, nhomViec, tenMucDu, type BieuTuong, type DongCanLam, type LoaiDong, type MucDu,
-  type NhomViec, type Pha, type TinGioDen, type TongKetNgay, type ViecNgay,
+  neoKhoi, nhomViec, type BieuTuong, type DongCanLam, type LoaiDong,
+  type NhomViec, type TinGioDen, type TongKetNgay, type ViecNgay,
 } from "./du-lieu-hom-nay";
 import { dinhDangTien } from "./khoi-doanh-thu-ky";
 import { loiDanhGiaGhiChu, useAnDanhGia, useDanhGia, useSuaDanhGia, useThemDanhGia, type DanhGia } from "./nhan-vien-danh-gia-du-lieu";
 import { gioVietNam } from "./nhan-vien-hien-thi";
 
-const soThap = (chuoi: string) => chuoi.replace(".", ",");
-const luong = (chuoi: string, donVi: string | null) => `${soThap(chuoi)}${donVi ? ` ${donVi}` : ""}`;
 
 // ---- (3) Cần làm bây giờ: biểu tượng (luôn kèm chữ), câu chính, dòng phụ, nút dẫn tới chỗ làm. ----
 const BIEU: Record<BieuTuong, typeof Bell> = { chuong: Bell, hop: Package, nguoi: User, may: CloudRain, "dong-ho": Clock, ghi: NotebookPen };
 const MAU: Record<LoaiDong, string> = {
-  canh: "bg-brand-soft text-brand-soft-foreground", gap: "bg-destructive/10 text-destructive", tin: "bg-muted text-foreground",
+  canh: "bg-brand-soft text-brand-soft-foreground", tin: "bg-muted text-foreground",
 };
 export function DanhSachCanLam({ dong }: { dong: DongCanLam[] }) {
   if (dong.length === 0) return <p>Chưa có việc cần làm ngay.</p>;
@@ -114,63 +112,6 @@ function DongViec({ v, vang }: { v: ViecNgay; vang: boolean }) {
     </label>
     {loi && <p role="alert" className="pt-2 text-sm text-destructive">{loi}</p>}
   </li>;
-}
-
-// ---- (7) Nguyên liệu ba tab và thanh *đủ mấy ngày* (ngưỡng ở `mucDu`). ----
-type Tab = "du" | "dung" | "mua";
-const TEN_TAB: Record<Tab, string> = { du: "Đủ hôm nay?", dung: "Đã dùng", mua: "Mai cần mua" };
-const MAU_MUC: Record<MucDu, { nhan: string; thanh: string }> = {
-  duoi1: { nhan: "bg-destructive/10 text-destructive", thanh: "bg-destructive" },
-  het: { nhan: "bg-destructive/10 text-destructive", thanh: "bg-destructive" },
-  duoi2: { nhan: "bg-brand-soft text-brand-soft-foreground", thanh: "bg-brand" },
-  du: { nhan: "bg-success/10 text-success", thanh: "bg-success" },
-  "chua-co": { nhan: "bg-muted text-muted-foreground", thanh: "bg-muted" },
-};
-export function NguyenLieuTab({ data, pha, macDinh }: { data: TongKetNgay; pha: Pha; macDinh: Tab }) {
-  const [tab, setTab] = useState<Tab>(macDinh);
-  const ds = data.supply;
-  if (ds.length === 0) return <p>Chưa có nguyên liệu nào đang dùng.</p>;
-  const mua = ds.filter((s) => s.suggested_quantity !== null && s.suggested_quantity !== "0");
-  return <div className="space-y-3">
-    <div role="tablist" aria-label="Xem nguyên liệu" className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
-      {(Object.keys(TEN_TAB) as Tab[]).map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t}
-        id={`tab-nl-${t}`} aria-controls="nl-panel" onClick={() => setTab(t)}
-        className="min-h-11 rounded-lg px-2 text-sm font-medium text-muted-foreground aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm">
-        {TEN_TAB[t]}</button>)}
-    </div>
-    <div role="tabpanel" id="nl-panel" aria-labelledby={`tab-nl-${tab}`}>
-      {tab === "du" && <ul className="divide-y rounded-xl border">{ds.map((s) => {
-        const m = mucDu(s.usage_estimate);
-        const ngay = s.usage_estimate.days_left;
-        return <li key={s.supply_item_id} className="space-y-2 p-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0"><b>{s.name}</b>
-              <p className="text-sm text-muted-foreground">còn {luong(s.balance, s.purchase_unit)}{s.check_reminder ? " · cần kiểm tra" : ""}</p></div>
-            <div className="flex shrink-0 flex-col items-end gap-1">
-              {ngay !== null && <strong className="tabular-nums">{soThap(ngay)} ngày</strong>}
-              <span className={`rounded-full px-2 text-sm font-semibold ${MAU_MUC[m].nhan}`}>{m === "duoi1" || m === "het" ? "◆ " : m === "du" ? "✓ " : ""}{tenMucDu[m]}</span>
-            </div>
-          </div>
-          {ngay !== null && <div aria-hidden="true" className="h-1.5 rounded-full bg-muted">
-            <i className={`block h-full rounded-full ${MAU_MUC[m].thanh}`} style={{ width: doDaiThanh(ngay) }} /></div>}
-        </li>;
-      })}</ul>}
-      {tab === "dung" && <ul className="divide-y rounded-xl border">{ds.map((s) => <li key={s.supply_item_id} className="flex items-center justify-between gap-3 p-3">
-        <b className="min-w-0">{s.name}</b>
-        <span className="text-right"><strong className="block tabular-nums">{luong(s.used_in_period, s.purchase_unit)}</strong>
-          <small className="text-sm text-muted-foreground">hôm nay</small></span>
-      </li>)}</ul>}
-      {tab === "mua" && (mua.length === 0 ? <p>Chưa có gợi ý mua.</p> : <ul className="divide-y rounded-xl border">{mua.map((s) => <li key={s.supply_item_id}
-        className="flex items-center justify-between gap-3 p-3">
-        <div className="min-w-0"><b>{s.name}</b><p className="text-sm text-muted-foreground">đủ {s.target_days} ngày · còn {luong(s.balance, s.purchase_unit)}</p></div>
-        <span className="text-right"><strong className="block tabular-nums">{luong(s.suggested_quantity!, s.purchase_unit)}</strong>
-          {s.estimated_cost_vnd !== null && <small className="text-sm tabular-nums text-muted-foreground">{dinhDangTien(s.estimated_cost_vnd)}</small>}</span>
-      </li>)}</ul>)}
-    </div>
-    <p className="text-sm text-muted-foreground">{tab === "du" ? "Đủ mấy ngày = còn ÷ dùng trung bình tối đa 7 ngày gần nhất, máy tính. Số \"còn\" là số nhập tay ở Kho; máy không tự trừ tồn."
-      : tab === "dung" ? (pha === "cuoi" ? "Số đã dùng hôm nay, chốt lúc nghỉ bán." : "Số tạm tới lúc này; chốt lúc nghỉ bán.")
-        : "Gợi ý, chủ quán quyết. Máy không tự đặt hàng."}</p>
-  </div>;
 }
 
 // ---- (8) Hiệu quả: thẻ từng người, ba con số và đánh giá hôm nay (Tốt · Đạt · Cần cố gắng), chỉ chủ quán. ----

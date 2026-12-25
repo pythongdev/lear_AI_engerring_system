@@ -15,8 +15,8 @@ import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
 type MaKenh = components["schemas"]["ChannelRevenue"]["group_code"];
 type MaLuat = TongKetKyData["proposals"][number]["rule_code"];
 
-/** Neo của khối *Nguyên liệu* một ngày (nguyen-lieu-ngay.tsx): đích của R3 và của trang Tổng kết. */
-export const KHOI_NGUYEN_LIEU = "nguyen-lieu";
+/** Neo của khối *Nguyên liệu* một ngày (sau-khoi.tsx): đích của R3 và của trang Tổng kết. */
+export const KHOI_NGUYEN_LIEU = "nl";
 // Khối chứa con số căn cứ của từng luật đề xuất (TQ-12) — một chỗ cho cả liên kết đề xuất lẫn làm nổi khối.
 export const khoiCuaLuat: Record<MaLuat, string> = {
   R1: "ky-doanh-thu", R2: "ky-kenh", R3: KHOI_NGUYEN_LIEU, R4: "ky-nguoi-lam", R5: "ky-nguoi-lam", R6: "ky-doi-soat",

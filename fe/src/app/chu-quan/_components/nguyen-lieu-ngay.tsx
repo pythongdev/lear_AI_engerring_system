@@ -1,9 +1,9 @@
 "use client";
-// TQ3-03 (ADR-175): khối *Nguyên liệu* — phải mua ngay · mua thêm · đủ dùng, và ngăn mọi thứ quán đang có. Số còn, số ngày còn dùng, lượng
+// TQ3-03 (ADR-175), HNG-03 (ADR-184): bốn phần của khối *Nguyên liệu* — mua ngay · mua thêm · đủ dùng · tiền, và ngăn mọi thứ quán đang có. Số còn, số ngày còn dùng, lượng
 // gợi ý, tiền từng thứ là số backend trả (`supply` của kỳ day; không đổi theo kỳ); màn chỉ xếp nhóm và đếm thứ, không cộng tiền (I-025).
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
@@ -14,8 +14,8 @@ import { useLoaiChi } from "./du-lieu-khoan-chi";
 import { useNguyenLieu } from "./du-lieu-nguyen-lieu";
 import { mucDu } from "./du-lieu-hom-nay";
 import { loiTongKetKy, useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
-import { DongSo, KhoiNgay, leTrong, LoiNguon, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
-import { dinhDangTien, KHOI_NGUYEN_LIEU, soThapPhan } from "./khoi-doanh-thu-ky";
+import { DongSo, KhoiNgay, LoiNguon, NhanKhoi, NutMoNgan } from "./khoi-ngay";
+import { dinhDangTien, soThapPhan } from "./khoi-doanh-thu-ky";
 import { HopThoaiSoNgay, luong } from "./khoi-nguyen-lieu-ky";
 import { TienNguyenLieu } from "./tien-nguyen-lieu";
 import { useTongQuan } from "./du-lieu-tong-quan";
@@ -41,11 +41,12 @@ function conDung(t: Thu): string {
     case "zero_usage": return `${con}, chưa tính được vì chưa dùng`;
   }
 }
+/** Tiền của riêng một thứ, nguyên số backend; không có tổng của nhóm vì màn không cộng tiền. */
+const tienUoc = (t: Thu) => t.estimated_cost_vnd !== null ? `khoảng ${dinhDangTien(t.estimated_cost_vnd)}` : t.unit_price_vnd === null ? "chưa có giá" : "chưa tính được tiền";
 function goiY(t: Thu): string {
   if (t.suggested_quantity === null) return "Lượng gợi ý: Chưa tính được";
   if (t.suggested_quantity === "0") return `Đủ dùng ${t.target_days} ngày, chưa cần mua`;
-  const tien = t.estimated_cost_vnd !== null ? `khoảng ${dinhDangTien(t.estimated_cost_vnd)}` : t.unit_price_vnd === null ? "chưa có giá" : "chưa tính được tiền";
-  return `Gợi ý mua ${luong(t.suggested_quantity, t.purchase_unit)}, ${tien}`;
+  return `Gợi ý mua ${luong(t.suggested_quantity, t.purchase_unit)}, ${tienUoc(t)}`;
 }
 const muonDu = (t: Thu) => `Muốn đủ ${t.target_days} ngày${t.target_days_is_default ? " (mặc định)" : ""}`;
 const giaGanNhat = (t: Thu) => t.unit_price_vnd === null ? null : `Giá mua gần nhất ${dinhDangTien(t.unit_price_vnd)}${t.purchase_unit ? `/${t.purchase_unit}` : ""}`;
@@ -68,6 +69,7 @@ function DanhSachThu({ ten, ds, dang, baoLuu }: { ten: string; ds: Thu[]; dang: 
     <div className="min-w-0 flex-1 basis-48">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-medium">{t.name}<NhanThu t={t} /></p>
       <p className="text-muted-foreground">{conDung(t)}</p>
+      <p className="text-muted-foreground">Đã dùng hôm nay {luong(t.used_in_period, t.purchase_unit)}</p>
       <p className="text-muted-foreground">{muonDu(t)}</p>
       <p>{goiY(t)}</p>
       {the && giaGanNhat(t) && <p className="text-muted-foreground">{giaGanNhat(t)}</p>}
@@ -76,23 +78,31 @@ function DanhSachThu({ ten, ds, dang, baoLuu }: { ten: string; ds: Thu[]; dang: 
   </li>)}</ul>;
 }
 
-// Tab *Tất cả* xếp theo loại chi của chính thứ ấy (GET /supply-items nối GET /expense-categories). Chưa đọc được thì vẫn bày đủ, không nhóm.
-function TatCa({ ds, dang, baoLuu }: { ds: Thu[]; dang: DangXem; baoLuu: (chu: string) => void }) {
+/** Xếp theo loại chi của chính thứ ấy (GET /supply-items nối GET /expense-categories); thứ chưa có loại đứng cuối. Chưa đọc đủ thì không có `nhom`. */
+function useNhomLoai(ds: Thu[]) {
   const thu = useNguyenLieu();
   const loai = useLoaiChi();
-  if (!thu.data || !loai.data) {
-    // Đang đọc thì chưa bày: đổi từ danh sách không nhóm sang có nhóm sẽ dựng lại từng dòng và làm mất hộp thoại số ngày đang mở.
-    if (!thu.isError && !loai.isError) return <p role="status" className="text-sm">Đang đọc loại chi…</p>;
-    return <>
-      <p role="alert" className="text-sm">Chưa đọc được loại chi, nên chưa xếp theo loại.</p>
-      <DanhSachThu ten="Tất cả nguyên liệu" ds={ds} dang={dang} baoLuu={baoLuu} />
-    </>;
-  }
+  if (!thu.data || !loai.data) return { loi: thu.isError || loai.isError };
   const loaiCua = new Map(thu.data.supply_items.map((t) => [t.supply_item_id, t.expense_category_id]));
   const nhom = loai.data.expense_categories.map((l) => ({ ma: String(l.expense_category_id), ten: l.name,
     ds: ds.filter((t) => loaiCua.get(t.supply_item_id) === l.expense_category_id) }));
   const daXep = new Set(nhom.flatMap((n) => n.ds));
-  return <>{[...nhom, { ma: "chua", ten: "Chưa xếp loại chi", ds: ds.filter((t) => !daXep.has(t)) }].filter((n) => n.ds.length > 0).map((n) => <div key={n.ma}>
+  return { loi: false, nhom: [...nhom, { ma: "chua", ten: "Chưa xếp loại chi", ds: ds.filter((t) => !daXep.has(t)) }].filter((n) => n.ds.length > 0) };
+}
+const KHONG_LOAI = "Chưa đọc được loại chi, nên chưa xếp theo loại.";
+
+// Tab *Tất cả* của ngăn. Chưa đọc được loại chi thì vẫn bày đủ, không nhóm.
+function TatCa({ ds, dang, baoLuu }: { ds: Thu[]; dang: DangXem; baoLuu: (chu: string) => void }) {
+  const { nhom, loi } = useNhomLoai(ds);
+  if (!nhom) {
+    // Đang đọc thì chưa bày: đổi từ danh sách không nhóm sang có nhóm sẽ dựng lại từng dòng và làm mất hộp thoại số ngày đang mở.
+    if (!loi) return <p role="status" className="text-sm">Đang đọc loại chi…</p>;
+    return <>
+      <p role="alert" className="text-sm">{KHONG_LOAI}</p>
+      <DanhSachThu ten="Tất cả nguyên liệu" ds={ds} dang={dang} baoLuu={baoLuu} />
+    </>;
+  }
+  return <>{nhom.map((n) => <div key={n.ma}>
     <h3 className="pt-3 pb-1 text-base font-semibold">{n.ten}</h3>
     <DanhSachThu ten={n.ten} ds={n.ds} dang={dang} baoLuu={baoLuu} />
   </div>)}</>;
@@ -122,46 +132,64 @@ export function NganNguyenLieu({ supply, mua, loc, doiLoc, dong }: { supply: Thu
     {daLuu && <p role="status" className="text-sm">{daLuu}</p>}
     {ds.length === 0 ? <p>Không có thứ nào.</p>
       : loc === "tat" ? <TatCa ds={ds} dang={dang} baoLuu={setDaLuu} /> : <DanhSachThu ten={loc === "mua" ? "Mua cho ngày mai" : tenNhom[loc]} ds={ds} dang={dang} baoLuu={setDaLuu} />}
+    <p className="text-sm text-muted-foreground">Còn mấy ngày là số còn chia cho lượng dùng trung bình của tối đa 7 ngày gần nhất. Số còn là số nhập tay, máy không tự trừ. Lượng đã dùng hôm nay chốt lúc nghỉ bán.</p>
     <Link href="/chu-quan/khoan-chi" className="inline-flex min-h-11 items-center underline underline-offset-4">Mở Khoản chi</Link>
   </NganDay>;
 }
 
-/** `them`: hàng mở ngăn riêng của màn, đứng cuối thẻ (T-551). */
-export function NguyenLieuNgay({ them }: { them?: ReactNode } = {}) {
+/** Tên một thứ trong phần; thứ backend bật cờ kiểm tra thì có nhãn cạnh tên. */
+const TenThu = ({ t }: { t: Thu }) => <span className="flex flex-wrap items-center gap-x-2 gap-y-1">{t.name}{t.check_reminder && <NhanKhoi kieu="danger">Nên kiểm tra</NhanKhoi>}</span>;
+
+/** Danh sách của *Mua ngay* và *Mua thêm*: còn bao nhiêu, dùng được mấy ngày, mua bao nhiêu, tiền của riêng thứ ấy. */
+function DanhSachMua({ ten, ds }: { ten: string; ds: Thu[] }) {
+  return <div className="space-y-2 px-3 pb-3">
+    <ul aria-label={ten} className="divide-y">{ds.map((t) => <DongSo key={t.supply_item_id} ten={<TenThu t={t} />} phu={conDung(t)}
+      so={<><b className="block">{t.suggested_quantity === null ? "Chưa tính được" : luong(t.suggested_quantity, t.purchase_unit)}</b>
+        <span className="text-sm text-muted-foreground">{tienUoc(t)}</span></>} />)}</ul>
+    <p className="text-sm text-muted-foreground">Lượng mua là gợi ý, chủ quán quyết.</p>
+    <Button asChild variant="outline" className="min-h-11"><Link href="/chu-quan/khoan-chi">Ghi đã mua ở Khoản chi</Link></Button>
+  </div>;
+}
+
+function DanhSachDu({ du, chua }: { du: Thu[]; chua: Thu[] }) {
+  const { nhom, loi } = useNhomLoai(du);
+  const dong = (ten: string, ds: Thu[]) => <ul aria-label={ten} className="divide-y">{ds.map((t) => <DongSo key={t.supply_item_id} className="min-h-11 py-1" ten={<TenThu t={t} />} so={luong(t.balance, t.purchase_unit)} />)}</ul>;
+  return <div className="space-y-2 px-3 pb-2">
+    {du.length === 0 ? <p>Không có thứ nào còn đủ số ngày muốn đủ.</p>
+      : nhom ? nhom.map((n) => <div key={n.ma}><h4 className="pt-1 text-sm font-semibold text-muted-foreground">{n.ten}</h4>{dong(n.ten, n.ds)}</div>)
+        : loi ? <><p role="alert" className="text-sm">{KHONG_LOAI}</p>{dong("Đủ dùng", du)}</>
+          : <p role="status" className="text-sm">Đang đọc loại chi…</p>}
+    {chua.length > 0 && <p className="text-sm">Chưa tính được lượng cần mua: {chua.map((t) => t.name).join(", ")}. Không tính vào đủ dùng.</p>}
+  </div>;
+}
+
+/** Bốn phần của khối *Nguyên liệu*. Tiền đọc từ cửa lời lãi, nên cửa tổng kết lỗi hay rỗng cũng không che nó, và ngược lại. */
+export function NguyenLieuNgay() {
   const q = useTongKetKy("day");
   const tongQuan = useTongQuan();
   const [loc, setLoc] = useState<LocNguyenLieu | null>(null);
   const supply = q.data?.supply;
   const nhom = (n: NhomMua) => (supply ?? []).filter((t) => nhomMua(t) === n);
-  const gap = nhom("gap");
-  const chua = nhom("chua").length;
-  return <><KhoiNgay id={KHOI_NGUYEN_LIEU} ma="NguyenLieu" ten="Nguyên liệu" tenPhan="Mua ngay, mua thêm, đủ dùng" nhanChung
-    tom={supply ? `${gap.length} mua ngay · ${nhom("them").length} mua thêm · ${nhom("du").length} đủ dùng` : undefined} nhan={supply && supply.length > 0
-    && (gap.length > 0 ? <NhanKhoi kieu="danger">Phải mua {gap.length} thứ</NhanKhoi>
-      : chua === supply.length ? <NhanKhoi kieu="info">Chưa tính được</NhanKhoi> : <NhanKhoi kieu="ok">Đủ dùng</NhanKhoi>)}>
-    <div className="space-y-3">
-      {q.isPending && <p role="status" className={leTrong}>Đang đọc nguyên liệu…</p>}
-      {q.isError && <LoiNguon>{supply ? "Không đọc được bản mới. Đang hiện bản đọc trước." : "Chưa đọc được nguyên liệu."} {loiTongKetKy(q.error)}</LoiNguon>}
-      {supply && (supply.length === 0 ? <TheKhoi><p className="p-3">Chưa có nguyên liệu nào đang dùng.</p></TheKhoi> : <TheKhoi>
-        <div className="grid grid-cols-3 divide-x">{(["gap", "them", "du"] as const).map((n) => <Button key={n} type="button" variant="ghost"
-          aria-haspopup="dialog" onClick={() => setLoc(n)} className="h-auto min-h-14 flex-col items-start gap-0 rounded-none px-3 py-2 text-left">
-          <span className="text-sm font-normal text-muted-foreground">{tenNhom[n]}</span>
-          <strong className={`text-xl tabular-nums ${n === "gap" && gap.length > 0 ? "text-destructive" : ""}`}>{nhom(n).length} thứ</strong>
-        </Button>)}</div>
-        {gap.length > 0 && <div className="px-3 pb-2">
-          <ul aria-label="Phải mua ngay" className="divide-y">{gap.map((t) => <DongSo key={t.supply_item_id} ten={t.name} phu={conDung(t)}
-            so={<><b className="block">{t.suggested_quantity === null ? "Chưa tính được" : luong(t.suggested_quantity, t.purchase_unit)}</b>
-              <span className="text-sm text-muted-foreground">gợi ý mua</span></>} />)}</ul>
-          <p className="text-sm text-muted-foreground">Lượng mua là gợi ý, chủ quán quyết.</p>
-        </div>}
-        {chua > 0 && <NutMoNgan onClick={() => setLoc("tat")}>{chua} thứ chưa tính được</NutMoNgan>}
-        <NutMoNgan onClick={() => setLoc("tat")}>Tất cả {supply.length} thứ quán đang có</NutMoNgan>
-        {them}
-      </TheKhoi>)}
-    </div>
-    {supply && loc && <NganNguyenLieu supply={supply} loc={loc} doiLoc={setLoc} dong={() => setLoc(null)} />}
-  </KhoiNgay>
-    {/* Khối riêng: tiền đọc từ cửa lời lãi, nên cửa tổng kết lỗi hay rỗng cũng không che nó. */}
+  const gap = nhom("gap"), them = nhom("them"), du = nhom("du"), chua = nhom("chua");
+  const ten = (n: Exclude<NhomMua, "chua">, ds: Thu[]) => supply ? `${tenNhom[n]} · ${ds.length} thứ` : tenNhom[n];
+  // Lỗi đã nói đủ một lần ở đầu khối; từng phần chỉ nói nó chưa có số.
+  const chuaDoc = q.isError ? "Chưa đọc được" : "Đang đọc…";
+  const chuaCo = <p role={q.isError ? undefined : "status"} className="px-3 pb-3">{chuaDoc}</p>;
+  const tenCac = (ds: Thu[]) => ds.map((t) => t.name).join(", ");
+  return <>
+    {q.isError && <LoiNguon>{supply ? "Không đọc được bản mới. Đang hiện bản đọc trước." : "Chưa đọc được nguyên liệu."} {loiTongKetKy(q.error)}</LoiNguon>}
+    <KhoiNgay id="nl-gap" ma="MuaNgay" ten={ten("gap", gap)} tom={!supply ? chuaDoc : gap.length > 0 ? tenCac(gap) : "Không có thứ nào phải mua ngay"}>
+      {!supply ? chuaCo : gap.length > 0 ? <DanhSachMua ten="Mua ngay" ds={gap} />
+        : <p className="px-3 pb-3">{supply.length === 0 ? "Chưa có nguyên liệu nào đang dùng." : "Không có thứ nào phải mua ngay."}</p>}
+    </KhoiNgay>
+    <KhoiNgay id="nl-them" ma="MuaThem" ten={ten("them", them)} tom={!supply ? chuaDoc : them.length > 0 ? tenCac(them) : "Không có thứ nào cần mua thêm"}>
+      {!supply ? chuaCo : them.length > 0 ? <DanhSachMua ten="Mua thêm" ds={them} /> : <p className="px-3 pb-3">Không có thứ nào cần mua thêm.</p>}
+    </KhoiNgay>
+    <KhoiNgay id="nl-du" ma="DuDung" ten={ten("du", du)} tom={!supply ? chuaDoc : chua.length > 0 ? `${chua.length} thứ chưa tính được` : "Còn đủ số ngày muốn đủ"}>
+      {!supply ? chuaCo : <><DanhSachDu du={du} chua={chua} />
+        {supply.length > 0 && <div className="border-t"><NutMoNgan onClick={() => setLoc("tat")}>Mọi thứ, đặt số ngày muốn đủ</NutMoNgan></div>}</>}
+    </KhoiNgay>
     <TienNguyenLieu ngay={tongQuan.data?.sale_date} />
+    {supply && loc && <NganNguyenLieu supply={supply} loc={loc} doiLoc={setLoc} dong={() => setLoc(null)} />}
   </>;
 }

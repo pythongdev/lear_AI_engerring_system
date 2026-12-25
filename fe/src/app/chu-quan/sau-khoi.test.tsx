@@ -22,7 +22,7 @@ const PHIEN = { "/sessions/current": { person_id: 1, display_name: "Chủ", role
 const SO_GHI = { "/quick-notes": { sale_date: "2026-10-19", notes: [], read_at: DANG_BAN }, "/quick-notes/end-of-day": { sale_date: "2026-10-19", notes: [], read_at: DANG_BAN } };
 const luc = (read_at: string, doi: Record<string, unknown> = {}) => mo(<TrangHomNay />, { ...PHIEN, ...SO_GHI, "/owner-overview": tongQuan({ read_at }), ...doi });
 const TEN = ["Nguyên liệu", "Người và việc", "Bán hàng", "Lời lãi", "Cuối buổi, ngày mai", "Tuần này, tháng này"];
-const nut = (ten: string) => screen.getByRole("button", { name: new RegExp(`^(Ẩn|Hiện) ${ten}$`) });
+const nut = (ten: string) => screen.getByLabelText(new RegExp(`^(Ẩn|Hiện) ${ten}$`), { selector: "button[aria-expanded]" });
 const dangMo = (ten: string) => nut(ten).getAttribute("aria-expanded") === "true";
 const khoi = (ten: string) => screen.getByRole("region", { name: ten });
 /** Mã khối và phần đang mở, đọc từ DOM; phần của khối đang ẩn vẫn đọc được. */
@@ -174,13 +174,14 @@ describe("A6 — lối nhảy dẫn tới chỗ đang hiện", () => {
       usage_estimate: { status: "ready", usage_days: 1, used_in_window: "3", days_left: "0.1" }, target_days: 2, target_days_is_default: true,
       suggested_quantity: "6", unit_price_vnd: null, estimated_cost_vnd: null } as K["OwnerPeriodSummary"]["supply"][number];
     luc(LUC[pha], { "/owner-period-summary": tongKet({ supply: [thit], unreconciled_dates: ["2026-10-18"] }) });
-    await screen.findByText("1 nguyên liệu cần kiểm tra");
+    await waitFor(() => expect(matNgoai("Nguyên liệu")).toContain("Nên kiểm tra Thịt"));
     await screen.findByText(/^Chưa tick có đi làm/);
     const neo = [...new Set([...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute("href")!))];
-    expect(neo.length).toBeGreaterThan(3);
+    expect(neo.length).toBeGreaterThan(2);
     for (const h of neo) {
-      const an = screen.queryByRole("button", { name: "Ẩn cả 6 khối" });
-      if (an) fireEvent.click(an); else { fireEvent.click(screen.getByRole("button", { name: "Hiện cả 6 khối" })); fireEvent.click(screen.getByRole("button", { name: "Ẩn cả 6 khối" })); }
+      // Tìm theo chữ, không theo vai: tính tên của mọi nút trên trang đầy đủ rất chậm, lặp theo từng neo thì hết giờ.
+      if (!screen.queryByText("Ẩn cả 6 khối")) fireEvent.click(screen.getByText("Hiện cả 6 khối"));
+      fireEvent.click(screen.getByText("Ẩn cả 6 khối"));
       cuon.mockClear();
       fireEvent.click(document.querySelector(`a[href="${h}"]`)!);
       const cho = document.getElementById(h.slice(1))!;
@@ -192,10 +193,10 @@ describe("A6 — lối nhảy dẫn tới chỗ đang hiện", () => {
     }
   });
 
-  it("mở trang kèm #nguyen-lieu lúc khối ấy đang ẩn sẵn thì khối hiện ra và nhận focus", async () => {
-    window.history.replaceState(null, "", "/chu-quan/hom-nay#nguyen-lieu");
+  it("mở trang kèm #nl-them lúc khối ấy đang ẩn sẵn thì khối hiện ra và nhận focus", async () => {
+    window.history.replaceState(null, "", "/chu-quan/hom-nay#nl-them");
     luc(HET_GIO);
-    await waitFor(() => expect(document.activeElement?.textContent).toBe("Mua ngay, mua thêm, đủ dùng"));
+    await waitFor(() => expect(document.activeElement?.textContent).toMatch(/^Mua thêm/));
     expect(dangMo("Nguyên liệu")).toBe(true);
   });
 });

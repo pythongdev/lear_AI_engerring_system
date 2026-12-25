@@ -169,7 +169,7 @@ describe("trang tổng kết theo ngày bán", () => {
     await screen.findByRole("region", { name: "Doanh thu" });
     expect(screen.queryByRole("region", { name: "Cảnh báo sắp hết" })).toBeNull();
     expect(document.body.textContent ?? "").not.toMatch(/Bột gạo/);
-    expect(screen.getByRole("link", { name: "Nguyên liệu" }).getAttribute("href")).toBe("/chu-quan/hom-nay#nguyen-lieu");
+    expect(screen.getByRole("link", { name: "Nguyên liệu" }).getAttribute("href")).toBe("/chu-quan/hom-nay#nl");
   });
 
   it("T-407: có lối về Quản lý hôm nay", async () => {
