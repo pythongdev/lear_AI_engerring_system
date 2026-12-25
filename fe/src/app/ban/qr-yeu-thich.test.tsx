@@ -82,7 +82,7 @@ it("YEUTHICHMOI-14: món đã ngừng bán hiện ảnh backend trả cùng dòn
 it("QR-09: chưa đăng nhập (401) — thẻ mời đăng nhập, không có Xem hết", async () => {
   await mo({ status: 401, body: { code: "unauthenticated", message: "x" } });
   expect(await dai().findByText("Đăng nhập để thấy món bạn hay gọi và thêm nhanh một chạm.")).toBeTruthy();
-  expect(dai().getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
+  expect(dai().getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/dang-nhap");
   expect(dai().queryByRole("link", { name: "Xem hết" })).toBeNull();
 });
 

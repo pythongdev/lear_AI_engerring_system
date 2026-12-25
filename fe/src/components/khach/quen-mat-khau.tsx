@@ -18,7 +18,7 @@ export function QuenMatKhauKhach() {
     <p>Tài khoản chỉ có số điện thoại hiện chưa có cách lấy lại mật khẩu.</p>
     <FormKhach schema={request} defaults={{ email: "" }} fields={[{ name: "email", label: "Gmail của tài khoản", type: "email", autoComplete: "email" }]}
       submit={(body) => call(api.POST("/customer-password-reset-requests", { body }))} success={() => CAU_GUI_KHACH} label="Gửi mã đặt lại" />
-    <Link href="/khach/dat-lai-mat-khau">Đã có mã trong thư</Link><p><Link href="/khach/dang-nhap">Quay lại đăng nhập</Link></p>
+    <Link href="/khach/dat-lai-mat-khau">Đã có mã trong thư</Link><p><Link href="/dang-nhap">Quay lại đăng nhập</Link></p>
   </KhungKhach>;
 }
 export function DatLaiMatKhauKhach() {
@@ -30,6 +30,6 @@ export function DatLaiMatKhauKhach() {
     ]} submit={(body) => call(api.POST("/customer-password-resets", { body }))} success={async () => {
       await don(); return "Đã đặt mật khẩu mới. Mọi phiên cũ đã kết thúc — đăng nhập lại.";
     }} label="Đặt mật khẩu mới" />
-    <Link href="/khach/dang-nhap">Quay lại đăng nhập</Link>
+    <Link href="/dang-nhap">Quay lại đăng nhập</Link>
   </KhungKhach>;
 }

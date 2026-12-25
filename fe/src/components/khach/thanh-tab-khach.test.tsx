@@ -31,7 +31,7 @@ describe("T-374 ThanhTabKhach", () => {
   it.each([
     ["/dat-mon", "Đặt món"], ["/khach/don", "Đơn đã đặt"], ["/khach/don/12", "Đơn đã đặt"],
     ["/khach/yeu-thich", "Yêu thích"], ["/khach/tai-khoan", "Tài khoản"],
-    ["/khach/dang-nhap", "Tài khoản"], ["/khach/dang-ky", "Tài khoản"],
+    ["/dang-nhap", "Tài khoản"], ["/dang-ky", "Tài khoản"],
     ["/khach/quen-mat-khau", "Tài khoản"], ["/khach/dat-lai-mat-khau", "Tài khoản"], ["/khach/xac-nhan-gmail", "Tài khoản"],
   ])("%s chỉ làm sáng mục %s", (path, nhan) => {
     route.path = path;
@@ -54,6 +54,7 @@ describe("T-374 ThanhTabKhach", () => {
 
   it.each([
     ["/dat-mon", true], ["/khach/don", true], ["/khach/donx", true],
+    ["/dang-nhap", true], ["/dang-ky", true], ["/nhan-vien/dang-nhap", false], ["/nhan-vien/dang-ky", false],
     ["/ban/3", true], ["/ban/3/theo-doi", true], ["/ban", false], ["/thuc-don/mon/1", false], ["/chu-quan", false], ["/khachx/don", false], [null, false],
   ])("coThanhTabKhach(%s) = %s", (path, expected) => {
     expect(coThanhTabKhach(path)).toBe(expected);

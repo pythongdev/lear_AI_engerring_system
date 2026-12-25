@@ -1,9 +1,7 @@
-import type { Metadata } from "next";
+import { Suspense } from "react";
+import { DangNhapKhach } from "@/components/khach/dang-nhap";
 
-import { FormDangNhap } from "@/components/tai-khoan/form-dang-nhap";
-
-export const metadata: Metadata = { title: "Đăng nhập" };
-
+export const metadata = { title: "Đăng nhập khách" };
 export default function Page() {
-  return <FormDangNhap />;
+  return <Suspense fallback={<p role="status">Đang tải…</p>}><DangNhapKhach /></Suspense>;
 }

@@ -4,7 +4,7 @@ Các tài khoản dưới đây chỉ có trong database **làm việc** trên m
 `127.0.0.1:5433`) và **chỉ để thử**. Mật khẩu ở đây là mật khẩu máy phát triển, giống mật khẩu trong
 [compose.yaml](../../compose.yaml): không dùng chúng ở bất kỳ nơi nào khác. Tạo ngày 2026-10-20.
 
-Đăng nhập ở **http://localhost:3000/dang-nhap** sau khi đã chạy `make dev` (xem mục *Chạy toàn bộ hệ
+Đăng nhập ở **http://localhost:3000/nhan-vien/dang-nhap** sau khi đã chạy `make dev` (xem mục *Chạy toàn bộ hệ
 thống* ở [make.md](make.md)). Mở bằng `localhost`, không mở bằng `127.0.0.1`, vì backend chặn lệnh
 ghi đến từ origin khác.
 
@@ -25,12 +25,12 @@ Các tài khoản `test.NN@session.test` khác trong database do test backend t�
 
 | Số điện thoại để đăng nhập | Mật khẩu | Tên | Màn vào |
 |---|---|---|---|
-| `0999999368` | `khachdev123` | Khách thử (dev) | `/khach/dang-nhap` → `/khach/tai-khoan` |
+| `0999999368` | `khachdev123` | Khách thử (dev) | `/dang-nhap` → `/khach/tai-khoan` |
 
 Tài khoản khách này **không** do `make tai-khoan-dev` tạo: nó có trong database làm việc từ 2026-12-01 (tạo khi
 thử trang khách), dùng cho trang Yêu thích, Đơn, Tài khoản khách. Kiểm lại 2026-12-16: `POST
 /customer-sessions` trả 201. Sau `make reset` nó mất và chưa có lệnh nào tạo lại — đăng ký lại ở
-`/khach/dang-ky` với cùng số và mật khẩu.
+`/dang-ky` với cùng số và mật khẩu.
 
 Bốn tài khoản theo vai được gắn vào bốn người có sẵn trong dữ liệu mồi, nên lịch sử chấm công,
 giao việc và đào tạo của những người đó hiện ra đúng tên. Database dựng trước 2026-10-23 có thể còn hai

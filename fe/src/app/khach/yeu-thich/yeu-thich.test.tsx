@@ -16,7 +16,7 @@
 //     sau khi mở "Bộ đã lưu". Mỗi bộ là <article aria-label="{tên bộ}">.
 //   - Thêm vào giỏ = chép dòng vào giỏ nháp chung `useNhapKhach` khoá "web" (dòng combo: mỗi suất một phần tử, như
 //     `chon-mon-chi-tiet`), gộp với giỏ đang có; không chép giá.
-//   - 401 khi đọc: mời đăng nhập (link tới /khach/dang-nhap), không tự chuyển trang, không gọi giá, không ghi gì vào localStorage.
+//   - 401 khi đọc: mời đăng nhập (link tới /dang-nhap), không tự chuyển trang, không gọi giá, không ghi gì vào localStorage.
 //   - Ghi xong thì đọc lại danh sách; mất phản hồi khi ghi: báo "chưa rõ", không gửi lại ngầm.
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -354,7 +354,7 @@ describe("YT-05 trang Yêu thích — phiên và lỗi đọc", () => {
   it("chưa đăng nhập: mời đăng nhập, không tự chuyển trang, không tính giá, không lưu trên máy", async () => {
     const { calls } = mo(undefined, () => ({ status: 401, body: { code: "unauthenticated" } }));
     const link = await screen.findByRole("link", { name: /Đăng nhập/ });
-    expect(link.getAttribute("href")).toBe("/khach/dang-nhap");
+    expect(link.getAttribute("href")).toBe("/dang-nhap");
     expect(link.getAttribute("data-slot")).toBe("button");
     expect(link.closest("section")?.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
     expect(screen.getByText("Đăng nhập để xem và lưu món yêu thích của bạn.")).toBeTruthy();

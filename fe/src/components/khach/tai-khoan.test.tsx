@@ -246,7 +246,7 @@ describe("TKK-03 bảo mật và xoá tài khoản", () => {
     expect(within(hoi).getByText("Xoá hẳn tài khoản?")).toBeTruthy();
     expect(ghi(calls)).toHaveLength(0);
     bam("Xoá tài khoản", hoi);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
     expect(ghi(calls)).toEqual([{ method: "POST", path: "/customer-accounts/current/deletion", body: { current_password: "abcdefgh" } }]);
   });
   it("xoá sai mật khẩu quay về ngăn, lỗi dưới ô mật khẩu, không chuyển trang", async () => {
@@ -262,6 +262,6 @@ describe("TKK-03 bảo mật và xoá tài khoản", () => {
 describe("TKK-03 đọc phiên", () => {
   it("401 khi đọc chuyển đăng nhập", async () => {
     mo(profile, SO, (g) => g.method === "GET" ? { status: 401, body: { code: "unauthenticated" } } : undefined);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
   });
 });

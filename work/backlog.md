@@ -98,7 +98,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-546 **Bàn chỉ còn thiếu nước chấm hay canh thì thẻ ghi *còn thiếu* mà năm ô đều 0** — L1 · Sonnet medium, mở 2026-12-24 ở T-517 · [chi tiết](#t-546)
 - [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
 - [ ] T-562 **Repo công khai mà git không bỏ qua `.env` ở gốc và ở `be/`, và commit nhận cả file khoá riêng** — L1 · Sonnet medium, không gấp, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-562)
-- [ ] T-565 **`/dang-nhap` đang là trang của nhân viên, còn khách phải vào `/khach/dang-nhap`** — L1 · Sonnet high (FE), ADR-183 điểm 8, làm được ngay, mở 2026-12-25 ở T-548 · [chi tiết](#t-565)
 - [ ] T-566 **Database chưa có chỗ giữ Google của tài khoản người làm** — L2 · Opus high (DB), test trước, ADR-183 điểm 2, mở 2026-12-25 ở T-548 · [chi tiết](#t-566)
 - [ ] T-567 **Backend chưa có cửa Google cho người làm và cửa tự gắn Google** — L2 · Opus high (BE + hợp đồng), test trước, sau T-566, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-567)
 - [ ] T-568 **Trang đăng nhập nhân viên chưa có nút Google, người làm chưa tự gắn được Google** — L1 · Sonnet high (FE), sau T-565, T-567, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-568)
@@ -108,6 +107,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-565 **`/dang-nhap` đang là trang của nhân viên, còn khách phải vào `/khach/dang-nhap`** — L1 · Sonnet high (FE), ADR-183 điểm 8, làm được ngay, mở 2026-12-25 ở T-548 · [chi tiết](#t-565)
 - [x] T-548 **Chưa rõ người làm đăng nhập bằng Google thế nào: bản nháp và ADR-135 khác nhau, chưa ai chọn** — L2 (chỉ thiết kế) · Claude, chủ repo chốt 2026-12-25, ADR-183, chia thành T-565 … T-568 · [chi tiết](#t-548)
 - [x] T-549 **Đặt server ở máy để giờ UTC thì cùng một mốc giờ, cửa này trả đuôi `Z`, cửa kia trả `+07:00`** — L1 · Sonnet medium, nên xong trước T-109 (triển khai), mở 2026-12-24 ở T-539 · [chi tiết](#t-549); **xong 2026-12-25**: server tự đặt giờ quán lúc khởi động, sai tên múi giờ thì không chạy
 - [x] TQ3-20 **Điện, nước, wifi chưa xem được theo ngày và theo tháng** — L2 · Opus high (DB + BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-20); **xong 2026-12-25**, `duyet` (Opus) đã duyệt
@@ -510,6 +510,13 @@ migration `20261101120000_google_work_access`, các ca ở `be/internal/khach/t2
 - A3 — Khung người làm hết phiên, đăng xuất, đổi mật khẩu xong đều về `/nhan-vien/dang-nhap`; khách về `/dang-nhap`. `grep` không còn liên kết nội bộ tới địa chỉ cũ.
 - A4 — Trang khách có liên kết nhỏ sang trang nhân viên. Thanh tab khách vẫn sáng đúng mục ở địa chỉ mới.
 - A5 — 390 px, sáng và tối: không cuộn ngang ở bốn trang. `./scripts/gate.sh` xanh.
+
+**Đã làm 2026-12-25 (Claude, Opus medium).** Chủ repo cùng ngày xác nhận ba điều suy ra ở ADR-183 (Google vẫn phải tick đứng quầy, tự gắn phải gõ lại mật
+khẩu, trang đăng ký cũng tách): *"ba điều đó đúng ý tôi"*. Thêm vào phạm vi: `fe/next.config.ts` (chuyển hướng) và địa chỉ ở `danh-gia-cac-trang.md`.
+- A1, A4 → `fe/src/app/nhan-vien/dia-chi-dang-nhap.test.tsx`, `fe/src/components/khach/thanh-tab-khach.test.tsx`.
+- A2 → test khai báo cùng file; bản build thật: `/khach/dang-nhap?ban=3&x=a%20b` trả 307 tới `/dang-nhap?ban=3&x=a%20b`, `/khach/dang-ky?ban=3` tới `/dang-ky?ban=3`.
+- A3 → `khung-theo-vai`, `vao-thang`, `tai-khoan`, `nhieu-tab`, `khach.test.tsx`; `grep` địa chỉ cũ chỉ còn ở dòng chuyển hướng và test của nó.
+- A5 → Chromium 390 px, bốn trang, sáng và tối: `scrollWidth` 390.
 
 <a id="t-566"></a>
 ### T-566 — Bảng giữ Google của tài khoản người làm

@@ -26,7 +26,7 @@ phải tắt trước bằng `make stop-dev`; lệnh tự báo nếu bạn quên
    khi Mac kết nối lại Wi-Fi. Giữ Terminal mở suốt lúc thử. Lần đầu chưa có database thì chạy
    `make setup` trước.
 
-3. Trên iPhone, mở `https://<IP của Mac>:3002/dang-nhap` (Chrome hoặc Safari đều được).
+3. Trên iPhone, mở `https://<IP của Mac>:3002/nhan-vien/dang-nhap` (Chrome hoặc Safari đều được).
 
 4. Trình duyệt báo **"Kết nối của bạn không phải là kết nối riêng tư"**. Đây là bình thường: chứng
    chỉ do chính Mac tự ký. Bấm qua:

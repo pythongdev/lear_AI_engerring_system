@@ -12,13 +12,13 @@ export const MUC_TAB_KHACH = [
   { nhan: "Đơn đã đặt", href: "/khach/don", bieuTuong: ReceiptText, tienTo: ["/khach/don"] },
   {
     nhan: "Tài khoản", href: "/khach/tai-khoan", bieuTuong: UserRound,
-    tienTo: ["/khach/tai-khoan", "/khach/dang-nhap", "/khach/dang-ky", "/khach/quen-mat-khau", "/khach/dat-lai-mat-khau", "/khach/xac-nhan-gmail"],
+    tienTo: ["/khach/tai-khoan", "/dang-nhap", "/dang-ky", "/khach/quen-mat-khau", "/khach/dat-lai-mat-khau", "/khach/xac-nhan-gmail"],
   },
   { nhan: "Yêu thích", href: "/khach/yeu-thich", bieuTuong: Heart, tienTo: ["/khach/yeu-thich"] },
 ] as const;
 
 export function coThanhTabKhach(path: string | null): boolean {
-  return path === "/dat-mon" || path?.startsWith("/khach/") === true || /^\/ban\/[^/]+(\/theo-doi)?$/.test(path ?? "");
+  return path === "/dat-mon" || path === "/dang-nhap" || path === "/dang-ky" || path?.startsWith("/khach/") === true || /^\/ban\/[^/]+(\/theo-doi)?$/.test(path ?? "");
 }
 
 // T-470 (chủ repo 2026-12-12): máy đã nhớ bàn thì *Đơn đã đặt* mở trang theo dõi của bàn; /khach/don vẫn giữ.

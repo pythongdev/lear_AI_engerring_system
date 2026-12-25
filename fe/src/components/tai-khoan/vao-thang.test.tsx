@@ -94,7 +94,7 @@ describe("khung vào thẳng khi dev", () => {
     const loi = await screen.findByRole("alert");
     expect(loi.textContent).toContain("Sai số điện thoại, Gmail hoặc mật khẩu.");
     expect(loi.textContent).toContain("make tai-khoan-dev");
-    expect(screen.getByRole("link", { name: "Tới trang đăng nhập" }).getAttribute("href")).toBe("/dang-nhap");
+    expect(screen.getByRole("link", { name: "Tới trang đăng nhập" }).getAttribute("href")).toBe("/nhan-vien/dang-nhap");
     const soLanDoc = goi.filter((g) => g.method === "GET").length;
     fireEvent.click(screen.getByRole("button", { name: "Đọc lại phiên" }));
     await waitFor(() => expect(goi.filter((g) => g.method === "GET").length).toBeGreaterThan(soLanDoc));
@@ -141,7 +141,7 @@ describe("khung vào thẳng khi dev", () => {
     expect(lenhGhi(goi)).toEqual([]);
   });
 
-  it.each(["tab khác", "nút đăng xuất"])("%s kết thúc phiên ⇒ về /dang-nhap, không tự vào lại", async (cach) => {
+  it.each(["tab khác", "nút đăng xuất"])("%s kết thúc phiên ⇒ về /nhan-vien/dang-nhap, không tự vào lại", async (cach) => {
     let hienTai: Session | null = phien("/quay");
     const goi = voiBackend(<KhungTheoVai khung="/quay">nội dung riêng</KhungTheoVai>, (g) => {
       if (g.path === "/sessions/current/end") { hienTai = null; return { status: 200, body: {} }; }
@@ -156,7 +156,7 @@ describe("khung vào thẳng khi dev", () => {
     } else {
       fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
     }
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/nhan-vien/dang-nhap"));
     await waitFor(() => expect(screen.queryByText("nội dung riêng")).toBeNull());
     expect(goi.filter((g) => g.path === "/sessions")).toHaveLength(0);
   });

@@ -34,7 +34,7 @@ export function BaoMat({ p, bao }: { p: HoSo; bao: (text: string) => void }) {
 
   const mo = (n: "mat-khau" | "xoa") => { g.xoaLoi(); setMatKhau(""); setMoi(""); setGoogle(""); setHieu(false); setNgan(n); };
   const dong = () => setNgan(null);
-  const veDangNhap = async () => { await don(); router.replace("/khach/dang-nhap"); };
+  const veDangNhap = async () => { await don(); router.replace("/dang-nhap"); };
 
   const doiMatKhau = () => {
     const loi: Record<string, string> = {};

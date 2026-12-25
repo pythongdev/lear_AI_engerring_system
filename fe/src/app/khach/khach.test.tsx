@@ -51,9 +51,9 @@ describe("T-265 tài khoản khách", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/tai-khoan"));
     expect(calls[0]).toMatchObject({ path: "/customer-sessions", body: { identifier: " 0912 345 678 ", password: "abcdefgh" } });
   });
-  it("tài khoản khi 401 chuyển /khach/dang-nhap, không lộ hồ sơ", async () => {
+  it("tài khoản khi 401 chuyển /dang-nhap, không lộ hồ sơ", async () => {
     mo(<TaiKhoanKhach />, () => unauthorized);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
     expect(screen.queryByLabelText("Tên người nhận")).toBeNull();
   });
   // TKK-03: bộ giao một dòng cũ thay bằng sổ địa chỉ — ca sổ ở components/khach/tai-khoan.test.tsx.
@@ -69,14 +69,14 @@ describe("T-265 tài khoản khách", () => {
     fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
     expect(calls.some((g) => g.path === "/customer-sessions/current/end")).toBe(false);
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Đăng xuất" }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
     expect(calls.filter((g) => g.path === "/customer-sessions/current/end" && g.method === "POST")).toHaveLength(1);
   });
   it("ghi hết phiên cũng chuyển đăng nhập", async () => {
     mo(<TaiKhoanKhach />, (g) => g.method === "GET" ? (g.path.endsWith("delivery-addresses") ? soTrong : { status: 200, body: profile }) : unauthorized);
     fireEvent.click(await screen.findByRole("button", { name: /Sửa tên/ }));
     dien("Tên của bạn", "Ngọc"); fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Lưu tên" }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/khach/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
   });
   it("lịch sử hiện trang đầu, Xem thêm gửi next_before_id, null ẩn nút", async () => {
     const order = (id: number) => ({ sales_order_id: id, created_at: "2026-10-28T01:00:00Z", channel_code: "delivery", status: "pending_confirmation", total_vnd: 12345,
@@ -103,7 +103,7 @@ describe("T-265 tài khoản khách", () => {
       expect(within(screen.getByRole("region", { name: "Lượt của bạn" })).getByText(/Đến lấy ·/)).toBeTruthy(); // DKL-07: kênh và trạng thái ở thẻ lượt
       expect(within(screen.getByRole("region", { name: "Lượt của bạn" })).getByText("Chờ xác nhận")).toBeTruthy();
       expect(screen.getByText("Đơn đặt trên máy này")).toBeTruthy(); // DKL-08: chữ báo theo bản thiết kế
-      expect(screen.getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
+      expect(screen.getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/dang-nhap");
       const tra = calls.filter((g) => g.path === "/online-orders/lookup");
       expect(tra).toHaveLength(1);
       expect(tra[0]).toMatchObject({ method: "POST", body: { submission_codes: [MA2, MA1] } });
@@ -200,7 +200,7 @@ it("T-265 gửi hai lần chỉ một lệnh đang bay; mất phản hồi khôn
 it("T-484 đăng nhập và đăng ký giữ liên kết chuyển trang, chữ dẫn và một lần gọi", () => {
   const calls = mo(<DangNhapKhach />, () => ok);
   const nav = screen.getByRole("navigation", { name: "Tài khoản" });
-  expect(within(nav).getByRole("link", { name: "Đăng ký tài khoản" }).getAttribute("href")).toBe("/khach/dang-ky");
+  expect(within(nav).getByRole("link", { name: "Đăng ký tài khoản" }).getAttribute("href")).toBe("/dang-ky");
   expect(within(nav).getByRole("link", { name: "Quên mật khẩu" }).getAttribute("href")).toBe("/khach/quen-mat-khau");
   expect(within(screen.getByRole("list", { name: "Lợi ích khi có tài khoản" })).getAllByRole("listitem").map((li) => li.textContent))
     .toEqual(["Nhớ thông tin giao", "Xem lại đơn đã đặt"]);
@@ -209,7 +209,7 @@ it("T-484 đăng nhập và đăng ký giữ liên kết chuyển trang, chữ d
   expect(calls).toHaveLength(0);
   cleanup();
   mo(<DangNhapKhach dangKy />, () => ok);
-  expect(screen.getByRole("link", { name: "Đã có tài khoản — đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
+  expect(screen.getByRole("link", { name: "Đã có tài khoản — đăng nhập" }).getAttribute("href")).toBe("/dang-nhap");
   expect(within(screen.getByRole("region", { name: "Đăng ký" })).getByText("Khai ít nhất số điện thoại hoặc Gmail.")).toBeTruthy();
 });
 it("T-495 đăng ký: số điện thoại và Gmail thành một nhóm trước nút gửi; Hiện mật khẩu đổi type, thân lệnh không đổi", async () => {

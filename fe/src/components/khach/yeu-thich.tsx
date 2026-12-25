@@ -51,7 +51,7 @@ export function YeuThichKhach() {
         <li><Check aria-hidden="true" />Thả tim món ở thực đơn, lần sau gọi lại ngay</li>
         <li><Check aria-hidden="true" />Gom món quen thành bộ, thêm cả bộ vào giỏ</li>
       </ul>
-      <Button asChild className="yt-create-button"><Link href="/khach/dang-nhap">Đăng nhập</Link></Button>
+      <Button asChild className="yt-create-button"><Link href="/dang-nhap">Đăng nhập</Link></Button>
     </section> : <>
       <KhoiTrangThaiDoc dangTaiLanDau={doc.isPending || menu.isPending}
         chuTai={<span className="sr-only">Đang tải món yêu thích…</span>}

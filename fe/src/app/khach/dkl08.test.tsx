@@ -40,7 +40,7 @@ describe("DKL-08 đơn trên máy", () => {
     expect(within(bao).getByText("Đơn đặt trên máy này")).toBeTruthy();
     expect(within(bao).getByText("Đăng nhập để theo dõi đơn ở mọi máy và xem lại các đơn trước.")).toBeTruthy();
     const nut = within(bao).getByRole("link", { name: "Đăng nhập" });
-    expect(nut.getAttribute("href")).toBe("/khach/dang-nhap");
+    expect(nut.getAttribute("href")).toBe("/dang-nhap");
     expect(nut.className).toContain("min-h-11");
     expect(screen.queryByRole("heading", { name: "Đơn trước" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Xem đơn #8" })).toBeNull();

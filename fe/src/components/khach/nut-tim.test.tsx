@@ -185,7 +185,7 @@ describe("YT-06 A4 — mời đăng nhập", () => {
     expect(screen.queryByText("Đăng nhập để lưu món yêu thích.")).toBeNull();
     fireEvent.click(b); fireEvent.click(b);
     expect(await screen.findByText("Đăng nhập để lưu món yêu thích.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
+    expect(screen.getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/dang-nhap");
     expect(r.ghi()).toHaveLength(0); expect(r.doc()).toHaveLength(1);
     expect(localStorage.length).toBe(0); expect(sessionStorage.length).toBe(0);
   });
@@ -194,7 +194,7 @@ describe("YT-06 A4 — mời đăng nhập", () => {
     const r = mo(timMon(), { ghi: chuaDangNhap });
     fireEvent.click(await nut());
     expect(await screen.findByText("Đăng nhập để lưu món yêu thích.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
+    expect(screen.getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/dang-nhap");
     fireEvent.click(await nut());
     expect(r.ghi()).toHaveLength(1); expect(r.doc()).toHaveLength(1);
     expect(localStorage.length).toBe(0); expect(sessionStorage.length).toBe(0);

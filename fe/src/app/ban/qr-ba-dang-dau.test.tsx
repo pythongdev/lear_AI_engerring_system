@@ -91,6 +91,6 @@ it("T-474: chưa đăng nhập — dải Yêu thích chỉ còn một dải mờ
   const moi = await within(vung).findByText("Đăng nhập để thấy món bạn hay gọi và thêm nhanh một chạm.");
   expect(within(vung).getByRole("heading", { level: 2, name: "Yêu thích của bạn" }).className).toContain("sr-only");
   const dai = moi.closest(".dai-yt__moi")!;
-  expect(within(dai as HTMLElement).getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/khach/dang-nhap");
+  expect(within(dai as HTMLElement).getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe("/dang-nhap");
   expect(vung.querySelector(".dai-yt__dau")).toBeNull();
 });

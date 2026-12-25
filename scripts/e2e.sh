@@ -224,7 +224,7 @@ spawn "$RUN/log/frontend.log" serve_fe
 fe_pid=$SPAWNED
 ready=0
 for _ in $(seq 1 150); do
-  curl -fsS -o /dev/null --max-time 5 "http://127.0.0.1:$fe_port/dang-nhap" 2>/dev/null && { ready=1; break; }
+  curl -fsS -o /dev/null --max-time 5 "http://127.0.0.1:$fe_port/nhan-vien/dang-nhap" 2>/dev/null && { ready=1; break; }
   kill -0 "$fe_pid" 2>/dev/null || break
   sleep 0.2
 done

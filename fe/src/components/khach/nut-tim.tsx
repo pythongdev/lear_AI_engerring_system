@@ -55,7 +55,7 @@ export function NutTim({ dong, ten }: { dong: DongTim; ten: string }) {
       className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-2xl text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50">
       {daLuu ? "♥" : "♡"}
     </button>
-    {moiDangNhap && <div role="status"><p>Đăng nhập để lưu món yêu thích.</p><Link className="inline-flex min-h-11 items-center underline" href="/khach/dang-nhap">Đăng nhập</Link></div>}
+    {moiDangNhap && <div role="status"><p>Đăng nhập để lưu món yêu thích.</p><Link className="inline-flex min-h-11 items-center underline" href="/dang-nhap">Đăng nhập</Link></div>}
     {baoLoiDoc && !canDangNhap && (loiDoc || doc.isFetching) && <p role="alert">Chưa đọc được danh sách yêu thích. Hãy thử lại.</p>}
     {ghi.loi && <p role="alert">{ghi.loi}</p>}
     {ghi.bao && <p role="status">{ghi.bao}</p>}

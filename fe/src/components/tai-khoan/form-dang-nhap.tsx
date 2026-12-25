@@ -87,7 +87,7 @@ export function FormDangNhap() {
       )}
       <nav className="flex justify-between">
         <Button variant="link" className="px-0" asChild>
-          <Link href="/dang-ky">Đăng ký tài khoản</Link>
+          <Link href="/nhan-vien/dang-ky">Đăng ký tài khoản</Link>
         </Button>
         <Button variant="link" className="px-0" asChild>
           <Link href="/quen-mat-khau">Quên mật khẩu</Link>

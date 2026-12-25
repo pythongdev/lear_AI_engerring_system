@@ -53,7 +53,7 @@ export function FormDangKy() {
         <NutGui dangGui={dangGui}>Đăng ký</NutGui>
       </form>
       <Button variant="link" className="self-start px-0" asChild>
-        <Link href="/dang-nhap">Đã có tài khoản — đăng nhập</Link>
+        <Link href="/nhan-vien/dang-nhap">Đã có tài khoản — đăng nhập</Link>
       </Button>
     </TheTaiKhoan>
   );

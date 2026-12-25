@@ -33,7 +33,7 @@ export function KhungTheoVai({ khung, cungVao, children }: { khung: Khung; cungV
     daRoiKhung.current = true;
     setDaDoiPhien(true);
     qc.clear();
-    router.replace("/dang-nhap");
+    router.replace("/nhan-vien/dang-nhap");
   }), [qc, router]);
   const phien = usePhien();
   const dangNhap = useDangNhap();
@@ -48,7 +48,7 @@ export function KhungTheoVai({ khung, cungVao, children }: { khung: Khung; cungV
   const canDoiKhung = !!khungToi && khungToi !== khung && !oNho;
   const khungDau = oNho && khungToi ? khungToi : khung;
   const canVaoThang = !!taiKhoan && !s?.must_change_password && (r === null || canDoiKhung);
-  const diDau = s?.must_change_password ? "/doi-mat-khau" : taiKhoan ? null : r === null ? "/dang-nhap" : s && canDoiKhung ? khungCua(s) : null;
+  const diDau = s?.must_change_password ? "/doi-mat-khau" : taiKhoan ? null : r === null ? "/nhan-vien/dang-nhap" : s && canDoiKhung ? khungCua(s) : null;
 
   useEffect(() => {
     if (!canVaoThang || !taiKhoan || daDoiPhien || daRoiKhung.current || daThuVaoThang.current) return;
@@ -81,7 +81,7 @@ export function KhungTheoVai({ khung, cungVao, children }: { khung: Khung; cungV
         <AlertDescription>
           <p>{loiVaoThang}</p>
           <p>Chạy <code>make tai-khoan-dev</code> để tạo tài khoản thử.</p>
-          <Link href="/dang-nhap" className="underline">Tới trang đăng nhập</Link>
+          <Link href="/nhan-vien/dang-nhap" className="underline">Tới trang đăng nhập</Link>
         </AlertDescription>
       </Alert>
     );
@@ -115,7 +115,7 @@ export function KhungTheoVai({ khung, cungVao, children }: { khung: Khung; cungV
               daThuVaoThang.current = true;
               daRoiKhung.current = true;
               await dangXuat.mutateAsync();
-              router.replace("/dang-nhap");
+              router.replace("/nhan-vien/dang-nhap");
             }}
           >
             Đăng xuất

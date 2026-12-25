@@ -92,7 +92,7 @@ describe("khung theo vai — tiện, không phải bảo vệ", () => {
 
   it("chưa đăng nhập (401) ⇒ về màn đăng nhập", async () => {
     voiBackend(<KhungTheoVai khung="/quay">nội dung</KhungTheoVai>, () => ({ status: 401, body: { code: "unauthenticated" } }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/nhan-vien/dang-nhap"));
     expect(screen.queryByText("nội dung")).toBeNull();
   });
 
@@ -107,7 +107,7 @@ describe("khung theo vai — tiện, không phải bảo vệ", () => {
     expect(await screen.findByText("nội dung")).toBeTruthy();
     expect(screen.getByText(/đang đứng quầy/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/nhan-vien/dang-nhap"));
     expect(goi.some((g) => g.method === "POST" && g.path === "/sessions/current/end")).toBe(true);
   });
 });

@@ -132,7 +132,18 @@
   text-underline-offset: 3px;
 }
 
-.dn-page :is(.dn-chuyen, .dn-quen):focus-visible {
+/* T-565 — lối nhỏ sang trang của người làm (ADR-183 điểm 8). */
+.dn-nhan-vien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 calc(var(--spacing) * 3);
+  color: var(--muted-foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dn-page :is(.dn-chuyen, .dn-quen, .dn-nhan-vien):focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 3px;
 }

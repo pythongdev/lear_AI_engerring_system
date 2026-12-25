@@ -87,7 +87,7 @@ function DonTrenMay() {
     <Info aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
     <div><p className="text-[15px] font-bold">Đơn đặt trên máy này</p>
       <p className="mt-0.5">Đăng nhập để theo dõi đơn ở mọi máy và xem lại các đơn trước.</p>
-      <Link href="/khach/dang-nhap" className={`${NUT_VIEN} text-brand`}>Đăng nhập</Link></div>
+      <Link href="/dang-nhap" className={`${NUT_VIEN} text-brand`}>Đăng nhập</Link></div>
   </div>;
 }
 

@@ -2614,7 +2614,7 @@ chủ repo nói trong hội thoại rồi chọn bốn câu có sẵn phương �
 4. **Đăng nhập bằng Google ở trang nhân viên được đứng quầy.** **Thay vế 3 lượt sáu.** Lần đăng nhập ấy vẫn là mốc đổi người ở
    quầy như vế 4 lượt hai.
 
-*Cách đọc của phiên, chưa ai xác nhận:* đứng quầy bằng Google vẫn phải tick *Đăng nhập tại quầy* như form mật khẩu; tự gắn Google
+**Chủ repo xác nhận 2026-12-25** (T-565, *"ba điều đó đúng ý tôi"*) ba điều phiên trước suy ra: đứng quầy bằng Google vẫn phải tick *Đăng nhập tại quầy* như form mật khẩu; tự gắn Google
 phải gõ lại mật khẩu hiện tại, vì máy quầy dùng chung có thể còn phiên của người trước; trang đăng ký cũng tách theo cùng cách.
 Thiết kế: `docs/decisions.md` **ADR-183**.
 

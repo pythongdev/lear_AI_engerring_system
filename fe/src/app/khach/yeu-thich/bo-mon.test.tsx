@@ -289,7 +289,7 @@ describe("YT-05 lọc, giá và phiên", () => {
   it("401 khi ghi mời đăng nhập, bỏ các thẻ, không lưu trình duyệt", async () => {
     const r = mo({ ghi: () => ({ status: 401, body: { code: "unauthenticated" } }) });
     fireEvent.click(within(await screen.findByRole("article", { name: "Bánh cuốn" })).getByRole("button", { name: "Bỏ Bánh cuốn khỏi yêu thích" }));
-    expect((await screen.findByRole("link", { name: "Đăng nhập" })).getAttribute("href")).toBe("/khach/dang-nhap");
+    expect((await screen.findByRole("link", { name: "Đăng nhập" })).getAttribute("href")).toBe("/dang-nhap");
     expect(screen.queryByRole("article")).toBeNull();
     expect(r.ghi()).toHaveLength(1);
     expect(localStorage.length).toBe(0); expect(sessionStorage.length).toBe(0);

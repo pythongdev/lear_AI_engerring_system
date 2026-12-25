@@ -37,7 +37,7 @@ export function FormDoiMatKhau() {
       return;
     }
     qc.clear();
-    router.replace("/dang-nhap");
+    router.replace("/nhan-vien/dang-nhap");
   }
 
   return (

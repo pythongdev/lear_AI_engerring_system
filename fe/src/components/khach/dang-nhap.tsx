@@ -41,10 +41,11 @@ export function DangNhapKhach({ dangKy = false }: { dangKy?: boolean }) {
           ]} submit={(body) => call(api.POST("/customer-sessions", { body }))} success={xong} label="Đăng nhập" />}
       </section>
       <nav aria-label="Tài khoản" className="dn-nav">
-        <Link href={dangKy ? "/khach/dang-nhap" : "/khach/dang-ky"} className="dn-chuyen">{dangKy ? "Đã có tài khoản — đăng nhập" : "Đăng ký tài khoản"}</Link>
+        <Link href={dangKy ? "/dang-nhap" : "/dang-ky"} className="dn-chuyen">{dangKy ? "Đã có tài khoản — đăng nhập" : "Đăng ký tài khoản"}</Link>
         <Link href="/khach/quen-mat-khau" className="dn-quen">Quên mật khẩu</Link>
       </nav>
       <p className="dn-ghi yt-muted">Bạn vẫn có thể đặt món khi chưa đăng nhập.</p>
+      <p className="dn-ghi"><Link href="/nhan-vien/dang-nhap" className="dn-nhan-vien">Dành cho nhân viên quán</Link></p>
     </div>
   </KhungKhach>;
 }

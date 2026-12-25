@@ -216,7 +216,7 @@ describe("CHAT-09 OChat", () => {
     expect(cho[2].body).toEqual({ question: "Câu của B", history: [] });
   });
 
-  it("A2 tab khác báo đổi phiên khi đang hỏi: huỷ yêu cầu, về /dang-nhap, phản hồi muộn không hiện", async () => {
+  it("A2 tab khác báo đổi phiên khi đang hỏi: huỷ yêu cầu, về /nhan-vien/dang-nhap, phản hồi muộn không hiện", async () => {
     const { cho } = dungOChat(<KhungTheoVai khung="/tram"><OChat khung="/tram" /></KhungTheoVai>, () => nguoiA);
     await moHoiQuan();
     hoi("Câu chờ"); await waitFor(() => expect(cho).toHaveLength(1));
@@ -226,7 +226,7 @@ describe("CHAT-09 OChat", () => {
     kenh.close();
 
     await waitFor(() => expect(cho[0].signal.aborted).toBe(true));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/nhan-vien/dang-nhap"));
     await act(async () => { cho[0].tra(json({ ...coSo, answer: "Trả lời muộn" })); });
     expect(screen.queryByText("Trả lời muộn")).toBeNull();
     expect(screen.queryByRole("textbox", { name: "Câu hỏi" })).toBeNull();

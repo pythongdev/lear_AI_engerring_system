@@ -173,9 +173,9 @@ describe("khung chủ quán", () => {
     expect(screen.queryByRole("heading", { name: "Nội dung trang" })).toBeNull();
   });
 
-  it("401 unauthenticated: chuyển về /dang-nhap, không hiện nav hay nội dung con", async () => {
+  it("401 unauthenticated: chuyển về /nhan-vien/dang-nhap, không hiện nav hay nội dung con", async () => {
     moKhung(401, { code: "unauthenticated" });
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/nhan-vien/dang-nhap"));
     expect(screen.queryByRole("navigation")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Nội dung trang" })).toBeNull();
   });

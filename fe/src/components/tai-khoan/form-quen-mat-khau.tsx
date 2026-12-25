@@ -41,7 +41,7 @@ export function FormQuenMatKhau() {
       </form>
       <FormDatLai />
       <Button variant="link" className="self-start px-0" asChild>
-        <Link href="/dang-nhap">Quay lại đăng nhập</Link>
+        <Link href="/nhan-vien/dang-nhap">Quay lại đăng nhập</Link>
       </Button>
     </TheTaiKhoan>
   );

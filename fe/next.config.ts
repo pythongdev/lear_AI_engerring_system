@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   compress: false,
+  // ADR-183 điểm 8: địa chỉ cũ của khách; Next tự giữ query. 307 để máy khách không nhớ vĩnh viễn.
+  redirects: async () => ["dang-nhap", "dang-ky"].map((trang) => ({
+    source: `/khach/${trang}`, destination: `/${trang}`, permanent: false,
+  })),
   turbopack: {
     rules: {
       "*.css": {

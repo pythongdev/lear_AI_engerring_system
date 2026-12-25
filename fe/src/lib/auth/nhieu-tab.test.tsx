@@ -1,7 +1,7 @@
 // Test hồi quy P4-06 (nhiều tab cùng máy, giao 2026-10-19 ở T-202 — ADR-102 Sửa đổi) — Claude viết TRƯỚC khi có code.
 // Người thi công làm cho xanh, KHÔNG sửa điều kiện kiểm.
 // Giữ: đăng xuất hay đăng nhập (đổi người) ở một tab báo qua BroadcastChannel "banhcuon-phien" bằng
-// { loai: "doi-phien", tab }; tab khác đang trong một khung xoá sạch cache dữ liệu server và về /dang-nhap ngay, không
+// { loai: "doi-phien", tab }; tab khác đang trong một khung xoá sạch cache dữ liệu server và về /nhan-vien/dang-nhap ngay, không
 // đợi lần gọi trả 401. Tab nhận lại tin của chính nó thì bỏ qua.
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useQuery } from "@tanstack/react-query";
@@ -54,12 +54,12 @@ function moKhung() {
 const soLan = (g: { path: string }[], p: string) => g.filter((x) => x.path === p).length;
 
 describe("nhiều tab cùng máy", () => {
-  it("tab khác báo đổi phiên ⇒ xoá cache, về /dang-nhap ngay, không cần lời gọi nào trả 401", async () => {
+  it("tab khác báo đổi phiên ⇒ xoá cache, về /nhan-vien/dang-nhap ngay, không cần lời gọi nào trả 401", async () => {
     const goi = moKhung();
     await screen.findByText("có dữ liệu");
     const docPhien = soLan(goi, "/sessions/current");
     await act(async () => { new BroadcastChannel("banhcuon-phien").postMessage({ loai: "doi-phien", tab: "tab-khac" }); });
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/nhan-vien/dang-nhap"));
     // Cache đã xoá: dữ liệu cũ không còn trên màn hay sẽ phải đọc lại.
     await waitFor(() => expect(screen.queryByText("có dữ liệu")).toBeNull());
     expect(goi.filter((g) => g.path !== "/sessions/current" && g.path !== "/people")).toEqual([]);
@@ -80,7 +80,7 @@ describe("nhiều tab cùng máy", () => {
     await screen.findByText("có dữ liệu");
     fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
     await waitFor(() => expect(nhan).toContainEqual(expect.objectContaining({ loai: "doi-phien", tab: expect.any(String) })));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dang-nhap"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/nhan-vien/dang-nhap"));
     await new Promise((r) => setTimeout(r, 50));
     expect(replace).toHaveBeenCalledTimes(1);
     expect(soLan(goi, "/sessions/current/end")).toBe(1);

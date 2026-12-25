@@ -39,6 +39,6 @@ export function useChuyenDangNhap(canChuyen: boolean) {
   useEffect(() => {
     if (!canChuyen) return;
     qc.removeQueries({ queryKey: ["customer-accounts"] });
-    router.replace("/khach/dang-nhap");
+    router.replace("/dang-nhap");
   }, [canChuyen, qc, router]);
 }

@@ -34,7 +34,7 @@ export function DaiYeuThich({ menu, menuReadAt, them }: { menu: Menu; menuReadAt
       {doc.isSuccess && <Link href="/khach/yeu-thich" className="dai-yt__het">Xem hết</Link>}</div>}
     {moi ? <div className="dai-yt__moi"><Heart aria-hidden="true" size={18} />
       <span>Đăng nhập để thấy món bạn hay gọi và thêm nhanh một chạm.</span>
-      <Link href="/khach/dang-nhap" className="dai-yt__dang-nhap">Đăng nhập</Link></div>
+      <Link href="/dang-nhap" className="dai-yt__dang-nhap">Đăng nhập</Link></div>
     : loi ? <p className="dai-yt__loi">Chưa đọc được món yêu thích. Thực đơn bên dưới vẫn gọi được bình thường.
       <button type="button" onClick={() => void doc.refetch()}>Đọc lại</button></p>
     : doc.isPending ? <p className="dai-yt__loi">Đang tải món yêu thích…</p>

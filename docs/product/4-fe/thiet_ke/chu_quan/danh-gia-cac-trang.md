@@ -27,7 +27,7 @@ thật hiện có 12 mục, chia bốn nhóm, đọc từ `fe/src/app/chu-quan/_
 | Hàng & tiền | Khoản chi | `khoan-chi/khoan-chi.html` | `/chu-quan/khoan-chi` |
 | — | Nguyên liệu | `nguyen-lieu/nguyen-lieu.html` | chỉ chuyển hướng về Khoản chi (KC-14) |
 | — | Kho | `kho/kho.html` | chỉ chuyển hướng về Khoản chi (KC-14) |
-| — | Đăng nhập | `dang_nhap/dang-nhap.html` | `/dang-nhap` — chung cho mọi người làm, không riêng chủ quán |
+| — | Đăng nhập | `dang_nhap/dang-nhap.html` | `/nhan-vien/dang-nhap` — chung cho mọi người làm, không riêng chủ quán |
 
 Ngoài ra `index.html` là mục lục thiết kế, không phải trang của ứng dụng.
 
@@ -236,7 +236,7 @@ Hai mẫu này mô tả trang đã không còn: route thật chỉ chuyển hư�
 "nhắc POS kiểm tra" — nên được kiểm xem đã có trong Khoản chi chưa; nếu có rồi thì hai mẫu
 nên chuyển vào chỗ lưu trữ hoặc ghi banner "đã thay bằng Khoản chi".
 
-### 2.14 Đăng nhập (`/dang-nhap`)
+### 2.14 Đăng nhập (`/nhan-vien/dang-nhap`)
 
 **Chức năng.** Đăng nhập bằng số điện thoại hoặc Gmail và mật khẩu, Google (chưa bật),
 "Đăng nhập tại quầy (bắt đầu đứng quầy)", lối đăng ký và quên mật khẩu.
