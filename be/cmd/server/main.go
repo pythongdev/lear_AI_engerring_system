@@ -53,6 +53,9 @@ func main() {
 	if tz == "" {
 		log.Fatal("thiếu BANHCUON_SHOP_TZ")
 	}
+	if err := postgres.DatMuiGio(tz); err != nil {
+		log.Fatal(err)
+	}
 	addr := os.Getenv("BANHCUON_ADDR")
 	if addr == "" {
 		addr = ":8080"

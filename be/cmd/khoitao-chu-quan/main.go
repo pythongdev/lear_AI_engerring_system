@@ -30,8 +30,12 @@ func main() {
 	if dsn == "" {
 		log.Fatal("thiếu BANHCUON_DATABASE_URL")
 	}
+	tz := os.Getenv("BANHCUON_SHOP_TZ")
+	if err := postgres.DatMuiGio(tz); err != nil {
+		log.Fatal(err)
+	}
 	ctx := context.Background()
-	pool, err := postgres.Open(ctx, dsn, os.Getenv("BANHCUON_SHOP_TZ"))
+	pool, err := postgres.Open(ctx, dsn, tz)
 	if err != nil {
 		log.Fatal(err)
 	}

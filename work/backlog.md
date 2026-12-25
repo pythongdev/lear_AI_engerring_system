@@ -102,7 +102,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-566 **Database chưa có chỗ giữ Google của tài khoản người làm** — L2 · Opus high (DB), test trước, ADR-183 điểm 2, mở 2026-12-25 ở T-548 · [chi tiết](#t-566)
 - [ ] T-567 **Backend chưa có cửa Google cho người làm và cửa tự gắn Google** — L2 · Opus high (BE + hợp đồng), test trước, sau T-566, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-567)
 - [ ] T-568 **Trang đăng nhập nhân viên chưa có nút Google, người làm chưa tự gắn được Google** — L1 · Sonnet high (FE), sau T-565, T-567, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-568)
-- [ ] T-549 **Đặt server ở máy để giờ UTC thì cùng một mốc giờ, cửa này trả đuôi `Z`, cửa kia trả `+07:00`** — L1 · Sonnet medium, nên xong trước T-109 (triển khai), mở 2026-12-24 ở T-539 · [chi tiết](#t-549)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
@@ -110,6 +109,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] T-548 **Chưa rõ người làm đăng nhập bằng Google thế nào: bản nháp và ADR-135 khác nhau, chưa ai chọn** — L2 (chỉ thiết kế) · Claude, chủ repo chốt 2026-12-25, ADR-183, chia thành T-565 … T-568 · [chi tiết](#t-548)
+- [x] T-549 **Đặt server ở máy để giờ UTC thì cùng một mốc giờ, cửa này trả đuôi `Z`, cửa kia trả `+07:00`** — L1 · Sonnet medium, nên xong trước T-109 (triển khai), mở 2026-12-24 ở T-539 · [chi tiết](#t-549); **xong 2026-12-25**: server tự đặt giờ quán lúc khởi động, sai tên múi giờ thì không chạy
 - [x] TQ3-20 **Điện, nước, wifi chưa xem được theo ngày và theo tháng** — L2 · Opus high (DB + BE + hợp đồng), Claude test trước, Codex làm, sau TQ3-17, trước TQ3-16, mở 2026-12-23 ở T-533 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-20); **xong 2026-12-25**, `duyet` (Opus) đã duyệt
 - [x] TQ3-15 **Quản lý hôm nay chưa có ba số hiệu quả và đề xuất của ngày** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-11, TQ3-14, lane mở 2026-12-23 ở T-531 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-15)
 - [x] TQ3-14 **Quản lý hôm nay chưa có khối *Chuẩn bị ngày mai*** — L1 · Sonnet high, Codex làm, Claude duyệt, sau TQ3-06, TQ3-07, TQ3-10, TQ3-13, lane mở 2026-12-23 ở T-531 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-14)
@@ -356,6 +356,13 @@ mọi tầng*. Chi tiết: F-094.
 - A1 — Server chạy với `TZ=UTC`: `urgent_since` ở phản hồi của `POST /orders/{id}/urgency` giống từng ký tự với `active_orders`, đuôi `+07:00`.
 - A2 — Bỏ dòng `export TZ` trong `be-check.sh` rồi chạy `TZ=UTC ./scripts/verify.sh --only be`: xanh. Ca test canh dòng ấy đổi theo.
 - A3 — `BANHCUON_SHOP_TZ` không phải một múi giờ có thật thì server không khởi động và nói rõ biến nào sai.
+
+**Đã kiểm 2026-12-25** (Claude Opus làm, chưa có người thứ hai đọc; L1 không bắt buộc).
+- A1 — `TestI004_DonGapDungDauHangVaDemVaoLuot` xanh ở `TZ=UTC`. `TestQC06_MayUTCVanVietGioQuan` chạy đúng `main()` ở `TZ=UTC`: trước khi sửa lệch 7 giờ, sau khi sửa đúng giờ quán.
+- A2 — `TZ=UTC ./scripts/verify.sh --only be`: `be-check: PASS`, 42/42 gói, 307 giây. `be-check.test.sh` nay đỏ nếu script ghim lại múi giờ.
+- A3 — `TestQC06_MuiGioSaiThiKhongKhoiDong`: `Asia/Ha_Noi` và `Local` đều bị từ chối, lời báo nêu tên biến và giá trị.
+- Ngoài phạm vi viết ban đầu: thêm `be/internal/platform/postgres/mui_gio.go` để hai chương trình và bộ test dùng chung một hàm; luật ghi ở `QC-06`. Hai file test nêu ở
+  *Được sửa* không phải đổi.
 
 <a id="t-563"></a>
 ### T-563 — Cửa ghi tiền thưởng, có số ngày chia

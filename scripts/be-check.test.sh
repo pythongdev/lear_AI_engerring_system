@@ -138,7 +138,7 @@ EOS
 }
 
 run_goi() { # run_goi <thư mục> → in output, trả mã thoát của be-check.sh
-  # TZ=UTC như máy chạy của GitHub: ca múi giờ phải đỏ được cả trên máy đang để giờ Việt Nam.
+  # TZ=UTC như máy chạy của GitHub: ca T-549 bên dưới xem giá trị này có tới được go test không.
   ( cd "$1" && TZ=UTC FAKE_LOG="$1/fake.log" PATH="$1/bin:$PATH" ./scripts/be-check.sh 2>&1 )
 }
 
@@ -179,11 +179,11 @@ else echo "  FAIL DSN app và DSN chủ của một gói trỏ hai database"; fa
 if [ "$missing_create" = 0 ] && [ "$ntest" = 3 ]; then echo "  ok   mỗi database của gói được sao từ database mẫu (CREATE DATABASE … TEMPLATE banhcuon)"
 else echo "  FAIL thiếu lệnh CREATE DATABASE … TEMPLATE banhcuon cho ít nhất một gói"; fails=$((fails + 1)); fi
 
-# T-539: múi giờ của máy không được quyết kết quả test Go.
-if [ "$(printf '%s\n' "$log" | grep -c '^gotz Asia/Ho_Chi_Minh$')" = 3 ]; then
-  echo "  ok   máy để UTC ⇒ go test vẫn chạy ở múi giờ quán"
+# T-549: be-check.sh không được ghim TZ, nếu không thì lỗi viết mốc theo giờ của máy bị che mất (F-094).
+if [ "$(printf '%s\n' "$log" | grep -c '^gotz UTC$')" = 3 ]; then
+  echo "  ok   máy để UTC ⇒ go test chạy ở UTC, be-check không ghim múi giờ"
 else
-  echo "  FAIL go test chạy ở múi giờ của máy: $(printf '%s\n' "$log" | grep '^gotz ' | tr '\n' ' ')"; fails=$((fails + 1))
+  echo "  FAIL be-check ghim múi giờ cho go test: $(printf '%s\n' "$log" | grep '^gotz ' | tr '\n' ' ')"; fails=$((fails + 1))
 fi
 
 d="$TMPROOT/goido"; mkrepo_goi "$d" "banhcuon/be/internal/b"

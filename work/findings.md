@@ -5638,10 +5638,11 @@ khai (T-109) thì phản hồi API lẫn hai kiểu viết, và chỗ nào so m�
 không thấy điều này.
 
 **Decision / Fix:**
-Sửa ở T-549: đặt múi giờ quán cho cả tiến trình lúc khởi động, rồi bỏ dòng ghim trong `be-check.sh`.
+2026-12-25 (Claude, T-549): `DatMuiGio` ở `be/internal/platform/postgres/` đặt múi giờ quán cho cả tiến trình; hai chương trình ở `be/cmd/` gọi nó trước khi mở
+kết nối, `testhelper` gọi nó trước ca test đầu tiên. `be-check.sh` thôi ghim múi giờ, nên máy của GitHub (UTC) canh lỗi này ở mỗi lượt đẩy.
 
 **Related task:**
 `T-549` (sửa); liên quan `T-539`, `T-109`
 
 **Status:**
-Open
+Fixed

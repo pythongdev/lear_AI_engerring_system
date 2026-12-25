@@ -6,10 +6,8 @@
 # Dựng database mẫu riêng, rỗng; migrate từ số 0 rồi test từng gói; chỉ gỡ project của mình.
 # F-045: tên chứa PID, khớp khuôn dọn rác của db-check, không dùng chung database.
 # Không Docker hoặc database không lên ⇒ FAIL, không bỏ qua.
-# T-539 (2026-12-24): `go test` chạy với TZ = múi giờ quán, không theo múi giờ của máy. Máy chạy của GitHub để
-# UTC, và TestI004_DonGapDungDauHangVaDemVaoLuot cùng TestI018_MoiCuaSuaCoVet/don/needed_at so hai mốc bằng
-# chuỗi nên đỏ ở đó, xanh trên máy giờ Việt Nam. KHÔNG BẮT vì thế: server đặt ở máy giờ khác trả mốc lệch
-# `+07:00` ở những trường Go tự định dạng.
+# T-549 (2026-12-25): `go test` giữ nguyên múi giờ của máy, không ghim TZ. Code tự đặt giờ quán (DatMuiGio); máy của
+# GitHub để UTC nên chỗ nào còn viết theo giờ máy thì đỏ ở đó. Trên máy giờ Việt Nam muốn thấy: TZ=UTC trước lệnh.
 # QC-17 (F-061): chạy các khối phép kiểm sh dưới "### QC-17" của
 # docs/product/2-db/10-quy-uoc-code.md, đọc từ owner lúc chạy, trước khi dựng database;
 # một dòng output ⇒ FAIL. Nhờ vậy lượt chỉ đổi be/ cũng bị chấm tên test.
@@ -102,7 +100,6 @@ if ! [[ "$port" =~ ^[0-9]+$ ]]; then
   exit 1
 fi
 export BANHCUON_SHOP_TZ="$SHOP_TZ"
-export TZ="$SHOP_TZ"   # T-539: xem header
 if ! packages="$(cd be && go list -f '{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}' ./... | sed '/^$/d')"; then
   echo "be-check: FAIL — go list không liệt kê được gói test"
   exit 1

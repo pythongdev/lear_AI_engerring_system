@@ -224,7 +224,9 @@ ghim của công cụ.
 - **Quy ước:** mọi kết nối — bộ kiểm, test, backend chạy thật — đặt múi giờ phiên bằng **đúng** giá
   trị ở `master_plan/shop-facts.md` §1, **tường minh** ở cấu hình kết nối: bộ kiểm dùng biến môi
   trường `PGTZ` (đọc từ `shop-facts.md`, không chép); backend đặt tham số kết nối `TimeZone`. Múi giờ
-  mặc định của server **cố ý để UTC**.
+  mặc định của server **cố ý để UTC**. Tiến trình backend cũng đặt giờ quán cho chính nó lúc khởi động, bằng `DatMuiGio` ở
+  `be/internal/platform/postgres/` (Claude, T-549, 2026-12-25): mốc Go tự viết và mốc PostgreSQL viết phải cùng một đuôi, máy để
+  giờ nào cũng vậy; tên múi giờ không có thật ⇒ không khởi động.
 - **Hậu quả nếu làm khác:** server đặt sẵn múi giờ của quán thì một kết nối **quên** đặt vẫn đúng
   — cho tới ngày ai đó dựng lại server bằng mặc định, và mọi mốc lệch 7 tiếng cùng lúc
   (`QD-32`; dự án cũ lệch đúng như vậy chỉ trong test, `nghien-cuu.md` §4.4). Để server UTC thì kết
