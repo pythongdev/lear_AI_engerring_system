@@ -39,6 +39,11 @@ func TestYC16_ChuanBiNgayMaiChiChuQuan(t *testing.T) {
 	if err = owner.QueryRow(ctx, `INSERT INTO shop.person(display_name) VALUES ('test-tq310 quầy') RETURNING id`).Scan(&quay); err != nil {
 		t.Fatal(err)
 	}
+	// Test chạy trước trong gói đóng ca trực bằng started_at + 1 giây, tức có thể còn ở tương lai: chờ hết mốc ấy
+	// rồi mới mở ca, để hai ca không chồng nhau (counter_duty_one_at_a_time_excl).
+	if _, err = owner.Exec(ctx, `SELECT pg_sleep(greatest(0, extract(epoch FROM max(ended_at) - clock_timestamp()))) FROM shop.counter_duty`); err != nil {
+		t.Fatal(err)
+	}
 	if _, err = owner.Exec(ctx, `INSERT INTO shop.counter_duty(person_id,started_at)
 		SELECT $1, now() WHERE NOT EXISTS (SELECT 1 FROM shop.counter_duty WHERE ended_at IS NULL)`, quay); err != nil {
 		t.Fatal(err)
