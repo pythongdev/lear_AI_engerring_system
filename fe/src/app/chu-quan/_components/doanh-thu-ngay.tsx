@@ -1,7 +1,7 @@
 "use client";
-// TQ3-02 (ADR-175): tiền của ngày bán — *Doanh thu hôm nay* khi đang bán, *Tổng kết ngày* từ 11:00. Tổng, kênh và hôm qua đọc cùng một
-// nguồn GET /owner-period-summary?period=day (tiền theo hoá đơn); *Tiền bán tạm tính* của GET /owner-overview đứng dòng riêng trong ngăn.
-// Màn không cộng tiền; phần trăm đi qua phanTramDoi (ADR-149 điểm 3).
+// TQ3-02, chia lại ở HNG-05 (ADR-184): phần *Đã bán* của khối *Bán hàng*. Tổng, kênh và hôm qua đọc cùng một nguồn
+// GET /owner-period-summary?period=day (tiền theo hoá đơn); tiến độ so số tối thiểu và *Tiền bán tạm tính* đọc GET /owner-overview, tiền tạm
+// tính đứng dòng riêng trong ngăn. Màn không cộng tiền; phần trăm đi qua phanTramDoi (ADR-149 điểm 3).
 
 import Link from "next/link";
 import { useState } from "react";
@@ -10,9 +10,10 @@ import { NganDay } from "@/components/shared/ngan-day";
 
 import { cotVanHanh } from "./cot-van-hanh";
 import { loiTongKetKy, useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
-import { usePha, useTongQuan } from "./du-lieu-tong-quan";
+import { lyDoChuaCo, usePha, useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
 import type { Pha } from "./du-lieu-hom-nay";
-import { DongSo, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
+import { FormToiThieu } from "./form-toi-thieu";
+import { DongMoNgan, DongSo, gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
 import { cauDeXuat } from "./khoi-de-xuat-ky";
 import { dinhDangSo, dinhDangTien, duongSoNgay, nhomBan, tenKenh } from "./khoi-doanh-thu-ky";
 import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
@@ -77,9 +78,7 @@ function NganDaBan({ d, dong }: { d: TongKetKyData; dong: () => void }) {
   const khac = d.current.sold_components.filter((t) => loaiBan(t.name) === "khac");
   return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Đã bán hôm nay" className="sm:max-w-lg"
     moTa={`${dinhDangTien(d.current.revenue.total_vnd)}, ${dinhDangSo(d.current.order_count)} đơn, ngày ${ngayDu(d.period.to)}.`}>
-    <h3 className={tieuDeNho}>Theo kênh bán</h3>
-    <ul aria-label="Theo kênh bán" className="divide-y">{d.current.by_channel.map((k) => <DongSo key={k.group_code} ten={tenKenh[k.group_code]} phu={`${dinhDangSo(k.order_count)} đơn`} so={dinhDangTien(k.total_vnd)} />)}</ul>
-    <KenhGiam d={d} pha={pha} />
+    {pha !== "cuoi" && <KenhGiam d={d} pha={pha} />}
     <p className="text-sm text-muted-foreground">Đơn ở đây là hoá đơn: một phiên bàn là một hoá đơn, bàn đang ăn chưa thu tiền thì chưa có. Tiền là số sau hoàn.</p>
     {tongQuan ? <ul aria-label="Tiền tạm tính" className="divide-y border-t"><DongSo ten={tongQuan.provisional_sales.name}
       phu="Cộng các suất đã ra hết, chưa đối soát" so={dinhDangTien(tongQuan.provisional_sales.amount_vnd)} /></ul>
@@ -93,27 +92,56 @@ function NganDaBan({ d, dong }: { d: TongKetKyData; dong: () => void }) {
   </NganDay>;
 }
 
+/** Đã ra so với số tối thiểu của ngày; chạm để đặt số ấy cho hôm nay. */
+function TienDo({ d }: { d: TongQuan }) {
+  const [mo, setMo] = useState(false);
+  const t = d.sales_progress;
+  const co = t.status === "available";
+  return <div>
+    <DongMoNgan onClick={() => setMo(true)}
+      chinh={co ? `Bánh và trứng đã ra: ${t.served_banh} / ${t.minimum_banh}` : t.name}
+      phu={co ? "Số sau là số tối thiểu của ngày" : lyDoChuaCo[t.reason]}
+      them={co && t.minimum_banh > 0 && <span role="img" aria-label={`Đã ra ${t.served_banh} trên ${t.minimum_banh} bánh và trứng`}
+        className="mt-1 block h-2 overflow-hidden rounded-full bg-brand/20">
+        <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.max(0, t.served_banh / t.minimum_banh * 100))}%` }} />
+      </span>} />
+    <NganDay open={mo} onOpenChange={setMo} tieuDe="Số tối thiểu" moTa={`Hôm nay, ${ngayDu(d.sale_date)}`}>
+      <FormToiThieu key={d.sale_date} ngay={d.sale_date} coSan={{ minimum_banh: t.status === "available" ? t.minimum_banh : undefined, minimum_workers: d.shortages.workers.minimum_workers }} />
+    </NganDay>
+  </div>;
+}
+
+function TheoKenh({ d, pha }: { d: TongKetKyData; pha: Pha | null }) {
+  return <div className="p-3">
+    <h4 className="font-semibold">Theo kênh bán</h4>
+    <ul aria-label="Theo kênh bán" className="divide-y">{d.current.by_channel.map((k) => <DongSo key={k.group_code} ten={tenKenh[k.group_code]} phu={`${dinhDangSo(k.order_count)} đơn`} so={dinhDangTien(k.total_vnd)} />)}</ul>
+    {pha === "cuoi" && <KenhGiam d={d} pha={pha} />}
+  </div>;
+}
+
 export function DoanhThuNgay() {
   const q = useTongKetKy("day");
+  const tongQuan = useTongQuan(), t = tongQuan.data;
   const pha = usePha();
   const [mo, setMo] = useState(false);
   const d = q.data;
-  return <KhoiNgay id="tien-ngay" ma="DoanhThuNgay" ten={pha === "cuoi" ? "Tổng kết ngày" : "Doanh thu hôm nay"} nhan={d && <NhanTien d={d} pha={pha} />}
-    tom={d ? `${dinhDangTien(d.current.revenue.total_vnd)}, ${dinhDangSo(d.current.order_count)} đơn` : q.isError ? "Chưa đọc được tiền bán của ngày" : "Đang đọc tiền bán của ngày…"}>
+  const dong = d && `${dinhDangSo(d.current.order_count)} đơn. ${soHomQua(d, pha)}`;
+  return <KhoiNgay id="ban-thu" ma="DoanhThuNgay" ten={d ? `Đã bán ${dinhDangTien(d.current.revenue.total_vnd)}` : "Đã bán hôm nay"} nhan={d && <NhanTien d={d} pha={pha} />}
+    tom={dong ?? (q.isError ? "Chưa đọc được tiền bán của ngày" : "Đang đọc tiền bán của ngày…")}>
     <div className="space-y-3">
       {q.isPending && <p role="status" className={leTrong}>Đang đọc tiền bán của ngày…</p>}
       {q.isError && <LoiNguon>{d ? `Không đọc được bản mới. Đang hiện bản đọc trước của ngày ${ngayDu(d.period.to)}.`
         : "Chưa đọc được tiền bán của ngày."} {loiTongKetKy(q.error)}</LoiNguon>}
-      {d && <TheKhoi>
-        <div className="p-3">
-          <p className="text-3xl font-bold tabular-nums tracking-tight [overflow-wrap:anywhere]">{dinhDangTien(d.current.revenue.total_vnd)}</p>
-          <p className="text-sm text-muted-foreground">{dinhDangSo(d.current.order_count)} đơn. {soHomQua(d, pha)}</p>
-          {pha === "cuoi" && <KenhGiam d={d} pha={pha} />}
-        </div>
-        <BaO d={d} />
-        <SuatNhieuNhat d={d} />
-        <NutMoNgan onClick={() => setMo(true)}>Từng món và từng kênh bán</NutMoNgan>
-      </TheKhoi>}
+      {tongQuan.isError && <LoiNguon>{t ? `Không đọc được tiến độ mới. Đang hiện bản đọc lúc ${gioPhut(t.read_at)} của ngày bán ${ngayDu(t.sale_date)}.`
+        : "Chưa đọc được tiến độ của ngày."}</LoiNguon>}
+      <TheKhoi>
+        {d && <p className="p-3 text-sm text-muted-foreground">{dong}</p>}
+        {d && <BaO d={d} />}
+        {t && <TienDo d={t} />}
+        {d && <TheoKenh d={d} pha={pha} />}
+        {d && <div><h4 className="px-3 pt-3 font-semibold">Suất bán nhiều nhất</h4><SuatNhieuNhat d={d} /></div>}
+        {d && <NutMoNgan onClick={() => setMo(true)}>Từng món và tiền tạm tính</NutMoNgan>}
+      </TheKhoi>
     </div>
     {d && mo && <NganDaBan d={d} dong={() => setMo(false)} />}
   </KhoiNgay>;

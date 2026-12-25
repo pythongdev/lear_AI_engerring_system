@@ -11,7 +11,8 @@ import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 
 import type { Pha } from "./du-lieu-hom-nay";
-import { MO_SAN, PHAN_CUA_KHOI, PHAN_CUA_NEO, SAU_KHOI, type MaKhoiLon } from "./mo-san";
+import { useTongQuan } from "./du-lieu-tong-quan";
+import { MO_SAN, PHAN_CUA_KHOI, SAU_KHOI, type MaKhoiLon } from "./mo-san";
 
 type Khung = { dangMo: (ma: string) => boolean; doi: (ma: string, mo: boolean) => void; toi: (ma: string, o?: string) => void; ngay: string | undefined; laChuQuan: boolean | undefined };
 const KhungCtx = createContext<Khung | null>(null);
@@ -22,13 +23,17 @@ export const useToi = () => useContext(KhungCtx)!.toi;
 /** Ngày bán và vai do trang đưa xuống. Mỗi nơi tự nghe nguồn thì vẽ lại ở nhịp khác nhau, khối dựng sau sẽ đọc lại nguồn vừa đọc (HNG-02). */
 export const useNgayTrang = () => { const k = useContext(KhungCtx); return { ngay: k?.ngay, laChuQuan: k?.laChuQuan }; };
 export const useTrongKhoi = () => useContext(TrongKhoiCtx);
+/** Ngày bán cho một phần: trong trang thì ngày trang đưa xuống, đứng riêng (test từng phần) thì tự đọc. */
+export function useNgayBan() {
+  const khung = useContext(KhungCtx), tu = useTongQuan().data?.sale_date;
+  return khung ? khung.ngay : tu;
+}
 
 const khoiCua = (phan: string) => SAU_KHOI.find((k) => k === phan || PHAN_CUA_KHOI[k].includes(phan));
 /** Khối và phần phải mở để thấy được một neo; `null` là neo không thuộc sáu khối. */
 function duongToi(neo: string): { khoi: MaKhoiLon; phan: string | null } | null {
-  const phan = PHAN_CUA_NEO[neo] ?? neo;
-  const khoi = khoiCua(phan) ?? (document.getElementById(neo)?.closest<HTMLElement>("[data-khoi]")?.dataset.khoi as MaKhoiLon | undefined);
-  return khoi ? { khoi, phan: PHAN_CUA_KHOI[khoi].includes(phan) ? phan : null } : null;
+  const khoi = khoiCua(neo) ?? (document.getElementById(neo)?.closest<HTMLElement>("[data-khoi]")?.dataset.khoi as MaKhoiLon | undefined);
+  return khoi ? { khoi, phan: PHAN_CUA_KHOI[khoi].includes(neo) ? neo : null } : null;
 }
 
 /** Cuộn tới và đưa focus vào tiêu đề. Ngăn trượt đang đóng còn giữ focus và trả nó về nút cũ, nên đợi ngăn gỡ xong rồi mới tới. */
@@ -111,10 +116,12 @@ export function KhungAnHien({ pha, daDoc, ngay, laChuQuan, children }: {
   return <KhungCtx.Provider value={{ dangMo, doi, toi, ngay, laChuQuan }}><div className="space-y-4" onClick={batNeo}>{children}</div></KhungCtx.Provider>;
 }
 
-export function NutCaSauKhoi() {
+/** `luc`: nhãn lúc của ngày, đứng đây vì nhãn khối *Bán hàng* nhường cho bàn đợi lâu (HNG-05). */
+export function NutCaSauKhoi({ luc }: { luc?: ReactNode }) {
   const khung = useContext(KhungCtx)!;
   const moHet = SAU_KHOI.every(khung.dangMo);
-  return <div className="flex justify-end max-sm:px-3">
+  return <div className="flex items-center justify-between gap-2 max-sm:px-3">
+    <span>{luc}</span>
     <Button type="button" variant="outline" className="min-h-11" onClick={() => { for (const k of SAU_KHOI) khung.doi(k, !moHet); }}>{moHet ? "Ẩn cả 6 khối" : "Hiện cả 6 khối"}</Button>
   </div>;
 }

@@ -1,7 +1,7 @@
 "use client";
-// TQ3-01 (ADR-175): khối *Lúc này* — bao nhiêu bàn đang ăn, bếp còn nợ gì; ngăn *Món cần làm và từng bàn* và ngăn *Số tối thiểu*.
-// Bàn và món đọc GET /service-board, tiến độ và phần giao hàng đọc GET /owner-overview, đơn hẹn giờ đọc GET /counter/queue. Màn chỉ
-// đếm cái và bàn backend trả (không tiền); nguồn lỗi thì nói chưa đọc được, không thành 0.
+// TQ3-01, chia lại ở HNG-05 (ADR-184): phần *Bàn đang ăn* của khối *Bán hàng* — bao nhiêu bàn đang ăn, bàn nào đợi lâu, bếp còn nợ gì, đơn hẹn
+// giờ; và ngăn *Món cần làm và từng bàn*. Bàn và món đọc GET /service-board, phần giao hàng đọc GET /owner-overview, đơn hẹn giờ đọc
+// GET /counter/queue, bàn đợi lâu là đúng danh sách N7 backend trả. Màn chỉ đếm cái và bàn (không tiền); nguồn lỗi thì nói chưa đọc được, không thành 0.
 
 import Link from "next/link";
 import { useState } from "react";
@@ -12,13 +12,14 @@ import type { components } from "@/lib/api/schema";
 import { SHOP_DELIVERY_HOURS } from "@/lib/seo";
 
 import { cotVanHanh, tenCot, type ThuVanHanh } from "./cot-van-hanh";
-import { khoiLucNay, nhanLuc, phaTu } from "./du-lieu-hom-nay";
-import { lyDoChuaCo, useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
+import { useNgayBan } from "./an-hien";
+import { phaTu } from "./du-lieu-hom-nay";
+import { useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
 import { useBangVanHanh, useHangCho, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
-import { FormToiThieu } from "./form-toi-thieu";
+import { cauDeXuatNgay, useDeXuatNgay } from "./hieu-qua-ngay";
 import { DongMoNgan, DongSo, gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
 import { theSatMep } from "./khung-trang";
-import { nhanBan, tenBanHien } from "./nhan-ban";
+import { nhanBan, soBan, tenBanHien } from "./nhan-ban";
 
 type Phien = BangVanHanh["sessions"][number];
 type Phan = components["schemas"]["OverviewPortion"];
@@ -129,17 +130,22 @@ function TabBan({ bang }: { bang?: BangVanHanh }) {
   })}</ul>;
 }
 
-function TabHen({ hang, loiHang, tongQuan }: { hang?: HangChoChuQuan; loiHang: boolean; tongQuan?: TongQuan }) {
-  const don = hang ? [...hang.active_orders].sort((a, b) =>
+/** Đơn hẹn theo giờ khách cần, đơn không hẹn đứng cuối. */
+function DanhSachHen({ hang }: { hang: HangChoChuQuan }) {
+  const don = [...hang.active_orders].sort((a, b) =>
     (a.customer_needed_at === null ? 1 : 0) - (b.customer_needed_at === null ? 1 : 0)
-    || Date.parse(a.customer_needed_at ?? a.created_at) - Date.parse(b.customer_needed_at ?? b.created_at)) : [];
+    || Date.parse(a.customer_needed_at ?? a.created_at) - Date.parse(b.customer_needed_at ?? b.created_at));
+  if (don.length === 0) return <p>Không có đơn hẹn giờ nào đang làm.</p>;
+  return <ul aria-label="Đơn hẹn giờ" className={danhSach}>{don.map((d) => <DongSo key={d.sales_order_id}
+    ten={`${tenKenhDon[d.channel_code]} · đơn ${d.sales_order_id}`}
+    phu={`${d.lines.map((l) => `${l.quantity} ${l.item_name}`).join(", ")}${d.status === "delivering" ? " · đang đi giao" : ""}`}
+    so={d.customer_needed_at ? <b>{gioPhut(d.customer_needed_at)}</b> : "Chưa hẹn giờ"} />)}</ul>;
+}
+
+function TabHen({ hang, loiHang, tongQuan }: { hang?: HangChoChuQuan; loiHang: boolean; tongQuan?: TongQuan }) {
   return <>
     {!hang ? <p role={loiHang ? "alert" : "status"}>{loiHang ? "Chưa đọc được đơn hẹn giờ." : "Đang đọc đơn hẹn giờ…"}</p>
-      : don.length === 0 ? <p>Không có đơn hẹn giờ nào đang làm.</p>
-        : <ul aria-label="Đơn hẹn giờ" className={danhSach}>{don.map((d) => <DongSo key={d.sales_order_id}
-          ten={`${tenKenhDon[d.channel_code]} · đơn ${d.sales_order_id}`}
-          phu={`${d.lines.map((l) => `${l.quantity} ${l.item_name}`).join(", ")}${d.status === "delivering" ? " · đang đi giao" : ""}`}
-          so={d.customer_needed_at ? <b>{gioPhut(d.customer_needed_at)}</b> : "Chưa hẹn giờ"} />)}</ul>}
+      : <DanhSachHen hang={hang} />}
     <p className="text-sm text-muted-foreground">Quán nhận ship trước {SHOP_DELIVERY_HOURS.truoc} và sau {SHOP_DELIVERY_HOURS.sau}.</p>
     {!tongQuan ? <p role="alert">Chưa đọc được phần của đơn giao hàng.</p> : <>
       <DanhSachPhan ten="Giao hàng · đã ra" rows={tongQuan.served_portions.rows.filter((r) => r.group === "online")}
@@ -165,38 +171,12 @@ export function NganTungBan({ tab, doiTab, dong }: { tab: TabBan; doiTab: (t: Ta
   </NganDay>;
 }
 
-// ---- Khối trên trang ----
-function TienDo({ d }: { d: TongQuan }) {
-  const [mo, setMo] = useState(false);
-  const t = d.sales_progress;
-  const co = t.status === "available";
-  return <div id={khoiLucNay.toiThieu} className="scroll-mt-2">
-    <DongMoNgan onClick={() => setMo(true)}
-      chinh={co ? `Bánh và trứng đã ra: ${t.served_banh} / ${t.minimum_banh}` : t.name}
-      phu={co ? "Số sau là số tối thiểu của ngày" : lyDoChuaCo[t.reason]}
-      them={co && t.minimum_banh > 0 && <span role="img" aria-label={`Đã ra ${t.served_banh} trên ${t.minimum_banh} bánh và trứng`}
-        className="mt-1 block h-2 overflow-hidden rounded-full bg-brand/20">
-        <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.max(0, t.served_banh / t.minimum_banh * 100))}%` }} />
-      </span>} />
-    <NganDay open={mo} onOpenChange={setMo} tieuDe="Số tối thiểu" moTa={`Hôm nay, ${ngayDu(d.sale_date)}`}>
-      <FormToiThieu key={d.sale_date} ngay={d.sale_date} coSan={{ minimum_banh: t.status === "available" ? t.minimum_banh : undefined, minimum_workers: d.shortages.workers.minimum_workers }} />
-    </NganDay>
-  </div>;
-}
-
+// ---- Phần *Bàn đang ăn* của khối *Bán hàng* ----
 function DangAn({ b, moNgan }: { b: BangVanHanh; moNgan: () => void }) {
   const ban = soDoBan(b);
-  const dangAn = ban.filter((x) => x.trangThai !== "trong").length;
-  const thieu = demThieu(b.sessions);
   const cot = Math.min(15, Math.max(1, ban.length));
   return <div className={`relative space-y-3 rounded-xl border bg-brand-soft p-3 text-brand-soft-foreground ${theSatMep} max-sm:border-x-0`}>
-    <dl className="grid grid-cols-2 gap-3 text-sm">
-      <div><dt className="font-semibold">Bàn đang ăn</dt>
-        <dd><strong className="block text-3xl tabular-nums tracking-tight text-foreground">{dangAn}</strong>trong {ban.length} bàn</dd></div>
-      <div><dt className="font-semibold">Bánh còn thiếu</dt>
-        <dd><strong className="block text-3xl tabular-nums tracking-tight text-foreground">{thieu.banh}</strong>
-          và {thieu.trung} trứng, {thieu.gio} giò{thieu.khac > 0 && <span className="block">thêm {thieu.khac} thứ khác</span>}</dd></div>
-    </dl>
+    <p className="text-sm font-semibold">Trong {ban.length} bàn của quán</p>
     <ul aria-label="Sơ đồ bàn" className="grid gap-0.5 text-sm tabular-nums" style={{ gridTemplateColumns: `repeat(${cot}, minmax(0, 1fr))` }}>
       {ban.map((x) => <li key={x.dining_table_id} className={`grid h-7 place-items-center overflow-hidden rounded-sm ${mauBan[x.trangThai]}`}>
         <span aria-hidden="true">{x.label.replace(/^bàn\s+/i, "")}</span>
@@ -221,36 +201,64 @@ function DongConThieu({ ten, rows, moNgan }: { ten: string; rows: Phan[]; moNgan
     phu={[...gom].map(([mon, so]) => `${so} ${mon.toLowerCase()}`).join(", ")} /></div>;
 }
 
+/** Đơn hẹn giờ và câu N4. Đọc hàng chờ khi phần này hiện ra, không đọc trước. */
+function HenGio({ n4 }: { n4: { chinh: string; phu: string } | null }) {
+  const hang = useHangCho();
+  const co = hang.data ? hang.data.active_orders.length > 0 : hang.isError;
+  if (!co && !n4) return null;
+  return <div className="p-3">
+    <h4 className="font-semibold">Đơn hẹn giờ</h4>
+    {co && (hang.data ? <DanhSachHen hang={hang.data} /> : <p role="alert" className="text-sm">Chưa đọc được đơn hẹn giờ.</p>)}
+    {n4 && <p className="pt-2"><b>{n4.chinh}</b><span className="block text-sm text-muted-foreground">{n4.phu}</span></p>}
+  </div>;
+}
+
 export function LucNay() {
   const bang = useBangVanHanh();
   const tongQuan = useTongQuan();
   const [tab, setTab] = useState<TabBan | null>(null);
   const b = bang.data;
   const d = tongQuan.data;
+  const deXuat = useDeXuatNgay(!!useNgayBan()), dx = deXuat.data;
+  const doiLau = dx?.proposals.find((x) => x.rule_code === "N7")?.params.tables ?? [];
+  const n4 = dx?.proposals.find((x) => x.rule_code === "N4");
+  const tenBan = (x: (typeof doiLau)[number]) => tenBanHien(x.table_labels.map(soBan).join(" + "));
   const moc = d?.read_at ?? b?.read_at;
   const pha = moc ? phaTu(moc) : null;
   const dangAn = b && soDoBan(b).filter((x) => x.trangThai !== "trong").length;
   const thieuBan = b && demThieu(b.sessions);
-  const chuaCoBan = bang.isError ? "Chưa đọc được tình hình bàn" : "Đang đọc tình hình bàn…";
   const thieu = d?.missing_portions.rows.filter((r) => r.quantity > 0);
-  return <KhoiNgay id="luc-nay" ma="LucNay" ten="Lúc này" nhanChung tom={!b ? chuaCoBan : `${dangAn} bàn đang ăn, còn thiếu ${thieuBan!.banh} bánh`} nhan={pha && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>}>
-    <div id={khoiLucNay.conThieu} className="scroll-mt-2 space-y-3">
+  const ten = !b ? "Bàn đang ăn" : dangAn === 0 ? "Không có bàn đang ăn" : `${dangAn} bàn đang ăn${thieuBan!.banh > 0 ? `, thiếu ${thieuBan!.banh} bánh` : ""}`;
+  const tom = !b ? (bang.isError ? "Chưa đọc được tình hình bàn" : "Đang đọc tình hình bàn…")
+    : doiLau.length > 0 ? `${doiLau.map(tenBan).join(", ")} đợi ${doiLau.map((x) => x.waiting_minutes).join(", ")} phút` : pha === "truoc" && dangAn === 0 ? "Khi có khách, món còn thiếu hiện ở đây" : undefined;
+  return <KhoiNgay id="ban-ban" ma="LucNay" ten={ten} tom={tom}>
+    <div className="space-y-3">
       {bang.isPending && <p role="status" className={leTrong}>Đang đọc tình hình bàn…</p>}
       {bang.isError && <LoiNguon>{b ? `Không đọc được tình hình bàn mới. Đang hiện bản đọc lúc ${gioPhut(b.read_at)}.`
         : "Chưa đọc được tình hình bàn, nên chưa biết bao nhiêu bàn đang ăn."}</LoiNguon>}
-      {b && (b.sessions.length === 0 && pha === "cuoi"
-        ? <TheKhoi><p className="p-3">Không còn bàn nào đang ăn{thieu?.length === 0 && ", bếp không còn món nào phải làm"}.</p>
+      {b && (b.sessions.length === 0 && pha !== "dang"
+        ? <TheKhoi><p className="p-3">{pha === "truoc" ? "Khi có khách, bàn đang ăn và món còn thiếu hiện ở đây." : `Không còn bàn nào đang ăn${thieu?.length === 0 ? ", bếp không còn món nào phải làm" : ""}.`}</p>
           <NutMoNgan onClick={() => setTab("mon")}>Món đã ra và đơn hẹn giờ</NutMoNgan></TheKhoi>
         : <DangAn b={b} moNgan={() => setTab("mon")} />)}
-      {tongQuan.isPending && <p role="status" className={leTrong}>Đang đọc tiến độ của ngày…</p>}
-      {tongQuan.isError && <LoiNguon>{d ? `Không đọc được bản mới. Đang hiện bản đọc lúc ${gioPhut(d.read_at)} của ngày bán ${ngayDu(d.sale_date)}.`
-        : "Chưa đọc được tiến độ của ngày và phần của đơn giao hàng."}</LoiNguon>}
-      {d && <TheKhoi>
-        {/* Đã lỗi một lần thì giữ hàng cả lúc đang đọc lại: mở ngăn là đọc lại, mất nút thì đóng ngăn không còn chỗ trả focus. */}
-        {!b && bang.errorUpdateCount > 0 && <DongConThieu ten="Khách tại quán" rows={thieu?.filter((r) => r.group === "in_store") ?? []} moNgan={() => setTab("mon")} />}
-        <DongConThieu ten="Đơn giao, đến lấy, đặt trước" rows={thieu?.filter((r) => r.group === "online") ?? []} moNgan={() => setTab("hen")} />
-        <TienDo d={d} />
-      </TheKhoi>}
+      {tongQuan.isPending && <p role="status" className={leTrong}>Đang đọc phần của đơn giao hàng…</p>}
+      {tongQuan.isError && <LoiNguon>{d ? `Không đọc được phần của đơn giao hàng mới. Đang hiện bản đọc lúc ${gioPhut(d.read_at)} của ngày bán ${ngayDu(d.sale_date)}.`
+        : "Chưa đọc được phần của đơn giao hàng."}</LoiNguon>}
+      {deXuat.isError && <LoiNguon>{dx ? `Chưa đọc lại được bàn đợi lâu. Đang hiện bản lúc ${gioPhut(dx.read_at)}.` : "Chưa đọc được bàn nào đợi lâu."}</LoiNguon>}
+      <TheKhoi>
+        {doiLau.length > 0 && <div className="px-3">
+          <h4 className="font-semibold">Bàn đợi lâu, nên làm trước</h4>
+          <ul aria-label="Bàn đợi lâu" className={danhSach}>{doiLau.map((x) => {
+            const p = b?.sessions.find((s) => s.table_session_id === x.table_session_id), t = p && thieuCua(p);
+            return <DongSo key={x.table_session_id} ten={tenBan(x)} phu={t ? `Thiếu ${t}` : "Còn thiếu món"} so={<b>{x.waiting_minutes} phút</b>} />;
+          })}</ul></div>}
+        {d && <>
+          {/* Đã lỗi một lần thì giữ hàng cả lúc đang đọc lại: mở ngăn là đọc lại, mất nút thì đóng ngăn không còn chỗ trả focus. */}
+          {!b && bang.errorUpdateCount > 0 && <DongConThieu ten="Khách tại quán" rows={thieu?.filter((r) => r.group === "in_store") ?? []} moNgan={() => setTab("mon")} />}
+          <DongConThieu ten="Đơn giao, đến lấy, đặt trước" rows={thieu?.filter((r) => r.group === "online") ?? []} moNgan={() => setTab("hen")} />
+        </>}
+        <HenGio n4={n4 ? cauDeXuatNgay(n4, dx!.sale_date) : null} />
+        <div className="px-3"><Link href="/chu-quan/van-hanh" className="inline-flex min-h-11 items-center underline underline-offset-4">Mở Vận hành</Link></div>
+      </TheKhoi>
     </div>
     {tab && <NganTungBan tab={tab} doiTab={setTab} dong={() => setTab(null)} />}
   </KhoiNgay>;

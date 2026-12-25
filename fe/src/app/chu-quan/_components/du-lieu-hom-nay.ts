@@ -63,11 +63,9 @@ export function phaTu(readAt: string): Pha {
 }
 export const nhanLuc: Record<Pha, string> = { truoc: "Chưa tới giờ bán", dang: "Đang bán", cuoi: "Hết giờ bán" };
 /** Chỗ mà một dòng nhắc hay một bước đóng ngày dẫn tới; neo của các khối trên trang (T-551: thứ tự khối cố định theo bản thử v3). */
-export type MaKhoi = "nguoi" | "viec" | "nl" | "cuoi" | "tt" | "toiThieu" | "mai";
-/** id cố định của chỗ trong khối *Lúc này* mà nơi khác dẫn tới. */
-export const khoiLucNay = { conThieu: "ln-con-thieu", toiThieu: "ln-so-toi-thieu" } as const;
+export type MaKhoi = "nguoi" | "viec" | "nl" | "cuoi" | "tt" | "mai";
 export const neoKhoi: Record<MaKhoi, string> = { nguoi: "#ng-mat", viec: "#ng-viec", nl: "#nl", cuoi: "#s-cuoi", tt: "#thoi-tiet",
-  toiThieu: `#${khoiLucNay.toiThieu}`, mai: "#chuan-bi-ngay-mai" };
+  mai: "#chuan-bi-ngay-mai" };
 
 // ---- Việc trong ngày bán: hạn thuộc `sale_date` theo giờ Việt Nam. ----
 const ngayQuan = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" });

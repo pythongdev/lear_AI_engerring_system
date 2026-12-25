@@ -17,14 +17,13 @@ import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { useViec } from "./du-lieu-giao-viec";
 import { usePhien } from "@/lib/auth/session";
 import {
-  canLamBayGio, loiDocHomNay, neoKhoi, phaTu,   useBaoNghiSapToi, useCongNgay, useGhiNhanhCuoiBuoi, useNhipNgay, useTinGioDen,
+  canLamBayGio, loiDocHomNay, neoKhoi, nhanLuc, phaTu, useBaoNghiSapToi, useCongNgay, useGhiNhanhCuoiBuoi, useNhipNgay, useTinGioDen,
   viecHomNay, type MaViecCuoi,
 } from "./du-lieu-hom-nay";
 import { DanhSachCanLam, TheHieuQua, ViecGiaoTick } from "./hom-nay-the";
 import { ThuTuDongNgay, type BuocDong } from "./cuoi-buoi";
 import { GhiNhanh, GhiNhanhCuoiBuoi } from "./ghi-nhanh";
 import { NhacNhanh } from "./nhac-nhanh";
-import { GioCoKhach } from "./nhip-ngay";
 import { BaoGioDen } from "./gio-den";
 import { ThoiTietHomNay } from "./thoi-tiet";
 import { KhungAnHien, NutCaSauKhoi } from "./an-hien";
@@ -32,10 +31,8 @@ import { CoMat } from "./con-nguoi";
 import { DauTrang } from "./dau-trang-ngay";
 import { ChuanBiNgayMai, type MaNganMai } from "./chuan-bi-ngay-mai";
 import { DeXuatNgayBan, HieuQuaNgay } from "./hieu-qua-ngay";
-import { DoanhThuNgay } from "./doanh-thu-ngay";
 import { KhoiNgay, NhanKhoi, TheKhoi } from "./khoi-ngay";
 import { LoiLaiNgay } from "./loi-lai-ngay";
-import { LucNay } from "./luc-nay";
 import { NguyenLieuNgay } from "./nguyen-lieu-ngay";
 import { KhoiBanHang, KhoiCuoiBuoi, KhoiKy, KhoiLoiLai, KhoiNguoiViec, KhoiNguyenLieu } from "./sau-khoi";
 import { TienCongNgay } from "./tien-cong-ngay";
@@ -129,9 +126,9 @@ export function TrangHomNay() {
         <DanhSachCanLam dong={dong} />
         <p className="text-sm text-muted-foreground">Mỗi dòng sinh theo luật cố định và dẫn tới chỗ làm. Máy nhắc, chủ quán quyết.</p>
       </Khoi>
-      <DeXuatNgayBan ngay={ngayBan} nhip={nhip} moNguoiMai={() => setNganMai("nguoi")} />
+      <DeXuatNgayBan moNguoiMai={() => setNganMai("nguoi")} />
     </>}
-    <NutCaSauKhoi />
+    <NutCaSauKhoi luc={d && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>} />
     <div className="grid items-start gap-2 sm:gap-4 @min-[800px]:grid-cols-2">
       <div className="min-w-0 space-y-2 sm:space-y-4">
         <KhoiNguyenLieu>
@@ -158,7 +155,7 @@ export function TrangHomNay() {
             <p className="text-sm text-muted-foreground">Máy đếm, không xếp hạng.{laChuQuan && " Đánh giá chỉ chủ quán xem; người làm không thấy. Ghi chú ở trang Nhân viên."}</p>
           </div></TheKhoi></HieuQuaNgay>}
         </KhoiNguoiViec>
-        <KhoiBanHang><LucNay /><DoanhThuNgay /><GioCoKhach /></KhoiBanHang>
+        <KhoiBanHang />
       </div>
       <div className="min-w-0 space-y-2 sm:space-y-4">
         <KhoiLoiLai><LoiLaiNgay /></KhoiLoiLai>

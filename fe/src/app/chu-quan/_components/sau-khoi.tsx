@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { KhoiLon, useNgayTrang } from "./an-hien";
-import { cauKenhGiam } from "./doanh-thu-ngay";
+import { cauKenhGiam, DoanhThuNgay } from "./doanh-thu-ngay";
 import { useViec } from "./du-lieu-giao-viec";
 import { chuaDienCong, nhanLuc, tenThoiTiet, tinSong, useNhipNgay, useSoTienCong, useThoiTiet, useTinGioDen, viecHomNay } from "./du-lieu-hom-nay";
 import { useLoiLai } from "./du-lieu-loi-lai";
@@ -16,8 +16,10 @@ import { useBangVanHanh } from "./du-lieu-van-hanh";
 import { dinhDangSo, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { NhanKhoi } from "./khoi-ngay";
 import { NhanLoiLai } from "./loi-lai-ngay";
-import { demThieu, soDoBan } from "./luc-nay";
+import { cauDeXuatNgay, useDeXuatNgay } from "./hieu-qua-ngay";
+import { demThieu, LucNay, soDoBan } from "./luc-nay";
 import { nhomMua } from "./nguyen-lieu-ngay";
+import { GioCoKhach } from "./nhip-ngay";
 import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
 import { kyTheoUrl, tenKy } from "./tong-ket-ky";
 import { useDiLam, useViecCuoiBuoi } from "./viec-cuoi-buoi";
@@ -72,9 +74,10 @@ export function KhoiNguoiViec({ children }: { children: ReactNode }) {
     co={[chuaXN.length > 0 && `${tenGon(chuaXN.map((n) => n.display_name), "người")} chưa xác nhận giờ đến`, chuaCong > 0 && co !== "cong" && `Còn ${chuaCong} người chưa điền tiền công`, co !== "pos" && lyDo]} />}>{children}</KhoiLon>;
 }
 
-export function KhoiBanHang({ children }: { children: ReactNode }) {
-  const tongQuan = useTongQuan(), d = tongQuan.data, pha = usePha();
-  const ky = useTongKetKy("day"), bang = useBangVanHanh(), nhip = useNhipNgay(useNgayTrang().ngay);
+/** Còn bàn đang ăn hay đang trong giờ bán thì bàn đứng đầu, ngoài ra tiền đứng đầu. Nhãn là bàn đợi lâu của luật N7; màn không đặt mốc phút. */
+export function KhoiBanHang() {
+  const tongQuan = useTongQuan(), d = tongQuan.data, pha = usePha(), { ngay } = useNgayTrang();
+  const ky = useTongKetKy("day"), bang = useBangVanHanh(), nhip = useNhipNgay(ngay), deXuat = useDeXuatNgay(!!ngay);
   const k = ky.data, b = bang.data;
   const dangAn = b && soDoBan(b).filter((x) => x.trangThai !== "trong").length;
   const thieu = b && demThieu(b.sessions);
@@ -85,13 +88,21 @@ export function KhoiBanHang({ children }: { children: ReactNode }) {
   const tienBan = !k ? chuaDoc("tiền bán", ky) : `${tien(k.current.revenue.total_vnd)} · ${dinhDangSo(k.current.order_count)} đơn`;
   const banAn = dangAn === undefined ? chuaDoc("tình hình bàn", bang).toLowerCase() : dangAn > 0 && `${dangAn} bàn đang ăn`;
   const dong = pha === "truoc" && nhip.data?.peak_from && nhip.data.peak_to ? `Thường đông nhất ${nhip.data.peak_from}–${nhip.data.peak_to}` : null;
-  return <KhoiLon ma="ban" cn="BanHang" ten="Bán hàng" nhan={pha && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>} tom={<Tom so={noi(tienBan, banAn, dong)} co={[
+  const luat = (ma: "N4" | "N5" | "N6" | "N7") => deXuat.data?.proposals.find((x) => x.rule_code === ma);
+  const doiLau = luat("N7")?.params.tables.length ?? 0;
+  const cau = (["N4", "N6", "N5"] as const).map((ma) => { const x = luat(ma); if (!x) return null; const c = cauDeXuatNgay(x, deXuat.data!.sale_date); return `${c.chinh}: ${c.phu}`; });
+  const banTruoc = pha === "dang" || (b?.sessions.length ?? 0) > 0;
+  return <KhoiLon ma="ban" cn="BanHang" ten="Bán hàng" nhan={doiLau > 0 ? <NhanKhoi kieu="danger">{doiLau} bàn đợi lâu</NhanKhoi> : pha && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>} tom={<Tom so={noi(tienBan, banAn, dong)} co={[
     taiQuan && `Khách tại quán chờ ${taiQuan}`,
     phan("online") > 0 && `Đơn giao, đến lấy, đặt trước chờ ${phan("online")} phần`,
     d && d.sales_progress.status === "unavailable" && lyDoChuaCo[d.sales_progress.reason],
     !d && tongQuan.isError && "Chưa đọc được tiến độ của ngày",
+    ...cau,
+    !deXuat.data && deXuat.isError && "Chưa đọc được bàn nào đợi lâu",
     k && pha === "cuoi" && cauKenhGiam(k, pha),
-  ]} />}>{children}</KhoiLon>;
+  ]} />}>
+    {(banTruoc ? ["ban", "thu", "gio"] : ["thu", "gio", "ban"]).map((p) => p === "ban" ? <LucNay key={p} /> : p === "thu" ? <DoanhThuNgay key={p} /> : <GioCoKhach key={p} />)}
+  </KhoiLon>;
 }
 
 export function KhoiLoiLai({ children }: { children: ReactNode }) {

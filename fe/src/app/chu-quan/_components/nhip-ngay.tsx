@@ -1,5 +1,5 @@
 "use client";
-// QLN-15, bày lại ở TQ3-13 (ADR-175): khối *Giờ có khách* — đơn của chính ngày bán chồng lên mức thường cùng thứ, và ngăn bảng số hôm nay ·
+// QLN-15, bày lại ở TQ3-13 (ADR-175): phần *Đông nhất* của khối *Bán hàng* — đơn của chính ngày bán chồng lên mức thường cùng thứ, và ngăn bảng số hôm nay ·
 // ngày mai. Số mỗi ô, *Đông nhất* và *Vắng từ* (của ngày thường lẫn của hôm nay) do backend tính theo ADR-165; ở đây chỉ bày, không tự tìm giờ
 // đông. *Nhận ship* theo giờ nhận ship của quán (shop-facts §1, hằng `SHOP_DELIVERY_HOURS`).
 
@@ -11,8 +11,8 @@ import { NganDay } from "@/components/shared/ngan-day";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SHOP_DELIVERY_HOURS } from "@/lib/seo";
 
+import { useNgayBan } from "./an-hien";
 import { loiDocHomNay, phaTu, thuCua, useNhipNgay, type NhipNgay } from "./du-lieu-hom-nay";
-import { useTongQuan } from "./du-lieu-tong-quan";
 import { gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
 
 type O = NhipNgay["slots"][number];
@@ -33,9 +33,11 @@ const laVang = (o: O, m: Moc) => m.vang !== null && o.start >= m.vang;
 
 const chuaCoMau = (d: NhipNgay) => `Chưa có đơn nào ở ${d.sample_dates.length} ${tenThuCua(d.sale_date)} gần nhất để so.`;
 
-function TomGio({ d }: { d: NhipNgay }) {
-  const cuoi = phaTu(d.read_at) === "cuoi", m = cuoi ? mocHomNay(d) : mocThuong(d);
-  return <>{m.tu === null || m.den === null ? "Chưa có ngày để so" : `${cuoi ? "Hôm nay" : "Thường"} đông nhất ${m.tu}–${m.den}`}</>;
+/** Giờ đông lên tiêu đề phần, giờ vắng ở tóm tắt; chưa có mốc nào thì giữ tên thường (HNG-05). */
+function tenPhanGio(d: NhipNgay | undefined): { ten: string; tom: string } {
+  const cuoi = d ? phaTu(d.read_at) === "cuoi" : false, m = d && (cuoi ? mocHomNay(d) : mocThuong(d));
+  if (!d || !m || m.tu === null || m.den === null) return { ten: "Giờ có khách", tom: d && !cuoi ? "Chưa có ngày để so" : "Số đơn mỗi nửa giờ" };
+  return { ten: `Đông nhất ${m.tu}–${m.den}`, tom: cuoi ? "Theo đơn thật hôm nay" : m.vang === null ? `Theo ${tenThuCua(d.sale_date)} thường ngày` : `${tenThuCua(d.sale_date)} thường vắng từ ${m.vang}` };
 }
 function CauGio({ d, cuoi }: { d: NhipNgay; cuoi: boolean }) {
   const m = cuoi ? mocHomNay(d) : mocThuong(d);
@@ -145,12 +147,11 @@ export function NganGio({ ngay, nay, dong, moTab = "nay" }: { ngay: string; nay:
 }
 
 export function GioCoKhach() {
-  const ngay = useTongQuan().data?.sale_date;
+  const ngay = useNgayBan();
   const q = useNhipNgay(ngay);
   const [mo, setMo] = useState(false);
-  const d = q.data;
-  return <KhoiNgay id="gio-co-khach" ma="GioCoKhach" ten="Giờ có khách"
-    tom={!d ? (q.isError ? "Chưa đọc được nhịp ngày" : "Số đơn mỗi nửa giờ") : <TomGio d={d} />}>
+  const d = q.data, phan = tenPhanGio(d);
+  return <KhoiNgay id="ban-gio" ma="GioCoKhach" ten={phan.ten} tom={!d && q.isError ? "Chưa đọc được nhịp ngày" : phan.tom}>
     <div className="space-y-3">
       {ngay && q.isPending && <p role="status" className={leTrong}>Đang đọc nhịp ngày…</p>}
       {!ngay && <p className={`text-sm text-muted-foreground ${leTrong}`}>Chưa đọc được ngày bán.</p>}

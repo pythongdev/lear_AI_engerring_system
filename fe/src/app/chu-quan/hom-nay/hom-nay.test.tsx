@@ -539,7 +539,7 @@ describe("QLN-13 — Nhắc nhanh và Ghi nhanh", () => {
 
 // Bảng số, Đông nhất, Vắng từ, chưa có ngày mẫu: dời sang gio-co-khach.test.tsx (TQ3-13).
 describe("QLN-15 — Nhịp ngày", () => {
-  const vungNhip = async () => within(await screen.findByRole("region", { name: "Giờ có khách" }));
+  const vungNhip = async () => within(await screen.findByRole("region", { name: /^(Đông nhất|Giờ có khách)/ }));
 
   it("đọc nhịp của ngày bán và ngày mai, mỗi ngày một lần; mở ngăn không đọc lại", async () => {
     const calls = mo();

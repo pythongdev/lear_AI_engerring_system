@@ -24,7 +24,8 @@ const nhip = (p: Partial<Nhip> = {}): Nhip => ({
 const hetGio = (p: Partial<Nhip> = {}) => nhip({ read_at: HET_GIO, day_peak_from: "09:00", day_peak_to: "09:30", day_quiet_from: "10:30",
   slots: nhip().slots.map((o, i) => ({ ...o, day_orders: NAY[i] ?? 2 })), ...p });
 const khongMau = { days_counted: 0, peak_from: null, peak_to: null, quiet_from: null, slots: nhip().slots.map((o) => ({ ...o, order_count: 0, average_orders: null })) };
-const khoi = async () => within(await screen.findByRole("region", { name: "Giờ có khách" }));
+const khoi = async () => within(await screen.findByRole("region", { name: /^(Đông nhất|Giờ có khách)/ }));
+/** Tiêu đề phần đổi khi nhịp ngày tới. */
 const cot = async () => within(await (await khoi()).findByRole("group", { name: /Số đơn mỗi nửa giờ/ })).getAllByRole("button");
 const doc = async () => (await khoi()).getByRole("status").textContent;
 
@@ -56,6 +57,7 @@ describe("biểu đồ hôm nay chồng lên ngày thường", () => {
 
   it("A2: hết giờ nói giờ đông của chính hôm nay theo backend; hôm nay không đơn thì nói vậy", async () => {
     mo(<GioCoKhach />, { "/day-rhythm": hetGio() });
+    expect(await screen.findByRole("heading", { name: "Đông nhất 09:00–09:30" })).toBeTruthy();
     expect((await (await khoi()).findByText(/^Hôm nay đông nhất/)).closest("p")?.textContent).toBe("Hôm nay đông nhất 09:00–09:30, vắng từ 10:30.");
     expect(await doc()).toBe("09:00–09:30: 2 đơn.Thường 8,0 đơn.");
     cleanup();

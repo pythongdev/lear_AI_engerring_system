@@ -1,16 +1,17 @@
-// TQ3-01 — khối *Lúc này* của Quản lý hôm nay: bàn đang ăn, bánh còn thiếu, ngăn ba tab, ngăn Số tối thiểu. Các ca của bốn thẻ số và ba danh
+// TQ3-01, HNG-05 — phần *Bàn đang ăn* của khối *Bán hàng*: bàn đang ăn, bàn đợi lâu, đơn hẹn giờ, ngăn ba tab; và ngăn *Số tối thiểu* của phần *Đã bán*. Các ca của bốn thẻ số và ba danh
 // sách gập cũ (P4A-02, TQG-03, TQG-04) dời về đây. Giữ: nguồn lỗi không thành 0, bản cũ kèm mốc, một lần bấm một lời gửi, field vào ô.
 import { focusManager } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { DoanhThuNgay } from "./_components/doanh-thu-ngay";
 import { LucNay, demThieu, loaiThu, soDoBan } from "./_components/luc-nay";
 import { bang, dem, donHen, hang, HET_GIO, LOI, mo, phien, thu, tongQuan } from "./tong-quan.test-utils";
 
 beforeEach(() => focusManager.setFocused(undefined));
 afterEach(() => { cleanup(); focusManager.setFocused(undefined); vi.useRealTimers(); });
 
-const khoi = () => screen.findByRole("region", { name: "Lúc này" });
+const khoi = () => screen.findByRole("region", { name: /bàn đang ăn/i });
 const moNgan = async (tab?: string) => {
   fireEvent.click(await screen.findByRole("button", { name: "Món cần làm và từng bàn" }));
   const ngan = await screen.findByRole("dialog", { name: "Món cần làm và từng bàn" });
@@ -35,13 +36,16 @@ describe("phép đếm trên số backend trả", () => {
   });
 });
 
-describe("khối Lúc này", () => {
-  it("đang bán: nhãn, bàn đang ăn đếm đủ bàn ghép trên tổng số bàn, bánh còn thiếu kèm trứng, giò và thứ khác", async () => {
+const phienDau = bang().sessions[0];
+const luat = (rule_code: string, p: object) => ({ rule_code, params: { people: [], tables: [], dates: [], order_count: null, usual_orders: null, worker_count: null, minimum_workers: null, quiet_from: null, ...p } });
+const deXuat = (...proposals: unknown[]) => ({ sale_date: "2026-10-19", read_at: HET_GIO, proposals });
+
+describe("phần Bàn đang ăn", () => {
+  it("đang bán: bàn đang ăn đếm đủ bàn ghép trên tổng số bàn, kèm bánh còn thiếu; món khác ở tóm tắt khối", async () => {
     mo(<LucNay />);
     const k = await khoi();
-    expect(await within(k).findByText("Đang bán")).toBeTruthy();
-    expect((await within(k).findByText("Bàn đang ăn")).parentElement?.textContent).toBe("Bàn đang ăn5trong 7 bàn");
-    expect(within(k).getByText("Bánh còn thiếu").parentElement?.textContent).toBe("Bánh còn thiếu7và 2 trứng, 1 giòthêm 1 thứ khác");
+    expect(await within(k).findByRole("heading", { name: "5 bàn đang ăn, thiếu 7 bánh" })).toBeTruthy();
+    expect(within(k).getByText("Trong 7 bàn của quán")).toBeTruthy();
     const banDo = within(within(k).getByRole("list", { name: "Sơ đồ bàn" })).getAllByRole("listitem");
     expect(banDo.map((li) => li.querySelector(".sr-only")?.textContent)).toEqual([
       "Bàn 01: trống", "Bàn 02: đã ra đủ", "Bàn 03: trống", "Bàn 04: còn thiếu món", "Bàn 05: còn thiếu món",
@@ -49,50 +53,62 @@ describe("khối Lúc này", () => {
     ]);
   });
 
-  it.each([["2026-10-18T22:59:00Z", "Chưa tới giờ bán"], ["2026-10-18T23:00:00Z", "Đang bán"], ["2026-10-19T03:59:00Z", "Đang bán"], ["2026-10-19T04:00:00Z", "Hết giờ bán"]])(
-    "nhãn theo read_at backend %s, không theo đồng hồ máy", async (read_at, nhan) => {
-      vi.useFakeTimers({ toFake: ["Date"] });
-      vi.setSystemTime(new Date("2031-01-01T00:00:00Z"));
-      mo(<LucNay />, { "/owner-overview": tongQuan({ read_at }) });
-      expect(await screen.findByText(nhan)).toBeTruthy();
-    });
+  it("HNG-05 A2: bàn đợi lâu đúng danh sách và số phút N7 trả, kể cả bàn mới đợi 3 phút; thiếu món gì lấy ở bảng bàn; đơn hẹn giờ và câu N4 ở ngay phần", async () => {
+    mo(<LucNay />, { "/owner-day-proposals": deXuat(
+      luat("N7", { tables: [{ table_session_id: phienDau.table_session_id, table_labels: phienDau.tables.map((t) => t.label), waiting_minutes: 3 }, { table_session_id: 999, table_labels: ["12"], waiting_minutes: 14 }] }),
+      luat("N4", { order_count: 2, quiet_from: "09:30" })), "/counter/queue": hang([donHen(31)]) });
+    const k = await khoi();
+    expect(await within(k).findByRole("list", { name: "Bàn đợi lâu" })).toBeTruthy();
+    expect(dong(k, "Bàn đợi lâu")).toEqual([expect.stringMatching(/^Bàn .*(Thiếu \d|Còn thiếu món).*3 phút$/), "Bàn 12Còn thiếu món14 phút"]);
+    expect((await within(k).findByRole("list", { name: "Đơn hẹn giờ" })).textContent).toBe("Web giao hàng · đơn 312 Suất giò09:15");
+    expect(within(k).getByText("Cho một người đi giao từ 09:30")).toBeTruthy();
+    expect(within(k).getByRole("link", { name: "Mở Vận hành" }).getAttribute("href")).toBe("/chu-quan/van-hanh");
+  });
+
+  it("đề xuất đọc lỗi: nói chưa đọc được bàn nào đợi lâu; hàng chờ lỗi: nói chưa đọc được đơn hẹn giờ", async () => {
+    mo(<LucNay />, { "/owner-day-proposals": LOI, "/counter/queue": LOI });
+    expect(await screen.findByText("Chưa đọc được bàn nào đợi lâu.")).toBeTruthy();
+    expect(await screen.findByText("Chưa đọc được đơn hẹn giờ.")).toBeTruthy();
+  });
 
   it("hết giờ, không còn phiên: một câu, không bày số 0; còn phiên thì vẫn bày bàn ấy", async () => {
     mo(<LucNay />, { "/owner-overview": tongQuan({ read_at: HET_GIO, missing_portions: { status: "available", read_at: HET_GIO, rows: [] } }), "/service-board": bang({ sessions: [], read_at: HET_GIO }) });
     expect(await screen.findByText("Không còn bàn nào đang ăn, bếp không còn món nào phải làm.")).toBeTruthy();
-    expect(screen.queryByText("Bàn đang ăn")).toBeNull();
+    expect(screen.queryByRole("list", { name: "Sơ đồ bàn" })).toBeNull();
     cleanup();
     mo(<LucNay />, { "/owner-overview": tongQuan({ read_at: HET_GIO }), "/service-board": bang({ read_at: HET_GIO }) });
-    expect(await screen.findByText("Bàn đang ăn")).toBeTruthy();
+    expect(await screen.findByRole("list", { name: "Sơ đồ bàn" })).toBeTruthy();
     expect(screen.queryByText(/Không còn bàn nào/)).toBeNull();
   });
 
   it("đang bán mà bảng rỗng: 0 trên tổng số bàn, không câu hết giờ", async () => {
     mo(<LucNay />, { "/service-board": bang({ sessions: [] }) });
-    expect((await screen.findByText("Bàn đang ăn")).parentElement?.textContent).toBe("Bàn đang ăn0trong 2 bàn");
+    expect(await screen.findByText("Trong 2 bàn của quán")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Không có bàn đang ăn" })).toBeTruthy();
   });
 
-  it("bảng phục vụ lỗi: nói chưa đọc được, không thành 0 bàn; tiến độ của nguồn kia vẫn bày", async () => {
+  it("bảng phục vụ lỗi: nói chưa đọc được, không thành 0 bàn; phần thiếu của nguồn kia vẫn bày", async () => {
     mo(<LucNay />, { "/service-board": LOI });
     expect((await screen.findByRole("alert")).textContent).toContain("Chưa đọc được tình hình bàn");
-    expect(screen.queryByText("Bàn đang ăn")).toBeNull();
-    expect(await screen.findByText("Bánh và trứng đã ra: 15 / 200")).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Sơ đồ bàn" })).toBeNull();
+    expect(screen.queryByText(/0 bàn|Không có bàn/)).toBeNull();
+    expect(await screen.findByText(/^Khách tại quán còn thiếu/)).toBeTruthy();
   });
 
   it("đọc lại lỗi: giữ bản cũ của từng nguồn kèm mốc", async () => {
     let hong = false;
     const tra = (body: unknown) => () => hong ? LOI : { status: 200, body };
     mo(<LucNay />, { "/service-board": tra(bang()), "/owner-overview": tra(tongQuan()) });
-    await screen.findByText("Bàn đang ăn");
-    await screen.findByText(/Bánh và trứng đã ra/);
+    await screen.findByRole("list", { name: "Sơ đồ bàn" });
+    await screen.findByText(/^Đơn giao, đến lấy, đặt trước còn thiếu/);
     hong = true;
     act(() => { focusManager.setFocused(false); focusManager.setFocused(true); });
     await waitFor(() => expect(screen.getAllByRole("alert")).toHaveLength(2));
     expect(screen.getAllByRole("alert").map((a) => a.textContent)).toEqual([
       "Không đọc được tình hình bàn mới. Đang hiện bản đọc lúc 08:40.",
-      "Không đọc được bản mới. Đang hiện bản đọc lúc 08:40 của ngày bán 19/10/2026.",
+      "Không đọc được phần của đơn giao hàng mới. Đang hiện bản đọc lúc 08:40 của ngày bán 19/10/2026.",
     ]);
-    expect(screen.getByText("Bàn đang ăn")).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Sơ đồ bàn" })).toBeTruthy();
   });
 });
 
@@ -158,21 +174,21 @@ describe("tiến độ và ngăn Số tối thiểu", () => {
   };
 
   it("thanh tiến độ nêu hai số backend, không vượt 100%", async () => {
-    mo(<LucNay />, { "/owner-overview": tongQuan({ sales_progress: { status: "available", name: "Tiến độ bán", served_banh: 250, minimum_banh: 200 } }) });
+    mo(<DoanhThuNgay />, { "/owner-overview": tongQuan({ sales_progress: { status: "available", name: "Tiến độ bán", served_banh: 250, minimum_banh: 200 } }) });
     expect(await screen.findByText("Bánh và trứng đã ra: 250 / 200")).toBeTruthy();
     const thanh = screen.getByRole("img", { name: "Đã ra 250 trên 200 bánh và trứng" });
     expect((thanh.firstElementChild as HTMLElement).style.width).toBe("100%");
   });
 
   it("chưa nhập số tối thiểu: nói đúng lý do backend trả, không bày số nào", async () => {
-    mo(<LucNay />, { "/owner-overview": tongQuan({ sales_progress: { status: "unavailable", name: "Tiến độ bán", reason: "daily_minimum_missing" } }) });
+    mo(<DoanhThuNgay />, { "/owner-overview": tongQuan({ sales_progress: { status: "unavailable", name: "Tiến độ bán", reason: "daily_minimum_missing" } }) });
     expect(await screen.findByText("Chưa nhập số tối thiểu của ngày")).toBeTruthy();
     expect(screen.queryByText(/đã ra:/)).toBeNull();
     expect(within(await moForm()).getByLabelText("Số bánh tối thiểu")).toBeTruthy();
   });
 
   it("ô điền sẵn số đã nhập, vùng chạm ≥ 44 px", async () => {
-    mo(<LucNay />);
+    mo(<DoanhThuNgay />);
     const ngan = await moForm();
     const o = (nhan: string) => within(ngan).getByLabelText(nhan) as HTMLInputElement;
     expect([o("Số bánh tối thiểu").value, o("Số người tối thiểu").value]).toEqual(["200", "5"]);
@@ -182,7 +198,7 @@ describe("tiến độ và ngăn Số tối thiểu", () => {
   });
 
   it("một PUT tới ngày bán backend trả, bấm hai lần vẫn một lần gửi, rồi đọc lại số của ngày", async () => {
-    const goi = mo(<LucNay />, { "PUT /daily-minimums/2026-10-19": { sale_date: "2026-10-19", minimum_banh: 300, minimum_workers: 6, person_id: 1, created_at: "2026-10-19T06:30:00Z" } });
+    const goi = mo(<DoanhThuNgay />, { "PUT /daily-minimums/2026-10-19": { sale_date: "2026-10-19", minimum_banh: 300, minimum_workers: 6, person_id: 1, created_at: "2026-10-19T06:30:00Z" } });
     const ngan = await moForm();
     fireEvent.change(within(ngan).getByLabelText("Số bánh tối thiểu"), { target: { value: "300" } });
     fireEvent.change(within(ngan).getByLabelText("Số người tối thiểu"), { target: { value: "6" } });
@@ -195,7 +211,7 @@ describe("tiến độ và ngăn Số tối thiểu", () => {
   });
 
   it("backend từ chối kèm field: chữ lỗi gắn đúng ô, không đọc lại", async () => {
-    const goi = mo(<LucNay />, { "PUT /daily-minimums/2026-10-19": () => ({ status: 400, body: { code: "invalid_request", field: "minimum_workers" } }) });
+    const goi = mo(<DoanhThuNgay />, { "PUT /daily-minimums/2026-10-19": () => ({ status: 400, body: { code: "invalid_request", field: "minimum_workers" } }) });
     const ngan = await moForm();
     fireEvent.click(within(ngan).getByRole("button", { name: "Lưu số tối thiểu" }));
     const o = within(ngan).getByLabelText("Số người tối thiểu");
@@ -206,7 +222,7 @@ describe("tiến độ và ngăn Số tối thiểu", () => {
   });
 
   it("mất phản hồi: báo chưa rõ kết quả, không gửi lại ngầm", async () => {
-    const goi = mo(<LucNay />, { "PUT /daily-minimums/2026-10-19": () => { throw new TypeError("offline"); } });
+    const goi = mo(<DoanhThuNgay />, { "PUT /daily-minimums/2026-10-19": () => { throw new TypeError("offline"); } });
     const ngan = await moForm();
     fireEvent.click(within(ngan).getByRole("button", { name: "Lưu số tối thiểu" }));
     expect(await within(ngan).findByText(/Chưa rõ kết quả lưu/)).toBeTruthy();

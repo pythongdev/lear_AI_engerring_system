@@ -1,4 +1,4 @@
-// TQ-09: đọc kỳ qua URL, giữ bản đọc cũ khi lỗi, độc lập với ảnh Lúc này.
+// TQ-09: đọc kỳ qua URL, giữ bản đọc cũ khi lỗi, độc lập với phần Bàn đang ăn.
 import { focusManager, onlineManager } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -92,6 +92,7 @@ function voiBackend(traLoiKy: (g: GoiDen) => TraLoi | Promise<TraLoi> = () => ({
     const g = { method: req.method, path: url.pathname.replace(/^\/api/, ""), period: url.searchParams.get("period") };
     goi.push(g);
     const r = g.path === "/owner-overview" ? traLoiLucNay
+      : g.path === "/owner-day-proposals" ? { status: 200, body: { sale_date: "2024-02-07", read_at: "2024-02-07T01:40:00Z", proposals: [] } }
       : g.path === "/owner-period-summary" ? await traLoiKy(g)
         : g.path === "/service-board" ? { status: 200, body: bang() }
           : g.path === "/counter/queue" ? { status: 200, body: hang() }
@@ -99,9 +100,9 @@ function voiBackend(traLoiKy: (g: GoiDen) => TraLoi | Promise<TraLoi> = () => ({
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };
   render(<ApiProvider fetch={fetch}><Page /></ApiProvider>);
-  // HNG-01: chưa đọc được ngày bán thì khối nào cũng ẩn; các ca ở đây xem phần kỳ và *Lúc này* nên mở tay ngay từ đầu.
+  // HNG-01: chưa đọc được ngày bán thì khối nào cũng ẩn; các ca ở đây xem phần kỳ và *Bàn đang ăn* nên mở tay ngay từ đầu.
   fireEvent.click(screen.getByRole("button", { name: "Hiện cả 6 khối" }));
-  for (const ten of ["Lúc này", "Doanh thu hôm nay"]) fireEvent.click(screen.getByRole("button", { name: `Hiện ${ten}` }));
+  for (const ten of ["Bàn đang ăn", "Đã bán hôm nay"]) fireEvent.click(screen.getByRole("button", { name: `Hiện ${ten}` }));
   return goi;
 }
 // Lượt đọc của phần kỳ; các khối của ngày đọc cùng cửa với period=day.
@@ -159,14 +160,14 @@ describe("TQ-09 — tổng kết theo kỳ trên Quản lý hôm nay", () => {
     expect(vungKy().textContent).not.toMatch(/2031/);
   });
 
-  it("lời hứa chưa giải: hiện status Đang đọc tổng kết kỳ, vẫn có Lúc này ở trước", async () => {
+  it("lời hứa chưa giải: hiện status Đang đọc tổng kết kỳ, vẫn có Bàn đang ăn ở trước", async () => {
     const { cho, tra } = doiPhanHoi();
     voiBackend(() => cho);
     expect(within(vungKy()).getByRole("status").textContent).toBe("Đang đọc tổng kết kỳ…");
-    const lucNay = screen.getByRole("region", { name: "Lúc này" });
-    expect(await within(lucNay).findByText("trong 7 bàn")).toBeTruthy();
+    const lucNay = screen.getByRole("region", { name: /bàn đang ăn/i });
+    expect(await within(lucNay).findByText("Trong 7 bàn của quán")).toBeTruthy();
     expect(lucNay.compareDocumentPosition(vungKy()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Lúc này", level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /bàn đang ăn/i, level: 3 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Tuần này, tháng này", level: 2 })).toBeTruthy();
     await act(async () => tra({ status: 200, body: tongKet() }));
     await waitFor(() => expect(within(vungKy()).queryByRole("status")).toBeNull());
@@ -244,7 +245,7 @@ describe("TQ-09 — tổng kết theo kỳ trên Quản lý hôm nay", () => {
   ])("A2: kỳ gồm hôm nay và đang bán thì ghi giờ tính tới — %s", async (_ten, read_at, sale_date, co) => {
     voiBackend(undefined, { status: 200, body: { ...tongQuan, read_at, sale_date } });
     await screen.findByText(/07\/02\/2024 · so với/);
-    await within(screen.getByRole("region", { name: "Lúc này" })).findByText("trong 7 bàn");
+    await within(screen.getByRole("region", { name: /bàn đang ăn/i })).findByText("Trong 7 bàn của quán");
     expect(within(vungKy()).queryAllByText(/Hôm nay mới tính tới 08:40\./)).toHaveLength(co ? 1 : 0);
   });
 
@@ -269,19 +270,19 @@ describe("TQ-09 — tổng kết theo kỳ trên Quản lý hôm nay", () => {
     }
   });
 
-  it("lỗi /owner-period-summary không che phần Lúc này", async () => {
+  it("lỗi /owner-period-summary không che phần Bàn đang ăn", async () => {
     voiBackend(() => ({ status: 500, body: { code: "internal_error" } }));
     await within(vungKy()).findByRole("alert");
-    const lucNay = screen.getByRole("region", { name: "Lúc này" });
-    expect(await within(lucNay).findByText("trong 7 bàn")).toBeTruthy();
-    expect((await within(screen.getByRole("region", { name: "Tổng kết ngày" })).findByRole("alert")).textContent).toContain("Chưa đọc được tiền bán của ngày.");
+    const lucNay = screen.getByRole("region", { name: /bàn đang ăn/i });
+    expect(await within(lucNay).findByText("Trong 7 bàn của quán")).toBeTruthy();
+    expect((await within(screen.getByRole("region", { name: /^Đã bán/ })).findByRole("alert")).textContent).toContain("Chưa đọc được tiền bán của ngày.");
     expect(within(lucNay).queryByRole("alert")).toBeNull();
   });
 
   it("lỗi /owner-overview không che tổng kết kỳ", async () => {
     voiBackend(undefined, { status: 500, body: { code: "internal_error" } });
     await screen.findByText(/07\/02\/2024 · so với/);
-    expect(within(screen.getByRole("region", { name: "Lúc này" })).getByRole("alert").textContent).toContain("Chưa đọc được tiến độ của ngày");
+    expect(within(screen.getByRole("region", { name: /bàn đang ăn/i })).getByRole("alert").textContent).toContain("Chưa đọc được phần của đơn giao hàng");
     expect(within(vungKy()).queryByRole("alert")).toBeNull();
   });
 });

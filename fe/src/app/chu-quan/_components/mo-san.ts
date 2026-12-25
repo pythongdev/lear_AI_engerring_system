@@ -10,17 +10,14 @@ export const SAU_KHOI: readonly MaKhoiLon[] = ["nl", "ng", "ban", "lai", "cuoi",
 export const PHAN_CUA_KHOI: Record<MaKhoiLon, readonly string[]> = {
   nl: ["nl-gap", "nl-them", "nl-du", "nl-tien"],
   ng: ["ng-mat", "ng-viec", "ng-cong", "ng-nhac", "ng-hq"],
-  ban: ["luc-nay", "tien-ngay", "gio-co-khach"],
+  ban: ["ban-ban", "ban-thu", "ban-gio"],
   lai: [],
   cuoi: ["s-cuoi", "chuan-bi-ngay-mai", "thoi-tiet", "s-ghi"],
   ky: [],
 };
-/** Neo nằm trong thân một phần: thân chưa dựng thì chưa có neo trên trang, nên phải biết trước nó thuộc phần nào. */
-export const PHAN_CUA_NEO: Record<string, string> = { "ln-con-thieu": "luc-nay", "ln-so-toi-thieu": "luc-nay" };
-
 /** Mở sẵn, đặt một lần lúc biết `read_at`. */
 export const MO_SAN: Record<Pha, readonly string[]> = {
-  truoc: ["nl", "ng", "ky", "nl-gap", "ng-mat", "gio-co-khach", "chuan-bi-ngay-mai"],
-  dang: ["nl", "ban", "ky", "nl-gap", "ng-viec", "luc-nay", "chuan-bi-ngay-mai"],
-  cuoi: ["lai", "cuoi", "ky", "nl-gap", "ng-cong", "tien-ngay", "s-cuoi"],
+  truoc: ["nl", "ng", "ky", "nl-gap", "ng-mat", "ban-gio", "chuan-bi-ngay-mai"],
+  dang: ["nl", "ban", "ky", "nl-gap", "ng-viec", "ban-ban", "chuan-bi-ngay-mai"],
+  cuoi: ["lai", "cuoi", "ky", "nl-gap", "ng-cong", "ban-thu", "s-cuoi"],
 };

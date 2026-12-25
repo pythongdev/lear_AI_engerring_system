@@ -36,10 +36,6 @@ const N2 = luat("N2", { worker_count: 3, minimum_workers: 4 });
 const N1 = luat("N1", { people: [{ person_id: 4, display_name: "Chị Mai" }, { person_id: 5, display_name: "Cô Hoa" }] });
 const N3 = luat("N3", { dates: ["2026-10-13", "2026-10-17"] });
 const cau: [DeXuat, string, string | null][] = [
-  [N7, "Làm món cho Bàn 5, Bàn 2 + Bàn 3 trướcĐợi 14, 11 phút, còn thiếu món", "Món cần làm và từng bàn"],
-  [N4, "Cho một người đi giao từ 09:302 đơn giao đang chờ, Thứ Hai thường vắng từ lúc ấy", "Món cần làm và từng bàn"],
-  [N6, "Hôm nay vắng hơn hẳn thường ngày71 đơn đầu buổi, thường 108,3", "Khách theo giờ"],
-  [N5, "Hôm nay bán ít hơn hẳn thường ngày120 đơn cả ngày, thường 162,0", "Khách theo giờ"],
   [N1, "Xếp người thay Chị Mai, Cô Hoa ngày maiĐã báo nghỉ ngày mai", "Người làm ngày mai"],
   [N3, "Đối soát 2 ngày cũ13/10, 17/10 chưa đối soát", null],
 ];
@@ -63,15 +59,25 @@ describe("A2 — bảy luật", () => {
   it("giữ đúng thứ tự backend trả, kể cả khi khác thứ tự của luật", async () => {
     const goi = trang(deXuat(N3, N1, N7, N2));
     const ds = within(await (await khoi()).findByRole("list", { name: "Đề xuất" }));
-    // N2 rời danh sách từ HNG-04: thành nhãn *Thiếu N người* của khối *Người và việc*.
-    expect(ds.getAllByRole("listitem").map(chu)).toEqual([cau[5][1], cau[4][1], cau[0][1]]);
+    // N2 và N4–N7 rời danh sách: có chỗ ở khối *Người và việc*, *Bán hàng* (HNG-04, HNG-05).
+    expect(ds.getAllByRole("listitem").map(chu)).toEqual([cau[1][1], cau[0][1]]);
     expect(dem(goi, "/owner-day-proposals")).toHaveLength(1);
     expect((await khoi()).getByText("Đề xuất là gợi ý, chủ quán quyết.")).toBeTruthy();
   });
 
-  it("chỉ có N2: nói việc nằm ở khối Người và việc, không nói không có gì; khối ấy mang nhãn Thiếu", async () => {
+  it("N4–N7 ở khối Bán hàng: nhãn đếm bàn đợi lâu, câu ở tóm tắt; không nhắc lại ở Đề xuất", async () => {
+    trang(deXuat(N7, N4, N6, N5));
+    const ban = await screen.findByRole("region", { name: "Bán hàng" });
+    expect(await within(ban).findByText("2 bàn đợi lâu")).toBeTruthy();
+    const mat = chu(ban.firstElementChild!);
+    for (const c of ["Cho một người đi giao từ 09:30: 2 đơn giao đang chờ, Thứ Hai thường vắng từ lúc ấy", "Hôm nay vắng hơn hẳn thường ngày: 71 đơn đầu buổi, thường 108,3",
+      "Hôm nay bán ít hơn hẳn thường ngày: 120 đơn cả ngày, thường 162,0"]) expect(mat).toContain(c);
+    expect((await khoi()).queryByRole("list", { name: "Đề xuất" })).toBeNull();
+  });
+
+  it("chỉ có N2: nói việc nằm ở khối của nó, không nói không có gì; khối Người và việc mang nhãn Thiếu", async () => {
     trang(deXuat(N2));
-    expect(await (await khoi()).findByText("Việc về người hôm nay nằm ở khối Người và việc.")).toBeTruthy();
+    expect(await (await khoi()).findByText("Việc của hôm nay nằm ở khối Người và việc, Bán hàng.")).toBeTruthy();
     expect((await khoi()).queryByText("Không có gì phải để ý thêm.")).toBeNull();
     expect(within(screen.getByRole("region", { name: "Người và việc" })).getByText("Thiếu 2 người")).toBeTruthy();
   });
@@ -84,9 +90,6 @@ describe("A2 — bảy luật", () => {
     const nut = ds.getByRole("button");
     nut.focus(); fireEvent.click(nut);
     const hop = within(await screen.findByRole("dialog", { name: ngan }));
-    if (l === N7) expect(hop.getByRole("button", { name: "Từng bàn" }).getAttribute("aria-pressed")).toBe("true");
-    if (l === N4) expect(hop.getByRole("button", { name: "Đơn hẹn giờ" }).getAttribute("aria-pressed")).toBe("true");
-    if (ngan === "Khách theo giờ") expect(hop.getByRole("button", { name: /^Hôm nay/ }).getAttribute("aria-pressed")).toBe("true");
     if (l === N1) expect(await hop.findByText("Báo nghỉ")).toBeTruthy();
     fireEvent.click(hop.getByRole("button", { name: "Đóng" }));
     await waitFor(() => expect(document.activeElement).toBe(nut));

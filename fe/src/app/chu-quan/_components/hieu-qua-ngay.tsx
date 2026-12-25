@@ -5,22 +5,20 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
-import { loiDocHomNay, tenThu, type useNhipNgay, type ViecNgay } from "./du-lieu-hom-nay";
+import { loiDocHomNay, tenThu, type ViecNgay } from "./du-lieu-hom-nay";
 import type { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { khoaDeXuatNgay } from "./du-lieu-tong-quan";
 import { BaSo, dinhDangSo, dinhDangTien, soThapPhan } from "./khoi-doanh-thu-ky";
 import { DongMoNgan, gioPhut, KhoiNgay, LoiNguon, TheKhoi } from "./khoi-ngay";
 import { leChu } from "./khung-trang";
-import { NganTungBan } from "./luc-nay";
 import { soBan, tenBanHien } from "./nhan-ban";
-import { NganGio } from "./nhip-ngay";
 
 type DeXuatNgay = components["schemas"]["OwnerDayProposals"];
 type DeXuat = DeXuatNgay["proposals"][number];
@@ -55,27 +53,22 @@ export function cauDeXuatNgay({ rule_code, params: p }: DeXuat, sale_date: strin
   }
 }
 
-type MaNgan = "ban" | "hen" | "mon" | "gio";
-/** Bảy đề xuất N1–N7 của ngày. HNG-01: tạm đứng trên sáu khối, luôn hiện, tới khi mỗi đề xuất có chỗ trong khối của nó (HNG-04…HNG-08). */
-export function DeXuatNgayBan({ ngay, nhip, moNguoiMai }: {
-  ngay: string; nhip: ReturnType<typeof useNhipNgay>;
+/** Đề xuất có chỗ riêng trong khối của nó: N2 ở *Người và việc* (HNG-04), N4–N7 ở *Bán hàng* (HNG-05). */
+const DA_CO_CHO = new Set<DeXuat["rule_code"]>(["N2", "N4", "N5", "N6", "N7"]);
+/** Đề xuất chưa có chỗ trong khối nào: N1, N3. HNG-01: tạm đứng trên sáu khối, luôn hiện, tới HNG-07 và HNG-08. */
+export function DeXuatNgayBan({ moNguoiMai }: {
   /** Ngăn có sẵn của trang: *Người làm ngày mai*. */
   moNguoiMai: () => void;
 }) {
   const q = useDeXuatNgay();
-  const [mo, setMo] = useState<MaNgan | null>(null);
   const d = q.data;
-  // N2 (gọi thêm người) đã là nhãn *Thiếu N người* và câu POS khai ở khối *Người và việc* (HNG-04).
-  const con = d?.proposals.filter((x) => x.rule_code !== "N2") ?? [];
-  const viecMo: Partial<Record<DeXuat["rule_code"], () => void>> = {
-    N7: () => setMo("ban"), N4: () => setMo("hen"), N6: () => setMo("gio"), N5: () => setMo("gio"), N1: moNguoiMai,
-  };
+  const con = d?.proposals.filter((x) => !DA_CO_CHO.has(x.rule_code)) ?? [];
   return <KhoiNgay id="de-xuat" ma="DeXuatNgay" ten="Đề xuất">
     <div className="space-y-3">
       {q.isError && <LoiNguon>{d ? `Chưa đọc lại được đề xuất. Đang hiện bản lúc ${gioPhut(d.read_at)}.` : "Chưa đọc được đề xuất của ngày."} {loiDocHomNay(q.error)}</LoiNguon>}
       {(q.isPending || d) && <TheKhoi>
         {q.isPending && <p role="status" className="p-3">Đang đọc đề xuất…</p>}
-        {d && (con.length === 0 ? <p className="p-3">{d.proposals.length === 0 ? "Không có gì phải để ý thêm." : "Việc về người hôm nay nằm ở khối Người và việc."}</p>
+        {d && (con.length === 0 ? <p className="p-3">{d.proposals.length === 0 ? "Không có gì phải để ý thêm." : "Việc của hôm nay nằm ở khối Người và việc, Bán hàng."}</p>
           : <ul aria-label="Đề xuất" className="divide-y">{con.map((x) => {
             const cau = cauDeXuatNgay(x, d.sale_date);
             return <li key={x.rule_code}>{x.rule_code === "N3"
@@ -84,13 +77,11 @@ export function DeXuatNgayBan({ ngay, nhip, moNguoiMai }: {
                   <span className="min-w-0 flex-1"><span className="block font-semibold">{cau.chinh}</span><span className="block text-sm text-muted-foreground">{cau.phu}</span></span>
                   <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" />
                 </Link></Button>
-              : <DongMoNgan {...cau} onClick={viecMo[x.rule_code]} />}</li>;
+              : <DongMoNgan {...cau} onClick={moNguoiMai} />}</li>;
           })}</ul>)}
       </TheKhoi>}
       <p className={`text-sm text-muted-foreground ${leChu}`}>Đề xuất là gợi ý, chủ quán quyết.</p>
     </div>
-    {(mo === "ban" || mo === "hen" || mo === "mon") && <NganTungBan tab={mo} doiTab={setMo} dong={() => setMo(null)} />}
-    {mo === "gio" && <NganGio ngay={ngay} nay={nhip} dong={() => setMo(null)} />}
   </KhoiNgay>;
 }
 

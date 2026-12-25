@@ -139,7 +139,7 @@ export const khoanThang = (date: string, items: KhoanThang[], p: Partial<K["Mont
   days_in_month: 31, items, month_total_vnd: 3_100_001, day_total_vnd: 100_002, missing_count: 0, ...p });
 
 export const duLieuMau = (): Record<string, unknown> => ({
-  "/owner-overview": tongQuan(), "/service-board": bang(), "/counter/queue": hang([donHen(31)]), "/owner-period-summary": tongKet(),
+  "/owner-overview": tongQuan(), "/service-board": bang(), "/owner-day-proposals": { sale_date: NGAY, read_at: DANG_BAN, proposals: [] }, "/counter/queue": hang([donHen(31)]), "/owner-period-summary": tongKet(),
   "/staff-profiles": { staff_profiles: nguoiMau.map(([person_id, display_name]) => ({ person_id, display_name, start_date: null })) },
   "/accounts": { accounts: nguoiMau.map(([person_id, display_name, role_code]) => ({ account_id: person_id, person_id, display_name, role_code, status: "hoat_dong" })) },
   "/attendance-days": { attendance_days: [cong(2, "2026-10-18T22:24:00Z"), cong(3, null)] },

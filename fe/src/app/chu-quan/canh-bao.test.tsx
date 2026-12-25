@@ -19,7 +19,7 @@ vi.mock("./_components/mo-san", async (goc) => {
 });
 afterEach(cleanup);
 
-const vung = (ten: string) => screen.findByRole("region", { name: ten });
+const vung = (ten: string | RegExp) => screen.findByRole("region", { name: ten });
 const chu = (e: Element) => e.textContent?.replace(/\u00a0/g, " ");
 const tien = (total_vnd: number) => ({ table_session_vnd: total_vnd, standalone_vnd: 0, refunds_vnd: 0, total_vnd });
 const luat = (rule_code: K["OwnerPeriodSummary"]["proposals"][number]["rule_code"], p = {}) =>
@@ -35,13 +35,15 @@ const conThieu = (...rows: ReturnType<typeof phan>[]): Partial<K["OwnerOverview"
 const hetGio = { read_at: HET_GIO };
 
 describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
-  it("chưa nhập số tối thiểu báo ở Lúc này; POS chưa khai số người báo ở nhãn Người và việc", async () => {
+  it("chưa nhập số tối thiểu báo ở Bán hàng; POS chưa khai số người báo ở nhãn Người và việc", async () => {
     mo(<TrangHomNay />, { "/owner-overview": tongQuan({
       sales_progress: { status: "unavailable", name: "Tiến độ bán", reason: "daily_minimum_missing" },
       workers_present: { status: "unavailable", name: "Người đang làm", reason: "workers_present_missing" },
       shortages: { ...tongQuan().shortages, workers: { status: "unavailable", name: "Thiếu người", reason: "workers_present_missing" } },
     }) });
-    expect(await within(await vung("Lúc này")).findByText("Chưa nhập số tối thiểu của ngày")).toBeTruthy();
+    const ban = await vung("Bán hàng");
+    // Một ở tóm tắt khối, một ở hàng tiến độ trong phần *Đã bán*.
+    await waitFor(() => expect(within(ban).getAllByText("Chưa nhập số tối thiểu của ngày")).toHaveLength(2));
     expect(await within(await vung("Người và việc")).findByText("POS chưa khai số người đang làm")).toBeTruthy();
   });
 
@@ -56,14 +58,15 @@ describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
     expect(chu(await vung("Cần làm bây giờ"))).not.toMatch(/nguyên liệu|kiểm tra/);
   });
 
-  it("món của khách tại quán chưa ra đủ báo ở Lúc này", async () => {
+  it("món của khách tại quán chưa ra đủ báo ở Bán hàng", async () => {
     mo(<TrangHomNay />);
-    expect((await within(await vung("Lúc này")).findByText("Bánh còn thiếu")).parentElement?.textContent).toMatch(/^Bánh còn thiếu7/);
+    expect(await within(await vung("Bán hàng")).findByText("Khách tại quán chờ 7 bánh, 2 trứng, 1 giò, 1 thứ khác")).toBeTruthy();
+    expect(await vung("5 bàn đang ăn, thiếu 7 bánh")).toBeTruthy();
   });
 
-  it("phần của đơn giao, đến lấy, đặt trước chưa ra: một hàng ở Lúc này, gộp cùng tên, mở thẳng tab Đơn hẹn giờ", async () => {
+  it("phần của đơn giao, đến lấy, đặt trước chưa ra: một hàng ở phần Bàn đang ăn, gộp cùng tên, mở thẳng tab Đơn hẹn giờ", async () => {
     mo(<TrangHomNay />, { "/owner-overview": tongQuan(conThieu(phan("in_store", "Trứng", 4), phan("online", "Bánh cuốn trứng", 2), phan("online", "Bánh cuốn trứng", 1), phan("online", "Giò", 1), phan("online", "Canh", 0))) });
-    const hang = await within(await vung("Lúc này")).findByRole("button", { name: /^Đơn giao, đến lấy, đặt trước còn thiếu/ });
+    const hang = await within(await vung(/bàn đang ăn/i)).findByRole("button", { name: /^Đơn giao, đến lấy, đặt trước còn thiếu/ });
     expect(chu(hang)).toBe("Đơn giao, đến lấy, đặt trước còn thiếu 4 phần3 bánh cuốn trứng, 1 giò");
     expect(screen.queryByText(/^Khách tại quán còn thiếu/)).toBeNull();
     fireEvent.click(hang);
@@ -74,7 +77,7 @@ describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
 
   it("hết giờ, hết bàn mà đơn giao còn thiếu món: không nói bếp hết việc", async () => {
     mo(<TrangHomNay />, { "/owner-overview": tongQuan({ ...hetGio, ...conThieu(phan("online", "Giò", 2)) }), "/service-board": bang({ sessions: [], read_at: HET_GIO }) });
-    const k = within(await vung("Lúc này"));
+    const k = within(await vung(/bàn đang ăn/i));
     expect(await k.findByText("Không còn bàn nào đang ăn.")).toBeTruthy();
     expect(k.getByText("Đơn giao, đến lấy, đặt trước còn thiếu 2 phần")).toBeTruthy();
     expect(k.queryByText(/bếp không còn món nào/)).toBeNull();
@@ -82,31 +85,31 @@ describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
 
   it("bảng bàn đọc lỗi: phần thiếu tại quán vẫn báo bằng số của tổng quan", async () => {
     mo(<TrangHomNay />, { "/service-board": LOI });
-    const k = within(await vung("Lúc này"));
+    const k = within(await vung(/bàn đang ăn/i));
     expect(await k.findByText("Khách tại quán còn thiếu 5 phần")).toBeTruthy();
     expect(k.getByRole("alert").textContent).toContain("Chưa đọc được tình hình bàn");
   });
 
   it("bảng bàn đọc lỗi: mở ngăn là đọc lại, đóng ngăn thì focus vẫn về đúng hàng đã bấm", async () => {
     mo(<TrangHomNay />, { "/service-board": LOI });
-    const nut = await within(await vung("Lúc này")).findByRole("button", { name: /^Khách tại quán còn thiếu/ });
+    const nut = await within(await vung(/bàn đang ăn/i)).findByRole("button", { name: /^Khách tại quán còn thiếu/ });
     nut.focus(); fireEvent.click(nut);
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Đóng" }));
     await waitFor(() => expect(document.activeElement).toBe(nut));
   });
 
-  it("tiền và kênh bán của ngày giảm: Tổng kết ngày nói từ 11:00; đang bán thì chỉ nói trong ngăn, so với cả ngày hôm qua", async () => {
+  it("tiền và kênh bán của ngày giảm: phần Đã bán nói từ 11:00; đang bán thì chỉ nói trong ngăn, so với cả ngày hôm qua", async () => {
     const ky = tongKet({ current: soKy({ revenue: tien(800_000), order_count: 9 }), previous: soKy({ revenue: tien(1_000_000) }),
       proposals: [luat("R1"), luat("R2", { group_codes: ["delivery"] })] });
     mo(<TrangHomNay />, { "/owner-period-summary": ky, "/owner-overview": tongQuan(hetGio) });
-    const cuoi = await vung("Tổng kết ngày");
+    const cuoi = await vung(/^Đã bán/);
     await waitFor(() => expect(chu(cuoi)).toContain("Tiền giảm 20% so với hôm qua (1.000.000 đ)."));
     expect(within(cuoi).getByText("So với hôm qua, doanh thu giảm từ 20% trở lên ở: Web giao hàng.")).toBeTruthy();
     cleanup();
 
     mo(<TrangHomNay />, { "/owner-period-summary": ky });
-    const dang = await vung("Doanh thu hôm nay");
-    fireEvent.click(await within(dang).findByRole("button", { name: "Từng món và từng kênh bán" }));
+    const dang = await vung(/^Đã bán/);
+    fireEvent.click(await within(dang).findByRole("button", { name: "Từng món và tiền tạm tính" }));
     expect(chu(dang)).not.toMatch(/doanh thu giảm/);
     expect(within(await screen.findByRole("dialog", { name: "Đã bán hôm nay" }))
       .getByText("So với cả ngày hôm qua, doanh thu giảm từ 20% trở lên ở: Web giao hàng.")).toBeTruthy();

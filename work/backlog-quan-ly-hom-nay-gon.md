@@ -274,7 +274,12 @@ nằm trong nhãn chạm được cao 44 px.
   `canh-bao.test.tsx` còn đúng, kể cả focus về đúng nút khi đóng ngăn. N4–N7 rời khối đề xuất cũ. Test.
 - A6 — Ax-1…Ax-4.
 
-**Phiên.** L1 · Sonnet high, sau HNG-04. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau HNG-04. **Nhận việc.** Claude Opus 5.6, nhánh `HNG`, gốc `e5912a4a`.
+
+**Đã làm 2026-12-25.** Khối đề xuất cũ chỉ còn N1 và N3. Tiến độ và ngăn *Số tối thiểu* của hôm nay sang phần *Đã bán*; bốn kênh ra khỏi ngăn. Nhãn lúc của ngày nay đứng cạnh
+nút *Hiện cả 6 khối*. Đề xuất đọc lỗi thì tóm tắt nói *Chưa đọc được bàn nào đợi lâu*. Bằng chứng: `luc-nay.test.tsx`, `doanh-thu-ngay.test.tsx`, `gio-co-khach.test.tsx`,
+`canh-bao.test.tsx`, `sau-khoi.test.tsx`, `hieu-qua-ngay.test.tsx`; đo ở 320 · 360 · 390 · 1280 px bằng `KHOI=ban TEN=n5 node ../lean_wt/_claude_logs/HNG/phan.mjs`: không tràn,
+chữ 14 · 16 · 20 px, nút từ 44 px trừ mười cột giờ (37 px ở 390 px, như trước).
 
 <a id="hng-06"></a>
 ## HNG-06 — Khối *Lời lãi* dẫn tới chỗ làm thay vì mở ngăn trùng

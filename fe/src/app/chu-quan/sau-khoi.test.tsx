@@ -158,6 +158,42 @@ describe("A4 — mở sẵn theo lúc của ngày, đặt một lần", () => {
   });
 });
 
+describe("HNG-05 — khối Bán hàng", () => {
+  const thuTu = () => [...khoi("Bán hàng").querySelectorAll("[data-phan]")].map((p) => p.id);
+  it.each([["đang bán, chưa có bàn", DANG_BAN, bang({ sessions: [] }), ["ban-ban", "ban-thu", "ban-gio"]], ["hết giờ, còn bàn", HET_GIO, bang(), ["ban-ban", "ban-thu", "ban-gio"]],
+    ["hết giờ, hết bàn", HET_GIO, bang({ sessions: [] }), ["ban-thu", "ban-gio", "ban-ban"]], ["trước giờ mở", TRUOC, bang({ sessions: [] }), ["ban-thu", "ban-gio", "ban-ban"]]] as const)(
+    "A1, %s: thứ tự ba phần", async (_ten, read_at, banDo, mong) => {
+      luc(read_at, { "/service-board": banDo });
+      await daDoc();
+      await waitFor(() => expect(thuTu()).toEqual(mong));
+    });
+
+  it("A5: không có bàn đợi lâu thì nhãn là lúc của ngày, có thì là số bàn; lúc của ngày vẫn ở cạnh nút Hiện cả 6 khối", async () => {
+    const N7 = { rule_code: "N7", params: { people: [], tables: [{ table_session_id: 1, table_labels: ["5"], waiting_minutes: 14 }], dates: [], order_count: null, usual_orders: null, worker_count: null, minimum_workers: null, quiet_from: null } };
+    luc(DANG_BAN);
+    await daDoc();
+    expect(matNgoai("Bán hàng")).toContain("Đang bán");
+    cleanup();
+    luc(DANG_BAN, { "/owner-day-proposals": { sale_date: "2026-10-19", read_at: DANG_BAN, proposals: [N7] } });
+    await daDoc();
+    await waitFor(() => expect(matNgoai("Bán hàng")).toContain("1 bàn đợi lâu"));
+    expect(matNgoai("Bán hàng")).not.toContain("Đang bán");
+    expect(screen.getByText("Đang bán").parentElement!.parentElement!.textContent).toBe("Đang bánHiện cả 6 khối");
+  });
+
+  it("A4: ẩn phần giờ đông rồi hiện lại thì cột đang chọn còn nguyên", async () => {
+    const slots = ["06:00", "06:30", "07:00"].map((start) => ({ start, order_count: 3, average_orders: "3.0", day_orders: 2 }));
+    luc(TRUOC, { "/day-rhythm": { sale_date: "2026-10-19", sample_dates: ["2026-10-12"], days_counted: 1, slots, peak_from: "06:00", peak_to: "06:30", quiet_from: null, day_peak_from: null, day_peak_to: null, day_quiet_from: null, read_at: TRUOC } });
+    await daDoc();
+    fireEvent.click(nut("Bán hàng"));
+    const cot = await screen.findByRole("button", { name: /^07:00–07:30/ });
+    fireEvent.click(cot);
+    fireEvent.click(nut("Đông nhất 06:00–06:30")); fireEvent.click(nut("Đông nhất 06:00–06:30"));
+    fireEvent.click(nut("Bán hàng")); fireEvent.click(nut("Bán hàng"));
+    expect(screen.getByRole("button", { name: /^07:00–07:30/ }).getAttribute("aria-pressed")).toBe("true");
+  });
+});
+
 describe("A5 — phần chưa mở thì chưa gọi cửa riêng của nó", () => {
   it("lúc đang bán không đọc đánh giá; mở phần Kết quả từng người mới đọc; nhãn và tóm tắt vẫn đủ số", async () => {
     const goi = luc(DANG_BAN, { "/owner-period-summary": tongKet({ current: soKy({ staff: [nhanSu(2, { display_name: "Chị Lan" })] }) }), "/staff-reviews": { staff_reviews: [] } });
