@@ -158,6 +158,30 @@ describe("A4 — mở sẵn theo lúc của ngày, đặt một lần", () => {
   });
 });
 
+describe("HNG-06 — khối Lời lãi", () => {
+  it.each([["Nguyên liệu dùng cả ngày", "nl-tien"], ["Tiền công", "ng-cong"]])("A2: Xem ở dòng %s mở khối, mở phần %s và đưa focus vào tiêu đề", async (dong, id) => {
+    luc(HET_GIO, { "/sale-days/2026-10-19/profit": loiLai({ read_at: HET_GIO }) });
+    await screen.findByText("Lãi hôm nay");
+    fireEvent.click(screen.getByText("Hiện cả 6 khối")); fireEvent.click(screen.getByText("Ẩn cả 6 khối"));
+    fireEvent.click(nut("Lời lãi"));
+    fireEvent.click(await screen.findByRole("link", { name: new RegExp(`^${dong}`) }));
+    await waitFor(() => expect(document.getElementById(id)!.contains(document.activeElement)).toBe(true));
+    expect(document.getElementById(id)!.closest("[hidden]")).toBeNull();
+    expect(document.activeElement!.matches("h3")).toBe(true);
+  });
+
+  it("A1: chưa bán đồng nào thì tóm tắt là Dự tính chi; lỗ thì nói Lỗ, không có phần trăm", async () => {
+    luc(TRUOC, { "/sale-days/2026-10-19/profit": loiLai({ revenue_vnd: 0, profit_vnd: -100, profit_percent: null, expense_total_vnd: 2_500_001 }) });
+    await daDoc();
+    await waitFor(() => expect(matNgoai("Lời lãi")).toContain("Dự tính chi 2.500.001 đ cả ngày"));
+    cleanup();
+    luc(TRUOC, { "/sale-days/2026-10-19/profit": loiLai({ profit_vnd: -321_000, profit_percent: -8 }) });
+    await daDoc();
+    await waitFor(() => expect(matNgoai("Lời lãi")).toContain("Lỗ 321.000 đ"));
+    expect(matNgoai("Lời lãi")).not.toContain("%");
+  });
+});
+
 describe("HNG-05 — khối Bán hàng", () => {
   const thuTu = () => [...khoi("Bán hàng").querySelectorAll("[data-phan]")].map((p) => p.id);
   it.each([["đang bán, chưa có bàn", DANG_BAN, bang({ sessions: [] }), ["ban-ban", "ban-thu", "ban-gio"]], ["hết giờ, còn bàn", HET_GIO, bang(), ["ban-ban", "ban-thu", "ban-gio"]],

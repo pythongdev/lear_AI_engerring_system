@@ -8,7 +8,7 @@ import { LoiLaiNgay } from "./_components/loi-lai-ngay";
 import { cuoiThangTruoc } from "./_components/du-lieu-loi-lai";
 import { NguyenLieuNgay } from "./_components/nguyen-lieu-ngay";
 import { TienNguyenLieu } from "./_components/tien-nguyen-lieu";
-import { congNguoi, dongLai, duLieuMau, HET_GIO, khoanThang, loiLai, LOI, mo, NGAY, thuNgay } from "./tong-quan.test-utils";
+import { dongLai, duLieuMau, HET_GIO, khoanThang, loiLai, LOI, mo, NGAY, thuNgay } from "./tong-quan.test-utils";
 
 afterEach(cleanup);
 const chu = (e: Element) => e.textContent;
@@ -27,7 +27,7 @@ describe("Lời lãi trong ngày", () => {
     expect(await k.findByText("Lãi tới 08:40")).toBeTruthy();
     expect(k.getByText("Đã bán 4.000.000 đ, đủ bù 2.500.001 đ tiền chi của cả ngày.")).toBeTruthy();
     expect(k.getByText("Tạm tính")).toBeTruthy();
-    expect(await dongKhoan()).toEqual(["Nguyên liệu dùng cả ngày1.200.000 đ, tạm tính31%", "Tiền công 1 người900.000 đ, tạm tính22%",
+    expect(await dongKhoan()).toEqual(["Nguyên liệu dùng cả ngày1.200.000 đ, tạm tính31%Xem", "Tiền công 1 người900.000 đ, tạm tính22%Xem",
       "Điện, nước, khoản trả theo tháng100.000 đ, tạm tính3%", "Xăng xe, Quảng cáo300.000 đ8%", "Lãi1.499.998 đ36%"]);
     expect(k.getByText(/Khoản tháng chưa có hoá đơn thì tạm theo tháng 9\./)).toBeTruthy();
     expect(k.queryByRole("note")).toBeNull();
@@ -53,7 +53,7 @@ describe("Lời lãi trong ngày", () => {
     expect(chu(await k.findByRole("note"))).toBe("Lãi này đang cao hơn thật, vì chưa trừ được:giá hoặc lượng dùng của Giò, Hànhgiờ làm hoặc mức giờ của Cô Hoa");
     expect(k.getByText("Còn thiếu số")).toBeTruthy();
     const d = await dongKhoan();
-    expect(d[1]).toBe("Tiền công 1 ngườiChưa tính được, còn thiếu số–");
+    expect(d[1]).toBe("Tiền công 1 ngườiChưa tính được, còn thiếu số–Xem");
     expect(d[3]).toBe("Chi khác0 đ0%");
     expect(d[4]).toBe("Tiền thưởng20.000 đ1%");
     const { n } = await moNgan(/^Tiền thưởng/, "Chi khác và tiền thưởng");
@@ -74,7 +74,9 @@ describe("Lời lãi trong ngày", () => {
     mo(<LoiLaiNgay />, { [LAI]: loiLai({ supplies: { ...loiLai().supplies, unassigned_purchases: [{ expense_id: 9, category_name: "Rau", amount_vnd: 500_000 }] } }) });
     const k = await khoi(), CAU = "Có khoản mua chưa ghi là thứ gì:Rau 500.000 đKhoản này không trừ vào lãi, vì nguyên liệu chỉ trừ theo lượng đã dùng; tiền đã mua cũng chưa gồm nó. Ở Khoản chi, sửa khoản và chọn thứ đã mua; mục chưa có thứ nào thì thêm thứ trước.";
     expect(chu(await k.findByRole("note"))).toBe(CAU);
-    const { n } = await moNgan(/^Nguyên liệu dùng cả ngày/, "Tiền nguyên liệu");
+    cleanup();
+    mo(<TienNguyenLieu ngay={NGAY} />, { [LAI]: loiLai({ supplies: { ...loiLai().supplies, unassigned_purchases: [{ expense_id: 9, category_name: "Rau", amount_vnd: 500_000 }] } }) });
+    const { n } = await moNgan("Tiền và phần trăm từng thứ", "Tiền nguyên liệu");
     expect(chu(n.getByRole("note"))).toBe(CAU);
     expect(n.getByRole("link", { name: "Mở Khoản chi" }).getAttribute("href")).toBe("/chu-quan/khoan-chi");
   });
@@ -82,7 +84,7 @@ describe("Lời lãi trong ngày", () => {
   it("chưa bán đồng nào: phần trăm là dấu gạch và nói vì sao", async () => {
     mo(<LoiLaiNgay />, { [LAI]: loiLai({ revenue_vnd: 0, profit_vnd: -100, profit_percent: null, lines: [dongLai("supplies", 100, null)] }) });
     expect(await (await khoi()).findByText(/Chưa có tiền bán nên chưa tính phần trăm\./)).toBeTruthy();
-    expect(await dongKhoan()).toEqual(["Nguyên liệu dùng cả ngày100 đ–"]);
+    expect(await dongKhoan()).toEqual(["Nguyên liệu dùng cả ngày100 đ–Xem"]);
   });
 
   it("đọc lỗi: nói chưa đọc được, không hiện số 0", async () => {
@@ -92,13 +94,14 @@ describe("Lời lãi trong ngày", () => {
     expect(k.queryByText(/0 đ/)).toBeNull();
   });
 
-  it("ngăn tiền công là ngăn giờ làm; ngăn chi khác bày phần của ngày và cả khoản; đóng thì focus về dòng", async () => {
-    mo(<LoiLaiNgay />, { [`/day-wages/${NGAY}`]: { work_date: NGAY, read_at: HET_GIO, suggested_total_vnd: null, uncounted_count: 0, people: [congNguoi(2, "Chị Lan")] } });
+  it("HNG-06 A2: nguyên liệu và tiền công dẫn tới chỗ làm, không mở ngăn; ngăn chi khác bày phần của ngày và cả khoản; đóng thì focus về dòng", async () => {
+    mo(<LoiLaiNgay />);
     const { b, n } = await moNgan(/^Xăng xe, Quảng cáo/, "Chi khác và tiền thưởng");
     expect(n.getAllByRole("listitem").map(chu)).toEqual(["Xăng xe50.000 đ", "Quảng cáo: Tờ rơiphần hôm nay của 1.000.000 đ, trả ngày 18/10/2026, chia 4 ngày250.000 đ"]);
     fireEvent.click(n.getByRole("button", { name: "Đóng" }));
     await waitFor(() => expect(document.activeElement).toBe(b));
-    await moNgan(/^Tiền công 1 người/, "Giờ làm và việc từng người");
+    expect(screen.queryByRole("button", { name: /^(Tiền công|Nguyên liệu)/ })).toBeNull();
+    expect(["Nguyên liệu dùng cả ngày", "Tiền công 1 người"].map((t) => screen.getByRole("link", { name: new RegExp(`^${t}.*Xem$`) }).getAttribute("href"))).toEqual(["#nl-tien", "#ng-cong"]);
   });
 });
 

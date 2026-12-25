@@ -295,7 +295,10 @@ chữ 14 · 16 · 20 px, nút từ 44 px trừ mười cột giờ (37 px ở 39
   tạm theo hoá đơn tháng trước, lối ghi lượng đã dùng từ 11:00. Mọi ca của `loi-lai-ngay.test.tsx` xanh; chỉ sửa ca mở hai ngăn đã đổi.
 - A4 — Ax-1…Ax-4.
 
-**Phiên.** L1 · Sonnet medium, sau HNG-05. **Nhận việc.**
+**Phiên.** L1 · Sonnet medium, sau HNG-05. **Nhận việc.** Claude Opus 5.6, nhánh `HNG`, gốc `75a998a1`.
+
+**Đã làm 2026-12-25.** A1 và A3 đã có từ HNG-01, nay thêm ca. Cả dòng là vùng chạm của lối *Xem*, không chỉ chữ. Bằng chứng: `loi-lai-ngay.test.tsx`, `sau-khoi.test.tsx`; đo ở
+320 · 360 · 390 · 1280 px bằng `KHOI=lai TEN=n6 node ../lean_wt/_claude_logs/HNG/phan.mjs`: không tràn.
 
 <a id="hng-07"></a>
 ## HNG-07 — Phần *Chuẩn bị ngày mai* làm được ngay trong khối

@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-563 **App chưa có chỗ ghi tiền thưởng, nên lãi ngày không trừ được khoản ấy** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), Claude test trước, sau TQ3-20, trước TQ3-21, mở 2026-12-24 ở TQ3-17 · [chi tiết](#t-563)
 - [x] TQ3-16 **Quản lý hôm nay chưa được nghiệm thu so với v3** — L1 · Sonnet high, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-16)
 
-- [ ] HNG-06 **Khối *Lời lãi* mở hai ngăn bày lại thứ đã có ở khối trên** — L1 · Sonnet medium (FE), sau HNG-05, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-06)
 - [ ] HNG-07 **Việc chuẩn bị ngày mai rải ở ba khối, mỗi việc một ngăn** — L1 · Sonnet high (FE), sau HNG-06, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-07)
 - [ ] HNG-08 **Danh sách *Cần làm bây giờ* và khối đề xuất nhắc lần hai thứ các khối đã báo; đóng ngày và ghi nhanh còn hai khối riêng** — L1 · Sonnet high (FE), sau HNG-07, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-08)
 - [ ] HNG-09 **Phần tuần và tháng bày hết chi tiết, dài nhất trang** — L1 · Sonnet high (FE), sau HNG-08, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-09)
@@ -108,6 +107,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] HNG-06 **Khối *Lời lãi* mở hai ngăn bày lại thứ đã có ở khối trên** — L1 · Sonnet medium (FE), sau HNG-05, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-06)
 - [x] HNG-05 **Bàn đang ăn, tiền bán và giờ đông nằm rải ở bốn khối** — L1 · Sonnet high (FE), sau HNG-04, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-05)
 - [x] HNG-04 **Tick có đi làm phải mở ngăn mà nhắc ở ba khối; tiền công một người nằm ở hai khối** — L1 · Sonnet high (FE), sau HNG-03, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-04)
 - [x] HNG-03 **Việc *phải mua nguyên liệu* nhắc ở bốn khối, xem đủ lượng và tiền phải mở ngăn** — L1 · Sonnet high (FE), sau HNG-02, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-03)

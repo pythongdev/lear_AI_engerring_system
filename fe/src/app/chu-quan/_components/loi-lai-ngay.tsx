@@ -15,9 +15,8 @@ import { dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { loiDocHomNay, phaTu } from "./du-lieu-hom-nay";
 import { cuoiThangTruoc, dongCua, soThang, useKhoanThang, useLoiLai, type DongLoiLai, type LoiLai } from "./du-lieu-loi-lai";
 import { useTongQuan } from "./du-lieu-tong-quan";
-import { NganGioLam } from "./gio-lam-nguoi";
 import { DongSo, gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, TheKhoi } from "./khoi-ngay";
-import { MuaChuaGan, NganTienNguyenLieu } from "./tien-nguyen-lieu";
+import { MuaChuaGan } from "./tien-nguyen-lieu";
 
 export const KHOI_LOI_LAI = "loi-lai";
 type Ma = DongLoiLai["code"];
@@ -84,7 +83,9 @@ export function NhanLoiLai({ x }: { x: LoiLai }) {
     : <NhanKhoi kieu={x.status === "final" ? "ok" : "info"}>{x.status === "final" ? "Đủ số" : "Tạm tính"}</NhanKhoi>;
 }
 
-type Ngan = "supplies" | "wages" | "monthly_expenses" | "khac";
+type Ngan = "monthly_expenses" | "khac";
+/** Hai khoản đã có chỗ xem và làm ở khối khác thì dẫn tới đó, không mở ngăn bày lại (HNG-06). */
+const LOI_XEM: Partial<Record<Ma, string>> = { supplies: "#nl-tien", wages: "#ng-cong" };
 export function LoiLaiNgay() {
   const tongQuan = useTongQuan();
   const ngay = tongQuan.data?.sale_date;
@@ -99,8 +100,6 @@ export function LoiLaiNgay() {
       {q.isError && <LoiNguon>{x ? "Không đọc được bản mới. Đang hiện bản đọc trước." : "Chưa đọc được lời lãi."} {loiDocHomNay(q.error)}</LoiNguon>}
       {x && <The x={x} mo={setNgan} />}
     </div>
-    {x && ngan === "supplies" && <NganTienNguyenLieu x={x} dau="dung" dong={dong} />}
-    {ngay && ngan === "wages" && <NganGioLam ngay={ngay} dong={dong} />}
     {ngay && ngan === "monthly_expenses" && <NganKhoanThang ngay={ngay} dong={dong} />}
     {x && ngan === "khac" && <NganChiKhac x={x} dong={dong} />}
   </KhoiNgay>;
@@ -111,7 +110,7 @@ function The({ x, mo }: { x: LoiLai; mo: (n: Ngan) => void }) {
   // Khoản thưởng hiếm khi có: không có khoản nào thì không bày dòng 0 đồng.
   const cac = x.lines.filter((d) => d.code !== "holiday_bonuses" || x.holiday_bonuses.length > 0);
   const thieu = x.lines.filter((d) => d.status === "missing");
-  const noiMo = (ma: Ma): Ngan | null => ma === "supplies" || ma === "wages" || ma === "monthly_expenses" ? ma
+  const noiMo = (ma: Ma): Ngan | null => ma === "monthly_expenses" ? ma
     : x.other_expenses.length + x.holiday_bonuses.length > 0 ? "khac" : null;
   const cau = lo ? `Bán ${tien(x.revenue_vnd)}, chi ${tien(x.expense_total_vnd)}. Cần bán thêm ${tien(Math.abs(x.profit_vnd))} mới đủ tiền chi.`
     : pha === "cuoi" ? `Bán ${tien(x.revenue_vnd)}, chi ${tien(x.expense_total_vnd)}.`
@@ -131,12 +130,12 @@ function The({ x, mo }: { x: LoiLai; mo: (n: Ngan) => void }) {
     <MuaChuaGan x={x} className="p-3 text-sm" />
     <ul aria-label="Mỗi khoản chiếm bao nhiêu phần trăm tiền bán" className="divide-y tabular-nums">
       {cac.map((d) => {
-        const than = <Than mau={mau[d.code]} ten={tenKhoan(x, d.code)} phu={phuKhoan(d)} pt={d.revenue_percent} />, n = noiMo(d.code);
-        return <li key={d.code}>{n ? <Button type="button" variant="ghost" aria-haspopup="dialog" onClick={() => mo(n)}
-          className="h-auto min-h-14 w-full justify-start gap-3 rounded-none px-3 py-2 text-left text-base font-normal whitespace-normal">{than}<ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" /></Button>
-          : <div className="flex min-h-14 items-center gap-3 px-3 py-2">{than}<span className="w-5" /></div>}</li>;
+        const than = <Than mau={mau[d.code]} ten={tenKhoan(x, d.code)} phu={phuKhoan(d)} pt={d.revenue_percent} />, n = noiMo(d.code), xem = LOI_XEM[d.code];
+        return <li key={d.code}>{xem ? <a href={xem} className="flex min-h-14 items-center gap-3 px-3 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">{than}<span className="w-8 text-right text-sm font-semibold underline underline-offset-4">Xem</span></a> : n ? <Button type="button" variant="ghost" aria-haspopup="dialog" onClick={() => mo(n)}
+          className="h-auto min-h-14 w-full justify-start gap-3 rounded-none px-3 py-2 text-left text-base font-normal whitespace-normal">{than}<span className="flex w-8 justify-end"><ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" /></span></Button>
+          : <div className="flex min-h-14 items-center gap-3 px-3 py-2">{than}<span className="w-8" /></div>}</li>;
       })}
-      {!lo && <li className="flex min-h-14 items-center gap-3 px-3 py-2"><Than mau="bg-success" ten="Lãi" phu={tien(x.profit_vnd)} pt={x.profit_percent} /><span className="w-5" /></li>}
+      {!lo && <li className="flex min-h-14 items-center gap-3 px-3 py-2"><Than mau="bg-success" ten="Lãi" phu={tien(x.profit_vnd)} pt={x.profit_percent} /><span className="w-8" /></li>}
     </ul>
     <p className="p-3 text-sm text-muted-foreground">{x.profit_percent === null ? "Chưa có tiền bán nên chưa tính phần trăm." : "Phần trăm tính trên tiền bán."}
       {dongCua(x, "supplies")?.status !== "final" && x.supplies.items.some((t) => t.used_source === "estimated") && " Nguyên liệu dự tính theo trung bình tối đa 7 ngày có ghi, tới khi ghi lượng đã dùng hôm nay."}
