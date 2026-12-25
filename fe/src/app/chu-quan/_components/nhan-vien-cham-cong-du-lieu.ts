@@ -14,6 +14,7 @@ export function chuSoCong(rows: OCong[], thang = "") {
 }
 export const canDocLaiCong = (f: ApiFailure) => f.kind !== "rejected" || [
   "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "person_not_found", "holiday_bonus_not_found",
+  "hourly_rate_exists", "hourly_rate_not_found",
 ].includes(f.code);
 
 export function useChamCongThang(from: string, to: string, worker_person_id: number) {
@@ -25,14 +26,18 @@ export function useChamCongThang(from: string, to: string, worker_person_id: num
   } });
 }
 
-// Dùng cho ba lệnh NV-10 và cửa thưởng (T-563): phân biệt kết quả ghi với lần đọc lại, không lấy phản hồi ghi để vá cache.
-export function useGhiNhanVien<B, R>(key: "attendance-days" | "staff-profiles" | "staff-payments", gui: (body: B) => Promise<ApiResult<R>>) {
+type KhoaGhi = "attendance-days" | "staff-profiles" | "staff-payments" | "hourly-rates";
+// Số backend tính từ các sổ này: ghi sổ nào thì đọc lại cả số ấy (TQ3-22).
+const SO_TINH_RA: Partial<Record<KhoaGhi, string[]>> = { "attendance-days": ["day-wages"], "hourly-rates": ["day-wages"] };
+// Dùng cho ba lệnh NV-10, cửa thưởng (T-563), giờ về và mức mỗi giờ (TQ3-22): phân biệt kết quả ghi với lần đọc lại, không lấy phản hồi ghi để vá cache.
+export function useGhiNhanVien<B, R>(key: KhoaGhi, gui: (body: B) => Promise<ApiResult<R>>) {
   const qc = useQueryClient();
+  const khoa = [key, ...SO_TINH_RA[key] ?? []];
   return useMutation({ retry: false, mutationFn: async (body: B) => {
     const ketQua = await gui(body);
     let daDocLai = true;
     if (ketQua.ok || canDocLaiCong(ketQua.failure)) {
-      try { await qc.invalidateQueries({ queryKey: [key] }, { throwOnError: true }); }
+      try { await qc.invalidateQueries({ predicate: (q) => khoa.includes(String(q.queryKey[0])) }, { throwOnError: true }); }
       catch { daDocLai = false; } // Lỗi đọc không biến một lệnh đã ghi thành lệnh thất bại.
     }
     return { ketQua, daDocLai };

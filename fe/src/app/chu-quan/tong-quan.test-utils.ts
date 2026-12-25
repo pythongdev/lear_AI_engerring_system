@@ -107,6 +107,13 @@ export const nhanSu = (id: number, p: Partial<K["PeriodSummaryStaff"]> & { displ
   person_id: id, worked: true, work_days: 1, counter_orders: 0, deliveries: 0, cancellations: 0, refunds: 0, ...p });
 const nguoiMau = [[2, "Chị Lan", "quay"], [3, "Anh Hùng", "trang_banh"], [4, "Chị Mai", "gap_banh"], [5, "Cô Hoa", null]] as const;
 
+/** Lan làm đủ mốc, Hùng có đi làm không ghi giờ, Mai nghỉ, Hoa chưa đặt mức. */
+export const congNguoi = (id: number, worker_name: string, p: Partial<K["DayWagePerson"]> = {}): K["DayWagePerson"] => ({
+  worker_person_id: id, worker_name, attendance_day_id: id, arrive_at: null, arrived_at: null, leave_at: null, left_at: null, worked_minutes: null,
+  overtime_minutes: null, hourly_rate_vnd: null, suggested_wage_vnd: null, is_provisional: false, recorded_wage: null, missing: [], ...p });
+export const congNgay = (people: K["DayWagePerson"][], p: Partial<K["DayWages"]> = {}): K["DayWages"] => ({ work_date: NGAY, people,
+  suggested_total_vnd: null, uncounted_count: 0, read_at: DANG_BAN, ...p });
+
 export const duLieuMau = (): Record<string, unknown> => ({
   "/owner-overview": tongQuan(), "/service-board": bang(), "/counter/queue": hang([donHen(31)]), "/owner-period-summary": tongKet(),
   "/staff-profiles": { staff_profiles: nguoiMau.map(([person_id, display_name]) => ({ person_id, display_name, start_date: null })) },
@@ -116,6 +123,13 @@ export const duLieuMau = (): Record<string, unknown> => ({
   "/leave-notices": { leave_notices: [nghi(4)] },
   "/assigned-tasks": { assigned_tasks: [viec(1, 3, "Anh Hùng", true), viec(2, 3, "Anh Hùng", false)] },
   "/weather-days/2026-10-19": troi(NGAY, ["mua"], "Mưa nhẹ buổi sáng"), "/weather-days/2026-10-20": troi("2026-10-20", null),
+  "/day-wages/2026-10-19": congNgay([
+    congNguoi(2, "Chị Lan", { arrive_at: "2026-10-18T22:30:00Z", arrived_at: "2026-10-18T22:24:00Z", leave_at: "2026-10-19T04:00:00Z",
+      worked_minutes: 336, hourly_rate_vnd: 35000, suggested_wage_vnd: 196000, is_provisional: true }),
+    congNguoi(3, "Anh Hùng", { hourly_rate_vnd: 35000, missing: ["arrived_at", "left_at"] }),
+    congNguoi(5, "Cô Hoa", { attendance_day_id: null, arrive_at: "2026-10-18T22:45:00Z", missing: ["attendance_day"] }),
+  ], { suggested_total_vnd: 196000, uncounted_count: 1 }),
+  "/hourly-rates": { hourly_rates: [], read_at: DANG_BAN },
   "/supply-items": { supply_items: [] }, "/expense-categories": { expense_categories: [] },
 });
 

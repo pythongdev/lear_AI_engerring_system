@@ -96,7 +96,7 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau
     { ma: "danhgia", ten: "Đánh giá của chủ quán", tom: <TomTatDanhGia nguoi={id} />, noiDung: <DanhGiaChuQuan worker_person_id={id} /> },
     { ma: "viec", ten: "Việc được giao", tom: <TomTatViec nguoi={id} />, noiDung: <ViecDuocGiao nguoi={id} /> },
     { ma: "daotao", ten: "Đào tạo", tom: <TomTatDaoTao nguoi={id} />, noiDung: <DaoTaoNguoi nguoi={id} /> },
-    { ma: "tien", ten: "Tiền công", tom: "Nhịp trả và sổ tiền công; máy không tính tiền công", noiDung: <TienCong nguoi={id} /> },
+    { ma: "tien", ten: "Tiền công", tom: "Nhịp trả, mức mỗi giờ, sổ tiền công, thưởng", noiDung: <TienCong nguoi={id} ten={nguoi.display_name} /> },
     { ma: "dem", ten: "Số máy đếm hôm nay", tom: <TomTatDem nguoi={id} />, noiDung: <SoMayDem worker_person_id={id} /> },
     { ma: "ghichu", ten: "Ghi chú của chủ quán", tom: <TomTatGhiChu nguoi={id} />, noiDung: <GhiChuChuQuan worker_person_id={id} /> },
     { ma: "thongtin", ten: "Thông tin", tom: nguoi.start_date ? `Bắt đầu ${ngayHien(nguoi.start_date)} · đã làm ${daLamBaoLau(nguoi.start_date, homNay)}` : "Ngày bắt đầu: chưa nhập",

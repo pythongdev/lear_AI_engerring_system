@@ -30,7 +30,11 @@ const wageBook: K["WageBook"] = {
     { person_id: 11, display_name: "Tú", pay_rhythm: null }],
   entries: [dong(1, 3, "ngay", "2026-12-01", 200000), dong(2, 9, "ngay", "2026-12-02", 250000), dong(3, 3, "tuan", "2026-12-05", 1500000)],
 };
-const macDinh = (path: string) => path === "/staff-payments" ? payments : path === "/wage-book" ? wageBook : attendance;
+const muc = (id: number, effective_date: string, amount_vnd: number, worker_person_id = 3): K["HourlyRate"] => ({ hourly_rate_id: id, worker_person_id,
+  worker_name: worker_person_id === 3 ? "Hoa" : "Minh", effective_date, amount_vnd, created_by_person_id: 1, created_at: "2026-12-01T00:00:00Z", voided_at: null });
+const mucGio: K["HourlyRates"] = { read_at: "2026-12-06T18:30:00Z",
+  hourly_rates: [muc(3, "2027-01-01", 40000), muc(4, "2026-12-05", 99000, 9), muc(2, "2026-12-01", 35000), muc(1, "2026-10-01", 30000)] };
+const macDinh = (path: string) => path === "/staff-payments" ? payments : path === "/wage-book" ? wageBook : path === "/hourly-rates" ? mucGio : attendance;
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-06T18:30:00Z")); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 function mo(overrides: Record<string, () => Reply | Promise<Reply>> = {}) {
@@ -54,7 +58,7 @@ describe("NV-12 — tiền công", () => {
     const g = mo();
     expect(await screen.findByText("2 ngày")).toBeTruthy();
     expect(screen.getByText("Kỳ 01/12–07/12/2026 · Chỉ chủ quán xem.")).toBeTruthy();
-    const theoNguoi = g.calls.filter((u) => !u.pathname.endsWith("/wage-book"));
+    const theoNguoi = g.calls.filter((u) => !/\/(wage-book|hourly-rates)$/.test(u.pathname));
     expect(theoNguoi).toHaveLength(2);
     for (const url of theoNguoi) expect(Object.fromEntries(url.searchParams)).toEqual({ worker_person_id: "3", from: "2026-12-01", to: "2026-12-07" });
     expect(g.cache().getQueryState(["attendance-days", "2026-12-01", "2026-12-07", 3])?.status).toBe("success");
@@ -78,7 +82,7 @@ describe("NV-12 — tiền công", () => {
     expect(screen.getAllByText("Không có khoản nào trong kỳ.")).toHaveLength(2);
   });
   it.each([["/staff-payments", "Tạm ứng và thưởng lễ Tết"], ["/attendance-days", "Ngày công"], ["/wage-book", "Sổ tiền công"]])(
-    "lỗi nguồn %s độc lập; một nút Đọc lại tiền công đọc lại cả ba nguồn", async (path, vung) => {
+    "lỗi nguồn %s độc lập; một nút Đọc lại tiền công đọc lại cả bốn nguồn", async (path, vung) => {
       let fail = true;
       const g = mo({ [path]: () => ({ status: fail ? 500 : 200, body: fail ? { code: "internal_error" } : macDinh(path) }) });
       const source = region(vung);
@@ -94,7 +98,7 @@ describe("NV-12 — tiền công", () => {
       fail = false; fireEvent.click(screen.getByRole("button", { name: "Đọc lại tiền công" }));
       await waitFor(() => expect(source.queryByRole("alert")).toBeNull());
       expect(goi(g.calls, path)).toHaveLength(2);
-      expect(g.calls.filter((u) => !u.pathname.endsWith(path))).toHaveLength(4);
+      expect(g.calls.filter((u) => !u.pathname.endsWith(path))).toHaveLength(6);
     });
   it("đọc lại lỗi giữ khoản cũ kèm cảnh báo và mốc, không gọi ngầm", async () => {
     let count = 0;
@@ -148,12 +152,12 @@ describe("NV-16 — nhịp trả và sổ tiền công chủ quán đã điền"
     expect(screen.queryByText(/1\.700\.000/)).toBeNull();
     expect(so.queryByText(/[Tt]ổng/)).toBeNull();
   });
-  it("không còn chữ C26 hay câu chờ chủ quán chốt; câu dẫn nói máy không tính và link tới chỗ điền", async () => {
+  it("không còn chữ C26 hay câu chờ chủ quán chốt; câu dẫn nói máy chỉ gợi ý và link tới chỗ điền", async () => {
     mo();
     await screen.findByText("1.500.000 đ");
     expect(document.body.textContent).not.toContain("C26");
     expect(document.body.textContent).not.toMatch(/chờ chủ quán chốt/);
-    expect(screen.getByText("Máy không tính tiền công; chủ quán tự điền từng ngày hoặc từng tuần theo nhịp trả của người.")).toBeTruthy();
+    expect(screen.getByText("Máy gợi ý từ giờ làm; chủ quán tự điền từng ngày hoặc từng tuần theo nhịp trả của người.")).toBeTruthy();
     const link = screen.getByRole("link", { name: "Điền tiền công ở trang Hôm nay, khối Cuối buổi" });
     expect(link.getAttribute("href")).toBe("/chu-quan/hom-nay");
     expect(link.className).toContain("min-h-11");
@@ -175,5 +179,23 @@ describe("NV-16 — nhịp trả và sổ tiền công chủ quán đã điền"
     expect(so.queryByText("Chưa có dòng tiền công nào trong kỳ.")).toBeNull();
     await act(async () => done({ status: 200, body: wageBook }));
     expect(await so.findByText("1.500.000 đ")).toBeTruthy();
+  });
+});
+
+describe("TQ3-22 — mức mỗi giờ ở hồ sơ", () => {
+  const vung = () => region("Mức mỗi giờ");
+  it("bày đúng các mức của người ấy: chưa tới ngày, đang dùng, cũ", async () => {
+    mo();
+    await vung().findByText("35.000đ mỗi giờ");
+    expect(vung().getAllByRole("listitem").map((e) => e.firstElementChild!.textContent)).toEqual([
+      "40.000đ mỗi giờtừ 01/01/2027 · chưa tới ngày", "35.000đ mỗi giờtừ 01/12/2026 · đang dùng", "30.000đ mỗi giờtừ 01/10/2026"]);
+  });
+  it("chưa có mức nào: nói máy chưa gợi ý được; nguồn lỗi thì nói chưa đọc được", async () => {
+    mo({ "/hourly-rates": () => ({ status: 200, body: { ...mucGio, hourly_rates: [] } }) });
+    expect(await vung().findByText("Chưa đặt mức mỗi giờ, nên máy chưa gợi ý được tiền công.")).toBeTruthy();
+    cleanup();
+    mo({ "/hourly-rates": () => ({ status: 500, body: { code: "internal_error" } }) });
+    expect(await vung().findByRole("alert")).toBeTruthy();
+    expect(vung().queryByText(/Chưa đặt mức/)).toBeNull();
   });
 });

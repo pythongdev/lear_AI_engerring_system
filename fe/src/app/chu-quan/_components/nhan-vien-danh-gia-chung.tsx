@@ -39,7 +39,7 @@ export function NganFormNhanVien({ ten, nut, ban, moTa = "Chỉ chủ quán xem.
 }) {
   const [mo, setMo] = useState(false);
   return <>
-    <Button variant="outline" className="min-h-11" aria-label={ten} onClick={() => setMo(true)}>{nut}</Button>
+    <Button variant="outline" className="min-h-11 min-w-11" aria-label={ten} onClick={() => setMo(true)}>{nut}</Button>
     <NganDay open={mo} onOpenChange={(open) => { if (!ban) setMo(open); }} tieuDe={ten} moTa={moTa} className={vungCham} focusThay={focusThay}>
       <DangLuu ban={ban} />
       {children(() => setMo(false))}

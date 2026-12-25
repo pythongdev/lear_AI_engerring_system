@@ -6,13 +6,15 @@ import { Button } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
 import { lienKetCham, ngayHien, ngayVietNam } from "./nhan-vien-hien-thi";
 import { useKhoanNhanVien, useNgayCongTrongKy, useSoTienCongTrongKy } from "./nhan-vien-tien-cong-du-lieu";
+import { useMucGio } from "./du-lieu-cong-ngay";
+import { MucGioCuaNguoi } from "./muc-gio";
 import { SuaThuong, ThemThuong } from "./nhan-vien-thuong";
 import { TrangThaiDocNhanVien } from "./nhan-vien-tien-cong-trang-thai";
 
 type SoTienCong = components["schemas"]["WageBook"];
 type DongTienCong = components["schemas"]["WageEntry"];
 
-// NV-16 (shop-facts §8.12 điểm 5, ADR-166): máy không tính tiền công. Khối chỉ bày nhịp trả và nguyên từng dòng sống chủ quán
+// NV-16 (shop-facts §8.12 điểm 5, ADR-166): chủ quán tự điền tiền công; máy chỉ gợi ý theo mức mỗi giờ (TQ3-22). Khối bày nhịp trả và nguyên từng dòng sống chủ quán
 // đã điền trong kỳ; lọc theo người là lọc, không cộng dòng thành tổng (cửa không có trường tổng).
 const nhipHien = (nhip: SoTienCong["people"][number]["pay_rhythm"]) => nhip === null ? "chưa đặt"
   : nhip === "theo_ngay" ? "theo ngày" : "theo tháng (thứ Bảy điền số của tuần)";
@@ -33,9 +35,10 @@ function SoTienCongNguoi({ so, nguoi }: { so: SoTienCong; nguoi: number }) {
 const cuoiThang = (thang: string) => { const [y, m] = thang.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
 const doiThang = (thang: string, buoc: number) => { const [y, m] = thang.split("-").map(Number); return new Date(Date.UTC(y, m - 1 + buoc, 1)).toISOString().slice(0, 7); };
 
-export function TienCong({ nguoi }: { nguoi: number }) {
+export function TienCong({ nguoi, ten = "người này" }: { nguoi: number; ten?: string }) {
   const id = useId();
   const [baoThuong, setBaoThuong] = useState("");
+  const [baoMuc, setBaoMuc] = useState("");
   const homNay = ngayVietNam(new Date());
   // Thưởng ghi hay sửa được cho ngày trả đã qua, nên phải xem được tháng cũ (T-563); mặc định là tháng này.
   const [thang, setThang] = useState(homNay.slice(0, 7));
@@ -49,6 +52,7 @@ export function TienCong({ nguoi }: { nguoi: number }) {
   const cong = useNgayCongTrongKy(from, to, nguoi);
   const khoan = useKhoanNhanVien(from, to, nguoi);
   const so = useSoTienCongTrongKy(from, to);
+  const muc = useMucGio();
   const soNgay = cong.data?.attendance_days.filter((o) => o.worker_person_id === nguoi && o.cancelled_at === null).length;
   return <section aria-labelledby={id} className="space-y-3">
     <h3 id={id} className="text-base font-semibold">Tiền công</h3>
@@ -67,8 +71,13 @@ export function TienCong({ nguoi }: { nguoi: number }) {
       <h4 className="font-medium">Sổ tiền công</h4>
       <TrangThaiDocNhanVien query={so} docLai={false} />
       {so.data && <SoTienCongNguoi so={so.data} nguoi={nguoi} />}
-      <p className="text-sm text-muted-foreground">Máy không tính tiền công; chủ quán tự điền từng ngày hoặc từng tuần theo nhịp trả của người.</p>
+      <p className="text-sm text-muted-foreground">Máy gợi ý từ giờ làm; chủ quán tự điền từng ngày hoặc từng tuần theo nhịp trả của người.</p>
       <a className={`${lienKetCham} text-primary underline underline-offset-4`} href="/chu-quan/hom-nay">Điền tiền công ở trang Hôm nay, khối Cuối buổi</a>
+    </section>
+    <section aria-label="Mức mỗi giờ" className="space-y-2">
+      <h4 className="font-medium">Mức mỗi giờ</h4>
+      {baoMuc && <p role="status">{baoMuc}</p>}
+      <MucGioCuaNguoi nguoi={nguoi} ten={ten} homNay={homNay} bao={setBaoMuc} />
     </section>
     <section aria-label="Tạm ứng và thưởng lễ Tết" className="space-y-3">
       {/* Đứng ngoài khối đọc: đổi sang tháng chưa đọc được vẫn phải thấy khoản đã lưu. */}
@@ -94,7 +103,7 @@ export function TienCong({ nguoi }: { nguoi: number }) {
       </div>}
     </section>
     <p className="text-sm text-muted-foreground">Tạm ứng do chủ quán duyệt; tạm ứng và thưởng lễ Tết lấy từ két bán hàng.</p>
-    <Button variant="outline" disabled={cong.isFetching || khoan.isFetching || so.isFetching}
-      onClick={() => { void cong.refetch(); void khoan.refetch(); void so.refetch(); }}>Đọc lại tiền công</Button>
+    <Button variant="outline" disabled={cong.isFetching || khoan.isFetching || so.isFetching || muc.isFetching}
+      onClick={() => { void cong.refetch(); void khoan.refetch(); void so.refetch(); void muc.refetch(); }}>Đọc lại tiền công</Button>
   </section>;
 }

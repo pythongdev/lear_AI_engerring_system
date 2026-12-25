@@ -226,6 +226,28 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     expect(ghi(calls)[0]).toMatchObject({ path: "/attendance-days", body: { worker_person_id: 3, work_date: NGAY } });
   });
 
+  it("TQ3-22: ghi giờ về một lời; sửa giờ đã ghi phải có lý do; giờ về sai gắn vào ô", async () => {
+    let daVe: string | null = null;
+    const calls = mo({ doc: (g) => g.path === "/attendance-days" ? { status: 200, body: { attendance_days: [{ ...congMai, left_at: daVe }] } } : undefined,
+      ghi: (g) => { if (g.path !== "/attendance-days/9/left-at") return undefined;
+        const { left_at } = g.body as { left_at: string };
+        if (left_at.includes("05:00")) return { status: 400, body: { code: "invalid_request", field: "left_at", message: "x" } };
+        daVe = left_at; return { status: 200, body: { ...congMai, left_at } }; } });
+    const n = await nganNguoi();
+    fireEvent.click(await n.findByRole("button", { name: "Ghi giờ về của Mai" }));
+    let form = await screen.findByRole("form", { name: "Ghi giờ về của Mai" });
+    expect(within(form).queryByLabelText("Lý do sửa")).toBeNull();
+    const o = within(form).getByLabelText("Giờ về");
+    fireEvent.change(o, { target: { value: "05:00" } }); fireEvent.submit(form);
+    expect((await within(form).findByText("Giờ về phải sau giờ đến, trong ngày làm và không ở sau bây giờ.")).id).toBe(o.getAttribute("aria-describedby"));
+    fireEvent.change(o, { target: { value: "11:12" } }); fireEvent.submit(form); fireEvent.submit(form);
+    fireEvent.click(await n.findByRole("button", { name: "Sửa giờ về của Mai" }));
+    form = await screen.findByRole("form", { name: "Sửa giờ về của Mai" });
+    fireEvent.submit(form);
+    expect(await within(form).findByText("Không được để trống.")).toBeTruthy();
+    expect(ghi(calls).map((g) => [g.method, g.path, g.body])).toEqual(["05:00", "11:12"].map((h) => ["PUT", "/attendance-days/9/left-at", { left_at: `${NGAY}T${h}:00+07:00` }]));
+  });
+
   it("Đã biết báo nghỉ: một lời ghi rồi đọc lại báo nghỉ", async () => {
     const calls = mo();
     const nut = await (await nganNguoi()).findByRole("button", { name: "Đã biết báo nghỉ của Hoa ngày 15/12/2026" });
@@ -299,6 +321,25 @@ describe("QLN-11 — giờ đến phía chủ quán", () => {
     const dau = ghi(calls).map((g) => (g.body as { submission_code: string }).submission_code);
     expect(new Set(dau).size).toBe(2);
     expect(screen.queryByRole("dialog", { name: "Gửi giờ đến" })).toBeNull();
+  });
+
+  it("TQ3-22: giờ về không bắt buộc, gửi kèm khi có; không sau giờ đến thì không gửi; nhắc lại giữ giờ về cũ", async () => {
+    const calls = mo({ doc: (g) => g.path === "/arrival-notices" ? { status: 200, body: { ...gioDen, arrival_notices: [tinGio({ leave_at: "2026-12-12T04:00:00Z" })] } } : undefined });
+    const n = await nganNguoi();
+    fireEvent.click(await n.findByRole("button", { name: "Nhắc lại giờ đến cho Hoa" }));
+    await waitFor(() => expect(ghi(calls)).toHaveLength(1));
+    expect(ghi(calls)[0].body).toMatchObject({ worker_person_id: 3, leave_at: "2026-12-12T04:00:00Z" });
+    fireEvent.click(await n.findByRole("button", { name: "Gửi giờ đến" }));
+    const hop = within(await screen.findByRole("dialog", { name: "Gửi giờ đến" }));
+    fireEvent.change(hop.getByLabelText("Giờ đến của Mai"), { target: { value: "05:30" } });
+    fireEvent.change(hop.getByLabelText("Giờ về của Mai"), { target: { value: "05:00" } });
+    fireEvent.click(hop.getByRole("button", { name: "Gửi cho 1 người" }));
+    expect(await hop.findByText("Giờ về phải sau giờ đến.")).toBeTruthy();
+    expect(ghi(calls)).toHaveLength(1);
+    fireEvent.change(hop.getByLabelText("Giờ về của Mai"), { target: { value: "11:00" } });
+    fireEvent.click(hop.getByRole("button", { name: "Gửi cho 1 người" }));
+    await waitFor(() => expect(ghi(calls)).toHaveLength(2));
+    expect(ghi(calls)[1].body).toMatchObject({ worker_person_id: 4, arrive_at: "2026-12-13T05:30:00+07:00", leave_at: "2026-12-13T11:00:00+07:00" });
   });
 
   it("mất phản hồi: báo chưa rõ, không gửi lại ngầm; Gửi lại dùng đúng dấu cũ cho đúng người", async () => {
@@ -554,6 +595,26 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
     expect(v.queryByRole("group", { name: "Tiền công — chủ quán tự điền" })).toBeNull();
     expect(screen.queryByText(/Tiền công hôm nay của/)).toBeNull();
     expect(doc(calls, "/wage-book")).toHaveLength(0);
+  });
+
+  it("TQ3-22: số gợi ý đứng cạnh ô điền, ô vẫn trống; thiếu mức thì có nút đặt mức, gửi đúng một lời", async () => {
+    const nguoiCong = (id: number, p: object) => ({ worker_person_id: id, worker_name: "", attendance_day_id: id, arrive_at: null, arrived_at: null, leave_at: null, left_at: null,
+      worked_minutes: null, overtime_minutes: null, hourly_rate_vnd: null, suggested_wage_vnd: null, is_provisional: false, recorded_wage: null, missing: [], ...p });
+    const calls = mo({ lucDoc: LUC.cuoi, doc: (g) => g.path === `/day-wages/${NGAY}` ? { status: 200, body: { work_date: NGAY, read_at: LUC.cuoi, suggested_total_vnd: 203000,
+      uncounted_count: 1, people: [nguoiCong(3, { worked_minutes: 348, hourly_rate_vnd: 35000, suggested_wage_vnd: 203000 }), nguoiCong(4, { missing: ["hourly_rate"] })] } } : undefined,
+    ghi: (g) => g.path === "/hourly-rates" ? { status: 201, body: { hourly_rate_id: 1, worker_name: "Mai", created_by_person_id: 1, created_at: LUC.cuoi, voided_at: null, ...(g.body as object) } } : undefined });
+    const v = await vungTien();
+    expect((await v.findByText("203.000đ")).parentElement!.textContent).toBe("Gợi ý 203.000đ · 5 giờ 48 phút, mỗi giờ 35.000đ");
+    expect((v.getByLabelText("Tiền công hôm nay của Hoa, đồng") as HTMLInputElement).value).toBe("");
+    expect(v.getByText("Chưa gợi ý được: chưa đặt mức giờ.")).toBeTruthy();
+    const truoc = doc(calls, `/day-wages/${NGAY}`).length;
+    const nut = v.getByRole("button", { name: "Đặt mức mỗi giờ của Mai" }); nut.focus(); fireEvent.click(nut);
+    const form = await screen.findByRole("form", { name: "Đặt mức mỗi giờ của Mai" });
+    fireEvent.change(within(form).getByLabelText("Mức mỗi giờ (đồng)"), { target: { value: "35.000" } });
+    fireEvent.submit(form); fireEvent.submit(form);
+    expect(await v.findByText("Đã đặt mức 35.000đ mỗi giờ của Mai từ 12/12/2026.")).toBeTruthy();
+    expect(ghi(calls).map((g) => [g.method, g.path, g.body])).toEqual([["POST", "/hourly-rates", { worker_person_id: 4, effective_date: NGAY, amount_vnd: 35000 }]]);
+    expect(doc(calls, `/day-wages/${NGAY}`).length).toBeGreaterThan(truoc);
   });
 
   it("số đã ghi chỉ hiện nguyên số backend, không còn ô điền; sửa gửi số mới kèm lý do", async () => {

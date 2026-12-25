@@ -5,6 +5,7 @@ import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { NganDay } from "@/components/shared/ngan-day";
 import type { OCong } from "./nhan-vien-cham-cong-du-lieu";
+import { NutGioVe } from "./gio-ve";
 import { FormHuyCong, TickChamCong } from "./nhan-vien-cham-cong-form";
 import { gioVietNam, ngayHien, vungCham, type HoSo } from "./nhan-vien-hien-thi";
 
@@ -20,19 +21,23 @@ export function NutOCong({ nguoi, o, huy = [], ngay, homNay, bao, chu, nhan, nut
   // Nhớ lúc mở ngày có ô sống hay chưa: đọc lại làm ngăn đổi từ tick sang huỷ (hay ngược lại) thì form cũ mất cùng lời báo.
   const [mo, setMo] = useState<{ coO: boolean } | null>(null);
   const [loiBao, setLoiBao] = useState("");
+  // Lời báo ghi giờ về đứng riêng: ô công vẫn sống nên form huỷ không mất, không báo trùng với lời báo của nó.
+  const [baoVe, setBaoVe] = useState("");
   const dong = () => setMo(null);
   const baoCaHai = (m: string) => { setLoiBao(m); bao(m); };
   const hom = ngay === homNay;
   return <>
     <Button type="button" variant={o ? "secondary" : "outline"} {...nut} className={cn("min-h-11 min-w-11 shrink-0 tabular-nums", nut?.className)} aria-label={nhan}
-      onClick={() => { baoCaHai(""); setMo({ coO: !!o }); }}>{chu}</Button>
+      onClick={() => { baoCaHai(""); setBaoVe(""); setMo({ coO: !!o }); }}>{chu}</Button>
     <NganDay open={!!mo} onOpenChange={(open) => { if (!open) dong(); }} className={vungCham} focusThay={focusThay}
       tieuDe={`${nguoi.display_name} · ${hom ? "hôm nay " : ""}${ngayHien(ngay)}`}>
       <div data-component="OCongHomNay" className="space-y-3">
         {loiBao && mo && mo.coO !== !!o && <p role="status">{loiBao}</p>}
+        {baoVe && <p role="status">{baoVe}</p>}
         {o && <>
-          <p className="font-medium">Có đi làm · {o.arrived_at ? `đến ${gioVietNam(o.arrived_at)}` : "không ghi giờ"}</p>
-          <p className="text-sm text-muted-foreground">Muốn sửa giờ đến, hãy huỷ ô công rồi tick lại.</p>
+          <p className="font-medium">Có đi làm · {o.arrived_at ? `đến ${gioVietNam(o.arrived_at)}` : "không ghi giờ"}{o.left_at && ` · về ${gioVietNam(o.left_at)}`}</p>
+          <p className="text-sm text-muted-foreground">Muốn sửa giờ đến, hãy huỷ ô công rồi tick lại và ghi lại giờ về.</p>
+          <NutGioVe o={o} ten={nguoi.display_name} bao={(m) => { setBaoVe(m); bao(m); }} />
         </>}
         {huy.length > 0 && <ul aria-label={`Ô công đã huỷ ngày ${ngayHien(ngay)}`} className="divide-y border-y">
           {huy.map((h) => <li key={h.attendance_day_id} className="py-3 text-sm">

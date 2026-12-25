@@ -66,13 +66,13 @@ export function BaBuoc({ ten, buoc }: { ten: string; buoc: Buoc[] }) {
   </li>)}</ul>;
 }
 /** Đầu thẻ: chữ cái tên, tên, giờ hẹn đến lấy từ tin giờ đến (chưa gửi thì không có giờ hẹn). */
-export function DauTheNguoi({ ten, hen }: { ten: string; hen: string | null }) {
+export function DauTheNguoi({ ten, hen, henVe }: { ten: string; hen: string | null; henVe?: string | null }) {
   const chu = (ten.trim().split(/\s+/).pop() ?? ten).charAt(0).toUpperCase();
   return <div className="flex items-center gap-3">
     <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted font-semibold">{chu}</span>
     <b className="min-w-0 flex-1 text-base">{ten}</b>
     {hen && <span className="text-right"><strong className="block text-xl tabular-nums">{hen}</strong>
-      <small className="text-sm text-muted-foreground">giờ hẹn đến</small></span>}
+      <small className="text-sm text-muted-foreground">giờ hẹn đến{henVe && `, về ${henVe}`}</small></span>}
   </div>;
 }
 

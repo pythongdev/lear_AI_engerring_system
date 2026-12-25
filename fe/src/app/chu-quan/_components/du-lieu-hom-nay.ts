@@ -187,7 +187,8 @@ export function useGuiGioDen() {
   const qc = useQueryClient();
   return {
     gui: (body: ThanGioDen) => call(api.POST("/arrival-notices", { body })),
-    docLai: () => qc.invalidateQueries({ queryKey: ["arrival-notices"] }),
+    // Giờ hẹn về vào phần tính tiền công gợi ý, nên đọc lại cả số ấy (TQ3-22).
+    docLai: () => qc.invalidateQueries({ predicate: (q) => ["arrival-notices", "day-wages"].includes(String(q.queryKey[0])) }),
   };
 }
 
@@ -195,6 +196,8 @@ export function useGuiGioDen() {
 export function tinSong(ds: TinGioDen[]) {
   return new Map(ds.filter((t) => t.replaced_at === null).map((t) => [t.worker_person_id, t]));
 }
+/** *05:30–11:00*, hoặc chỉ giờ đến khi tin không hẹn giờ về. */
+export const gioHen = (t: TinGioDen) => { const g = (m: string) => gioQuan.format(new Date(m)); return t.leave_at ? `${g(t.arrive_at)}–${g(t.leave_at)}` : g(t.arrive_at); };
 /** Giờ HH:mm nhập ở ô `time` → RFC 3339 giờ Việt Nam thuộc ngày làm (cùng cách của ô giờ đến ở form tick). */
 export const mocGioDen = (ngay: string, gio: string) => `${ngay}T${gio}:00+07:00`;
 
@@ -219,6 +222,7 @@ export function loiGioDen(failure: ApiFailure): string {
     case "invalid_request":
       if (failure.field === "work_date") return "Ngày này đã qua, không gửi giờ đến được.";
       if (failure.field === "arrive_at") return "Giờ đến chưa hợp lệ. Hãy kiểm tra lại giờ.";
+      if (failure.field === "leave_at") return "Giờ về phải sau giờ đến, trong cùng ngày.";
       return `Tin chưa đúng hình (ô ${failure.field ?? "không xác định"}).`;
     case "person_not_found": return "Không tìm thấy người này. Đã đọc lại.";
     case "submission_code_conflict": return "Dấu gửi đã dùng cho tin khác. Bấm Gửi để gửi lần mới.";
@@ -433,7 +437,7 @@ export function useNhipNgay(ngay: string | undefined) {
   });
 }
 
-// ---- QLN-14: sổ tiền công (ADR-166). Chủ quán tự điền; máy không tính, không cộng. Kỳ do cửa quyết theo nhịp trả. ----
+// ---- QLN-14: sổ tiền công (ADR-166). Chủ quán tự điền; máy chỉ gợi ý bên cạnh (TQ3-22), không tự ghi, không cộng. Kỳ do cửa quyết theo nhịp trả. ----
 export type SoTienCong = K["WageBook"];
 export type NguoiTraCong = K["PayRhythm"];
 export type DongTienCong = K["WageEntry"];
@@ -458,7 +462,7 @@ export function useSoTienCong(ngay: string | undefined, bat: boolean) {
 export function useSuaTienCong() {
   const api = useApi();
   const qc = useQueryClient();
-  const docLai = () => qc.invalidateQueries({ queryKey: ["wage-book"] });
+  const docLai = () => qc.invalidateQueries({ predicate: (q) => ["wage-book", "day-wages"].includes(String(q.queryKey[0])) });
   return {
     datNhip: async (person_id: number, pay_rhythm: NhipTra) => {
       const r = await call(api.PUT("/pay-rhythms/{person_id}", { params: { path: { person_id } }, body: { pay_rhythm } }));

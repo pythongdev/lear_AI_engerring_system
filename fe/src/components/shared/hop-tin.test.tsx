@@ -550,6 +550,14 @@ describe("QLN-11 — giờ đến trong hộp tin của người làm", () => {
     expect(goi.some((g) => g.path === "/arrival-notices")).toBe(false);
   });
 
+  it("TQ3-22: tin có giờ về thì hiện cả giờ về; tin không có thì chỉ giờ vào", async () => {
+    dung(<OChat khung="/tram" />, { phien: () => lan, gioDen: () => dsGio([tinGio({ leave_at: "2026-11-05T11:00:00+07:00" }),
+      tinGio({ arrival_notice_id: 22, work_date: "2026-11-06", arrive_at: "2026-11-06T06:00:00+07:00" })]) });
+    await moBang();
+    const tin = await within(await screen.findByRole("region", { name: "Giờ đến" })).findAllByText(/bạn vào lúc/);
+    expect(tin.map((t) => t.textContent)).toEqual(["Ngày 05/11/2026 bạn vào lúc 05:30, về lúc 11:00", "Ngày 06/11/2026 bạn vào lúc 06:00"]);
+  });
+
   it("tin đã bị thay: báo rõ và đọc lại, hiện tin mới", async () => {
     let lanDoc = 0;
     dung(<OChat khung="/quay" />, {

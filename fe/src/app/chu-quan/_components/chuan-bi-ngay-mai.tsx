@@ -11,7 +11,7 @@ import { NganDay } from "@/components/shared/ngan-day";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 import { loaiBan, type LoaiBan } from "./doanh-thu-ngay";
-import { phaTu, tenThu, tinSong, useBaoNghiSapToi, useNhipNgay, useTinGioDen, viecHomNay, type ViecNgay } from "./du-lieu-hom-nay";
+import { gioHen, phaTu, tenThu, tinSong, useBaoNghiSapToi, useNhipNgay, useTinGioDen, viecHomNay, type ViecNgay } from "./du-lieu-hom-nay";
 import { useViec } from "./du-lieu-giao-viec";
 import { useHoSoNhanVien } from "./du-lieu-nhan-vien";
 import { useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
@@ -111,7 +111,7 @@ export function ChuanBiNgayMai({ tongQuan, mo, doiMo }: { tongQuan: ReturnType<t
       <ul aria-label="Người làm ngày mai" className="divide-y">{nguoi.map((n) => {
         const tin = tinSong(gioDen.data?.arrival_notices ?? []).get(n.person_id);
         return <DongSo key={n.person_id} ten={n.display_name} so={nghiTrongDs.includes(n) ? <NhanKhoi kieu="danger">Báo nghỉ</NhanKhoi>
-          : tin ? `Hẹn ${gioPhut(tin.arrive_at)}` : gioDen.data ? "Chưa hẹn giờ" : "Chưa đọc được giờ hẹn"} />;
+          : tin ? `Hẹn ${gioHen(tin)}` : gioDen.data ? "Chưa hẹn giờ" : "Chưa đọc được giờ hẹn"} />;
       })}</ul>
       {nghiTrongDs.length > 0 && <p className="text-sm text-muted-foreground">Ai đứng thay là chủ quán quyết.</p>}
       <Link href="#con-nguoi" onClick={dong} className="inline-flex min-h-11 items-center underline underline-offset-4">Gửi giờ đến ở khối Con người</Link>

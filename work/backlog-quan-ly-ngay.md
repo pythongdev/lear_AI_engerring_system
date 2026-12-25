@@ -523,6 +523,14 @@ Cách chia đi qua cửa ghi `khoanchi/sua` vì Gate 1f chỉ cho mỗi ô một
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-04, thêm `fe/src/app/chu-quan/nhan-vien/`, `hom-nay.tsx`.
 
+**Đã làm 2026-12-25** (Claude viết, vì chủ repo giao phiên này viết code).
+
+| Acceptance | Bằng chứng |
+|---|---|
+| A1, A2 | `fe/src/app/chu-quan/con-nguoi.test.tsx` (bảng bốn cột, ngăn *Giờ làm và việc từng người*, nguồn lỗi) |
+| A3 | `hom-nay/hom-nay.test.tsx` (giờ hẹn về, giờ thực về, gợi ý cạnh ô mà ô vẫn trống, đặt mức) · `nhan-vien/nhan-vien-tien-cong.test.tsx` (mục *Mức mỗi giờ*) |
+| Ax-2, Ax-3 | Chromium 390 px, sáng và tối, đang bán và hết giờ: rộng 390, không tràn, điều khiển mới ≥ 44 px, đóng ngăn thì focus về đúng nút. Đo lại nút *Bỏ* và hai cột giờ sau lần nới cuối ở TQ3-16 |
+
 <a id="tq3-23"></a>
 ## TQ3-23 — *Tiền nguyên liệu* và *Lời lãi trong ngày*
 

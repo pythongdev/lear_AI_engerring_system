@@ -3,7 +3,7 @@
 // docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html). Chỉ khối có cửa backend; khối chờ backend chưa hiện,
 // không dựng giả. Mọi số là số backend trả — trình duyệt chỉ đếm dòng để ghép câu nhắc, không cộng tiền hay lượng.
 // T-551 (chủ repo 2026-12-24): bày theo bản thử docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html, dùng lại khối của
-// lane TQ3; khối *Lời lãi trong ngày* chờ backend (work/backlog-quan-ly-ngay.md). Bố trí trạm chỉ nhắc luật, không tên người (lời chủ repo 2026-12-11, §8.12 lượt bốn).
+// lane TQ3; khối *Lời lãi trong ngày* là TQ3-23 (work/backlog-quan-ly-ngay.md). Bố trí trạm chỉ nhắc luật, không tên người (lời chủ repo 2026-12-11, §8.12 lượt bốn).
 
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
@@ -30,6 +30,7 @@ import { GhiNhanh, GhiNhanhCuoiBuoi } from "./ghi-nhanh";
 import { NhacNhanh } from "./nhac-nhanh";
 import { GioCoKhach } from "./nhip-ngay";
 import { BaoGioDen, HopGuiGioDen, TrangThaiGioDen } from "./gio-den";
+import { NutGioVe } from "./gio-ve";
 import { ThoiTietHomNay } from "./thoi-tiet";
 import { ConNguoi } from "./con-nguoi";
 import { DauTrang } from "./dau-trang-ngay";
@@ -239,7 +240,7 @@ function NguoiLam({ ngay, hoSo, cong, gioDen, baoNghi }: {
         const o = c.attendance_days.find((x) => x.worker_person_id === n.person_id && x.cancelled_at === null && x.work_date === ngay);
         const tin = tinNgay.get(n.person_id);
         return <li key={n.person_id} data-component="TheNguoi" className="space-y-3 rounded-xl border p-3">
-          <DauTheNguoi ten={n.display_name} hen={tin ? gioVietNam(tin.arrive_at) : null} />
+          <DauTheNguoi ten={n.display_name} hen={tin ? gioVietNam(tin.arrive_at) : null} henVe={tin?.leave_at ? gioVietNam(tin.leave_at) : null} />
           <BaBuoc ten={n.display_name} buoc={cacBuoc(tin, o)} />
           <div className="flex flex-wrap gap-2 [&>*]:flex-1">
             {gioDen.data && <TrangThaiGioDen ten={n.display_name} ngay={ngay} tin={tin} bao={bao} chiNut />}
@@ -250,6 +251,8 @@ function NguoiLam({ ngay, hoSo, cong, gioDen, baoNghi }: {
                 onCheckedChange={(c) => { bao(""); setMo(c === true ? n.person_id : null); }} />Có đi làm
             </label>
           </div>
+          {o && <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
+            <span>{o.left_at ? `Về lúc ${gioVietNam(o.left_at)}` : "Chưa ghi giờ về"}</span><NutGioVe o={o} ten={n.display_name} bao={bao} /></div>}
           {o && <p id={`huy-${n.person_id}`} className="text-sm text-muted-foreground">Huỷ tick cần ghi chú — ở trang Nhân viên.</p>}
           {!o && mo === n.person_id && <TickChamCong nguoi={n.person_id} ten={n.display_name} ngay={ngay} bao={bao} dong={() => setMo(null)} />}
         </li>;

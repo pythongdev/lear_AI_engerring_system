@@ -255,7 +255,7 @@ describe("NV2-03 — nút công và ngăn ô công hôm nay", () => {
     const { sent } = moTrang({ "POST /attendance-days/1/cancellation": () => ({ status: 200, body: cong(1, 3, null, "2026-12-05T18:40:00Z") }) });
     fireEvent.click(await screen.findByRole("button", { name: "Ô công hôm nay Hoa: ✓ 00:15" }));
     expect(ngan().getByText("Có đi làm · đến 00:15")).toBeTruthy();
-    expect(ngan().getByText("Muốn sửa giờ đến, hãy huỷ ô công rồi tick lại.")).toBeTruthy();
+    expect(ngan().getByText("Muốn sửa giờ đến, hãy huỷ ô công rồi tick lại và ghi lại giờ về.")).toBeTruthy();
     expect(ngan().queryByRole("button", { name: "Bây giờ" })).toBeNull();
     fireEvent.submit(ngan().getByRole("form"));
     expect(await ngan().findByText("Không được để trống.")).toBeTruthy();

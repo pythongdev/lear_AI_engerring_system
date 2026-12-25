@@ -1,7 +1,7 @@
 "use client";
 // QLN-14 (work/backlog_done/backlog-quan-ly-ngay.md): khối *Cuối buổi* — các bước đóng ngày (`ThuTuDongNgay`) và tiền công (`TraLuong`)
 // theo bản thiết kế docs/product/4-fe/thiet_ke/styke/quan-ly-ngay-ui-ux-pro-max.html. Dấu *xong* chỉ ở bước có số backend;
-// bước chưa có cửa đọc chỉ dẫn tới màn làm. Tiền công là sổ chủ quán tự điền (ADR-166): máy không tính, không cộng, chỉ hiện
+// bước chưa có cửa đọc chỉ dẫn tới màn làm. Tiền công là sổ chủ quán tự điền (ADR-166): máy gợi ý từ giờ làm ở bên cạnh (TQ3-22), không tự điền, không cộng, chỉ hiện
 // nguyên số đã ghi; kỳ do cửa quyết theo nhịp trả. Ghi xong chỉ làm mất hiệu lực rồi đọc lại (ADR-102 điểm 2).
 
 import Link from "next/link";
@@ -18,6 +18,8 @@ import {
   coODienHomNay, dongCuaNguoi, loiDocHomNay, loiTienCong, thuCua, useSuaTienCong, useSoTienCong,
   type DongTienCong, type NguoiTraCong, type SoTienCong,
 } from "./du-lieu-hom-nay";
+import { chuThieu, thoiLuong, useGioCongNgay, type CongNguoi } from "./du-lieu-cong-ngay";
+import { NutDatMuc } from "./muc-gio";
 import { ngayHien } from "./nhan-vien-hien-thi";
 
 export type BuocDong = { ma: string; nd: string; sub: string; den: string; xong: boolean | null };
@@ -72,29 +74,45 @@ function useLamMot() {
       if (r.ok) { xong?.(); setBao(chu); } else setLoi(loiTienCong(r.failure));
     } finally { chot.current = false; setDang(false); }
   }
-  return { lam, dang, bao, loi, setLoi };
+  return { lam, dang, bao, setBao, loi, setLoi };
 }
 type LamMot = ReturnType<typeof useLamMot>;
 
 /** Phần tiền công — chỉ khi phiên là chủ quán (người gọi quyết `laChuQuan`; backend vẫn chặn cửa bằng owner_only). */
 export function TraLuong({ ngayBan, laChuQuan }: { ngayBan: string; laChuQuan: boolean }) {
   const q = useSoTienCong(ngayBan, laChuQuan);
+  const gio = useGioCongNgay(ngayBan, laChuQuan);
   const l = useLamMot();
   const tieuDe = useId();
   if (!laChuQuan) return null;
   return <div role="group" aria-labelledby={tieuDe} data-component="TraLuong" className="space-y-2 pt-2">
     <h3 id={tieuDe} className="text-base font-semibold">Tiền công — chủ quán tự điền</h3>
-    <p className="text-sm text-muted-foreground">Máy không tính tiền công; chỉ nhắc điền và giữ số chủ quán ghi.</p>
+    <p className="text-sm text-muted-foreground">Máy gợi ý từ giờ làm, chủ quán điền số. Máy không tự điền.</p>
     {l.loi && <p role="alert" className="text-sm text-destructive">{l.loi}</p>}
     {l.bao && <p role="status" className="text-sm">{l.bao}</p>}
     {q.isPending && q.fetchStatus !== "idle" && <p role="status" className="text-sm text-muted-foreground">Đang đọc sổ tiền công…</p>}
     {q.isError && <p role="alert" className="text-sm">Chưa đọc được sổ tiền công. {loiDocHomNay(q.error)}</p>}
+    {gio.isError && <p role="alert" className="text-sm">Chưa đọc được tiền công gợi ý. Vẫn điền số được.</p>}
     {q.data && (q.data.people.length === 0 ? <p>Chưa có người làm.</p>
-      : <ul className="divide-y">{q.data.people.map((p) => <DongNguoi key={p.person_id} p={p} ngay={ngayBan} so={q.data} l={l} />)}</ul>)}
+      : <ul className="divide-y">{q.data.people.map((p) => <DongNguoi key={p.person_id} p={p} ngay={ngayBan} so={q.data} l={l} n={gio.data?.people.find((x) => x.worker_person_id === p.person_id)} coGio={!!gio.data} />)}</ul>)}
   </div>;
 }
 
-function DongNguoi({ p, ngay, so, l }: { p: NguoiTraCong; ngay: string; so: SoTienCong; l: LamMot }) {
+/** Số máy gợi ý đứng cạnh ô điền; ô luôn trống tới khi chủ quán gõ (I-051). */
+function GoiY({ p, n, ngay, l }: { p: NguoiTraCong; n: CongNguoi | undefined; ngay: string; l: LamMot }) {
+  const tuan = p.pay_rhythm === "theo_thang";
+  return <div className="space-y-2">
+    {!n || n.attendance_day_id === null ? <p className="text-sm text-muted-foreground">Chưa tick có đi làm hôm nay, nên chưa có số gợi ý.</p>
+      : n.suggested_wage_vnd === null ? <p className="text-sm">Chưa gợi ý được: {chuThieu(n)}.</p>
+        : <p className="text-sm">{tuan ? "Gợi ý riêng hôm nay" : "Gợi ý"} <b className="tabular-nums">{tien(n.suggested_wage_vnd)}</b>
+          <span className="text-muted-foreground"> · {thoiLuong(n.worked_minutes!)}, mỗi giờ {tien(n.hourly_rate_vnd!)}{n.is_provisional && ", tạm tính tới giờ hẹn về"}</span></p>}
+    {n && n.attendance_day_id !== null && n.hourly_rate_vnd === null && <NutDatMuc nguoi={p.person_id} ten={p.display_name} ngay={ngay} bao={l.setBao} />}
+  </div>;
+}
+
+function DongNguoi({ p, ngay, so, l, n, coGio }: {
+  p: NguoiTraCong; ngay: string; so: SoTienCong; l: LamMot; n: CongNguoi | undefined; coGio: boolean;
+}) {
   const dong = dongCuaNguoi(so, p.person_id, ngay);
   const ten = p.display_name;
   let mo: string;
@@ -114,7 +132,7 @@ function DongNguoi({ p, ngay, so, l }: { p: NguoiTraCong; ngay: string; so: SoTi
         onClick={() => void l.lam((s) => s.datNhip(p.person_id, "theo_thang"), `Đã đặt ${ten} trả theo tháng.`)}>Trả theo tháng</Button>
     </div>
       : dong ? <DaGhi dong={dong} ten={ten} l={l} />
-        : coODienHomNay(p.pay_rhythm, ngay) && <ODien p={p} ngay={ngay} l={l} />}
+        : coODienHomNay(p.pay_rhythm, ngay) && <>{coGio && <GoiY p={p} n={n} ngay={ngay} l={l} />}<ODien p={p} ngay={ngay} l={l} /></>}
   </li>;
 }
 

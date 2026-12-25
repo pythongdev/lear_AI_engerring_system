@@ -1,5 +1,5 @@
 "use client";
-// QLN-11: tin giờ đến trong `HopTin` của người làm — ngày, giờ vào và nút *Xác nhận* (ADR-160). Xác nhận không ghi ô có đi làm.
+// QLN-11: tin giờ đến trong `HopTin` của người làm — ngày, giờ vào, giờ về nếu quán hẹn (TQ3-22) và nút *Xác nhận* (ADR-160). Xác nhận không ghi ô có đi làm.
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ export function GioDenCuaToi({ personId, mo }: { personId: number; mo: boolean }
     {tin.data && (tin.data.arrival_notices.length === 0 ? <p>Chưa có giờ đến nào chủ quán gửi.</p>
       : <ul aria-label="Tin giờ đến" className="space-y-3">{tin.data.arrival_notices.map((t) => <li key={t.arrival_notice_id}
         className="space-y-1 rounded border p-3">
-        <p>Ngày {ngay(t.work_date)} bạn vào lúc <strong>{gio(t.arrive_at)}</strong></p>
+        <p>Ngày {ngay(t.work_date)} bạn vào lúc <strong>{gio(t.arrive_at)}</strong>{t.leave_at && <>, về lúc <strong>{gio(t.leave_at)}</strong></>}</p>
         <p className="text-sm">Từ chủ quán · gửi {gio(t.sent_at)}</p>
         {t.confirmed_at ? <p>Đã xác nhận lúc {gio(t.confirmed_at)}</p>
           : <Button type="button" className="min-h-11" disabled={dangGui !== null}
