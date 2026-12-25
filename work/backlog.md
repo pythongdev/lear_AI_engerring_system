@@ -98,7 +98,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-10)
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
-- [ ] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561)
+- [ ] T-574 **`clean-up.sh --apply` có thể gỡ worktree mang commit chưa nhập khi repo có một worktree `--orphan`** — L2 · Opus medium (xoá không lấy lại được), làm được ngay, mở 2026-12-25 từ lượt duyệt T-561 · [chi tiết](#t-574)
 - [ ] T-567 **Backend chưa có cửa Google cho người làm và cửa tự gắn Google** — L2 · Opus high (BE + hợp đồng), test trước, sau T-566, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-567)
 - [ ] T-568 **Trang đăng nhập nhân viên chưa có nút Google, người làm chưa tự gắn được Google** — L1 · Sonnet high (FE), sau T-565, T-567, ADR-183, mở 2026-12-25 ở T-548 · [chi tiết](#t-568)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
@@ -109,6 +109,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 - [x] HNG-06 **Khối *Lời lãi* mở hai ngăn bày lại thứ đã có ở khối trên** — L1 · Sonnet medium (FE), sau HNG-05, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-06)
 - [x] HNG-05 **Bàn đang ăn, tiền bán và giờ đông nằm rải ở bốn khối** — L1 · Sonnet high (FE), sau HNG-04, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-05)
+- [x] T-561 **104 worktree đã lưu đủ nội dung vẫn không dọn được, vì `clean-up.sh` chỉ gợi ý gõ tay từng lệnh** — L2 · Opus high (xoá không lấy lại được), sau T-558, mở 2026-12-24 từ báo cáo scripts · [chi tiết](#t-561); **xong 2026-12-25**: `--apply-drafts`, ADR-185
 - [x] HNG-04 **Tick có đi làm phải mở ngăn mà nhắc ở ba khối; tiền công một người nằm ở hai khối** — L1 · Sonnet high (FE), sau HNG-03, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-04)
 - [x] HNG-03 **Việc *phải mua nguyên liệu* nhắc ở bốn khối, xem đủ lượng và tiền phải mở ngăn** — L1 · Sonnet high (FE), sau HNG-02, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-03)
 - [x] HNG-02 **Khối gập lại thì chưa có chỗ nào luôn thấy khối nào đang có việc** — L1 · Sonnet high (FE), sau HNG-01, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-02)
@@ -851,6 +852,29 @@ chưa ở đâu khác* (102 worktree) và cách `--apply` đang chạy.
 - A3 — Không bao giờ gỡ: worktree có nội dung chưa ở đâu khác, đang khoá, có file riêng git bỏ qua (`.dev/`, `.env`), hay mới dùng trong 24 giờ. Mỗi điều một ca test, trong repo tạm.
 - A4 — Không có terminal thì thoát 2 và không xoá gì; test.
 - A5 — Người không viết đã duyệt diff (L2). Phiên không chạy lựa chọn này trên repo thật; đưa lệnh cho chủ repo.
+
+**Kết quả** (2026-12-25, Claude, worktree `../lean_wt/T-561`, nhánh `T-561`; ADR-185):
+- Con số 104 đã cũ: hôm nay nhóm này trống, vì chủ repo đã gỡ tay 17 cái cuối bằng `git worktree remove --force`. Lựa chọn mới dành cho những lần sau.
+- A1 — `--apply-drafts`, chữ xác nhận `NHAP`; ca 12 của `scripts/clean-up.test.sh`, gồm cả `--apply` không đụng tới nhóm.
+- A2 — Ca 13: chín worktree đổi chín kiểu giữa lúc in và lúc gõ, cả chín được giữ và nêu tên. Ca 14: mất danh sách object, hay nhánh chung lùi lại giữa chừng, thì coi như chưa lưu.
+- A3 — Ca 12, 13: nội dung chưa ở đâu khác, đang khoá, có `.env`, mới dùng, và thêm file nháp vừa đổi hay vừa xoá, commit chưa nhập, liên kết mềm, cờ `skip-worktree`, rebase dở, submodule, worktree lồng.
+- A4 — Ca 12: thoát 2, không đổi gì.
+- 22 ca đỏ trên script cũ. Phá script mười lăm kiểu trên bản sao, kiểu nào cũng có ca đỏ.
+- A5 — Subagent `duyet` duyệt lần một: xoá, đổi tên, đổi quyền file vừa làm vẫn bị gỡ, cùng vài lỗ nhẹ của `--force`; đã sửa và thêm ca. Lần hai: `! lệnh | grep -q` dưới `pipefail` trả lời ngược khi danh sách dài, nên file mang cờ `skip-worktree` lọt ở repo cỡ thật; đã sửa, ca 16 dựng 4.000 file. Lần ba: đạt A1–A5, một điểm nhẹ khi đĩa đầy cũng đã sửa. Lỗi có sẵn của `--apply` mà lượt duyệt tìm ra: T-574.
+
+<a id="t-574"></a>
+### T-574 — `clean-up.sh --apply` không được coi worktree chưa nhập là đã nhập
+
+**Vì sao.** Worktree tạo bằng `git worktree add --orphan` mà chưa có commit thì `HEAD` toàn số 0. Dòng `ahead=` của `scripts/clean-up.sh` đưa số ấy vào `git rev-list --stdin`, lệnh hỏng, lỗi bị nuốt ở
+`2>/dev/null`, danh sách *chưa nhập* rỗng, nên mọi worktree và nhánh bị coi là đã nhập. Worktree sạch có `HEAD` rời mang commit chưa nhập khi ấy vào nhóm dọn được, và `git worktree remove` không chặn: mất commit. Subagent `duyet`
+tìm ra khi duyệt T-561, Claude dựng lại 2026-12-25 trong repo tạm, có ca đối chứng. Repo thật hiện không có worktree nào như vậy.
+
+**Được sửa:** `scripts/clean-up.sh`, `scripts/clean-up.test.sh`.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Có worktree `--orphan` chưa commit thì worktree `HEAD` rời mang commit chưa nhập vẫn ở nhóm *chưa nhập vào nhánh chung*, và `--apply` giữ nó. Test đỏ trên script cũ.
+- A2 — `git rev-list` hỏng vì bất cứ lý do gì thì script dừng, thoát 2, không in danh sách dọn được. Test.
+- A3 — Người không viết đã duyệt diff (L2).
 
 <a id="t-562"></a>
 ### T-562 — File `.env` và khoá riêng không vào được commit

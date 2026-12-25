@@ -31,7 +31,7 @@ rõ ra. Muốn biết một script làm gì chi tiết hơn thì đọc header c
 | `./scripts/gate-stamp.sh summary head` | Phần nào của bản ở `HEAD` đã kiểm, phần nào chưa. | Trước khi nhập nhánh hay push. |
 | `./scripts/check-scope.sh --list` | Mọi file scope đang có và task của nó. | Khi brief cảnh báo scope không ở *In Progress*. |
 | `./scripts/next-id.sh` | Mã `T` · `ADR` · `F` · `U` kế tiếp chưa ai dùng, nhìn cả nhánh và worktree chưa nhập; thêm `--take T` thì giữ chỗ luôn. | Trước khi mở việc, ghi quyết định, finding hay câu hỏi mới. |
-| `./scripts/clean-up.sh` | In worktree, nhánh, file scope đã xong việc, và lý do giữ những cái còn lại (`--all` nêu đủ tên); thêm `--apply` thì hỏi một câu rồi dọn. | Khi muốn trả lại đĩa; chỉ chủ repo gõ `--apply`. |
+| `./scripts/clean-up.sh` | In worktree, nhánh, file scope đã xong việc, và lý do giữ những cái còn lại (`--all` nêu đủ tên); thêm `--apply` thì hỏi một câu rồi dọn; `--apply-drafts` gỡ worktree chỉ còn bản nháp đã có đủ trong lịch sử. | Khi muốn trả lại đĩa; chỉ chủ repo gõ hai lựa chọn ấy. |
 | `./scripts/archive-done.sh` | In việc sẽ chuyển từ *In Progress* sang *Done*; thêm `--apply` thì làm thật. | Khi *In Progress* dài ra. |
 | `./scripts/reconcile.sh` | Bộ đối chiếu bất biến trên một database thật. | Sau khi đóng quán. |
 | `./scripts/e2e.sh` | Dựng database, backend, frontend riêng, chạy ba luồng chính trên trình duyệt thật rồi gỡ sạch; không nằm trong `gate.sh`. Cần Docker; lần đầu cài playwright trong `e2e/`. | Trước khi nhập việc chạm luồng gọi món, giao hàng, thu tiền, đối soát. |

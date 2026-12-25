@@ -11129,3 +11129,33 @@ mai* không còn. `fe/src/app/chu-quan/canh-bao.test.tsx` thành phép kiểm ch
 
 **Applies to:** `T-571` · `HNG-01`…`HNG-10` (`work/backlog-quan-ly-hom-nay-gon.md`) · ADR-152 · ADR-175 · ADR-176 · ADR-182 · `docs/product/4-fe/01-khung-fe.md` §1,
 §2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.
+
+## ADR-185 — `clean-up.sh --apply-drafts` được gỡ worktree bằng `--force`, vì script tự xét lại ngay trước khi gỡ
+
+**Status:** **Đã chốt** 2026-12-25 (Claude Code viết ở `T-561`, mức **L2**; chủ repo giao việc). Thay lời hứa *lệnh dọn không bao giờ kèm
+`--force`* ở header của `scripts/clean-up.sh` (T-538). Lời hứa ấy còn nguyên với `--apply`.
+
+**Context:** Worktree của việc nhập bằng patch còn thay đổi chưa commit, dù mọi nội dung đã có trong lịch sử nhánh chung. Git không gỡ worktree như vậy nếu
+thiếu `--force`. Script chỉ gợi ý gõ tay từng lệnh: ngày 2026-12-24 nhóm này có 104 worktree. Tới 2026-12-25 nhóm trống; 17 cái cuối chủ repo gỡ bằng một
+vòng lặp `git worktree remove --force` tự gõ, không có bước nào xét lại.
+
+**Decision:**
+1. **Một lựa chọn riêng, một chữ xác nhận riêng.** `--apply-drafts` chỉ gỡ nhóm này và hỏi chữ `NHAP`. `--apply` hỏi `XOA` và không đụng tới nhóm.
+2. **Xét lại thay cho git.** `--force` bỏ mất lớp chặn của git, nên ngay trước khi gỡ từng worktree, script xét lại nó từ đầu bằng đúng phép đã xếp nó vào nhóm.
+   Script cũng so tên và quyền các file đang đổi với lúc in danh sách. Khác đi thì giữ và nêu tên.
+3. **Nhóm hẹp hơn trước.** Worktree có file riêng git bỏ qua, mới dùng trong 24 giờ, hay có file nháp vừa đổi, vừa xoá trong 24 giờ thì
+   không còn thuộc nhóm. Đang rebase dở, có submodule, có worktree khác nằm lồng bên trong cũng vậy: đó là những thứ `--force` không chặn giúp.
+4. **Không chứng minh được thì coi như chưa lưu.** Lệnh git hỏng, mất danh sách object gặp liên kết mềm hay file mang cờ `skip-worktree`, `assume-unchanged` đều làm worktree được giữ. Trước đó `in_history`
+   trả lời *đã có* khi mất danh sách; vô hại lúc câu trả lời chỉ để in, không còn vô hại khi nó cho phép xoá.
+5. **Chỉ gỡ worktree, giữ nhánh.** Nhánh đã nhập thì lần `--apply` sau dọn.
+
+**Why:** bản nháp đã có đủ trong lịch sử thì bỏ đi không mất gì, và vòng lặp gõ tay nguy hiểm hơn một lệnh biết dừng khi file vừa đổi.
+
+**Rejected alternatives:** *gộp nhóm vào `--apply`* — người quen gõ `XOA` sẽ gỡ cả thứ git đang từ chối; *trả file về `HEAD` rồi gỡ không `--force`* — cũng là
+bỏ thay đổi, chỉ khác là qua hai bước; *in sẵn một khối lệnh để dán* — khối ấy cũ đi giữa lúc in và lúc dán.
+
+**Consequences:** giữa lần xét lại và lệnh gỡ vẫn còn một khoảng dưới một giây mà script không canh được. Chỉ nội dung file được bảo toàn: đổi quyền chạy, đổi tên hay
+xoá file chưa commit thì mất cùng worktree. Đổi tên, xoá trong 24 giờ qua thì được giữ; đổi quyền không để lại dấu giờ nên chỉ được giữ nếu làm sau lúc in danh sách.
+Như với `--apply`, commit chỉ còn trong reflog của một `HEAD` rời hay ở `refs/worktree/*`, và file đặt trong thư mục dựng lại được (`build/`, `.next/`…) không được canh.
+
+**Applies to:** `scripts/clean-up.sh` · `scripts/clean-up.test.sh` ca 12–15 · `CLAUDE.md` §6 · `T-538` · `T-558` · `T-561`.

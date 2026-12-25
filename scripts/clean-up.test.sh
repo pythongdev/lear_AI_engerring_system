@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test cho scripts/clean-up.sh (T-538). Chạy tay: ./scripts/clean-up.test.sh
+# Test cho scripts/clean-up.sh (T-538, T-561). Chạy tay: ./scripts/clean-up.test.sh
 # Mọi repo, nhánh, worktree và file scope bị dọn ở đây đều do chính test dựng trong thư mục tạm.
 
 set -uo pipefail
@@ -38,14 +38,14 @@ age() { # age <tên> — coi như ba ngày không ai động tới
 age_branch() {
   touch -t "$OLD" "$R/.git/logs/refs/heads/$1" "$R/.git/refs/heads/$1"
 }
-apply() { # apply <chữ gõ vào> — chạy --apply trong một terminal giả
-  (cd "$R" && ANSWER="$1" python3 - "$SCRIPT" <<'PY'
-import os, pty, sys
+apply() { # apply <chữ gõ vào> [lựa chọn] [lệnh chạy sau khi danh sách in xong, trước khi gõ] — trong một terminal giả
+  (cd "$R" && ANSWER="$1" HOOK="${3:-}" python3 - "$SCRIPT" "${2:---apply}" <<'PY'
+import os, pty, subprocess, sys
 pid, fd = pty.fork()
 if pid == 0:
-    os.execvp("bash", ["bash", sys.argv[1], "--apply"])
-os.write(fd, (os.environ["ANSWER"] + "\n").encode())
+    os.execvp("bash", ["bash", sys.argv[1], sys.argv[2]])
 out = b""
+asked = False
 while True:
     try:
         chunk = os.read(fd, 4096)
@@ -54,11 +54,29 @@ while True:
     if not chunk:
         break
     out += chunk
+    if not asked and "rồi Enter".encode() in out:
+        asked = True
+        if os.environ["HOOK"]:
+            subprocess.run(["bash", "-c", os.environ["HOOK"]], check=True)
+        os.write(fd, (os.environ["ANSWER"] + "\n").encode())
 _, status = os.waitpid(pid, 0)
 sys.stdout.write(out.decode("utf-8", "replace").replace("\r", ""))
 sys.exit(os.WEXITSTATUS(status))
 PY
   )
+}
+nhap() { # nhap <tên>... — worktree còn sửa dở, nhưng nội dung ấy đã có trong lịch sử nhánh chung; ba ngày không ai động tới
+  local w
+  for w in "$@"; do
+    wt "$w"
+    echo nền > "$TMP/wt/$w/a.txt"
+    touch -t "$OLD" "$TMP/wt/$w/a.txt"
+    age "$w"
+  done
+}
+con() { # con <tên>... — những tên còn worktree
+  local w
+  for w in "$@"; do [ ! -d "$TMP/wt/$w" ] || printf '%s ' "$w"; done | sed 's/ $//'
 }
 
 echo "[test] clean-up.sh"
@@ -94,6 +112,7 @@ touch "$TMP/wt/sach/fe/node_modules/x" "$TMP/wt/sach/fe/.next/x" "$TMP/wt/dev/fe
 echo sửa >> "$TMP/wt/sach-sua/a.txt"
 echo mới > "$TMP/wt/chuatrack/moi.txt"
 echo bản-đã-nhập > "$TMP/wt/dalay/a.txt"                  # cùng nội dung với commit đã nhập
+touch -t "$OLD" "$TMP/wt/dalay/a.txt"
 echo chỉ-có-trong-index > "$TMP/wt/staged/b.txt"; git -C "$TMP/wt/staged" add b.txt
 echo nền > "$TMP/wt/staged/b.txt"                         # trên đĩa đã trả về bản cũ, index thì chưa
 git -C "$TMP/wt/chuanhap" commit -q --allow-empty -m "việc chưa nhập"
@@ -197,6 +216,125 @@ has "11 nhánh do mục mất thư mục giữ thì chưa hứa dọn" "do một
 out="$(apply XOA)"
 has "11 không còn gì dọn được thì nói thế" "Không có gì để dọn." "$out"
 eq "11 không đổi gì" "$before" "$(state)"
+
+# 12 — bản nháp đã có đủ trong lịch sử: chỉ --apply-drafts gỡ, và chỉ những cái không vướng điều nào khác (T-561)
+VUONG="nhap-xoa nhap-an nhap-rebase nhap-module nhap-long"
+# shellcheck disable=SC2086
+nhap nhap-a nhap-b nhap-khoa nhap-rieng nhap-moi nhap-moi-file nhap-chuanhap nhap-lien-ket $VUONG
+git -C "$R" worktree lock "$TMP/wt/nhap-khoa"
+echo khoá-bí-mật > "$TMP/wt/nhap-rieng/.env"
+git -C "$TMP/wt/nhap-chuanhap" commit -q --allow-empty -m "việc chưa nhập, còn bản nháp"
+ln -s a.txt "$TMP/wt/nhap-lien-ket/lien-ket"              # hash-object đọc file đích, không đọc chính liên kết
+touch -h -t "$OLD" "$TMP/wt/nhap-lien-ket/lien-ket"
+gd() { git -C "$TMP/wt/$1" rev-parse --absolute-git-dir; }
+rm "$TMP/wt/nhap-xoa/fe/trang.txt"                        # vừa xoá: chỉ thư mục fe đổi giờ
+git -C "$TMP/wt/nhap-an" update-index --skip-worktree b.txt; echo chỉ-ở-đây > "$TMP/wt/nhap-an/b.txt"
+mkdir "$(gd nhap-rebase)/rebase-merge" "$(gd nhap-module)/modules"
+git -C "$R" worktree add -q --detach "$TMP/wt/nhap-long/node_modules/con" chung
+# shellcheck disable=SC2086
+for w in nhap-chuanhap nhap-lien-ket nhap-rieng $VUONG; do age "$w"; done
+touch "$(git -C "$TMP/wt/nhap-moi" rev-parse --absolute-git-dir)/index"
+touch "$TMP/wt/nhap-moi-file/a.txt"                       # chỉ file ấy vừa đổi, thư mục và index thì cũ
+listed() { printf '%s\n' "$out" | sed -n 's/^  \(.*wt\/[^ ]*\)  (nhánh .*/\1/p' | sed 's/.*wt\///' | tr '\n' ' ' | sed 's/ $//'; }
+
+before="$(state)"
+out="$(cd "$R" && printf 'NHAP\n' | bash "$SCRIPT" --apply-drafts 2>&1)"; rc=$?
+eq "12 --apply-drafts không có terminal: thoát 2" 2 "$rc"
+has "12 --apply-drafts không có terminal: nói vì sao" "chỉ chạy khi có người ngồi ở terminal" "$out"
+eq "12 --apply-drafts không có terminal: không đổi gì" "$before" "$(state)"
+
+out="$(cd "$R" && bash "$SCRIPT" 2>&1)"
+w="$(block 'WORKTREE dọn được')"
+has "12 bản liệt kê nêu đúng nhóm" "giữ 3 — còn thay đổi chưa commit, mọi nội dung đã có trong lịch sử: wt/dalay, wt/nhap-a, wt/nhap-b" "$w"
+has "12 bản liệt kê chỉ sang --apply-drafts" "./scripts/clean-up.sh --apply-drafts" "$w"
+has "12 bản nháp có file riêng: nói rõ" "có file riêng git bỏ qua" "$(printf '%s\n' "$w" | grep 'wt/nhap-rieng \[.env\]')"
+has "12 vừa xoá file: nêu file" "wt/nhap-xoa [fe/trang.txt]" "$w"
+has "12 file mang cờ giấu thay đổi: coi như chưa lưu" "wt/nhap-an" "$(printf '%s\n' "$w" | grep 'chưa ở đâu khác')"
+has "12 rebase dở" "đang dở một lệnh git: wt/nhap-rebase [rebase-merge]" "$w"
+has "12 submodule" "có submodule: wt/nhap-module" "$w"
+has "12 worktree lồng" "có worktree khác nằm bên trong: wt/nhap-long" "$w"
+out="$(apply XOA)"
+has "12 --apply không coi nhóm này là dọn được" "Không có gì để dọn." "$out"
+eq "12 --apply không đổi gì" "$before" "$(state)"
+
+out="$(apply XOA --apply-drafts)"
+eq "12 danh sách chỉ có worktree được phép gỡ, đủ tên" "dalay nhap-a nhap-b" "$(listed)"
+has "12 nêu số lượng" "để gỡ 3 worktree" "$out"
+has "12 gõ XOA không phải chữ xác nhận của lựa chọn này" "Không xoá gì." "$out"
+eq "12 gõ XOA: không đổi gì" "$before" "$(state)"
+
+# 13 — mỗi worktree đổi một kiểu sau khi danh sách đã in, trước khi người ta gõ xác nhận
+DOI="doi-noidung doi-file doi-khoa doi-rieng doi-commit doi-sach doi-xoa doi-ten doi-quyen"
+# shellcheck disable=SC2086
+nhap $DOI
+out="$(apply NHAP --apply-drafts "
+  cd '$TMP/wt' && echo vừa-gõ-thêm >> doi-noidung/a.txt && touch doi-file/a.txt &&
+  git -C '$R' worktree lock '$TMP/wt/doi-khoa' && echo bí-mật > doi-rieng/.env &&
+  git -C doi-commit commit -q --allow-empty -m 'vừa commit thêm' && git -C doi-sach checkout -q -- a.txt &&
+  rm doi-xoa/fe/trang.txt && mv doi-ten/fe/trang.txt doi-ten/fe/moi.txt && chmod +x doi-quyen/a.txt &&
+  touch -t $OLD doi-xoa/fe doi-ten/fe doi-ten/fe/moi.txt")"; rc=$?
+has "13 lúc in thì cả mười hai cái còn được phép" "để gỡ 12 worktree" "$out"
+# shellcheck disable=SC2086
+eq "13 đổi sau khi in thì giữ" "$DOI" "$(con $DOI)"
+for t in xoa ten quyen; do has "13 vừa đổi kiểu $t, giờ của file và thư mục vẫn cũ" "wt/doi-$t — vừa đổi sau khi in danh sách" "$out"; done
+has "13 nội dung vừa đổi: nêu tên và lý do" "wt/doi-noidung — còn thay đổi chưa commit, có nội dung chưa ở đâu khác" "$out"
+has "13 file vừa đổi" "wt/doi-file — mới dùng trong 24 giờ" "$out"
+has "13 vừa bị khoá" "wt/doi-khoa — đang khoá" "$out"
+has "13 vừa có file riêng" "wt/doi-rieng — có file riêng git bỏ qua [.env]" "$out"
+has "13 vừa có commit mới" "wt/doi-commit — còn thay đổi chưa commit, có nội dung chưa ở đâu khác" "$out"
+has "13 không còn là bản nháp" "wt/doi-sach — " "$out"
+eq "13 nội dung vừa gõ còn nguyên" "vừa-gõ-thêm" "$(tail -1 "$TMP/wt/doi-noidung/a.txt")"
+has "13 báo số gỡ và số giữ" "đã gỡ 3 worktree, giữ lại 9" "$out"
+eq "13 có cái bị giữ thì thoát 1" 1 "$rc"
+eq "13 gỡ đúng ba cái đã in và không đổi" "" "$(con dalay nhap-a nhap-b)"
+KHAC="nhap-khoa nhap-rieng nhap-moi nhap-moi-file nhap-chuanhap nhap-lien-ket $VUONG chuatrack sach-sua staged"
+# shellcheck disable=SC2086
+eq "13 không đụng cái không có trong danh sách" "$KHAC" "$(con $KHAC)"
+eq "13 nhánh của worktree vừa gỡ còn nguyên" "dalay nhap-a nhap-b" \
+  "$(git -C "$R" for-each-ref --format='%(refname:short)' refs/heads/dalay refs/heads/nhap-a refs/heads/nhap-b | tr '\n' ' ' | sed 's/ $//')"
+
+# 14 — không chứng minh được nội dung đã lưu thì coi như chưa lưu
+nhap hong
+judge() { CLEAN_UP_BLOBS="$1" bash "$SCRIPT" --xet-worktree "1	$2	-	$(git -C "$TMP/wt/$2" rev-parse HEAD)	$TMP/wt/$2" 2>/dev/null | cut -f5; }
+git -C "$R" rev-list --objects chung | cut -d' ' -f1 | LC_ALL=C sort -u > "$TMP/blobs"
+eq "14 có danh sách object: nhận ra bản nháp đã lưu" "còn thay đổi chưa commit, mọi nội dung đã có trong lịch sử" "$(judge "$TMP/blobs" hong)"
+eq "14 mất danh sách object: coi như chưa lưu" "còn thay đổi chưa commit, có nội dung chưa ở đâu khác" "$(judge "$TMP/khong-co" hong)"
+
+git -C "$R" worktree lock "$TMP/wt/hong"
+
+# Nhánh chung lùi lại trong lúc câu hỏi còn nằm đó: nội dung chỉ có ở commit vừa bỏ thì không còn là đã lưu
+wt lui
+echo chỉ-có-ở-commit-cuối > "$R/a.txt"; git -C "$R" commit -qm "sắp bị bỏ" a.txt
+echo chỉ-có-ở-commit-cuối > "$TMP/wt/lui/a.txt"; touch -t "$OLD" "$TMP/wt/lui/a.txt"; age lui
+out="$(apply NHAP --apply-drafts "git -C '$R' reset -q --soft HEAD~1")"
+has "14 lịch sử lùi lại giữa chừng thì giữ" "wt/lui — còn thay đổi chưa commit, có nội dung chưa ở đâu khác" "$out"
+git -C "$R" worktree unlock "$TMP/wt/hong"
+
+out="$(apply NHAP --apply-drafts)"
+has "15 gỡ hết thì báo đủ" "đã gỡ 1 worktree, giữ lại 0" "$out"
+out="$(apply NHAP --apply-drafts)"; rc=$?
+has "15 không còn cái nào thì nói thế" "Không có worktree nào thuộc nhóm này." "$out"
+eq "15 không còn cái nào: thoát 0" 0 "$rc"
+
+# 16 — repo cỡ thật: danh sách file dài hơn bộ đệm của đường ống, file mang cờ đứng đầu danh sách
+mkdir "$R/nhieu"
+(cd "$R/nhieu" && seq -f 'ten-file-du-dai-de-danh-sach-vuot-bo-dem-%05g' 1 4000 | xargs touch)
+git -C "$R" add nhieu; git -C "$R" commit -qm "nhiều file" -- nhieu
+nhap lon lon-sach lon-cu lon-rieng lon-module
+git -C "$R" rev-list --objects chung | cut -d' ' -f1 | LC_ALL=C sort -u > "$TMP/blobs"
+git -C "$TMP/wt/lon" update-index --skip-worktree .gitignore; echo chỉ-ở-đây >> "$TMP/wt/lon/.gitignore"
+touch -t "$OLD" "$TMP/wt/lon-cu/b.txt"                    # cùng nội dung, khác giờ: git diff thường tự ghi lại index
+echo bí-mật > "$TMP/wt/lon-rieng/.env"
+git -C "$TMP/wt/lon-module" update-index --add --cacheinfo "160000,$(git -C "$R" rev-parse chung),mo-dun"
+for w in lon lon-cu lon-rieng lon-module; do age "$w"; done
+CHUA='còn thay đổi chưa commit, có nội dung chưa ở đâu khác'; DA='còn thay đổi chưa commit, mọi nội dung đã có trong lịch sử'
+eq "16 không cờ nào: vẫn là bản nháp đã lưu" "$DA" "$(judge "$TMP/blobs" lon-sach)"
+eq "16 file mang cờ đứng đầu danh sách dài: coi như chưa lưu" "$CHUA" "$(judge "$TMP/blobs" lon)"
+eq "16 không ghi được file tạm: vẫn không cho qua" "$CHUA" "$(trap '' XFSZ; ulimit -f 200; judge "$TMP/blobs" lon)"
+eq "16 xét không ghi lại index" "$DA" "$(judge "$TMP/blobs" lon-cu)"
+eq "16 submodule chỉ có trong index: giữ" "$CHUA" "$(judge "$TMP/blobs" lon-module)"
+git -C "$R" config status.showUntrackedFiles no
+eq "16 git được đặt không nêu file chưa track: vẫn thấy .env" "có file riêng git bỏ qua" "$(judge "$TMP/blobs" lon-rieng)"
 
 if [ "$fails" -ne 0 ]; then
   echo "clean-up.test: FAIL ($fails ca)"

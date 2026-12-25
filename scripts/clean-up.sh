@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Worktree, nhánh và file scope đã xong việc: liệt kê, và dọn khi chủ repo gõ lệnh (T-538). Mặc định CHỈ IN.
+# Worktree, nhánh và file scope đã xong việc: liệt kê, và dọn khi chủ repo gõ lệnh (T-538, T-561). Mặc định CHỈ IN.
 #
 # Chạy tay:  ./scripts/clean-up.sh            in cái dọn được, cái giữ lại và vì sao giữ
 #            ./scripts/clean-up.sh --all      như trên, nêu đủ tên thay vì tám ví dụ mỗi lý do
 #            ./scripts/clean-up.sh --apply    in lại danh sách, hỏi một câu ở terminal, gõ XOA thì mới dọn
+#            ./scripts/clean-up.sh --apply-drafts   gỡ các worktree chỉ còn bản nháp đã có đủ trong lịch sử, gõ NHAP thì mới gỡ
 #
 # VÌ SAO CÓ: ngày 2026-12-23 repo có 303 worktree, 266 nhánh, 304 file scope, gần hết của việc đã nhập. Không phiên AI
 # nào được xoá (CLAUDE.md §6); hook post-commit chỉ in lệnh gỡ cho từng việc, và không ai gõ hết từng ấy lệnh.
@@ -17,12 +18,18 @@
 #               hay worktree cùng tên · không file nào đang đổi khớp pattern của nó · để yên đủ 24 giờ.
 #   "Nhánh chung" là nhánh đang mở ở thư mục chính của repo. Nhánh ấy, main và master không bao giờ vào danh sách.
 #   Số giờ đổi được bằng CLEAN_UP_HOURS.
-#   Worktree còn thay đổi thì không bao giờ vào danh sách dọn, nhưng được chia hai: mọi nội dung của nó đã có trong lịch
-#   sử nhánh chung (bản nháp của việc đã nhập bằng patch, bỏ đi không mất gì), hoặc còn thứ chưa có ở đâu khác.
+#   Worktree còn thay đổi thì không bao giờ vào danh sách của --apply, nhưng được chia hai: mọi nội dung của nó đã có
+#   trong lịch sử nhánh chung (bản nháp của việc đã nhập bằng patch, bỏ đi không mất gì), hoặc còn thứ chưa có ở đâu khác.
+#   Nhóm đầu gỡ được bằng --apply-drafts khi đủ mọi điều còn lại của một worktree dọn được, và thêm: các file nháp cùng
+#   thư mục chứa chúng để yên đủ 24 giờ · không rebase, merge dở · không submodule · không worktree khác nằm lồng bên trong.
+#   Nhánh của nó ở lại cho lần --apply sau. Nhóm sau không lựa chọn nào gỡ.
 #
 # HAI LỚP CHẶN KHI DỌN
-#   - --apply đòi có người ở terminal. Phiên AI không có terminal, nên nó chỉ xem được danh sách.
-#   - Lệnh dọn không bao giờ kèm --force, nên git tự từ chối worktree hay nhánh vừa đổi sau khi danh sách được in.
+#   - --apply và --apply-drafts đòi có người ở terminal. Phiên AI không có terminal, nên nó chỉ xem được danh sách.
+#   - --apply không bao giờ kèm --force, nên git tự từ chối worktree hay nhánh vừa đổi sau khi danh sách được in.
+#   - --apply-drafts phải kèm --force, git không chặn giúp nữa (ADR-185). Vì vậy ngay trước khi gỡ từng cái, script xét
+#     lại nó từ đầu bằng đúng phép đã xếp nó vào nhóm, và so tên, quyền các file đang đổi với lúc in danh sách; khác đi
+#     thì giữ và nêu tên. Một --force không gỡ được worktree đang khoá.
 
 set -uo pipefail
 
@@ -44,13 +51,24 @@ recent() { # recent <đường dẫn>... — có cái nào đổi trong HOURS gi
 }
 
 # Mọi nội dung chưa commit ở worktree $1 (file trên đĩa và bản trong index) đã có trong lịch sử nhánh chung chưa.
-# $CLEAN_UP_BLOBS là danh sách object đã xếp thứ tự. File nào git không băm được thì coi như chưa có.
+# $CLEAN_UP_BLOBS là danh sách object đã xếp thứ tự. Không chứng minh được thì coi như chưa có: lệnh git hỏng, mất danh
+# sách, file git không băm được, liên kết mềm (git băm file nó trỏ tới), submodule, file mang cờ giấu thay đổi.
+# Để lại tên mọi file đang đổi, kể cả file đã xoá, ở $DRAFT_FILES.
 in_history() {
-  local g=(git --no-optional-locks -c core.quotePath=false -C "$1") files hashes staged
-  files="$({ "${g[@]}" diff --name-only --diff-filter=d HEAD; "${g[@]}" ls-files --others --exclude-standard; } 2>/dev/null | sort -u | grep .)"
+  local g=(git --no-optional-locks -c core.quotePath=false -c diff.autoRefreshIndex=false -C "$1") files hashes staged f
+  [ -s "${CLEAN_UP_BLOBS:-}" ] || return 1
+  files="$({ "${g[@]}" diff --name-only --diff-filter=d HEAD && "${g[@]}" ls-files --others --exclude-standard; } 2>/dev/null)" || return 1
+  staged="$("${g[@]}" diff-index --cached --diff-filter=d HEAD 2>/dev/null)" || return 1
+  DRAFT_FILES="$files"$'\n'"$("${g[@]}" diff --name-only --no-renames --diff-filter=D HEAD 2>/dev/null)" || return 1
+  # Đếm bằng grep -c, không dùng grep -q hay <<<: grep -q thoát sớm làm hỏng ống dài, <<< cần file tạm; cả hai lúc hỏng đều
+  # thành "không thấy". Đếm thì hỏng là khác 0, nên worktree được giữ.
+  f="$("${g[@]}" ls-files -v -s 2>/dev/null)" || return 1
+  [ "$(printf '%s\n' "$f" | LC_ALL=C grep -cE '^([a-zS] |. 160000 )')" = 0 ] || return 1
+  files="$(printf '%s\n' "$files" | sort -u | grep .)"
+  while IFS= read -r f; do [ ! -L "$1/$f" ] || return 1; done < <(printf '%s\n' "$files")
   hashes="$(printf '%s\n' "$files" | grep . | "${g[@]}" hash-object --stdin-paths 2>/dev/null)"
   [ "$(printf '%s\n' "$hashes" | grep -c .)" -eq "$(printf '%s\n' "$files" | grep -c .)" ] || return 1
-  staged="$("${g[@]}" diff-index --cached --diff-filter=d HEAD 2>/dev/null | awk '{ print $4 }')"
+  staged="$(printf '%s\n' "$staged" | awk '{ print $4 }')"
   [ -z "$(printf '%s\n%s\n' "$hashes" "$staged" | grep . | LC_ALL=C sort -u | LC_ALL=C comm -23 - "$CLEAN_UP_BLOBS")" ]
 }
 
@@ -62,12 +80,12 @@ if [ "${1:-}" = "--xet-worktree" ]; then
   # Mất thư mục thì mục này chỉ còn giữ commit. Commit đã nhập thì bỏ được; chưa nhập thì bỏ là mất commit ấy.
   [ -d "$path" ] || { [ "$merged" = "1" ] && say mat; say giu "$LOST" "$(git log -1 --format='%h %s' "$sha" 2>/dev/null)"; }
   [ "$locked" = "-" ] || say giu "đang khoá"
-  out="$(git --no-optional-locks -C "$path" -c core.quotePath=false status --porcelain --ignored 2>/dev/null)" \
+  out="$(git --no-optional-locks -C "$path" -c core.quotePath=false -c status.showUntrackedFiles=normal status --porcelain --ignored 2>/dev/null)" \
     || say giu "git không đọc được"
   n="$(printf '%s\n' "$out" | grep -v '^!!' | grep -c .)"
+  DRAFT_FILES=""
   if [ "$n" -gt 0 ]; then
-    [ "$merged" = "1" ] && in_history "$path" && say giu "$SAVED"
-    say giu "còn thay đổi chưa commit, có nội dung chưa ở đâu khác"
+    { [ "$merged" = "1" ] && in_history "$path"; } || say giu "còn thay đổi chưa commit, có nội dung chưa ở đâu khác"
   fi
   [ "$merged" = "1" ] || say giu "chưa nhập vào nhánh chung"
   private="$(printf '%s\n' "$out" | sed -n 's/^!! //p' | tr -d '"' | grep -vE "$REGEN" | head -1)"
@@ -75,6 +93,21 @@ if [ "${1:-}" = "--xet-worktree" ]; then
   gd="$(git -C "$path" rev-parse --absolute-git-dir 2>/dev/null)" || say giu "git không đọc được"
   ! recent "$gd/logs/HEAD" "$gd/HEAD" "$gd/index" "$path" "$path/fe/.next" "$path"/work/scope/*.txt \
     || say giu "mới dùng trong $HOURS giờ"
+  if [ "$n" -gt 0 ]; then
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      d="$path/$f"   # xoá hay đổi tên một file chỉ đổi giờ của thư mục chứa nó
+      while d="${d%/*}"; [ ! -d "$d" ]; do :; done
+      ! recent "$path/$f" "$d" || say giu "mới dùng trong $HOURS giờ" "$f"
+    done < <(printf '%s\n' "$DRAFT_FILES")
+    for f in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
+      [ ! -e "$gd/$f" ] || say giu "đang dở một lệnh git" "$f"
+    done
+    [ ! -d "$gd/modules" ] || say giu "có submodule"
+    list="$(git worktree list --porcelain)" || say giu "git không đọc được"
+    [ "$(printf '%s\n' "$list" | grep -cF "worktree $path/")" = 0 ] || say giu "có worktree khác nằm bên trong"
+    say giu "$SAVED"
+  fi
   say don
 fi
 if [ "${1:-}" = "--xet-scope" ]; then
@@ -98,15 +131,17 @@ if [ "${1:-}" = "--xet-scope" ]; then
 fi
 
 APPLY=0
+DRAFTS=0
 SHOWN=8
 case "${1:-}" in
   "") ;;
   --all) SHOWN=100000 ;;
   --apply) APPLY=1 ;;
-  *) echo 'Cách dùng: ./scripts/clean-up.sh [--all | --apply]' >&2; exit 2 ;;
+  --apply-drafts) DRAFTS=1 ;;
+  *) echo 'Cách dùng: ./scripts/clean-up.sh [--all | --apply | --apply-drafts]' >&2; exit 2 ;;
 esac
-if [ "$APPLY" -eq 1 ] && { [ ! -t 0 ] || [ ! -t 1 ]; }; then
-  echo 'clean-up: --apply chỉ chạy khi có người ngồi ở terminal. Chưa xoá gì.' >&2
+if [ "$((APPLY + DRAFTS))" -gt 0 ] && { [ ! -t 0 ] || [ ! -t 1 ]; }; then
+  echo "clean-up: $1 chỉ chạy khi có người ngồi ở terminal. Chưa xoá gì." >&2
   exit 2
 fi
 
@@ -120,14 +155,17 @@ target="$(git symbolic-ref --quiet --short HEAD)" || {
 common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
 
 # --- Worktree ---------------------------------------------------------------------------------------------------------
-list="$(git worktree list --porcelain | awk '
+worktrees() { # mỗi worktree trừ thư mục chính một dòng: commit · nhánh · khoá · đường dẫn
+  git worktree list --porcelain | awk '
   /^worktree / { path = substr($0, 10); sha = ""; branch = "-"; locked = "-" }
   /^HEAD /     { sha = $2 }
   /^branch /   { branch = $2; sub(/^refs\/heads\//, "", branch) }
   /^locked/    { locked = "khoa" }
   /^$/ && path != "" { print sha "\t" branch "\t" locked "\t" path; path = "" }
   END { if (path != "") print sha "\t" branch "\t" locked "\t" path }
-' | tail -n +2)"
+' | tail -n +2
+}
+list="$(worktrees)"
 # Commit chưa nằm trong nhánh chung, trong số mọi đầu nhánh và đầu worktree.
 ahead="$({ printf '%s\n' "$list" | cut -f1 | grep .; git for-each-ref --format='%(objectname)' refs/heads; printf '^%s\n' "$target"; } |
   git rev-list --stdin 2>/dev/null)"
@@ -135,7 +173,8 @@ ahead="$({ printf '%s\n' "$list" | cut -f1 | grep .; git for-each-ref --format='
 CLEAN_UP_BLOBS="$(mktemp)" || exit 2
 export CLEAN_UP_BLOBS
 trap 'rm -f "$CLEAN_UP_BLOBS"' EXIT
-git rev-list --objects "$target" | cut -d' ' -f1 | LC_ALL=C sort -u > "$CLEAN_UP_BLOBS"
+save_blobs() { git rev-list --objects "$target" | cut -d' ' -f1 | LC_ALL=C sort -u > "$CLEAN_UP_BLOBS"; }
+save_blobs
 
 judged="$(
   printf '%s\n' "$list" | HERE="$here" awk -F'\t' '
@@ -145,6 +184,57 @@ judged="$(
     CLEAN_UP_HOURS="$HOURS" xargs -0 -n1 -P "$JOBS" bash "$SELF" --xet-worktree
 )"
 [ "$here" = "$main" ] || judged="$judged"$'\n'"W	giu	$here	$(git -C "$here" symbolic-ref --quiet --short HEAD || echo -)	đang đứng ở đây"
+
+short() { sed "s|$(dirname "$main")/||g; s|$HOME/|~/|g"; }
+
+# --- Gỡ worktree chỉ còn bản nháp đã lưu (--apply-drafts): chỉ tới đây khi có người ở terminal -------------------------
+judge_again() { # judge_again <đường dẫn> — kết luận lúc này về một worktree, cùng dạng với một dòng của $judged
+  local sha branch locked path merged=0
+  IFS=$'\t' read -r sha branch locked path < <(worktrees | WANT="$1" awk -F'\t' '$4 == ENVIRON["WANT"]') || return 1
+  git merge-base --is-ancestor "$sha" "$target" 2>/dev/null && merged=1
+  CLEAN_UP_HOURS="$HOURS" bash "$SELF" --xet-worktree "$merged"$'\t'"$branch"$'\t'"$locked"$'\t'"$sha"$'\t'"$path" < /dev/null
+}
+shape() { # shape <đường dẫn> — tên, trạng thái và quyền của mọi file đang đổi; nội dung thì in_history lo
+  local g=(git --no-optional-locks -c diff.autoRefreshIndex=false -C "$1")
+  { "${g[@]}" status --porcelain -uall && "${g[@]}" diff --raw --no-renames HEAD; } 2>/dev/null | cksum
+}
+if [ "$DRAFTS" -eq 1 ]; then
+  drafts="$(printf '%s\n' "$judged" | awk -F'\t' -v saved="$SAVED" '$1 == "W" && $5 == saved' | sort -t'	' -k3,3)"
+  n="$(printf '%s\n' "$drafts" | grep -c .)"
+  if [ "$n" -eq 0 ]; then
+    echo 'Không có worktree nào thuộc nhóm này.'
+    exit 0
+  fi
+  shapes=()
+  while IFS=$'\t' read -r _ _ path _; do shapes+=("$(shape "$path")"); done <<< "$drafts"
+  printf 'WORKTREE %s: %s\n' "$SAVED" "$n"
+  printf '%s\n' "$drafts" | awk -F'\t' '{ printf "  %s%s\n", $3, ($4 != "-" ? "  (nhánh " $4 ")" : "") }' | short
+  printf '\nThay đổi chưa commit trong các worktree này sẽ mất; nội dung của chúng vẫn tìm được trong lịch sử %s.\n' "$target"
+  printf 'Gõ NHAP rồi Enter để gỡ %s worktree; gõ gì khác thì thôi: ' "$n"
+  IFS= read -r answer
+  if [ "$answer" != "NHAP" ]; then
+    echo 'Không xoá gì.'
+    exit 0
+  fi
+  save_blobs   # người ta có thể để câu hỏi nằm đó hàng giờ
+  removed=0
+  i=-1
+  while IFS=$'\t' read -r _ _ path _; do
+    i=$((i + 1))
+    IFS=$'\t' read -r _ now _ _ why detail < <(judge_again "$path")
+    if [ "${why:-}" = "$SAVED" ] && [ "$(shape "$path")" != "${shapes[$i]}" ]; then
+      why='vừa đổi sau khi in danh sách'
+    elif [ "${now:-}" = "giu" ] && [ "${why:-}" = "$SAVED" ]; then
+      git worktree remove --force -- "$path" < /dev/null && { removed=$((removed + 1)); continue; }
+      why='git từ chối gỡ'; detail=''
+    fi
+    [ "${now:-}" != "don" ] || why='không còn thay đổi nào, để --apply dọn'
+    printf '  giữ %s — %s%s\n' "$path" "${why:-không còn trong danh sách của git}" "${detail:+ [$detail]}" | short
+  done <<< "$drafts"
+  printf 'Xong: đã gỡ %s worktree, giữ lại %s.\n' "$removed" "$((n - removed))"
+  [ "$removed" -eq "$n" ]
+  exit
+fi
 
 # `git worktree prune` bỏ mọi mục mất thư mục một lượt, không chọn được. Còn một mục chưa nhập thì không gọi nó, và nhánh
 # do các mục ấy giữ cũng chưa xoá được.
@@ -212,7 +302,6 @@ fi
 all="$(printf '%s\n%s\n%s\n' "$judged" "$branches" "$scopes" | grep . | sort -t'	' -k1,1 -k3,3)"
 pick() { printf '%s\n' "$all" | awk -F'\t' -v t="$1" -v g="$2" '$1 == t && $2 == g'; }
 count() { pick "$1" "$2" | grep -c .; }
-short() { sed "s|$(dirname "$main")/||g; s|$HOME/|~/|g"; }
 
 show() { # show <loại> <tiêu đề khi dọn được>
   local n
@@ -235,8 +324,8 @@ if [ "$gone" -gt 0 ] && [ "$lost" -gt 0 ]; then
 elif [ "$gone" -gt 0 ]; then
   printf '  và %s mục trỏ tới thư mục không còn tồn tại (git worktree prune)\n' "$gone"
 fi
-if pick W giu | grep -qF "$SAVED"; then
-  printf '  (nhóm "mọi nội dung đã có trong lịch sử" bỏ được bằng tay: git worktree remove --force <đường dẫn>; đủ tên: --all)\n'
+if grep -qF "	$SAVED	" <<< "$judged"; then
+  printf '  (nhóm "mọi nội dung đã có trong lịch sử": chủ repo gỡ bằng ./scripts/clean-up.sh --apply-drafts, có hỏi lại)\n'
 fi
 show B "NHÁNH dọn được"
 show S "FILE SCOPE dọn được"
