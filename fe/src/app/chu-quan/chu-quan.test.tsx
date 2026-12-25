@@ -47,7 +47,7 @@ describe("khung chủ quán", () => {
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
     const muc = within(nav).getAllByRole("link");
-    expect(muc.map((m) => m.getAttribute("aria-label") ?? m.textContent)).toEqual(["Quản lý hôm nay", "Vận hành", "Tổng kết"]);
+    expect(muc.map((m) => m.getAttribute("aria-label") ?? m.textContent)).toEqual(["Quản lý hôm nay", "Vận hành", "Tổng kết", "Khoản chi"]);
     expect(muc[0].getAttribute("href")).toBe("/chu-quan/hom-nay");
     expect(muc[0].getAttribute("aria-current")).toBe("page");
     expect(within(nav).getAllByRole("button").map((n) => n.textContent)).toEqual(["Trang khác"]);
@@ -100,7 +100,7 @@ describe("khung chủ quán", () => {
     expect(nhanVien.getAttribute("aria-current")).toBe("page");
   });
 
-  // T-572 A2: ở mọi trang đúng một trong bốn ô nổi; trang trong bảng thì ô *Trang khác* ghi tên trang ấy.
+  // T-572 A2: ở mọi trang đúng một trong năm ô nổi; trang trong bảng thì ô *Trang khác* ghi tên trang ấy.
   it.each(mucChuQuan.map((m) => [m.nhan, m.route, m.nhom] as const))("%s: đúng một ô nổi", async (nhan, route, nhom) => {
     duongDan = route;
     moKhung(200, phien(true));
@@ -122,7 +122,7 @@ describe("khung chủ quán", () => {
     expect(within(nav).getAllByRole("link").filter((m) => m.getAttribute("aria-current") === "page")).toEqual([muc]);
   });
 
-  it("Trang khác mở đủ ba nhóm, mỗi nhóm đúng các trang", async () => {
+  it("Trang khác mở đủ hai nhóm, mỗi nhóm đúng các trang", async () => {
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation", { name: "Trang chủ quán" });
     const nut = moTrangKhac(nav);
@@ -130,7 +130,6 @@ describe("khung chủ quán", () => {
     for (const [ten, cacTrang] of [
       ["Bán hàng", ["Sản phẩm", "Menu & giá", "Danh mục", "Combo", "Topping"]],
       ["Nhân sự", ["Nhân viên", "Giao việc", "Đào tạo"]],
-      ["Kho & chi", ["Khoản chi"]],
     ] as const) {
       expect(within(within(nav).getByRole("list", { name: ten })).getAllByRole("link").map((m) => m.textContent)).toEqual(cacTrang);
     }
@@ -152,7 +151,7 @@ describe("khung chủ quán", () => {
     const nut = moTrangKhac(nav);
     fireEvent.click(nav.querySelector("[data-lop-phu]")!);
     expect(nut.getAttribute("aria-expanded")).toBe("false");
-    expect(within(nav).getAllByRole("link")).toHaveLength(3);
+    expect(within(nav).getAllByRole("link")).toHaveLength(4);
   });
 
   it("Escape, bấm ngoài và chọn trang đều thu nhóm", async () => {
@@ -193,6 +192,7 @@ describe("khung chủ quán", () => {
       { nhan: "Quản lý hôm nay", route: "/chu-quan/hom-nay", nhom: "truc_tiep" },
       { nhan: "Vận hành", route: "/chu-quan/van-hanh", nhom: "truc_tiep" },
       { nhan: "Tổng kết", route: "/chu-quan/tong-ket", nhom: "truc_tiep" },
+      { nhan: "Khoản chi", route: "/chu-quan/khoan-chi", nhom: "truc_tiep" },
       { nhan: "Sản phẩm", route: "/chu-quan/san-pham", nhom: "ban_hang" },
       { nhan: "Menu & giá", route: "/chu-quan/menu-gia", nhom: "ban_hang" },
       { nhan: "Danh mục", route: "/chu-quan/danh-muc", nhom: "ban_hang" },
@@ -200,7 +200,6 @@ describe("khung chủ quán", () => {
       { nhan: "Topping", route: "/chu-quan/topping", nhom: "ban_hang" },
       { nhan: "Nhân viên", route: "/chu-quan/nhan-vien", nhom: "nhan_su" },
       { nhan: "Giao việc", route: "/chu-quan/giao-viec", nhom: "nhan_su" },
-      { nhan: "Khoản chi", route: "/chu-quan/khoan-chi", nhom: "kho_chi" },
       { nhan: "Đào tạo", route: "/chu-quan/dao-tao", nhom: "nhan_su" },
     ]);
     expect(routeThieuTrang(mucChuQuan)).toEqual([]);

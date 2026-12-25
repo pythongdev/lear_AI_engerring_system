@@ -117,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-573 **Khoản chi còn nằm trong bảng *Trang khác*, mở phải bấm hai lần** — L1 (FE dùng chung, owner FE) · Opus high, Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-573); **xong 2026-12-25**: năm ô, *Khoản chi* đứng thứ tư
 - [x] T-572 **Thanh điều hướng chủ quán xuống hai hàng, khó thấy đang ở trang nào, cuộn xuống là mất** — L1 (FE dùng chung, owner FE) · Opus high, Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-572); **xong 2026-12-25**: thanh bốn ô ở đáy điện thoại, trang đang mở là ô nền đặc
 - [x] HNG-01 **Mười bốn khối của Quản lý hôm nay mở hết, muốn làm một việc phải cuộn qua mười ba khối khác** — L1 · Sonnet high (FE), làm được ngay, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog-quan-ly-hom-nay-gon.md#hng-01)
 - [x] T-571 **Bản mẫu Quản lý hôm nay sáu khối đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-571); **xong 2026-12-25**: ADR-184, sổ `work/backlog-quan-ly-hom-nay-gon.md`, mười bước HNG-01…HNG-10 ở Ready
@@ -240,6 +241,24 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-573"></a>
+### T-573 — Khoản chi thành ô riêng trên thanh điều hướng chủ quán
+
+**Vì sao.** Chủ repo 2026-12-25, sau khi nhận thanh bốn ô của T-572: *"đưa Khoản chi ra thành một ô riêng"*. Đứng thứ tư, trước *Trang khác*, là Claude xếp.
+Nhóm *Kho & chi* hết trang nên bỏ khỏi bảng.
+
+**Acceptance** (viết 2026-12-25):
+- A1 — Năm ô một hàng ở 320, 360, 390 và 1280 px, không cuộn ngang, chỗ bấm ≥ 44 px, chữ không bị cắt từ 360 px kể cả khi ô cuối ghi *Menu & giá*.
+- A2 — Ở `/chu-quan/khoan-chi` chỉ ô *Khoản chi* nổi; bảng *Trang khác* còn hai nhóm, tám trang; đủ mười hai trang như trước.
+- A3 — `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-25; Chromium, backend máy dev; ảnh ở `../lean_wt/_claude_logs/T-573/`). A1 — đo ở 320/360/390/640/768/1280 px trên ba trang:
+năm ô cùng hàng, `scrollWidth` bằng bề rộng màn, ô cao 56 px ở đáy và 44 px ở đầu trang, không chữ nào bị cắt; riêng 320 px hai chữ *Vận hành*, *Khoản
+chi* xuống hai dòng, ô cao 64 px. Dưới `md` ô đầu ghi *Hôm nay* cho đủ chỗ; từ `sm` bảng canh mép phải với nút *Trang khác*. A2 —
+`fe/src/app/chu-quan/chu-quan.test.tsx`, 24 ca. Chưa thử trên iPhone thật. Chưa có người duyệt độc lập (L1).
+
+[↑ đầu file](#top)
 
 <a id="t-572"></a>
 ### T-572 — Thanh điều hướng chủ quán nằm dưới đáy trên điện thoại, nổi rõ trang đang mở

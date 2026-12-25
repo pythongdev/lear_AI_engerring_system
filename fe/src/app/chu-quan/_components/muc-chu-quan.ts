@@ -4,6 +4,7 @@ export const mucChuQuan = [
   { nhan: "Quản lý hôm nay", route: "/chu-quan/hom-nay", nhom: "truc_tiep" },
   { nhan: "Vận hành", route: "/chu-quan/van-hanh", nhom: "truc_tiep" },
   { nhan: "Tổng kết", route: "/chu-quan/tong-ket", nhom: "truc_tiep" },
+  { nhan: "Khoản chi", route: "/chu-quan/khoan-chi", nhom: "truc_tiep" },
   { nhan: "Sản phẩm", route: "/chu-quan/san-pham", nhom: "ban_hang" },
   { nhan: "Menu & giá", route: "/chu-quan/menu-gia", nhom: "ban_hang" },
   { nhan: "Danh mục", route: "/chu-quan/danh-muc", nhom: "ban_hang" },
@@ -11,6 +12,5 @@ export const mucChuQuan = [
   { nhan: "Topping", route: "/chu-quan/topping", nhom: "ban_hang" },
   { nhan: "Nhân viên", route: "/chu-quan/nhan-vien", nhom: "nhan_su" },
   { nhan: "Giao việc", route: "/chu-quan/giao-viec", nhom: "nhan_su" },
-  { nhan: "Khoản chi", route: "/chu-quan/khoan-chi", nhom: "kho_chi" },
   { nhan: "Đào tạo", route: "/chu-quan/dao-tao", nhom: "nhan_su" },
 ] as const;
