@@ -18,6 +18,8 @@ import { DongSo, KhoiNgay, LoiNguon, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi
 import { dinhDangTien, KHOI_NGUYEN_LIEU, soThapPhan } from "./khoi-doanh-thu-ky";
 import { HopThoaiSoNgay, luong } from "./khoi-nguyen-lieu-ky";
 import { leChu } from "./khung-trang";
+import { TienNguyenLieu } from "./tien-nguyen-lieu";
+import { useTongQuan } from "./du-lieu-tong-quan";
 
 type Thu = TongKetKyData["supply"][number];
 export type NhomMua = "gap" | "them" | "du" | "chua";
@@ -128,6 +130,7 @@ export function NganNguyenLieu({ supply, mua, loc, doiLoc, dong }: { supply: Thu
 /** `them`: hàng mở ngăn riêng của màn, đứng cuối thẻ (T-551). */
 export function NguyenLieuNgay({ them }: { them?: ReactNode } = {}) {
   const q = useTongKetKy("day");
+  const tongQuan = useTongQuan();
   const [loc, setLoc] = useState<LocNguyenLieu | null>(null);
   const supply = q.data?.supply;
   const nhom = (n: NhomMua) => (supply ?? []).filter((t) => nhomMua(t) === n);
@@ -155,6 +158,8 @@ export function NguyenLieuNgay({ them }: { them?: ReactNode } = {}) {
         <NutMoNgan onClick={() => setLoc("tat")}>Tất cả {supply.length} thứ quán đang có</NutMoNgan>
         {them}
       </TheKhoi>)}
+      {/* Thẻ riêng: tiền đọc từ cửa lời lãi, nên cửa tổng kết lỗi hay rỗng cũng không che nó. */}
+      <TheKhoi><TienNguyenLieu ngay={tongQuan.data?.sale_date} /></TheKhoi>
     </div>
     {supply && loc && <NganNguyenLieu supply={supply} loc={loc} doiLoc={setLoc} dong={() => setLoc(null)} />}
   </KhoiNgay>;

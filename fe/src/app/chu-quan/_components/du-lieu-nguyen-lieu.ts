@@ -43,6 +43,7 @@ function useGhi<B, R>(gui: (body: B) => Promise<ApiResult<R>>) {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["supply-items"] }),
         qc.invalidateQueries({ queryKey: ["supply-stock"] }),
+        qc.invalidateQueries({ queryKey: ["day-profit"] }),
         ...(stopped ? [qc.invalidateQueries({ queryKey: ["expense-categories"] })] : []),
       ]);
     }

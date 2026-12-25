@@ -546,6 +546,16 @@ Cách chia đi qua cửa ghi `khoanchi/sua` vì Gate 1f chỉ cho mỗi ô một
 
 **Ai làm.** Codex làm, Claude duyệt; L1. **Scope.** như TQ3-03, thêm file mới của khối và `/chu-quan/khoan-chi`.
 
+**Đã làm 2026-12-25** (Claude viết, vì chủ repo giao phiên này viết code).
+
+| Acceptance | Bằng chứng |
+|---|---|
+| A1 | `loi-lai-ngay.test.tsx` → *Tiền nguyên liệu hôm nay* (4 ca, gồm cửa tổng kết lỗi mà tiền vẫn hiện) |
+| A2 | cùng file → *Lời lãi trong ngày*: lãi, lỗ, thiếu số, thiếu số lúc đang lỗ, chưa bán, đọc lỗi; số mẫu cố ý không khớp phép cộng nên FE tự tính là đỏ. Thứ tự khối: `hom-nay.test.tsx` ba pha |
+| A3 | cùng file → *ngăn Điện, nước, wifi*; ô tháng: `khoan-chi-cach-chia.test.tsx` → *ghi khoản chi* |
+| A4 | `khoan-chi-cach-chia.test.tsx` (16 ca): cờ, chia ngày, `bill_month: null`, cửa đổi cách chia |
+| Ax-2, Ax-3 | Chromium 390 px, sáng và tối, đang bán và hết giờ: rộng 390, không phần tử nào của khối mới tràn, điều khiển mới ≥ 44 px, đóng ngăn nào focus cũng về đúng nút |
+
 [v3]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html
 [v2]: ../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v2.html
 [sf]: ../master_plan/shop-facts.md

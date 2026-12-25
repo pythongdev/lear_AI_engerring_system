@@ -3,7 +3,7 @@
 import { useIsMutating } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { useRouter, useSearchParams } from "next/navigation";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { FormMenu, OMenu, chuMenu, soMenu } from "./form-menu";
 import { useTongQuan } from "./du-lieu-tong-quan";
-import { useLoaiChi, useKhoanChi, useLichSuKhoanCon, useThemLoaiChi, useGhiKhoanChi, useSuaKhoanChi,
+import { useLoaiChi, useKhoanChi, useLichSuKhoanCon, useThemLoaiChi, useGhiKhoanChi, useSuaKhoanChi, useDoiCachChia, useDatTheoThang,
   useThemKhoanCon, useThemKhoanConCoLuong, useLichSuSuaTien, useDoiTenLoai, useDoiTenKhoanCon, useXoaLoai, useXoaKhoanCon, useXoaKhoanChi,
   loiKhoanChi, oLoiKhoanChi, type KieuKhoanChi } from "./du-lieu-khoan-chi";
 import { useNguyenLieu, useSoCacNguyenLieu, useSoNguyenLieu, useDatDonVi, useGhiConSo, useSuaConSo,
@@ -25,8 +25,8 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import { DongDanhSachDiDong, useDuoiSm } from "@/components/shared/dong-danh-sach-di-dong";
 
 const loi = { loi: loiKhoanChi, oLoi: oLoiKhoanChi };
-const them = z.object({ name: chuMenu, paid_from_till: z.enum(["ket", "rieng"], { error: "Chọn nguồn tiền." }), tracks_supply: z.enum(["co", "khong"], { error: "Chọn có theo dõi lượng hay không." }) });
-const ghi = z.object({ expense_category_id: soMenu, expense_item_id: z.string(), amount_vnd: soMenu, paid_date: chuMenu, received_date: z.string(), reason: z.string() });
+const them = z.object({ name: chuMenu, paid_from_till: z.enum(["ket", "rieng"], { error: "Chọn nguồn tiền." }), tracks_supply: z.enum(["co", "khong"], { error: "Chọn có theo dõi lượng hay không." }), billed_monthly: z.enum(["co", "khong"]) });
+const ghi = z.object({ expense_category_id: soMenu, expense_item_id: z.string(), amount_vnd: soMenu, paid_date: chuMenu, received_date: z.string(), bill_month: z.string(), spread_days: z.string(), reason: z.string() });
 const sua = ghi.extend({ reason: chuMenu });
 const doiTen = z.object({ name: chuMenu, reason: chuMenu });
 const lyDo = z.object({ reason: chuMenu });
@@ -45,13 +45,17 @@ type DuLieu = KieuKhoanChi["Expenses"];
 type NguyenLieu = KieuNguyenLieu["SupplyItem"];
 type DongSo = KieuNguyenLieu["SupplyDayEntry"];
 type Mo = { kind: "tao"; category?: number; item?: number } | { kind: "sua"; entry: Khoan } | { kind: "them-loai" } |
-  { kind: "them-con"; category: Loai } | { kind: "ten-loai"; category: Loai } | { kind: "ten-con"; item: Con } |
+  { kind: "them-con" | "theo-thang"; category: Loai } | { kind: "ten-loai"; category: Loai } | { kind: "ten-con"; item: Con } |
   { kind: "xoa-loai"; category: Loai } | { kind: "xoa-con"; item: Con } | { kind: "xoa-chi"; entry: Khoan } |
   { kind: "ghi-luong" | "dat-don-vi" | "dat-ti-le" | "chuyen-muc" | "xep-muc" | "dung-lai"; supply: NguyenLieu } |
   { kind: "sua-luong"; supply: NguyenLieu; entry: DongSo };
 const tien = new Intl.NumberFormat("vi-VN");
 const money = (n: number) => `${tien.format(n)} đ`;
 const nguonTien = (ket: boolean) => ket ? "Trả từ két" : "Tiền riêng";
+const thangCua = (s: string) => { const [y, m] = s.split("-"); return `${m}/${y}`; };
+const THANG = /^[0-9]{4}-(0[1-9]|1[0-2])$/;
+const cachChia = (k: Khoan) => k.bill_month ? ` · hoá đơn tháng ${thangCua(k.bill_month)}` : k.spread_days > 1 ? ` · chia ${k.spread_days} ngày` : "";
+const loiSoNgay = (s: string) => s.trim() === "" || (/^[0-9]{1,3}$/.test(s.trim()) && Number(s) >= 1 && Number(s) <= 366) ? null : "Nhập từ 1 tới 366 ngày, hoặc để trống.";
 const ngay = (s: string) => s.split("-").reverse().join("/");
 const luong = (s: string) => s.replaceAll(".", ",");
 function uocTinh(item: NguyenLieu) {
@@ -85,17 +89,19 @@ function baMuoiNgayCuoi(s: string) {
   date.setUTCDate(date.getUTCDate() - 29);
   return date.toISOString().slice(0, 10);
 }
-const title = (m: Mo) => m.kind === "xoa-con" && m.item.supply_item_id ? "Ngừng dùng" : ({ tao: "Ghi khoản chi", sua: "Sửa khoản chi", "them-loai": "Thêm mục chi", "them-con": "Thêm khoản con", "ten-loai": "Sửa mục chi", "ten-con": "Sửa khoản con", "xoa-loai": "Xoá mục chi", "xoa-con": "Xoá khoản con", "xoa-chi": "Xoá khoản chi", "ghi-luong": "Ghi lượng", "sua-luong": "Sửa con số", "dat-don-vi": "Đặt đơn vị", "dat-ti-le": "Đặt tỉ lệ nhắc", "chuyen-muc": "Chuyển mục", "xep-muc": "Xếp vào mục", "dung-lai": "Dùng lại" })[m.kind];
+const title = (m: Mo) => m.kind === "xoa-con" && m.item.supply_item_id ? "Ngừng dùng" : ({ tao: "Ghi khoản chi", sua: "Sửa khoản chi", "them-loai": "Thêm mục chi", "them-con": "Thêm khoản con", "theo-thang": "Trả theo tháng", "ten-loai": "Sửa mục chi", "ten-con": "Sửa khoản con", "xoa-loai": "Xoá mục chi", "xoa-con": "Xoá khoản con", "xoa-chi": "Xoá khoản chi", "ghi-luong": "Ghi lượng", "sua-luong": "Sửa con số", "dat-don-vi": "Đặt đơn vị", "dat-ti-le": "Đặt tỉ lệ nhắc", "chuyen-muc": "Chuyển mục", "xep-muc": "Xếp vào mục", "dung-lai": "Dùng lại" })[m.kind];
 
 function ThemLoai({ loai, bao, dong }: { loai: Loai[]; bao: (s: string) => void; dong: () => void }) {
   const luu = useThemLoaiChi();
   const id = useId();
-  const form = useForm<z.infer<typeof them>>({ resolver: zodResolver(them), defaultValues: { name: "" } });
+  const form = useForm<z.infer<typeof them>>({ resolver: zodResolver(them), defaultValues: { name: "", billed_monthly: "khong" } });
+  const khongTheoLuong = useWatch({ control: form.control, name: "tracks_supply" }) === "khong";
   const error = form.formState.errors.paid_from_till?.message;
   const trackError = form.formState.errors.tracks_supply?.message;
   return <><ul aria-label="Các mục chi hiện có" className="kc-existing-categories">{loai.map((l) => <li key={l.expense_category_id}>{l.name} · {nguonTien(l.paid_from_till)}{l.tracks_supply && " · Theo dõi lượng"}</li>)}</ul>
-  <FormMenu {...loi} form={form} ten="Thêm loại chi" nut="Thêm loại chi" cacO={["name", "paid_from_till", "tracks_supply"]} dong={dong}
-    gui={({ name, paid_from_till, tracks_supply }) => luu.mutateAsync({ name, paid_from_till: paid_from_till === "ket", tracks_supply: tracks_supply === "co" })}
+  <FormMenu {...loi} form={form} ten="Thêm loại chi" nut="Thêm loại chi" cacO={["name", "paid_from_till", "tracks_supply", "billed_monthly"]} dong={dong}
+    gui={({ name, paid_from_till, tracks_supply, billed_monthly }) => luu.mutateAsync({ name, paid_from_till: paid_from_till === "ket", tracks_supply: tracks_supply === "co",
+      ...(tracks_supply === "khong" && billed_monthly === "co" ? { billed_monthly: true } : {}) })}
     daLuu={() => { bao("Đã thêm loại chi."); dong(); }}>
     <OMenu form={form} o="name" nhan="Tên loại chi" />
     <Field data-invalid={!!error}><FieldLabel htmlFor={id}>Nguồn tiền</FieldLabel>
@@ -108,18 +114,34 @@ function ThemLoai({ loai, bao, dong }: { loai: Loai[]; bao: (s: string) => void;
         <option value="">Chọn có hay không</option><option value="co">Có — nguyên liệu, theo dõi lượng</option><option value="khong">Không</option>
       </select>{trackError && <FieldError id={`${id}-track-loi`}>{trackError}</FieldError>}
     </Field>
+    {khongTheoLuong && <Field><FieldLabel htmlFor={`${id}-thang`}>Trả theo tháng</FieldLabel>
+      <select id={`${id}-thang`} {...form.register("billed_monthly")}><option value="khong">Không, trả từng lần</option><option value="co">Có, như điện, nước, wifi</option></select>
+      <small className="kc-muted">Khoản trả theo tháng mang tháng của hoá đơn, và chia đều cho từng ngày khi tính lãi.</small></Field>}
   </FormMenu></>;
 }
 function FormKhoan({ khoan, category, item, loai, dong, bao }: { khoan?: Khoan; category?: number; item?: number; loai: Loai[]; dong: () => void; bao: (s: string) => void }) {
   const tao = useGhiKhoanChi();
   const doi = useSuaKhoanChi(khoan?.expense_id ?? 0);
+  const doiChia = useDoiCachChia(khoan?.expense_id ?? 0);
+  // Loại trả theo tháng thì khoản mang tháng hoá đơn; khoản đang mang tháng mà loại đã tắt cờ vẫn giữ và sửa được tháng ấy.
+  const oThang = (l: number) => !!loai.find((x) => x.expense_category_id === l)?.billed_monthly || (!!khoan?.bill_month && khoan.expense_category_id === l);
   const id = useId();
   const form = useForm<z.infer<typeof sua>>({ resolver: zodResolver((khoan ? sua : ghi).superRefine((value, ctx) => {
     if (!khoan && !value.expense_item_id && (loai.find((l) => l.expense_category_id === value.expense_category_id)?.items?.length ?? 0) > 0) {
       ctx.addIssue({ code: "custom", path: ["expense_item_id"], message: "Chọn nguyên liệu / sản phẩm." });
     }
+    const l = loai.find((x) => x.expense_category_id === value.expense_category_id);
+    if (oThang(value.expense_category_id)) {
+      // Khoản cũ của chính loại ấy chưa ai khai tháng thì vẫn sửa được mà không phải khai (hợp đồng UpdateExpense).
+      const batBuoc = !!l?.billed_monthly && (!khoan || khoan.bill_month !== null || khoan.expense_category_id !== value.expense_category_id);
+      if (value.bill_month ? !THANG.test(value.bill_month) : batBuoc) ctx.addIssue({ code: "custom", path: ["bill_month"], message: "Chọn tháng của hoá đơn." });
+    } else if (l && !l.tracks_supply) {
+      const m = loiSoNgay(value.spread_days);
+      if (m) ctx.addIssue({ code: "custom", path: ["spread_days"], message: m });
+    }
   })), defaultValues: {
-    expense_category_id: khoan?.expense_category_id ?? category, expense_item_id: String(khoan?.expense_item_id ?? item ?? ""), amount_vnd: khoan?.amount_vnd, paid_date: khoan?.paid_date ?? "", received_date: khoan?.received_date ?? "", reason: "",
+    expense_category_id: khoan?.expense_category_id ?? category, expense_item_id: String(khoan?.expense_item_id ?? item ?? ""), amount_vnd: khoan?.amount_vnd, paid_date: khoan?.paid_date ?? "", received_date: khoan?.received_date ?? "", bill_month: khoan?.bill_month?.slice(0, 7) ?? "",
+    spread_days: khoan && khoan.spread_days > 1 ? String(khoan.spread_days) : "", reason: "",
   } });
   // The selected category controls the item menu; changing it clears the old association.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -128,9 +150,16 @@ function FormKhoan({ khoan, category, item, loai, dong, bao }: { khoan?: Khoan; 
   const items = selectedLoai?.items ?? [];
   const dateError = form.formState.errors.paid_date?.message;
   return <FormMenu {...loi} form={form} ten={khoan ? "Sửa khoản chi" : "Ghi khoản chi"} nut="Lưu khoản chi"
-    cacO={["expense_category_id", "expense_item_id", "amount_vnd", "paid_date", "received_date", "reason"]} dong={dong}
-    gui={async ({ reason, expense_item_id, received_date, ...body }) => {
-      const data = { ...body, ...(expense_item_id ? { expense_item_id: Number(expense_item_id) } : khoan ? { expense_item_id: null } : {}), ...(selectedLoai?.tracks_supply && received_date ? { received_date } : {}) };
+    cacO={["expense_category_id", "expense_item_id", "amount_vnd", "paid_date", "received_date", "bill_month", "spread_days", "reason"]} dong={dong}
+    gui={async ({ reason, expense_item_id, received_date, bill_month, spread_days, ...body }) => {
+      const coThang = oThang(body.expense_category_id);
+      const thangMoi = coThang && bill_month ? `${bill_month}-01` : null, chiaMoi = !coThang && !selectedLoai?.tracks_supply && spread_days.trim() ? Number(spread_days) : 1;
+      const doiThang = thangMoi !== (khoan?.bill_month ?? null), doiChiaNgay = chiaMoi !== (khoan?.spread_days ?? 1);
+      // Chỉ đổi cách chia thì đi cửa riêng: ngày chi đã đối soát vẫn nhận, vì két không đổi.
+      if (khoan && (doiThang || doiChiaNgay) && body.expense_category_id === khoan.expense_category_id && body.amount_vnd === khoan.amount_vnd && body.paid_date === khoan.paid_date
+        && expense_item_id === String(khoan.expense_item_id ?? "") && received_date === (khoan.received_date ?? "")) return doiChia.mutateAsync({ bill_month: thangMoi, spread_days: chiaMoi, reason });
+      const data = { ...body, ...(expense_item_id ? { expense_item_id: Number(expense_item_id) } : khoan ? { expense_item_id: null } : {}), ...(selectedLoai?.tracks_supply && received_date ? { received_date } : {}),
+        ...(doiThang ? { bill_month: thangMoi } : {}), ...(doiChiaNgay ? { spread_days: chiaMoi } : {}) };
       const r = await (khoan ? doi.mutateAsync({ ...data, reason }) : tao.mutateAsync(data));
       return r;
     }} daLuu={() => { bao(khoan ? "Đã sửa khoản chi." : "Đã ghi khoản chi."); dong(); }}>
@@ -145,8 +174,28 @@ function FormKhoan({ khoan, category, item, loai, dong, bao }: { khoan?: Khoan; 
     <OMenu form={form} o="amount_vnd" nhan="Số tiền (đồng)" so />
     <Field data-invalid={!!dateError}><FieldLabel htmlFor={`${id}-ngay`}>Ngày chi</FieldLabel><Input id={`${id}-ngay`} type="date" {...form.register("paid_date")} aria-invalid={!!dateError} aria-describedby={dateError ? `${id}-ngay-error` : undefined} />{dateError && <FieldError id={`${id}-ngay-error`}>{dateError}</FieldError>}</Field>
     {selectedLoai?.tracks_supply && <Field><FieldLabel htmlFor={`${id}-nhap`}>Ngày nhập hàng</FieldLabel><Input id={`${id}-nhap`} type="date" {...form.register("received_date")} /><small className="kc-muted">Ngày hàng về; có thể khác ngày chi tiền.</small></Field>}
+    {selectedLoai && (oThang(selected)
+      ? <OPhu form={form} o="bill_month" id={`${id}-thang`} nhan="Hoá đơn của tháng" type="month" giai="Tháng dùng, không phải tháng trả tiền. Khoản này chia đều cho từng ngày của tháng ấy." />
+      : !selectedLoai.tracks_supply && <OPhu form={form} o="spread_days" id={`${id}-chia`} nhan="Chia mấy ngày" type="text" giai="Để trống là tính hết vào ngày chi. Chia 30 thì mỗi ngày trừ một phần, kể từ ngày chi." />)}
     {selectedLoai && <p className="kc-muted">Nguồn tiền: {nguonTien(selectedLoai.paid_from_till)}</p>}
     {khoan && <OMenu form={form} o="reason" nhan="Lý do" />}
+  </FormMenu>;
+}
+function OPhu({ form, o, id, nhan, type, giai }: { form: UseFormReturn<z.infer<typeof sua>>; o: "bill_month" | "spread_days"; id: string; nhan: string; type: "month" | "text"; giai: string }) {
+  const error = form.formState.errors[o]?.message;
+  return <Field data-invalid={!!error}><FieldLabel htmlFor={id}>{nhan}</FieldLabel>
+    <Input id={id} type={type} inputMode={type === "text" ? "numeric" : undefined} placeholder={type === "month" ? "năm-tháng, ví dụ 2026-12" : "1"} {...form.register(o)} aria-invalid={!!error} aria-describedby={`${error ? `${id}-loi ` : ""}${id}-giai`} />
+    <small id={`${id}-giai`} className="kc-muted">{giai}</small>{error && <FieldError id={`${id}-loi`}>{error}</FieldError>}</Field>;
+}
+function FormTheoThang({ category, dong, bao }: { category: Loai; dong: () => void; bao: (s: string) => void }) {
+  const luu = useDatTheoThang(category.expense_category_id);
+  const bat = !category.billed_monthly;
+  const form = useForm<z.infer<typeof lyDo>>({ resolver: zodResolver(lyDo), defaultValues: { reason: "" } });
+  return <FormMenu {...loi} form={form} ten={bat ? "Bật trả theo tháng" : "Thôi trả theo tháng"} nut={bat ? "Bật trả theo tháng" : "Thôi trả theo tháng"} dong={dong} cacO={["reason"]}
+    gui={({ reason }) => luu.mutateAsync({ billed_monthly: bat, reason })} daLuu={() => { bao(bat ? `${category.name} nay trả theo tháng.` : `${category.name} thôi trả theo tháng.`); dong(); }}>
+    <p>{bat ? `Khoản mới của ${category.name} sẽ mang tháng của hoá đơn, và chia đều cho từng ngày của tháng khi tính lãi.` : `Khoản mới của ${category.name} sẽ không còn mang tháng của hoá đơn.`}</p>
+    <p className="kc-muted">{bat ? "Khoản đã ghi giữ nguyên, tính vào ngày chi cho tới khi khai tháng cho nó." : "Khoản đã mang tháng giữ nguyên tháng ấy."}</p>
+    <OMenu form={form} o="reason" nhan="Lý do" />
   </FormMenu>;
 }
 function ThemCon({ category, dong, bao }: { category: Loai; dong: () => void; bao: (s: string) => void }) {
@@ -155,12 +204,13 @@ function ThemCon({ category, dong, bao }: { category: Loai; dong: () => void; ba
   const luuTien = useGhiKhoanChi();
   const [createdId, setCreatedId] = useState<number | null>(null);
   const [createdName, setCreatedName] = useState("");
-  const schema = z.object({ name: chuMenu, amount_vnd: z.string().refine((s) => !s || (Number.isSafeInteger(Number(s)) && Number(s) > 0), "Nhập số nguyên dương."), paid_date: z.string(), received_date: z.string() })
+  const schema = z.object({ name: chuMenu, amount_vnd: z.string().refine((s) => !s || (Number.isSafeInteger(Number(s)) && Number(s) > 0), "Nhập số nguyên dương."), paid_date: z.string(), received_date: z.string(), bill_month: z.string() })
     .superRefine((value, ctx) => {
       if (createdId !== null && !value.amount_vnd) ctx.addIssue({ code: "custom", path: ["amount_vnd"], message: "Nhập số tiền để hoàn tất khoản chi của khoản con đã thêm." });
       if (value.amount_vnd && !value.paid_date) ctx.addIssue({ code: "custom", path: ["paid_date"], message: "Chọn ngày chi khi ghi tiền." });
+      if (value.amount_vnd && category.billed_monthly && !THANG.test(value.bill_month)) ctx.addIssue({ code: "custom", path: ["bill_month"], message: "Chọn tháng của hoá đơn." });
     });
-  const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { name: "", amount_vnd: "", paid_date: "", received_date: "" } });
+  const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { name: "", amount_vnd: "", paid_date: "", received_date: "", bill_month: "" } });
   const [uncertain, setUncertain] = useState(false);
   const [message, setMessage] = useState("");
   const lock = useRef(false);
@@ -170,7 +220,7 @@ function ThemCon({ category, dong, bao }: { category: Loai; dong: () => void; ba
     if (lock.current || uncertain) return;
     lock.current = true;
     try {
-      await form.handleSubmit(async ({ name, amount_vnd, paid_date, received_date }) => {
+      await form.handleSubmit(async ({ name, amount_vnd, paid_date, received_date, bill_month }) => {
         setMessage("");
         const expense = amount_vnd ? { amount_vnd: Number(amount_vnd), paid_date, ...(category.tracks_supply && received_date ? { received_date } : {}) } : undefined;
         if (category.tracks_supply) {
@@ -199,7 +249,8 @@ function ThemCon({ category, dong, bao }: { category: Loai; dong: () => void; ba
           setCreatedName(name);
         }
         if (!expense) { bao(`Đã thêm khoản con ${name}.`); dong(); return; }
-        const r = await luuTien.mutateAsync({ expense_category_id: category.expense_category_id, expense_item_id: itemId, amount_vnd: expense.amount_vnd, paid_date: expense.paid_date });
+        const r = await luuTien.mutateAsync({ expense_category_id: category.expense_category_id, expense_item_id: itemId, amount_vnd: expense.amount_vnd, paid_date: expense.paid_date,
+          ...(category.billed_monthly ? { bill_month: `${bill_month}-01` } : {}) });
         if (!r.ok) {
           if (r.failure.kind === "rejected") setMessage(`Đã thêm khoản con ${createdName || name}, nhưng chưa ghi được khoản chi: ${loiKhoanChi(r.failure).replace(/[.!?]$/, "")}. Sửa rồi bấm lại để chỉ ghi khoản chi.`);
           else { setMessage(`Đã thêm khoản con ${createdName || name}. Chưa xác nhận được khoản chi — hãy đóng hộp, đọc lại khoản chi rồi ghi lại nếu chưa có.`); setUncertain(true); }
@@ -212,11 +263,13 @@ function ThemCon({ category, dong, bao }: { category: Loai; dong: () => void; ba
   }
   const busy = form.formState.isSubmitting;
   const dateError = form.formState.errors.paid_date?.message;
+  const monthError = form.formState.errors.bill_month?.message;
   return <form aria-label="Thêm khoản con" onSubmit={submit} noValidate className="space-y-4">
     <fieldset disabled={busy} className="space-y-4">
       <p className="kc-muted">Mục chi: {category.name}</p><Field data-invalid={!!form.formState.errors.name}><FieldLabel htmlFor={`${id}-name`}>Tên nguyên liệu / sản phẩm</FieldLabel><Input id={`${id}-name`} readOnly={createdId !== null} {...form.register("name")} aria-invalid={!!form.formState.errors.name} aria-describedby={form.formState.errors.name ? `${id}-name-error` : undefined} />{form.formState.errors.name && <FieldError id={`${id}-name-error`}>{form.formState.errors.name.message}</FieldError>}</Field>
       <Field data-invalid={!!form.formState.errors.amount_vnd}><FieldLabel htmlFor={`${id}-amount`}>Tiền mua sản phẩm (đồng, không bắt buộc)</FieldLabel><Input id={`${id}-amount`} type="number" min="1" step="1" {...form.register("amount_vnd")} aria-invalid={!!form.formState.errors.amount_vnd} />{form.formState.errors.amount_vnd && <FieldError>{form.formState.errors.amount_vnd.message}</FieldError>}</Field>
       <Field data-invalid={!!dateError}><FieldLabel htmlFor={`${id}-date`}>Ngày chi</FieldLabel><Input id={`${id}-date`} type="date" {...form.register("paid_date")} aria-invalid={!!dateError} aria-describedby={dateError ? `${id}-date-error` : undefined} />{dateError && <FieldError id={`${id}-date-error`}>{dateError}</FieldError>}</Field>
+      {category.billed_monthly && <Field data-invalid={!!monthError}><FieldLabel htmlFor={`${id}-month`}>Hoá đơn của tháng</FieldLabel><Input id={`${id}-month`} type="month" placeholder="năm-tháng, ví dụ 2026-12" {...form.register("bill_month")} aria-invalid={!!monthError} aria-describedby={monthError ? `${id}-month-error` : undefined} />{monthError && <FieldError id={`${id}-month-error`}>{monthError}</FieldError>}</Field>}
       {category.tracks_supply && <Field><FieldLabel htmlFor={`${id}-received`}>Ngày nhập hàng</FieldLabel><Input id={`${id}-received`} type="date" {...form.register("received_date")} /><small className="kc-muted">Ngày hàng về; chỉ cần khi ghi tiền mua nguyên liệu.</small></Field>}
     </fieldset>
     {message && <p role="status">{message}</p>}
@@ -485,8 +538,8 @@ function MucChi({ category, data, from, to, selectedCategory, source, mo, deepLi
   const result = invalid || !matches ? undefined : local ? query.data : data;
   const total = result?.category_totals?.find((t) => t.expense_category_id === category.expense_category_id)?.total_vnd;
   return <article className="kc-category"><div className="kc-row"><h3>{category.name}</h3><Button variant="outline" aria-expanded={expanded} aria-controls={`${id}-body`} onClick={() => setExpanded(!expanded)}>{expanded ? "Ẩn mục" : "Hiện mục"}</Button></div>
-    <small className="kc-muted">{(category.items ?? []).length} khoản con · {nguonTien(category.paid_from_till)}</small>
-    <div id={`${id}-body`} hidden={!expanded}><div className="kc-actions kc-catalog-actions"><Button variant="outline" onClick={() => mo({ kind: "ten-loai", category })}>Sửa mục</Button><Button variant="outline" className="kc-danger" onClick={() => mo({ kind: "xoa-loai", category })}>Xoá mục</Button></div>
+    <small className="kc-muted">{(category.items ?? []).length} khoản con · {nguonTien(category.paid_from_till)}{category.billed_monthly && " · Trả theo tháng"}</small>
+    <div id={`${id}-body`} hidden={!expanded}><div className="kc-actions kc-catalog-actions"><Button variant="outline" onClick={() => mo({ kind: "ten-loai", category })}>Sửa mục</Button>{!category.tracks_supply && <Button variant="outline" onClick={() => mo({ kind: "theo-thang", category })}>{category.billed_monthly ? "Thôi trả theo tháng" : "Trả theo tháng"}</Button>}<Button variant="outline" className="kc-danger" onClick={() => mo({ kind: "xoa-loai", category })}>Xoá mục</Button></div>
       <section className="kc-items"><div className="kc-row kc-items-head"><h4>Nguyên liệu / sản phẩm</h4><div className="kc-actions">
         {category.tracks_supply && <Button variant="outline" className="kc-history-jump" onClick={() => { setPurchaseVisible(true); purchaseHeading.current?.scrollIntoView?.(); purchaseHeading.current?.focus(); }}>Lịch sử mua hàng ↓</Button>}
         <Button variant="outline" aria-expanded={visible} aria-controls={`${id}-items`} onClick={() => setVisible(!visible)}>{visible ? "Ẩn khoản con" : "Hiện khoản con"}</Button>
@@ -541,7 +594,7 @@ export function TrangKhoanChi() {
   const grouped = theoNgay(query.data?.expenses ?? []);
   const duoiSm = useDuoiSm();
   // Phần thân danh sách khoản trong một ngày, dùng chung cho dòng bảng và dòng danh sách điện thoại (T-421).
-  const khoanTrongNgay = (entries: Khoan[]) => <ul className="kc-day-list">{entries.map((k) => <li key={k.expense_id}><strong>{k.category_name}: {k.item_name || "Chưa chọn khoản con"}</strong> <span className={`kc-badge${k.paid_from_till ? "" : " kc-personal"}`}>{nguonTien(k.paid_from_till)}</span> <span>{money(k.amount_vnd)}</span> <span>· </span><span>{k.person_name}</span><span className="kc-actions"><Button variant="outline" aria-label={`Sửa ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "sua", entry: k })}>Sửa</Button><Button variant="outline" className="kc-danger" aria-label={`Xoá ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "xoa-chi", entry: k })}>Xoá</Button></span></li>)}</ul>;
+  const khoanTrongNgay = (entries: Khoan[]) => <ul className="kc-day-list">{entries.map((k) => <li key={k.expense_id}><strong>{k.category_name}: {k.item_name || "Chưa chọn khoản con"}</strong> <span className={`kc-badge${k.paid_from_till ? "" : " kc-personal"}`}>{nguonTien(k.paid_from_till)}</span> <span>{money(k.amount_vnd)}{cachChia(k)}</span> <span>· </span><span>{k.person_name}</span><span className="kc-actions"><Button variant="outline" aria-label={`Sửa ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "sua", entry: k })}>Sửa</Button><Button variant="outline" className="kc-danger" aria-label={`Xoá ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "xoa-chi", entry: k })}>Xoá</Button></span></li>)}</ul>;
   return <div className="kc-page">
     <header className="kc-row kc-header"><div><p className="kc-eyebrow">HÀNG &amp; TIỀN</p><h1 ref={heading} tabIndex={-1}>Khoản chi</h1><p className="kc-muted">Theo dõi từng khoản, rõ từng nguồn tiền.</p></div><div className="kc-actions"><Button variant="outline" onClick={() => open({ kind: "them-loai" })}>＋ Thêm mục chi</Button><Button disabled={!categories.length} onClick={() => open({ kind: "tao" })}>Ghi khoản chi</Button></div></header>
     <section className="kc-period" aria-label="Tổng tiền theo khoảng ngày">
@@ -660,6 +713,7 @@ function NoiDungHopThoai({ opened, categories, bao, dong, suaTien }: { opened: M
     case "tao": return <FormKhoan category={opened.category} item={opened.item} loai={categories} dong={dong} bao={bao} />;
     case "sua": return <FormKhoan khoan={opened.entry} loai={categories} dong={dong} bao={bao} />;
     case "them-loai": return <ThemLoai loai={categories} dong={dong} bao={bao} />;
+    case "theo-thang": return <FormTheoThang category={opened.category} dong={dong} bao={bao} />;
     case "them-con": return <ThemCon category={opened.category} dong={dong} bao={bao} />;
     case "ten-loai": case "ten-con": return <DoiTen target={opened} dong={dong} bao={bao} suaTien={suaTien} />;
     default: return <Xoa target={opened} dong={dong} bao={bao} />;

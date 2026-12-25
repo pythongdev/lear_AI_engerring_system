@@ -188,7 +188,7 @@ export function useGuiGioDen() {
   return {
     gui: (body: ThanGioDen) => call(api.POST("/arrival-notices", { body })),
     // Giờ hẹn về vào phần tính tiền công gợi ý, nên đọc lại cả số ấy (TQ3-22).
-    docLai: () => qc.invalidateQueries({ predicate: (q) => ["arrival-notices", "day-wages"].includes(String(q.queryKey[0])) }),
+    docLai: () => qc.invalidateQueries({ predicate: (q) => ["arrival-notices", "day-wages", "day-profit"].includes(String(q.queryKey[0])) }),
   };
 }
 
@@ -462,7 +462,7 @@ export function useSoTienCong(ngay: string | undefined, bat: boolean) {
 export function useSuaTienCong() {
   const api = useApi();
   const qc = useQueryClient();
-  const docLai = () => qc.invalidateQueries({ predicate: (q) => ["wage-book", "day-wages"].includes(String(q.queryKey[0])) });
+  const docLai = () => qc.invalidateQueries({ predicate: (q) => ["wage-book", "day-wages", "day-profit"].includes(String(q.queryKey[0])) });
   return {
     datNhip: async (person_id: number, pay_rhythm: NhipTra) => {
       const r = await call(api.PUT("/pay-rhythms/{person_id}", { params: { path: { person_id } }, body: { pay_rhythm } }));

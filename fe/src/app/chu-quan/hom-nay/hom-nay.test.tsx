@@ -5,7 +5,7 @@ import { congNgay } from "@/components/shared/du-lieu-bao-nghi";
 import { ApiProvider } from "@/lib/api/provider";
 import Page from "./page";
 import { mucDu, nhomViec } from "../_components/du-lieu-hom-nay";
-import { duLieuMau, soKy, tongKet as tongKetMau } from "../tong-quan.test-utils";
+import { duLieuMau, soKy, tongKet as tongKetMau, loiLai } from "../tong-quan.test-utils";
 
 const dieuHuong = vi.hoisted(() => ({ ky: "", replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: dieuHuong.replace }), usePathname: () => "/chu-quan/hom-nay",
@@ -156,7 +156,7 @@ describe("QLN-10 — Quản lý hôm nay", () => {
   it.each(["truoc", "dang", "cuoi"] as const)("T-551: pha %s — khối của bản thử v3 đứng trước theo đúng thứ tự, rồi khối việc, cuối là kỳ", async (pha) => {
     mo({ lucDoc: LUC[pha] });
     await screen.findByRole("region", { name: "Cuối buổi" });
-    expect(thuTuTieuDe()).toEqual(["Nguyên liệu", "Con người", "Lúc này", pha === "cuoi" ? "Tổng kết ngày" : "Doanh thu hôm nay", "Giờ có khách",
+    expect(thuTuTieuDe()).toEqual(["Nguyên liệu", "Con người", "Lời lãi trong ngày", "Lúc này", pha === "cuoi" ? "Tổng kết ngày" : "Doanh thu hôm nay", "Giờ có khách",
       "Thời tiết", "Chuẩn bị ngày mai", "Hiệu quả và đề xuất", "Cần làm bây giờ", "Việc giao hôm nay", "Ghi nhanh", "Cuối buổi", "Tuần này, tháng này"]);
   });
 
@@ -601,7 +601,8 @@ describe("QLN-14 — Cuối buổi: các bước đóng ngày và tiền công",
     const nguoiCong = (id: number, p: object) => ({ worker_person_id: id, worker_name: "", attendance_day_id: id, arrive_at: null, arrived_at: null, leave_at: null, left_at: null,
       worked_minutes: null, overtime_minutes: null, hourly_rate_vnd: null, suggested_wage_vnd: null, is_provisional: false, recorded_wage: null, missing: [], ...p });
     const calls = mo({ lucDoc: LUC.cuoi, doc: (g) => g.path === `/day-wages/${NGAY}` ? { status: 200, body: { work_date: NGAY, read_at: LUC.cuoi, suggested_total_vnd: 203000,
-      uncounted_count: 1, people: [nguoiCong(3, { worked_minutes: 348, hourly_rate_vnd: 35000, suggested_wage_vnd: 203000 }), nguoiCong(4, { missing: ["hourly_rate"] })] } } : undefined,
+      uncounted_count: 1, people: [nguoiCong(3, { worked_minutes: 348, hourly_rate_vnd: 35000, suggested_wage_vnd: 203000 }), nguoiCong(4, { missing: ["hourly_rate"] })] } }
+      : g.path === `/sale-days/${NGAY}/profit` ? { status: 200, body: loiLai({ sale_date: NGAY }) } : undefined,
     ghi: (g) => g.path === "/hourly-rates" ? { status: 201, body: { hourly_rate_id: 1, worker_name: "Mai", created_by_person_id: 1, created_at: LUC.cuoi, voided_at: null, ...(g.body as object) } } : undefined });
     const v = await vungTien();
     expect((await v.findByText("203.000đ")).parentElement!.textContent).toBe("Gợi ý 203.000đ · 5 giờ 48 phút, mỗi giờ 35.000đ");

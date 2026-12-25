@@ -114,6 +114,30 @@ export const congNguoi = (id: number, worker_name: string, p: Partial<K["DayWage
 export const congNgay = (people: K["DayWagePerson"][], p: Partial<K["DayWages"]> = {}): K["DayWages"] => ({ work_date: NGAY, people,
   suggested_total_vnd: null, uncounted_count: 0, read_at: DANG_BAN, ...p });
 
+type ThuNgay = K["DaySupplyCost"];
+export const thuNgay = (supply_item_id: number, name: string, p: Partial<ThuNgay> = {}): ThuNgay => ({ supply_item_id, name, purchase_unit: "kg", used_quantity: null, used_source: null,
+  cost_vnd: null, cost_percent: null, missing: null, purchased_quantity: null, purchased_vnd: 0, purchased_percent: null, ...p });
+type DongLai = K["DayProfitLine"];
+export const dongLai = (code: DongLai["code"], amount_vnd: number | null, revenue_percent: number | null, status: DongLai["status"] = "final", missing_names: string[] = []): DongLai =>
+  ({ code, amount_vnd, revenue_percent, status, missing_names });
+/** Ngày lãi. Số cố ý không khớp phép cộng: màn phải bày nguyên số backend, tự cộng hay tự chia là lộ ngay. */
+export const loiLai = (p: Partial<K["DayProfit"]> = {}): K["DayProfit"] => ({ sale_date: NGAY, read_at: DANG_BAN, revenue_vnd: 4_000_000, expense_total_vnd: 2_500_001, profit_vnd: 1_499_998, profit_percent: 36,
+  status: "provisional", lines: [dongLai("supplies", 1_200_000, 31, "provisional"), dongLai("wages", 900_000, 22, "provisional"), dongLai("monthly_expenses", 100_000, 3, "provisional"),
+    dongLai("other_expenses", 300_000, 8), dongLai("holiday_bonuses", 0, 0)],
+  supplies: { purchased_total_vnd: 700_000, purchased_revenue_percent: 18, items: [
+    thuNgay(1, "Thịt", { used_quantity: "5", used_source: "recorded", cost_vnd: 700_000, cost_percent: 57, purchased_quantity: "2", purchased_vnd: 200_000, purchased_percent: 29 }),
+    thuNgay(2, "Bột gạo", { used_quantity: "12.5", used_source: "estimated", cost_vnd: 300_000, cost_percent: 26, purchased_quantity: "20", purchased_vnd: 500_000, purchased_percent: 71 }),
+    thuNgay(3, "Mộc nhĩ", { used_quantity: "1", used_source: "estimated", cost_vnd: 150_000, cost_percent: 12 }),
+    thuNgay(4, "Hành", { used_quantity: "2", used_source: "estimated", cost_vnd: 50_000, cost_percent: 5 }),
+  ] },
+  wages: [{ worker_person_id: 2, worker_name: "Chị Lan", amount_vnd: 900_000, source: "suggested" }],
+  other_expenses: [{ expense_id: 1, category_name: "Xăng xe", item_name: null, amount_vnd: 50_000, total_vnd: 50_000, paid_date: NGAY, spread_days: 1 },
+    { expense_id: 2, category_name: "Quảng cáo", item_name: "Tờ rơi", amount_vnd: 250_000, total_vnd: 1_000_000, paid_date: "2026-10-18", spread_days: 4 }],
+  holiday_bonuses: [], ...p });
+type KhoanThang = K["MonthlyExpense"];
+export const khoanThang = (date: string, items: KhoanThang[], p: Partial<K["MonthlyExpenses"]> = {}): K["MonthlyExpenses"] => ({ date, month: `${date.slice(0, 7)}-01`,
+  days_in_month: 31, items, month_total_vnd: 3_100_001, day_total_vnd: 100_002, missing_count: 0, ...p });
+
 export const duLieuMau = (): Record<string, unknown> => ({
   "/owner-overview": tongQuan(), "/service-board": bang(), "/counter/queue": hang([donHen(31)]), "/owner-period-summary": tongKet(),
   "/staff-profiles": { staff_profiles: nguoiMau.map(([person_id, display_name]) => ({ person_id, display_name, start_date: null })) },
@@ -130,6 +154,7 @@ export const duLieuMau = (): Record<string, unknown> => ({
     congNguoi(5, "Cô Hoa", { attendance_day_id: null, arrive_at: "2026-10-18T22:45:00Z", missing: ["attendance_day"] }),
   ], { suggested_total_vnd: 196000, uncounted_count: 1 }),
   "/hourly-rates": { hourly_rates: [], read_at: DANG_BAN },
+  "/sale-days/2026-10-19/profit": loiLai(), "/monthly-expenses": khoanThang(NGAY, []),
   "/supply-items": { supply_items: [] }, "/expense-categories": { expense_categories: [] },
 });
 

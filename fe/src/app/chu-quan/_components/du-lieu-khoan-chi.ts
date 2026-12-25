@@ -47,7 +47,8 @@ function useGhi<B, R>(gui: (body: B) => Promise<ApiResult<R>>, key: string) {
   const qc = useQueryClient();
   return useMutation({ mutationKey: ["expense-write"], mutationFn: gui, retry: false, onSuccess: async (r) => {
     if (r.ok) {
-      await Promise.all([qc.invalidateQueries({ queryKey: [key] }), qc.invalidateQueries({ queryKey: [key === "expenses" ? "expense-categories" : "expenses"] }), qc.invalidateQueries({ queryKey: ["supply-items"] })]);
+      await Promise.all([qc.invalidateQueries({ queryKey: [key] }), qc.invalidateQueries({ queryKey: [key === "expenses" ? "expense-categories" : "expenses"] }), qc.invalidateQueries({ queryKey: ["supply-items"] }),
+        ...["day-profit", "monthly-expenses"].map((k) => qc.invalidateQueries({ queryKey: [k] }))]);
     }
     else if (r.failure.kind === "rejected") {
       if (r.failure.code === "expense_category_not_found" || r.failure.code === "expense_item_not_found") await qc.invalidateQueries({ queryKey: ["expense-categories"] });
@@ -66,6 +67,15 @@ export function useGhiKhoanChi() {
 export function useSuaKhoanChi(expense_id: number) {
   const api = useApi();
   return useGhi((body: KieuKhoanChi["UpdateExpense"]) => call(api.PUT("/expenses/{expense_id}", { params: { path: { expense_id } }, body })), "expenses");
+}
+/** Chỉ đổi tháng hoá đơn và số ngày chia: cửa này nhận cả khi ngày chi đã đối soát, vì không đổi két (ADR-182 điểm 7). */
+export function useDoiCachChia(expense_id: number) {
+  const api = useApi();
+  return useGhi((body: KieuKhoanChi["UpdateExpenseAllocation"]) => call(api.PUT("/expenses/{expense_id}/allocation", { params: { path: { expense_id } }, body })), "expenses");
+}
+export function useDatTheoThang(expense_category_id: number) {
+  const api = useApi();
+  return useGhi((body: KieuKhoanChi["SetBilledMonthly"]) => call(api.PUT("/expense-categories/{expense_category_id}/billed-monthly", { params: { path: { expense_category_id } }, body })), "expense-categories");
 }
 export function useThemKhoanCon() {
   const api = useApi();

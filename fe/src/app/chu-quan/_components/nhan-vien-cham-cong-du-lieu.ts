@@ -27,8 +27,9 @@ export function useChamCongThang(from: string, to: string, worker_person_id: num
 }
 
 type KhoaGhi = "attendance-days" | "staff-profiles" | "staff-payments" | "hourly-rates";
-// Số backend tính từ các sổ này: ghi sổ nào thì đọc lại cả số ấy (TQ3-22).
-const SO_TINH_RA: Partial<Record<KhoaGhi, string[]>> = { "attendance-days": ["day-wages"], "hourly-rates": ["day-wages"] };
+// Số backend tính từ các sổ này: ghi sổ nào thì đọc lại cả số ấy (TQ3-22, TQ3-23).
+const SO_TINH_RA: Partial<Record<KhoaGhi, string[]>> = { "attendance-days": ["day-wages", "day-profit"],
+  "hourly-rates": ["day-wages", "day-profit"], "staff-payments": ["day-profit"] };
 // Dùng cho ba lệnh NV-10, cửa thưởng (T-563), giờ về và mức mỗi giờ (TQ3-22): phân biệt kết quả ghi với lần đọc lại, không lấy phản hồi ghi để vá cache.
 export function useGhiNhanVien<B, R>(key: KhoaGhi, gui: (body: B) => Promise<ApiResult<R>>) {
   const qc = useQueryClient();
