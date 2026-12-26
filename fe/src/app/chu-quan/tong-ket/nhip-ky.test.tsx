@@ -44,10 +44,10 @@ describe("Thời tiết, thứ và giờ", () => {
     expect(p.getByText("Ngày mưa tiền bán giảm 12%, đơn giao tăng 18%.")).toBeTruthy();
     expect(p.getByText(/4 ngày chưa ai ghi thời tiết/)).toBeTruthy();
   });
-  it("A2: trung bình theo thứ, bỏ thứ không bán; kỳ tuần nói rõ 28 ngày, kỳ khác thì không", async () => {
+  it("A2: trung bình theo thứ, bỏ thứ không bán; kỳ tuần nói rõ khoảng ngày đã tính, kỳ khác thì không", async () => {
     mo(); const p = await moPhan("Thứ nào đông");
     expect(dongCuaDs(p.getByRole("list"))).toHaveLength(6);
-    expect(p.getByText("Trung bình một ngày, trên 26 ngày bán trong 28 ngày gần nhất.")).toBeTruthy();
+    expect(p.getByText("Trung bình một ngày, trên 26 ngày bán từ 18/09 tới 15/10.")).toBeTruthy();
     cleanup(); thamSo = "ky=thang"; mo({ period: dauKy({ code: "month" }) });
     expect((await moPhan("Thứ nào đông")).getByText("Trung bình một ngày, trên 26 ngày bán trong kỳ.")).toBeTruthy();
   });
@@ -57,6 +57,12 @@ describe("Thời tiết, thứ và giờ", () => {
     expect(bang.getAllByRole("rowheader").map((c) => c.textContent)).toEqual(["T2", "T3", "T5", "T6", "T7", "CN"]);
     expect(bang.getAllByRole("cell").every((c) => /^\d+$/.test(c.textContent!))).toBe(true);
     expect(p.getByText(/Đông nhất từ 07:00 tới 08:30/)).toBeTruthy();
+  });
+  it("sáng thứ Hai tuần chưa có hoá đơn vẫn bày số của các ngày trước đó", async () => {
+    mo({ period: dauKy({ sale_days: 0 }) });
+    expect(await (await khoi()).findByText("Ngày mưa bán ít hơn 12%, đông nhất Chủ nhật")).toBeTruthy();
+    cleanup(); mo({ period: dauKy({ sale_days: 0 }), sample: { ...mau().sample, sale_days: 0 } });
+    expect(await (await khoi()).findByText("Kỳ này chưa có hoá đơn nào")).toBeTruthy();
   });
   it("chưa ngày nào bán xong thì nói vậy, không ra bảng", async () => {
     mo({ sample: { ...mau().sample, sale_days: 0 }, weather: [], busiest_weekday: null, busiest_slot: null, peak_from: null, peak_to: null, quiet_from: null });

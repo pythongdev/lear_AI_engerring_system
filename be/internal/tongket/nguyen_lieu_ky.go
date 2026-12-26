@@ -57,6 +57,8 @@ type NguyenLieuCuaKy struct {
 	// Ngày của giá đem ra so: hôm trước kỳ này, hay ngày đầu tiên có số nếu muộn hơn.
 	PriceBaseDate string     `json:"price_base_date"`
 	PriceChanges  []GiaDoiKy `json:"price_changes"`
+	// Số thứ có cả giá cũ lẫn giá mới; 0 thì không nói được giá đổi hay không.
+	PriceComparedItems int64 `json:"price_compared_items"`
 	// Tổng tốn thêm của những thứ lên giá.
 	PriceRiseCostVnd int64 `json:"price_rise_cost_vnd"`
 	// Tên thứ có dùng trong kỳ mà tới cuối kỳ chưa có giá mua, và thứ có giá mà mốc so chưa có.
@@ -132,8 +134,13 @@ func docNguyenLieuKy(ctx context.Context, tx pgx.Tx, moc time.Time, period, date
 	return out, out.xep(gom, giaNay, giaCu)
 }
 
-// khoanNguyenLieu lấy khoản supplies của lãi kỳ, để số ở khối này và khối Nhìn chung không thể khác nhau.
+// khoanNguyenLieu trả nil khi không ngày nào có thứ nào tính được tiền: sổ trống không phải là dùng hết 0 đồng. Có thì lấy khoản supplies của lãi kỳ, để số ở khối này và khối Nhìn chung không thể khác nhau.
 func khoanNguyenLieu(ngay []DayProfit) (tien, phanTram *int64, err error) {
+	if !slices.ContainsFunc(ngay, func(d DayProfit) bool {
+		return slices.ContainsFunc(d.Supplies.Items, func(x NguyenLieuNgay) bool { return x.CostVnd != nil })
+	}) {
+		return nil, nil, nil
+	}
 	lai, err := GopLai(ngay)
 	if err != nil || lai == nil {
 		return nil, nil, err
@@ -278,7 +285,7 @@ func (out *NguyenLieuCuaKy) soGia(g *thuGom, giaNay, giaCu map[int64]giaMua) err
 	nay, coNay := giaNay[g.SupplyItemID]
 	cu, coCu := giaCu[g.SupplyItemID]
 	switch {
-	case !coNay && g.dung != nil:
+	case !coNay && (g.dung != nil && g.dung.Sign() > 0 || g.mua.Sign() > 0 || g.PurchasedVnd > 0):
 		out.NoPrice = append(out.NoPrice, g.Name)
 	case coNay && !coCu:
 		out.NoPreviousPrice = append(out.NoPreviousPrice, g.Name)
@@ -286,6 +293,7 @@ func (out *NguyenLieuCuaKy) soGia(g *thuGom, giaNay, giaCu map[int64]giaMua) err
 	if !coNay || !coCu || cu.tien.Sign() <= 0 {
 		return nil
 	}
+	out.PriceComparedItems++
 	a, b := cu.motDonVi(), nay.motDonVi()
 	giaA, giaB, p, tienCu := lamTronXa(a), lamTronXa(b), phanTramDoi(b, a), lamTronXa(new(big.Rat).Mul(g.dungCoTien, a))
 	if giaA == nil || giaB == nil || p == nil || tienCu == nil {

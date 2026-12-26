@@ -96,9 +96,15 @@ func TestI014_NhipKyDocDungSo(t *testing.T) {
 	runFixture(t, tx, revenueFixture)
 	// t_bill tạo đơn lúc 08:00. Thứ Hai 14/3/1994 có một đơn giao, một đơn đến lấy, một đơn huỷ không hoá đơn; thứ Ba một đơn.
 	runFixture(t, tx, `SET CONSTRAINTS ALL DEFERRED;
-DO $$ BEGIN
+DO $$ DECLARE b bigint; s bigint; BEGIN
  PERFORM pg_temp.t_bill('1994-03-14',1000,'delivery'), pg_temp.t_bill('1994-03-14',500,'pickup'), pg_temp.t_order('1994-03-14','pickup','cancelled'), pg_temp.t_bill('1994-03-15',700,'pickup'), pg_temp.t_bill('1994-03-17',900,'delivery');
  INSERT INTO weather_day(sale_date,rainy) VALUES('1994-03-14',true);
+ -- Bàn có hoá đơn, gọi hai đơn mà một đơn đã huỷ: chỉ một đơn vào giờ 08:00 của thứ Ba.
+ INSERT INTO dining_table(label) VALUES('tky06 bàn') RETURNING id INTO b;
+ INSERT INTO table_session(status) VALUES('closed') RETURNING id INTO s;
+ INSERT INTO table_session_member(table_session_id,dining_table_id,session_closed) VALUES(s,b,true);
+ INSERT INTO sales_order(channel_code,status,table_session_id,dining_table_id,submission_code,created_at) SELECT 'staff_pos',x,s,b,gen_random_uuid()::text,'1994-03-15T08:00+07' FROM unnest(ARRAY['completed','cancelled']) x;
+ INSERT INTO bill(table_session_id,due_vnd,cash_vnd,sale_date,booked_at) VALUES(s,100,100,'1994-03-15','1994-03-15T09:00+07');
 END $$;`)
 	loc, err := time.LoadLocation(testhelper.ShopTZ(t))
 	if err != nil {
@@ -117,6 +123,9 @@ END $$;`)
 	}
 	if x := sang.Weekdays[0]; so(x.RevenuePerDayVnd) != 1500 || !reflect.DeepEqual(x.Orders, []int64{0, 0, 0, 0, 2, 0, 0, 0, 0, 0}) {
 		t.Fatalf("thứ Hai: %+v", x)
+	}
+	if x := sang.Weekdays[1]; x.Orders[4] != 2 {
+		t.Fatalf("đơn huỷ của bàn có hoá đơn vẫn vào giờ đông: %+v", x)
 	}
 	if len(sang.Weather) != 1 || sang.Weather[0].Code != "mua" || sang.Weather[0].Days != 1 {
 		t.Fatalf("thời tiết: %+v", sang.Weather)

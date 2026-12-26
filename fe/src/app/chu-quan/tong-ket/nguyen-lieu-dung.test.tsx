@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 const thu = (supply_item_id: number, name: string, p: Partial<K["OwnerPeriodSupply"]>): K["OwnerPeriodSupply"] => ({ supply_item_id, name, purchase_unit: "kg", used_quantity: "10.5", cost_vnd: 222_500, cost_percent: 60, estimated_days: 0,
   missing_price_days: 0, missing_usage_days: 0, purchased_quantity: "12", purchased_vnd: 240_000, difference_quantity: "1.5", ...p });
-const mau = (p: Partial<NL> = {}): NL => ({ period: dauKy(), read_at: MOC, used_vnd: 370_000, revenue_percent: 36, previous_revenue_percent: 34, price_base_date: "2026-10-11", price_rise_cost_vnd: 22_500, unassigned_purchases_vnd: 7000,
+const mau = (p: Partial<NL> = {}): NL => ({ period: dauKy(), read_at: MOC, used_vnd: 370_000, revenue_percent: 36, previous_revenue_percent: 34, price_base_date: "2026-10-11", price_compared_items: 2, price_rise_cost_vnd: 22_500, unassigned_purchases_vnd: 7000,
   items: [thu(1, "Gạo", {}), thu(2, "Dầu", { cost_vnd: 147_500, cost_percent: 40, estimated_days: 2, purchased_quantity: "0", purchased_vnd: 0, used_quantity: "4", difference_quantity: "-4" }),
     thu(3, "Hành", { cost_vnd: null, cost_percent: null, missing_price_days: 4, difference_quantity: "0" }), thu(4, "Thịt", { used_quantity: null, cost_vnd: null, cost_percent: null, purchased_quantity: "0", purchased_vnd: 90_000, difference_quantity: null })],
   price_changes: [{ supply_item_id: 1, name: "Gạo", purchase_unit: "kg", previous_unit_price_vnd: 20_000, unit_price_vnd: 23_000, change_percent: 15, extra_cost_vnd: 22_500 },
@@ -47,14 +47,14 @@ describe("Nguyên liệu của kỳ", () => {
     mo(); const p = await moPhan("Giá mua thay đổi");
     expect(chu(dongCuaDs(p.getByRole("list")))).toEqual(["GạoTừ 20.000 đ lên 23.000 đ một kg+15%thêm 22.500 đ", "DầuTừ 50.000 đ xuống 45.000 đ một lít−10%bớt 8.000 đ"]);
     expect(p.getByText(/So với giá ngày 11\/10\. Lên giá làm kỳ này tốn thêm khoảng/).textContent).toContain("Chưa có giá mua: Hành. Chưa có giá ngày 11/10 để so: Trứng.");
-    cleanup(); mo({ price_changes: [], items: [thu(3, "Hành", {})] });
+    cleanup(); mo({ price_changes: [], price_compared_items: 0 });
     expect((await moPhan("Giá mua thay đổi")).getByText("Chưa thứ nào có đủ giá cũ và giá mới để so.")).toBeTruthy();
     cleanup(); mo({ price_changes: [] });
-    expect((await moPhan("Giá mua thay đổi")).getByText("Những thứ đã có giá đều mua bằng giá cũ.")).toBeTruthy();
+    expect((await moPhan("Giá mua thay đổi")).getByText("Những thứ có đủ hai giá đều mua bằng giá cũ.")).toBeTruthy();
   });
   it("A3: phần dư là còn trong kho hoặc đã hỏng, không gọi là hao hụt", async () => {
     mo(); const p = await moPhan("Mua so với dùng");
-    expect(dongCuaDs(p.getByRole("list"))).toEqual(["GạoMua 12 kg, dùng 10,5 kgdư 1,5 kg", "DầuMua 0 kg, dùng 4 kglấy kho cũ 4 kg", "HànhMua 12 kg, dùng 10,5 kgvừa hết", "ThịtMua chưa ghi lượng, dùng chưa ghichưa đủ số"]);
+    expect(dongCuaDs(p.getByRole("list"))).toEqual(["GạoMua 12 kg, dùng 10,5 kgdư 1,5 kg", "DầuMua 0 kg, dùng 4 kglấy kho cũ 4 kg", "HànhMua 12 kg, dùng 10,5 kgmua bằng dùng", "ThịtMua chưa ghi lượng, dùng chưa ghichưa đủ số"]);
     expect(p.getByText(/^Phần dư còn trong kho, hoặc đã hỏng/)).toBeTruthy();
     expect((await khoi()).queryByText(/hao hụt/i)).toBeNull();
   });

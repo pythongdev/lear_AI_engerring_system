@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**Sửa sau duyệt TKY-05, TKY-07 (2026-12-26, Claude Code):** tăng MINOR `0.148.0` → `0.149.0`. `/owner-periods/dishes` thêm `pace`: số mỗi ngày và lên xuống chỉ tính ngày đã bán xong. `/owner-periods/supplies` thêm `price_compared_items`, và `used_vnd`, `revenue_percent` là null khi chưa thứ nào tính được tiền thay vì 0.
+
 **TKY-08 (2026-12-26, Claude Code, ADR-186 điểm 8):** tăng MINOR `0.147.0` → `0.148.0`. Thêm `GET /owner-periods/customers?period=&date=` (`getOwnerPeriodCustomers`, lớp `chu_quan`, chỉ đọc): sáu nhóm khách, khách quay lại, nhu cầu, sao. Chỉ con số: không số máy, không tên, không mã khách.
 
 **TKY-07 (2026-12-26, Claude Code, ADR-186 điểm 3):** tăng MINOR `0.146.0` → `0.147.0`. Thêm `GET /owner-periods/supplies?period=&date=` (`getOwnerPeriodSupplies`, lớp `chu_quan`, chỉ đọc): lượng và tiền dùng từng thứ, giá mua đổi, mua so với dùng. `used_vnd` bằng khoản `supplies` của lãi cùng kỳ.

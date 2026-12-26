@@ -53,9 +53,9 @@ function GiaDoi({ d }: { d: NL }) {
   const ds = d.price_changes, moc = ngayGon(d.price_base_date), len = ds.some((x) => x.change_percent > 0);
   const chuaCo = [d.no_price.length > 0 && `Chưa có giá mua: ${d.no_price.join(", ")}.`, d.no_previous_price.length > 0 && `Chưa có giá ngày ${moc} để so: ${d.no_previous_price.join(", ")}.`].filter(Boolean).join(" ");
   // Không thứ nào có đủ hai giá thì không được nói "giá không đổi".
-  const coSo = d.items.some((x) => !d.no_price.includes(x.name) && !d.no_previous_price.includes(x.name));
+  const coSo = d.price_compared_items > 0;
   return <PhanGap id="nl-gia" ma="GiaDoi" ten="Giá mua thay đổi" tom={ds.length > 0 ? ds.slice(0, 2).map((x, i) => `${i ? thuong(x.name) : x.name} ${x.change_percent > 0 ? "lên" : "xuống"} ${Math.abs(x.change_percent)}%`).join(", ") : coSo ? "Giá không đổi" : "Chưa có giá để so"}><div className="space-y-2 px-3 pb-3 tabular-nums">
-    {ds.length === 0 ? <p>{coSo ? "Những thứ đã có giá đều mua bằng giá cũ." : "Chưa thứ nào có đủ giá cũ và giá mới để so."}</p>
+    {ds.length === 0 ? <p>{coSo ? "Những thứ có đủ hai giá đều mua bằng giá cũ." : "Chưa thứ nào có đủ giá cũ và giá mới để so."}</p>
       : <ul aria-label="Giá mua thay đổi" className="divide-y">{ds.map((x) => <DongSo key={x.supply_item_id} ten={x.name} phu={`Từ ${tien(x.previous_unit_price_vnd)} ${x.change_percent > 0 ? "lên" : "xuống"} ${tien(x.unit_price_vnd)}${x.purchase_unit ? ` một ${x.purchase_unit}` : ""}`}
         so={<><b>{x.change_percent > 0 ? "+" : "−"}{Math.abs(x.change_percent)}%</b>{x.extra_cost_vnd !== null && x.extra_cost_vnd !== 0 && <span className={`block ${phu}`}>{x.extra_cost_vnd > 0 ? "thêm" : "bớt"} {tienGon(Math.abs(x.extra_cost_vnd))}</span>}</>} />)}</ul>}
     <p className={phu}>So với giá ngày {moc}.{len && d.price_rise_cost_vnd > 0 && ` Lên giá làm kỳ này tốn thêm khoảng ${tien(d.price_rise_cost_vnd)}.`}{chuaCo && ` ${chuaCo}`}</p>
@@ -64,7 +64,7 @@ function GiaDoi({ d }: { d: NL }) {
 
 function MuaDung({ d }: { d: NL }) {
   const ds = d.items.filter((x) => x.used_quantity !== null || x.purchased_quantity !== "0" || x.purchased_vnd > 0);
-  const du = (x: Thu) => x.difference_quantity === null ? "chưa đủ số" : x.difference_quantity === "0" ? "vừa hết"
+  const du = (x: Thu) => x.difference_quantity === null ? "chưa đủ số" : x.difference_quantity === "0" ? "mua bằng dùng"
     : x.difference_quantity.startsWith("-") ? `lấy kho cũ ${luong(x.difference_quantity.slice(1), x.purchase_unit)}` : `dư ${luong(x.difference_quantity, x.purchase_unit)}`;
   return <PhanGap id="nl-mua" ma="MuaDung" ten="Mua so với dùng" tom="Phần dư còn trong kho, hoặc đã hỏng"><div className="space-y-2 px-3 pb-3 tabular-nums">
     {ds.length === 0 ? <p>Kỳ này chưa ghi mua hay dùng thứ nào.</p> : <ul aria-label="Mua so với dùng" className="divide-y">{ds.map((x) => <DongSo key={x.supply_item_id} ten={x.name}

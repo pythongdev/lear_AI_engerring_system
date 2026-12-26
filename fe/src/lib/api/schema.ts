@@ -5325,7 +5325,7 @@ export interface components {
              * @description Cùng phép đếm với best_sellers; 0 khi chỉ khoảng so mới có bán.
              */
             quantity: number;
-            /** @description Số mỗi ngày bán, đúng một số lẻ, ví dụ "11.0"; null khi kỳ không có ngày bán. */
+            /** @description Số mỗi ngày bán, đúng một số lẻ, ví dụ "11.0"; tính trên các ngày của pace, null khi pace không có ngày bán. */
             per_sale_day: string | null;
             base_per_sale_day: string | null;
             /**
@@ -5372,6 +5372,12 @@ export interface components {
              */
             movement_percent: number;
             base: components["schemas"]["OwnerPeriodBase"];
+            /** @description Các ngày của kỳ dùng cho per_sale_day và movement, từ period.from tới to. Hôm nay chưa hết giờ bán thì đứng ngoài. sale_days 0 là chưa ngày nào bán xong, lúc ấy to có thể trước period.from. */
+            pace: {
+                to: components["schemas"]["SaleDate"];
+                /** Format: int64 */
+                sale_days: number;
+            };
             /** @description Suất, bán nhiều nhất trước. */
             combos: components["schemas"]["OwnerPeriodDish"][];
             /** @description Từng món, kể cả phần nằm trong suất, bán nhiều nhất trước. */
@@ -5509,7 +5515,10 @@ export interface components {
         };
         OwnerPeriodSupplies: {
             period: components["schemas"]["OwnerPeriodHead"];
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description null khi chưa thứ nào tính được tiền; hai ô phần trăm cũng vậy cho kỳ của nó.
+             */
             used_vnd: number | null;
             /** Format: int64 */
             revenue_percent: number | null;
@@ -5525,10 +5534,15 @@ export interface components {
             price_changes: components["schemas"]["OwnerPeriodPriceChange"][];
             /**
              * Format: int64
+             * @description Số thứ có đủ giá cũ và giá mới để so; 0 thì chưa nói được giá đổi hay không.
+             */
+            price_compared_items: number;
+            /**
+             * Format: int64
              * @description Tổng tốn thêm của những thứ lên giá.
              */
             price_rise_cost_vnd: number;
-            /** @description Tên thứ có dùng mà tới cuối kỳ chưa có giá mua. */
+            /** @description Tên thứ có mua hay có dùng mà tới cuối kỳ chưa có giá mua, vì thiếu tiền hoặc thiếu lượng. */
             no_price: string[];
             /** @description Tên thứ có giá mà ở price_base_date chưa có. */
             no_previous_price: string[];

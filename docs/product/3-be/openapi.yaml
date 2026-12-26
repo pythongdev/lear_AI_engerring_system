@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.148.0
+  version: 0.149.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -9847,7 +9847,7 @@ components:
           description: Cùng phép đếm với best_sellers; 0 khi chỉ khoảng so mới có bán.
         per_sale_day:
           type: [string, 'null']
-          description: Số mỗi ngày bán, đúng một số lẻ, ví dụ "11.0"; null khi kỳ không có ngày bán.
+          description: Số mỗi ngày bán, đúng một số lẻ, ví dụ "11.0"; tính trên các ngày của pace, null khi pace không có ngày bán.
         base_per_sale_day:
           type: [string, 'null']
         change_percent:
@@ -9890,7 +9890,7 @@ components:
           format: int64
     OwnerPeriodDishes:
       type: object
-      required: [period, movement_percent, base, combos, items, likes, read_at]
+      required: [period, movement_percent, base, pace, combos, items, likes, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -9900,6 +9900,18 @@ components:
           description: Mốc phần trăm để một món là up hay down.
         base:
           $ref: '#/components/schemas/OwnerPeriodBase'
+        pace:
+          type: object
+          required: [to, sale_days]
+          description: >-
+            Các ngày của kỳ dùng cho per_sale_day và movement, từ period.from tới to. Hôm nay chưa hết giờ bán thì đứng ngoài. sale_days 0
+            là chưa ngày nào bán xong, lúc ấy to có thể trước period.from.
+          properties:
+            to:
+              $ref: '#/components/schemas/SaleDate'
+            sale_days:
+              type: integer
+              format: int64
         combos:
           type: array
           description: Suất, bán nhiều nhất trước.
@@ -10108,13 +10120,14 @@ components:
           description: Tiền đã dùng trong kỳ trừ tiền của đúng lượng ấy theo giá cũ; âm là đỡ tốn.
     OwnerPeriodSupplies:
       type: object
-      required: [period, used_vnd, revenue_percent, previous_revenue_percent, items, price_base_date, price_changes, price_rise_cost_vnd, no_price, no_previous_price, unassigned_purchases_vnd, read_at]
+      required: [period, used_vnd, revenue_percent, previous_revenue_percent, items, price_base_date, price_changes, price_compared_items, price_rise_cost_vnd, no_price, no_previous_price, unassigned_purchases_vnd, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
         used_vnd:
           type: [integer, 'null']
           format: int64
+          description: null khi chưa thứ nào tính được tiền; hai ô phần trăm cũng vậy cho kỳ của nó.
         revenue_percent:
           type: [integer, 'null']
           format: int64
@@ -10134,13 +10147,17 @@ components:
           description: So giá ở cuối kỳ với giá ở price_base_date; lên giá trước, mỗi bên đổi nhiều đứng trước.
           items:
             $ref: '#/components/schemas/OwnerPeriodPriceChange'
+        price_compared_items:
+          type: integer
+          format: int64
+          description: Số thứ có đủ giá cũ và giá mới để so; 0 thì chưa nói được giá đổi hay không.
         price_rise_cost_vnd:
           type: integer
           format: int64
           description: Tổng tốn thêm của những thứ lên giá.
         no_price:
           type: array
-          description: Tên thứ có dùng mà tới cuối kỳ chưa có giá mua.
+          description: Tên thứ có mua hay có dùng mà tới cuối kỳ chưa có giá mua, vì thiếu tiền hoặc thiếu lượng.
           items:
             type: string
         no_previous_price:

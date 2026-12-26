@@ -155,3 +155,47 @@ func TestI025_GiaDoiXepLenTruocDoiNhieuTruoc(t *testing.T) {
 		t.Fatalf("thứ tự: %v", ds)
 	}
 }
+
+func TestI025_NguyenLieuThieuSoKhongRaKetLuan(t *testing.T) {
+	ctx, tx := context.Background(), fixtureTx(t)
+	runFixture(t, tx, revenueFixture)
+	loc, err := time.LoadLocation(testhelper.ShopTZ(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := func() NguyenLieuCuaKy {
+		t.Helper()
+		out, e := docNguyenLieuKy(ctx, tx, time.Date(1994, 3, 17, 12, 0, 0, 0, loc).UTC(), "week", "1994-03-17")
+		if e != nil {
+			t.Fatal(e)
+		}
+		return out
+	}
+	// Có bán, chưa ghi nguyên liệu nào: chưa biết, không phải hết 0 đồng.
+	runFixture(t, tx, `SET CONSTRAINTS ALL DEFERRED; SELECT pg_temp.t_bill('1994-03-07',1000), pg_temp.t_bill('1994-03-15',1000)`)
+	if out := doc(); out.UsedVnd != nil || out.RevenuePercent != nil || out.PreviousRevenuePercent != nil || !out.Period.PreviousComparable || out.PriceComparedItems != 0 {
+		t.Fatalf("sổ trống: %+v", out)
+	}
+	runFixture(t, tx, nguyenLieuKyFixture)
+	truoc := doc()
+	// Tôm có tiền mà quên lượng, chưa ghi dùng. Tiêu chưa từng mua, ghi dùng 0. Một khoản mua gạo giá trên trời đã xoá.
+	runFixture(t, tx, `SET CONSTRAINTS ALL DEFERRED;
+DO $$ DECLARE i bigint; l bigint; ten text; BEGIN
+ PERFORM set_config('shop.revision_reason','thử',true);
+ SELECT id INTO l FROM expense_category WHERE name='tky07 Mua hàng';
+ FOREACH ten IN ARRAY ARRAY['Tôm','Tiêu'] LOOP
+  INSERT INTO supply_item(name,purchase_unit) VALUES('tky07 '||ten,'kg') RETURNING id INTO i;
+  INSERT INTO expense_item(expense_category_id,name,tracks_supply,supply_item_id) VALUES(l,'tky07 '||ten,true,i);
+ END LOOP;
+ PERFORM pg_temp.t_mua('Tôm','1994-03-15',NULL,90000), pg_temp.t_dung('Tiêu','1994-03-15',0);
+ INSERT INTO expense(expense_category_id,expense_item_id,amount_vnd,paid_date,received_date) SELECT l,id,9000000,'1994-03-15','1994-03-15' FROM expense_item WHERE name = 'tky07 Gạo' RETURNING id INTO i;
+ UPDATE expense SET deleted_at = now(), deleted_by_person_id = current_setting('shop.actor_person_id')::bigint WHERE id = i;
+END $$;`)
+	out := doc()
+	if !reflect.DeepEqual(out.NoPrice, []string{"tky07 Hành", "tky07 Tôm"}) || out.PriceComparedItems != truoc.PriceComparedItems || truoc.PriceComparedItems != 3 {
+		t.Fatalf("thứ chưa có giá: %v, so được %d", out.NoPrice, out.PriceComparedItems)
+	}
+	if so(out.UsedVnd) != so(truoc.UsedVnd) || !reflect.DeepEqual(out.PriceChanges[0].UnitPriceVnd, int64(23000)) {
+		t.Fatalf("khoản đã xoá vẫn vào giá: %d, trước %d, %+v", so(out.UsedVnd), so(truoc.UsedVnd), out.PriceChanges)
+	}
+}

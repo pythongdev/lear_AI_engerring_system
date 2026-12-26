@@ -8,6 +8,7 @@ import (
 
 	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/ngayban"
+	"banhcuon/be/internal/nhipngay"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -35,11 +36,18 @@ type NenMon struct {
 	Comparable bool   `json:"comparable"`
 }
 
+// NhipMon là khoảng của kỳ này dùng cho số mỗi ngày và lên xuống. Hôm nay chưa hết giờ bán thì đứng ngoài: nửa buổi đem so với cả ngày thì món nào
+// cũng thành đang xuống. SaleDays 0 là kỳ chưa có ngày nào bán xong, lúc ấy To đứng trước ngày đầu kỳ.
+type NhipMon struct {
+	To       string `json:"to"`
+	SaleDays int64  `json:"sale_days"`
+}
+
 type MonTrongKy struct {
 	ID       int64  `json:"id"`
 	Name     string `json:"name"`
 	Quantity int64  `json:"quantity"`
-	// Chuỗi một số lẻ, null khi khoảng ấy không có ngày bán.
+	// Chuỗi một số lẻ trên các ngày của Pace, null khi khoảng ấy không có ngày bán.
 	PerSaleDay     *string `json:"per_sale_day"`
 	BasePerSaleDay *string `json:"base_per_sale_day"`
 	ChangePercent  *int64  `json:"change_percent"`
@@ -61,6 +69,7 @@ type MonCuaKy struct {
 	// Mốc phần trăm của up và down, để màn viết câu mà không giữ ngưỡng (ADR-186 điểm 7).
 	MovementPercent int64        `json:"movement_percent"`
 	Base            NenMon       `json:"base"`
+	Pace            NhipMon      `json:"pace"`
 	Combos          []MonTrongKy `json:"combos"`
 	Items           []MonTrongKy `json:"items"`
 	Likes           []DauHieuMon `json:"likes"`
@@ -98,6 +107,18 @@ func docMonKy(ctx context.Context, tx pgx.Tx, moc time.Time, period, date string
 	if err != nil {
 		return out, err
 	}
+	xong := nay
+	if out.Pace, err = nhipMon(ky, nhipngay.HetGioBan(moc)); err != nil {
+		return out, err
+	}
+	if out.Pace.To != ky.Dau.To {
+		xong = KySo{}
+		if out.Pace.SaleDays > 0 {
+			if xong, err = repo.docKhoang(ctx, ky.Dau.From, out.Pace.To); err != nil {
+				return out, err
+			}
+		}
+	}
 	var cu KySo
 	if out.Base.Comparable {
 		if cu, err = repo.docKhoang(ctx, out.Base.From, out.Base.To); err != nil {
@@ -108,14 +129,31 @@ func docMonKy(ctx context.Context, tx pgx.Tx, moc time.Time, period, date string
 	if err != nil {
 		return out, err
 	}
-	out.Combos = soMon(out, ds, "combo", demSuat(nay), demSuat(cu))
-	out.Items = soMon(out, ds, "item", demMon(nay), demMon(cu))
+	out.Combos = soMon(out, ds, "combo", demSuat(nay), demSuat(xong), demSuat(cu))
+	out.Items = soMon(out, ds, "item", demMon(nay), demMon(xong), demMon(cu))
 	if out.Likes, err = repo.docMonDauHieu(ctx, ky.Dau.From, ky.Dau.To); err != nil {
 		return out, err
 	}
 	for i := range out.Likes {
 		x := &out.Likes[i]
 		x.Name, x.ReorderPercent = ds[khoaMon{x.Kind, x.ID}].ten, ChiaTron(x.Reordered*100, x.Sessions)
+	}
+	return out, nil
+}
+
+func nhipMon(ky KyDai, hetGio bool) (NhipMon, error) {
+	out := NhipMon{To: ky.Dau.To}
+	if ky.Dau.To == ky.Dau.Today && !hetGio {
+		d, err := time.Parse(time.DateOnly, ky.Dau.To)
+		if err != nil {
+			return out, err
+		}
+		out.To = d.AddDate(0, 0, -1).Format(time.DateOnly)
+	}
+	for _, x := range ky.Nay {
+		if x.SaleDate <= out.To && x.OrderCount > 0 {
+			out.SaleDays++
+		}
 	}
 	return out, nil
 }
@@ -152,18 +190,18 @@ func demSuat(k KySo) map[int64]int64 {
 	return out
 }
 
-// soMon lập danh sách món bán ở kỳ này hoặc ở khoảng so, nhiều nhất trước, bằng nhau thì theo mã như best_sellers.
-func soMon(ky MonCuaKy, ds map[khoaMon]mocMon, loai string, nay, cu map[int64]int64) []MonTrongKy {
+// soMon lập danh sách món bán ở kỳ này hoặc ở khoảng so; xong là số bán của các ngày đã bán xong, nhiều nhất trước, bằng nhau thì theo mã như best_sellers.
+func soMon(ky MonCuaKy, ds map[khoaMon]mocMon, loai string, nay, xong, cu map[int64]int64) []MonTrongKy {
 	out := []MonTrongKy{}
 	for k, m := range ds {
 		if k.loai != loai || nay[k.id] == 0 && cu[k.id] == 0 {
 			continue
 		}
-		x := MonTrongKy{ID: k.id, Name: m.ten, Quantity: nay[k.id], PerSaleDay: motLe(nay[k.id], ky.Period.SaleDays)}
+		x := MonTrongKy{ID: k.id, Name: m.ten, Quantity: nay[k.id], PerSaleDay: motLe(xong[k.id], ky.Pace.SaleDays)}
 		if ky.Base.Comparable {
 			x.BasePerSaleDay = motLe(cu[k.id], ky.Base.SaleDays)
 		}
-		x.Movement, x.ChangePercent = huongMon(ky, m, nay[k.id], cu[k.id])
+		x.Movement, x.ChangePercent = huongMon(ky, m, xong[k.id], cu[k.id])
 		out = append(out, x)
 	}
 	slices.SortFunc(out, func(a, b MonTrongKy) int {
@@ -181,14 +219,14 @@ func huongMon(ky MonCuaKy, m mocMon, nay, cu int64) (string, *int64) {
 	switch {
 	case m.ngung != "" && m.ngung <= ky.Period.To:
 		return MonNgung, nil
-	case !ky.Base.Comparable || ky.Period.SaleDays == 0:
+	case !ky.Base.Comparable || ky.Pace.SaleDays == 0:
 		return MonChuaBiet, nil
 	case m.them > ky.Base.From:
 		return MonMoi, nil
 	case cu == 0:
 		return MonChuaBan, nil
 	}
-	p := PhanTramDoi(nay, ky.Period.SaleDays, cu, ky.Base.SaleDays)
+	p := PhanTramDoi(nay, ky.Pace.SaleDays, cu, ky.Base.SaleDays)
 	switch {
 	case p == nil:
 		return MonChuaBiet, nil

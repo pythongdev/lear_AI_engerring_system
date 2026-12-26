@@ -30,13 +30,14 @@ export function useCuaKy<T>(khoi: string, period: MaKyDai, ngay: string | undefi
   });
 }
 
-/** `ten` là tên khối, `chuKhoi` là tên viết trong câu ("món khách thích"). Ngày sai trên URL thì khối *Nhìn chung* đã báo, khối này đứng im. */
-export function KhoiKy<T extends { period: DauKy }>({ ma, cn: tenMa, ten, chuKhoi, q, ngay, tom, nhan, children }: {
+/** `ten` là tên khối, `chuKhoi` là tên viết trong câu ("món khách thích"). Ngày sai trên URL thì khối *Nhìn chung* đã báo, khối này đứng im. `coSo` là lúc
+ * khối có gì để bày; mặc định là kỳ có hoá đơn, khối lấy số từ khoảng rộng hơn kỳ thì khai riêng. */
+export function KhoiKy<T extends { period: DauKy }>({ ma, cn: tenMa, ten, chuKhoi, q, ngay, tom, nhan, coSo = (d) => d.period.sale_days > 0, children }: {
   ma: string; cn: string; ten: string; chuKhoi: string; q: UseQueryResult<T, ApiFailure>; ngay: string | undefined;
-  tom: (d: T) => ReactNode; nhan?: (d: T) => ReactNode; children: (d: T) => ReactNode;
+  tom: (d: T) => ReactNode; nhan?: (d: T) => ReactNode; coSo?: (d: T) => boolean; children: (d: T) => ReactNode;
 }) {
   if (laNgaySai(q.error)) return null;
-  const d = q.data, coBan = !!d && d.period.sale_days > 0;
+  const d = q.data, coBan = !!d && coSo(d);
   return <KhoiLon ma={ma} cn={tenMa} ten={ten} tom={!d ? undefined : coBan ? tom(d) : "Kỳ này chưa có hoá đơn nào"} nhan={coBan && nhan?.(d)}>
     <KhoiTrangThaiDoc className={cn(leTrong, "py-3")} dangTaiLanDau={!d && !q.isError && ngay !== undefined} chuTai={`Đang đọc ${chuKhoi}…`}
       loi={q.isError ? `${d ? "Không đọc được bản mới. Đang hiện bản đọc trước." : `Chưa đọc được ${chuKhoi}.`} ${loiDocHomNay(q.error)}` : undefined}

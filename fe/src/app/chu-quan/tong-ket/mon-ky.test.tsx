@@ -17,7 +17,7 @@ const mon = (id: number, name: string, quantity: number, movement: K["OwnerPerio
 const thich = (kind: "combo" | "item", id: number, name: string, saved_accounts: number, sessions: number, reordered_sessions: number, reorder_percent: number | null): K["OwnerPeriodDishLike"] =>
   ({ kind, id, name, saved_accounts, sessions, reordered_sessions, reorder_percent });
 const mau = (p: Partial<K["OwnerPeriodDishes"]> = {}): K["OwnerPeriodDishes"] => ({ period: dauKy(), movement_percent: 8, read_at: MOC,
-  base: { from: "2026-10-05", to: "2026-10-09", sale_days: 5, comparable: true },
+  base: { from: "2026-10-05", to: "2026-10-09", sale_days: 5, comparable: true }, pace: { to: "2026-10-16", sale_days: 5 },
   combos: [mon(1, "Suất giò", 90, "up", 12), mon(2, "Suất trứng", 80, "flat", 9), mon(3, "Suất chay", 4, "new", null)],
   items: [mon(1, "Bánh cuốn", 400, "down", -9), mon(4, "Canh", 60, "down", -30), mon(5, "Chả", 1, "stopped", null), mon(6, "Giò", 0, "not_sold_before", null)],
   likes: [thich("combo", 1, "Suất giò", 12, 0, 0, null), thich("item", 1, "Bánh cuốn", 3, 60, 13, 22)], ...p });
@@ -58,6 +58,19 @@ describe("Món khách thích", () => {
     cleanup(); thamSo = "ky=nam"; mo({ ...chua, period: dauKy({ code: "year" }) });
     expect((await moPhan("Món đang lên, đang xuống")).getByText(/Cần bán hết tháng 3/)).toBeTruthy();
     expect(screen.queryByText(/NaN|null/)).toBeNull();
+  });
+  it("hôm nay đang bán dở thì nói số mỗi ngày tính tới đâu; chưa ngày nào xong thì không so, không ra số 0", async () => {
+    mo({ pace: { to: "2026-10-15", sale_days: 4 } });
+    expect((await moPhan("Món đang lên, đang xuống")).getByText("Số mỗi ngày tính tới 15/10, vì hôm nay chưa bán xong.")).toBeTruthy();
+    cleanup(); mo({ pace: { to: "2026-10-11", sale_days: 0 }, combos: [{ ...mon(1, "Suất giò", 2, "no_base", null), per_sale_day: null }], items: [] });
+    const p = await moPhan("Bán được bao nhiêu");
+    expect(dongCuaDs(p.getByRole("group", { name: "Suất" }))).toEqual(["Suất giò2"]);
+    expect(p.getByText(/chưa có ngày nào bán xong/)).toBeTruthy();
+    expect((await khoi()).getByText("Chưa có ngày nào bán xong để so")).toBeTruthy();
+  });
+  it("suất kỳ này chưa bán mà món lẻ có bán thì tóm tắt nói món lẻ", async () => {
+    mo({ combos: [mon(1, "Suất giò", 0, "down", -100)] });
+    expect(await (await khoi()).findByText("Bánh cuốn bán nhiều nhất, 400 phần")).toBeTruthy();
   });
   it("A3: số khách lưu, phần trăm bàn gọi lại, và nói khách không chấm từng món", async () => {
     mo(); const p = await moPhan("Dấu hiệu khách thấy ngon");

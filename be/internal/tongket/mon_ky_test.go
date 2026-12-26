@@ -204,3 +204,56 @@ func TestI014_MonCuaKyBangBestSellersVaDoiTheoNgayBan(t *testing.T) {
 		t.Fatalf("tháng đầu: %+v", x.Base)
 	}
 }
+
+// Sáng thứ Hai mới bán hai món, mỗi món một phần: chưa ngày nào xong nên không món nào lên hay xuống. Hôm sau thì chỉ thứ Hai được đem so.
+func TestI014_MonKhongSoNgayDangBanDo(t *testing.T) {
+	ctx, tx := context.Background(), fixtureTx(t)
+	runFixture(t, tx, `SELECT set_config('shop.actor_person_id',(SELECT min(id)::text FROM person),true),set_config('shop.revision_reason','thử',true)`)
+	runFixture(t, tx, revenueFixture)
+	runFixture(t, tx, monKyFixture)
+	runFixture(t, tx, `SET CONSTRAINTS ALL DEFERRED; SELECT pg_temp.t_mang('1994-03-21','lên',12), pg_temp.t_mang('1994-03-21','đều',1), pg_temp.t_mang('1994-03-22','lên',1)`)
+	loc, err := time.LoadLocation(testhelper.ShopTZ(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := func(ngay, gio int) (MonCuaKy, map[string]MonTrongKy) {
+		t.Helper()
+		luc := time.Date(1994, 3, ngay, gio, 30, 0, 0, loc)
+		out, e := docMonKy(ctx, tx, luc.UTC(), "week", luc.Format(time.DateOnly))
+		if e != nil {
+			t.Fatal(e)
+		}
+		ds := map[string]MonTrongKy{}
+		for _, x := range out.Items {
+			ds[x.Name] = x
+		}
+		return out, ds
+	}
+	out, ds := doc(21, 6)
+	if out.Period.SaleDays != 1 || out.Pace != (NhipMon{"1994-03-20", 0}) || !out.Base.Comparable {
+		t.Fatalf("sáng thứ Hai: %+v %+v", out.Pace, out.Base)
+	}
+	for ten, x := range ds {
+		if x.Movement == MonXuong || x.Movement == MonLen || x.ChangePercent != nil || x.PerSaleDay != nil {
+			t.Errorf("%s: %+v", ten, x)
+		}
+	}
+	if ds["tky05 lên"].Quantity != 12 {
+		t.Fatal("số đã bán vẫn phải kể cả hôm nay")
+	}
+	if out, ds = doc(21, 11); out.Pace != (NhipMon{"1994-03-21", 1}) || *ds["tky05 lên"].PerSaleDay != "12.0" {
+		t.Fatalf("hết giờ bán thứ Hai: %+v %+v", out.Pace, ds["tky05 lên"])
+	}
+	if out, ds = doc(22, 8); out.Period.SaleDays != 2 || out.Pace != (NhipMon{"1994-03-21", 1}) || *ds["tky05 lên"].PerSaleDay != "12.0" || ds["tky05 lên"].Quantity != 13 {
+		t.Fatalf("sáng thứ Ba: %+v %+v", out.Pace, ds["tky05 lên"])
+	}
+}
+
+func TestI014_MocLenXuongDungTamPhanTram(t *testing.T) {
+	ky := MonCuaKy{Base: NenMon{From: "1994-03-07", SaleDays: 1, Comparable: true}, Pace: NhipMon{SaleDays: 1}}
+	for so, muon := range map[int64]string{108: MonLen, 107: MonDeu, 100: MonDeu, 93: MonDeu, 92: MonXuong} {
+		if g, _ := huongMon(ky, mocMon{them: "1993-01-01"}, so, 100); g != muon {
+			t.Errorf("%d so với 100: ra %s, cần %s", so, g, muon)
+		}
+	}
+}

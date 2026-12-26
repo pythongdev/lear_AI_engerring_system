@@ -8,7 +8,7 @@ import type { components } from "@/lib/api/schema";
 
 import { PhanGap } from "./an-hien";
 import { tenThoiTiet } from "./du-lieu-hom-nay";
-import { doiPhanTram, tienGon, type MaKyDai } from "./du-lieu-tong-ket-dai";
+import { doiPhanTram, ngayGon, tienGon, type MaKyDai } from "./du-lieu-tong-ket-dai";
 import { dinhDangSo as so, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { KhoiKy, useCuaKy } from "./khoi-ky";
 import { DongSo } from "./khoi-ngay";
@@ -17,7 +17,7 @@ type NhipKy = components["schemas"]["OwnerPeriodRhythm"];
 const THU = ["thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy", "Chủ nhật"], TAT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 const thu = (w: number) => THU[w - 1], hoa = (s: string) => s[0].toUpperCase() + s.slice(1);
 const phu = "text-sm text-muted-foreground";
-const nen = (d: NhipKy) => d.period.code === "week" ? `${d.sample.sale_days} ngày bán trong 28 ngày gần nhất` : `${d.sample.sale_days} ngày bán trong kỳ`;
+const nen = (d: NhipKy) => d.period.code === "week" ? `${d.sample.sale_days} ngày bán từ ${ngayGon(d.sample.from)} tới ${ngayGon(d.sample.to)}` : `${d.sample.sale_days} ngày bán trong kỳ`;
 const Thanh = ({ x, cao }: { x: number; cao: number }) => <span aria-hidden="true" className="mt-1 block h-1.5 rounded-full bg-brand" style={{ width: `${Math.round(Math.max(0, x) * 100 / Math.max(1, cao))}%` }} />;
 
 function tom(d: NhipKy) {
@@ -28,7 +28,7 @@ function tom(d: NhipKy) {
 
 export function KhoiNhipKy({ period, ngay }: { period: MaKyDai; ngay: string | undefined }) {
   const q = useCuaKy<NhipKy>("rhythm", period, ngay, (api, query) => api.GET("/owner-periods/rhythm", { params: { query } }));
-  return <KhoiKy ma="tt" cn="ThoiTietThuGio" ten="Thời tiết, thứ và giờ" chuKhoi="thời tiết, thứ và giờ" q={q} ngay={ngay} tom={tom}>
+  return <KhoiKy ma="tt" cn="ThoiTietThuGio" ten="Thời tiết, thứ và giờ" chuKhoi="thời tiết, thứ và giờ" q={q} ngay={ngay} tom={tom} coSo={(d) => d.period.sale_days > 0 || d.sample.sale_days > 0}>
     {(d) => d.sample.sale_days === 0 ? <p className="p-3">Chưa có ngày nào bán xong để tính. Hôm nay được tính từ 11:00.</p> : <><TheoTroi d={d} /><TheoThu d={d} /><TheoGio d={d} /></>}
   </KhoiKy>;
 }

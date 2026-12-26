@@ -216,6 +216,13 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - **Chọn của Claude:** giá cũ là giá dùng tới hết hôm trước kỳ này; quán mở máy giữa kỳ thì lấy ngày đầu tiên có số. Tốn thêm là tiền đã dùng trừ tiền của đúng lượng ấy theo giá cũ, nên chỉ tính những ngày thật sự dùng giá mới; bản mẫu nhân cả kỳ. Giá đổi chưa tới nửa phần trăm thì coi là giữ giá.
 - Tiền mua chưa ghi là thứ nào không nằm trong danh sách; trang nói rõ số tiền ấy.
 
+**Duyệt 2026-12-26 (TKY-02 bản sửa, TKY-04 tới TKY-07).** Agent `duyet` (Opus), phiên lạnh, commit `ac3a8841..41e0ef44`: tiền và quyền đúng; năm chỗ trang kết luận khi chưa đủ số, sửa cùng ngày, mỗi chỗ một test:
+- TKY-05: hôm nay đang bán dở làm gần như món nào cũng *đang xuống*. Nay số mỗi ngày và lên xuống chỉ tính ngày đã bán xong (`pace`); trang nói tính tới ngày nào. Tóm tắt không còn lấy suất bán 0.
+- TKY-06: kỳ tuần nói rõ từ ngày nào tới ngày nào, và vẫn bày khi tuần chưa có hoá đơn.
+- TKY-07: chưa thứ nào tính được tiền thì `used_vnd` là null, không phải 0. Thứ có mua mà thiếu tiền hay thiếu lượng nay nằm ở *chưa có giá mua*; `price_compared_items` cho biết có thứ nào so được không.
+- Thêm test cho ba chỗ cài lỗi mà không đỏ: khoản chi đã xoá, đúng mốc 8%, đơn huỷ của bàn có hoá đơn.
+- **Không sửa:** `/sale-days/0001-01-01…07/summary` trả 500 vì lùi tuần ra trước năm 1; không màn nào gọi tới ngày ấy.
+
 <a id="tky-08"></a>
 ## TKY-08 — Cửa đọc *Khách và nhu cầu*
 

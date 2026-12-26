@@ -21,6 +21,9 @@ const tieuDe = "pt-1 text-sm font-semibold text-muted-foreground";
 const le = (s: string | null) => s === null ? "–" : s.replace(/\.0$/, "").replace(".", ",");
 const tenNen = (d: MonKy) => d.period.code === "year" ? "ba tháng đầu năm" : `${ngayGon(d.base.from)} tới ${ngayGon(d.base.to)}`;
 
+/** Hôm nay đang bán dở thì đứng ngoài số mỗi ngày; nói ra để người xem không tự chia lại. */
+const chuaXong = (d: MonKy) => d.pace.to === d.period.to ? null : d.pace.sale_days > 0 ? `Số mỗi ngày tính tới ${ngayGon(d.pace.to)}, vì hôm nay chưa bán xong.` : "Kỳ này chưa có ngày nào bán xong nên chưa có số mỗi ngày.";
+
 function doi(m: Mon): string | null {
   switch (m.movement) {
     case "up": case "down": case "flat": return m.change_percent === null ? null : doiPhanTram(m.change_percent);
@@ -34,7 +37,7 @@ function doi(m: Mon): string | null {
 export function KhoiMonThich({ period, ngay }: { period: MaKyDai; ngay: string | undefined }) {
   const q = useCuaKy<MonKy>("dishes", period, ngay, (api, query) => api.GET("/owner-periods/dishes", { params: { query } }));
   return <KhoiKy ma="mon" cn="MonKhachThich" ten="Món khách thích" chuKhoi="món khách thích" q={q} ngay={ngay}
-    tom={(d) => { const dau = d.combos[0] ?? d.items[0]; return dau && dau.quantity > 0 ? `${dau.name} bán nhiều nhất, ${so(dau.quantity)} ${d.combos[0] ? "suất" : "phần"}` : "Chưa có món nào bán trong kỳ"; }}>
+    tom={(d) => { const suat = d.combos.find((m) => m.quantity > 0), dau = suat ?? d.items.find((m) => m.quantity > 0); return dau ? `${dau.name} bán nhiều nhất, ${so(dau.quantity)} ${suat ? "suất" : "phần"}` : "Chưa có món nào bán trong kỳ"; }}>
     {(d) => <><BanDuoc d={d} /><LenXuong d={d} /><ThayNgon d={d} /></>}
   </KhoiKy>;
 }
@@ -44,11 +47,12 @@ function BanDuoc({ d }: { d: MonKy }) {
   const nhom = [{ ten: "Suất", ds: d.combos }, { ten: "Từng món, kể cả phần nằm trong suất", ds: d.items }].filter((n) => n.ds.length > 0);
   return <PhanGap id="mon-ban" ma="BanDuoc" ten="Bán được bao nhiêu" tom={d.base.comparable ? `Mỗi ngày, so với ${tenNen(d)}` : "Mỗi ngày bán trong kỳ"}><div className="space-y-2 px-3 pb-3 tabular-nums">
     {nhom.length === 0 ? <p>Chưa có món nào bán trong kỳ.</p> : <ChuyenDangXem nhan="Dạng hiển thị món bán được" dangChon={dang} chon={setDang} />}
+    {nhom.length > 0 && chuaXong(d) && <p className="text-sm text-muted-foreground">{chuaXong(d)}</p>}
     {nhom.map((n) => { const max = Math.max(1, ...n.ds.map((m) => m.quantity)); return <div key={n.ten} role="group" aria-label={n.ten}>
       <h4 className={tieuDe}>{n.ten}</h4>
       <ul className={dang === "gon" ? "grid grid-cols-1 gap-x-6" : "divide-y"}>{n.ds.map((m) => dang === "gon"
         ? <li key={m.id} className="flex justify-between gap-3 py-1 text-sm"><span className="min-w-0 [overflow-wrap:anywhere]">{m.name}</span><b>{so(m.quantity)}</b></li>
-        : <DongSo key={m.id} ten={m.name} phu={<>{[`${le(m.per_sale_day)} một ngày`, dang === "the" && doi(m)].filter(Boolean).join(", ")}
+        : <DongSo key={m.id} ten={m.name} phu={<>{[m.per_sale_day !== null && `${le(m.per_sale_day)} một ngày`, dang === "the" && doi(m)].filter(Boolean).join(", ")}
             {dang === "the" && <span aria-hidden="true" className="mt-1 block h-1.5 rounded-full bg-brand" style={{ width: `${Math.round(m.quantity * 100 / max)}%` }} />}</>}
             so={<><b>{so(m.quantity)}</b>{dang === "danh-sach" && doi(m) && <span className="block text-sm text-muted-foreground">{doi(m)}</span>}</>} />)}</ul></div>; })}
   </div></PhanGap>;
@@ -60,17 +64,18 @@ function LenXuong({ d }: { d: MonKy }) {
   const theo = (h: Mon["movement"]) => ds.filter((m) => m.movement === h).sort((a, b) => Math.abs(b.change_percent!) - Math.abs(a.change_percent!));
   const len = theo("up"), xuong = theo("down"), khac = ds.filter((m) => m.movement === "new" || m.movement === "stopped");
   const nam = d.period.code === "year";
-  const tom = !d.base.comparable ? "Chưa có kỳ trước để so" : len.length + xuong.length === 0 ? "Món nào cũng bán đều"
+  const tom = !d.base.comparable ? "Chưa có kỳ trước để so" : d.pace.sale_days === 0 ? "Chưa có ngày nào bán xong để so" : len.length + xuong.length === 0 ? "Món nào cũng bán đều"
     : [len[0] && `${len[0].name} lên`, xuong[0] && `${xuong[0].name} xuống`].filter(Boolean).join(", ");
   const dong = (m: DongDoi) => <DongSo key={`${m.suat}${m.id}`} ten={m.name} phu={`Từ ${le(m.base_per_sale_day)} ${m.movement === "up" ? "lên" : "xuống"} ${le(m.per_sale_day)} ${m.suat ? "suất" : "phần"} một ngày`}
     so={<b>{m.change_percent! > 0 ? "+" : "−"}{Math.abs(m.change_percent!)}%</b>} />;
   const nhom = (ten: string, con: ReactNode[]) => con.length > 0 && <div><h4 className={tieuDe}>{ten}</h4><ul aria-label={ten} className="divide-y">{con}</ul></div>;
   return <PhanGap id="mon-doi" ma="LenXuong" ten="Món đang lên, đang xuống" tom={tom}><div className="space-y-2 px-3 pb-3 tabular-nums">
     {!d.base.comparable && <p>{nam ? "Cần bán hết tháng 3 và có số từ đầu năm mới biết món nào lên, món nào xuống." : "Cần thêm một kỳ nữa mới biết món nào lên, món nào xuống."}</p>}
+    {chuaXong(d) && <p>{chuaXong(d)}</p>}
     {nhom("Đang lên", len.map(dong))}{nhom("Đang xuống", xuong.map(dong))}
     {nhom("Mới bán, đã ngừng", khac.map((m) => <DongSo key={`${m.suat}${m.id}`} ten={m.name} so={doi(m)} />))}
     {khac.length > 0 && <p className="text-sm text-muted-foreground">Món mới bán hay đã ngừng thì không so phần trăm, vì một trong hai kỳ chỉ có món ấy vài ngày.</p>}
-    {d.base.comparable && <p className="text-sm text-muted-foreground">{len.length + xuong.length > 0 ? `Chỉ kể món đổi từ ${d.movement_percent}% mỗi ngày bán so với ${tenNen(d)}.` : `Không món nào đổi tới ${d.movement_percent}% mỗi ngày bán so với ${tenNen(d)}.`}</p>}
+    {d.base.comparable && d.pace.sale_days > 0 && <p className="text-sm text-muted-foreground">{len.length + xuong.length > 0 ? `Chỉ kể món đổi từ ${d.movement_percent}% mỗi ngày bán so với ${tenNen(d)}.` : `Không món nào đổi tới ${d.movement_percent}% mỗi ngày bán so với ${tenNen(d)}.`}</p>}
   </div></PhanGap>;
 }
 
