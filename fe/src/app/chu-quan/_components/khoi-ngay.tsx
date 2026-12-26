@@ -9,9 +9,8 @@ import { cn } from "cn";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
-import { PhanGap, useTrongKhoi } from "./an-hien";
+import { PhanGap, useBoKhoi, useTrongKhoi } from "./an-hien";
 import { leChu, theSatMep } from "./khung-trang";
-import { PHAN_CUA_KHOI } from "./mo-san";
 
 const GIO_QUAN = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 /** "HH:MM" giờ Việt Nam của một mốc backend. */
@@ -37,8 +36,8 @@ export function KhoiNgay({ id, ma, ten, tenPhan, nhan, nhanChung = false, tom, c
   id: string; ma: string; ten: string; tenPhan?: string; nhan?: ReactNode; nhanChung?: boolean; tom?: ReactNode; children: ReactNode; className?: string;
 }) {
   const idTen = useId();
-  const trong = useTrongKhoi();
-  if (trong && (PHAN_CUA_KHOI as Record<string, readonly string[]>)[trong.ma]?.includes(id))
+  const trong = useTrongKhoi(), bo = useBoKhoi();
+  if (trong && bo.phan[trong.ma]?.includes(id))
     return <PhanGap id={id} ma={ma} ten={tenPhan ?? ten} nhan={nhanChung ? undefined : nhan} tom={tom}>{children}</PhanGap>;
   if (trong) return <div id={id === trong.ma ? undefined : id} data-component={ma} className="min-w-0 scroll-mt-2">{children}</div>;
   return <section id={id} aria-labelledby={idTen} data-component={ma} className={cn("min-w-0 scroll-mt-2", className)}>

@@ -26,6 +26,7 @@ const TrongKhoiCtx = createContext<{ ma: string; hien: boolean } | null>(null);
 export const useToi = () => useContext(KhungCtx)!.toi;
 /** Ngày bán và vai do trang đưa xuống. Mỗi nơi tự nghe nguồn thì vẽ lại ở nhịp khác nhau, khối dựng sau sẽ đọc lại nguồn vừa đọc (HNG-02). */
 export const useNgayTrang = () => { const k = useContext(KhungCtx); return { ngay: k?.ngay, laChuQuan: k?.laChuQuan }; };
+export const useBoKhoi = () => useContext(KhungCtx)?.bo ?? BO_HOM_NAY;
 export const useTrongKhoi = () => useContext(TrongKhoiCtx);
 /** Ngày bán cho một phần: trong trang thì ngày trang đưa xuống, đứng riêng (test từng phần) thì tự đọc. */
 export function useNgayBan() {

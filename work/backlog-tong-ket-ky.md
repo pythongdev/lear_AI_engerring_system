@@ -150,7 +150,13 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A thêm 2026-12-26 (ADR-187 điểm 1) — Ngăn khoản tháng ở `fe/src/app/chu-quan/_components/loi-lai-ngay.tsx` thôi ghi cứng *Điện, nước, wifi*: tên từng loại lấy từ phản hồi, có ca test với tiền thuê nhà và công
   chủ quán.
 
-**Phiên.** L1 · Sonnet high, sau TKY-03. **Nhận việc.**
+**Phiên.** L2 (nâng từ L1 vì A2 thêm vào hợp đồng) · Opus high, sau TKY-03. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** Kỳ Ngày có bốn khối ở `fe/src/app/chu-quan/_components/so-mot-ngay.tsx`; `GET /sale-days/{sale_date}/summary` thêm `order_count` và `last_week` (hợp đồng 0.144.0).
+- A1, A3 → `fe/src/app/chu-quan/tong-ket/tong-ket.test.tsx` (nhóm *TKY-04 A1*, *A3*); chụp 390 sáng tối, đo 320, 390, 1280: không cuộn ngang, điều khiển từ 44 px, chữ trong năm bậc (nút chuyển dạng dùng chung nâng 12,8 lên 14 px).
+- A2 → nhóm *TKY-04 A2* cùng file, và `TestI014_` ở `be/internal/tongket/ky_dai_http_test.go`: `last_week` bằng đúng sổ của hôm ấy, hôm nghỉ thì `revenue_percent` là null.
+- Ngăn khoản tháng → `fe/src/app/chu-quan/loi-lai-ngay.test.tsx`, ca *tiền thuê nhà và công chủ quán*.
+- **Không bày vì chưa có nguồn:** tiền bán từng kênh của một ngày, danh sách lần huỷ và lần hoàn kèm lý do, lý do người vắng, *Két và đối soát* (`P4-11`).
 
 <a id="tky-05"></a>
 ## TKY-05 — *Món khách thích*

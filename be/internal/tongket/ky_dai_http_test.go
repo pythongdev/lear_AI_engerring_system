@@ -145,6 +145,23 @@ func TestI014_NhinChungBangTongTungNgayVaBangKyCu(t *testing.T) {
 		m.doc("/owner-periods/overview?period="+period+"&date="+date, &out)
 		return out
 	}
+	// TKY-04 A2: cùng thứ tuần trước của sổ một ngày bằng đúng sổ của hôm ấy; hôm ấy nghỉ thì không có phần trăm.
+	for _, x := range []struct {
+		ngay, cu string
+		co       bool
+	}{{"1996-03-11", "1996-03-04", true}, {"1996-03-12", "1996-03-05", false}, {"1996-03-09", "1996-03-02", true}} {
+		var nay, truoc tongket.Summary
+		m.doc("/sale-days/"+x.ngay+"/summary", &nay)
+		m.doc("/sale-days/"+x.cu+"/summary", &truoc)
+		tt := nay.LastWeek
+		if tt.SaleDate != x.cu || tt.TotalVnd != truoc.Revenue.TotalVnd || tt.OrderCount != truoc.OrderCount || (tt.OrderCount > 0) != x.co || nay.OrderCount == 0 {
+			t.Fatalf("%s: tuần trước %+v, sổ hôm ấy %+v", x.ngay, tt, truoc)
+		}
+		mong := tongket.PhanTramDoi(nay.Revenue.TotalVnd, 1, truoc.Revenue.TotalVnd, 1)
+		if (tt.RevenuePercent != nil) != x.co || x.co && *tt.RevenuePercent != *mong {
+			t.Fatalf("%s: phần trăm %v, mong %v", x.ngay, tt.RevenuePercent, mong)
+		}
+	}
 	// Mỗi ngày chỉ đọc tổng kết ngày một lần; trước ngày đầu tiên có số thì phải là 0.
 	tungNgay := map[string]int64{}
 	congNgay := func(ds []tongket.NgayKy) (tien, don, ban int64) {

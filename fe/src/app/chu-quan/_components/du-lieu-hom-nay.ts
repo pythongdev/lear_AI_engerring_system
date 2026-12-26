@@ -66,6 +66,14 @@ export const nhanLuc: Record<Pha, string> = { truoc: "Chưa tới giờ bán", d
 // ---- Việc trong ngày bán: hạn thuộc `sale_date` theo giờ Việt Nam. ----
 const ngayQuan = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" });
 export const ngayCuaMoc = (moc: string) => ngayQuan.format(new Date(moc));
+/** Lúc của một ngày bán bất kỳ: ngày đã qua là hết giờ bán, dù đang đọc lúc mấy giờ (TKY-04). */
+export function phaCuaNgay(d: { sale_date: string; read_at: string }): Pha {
+  const nay = ngayCuaMoc(d.read_at);
+  return d.sale_date < nay ? "cuoi" : d.sale_date > nay ? "truoc" : phaTu(d.read_at);
+}
+/** "hôm nay" khi đọc đúng ngày bán hiện tại, còn lại là "ngày này". */
+export const chuNgay = (d: { sale_date: string; read_at: string }) => d.sale_date === ngayCuaMoc(d.read_at) ? "hôm nay" : "ngày này";
+export const hoaDau = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function viecHomNay(viec: ViecNgay[], ngay: string) {
   return viec.filter((v) => v.hidden_at === null && typeof v.due_at === "string" && ngayCuaMoc(v.due_at) === ngay);
 }

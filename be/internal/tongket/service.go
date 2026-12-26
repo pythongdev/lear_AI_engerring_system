@@ -46,6 +46,17 @@ type Summary struct {
 	BestSellers     BestSellers            `json:"best_sellers"`
 	SupplyReminders nguyenlieu.NhacKiemTra `json:"supply_reminders"`
 	Staff           []Staff                `json:"staff"`
+	OrderCount      int64                  `json:"order_count"`
+	LastWeek        TuanTruoc              `json:"last_week"`
+}
+
+// TuanTruoc là cùng thứ ấy của tuần trước. RevenuePercent null khi hôm ấy không có tiền bán; ngày đang xem còn bán thì màn không được
+// gọi phần trăm này là kết quả (TKY-04 A2).
+type TuanTruoc struct {
+	SaleDate       string `json:"sale_date"`
+	TotalVnd       int64  `json:"total_vnd"`
+	OrderCount     int64  `json:"order_count"`
+	RevenuePercent *int64 `json:"revenue_percent"`
 }
 type Service struct{ pool *pgxpool.Pool }
 
@@ -55,7 +66,11 @@ func (s *Service) Doc(ctx context.Context, nguoi int64, ngay string) (out Summar
 	// Đóng giao dịch trước khi gọi nguồn khác, tránh giữ kết nối trong pool một slot.
 	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
 		var e error
-		out, e = newRepository(tx).doc(ctx, ngay)
+		repo := newRepository(tx)
+		if out, e = repo.doc(ctx, ngay); e != nil {
+			return e
+		}
+		out.OrderCount, out.LastWeek, e = repo.docTuanTruoc(ctx, ngay)
 		return e
 	})
 	if err != nil {

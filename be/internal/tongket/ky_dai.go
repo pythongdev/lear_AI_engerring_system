@@ -357,3 +357,18 @@ func laiTungThang(thang []ThangKy, ngay []DayProfit) error {
 	}
 	return nil
 }
+
+// docTuanTruoc đọc số đơn của ngày và số của cùng thứ tuần trước, cùng phép với từng ngày của kỳ dài.
+func (r repository) docTuanTruoc(ctx context.Context, ngay string) (int64, TuanTruoc, error) {
+	d, err := time.Parse(time.DateOnly, ngay)
+	if err != nil {
+		return 0, TuanTruoc{}, err
+	}
+	cu := d.AddDate(0, 0, -7).Format(time.DateOnly)
+	ds, err := r.docTungNgay(ctx, cu, ngay)
+	if err != nil {
+		return 0, TuanTruoc{}, err
+	}
+	dau, cuoi := ds[0], ds[len(ds)-1]
+	return cuoi.OrderCount, TuanTruoc{SaleDate: cu, TotalVnd: dau.TotalVnd, OrderCount: dau.OrderCount, RevenuePercent: PhanTramDoi(cuoi.TotalVnd, 1, dau.TotalVnd, 1)}, nil
+}

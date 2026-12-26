@@ -8,6 +8,7 @@ import { useState } from "react";
 import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { NganDay } from "@/components/shared/ngan-day";
 
+import { chuNgay, hoaDau } from "./du-lieu-hom-nay";
 import { dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { dongCua, useLoiLai, type LoiLai, type TienThu } from "./du-lieu-loi-lai";
 import { DongSo, KhoiNgay, NutMoNgan, TheKhoi } from "./khoi-ngay";
@@ -32,10 +33,10 @@ export function NganTienNguyenLieu({ x, dau, dong }: { x: LoiLai; dau: CachXemTi
   const thieuGia = x.supplies.items.filter((t) => t.missing === "price"), thieuLuong = x.supplies.items.filter((t) => t.missing === "usage");
   return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Tiền nguyên liệu" className="sm:max-w-lg" moTa="Mọi thứ có theo dõi lượng trong sổ nguyên liệu.">
     <BoChonLocCham nhan="Chọn cách xem tiền" dangChon={xem} chon={(ma) => setXem(ma as CachXemTien)}
-      cacMuc={[{ ma: "dung", ten: "Dùng cả ngày" }, { ma: "mua", ten: "Đã mua hôm nay" }]} className="grid grid-cols-2 gap-1" />
+      cacMuc={[{ ma: "dung", ten: "Dùng cả ngày" }, { ma: "mua", ten: `Đã mua ${chuNgay(x)}` }]} className="grid grid-cols-2 gap-1" />
     <p className="rounded-lg bg-muted px-3 py-2 text-sm"><b className="block text-base tabular-nums">{tong === null ? "Chưa tính được" : tien(tong)}</b>
       {phan === null ? "Chưa có tiền bán để so." : `Bằng ${phan}% tiền bán.`} {dung ? "Lượng dùng nhân giá mua gần nhất." : "Theo các khoản đã ghi ở Khoản chi, tính vào ngày hàng về. Tiền mua không trừ vào lãi; lãi trừ theo lượng dùng."}</p>
-    {ds.length === 0 ? <p>{dung ? "Chưa thứ nào tính được tiền dùng." : x.supplies.unassigned_purchases.length > 0 ? "Chưa khoản mua nào ghi rõ là thứ gì." : "Hôm nay chưa ghi mua thứ nào."}</p>
+    {ds.length === 0 ? <p>{dung ? "Chưa thứ nào tính được tiền dùng." : x.supplies.unassigned_purchases.length > 0 ? "Chưa khoản mua nào ghi rõ là thứ gì." : `${hoaDau(chuNgay(x))} chưa ghi mua thứ nào.`}</p>
       : <table className="w-full text-left tabular-nums"><caption className="sr-only">{dung ? "Tiền dùng từng thứ" : "Tiền mua từng thứ"}</caption>
         <thead className="text-sm text-muted-foreground"><tr><th scope="col" className="py-1 font-medium">Nguyên liệu</th>
           <th scope="col" className="py-1 text-right font-medium">Tiền</th><th scope="col" className="w-20 py-1 text-right font-medium">Phần trăm</th></tr></thead>
@@ -49,7 +50,7 @@ export function NganTienNguyenLieu({ x, dau, dong }: { x: LoiLai; dau: CachXemTi
         })}</tbody></table>}
     {dung && thieuGia.length > 0 && <p className="text-sm">Chưa tính {vi(thieuGia)} vì chưa có giá mua.</p>}
     {dung && thieuLuong.length > 0 && <p className="text-sm">Chưa tính {vi(thieuLuong)} vì chưa ghi lượng dùng lần nào.</p>}
-    {dung && ds.some((t) => t.used_source === "estimated") && <p className="text-sm text-muted-foreground">Dự tính là trung bình tối đa 7 ngày có ghi gần nhất, tới khi ghi lượng đã dùng hôm nay.</p>}
+    {dung && ds.some((t) => t.used_source === "estimated") && <p className="text-sm text-muted-foreground">Dự tính là trung bình tối đa 7 ngày có ghi gần nhất, tới khi ghi lượng đã dùng của ngày.</p>}
     <MuaChuaGan x={x} className="rounded-lg border p-3 text-sm" />
     <Link href="/chu-quan/khoan-chi" className="inline-flex min-h-11 items-center underline underline-offset-4">Mở Khoản chi</Link>
   </NganDay>;
@@ -71,11 +72,11 @@ export function TienNguyenLieu({ ngay }: { ngay: string | undefined }) {
   const q = useLoiLai(ngay);
   const [mo, setMo] = useState(false);
   const x = q.data, d = x && dongCua(x, "supplies");
-  return <KhoiNgay id="nl-tien" ma="TienNguyenLieu" ten="Tiền nguyên liệu hôm nay"
+  return <KhoiNgay id="nl-tien" ma="TienNguyenLieu" ten={`Tiền nguyên liệu ${x ? chuNgay(x) : "hôm nay"}`}
     tom={!x ? (q.isError ? "Chưa đọc được tiền nguyên liệu" : "Đang đọc tiền nguyên liệu…") : d?.amount_vnd == null ? "Chưa tính được tiền dùng cả ngày" : `Dùng cả ngày ${tien(d.amount_vnd)}, ${nhanDung(x)}`}><TheKhoi>
     {!x && (q.isError ? <p role="alert" className="p-3 text-sm">Chưa đọc được tiền nguyên liệu.</p> : <p role="status" className="p-3 text-sm">Đang đọc tiền nguyên liệu…</p>)}
     {x && q.isError && <p role="alert" className="p-3 text-sm">Không đọc được bản mới. Đang hiện bản đọc trước.</p>}
-    {x && d && (x.supplies.items.length === 0 ? x.supplies.unassigned_purchases.length === 0 && <p className="p-3 text-sm text-muted-foreground">Hôm nay chưa có thứ nào mua hay dùng.</p> : <>
+    {x && d && (x.supplies.items.length === 0 ? x.supplies.unassigned_purchases.length === 0 && <p className="p-3 text-sm text-muted-foreground">{hoaDau(chuNgay(x))} chưa có thứ nào mua hay dùng.</p> : <>
       <dl className="grid grid-cols-2 divide-x">
         <div className="px-3 py-2"><dt className="text-sm text-muted-foreground">Đã mua {daMua(x).length} thứ</dt><dd className="text-xl font-semibold tabular-nums">{tien(x.supplies.purchased_total_vnd)}</dd></div>
         <div className="px-3 py-2"><dt className="text-sm text-muted-foreground">Dùng cả ngày, {nhanDung(x)}</dt>

@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { SHOP_DELIVERY_HOURS } from "@/lib/seo";
 
 import { useNgayBan } from "./an-hien";
-import { loiDocHomNay, phaTu, thuCua, useNhipNgay, type NhipNgay } from "./du-lieu-hom-nay";
+import { chuNgay, hoaDau, loiDocHomNay, ngayCuaMoc, phaCuaNgay, thuCua, useNhipNgay, type NhipNgay } from "./du-lieu-hom-nay";
 import { gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
 
 type O = NhipNgay["slots"][number];
@@ -35,16 +35,16 @@ const chuaCoMau = (d: NhipNgay) => `Chưa có đơn nào ở ${d.sample_dates.le
 
 /** Giờ đông lên tiêu đề phần, giờ vắng ở tóm tắt; chưa có mốc nào thì giữ tên thường (HNG-05). */
 function tenPhanGio(d: NhipNgay | undefined): { ten: string; tom: string } {
-  const cuoi = d ? phaTu(d.read_at) === "cuoi" : false, m = d && (cuoi ? mocHomNay(d) : mocThuong(d));
+  const cuoi = d ? phaCuaNgay(d) === "cuoi" : false, m = d && (cuoi ? mocHomNay(d) : mocThuong(d));
   if (!d || !m || m.tu === null || m.den === null) return { ten: "Giờ có khách", tom: d && !cuoi ? "Chưa có ngày để so" : "Số đơn mỗi nửa giờ" };
-  return { ten: `Đông nhất ${m.tu}–${m.den}`, tom: cuoi ? "Theo đơn thật hôm nay" : m.vang === null ? `Theo ${tenThuCua(d.sale_date)} thường ngày` : `${tenThuCua(d.sale_date)} thường vắng từ ${m.vang}` };
+  return { ten: `Đông nhất ${m.tu}–${m.den}`, tom: cuoi ? `Theo đơn thật ${chuNgay(d)}` : m.vang === null ? `Theo ${tenThuCua(d.sale_date)} thường ngày` : `${tenThuCua(d.sale_date)} thường vắng từ ${m.vang}` };
 }
 function CauGio({ d, cuoi }: { d: NhipNgay; cuoi: boolean }) {
   const m = cuoi ? mocHomNay(d) : mocThuong(d);
-  const dau = cuoi ? "Hôm nay đông nhất" : `${tenThuCua(d.sale_date)} thường đông nhất`;
+  const dau = cuoi ? `${hoaDau(chuNgay(d))} đông nhất` : `${tenThuCua(d.sale_date)} thường đông nhất`;
   return <>
     {m.tu !== null && m.den !== null ? <p><b>{dau} {m.tu}–{m.den}</b>{m.vang !== null && `, vắng từ ${m.vang}`}.</p>
-      : cuoi && <p>Hôm nay chưa có đơn nào trong giờ bán.</p>}
+      : cuoi && <p>{hoaDau(chuNgay(d))} chưa có đơn nào trong giờ bán.</p>}
     {d.days_counted === 0 && <p className="text-sm text-muted-foreground">{chuaCoMau(d)}</p>}
   </>;
 }
@@ -58,7 +58,7 @@ function cauO(o: O, dangChay: boolean, coMau: boolean): { nay: string; thuong: s
 }
 
 function BieuDo({ d }: { d: NhipNgay }) {
-  const pha = phaTu(d.read_at);
+  const pha = phaCuaNgay(d);
   const cuoi = pha === "cuoi";
   const oNay = pha === "dang" ? oCua(d.read_at) : null;
   const moc = cuoi ? mocHomNay(d) : mocThuong(d);
@@ -95,7 +95,7 @@ function BieuDo({ d }: { d: NhipNgay }) {
           <Dai o={d.slots} trung={(o) => laVang(o, moc)} chu="Vắng" className="bg-muted text-muted-foreground" />
         </div>
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1"><i className="inline-block h-3 w-2 rounded-sm bg-brand" />Đơn hôm nay, số dưới cột</span>
+          <span className="inline-flex items-center gap-1"><i className="inline-block h-3 w-2 rounded-sm bg-brand" />Đơn {chuNgay(d)}, số dưới cột</span>
           <span className="inline-flex items-center gap-1"><i className="inline-block size-3 rounded-sm bg-foreground/20 dark:bg-foreground/30" />{tenThuCua(d.sale_date)} thường ngày</span>
         </p>
       </div>
@@ -111,7 +111,7 @@ function Dai({ o, trung, chu, className }: { o: O[]; trung: (o: O) => boolean; c
 }
 
 function BangSo({ d, homNay }: { d: NhipNgay; homNay: boolean }) {
-  const cuoi = homNay && phaTu(d.read_at) === "cuoi";
+  const cuoi = homNay && phaCuaNgay(d) === "cuoi";
   const moc = cuoi ? mocHomNay(d) : mocThuong(d);
   return <>
     <CauGio d={d} cuoi={cuoi} />
@@ -158,7 +158,8 @@ export function GioCoKhach() {
       {q.isError && <LoiNguon>{d ? `Chưa đọc lại được nhịp ngày. Đang hiện bản lúc ${gioPhut(d.read_at)}, ngày ${ngayDu(d.sale_date)}.` : "Chưa đọc được nhịp ngày."} {loiDocHomNay(q.error)}</LoiNguon>}
       {d && <TheKhoi>
         <BieuDo d={d} />
-        <NutMoNgan onClick={() => setMo(true)}>Bảng số từng nửa giờ</NutMoNgan>
+        {/* Ngăn so hôm nay với ngày mai, nên sổ của ngày đã qua không mở nó. */}
+        {ngay === ngayCuaMoc(d.read_at) && <NutMoNgan onClick={() => setMo(true)}>Bảng số từng nửa giờ</NutMoNgan>}
       </TheKhoi>}
     </div>
     {ngay && mo && <NganGio ngay={ngay} nay={q} dong={() => setMo(false)} />}

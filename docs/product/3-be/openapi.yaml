@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.143.0
+  version: 0.144.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1566,6 +1566,7 @@ paths:
         Doanh thu, món và staff đọc cùng giao dịch. Trạng thái két dùng phép đọc sẵn có của ket,
         độc lập số đếm két; chưa có dấu trả null, vẫn trả số sổ giấy còn chờ.
         supply_reminders là kết quả hiện tại của /supply-check-reminders, không phải ảnh lịch sử của ngày chọn.
+        order_count và last_week (cùng thứ tuần trước) đọc cùng giao dịch với doanh thu.
         Các service nguồn đọc riêng, không là ảnh nguyên tử xuyên nguồn.
       parameters:
         - in: path
@@ -9812,7 +9813,7 @@ components:
     SaleDaySummary:
       type: object
       additionalProperties: false
-      required: [revenue, best_sellers, supply_reminders, staff]
+      required: [revenue, best_sellers, supply_reminders, staff, order_count, last_week]
       properties:
         revenue:
           $ref: '#/components/schemas/SummaryRevenue'
@@ -9824,6 +9825,32 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SummaryStaff'
+        order_count:
+          type: integer
+          format: int64
+          description: Số hoá đơn của ngày; một phiên bàn là một hoá đơn.
+        last_week:
+          $ref: '#/components/schemas/SummaryLastWeek'
+
+    SummaryLastWeek:
+      type: object
+      additionalProperties: false
+      description: Cùng thứ ấy của tuần trước, cả ngày.
+      required: [sale_date, total_vnd, order_count, revenue_percent]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        total_vnd:
+          type: integer
+          format: int64
+        order_count:
+          type: integer
+          format: int64
+          description: 0 là hôm ấy không bán.
+        revenue_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Phần trăm nguyên của tiền ngày đang đọc so với hôm ấy, âm là giảm; null khi hôm ấy không có tiền bán. Ngày đang bán dở thì đây chưa phải kết quả.
     SummaryRevenue:
       type: object
       additionalProperties: false

@@ -19,7 +19,7 @@ export function ChuyenDangXem({ nhan, dangChon, chon, className, chiBieuTuong = 
   return <div role="group" aria-label={nhan} className={cn("grid grid-cols-3 gap-1 rounded-xl border bg-muted p-1", className)}>
     {CAC_DANG.map(({ ma, ten, icon: Icon }) => <Button key={ma} type="button" size="sm"
       variant={ma === dangChon ? "outline" : "ghost"} aria-pressed={ma === dangChon}
-      className={cn("min-h-11 min-w-0 gap-1.5", ma === dangChon ? "bg-background shadow-sm" : "text-muted-foreground")}
+      className={cn("min-h-11 min-w-0 gap-1.5 text-sm", ma === dangChon ? "bg-background shadow-sm" : "text-muted-foreground")}
       title={chiBieuTuong ? ten : undefined} onClick={() => chon(ma)}><Icon aria-hidden="true" />{chiBieuTuong ? <span className="sr-only">{ten}</span> : ten}</Button>)}
   </div>;
 }

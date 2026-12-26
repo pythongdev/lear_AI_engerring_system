@@ -757,7 +757,7 @@ export interface paths {
         };
         /**
          * Chủ quán đọc bốn mục tổng kết của một ngày bán.
-         * @description Lớp chu_quan; không phiên trả 401 unauthenticated, người khác kể cả POS trả 403 owner_only. Ngày phải là YYYY-MM-DD hợp lệ; sai trả 400 invalid_request, field sale_date trước quyền và database. Doanh thu cộng bill.due_vnd theo ngày bill, tách phiên bàn và đơn lẻ; trừ refund có bill_id theo ngày hoàn. Không cộng thu nợ hoặc nhận trả trước, không trừ trả lại trả trước. total_vnd có thể âm. Món bán chạy chỉ lấy đơn không cancelled thuộc hoá đơn của ngày; items gồm suất con combo, quantity con đã là số suất, không nhân cha; combos đếm dòng combo riêng. Tên hiện hành, gom theo mã, xếp quantity giảm rồi mã tăng. Mảng rỗng là []. Staff gồm người có worked hoặc ít nhất một số khác 0, xếp person_id tăng. worked lấy ô chấm công chưa huỷ; counter_orders đếm mọi kênh tạo trong khoảng trực [started_at, ended_at), ended_at null là đang trực; deliveries lấy người trên bill của đơn is_door_delivery; cancellations lấy người trên vết chuyển sales_order từ khác cancelled sang cancelled; refunds đếm cả hai loại hoàn theo người và ngày hoàn. Ngày của created_at/revised_at theo múi giờ phiên database. Doanh thu, món và staff đọc cùng giao dịch. Trạng thái két dùng phép đọc sẵn có của ket, độc lập số đếm két; chưa có dấu trả null, vẫn trả số sổ giấy còn chờ. supply_reminders là kết quả hiện tại của /supply-check-reminders, không phải ảnh lịch sử của ngày chọn. Các service nguồn đọc riêng, không là ảnh nguyên tử xuyên nguồn.
+         * @description Lớp chu_quan; không phiên trả 401 unauthenticated, người khác kể cả POS trả 403 owner_only. Ngày phải là YYYY-MM-DD hợp lệ; sai trả 400 invalid_request, field sale_date trước quyền và database. Doanh thu cộng bill.due_vnd theo ngày bill, tách phiên bàn và đơn lẻ; trừ refund có bill_id theo ngày hoàn. Không cộng thu nợ hoặc nhận trả trước, không trừ trả lại trả trước. total_vnd có thể âm. Món bán chạy chỉ lấy đơn không cancelled thuộc hoá đơn của ngày; items gồm suất con combo, quantity con đã là số suất, không nhân cha; combos đếm dòng combo riêng. Tên hiện hành, gom theo mã, xếp quantity giảm rồi mã tăng. Mảng rỗng là []. Staff gồm người có worked hoặc ít nhất một số khác 0, xếp person_id tăng. worked lấy ô chấm công chưa huỷ; counter_orders đếm mọi kênh tạo trong khoảng trực [started_at, ended_at), ended_at null là đang trực; deliveries lấy người trên bill của đơn is_door_delivery; cancellations lấy người trên vết chuyển sales_order từ khác cancelled sang cancelled; refunds đếm cả hai loại hoàn theo người và ngày hoàn. Ngày của created_at/revised_at theo múi giờ phiên database. Doanh thu, món và staff đọc cùng giao dịch. Trạng thái két dùng phép đọc sẵn có của ket, độc lập số đếm két; chưa có dấu trả null, vẫn trả số sổ giấy còn chờ. supply_reminders là kết quả hiện tại của /supply-check-reminders, không phải ảnh lịch sử của ngày chọn. order_count và last_week (cùng thứ tuần trước) đọc cùng giao dịch với doanh thu. Các service nguồn đọc riêng, không là ảnh nguyên tử xuyên nguồn.
          */
         get: operations["getSaleDaySummary"];
         put?: never;
@@ -5295,6 +5295,28 @@ export interface components {
             best_sellers: components["schemas"]["SummaryBestSellers"];
             supply_reminders: components["schemas"]["SupplyCheckReminders"];
             staff: components["schemas"]["SummaryStaff"][];
+            /**
+             * Format: int64
+             * @description Số hoá đơn của ngày; một phiên bàn là một hoá đơn.
+             */
+            order_count: number;
+            last_week: components["schemas"]["SummaryLastWeek"];
+        };
+        /** @description Cùng thứ ấy của tuần trước, cả ngày. */
+        SummaryLastWeek: {
+            sale_date: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            total_vnd: number;
+            /**
+             * Format: int64
+             * @description 0 là hôm ấy không bán.
+             */
+            order_count: number;
+            /**
+             * Format: int64
+             * @description Phần trăm nguyên của tiền ngày đang đọc so với hôm ấy, âm là giảm; null khi hôm ấy không có tiền bán. Ngày đang bán dở thì đây chưa phải kết quả.
+             */
+            revenue_percent: number | null;
         };
         SummaryRevenue: {
             table_session_vnd: components["schemas"]["MoneyVnd"];

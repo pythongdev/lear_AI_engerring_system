@@ -42,7 +42,8 @@ function tuan(p: Partial<NhinChung> = {}, ky: Partial<NhinChung["period"]> = {})
   };
 }
 const soNgay: K["SaleDaySummary"] = { revenue: { table_session_vnd: 1, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 1, reconciliation_status: null, paper_entries_pending: 0 },
-  best_sellers: { items: [], combos: [] }, supply_reminders: { read_at: "2026-10-16T01:40:00Z", items: [] }, staff: [] };
+  best_sellers: { items: [], combos: [] }, supply_reminders: { read_at: "2026-10-16T01:40:00Z", items: [] }, staff: [],
+  order_count: 1, last_week: { sale_date: "2026-10-08", total_vnd: 0, order_count: 0, revenue_percent: null } };
 
 type Tra = { status: number; body: unknown };
 /** Trả danh sách đường đã gọi, kèm tham số; `lai()` vẽ lại sau khi đổi URL. */
@@ -51,7 +52,7 @@ function mo(tra: () => Tra | Promise<Tra> = () => ({ status: 200, body: tuan() }
   const fetch = async (req: Request) => {
     const u = new URL(req.url), duong = u.pathname.replace(/^\/api/, "");
     goi.push(duong + u.search);
-    const r = duong === "/owner-overview" ? tongQuan : duong === "/owner-periods/overview" ? await tra() : duong.startsWith("/sale-days/") ? { status: 200, body: soNgay } : { status: 599, body: {} };
+    const r = duong === "/owner-overview" ? tongQuan : duong === "/owner-periods/overview" ? await tra() : duong.endsWith("/summary") ? { status: 200, body: soNgay } : { status: 599, body: {} };
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };
   const cay = () => <ApiProvider fetch={fetch}><Page /></ApiProvider>;
@@ -65,7 +66,7 @@ describe("A1: bốn kỳ theo URL", () => {
   it("?ngay= cũ mở kỳ Ngày, không gọi cửa theo kỳ", async () => {
     thamSo = "ngay=2026-10-15";
     const { goi } = mo();
-    await screen.findByRole("region", { name: "Doanh thu" });
+    await screen.findByRole("region", { name: "Tiền bán và món" });
     expect(goi.some((g) => g.startsWith("/owner-periods"))).toBe(false);
     const nhom = within(screen.getByRole("group", { name: "Chọn kỳ" }));
     expect(nhom.getAllByRole("button").map((b) => [b.textContent, b.getAttribute("aria-pressed")])).toEqual([["Ngày", "true"], ["Tuần", "false"], ["Tháng", "false"], ["Năm", "false"]]);
@@ -78,7 +79,7 @@ describe("A1: bốn kỳ theo URL", () => {
   });
   it("hôm nay thì không sang được ngày sau; ngày sai trên URL thì không nút nào đi được", async () => {
     mo();
-    await screen.findByRole("region", { name: "Doanh thu" });
+    await screen.findByRole("region", { name: "Tiền bán và món" });
     expect((screen.getByRole("button", { name: "Ngày sau" }) as HTMLButtonElement).disabled).toBe(true);
     cleanup(); thamSo = "ngay=2026-13-40"; mo();
     expect((await screen.findByRole("button", { name: "Ngày trước" }) as HTMLButtonElement).disabled).toBe(true);
@@ -107,7 +108,7 @@ describe("A1: bốn kỳ theo URL", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Hiện Tiền đi đâu" }));
     thamSo = "ky=thang"; veLai();
     expect(await screen.findByRole("button", { name: "Ẩn Tiền đi đâu" })).toBeTruthy();
-    thamSo = "ngay=2026-10-15"; veLai(); await screen.findByRole("region", { name: "Doanh thu" });
+    thamSo = "ngay=2026-10-15"; veLai(); await screen.findByRole("region", { name: "Tiền bán và món" });
     thamSo = "ky=tuan"; veLai();
     expect(await screen.findByRole("button", { name: "Ẩn Tiền đi đâu" })).toBeTruthy();
   });

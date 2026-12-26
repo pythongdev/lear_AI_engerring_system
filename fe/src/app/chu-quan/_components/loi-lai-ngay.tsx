@@ -11,8 +11,9 @@ import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { NganDay } from "@/components/shared/ngan-day";
 import { Button } from "@/components/ui/button";
 
+import { useNgayBan } from "./an-hien";
 import { dinhDangTien as tien } from "./khoi-doanh-thu-ky";
-import { loiDocHomNay, phaTu } from "./du-lieu-hom-nay";
+import { chuNgay, loiDocHomNay, phaCuaNgay } from "./du-lieu-hom-nay";
 import { cuoiThangTruoc, dongCua, soThang, useKhoanThang, useLoiLai, type DongLoiLai, type LoiLai } from "./du-lieu-loi-lai";
 import { useTongQuan } from "./du-lieu-tong-quan";
 import { DongSo, gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, TheKhoi } from "./khoi-ngay";
@@ -30,7 +31,7 @@ function tenKhoan(x: LoiLai, ma: Ma): string {
   switch (ma) {
     case "supplies": return "Nguyên liệu dùng cả ngày";
     case "wages": return x.wages.length > 0 ? `Tiền công ${x.wages.length} người` : "Tiền công";
-    case "monthly_expenses": return "Điện, nước, khoản trả theo tháng";
+    case "monthly_expenses": return "Khoản trả theo tháng";
     case "other_expenses": return [...new Set(x.other_expenses.map((k) => k.category_name))].join(", ") || "Chi khác";
     case "holiday_bonuses": return "Tiền thưởng";
   }
@@ -46,7 +47,7 @@ function NganKhoanThang({ ngay, dong }: { ngay: string; dong: () => void }) {
   const q = useKhoanThang(xem);
   const x = q.data, m = soThang(xem);
   const nhan = { billed: "đã ghi hoá đơn", previous_month: `tạm theo tháng ${soThang(cuoiThangTruoc(xem))}`, missing: "chưa có số" } as const;
-  return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Điện, nước, wifi" moTa="Khoản trả theo tháng, chia đều cho từng ngày của tháng." className="sm:max-w-lg">
+  return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Khoản trả theo tháng" moTa="Chia đều cho từng ngày của tháng." className="sm:max-w-lg">
     <BoChonLocCham nhan="Chọn tháng" dangChon={xem} chon={setXem} cacMuc={[ngay, truoc].map((n) => ({ ma: n, ten: `Tháng ${soThang(n)}` }))} className="grid grid-cols-2 gap-1" />
     {!x && (q.isError ? <p role="alert">Chưa đọc được khoản trả theo tháng. {loiDocHomNay(q.error)}</p> : <p role="status">Đang đọc tháng {m}…</p>)}
     {x && q.isError && <p role="alert">Không đọc được bản mới. Đang hiện bản đọc trước.</p>}
@@ -68,8 +69,8 @@ function NganKhoanThang({ ngay, dong }: { ngay: string; dong: () => void }) {
 
 function NganChiKhac({ x, dong }: { x: LoiLai; dong: () => void }) {
   const phu = (k: { total_vnd: number; paid_date: string; spread_days: number }) =>
-    k.spread_days > 1 ? `phần hôm nay của ${tien(k.total_vnd)}, trả ngày ${ngayDu(k.paid_date)}, chia ${k.spread_days} ngày` : undefined;
-  return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Chi khác và tiền thưởng" moTa="Từng khoản trừ vào lãi hôm nay." className="sm:max-w-lg">
+    k.spread_days > 1 ? `phần ${chuNgay(x)} của ${tien(k.total_vnd)}, trả ngày ${ngayDu(k.paid_date)}, chia ${k.spread_days} ngày` : undefined;
+  return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Chi khác và tiền thưởng" moTa={`Từng khoản trừ vào lãi ${chuNgay(x)}.`} className="sm:max-w-lg">
     <ul aria-label="Chi khác và tiền thưởng" className="divide-y">
       {x.other_expenses.map((k) => <DongSo key={`c${k.expense_id}`} ten={k.item_name ? `${k.category_name}: ${k.item_name}` : k.category_name} phu={phu(k)} so={tien(k.amount_vnd)} />)}
       {x.holiday_bonuses.map((k) => <DongSo key={`t${k.holiday_bonus_id}`} ten={`Thưởng ${k.worker_name}`} phu={phu(k)} so={tien(k.amount_vnd)} />)}
@@ -87,15 +88,14 @@ type Ngan = "monthly_expenses" | "khac";
 /** Hai khoản đã có chỗ xem và làm ở khối khác thì dẫn tới đó, không mở ngăn bày lại (HNG-06). */
 const LOI_XEM: Partial<Record<Ma, string>> = { supplies: "#nl-tien", wages: "#ng-cong" };
 export function LoiLaiNgay() {
-  const tongQuan = useTongQuan();
-  const ngay = tongQuan.data?.sale_date;
+  const tongQuan = useTongQuan(), ngay = useNgayBan();
   const q = useLoiLai(ngay);
   const [ngan, setNgan] = useState<Ngan | null>(null);
   const x = q.data;
   const dong = () => setNgan(null);
   return <KhoiNgay id={KHOI_LOI_LAI} ma="LoiLaiNgay" ten="Lời lãi trong ngày" nhan={x && <NhanLoiLai x={x} />}>
     <div className="space-y-3">
-      {!x && !q.isError && !tongQuan.isError && <p role="status" className={leTrong}>Đang đọc lời lãi…</p>}
+      {!x && !q.isError && (ngay || !tongQuan.isError) && <p role="status" className={leTrong}>Đang đọc lời lãi…</p>}
       {!ngay && tongQuan.isError && <LoiNguon>Chưa đọc được ngày bán, nên chưa biết lời lãi.</LoiNguon>}
       {q.isError && <LoiNguon>{x ? "Không đọc được bản mới. Đang hiện bản đọc trước." : "Chưa đọc được lời lãi."} {loiDocHomNay(q.error)}</LoiNguon>}
       {x && <The x={x} mo={setNgan} />}
@@ -106,7 +106,7 @@ export function LoiLaiNgay() {
 }
 
 function The({ x, mo }: { x: LoiLai; mo: (n: Ngan) => void }) {
-  const pha = phaTu(x.read_at), lo = x.profit_vnd < 0;
+  const pha = phaCuaNgay(x), nay = chuNgay(x), lo = x.profit_vnd < 0;
   // Khoản thưởng hiếm khi có: không có khoản nào thì không bày dòng 0 đồng.
   const cac = x.lines.filter((d) => d.code !== "holiday_bonuses" || x.holiday_bonuses.length > 0);
   const thieu = x.lines.filter((d) => d.status === "missing");
@@ -117,7 +117,7 @@ function The({ x, mo }: { x: LoiLai; mo: (n: Ngan) => void }) {
       : `Đã bán ${tien(x.revenue_vnd)}, đủ bù ${tien(x.expense_total_vnd)} tiền chi của cả ngày.`;
   return <TheKhoi>
     <div className="space-y-2 p-3">
-      <div><p className="text-sm text-muted-foreground">{lo ? (pha === "cuoi" ? "Lỗ hôm nay" : "Đang lỗ") : pha === "cuoi" ? "Lãi hôm nay" : `Lãi tới ${gioPhut(x.read_at)}`}</p>
+      <div><p className="text-sm text-muted-foreground">{lo ? (pha === "cuoi" ? `Lỗ ${nay}` : "Đang lỗ") : pha === "cuoi" ? `Lãi ${nay}` : `Lãi tới ${gioPhut(x.read_at)}`}</p>
         <p className={cn("text-3xl font-semibold tabular-nums", lo && "text-destructive")}>{tien(Math.abs(x.profit_vnd))}</p>
         <p className="text-sm text-muted-foreground">{cau}</p></div>
       <div aria-hidden="true" className="flex h-3 gap-px overflow-hidden rounded-full bg-muted">
@@ -138,10 +138,10 @@ function The({ x, mo }: { x: LoiLai; mo: (n: Ngan) => void }) {
       {!lo && <li className="flex min-h-14 items-center gap-3 px-3 py-2"><Than mau="bg-success" ten="Lãi" phu={tien(x.profit_vnd)} pt={x.profit_percent} /><span className="w-8" /></li>}
     </ul>
     <p className="p-3 text-sm text-muted-foreground">{x.profit_percent === null ? "Chưa có tiền bán nên chưa tính phần trăm." : "Phần trăm tính trên tiền bán."}
-      {dongCua(x, "supplies")?.status !== "final" && x.supplies.items.some((t) => t.used_source === "estimated") && " Nguyên liệu dự tính theo trung bình tối đa 7 ngày có ghi, tới khi ghi lượng đã dùng hôm nay."}
+      {dongCua(x, "supplies")?.status !== "final" && x.supplies.items.some((t) => t.used_source === "estimated") && " Nguyên liệu dự tính theo trung bình tối đa 7 ngày có ghi, tới khi ghi lượng đã dùng của ngày."}
       {dongCua(x, "wages")?.status === "provisional" && " Tiền công chưa điền thì lấy số máy gợi ý."}
       {dongCua(x, "monthly_expenses")?.status === "provisional" && ` Khoản tháng chưa có hoá đơn thì tạm theo tháng ${soThang(cuoiThangTruoc(x.sale_date))}.`}</p>
-    {pha === "cuoi" && <Link href="/chu-quan/khoan-chi" className="flex min-h-11 items-center justify-between px-3 py-2 font-semibold hover:bg-muted">Ghi lượng đã dùng hôm nay<ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" /></Link>}
+    {pha === "cuoi" && nay === "hôm nay" && <Link href="/chu-quan/khoan-chi" className="flex min-h-11 items-center justify-between px-3 py-2 font-semibold hover:bg-muted">Ghi lượng đã dùng hôm nay<ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" /></Link>}
   </TheKhoi>;
 }
 

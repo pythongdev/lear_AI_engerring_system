@@ -14,10 +14,11 @@ export type LuotSao = components["schemas"]["TableSessionFeedbackRating"];
 export type GhiChuPhien = components["schemas"]["TableSessionNote"];
 export const khoaNhanXet = ["table-sessions/feedback"] as const;
 
-export function useNhanXetNgay() {
+/** `ngay` vắng là ngày bán hiện tại do backend quyết; có thì đọc sổ của đúng ngày ấy (TKY-04), khoá vẫn chung đầu nên sau ghi đọc lại cả hai. */
+export function useNhanXetNgay(ngay?: string) {
   const api = useApi();
-  return useQuery({ queryKey: khoaNhanXet, queryFn: async (): Promise<NhanXetNgay> => {
-    const r = await call(api.GET("/table-sessions/feedback"));
+  return useQuery({ queryKey: ngay ? [...khoaNhanXet, ngay] : khoaNhanXet, queryFn: async (): Promise<NhanXetNgay> => {
+    const r = await call(api.GET("/table-sessions/feedback", ngay ? { params: { query: { sale_date: ngay } } } : {}));
     if (!r.ok) throw r.failure;
     return r.data;
   } });

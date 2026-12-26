@@ -28,7 +28,7 @@ describe("Lời lãi trong ngày", () => {
     expect(k.getByText("Đã bán 4.000.000 đ, đủ bù 2.500.001 đ tiền chi của cả ngày.")).toBeTruthy();
     expect(k.getByText("Tạm tính")).toBeTruthy();
     expect(await dongKhoan()).toEqual(["Nguyên liệu dùng cả ngày1.200.000 đ, tạm tính31%Xem", "Tiền công 1 người900.000 đ, tạm tính22%Xem",
-      "Điện, nước, khoản trả theo tháng100.000 đ, tạm tính3%", "Xăng xe, Quảng cáo300.000 đ8%", "Lãi1.499.998 đ36%"]);
+      "Khoản trả theo tháng100.000 đ, tạm tính3%", "Xăng xe, Quảng cáo300.000 đ8%", "Lãi1.499.998 đ36%"]);
     expect(k.getByText(/Khoản tháng chưa có hoá đơn thì tạm theo tháng 9\./)).toBeTruthy();
     expect(k.queryByRole("note")).toBeNull();
     expect(k.queryByRole("link", { name: "Ghi lượng đã dùng hôm nay" })).toBeNull();
@@ -105,7 +105,7 @@ describe("Lời lãi trong ngày", () => {
   });
 });
 
-describe("ngăn Điện, nước, wifi", () => {
+describe("ngăn Khoản trả theo tháng", () => {
   it("tháng này và tháng trước đọc riêng; mỗi dòng nói đã ghi hoá đơn, tạm theo tháng trước hay chưa có số", async () => {
     const ngayHoi: (string | null)[] = [];
     render(<ApiProvider fetch={async (req: Request) => {
@@ -116,16 +116,24 @@ describe("ngăn Điện, nước, wifi", () => {
         { expense_category_id: 3, name: "Wifi", status: "missing", month_vnd: null, day_vnd: null }], { missing_count: 1 }) : undefined;
       return new Response(JSON.stringify(than ?? { code: "internal_error" }), { status: than ? 200 : 500, headers: { "content-type": "application/json" } });
     }}><LoiLaiNgay /></ApiProvider>);
-    const { n } = await moNgan(/^Điện, nước, khoản trả theo tháng/, "Điện, nước, wifi");
+    const { n } = await moNgan(/^Khoản trả theo tháng/, "Khoản trả theo tháng");
     expect((await n.findAllByRole("row")).slice(1).map(chu)).toEqual(["Điệnđã ghi hoá đơn96.775 đ3.000.000 đ", "Nướctạm theo tháng 93.226 đ100.001 đ", "Wifichưa có số––", "Tổng100.002 đ3.100.001 đ"]);
     expect(n.getByText("Tổng chưa gồm 1 khoản chưa có số.")).toBeTruthy();
     expect(n.getByText("Tháng 10 có 31 ngày. Ghi hoá đơn tháng 10 thì mọi ngày trong tháng tính lại theo số thật.")).toBeTruthy();
     fireEvent.click(n.getByRole("button", { name: "Tháng 9" }));
     await waitFor(() => expect(ngayHoi).toEqual([NGAY, "2026-09-30"]));
   });
+  // TKY-04, ADR-187 điểm 1 và 2: tiền thuê nhà, công chủ quán là khoản trả theo tháng như điện, nước.
+  it("tiền thuê nhà và công chủ quán là hai dòng của ngăn, tên theo chủ quán đặt", async () => {
+    mo(<LoiLaiNgay />, { "/monthly-expenses": khoanThang(NGAY, [{ expense_category_id: 7, name: "Tiền thuê nhà", status: "billed", month_vnd: 9_000_000, day_vnd: 290_322 },
+      { expense_category_id: 8, name: "Công chủ quán", status: "previous_month", month_vnd: 12_000_000, day_vnd: 387_096 }]) });
+    const { n } = await moNgan(/^Khoản trả theo tháng/, "Khoản trả theo tháng");
+    expect((await n.findAllByRole("row")).slice(1, 3).map(chu)).toEqual(["Tiền thuê nhàđã ghi hoá đơn290.322 đ9.000.000 đ", "Công chủ quántạm theo tháng 9387.096 đ12.000.000 đ"]);
+    expect(document.body.textContent).not.toMatch(/Điện, nước/);
+  });
   it("chưa có loại nào trả theo tháng thì chỉ chỗ bật", async () => {
     mo(<LoiLaiNgay />);
-    const { n } = await moNgan(/^Điện, nước, khoản trả theo tháng/, "Điện, nước, wifi");
+    const { n } = await moNgan(/^Khoản trả theo tháng/, "Khoản trả theo tháng");
     expect(await n.findByText(/Chưa có mục chi nào trả theo tháng/)).toBeTruthy();
   });
   it.each([["2026-10-19", "2026-09-30"], ["2026-03-31", "2026-02-28"], ["2028-03-01", "2028-02-29"], ["2026-01-05", "2025-12-31"]])("cuối tháng trước của %s là %s", (a, b) => expect(cuoiThangTruoc(a)).toBe(b));
