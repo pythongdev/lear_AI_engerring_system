@@ -1728,6 +1728,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-25 | Chủ repo nói trong hội thoại (T-571): trang **Quản lý hôm nay** phải đơn giản, gom tập trung, có Ẩn/Hiện như Vận hành; xem bản mẫu sáu khối rồi nói *"duyệt bản này, làm backlog làm trang thật đi"*. Thay vế *tuần và tháng không cần thu gọn* của 2026-12-23 | §8.6 điểm 20, 21 |
 | 2026-12-25 | Chủ repo trả lời trong hội thoại (T-566, đóng **U-157**): Google đã gắn vào tài khoản người làm thì **chủ quán và chính người ấy đều gỡ được** | §8.8 (lượt tám điểm 5) |
 | 2026-12-26 | Chủ repo trả lời trong hội thoại (T-578, đóng **U-159**, **U-160**, **U-161**): **tiền thuê nhà và công của chủ quán trừ vào lãi**; nhận các đề xuất còn lại: sáu góc nhìn và mốc *Để ý*, đóng ngày quên đếm két với ghi chú, ai đếm két, ghi nợ mối và chứng từ, nhắc việc định kỳ | §8.6 điểm 26–31 · §8.10 |
+| 2026-12-26 | Chủ repo nhận đề nghị của Claude trong hội thoại (T-579, đóng **U-162**): **mốc lãi 20%** tiền bán, sau khi trừ tiền thuê nhà và công của chủ quán, thay mốc 30% | §8.6 điểm 24, 32 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2343,7 +2344,7 @@ của bạn"*. Bốn điều được nhận, theo đúng câu Claude viết lú
 22. **Gom Ngày, Tuần, Tháng, Năm vào trang Tổng kết**; Quản lý hôm nay chỉ giữ một dòng tóm tắt. Thay điểm 2 và vế tuần, tháng của điểm 21.
 23. **Một ngày trơn tru** là ngày: đủ người, không quá **3** bàn đợi trên **10 phút**, không huỷ, không hoàn, không làm sai món, không dừng nhận đơn,
     két đã đối soát.
-24. **Năm điều kiện để tính tới quán thứ hai:** kín 15 bàn ít nhất **nửa** số ngày; lãi từ **30%** tiền bán ba tháng liền; cứ **10** ngày thì **8** ngày trơn
+24. **Năm điều kiện để tính tới quán thứ hai:** kín 15 bàn ít nhất **nửa** số ngày; lãi từ **20%** tiền bán ba tháng liền (*30% tới 2026-12-26, thay ở điểm 32*); cứ **10** ngày thì **8** ngày trơn
     tru; vắng một người vẫn ra món dưới **11 phút**; khách cũ quay lại nhiều hơn kỳ trước.
 25. **Được đếm khách quay lại theo số điện thoại và tài khoản.** Trang chỉ hiện con số, không hiện tên hay số máy.
 
@@ -2357,11 +2358,13 @@ chủ quán trừ vào lãi *"có"*, kèm số tiền mỗi tháng của từng 
 
 26. **Tiền thuê nhà và công của chủ quán đều trừ vào lãi**, mỗi khoản một số tiền theo tháng. Số tiền chủ quán ghi vào sổ Khoản chi, không chép ở đây vì repo công khai.
 27. **Sáu góc nhìn** (bán hàng, khách, vận hành, con người, tài chính, kế toán) vào trang Tổng kết. Một góc báo *Để ý* khi: tiền bán giảm từ **5%**; dưới **4** sao; dưới **60%** ngày
-    trơn tru; có ngày thiếu người; còn ngày chưa đối soát hoặc két lệch. Mốc lãi của góc Tài chính còn mở: **U-162**.
+    trơn tru; có ngày thiếu người; còn ngày chưa đối soát hoặc két lệch. Mốc lãi của góc Tài chính: điểm 32.
 28. **Ngày cũ quên đếm két** thì đóng ngày ấy với ghi chú *không đếm két*; không ghi bù số đếm. Đóng **U-159**.
 29. **Người đứng quầy hoặc chủ quán đếm két**; chỉ chủ quán bấm *đối soát xong* như cũ. Đóng **U-160**.
 30. **Ghi nợ mối và số chứng từ khi mua hàng** (nối tiếp `B16`, `B17`, §8.4).
 31. **Máy nhắc việc định kỳ**: chủ quán đặt tên việc và khoảng cách, máy nhắc khi tới hẹn.
+32. **Mốc lãi là 20% tiền bán**, tính sau khi trừ tiền thuê nhà và công của chủ quán: dưới mốc thì góc Tài chính báo *Để ý*; từ mốc trở lên ba tháng liền là đạt điều kiện lãi của điểm 24. Claude
+    đề nghị vì mốc 30% đặt lúc lãi chưa trừ hai khoản ấy; chủ repo trả lời cùng ngày: *"hãy làm theo đề xuất của bạn"* (T-579, đóng **U-162**).
 
 *Cách đọc của phiên, chưa phải lời* (**F-004**): lời nhận các đề xuất một lượt, không nhắc riêng con số nào, nên mốc ở điểm 27 là số Claude đặt. Câu U-160 lúc hỏi chưa kèm đề xuất;
 điểm 29 là phương án Claude chọn, khớp quyền đang có của cửa đếm két. Đọc lời ấy là cũng duyệt cho dựng thật phần thêm của bản mẫu. Cách dựng: `docs/decisions.md` **ADR-187**.

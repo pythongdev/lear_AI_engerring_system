@@ -168,10 +168,6 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   ngoài không? (Mở 2026-11-04, Claude, CHAT-02 lượt hai.) Lời §8.11 điểm 5 cấm gửi dữ liệu cá nhân ra ngoài; bộ lọc của ADR-139 điểm 7 ẩn được
   số điện thoại và địa chỉ thư, **không** nhận ra tên hay địa chỉ gõ tự do. Ai trả lời: chủ repo (chấp nhận chỗ hở, hay chỉ cho dùng model
   chạy trong máy quán, hay chặn câu nghi có tên). Chặn gì: cắm hãng thật vào lane `CHAT`; không chặn thi công với nhà cung cấp giả.
-<a id="u-162"></a>
-- **U-162** — **Mốc lãi** để tính tới quán thứ hai, và để góc Tài chính báo *Để ý*, là bao nhiêu khi lãi đã trừ tiền thuê nhà và công chủ quán? (Mở 2026-12-26, Claude, T-578.) Mốc **30%**
-  (`master_plan/shop-facts.md` §8.6 điểm 24) được nhận lúc lãi chưa trừ hai khoản ấy. Claude đề nghị **20%**, bản mẫu đang vẽ theo số này. Ai trả lời: chủ quán. Chặn gì: hằng số mốc lãi ở
-  `TKY-15` và `TKY-25`; không chặn bước nào khác.
 <a id="u-158"></a>
 - **U-158** — Chủ quán **từ chối nhầm** một yêu cầu gửi bằng Google thì người ấy gửi lại bằng cách nào? (Mở 2026-12-25, Claude, T-566.) Gmail ấy
   đã bị yêu cầu cũ giữ, nên bấm Google lại hay đăng ký bằng cùng Gmail đều bị từ chối; đăng ký bằng số điện thoại hoặc Gmail khác thì được.
@@ -241,6 +237,7 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 **Chủ repo trả lời 2026-12-26 (T-578), trong hội thoại** — lời ở `master_plan/shop-facts.md` §8.6 điểm 26, 28, 29, cơ chế ở **ADR-187**. Lời là của chủ repo, chưa có xác nhận
 lời đến từ chủ quán.
+<a id="u-162"></a>**U-162** — mốc lãi sau khi trừ hai khoản dưới đây: **20%**, thay 30% (§8.6 điểm 32; mở và đóng cùng ngày, T-579).
 <a id="u-161"></a>**U-161** — tiền thuê nhà và công của chủ quán: *"có"* cả hai, trừ vào lãi, mỗi khoản một số theo tháng. Số tiền ghi ở sổ Khoản chi, không chép vào repo công khai.
 <a id="u-160"></a>**U-160** — ai đếm két: người đứng quầy hoặc chủ quán; chỉ chủ quán bấm *đối soát xong*.
 <a id="u-159"></a>**U-159** — ngày cũ quên đếm két: đóng ngày với ghi chú *không đếm két*, không ghi bù.

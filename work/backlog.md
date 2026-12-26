@@ -128,6 +128,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 ## In Progress
 - [x] T-577 **Kéo trang Vận hành xuống, đầu trang vẫn dính và chiếm chỗ dù không cần xem** — L1 · Sonnet medium (FE), Claude, chủ repo yêu cầu 2026-12-26; Acceptance: cuộn xuống ở 390 px thì đầu trang (tên trang, ngày bán, tín hiệu, nút đọc lại) đi khỏi màn, thanh năm ô còn thiếu dính sát mép trên, ở đầu trang vẫn hiện đủ; **xong 2026-12-26**
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-10); đã nghiệm thu 2026-12-26, năm chỗ lệch đã sửa kèm test, **chỉ còn A7**: chủ repo mở trang trên điện thoại và nói được hay chưa
+- [x] T-579 **Mốc lãi 30% đặt lúc lãi chưa trừ tiền nhà và công của chủ quán** — L1 · Opus xhigh, Claude, chủ repo trả lời 2026-12-26 · [chi tiết](#t-579); **xong 2026-12-26**: mốc 20%, đóng U-162
 - [x] T-578 **Lãi chưa trừ tiền nhà và công của chủ quán; phần sáu góc nhìn đã duyệt nhưng chưa có bước dựng** — L1 · Opus xhigh (ADR, chia bước), Claude, chủ repo trả lời 2026-12-26 · [chi tiết](#t-578); **xong 2026-12-26**: ADR-187, đóng U-159, U-160, U-161, mở U-162 về mốc lãi, tám bước TKY-18…TKY-25 ở Ready
 - [x] T-576 **Bản mẫu Tổng kết tuần, tháng, năm chưa nhìn quán từ vận hành, con người, tài chính, kế toán** — L1 · Opus xhigh (thiết kế), Claude, chủ repo yêu cầu 2026-12-26 · [chi tiết](#t-576); **xong 2026-12-26**: thêm bốn khối và sáu phần, gắn nhãn *Mới thêm*, chờ chủ repo duyệt; mở U-161 về tiền thuê nhà và công chủ quán
 - [x] T-575 **Bản mẫu Tổng kết tuần, tháng, năm đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-25 · [chi tiết](#t-575); **xong 2026-12-25**: ADR-186, sổ `work/backlog-tong-ket-ky.md`, mười bảy bước TKY-01…TKY-17 ở Ready, hai câu mở U-159, U-160
@@ -314,6 +315,17 @@ có dấu ba chấm, từ 360 px hiện đủ. A2, A3 — `fe/src/app/chu-quan/c
 Chưa thử trên iPhone thật. Chưa có người duyệt độc lập (L1).
 
 [↑ đầu file](#top)
+
+<a id="t-579"></a>
+### T-579 — Mốc lãi 20%
+
+**Vì sao.** T-578 trừ thêm tiền thuê nhà và công của chủ quán vào lãi, nên mốc 30% nhận hôm 2026-12-25 không còn cùng nghĩa. Chủ repo nhận đề nghị 20%: *"hãy làm theo đề xuất của bạn"*.
+
+**Acceptance** (viết 2026-12-26):
+- A1 — Lời ở `master_plan/shop-facts.md` §8.6 điểm 24, 32; U-162 đóng; ADR-187, TKY-15, TKY-25 thôi ghi *chờ*.
+- A2 — Bản mẫu dùng một hằng số cho cả hai chỗ, không còn câu nào hỏi mốc lãi; đo lại không lỗi; `./scripts/gate.sh` xanh.
+
+**Đã làm 2026-12-26** (Claude, chỉ bản mẫu và tài liệu). Số đo ở thân commit. Chưa có người duyệt độc lập.
 
 <a id="t-578"></a>
 ### T-578 — Ghi lời chủ repo về tiền nhà, công chủ quán, két; đưa hai khoản vào bản mẫu; chia bước cho sáu góc nhìn

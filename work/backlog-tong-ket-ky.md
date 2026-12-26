@@ -259,7 +259,8 @@ khối chưa dựng thì không hiện, không để khung trống.
 **Đọc:** [shop-facts][sf] §8.6 điểm 24 · ADR-186 điểm 6, 7 · bản mẫu, hàm `dieuKien`, `kMoRong`.
 
 **Acceptance** (viết 2026-12-25, trước khi sửa):
-- A1 — Năm điều kiện, mỗi điều *đạt*, *chưa* hay *chưa đủ số*, kèm số. Kín bàn: lúc đông nhất cả 15 bàn cùng có phiên mở; số bàn đọc từ `dining_table`, không viết cứng. Mốc lãi chờ U-162; chưa có lời thì điều kiện lãi hiện số, không kết luận. Test từng điều.
+- A1 — Năm điều kiện, mỗi điều *đạt*, *chưa* hay *chưa đủ số*, kèm số. Kín bàn: lúc đông nhất cả 15 bàn cùng có phiên mở; số bàn đọc từ `dining_table`, không viết cứng. Mốc lãi **20%** (§8.6 điểm 32), kèm câu nói lãi đã trừ những khoản tháng
+  nào; tháng có khoản trả theo tháng còn thiếu số thì *chưa đủ số*. Test từng điều.
 - A2 — Kỳ tuần chỉ có lối sang tháng, năm. Chưa đủ ba tháng số thì nói vậy, không đưa bốn hướng.
 - A3 — Bốn hướng theo bản mẫu. Hướng giao 07:00–09:00: chi phí một người lấy từ mức mỗi giờ đang có; chưa có thì để trống ô ấy, không đặt số. Trang nói rõ giờ nhận giao hiện nay là luật chủ quán đã
   chốt (§1), đổi thì chủ quán đổi. Hướng quán thứ hai nêu thứ máy không biết. Ax-1…Ax-3.
@@ -386,7 +387,7 @@ khối chưa dựng thì không hiện, không để khung trống.
 
 **Acceptance** (viết 2026-12-26, trước khi sửa):
 - A1 — Mỗi góc một câu có số và một nhãn trong ba: *Ổn*, *Để ý*, *Chưa đủ số*. Chạm thì tới đúng phần, phần ấy mở, tiêu điểm tới tiêu đề. Test từng mốc ở đúng ngưỡng và lệch một đơn vị.
-- A2 — Một cửa nguồn lỗi thì chỉ góc của nó báo. Mốc lãi chờ U-162.
+- A2 — Một cửa nguồn lỗi thì chỉ góc của nó báo. Mốc lãi dùng chung hằng số với TKY-15.
 - A3 — *Chỗ dễ khựng lại* chỉ nêu điều có số; câu khuyên theo mã, không nêu tên người. Ax-1…Ax-3.
 
 **Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-24, TKY-09, TKY-14. **Nhận việc.**

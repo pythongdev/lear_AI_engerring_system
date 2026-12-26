@@ -321,12 +321,10 @@ body.show-moi .nhan-moi{display:inline-flex}
   <h3>Cố ý không làm</h3>
   <p>Giá vốn và lãi của từng món: ngày 25/09 bạn nói không muốn biết. Trang chỉ cho thấy món nào bán nhiều.</p>
 
-  <h3>Cần bạn chọn</h3>
-  <p><b>Mốc lãi 20%.</b> Hôm 25/12 bạn nhận mốc lãi từ 30% để tính tới quán thứ hai. Lúc ấy lãi chưa trừ tiền nhà và công của bạn. Hai khoản này lấy khoảng 10% tiền bán, nên tôi đề nghị hạ còn 20%, dùng cho cả nhãn <i>Để ý</i> của góc Tài chính.</p>
-
   <h3>Bạn đã chọn, 26/12/2026</h3>
   <ol>
     <li><b>Tiền thuê nhà và công của bạn</b> trừ vào lãi, chia đều từng ngày như điện nước. Bản mẫu đang tính 5 triệu và 15 triệu một tháng.</li>
+    <li><b>Mốc lãi 20%</b> để tính tới quán thứ hai, và để góc Tài chính báo <i>Để ý</i>. Thay mốc 30% hôm 25/12, vì nay lãi đã trừ thêm hai khoản trên.</li>
     <li><b>Lúc nào thì một góc báo <i>Để ý</i>.</b> Tiền bán giảm từ 5%, dưới 4 sao, dưới 60% ngày trơn tru, có ngày thiếu người, còn ngày chưa đối soát hoặc két lệch.</li>
     <li><b>Ghi nợ mối và số hoá đơn</b> khi mua hàng.</li>
     <li><b>Nhắc việc định kỳ.</b> Bạn đặt việc và khoảng cách, máy nhắc khi tới hẹn.</li>
@@ -363,7 +361,7 @@ body.show-moi .nhan-moi{display:inline-flex}
   <ol>
     <li><b>Chỗ đặt.</b> Gom Ngày, Tuần, Tháng, Năm vào trang Tổng kết. Khi trang này chạy thật, Quản lý hôm nay chỉ giữ một dòng tóm tắt tuần, tháng kèm nút mở sang đây.</li>
     <li><b>Thế nào là ngày trơn tru.</b> Đủ người, không quá 3 bàn đợi trên 10 phút, không huỷ, không hoàn, không làm sai món, không dừng nhận đơn, đã đối soát.</li>
-    <li><b>Năm điều kiện mở quán thứ hai.</b> Nửa số ngày kín bàn, lãi từ 30% ba tháng liền, 8 trên 10 ngày trơn tru, vắng một người vẫn ra món dưới 11 phút, khách cũ quay lại nhiều hơn.</li>
+    <li><b>Năm điều kiện mở quán thứ hai.</b> Nửa số ngày kín bàn, lãi từ 20% ba tháng liền (sửa 26/12), 8 trên 10 ngày trơn tru, vắng một người vẫn ra món dưới 11 phút, khách cũ quay lại nhiều hơn.</li>
     <li><b>Đếm khách quay lại.</b> Dựa vào số điện thoại và tài khoản. Trang chỉ hiện số đếm, không hiện tên hay số máy.</li>
   </ol>
 </aside>
@@ -454,7 +452,7 @@ const THU = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Th�
 const wd = s => D(s).getUTCDay(), thu = s => THU[wd(s)], cuoiTuan = s => [0,6].includes(wd(s));
 const dm = s => s.slice(8)+'/'+s.slice(5,7), thang = s => Number(s.slice(5,7)), ngayT = s => Number(s.slice(8));
 const soNgayT = s => ngayT(cong(cong(s.slice(0,8)+'28',4).slice(0,8)+'01',-1));
-// Tiền thuê nhà, công của chủ quán: chia đều cho số ngày của tháng như điện, nước, wifi (ADR-182, ADR-187). Mốc lãi 20%: đề nghị, chờ U-162
+// Tiền thuê nhà, công của chủ quán: chia đều cho số ngày của tháng như điện, nước, wifi (ADR-182, ADR-187). Mốc lãi 20%: chủ repo nhận 26/12
 const NHA = 5000000, CONG_CHU = 15000000, MOC_LAI = 20;
 const hat = s => (ngayT(s)*37 + thang(s)*11) % 17;
 const THEO_THANG = [0,1.02,.97,.97,.94,.9,.84,.82,.86,.93,.99,.97,1];
@@ -768,7 +766,7 @@ function kMoRong(k){
   const huong = (id, ic, ten, tom, d) => phan(id, ic, '', ten, tom, `<ul class="the"><li><dl style="margin:0">${d.map(([x,y]) => `<div class="ca"><dt>${x}</dt><dd class="num">${y}</dd></div>`).join('')}</dl></li></ul>`);
   return khoi('mr','MoRong','Có nên mở rộng chưa', badge(dat===5 ? 'ok' : 'info',`Đạt ${dat}/5`), ket,
     `<div class="trong"><div class="o-bao" style="margin:0"><p><b>${ket}</b></p><p>Đi từ việc rẻ và dễ bỏ nhất. Mỗi lần thử một việc, trong hai tuần.</p></div></div>`
-    + phan('mr-dk', I.check, dat===5 ? 'xong' : 'can', 'Năm điều kiện mở quán thứ hai', `Đạt ${dat}, còn ${5-dat}`, `<ul class="ds">${dk.map(([t,d,g]) => `<li><span class="g ${d ? 'xong' : ''}">${d ? I.check : I.minus}</span><div class="t"><b>${t}</b><small class="num">${g}</small></div><span class="r">${d ? 'Đạt' : 'Chưa'}</span></li>`).join('')}</ul><p class="phu">Bốn mốc bạn chọn ngày 25/12. Mốc lãi hạ từ 30% còn 20% vì nay đã trừ tiền nhà và công của bạn, đang chờ bạn gật.</p>`)
+    + phan('mr-dk', I.check, dat===5 ? 'xong' : 'can', 'Năm điều kiện mở quán thứ hai', `Đạt ${dat}, còn ${5-dat}`, `<ul class="ds">${dk.map(([t,d,g]) => `<li><span class="g ${d ? 'xong' : ''}">${d ? I.check : I.minus}</span><div class="t"><b>${t}</b><small class="num">${g}</small></div><span class="r">${d ? 'Đạt' : 'Chưa'}</span></li>`).join('')}</ul><p class="phu">Bốn mốc bạn chọn ngày 25/12. Mốc lãi 20% bạn chọn ngày 26/12, tính sau khi trừ tiền nhà và công của bạn.</p>`)
     + huong('mr-giao', I.truck, '1. Giao hàng cả lúc 07:00 tới 09:00', `${le(a.hen)} đơn đang phải hẹn lại`, [['Vì sao',`Mỗi ngày khoảng ${le(a.hen/a.n)} đơn đặt lúc này phải chờ sau 09:00.`],['Cần thêm','Một người chỉ lo giao trong hai tiếng, vì trong quán đang đông nhất.'],['Hoà vốn',`Thêm ít nhất ${hv} đơn mỗi ngày. Mỗi đơn giao ${tien(nghin(moi))}, trừ nguyên liệu còn ${tien(nghin(conLai))}; công và xăng ${tien(phi)}.`],['Thử thế nào',`Hai tuần, thứ Hai tới thứ Sáu. Không thêm được ${hv} đơn mỗi ngày thì dừng.`]])
     + huong('mr-mon', I.plus, '2. Bán thêm cho khách đang có', `Mỗi đơn đang ${tien(Math.round(a.ban/a.don/100)*100)}`, [['Vì sao','Không cần thêm bàn, thêm người hay thêm giờ.'],['Được bao nhiêu',`Cứ 10 đơn có một đơn gọi thêm một chiếc giò thì mỗi tháng lãi thêm khoảng ${tien(gioLai)}.`],['Thử thế nào','Người đứng quầy hỏi thêm một câu khi khách gọi món. Đo bằng số giò bán mỗi ngày.']])
     + huong('mr-gio', I.clock, '3. Bán thêm giờ', `Nửa giờ cuối chỉ còn ${cuoiGio} đơn`, [['Số nói gì',`Lúc 07:30 có ${dinh} đơn nửa giờ, tới 10:30 còn ${cuoiGio} đơn. Kéo dài buổi sáng không đáng.`],['Chưa biết','Buổi chiều hay tối có khách không. Quán chưa bán giờ ấy nên máy không có số.'],['Thử thế nào','Hỏi khách trong hai tuần trước khi thuê thêm ca.']])

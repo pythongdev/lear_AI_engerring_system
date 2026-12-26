@@ -11215,7 +11215,7 @@ số người POS khai, dừng nhận đơn, huỷ đơn, hoàn tiền, đếm k
 ## ADR-187 — Lãi trừ cả tiền thuê nhà và công của chủ quán qua loại chi trả theo tháng; ngày quên đếm két đóng được mà không gọi là khớp; trang Tổng kết nhìn quán từ sáu góc
 
 **Status:** **Đã chốt** 2026-12-26 (Claude Code viết ở `T-578`, mức **L3**, chỉ thiết kế; thi công ở `TKY-18`…`TKY-25`). Lời chủ repo: `master_plan/shop-facts.md` §8.6 điểm 26–31,
-*"các câu hỏi còn lại làm theo đề xuất của bạn"*. Chỗ ghi *(chọn của Claude)* là thiết kế hay suy ra. Mốc lãi còn mở ở **U-162**.
+*"các câu hỏi còn lại làm theo đề xuất của bạn"*. Chỗ ghi *(chọn của Claude)* là thiết kế hay suy ra. Mốc lãi **20%**: §8.6 điểm 32 (đóng U-162, `T-579`).
 
 **Context:** Công thức lãi của ADR-182 chưa kể hai khoản lớn nhất ngoài nguyên liệu và tiền công. Ngày quên đếm két trả `cash_day_incomplete` mãi mãi. Bản mẫu Tổng kết theo kỳ có thêm bốn khối và
 sáu phần, cần thứ chưa ghi ở đâu: nợ mối, chứng từ mua, việc định kỳ, ai làm được trạm nào.
@@ -11244,7 +11244,7 @@ sáu phần, cần thứ chưa ghi ở đâu: nợ mối, chứng từ mua, vi�
 - *Ghi công của chủ quán vào sổ tiền công.* Sổ ấy cho người làm: có ô chấm công, mức giờ, xác nhận tin. Chủ quán không có những thứ ấy.
 - *Một ô cài đặt "chi cố định mỗi tháng".* Thành nguồn thứ hai của khoản chi, không có vết, và đổi số hôm nay sẽ đổi lãi năm ngoái.
 - *Cho ghi bù số đếm két.* Con số nhớ lại sau nhiều ngày không phải số đếm; nó làm két trông khớp đúng lúc không ai biết.
-- *Giữ mốc lãi 30%.* Mốc ấy đặt cho phép tính cũ. Đổi mốc là việc của chủ quán, nên thành U-162.
+- *Giữ mốc lãi 30%.* Mốc ấy đặt cho phép tính cũ; chủ repo nhận 20% cùng ngày (§8.6 điểm 32).
 
 **Consequences:** lãi ngày trên trang đang chạy giảm từ tháng chủ quán bắt đầu ghi hai khoản; tháng cũ muốn đúng thì ghi cả tháng cũ. Mỗi tháng phải ghi lại hai khoản: quên một tháng thì máy tạm lấy tháng
 trước, quên hai tháng thì ngày ấy báo còn thiếu. `docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html` là bản mẫu của cả bốn khối.
