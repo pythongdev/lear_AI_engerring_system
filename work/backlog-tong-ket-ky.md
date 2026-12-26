@@ -263,7 +263,11 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A1 — Người đang đứng quầy khai số người, thấy số vừa khai và lúc khai, khai lại được trong ngày. Một chạm mở, hai chạm xong. Ngoài quầy thì nói lời từ chối theo mã. Test gửi trùng, mất phản hồi.
 - A2 — Quản lý hôm nay đọc được số mới và cờ thiếu người bật đúng. Ax-1, Ax-3.
 
-**Phiên.** L1 · Sonnet high, làm được ngay, không chờ bước nào. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, làm được ngay, không chờ bước nào. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** Thẻ *Người đang làm* ở đầu `/quay`: `fe/src/app/quay/_components/so-nguoi-dang-lam.tsx`.
+- A1 → `fe/src/app/quay/so-nguoi-dang-lam.test.tsx` (7 ca). A2 → chạy thật bằng tài khoản quầy thử, quán cần 4 người: khai 2 thì Quản lý hôm nay hiện *Thiếu 2 người*, khai 4 thì `short: false`.
+- **Chưa phủ:** chủ quán đứng quầy vẫn bị khung đưa về `/chu-quan` nên không mở được `/quay`; cửa thì nhận. Muốn chủ quán khai được thì cần một chỗ ở trang của họ, chủ repo chọn.
 
 <a id="tky-11"></a>
 ## TKY-11 — Cửa đọc *Quán chạy có trơn tru không*

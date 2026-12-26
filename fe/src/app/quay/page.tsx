@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HangCho } from "./_components/hang-cho";
+import { SoNguoiDangLam } from "./_components/so-nguoi-dang-lam";
 
 export const metadata: Metadata = { title: "Quầy" };
 
 export default function Page() {
   return (
     <>
+      <SoNguoiDangLam />
       <HangCho />
       {/* T-212: POS giao việc và ghi đào tạo từ quầy (U-089 · U-090); cùng trang với chủ quán. */}
       <nav aria-label="Việc ở quầy" className="mt-4 flex gap-4">
