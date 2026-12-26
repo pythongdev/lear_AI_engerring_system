@@ -768,6 +768,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-periods/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc phần Nhìn chung của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 1–4).
+         * @description Kỳ là kỳ chứa date, cắt ở ngày bán hôm nay; đọc được kỳ cũ. Tiền bán và số đơn cùng phép với tổng kết một ngày, nên tổng của kỳ bằng tổng các ngày trong daily. Sai hình period hay date trả invalid_request kèm field trước quyền; date sau hôm nay cũng vậy, sau quyền.
+         */
+        get: operations["getOwnerPeriodOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/owner-period-summary": {
         parameters: {
             query?: never;
@@ -5026,6 +5046,117 @@ export interface components {
                 /** @description Các ngày bật R4, R5 hoặc R6, tăng dần; luật khác trả []. */
                 dates: components["schemas"]["SaleDate"][];
             };
+        };
+        /** @enum {string} */
+        OwnerPeriodCode: "week" | "month" | "year";
+        /** @description Phần đầu chung của mọi cửa đọc theo kỳ. */
+        OwnerPeriodHead: {
+            code: components["schemas"]["OwnerPeriodCode"];
+            date: components["schemas"]["SaleDate"];
+            today: components["schemas"]["SaleDate"];
+            from: components["schemas"]["SaleDate"];
+            to: components["schemas"]["SaleDate"];
+            end: components["schemas"]["SaleDate"];
+            /**
+             * Format: int32
+             * @description Số ngày lịch từ from tới to. end là ngày cuối của cả kỳ, sau to khi kỳ chưa hết.
+             */
+            days: number;
+            /**
+             * Format: int64
+             * @description Số ngày có ít nhất một hoá đơn.
+             */
+            sale_days: number;
+            previous_from: components["schemas"]["SaleDate"];
+            previous_to: components["schemas"]["SaleDate"];
+            /**
+             * Format: int32
+             * @description Bằng days, ít hơn khi kỳ trước ngắn hơn và bị cắt ở ngày cuối của nó.
+             */
+            previous_days: number;
+            /** Format: int64 */
+            previous_sale_days: number;
+            /** @description true khi máy đã có số từ trước hay đúng previous_from và kỳ trước có ngày bán. false thì mọi phần trăm đổi là null. */
+            previous_comparable: boolean;
+            /** @description Ngày đầu tiên có hoá đơn trong máy; null khi chưa bán lần nào. */
+            first_sale_date: components["schemas"]["SaleDate"] | null;
+        };
+        OwnerPeriodNumbers: {
+            revenue: components["schemas"]["PeriodRevenue"];
+            /** Format: int64 */
+            order_count: number;
+            /**
+             * Format: int64
+             * @description Làm tròn tới đồng; null khi không có ngày bán.
+             */
+            revenue_per_sale_day_vnd: number | null;
+            /** Format: int64 */
+            revenue_per_order_vnd: number | null;
+            /** Format: int64 */
+            orders_per_sale_day: number | null;
+            /** @description Đủ bốn nhóm theo thứ tự table_session, delivery, pickup, phone_preorder. */
+            by_channel: components["schemas"]["ChannelRevenue"][];
+        };
+        OwnerPeriodDay: {
+            sale_date: components["schemas"]["SaleDate"];
+            /**
+             * Format: int64
+             * @description Đúng revenue.total_vnd của tổng kết ngày ấy.
+             */
+            total_vnd: number;
+            /**
+             * Format: int64
+             * @description 0 là ngày không bán.
+             */
+            order_count: number;
+            /** @description null là chưa ghi thời tiết; mảng rỗng là đã ghi mà không tick ô nào. */
+            weather_codes: components["schemas"]["WeatherCode"][] | null;
+        };
+        OwnerPeriodMonth: {
+            month: components["schemas"]["SaleDate"];
+            to: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            total_vnd: number;
+            /** Format: int64 */
+            order_count: number;
+            /** Format: int64 */
+            sale_days: number;
+            /** Format: int64 */
+            revenue_per_sale_day_vnd: number | null;
+        };
+        OwnerPeriodChange: {
+            /**
+             * @description per_sale_day khi hai kỳ khác số ngày bán, phần trăm tính trên mỗi ngày bán.
+             * @enum {string}
+             */
+            basis: "total" | "per_sale_day";
+            /**
+             * Format: int64
+             * @description Phần trăm nguyên, âm là giảm; null khi chưa so được hay kỳ trước không dương.
+             */
+            revenue_percent: number | null;
+            /** Format: int64 */
+            order_percent: number | null;
+            by_channel: components["schemas"]["OwnerPeriodChannelChange"][];
+        };
+        OwnerPeriodChannelChange: {
+            /** @enum {string} */
+            group_code: "table_session" | "delivery" | "pickup" | "phone_preorder";
+            /** Format: int64 */
+            change_percent: number | null;
+        };
+        OwnerPeriodOverview: {
+            period: components["schemas"]["OwnerPeriodHead"];
+            current: components["schemas"]["OwnerPeriodNumbers"];
+            previous: components["schemas"]["OwnerPeriodNumbers"];
+            change: components["schemas"]["OwnerPeriodChange"];
+            /** @description Mỗi ngày từ from tới to một dòng, tăng dần, kể cả ngày nghỉ. */
+            daily: components["schemas"]["OwnerPeriodDay"][];
+            previous_daily: components["schemas"]["OwnerPeriodDay"][];
+            /** @description Chỉ kỳ năm có; tuần và tháng trả []. */
+            monthly: components["schemas"]["OwnerPeriodMonth"][];
+            /** Format: date-time */
+            read_at: string;
         };
         OwnerPeriodSummary: {
             period: components["schemas"]["SummaryPeriod"];
@@ -9341,6 +9472,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaleDaySummary"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerPeriodOverview: {
+        parameters: {
+            query: {
+                period: components["schemas"]["OwnerPeriodCode"];
+                date: components["schemas"]["SaleDate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công; kỳ chưa có số vẫn trả 200. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPeriodOverview"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -16650,6 +16813,9 @@ export const summaryPeriodCodeValues: ReadonlyArray<FlattenedDeepRequired<compon
 export const channelRevenueGroup_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChannelRevenue"]["group_code"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
 export const periodProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PeriodProposal"]["rule_code"]> = ["R1", "R2", "R3", "R4", "R5", "R6"];
 export const periodProposalParamsGroup_codesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PeriodProposal"]["params"]["group_codes"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
+export const ownerPeriodCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCode"]> = ["week", "month", "year"];
+export const ownerPeriodChangeBasisValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodChange"]["basis"]> = ["total", "per_sale_day"];
+export const ownerPeriodChannelChangeGroup_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodChannelChange"]["group_code"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
 export const dayProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProposal"]["rule_code"]> = ["N1", "N2", "N3", "N4", "N5", "N6", "N7"];
 export const tableProgressRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableProgressRound"]["status"]> = ["awaiting_counter", "in_kitchen", "kitchen_done"];
 export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceBoardSession"]["service_group"]> = ["serving", "waiting", "no_order"];

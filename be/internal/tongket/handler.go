@@ -13,6 +13,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.GET("/sale-days/:sale_date/profit", h.docLoiLai)
 	r.GET("/owner-period-summary", h.docKy)
 	r.GET("/next-day-prep", h.docNgayMai)
+	r.GET("/owner-periods/overview", h.docNhinChung)
 }
 
 type handler struct{ svc *Service }
@@ -25,6 +26,21 @@ func (h handler) docKy(c *gin.Context) {
 	}
 	id, _ := middleware.Nguoi(c)
 	out, err := h.svc.DocKy(c.Request.Context(), id, period)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, 200, out)
+}
+
+func (h handler) docNhinChung(c *gin.Context) {
+	period, date := c.Query("period"), c.Query("date")
+	if err := KiemKy(period, date); err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	id, _ := middleware.Nguoi(c)
+	out, err := h.svc.DocNhinChung(c.Request.Context(), id, period, date)
 	if err != nil {
 		apierr.WriteError(c.Writer, err)
 		return

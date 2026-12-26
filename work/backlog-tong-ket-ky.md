@@ -84,7 +84,12 @@ khối chưa dựng thì không hiện, không để khung trống.
 - A4 — Phần trăm đổi do backend tính; hai kỳ khác số ngày bán thì tính trên mỗi ngày bán và có cờ nói vậy.
 - A5 — Đo kỳ năm trên dữ liệu bán thử (`make seed-ban-thu`, nhân ra đủ 365 ngày trong database tạm): ghi số mili giây. Quá 1 giây thì sửa truy vấn trước khi xong. Ax-1, Ax-2.
 
-**Phiên.** L2 · Opus high, làm được ngay. **Nhận việc.**
+**Phiên.** L2 · Opus high, làm được ngay. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** Cửa `GET /owner-periods/overview`, code ở `be/internal/tongket/ky_dai.go`; `DocDauKy` là phần đầu các cửa sau dùng lại.
+A1, A2 → `TestI014_KyDaiChuaNgayBatKyCatOHomNay`, `TestQC14_NhinChungHinhTruocQuyen`. A3 → `TestI014_NhinChungBangTongTungNgayVaBangKyCu`, `TestI014_TungNgayCungPhepVoiMotNgay`. A4 → `TestI014_DoiKyKhacSoNgayBanThiTinhTrenMoiNgay`.
+A5 → 7 564 hoá đơn trên 420 ngày: kỳ năm 187–358 ms, tháng 152 ms, tuần 249 ms kể cả mở kết nối. *Chọn của Claude:* kỳ trước chỉ so được khi máy có số từ đúng ngày đầu của nó
+hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày chỉ có hoàn tiền thì không.
 
 <a id="tky-02"></a>
 ## TKY-02 — Lãi cả kỳ và *Tiền đi đâu*

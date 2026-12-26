@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.141.0
+  version: 0.142.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1580,6 +1580,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SaleDaySummary'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-periods/overview:
+    get:
+      operationId: getOwnerPeriodOverview
+      tags: [tongket]
+      summary: Chủ quán đọc phần Nhìn chung của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 1–4).
+      description: >-
+        Kỳ là kỳ chứa date, cắt ở ngày bán hôm nay; đọc được kỳ cũ. Tiền bán và số đơn cùng phép với tổng kết một ngày, nên tổng của kỳ
+        bằng tổng các ngày trong daily. Sai hình period hay date trả invalid_request kèm field trước quyền; date sau hôm nay cũng vậy,
+        sau quyền.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            $ref: '#/components/schemas/OwnerPeriodCode'
+        - in: query
+          name: date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công; kỳ chưa có số vẫn trả 200.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodOverview'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -9418,6 +9451,174 @@ components:
               description: Các ngày bật R4, R5 hoặc R6, tăng dần; luật khác trả [].
               items:
                 $ref: '#/components/schemas/SaleDate'
+    OwnerPeriodCode:
+      type: string
+      enum: [week, month, year]
+    OwnerPeriodHead:
+      type: object
+      description: Phần đầu chung của mọi cửa đọc theo kỳ.
+      required: [code, date, today, from, to, end, days, sale_days, previous_from, previous_to, previous_days, previous_sale_days, previous_comparable, first_sale_date]
+      properties:
+        code:
+          $ref: '#/components/schemas/OwnerPeriodCode'
+        date:
+          $ref: '#/components/schemas/SaleDate'
+        today:
+          $ref: '#/components/schemas/SaleDate'
+        from:
+          $ref: '#/components/schemas/SaleDate'
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        end:
+          $ref: '#/components/schemas/SaleDate'
+        days:
+          type: integer
+          format: int32
+          description: Số ngày lịch từ from tới to. end là ngày cuối của cả kỳ, sau to khi kỳ chưa hết.
+        sale_days:
+          type: integer
+          format: int64
+          description: Số ngày có ít nhất một hoá đơn.
+        previous_from:
+          $ref: '#/components/schemas/SaleDate'
+        previous_to:
+          $ref: '#/components/schemas/SaleDate'
+        previous_days:
+          type: integer
+          format: int32
+          description: Bằng days, ít hơn khi kỳ trước ngắn hơn và bị cắt ở ngày cuối của nó.
+        previous_sale_days:
+          type: integer
+          format: int64
+        previous_comparable:
+          type: boolean
+          description: true khi máy đã có số từ trước hay đúng previous_from và kỳ trước có ngày bán. false thì mọi phần trăm đổi là null.
+        first_sale_date:
+          oneOf:
+            - $ref: '#/components/schemas/SaleDate'
+            - type: 'null'
+          description: Ngày đầu tiên có hoá đơn trong máy; null khi chưa bán lần nào.
+    OwnerPeriodNumbers:
+      type: object
+      required: [revenue, order_count, revenue_per_sale_day_vnd, revenue_per_order_vnd, orders_per_sale_day, by_channel]
+      properties:
+        revenue:
+          $ref: '#/components/schemas/PeriodRevenue'
+        order_count:
+          type: integer
+          format: int64
+        revenue_per_sale_day_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Làm tròn tới đồng; null khi không có ngày bán.
+        revenue_per_order_vnd:
+          type: [integer, 'null']
+          format: int64
+        orders_per_sale_day:
+          type: [integer, 'null']
+          format: int64
+        by_channel:
+          type: array
+          description: Đủ bốn nhóm theo thứ tự table_session, delivery, pickup, phone_preorder.
+          items:
+            $ref: '#/components/schemas/ChannelRevenue'
+    OwnerPeriodDay:
+      type: object
+      required: [sale_date, total_vnd, order_count, weather_codes]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        total_vnd:
+          type: integer
+          format: int64
+          description: Đúng revenue.total_vnd của tổng kết ngày ấy.
+        order_count:
+          type: integer
+          format: int64
+          description: 0 là ngày không bán.
+        weather_codes:
+          type: [array, 'null']
+          description: null là chưa ghi thời tiết; mảng rỗng là đã ghi mà không tick ô nào.
+          items:
+            $ref: '#/components/schemas/WeatherCode'
+    OwnerPeriodMonth:
+      type: object
+      required: [month, to, total_vnd, order_count, sale_days, revenue_per_sale_day_vnd]
+      properties:
+        month:
+          $ref: '#/components/schemas/SaleDate'
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        total_vnd:
+          type: integer
+          format: int64
+        order_count:
+          type: integer
+          format: int64
+        sale_days:
+          type: integer
+          format: int64
+        revenue_per_sale_day_vnd:
+          type: [integer, 'null']
+          format: int64
+    OwnerPeriodChange:
+      type: object
+      required: [basis, revenue_percent, order_percent, by_channel]
+      properties:
+        basis:
+          type: string
+          enum: [total, per_sale_day]
+          description: per_sale_day khi hai kỳ khác số ngày bán, phần trăm tính trên mỗi ngày bán.
+        revenue_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Phần trăm nguyên, âm là giảm; null khi chưa so được hay kỳ trước không dương.
+        order_percent:
+          type: [integer, 'null']
+          format: int64
+        by_channel:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodChannelChange'
+    OwnerPeriodChannelChange:
+      type: object
+      required: [group_code, change_percent]
+      properties:
+        group_code:
+          type: string
+          enum: [table_session, delivery, pickup, phone_preorder]
+        change_percent:
+          type: [integer, 'null']
+          format: int64
+    OwnerPeriodOverview:
+      type: object
+      required: [period, current, previous, change, daily, previous_daily, monthly, read_at]
+      properties:
+        period:
+          $ref: '#/components/schemas/OwnerPeriodHead'
+        current:
+          $ref: '#/components/schemas/OwnerPeriodNumbers'
+        previous:
+          $ref: '#/components/schemas/OwnerPeriodNumbers'
+        change:
+          $ref: '#/components/schemas/OwnerPeriodChange'
+        daily:
+          type: array
+          description: Mỗi ngày từ from tới to một dòng, tăng dần, kể cả ngày nghỉ.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodDay'
+        previous_daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodDay'
+        monthly:
+          type: array
+          description: Chỉ kỳ năm có; tuần và tháng trả [].
+          items:
+            $ref: '#/components/schemas/OwnerPeriodMonth'
+        read_at:
+          type: string
+          format: date-time
     OwnerPeriodSummary:
       type: object
       additionalProperties: false

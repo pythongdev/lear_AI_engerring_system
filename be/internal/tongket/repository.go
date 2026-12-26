@@ -121,3 +121,22 @@ func (r repository) docDangBan(ctx context.Context) ([]dangBan, error) {
 	}
 	return out, err
 }
+
+func (r repository) docNgayDauCoSo(ctx context.Context) (*string, error) {
+	ngay, err := r.q.DocNgayDauCoSo(ctx)
+	return chuHoacNil(ngay), err
+}
+
+func (r repository) docTungNgay(ctx context.Context, from, to string) ([]NgayKy, error) {
+	rows, err := r.q.DocTungNgay(ctx, sqlcgen.DocTungNgayParams{Column1: from, Column2: to})
+	out := make([]NgayKy, 0, len(rows))
+	for _, d := range rows {
+		x := NgayKy{SaleDate: d.SaleDate, TotalVnd: d.TotalVnd, OrderCount: d.OrderCount}
+		if d.CoTroi {
+			// Đã ghi mà không tick ô nào thì trả mảng rỗng, không phải null.
+			x.WeatherCodes = append([]string{}, d.WeatherCodes...)
+		}
+		out = append(out, x)
+	}
+	return out, err
+}
