@@ -146,3 +146,21 @@ func (r repository) docTungNgay(ctx context.Context, from, to string) ([]NgayKy,
 	}
 	return out, err
 }
+
+func (r repository) docMonMoc(ctx context.Context) (map[khoaMon]mocMon, error) {
+	rows, err := r.q.DocMonMoc(ctx)
+	out := make(map[khoaMon]mocMon, len(rows))
+	for _, d := range rows {
+		out[khoaMon{d.Loai, d.ID}] = mocMon{ten: d.Name, them: d.NgayThem, ngung: d.NgayNgung}
+	}
+	return out, err
+}
+
+func (r repository) docMonDauHieu(ctx context.Context, from, to string) ([]DauHieuMon, error) {
+	rows, err := r.q.DocMonDauHieu(ctx, sqlcgen.DocMonDauHieuParams{Column1: from, Column2: to})
+	out := make([]DauHieuMon, 0, len(rows))
+	for _, d := range rows {
+		out = append(out, DauHieuMon{Kind: d.Loai, ID: d.ID, SavedAccounts: d.Accounts, Sessions: d.Sessions, Reordered: d.Reordered})
+	}
+	return out, err
+}

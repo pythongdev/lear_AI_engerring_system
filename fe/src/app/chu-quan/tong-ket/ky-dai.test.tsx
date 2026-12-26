@@ -52,7 +52,7 @@ function mo(tra: () => Tra | Promise<Tra> = () => ({ status: 200, body: tuan() }
   const fetch = async (req: Request) => {
     const u = new URL(req.url), duong = u.pathname.replace(/^\/api/, "");
     goi.push(duong + u.search);
-    const r = duong === "/owner-overview" ? tongQuan : duong === "/owner-periods/overview" ? await tra() : duong.endsWith("/summary") ? { status: 200, body: soNgay } : { status: 599, body: {} };
+    const r = duong === "/owner-overview" ? tongQuan : duong === "/owner-periods/overview" ? await tra() : duong.startsWith("/owner-periods/") ? { status: 500, body: { code: "internal_error" } } : duong.endsWith("/summary") ? { status: 200, body: soNgay } : { status: 599, body: {} };
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };
   const cay = () => <ApiProvider fetch={fetch}><Page /></ApiProvider>;
@@ -88,7 +88,7 @@ describe("A1: bốn kỳ theo URL", () => {
     thamSo = "ky=tuan";
     const { goi } = mo();
     await nhip();
-    expect(goi.filter((g) => g.startsWith("/owner-periods"))).toEqual(["/owner-periods/overview?period=week&date=2026-10-16"]);
+    expect(goi.filter((g) => g.startsWith("/owner-periods/overview"))).toEqual(["/owner-periods/overview?period=week&date=2026-10-16"]);
     expect(screen.getByText("Tuần 12/10 tới 18/10/2026")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Tuần trước" }));
     expect(push.mock.lastCall![0]).toBe("/chu-quan/tong-ket?ky=tuan&ngay=2026-10-11");

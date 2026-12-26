@@ -3,6 +3,7 @@ package tongket
 import (
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/middleware"
+	"context"
 	"github.com/gin-gonic/gin"
 	"time"
 )
@@ -14,6 +15,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.GET("/owner-period-summary", h.docKy)
 	r.GET("/next-day-prep", h.docNgayMai)
 	r.GET("/owner-periods/overview", h.docNhinChung)
+	r.GET("/owner-periods/dishes", h.docMonKy)
 }
 
 type handler struct{ svc *Service }
@@ -33,14 +35,18 @@ func (h handler) docKy(c *gin.Context) {
 	apierr.JSON(c.Writer, 200, out)
 }
 
-func (h handler) docNhinChung(c *gin.Context) {
+func (h handler) docNhinChung(c *gin.Context) { docKyDai(c, h.svc.DocNhinChung) }
+func (h handler) docMonKy(c *gin.Context)     { docKyDai(c, h.svc.DocMonKy) }
+
+// docKyDai là phần chung của mọi cửa đọc theo kỳ: hình của period và date trước, quyền và database sau.
+func docKyDai[T any](c *gin.Context, doc func(context.Context, int64, string, string) (T, error)) {
 	period, date := c.Query("period"), c.Query("date")
 	if err := KiemKy(period, date); err != nil {
 		apierr.WriteError(c.Writer, err)
 		return
 	}
 	id, _ := middleware.Nguoi(c)
-	out, err := h.svc.DocNhinChung(c.Request.Context(), id, period, date)
+	out, err := doc(c.Request.Context(), id, period, date)
 	if err != nil {
 		apierr.WriteError(c.Writer, err)
 		return

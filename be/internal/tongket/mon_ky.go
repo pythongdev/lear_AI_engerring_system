@@ -1,0 +1,211 @@
+package tongket
+
+import (
+	"context"
+	"fmt"
+	"slices"
+	"time"
+
+	"banhcuon/be/internal/authz"
+	"banhcuon/be/internal/ngayban"
+	"github.com/jackc/pgx/v5"
+)
+
+// TKY-05 — khối Món khách thích của kỳ dài (ADR-186 điểm 4, 6, 8). Số bán lấy nguyên từ best_sellers của cùng khoảng, chỉ đọc.
+
+// MocMonDoi là số phần trăm mỗi ngày bán để một món vào danh sách lên hay xuống (ADR-186 điểm 6).
+const MocMonDoi = 8
+
+// Trạng thái so sánh của một món; chỉ up, down, flat có change_percent.
+const (
+	MonLen      = "up"
+	MonXuong    = "down"
+	MonDeu      = "flat"
+	MonMoi      = "new"
+	MonNgung    = "stopped"
+	MonChuaBan  = "not_sold_before"
+	MonChuaBiet = "no_base"
+)
+
+// NenMon là khoảng đem ra so: kỳ trước, riêng kỳ năm là ba tháng đầu của chính năm ấy.
+type NenMon struct {
+	From       string `json:"from"`
+	To         string `json:"to"`
+	SaleDays   int64  `json:"sale_days"`
+	Comparable bool   `json:"comparable"`
+}
+
+type MonTrongKy struct {
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Quantity int64  `json:"quantity"`
+	// Chuỗi một số lẻ, null khi khoảng ấy không có ngày bán.
+	PerSaleDay     *string `json:"per_sale_day"`
+	BasePerSaleDay *string `json:"base_per_sale_day"`
+	ChangePercent  *int64  `json:"change_percent"`
+	Movement       string  `json:"movement"`
+}
+
+type DauHieuMon struct {
+	Kind           string `json:"kind"`
+	ID             int64  `json:"id"`
+	Name           string `json:"name"`
+	SavedAccounts  int64  `json:"saved_accounts"`
+	Sessions       int64  `json:"sessions"`
+	Reordered      int64  `json:"reordered_sessions"`
+	ReorderPercent *int64 `json:"reorder_percent"`
+}
+
+type MonCuaKy struct {
+	Period DauKy `json:"period"`
+	// Mốc phần trăm của up và down, để màn viết câu mà không giữ ngưỡng (ADR-186 điểm 7).
+	MovementPercent int64        `json:"movement_percent"`
+	Base            NenMon       `json:"base"`
+	Combos          []MonTrongKy `json:"combos"`
+	Items           []MonTrongKy `json:"items"`
+	Likes           []DauHieuMon `json:"likes"`
+	ReadAt          time.Time    `json:"read_at"`
+}
+
+type mocMon struct{ ten, them, ngung string }
+type khoaMon struct {
+	loai string
+	id   int64
+}
+
+func (s *Service) DocMonKy(ctx context.Context, nguoi int64, period, date string) (out MonCuaKy, err error) {
+	if err = KiemKy(period, date); err != nil {
+		return out, err
+	}
+	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
+		moc, e := ngayban.DongHo(ctx, tx)
+		if e == nil {
+			out, e = docMonKy(ctx, tx, moc, period, date)
+		}
+		return e
+	})
+	return out, err
+}
+
+func docMonKy(ctx context.Context, tx pgx.Tx, moc time.Time, period, date string) (out MonCuaKy, err error) {
+	ky, err := DocDauKy(ctx, tx, moc, period, date)
+	if err != nil {
+		return out, err
+	}
+	repo := newRepository(tx)
+	out.ReadAt, out.Period, out.Base, out.MovementPercent = moc, ky.Dau, nenMon(ky), MocMonDoi
+	nay, err := repo.docKhoang(ctx, ky.Dau.From, ky.Dau.To)
+	if err != nil {
+		return out, err
+	}
+	var cu KySo
+	if out.Base.Comparable {
+		if cu, err = repo.docKhoang(ctx, out.Base.From, out.Base.To); err != nil {
+			return out, err
+		}
+	}
+	ds, err := repo.docMonMoc(ctx)
+	if err != nil {
+		return out, err
+	}
+	out.Combos = soMon(out, ds, "combo", demSuat(nay), demSuat(cu))
+	out.Items = soMon(out, ds, "item", demMon(nay), demMon(cu))
+	if out.Likes, err = repo.docMonDauHieu(ctx, ky.Dau.From, ky.Dau.To); err != nil {
+		return out, err
+	}
+	for i := range out.Likes {
+		x := &out.Likes[i]
+		x.Name, x.ReorderPercent = ds[khoaMon{x.Kind, x.ID}].ten, ChiaTron(x.Reordered*100, x.Sessions)
+	}
+	return out, nil
+}
+
+// nenMon chọn khoảng để so. Kỳ năm so với quý đầu của năm, chỉ khi quý ấy đã qua và máy có số từ đầu năm.
+func nenMon(ky KyDai) NenMon {
+	d := ky.Dau
+	if d.Code != "year" {
+		return NenMon{From: d.PreviousFrom, To: d.PreviousTo, SaleDays: d.PreviousSaleDays, Comparable: d.PreviousComparable}
+	}
+	out := NenMon{From: d.From, To: d.From[:5] + "03-31"}
+	for _, x := range ky.Nay {
+		if x.SaleDate <= out.To && x.OrderCount > 0 {
+			out.SaleDays++
+		}
+	}
+	out.Comparable = d.To > out.To && out.SaleDays > 0 && d.FirstSaleDate != nil && *d.FirstSaleDate <= out.From
+	return out
+}
+
+func demMon(k KySo) map[int64]int64 {
+	out := map[int64]int64{}
+	for _, m := range k.BestSellers.Items {
+		out[m.MenuItemID] = m.Quantity
+	}
+	return out
+}
+
+func demSuat(k KySo) map[int64]int64 {
+	out := map[int64]int64{}
+	for _, m := range k.BestSellers.Combos {
+		out[m.MenuComboID] = m.Quantity
+	}
+	return out
+}
+
+// soMon lập danh sách món bán ở kỳ này hoặc ở khoảng so, nhiều nhất trước, bằng nhau thì theo mã như best_sellers.
+func soMon(ky MonCuaKy, ds map[khoaMon]mocMon, loai string, nay, cu map[int64]int64) []MonTrongKy {
+	out := []MonTrongKy{}
+	for k, m := range ds {
+		if k.loai != loai || nay[k.id] == 0 && cu[k.id] == 0 {
+			continue
+		}
+		x := MonTrongKy{ID: k.id, Name: m.ten, Quantity: nay[k.id], PerSaleDay: motLe(nay[k.id], ky.Period.SaleDays)}
+		if ky.Base.Comparable {
+			x.BasePerSaleDay = motLe(cu[k.id], ky.Base.SaleDays)
+		}
+		x.Movement, x.ChangePercent = huongMon(ky, m, nay[k.id], cu[k.id])
+		out = append(out, x)
+	}
+	slices.SortFunc(out, func(a, b MonTrongKy) int {
+		switch {
+		case a.Quantity != b.Quantity && a.Quantity > b.Quantity, a.Quantity == b.Quantity && a.ID < b.ID:
+			return -1
+		}
+		return 1
+	})
+	return out
+}
+
+// huongMon nói món mới thêm hay đã ngừng thay vì ra phần trăm: một trong hai khoảng chỉ có món ấy vài ngày thì số mỗi ngày không so được.
+func huongMon(ky MonCuaKy, m mocMon, nay, cu int64) (string, *int64) {
+	switch {
+	case m.ngung != "" && m.ngung <= ky.Period.To:
+		return MonNgung, nil
+	case !ky.Base.Comparable || ky.Period.SaleDays == 0:
+		return MonChuaBiet, nil
+	case m.them > ky.Base.From:
+		return MonMoi, nil
+	case cu == 0:
+		return MonChuaBan, nil
+	}
+	p := PhanTramDoi(nay, ky.Period.SaleDays, cu, ky.Base.SaleDays)
+	switch {
+	case p == nil:
+		return MonChuaBiet, nil
+	case *p >= MocMonDoi:
+		return MonLen, p
+	case *p <= -MocMonDoi:
+		return MonXuong, p
+	}
+	return MonDeu, p
+}
+
+// motLe là số mỗi ngày bán, một số lẻ, nửa thì làm tròn lên.
+func motLe(so, ngay int64) *string {
+	n := ChiaTron(so*10, ngay)
+	if n == nil {
+		return nil
+	}
+	s := fmt.Sprintf("%d.%d", *n/10, *n%10)
+	return &s
+}

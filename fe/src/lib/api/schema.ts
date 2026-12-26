@@ -788,6 +788,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-periods/dishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc món khách thích của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 4, 6).
+         * @description Số bán bằng best_sellers của cùng khoảng. So số mỗi ngày bán với kỳ trước; kỳ năm so với ba tháng đầu của chính năm ấy. Món đổi từ 8% là up hay down. Món mới thêm hay đã ngừng không có phần trăm. likes chỉ mang con số, không mang khách. Kiểm tham số như /owner-periods/overview.
+         */
+        get: operations["getOwnerPeriodDishes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/owner-period-summary": {
         parameters: {
             query?: never;
@@ -5224,6 +5244,83 @@ export interface components {
             /** Format: int64 */
             change_percent: number | null;
         };
+        /** @description Khoảng đem ra so. Tuần và tháng là kỳ trước; năm là 01/01 tới 31/03 của chính năm ấy. */
+        OwnerPeriodBase: {
+            from: components["schemas"]["SaleDate"];
+            to: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            sale_days: number;
+            /** @description false thì mọi so sánh trong phản hồi là null. Kỳ năm cần quý đầu đã qua và máy có số từ đầu năm. */
+            comparable: boolean;
+        };
+        OwnerPeriodDish: {
+            /**
+             * Format: int64
+             * @description menu_combo_id trong combos, menu_item_id trong items.
+             */
+            id: number;
+            name: string;
+            /**
+             * Format: int64
+             * @description Cùng phép đếm với best_sellers; 0 khi chỉ khoảng so mới có bán.
+             */
+            quantity: number;
+            /** @description Số mỗi ngày bán, đúng một số lẻ, ví dụ "11.0"; null khi kỳ không có ngày bán. */
+            per_sale_day: string | null;
+            base_per_sale_day: string | null;
+            /**
+             * Format: int64
+             * @description Chỉ có khi movement là up, down hay flat.
+             */
+            change_percent: number | null;
+            /**
+             * @description up, down khi đổi từ 8% mỗi ngày bán; new là món thêm và bán lần đầu sau ngày đầu của khoảng so; stopped là đã ngừng bán tính tới to; not_sold_before là món cũ mà khoảng so không bán; no_base là chưa có khoảng để so.
+             * @enum {string}
+             */
+            movement: "up" | "down" | "flat" | "new" | "stopped" | "not_sold_before" | "no_base";
+        };
+        /** @description Dấu hiệu khách thấy ngon. Khách không chấm từng món. */
+        OwnerPeriodDishLike: {
+            /** @enum {string} */
+            kind: "combo" | "item";
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /**
+             * Format: int64
+             * @description Số tài khoản khách đang lưu món này lúc đọc, không theo kỳ.
+             */
+            saved_accounts: number;
+            /**
+             * Format: int64
+             * @description Số phiên bàn trong kỳ có gọi món này.
+             */
+            sessions: number;
+            /**
+             * Format: int64
+             * @description Trong số ấy, phiên gọi lại đúng món này ở một đơn khác; đơn huỷ không tính.
+             */
+            reordered_sessions: number;
+            /** Format: int64 */
+            reorder_percent: number | null;
+        };
+        OwnerPeriodDishes: {
+            period: components["schemas"]["OwnerPeriodHead"];
+            /**
+             * Format: int64
+             * @description Mốc phần trăm để một món là up hay down.
+             */
+            movement_percent: number;
+            base: components["schemas"]["OwnerPeriodBase"];
+            /** @description Suất, bán nhiều nhất trước. */
+            combos: components["schemas"]["OwnerPeriodDish"][];
+            /** @description Từng món, kể cả phần nằm trong suất, bán nhiều nhất trước. */
+            items: components["schemas"]["OwnerPeriodDish"][];
+            /** @description Chỉ món đang có người lưu hay có bàn gọi lại; nhiều người lưu trước. */
+            likes: components["schemas"]["OwnerPeriodDishLike"][];
+            /** Format: date-time */
+            read_at: string;
+        };
         OwnerPeriodOverview: {
             period: components["schemas"]["OwnerPeriodHead"];
             current: components["schemas"]["OwnerPeriodNumbers"];
@@ -9608,6 +9705,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerPeriodOverview"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerPeriodDishes: {
+        parameters: {
+            query: {
+                period: components["schemas"]["OwnerPeriodCode"];
+                date: components["schemas"]["SaleDate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công; kỳ chưa bán món nào trả danh sách rỗng. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPeriodDishes"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -16924,6 +17053,8 @@ export const ownerPeriodExpenseStatusValues: ReadonlyArray<FlattenedDeepRequired
 export const ownerPeriodMissingCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodMissing"]["code"]> = ["supplies", "wages", "monthly_expenses"];
 export const ownerPeriodChangeBasisValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodChange"]["basis"]> = ["total", "per_sale_day"];
 export const ownerPeriodChannelChangeGroup_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodChannelChange"]["group_code"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
+export const ownerPeriodDishMovementValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodDish"]["movement"]> = ["up", "down", "flat", "new", "stopped", "not_sold_before", "no_base"];
+export const ownerPeriodDishLikeKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodDishLike"]["kind"]> = ["combo", "item"];
 export const dayProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProposal"]["rule_code"]> = ["N1", "N2", "N3", "N4", "N5", "N6", "N7"];
 export const tableProgressRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableProgressRound"]["status"]> = ["awaiting_counter", "in_kitchen", "kitchen_done"];
 export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceBoardSession"]["service_group"]> = ["serving", "waiting", "no_order"];

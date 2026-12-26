@@ -1,0 +1,79 @@
+// TKY-05: khối *Món khách thích*. `movement` của mẫu cố ý không khớp phần trăm ở một món, nên màn tự đặt ngưỡng là đỏ.
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { components } from "@/lib/api/schema";
+
+import { dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
+
+type K = components["schemas"];
+let thamSo = "ky=tuan";
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/chu-quan/tong-ket", useSearchParams: () => new URLSearchParams(thamSo) }));
+beforeEach(() => { thamSo = "ky=tuan"; });
+afterEach(cleanup);
+
+const mon = (id: number, name: string, quantity: number, movement: K["OwnerPeriodDish"]["movement"], change_percent: number | null, nay = "11.0", cu: string | null = "10.5"): K["OwnerPeriodDish"] =>
+  ({ id, name, quantity, movement, change_percent, per_sale_day: nay, base_per_sale_day: cu });
+const thich = (kind: "combo" | "item", id: number, name: string, saved_accounts: number, sessions: number, reordered_sessions: number, reorder_percent: number | null): K["OwnerPeriodDishLike"] =>
+  ({ kind, id, name, saved_accounts, sessions, reordered_sessions, reorder_percent });
+const mau = (p: Partial<K["OwnerPeriodDishes"]> = {}): K["OwnerPeriodDishes"] => ({ period: dauKy(), movement_percent: 8, read_at: MOC,
+  base: { from: "2026-10-05", to: "2026-10-09", sale_days: 5, comparable: true },
+  combos: [mon(1, "Suất giò", 90, "up", 12), mon(2, "Suất trứng", 80, "flat", 9), mon(3, "Suất chay", 4, "new", null)],
+  items: [mon(1, "Bánh cuốn", 400, "down", -9), mon(4, "Canh", 60, "down", -30), mon(5, "Chả", 1, "stopped", null), mon(6, "Giò", 0, "not_sold_before", null)],
+  likes: [thich("combo", 1, "Suất giò", 12, 0, 0, null), thich("item", 1, "Bánh cuốn", 3, 60, 13, 22)], ...p });
+const mo = (p?: Partial<K["OwnerPeriodDishes"]>) => moKy({ dishes: mau(p) });
+const khoi = () => vungKhoi("Món khách thích");
+async function moPhan(ten: string) {
+  const k = await khoi(); fireEvent.click(k.getByRole("button", { name: `Hiện Món khách thích` }));
+  fireEvent.click(await k.findByRole("button", { name: `Hiện ${ten}` }));
+  return within(await k.findByRole("region", { name: ten }));
+}
+
+describe("Món khách thích", () => {
+  it("đọc đúng cửa theo kỳ và ngày; khối ẩn vẫn nói món bán nhiều nhất", async () => {
+    thamSo = "ky=thang&ngay=2026-09-03"; const goi = mo();
+    expect(await (await khoi()).findByText("Suất giò bán nhiều nhất, 90 suất")).toBeTruthy();
+    expect(goi).toContain("/owner-periods/dishes?period=month&date=2026-09-03");
+  });
+  it("A1: hai nhóm theo thứ tự backend, số mỗi ngày và đổi so kỳ trước; ba dạng cùng dòng", async () => {
+    mo(); const p = await moPhan("Bán được bao nhiêu");
+    const suat = () => dongCuaDs(p.getByRole("group", { name: "Suất" }));
+    expect(suat()).toEqual(["Suất giò11 một ngày, tăng 12%90", "Suất trứng11 một ngày, tăng 9%80", "Suất chay11 một ngày, mới bán4"]);
+    expect(dongCuaDs(p.getByRole("group", { name: /^Từng món/ }))[2]).toBe("Chả11 một ngày, đã ngừng bán1");
+    fireEvent.click(p.getByRole("button", { name: "Danh sách" }));
+    expect(suat()[0]).toBe("Suất giò11 một ngày90tăng 12%");
+    fireEvent.click(p.getByRole("button", { name: "Gọn" }));
+    expect(suat()).toEqual(["Suất giò90", "Suất trứng80", "Suất chay4"]);
+  });
+  it("A2: lên xuống theo nhãn của backend, đổi nhiều trước; món mới và món ngừng không có phần trăm", async () => {
+    mo(); const p = await moPhan("Món đang lên, đang xuống"), ds = (ten: string) => dongCuaDs(p.getByRole("list", { name: ten }));
+    expect(ds("Đang lên")).toEqual(["Suất giòTừ 10,5 lên 11 suất một ngày+12%"]);
+    expect(ds("Đang xuống")).toEqual(["CanhTừ 10,5 xuống 11 phần một ngày−30%", "Bánh cuốnTừ 10,5 xuống 11 phần một ngày−9%"]);
+    expect(ds("Mới bán, đã ngừng").every((d) => !/\d%/.test(d!))).toBe(true);
+    expect(p.getByText("Chỉ kể món đổi từ 8% mỗi ngày bán so với 05/10 tới 09/10.")).toBeTruthy();
+  });
+  it("A2: chưa có kỳ để so thì nói, không ra danh sách; năm thì nói cần hết tháng 3", async () => {
+    const chua = { base: { from: "2026-10-05", to: "2026-10-09", sale_days: 0, comparable: false }, combos: [mon(1, "Suất giò", 90, "no_base", null, "11.0", null)], items: [] };
+    mo(chua); expect((await moPhan("Món đang lên, đang xuống")).getByText(/Cần thêm một kỳ nữa/)).toBeTruthy();
+    cleanup(); thamSo = "ky=nam"; mo({ ...chua, period: dauKy({ code: "year" }) });
+    expect((await moPhan("Món đang lên, đang xuống")).getByText(/Cần bán hết tháng 3/)).toBeTruthy();
+    expect(screen.queryByText(/NaN|null/)).toBeNull();
+  });
+  it("A3: số khách lưu, phần trăm bàn gọi lại, và nói khách không chấm từng món", async () => {
+    mo(); const p = await moPhan("Dấu hiệu khách thấy ngon");
+    expect(dongCuaDs(p.getByRole("list"))).toEqual(["Suất giòChưa bàn nào gọi món này trong kỳ12khách đang lưu", "Bánh cuốn22% bàn gọi thêm lần nữa, 13 trên 60 bàn3khách đang lưu"]);
+    expect(p.getByText(/không chấm từng món/)).toBeTruthy();
+    cleanup(); mo({ likes: [] });
+    expect((await moPhan("Dấu hiệu khách thấy ngon")).getByText(/Chưa có tài khoản khách nào lưu món/)).toBeTruthy();
+  });
+  it("lỗi thì chỉ khối này báo và đọc lại được; kỳ chưa bán thì nói vậy, không ra số 0", async () => {
+    let hong = true;
+    moKy({ dishes: () => hong ? { status: 500, body: { code: "internal_error" } } : { status: 200, body: mau() } });
+    const k = await khoi(); fireEvent.click(k.getByRole("button", { name: "Hiện Món khách thích" }));
+    expect((await k.findByRole("alert")).textContent).toContain("Chưa đọc được món khách thích.");
+    hong = false; fireEvent.click(k.getByRole("button", { name: "Đọc lại" }));
+    expect(await k.findByRole("button", { name: "Hiện Bán được bao nhiêu" })).toBeTruthy();
+    cleanup(); mo({ period: dauKy({ sale_days: 0 }), combos: [], items: [], likes: [] });
+    expect(await (await khoi()).findByText("Kỳ này chưa có hoá đơn nào")).toBeTruthy();
+  });
+});

@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TKY-05 (2026-12-26, Claude Code, ADR-186 điểm 4, 6):** tăng MINOR `0.144.0` → `0.145.0`. Thêm `GET /owner-periods/dishes?period=&date=` (`getOwnerPeriodDishes`, lớp `chu_quan`, chỉ đọc): suất và từng món của kỳ, đổi bao nhiêu mỗi ngày bán, số tài khoản đang lưu và số bàn gọi lại. Không mang khách nào.
+
 **TKY-04 (2026-12-26, Claude Code, ADR-186 điểm 1):** tăng MINOR `0.143.0` → `0.144.0`. `GET /sale-days/{sale_date}/summary` thêm `order_count` và `last_week` (cùng thứ tuần trước: tiền, số đơn, phần trăm đổi). Không đổi trường cũ nào.
 
 **TKY-02 (2026-12-26, Claude Code, ADR-186 điểm 3):** tăng MINOR `0.142.0` → `0.143.0`. `GET /owner-periods/overview` thêm `profit`, `previous_profit` (tổng lời lãi từng ngày, tách từng loại chi, số ngày còn thiếu và thiếu gì) và ba ô lãi ở `monthly`. Không đổi trường cũ nào, không mang tên người làm.

@@ -279,17 +279,27 @@ func TestI014_NhinChungBangTongTungNgayVaBangKyCu(t *testing.T) {
 	}
 }
 
-func TestQC14_NhinChungHinhTruocQuyen(t *testing.T) {
+// Mọi cửa /owner-periods/… cùng một phép kiểm hình, phiên và vai; bước sau thêm đường của mình vào đây.
+func TestQC14_CuaTheoKyHinhTruocQuyen(t *testing.T) {
 	m := dungMayKy(t, "1996-03-13")
+	for _, cua := range []string{"overview", "dishes"} {
+		t.Run(cua, func(t *testing.T) { kiemCuaTheoKy(t, m, "/owner-periods/"+cua) })
+	}
+}
+
+func kiemCuaTheoKy(t *testing.T, m *mayKy, cua string) {
+	if w := m.goi(m.chu, cua+"?period=month&date=1990-05-05"); w.Code != 200 || strings.Contains(w.Body.String(), `"items":null`) {
+		t.Fatalf("kỳ trống: %d %s", w.Code, w.Body.String())
+	}
 	for _, c := range []struct{ cau, o string }{{"", "period"}, {"?period=day&date=1996-03-13", "period"}, {"?period=week", "date"},
 		{"?period=year&date=1996-02-30", "date"}, {"?period=week&date=1996-3-13", "date"}} {
 		for _, nguoi := range []int64{0, m.lam, m.chu} {
-			if w := m.goi(nguoi, "/owner-periods/overview"+c.cau); w.Code != 400 || w.Body.String() != `{"code":"invalid_request","field":"`+c.o+`"}`+"\n" {
+			if w := m.goi(nguoi, cua+c.cau); w.Code != 400 || w.Body.String() != `{"code":"invalid_request","field":"`+c.o+`"}`+"\n" {
 				t.Fatalf("%q: %d %s", c.cau, w.Code, w.Body.String())
 			}
 		}
 	}
-	const dung = "/owner-periods/overview?period=week&date=1996-03-13"
+	dung := cua + "?period=week&date=1996-03-13"
 	if w := m.goi(0, dung); w.Code != 401 || !strings.Contains(w.Body.String(), `"unauthenticated"`) {
 		t.Fatalf("không phiên: %d %s", w.Code, w.Body.String())
 	}
@@ -297,7 +307,7 @@ func TestQC14_NhinChungHinhTruocQuyen(t *testing.T) {
 		t.Fatalf("người làm: %d %s", w.Code, w.Body.String())
 	}
 	// Ngày mai của quán: đồng hồ UTC lúc ấy vẫn là hôm trước.
-	if w := m.goi(m.chu, "/owner-periods/overview?period=week&date=1996-03-14"); w.Code != 400 || !strings.Contains(w.Body.String(), `"field":"date"`) {
+	if w := m.goi(m.chu, cua+"?period=week&date=1996-03-14"); w.Code != 400 || !strings.Contains(w.Body.String(), `"field":"date"`) {
 		t.Fatalf("ngày sau hôm nay: %d %s", w.Code, w.Body.String())
 	}
 }

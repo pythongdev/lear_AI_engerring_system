@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.144.0
+  version: 0.145.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1614,6 +1614,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OwnerPeriodOverview'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-periods/dishes:
+    get:
+      operationId: getOwnerPeriodDishes
+      tags: [tongket]
+      summary: Chủ quán đọc món khách thích của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 4, 6).
+      description: >-
+        Số bán bằng best_sellers của cùng khoảng. So số mỗi ngày bán với kỳ trước; kỳ năm so với ba tháng đầu của chính năm ấy. Món đổi từ
+        8% là up hay down. Món mới thêm hay đã ngừng không có phần trăm. likes chỉ mang con số, không mang khách. Kiểm tham số như
+        /owner-periods/overview.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            $ref: '#/components/schemas/OwnerPeriodCode'
+        - in: query
+          name: date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công; kỳ chưa bán món nào trả danh sách rỗng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodDishes'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -9686,6 +9719,108 @@ components:
         change_percent:
           type: [integer, 'null']
           format: int64
+    OwnerPeriodBase:
+      type: object
+      description: Khoảng đem ra so. Tuần và tháng là kỳ trước; năm là 01/01 tới 31/03 của chính năm ấy.
+      required: [from, to, sale_days, comparable]
+      properties:
+        from:
+          $ref: '#/components/schemas/SaleDate'
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        sale_days:
+          type: integer
+          format: int64
+        comparable:
+          type: boolean
+          description: false thì mọi so sánh trong phản hồi là null. Kỳ năm cần quý đầu đã qua và máy có số từ đầu năm.
+    OwnerPeriodDish:
+      type: object
+      required: [id, name, quantity, per_sale_day, base_per_sale_day, change_percent, movement]
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: menu_combo_id trong combos, menu_item_id trong items.
+        name:
+          type: string
+        quantity:
+          type: integer
+          format: int64
+          description: Cùng phép đếm với best_sellers; 0 khi chỉ khoảng so mới có bán.
+        per_sale_day:
+          type: [string, 'null']
+          description: Số mỗi ngày bán, đúng một số lẻ, ví dụ "11.0"; null khi kỳ không có ngày bán.
+        base_per_sale_day:
+          type: [string, 'null']
+        change_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Chỉ có khi movement là up, down hay flat.
+        movement:
+          type: string
+          enum: [up, down, flat, new, stopped, not_sold_before, no_base]
+          description: >-
+            up, down khi đổi từ 8% mỗi ngày bán; new là món thêm và bán lần đầu sau ngày đầu của khoảng so; stopped là đã ngừng bán tính tới to;
+            not_sold_before là món cũ mà khoảng so không bán; no_base là chưa có khoảng để so.
+    OwnerPeriodDishLike:
+      type: object
+      description: Dấu hiệu khách thấy ngon. Khách không chấm từng món.
+      required: [kind, id, name, saved_accounts, sessions, reordered_sessions, reorder_percent]
+      properties:
+        kind:
+          type: string
+          enum: [combo, item]
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        saved_accounts:
+          type: integer
+          format: int64
+          description: Số tài khoản khách đang lưu món này lúc đọc, không theo kỳ.
+        sessions:
+          type: integer
+          format: int64
+          description: Số phiên bàn trong kỳ có gọi món này.
+        reordered_sessions:
+          type: integer
+          format: int64
+          description: Trong số ấy, phiên gọi lại đúng món này ở một đơn khác; đơn huỷ không tính.
+        reorder_percent:
+          type: [integer, 'null']
+          format: int64
+    OwnerPeriodDishes:
+      type: object
+      required: [period, movement_percent, base, combos, items, likes, read_at]
+      properties:
+        period:
+          $ref: '#/components/schemas/OwnerPeriodHead'
+        movement_percent:
+          type: integer
+          format: int64
+          description: Mốc phần trăm để một món là up hay down.
+        base:
+          $ref: '#/components/schemas/OwnerPeriodBase'
+        combos:
+          type: array
+          description: Suất, bán nhiều nhất trước.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodDish'
+        items:
+          type: array
+          description: Từng món, kể cả phần nằm trong suất, bán nhiều nhất trước.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodDish'
+        likes:
+          type: array
+          description: Chỉ món đang có người lưu hay có bàn gọi lại; nhiều người lưu trước.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodDishLike'
+        read_at:
+          type: string
+          format: date-time
     OwnerPeriodOverview:
       type: object
       required: [period, current, previous, change, profit, previous_profit, daily, previous_daily, monthly, read_at]

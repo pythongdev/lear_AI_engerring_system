@@ -175,7 +175,13 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A2 — Món đổi từ 8% mới vào danh sách lên, xuống. Món mới bán hay đã ngừng thì nói vậy, không ra phần trăm vô nghĩa.
 - A3 — *Dấu hiệu khách thấy ngon*: số tài khoản đang lưu món, phần trăm phiên bàn gọi lại đúng món ấy ở đơn sau. Trang nói rõ khách không chấm từng món. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-03. **Nhận việc.**
+**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-03. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** `GET /owner-periods/dishes` (hợp đồng 0.145.0), code `be/internal/tongket/mon_ky.go`, khối `fe/src/app/chu-quan/_components/khoi-mon-ky.tsx`, vỏ chung `khoi-ky.tsx` cho các khối sau.
+- A1, A2, A3 (backend) → `TestI014_MonCuaKyBangBestSellersVaDoiTheoNgayBan`; hình tham số, phiên, vai → `TestQC14_CuaTheoKyHinhTruocQuyen` (chung cho mọi cửa theo kỳ).
+- A1–A3 (màn) → `fe/src/app/chu-quan/tong-ket/mon-ky.test.tsx`; chụp ba kỳ ở 390 sáng tối, đo 320, 390, 1280 đạt.
+- **Chọn của Claude:** kỳ năm chỉ so khi đã hết tháng 3 và máy có số từ đầu năm. Món *mới* tính theo ngày sớm hơn giữa lúc tạo và đơn đầu tiên. Bàn *gọi lại* là phiên có đúng món ấy ở hai đơn khác nhau, kể cả phần nằm trong suất; trang nói rõ mấy trên mấy bàn.
+- Khác bản mẫu: dạng *Danh sách* hiện phần trăm đổi thay cho phần trăm tiền bán, vì A1 không đòi tiền theo món.
 
 <a id="tky-06"></a>
 ## TKY-06 — *Thời tiết, thứ và giờ*
