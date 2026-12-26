@@ -5,7 +5,7 @@
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import {
-  Armchair, Box, ChartNoAxesColumn, ChevronDown, CircleCheck, Clock, Coins, Lightbulb, ListChecks, Moon, Pencil, Plus, Send, ShoppingCart, Store, Sun, User, type LucideIcon, ArrowUpDown, Heart, List,
+  Armchair, Box, ChartNoAxesColumn, ChevronDown, CircleCheck, Clock, Coins, Lightbulb, ListChecks, Moon, Pencil, Plus, Send, ShoppingCart, Store, Sun, User, type LucideIcon, ArrowUpDown, Heart, List, RotateCcw, Star,
 } from "lucide-react";
 import { cn } from "cn";
 
@@ -41,6 +41,7 @@ const HINH: Record<string, LucideIcon> = {
   "ky-kenh": Store, "ky-mon": ChartNoAxesColumn, "ky-nguoi": User, "ky-nl": Box, "ky-ds": CircleCheck, "ky-dx": Lightbulb,
   "nhin-nhip": ChartNoAxesColumn, "nhin-lai": Coins,
   "mon-ban": List, "mon-doi": ArrowUpDown, "mon-ngon": Heart,
+  "kh-nhom": User, "kh-can": Lightbulb, "kh-quen": RotateCcw, "kh-sao": Star, "kh-hoi": Pencil,
   "tt-troi": Sun, "tt-thu": ChartNoAxesColumn, "tt-gio": Clock,
   "nl-dung": Box, "nl-gia": ArrowUpDown, "nl-mua": Coins,
 };

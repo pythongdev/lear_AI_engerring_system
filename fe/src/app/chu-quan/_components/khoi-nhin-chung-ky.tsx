@@ -220,7 +220,7 @@ function Dong({ mau, ten, phu, pt }: { mau: string; ten: string; phu: (string | 
     <span className="shrink-0 font-semibold">{pt === null ? "–" : `${pt}%`}</span></li>;
 }
 
-/** Ba ô đầu của dải; ô *Chờ*, *Sao* vào ở TKY-12, TKY-09. */
+/** Ba ô đầu của dải; ô *Sao* là `oSao` của khối khách, ô *Chờ* vào ở TKY-12. */
 export function oNhinChung(d: NhinChungKy) {
   const p = d.period.previous_comparable ? d.change.revenue_percent : null, x = d.profit;
   return [

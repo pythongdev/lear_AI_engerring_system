@@ -247,7 +247,12 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A1 — Năm phần theo bản mẫu; nhóm khách có ba dạng. *Điều máy chưa biết* có ba câu hỏi và nút đưa vào Ghi nhanh, bấm hai lần không ra hai ghi chú. Test.
 - A2 — Câu *máy chia nhóm theo giờ đến, số suất và cách đặt* và câu *khách ngồi bàn không đếm được* luôn hiện. Ô *Sao* vào dải. Ax-1, Ax-3.
 
-**Phiên.** L1 · Sonnet high, sau TKY-08. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau TKY-08. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** Khối `fe/src/app/chu-quan/_components/khoi-khach-ky.tsx`, đọc cửa của TKY-08.
+- A1, A2 → `fe/src/app/chu-quan/tong-ket/khach-ky.test.tsx`: ba dạng cùng nhóm, hai câu luôn hiện, bấm liền hai lần chỉ một ghi chú, đọc lại thấy có thì nút nhường chỗ cho câu *đã có*. Chụp 390 sáng tối, đo 320, 390, 1280 đạt.
+- **Chọn của Claude:** ba câu hỏi vào **một** ghi chú của hôm nay. Chưa đọc được Ghi nhanh thì nút khoá, vì không biết đã có chưa. Số bàn đợi ở *Khách cần gì* chỉ đếm bàn có chấm sao; đếm mọi bàn là việc của TKY-11.
+- Thứ tự khối theo bản mẫu: Nhìn chung, Món, Khách bên trái; Thời tiết, Nguyên liệu bên phải; màn hẹp đọc đúng thứ tự ấy.
 
 <a id="tky-10"></a>
 ## TKY-10 — Màn quầy có chỗ khai số người đang làm

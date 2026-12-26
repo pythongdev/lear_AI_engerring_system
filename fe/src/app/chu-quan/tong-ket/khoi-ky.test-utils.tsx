@@ -14,13 +14,13 @@ export const dauKy = (p: Partial<Dau> = {}): Dau => ({ code: "week", date: "2026
 export const MOC = "2026-10-16T01:40:00Z";
 
 type Tra = { status: number; body: unknown };
-/** `cua` là đoạn cuối của `/owner-periods/…`; hàm thì gọi mỗi lần đọc. */
-export function moKy(cua: Record<string, unknown | (() => Tra | Promise<Tra>)>) {
+/** `cua` là đoạn cuối của `/owner-periods/…`; hàm thì gọi mỗi lần đọc. Cửa khác thì khai cả đường, ví dụ "/quick-notes". */
+export function moKy(cua: Record<string, unknown | ((req: Request) => Tra | Promise<Tra>)>) {
   const goi: string[] = [];
   const fetch = async (req: Request) => {
     const u = new URL(req.url), duong = u.pathname.replace(/^\/api/, ""), v = cua[duong.replace("/owner-periods/", "")];
     goi.push(duong + u.search);
-    const r: Tra = duong === "/owner-overview" ? { status: 200, body: { sale_date: "2026-10-16", read_at: MOC } } : typeof v === "function" ? await (v as () => Tra | Promise<Tra>)()
+    const r: Tra = duong === "/owner-overview" ? { status: 200, body: { sale_date: "2026-10-16", read_at: MOC } } : typeof v === "function" ? await (v as (req: Request) => Tra | Promise<Tra>)(req)
       : v !== undefined ? { status: 200, body: v } : { status: 500, body: { code: "internal_error" } };
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   };
