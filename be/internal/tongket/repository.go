@@ -188,3 +188,19 @@ func (r repository) docGioKy(ctx context.Context, from, to string) ([]oGioKy, er
 	}
 	return out, err
 }
+
+func (r repository) docGiaMuaGan(ctx context.Context, den string) (map[int64]giaMua, error) {
+	rows, err := r.q.DocGiaMuaGan(ctx, den)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[int64]giaMua, len(rows))
+	for _, d := range rows {
+		luong, e := soThuc(d.Luong)
+		if e != nil {
+			return nil, e
+		}
+		out[d.SupplyItemID] = giaMua{tien: new(big.Rat).SetInt64(d.Tien), luong: luong}
+	}
+	return out, nil
+}

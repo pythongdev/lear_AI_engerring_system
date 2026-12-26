@@ -209,7 +209,12 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A2 — Giá mua cuối kỳ so cuối kỳ trước, tiền tốn thêm vì lên giá. Chưa có giá thì nói chưa có, không coi là 0.
 - A3 — *Mua so với dùng* nói phần dư *còn trong kho hoặc đã hỏng*, không gọi là hao hụt. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (tiền; BE + hợp đồng, rồi FE), sau TKY-06. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền; BE + hợp đồng, rồi FE), sau TKY-06. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** `GET /owner-periods/supplies` (hợp đồng 0.147.0), code `be/internal/tongket/nguyen_lieu_ky.go`, khối `fe/src/app/chu-quan/_components/khoi-nguyen-lieu-dung.tsx`.
+- A1, A2 → `TestI025_NguyenLieuKyBangKhoanCuaLai` (từng thứ cộng lại bằng dòng nguyên liệu của lời lãi từng ngày; giá, tiền tốn thêm, thứ chưa có giá), `TestI025_GiaDoiXepLenTruocDoiNhieuTruoc`. A3 và phần màn → `fe/src/app/chu-quan/tong-ket/nguyen-lieu-dung.test.tsx`; chụp 390 sáng tối, đo 320, 390, 1280 đạt. Kỳ năm đọc 0,8 giây trên hai năm số.
+- **Chọn của Claude:** giá cũ là giá dùng tới hết hôm trước kỳ này; quán mở máy giữa kỳ thì lấy ngày đầu tiên có số. Tốn thêm là tiền đã dùng trừ tiền của đúng lượng ấy theo giá cũ, nên chỉ tính những ngày thật sự dùng giá mới; bản mẫu nhân cả kỳ. Giá đổi chưa tới nửa phần trăm thì coi là giữ giá.
+- Tiền mua chưa ghi là thứ nào không nằm trong danh sách; trang nói rõ số tiền ấy.
 
 <a id="tky-08"></a>
 ## TKY-08 — Cửa đọc *Khách và nhu cầu*

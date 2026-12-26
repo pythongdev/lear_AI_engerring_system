@@ -828,6 +828,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-periods/supplies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc nguyên liệu dùng, giá mua đổi, mua so với dùng của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 3).
+         * @description Tiền dùng cộng từ từng ngày của /sale-days/{sale_date}/profit, nên used_vnd bằng đúng khoản supplies ở /owner-periods/overview cùng kỳ. Giá mua là giá của lần nhập gần nhất không sau ngày xét có đủ cả tiền và lượng. Kiểm tham số như /owner-periods/overview.
+         */
+        get: operations["getOwnerPeriodSupplies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/owner-period-summary": {
         parameters: {
             query?: never;
@@ -5415,6 +5435,91 @@ export interface components {
             /** Format: date-time */
             read_at: string;
         };
+        /** @description Một thứ của kỳ. Lượng là chuỗi thập phân đúng của sổ. */
+        OwnerPeriodSupply: {
+            /** Format: int64 */
+            supply_item_id: number;
+            name: string;
+            purchase_unit: string | null;
+            /** @description null khi không ngày nào có lượng dùng. */
+            used_quantity: string | null;
+            /**
+             * Format: int64
+             * @description null khi chưa ngày nào tính được tiền; không phải 0.
+             */
+            cost_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Phần của used_vnd; các phần cộng lại đúng 100.
+             */
+            cost_percent: number | null;
+            /**
+             * Format: int64
+             * @description Số ngày lượng dùng là trung bình những ngày trước, vì chưa ai ghi.
+             */
+            estimated_days: number;
+            /** Format: int64 */
+            missing_price_days: number;
+            /** Format: int64 */
+            missing_usage_days: number;
+            /** @description Bằng 0 khi kỳ không ghi mua. */
+            purchased_quantity: string;
+            /** Format: int64 */
+            purchased_vnd: number;
+            /** @description Mua trừ dùng trong kỳ, có thể âm. Phần dư còn trong kho hoặc đã hỏng, máy không biết. null khi thiếu lượng mua hay lượng dùng. */
+            difference_quantity: string | null;
+        };
+        /** @description Thứ có giá mua cuối kỳ đổi từ một phần trăm sau khi làm tròn. */
+        OwnerPeriodPriceChange: {
+            /** Format: int64 */
+            supply_item_id: number;
+            name: string;
+            purchase_unit: string | null;
+            /** Format: int64 */
+            previous_unit_price_vnd: number;
+            /** Format: int64 */
+            unit_price_vnd: number;
+            /** Format: int64 */
+            change_percent: number;
+            /**
+             * Format: int64
+             * @description Tiền đã dùng trong kỳ trừ tiền của đúng lượng ấy theo giá cũ; âm là đỡ tốn.
+             */
+            extra_cost_vnd: number | null;
+        };
+        OwnerPeriodSupplies: {
+            period: components["schemas"]["OwnerPeriodHead"];
+            /** Format: int64 */
+            used_vnd: number | null;
+            /** Format: int64 */
+            revenue_percent: number | null;
+            /**
+             * Format: int64
+             * @description null khi chưa có kỳ trước để so.
+             */
+            previous_revenue_percent: number | null;
+            /** @description Thứ tốn tiền nhất trước, thứ chưa tính được tiền sau cùng. */
+            items: components["schemas"]["OwnerPeriodSupply"][];
+            price_base_date: components["schemas"]["SaleDate"];
+            /** @description So giá ở cuối kỳ với giá ở price_base_date; lên giá trước, mỗi bên đổi nhiều đứng trước. */
+            price_changes: components["schemas"]["OwnerPeriodPriceChange"][];
+            /**
+             * Format: int64
+             * @description Tổng tốn thêm của những thứ lên giá.
+             */
+            price_rise_cost_vnd: number;
+            /** @description Tên thứ có dùng mà tới cuối kỳ chưa có giá mua. */
+            no_price: string[];
+            /** @description Tên thứ có giá mà ở price_base_date chưa có. */
+            no_previous_price: string[];
+            /**
+             * Format: int64
+             * @description Tiền mua của mục theo dõi lượng mà chưa ghi là thứ nào; không nằm trong items.
+             */
+            unassigned_purchases_vnd: number;
+            /** Format: date-time */
+            read_at: string;
+        };
         OwnerPeriodOverview: {
             period: components["schemas"]["OwnerPeriodHead"];
             current: components["schemas"]["OwnerPeriodNumbers"];
@@ -9863,6 +9968,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerPeriodRhythm"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerPeriodSupplies: {
+        parameters: {
+            query: {
+                period: components["schemas"]["OwnerPeriodCode"];
+                date: components["schemas"]["SaleDate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công; kỳ trước ngày dùng máy thì danh sách rỗng, used_vnd null. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPeriodSupplies"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */

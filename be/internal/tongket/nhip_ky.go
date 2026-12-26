@@ -241,14 +241,23 @@ func lechPhanTram(co int64, can *big.Rat) *int64 {
 	if can.Sign() <= 0 {
 		return nil
 	}
-	x := new(big.Rat).SetInt64(co)
-	x.Sub(x, can).Quo(x, can).Mul(x, big.NewRat(100, 1))
+	return phanTramDoi(new(big.Rat).SetInt64(co), can)
+}
+
+// phanTramDoi đòi cu dương; nil khi kết quả vượt int64.
+func phanTramDoi(moi, cu *big.Rat) *int64 {
+	x := new(big.Rat).Sub(moi, cu)
+	return lamTronXa(x.Quo(x, cu).Mul(x, big.NewRat(100, 1)))
+}
+
+// lamTronXa làm tròn về số nguyên, nửa ra xa 0; nil khi vượt int64.
+func lamTronXa(x *big.Rat) *int64 {
 	nua := big.NewRat(1, 2)
 	if x.Sign() < 0 {
 		nua.Neg(nua)
 	}
-	x.Add(x, nua)
-	kq := new(big.Int).Quo(x.Num(), x.Denom())
+	y := new(big.Rat).Add(x, nua)
+	kq := new(big.Int).Quo(y.Num(), y.Denom())
 	if !kq.IsInt64() {
 		return nil
 	}

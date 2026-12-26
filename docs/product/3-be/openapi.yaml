@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.146.0
+  version: 0.147.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1680,6 +1680,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OwnerPeriodRhythm'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-periods/supplies:
+    get:
+      operationId: getOwnerPeriodSupplies
+      tags: [tongket]
+      summary: Chủ quán đọc nguyên liệu dùng, giá mua đổi, mua so với dùng của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 3).
+      description: >-
+        Tiền dùng cộng từ từng ngày của /sale-days/{sale_date}/profit, nên used_vnd bằng đúng khoản supplies ở /owner-periods/overview cùng kỳ.
+        Giá mua là giá của lần nhập gần nhất không sau ngày xét có đủ cả tiền và lượng. Kiểm tham số như /owner-periods/overview.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            $ref: '#/components/schemas/OwnerPeriodCode'
+        - in: query
+          name: date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công; kỳ trước ngày dùng máy thì danh sách rỗng, used_vnd null.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodSupplies'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -9972,6 +10004,122 @@ components:
         quiet_from:
           type: [string, 'null']
           description: Từ giờ này số đơn còn chưa tới nửa lúc đông nhất.
+        read_at:
+          type: string
+          format: date-time
+    OwnerPeriodSupply:
+      type: object
+      description: Một thứ của kỳ. Lượng là chuỗi thập phân đúng của sổ.
+      required: [supply_item_id, name, purchase_unit, used_quantity, cost_vnd, cost_percent, estimated_days, missing_price_days, missing_usage_days, purchased_quantity, purchased_vnd, difference_quantity]
+      properties:
+        supply_item_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        purchase_unit:
+          type: [string, 'null']
+        used_quantity:
+          type: [string, 'null']
+          description: null khi không ngày nào có lượng dùng.
+        cost_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: null khi chưa ngày nào tính được tiền; không phải 0.
+        cost_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Phần của used_vnd; các phần cộng lại đúng 100.
+        estimated_days:
+          type: integer
+          format: int64
+          description: Số ngày lượng dùng là trung bình những ngày trước, vì chưa ai ghi.
+        missing_price_days:
+          type: integer
+          format: int64
+        missing_usage_days:
+          type: integer
+          format: int64
+        purchased_quantity:
+          type: string
+          description: Bằng 0 khi kỳ không ghi mua.
+        purchased_vnd:
+          type: integer
+          format: int64
+        difference_quantity:
+          type: [string, 'null']
+          description: Mua trừ dùng trong kỳ, có thể âm. Phần dư còn trong kho hoặc đã hỏng, máy không biết. null khi thiếu lượng mua hay lượng dùng.
+    OwnerPeriodPriceChange:
+      type: object
+      description: Thứ có giá mua cuối kỳ đổi từ một phần trăm sau khi làm tròn.
+      required: [supply_item_id, name, purchase_unit, previous_unit_price_vnd, unit_price_vnd, change_percent, extra_cost_vnd]
+      properties:
+        supply_item_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        purchase_unit:
+          type: [string, 'null']
+        previous_unit_price_vnd:
+          type: integer
+          format: int64
+        unit_price_vnd:
+          type: integer
+          format: int64
+        change_percent:
+          type: integer
+          format: int64
+        extra_cost_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Tiền đã dùng trong kỳ trừ tiền của đúng lượng ấy theo giá cũ; âm là đỡ tốn.
+    OwnerPeriodSupplies:
+      type: object
+      required: [period, used_vnd, revenue_percent, previous_revenue_percent, items, price_base_date, price_changes, price_rise_cost_vnd, no_price, no_previous_price, unassigned_purchases_vnd, read_at]
+      properties:
+        period:
+          $ref: '#/components/schemas/OwnerPeriodHead'
+        used_vnd:
+          type: [integer, 'null']
+          format: int64
+        revenue_percent:
+          type: [integer, 'null']
+          format: int64
+        previous_revenue_percent:
+          type: [integer, 'null']
+          format: int64
+          description: null khi chưa có kỳ trước để so.
+        items:
+          type: array
+          description: Thứ tốn tiền nhất trước, thứ chưa tính được tiền sau cùng.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodSupply'
+        price_base_date:
+          $ref: '#/components/schemas/SaleDate'
+        price_changes:
+          type: array
+          description: So giá ở cuối kỳ với giá ở price_base_date; lên giá trước, mỗi bên đổi nhiều đứng trước.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodPriceChange'
+        price_rise_cost_vnd:
+          type: integer
+          format: int64
+          description: Tổng tốn thêm của những thứ lên giá.
+        no_price:
+          type: array
+          description: Tên thứ có dùng mà tới cuối kỳ chưa có giá mua.
+          items:
+            type: string
+        no_previous_price:
+          type: array
+          description: Tên thứ có giá mà ở price_base_date chưa có.
+          items:
+            type: string
+        unassigned_purchases_vnd:
+          type: integer
+          format: int64
+          description: Tiền mua của mục theo dõi lượng mà chưa ghi là thứ nào; không nằm trong items.
         read_at:
           type: string
           format: date-time
