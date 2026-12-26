@@ -316,7 +316,11 @@ Bảng quyết từng điều kiện (A3):
 - A1 — Ba phần theo bản mẫu, thêm dòng *N ngày chưa đủ số* kèm thứ còn thiếu và lối tới chỗ nhập. Nhãn khối không xanh khi còn ngày chưa đủ số. Test.
 - A2 — Ô *Chờ* vào dải; *Ba điều đáng chú ý* có điều về vận hành. Ax-1, Ax-3.
 
-**Phiên.** L1 · Sonnet high, sau TKY-11. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau TKY-11. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** `KhoiVanHanhKy` (`fe/src/app/chu-quan/_components/khoi-van-hanh-ky.tsx`), ba phần *Vướng ở đâu*, *So với kỳ trước*, *Sáu nếp*. A1, A2 → `fe/src/app/chu-quan/tong-ket/van-hanh-ky.test.tsx` (sáu ca). Đo thật ở 320, 390 sáng và tối, 1280 px: không tràn ngang, nút từ 44 px, năm bậc chữ.
+- Hai kỳ khác số ngày thì không nói hơn kém về số lần; phút chờ là trung bình nên vẫn so. Đơn huỷ và lần hoàn để hai dòng vì trang không cộng số.
+- Bỏ dòng *đi muộn* của bản mẫu: cửa này chưa trả số ấy, thuộc TKY-22.
 
 <a id="tky-13"></a>
 ## TKY-13 — Sổ bài học: bảng, cửa ghi và kết quả trước, sau

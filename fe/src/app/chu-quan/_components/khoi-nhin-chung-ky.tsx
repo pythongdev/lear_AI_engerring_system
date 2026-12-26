@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { ChevronRight, Coins, ChartNoAxesColumn, type LucideIcon } from "lucide-react";
+import { ChevronRight, Coins, ChartNoAxesColumn, Settings, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 
 import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
@@ -17,6 +17,7 @@ import {
   doiPhanTram, duongKy, laNgaySai, ngayCaoThap, ngayGon, soKyTruoc, soTrieu, thuNgay, tienGon, useNhinChungKy, type LaiKy, type MaKyDai, type NgayKy, type NhinChungKy,
 } from "./du-lieu-tong-ket-dai";
 import { dinhDangSo as so, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
+import { dieuVanHanh, useVanHanhKy } from "./khoi-van-hanh-ky";
 import { gioPhut, leTrong, ngayDu, NhanKhoi } from "./khoi-ngay";
 
 const vienNo = "outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset";
@@ -32,7 +33,7 @@ export function KhoiNhinChungKy({ period, ngay }: { period: MaKyDai; ngay: strin
       loi={q.isError ? laNgaySai(q.error) ? "Ngày không hợp lệ. Hãy chọn lại kỳ." : `${d ? "Không đọc được bản mới. Đang hiện bản đọc trước." : "Chưa đọc được phần Nhìn chung."} ${loiDocHomNay(q.error)}` : undefined}
       docLai={laNgaySai(q.error) ? undefined : () => void q.refetch()} chuDocLai="Đọc lại" dangDocLai={q.isFetching} />
     {d && !coBan && <ChuaBan d={d} />}
-    {d && coBan && <TongQuat d={d} />}
+    {d && coBan && <TongQuat d={d} period={period} ngay={ngay} />}
     {d && coBan && <Nhip key={`${d.period.code}${d.period.from}`} d={d} />}
     {d?.profit && coBan && <TienDiDau x={d.profit} truoc={d.period.previous_comparable ? d.previous_profit : null} />}
   </KhoiLon>;
@@ -46,7 +47,8 @@ function ChuaBan({ d }: { d: NhinChungKy }) {
     : dau > d.period.to ? `Kỳ này trước ngày dùng máy, nên chưa có số. Số có từ ${ngayDu(dau)}.` : "Kỳ này chưa có hoá đơn nào."}</p>;
 }
 
-function TongQuat({ d }: { d: NhinChungKy }) {
+type OKy = { d: NhinChungKy; period: MaKyDai; ngay: string | undefined };
+function TongQuat({ d, period, ngay }: OKy) {
   const n = d.current, x = d.profit, dangBan = d.period.to === d.period.today && phaTu(d.read_at) === "dang";
   return <div className="space-y-4 p-3">
     <div className="space-y-1">
@@ -59,7 +61,7 @@ function TongQuat({ d }: { d: NhinChungKy }) {
       <O ten="Đơn">{so(n.order_count)}</O>
       <O ten="Mỗi đơn">{n.revenue_per_order_vnd === null ? "–" : tien(n.revenue_per_order_vnd)}</O>
     </dl>
-    <DangChuY d={d} />
+    <DangChuY d={d} period={period} ngay={ngay} />
   </div>;
 }
 function O({ ten, do: do_ = false, children }: { ten: string; do?: boolean; children: ReactNode }) {
@@ -67,7 +69,8 @@ function O({ ten, do: do_ = false, children }: { ten: string; do?: boolean; chil
 }
 
 /** Chỉ điều đã có số (A2). Khối của các bước sau thêm điều của nó vào đây, tối đa ba. */
-function DangChuY({ d }: { d: NhinChungKy }) {
+function DangChuY({ d, period, ngay }: OKy) {
+  const vanHanh = useVanHanhKy(period, ngay).data, vh = vanHanh && dieuVanHanh(vanHanh);
   const toi = useToi(), ds: { ma: string; toi: string; Hinh: LucideIcon; ten: string; phu: string }[] = [];
   const thang = d.monthly.filter((m) => m.revenue_per_sale_day_vnd !== null);
   if (d.period.code === "year" && thang.length > 1) {
@@ -83,6 +86,7 @@ function DangChuY({ d }: { d: NhinChungKy }) {
   const x = d.profit;
   if (x) ds.push({ ma: "lai", toi: "nhin-lai", Hinh: Coins, ten: x.profit_vnd < 0 ? `Lỗ ${tienGon(Math.abs(x.profit_vnd))}` : x.profit_percent === null ? "Chưa có tiền bán để tính lãi" : `Lãi ${x.profit_percent}% tiền bán`,
     phu: x.status === "missing" ? `${x.profit_vnd < 0 ? "Lỗ thật còn nhiều hơn" : "Lãi thật ít hơn số này"}, vì ${x.missing_days} ngày còn thiếu số.` : x.status === "provisional" ? `Tạm tính, vì ${x.provisional_days} ngày có số tạm.` : "Mọi khoản đã đủ số." });
+  if (vh) ds.push({ ma: "vh", toi: "vh-vuong", Hinh: Settings, ...vh });
   if (ds.length === 0) return null;
   return <div>
     <h3 className="text-sm font-semibold text-muted-foreground">{ds.length === 3 ? "Ba điều đáng chú ý" : "Đáng chú ý"}</h3>
