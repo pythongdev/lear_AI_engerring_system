@@ -184,6 +184,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `GET /owner-periods/dishes` | `chu_quan` | ADR-186 điểm 2, 8; TKY-05; chỉ đọc, `authz.Read` với `authz.NeedOwner`; chỉ con số, không mang khách |
 | `GET /owner-periods/rhythm` | `chu_quan` | ADR-186 điểm 2, 6; TKY-06; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
 | `GET /owner-periods/supplies` | `chu_quan` | ADR-186 điểm 2, 3; TKY-07; chỉ đọc, `authz.Read` với `authz.NeedOwner`; mang giá mua nên quầy không xem được |
+| `GET /owner-periods/customers` | `chu_quan` | ADR-186 điểm 2, 8; TKY-08; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc số máy để gộp người, chỉ trả con số |
 | `hoptin/quay_gui` | `quay` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `hoptin/gui_ve_quay` | `nguoi_quan` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `troly/giu_cho` | `cong_khai` | ADR-139 điểm 5 · 6; CHAT-03; cửa nội bộ không có đường gọi, chỉ gói troly gọi; lượt khách không có phiên |

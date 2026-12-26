@@ -848,6 +848,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-periods/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc nhóm khách, khách quay lại, nhu cầu và sao của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 8).
+         * @description Chỉ trả con số. Phản hồi và nhật ký không mang số máy, tên hay mã khách. Mỗi hoá đơn vào đúng một nhóm. Kiểm tham số như /owner-periods/overview.
+         */
+        get: operations["getOwnerPeriodCustomers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/owner-period-summary": {
         parameters: {
             query?: never;
@@ -5520,6 +5540,141 @@ export interface components {
             /** Format: date-time */
             read_at: string;
         };
+        /** @description Mốc chia nhóm, để màn viết câu. */
+        OwnerPeriodCustomerRules: {
+            quick_from: string;
+            quick_to: string;
+            /** Format: int64 */
+            quick_max_portions: number;
+            /** Format: int64 */
+            big_min_portions: number;
+        };
+        /** @description Nhóm đặt tên theo việc khách làm. Đơn là hoá đơn, một bàn gọi nhiều lần vẫn là một. */
+        OwnerPeriodCustomerGroup: {
+            /**
+             * @description weekday_quick là bàn thứ Hai tới thứ Sáu, gọi món từ quick_from tới trước quick_to, nhiều nhất quick_max_portions suất; weekend_big_table là bàn thứ Bảy, Chủ nhật từ big_min_portions suất; big_preorder là đơn gọi điện từ big_min_portions suất.
+             * @enum {string}
+             */
+            code: "weekday_quick" | "table_other" | "delivery" | "pickup" | "weekend_big_table" | "big_preorder";
+            /** Format: int64 */
+            order_count: number;
+            /**
+             * Format: int64
+             * @description Các nhóm cộng lại đúng 100.
+             */
+            order_percent: number;
+            /**
+             * Format: int64
+             * @description Trừ tiền hoàn trong kỳ; các nhóm cộng lại bằng tiền bán của kỳ.
+             */
+            total_vnd: number;
+            /** Format: int64 */
+            per_order_vnd: number | null;
+            /** @description Số suất mỗi đơn, đúng một số lẻ. */
+            portions_per_order: string | null;
+            /** @description Suất nhóm này gọi nhiều nhất. */
+            top_combo: string | null;
+            /** @description Lúc đông của nhóm trong giờ bán, cùng luật với nhịp trong ngày. */
+            peak_from: string | null;
+            peak_to: string | null;
+        };
+        /** @description Đếm người của đơn web và đơn điện thoại theo số máy hay tài khoản. Khách ngồi bàn không đếm được. Không mang số máy, tên hay mã khách. */
+        OwnerPeriodReturning: {
+            /** Format: int64 */
+            people: number;
+            /** Format: int64 */
+            orders: number;
+            orders_per_person: string | null;
+            /**
+             * Format: int64
+             * @description Đơn không nhận ra của ai, vì tài khoản đã xoá hay số máy viết sai.
+             */
+            unidentified_orders: number;
+            /**
+             * Format: int64
+             * @description Người đặt lần đầu trong kỳ; null khi máy chưa có số trước kỳ này.
+             */
+            new_people: number | null;
+            /**
+             * Format: int64
+             * @description Đơn của người đã đặt trước ngày đầu kỳ.
+             */
+            returning_orders: number | null;
+            /** Format: int64 */
+            returning_percent: number | null;
+            /** Format: int64 */
+            previous_returning_percent: number | null;
+        };
+        OwnerPeriodChoice: {
+            name: string;
+            /** Format: int64 */
+            quantity: number;
+            /** Format: int64 */
+            percent: number;
+        };
+        /** @description Khách chọn gì ở một nhóm lựa chọn, đếm theo số phần. */
+        OwnerPeriodChoiceGroup: {
+            name: string;
+            /** Format: int64 */
+            quantity: number;
+            /** @description Chọn nhiều nhất trước; phần trăm cộng lại đúng 100. */
+            options: components["schemas"]["OwnerPeriodChoice"][];
+        };
+        OwnerPeriodNeeds: {
+            /** @description Mỗi nhóm lựa chọn của menu có khách chọn trong kỳ. */
+            choices: components["schemas"]["OwnerPeriodChoiceGroup"][];
+            /**
+             * Format: int64
+             * @description Đơn giao đặt từ late_from tới trước late_to, lúc quán chỉ hẹn giao sau late_to.
+             */
+            late_delivery_orders: number;
+            late_from: string;
+            late_to: string;
+        };
+        OwnerPeriodRatingSide: {
+            /** Format: int64 */
+            tables: number;
+            /** @description null khi chưa đủ min_tables bàn. */
+            average: string | null;
+        };
+        OwnerPeriodStars: {
+            /** Format: int64 */
+            stars: number;
+            /** Format: int64 */
+            count: number;
+        };
+        /** @description Lượt chấm sao còn hiện của các bàn có hoá đơn trong kỳ. */
+        OwnerPeriodRatings: {
+            /** Format: int64 */
+            count: number;
+            /** Format: int64 */
+            tables: number;
+            /** @description Đúng một số lẻ. */
+            average: string | null;
+            previous_average: string | null;
+            /** @description Đủ năm mức, năm sao trước. */
+            by_stars: components["schemas"]["OwnerPeriodStars"][];
+            long_wait: components["schemas"]["OwnerPeriodRatingSide"];
+            short_wait: components["schemas"]["OwnerPeriodRatingSide"];
+            /**
+             * Format: int64
+             * @description Bàn vào long_wait khi có một lần gọi đợi từ chừng này phút tới lúc món cuối ra bàn.
+             */
+            wait_minutes: number;
+            /** Format: int64 */
+            min_tables: number;
+        };
+        OwnerPeriodCustomers: {
+            period: components["schemas"]["OwnerPeriodHead"];
+            rules: components["schemas"]["OwnerPeriodCustomerRules"];
+            /** @description Nhiều đơn nhất trước; nhóm không có đơn thì không có dòng. */
+            groups: components["schemas"]["OwnerPeriodCustomerGroup"][];
+            returning: components["schemas"]["OwnerPeriodReturning"];
+            needs: components["schemas"]["OwnerPeriodNeeds"];
+            ratings: components["schemas"]["OwnerPeriodRatings"];
+            /** Format: date-time */
+            read_at: string;
+        };
         OwnerPeriodOverview: {
             period: components["schemas"]["OwnerPeriodHead"];
             current: components["schemas"]["OwnerPeriodNumbers"];
@@ -10000,6 +10155,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerPeriodSupplies"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerPeriodCustomers: {
+        parameters: {
+            query: {
+                period: components["schemas"]["OwnerPeriodCode"];
+                date: components["schemas"]["SaleDate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công; kỳ chưa bán thì groups rỗng. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPeriodCustomers"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -17319,6 +17506,7 @@ export const ownerPeriodChannelChangeGroup_codeValues: ReadonlyArray<FlattenedDe
 export const ownerPeriodDishMovementValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodDish"]["movement"]> = ["up", "down", "flat", "new", "stopped", "not_sold_before", "no_base"];
 export const ownerPeriodDishLikeKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodDishLike"]["kind"]> = ["combo", "item"];
 export const ownerPeriodWeatherCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodWeather"]["code"]> = ["nang", "mua", "ret", "nom", "gio_to"];
+export const ownerPeriodCustomerGroupCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCustomerGroup"]["code"]> = ["weekday_quick", "table_other", "delivery", "pickup", "weekend_big_table", "big_preorder"];
 export const dayProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProposal"]["rule_code"]> = ["N1", "N2", "N3", "N4", "N5", "N6", "N7"];
 export const tableProgressRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableProgressRound"]["status"]> = ["awaiting_counter", "in_kitchen", "kitchen_done"];
 export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceBoardSession"]["service_group"]> = ["serving", "waiting", "no_order"];

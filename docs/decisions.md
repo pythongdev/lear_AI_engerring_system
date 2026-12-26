@@ -11203,6 +11203,8 @@ số người POS khai, dừng nhận đơn, huỷ đơn, hoàn tiền, đếm k
 7. **Ngưỡng nằm ở backend**, là hằng số có tên; FE chỉ bày và ghép câu theo mã, như R1–R6. Không câu nào nêu tên người làm.
 8. **Khách quay lại** đếm theo số điện thoại đã chuẩn hoá hoặc tài khoản của đơn web và điện thoại. Phản hồi chỉ có con số: không tên, không số máy, không mã khách. Khách
    ngồi bàn không để lại dấu nên không đếm. Nhóm khách đặt tên theo việc họ làm; không đoán tuổi hay nghề.
+   Luật chia sáu nhóm nằm ở `nhomCua` (`be/internal/tongket/khach_ky.go`): loại đơn trước, rồi thứ, giờ gọi món đầu và số suất. Đơn gắn tài khoản là của chủ tài
+   khoản, dù số người nhận khác; đơn của tài khoản đã xoá không là của ai, dù trên đơn còn số máy; khách cũ là người có đơn trước ngày đầu kỳ *(Claude, `TKY-08`, 2026-12-26)*.
 9. **Bài học là sổ có số đo.** Một bảng mới: việc thử, ngày bắt đầu, số dùng để đo. Kết quả tính lúc đọc: 28 ngày trước so với tối đa 28 ngày sau; dưới 14 ngày là
    *đang thử*; đổi từ 8% theo hướng tốt là *có tác dụng*. Ẩn có vết, không xoá.
 10. **Quản lý hôm nay đổi sau cùng.** Lane `HNG` làm xong như đã duyệt. Khi trang Tổng kết chạy đủ, khối *Tuần này, tháng này* mới thu còn một dòng tóm tắt và nút mở.

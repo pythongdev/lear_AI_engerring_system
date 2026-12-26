@@ -204,3 +204,57 @@ func (r repository) docGiaMuaGan(ctx context.Context, den string) (map[int64]gia
 	}
 	return out, nil
 }
+
+func (r repository) docKhachNhom(ctx context.Context, from, to string) ([]dongKhach, error) {
+	rows, err := r.q.DocKhachNhom(ctx, sqlcgen.DocKhachNhomParams{Column1: from, Column2: to})
+	out := make([]dongKhach, 0, len(rows))
+	for _, d := range rows {
+		out = append(out, dongKhach{loai: d.Loai, giao: d.Giao, thu: d.Thu, nuaGio: d.NuaGio, suat: d.SoSuat, combo: d.MenuComboID.Int64, ten: d.Ten, don: d.SoDon, tien: d.Tien, n: d.So})
+	}
+	return out, err
+}
+
+func (r repository) docKhachNguoi(ctx context.Context, k DauKy) ([]nguoiKhach, error) {
+	rows, err := r.q.DocKhachNguoi(ctx, sqlcgen.DocKhachNguoiParams{Column1: k.From, Column2: k.To, Column3: k.PreviousFrom, Column4: k.PreviousTo})
+	out := make([]nguoiKhach, 0, len(rows))
+	for _, d := range rows {
+		out = append(out, nguoiKhach{soMay: d.SoMay, soTaiKhoan: d.SoTaiKhoan, taiKhoan: d.TaiKhoan, daXoa: d.DaXoa, dau: d.Dau, don: d.SoDon, donTruoc: d.SoDonTruoc})
+	}
+	return out, err
+}
+
+func (r repository) docKhachLuaChon(ctx context.Context, from, to string) ([]NhomLuaChon, error) {
+	rows, err := r.q.DocKhachLuaChon(ctx, sqlcgen.DocKhachLuaChonParams{Column1: from, Column2: to})
+	if err != nil {
+		return nil, err
+	}
+	out, nhom := []NhomLuaChon{}, int64(0)
+	for _, d := range rows {
+		if len(out) == 0 || d.NhomID != nhom {
+			nhom = d.NhomID
+			out = append(out, NhomLuaChon{Name: d.Nhom, Options: []LuaChonKhach{}})
+		}
+		g := &out[len(out)-1]
+		g.Quantity += d.So
+		g.Options = append(g.Options, LuaChonKhach{Name: d.Ten, Quantity: d.So})
+	}
+	for i := range out {
+		phan := make([]int64, len(out[i].Options))
+		for j, x := range out[i].Options {
+			phan[j] = x.Quantity
+		}
+		for j, p := range phanTramDu100(phan, out[i].Quantity) {
+			out[i].Options[j].Percent = p
+		}
+	}
+	return out, nil
+}
+
+func (r repository) docKhachSao(ctx context.Context, from, to string) ([]saoCuaBan, error) {
+	rows, err := r.q.DocKhachSao(ctx, sqlcgen.DocKhachSaoParams{Column1: from, Column2: to})
+	out := make([]saoCuaBan, 0, len(rows))
+	for _, d := range rows {
+		out = append(out, saoCuaBan{phien: d.Phien, sao: int64(d.Stars), giayDoi: d.GiayDoi})
+	}
+	return out, err
+}

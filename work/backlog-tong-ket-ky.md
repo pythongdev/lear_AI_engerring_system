@@ -230,7 +230,15 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A3 — Nhu cầu: phần trăm chọn từng loại nhân, nhiều nhân, mức rau; số đơn giao đặt 07:00–09:00; phân bố sao, sao của bàn đợi quá 10 phút và bàn khác (mỗi bên từ 3 bàn mới trả).
 - A4 — Chỉ chủ quán đọc được. Ax-1, Ax-2.
 
-**Phiên.** L2 · Opus high (dữ liệu khách), sau TKY-07; duyệt độc lập trước khi nhập. **Nhận việc.**
+**Phiên.** L2 · Opus high (dữ liệu khách), sau TKY-07; duyệt độc lập trước khi nhập. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** `GET /owner-periods/customers` (hợp đồng 0.148.0), code `be/internal/tongket/khach_ky.go`.
+- A1 → `TestI014_MoiHoaDonVaoDungMotNhomKhach`, `TestI035_KhachKyBangSoCaKyVaKhongLoKhach` (đơn, tiền sáu nhóm bằng số cả kỳ, kể cả khoản hoàn của hoá đơn kỳ trước). A2 → `TestI035_GopKhachTheoSoVaTaiKhoan` và test vừa nêu (tìm số máy, tên, mã trong phản hồi và nhật ký). A3 → test vừa nêu, `TestI014_SaoBanPhaiDoi`, `TestI014_SaoDocDungBanVaVetDemRa`. A4 → `TestQC14_CuaTheoKyHinhTruocQuyen`. Kỳ năm đọc 75 ms trên hai năm số.
+- **Luật chia nhóm (Claude đặt, theo bản mẫu):** đơn là hoá đơn. Bàn thứ Hai tới thứ Sáu gọi 06:30–08:00, nhiều nhất 2 suất là *ăn nhanh ngày thường*; bàn thứ Bảy, Chủ nhật từ 3 suất là *bàn đông cuối tuần*; bàn còn lại là
+  *khách ngồi bàn khác*. Gọi điện từ 3 suất là *đặt trước nhiều suất*, ít hơn thì vào nhóm giao hay nhóm ghé lấy theo cách nhận. Suất là suất trong menu; bàn chỉ gọi món lẻ thì tính 0 suất.
+- **Khách quay lại (Claude đặt):** khách cũ là người có đơn trước ngày đầu kỳ. Đơn gắn tài khoản là của chủ tài khoản, dù số người nhận khác. Tài khoản chỉ có Gmail là một người riêng. Đơn của tài khoản đã xoá vào
+  *không nhận ra*, dù trên đơn còn số máy. Kỳ đầu tiên dùng máy thì không nói ai cũ, ai mới.
+- **Bàn đợi:** mốc 10 phút là `ChoMonToiThieu` của luật N7, đợi tính từ lúc gọi tới lần đem ra cuối của đơn ấy.
 
 <a id="tky-09"></a>
 ## TKY-09 — Khối *Khách và nhu cầu*

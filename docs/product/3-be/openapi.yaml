@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.147.0
+  version: 0.148.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1712,6 +1712,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OwnerPeriodSupplies'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-periods/customers:
+    get:
+      operationId: getOwnerPeriodCustomers
+      tags: [tongket]
+      summary: Chủ quán đọc nhóm khách, khách quay lại, nhu cầu và sao của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 8).
+      description: >-
+        Chỉ trả con số. Phản hồi và nhật ký không mang số máy, tên hay mã khách. Mỗi hoá đơn vào đúng một nhóm. Kiểm tham số như
+        /owner-periods/overview.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            $ref: '#/components/schemas/OwnerPeriodCode'
+        - in: query
+          name: date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công; kỳ chưa bán thì groups rỗng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodCustomers'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -10120,6 +10152,206 @@ components:
           type: integer
           format: int64
           description: Tiền mua của mục theo dõi lượng mà chưa ghi là thứ nào; không nằm trong items.
+        read_at:
+          type: string
+          format: date-time
+    OwnerPeriodCustomerRules:
+      type: object
+      description: Mốc chia nhóm, để màn viết câu.
+      required: [quick_from, quick_to, quick_max_portions, big_min_portions]
+      properties:
+        quick_from:
+          type: string
+        quick_to:
+          type: string
+        quick_max_portions:
+          type: integer
+          format: int64
+        big_min_portions:
+          type: integer
+          format: int64
+    OwnerPeriodCustomerGroup:
+      type: object
+      description: Nhóm đặt tên theo việc khách làm. Đơn là hoá đơn, một bàn gọi nhiều lần vẫn là một.
+      required: [code, order_count, order_percent, total_vnd, per_order_vnd, portions_per_order, top_combo, peak_from, peak_to]
+      properties:
+        code:
+          type: string
+          enum: [weekday_quick, table_other, delivery, pickup, weekend_big_table, big_preorder]
+          description: >-
+            weekday_quick là bàn thứ Hai tới thứ Sáu, gọi món từ quick_from tới trước quick_to, nhiều nhất quick_max_portions suất;
+            weekend_big_table là bàn thứ Bảy, Chủ nhật từ big_min_portions suất; big_preorder là đơn gọi điện từ big_min_portions suất.
+        order_count:
+          type: integer
+          format: int64
+        order_percent:
+          type: integer
+          format: int64
+          description: Các nhóm cộng lại đúng 100.
+        total_vnd:
+          type: integer
+          format: int64
+          description: Trừ tiền hoàn trong kỳ; các nhóm cộng lại bằng tiền bán của kỳ.
+        per_order_vnd:
+          type: [integer, 'null']
+          format: int64
+        portions_per_order:
+          type: [string, 'null']
+          description: Số suất mỗi đơn, đúng một số lẻ.
+        top_combo:
+          type: [string, 'null']
+          description: Suất nhóm này gọi nhiều nhất.
+        peak_from:
+          type: [string, 'null']
+          description: Lúc đông của nhóm trong giờ bán, cùng luật với nhịp trong ngày.
+        peak_to:
+          type: [string, 'null']
+    OwnerPeriodReturning:
+      type: object
+      description: Đếm người của đơn web và đơn điện thoại theo số máy hay tài khoản. Khách ngồi bàn không đếm được. Không mang số máy, tên hay mã khách.
+      required: [people, orders, orders_per_person, unidentified_orders, new_people, returning_orders, returning_percent, previous_returning_percent]
+      properties:
+        people:
+          type: integer
+          format: int64
+        orders:
+          type: integer
+          format: int64
+        orders_per_person:
+          type: [string, 'null']
+        unidentified_orders:
+          type: integer
+          format: int64
+          description: Đơn không nhận ra của ai, vì tài khoản đã xoá hay số máy viết sai.
+        new_people:
+          type: [integer, 'null']
+          format: int64
+          description: Người đặt lần đầu trong kỳ; null khi máy chưa có số trước kỳ này.
+        returning_orders:
+          type: [integer, 'null']
+          format: int64
+          description: Đơn của người đã đặt trước ngày đầu kỳ.
+        returning_percent:
+          type: [integer, 'null']
+          format: int64
+        previous_returning_percent:
+          type: [integer, 'null']
+          format: int64
+    OwnerPeriodChoice:
+      type: object
+      required: [name, quantity, percent]
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+          format: int64
+        percent:
+          type: integer
+          format: int64
+    OwnerPeriodChoiceGroup:
+      type: object
+      description: Khách chọn gì ở một nhóm lựa chọn, đếm theo số phần.
+      required: [name, quantity, options]
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+          format: int64
+        options:
+          type: array
+          description: Chọn nhiều nhất trước; phần trăm cộng lại đúng 100.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodChoice'
+    OwnerPeriodNeeds:
+      type: object
+      required: [choices, late_delivery_orders, late_from, late_to]
+      properties:
+        choices:
+          type: array
+          description: Mỗi nhóm lựa chọn của menu có khách chọn trong kỳ.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodChoiceGroup'
+        late_delivery_orders:
+          type: integer
+          format: int64
+          description: Đơn giao đặt từ late_from tới trước late_to, lúc quán chỉ hẹn giao sau late_to.
+        late_from:
+          type: string
+        late_to:
+          type: string
+    OwnerPeriodRatingSide:
+      type: object
+      required: [tables, average]
+      properties:
+        tables:
+          type: integer
+          format: int64
+        average:
+          type: [string, 'null']
+          description: null khi chưa đủ min_tables bàn.
+    OwnerPeriodStars:
+      type: object
+      required: [stars, count]
+      properties:
+        stars:
+          type: integer
+          format: int64
+        count:
+          type: integer
+          format: int64
+    OwnerPeriodRatings:
+      type: object
+      description: Lượt chấm sao còn hiện của các bàn có hoá đơn trong kỳ.
+      required: [count, tables, average, previous_average, by_stars, long_wait, short_wait, wait_minutes, min_tables]
+      properties:
+        count:
+          type: integer
+          format: int64
+        tables:
+          type: integer
+          format: int64
+        average:
+          type: [string, 'null']
+          description: Đúng một số lẻ.
+        previous_average:
+          type: [string, 'null']
+        by_stars:
+          type: array
+          description: Đủ năm mức, năm sao trước.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodStars'
+        long_wait:
+          $ref: '#/components/schemas/OwnerPeriodRatingSide'
+        short_wait:
+          $ref: '#/components/schemas/OwnerPeriodRatingSide'
+        wait_minutes:
+          type: integer
+          format: int64
+          description: Bàn vào long_wait khi có một lần gọi đợi từ chừng này phút tới lúc món cuối ra bàn.
+        min_tables:
+          type: integer
+          format: int64
+    OwnerPeriodCustomers:
+      type: object
+      required: [period, rules, groups, returning, needs, ratings, read_at]
+      properties:
+        period:
+          $ref: '#/components/schemas/OwnerPeriodHead'
+        rules:
+          $ref: '#/components/schemas/OwnerPeriodCustomerRules'
+        groups:
+          type: array
+          description: Nhiều đơn nhất trước; nhóm không có đơn thì không có dòng.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodCustomerGroup'
+        returning:
+          $ref: '#/components/schemas/OwnerPeriodReturning'
+        needs:
+          $ref: '#/components/schemas/OwnerPeriodNeeds'
+        ratings:
+          $ref: '#/components/schemas/OwnerPeriodRatings'
         read_at:
           type: string
           format: date-time

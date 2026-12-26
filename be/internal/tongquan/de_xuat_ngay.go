@@ -14,7 +14,7 @@ import (
 
 // Ngưỡng của bảy luật theo ngày (ADR-175 điểm 6); đổi ngưỡng là sửa hằng ở đây kèm task mới.
 const (
-	choMonToiThieu       = 10 * time.Minute // N7
+	ChoMonToiThieu       = 10 * time.Minute // N7
 	truocGioVang         = 30 * time.Minute // N4
 	phanMuoiSang   int64 = 7                // N6: 70% mức thường trước 08:30
 	phanMuoiCa     int64 = 8                // N5: 80% mức thường cả ngày
@@ -105,7 +105,7 @@ func deXuatNgay(vao vaoDeXuatNgay) []DeXuatNgay {
 
 	ban := []BanCho{}
 	for _, b := range vao.Ban {
-		if cho := vao.Luc.Sub(b.tu); cho >= choMonToiThieu {
+		if cho := vao.Luc.Sub(b.tu); cho >= ChoMonToiThieu {
 			b.WaitingMinutes = int64(cho / time.Minute)
 			ban = append(ban, b)
 		}
