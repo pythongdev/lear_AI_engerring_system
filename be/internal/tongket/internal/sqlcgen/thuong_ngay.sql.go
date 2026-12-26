@@ -10,15 +10,16 @@ import (
 )
 
 const docThuongNgay = `-- name: DocThuongNgay :many
-SELECT b.id, p.display_name AS worker_name, b.amount_vnd, b.paid_date::text AS paid_date, b.spread_days,
-  ($1::text::date - b.paid_date)::integer AS ngay_thu
-FROM holiday_bonus b
+SELECT n.d::text AS sale_date, b.id, p.display_name AS worker_name, b.amount_vnd, b.paid_date::text AS paid_date, b.spread_days,
+  (n.d - b.paid_date)::integer AS ngay_thu
+FROM unnest($1::text[]::date[]) AS n(d)
+JOIN holiday_bonus b ON b.paid_date BETWEEN n.d - 365 AND n.d AND b.paid_date + b.spread_days > n.d
 JOIN person p ON p.id = b.worker_person_id
-WHERE b.paid_date BETWEEN $1::text::date - 365 AND $1::text::date AND b.paid_date + b.spread_days > $1::text::date
-ORDER BY b.id
+ORDER BY n.d, b.id
 `
 
 type DocThuongNgayRow struct {
+	SaleDate   string
 	ID         int64
 	WorkerName string
 	AmountVnd  int64
@@ -27,8 +28,8 @@ type DocThuongNgayRow struct {
 	NgayThu    int32
 }
 
-// Thưởng phủ ngày $1; ngay_thu đếm từ 0 là ngày trả (ADR-182 điểm 6).
-func (q *Queries) DocThuongNgay(ctx context.Context, dollar_1 string) ([]DocThuongNgayRow, error) {
+// Thưởng phủ mỗi ngày của $1, mỗi ngày một dòng; ngay_thu đếm từ 0 là ngày trả (ADR-182 điểm 6).
+func (q *Queries) DocThuongNgay(ctx context.Context, dollar_1 []string) ([]DocThuongNgayRow, error) {
 	rows, err := q.db.Query(ctx, docThuongNgay, dollar_1)
 	if err != nil {
 		return nil, err
@@ -38,6 +39,7 @@ func (q *Queries) DocThuongNgay(ctx context.Context, dollar_1 string) ([]DocThuo
 	for rows.Next() {
 		var i DocThuongNgayRow
 		if err := rows.Scan(
+			&i.SaleDate,
 			&i.ID,
 			&i.WorkerName,
 			&i.AmountVnd,

@@ -9,10 +9,11 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-// Tên trong gói cho hai dòng đọc mà luật cách chia cần, để service không nhập sqlcgen (QC-13).
+// Tên trong gói cho các dòng đọc mà luật cách chia cần, để service không nhập sqlcgen (QC-13).
 type (
 	loaiDaTim     = sqlcgen.TimLoaiRow
 	khoanDangKhoa = sqlcgen.KhoaKhoanRow
+	dongTraThang  = sqlcgen.DocTraThangRow
 )
 
 // repository chỉ gọi sqlc trên giao dịch đã qua quyền của service (QC-13).

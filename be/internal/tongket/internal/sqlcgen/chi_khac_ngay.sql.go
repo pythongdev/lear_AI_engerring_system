@@ -12,20 +12,21 @@ import (
 )
 
 const docChiKhacNgay = `-- name: DocChiKhacNgay :many
-SELECT e.id, c.name AS category_name, x.name AS item_name, e.amount_vnd, e.paid_date::text AS paid_date, e.spread_days,
-  ($1::text::date - e.paid_date)::integer AS ngay_thu
-FROM expense e
+SELECT n.d::text AS sale_date, e.id, c.id AS category_id, c.name AS category_name, x.name AS item_name, e.amount_vnd, e.paid_date::text AS paid_date, e.spread_days,
+  (n.d - e.paid_date)::integer AS ngay_thu
+FROM unnest($1::text[]::date[]) AS n(d)
+JOIN expense e ON e.paid_date BETWEEN n.d - 365 AND n.d AND e.paid_date + e.spread_days > n.d
 JOIN expense_category c ON c.id = e.expense_category_id
 LEFT JOIN expense_item x ON x.id = e.expense_item_id
 WHERE e.deleted_at IS NULL AND e.bill_month IS NULL
   AND NOT c.tracks_supply
-  AND e.paid_date BETWEEN $1::text::date - 365 AND $1::text::date
-  AND e.paid_date + e.spread_days > $1::text::date
-ORDER BY e.id
+ORDER BY n.d, e.id
 `
 
 type DocChiKhacNgayRow struct {
+	SaleDate     string
 	ID           int64
+	CategoryID   int64
 	CategoryName string
 	ItemName     pgtype.Text
 	AmountVnd    int64
@@ -34,9 +35,9 @@ type DocChiKhacNgayRow struct {
 	NgayThu      int32
 }
 
-// Chi khác phủ ngày $1: khoản không mang tháng hoá đơn, của loại không theo dõi lượng. Loại theo dõi lượng thì lãi trừ theo lượng dùng,
+// Chi khác phủ mỗi ngày của $1, mỗi ngày một dòng: khoản không mang tháng hoá đơn, của loại không theo dõi lượng. Loại theo dõi lượng thì lãi trừ theo lượng dùng,
 // kể cả khi khoản mua chưa ghi là thứ nào: trừ thêm ở đây là hai lần (I-054, T-570).
-func (q *Queries) DocChiKhacNgay(ctx context.Context, dollar_1 string) ([]DocChiKhacNgayRow, error) {
+func (q *Queries) DocChiKhacNgay(ctx context.Context, dollar_1 []string) ([]DocChiKhacNgayRow, error) {
 	rows, err := q.db.Query(ctx, docChiKhacNgay, dollar_1)
 	if err != nil {
 		return nil, err
@@ -46,7 +47,9 @@ func (q *Queries) DocChiKhacNgay(ctx context.Context, dollar_1 string) ([]DocChi
 	for rows.Next() {
 		var i DocChiKhacNgayRow
 		if err := rows.Scan(
+			&i.SaleDate,
 			&i.ID,
+			&i.CategoryID,
 			&i.CategoryName,
 			&i.ItemName,
 			&i.AmountVnd,

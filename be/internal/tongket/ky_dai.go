@@ -53,6 +53,10 @@ type ThangKy struct {
 	OrderCount           int64  `json:"order_count"`
 	SaleDays             int64  `json:"sale_days"`
 	RevenuePerSaleDayVnd *int64 `json:"revenue_per_sale_day_vnd"`
+	// Ba ô lãi là null khi cả tháng nằm trước ngày đầu tiên có số.
+	ProfitVnd     *int64  `json:"profit_vnd"`
+	ProfitPercent *int64  `json:"profit_percent"`
+	ProfitStatus  *string `json:"profit_status"`
 }
 
 type SoKyDai struct {
@@ -78,14 +82,16 @@ type DoiKy struct {
 }
 
 type NhinChung struct {
-	Period        DauKy     `json:"period"`
-	Current       SoKyDai   `json:"current"`
-	Previous      SoKyDai   `json:"previous"`
-	Change        DoiKy     `json:"change"`
-	Daily         []NgayKy  `json:"daily"`
-	PreviousDaily []NgayKy  `json:"previous_daily"`
-	Monthly       []ThangKy `json:"monthly"`
-	ReadAt        time.Time `json:"read_at"`
+	Period         DauKy     `json:"period"`
+	Current        SoKyDai   `json:"current"`
+	Previous       SoKyDai   `json:"previous"`
+	Change         DoiKy     `json:"change"`
+	Profit         *LaiKy    `json:"profit"`
+	PreviousProfit *LaiKy    `json:"previous_profit"`
+	Daily          []NgayKy  `json:"daily"`
+	PreviousDaily  []NgayKy  `json:"previous_daily"`
+	Monthly        []ThangKy `json:"monthly"`
+	ReadAt         time.Time `json:"read_at"`
 }
 
 // KiemKy kiểm hình của period và date trước quyền và database.
@@ -202,6 +208,7 @@ func (s *Service) DocNhinChung(ctx context.Context, nguoi int64, period, date st
 	if err = KiemKy(period, date); err != nil {
 		return out, err
 	}
+	var lai, laiTruoc []DayProfit
 	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
 		var e error
 		if out.ReadAt, e = ngayban.DongHo(ctx, tx); e != nil {
@@ -216,18 +223,31 @@ func (s *Service) DocNhinChung(ctx context.Context, nguoi int64, period, date st
 		if out.Current, e = repo.docSoKyDai(ctx, ky.Dau.From, ky.Dau.To, ky.Dau.SaleDays); e != nil {
 			return e
 		}
-		out.Previous, e = repo.docSoKyDai(ctx, ky.Dau.PreviousFrom, ky.Dau.PreviousTo, ky.Dau.PreviousSaleDays)
+		if out.Previous, e = repo.docSoKyDai(ctx, ky.Dau.PreviousFrom, ky.Dau.PreviousTo, ky.Dau.PreviousSaleDays); e != nil {
+			return e
+		}
+		if lai, e = DocLaiCacNgay(ctx, tx, ky.Dau.From, ky.Dau.To, ky.Dau.FirstSaleDate); e != nil {
+			return e
+		}
+		laiTruoc, e = DocLaiCacNgay(ctx, tx, ky.Dau.PreviousFrom, ky.Dau.PreviousTo, ky.Dau.FirstSaleDate)
 		return e
 	})
 	if err != nil {
 		return out, err
 	}
 	out.Change = doiKy(out.Period, out.Current, out.Previous)
+	if out.Profit, err = GopLai(lai); err != nil {
+		return out, err
+	}
+	if out.PreviousProfit, err = GopLai(laiTruoc); err != nil {
+		return out, err
+	}
 	out.Monthly = []ThangKy{}
 	if period == "year" {
 		out.Monthly = gomThang(out.Daily)
+		err = laiTungThang(out.Monthly, lai)
 	}
-	return out, nil
+	return out, err
 }
 
 func (r repository) docSoKyDai(ctx context.Context, tu, den string, ngayBan int64) (SoKyDai, error) {
@@ -317,4 +337,23 @@ func gomThang(ngay []NgayKy) []ThangKy {
 		out[i].RevenuePerSaleDayVnd = ChiaTron(out[i].TotalVnd, out[i].SaleDays)
 	}
 	return out
+}
+
+// laiTungThang gộp lãi các ngày của từng tháng bằng đúng phép gộp của cả kỳ, nên tháng ở kỳ năm và trang của tháng ấy nói một số.
+func laiTungThang(thang []ThangKy, ngay []DayProfit) error {
+	for i := range thang {
+		n := 0
+		for n < len(ngay) && ngay[n].SaleDate <= thang[i].To {
+			n++
+		}
+		lai, err := GopLai(ngay[:n])
+		if err != nil {
+			return err
+		}
+		ngay = ngay[n:]
+		if lai != nil {
+			thang[i].ProfitVnd, thang[i].ProfitPercent, thang[i].ProfitStatus = &lai.ProfitVnd, lai.ProfitPercent, &lai.Status
+		}
+	}
+	return nil
 }

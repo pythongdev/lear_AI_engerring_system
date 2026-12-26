@@ -11,6 +11,12 @@ import (
 	"time"
 )
 
+// Tên trong gói của tham số sinh sẵn, để chỉ file này nhập code sinh (QC-13).
+type (
+	khoangCoLam      = sqlcgen.DocNgayCoLamParams
+	khoangMuaChuaGan = sqlcgen.DocMuaChuaGanNgayParams
+)
+
 type repository struct{ q *sqlcgen.Queries }
 
 func newRepository(tx pgx.Tx) repository { return repository{q: sqlcgen.New(tx)} }

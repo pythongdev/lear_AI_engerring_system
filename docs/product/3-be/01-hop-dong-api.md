@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TKY-02 (2026-12-26, Claude Code, ADR-186 điểm 3):** tăng MINOR `0.142.0` → `0.143.0`. `GET /owner-periods/overview` thêm `profit`, `previous_profit` (tổng lời lãi từng ngày, tách từng loại chi, số ngày còn thiếu và thiếu gì) và ba ô lãi ở `monthly`. Không đổi trường cũ nào, không mang tên người làm.
+
 **TKY-01 (2026-12-26, Claude Code, ADR-186 điểm 1–4):** tăng MINOR `0.141.0` → `0.142.0`. Thêm `GET /owner-periods/overview?period=week|month|year&date=` (`getOwnerPeriodOverview`, lớp `chu_quan`, chỉ đọc): kỳ bất kỳ chứa `date`, từng ngày của hai kỳ, từng tháng của kỳ năm, phần trăm đổi do backend tính. `OwnerPeriodHead` là phần đầu chung cho mọi cửa `/owner-periods/…` về sau. `/owner-period-summary` giữ nguyên.
 
 **T-583 (2026-12-28, Claude Code, ADR-183 điểm 10):** tăng MINOR `0.140.0` → `0.141.0`. `POST /accounts/{account_id}/rejection` nay có thân bắt buộc `{reason}`; bản FE cũ gọi không thân nhận

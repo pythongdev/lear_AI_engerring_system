@@ -65,6 +65,7 @@ type SuppliesCost struct {
 // KhoanNgay là phần của một khoản chi khác rơi vào ngày đang đọc; TotalVnd là cả khoản.
 type KhoanNgay struct {
 	ExpenseID    int64   `json:"expense_id"`
+	CategoryID   int64   `json:"-"`
 	CategoryName string  `json:"category_name"`
 	ItemName     *string `json:"item_name"`
 	AmountVnd    int64   `json:"amount_vnd"`
@@ -103,44 +104,73 @@ type DayProfit struct {
 	Other           []KhoanNgay           `json:"other_expenses"`
 	Bonuses         []ThuongNgay          `json:"holiday_bonuses"`
 	ReadAt          time.Time             `json:"read_at"`
+	thang           []khoanchi.KhoanThang
 }
 
 // DocLoiLai đọc mọi nguồn trong một giao dịch rồi tính; ngày đã kiểm hình ở cửa.
 func (s *Service) DocLoiLai(ctx context.Context, nguoi int64, ngay string) (out DayProfit, err error) {
 	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
-		out = DayProfit{SaleDate: ngay}
-		var e error
-		if out.ReadAt, e = ngayban.DongHo(ctx, tx); e != nil {
-			return e
-		}
-		repo := newRepository(tx)
-		so, e := repo.docKhoang(ctx, ngay, ngay)
+		ds, e := DocLoiLaiKhoang(ctx, tx, ngay, ngay)
 		if e != nil {
 			return e
 		}
-		out.RevenueVnd = so.Revenue.TotalVnd
-		if out.Supplies.Items, e = repo.docNguyenLieuNgay(ctx, ngay, so.OrderCount > 0 || so.People > 0); e != nil {
-			return e
-		}
-		if out.Supplies.Unassigned, e = repo.docMuaChuaGan(ctx, ngay); e != nil {
-			return e
-		}
-		if out.Wages, e = tiencong.CongVaoLaiTrongGiaoDich(ctx, tx, ngay); e != nil {
-			return e
-		}
-		thang, e := khoanchi.TraThangTrongGiaoDich(ctx, tx, ngay)
-		if e != nil {
-			return e
-		}
-		if out.Other, e = repo.docChiKhacNgay(ctx, ngay); e != nil {
-			return e
-		}
-		if out.Bonuses, e = repo.docThuongNgay(ctx, ngay); e != nil {
-			return e
-		}
-		return out.tinh(thang)
+		out = ds[0]
+		out.ReadAt, e = ngayban.DongHo(ctx, tx)
+		return e
 	})
 	return out, err
+}
+
+// DocLoiLaiKhoang tính lời lãi của mỗi ngày từ tu tới den, tăng dần, mỗi nguồn một lần đọc. Một ngày là khoảng một ngày, nên lãi của kỳ
+// và lãi của ngày không có hai phép tính (ADR-186 điểm 3). Đòi tu không sau den; không đặt ReadAt.
+func DocLoiLaiKhoang(ctx context.Context, tx pgx.Tx, tu, den string) ([]DayProfit, error) {
+	repo := newRepository(tx)
+	ngay, err := repo.docTungNgay(ctx, tu, den)
+	if err != nil {
+		return nil, err
+	}
+	coLam, err := repo.docNgayCoLam(ctx, tu, den)
+	if err != nil {
+		return nil, err
+	}
+	out, viTri := make([]DayProfit, len(ngay)), make(map[string]*DayProfit, len(ngay))
+	dsNgay := make([]string, len(ngay))
+	for i, x := range ngay {
+		out[i] = DayProfit{SaleDate: x.SaleDate, RevenueVnd: x.TotalVnd, Other: []KhoanNgay{}, Bonuses: []ThuongNgay{},
+			Supplies: SuppliesCost{Items: []NguyenLieuNgay{}, Unassigned: []MuaChuaGan{}}}
+		viTri[x.SaleDate], dsNgay[i] = &out[i], x.SaleDate
+		coLam[x.SaleDate] = coLam[x.SaleDate] || x.OrderCount > 0
+	}
+	if err = repo.docNguyenLieuNgay(ctx, dsNgay, coLam, viTri); err != nil {
+		return nil, err
+	}
+	if err = repo.docMuaChuaGan(ctx, tu, den, viTri); err != nil {
+		return nil, err
+	}
+	if err = repo.docChiKhacNgay(ctx, dsNgay, viTri); err != nil {
+		return nil, err
+	}
+	if err = repo.docThuongNgay(ctx, dsNgay, viTri); err != nil {
+		return nil, err
+	}
+	cong, err := tiencong.CongVaoLaiKhoang(ctx, tx, tu, den)
+	if err != nil {
+		return nil, err
+	}
+	thang, err := khoanchi.TraThangKhoang(ctx, tx, tu, den)
+	if err != nil {
+		return nil, err
+	}
+	if len(cong) != len(out) || len(thang) != len(out) {
+		return nil, fmt.Errorf("lời lãi %s–%s: các nguồn khác số ngày", tu, den)
+	}
+	for i := range out {
+		out[i].Wages, out[i].thang = cong[i], thang[i].Items
+		if err = out[i].tinh(thang[i]); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
 }
 
 type gomKhoan struct {
@@ -263,19 +293,24 @@ func (p *DayProfit) chiaPhanTram(tongDung int64) {
 			co, phan = append(co, i), append(phan, *d.AmountVnd)
 		}
 	}
-	phan = append(phan, p.ProfitVnd)
-	pts := make([]int64, len(phan))
-	if p.ProfitVnd >= 0 {
-		pts = phanTramDu100(phan, p.RevenueVnd)
-	} else {
-		for i, n := range phan {
-			pts[i] = phanTramGan(n, p.RevenueVnd)
-		}
-	}
+	pts := phanTramCacPhan(append(phan, p.ProfitVnd), p.RevenueVnd)
 	for i, dong := range co {
 		p.Lines[dong].RevenuePercent = &pts[i]
 	}
 	p.ProfitPercent = &pts[len(pts)-1]
+}
+
+// phanTramCacPhan là phần trăm trên tong > 0 của các khoản và của lãi ở cuối: lãi không âm thì cộng đúng 100, lãi âm thì từng khoản làm tròn
+// riêng (ADR-182 điểm 11).
+func phanTramCacPhan(phan []int64, tong int64) []int64 {
+	if phan[len(phan)-1] >= 0 {
+		return phanTramDu100(phan, tong)
+	}
+	pts := make([]int64, len(phan))
+	for i, n := range phan {
+		pts[i] = phanTramGan(n, tong)
+	}
+	return pts
 }
 
 // phanTramDu100 chia 100 cho các phần không âm có tổng đúng bằng tong > 0: phần dư vào số lẻ lớn nhất, bằng nhau thì phần đứng trước.
@@ -377,28 +412,39 @@ func soThuc(s string) (*big.Rat, error) {
 	return r, nil
 }
 
-func (r repository) docNguyenLieuNgay(ctx context.Context, ngay string, coLam bool) ([]NguyenLieuNgay, error) {
-	rows, err := r.q.DocNguyenLieuNgay(ctx, ngay)
-	if err != nil {
-		return nil, err
+func (r repository) docNgayCoLam(ctx context.Context, tu, den string) (map[string]bool, error) {
+	rows, err := r.q.DocNgayCoLam(ctx, khoangCoLam{Column1: tu, Column2: den})
+	out := make(map[string]bool, len(rows))
+	for _, d := range rows {
+		out[d] = true
 	}
-	out := []NguyenLieuNgay{}
+	return out, err
+}
+
+// Bốn phép đọc dưới đây chia dòng về đúng ngày của nó; mỗi dòng mang sale_date nằm trong khoảng đang đọc.
+func (r repository) docNguyenLieuNgay(ctx context.Context, dsNgay []string, coLam map[string]bool, ngay map[string]*DayProfit) error {
+	rows, err := r.q.DocNguyenLieuNgay(ctx, dsNgay)
+	if err != nil {
+		return err
+	}
 	for _, d := range rows {
 		so := soNguyenLieuNgay{ID: d.ID, Ten: d.Name, DaDung: chuHoacNil(d.DaDung), LuongMua: chuHoacNil(d.LuongMua), ConDung: d.ConDung,
 			TungMua: d.TungMua, SoNgayDung: int64(d.SoNgay), DungTrongCuaSo: d.DungTrongCuaSo, GiaLuong: d.GiaLuong, GiaTien: d.GiaTien, TienMua: d.TienMua}
 		if d.PurchaseUnit.Valid {
 			so.DonVi = &d.PurchaseUnit.String
 		}
-		x, co, err := tienMotThu(so, coLam)
+		x, co, err := tienMotThu(so, coLam[d.SaleDate])
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if co {
-			out = append(out, x)
+			ngay[d.SaleDate].Supplies.Items = append(ngay[d.SaleDate].Supplies.Items, x)
 		}
 	}
-	xepTonTien(out)
-	return out, nil
+	for _, x := range ngay {
+		xepTonTien(x.Supplies.Items)
+	}
+	return nil
 }
 
 // xepTonTien để thứ tốn tiền nhất đứng trước, thứ chưa tính được đứng cuối.
@@ -416,35 +462,33 @@ func chuHoacNil(s string) *string {
 	return &s
 }
 
-func (r repository) docMuaChuaGan(ctx context.Context, ngay string) ([]MuaChuaGan, error) {
-	rows, err := r.q.DocMuaChuaGanNgay(ctx, ngay)
-	out := []MuaChuaGan{}
+func (r repository) docMuaChuaGan(ctx context.Context, tu, den string, ngay map[string]*DayProfit) error {
+	rows, err := r.q.DocMuaChuaGanNgay(ctx, khoangMuaChuaGan{Column1: tu, Column2: den})
 	for _, d := range rows {
-		out = append(out, MuaChuaGan{ExpenseID: d.ID, CategoryName: d.CategoryName, AmountVnd: d.AmountVnd})
+		x := ngay[d.SaleDate]
+		x.Supplies.Unassigned = append(x.Supplies.Unassigned, MuaChuaGan{ExpenseID: d.ID, CategoryName: d.CategoryName, AmountVnd: d.AmountVnd})
 	}
-	return out, err
+	return err
 }
 
-func (r repository) docChiKhacNgay(ctx context.Context, ngay string) ([]KhoanNgay, error) {
-	rows, err := r.q.DocChiKhacNgay(ctx, ngay)
-	out := []KhoanNgay{}
+func (r repository) docChiKhacNgay(ctx context.Context, dsNgay []string, ngay map[string]*DayProfit) error {
+	rows, err := r.q.DocChiKhacNgay(ctx, dsNgay)
 	for _, d := range rows {
-		k := KhoanNgay{ExpenseID: d.ID, CategoryName: d.CategoryName, TotalVnd: d.AmountVnd, PaidDate: d.PaidDate, SpreadDays: int64(d.SpreadDays),
+		k := KhoanNgay{ExpenseID: d.ID, CategoryID: d.CategoryID, CategoryName: d.CategoryName, TotalVnd: d.AmountVnd, PaidDate: d.PaidDate, SpreadDays: int64(d.SpreadDays),
 			AmountVnd: khoanchi.PhanChia(d.AmountVnd, int64(d.NgayThu), int64(d.NgayThu)+1, int64(d.SpreadDays))}
 		if d.ItemName.Valid {
 			k.ItemName = &d.ItemName.String
 		}
-		out = append(out, k)
+		ngay[d.SaleDate].Other = append(ngay[d.SaleDate].Other, k)
 	}
-	return out, err
+	return err
 }
 
-func (r repository) docThuongNgay(ctx context.Context, ngay string) ([]ThuongNgay, error) {
-	rows, err := r.q.DocThuongNgay(ctx, ngay)
-	out := []ThuongNgay{}
+func (r repository) docThuongNgay(ctx context.Context, dsNgay []string, ngay map[string]*DayProfit) error {
+	rows, err := r.q.DocThuongNgay(ctx, dsNgay)
 	for _, d := range rows {
-		out = append(out, ThuongNgay{HolidayBonusID: d.ID, WorkerName: d.WorkerName, TotalVnd: d.AmountVnd, PaidDate: d.PaidDate, SpreadDays: int64(d.SpreadDays),
+		ngay[d.SaleDate].Bonuses = append(ngay[d.SaleDate].Bonuses, ThuongNgay{HolidayBonusID: d.ID, WorkerName: d.WorkerName, TotalVnd: d.AmountVnd, PaidDate: d.PaidDate, SpreadDays: int64(d.SpreadDays),
 			AmountVnd: khoanchi.PhanChia(d.AmountVnd, int64(d.NgayThu), int64(d.NgayThu)+1, int64(d.SpreadDays))})
 	}
-	return out, err
+	return err
 }

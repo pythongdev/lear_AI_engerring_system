@@ -5123,6 +5123,85 @@ export interface components {
             sale_days: number;
             /** Format: int64 */
             revenue_per_sale_day_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Đúng profit của kỳ tháng ấy; null khi cả tháng nằm trước ngày đầu tiên có số.
+             */
+            profit_vnd: number | null;
+            /** Format: int64 */
+            profit_percent: number | null;
+            /** @enum {string|null} */
+            profit_status: "final" | "provisional" | "missing" | null;
+        };
+        /** @description Tổng lời lãi từng ngày của GET /sale-days/{sale_date}/profit từ from tới to (ADR-186 điểm 3). */
+        OwnerPeriodProfit: {
+            /**
+             * Format: date
+             * @description Ngày đầu của kỳ, hay ngày đầu tiên có số nếu muộn hơn.
+             */
+            from: string;
+            to: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            revenue_vnd: number;
+            /** Format: int64 */
+            expense_total_vnd: number;
+            /**
+             * Format: int64
+             * @description revenue_vnd trừ expense_total_vnd; âm là lỗ.
+             */
+            profit_vnd: number;
+            /**
+             * Format: int64
+             * @description null khi tiền bán không dương. Lãi không âm thì số này cộng mọi revenue_percent của items đúng bằng 100.
+             */
+            profit_percent: number | null;
+            /**
+             * @description Trạng thái kém chắc nhất trong các ngày; khác final thì lãi là tạm tính. missing thì lãi đang cao hơn thật.
+             * @enum {string}
+             */
+            status: "final" | "provisional" | "missing";
+            /**
+             * Format: int64
+             * @description Số ngày còn khoản thiếu số.
+             */
+            missing_days: number;
+            /**
+             * Format: int64
+             * @description Số ngày đủ khoản nhưng có số tạm tính.
+             */
+            provisional_days: number;
+            /** @description Nguyên liệu, tiền công, từng loại trả theo tháng, từng loại chi khác, rồi tiền thưởng khi có. */
+            items: components["schemas"]["OwnerPeriodExpense"][];
+            /** @description Thứ còn thiếu, nhiều ngày thiếu nhất trước. */
+            missing: components["schemas"]["OwnerPeriodMissing"][];
+        };
+        OwnerPeriodExpense: {
+            /** @enum {string} */
+            code: "supplies" | "wages" | "monthly_expenses" | "other_expenses" | "holiday_bonuses";
+            /**
+             * Format: int64
+             * @description Có ở monthly_expenses và other_expenses.
+             */
+            expense_category_id: number | null;
+            /** @description Tên loại chi; null cùng expense_category_id. */
+            name: string | null;
+            /**
+             * Format: int64
+             * @description null khi không ngày nào có số.
+             */
+            amount_vnd: number | null;
+            /** Format: int64 */
+            revenue_percent: number | null;
+            /** @enum {string} */
+            status: "final" | "provisional" | "missing";
+        };
+        OwnerPeriodMissing: {
+            /** @enum {string} */
+            code: "supplies" | "wages" | "monthly_expenses";
+            /** @description Tên thứ hay loại chi; tiền công luôn null, không nêu tên người. */
+            name: string | null;
+            /** Format: int64 */
+            days: number;
         };
         OwnerPeriodChange: {
             /**
@@ -5150,6 +5229,9 @@ export interface components {
             current: components["schemas"]["OwnerPeriodNumbers"];
             previous: components["schemas"]["OwnerPeriodNumbers"];
             change: components["schemas"]["OwnerPeriodChange"];
+            /** @description null khi cả kỳ nằm trước ngày đầu tiên có số. */
+            profit: components["schemas"]["OwnerPeriodProfit"] | null;
+            previous_profit: components["schemas"]["OwnerPeriodProfit"] | null;
             /** @description Mỗi ngày từ from tới to một dòng, tăng dần, kể cả ngày nghỉ. */
             daily: components["schemas"]["OwnerPeriodDay"][];
             previous_daily: components["schemas"]["OwnerPeriodDay"][];
@@ -16814,6 +16896,10 @@ export const channelRevenueGroup_codeValues: ReadonlyArray<FlattenedDeepRequired
 export const periodProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PeriodProposal"]["rule_code"]> = ["R1", "R2", "R3", "R4", "R5", "R6"];
 export const periodProposalParamsGroup_codesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PeriodProposal"]["params"]["group_codes"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
 export const ownerPeriodCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCode"]> = ["week", "month", "year"];
+export const ownerPeriodProfitStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodProfit"]["status"]> = ["final", "provisional", "missing"];
+export const ownerPeriodExpenseCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodExpense"]["code"]> = ["supplies", "wages", "monthly_expenses", "other_expenses", "holiday_bonuses"];
+export const ownerPeriodExpenseStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodExpense"]["status"]> = ["final", "provisional", "missing"];
+export const ownerPeriodMissingCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodMissing"]["code"]> = ["supplies", "wages", "monthly_expenses"];
 export const ownerPeriodChangeBasisValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodChange"]["basis"]> = ["total", "per_sale_day"];
 export const ownerPeriodChannelChangeGroup_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodChannelChange"]["group_code"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
 export const dayProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProposal"]["rule_code"]> = ["N1", "N2", "N3", "N4", "N5", "N6", "N7"];

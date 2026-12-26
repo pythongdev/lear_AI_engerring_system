@@ -105,7 +105,14 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A3 — Ngày còn thiếu số thì đếm và nêu thiếu gì; lãi của kỳ mang cờ *tạm tính*. Từng tháng của kỳ năm có lãi và phần trăm.
 - A4 — Cả năm dưới 2 giây trên dữ liệu của TKY-01 A5, ghi số đo. Phải viết truy vấn theo khoảng thì A2 vẫn nguyên. Ax-1, Ax-2.
 
-**Phiên.** L2 · Opus high (tiền), sau TKY-01. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền), sau TKY-01. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** Cửa `GET /owner-periods/overview` thêm `profit`, `previous_profit`, và lãi của từng tháng ở kỳ năm (`be/internal/tongket/lai_ky.go`, hợp đồng `0.143.0`). Lãi một ngày và lãi cả kỳ nay đi chung một hàm đọc theo khoảng ngày `DocLoiLaiKhoang`, một ngày là khoảng dài một ngày.
+- A1: phần trăm chia bằng cùng hàm làm tròn với lãi một ngày; test so tổng bằng 100 khi không lỗ.
+- A2: `TestI054_LaiKyBangDungTongLaiTungNgay` so tổng kỳ và từng khoản với cộng tay từng ngày, có đủ các trường hợp A2 nêu.
+- A3: `missing` nêu thứ thiếu và số ngày thiếu; `status` lấy trạng thái kém chắc nhất trong các ngày. Test cùng file.
+- A4: đo 420 ngày, 7.564 hoá đơn: năm 1,2–1,3 giây, tháng 0,24 giây, tuần 0,21 giây. Viết truy vấn theo khoảng, giữ nguyên test A2.
+- Chọn của Claude: ngày trước ngày đầu tiên có hoá đơn không vào lãi, vì trừ tiền nhà của những ngày chưa dùng máy thì ra lỗ giả; tiền công thiếu thì chỉ nói số ngày, không nêu tên người; khoản theo tháng và chi khác tách theo từng loại chi.
 
 <a id="tky-03"></a>
 ## TKY-03 — Trang Tổng kết có bốn kỳ và khối *Nhìn chung*

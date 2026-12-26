@@ -21,6 +21,7 @@ import (
 	"banhcuon/be/internal/tongket"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // mayKy là một server thử cho các cửa đọc theo kỳ, đồng hồ đặt ở homNay, một chủ quán và một người làm.
@@ -28,6 +29,7 @@ type mayKy struct {
 	t        *testing.T
 	ctx      context.Context
 	owner    *pgx.Conn
+	pool     *pgxpool.Pool
 	svc      *tongket.Service
 	router   *gin.Engine
 	chu, lam int64
@@ -48,7 +50,7 @@ func dungMayKy(t *testing.T, homNay string) *mayKy {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { owner.Close(context.Background()) })
-	m := &mayKy{t: t, ctx: ctx, owner: owner, svc: tongket.NewService(pool), router: gin.New()}
+	m := &mayKy{t: t, ctx: ctx, owner: owner, pool: pool, svc: tongket.NewService(pool), router: gin.New()}
 	for _, x := range []struct {
 		id  *int64
 		chu bool
@@ -143,15 +145,22 @@ func TestI014_NhinChungBangTongTungNgayVaBangKyCu(t *testing.T) {
 		m.doc("/owner-periods/overview?period="+period+"&date="+date, &out)
 		return out
 	}
+	// Mỗi ngày chỉ đọc tổng kết ngày một lần; trước ngày đầu tiên có số thì phải là 0.
+	tungNgay := map[string]int64{}
 	congNgay := func(ds []tongket.NgayKy) (tien, don, ban int64) {
 		t.Helper()
 		for _, x := range ds {
-			mot, err := m.svc.Doc(m.ctx, m.chu, x.SaleDate)
-			if err != nil {
-				t.Fatal(err)
+			mot, co := tungNgay[x.SaleDate]
+			if !co && x.SaleDate >= "1996-01-14" {
+				so, err := m.svc.Doc(m.ctx, m.chu, x.SaleDate)
+				if err != nil {
+					t.Fatal(err)
+				}
+				mot = so.Revenue.TotalVnd
+				tungNgay[x.SaleDate] = mot
 			}
-			if mot.Revenue.TotalVnd != x.TotalVnd {
-				t.Fatalf("%s: %d, tổng kết ngày %d", x.SaleDate, x.TotalVnd, mot.Revenue.TotalVnd)
+			if mot != x.TotalVnd {
+				t.Fatalf("%s: %d, tổng kết ngày %d", x.SaleDate, x.TotalVnd, mot)
 			}
 			tien, don = tien+x.TotalVnd, don+x.OrderCount
 			if x.OrderCount > 0 {
@@ -208,6 +217,14 @@ func TestI014_NhinChungBangTongTungNgayVaBangKyCu(t *testing.T) {
 		if (x.Change.RevenuePercent != nil) != k.soDuoc || len(x.Change.ByChannel) != 4 {
 			t.Fatalf("%s %s: đổi %+v", k.period, k.date, x.Change)
 		}
+	}
+
+	// Lãi bỏ những ngày trước ngày đầu tiên có số; kỳ nằm trọn trước ngày ấy thì chưa có lãi, không phải lãi 0.
+	if x := doc("month", "1996-01-31"); x.Profit == nil || x.Profit.From != "1996-01-15" || x.Profit.To != "1996-01-31" || x.PreviousProfit != nil {
+		t.Fatalf("lãi tháng đầu: %+v %+v", x.Profit, x.PreviousProfit)
+	}
+	if x := doc("year", "1995-06-01"); x.Profit != nil || x.Monthly[0].ProfitVnd != nil {
+		t.Fatalf("lãi năm chưa có số: %+v", x.Profit)
 	}
 
 	// Tuần và tháng này bằng đúng cửa cũ.

@@ -100,19 +100,62 @@ func congVaoLai(tuan [7]ngayCong, thu int, soTuan *int64) (*phanCong, error) {
 
 // CongVaoLaiTrongGiaoDich đọc tiền công của từng người vào lãi ngày ấy; ngay đã đúng hình YYYY-MM-DD. Không ghi gì (I-051).
 func CongVaoLaiTrongGiaoDich(ctx context.Context, tx pgx.Tx, ngay string) ([]CongVaoLai, error) {
-	d, err := time.Parse(time.DateOnly, ngay)
+	ds, err := CongVaoLaiKhoang(ctx, tx, ngay, ngay)
 	if err != nil {
 		return nil, err
 	}
-	thu := int(d.Weekday())
-	rows, err := newRepository(tx).congTuan(ctx, d.AddDate(0, 0, -thu))
+	return ds[0], nil
+}
+
+// CongVaoLaiKhoang đọc như trên cho mỗi ngày từ tu tới den, mỗi tuần Chủ nhật–thứ Bảy một lần đọc; đòi tu không sau den.
+func CongVaoLaiKhoang(ctx context.Context, tx pgx.Tx, tu, den string) ([][]CongVaoLai, error) {
+	d, err := time.Parse(time.DateOnly, tu)
 	if err != nil {
 		return nil, err
 	}
-	out := []CongVaoLai{}
-	// Mỗi người đúng bảy dòng liền nhau, từ Chủ nhật tới thứ Bảy.
+	cuoi, err := time.Parse(time.DateOnly, den)
+	if err != nil {
+		return nil, err
+	}
+	repo := newRepository(tx)
+	var tuan []nguoiTuan
+	var out [][]CongVaoLai
+	for dau := true; !d.After(cuoi); d = d.AddDate(0, 0, 1) {
+		thu := int(d.Weekday())
+		if dau || thu == 0 {
+			dau = false
+			rows, err := repo.congTuan(ctx, d.AddDate(0, 0, -thu))
+			if err != nil {
+				return nil, err
+			}
+			tuan = gomTuan(rows)
+		}
+		ngay := []CongVaoLai{}
+		for _, n := range tuan {
+			k, err := congVaoLai(n.ngay, thu, n.soTuan)
+			if err != nil {
+				return nil, err
+			}
+			if k != nil {
+				ngay = append(ngay, CongVaoLai{WorkerPersonID: n.id, WorkerName: n.ten, AmountVnd: k.Amount, Source: k.Source})
+			}
+		}
+		out = append(out, ngay)
+	}
+	return out, nil
+}
+
+type nguoiTuan struct {
+	id     int64
+	ten    string
+	ngay   [7]ngayCong
+	soTuan *int64
+}
+
+// gomTuan gom bảy dòng liền nhau của mỗi người, từ Chủ nhật tới thứ Bảy.
+func gomTuan(rows []dongCongTuan) (out []nguoiTuan) {
 	for i := 0; i+7 <= len(rows); i += 7 {
-		var tuan [7]ngayCong
+		x := nguoiTuan{id: rows[i].WorkerPersonID, ten: rows[i].WorkerName}
 		for j, r := range rows[i : i+7] {
 			n := ngayCong{CoO: r.AttendanceDayID.Valid}
 			var muc *int64
@@ -124,19 +167,12 @@ func CongVaoLaiTrongGiaoDich(ctx context.Context, tx pgx.Tx, ngay string) ([]Con
 			if r.SoNgay > 0 {
 				n.SoNgay = &rows[i+j].SoNgay
 			}
-			tuan[j] = n
+			x.ngay[j] = n
 		}
-		var soTuan *int64
 		if rows[i].SoTuan > 0 {
-			soTuan = &rows[i].SoTuan
+			x.soTuan = &rows[i].SoTuan
 		}
-		k, err := congVaoLai(tuan, thu, soTuan)
-		if err != nil {
-			return nil, err
-		}
-		if k != nil {
-			out = append(out, CongVaoLai{WorkerPersonID: rows[i].WorkerPersonID, WorkerName: rows[i].WorkerName, AmountVnd: k.Amount, Source: k.Source})
-		}
+		out = append(out, x)
 	}
-	return out, nil
+	return out
 }

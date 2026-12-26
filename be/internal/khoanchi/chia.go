@@ -146,17 +146,46 @@ func (s *Service) DocTraThang(ctx context.Context, nguoi int64, ngay string) (ou
 
 // TraThangTrongGiaoDich đọc các khoản tháng và phần của đúng ngày ấy; ngay đã đúng hình YYYY-MM-DD.
 func TraThangTrongGiaoDich(ctx context.Context, tx pgx.Tx, ngay string) (TraThang, error) {
-	d, err := time.Parse(time.DateOnly, ngay)
+	ds, err := TraThangKhoang(ctx, tx, ngay, ngay)
 	if err != nil {
 		return TraThang{}, err
 	}
+	return ds[0], nil
+}
+
+// TraThangKhoang đọc như trên cho mỗi ngày từ tu tới den, mỗi tháng một lần đọc; đòi tu không sau den.
+func TraThangKhoang(ctx context.Context, tx pgx.Tx, tu, den string) ([]TraThang, error) {
+	d, err := time.Parse(time.DateOnly, tu)
+	if err != nil {
+		return nil, err
+	}
+	cuoi, err := time.Parse(time.DateOnly, den)
+	if err != nil {
+		return nil, err
+	}
+	repo := newRepository(tx)
+	var rows []dongTraThang
+	var out []TraThang
+	for dau := (time.Time{}); !d.After(cuoi); d = d.AddDate(0, 0, 1) {
+		if thang := time.Date(d.Year(), d.Month(), 1, 0, 0, 0, 0, time.UTC); thang != dau {
+			dau = thang
+			if rows, err = repo.docTraThang(ctx, dau.Format(time.DateOnly)); err != nil {
+				return nil, err
+			}
+		}
+		x, err := phanThangCuaNgay(rows, d)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+func phanThangCuaNgay(rows []dongTraThang, d time.Time) (TraThang, error) {
 	dau := time.Date(d.Year(), d.Month(), 1, 0, 0, 0, 0, time.UTC)
 	soNgay := dau.AddDate(0, 1, -1).Day()
-	out := TraThang{Date: ngay, Month: dau.Format(time.DateOnly), DaysInMonth: soNgay, Items: []KhoanThang{}}
-	rows, err := newRepository(tx).docTraThang(ctx, out.Month)
-	if err != nil {
-		return TraThang{}, err
-	}
+	out := TraThang{Date: d.Format(time.DateOnly), Month: dau.Format(time.DateOnly), DaysInMonth: soNgay, Items: []KhoanThang{}}
 	var thang, mot int64
 	for _, r := range rows {
 		k := KhoanThang{CategoryID: r.ID, Name: r.Name, Status: ChuaCoSo}
