@@ -535,6 +535,8 @@ chỉ hiện cho chủ quán (**ADR-098**). Mọi số tiền là số backend t
 *2026-12-28 (T-584):* phần trao tại quầy, giao xong và huỷ đơn trên trang Vận hành do `VDB-05` nhận (`work/backlog-vong-doi-ban.md`); tính tiền và đóng phiên đã có ở
 Vận hành (T-512). Còn ở đây: hoàn, thu nợ, trả trước, trả lại.
 
+**Kèm theo** (TKY-11, 2026-12-26): dựng xong chỗ hoàn tiền (`refunds`) thì gỡ mã ấy khỏi `chuaCoManGhi` ở `be/internal/tongket/van_hanh_ky.go`, nếu không trang Tổng kết vẫn coi sổ trống là *chưa ghi* và không ngày nào trơn tru.
+
 **Nhận việc:** —
 
 [↑ đầu file](#top)
@@ -654,6 +656,8 @@ lấy từ backend, không từ đồng hồ máy (`docs/product/4-fe/01-khung-f
 
 **Bản mẫu** (2026-12-25, T-575): khối *Két và đối soát* của `docs/product/4-fe/thiet_ke/styke/tong-ket-v2.html`. Hai câu về két đã có lời
 2026-12-26 (ADR-187 điểm 3, 4): ngày quên đếm két thì đóng với ghi chú, cửa ấy ở `TKY-18`; người đứng quầy hoặc chủ quán đếm, nên màn đếm có ở cả hai nơi. Dừng nhận đơn và đếm két là hai trong bảy điều kiện *ngày trơn tru* của `TKY-11` (ADR-186).
+
+**Kèm theo** (TKY-11, 2026-12-26): dựng xong chỗ huỷ đơn (`cancellations`) hay dừng nhận đơn (`intake_pauses`), đếm két (`cash`) thì gỡ mã ấy khỏi `chuaCoManGhi` ở `be/internal/tongket/van_hanh_ky.go`, nếu không trang Tổng kết vẫn coi sổ trống là *chưa ghi* và không ngày nào trơn tru.
 
 **Nhận việc:** —
 

@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.149.0
+  version: 0.150.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1744,6 +1744,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OwnerPeriodCustomers'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-periods/operations:
+    get:
+      operationId: getOwnerPeriodOperations
+      tags: [tongket]
+      summary: Chủ quán đọc quán chạy có trơn tru không trong tuần, tháng hay năm chứa một ngày (ADR-186 điểm 5).
+      description: >-
+        Mỗi ngày bán đã xong xét bảy điều kiện, mỗi điều đạt, vướng hoặc chưa ghi; hôm nay không tính. Còn một điều chưa ghi thì cả ngày là
+        chưa đủ số. Không mang tên hay mã người. Kiểm tham số như /owner-periods/overview.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            $ref: '#/components/schemas/OwnerPeriodCode'
+        - in: query
+          name: date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công; kỳ chưa ngày nào bán xong thì mọi số đếm là 0.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodOperations'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -10372,6 +10404,133 @@ components:
         read_at:
           type: string
           format: date-time
+    OwnerPeriodOperations:
+      type: object
+      required: [period, rules, current, previous, conditions, habits, read_at]
+      properties:
+        period:
+          $ref: '#/components/schemas/OwnerPeriodHead'
+        rules:
+          type: object
+          required: [wait_minutes, max_wait_tables, peak_from, peak_to, condition_count]
+          properties:
+            wait_minutes:
+              type: integer
+              format: int64
+              description: Bàn đợi từ chừng này phút là đợi lâu, cùng mốc với luật N7.
+            max_wait_tables:
+              type: integer
+              format: int64
+              description: Quá chừng này bàn đợi lâu thì ngày ấy vướng.
+            peak_from:
+              type: string
+            peak_to:
+              type: string
+              description: Không gồm mốc này.
+            condition_count:
+              type: integer
+              format: int64
+        current:
+          $ref: '#/components/schemas/OwnerPeriodOperationNumbers'
+        previous:
+          oneOf:
+            - $ref: '#/components/schemas/OwnerPeriodOperationNumbers'
+            - type: 'null'
+          description: null khi chưa có kỳ trước để so. Kỳ này bỏ hôm nay thì kỳ trước cũng bỏ ngày tương ứng.
+        conditions:
+          type: array
+          description: Đủ bảy điều kiện, theo thứ tự cố định.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodCondition'
+        habits:
+          type: array
+          description: Sáu nếp, theo thứ tự cố định; so kept_days với current.days.
+          items:
+            type: object
+            required: [code, kept_days]
+            properties:
+              code:
+                type: string
+                enum: [minimum_set, enough_workers, supplies_used, wages, weather, cash]
+              kept_days:
+                type: integer
+                format: int64
+        read_at:
+          type: string
+          format: date-time
+    OwnerPeriodCondition:
+      type: object
+      required: [code, ok_days, snag_days, unrecorded_days, snag_dates, recordable]
+      description: Ba số ngày cộng lại bằng current.days.
+      properties:
+        code:
+          type: string
+          enum: [workers, waiting, cancellations, refunds, wrong_makes, intake_pauses, cash]
+        ok_days:
+          type: integer
+          format: int64
+        snag_days:
+          type: integer
+          format: int64
+        unrecorded_days:
+          type: integer
+          format: int64
+        snag_dates:
+          type: array
+          description: Tối đa bốn ngày vướng gần nhất, mới nhất trước.
+          items:
+            $ref: '#/components/schemas/SaleDate'
+        recordable:
+          type: boolean
+          description: false khi chưa màn nào ghi được việc này; lúc ấy sổ trống là chưa ghi, không phải không xảy ra.
+    OwnerPeriodOperationNumbers:
+      type: object
+      required: [days, smooth_days, snag_days, incomplete_days, peak_wait_minutes, peak_wait_orders, peak_untraced_orders, long_wait_tables, short_handed_days, pause_minutes, cancelled_orders, refunds, wrong_makes]
+      properties:
+        days:
+          type: integer
+          format: int64
+          description: Ngày bán đã xong; bằng smooth_days cộng snag_days cộng incomplete_days.
+        smooth_days:
+          type: integer
+          format: int64
+        snag_days:
+          type: integer
+          format: int64
+        incomplete_days:
+          type: integer
+          format: int64
+          description: Ngày còn ít nhất một điều kiện chưa ghi, kể cả khi điều khác đã vướng.
+        peak_wait_minutes:
+          type: [string, 'null']
+          description: Phút trung bình từ lúc đơn tại bàn được duyệt tới lần đem ra cuối, đơn duyệt trong giờ đông, đúng một số lẻ.
+        peak_wait_orders:
+          type: integer
+          format: int64
+        peak_untraced_orders:
+          type: integer
+          format: int64
+          description: Đơn trong giờ đông còn món chưa ra hoặc ra mà không có vết; đứng ngoài trung bình.
+        long_wait_tables:
+          type: integer
+          format: int64
+        short_handed_days:
+          type: integer
+          format: int64
+        pause_minutes:
+          type: [integer, 'null']
+          format: int64
+          description: Chỉ phần nằm trong giờ bán. null khi kỳ trống mà chưa màn nào ghi được; hai ô dưới cũng vậy.
+        cancelled_orders:
+          type: [integer, 'null']
+          format: int64
+          description: Chỉ đơn đã duyệt rồi huỷ.
+        refunds:
+          type: [integer, 'null']
+          format: int64
+        wrong_makes:
+          type: integer
+          format: int64
     OwnerPeriodOverview:
       type: object
       required: [period, current, previous, change, profit, previous_profit, daily, previous_daily, monthly, read_at]

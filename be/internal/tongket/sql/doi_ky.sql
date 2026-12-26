@@ -1,0 +1,21 @@
+-- TKY-11: từng đơn tại bàn của các hoá đơn trong khoảng: duyệt lúc nào, đợi bao lâu tới lần đem ra cuối. Việc của trạm sinh ra đúng lúc đơn được duyệt
+-- nên giờ sinh sớm nhất là giờ duyệt. thieu_vet: còn món chưa ra, hoặc ra mà không có vết (made → served), nên không biết đợi bao lâu. Đơn huỷ và đơn không
+-- có việc nào ở trạm thì không có dòng. DocKhachSao dùng cùng phép này cho riêng bàn có chấm sao.
+-- name: DocDoiKy :many
+WITH vet AS MATERIALIZED (
+  SELECT x.target_row AS viec, max(x.created_at) AS luc FROM record_revision x
+  WHERE x.target_table_code = 'station_job' AND x.created_at >= ($1::text::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
+    AND x.created_at < (($2::text::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
+    AND x.before_image->>'status' = 'made' AND x.after_image->>'status' = 'served'
+  GROUP BY x.target_row
+)
+SELECT b.sale_date::text AS sale_date, b.table_session_id::bigint AS phien,
+  extract(epoch FROM (min(j.created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh')::time)::bigint AS giay_duyet,
+  coalesce(extract(epoch FROM max(v.luc) - min(j.created_at)), 0)::bigint AS giay_doi,
+  bool_or(j.status <> 'served' OR v.viec IS NULL)::boolean AS thieu_vet
+FROM bill b JOIN sales_order o ON o.table_session_id = b.table_session_id AND o.status <> 'cancelled'
+JOIN station_job j ON j.sales_order_id = o.id AND j.status IN ('pending', 'made', 'served')
+LEFT JOIN vet v ON v.viec = j.id
+WHERE b.sale_date BETWEEN $1::text::date AND $2::text::date
+GROUP BY b.sale_date, b.table_session_id, o.id
+ORDER BY b.sale_date, b.table_session_id, o.id;

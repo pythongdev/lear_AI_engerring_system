@@ -868,6 +868,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-periods/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc quán chạy có trơn tru không trong tuần, tháng hay năm chứa một ngày (ADR-186 điểm 5).
+         * @description Mỗi ngày bán đã xong xét bảy điều kiện, mỗi điều đạt, vướng hoặc chưa ghi; hôm nay không tính. Còn một điều chưa ghi thì cả ngày là chưa đủ số. Không mang tên hay mã người. Kiểm tham số như /owner-periods/overview.
+         */
+        get: operations["getOwnerPeriodOperations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/owner-period-summary": {
         parameters: {
             query?: never;
@@ -5689,6 +5709,98 @@ export interface components {
             /** Format: date-time */
             read_at: string;
         };
+        OwnerPeriodOperations: {
+            period: components["schemas"]["OwnerPeriodHead"];
+            rules: {
+                /**
+                 * Format: int64
+                 * @description Bàn đợi từ chừng này phút là đợi lâu, cùng mốc với luật N7.
+                 */
+                wait_minutes: number;
+                /**
+                 * Format: int64
+                 * @description Quá chừng này bàn đợi lâu thì ngày ấy vướng.
+                 */
+                max_wait_tables: number;
+                peak_from: string;
+                /** @description Không gồm mốc này. */
+                peak_to: string;
+                /** Format: int64 */
+                condition_count: number;
+            };
+            current: components["schemas"]["OwnerPeriodOperationNumbers"];
+            /** @description null khi chưa có kỳ trước để so. Kỳ này bỏ hôm nay thì kỳ trước cũng bỏ ngày tương ứng. */
+            previous: components["schemas"]["OwnerPeriodOperationNumbers"] | null;
+            /** @description Đủ bảy điều kiện, theo thứ tự cố định. */
+            conditions: components["schemas"]["OwnerPeriodCondition"][];
+            /** @description Sáu nếp, theo thứ tự cố định; so kept_days với current.days. */
+            habits: {
+                /** @enum {string} */
+                code: "minimum_set" | "enough_workers" | "supplies_used" | "wages" | "weather" | "cash";
+                /** Format: int64 */
+                kept_days: number;
+            }[];
+            /** Format: date-time */
+            read_at: string;
+        };
+        /** @description Ba số ngày cộng lại bằng current.days. */
+        OwnerPeriodCondition: {
+            /** @enum {string} */
+            code: "workers" | "waiting" | "cancellations" | "refunds" | "wrong_makes" | "intake_pauses" | "cash";
+            /** Format: int64 */
+            ok_days: number;
+            /** Format: int64 */
+            snag_days: number;
+            /** Format: int64 */
+            unrecorded_days: number;
+            /** @description Tối đa bốn ngày vướng gần nhất, mới nhất trước. */
+            snag_dates: components["schemas"]["SaleDate"][];
+            /** @description false khi chưa màn nào ghi được việc này; lúc ấy sổ trống là chưa ghi, không phải không xảy ra. */
+            recordable: boolean;
+        };
+        OwnerPeriodOperationNumbers: {
+            /**
+             * Format: int64
+             * @description Ngày bán đã xong; bằng smooth_days cộng snag_days cộng incomplete_days.
+             */
+            days: number;
+            /** Format: int64 */
+            smooth_days: number;
+            /** Format: int64 */
+            snag_days: number;
+            /**
+             * Format: int64
+             * @description Ngày còn ít nhất một điều kiện chưa ghi, kể cả khi điều khác đã vướng.
+             */
+            incomplete_days: number;
+            /** @description Phút trung bình từ lúc đơn tại bàn được duyệt tới lần đem ra cuối, đơn duyệt trong giờ đông, đúng một số lẻ. */
+            peak_wait_minutes: string | null;
+            /** Format: int64 */
+            peak_wait_orders: number;
+            /**
+             * Format: int64
+             * @description Đơn trong giờ đông còn món chưa ra hoặc ra mà không có vết; đứng ngoài trung bình.
+             */
+            peak_untraced_orders: number;
+            /** Format: int64 */
+            long_wait_tables: number;
+            /** Format: int64 */
+            short_handed_days: number;
+            /**
+             * Format: int64
+             * @description Chỉ phần nằm trong giờ bán. null khi kỳ trống mà chưa màn nào ghi được; hai ô dưới cũng vậy.
+             */
+            pause_minutes: number | null;
+            /**
+             * Format: int64
+             * @description Chỉ đơn đã duyệt rồi huỷ.
+             */
+            cancelled_orders: number | null;
+            /** Format: int64 */
+            refunds: number | null;
+            /** Format: int64 */
+            wrong_makes: number;
+        };
         OwnerPeriodOverview: {
             period: components["schemas"]["OwnerPeriodHead"];
             current: components["schemas"]["OwnerPeriodNumbers"];
@@ -10201,6 +10313,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerPeriodCustomers"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerPeriodOperations: {
+        parameters: {
+            query: {
+                period: components["schemas"]["OwnerPeriodCode"];
+                date: components["schemas"]["SaleDate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công; kỳ chưa ngày nào bán xong thì mọi số đếm là 0. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPeriodOperations"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -17521,6 +17665,8 @@ export const ownerPeriodDishMovementValues: ReadonlyArray<FlattenedDeepRequired<
 export const ownerPeriodDishLikeKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodDishLike"]["kind"]> = ["combo", "item"];
 export const ownerPeriodWeatherCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodWeather"]["code"]> = ["nang", "mua", "ret", "nom", "gio_to"];
 export const ownerPeriodCustomerGroupCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCustomerGroup"]["code"]> = ["weekday_quick", "table_other", "delivery", "pickup", "weekend_big_table", "big_preorder"];
+export const ownerPeriodOperationsHabitsCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodOperations"]["habits"]["code"]> = ["minimum_set", "enough_workers", "supplies_used", "wages", "weather", "cash"];
+export const ownerPeriodConditionCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCondition"]["code"]> = ["workers", "waiting", "cancellations", "refunds", "wrong_makes", "intake_pauses", "cash"];
 export const dayProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProposal"]["rule_code"]> = ["N1", "N2", "N3", "N4", "N5", "N6", "N7"];
 export const tableProgressRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableProgressRound"]["status"]> = ["awaiting_counter", "in_kitchen", "kitchen_done"];
 export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceBoardSession"]["service_group"]> = ["serving", "waiting", "no_order"];

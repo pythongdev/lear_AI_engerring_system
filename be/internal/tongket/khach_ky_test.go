@@ -209,7 +209,7 @@ BEGIN
  SELECT table_session_id INTO STRICT s FROM bill WHERE due_vnd = 8000 AND sale_date = '1994-03-14';
  FOR o, luc IN SELECT id, created_at FROM sales_order WHERE table_session_id = s ORDER BY created_at LOOP
   i := i + 1;
-  INSERT INTO station_job(sales_order_id,station_code,position) VALUES(o,'quay',1) RETURNING id INTO j;
+  INSERT INTO station_job(sales_order_id,station_code,position,created_at) VALUES(o,'quay',1,luc) RETURNING id INTO j;
   anh := jsonb_build_object('id',j,'status','made');
   FOR k IN 1..2 LOOP
    INSERT INTO record_revision(target_table_code,target_row,before_image,after_image,reason,person_id,created_at)

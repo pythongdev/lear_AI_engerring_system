@@ -19,6 +19,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.GET("/owner-periods/rhythm", h.docNhipKy)
 	r.GET("/owner-periods/supplies", h.docNguyenLieuKy)
 	r.GET("/owner-periods/customers", h.docKhachKy)
+	r.GET("/owner-periods/operations", h.docVanHanhKy)
 }
 
 type handler struct{ svc *Service }
@@ -46,6 +47,8 @@ func (h handler) docNhipKy(c *gin.Context) { docKyDai(c, h.svc.DocNhipKy) }
 func (h handler) docNguyenLieuKy(c *gin.Context) { docKyDai(c, h.svc.DocNguyenLieuKy) }
 
 func (h handler) docKhachKy(c *gin.Context) { docKyDai(c, h.svc.DocKhachKy) }
+
+func (h handler) docVanHanhKy(c *gin.Context) { docKyDai(c, h.svc.DocVanHanhKy) }
 
 // docKyDai là phần chung của mọi cửa đọc theo kỳ: hình của period và date trước, quyền và database sau.
 func docKyDai[T any](c *gin.Context, doc func(context.Context, int64, string, string) (T, error)) {

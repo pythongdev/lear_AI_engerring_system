@@ -289,7 +289,25 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
   phân biệt được từ dữ liệu thì nói rõ ở trang.
 - A4 — Kỳ trước, sáu nếp (n trên N ngày), danh sách ngày vướng gần nhất. Không tên người. Ax-1, Ax-2.
 
-**Phiên.** L2 · Opus high, sau TKY-09, TKY-10. **Nhận việc.**
+**Phiên.** L2 · Opus high, sau TKY-09, TKY-10. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** `GET /owner-periods/operations` (hợp đồng 0.150.0), code `be/internal/tongket/van_hanh_ky.go`, sql `van_hanh_ngay.sql`, `doi_ky.sql`.
+
+Bảng quyết từng điều kiện (A3):
+
+| Điều kiện | Đạt | Vướng | Chưa ghi |
+|---|---|---|---|
+| Đủ người | số quầy khai lần cuối ≥ số tối thiểu | khai ít hơn | thiếu một trong hai số |
+| Bàn đợi lâu (từ 10 phút) | nhiều nhất 3 bàn, kể cả khi mọi bàn thiếu vết đều đợi lâu | quá 3 bàn | số bàn thiếu vết đủ làm đổi kết luận |
+| Không huỷ (đơn đã duyệt) · không hoàn · không dừng nhận đơn trong giờ bán | có màn để ghi mà sổ trống | có một lần | sổ trống mà **chưa màn nào ghi được** |
+| Không làm sai món | sổ trống; quầy ghi được ở trang Sản xuất | có một lần | như dòng trên, hiện không xảy ra |
+| Két đã đối soát | có đối soát còn hiệu lực | đã đếm mà chưa đối soát, hay đang mở lại | chưa đếm (chưa có màn đếm) |
+
+- Máy không phân biệt được *không ai làm sai* với *không ai ghi*: dòng làm sai món phải nói rõ ở trang (TKY-12).
+- **Hiện nay không ngày nào trơn tru được**, vì ba việc huỷ, hoàn, dừng chưa có màn. Đúng ý ADR-186 điểm 5. Màn nào dựng xong (`P4-08`, `P4-11`) thì gỡ mã khỏi `chuaCoManGhi` trong cùng task; đã ghi ở hai mục ấy.
+- A1, A4 → `TestI021_BayDieuKienBaGiaTri`, `TestI021_NgayTronTruVuongHayChuaDuSo`. A2 → `TestI021_PhutChoGioDong`, `TestI021_VanHanhKyDocDungSo`. Quyền và hình tham số → `ky_dai_http_test.go`. Kỳ năm đọc 0,3 giây trên hai năm số.
+- **Chọn của Claude:** ngày còn điều chưa ghi vẫn đếm vào *vướng* của riêng điều đã vướng, nên trang nêu được chỗ vướng dù cả ngày là *chưa đủ số*. Giờ duyệt là giờ việc của trạm sinh ra. Từ chối đơn chưa nhận không phải huỷ. Nếp *đặt số tối thiểu* đòi đặt trước ngày bán; *ghi nguyên liệu* là có ít nhất một thứ; *tiền công* là mọi người đi làm đều có dòng.
+- Đổi kèm: lần đợi của phần chấm sao (TKY-08) tính từ lúc duyệt, cùng phép với cửa này, có test so hai phép.
 
 <a id="tky-12"></a>
 ## TKY-12 — Khối *Quán chạy có trơn tru không*

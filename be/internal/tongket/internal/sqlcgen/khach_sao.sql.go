@@ -11,12 +11,12 @@ import (
 
 const docKhachSao = `-- name: DocKhachSao :many
 SELECT b.table_session_id::bigint AS phien, r.stars, coalesce((
-    SELECT max(extract(epoch FROM v.luc - o.created_at))::bigint
-    FROM (SELECT j.sales_order_id, max(x.created_at) AS luc FROM record_revision x JOIN station_job j ON j.id = x.target_row
+    SELECT max(extract(epoch FROM v.luc - v.duyet))::bigint
+    FROM (SELECT j.sales_order_id, max(x.created_at) AS luc, min(j.created_at) AS duyet FROM record_revision x JOIN station_job j ON j.id = x.target_row
       WHERE x.target_table_code = 'station_job' AND x.created_at >= s.created_at AND x.created_at < b.booked_at + interval '1 hour'
         AND x.before_image->>'status' = 'made' AND x.after_image->>'status' = 'served'
         AND j.sales_order_id IN (SELECT id FROM sales_order WHERE table_session_id = s.id AND status <> 'cancelled')
-      GROUP BY j.sales_order_id) v JOIN sales_order o ON o.id = v.sales_order_id
+      GROUP BY j.sales_order_id) v
   ), -1)::bigint AS giay_doi
 FROM bill b JOIN table_session s ON s.id = b.table_session_id
 JOIN table_session_rating r ON r.table_session_id = s.id AND r.replaced_at IS NULL AND r.hidden_at IS NULL
@@ -35,8 +35,8 @@ type DocKhachSaoRow struct {
 	GiayDoi int64
 }
 
-// TKY-08: từng lượt chấm sao còn hiện của các bàn có hoá đơn trong khoảng, kèm lần đợi lâu nhất của bàn ấy: từ lúc gọi một đơn tới lần đem ra cuối của
-// đơn ấy (vết made → served), cùng mốc đầu với luật N7. giay_doi là -1 khi bàn không có vết đem ra. Vết tìm theo khoảng giờ của bàn để dùng chỉ mục.
+// TKY-08: từng lượt chấm sao còn hiện của các bàn có hoá đơn trong khoảng, kèm lần đợi lâu nhất của bàn ấy: từ lúc một đơn được duyệt tới lần đem ra cuối của
+// đơn ấy (vết made → served), cùng phép với DocDoiKy. giay_doi là -1 khi bàn không có vết đem ra. Vết tìm theo khoảng giờ của bàn để dùng chỉ mục.
 func (q *Queries) DocKhachSao(ctx context.Context, arg DocKhachSaoParams) ([]DocKhachSaoRow, error) {
 	rows, err := q.db.Query(ctx, docKhachSao, arg.Column1, arg.Column2)
 	if err != nil {

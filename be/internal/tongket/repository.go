@@ -258,3 +258,25 @@ func (r repository) docKhachSao(ctx context.Context, from, to string) ([]saoCuaB
 	}
 	return out, err
 }
+
+// docVanHanhNgay trả mọi ngày của khoảng, kèm từng đơn tại bàn của ngày.
+func (r repository) docVanHanhNgay(ctx context.Context, from, to string) (map[string]ngayVanHanh, error) {
+	rows, err := r.q.DocVanHanhNgay(ctx, sqlcgen.DocVanHanhNgayParams{Column1: from, Column2: to})
+	if err != nil {
+		return nil, err
+	}
+	don, err := r.q.DocDoiKy(ctx, sqlcgen.DocDoiKyParams{Column1: from, Column2: to})
+	if err != nil {
+		return nil, err
+	}
+	theo := map[string][]donDoi{}
+	for _, d := range don {
+		theo[d.SaleDate] = append(theo[d.SaleDate], donDoi{phien: d.Phien, giayDuyet: d.GiayDuyet, giayDoi: d.GiayDoi, thieuVet: d.ThieuVet})
+	}
+	out := make(map[string]ngayVanHanh, len(rows))
+	for _, x := range rows {
+		out[x.SaleDate] = ngayVanHanh{ngay: x.SaleDate, canNguoi: x.CanNguoi, khaiNguoi: x.KhaiNguoi, datTruoc: x.DatTruoc, huy: x.DonHuy, hoan: x.LanHoan, sai: x.MonSai, giayDung: x.GiayDung,
+			daDem: x.DaDem, daDoiSoat: x.DaDoiSoat, ghiNguyenLieu: x.GhiNguyenLieu, duCong: x.DuCong, don: theo[x.SaleDate]}
+	}
+	return out, nil
+}
