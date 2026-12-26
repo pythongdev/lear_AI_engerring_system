@@ -114,6 +114,13 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A4: đo 420 ngày, 7.564 hoá đơn: năm 1,2–1,3 giây, tháng 0,24 giây, tuần 0,21 giây. Viết truy vấn theo khoảng, giữ nguyên test A2.
 - Chọn của Claude: ngày trước ngày đầu tiên có hoá đơn không vào lãi, vì trừ tiền nhà của những ngày chưa dùng máy thì ra lỗ giả; tiền công thiếu thì chỉ nói số ngày, không nêu tên người; khoản theo tháng và chi khác tách theo từng loại chi.
 
+**Duyệt 2026-12-26 (TKY-01 và TKY-02).** Agent `duyet` (Opus), phiên lạnh, commit `82fa4b00..ac3a8841`: không thấy số tiền sai hay hở quyền; ba điểm sửa trước khi nhập, đã sửa cùng ngày:
+- Kỳ năm mất 4,6 giây khi có đủ hai năm số, sát trần 5 giây của `InTx`: giá nguyên liệu nay gom một lần cho cả khoảng (`nguyen_lieu_ngay.sql`), 12 990 dòng giống hệt bản cũ,
+  đo lại trên cùng dữ liệu nhân đôi còn 0,86 giây.
+- `TestI054_LaiKyBangDungTongLaiTungNgay` đỏ khi chạy một mình: dữ liệu của ca nay tự có hoá đơn trước tháng 1.
+- Cờ của kỳ chưa có test canh: thêm `TestI054_CoCuaKyTheoNgayKemNhat`.
+- Không sửa: các câu đọc trong một phản hồi có thể lệch khi hoá đơn chốt đúng lúc đang đọc, đọc lại là hết; `DocKy` đã vậy từ trước.
+
 <a id="tky-03"></a>
 ## TKY-03 — Trang Tổng kết có bốn kỳ và khối *Nhìn chung*
 

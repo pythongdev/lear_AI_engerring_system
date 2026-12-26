@@ -11193,6 +11193,7 @@ số người POS khai, dừng nhận đơn, huỷ đơn, hoàn tiền, đếm k
    đầu tiên có số. Lớp chủ quán. Khối nào lỗi thì chỉ khối ấy báo. `/owner-period-summary` giữ nguyên.
 3. **Một phép tính.** Tiền bán cả kỳ dùng chính truy vấn của một ngày trên khoảng ngày (ADR-149 điểm 3); lãi cả kỳ bằng **tổng lãi từng ngày** của ADR-182. Test
    so tổng kỳ với tổng các ngày, lệch một đồng là đỏ. Tính lúc đọc, không cất; chậm thì viết truy vấn theo khoảng, giữ nguyên test ấy.
+   Ngày trước ngày đầu tiên có số không vào lãi kỳ: lúc ấy quán chưa ghi vào máy, trừ tiền nhà của chúng là lỗ giả; `profit.from` nói lãi tính từ ngày nào *(Claude, `TKY-02`, 2026-12-26)*.
 4. **So kỳ trước.** Cùng số ngày, theo ADR-149 điểm 2. Hai kỳ khác số ngày **có bán** (nghỉ Tết, tháng thiếu) thì so tiền mỗi ngày bán và nói cả hai số ngày. Năm đầu
    không có năm trước thì nói chưa có, không so.
 5. **Chưa ghi khác với không có.** Mỗi điều kiện vận hành có ba giá trị: đạt, vướng, **chưa ghi**. Ngày còn điều kiện chưa ghi thì không phải ngày trơn tru, cũng không

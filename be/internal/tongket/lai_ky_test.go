@@ -27,6 +27,9 @@ BEGIN
  INSERT INTO supply_item(name,purchase_unit) VALUES('tky02 Hành','kg') RETURNING id INTO hanh;
  INSERT INTO expense_item(expense_category_id,name,tracks_supply,supply_item_id) VALUES(rau,'tky02 Gạo',true,gao) RETURNING id INTO xgao;
  INSERT INTO supply_day_entry(supply_item_id,entry_date,kind_code,entered_measure) VALUES(hanh,'1998-02-10','purchased',1);
+ -- Quán có số từ trước tháng 1, nên lãi tháng 1 tính từ mùng 1 dù ca này chạy trước hay sau ca khác.
+ INSERT INTO table_session(status) VALUES('closed') RETURNING id INTO s;
+ INSERT INTO bill(table_session_id,due_vnd,cash_vnd,sale_date,booked_at) VALUES(s,1000,1000,'1997-12-31','1997-12-31T08:00:00+07');
  FOR d IN SELECT n::date FROM generate_series(date '1998-01-05', date '1998-03-10', interval '1 day') n LOOP
   CONTINUE WHEN extract(isodow FROM d) = 7;
   INSERT INTO table_session(status) VALUES('closed') RETURNING id INTO s;
@@ -201,5 +204,29 @@ UPDATE expense_category SET billed_monthly=false WHERE name LIKE 'tky02 %' AND b
 	t2 := nam.Monthly[1]
 	if lai != nam.Profit.ProfitVnd || *t2.ProfitVnd != hai.Profit.ProfitVnd || *t2.ProfitPercent != *hai.Profit.ProfitPercent || *t2.ProfitStatus != hai.Profit.Status {
 		t.Fatalf("từng tháng: %+v, năm %d", nam.Monthly, nam.Profit.ProfitVnd)
+	}
+}
+
+// Một ngày thiếu số giữa kỳ là cả kỳ thiếu số, dù ngày cuối đã đủ (TKY-02 A3).
+func TestI054_CoCuaKyTheoNgayKemNhat(t *testing.T) {
+	ngay := func(d, co string) tongket.DayProfit {
+		return tongket.DayProfit{SaleDate: d, RevenueVnd: 100, ProfitVnd: 100, Status: co}
+	}
+	for _, c := range []struct {
+		co         [3]string
+		muon       string
+		thieu, tam int64
+	}{
+		{[3]string{tongket.ConThieu, tongket.TamTinh, tongket.DaChot}, tongket.ConThieu, 1, 1},
+		{[3]string{tongket.DaChot, tongket.TamTinh, tongket.DaChot}, tongket.TamTinh, 0, 1},
+		{[3]string{tongket.DaChot, tongket.DaChot, tongket.DaChot}, tongket.DaChot, 0, 0},
+	} {
+		x, err := tongket.GopLai([]tongket.DayProfit{ngay("1998-01-01", c.co[0]), ngay("1998-01-02", c.co[1]), ngay("1998-01-03", c.co[2])})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if x.Status != c.muon || int64(x.MissingDays) != c.thieu || int64(x.ProvisionalDays) != c.tam {
+			t.Fatalf("%v: %+v", c.co, x)
+		}
 	}
 }
