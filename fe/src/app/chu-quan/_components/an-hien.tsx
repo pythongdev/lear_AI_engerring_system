@@ -13,12 +13,15 @@ import { Button } from "@/components/ui/button";
 
 import type { Pha } from "./du-lieu-hom-nay";
 import { useTongQuan } from "./du-lieu-tong-quan";
-import { MO_SAN, PHAN_CUA_KHOI, SAU_KHOI, type MaKhoiLon } from "./mo-san";
+import { MO_SAN, PHAN_CUA_KHOI, SAU_KHOI } from "./mo-san";
 
-type Khung = { dangMo: (ma: string) => boolean; doi: (ma: string, mo: boolean) => void; toi: (ma: string, o?: string) => void; ngay: string | undefined; laChuQuan: boolean | undefined };
+/** Các khối của một trang theo thứ tự đọc, và phần gập của từng khối. Không truyền thì là sáu khối của Quản lý hôm nay; trang Tổng kết theo kỳ có bộ riêng (TKY-03). */
+export type BoKhoi = { khoi: readonly string[]; phan: Readonly<Record<string, readonly string[]>> };
+const BO_HOM_NAY: BoKhoi = { khoi: SAU_KHOI, phan: PHAN_CUA_KHOI };
+type Khung = { bo: BoKhoi; dangMo: (ma: string) => boolean; doi: (ma: string, mo: boolean) => void; toi: (ma: string, o?: string) => void; ngay: string | undefined; laChuQuan: boolean | undefined };
 const KhungCtx = createContext<Khung | null>(null);
 /** Khối lớn đang bọc quanh, và nó có đang hiện không. */
-const TrongKhoiCtx = createContext<{ ma: MaKhoiLon; hien: boolean } | null>(null);
+const TrongKhoiCtx = createContext<{ ma: string; hien: boolean } | null>(null);
 /** Mở khối, mở phần của một id rồi cuộn tới. `o`: bộ chọn của ô nhận con trỏ; không có thì tiêu đề nhận. */
 export const useToi = () => useContext(KhungCtx)!.toi;
 /** Ngày bán và vai do trang đưa xuống. Mỗi nơi tự nghe nguồn thì vẽ lại ở nhịp khác nhau, khối dựng sau sẽ đọc lại nguồn vừa đọc (HNG-02). */
@@ -35,13 +38,14 @@ const HINH: Record<string, LucideIcon> = {
   "nl-gap": ShoppingCart, "nl-them": Plus, "nl-du": CircleCheck, "nl-tien": Coins, "ng-mat": User, "ng-viec": ListChecks, "ng-cong": Coins, "ng-nhac": Send, "ng-hq": ChartNoAxesColumn,
   "ban-ban": Armchair, "ban-thu": Store, "ban-gio": Clock, "cuoi-dong": Moon, "cuoi-mai": Sun, "cuoi-ghi": Pencil,
   "ky-kenh": Store, "ky-mon": ChartNoAxesColumn, "ky-nguoi": User, "ky-nl": Box, "ky-ds": CircleCheck, "ky-dx": Lightbulb,
+  "nhin-nhip": ChartNoAxesColumn, "nhin-lai": Coins,
 };
 
-const khoiCua = (phan: string) => SAU_KHOI.find((k) => k === phan || PHAN_CUA_KHOI[k].includes(phan));
-/** Khối và phần phải mở để thấy được một neo; `null` là neo không thuộc sáu khối. */
-function duongToi(neo: string): { khoi: MaKhoiLon; phan: string | null } | null {
-  const khoi = khoiCua(neo) ?? (document.getElementById(neo)?.closest<HTMLElement>("[data-khoi]")?.dataset.khoi as MaKhoiLon | undefined);
-  return khoi ? { khoi, phan: PHAN_CUA_KHOI[khoi].includes(neo) ? neo : null } : null;
+const khoiCua = (bo: BoKhoi, phan: string) => bo.khoi.find((k) => k === phan || bo.phan[k]?.includes(phan));
+/** Khối và phần phải mở để thấy được một neo; `null` là neo không thuộc khối nào. */
+function duongToi(bo: BoKhoi, neo: string): { khoi: string; phan: string | null } | null {
+  const khoi = khoiCua(bo, neo) ?? (document.getElementById(neo)?.closest<HTMLElement>("[data-khoi]")?.dataset.khoi);
+  return khoi ? { khoi, phan: bo.phan[khoi]?.includes(neo) ? neo : null } : null;
 }
 
 /** Cuộn tới và đưa focus vào tiêu đề. Ngăn trượt đang đóng còn giữ focus và trả nó về nút cũ, nên đợi ngăn gỡ xong rồi mới tới. */
@@ -58,22 +62,24 @@ function denCho(ma: string, coFocus: boolean, o?: string, ngayLap = false) {
   ten.focus({ preventScroll: true });
 }
 
-export function KhungAnHien({ pha, daDoc, ngay, laChuQuan, children }: {
+export function KhungAnHien({ bo = BO_HOM_NAY, moSan, pha = null, daDoc, ngay, laChuQuan, children }: {
+  bo?: BoKhoi; /** Mở sẵn không theo lúc của ngày. */ moSan?: readonly string[];
   /** Lúc của ngày; `null` khi chưa đọc được ngày bán. */
-  pha: Pha | null;
+  pha?: Pha | null;
   /** Lượt đọc ngày bán đầu tiên đã xong, dù được hay lỗi. */
   daDoc: boolean;
   ngay: string | undefined; /** `undefined`: chưa biết vai. */ laChuQuan: boolean | undefined; children: ReactNode;
 }) {
   // Mở sẵn chỉ đặt một lần; khối người dùng đã tự bấm nằm ở `bam` và luôn thắng.
   const [san, setSan] = useState<ReadonlySet<string> | null>(null);
-  if (pha && !san) setSan(new Set(MO_SAN[pha]));
+  const macDinh = moSan ?? (pha && MO_SAN[pha]);
+  if (macDinh && !san) setSan(new Set(macDinh));
   const [bam, setBam] = useState<Record<string, boolean>>({});
   const [dich, setDich] = useState<{ ma: string; o?: string } | null>(null);
   const dangMo = (ma: string) => bam[ma] ?? san?.has(ma) ?? false;
   const doi = (ma: string, mo: boolean) => setBam((cu) => ({ ...cu, [ma]: mo }));
   function toi(ma: string, o?: string) {
-    const duong = duongToi(ma);
+    const duong = duongToi(bo, ma);
     if (!duong) return;
     setBam((cu) => ({ ...cu, [duong.khoi]: true, ...(duong.phan && { [duong.phan]: true }) }));
     setDich({ ma, o });
@@ -100,6 +106,7 @@ export function KhungAnHien({ pha, daDoc, ngay, laChuQuan, children }: {
     neoCho.current = neo;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- neo chỉ đọc được ở trình duyệt, và chỉ một lần
     toi(neo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- bộ khối của một trang không đổi, và chỉ tới neo một lần
   }, [daDoc]);
   // Khối phía trên đọc xong sau thì đẩy chỗ ấy đi, nên cuộn lại mỗi lần trang đổi chiều cao, tới khi người dùng chạm vào trang. Nghe chiều cao chứ
   // không nghe lượt đọc, vì lượt đọc báo xong trước khi khối kịp vẽ. Phần chỉ dựng sau khi đọc xong (#ky-ds) cũng tới lúc này mới nhận focus (HNG-10).
@@ -121,26 +128,26 @@ export function KhungAnHien({ pha, daDoc, ngay, laChuQuan, children }: {
   function batNeo(e: MouseEvent) {
     const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
     const neo = a?.getAttribute("href")?.slice(1);
-    if (!neo || e.ctrlKey || e.metaKey || e.shiftKey || !duongToi(neo)) return;
+    if (!neo || e.ctrlKey || e.metaKey || e.shiftKey || !duongToi(bo, neo)) return;
     e.preventDefault();
     toi(neo);
   }
 
-  return <KhungCtx.Provider value={{ dangMo, doi, toi, ngay, laChuQuan }}><div ref={than} className="space-y-4" onClick={batNeo}>{children}</div></KhungCtx.Provider>;
+  return <KhungCtx.Provider value={{ bo, dangMo, doi, toi, ngay, laChuQuan }}><div ref={than} className="space-y-4" onClick={batNeo}>{children}</div></KhungCtx.Provider>;
 }
 
 /** `luc`: nhãn lúc của ngày, đứng đây vì nhãn khối *Bán hàng* nhường cho bàn đợi lâu (HNG-05). */
 export function NutCaSauKhoi({ luc }: { luc?: ReactNode }) {
   const khung = useContext(KhungCtx)!;
-  const moHet = SAU_KHOI.every(khung.dangMo);
+  const cac = khung.bo.khoi, moHet = cac.every(khung.dangMo);
   const nut = useRef<HTMLButtonElement>(null);
   function bam() {
     if (moHet && document.activeElement?.closest("[data-khoi]")) nut.current?.focus({ preventScroll: true });
-    for (const k of SAU_KHOI) khung.doi(k, !moHet);
+    for (const k of cac) khung.doi(k, !moHet);
   }
   return <div className="flex items-center justify-between gap-2 max-sm:px-3">
     <span>{luc}</span>
-    <Button ref={nut} type="button" variant="outline" className="min-h-11" onClick={bam}>{moHet ? "Ẩn cả 6 khối" : "Hiện cả 6 khối"}</Button>
+    {cac.length > 1 && <Button ref={nut} type="button" variant="outline" className="min-h-11" onClick={bam}>{moHet ? "Ẩn" : "Hiện"} cả {cac.length} khối</Button>}
   </div>;
 }
 
@@ -173,7 +180,7 @@ function HangDau({ cap, Hinh, idTen, ten, nhan, tom, mo, doi, vung }: {
 
 /** Một trong sáu khối. `tomKhiAn`: tóm tắt nói lại điều thân đã có, nên chỉ hiện khi khối đang ẩn. */
 export function KhoiLon({ ma, cn: ten0, ten, nhan, tom, tomKhiAn = false, children }: {
-  ma: MaKhoiLon; /** Tên component ở bản mẫu. */ cn: string; ten: string; nhan?: ReactNode; tom?: ReactNode; tomKhiAn?: boolean; children: ReactNode;
+  ma: string; /** Tên component ở bản mẫu. */ cn: string; ten: string; nhan?: ReactNode; tom?: ReactNode; tomKhiAn?: boolean; children: ReactNode;
 }) {
   const khung = useContext(KhungCtx);
   const id = useId();

@@ -3,13 +3,14 @@
 // HNG-02: đầu trang và dải năm số dính khi cuộn, thêm nút mở Ghi nhanh. Đứng trong `KhungAnHien` vì dải mở khối.
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Pencil, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
 import { useToi } from "./an-hien";
 import { DaiNamSo } from "./dai-nam-so";
+import { useDinhDau } from "./dinh-dau";
 import { tenThu } from "./du-lieu-hom-nay";
 import { useTongQuan } from "./du-lieu-tong-quan";
 import { gioPhut, ngayDu } from "./khoi-ngay";
@@ -26,15 +27,7 @@ export function DauTrang({ ten }: { ten: string }) {
   const [dangDocLai, setDangDocLai] = useState(false);
   const khoaDocLai = useRef(false);
   const toi = useToi();
-  const dinh = useRef<HTMLDivElement>(null);
-  // Chỗ cuộn tới, và ô nhận focus bằng bàn phím, không được nằm sau phần dính: báo cho trình duyệt chiều cao thật của nó.
-  useEffect(() => {
-    const el = dinh.current, goc = document.documentElement;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => { goc.style.scrollPaddingTop = `${el.offsetHeight}px`; });
-    ro.observe(el);
-    return () => { ro.disconnect(); goc.style.scrollPaddingTop = ""; };
-  }, []);
+  const dinh = useDinhDau();
 
   async function docLai() {
     if (khoaDocLai.current) return;

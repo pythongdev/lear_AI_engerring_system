@@ -129,7 +129,12 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A4 — Mới dùng máy, kỳ chưa đủ ngày: nói *số có từ dd/mm* và *chưa có kỳ trước đủ ngày để so*. Test từng trạng thái: tải, lỗi, trống, một ngày.
 - A5 — Dòng của trang ở [khung FE][khung] §1, §2 viết lại. Ax-1, Ax-3.
 
-**Phiên.** L1 · Sonnet high, sau TKY-02. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau TKY-02. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** Khung bốn kỳ ở `_components/tong-ket.tsx`, khối ở `khoi-nhin-chung-ky.tsx`, đường đọc và cách viết số ở `du-lieu-tong-ket-dai.ts`; `KhungAnHien`, dải số và nút liền đoạn của Quản lý hôm nay nay nhận bộ khối khác để dùng chung.
+- A1–A4: `fe/src/app/chu-quan/tong-ket/ky-dai.test.tsx`, mỗi nhóm test mang mã của dòng Acceptance. Test của kỳ Ngày giữ nguyên.
+- A5 và Ax-3: chụp trang thật với 420 ngày số mồi ở 390 px sáng và tối, đo 320, 390, 1280 px: không cuộn ngang, nút từ 44 px, chữ chỉ 14 · 16 · 20 · 24 · 30 px. Ảnh nằm ngoài repo.
+- Khác bản mẫu, chọn của Claude: *Ba điều đáng chú ý* mới có hai điều nên tiêu đề là *Đáng chú ý*, điều thứ ba tới khi các khối sau có số; bỏ câu *bán 100.000 đ thì lãi…* vì màn không được nhân tiền, thay bằng phần trăm; hôm nay còn đang bán không bị gọi là ngày bán ít nhất; *Bán qua đâu* thuộc TKY-25.
 
 <a id="tky-04"></a>
 ## TKY-04 — Kỳ Ngày: lời lãi, so cùng thứ tuần trước, giờ đông, người làm, chuyện trong ngày

@@ -3,9 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 
+import { ChonLienDoan } from "./chon-lien-doan";
 import { phaTu } from "./du-lieu-hom-nay";
 import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-tong-ket-ky";
 import { useTongQuan } from "./du-lieu-tong-quan";
@@ -40,18 +40,11 @@ export function dongKy(ky: { from: string; to: string; days: number; previous_fr
   return `${nay} · so với ${khoang(ky.previous_from, ky.previous_to)}`;
 }
 
-// TQG-06: nút liền đoạn (bản thiết kế `BoChonKy`); vẫn `role="group"` + `aria-pressed` như BoChonLocCham. Phần kỳ ở cuối trang nên
-// đổi kỳ không cuộn lên đầu.
+// Phần kỳ ở cuối trang nên đổi kỳ không cuộn lên đầu.
 function BoChonKy({ period }: { period: SummaryPeriodCode }) {
   const router = useRouter();
-  return <div role="group" aria-label="Chọn kỳ tổng kết" className="grid w-full grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:w-90">
-    {cacKy.map((muc) => {
-      const chon = muc.period === period;
-      return <Button key={muc.ky} type="button" variant="ghost" aria-pressed={chon}
-        className={`min-h-11 font-semibold ${chon ? "bg-card text-foreground shadow-sm hover:bg-card dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary" : "text-muted-foreground"}`}
-        onClick={() => router.replace(`/chu-quan/hom-nay?ky=${muc.ky}`, { scroll: false })}>{muc.ten}</Button>;
-    })}
-  </div>;
+  return <ChonLienDoan nhan="Chọn kỳ tổng kết" cacMuc={cacKy.map((m) => ({ ma: m.ky, ten: m.ten }))} dangChon={cacKy.find((m) => m.period === period)!.ky}
+    chon={(ky) => router.replace(`/chu-quan/hom-nay?ky=${ky}`, { scroll: false })} />;
 }
 
 function NoiDungTongKetKy() {

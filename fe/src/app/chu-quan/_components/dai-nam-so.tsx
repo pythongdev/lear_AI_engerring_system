@@ -13,7 +13,7 @@ import { dinhDangSo } from "./khoi-doanh-thu-ky";
 import { nhomMua } from "./nguyen-lieu-ngay";
 import { useDiLam, useViecCuoiBuoi } from "./viec-cuoi-buoi";
 
-type O = { ma: string; ten: string; khoi: string; so: string; duoi: string; can?: boolean };
+export type O = { ma: string; ten: string; khoi: string; so: string; duoi: string; can?: boolean };
 
 function useNamO(): O[] {
   const tongQuan = useTongQuan(), { ngay, laChuQuan } = useNgayTrang(), pha = usePha();
@@ -41,12 +41,17 @@ function useNamO(): O[] {
 }
 
 export function DaiNamSo() {
+  return <DaiSo nhan="Năm số hôm nay, chạm để tới khối" ma="DaiNamSo" cacO={useNamO().map((o) => ({ ...o, doc: o.ma === "ban" && o.can ? "đơn, " : "" }))} />;
+}
+
+/** Dải số chung (TKY-03 dùng lại cho trang Tổng kết): mỗi ô một số, chạm thì tới `ma`. `doc`: chữ thêm cho trình đọc màn hình. */
+export function DaiSo({ nhan, ma, cacO }: { nhan: string; ma: string; cacO: (O & { doc?: string })[] }) {
   const toi = useToi();
   // Cột đều nhau, cột nào chữ dài hơn thì tự nới: ở 320 px không ô nào có số phải xuống dòng, chỉ câu *chưa đọc được* mới hai dòng.
-  return <nav aria-label="Năm số hôm nay, chạm để tới khối" data-component="DaiNamSo"
-    className="grid grid-cols-[repeat(5,minmax(min-content,1fr))] gap-1 pb-2 text-center tabular-nums max-sm:px-2 max-[349px]:gap-0.5 max-[349px]:px-1 sm:gap-2">
-    {useNamO().map((o) => <button key={o.ma} type="button" data-o={o.ma} data-can={o.can || undefined} onClick={() => toi(o.ma)}
-      aria-label={`${o.ten}: ${o.so === "–" ? "" : `${o.so}${o.ma === "ban" && o.can ? " đơn, " : " "}`}${o.duoi}, tới khối ${o.khoi}`}
+  return <nav aria-label={nhan} data-component={ma} style={{ gridTemplateColumns: `repeat(${cacO.length},minmax(min-content,1fr))` }}
+    className="grid gap-1 pb-2 text-center tabular-nums max-sm:px-2 max-[349px]:gap-0.5 max-[349px]:px-1 sm:gap-2">
+    {cacO.map((o) => <button key={o.ma} type="button" data-o={o.ma} data-can={o.can || undefined} onClick={() => toi(o.ma)}
+      aria-label={`${o.ten}: ${o.so === "–" ? "" : `${o.so} ${o.doc ?? ""}`}${o.duoi}, tới khối ${o.khoi}`}
       className={cn("min-h-20 min-w-0 rounded-lg border py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none",
         o.can ? "border-transparent bg-brand-soft text-brand-soft-foreground" : "bg-card active:bg-muted")}>
       <span className="block whitespace-nowrap">{o.ten}</span>
