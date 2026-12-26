@@ -26,12 +26,13 @@ import { KHOI_NGUYEN_LIEU } from "./khoi-doanh-thu-ky";
 import { ngayDu } from "./khoi-ngay";
 import { KhoiMonThich } from "./khoi-mon-ky";
 import { KhoiNhinChungKy, oNhinChung } from "./khoi-nhin-chung-ky";
+import { KhoiNhipKy } from "./khoi-nhip-ky";
 import { leChu, voTrang } from "./khung-trang";
 import { DanNguyenLieu, KhoiChuyenNgay, KhoiLaiNgay, KhoiNguoiLam, KhoiTienBan, oBan, oLai, oNguoi, useSoNgay } from "./so-mot-ngay";
 
 /** Bốn kỳ trên một trang (TKY-03, ADR-186 điểm 1): `?ky=` thiếu là kỳ ngày, giữ nguyên sổ một ngày đang có. Khung Ẩn/Hiện bọc ngoài cả bốn kỳ nên
  * đổi kỳ thì khối đang mở vẫn mở. Khối mới của lane TKY thêm vào `BO_KY`. */
-const BO_KY: BoKhoi = { khoi: ["nhin", "mon"], phan: { nhin: ["nhin-nhip", "nhin-lai"], mon: ["mon-ban", "mon-doi", "mon-ngon"] } };
+const BO_KY: BoKhoi = { khoi: ["nhin", "mon", "tt"], phan: { nhin: ["nhin-nhip", "nhin-lai"], mon: ["mon-ban", "mon-doi", "mon-ngon"], tt: ["tt-troi", "tt-thu", "tt-gio"] } };
 const BO_NGAY: BoKhoi = { khoi: ["ban", "lai", "ng", "ch"], phan: { ban: ["ban-mon", "ban-gio"], ng: ["ng-cong"], lai: ["nl-tien"], ch: ["ch-troi", "ch-sao", "ch-ghi"] } };
 const MO_SAN = ["nhin", "nhin-nhip", "ban", "ban-mon", "lai", "ng", "ch", "ch-troi"];
 
@@ -47,7 +48,7 @@ export function TrangTongKet() {
       <div className={leChu}><ChonLienDoan nhan="Chọn kỳ" cacMuc={CAC_KY} dangChon={ky} chon={(moi) => router.push(duongKy(moi, ngay))} /></div>
       {!dai ? <SoMotNgay ngay={ngay} loiNgayBan={chuaCoNgay} /> : chuaCoNgay
         ? <Alert role="alert"><AlertDescription>Không đọc được ngày bán hiện tại. Hãy thử lại.</AlertDescription></Alert>
-        : <><DongKyDai period={dai} ngay={ngay} /><HaiCot trai={<KhoiNhinChungKy period={dai} ngay={ngay} />} phai={<KhoiMonThich period={dai} ngay={ngay} />} /></>}
+        : <><DongKyDai period={dai} ngay={ngay} /><HaiCot trai={<KhoiNhinChungKy period={dai} ngay={ngay} />} phai={<><KhoiMonThich period={dai} ngay={ngay} /><KhoiNhipKy period={dai} ngay={ngay} /></>} /></>}
     </KhungAnHien>
   </div>;
 }

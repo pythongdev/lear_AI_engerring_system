@@ -41,6 +41,7 @@ const HINH: Record<string, LucideIcon> = {
   "ky-kenh": Store, "ky-mon": ChartNoAxesColumn, "ky-nguoi": User, "ky-nl": Box, "ky-ds": CircleCheck, "ky-dx": Lightbulb,
   "nhin-nhip": ChartNoAxesColumn, "nhin-lai": Coins,
   "mon-ban": List, "mon-doi": ArrowUpDown, "mon-ngon": Heart,
+  "tt-troi": Sun, "tt-thu": ChartNoAxesColumn, "tt-gio": Clock,
 };
 
 const khoiCua = (bo: BoKhoi, phan: string) => bo.khoi.find((k) => k === phan || bo.phan[k]?.includes(phan));

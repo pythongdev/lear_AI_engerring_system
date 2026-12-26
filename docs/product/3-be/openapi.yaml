@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.145.0
+  version: 0.146.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1647,6 +1647,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OwnerPeriodDishes'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-periods/rhythm:
+    get:
+      operationId: getOwnerPeriodRhythm
+      tags: [tongket]
+      summary: Chủ quán đọc thời tiết, thứ và giờ của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 6).
+      description: >-
+        Tính trên khoảng `sample`, có thể khác khoảng của kỳ: kỳ tuần lấy 28 ngày gần nhất; hôm nay chưa tới 11:00 thì đứng ngoài. Ngày nghỉ
+        không tính. Thời tiết so với trung bình các ngày cùng thứ trong khoảng. Giờ là giờ gọi món, cùng tập đơn với nhịp trong ngày. Kiểm
+        tham số như /owner-periods/overview.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            $ref: '#/components/schemas/OwnerPeriodCode'
+        - in: query
+          name: date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công; khoảng chưa có ngày bán nào thì weather rỗng, bảy thứ không có số.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodRhythm'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -9818,6 +9851,127 @@ components:
           description: Chỉ món đang có người lưu hay có bàn gọi lại; nhiều người lưu trước.
           items:
             $ref: '#/components/schemas/OwnerPeriodDishLike'
+        read_at:
+          type: string
+          format: date-time
+    OwnerPeriodSample:
+      type: object
+      description: Khoảng ngày thật sự dùng để tính; from sau to khi chưa có ngày nào xong giờ bán.
+      required: [from, to, sale_days, days_without_weather, min_weather_days]
+      properties:
+        from:
+          $ref: '#/components/schemas/SaleDate'
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        sale_days:
+          type: integer
+          format: int64
+        days_without_weather:
+          type: integer
+          format: int64
+          description: Ngày bán chưa ai ghi thời tiết; đã ghi mà không chọn ô nào thì không tính vào đây.
+        min_weather_days:
+          type: integer
+          format: int64
+          description: Số ngày tối thiểu của một loại thời tiết để ra kết luận.
+    OwnerPeriodWeather:
+      type: object
+      description: Một loại thời tiết. Một ngày có thể vừa mưa vừa rét. Dưới min_weather_days thì ba số sau days là null.
+      required: [code, days, revenue_per_day_vnd, revenue_percent, delivery_percent]
+      properties:
+        code:
+          type: string
+          enum: [nang, mua, ret, nom, gio_to]
+        days:
+          type: integer
+          format: int64
+        revenue_per_day_vnd:
+          type: [integer, 'null']
+          format: int64
+        revenue_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Tiền bán lệch bao nhiêu so với trung bình các ngày cùng thứ.
+        delivery_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Số đơn giao lệch bao nhiêu, cùng cách so; null khi các thứ ấy không có đơn giao nào.
+    OwnerPeriodWeekday:
+      type: object
+      required: [weekday, days, revenue_per_day_vnd, orders]
+      properties:
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: 1 là thứ Hai, 7 là Chủ nhật.
+        days:
+          type: integer
+          format: int64
+        revenue_per_day_vnd:
+          type: [integer, 'null']
+          format: int64
+        orders:
+          type: array
+          description: Số đơn trung bình mỗi nửa giờ theo slot_starts, làm tròn; rỗng khi khoảng không có ngày bán nào vào thứ ấy.
+          items:
+            type: integer
+            format: int64
+    OwnerPeriodBusiestSlot:
+      type: object
+      required: [weekday, start, orders]
+      properties:
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+        start:
+          type: string
+          description: Giờ đầu của ô, ví dụ "07:30".
+        orders:
+          type: integer
+          format: int64
+    OwnerPeriodRhythm:
+      type: object
+      required: [period, sample, weather, weekdays, slot_starts, busiest_weekday, busiest_slot, peak_from, peak_to, quiet_from, read_at]
+      properties:
+        period:
+          $ref: '#/components/schemas/OwnerPeriodHead'
+        sample:
+          $ref: '#/components/schemas/OwnerPeriodSample'
+        weather:
+          type: array
+          description: Chỉ loại có ít nhất một ngày.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodWeather'
+        weekdays:
+          type: array
+          description: Đủ bảy thứ, thứ Hai trước.
+          minItems: 7
+          maxItems: 7
+          items:
+            $ref: '#/components/schemas/OwnerPeriodWeekday'
+        slot_starts:
+          type: array
+          description: Giờ đầu của mười ô nửa giờ, 06:00 tới 10:30.
+          items:
+            type: string
+        busiest_weekday:
+          type: [integer, 'null']
+          description: Thứ bán nhiều tiền nhất một ngày.
+        busiest_slot:
+          description: Ô đông nhất; null khi khoảng chưa có đơn nào.
+          anyOf:
+            - $ref: '#/components/schemas/OwnerPeriodBusiestSlot'
+            - type: 'null'
+        peak_from:
+          type: [string, 'null']
+          description: Lúc đông của cả khoảng, cùng luật với nhịp trong ngày.
+        peak_to:
+          type: [string, 'null']
+        quiet_from:
+          type: [string, 'null']
+          description: Từ giờ này số đơn còn chưa tới nửa lúc đông nhất.
         read_at:
           type: string
           format: date-time

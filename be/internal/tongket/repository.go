@@ -164,3 +164,27 @@ func (r repository) docMonDauHieu(ctx context.Context, from, to string) ([]DauHi
 	}
 	return out, err
 }
+
+func (r repository) docGiaoKy(ctx context.Context, from, to string) (map[string]int64, error) {
+	rows, err := r.q.DocGiaoKy(ctx, sqlcgen.DocGiaoKyParams{Column1: from, Column2: to})
+	out := make(map[string]int64, len(rows))
+	for _, d := range rows {
+		out[d.Ngay] = d.SoDon
+	}
+	return out, err
+}
+
+type oGioKy struct {
+	ngay string
+	o    int32
+	so   int64
+}
+
+func (r repository) docGioKy(ctx context.Context, from, to string) ([]oGioKy, error) {
+	rows, err := r.q.DocGioKy(ctx, sqlcgen.DocGioKyParams{Column1: from, Column2: to})
+	out := make([]oGioKy, 0, len(rows))
+	for _, d := range rows {
+		out = append(out, oGioKy{ngay: d.Ngay, o: d.OGio, so: d.SoDon})
+	}
+	return out, err
+}

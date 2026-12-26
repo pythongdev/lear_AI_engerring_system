@@ -808,6 +808,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-periods/rhythm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc thời tiết, thứ và giờ của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 6).
+         * @description Tính trên khoảng `sample`, có thể khác khoảng của kỳ: kỳ tuần lấy 28 ngày gần nhất; hôm nay chưa tới 11:00 thì đứng ngoài. Ngày nghỉ không tính. Thời tiết so với trung bình các ngày cùng thứ trong khoảng. Giờ là giờ gọi món, cùng tập đơn với nhịp trong ngày. Kiểm tham số như /owner-periods/overview.
+         */
+        get: operations["getOwnerPeriodRhythm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/owner-period-summary": {
         parameters: {
             query?: never;
@@ -5321,6 +5341,80 @@ export interface components {
             /** Format: date-time */
             read_at: string;
         };
+        /** @description Khoảng ngày thật sự dùng để tính; from sau to khi chưa có ngày nào xong giờ bán. */
+        OwnerPeriodSample: {
+            from: components["schemas"]["SaleDate"];
+            to: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            sale_days: number;
+            /**
+             * Format: int64
+             * @description Ngày bán chưa ai ghi thời tiết; đã ghi mà không chọn ô nào thì không tính vào đây.
+             */
+            days_without_weather: number;
+            /**
+             * Format: int64
+             * @description Số ngày tối thiểu của một loại thời tiết để ra kết luận.
+             */
+            min_weather_days: number;
+        };
+        /** @description Một loại thời tiết. Một ngày có thể vừa mưa vừa rét. Dưới min_weather_days thì ba số sau days là null. */
+        OwnerPeriodWeather: {
+            /** @enum {string} */
+            code: "nang" | "mua" | "ret" | "nom" | "gio_to";
+            /** Format: int64 */
+            days: number;
+            /** Format: int64 */
+            revenue_per_day_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Tiền bán lệch bao nhiêu so với trung bình các ngày cùng thứ.
+             */
+            revenue_percent: number | null;
+            /**
+             * Format: int64
+             * @description Số đơn giao lệch bao nhiêu, cùng cách so; null khi các thứ ấy không có đơn giao nào.
+             */
+            delivery_percent: number | null;
+        };
+        OwnerPeriodWeekday: {
+            /** @description 1 là thứ Hai, 7 là Chủ nhật. */
+            weekday: number;
+            /** Format: int64 */
+            days: number;
+            /** Format: int64 */
+            revenue_per_day_vnd: number | null;
+            /** @description Số đơn trung bình mỗi nửa giờ theo slot_starts, làm tròn; rỗng khi khoảng không có ngày bán nào vào thứ ấy. */
+            orders: number[];
+        };
+        OwnerPeriodBusiestSlot: {
+            weekday: number;
+            /** @description Giờ đầu của ô, ví dụ "07:30". */
+            start: string;
+            /** Format: int64 */
+            orders: number;
+        };
+        OwnerPeriodRhythm: {
+            period: components["schemas"]["OwnerPeriodHead"];
+            sample: components["schemas"]["OwnerPeriodSample"];
+            /** @description Chỉ loại có ít nhất một ngày. */
+            weather: components["schemas"]["OwnerPeriodWeather"][];
+            /** @description Đủ bảy thứ, thứ Hai trước. */
+            weekdays: components["schemas"]["OwnerPeriodWeekday"][];
+            /** @description Giờ đầu của mười ô nửa giờ, 06:00 tới 10:30. */
+            slot_starts: string[];
+            /** @description Thứ bán nhiều tiền nhất một ngày. */
+            busiest_weekday: number | null;
+            /** @description Ô đông nhất; null khi khoảng chưa có đơn nào. */
+            busiest_slot: components["schemas"]["OwnerPeriodBusiestSlot"] | null;
+            /** @description Lúc đông của cả khoảng, cùng luật với nhịp trong ngày. */
+            peak_from: string | null;
+            peak_to: string | null;
+            /** @description Từ giờ này số đơn còn chưa tới nửa lúc đông nhất. */
+            quiet_from: string | null;
+            /** Format: date-time */
+            read_at: string;
+        };
         OwnerPeriodOverview: {
             period: components["schemas"]["OwnerPeriodHead"];
             current: components["schemas"]["OwnerPeriodNumbers"];
@@ -9737,6 +9831,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerPeriodDishes"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerPeriodRhythm: {
+        parameters: {
+            query: {
+                period: components["schemas"]["OwnerPeriodCode"];
+                date: components["schemas"]["SaleDate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công; khoảng chưa có ngày bán nào thì weather rỗng, bảy thứ không có số. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPeriodRhythm"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -17055,6 +17181,7 @@ export const ownerPeriodChangeBasisValues: ReadonlyArray<FlattenedDeepRequired<c
 export const ownerPeriodChannelChangeGroup_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodChannelChange"]["group_code"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
 export const ownerPeriodDishMovementValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodDish"]["movement"]> = ["up", "down", "flat", "new", "stopped", "not_sold_before", "no_base"];
 export const ownerPeriodDishLikeKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodDishLike"]["kind"]> = ["combo", "item"];
+export const ownerPeriodWeatherCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodWeather"]["code"]> = ["nang", "mua", "ret", "nom", "gio_to"];
 export const dayProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProposal"]["rule_code"]> = ["N1", "N2", "N3", "N4", "N5", "N6", "N7"];
 export const tableProgressRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableProgressRound"]["status"]> = ["awaiting_counter", "in_kitchen", "kitchen_done"];
 export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceBoardSession"]["service_group"]> = ["serving", "waiting", "no_order"];

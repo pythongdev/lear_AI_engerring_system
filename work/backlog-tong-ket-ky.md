@@ -193,7 +193,11 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A2 — Trung bình theo thứ và lưới thứ × nửa giờ 06:00–11:00. Kỳ tuần lấy 28 ngày, trang ghi rõ. Số ngày chưa ghi thời tiết hiện ra.
 - A3 — Lưới là bảng có tiêu đề hàng, cột; đọc được khi không thấy màu. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-05. **Nhận việc.**
+**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-05. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** `GET /owner-periods/rhythm` (hợp đồng 0.146.0), code `be/internal/tongket/nhip_ky.go`, khối `fe/src/app/chu-quan/_components/khoi-nhip-ky.tsx`.
+- A1 → `TestI014_ThoiTietSoNgayCungThu` (mưa toàn thứ Hai lệch 0, hai ngày rét `null`). A2 → `TestI014_ThuVaGioDong`, `TestI014_KhoangNhip`, `TestI014_NhipKyDocDungSo`. A3 và phần màn → `fe/src/app/chu-quan/tong-ket/nhip-ky.test.tsx`; chụp 390 sáng tối, đo 320, 390, 1280 đạt. Kỳ năm đọc 55 ms trên hai năm số.
+- **Chọn của Claude:** lệch là tổng thật của các ngày ấy so với tổng nếu ngày nào cũng bán bằng trung bình thứ của nó, nên thứ đông nặng hơn thứ vắng; bản mẫu lấy trung bình các phần trăm. Hôm nay chưa tới 11:00 thì đứng ngoài, vì nửa buổi kéo thứ ấy xuống. Lúc đông, lúc vắng dùng đúng luật ADR-165 của nhịp trong ngày, thay cho mốc 07:00 và 09:00 viết sẵn ở bản mẫu.
 
 <a id="tky-07"></a>
 ## TKY-07 — *Nguyên liệu* của kỳ

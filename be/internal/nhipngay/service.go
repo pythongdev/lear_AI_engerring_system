@@ -122,7 +122,7 @@ func tinhNhipNgay(d time.Time, rows []oDem, readAt time.Time) NhipNgay {
 		}
 	}
 
-	peakFrom, peakTo, quietFrom := khoangDong(tong)
+	peakFrom, peakTo, quietFrom := KhoangDong(tong)
 	return NhipNgay{
 		SaleDate:    d.Format("2006-01-02"),
 		SampleDates: sampleDates,
@@ -145,12 +145,12 @@ func (n *NhipNgay) themChinhNgay(d time.Time, tong [10]int64) {
 		}
 	}
 	if !n.ReadAt.Before(moCua.Add(5 * time.Hour)) {
-		n.DayPeakFrom, n.DayPeakTo, n.DayQuietFrom = khoangDong(tong)
+		n.DayPeakFrom, n.DayPeakTo, n.DayQuietFrom = KhoangDong(tong)
 	}
 }
 
-// khoangDong tính Đông nhất và Vắng từ trên tổng đơn mười ô (ADR-165 điểm 5–6); không đơn nào thì cả ba nil.
-func khoangDong(tong [10]int64) (peakFrom, peakTo, quietFrom *string) {
+// KhoangDong tính Đông nhất và Vắng từ trên tổng đơn mười ô (ADR-165 điểm 5–6); không đơn nào thì cả ba nil.
+func KhoangDong(tong [10]int64) (peakFrom, peakTo, quietFrom *string) {
 	var maxVal int64
 	peakIdx := -1
 	for i := 0; i < 10; i++ {
@@ -182,3 +182,9 @@ func khoangDong(tong [10]int64) (peakFrom, peakTo, quietFrom *string) {
 	}
 	return peakFrom, peakTo, quietFrom
 }
+
+// CacO là giờ đầu của mười ô nửa giờ trong giờ bán.
+func CacO() []string { return append([]string{}, oGioDau[:]...) }
+
+// HetGioBan nói mốc ấy đã qua 11:00 của ngày bán chưa.
+func HetGioBan(moc time.Time) bool { return moc.In(shopLoc).Hour() >= 11 }
