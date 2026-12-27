@@ -6,7 +6,6 @@ import (
 	"slices"
 	"time"
 
-	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/nhipngay"
 	"github.com/jackc/pgx/v5"
@@ -84,7 +83,7 @@ func (s *Service) DocNhipKy(ctx context.Context, nguoi int64, period, date strin
 	if err = KiemKy(period, date); err != nil {
 		return out, err
 	}
-	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
+	err = docChuQuan(ctx, s.pool, nguoi, func(tx pgx.Tx) error {
 		moc, e := ngayban.DongHo(ctx, tx)
 		if e == nil {
 			out, e = docNhipKy(ctx, tx, moc, period, date)

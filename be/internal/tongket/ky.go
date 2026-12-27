@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"banhcuon/be/internal/apierr"
-	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/ket"
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/nguyenlieu"
@@ -139,7 +138,7 @@ func (s *Service) DocKy(ctx context.Context, nguoi int64, period string) (out Pe
 	}
 	var soNguyenLieu []SoNguyenLieuKy
 	var ngayNguoiLam []NgayNguoiLam
-	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
+	err = docChuQuan(ctx, s.pool, nguoi, func(tx pgx.Tx) error {
 		moc, e := ngayban.DongHo(ctx, tx)
 		if e != nil {
 			return e

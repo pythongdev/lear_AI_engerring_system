@@ -5,7 +5,7 @@
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import {
-  Armchair, Box, ChartNoAxesColumn, ChevronDown, CircleCheck, Clock, Coins, Lightbulb, ListChecks, Moon, Pencil, Plus, Send, ShoppingCart, Store, Sun, User, type LucideIcon, ArrowUpDown, Heart, List, RotateCcw, Star, History, Settings, BookOpen, Wrench,
+  Armchair, Box, ChartNoAxesColumn, ChevronDown, CircleCheck, Clock, Coins, Lightbulb, ListChecks, Moon, Pencil, Plus, Send, ShoppingCart, Store, Sun, User, type LucideIcon, ArrowUpDown, Heart, List, RotateCcw, Star, History, Settings, BookOpen, Wrench, Truck,
 } from "lucide-react";
 import { cn } from "cn";
 
@@ -46,6 +46,7 @@ const HINH: Record<string, LucideIcon> = {
   "nl-dung": Box, "nl-gia": ArrowUpDown, "nl-mua": Coins,
   "vh-vuong": Settings, "vh-so": History, "vh-nep": CircleCheck,
   "bh-sua": Wrench, "bh-bai": BookOpen, "bh-ghi": Pencil,
+  "mr-dk": CircleCheck, "mr-giao": Truck, "mr-mon": Plus, "mr-gio": Clock, "mr-hai": Store,
 };
 
 const khoiCua = (bo: BoKhoi, phan: string) => bo.khoi.find((k) => k === phan || bo.phan[k]?.includes(phan));

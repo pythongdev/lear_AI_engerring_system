@@ -189,6 +189,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `GET /owner-periods/customers` | `chu_quan` | ADR-186 điểm 2, 8; TKY-08; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc số máy để gộp người, chỉ trả con số |
 | `GET /owner-periods/operations` | `chu_quan` | ADR-186 điểm 5; TKY-11; chỉ đọc, `authz.Read` với `authz.NeedOwner`; không mang tên người |
 | `GET /owner-periods/fixes` | `chu_quan` | ADR-186 điểm 7; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner`; không mang tên người |
+| `GET /owner-periods/expansion` | `chu_quan` | ADR-186 điểm 6, 7; TKY-15; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc mức mỗi giờ, chỉ trả mức cao nhất, không tên người |
 | `GET /improvement-trials` | `chu_quan` | ADR-186 điểm 9; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
 | `hoptin/quay_gui` | `quay` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `hoptin/gui_ve_quay` | `nguoi_quan` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |

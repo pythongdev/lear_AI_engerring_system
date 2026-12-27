@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"banhcuon/be/internal/apierr"
-	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/ngayban"
 	"github.com/jackc/pgx/v5"
 )
@@ -209,7 +208,7 @@ func (s *Service) DocNhinChung(ctx context.Context, nguoi int64, period, date st
 		return out, err
 	}
 	var lai, laiTruoc []DayProfit
-	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
+	err = docChuQuan(ctx, s.pool, nguoi, func(tx pgx.Tx) error {
 		var e error
 		if out.ReadAt, e = ngayban.DongHo(ctx, tx); e != nil {
 			return e

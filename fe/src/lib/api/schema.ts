@@ -908,6 +908,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-periods/expansion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc có nên mở rộng chưa theo tháng hay năm chứa một ngày (ADR-186 điểm 6, 7).
+         * @description Năm điều kiện của chủ quán, mỗi điều đạt, chưa hoặc chưa đủ số, và số làm chứng cho bốn hướng. Kỳ tuần bị từ chối với invalid_request, field period, vì một tuần chưa đủ để quyết. Không mang tên hay mã người. Các tham số khác kiểm như /owner-periods/overview.
+         */
+        get: operations["getOwnerPeriodExpansion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/improvement-trials": {
         parameters: {
             query?: never;
@@ -5832,6 +5852,173 @@ export interface components {
             /** Format: date-time */
             read_at: string;
         };
+        OwnerPeriodExpansion: {
+            period: components["schemas"]["OwnerPeriodHead"];
+            rules: components["schemas"]["ExpansionRules"];
+            /** @description Đã có ba tháng trọn tính tới cuối kỳ đang xem. */
+            enough_months: boolean;
+            /** @description Ngày máy có đủ ba tháng trọn; null khi chưa có số nào. */
+            ready_from: string | null;
+            /**
+             * @description ready là đạt cả năm; almost là đạt ít nhất ba và có điều chắc là chưa; not_yet là chắc không đạt nổi ba; incomplete là thiếu số nên chưa nói được.
+             * @enum {string|null}
+             */
+            verdict: "ready" | "almost" | "not_yet" | "incomplete" | null;
+            /** Format: int64 */
+            met_count: number | null;
+            conditions: components["schemas"]["ExpansionConditions"] | null;
+            options: components["schemas"]["ExpansionOptions"] | null;
+            /** Format: date-time */
+            read_at: string;
+        };
+        /**
+         * @description unknown khi số còn thiếu có thể đổi kết luận.
+         * @enum {string}
+         */
+        ExpansionStatus: "met" | "not_met" | "unknown";
+        ExpansionRules: {
+            /** Format: int64 */
+            full_day_percent: number;
+            /** Format: int64 */
+            profit_percent: number;
+            /** Format: int64 */
+            profit_months: number;
+            /** Format: int64 */
+            smooth_of_ten: number;
+            /** Format: int64 */
+            wait_minutes: number;
+        };
+        /** @description Tính trên những ngày đã bán xong của kỳ; riêng lãi tính trên ba tháng trọn gần nhất. */
+        ExpansionConditions: {
+            full_tables: components["schemas"]["ExpansionFullTables"];
+            profit: components["schemas"]["ExpansionProfit"];
+            smooth: components["schemas"]["ExpansionSmooth"];
+            short_handed: components["schemas"]["ExpansionShortHanded"];
+            returning: components["schemas"]["ExpansionReturning"];
+        };
+        ExpansionFullTables: {
+            status: components["schemas"]["ExpansionStatus"];
+            /** Format: int64 */
+            days: number;
+            /**
+             * Format: int64
+             * @description Ngày có lúc mọi bàn của ngày ấy cùng có khách.
+             */
+            full_days: number;
+            /**
+             * Format: int64
+             * @description Ngày có phiên nhập bù không rõ giờ ngồi, đủ làm đổi kết quả, hay ngày chưa khai bàn nào.
+             */
+            unknown_days: number;
+            /**
+             * Format: int64
+             * @description Số bàn nhiều nhất trong các ngày của kỳ.
+             */
+            table_count: number;
+        };
+        ExpansionProfit: {
+            status: components["schemas"]["ExpansionStatus"];
+            months: components["schemas"]["ExpansionProfitMonth"][];
+            /** @description Loại chi theo tháng đã trừ đủ ở cả ba tháng. */
+            deducted_names: string[];
+            /** @description Loại chi theo tháng còn tháng chưa có số. */
+            missing_names: string[];
+            /** @description Khoản còn thiếu số ở ít nhất một tháng; cả tháng 0 đồng là chưa ghi. */
+            missing_codes: ("supplies" | "wages")[];
+        };
+        ExpansionProfitMonth: {
+            /** @description Ngày đầu tháng. */
+            month: string;
+            /** Format: int64 */
+            profit_percent: number | null;
+            /** @enum {string|null} */
+            profit_status: "final" | "provisional" | "missing" | null;
+        };
+        ExpansionSmooth: {
+            status: components["schemas"]["ExpansionStatus"];
+            /** Format: int64 */
+            days: number;
+            /** Format: int64 */
+            smooth_days: number;
+            /** Format: int64 */
+            incomplete_days: number;
+        };
+        ExpansionShortHanded: {
+            status: components["schemas"]["ExpansionStatus"];
+            /** Format: int64 */
+            short_handed_days: number;
+            /** @description Phút chờ trung bình giờ đông của những ngày thiếu người, đúng một số lẻ. */
+            peak_wait_minutes: string | null;
+        };
+        ExpansionReturning: {
+            status: components["schemas"]["ExpansionStatus"];
+            /** Format: int64 */
+            percent: number | null;
+            /** Format: int64 */
+            previous_percent: number | null;
+        };
+        /** @description Số làm chứng cho bốn hướng, tính trên những ngày đã bán xong của kỳ. */
+        ExpansionOptions: {
+            delivery: components["schemas"]["ExpansionDelivery"];
+            add_on: components["schemas"]["ExpansionAddOn"];
+            more_hours: components["schemas"]["ExpansionMoreHours"];
+            second_shop: components["schemas"]["ExpansionSecondShop"];
+        };
+        /** @description Giao cả trong khung giờ đang phải hẹn lại. Tiền chưa gồm xăng xe. */
+        ExpansionDelivery: {
+            late_from: string;
+            /** @description Không gồm mốc này. */
+            late_to: string;
+            /** Format: int64 */
+            hours: number;
+            /** Format: int64 */
+            late_orders: number;
+            late_orders_per_day: string | null;
+            /** Format: int64 */
+            per_order_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Một đơn giao sau khi trừ nguyên liệu theo phần nguyên liệu của cả kỳ; null khi nguyên liệu chưa đủ số.
+             */
+            margin_per_order_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Mức mỗi giờ cao nhất đang có hiệu lực; null khi chưa đặt mức nào.
+             */
+            hourly_rate_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Tiền công một người trong cả khung giờ.
+             */
+            person_cost_vnd: number | null;
+            /** Format: int64 */
+            break_even_orders: number | null;
+        };
+        ExpansionAddOn: {
+            /** Format: int64 */
+            per_order_vnd: number | null;
+            orders_per_day: string | null;
+            /** @description Số món thêm mỗi ngày nếu cứ mười đơn có một đơn gọi thêm một món. */
+            extra_dishes_per_day: string | null;
+        };
+        ExpansionMoreHours: {
+            peak_start: string | null;
+            /** @description Đơn trung bình của nửa giờ đông nhất. */
+            peak_orders: string | null;
+            last_start: string;
+            last_orders: string | null;
+            /** @description Nửa giờ cuối chưa bằng nửa lúc đông nhất. */
+            late_morning_quiet: boolean;
+        };
+        ExpansionSecondShop: {
+            /**
+             * Format: int64
+             * @description null khi kỳ còn khoản chưa có số.
+             */
+            profit_per_day_vnd: number | null;
+            /** @enum {string|null} */
+            profit_status: "final" | "provisional" | "missing" | null;
+        };
         ImprovementTrialInput: {
             body: string;
             metric_code: components["schemas"]["ImprovementMetric"];
@@ -10574,6 +10761,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerPeriodFixes"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerPeriodExpansion: {
+        parameters: {
+            query: {
+                period: "month" | "year";
+                date: components["schemas"]["SaleDate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công; chưa đủ ba tháng trọn thì enough_months là false và năm điều kiện, bốn hướng là null. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPeriodExpansion"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -17970,6 +18189,7 @@ type ReadonlyArray<T> = [
 ] extends [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
+export const pathsOwnerPeriodsExpansionGetParametersQueryPeriodValues: ReadonlyArray<FlattenedDeepRequired<paths>["/owner-periods/expansion"]["get"]["parameters"]["query"]["period"]> = ["month", "year"];
 export const pathsAccountsGetParametersQueryStatusValues: ReadonlyArray<FlattenedDeepRequired<paths>["/accounts"]["get"]["parameters"]["query"]["status"]> = ["cho_duyet", "hoat_dong", "khoa", "tu_choi"];
 export const pathsStaffReviewsGetParametersQueryPeriod_codeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/staff-reviews"]["get"]["parameters"]["query"]["period_code"]> = ["day", "week", "month"];
 export const pathsHealthzGetResponses200ContentApplicationJsonStatusValues: ReadonlyArray<FlattenedDeepRequired<paths>["/healthz"]["get"]["responses"]["200"]["content"]["application/json"]["status"]> = ["ok"];
@@ -17998,6 +18218,8 @@ export const ownerPeriodWeatherCodeValues: ReadonlyArray<FlattenedDeepRequired<c
 export const ownerPeriodCustomerGroupCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCustomerGroup"]["code"]> = ["weekday_quick", "table_other", "delivery", "pickup", "weekend_big_table", "big_preorder"];
 export const improvementMetricValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementMetric"]> = ["peak_wait", "long_wait_tables", "revenue", "delivery_orders", "supplies_percent", "dish_quantity", "unreconciled_days"];
 export const improvementFixCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementFixCode"]> = ["waiting", "supply_price", "short_handed", "dish_down", "cash"];
+export const expansionStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ExpansionStatus"]> = ["met", "not_met", "unknown"];
+export const expansionProfitMissing_codesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ExpansionProfit"]["missing_codes"]> = ["supplies", "wages"];
 export const improvementResultOutcomeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementResult"]["outcome"]> = ["trying", "better", "same", "worse"];
 export const ownerPeriodOperationsHabitsCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodOperations"]["habits"]["code"]> = ["minimum_set", "enough_workers", "supplies_used", "wages", "weather", "cash"];
 export const ownerPeriodConditionCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCondition"]["code"]> = ["workers", "waiting", "cancellations", "refunds", "wrong_makes", "intake_pauses", "cash"];

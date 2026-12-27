@@ -280,3 +280,22 @@ func (r repository) docVanHanhNgay(ctx context.Context, from, to string) (map[st
 	}
 	return out, nil
 }
+
+func (r repository) docKinBan(ctx context.Context, from, to string) (map[string]ngayKinBan, error) {
+	rows, err := r.q.DocKinBan(ctx, sqlcgen.DocKinBanParams{Column1: from, Column2: to})
+	out := make(map[string]ngayKinBan, len(rows))
+	for _, x := range rows {
+		out[x.SaleDate] = ngayKinBan{soBan: x.SoBan, dongNhat: x.DongNhat, khongRo: x.SoKhongRo}
+	}
+	return out, err
+}
+
+func (r repository) docMucGioCao(ctx context.Context, ngay string) (int64, error) {
+	return r.q.DocMucGioCao(ctx, ngay)
+}
+
+// lapKeHoachRieng có hiệu lực tới hết giao dịch; lý do ở docChuQuan.
+func (r repository) lapKeHoachRieng(ctx context.Context) error {
+	_, err := r.q.LapKeHoachRieng(ctx)
+	return err
+}

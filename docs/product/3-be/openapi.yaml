@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.151.0
+  version: 0.152.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1808,6 +1808,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OwnerPeriodFixes'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-periods/expansion:
+    get:
+      operationId: getOwnerPeriodExpansion
+      tags: [tongket]
+      summary: Chủ quán đọc có nên mở rộng chưa theo tháng hay năm chứa một ngày (ADR-186 điểm 6, 7).
+      description: >-
+        Năm điều kiện của chủ quán, mỗi điều đạt, chưa hoặc chưa đủ số, và số làm chứng cho bốn hướng. Kỳ tuần bị từ chối với invalid_request, field
+        period, vì một tuần chưa đủ để quyết. Không mang tên hay mã người. Các tham số khác kiểm như /owner-periods/overview.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            type: string
+            enum: [month, year]
+        - in: query
+          name: date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công; chưa đủ ba tháng trọn thì enough_months là false và năm điều kiện, bốn hướng là null.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodExpansion'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -10598,6 +10631,263 @@ components:
         read_at:
           type: string
           format: date-time
+    OwnerPeriodExpansion:
+      type: object
+      required: [period, rules, enough_months, ready_from, verdict, met_count, conditions, options, read_at]
+      properties:
+        period:
+          $ref: '#/components/schemas/OwnerPeriodHead'
+        rules:
+          $ref: '#/components/schemas/ExpansionRules'
+        enough_months:
+          type: boolean
+          description: Đã có ba tháng trọn tính tới cuối kỳ đang xem.
+        ready_from:
+          type: [string, 'null']
+          description: Ngày máy có đủ ba tháng trọn; null khi chưa có số nào.
+        verdict:
+          type: [string, 'null']
+          enum: [ready, almost, not_yet, incomplete, null]
+          description: ready là đạt cả năm; almost là đạt ít nhất ba và có điều chắc là chưa; not_yet là chắc không đạt nổi ba; incomplete là thiếu số nên chưa nói được.
+        met_count:
+          type: [integer, 'null']
+          format: int64
+        conditions:
+          oneOf:
+            - $ref: '#/components/schemas/ExpansionConditions'
+            - type: 'null'
+        options:
+          oneOf:
+            - $ref: '#/components/schemas/ExpansionOptions'
+            - type: 'null'
+        read_at:
+          type: string
+          format: date-time
+    ExpansionStatus:
+      type: string
+      enum: [met, not_met, unknown]
+      description: unknown khi số còn thiếu có thể đổi kết luận.
+    ExpansionRules:
+      type: object
+      required: [full_day_percent, profit_percent, profit_months, smooth_of_ten, wait_minutes]
+      properties:
+        full_day_percent:
+          type: integer
+          format: int64
+        profit_percent:
+          type: integer
+          format: int64
+        profit_months:
+          type: integer
+          format: int64
+        smooth_of_ten:
+          type: integer
+          format: int64
+        wait_minutes:
+          type: integer
+          format: int64
+    ExpansionConditions:
+      type: object
+      description: Tính trên những ngày đã bán xong của kỳ; riêng lãi tính trên ba tháng trọn gần nhất.
+      required: [full_tables, profit, smooth, short_handed, returning]
+      properties:
+        full_tables:
+          $ref: '#/components/schemas/ExpansionFullTables'
+        profit:
+          $ref: '#/components/schemas/ExpansionProfit'
+        smooth:
+          $ref: '#/components/schemas/ExpansionSmooth'
+        short_handed:
+          $ref: '#/components/schemas/ExpansionShortHanded'
+        returning:
+          $ref: '#/components/schemas/ExpansionReturning'
+    ExpansionFullTables:
+      type: object
+      required: [status, days, full_days, unknown_days, table_count]
+      properties:
+        status:
+          $ref: '#/components/schemas/ExpansionStatus'
+        days:
+          type: integer
+          format: int64
+        full_days:
+          type: integer
+          format: int64
+          description: Ngày có lúc mọi bàn của ngày ấy cùng có khách.
+        unknown_days:
+          type: integer
+          format: int64
+          description: Ngày có phiên nhập bù không rõ giờ ngồi, đủ làm đổi kết quả, hay ngày chưa khai bàn nào.
+        table_count:
+          type: integer
+          format: int64
+          description: Số bàn nhiều nhất trong các ngày của kỳ.
+    ExpansionProfit:
+      type: object
+      required: [status, months, deducted_names, missing_names, missing_codes]
+      properties:
+        status:
+          $ref: '#/components/schemas/ExpansionStatus'
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpansionProfitMonth'
+        deducted_names:
+          type: array
+          items:
+            type: string
+          description: Loại chi theo tháng đã trừ đủ ở cả ba tháng.
+        missing_names:
+          type: array
+          items:
+            type: string
+          description: Loại chi theo tháng còn tháng chưa có số.
+        missing_codes:
+          type: array
+          items:
+            type: string
+            enum: [supplies, wages]
+          description: Khoản còn thiếu số ở ít nhất một tháng; cả tháng 0 đồng là chưa ghi.
+    ExpansionProfitMonth:
+      type: object
+      required: [month, profit_percent, profit_status]
+      properties:
+        month:
+          type: string
+          description: Ngày đầu tháng.
+        profit_percent:
+          type: [integer, 'null']
+          format: int64
+        profit_status:
+          type: [string, 'null']
+          enum: [final, provisional, missing, null]
+    ExpansionSmooth:
+      type: object
+      required: [status, days, smooth_days, incomplete_days]
+      properties:
+        status:
+          $ref: '#/components/schemas/ExpansionStatus'
+        days:
+          type: integer
+          format: int64
+        smooth_days:
+          type: integer
+          format: int64
+        incomplete_days:
+          type: integer
+          format: int64
+    ExpansionShortHanded:
+      type: object
+      required: [status, short_handed_days, peak_wait_minutes]
+      properties:
+        status:
+          $ref: '#/components/schemas/ExpansionStatus'
+        short_handed_days:
+          type: integer
+          format: int64
+        peak_wait_minutes:
+          type: [string, 'null']
+          description: Phút chờ trung bình giờ đông của những ngày thiếu người, đúng một số lẻ.
+    ExpansionReturning:
+      type: object
+      required: [status, percent, previous_percent]
+      properties:
+        status:
+          $ref: '#/components/schemas/ExpansionStatus'
+        percent:
+          type: [integer, 'null']
+          format: int64
+        previous_percent:
+          type: [integer, 'null']
+          format: int64
+    ExpansionOptions:
+      type: object
+      description: Số làm chứng cho bốn hướng, tính trên những ngày đã bán xong của kỳ.
+      required: [delivery, add_on, more_hours, second_shop]
+      properties:
+        delivery:
+          $ref: '#/components/schemas/ExpansionDelivery'
+        add_on:
+          $ref: '#/components/schemas/ExpansionAddOn'
+        more_hours:
+          $ref: '#/components/schemas/ExpansionMoreHours'
+        second_shop:
+          $ref: '#/components/schemas/ExpansionSecondShop'
+    ExpansionDelivery:
+      type: object
+      description: Giao cả trong khung giờ đang phải hẹn lại. Tiền chưa gồm xăng xe.
+      required: [late_from, late_to, hours, late_orders, late_orders_per_day, per_order_vnd, margin_per_order_vnd, hourly_rate_vnd, person_cost_vnd, break_even_orders]
+      properties:
+        late_from:
+          type: string
+        late_to:
+          type: string
+          description: Không gồm mốc này.
+        hours:
+          type: integer
+          format: int64
+        late_orders:
+          type: integer
+          format: int64
+        late_orders_per_day:
+          type: [string, 'null']
+        per_order_vnd:
+          type: [integer, 'null']
+          format: int64
+        margin_per_order_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Một đơn giao sau khi trừ nguyên liệu theo phần nguyên liệu của cả kỳ; null khi nguyên liệu chưa đủ số.
+        hourly_rate_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Mức mỗi giờ cao nhất đang có hiệu lực; null khi chưa đặt mức nào.
+        person_cost_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: Tiền công một người trong cả khung giờ.
+        break_even_orders:
+          type: [integer, 'null']
+          format: int64
+    ExpansionAddOn:
+      type: object
+      required: [per_order_vnd, orders_per_day, extra_dishes_per_day]
+      properties:
+        per_order_vnd:
+          type: [integer, 'null']
+          format: int64
+        orders_per_day:
+          type: [string, 'null']
+        extra_dishes_per_day:
+          type: [string, 'null']
+          description: Số món thêm mỗi ngày nếu cứ mười đơn có một đơn gọi thêm một món.
+    ExpansionMoreHours:
+      type: object
+      required: [peak_start, peak_orders, last_start, last_orders, late_morning_quiet]
+      properties:
+        peak_start:
+          type: [string, 'null']
+        peak_orders:
+          type: [string, 'null']
+          description: Đơn trung bình của nửa giờ đông nhất.
+        last_start:
+          type: string
+        last_orders:
+          type: [string, 'null']
+        late_morning_quiet:
+          type: boolean
+          description: Nửa giờ cuối chưa bằng nửa lúc đông nhất.
+    ExpansionSecondShop:
+      type: object
+      required: [profit_per_day_vnd, profit_status]
+      properties:
+        profit_per_day_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: null khi kỳ còn khoản chưa có số.
+        profit_status:
+          type: [string, 'null']
+          enum: [final, provisional, missing, null]
     ImprovementTrialInput:
       type: object
       required: [body, metric_code, submission_code]

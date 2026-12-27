@@ -373,7 +373,15 @@ Bảng quyết từng điều kiện (A3):
 - A3 — Bốn hướng theo bản mẫu. Hướng giao 07:00–09:00: chi phí một người lấy từ mức mỗi giờ đang có; chưa có thì để trống ô ấy, không đặt số. Trang nói rõ giờ nhận giao hiện nay là luật chủ quán đã
   chốt (§1), đổi thì chủ quán đổi. Hướng quán thứ hai nêu thứ máy không biết. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-14. **Nhận việc.**
+**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-14. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-28.** Cửa `GET /owner-periods/expansion` (hợp đồng 0.152.0) và khối `khoi-mo-rong.tsx`.
+Phần Claude tự chọn, chưa hỏi chủ quán: *ba tháng liền* là ba tháng dương lịch trọn gần nhất, không tính tháng đang chạy; ngày đang bán không vào điều kiện nào; mức giờ của người giao thêm là mức cao nhất đang trả, không nêu tên ai;
+tiền xăng không có nguồn từng chuyến nên câu nói rõ chưa gồm; tháng có tiền nguyên liệu hay tiền công bằng 0 là *chưa ghi*, không phải không tốn; bàn tính là có khách từ lúc khách vào phiên tới lúc ra hoá đơn, bàn nhập từ sổ giấy thì không rõ giờ;
+bán thêm món không nói lãi, vì máy chưa có giá vốn từng món.
+**Lỗi chạm phải và sửa ở đây:** từ lần gọi thứ sáu trên một kết nối, Postgres dùng kế hoạch chung không biết khoảng ngày; `DocDoiKy` của kỳ năm từ 0,5 giây thành hơn hai phút, nên khối vận hành, việc nên sửa và mở rộng trả 500. Mọi giao dịch đọc của gói nay lập kế hoạch riêng (`doc_theo_ky.go`), có test đếm số kế hoạch chung.
+Đo trên sổ thử 360 ngày bán, tám cửa của kỳ năm cùng lúc: 2,1–2,6 giây.
+A1, A2, A3 → `mo-rong.test.tsx` (6 test), `mo_rong_test.go`, `ky_dai_http_test.go`; ảnh thật 390 sáng, tối, 320, 1280 không tràn, điều khiển đủ 44 px. **Chưa duyệt.**
 
 <a id="tky-16"></a>
 ## TKY-16 — Quản lý hôm nay chỉ còn một dòng về tuần, tháng

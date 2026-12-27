@@ -283,11 +283,18 @@ func TestI014_NhinChungBangTongTungNgayVaBangKyCu(t *testing.T) {
 func TestQC14_CuaTheoKyHinhTruocQuyen(t *testing.T) {
 	m := dungMayKy(t, "1996-03-13")
 	for _, cua := range []string{"overview", "dishes", "rhythm", "supplies", "customers", "operations", "fixes"} {
-		t.Run(cua, func(t *testing.T) { kiemCuaTheoKy(t, m, "/owner-periods/"+cua) })
+		t.Run(cua, func(t *testing.T) { kiemCuaTheoKy(t, m, "/owner-periods/"+cua, "week") })
+	}
+	// Một tuần chưa đủ để quyết mở rộng: kỳ tuần bị từ chối như tham số sai, trước cả quyền.
+	kiemCuaTheoKy(t, m, "/owner-periods/expansion", "month")
+	for _, nguoi := range []int64{0, m.lam, m.chu} {
+		if w := m.goi(nguoi, "/owner-periods/expansion?period=week&date=1996-03-13"); w.Code != 400 || !strings.Contains(w.Body.String(), `"field":"period"`) {
+			t.Fatalf("mở rộng theo tuần: %d %s", w.Code, w.Body.String())
+		}
 	}
 }
 
-func kiemCuaTheoKy(t *testing.T, m *mayKy, cua string) {
+func kiemCuaTheoKy(t *testing.T, m *mayKy, cua, ky string) {
 	if w := m.goi(m.chu, cua+"?period=month&date=1990-05-05"); w.Code != 200 || strings.Contains(w.Body.String(), `"items":null`) {
 		t.Fatalf("kỳ trống: %d %s", w.Code, w.Body.String())
 	}
@@ -299,7 +306,7 @@ func kiemCuaTheoKy(t *testing.T, m *mayKy, cua string) {
 			}
 		}
 	}
-	dung := cua + "?period=week&date=1996-03-13"
+	dung := cua + "?period=" + ky + "&date=1996-03-13"
 	if w := m.goi(0, dung); w.Code != 401 || !strings.Contains(w.Body.String(), `"unauthenticated"`) {
 		t.Fatalf("không phiên: %d %s", w.Code, w.Body.String())
 	}
@@ -307,7 +314,35 @@ func kiemCuaTheoKy(t *testing.T, m *mayKy, cua string) {
 		t.Fatalf("người làm: %d %s", w.Code, w.Body.String())
 	}
 	// Ngày mai của quán: đồng hồ UTC lúc ấy vẫn là hôm trước.
-	if w := m.goi(m.chu, cua+"?period=week&date=1996-03-14"); w.Code != 400 || !strings.Contains(w.Body.String(), `"field":"date"`) {
+	if w := m.goi(m.chu, cua+"?period="+ky+"&date=1996-03-14"); w.Code != 400 || !strings.Contains(w.Body.String(), `"field":"date"`) {
 		t.Fatalf("ngày sau hôm nay: %d %s", w.Code, w.Body.String())
+	}
+}
+
+// Từ lần gọi thứ sáu trên một kết nối, Postgres được chọn kế hoạch chung không biết khoảng ngày, và cửa đọc cả năm treo tới hết 5 giây.
+func TestQC14_DocNhieuLanVanLapKeHoachTheoKhoangNgay(t *testing.T) {
+	m := dungMayKy(t, "1996-03-13")
+	for _, cua := range []string{"overview", "dishes", "rhythm", "supplies", "customers", "operations", "fixes", "expansion"} {
+		for range 7 {
+			if w := m.goi(m.chu, "/owner-periods/"+cua+"?period=month&date=1996-03-13"); w.Code != 200 {
+				t.Fatalf("%s: %d %s", cua, w.Code, w.Body.String())
+			}
+		}
+	}
+	var rieng, chung int64
+	var ten string
+	for _, c := range m.pool.AcquireAllIdle(m.ctx) {
+		var r, g int64
+		var x string
+		err := c.QueryRow(m.ctx, `SELECT coalesce(sum(custom_plans),0), coalesce(sum(generic_plans),0), coalesce(string_agg(substr(statement,1,60),'; ') FILTER (WHERE generic_plans > 0),'')
+			FROM pg_prepared_statements WHERE statement ~ 'BETWEEN \$1|\$2::text::date' AND parameter_types <> '{}'`).Scan(&r, &g, &x)
+		c.Release()
+		if err != nil {
+			t.Fatal(err)
+		}
+		rieng, chung, ten = rieng+r, chung+g, ten+x
+	}
+	if rieng < 7*8 || chung != 0 {
+		t.Fatalf("kế hoạch riêng %d, kế hoạch chung %d: %s", rieng, chung, ten)
 	}
 }

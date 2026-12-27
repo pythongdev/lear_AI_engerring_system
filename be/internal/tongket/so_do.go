@@ -95,6 +95,10 @@ func khoangCua(start, homNay, dauCoSo string) (k khoangDo, err error) {
 func DocKetQua(ctx context.Context, tx pgx.Tx, moc time.Time, viec []CanDo) ([]KetQuaDo, error) {
 	out := make([]KetQuaDo, len(viec))
 	repo := newRepository(tx)
+	// Gói khác mở giao dịch này, nên lập kế hoạch theo tham số thật ngay ở đây (docChuQuan).
+	if err := repo.lapKeHoachRieng(ctx); err != nil {
+		return nil, err
+	}
 	homNay, err := repo.ngay(ctx, moc)
 	if err != nil {
 		return nil, err

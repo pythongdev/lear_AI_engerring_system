@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TKY-15 (2026-12-28, Claude Code, ADR-186 điểm 6, 7):** tăng MINOR `0.151.0` → `0.152.0`. Thêm `GET /owner-periods/expansion?period=&date=` (`getOwnerPeriodExpansion`, lớp `chu_quan`, chỉ đọc): năm điều kiện mở rộng và số làm chứng cho bốn hướng. Chỉ nhận `month`, `year`; chưa đủ ba tháng trọn thì điều kiện và hướng là null.
+
 **TKY-13 (2026-12-26, Claude Code, ADR-186 điểm 7, 9):** tăng MINOR `0.150.0` → `0.151.0`. Thêm sổ bài học `GET` · `POST /improvement-trials`, `POST /improvement-trials/{improvement_trial_id}/hiding` (hai cửa ghi `baihoc/them`, `baihoc/an`, lớp `chu_quan`) và `GET /owner-periods/fixes?period=&date=` (`getOwnerPeriodFixes`, chỉ đọc). Mã mới `improvement_trial_not_found` (404). Kết quả trước, sau tính lúc đọc: mỗi bên 28 ngày lịch, dưới 14 ngày đo được thì `trying`.
 
 **TKY-11 (2026-12-26, Claude Code, ADR-186 điểm 5):** tăng MINOR `0.149.0` → `0.150.0`. Thêm `GET /owner-periods/operations?period=&date=` (`getOwnerPeriodOperations`, lớp `chu_quan`, chỉ đọc): số ngày trơn tru, vướng, chưa đủ số; bảy điều kiện; sáu nếp; phút chờ giờ đông. Lần đợi ở `ratings` của `/owner-periods/customers` nay tính từ lúc đơn được duyệt, cùng phép với cửa này.

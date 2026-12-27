@@ -6,7 +6,6 @@ import (
 	"slices"
 	"time"
 
-	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/dinhdanh"
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/nhipngay"
@@ -154,7 +153,7 @@ func (s *Service) DocKhachKy(ctx context.Context, nguoi int64, period, date stri
 	if err = KiemKy(period, date); err != nil {
 		return out, err
 	}
-	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
+	err = docChuQuan(ctx, s.pool, nguoi, func(tx pgx.Tx) error {
 		moc, e := ngayban.DongHo(ctx, tx)
 		if e == nil {
 			out, e = docKhachKy(ctx, tx, moc, period, date)

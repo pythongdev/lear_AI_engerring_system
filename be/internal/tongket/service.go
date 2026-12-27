@@ -2,7 +2,6 @@
 package tongket
 
 import (
-	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/ket"
 	"banhcuon/be/internal/nguyenlieu"
 	"context"
@@ -64,7 +63,7 @@ func NewService(pool *pgxpool.Pool) *Service { return &Service{pool: pool} }
 
 func (s *Service) Doc(ctx context.Context, nguoi int64, ngay string) (out Summary, err error) {
 	// Đóng giao dịch trước khi gọi nguồn khác, tránh giữ kết nối trong pool một slot.
-	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
+	err = docChuQuan(ctx, s.pool, nguoi, func(tx pgx.Tx) error {
 		var e error
 		repo := newRepository(tx)
 		if out, e = repo.doc(ctx, ngay); e != nil {

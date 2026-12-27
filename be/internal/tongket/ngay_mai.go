@@ -5,7 +5,6 @@ import (
 	"sort"
 	"time"
 
-	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/ngayban"
 	"github.com/jackc/pgx/v5"
 )
@@ -49,7 +48,7 @@ type dangBan struct {
 }
 
 func (s *Service) DocNgayMai(ctx context.Context, nguoi int64) (out ChuanBiNgayMai, err error) {
-	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
+	err = docChuQuan(ctx, s.pool, nguoi, func(tx pgx.Tx) error {
 		moc, e := ngayban.DongHo(ctx, tx)
 		if e != nil {
 			return e

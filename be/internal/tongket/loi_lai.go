@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"banhcuon/be/internal/authz"
 	"banhcuon/be/internal/khoanchi"
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/tiencong"
@@ -109,7 +108,7 @@ type DayProfit struct {
 
 // DocLoiLai đọc mọi nguồn trong một giao dịch rồi tính; ngày đã kiểm hình ở cửa.
 func (s *Service) DocLoiLai(ctx context.Context, nguoi int64, ngay string) (out DayProfit, err error) {
-	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
+	err = docChuQuan(ctx, s.pool, nguoi, func(tx pgx.Tx) error {
 		ds, e := DocLoiLaiKhoang(ctx, tx, ngay, ngay)
 		if e != nil {
 			return e
