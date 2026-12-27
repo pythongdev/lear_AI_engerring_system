@@ -348,7 +348,12 @@ Bảng quyết từng điều kiện (A3):
 - A1 — Ba phần theo bản mẫu. *Thử việc này* ghi vào sổ rồi nút thành *Đang thử*, còn nguyên sau khi tải lại trang. Form bắt buộc có việc; mất phản hồi thì nói chưa rõ kết quả. Test.
 - A2 — Câu *hai thứ đổi cùng lúc thì không biết nhờ việc nào* luôn hiện. Ẩn một bài có hỏi lại. Ax-1, Ax-3.
 
-**Phiên.** L1 · Sonnet high, sau TKY-13. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau TKY-13. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-28.** Khối `bh` ở `fe/src/app/chu-quan/_components/khoi-bai-hoc.tsx`, đường gọi ở `du-lieu-bai-hoc.ts`; dòng `/chu-quan/tong-ket` của `docs/product/4-fe/01-khung-fe.md`.
+- A1 và A2 → sáu ca của `fe/src/app/chu-quan/tong-ket/bai-hoc.test.tsx` (thử rồi tải lại vẫn *Đang thử*; form trống bị chặn; mất phản hồi thì bấm lại gửi đúng dấu cũ; *Giữ lại* không gửi gì).
+- Bấm thật trên backend thử: *Thử việc này*, tải lại, ghi form, ẩn một việc. Ax-3: 320, 390 sáng và tối, 1280 không cuộn ngang, nút từ 44 px, năm cỡ chữ; ảnh đã xem.
+- Nút *Đang thử* mở lại khi hết 28 ngày đo, để gợi ý còn đúng thì thử được lần nữa (Claude chọn, 2026-12-28).
 
 <a id="tky-15"></a>
 ## TKY-15 — *Có nên mở rộng chưa*
