@@ -102,6 +102,7 @@ ngược từ dưới lên, **từng bước một**.
 | 74 | `20261225130000_thuong_chia_ngay` | `T-563` | `holiday_bonus.spread_days` cùng một CHECK 1–366 và quyền sửa cột (ADR-182 điểm 6). Khoản cũ chia 1 ngày. Lùi khoá bảng, từ chối khi còn khoản chia hơn 1 ngày; không có mới gỡ | 11 |
 | 75 | `20261225140000_google_nguoi_lam` | `T-566` | `account_google_identity`: liên kết Google của tài khoản người làm, mốc nhả ghi một lần, hai chỉ mục duy nhất trên dòng chưa nhả, hai trigger (chính chủ tự gắn có vết; gỡ khỏi tài khoản đã duyệt chỉ do chính chủ hoặc chủ quán, còn mật khẩu), quyền theo cột; `login_session.end_reason` thêm `go_google` (ADR-183 điểm 2, 5, 9). Lùi khoá hai bảng, từ chối khi đã có liên kết hay phiên `go_google` | 8 · 27 |
 | 76 | `20261228130000_ly_do_tu_choi` | `T-583` | `account.rejection_reason` cùng ba CHECK (chỉ ở `tu_choi`, không rỗng, ≤ 500 chữ) và quyền sửa cột (ADR-183 điểm 10). Dòng từ chối cũ để rỗng. Lùi khoá bảng, từ chối khi còn lý do đã ghi; không có mới gỡ | 27 |
+| 77 | `20261229100000_so_bai_hoc` | `TKY-13` | `improvement_trial` giữ sổ bài học: việc thử, ngày bắt đầu (buộc khớp `created_at`), số đo, món được đo, gợi ý đã bấm, dấu lần gửi duy nhất, cặp ẩn có vết; không sửa, không xoá (ADR-186 điểm 9). Lùi khoá bảng, từ chối khi có bất kỳ dòng nào; rỗng mới gỡ trigger và bảng | 2 · 8 · 26 |
 
 **Bước 8 gắn trigger vết lên mọi bảng của các bước 1…8** đang có lúc nó chạy. Một bước sau
 thêm bảng mới thì chính bước ấy gắn trigger cho bảng của nó — phép kiểm `QD-52`

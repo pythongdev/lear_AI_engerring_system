@@ -338,6 +338,21 @@ type HourlyRate struct {
 	VoidedByPersonID  pgtype.Int8
 }
 
+type ImprovementTrial struct {
+	ID                int64
+	Body              string
+	StartDate         pgtype.Date
+	MetricCode        string
+	MenuItemID        pgtype.Int8
+	MenuComboID       pgtype.Int8
+	FixCode           pgtype.Text
+	SubmissionCode    string
+	CreatedByPersonID int64
+	CreatedAt         pgtype.Timestamptz
+	HiddenAt          pgtype.Timestamptz
+	HiddenByPersonID  pgtype.Int8
+}
+
 type LeaveNotice struct {
 	ID                     int64
 	PersonID               int64

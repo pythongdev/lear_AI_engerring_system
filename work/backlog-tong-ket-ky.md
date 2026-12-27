@@ -333,7 +333,13 @@ Bảng quyết từng điều kiện (A3):
 - A3 — Kết quả tính lúc đọc theo ADR-186 điểm 9, từng số đo có hướng tốt riêng. Chưa đủ ngày trước hoặc sau thì *đang thử*, không phần trăm. Test bốn kết quả.
 - A4 — *Nên sửa gì trước*: tối đa bốn việc, theo luật cố định trả mã kèm số làm chứng. Ax-1, Ax-2.
 
-**Phiên.** L2 · Opus high (DB + BE + hợp đồng), sau TKY-12; duyệt độc lập trước khi nhập. **Nhận việc.**
+**Phiên.** L2 · Opus high (DB + BE + hợp đồng), sau TKY-12; duyệt độc lập trước khi nhập. **Nhận việc.** Claude, 2026-12-26, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-26.** Bảng `improvement_trial` (migration 77, `docs/product/2-db/50-luoc-do-so-bai-hoc.md`); gói `be/internal/baihoc`; phép đo `be/internal/tongket/so_do.go`, luật chọn việc `nen_sua.go`; hợp đồng 0.151.0: `GET` · `POST /improvement-trials`, `POST /improvement-trials/{id}/hiding`, `GET /owner-periods/fixes`.
+- A1 → `db/tests/tky13_improvement_trial.sql` và `db-check` (lên, xuống, dựng lại). A2 → `TestI024_SoBaiHocGhiGuiLaiKhongRaHaiDong` (kể cả tám lần gửi cùng lúc), `TestI018_SoBaiHocAnCoVetKhongXoa`, `TestQC14_SoBaiHocHinhTruocQuyen`. A3 → `TestI021_KetQuaTruocSauTheoHuongTot`, `TestI014_SoDoBangSoCuaKhoiVaDoiKetQuaKhiDuNgay`. A4 → `TestI021_ChonViecNenSua`.
+- **Chọn của Claude, 2026-12-26:** *14 ngày* của ADR-186 điểm 9 đếm ngày bán **đo được** và áp cho cả hai bên, nên ngày nghỉ hay ngày thiếu số không đẩy ra kết luận sớm. Ngày bắt đầu luôn là hôm nay, không cho chọn lùi. Hôm nay chưa xong nên không vào số đo.
+- **Khác bản mẫu:** chờ món chỉ thành việc cần sửa khi có ngày quá 3 bàn đợi lâu; món xuống chọn theo số suất mất mỗi ngày, không theo phần trăm, nên món bán lác đác không chiếm chỗ; món xuống được đo bằng chính món ấy. Ngày chưa đếm két chỉ thành việc cần sửa khi đã có màn đếm (`P4-11`).
+- `improvement_trial` trỏ tới combo nên được khai vào danh sách bảng được phép của `db/tests/i032_category_and_combo_own_price.sql`, như `customer_favourite_line`; nó chỉ đọc lại, không chặn món nào (2026-12-28).
 
 <a id="tky-14"></a>
 ## TKY-14 — Khối *Bài học và việc cần sửa*

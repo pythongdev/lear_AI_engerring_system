@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"banhcuon/be/internal/authz"
+	"banhcuon/be/internal/baihoc"
 	"banhcuon/be/internal/baonghi"
 	"banhcuon/be/internal/chamcong"
 	"banhcuon/be/internal/combo"
@@ -559,6 +560,19 @@ var cacCaVet = []caVet{
 		id := c.id(t, "INSERT INTO shop.quick_note(body,created_by_person_id) VALUES ('test-ghi',$1) RETURNING id", c.chu)
 		return dichVet{"quick_note", id, c.chu, "hidden_at", nil, "mốc", func() {
 			status, body := c.goi(t, "POST", fmt.Sprintf("/quick-notes/%d/hiding", id), c.chu, nil)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	// Cửa ẩn của sổ bài học (TKY-13, ADR-186 điểm 9).
+	{"baihoc/an", func(t *testing.T, c canh) dichVet {
+		r := gin.New()
+		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+		baihoc.Routes(r, baihoc.NewService(c.pool))
+		c.srv = httptest.NewServer(r)
+		t.Cleanup(c.srv.Close)
+		id := c.id(t, "INSERT INTO shop.improvement_trial(body,metric_code,submission_code,created_by_person_id) VALUES ('test-thử','revenue','22222222-2222-4222-8222-222222222222',$1) RETURNING id", c.chu)
+		return dichVet{"improvement_trial", id, c.chu, "hidden_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/improvement-trials/%d/hiding", id), c.chu, nil)
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},

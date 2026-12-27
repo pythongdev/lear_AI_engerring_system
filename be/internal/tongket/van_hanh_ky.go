@@ -140,9 +140,15 @@ func (s *Service) DocVanHanhKy(ctx context.Context, nguoi int64, period, date st
 }
 
 func docVanHanhKy(ctx context.Context, tx pgx.Tx, moc time.Time, period, date string) (out VanHanhKy, err error) {
+	out, _, err = docVanHanhCacNgay(ctx, tx, moc, period, date)
+	return out, err
+}
+
+// docVanHanhCacNgay trả thêm từng ngày bán đã xong của kỳ này, để cửa khác xét mà khỏi đọc lại.
+func docVanHanhCacNgay(ctx context.Context, tx pgx.Tx, moc time.Time, period, date string) (out VanHanhKy, dsNay []ngayVanHanh, err error) {
 	ky, err := DocDauKy(ctx, tx, moc, period, date)
 	if err != nil {
-		return out, err
+		return out, nil, err
 	}
 	d := ky.Dau
 	out = VanHanhKy{Period: d, ReadAt: moc, Rules: LuatVanHanh{WaitMinutes: giayDoiNhieu / giayMotPhut, MaxWaitTables: BanDoiNhieu, PeakFrom: gioNua(gioDongTu / 1800), PeakTo: gioNua(gioDongDen / 1800), ConditionCount: int64(len(cacDk))}}
@@ -157,16 +163,16 @@ func docVanHanhKy(ctx context.Context, tx pgx.Tx, moc time.Time, period, date st
 	}
 	so, err := newRepository(tx).docVanHanhNgay(ctx, tu, d.To)
 	if err != nil {
-		return out, err
+		return out, nil, err
 	}
-	dsNay := chonNgayBan(nay, so)
+	dsNay = chonNgayBan(nay, so)
 	out.Current = gomVanHanh(dsNay)
 	out.Conditions, out.Habits = gomDieuKien(dsNay), gomNep(dsNay)
 	if d.PreviousComparable {
 		cu := gomVanHanh(chonNgayBan(truoc, so))
 		out.Previous = &cu
 	}
-	return out, nil
+	return out, dsNay, nil
 }
 
 // chonNgayBan bỏ ngày nghỉ: ngày không bán thì không trơn tru cũng không vướng.

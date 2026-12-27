@@ -282,7 +282,7 @@ func TestI014_NhinChungBangTongTungNgayVaBangKyCu(t *testing.T) {
 // Mọi cửa /owner-periods/… cùng một phép kiểm hình, phiên và vai; bước sau thêm đường của mình vào đây.
 func TestQC14_CuaTheoKyHinhTruocQuyen(t *testing.T) {
 	m := dungMayKy(t, "1996-03-13")
-	for _, cua := range []string{"overview", "dishes", "rhythm", "supplies", "customers", "operations"} {
+	for _, cua := range []string{"overview", "dishes", "rhythm", "supplies", "customers", "operations", "fixes"} {
 		t.Run(cua, func(t *testing.T) { kiemCuaTheoKy(t, m, "/owner-periods/"+cua) })
 	}
 }

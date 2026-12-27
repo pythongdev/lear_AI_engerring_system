@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.150.0
+  version: 0.151.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1776,6 +1776,121 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OwnerPeriodOperations'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-periods/fixes:
+    get:
+      operationId: getOwnerPeriodFixes
+      tags: [tongket]
+      summary: Chủ quán đọc tối đa bốn việc nên sửa trước của tuần, tháng hay năm chứa một ngày (ADR-186 điểm 7).
+      description: >-
+        Năm luật cố định, trả theo thứ tự khách thấy rõ nhất, mỗi việc một mã kèm số làm chứng; màn viết câu theo mã. Không mang tên hay mã người.
+        Kiểm tham số như /owner-periods/overview.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            $ref: '#/components/schemas/OwnerPeriodCode'
+        - in: query
+          name: date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công; không việc nào cần sửa thì fixes rỗng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodFixes'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /improvement-trials:
+    get:
+      operationId: listImprovementTrials
+      tags: [baihoc]
+      summary: Sổ bài học của chủ quán, mỗi việc kèm số đo trước và sau (ADR-186 điểm 9).
+      description: >-
+        Lớp chu_quan. Mọi việc chưa ẩn, mới nhất trước. Kết quả tính lúc đọc, không cất; hôm nay chưa xong nên không tính.
+      responses:
+        '200':
+          description: Thành công; chưa ghi việc nào thì trials rỗng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImprovementTrials'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createImprovementTrial
+      tags: [baihoc]
+      summary: Chủ quán ghi một việc đem thử, bắt đầu từ hôm nay.
+      description: >-
+        Lớp chu_quan; người ghi là người của phiên, ngày bắt đầu là ngày lịch Việt Nam lúc ghi. Kiểm hình trước quyền, sai trả invalid_request kèm
+        field. metric_code dish_quantity cần đúng một trong menu_item_id, menu_combo_id; số đo khác không mang món. Món không có trả
+        menu_item_not_found, suất không có trả menu_combo_not_found (404). Cùng submission_code và cùng nội dung trả 200 việc cũ, khác nội dung trả
+        submission_code_conflict (409). Ghi rồi không sửa.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImprovementTrialInput'
+      responses:
+        '200':
+          description: Gửi lại cùng dấu, trả việc đã ghi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImprovementTrial'
+        '201':
+          description: Việc vừa ghi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImprovementTrial'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /improvement-trials/{improvement_trial_id}/hiding:
+    post:
+      operationId: hideImprovementTrial
+      tags: [baihoc]
+      summary: Ẩn một việc khỏi sổ bài học.
+      description: >-
+        Lớp chu_quan. Không thân. Mã sai hình trả invalid_request field improvement_trial_id trước quyền. Việc không có hoặc đã ẩn trả
+        improvement_trial_not_found (404). Ẩn là UPDATE có vết (lý do baihoc/an); không xoá, không bỏ ẩn.
+      parameters:
+        - in: path
+          name: improvement_trial_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Việc vừa ẩn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImprovementTrial'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -10404,6 +10519,203 @@ components:
         read_at:
           type: string
           format: date-time
+    ImprovementMetric:
+      type: string
+      description: >-
+        peak_wait phút chờ món giờ đông; long_wait_tables bàn đợi lâu mỗi ngày bán; revenue tiền bán mỗi ngày bán; delivery_orders đơn giao mỗi ngày
+        bán; supplies_percent nguyên liệu trên tiền bán, phần trăm; dish_quantity suất của một món mỗi ngày bán; unreconciled_days phần trăm số ngày
+        bán chưa đối soát.
+      enum: [peak_wait, long_wait_tables, revenue, delivery_orders, supplies_percent, dish_quantity, unreconciled_days]
+    ImprovementFixCode:
+      type: string
+      enum: [waiting, supply_price, short_handed, dish_down, cash]
+    OwnerPeriodFix:
+      type: object
+      required: [code, metric_code, menu_item_id, menu_combo_id, name, long_wait_tables, weekend_percent, weekend_focus, days, peak_wait_minutes, change_percent, revenue_percent, base_per_sale_day, per_sale_day, dates]
+      description: Ô không thuộc mã của việc là null, dates là rỗng.
+      properties:
+        code:
+          $ref: '#/components/schemas/ImprovementFixCode'
+        metric_code:
+          $ref: '#/components/schemas/ImprovementMetric'
+        menu_item_id:
+          type: [integer, 'null']
+          format: int64
+        menu_combo_id:
+          type: [integer, 'null']
+          format: int64
+        name:
+          type: [string, 'null']
+          description: Tên nguyên liệu lên giá hoặc món bán chậm.
+        long_wait_tables:
+          type: [integer, 'null']
+          format: int64
+          description: waiting; số bàn đợi lâu của kỳ.
+        weekend_percent:
+          type: [integer, 'null']
+          format: int64
+          description: waiting; phần của số bàn ấy rơi vào thứ Bảy, Chủ nhật.
+        weekend_focus:
+          type: [boolean, 'null']
+          description: waiting; true thì nên lo riêng cuối tuần.
+        days:
+          type: [integer, 'null']
+          format: int64
+          description: waiting, short_handed, cash; số ngày vướng.
+        peak_wait_minutes:
+          type: [string, 'null']
+          description: short_handed; phút chờ giờ đông trung bình của các ngày thiếu người, một số lẻ.
+        change_percent:
+          type: [integer, 'null']
+          format: int64
+          description: supply_price, dish_down.
+        revenue_percent:
+          type: [integer, 'null']
+          format: int64
+          description: supply_price; nguyên liệu trên tiền bán của kỳ.
+        base_per_sale_day:
+          type: [string, 'null']
+          description: dish_down; suất mỗi ngày bán ở khoảng đem ra so.
+        per_sale_day:
+          type: [string, 'null']
+          description: dish_down; suất mỗi ngày bán của kỳ.
+        dates:
+          type: array
+          description: cash; tối đa bốn ngày gần nhất, mới nhất trước.
+          items:
+            $ref: '#/components/schemas/SaleDate'
+    OwnerPeriodFixes:
+      type: object
+      required: [period, fixes, read_at]
+      properties:
+        period:
+          $ref: '#/components/schemas/OwnerPeriodHead'
+        fixes:
+          type: array
+          maxItems: 4
+          items:
+            $ref: '#/components/schemas/OwnerPeriodFix'
+        read_at:
+          type: string
+          format: date-time
+    ImprovementTrialInput:
+      type: object
+      required: [body, metric_code, submission_code]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 500
+        metric_code:
+          $ref: '#/components/schemas/ImprovementMetric'
+        menu_item_id:
+          type: [integer, 'null']
+          format: int64
+        menu_combo_id:
+          type: [integer, 'null']
+          format: int64
+        fix_code:
+          description: Mã gợi ý đã bấm; vắng hoặc null là việc chủ quán tự ghi.
+          oneOf:
+            - $ref: '#/components/schemas/ImprovementFixCode'
+            - type: 'null'
+        submission_code:
+          $ref: '#/components/schemas/SubmissionCode'
+    ImprovementSide:
+      type: object
+      required: [from, to, days, value]
+      properties:
+        from:
+          $ref: '#/components/schemas/SaleDate'
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        days:
+          type: integer
+          format: int64
+          description: Số ngày bán đã xong mà đo được.
+        value:
+          type: [string, 'null']
+          description: Một số lẻ, riêng revenue là số đồng nguyên; null khi không ngày nào đo được.
+    ImprovementResult:
+      type: object
+      required: [outcome, before, after, change_percent, finished]
+      properties:
+        outcome:
+          type: string
+          enum: [trying, better, same, worse]
+          description: trying khi một trong hai bên chưa đủ rules.minimum_days ngày đo được. better và worse đã tính hướng tốt của từng số đo.
+        before:
+          description: null khi máy chưa có ngày nào trước lúc thử.
+          oneOf:
+            - $ref: '#/components/schemas/ImprovementSide'
+            - type: 'null'
+        after:
+          description: null khi chưa qua ngày nào từ lúc thử.
+          oneOf:
+            - $ref: '#/components/schemas/ImprovementSide'
+            - type: 'null'
+        change_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Sau so với trước, có dấu; null khi đang thử hoặc bên trước bằng 0.
+        finished:
+          type: boolean
+          description: Đã qua hết rules.window_days ngày từ lúc thử.
+    ImprovementTrial:
+      type: object
+      required: [improvement_trial_id, body, start_date, metric_code, menu_item_id, menu_combo_id, dish_name, fix_code, created_at, result]
+      properties:
+        improvement_trial_id:
+          type: integer
+          format: int64
+        body:
+          type: string
+        start_date:
+          $ref: '#/components/schemas/SaleDate'
+        metric_code:
+          $ref: '#/components/schemas/ImprovementMetric'
+        menu_item_id:
+          type: [integer, 'null']
+          format: int64
+        menu_combo_id:
+          type: [integer, 'null']
+          format: int64
+        dish_name:
+          type: [string, 'null']
+        fix_code:
+          oneOf:
+            - $ref: '#/components/schemas/ImprovementFixCode'
+            - type: 'null'
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        result:
+          $ref: '#/components/schemas/ImprovementResult'
+    ImprovementTrials:
+      type: object
+      required: [rules, trials, read_at]
+      properties:
+        rules:
+          type: object
+          required: [window_days, minimum_days, change_percent]
+          properties:
+            window_days:
+              type: integer
+              format: int64
+              description: Số ngày lịch của mỗi bên trước và sau.
+            minimum_days:
+              type: integer
+              format: int64
+            change_percent:
+              type: integer
+              format: int64
+              description: Đổi từ chừng này phần trăm mới là có tác dụng hoặc kém đi.
+        trials:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImprovementTrial'
+        read_at:
+          type: string
+          format: date-time
     OwnerPeriodOperations:
       type: object
       required: [period, rules, current, previous, conditions, habits, read_at]
@@ -15449,6 +15761,7 @@ components:
         - station_message_not_found
         - quick_reminder_not_found
         - quick_note_not_found
+        - improvement_trial_not_found
         - quick_note_done
         - quick_note_recording_exists
         - quick_note_recording_missing
@@ -15674,6 +15987,7 @@ components:
         station_message_not_found: 404
         quick_reminder_not_found: 404
         quick_note_not_found: 404
+        improvement_trial_not_found: 404
         quick_note_done: 409
         quick_note_recording_exists: 409
         quick_note_recording_missing: 404
@@ -17160,6 +17474,20 @@ x-constraint-errors:
   hourly_rate_voided_pair_check: internal
   hourly_rate_worker_not_owner_check: internal
   hourly_rate_worker_person_fkey: person_not_found
+  improvement_trial_body_check: invalid_request
+  improvement_trial_created_by_person_fkey: internal
+  improvement_trial_dish_check: invalid_request
+  improvement_trial_fix_check: invalid_request
+  improvement_trial_hidden_after_created_check: internal
+  improvement_trial_hidden_by_person_fkey: internal
+  improvement_trial_hidden_pair_check: internal
+  improvement_trial_menu_combo_fkey: menu_combo_not_found
+  improvement_trial_menu_item_fkey: menu_item_not_found
+  improvement_trial_metric_check: invalid_request
+  improvement_trial_pkey: internal
+  improvement_trial_start_date_of_created_at_check: internal
+  improvement_trial_submission_code_check: invalid_request
+  improvement_trial_submission_code_key: submission_code_conflict
   # QLN-02 (ADR-160): tin giờ đến — lát BE duyệt 2026-12-14; tên cửa không chạm hay chặn trước là internal.
   arrival_notice_confirm_live_check: arrival_notice_replaced
   arrival_notice_confirmed_after_sent_check: internal

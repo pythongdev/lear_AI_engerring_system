@@ -35,6 +35,7 @@ const (
 	CodeStationMessageNotFound         Code = "station_message_not_found"
 	CodeQuickReminderNotFound          Code = "quick_reminder_not_found"
 	CodeQuickNoteNotFound              Code = "quick_note_not_found"
+	CodeImprovementTrialNotFound       Code = "improvement_trial_not_found"
 	CodeQuickNoteDone                  Code = "quick_note_done"
 	CodeQuickNoteRecordingExists       Code = "quick_note_recording_exists"
 	CodeQuickNoteRecordingMissing      Code = "quick_note_recording_missing"
@@ -235,6 +236,7 @@ var statusOf = map[Code]int{
 	CodeStationMessageNotFound:         404,
 	CodeQuickReminderNotFound:          404,
 	CodeQuickNoteNotFound:              404,
+	CodeImprovementTrialNotFound:       404,
 	CodeQuickNoteDone:                  409,
 	CodeQuickNoteRecordingExists:       409,
 	CodeQuickNoteRecordingMissing:      404,
@@ -490,6 +492,15 @@ var constraintCodes = map[string]Code{
 	"quick_reminder_send_submission_code_key":   CodeSubmissionCodeConflict,
 	// QLN-05 (ADR-164): ghi nhanh — cửa kiểm chữ trước khi ghi.
 	"quick_note_body_check": CodeInvalidRequest,
+	// TKY-13 (ADR-186): sổ bài học — cửa kiểm hình và dấu trước khi ghi; món không có do khoá ngoại bắt.
+	"improvement_trial_body_check":            CodeInvalidRequest,
+	"improvement_trial_metric_check":          CodeInvalidRequest,
+	"improvement_trial_dish_check":            CodeInvalidRequest,
+	"improvement_trial_fix_check":             CodeInvalidRequest,
+	"improvement_trial_submission_code_check": CodeInvalidRequest,
+	"improvement_trial_submission_code_key":   CodeSubmissionCodeConflict,
+	"improvement_trial_menu_item_fkey":        CodeMenuItemNotFound,
+	"improvement_trial_menu_combo_fkey":       CodeMenuComboNotFound,
 	// T-521 (ADR-173): nhận xét phiên bàn — cửa xét hình trước; ẩn lại do trigger từ chối.
 	"table_session_note_body_length_check":               CodeInvalidRequest,
 	"table_session_note_body_not_blank_check":            CodeInvalidRequest,

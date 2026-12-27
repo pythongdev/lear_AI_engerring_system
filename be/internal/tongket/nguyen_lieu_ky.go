@@ -134,11 +134,14 @@ func docNguyenLieuKy(ctx context.Context, tx pgx.Tx, moc time.Time, period, date
 	return out, out.xep(gom, giaNay, giaCu)
 }
 
+// coTienNguyenLieu: ngày ấy có ít nhất một thứ tính được tiền dùng.
+func coTienNguyenLieu(d DayProfit) bool {
+	return slices.ContainsFunc(d.Supplies.Items, func(x NguyenLieuNgay) bool { return x.CostVnd != nil })
+}
+
 // khoanNguyenLieu trả nil khi không ngày nào có thứ nào tính được tiền: sổ trống không phải là dùng hết 0 đồng. Có thì lấy khoản supplies của lãi kỳ, để số ở khối này và khối Nhìn chung không thể khác nhau.
 func khoanNguyenLieu(ngay []DayProfit) (tien, phanTram *int64, err error) {
-	if !slices.ContainsFunc(ngay, func(d DayProfit) bool {
-		return slices.ContainsFunc(d.Supplies.Items, func(x NguyenLieuNgay) bool { return x.CostVnd != nil })
-	}) {
+	if !slices.ContainsFunc(ngay, coTienNguyenLieu) {
 		return nil, nil, nil
 	}
 	lai, err := GopLai(ngay)
