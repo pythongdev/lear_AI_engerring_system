@@ -182,6 +182,7 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - A1–A3 (màn) → `fe/src/app/chu-quan/tong-ket/mon-ky.test.tsx`; chụp ba kỳ ở 390 sáng tối, đo 320, 390, 1280 đạt.
 - **Chọn của Claude:** kỳ năm chỉ so khi đã hết tháng 3 và máy có số từ đầu năm. Món *mới* tính theo ngày sớm hơn giữa lúc tạo và đơn đầu tiên. Bàn *gọi lại* là phiên có đúng món ấy ở hai đơn khác nhau, kể cả phần nằm trong suất; trang nói rõ mấy trên mấy bàn.
 - Khác bản mẫu: dạng *Danh sách* hiện phần trăm đổi thay cho phần trăm tiền bán, vì A1 không đòi tiền theo món.
+- **Sửa 2026-12-28** (duyệt độc lập, cùng lượt TKY-11): hôm nay chưa bán xong thì khoảng so cũng bỏ ngày tương ứng. Trước đó sáng thứ Bảy đem năm ngày thường so với sáu ngày có thứ Bảy đông, nên món bán đều bị báo đang xuống. Test: `TestI014_CuoiTuanDongKhongLamMonThanhXuong`.
 
 <a id="tky-06"></a>
 ## TKY-06 — *Thời tiết, thứ và giờ*
@@ -246,6 +247,7 @@ hay sớm hơn; *ngày bán* là ngày có ít nhất một hoá đơn, ngày ch
 - **Khách quay lại (Claude đặt):** khách cũ là người có đơn trước ngày đầu kỳ. Đơn gắn tài khoản là của chủ tài khoản, dù số người nhận khác. Tài khoản chỉ có Gmail là một người riêng. Đơn của tài khoản đã xoá vào
   *không nhận ra*, dù trên đơn còn số máy. Kỳ đầu tiên dùng máy thì không nói ai cũ, ai mới.
 - **Bàn đợi:** mốc 10 phút là `ChoMonToiThieu` của luật N7, đợi tính từ lúc gọi tới lần đem ra cuối của đơn ấy.
+- **Duyệt độc lập 2026-12-28** (subagent `duyet`, Opus, tới `828cf7f3`): nhập được sau khi sửa. Bàn có món không bao giờ ra không còn vào nhóm phục vụ nhanh của phần sao; thêm test cho sao đã ẩn và đơn huỷ (chi tiết ở TKY-11).
 
 <a id="tky-09"></a>
 ## TKY-09 — Khối *Khách và nhu cầu*
@@ -308,6 +310,10 @@ Bảng quyết từng điều kiện (A3):
 - A1, A4 → `TestI021_BayDieuKienBaGiaTri`, `TestI021_NgayTronTruVuongHayChuaDuSo`. A2 → `TestI021_PhutChoGioDong`, `TestI021_VanHanhKyDocDungSo`. Quyền và hình tham số → `ky_dai_http_test.go`. Kỳ năm đọc 0,3 giây trên hai năm số.
 - **Chọn của Claude:** ngày còn điều chưa ghi vẫn đếm vào *vướng* của riêng điều đã vướng, nên trang nêu được chỗ vướng dù cả ngày là *chưa đủ số*. Giờ duyệt là giờ việc của trạm sinh ra. Từ chối đơn chưa nhận không phải huỷ. Nếp *đặt số tối thiểu* đòi đặt trước ngày bán; *ghi nguyên liệu* là có ít nhất một thứ; *tiền công* là mọi người đi làm đều có dòng.
 - Đổi kèm: lần đợi của phần chấm sao (TKY-08) tính từ lúc duyệt, cùng phép với cửa này, có test so hai phép.
+- **Duyệt độc lập 2026-12-28** (subagent `duyet`, Opus, `41e0ef44..828cf7f3`, gồm TKY-08 và bản sửa TKY-07): nhập được sau khi sửa hai lỗi. Đã sửa cùng ngày:
+  1. Đóng bàn biến việc chưa ra thành `cancelled` hay `discarded`, mà `doi_ky.sql` chỉ nhìn `pending`, `made`, nên bàn có món không ra trông như đợi ngắn. Nay mọi việc của đơn không huỷ đều được nhìn, món không ra là *không biết đợi bao lâu*; `khach_sao.sql` theo cùng phép. Dữ liệu mẫu của test đi qua đúng trạng thái sau khi đóng bàn.
+  2. Khoảng so của món vào sáng cuối tuần (ghi ở TKY-05).
+  - Thêm test cho phần đọc sổ của `van_hanh_ngay.sql`, `khach_sao.sql`, `khach_nhom.sql`, `khach_lua_chon.sql`; cài lại 11 lỗi mà lượt duyệt nêu thì test bắt cả 11.
 
 <a id="tky-12"></a>
 ## TKY-12 — Khối *Quán chạy có trơn tru không*

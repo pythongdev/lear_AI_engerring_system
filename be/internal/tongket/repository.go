@@ -254,7 +254,7 @@ func (r repository) docKhachSao(ctx context.Context, from, to string) ([]saoCuaB
 	rows, err := r.q.DocKhachSao(ctx, sqlcgen.DocKhachSaoParams{Column1: from, Column2: to})
 	out := make([]saoCuaBan, 0, len(rows))
 	for _, d := range rows {
-		out = append(out, saoCuaBan{phien: d.Phien, sao: int64(d.Stars), giayDoi: d.GiayDoi})
+		out = append(out, saoCuaBan{phien: d.Phien, sao: int64(d.Stars), giayDoi: d.GiayDoi, thieuVet: d.ThieuVet})
 	}
 	return out, err
 }

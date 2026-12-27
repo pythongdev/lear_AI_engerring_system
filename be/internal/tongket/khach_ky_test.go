@@ -71,12 +71,12 @@ func TestI035_GopKhachTheoSoVaTaiKhoan(t *testing.T) {
 }
 
 func TestI014_SaoBanPhaiDoi(t *testing.T) {
-	ds := []saoCuaBan{{1, 3, 600}, {1, 4, 600}, {2, 4, 900}, {3, 4, 601}, {4, 5, 599}, {5, 5, 0}, {6, 1, -1}}
+	ds := []saoCuaBan{{1, 3, 600, false}, {1, 4, 600, true}, {2, 4, 900, false}, {3, 4, 601, false}, {4, 5, 599, false}, {5, 5, 0, false}, {6, 1, -1, true}, {7, 1, 180, true}}
 	out := gomSao(ds)
-	if out.Count != 7 || out.Tables != 6 || *out.Average != "3.7" || out.WaitMinutes != 10 || out.LongWait.Tables != 3 || *out.LongWait.Average != "3.8" || out.ShortWait.Tables != 2 || out.ShortWait.Average != nil {
+	if out.Count != 8 || out.Tables != 7 || *out.Average != "3.4" || out.WaitMinutes != 10 || out.LongWait.Tables != 3 || *out.LongWait.Average != "3.8" || out.ShortWait.Tables != 2 || out.ShortWait.Average != nil {
 		t.Fatalf("%+v", out)
 	}
-	if !reflect.DeepEqual(out.ByStars, []MotMucSao{{5, 2}, {4, 3}, {3, 1}, {2, 0}, {1, 1}}) {
+	if !reflect.DeepEqual(out.ByStars, []MotMucSao{{5, 2}, {4, 3}, {3, 1}, {2, 0}, {1, 2}}) {
 		t.Fatalf("phân bố: %+v", out.ByStars)
 	}
 }
@@ -114,7 +114,7 @@ BEGIN
  RETURN b;
 END $$;
 DO $$
-DECLARE g bigint; m bigint; a bigint; xoa bigint; b bigint;
+DECLARE g bigint; m bigint; a bigint; xoa bigint; b bigint; o bigint;
 BEGIN
  INSERT INTO dining_table(label) VALUES('tky08 bàn');
  INSERT INTO menu_component(name,base_price_vnd,takes_filling) VALUES('tky08 bánh',1,true);
@@ -135,6 +135,10 @@ BEGIN
  PERFORM pg_temp.t_le('delivery','1994-03-15 06:59',7000,'giò',1,'+84 912 345 678'), pg_temp.t_le('delivery','1994-03-15 08:59',7000,'giò',1,'0988777666',a);
  PERFORM pg_temp.t_le('pickup','1994-03-16 07:00',6000,'giò',5,'0944444444',xoa), pg_temp.t_le('phone_preorder','1994-03-16 15:00',30000,'giò',9,'0933333333');
  PERFORM set_config('shop.revision_reason','thử',true);
+ -- Bàn 3.000 có thêm một đơn chín suất đã huỷ: không vào số suất, không vào lựa chọn.
+ INSERT INTO sales_order(channel_code,status,table_session_id,dining_table_id,submission_code,created_at) SELECT 'staff_pos','completed',b2.table_session_id,k.dining_table_id,gen_random_uuid()::text,'1994-03-14T06:40+07' FROM bill b2 JOIN table_session_member k ON k.table_session_id = b2.table_session_id WHERE b2.due_vnd = 3000 AND b2.sale_date = '1994-03-14' RETURNING id INTO o;
+ PERFORM pg_temp.t_suat(o,'giò',9);
+ UPDATE sales_order SET status = 'cancelled' WHERE id = o;
  UPDATE customer_account SET deleted_at=now(),deleted_phone=phone,phone=NULL WHERE id=xoa;
 END $$;`
 
@@ -219,6 +223,7 @@ BEGIN
  INSERT INTO table_session_rating(table_session_id,device_key,stars) VALUES(s,'00000000-0000-0000-0000-00000000000a',4);
  INSERT INTO table_session_rating(table_session_id,device_key,stars) SELECT table_session_id,'00000000-0000-0000-0000-00000000000b',5 FROM bill WHERE due_vnd = 20000 AND sale_date = '1994-03-19';
  INSERT INTO table_session_rating(table_session_id,device_key,stars,replaced_at) VALUES(s,'00000000-0000-0000-0000-00000000000c',1,now());
+ INSERT INTO table_session_rating(table_session_id,device_key,stars,hidden_at,hidden_by_person_id,hidden_reason) VALUES(s,'00000000-0000-0000-0000-00000000000d',1,now(),current_setting('shop.actor_person_id')::bigint,'thử');
 END $$;`)
 	ds, err := newRepository(tx).docKhachSao(ctx, "1994-03-14", "1994-03-20")
 	if err != nil || len(ds) != 2 || ds[0].sao != 4 || ds[0].giayDoi != 720 || ds[1].sao != 5 || ds[1].giayDoi != -1 {

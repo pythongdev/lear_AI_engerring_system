@@ -147,6 +147,7 @@ type nguoiKhach struct {
 
 type saoCuaBan struct {
 	phien, sao, giayDoi int64
+	thieuVet            bool
 }
 
 func (s *Service) DocKhachKy(ctx context.Context, nguoi int64, period, date string) (out KhachCuaKy, err error) {
@@ -370,12 +371,13 @@ func gomSao(ds []saoCuaBan) SaoKy {
 		muc[x.sao]++
 		tong += x.sao
 		tatCa[x.phien] = true
-		if x.giayDoi < 0 {
-			continue
-		}
 		b := &nhanh
-		if x.giayDoi >= int64(tongquan.ChoMonToiThieu/time.Second) {
+		switch {
+		case x.giayDoi >= int64(tongquan.ChoMonToiThieu/time.Second):
 			b = &lau
+		case x.giayDoi < 0 || x.thieuVet:
+			// Không biết đợi bao lâu thì không gọi là phục vụ nhanh.
+			continue
 		}
 		b.ban[x.phien] = true
 		b.luot++

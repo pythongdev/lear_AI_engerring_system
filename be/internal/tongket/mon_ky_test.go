@@ -96,7 +96,7 @@ func TestI014_MonCuaKyBangBestSellersVaDoiTheoNgayBan(t *testing.T) {
 	}
 	doc := func(homNay, period, date string) MonCuaKy {
 		t.Helper()
-		moc, e := time.ParseInLocation("2006-01-02 15:04", homNay+" 00:30", loc)
+		moc, e := time.ParseInLocation("2006-01-02 15:04", homNay+" 12:30", loc)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -246,6 +246,43 @@ func TestI014_MonKhongSoNgayDangBanDo(t *testing.T) {
 	}
 	if out, ds = doc(22, 8); out.Period.SaleDays != 2 || out.Pace != (NhipMon{"1994-03-21", 1}) || *ds["tky05 lên"].PerSaleDay != "12.0" || ds["tky05 lên"].Quantity != 13 {
 		t.Fatalf("sáng thứ Ba: %+v %+v", out.Pace, ds["tky05 lên"])
+	}
+}
+
+// Hai tuần bán giống hệt nhau, cuối tuần gấp đôi ngày thường: giờ nào xem cũng là đều, kể cả khi hôm nay chưa bán xong.
+func TestI014_CuoiTuanDongKhongLamMonThanhXuong(t *testing.T) {
+	ctx, tx := context.Background(), fixtureTx(t)
+	runFixture(t, tx, `SELECT set_config('shop.actor_person_id',(SELECT min(id)::text FROM person),true),set_config('shop.revision_reason','thử',true)`)
+	runFixture(t, tx, revenueFixture)
+	runFixture(t, tx, monKyFixture)
+	runFixture(t, tx, `SET CONSTRAINTS ALL DEFERRED;
+DO $$ BEGIN
+ FOR i IN 0..6 LOOP
+  PERFORM pg_temp.t_mang(date '1994-03-07'+i,'không ai gọi',CASE WHEN i < 5 THEN 10 ELSE 20 END), pg_temp.t_mang(date '1994-03-14'+i,'không ai gọi',CASE WHEN i < 5 THEN 10 ELSE 20 END);
+ END LOOP;
+END $$;`)
+	loc, err := time.LoadLocation(testhelper.ShopTZ(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		ngay, gio int
+		den       string
+		so        int64
+	}{{15, 8, "1994-03-07", 1}, {19, 8, "1994-03-11", 5}, {19, 12, "1994-03-12", 6}, {20, 8, "1994-03-12", 6}, {20, 12, "1994-03-13", 7}} {
+		luc := time.Date(1994, 3, c.ngay, c.gio, 30, 0, 0, loc)
+		out, e := docMonKy(ctx, tx, luc.UTC(), "week", luc.Format(time.DateOnly))
+		if e != nil {
+			t.Fatal(e)
+		}
+		if out.Base.To != c.den || out.Base.SaleDays != c.so || out.Pace.SaleDays != c.so {
+			t.Errorf("%s: so %+v với %+v", luc, out.Pace, out.Base)
+		}
+		for _, x := range out.Items {
+			if x.Name == "tky05 không ai gọi" && (x.Movement != MonDeu || *x.ChangePercent != 0) {
+				t.Errorf("%s: %+v", luc, x)
+			}
+		}
 	}
 }
 

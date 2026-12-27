@@ -102,15 +102,18 @@ func docMonKy(ctx context.Context, tx pgx.Tx, moc time.Time, period, date string
 		return out, err
 	}
 	repo := newRepository(tx)
-	out.ReadAt, out.Period, out.Base, out.MovementPercent = moc, ky.Dau, nenMon(ky), MocMonDoi
+	out.ReadAt, out.Period, out.Base, out.MovementPercent = moc, ky.Dau, NenMon{}, MocMonDoi
 	nay, err := repo.docKhoang(ctx, ky.Dau.From, ky.Dau.To)
 	if err != nil {
 		return out, err
 	}
-	xong := nay
 	if out.Pace, err = nhipMon(ky, nhipngay.HetGioBan(moc)); err != nil {
 		return out, err
 	}
+	if out.Base, err = nenMon(ky, out.Pace); err != nil {
+		return out, err
+	}
+	xong := nay
 	if out.Pace.To != ky.Dau.To {
 		xong = KySo{}
 		if out.Pace.SaleDays > 0 {
@@ -158,11 +161,20 @@ func nhipMon(ky KyDai, hetGio bool) (NhipMon, error) {
 	return out, nil
 }
 
-// nenMon chọn khoảng để so. Kỳ năm so với quý đầu của năm, chỉ khi quý ấy đã qua và máy có số từ đầu năm.
-func nenMon(ky KyDai) NenMon {
+// nenMon chọn khoảng để so. Hôm nay đứng ngoài thì khoảng so cũng bỏ ngày tương ứng: sáng thứ Bảy đem năm ngày thường so với sáu ngày có thứ Bảy đông là
+// kết luận sai. Kỳ năm so với quý đầu của năm, chỉ khi quý ấy đã qua và máy có số từ đầu năm.
+func nenMon(ky KyDai, nhip NhipMon) (NenMon, error) {
 	d := ky.Dau
 	if d.Code != "year" {
-		return NenMon{From: d.PreviousFrom, To: d.PreviousTo, SaleDays: d.PreviousSaleDays, Comparable: d.PreviousComparable}
+		out := NenMon{From: d.PreviousFrom, To: d.PreviousTo, SaleDays: d.PreviousSaleDays, Comparable: d.PreviousComparable}
+		n, err := soNgay(d.From, nhip.To)
+		if err != nil || nhip.To == d.To || n < 1 || n >= len(ky.Truoc) {
+			return out, err
+		}
+		cat := ky.Truoc[:n]
+		out.To, out.SaleDays = cat[n-1].SaleDate, soNgayBan(cat)
+		out.Comparable = out.Comparable && out.SaleDays > 0
+		return out, nil
 	}
 	out := NenMon{From: d.From, To: d.From[:5] + "03-31"}
 	for _, x := range ky.Nay {
@@ -171,7 +183,7 @@ func nenMon(ky KyDai) NenMon {
 		}
 	}
 	out.Comparable = d.To > out.To && out.SaleDays > 0 && d.FirstSaleDate != nil && *d.FirstSaleDate <= out.From
-	return out
+	return out, nil
 }
 
 func demMon(k KySo) map[int64]int64 {

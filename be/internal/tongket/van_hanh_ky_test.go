@@ -136,7 +136,9 @@ CREATE FUNCTION pg_temp.t_viec(o bigint, duyet timestamptz, ra interval) RETURNS
 DECLARE j bigint; anh jsonb;
 BEGIN
  INSERT INTO station_job(sales_order_id,station_code,position,status,created_at) VALUES(o,'quay',1,CASE WHEN ra IS NULL THEN 'pending' ELSE 'served' END,duyet) RETURNING id INTO j;
- IF ra IS NOT NULL THEN
+ -- Món chưa ra mà bàn đã có hoá đơn thì lúc đóng bàn việc ấy đã thành cancelled (hoadon.DongPhien).
+ IF ra IS NULL THEN UPDATE station_job SET status = 'cancelled' WHERE id = j;
+ ELSE
   anh := jsonb_build_object('id',j,'status','made');
   INSERT INTO record_revision(target_table_code,target_row,before_image,after_image,reason,person_id,created_at)
   VALUES('station_job',j,anh,anh||'{"status":"served"}','thử',current_setting('shop.actor_person_id')::bigint,duyet+ra);
@@ -157,6 +159,12 @@ BEGIN
  UPDATE record_revision SET revised_at = '1994-03-14T08:20+07' WHERE target_table_code = 'sales_order' AND target_row = o;
  SELECT o2.id INTO STRICT o FROM bill b JOIN sales_order o2 ON o2.table_session_id = b.table_session_id WHERE b.due_vnd = 4000 AND b.sale_date = '1994-03-14';
  PERFORM pg_temp.t_viec(o,'1994-03-14T07:30+07',NULL);
+ -- Bàn 3.000: một phần ra sau 3 phút, phần kia không bao giờ ra. Không được gọi là đợi 3 phút.
+ SELECT o2.id INTO STRICT o FROM bill b JOIN sales_order o2 ON o2.table_session_id = b.table_session_id WHERE b.due_vnd = 3000 AND b.sale_date = '1994-03-14' AND o2.status <> 'cancelled';
+ PERFORM pg_temp.t_viec(o,'1994-03-14T07:30+07','3 min');
+ INSERT INTO station_job(sales_order_id,order_line_id,order_line_component_id,line_quantity,component_quantity,station_code,position,status,created_at)
+ SELECT o,l.id,c.id,l.quantity,c.quantity,'trang_banh',1,'pending','1994-03-14T07:30+07' FROM order_line l JOIN order_line_component c ON c.order_line_id = l.id WHERE l.sales_order_id = o LIMIT 1;
+ UPDATE station_job SET status = 'cancelled' WHERE sales_order_id = o AND status = 'pending';
  -- Từ chối một đơn chưa nhận: không phải huỷ.
  INSERT INTO sales_order(channel_code,status,handover_code,customer_phone,customer_name,customer_needed_at,submission_code,created_at) VALUES('pickup','pending_confirmation','shop_pickup','0912345678','x','1994-03-15T08:00+07',gen_random_uuid()::text,'1994-03-15T07:00+07') RETURNING id INTO o;
  UPDATE sales_order SET status = 'cancelled' WHERE id = o;
@@ -166,6 +174,28 @@ BEGIN
  INSERT INTO workers_present_declaration(sale_date,worker_count,created_at) VALUES('1994-03-14',2,'1994-03-14T06:00+07'),('1994-03-14',3,'1994-03-14T07:00+07'),('1994-03-15',2,'1994-03-15T06:00+07');
  -- Dừng từ trước giờ mở tới 06:10, và dừng 10:50 quên mở: chỉ 20 phút nằm trong giờ bán ngày 15; tối 16 dừng thì không tính.
  INSERT INTO order_intake_pause(started_at,ended_at,ended_by_person_id) VALUES('1994-03-15T05:00+07','1994-03-15T06:10+07',nguoi),('1994-03-15T10:50+07','1994-03-15T23:00+07',nguoi),('1994-03-16T11:00+07','1994-03-16T20:00+07',nguoi);
+ -- Làm sai: một lời ghi còn, một lời ghi đã huỷ.
+ SELECT j.id, j.sales_order_id INTO STRICT r, o FROM station_job j JOIN sales_order x ON x.id = j.sales_order_id WHERE x.status = 'cancelled' AND x.created_at = '1994-03-14T07:20+07';
+ INSERT INTO wrong_make_note(station_job_id,sales_order_id,created_at) VALUES(r,o,'1994-03-14T08:30+07');
+ INSERT INTO wrong_make_note(station_job_id,sales_order_id,created_at,cancelled_at,cancelled_by_person_id) VALUES(r,o,'1994-03-14T08:31+07','1994-03-14T08:32+07',nguoi);
+ -- Két: ngày 14 đối soát xong; ngày 15 đối soát rồi mở lại; ngày 16 mới đếm.
+ INSERT INTO opening_float(sale_date) VALUES('1994-03-14'),('1994-03-15');
+ INSERT INTO opening_float_line(opening_float_id,denomination_vnd,amount_vnd) SELECT id,1000,1000 FROM opening_float WHERE sale_date IN ('1994-03-14','1994-03-15');
+ INSERT INTO cash_count(sale_date) VALUES('1994-03-14'),('1994-03-15'),('1994-03-16');
+ INSERT INTO cash_count_line(cash_count_id,denomination_vnd,amount_vnd) SELECT id,1000,1000 FROM cash_count WHERE sale_date BETWEEN '1994-03-14' AND '1994-03-16';
+ INSERT INTO reconciled_day(sale_date,gap_vnd) VALUES('1994-03-14',0),('1994-03-15',0);
+ INSERT INTO reconciled_day_reopening(reconciled_day_id,sale_date,reason) SELECT id,sale_date,'thử' FROM reconciled_day WHERE sale_date = '1994-03-15';
+ -- Nguyên liệu: ngày 14 ghi lượng dùng; ngày 15 chỉ ghi mua.
+ INSERT INTO supply_item(name) VALUES('tky11 gạo') RETURNING id INTO s;
+ INSERT INTO supply_day_entry(supply_item_id,entry_date,kind_code,entered_measure) VALUES(s,'1994-03-14','used',1),(s,'1994-03-15','purchased',1);
+ -- Công: một người làm ba ngày. Tiền tuần của ngày 14 ghi ở thứ Bảy 19/3; người kia ngày 16 có tiền ngày đã bỏ.
+ INSERT INTO person(display_name,is_owner) VALUES('tky11 người tuần',false) RETURNING id INTO s;
+ INSERT INTO attendance_day(worker_person_id,work_date) VALUES(s,'1994-03-14'),(s,'1994-03-15');
+ INSERT INTO wage_entry(worker_person_id,period_kind_code,period_date,amount_vnd) VALUES(s,'tuan','1994-03-19',1000);
+ INSERT INTO person(display_name,is_owner) VALUES('tky11 người ngày',false) RETURNING id INTO s;
+ INSERT INTO attendance_day(worker_person_id,work_date) VALUES(s,'1994-03-15'),(s,'1994-03-16');
+ INSERT INTO wage_entry(worker_person_id,period_kind_code,period_date,amount_vnd) VALUES(s,'ngay','1994-03-15',1000);
+ INSERT INTO wage_entry(worker_person_id,period_kind_code,period_date,amount_vnd,voided_at,voided_by_person_id) VALUES(s,'ngay','1994-03-16',1000,now(),nguoi);
 END $$;`
 
 func TestI021_VanHanhKyDocDungSo(t *testing.T) {
@@ -184,14 +214,27 @@ func TestI021_VanHanhKyDocDungSo(t *testing.T) {
 	if ba.khaiNguoi != 2 || ba.datTruoc || ba.huy != 0 || ba.hoan != 1 || ba.giayDung != 1200 || ba.xet(DkNguoi) != vuong || tu.giayDung != 0 {
 		t.Fatalf("15/3: %+v 16/3: %+v", ba, tu)
 	}
+	if hai.sai != 1 || ba.sai != 0 {
+		t.Fatalf("làm sai: %d %d", hai.sai, ba.sai)
+	}
+	if !hai.daDem || !hai.daDoiSoat || !ba.daDem || ba.daDoiSoat || !tu.daDem || tu.daDoiSoat {
+		t.Fatalf("két: %+v %+v %+v", hai, ba, tu)
+	}
+	if !hai.ghiNguyenLieu || ba.ghiNguyenLieu || tu.ghiNguyenLieu || !hai.duCong || !ba.duCong || tu.duCong {
+		t.Fatalf("nếp ghi sổ: %+v %+v %+v", hai, ba, tu)
+	}
 	gop := gomVanHanh([]ngayVanHanh{hai})
-	if len(hai.don) != 3 || gop.PeakWaitOrders != 2 || *gop.PeakWaitMinutes != "8.5" || gop.PeakUntracedOrders != 1 || gop.LongWaitTables != 1 {
+	if len(hai.don) != 4 || gop.PeakWaitOrders != 2 || *gop.PeakWaitMinutes != "8.5" || gop.PeakUntracedOrders != 2 || gop.LongWaitTables != 1 {
 		t.Fatalf("đợi: %+v %+v", hai.don, gop)
 	}
 	// Cùng phép đợi với phần chấm sao.
-	runFixture(t, tx, `INSERT INTO table_session_rating(table_session_id,device_key,stars) SELECT table_session_id,'00000000-0000-0000-0000-00000000000a',4 FROM bill WHERE due_vnd = 8000 AND sale_date = '1994-03-14';`)
+	runFixture(t, tx, `INSERT INTO table_session_rating(table_session_id,device_key,stars) SELECT table_session_id,'00000000-0000-0000-0000-00000000000a',4 FROM bill WHERE due_vnd IN (3000, 8000) AND sale_date = '1994-03-14' ORDER BY due_vnd;`)
 	sao, err := newRepository(tx).docKhachSao(ctx, "1994-03-14", "1994-03-14")
-	if err != nil || len(sao) != 1 || sao[0].giayDoi != 720 {
+	bangGiay := map[int64]bool{}
+	for _, x := range sao {
+		bangGiay[x.giayDoi] = x.thieuVet
+	}
+	if err != nil || !reflect.DeepEqual(bangGiay, map[int64]bool{720: false, 180: true}) {
 		t.Fatalf("hai phép đợi khác nhau: %+v %v", sao, err)
 	}
 	loc, err := time.LoadLocation(testhelper.ShopTZ(t))
