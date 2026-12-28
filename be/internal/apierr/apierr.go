@@ -150,6 +150,8 @@ const (
 	CodeSaleDayReconciled           Code = "sale_day_reconciled"
 	CodeCashDayIncomplete           Code = "cash_day_incomplete"
 	CodeSaleDayAlreadyReconciled    Code = "sale_day_already_reconciled"
+	CodeSaleDayClosedUncounted      Code = "sale_day_closed_uncounted"
+	CodeCashDayCounted              Code = "cash_day_counted"
 	CodePaperLedgerAlreadyDeclared  Code = "paper_ledger_already_declared"
 	CodePaperEntriesPending         Code = "paper_entries_pending"
 	CodeGapExplanationRequired      Code = "gap_explanation_required"
@@ -353,6 +355,8 @@ var statusOf = map[Code]int{
 	CodeSaleDayReconciled:           409,
 	CodeCashDayIncomplete:           409,
 	CodeSaleDayAlreadyReconciled:    409,
+	CodeSaleDayClosedUncounted:      409,
+	CodeCashDayCounted:              409,
 	CodePaperEntriesPending:         409,
 	CodePaperLedgerAlreadyDeclared:  409,
 	CodeGapExplanationRequired:      422,
@@ -590,16 +594,22 @@ var constraintCodes = map[string]Code{
 	"order_intake_pause_ended_after_started_check": CodeIntakeStateChanged,
 	"shop_blind_spell_ended_after_started_check":   CodeIntakeStateChanged,
 
-	"paper_ledger_one_per_day_key":                   CodePaperLedgerAlreadyDeclared,
-	"counter_duty_one_at_a_time_excl":                CodeCounterDutyChanged,
-	"counter_duty_ended_after_started_check":         CodeCounterDutyChanged,
-	"bill_standalone_debt_note_check":                CodeDebtNoteRequired,
-	"reconciled_day_gap_explained_check":             CodeGapExplanationRequired,
-	"prepayment_use_balance_check":                   CodePrepaymentBalanceExceeded,
-	"prepayment_one_per_order_key":                   CodePrepaymentAlreadyReceived,
-	"opening_float_one_per_day_key":                  CodeOpeningFloatAlreadyDeclared,
-	"cash_count_one_per_day_key":                     CodeCashCountAlreadyRecorded,
-	"reconciled_day_one_per_day_key":                 CodeSaleDayAlreadyReconciled,
+	"paper_ledger_one_per_day_key":           CodePaperLedgerAlreadyDeclared,
+	"counter_duty_one_at_a_time_excl":        CodeCounterDutyChanged,
+	"counter_duty_ended_after_started_check": CodeCounterDutyChanged,
+	"bill_standalone_debt_note_check":        CodeDebtNoteRequired,
+	"reconciled_day_gap_explained_check":     CodeGapExplanationRequired,
+	"prepayment_use_balance_check":           CodePrepaymentBalanceExceeded,
+	"prepayment_one_per_order_key":           CodePrepaymentAlreadyReceived,
+	"opening_float_one_per_day_key":          CodeOpeningFloatAlreadyDeclared,
+	"cash_count_one_per_day_key":             CodeCashCountAlreadyRecorded,
+	"reconciled_day_one_per_day_key":         CodeSaleDayAlreadyReconciled,
+	// TKY-18 (ADR-187): đóng ngày không đếm két — cửa xét trước dưới khoá ngày.
+	"uncounted_day_one_per_day_key":                  CodeSaleDayClosedUncounted,
+	"uncounted_day_no_cash_count_check":              CodeCashDayCounted,
+	"uncounted_day_past_check":                       CodeInvalidRequest,
+	"uncounted_day_reason_check":                     CodeInvalidRequest,
+	"uncounted_day_reason_length_check":              CodeInvalidRequest,
 	"debt_collection_amounts_check":                  CodeDebtOverpaid,
 	"cash_count_reconciled_day_locked_check":         CodeSaleDayReconciled,
 	"cash_count_line_reconciled_day_locked_check":    CodeSaleDayReconciled,

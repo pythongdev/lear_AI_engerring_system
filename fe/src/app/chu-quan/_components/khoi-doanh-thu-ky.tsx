@@ -120,11 +120,14 @@ export function KhoiMonKy({ data }: { data: TongKetKyData }) {
 export function KhoiDoiSoatKy({ data }: { data: TongKetKyData }) {
   const ngay = data.unreconciled_dates;
   const ten = ngay.length === 0 ? "Đối soát" : `Chưa đối soát ${ngay.length} ngày${ngay.includes(data.period.to) ? `, tính cả ${ngayBanKy(data.period.to)}` : ""}`;
+  // Ngày đóng không đếm két đứng riêng, không gọi là đã đối soát (ADR-187 điểm 3).
+  const khongDem = data.uncounted_dates, het = khongDem.length === 0 ? "Đã đối soát mọi ngày trong kỳ" : `Không còn ngày nào chờ đối soát, ${khongDem.length} ngày không đếm két`;
   // Ghi gọn ngày/tháng; danh sách đủ năm ở trong phần.
   const gon = ngay.slice(0, 3).map((d) => d.split("-").slice(1).reverse().join("/")).join(", ");
-  return <PhanKy id="ky-ds" ma="DoiSoatKy" ten={ten} tom={ngay.length === 0 ? "Đã đối soát mọi ngày trong kỳ" : ngay.length > 3 ? `${gon} và ${ngay.length - 3} ngày khác` : gon} canChuY={ngay.length > 0}>
-    {ngay.length === 0 ? <p className="text-sm">Đã đối soát mọi ngày trong kỳ.</p>
+  return <PhanKy id="ky-ds" ma="DoiSoatKy" ten={ten} tom={ngay.length === 0 ? het : ngay.length > 3 ? `${gon} và ${ngay.length - 3} ngày khác` : gon} canChuY={ngay.length > 0}>
+    {ngay.length === 0 ? <p className="text-sm">{het}.</p>
       : <ul aria-label="Ngày chưa đối soát" className="grid grid-cols-3 gap-2 sm:grid-cols-5">{ngay.map((d) => <li key={d}><Link href={duongSoNgay(d)}
         className="grid min-h-11 place-items-center rounded-lg border text-sm font-medium tabular-nums transition-colors hover:bg-muted">{ngayBanKy(d)}</Link></li>)}</ul>}
+    {khongDem.length > 0 && <p className="text-sm">Ngày đã đóng mà không đếm két: {khongDem.map(ngayBanKy).join(", ")}.</p>}
   </PhanKy>;
 }

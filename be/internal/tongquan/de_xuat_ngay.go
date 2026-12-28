@@ -209,7 +209,7 @@ func (s *Service) DocDeXuatNgay(ctx context.Context, nguoi int64) (out DeXuatCua
 			if e != nil {
 				return out, e
 			}
-			if state.Status == nil || *state.Status != "reconciled" {
+			if !state.DaDong() {
 				vao.ChuaDoiSoat = append(vao.ChuaDoiSoat, i.Format(time.DateOnly))
 			}
 		}

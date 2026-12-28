@@ -41,7 +41,9 @@ function KenhGiam({ d, pha }: { d: TongKetKyData; pha: Pha | null }) {
 function NhanTien({ d, pha }: { d: TongKetKyData; pha: Pha | null }) {
   if (pha === null) return null;
   if (pha !== "cuoi") return <NhanKhoi kieu="info">Tạm tính</NhanKhoi>;
-  return d.unreconciled_dates.length === 0 ? <NhanKhoi kieu="ok">Đã đối soát</NhanKhoi> : <NhanKhoi kieu="info">Chưa đối soát</NhanKhoi>;
+  if (d.unreconciled_dates.length > 0) return <NhanKhoi kieu="info">Chưa đối soát</NhanKhoi>;
+  // Ngày đóng không đếm két không bao giờ được gọi là đã đối soát (ADR-187 điểm 3).
+  return d.uncounted_dates.length > 0 ? <NhanKhoi kieu="info">Không đếm két</NhanKhoi> : <NhanKhoi kieu="ok">Đã đối soát</NhanKhoi>;
 }
 
 export type LoaiBan = "banh" | "trung" | "gio" | "khac";

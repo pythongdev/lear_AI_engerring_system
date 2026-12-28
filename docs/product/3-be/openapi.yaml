@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.152.0
+  version: 0.153.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1948,8 +1948,8 @@ paths:
         bill đơn lẻ lấy sales_order.channel_code. Hoàn trừ vào nhóm của bill gốc dù bill ngoài kỳ.
         Món bán chạy giữ cách đếm và sắp xếp của tổng kết một ngày trên khoảng ngày bill.
         Kỳ rỗng trả tiền và order_count bằng 0, món bán chạy là [], các nhóm kênh vẫn đủ với tiền 0.
-        unreconciled_dates là ngày trong kỳ hiện tại có trạng thái két khác reconciled, gồm cả chưa có dấu
-        và reopened; xếp tăng dần, không có trả []. Dùng phép đọc trạng thái sẵn có của ket từng ngày.
+        unreconciled_dates là ngày trong kỳ hiện tại chưa ai đóng, gồm cả chưa có dấu
+        và reopened; ngày đóng không đếm két đứng riêng ở uncounted_dates; xếp tăng dần, không có trả []. Dùng phép đọc trạng thái sẵn có của ket từng ngày.
         supply ở cấp trên trả các thứ chưa ngừng dùng, theo supply_item_id tăng dần; rỗng là [].
         Tổng mua và dùng lấy trong kỳ hiện tại; số còn, cờ nhắc, ước tính và số ngày muốn đủ dùng nguyên phép đọc nguyenlieu.
         Lượng mua và tiền dự kiến là gợi ý, chủ quán quyết; tính lúc đọc, không cất, không tự đặt hàng hay tắt món.
@@ -7344,6 +7344,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /sale-days/{sale_date}/uncounted-closing:
+    post:
+      operationId: closeSaleDayUncounted
+      description: >-
+        TKY-18, ADR-187 điểm 3. Chủ quán đóng một ngày đã qua mà quên đếm két, bắt buộc lý do. Ngày ấy khoá như ngày đã đối soát, không có số lệch và không bao giờ là khớp.
+        Hôm nay hay ngày sau trả invalid_request (400, sale_date). Ngày đã có số đếm trả cash_day_counted, đã đóng trả sale_day_closed_uncounted, còn lượt bán trên
+        giấy chưa nhập trả paper_entries_pending (409). Đóng rồi thì không mở lại được.
+      tags:
+        - ket
+      parameters:
+        - name: sale_date
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UncountedClosingRequest'
+      responses:
+        '201':
+          description: Ngày đã đóng, không có số đếm két.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UncountedDay'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /sale-days/{sale_date}/reconciliation:
     post:
       operationId: reconcileSaleDay
@@ -11174,7 +11208,7 @@ components:
     OwnerPeriodSummary:
       type: object
       additionalProperties: false
-      required: [period, current, previous, unreconciled_dates, supply, purchase_total, proposals, staffing_days]
+      required: [period, current, previous, unreconciled_dates, uncounted_dates, supply, purchase_total, proposals, staffing_days]
       properties:
         period:
           $ref: '#/components/schemas/SummaryPeriod'
@@ -11208,6 +11242,13 @@ components:
           maxItems: 31
           uniqueItems: true
           description: Ngày chưa đối soát trong kỳ hiện tại, tăng dần; rỗng là [].
+          items:
+            $ref: '#/components/schemas/SaleDate'
+        uncounted_dates:
+          type: array
+          maxItems: 31
+          uniqueItems: true
+          description: Ngày trong kỳ đã đóng mà không đếm két, tăng dần; rỗng là []. Không nằm trong unreconciled_dates và không phải ngày đã đối soát.
           items:
             $ref: '#/components/schemas/SaleDate'
     PeriodPurchaseTotal:
@@ -11315,7 +11356,8 @@ components:
           description: Đồng; table_session_vnd + standalone_vnd - refunds_vnd, có thể âm.
         reconciliation_status:
           type: [string, 'null']
-          enum: [reconciled, reopened, null]
+          enum: [reconciled, reopened, uncounted, null]
+          description: uncounted là ngày chủ quán đóng mà không đếm két; không được gọi là đã đối soát.
         paper_entries_pending:
           type: integer
           format: int64
@@ -15649,6 +15691,28 @@ components:
           maxLength: 500
           type: [string, 'null']
           description: Ngày lệch bắt buộc giải thích không trắng; cắt khoảng trắng hai đầu, không gõ cất null. Chỉ chủ quán được ký.
+    UncountedClosingRequest:
+      type: object
+      required: [reason]
+      additionalProperties: true
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Vì sao không đếm; cắt khoảng trắng hai đầu, không được trắng.
+    UncountedDay:
+      type: object
+      required: [uncounted_day_id, sale_date, reason]
+      additionalProperties: false
+      properties:
+        uncounted_day_id:
+          type: integer
+          format: int64
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        reason:
+          type: string
     DayReconciled:
       type: object
       required: [reconciled_day_id, sale_date, gap_vnd, gap_explanation]
@@ -16096,6 +16160,8 @@ components:
         - cash_day_incomplete
         - sale_day_not_reconciled
         - sale_day_already_reconciled
+        - sale_day_closed_uncounted
+        - cash_day_counted
         - paper_ledger_missing
         - paper_position_already_entered
         - paper_ledger_already_declared
@@ -16226,6 +16292,8 @@ components:
         cash_day_incomplete: 409
         sale_day_not_reconciled: 409
         sale_day_already_reconciled: 409
+        sale_day_closed_uncounted: 409
+        cash_day_counted: 409
         paper_entries_pending: 409
         paper_ledger_missing: 409
         paper_position_already_entered: 409
@@ -17376,6 +17444,13 @@ x-constraint-errors:
   reconciled_day_cash_count_fkey: cash_day_incomplete
   reconciled_day_cash_count_has_lines_check: cash_day_incomplete
   reconciled_day_one_per_day_key: sale_day_already_reconciled
+  uncounted_day_pkey: internal
+  uncounted_day_one_per_day_key: sale_day_closed_uncounted
+  uncounted_day_person_fkey: internal
+  uncounted_day_reason_check: invalid_request
+  uncounted_day_reason_length_check: invalid_request
+  uncounted_day_past_check: invalid_request
+  uncounted_day_no_cash_count_check: cash_day_counted
   reconciled_day_opening_float_fkey: cash_day_incomplete
   reconciled_day_opening_float_has_lines_check: cash_day_incomplete
   reconciled_day_person_fkey: internal

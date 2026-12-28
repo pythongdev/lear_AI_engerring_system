@@ -38,3 +38,9 @@ UNION ALL
 SELECT NULL, r.target_row, 'sửa, vết thiếu người'
 FROM record_revision r
 WHERE r.target_table_code IN ('opening_float', 'opening_float_line') AND r.person_id IS NULL
+
+-- @@ I-021/8 — ngày đóng không đếm két mà có số đếm, hay được đóng lúc ngày ấy chưa qua
+-- TKY-18, ADR-187 điểm 3: hai kết cục loại trừ nhau. Dấu đối soát đòi số đếm bằng khoá ngoại, nên ngày vừa đóng vừa đối soát cũng rơi vào đây.
+SELECT u.sale_date AS ngay, c.id AS so_dem, u.created_at AS dong_luc
+FROM uncounted_day u LEFT JOIN cash_count c ON c.sale_date = u.sale_date
+WHERE c.id IS NOT NULL OR u.sale_date >= (u.created_at AT TIME ZONE :mui_gio)::date

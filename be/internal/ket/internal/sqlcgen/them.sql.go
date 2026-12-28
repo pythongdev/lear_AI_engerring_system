@@ -57,6 +57,22 @@ func (q *Queries) ThemKyNgay(ctx context.Context, arg ThemKyNgayParams) (int64, 
 	return id, err
 }
 
+const themNgayKhongDem = `-- name: ThemNgayKhongDem :one
+INSERT INTO uncounted_day (sale_date, reason) VALUES ($1::text::date, $2) RETURNING id
+`
+
+type ThemNgayKhongDemParams struct {
+	Column1 string
+	Reason  string
+}
+
+func (q *Queries) ThemNgayKhongDem(ctx context.Context, arg ThemNgayKhongDemParams) (int64, error) {
+	row := q.db.QueryRow(ctx, themNgayKhongDem, arg.Column1, arg.Reason)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
 const themSoGiay = `-- name: ThemSoGiay :one
 INSERT INTO paper_ledger (sale_date, entry_count)
 VALUES ($1::text::date, $2) RETURNING id

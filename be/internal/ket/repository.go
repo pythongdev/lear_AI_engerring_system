@@ -57,6 +57,19 @@ func (r repository) ngayTuongLai(ctx context.Context, ngay string, moc time.Time
 	return r.q.NgaySoGiayTuongLai(ctx, sqlcgen.NgaySoGiayTuongLaiParams{Column1: ngay, Column2: pgtype.Timestamptz{Time: moc, Valid: true}})
 }
 
+func (r repository) ngayDaQua(ctx context.Context, ngay string, moc time.Time) (bool, error) {
+	return r.q.NgayDaQua(ctx, sqlcgen.NgayDaQuaParams{Column1: ngay, Column2: pgtype.Timestamptz{Time: moc, Valid: true}})
+}
+
+func (r repository) docKhongDem(ctx context.Context, ngay string) (daDong, daDem bool, err error) {
+	x, err := r.q.DocNgayKhongDem(ctx, ngay)
+	return x.DaDong, x.DaDem, err
+}
+
+func (r repository) themNgayKhongDem(ctx context.Context, ngay, lyDo string) (int64, error) {
+	return r.q.ThemNgayKhongDem(ctx, sqlcgen.ThemNgayKhongDemParams{Column1: ngay, Reason: lyDo})
+}
+
 func (r repository) themSoGiay(ctx context.Context, ngay string, so int32) (int64, error) {
 	return r.q.ThemSoGiay(ctx, sqlcgen.ThemSoGiayParams{Column1: ngay, EntryCount: so})
 }

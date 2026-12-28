@@ -72,7 +72,7 @@ function O({ ten, vnd }: { ten: string; vnd: number }) {
 export function KhoiTienBan({ ngay, d }: { ngay: string; d: SoNgay }) {
   const r = d.revenue, ss = soTuanTruoc(ngay, d);
   return <KhoiLon ma="ban" cn="TienBanVaMon" ten="Tiền bán và món" tomKhiAn tom={[tien(r.total_vnd), ss.ve].filter(Boolean).join(", ")}
-    nhan={<NhanKhoi kieu={r.reconciliation_status === "reconciled" ? "ok" : "info"}>{r.reconciliation_status === null ? "Chưa đối soát" : r.reconciliation_status === "reconciled" ? "Đã đối soát" : "Đã mở lại đối soát"}</NhanKhoi>}>
+    nhan={<NhanKhoi kieu={r.reconciliation_status === "reconciled" ? "ok" : "info"}>{r.reconciliation_status === null ? "Chưa đối soát" : r.reconciliation_status === "reconciled" ? "Đã đối soát" : r.reconciliation_status === "uncounted" ? "Không đếm két" : "Đã mở lại đối soát"}</NhanKhoi>}>
     <div className="space-y-4 p-3 tabular-nums">
       <div className="space-y-1"><p className="text-3xl font-bold tracking-tight [overflow-wrap:anywhere]">{tien(r.total_vnd)}</p>
         <p className="text-sm text-muted-foreground">{so(d.order_count)} đơn. {ss.cau}</p></div>

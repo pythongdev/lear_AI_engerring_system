@@ -112,7 +112,16 @@ func docSo(ctx context.Context, tx pgx.Tx, ngay string) (SoKet, error) {
 	var err error
 	s.Counted, s.Opening, s.Expected, err = newRepository(tx).ketNgay(ctx, ngay)
 	if errors.Is(err, pgx.ErrNoRows) {
-		err = apierr.Error{Code: apierr.CodeCashDayIncomplete}
+		// Ngày đóng không đếm không có số để trừ: nói đúng kết cục ấy, không trả lệch 0 đồng.
+		dong, _, e := newRepository(tx).docKhongDem(ctx, ngay)
+		switch {
+		case e != nil:
+			err = e
+		case dong:
+			err = apierr.Error{Code: apierr.CodeSaleDayClosedUncounted}
+		default:
+			err = apierr.Error{Code: apierr.CodeCashDayIncomplete}
+		}
 	}
 	if err == nil {
 		s.PaperEntriesDeclared, s.PaperEntriesPending, err = newRepository(tx).soGiay(ctx, ngay)
@@ -236,6 +245,13 @@ func (s *Service) SuaSoDem(ctx context.Context, nguoi int64, ngay string, p YeuC
 			return err
 		}
 		if len(dau) == 0 {
+			dong, _, err := repo.docKhongDem(ctx, ngay)
+			if err != nil {
+				return err
+			}
+			if dong {
+				return apierr.Error{Code: apierr.CodeSaleDayClosedUncounted}
+			}
 			return apierr.Error{Code: apierr.CodeSaleDayNotReconciled}
 		}
 		cuoi := dau[len(dau)-1]

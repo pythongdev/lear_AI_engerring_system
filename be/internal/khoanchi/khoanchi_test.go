@@ -497,3 +497,26 @@ func TestI021_KhoanChiTuKetVaoNgayDaDoiSoatBiTuChoi(t *testing.T) {
 		t.Fatalf("ngày đã ký %s có %d khoản trả từ két", R, n)
 	}
 }
+
+// TKY-18: ngày đóng không đếm két khoá khoản chi từ két y như ngày đã đối soát.
+func TestI021_KhoanChiTuKetVaoNgayDongKhongDemBiTuChoi(t *testing.T) {
+	k := dung(t)
+	const R, D = "1995-06-12", "1995-06-13"
+	dien := k.loai(t, "test-điện không đếm", true)
+	r := k.ghi(t, dien, 40000, R)
+	canDat(t, r, http.StatusCreated)
+	trong := r.so(t, "expense_id")
+	r = k.ghi(t, dien, 40000, D)
+	canDat(t, r, http.StatusCreated)
+	if _, err := k.owner.Exec(k.ctx, "INSERT INTO shop.uncounted_day(sale_date,reason,person_id) VALUES ($1::date,'quên',$2)", R, k.chu); err != nil {
+		t.Fatal(err)
+	}
+	truoc := k.soDong(t)
+	tuChoi(t, k.ghi(t, dien, 50000, R), http.StatusConflict, "sale_day_reconciled", "")
+	tuChoi(t, k.goi(t, "PUT", fmt.Sprintf("/expenses/%d", r.so(t, "expense_id")), k.chu,
+		map[string]any{"expense_category_id": dien, "amount_vnd": 40000, "paid_date": R, "reason": "dời vào"}), http.StatusConflict, "sale_day_reconciled", "")
+	tuChoi(t, k.goi(t, "DELETE", fmt.Sprintf("/expenses/%d", trong), k.chu, map[string]any{"reason": "xoá"}), http.StatusConflict, "sale_day_reconciled", "")
+	if sau := k.soDong(t); sau != truoc {
+		t.Fatalf("lời từ chối mà database vẫn đổi: %s → %s", truoc, sau)
+	}
+}

@@ -30,7 +30,7 @@ function so(p: Partial<So> = {}): So {
 function tongKet(p: Partial<TongKet> = {}): TongKet {
   return {
     period: { code: "week", from: "2024-02-05", to: "2024-02-07", days: 3, previous_from: "2024-01-29", previous_to: "2024-01-31" },
-    current: so(), previous: so(), unreconciled_dates: [], supply: [], proposals: [], purchase_total: { item_count: 0, total_vnd: 0, unpriced_count: 0, uncomputed_count: 0 }, staffing_days: [], ...p,
+    current: so(), previous: so(), unreconciled_dates: [], uncounted_dates: [], supply: [], proposals: [], purchase_total: { item_count: 0, total_vnd: 0, unpriced_count: 0, uncomputed_count: 0 }, staffing_days: [], ...p,
   };
 }
 
@@ -150,6 +150,14 @@ describe("khối doanh thu và người làm của tổng kết theo kỳ", () =
       .toEqual(["/chu-quan/tong-ket?ngay=2024-02-06", "/chu-quan/tong-ket?ngay=2024-02-07"]);
     const lienKet = within(screen.getByRole("region", { name: /Tiền bán trong kỳ/ })).getByRole("link", { name: "Doanh thu kỳ chưa chắc: 2 ngày chưa đối soát." });
     expect(lienKet.getAttribute("href")).toBe("#ky-ds");
+  });
+
+  it("TKY-18: ngày đóng không đếm két không bao giờ được gọi là đã đối soát, và nêu đúng ngày", () => {
+    bay(tongKet({ uncounted_dates: ["2024-02-05"] }));
+    expect(document.body.textContent?.toLowerCase()).not.toContain("đã đối soát");
+    const p = within(screen.getByRole("region", { name: "Đối soát" }));
+    expect(p.getByText("Không còn ngày nào chờ đối soát, 1 ngày không đếm két.")).toBeTruthy();
+    expect(p.getByText("Ngày đã đóng mà không đếm két: 05/02/2024.")).toBeTruthy();
   });
 
   it("mục có cờ backend mang chữ Cần chú ý; R4 nêu ngày ngay đầu phần Người làm", () => {

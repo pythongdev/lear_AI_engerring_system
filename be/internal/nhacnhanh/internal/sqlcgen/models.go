@@ -932,6 +932,14 @@ type TrainingRecord struct {
 	HiddenByPersonID pgtype.Int8
 }
 
+type UncountedDay struct {
+	ID        int64
+	SaleDate  pgtype.Date
+	Reason    string
+	PersonID  int64
+	CreatedAt pgtype.Timestamptz
+}
+
 type WageEntry struct {
 	ID                int64
 	WorkerPersonID    int64

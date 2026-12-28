@@ -295,6 +295,24 @@ riêng trong namespace `309`, cùng công thức và thứ tự ngày tăng dầ
 `be/internal/ngayban`. Hai trigger lấy khoá trước khi đọc dấu ký hoặc dòng mệnh giá, nên lần ghi
 số đếm và lần ký cùng ngày chạy nối tiếp dưới READ COMMITTED.
 
+## Đóng ngày không đếm két — bước 78 (TKY-18, ADR-187 điểm 3, 2026-12-28)
+
+`uncounted_day` giữ ngày bán chủ quán đóng mà không đếm: ngày, lý do không trắng (tối đa 500 chữ), người, lúc. Tách khỏi `reconciled_day` vì dấu đối soát mang số lệch và đòi
+số đếm bằng khoá ngoại; để chung thì phải bịa một con số lệch, và một ngày không ai biết sẽ đọc ra là khớp.
+
+| Bảng | Ý định |
+|---|---|
+| `uncounted_day` | Một dòng mỗi ngày đóng không đếm; chỉ thêm, không sửa, không xoá |
+
+| Mệnh đề | Tầng | Cái giữ |
+|---|:--:|---|
+| Mỗi ngày đóng nhiều nhất một lần, có người và lý do | 1 | `uncounted_day_one_per_day_key`; `person_id`, `reason` `NOT NULL`; `uncounted_day_reason_check` |
+| Chỉ ngày đã qua | 1 | `uncounted_day_past_check`, so với `created_at` theo giờ quán |
+| Không vừa có số đếm vừa đóng không đếm | 1 | `uncounted_day_guard()` một chiều, `cash_day_reconciled_guard()` chiều kia, cùng khoá ngày 309 |
+| Còn lượt giấy thì chưa đóng | 3 | cửa `ket/dong_khong_dem`; câu `I-014/5` đọc cả bảng này |
+
+Bằng chứng: `db/tests/tky18_uncounted_day.sql`, câu `I-021/8`.
+
 ## Giảm giá cả đơn — bước 23 (T-175, ADR-098)
 
 `bill_discount_not_negative_check` giữ giảm không âm; `bill_discount_customer_name_check` bắt tên khách không trắng khi giảm dương và chỉ nhận NULL khi không giảm. `bill_parts_equal_due_check` cộng phần giảm vào tổng các phần thanh toán. Giảm bằng tổng dòng cho phép trả 0đ; hoá đơn cũ nhận giảm 0. Không có cửa sửa giảm sau khi ghi; sai đi cửa hoàn. Test ràng buộc: `db/tests/i015_bill_discount.sql`.

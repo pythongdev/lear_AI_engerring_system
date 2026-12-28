@@ -81,14 +81,16 @@ type KyTongKet struct {
 }
 
 type PeriodSummary struct {
-	Period            KyTongKet      `json:"period"`
-	Current           KySo           `json:"current"`
-	Previous          KySo           `json:"previous"`
-	UnreconciledDates []string       `json:"unreconciled_dates"`
-	Supply            []NguyenLieuKy `json:"supply"`
-	PurchaseTotal     TongMua        `json:"purchase_total"`
-	Proposals         []DeXuat       `json:"proposals"`
-	StaffingDays      []NgayNguoiLam `json:"staffing_days"`
+	Period            KyTongKet `json:"period"`
+	Current           KySo      `json:"current"`
+	Previous          KySo      `json:"previous"`
+	UnreconciledDates []string  `json:"unreconciled_dates"`
+	// Ngày đóng mà không đếm két: không nằm trong UnreconciledDates, và không được gọi là đã đối soát.
+	UncountedDates []string       `json:"uncounted_dates"`
+	Supply         []NguyenLieuKy `json:"supply"`
+	PurchaseTotal  TongMua        `json:"purchase_total"`
+	Proposals      []DeXuat       `json:"proposals"`
+	StaffingDays   []NgayNguoiLam `json:"staffing_days"`
 }
 
 func kiemPeriod(period string) error {
@@ -201,7 +203,7 @@ func (s *Service) DocKy(ctx context.Context, nguoi int64, period string) (out Pe
 	if out.PurchaseTotal, err = tongMua(out.Supply); err != nil {
 		return out, err
 	}
-	out.UnreconciledDates = make([]string, 0)
+	out.UnreconciledDates, out.UncountedDates = []string{}, []string{}
 	from, err := time.Parse(time.DateOnly, out.Period.From)
 	if err != nil {
 		return out, err
@@ -213,8 +215,10 @@ func (s *Service) DocKy(ctx context.Context, nguoi int64, period string) (out Pe
 		if e != nil {
 			return out, e
 		}
-		if state.Status == nil || *state.Status != "reconciled" {
+		if !state.DaDong() {
 			out.UnreconciledDates = append(out.UnreconciledDates, ngay)
+		} else if *state.Status == ket.KhongDem {
+			out.UncountedDates = append(out.UncountedDates, ngay)
 		}
 	}
 	// Cùng slice với R4 · R5 (ADR-149 Sửa đổi 2026-12-04); repository luôn trả mảng không nil.

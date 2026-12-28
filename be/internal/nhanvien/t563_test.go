@@ -178,3 +178,13 @@ func TestI021_T563_ThuongTruKetNgayTraCaKhoanVaKhoaSauDoiSoat(t *testing.T) {
 	}
 	xem("đổi số ngày chia sau đối soát")
 }
+
+// TKY-18: ngày đóng không đếm két khoá khoản thưởng y như ngày đã đối soát.
+func TestI021_ThuongVaoNgayDongKhongDemBiTuChoi(t *testing.T) {
+	e := nvSetup(t, "tky18ket")
+	const cua, ngay = "/holiday-bonuses", "1995-07-12"
+	e.asOwner(`INSERT INTO uncounted_day(sale_date,reason,person_id) VALUES ($1::date,'quên',$2)`, ngay, e.chu)
+	sang := e.thuong("POST", cua, thanThuong(e.worker, 1_000, "1995-07-11", 1), 201)
+	nvFailure(t, e.call(e.chu, "POST", cua, thanThuong(e.worker, 1, ngay, 1)), 409, "sale_day_reconciled", "")
+	nvFailure(t, e.call(e.chu, "PUT", fmt.Sprintf("%s/%d", cua, sang.ID), thanThuong(e.worker, 1_000, ngay, 1)), 409, "sale_day_reconciled", "")
+}

@@ -78,6 +78,7 @@ production_batch_rolled_back_by_person_fkey          # trỏ person, chưa đo �
 qr_code_person_fkey                                  # không câu lọc — qr_code.person_id
 reconciled_day_person_fkey                           # không câu lọc — reconciled_day.person_id
 reconciled_day_reopening_person_fkey                 # không câu lọc — reconciled_day_reopening.person_id
+uncounted_day_person_fkey                            # không câu lọc — uncounted_day.person_id
 record_revision_person_fkey                          # trỏ person, chưa đo — record_revision.person_id
 refund_bill_fkey                                     # chưa đo — refund.bill_id → bill
 refund_person_fkey                                   # trỏ person, chưa đo — refund.person_id

@@ -227,7 +227,7 @@ describe("HNG-10 — ẩn cả sáu khối, nguồn lỗi vẫn được gọi t
 
 describe("T-555 — cờ của tuần và tháng báo ở phần kỳ", () => {
   it("ngày chưa đối soát đếm ở đầu mục; mỗi đề xuất một câu, R4 và R5 kèm ngày", async () => {
-    mo(<TrangHomNay />, { "/owner-period-summary": tongKet({ unreconciled_dates: ["2026-10-18", NGAY], supply: [thu(1, "Bột gạo", false)],
+    mo(<TrangHomNay />, { "/owner-period-summary": tongKet({ unreconciled_dates: ["2026-10-18", NGAY], uncounted_dates: [], supply: [thu(1, "Bột gạo", false)],
       proposals: [luat("R3", { supply_item_ids: [1] }), luat("R4", { dates: ["2026-10-18"] }), luat("R5", { dates: ["2026-10-17"] })] }) });
     const k = await vung("Tuần này, tháng này");
     expect(await within(k).findByRole("region", { name: /^Chưa đối soát 2 ngày/ })).toBeTruthy();

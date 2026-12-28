@@ -17,6 +17,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.POST("/cash-counts", h.dem)
 	r.PUT("/sale-days/:sale_date/cash-count", h.suaDem)
 	r.POST("/sale-days/:sale_date/reconciliation", h.ky)
+	r.POST("/sale-days/:sale_date/uncounted-closing", h.dongKhongDem)
 	r.GET("/sale-days/:sale_date/cash-reconciliation", h.doc)
 }
 
@@ -149,4 +150,28 @@ func (h handler) suaDem(c *gin.Context) {
 		return
 	}
 	apierr.JSON(c.Writer, http.StatusOK, map[string]any{"cash_count_id": id, "sale_date": ngay, "total_vnd": total})
+}
+
+func (h handler) dongKhongDem(c *gin.Context) {
+	ngay, ok := docNgay(c)
+	if !ok {
+		return
+	}
+	var p struct {
+		Reason *string `json:"reason"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	if p.Reason == nil || strings.TrimSpace(*p.Reason) == "" {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "reason"})
+		return
+	}
+	lyDo := strings.TrimSpace(*p.Reason)
+	id, err := h.svc.DongNgayKhongDem(c.Request.Context(), nguoi(c), ngay, lyDo)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, http.StatusCreated, map[string]any{"uncounted_day_id": id, "sale_date": ngay, "reason": lyDo})
 }

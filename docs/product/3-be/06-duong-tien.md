@@ -33,6 +33,7 @@ Mỗi dòng tiền mới có người đã qua `authz.Run`. Ba cửa không lố
 | `ket/sua_dem` | mở lại dấu, sửa amount_vnd của xấp; gọi ghi_dong_dem cho xấp mới | `chu_quan` |
 | `ket/ghi_dong_dem` | thêm cash_count_line trong giao dịch cửa gọi | `theo_cua_goi` |
 | `ket/doi_soat_xong` | thêm reconciled_day | `chu_quan` |
+| `ket/dong_khong_dem` | thêm uncounted_day | `chu_quan` |
 | `hoadon/ghi` | thêm bill; gọi dùng trả trước nếu có phần trả trước | `theo_cua_goi` |
 | `hoadon/ghi_hoan` | thêm refund | `theo_cua_goi` |
 | `tratruoc/dung` | thêm prepayment_use | `theo_cua_goi` |
@@ -115,6 +116,16 @@ Khai sổ giấy, hai trường `paper_entries_declared` · `paper_entries_pendi
 bằng chứng chặn ký khi còn lượt giấy: [08-vet-va-nhap-bu.md](08-vet-va-nhap-bu.md)
 (P3-11, ADR-095, 2026-10-12). Cửa khai giữ khoá chung của ngày như cửa tiền.
 
+### Đóng ngày cũ không đếm két (TKY-18, 2026-12-28, ADR-187 điểm 3)
+
+`POST /sale-days/{sale_date}/uncounted-closing` nhận `reason`. Cửa giữ khoá riêng của ngày như cửa ký, rồi xét theo thứ tự: ngày đã qua (không thì 400
+`invalid_request`, `sale_date`) → đã đóng (`sale_day_closed_uncounted`) → đã có số đếm (`cash_day_counted`) → còn lượt giấy (`paper_entries_pending`) → ghi. Không xét
+tiền đầu két: ngày ấy không có phép trừ nào. Ngày đã có số đếm thì đi đường đối soát, kể cả khi thiếu tiền đầu két.
+
+Từ lúc đóng, `ngayban.DaKy` trả đúng, nên **mọi** cửa đang khoá theo ngày đã đối soát cũng trả `sale_day_reconciled`; trigger của số đếm và tiền đầu két giữ cùng luật
+ở database. Ba cửa đọc két, ký và sửa số đếm trả `sale_day_closed_uncounted`, không trả lệch 0 đồng. Trạng thái ngày là `uncounted`. Đóng nhầm thì chưa có đường mở lại
+*(Claude giữ hẹp như ADR-187; muốn có thì chủ repo chọn)*.
+
 ### Sửa số đếm, lịch sử mở lại và ký lại (T-146, 2026-10-12, ADR-096)
 
 `PUT /sale-days/{sale_date}/cash-count` nhận toàn bộ danh sách xấp như cửa đếm, cộng reason
@@ -151,6 +162,7 @@ opening_float_line, cash_count, cash_count_line và reconciled_day đã được
 | prepayment_one_per_order_key | prepayment_already_received | một khoản cho một đơn |
 | opening_float_one_per_day_key; cash_count_one_per_day_key | opening_float_already_declared; cash_count_already_recorded | mỗi ngày một lần khai/đếm |
 | reconciled_day_one_per_day_key | sale_day_already_reconciled | mỗi ngày một dấu gốc; ký lại nối dấu đã mở lại |
+| uncounted_day_one_per_day_key; uncounted_day_no_cash_count_check | sale_day_closed_uncounted; cash_day_counted | đóng không đếm một lần, và chỉ khi chưa có số đếm |
 | debt_collection_amounts_check | debt_overpaid | giữ chuỗi nợ giảm đúng và không âm |
 | Bốn tên kết thúc reconciled_day_locked_check | sale_day_reconciled | trigger khoá cả đầu và các dòng xấp của ngày đã ký |
 | Hai khoá ngoại từ reconciled_day về số đếm/đầu két; hai has_lines_check | cash_day_incomplete | dấu phải có cả hai số không rỗng |

@@ -419,7 +419,13 @@ A1, A2, A3 → `mo-rong.test.tsx` (6 test), `mo_rong_test.go`, `ky_dai_http_test
 - A2 — Mọi thứ đang khoá theo ngày đã đối soát cũng khoá theo ngày này; test đi hết danh sách ấy. Không cửa nào trả ngày này là khớp hay lệch 0 đồng: trả đúng kết cục *không đếm*.
 - A3 — Ngày ấy rời danh sách chưa đối soát. I-021 thêm mệnh đề cho kết cục mới, có test và câu đối chiếu. Đếm két hôm nay không đổi. Ax-1, Ax-2.
 
-**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng), làm được ngay. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng), làm được ngay. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-28.** Bảng `uncounted_day` (bước 78), cửa `ket/dong_khong_dem` · `POST /sale-days/{sale_date}/uncounted-closing` (hợp đồng 0.153.0), mệnh đề thứ tư của `I-021`, câu `I-021/8`; `I-014/5` đọc thêm bảng này.
+Hai khối đang có trên trang (nhãn tiền của ngày, phần đối soát của *Tuần này, tháng này*) đổi chữ, vì trước đó danh sách chưa đối soát rỗng thì trang tự viết *Đã đối soát*: nay là *Không đếm két*.
+Phần Claude tự chọn: ngày có số đếm mà thiếu tiền đầu két thì không đóng đường này; ngày không bán vẫn đóng được, vì danh sách chưa đối soát tính cả ngày ấy; đóng rồi **không mở lại được**; sổ bài học vẫn đếm ngày ấy là chưa đối soát, để không ai cải thiện con số bằng cách
+bỏ đếm; điều kiện két của ngày trơn tru vẫn là *chưa ghi*. **Chưa có màn bấm**: nút nằm ở màn két của `P4-11`.
+A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2 → `TestI021_NgayKhongDemKhoaNhuNgayDaDoiSoat`, `TestI021_KhoanChiTuKetVaoNgayDongKhongDemBiTuChoi`, `TestI021_ThuongVaoNgayDongKhongDemBiTuChoi`, `TestI021_NgayKhongDemKhongBaoGioLaKhop`; A3 → test kỳ `tq04_http_test.go`, câu `I-021/8` với lỗi cài. **Chưa duyệt.**
 
 <a id="tky-19"></a>
 ## TKY-19 — Nợ mối và số chứng từ khi mua hàng

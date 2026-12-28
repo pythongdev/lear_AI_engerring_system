@@ -118,7 +118,7 @@ END $$;`)
 		if w.Code != 200 {
 			t.Fatalf("%s: %d %s", period, w.Code, w.Body.String())
 		}
-		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days", "purchase_total")
+		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "uncounted_dates", "supply", "proposals", "staffing_days", "purchase_total")
 		var rawItems []json.RawMessage
 		if err = json.Unmarshal(top["supply"], &rawItems); err != nil || rawItems == nil {
 			t.Fatalf("supply phải là mảng: %s, %v", top["supply"], err)

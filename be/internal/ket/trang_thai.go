@@ -7,9 +7,15 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+// TrangThaiNgay: Status là reconciled, reopened, uncounted, hoặc null khi chưa ai đóng.
 type TrangThaiNgay struct {
 	Status              *string `json:"status"`
 	PaperEntriesPending int64   `json:"paper_entries_pending"`
+}
+
+// DaDong: ngày không còn việc két nào chờ làm — đã đối soát, hoặc đã đóng mà không đếm.
+func (t TrangThaiNgay) DaDong() bool {
+	return t.Status != nil && (*t.Status == "reconciled" || *t.Status == KhongDem)
 }
 
 // DocTrangThaiNgay dùng cho đường tổng kết đã kiểm quyền; không cần đếm két
@@ -35,8 +41,14 @@ func (s *Service) DocTrangThaiNgay(ctx context.Context, ngay string) (out TrangT
 				status = "reopened"
 			}
 			out.Status = &status
+			return nil
 		}
-		return nil
+		dong, _, e := repo.docKhongDem(ctx, ngay)
+		if dong {
+			status := KhongDem
+			out.Status = &status
+		}
+		return e
 	})
 	return
 }

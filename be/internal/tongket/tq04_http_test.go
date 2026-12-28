@@ -97,6 +97,8 @@ BEGIN
    INSERT INTO reconciled_day_reopening(reconciled_day_id,sale_date,reason) VALUES(r,d,'test-tq04-reopened');
   END IF;
  END LOOP;
+ -- TKY-18: ngày đóng không đếm két rời danh sách chưa đối soát, đứng riêng.
+ INSERT INTO uncounted_day(sale_date,reason,created_at) VALUES('2191-12-14','quên','2191-12-16 09:00+07');
  FOREACH d IN ARRAY ARRAY[date '2191-12-17', date '2191-12-10', date '2191-11-17'] LOOP
   amount := CASE d WHEN date '2191-12-17' THEN 100 WHEN date '2191-12-10' THEN 40 ELSE 20 END;
   INSERT INTO table_session(status) VALUES('closed') RETURNING id INTO s;
@@ -186,7 +188,7 @@ END $$;`)
 		if w.Code != 200 {
 			t.Fatalf("chủ quán: %d %s", w.Code, w.Body.String())
 		}
-		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "supply", "proposals", "staffing_days", "purchase_total")
+		top := tq04Object(t, w.Body.Bytes(), "period", "current", "previous", "unreconciled_dates", "uncounted_dates", "supply", "proposals", "staffing_days", "purchase_total")
 		tq04Object(t, top["period"], "code", "from", "to", "previous_from", "previous_to", "days")
 		for _, key := range []string{"current", "previous"} {
 			so := tq04Object(t, top[key], "revenue", "order_count", "by_channel", "sold_components", "best_sellers", "staff", "people", "work_days", "revenue_per_work_day_vnd", "orders_per_person")
@@ -224,11 +226,17 @@ END $$;`)
 	if week.Period != wantKy || week.Current.Revenue.TotalVnd != 100 || week.Previous.Revenue.TotalVnd != 40 || week.Current.OrderCount != 1 || week.Previous.OrderCount != 1 {
 		t.Fatalf("kỳ và số: %+v", week)
 	}
-	wantDates := []string{"2191-12-13", "2191-12-14", "2191-12-15", "2191-12-16", "2191-12-17"}
+	wantDates := []string{"2191-12-13", "2191-12-15", "2191-12-16", "2191-12-17"}
 	if !reflect.DeepEqual(week.UnreconciledDates, wantDates) {
 		t.Fatalf("phải bỏ ngày đã ký, giữ ngày mở lại và chưa ký: %v", week.UnreconciledDates)
 	}
+	if !reflect.DeepEqual(week.UncountedDates, []string{"2191-12-14"}) {
+		t.Fatalf("ngày không đếm: %v", week.UncountedDates)
+	}
 	day := read("day")
+	if day.UncountedDates == nil {
+		t.Fatal("uncounted_dates không được null")
+	}
 	if day.Period.From != "2191-12-17" || day.Period.PreviousFrom != "2191-12-16" || day.Current.Revenue.TotalVnd != 100 || day.Previous.Revenue.TotalVnd != 0 || day.Previous.OrderCount != 0 || !reflect.DeepEqual(day.UnreconciledDates, []string{"2191-12-17"}) {
 		t.Fatalf("kỳ ngày: %+v", day)
 	}

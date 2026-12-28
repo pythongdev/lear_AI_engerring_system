@@ -908,6 +908,9 @@ Ba điều kiện biên của cùng mệnh đề:
   từng khoản có người đứng tên, không phải một con số tự khai lúc đếm két. Nếu một ngày quán có
   thêm một đường tiền rời két nữa thì công thức lại **thiếu một hạng tử**, và invariant này phải
   viết lại, không phải viết thêm.
+- **Ngày đóng mà không đếm két là một kết cục riêng, không bao giờ là *khớp*** (thêm 2026-12-28, TKY-18, `docs/decisions.md` **ADR-187** điểm 3). Chỉ ngày bán **đã qua** và
+  **chưa có số đếm** đóng được như thế, bởi chủ quán, kèm lý do; còn lượt giấy chưa nhập thì chưa đóng được. Ngày ấy khoá mọi cửa tiền như ngày đã đối soát, nhưng không có vế trái
+  của phép trừ, nên không nơi nào được đọc nó là khớp, là lệch hay là lệch 0 đồng. Một ngày không vừa có số đếm vừa đóng không đếm.
 - **Tiền đầu két KHÔNG phải doanh thu.** Nó không bao giờ được cộng vào bất kỳ con số doanh thu
   nào, kể cả con số *dự tính* ở mục tổng quan của chủ quán (§8.6, vế 5).
 
@@ -962,6 +965,9 @@ Kịch bản **chi từ két** (thêm 2026-10-01, ADR-074): cùng ngày cơ sở
 có người ghi. Cùng ngày mà tiền điện ghi dưới một loại chi mang nguồn *không phải két* ⇒ vế phải
 **600.000**, lệch **300.000** ⇒ **đỏ** — đúng: tiền đã rời két mà sổ nói không. Một lần mua quất
 bằng tiền riêng ⇒ **không** vào hạng tử, két không đổi.
+
+Kịch bản **đóng không đếm** (thêm 2026-12-28): thứ Hai quên đếm, thứ Ba chủ quán đóng ngày thứ Hai với lý do *về sớm* ⇒ mọi khoản tiền ghi vào thứ Hai bị từ chối, ngày rời danh sách chưa
+đối soát và mang trạng thái *không đếm*; đọc két của ngày ấy ⇒ **không** ra con số lệch nào. Đếm bù vào thứ Hai ⇒ phải bị từ chối. Đóng ngày đang bán ⇒ phải bị từ chối.
 
 **Phép đếm ở vế trái: CẢ bảng mệnh giá LẪN tổng — phép trừ dùng TỔNG** (chủ quán chốt 2026-09-06,
 đóng **U-038**, `master_plan/shop-facts.md` §8.5: bảng mệnh giá là cách đếm và kiểm cuối ngày). Phép
