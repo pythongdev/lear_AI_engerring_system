@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.153.0
+  version: 0.154.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1841,6 +1841,188 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OwnerPeriodExpansion'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /recurring-tasks:
+    get:
+      operationId: listRecurringTasks
+      tags: [dinhky]
+      summary: Việc định kỳ của quán, mỗi việc kèm lần làm gần nhất và ngày hẹn (ADR-187 điểm 6).
+      description: >-
+        Lớp chu_quan. Mọi việc chưa ẩn, ngày hẹn sớm đứng trước, việc chưa ghi lần nào đứng cuối. Ngày hẹn là lần gần nhất cộng khoảng cách, tính lúc đọc.
+      responses:
+        '200':
+          description: Thành công; chưa có việc nào thì tasks rỗng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringTasks'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createRecurringTask
+      tags: [dinhky]
+      summary: Chủ quán thêm một việc định kỳ.
+      description: >-
+        Lớp chu_quan. Hình sai trả invalid_request kèm field trước quyền. Tên trùng một việc chưa ẩn trả recurring_task_name_taken (409), nên gửi lại không ra hai việc.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurringTaskInput'
+      responses:
+        '201':
+          description: Việc vừa thêm, chưa có lần làm nào.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringTask'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /recurring-tasks/{recurring_task_id}:
+    put:
+      operationId: updateRecurringTask
+      tags: [dinhky]
+      summary: Sửa tên hay khoảng cách của một việc định kỳ.
+      description: >-
+        Lớp chu_quan. Có vết, lý do dinhky/sua; ngày hẹn đổi theo khoảng cách mới. Việc không có hoặc đã ẩn trả recurring_task_not_found (404).
+      parameters:
+        - in: path
+          name: recurring_task_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurringTaskInput'
+      responses:
+        '200':
+          description: Việc sau khi sửa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringTask'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /recurring-tasks/{recurring_task_id}/hiding:
+    post:
+      operationId: hideRecurringTask
+      tags: [dinhky]
+      summary: Ẩn một việc định kỳ.
+      description: >-
+        Lớp chu_quan. Không thân. Có vết, lý do dinhky/an; không xoá, không bỏ ẩn, tên dùng lại được. Việc không có hoặc đã ẩn trả recurring_task_not_found (404).
+      parameters:
+        - in: path
+          name: recurring_task_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Việc vừa ẩn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringTask'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /recurring-tasks/{recurring_task_id}/completions:
+    post:
+      operationId: markRecurringTaskDone
+      tags: [dinhky]
+      summary: Đánh dấu một việc định kỳ đã làm vào một ngày.
+      description: >-
+        Lớp chu_quan. done_date là hôm nay hoặc ngày đã qua, ngày chưa tới trả invalid_request. Cùng ngày đánh dấu lần nữa thì không ghi thêm và trả 200.
+      parameters:
+        - in: path
+          name: recurring_task_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurringTaskDoneInput'
+      responses:
+        '200':
+          description: Ngày ấy đã đánh dấu từ trước.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringTask'
+        '201':
+          description: Việc sau khi đánh dấu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringTask'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /recurring-tasks/{recurring_task_id}/completions/{completion_id}/voiding:
+    post:
+      operationId: voidRecurringTaskDone
+      tags: [dinhky]
+      summary: Bỏ một lần đánh dấu nhầm.
+      description: >-
+        Lớp chu_quan. Không thân. Có vết, lý do dinhky/bo_da_lam. Lần làm không có, không thuộc việc ấy hoặc đã bỏ trả recurring_task_completion_not_found (404).
+      parameters:
+        - in: path
+          name: recurring_task_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - in: path
+          name: completion_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Việc sau khi bỏ, ngày hẹn về theo lần trước.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringTask'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -10922,6 +11104,71 @@ components:
         profit_status:
           type: [string, 'null']
           enum: [final, provisional, missing, null]
+    RecurringTaskInput:
+      type: object
+      required: [name, interval_days]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Khoảng trắng hai đầu bị cắt.
+        interval_days:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 3660
+    RecurringTaskDoneInput:
+      type: object
+      required: [done_date]
+      properties:
+        done_date:
+          $ref: '#/components/schemas/SaleDate'
+    RecurringTask:
+      type: object
+      required: [recurring_task_id, name, interval_days, status, last_completion_id, last_done_date, due_date, days_overdue]
+      properties:
+        recurring_task_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        interval_days:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [never_done, upcoming, due, overdue]
+          description: never_done chưa ghi lần làm nào nên chưa có ngày hẹn; due hẹn đúng hôm nay; overdue đã qua ngày hẹn.
+        last_completion_id:
+          type: [integer, 'null']
+          format: int64
+          description: Mã của lần làm gần nhất, để bỏ khi đánh dấu nhầm.
+        last_done_date:
+          type: [string, 'null']
+          format: date
+        due_date:
+          type: [string, 'null']
+          format: date
+        days_overdue:
+          type: [integer, 'null']
+          format: int64
+          description: Chỉ có khi overdue.
+    RecurringTasks:
+      type: object
+      required: [tasks, due_count, read_at]
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecurringTask'
+        due_count:
+          type: integer
+          format: int64
+          description: Số việc due và overdue; việc chưa ghi lần nào không tính.
+        read_at:
+          type: string
+          format: date-time
     ImprovementTrialInput:
       type: object
       required: [body, metric_code, submission_code]
@@ -16116,6 +16363,9 @@ components:
         - quick_reminder_not_found
         - quick_note_not_found
         - improvement_trial_not_found
+        - recurring_task_not_found
+        - recurring_task_completion_not_found
+        - recurring_task_name_taken
         - quick_note_done
         - quick_note_recording_exists
         - quick_note_recording_missing
@@ -16346,6 +16596,9 @@ components:
         quick_reminder_not_found: 404
         quick_note_not_found: 404
         improvement_trial_not_found: 404
+        recurring_task_not_found: 404
+        recurring_task_completion_not_found: 404
+        recurring_task_name_taken: 409
         quick_note_done: 409
         quick_note_recording_exists: 409
         quick_note_recording_missing: 404
@@ -17853,6 +18106,22 @@ x-constraint-errors:
   improvement_trial_start_date_of_created_at_check: internal
   improvement_trial_submission_code_check: invalid_request
   improvement_trial_submission_code_key: submission_code_conflict
+  recurring_task_completion_created_by_person_fkey: internal
+  recurring_task_completion_not_future_check: invalid_request
+  recurring_task_completion_one_a_day_key: internal
+  recurring_task_completion_pkey: internal
+  recurring_task_completion_task_fkey: internal
+  recurring_task_completion_voided_after_created_check: internal
+  recurring_task_completion_voided_by_person_fkey: internal
+  recurring_task_completion_voided_pair_check: internal
+  recurring_task_created_by_person_fkey: internal
+  recurring_task_hidden_after_created_check: internal
+  recurring_task_hidden_by_person_fkey: internal
+  recurring_task_hidden_pair_check: internal
+  recurring_task_interval_check: invalid_request
+  recurring_task_name_check: invalid_request
+  recurring_task_name_key: recurring_task_name_taken
+  recurring_task_pkey: internal
   # QLN-02 (ADR-160): tin giờ đến — lát BE duyệt 2026-12-14; tên cửa không chạm hay chặn trước là internal.
   arrival_notice_confirm_live_check: arrival_notice_replaced
   arrival_notice_confirmed_after_sent_check: internal

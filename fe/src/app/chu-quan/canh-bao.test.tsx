@@ -207,6 +207,7 @@ describe("HNG-10 — ẩn cả sáu khối, nguồn lỗi vẫn được gọi t
     ["đề xuất N1, N3", "cuoi", "Chưa đọc được đề xuất xếp người thay và ngày cũ chưa đối soát", { ...PHIEN, "/owner-day-proposals": LOI }],
     ["thứ cần mua, từ 11:00", "cuoi", "Chưa đọc được thứ cần mua cho ngày mai", { ...cuoi, "/owner-period-summary": LOI }],
     ["ghi nhanh", "cuoi", "chưa đọc được ghi nhanh", { ...PHIEN, "/quick-notes/end-of-day": LOI }],
+    ["việc định kỳ", "cuoi", "Chưa đọc được việc định kỳ", { ...PHIEN, "/recurring-tasks": LOI }],
     ["ngày bán", "cuoi", "Chưa đọc được ngày bán", { ...PHIEN, "/owner-overview": LOI }],
   ] as [string, string, string, Record<string, unknown>][])("%s", async (_ten, khoi, cau, doi) => {
     mo(<TrangHomNay />, doi);

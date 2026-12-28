@@ -533,3 +533,17 @@ sql:
         package: sqlcgen
         out: internal/baihoc/internal/sqlcgen
         sql_package: pgx/v5
+  - engine: postgresql
+    schema: ../db/migrations
+    queries:
+      - internal/dinhky/sql
+      - internal/dinhky/sql/an
+      - internal/dinhky/sql/bo_da_lam
+      - internal/dinhky/sql/da_lam
+      - internal/dinhky/sql/sua
+      - internal/dinhky/sql/them
+    gen:
+      go:
+        package: sqlcgen
+        out: internal/dinhky/internal/sqlcgen
+        sql_package: pgx/v5

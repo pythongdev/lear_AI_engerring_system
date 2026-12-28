@@ -130,6 +130,7 @@ function mo(opts: { lucDoc?: string; ngayBan?: string; doc?: (g: Goi, lan: numbe
           messages: [tinNhac(3), tinNhac(4)] },
         "/day-rhythm": nhip(),
         [`/daily-minimums/${congNgay(NGAY, 1)}`]: { sale_date: congNgay(NGAY, 1), daily_minimum: null, read_at: LUC.truoc },
+        "/recurring-tasks": { tasks: [], due_count: 0, read_at: LUC.truoc },
         "/quick-notes": { sale_date: NGAY, notes: [ghiMo, ghiXong], read_at: LUC.truoc },
         "/quick-notes/end-of-day": { sale_date: NGAY, notes: [ghiMo], read_at: LUC.truoc },
         "/quick-notes#post": ghiNhanh({ quick_note_id: 43, body: (g.body as { body?: string } | undefined)?.body }),

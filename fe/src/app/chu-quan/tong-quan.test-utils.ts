@@ -153,6 +153,7 @@ export const duLieuMau = (): Record<string, unknown> => ({
     congNguoi(3, "Anh Hùng", { hourly_rate_vnd: 35000, missing: ["arrived_at", "left_at"] }),
     congNguoi(5, "Cô Hoa", { attendance_day_id: null, arrive_at: "2026-10-18T22:45:00Z", missing: ["attendance_day"] }),
   ], { suggested_total_vnd: 196000, uncounted_count: 1 }),
+  "/recurring-tasks": { tasks: [], due_count: 0, read_at: DANG_BAN },
   "/hourly-rates": { hourly_rates: [], read_at: DANG_BAN },
   "/sale-days/2026-10-19/profit": loiLai(), "/monthly-expenses": khoanThang(NGAY, []),
   "/supply-items": { supply_items: [] }, "/expense-categories": { expense_categories: [] },

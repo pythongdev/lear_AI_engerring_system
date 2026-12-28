@@ -15,70 +15,73 @@ import (
 type Code string
 
 const (
-	CodeAttendanceDayAlreadyTicked     Code = "attendance_day_already_ticked"
-	CodeAttendanceDayOnLeave           Code = "attendance_day_on_leave"
-	CodeAttendanceDayNotLive           Code = "attendance_day_not_live"
-	CodeAttendanceDayNotFound          Code = "attendance_day_not_found"
-	CodeFavouriteLineNotFound          Code = "favourite_line_not_found"
-	CodeFavouriteSetNotFound           Code = "favourite_set_not_found"
-	CodeFavouriteLimitReached          Code = "favourite_limit_reached"
-	CodeDeliveryAddressLimitReached    Code = "delivery_address_limit_reached"
-	CodeDeliveryAddressNotFound        Code = "delivery_address_not_found"
-	CodeLeaveDateInPast                Code = "leave_date_in_past"
-	CodeLeaveNoticeDayTaken            Code = "leave_notice_day_taken"
-	CodeLeaveDayAttendanceTicked       Code = "leave_day_attendance_ticked"
-	CodeLeaveNoticeNotFound            Code = "leave_notice_not_found"
-	CodeLeaveNoticeCancelClosed        Code = "leave_notice_cancel_closed"
-	CodeArrivalNoticeNotFound          Code = "arrival_notice_not_found"
-	CodeArrivalNoticeReplaced          Code = "arrival_notice_replaced"
-	CodeMessageRecipientInvalid        Code = "message_recipient_invalid"
-	CodeStationMessageNotFound         Code = "station_message_not_found"
-	CodeQuickReminderNotFound          Code = "quick_reminder_not_found"
-	CodeQuickNoteNotFound              Code = "quick_note_not_found"
-	CodeImprovementTrialNotFound       Code = "improvement_trial_not_found"
-	CodeQuickNoteDone                  Code = "quick_note_done"
-	CodeQuickNoteRecordingExists       Code = "quick_note_recording_exists"
-	CodeQuickNoteRecordingMissing      Code = "quick_note_recording_missing"
-	CodePayRhythmNotSet                Code = "pay_rhythm_not_set"
-	CodeWageEntryExists                Code = "wage_entry_exists"
-	CodeWageEntryNotFound              Code = "wage_entry_not_found"
-	CodeHourlyRateExists               Code = "hourly_rate_exists"
-	CodeHourlyRateNotFound             Code = "hourly_rate_not_found"
-	CodeGoogleLoginDisabled            Code = "google_login_disabled"
-	CodeGoogleTokenInvalid             Code = "google_token_invalid"
-	CodeIdentifierInvalid              Code = "identifier_invalid"
-	CodeContactRequired                Code = "contact_required"
-	CodePhoneTaken                     Code = "phone_taken"
-	CodeLoginFailed                    Code = "login_failed"
-	CodeMenuItemComponentConflict      Code = "menu_item_component_conflict"
-	CodeMenuItemNameConflict           Code = "menu_item_name_conflict"
-	CodeMenuComponentNameConflict      Code = "menu_component_name_conflict"
-	CodeMenuComboUpdateInSalesHours    Code = "menu_combo_update_in_sales_hours"
-	CodeMenuComboImageMissing          Code = "menu_combo_image_missing"
-	CodeMenuComboPriceInSalesHours     Code = "menu_combo_price_in_sales_hours"
-	CodeMenuComboHidden                Code = "menu_combo_hidden"
-	CodeMenuComboNotFound              Code = "menu_combo_not_found"
-	CodeMenuComboItemNotFound          Code = "menu_combo_item_not_found"
-	CodeComboPortionsMismatch          Code = "combo_portions_mismatch"
-	CodeMenuComboSurchargeInSalesHours Code = "menu_combo_surcharge_in_sales_hours"
-	CodeMenuCategoryNotFound           Code = "menu_category_not_found"
-	CodeMenuCategoryHidden             Code = "menu_category_hidden"
-	CodeMenuCategoryNameTaken          Code = "menu_category_name_taken"
-	CodeMenuItemAlreadyInCategory      Code = "menu_item_already_in_category"
-	CodeAssignedTaskGuideNotFound      Code = "assigned_task_guide_not_found"
-	CodeAssignedTaskGuideHidden        Code = "assigned_task_guide_hidden"
-	CodeAssignedTaskGuideNotText       Code = "assigned_task_guide_not_text"
-	CodeAssignedTaskGuideFileMissing   Code = "assigned_task_guide_file_missing"
-	CodeFileTooLarge                   Code = "file_too_large"
-	CodeMenuItemImageMissing           Code = "menu_item_image_missing"
-	CodeTrainingRecordNotFound         Code = "training_record_not_found"
-	CodeTrainingRecordHidden           Code = "training_record_hidden"
-	CodeStaffReviewPeriodTaken         Code = "staff_review_period_taken"
-	CodeStaffReviewNotFound            Code = "staff_review_not_found"
-	CodeStaffReviewHidden              Code = "staff_review_hidden"
-	CodeStaffNoteNotFound              Code = "staff_note_not_found"
-	CodeStaffNoteHidden                Code = "staff_note_hidden"
-	CodeHolidayBonusNotFound           Code = "holiday_bonus_not_found"
+	CodeAttendanceDayAlreadyTicked      Code = "attendance_day_already_ticked"
+	CodeAttendanceDayOnLeave            Code = "attendance_day_on_leave"
+	CodeAttendanceDayNotLive            Code = "attendance_day_not_live"
+	CodeAttendanceDayNotFound           Code = "attendance_day_not_found"
+	CodeFavouriteLineNotFound           Code = "favourite_line_not_found"
+	CodeFavouriteSetNotFound            Code = "favourite_set_not_found"
+	CodeFavouriteLimitReached           Code = "favourite_limit_reached"
+	CodeDeliveryAddressLimitReached     Code = "delivery_address_limit_reached"
+	CodeDeliveryAddressNotFound         Code = "delivery_address_not_found"
+	CodeLeaveDateInPast                 Code = "leave_date_in_past"
+	CodeLeaveNoticeDayTaken             Code = "leave_notice_day_taken"
+	CodeLeaveDayAttendanceTicked        Code = "leave_day_attendance_ticked"
+	CodeLeaveNoticeNotFound             Code = "leave_notice_not_found"
+	CodeLeaveNoticeCancelClosed         Code = "leave_notice_cancel_closed"
+	CodeArrivalNoticeNotFound           Code = "arrival_notice_not_found"
+	CodeArrivalNoticeReplaced           Code = "arrival_notice_replaced"
+	CodeMessageRecipientInvalid         Code = "message_recipient_invalid"
+	CodeStationMessageNotFound          Code = "station_message_not_found"
+	CodeQuickReminderNotFound           Code = "quick_reminder_not_found"
+	CodeQuickNoteNotFound               Code = "quick_note_not_found"
+	CodeImprovementTrialNotFound        Code = "improvement_trial_not_found"
+	CodeRecurringTaskNotFound           Code = "recurring_task_not_found"
+	CodeRecurringTaskCompletionNotFound Code = "recurring_task_completion_not_found"
+	CodeRecurringTaskNameTaken          Code = "recurring_task_name_taken"
+	CodeQuickNoteDone                   Code = "quick_note_done"
+	CodeQuickNoteRecordingExists        Code = "quick_note_recording_exists"
+	CodeQuickNoteRecordingMissing       Code = "quick_note_recording_missing"
+	CodePayRhythmNotSet                 Code = "pay_rhythm_not_set"
+	CodeWageEntryExists                 Code = "wage_entry_exists"
+	CodeWageEntryNotFound               Code = "wage_entry_not_found"
+	CodeHourlyRateExists                Code = "hourly_rate_exists"
+	CodeHourlyRateNotFound              Code = "hourly_rate_not_found"
+	CodeGoogleLoginDisabled             Code = "google_login_disabled"
+	CodeGoogleTokenInvalid              Code = "google_token_invalid"
+	CodeIdentifierInvalid               Code = "identifier_invalid"
+	CodeContactRequired                 Code = "contact_required"
+	CodePhoneTaken                      Code = "phone_taken"
+	CodeLoginFailed                     Code = "login_failed"
+	CodeMenuItemComponentConflict       Code = "menu_item_component_conflict"
+	CodeMenuItemNameConflict            Code = "menu_item_name_conflict"
+	CodeMenuComponentNameConflict       Code = "menu_component_name_conflict"
+	CodeMenuComboUpdateInSalesHours     Code = "menu_combo_update_in_sales_hours"
+	CodeMenuComboImageMissing           Code = "menu_combo_image_missing"
+	CodeMenuComboPriceInSalesHours      Code = "menu_combo_price_in_sales_hours"
+	CodeMenuComboHidden                 Code = "menu_combo_hidden"
+	CodeMenuComboNotFound               Code = "menu_combo_not_found"
+	CodeMenuComboItemNotFound           Code = "menu_combo_item_not_found"
+	CodeComboPortionsMismatch           Code = "combo_portions_mismatch"
+	CodeMenuComboSurchargeInSalesHours  Code = "menu_combo_surcharge_in_sales_hours"
+	CodeMenuCategoryNotFound            Code = "menu_category_not_found"
+	CodeMenuCategoryHidden              Code = "menu_category_hidden"
+	CodeMenuCategoryNameTaken           Code = "menu_category_name_taken"
+	CodeMenuItemAlreadyInCategory       Code = "menu_item_already_in_category"
+	CodeAssignedTaskGuideNotFound       Code = "assigned_task_guide_not_found"
+	CodeAssignedTaskGuideHidden         Code = "assigned_task_guide_hidden"
+	CodeAssignedTaskGuideNotText        Code = "assigned_task_guide_not_text"
+	CodeAssignedTaskGuideFileMissing    Code = "assigned_task_guide_file_missing"
+	CodeFileTooLarge                    Code = "file_too_large"
+	CodeMenuItemImageMissing            Code = "menu_item_image_missing"
+	CodeTrainingRecordNotFound          Code = "training_record_not_found"
+	CodeTrainingRecordHidden            Code = "training_record_hidden"
+	CodeStaffReviewPeriodTaken          Code = "staff_review_period_taken"
+	CodeStaffReviewNotFound             Code = "staff_review_not_found"
+	CodeStaffReviewHidden               Code = "staff_review_hidden"
+	CodeStaffNoteNotFound               Code = "staff_note_not_found"
+	CodeStaffNoteHidden                 Code = "staff_note_hidden"
+	CodeHolidayBonusNotFound            Code = "holiday_bonus_not_found"
 
 	CodeAssignedTaskNotFound    Code = "assigned_task_not_found"
 	CodePersonNotFound          Code = "person_not_found"
@@ -222,70 +225,73 @@ const (
 
 // statusOf là x-http-status của ErrorCode.
 var statusOf = map[Code]int{
-	CodeFavouriteLineNotFound:          404,
-	CodeFavouriteSetNotFound:           404,
-	CodeFavouriteLimitReached:          422,
-	CodeDeliveryAddressLimitReached:    422,
-	CodeDeliveryAddressNotFound:        404,
-	CodeLeaveDateInPast:                422,
-	CodeLeaveNoticeDayTaken:            409,
-	CodeLeaveDayAttendanceTicked:       409,
-	CodeLeaveNoticeNotFound:            404,
-	CodeLeaveNoticeCancelClosed:        422,
-	CodeArrivalNoticeNotFound:          404,
-	CodeArrivalNoticeReplaced:          409,
-	CodeMessageRecipientInvalid:        422,
-	CodeStationMessageNotFound:         404,
-	CodeQuickReminderNotFound:          404,
-	CodeQuickNoteNotFound:              404,
-	CodeImprovementTrialNotFound:       404,
-	CodeQuickNoteDone:                  409,
-	CodeQuickNoteRecordingExists:       409,
-	CodeQuickNoteRecordingMissing:      404,
-	CodePayRhythmNotSet:                409,
-	CodeWageEntryExists:                409,
-	CodeWageEntryNotFound:              404,
-	CodeHourlyRateExists:               409,
-	CodeHourlyRateNotFound:             404,
-	CodeGoogleLoginDisabled:            503,
-	CodeGoogleTokenInvalid:             401,
-	CodeIdentifierInvalid:              400,
-	CodeContactRequired:                400,
-	CodePhoneTaken:                     409,
-	CodeLoginFailed:                    401,
-	CodeMenuComboUpdateInSalesHours:    409,
-	CodeMenuComboImageMissing:          404,
-	CodeMenuComboPriceInSalesHours:     409,
-	CodeMenuComboHidden:                409,
-	CodeMenuComboNotFound:              404,
-	CodeMenuComboItemNotFound:          404,
-	CodeComboPortionsMismatch:          422,
-	CodeMenuComboSurchargeInSalesHours: 409,
-	CodeMenuCategoryNotFound:           404,
-	CodeMenuCategoryHidden:             409,
-	CodeMenuItemNameConflict:           409,
-	CodeMenuComponentNameConflict:      409,
-	CodeMenuItemComponentConflict:      409,
-	CodeMenuCategoryNameTaken:          409,
-	CodeMenuItemAlreadyInCategory:      409,
-	CodeAssignedTaskGuideNotFound:      404,
-	CodeAssignedTaskGuideHidden:        409,
-	CodeAssignedTaskGuideNotText:       409,
-	CodeAssignedTaskGuideFileMissing:   404,
-	CodeFileTooLarge:                   413,
-	CodeMenuItemImageMissing:           404,
-	CodeAttendanceDayAlreadyTicked:     409,
-	CodeAttendanceDayOnLeave:           409,
-	CodeAttendanceDayNotLive:           409,
-	CodeAttendanceDayNotFound:          404,
-	CodeTrainingRecordNotFound:         404,
-	CodeTrainingRecordHidden:           409,
-	CodeStaffReviewPeriodTaken:         409,
-	CodeStaffReviewNotFound:            404,
-	CodeStaffReviewHidden:              409,
-	CodeStaffNoteNotFound:              404,
-	CodeStaffNoteHidden:                409,
-	CodeHolidayBonusNotFound:           404,
+	CodeFavouriteLineNotFound:           404,
+	CodeFavouriteSetNotFound:            404,
+	CodeFavouriteLimitReached:           422,
+	CodeDeliveryAddressLimitReached:     422,
+	CodeDeliveryAddressNotFound:         404,
+	CodeLeaveDateInPast:                 422,
+	CodeLeaveNoticeDayTaken:             409,
+	CodeLeaveDayAttendanceTicked:        409,
+	CodeLeaveNoticeNotFound:             404,
+	CodeLeaveNoticeCancelClosed:         422,
+	CodeArrivalNoticeNotFound:           404,
+	CodeArrivalNoticeReplaced:           409,
+	CodeMessageRecipientInvalid:         422,
+	CodeStationMessageNotFound:          404,
+	CodeQuickReminderNotFound:           404,
+	CodeQuickNoteNotFound:               404,
+	CodeImprovementTrialNotFound:        404,
+	CodeRecurringTaskNotFound:           404,
+	CodeRecurringTaskCompletionNotFound: 404,
+	CodeRecurringTaskNameTaken:          409,
+	CodeQuickNoteDone:                   409,
+	CodeQuickNoteRecordingExists:        409,
+	CodeQuickNoteRecordingMissing:       404,
+	CodePayRhythmNotSet:                 409,
+	CodeWageEntryExists:                 409,
+	CodeWageEntryNotFound:               404,
+	CodeHourlyRateExists:                409,
+	CodeHourlyRateNotFound:              404,
+	CodeGoogleLoginDisabled:             503,
+	CodeGoogleTokenInvalid:              401,
+	CodeIdentifierInvalid:               400,
+	CodeContactRequired:                 400,
+	CodePhoneTaken:                      409,
+	CodeLoginFailed:                     401,
+	CodeMenuComboUpdateInSalesHours:     409,
+	CodeMenuComboImageMissing:           404,
+	CodeMenuComboPriceInSalesHours:      409,
+	CodeMenuComboHidden:                 409,
+	CodeMenuComboNotFound:               404,
+	CodeMenuComboItemNotFound:           404,
+	CodeComboPortionsMismatch:           422,
+	CodeMenuComboSurchargeInSalesHours:  409,
+	CodeMenuCategoryNotFound:            404,
+	CodeMenuCategoryHidden:              409,
+	CodeMenuItemNameConflict:            409,
+	CodeMenuComponentNameConflict:       409,
+	CodeMenuItemComponentConflict:       409,
+	CodeMenuCategoryNameTaken:           409,
+	CodeMenuItemAlreadyInCategory:       409,
+	CodeAssignedTaskGuideNotFound:       404,
+	CodeAssignedTaskGuideHidden:         409,
+	CodeAssignedTaskGuideNotText:        409,
+	CodeAssignedTaskGuideFileMissing:    404,
+	CodeFileTooLarge:                    413,
+	CodeMenuItemImageMissing:            404,
+	CodeAttendanceDayAlreadyTicked:      409,
+	CodeAttendanceDayOnLeave:            409,
+	CodeAttendanceDayNotLive:            409,
+	CodeAttendanceDayNotFound:           404,
+	CodeTrainingRecordNotFound:          404,
+	CodeTrainingRecordHidden:            409,
+	CodeStaffReviewPeriodTaken:          409,
+	CodeStaffReviewNotFound:             404,
+	CodeStaffReviewHidden:               409,
+	CodeStaffNoteNotFound:               404,
+	CodeStaffNoteHidden:                 409,
+	CodeHolidayBonusNotFound:            404,
 
 	CodeAssignedTaskNotFound:          404,
 	CodePersonNotFound:                404,
@@ -505,6 +511,11 @@ var constraintCodes = map[string]Code{
 	"improvement_trial_submission_code_key":   CodeSubmissionCodeConflict,
 	"improvement_trial_menu_item_fkey":        CodeMenuItemNotFound,
 	"improvement_trial_menu_combo_fkey":       CodeMenuComboNotFound,
+	// TKY-20 (ADR-187 điểm 6): việc định kỳ — cửa kiểm hình trước; tên trùng do chỉ mục duy nhất bắt.
+	"recurring_task_name_check":                  CodeInvalidRequest,
+	"recurring_task_interval_check":              CodeInvalidRequest,
+	"recurring_task_name_key":                    CodeRecurringTaskNameTaken,
+	"recurring_task_completion_not_future_check": CodeInvalidRequest,
 	// T-521 (ADR-173): nhận xét phiên bàn — cửa xét hình trước; ẩn lại do trigger từ chối.
 	"table_session_note_body_length_check":               CodeInvalidRequest,
 	"table_session_note_body_not_blank_check":            CodeInvalidRequest,

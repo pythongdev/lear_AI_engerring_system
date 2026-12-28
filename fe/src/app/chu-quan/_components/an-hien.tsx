@@ -37,7 +37,7 @@ export function useNgayBan() {
 /** Hình của từng phần, theo bản mẫu; chỉ để nhận ra phần, chữ mới mang nghĩa (HNG-09). */
 const HINH: Record<string, LucideIcon> = {
   "nl-gap": ShoppingCart, "nl-them": Plus, "nl-du": CircleCheck, "nl-tien": Coins, "ng-mat": User, "ng-viec": ListChecks, "ng-cong": Coins, "ng-nhac": Send, "ng-hq": ChartNoAxesColumn,
-  "ban-ban": Armchair, "ban-thu": Store, "ban-gio": Clock, "cuoi-dong": Moon, "cuoi-mai": Sun, "cuoi-ghi": Pencil,
+  "ban-ban": Armchair, "ban-thu": Store, "ban-gio": Clock, "cuoi-dong": Moon, "cuoi-mai": Sun, "cuoi-dinhky": RotateCcw, "cuoi-ghi": Pencil,
   "ky-kenh": Store, "ky-mon": ChartNoAxesColumn, "ky-nguoi": User, "ky-nl": Box, "ky-ds": CircleCheck, "ky-dx": Lightbulb,
   "nhin-nhip": ChartNoAxesColumn, "nhin-lai": Coins,
   "mon-ban": List, "mon-doi": ArrowUpDown, "mon-ngon": Heart,

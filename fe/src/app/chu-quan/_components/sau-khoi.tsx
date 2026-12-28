@@ -13,6 +13,7 @@ import { useLoiLai } from "./du-lieu-loi-lai";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { lyDoChuaCo, usePha, useTongQuan } from "./du-lieu-tong-quan";
 import { useBangVanHanh } from "./du-lieu-van-hanh";
+import { useViecDinhKy } from "./du-lieu-viec-dinh-ky";
 import { dinhDangSo, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { NhanKhoi } from "./khoi-ngay";
 import { NhanLoiLai } from "./loi-lai-ngay";
@@ -123,7 +124,7 @@ export function KhoiCuoiBuoi({ children }: { children: ReactNode }) {
   const nghi = useBaoNghiSapToi(ngay), ky = useTongKetKy("day"), mua = ky.data?.purchase_total.item_count ?? 0, deXuat = useDeXuatNgay(!!ngay), dx = deXuat.data;
   const chuaXem = nghi.data?.leave_notices.filter((b) => b.cancelled_at === null && b.acknowledged_at === null).length ?? 0;
   const n1 = dx?.proposals.find((x) => x.rule_code === "N1"), n3 = dx?.proposals.find((x) => x.rule_code === "N3"), cau3 = n3 && cauDeXuatNgay(n3, dx!.sale_date);
-  const ghiQ = useGhiNhanhCuoiBuoi(ngay), ghi = ghiQ.data?.notes.length ?? 0;
+  const ghiQ = useGhiNhanhCuoiBuoi(ngay), ghi = ghiQ.data?.notes.length ?? 0, dinhKy = useViecDinhKy(laChuQuan), hen = dinhKy.data?.due_count ?? 0;
   // Cùng con số với ô *Cuối buổi* của dải: đủ nguồn mới nói còn mấy việc.
   const con = pha === "cuoi" && buoc && buoc.every((x) => x.xong !== null) ? buoc.filter((x) => !x.xong).length : null;
   // *Đóng ngày* đếm đúng các bước của phần cùng tên; ba việc của ngày mai đã đếm riêng ở `mai`.
@@ -131,6 +132,8 @@ export function KhoiCuoiBuoi({ children }: { children: ReactNode }) {
   const dem = !dong ? (tongQuan.isError ? "Chưa đọc được ngày bán" : "Đang đọc ngày bán…") : dong.some((x) => x.xong === null) ? "Đóng ngày –, chưa đọc đủ" : `Đóng ngày xong ${dong.filter((x) => x.xong).length}/${dong.length} bước`;
   return <KhoiLon ma="cuoi" cn="CuoiBuoiVaNgayMai" ten="Cuối buổi, ngày mai" nhan={con !== null && (con > 0 ? <NhanKhoi kieu="danger">Còn {con} việc</NhanKhoi> : <NhanKhoi kieu="ok">Đã xong</NhanKhoi>)} tom={<Tom so={noi(dem, ngay && mai.gon && `ngày mai ${mai.gon}`, ghi > 0 ? `${ghi} ghi chú chưa xong` : !ghiQ.data && ghiQ.isError && "chưa đọc được ghi nhanh")} co={[
     chuaXem > 0 && `${chuaXem} báo nghỉ chưa xem`,
+    hen > 0 && `${hen} việc định kỳ tới hẹn`,
+    coLoi("việc định kỳ", dinhKy),
     !nghi.data && nghi.isError && "Chưa đọc được báo nghỉ",
     n1 && cauDeXuatNgay(n1, dx!.sale_date).chinh,
     cau3 && `${cau3.chinh}: ${cau3.phu}`,

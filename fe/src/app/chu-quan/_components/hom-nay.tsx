@@ -34,6 +34,7 @@ import { NguyenLieuNgay } from "./nguyen-lieu-ngay";
 import { KhoiBanHang, KhoiCuoiBuoi, KhoiKy, KhoiLoiLai, KhoiNguoiViec, KhoiNguyenLieu } from "./sau-khoi";
 import { TienCongNgay } from "./tien-cong-ngay";
 import { TongKetKy } from "./tong-ket-ky";
+import { ViecDinhKyNgay } from "./viec-dinh-ky";
 import { voTrang } from "./khung-trang";
 
 const mocGio = (ms: number) => new Date(ms).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" });
@@ -124,6 +125,7 @@ export function TrangHomNay() {
         <KhoiCuoiBuoi>
           <DongNgay />
           <ChuanBiNgayMai />
+          <ViecDinhKyNgay />
           <GhiNhanhNgay />
         </KhoiCuoiBuoi>
         <KhoiKy><TongKetKy /></KhoiKy>

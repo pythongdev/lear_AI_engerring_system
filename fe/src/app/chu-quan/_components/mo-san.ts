@@ -12,7 +12,7 @@ export const PHAN_CUA_KHOI: Record<MaKhoiLon, readonly string[]> = {
   ng: ["ng-mat", "ng-viec", "ng-cong", "ng-nhac", "ng-hq"],
   ban: ["ban-ban", "ban-thu", "ban-gio"],
   lai: [],
-  cuoi: ["cuoi-dong", "cuoi-mai", "cuoi-ghi"],
+  cuoi: ["cuoi-dong", "cuoi-mai", "cuoi-dinhky", "cuoi-ghi"],
   ky: ["ky-kenh", "ky-mon", "ky-nguoi", "ky-nl", "ky-ds", "ky-dx"],
 };
 /** Mở sẵn, đặt một lần lúc biết `read_at`. */

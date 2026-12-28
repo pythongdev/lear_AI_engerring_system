@@ -169,6 +169,11 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `ghinhanh/ghi_am` | `chu_quan` | ADR-167 điểm 2; QLN-08; gắn một tệp ghi âm vào ghi chú chưa xong, chưa ẩn; chỉ thêm, tệp trong kho chung |
 | `baihoc/them` | `chu_quan` | ADR-186 điểm 9; TKY-13; chủ quán ghi việc đem thử, ngày bắt đầu do database quyết, có dấu lần gửi |
 | `baihoc/an` | `chu_quan` | ADR-186 điểm 9; TKY-13; ẩn một việc, có vết, không xoá |
+| `dinhky/them` | `chu_quan` | ADR-187 điểm 6; TKY-20; tên việc và khoảng cách ngày, không có việc nào có sẵn |
+| `dinhky/sua` | `chu_quan` | ADR-187 điểm 6; TKY-20; đổi tên, đổi khoảng cách, có vết |
+| `dinhky/an` | `chu_quan` | ADR-187 điểm 6; TKY-20; ẩn có vết, không xoá |
+| `dinhky/da_lam` | `chu_quan` | ADR-187 điểm 6; TKY-20; một ngày một lần làm, không nhận ngày chưa tới |
+| `dinhky/bo_da_lam` | `chu_quan` | ADR-187 điểm 6; TKY-20; bỏ một lần đánh dấu nhầm, có vết |
 | `nhanxet/cham_sao` | `cong_khai` | ADR-173 điểm 3 · 4 · 5; T-521; khách chấm sao bằng `rating_ref` và khoá máy, không đăng nhập; chấm lại đánh `replaced_at` lượt cũ rồi thêm lượt mới; hạn hết ngày bán của phiên |
 | `nhanxet/ghi_chu` | `nguoi_quan` | ADR-173 điểm 5 · 6; T-521; người của quán ghi chú cho phiên bàn, người viết là người đăng nhập; cùng hàm hạn với cửa chấm sao |
 | `nhanxet/an_sao` | `chu_quan` | ADR-173 điểm 8; T-521; ẩn một lượt sao có lý do, một lần, có vết, không hạn ngày |
@@ -191,6 +196,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `GET /owner-periods/fixes` | `chu_quan` | ADR-186 điểm 7; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner`; không mang tên người |
 | `GET /owner-periods/expansion` | `chu_quan` | ADR-186 điểm 6, 7; TKY-15; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc mức mỗi giờ, chỉ trả mức cao nhất, không tên người |
 | `GET /improvement-trials` | `chu_quan` | ADR-186 điểm 9; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
+| `GET /recurring-tasks` | `chu_quan` | ADR-187 điểm 6; TKY-20; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
 | `hoptin/quay_gui` | `quay` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `hoptin/gui_ve_quay` | `nguoi_quan` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `troly/giu_cho` | `cong_khai` | ADR-139 điểm 5 · 6; CHAT-03; cửa nội bộ không có đường gọi, chỉ gói troly gọi; lượt khách không có phiên |

@@ -27,6 +27,7 @@ import (
 	"banhcuon/be/internal/combo"
 	"banhcuon/be/internal/danhmuc"
 	"banhcuon/be/internal/daotao"
+	"banhcuon/be/internal/dinhky"
 	"banhcuon/be/internal/don"
 	"banhcuon/be/internal/ghinhanh"
 	"banhcuon/be/internal/giaoviec"
@@ -560,6 +561,29 @@ var cacCaVet = []caVet{
 		id := c.id(t, "INSERT INTO shop.quick_note(body,created_by_person_id) VALUES ('test-ghi',$1) RETURNING id", c.chu)
 		return dichVet{"quick_note", id, c.chu, "hidden_at", nil, "mốc", func() {
 			status, body := c.goi(t, "POST", fmt.Sprintf("/quick-notes/%d/hiding", id), c.chu, nil)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	// Ba cửa sửa của việc định kỳ (TKY-20, ADR-187 điểm 6).
+	{"dinhky/sua", func(t *testing.T, c canh) dichVet {
+		id := duongDinhKy(t, &c)
+		return dichVet{"recurring_task", id, c.chu, "interval_days", float64(7), float64(9), func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/recurring-tasks/%d", id), c.chu, map[string]any{"name": "test-việc", "interval_days": 9})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"dinhky/an", func(t *testing.T, c canh) dichVet {
+		id := duongDinhKy(t, &c)
+		return dichVet{"recurring_task", id, c.chu, "hidden_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/recurring-tasks/%d/hiding", id), c.chu, nil)
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"dinhky/bo_da_lam", func(t *testing.T, c canh) dichVet {
+		id := duongDinhKy(t, &c)
+		lan := c.id(t, "INSERT INTO shop.recurring_task_completion(recurring_task_id,done_date,created_by_person_id) VALUES ($1,'2026-12-01',$2) RETURNING id", id, c.chu)
+		return dichVet{"recurring_task_completion", lan, c.chu, "voided_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/recurring-tasks/%d/completions/%d/voiding", id, lan), c.chu, nil)
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
@@ -1610,4 +1634,14 @@ func khachVetGoi(t *testing.T, c canh, method, path, token string, body any, wan
 		}
 	}
 	return out, session
+}
+
+// duongDinhKy dựng máy chủ chỉ có cửa việc định kỳ và một việc 7 ngày.
+func duongDinhKy(t *testing.T, c *canh) int64 {
+	r := gin.New()
+	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+	dinhky.Routes(r, dinhky.NewService(c.pool))
+	c.srv = httptest.NewServer(r)
+	t.Cleanup(c.srv.Close)
+	return c.id(t, "INSERT INTO shop.recurring_task(name,interval_days,created_by_person_id) VALUES ('test-việc '||gen_random_uuid(),7,$1) RETURNING id", c.chu)
 }

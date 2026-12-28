@@ -453,7 +453,12 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 - A1 — Thêm, sửa, ẩn việc; đánh dấu đã làm vào một ngày. Ngày hẹn tính lúc đọc từ lần gần nhất. Chưa làm lần nào thì nói *chưa ghi lần gần nhất*. Không việc nào có sẵn. Test, gồm đánh dấu hai lần một ngày.
 - A2 — Việc tới hẹn hay quá hẹn hiện ở Quản lý hôm nay, **một** chỗ, theo ADR-184; nút đánh dấu làm ngay tại đó. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), làm được ngay. **Nhận việc.**
+**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), làm được ngay. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-28.** Bảng `recurring_task`, `recurring_task_completion` (migration 79, `docs/product/2-db/51-luoc-do-viec-dinh-ky.md`); gói `be/internal/dinhky`; hợp đồng 0.154.0; phần `#cuoi-dinhky` của khối *Cuối buổi, ngày mai* (`fe/src/app/chu-quan/_components/viec-dinh-ky.tsx`).
+- A1 → `be/internal/dinhky/dinh_ky_test.go` (ngày hẹn theo lần gần nhất, đánh dấu hai lần một ngày, sáu lần bấm cùng lúc, ẩn, hình sai, vai), `db/tests/tky20_recurring_task.sql` (kể cả *không việc nào có sẵn*), ba cửa sửa ở `TestI018_MoiCuaSuaCoVet`.
+- A2 → `fe/src/app/chu-quan/viec-dinh-ky.test.tsx` (sáu ca), `canh-bao.test.tsx` (nguồn lỗi vẫn báo ở khối đang ẩn). Đo thật ở 320, 390 sáng và tối, 1280: không cuộn ngang, nút từ 44 px; ảnh đã xem.
+- **Chọn của Claude, 2026-12-28:** *tới hẹn* là đúng ngày hẹn, không báo sớm một ngày như bản mẫu; việc chưa ghi lần nào thì *Chưa hẹn* và không tính là tới hẹn; thêm *Bỏ đánh dấu* cho lần bấm nhầm; chỉ chủ quán thấy phần này; việc định kỳ không vào bảy việc cuối buổi nên không đổi số ở dải.
 
 <a id="tky-21"></a>
 ## TKY-21 — Vận hành: khâu chậm, lượt bàn, giao hàng, điện và mạng

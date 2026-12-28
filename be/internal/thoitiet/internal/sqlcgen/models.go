@@ -719,6 +719,26 @@ type RecordRevision struct {
 	CreatedAt       pgtype.Timestamptz
 }
 
+type RecurringTask struct {
+	ID                int64
+	Name              string
+	IntervalDays      int32
+	CreatedByPersonID int64
+	CreatedAt         pgtype.Timestamptz
+	HiddenAt          pgtype.Timestamptz
+	HiddenByPersonID  pgtype.Int8
+}
+
+type RecurringTaskCompletion struct {
+	ID                int64
+	RecurringTaskID   int64
+	DoneDate          pgtype.Date
+	CreatedByPersonID int64
+	CreatedAt         pgtype.Timestamptz
+	VoidedAt          pgtype.Timestamptz
+	VoidedByPersonID  pgtype.Int8
+}
+
 type Refund struct {
 	ID                   int64
 	BillID               pgtype.Int8
