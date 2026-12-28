@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Calculator, ChevronDown, ChevronLeft, CircleAlert, Hourglass, Plus, QrCode, Users } from "lucide-react";
 import { AnhSanPham } from "@/app/chu-quan/_components/anh-san-pham";
-import { cotVanHanh, type ThuVanHanh } from "@/app/chu-quan/_components/cot-van-hanh";
+import { banhNhanLa, cotVanHanh, demBanh, type ThuVanHanh } from "@/app/chu-quan/_components/cot-van-hanh";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import type { ApiFailure } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -164,8 +164,8 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
   const session = data?.session;
   const menu = `/ban/${encodeURIComponent(ma)}`;
   const chuaGoi = data && (!session || (!session.lines.length && !session.pending_lines.length));
-  const banh = session?.items.filter((item) => cacCot.some((cot) => thuCot([item], cot).length > 0)) ?? [];
-  const ordered = tong(banh, "ordered"), served = tong(banh, "served");
+  const banh = session?.items ?? [];
+  const ordered = demBanh(banh, "ordered"), served = demBanh(banh, "served"), nhanLa = banhNhanLa(banh);
   const luot = session?.orders_ahead;
   const choDuyet = !!session?.pending_lines.length && session.items.length === 0;
   const duMon = !!session?.items.length && session.items.every((item) => item.missing === 0);
@@ -215,6 +215,7 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
             </TableRow>)}</TableBody>
           </Table>
           <p className="td-money-summary"><span>Tiền bánh đã ra</span><strong className="td-money">{tien(session.served_amount_vnd)}</strong></p>
+          {nhanLa.length > 0 && <p className="td-note">Khác: {nhanLa.map((i) => `${cotVanHanh(i).dong} đặt ${i.ordered}, đã ra ${i.served}`).join(" · ")}</p>}
           <p id={`${id}-ghi-chu`} className="td-note">Số bánh gồm bánh cuốn (cái), trứng (quả) và giò (chiếc), không đếm canh. Canh chỉ nằm trong đơn đã đặt.</p>
         </section>}
         {session.pending_lines.length > 0 && <section className="td-card td-pending" aria-label="Chờ quán xác nhận">

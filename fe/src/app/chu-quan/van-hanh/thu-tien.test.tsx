@@ -53,7 +53,7 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     const dong = k.getAllByRole("listitem");
     expect(dong.map((l) => l.getAttribute("aria-label"))).toEqual(["Bàn 02", "Bàn 06"]);
     expect(dong[0].textContent).toBe("Bàn 02 · phải thu 30.000đChờ thanh toán · đã ra đủ 4 cáiThu tiền Bàn 02".replace("Thu tiền Bàn 02", "Thu tiền"));
-    expect(dong[1].textContent).toBe("Bàn 06 · tiền đơn 40.000đĐủ món 4 cái · chưa tính tiềnTính tiền");
+    expect(dong[1].textContent).toBe("Bàn 06 · thu lúc này 30.000đĐủ món 4 cái · chưa tính tiềnTính tiền");
     const ds = within(screen.getByRole("listitem", { name: "Bàn đang phục vụ" }));
     expect(ds.getByRole("listitem", { name: "Bàn 01" })).toBeTruthy();
     expect(k.queryByRole("button", { name: /^Tính tiền Bàn 0[13]$/ })).toBeNull();
@@ -176,7 +176,7 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     expect(the("Bàn 01").querySelector(".vh-badge")!.textContent).toBe("● Đang ra món");
     expect(the("Bàn 01").textContent).toContain("Gọi lúc 10:05 · 12 phút trước");
     expect(the("Bàn 01").querySelector(".vh-tien-do small")!.textContent).toBe("Đã ra 3 / khách đặt 4 cái · còn thiếu 1");
-    expect(the("Bàn 01").querySelector(".vh-ban-tien")!.textContent).toBe("Chưa tính tiềnTiền đơn 40.000đ · bánh đã ra 30.000đ");
+    expect(the("Bàn 01").querySelector(".vh-ban-tien")!.textContent).toBe("Chưa tính tiềnThu lúc này 30.000đ · cả đơn 40.000đ");
     expect(nut("Bàn 01")).toEqual(["Đem ra", "Tính tiền"]);
     // Chờ thanh toán: Phải thu là số backend, nút Thu tiền.
     expect(the("Bàn 02").querySelector(".vh-ban-thu")!.textContent).toBe("Phải thu30.000đ");

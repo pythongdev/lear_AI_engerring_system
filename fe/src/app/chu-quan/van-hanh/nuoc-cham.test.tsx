@@ -92,9 +92,9 @@ describe("Vận hành — đem ra nước chấm (T-517)", () => {
     await waitFor(() => expect(theBan().querySelector(".vh-badge")!.textContent).toBe("✓ Đủ món"));
     expect(screen.queryByRole("listitem", { name: "Bàn đang phục vụ" })).toBeNull();
     const k = await thuTien();
-    expect(k.getByRole("listitem", { name: "Bàn 01" }).textContent).toContain("Đủ món 5 cái · chưa tính tiền");
+    expect(k.getByRole("listitem", { name: "Bàn 01" }).textContent).toContain("Đủ món 4 cái · 1 nước chấm · chưa tính tiền");
     fireEvent.click(k.getByRole("button", { name: "Tính tiền Bàn 01" }));
-    await waitFor(() => expect(k.getByRole("listitem", { name: "Bàn 01" }).textContent).toContain("Chờ thanh toán · đã ra đủ 5 cái"));
+    await waitFor(() => expect(k.getByRole("listitem", { name: "Bàn 01" }).textContent).toContain("Chờ thanh toán · đã ra đủ 4 cái · 1 nước chấm"));
     expect(theBan().textContent).not.toMatch(/chưa ra/);
     fireEvent.click(k.getByRole("button", { name: "Thu tiền Bàn 01" }));
     const ngan = await screen.findByRole("dialog", { name: "Bàn 01 · thu tiền" });
@@ -103,8 +103,8 @@ describe("Vận hành — đem ra nước chấm (T-517)", () => {
   it("A2: nước chấm chưa ra thì dòng Thu tiền, thẻ bàn và ngăn thu tiền vẫn báo", async () => {
     mo({ trangThai: "awaiting_payment" });
     const k = await thuTien();
-    expect(k.getByRole("listitem", { name: "Bàn 01" }).textContent).toContain("còn thiếu 1 cái, thu tiền sẽ huỷ phần ấy");
-    expect(theBan().textContent).toContain("Còn thiếu 1 cái chưa ra; thu tiền sẽ huỷ phần chưa ra");
+    expect(k.getByRole("listitem", { name: "Bàn 01" }).textContent).toContain("còn thiếu 1 nước chấm, thu tiền sẽ huỷ phần ấy");
+    expect(theBan().textContent).toContain("Còn thiếu 1 nước chấm chưa ra; thu tiền sẽ huỷ phần chưa ra");
     fireEvent.click(k.getByRole("button", { name: "Thu tiền Bàn 01" }));
     const ngan = await screen.findByRole("dialog", { name: "Bàn 01 · thu tiền" });
     expect(ngan.textContent).toContain("Bàn còn món chưa ra. Thu tiền sẽ huỷ phần chưa ra");

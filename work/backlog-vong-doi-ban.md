@@ -67,7 +67,11 @@ thanh còn thiếu sẽ làm hụt 12 bánh. Thẻ còn ghi *19070 phút trướ
 - A4 — Tiền ghi *Thu lúc này* (`served_amount_vnd`) và *cả đơn* (`lines_total_vnd`), nguyên số backend.
 - A5 — Chủ repo mở `/chu-quan/van-hanh`, bàn có bánh mộc nhĩ thấy đúng số ở ô ấy. Ax-1, Ax-3.
 
-**Phiên.** L1 · Sonnet medium, làm được ngay. **Nhận việc.**
+**Phiên.** L1 · Sonnet medium, làm được ngay. **Nhận việc.** Claude, 2026-12-29, nhánh `vdb`.
+
+**Bằng chứng (2026-12-29).** A1, A2, A3: `van-hanh/so-tren-the.test.ts`, ca *VDB-01 A1* ở `van-hanh.test.tsx` và `ban/theo-doi.test.tsx`, đỏ trước khi sửa. A4: `thu-tien.test.tsx`. Ax-3: chụp 360, 390
+sáng và tối, 1280 px với API giả có Bàn 03 (22/76, mộc nhĩ 12, *Mở 15/12 lúc 06:11, 13 ngày trước*): không cuộn ngang, chỗ bấm từ 44 px, chữ 14 · 16 · 20 · 24. *Quản lý hôm nay* vẫn ghi *N phút trước* cho
+bàn mở từ hôm khác, vì ngoài phạm vi bước này: `VDB-04` sửa `luc-nay.tsx` thì dùng `cauMoBan` của `gio-cho.ts`. A5 chờ chủ repo mở trang.
 
 <a id="vdb-02"></a>
 ## VDB-02 — Các bàn xếp theo năm bước, báo vàng và đỏ

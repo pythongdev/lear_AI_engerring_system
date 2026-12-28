@@ -29,6 +29,14 @@ function mo(data = mau(), fetch = vi.fn<(req: Request) => Promise<Response>>(asy
   return fetch;
 }
 
+it("VDB-01 A1: bánh nhân Mộc nhĩ vào cột Mộc nhĩ và tổng; nhân lạ vẫn đếm và hiện tên ở dòng Khác", () => {
+  mo(mau({ items: [item("Bánh cuốn", 40, 14, "Thịt"), item("Bánh cuốn", 12, 5, "Mộc nhĩ"), item("Bánh cuốn", 3, 1, "Tôm"), item("Canh bánh cuốn", 9, 0)] }));
+  expect(screen.getByText("20 / 55 bánh đã ra")).toBeTruthy();
+  const hang = within(screen.getByRole("table")).getAllByRole("row")[1];
+  expect(within(hang).getAllByRole("cell")[1].textContent).toBe("12");
+  expect(screen.getByText("Khác: Bánh cuốn Tôm đặt 3, đã ra 1")).toBeTruthy();
+});
+
 it("T372: server đọc mã với no-store, lần đầu có bàn ghép và giờ Việt Nam đủ giây", async () => {
   const server = vi.fn(async () => Response.json(mau()));
   vi.stubGlobal("fetch", server);
