@@ -268,7 +268,7 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 ### Đã có lời giải — không ghi lại thành Unknown nữa
 
 <a id="u-158"></a>**U-158** — chủ quán từ chối nhầm một yêu cầu gửi bằng Google thì sao: chủ quán **duyệt lại**, và lúc từ chối **ghi lý do** (chủ repo,
-2026-12-28, T-582). Lời và các vế suy ra ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6; cách làm ở ADR-183 điểm 10.
+2026-12-28, T-582). Lời và ba vế đã xác nhận ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6; cách làm ở ADR-183 điểm 10.
 
 **Chủ repo trả lời 2026-12-26 (T-578), trong hội thoại** — lời ở `master_plan/shop-facts.md` §8.6 điểm 26, 28, 29, cơ chế ở **ADR-187**. Lời là của chủ repo, chưa có xác nhận
 lời đến từ chủ quán.

@@ -280,7 +280,7 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 ### T-583 — Từ chối phải ghi lý do, từ chối rồi duyệt lại được
 
 **Vì sao.** Hôm nay từ chối là ngõ cụt: yêu cầu cũ giữ Gmail và Google ấy, cửa duyệt chỉ nhận tài khoản `cho_duyet`, và không chỗ nào ghi vì sao. Lời chủ repo 2026-12-28 cùng
-các vế Claude suy ra ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6. Thiết kế: ADR-183 điểm 10, đọc trước khi làm.
+ba vế chủ repo đã xác nhận ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6. Thiết kế: ADR-183 điểm 10, đọc trước khi làm.
 
 **Đọc trước:** `be/internal/taikhoan/service.go` hàm `decide` và `be/internal/taikhoan/google.go`; `docs/product/2-db/19-luoc-do-tai-khoan.md`; `docs/product/3-be/01-hop-dong-api.md`
 (đổi hợp đồng phải tăng phiên bản); I-018, I-033 ở `quality/invariants.md`; skill `fe-nhat-quan` trước khi sửa `fe/`.
@@ -300,7 +300,7 @@ các vế Claude suy ra ở `master_plan/shop-facts.md` §8.8 lượt tám đi�
   390 px sáng và tối, không cuộn ngang, nút ≥ 44 px.
 - E7 — I-033 có câu đối chiếu cho lý do nằm sai trạng thái, kèm file lỗi cài. `./scripts/gate.sh --full` xanh; người không viết đã duyệt diff (L2).
 
-**Chưa rõ:** không có câu nào chặn. Ba vế suy ra (áp cho mọi yêu cầu, lý do bắt buộc, chỉ chủ quán đọc) làm theo ADR; chủ repo nói khác thì sửa ở owner trước.
+**Chưa rõ:** không có câu nào chặn. Ba vế áp cho mọi yêu cầu, lý do bắt buộc, chỉ chủ quán đọc đã được chủ repo xác nhận 2026-12-28.
 
 <a id="t-581"></a>
 ### T-581 — Thống nhất vòng đời một bàn; vẽ lại mục *Từng bàn*

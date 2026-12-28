@@ -2665,7 +2665,7 @@ chủ repo nói trong hội thoại rồi chọn bốn câu có sẵn phương �
    quầy như vế 4 lượt hai.
 5. **Gỡ Google đã gắn:** *"cả hai, chủ quán và chính người ấy đều gỡ được"* (chủ repo, cùng ngày, đóng `U-157`, T-566).
 6. **Từ chối nhầm thì chủ quán duyệt lại; từ chối phải ghi lý do** (chủ repo 2026-12-28, đóng `U-158`, T-582). Lời, đã sửa lỗi gõ:
-   *"duyệt lại. khi từ chối có note lại với lý do từ chối để biết từ chối nhầm hay vì lý do gì khác"*. *Suy ra của Claude, chưa xác nhận:* áp cho mọi yêu cầu
+   *"duyệt lại. khi từ chối có note lại với lý do từ chối để biết từ chối nhầm hay vì lý do gì khác"*. Claude suy ra, chủ repo xác nhận cùng ngày (*"ba điều đó đúng ý tôi"*): áp cho mọi yêu cầu
    đăng ký làm việc, không riêng yêu cầu bằng Google; lý do là bắt buộc; chỉ chủ quán đọc lý do, người bị từ chối thì không.
 
 **Chủ repo xác nhận 2026-12-25** (T-565, *"ba điều đó đúng ý tôi"*) ba điều phiên trước suy ra: đứng quầy bằng Google vẫn phải tick *Đăng nhập tại quầy* như form mật khẩu; tự gắn Google

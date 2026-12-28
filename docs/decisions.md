@@ -11075,7 +11075,7 @@ nhả dòng ấy khi khách xoá tài khoản, nên một Google có thể gắn
    bắt buộc, giữ ở `account`; chỉ cửa danh sách của chủ quán trả nó ra. Cửa duyệt đang có nhận thêm tài khoản `tu_choi`, cùng luật chọn vai, nối người
    và `conLoiVao`; không có cửa mới. Duyệt lại thì lý do cũ rời dòng `account` và còn trong vết I-018. Dòng bị từ chối trước ngày có cột thì
    không có lý do, máy không điền hộ. Người bị từ chối bấm Google vẫn nhận `account_not_active` như điểm 3, không kèm lý do. Yêu cầu đã mất
-   Google vì người ấy tự gắn ở tài khoản khác (điểm 5) thì duyệt lại nhận `account_no_login_way`. *Suy ra của phiên:* cả điểm này trừ hai vế chủ repo nói.
+   Google vì người ấy tự gắn ở tài khoản khác (điểm 5) thì duyệt lại nhận `account_no_login_way`. Chủ repo xác nhận 2026-12-28: áp cho mọi yêu cầu đăng ký làm việc, lý do bắt buộc, chỉ chủ quán đọc. Phần còn lại của điểm này là suy ra của phiên.
 
 **Why:** trang người ta mở đã nói họ muốn vào không gian nào, nên máy không phải đoán. Yêu cầu chờ duyệt dùng lại đúng luồng đăng ký,
 màn duyệt và luật I-033 đang chạy, nên không cần màn gắn hộ. Mật khẩu hiện tại ở điểm 5 chặn người sau gắn Google của mình vào phiên
