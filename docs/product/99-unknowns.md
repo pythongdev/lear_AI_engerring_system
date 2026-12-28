@@ -180,6 +180,30 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   một Gmail chưa từng được xác nhận); cho xoá mà không để lại số hay Gmail nào (đổi CHECK của TKK-01); hay từ chối bằng một mã
   riêng và bảo khách xác nhận Gmail trước. Ai trả lời: chủ repo. Chặn gì: hành vi xoá của loại tài khoản này ở TKK-02 và lời
   hiện ở TKK-03; không chặn các cửa khác.
+<a id="u-164"></a>
+- **U-164** — Khách mới quét mã ở bàn mà khách trước **chưa tính tiền** thì món của họ vào đâu? (Mở 2026-12-28, Claude, T-581.) Hôm nay món vào
+  thẳng hoá đơn đang mở, vì một bàn chỉ có một phiên chưa đóng (`quality/invariants.md` I-001). Hướng: bàn đã đủ món thì máy hỏi người quét mã
+  đi cùng hay vừa tới, vừa tới thì món đứng riêng tới khi quầy thu khách trước và dọn xong (Claude đề xuất); máy không hỏi, quầy tự tách; hay
+  chưa cho gửi, báo gọi nhân viên. Ai trả lời: chủ repo. Chặn gì: phần *Đón khách mới* trong
+  `docs/product/4-fe/thiet_ke/styke/unname/vong-doi-ban.md` §4.
+<a id="u-165"></a>
+- **U-165** — Phiên bàn **bị bỏ quên từ hôm trước**, khách đã trả tiền hôm ấy, thì đóng lại tiền tính vào ngày nào? (Mở 2026-12-28, Claude, T-581;
+  ca thật là Bàn 03 mở 2026-12-15.) Máy ghi tiền vào ngày bấm đóng, nên đối soát ngày ấy lệch đúng số này; còn ngày cũ đã đối soát thì không đổi
+  nữa (`master_plan/shop-facts.md` §6.4). Hướng: đóng như thường, tiền vào hôm nay kèm ghi chú, cuối buổi máy nhắc bàn chưa đóng (Claude đề
+  xuất); hay cho chọn ngày khách trả và sửa cả sổ ngày cũ. Ai trả lời: chủ quán. Chặn gì: nút *Xử lý phiên cũ*.
+<a id="u-166"></a>
+- **U-166** — Khách cũ **gọi thêm** và khách **mới**, ai đứng trước trong hàng chờ ra món? (Mở 2026-12-28, Claude, T-581.) §6.24 của
+  `master_plan/shop-facts.md` nói *ai tới trước ăn trước*, chưa nói tới lượt gọi thêm, nên hai màn đang hiểu hai kiểu: trang Vận hành xếp theo
+  lượt đầu của bàn, điện thoại khách đếm theo giờ gửi từng lượt (ADR-148 điểm 3). Hướng: theo giờ gửi, đánh dấu bàn chưa có gì (Claude đề
+  xuất); theo giờ khách ngồi vào; hay bàn chưa có gì được trước. Ai trả lời: chủ quán. Chặn gì: cách xếp mặc định của *Theo lượt gọi*.
+<a id="u-167"></a>
+- **U-167** — Khách đang ngồi bàn được **tự bấm** gì trên điện thoại ngoài gọi món? (Mở 2026-12-28, Claude, T-581.) Khách không tự huỷ đơn
+  (`master_plan/shop-facts.md` §6.13). Hướng: *Xin bỏ món* và *Xin tính tiền*, cả hai chỉ là lời xin, quầy quyết (Claude đề xuất); chỉ *Xin
+  tính tiền*; hay không nút nào, khách gọi nhân viên. Ai trả lời: chủ repo. Chặn gì: hai nút ấy trên trang quét mã và lời xin trên thẻ bàn.
+<a id="u-168"></a>
+- **U-168** — Khách **xin đổi sang bàn khác** giữa bữa thì quán ghi thế nào? (Mở 2026-12-28, Claude, T-581.) §6.16 của `master_plan/shop-facts.md`
+  chỉ nói ghép thêm bàn trống, chưa nói đổi bàn. Hướng: quầy bấm, chỉ sang bàn trống đã dọn, cả hoá đơn đi theo, bàn cũ chờ dọn (Claude đề
+  xuất); hay không làm trên máy. Ai trả lời: chủ quán. Chặn gì: nút *Đổi sang bàn khác*.
 **Ngày 2026-12-24, T-554 mở U-156 — đóng cùng ngày (TQ3-17)** khi chủ repo chọn trong câu hỏi có sẵn phương án. Lời đã vào
 `master_plan/shop-facts.md` §8.6 điểm 16. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-23, T-532 mở U-154 và U-155 — đóng cùng ngày (T-533)** khi chủ repo trả lời trong hội thoại và chọn trong câu hỏi có sẵn

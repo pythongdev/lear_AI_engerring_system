@@ -126,6 +126,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] T-581 **Thẻ bàn không cho thấy bàn đang ở bước nào; khách mới và khách cũ gọi thêm chưa phân biệt được** — L1 · Opus max (thiết kế), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-581)
 - [x] T-577 **Kéo trang Vận hành xuống, đầu trang vẫn dính và chiếm chỗ dù không cần xem** — L1 · Sonnet medium (FE), Claude, chủ repo yêu cầu 2026-12-26; Acceptance: cuộn xuống ở 390 px thì đầu trang (tên trang, ngày bán, tín hiệu, nút đọc lại) đi khỏi màn, thanh năm ô còn thiếu dính sát mép trên, ở đầu trang vẫn hiện đủ; **xong 2026-12-26**
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-10); đã nghiệm thu 2026-12-26, năm chỗ lệch đã sửa kèm test, **chỉ còn A7**: chủ repo mở trang trên điện thoại và nói được hay chưa
 - [x] T-579 **Mốc lãi 30% đặt lúc lãi chưa trừ tiền nhà và công của chủ quán** — L1 · Opus xhigh, Claude, chủ repo trả lời 2026-12-26 · [chi tiết](#t-579); **xong 2026-12-26**: mốc 20%, đóng U-162
@@ -272,6 +273,22 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-581"></a>
+### T-581 — Thống nhất vòng đời một bàn; vẽ lại mục *Từng bàn*
+
+**Vì sao.** Chủ repo 2026-12-28, kèm ảnh thẻ *Bàn 03*: *"tôi muốn quán lý vòng đời của 1 bàn trong ảnh trên"*, *"trước hết hãy thống nhất vòng đời của order"*, *"làm thế
+nào để quản lý việc khách cũ gọi món thêm hay khách mới tới đặt bàn chờ"*, rồi *"tạo tài liệu và file html vào trong"* `docs/product/4-fe/thiet_ke/styke/unname`,
+*"hãy đề xuất tên folder"*. Chỉ thiết kế, không đổi `fe/`, `be/`.
+
+**Acceptance** (viết 2026-12-28, trước khi vẽ):
+- A1 — Tài liệu nói một vòng đời dùng chung cho khách và quán: mỗi bước ai bấm, máy ghi gì. Phủ đủ các ca chủ repo nêu: khách mới phải đợi, khách cũ gọi thêm, đặt
+  online, bỏ món, tại quán → online, online → tại quán, món yêu thích, đem bánh, tính tiền. Tách *đã chốt* (trỏ owner), *đề xuất*, *câu hỏi*; không câu nào trái
+  `master_plan/shop-facts.md`.
+- A2 — Bản diễn thử có hai điện thoại khách và quán dùng chung dữ liệu. Mỗi tình huống chạy hết bằng nút làm hộ và bằng cách tự bấm; hai màn luôn nói cùng số.
+- A3 — Bản vẽ lại mục *Từng bàn* giữ bốn dạng xem, các ô lọc và sáu trạng thái đang có; dùng đúng số của *Bàn 03* trong ảnh, kèm chỗ khác thẻ cũ và lý do.
+- A4 — Đo ở 390 px và ở máy tính, sáng và tối: không cuộn ngang, điều khiển ≥ 44 px, không lỗi trang; đã xem ảnh.
+- A5 — Câu nghiệp vụ chưa có lời thành U-XXX; có tên thư mục đề xuất; `./scripts/gate.sh` xanh.
 
 <a id="t-573"></a>
 ### T-573 — Khoản chi thành ô riêng trên thanh điều hướng chủ quán
