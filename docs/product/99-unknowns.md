@@ -14,7 +14,7 @@
      (docs/decisions.md ADR-007 · work/findings.md F-008). Chuyển mấy dòng dưới
      đây xuống dưới tiêu đề ấy là đẻ ra đúng bấy nhiêu câu hỏi ma. -->
 
-- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444); U-156 về khoản chi lớn trong lãi ngày mở 2026-12-24 (T-554). U-157 về gỡ Google của người làm mở và đóng 2026-12-25 (T-566); U-158 mở cùng ngày.
+- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444); U-156 về khoản chi lớn trong lãi ngày mở 2026-12-24 (T-554). U-157 về gỡ Google của người làm mở và đóng 2026-12-25 (T-566); U-158 mở cùng ngày. U-164…U-169 về vòng đời một bàn mở 2026-12-28 (T-581).
 - [Cách viết một câu ở đây](#cach-viet) — hợp đồng hình dạng giữa mục này và `scripts/brief.sh`;
   đọc nó trước khi thêm, sửa hay đóng một câu
 - [Đã có lời giải](#da-co-loi-giai) — câu đã đóng, xếp theo lượt trả lời của chủ quán, kèm nguyên
@@ -183,27 +183,39 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
 <a id="u-164"></a>
 - **U-164** — Khách mới quét mã ở bàn mà khách trước **chưa tính tiền** thì món của họ vào đâu? (Mở 2026-12-28, Claude, T-581.) Hôm nay món vào
   thẳng hoá đơn đang mở, vì một bàn chỉ có một phiên chưa đóng (`quality/invariants.md` I-001). Hướng: bàn đã đủ món thì máy hỏi người quét mã
-  đi cùng hay vừa tới, vừa tới thì món đứng riêng tới khi quầy thu khách trước và dọn xong (Claude đề xuất); máy không hỏi, quầy tự tách; hay
-  chưa cho gửi, báo gọi nhân viên. Ai trả lời: chủ repo. Chặn gì: phần *Đón khách mới* trong
-  `docs/product/4-fe/thiet_ke/styke/unname/vong-doi-ban.md` §4.
+  đi cùng nhóm nào hay vừa tới; vừa tới thì món đứng riêng tới khi quầy thu khách trước và dọn xong, mọi điện thoại của nhóm mới chung một hoá đơn
+  (Claude đề xuất); máy không hỏi, quầy tự tách; hay chưa cho gửi, báo gọi nhân viên. Hướng đầu áp cả cho bàn đã thu tiền mà chưa dọn, nơi hôm nay
+  khách bị từ chối (`dining_table_needs_cleaning`), và đổi điều *ai giữ mã cũng thấy bữa đang mở* của ADR-148 điểm 5. Ai trả lời: chủ repo. Chặn gì:
+  phần *Đón khách mới* trong `docs/product/4-fe/thiet_ke/styke/unname/vong-doi-ban.md` §4.
 <a id="u-165"></a>
-- **U-165** — Phiên bàn **bị bỏ quên từ hôm trước**, khách đã trả tiền hôm ấy, thì đóng lại tiền tính vào ngày nào? (Mở 2026-12-28, Claude, T-581;
-  ca thật là Bàn 03 mở 2026-12-15.) Máy ghi tiền vào ngày bấm đóng, nên đối soát ngày ấy lệch đúng số này; còn ngày cũ đã đối soát thì không đổi
-  nữa (`master_plan/shop-facts.md` §6.4). Hướng: đóng như thường, tiền vào hôm nay kèm ghi chú, cuối buổi máy nhắc bàn chưa đóng (Claude đề
-  xuất); hay cho chọn ngày khách trả và sửa cả sổ ngày cũ. Ai trả lời: chủ quán. Chặn gì: nút *Xử lý phiên cũ*.
+- **U-165** — Phiên bàn **bị bỏ quên từ hôm trước** thì đóng lại thế nào: khách đã trả hôm ấy thì tiền tính vào ngày nào, khách chưa trả mà không ai
+  nhớ là ai thì ghi nợ cho ai? (Mở 2026-12-28, Claude, T-581; ca thật là Bàn 03 mở 2026-12-15.) Máy ghi tiền vào ngày bấm đóng, nên đối soát ngày ấy
+  lệch đúng số này; ngày cũ đã đối soát thì không đổi nữa (`master_plan/shop-facts.md` §6.4); cho nợ thì buộc có tên người nợ (§6.14).
+  `docs/product/1-system-design/02-thoi-gian-ngay-ban.md` §1.1 suy rằng không phiên bàn nào bắc qua 00:00, mà ca này cho thấy có. Hướng cho khách đã
+  trả: đóng như thường, tiền vào hôm nay kèm ghi chú, cuối buổi máy nhắc bàn chưa đóng (Claude đề xuất); hay cho chọn ngày khách trả và sửa cả sổ ngày
+  cũ. Hướng cho khách không ai nhớ: đóng và ghi là quán mất khoản ấy, kèm lý do (Claude đề xuất); hay ghi nợ với tên là không rõ. Ai trả lời: chủ quán.
+  Chặn gì: nút *Xử lý phiên cũ*.
 <a id="u-166"></a>
 - **U-166** — Khách cũ **gọi thêm** và khách **mới**, ai đứng trước trong hàng chờ ra món? (Mở 2026-12-28, Claude, T-581.) §6.24 của
-  `master_plan/shop-facts.md` nói *ai tới trước ăn trước*, chưa nói tới lượt gọi thêm, nên hai màn đang hiểu hai kiểu: trang Vận hành xếp theo
-  lượt đầu của bàn, điện thoại khách đếm theo giờ gửi từng lượt (ADR-148 điểm 3). Hướng: theo giờ gửi, đánh dấu bàn chưa có gì (Claude đề
-  xuất); theo giờ khách ngồi vào; hay bàn chưa có gì được trước. Ai trả lời: chủ quán. Chặn gì: cách xếp mặc định của *Theo lượt gọi*.
+  `master_plan/shop-facts.md` nói *ai tới trước ăn trước*, chưa nói tới lượt gọi thêm, nên hai màn đang hiểu hai kiểu: nhóm *Bàn đang phục vụ* của
+  trang Vận hành xếp theo lượt đầu của bàn, điện thoại khách đếm theo giờ gửi từng lượt (ADR-148 điểm 3). Hướng: theo giờ gửi, đánh dấu bàn chưa có
+  gì (Claude đề xuất); theo giờ khách ngồi vào; hay bàn chưa có gì được trước. Ai trả lời: chủ quán. Chặn gì: cách xếp mặc định của *Theo lượt gọi*.
 <a id="u-167"></a>
 - **U-167** — Khách đang ngồi bàn được **tự bấm** gì trên điện thoại ngoài gọi món? (Mở 2026-12-28, Claude, T-581.) Khách không tự huỷ đơn
-  (`master_plan/shop-facts.md` §6.13). Hướng: *Xin bỏ món* và *Xin tính tiền*, cả hai chỉ là lời xin, quầy quyết (Claude đề xuất); chỉ *Xin
-  tính tiền*; hay không nút nào, khách gọi nhân viên. Ai trả lời: chủ repo. Chặn gì: hai nút ấy trên trang quét mã và lời xin trên thẻ bàn.
+  (`master_plan/shop-facts.md` §6.13); món đem về thì hôm nay chỉ quầy ghi được. Hướng: *Xin bỏ món* và *Xin tính tiền*, cả hai chỉ là lời xin, quầy
+  quyết, và khách tự tích được *Gói mang về* (Claude đề xuất); chỉ *Xin tính tiền*; hay không nút nào, khách gọi nhân viên. Ai trả lời: chủ repo.
+  Chặn gì: các nút ấy trên trang quét mã và lời xin trên thẻ bàn.
 <a id="u-168"></a>
 - **U-168** — Khách **xin đổi sang bàn khác** giữa bữa thì quán ghi thế nào? (Mở 2026-12-28, Claude, T-581.) §6.16 của `master_plan/shop-facts.md`
   chỉ nói ghép thêm bàn trống, chưa nói đổi bàn. Hướng: quầy bấm, chỉ sang bàn trống đã dọn, cả hoá đơn đi theo, bàn cũ chờ dọn (Claude đề
   xuất); hay không làm trên máy. Ai trả lời: chủ quán. Chặn gì: nút *Đổi sang bàn khác*.
+<a id="u-169"></a>
+- **U-169** — Việc của một bàn (duyệt đơn, đem ra, thu tiền, dọn) bấm ở **thẻ bàn**, ở khối *Việc tiếp theo* đầu trang Vận hành, hay **cả hai**? (Mở
+  2026-12-28, Claude, T-581.) Cùng ngày chủ repo bảo xếp mục *Từng bàn* theo năm bước Gọi món, Duyệt đơn, Ra món, Thu tiền, Dọn bàn và thêm nút *Cộng
+  thử* vào đó. *Việc tiếp theo* cũng chia theo bước (ADR-176 điểm 1), nên hai khối nói gần như cùng một chuyện, trong khi điểm 2 đã chốt *mỗi việc một
+  chỗ*, đơn chờ chỉ ở nhóm Duyệt. Hướng: chỉ ở thẻ bàn, *Từng bàn* lên ngay dưới thanh còn thiếu, *Việc tiếp theo* chỉ còn đơn không gắn bàn và khách
+  cần gọi lại (Claude đề xuất, phải sửa ADR-176); cả hai nơi; hay *Duyệt đơn* vẫn chỉ ở đầu trang, thẻ bàn chỉ ghi *chờ duyệt*. Ai trả lời: chủ repo.
+  Chặn gì: các nút trên thẻ bàn lúc có đơn chờ, và thứ tự các khối của trang.
 **Ngày 2026-12-24, T-554 mở U-156 — đóng cùng ngày (TQ3-17)** khi chủ repo chọn trong câu hỏi có sẵn phương án. Lời đã vào
 `master_plan/shop-facts.md` §8.6 điểm 16. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-23, T-532 mở U-154 và U-155 — đóng cùng ngày (T-533)** khi chủ repo trả lời trong hội thoại và chọn trong câu hỏi có sẵn

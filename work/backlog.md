@@ -126,7 +126,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
-- [ ] T-581 **Thẻ bàn không cho thấy bàn đang ở bước nào; khách mới và khách cũ gọi thêm chưa phân biệt được** — L1 · Opus max (thiết kế), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-581)
+- [x] T-581 **Thẻ bàn không cho thấy bàn đang ở bước nào; khách mới và khách cũ gọi thêm chưa phân biệt được** — L1 · Opus max (thiết kế), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-581); **xong 2026-12-28**: tài liệu và hai bản bấm thử, bàn xếp theo năm bước, có nút *Cộng thử*, mở U-164…U-169
 - [x] T-577 **Kéo trang Vận hành xuống, đầu trang vẫn dính và chiếm chỗ dù không cần xem** — L1 · Sonnet medium (FE), Claude, chủ repo yêu cầu 2026-12-26; Acceptance: cuộn xuống ở 390 px thì đầu trang (tên trang, ngày bán, tín hiệu, nút đọc lại) đi khỏi màn, thanh năm ô còn thiếu dính sát mép trên, ở đầu trang vẫn hiện đủ; **xong 2026-12-26**
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-10); đã nghiệm thu 2026-12-26, năm chỗ lệch đã sửa kèm test, **chỉ còn A7**: chủ repo mở trang trên điện thoại và nói được hay chưa
 - [x] T-579 **Mốc lãi 30% đặt lúc lãi chưa trừ tiền nhà và công của chủ quán** — L1 · Opus xhigh, Claude, chủ repo trả lời 2026-12-26 · [chi tiết](#t-579); **xong 2026-12-26**: mốc 20%, đóng U-162
@@ -289,6 +289,27 @@ nào để quản lý việc khách cũ gọi món thêm hay khách mới tới 
 - A3 — Bản vẽ lại mục *Từng bàn* giữ bốn dạng xem, các ô lọc và sáu trạng thái đang có; dùng đúng số của *Bàn 03* trong ảnh, kèm chỗ khác thẻ cũ và lý do.
 - A4 — Đo ở 390 px và ở máy tính, sáng và tối: không cuộn ngang, điều khiển ≥ 44 px, không lỗi trang; đã xem ảnh.
 - A5 — Câu nghiệp vụ chưa có lời thành U-XXX; có tên thư mục đề xuất; `./scripts/gate.sh` xanh.
+
+Cùng ngày, chủ repo xem bản đầu rồi bảo: *"để 2 file html vào folder trên"* (`docs/product/4-fe/thiet_ke/styke/unname`), sau đó *"hãy xếp các bàn theo trình tự"* Gọi món,
+Duyệt đơn, Ra món, Thu tiền, Dọn bàn (chép từ thanh bước trên thẻ) *"và hãy thêm nút cộng thử"*. Thêm hai tiêu chí:
+- A6 — Các bàn đứng thành năm nhóm đúng trình tự ấy ở cả Thẻ, Danh sách và Gọn. Mỗi bàn đúng một thẻ, bước đang sáng trên thẻ trùng nhóm, số bàn của năm bước cộng lại bằng
+  số bàn đang mở.
+- A7 — *Cộng thử* có ở lượt chờ duyệt có bàn và ở bàn chưa ra món, hiểu theo nút cùng tên của trang đang chạy (ADR-174, ADR-176): thanh còn thiếu tăng đúng phần ấy, bấm lại
+  thì về số cũ, không ghi gì vào đơn, đơn web không có nút.
+
+**Bằng chứng** (Claude, 2026-12-28; Chromium; nguồn, công cụ đo, số đo và ảnh ở `../lean_wt/_claude_logs/T-581/`; ba file ở `docs/product/4-fe/thiet_ke/styke/unname/`):
+- A1 — `vong-doi-ban.md` §3 (từng bước ai bấm, máy ghi gì), §4 (mười hai tình huống, phủ đủ các ca đã nêu), §8 (câu hỏi). Một phiên khác (subagent `duyet`) đối chiếu từng câu với
+  `master_plan/shop-facts.md`, `docs/decisions.md`, `quality/invariants.md` và code: 18 chỗ sai hoặc nói quá, đã tra lại và sửa hết.
+- A2 — `chay-kb.js` 12/12 tình huống chạy hết bằng nút làm hộ; `tu-bam.js` 12/12 bằng cách tự bấm ở 1360 px và 390 px, số trên hai màn lệch 0.
+- A3 — `van-hanh-tung-ban-ui-ux-pro-max-v4.html`, bộ *Bàn 03 trong ảnh bạn gửi*: 27, 12, 12, 0, 3 còn thiếu, 111.000đ và 480.000đ; bảng sáu chỗ vướng bên cạnh. Ô lọc theo sáu trạng
+  thái đã đổi thành năm bước theo A6, sáu nhãn trạng thái vẫn còn.
+- A4 — `kiem-v4.js` 144 màn và `kiem-dt.js` 528 màn (390, 360, 1360 px, sáng và tối): không cuộn ngang, không điều khiển nào dưới 44 px, không chữ bị cắt, không lỗi trang.
+  `tuong-phan2.js` 194 màn, không cặp chữ và nền nào thiếu tương phản. Đã xem ảnh.
+- A5 — U-164…U-169 ở `docs/product/99-unknowns.md`; tên đề xuất `vong-doi-ban`; `./scripts/gate.sh --full` xanh.
+- A6, A7 — `kiem-thu.js` 66/66 trên ba bộ dữ liệu: trình tự nhóm, mỗi bàn một thẻ, ba dạng cùng thứ tự, lọc từng bước; cộng thử Bàn 05, 09, 10, 11 đúng từng ô, thẻ không nhảy khỏi
+  ngón tay, dữ liệu trước và sau giống hệt.
+
+Chưa thử trên iPhone thật. Không đổi `fe/`, `be/`. Còn lại: chủ repo trả lời U-164…U-169 và chọn tên thư mục; lúc dựng thật thì theo bảng §7 của `vong-doi-ban.md`, sửa ADR-176 điểm 2.
 
 <a id="t-573"></a>
 ### T-573 — Khoản chi thành ô riêng trên thanh điều hướng chủ quán
