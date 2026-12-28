@@ -171,7 +171,7 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     const nut = (ten: string) => within(the(ten)).queryAllByRole("button").filter((x) => !/chi tiết/.test(x.getAttribute("aria-label") ?? "")).map((x) => x.textContent);
     await b.findByRole("group", { name: "Bàn 04" });
     expect(Array.from(document.querySelectorAll("#vh-tung-ban-than .vh-ban")).map((x) => x.getAttribute("aria-label")))
-      .toEqual(["Bàn 01", "Bàn 02", "Bàn 06", "Bàn 04", "Bàn 03"]); // VH3-08: chờ dọn trước chưa gọi, theo thứ tự trạng thái
+      .toEqual(["Bàn 03", "Bàn 01", "Bàn 02", "Bàn 06", "Bàn 04"]); // VDB-02: gọi món → ra món → thu tiền → dọn bàn
     // Đang ra món: Gọi lúc · N phút trước, thanh tiến độ, Chưa tính tiền; nút Đem ra (bàn một mã) và Tính tiền.
     expect(the("Bàn 01").querySelector(".vh-badge")!.textContent).toBe("● Đang ra món");
     expect(the("Bàn 01").textContent).toContain("Gọi lúc 10:05 · 12 phút trước");

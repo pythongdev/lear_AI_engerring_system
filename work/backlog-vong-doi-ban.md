@@ -95,7 +95,13 @@ chạy chỉ có một chữ *Đang ra món*.
 - A6 — Ô *Đợi quán* lọc bàn có đơn chờ duyệt, chờ trả tiền, chờ dọn. Dòng đầu mục nói còn mấy bàn trống; hết bàn thì có khung nhắc, kèm bàn gần xong nhất.
 - A7 — Trong nhóm, bàn chờ lâu hơn đứng trên. Bấm *Cộng thử* thì thẻ không nhảy khỏi ngón tay. Chủ repo mở trang thấy năm nhóm như bản mẫu. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high, sau VDB-01. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau VDB-01. **Nhận việc.** Claude, 2026-12-29, nhánh `vdb`.
+
+**Bằng chứng (2026-12-29).** A1, A2, A5, A6, A7: `van-hanh/buoc-ban.test.ts`; A1, A3, A4, A5, A6 trên trang: các ca *VDB-02* ở `van-hanh.test.tsx`. Ax-3: chụp và đo 360, 390 sáng và tối, 1280 px.
+Thêm năm token màu `--wait-*` vào `fe/src/app/globals.css`, giá trị lấy từ bản mẫu v4, vì trang chưa có màu vàng.
+
+**Thiếu mốc chờ, `VDB-07` phải trả thêm (A5).** (1) Bàn đã ra một phần: giờ gửi của lượt sớm nhất chưa ra đủ; `first_ordered_at` là giờ lượt đầu, có khi lượt ấy đã đủ. (2) Bàn chờ trả tiền: giờ bấm *Tính
+tiền*. (3) Bàn chờ dọn: giờ đóng phiên. (4) Bàn mở mà chưa gọi: giờ mở phiên. Có mốc thì chỉ sửa `doiTuCua` ở `buoc-ban.ts`. Chủ repo mở trang xem năm nhóm (A7) còn chờ.
 
 <a id="vdb-03"></a>
 ## VDB-03 — Nút tròn mở nhanh sơ đồ bàn

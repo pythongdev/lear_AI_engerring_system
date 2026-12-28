@@ -234,12 +234,42 @@
 .trang-van-hanh .vh-chon-so p { margin:0 0 8px; }
 
 /* VH3-07 (ADR-176, bản thử v3 TungBan + LocTrangThai): sáu ô lọc, thẻ bàn theo trạng thái, một hàng nút. */
-.trang-van-hanh .vh-loc { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
-.trang-van-hanh .vh-loc button { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:44px; padding:8px 12px; border:1px solid var(--vh-line); border-radius:12px; background:var(--vh-card); color:var(--vh-text); text-align:left; }
-.trang-van-hanh .vh-loc button[aria-pressed="true"] { border-color:var(--vh-accent); background:var(--vh-warning-bg); }
-.trang-van-hanh .vh-loc button:disabled { opacity:.5; }
-.trang-van-hanh .vh-loc .n { display:inline-flex; align-items:center; gap:4px; font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; }
-.trang-van-hanh .vh-loc .t { font-size:14px; color:var(--vh-muted); }
+.trang-van-hanh .vh-loc-buoc { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; }
+.trang-van-hanh .vh-loc-buoc button { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:44px; padding:8px 0; border-radius:12px; background:var(--vh-card); text-align:center; }
+.trang-van-hanh .vh-loc-buoc b { font-size:20px; line-height:1.2; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-loc-buoc span { font-size:14px; line-height:1.2; color:var(--vh-muted); }
+.trang-van-hanh .vh-loc-hai { display:flex; gap:8px; }
+.trang-van-hanh .vh-loc-hai button { min-height:44px; border-radius:12px; background:var(--vh-card); }
+.trang-van-hanh .vh-loc-buoc button[aria-pressed="true"], .trang-van-hanh .vh-loc-hai button[aria-pressed="true"] { border-color:var(--vh-accent); background:var(--vh-warning-bg); }
+.trang-van-hanh .vh-loc-buoc button:disabled, .trang-van-hanh .vh-loc-hai button:disabled { opacity:.5; }
+/* VDB-02 (ADR-188): nhóm theo năm bước, thanh năm bước trên thẻ, nhãn đã đợi (vàng quá 7 phút, đỏ quá 15 phút, luôn kèm số phút). */
+.trang-van-hanh .vh-nhom-b { display:grid; gap:8px; }
+.trang-van-hanh .vh-nhom-b > h3 { display:flex; align-items:center; gap:8px; min-height:40px; margin:8px 0 0; padding:8px 12px; border-radius:8px; background:var(--vh-field); font-size:16px; font-weight:600; }
+.trang-van-hanh .vh-nhom-b > h3 i { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--foreground); color:var(--background); font-size:14px; font-style:normal; }
+.trang-van-hanh .vh-nhom-b > h3 small { margin-left:auto; font-size:14px; font-weight:400; }
+.trang-van-hanh .vh-buoc { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); list-style:none; margin:0; padding:4px 0; }
+.trang-van-hanh .vh-buoc li { position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; font-size:14px; line-height:20px; color:var(--vh-muted); }
+.trang-van-hanh .vh-buoc li::before { content:""; position:absolute; top:11px; left:-50%; width:100%; height:2px; background:var(--vh-line); }
+.trang-van-hanh .vh-buoc li:first-child::before { display:none; }
+.trang-van-hanh .vh-buoc li.xong::before, .trang-van-hanh .vh-buoc li.dang::before { background:var(--foreground); }
+.trang-van-hanh .vh-buoc i { position:relative; z-index:1; display:grid; place-items:center; width:24px; height:24px; border:2px solid var(--vh-line); border-radius:50%; background:var(--vh-card); font-style:normal; font-weight:600; }
+.trang-van-hanh .vh-buoc i svg { width:14px; height:14px; stroke-width:3; }
+.trang-van-hanh .vh-buoc .xong i { border-color:var(--foreground); background:var(--foreground); color:var(--background); }
+.trang-van-hanh .vh-buoc .dang i { border-color:var(--vh-accent); background:var(--vh-accent); color:var(--brand-foreground); }
+.trang-van-hanh .vh-buoc .do-dang i { border-color:var(--foreground); color:var(--foreground); }
+.trang-van-hanh .vh-buoc b { margin-top:4px; font-weight:400; }
+.trang-van-hanh .vh-buoc .dang b { font-weight:600; }
+.trang-van-hanh .vh-buoc .dang b, .trang-van-hanh .vh-buoc .xong b { color:var(--vh-text); }
+.trang-van-hanh .vh-buoc small { font-size:14px; font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-doi { justify-self:start; display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border:1px solid; border-radius:999px; font-size:14px; line-height:20px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.trang-van-hanh .vh-doi svg { width:16px; height:16px; }
+.trang-van-hanh .vh-doi.vang, .trang-van-hanh .table-tile.vang { background:var(--wait-warn); border-color:var(--wait-warn-border); color:var(--wait-warn-foreground); }
+.trang-van-hanh .vh-doi.do, .trang-van-hanh .table-tile.do { background:var(--wait-late); border-color:var(--destructive); color:var(--wait-late-foreground); }
+.trang-van-hanh .table-tile small { font-size:14px; font-weight:600; }
+.trang-van-hanh .vh-het-ban { display:grid; gap:8px; padding:12px; border:1px solid var(--vh-accent); border-radius:12px; background:var(--vh-warning-bg); }
+.trang-van-hanh .vh-het-ban p { margin:0; }
+.trang-van-hanh .vh-het-ban > div { display:flex; flex-wrap:wrap; gap:8px; }
+.trang-van-hanh .vh-het-ban button { background:var(--vh-card); }
 .trang-van-hanh .vh-badge.st-ra, .trang-van-hanh .vh-badge.st-thu, .trang-van-hanh .vh-badge.st-sap { background:var(--vh-warning-bg); border-color:transparent; }
 .trang-van-hanh .vh-badge.st-du { background:var(--vh-field); border-color:transparent; }
 .trang-van-hanh .vh-badge.st-don { border-style:dashed; border-color:var(--vh-muted); }
@@ -259,6 +289,7 @@
 .trang-van-hanh .vh-hd.duyet { grid-template-columns:repeat(3, minmax(0, 1fr)); }
 .trang-van-hanh .vh-hd.duyet > :first-child:nth-last-child(2) { grid-column:span 2; }
 .trang-van-hanh .vh-hd.duyet button { padding:0 4px; gap:4px; }
+.trang-van-hanh .vh-nut-thu { min-height:44px; }
 .trang-van-hanh .vh-nut-thu[aria-pressed="true"] { background:var(--vh-field); border-color:var(--vh-accent); color:var(--vh-text); }
 .trang-van-hanh .vh-don-thu { display:grid; margin-top:8px; }
 .trang-van-hanh .vh-don-thu button { min-height:44px; font-size:16px; }
@@ -269,18 +300,18 @@
 .trang-van-hanh .vh-dang button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:44px; padding:4px; border:0; border-radius:8px; background:transparent; color:var(--vh-muted); font-size:14px; font-weight:600; }
 .trang-van-hanh .vh-dang button svg { width:16px; height:16px; }
 .trang-van-hanh .vh-dang button[aria-pressed="true"] { background:var(--vh-card); color:var(--vh-text); box-shadow:0 1px 2px color-mix(in oklch, var(--foreground) 12%, transparent); }
-.trang-van-hanh .vh-ds, .trang-van-hanh .vh-gon-nhom ul { list-style:none; margin:0; padding:0; border:1px solid var(--vh-line); border-radius:12px; overflow:hidden; }
-.trang-van-hanh .vh-ds-dong, .trang-van-hanh .vh-gon-nhom li { display:flex; align-items:center; gap:8px; min-height:56px; padding:4px 12px; border-bottom:1px solid var(--vh-line); background:var(--vh-card); }
-.trang-van-hanh .vh-ds > li:last-child, .trang-van-hanh .vh-gon-nhom li:last-child { border-bottom:0; }
+.trang-van-hanh .vh-ds, .trang-van-hanh .vh-gon-ds { list-style:none; margin:0; padding:0; border:1px solid var(--vh-line); border-radius:12px; overflow:hidden; }
+.trang-van-hanh .vh-ds-dong, .trang-van-hanh .vh-gon-ds li { display:flex; align-items:center; gap:8px; min-height:56px; padding:4px 12px; border-bottom:1px solid var(--vh-line); background:var(--vh-card); }
+.trang-van-hanh .vh-ds > li:last-child, .trang-van-hanh .vh-gon-ds li:last-child { border-bottom:0; }
 .trang-van-hanh .vh-ds-mo { flex:1; min-width:0; min-height:44px; display:flex; align-items:center; gap:12px; padding:0; border:0; background:none; color:var(--vh-text); text-align:left; }
 .trang-van-hanh .vh-ds-than { display:grid; min-width:0; }
 .trang-van-hanh .vh-ds-than b { font-size:16px; }
 .trang-van-hanh .vh-ds-than small { font-size:14px; color:var(--vh-muted); overflow-wrap:anywhere; }
+.trang-van-hanh .vh-ds-nut { display:grid; gap:4px; }
+.trang-van-hanh .vh-ds-than .vh-doi { margin:4px 0; }
 .trang-van-hanh .vh-ds-chi { padding:8px; border-bottom:1px solid var(--vh-line); background:var(--vh-field); }
-.trang-van-hanh .vh-gon-nhom h3 { display:flex; align-items:center; gap:8px; margin:12px 0 4px; font-size:14px; font-weight:600; }
-.trang-van-hanh .vh-gon-nhom h3 .vh-g { width:24px; height:24px; font-size:14px; }
 .trang-van-hanh .vh-gon-ten { flex:1; min-width:0; min-height:44px; display:flex; align-items:center; padding:0; border:0; background:none; color:var(--vh-text); font-weight:600; text-align:left; text-decoration:underline; text-underline-offset:3px; }
-.trang-van-hanh .vh-gon-so { font-size:14px; color:var(--vh-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.trang-van-hanh .vh-gon-so { font-size:14px; color:var(--vh-muted); font-variant-numeric:tabular-nums; text-align:right; display:grid; justify-items:end; gap:4px; }
 .trang-van-hanh .vh-nhanh { flex:none; min-height:44px; padding:0 12px; font-size:14px; }
 .trang-van-hanh .table-map button.table-tile { width:100%; color:inherit; }
 .trang-van-hanh .table-tile.st-ra, .trang-van-hanh .table-tile.st-thu, .trang-van-hanh .table-tile.st-sap { background:var(--vh-warning-bg); }

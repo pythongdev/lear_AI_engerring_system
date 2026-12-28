@@ -96,6 +96,12 @@
     --brand-soft-foreground: #9A3412;
     --success: #15803D;
     --success-foreground: #FFFFFF;
+    /* VDB-02 (ADR-188 điểm 4): việc đã đợi lâu — vàng quá 7 phút, đỏ quá 15 phút. Tương phản chữ trên nền ≥ 4,5:1. */
+    --wait-warn: #FEF08A;
+    --wait-warn-foreground: #713F12;
+    --wait-warn-border: #A16207;
+    --wait-late: #FEE2E2;
+    --wait-late-foreground: #991B1B;
     --overlay: #000000A6;
     --overlay-foreground: #FFFFFF;
     --shadow: #000000;
@@ -140,6 +146,11 @@
     --brand-soft-foreground: #FF7A1A;
     --success: #4ADE80;
     --success-foreground: #052E16;
+    --wait-warn: #423506;
+    --wait-warn-foreground: #FDE047;
+    --wait-warn-border: #CA8A04;
+    --wait-late: #4C1414;
+    --wait-late-foreground: #FCA5A5;
     --overlay: #000000A6;
     --overlay-foreground: #FFFFFF;
     --shadow: #000000;
