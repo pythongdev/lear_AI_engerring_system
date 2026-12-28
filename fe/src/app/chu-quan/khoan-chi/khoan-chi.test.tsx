@@ -114,7 +114,7 @@ describe("Khoản chi", () => {
   it.each([false, true])("sale_day_reconciled gắn ô ngày khi sửa=%s", async (edit) => {
     mo({ ghi: () => ({ status: 409, body: { code: "sale_day_reconciled" } }) }); let f: HTMLElement;
     if (edit) { fireEvent.click(await screen.findByRole("button", { name: "Sửa Điện ngày 18/10/2026" })); f = screen.getByRole("form", { name: "Sửa khoản chi" }); go(f, "Lý do", "Nhầm"); } else f = await formGhi();
-    gui(f); await screen.findByText("Ngày này đã đối soát két nên không thể thay đổi khoản chi."); expect(sai(f, "Ngày chi")).toBe("true");
+    gui(f); await screen.findByText("Ngày này đã đóng sổ két nên không thể thay đổi khoản chi."); expect(sai(f, "Ngày chi")).toBe("true");
   });
   it("sửa điền sẵn, bắt buộc lý do rồi gửi đủ bốn trường và đọc lại", async () => {
     const g = mo(); fireEvent.click(await screen.findByRole("button", { name: "Sửa Điện ngày 18/10/2026" })); const f = screen.getByRole("form", { name: "Sửa khoản chi" });

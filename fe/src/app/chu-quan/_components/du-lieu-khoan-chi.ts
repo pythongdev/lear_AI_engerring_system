@@ -148,7 +148,7 @@ export function loiKhoanChi(f: ApiFailure) {
     case "expense_category_name_taken": return "Tên loại chi bị trùng. Hãy chọn tên khác.";
     case "expense_category_not_found": return "Không tìm thấy loại chi này. Đã yêu cầu đọc lại loại chi.";
     case "expense_not_found": return "Không tìm thấy khoản chi này. Đã yêu cầu đọc lại khoản chi.";
-    case "sale_day_reconciled": return "Ngày này đã đối soát két nên không thể thay đổi khoản chi.";
+    case "sale_day_reconciled": return "Ngày này đã đóng sổ két nên không thể thay đổi khoản chi.";
     case "invalid_request": return "Dữ liệu chưa hợp lệ. Hãy kiểm tra lại ô này.";
     case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
     case "owner_only": return "Chỉ chủ quán được thực hiện thao tác này.";

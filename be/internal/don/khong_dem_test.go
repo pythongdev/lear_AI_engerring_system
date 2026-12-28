@@ -89,6 +89,15 @@ func TestI021_NgayKhongDemKhoaNhuNgayDaDoiSoat(t *testing.T) {
 	hd, _ := n.hoaDonBan(t)
 	don, tienDon := n.donLay(t)
 	n.phucVuHet(t, n.quay, don)
+	donTra, _ := n.donLay(t)
+	r := n.nhanTraTruoc(t, n.quay, donTra, 1000, 0)
+	canDat(t, r, 201)
+	khoan := r.so(t, "prepayment_id")
+	phNo, tongNo := n.phienDaTinh(t)
+	r = n.dongPhien(t, n.quay, phNo, 0, 0, tongNo, "anh Ba")
+	canDat(t, r, 201)
+	hdNo := r.so(t, "bill_id")
+	phien, tongPhien := n.phienDaTinh(t)
 	ban := n.docSo(t, "SELECT min(id) FROM shop.dining_table")
 	ngayKhongDem(t, n, 21)
 	const cu = "1997-06-20"
@@ -100,9 +109,44 @@ func TestI021_NgayKhongDemKhoaNhuNgayDaDoiSoat(t *testing.T) {
 	canMa(t, n.traoTaiQuay(t, n.quay, don, thu(tienDon, 0)), 409, "sale_day_reconciled", "")
 	canMa(t, n.hoan(t, n.quay, hd, 1000, "cash", "cash", "hoàn"), 409, "sale_day_reconciled", "")
 	canMa(t, n.nhanTraTruoc(t, n.quay, don, 1000, 0), 409, "sale_day_reconciled", "")
+	canMa(t, n.traLai(t, n.quay, khoan, "cash", 1000, 0, "khách thôi"), 409, "sale_day_reconciled", "")
+	canMa(t, n.thuNo(t, n.quay, hdNo, 1000, 0), 409, "sale_day_reconciled", "")
+	canMa(t, n.dongPhien(t, n.quay, phien, tongPhien, 0, 0, ""), 409, "sale_day_reconciled", "")
 	canMa(t, n.khaiDauKet(t, n.chu, []xap{{1000, 1000}}), 409, "sale_day_reconciled", "")
 	canMa(t, n.demKet(t, n.chu, []xap{{1000, 1000}}), 409, "sale_day_reconciled", "")
 	canMa(t, khaiGiay(t, n, n.chu, cu, 1), 409, "sale_day_reconciled", "")
 	canMa(t, n.nhapBu(t, n.quay, cu, n.luotBan(1, time.Date(1997, 6, 20, 7, 30, 0, 0, n.loc), ban, 1000)), 409, "sale_day_reconciled", "")
 	n.khongDoi(t, truoc, "cửa tiền ngày đóng không đếm")
+}
+
+// Lần ghi khác đang giữ khoá chung của ngày thì cửa đóng phải đợi: đóng trước khi lần khai sổ giấy ấy xong là khoá một ngày còn lượt chưa nhập.
+func TestI021_DongKhongDemDoiLanGhiDangDo(t *testing.T) {
+	n := dungTien(t)
+	const cu = "1997-05-01"
+	ngayKhongDem(t, n, 25)
+	tx, err := n.pool.Begin(n.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(n.ctx)
+	if err = ngayban.Khoa(n.ctx, tx, cu, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = tx.Exec(n.ctx, "SELECT set_config('shop.actor_person_id', ($1::bigint)::text, true)", n.chu); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = tx.Exec(n.ctx, "INSERT INTO shop.paper_ledger(sale_date, entry_count) VALUES ($1::date, 2)", cu); err != nil {
+		t.Fatal(err)
+	}
+	xong := make(chan traLoi, 1)
+	go func() { xong <- dongKhongDem(t, n, n.chu, cu, "quên") }()
+	select {
+	case r := <-xong:
+		t.Fatalf("cửa đóng không đợi: %d %v", r.status, r.body)
+	case <-time.After(700 * time.Millisecond):
+	}
+	if err = tx.Commit(n.ctx); err != nil {
+		t.Fatal(err)
+	}
+	canMa(t, <-xong, 409, "paper_entries_pending", "")
 }

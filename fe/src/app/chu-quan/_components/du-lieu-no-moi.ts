@@ -75,7 +75,7 @@ export function loiNoMoi(f: ApiFailure): string {
     case "supplier_has_debt": return "Mối này còn nợ, hoặc sẽ còn nợ sau khi làm việc này. Trả hết rồi mới ẩn; mối đã ẩn thì mở lại trước.";
     case "supplier_payment_not_found": return "Lần trả này đã xoá rồi. Đã đọc lại sổ.";
     case "submission_code_conflict": return "Lần gửi trước đã ghi một lần trả khác. Đóng hộp này, xem lại sổ của mối rồi ghi lại.";
-    case "sale_day_reconciled": return "Ngày này đã đối soát két nên không đổi được tiền rời két của ngày ấy.";
+    case "sale_day_reconciled": return "Ngày này đã đóng sổ két nên không đổi được tiền rời két của ngày ấy.";
     case "invalid_request": if (f.field === "paid_date") return "Chọn hôm nay hoặc một ngày đã qua."; if (f.field === "document_no") return "Số chứng từ tối đa 100 ký tự.";
   }
   return loiKhoanChi(f);

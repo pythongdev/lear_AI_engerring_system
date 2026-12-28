@@ -69,7 +69,7 @@ describe("T-563 — tiền thưởng", () => {
     mo(() => tra);
     const { f } = await moForm(SUA);
     dat(f, "Lý do sửa", "x"); fireEvent.submit(screen.getByRole("form", { name: SUA }));
-    await screen.findByText(/Ngày trả cũ hoặc mới đã đối soát két/);
+    await screen.findByText(/Ngày trả cũ hoặc mới đã đóng sổ két/);
     tra = tuChoi("invalid_request", 400, "paid_date");
     fireEvent.submit(screen.getByRole("form", { name: SUA }));
     const loi = await screen.findByText("Ngày trả chưa hợp lệ, hoặc ở sau hôm nay.");
@@ -79,7 +79,7 @@ describe("T-563 — tiền thưởng", () => {
     mo(() => tuChoi("sale_day_reconciled"));
     const { f } = await moForm("Ghi tiền thưởng");
     dat(f, "Số tiền thưởng (đồng)", "1000"); fireEvent.submit(screen.getByRole("form", { name: "Ghi tiền thưởng" }));
-    await screen.findByText("Ngày trả này đã đối soát két nên không ghi thêm được. Hãy chọn ngày trả khác.");
+    await screen.findByText("Ngày trả này đã đóng sổ két nên không ghi thêm được. Hãy chọn ngày trả khác.");
     expect(screen.queryByText(/Số ngày chia vẫn đổi được/)).toBeNull();
   });
   it("khoản trả tháng trước: ghi xong màn mở đúng tháng ấy để thấy và sửa được; đổi tháng thì đọc đúng khoảng", async () => {

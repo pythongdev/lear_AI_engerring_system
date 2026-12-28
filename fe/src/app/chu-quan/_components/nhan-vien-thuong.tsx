@@ -41,11 +41,11 @@ const than = (v: Nhap) => ({ worker_person_id: Number(v.worker_person_id), amoun
 
 const loiGhiThuong = (f: ApiFailure) => f.kind !== "rejected"
   ? "Chưa rõ kết quả. Hãy mở tháng của ngày trả để xem khoản đã có chưa, trước khi ghi lại." : f.code === "sale_day_reconciled"
-  ? "Ngày trả này đã đối soát két nên không ghi thêm được. Hãy chọn ngày trả khác." : loiThuong(f);
+  ? "Ngày trả này đã đóng sổ két nên không ghi thêm được. Hãy chọn ngày trả khác." : loiThuong(f);
 export function loiThuong(f: ApiFailure): string {
   if (f.kind !== "rejected") return loiChamCong(f);
   switch (f.code) {
-    case "sale_day_reconciled": return "Ngày trả cũ hoặc mới đã đối soát két, nên không đổi được số tiền và ngày trả. Số ngày chia vẫn đổi được.";
+    case "sale_day_reconciled": return "Ngày trả cũ hoặc mới đã đóng sổ két, nên không đổi được số tiền và ngày trả. Số ngày chia vẫn đổi được.";
     case "holiday_bonus_not_found": return "Không tìm thấy khoản thưởng này. Đã yêu cầu đọc lại.";
     case "invalid_request":
       if (f.field === "paid_date") return "Ngày trả chưa hợp lệ, hoặc ở sau hôm nay.";

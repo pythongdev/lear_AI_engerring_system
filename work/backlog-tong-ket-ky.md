@@ -430,7 +430,9 @@ Câu *chưa trừ khoản tháng nào* sai khi có khoản mà hụt tháng, và
 Hai khối đang có trên trang (nhãn tiền của ngày, phần đối soát của *Tuần này, tháng này*) đổi chữ, vì trước đó danh sách chưa đối soát rỗng thì trang tự viết *Đã đối soát*: nay là *Không đếm két*.
 Phần Claude tự chọn: ngày có số đếm mà thiếu tiền đầu két thì không đóng đường này; ngày không bán vẫn đóng được, vì danh sách chưa đối soát tính cả ngày ấy; đóng rồi **không mở lại được**; sổ bài học vẫn đếm ngày ấy là chưa đối soát, để không ai cải thiện con số bằng cách
 bỏ đếm; điều kiện két của ngày trơn tru vẫn là *chưa ghi*. **Chưa có màn bấm**: nút nằm ở màn két của `P4-11`.
-A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2 → `TestI021_NgayKhongDemKhoaNhuNgayDaDoiSoat`, `TestI021_KhoanChiTuKetVaoNgayDongKhongDemBiTuChoi`, `TestI021_ThuongVaoNgayDongKhongDemBiTuChoi`, `TestI021_NgayKhongDemKhongBaoGioLaKhop`; A3 → test kỳ `tq04_http_test.go`, câu `I-021/8` với lỗi cài. **Chưa duyệt.**
+A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2 → `TestI021_NgayKhongDemKhoaNhuNgayDaDoiSoat`, `TestI021_KhoanChiTuKetVaoNgayDongKhongDemBiTuChoi`, `TestI021_ThuongVaoNgayDongKhongDemBiTuChoi`, `TestI021_NgayKhongDemKhongBaoGioLaKhop`; A3 → test kỳ `tq04_http_test.go`, câu `I-021/8` với lỗi cài.
+**Duyệt độc lập 2026-12-28** (subagent `duyet`, Opus, `2b9e458d..75165a20`): không lỗi chặn. Sửa cùng ngày: lời từ chối của khoản chi, thưởng, nợ mối gọi ngày bị khoá là *đã đóng sổ két* thay cho *đã đối soát két*; ca đi hết danh sách thêm đóng phiên, thu nợ, trả lại trả trước;
+`TestI021_DongKhongDemDoiLanGhiDangDo` giữ khoá riêng của cửa đóng (bỏ khoá thì đỏ). **Hỏi chủ repo trước khi làm nút ở `P4-11`:** cửa nhận cả ngày không bán và không mở lại được, nên gõ nhầm ngày là khoá luôn khoản chi, thưởng của ngày ấy.
 
 <a id="tky-19"></a>
 ## TKY-19 — Nợ mối và số chứng từ khi mua hàng
