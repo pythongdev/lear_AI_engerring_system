@@ -702,8 +702,8 @@ describe("Vận hành", () => {
     await waitFor(() => expect(nhan()).toEqual(du));
     for (const dang of ["Danh sách", "Gọn"]) { fireEvent.click(b.getByRole("button", { name: dang })); expect(nhan()).toEqual(du); }
     fireEvent.click(b.getByRole("button", { name: "Sơ đồ" }));
-    expect(b.getByRole("button", { name: /^Bàn E, .*đã đợi 17 phút$/ }).className).toContain(" do");
-    expect(b.getByRole("button", { name: /^Bàn D, .*đã đợi 8 phút$/ }).className).toContain(" vang");
+    expect(b.getByRole("button", { name: /^Bàn E, .*đợi 17 phút, quá 15 phút, đang đợi quán$/ }).className).toContain(" do");
+    expect(b.getByRole("button", { name: /^Bàn D, .*đợi 8 phút, quá 7 phút, đang đợi quán$/ }).className).toContain(" vang");
   });
   it("VDB-02 A6: hết bàn trống thì có khung nhắc kèm bàn gần xong nhất, chạm là về thẻ", async () => {
     mo(() => ({ status: 200, body: { ...data, empty_tables: [], sessions: [...data.sessions, phien(29, "serving", "H", [thu("Bánh cuốn", "Chay", { ordered: 2, served: 2, missing: 0 })])] } }));
@@ -712,27 +712,44 @@ describe("Vận hành", () => {
     fireEvent.click(b.getByRole("button", { name: "Gọn" })); fireEvent.click(khung.getByRole("button", { name: "Bàn H, đủ món" }));
     expect(b.getByRole("button", { name: "Thẻ" }).getAttribute("aria-pressed")).toBe("true");
   });
-  it("VH3-08 A1/A3 (dời sơ đồ): bốn nút dạng, mặc định Thẻ; Sơ đồ có mọi bàn theo mã, hình + chữ, chú giải; chạm ô về Thẻ; không còn khối Sơ đồ bàn", async () => {
-    mo(); const b = await bang();
-    expect(screen.queryByRole("region", { name: "Sơ đồ bàn" })).toBeNull();
+  const cacO = (goc: ParentNode) => Array.from(goc.querySelectorAll(".vh-so-do section")).map((x) => [x.getAttribute("aria-label"), Array.from(x.querySelectorAll(".table-tile")).map((t) => t.textContent)]);
+  const BON_NHOM = [["Chưa có đơn, 2 bàn", ["Echưa gọi", "Ftrống"]], ["Chờ duyệt, 1 bàn", ["!Dgọi thêm8 phút"]], ["Đang phục vụ, 3 bàn", ["Athiếu 42", "Bghép A", "Cchưa có gì"]]];
+  const khoiDon = () => ({ status: 200, body: { ...hangRong, orders: [donCuaBan(90, 28, "2025-02-03T03:09:00Z")] } });
+  it("VH3-08 A1 · VDB-03 A5: bốn nút dạng, mặc định Thẻ; dạng Sơ đồ chia bốn nhóm, mỗi bàn một ô; chạm ô về Thẻ", async () => {
+    mo(undefined, khoiDon); const b = await bang();
     const dang = within(b.getByRole("group", { name: "Dạng hiển thị từng bàn" })).getAllByRole("button");
     expect(dang.map((x) => x.textContent)).toEqual(["Thẻ", "Danh sách", "Gọn", "Sơ đồ"]);
     expect(dang.map((x) => x.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false"]);
     fireEvent.click(dang[3]);
-    expect(dang[3].getAttribute("aria-pressed")).toBe("true");
-    const list = b.getByRole("list", { name: "Sơ đồ 6 bàn" });
-    const o = Array.from(list.querySelectorAll(".table-tile"));
-    expect(o.map((x) => x.querySelector("strong")!.textContent)).toEqual(["A", "B", "D", "C", "E", "F"]);
-    expect(o.map((x) => x.querySelector("span")!.textContent)).toEqual(
-      ["● Đang ra món", "● Đang ra món", "● Đang ra món", "◆ Sắp phục vụ", "◌ Chưa gọi món", "○ Còn trống"]);
-    expect(o[0].getAttribute("aria-label")).toBe("Bàn A, Đang ra món, ghép Bàn A + B");
-    expect(o[5].tagName).toBe("DIV");
-    expect(Array.from(b.getByLabelText("Chú giải").querySelectorAll("span")).map((x) => x.textContent)).toEqual(
-      ["● Đang ra món", "₫ Chờ thanh toán", "✓ Đủ món", "◆ Sắp phục vụ", "△ Chờ dọn", "◌ Chưa gọi món", "○ Còn trống"]);
+    await waitFor(() => expect(cacO(document.getElementById("vh-tung-ban")!)).toEqual(BON_NHOM));
+    expect(b.getByRole("img", { name: "Bàn F, trống" }).tagName).toBe("DIV");
+    expect(b.getByLabelText("Chú giải").textContent).toBe("quá 7 phútquá 15 phút! đợi quán");
     expect(document.querySelector("#vh-tung-ban-than .vh-ban")).toBeNull();
-    fireEvent.click(within(list).getByRole("button", { name: "Bàn D, Đang ra món" }));
+    fireEvent.click(b.getByRole("button", { name: /^Bàn C, / }));
     expect(dang[0].getAttribute("aria-pressed")).toBe("true");
-    expect(b.getByRole("group", { name: "Bàn D" })).toBeTruthy();
+    expect(b.getByRole("group", { name: "Bàn C · sắp phục vụ" })).toBeTruthy();
+  });
+  it("VDB-03 A2/A4/A5: nút tròn mở ngăn đủ mọi bàn, số bàn lấy từ dữ liệu; Esc đóng thì focus về nút; chạm ô thì ngăn đóng và focus tới thẻ", async () => {
+    mo(undefined, khoiDon); const b = await bang();
+    const nutTron = await screen.findByRole("button", { name: "Mở sơ đồ 6 bàn, 1 bàn đang đợi quán" });
+    expect(nutTron.querySelector("b")!.textContent).toBe("1"); expect(nutTron.querySelector("b")!.className).toBe("");
+    fireEvent.click(b.getByRole("button", { name: "Gọn" }));
+    nutTron.focus(); fireEvent.click(nutTron);
+    const ngan = await screen.findByRole("dialog", { name: "Sơ đồ bàn" });
+    expect(cacO(ngan)).toEqual(BON_NHOM);
+    fireEvent.keyDown(ngan, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(nutTron));
+    expect(b.getByRole("button", { name: "Gọn" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(nutTron);
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /^Bàn D, / }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(b.getByRole("group", { name: "Bàn D" })));
+  });
+  it("VDB-03 A4: có bàn đợi quá 15 phút thì số trên nút tròn đỏ và nút nói ra bằng chữ", async () => {
+    mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [donCuaBan(90, 28, "2025-02-03T03:00:00Z")] } })); await bang();
+    const n = await screen.findByRole("button", { name: "Mở sơ đồ 6 bàn, 1 bàn đang đợi quán, 1 bàn đợi quá 15 phút" });
+    expect(n.querySelector("b")!.className).toBe("tre");
   });
   it("VH3-08 A2: Danh sách mỗi bàn một dòng mở thẻ tại chỗ, có nút nhanh; Gọn nhóm theo bước, chạm tên về Thẻ", async () => {
     mo(undefined, undefined, true); const b = await bang();

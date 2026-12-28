@@ -121,7 +121,11 @@ nhóm, nhóm đã phục vụ , nhóm phục vụ xong"*.
 - A5 — Chạm một ô thì ngăn đóng và tới đúng thẻ. Đóng ngăn thì trang ở nguyên chỗ cũ, focus về nút, `Esc` đóng được. Dạng *Sơ đồ* của mục *Từng bàn* dùng cùng bốn nhóm.
 - A6 — Chủ repo mở trang trên điện thoại, bấm nút tròn thấy cả quán. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high, sau VDB-02. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau VDB-02. **Nhận việc.** Claude, 2026-12-29, nhánh `vdb`.
+
+**Bằng chứng (2026-12-29).** A2, A4, A5: các ca *VDB-03* ở `van-hanh.test.tsx`. A1, A2 đo bằng Playwright ở 360, 390 và 1280 × 844: ngăn đủ 15 ô, không phải cuộn; nút không đè thanh điều hướng, kéo hết trang thì
+không đè nút hay câu báo nào. Nút nổi nên ở giữa trang vẫn có lúc nằm trên một nút của nội dung (như *Từ chối*), kéo thêm là hết. Chỗ đứng khi bật chat tính theo số đo của `o-chat.tsx` (nút cao 44 px, đáy 80 px),
+chưa chụp với cờ chat bật. A6 chờ chủ repo mở trang.
 
 <a id="vdb-04"></a>
 ## VDB-04 — Bàn bỏ quên báo đỏ, tính tiền thì hỏi lại khi còn việc dở

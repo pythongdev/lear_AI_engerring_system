@@ -53,6 +53,9 @@ export function mucBao(m: Pick<Muc, "doiTu">, luc: string): MucBao {
   return ms > MOC_DO * 60_000 ? "do" : ms > MOC_VANG * 60_000 ? "vang" : null;
 }
 export const phutDoi = (m: Pick<Muc, "doiTu">, luc: string) => m.doiTu ? phutTu(m.doiTu, luc) : null;
+// VDB-03: bốn nhóm của sơ đồ (chủ repo 2026-12-28). *Phục vụ xong* gồm bàn đã ra đủ món, chờ trả tiền và chờ dọn; bàn trống vào *Chưa có đơn*.
+export const NHOM_SO_DO = ["Chưa có đơn", "Chờ duyệt", "Đang phục vụ", "Phục vụ xong"] as const;
+export const nhomSoDo = (m?: Muc) => m ? Math.min(m.buoc, 3) : 0;
 /** Có người đang đợi quán làm gì đó: duyệt đơn, thu tiền, dọn bàn. */
 export const doiQuan = (m: Muc) => m.don.length > 0 || m.tt === "thu" || m.tt === "don";
 /** Bàn gần trống nhất để xếp khách khi hết bàn: chờ dọn, chờ trả tiền, rồi đủ món. */

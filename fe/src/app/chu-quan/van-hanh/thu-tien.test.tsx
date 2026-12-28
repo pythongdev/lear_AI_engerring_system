@@ -127,9 +127,9 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     expect(k.getByRole("listitem", { name: "Bàn 04" }).textContent).toBe("Bàn 04 · đã thu tiềnDọn xong bàn mới nhận kháchĐã dọn");
     const tile = [...document.querySelectorAll(".table-tile")].find((t) => t.querySelector("strong")!.textContent === "04")!;
     expect(tile.className).toContain("st-don");
-    expect(tile.textContent).toContain("Chờ dọn");
+    expect(tile.textContent).toBe("!04chờ dọn");
     const tile5 = [...document.querySelectorAll(".table-tile")].find((t) => t.querySelector("strong")!.textContent === "05")!;
-    expect(tile5.textContent).toContain("Còn trống");
+    expect(tile5.textContent).toBe("05trống");
     const nut = k.getByRole("button", { name: "Đã dọn Bàn 04" });
     fireEvent.click(nut); fireEvent.click(nut);
     expect(await ket()).toBe("Bàn 04 đã dọn, bàn trống lại.");

@@ -44,3 +44,8 @@ it("T-577: đầu trang không dính, thanh còn thiếu dính ở mép trên", 
   expect(luat("vh-dau")).not.toMatch(/position:/);
   expect(luat("vh-thanh-thieu")).toMatch(/position:sticky; top:0;/);
 });
+// VDB-03: ảnh 2026-12-29 cho thấy nền trạng thái (st-ra…) đè mất nền vàng, đỏ của ô đợi lâu. Luật đợi lâu phải nặng hơn một lớp.
+it("VDB-03: nền vàng, đỏ của ô sơ đồ thắng nền trạng thái", () => {
+  for (const muc of ["vang", "do"]) expect(css).toMatch(new RegExp(`\\.trang-van-hanh \\.vh-so-do \\.table-tile\\.${muc} \\{[^}]*background:var\\(--wait-`));
+  expect(css).not.toMatch(/\.vh-so-do \.table-tile\.st-/);
+});

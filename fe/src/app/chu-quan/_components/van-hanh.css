@@ -263,8 +263,25 @@
 .trang-van-hanh .vh-buoc small { font-size:14px; font-variant-numeric:tabular-nums; }
 .trang-van-hanh .vh-doi { justify-self:start; display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border:1px solid; border-radius:999px; font-size:14px; line-height:20px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .trang-van-hanh .vh-doi svg { width:16px; height:16px; }
-.trang-van-hanh .vh-doi.vang, .trang-van-hanh .table-tile.vang { background:var(--wait-warn); border-color:var(--wait-warn-border); color:var(--wait-warn-foreground); }
-.trang-van-hanh .vh-doi.do, .trang-van-hanh .table-tile.do { background:var(--wait-late); border-color:var(--destructive); color:var(--wait-late-foreground); }
+.trang-van-hanh .vh-doi.vang, .trang-van-hanh .vh-so-do .table-tile.vang { background:var(--wait-warn); border-color:var(--wait-warn-border); color:var(--wait-warn-foreground); }
+.trang-van-hanh .vh-doi.do, .trang-van-hanh .vh-so-do .table-tile.do { background:var(--wait-late); border-color:var(--destructive); color:var(--wait-late-foreground); }
+/* VDB-03: sơ đồ bốn nhóm và nút tròn. Nút đứng trên thanh điều hướng đáy (dưới sm) và trên nút Mở trò chuyện cao 44 px của o-chat.tsx. */
+.trang-van-hanh .vh-so-do { display:grid; gap:8px; }
+.trang-van-hanh .vh-card .vh-legend, .vh-ngan-so-do.trang-van-hanh .vh-legend { padding:0; }
+.trang-van-hanh .vh-so-do h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+.trang-van-hanh .vh-so-do h4 span { font-weight:400; color:var(--vh-muted); }
+.trang-van-hanh .vh-so-do .table-map { padding:0; }
+.trang-van-hanh .vh-so-do .table-tile { position:relative; width:100%; min-height:72px; padding:4px 0; gap:0; }
+.trang-van-hanh .vh-so-do .table-tile i { position:absolute; top:4px; right:8px; font-size:16px; font-weight:700; }
+.trang-van-hanh .vh-nut-tron {
+  position:fixed; right:16px; bottom:72px; z-index:30; width:64px; height:64px; padding:0; border:0; border-radius:50%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:14px; line-height:20px; font-weight:600;
+  background:var(--primary); color:var(--primary-foreground); box-shadow:0 4px 12px color-mix(in oklch, var(--shadow) 30%, transparent);
+}
+@media (max-width: 639px) { .trang-van-hanh .vh-nut-tron { bottom:calc(136px + env(safe-area-inset-bottom)); } }
+.trang-van-hanh .vh-nut-tron svg { width:20px; height:20px; }
+.trang-van-hanh .vh-nut-tron b { position:absolute; top:-4px; right:-4px; display:grid; place-items:center; min-width:24px; height:24px; padding:0 4px; border-radius:999px; background:var(--brand); color:var(--brand-foreground); box-shadow:0 0 0 2px var(--background); font-variant-numeric:tabular-nums; }
+.trang-van-hanh .vh-nut-tron b.tre { background:var(--wait-late-foreground); color:var(--wait-late); }
 .trang-van-hanh .table-tile small { font-size:14px; font-weight:600; }
 .trang-van-hanh .vh-het-ban { display:grid; gap:8px; padding:12px; border:1px solid var(--vh-accent); border-radius:12px; background:var(--vh-warning-bg); }
 .trang-van-hanh .vh-het-ban p { margin:0; }
@@ -337,3 +354,6 @@
 .trang-van-hanh .vh-nx-loi { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .trang-van-hanh .vh-nx-loi p { margin:0; }
 .trang-van-hanh .vh-nx .vh-sm { min-width:44px; }
+/* VDB-03: chừa chỗ cuối trang để kéo hết trang thì nút tròn không đè lên nút hay câu báo nào. */
+.trang-van-hanh:has(.vh-nut-tron) { padding-bottom:calc(136px + 64px + 8px); }
+@media (min-width: 640px) { .trang-van-hanh:has(.vh-nut-tron) { padding-bottom:calc(72px + 64px + 8px); } }

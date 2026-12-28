@@ -117,7 +117,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TKY-24 **Trang Tổng kết chưa có khối *Kế toán*** — L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau TKY-23, TKY-18, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-24)
 - [ ] TKY-25 **Chưa có chỗ nhìn cả quán từ sáu góc** — L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-24, TKY-09, TKY-14, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-25)
 - [ ] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-17)
-- [ ] VDB-03 **Phải kéo cả trang mới nhìn được tình hình mọi bàn** — L1 · Sonnet high (FE), sau VDB-02, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-03)
 - [ ] VDB-04 **Bàn bỏ quên từ hôm trước không ai thấy, còn cộng vào số bếp phải làm** — L2 · Opus high (FE), sau VDB-02, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-04)
 - [ ] VDB-05 **Đơn web đã nhận thì không màn nào thu tiền, giao xong hay huỷ được** — L2 · Opus high (FE, tiền), sau VDB-04, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-05)
 - [ ] VDB-06 **Đơn hẹn giờ nằm im khi quán chỉ mở trang Vận hành** — L2 · Opus high (BE quyền, rồi FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-06)
@@ -144,6 +143,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] VDB-03 **Phải kéo cả trang mới nhìn được tình hình mọi bàn** — L1 · Sonnet high (FE), sau VDB-02, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-03); **xong 2026-12-29** (Claude): nút tròn mở sơ đồ bốn nhóm, đủ mọi bàn trong một màn 390 × 844
 - [x] VDB-02 **Thẻ bàn không cho thấy bàn đang ở bước nào, đợi bao lâu** — L1 · Sonnet high (FE), sau VDB-01, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-02); **xong 2026-12-29** (Claude): năm nhóm, thanh năm bước, báo vàng và đỏ, *Cộng thử* ở thẻ; bàn đã ra một phần chưa báo được vì thiếu mốc, chờ VDB-07
 - [x] VDB-01 **Ô Mộc nhĩ của trang Vận hành ghi 0 trong khi thiếu 12 cái, giờ ghi *19070 phút trước*** — L1 · Sonnet medium (FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-01); **xong 2026-12-29** (Claude): Bàn 03 ra 22/76, ô Mộc nhĩ 12, giờ và tiền theo A3, A4; phiên khác chưa duyệt (L1, không bắt buộc)
 - [x] T-583 **Chủ quán từ chối nhầm người đăng ký thì không duyệt lại được, và không biết vì sao đã từ chối** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), làm được ngay, ADR-183 điểm 10, chủ repo yêu cầu 2026-12-28; **xong 2026-12-28**: từ chối bắt buộc lý do, nhóm *Đã từ chối* có lý do và nút *Duyệt lại* · [chi tiết](#t-583)
