@@ -11243,6 +11243,8 @@ sáu phần, cần thứ chưa ghi ở đâu: nợ mối, chứng từ mua, vi�
 4. **Đếm két** giữ quyền đang có: người đứng quầy hoặc chủ quán. Màn đếm có ở cả hai nơi.
 5. **Nợ mối:** một lần mua ghi **một** chỗ, có hay chưa trả tiền. Mua nợ vẫn vào lượng nhập và giá mua như mua trả ngay; trả nợ là tiền ra, không trừ lãi lần nữa. Trả dần được, như khách nợ *(chọn của
    Claude; `B16` chưa nói)*. Số chứng từ là chữ tự do, trống được. Không đọc tin nhắn của mối.
+   Dựng ở `TKY-19` (2026-12-28), các chỗ sau là chọn của Claude: lần mua nợ là một khoản chi mang cờ, trả theo **mối** chứ không theo từng lần mua, không trả vượt số đang nợ nên chưa ghi được tiền đặt cọc;
+   mỗi lần trả khai từ két hay tiền riêng; chỉ chủ quán ghi; mối hết nợ thì ẩn được và mở lại được; hoá đơn trả theo tháng không ghi là mua nợ. Lược đồ `docs/product/2-db/52-luoc-do-no-moi.md`, bất biến I-055.
 6. **Việc định kỳ:** tên, khoảng cách tính bằng ngày, lần làm gần nhất; ngày hẹn tính lúc đọc. Trong app, không gửi ra ngoài. Không có sẵn việc nào: bốn việc ở bản mẫu là ví dụ, trang không nói đó là
    nghĩa vụ theo luật.
 7. **Sáu góc** chỉ ghép số các khối đã có, không có phép tính riêng. Góc nào thiếu nguồn thì nói *chưa đủ số*, không nói *Ổn*. Mốc *Để ý* là hằng số ở backend (ADR-186 điểm 7).

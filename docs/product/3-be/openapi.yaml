@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.155.0
+  version: 0.156.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -4000,7 +4000,7 @@ paths:
             minimum: 1
         - name: paid_from_till
           in: query
-          description: Chỉ nhận true hoặc false.
+          description: Chỉ nhận true hoặc false. true là tiền rời két ngày ấy; mua nợ nằm ở false.
           schema:
             type: boolean
       responses:
@@ -4103,6 +4103,277 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Expense'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /expenses/{expense_id}/supplier:
+    put:
+      operationId: updateExpenseSupplier
+      tags: [khoanchi]
+      summary: Đổi mối, số chứng từ và cờ mua nợ của một khoản chi, có lý do (TKY-19).
+      description: >-
+        Thay cả ba ô; ô vắng là null. Đòi ngày chi chưa đối soát chỉ khi on_credit đổi trên khoản của loại trả từ két; đổi mối hay số chứng từ thì sửa được cả ngày đã đối soát. Khoản có bill_month không ghi là mua nợ: invalid_request ở on_credit. Đổi làm tổng đã trả nhiều hơn tổng mua nợ của mối thì trả supplier_debt_overpaid.
+      parameters:
+        - name: expense_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateExpenseSupplier'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /suppliers:
+    get:
+      operationId: listSuppliers
+      tags: [nomoi]
+      summary: Chủ quán đọc các mối hàng và số còn nợ từng mối (TKY-19, I-055).
+      description: >-
+        Lớp chu_quan. Mọi mối kể cả đã ẩn (hidden), mối chưa ẩn và nợ nhiều đứng trước. Nợ cộng lúc đọc từ khoản mua nợ và lần trả chưa xoá; backend cộng sẵn tổng nợ và số mối còn nợ.
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suppliers'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createSupplier
+      tags: [nomoi]
+      summary: Thêm một mối hàng.
+      description: >-
+        Lớp chu_quan. Tên cắt khoảng trắng hai đầu; trùng một mối chưa ẩn (không phân biệt hoa thường) trả supplier_name_taken, nên gửi lại không ra hai mối.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSupplier'
+      responses:
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /suppliers/{supplier_id}:
+    put:
+      operationId: updateSupplier
+      tags: [nomoi]
+      summary: Đổi tên một mối, có lý do.
+      description: >-
+        Lớp chu_quan. Mối không có hoặc đã ẩn trả supplier_not_found.
+      parameters:
+        - name: supplier_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSupplier'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /suppliers/{supplier_id}/ledger:
+    get:
+      operationId: getSupplierLedger
+      tags: [nomoi]
+      summary: Sổ của một mối — từng lần mua nợ và từng lần trả, mới trước.
+      description: >-
+        Lớp chu_quan. Đọc được cả mối đã ẩn. Mua trả ngay của mối không nằm trong sổ nợ.
+      parameters:
+        - name: supplier_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierLedger'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /suppliers/{supplier_id}/hiding:
+    post:
+      operationId: hideSupplier
+      tags: [nomoi]
+      summary: Ẩn một mối thôi mua, có lý do.
+      description: >-
+        Lớp chu_quan. Còn nợ thì trả supplier_has_debt. Tên dùng lại được cho mối mới. Mối không có hoặc đã ẩn trả supplier_not_found.
+      parameters:
+        - name: supplier_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierReason'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /suppliers/{supplier_id}/reopening:
+    post:
+      operationId: reopenSupplier
+      tags: [nomoi]
+      summary: Mở lại một mối đã ẩn, có lý do.
+      description: >-
+        Lớp chu_quan. Cần khi phải sửa một lần trả ghi sai của mối đã ẩn. Tên đã có mối khác dùng thì trả supplier_name_taken; mối không có hoặc chưa ẩn trả supplier_not_found.
+      parameters:
+        - name: supplier_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierReason'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /supplier-payments:
+    post:
+      operationId: createSupplierPayment
+      tags: [nomoi]
+      summary: Ghi một lần trả nợ mối.
+      description: >-
+        Lớp chu_quan. Không phải khoản chi nên không vào lãi; từ két thì làm vơi két của paid_date và đòi ngày ấy chưa đối soát (sale_day_reconciled), tiền riêng thì ngày nào cũng ghi được. Trả quá số đang nợ trả supplier_debt_overpaid. Gửi lại cùng submission_code và cùng nội dung trả 200 với lần đã ghi, kể cả khi ngày đã đối soát; khác nội dung hoặc lần ấy đã xoá trả submission_code_conflict.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSupplierPayment'
+      responses:
+        '200':
+          description: Lần gửi lại, không ghi thêm.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierPaymentResult'
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierPaymentResult'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /supplier-payments/{supplier_payment_id}:
+    delete:
+      operationId: deleteSupplierPayment
+      tags: [nomoi]
+      summary: Xoá mềm một lần trả ghi sai, có lý do.
+      description: >-
+        Lớp chu_quan. Lần trả từ két đòi ngày trả chưa đối soát; tiền riêng thì xoá được ở mọi ngày. Không có hoặc đã xoá trả supplier_payment_not_found.
+      parameters:
+        - name: supplier_payment_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierReason'
+      responses:
+        '204':
+          description: Thành công.
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -11125,6 +11396,167 @@ components:
       properties:
         done_date:
           $ref: '#/components/schemas/SaleDate'
+    UpdateExpenseSupplier:
+      type: object
+      required: [on_credit, reason]
+      properties:
+        supplier_id:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          description: Mua của mối nào; trả ngay cũng ghi được. Bắt buộc khi on_credit.
+        document_no:
+          type: [string, 'null']
+          maxLength: 100
+          description: Số chứng từ, hoá đơn; cắt khoảng trắng, trắng là null.
+        on_credit:
+          type: boolean
+          description: Mua nợ, tiền chưa trả. Không nhận cùng bill_month.
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa.
+    CreateSupplier:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+    UpdateSupplier:
+      type: object
+      required: [name, reason]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa.
+    SupplierReason:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa.
+    Supplier:
+      type: object
+      required: [supplier_id, name, hidden, credit_total_vnd, paid_total_vnd, debt_vnd, last_purchase_date, last_payment_date]
+      properties:
+        supplier_id:
+          type: integer
+          format: int64
+          minimum: 1
+        name:
+          type: string
+        hidden:
+          type: boolean
+        credit_total_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+          description: Tổng các khoản mua nợ chưa xoá.
+        paid_total_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+        debt_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+          description: credit_total_vnd − paid_total_vnd; không bao giờ âm (I-055).
+        last_purchase_date:
+          type: [string, 'null']
+          format: date
+          description: Ngày mua nợ gần nhất.
+        last_payment_date:
+          type: [string, 'null']
+          format: date
+    Suppliers:
+      type: object
+      required: [suppliers, debt_total_vnd, debt_supplier_count, read_at]
+      properties:
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Supplier'
+        debt_total_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+        debt_supplier_count:
+          type: integer
+          format: int64
+          minimum: 0
+        read_at:
+          $ref: '#/components/schemas/Instant'
+    SupplierLedger:
+      type: object
+      required: [supplier, entries]
+      properties:
+        supplier:
+          $ref: '#/components/schemas/Supplier'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierLedgerEntry'
+    SupplierLedgerEntry:
+      type: object
+      required: [kind, entry_id, date, amount_vnd, name, document_no, paid_from_till]
+      properties:
+        kind:
+          type: string
+          enum: [purchase, payment]
+        entry_id:
+          type: integer
+          format: int64
+          minimum: 1
+          description: expense_id của lần mua, supplier_payment_id của lần trả.
+        date:
+          $ref: '#/components/schemas/SaleDate'
+        amount_vnd:
+          type: integer
+          format: int64
+          minimum: 1
+        name:
+          type: [string, 'null']
+          description: Tên thứ mua hoặc loại chi; lần trả thì null.
+        document_no:
+          type: [string, 'null']
+        paid_from_till:
+          type: [boolean, 'null']
+          description: Lần trả lấy từ két hay tiền riêng; lần mua thì null.
+    CreateSupplierPayment:
+      type: object
+      required: [supplier_id, amount_vnd, paid_date, paid_from_till, submission_code]
+      properties:
+        supplier_id:
+          type: integer
+          format: int64
+          minimum: 1
+        amount_vnd:
+          type: integer
+          format: int64
+          minimum: 1
+        paid_date:
+          $ref: '#/components/schemas/SaleDate'
+          description: Ngày trả, không sau hôm nay của quán.
+        paid_from_till:
+          type: boolean
+        submission_code:
+          type: string
+          pattern: '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+          description: Máy sinh một lần cho mỗi lần trả, gửi lại thì giữ nguyên.
+    SupplierPaymentResult:
+      type: object
+      required: [supplier_payment_id, supplier]
+      properties:
+        supplier_payment_id:
+          type: integer
+          format: int64
+          minimum: 1
+        supplier:
+          $ref: '#/components/schemas/Supplier'
     RecurringTask:
       type: object
       required: [recurring_task_id, name, interval_days, status, last_completion_id, last_done_date, due_date, days_overdue]
@@ -13831,6 +14263,18 @@ components:
       type: object
       required: [amount_vnd, paid_date]
       properties:
+        supplier_id:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          description: Mua của mối nào; trả ngay cũng ghi được. Bắt buộc khi on_credit.
+        document_no:
+          type: [string, 'null']
+          maxLength: 100
+          description: Số chứng từ, hoá đơn; cắt khoảng trắng, trắng là null.
+        on_credit:
+          type: boolean
+          description: Mua nợ, tiền chưa trả; vắng là false. Không nhận cùng bill_month.
         amount_vnd:
           type: integer
           format: int64
@@ -13970,6 +14414,18 @@ components:
       type: object
       required: [expense_category_id, amount_vnd, paid_date]
       properties:
+        supplier_id:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          description: Mua của mối nào; trả ngay cũng ghi được. Bắt buộc khi on_credit.
+        document_no:
+          type: [string, 'null']
+          maxLength: 100
+          description: Số chứng từ, hoá đơn; cắt khoảng trắng, trắng là null.
+        on_credit:
+          type: boolean
+          description: Mua nợ, tiền chưa trả; vắng là false. Không nhận cùng bill_month.
         expense_item_id:
           type: [integer, 'null']
           format: int64
@@ -14009,6 +14465,7 @@ components:
           description: Bắt buộc khi purchased_measure sửa một con số đã có và khác.
     UpdateExpense:
       type: object
+      description: Không nhận supplier_id, document_no, on_credit (invalid_request ở supplier_id); đổi chúng ở /expenses/{expense_id}/supplier.
       required: [expense_category_id, amount_vnd, paid_date, reason]
       properties:
         expense_item_id:
@@ -14044,7 +14501,7 @@ components:
           description: Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa.
     Expense:
       type: object
-      required: [expense_id, expense_category_id, category_name, paid_from_till, amount_vnd, paid_date, received_date, bill_month, spread_days, person_id, person_name, created_at]
+      required: [expense_id, expense_category_id, category_name, paid_from_till, amount_vnd, paid_date, received_date, bill_month, spread_days, supplier_id, supplier_name, document_no, on_credit, person_id, person_name, created_at]
       properties:
         item_name:
           type: [string, 'null']
@@ -14065,6 +14522,7 @@ components:
           type: string
         paid_from_till:
           type: boolean
+          description: Tiền rời két ở paid_date; mua nợ thì false dù loại trả từ két.
         amount_vnd:
           type: integer
           format: int64
@@ -14085,6 +14543,17 @@ components:
           minimum: 1
           maximum: 366
           description: Khoản chia cho mấy ngày kể từ paid_date; 1 là tính hết vào ngày chi.
+        supplier_id:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+        supplier_name:
+          type: [string, 'null']
+        document_no:
+          type: [string, 'null']
+        on_credit:
+          type: boolean
+          description: Mua nợ mối; paid_date là ngày mua, tiền trả ghi ở /supplier-payments.
         person_id:
           type: integer
           format: int64
@@ -14397,7 +14866,7 @@ components:
           $ref: '#/components/schemas/MoneyVnd'
     Expenses:
       type: object
-      required: [from, to, expenses, total_vnd, day_totals]
+      required: [from, to, expenses, total_vnd, credit_total_vnd, day_totals]
       properties:
         day_totals:
           type: array
@@ -14423,6 +14892,9 @@ components:
         total_vnd:
           $ref: '#/components/schemas/MoneyVnd'
           description: Backend cộng số tiền của tất cả khoản trả về (ADR-086).
+        credit_total_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+          description: Phần của total_vnd là mua nợ.
     Success:
       type: object
       required: [status]
@@ -16521,6 +16993,11 @@ components:
         - quick_reminder_not_found
         - quick_note_not_found
         - improvement_trial_not_found
+        - supplier_not_found
+        - supplier_name_taken
+        - supplier_debt_overpaid
+        - supplier_has_debt
+        - supplier_payment_not_found
         - recurring_task_not_found
         - recurring_task_completion_not_found
         - recurring_task_name_taken
@@ -16754,6 +17231,11 @@ components:
         quick_reminder_not_found: 404
         quick_note_not_found: 404
         improvement_trial_not_found: 404
+        supplier_not_found: 404
+        supplier_name_taken: 409
+        supplier_debt_overpaid: 409
+        supplier_has_debt: 409
+        supplier_payment_not_found: 404
         recurring_task_not_found: 404
         recurring_task_completion_not_found: 404
         recurring_task_name_taken: 409
@@ -18226,8 +18708,32 @@ x-constraint-errors:
   sales_order_callback_sales_order_fkey: internal
   sales_order_callback_sales_order_key: internal
   # QLN-06 (ADR-166): nhịp trả và sổ tiền công — đã duyệt ở lát BE.
+  expense_credit_has_supplier_check: invalid_request
+  expense_credit_not_monthly_check: invalid_request
+  expense_document_no_check: invalid_request
+  expense_supplier_fkey: supplier_not_found
   person_pay_rhythm_check: invalid_request
   person_pay_rhythm_not_owner_check: internal
+  supplier_created_by_person_fkey: internal
+  supplier_debt_not_overpaid_check: supplier_debt_overpaid
+  supplier_hidden_after_created_check: internal
+  supplier_hidden_by_person_fkey: internal
+  supplier_hidden_pair_check: internal
+  supplier_hidden_without_debt_check: supplier_has_debt
+  supplier_name_check: invalid_request
+  supplier_name_key: supplier_name_taken
+  supplier_not_hidden_check: supplier_not_found
+  supplier_payment_deleted_after_created_check: internal
+  supplier_payment_deleted_by_person_fkey: internal
+  supplier_payment_deleted_pair_check: internal
+  supplier_payment_not_future_check: invalid_request
+  supplier_payment_person_fkey: internal
+  supplier_payment_pkey: internal
+  supplier_payment_positive_amount_check: internal
+  supplier_payment_submission_code_check: internal
+  supplier_payment_submission_code_key: internal
+  supplier_payment_supplier_fkey: supplier_not_found
+  supplier_pkey: internal
   wage_entry_created_by_person_fkey: internal
   wage_entry_one_live_key: wage_entry_exists
   wage_entry_period_kind_check: internal

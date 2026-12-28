@@ -57,13 +57,16 @@ func (r repository) ngayTuongLai(ctx context.Context, ngay string, moc time.Time
 	return r.q.NgayTuongLai(ctx, sqlcgen.NgayTuongLaiParams{Column1: ngay, Column2: pgtype.Timestamptz{Time: moc, Valid: true}})
 }
 func (r repository) ghi(ctx context.Context, p YeuCau) (int64, error) {
-	return r.q.Ghi(ctx, sqlcgen.GhiParams{ExpenseCategoryID: p.CategoryID, AmountVnd: p.Amount, Column3: p.PaidDate, ExpenseItemID: nullableID(p.ItemID), Column5: dateValue(p.ReceivedDate), Column6: dateValue(p.BillMonth), SpreadDays: soNgayChia(p)})
+	return r.q.Ghi(ctx, sqlcgen.GhiParams{ExpenseCategoryID: p.CategoryID, AmountVnd: p.Amount, Column3: p.PaidDate, ExpenseItemID: nullableID(p.ItemID), Column5: dateValue(p.ReceivedDate), Column6: dateValue(p.BillMonth), SpreadDays: soNgayChia(p), SupplierID: nullableID(p.SupplierID), DocumentNo: chuValue(p.DocumentNo), OnCredit: p.OnCredit})
+}
+func (r repository) suaMuaHang(ctx context.Context, id int64, m MuaHang) error {
+	return r.q.SuaMuaHang(ctx, sqlcgen.SuaMuaHangParams{ID: id, SupplierID: nullableID(m.SupplierID), DocumentNo: chuValue(m.DocumentNo), OnCredit: m.OnCredit})
 }
 func (r repository) sua(ctx context.Context, id int64, p YeuCau) error {
 	return r.q.Sua(ctx, sqlcgen.SuaParams{ID: id, ExpenseCategoryID: p.CategoryID, AmountVnd: p.Amount, Column4: p.PaidDate, ExpenseItemID: nullableID(p.ItemID), Column6: dateValue(p.ReceivedDate), Column7: dateValue(p.BillMonth), SpreadDays: soNgayChia(p)})
 }
 func khoan(row sqlcgen.DocKhoanRow) Khoan {
-	return Khoan{ItemID: idPointer(row.ExpenseItemID), ItemName: textPointer(row.ItemName), ID: row.ID, CategoryID: row.ExpenseCategoryID, CategoryName: row.CategoryName, PaidFromTill: row.PaidFromTill, Amount: row.AmountVnd, PaidDate: row.PaidDate, ReceivedDate: ngayHoacNil(row.ReceivedDate), BillMonth: ngayHoacNil(row.BillMonth), SpreadDays: int64(row.SpreadDays), PersonID: row.PersonID, PersonName: row.PersonName, CreatedAt: row.CreatedAt.Time}
+	return Khoan{ItemID: idPointer(row.ExpenseItemID), ItemName: textPointer(row.ItemName), ID: row.ID, CategoryID: row.ExpenseCategoryID, CategoryName: row.CategoryName, PaidFromTill: row.PaidFromTill, Amount: row.AmountVnd, PaidDate: row.PaidDate, ReceivedDate: ngayHoacNil(row.ReceivedDate), BillMonth: ngayHoacNil(row.BillMonth), SpreadDays: int64(row.SpreadDays), MuaHang: MuaHang{SupplierID: idPointer(row.SupplierID), DocumentNo: textPointer(row.DocumentNo), OnCredit: row.OnCredit}, SupplierName: textPointer(row.SupplierName), PersonID: row.PersonID, PersonName: row.PersonName, CreatedAt: row.CreatedAt.Time}
 }
 func (r repository) docKhoan(ctx context.Context, id int64) (Khoan, error) {
 	row, err := r.q.DocKhoan(ctx, id)
@@ -97,6 +100,12 @@ func nullableID(id *int64) pgtype.Int8 {
 		return pgtype.Int8{}
 	}
 	return pgtype.Int8{Int64: *id, Valid: true}
+}
+func chuValue(s *string) pgtype.Text {
+	if s == nil {
+		return pgtype.Text{}
+	}
+	return pgtype.Text{String: *s, Valid: true}
 }
 func idPointer(v pgtype.Int8) *int64 {
 	if !v.Valid {

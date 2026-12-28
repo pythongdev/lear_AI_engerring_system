@@ -12,8 +12,8 @@ import (
 )
 
 const docKhoan = `-- name: DocKhoan :one
-SELECT e.id, e.expense_category_id, c.name AS category_name, c.paid_from_till, e.amount_vnd, e.paid_date::text AS paid_date, e.person_id, p.display_name AS person_name, e.created_at, e.expense_item_id, i.name AS item_name, COALESCE(e.received_date::text, '')::text AS received_date, COALESCE(e.bill_month::text, '')::text AS bill_month, e.spread_days
-FROM expense e JOIN expense_category c ON c.id = e.expense_category_id JOIN person p ON p.id = e.person_id LEFT JOIN expense_item i ON i.id = e.expense_item_id
+SELECT e.id, e.expense_category_id, c.name AS category_name, (c.paid_from_till AND NOT e.on_credit)::boolean AS paid_from_till, e.amount_vnd, e.paid_date::text AS paid_date, e.person_id, p.display_name AS person_name, e.created_at, e.expense_item_id, i.name AS item_name, COALESCE(e.received_date::text, '')::text AS received_date, COALESCE(e.bill_month::text, '')::text AS bill_month, e.spread_days, e.supplier_id, s.name AS supplier_name, e.document_no, e.on_credit
+FROM expense e JOIN expense_category c ON c.id = e.expense_category_id JOIN person p ON p.id = e.person_id LEFT JOIN expense_item i ON i.id = e.expense_item_id LEFT JOIN supplier s ON s.id = e.supplier_id
 WHERE e.deleted_at IS NULL AND e.id = $1
 `
 
@@ -32,6 +32,10 @@ type DocKhoanRow struct {
 	ReceivedDate      string
 	BillMonth         string
 	SpreadDays        int32
+	SupplierID        pgtype.Int8
+	SupplierName      pgtype.Text
+	DocumentNo        pgtype.Text
+	OnCredit          bool
 }
 
 func (q *Queries) DocKhoan(ctx context.Context, id int64) (DocKhoanRow, error) {
@@ -52,6 +56,10 @@ func (q *Queries) DocKhoan(ctx context.Context, id int64) (DocKhoanRow, error) {
 		&i.ReceivedDate,
 		&i.BillMonth,
 		&i.SpreadDays,
+		&i.SupplierID,
+		&i.SupplierName,
+		&i.DocumentNo,
+		&i.OnCredit,
 	)
 	return i, err
 }

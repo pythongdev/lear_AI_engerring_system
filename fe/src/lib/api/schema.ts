@@ -2124,6 +2124,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/expenses/{expense_id}/supplier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Đổi mối, số chứng từ và cờ mua nợ của một khoản chi, có lý do (TKY-19).
+         * @description Thay cả ba ô; ô vắng là null. Đòi ngày chi chưa đối soát chỉ khi on_credit đổi trên khoản của loại trả từ két; đổi mối hay số chứng từ thì sửa được cả ngày đã đối soát. Khoản có bill_month không ghi là mua nợ: invalid_request ở on_credit. Đổi làm tổng đã trả nhiều hơn tổng mua nợ của mối thì trả supplier_debt_overpaid.
+         */
+        put: operations["updateExpenseSupplier"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc các mối hàng và số còn nợ từng mối (TKY-19, I-055).
+         * @description Lớp chu_quan. Mọi mối kể cả đã ẩn (hidden), mối chưa ẩn và nợ nhiều đứng trước. Nợ cộng lúc đọc từ khoản mua nợ và lần trả chưa xoá; backend cộng sẵn tổng nợ và số mối còn nợ.
+         */
+        get: operations["listSuppliers"];
+        put?: never;
+        /**
+         * Thêm một mối hàng.
+         * @description Lớp chu_quan. Tên cắt khoảng trắng hai đầu; trùng một mối chưa ẩn (không phân biệt hoa thường) trả supplier_name_taken, nên gửi lại không ra hai mối.
+         */
+        post: operations["createSupplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suppliers/{supplier_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Đổi tên một mối, có lý do.
+         * @description Lớp chu_quan. Mối không có hoặc đã ẩn trả supplier_not_found.
+         */
+        put: operations["updateSupplier"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suppliers/{supplier_id}/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sổ của một mối — từng lần mua nợ và từng lần trả, mới trước.
+         * @description Lớp chu_quan. Đọc được cả mối đã ẩn. Mua trả ngay của mối không nằm trong sổ nợ.
+         */
+        get: operations["getSupplierLedger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suppliers/{supplier_id}/hiding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ẩn một mối thôi mua, có lý do.
+         * @description Lớp chu_quan. Còn nợ thì trả supplier_has_debt. Tên dùng lại được cho mối mới. Mối không có hoặc đã ẩn trả supplier_not_found.
+         */
+        post: operations["hideSupplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suppliers/{supplier_id}/reopening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mở lại một mối đã ẩn, có lý do.
+         * @description Lớp chu_quan. Cần khi phải sửa một lần trả ghi sai của mối đã ẩn. Tên đã có mối khác dùng thì trả supplier_name_taken; mối không có hoặc chưa ẩn trả supplier_not_found.
+         */
+        post: operations["reopenSupplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/supplier-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ghi một lần trả nợ mối.
+         * @description Lớp chu_quan. Không phải khoản chi nên không vào lãi; từ két thì làm vơi két của paid_date và đòi ngày ấy chưa đối soát (sale_day_reconciled), tiền riêng thì ngày nào cũng ghi được. Trả quá số đang nợ trả supplier_debt_overpaid. Gửi lại cùng submission_code và cùng nội dung trả 200 với lần đã ghi, kể cả khi ngày đã đối soát; khác nội dung hoặc lần ấy đã xoá trả submission_code_conflict.
+         */
+        post: operations["createSupplierPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/supplier-payments/{supplier_payment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Xoá mềm một lần trả ghi sai, có lý do.
+         * @description Lớp chu_quan. Lần trả từ két đòi ngày trả chưa đối soát; tiền riêng thì xoá được ở mọi ngày. Không có hoặc đã xoá trả supplier_payment_not_found.
+         */
+        delete: operations["deleteSupplierPayment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sale-days/{sale_date}/profit": {
         parameters: {
             query?: never;
@@ -6149,6 +6313,93 @@ export interface components {
         RecurringTaskDoneInput: {
             done_date: components["schemas"]["SaleDate"];
         };
+        UpdateExpenseSupplier: {
+            /**
+             * Format: int64
+             * @description Mua của mối nào; trả ngay cũng ghi được. Bắt buộc khi on_credit.
+             */
+            supplier_id?: number | null;
+            /** @description Số chứng từ, hoá đơn; cắt khoảng trắng, trắng là null. */
+            document_no?: string | null;
+            /** @description Mua nợ, tiền chưa trả. Không nhận cùng bill_month. */
+            on_credit: boolean;
+            /** @description Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa. */
+            reason: string;
+        };
+        CreateSupplier: {
+            name: string;
+        };
+        UpdateSupplier: {
+            name: string;
+            /** @description Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa. */
+            reason: string;
+        };
+        SupplierReason: {
+            /** @description Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa. */
+            reason: string;
+        };
+        Supplier: {
+            /** Format: int64 */
+            supplier_id: number;
+            name: string;
+            hidden: boolean;
+            /** @description Tổng các khoản mua nợ chưa xoá. */
+            credit_total_vnd: components["schemas"]["MoneyVnd"];
+            paid_total_vnd: components["schemas"]["MoneyVnd"];
+            /** @description credit_total_vnd − paid_total_vnd; không bao giờ âm (I-055). */
+            debt_vnd: components["schemas"]["MoneyVnd"];
+            /**
+             * Format: date
+             * @description Ngày mua nợ gần nhất.
+             */
+            last_purchase_date: string | null;
+            /** Format: date */
+            last_payment_date: string | null;
+        };
+        Suppliers: {
+            suppliers: components["schemas"]["Supplier"][];
+            debt_total_vnd: components["schemas"]["MoneyVnd"];
+            /** Format: int64 */
+            debt_supplier_count: number;
+            read_at: components["schemas"]["Instant"];
+        };
+        SupplierLedger: {
+            supplier: components["schemas"]["Supplier"];
+            entries: components["schemas"]["SupplierLedgerEntry"][];
+        };
+        SupplierLedgerEntry: {
+            /** @enum {string} */
+            kind: "purchase" | "payment";
+            /**
+             * Format: int64
+             * @description expense_id của lần mua, supplier_payment_id của lần trả.
+             */
+            entry_id: number;
+            date: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            amount_vnd: number;
+            /** @description Tên thứ mua hoặc loại chi; lần trả thì null. */
+            name: string | null;
+            document_no: string | null;
+            /** @description Lần trả lấy từ két hay tiền riêng; lần mua thì null. */
+            paid_from_till: boolean | null;
+        };
+        CreateSupplierPayment: {
+            /** Format: int64 */
+            supplier_id: number;
+            /** Format: int64 */
+            amount_vnd: number;
+            /** @description Ngày trả, không sau hôm nay của quán. */
+            paid_date: components["schemas"]["SaleDate"];
+            paid_from_till: boolean;
+            /** @description Máy sinh một lần cho mỗi lần trả, gửi lại thì giữ nguyên. */
+            submission_code: string;
+        };
+        SupplierPaymentResult: {
+            /** Format: int64 */
+            supplier_payment_id: number;
+            supplier: components["schemas"]["Supplier"];
+        };
         RecurringTask: {
             /** Format: int64 */
             recurring_task_id: number;
@@ -7602,6 +7853,15 @@ export interface components {
             reason: string;
         };
         CreateSupplyExpense: {
+            /**
+             * Format: int64
+             * @description Mua của mối nào; trả ngay cũng ghi được. Bắt buộc khi on_credit.
+             */
+            supplier_id?: number | null;
+            /** @description Số chứng từ, hoá đơn; cắt khoảng trắng, trắng là null. */
+            document_no?: string | null;
+            /** @description Mua nợ, tiền chưa trả; vắng là false. Không nhận cùng bill_month. */
+            on_credit?: boolean;
             /** Format: int64 */
             amount_vnd: number;
             paid_date: components["schemas"]["SaleDate"];
@@ -7678,6 +7938,15 @@ export interface components {
         WriteExpense: {
             /**
              * Format: int64
+             * @description Mua của mối nào; trả ngay cũng ghi được. Bắt buộc khi on_credit.
+             */
+            supplier_id?: number | null;
+            /** @description Số chứng từ, hoá đơn; cắt khoảng trắng, trắng là null. */
+            document_no?: string | null;
+            /** @description Mua nợ, tiền chưa trả; vắng là false. Không nhận cùng bill_month. */
+            on_credit?: boolean;
+            /**
+             * Format: int64
              * @description Bỏ trống/null cho khoản không có khoản con; có mã phải thuộc đúng mục và chưa xoá.
              */
             expense_item_id?: number | null;
@@ -7704,6 +7973,7 @@ export interface components {
             /** @description Bắt buộc khi purchased_measure sửa một con số đã có và khác. */
             reason?: string;
         };
+        /** @description Không nhận supplier_id, document_no, on_credit (invalid_request ở supplier_id); đổi chúng ở /expenses/{expense_id}/supplier. */
         UpdateExpense: {
             /** Format: int64 */
             expense_item_id?: number | null;
@@ -7738,6 +8008,7 @@ export interface components {
             /** Format: int64 */
             expense_category_id: number;
             category_name: string;
+            /** @description Tiền rời két ở paid_date; mua nợ thì false dù loại trả từ két. */
             paid_from_till: boolean;
             /** Format: int64 */
             amount_vnd: number;
@@ -7755,6 +8026,12 @@ export interface components {
              * @description Khoản chia cho mấy ngày kể từ paid_date; 1 là tính hết vào ngày chi.
              */
             spread_days: number;
+            /** Format: int64 */
+            supplier_id: number | null;
+            supplier_name: string | null;
+            document_no: string | null;
+            /** @description Mua nợ mối; paid_date là ngày mua, tiền trả ghi ở /supplier-payments. */
+            on_credit: boolean;
             /** Format: int64 */
             person_id: number;
             /** @description person.display_name của người ghi lần đầu. */
@@ -8004,6 +8281,8 @@ export interface components {
             expenses: components["schemas"]["Expense"][];
             /** @description Backend cộng số tiền của tất cả khoản trả về (ADR-086). */
             total_vnd: components["schemas"]["MoneyVnd"];
+            /** @description Phần của total_vnd là mua nợ. */
+            credit_total_vnd: components["schemas"]["MoneyVnd"];
         };
         Success: {
             /** @enum {string} */
@@ -8950,7 +9229,7 @@ export interface components {
          * @description Mã lỗi công khai. FE quyết hiện gì theo mã, không theo status, không theo chữ. Mã của một luật do lát dựng cửa của luật ấy thêm (01-hop-dong-api.md §3).
          * @enum {string}
          */
-        ErrorCode: "favourite_line_not_found" | "favourite_set_not_found" | "favourite_limit_reached" | "delivery_address_limit_reached" | "delivery_address_not_found" | "leave_date_in_past" | "leave_notice_day_taken" | "leave_day_attendance_ticked" | "leave_notice_not_found" | "leave_notice_cancel_closed" | "arrival_notice_not_found" | "arrival_notice_replaced" | "identifier_invalid" | "contact_required" | "phone_taken" | "google_login_disabled" | "google_token_invalid" | "login_failed" | "menu_combo_not_found" | "menu_combo_hidden" | "menu_combo_image_missing" | "menu_combo_update_in_sales_hours" | "menu_combo_price_in_sales_hours" | "menu_combo_item_not_found" | "menu_combo_surcharge_in_sales_hours" | "combo_portions_mismatch" | "menu_category_not_found" | "menu_category_hidden" | "menu_category_name_taken" | "menu_item_already_in_category" | "menu_item_image_missing" | "expense_category_not_found" | "expense_not_found" | "expense_item_in_use" | "expense_category_in_use" | "expense_item_name_taken" | "expense_item_not_found" | "expense_item_not_stopped" | "expense_item_move_not_allowed" | "supply_item_already_linked" | "supply_item_stopped" | "supply_item_unit_already_set" | "supply_day_entry_already_recorded" | "supply_item_name_taken" | "supply_day_entry_not_found" | "assigned_task_guide_not_found" | "assigned_task_guide_hidden" | "assigned_task_guide_not_text" | "assigned_task_guide_file_missing" | "file_too_large" | "attendance_day_already_ticked" | "attendance_day_on_leave" | "attendance_day_not_live" | "attendance_day_not_found" | "training_record_not_found" | "training_record_hidden" | "staff_review_period_taken" | "staff_review_not_found" | "staff_review_hidden" | "staff_note_not_found" | "staff_note_hidden" | "holiday_bonus_not_found" | "assigned_task_not_found" | "person_not_found" | "assigned_task_hidden" | "assigned_task_already_done" | "assigned_task_not_done" | "supply_item_not_found" | "expense_category_name_taken" | "username_taken" | "email_taken" | "password_too_short" | "invalid_credentials" | "login_temporarily_blocked" | "verification_invalid" | "no_pending_email" | "verification_rate_limited" | "reset_token_invalid" | "account_not_pending" | "account_not_active" | "account_not_locked" | "account_person_is_owner" | "account_pending" | "account_no_login_way" | "password_not_set" | "google_identity_taken" | "google_last_login_way" | "google_not_linked" | "cross_origin_write" | "order_intake_already_paused" | "order_intake_not_paused" | "shop_already_blind" | "shop_not_blind" | "intake_state_changed" | "internal_error" | "invalid_request" | "unauthenticated" | "not_on_counter_duty" | "counter_duty_changed" | "owner_only" | "qr_code_not_current" | "dining_table_not_found" | "qr_code_issue_conflict" | "menu_item_name_conflict" | "menu_item_component_conflict" | "menu_component_name_conflict" | "menu_item_not_found" | "menu_option_not_found" | "option_group_not_found" | "menu_option_name_taken" | "menu_option_hidden" | "menu_option_not_hidden" | "menu_option_is_default" | "menu_component_not_found" | "menu_item_component_not_found" | "menu_item_discontinued" | "menu_item_not_discontinued" | "option_combination_invalid" | "message_recipient_invalid" | "station_message_not_found" | "quick_reminder_not_found" | "quick_note_not_found" | "improvement_trial_not_found" | "recurring_task_not_found" | "recurring_task_completion_not_found" | "recurring_task_name_taken" | "quick_note_done" | "quick_note_recording_exists" | "quick_note_recording_missing" | "pay_rhythm_not_set" | "wage_entry_exists" | "wage_entry_not_found" | "hourly_rate_exists" | "hourly_rate_not_found" | "submission_code_conflict" | "dining_table_needs_cleaning" | "dining_table_not_needing_cleaning" | "sales_order_not_found" | "order_callback_not_found" | "table_session_not_found" | "table_session_feedback_closed" | "table_session_rating_not_found" | "table_session_note_not_found" | "table_session_rating_already_hidden" | "table_session_note_already_hidden" | "order_transition_not_allowed" | "table_session_transition_not_allowed" | "payment_parts_mismatch" | "debtor_name_mismatch" | "order_intake_paused" | "outside_selling_hours" | "shop_not_seeing_orders" | "delivery_jobs_not_made" | "debt_note_required" | "order_handover_mismatch" | "order_jobs_not_served" | "prepayment_balance_exceeded" | "bill_not_found" | "prepayment_not_found" | "bill_has_no_debt" | "debt_already_settled" | "debt_overpaid" | "order_not_prepayable" | "prepayment_already_received" | "opening_float_already_declared" | "cash_count_already_recorded" | "sale_day_reconciled" | "cash_day_incomplete" | "sale_day_not_reconciled" | "sale_day_already_reconciled" | "sale_day_closed_uncounted" | "cash_day_counted" | "paper_ledger_missing" | "paper_position_already_entered" | "paper_ledger_already_declared" | "paper_entries_pending" | "gap_explanation_required" | "station_job_not_found" | "station_job_transition_not_allowed" | "production_batch_not_found" | "production_batch_already_rolled_back" | "production_batch_has_discarded_jobs" | "production_batch_has_served_units" | "station_job_has_wrong_make_note" | "transfer_source_not_available" | "transfer_target_not_waiting" | "wrong_make_note_not_allowed" | "wrong_make_note_not_found" | "wrong_make_note_already_cancelled" | "served_quantity_exceeds_made";
+        ErrorCode: "favourite_line_not_found" | "favourite_set_not_found" | "favourite_limit_reached" | "delivery_address_limit_reached" | "delivery_address_not_found" | "leave_date_in_past" | "leave_notice_day_taken" | "leave_day_attendance_ticked" | "leave_notice_not_found" | "leave_notice_cancel_closed" | "arrival_notice_not_found" | "arrival_notice_replaced" | "identifier_invalid" | "contact_required" | "phone_taken" | "google_login_disabled" | "google_token_invalid" | "login_failed" | "menu_combo_not_found" | "menu_combo_hidden" | "menu_combo_image_missing" | "menu_combo_update_in_sales_hours" | "menu_combo_price_in_sales_hours" | "menu_combo_item_not_found" | "menu_combo_surcharge_in_sales_hours" | "combo_portions_mismatch" | "menu_category_not_found" | "menu_category_hidden" | "menu_category_name_taken" | "menu_item_already_in_category" | "menu_item_image_missing" | "expense_category_not_found" | "expense_not_found" | "expense_item_in_use" | "expense_category_in_use" | "expense_item_name_taken" | "expense_item_not_found" | "expense_item_not_stopped" | "expense_item_move_not_allowed" | "supply_item_already_linked" | "supply_item_stopped" | "supply_item_unit_already_set" | "supply_day_entry_already_recorded" | "supply_item_name_taken" | "supply_day_entry_not_found" | "assigned_task_guide_not_found" | "assigned_task_guide_hidden" | "assigned_task_guide_not_text" | "assigned_task_guide_file_missing" | "file_too_large" | "attendance_day_already_ticked" | "attendance_day_on_leave" | "attendance_day_not_live" | "attendance_day_not_found" | "training_record_not_found" | "training_record_hidden" | "staff_review_period_taken" | "staff_review_not_found" | "staff_review_hidden" | "staff_note_not_found" | "staff_note_hidden" | "holiday_bonus_not_found" | "assigned_task_not_found" | "person_not_found" | "assigned_task_hidden" | "assigned_task_already_done" | "assigned_task_not_done" | "supply_item_not_found" | "expense_category_name_taken" | "username_taken" | "email_taken" | "password_too_short" | "invalid_credentials" | "login_temporarily_blocked" | "verification_invalid" | "no_pending_email" | "verification_rate_limited" | "reset_token_invalid" | "account_not_pending" | "account_not_active" | "account_not_locked" | "account_person_is_owner" | "account_pending" | "account_no_login_way" | "password_not_set" | "google_identity_taken" | "google_last_login_way" | "google_not_linked" | "cross_origin_write" | "order_intake_already_paused" | "order_intake_not_paused" | "shop_already_blind" | "shop_not_blind" | "intake_state_changed" | "internal_error" | "invalid_request" | "unauthenticated" | "not_on_counter_duty" | "counter_duty_changed" | "owner_only" | "qr_code_not_current" | "dining_table_not_found" | "qr_code_issue_conflict" | "menu_item_name_conflict" | "menu_item_component_conflict" | "menu_component_name_conflict" | "menu_item_not_found" | "menu_option_not_found" | "option_group_not_found" | "menu_option_name_taken" | "menu_option_hidden" | "menu_option_not_hidden" | "menu_option_is_default" | "menu_component_not_found" | "menu_item_component_not_found" | "menu_item_discontinued" | "menu_item_not_discontinued" | "option_combination_invalid" | "message_recipient_invalid" | "station_message_not_found" | "quick_reminder_not_found" | "quick_note_not_found" | "improvement_trial_not_found" | "supplier_not_found" | "supplier_name_taken" | "supplier_debt_overpaid" | "supplier_has_debt" | "supplier_payment_not_found" | "recurring_task_not_found" | "recurring_task_completion_not_found" | "recurring_task_name_taken" | "quick_note_done" | "quick_note_recording_exists" | "quick_note_recording_missing" | "pay_rhythm_not_set" | "wage_entry_exists" | "wage_entry_not_found" | "hourly_rate_exists" | "hourly_rate_not_found" | "submission_code_conflict" | "dining_table_needs_cleaning" | "dining_table_not_needing_cleaning" | "sales_order_not_found" | "order_callback_not_found" | "table_session_not_found" | "table_session_feedback_closed" | "table_session_rating_not_found" | "table_session_note_not_found" | "table_session_rating_already_hidden" | "table_session_note_already_hidden" | "order_transition_not_allowed" | "table_session_transition_not_allowed" | "payment_parts_mismatch" | "debtor_name_mismatch" | "order_intake_paused" | "outside_selling_hours" | "shop_not_seeing_orders" | "delivery_jobs_not_made" | "debt_note_required" | "order_handover_mismatch" | "order_jobs_not_served" | "prepayment_balance_exceeded" | "bill_not_found" | "prepayment_not_found" | "bill_has_no_debt" | "debt_already_settled" | "debt_overpaid" | "order_not_prepayable" | "prepayment_already_received" | "opening_float_already_declared" | "cash_count_already_recorded" | "sale_day_reconciled" | "cash_day_incomplete" | "sale_day_not_reconciled" | "sale_day_already_reconciled" | "sale_day_closed_uncounted" | "cash_day_counted" | "paper_ledger_missing" | "paper_position_already_entered" | "paper_ledger_already_declared" | "paper_entries_pending" | "gap_explanation_required" | "station_job_not_found" | "station_job_transition_not_allowed" | "production_batch_not_found" | "production_batch_already_rolled_back" | "production_batch_has_discarded_jobs" | "production_batch_has_served_units" | "station_job_has_wrong_make_note" | "transfer_source_not_available" | "transfer_target_not_waiting" | "wrong_make_note_not_allowed" | "wrong_make_note_not_found" | "wrong_make_note_already_cancelled" | "served_quantity_exceeds_made";
         /** @description Hình lỗi chung của mọi lời từ chối (01-hop-dong-api.md §3). */
         Error: {
             code: components["schemas"]["ErrorCode"];
@@ -13418,7 +13697,7 @@ export interface operations {
                 expense_category_id?: number;
                 /** @description Chỉ khoản chi của khoản con này (KC-05); số nguyên dương, sai trả invalid_request ở expense_item_id. */
                 expense_item_id?: number;
-                /** @description Chỉ nhận true hoặc false. */
+                /** @description Chỉ nhận true hoặc false. true là tiền rời két ngày ấy; mua nợ nằm ở false. */
                 paid_from_till?: boolean;
             };
             header?: never;
@@ -13571,6 +13850,314 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Expense"];
                 };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateExpenseSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExpenseSupplier"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listSuppliers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suppliers"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSupplier"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSupplier"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getSupplierLedger: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierLedger"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    hideSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierReason"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    reopenSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierReason"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createSupplierPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSupplierPayment"];
+            };
+        };
+        responses: {
+            /** @description Lần gửi lại, không ghi thêm. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierPaymentResult"];
+                };
+            };
+            /** @description Thành công. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierPaymentResult"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteSupplierPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_payment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierReason"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
             default: {
@@ -18766,6 +19353,7 @@ export const improvementMetricValues: ReadonlyArray<FlattenedDeepRequired<compon
 export const improvementFixCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementFixCode"]> = ["waiting", "supply_price", "short_handed", "dish_down", "cash"];
 export const expansionStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ExpansionStatus"]> = ["met", "not_met", "unknown"];
 export const expansionProfitMissing_codesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ExpansionProfit"]["missing_codes"]> = ["supplies", "wages"];
+export const supplierLedgerEntryKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupplierLedgerEntry"]["kind"]> = ["purchase", "payment"];
 export const recurringTaskStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RecurringTask"]["status"]> = ["never_done", "upcoming", "due", "overdue"];
 export const improvementResultOutcomeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementResult"]["outcome"]> = ["trying", "better", "same", "worse"];
 export const ownerPeriodOperationsHabitsCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodOperations"]["habits"]["code"]> = ["minimum_set", "enough_workers", "supplies_used", "wages", "weather", "cash"];
@@ -18823,7 +19411,7 @@ export const refundRequestSource_method_codeValues: ReadonlyArray<FlattenedDeepR
 export const prepaymentReturnRequestMethod_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PrepaymentReturnRequest"]["method_code"]> = ["cash", "transfer"];
 export const paperEntryRequestKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaperEntryRequest"]["kind"]> = ["table", "takeaway"];
 export const paperEntryRequestHandover_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaperEntryRequest"]["handover_code"]> = ["shop_pickup", "door_delivery"];
-export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ErrorCode"]> = ["favourite_line_not_found", "favourite_set_not_found", "favourite_limit_reached", "delivery_address_limit_reached", "delivery_address_not_found", "leave_date_in_past", "leave_notice_day_taken", "leave_day_attendance_ticked", "leave_notice_not_found", "leave_notice_cancel_closed", "arrival_notice_not_found", "arrival_notice_replaced", "identifier_invalid", "contact_required", "phone_taken", "google_login_disabled", "google_token_invalid", "login_failed", "menu_combo_not_found", "menu_combo_hidden", "menu_combo_image_missing", "menu_combo_update_in_sales_hours", "menu_combo_price_in_sales_hours", "menu_combo_item_not_found", "menu_combo_surcharge_in_sales_hours", "combo_portions_mismatch", "menu_category_not_found", "menu_category_hidden", "menu_category_name_taken", "menu_item_already_in_category", "menu_item_image_missing", "expense_category_not_found", "expense_not_found", "expense_item_in_use", "expense_category_in_use", "expense_item_name_taken", "expense_item_not_found", "expense_item_not_stopped", "expense_item_move_not_allowed", "supply_item_already_linked", "supply_item_stopped", "supply_item_unit_already_set", "supply_day_entry_already_recorded", "supply_item_name_taken", "supply_day_entry_not_found", "assigned_task_guide_not_found", "assigned_task_guide_hidden", "assigned_task_guide_not_text", "assigned_task_guide_file_missing", "file_too_large", "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "training_record_not_found", "training_record_hidden", "staff_review_period_taken", "staff_review_not_found", "staff_review_hidden", "staff_note_not_found", "staff_note_hidden", "holiday_bonus_not_found", "assigned_task_not_found", "person_not_found", "assigned_task_hidden", "assigned_task_already_done", "assigned_task_not_done", "supply_item_not_found", "expense_category_name_taken", "username_taken", "email_taken", "password_too_short", "invalid_credentials", "login_temporarily_blocked", "verification_invalid", "no_pending_email", "verification_rate_limited", "reset_token_invalid", "account_not_pending", "account_not_active", "account_not_locked", "account_person_is_owner", "account_pending", "account_no_login_way", "password_not_set", "google_identity_taken", "google_last_login_way", "google_not_linked", "cross_origin_write", "order_intake_already_paused", "order_intake_not_paused", "shop_already_blind", "shop_not_blind", "intake_state_changed", "internal_error", "invalid_request", "unauthenticated", "not_on_counter_duty", "counter_duty_changed", "owner_only", "qr_code_not_current", "dining_table_not_found", "qr_code_issue_conflict", "menu_item_name_conflict", "menu_item_component_conflict", "menu_component_name_conflict", "menu_item_not_found", "menu_option_not_found", "option_group_not_found", "menu_option_name_taken", "menu_option_hidden", "menu_option_not_hidden", "menu_option_is_default", "menu_component_not_found", "menu_item_component_not_found", "menu_item_discontinued", "menu_item_not_discontinued", "option_combination_invalid", "message_recipient_invalid", "station_message_not_found", "quick_reminder_not_found", "quick_note_not_found", "improvement_trial_not_found", "recurring_task_not_found", "recurring_task_completion_not_found", "recurring_task_name_taken", "quick_note_done", "quick_note_recording_exists", "quick_note_recording_missing", "pay_rhythm_not_set", "wage_entry_exists", "wage_entry_not_found", "hourly_rate_exists", "hourly_rate_not_found", "submission_code_conflict", "dining_table_needs_cleaning", "dining_table_not_needing_cleaning", "sales_order_not_found", "order_callback_not_found", "table_session_not_found", "table_session_feedback_closed", "table_session_rating_not_found", "table_session_note_not_found", "table_session_rating_already_hidden", "table_session_note_already_hidden", "order_transition_not_allowed", "table_session_transition_not_allowed", "payment_parts_mismatch", "debtor_name_mismatch", "order_intake_paused", "outside_selling_hours", "shop_not_seeing_orders", "delivery_jobs_not_made", "debt_note_required", "order_handover_mismatch", "order_jobs_not_served", "prepayment_balance_exceeded", "bill_not_found", "prepayment_not_found", "bill_has_no_debt", "debt_already_settled", "debt_overpaid", "order_not_prepayable", "prepayment_already_received", "opening_float_already_declared", "cash_count_already_recorded", "sale_day_reconciled", "cash_day_incomplete", "sale_day_not_reconciled", "sale_day_already_reconciled", "sale_day_closed_uncounted", "cash_day_counted", "paper_ledger_missing", "paper_position_already_entered", "paper_ledger_already_declared", "paper_entries_pending", "gap_explanation_required", "station_job_not_found", "station_job_transition_not_allowed", "production_batch_not_found", "production_batch_already_rolled_back", "production_batch_has_discarded_jobs", "production_batch_has_served_units", "station_job_has_wrong_make_note", "transfer_source_not_available", "transfer_target_not_waiting", "wrong_make_note_not_allowed", "wrong_make_note_not_found", "wrong_make_note_already_cancelled", "served_quantity_exceeds_made"];
+export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ErrorCode"]> = ["favourite_line_not_found", "favourite_set_not_found", "favourite_limit_reached", "delivery_address_limit_reached", "delivery_address_not_found", "leave_date_in_past", "leave_notice_day_taken", "leave_day_attendance_ticked", "leave_notice_not_found", "leave_notice_cancel_closed", "arrival_notice_not_found", "arrival_notice_replaced", "identifier_invalid", "contact_required", "phone_taken", "google_login_disabled", "google_token_invalid", "login_failed", "menu_combo_not_found", "menu_combo_hidden", "menu_combo_image_missing", "menu_combo_update_in_sales_hours", "menu_combo_price_in_sales_hours", "menu_combo_item_not_found", "menu_combo_surcharge_in_sales_hours", "combo_portions_mismatch", "menu_category_not_found", "menu_category_hidden", "menu_category_name_taken", "menu_item_already_in_category", "menu_item_image_missing", "expense_category_not_found", "expense_not_found", "expense_item_in_use", "expense_category_in_use", "expense_item_name_taken", "expense_item_not_found", "expense_item_not_stopped", "expense_item_move_not_allowed", "supply_item_already_linked", "supply_item_stopped", "supply_item_unit_already_set", "supply_day_entry_already_recorded", "supply_item_name_taken", "supply_day_entry_not_found", "assigned_task_guide_not_found", "assigned_task_guide_hidden", "assigned_task_guide_not_text", "assigned_task_guide_file_missing", "file_too_large", "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "training_record_not_found", "training_record_hidden", "staff_review_period_taken", "staff_review_not_found", "staff_review_hidden", "staff_note_not_found", "staff_note_hidden", "holiday_bonus_not_found", "assigned_task_not_found", "person_not_found", "assigned_task_hidden", "assigned_task_already_done", "assigned_task_not_done", "supply_item_not_found", "expense_category_name_taken", "username_taken", "email_taken", "password_too_short", "invalid_credentials", "login_temporarily_blocked", "verification_invalid", "no_pending_email", "verification_rate_limited", "reset_token_invalid", "account_not_pending", "account_not_active", "account_not_locked", "account_person_is_owner", "account_pending", "account_no_login_way", "password_not_set", "google_identity_taken", "google_last_login_way", "google_not_linked", "cross_origin_write", "order_intake_already_paused", "order_intake_not_paused", "shop_already_blind", "shop_not_blind", "intake_state_changed", "internal_error", "invalid_request", "unauthenticated", "not_on_counter_duty", "counter_duty_changed", "owner_only", "qr_code_not_current", "dining_table_not_found", "qr_code_issue_conflict", "menu_item_name_conflict", "menu_item_component_conflict", "menu_component_name_conflict", "menu_item_not_found", "menu_option_not_found", "option_group_not_found", "menu_option_name_taken", "menu_option_hidden", "menu_option_not_hidden", "menu_option_is_default", "menu_component_not_found", "menu_item_component_not_found", "menu_item_discontinued", "menu_item_not_discontinued", "option_combination_invalid", "message_recipient_invalid", "station_message_not_found", "quick_reminder_not_found", "quick_note_not_found", "improvement_trial_not_found", "supplier_not_found", "supplier_name_taken", "supplier_debt_overpaid", "supplier_has_debt", "supplier_payment_not_found", "recurring_task_not_found", "recurring_task_completion_not_found", "recurring_task_name_taken", "quick_note_done", "quick_note_recording_exists", "quick_note_recording_missing", "pay_rhythm_not_set", "wage_entry_exists", "wage_entry_not_found", "hourly_rate_exists", "hourly_rate_not_found", "submission_code_conflict", "dining_table_needs_cleaning", "dining_table_not_needing_cleaning", "sales_order_not_found", "order_callback_not_found", "table_session_not_found", "table_session_feedback_closed", "table_session_rating_not_found", "table_session_note_not_found", "table_session_rating_already_hidden", "table_session_note_already_hidden", "order_transition_not_allowed", "table_session_transition_not_allowed", "payment_parts_mismatch", "debtor_name_mismatch", "order_intake_paused", "outside_selling_hours", "shop_not_seeing_orders", "delivery_jobs_not_made", "debt_note_required", "order_handover_mismatch", "order_jobs_not_served", "prepayment_balance_exceeded", "bill_not_found", "prepayment_not_found", "bill_has_no_debt", "debt_already_settled", "debt_overpaid", "order_not_prepayable", "prepayment_already_received", "opening_float_already_declared", "cash_count_already_recorded", "sale_day_reconciled", "cash_day_incomplete", "sale_day_not_reconciled", "sale_day_already_reconciled", "sale_day_closed_uncounted", "cash_day_counted", "paper_ledger_missing", "paper_position_already_entered", "paper_ledger_already_declared", "paper_entries_pending", "gap_explanation_required", "station_job_not_found", "station_job_transition_not_allowed", "production_batch_not_found", "production_batch_already_rolled_back", "production_batch_has_discarded_jobs", "production_batch_has_served_units", "station_job_has_wrong_make_note", "transfer_source_not_available", "transfer_target_not_waiting", "wrong_make_note_not_allowed", "wrong_make_note_not_found", "wrong_make_note_already_cancelled", "served_quantity_exceeds_made"];
 export const favouriteSetInputKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSetInput"]["kind"]> = ["rieng", "da_luu"];
 export const favouriteSetImageKeyValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSetImageKey"]> = ["suat-trung", "suat-gio", "suat-day-du", "day-du-trung-chin", "dia-banh-cuon", "banh-cuon-canh", "gio", "banh-trung", "mam-combo"];
 export const favouriteSetKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSet"]["kind"]> = ["rieng", "da_luu"];

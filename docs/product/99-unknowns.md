@@ -168,6 +168,10 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   ngoài không? (Mở 2026-11-04, Claude, CHAT-02 lượt hai.) Lời §8.11 điểm 5 cấm gửi dữ liệu cá nhân ra ngoài; bộ lọc của ADR-139 điểm 7 ẩn được
   số điện thoại và địa chỉ thư, **không** nhận ra tên hay địa chỉ gõ tự do. Ai trả lời: chủ repo (chấp nhận chỗ hở, hay chỉ cho dùng model
   chạy trong máy quán, hay chặn câu nghi có tên). Chặn gì: cắm hãng thật vào lane `CHAT`; không chặn thi công với nhà cung cấp giả.
+<a id="u-163"></a>
+- **U-163** — Quán đang **nợ mối nào, bao nhiêu** từ trước ngày bắt đầu ghi trên máy, và chủ quán muốn đưa số ấy vào không? (Mở 2026-12-28, Claude, TKY-19.) Trả lời được: chủ quán.
+  Máy hôm nay chỉ nhận nợ sinh ra từ một lần mua ghi trên máy; ghi số cũ như một lần mua thì sai lãi, lượng nhập và giá của ngày ghi, nên chưa làm. Chưa có lời thì số *còn nợ* của một mối thấp hơn thật đúng
+  bằng phần nợ cũ, và lần trả phần nợ cũ bị từ chối là trả quá số đang nợ; nếu tiền ấy lấy từ két thì két ngày đó lệch đúng bằng số ấy. Không chặn việc nào của TKY.
 <a id="u-138"></a>
 - **U-138** — Khách đăng ký **chỉ bằng Gmail** rồi xoá tài khoản **trước khi bấm thư xác nhận** (chưa có số, chưa có Gmail
   đã xác nhận, chỉ có Gmail chờ) thì máy làm gì? (Mở 2026-12-11, Claude, TKK-02.) ADR-156 điểm 1 chỉ dời `phone` và `email`

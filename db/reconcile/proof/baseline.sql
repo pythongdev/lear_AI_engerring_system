@@ -386,6 +386,13 @@ BEGIN
   FROM expense_category WHERE name IN ('Điện', 'Marketing');
   UPDATE expense SET amount_vnd = 501000
   WHERE expense_category_id = (SELECT id FROM expense_category WHERE name = 'Marketing');
+  -- TKY-19: một khoản mua nợ và một lần trả bớt, để I-055 có số thật và qd21_so_am thử được cột tiền của supplier_payment.
+  INSERT INTO supplier (name) VALUES ('Mẫu mối bán nợ');
+  INSERT INTO expense_category (name, paid_from_till) VALUES ('Mẫu loại mua nợ', false);
+  INSERT INTO expense (expense_category_id, amount_vnd, paid_date, person_id, supplier_id, on_credit, created_at)
+  SELECT c.id, 3000, pg_temp.bc_ngay(), chu, s.id, true, pg_temp.bc_luc('10:53') FROM expense_category c, supplier s WHERE c.name = 'Mẫu loại mua nợ' AND s.name = 'Mẫu mối bán nợ';
+  INSERT INTO supplier_payment (supplier_id, amount_vnd, paid_date, paid_from_till, submission_code, created_at)
+  SELECT id, 1000, pg_temp.bc_ngay(), false, '00000000-0000-0000-0000-000000000550', pg_temp.bc_luc('10:54') FROM supplier WHERE name = 'Mẫu mối bán nợ';
   -- TQ3-20: vết trên ghi trước khi có hai cột cách chia, nên ảnh của nó không có hai khoá ấy; lần đổi cách chia đầu tiên
   -- sau đó là lần sửa đúng, I-029/3 không được đọc thành đứt chuỗi (hàm chuoi_vet_dut).
   UPDATE record_revision SET before_image = before_image - 'bill_month' - 'spread_days',

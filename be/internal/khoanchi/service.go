@@ -39,26 +39,36 @@ type Loai struct {
 	Monthly      bool       `json:"billed_monthly"` // trả theo tháng (ADR-182 điểm 5)
 }
 type Khoan struct {
-	ItemID       *int64    `json:"expense_item_id"`
-	ItemName     *string   `json:"item_name"`
-	ID           int64     `json:"expense_id"`
-	CategoryID   int64     `json:"expense_category_id"`
-	CategoryName string    `json:"category_name"`
-	PaidFromTill bool      `json:"paid_from_till"`
-	Amount       int64     `json:"amount_vnd"`
-	PaidDate     string    `json:"paid_date"`
-	ReceivedDate *string   `json:"received_date"`
-	BillMonth    *string   `json:"bill_month"`
-	SpreadDays   int64     `json:"spread_days"`
+	ItemID       *int64  `json:"expense_item_id"`
+	ItemName     *string `json:"item_name"`
+	ID           int64   `json:"expense_id"`
+	CategoryID   int64   `json:"expense_category_id"`
+	CategoryName string  `json:"category_name"`
+	PaidFromTill bool    `json:"paid_from_till"`
+	Amount       int64   `json:"amount_vnd"`
+	PaidDate     string  `json:"paid_date"`
+	ReceivedDate *string `json:"received_date"`
+	BillMonth    *string `json:"bill_month"`
+	SpreadDays   int64   `json:"spread_days"`
+	MuaHang
+	SupplierName *string   `json:"supplier_name"`
 	PersonID     int64     `json:"person_id"`
 	PersonName   string    `json:"person_name"`
 	CreatedAt    time.Time `json:"created_at"`
 }
+
+// MuaHang là mua của mối nào, số chứng từ, và mua nợ hay trả ngay (TKY-19). Vắng cả ba là trả ngay, không ghi mối.
+type MuaHang struct {
+	SupplierID *int64  `json:"supplier_id"`
+	DocumentNo *string `json:"document_no"`
+	OnCredit   bool    `json:"on_credit"`
+}
 type YeuCau struct {
-	ItemID           *int64  `json:"expense_item_id"`
-	CategoryID       int64   `json:"expense_category_id"`
-	Amount           int64   `json:"amount_vnd"`
-	PaidDate         string  `json:"paid_date"`
+	ItemID     *int64 `json:"expense_item_id"`
+	CategoryID int64  `json:"expense_category_id"`
+	Amount     int64  `json:"amount_vnd"`
+	PaidDate   string `json:"paid_date"`
+	MuaHang
 	ReceivedDate     *string `json:"received_date"`
 	PurchasedMeasure *string `json:"purchased_measure"`
 	Reason           string  `json:"reason"`
@@ -68,6 +78,7 @@ type YeuCau struct {
 	SpreadSent       bool    `json:"-"`
 	ReceivedSent     bool    `json:"-"`
 	MeasureSent      bool    `json:"-"`
+	PurchaseSent     bool    `json:"-"`
 }
 
 func (p *YeuCau) UnmarshalJSON(b []byte) error {
@@ -85,6 +96,11 @@ func (p *YeuCau) UnmarshalJSON(b []byte) error {
 	_, p.MeasureSent = fields["purchased_measure"]
 	_, p.MonthSent = fields["bill_month"]
 	_, p.SpreadSent = fields["spread_days"]
+	for _, o := range []string{"supplier_id", "document_no", "on_credit"} {
+		if _, co := fields[o]; co {
+			p.PurchaseSent = true
+		}
+	}
 	return nil
 }
 
@@ -118,6 +134,8 @@ type DanhSach struct {
 	To             string     `json:"to"`
 	Expenses       []Khoan    `json:"expenses"`
 	Total          int64      `json:"total_vnd"`
+	// Phần của Total là mua nợ.
+	CreditTotal int64 `json:"credit_total_vnd"`
 }
 type Service struct{ pool *pgxpool.Pool }
 
@@ -155,7 +173,8 @@ func ghiTrongGiaoDich(ctx context.Context, tx pgx.Tx, p YeuCau) (Khoan, error) {
 	if err != nil {
 		return Khoan{}, err
 	}
-	if tuKet {
+	// Mua nợ thì tiền chưa rời két; két đọc ở lần trả.
+	if tuKet && !p.OnCredit {
 		if err := ngayban.KhoaChuaKy(ctx, tx, p.PaidDate); err != nil {
 			return Khoan{}, err
 		}
@@ -186,10 +205,10 @@ func (s *Service) SuaKhoan(ctx context.Context, nguoi, id int64, p YeuCau) (out 
 			return err
 		}
 		var ngay []string
-		if cu.PaidFromTill {
+		if cu.LeavesTill {
 			ngay = append(ngay, cu.PaidDate)
 		}
-		if ketMoi {
+		if ketMoi && !cu.OnCredit {
 			ngay = append(ngay, p.PaidDate)
 		}
 		if err := ngayban.KhoaChuaKy(ctx, tx, ngay...); err != nil {
@@ -264,6 +283,9 @@ func (s *Service) Doc(ctx context.Context, nguoi int64, loc BoLoc) (out DanhSach
 				return apierr.Error{Code: apierr.CodeInternalError}
 			}
 			out.Total += k.Amount
+			if k.OnCredit {
+				out.CreditTotal += k.Amount
+			}
 			index, ok := ci[k.CategoryID]
 			if !ok {
 				index = len(out.CategoryTotals)

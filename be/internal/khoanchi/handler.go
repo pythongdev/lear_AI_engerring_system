@@ -30,6 +30,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.DELETE("/expenses/:expense_id", h.xoaKhoan)
 	r.PUT("/expense-categories/:expense_category_id/billed-monthly", h.datTraThang)
 	r.PUT("/expenses/:expense_id/allocation", h.chiaKhoan)
+	r.PUT("/expenses/:expense_id/supplier", h.suaMuaHang)
 	r.GET("/monthly-expenses", h.docTraThang)
 }
 
@@ -119,6 +120,15 @@ func docYeuCau(c *gin.Context, sua bool) (YeuCau, bool) {
 		return p, false
 	}
 	if !cachChiaHopLe(c, p) {
+		return p, false
+	}
+	// Cửa sửa khoản không đổi ba ô mua hàng: gửi lên mà lặng lẽ bỏ qua thì người bấm tưởng đã ghi nợ.
+	if sua && p.PurchaseSent {
+		sai(c, "supplier_id")
+		return p, false
+	}
+	if o := p.MuaHang.kiem(); o != "" {
+		sai(c, o)
 		return p, false
 	}
 	p.Reason = strings.TrimSpace(p.Reason)
@@ -352,6 +362,7 @@ func (h handler) themThuKemTien(c *gin.Context) {
 			Amount       int64   `json:"amount_vnd"`
 			PaidDate     string  `json:"paid_date"`
 			ReceivedDate *string `json:"received_date"`
+			MuaHang
 		} `json:"expense"`
 		Measure *string `json:"purchased_measure"`
 	}
@@ -397,7 +408,11 @@ func (h handler) themThuKemTien(c *gin.Context) {
 			sai(c, "received_date")
 			return
 		}
-		expense = &YeuCau{Amount: p.Expense.Amount, PaidDate: p.Expense.PaidDate, ReceivedDate: p.Expense.ReceivedDate}
+		if o := p.Expense.MuaHang.kiem(); o != "" {
+			sai(c, o)
+			return
+		}
+		expense = &YeuCau{MuaHang: p.Expense.MuaHang, Amount: p.Expense.Amount, PaidDate: p.Expense.PaidDate, ReceivedDate: p.Expense.ReceivedDate}
 	}
 	out, err := h.svc.ThemThuKemTien(c.Request.Context(), nguoi(c), p.CategoryID, p.Name, unit, expense, p.Measure)
 	respondCatalog(c, out, err, 201)
@@ -514,5 +529,35 @@ func (h handler) docTraThang(c *gin.Context) {
 		return
 	}
 	out, err := h.svc.DocTraThang(c.Request.Context(), nguoi(c), ngay)
+	respondCatalog(c, out, err, 200)
+}
+
+func (h handler) suaMuaHang(c *gin.Context) {
+	id, ok := readID(c, "expense_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		MuaHang
+		OnCredit *bool  `json:"on_credit"`
+		Reason   string `json:"reason"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	if p.OnCredit == nil {
+		sai(c, "on_credit")
+		return
+	}
+	p.MuaHang.OnCredit = *p.OnCredit
+	if o := p.MuaHang.kiem(); o != "" {
+		sai(c, o)
+		return
+	}
+	if p.Reason = strings.TrimSpace(p.Reason); p.Reason == "" {
+		sai(c, "reason")
+		return
+	}
+	out, err := h.svc.DatMuaHang(c.Request.Context(), nguoi(c), id, p.MuaHang, p.Reason)
 	respondCatalog(c, out, err, 200)
 }

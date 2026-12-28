@@ -854,14 +854,14 @@ Với mỗi **ngày bán** (định nghĩa ở `docs/product/1-system-design/02-
       +  (trả trước nhận bằng TIỀN MẶT trong ngày)
       −  (phần TIỀN MẶT của trả trước đã thành doanh thu trong ngày)
       −  (trả trước trả lại bằng TIỀN MẶT trong ngày)
-      −  (tiền lấy khỏi két trong ngày để trả một KHOẢN CHI, một khoản TẠM ỨNG hay một khoản THƯỞNG)
+      −  (tiền lấy khỏi két trong ngày để trả một KHOẢN CHI, một khoản TẠM ỨNG, một khoản THƯỞNG hay NỢ MỐI)
 ```
 
 *Thêm hạng tử cuối 2026-10-01 (T-125, `docs/decisions.md` **ADR-074**).* Chủ quán chốt 2026-09-30
 rằng điện, nước, wifi, xăng xe, tạm ứng và thưởng đều lấy **từ két bán hàng** (`U-066` · `U-067`,
 `master_plan/shop-facts.md` §8.7 · §8.10), và 2026-10-01 tiền ấy được xác nhận rời két **trong
 ngày, trước lúc đếm két cuối ngày** (§8.10). Hạng tử gồm: **mọi** khoản tạm ứng và **mọi** khoản
-thưởng của `I-028`, và mọi khoản chi **chưa xoá mềm** của `I-029` mà **loại** của nó mang nguồn *két bán hàng*. Chi
+thưởng của `I-028`, và mọi khoản chi **trả ngay chưa xoá mềm** của `I-029` mà **loại** của nó mang nguồn *két bán hàng*; từ 2026-12-28 (TKY-19, **ADR-187** điểm 5) thêm mọi lần trả nợ mối **lấy từ két** chưa xoá của `I-055`, ở ngày trả, còn khoản **mua nợ** thì không vào ngày nào vì tiền chưa rời két. Chi
 lặt vặt bằng tiền riêng của chủ quán (`E46`) **không** đứng ở đây — nguồn của nó là tiền riêng, không rời két. Tiền nguyên liệu được ghi tại Khoản chi theo lời chủ repo 2026-10-24 (T-248). Mỗi khoản trong hạng tử đã có người đứng tên — người ghi, và với tạm
 ứng thêm người duyệt — nên hạng tử mở ra được thành danh sách từng khoản như mọi hạng tử khác.
 **Khoản ấy trừ vào két của NGÀY NGƯỜI GHI KHAI cho khoản**, không phải ngày tiền rời két (chủ
@@ -899,9 +899,9 @@ Ba điều kiện biên của cùng mệnh đề:
   **chưa** đối soát xong; nó không được coi là *"lệch"*.
 - **Ba đường duy nhất làm tiền két vơi trong buổi mà doanh thu tiền mặt không chứa là một lần hoàn
   tiền MẶT cho khoản đã CHUYỂN KHOẢN, một lần trả lại TIỀN MẶT cho khoản trả trước chưa thành
-  doanh thu, và một lần lấy tiền khỏi két để trả một khoản chi, tạm ứng hay thưởng** — cả ba đã có
+  doanh thu, và một lần lấy tiền khỏi két để trả một khoản chi, tạm ứng, thưởng hay nợ mối** — cả ba đã có
   hạng tử ở trên (đường thứ hai thêm 2026-09-28, **ADR-059**; đường thứ ba thêm 2026-10-01,
-  **ADR-074**, viết lại điều kiện này đúng như nó tự đòi). Quán **không** có nghiệp vụ nộp bớt tiền
+  **ADR-074**, gồm cả trả nợ mối từ 2026-12-28, `I-055`; viết lại điều kiện này đúng như nó tự đòi). Quán **không** có nghiệp vụ nộp bớt tiền
   giữa buổi (chủ quán chốt 2026-09-04, `A4` ⇒ §8.5) — lời ấy vẫn đứng: lấy tiền để **trả một khoản
   có tên** không phải nộp bớt —, nên ngoài các hạng tử ấy **không** có khoản rút nào phải cộng lại. Mỗi lần hoàn chéo phải đọc ra được từ vết hoàn tiền —
   vết ấy nay ghi cả **phương thức trả lại** (§6.4) — nên hai hạng tử mới mở ra được thành danh sách
@@ -1426,11 +1426,12 @@ ghi rõ ở mục Why; câu *tiền lấy từ đâu* mở thành **U-067** cùn
   2026-10-01, T-125, **ADR-074**.*
   **Marketing** mang nguồn **tiền riêng của chủ quán** (lời đóng `U-093`, 2026-10-14) — khoản của
   nó không rời két, nên không vào hạng tử *chi từ két* của ngày nào. *Thêm 2026-10-14, P2A-10.*
+  Khoản **mua nợ mối** cũng vậy dù loại mang nguồn két: thứ rời két là lần trả (`I-055`). *Thêm 2026-12-28, TKY-19.*
 
 Và vì mỗi khoản có số tiền và ngày: **tổng chi của một khoảng ngày là phép cộng** các khoản trong
 khoảng ấy **chưa xoá mềm**, không phải một con số ghi riêng. Tổng theo mục/khoản con cũng do backend cộng từ cùng tập khoản chưa xoá.
 
-**Xoá mềm (chủ repo 2026-10-24, T-248):** giữ hàng và ảnh trước/sau cùng người, thời điểm và lý do; không cấp DELETE. Khoản của ngày đã đối soát không xoá được, kể cả tiền riêng. Mục/khoản con còn khoản chi chưa xoá ở bất kỳ ngày nào không xoá được; mục không còn khoản chi được xoá mềm cùng các khoản con trong cùng giao dịch. Khoản đã xoá không vào tổng hay hạng tử két và không sửa được qua API.
+**Xoá mềm (chủ repo 2026-10-24, T-248):** giữ hàng và ảnh trước/sau cùng người, thời điểm và lý do; không cấp DELETE. Khoản của ngày đã đối soát không xoá được, kể cả tiền riêng và mua nợ. Mục/khoản con còn khoản chi chưa xoá ở bất kỳ ngày nào không xoá được; mục không còn khoản chi được xoá mềm cùng các khoản con trong cùng giao dịch. Khoản đã xoá không vào tổng hay hạng tử két và không sửa được qua API.
 
 Khoản chi của loại mang nguồn két trừ vào két của **ngày người ghi khai cho khoản** (chủ quán chốt
 2026-10-09, đóng **U-072**) — vế ngày ở `I-021`.
@@ -2218,3 +2219,25 @@ khoản. Test hồi quy `be/internal/tongket/tq321_loi_lai_http_test.go`, `be/in
 `db/reconcile/i054.sql` (`I-054/1…3`).
 
 *Viết ở TQ3-21, 2026-12-25, Claude Code — từ lời §8.6 điểm 14–18 và thiết kế **ADR-182**.*
+
+### I-055 — Tổng đã trả một mối không vượt tổng đã mua nợ của mối ấy; một lần mua nợ chỉ ghi MỘT chỗ; mối đã ẩn thì không còn nợ
+
+**Invariant:**
+Lời `master_plan/shop-facts.md` §8.4 `B16`: quán *lúc trả ngay lúc nợ* mối. Cách ghi là thiết kế **ADR-187** điểm 5 *(chọn của Claude)*. Bốn vế:
+
+- Một lần mua nợ là **một** khoản chi của `I-029` mang mối và cờ mua nợ. Nó vào lãi, lượng nhập và giá mua y như khoản trả ngay; lần trả nợ không phải khoản chi và không vào lãi.
+- Với mỗi mối, tổng các lần trả chưa xoá **không lớn hơn** tổng các khoản mua nợ chưa xoá, sau **mọi** thao tác: trả thêm, bớt tiền mua, xoá lần mua, đổi mối, đổi mua nợ thành trả ngay.
+- Mối đã ẩn không còn nợ, và không nhận thêm khoản mua hay lần trả nào.
+- Lần trả lấy từ két làm vơi két của **ngày trả** (`I-021`); lần trả bằng tiền riêng thì không chạm két.
+
+**Mệnh đề không nói** thứ tự ngày: trả ngày trước, mua ngày sau trong cùng một mối vẫn ghi được miễn tổng không vượt lúc ghi, nên nợ **tính tới một ngày cũ** có thể âm. Nó cũng không nói nợ có từ trước
+khi dùng máy: chưa ghi được, là câu hỏi `U-163`.
+
+**Why:**
+Ghi lần mua ở hai chỗ thì lãi trừ hai lần; chỉ ghi lúc trả tiền như trước thì lãi của ngày mua cao hơn thật và lượng nhập thiếu. Trả thừa mà máy vẫn nhận thì một số gõ nhầm trông như mối đang nợ quán.
+
+**Verification:**
+Hai quán như nhau, một trả ngay, một mua nợ rồi trả hết ⇒ cùng lãi ngày, cùng lượng nhập, cùng giá mua. Nợ 50.000, mười hai lần trả 10.000 gửi cùng lúc ⇒ đúng năm lần được nhận. Ẩn mối chạy đua với ghi mua nợ
+⇒ đúng một bên thắng. Test hồi quy `be/internal/khoanchi/tky19_test.go`, `db/tests/i055_supplier_debt_never_overpaid.sql`; đối chiếu `db/reconcile/i055.sql` (`I-055/1`, `I-055/2`).
+
+*Viết ở TKY-19, 2026-12-28, Claude Code — từ lời §8.4 `B16` · `B17` và thiết kế **ADR-187** điểm 5.*

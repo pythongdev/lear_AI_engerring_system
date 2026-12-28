@@ -293,6 +293,9 @@ type Expense struct {
 	ReceivedDate      pgtype.Date
 	BillMonth         pgtype.Date
 	SpreadDays        int32
+	SupplierID        pgtype.Int8
+	DocumentNo        pgtype.Text
+	OnCredit          bool
 }
 
 type ExpenseCategory struct {
@@ -876,6 +879,28 @@ type StationMessage struct {
 	ReplyToMessageID  pgtype.Int8
 	SubmissionCode    string
 	CreatedAt         pgtype.Timestamptz
+}
+
+type Supplier struct {
+	ID                int64
+	Name              string
+	CreatedByPersonID int64
+	CreatedAt         pgtype.Timestamptz
+	HiddenAt          pgtype.Timestamptz
+	HiddenByPersonID  pgtype.Int8
+}
+
+type SupplierPayment struct {
+	ID                int64
+	SupplierID        int64
+	AmountVnd         int64
+	PaidDate          pgtype.Date
+	PaidFromTill      bool
+	SubmissionCode    string
+	PersonID          int64
+	CreatedAt         pgtype.Timestamptz
+	DeletedAt         pgtype.Timestamptz
+	DeletedByPersonID pgtype.Int8
 }
 
 type SupplyDayEntry struct {

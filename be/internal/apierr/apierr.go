@@ -36,6 +36,11 @@ const (
 	CodeQuickReminderNotFound           Code = "quick_reminder_not_found"
 	CodeQuickNoteNotFound               Code = "quick_note_not_found"
 	CodeImprovementTrialNotFound        Code = "improvement_trial_not_found"
+	CodeSupplierNotFound                Code = "supplier_not_found"
+	CodeSupplierNameTaken               Code = "supplier_name_taken"
+	CodeSupplierDebtOverpaid            Code = "supplier_debt_overpaid"
+	CodeSupplierHasDebt                 Code = "supplier_has_debt"
+	CodeSupplierPaymentNotFound         Code = "supplier_payment_not_found"
 	CodeRecurringTaskNotFound           Code = "recurring_task_not_found"
 	CodeRecurringTaskCompletionNotFound Code = "recurring_task_completion_not_found"
 	CodeRecurringTaskNameTaken          Code = "recurring_task_name_taken"
@@ -242,6 +247,11 @@ var statusOf = map[Code]int{
 	CodeQuickReminderNotFound:           404,
 	CodeQuickNoteNotFound:               404,
 	CodeImprovementTrialNotFound:        404,
+	CodeSupplierNotFound:                404,
+	CodeSupplierNameTaken:               409,
+	CodeSupplierDebtOverpaid:            409,
+	CodeSupplierHasDebt:                 409,
+	CodeSupplierPaymentNotFound:         404,
 	CodeRecurringTaskNotFound:           404,
 	CodeRecurringTaskCompletionNotFound: 404,
 	CodeRecurringTaskNameTaken:          409,
@@ -512,6 +522,17 @@ var constraintCodes = map[string]Code{
 	"improvement_trial_menu_item_fkey":        CodeMenuItemNotFound,
 	"improvement_trial_menu_combo_fkey":       CodeMenuComboNotFound,
 	// TKY-20 (ADR-187 điểm 6): việc định kỳ — cửa kiểm hình trước; tên trùng do chỉ mục duy nhất bắt.
+	"supplier_name_check":                        CodeInvalidRequest,
+	"supplier_name_key":                          CodeSupplierNameTaken,
+	"supplier_not_hidden_check":                  CodeSupplierNotFound,
+	"supplier_debt_not_overpaid_check":           CodeSupplierDebtOverpaid,
+	"supplier_hidden_without_debt_check":         CodeSupplierHasDebt,
+	"supplier_payment_supplier_fkey":             CodeSupplierNotFound,
+	"supplier_payment_not_future_check":          CodeInvalidRequest,
+	"expense_supplier_fkey":                      CodeSupplierNotFound,
+	"expense_document_no_check":                  CodeInvalidRequest,
+	"expense_credit_has_supplier_check":          CodeInvalidRequest,
+	"expense_credit_not_monthly_check":           CodeInvalidRequest,
 	"recurring_task_name_check":                  CodeInvalidRequest,
 	"recurring_task_interval_check":              CodeInvalidRequest,
 	"recurring_task_name_key":                    CodeRecurringTaskNameTaken,

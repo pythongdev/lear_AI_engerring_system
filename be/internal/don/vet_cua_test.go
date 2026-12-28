@@ -42,6 +42,7 @@ import (
 	"banhcuon/be/internal/nhandon"
 	"banhcuon/be/internal/nhanvien"
 	"banhcuon/be/internal/nhanxet"
+	"banhcuon/be/internal/nomoi"
 	"banhcuon/be/internal/platform/realtime"
 	"banhcuon/be/internal/taikhoan"
 	"banhcuon/be/internal/testhelper"
@@ -585,6 +586,48 @@ var cacCaVet = []caVet{
 		return dichVet{"recurring_task_completion", lan, c.chu, "voided_at", nil, "mốc", func() {
 			status, body := c.goi(t, "POST", fmt.Sprintf("/recurring-tasks/%d/completions/%d/voiding", id, lan), c.chu, nil)
 			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	// Bốn cửa sửa của mua nợ mối, cửa ẩn thử cả hai chiều (TKY-19, ADR-187 điểm 5).
+	{"khoanchi/sua_mua_hang", func(t *testing.T, c canh) dichVet {
+		duongNoMoi(t, &c)
+		loai := c.id(t, "INSERT INTO shop.expense_category(name,paid_from_till) VALUES ($1,false) RETURNING id", t.Name())
+		id := c.id(t, "INSERT INTO shop.expense(expense_category_id,amount_vnd,paid_date) VALUES ($1,1000,'2026-01-05') RETURNING id", loai)
+		return dichVet{"expense", id, c.chu, "document_no", nil, "HD 1", func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/expenses/%d/supplier", id), c.chu, map[string]any{"document_no": "HD 1", "on_credit": false, "reason": "test"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"nomoi/sua_moi", func(t *testing.T, c canh) dichVet {
+		id := duongNoMoi(t, &c)
+		return dichVet{"supplier", id, c.chu, "name", t.Name(), t.Name() + "-mới", func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/suppliers/%d", id), c.chu, map[string]any{"name": t.Name() + "-mới", "reason": "test"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"nomoi/an_moi", func(t *testing.T, c canh) dichVet {
+		id := duongNoMoi(t, &c)
+		return dichVet{"supplier", id, c.chu, "hidden_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/suppliers/%d/hiding", id), c.chu, map[string]any{"reason": "test"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"nomoi/an_moi (mở lại)", func(t *testing.T, c canh) dichVet {
+		duongNoMoi(t, &c)
+		id := c.id(t, "INSERT INTO shop.supplier(name,hidden_at,hidden_by_person_id) VALUES ($1,now(),$2) RETURNING id", t.Name()+"-ẩn", c.chu)
+		return dichVet{"supplier", id, c.chu, "hidden_by_person_id", float64(c.chu), nil, func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/suppliers/%d/reopening", id), c.chu, map[string]any{"reason": "test"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"nomoi/xoa_tra_no", func(t *testing.T, c canh) dichVet {
+		moi := duongNoMoi(t, &c)
+		loai := c.id(t, "INSERT INTO shop.expense_category(name,paid_from_till) VALUES ($1,false) RETURNING id", t.Name())
+		c.id(t, "INSERT INTO shop.expense(expense_category_id,amount_vnd,paid_date,supplier_id,on_credit) VALUES ($1,1000,'2026-01-05',$2,true) RETURNING id", loai, moi)
+		id := c.id(t, "INSERT INTO shop.supplier_payment(supplier_id,amount_vnd,paid_date,paid_from_till,submission_code) VALUES ($1,1000,'2026-01-06',false,'33333333-3333-4333-8333-333333333333') RETURNING id", moi)
+		return dichVet{"supplier_payment", id, c.chu, "deleted_at", nil, "mốc", func() {
+			status, body := c.goi(t, "DELETE", fmt.Sprintf("/supplier-payments/%d", id), c.chu, map[string]any{"reason": "test"})
+			canDat(t, traLoi{status: status, body: body}, 204)
 		}}
 	}},
 	// Cửa ẩn của sổ bài học (TKY-13, ADR-186 điểm 9).
@@ -1417,6 +1460,13 @@ func TestI018_TapCuaSuaKhopTapCa(t *testing.T) {
 		}
 		cases[c.cua] = true
 	}
+	// Một cửa có hai chiều sửa thì có hai ca, ca sau ghi thêm chiều trong ngoặc.
+	for ten := range cases {
+		if cua, _, co := strings.Cut(ten, " ("); co {
+			delete(cases, ten)
+			cases[cua] = true
+		}
+	}
 	keys := func(m map[string]bool) []string {
 		out := []string{}
 		for k := range m {
@@ -1637,6 +1687,18 @@ func khachVetGoi(t *testing.T, c canh, method, path, token string, body any, wan
 }
 
 // duongDinhKy dựng máy chủ chỉ có cửa việc định kỳ và một việc 7 ngày.
+// duongNoMoi đổi máy chủ của cảnh sang hai gói khoản chi và nợ mối, trả một mối mang tên test.
+func duongNoMoi(t *testing.T, c *canh) int64 {
+	t.Helper()
+	r := gin.New()
+	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+	khoanchi.Routes(r, khoanchi.NewService(c.pool))
+	nomoi.Routes(r, nomoi.NewService(c.pool))
+	c.srv = httptest.NewServer(r)
+	t.Cleanup(c.srv.Close)
+	return c.id(t, "INSERT INTO shop.supplier(name) VALUES ($1) RETURNING id", t.Name())
+}
+
 func duongDinhKy(t *testing.T, c *canh) int64 {
 	r := gin.New()
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))

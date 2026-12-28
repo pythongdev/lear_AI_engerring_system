@@ -30,7 +30,7 @@ const supplies = [
   supply(70, "Đường", { expense_item_id: null, expense_category_id: null }),
   supply(71, "Ớt", { stopped_at: "2026-10-18T03:00:00Z" }),
 ];
-const expenses: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [], total_vnd: 0, day_totals: [], category_totals: [], item_totals: [] };
+const expenses: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [], credit_total_vnd: 0, total_vnd: 0, day_totals: [], category_totals: [], item_totals: [] };
 
 function mo(failFirst = false) {
   let reads = 0;

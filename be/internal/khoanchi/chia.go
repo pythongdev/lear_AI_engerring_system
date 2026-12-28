@@ -45,6 +45,12 @@ func kiemChia(loai loaiDaTim, cu *khoanDangKhoa, p *YeuCau) error {
 	} else if !p.SpreadSent {
 		p.SpreadDays = 1
 	}
+	if p.BillMonth != nil && (p.OnCredit || cu != nil && cu.OnCredit) {
+		return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "bill_month"}
+	}
+	if p.OnCredit && loai.BilledMonthly {
+		return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "on_credit"}
+	}
 	cungLoai := cu != nil && cu.ExpenseCategoryID == p.CategoryID
 	switch {
 	case loai.TracksSupply && p.BillMonth != nil,

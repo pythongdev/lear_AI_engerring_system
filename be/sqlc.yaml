@@ -240,6 +240,7 @@ sql:
       - internal/khoanchi/sql/them_loai
       - internal/khoanchi/sql/ghi
       - internal/khoanchi/sql/sua
+      - internal/khoanchi/sql/sua_mua_hang
       - internal/khoanchi/sql/sua_loai
       - internal/khoanchi/sql/xoa_danh_muc
       - internal/khoanchi/sql/them_khoan_con
@@ -546,4 +547,18 @@ sql:
       go:
         package: sqlcgen
         out: internal/dinhky/internal/sqlcgen
+        sql_package: pgx/v5
+  - engine: postgresql
+    schema: ../db/migrations
+    queries:
+      - internal/nomoi/sql
+      - internal/nomoi/sql/an_moi
+      - internal/nomoi/sql/sua_moi
+      - internal/nomoi/sql/them_moi
+      - internal/nomoi/sql/tra_no
+      - internal/nomoi/sql/xoa_tra_no
+    gen:
+      go:
+        package: sqlcgen
+        out: internal/nomoi/internal/sqlcgen
         sql_package: pgx/v5

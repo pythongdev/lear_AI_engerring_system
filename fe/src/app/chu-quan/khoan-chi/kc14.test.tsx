@@ -23,7 +23,7 @@ const thu = (id: number, name: string, extra: Partial<K["SupplyItem"]> = {}): K[
 });
 const so: K["SupplyItem"][] = [thu(7, "Bột gạo", { expense_item_id: 31, expense_category_id: 3 }), thu(8, "Hành khô", { expense_item_id: 32, expense_category_id: 3 }), thu(9, "Chưa xếp"), thu(10, "Đã ngừng", { expense_item_id: 33, expense_category_id: 3, stopped_at: "2026-10-20T00:00:00Z" })];
 const detail = (id: number): K["SupplyItemDetail"] => ({ ...so.find((s) => s.supply_item_id === id)!, entries: [{ supply_day_entry_id: id, supply_item_id: id, entry_date: "2026-10-17", kind: "used", measure: "2.5", person_id: 1, person_name: "Hoa", created_at: "2026-10-17T01:00:00Z" }] });
-const expenses: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [], total_vnd: 0, day_totals: [], category_totals: [], item_totals: [] };
+const expenses: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [], credit_total_vnd: 0, total_vnd: 0, day_totals: [], category_totals: [], item_totals: [] };
 function mo(opts: { ghi?: (g: Goi) => Tra; categories?: K["ExpenseCategory"][]; supplies?: K["SupplyItem"][] } = {}) {
   const goi: Goi[] = [];
   render(<ApiProvider fetch={async (req: Request) => {

@@ -16,8 +16,8 @@ vi.mock("next/navigation", () => ({
 afterEach(() => { cleanup(); nav.search = ""; nav.replace.mockReset(); });
 type K = components["schemas"];
 const loai: K["ExpenseCategory"][] = [{ expense_category_id: 2, name: "Điện", paid_from_till: true, tracks_supply: false, billed_monthly: false }, { expense_category_id: 1, name: "Marketing", paid_from_till: false, tracks_supply: false, billed_monthly: false }];
-const khoan: K["Expense"] = { expense_id: 9, expense_category_id: 2, category_name: "Điện", paid_from_till: false, amount_vnd: 125000, paid_date: "2026-10-18", received_date: null, bill_month: null, spread_days: 1, person_id: 1, person_name: "Hoa", created_at: "2026-10-18T01:00:00Z" };
-const ds: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [khoan], total_vnd: 987654, day_totals: [] };
+const khoan: K["Expense"] = { expense_id: 9, expense_category_id: 2, category_name: "Điện", paid_from_till: false, amount_vnd: 125000, paid_date: "2026-10-18", received_date: null, bill_month: null, spread_days: 1, supplier_id: null, supplier_name: null, document_no: null, on_credit: false, person_id: 1, person_name: "Hoa", created_at: "2026-10-18T01:00:00Z" };
+const ds: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [khoan], credit_total_vnd: 0, total_vnd: 987654, day_totals: [] };
 type Tra = { status: number; body?: unknown };
 type GoiDen = { method: string; path: string; body: unknown };
 // Như test-utils nhưng giữ cả chuỗi tham số trong path, vì trang lọc khoản chi bằng tham số (giống giao-viec.test.tsx).
@@ -34,6 +34,7 @@ function voiBackend(ui: React.ReactElement, traLoi: (g: GoiDen) => Tra | Promise
 function mo(opts: { ghi?: (g: GoiDen) => Tra | Promise<Tra>; doc?: () => Tra; loai?: () => Tra; ngay?: () => Tra } = {}) {
   return voiBackend(<Page />, (g) => {
     if (g.method !== "GET") return opts.ghi?.(g) ?? { status: 200, body: khoan };
+    if (g.path === "/suppliers") return { status: 200, body: { suppliers: [], debt_total_vnd: 0, debt_supplier_count: 0, read_at: "2026-10-19T08:00:00+07:00" } };
     if (g.path === "/owner-overview") return opts.ngay?.() ?? { status: 200, body: { sale_date: "2026-10-19" } };
     if (g.path === "/expense-categories") return opts.loai?.() ?? { status: 200, body: { expense_categories: loai } };
     if (g.path.startsWith("/expenses?")) return opts.doc?.() ?? { status: 200, body: ds };
@@ -65,7 +66,7 @@ describe("Khoản chi", () => {
     expect(screen.getByText("987.654 đ")).toBeTruthy(); expect(within(row).getByRole("button", { name: "Xoá Điện ngày 18/10/2026" })).toBeTruthy();
   });
   it("hai danh sách rỗng không gài sẵn loại", async () => {
-    mo({ loai: () => ({ status: 200, body: { expense_categories: [] } }), doc: () => ({ status: 200, body: { ...ds, expenses: [], total_vnd: 0 } }) });
+    mo({ loai: () => ({ status: 200, body: { expense_categories: [] } }), doc: () => ({ status: 200, body: { ...ds, expenses: [], credit_total_vnd: 0, total_vnd: 0 } }) });
     expect(await screen.findByText("Chưa có loại chi nào.")).toBeTruthy(); expect(await screen.findByText("Không có khoản chi nào trong khoảng này.")).toBeTruthy();
     expect(screen.queryByText(/Marketing/)).toBeNull();
   });

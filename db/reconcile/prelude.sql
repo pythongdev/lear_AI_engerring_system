@@ -103,8 +103,11 @@ LANGUAGE sql STABLE AS $f$
     UNION ALL
     SELECT paid_date, amount_vnd FROM holiday_bonus
     UNION ALL
+    -- Mua nợ chưa rời két; lần trả nợ từ két mới rời, ở ngày trả (I-055, ADR-187 điểm 5).
     SELECT e.paid_date, e.amount_vnd FROM expense e
-    JOIN expense_category c ON c.id = e.expense_category_id WHERE c.paid_from_till AND e.deleted_at IS NULL),
+    JOIN expense_category c ON c.id = e.expense_category_id WHERE c.paid_from_till AND NOT e.on_credit AND e.deleted_at IS NULL
+    UNION ALL
+    SELECT paid_date, amount_vnd FROM supplier_payment WHERE paid_from_till AND deleted_at IS NULL),
   hang_tu(ngay, tien) AS (
     -- doanh thu TIỀN MẶT: phần tiền mặt của hoá đơn (kể cả trả trước nhận bằng tiền mặt) − hoàn cho
     -- khoản đã thu bằng tiền mặt

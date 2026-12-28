@@ -442,7 +442,13 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 - A2 — Trả dần được; tổng trả không vượt nợ. Trả từ két thì vào phép đối soát của ngày trả, trả tiền riêng thì không. Có bất biến mới, test và câu đối chiếu.
 - A3 — Số chứng từ trống được, sửa được có lý do. Màn Khoản chi: ghi mua nợ, trả nợ, danh sách còn nợ từng mối, ba dạng xem. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), làm được ngay. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), làm được ngay. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-28.** Lược đồ có người duyệt trước khi viết code (`duyet`, Opus, hai lượt, 2026-12-28: lượt một trả về sửa, lượt hai cho viết với bốn điều kiện, đã làm đủ). Migration 79, `docs/product/2-db/52-luoc-do-no-moi.md`; gói `be/internal/nomoi`; ba ô mua hàng ở `be/internal/khoanchi/mua_hang.go`; hợp đồng 0.156.0; I-055; phần *Nợ mối* của trang Khoản chi (`fe/src/app/chu-quan/_components/no-moi.tsx`).
+- A1 → `TestI055_MuaNoRoiTraHetCungLaiVaGiaNhuTraNgay` (so nguyên văn cửa lãi của hai ngày, danh sách nguyên liệu và lượng nhập); một lần mua nợ là một dòng `expense`.
+- A2 → `TestI055_TraDanTraDungHetKhongTraThua`, `TestI055_NhieuNguoiTraCungLucKhongTraThua`, `TestI021_MuaNoKhongVoiKetTraNoMoiVoi` (cửa két bằng bộ đối chiếu), `TestI021_NoMoiVaNgayDaDoiSoat`; `db/tests/i055_supplier_debt_never_overpaid.sql`; `I-055/1`, `I-055/2` có lỗi cài sẵn.
+- A3 → `TestI055_MuaNoSaiHinhVaSaiQuyenBiTuChoi`, năm ca `TestI018_MoiCuaSuaCoVet`, `fe/src/app/chu-quan/khoan-chi/no-moi.test.tsx` (chín ca). Đo thật ở 320, 390 sáng và tối, 1280: không cuộn ngang, nút từ 44 px; ảnh đã xem.
+- **Chọn của Claude, 2026-12-28:** trả theo mối, không theo từng lần mua; không trả vượt số đang nợ nên chưa ghi được tiền đặt cọc; mối hết nợ thì ẩn được, mở lại được; hoá đơn trả theo tháng không ghi là mua nợ; lần trả bằng tiền riêng xoá được ở ngày đã đối soát, từ két thì không; *Sửa khoản chi* không đổi ba ô mua hàng, chúng có hộp riêng. Nợ có từ trước khi dùng máy: `U-163`.
 
 <a id="tky-20"></a>
 ## TKY-20 — Việc định kỳ có ngày hẹn

@@ -20,7 +20,7 @@ yêu cầu **YC-33** ở `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §
 Dữ liệu mồi `db/seed/seed.pl` kiểm tên trong §8.10 rồi thêm điện, nước, wifi, xăng xe từ két;
 marketing tiền riêng theo lời đóng U-093. Không mặc định nguồn cho loại mới.
 Ngày két là ngày người ghi khai (`paid_date`, lời đóng U-072), dù lúc ghi sang ngày khác.
-Hạng tử chi từ két trong `db/reconcile/prelude.sql` chỉ cộng khoản của loại mang nguồn két.
+Hạng tử chi từ két trong `db/reconcile/prelude.sql` chỉ cộng khoản **trả ngay** của loại mang nguồn két. Mua nợ, mối, số chứng từ và lần trả: [52-luoc-do-no-moi.md](52-luoc-do-no-moi.md) (TKY-19).
 
 ## 2. Ánh xạ và bằng chứng
 

@@ -22,9 +22,11 @@ import (
 	"banhcuon/be/internal/middleware"
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/nguyenlieu"
+	"banhcuon/be/internal/nomoi"
 	"banhcuon/be/internal/platform/postgres"
 	"banhcuon/be/internal/taikhoan"
 	"banhcuon/be/internal/testhelper"
+	"banhcuon/be/internal/tongket"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
 )
@@ -89,6 +91,8 @@ func dung(t *testing.T) khung {
 	khoanchi.Routes(r, khoanchi.NewService(pool))
 	ket.Routes(r, ket.NewService(pool))
 	nguyenlieu.Routes(r, nguyenlieu.NewService(pool)) // KC-06: cửa sổ lượng cùng máy chủ test
+	nomoi.Routes(r, nomoi.NewService(pool))           // TKY-19: mua nợ rồi trả phải ra cùng két và cùng lãi
+	tongket.Routes(r, tongket.NewService(pool))
 	srv := httptest.NewServer(r)
 	t.Cleanup(srv.Close)
 

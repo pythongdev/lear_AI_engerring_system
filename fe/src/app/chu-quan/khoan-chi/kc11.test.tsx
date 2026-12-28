@@ -48,7 +48,7 @@ const so: K["SupplyItem"][] = [
   thu(8, "Hành khô", null, "0", "0", "0", { status: "out_by_ledger", usage_days: 0, used_in_window: "0", days_left: null }),
   thu(7, "Bột gạo", "kg", "20", "7", "13", { status: "ready", usage_days: 2, used_in_window: "7", days_left: "3.7" }),
 ];
-const ds: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [], total_vnd: 200000, day_totals: [],
+const ds: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [], credit_total_vnd: 0, total_vnd: 200000, day_totals: [],
   category_totals: [{ expense_category_id: 3, total_vnd: 200000 }], item_totals: [{ expense_item_id: 31, total_vnd: 200000, last_paid_date: "2026-10-18" }] };
 const dong = (id: number, ngay: string, kind: "purchased" | "used", measure: string): K["SupplyDayEntry"] => ({
   supply_day_entry_id: id, supply_item_id: 7, entry_date: ngay, kind, measure, person_id: 1, person_name: "Hoa", created_at: `${ngay}T01:00:00Z` });

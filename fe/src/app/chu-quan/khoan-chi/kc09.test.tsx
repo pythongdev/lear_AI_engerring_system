@@ -31,7 +31,7 @@ const loai: K["ExpenseCategory"][] = [
   { expense_category_id: 1, name: "Marketing", paid_from_till: false, tracks_supply: false, billed_monthly: false, last_paid_date: "2026-10-19", items: [] },
 ];
 const chi = (p: Partial<K["Expense"]> & Pick<K["Expense"], "expense_id" | "expense_category_id" | "amount_vnd" | "paid_date">): K["Expense"] => ({
-  category_name: p.expense_category_id === 2 ? "Điện" : "Marketing", paid_from_till: p.expense_category_id === 2, received_date: null, bill_month: null, spread_days: 1,
+  category_name: p.expense_category_id === 2 ? "Điện" : "Marketing", paid_from_till: p.expense_category_id === 2, received_date: null, bill_month: null, spread_days: 1, supplier_id: null, supplier_name: null, document_no: null, on_credit: false,
   person_id: 1, person_name: "Hoa", created_at: `${p.paid_date}T01:00:00Z`, expense_item_id: null, item_name: null, ...p,
 });
 const e11 = chi({ expense_id: 11, expense_category_id: 2, expense_item_id: 21, item_name: "Hoá đơn tháng 10", amount_vnd: 100000, paid_date: "2026-10-19" });
@@ -39,13 +39,13 @@ const e12 = chi({ expense_id: 12, expense_category_id: 1, amount_vnd: 50000, pai
 const e9 = chi({ expense_id: 9, expense_category_id: 2, amount_vnd: 125000, paid_date: "2026-10-18" });
 // Tổng backend khác phép cộng: ngày 19 là 150.000 nếu cộng, backend nói 777.777.
 const ds: K["Expenses"] = {
-  from: "2026-10-18", to: "2026-10-19", expenses: [e9, e11, e12], total_vnd: 987654,
+  from: "2026-10-18", to: "2026-10-19", expenses: [e9, e11, e12], credit_total_vnd: 0, total_vnd: 987654,
   day_totals: [{ paid_date: "2026-10-19", expense_count: 2, total_vnd: 777777 }, { paid_date: "2026-10-18", expense_count: 1, total_vnd: 333333 }],
   category_totals: [{ expense_category_id: 2, total_vnd: 555555 }, { expense_category_id: 1, total_vnd: 50000 }],
   item_totals: [{ expense_item_id: 21, total_vnd: 444444, last_paid_date: "2026-10-19" }],
 };
 const lichSu22: K["Expenses"] = {
-  from: "2026-08-26", to: "2026-09-01", total_vnd: 500000,
+  from: "2026-08-26", to: "2026-09-01", credit_total_vnd: 0, total_vnd: 500000,
   expenses: [chi({ expense_id: 31, expense_category_id: 2, expense_item_id: 22, item_name: "Sửa đồng hồ", amount_vnd: 200000, paid_date: "2026-08-28", person_name: "Lan" }),
     chi({ expense_id: 32, expense_category_id: 2, expense_item_id: 22, item_name: "Sửa đồng hồ", amount_vnd: 300000, paid_date: "2026-09-01" })],
   day_totals: [{ paid_date: "2026-09-01", expense_count: 1, total_vnd: 300000 }, { paid_date: "2026-08-28", expense_count: 1, total_vnd: 200000 }],
@@ -91,7 +91,7 @@ describe("KC-09 — Sổ khoản chi theo ngày", () => {
     expect(so.contains(bang)).toBe(true);
   });
   it("tập rỗng hiện một dòng trống, không dòng 0 đ", async () => {
-    mo({ doc: () => ({ status: 200, body: { ...ds, expenses: [], total_vnd: 0, day_totals: [], category_totals: [], item_totals: [] } }) });
+    mo({ doc: () => ({ status: 200, body: { ...ds, expenses: [], credit_total_vnd: 0, total_vnd: 0, day_totals: [], category_totals: [], item_totals: [] } }) });
     const bang = await screen.findByRole("table", { name: "Tổng chi theo ngày" });
     await within(bang).findByText("Không có khoản chi trong phạm vi này.");
     expect(within(bang).queryByText("0 đ")).toBeNull();
@@ -225,7 +225,7 @@ describe("KC-09 — lịch sử chi riêng của khoản con", () => {
     expect((within(ls).getByLabelText("Đến ngày") as HTMLInputElement).value).toBe("2026-09-01");
   });
   it("khoản con chưa chi lần nào không gọi lịch sử; rỗng và lỗi đọc là hai câu khác nhau", async () => {
-    const g = mo({ lichSu: (x) => x.query.get("from") === "2026-08-26" ? { status: 200, body: { ...lichSu22, expenses: [], total_vnd: 0, day_totals: [] } } : { status: 500, body: { code: "internal" } } });
+    const g = mo({ lichSu: (x) => x.query.get("from") === "2026-08-26" ? { status: 200, body: { ...lichSu22, expenses: [], credit_total_vnd: 0, total_vnd: 0, day_totals: [] } } : { status: 500, body: { code: "internal" } } });
     const chua = await moLichSu("Dây điện mới");
     expect(within(chua).getByText("Khoản con này chưa có lần chi nào.")).toBeTruthy();
     expect(docLichSu(g)).toHaveLength(0);
@@ -238,7 +238,7 @@ describe("KC-09 — lịch sử chi riêng của khoản con", () => {
     expect(within(ls).queryByText("Chưa có lần chi nào trong khoảng ngày đã chọn.")).toBeNull();
   });
   it("xoá một khoản thì đọc lại sổ, bảng ngày và lịch sử đang mở; chi tiết vẫn mở", async () => {
-    const sau: K["Expenses"] = { ...ds, expenses: [e9, e11], total_vnd: 111111, day_totals: [{ paid_date: "2026-10-19", expense_count: 1, total_vnd: 222222 }, { paid_date: "2026-10-18", expense_count: 1, total_vnd: 333333 }] };
+    const sau: K["Expenses"] = { ...ds, expenses: [e9, e11], credit_total_vnd: 0, total_vnd: 111111, day_totals: [{ paid_date: "2026-10-19", expense_count: 1, total_vnd: 222222 }, { paid_date: "2026-10-18", expense_count: 1, total_vnd: 333333 }] };
     const g = mo({ doc: (_x, lan) => ({ status: 200, body: lan === 0 ? ds : sau }) });
     const ls = await moLichSu("Sửa đồng hồ");
     await waitFor(() => expect(docLichSu(g)).toHaveLength(1));

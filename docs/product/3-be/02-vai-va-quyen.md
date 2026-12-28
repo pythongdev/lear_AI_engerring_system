@@ -169,6 +169,11 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `ghinhanh/ghi_am` | `chu_quan` | ADR-167 điểm 2; QLN-08; gắn một tệp ghi âm vào ghi chú chưa xong, chưa ẩn; chỉ thêm, tệp trong kho chung |
 | `baihoc/them` | `chu_quan` | ADR-186 điểm 9; TKY-13; chủ quán ghi việc đem thử, ngày bắt đầu do database quyết, có dấu lần gửi |
 | `baihoc/an` | `chu_quan` | ADR-186 điểm 9; TKY-13; ẩn một việc, có vết, không xoá |
+| `nomoi/them_moi` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; thêm mối hàng |
+| `nomoi/sua_moi` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; đổi tên mối, có vết |
+| `nomoi/an_moi` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; ẩn mối đã hết nợ và mở lại mối đã ẩn, có vết |
+| `nomoi/tra_no` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; ghi một lần trả nợ, từ két hay tiền riêng |
+| `nomoi/xoa_tra_no` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; xoá mềm một lần trả ghi sai, có vết |
 | `dinhky/them` | `chu_quan` | ADR-187 điểm 6; TKY-20; tên việc và khoảng cách ngày, không có việc nào có sẵn |
 | `dinhky/sua` | `chu_quan` | ADR-187 điểm 6; TKY-20; đổi tên, đổi khoảng cách, có vết |
 | `dinhky/an` | `chu_quan` | ADR-187 điểm 6; TKY-20; ẩn có vết, không xoá |
@@ -196,6 +201,8 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `GET /owner-periods/fixes` | `chu_quan` | ADR-186 điểm 7; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner`; không mang tên người |
 | `GET /owner-periods/expansion` | `chu_quan` | ADR-186 điểm 6, 7; TKY-15; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc mức mỗi giờ, chỉ trả mức cao nhất, không tên người |
 | `GET /improvement-trials` | `chu_quan` | ADR-186 điểm 9; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
+| `GET /suppliers` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
+| `GET /suppliers/{supplier_id}/ledger` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
 | `GET /recurring-tasks` | `chu_quan` | ADR-187 điểm 6; TKY-20; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
 | `hoptin/quay_gui` | `quay` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
 | `hoptin/gui_ve_quay` | `nguoi_quan` | ADR-137 điểm 4 · 5; CHAT-13; gọi cửa ghi nội bộ theo khuôn ADR-097 |
@@ -276,6 +283,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `tongquan/khai_nguoi` | `quay` | `shop-facts.md` §8.6 hàng 6 — POS khai và cập nhật số người thực tế đang làm (lời đóng U-060); ADR-121 điểm 2 (T-197, 2026-10-19) |
 | `khoanchi/ghi` | `chu_quan` | `shop-facts.md` §8.10 — lời đóng U-095 (2026-10-15): chỉ chủ quán ghi khoản chi; phiếu P3A-01 |
 | `khoanchi/sua` | `chu_quan` | `shop-facts.md` §8.10 — lời đóng U-095 (2026-10-15): chỉ chủ quán ghi khoản chi; phiếu P3A-01; gồm cả tháng hoá đơn và số ngày chia, đổi được sau đối soát (ADR-182 điểm 7) |
+| `khoanchi/sua_mua_hang` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; đổi mối, số chứng từ, cờ mua nợ, có vết |
 | `khoanchi/sua_loai` | `chu_quan` | Chủ repo 2026-10-24, T-248: danh mục khoản con, đổi tên và xoá mềm có lý do. |
 | `khoanchi/xoa_danh_muc` | `chu_quan` | Chủ repo 2026-10-24, T-248: danh mục khoản con, đổi tên và xoá mềm có lý do. |
 | `khoanchi/them_khoan_con` | `chu_quan` | Chủ repo 2026-10-24, T-248: danh mục khoản con, đổi tên và xoá mềm có lý do. |

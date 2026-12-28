@@ -20,13 +20,14 @@ import { useNguyenLieu, useSoCacNguyenLieu, useSoNguyenLieu, useDatDonVi, useGhi
   loiNguyenLieu, oLoiNguyenLieu, type KieuNguyenLieu } from "./du-lieu-nguyen-lieu";
 import { useDatTiLeKho, loiKho } from "./du-lieu-kho";
 import { useXepNguyenLieu, useDungLaiKhoanCon, useChuyenMucKhoanCon } from "./du-lieu-khoan-chi";
+import { CacOMuaHang, CHON_MOI, FormMuaHang, NoMoi, oMuaHang, thieuMoi } from "./no-moi";
 import "./khoan-chi.css";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { DongDanhSachDiDong, useDuoiSm } from "@/components/shared/dong-danh-sach-di-dong";
 
 const loi = { loi: loiKhoanChi, oLoi: oLoiKhoanChi };
 const them = z.object({ name: chuMenu, paid_from_till: z.enum(["ket", "rieng"], { error: "Chọn nguồn tiền." }), tracks_supply: z.enum(["co", "khong"], { error: "Chọn có theo dõi lượng hay không." }), billed_monthly: z.enum(["co", "khong"]) });
-const ghi = z.object({ expense_category_id: soMenu, expense_item_id: z.string(), amount_vnd: soMenu, paid_date: chuMenu, received_date: z.string(), bill_month: z.string(), spread_days: z.string(), reason: z.string() });
+const ghi = z.object({ expense_category_id: soMenu, expense_item_id: z.string(), amount_vnd: soMenu, paid_date: chuMenu, received_date: z.string(), bill_month: z.string(), spread_days: z.string(), ...oMuaHang, reason: z.string() });
 const sua = ghi.extend({ reason: chuMenu });
 const doiTen = z.object({ name: chuMenu, reason: chuMenu });
 const lyDo = z.object({ reason: chuMenu });
@@ -44,7 +45,7 @@ type Con = KieuKhoanChi["ExpenseItem"];
 type DuLieu = KieuKhoanChi["Expenses"];
 type NguyenLieu = KieuNguyenLieu["SupplyItem"];
 type DongSo = KieuNguyenLieu["SupplyDayEntry"];
-type Mo = { kind: "tao"; category?: number; item?: number } | { kind: "sua"; entry: Khoan } | { kind: "them-loai" } |
+type Mo = { kind: "tao"; category?: number; item?: number } | { kind: "sua" | "mua-hang"; entry: Khoan } | { kind: "them-loai" } |
   { kind: "them-con" | "theo-thang"; category: Loai } | { kind: "ten-loai"; category: Loai } | { kind: "ten-con"; item: Con } |
   { kind: "xoa-loai"; category: Loai } | { kind: "xoa-con"; item: Con } | { kind: "xoa-chi"; entry: Khoan } |
   { kind: "ghi-luong" | "dat-don-vi" | "dat-ti-le" | "chuyen-muc" | "xep-muc" | "dung-lai"; supply: NguyenLieu } |
@@ -52,6 +53,8 @@ type Mo = { kind: "tao"; category?: number; item?: number } | { kind: "sua"; ent
 const tien = new Intl.NumberFormat("vi-VN");
 const money = (n: number) => `${tien.format(n)} đ`;
 const nguonTien = (ket: boolean) => ket ? "Trả từ két" : "Tiền riêng";
+const nguonKhoan = (k: Khoan) => k.on_credit ? "Mua nợ" : nguonTien(k.paid_from_till);
+const muaCua = (k: Khoan) => [k.supplier_name, k.document_no && `chứng từ ${k.document_no}`].filter(Boolean).map((s) => ` · ${s}`).join("");
 const thangCua = (s: string) => { const [y, m] = s.split("-"); return `${m}/${y}`; };
 const THANG = /^[0-9]{4}-(0[1-9]|1[0-2])$/;
 const cachChia = (k: Khoan) => k.bill_month ? ` · hoá đơn tháng ${thangCua(k.bill_month)}` : k.spread_days > 1 ? ` · chia ${k.spread_days} ngày` : "";
@@ -89,7 +92,7 @@ function baMuoiNgayCuoi(s: string) {
   date.setUTCDate(date.getUTCDate() - 29);
   return date.toISOString().slice(0, 10);
 }
-const title = (m: Mo) => m.kind === "xoa-con" && m.item.supply_item_id ? "Ngừng dùng" : ({ tao: "Ghi khoản chi", sua: "Sửa khoản chi", "them-loai": "Thêm mục chi", "them-con": "Thêm khoản con", "theo-thang": "Trả theo tháng", "ten-loai": "Sửa mục chi", "ten-con": "Sửa khoản con", "xoa-loai": "Xoá mục chi", "xoa-con": "Xoá khoản con", "xoa-chi": "Xoá khoản chi", "ghi-luong": "Ghi lượng", "sua-luong": "Sửa con số", "dat-don-vi": "Đặt đơn vị", "dat-ti-le": "Đặt tỉ lệ nhắc", "chuyen-muc": "Chuyển mục", "xep-muc": "Xếp vào mục", "dung-lai": "Dùng lại" })[m.kind];
+const title = (m: Mo) => m.kind === "xoa-con" && m.item.supply_item_id ? "Ngừng dùng" : ({ tao: "Ghi khoản chi", sua: "Sửa khoản chi", "them-loai": "Thêm mục chi", "them-con": "Thêm khoản con", "theo-thang": "Trả theo tháng", "ten-loai": "Sửa mục chi", "ten-con": "Sửa khoản con", "xoa-loai": "Xoá mục chi", "xoa-con": "Xoá khoản con", "xoa-chi": "Xoá khoản chi", "mua-hang": "Mối và chứng từ", "ghi-luong": "Ghi lượng", "sua-luong": "Sửa con số", "dat-don-vi": "Đặt đơn vị", "dat-ti-le": "Đặt tỉ lệ nhắc", "chuyen-muc": "Chuyển mục", "xep-muc": "Xếp vào mục", "dung-lai": "Dùng lại" })[m.kind];
 
 function ThemLoai({ loai, bao, dong }: { loai: Loai[]; bao: (s: string) => void; dong: () => void }) {
   const luu = useThemLoaiChi();
@@ -127,6 +130,7 @@ function FormKhoan({ khoan, category, item, loai, dong, bao }: { khoan?: Khoan; 
   const oThang = (l: number) => !!loai.find((x) => x.expense_category_id === l)?.billed_monthly || (!!khoan?.bill_month && khoan.expense_category_id === l);
   const id = useId();
   const form = useForm<z.infer<typeof sua>>({ resolver: zodResolver((khoan ? sua : ghi).superRefine((value, ctx) => {
+    if (!khoan && !oThang(value.expense_category_id) && thieuMoi(value)) ctx.addIssue({ code: "custom", path: ["supplier_id"], message: CHON_MOI });
     if (!khoan && !value.expense_item_id && (loai.find((l) => l.expense_category_id === value.expense_category_id)?.items?.length ?? 0) > 0) {
       ctx.addIssue({ code: "custom", path: ["expense_item_id"], message: "Chọn nguyên liệu / sản phẩm." });
     }
@@ -141,7 +145,7 @@ function FormKhoan({ khoan, category, item, loai, dong, bao }: { khoan?: Khoan; 
     }
   })), defaultValues: {
     expense_category_id: khoan?.expense_category_id ?? category, expense_item_id: String(khoan?.expense_item_id ?? item ?? ""), amount_vnd: khoan?.amount_vnd, paid_date: khoan?.paid_date ?? "", received_date: khoan?.received_date ?? "", bill_month: khoan?.bill_month?.slice(0, 7) ?? "",
-    spread_days: khoan && khoan.spread_days > 1 ? String(khoan.spread_days) : "", reason: "",
+    spread_days: khoan && khoan.spread_days > 1 ? String(khoan.spread_days) : "", supplier_id: "", document_no: "", tra: "ngay", reason: "",
   } });
   // The selected category controls the item menu; changing it clears the old association.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -150,8 +154,8 @@ function FormKhoan({ khoan, category, item, loai, dong, bao }: { khoan?: Khoan; 
   const items = selectedLoai?.items ?? [];
   const dateError = form.formState.errors.paid_date?.message;
   return <FormMenu {...loi} form={form} ten={khoan ? "Sửa khoản chi" : "Ghi khoản chi"} nut="Lưu khoản chi"
-    cacO={["expense_category_id", "expense_item_id", "amount_vnd", "paid_date", "received_date", "bill_month", "spread_days", "reason"]} dong={dong}
-    gui={async ({ reason, expense_item_id, received_date, bill_month, spread_days, ...body }) => {
+    cacO={["expense_category_id", "expense_item_id", "amount_vnd", "paid_date", "received_date", "bill_month", "spread_days", "supplier_id", "document_no", "reason"]} dong={dong}
+    gui={async ({ reason, expense_item_id, received_date, bill_month, spread_days, supplier_id, document_no, tra, ...body }) => {
       const coThang = oThang(body.expense_category_id);
       const thangMoi = coThang && bill_month ? `${bill_month}-01` : null, chiaMoi = !coThang && !selectedLoai?.tracks_supply && spread_days.trim() ? Number(spread_days) : 1;
       const doiThang = thangMoi !== (khoan?.bill_month ?? null), doiChiaNgay = chiaMoi !== (khoan?.spread_days ?? 1);
@@ -160,7 +164,7 @@ function FormKhoan({ khoan, category, item, loai, dong, bao }: { khoan?: Khoan; 
         && expense_item_id === String(khoan.expense_item_id ?? "") && received_date === (khoan.received_date ?? "")) return doiChia.mutateAsync({ bill_month: thangMoi, spread_days: chiaMoi, reason });
       const data = { ...body, ...(expense_item_id ? { expense_item_id: Number(expense_item_id) } : khoan ? { expense_item_id: null } : {}), ...(selectedLoai?.tracks_supply && received_date ? { received_date } : {}),
         ...(doiThang ? { bill_month: thangMoi } : {}), ...(doiChiaNgay ? { spread_days: chiaMoi } : {}) };
-      const r = await (khoan ? doi.mutateAsync({ ...data, reason }) : tao.mutateAsync(data));
+      const r = await (khoan ? doi.mutateAsync({ ...data, reason }) : tao.mutateAsync({ ...data, ...(supplier_id ? { supplier_id: Number(supplier_id) } : {}), ...(document_no ? { document_no } : {}), ...(!coThang && tra === "no" ? { on_credit: true } : {}) }));
       return r;
     }} daLuu={() => { bao(khoan ? "Đã sửa khoản chi." : "Đã ghi khoản chi."); dong(); }}>
     <Field data-invalid={!!form.formState.errors.expense_category_id}><FieldLabel htmlFor={`${id}-loai`}>Loại chi</FieldLabel>
@@ -177,7 +181,8 @@ function FormKhoan({ khoan, category, item, loai, dong, bao }: { khoan?: Khoan; 
     {selectedLoai && (oThang(selected)
       ? <OPhu form={form} o="bill_month" id={`${id}-thang`} nhan="Hoá đơn của tháng" type="month" giai="Tháng dùng, không phải tháng trả tiền. Khoản này chia đều cho từng ngày của tháng ấy." />
       : !selectedLoai.tracks_supply && <OPhu form={form} o="spread_days" id={`${id}-chia`} nhan="Chia mấy ngày" type="text" giai="Để trống là tính hết vào ngày chi. Chia 30 thì mỗi ngày trừ một phần, kể từ ngày chi." />)}
-    {selectedLoai && <p className="kc-muted">Nguồn tiền: {nguonTien(selectedLoai.paid_from_till)}</p>}
+    {!khoan && <CacOMuaHang form={form} theoThang={oThang(selected)} />}
+    {selectedLoai && (khoan ? !khoan.on_credit : oThang(selected) || form.watch("tra") !== "no") && <p className="kc-muted">Nguồn tiền: {nguonTien(selectedLoai.paid_from_till)}</p>}
     {khoan && <OMenu form={form} o="reason" nhan="Lý do" />}
   </FormMenu>;
 }
@@ -594,7 +599,7 @@ export function TrangKhoanChi() {
   const grouped = theoNgay(query.data?.expenses ?? []);
   const duoiSm = useDuoiSm();
   // Phần thân danh sách khoản trong một ngày, dùng chung cho dòng bảng và dòng danh sách điện thoại (T-421).
-  const khoanTrongNgay = (entries: Khoan[]) => <ul className="kc-day-list">{entries.map((k) => <li key={k.expense_id}><strong>{k.category_name}: {k.item_name || "Chưa chọn khoản con"}</strong> <span className={`kc-badge${k.paid_from_till ? "" : " kc-personal"}`}>{nguonTien(k.paid_from_till)}</span> <span>{money(k.amount_vnd)}{cachChia(k)}</span> <span>· </span><span>{k.person_name}</span><span className="kc-actions"><Button variant="outline" aria-label={`Sửa ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "sua", entry: k })}>Sửa</Button><Button variant="outline" className="kc-danger" aria-label={`Xoá ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "xoa-chi", entry: k })}>Xoá</Button></span></li>)}</ul>;
+  const khoanTrongNgay = (entries: Khoan[]) => <ul className="kc-day-list">{entries.map((k) => <li key={k.expense_id}><strong>{k.category_name}: {k.item_name || "Chưa chọn khoản con"}</strong> <span className={`kc-badge${k.paid_from_till ? "" : " kc-personal"}`}>{nguonKhoan(k)}</span> <span>{money(k.amount_vnd)}{cachChia(k)}{muaCua(k)}</span> <span>· </span><span>{k.person_name}</span><span className="kc-actions"><Button variant="outline" aria-label={`Sửa ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "sua", entry: k })}>Sửa</Button><Button variant="outline" aria-label={`Mối và chứng từ của ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "mua-hang", entry: k })}>Mối, chứng từ</Button><Button variant="outline" className="kc-danger" aria-label={`Xoá ${k.item_name || k.category_name} ngày ${ngay(k.paid_date)}`} onClick={() => open({ kind: "xoa-chi", entry: k })}>Xoá</Button></span></li>)}</ul>;
   return <div className="kc-page">
     <header className="kc-row kc-header"><div><p className="kc-eyebrow">HÀNG &amp; TIỀN</p><h1 ref={heading} tabIndex={-1}>Khoản chi</h1><p className="kc-muted">Theo dõi từng khoản, rõ từng nguồn tiền.</p></div><div className="kc-actions"><Button variant="outline" onClick={() => open({ kind: "them-loai" })}>＋ Thêm mục chi</Button><Button disabled={!categories.length} onClick={() => open({ kind: "tao" })}>Ghi khoản chi</Button></div></header>
     <section className="kc-period" aria-label="Tổng tiền theo khoảng ngày">
@@ -604,7 +609,8 @@ export function TrangKhoanChi() {
         dangChon={days > 0 ? String(days) : null} bienTheChon="outline"
         chon={(ma) => { if (!to) return; const n = Number(ma); const d = new Date(`${to}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - n + 1); loc({ tu: d.toISOString().slice(0, 10), den: to }); }} />
     </section>
-    <section className="kc-overview" aria-label="Tổng chi trong kỳ"><small>Tổng chi trong kỳ</small><strong>{query.data ? money(query.data.total_vnd) : "—"}</strong><small>{query.data ? `${query.data.expenses.length} khoản chi theo bộ lọc` : "Đang chờ dữ liệu"}</small></section>
+    <section className="kc-overview" aria-label="Tổng chi trong kỳ"><small>Tổng chi trong kỳ</small><strong>{query.data ? money(query.data.total_vnd) : "—"}</strong><small>{query.data ? `${query.data.expenses.length} khoản chi theo bộ lọc${query.data.credit_total_vnd > 0 ? `, trong đó mua nợ ${money(query.data.credit_total_vnd)}` : ""}` : "Đang chờ dữ liệu"}</small></section>
+    <NoMoi />
     <section className="kc-categories" aria-label="Loại chi"><div className="kc-row"><div><h2>Mục chi &amp; sản phẩm</h2><p className="kc-muted">Chọn từng nguyên liệu hoặc sản phẩm khi ghi khoản chi.</p></div><Button variant="outline" disabled={loai.isFetching} onClick={() => void loai.refetch()}>Đọc lại loại chi</Button></div><TrangThai query={loai} ten="loại chi" daGhi={bao.startsWith("Đã ")} />
       {loai.data && (categories.length ? <div className="kc-category-list" role="list" aria-label="Danh sách loại chi">{categories.map((l) => <div role="listitem" key={l.expense_category_id}><MucChi category={l} data={query.data} from={from} to={to} selectedCategory={params.get("loai")} source={params.get("nguon")} mo={open} deepLinkItemId={deepLink?.categoryId === l.expense_category_id ? deepLink.itemId : null} /></div>)}</div> : <p>Chưa có loại chi nào.</p>)}
       {chuaXep.length > 0 && <section className="kc-supply-group" aria-labelledby={`${id}-unlinked`}><h3 id={`${id}-unlinked`}>Nguyên liệu chưa xếp mục</h3><ul>{chuaXep.map((s) => <li key={s.supply_item_id}><span>{s.name}{s.purchase_unit ? ` · ${s.purchase_unit}` : ""}</span><Button variant="outline" aria-label={`Xếp ${s.name} vào mục`} onClick={() => open({ kind: "xep-muc", supply: s })}>Xếp vào mục</Button></li>)}</ul></section>}
@@ -613,7 +619,7 @@ export function TrangKhoanChi() {
     <section className="kc-filter" aria-label="Bộ lọc sổ khoản chi"><div className="kc-row kc-section-head"><h2>Sổ khoản chi</h2><Button variant="outline" aria-expanded={filtersOpen} aria-controls={`${id}-filters`} onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? "Ẩn" : "Hiện"}</Button></div>
       <div id={`${id}-filters`} className="kc-filter-body" hidden={!filtersOpen}>
       {(params.get("tu") === null || params.get("den") === null) && <><TrangThai query={tongQuan} ten="ngày bán" />{tongQuan.isError && <Button variant="outline" onClick={() => void tongQuan.refetch()}>Đọc lại ngày bán</Button>}</>}
-      <div className="kc-filters">{fields.map((f) => { const error = query.error?.kind === "rejected" && query.error.field === f.field ? loiKhoanChi(query.error) : undefined; const props = { id: `${id}-${f.key}`, value: f.value ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => loc({ [f.key]: e.target.value }), "aria-invalid": !!error, "aria-describedby": error ? `${id}-${f.key}-loi` : undefined }; return <Field key={f.key} data-invalid={!!error}><FieldLabel htmlFor={props.id}>{f.label}</FieldLabel>{f.key === "tu" || f.key === "den" ? <Input {...props} type="date" /> : <select {...props}><option value="">Tất cả</option>{f.key === "loai" ? categories.map((l) => <option key={l.expense_category_id} value={l.expense_category_id}>{l.name}</option>) : <><option value="ket">Trả từ két</option><option value="rieng">Tiền riêng</option></>}</select>}{error && <FieldError id={`${id}-${f.key}-loi`}>{error}</FieldError>}</Field>; })}</div>
+      <div className="kc-filters">{fields.map((f) => { const error = query.error?.kind === "rejected" && query.error.field === f.field ? loiKhoanChi(query.error) : undefined; const props = { id: `${id}-${f.key}`, value: f.value ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => loc({ [f.key]: e.target.value }), "aria-invalid": !!error, "aria-describedby": error ? `${id}-${f.key}-loi` : undefined }; return <Field key={f.key} data-invalid={!!error}><FieldLabel htmlFor={props.id}>{f.label}</FieldLabel>{f.key === "tu" || f.key === "den" ? <Input {...props} type="date" /> : <select {...props}><option value="">Tất cả</option>{f.key === "loai" ? categories.map((l) => <option key={l.expense_category_id} value={l.expense_category_id}>{l.name}</option>) : <><option value="ket">Trả từ két</option><option value="rieng">Tiền riêng, mua nợ</option></>}</select>}{error && <FieldError id={`${id}-${f.key}-loi`}>{error}</FieldError>}</Field>; })}</div>
       {from !== undefined && to !== undefined && <TrangThai query={query} ten="khoản chi" daGhi={bao.startsWith("Đã ")} />}
       <div className="kc-actions"><Button variant="outline" onClick={() => loc({ tu: "", den: "", loai: "", nguon: "" })}>Đặt lại bộ lọc</Button>{from !== undefined && to !== undefined && <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>Đọc lại khoản chi</Button>}</div>
       {query.data && duoiSm && (query.data.day_totals.length ? <ul className="kc-mobile-list" aria-label="Tổng chi theo ngày">{query.data.day_totals.map((day) =>
@@ -712,6 +718,7 @@ function NoiDungHopThoai({ opened, categories, bao, dong, suaTien }: { opened: M
     case "dung-lai": return <FormDungLai supply={opened.supply} categories={categories} bao={bao} dong={dong} />;
     case "tao": return <FormKhoan category={opened.category} item={opened.item} loai={categories} dong={dong} bao={bao} />;
     case "sua": return <FormKhoan khoan={opened.entry} loai={categories} dong={dong} bao={bao} />;
+    case "mua-hang": return <FormMuaHang khoan={opened.entry} dong={dong} bao={bao} />;
     case "them-loai": return <ThemLoai loai={categories} dong={dong} bao={bao} />;
     case "theo-thang": return <FormTheoThang category={opened.category} dong={dong} bao={bao} />;
     case "them-con": return <ThemCon category={opened.category} dong={dong} bao={bao} />;

@@ -12,14 +12,14 @@ type Goi = { method: string; path: string; body: unknown };
 const muc = (id: number, name: string, p: Partial<K["ExpenseCategory"]> = {}): K["ExpenseCategory"] => ({ expense_category_id: id, name, paid_from_till: true, tracks_supply: false, billed_monthly: false, items: [], ...p });
 const cacMuc = [muc(1, "Điện", { billed_monthly: true }), muc(2, "Quảng cáo"), muc(3, "Rau", { tracks_supply: true })];
 const khoan = (p: Partial<K["Expense"]> = {}): K["Expense"] => ({ expense_id: 9, expense_category_id: 2, category_name: "Quảng cáo", paid_from_till: true, amount_vnd: 900000, paid_date: "2026-10-18",
-  received_date: null, bill_month: null, spread_days: 1, person_id: 1, person_name: "Hoa", created_at: "2026-10-18T01:00:00Z", ...p });
+  received_date: null, bill_month: null, spread_days: 1, supplier_id: null, supplier_name: null, document_no: null, on_credit: false, person_id: 1, person_name: "Hoa", created_at: "2026-10-18T01:00:00Z", ...p });
 function mo(k = khoan(), ghi: (g: Goi) => { status: number; body: unknown } = () => ({ status: 200, body: k })) {
   const goi: Goi[] = [];
   render(<ApiProvider fetch={async (req: Request) => {
     const chu = await req.text(), g = { method: req.method, path: new URL(req.url).pathname.replace(/^\/api/, ""), body: chu ? JSON.parse(chu) : undefined };
     goi.push(g);
     const doc: Record<string, unknown> = { "/owner-overview": { sale_date: "2026-10-19" }, "/expense-categories": { expense_categories: cacMuc }, "/supply-items": { supply_items: [] },
-      "/expenses": { from: "2026-10-19", to: "2026-10-19", expenses: [k], total_vnd: 1, day_totals: [] } };
+      "/expenses": { from: "2026-10-19", to: "2026-10-19", expenses: [k], credit_total_vnd: 0, total_vnd: 1, day_totals: [] } };
     const r = g.method === "GET" ? { status: 200, body: doc[g.path] } : ghi(g);
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   }}><Page /></ApiProvider>);

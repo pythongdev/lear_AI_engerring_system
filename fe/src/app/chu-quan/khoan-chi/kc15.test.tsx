@@ -42,13 +42,13 @@ const soTung: Record<string, K["SupplyItemDetail"]> = {
   9: { ...so[2], entries: [dong(5, 9, "2026-10-16", "used", "6")] },
 };
 const chi = (id: number, item: number, name: string, amt: number, paid: string, rec: string | null, who: string): K["Expense"] => ({
-  expense_id: id, expense_category_id: 3, category_name: "Nguyên liệu chính", paid_from_till: false, amount_vnd: amt, paid_date: paid, received_date: rec, bill_month: null, spread_days: 1,
+  expense_id: id, expense_category_id: 3, category_name: "Nguyên liệu chính", paid_from_till: false, amount_vnd: amt, paid_date: paid, received_date: rec, bill_month: null, spread_days: 1, supplier_id: null, supplier_name: null, document_no: null, on_credit: false,
   person_id: 1, person_name: who, created_at: `${paid}T01:00:00Z`, expense_item_id: item, item_name: name });
-const mua: K["Expenses"] = { from: "2026-09-19", to: "2026-10-18", total_vnd: 410000, day_totals: [], expenses: [
+const mua: K["Expenses"] = { from: "2026-09-19", to: "2026-10-18", credit_total_vnd: 0, total_vnd: 410000, day_totals: [], expenses: [
   chi(44, 31, "Bột gạo", 100000, "2026-10-10", "2026-10-09", "Hoa"), chi(43, 33, "Trứng", 60000, "2026-10-16", null, "Hoa"),
   chi(41, 31, "Bột gạo", 200000, "2026-10-18", "2026-10-17", "Hoa"), chi(42, 32, "Hành khô", 50000, "2026-10-18", "2026-10-17", "Lan"),
 ] };
-const ds: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [], total_vnd: 0, day_totals: [], category_totals: [], item_totals: [] };
+const ds: K["Expenses"] = { from: "2026-10-19", to: "2026-10-19", expenses: [], credit_total_vnd: 0, total_vnd: 0, day_totals: [], category_totals: [], item_totals: [] };
 
 function mo(opts: { chiTiet?: (id: string) => Tra; mua?: () => Tra } = {}) {
   const goi: GoiDen[] = [];

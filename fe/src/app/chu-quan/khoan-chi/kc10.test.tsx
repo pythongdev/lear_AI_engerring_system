@@ -37,19 +37,19 @@ const loai: K["ExpenseCategory"][] = [
   ] },
 ];
 const chi = (p: Partial<K["Expense"]> & Pick<K["Expense"], "expense_id" | "expense_category_id" | "amount_vnd" | "paid_date">): K["Expense"] => ({
-  category_name: p.expense_category_id === 2 ? "Điện" : "Nguyên liệu", paid_from_till: p.expense_category_id === 2, received_date: null, bill_month: null, spread_days: 1,
+  category_name: p.expense_category_id === 2 ? "Điện" : "Nguyên liệu", paid_from_till: p.expense_category_id === 2, received_date: null, bill_month: null, spread_days: 1, supplier_id: null, supplier_name: null, document_no: null, on_credit: false,
   person_id: 1, person_name: "Hoa", created_at: `${p.paid_date}T01:00:00Z`, expense_item_id: null, item_name: null, ...p,
 });
 const e11 = chi({ expense_id: 11, expense_category_id: 2, expense_item_id: 21, item_name: "Hoá đơn tháng 10", amount_vnd: 100000, paid_date: "2026-10-19" });
 const e40 = chi({ expense_id: 40, expense_category_id: 3, expense_item_id: 31, item_name: "Bột gạo", amount_vnd: 200000, paid_date: "2026-10-18", received_date: "2026-10-17" });
 const ds: K["Expenses"] = {
-  from: "2026-10-18", to: "2026-10-19", expenses: [e40, e11], total_vnd: 300000,
+  from: "2026-10-18", to: "2026-10-19", expenses: [e40, e11], credit_total_vnd: 0, total_vnd: 300000,
   day_totals: [{ paid_date: "2026-10-19", expense_count: 1, total_vnd: 100000 }, { paid_date: "2026-10-18", expense_count: 1, total_vnd: 200000 }],
   category_totals: [{ expense_category_id: 2, total_vnd: 100000 }, { expense_category_id: 3, total_vnd: 200000 }],
   item_totals: [{ expense_item_id: 21, total_vnd: 100000, last_paid_date: "2026-10-19" }, { expense_item_id: 31, total_vnd: 200000, last_paid_date: "2026-10-18" }],
 };
 const lichSu22: K["Expenses"] = {
-  from: "2026-08-26", to: "2026-09-01", total_vnd: 500000, day_totals: [],
+  from: "2026-08-26", to: "2026-09-01", credit_total_vnd: 0, total_vnd: 500000, day_totals: [],
   expenses: [chi({ expense_id: 51, expense_category_id: 2, expense_item_id: 22, item_name: "Sửa đồng hồ", amount_vnd: 200000, paid_date: "2026-08-28" }),
     chi({ expense_id: 52, expense_category_id: 2, expense_item_id: 22, item_name: "Sửa đồng hồ", amount_vnd: 300000, paid_date: "2026-09-01" })],
 };

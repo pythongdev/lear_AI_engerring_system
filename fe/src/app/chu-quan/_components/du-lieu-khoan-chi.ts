@@ -48,7 +48,7 @@ function useGhi<B, R>(gui: (body: B) => Promise<ApiResult<R>>, key: string) {
   return useMutation({ mutationKey: ["expense-write"], mutationFn: gui, retry: false, onSuccess: async (r) => {
     if (r.ok) {
       await Promise.all([qc.invalidateQueries({ queryKey: [key] }), qc.invalidateQueries({ queryKey: [key === "expenses" ? "expense-categories" : "expenses"] }), qc.invalidateQueries({ queryKey: ["supply-items"] }),
-        ...["day-profit", "monthly-expenses"].map((k) => qc.invalidateQueries({ queryKey: [k] }))]);
+        ...["day-profit", "monthly-expenses", "suppliers", "supplier-ledger"].map((k) => qc.invalidateQueries({ queryKey: [k] }))]);
     }
     else if (r.failure.kind === "rejected") {
       if (r.failure.code === "expense_category_not_found" || r.failure.code === "expense_item_not_found") await qc.invalidateQueries({ queryKey: ["expense-categories"] });
@@ -143,6 +143,8 @@ export function loiKhoanChi(f: ApiFailure) {
     case "supply_item_not_found": return "Không tìm thấy nguyên liệu này. Đã yêu cầu đọc lại sổ.";
     case "expense_item_name_taken": return "Tên khoản con bị trùng trong mục. Hãy chọn tên khác.";
     case "supply_item_name_taken": return "Tên này đã có trong sổ nguyên liệu. Hãy chọn tên khác.";
+    case "supplier_not_found": return "Mối này không có hoặc đã ẩn. Đọc lại nợ mối rồi chọn lại.";
+    case "supplier_debt_overpaid": return "Tổng đã trả mối này sẽ nhiều hơn tổng đã mua nợ. Xem sổ của mối, kiểm lại số tiền hoặc xoá lần trả ghi nhầm.";
     case "expense_category_name_taken": return "Tên loại chi bị trùng. Hãy chọn tên khác.";
     case "expense_category_not_found": return "Không tìm thấy loại chi này. Đã yêu cầu đọc lại loại chi.";
     case "expense_not_found": return "Không tìm thấy khoản chi này. Đã yêu cầu đọc lại khoản chi.";
@@ -156,5 +158,5 @@ export function loiKhoanChi(f: ApiFailure) {
 export function oLoiKhoanChi(f: ApiFailure) {
   if (f.kind !== "rejected") return undefined;
   if (f.code === "sale_day_reconciled") return "paid_date";
-  return f.field ?? (f.code === "expense_category_name_taken" || f.code === "expense_item_name_taken" || f.code === "supply_item_name_taken" ? "name" : f.code === "expense_category_not_found" ? "expense_category_id" : undefined);
+  return f.field ?? (f.code === "expense_category_name_taken" || f.code === "expense_item_name_taken" || f.code === "supply_item_name_taken" ? "name" : f.code === "expense_category_not_found" ? "expense_category_id" : f.code === "supplier_not_found" ? "supplier_id" : f.code === "supplier_debt_overpaid" ? "amount_vnd" : undefined);
 }
