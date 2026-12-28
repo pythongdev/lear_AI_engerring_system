@@ -351,6 +351,8 @@ func xetLaiBaThang(thang [SoThangLai]khoangThang, ngay []DayProfit) (DkLai, erro
 	for ten := range vang {
 		out.MissingNames = append(out.MissingNames, ten)
 	}
+	// Không khoản tháng nào, hay có khoản mà hụt một tháng: mốc lãi đặt cho số đã trừ tiền nhà và công chủ quán, nên chưa kết luận được là đạt.
+	thieu = thieu || len(vang) > 0 || len(co) == 0
 	slices.Sort(out.DeductedNames)
 	slices.Sort(out.MissingNames)
 	switch {

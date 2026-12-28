@@ -50,15 +50,16 @@ function KyDaiHon({ period, ngay }: { period: "month" | "year"; ngay: string | u
       <div className="p-3"><p className="font-semibold">{KET[d.verdict]}.</p><p className={phu}>Đi từ việc rẻ và dễ bỏ nhất. Mỗi lần thử một việc, trong hai tuần.</p></div>
       <NamDieuKien d={d.conditions} luat={d.rules} dat={d.met_count!} />
       <GiaoHang x={d.options.delivery} /><BanThem x={d.options.add_on} /><ThemGio x={d.options.more_hours} />
-      <QuanHai x={d.options.second_shop} tru={d.conditions.profit.deducted_names} dat={d.met_count!} /></>}
+      <QuanHai x={d.options.second_shop} dat={d.met_count!} /></>}
   </KhoiKy>;
 }
 
 const ChuaDuThang = ({ d }: { d: MoRong }) => <p className="p-3">{d.ready_from === null || d.period.first_sale_date === null ? "Máy chưa có số nào."
   : `Cần ${so(d.rules.profit_months)} tháng trọn số liệu tính tới cuối kỳ này. Máy có số từ ${ngayDu(d.period.first_sale_date)}, nên từ ${ngayDu(d.ready_from)} phần này mới trả lời được.`} Cứ ghi đều mỗi ngày.</p>;
 
-/** Khoản tháng đã trừ vào lãi. Không khoản nào thì nói thẳng, vì lãi khi ấy cao hơn thật. */
-const cauTru = (ds: string[]) => ds.length ? `Lãi đã trừ ${noi(ds.map(thuong))}` : "Lãi chưa trừ khoản tháng nào, kể cả tiền nhà và công của bạn";
+/** Khoản tháng đã trừ đủ cả ba tháng. Không ghi khoản nào thì nói thẳng, vì lãi khi ấy cao hơn thật; có khoản mà hụt tháng thì câu *còn thiếu* đã nêu tên. */
+const cauTru = (l: K["ExpansionProfit"]) => l.deducted_names.length ? `Lãi đã trừ ${noi(l.deducted_names.map(thuong))}`
+  : l.missing_names.length ? "Chưa khoản trả theo tháng nào có số ở cả ba tháng" : "Chưa ghi khoản trả theo tháng nào, kể cả tiền nhà và công của bạn, nên lãi này cao hơn thật";
 const KHOAN = { supplies: "nguyên liệu", wages: "tiền công" };
 
 function NamDieuKien({ d, luat, dat }: { d: K["ExpansionConditions"]; luat: Luat; dat: number }) {
@@ -67,7 +68,7 @@ function NamDieuKien({ d, luat, dat }: { d: K["ExpansionConditions"]; luat: Luat
   const ds: { ten: string; tt: K["ExpansionStatus"]; so: string }[] = [
     { ten: `Kín bàn ít nhất ${so(luat.full_day_percent)}% số ngày`, tt: b.status, so: b.days === 0 ? "Chưa có ngày nào bán xong." : b.table_count === 0 ? "Những ngày ấy máy chưa có bàn nào."
       : cau(`${so(b.full_days)} trên ${so(b.days)} ngày có lúc cả ${so(b.table_count)} bàn cùng có khách`, b.unknown_days > 0 && `${so(b.unknown_days)} ngày không rõ giờ khách ngồi`) },
-    { ten: `Lãi từ ${so(luat.profit_percent)}%, ${so(luat.profit_months)} tháng liền`, tt: l.status, so: cau(hoa(noi(thang)), cauTru(l.deducted_names), thieu.length > 0 && `Còn tháng thiếu số: ${noi(thieu)}`) },
+    { ten: `Lãi từ ${so(luat.profit_percent)}%, ${so(luat.profit_months)} tháng liền`, tt: l.status, so: cau(hoa(noi(thang)), cauTru(l), thieu.length > 0 && `Còn tháng thiếu số: ${noi(thieu)}`) },
     { ten: `Cứ 10 ngày thì ${so(luat.smooth_of_ten)} ngày trơn tru`, tt: t.status, so: t.days === 0 ? "Chưa có ngày nào bán xong." : cau(`${so(t.smooth_days)} trên ${so(t.days)} ngày trơn tru`, t.incomplete_days > 0 && `${so(t.incomplete_days)} ngày chưa đủ số để xét`) },
     { ten: `Vắng một người vẫn ra món dưới ${so(luat.wait_minutes)} phút`, tt: v.status, so: v.short_handed_days === 0 ? "Kỳ này không ngày nào ghi là thiếu người nên chưa thử được."
       : v.peak_wait_minutes === null ? `${so(v.short_handed_days)} ngày thiếu người nhưng không đo được phút chờ.` : `${so(v.short_handed_days)} ngày thiếu người, khách chờ trung bình ${le(v.peak_wait_minutes)} phút giờ đông.` },
@@ -114,11 +115,11 @@ function ThemGio({ x }: { x: K["ExpansionMoreHours"] }) {
   ]} />;
 }
 
-function QuanHai({ x, tru, dat }: { x: K["ExpansionSecondShop"]; tru: string[]; dat: number }) {
+function QuanHai({ x, dat }: { x: K["ExpansionSecondShop"]; dat: number }) {
   const n = x.profit_per_day_vnd;
   return <Huong id="mr-hai" ma="QuanThuHai" ten="4. Mở quán thứ hai" tom={`Đạt ${so(dat)} trên 5 điều kiện`} dong={[
     ["Vì sao để cuối", "Tốn nhất và khó bỏ nhất. Chỗ vướng ở quán này sẽ theo sang quán kia."],
-    ["Máy tính được", n === null ? "Kỳ này còn khoản chưa có số nên chưa nói được quán lãi bao nhiêu một ngày." : `Quán này ${n < 0 ? "lỗ" : "lãi"} ${tien(Math.abs(n))} một ngày bán${x.profit_status === "final" ? "" : ", còn khoản tạm tính"}. ${cauTru(tru)}.`],
+    ["Máy tính được", n === null ? "Kỳ này còn khoản chưa có số nên chưa nói được quán lãi bao nhiêu một ngày." : `Quán này ${n < 0 ? "lỗ" : "lãi"} ${tien(Math.abs(n))} một ngày bán${x.profit_status === "final" ? "" : ", còn khoản tạm tính"}. Kỳ này đã trừ những khoản nào thì xem ở khối Nhìn chung.`],
     ["Máy không biết", "Tiền thuê, tiền sửa quán, số vốn, và ai trông được quán cũ thay bạn. Bạn cần có đủ bốn thứ này."],
   ]} />;
 }

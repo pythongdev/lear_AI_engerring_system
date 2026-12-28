@@ -44,6 +44,14 @@ describe(TEN, () => {
     expect(p.getByText("Chưa đủ số").className).not.toContain("success");
     expect(goi).toContain("/owner-periods/expansion?period=month&date=2026-10-16");
   });
+  it("A1: chưa trừ khoản tháng nào thì nói vì sao: chưa ghi, hay có ghi mà hụt tháng", async () => {
+    const voi = (missing_names: string[]) => mo({ conditions: { ...DK, profit: { ...DK.profit, deducted_names: [], missing_names, missing_codes: [] } } });
+    voi([]); let p = await moPhan("Năm điều kiện mở quán thứ hai");
+    expect(p.getByText(/Chưa ghi khoản trả theo tháng nào, kể cả tiền nhà và công của bạn, nên lãi này cao hơn thật\.$/)).toBeTruthy();
+    cleanup(); voi(["Tiền thuê nhà"]); p = await moPhan("Năm điều kiện mở quán thứ hai");
+    expect(p.getByText(/Chưa khoản trả theo tháng nào có số ở cả ba tháng\. Còn tháng thiếu số: tiền thuê nhà\.$/)).toBeTruthy();
+    expect(p.queryByText(/kể cả tiền nhà/)).toBeNull();
+  });
   it("A1: nhãn chỉ xanh khi backend nói đủ; câu trả lời theo verdict, không theo số đếm", async () => {
     mo(); let k = await khoi();
     expect((await k.findByText("Đạt 2/5")).className).not.toContain("success");
@@ -83,7 +91,7 @@ describe(TEN, () => {
     cleanup(); mo(); const g = await moPhan("3. Bán thêm giờ");
     expect(g.getByText(/từ 07:30 đông nhất, trung bình 14,2 đơn; nửa giờ từ 10:30 còn 3,1 đơn\. Kéo dài buổi sáng không đáng/)).toBeTruthy();
     cleanup(); mo(); const h = await moPhan("4. Mở quán thứ hai");
-    expect(h.getByText(/^Quán này lãi 712\.000.*một ngày bán, còn khoản tạm tính\. Lãi đã trừ tiền thuê nhà và công của chủ quán\.$/)).toBeTruthy();
+    expect(h.getByText(/^Quán này lãi 712\.000.*một ngày bán, còn khoản tạm tính\. Kỳ này đã trừ những khoản nào thì xem ở khối Nhìn chung\.$/)).toBeTruthy();
     expect(h.getByText(/^Tiền thuê, tiền sửa quán, số vốn, và ai trông/)).toBeTruthy();
     cleanup(); mo({ options: { ...LC, second_shop: { profit_per_day_vnd: null, profit_status: "missing" } } });
     expect((await moPhan("4. Mở quán thứ hai")).getByText(/^Kỳ này còn khoản chưa có số/)).toBeTruthy();

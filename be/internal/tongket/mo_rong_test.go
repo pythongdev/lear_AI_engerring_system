@@ -103,6 +103,12 @@ func TestI021_LaiBaThangLien(t *testing.T) {
 	}
 	ba := func(a, b, c DayProfit) []DayProfit { return []DayProfit{a, b, c} }
 	du := func(i int, lai int64) DayProfit { return ngay(i, lai, DaChot, khoanchi.DaGhiHoaDon) }
+	// boNha giữ nguyên lãi, chuyển tiền nhà sang một khoản chi khác.
+	boNha := func(d DayProfit) DayProfit {
+		d.Other = []KhoanNgay{{CategoryID: 9, CategoryName: "Xăng", AmountVnd: *d.thang[0].Day}}
+		d.thang = nil
+		return d
+	}
 	for _, c := range []struct {
 		ten       string
 		ds        []DayProfit
@@ -113,6 +119,9 @@ func TestI021_LaiBaThangLien(t *testing.T) {
 		{"một tháng dưới mốc", ba(du(0, 40), du(1, 19), du(2, 40)), MrChua, []string{"Tiền nhà"}, []string{}},
 		{"tháng cuối tạm lấy tiền nhà tháng trước", ba(du(0, 40), du(1, 40), ngay(2, 40, TamTinh, khoanchi.TamThangCu)), MrThieuSo, []string{}, []string{"Tiền nhà"}},
 		{"còn thiếu số nhưng đã có tháng chốt dưới mốc", ba(du(0, 10), du(1, 40), ngay(2, 40, TamTinh, khoanchi.TamThangCu)), MrChua, []string{}, []string{"Tiền nhà"}},
+		{"không có khoản tháng nào", ba(boNha(du(0, 40)), boNha(du(1, 40)), boNha(du(2, 40))), MrThieuSo, []string{}, []string{}},
+		{"tiền nhà chỉ có ở một tháng", ba(du(0, 40), boNha(du(1, 40)), boNha(du(2, 40))), MrThieuSo, []string{}, []string{"Tiền nhà"}},
+		{"không khoản tháng nào mà đã dưới mốc", ba(boNha(du(0, 40)), boNha(du(1, 10)), boNha(du(2, 40))), MrChua, []string{}, []string{}},
 		{"thiếu hẳn một tháng", []DayProfit{du(0, 40), du(2, 40)}, MrThieuSo, []string{}, []string{"Tiền nhà"}},
 	} {
 		g, err := xetLaiBaThang(thang, c.ds)

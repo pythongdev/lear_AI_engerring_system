@@ -384,7 +384,9 @@ tiền xăng không có nguồn từng chuyến nên câu nói rõ chưa gồm; 
 bán thêm món không nói lãi, vì máy chưa có giá vốn từng món.
 **Lỗi chạm phải và sửa ở đây:** từ lần gọi thứ sáu trên một kết nối, Postgres dùng kế hoạch chung không biết khoảng ngày; `DocDoiKy` của kỳ năm từ 0,5 giây thành hơn hai phút, nên khối vận hành, việc nên sửa và mở rộng trả 500. Mọi giao dịch đọc của gói nay lập kế hoạch riêng (`doc_theo_ky.go`), có test đếm số kế hoạch chung.
 Đo trên sổ thử 360 ngày bán, tám cửa của kỳ năm cùng lúc: 2,1–2,6 giây.
-A1, A2, A3 → `mo-rong.test.tsx` (6 test), `mo_rong_test.go`, `ky_dai_http_test.go`; ảnh thật 390 sáng, tối, 320, 1280 không tràn, điều khiển đủ 44 px. **Chưa duyệt.**
+A1, A2, A3 → `mo-rong.test.tsx` (6 test), `mo_rong_test.go`, `ky_dai_http_test.go`; ảnh thật 390 sáng, tối, 320, 1280 không tràn, điều khiển đủ 44 px.
+**Duyệt độc lập 2026-12-28** (subagent `duyet`, Opus, `2b9e458d..75165a20`, cùng TKY-18): nhập được sau khi sửa hai lỗi, đã sửa cùng ngày. Điều kiện lãi báo *Đạt* khi không tháng nào có khoản trả theo tháng, hay có khoản mà hụt tháng: nay là *chưa đủ số*, vì mốc 20% đặt cho số đã trừ tiền nhà và công chủ quán.
+Câu *chưa trừ khoản tháng nào* sai khi có khoản mà hụt tháng, và khi đem ba tháng trọn nói cho kỳ đang xem: nay tách hai câu, hướng quán thứ hai chỉ sang khối Nhìn chung. Test: `TestI021_LaiBaThangLien`, `mo-rong.test.tsx`.
 
 <a id="tky-16"></a>
 ## TKY-16 — Quản lý hôm nay chỉ còn một dòng về tuần, tháng
