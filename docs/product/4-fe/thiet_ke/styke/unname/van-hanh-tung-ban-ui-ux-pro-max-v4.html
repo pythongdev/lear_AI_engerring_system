@@ -298,6 +298,9 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 .ghi h2:first-child{margin-top:0}
 .ghi p+p{margin-top:8px}
 .ghi a{color:var(--brand-soft-foreground)}
+.ma{white-space:nowrap}
+/* Màn rộng: điện thoại vừa khung nhìn và đứng yên, vừa đọc vừa bấm thử được. */
+@media (min-width:800px){.hai>.may{position:sticky;top:16px;height:min(844px,calc(100dvh - 32px));min-height:560px}}
 .ghi ul.dau-cham{padding-left:20px;list-style:disc}
 .ghi ul.dau-cham li{margin:4px 0}
 .so-sanh{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
@@ -331,6 +334,13 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
   <div class="hai">
     <div class="may" id="may-quan" aria-label="Điện thoại của quán"></div>
     <aside class="ghi">
+      <h2>Mới: bàn xếp theo trình tự</h2>
+      <p>Bàn chia thành năm nhóm, đúng năm bước trên thẻ: Gọi món, Duyệt đơn, Ra món, Thu tiền, Dọn bàn. Bàn đứng ở bước sớm nhất còn việc chưa xong, nên khách đang ăn mà gọi thêm thì bàn quay về nhóm Duyệt đơn. Trong một nhóm, ai đợi lâu hơn đứng trên.</p>
+      <p>Hàng năm ô ở đầu mục cho biết mỗi bước đang có mấy bàn. Bấm một ô để chỉ xem bước ấy, bấm lại để xem hết.</p>
+      <p>Khối <i>Việc tiếp theo</i> của trang đang chạy cũng chia theo bước, nên hai khối sẽ nói trùng nhau. Đề xuất: khi dựng thật, khối ấy chỉ còn đơn web và khách cần gọi lại (<span class="ma">U-169</span>).</p>
+      <h2>Mới: nút Cộng thử trên thẻ</h2>
+      <p>Bấm <i>Cộng thử</i> ở một lượt đang chờ duyệt, hay ở bàn chưa ra món nào (Bàn 09). Thanh còn thiếu ở đầu trang cộng thêm phần ấy, để biết nhận thêm thì bếp phải làm bao nhiêu. Chọn được nhiều chỗ cùng lúc. Đây chỉ là xem trước, không ghi gì vào đơn.</p>
+      <p>Trang đang chạy đã có <i>Cộng thử</i>, nhưng đặt ở khối Việc tiếp theo và Bếp cần làm. Đơn web không gắn bàn nên không có nút, như hôm nay.</p>
       <h2>Thẻ đang chạy vướng ở đâu</h2>
       <p>Vẽ lại đúng thẻ trong ảnh bạn gửi. Mỗi số cam là một chỗ vướng, giải thích ở bảng dưới.</p>
       <div class="cu-the" aria-label="Thẻ Bàn 03 đang chạy">
@@ -353,13 +363,6 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
         <tr><td><span class="dau-so">5</span></td><td><i>Tiền đơn</i> và <i>bánh đã ra</i> luôn bằng nhau vì cả hai đều là phần đã ra. Khách thấy 480.000đ.</td><td><i>Thu lúc này 111.000đ</i> và <i>cả đơn 480.000đ</i>.</td></tr>
         <tr><td><span class="dau-so">6</span></td><td>Bấm <i>Tính tiền</i> lúc còn thiếu nhiều thì bàn sang chờ thanh toán ngay. Tới bước thu tiền trang mới báo phần chưa ra sẽ bị bỏ.</td><td>Một nút chính cho việc kế tiếp, các việc khác nằm trong <i>Việc khác</i>. Tính tiền khi còn thiếu thì máy hỏi ngay: chờ ra nốt, hay khách về luôn.</td></tr>
       </tbody></table>
-      <h2>Mới: bàn xếp theo trình tự</h2>
-      <p>Bàn chia thành năm nhóm, đúng năm bước trên thẻ: Gọi món, Duyệt đơn, Ra món, Thu tiền, Dọn bàn. Bàn đứng ở bước sớm nhất còn việc chưa xong, nên khách đang ăn mà gọi thêm thì bàn quay về nhóm Duyệt đơn. Trong một nhóm, ai đợi lâu hơn đứng trên.</p>
-      <p>Hàng năm ô ở đầu mục cho biết mỗi bước đang có mấy bàn. Bấm một ô để chỉ xem bước ấy, bấm lại để xem hết.</p>
-      <p>Khối <i>Việc tiếp theo</i> của trang đang chạy cũng chia theo bước, nên hai khối sẽ nói trùng nhau. Đề xuất: khi dựng thật, khối ấy chỉ còn đơn web và khách cần gọi lại (U-169).</p>
-      <h2>Mới: nút Cộng thử trên thẻ</h2>
-      <p>Bấm <i>Cộng thử</i> ở một lượt đang chờ duyệt, hay ở bàn chưa ra món nào (Bàn 09). Thanh còn thiếu ở đầu trang cộng thêm phần ấy, để biết nhận thêm thì bếp phải làm bao nhiêu. Chọn được nhiều chỗ cùng lúc. Đây chỉ là xem trước, không ghi gì vào đơn.</p>
-      <p>Trang đang chạy đã có <i>Cộng thử</i>, nhưng đặt ở khối Việc tiếp theo và Bếp cần làm. Đơn web không gắn bàn nên không có nút, như hôm nay.</p>
       <h2>Mới: xem theo lượt gọi</h2>
       <p>Bấm <i>Theo lượt gọi</i> ở đầu mục. Mỗi lần khách bấm gửi là một chỗ trong hàng, kể cả đơn đặt trên web. Nhìn vào là biết khách cũ gọi thêm đứng trước hay sau khách mới.</p>
       <p>Hôm nay hai màn đang xếp khác nhau. Nhóm <i>Bàn đang phục vụ</i> xếp theo lượt đầu tiên của bàn, nên khách cũ gọi thêm luôn đứng trên. Điện thoại khách lại đếm <i>lượt trước bạn</i> theo giờ gửi từng lượt. Có ba cách xếp để bạn so và chọn một; máy không tự quyết bưng cho ai.</p>
