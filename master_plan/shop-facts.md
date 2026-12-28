@@ -1729,6 +1729,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-25 | Chủ repo trả lời trong hội thoại (T-566, đóng **U-157**): Google đã gắn vào tài khoản người làm thì **chủ quán và chính người ấy đều gỡ được** | §8.8 (lượt tám điểm 5) |
 | 2026-12-26 | Chủ repo trả lời trong hội thoại (T-578, đóng **U-159**, **U-160**, **U-161**): **tiền thuê nhà và công của chủ quán trừ vào lãi**; nhận các đề xuất còn lại: sáu góc nhìn và mốc *Để ý*, đóng ngày quên đếm két với ghi chú, ai đếm két, ghi nợ mối và chứng từ, nhắc việc định kỳ | §8.6 điểm 26–31 · §8.10 |
 | 2026-12-26 | Chủ repo nhận đề nghị của Claude trong hội thoại (T-579, đóng **U-162**): **mốc lãi 20%** tiền bán, sau khi trừ tiền thuê nhà và công của chủ quán, thay mốc 30% | §8.6 điểm 24, 32 |
+| 2026-12-28 | Chủ repo trả lời trong hội thoại (T-582, đóng **U-158**): yêu cầu đăng ký làm việc bị **từ chối nhầm** thì chủ quán **duyệt lại**; lúc từ chối **ghi lý do** | §8.8 (lượt tám điểm 6) |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2663,6 +2664,9 @@ chủ repo nói trong hội thoại rồi chọn bốn câu có sẵn phương �
 4. **Đăng nhập bằng Google ở trang nhân viên được đứng quầy.** **Thay vế 3 lượt sáu.** Lần đăng nhập ấy vẫn là mốc đổi người ở
    quầy như vế 4 lượt hai.
 5. **Gỡ Google đã gắn:** *"cả hai, chủ quán và chính người ấy đều gỡ được"* (chủ repo, cùng ngày, đóng `U-157`, T-566).
+6. **Từ chối nhầm thì chủ quán duyệt lại; từ chối phải ghi lý do** (chủ repo 2026-12-28, đóng `U-158`, T-582). Lời, đã sửa lỗi gõ:
+   *"duyệt lại. khi từ chối có note lại với lý do từ chối để biết từ chối nhầm hay vì lý do gì khác"*. *Suy ra của Claude, chưa xác nhận:* áp cho mọi yêu cầu
+   đăng ký làm việc, không riêng yêu cầu bằng Google; lý do là bắt buộc; chỉ chủ quán đọc lý do, người bị từ chối thì không.
 
 **Chủ repo xác nhận 2026-12-25** (T-565, *"ba điều đó đúng ý tôi"*) ba điều phiên trước suy ra: đứng quầy bằng Google vẫn phải tick *Đăng nhập tại quầy* như form mật khẩu; tự gắn Google
 phải gõ lại mật khẩu hiện tại, vì máy quầy dùng chung có thể còn phiên của người trước; trang đăng ký cũng tách theo cùng cách.

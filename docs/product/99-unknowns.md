@@ -14,7 +14,7 @@
      (docs/decisions.md ADR-007 · work/findings.md F-008). Chuyển mấy dòng dưới
      đây xuống dưới tiêu đề ấy là đẻ ra đúng bấy nhiêu câu hỏi ma. -->
 
-- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444); U-156 về khoản chi lớn trong lãi ngày mở 2026-12-24 (T-554). U-157 về gỡ Google của người làm mở và đóng 2026-12-25 (T-566); U-158 mở cùng ngày. U-164…U-169 về vòng đời một bàn mở 2026-12-28 (T-581).
+- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444); U-156 về khoản chi lớn trong lãi ngày mở 2026-12-24 (T-554). U-157 về gỡ Google của người làm mở và đóng 2026-12-25 (T-566); U-158 về từ chối nhầm mở cùng ngày, đóng 2026-12-28 (T-582). U-164…U-169 về vòng đời một bàn mở 2026-12-28 (T-581).
 - [Cách viết một câu ở đây](#cach-viet) — hợp đồng hình dạng giữa mục này và `scripts/brief.sh`;
   đọc nó trước khi thêm, sửa hay đóng một câu
 - [Đã có lời giải](#da-co-loi-giai) — câu đã đóng, xếp theo lượt trả lời của chủ quán, kèm nguyên
@@ -168,10 +168,6 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   ngoài không? (Mở 2026-11-04, Claude, CHAT-02 lượt hai.) Lời §8.11 điểm 5 cấm gửi dữ liệu cá nhân ra ngoài; bộ lọc của ADR-139 điểm 7 ẩn được
   số điện thoại và địa chỉ thư, **không** nhận ra tên hay địa chỉ gõ tự do. Ai trả lời: chủ repo (chấp nhận chỗ hở, hay chỉ cho dùng model
   chạy trong máy quán, hay chặn câu nghi có tên). Chặn gì: cắm hãng thật vào lane `CHAT`; không chặn thi công với nhà cung cấp giả.
-<a id="u-158"></a>
-- **U-158** — Chủ quán **từ chối nhầm** một yêu cầu gửi bằng Google thì người ấy gửi lại bằng cách nào? (Mở 2026-12-25, Claude, T-566.) Gmail ấy
-  đã bị yêu cầu cũ giữ, nên bấm Google lại hay đăng ký bằng cùng Gmail đều bị từ chối; đăng ký bằng số điện thoại hoặc Gmail khác thì được.
-  Hướng: cho chủ quán duyệt lại một yêu cầu đã từ chối; hay cho người ấy gửi lại. Ai trả lời: chủ repo. Chặn gì: không chặn T-567, T-568.
 <a id="u-138"></a>
 - **U-138** — Khách đăng ký **chỉ bằng Gmail** rồi xoá tài khoản **trước khi bấm thư xác nhận** (chưa có số, chưa có Gmail
   đã xác nhận, chỉ có Gmail chờ) thì máy làm gì? (Mở 2026-12-11, Claude, TKK-02.) ADR-156 điểm 1 chỉ dời `phone` và `email`
@@ -270,6 +266,9 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+<a id="u-158"></a>**U-158** — chủ quán từ chối nhầm một yêu cầu gửi bằng Google thì sao: chủ quán **duyệt lại**, và lúc từ chối **ghi lý do** (chủ repo,
+2026-12-28, T-582). Lời và các vế suy ra ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6; cách làm ở ADR-183 điểm 10.
 
 **Chủ repo trả lời 2026-12-26 (T-578), trong hội thoại** — lời ở `master_plan/shop-facts.md` §8.6 điểm 26, 28, 29, cơ chế ở **ADR-187**. Lời là của chủ repo, chưa có xác nhận
 lời đến từ chủ quán.

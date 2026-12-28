@@ -11071,6 +11071,11 @@ nhả dòng ấy khi khách xoá tài khoản, nên một Google có thể gắn
    với tài khoản `hoat_dong` hay `khoa`. Cả hai để lại vết và kết thúc mọi phiên của tài khoản ấy (`go_google`), để người gắn trộm rơi
    ra ngay. Tài khoản chưa có mật khẩu thì từ chối `google_last_login_way`: gỡ là mất lối vào. Đổi Google là gỡ rồi gắn lại. *Suy ra của
    phiên:* gõ lại mật khẩu, kết thúc phiên và chặn gỡ lối vào cuối.
+10. **Từ chối có lý do, từ chối rồi duyệt lại được** (thêm 2026-12-28, chủ repo đóng `U-158`; thi công ở `T-583`). Cửa từ chối nhận `reason`
+   bắt buộc, giữ ở `account`; chỉ cửa danh sách của chủ quán trả nó ra. Cửa duyệt đang có nhận thêm tài khoản `tu_choi`, cùng luật chọn vai, nối người
+   và `conLoiVao`; không có cửa mới. Duyệt lại thì lý do cũ rời dòng `account` và còn trong vết I-018. Dòng bị từ chối trước ngày có cột thì
+   không có lý do, máy không điền hộ. Người bị từ chối bấm Google vẫn nhận `account_not_active` như điểm 3, không kèm lý do. Yêu cầu đã mất
+   Google vì người ấy tự gắn ở tài khoản khác (điểm 5) thì duyệt lại nhận `account_no_login_way`. *Suy ra của phiên:* cả điểm này trừ hai vế chủ repo nói.
 
 **Why:** trang người ta mở đã nói họ muốn vào không gian nào, nên máy không phải đoán. Yêu cầu chờ duyệt dùng lại đúng luồng đăng ký,
 màn duyệt và luật I-033 đang chạy, nên không cần màn gắn hộ. Mật khẩu hiện tại ở điểm 5 chặn người sau gắn Google của mình vào phiên
@@ -11082,7 +11087,7 @@ người ta tự gõ và chưa xác nhận; *chủ quán chọn Gmail trong danh
 gắn hộ trên máy mình* (ADR-135) — chủ repo chọn tự gắn.
 
 **Consequences:** nhân viên phải lưu lại địa chỉ mới. Yêu cầu thừa đã mất Google nằm lại chờ chủ quán từ chối; cửa duyệt không nhận tài khoản không còn lối vào.
-Người bị từ chối không gửi lại yêu cầu bằng Google ấy được, như đăng ký bằng mật khẩu hôm nay. Mệnh đề của bảng mới vào
+Người bị từ chối không gửi lại yêu cầu bằng Google ấy được; chủ quán duyệt lại yêu cầu cũ (điểm 10). Mệnh đề của bảng mới vào
 `quality/invariants.md` cùng lát DB; mã `account_google_identity` ở hai đoạn *T-278* của I-033 và I-035 được sửa lại lúc ấy.
 
 **Sửa 2026-12-25 (T-566, phiên phụ `duyet` đọc phản biện, Claude Code chốt):** bản đầu để `sub` duy nhất vĩnh viễn. Người đã có tài khoản mật
@@ -11094,7 +11099,7 @@ Google lẫn mật khẩu ⇒ `account_no_login_way`; gỡ khi chưa gắn ⇒ `
 `invalid_request`, nếu không thì phiên chủ quán để quên trên máy quầy gỡ được. Gỡ Google không khép khoảng trực quầy, như đổi mật khẩu. `Session` và `Accounts` thêm
 `google_linked` để FE biết vẽ nút gắn hay gỡ. Các điều này là suy ra của phiên từ điểm 5 và 9.
 
-**Applies to:** `T-565` (địa chỉ) · `T-566` (DB) · `T-567` (BE, hợp đồng) · `T-568` (FE) · ADR-109 · ADR-131 · ADR-132 · ADR-135 · ADR-156 ·
+**Applies to:** `T-565` (địa chỉ) · `T-566` (DB) · `T-567` (BE, hợp đồng) · `T-568` (FE) · `T-583` (duyệt lại) · ADR-109 · ADR-131 · ADR-132 · ADR-135 · ADR-156 ·
 I-018 · I-033 · I-035.
 
 ## ADR-184 — Quản lý hôm nay gom còn sáu khối có Ẩn/Hiện; khối đang ẩn vẫn phải báo việc của nó; mỗi việc một chỗ làm

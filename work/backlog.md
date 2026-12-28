@@ -119,6 +119,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-17)
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
+- [ ] T-583 **Chủ quán từ chối nhầm người đăng ký thì không duyệt lại được, và không biết vì sao đã từ chối** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), làm được ngay, ADR-183 điểm 10, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-583)
 - [ ] T-574 **`clean-up.sh --apply` có thể gỡ worktree mang commit chưa nhập khi repo có một worktree `--orphan`** — L2 · Opus medium (xoá không lấy lại được), làm được ngay, mở 2026-12-25 từ lượt duyệt T-561 · [chi tiết](#t-574)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
@@ -126,6 +127,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-582 **U-158 đã có lời mà sổ còn ghi chưa rõ** — L0, Claude, chủ repo trả lời 2026-12-28; **xong 2026-12-28**: lời ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6, thiết kế ở ADR-183 điểm 10, mở T-583
 - [x] T-581 **Thẻ bàn không cho thấy bàn đang ở bước nào; khách mới và khách cũ gọi thêm chưa phân biệt được** — L1 · Opus max (thiết kế), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-581); **xong 2026-12-28**: tài liệu và hai bản bấm thử, bàn xếp theo năm bước, có nút *Cộng thử*, mở U-164…U-169
 - [x] T-577 **Kéo trang Vận hành xuống, đầu trang vẫn dính và chiếm chỗ dù không cần xem** — L1 · Sonnet medium (FE), Claude, chủ repo yêu cầu 2026-12-26; Acceptance: cuộn xuống ở 390 px thì đầu trang (tên trang, ngày bán, tín hiệu, nút đọc lại) đi khỏi màn, thanh năm ô còn thiếu dính sát mép trên, ở đầu trang vẫn hiện đủ; **xong 2026-12-26**
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-10); đã nghiệm thu 2026-12-26, năm chỗ lệch đã sửa kèm test, **chỉ còn A7**: chủ repo mở trang trên điện thoại và nói được hay chưa
@@ -273,6 +275,32 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-583"></a>
+### T-583 — Từ chối phải ghi lý do, từ chối rồi duyệt lại được
+
+**Vì sao.** Hôm nay từ chối là ngõ cụt: yêu cầu cũ giữ Gmail và Google ấy, cửa duyệt chỉ nhận tài khoản `cho_duyet`, và không chỗ nào ghi vì sao. Lời chủ repo 2026-12-28 cùng
+các vế Claude suy ra ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6. Thiết kế: ADR-183 điểm 10, đọc trước khi làm.
+
+**Đọc trước:** `be/internal/taikhoan/service.go` hàm `decide` và `be/internal/taikhoan/google.go`; `docs/product/2-db/19-luoc-do-tai-khoan.md`; `docs/product/3-be/01-hop-dong-api.md`
+(đổi hợp đồng phải tăng phiên bản); I-018, I-033 ở `quality/invariants.md`; skill `fe-nhat-quan` trước khi sửa `fe/`.
+
+**Được sửa:** một migration mới cùng file lược đồ của nó, `db/tests/`, `db/reconcile/`, `be/internal/taikhoan/`, `be/internal/don/vet_cua_test.go`, các `sqlcgen/models.go` do sinh lại,
+`docs/product/3-be/`, `fe/src/lib/api/schema.ts`, `fe/src/app/chu-quan/`, tài liệu owner liên quan. **Không đụng:** từ chối đơn hàng (`don/tu_choi`), tài khoản khách, cửa `POST /sessions/google`.
+
+**Acceptance** (viết 2026-12-28, trước khi sửa; test trước):
+- E1 — Từ chối thiếu lý do, hay lý do chỉ có khoảng trắng, thì bị từ chối ở đúng ô; quá dài cũng vậy. Có lý do thì lưu cùng giao dịch với lần từ chối, có vết I-018. Database cũng chặn
+  lý do nằm ở tài khoản không phải `tu_choi`. Dòng bị từ chối từ trước vẫn hợp lệ dù không có lý do. Test Go và test SQL, có ca migration lùi.
+- E2 — Duyệt một tài khoản `tu_choi`: chọn vai, nối người có sẵn hay tạo người mới đều như lần duyệt đầu; xong thì người ấy vào được bằng mật khẩu, và bằng Google nếu Google còn gắn.
+  Lý do cũ rời dòng tài khoản nhưng còn đọc được trong vết. Test Go cho cả hai cách đăng nhập.
+- E3 — Yêu cầu bị từ chối đã mất Google mà không có mật khẩu thì duyệt lại nhận `account_no_login_way`. Tài khoản `hoat_dong`, `khoa` vẫn không duyệt được. Test Go.
+- E4 — Hai lần duyệt lại cùng lúc chỉ một lần thành; duyệt lại chen với tự gắn cùng Google (`releaseRequest`) không deadlock, không để một Google ở hai tài khoản. Test hai kết nối.
+- E5 — Lý do chỉ có trong `GET /accounts` của chủ quán. Người bị từ chối đăng nhập vẫn nhận `account_not_active`, thân trả về không có lý do. Test Go.
+- E6 — Ngăn *Tài khoản đăng nhập*: *Từ chối* có ô lý do bắt buộc; nhóm *Đã từ chối* hiện lý do, dòng cũ ghi *Không có lý do*, và có nút *Duyệt lại* mở đúng form duyệt đang có. Test FE; ảnh
+  390 px sáng và tối, không cuộn ngang, nút ≥ 44 px.
+- E7 — I-033 có câu đối chiếu cho lý do nằm sai trạng thái, kèm file lỗi cài. `./scripts/gate.sh --full` xanh; người không viết đã duyệt diff (L2).
+
+**Chưa rõ:** không có câu nào chặn. Ba vế suy ra (áp cho mọi yêu cầu, lý do bắt buộc, chỉ chủ quán đọc) làm theo ADR; chủ repo nói khác thì sửa ở owner trước.
 
 <a id="t-581"></a>
 ### T-581 — Thống nhất vòng đời một bàn; vẽ lại mục *Từng bàn*
