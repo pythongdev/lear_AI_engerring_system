@@ -14,7 +14,7 @@
   Cùng ngày, chủ repo xem bản đầu rồi bảo: xếp các bàn theo trình tự Gọi món, Duyệt đơn, Ra món, Thu tiền, Dọn bàn; thêm nút Cộng thử.
   Lần sau nữa, cùng ngày: thêm nút tròn nổi mở nhanh sơ đồ để nhìn tổng quan, riêng trang Vận hành.
   Rồi: sơ đồ gom bàn thành nhóm chưa có đơn, chờ duyệt, đang phục vụ, phục vụ xong; đợi quá 7 phút báo vàng, quá 15 phút báo đỏ.
-  Cùng ngày, chủ repo trả lời U-164...U-168: hàng chờ xếp theo giờ khách tới, khách không có nút xin, đổi bàn là huỷ bàn cũ. Dòng Làm trước là đề xuất cho U-169.
+  Cùng ngày, chủ repo trả lời U-164...U-168: hàng chờ xếp theo giờ khách tới, khách không có nút xin, đổi bàn là huỷ bàn cũ. U-169 chọn sau cùng ngày: nút của bàn chỉ ở thẻ bàn, đầu trang có dòng Làm trước (ADR-188).
   Cộng thử chép cách đếm của trang đang chạy (VH3-06, VH3-10, ADR-174); bản v3 đã bỏ nút này khỏi thẻ bàn, nay đưa lại.
   Bàn 03 lấy đúng số của ảnh: 6 lượt, đặt 76 bánh, đã ra 22, 111.000đ đã ra, 480.000đ cả đơn. Phần đã ra chia theo từng lượt
   là suy từ tổng, vì GET /service-board chưa trả theo lượt.
@@ -365,9 +365,9 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
   <div class="hai">
     <div class="may" id="may-quan" aria-label="Điện thoại của quán"></div>
     <aside class="ghi">
-      <h2>Đề xuất: nút của bàn đặt ở đâu</h2>
+      <h2>Nút của bàn đặt ở đâu</h2>
       <p>Mỗi bàn chỉ bấm ở một chỗ, là thẻ của bàn ấy. Đầu trang có một dòng <i>Làm trước</i>, ghi bàn nên làm trước và việc phải làm, theo đúng thứ tự hàng chờ. Chạm vào là tới đúng thẻ. Làm xong thì dòng ấy tự chuyển sang bàn kế tiếp.</p>
-      <p>Khối <i>Việc tiếp theo</i> của trang đang chạy vì thế chỉ còn đơn web và khách cần gọi lại (<span class="ma">U-169</span>, chờ bạn chọn).</p>
+      <p>Khối <i>Việc tiếp theo</i> của trang đang chạy vì thế chỉ còn đơn web và khách cần gọi lại. Bạn chọn cách này ngày 28/12.</p>
       <h2>Nút tròn mở sơ đồ</h2>
       <p>Nút <i>Sơ đồ</i> nằm yên ở góc phải dưới, kéo tới đâu cũng bấm được. Bấm một cái là thấy đủ 15 bàn; đóng lại thì trang vẫn ở chỗ cũ. Số trên nút là số bàn đang đợi quán, đổi sang đỏ khi có bàn đợi quá 15 phút.</p>
       <p>Bàn gom thành bốn nhóm: Chưa có đơn, Chờ duyệt, Đang phục vụ, Phục vụ xong. Mỗi ô ghi số bàn, đang vướng gì và đã đợi bao lâu. Chạm một ô là tới thẻ của bàn ấy.</p>
@@ -588,12 +588,12 @@ const chuDangLam = () => [...S.phien.filter((p) => p.tt === "phucvu" && !phienCu
 function canLam() { const r = {}; for (const { chu, ds } of chuDangLam()) for (const [k, n] of Object.entries(thieuTheoThu(ds))) { const c = n - bepXong(chu, k, n); if (c) r[k] = (r[k] || 0) + c; } return r; }
 function bepBaoXong() { const c = Object.entries(canLam()).map(([k, n]) => `${n} ${THU[k].ten.toLowerCase()}`).join(", "); for (const { chu, ds } of chuDangLam()) chu.bep = thieuTheoThu(ds); ghiSo("Quầy", `Ghi bếp làm xong: ${c}`); }
 function tinhTien(p) { p.tt = "cho"; p.choLuc = S.luc; ghiSo("Quầy", `${tenBan(p)} chờ thanh toán ${tien(tienRa(luotNhan(p)))}`); }
-function thuTien(p, cach, no) {
+function thuTien(p, cach, no, mat) {
   const ds = luotNhan(p), so = tienRa(ds), bo = thieuHet(dem(ds));
-  p.thu = { so, cach, no, at: S.luc }; p.tt = "dong"; p.dongLuc = S.luc;
+  p.thu = { so, cach, no, mat, at: S.luc }; p.tt = "dong"; p.dongLuc = S.luc;
   for (const l of luotCho(p)) l.tt = "bo";
   for (const so1 of p.ban) Object.assign(S.ban[so1], { don: true, tu: S.luc, vi: p.doiBan ? "Khách đổi sang bàn khác" : null, thu: true });
-  ghiSo("Quầy", `${no ? `Ghi ${sach(no)} nợ ${tien(so)}` : `Thu ${tien(so)} (${cach})`}, đóng phiên ${tenBan(p)}${bo ? `; bỏ ${bo} phần chưa ra` : ""}`);
+  ghiSo("Quầy", `${mat ? `Quán mất ${tien(so)}, lý do: ${sach(mat)}` : no ? `Ghi ${sach(no)} nợ ${tien(so)}` : `Thu ${tien(so)} (${cach})`}, đóng phiên ${tenBan(p)}${bo ? `; bỏ ${bo} phần chưa ra` : ""}`);
 }
 function daDon(so) { Object.assign(S.ban[so], { don: false, vi: null }); ghiSo("Người dọn", `${tenSo(so)} đã dọn, nhận khách mới được`); }
 /* Khách mới ở bàn còn phiên cũ: lượt của họ mở phiên riêng ngay khi bàn đóng và dọn xong. */
@@ -851,7 +851,7 @@ function khoiTungBan() {
     <div class="chon" role="group" aria-label="Xem theo"><button type="button" data-act="xem" data-v="ban" data-fid="xem-ban" aria-pressed="${Q.xem === "ban"}">Theo bàn</button><button type="button" data-act="xem" data-v="luot" data-fid="xem-luot" aria-pressed="${Q.xem === "luot"}">Theo lượt gọi <span class="so">${hangCho().length}</span></button></div>
     ${Q.xem === "ban" ? veTheoBan(muc) : veTheoLuot()}`}</section>`;
 }
-/* Đề xuất cho U-169: nút của bàn chỉ ở thẻ bàn. Đầu trang có một dòng chỉ ra việc nên làm trước, chạm thì tới thẻ, không có nút làm ngay tại dòng.
+/* Chủ repo chọn 2026-12-28 (U-169, ADR-188): nút của bàn chỉ ở thẻ bàn. Đầu trang có một dòng chỉ ra việc nên làm trước, chạm thì tới thẻ, không có nút làm ngay tại dòng.
    Đem ra thì lấy bàn đầu hàng chờ (khách tới trước) có món bếp đã xong; so với duyệt, thu, dọn thì việc nào đợi lâu hơn đứng trước. */
 function lamTruoc(muc = mucBan()) {
   const dauHang = hangCho().map(phienCuaLuot).find((p) => p && soBepXong(p).phan);
@@ -941,7 +941,7 @@ const CACH = [["tiền mặt", "Tiền mặt", "Cất vào két"], ["chuyển kh
 /* Cho nợ phải có tên người nợ (shop-facts §6.14); chia hai cách phải ghi số của từng phần (§6.18). */
 const oTen = (a) => `<label class="o-nhap"><span>Tên người nợ, hoặc cách gọi lại được</span><input type="text" data-o="ten" data-fid="o-ten" value="${sach(a.ten || "")}" autocomplete="off"></label>`;
 const oChia = (a, so) => `<label class="o-nhap"><span>Phần tiền mặt</span><input type="text" inputmode="numeric" data-o="mat" data-fid="o-mat" value="${a.mat ? a.mat.toLocaleString("vi-VN") : ""}" autocomplete="off"></label><p class="tien"><span>Phần chuyển khoản</span><b class="so" id="con-lai">${tien(Math.max(0, so - (a.mat || 0)))}</b></p>`;
-const thieuO = (a, so) => (a.cach === "ghi nợ" ? !(a.ten || "").trim() : a.cach === "chia hai cách" ? !(a.mat > 0 && a.mat < so) : false);
+const thieuO = (a, so) => (a.cach === "quán mất" ? !(a.vi || "").trim() : a.cach === "ghi nợ" ? !(a.ten || "").trim() : a.cach === "chia hai cách" ? !(a.mat > 0 && a.mat < so) : false);
 const themO = (a, so) => (a.cach === "ghi nợ" ? oTen(a) : a.cach === "chia hai cách" ? oChia(a, so) : "");
 const cachGhi = (a, so) => (a.cach === "chia hai cách" ? `tiền mặt ${tien(a.mat)}, chuyển khoản ${tien(so - a.mat)}` : a.cach);
 const NGAN = {
@@ -1005,7 +1005,11 @@ const NGAN = {
   },
   noCu(a) {
     const p = phienSo(a.id), so = tienRa(luotNhan(p)); a.cach = "ghi nợ";
-    return { tieu: `${tenBan(p)}: ghi nợ`, than: `<p class="tien to"><span>Số nợ</span><b class="so">${tien(so)}</b></p>${oTen(a)}<p class="nhe">Không ai nhớ khách là ai thì chưa có luật, đang chờ bạn quyết.</p>`, chan: bt("Quay lại", "mo", { d: { n: "phienCu", id: p.id, o: "no" } }) + bt(`Ghi nợ ${tien(so)}`, "daThu", { lop: "cam", d: { id: p.id }, tat: thieuO(a, so) }) };
+    return { tieu: `${tenBan(p)}: ghi nợ`, than: `<p class="tien to"><span>Số nợ</span><b class="so">${tien(so)}</b></p>${oTen(a)}<div class="lua"><button type="button" data-act="mo" data-n="matCu" data-id="${p.id}" data-fid="no-mat"><b>Không ai nhớ khách là ai</b><small>Ghi là quán mất khoản này, phải có lý do</small></button></div>`, chan: bt("Quay lại", "mo", { d: { n: "phienCu", id: p.id, o: "no" } }) + bt(`Ghi nợ ${tien(so)}`, "daThu", { lop: "cam", d: { id: p.id }, tat: thieuO(a, so) }) };
+  },
+  matCu(a) {
+    const p = phienSo(a.id), so = tienRa(luotNhan(p)); a.cach = "quán mất";
+    return { tieu: `${tenBan(p)}: quán mất khoản này`, than: `<p class="tien to"><span>Quán mất</span><b class="so">${tien(so)}</b></p><label class="o-nhap"><span>Lý do, bắt buộc</span><input type="text" data-o="vi" data-fid="o-vi" value="${sach(a.vi || "")}" autocomplete="off"></label><p class="nhe">Không phải nợ, nên không ai bị nhắc trả. Sổ hôm nay có một dòng riêng cho khoản này.</p>`, chan: bt("Quay lại", "mo", { d: { n: "noCu", id: p.id } }) + bt(`Ghi mất ${tien(so)}`, "ghiMat", { lop: "cam", d: { id: p.id }, tat: thieuO(a, so) }) };
   },
   khachMoi(a) {
     const l = luotSo(a.id), so = l.choBan, nm = nhomMoi(so), p = phienMo(so), don = S.ban[so].don, b = (i, t, s, xong, nut) => `<div class="hang-so"><span class="hinh ${xong ? "xanh" : ""}" aria-hidden="true">${xong ? "✓" : i}</span><span class="ten"><b>${t}</b><small class="so">${s}</small></span>${xong ? "" : nut}</div>`;
@@ -1041,7 +1045,7 @@ const NGAN = {
   ghep(a) { const p = phienSo(a.id); return { tieu: `${tenBan(p)}: ghép bàn trống`, than: `<p class="nhe">Chỉ ghép được bàn còn trống. Hai nhóm đã gọi món riêng thì giữ hai hoá đơn.</p>${oBan("chonBan")}`, chan: bt("Huỷ", "dongNgan") + bt("Ghép bàn", "ghiGhep", { lop: "cam", d: { id: p.id }, tat: !a.chon }) }; },
   chuyen(a) {
     const p = phienSo(a.id), so = tienRa(luotNhan(p));
-    return { tieu: `${tenBan(p)}: khách đổi bàn`, than: `<p>Huỷ bàn này để khách quét mã ở bàn mới. Món chưa ra bếp thôi làm, và được chép sẵn vào giỏ trên điện thoại khách để gửi lại.</p>${so ? `<div class="co" role="note"><b>${I.tien}Đã ra ${tien(so)}</b><p>Thu phần đã ra rồi mới huỷ được, để tiền ấy không mất theo bàn cũ. Cách thu này đang chờ bạn quyết.</p></div>` : `<p class="nhe">Chưa món nào ra đủ nên không phải thu gì.</p>`}`, chan: bt("Thôi", "dongNgan") + (so ? bt(`Thu ${tien(so)} rồi huỷ bàn`, "doiThu", { lop: "cam", d: { id: p.id } }) : bt("Huỷ bàn này", "doiHuy", { lop: "cam", d: { id: p.id } })) };
+    return { tieu: `${tenBan(p)}: khách đổi bàn`, than: `<p>Huỷ bàn này để khách quét mã ở bàn mới. Món chưa ra bếp thôi làm, và được chép sẵn vào giỏ trên điện thoại khách để gửi lại.</p>${so ? `<div class="co" role="note"><b>${I.tien}Đã ra ${tien(so)}</b><p>Thu phần đã ra rồi mới huỷ được, để tiền ấy không mất theo bàn cũ.</p></div>` : `<p class="nhe">Chưa món nào ra đủ nên không phải thu gì.</p>`}`, chan: bt("Thôi", "dongNgan") + (so ? bt(`Thu ${tien(so)} rồi huỷ bàn`, "doiThu", { lop: "cam", d: { id: p.id } }) : bt("Huỷ bàn này", "doiHuy", { lop: "cam", d: { id: p.id } })) };
   },
   vaoBan(a) { const l = luotSo(a.id); return { tieu: `Đơn ${l.id}: tới ăn tại quán`, than: `<p class="nhe">Máy huỷ đơn đến lấy và gọi lại đúng món ấy vào bàn bạn chọn. Món giữ chỗ theo giờ đã đặt ${gio(l.at)}, khách không phải đặt lại.</p><p class="so">${tomMon(l)}, ${tien(tienCa([l]))}</p>${oBan("chonBan")}<p class="nhe">Đơn đã trả tiền trước thì trả lại tiền cho khách rồi thu ở bàn, vì ăn tại bàn không có trả trước. Việc này chỉ người đang đứng quầy bấm được.</p>`, chan: bt("Huỷ", "dongNgan") + bt("Chuyển vào bàn", "ghiVaoBan", { lop: "cam", d: { id: l.id }, tat: !a.chon }) }; },
 };
@@ -1073,6 +1077,7 @@ const ACT = {
   cach: (d) => { Q.ngan.cach = d.v; },
   daThu: (d) => { const p = phienSo(d.id), a = Q.ngan, so = tienRa(luotNhan(p)), no = a.cach === "ghi nợ" ? a.ten.trim() : ""; if (a.doi) chepMonDo(p); thuTien(p, cachGhi({ cach: "tiền mặt", ...a }, so), no); Q.ngan = a.ve || null; bao(`${no ? "Đã ghi nợ" : "Đã thu"}, ${tenBan(p)} chờ dọn.`); },
   daTrao: (d) => { const l = luotSo(d.id), a = Q.ngan, no = a.cach === "ghi nợ" ? a.ten.trim() : ""; traoDon(l, cachGhi(a, tienCa([l])), no); Q.ngan = null; bao(`Đã trao đơn ${l.id} và ${no ? "ghi nợ" : "thu"} ${tien(l.thu.so)}.`); },
+  ghiMat: (d) => { const p = phienSo(d.id); if (conCho(p, "ghiMat", d)) return; const vi = Q.ngan.vi.trim(), so = tienRa(luotNhan(p)); thuTien(p, "quán mất", "", vi); Q.ngan = null; bao(`Đã ghi quán mất ${tien(so)}, ${tenBan(p)} chờ dọn.`); },
   thuCu: (d) => { const p = phienSo(d.id); if (conCho(p, "thuCu", d)) return; thuTien(p, d.v); Q.ngan = null; bao(`Đã đóng phiên từ ${ngay(p.mo)}, ${tenBan(p)} chờ dọn.`); },
   daDon: (d) => { daDon(+d.so); bao(`${tenSo(+d.so)} trống, nhận khách mới được.`); },
   thuTruoc: (d) => { if (conCho(phienSo(d.id), "thuTruoc", d)) return; Q.ngan = { loai: "thu", id: d.id, ve: { loai: "khachMoi", id: d.l } }; }, veNgan: () => { Q.ngan = Q.ngan.ve || null; }, donTruoc: (d) => { daDon(+d.so); },

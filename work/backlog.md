@@ -117,6 +117,26 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] TKY-24 **Trang Tổng kết chưa có khối *Kế toán*** — L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau TKY-23, TKY-18, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-24)
 - [ ] TKY-25 **Chưa có chỗ nhìn cả quán từ sáu góc** — L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-24, TKY-09, TKY-14, ADR-187, mở 2026-12-26 ở T-578 · [mô tả](backlog-tong-ket-ky.md#tky-25)
 - [ ] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-17)
+- [ ] VDB-01 **Ô Mộc nhĩ của trang Vận hành ghi 0 trong khi thiếu 12 cái, giờ ghi *19070 phút trước*** — L1 · Sonnet medium (FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-01)
+- [ ] VDB-02 **Thẻ bàn không cho thấy bàn đang ở bước nào, đợi bao lâu** — L1 · Sonnet high (FE), sau VDB-01, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-02)
+- [ ] VDB-03 **Phải kéo cả trang mới nhìn được tình hình mọi bàn** — L1 · Sonnet high (FE), sau VDB-02, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-03)
+- [ ] VDB-04 **Bàn bỏ quên từ hôm trước không ai thấy, còn cộng vào số bếp phải làm** — L2 · Opus high (FE), sau VDB-02, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-04)
+- [ ] VDB-05 **Đơn web đã nhận thì không màn nào thu tiền, giao xong hay huỷ được** — L2 · Opus high (FE, tiền), sau VDB-04, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-05)
+- [ ] VDB-06 **Đơn hẹn giờ nằm im khi quán chỉ mở trang Vận hành** — L2 · Opus high (BE quyền, rồi FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-06)
+- [ ] VDB-07 **Trang quán và điện thoại khách xếp hàng chờ hai kiểu, chưa tách được từng lượt gọi** — L2 · Opus high (BE + hợp đồng), sau VDB-04, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-07)
+- [ ] VDB-08 **Một việc của bàn có hai chỗ bấm, không biết nên làm bàn nào trước** — L2 · Opus high (FE), sau VDB-05, VDB-07, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-08)
+- [ ] VDB-09 **Khách không thấy từng lượt gọi đã ra mấy cái** — L1 · Sonnet high (FE), sau VDB-07, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-09)
+- [ ] VDB-10 **Bàn bỏ quên chưa có cách đóng mà sổ nói được vì sao két lệch** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau VDB-08; một phần chờ U-170, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-10)
+- [ ] VDB-11 **Gọi hộ khách phải rời trang Vận hành** — L1 · Sonnet high (FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-11)
+- [ ] VDB-12 **Khách bỏ một món thì phải huỷ cả đơn** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-12)
+- [ ] VDB-13 **Khách đặt trên web tới nơi muốn ngồi ăn thì phải gọi lại từ đầu** — L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau VDB-05, VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-13)
+- [ ] VDB-14 **Khách mới quét mã ở bàn chưa tính tiền thì món vào hoá đơn khách cũ** — L3 · Opus xhigh (thiết kế, ADR), sau VDB-08, VDB-09, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-14)
+- [ ] VDB-15 **Hàng chờ của bàn chưa có dữ liệu và cửa** — L2 · Opus high (DB + BE + hợp đồng), sau VDB-14, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-15)
+- [ ] VDB-16 **Hàng chờ của bàn chưa có trên hai màn** — L2 · Opus high (FE), sau VDB-15, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-16)
+- [ ] VDB-17 **Ghép bàn đã có luật mà chưa có nút** — L2 · Opus high (BE + hợp đồng, rồi FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-17)
+- [ ] VDB-18 **Khách xin đổi bàn thì quán chưa có cách làm trên máy** — L2 · Opus high (tiền, BE nếu cần, rồi FE), sau VDB-09, VDB-16, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-18)
+- [ ] VDB-19 **Khách phải thêm từng món yêu thích, không lưu được cả bữa** — L1 · Sonnet high (FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-19)
+- [ ] VDB-20 **Vòng đời một bàn chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước VDB, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-20)
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-583 **Chủ quán từ chối nhầm người đăng ký thì không duyệt lại được, và không biết vì sao đã từ chối** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), làm được ngay, ADR-183 điểm 10, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-583)
@@ -128,7 +148,8 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] T-582 **U-158 đã có lời mà sổ còn ghi chưa rõ** — L0, Claude, chủ repo trả lời 2026-12-28; **xong 2026-12-28**: lời ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6, thiết kế ở ADR-183 điểm 10, mở T-583
-- [x] T-581 **Thẻ bàn không cho thấy bàn đang ở bước nào; khách mới và khách cũ gọi thêm chưa phân biệt được** — L1 · Opus max (thiết kế), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-581); **xong 2026-12-28**: tài liệu và hai bản bấm thử, bàn xếp theo năm bước, có nút *Cộng thử*; chủ repo trả lời cùng ngày, U-165, U-168, U-169 còn mở một phần
+- [x] T-584 **Bản thiết kế vòng đời một bàn đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-584); **xong 2026-12-28**: ADR-188, sổ `work/backlog-vong-doi-ban.md`, hai mươi bước VDB-01…VDB-20 ở Ready, đóng U-165, U-168, U-169, mở U-170
+- [x] T-581 **Thẻ bàn không cho thấy bàn đang ở bước nào; khách mới và khách cũ gọi thêm chưa phân biệt được** — L1 · Opus max (thiết kế), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-581); **xong 2026-12-28**: tài liệu và hai bản bấm thử, bàn xếp theo năm bước, có nút *Cộng thử*; chủ repo trả lời cùng ngày; backlog dựng trang thật ở T-584
 - [x] T-577 **Kéo trang Vận hành xuống, đầu trang vẫn dính và chiếm chỗ dù không cần xem** — L1 · Sonnet medium (FE), Claude, chủ repo yêu cầu 2026-12-26; Acceptance: cuộn xuống ở 390 px thì đầu trang (tên trang, ngày bán, tín hiệu, nút đọc lại) đi khỏi màn, thanh năm ô còn thiếu dính sát mép trên, ở đầu trang vẫn hiện đủ; **xong 2026-12-26**
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-10); đã nghiệm thu 2026-12-26, năm chỗ lệch đã sửa kèm test, **chỉ còn A7**: chủ repo mở trang trên điện thoại và nói được hay chưa
 - [x] T-579 **Mốc lãi 30% đặt lúc lãi chưa trừ tiền nhà và công của chủ quán** — L1 · Opus xhigh, Claude, chủ repo trả lời 2026-12-26 · [chi tiết](#t-579); **xong 2026-12-26**: mốc 20%, đóng U-162
@@ -302,6 +323,22 @@ ba vế chủ repo đã xác nhận ở `master_plan/shop-facts.md` §8.8 lượ
 
 **Chưa rõ:** không có câu nào chặn. Ba vế áp cho mọi yêu cầu, lý do bắt buộc, chỉ chủ quán đọc đã được chủ repo xác nhận 2026-12-28.
 
+<a id="t-584"></a>
+### T-584 — Mở lane VDB dựng vòng đời một bàn trên trang thật
+
+**Vì sao.** Chủ repo xem bản bấm thử của T-581 rồi nói, 2026-12-28: *"chọn theo đề xuất hết, làm backlog để dựng trang thật"*.
+
+**Acceptance** (viết 2026-12-28, trước khi sửa owner):
+- A1 — Bốn lựa chọn có ngày và nguyên văn ở owner; chỗ lời chưa nói thành U-XXX; ADR nói điểm nào của ADR cũ đổi, từ bước nào.
+- A2 — Hai bản HTML và tài liệu không còn câu nào ghi *chờ bạn quyết*; đường *quán mất khoản ấy* bấm được và buộc có lý do.
+- A3 — Sổ lane có bảng *đã có gì, còn thiếu gì* đối chiếu với code; mỗi thứ còn thiếu có bước nhận; mười một việc ở §7 của `vong-doi-ban.md` đều có bước.
+- A4 — Mỗi bước chạy được bằng câu *Làm VDB-XX*: có mức, model, effort, phạm vi, Acceptance; dừng sau bước nào trang cũng dùng được.
+- A5 — Dòng ở *Ready*, `work/backlog_index.md`, khung FE khớp nhau; `./scripts/gate.sh` xanh.
+
+**Đã làm 2026-12-28** (Claude, worktree `../lean_wt/T-581`, chỉ tài liệu và bản mẫu, không đổi `fe/`, `be/`): A1 → `master_plan/shop-facts.md` §6.16, §6.25; U-170; ADR-188. A2 → `kiem-moi.js` đạt hết, có
+ca *quán mất*; `kiem-sua.js` 28/28; `chay-kb.js`, `tu-bam.js` 13/13; `kiem-thu.js` 64/64; `kiem-nut.js` 462/462; ảnh ngăn mới đã xem. A3, A4 → `work/backlog-vong-doi-ban.md`, đối chiếu ở `022fd259`, hợp đồng `0.140.0`.
+Chưa có người duyệt độc lập.
+
 <a id="t-581"></a>
 ### T-581 — Thống nhất vòng đời một bàn; vẽ lại mục *Từng bàn*
 
@@ -358,7 +395,7 @@ Rồi chủ repo trả lời U-164…U-168, bảo Claude đề xuất cho U-169,
   thì lượt ấy mất; đổi bàn làm khách lạc hoá đơn; khách đã trả tiền gọi bữa mới lại vào hoá đơn khách khác. Để lại: bấm nhầm *Bếp báo xong* chưa có đường lùi; quầy gọi hộ chỉ có sáu món
   mẫu; đơn web trong bản thử không hỏi số điện thoại.
 
-Chưa thử trên iPhone thật. Không đổi `fe/`, `be/`. Còn lại: chủ repo trả lời phần còn mở của U-165, U-168, U-169; lúc dựng thật thì theo bảng §7 của `vong-doi-ban.md`, sửa ADR-176 điểm 2.
+Chưa thử trên iPhone thật. Không đổi `fe/`, `be/`. Dựng thật theo lane VDB (T-584).
 
 <a id="t-573"></a>
 ### T-573 — Khoản chi thành ô riêng trên thanh điều hướng chủ quán

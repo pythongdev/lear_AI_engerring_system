@@ -9212,6 +9212,7 @@ liệu. Lùi: mỗi migration lùi được tới lúc có dòng dùng cột m�
 
 **Status:** **Đã chốt** 2026-11-23 — Claude Code thiết kế ở `T-372` (mức **L2**) theo yêu cầu của chủ repo; bốn điểm sản phẩm là
 lời chủ repo ghi ở `T-369` (câu hỏi có sẵn phương án), bảng số bánh và đơn đã đặt thu gọn ở `T-370`. Chưa phải lời chủ quán.
+Điểm 3 đổi sang đếm theo giờ khách tới khi `VDB-07` xong (**ADR-188** điểm 3); điểm 5 được thiết kế lại ở `VDB-14`.
 
 **Context:** Khách ngồi bàn quét QR, đặt món, rồi không biết quán đã nhận chưa, còn bao nhiêu lượt trước mình, đã ra bao
 nhiêu bánh, còn thiếu gì. Trang Vận hành (`GET /service-board`, ADR-124, ADR-125) đã tính đúng các con số ấy cho từng phiên
@@ -10712,6 +10713,7 @@ so tổng đơn hôm nay theo ADR-165 *Sửa đổi 2026-12-24* với tổng ng�
 **Status:** **Đã chốt** 2026-12-22 (Claude Code viết ở `VH3-01`, mức **L1**). Chủ repo nhận bố cục: *"ok với v3 hãy làm task
 để chuyển thành code có thể làm thành backlog"* (T-526), và trả lời bảy câu để mở cùng ngày qua hộp chọn (ghi nguyên văn ở
 `work/backlog_done/backlog-van-hanh-v3.md` → VH3-01). Phần *Decision* không do chủ repo trả lời là cách đọc của Claude theo bản thiết kế.
+Điểm 1 và điểm 2 đổi theo **ADR-188**: *Cộng thử* thêm ở thẻ bàn khi `VDB-02` xong, *Việc tiếp theo* thôi giữ việc của bàn khi `VDB-08` xong.
 Viết ở nhánh `VH3` với số 172; đổi thành 176 khi gộp `P4A-01` 2026-12-23 (chủ repo đồng ý đổi số) vì trang Nhân viên v2 đã lấy số 172, Tổng quan v3 lấy số 175.
 
 **Context:** Lane VH (2026-12-09…12-11) và T-334 · T-512 · T-514 dựng trang `/chu-quan/van-hanh` thành chín khối: dải bốn thẻ
@@ -11255,3 +11257,48 @@ sáu phần, cần thứ chưa ghi ở đâu: nợ mối, chứng từ mua, vi�
 trước, quên hai tháng thì ngày ấy báo còn thiếu. `docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html` là bản mẫu của cả bốn khối.
 
 **Applies to:** `T-576` · `T-578` · `TKY-02` · `TKY-11` · `TKY-15` · `TKY-17`…`TKY-25` · `P4-11` · ADR-079 · ADR-089 · ADR-182 · ADR-186 · I-021.
+
+## ADR-188 — Trang Vận hành quản lý một bàn theo năm bước: nút chỉ ở thẻ bàn, hàng chờ theo giờ khách tới, bàn bỏ quên và khách đổi bàn đóng bằng chính cửa thu tiền
+
+**Status:** **Đã chốt** 2026-12-28 (Claude Code viết ở `T-584`, mức **L3**, chỉ thiết kế; thi công ở `VDB-01`…`VDB-20`). Chủ repo xem bản bấm thử rồi nói *"chọn theo đề xuất hết,
+làm backlog để dựng trang thật"*. Lời về luật quán ở `master_plan/shop-facts.md` §6.13, §6.16, §6.24, §6.25; chỗ ghi *(chọn của Claude)* là thiết kế hay suy ra. Bản mẫu:
+`docs/product/4-fe/thiet_ke/styke/vong-doi-ban/`. Mỗi điểm sửa ADR cũ có hiệu lực **từ khi bước ghi trong ngoặc xong**.
+
+**Context:** Thẻ bàn đang chạy chỉ có một chữ trạng thái, cộng lẫn bánh với canh, và hai số tiền luôn bằng nhau. *Việc tiếp theo* và *Từng bàn* nói gần như cùng một chuyện. Màn quán xếp theo
+lượt đầu của bàn, điện thoại khách đếm theo giờ từng lượt, nên hai bên nói khác nhau về ai trước. `GET /service-board` cộng cả phiên, không tách lượt. Đơn web đã nhận thì không màn nào thu
+tiền, giao xong hay huỷ được. Bàn 03 mở từ 15/12 vẫn cộng 42 cái vào số bếp phải làm.
+
+**Decision:**
+1. **Năm bước của một bàn:** gọi món, duyệt đơn, ra món, thu tiền, dọn bàn. Bàn đứng ở bước **sớm nhất còn việc chưa xong**, nên khách gọi thêm thì bàn quay về *Duyệt đơn*. Bước là phép suy từ
+   trạng thái đang có, không cất vào database *(chọn của Claude)*. Mục *Từng bàn* chia năm nhóm ấy; *Sơ đồ* chia bốn nhóm theo lời chủ repo. (`VDB-02`, `VDB-03`)
+2. **Mỗi việc một chỗ bấm, là thẻ bàn.** *Việc tiếp theo* chỉ còn đơn web và khách cần gọi lại. Đầu trang có một dòng *Làm trước*, chạm là tới thẻ, không có nút làm ngay tại dòng. Sửa **ADR-176**
+   điểm 1. (`VDB-08`) *Cộng thử* có thêm ở thẻ bàn, cùng một phép tính với *Thử thêm bàn*; sửa **ADR-176** điểm 2. (`VDB-02`)
+3. **Một hàng chờ, xếp theo giờ khách tới.** Giờ khách tới của một phiên là giờ tạo sớm nhất của mọi đơn chưa huỷ, kể cả lượt chưa duyệt; của đơn lẻ là giờ đặt. Trong một bàn thì lượt gửi trước ra
+   trước. Đơn gấp đứng đầu. Backend xếp một lần cho cả hai màn; `orders_ahead` đếm theo đúng hàng ấy. Sửa **ADR-148** điểm 3. (`VDB-07`) Máy chỉ bày thứ tự, bưng cho ai vẫn do người đứng quầy (§6.24).
+4. **Báo vàng khi quá 7 phút, đỏ khi quá 15 phút.** Tính từ việc chờ lâu nhất của bàn: lượt chưa duyệt hoặc chưa ra đủ, khách mới đợi bàn, chờ trả tiền, chờ dọn. Khách đang ăn thì không báo
+   *(mốc bắt đầu là chọn của Claude)*.
+5. **Bàn bỏ quên** là phiên mở từ trước ngày bán hiện tại do backend trả. Báo đỏ ở Vận hành và Quản lý hôm nay; món chưa ra của nó không cộng vào số bếp phải làm mà ghi riêng một dòng. Máy không
+   tự đóng. (`VDB-04`)
+6. **Đóng bàn bỏ quên** đi qua chính cửa `POST /table-sessions/{id}/closing`, không có đường tiền thứ hai. Khách đã trả: tiền vào ngày đóng, hoá đơn mang ghi chú *khách trả từ ngày dd/mm*, và bảng
+   đối soát nêu tên khoản ấy, vì két hôm nay không có số tiền này. Khách không ai nhớ: phần tiền thứ tư của hoá đơn, *quán mất*, buộc có lý do, không có tên người nợ, không vào danh sách thu
+   nợ. Cách tính vào doanh thu và ai được ghi chờ **U-170**. (`VDB-10`)
+7. **Đổi bàn không phải một phép chuyển.** Quán đóng phiên cũ bằng cửa thu tiền đang có: thu phần đã ra, bỏ phần chưa ra; bàn cũ sang chờ dọn, khách quét mã bàn mới thành phiên mới. Điện thoại
+   khách chép phần chưa ra vào giỏ để gửi lại *(chọn của Claude)*. (`VDB-18`)
+8. **Khách mới ở bàn chưa trống** là việc L3 riêng: `VDB-14` thiết kế và viết ADR trước mọi dòng code, vì chạm I-001, I-002, I-023 và ADR-148 điểm 5.
+9. **Bước sau đọc dữ liệu của bước trước, FE không tự ghép.** Số phút, bước và thứ tự lấy từ `read_at` và hàng do backend trả; tiền nguyên số backend; FE chỉ cộng đếm (ADR-102, ADR-176 điểm 5).
+
+**Why:** người đứng quầy cần thấy món và tiền của bàn ngay cạnh nút, nhất là lúc duyệt và thu. Hàng chờ xếp ở một nơi thì hai màn không thể cãi nhau trước mặt khách. Dùng lại một cửa đóng phiên thì
+hoá đơn, két và đối soát vẫn chỉ có một nguồn.
+
+**Rejected alternatives:**
+- *Nút việc kế tiếp ngay trong Sơ đồ.* Không thấy đủ món trước khi bấm, dễ duyệt hay thu nhầm bàn.
+- *Nút ở cả thẻ lẫn đầu trang.* Một đơn hiện hai chỗ, hai người dễ bấm trùng.
+- *Xếp theo giờ gửi từng lượt.* Trái lời *khách gọi thêm trước khách mới*.
+- *Ghi tiền bàn bỏ quên vào ngày cũ.* Ngày đã đối soát thì khoá (§6.4), phải mở lại sổ.
+- *Ghi nợ với tên "không rõ".* Khoản nợ không ai đòi được nằm mãi trong danh sách thu nợ.
+- *Chuyển hoá đơn theo khách sang bàn mới.* Chủ repo chọn huỷ bàn cũ.
+
+**Consequences:** hợp đồng tăng ở `VDB-07`, `VDB-10`, `VDB-12`, `VDB-13`, `VDB-15`, `VDB-17`. Hoá đơn có thêm một phần tiền và ghi chú, nên I-015, bảng đối soát và tổng kết đổi theo ở `VDB-10`. Khách mới có
+thể đợi lâu khi bàn cũ gọi thêm liên tục; báo vàng, đỏ cho thấy bàn nào đang như thế.
+
+**Applies to:** `T-581` · `T-584` · `VDB-01`…`VDB-20` (`work/backlog-vong-doi-ban.md`) · ADR-125 · ADR-148 · ADR-158 · ADR-174 · ADR-176 · I-001 · I-002 · I-015 · U-170.

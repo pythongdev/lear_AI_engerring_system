@@ -1266,7 +1266,9 @@ phiên nào bắc qua 00:00 — `docs/product/1-system-design/02-thoi-gian-ngay-
     - ⇒ Luật này giữ nguyên vẹn *"một bàn thuộc nhiều nhất một phiên chưa thanh toán"* ở gạch đầu
       dòng thứ nhất: bàn được ghép vào đang **trống**, tức chưa thuộc phiên nào.
     - **Khách xin đổi bàn thì quán huỷ bàn cũ, khách quét mã ở bàn mới** (chủ repo trả lời trong hội thoại 2026-12-28, T-581; chưa có xác nhận lời đến từ chủ quán). Nguyên văn: *"quán huỷ bàn cũ để khách quét bàn mới."*
-      ⇒ Hoá đơn không đi theo khách, bàn mới là phiên mới. *Lời chưa nói* món đã ra ở bàn cũ thì thu tiền lúc nào: **U-168** còn mở.
+      ⇒ Hoá đơn không đi theo khách, bàn mới là phiên mới.
+      Món **đã ra** ở bàn cũ thì **thu ngay rồi mới huỷ bàn cũ** (chủ repo nhận đề xuất trong hội thoại cùng ngày, T-584, đóng **U-168**; chưa có xác nhận lời đến
+      từ chủ quán). Nguyên văn: *"chọn theo đề xuất hết, làm backlog để dựng trang thật"*.
 
 17. **Chủ quán sửa GIÁ được ngay giữa giờ bán; sửa THÀNH PHẦN một suất thì phải chờ hết buổi**
     (chủ quán chốt 2026-09-01). Ba câu hỏi, một lần trả lời, ra **hai** luật khác nhau — đây là chỗ
@@ -1521,7 +1523,11 @@ phiên nào bắc qua 00:00 — `docs/product/1-system-design/02-thoi-gian-ngay-
       xác nhận khách trước ăn xong và trả tiền. Lời này **nới** gạch trên cho đúng một ca: khách **đã có bàn** và đã quét mã. Khách đứng ở cửa,
       chưa có bàn, thì máy vẫn không giữ.
     - **Bàn bị bỏ quên từ hôm trước thì báo đỏ, và báo cho người đứng quầy và chủ quán** (chủ repo trả lời trong hội thoại 2026-12-28, T-581; chưa có xác nhận lời đến từ chủ quán). Nguyên văn: *"báo đỏ và thông tin cho
-      người đứng quầy và chủ quán."* *Lời chưa nói* đóng bàn ấy thì tiền tính vào ngày nào: **U-165** còn mở.
+      người đứng quầy và chủ quán."*
+      Lúc đóng bàn ấy (chủ repo nhận đề xuất trong hội thoại cùng ngày, T-584, đóng **U-165**; chưa có xác nhận lời đến từ chủ quán), nguyên văn:
+      *"chọn theo đề xuất hết, làm backlog để dựng trang thật"*. Hai đề xuất được nhận: khách **đã trả** hôm ấy mà quên bấm thì tiền tính vào **ngày đóng, kèm
+      ghi chú**; khách **chưa trả và không ai nhớ là ai** thì đóng bàn, ghi là **quán mất khoản ấy, kèm lý do**. Còn nhớ khách là ai thì vẫn là nợ có tên
+      (§6.14). *Lời chưa nói* khoản mất có tính vào doanh thu không, và ai được ghi: **U-170** còn mở.
     - **Mười một bàn ban đầu mỗi bàn 4 CHỖ NGỒI, và ĐÃ ĐÁNH SỐ sẵn** (chủ quán chốt 2026-09-06, trả
       lời `U-040`). Nguyên văn: *"11 bàn mỗi bàn 4 chỗ, đã đánh số."* ⇒ Vế mà **ADR-027** cần —
       *bàn gọi tên được từng cái* — coi như đủ cho **mười một** bàn ban đầu.
@@ -1749,6 +1755,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-26 | Chủ repo nhận đề nghị của Claude trong hội thoại (T-579, đóng **U-162**): **mốc lãi 20%** tiền bán, sau khi trừ tiền thuê nhà và công của chủ quán, thay mốc 30% | §8.6 điểm 24, 32 |
 | 2026-12-28 | Chủ repo trả lời trong hội thoại (T-582, đóng **U-158**): yêu cầu đăng ký làm việc bị **từ chối nhầm** thì chủ quán **duyệt lại**; lúc từ chối **ghi lý do** | §8.8 (lượt tám điểm 6) |
 | 2026-12-28 | Chủ repo trả lời trong hội thoại (T-581, đóng **U-164**, **U-166**, **U-167**): khách mới quét mã ở bàn chưa tính tiền thì **vào hàng chờ của bàn**, tính tiền khi quầy xác nhận khách trước đã trả; **khách gọi thêm trước khách mới**; khách ngồi bàn **chỉ chọn và đặt món**; khách đổi bàn thì **quán huỷ bàn cũ**, khách quét mã bàn mới; bàn bỏ quên từ hôm trước **báo đỏ cho người đứng quầy và chủ quán** | §6.13 · §6.16 · §6.24 · §6.25 |
+| 2026-12-28 | Chủ repo nhận bốn đề xuất trong hội thoại (T-584, đóng **U-165**, **U-168**, **U-169**): bàn bỏ quên mà khách đã trả thì tiền tính vào **ngày đóng, kèm ghi chú**; không ai nhớ khách là ai thì ghi **quán mất khoản ấy, kèm lý do**; đổi bàn khi đã ra món thì **thu ngay phần đã ra** rồi huỷ bàn cũ; nút của một bàn **chỉ ở thẻ bàn** (bố cục, ADR-188) | §6.16 · §6.25 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 

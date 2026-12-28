@@ -532,6 +532,8 @@ cho thấy rời quán đơn giao tận nơi bị backend từ chối `delivery_
 
 **Goal:** tính tiền phiên, đóng phiên, trao tại quầy, giao xong, hoàn, thu nợ, trả trước, trả lại; giảm giá cả đơn
 chỉ hiện cho chủ quán (**ADR-098**). Mọi số tiền là số backend trả.
+*2026-12-28 (T-584):* phần trao tại quầy, giao xong và huỷ đơn trên trang Vận hành do `VDB-05` nhận (`work/backlog-vong-doi-ban.md`); tính tiền và đóng phiên đã có ở
+Vận hành (T-512). Còn ở đây: hoàn, thu nợ, trả trước, trả lại.
 
 **Nhận việc:** —
 
