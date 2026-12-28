@@ -1178,6 +1178,11 @@ phiên nào bắc qua 00:00 — `docs/product/1-system-design/02-thoi-gian-ngay-
     Đây là cách triển khai T-308 của lời chủ repo *"chủ quán cũng cần nhận được và có quyền điều hành"*;
     không suy ra quyền thu hoặc hoàn tiền.
 
+    **Khách ngồi bàn chỉ chọn món và đặt món trên điện thoại** (chủ repo trả lời trong hội thoại 2026-12-28, T-581; chưa có xác nhận lời đến từ chủ quán, đóng **U-167**). Nguyên văn: *"chọn đồ ăn đặt đồ nhưng có
+    thông báo về là chờ khách ăn xong thì tới luót mình."* *Cách đọc của Claude, chưa được xác nhận:* không có nút *Xin bỏ món*, *Xin tính
+    tiền*, khách gọi nhân viên; ô *gói mang về* là một phần của việc chọn món nên vẫn có. Vế *thông báo* là của khách mới ở bàn chưa trống
+    (§6.25).
+
     Quyền này đi đôi với hai luật đã có: quầy hoặc chủ quán **duyệt** đơn (§6.2), còn quầy
     **quyết định hoàn tiền** (§6.4). Mỗi thao tác chạm tiền phải ghi người thực sự bấm để đối
     soát cuối ngày (§6.10) truy được về người đó.
@@ -1260,6 +1265,8 @@ phiên nào bắc qua 00:00 — `docs/product/1-system-design/02-thoi-gian-ngay-
       phiên. Đây là hệ quả trực tiếp của luật trên, không phải luật thêm.
     - ⇒ Luật này giữ nguyên vẹn *"một bàn thuộc nhiều nhất một phiên chưa thanh toán"* ở gạch đầu
       dòng thứ nhất: bàn được ghép vào đang **trống**, tức chưa thuộc phiên nào.
+    - **Khách xin đổi bàn thì quán huỷ bàn cũ, khách quét mã ở bàn mới** (chủ repo trả lời trong hội thoại 2026-12-28, T-581; chưa có xác nhận lời đến từ chủ quán). Nguyên văn: *"quán huỷ bàn cũ để khách quét bàn mới."*
+      ⇒ Hoá đơn không đi theo khách, bàn mới là phiên mới. *Lời chưa nói* món đã ra ở bàn cũ thì thu tiền lúc nào: **U-168** còn mở.
 
 17. **Chủ quán sửa GIÁ được ngay giữa giờ bán; sửa THÀNH PHẦN một suất thì phải chờ hết buổi**
     (chủ quán chốt 2026-09-01). Ba câu hỏi, một lần trả lời, ra **hai** luật khác nhau — đây là chỗ
@@ -1447,6 +1454,10 @@ phiên nào bắc qua 00:00 — `docs/product/1-system-design/02-thoi-gian-ngay-
       §6.4 đã gọi tên — *chỗ nào người quyết từng ca thay cho luật cứng, chỗ đó phải truy ngược
       được*. Áp luật để-lại-vết ấy cho lần đảo thứ tự bưng là **suy ra**, không phải lời chốt.
       Chủ quán chưa được hỏi câu này.
+    - **Khách cũ gọi thêm được trước khách mới** (chủ repo trả lời trong hội thoại 2026-12-28, T-581; chưa có xác nhận lời đến từ chủ quán, đóng **U-166**). Nguyên văn: *"khách gọi thêm."* *Cách đọc của Claude, chưa được
+      xác nhận:* hàng chờ xếp theo **giờ khách tới**, không theo giờ gửi từng lượt; khách tới trước mà chưa có gì vẫn đứng trước lượt gọi thêm
+      của người tới sau. Đơn gấp vẫn đứng đầu, người đứng quầy vẫn là người chọn. Số *lượt trước bạn* trên điện thoại khách đang đếm theo giờ
+      gửi (ADR-148 điểm 3), phải đổi theo khi dựng.
     - **Lượt 2026-12-10 — trang theo dõi đơn khách** (chủ repo trả lời trong hội thoại, `DKL-01` ở
       `work/backlog_done/backlog-don-khach-luot.md`; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Ba câu, nguyên văn:
       - **Đơn web bị từ chối hay huỷ:** *"hãy nói cảm ơn khách hàng. và thống báo lại cho pos và chủ quản 1 trong 2 sẽ
@@ -1504,6 +1515,13 @@ phiên nào bắc qua 00:00 — `docs/product/1-system-design/02-thoi-gian-ngay-
       ⇒ *Khách chưa có bàn* **không** phải một khái niệm dữ liệu — không có phiên, không có hàng
       đợi nào sống trong hệ thống. §6.24 (*ai tới trước ăn trước*) vẫn chỉ áp cho khách **đã ngồi**
       bàn; người đứng quầy nhớ và xếp khách chờ hoàn toàn ngoài máy, như hôm nay.
+    - **Khách mới quét mã ở bàn mà khách trước chưa tính tiền thì vào hàng chờ của bàn ấy** (chủ repo trả lời trong hội thoại 2026-12-28, T-581; chưa có xác nhận lời đến từ chủ quán, đóng **U-164**). Nguyên văn: *"hãy để
+      cho khách quét mã và để vào hàng chờ với nốt chờ khách đang ăn tính tiên và chi tính tiên khách mới khi cửa hàng đã xác nhận rằng khách
+      cũ đã ăn xong và thành toán."* ⇒ Khách mới gửi món được, thấy lời báo đang đợi khách trước, và hoá đơn của họ chỉ bắt đầu khi quầy đã
+      xác nhận khách trước ăn xong và trả tiền. Lời này **nới** gạch trên cho đúng một ca: khách **đã có bàn** và đã quét mã. Khách đứng ở cửa,
+      chưa có bàn, thì máy vẫn không giữ.
+    - **Bàn bị bỏ quên từ hôm trước thì báo đỏ, và báo cho người đứng quầy và chủ quán** (chủ repo trả lời trong hội thoại 2026-12-28, T-581; chưa có xác nhận lời đến từ chủ quán). Nguyên văn: *"báo đỏ và thông tin cho
+      người đứng quầy và chủ quán."* *Lời chưa nói* đóng bàn ấy thì tiền tính vào ngày nào: **U-165** còn mở.
     - **Mười một bàn ban đầu mỗi bàn 4 CHỖ NGỒI, và ĐÃ ĐÁNH SỐ sẵn** (chủ quán chốt 2026-09-06, trả
       lời `U-040`). Nguyên văn: *"11 bàn mỗi bàn 4 chỗ, đã đánh số."* ⇒ Vế mà **ADR-027** cần —
       *bàn gọi tên được từng cái* — coi như đủ cho **mười một** bàn ban đầu.
@@ -1730,6 +1748,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-26 | Chủ repo trả lời trong hội thoại (T-578, đóng **U-159**, **U-160**, **U-161**): **tiền thuê nhà và công của chủ quán trừ vào lãi**; nhận các đề xuất còn lại: sáu góc nhìn và mốc *Để ý*, đóng ngày quên đếm két với ghi chú, ai đếm két, ghi nợ mối và chứng từ, nhắc việc định kỳ | §8.6 điểm 26–31 · §8.10 |
 | 2026-12-26 | Chủ repo nhận đề nghị của Claude trong hội thoại (T-579, đóng **U-162**): **mốc lãi 20%** tiền bán, sau khi trừ tiền thuê nhà và công của chủ quán, thay mốc 30% | §8.6 điểm 24, 32 |
 | 2026-12-28 | Chủ repo trả lời trong hội thoại (T-582, đóng **U-158**): yêu cầu đăng ký làm việc bị **từ chối nhầm** thì chủ quán **duyệt lại**; lúc từ chối **ghi lý do** | §8.8 (lượt tám điểm 6) |
+| 2026-12-28 | Chủ repo trả lời trong hội thoại (T-581, đóng **U-164**, **U-166**, **U-167**): khách mới quét mã ở bàn chưa tính tiền thì **vào hàng chờ của bàn**, tính tiền khi quầy xác nhận khách trước đã trả; **khách gọi thêm trước khách mới**; khách ngồi bàn **chỉ chọn và đặt món**; khách đổi bàn thì **quán huỷ bàn cũ**, khách quét mã bàn mới; bàn bỏ quên từ hôm trước **báo đỏ cho người đứng quầy và chủ quán** | §6.13 · §6.16 · §6.24 · §6.25 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 

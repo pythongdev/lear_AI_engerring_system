@@ -6,8 +6,8 @@
 
 Nên xem hai bản bấm thử trước, rồi đọc phần dưới khi cần lý do:
 
-- [vong-doi-ban.html](vong-doi-ban.html) đặt điện thoại khách cạnh điện thoại quán và chạy mười hai tình huống. Cuối trang có các câu
-  cần bạn chọn và nút chép câu trả lời.
+- [vong-doi-ban.html](vong-doi-ban.html) đặt điện thoại khách cạnh điện thoại quán và chạy mười ba tình huống. Cuối trang có các câu
+  còn cần bạn chọn và nút chép câu trả lời.
 - [van-hanh-tung-ban-ui-ux-pro-max-v4.html](van-hanh-tung-ban-ui-ux-pro-max-v4.html) là mục *Từng bàn* vẽ lại, có đúng Bàn 03 trong
   ảnh bạn gửi.
 
@@ -23,16 +23,17 @@ Làm, Trao và thu tiền.
 **Khách cũ gọi thêm** thì máy ghi thành lượt 2, lượt 3 trong hoá đơn đang mở. Thẻ bàn cần cho thấy lượt nào là gọi thêm và lượt ấy còn
 thiếu mấy cái. Hôm nay duyệt xong thì mọi lượt gộp thành một cục, nên không nhìn ra.
 
-**Khách mới ngồi bàn trống** không phải đợi bàn bên ăn xong. Họ chỉ đợi những món đã gửi trước mình và đơn quầy đánh dấu gấp. Điện thoại
-của họ ghi *Còn 1 lượt trước bạn*.
+**Khách mới ngồi bàn trống** không phải đợi bàn bên ăn xong. Họ chỉ đợi món của những khách tới trước mình và đơn quầy đánh dấu gấp. Điện
+thoại của họ ghi *Còn 1 lượt trước bạn*.
 
-**Khách mới ngồi vào bàn mà khách trước chưa tính tiền** là ca nguy hiểm nhất, vì hôm nay món của họ rơi thẳng vào hoá đơn của khách
-trước. **Đề xuất:** máy hỏi một câu, *đi cùng hay vừa tới*. Ai vừa tới thì món đứng riêng cho tới khi quầy thu tiền khách trước và bàn được dọn.
+**Khách mới ngồi vào bàn mà khách trước chưa tính tiền** thì quét mã, chọn món, gửi, rồi vào hàng chờ của bàn (bạn chọn ngày 2026-12-28, §6.25).
+Quầy xác nhận khách trước ăn xong và đã trả tiền thì hoá đơn của khách mới mới bắt đầu. Hôm nay món của họ rơi thẳng vào hoá đơn của khách trước,
+nên đây là ca nguy hiểm nhất.
 
 **Khách đứng chờ vì hết bàn** thì máy không ghi danh sách, vì quán đã chốt người đứng quầy tự điều phối (§6.25). **Đề xuất:** máy chỉ ra
 bàn nào sắp trống nhất. Nếu nay bạn muốn máy giữ cả danh sách khách chờ bàn thì nói lại, vì việc đó đổi luật đang có.
 
-**Bưng cho ai trước** do người đứng quầy quyết, máy không tự xếp (§6.24). Việc của máy là bày một hàng chung cho các bàn và đơn web. Hôm nay
+**Bưng cho ai trước** do người đứng quầy quyết (§6.24). Mặc định khách tới trước được trước, nên khách đang ngồi gọi thêm đứng trước khách mới. Việc của máy là bày một hàng chung cho các bàn và đơn web. Hôm nay
 chưa có hàng ấy.
 
 **Quán nên dùng một trang cho cả vòng đời, là trang Vận hành (đề xuất).** Mỗi thẻ bàn có một nút chính cho việc kế tiếp, các việc ít gặp nằm
@@ -64,7 +65,7 @@ Ba điều hay nhầm, cả ba đã chốt:
 | 1. Gọi món | Quét mã trên bàn, chọn, gửi; hoặc nói miệng | Gọi hộ khi khách nói miệng | | Lượt gọi và giờ gửi. Bàn đang trống thì mở hoá đơn mới |
 | 2. Duyệt đơn | Thấy *Chờ quầy duyệt* | Duyệt hoặc từ chối. Quầy tự gọi hộ thì khỏi duyệt (§6.2) | Chưa thấy gì | Duyệt xong món mới xuống bếp |
 | 3. Ra món | Thấy *đã ra 5/10 cái* và còn mấy lượt trước mình | Ghi bếp xong, rồi ghi đem ra bao nhiêu | Làm theo mẻ cho nhiều bàn một lúc, bưng ra | Số còn thiếu giảm ở cả hai màn |
-| 4. Thu tiền | Trả tiền mặt hoặc chuyển khoản | Bấm *Tính tiền*, nhận tiền, bấm *Đã thu*; hoặc ghi nợ có tên (§6.14) | | Hoá đơn đóng. Chỉ thu suất đã ra đủ (§6.1) |
+| 4. Thu tiền | Gọi nhân viên, trả tiền mặt hoặc chuyển khoản | Bấm *Tính tiền*, nhận tiền, bấm *Đã thu*; hoặc ghi nợ có tên (§6.14) | | Hoá đơn đóng. Chỉ thu suất đã ra đủ (§6.1) |
 | 5. Dọn bàn | Chấm sao nếu muốn | Bấm *Đã dọn* | Dọn xong thì báo quầy | Bàn trống, nhận khách mới |
 
 **Đơn web** đi đường riêng (§5.2). Khách phải để lại số điện thoại. Có giờ hẹn thì máy giữ đơn tới 20 phút trước giờ ấy mới cho vào hàng (§6.24).
@@ -91,17 +92,17 @@ Việc 3 trong bản diễn thử là một nút cho gọn. Trang thật ghi the
 phục vụ*, còn bàn gọi thêm thì phải sang màn Sản xuất.
 
 <a id="tinh-huong"></a>
-## 4. Mười hai tình huống
+## 4. Mười ba tình huống
 
 Số thứ tự trùng với bản diễn thử, nên đọc tới dòng nào thì mở tình huống ấy ra bấm được.
 
 | # | Chuyện xảy ra | Nên xử lý thế nào | Trang đang chạy hôm nay |
 |---|---|---|---|
-| 1 | Bàn 2 đang ăn, khách mới ngồi bàn 3 | Duyệt, món vào hàng theo giờ gửi | Làm được |
-| 2 | Khách cũ gọi thêm, khách mới cũng vừa gửi | Lượt 2 của bàn 2, cùng hoá đơn. Mở *Theo lượt gọi* để chọn bưng cho ai | Gọi thêm được, chưa có hàng chờ để nhìn |
-| 3 | Khách mới vào bàn chưa tính tiền | Món đứng riêng, cả nhóm mới chung một hoá đơn. Quầy thu khách trước, dọn, rồi nhận | Món rơi vào hoá đơn của khách trước |
-| 4 | Bàn bị bỏ quên từ hôm trước, như Bàn 03 | Thẻ đỏ, nút *Xử lý phiên cũ* | Đóng được, nhưng không ai nhắc |
-| 5 | Khách xin bỏ một món | Khách xin, quầy đồng ý hoặc không | Không có nút bớt món |
+| 1 | Bàn 2 đang ăn, khách mới ngồi bàn 3 | Duyệt, món vào hàng sau khách tới trước | Làm được |
+| 2 | Khách mới vừa gửi, khách cũ gọi thêm ngay sau đó | Lượt 2 của bàn 2, cùng hoá đơn, đứng trước khách mới | Gọi thêm được, chưa có hàng chờ để nhìn |
+| 3 | Khách mới vào bàn chưa tính tiền | Vào hàng chờ của bàn, cả nhóm mới chung một hoá đơn. Quầy thu khách trước, dọn, rồi nhận | Món rơi vào hoá đơn của khách trước |
+| 4 | Bàn bị bỏ quên từ hôm trước, như Bàn 03 | Báo đỏ cho người đứng quầy và chủ quán, nút *Xử lý phiên cũ* | Đóng được, nhưng không ai nhắc |
+| 5 | Khách muốn bỏ một món | Khách nói với nhân viên, quầy bớt món và ghi lý do | Không có nút bớt món |
 | 6 | Đang ăn, gọi thêm để mang về | Vào hoá đơn của bàn, kèm chữ *gói mang về* (§6.15) | Chỉ quầy ghi được, ghi rồi không màn nào hiện lại |
 | 7 | Đặt trên web, tới lấy | Đứng chung hàng với các bàn, rồi *Trao và thu tiền* | Nhận và làm được, không có nút trao và thu tiền |
 | 8 | Đặt trên web, tới nơi lại muốn ngồi | Một nút: huỷ đơn web, gọi lại đúng món vào bàn, giữ giờ đã đặt | Đơn đã duyệt thì không có nút huỷ |
@@ -109,41 +110,43 @@ Số thứ tự trùng với bản diễn thử, nên đọc tới dòng nào th
 | 10 | Khách quen gọi bằng món yêu thích | *Thêm cả bộ* vào giỏ, quầy vẫn duyệt | Phải thêm từng dòng |
 | 11 | Khách về khi còn món chưa ra | Máy hỏi: chờ ra nốt, hay về luôn | Tới bước thu tiền trang mới báo |
 | 12 | Hết bàn, khách đứng chờ | Máy chỉ ra ba bàn sắp trống nhất | *Sơ đồ* cho thấy bàn trống, chưa chỉ ra bàn sắp trống |
+| 13 | Khách xin đổi bàn | Quầy huỷ bàn cũ, khách quét mã bàn mới, món chưa ra nằm sẵn trong giỏ | Chưa có nút đổi bàn |
 
 ### Khách cũ gọi thêm và khách mới, bưng cho ai trước
 
-Bàn 2 ngồi từ 08:05 và gọi thêm lúc 08:30. Bàn 3 ngồi xuống, gửi món lúc 08:31, trên bàn chưa có gì. Ba cách xếp cho ba kết quả:
+**Khách gọi thêm được trước** (bạn chọn ngày 2026-12-28, §6.24). Bàn 2 ngồi từ 08:05. Bàn 3 ngồi xuống, gửi món lúc 08:30. Bàn 2 gọi thêm lúc 08:31 thì
+lượt ấy vẫn đứng trước bàn 3.
 
-| Cách xếp | Ai đứng đầu | Được gì, mất gì |
-|---|---|---|
-| Theo giờ gửi | Bàn 2 | Khớp với số *lượt trước bạn* khách đang thấy. Khách mới có lúc phải đợi lượt gọi thêm |
-| Theo giờ khách ngồi vào | Bàn 2, kể cả khi gọi thêm lúc 09:00 | Khách cũ luôn được trước. Quán đông thì khách mới đợi lâu |
-| Bàn chưa có gì được trước | Bàn 3 | Không ai ngồi lâu trước bàn trống. Khách cũ gọi thêm phải đợi |
+Claude đọc lời ấy thành một luật cho cả hàng: xếp theo giờ khách **tới**, không theo giờ gửi từng lượt. Vì thế khách tới trước mà chưa có gì vẫn đứng
+trước lượt gọi thêm của người tới sau. Trong một bàn thì lượt gửi trước ra trước. Đơn web tính theo giờ đặt. Nút *Gấp* vẫn đưa lên đầu, và bàn chưa có
+gì vẫn được đánh dấu để người đứng quầy thấy.
 
-Luật đã chốt là *ai tới trước ăn trước*, tính theo lúc khách tới (§6.24). Lời ấy nói về khách, chưa nói tới lượt gọi thêm, nên hai màn đang
-hiểu hai kiểu. Nhóm *Bàn đang phục vụ* của quán xếp theo lượt đầu tiên của bàn. Điện thoại khách đếm theo giờ gửi từng lượt (ADR-148 điểm 3,
-ADR-158). Người đứng quầy và khách đang nhìn hai thứ tự khác nhau.
+Cái giá phải trả: lúc quán đông, khách mới có thể đợi lâu khi các bàn cũ gọi thêm liên tục. Báo vàng 7 phút, đỏ 15 phút cho thấy bàn nào đang bị như thế.
 
-**Đề xuất:** xếp theo giờ gửi, kèm dấu *bàn chưa có gì* cho người đứng quầy thấy. Nút *Gấp* vẫn đưa lên đầu. **Cần bạn chọn:** U-166.
+Hôm nay hai màn đang xếp hai kiểu: nhóm *Bàn đang phục vụ* của quán theo lượt đầu tiên của bàn, điện thoại khách đếm theo giờ gửi từng lượt
+(ADR-148 điểm 3, ADR-158). Lúc dựng thật cả hai phải theo giờ khách tới.
 
 ### Khách mới ngồi vào bàn chưa tính tiền
 
-Máy không biết người quét mã là ai nên phải hỏi, mà hỏi mọi lần thì phiền. **Đề xuất** chỉ hỏi khi có lý do ngờ khách trước đã về: bàn đã ra
-đủ món, đang chờ thanh toán, hoặc phiên mở từ hôm trước. Bàn còn món chưa ra thì người quét gần như chắc là người cùng bàn, nên cho vào thẳng
-và để một nút nhỏ *Không phải món của bạn?*.
+Bạn chọn ngày 2026-12-28 (§6.25): cho khách mới quét mã và vào hàng chờ, kèm lời báo đang đợi khách trước; chỉ tính tiền khách mới khi quầy đã xác nhận
+khách trước ăn xong và thanh toán.
 
-Khách chọn *Tôi vừa tới, khách trước đã về* thì:
+Máy không biết người quét mã là ai nên phải hỏi. **Đề xuất:** bàn nào còn khách chưa tính tiền thì điện thoại mới quét đều được hỏi một câu, *đi cùng hay
+vừa tới*, kể cả lúc khách trước còn đang ăn. Người cùng bàn chỉ phải chạm thêm một lần, đổi lại món không bao giờ vào nhầm hoá đơn.
 
-1. Máy không cho họ thấy món và tiền của khách trước. Hôm nay ai quét mã cũng thấy bữa đang mở của bàn (ADR-148 điểm 5).
-2. Món của họ đứng riêng và giữ chỗ trong hàng theo giờ đã gửi.
-3. Thẻ bàn báo *Khách mới tới*. Quầy bấm *Đón khách mới* rồi làm lần lượt ba việc: thu tiền khách trước, dọn bàn, nhận lượt của khách mới.
+Khách chọn *Tôi vừa tới* thì:
+
+1. Điện thoại ghi *Đợi khách trước ăn xong là tới lượt bạn*, và không cho họ thấy món, tiền của khách trước. Hôm nay ai quét mã cũng thấy bữa đang mở của
+   bàn (ADR-148 điểm 5).
+2. Món của họ đứng riêng, chưa xuống bếp, và giữ chỗ trong hàng theo giờ đã gửi.
+3. Thẻ bàn báo *Khách mới đợi bàn này*. Quầy bấm *Đón khách mới* rồi làm lần lượt ba việc: thu tiền khách trước, dọn bàn, nhận lượt của khách mới.
 
 Nhóm mới thường có vài điện thoại. Người thứ hai quét mã thì máy hỏi rõ hơn: đi cùng nhóm ngồi từ 07:55, hay nhóm vừa gọi lúc 08:40. Mọi lượt của
 nhóm mới vào chung một hoá đơn, quầy chỉ phải nhận một lần. Khách bấm nhầm thì quầy bấm *Cùng một nhóm* để
 đưa món về hoá đơn cũ; máy cho xem số tiền cộng lại rồi hỏi một lần nữa, vì gộp rồi thì không tách được.
 
 Bàn đã thu tiền mà chưa dọn cũng theo đường này: khách gửi món trước, dọn xong quầy nhận. Hôm nay khách ở bàn ấy bị từ chối và được bảo gọi nhân
-viên. **Cần bạn chọn:** U-164.
+viên.
 
 ### Tính tiền khi còn lượt chưa duyệt
 
@@ -159,11 +162,14 @@ Bàn 03 trong ảnh mở từ sáng 15/12, nên *19070 phút trước* là 13 ng
   lỗi nói ở [mục 5](#loi-co-san).
 - Đóng hôm nay thì 111.000đ tính vào doanh thu hôm nay, trong khi két hôm nay không có số tiền ấy.
 
-**Đề xuất:** đầu mục *Từng bàn* có một dòng đỏ nhắc, thẻ báo đỏ, nút chính đổi thành *Xử lý phiên cũ* với ba lựa chọn là khách đã trả, khách chưa
+**Báo đỏ, và báo cho cả người đứng quầy lẫn chủ quán** (bạn chọn ngày 2026-12-28, §6.25). Người đứng quầy thấy ở trang Vận hành. **Đề xuất** cho chủ quán:
+cũng một dòng đỏ ấy ở trang Quản lý hôm nay, bấm vào là tới thẻ bàn.
+
+**Đề xuất:** đầu mục *Từng bàn* có một dòng đỏ nhắc, nút chính đổi thành *Xử lý phiên cũ* với ba lựa chọn là khách đã trả, khách chưa
 trả, khách vẫn đang ngồi. Cuối buổi máy nhắc bàn chưa đóng. Máy không tự đóng thay người.
 Món chưa ra của bàn ấy không cộng vào thanh còn thiếu và *Bếp cần làm*, mà ghi riêng một dòng *Chưa cộng 54 cái của Bàn 03*.
 
-Khách chưa trả thì phải ghi ai nợ (§6.14), mà để 13 ngày thì thường không còn ai nhớ khách là ai. Luật chưa nói ca này. **Cần bạn chọn:** U-165, gồm
+Khách chưa trả thì phải ghi ai nợ (§6.14), mà để 13 ngày thì thường không còn ai nhớ khách là ai. Luật chưa nói ca này. **Còn cần bạn chọn:** U-165, gồm
 tiền tính vào ngày nào, và không ai nhớ khách thì đóng thế nào.
 
 ### Chuyển qua lại giữa tại quán và trên web
@@ -183,8 +189,19 @@ tiền tính vào ngày nào, và không ai nhớ khách thì đóng thế nào.
 Luật đã có: quầy sửa hoặc huỷ đơn được ở bất kỳ lúc nào và để lại vết (§6.19, §6.22), còn khách không tự huỷ (§6.13). Hôm nay máy chủ mới chỉ
 huỷ được **cả đơn**, chưa bớt được **một món**, và việc huỷ ấy cũng chưa có nút ở màn nào.
 
-**Đề xuất:** khách bấm *Xin bỏ món* cho phần chưa ra bàn. Đó chỉ là lời xin. Thẻ bàn hiện lời xin, và nếu trong lúc đợi phần ấy đã bưng ra thì ghi rõ.
-Quầy bấm *Đồng ý bỏ* hoặc *Không bỏ được*, khách thấy câu trả lời ngay. Quầy tự bớt món thì chọn thêm một lý do. **Cần bạn chọn:** U-167.
+**Khách không tự bỏ món trên điện thoại** (bạn chọn ngày 2026-12-28: khách chỉ chọn và đặt món, §6.13). Khách nói với nhân viên, quầy mở *Việc khác*,
+bấm *Bỏ hoặc bớt món* và chọn lý do. Phần đã bưng ra thì máy nhắc trước khi bỏ. Điện thoại khách tự giảm món và tiền.
+
+### Đổi bàn
+
+**Quán huỷ bàn cũ, khách quét mã bàn mới** (bạn chọn ngày 2026-12-28, §6.16). Quầy mở *Việc khác*, bấm *Khách đổi bàn*. Bếp thôi làm phần chưa ra, bàn cũ
+sang chờ dọn.
+
+**Đề xuất:** món chưa ra được chép sẵn vào giỏ trên điện thoại khách, sang bàn mới chỉ việc gửi lại. Bàn mới là khách vừa tới nên đứng cuối hàng; muốn giữ
+chỗ thì quầy bấm *Gấp*.
+
+Bàn cũ đã ra món thì chưa rõ tiền ấy thu lúc nào. **Đề xuất:** thu ngay phần đã ra rồi mới huỷ được, để tiền không mất theo bàn cũ. **Còn cần bạn chọn:**
+U-168.
 
 ### Món yêu thích
 
@@ -227,7 +244,8 @@ Khách chỉ cần ba câu trả lời: món tới đâu rồi, còn mấy lư�
 - Thanh bốn bước *Đã gửi, Quầy duyệt, Đang ra món, Đủ món*, cùng kiểu với thanh của quán.
 - Mỗi lượt gọi một dòng, lượt mới ở trên. Trang quét mã đã có danh sách này; phần thêm là số đã ra của từng lượt, *Đã ra 5/10 cái*.
 - *Gọi thêm* nằm ngay dưới. Hôm nay tiến độ món ở trang *Theo dõi món* riêng.
-- Hai nút *Xin bỏ món* và *Xin tính tiền* nói đúng việc chúng làm: xin, không phải tự làm.
+- Khách chỉ chọn món và đặt món. Bỏ món, đổi bàn, tính tiền thì có một dòng nhắc gọi nhân viên.
+- Khách mới ở bàn chưa trống thấy thanh riêng: *Đã gửi, Khách trước tính tiền, Dọn bàn, Bếp làm*.
 - Không hứa giờ. Chỉ ghi số lượt, kèm câu *Chỉ để tham khảo* (ADR-148).
 
 ### Cho quán
@@ -250,15 +268,24 @@ Người đứng quầy nhìn một thẻ là biết bàn ở bước nào và p
 - **Sơ đồ gom bàn thành bốn nhóm** (bạn bảo ngày 2026-12-28): *Chưa có đơn*, *Chờ duyệt*, *Đang phục vụ*, *Phục vụ xong*. Claude hiểu *phục vụ xong* là
   đã ra đủ món, gồm cả bàn đang ăn, chờ trả tiền và chờ dọn. Mục *Từng bàn* vẫn chia năm bước.
 - **Đợi quá 7 phút báo vàng, quá 15 phút báo đỏ** (bạn bảo ngày 2026-12-28), trên sơ đồ và trên thẻ. Tính từ lúc nào là ý của Claude: việc chờ lâu nhất
-  của bàn, gồm lượt gọi chưa duyệt hoặc chưa ra đủ, lời xin của khách, chờ trả tiền, chờ dọn. Khách đang ăn thì không báo.
-- Ô lọc *Đợi quán* gom các bàn có khách chờ trả lời, chờ trả tiền, và bàn chờ dọn. Dấu ! trên sơ đồ và số trên nút tròn đếm đúng những bàn này.
-- Nút *Theo lượt gọi* đổi từ danh sách bàn sang một hàng chờ chung, có cả đơn web.
+  của bàn, gồm lượt gọi chưa duyệt hoặc chưa ra đủ, khách mới đợi bàn, chờ trả tiền, chờ dọn. Khách đang ăn thì không báo.
+- Ô lọc *Đợi quán* gom các bàn có đơn chờ duyệt, có khách mới đợi bàn, chờ trả tiền, và bàn chờ dọn. Dấu ! trên sơ đồ và số trên nút tròn đếm đúng những bàn này.
+- Nút *Theo lượt gọi* đổi từ danh sách bàn sang một hàng chờ chung, có cả đơn web, xếp theo giờ khách tới.
 - Bốn dạng xem, sáu nhãn trạng thái và năm ô còn thiếu giữ nguyên như trang đang chạy. Ô lọc theo sáu trạng thái đổi thành lọc theo năm bước.
 
-**Một điều kéo theo.** Khối *Việc tiếp theo* ở đầu trang đang chạy cũng chia theo bước: đơn chờ duyệt, bàn đang phục vụ, thu tiền, dọn bàn. Bàn đã xếp
-theo năm bước, thẻ lại có đủ nút, thì hai khối nói gần như cùng một chuyện, trái với lối *mỗi việc một chỗ* bạn đã chọn cho trang này (ADR-176). **Đề
-xuất:** việc của bàn chỉ bấm ở thẻ bàn, mục *Từng bàn* lên ngay dưới thanh còn thiếu, còn *Việc tiếp theo* chỉ giữ đơn không gắn bàn và khách cần gọi lại.
-**Cần bạn chọn:** U-169. Hai bản HTML chưa bỏ khối nào: bản diễn thử để nút *Duyệt đơn* ở cả hai nơi cho bạn so.
+### Nút của một bàn đặt ở đâu
+
+Bạn bảo Claude đề xuất (2026-12-28). Khối *Việc tiếp theo* ở đầu trang đang chạy cũng chia theo bước, nên nói gần như cùng một chuyện với mục *Từng bàn*,
+trái với lối *mỗi việc một chỗ* bạn đã chọn cho trang này (ADR-176). Có ba cách:
+
+| Cách | Bấm thế nào | Được gì, mất gì |
+|---|---|---|
+| **A. Chỉ ở thẻ bàn, thêm một dòng *Làm trước*** (đề xuất) | Đầu trang ghi *Làm trước: Bàn 02, đem ra 5 cái*. Chạm là tới thẻ, bấm nút ở thẻ. Làm xong thì dòng ấy chuyển sang bàn kế tiếp | Mỗi việc một chỗ bấm, không phải tự dò xem bàn nào trước. Mất thêm một lần chạm |
+| B. Ngay trong *Sơ đồ* | Nút tròn mở sơ đồ, chạm một ô thì hiện nút việc kế tiếp của bàn | Nhìn tổng quan rồi bấm luôn. Không thấy đủ món của bàn trước khi bấm, dễ thu hay duyệt nhầm |
+| C. Cả thẻ bàn lẫn đầu trang | Như trang đang chạy, thêm nút ở thẻ | Chạm ít nhất. Một đơn hiện hai chỗ, trang dài hơn, hai người dễ bấm trùng |
+
+Claude chọn A vì người đứng quầy cần thấy món và tiền của bàn ngay cạnh nút, nhất là lúc duyệt và thu. *Việc tiếp theo* lúc ấy chỉ còn đơn web và khách cần
+gọi lại. Hai bản HTML đang vẽ theo A. **Cần bạn chọn:** U-169.
 
 ## 7. Phải dựng thêm gì
 
@@ -268,15 +295,15 @@ hoặc mở đường tiền mới, phải chốt thiết kế trước khi vi�
 | Thứ tự | Việc | Mức | Cần gì trước |
 |---|---|---|---|
 | 1 | Sửa ô Mộc nhĩ, câu thời gian, hai số tiền; tách bánh với canh và nước chấm | L1 | Không |
-| 2 | Bàn xếp theo năm bước, nút *Cộng thử* trên thẻ, khung đỏ phiên cũ, lời nhắc cuối buổi, hỏi lại khi tính tiền còn thiếu, số bàn trống, khung hết bàn, ô lọc *Đợi quán*, nút tròn mở sơ đồ bốn nhóm, báo vàng báo đỏ | L1 | Không cần dữ liệu mới. Sửa ADR-176 điểm 2, vì điều ấy đang ghi cộng thử một bàn chỉ ở khối *Bếp cần làm*. Chưa có việc 6 thì nhóm *Ra món* xếp theo lượt đầu của bàn, như hôm nay |
+| 2 | Bàn xếp theo năm bước, nút *Cộng thử* trên thẻ, báo đỏ phiên cũ cho người đứng quầy và chủ quán, lời nhắc cuối buổi, hỏi lại khi tính tiền còn thiếu, số bàn trống, khung hết bàn, ô lọc *Đợi quán*, nút tròn mở sơ đồ bốn nhóm, báo vàng báo đỏ | L1 | Không cần dữ liệu mới. Sửa ADR-176 điểm 2, vì điều ấy đang ghi cộng thử một bàn chỉ ở khối *Bếp cần làm*. Chưa có việc 6 thì nhóm *Ra món* xếp theo lượt đầu của bàn, như hôm nay |
 | 3 | *Trao và thu tiền*, *Giao xong*, huỷ đơn đã duyệt | L2 | Không, máy chủ đã làm được |
 | 4 | Đơn hẹn giờ tự xuống bếp dù quán chỉ mở trang Vận hành | L2 | Không |
 | 5 | Nút *Xử lý phiên cũ* | L2 | U-165 |
-| 6 | Thanh năm bước, mỗi lượt một dòng, *Theo lượt gọi*, *Gấp* cho bàn, chữ *gói mang về*, số đã ra từng lượt cho khách | L2 | U-166, U-169. Dữ liệu của trang (`GET /service-board`) phải tách theo lượt |
+| 6 | Thanh năm bước, mỗi lượt một dòng, hàng chờ theo giờ khách tới ở cả hai màn, dòng *Làm trước*, *Theo lượt gọi*, *Gấp* cho bàn, chữ *gói mang về*, số đã ra từng lượt cho khách | L2 | U-169, và sửa ADR-148 điểm 3. Dữ liệu của trang (`GET /service-board`) phải tách theo lượt |
 | 7 | Gọi hộ ngay trên trang Vận hành | L1 | Không |
-| 8 | Bớt món, *Xin bỏ món*, *Xin tính tiền*, *Tới ăn tại quán* | L2, có ADR | U-167 và việc 3. Đơn huỷ vì khách tới ngồi ăn không được rơi vào danh sách *Cần gọi lại* như mọi đơn web bị huỷ hôm nay (ADR-159) |
-| 9 | Khách mới đứng riêng ở bàn chưa đóng | L3 | U-164. Chạm luật một bàn một phiên (I-001) nên phải có ADR trước |
-| 10 | Ghép bàn, đổi bàn | L2, có ADR | Ghép đã có luật (§6.16). Đổi bàn chờ U-168 |
+| 8 | Bớt món, *Tới ăn tại quán* | L2, có ADR | Việc 3. Đơn huỷ vì khách tới ngồi ăn không được rơi vào danh sách *Cần gọi lại* như mọi đơn web bị huỷ hôm nay (ADR-159) |
+| 9 | Hàng chờ của bàn cho khách mới | L3 | Đã có lời (§6.25). Chạm luật một bàn một phiên (I-001) nên phải có ADR trước |
+| 10 | Ghép bàn, đổi bàn | L2, có ADR | Đã có luật (§6.16). Đổi bàn khi đã ra món chờ U-168 |
 | 11 | *Thêm cả bộ*, *Lưu bữa này thành bộ món* | L1 | Điện thoại khách phải tự giữ danh sách món, vì phiên đóng rồi thì trang không đọc lại được bữa ấy |
 
 Nếu chỉ làm được ba việc thì nên làm 1, 2 và 3. Hai việc đầu sửa đúng những gì thấy trong ảnh bạn gửi, thêm hai điều bạn vừa bảo, và không cần luật
@@ -285,18 +312,23 @@ mới. Việc 3 để đơn web thu được tiền ngay trên máy.
 <a id="cau-hoi"></a>
 ## 8. Các câu cần bạn chọn
 
-Chọn nhanh nhất là mở [vong-doi-ban.html](vong-doi-ban.html), kéo xuống cuối, bấm *Chép câu trả lời* rồi dán vào khung chat.
+**Đã chọn ngày 2026-12-28**, hai bản HTML đã theo:
+
+| Mã | Bạn chọn | Luật ở |
+|---|---|---|
+| [U-164](../../../../99-unknowns.md#u-164) | Khách mới quét mã thì vào hàng chờ của bàn, tính tiền khi quầy xác nhận khách trước đã trả | §6.25 |
+| [U-165](../../../../99-unknowns.md#u-165), phần báo | Bàn bỏ quên báo đỏ cho người đứng quầy và chủ quán | §6.25 |
+| [U-166](../../../../99-unknowns.md#u-166) | Khách gọi thêm được trước khách mới | §6.24 |
+| [U-167](../../../../99-unknowns.md#u-167) | Khách chỉ chọn món và đặt món | §6.13 |
+| [U-168](../../../../99-unknowns.md#u-168), phần cách đổi | Quán huỷ bàn cũ, khách quét mã bàn mới | §6.16 |
+
+**Còn bốn câu.** Chọn nhanh nhất là mở [vong-doi-ban.html](vong-doi-ban.html), kéo xuống cuối, bấm *Chép câu trả lời* rồi dán vào khung chat.
 
 | Mã | Câu | Đề xuất |
 |---|---|---|
-| [U-164](../../../../99-unknowns.md#u-164) | Khách mới quét mã ở bàn khách trước chưa tính tiền, hoặc đã trả mà bàn chưa dọn | Bàn đã đủ món thì máy hỏi. Vừa tới thì món đứng riêng, quầy thu khách trước, dọn xong mới nhận |
-| [U-165](../../../../99-unknowns.md#u-165) | Phiên bỏ quên từ hôm trước thì đóng thế nào | Khách đã trả: tiền vào hôm nay kèm ghi chú. Khách chưa trả mà không ai nhớ là ai: ghi là quán mất khoản ấy, kèm lý do. Cuối buổi máy nhắc bàn chưa đóng |
-| [U-166](../../../../99-unknowns.md#u-166) | Khách cũ gọi thêm và khách mới, ai trước | Theo giờ gửi, đánh dấu bàn chưa có gì |
-| [U-167](../../../../99-unknowns.md#u-167) | Khách tự bấm được gì trên điện thoại | *Xin bỏ món* và *Xin tính tiền*, cả hai chỉ là lời xin. Tự tích được *Gói mang về* |
-| [U-168](../../../../99-unknowns.md#u-168) | Khách xin đổi bàn giữa bữa | Quầy bấm, chỉ sang bàn trống đã dọn, cả hoá đơn đi theo |
-| [U-169](../../../../99-unknowns.md#u-169) | Việc của một bàn (duyệt, đem ra, thu tiền, dọn) bấm ở thẻ bàn, ở khối đầu trang, hay cả hai | Chỉ ở thẻ bàn. Khối đầu trang chỉ còn đơn web và khách cần gọi lại |
+| [U-165](../../../../99-unknowns.md#u-165) | Bàn bỏ quên, khách đã trả hôm ấy: tiền tính vào ngày nào | Vào hôm nay, kèm ghi chú |
+| [U-165](../../../../99-unknowns.md#u-165) | Bàn bỏ quên, khách chưa trả và không ai nhớ là ai | Đóng, ghi là quán mất khoản ấy, kèm lý do |
+| [U-168](../../../../99-unknowns.md#u-168) | Đổi bàn khi bàn cũ đã ra món: thu lúc nào | Thu ngay phần đã ra rồi huỷ bàn cũ |
+| [U-169](../../../../99-unknowns.md#u-169) | Nút của một bàn đặt ở đâu | Cách A: chỉ ở thẻ bàn, thêm một dòng *Làm trước* |
 
-## 9. Tên thư mục
-
-**Đề xuất `vong-doi-ban`**: đúng thứ bạn hỏi, và cùng kiểu chữ nối gạch với các thư mục như `khoan-chi`, `tong-ket`. Hai tên dự phòng là
-`luot-khach` và `mot-bua-an`. Cả ba file đang để ở `unname` như bạn bảo. Bạn chọn tên thì đổi thư mục và sửa các đường dẫn trỏ tới nó trong cùng một lượt.
+Tên thư mục `vong-doi-ban` bạn đã duyệt cùng ngày, thay cho `unname`.

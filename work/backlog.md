@@ -128,7 +128,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] T-582 **U-158 đã có lời mà sổ còn ghi chưa rõ** — L0, Claude, chủ repo trả lời 2026-12-28; **xong 2026-12-28**: lời ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6, thiết kế ở ADR-183 điểm 10, mở T-583
-- [x] T-581 **Thẻ bàn không cho thấy bàn đang ở bước nào; khách mới và khách cũ gọi thêm chưa phân biệt được** — L1 · Opus max (thiết kế), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-581); **xong 2026-12-28**: tài liệu và hai bản bấm thử, bàn xếp theo năm bước, có nút *Cộng thử*, mở U-164…U-169
+- [x] T-581 **Thẻ bàn không cho thấy bàn đang ở bước nào; khách mới và khách cũ gọi thêm chưa phân biệt được** — L1 · Opus max (thiết kế), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-581); **xong 2026-12-28**: tài liệu và hai bản bấm thử, bàn xếp theo năm bước, có nút *Cộng thử*; chủ repo trả lời cùng ngày, U-165, U-168, U-169 còn mở một phần
 - [x] T-577 **Kéo trang Vận hành xuống, đầu trang vẫn dính và chiếm chỗ dù không cần xem** — L1 · Sonnet medium (FE), Claude, chủ repo yêu cầu 2026-12-26; Acceptance: cuộn xuống ở 390 px thì đầu trang (tên trang, ngày bán, tín hiệu, nút đọc lại) đi khỏi màn, thanh năm ô còn thiếu dính sát mép trên, ở đầu trang vẫn hiện đủ; **xong 2026-12-26**
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-10); đã nghiệm thu 2026-12-26, năm chỗ lệch đã sửa kèm test, **chỉ còn A7**: chủ repo mở trang trên điện thoại và nói được hay chưa
 - [x] T-579 **Mốc lãi 30% đặt lúc lãi chưa trừ tiền nhà và công của chủ quán** — L1 · Opus xhigh, Claude, chủ repo trả lời 2026-12-26 · [chi tiết](#t-579); **xong 2026-12-26**: mốc 20%, đóng U-162
@@ -333,7 +333,12 @@ Tiếp theo, chủ repo bảo: *"gôm những bàn chưa có đơn vào nhóm, n
 - A9 — Sơ đồ có bốn nhóm ấy, mỗi bàn đúng một nhóm, cộng lại đủ 15. Đúng 7 phút chưa báo, 8 phút vàng, đúng 15 phút còn vàng, 16 phút đỏ; khách đang ăn không báo. Luôn kèm số phút,
   không chỉ dựa vào màu. Sơ đồ vẫn không phải cuộn ở 390 × 844.
 
-**Bằng chứng** (Claude, 2026-12-28; Chromium; nguồn, công cụ đo, số đo và ảnh ở `../lean_wt/_claude_logs/T-581/`; ba file ở `docs/product/4-fe/thiet_ke/styke/unname/`):
+Rồi chủ repo trả lời U-164…U-168, bảo Claude đề xuất cho U-169, và duyệt tên thư mục `vong-doi-ban`:
+- A10 — Lời ghi vào `master_plan/shop-facts.md` đúng nguyên văn, chỗ suy ra ghi riêng; câu còn hở vẫn mở ở `docs/product/99-unknowns.md`. Hai bản HTML chạy theo lời:
+  điện thoại lạ quét mã ở bàn còn khách thì được hỏi, vào hàng chờ, không vào hoá đơn cũ; lượt gọi thêm đứng trước khách tới sau ở cả hai màn; khách không có nút xin;
+  đổi bàn thì bàn cũ đóng, món đã ra không mất tiền. Không đường dẫn nào còn trỏ tới `unname`.
+
+**Bằng chứng** (Claude, 2026-12-28; Chromium; nguồn, công cụ đo, số đo và ảnh ở `../lean_wt/_claude_logs/T-581/`; ba file ở `docs/product/4-fe/thiet_ke/styke/vong-doi-ban/`, tới lúc đổi tên là `unname`):
 - A1 — `vong-doi-ban.md` §3 (từng bước ai bấm, máy ghi gì), §4 (mười hai tình huống, phủ đủ các ca đã nêu), §8 (câu hỏi). Một phiên khác (subagent `duyet`) đối chiếu từng câu với
   `master_plan/shop-facts.md`, `docs/decisions.md`, `quality/invariants.md` và code: 18 chỗ sai hoặc nói quá, đã tra lại và sửa hết.
 - A2 — `chay-kb.js` 12/12 tình huống chạy hết bằng nút làm hộ; `tu-bam.js` 12/12 bằng cách tự bấm ở 1360 px và 390 px, số trên hai màn lệch 0.
@@ -347,11 +352,13 @@ Tiếp theo, chủ repo bảo: *"gôm những bàn chưa có đơn vào nhóm, n
 - A8 — `kiem-nut.js` đạt hết ở 390, 360 và 1360 px, sáng và tối, bốn bộ dữ liệu: nút thấy ở mọi chỗ kéo, 15 ô, số trên nút bằng số dấu !, chạm từng bàn đều tới
   đúng thẻ, đóng về chỗ cũ, câu báo không che nút.
 - A9 — cùng `kiem-nut.js`: nhóm của từng bàn trùng với thẻ, bốn mốc 7, 8, 15, 16 phút đúng màu.
+- A10 — `kiem-sua.js` 28/28, có ca riêng cho từng câu; `chay-kb.js` và `tu-bam.js` 13/13 tình huống; `kiem-thu.js` 64/64 (bớt hai cách xếp đã bỏ); `kiem-dt.js` 576 màn,
+  `kiem-v4.js` và `tuong-phan2.js` không chỗ xấu.
 - Bấm thử độc lập (một phiên khác, trên bản đầu): 35 chỗ. Claude lặp lại 22 chỗ bằng `kiem-sua.js`, cả 22 còn thật, sửa xong 22/22 đạt. Nặng nhất: tính tiền khi còn lượt chưa duyệt
   thì lượt ấy mất; đổi bàn làm khách lạc hoá đơn; khách đã trả tiền gọi bữa mới lại vào hoá đơn khách khác. Để lại: bấm nhầm *Bếp báo xong* chưa có đường lùi; quầy gọi hộ chỉ có sáu món
-  mẫu; lời xin bỏ món gửi hai lần thì câu trả lời sau thay câu trước; đơn web trong bản thử không hỏi số điện thoại.
+  mẫu; đơn web trong bản thử không hỏi số điện thoại.
 
-Chưa thử trên iPhone thật. Không đổi `fe/`, `be/`. Còn lại: chủ repo trả lời U-164…U-169 và chọn tên thư mục; lúc dựng thật thì theo bảng §7 của `vong-doi-ban.md`, sửa ADR-176 điểm 2.
+Chưa thử trên iPhone thật. Không đổi `fe/`, `be/`. Còn lại: chủ repo trả lời phần còn mở của U-165, U-168, U-169; lúc dựng thật thì theo bảng §7 của `vong-doi-ban.md`, sửa ADR-176 điểm 2.
 
 <a id="t-573"></a>
 ### T-573 — Khoản chi thành ô riêng trên thanh điều hướng chủ quán
