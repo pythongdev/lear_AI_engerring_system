@@ -319,6 +319,9 @@ Tiếp theo, chủ repo bảo: *"gôm những bàn chưa có đơn vào nhóm, n
 - A8 — `kiem-nut.js` đạt hết ở 390, 360 và 1360 px, sáng và tối, bốn bộ dữ liệu: nút thấy ở mọi chỗ kéo, 15 ô, số trên nút bằng số dấu !, chạm từng bàn đều tới
   đúng thẻ, đóng về chỗ cũ, câu báo không che nút.
 - A9 — cùng `kiem-nut.js`: nhóm của từng bàn trùng với thẻ, bốn mốc 7, 8, 15, 16 phút đúng màu.
+- Bấm thử độc lập (một phiên khác, trên bản đầu): 35 chỗ. Claude lặp lại 22 chỗ bằng `kiem-sua.js`, cả 22 còn thật, sửa xong 22/22 đạt. Nặng nhất: tính tiền khi còn lượt chưa duyệt
+  thì lượt ấy mất; đổi bàn làm khách lạc hoá đơn; khách đã trả tiền gọi bữa mới lại vào hoá đơn khách khác. Để lại: bấm nhầm *Bếp báo xong* chưa có đường lùi; quầy gọi hộ chỉ có sáu món
+  mẫu; lời xin bỏ món gửi hai lần thì câu trả lời sau thay câu trước; đơn web trong bản thử không hỏi số điện thoại.
 
 Chưa thử trên iPhone thật. Không đổi `fe/`, `be/`. Còn lại: chủ repo trả lời U-164…U-169 và chọn tên thư mục; lúc dựng thật thì theo bảng §7 của `vong-doi-ban.md`, sửa ADR-176 điểm 2.
 

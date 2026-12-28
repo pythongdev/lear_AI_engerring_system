@@ -139,10 +139,16 @@ Khách chọn *Tôi vừa tới, khách trước đã về* thì:
 3. Thẻ bàn báo *Khách mới tới*. Quầy bấm *Đón khách mới* rồi làm lần lượt ba việc: thu tiền khách trước, dọn bàn, nhận lượt của khách mới.
 
 Nhóm mới thường có vài điện thoại. Người thứ hai quét mã thì máy hỏi rõ hơn: đi cùng nhóm ngồi từ 07:55, hay nhóm vừa gọi lúc 08:40. Mọi lượt của
-nhóm mới vào chung một hoá đơn, quầy chỉ phải nhận một lần. Khách bấm nhầm thì quầy bấm *Cùng một nhóm* để đưa món về hoá đơn cũ.
+nhóm mới vào chung một hoá đơn, quầy chỉ phải nhận một lần. Khách bấm nhầm thì quầy bấm *Cùng một nhóm* để
+đưa món về hoá đơn cũ; máy cho xem số tiền cộng lại rồi hỏi một lần nữa, vì gộp rồi thì không tách được.
 
 Bàn đã thu tiền mà chưa dọn cũng theo đường này: khách gửi món trước, dọn xong quầy nhận. Hôm nay khách ở bàn ấy bị từ chối và được bảo gọi nhân
 viên. **Cần bạn chọn:** U-164.
+
+### Tính tiền khi còn lượt chưa duyệt
+
+Khách vừa gửi thêm mà quầy đã bấm *Tính tiền* thì lượt ấy dễ mất mà không ai biết. **Đề xuất:** máy bắt trả lời lượt ấy trước, *duyệt rồi chờ ra món* hay
+*không nhận, tính tiền luôn*. Quầy không nhận thì điện thoại khách ghi rõ là không nhận và không tính tiền.
 
 ### Bàn bị bỏ quên qua ngày
 
@@ -155,6 +161,7 @@ Bàn 03 trong ảnh mở từ sáng 15/12, nên *19070 phút trước* là 13 ng
 
 **Đề xuất:** đầu mục *Từng bàn* có một dòng đỏ nhắc, thẻ báo đỏ, nút chính đổi thành *Xử lý phiên cũ* với ba lựa chọn là khách đã trả, khách chưa
 trả, khách vẫn đang ngồi. Cuối buổi máy nhắc bàn chưa đóng. Máy không tự đóng thay người.
+Món chưa ra của bàn ấy không cộng vào thanh còn thiếu và *Bếp cần làm*, mà ghi riêng một dòng *Chưa cộng 54 cái của Bàn 03*.
 
 Khách chưa trả thì phải ghi ai nợ (§6.14), mà để 13 ngày thì thường không còn ai nhớ khách là ai. Luật chưa nói ca này. **Cần bạn chọn:** U-165, gồm
 tiền tính vào ngày nào, và không ai nhớ khách thì đóng thế nào.
