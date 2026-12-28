@@ -48,8 +48,8 @@ function cauSua(f: ViecSua): { ten: string; chung: string; thu: string } {
   }
 }
 const dangThu = (x: ViecThu) => x.result.outcome === "trying" && !x.result.finished;
-/** Gợi ý đã bấm mà việc ấy còn đang thử: cùng mã, cùng món. Hết 28 ngày thì cho thử lại. */
-const daBam = (f: ViecSua, ds: ViecThu[]) => ds.some((x) => x.fix_code === f.code && dangThu(x) && x.menu_item_id === f.menu_item_id && x.menu_combo_id === f.menu_combo_id);
+/** Gợi ý đã bấm mà việc ấy còn đang thử: cùng mã, cùng món; giá mua thì cùng câu, vì tên nguyên liệu chỉ nằm trong câu. Hết 28 ngày thì cho thử lại. */
+const daBam = (f: ViecSua, ds: ViecThu[]) => ds.some((x) => x.fix_code === f.code && (f.code !== "supply_price" || x.body === cauSua(f).thu) && dangThu(x) && x.menu_item_id === f.menu_item_id && x.menu_combo_id === f.menu_combo_id);
 
 function ketQua(x: ViecThu, canNgay: number): { nhan: string; kieu: KieuNhan; cau: string } {
   const { outcome, before, after, finished } = x.result, viet = SO_DO[x.metric_code].viet, ten = tenSoDo(x);

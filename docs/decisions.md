@@ -11207,6 +11207,7 @@ số người POS khai, dừng nhận đơn, huỷ đơn, hoàn tiền, đếm k
    khoản, dù số người nhận khác; đơn của tài khoản đã xoá không là của ai, dù trên đơn còn số máy; khách cũ là người có đơn trước ngày đầu kỳ *(Claude, `TKY-08`, 2026-12-26)*.
 9. **Bài học là sổ có số đo.** Một bảng mới: việc thử, ngày bắt đầu, số dùng để đo. Kết quả tính lúc đọc: 28 ngày trước so với tối đa 28 ngày sau; dưới 14 ngày là
    *đang thử*; đổi từ 8% theo hướng tốt là *có tác dụng*. Ẩn có vết, không xoá.
+   Ngày ghi nửa trước nửa sau lúc thử nên không thuộc bên nào; số suất của một món chỉ tính những ngày món còn trong menu *(Claude, 2026-12-28, sau lượt duyệt)*.
 10. **Quản lý hôm nay đổi sau cùng.** Lane `HNG` làm xong như đã duyệt. Khi trang Tổng kết chạy đủ, khối *Tuần này, tháng này* mới thu còn một dòng tóm tắt và nút mở.
 
 **Why:** chủ quán dựa vào trang này để quyết chuyện lớn, nên một kết luận sai tốn hơn một ô trống. Điểm 5 và 6 là chỗ trang được phép nói *chưa biết*.

@@ -50,8 +50,8 @@ func TestI021_KhoangTruocSau(t *testing.T) {
 		start, homNay, dau string
 		muon               khoangDo
 	}{
-		{"1994-06-01", "1994-08-01", "1994-01-01", khoangDo{"1994-05-04", "1994-05-31", "1994-06-01", "1994-06-28"}},
-		{"1994-06-01", "1994-06-10", "1994-05-20", khoangDo{"1994-05-20", "1994-05-31", "1994-06-01", "1994-06-09"}},
+		{"1994-06-01", "1994-08-01", "1994-01-01", khoangDo{"1994-05-04", "1994-05-31", "1994-06-02", "1994-06-29"}},
+		{"1994-06-01", "1994-06-10", "1994-05-20", khoangDo{"1994-05-20", "1994-05-31", "1994-06-02", "1994-06-09"}},
 	} {
 		if k, err := khoangCua(c.start, c.homNay, c.dau); err != nil || k != c.muon {
 			t.Errorf("%s ở %s: %+v %v", c.start, c.homNay, k, err)
@@ -142,22 +142,22 @@ func TestI014_SoDoBangSoCuaKhoiVaDoiKetQuaKhiDuNgay(t *testing.T) {
 		}
 		return out
 	}
-	// Hôm nay 14/6: mới 13 ngày xong, hôm nay có bán cũng không tính.
-	if x := doc("1994-06-14")[0]; x.Outcome != KqDangThu || x.ChangePercent != nil || x.After.Days != 13 || x.Before.Days != 28 || x.Finished {
+	// Hôm nay 15/6: ngày ghi 1/6 không thuộc bên nào, mới 13 ngày xong, hôm nay có bán cũng không tính.
+	if x := doc("1994-06-15")[0]; x.Outcome != KqDangThu || x.ChangePercent != nil || x.After.Days != 13 || x.Before.Days != 28 || x.Finished {
 		t.Fatalf("%+v %+v", x, x.After)
 	}
 	repo := newRepository(tx)
-	for _, homNay := range []string{"1994-06-15", "1994-06-29", "1994-07-20"} {
+	for _, homNay := range []string{"1994-06-16", "1994-06-30", "1994-07-20"} {
 		ra := doc(homNay)
 		x := ra[0]
 		so, e := repo.docSoKyDai(ctx, x.After.From, x.After.To, x.After.Days)
 		if e != nil {
 			t.Fatal(e)
 		}
-		if x.Outcome != KqTotHon || *x.ChangePercent != 8 || *x.Before.Value != "2000" || *x.After.Value != "2160" || *so.RevenuePerSaleDayVnd != 2160 || x.Finished != (homNay != "1994-06-15") {
+		if x.Outcome != KqTotHon || *x.ChangePercent != 8 || *x.Before.Value != "2000" || *x.After.Value != "2160" || *so.RevenuePerSaleDayVnd != 2160 || x.Finished != (homNay != "1994-06-16") {
 			t.Fatalf("%s: %+v trước %+v sau %+v", homNay, x, x.Before, x.After)
 		}
-		if homNay != "1994-06-15" && (x.After.To != "1994-06-28" || x.After.Days != 28) {
+		if homNay != "1994-06-16" && (x.After.To != "1994-06-29" || x.After.Days != 28) {
 			t.Fatalf("bên sau quá 28 ngày: %+v", x.After)
 		}
 		if y := ra[1]; y.Outcome != KqKemHon || *y.ChangePercent != -10 || *y.Before.Value != "10.0" || *y.After.Value != "9.0" {
@@ -241,5 +241,94 @@ func TestI021_ChonViecNenSua(t *testing.T) {
 	chuaCoManGhi[DkKet] = true
 	if ra = chay(chuaDem, NguyenLieuCuaKy{}, MonCuaKy{}); len(ra) != 0 {
 		t.Fatalf("%+v", ra)
+	}
+}
+
+// Lượt duyệt 2026-12-28: món thêm giữa 28 ngày trước, ngừng giữa 28 ngày sau. Suất mỗi ngày không đổi thì không được ra có tác dụng hay kém đi.
+func TestI014_SoDoMonChiTinhNgayMonConTrongMenu(t *testing.T) {
+	ctx, tx := context.Background(), fixtureTx(t)
+	runFixture(t, tx, `SELECT set_config('shop.actor_person_id',(SELECT min(id)::text FROM person),true),set_config('shop.revision_reason','thử',true)`)
+	runFixture(t, tx, revenueFixture)
+	runFixture(t, tx, monKyFixture)
+	runFixture(t, tx, `SET CONSTRAINTS ALL DEFERRED;
+DO $$ DECLARE d date; BEGIN
+ PERFORM pg_temp.t_mon('thêm giữa','1994-05-18'), pg_temp.t_mon('ngừng giữa','1993-01-01','1994-06-17');
+ FOR d IN SELECT n::date FROM generate_series(date '1994-05-04', date '1994-06-29', interval '1 day') n LOOP
+  PERFORM pg_temp.t_mang(d,'lên',1);
+  IF d >= '1994-05-18' THEN PERFORM pg_temp.t_mang(d,'thêm giữa',10); END IF;
+  IF d < '1994-06-17' THEN PERFORM pg_temp.t_mang(d,'ngừng giữa',10); END IF;
+ END LOOP;
+END $$;
+SET CONSTRAINTS ALL IMMEDIATE;`)
+	viec := []CanDo{}
+	for _, ten := range []string{"thêm giữa", "ngừng giữa"} {
+		var id int64
+		if err := tx.QueryRow(ctx, "SELECT id FROM menu_item WHERE name = $1", "tky05 "+ten).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		viec = append(viec, CanDo{Start: "1994-06-01", Metric: DoMon, MenuItemID: &id})
+	}
+	ra, err := DocKetQua(ctx, tx, time.Date(1994, 7, 20, 5, 0, 0, 0, time.UTC), viec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, muon := range [][2]int64{{14, 28}, {28, 15}} {
+		if x := ra[i]; x.Outcome != KqNhuCu || *x.ChangePercent != 0 || x.Before.Days != muon[0] || x.After.Days != muon[1] || *x.Before.Value != "10.0" || *x.After.Value != "10.0" {
+			t.Errorf("việc %d: %+v trước %+v sau %+v", i, x, x.Before, x.After)
+		}
+	}
+}
+
+// Ba chỗ nối với sổ mà ca hàm thuần không thấy: danh sách nên sửa, đơn giao, nguyên liệu trên tiền bán.
+func TestI014_NenSuaVaHaiSoDoDocDungSo(t *testing.T) {
+	ctx, tx := context.Background(), fixtureTx(t)
+	runFixture(t, tx, `SELECT set_config('shop.actor_person_id',(SELECT min(id)::text FROM person),true),set_config('shop.revision_reason','thử',true)`)
+	runFixture(t, tx, revenueFixture)
+	runFixture(t, tx, monKyFixture)
+	runFixture(t, tx, `SET CONSTRAINTS ALL DEFERRED;
+DO $$ DECLARE l bigint; i bigint; x bigint; o bigint; d date; k int; BEGIN
+ INSERT INTO expense_category(name,paid_from_till,tracks_supply) VALUES('tky13 Mua',false,true) RETURNING id INTO l;
+ INSERT INTO supply_item(name,purchase_unit) VALUES('tky13 Gạo','kg') RETURNING id INTO i;
+ INSERT INTO expense_item(expense_category_id,name,tracks_supply,supply_item_id) VALUES(l,'tky13 Gạo',true,i) RETURNING id INTO x;
+ FOR d IN SELECT n::date FROM generate_series(date '1994-05-04', date '1994-06-29', interval '1 day') n LOOP
+  PERFORM pg_temp.t_mang(d,'lên',CASE WHEN d < '1994-06-01' THEN 20 ELSE 10 END);
+  -- Trước: mua dùng 330 trên 1 100 đồng tiền bán là 30%, một đơn giao. Sau: 520 trên 1 300 là 40%, ba đơn giao.
+  INSERT INTO supply_day_entry(supply_item_id,entry_date,kind_code,entered_measure) VALUES(i,d,'purchased',10),(i,d,'used',10);
+  INSERT INTO expense(expense_category_id,expense_item_id,amount_vnd,paid_date,received_date) VALUES(l,x,CASE WHEN d < '1994-06-01' THEN 330 ELSE 520 END,d,d);
+  FOR k IN 1..CASE WHEN d < '1994-06-01' THEN 1 ELSE 3 END LOOP
+   INSERT INTO sales_order(channel_code,status,handover_code,customer_phone,delivery_address,customer_needed_at,submission_code,created_at)
+    VALUES('delivery','completed','door_delivery','0900000000','thử',d+time '08:30',gen_random_uuid()::text,d+time '08:00') RETURNING id INTO o;
+   INSERT INTO bill(sales_order_id,due_vnd,cash_vnd,sale_date,booked_at) VALUES(o,100,100,d,d+time '09:00');
+  END LOOP;
+ END LOOP;
+END $$;
+SET CONSTRAINTS ALL IMMEDIATE;`)
+	moc := time.Date(1994, 7, 20, 5, 0, 0, 0, time.UTC)
+	ra, err := DocKetQua(ctx, tx, moc, []CanDo{{Start: "1994-06-01", Metric: DoGiao}, {Start: "1994-06-01", Metric: DoNguyen}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if x := ra[0]; x.Outcome != KqTotHon || *x.Before.Value != "1.0" || *x.After.Value != "3.0" {
+		t.Errorf("đơn giao: %+v trước %+v sau %+v", x, x.Before, x.After)
+	}
+	if x := ra[1]; x.Outcome != KqKemHon || *x.Before.Value != "30.0" || *x.After.Value != "40.0" || x.After.Days != 28 {
+		t.Errorf("nguyên liệu: %+v trước %+v sau %+v", x, x.Before, x.After)
+	}
+	sua, err := docNenSua(ctx, tx, moc, "month", "1994-06-10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	co := map[string]ViecSua{}
+	for _, x := range sua.Fixes {
+		co[x.Code] = x
+	}
+	if x := co[SuaGiaMua]; x.Name == nil || *x.Name != "tky13 Gạo" || *x.ChangePercent != 58 {
+		t.Errorf("giá mua: %+v", x)
+	}
+	if x := co[SuaMonXuong]; x.Name == nil || *x.Name != "tky05 lên" || *x.BasePerSaleDay != "20.0" || *x.PerSaleDay != "10.0" {
+		t.Errorf("món xuống: %+v", x)
+	}
+	if x := co[SuaKet]; x.Days == nil && !chuaCoManGhi[DkKet] {
+		t.Errorf("két: %+v", sua.Fixes)
 	}
 }

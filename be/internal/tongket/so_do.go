@@ -77,15 +77,16 @@ func cong(ngay string, n int) (string, error) {
 
 type khoangDo struct{ truocTu, truocDen, sauTu, sauDen string }
 
-// khoangCua trả hai bên của một việc thử; bên trước cắt ở ngày đầu tiên có số, bên sau dừng ở hôm qua vì hôm nay chưa xong.
+// khoangCua trả hai bên của một việc thử; bên trước cắt ở ngày đầu tiên có số, bên sau dừng ở hôm qua vì hôm nay chưa xong. Ngày ghi nửa trước nửa sau
+// lúc thử nên không thuộc bên nào.
 func khoangCua(start, homNay, dauCoSo string) (k khoangDo, err error) {
-	k.sauTu = start
 	if k.truocTu, err = cong(start, -NgayMotBen); err != nil {
 		return k, err
 	}
+	k.sauTu, _ = cong(start, 1)
 	k.truocTu = max(k.truocTu, dauCoSo)
 	k.truocDen, _ = cong(start, -1)
-	k.sauDen, _ = cong(start, NgayMotBen-1)
+	k.sauDen, _ = cong(start, NgayMotBen)
 	homQua, err := cong(homNay, -1)
 	k.sauDen = min(k.sauDen, homQua)
 	return k, err
@@ -139,6 +140,7 @@ type khoDo struct {
 	dau     *string
 	tu, den string
 	ngay    []NgayKy
+	moc     map[khoaMon]mocMon
 	theo    map[string]map[string]phanDo
 }
 
@@ -152,7 +154,7 @@ func (k *khoDo) doMotViec(ctx context.Context, v CanDo, kh khoangDo, homNay stri
 		return out, err
 	}
 	out.Before, out.After = benDo(v.Metric, kh.truocTu, kh.truocDen, truoc), benDo(v.Metric, kh.sauTu, kh.sauDen, sau)
-	het, err := cong(v.Start, NgayMotBen)
+	het, err := cong(v.Start, NgayMotBen+1)
 	if err != nil {
 		return out, err
 	}
@@ -228,8 +230,30 @@ func (k *khoDo) ben(ctx context.Context, v CanDo, tu, den string) (out tongDo, e
 	return out, nil
 }
 
-// benMon lấy số suất từ best_sellers của đúng khoảng, chia số ngày bán.
+// benMon lấy số suất từ best_sellers của đúng khoảng, chia số ngày bán. Chỉ tính những ngày món còn trong menu: thêm giữa chừng hay ngừng giữa chừng mà
+// chia cho cả ngày chưa có món thì suất mỗi ngày nhỏ giả.
 func (k *khoDo) benMon(ctx context.Context, v CanDo, tu, den string) (out tongDo, err error) {
+	if k.moc == nil {
+		if k.moc, err = k.repo.docMonMoc(ctx); err != nil {
+			return out, err
+		}
+	}
+	khoa := khoaMon{loai: "item"}
+	if v.MenuItemID != nil {
+		khoa.id = *v.MenuItemID
+	} else if v.MenuComboID != nil {
+		khoa = khoaMon{"combo", *v.MenuComboID}
+	}
+	m := k.moc[khoa]
+	tu = max(tu, m.them)
+	if m.ngung != "" && m.ngung <= den {
+		if den, err = cong(m.ngung, -1); err != nil {
+			return out, err
+		}
+	}
+	if den < tu {
+		return out, nil
+	}
 	so, err := k.repo.docKhoang(ctx, tu, den)
 	if err != nil {
 		return out, err

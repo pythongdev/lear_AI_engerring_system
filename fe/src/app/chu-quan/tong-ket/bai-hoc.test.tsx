@@ -56,6 +56,16 @@ describe(TEN, () => {
     expect(await p.findByRole("button", { name: "Đang thử: Suất trứng bán chậm dần" })).toBeTruthy();
     expect(p.getByRole("button", { name: "Thử việc này: Suất chả bán chậm dần" })).toBeTruthy();
   });
+  it("đang thử hỏi giá thịt vai không khoá gợi ý hỏi giá gạo; đúng thứ ấy thì vẫn khoá", async () => {
+    const len = (name: string) => f({ code: "supply_price", metric_code: "supplies_percent", name, change_percent: 12, revenue_percent: 38 });
+    const cu = viec(1, { body: "Hỏi giá thêm một mối thịt vai, trước khi nghĩ tới tăng giá bán hay bớt nhân", metric_code: "supplies_percent", fix_code: "supply_price" });
+    moKy({ fixes: nen([len("Gạo")]), "/improvement-trials": so([cu]) });
+    let p = await moPhan("Nên sửa gì trước");
+    await waitFor(() => expect(p.getByRole<HTMLButtonElement>("button", { name: /^Thử việc này: Gạo lên giá/ }).disabled).toBe(false));
+    cleanup(); moKy({ fixes: nen([len("Thịt vai")]), "/improvement-trials": so([cu]) });
+    p = await moPhan("Nên sửa gì trước");
+    expect((await p.findByRole<HTMLButtonElement>("button", { name: /^Đang thử: Thịt vai lên giá/ })).disabled).toBe(true);
+  });
   it("hết 28 ngày thì gợi ý ấy thử lại được", async () => {
     const cu = viec(1, { fix_code: "waiting", result: { outcome: "trying", before: ben(3, "1.0"), after: ben(5, "1.0"), change_percent: null, finished: true } });
     moKy({ fixes: nen([CHO]), "/improvement-trials": so([cu]) }); const p = await moPhan("Nên sửa gì trước");

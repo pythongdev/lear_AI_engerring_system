@@ -66,7 +66,7 @@ BEGIN
                 AND k.confrelid IN ('shop.menu_category'::regclass, 'shop.menu_combo'::regclass)
                 -- T-193 (ADR-117): dòng combo trên đơn trỏ tới combo — bán combo, không chặn món chưa xếp.
                 -- YT-03 (ADR-145): dòng yêu thích của khách trỏ tới combo để đọc lại — không bán, không chặn món chưa xếp.
-                -- TKY-13 (ADR-187): việc bấm thử trỏ tới combo để đo số suất — chỉ đọc lại, không chặn món chưa xếp.
+                -- TKY-13 (ADR-186): việc bấm thử trỏ tới combo để đo số suất — chỉ đọc lại, không chặn món chưa xếp.
                 AND k.conrelid NOT IN ('shop.menu_item_category'::regclass, 'shop.menu_combo_item'::regclass,
                                        'shop.order_line'::regclass, 'shop.customer_favourite_line'::regclass,
                                        'shop.improvement_trial'::regclass)) THEN

@@ -327,6 +327,7 @@ Bảng quyết từng điều kiện (A3):
 **Đã làm 2026-12-26.** `KhoiVanHanhKy` (`fe/src/app/chu-quan/_components/khoi-van-hanh-ky.tsx`), ba phần *Vướng ở đâu*, *So với kỳ trước*, *Sáu nếp*. A1, A2 → `fe/src/app/chu-quan/tong-ket/van-hanh-ky.test.tsx` (sáu ca). Đo thật ở 320, 390 sáng và tối, 1280 px: không tràn ngang, nút từ 44 px, năm bậc chữ.
 - Hai kỳ khác số ngày thì không nói hơn kém về số lần; phút chờ là trung bình nên vẫn so. Đơn huỷ và lần hoàn để hai dòng vì trang không cộng số.
 - Bỏ dòng *đi muộn* của bản mẫu: cửa này chưa trả số ấy, thuộc TKY-22.
+- **Duyệt 2026-12-28** (phiên riêng `duyet`, Opus, chưa viết dòng nào; `828cf7f3..2b9e458d`): không thấy lỗi ở khối này.
 
 <a id="tky-13"></a>
 ## TKY-13 — Sổ bài học: bảng, cửa ghi và kết quả trước, sau
@@ -346,6 +347,7 @@ Bảng quyết từng điều kiện (A3):
 - **Chọn của Claude, 2026-12-26:** *14 ngày* của ADR-186 điểm 9 đếm ngày bán **đo được** và áp cho cả hai bên, nên ngày nghỉ hay ngày thiếu số không đẩy ra kết luận sớm. Ngày bắt đầu luôn là hôm nay, không cho chọn lùi. Hôm nay chưa xong nên không vào số đo.
 - **Khác bản mẫu:** chờ món chỉ thành việc cần sửa khi có ngày quá 3 bàn đợi lâu; món xuống chọn theo số suất mất mỗi ngày, không theo phần trăm, nên món bán lác đác không chiếm chỗ; món xuống được đo bằng chính món ấy. Ngày chưa đếm két chỉ thành việc cần sửa khi đã có màn đếm (`P4-11`).
 - `improvement_trial` trỏ tới combo nên được khai vào danh sách bảng được phép của `db/tests/i032_category_and_combo_own_price.sql`, như `customer_favourite_line`; nó chỉ đọc lại, không chặn món nào (2026-12-28).
+- **Duyệt 2026-12-28** (phiên riêng `duyet`, Opus, chưa viết dòng nào; `828cf7f3..2b9e458d`): nhập được sau khi sửa. Đã sửa: món thêm hay ngừng giữa khoảng đo không còn chia cho ngày chưa có món (`TestI014_SoDoMonChiTinhNgayMonConTrongMenu`); ngày ghi đứng ngoài cả hai bên, khớp câu *từ ngày mai máy bắt đầu đo*; thêm ca đi qua sổ thật cho *Nên sửa*, đơn giao, nguyên liệu (`TestI014_NenSuaVaHaiSoDoDocDungSo`). Còn lại: ký tự NUL trong chữ gửi lên trả 500, có lẽ chung cả repo, ngoài lane này.
 
 <a id="tky-14"></a>
 ## TKY-14 — Khối *Bài học và việc cần sửa*
@@ -360,6 +362,7 @@ Bảng quyết từng điều kiện (A3):
 - A1 và A2 → sáu ca của `fe/src/app/chu-quan/tong-ket/bai-hoc.test.tsx` (thử rồi tải lại vẫn *Đang thử*; form trống bị chặn; mất phản hồi thì bấm lại gửi đúng dấu cũ; *Giữ lại* không gửi gì).
 - Bấm thật trên backend thử: *Thử việc này*, tải lại, ghi form, ẩn một việc. Ax-3: 320, 390 sáng và tối, 1280 không cuộn ngang, nút từ 44 px, năm cỡ chữ; ảnh đã xem.
 - Nút *Đang thử* mở lại khi hết 28 ngày đo, để gợi ý còn đúng thì thử được lần nữa (Claude chọn, 2026-12-28).
+- **Duyệt 2026-12-28** (phiên riêng `duyet`, Opus, chưa viết dòng nào; `828cf7f3..2b9e458d`): nhập được sau khi sửa. Đã sửa: đang thử hỏi giá một nguyên liệu không còn khoá gợi ý của nguyên liệu khác; có ca riêng. Người duyệt không mở trang thật.
 
 <a id="tky-15"></a>
 ## TKY-15 — *Có nên mở rộng chưa*
