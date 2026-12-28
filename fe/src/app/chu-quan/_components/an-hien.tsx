@@ -191,8 +191,8 @@ function HangDau({ cap, Hinh, idTen, ten, nhan, tom, mo, doi, vung }: {
 }
 
 /** Một trong sáu khối. `tomKhiAn`: tóm tắt nói lại điều thân đã có, nên chỉ hiện khi khối đang ẩn. */
-export function KhoiLon({ ma, cn: ten0, ten, nhan, tom, tomKhiAn = false, children }: {
-  ma: string; /** Tên component ở bản mẫu. */ cn: string; ten: string; nhan?: ReactNode; tom?: ReactNode; tomKhiAn?: boolean; children: ReactNode;
+export function KhoiLon({ ma, cn: ten0, ten, nhan, tom, tomKhiAn = false, bao, children }: {
+  ma: string; /** Tên component ở bản mẫu. */ cn: string; ten: string; nhan?: ReactNode; tom?: ReactNode; tomKhiAn?: boolean; /** Dòng báo thấy cả khi khối gập. */ bao?: ReactNode; children: ReactNode;
 }) {
   const khung = useContext(KhungCtx);
   const id = useId();
@@ -200,6 +200,7 @@ export function KhoiLon({ ma, cn: ten0, ten, nhan, tom, tomKhiAn = false, childr
   return <section id={ma} data-khoi={ma} data-component={ten0} aria-labelledby={`${id}-ten`}
     className="min-w-0 scroll-mt-2 overflow-clip border-y bg-card text-card-foreground sm:rounded-xl sm:border-x">
     <HangDau cap={2} idTen={`${id}-ten`} ten={ten} nhan={nhan} tom={tomKhiAn && mo ? undefined : tom} mo={mo} doi={() => khung?.doi(ma, !mo)} vung={`${id}-than`} />
+    {bao}
     <div id={`${id}-than`} hidden={!mo}><TrongKhoiCtx.Provider value={{ ma, hien: mo }}>
       <div className="divide-y border-t">{children}</div>
     </TrongKhoiCtx.Provider></div>

@@ -151,6 +151,15 @@ chưa chụp với cờ chat bật. A6 chờ chủ repo mở trang.
 
 **Phiên.** L2 · Opus high (FE, số bếp phải làm), sau VDB-02. Người khác duyệt. **Nhận việc.**
 
+**Nhận việc.** Claude, 2026-12-29, nhánh `vdb` từ `94d05f0b`. **Chưa duyệt.**
+
+**Bằng chứng (2026-12-29).** A1: `buoc-ban.test.ts` (mốc 23:59 và 00:00, đơn chờ sớm nhất, đứng cuối nhóm) và ca *VDB-04 A1, A3* ở `van-hanh.test.tsx`. A2: ca liên kết `#vh-ban-` ở `van-hanh.test.tsx`, ca khối gập ở
+`sau-khoi.test.tsx`. A3: hai trang dùng chung `chiaBoQuen` và `cauChuaCong`, ca ở `van-hanh.test.tsx` và `luc-nay.test.tsx`. A4, A5: nhóm *VDB-04 A4, A5* ở `thu-tien.test.tsx` (sáu ca). A6: `luc-nay.test.tsx`.
+Playwright với dữ liệu giống ảnh của chủ repo, 360, 390 sáng và tối, 1280 px: hai trang cùng ghi *Chưa cộng 54 cái của Bàn 03*, không cuộn ngang, nút cao từ 44 px. A7 chờ chủ repo mở trang.
+
+**Suy ra của Claude, người duyệt xem lại.** (1) Chưa đọc được hàng chờ thì vẫn cho tính tiền sau khi hỏi, không khoá. (2) *Duyệt rồi chờ ra món* duyệt hết mọi lượt chờ của bàn; muốn nhận lượt này, bỏ lượt kia thì
+trả lời từng đơn ở *Đơn chờ duyệt*. (3) *Còn N bàn chưa đóng* đếm bàn, bàn ghép tính đủ, gồm cả bàn mở hôm nay.
+
 <a id="vdb-05"></a>
 ## VDB-05 — Đơn web kết thúc được: trao và thu tiền, giao xong, huỷ
 

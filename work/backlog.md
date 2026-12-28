@@ -94,7 +94,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 - [ ] TKY-16 **Tuần và tháng bày ở hai trang** — L1 · Sonnet high (FE), sau HNG-10, TKY-15, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-16)
 - [ ] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-17)
-- [ ] VDB-04 **Bàn bỏ quên từ hôm trước không ai thấy, còn cộng vào số bếp phải làm** — L2 · Opus high (FE), sau VDB-02, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-04)
 - [ ] VDB-05 **Đơn web đã nhận thì không màn nào thu tiền, giao xong hay huỷ được** — L2 · Opus high (FE, tiền), sau VDB-04, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-05)
 - [ ] VDB-06 **Đơn hẹn giờ nằm im khi quán chỉ mở trang Vận hành** — L2 · Opus high (BE quyền, rồi FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-06)
 - [ ] VDB-07 **Trang quán và điện thoại khách xếp hàng chờ hai kiểu, chưa tách được từng lượt gọi** — L2 · Opus high (BE + hợp đồng), sau VDB-04, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-07)
@@ -120,6 +119,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] VDB-04 **Bàn bỏ quên từ hôm trước không ai thấy, còn cộng vào số bếp phải làm** — L2 · Opus high (FE), sau VDB-02, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-04); **đã làm 2026-12-29** (Claude), commit ở nhánh `vdb`, **chờ người khác duyệt** rồi mới tick và nhập `P4A-01`
 - [x] T-569 **Test của script đỏ ngẫu nhiên khi máy tải nặng, và hook cho lọt commit rất nhiều file code chưa kiểm** — L1 · Sonnet medium, Claude làm, chủ repo giao 2026-12-25 · [chi tiết](#t-569); **xong 2026-12-25**: hết chỗ hỏi bằng ống lệnh dễ gãy, commit nhiều file code chưa kiểm bị chặn
 - [x] VDB-03 **Phải kéo cả trang mới nhìn được tình hình mọi bàn** — L1 · Sonnet high (FE), sau VDB-02, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-03); **xong 2026-12-29** (Claude): nút tròn mở sơ đồ bốn nhóm, đủ mọi bàn trong một màn 390 × 844
 - [x] VDB-02 **Thẻ bàn không cho thấy bàn đang ở bước nào, đợi bao lâu** — L1 · Sonnet high (FE), sau VDB-01, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-02); **xong 2026-12-29** (Claude): năm nhóm, thanh năm bước, báo vàng và đỏ, *Cộng thử* ở thẻ; bàn đã ra một phần chưa báo được vì thiếu mốc, chờ VDB-07

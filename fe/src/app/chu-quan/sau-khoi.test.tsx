@@ -6,7 +6,7 @@ import type { components } from "@/lib/api/schema";
 
 import { TrangHomNay } from "./_components/hom-nay";
 import { MO_SAN, PHAN_CUA_KHOI, SAU_KHOI } from "./_components/mo-san";
-import { bang, cong, DANG_BAN, dem, dongLai, hen, HET_GIO, loiLai, LOI, mo, nghi, nhanSu, soKy, tongKet, tongQuan } from "./tong-quan.test-utils";
+import { bang, cong, DANG_BAN, dem, dongLai, hen, HET_GIO, loiLai, LOI, mo, nghi, nhanSu, phien, soKy, thu, tongKet, tongQuan } from "./tong-quan.test-utils";
 
 type K = components["schemas"];
 
@@ -409,5 +409,24 @@ describe("A8 — ẩn cả sáu khối vẫn thấy cờ", () => {
     await waitFor(() => expect(matNgoai("Lời lãi")).toContain("Lãi 1.499.998 đ"));
     await waitFor(() => expect(matNgoai("Người và việc")).toContain("có mặt"));
     expect(document.querySelectorAll("[data-tom] [data-co]")).toHaveLength(0);
+  });
+});
+
+describe("VDB-04 A2 — bàn bỏ quên thấy cả khi khối Bán hàng gập", () => {
+  it.each([["trước giờ mở", "truoc"], ["hết giờ", "cuoi"]] as const)("%s: khối gập mà dòng đỏ vẫn hiện, dẫn tới đúng thẻ, số thiếu không cộng bàn ấy", async (_, l) => {
+    const quen = phien(20, [3], [thu("Bánh cuốn", 5, { nhan: "Thịt" })], "2026-10-15T06:11:00Z");
+    luc(LUC[l], { "/service-board": bang({ sessions: [quen] }) });
+    const a = await screen.findByRole("link", { name: /^Bàn 03 còn mở từ 15\/10/ });
+    if (dangMo("Bán hàng")) fireEvent.click(nut("Bán hàng"));
+    expect(dangMo("Bán hàng")).toBe(false);
+    expect(a.closest("[hidden]")).toBeNull();
+    expect(a.getAttribute("href")).toBe("/chu-quan/van-hanh#vh-ban-20");
+    expect(a.textContent).toContain("Chưa cộng 5 cái của Bàn 03");
+    expect(matNgoai("Bán hàng")).not.toContain("Khách tại quán chờ");
+  });
+  it("phiên chưa duyệt đơn nào thì xét đơn chờ sớm nhất", async () => {
+    const coDon = bang(), don = { sales_order_id: 91, channel_code: "qr_table", dining_table_id: 7, created_at: "2026-10-18T03:00:00Z", customer_phone: null, customer_needed_at: null, total_vnd: 0, lines: [], items: [] };
+    luc(DANG_BAN, { "/service-board": coDon, "/counter/queue": { read_at: DANG_BAN, poll_interval_seconds: 20, paused_since: null, blind_since: null, orders: [don], active_orders: [] } });
+    expect(await screen.findByRole("link", { name: /^Bàn 07 còn mở từ 18\/10/ })).toBeTruthy();
   });
 });

@@ -1,6 +1,9 @@
 "use client";
 // VDB-02 tách khỏi van-hanh.tsx: phép đếm theo cột và hai nút nhỏ mà các khối của trang Vận hành dùng chung. Chỉ cộng đếm, không cộng tiền.
 import { ChevronDown } from "lucide-react";
+import type { BangVanHanh } from "./du-lieu-van-hanh";
+import { ngayThang } from "./gio-cho";
+import { nhanBan } from "./nhan-ban";
 import { cotVanHanh, demBanh, laBanh, tenCot, type CotVanHanh, type ThuVanHanh } from "./cot-van-hanh";
 
 export const gio = (s: string) => new Date(s).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false });
@@ -38,4 +41,10 @@ export function NutAnHien({ mo, doi, ten, vung }: { mo: boolean; doi: () => void
   return <button type="button" className="vh-an-hien" aria-expanded={mo} aria-controls={vung} aria-label={`${mo ? "Ẩn" : "Hiện"} ${ten}`} onClick={doi}>
     {mo ? "Ẩn" : "Hiện"}<ChevronDown aria-hidden="true" className="vh-chev" />
   </button>;
+}
+/** VDB-04: câu nói phần chưa ra của bàn bỏ quên không nằm trong số bếp phải làm. Vận hành và Quản lý hôm nay dùng chung nên cùng một số. */
+export function cauChuaCong({ phien, moc }: { phien: BangVanHanh["sessions"][number]; moc: string }) {
+  if (!cong(phien.items, "missing")) return null;
+  const n = demBanh(phien.items, "missing"), phu = phuCua(phien.items, "missing");
+  return `Chưa cộng ${n ? `${n} cái` : phu} của ${nhanBan(phien)}, mở từ ${ngayThang(moc)}${n && phu ? ` (kèm ${phu})` : ""}`;
 }

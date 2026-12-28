@@ -35,6 +35,7 @@ const hangCanh = (ordered: number, made: number): components["schemas"]["Product
 function mo({ trangThai = "serving", donHang = 1, daLam = 1, items }: { trangThai?: string; donHang?: number; daLam?: number; items?: ThuVanHanh[] } = {}) {
   let phien = trangThai, daRa = 0;
   return voiBackend(<Page />, (g: GoiDen) => {
+    if (g.path === "/counter/queue") return { status: 200, body: { read_at: "2025-02-03T03:17:29Z", poll_interval_seconds: 20, paused_since: null, blind_since: null, orders: [], active_orders: [] } };
     if (g.path === "/order-callbacks") return { status: 200, body: { callbacks: [] } };
     if (g.path === "/sessions/current") return { status: 200, body: { person_id: 7, display_name: "Chủ", role_code: "chu_quan", is_owner: true, must_change_password: false, counter_duty_id: 3 } };
     if (g.path === "/service-board") {

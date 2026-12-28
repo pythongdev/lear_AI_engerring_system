@@ -237,17 +237,42 @@ describe("Vận hành", () => {
     fireEvent.click(thuThem("Bàn C"));
     expect(so(thanh, "Thịt")).toBe("14");
   });
-  it("VDB-01 A1: 12 bánh nhân Mộc nhĩ vào ô ấy ở thanh còn thiếu và thẻ bàn; nhân lạ có tên ở thẻ và Bếp cần làm; mở từ hôm khác ghi ngày", async () => {
+  it("VDB-01 A1: 12 bánh nhân Mộc nhĩ vào ô ấy ở thanh còn thiếu và thẻ bàn; nhân lạ có tên ở thẻ và Bếp cần làm", async () => {
     const p = phien(3, "serving", "03", [thu("Bánh cuốn", "Mộc nhĩ", { ordered: 12, served: 0, missing: 12 }), thu("Bánh cuốn", "Tôm", { ordered: 2, served: 0, missing: 2 })]);
-    mo(() => ({ status: 200, body: { ...data, sessions: [{ ...p, first_ordered_at: new Date(Date.parse(data.read_at) - 13 * 86_400_000).toISOString() }] } }));
+    mo(() => ({ status: 200, body: { ...data, sessions: [p] } }));
     await bang();
     expect(so(screen.getByRole("navigation", { name: /^Còn thiếu/ }), "Mộc nhĩ")).toBe("12");
     const the = within(screen.getByRole("region", { name: "Từng bàn" })).getByRole("group", { name: "Bàn 03" });
     expect(so(the, "Mộc nhĩ")).toBe("12");
     expect(the.textContent).toContain("Đã ra 0 / khách đặt 14 cái · còn thiếu 14");
     expect(the.textContent).toContain("Còn 2 bánh cuốn tôm");
-    expect(the.textContent).toMatch(/Mở \d\d\/\d\d lúc \d\d:\d\d, 13 ngày trước/);
     expect(screen.getByRole("region", { name: "Bếp cần làm" }).textContent).toContain("Khác còn thiếu: 2 bánh cuốn tôm");
+  });
+  it("VDB-04 A1, A3: bàn bỏ quên — dòng đỏ ở đầu Từng bàn chạm là tới thẻ, thẻ khung đỏ; 12 cái của nó không vào thanh còn thiếu, Bếp cần làm, Bàn đang phục vụ", async () => {
+    const cu = new Date(Date.parse(data.read_at) - 13 * 86_400_000).toISOString();
+    const quen = { ...phien(3, "serving", "03", [thu("Bánh cuốn", "Mộc nhĩ", { ordered: 12, served: 0, missing: 12 })]), first_ordered_at: cu };
+    const nay = { ...phien(5, "serving", "05", [thu("Bánh cuốn", "Thịt", { ordered: 4, served: 1, missing: 3 })]), first_ordered_at: data.read_at };
+    mo(() => ({ status: 200, body: { ...data, sessions: [quen, nay] } }));
+    await bang();
+    const thanh = screen.getByRole("navigation", { name: /^Còn thiếu/ });
+    expect([so(thanh, "Mộc nhĩ"), so(thanh, "Thịt")]).toEqual(["0", "3"]);
+    const bep = screen.getByRole("region", { name: "Bếp cần làm" });
+    expect(bep.textContent).toContain("Chưa cộng 12 cái của Bàn 03, mở từ 21/01.");
+    const dang = screen.queryByRole("listitem", { name: "Bàn đang phục vụ" });
+    expect(dang?.textContent ?? "").not.toContain("Bàn 03");
+    const khoi = within(screen.getByRole("region", { name: "Từng bàn" })), the = khoi.getByRole("group", { name: "Bàn 03" });
+    expect(the.className).toContain("cu");
+    expect(the.textContent).toContain("Mở từ 21/01, chưa đóng"); expect(the.textContent).toMatch(/Mở 21\/01 lúc \d\d:\d\d, 13 ngày trước/);
+    fireEvent.click(khoi.getByRole("button", { name: /^Bàn 03 còn mở từ 21\/01/ }));
+    await waitFor(() => expect(document.activeElement).toBe(the));
+  });
+  it("VDB-04 A2: mở trang bằng liên kết #vh-ban-{phiên} thì tới đúng thẻ", async () => {
+    history.replaceState(null, "", "#vh-ban-5");
+    try {
+      mo(() => ({ status: 200, body: { ...data, sessions: [phien(3, "serving", "03", [thu("Giò")]), phien(5, "serving", "05", [thu("Giò")])] } }));
+      await bang();
+      await waitFor(() => expect(document.activeElement).toBe(document.getElementById("vh-ban-5")));
+    } finally { history.replaceState(null, "", location.pathname); }
   });
   it("VH3-02: ô 0 mờ; không còn bốn thẻ số và thanh nhảy", async () => {
     mo(() => ({ status: 200, body: { ...data, sessions: [phien(28, "serving", "D", [thu("Giò", undefined, { missing: 0, served: 13 })])] } }));

@@ -732,7 +732,7 @@ describe("QLN-14 — các bước đóng ngày ở Cuối buổi, tiền công �
     expect(v.getByText("Tiếp theo: tick có đi làm.")).toBeTruthy();
     expect(v.getAllByRole("listitem").map((b) => [...b.querySelectorAll("p")].map((x) => x.textContent).join(": "))).toEqual(["Tick có đi làm: 1/2 người", "Đánh dấu việc giao: Xong 0/1 việc",
       "Xem lại ghi nhanh: Đã xong, không còn ghi chú nào", "Điền tiền công: Đã xong, đã điền đủ", "Đếm két và đối soát ngày: Ở trang Tổng kết", "Ghi nguyên liệu nhập hôm nay: Ở trang Khoản chi"]);
-    expect(v.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Làm", "#ng-mat"], ["Làm", "#ng-viec"], ["Xem", "#cuoi-ghi"], ["Xem", "#ng-cong"],
+    expect(v.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Còn 5 bàn chưa đóng", "/chu-quan/van-hanh"], ["Làm", "#ng-mat"], ["Làm", "#ng-viec"], ["Xem", "#cuoi-ghi"], ["Xem", "#ng-cong"],
       ["Mở", "/chu-quan/tong-ket"], ["Mở", "/chu-quan/khoan-chi"]]);
     // HNG-08 A3: nhãn khối cùng con số với ô của dải, 2/7 xong là còn 5.
     expect(screen.getByRole("button", { name: /^Cuối buổi: 2\/7 việc xong/ })).toBeTruthy();

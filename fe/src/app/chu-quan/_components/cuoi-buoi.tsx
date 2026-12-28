@@ -10,6 +10,7 @@ import { useNgayBan, useNgayTrang } from "./an-hien";
 import { chuaDienCong, useGhiNhanhCuoiBuoi, useSoTienCong, viecHomNay, type MaViecCuoi } from "./du-lieu-hom-nay";
 import { useViec } from "./du-lieu-giao-viec";
 import { useTongQuan } from "./du-lieu-tong-quan";
+import { useBangVanHanh } from "./du-lieu-van-hanh";
 import { cauDeXuatNgay, useDeXuatNgay } from "./hieu-qua-ngay";
 import { KhoiNgay, leTrong, LoiNguon } from "./khoi-ngay";
 import { useDiLam, useViecCuoiBuoi } from "./viec-cuoi-buoi";
@@ -21,6 +22,8 @@ export function DongNgay() {
   const ngay = useNgayBan(), { laChuQuan } = useNgayTrang(), tongQuan = useTongQuan();
   const { ds: bay, loi } = useViecCuoiBuoi(ngay, laChuQuan);
   const diLam = useDiLam(ngay), viec = useViec(), ghi = useGhiNhanhCuoiBuoi(ngay), so = useSoTienCong(ngay, laChuQuan === true), deXuat = useDeXuatNgay(!!ngay);
+  // VDB-04 A6: bàn chưa đóng chỉ nhắc, không phải một bước đếm; máy không tự đóng bàn.
+  const bang = useBangVanHanh(), chuaDong = bang.data?.sessions.reduce((n, p) => n + p.tables.length, 0) ?? 0;
   const chuaCo = (q: { isError: boolean } | boolean) => (typeof q === "boolean" ? q : q.isError) ? "chưa đọc được" : "đang đọc…";
   const viecNay = viec.data && ngay ? viecHomNay(viec.data.assigned_tasks, ngay) : null;
   const conGhi = ghi.data?.notes.length, conCong = so.data && ngay ? chuaDienCong(so.data, ngay).length : undefined;
@@ -42,6 +45,8 @@ export function DongNgay() {
     {!ngay ? (tongQuan.isError ? <LoiNguon>Chưa đọc được ngày bán, nên chưa biết đóng ngày nào.</LoiNguon> : <p role="status" className={leTrong}>Đang đọc ngày bán…</p>)
       : <div className="space-y-2 px-3 pb-3">
         <p data-tiep className="text-sm text-muted-foreground">{tiep}.</p>
+        {chuaDong > 0 && <p data-chua-dong><Link href="/chu-quan/van-hanh" className="inline-flex min-h-11 items-center font-medium text-destructive underline underline-offset-4">Còn {chuaDong} bàn chưa đóng</Link></p>}
+        {!bang.data && bang.isError && <p role="alert" className="text-sm">Chưa đọc được còn bàn nào chưa đóng.</p>}
         <ol aria-label="Các bước đóng ngày" className="divide-y">{buoc.map((b, i) => {
           const lam = b.xong ? "Xem" : b.xong === undefined ? "Mở" : "Làm";
           const nut = { className: "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-end font-semibold underline underline-offset-4", "aria-label": `${lam}: ${b.ten}`, children: lam };

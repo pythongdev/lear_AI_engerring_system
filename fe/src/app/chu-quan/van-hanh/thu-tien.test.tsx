@@ -24,13 +24,17 @@ const banQuan = { tables: [
 const dangNhap = (counter_duty_id: number | null, is_owner: boolean) => ({ person_id: 7, display_name: "Chủ", role_code: is_owner ? "chu_quan" : "nhan_vien", is_owner, must_change_password: false, counter_duty_id });
 type TraLoi = { status: number; body?: unknown };
 const loi = (status: number, code: string, field?: string): TraLoi => ({ status, body: { code, message: "x", ...(field ? { field } : {}) } });
-function mo({ quay = 3 as number | null, chu = true, bang = data, ghi = (g: GoiDen): TraLoi => {
+const hangRong = { read_at: "2025-02-03T03:17:29Z", poll_interval_seconds: 20, paused_since: null, blind_since: null, orders: [], active_orders: [] };
+const choDuyet = (id: number, ban: number) => ({ sales_order_id: id, channel_code: "qr_table", dining_table_id: ban, created_at: data.read_at, customer_phone: null, customer_needed_at: null,
+  total_vnd: 0, items: [], lines: [{ item_name: "Suất trứng", quantity: 2, unit_price_vnd: 0, line_total_vnd: 0, components: [], options: [] }] });
+function mo({ quay = 3 as number | null, chu = true, bang = data, hang = (): TraLoi => ({ status: 200, body: hangRong }), ghi = (g: GoiDen): TraLoi => {
   if (g.path.endsWith("/bill-request")) return { status: 200, body: { table_session_id: 11, status: "awaiting_payment", due_vnd: 30000 } };
   if (g.path.endsWith("/closing")) return { status: 201, body: { bill_id: 9, table_session_id: 12, due_vnd: 30000 } };
   return { status: 200, body: { dining_table_id: 4, state: "empty" } };
 } } = {}) {
   return voiBackend(<Page />, (g: GoiDen): TraLoi => {
     if (g.method === "POST") return ghi(g);
+    if (g.path === "/counter/queue") return hang();
     if (g.path === "/order-callbacks") return { status: 200, body: { callbacks: [] } };
     if (g.path === "/sessions/current") return { status: 200, body: dangNhap(quay, chu) };
     if (g.path === "/service-board") return { status: 200, body: bang };
@@ -197,5 +201,74 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     const x = within(await screen.findByRole("region", { name: "Từng bàn" }));
     await x.findByRole("group", { name: "Bàn 02" });
     expect(x.queryAllByRole("button", { name: /^(Đem ra|Tính tiền|Thu tiền|Đã dọn|Bắt đầu phục vụ) / })).toHaveLength(0);
+  });
+});
+
+describe("VDB-04 A4, A5: tính tiền khi còn việc dở thì hỏi trước", () => {
+  const hoi = (ban = "Bàn 06") => screen.findByRole("dialog", { name: `${ban} · tính tiền` });
+  const hang = (...ds: unknown[]) => () => ({ status: 200, body: { ...hangRong, orders: ds } });
+  const bam = async (ban: string) => {
+    const nut = within(await screen.findByRole("group", { name: new RegExp(`^${ban}`) })).queryByRole("button", { name: `Tính tiền ${ban}` });
+    fireEvent.click(nut ?? (await khoi()).getByRole("button", { name: `Tính tiền ${ban}` }));
+  };
+  const duong = (g: GoiDen[]) => posts(g).map((x) => x.path);
+
+  it("A4: còn lượt chưa duyệt — hỏi, chưa gửi gì; không nhận thì từ chối từng lượt rồi mới tính tiền", async () => {
+    const g = mo({ hang: hang(choDuyet(91, 6), choDuyet(92, 6), choDuyet(93, 1)) });
+    await khoi(); await waitFor(() => expect(g.some((x) => x.path === "/counter/queue")).toBe(true));
+    await bam("Bàn 06");
+    const h = within(await hoi());
+    expect(h.getByText("Còn 2 lượt khách gửi mà quán chưa trả lời.")).toBeTruthy();
+    expect(h.getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Đơn 91: 2 suất trứng", "Đơn 92: 2 suất trứng"]);
+    expect(posts(g)).toEqual([]);
+    const nut = h.getByRole("button", { name: "Không nhận, tính tiền luôn" });
+    fireEvent.click(nut); fireEvent.click(nut);
+    expect(await ket()).toBe("Bàn 06 chờ thanh toán: phải thu 30.000đ.");
+    expect(duong(g)).toEqual(["/orders/91/rejection", "/orders/92/rejection", "/table-sessions/14/bill-request"]);
+  });
+  it("A4: một lượt từ chối lỗi thì dừng, chưa tính tiền", async () => {
+    const g = mo({ hang: hang(choDuyet(91, 6), choDuyet(92, 6)), ghi: (x) => x.path === "/orders/91/rejection" ? loi(409, "order_not_pending") : { status: 200, body: {} } });
+    await khoi(); await bam("Bàn 06");
+    fireEvent.click(within(await hoi()).getByRole("button", { name: /tính tiền luôn$/ }));
+    expect(await ket()).toMatch(/^Chưa từ chối được đơn 91, nên chưa tính tiền Bàn 06\./);
+    expect(duong(g)).toEqual(["/orders/91/rejection"]);
+  });
+  it("A4: duyệt rồi chờ ra món — duyệt từng lượt, không gọi cửa tính tiền", async () => {
+    const g = mo({ hang: hang(choDuyet(91, 6), choDuyet(92, 6)), ghi: () => ({ status: 200, body: {} }) });
+    await khoi(); await bam("Bàn 06");
+    fireEvent.click(within(await hoi()).getByRole("button", { name: "Duyệt rồi chờ ra món" }));
+    expect(await ket()).toBe("Đã duyệt đơn 91, đơn 92. Bàn 06 chờ ra món, chưa tính tiền.");
+    expect(duong(g)).toEqual(["/orders/91/approval", "/orders/92/approval"]);
+  });
+  it("A4: chưa đọc được hàng chờ thì nói là chưa biết, không tính tiền ngầm", async () => {
+    const g = mo({ hang: () => ({ status: 500, body: { code: "internal_error" } }) });
+    await khoi(); await bam("Bàn 06");
+    const h = within(await hoi());
+    expect(h.getByRole("alert").textContent).toContain("Chưa đọc được đơn chờ duyệt");
+    expect(posts(g)).toEqual([]);
+    fireEvent.click(h.getByRole("button", { name: "Vẫn tính tiền" }));
+    await waitFor(() => expect(duong(g)).toEqual(["/table-sessions/14/bill-request"]));
+  });
+  it("A5: còn món chưa ra — nói mấy cái bị bỏ, hỏi một lần; Chờ ra món thì không gửi gì", async () => {
+    const g = mo(); await khoi();
+    await waitFor(() => expect(g.some((x) => x.path === "/counter/queue")).toBe(true));
+    await bam("Bàn 01");
+    let h = within(await hoi("Bàn 01"));
+    expect(h.getByText("Còn 1 cái chưa ra. Tính tiền thì phần ấy bị bỏ, bếp dừng làm và không thu tiền phần ấy.")).toBeTruthy();
+    fireEvent.click(h.getByRole("button", { name: "Chờ ra món" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(posts(g)).toEqual([]);
+    await bam("Bàn 01"); h = within(await hoi("Bàn 01"));
+    fireEvent.click(h.getByRole("button", { name: "Bỏ 1 cái, tính tiền luôn" }));
+    await waitFor(() => expect(duong(g)).toEqual(["/table-sessions/11/bill-request"]));
+  });
+  it("A4: đang mở ngăn thu tiền mà bàn còn lượt chưa duyệt thì khoá nút xác nhận", async () => {
+    const g = mo({ hang: hang(choDuyet(91, 2)) }); const k = await khoi();
+    fireEvent.click(k.getByRole("button", { name: "Thu tiền Bàn 02" }));
+    const h = within(await ngan());
+    expect(await h.findByText(/Khách vừa gửi thêm 1 lượt chưa duyệt/)).toBeTruthy();
+    fireEvent.click(h.getByRole("button", { name: "Tất cả tiền mặt" }));
+    expect((h.getByRole("button", { name: "Xác nhận đã thu" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(posts(g)).toEqual([]);
   });
 });

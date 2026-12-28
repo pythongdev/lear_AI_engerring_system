@@ -283,6 +283,15 @@
 .trang-van-hanh .vh-nut-tron b { position:absolute; top:-4px; right:-4px; display:grid; place-items:center; min-width:24px; height:24px; padding:0 4px; border-radius:999px; background:var(--brand); color:var(--brand-foreground); box-shadow:0 0 0 2px var(--background); font-variant-numeric:tabular-nums; }
 .trang-van-hanh .vh-nut-tron b.tre { background:var(--wait-late-foreground); color:var(--wait-late); }
 .trang-van-hanh .table-tile small { font-size:14px; font-weight:600; }
+/* VDB-04: bàn bỏ quên từ hôm trước — thẻ khung đỏ và dòng nhắc ở đầu danh sách, luôn kèm chữ. */
+.trang-van-hanh .vh-ban.cu { border:2px solid var(--destructive); }
+.trang-van-hanh .vh-nhac-cu { display:flex; align-items:center; gap:12px; width:100%; min-height:44px; border-color:var(--destructive); border-radius:12px; background:var(--wait-late); color:var(--wait-late-foreground); text-align:left; }
+.trang-van-hanh .vh-nhac-cu svg { flex:none; width:20px; height:20px; }
+.trang-van-hanh .vh-nhac-cu b, .trang-van-hanh .vh-nhac-cu small { display:block; }
+.trang-van-hanh .vh-nhac-cu b { font-size:16px; }
+.trang-van-hanh .vh-nhac-cu small { font-size:14px; }
+.trang-van-hanh .vh-hoi-nut { display:grid; gap:8px; }
+.trang-van-hanh .vh-hoi-nut button { min-height:44px; height:auto; white-space:normal; }
 .trang-van-hanh .vh-het-ban { display:grid; gap:8px; padding:12px; border:1px solid var(--vh-accent); border-radius:12px; background:var(--vh-warning-bg); }
 .trang-van-hanh .vh-het-ban p { margin:0; }
 .trang-van-hanh .vh-het-ban > div { display:flex; flex-wrap:wrap; gap:8px; }

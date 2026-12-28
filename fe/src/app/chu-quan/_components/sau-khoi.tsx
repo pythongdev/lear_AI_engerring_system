@@ -12,13 +12,14 @@ import { chuaDienCong, nhanLuc, tenThoiTiet, tinSong, useBaoNghiSapToi, useGhiNh
 import { useLoiLai } from "./du-lieu-loi-lai";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { lyDoChuaCo, usePha, useTongQuan } from "./du-lieu-tong-quan";
+import { chiaBoQuen } from "./buoc-ban";
 import { useBangVanHanh } from "./du-lieu-van-hanh";
 import { useViecDinhKy } from "./du-lieu-viec-dinh-ky";
 import { dinhDangSo, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { NhanKhoi } from "./khoi-ngay";
 import { NhanLoiLai } from "./loi-lai-ngay";
 import { cauDeXuatNgay, useDeXuatNgay } from "./hieu-qua-ngay";
-import { demThieu, LucNay, soDoBan } from "./luc-nay";
+import { demThieu, BanBoQuen, LucNay, useBanBoQuen, soDoBan } from "./luc-nay";
 import { nhomMua } from "./nguyen-lieu-ngay";
 import { GioCoKhach } from "./nhip-ngay";
 import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
@@ -84,7 +85,8 @@ export function KhoiBanHang() {
   const ky = useTongKetKy("day"), bang = useBangVanHanh(), nhip = useNhipNgay(ngay), deXuat = useDeXuatNgay(!!ngay);
   const k = ky.data, b = bang.data;
   const dangAn = b && soDoBan(b).filter((x) => x.trangThai !== "trong").length;
-  const thieu = b && demThieu(b.sessions);
+  const boQuen = useBanBoQuen();
+  const thieu = b && demThieu(chiaBoQuen(b).nay);
   const phan = (g: "in_store" | "online") => d ? d.missing_portions.rows.filter((r) => r.group === g).reduce((n, r) => n + r.quantity, 0) : 0;
   // Bàn đọc được thì đếm theo bàn, cùng số với thân khối; bảng bàn lỗi thì lấy phần còn thiếu của tổng quan.
   const taiQuan = thieu ? noi(thieu.banh > 0 && `${thieu.banh} bánh`, thieu.trung > 0 && `${thieu.trung} trứng`, thieu.gio > 0 && `${thieu.gio} giò`, thieu.khac > 0 && `${thieu.khac} thứ khác`).replaceAll(" · ", ", ")
@@ -93,7 +95,7 @@ export function KhoiBanHang() {
   const banAn = dangAn === undefined ? chuaDoc("tình hình bàn", bang).toLowerCase() : dangAn > 0 && `${dangAn} bàn đang ăn`;
   const dong = pha === "truoc" && nhip.data?.peak_from && nhip.data.peak_to ? `Thường đông nhất ${nhip.data.peak_from}–${nhip.data.peak_to}` : null;
   const luat = (ma: "N4" | "N5" | "N6" | "N7") => deXuat.data?.proposals.find((x) => x.rule_code === ma);
-  const doiLau = luat("N7")?.params.tables.length ?? 0;
+  const doiLau = luat("N7")?.params.tables.filter((x) => !boQuen.some((q) => q.phien.table_session_id === x.table_session_id)).length ?? 0;
   const cau = (["N4", "N6", "N5"] as const).map((ma) => { const x = luat(ma); if (!x) return null; const c = cauDeXuatNgay(x, deXuat.data!.sale_date); return `${c.chinh}: ${c.phu}`; });
   const banTruoc = pha === "dang" || (b?.sessions.length ?? 0) > 0;
   return <KhoiLon ma="ban" cn="BanHang" ten="Bán hàng" nhan={doiLau > 0 ? <NhanKhoi kieu="danger">{doiLau} bàn đợi lâu</NhanKhoi> : pha && <NhanKhoi kieu="info">{nhanLuc[pha]}</NhanKhoi>} tom={<Tom so={noi(tienBan, banAn, dong)} co={[
@@ -104,7 +106,7 @@ export function KhoiBanHang() {
     ...cau,
     !deXuat.data && deXuat.isError && "Chưa đọc được bàn nào đợi lâu",
     k && pha === "cuoi" && cauKenhGiam(k, pha),
-  ]} />}>
+  ]} />} bao={<BanBoQuen />}>
     {(banTruoc ? ["ban", "thu", "gio"] : ["thu", "gio", "ban"]).map((p) => p === "ban" ? <LucNay key={p} /> : p === "thu" ? <DoanhThuNgay key={p} /> : <GioCoKhach key={p} />)}
   </KhoiLon>;
 }

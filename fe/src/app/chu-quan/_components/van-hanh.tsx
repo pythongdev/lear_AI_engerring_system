@@ -12,10 +12,10 @@ import { useApi } from "@/lib/api/provider";
 import { loiRaBan } from "@/app/quay/san-xuat/du-lieu-ra-ban";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { BaoMatKetNoi, TinHieuProvider, useTrangThaiTinHieu } from "@/lib/realtime/tin-hieu";
-import type { Muc } from "./buoc-ban";
+import { chiaBoQuen, type Muc } from "./buoc-ban";
 import { banhNhanLa, cotVanHanh, demBanh, tenThu, type ThuVanHanh } from "./cot-van-hanh";
-import { NutAnHien, cauSo, chuLuaChon, cong, cotTongThieu, demGon, gio, gioPhut, gonTheo, thuCot, type CotHienThi } from "./dem-ban";
-import { useBangVanHanh, useCanGoiLai, useHangChoChuQuan, useBanQuan, useBangSanXuat, khoaSanXuatVanHanh, loiVanHanh, type BangSanXuat, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
+import { NutAnHien, cauChuaCong, cauSo, chuLuaChon, cong, cotTongThieu, demGon, gio, gioPhut, gonTheo, thuCot, type CotHienThi } from "./dem-ban";
+import { useBangVanHanh, useCanGoiLai, useHangChoChuQuan, useBanQuan, useBangSanXuat, khoaSanXuatVanHanh, loiDuyetDon, loiVanHanh, type BangSanXuat, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { nhanBan, soBan, tenBanHien } from "./nhan-ban";
 import { phienCanThu, useThuTien } from "./thu-tien-ban";
 import { TungBan } from "./tung-ban";
@@ -129,7 +129,7 @@ const theoGioNhan = (a: { created_at: string }, b: { created_at: string }) => Da
 // *Sau khi cộng* ở thanh còn thiếu nên không lặp, thay thứ tự T-472) và ghi chú trứng theo loại, nhiều nhân. Chỉ cộng đếm `missing`
 // theo năm cột, không tiền, không ghi gì. Khoảng chờ = read_at − first_ordered_at, FE trừ chỉ để hiện (VH3-01 câu 4; chữ ở gio-cho.ts).
 const theoGioGoi = (a: Phien, b: Phien) => (a.first_ordered_at ? Date.parse(a.first_ordered_at) : Infinity) - (b.first_ordered_at ? Date.parse(b.first_ordered_at) : Infinity);
-function BepCanLam({ data, serving, waiting, thu, chon, doi }: { data: BangVanHanh; serving: Phien[]; waiting: Phien[]; thu: ThuThem[]; chon: number[]; doi: (ids: number[]) => void }) {
+function BepCanLam({ data, boQuen, serving, waiting, thu, chon, doi }: { data: BangVanHanh; boQuen: string[]; serving: Phien[]; waiting: Phien[]; thu: ThuThem[]; chon: number[]; doi: (ids: number[]) => void }) {
   const tatCa = serving.flatMap((p) => p.items);
   const dangRa = serving.filter((p) => cong(p.items, "missing") > 0);
   const truoc = (c: CotHienThi) => cong(thuCot(tatCa, c), "missing");
@@ -147,7 +147,7 @@ function BepCanLam({ data, serving, waiting, thu, chon, doi }: { data: BangVanHa
     {cotTongThieu.map((c) => <b key={c} role="cell" data-cot={c} className={f(c) ? undefined : "zero"}>{f(c) ? `${dau}${f(c)}` : dau ? "–" : 0}</b>)}
   </div>;
   const nhanLa = gonTheo(banhNhanLa(tatCa), "missing");
-  const coGi = nhanLa || thu.length || waiting.length || trung.size || nhieu.length;
+  const coGi = boQuen.length || nhanLa || thu.length || waiting.length || trung.size || nhieu.length;
   return <section id="vh-bep" aria-label="Bếp cần làm" className={`${khung} vh-khoi`}>
     <div className="vh-sec-head"><h2>Bếp cần làm</h2></div>
     {thu.length > 0 && <div className="vh-so-sanh">
@@ -167,6 +167,7 @@ function BepCanLam({ data, serving, waiting, thu, chon, doi }: { data: BangVanHa
       })}</div>
       <p className="vh-note">Cộng thử chỉ trên màn hình, không ghi gì vào đơn.</p>
     </div>}
+    {boQuen.map((c) => <p key={c} className="vh-bep-ghi">{c}.</p>)}
     {trung.size > 0 && <p className="vh-bep-ghi"><b>Trứng còn thiếu:</b> {[...trung].map(([loai, n]) => `${loai} ${n}`).join(" · ")}</p>}
     {nhanLa && <p className="vh-bep-ghi"><b>Khác còn thiếu:</b> {nhanLa}</p>}
     {nhieu.length > 0 && <p className="vh-bep-ghi"><b>Nhiều nhân còn thiếu:</b> {nhieu.join(" · ")}</p>}
@@ -178,12 +179,6 @@ function BepCanLam({ data, serving, waiting, thu, chon, doi }: { data: BangVanHa
 // (VH3-05, thay khối *Thu tiền và dọn bàn* của T-512). Đơn có bàn có nút *Cộng thử* (VH3-10, ADR-174; đơn giao, đến lấy không
 // có — VH3-01 câu 5); bảng phục vụ chưa đọc được thì ẩn nút vì chưa có số để cộng vào.
 type DonCho = HangChoChuQuan["orders"][number];
-// Lời từ chối của hai cửa duyệt · từ chối đơn; mất phản hồi không gửi lại ngầm (01-khung-fe §6 *Gửi*), mã lạ rơi về loiVanHanh.
-function loiDuyetDon(f: ApiFailure) {
-  if (f.kind === "no_response") return "Chưa rõ máy chủ đã ghi hay chưa. Hãy xem lại hàng chờ trước khi bấm lại.";
-  if (f.kind === "rejected" && f.code === "not_on_counter_duty") return "Bạn chưa đứng quầy. Hãy nhận ca quầy trước khi duyệt đơn.";
-  return loiVanHanh(f);
-}
 const monGon = (don: DonCho) => don.lines.map((d) => [d.quantity, d.item_name.toLowerCase(), chuLuaChon(d.options)].filter(Boolean).join(" ")).join(" · ");
 function NutCongThu({ id, bat, doi }: { id: number; bat: boolean; doi: () => void }) {
   return <Button variant="outline" className="vh-nut-thu" aria-pressed={bat} aria-label={`Cộng thử đơn ${id}`} onClick={doi}>{bat && <Check aria-hidden="true" />}Cộng thử</Button>;
@@ -236,7 +231,8 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
   // VH3-11: bảng phục vụ lỗi hay chưa có phiên của bàn thì tra nhãn ở /dining-tables (đã đọc sẵn cho nhóm Dọn bàn), không hiện mã bàn.
   const tenBan = (id: number | null) => (data?.sessions.flatMap((p) => p.tables).find((b) => b.dining_table_id === id)
     ?? ban.data?.tables.find((b) => b.dining_table_id === id))?.label;
-  const serving = data?.sessions.filter((p) => p.service_group === "serving") ?? [];
+  // VDB-04 A3: bàn bỏ quên từ hôm trước không vào số bếp phải làm; việc của nó ở thẻ bàn (khung đỏ).
+  const serving = data ? chiaBoQuen(data).nay.filter((p) => p.service_group === "serving") : [];
   const don = [...(hang.data?.orders ?? [])].sort(theoGioNhan);
   const dangLam = hang.data?.active_orders ?? [];
   const coThu = (d: DonCho) => !!data && d.dining_table_id != null;
@@ -276,7 +272,7 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
     if (r.ok) baoDemRa(r.cau); else if (r.loi) setLoiDem(r.loi);
   }
   // VH3-05: nhóm Thu tiền (bàn chờ thanh toán, rồi bàn đủ món chưa tính tiền) và Dọn bàn (`needs_cleaning` của GET /dining-tables).
-  const tt = useThuTien(laChu);
+  const tt = useThuTien(laChu, hang.data?.orders);
   const canThu = phienCanThu(data);
   const nChoThu = canThu.filter((p) => p.session_status === "awaiting_payment").length;
   const choDon = ban.data?.tables.filter((b) => b.state === "needs_cleaning") ?? [];
@@ -395,8 +391,9 @@ function NoiDung({ data, thu, chon, doi, chonDon, doiDon, moChonSo, duocGhi, laC
 }) {
   // Đọc hàng chờ ở đây (gắn từ lần đầu) để khối Từng bàn dùng chung bản đọc, không kéo lại khi nó gắn sau.
   const hang = useHangChoChuQuan();
-  const waiting = data?.sessions.filter((p) => p.service_group === "waiting") ?? [];
-  const serving = data?.sessions.filter((p) => p.service_group === "serving").sort((a, b) => Math.min(...a.tables.map((t) => t.dining_table_id)) - Math.min(...b.tables.map((t) => t.dining_table_id))) ?? [];
+  const { nay, cu } = data ? chiaBoQuen(data) : { nay: [], cu: [] };
+  const waiting = nay.filter((p) => p.service_group === "waiting");
+  const serving = nay.filter((p) => p.service_group === "serving").sort((a, b) => Math.min(...a.tables.map((t) => t.dining_table_id)) - Math.min(...b.tables.map((t) => t.dining_table_id)));
   // VDB-02 A4: *Cộng thử* ở thẻ bàn dùng chính hai danh sách của *Thử thêm bàn* và *Cộng thử đơn*, nên mọi nơi cùng một kết quả. Bàn có lượt
   // chờ duyệt thì cộng các lượt ấy; bàn chưa ra món nào mà không có lượt chờ thì cộng cả bàn.
   const maDon = (m: Muc) => m.don.map((d) => d.sales_order_id);
@@ -406,7 +403,7 @@ function NoiDung({ data, thu, chon, doi, chonDon, doiDon, moChonSo, duocGhi, laC
     else if (m.phien) { const id = m.phien.table_session_id; doi(bat(m) ? chon.filter((x) => x !== id) : [...chon, id]); }
   } };
   return <>
-    {data && <><BepCanLam data={data} serving={serving} waiting={waiting} thu={thu} chon={chon} doi={doi} />
+    {data && <><BepCanLam data={data} boQuen={cu.map(cauChuaCong).filter((c) => c !== null)} serving={serving} waiting={waiting} thu={thu} chon={chon} doi={doi} />
       <TungBan data={data} hang={hang.data} congThu={congThu} duocGhi={duocGhi} laChu={laChu} moChonSo={moChonSo} /></>}
     {/* T-523: đọc riêng GET /table-sessions/feedback, nên vẫn hiện khi bảng bàn lỗi. Cuối trang, sau Từng bàn (chủ repo 2026-12-23). */}
     <KhoiNhanXet bang={data} duocGhi={duocGhi} laChu={laChu} />
@@ -417,7 +414,7 @@ function NoiDung({ data, thu, chon, doi, chonDon, doiDon, moChonSo, duocGhi, laC
 // Chỉ cộng đếm, không tiền. Chưa có bản đọc (lỗi hay đang đọc lần đầu) thì năm ô hiện –, hàng chờ vẫn chạy riêng (T-334).
 // Thay bốn thẻ số và thanh nhảy của VH-04. Chạm ô tới khối Bếp cần làm (VH3-06, thay Tổng thiếu theo bàn).
 function ThanhConThieu({ data, thu }: { data?: BangVanHanh; thu: ThuThem[] }) {
-  const tatCa = data?.sessions.filter((p) => p.service_group === "serving").flatMap((p) => p.items) ?? [];
+  const tatCa = data ? chiaBoQuen(data).nay.filter((p) => p.service_group === "serving").flatMap((p) => p.items) : [];
   const them = thu.flatMap((t) => t.items);
   return <nav className="vh-thanh-thieu" aria-label="Còn thiếu — chạm để tới Bếp cần làm">{cotTongThieu.map((c) => {
     if (!data) return <a key={c} href="#vh-bep" data-cot={c} className="zero" aria-label={`${c}: chưa đọc được số còn thiếu`}>

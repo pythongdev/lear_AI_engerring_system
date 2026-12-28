@@ -4,8 +4,9 @@ import { focusManager } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { DongNgay } from "./_components/cuoi-buoi";
 import { DoanhThuNgay } from "./_components/doanh-thu-ngay";
-import { LucNay, demThieu, loaiThu, soDoBan } from "./_components/luc-nay";
+import { BanBoQuen, LucNay, demThieu, loaiThu, soDoBan } from "./_components/luc-nay";
 import { bang, dem, donHen, hang, HET_GIO, LOI, mo, phien, thu, tongQuan } from "./tong-quan.test-utils";
 
 beforeEach(() => focusManager.setFocused(undefined));
@@ -227,5 +228,28 @@ describe("tiến độ và ngăn Số tối thiểu", () => {
     fireEvent.click(within(ngan).getByRole("button", { name: "Lưu số tối thiểu" }));
     expect(await within(ngan).findByText(/Chưa rõ kết quả lưu/)).toBeTruthy();
     expect(goi.filter((g) => g.method === "PUT")).toHaveLength(1);
+  });
+});
+
+describe("VDB-04 — bàn bỏ quên từ hôm trước", () => {
+  const CU = "2026-10-15T06:11:00Z";
+  const coQuen = () => bang({ sessions: [...bang().sessions, phien(20, [3], [thu("Bánh cuốn", 5, { nhan: "Mộc nhĩ" }), thu("Trứng tái", 1)], CU)], empty_tables: [{ dining_table_id: 1, label: "1" }] });
+  it("A2, A3: dòng đỏ dẫn tới đúng thẻ ở Vận hành; 6 cái của nó không vào số thiếu; không còn ở Bàn đợi lâu", async () => {
+    mo(<><BanBoQuen /><LucNay /></>, { "/service-board": coQuen(), "/owner-day-proposals": deXuat(luat("N7", { tables: [{ table_session_id: 20, table_labels: ["3"], waiting_minutes: 5549 }] })) });
+    const k = await khoi();
+    expect(await within(k).findByRole("heading", { name: /thiếu 7 bánh$/ })).toBeTruthy();
+    const dongDo = screen.getByRole("link", { name: /^Bàn 03 còn mở từ 15\/10/ });
+    expect(dongDo.getAttribute("href")).toBe("/chu-quan/van-hanh#vh-ban-20");
+    expect(dongDo.textContent).toContain("Chưa cộng 6 cái của Bàn 03, mở từ 15/10.");
+    expect(within(k).queryByRole("list", { name: "Bàn đợi lâu" })).toBeNull();
+    const ngan = await moNgan();
+    expect(ngan.textContent).toContain("Chưa cộng 6 cái của Bàn 03"); expect(ngan.textContent).not.toMatch(/mộc nhĩ/i);
+  });
+  it("A6: Đóng ngày nhắc còn mấy bàn chưa đóng, đếm đủ bàn ghép; hết bàn thì thôi nhắc", async () => {
+    mo(<DongNgay />);
+    expect((await screen.findByRole("link", { name: "Còn 5 bàn chưa đóng" })).getAttribute("href")).toBe("/chu-quan/van-hanh");
+    cleanup(); mo(<DongNgay />, { "/service-board": bang({ sessions: [] }) });
+    await screen.findByRole("list", { name: "Các bước đóng ngày" });
+    expect(screen.queryByRole("link", { name: /bàn chưa đóng/ })).toBeNull();
   });
 });

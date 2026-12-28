@@ -11,11 +11,14 @@ import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import type { components } from "@/lib/api/schema";
 import { SHOP_DELIVERY_HOURS } from "@/lib/seo";
 
+import { chiaBoQuen, moTuTruoc } from "./buoc-ban";
 import { cotVanHanh, tenCot, type ThuVanHanh } from "./cot-van-hanh";
+import { cauChuaCong } from "./dem-ban";
 import { useNgayBan } from "./an-hien";
 import { phaTu } from "./du-lieu-hom-nay";
 import { useTongQuan, type TongQuan } from "./du-lieu-tong-quan";
 import { useBangVanHanh, useHangCho, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
+import { cauMoBan, ngayThang } from "./gio-cho";
 import { cauDeXuatNgay, useDeXuatNgay } from "./hieu-qua-ngay";
 import { DongMoNgan, DongSo, gioPhut, KhoiNgay, leTrong, LoiNguon, ngayDu, NhanKhoi, NutMoNgan, TheKhoi } from "./khoi-ngay";
 import { theSatMep } from "./khung-trang";
@@ -97,13 +100,19 @@ function DanhSachPhan({ ten, rows, trong }: { ten: string; rows: Phan[]; trong: 
   </>;
 }
 
+/** VDB-04 A3: món chưa ra của bàn bỏ quên không cộng vào số bếp phải làm, nói riêng một dòng như trang Vận hành. */
+function ChuaCong({ cu }: { cu: ReturnType<typeof chiaBoQuen>["cu"] }) {
+  return cu.map((x) => { const c = cauChuaCong(x); return c && <p key={x.phien.table_session_id} className="text-sm">{c}.</p>; });
+}
 function TabMon({ bang, tongQuan }: { bang?: BangVanHanh; tongQuan?: TongQuan }) {
-  const mon = bang ? monCanLam(bang.sessions) : [];
+  const { nay, cu } = bang ? chiaBoQuen(bang) : { nay: [], cu: [] };
+  const mon = monCanLam(nay);
   return <>
     {!bang ? <p role="alert">Chưa đọc được tình hình bàn.</p>
       : mon.length === 0 ? <p>Bếp không còn món nào phải làm cho khách tại bàn.</p>
         : <ul aria-label="Món cần làm" className={danhSach}>{mon.map((m) => <DongSo key={m.ten} ten={m.ten}
           phu={[...m.ban].map(([b, so]) => `${b}: ${so}`).join(", ")} so={<b>{m.so}</b>} />)}</ul>}
+    <ChuaCong cu={cu} />
     {!tongQuan ? <p role="alert">Chưa đọc được phần đã ra tại quán.</p> : <>
       {tongQuan.shortages.menu_items.items.length > 0 && <>
         <h3 className={tieuDeNho}>Khách đặt chưa ra đủ</h3>
@@ -125,7 +134,7 @@ function TabBan({ bang }: { bang?: BangVanHanh }) {
     const thieu = thieuCua(p);
     return <DongSo key={p.table_session_id} ten={nhanBan(p)}
       phu={p.first_ordered_at === null ? "Chưa có đơn nào được duyệt"
-        : `Gọi ${gioPhut(p.first_ordered_at)}, ${phutTruoc(bang.read_at, p.first_ordered_at)} phút trước${thieu ? `. Thiếu ${thieu}` : ""}`}
+        : `${moTuTruoc(p, bang.sale_date) ? cauMoBan(p.first_ordered_at, bang.read_at) : `Gọi ${gioPhut(p.first_ordered_at)}, ${phutTruoc(bang.read_at, p.first_ordered_at)} phút trước`}${thieu ? `. Thiếu ${thieu}` : ""}`}
       so={tt === "thieu" ? <NhanKhoi kieu="danger">Còn thiếu</NhanKhoi> : tt === "du" ? <NhanKhoi kieu="ok">Đã ra đủ</NhanKhoi> : undefined} />;
   })}</ul>;
 }
@@ -213,20 +222,37 @@ function HenGio({ n4 }: { n4: { chinh: string; phu: string } | null }) {
   </div>;
 }
 
+/** VDB-04 A2: bàn mở từ trước ngày bán; phiên chưa có đơn duyệt thì xét theo đơn chờ duyệt. Chỉ đọc hàng chờ khi có phiên như thế, một lần, không theo chu kỳ. */
+export function useBanBoQuen() {
+  const b = useBangVanHanh().data, hang = useHangCho(!!b?.sessions.some((p) => !p.first_ordered_at));
+  return b ? b.sessions.flatMap((p) => { const moc = moTuTruoc(p, b.sale_date, hang.data?.orders); return moc ? [{ phien: p, moc }] : []; }) : [];
+}
+/** Dòng đỏ ở đầu khối *Bán hàng*, đứng ngoài phần gập: ngoài giờ bán khối gập sẵn mà đó là lúc cần thấy bàn quên đóng. */
+export function BanBoQuen() {
+  const ds = useBanBoQuen();
+  return ds.length > 0 && <div className="space-y-2 px-3 pb-3">
+      {ds.map((x) => <Link key={x.phien.table_session_id} href={`/chu-quan/van-hanh#vh-ban-${x.phien.table_session_id}`} data-bo-quen
+        className={`block rounded-xl border border-destructive bg-[var(--wait-late)] p-3 text-[var(--wait-late-foreground)]`}>
+        <b className="block">{nhanBan(x.phien)} còn mở từ {ngayThang(x.moc)}</b><span className="text-sm">Chưa ai đóng, chạm để tới thẻ bàn ở Vận hành. {cauChuaCong(x) && `${cauChuaCong(x)}.`}</span></Link>)}
+  </div>;
+}
 export function LucNay() {
   const bang = useBangVanHanh();
+  const hang = useHangCho();
   const tongQuan = useTongQuan();
   const [tab, setTab] = useState<TabBan | null>(null);
   const b = bang.data;
   const d = tongQuan.data;
+  // Bàn bỏ quên có dòng đỏ riêng ở đầu khối (`BanBoQuen`) nên thôi nằm ở *Bàn đợi lâu*.
+  const boQuen = useBanBoQuen();
   const deXuat = useDeXuatNgay(!!useNgayBan()), dx = deXuat.data;
-  const doiLau = dx?.proposals.find((x) => x.rule_code === "N7")?.params.tables ?? [];
+  const doiLau = dx?.proposals.find((x) => x.rule_code === "N7")?.params.tables.filter((x) => !boQuen.some((q) => q.phien.table_session_id === x.table_session_id)) ?? [];
   const n4 = dx?.proposals.find((x) => x.rule_code === "N4");
   const tenBan = (x: (typeof doiLau)[number]) => tenBanHien(x.table_labels.map(soBan).join(" + "));
   const moc = d?.read_at ?? b?.read_at;
   const pha = moc ? phaTu(moc) : null;
   const dangAn = b && soDoBan(b).filter((x) => x.trangThai !== "trong").length;
-  const thieuBan = b && demThieu(b.sessions);
+  const thieuBan = b && demThieu(chiaBoQuen(b).nay);
   const thieu = d?.missing_portions.rows.filter((r) => r.quantity > 0);
   const ten = !b ? "Bàn đang ăn" : dangAn === 0 ? "Không có bàn đang ăn" : `${dangAn} bàn đang ăn${thieuBan!.banh > 0 ? `, thiếu ${thieuBan!.banh} bánh` : ""}`;
   const tom = !b ? (bang.isError ? "Chưa đọc được tình hình bàn" : "Đang đọc tình hình bàn…")

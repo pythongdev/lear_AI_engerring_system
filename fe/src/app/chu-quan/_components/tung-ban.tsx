@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
-import { AlignJustify, Check, ChevronDown, Clock, LayoutGrid, List, Rows2 } from "lucide-react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { AlignJustify, Check, ChevronDown, CircleAlert, Clock, LayoutGrid, List, Rows2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import { NganBatDauPhucVu } from "./bat-dau-phuc-vu";
@@ -9,7 +9,7 @@ import { BUOC, ST, banGanXong, demBan, doiQuan, lucMoi, mucBan, mucBao, type Muc
 import { cotVanHanh, demBanh, laBanh, type ThuVanHanh } from "./cot-van-hanh";
 import { NutAnHien, cauSo, chuLuaChon, cong, cotTongThieu, demGon, gioPhut, gonTheo, phuCua, thuCot } from "./dem-ban";
 import { useBanQuan, type BangVanHanh, type BanQuan, type HangChoChuQuan } from "./du-lieu-van-hanh";
-import { cauMoBan, choBaoLau } from "./gio-cho";
+import { cauMoBan, choBaoLau, ngayThang } from "./gio-cho";
 import { nhanBan, tenBanHien } from "./nhan-ban";
 import { ChuGiaiSoDo, NutSoDo, SoDoBan, type OBan } from "./so-do-ban";
 import { useThuTien } from "./thu-tien-ban";
@@ -48,6 +48,7 @@ function ThanhBuoc({ m }: { m: Muc }) {
   })}</ol>;
 }
 function NhanDoi({ m, luc }: { m: Muc; luc: string }) {
+  if (m.cu) return <span className="vh-doi do"><CircleAlert aria-hidden="true" />Mở từ {ngayThang(m.cu)}, chưa đóng</span>;
   const muc = mucBao(m, luc);
   return muc && <span className={`vh-doi ${muc}`}><Clock aria-hidden="true" />Đã đợi {choBaoLau(m.doiTu!, luc)}</span>;
 }
@@ -56,7 +57,7 @@ function NutThuBan({ m, congThu }: { m: Muc; congThu: CongThu }) {
   return <Button variant="outline" className="vh-nut-thu" aria-pressed={bat} aria-label={`Cộng thử ${m.nhan}`} onClick={() => congThu.doi(m)}>{bat && <Check aria-hidden="true" />}Cộng thử</Button>;
 }
 // A4: cộng thử được lượt chờ duyệt của bàn và bàn chưa ra món nào — đúng những thứ *Thử thêm bàn* và *Cộng thử đơn* cộng.
-const coCongThu = (m: Muc) => m.don.length > 0 || m.tt === "sap";
+const coCongThu = (m: Muc) => m.don.length > 0 || (m.tt === "sap" && !m.cu);
 // VH3-07 (ADR-176, bản thử v3 TheBan): khối *Từng bàn* — mọi thứ của một bàn ở một thẻ. Trạng thái suy từ `service_group`,
 // `session_status`, `missing` cộng và bàn `needs_cleaning` (không thêm trạng thái backend). Một hàng nút theo trạng thái; người chỉ
 // được xem không có nút ghi. Thẻ mang id `vh-ban-{phiên}` để *Xem bàn* ở Việc tiếp theo cuộn tới.
@@ -78,7 +79,7 @@ function TheBan({ m, phien, history, readAt, congThu, duocGhi, viec, moChonSo, b
   const hanhDong = !duocGhi ? [] : tt === "sap" ? (moChonSo && mot ? [nut("Bắt đầu phục vụ", () => batDau(phien), true)] : [])
     : tt === "ra" ? [...(moChonSo && mot ? [nut("Đem ra", () => moChonSo(phien))] : []), nut("Tính tiền", () => viec.tinhTien(phien))]
     : tt === "du" ? [nut("Tính tiền", () => viec.tinhTien(phien), true)] : tt === "thu" ? [nut("Thu tiền", () => viec.moThu(phien), true)] : [];
-  return <div id={`vh-ban-${phien.table_session_id}`} tabIndex={-1} className="vh-need vh-ban vh-khoi" role="group" aria-label={tt === "sap" ? `${ban} · sắp phục vụ` : ban} data-tt={tt}>
+  return <div id={`vh-ban-${phien.table_session_id}`} tabIndex={-1} className={`vh-need vh-ban vh-khoi${m.cu ? " cu" : ""}`} role="group" aria-label={tt === "sap" ? `${ban} · sắp phục vụ` : ban} data-tt={tt}>
     <div className="vh-need-head"><h3>{ban}</h3><span className={`vh-badge st-${tt}`}><span aria-hidden="true">{st.hinh}</span> {st.chu}</span></div>
     <NhanDoi m={m} luc={readAt} />
     <ThanhBuoc m={m} />
@@ -192,12 +193,12 @@ export function TungBan({ data, hang, congThu, duocGhi, laChu, moChonSo }: {
   const [dang, setDang] = useState<Dang>("the");
   const [moDs, setMoDs] = useState<string[]>([]);
   const [batDau, setBatDau] = useState<Phien | null>(null);
-  const tt = useThuTien(laChu);
+  const tt = useThuTien(laChu, hang?.orders);
   const banQuan = useBanQuan();
   const viec: ViecThe = { tinhTien: (p) => void tt.tinhTien(p), moThu: tt.moThu, daDon: (b) => void tt.daDon(b), dangGhi: tt.dangGhi };
   const luc = lucMoi(data.read_at, hang?.read_at);
   const choDon = banQuan.data?.tables.filter((b) => b.state === "needs_cleaning") ?? [];
-  const muc = mucBan(data.sessions, choDon, hang?.orders ?? []);
+  const muc = mucBan(data.sessions, choDon, hang?.orders ?? [], data.sale_date);
   const theo = (v: Loc) => (m: Muc) => v === "tat-ca" || (v === "doi" ? doiQuan(m) : m.buoc === v);
   // Nhóm đang lọc vừa hết bàn thì bày lại tất cả.
   const locHien: Loc = muc.some(theo(loc)) ? loc : "tat-ca";
@@ -213,6 +214,11 @@ export function TungBan({ data, hang, congThu, duocGhi, laChu, moChonSo }: {
     setMoBan(true); setDang("the"); setLoc("tat-ca");
     requestAnimationFrame(() => { const the = document.getElementById(id); the?.scrollIntoView?.({ block: "start" }); the?.focus({ preventScroll: true }); });
   };
+  // VDB-04 A2: dòng đỏ ở Quản lý hôm nay dẫn tới /chu-quan/van-hanh#vh-ban-{phiên}; bảng đọc xong thì khối này mới gắn, nên tự đi tới thẻ.
+  useEffect(() => {
+    const the = /^#vh-ban-\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+    the?.scrollIntoView?.({ block: "start" }); the?.focus({ preventScroll: true });
+  }, []);
   // Nút nhanh = nút chính của thẻ (VH3-07 A3), một nút mỗi bàn; người chỉ được xem không có.
   const nhanh = (m: Muc) => {
     if (!duocGhi) return null;
@@ -254,14 +260,16 @@ export function TungBan({ data, hang, congThu, duocGhi, laChu, moChonSo }: {
       })}</div>
       <div className="vh-loc-hai" role="group" aria-label="Lọc bàn">{([["tat-ca", "Tất cả", so], ["doi", "! Đợi quán", soDoi]] as const).map(([k, chu, n]) =>
         <button key={k} type="button" aria-pressed={locHien === k} disabled={!n} onClick={() => setLoc(k)}>{chu} <b>{n}</b></button>)}</div></>}
+      {muc.filter((m) => m.cu).map((m) => <button key={m.k} type="button" className="vh-nhac-cu" onClick={() => toiThe(m.id)}><CircleAlert aria-hidden="true" />
+        <span><b>{m.nhan} còn mở từ {ngayThang(m.cu!)}</b><small>Chưa ai đóng, chạm để tới thẻ</small></span></button>)}
       {so > 0 && dang === "so-do" ? <>
         <ChuGiaiSoDo />
         <SoDoBan o={o} luc={luc} khop={khop} toiThe={(m) => toiThe(m.id)} />
       </>
       : dang === "ds" ? nhom((x, ten) => <ul className="vh-ds" aria-label={`Danh sách bàn, ${ten}`}>{x.flatMap((m) => {
-        const mo = moDs.includes(m.k), st = ST[m.tt], bao = mucBao(m, luc);
+        const mo = moDs.includes(m.k), st = ST[m.tt], bao = m.cu ? null : mucBao(m, luc);
         return [<li key={m.k} className="vh-ds-dong">
-          <button type="button" className="vh-ds-mo" aria-expanded={mo} aria-controls={`vh-dsc-${m.k}`} aria-label={`${m.nhan}, ${st.chu}, ${tomTat(m, luc)}${bao ? `, đã đợi ${choBaoLau(m.doiTu!, luc)}` : ""}`}
+          <button type="button" className="vh-ds-mo" aria-expanded={mo} aria-controls={`vh-dsc-${m.k}`} aria-label={`${m.nhan}, ${st.chu}, ${tomTat(m, luc)}${m.cu ? `, mở từ ${ngayThang(m.cu)}, chưa đóng` : bao ? `, đã đợi ${choBaoLau(m.doiTu!, luc)}` : ""}`}
             onClick={() => setMoDs(mo ? moDs.filter((k) => k !== m.k) : [...moDs, m.k])}>{g(m)}
             <span className="vh-ds-than"><b>{m.nhan}</b><small>{st.chu}{m.phien?.first_ordered_at && ` · gọi ${gioPhut(m.phien.first_ordered_at)}`}</small>
               <small>{tomTat(m, luc)}</small><NhanDoi m={m} luc={luc} /></span></button><div className="vh-ds-nut">{nhanh(m)}{nutThu(m)}</div></li>,

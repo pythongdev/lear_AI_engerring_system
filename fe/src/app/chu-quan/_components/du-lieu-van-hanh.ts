@@ -41,10 +41,17 @@ export function loiVanHanh(f: ApiFailure) {
   return `Hãy đọc lại. Mã: ${f.kind === "rejected" ? f.code : f.kind}.`;
 }
 
+// Lời từ chối của hai cửa duyệt · từ chối đơn; mất phản hồi không gửi lại ngầm (01-khung-fe §6 *Gửi*), mã lạ rơi về loiVanHanh.
+export function loiDuyetDon(f: ApiFailure) {
+  if (f.kind === "no_response") return "Chưa rõ máy chủ đã ghi hay chưa. Hãy xem lại hàng chờ trước khi bấm lại.";
+  if (f.kind === "rejected" && f.code === "not_on_counter_duty") return "Bạn chưa đứng quầy. Hãy nhận ca quầy trước khi duyệt đơn.";
+  return loiVanHanh(f);
+}
+
 // TQ3-01: Quản lý hôm nay đọc cùng cửa, cùng khoá nhưng không kéo theo chu kỳ (01-khung-fe.md §2 dòng /chu-quan/hom-nay).
-export function useHangCho() {
+export function useHangCho(doc = true) {
   const api = useApi();
-  return useQuery({ queryKey: ["counter/queue"], queryFn: async (): Promise<HangChoChuQuan> => {
+  return useQuery({ queryKey: ["counter/queue"], enabled: doc, queryFn: async (): Promise<HangChoChuQuan> => {
     const r = await call(api.GET("/counter/queue"));
     if (!r.ok) throw r.failure;
     return r.data;

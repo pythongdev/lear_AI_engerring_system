@@ -1,7 +1,7 @@
 // VDB-02 (ADR-188 điểm 1, 4): một bàn đứng ở bước **sớm nhất còn việc chưa xong** của năm bước. Bước là phép suy từ dữ liệu backend trả,
 // không cất đâu cả. Thẻ, Danh sách, Gọn, Sơ đồ và nút tròn (VDB-03) dùng chung các hàm này để không nơi nào nói khác nơi nào.
 import type { BangVanHanh, BanQuan, HangChoChuQuan } from "./du-lieu-van-hanh";
-import { phutTu } from "./gio-cho";
+import { ngayLich, phutTu } from "./gio-cho";
 import { nhanBan, tenBanHien } from "./nhan-ban";
 
 type Phien = BangVanHanh["sessions"][number];
@@ -21,25 +21,36 @@ export function trangThai(p: Phien): TrangThai {
 }
 const BUOC_CUA: Record<TrangThai, number> = { chua: 0, sap: 2, ra: 2, du: 3, thu: 3, don: 4 };
 
+/** VDB-04 (ADR-188 điểm 5): phiên mở từ trước ngày bán backend trả là bàn bỏ quên; trả mốc mở, không thì null. Phiên chưa có đơn duyệt xét theo
+ *  đơn chờ duyệt sớm nhất. Món chưa ra của bàn ấy không cộng vào số bếp phải làm; máy chỉ báo, không tự đóng. */
+export function moTuTruoc(p: Phien, saleDate: string, don: DonCho[] = []): string | null {
+  const ma = new Set(p.tables.map((b) => b.dining_table_id));
+  const moc = p.first_ordered_at ?? somNhat(don.filter((d) => d.dining_table_id !== null && ma.has(d.dining_table_id)).map((d) => d.created_at));
+  return moc && ngayLich(moc) < saleDate ? moc : null;
+}
+export const chiaBoQuen = (b: Pick<BangVanHanh, "sessions" | "sale_date">) => ({
+  nay: b.sessions.filter((p) => !moTuTruoc(p, b.sale_date)), cu: b.sessions.flatMap((p) => { const moc = moTuTruoc(p, b.sale_date); return moc ? [{ phien: p, moc }] : []; }),
+});
+
 /** Một thẻ: một phiên (bàn ghép là một thẻ) hoặc một bàn chờ dọn. `doiTu` = mốc việc chờ lâu nhất, null khi không có gì chờ hay chưa biết mốc. */
-export type Muc = { k: string; id: string; tt: TrangThai; buoc: number; nhan: string; phien?: Phien; ban?: BanQuan; don: DonCho[]; doiTu: string | null };
+export type Muc = { k: string; id: string; tt: TrangThai; buoc: number; nhan: string; phien?: Phien; ban?: BanQuan; don: DonCho[]; doiTu: string | null; /** Mốc mở của bàn bỏ quên từ hôm trước. */ cu: string | null };
 
 const somNhat = (moc: (string | null)[]) => moc.filter((x): x is string => x !== null).sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
 // Mốc có trong dữ liệu đang trả: giờ gửi lượt chờ duyệt, và giờ gọi của bàn chưa ra món nào. Bàn đã ra một phần thì `first_ordered_at` là
 // giờ lượt đầu, có khi lượt ấy đã ra đủ; bàn chờ trả tiền và chờ dọn không có mốc. Cả ba để null, không đoán; VDB-07 trả thêm.
 const doiTuCua = (p: Phien, tt: TrangThai, don: DonCho[]) => somNhat([...don.map((d) => d.created_at), tt === "sap" ? p.first_ordered_at : null]);
 
-export function mucBan(phien: Phien[], choDon: BanQuan[], donCho: DonCho[]): Muc[] {
+export function mucBan(phien: Phien[], choDon: BanQuan[], donCho: DonCho[], saleDate: string): Muc[] {
   const ds: Muc[] = phien.map((p) => {
     const ma = new Set(p.tables.map((b) => b.dining_table_id)), tt = trangThai(p);
     const don = donCho.filter((d) => d.dining_table_id !== null && ma.has(d.dining_table_id));
-    return { k: `p${p.table_session_id}`, id: `vh-ban-${p.table_session_id}`, tt, buoc: don.length ? 1 : BUOC_CUA[tt], nhan: nhanBan(p), phien: p, don, doiTu: doiTuCua(p, tt, don) };
+    return { k: `p${p.table_session_id}`, id: `vh-ban-${p.table_session_id}`, tt, buoc: don.length ? 1 : BUOC_CUA[tt], nhan: nhanBan(p), phien: p, don, doiTu: doiTuCua(p, tt, don), cu: moTuTruoc(p, saleDate, don) };
   });
-  for (const b of choDon) ds.push({ k: `d${b.dining_table_id}`, id: `vh-ban-don-${b.dining_table_id}`, tt: "don", buoc: BUOC_CUA.don, nhan: tenBanHien(b.label), ban: b, don: [], doiTu: null });
+  for (const b of choDon) ds.push({ k: `d${b.dining_table_id}`, id: `vh-ban-don-${b.dining_table_id}`, tt: "don", buoc: BUOC_CUA.don, nhan: tenBanHien(b.label), ban: b, don: [], doiTu: null, cu: null });
   const ma = (m: Muc) => m.phien ? Math.min(...m.phien.tables.map((b) => b.dining_table_id)) : m.ban!.dining_table_id;
-  // Trong nhóm: chờ lâu hơn đứng trên; chưa có mốc chờ thì lấy giờ gọi, rồi mã bàn. Cộng thử không vào khoá xếp nên thẻ không nhảy.
+  // Trong nhóm: chờ lâu hơn đứng trên; chưa có mốc chờ thì lấy giờ gọi, rồi mã bàn; bàn bỏ quên đứng cuối nhóm. Cộng thử không vào khoá xếp nên thẻ không nhảy.
   const moc = (m: Muc) => { const t = m.doiTu ?? m.phien?.first_ordered_at; return t ? Date.parse(t) : Number.MAX_SAFE_INTEGER; };
-  return ds.sort((a, b) => a.buoc - b.buoc || moc(a) - moc(b) || ma(a) - ma(b));
+  return ds.sort((a, b) => a.buoc - b.buoc || Number(!!a.cu) - Number(!!b.cu) || moc(a) - moc(b) || ma(a) - ma(b));
 }
 /** Đếm bàn chứ không đếm thẻ: bàn ghép hai mã là hai bàn. */
 export const demBan = (ds: Muc[]) => ds.reduce((n, m) => n + (m.phien?.tables.length ?? 1), 0);
@@ -47,7 +58,8 @@ export const demBan = (ds: Muc[]) => ds.reduce((n, m) => n + (m.phien?.tables.le
 // Chủ repo 2026-12-28: "nếu quá 7 phút báo vang qua 15 phut báo đỏ". Đúng 7 và đúng 15 phút chưa sang mức sau, nên so mili giây.
 export const MOC_VANG = 7, MOC_DO = 15;
 export type MucBao = "vang" | "do" | null;
-export function mucBao(m: Pick<Muc, "doiTu">, luc: string): MucBao {
+export function mucBao(m: Pick<Muc, "doiTu" | "cu">, luc: string): MucBao {
+  if (m.cu) return "do";
   if (!m.doiTu) return null;
   const ms = Date.parse(luc) - Date.parse(m.doiTu);
   return ms > MOC_DO * 60_000 ? "do" : ms > MOC_VANG * 60_000 ? "vang" : null;
