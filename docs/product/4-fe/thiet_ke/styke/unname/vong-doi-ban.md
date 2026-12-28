@@ -238,8 +238,12 @@ Người đứng quầy nhìn một thẻ là biết bàn ở bước nào và p
   chạy (ADR-174).
 - *Việc khác* giữ các việc ít gặp: gọi hộ, bỏ món, gói mang về, ghép bàn, đổi bàn.
 - **Nút tròn *Sơ đồ*** (bạn bảo ngày 2026-12-28) nằm yên ở góc phải dưới, chỉ trang Vận hành có. Bấm là hiện đủ 15 bàn trong một ngăn; đóng lại
-  thì trang vẫn ở chỗ cũ, chạm một ô thì tới thẻ của bàn ấy. Mỗi ô ghi số bàn, bước và một điều đáng biết nhất. Số trên nút là số bàn đang đợi
+  thì trang vẫn ở chỗ cũ, chạm một ô thì tới thẻ của bàn ấy. Số trên nút là số bàn đang đợi
   quán. Trên trang thật nút phải nằm trên thanh điều hướng đáy, và trên cả nút *Mở trò chuyện* khi quán bật chat, vì nút ấy đang ở đúng góc này.
+- **Sơ đồ gom bàn thành bốn nhóm** (bạn bảo ngày 2026-12-28): *Chưa có đơn*, *Chờ duyệt*, *Đang phục vụ*, *Phục vụ xong*. Claude hiểu *phục vụ xong* là
+  đã ra đủ món, gồm cả bàn đang ăn, chờ trả tiền và chờ dọn. Mục *Từng bàn* vẫn chia năm bước.
+- **Đợi quá 7 phút báo vàng, quá 15 phút báo đỏ** (bạn bảo ngày 2026-12-28), trên sơ đồ và trên thẻ. Tính từ lúc nào là ý của Claude: việc chờ lâu nhất
+  của bàn, gồm lượt gọi chưa duyệt hoặc chưa ra đủ, lời xin của khách, chờ trả tiền, chờ dọn. Khách đang ăn thì không báo.
 - Ô lọc *Đợi quán* gom các bàn có khách chờ trả lời, chờ trả tiền, và bàn chờ dọn. Dấu ! trên sơ đồ và số trên nút tròn đếm đúng những bàn này.
 - Nút *Theo lượt gọi* đổi từ danh sách bàn sang một hàng chờ chung, có cả đơn web.
 - Bốn dạng xem, sáu nhãn trạng thái và năm ô còn thiếu giữ nguyên như trang đang chạy. Ô lọc theo sáu trạng thái đổi thành lọc theo năm bước.
@@ -257,7 +261,7 @@ hoặc mở đường tiền mới, phải chốt thiết kế trước khi vi�
 | Thứ tự | Việc | Mức | Cần gì trước |
 |---|---|---|---|
 | 1 | Sửa ô Mộc nhĩ, câu thời gian, hai số tiền; tách bánh với canh và nước chấm | L1 | Không |
-| 2 | Bàn xếp theo năm bước, nút *Cộng thử* trên thẻ, khung đỏ phiên cũ, lời nhắc cuối buổi, hỏi lại khi tính tiền còn thiếu, số bàn trống, khung hết bàn, ô lọc *Đợi quán*, nút tròn mở sơ đồ | L1 | Không cần dữ liệu mới. Sửa ADR-176 điểm 2, vì điều ấy đang ghi cộng thử một bàn chỉ ở khối *Bếp cần làm*. Chưa có việc 6 thì nhóm *Ra món* xếp theo lượt đầu của bàn, như hôm nay |
+| 2 | Bàn xếp theo năm bước, nút *Cộng thử* trên thẻ, khung đỏ phiên cũ, lời nhắc cuối buổi, hỏi lại khi tính tiền còn thiếu, số bàn trống, khung hết bàn, ô lọc *Đợi quán*, nút tròn mở sơ đồ bốn nhóm, báo vàng báo đỏ | L1 | Không cần dữ liệu mới. Sửa ADR-176 điểm 2, vì điều ấy đang ghi cộng thử một bàn chỉ ở khối *Bếp cần làm*. Chưa có việc 6 thì nhóm *Ra món* xếp theo lượt đầu của bàn, như hôm nay |
 | 3 | *Trao và thu tiền*, *Giao xong*, huỷ đơn đã duyệt | L2 | Không, máy chủ đã làm được |
 | 4 | Đơn hẹn giờ tự xuống bếp dù quán chỉ mở trang Vận hành | L2 | Không |
 | 5 | Nút *Xử lý phiên cũ* | L2 | U-165 |

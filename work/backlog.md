@@ -301,6 +301,10 @@ Vẫn ngày ấy, chủ repo bảo: *"riêng trang vận hành hãy làm floatin
 - A8 — Trang Vận hành có một nút tròn nổi, kéo tới đâu cũng thấy; trang khách không có. Bấm một lần là hiện sơ đồ đủ 15 bàn, ở 390 × 844 không phải cuộn. Mỗi ô nói bàn đang ở
   bước nào, trùng với thẻ. Số trên nút bằng số ô có dấu đang đợi. Chạm một ô thì tới đúng thẻ bàn ấy, đóng sơ đồ thì trang ở nguyên chỗ cũ. Nút và câu báo không che nhau.
 
+Tiếp theo, chủ repo bảo: *"gôm những bàn chưa có đơn vào nhóm, nhóm bàn chờ duyệt 1 nhóm, nhóm đã phục vụ, nhóm phục vụ xong, thêm feature nếu quá 7 phút báo vang qua 15 phut báo đỏ"*:
+- A9 — Sơ đồ có bốn nhóm ấy, mỗi bàn đúng một nhóm, cộng lại đủ 15. Đúng 7 phút chưa báo, 8 phút vàng, đúng 15 phút còn vàng, 16 phút đỏ; khách đang ăn không báo. Luôn kèm số phút,
+  không chỉ dựa vào màu. Sơ đồ vẫn không phải cuộn ở 390 × 844.
+
 **Bằng chứng** (Claude, 2026-12-28; Chromium; nguồn, công cụ đo, số đo và ảnh ở `../lean_wt/_claude_logs/T-581/`; ba file ở `docs/product/4-fe/thiet_ke/styke/unname/`):
 - A1 — `vong-doi-ban.md` §3 (từng bước ai bấm, máy ghi gì), §4 (mười hai tình huống, phủ đủ các ca đã nêu), §8 (câu hỏi). Một phiên khác (subagent `duyet`) đối chiếu từng câu với
   `master_plan/shop-facts.md`, `docs/decisions.md`, `quality/invariants.md` và code: 18 chỗ sai hoặc nói quá, đã tra lại và sửa hết.
@@ -312,8 +316,9 @@ Vẫn ngày ấy, chủ repo bảo: *"riêng trang vận hành hãy làm floatin
 - A5 — U-164…U-169 ở `docs/product/99-unknowns.md`; tên đề xuất `vong-doi-ban`; `./scripts/gate.sh --full` xanh.
 - A6, A7 — `kiem-thu.js` 66/66 trên ba bộ dữ liệu: trình tự nhóm, mỗi bàn một thẻ, ba dạng cùng thứ tự, lọc từng bước; cộng thử Bàn 05, 09, 10, 11 đúng từng ô, thẻ không nhảy khỏi
   ngón tay, dữ liệu trước và sau giống hệt.
-- A8 — `kiem-nut.js` đạt hết ở 390, 360 và 1360 px, sáng và tối, bốn bộ dữ liệu: nút thấy ở mọi chỗ kéo, 15 ô trùng bước với thẻ, số trên nút bằng số dấu !, chạm từng bàn đều tới
+- A8 — `kiem-nut.js` đạt hết ở 390, 360 và 1360 px, sáng và tối, bốn bộ dữ liệu: nút thấy ở mọi chỗ kéo, 15 ô, số trên nút bằng số dấu !, chạm từng bàn đều tới
   đúng thẻ, đóng về chỗ cũ, câu báo không che nút.
+- A9 — cùng `kiem-nut.js`: nhóm của từng bàn trùng với thẻ, bốn mốc 7, 8, 15, 16 phút đúng màu.
 
 Chưa thử trên iPhone thật. Không đổi `fe/`, `be/`. Còn lại: chủ repo trả lời U-164…U-169 và chọn tên thư mục; lúc dựng thật thì theo bảng §7 của `vong-doi-ban.md`, sửa ADR-176 điểm 2.
 
