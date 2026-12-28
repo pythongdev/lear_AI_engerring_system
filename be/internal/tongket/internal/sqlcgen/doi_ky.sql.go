@@ -17,7 +17,7 @@ WITH vet AS MATERIALIZED (
     AND x.before_image->>'status' = 'made' AND x.after_image->>'status' = 'served'
   GROUP BY x.target_row
 )
-SELECT b.sale_date::text AS sale_date, b.table_session_id::bigint AS phien,
+SELECT b.sale_date::text AS sale_date, b.table_session_id::bigint AS phien, o.id::bigint AS don,
   extract(epoch FROM (min(j.created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh')::time)::bigint AS giay_duyet,
   coalesce(extract(epoch FROM max(v.luc) - min(j.created_at)), 0)::bigint AS giay_doi,
   bool_or(j.status <> 'served' OR v.viec IS NULL)::boolean AS thieu_vet
@@ -37,6 +37,7 @@ type DocDoiKyParams struct {
 type DocDoiKyRow struct {
 	SaleDate  string
 	Phien     int64
+	Don       int64
 	GiayDuyet int64
 	GiayDoi   int64
 	ThieuVet  bool
@@ -57,6 +58,7 @@ func (q *Queries) DocDoiKy(ctx context.Context, arg DocDoiKyParams) ([]DocDoiKyR
 		if err := rows.Scan(
 			&i.SaleDate,
 			&i.Phien,
+			&i.Don,
 			&i.GiayDuyet,
 			&i.GiayDoi,
 			&i.ThieuVet,

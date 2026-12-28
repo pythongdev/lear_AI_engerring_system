@@ -269,9 +269,17 @@ func (r repository) docVanHanhNgay(ctx context.Context, from, to string) (map[st
 	if err != nil {
 		return nil, err
 	}
+	khau, err := r.q.DocKhauKy(ctx, sqlcgen.DocKhauKyParams{Column1: from, Column2: to})
+	if err != nil {
+		return nil, err
+	}
+	tram := map[int64][]tramXong{}
+	for _, k := range khau {
+		tram[k.Don] = append(tram[k.Don], tramXong{ma: k.StationCode, giay: k.GiayXong})
+	}
 	theo := map[string][]donDoi{}
 	for _, d := range don {
-		theo[d.SaleDate] = append(theo[d.SaleDate], donDoi{phien: d.Phien, giayDuyet: d.GiayDuyet, giayDoi: d.GiayDoi, thieuVet: d.ThieuVet})
+		theo[d.SaleDate] = append(theo[d.SaleDate], donDoi{phien: d.Phien, giayDuyet: d.GiayDuyet, giayDoi: d.GiayDoi, thieuVet: d.ThieuVet, tram: tram[d.Don]})
 	}
 	out := make(map[string]ngayVanHanh, len(rows))
 	for _, x := range rows {
@@ -279,6 +287,31 @@ func (r repository) docVanHanhNgay(ctx context.Context, from, to string) (map[st
 			daDem: x.DaDem, daDoiSoat: x.DaDoiSoat, ghiNguyenLieu: x.GhiNguyenLieu, duCong: x.DuCong, don: theo[x.SaleDate]}
 	}
 	return out, nil
+}
+
+// docChayBan đọc lượt bàn, đơn giao và các lần mất điện, mất mạng của khoảng; hai phần đầu theo ngày.
+func (r repository) docChayBan(ctx context.Context, from, to string) (ban map[string]soBanNgay, giao map[string]ngayGiao, mat []lanMat, err error) {
+	luot, err := r.q.DocLuotBan(ctx, sqlcgen.DocLuotBanParams{Column1: from, Column2: to, Column3: gioDongTu, Column4: gioDongDen})
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	ban = make(map[string]soBanNgay, len(luot))
+	for _, x := range luot {
+		ban[x.SaleDate] = soBanNgay{soBan: x.SoBan, luot: x.Luot, luotRo: x.LuotRo, giayNgoi: x.GiayNgoi, luotDong: x.LuotDong, giayKin: x.GiayKin}
+	}
+	don, err := r.q.DocGiaoHen(ctx, sqlcgen.DocGiaoHenParams{Column1: from, Column2: to, Column3: gioDongTu, Column4: gioDongDen})
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	giao = make(map[string]ngayGiao, len(don))
+	for _, x := range don {
+		giao[x.SaleDate] = ngayGiao{don: x.SoDon, coHen: x.CoHen, muon: x.Muon, henSau: x.HenSau}
+	}
+	lan, err := r.q.DocMatMay(ctx, sqlcgen.DocMatMayParams{Column1: from, Column2: to})
+	for _, x := range lan {
+		mat = append(mat, lanMat{ngay: x.Ngay, tu: x.TuGio, giay: x.Giay})
+	}
+	return ban, giao, mat, err
 }
 
 func (r repository) docKinBan(ctx context.Context, from, to string) (map[string]ngayKinBan, error) {

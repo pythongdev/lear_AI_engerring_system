@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TKY-21 (2026-12-28, Claude Code, ADR-186 điểm 5, 6):** tăng MINOR `0.154.0` → `0.155.0`. `GET /owner-periods/operations` thêm `stages` (phút chờ giờ đông theo khâu, cộng lại đúng bằng `current.peak_wait_minutes`), `tables` (lượt bàn, phút ngồi, sức chứa ước lượng), `deliveries` (giao đúng hẹn), `outages` (mất điện, mất mạng) và `rules.near_full_percent`. Khâu không tách được thì mang mã `unclear`, không chia đoán.
+
 **TKY-20 (2026-12-28, Claude Code, ADR-187 điểm 6):** tăng MINOR `0.153.0` → `0.154.0`. Thêm việc định kỳ: `GET` · `POST /recurring-tasks`, `PUT /recurring-tasks/{recurring_task_id}`, `POST …/hiding`, `POST …/completions`, `POST …/completions/{completion_id}/voiding`, lớp `chu_quan`. Mã mới `recurring_task_not_found`, `recurring_task_completion_not_found` (404), `recurring_task_name_taken` (409). Ngày hẹn tính lúc đọc; đánh dấu hai lần một ngày là một lần làm.
 
 **TKY-18 (2026-12-28, Claude Code, ADR-187 điểm 3):** tăng MINOR `0.152.0` → `0.153.0`. Thêm `POST /sale-days/{sale_date}/uncounted-closing` (`ket/dong_khong_dem`, lớp `chu_quan`): đóng một ngày đã qua mà không đếm két, bắt buộc lý do. Mã mới `sale_day_closed_uncounted`, `cash_day_counted` (409). `reconciliation_status` của tổng kết ngày thêm `uncounted`; `/owner-period-summary` thêm `uncounted_dates`, và ngày ấy rời `unreconciled_dates`. Đường đọc két, cửa ký và cửa sửa số đếm trả `sale_day_closed_uncounted` cho ngày ấy, không trả số lệch.

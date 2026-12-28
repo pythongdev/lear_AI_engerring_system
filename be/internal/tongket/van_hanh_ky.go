@@ -96,6 +96,7 @@ type LuatVanHanh struct {
 	PeakFrom       string `json:"peak_from"`
 	PeakTo         string `json:"peak_to"`
 	ConditionCount int64  `json:"condition_count"`
+	NearFull       int64  `json:"near_full_percent"`
 }
 
 type VanHanhKy struct {
@@ -105,6 +106,10 @@ type VanHanhKy struct {
 	Previous   *SoVanHanh   `json:"previous"`
 	Conditions []DieuKienKy `json:"conditions"`
 	Habits     []NepKy      `json:"habits"`
+	Stages     KhauKy       `json:"stages"`
+	Tables     LuotBanKy    `json:"tables"`
+	Deliveries GiaoKy       `json:"deliveries"`
+	Outages    MatMayKy     `json:"outages"`
 	ReadAt     time.Time    `json:"read_at"`
 }
 
@@ -122,7 +127,10 @@ type ngayVanHanh struct {
 type donDoi struct {
 	phien, giayDuyet, giayDoi int64
 	thieuVet                  bool
+	tram                      []tramXong
 }
+
+func (d donDoi) trongGioDong() bool { return d.giayDuyet >= gioDongTu && d.giayDuyet < gioDongDen }
 
 func (s *Service) DocVanHanhKy(ctx context.Context, nguoi int64, period, date string) (out VanHanhKy, err error) {
 	if err = KiemKy(period, date); err != nil {
@@ -139,7 +147,12 @@ func (s *Service) DocVanHanhKy(ctx context.Context, nguoi int64, period, date st
 }
 
 func docVanHanhKy(ctx context.Context, tx pgx.Tx, moc time.Time, period, date string) (out VanHanhKy, err error) {
-	out, _, err = docVanHanhCacNgay(ctx, tx, moc, period, date)
+	out, ds, err := docVanHanhCacNgay(ctx, tx, moc, period, date)
+	if err != nil {
+		return out, err
+	}
+	ban, giao, mat, err := newRepository(tx).docChayBan(ctx, out.Period.From, out.Period.To)
+	out.Stages, out.Tables, out.Deliveries, out.Outages = gomKhau(ds), gomBan(ds, ban), gomGiao(ds, giao), gomMat(mat)
 	return out, err
 }
 
@@ -150,7 +163,7 @@ func docVanHanhCacNgay(ctx context.Context, tx pgx.Tx, moc time.Time, period, da
 		return out, nil, err
 	}
 	d := ky.Dau
-	out = VanHanhKy{Period: d, ReadAt: moc, Rules: LuatVanHanh{WaitMinutes: giayDoiNhieu / giayMotPhut, MaxWaitTables: BanDoiNhieu, PeakFrom: gioNua(gioDongTu / 1800), PeakTo: gioNua(gioDongDen / 1800), ConditionCount: int64(len(cacDk))}}
+	out = VanHanhKy{Period: d, ReadAt: moc, Rules: LuatVanHanh{WaitMinutes: giayDoiNhieu / giayMotPhut, MaxWaitTables: BanDoiNhieu, PeakFrom: gioNua(gioDongTu / 1800), PeakTo: gioNua(gioDongDen / 1800), ConditionCount: int64(len(cacDk)), NearFull: MocGanKin}}
 	// Hôm nay chưa xong nên đứng ngoài; kỳ trước bỏ ngày cuối cho hai kỳ cùng số ngày.
 	nay, truoc := ky.Nay, ky.Truoc
 	if d.To == d.Today {
@@ -308,7 +321,7 @@ func gomVanHanh(ds []ngayVanHanh) SoVanHanh {
 		}
 		for _, d := range x.don {
 			switch {
-			case d.giayDuyet < gioDongTu || d.giayDuyet >= gioDongDen:
+			case !d.trongGioDong():
 			case d.thieuVet:
 				out.PeakUntracedOrders++
 			default:

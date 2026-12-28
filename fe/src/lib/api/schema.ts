@@ -877,7 +877,7 @@ export interface paths {
         };
         /**
          * Chủ quán đọc quán chạy có trơn tru không trong tuần, tháng hay năm chứa một ngày (ADR-186 điểm 5).
-         * @description Mỗi ngày bán đã xong xét bảy điều kiện, mỗi điều đạt, vướng hoặc chưa ghi; hôm nay không tính. Còn một điều chưa ghi thì cả ngày là chưa đủ số. Không mang tên hay mã người. Kiểm tham số như /owner-periods/overview.
+         * @description Mỗi ngày bán đã xong xét bảy điều kiện, mỗi điều đạt, vướng hoặc chưa ghi; hôm nay không tính. Còn một điều chưa ghi thì cả ngày là chưa đủ số. Kèm phút chờ theo khâu, lượt bàn, giao đúng hẹn và các lần mất điện, mất mạng. Không mang tên hay mã người. Kiểm tham số như /owner-periods/overview.
          */
         get: operations["getOwnerPeriodOperations"];
         put?: never;
@@ -6277,6 +6277,11 @@ export interface components {
                 peak_to: string;
                 /** Format: int64 */
                 condition_count: number;
+                /**
+                 * Format: int64
+                 * @description Giờ đông từ chừng này phần trăm sức chứa là gần hết chỗ.
+                 */
+                near_full_percent: number;
             };
             current: components["schemas"]["OwnerPeriodOperationNumbers"];
             /** @description null khi chưa có kỳ trước để so. Kỳ này bỏ hôm nay thì kỳ trước cũng bỏ ngày tương ứng. */
@@ -6290,8 +6295,127 @@ export interface components {
                 /** Format: int64 */
                 kept_days: number;
             }[];
+            stages: components["schemas"]["OwnerPeriodStages"];
+            tables: components["schemas"]["OwnerPeriodTables"];
+            deliveries: components["schemas"]["OwnerPeriodDeliveries"];
+            outages: components["schemas"]["OwnerPeriodOutages"];
             /** Format: date-time */
             read_at: string;
+        };
+        /** @description Phút chờ món giờ đông tách theo khâu, cùng tập đơn với current.peak_wait_minutes. Mỗi cột cộng lại đúng bằng phút chờ của cột ấy. Khâu nào xong sau cùng ở mỗi chặng thì giữ chặng ấy, kể cả lúc món nằm đợi tới lượt. */
+        OwnerPeriodStages: {
+            /** Format: int64 */
+            orders: number;
+            /** Format: int64 */
+            weekday_orders: number;
+            /**
+             * Format: int64
+             * @description Thứ Bảy và Chủ nhật.
+             */
+            weekend_orders: number;
+            /** @description Bằng current.peak_wait_minutes; null khi không đơn nào. */
+            wait_minutes: string | null;
+            weekday_minutes: string | null;
+            weekend_minutes: string | null;
+            slowest_code: components["schemas"]["OwnerPeriodStageCode"] | null;
+            /** @description Chỉ những khâu có phút, theo đường món đi trong bếp. */
+            items: {
+                code: components["schemas"]["OwnerPeriodStageCode"];
+                minutes: string;
+                weekday_minutes: string | null;
+                weekend_minutes: string | null;
+            }[];
+        };
+        /**
+         * @description served: từ lúc trạm cuối làm xong tới lúc món cuối đem ra. unclear: không tách được, vì quầy bấm xong hai trạm cùng một lần hoặc có món không có mẻ.
+         * @enum {string}
+         */
+        OwnerPeriodStageCode: "quay" | "trang_banh" | "gap_banh" | "canh" | "don_ban" | "served" | "unclear";
+        /** @description Một bàn có khách từ lúc vào phiên trên máy tới lúc ra hoá đơn. Không tính hôm nay. */
+        OwnerPeriodTables: {
+            /**
+             * Format: int64
+             * @description Số bàn của ngày gần nhất có khách ngồi.
+             */
+            tables: number | null;
+            /**
+             * Format: int64
+             * @description Bàn ghép tính mỗi bàn một lượt.
+             */
+            turns: number;
+            /** @description Trung bình mỗi bàn mỗi ngày. */
+            turns_per_table: string | null;
+            /**
+             * Format: int64
+             * @description Lượt nhập bù từ sổ giấy, không có giờ ngồi.
+             */
+            unclear_turns: number;
+            /** Format: int64 */
+            sit_minutes: number | null;
+            /** @description Lượt vào bàn trong giờ đông, trung bình mỗi ngày. */
+            peak_turns: string | null;
+            /** @description Ước lượng — số bàn nhân độ dài giờ đông chia phút ngồi trung bình, chưa trừ lúc dọn bàn. */
+            peak_capacity: string | null;
+            /** Format: int64 */
+            peak_percent: number | null;
+            near_full: boolean;
+            /**
+             * Format: int64
+             * @description Ngày có lúc mọi bàn cùng có khách.
+             */
+            full_days: number;
+            /**
+             * Format: int64
+             * @description Trung bình mỗi ngày như vậy.
+             */
+            full_minutes: number | null;
+        };
+        /** @description Đơn giao tận nơi, đặt trên web và gọi điện. Không tính hôm nay. */
+        OwnerPeriodDeliveries: {
+            /** Format: int64 */
+            orders: number;
+            per_day: string | null;
+            /**
+             * Format: int64
+             * @description Đơn biết cả giờ hẹn lẫn giờ giao xong.
+             */
+            timed_orders: number;
+            /**
+             * Format: int64
+             * @description Quầy bấm đã giao sau giờ hẹn.
+             */
+            late_orders: number;
+            /**
+             * Format: int64
+             * @description Trên timed_orders, làm tròn xuống; null khi không đơn nào biết.
+             */
+            on_time_percent: number | null;
+            /**
+             * Format: int64
+             * @description Đặt trong giờ đông và hẹn từ cuối giờ đông trở đi.
+             */
+            after_peak_orders: number;
+        };
+        /** @description Các lần mất điện hay mất mạng bắt đầu trong kỳ, tính cả hôm nay. */
+        OwnerPeriodOutages: {
+            /** Format: int64 */
+            count: number;
+            /**
+             * Format: int64
+             * @description Tổng các lần đã khép.
+             */
+            minutes: number;
+            /** @description Tối đa 20 lần gần nhất, mới trước. */
+            items: {
+                date: components["schemas"]["SaleDate"];
+                /** @description Giờ Việt Nam, HH:MM. */
+                from: string;
+                /**
+                 * Format: int64
+                 * @description null khi chưa khép.
+                 */
+                minutes: number | null;
+            }[];
         };
         /** @description Ba số ngày cộng lại bằng current.days. */
         OwnerPeriodCondition: {
@@ -18645,6 +18769,7 @@ export const expansionProfitMissing_codesValues: ReadonlyArray<FlattenedDeepRequ
 export const recurringTaskStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RecurringTask"]["status"]> = ["never_done", "upcoming", "due", "overdue"];
 export const improvementResultOutcomeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementResult"]["outcome"]> = ["trying", "better", "same", "worse"];
 export const ownerPeriodOperationsHabitsCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodOperations"]["habits"]["code"]> = ["minimum_set", "enough_workers", "supplies_used", "wages", "weather", "cash"];
+export const ownerPeriodStageCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodStageCode"]> = ["quay", "trang_banh", "gap_banh", "canh", "don_ban", "served", "unclear"];
 export const ownerPeriodConditionCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCondition"]["code"]> = ["workers", "waiting", "cancellations", "refunds", "wrong_makes", "intake_pauses", "cash"];
 export const dayProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProposal"]["rule_code"]> = ["N1", "N2", "N3", "N4", "N5", "N6", "N7"];
 export const tableProgressRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableProgressRound"]["status"]> = ["awaiting_counter", "in_kitchen", "kitchen_done"];

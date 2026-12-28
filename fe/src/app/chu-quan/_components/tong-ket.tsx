@@ -38,7 +38,7 @@ import { DanNguyenLieu, KhoiChuyenNgay, KhoiLaiNgay, KhoiNguoiLam, KhoiTienBan, 
 /** Bốn kỳ trên một trang (TKY-03, ADR-186 điểm 1): `?ky=` thiếu là kỳ ngày, giữ nguyên sổ một ngày đang có. Khung Ẩn/Hiện bọc ngoài cả bốn kỳ nên
  * đổi kỳ thì khối đang mở vẫn mở. Khối mới của lane TKY thêm vào `BO_KY`. */
 const BO_KY: BoKhoi = { khoi: ["nhin", "mon", "kh", "tt", "nl", "vh", "bh", "mr"], phan: { nhin: ["nhin-nhip", "nhin-lai"], mon: ["mon-ban", "mon-doi", "mon-ngon"], kh: ["kh-nhom", "kh-can", "kh-quen", "kh-sao", "kh-hoi"],
-  tt: ["tt-troi", "tt-thu", "tt-gio"], nl: ["nl-dung", "nl-gia", "nl-mua"], vh: ["vh-vuong", "vh-so", "vh-nep"], bh: ["bh-sua", "bh-bai", "bh-ghi"],
+  tt: ["tt-troi", "tt-thu", "tt-gio"], nl: ["nl-dung", "nl-gia", "nl-mua"], vh: ["vh-vuong", "vh-khau", "vh-ban", "vh-giao", "vh-may", "vh-so", "vh-nep"], bh: ["bh-sua", "bh-bai", "bh-ghi"],
   mr: ["mr-dk", "mr-giao", "mr-mon", "mr-gio", "mr-hai"] } };
 const BO_NGAY: BoKhoi = { khoi: ["ban", "lai", "ng", "ch"], phan: { ban: ["ban-mon", "ban-gio"], ng: ["ng-cong"], lai: ["nl-tien"], ch: ["ch-troi", "ch-sao", "ch-ghi"] } };
 const MO_SAN = ["nhin", "nhin-nhip", "ban", "ban-mon", "lai", "ng", "ch", "ch-troi"];

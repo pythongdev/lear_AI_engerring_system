@@ -1,6 +1,6 @@
 "use client";
 // TKY-12 (ADR-186 điểm 5): khối *Quán chạy có trơn tru không*, theo hàm `kVanHanh` của bản mẫu docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html.
-// Đạt, vướng, chưa ghi do backend quyết. *Chậm ở khâu nào*, *Bàn và lượt khách*, *Giao hàng*, *Điện, mạng* là phần của TKY-21.
+// Đạt, vướng, chưa ghi do backend quyết. Bốn phần của TKY-21 ở phan-chay-ban-ky.tsx.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -12,6 +12,7 @@ import { duongKy, thuNgay, type MaKyDai } from "./du-lieu-tong-ket-dai";
 import { dinhDangSo as so, soThapPhan } from "./khoi-doanh-thu-ky";
 import { KhoiKy, useCuaKy } from "./khoi-ky";
 import { DongSo, NhanKhoi } from "./khoi-ngay";
+import { BanVaLuotKhach, ChamOKhauNao, DienMangDoNghe, GiaoHangKy } from "./phan-chay-ban-ky";
 
 type K = components["schemas"];
 type VanHanh = K["OwnerPeriodOperations"];
@@ -57,7 +58,7 @@ export function KhoiVanHanhKy({ period, ngay }: { period: MaKyDai; ngay: string 
   return <KhoiKy ma="vh" cn="VanHanhKy" ten={TEN} chuKhoi="phần vận hành" q={q} ngay={ngay}
     nhan={({ current: n }) => n.days > 0 && (n.incomplete_days > 0 ? <NhanKhoi kieu="info">Chưa đủ số</NhanKhoi> : <NhanKhoi kieu={n.smooth_days === n.days ? "ok" : "info"}>{so(n.smooth_days)}/{so(n.days)} ngày</NhanKhoi>)}
     tom={(d) => d.current.days === 0 ? "Chưa có ngày nào bán xong để tính" : cauVuong(d) ?? "Chưa thấy chỗ nào vướng"}>
-    {(d) => d.current.days === 0 ? <p className="p-3">Chưa có ngày nào bán xong để tính. Hôm nay được tính từ ngày mai.</p> : <><Vuong d={d} /><SoVoiKyTruoc d={d} /><Nep d={d} /></>}
+    {(d) => d.current.days === 0 ? <p className="p-3">Chưa có ngày nào bán xong để tính. Hôm nay được tính từ ngày mai.</p> : <><Vuong d={d} /><ChamOKhauNao d={d} /><BanVaLuotKhach d={d} /><GiaoHangKy d={d} /><DienMangDoNghe d={d} /><SoVoiKyTruoc d={d} /><Nep d={d} /></>}
   </KhoiKy>;
 }
 

@@ -66,7 +66,7 @@ func TestI021_KhoangTruocSau(t *testing.T) {
 
 func TestI021_NgayThieuSoKhongVaoSoDo(t *testing.T) {
 	x := ngayDep()
-	x.don = []donDoi{{1, gioDongTu, 300, false}, {2, gioDongTu, 60, true}, {3, gioDongDen, 6000, false}}
+	x.don = []donDoi{{phien: 1, giayDuyet: gioDongTu, giayDoi: 300, thieuVet: false}, {phien: 2, giayDuyet: gioDongTu, giayDoi: 60, thieuVet: true}, {phien: 3, giayDuyet: gioDongDen, giayDoi: 6000, thieuVet: false}}
 	if p := x.do(DoCho); p != (phanDo{300, 60, true}) {
 		t.Errorf("phút chờ: %+v", p)
 	}

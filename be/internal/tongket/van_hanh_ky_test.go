@@ -119,9 +119,9 @@ func TestI021_NgayTronTruVuongHayChuaDuSo(t *testing.T) {
 func TestI021_PhutChoGioDong(t *testing.T) {
 	x := ngayDep()
 	x.don = []donDoi{
-		{1, gioDongTu, 300, false}, {2, gioDongDen - 1, 420, false}, // 07:00 và 08:59:59
-		{3, gioDongTu - 1, 6000, false}, {4, gioDongDen, 6000, false}, // ngoài giờ đông
-		{5, gioDongTu, 60, true}, // món chưa ra hết: biết 60 giây đầu nhưng không phải lần đợi thật
+		{phien: 1, giayDuyet: gioDongTu, giayDoi: 300, thieuVet: false}, {phien: 2, giayDuyet: gioDongDen - 1, giayDoi: 420, thieuVet: false}, // 07:00 và 08:59:59
+		{phien: 3, giayDuyet: gioDongTu - 1, giayDoi: 6000, thieuVet: false}, {phien: 4, giayDuyet: gioDongDen, giayDoi: 6000, thieuVet: false}, // ngoài giờ đông
+		{phien: 5, giayDuyet: gioDongTu, giayDoi: 60, thieuVet: true}, // món chưa ra hết: biết 60 giây đầu nhưng không phải lần đợi thật
 	}
 	if so := gomVanHanh([]ngayVanHanh{x}); so.PeakWaitOrders != 2 || so.PeakUntracedOrders != 1 || *so.PeakWaitMinutes != "6.0" || so.LongWaitTables != 2 {
 		t.Fatalf("%+v", so)
@@ -246,7 +246,7 @@ func TestI021_VanHanhKyDocDungSo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out.Period.SaleDays != 3 || out.Current.Days != 2 || out.Current.IncompleteDays != 2 || out.Current.ShortHandedDays != 1 || out.Previous == nil || out.Previous.Days != 2 || len(out.Conditions) != 7 || len(out.Habits) != 6 || out.Rules != (LuatVanHanh{10, 3, "07:00", "09:00", 7}) {
+	if out.Period.SaleDays != 3 || out.Current.Days != 2 || out.Current.IncompleteDays != 2 || out.Current.ShortHandedDays != 1 || out.Previous == nil || out.Previous.Days != 2 || len(out.Conditions) != 7 || len(out.Habits) != 6 || out.Rules != (LuatVanHanh{10, 3, "07:00", "09:00", 7, 90}) {
 		t.Fatalf("%+v", out)
 	}
 	ra, _ := json.Marshal(out)

@@ -20,7 +20,7 @@ import { KhoiNgay, ngayDu, NhanKhoi, type KieuNhan } from "./khoi-ngay";
 const phu = "text-sm text-muted-foreground";
 const cachNgay = (n: number) => n === 1 ? "Mỗi ngày" : `${n} ngày một lần`;
 
-function trangThai(v: ViecDinhKy): { nhan: string; kieu: KieuNhan } {
+export function trangThai(v: ViecDinhKy): { nhan: string; kieu: KieuNhan } {
   switch (v.status) {
     case "never_done": return { nhan: "Chưa hẹn", kieu: "info" };
     case "overdue": return { nhan: `Quá hẹn ${v.days_overdue} ngày`, kieu: "danger" };
@@ -28,7 +28,7 @@ function trangThai(v: ViecDinhKy): { nhan: string; kieu: KieuNhan } {
     case "upcoming": return { nhan: `Hẹn ${ngayDu(v.due_date!)}`, kieu: "info" };
   }
 }
-const lanCuoi = (v: ViecDinhKy) => v.last_done_date ? `Lần trước ${ngayDu(v.last_done_date)}` : "Chưa ghi lần gần nhất";
+export const lanCuoi = (v: ViecDinhKy) => v.last_done_date ? `Lần trước ${ngayDu(v.last_done_date)}` : "Chưa ghi lần gần nhất";
 const toiHen = (v: ViecDinhKy) => v.status === "due" || v.status === "overdue";
 
 /** Một khoá ghi cho cả phần: một lần bấm một lời gọi. */

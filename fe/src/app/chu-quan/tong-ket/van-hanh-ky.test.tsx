@@ -16,9 +16,16 @@ const dk = (code: DK["code"], snag_days: number, unrecorded_days: number, snag_d
 const so = (p: Partial<VH["current"]> = {}): VH["current"] => ({ days: 9, smooth_days: 4, snag_days: 2, incomplete_days: 3, peak_wait_minutes: "7.5", peak_wait_orders: 30, peak_untraced_orders: 2, long_wait_tables: 5, short_handed_days: 1,
   pause_minutes: null, cancelled_orders: null, refunds: 1, wrong_makes: 2, ...p });
 const nep = (code: VH["habits"][number]["code"], kept_days: number) => ({ code, kept_days });
-const mau = (p: Partial<VH> = {}): VH => ({ period: dauKy(), read_at: MOC, rules: { wait_minutes: 10, max_wait_tables: 3, peak_from: "07:00", peak_to: "09:00", condition_count: 7 }, current: so(), previous: so({ peak_wait_minutes: "8.0", long_wait_tables: 5, short_handed_days: 0 }),
+// Số cố ý không khớp phép cộng: màn không được tự tính.
+const khau = (code: K["OwnerPeriodStageCode"], minutes: string, weekday_minutes: string | null = null, weekend_minutes: string | null = null) => ({ code, minutes, weekday_minutes, weekend_minutes });
+const chayBan: Pick<VH, "stages" | "tables" | "deliveries" | "outages"> = {
+  stages: { orders: 30, weekday_orders: 20, weekend_orders: 10, wait_minutes: "7.5", weekday_minutes: "7.0", weekend_minutes: "8.5", slowest_code: "gap_banh", items: [khau("trang_banh", "2.5", "2.0", "3.5"), khau("gap_banh", "3.0", "3.0", "3.1"), khau("served", "1.0"), khau("unclear", "0.4")] },
+  tables: { tables: 15, turns: 400, turns_per_table: "3.4", unclear_turns: 6, sit_minutes: 31, peak_turns: "41.0", peak_capacity: "55.2", peak_percent: 74, near_full: false, full_days: 2, full_minutes: 12 },
+  deliveries: { orders: 40, per_day: "8.0", timed_orders: 36, late_orders: 3, on_time_percent: 91, after_peak_orders: 5 },
+  outages: { count: 2, minutes: 25, items: [{ date: "2026-10-16", from: "07:10", minutes: null }, { date: "2026-10-13", from: "08:00", minutes: 25 }] } };
+const mau = (p: Partial<VH> = {}): VH => ({ period: dauKy(), read_at: MOC, rules: { wait_minutes: 10, max_wait_tables: 3, peak_from: "07:00", peak_to: "09:00", condition_count: 7, near_full_percent: 90 }, current: so(), previous: so({ peak_wait_minutes: "8.0", long_wait_tables: 5, short_handed_days: 0 }),
   conditions: [dk("workers", 1, 2, ["2026-10-14"]), dk("waiting", 6, 0, ["2026-10-15", "2026-10-13", "2026-10-12", "2026-10-11"]), dk("cancellations", 0, 3, [], false), dk("refunds", 1, 0, ["2026-10-13"], false), dk("wrong_makes", 0, 0), dk("intake_pauses", 0, 0, [], false), dk("cash", 0, 3, [], false)],
-  habits: [nep("minimum_set", 9), nep("enough_workers", 6), nep("supplies_used", 9), nep("wages", 8), nep("weather", 2), nep("cash", 9)], ...p });
+  habits: [nep("minimum_set", 9), nep("enough_workers", 6), nep("supplies_used", 9), nep("wages", 8), nep("weather", 2), nep("cash", 9)], ...chayBan, ...p });
 const mo = (p?: Partial<VH>, cua: Record<string, unknown> = {}) => moKy({ operations: mau(p), ...cua });
 const TEN = "Quán chạy có trơn tru không", khoi = () => vungKhoi(TEN);
 async function moPhan(ten: string) {
@@ -79,5 +86,46 @@ describe(TEN, () => {
     cleanup(); mo({ current: so({ smooth_days: 0, snag_days: 0, incomplete_days: 9, peak_wait_minutes: null }) }, { overview });
     expect(await screen.findByRole("button", { name: /^Chưa đủ số để nói ngày nào trơn tru/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Chờ: .*chưa đo/ })).toBeTruthy();
+  });
+});
+
+describe("TKY-21", () => {
+  /** Dòng tóm tắt chỉ có khi phần đang gập. */
+  const tomPhan = async (chu: string) => { const k = await khoi(); fireEvent.click(k.getByRole("button", { name: `Hiện ${TEN}` })); expect(await k.findByText(chu)).toBeTruthy(); cleanup(); };
+  const dong = async (ten: string, ds = ten) => dongCuaDs((await moPhan(ten)).getByRole("list", { name: ds }));
+  it("A1: phút chờ theo khâu, ngày thường và cuối tuần riêng; chưa rõ khâu thì nói ra", async () => {
+    mo(); await tomPhan("Lâu nhất: gấp bánh, xếp đĩa, 3 phút");
+    mo(); expect(await dong("Chậm ở khâu nào", "Phút chờ theo khâu")).toEqual(["Tráng bánhNgày thường 2, cuối tuần 3,5 phút2,5 phút", "Gấp bánh, xếp đĩaNgày thường 3, cuối tuần 3,1 phút3 phút", "Mang ra bàn1 phút", "Chưa rõ khâu nào0,4 phút"]);
+    const k = await khoi();
+    expect(k.getByText(/không chia đoán/)).toBeTruthy(); expect(k.getByText("7,5 phút")).toBeTruthy();
+  });
+  it("A1: không đơn nào đo được thì không bày 0 phút", async () => {
+    const p = { stages: { ...chayBan.stages, orders: 0, wait_minutes: null, slowest_code: null, items: [] } };
+    mo(p); await tomPhan("Chưa đo được");
+    mo(p); expect((await moPhan("Chậm ở khâu nào")).queryByRole("list")).toBeNull();
+  });
+  it("A2: bàn, phút ngồi, sức chứa theo số bàn của backend; nói rõ là ước lượng", async () => {
+    mo(); expect(await dong("Bàn và lượt khách")).toEqual(["Khách ngồi trung bìnhTừ lúc mở bàn trên máy tới lúc ra hoá đơn31 phút", "Từ 07:00 tới 09:0015 bàn đón được nhiều nhất khoảng 55,2 lượt, đang đón 4174%sức chứa", "Ngày có lúc kín hết bànMỗi ngày như vậy kín khoảng 12 phút2 ngày"]);
+    const k = await khoi(); expect(k.getByText(/Sức chứa là ước lượng/).textContent).toContain("6 lượt nhập bù"); expect(k.getByText("Giờ đông vẫn còn chỗ.")).toBeTruthy(); expect(k.getByText(/bỏ đi: chưa ghi/)).toBeTruthy();
+    cleanup(); mo({ tables: { ...chayBan.tables, near_full: true } });
+    expect((await moPhan("Bàn và lượt khách")).getByText(/gần hết chỗ/)).toBeTruthy();
+  });
+  it("A3: giao đúng hẹn; đơn không biết giờ thì không gọi là đúng hẹn", async () => {
+    mo(); await tomPhan("91% đơn tới đúng hẹn");
+    mo(); expect(await dong("Giao hàng")).toEqual(["Đơn giao tận nơiMỗi ngày 8, cả đơn đặt qua điện thoại40 đơn", "Muộn hơn giờ hẹn4 đơn không có giờ hẹn hay giờ giao, không tính3 đơn", "Đặt giờ đông, hẹn từ 09:005 đơn"]);
+    expect((await khoi()).getByText(/nộp tiền.*chưa ghi/)).toBeTruthy();
+    cleanup(); const p = { deliveries: { ...chayBan.deliveries, timed_orders: 0, late_orders: 0, on_time_percent: null } };
+    mo(p); await tomPhan("40 đơn, chưa biết đúng hẹn hay muộn");
+    mo(p); expect((await moPhan("Giao hàng")).getByText("Chưa đo được")).toBeTruthy();
+  });
+  it("mất điện chưa khép thì không bày số phút; việc định kỳ chỉ ở kỳ đang chạy, lỗi thì nói lỗi", async () => {
+    const viec = { recurring_task_id: 1, name: "Rửa nồi tráng", interval_days: 14, status: "due", last_completion_id: 9, last_done_date: "2026-10-02", due_date: "2026-10-16", days_overdue: 0 };
+    mo({}, { "/recurring-tasks": { tasks: [viec], due_count: 1, read_at: MOC } });
+    const v = await moPhan("Điện, mạng, đồ nghề");
+    expect(dongCuaDs(v.getByRole("list", { name: "Các lần mất điện, mất mạng" }))).toEqual(["Thứ Sáu 16/10Từ 07:10Chưa khép", "Thứ Ba 13/10Từ 08:0025 phút"]);
+    expect(dongCuaDs(await v.findByRole("list", { name: "Việc định kỳ" }))).toEqual(["Rửa nồi trángLần trước 02/10/2026Đến hẹn"]);
+    cleanup(); mo(); expect((await (await moPhan("Điện, mạng, đồ nghề")).findByRole("alert")).textContent).toContain("Chưa đọc được việc định kỳ");
+    cleanup(); const goi = mo({ period: dauKy({ from: "2026-10-05", to: "2026-10-11", end: "2026-10-11" }) }, { "/recurring-tasks": { tasks: [viec], due_count: 1, read_at: MOC } });
+    expect((await moPhan("Điện, mạng, đồ nghề")).queryByText("Việc định kỳ")).toBeNull(); expect(goi).not.toContain("/recurring-tasks");
   });
 });

@@ -470,7 +470,13 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 - A2 — Lượt bàn, phút ngồi, phút kín bàn đọc từ phiên bàn; số bàn không viết cứng. Sức chứa là ước lượng, nói rõ cách tính.
 - A3 — Đơn giao đúng hẹn đo bằng giờ hẹn và giờ giao xong. *Khách bỏ đi vì hết bàn*, *người giao nộp tiền* hiện *chưa ghi*. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-12, TKY-20. **Nhận việc.**
+**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-12, TKY-20. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-28.** `GET /owner-periods/operations` thêm `stages`, `tables`, `deliveries`, `outages` (hợp đồng 0.155.0): `be/internal/tongket/chay_ban.go`, bốn câu `khau_ky`, `luot_ban`, `giao_hen`, `mat_may`. FE: `fe/src/app/chu-quan/_components/phan-chay-ban-ky.tsx`.
+- A1 → `TestI021_ChiaLanDoiTheoKhau`, `TestI021_CacKhauCongDungBangPhutCho` (cả ba cột, có số lẻ), `TestI021_ChayBanDocDungSo`; FE hai ca *A1*.
+- A2 → `TestI021_LuotBanVaSucChuaGioDong` (đúng 90% và 89%), `TestI021_LuotBanGiaoHenTinhTay` (đọc bảng thật, tính tay); FE ca *A2*. Số bàn đọc từ `dining_table` của từng ngày.
+- A3 → `TestI021_GiaoDungHenKhongLamTronLen`, `TestI021_LuotBanGiaoHenTinhTay` (đúng giây hẹn, muộn một giây, không hẹn, nhập bù); FE ca *A3*. Ax-1…3: đo ở 320, 390 sáng và tối, 1280, không cuộn ngang, nút từ 44 px; năm đọc 0,8 giây.
+- **Khác bản mẫu, chọn của Claude, 2026-12-28:** chặng của khâu nào xong sau cùng thì tính cho khâu ấy, gồm cả lúc món nằm đợi; quầy bấm xong hai khâu cùng một lần thì là *Chưa rõ khâu nào*, nên quán quen bấm gộp sẽ thấy phần lớn phút ở dòng ấy. *Nhận đơn vào bếp* không có vết nên không có dòng. Sức chứa chưa trừ lúc dọn. *Xăng xe cho một đơn* không bày: tên loại chi do chủ quán đổi được, máy không biết loại nào là xăng. Ngưỡng gần hết chỗ 90% lấy theo mẫu.
 
 <a id="tky-22"></a>
 ## TKY-22 — Khối *Con người*
