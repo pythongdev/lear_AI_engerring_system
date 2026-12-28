@@ -12,6 +12,7 @@
   hai điện thoại khách và quán ở vong-doi-ban.html. Hai file HTML dùng chung một lõi (máy trạng thái, thẻ bàn, ngăn):
   sửa lõi ở file này thì sửa cả file kia.
   Cùng ngày, chủ repo xem bản đầu rồi bảo: xếp các bàn theo trình tự Gọi món, Duyệt đơn, Ra món, Thu tiền, Dọn bàn; thêm nút Cộng thử.
+  Lần sau nữa, cùng ngày: thêm nút tròn nổi mở nhanh sơ đồ để nhìn tổng quan, riêng trang Vận hành.
   Cộng thử chép cách đếm của trang đang chạy (VH3-06, VH3-10, ADR-174); bản v3 đã bỏ nút này khỏi thẻ bàn, nay đưa lại.
   Bàn 03 lấy đúng số của ảnh: 6 lượt, đặt 76 bánh, đã ra 22, 111.000đ đã ra, 480.000đ cả đơn. Phần đã ra chia theo từng lượt
   là suy từ tổng, vì GET /service-board chưa trả theo lượt.
@@ -230,10 +231,23 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 .gon li{display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--border);min-height:52px;background:var(--card)}
 .gon li .nut.chu{flex:none;font-weight:700;white-space:nowrap}
 .gon li .phai{margin-left:auto;font-size:14px;line-height:20px;color:var(--muted-foreground);text-align:right}
-.so-do{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 12px}
-.so-do button,.so-do div{width:100%;min-height:76px;border-radius:var(--r);border:1px solid var(--border);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;text-align:center}
+.so-do{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;padding:0 12px}
+.so-do li{display:flex}
+.so-do button,.so-do div{position:relative;width:100%;min-height:80px;border-radius:var(--r);border:1px solid var(--border);background:var(--card);color:var(--foreground);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;text-align:center}
 .so-do strong{font-size:20px;line-height:28px}
-.so-do span{font-size:14px;line-height:20px}
+.so-do b,.so-do span{font-size:14px;line-height:20px}
+.so-do b{font-weight:600}
+.so-do button>span{color:var(--muted-foreground)}
+.so-do .cam>span{color:inherit}
+.so-do i{position:absolute;top:4px;right:8px;font-style:normal;font-size:16px;line-height:24px;font-weight:700}
+.so-do .do i{color:var(--destructive)}
+.ngan-than .so-do{padding:0}
+.ngan-than .loc-buoc{margin:0}
+/* Nút tròn nổi của trang Vận hành. Nền tối vì cam dành cho việc phải làm; số cam ở góc là số bàn đang đợi. */
+.nut-tron{position:absolute;right:16px;bottom:16px;z-index:10;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:var(--primary);color:var(--primary-foreground);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;line-height:20px;font-weight:600;box-shadow:0 8px 24px #00000040;transition:filter var(--nhanh)}
+.nut-tron:active{filter:brightness(.94)}
+.nut-tron b{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 4px;border-radius:999px;display:grid;place-items:center;background:var(--brand);color:var(--brand-foreground);box-shadow:0 0 0 2px var(--background)}
+#cuon-quan{padding-bottom:96px}
 .so-do .trong{border-style:dashed;color:var(--muted-foreground);background:transparent}
 .so-do .cam{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-soft-foreground)}
 .so-do .do{border-color:var(--destructive);box-shadow:inset 0 0 0 1px var(--destructive)}
@@ -282,8 +296,13 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 .o-ban{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .ket{padding:12px;border-radius:var(--r);background:var(--muted);font-size:14px;line-height:20px}
 .ket b{font-weight:700}
-.bao{position:absolute;left:12px;right:12px;bottom:16px;z-index:30;background:var(--primary);color:var(--primary-foreground);border-radius:var(--r);padding:12px;font-size:14px;line-height:20px;opacity:0;transform:translateY(12px);transition:opacity var(--vua),transform var(--vua);pointer-events:none}
-.bao.hien{opacity:1;transform:none}
+/* Câu báo nhận chạm để chạm vào thì tắt, không lọt xuống nút nằm dưới nó. */
+.neo{position:relative;height:0;z-index:30}
+.may.co-ngan .neo{position:absolute;top:0;left:0;right:0}
+#may-quan .bao{right:92px}
+.may.co-ngan .bao,#may-quan.co-ngan .bao{top:12px;right:12px;bottom:auto}
+.bao{position:absolute;left:12px;right:12px;bottom:16px;background:var(--primary);color:var(--primary-foreground);border-radius:var(--r);padding:12px;font-size:14px;line-height:20px;opacity:0;transform:translateY(12px);transition:opacity var(--vua),transform var(--vua);pointer-events:none}
+.bao.hien{opacity:1;transform:none;pointer-events:auto}
 /* Ngoài khung điện thoại */
 .ban-lam{max-width:1120px;margin:0 auto;padding:16px 16px 40px}
 .ban-lam>h1{font-size:24px;line-height:32px}
@@ -299,8 +318,8 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 .ghi p+p{margin-top:8px}
 .ghi a{color:var(--brand-soft-foreground)}
 .ma{white-space:nowrap}
-/* Màn rộng: điện thoại vừa khung nhìn và đứng yên, vừa đọc vừa bấm thử được. */
-@media (min-width:800px){.hai>.may{position:sticky;top:16px;height:min(844px,calc(100dvh - 32px));min-height:560px}}
+/* Màn rộng: điện thoại đứng yên và vừa khung nhìn kể cả lúc chưa kéo (176 = đầu trang + lề), để nút tròn ở đáy luôn thấy. */
+@media (min-width:800px){.hai>.may{position:sticky;top:16px;height:min(844px,calc(100dvh - 176px));min-height:560px}}
 .ghi ul.dau-cham{padding-left:20px;list-style:disc}
 .ghi ul.dau-cham li{margin:4px 0}
 .so-sanh{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
@@ -334,11 +353,15 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
   <div class="hai">
     <div class="may" id="may-quan" aria-label="Điện thoại của quán"></div>
     <aside class="ghi">
-      <h2>Mới: bàn xếp theo trình tự</h2>
+      <h2>Mới: nút tròn mở sơ đồ</h2>
+      <p>Nút <i>Sơ đồ</i> nằm yên ở góc phải dưới, kéo tới đâu cũng bấm được. Bấm một cái là thấy đủ 15 bàn; đóng lại thì trang vẫn ở chỗ cũ. Số cam trên nút là số bàn đang đợi quán.</p>
+      <p>Mỗi ô ghi số bàn, bước đang đứng và một điều đáng biết nhất, ví dụ thiếu mấy cái hay phải thu bao nhiêu. Ô có dấu ! đang đợi quán: có khách chờ trả lời, chờ trả tiền, hoặc bàn chờ dọn. Ô viền đỏ còn mở từ hôm trước, ô nét đứt là bàn trống. Chạm một ô là tới thẻ của bàn ấy.</p>
+      <p>Chỉ trang Vận hành có nút này, điện thoại khách không có.</p>
+      <h2>Bàn xếp theo trình tự</h2>
       <p>Bàn chia thành năm nhóm, đúng năm bước trên thẻ: Gọi món, Duyệt đơn, Ra món, Thu tiền, Dọn bàn. Bàn đứng ở bước sớm nhất còn việc chưa xong, nên khách đang ăn mà gọi thêm thì bàn quay về nhóm Duyệt đơn. Trong một nhóm, ai đợi lâu hơn đứng trên.</p>
       <p>Hàng năm ô ở đầu mục cho biết mỗi bước đang có mấy bàn. Bấm một ô để chỉ xem bước ấy, bấm lại để xem hết.</p>
       <p>Khối <i>Việc tiếp theo</i> của trang đang chạy cũng chia theo bước, nên hai khối sẽ nói trùng nhau. Đề xuất: khi dựng thật, khối ấy chỉ còn đơn web và khách cần gọi lại (<span class="ma">U-169</span>).</p>
-      <h2>Mới: nút Cộng thử trên thẻ</h2>
+      <h2>Nút Cộng thử trên thẻ</h2>
       <p>Bấm <i>Cộng thử</i> ở một lượt đang chờ duyệt, hay ở bàn chưa ra món nào (Bàn 09). Thanh còn thiếu ở đầu trang cộng thêm phần ấy, để biết nhận thêm thì bếp phải làm bao nhiêu. Chọn được nhiều chỗ cùng lúc. Đây chỉ là xem trước, không ghi gì vào đơn.</p>
       <p>Trang đang chạy đã có <i>Cộng thử</i>, nhưng đặt ở khối Việc tiếp theo và Bếp cần làm. Đơn web không gắn bàn nên không có nút, như hôm nay.</p>
       <h2>Thẻ đang chạy vướng ở đâu</h2>
@@ -369,7 +392,7 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
       <h2>Mới: hết bàn thì chỉ ra bàn sắp trống</h2>
       <p>Đổi dữ liệu sang <i>Hết bàn trống</i> để xem. Máy không giữ danh sách khách đứng chờ, vì quán đã chốt việc ấy do quầy điều phối.</p>
       <h2>Giữ nguyên</h2>
-      <p>Bốn dạng xem Thẻ, Danh sách, Gọn, Sơ đồ; sáu nhãn trạng thái trên thẻ; năm ô còn thiếu; đem ra một lần cho cả bàn, không quá số bếp đã báo xong. Ô lọc theo sáu trạng thái đổi thành năm bước. Thêm ô <i>Đợi bạn</i>: bàn có khách đang chờ quầy trả lời.</p>
+      <p>Bốn dạng xem Thẻ, Danh sách, Gọn, Sơ đồ; sáu nhãn trạng thái trên thẻ; năm ô còn thiếu; đem ra một lần cho cả bàn, không quá số bếp đã báo xong. Ô lọc theo sáu trạng thái đổi thành năm bước. Thêm ô <i>Đợi quán</i>, đếm cùng những bàn có dấu ! trên sơ đồ.</p>
       <h2>Đọc tiếp</h2>
       <p><a href="vong-doi-ban.html">Bản diễn thử hai điện thoại khách và quán</a> và <a href="vong-doi-ban.md">tài liệu vòng đời một bàn</a>.</p>
     </aside>
@@ -642,6 +665,8 @@ function co(m) {
   if (phienCu(m.p)) r.push("cu"); if (m.p.ban.some(khachMoi)) r.push("moi"); if (luotCho(m.p).length) r.push("cho");
   if (m.p.xinBo.length) r.push("bo"); if (m.p.xinTien) r.push("tien"); return r;
 }
+/* Bàn đang đợi quán: có khách chờ trả lời, chờ trả tiền, hoặc bàn chờ dọn. Ô lọc, dấu ! trên sơ đồ và số trên nút tròn cùng đếm theo hàm này. */
+const doiQuan = (m) => co(m).length > 0 || m.tt === "thu" || m.tt === "don";
 const CO_CHU = { cu: "phiên từ hôm trước", moi: "khách mới tới", cho: "chờ duyệt", bo: "xin bỏ món", tien: "xin tính tiền" };
 
 function namO(r) {
@@ -725,18 +750,39 @@ function tomDong(m, gon) {
 /* Bàn ghép là một thẻ, hai bàn: đếm bàn chứ không đếm thẻ, cộng với bàn trống ra đúng 15. */
 const demBan = (ds) => ds.reduce((n, m) => n + (m.p ? m.p.ban.length : 1), 0);
 const chuCo = (m) => { const c = co(m); return c.length ? `<span class="nhan ${c[0] === "cu" ? "do" : "cam"}">${CO_CHU[c[0]]}${c.length > 1 ? ` +${c.length - 1}` : ""}</span>` : ""; };
+const hangBuoc = (muc, dang, act) => `<div class="loc-buoc" role="group" aria-label="Lọc bàn theo bước">${BUOC.map((t, i) => { const n = demBan(muc.filter((m) => m.b === i)); return `<button type="button" data-act="${act}" data-v="${i}" data-fid="${act}-${i}" aria-pressed="${dang === String(i)}" aria-label="${t}, ${n} bàn"${n ? "" : " disabled"}><b class="so">${n}</b><span>${t}</span></button>`; }).join("")}</div>`;
+/* Ô sơ đồ có ba dòng: số bàn, bước (đúng chữ của năm bước), rồi một điều đáng biết nhất. Bốn cột là lựa chọn của chủ quán 2026-12-22 (lane VH3, câu 7). */
+function chuO(m, so) {
+  const { p, tt } = m, dau = p ? Math.min(...p.ban) : so, c = co(m)[0], doi = (t) => (t == null ? "" : S.luc - t < 1 ? "vừa xong" : S.luc - t < 100 ? `${S.luc - t} phút` : `${Math.floor((S.luc - t) / 60)} giờ`);
+  if (so !== dau) return `ghép ${dau}`;
+  if (c === "cu") return `từ ${ngay(p.mo)}`;
+  if (c && c !== "cho") return { moi: "khách mới", bo: "xin bỏ món", tien: "xin tính tiền" }[c];
+  if (c === "cho") return doi(luotCho(p)[0].at);
+  if (tt === "ra") { const r = dem(luotNhan(p)), n = tong(r).thieu; return n ? `thiếu ${n}` : r.canh && r.canh.dat > r.canh.ra ? "thiếu canh" : "thiếu chấm"; }
+  return tt === "sap" ? "chưa có gì" : tt === "du" ? "đang ăn" : tt === "thu" ? tien(tienRa(luotNhan(p))) : doi(tt === "don" ? S.ban[so].tu : p.mo);
+}
+function luoiBan(muc, sang) {
+  return `<ul class="so-do" aria-label="Sơ đồ 15 bàn">${Object.keys(S.ban).map(Number).map((so) => {
+    const m = muc.find((x) => (x.p ? x.p.ban.includes(so) : x.so === so));
+    if (!m) return `<li><div class="trong"><strong class="so">${so}</strong><span>Trống</span></div></li>`;
+    const doi = doiQuan(m), chu = chuO(m, so), lop = [co(m)[0] === "cu" ? "do" : doi ? "cam" : "", sang(m) ? "" : "mo"].filter(Boolean).join(" ");
+    return `<li><button type="button" class="${lop}" data-act="toiThe" data-k="${m.k}" data-fid="sd-${so}" aria-label="${tenSo(so)}, ${BUOC[m.b]}${chu ? ", " + chu : ""}${doi ? ", đang đợi quán" : ""}">${doi ? '<i aria-hidden="true">!</i>' : ""}<strong class="so">${so}</strong><b>${BUOC[m.b]}</b><span class="so">${chu}</span></button></li>`;
+  }).join("")}</ul>`;
+}
+/* Nút tròn nổi, chỉ trang Vận hành: kéo tới đâu cũng mở được sơ đồ. Số ở góc là số bàn đang đợi quán. */
+function nutTron() {
+  const n = demBan(mucBan().filter(doiQuan));
+  return `<button type="button" class="nut-tron" data-act="mo" data-n="soDo" data-fid="nut-tron" aria-haspopup="dialog" aria-label="Mở sơ đồ 15 bàn${n ? `, ${n} bàn đang đợi quán` : ""}">${I.sodo}<span>Sơ đồ</span>${n ? `<b class="so">${n}</b>` : ""}</button>`;
+}
 function veTheoBan(muc) {
   /* Nhóm đang lọc vừa hết bàn thì bày lại tất cả, như trang đang chạy. */
-  const hop = { doi: (m) => co(m).length, tat: () => true }, theo = (v) => hop[v] || ((m) => m.b === +v), dang = muc.some(theo(Q.loc)) ? Q.loc : "tat", loc = theo(dang), ds = muc.filter(loc), soBan = (v) => demBan(muc.filter(theo(v)));
+  const hop = { doi: doiQuan, tat: () => true }, theo = (v) => hop[v] || ((m) => m.b === +v), dang = muc.some(theo(Q.loc)) ? Q.loc : "tat", loc = theo(dang), ds = muc.filter(loc), soBan = (v) => demBan(muc.filter(theo(v)));
   const DANG = [["the", "Thẻ"], ["ds", "Danh sách"], ["gon", "Gọn"], ["sodo", "Sơ đồ"]];
   const chon = `<div class="chon" role="group" aria-label="Dạng hiển thị từng bàn">${DANG.map(([k, t]) => `<button type="button" data-act="dang" data-v="${k}" data-fid="dang-${k}" aria-pressed="${Q.dang === k}">${I[k]}${t}</button>`).join("")}</div>`;
-  const o = `<div class="loc-buoc" role="group" aria-label="Lọc bàn theo bước">${BUOC.map((t, i) => { const n = soBan(i); return `<button type="button" data-act="loc" data-v="${i}" data-fid="loc-${i}" aria-pressed="${dang === String(i)}" aria-label="${t}, ${n} bàn"${n ? "" : " disabled"}><b class="so">${n}</b><span>${t}</span></button>`; }).join("")}</div>
-    <div class="loc" role="group" aria-label="Lọc bàn">${[["tat", "Tất cả"], ["doi", "! Đợi bạn"]].map(([k, t]) => `<button type="button" class="nut nho" data-act="loc" data-v="${k}" data-fid="loc-${k}" aria-pressed="${dang === k}"${soBan(k) ? "" : " disabled"}>${t} <b class="so">${soBan(k)}</b></button>`).join("")}</div>`;
+  const o = `${hangBuoc(muc, dang, "loc")}
+    <div class="loc" role="group" aria-label="Lọc bàn">${[["tat", "Tất cả"], ["doi", "! Đợi quán"]].map(([k, t]) => `<button type="button" class="nut nho" data-act="loc" data-v="${k}" data-fid="loc-${k}" aria-pressed="${dang === k}"${soBan(k) ? "" : " disabled"}>${t} <b class="so">${soBan(k)}</b></button>`).join("")}</div>`;
   if (!muc.length) return chon + `<p class="chu-thich">Chưa có bàn nào đang mở.</p>`;
-  if (Q.dang === "sodo") return chon + o + `<ul class="so-do" aria-label="Sơ đồ 15 bàn">${Object.keys(S.ban).map((so) => {
-    const m = muc.find((x) => (x.p ? x.p.ban.includes(+so) : x.so === +so)), c = m ? co(m) : [];
-    return `<li>${m ? `<button type="button" class="${c[0] === "cu" ? "do" : c.length || m.tt === "thu" || m.tt === "don" ? "cam" : ""}${loc(m) ? "" : " mo"}" data-act="toiThe" data-k="${m.k}" data-fid="sd-${so}"><strong class="so">${so}</strong><span>${c.length ? "! " + CO_CHU[c[0]] : ST[m.tt][0] + " " + ST[m.tt][1]}</span></button>` : `<div class="trong"><strong class="so">${so}</strong><span>Trống</span></div>`}</li>`;
-  }).join("")}</ul>`;
+  if (Q.dang === "sodo") return chon + o + luoiBan(muc, loc);
   const hinh = (m) => `<span class="hinh ${co(m)[0] === "cu" ? "do" : co(m).length ? "cam" : LOP[m.tt]}" aria-hidden="true">${ST[m.tt][0]}</span>`;
   const nhom = (veDs) => BUOC.map((t, i) => { const x = ds.filter((m) => m.b === i); return x.length ? `<section class="nhom-b" aria-label="Bước ${i + 1}, ${t}"><h4><i aria-hidden="true">${i + 1}</i>${t}<small class="so">${demBan(x)} bàn</small></h4>${veDs(x)}</section>` : ""; }).join("");
   const dau = chon + o + (dang === "tat" || dang === "doi" ? nhacPhienCu(ds) : "");
@@ -819,6 +865,7 @@ function veThanh() { const t = $("#thieu-quan"), h = t.offsetHeight; thay(t, tha
 /* Cuộn tới một thẻ; thẻ đứng đầu nhóm thì lấy cả tên nhóm. */
 function veCuon() {
   if (!Q.cuon) return; const e = Q.cuon === "dau" ? null : document.getElementById(Q.cuon), t = e && e.previousElementSibling; Q.cuon = null;
+  if (e && Q.denThe) { e.tabIndex = -1; e.focus({ preventScroll: true }); } Q.denThe = false;
   $("#cuon-quan").scrollTop = e ? (t && t.matches(".nhom-b>h4") ? t : e).offsetTop - $("#thieu-quan").offsetHeight - 8 : 0;
 }
 
@@ -843,6 +890,11 @@ const thieuO = (a, so) => (a.cach === "ghi nợ" ? !(a.ten || "").trim() : a.cac
 const themO = (a, so) => (a.cach === "ghi nợ" ? oTen(a) : a.cach === "chia hai cách" ? oChia(a, so) : "");
 const cachGhi = (a, so) => (a.cach === "chia hai cách" ? `tiền mặt ${tien(a.mat)}, chuyển khoản ${tien(so - a.mat)}` : a.cach);
 const NGAN = {
+  soDo(a) {
+    const muc = mucBan(), doi = demBan(muc.filter(doiQuan)), web = S.luot.filter((l) => l.kenh !== "ban" && (l.tt === "cho" || (l.tt === "nhan" && !l.thu))).length;
+    return { tieu: "Sơ đồ bàn", than: `<p class="nhe so">${demBan(muc)} bàn đang mở, ${banTrong().length} bàn trống.${doi ? ` Ô có dấu ! là ${doi} bàn đang đợi quán.` : ""}</p>${hangBuoc(muc, a.loc, "locSd")}${luoiBan(muc, (m) => a.loc == null || m.b === +a.loc)}
+      <p class="nhe so">Chạm một bàn để tới thẻ của bàn ấy.${web ? ` Ngoài các bàn còn ${web} đơn web.` : ""}</p>`, chan: bt("Đóng", "dongNgan") };
+  },
   demRa(a) {
     const p = a.lid ? phienCuaLuot(luotSo(a.lid)) : phienSo(a.id), ds = a.lid ? [luotSo(a.lid)] : luotNhan(p), r = dem(ds), ten = p ? tenBan(p) + (a.lid ? `, lượt ${ds[0].so}` : "") : `Đơn ${ds[0].id}`;
     const thieu = Object.keys(THU).filter((k) => r[k] && r[k].dat > r[k].ra).map((k) => [k, r[k].dat - r[k].ra, bepXong(p || ds[0], k, r[k].dat - r[k].ra)]);
@@ -934,7 +986,8 @@ const doiSet = (s, k) => (s.has(k) ? s.delete(k) : s.add(k));
 const ACT = {
   dang: (d) => { Q.dang = d.v; }, xem: (d) => { Q.xem = d.v; }, loc: (d) => { Q.loc = Q.loc === d.v ? "tat" : d.v; },
   thu: (d) => { const co = dangThu(d.k); for (const k of d.k.split(" ")) co ? Q.thu.delete(k) : Q.thu.add(k); const { ten, cong } = tinhThu(); bao(ten.length ? `Bếp thiếu thêm ${cong} cái nếu nhận. Chỉ xem thử, chưa ghi gì.` : "Đã bỏ cộng thử."); }, boThu: () => { Q.thu.clear(); }, xep: (d) => { Q.xep = d.v; }, ct: (d) => doiSet(Q.ct, d.k), moDs: (d) => doiSet(Q.mo, d.k),
-  toiThe: (d) => { Object.assign(Q, { dang: "the", xem: "ban", loc: "tat", cuon: "ban-" + d.k }); },
+  toiThe: (d) => { Object.assign(Q, { dang: "the", xem: "ban", loc: "tat", an: false, ngan: null, denThe: true, cuon: "ban-" + d.k }); },
+  locSd: (d) => { Q.ngan.loc = Q.ngan.loc === d.v ? null : d.v; },
   mo: (d) => { Q.ngan = { loai: d.n, ...d }; }, dongNgan: () => { Q.ngan = null; },
   anMuc: () => { Q.an = !Q.an; }, lyDo: (d) => { Q.ngan.lyDo = d.v; },
   bepXong: () => { bepBaoXong(); bao("Đã ghi bếp làm xong. Bàn nào cũng bưng được."); },
@@ -966,19 +1019,20 @@ const ACT = {
 /* Vẽ lại mà giữ chỗ cuộn và focus */
 function thay(o, html) { const a = document.activeElement, f = a && o.contains(a) ? a.dataset.fid : null; o.innerHTML = html; if (f) { const b = [...o.querySelectorAll("[data-fid]")].find((x) => x.dataset.fid === f && !x.disabled); if (b) b.focus({ preventScroll: true }); } }
 function veNganCua(k, st, bang) {
-  const m = $("#may-" + k), n = $("#ngan-" + k), mo = !!st.ngan;
+  const m = $("#may-" + k), n = $("#ngan-" + k), mo = !!st.ngan, sau = [...m.children].filter((x) => !x.matches(".ngan,.phu,.neo")), khoa = () => sau.forEach((x) => { x.inert = mo; });
   if (mo) {
     const x = bang[st.ngan.loai](st.ngan), moi = !m.classList.contains("co-ngan") || n.dataset.loai !== st.ngan.loai; n.dataset.loai = st.ngan.loai;
     if (!m.classList.contains("co-ngan")) st.veFid = document.activeElement && document.activeElement.dataset.fid;
     thay(n, `<div class="ngan-dau"><h3 id="ngan-ten-${k}">${x.tieu}</h3>${bt(I.x, "dongNgan", { lop: "vuong chu", d: { x: k }, nhan: "Đóng" })}</div><div class="ngan-than">${x.than}</div><div class="ngan-chan">${x.chan}</div>`);
-    m.classList.add("co-ngan"); if (moi) { $(".ngan-than", n).scrollTop = 0; if (st.cham) $(".ngan-dau button", n).focus({ preventScroll: true }); }
-  } else if (m.classList.contains("co-ngan")) { m.classList.remove("co-ngan"); const b = st.cham && $$("[data-fid]", m).find((x) => x.dataset.fid === st.veFid && !n.contains(x)); if (b) b.focus({ preventScroll: true }); }
+    m.classList.add("co-ngan"); khoa(); if (moi) { $(".ngan-than", n).scrollTop = 0; if (st.cham) $(".ngan-dau button", n).focus({ preventScroll: true }); }
+  } else if (m.classList.contains("co-ngan")) { m.classList.remove("co-ngan"); khoa(); const b = st.cham && $$("[data-fid]", m).find((x) => x.dataset.fid === st.veFid && !n.contains(x)); if (b) b.focus({ preventScroll: true }); }
 }
-const khungMay = (k, dauTrang, chan = "") => `<div class="cuon" id="cuon-${k}">${dauTrang}<div id="${k}-than"></div></div>${chan}<div class="phu" data-act="dongNgan"></div><div class="ngan" id="ngan-${k}" role="dialog" aria-modal="true" aria-labelledby="ngan-ten-${k}"></div><div class="bao" id="bao-${k}" role="status"></div>`;
+/* .neo là chỗ neo câu báo: nằm trên thanh đáy, bên trái nút tròn. Có ngăn đang mở thì câu báo lên mép trên, không che nút của ngăn. */
+const khungMay = (k, dauTrang, chan = "") => `${k === "quan" ? '<div id="noi-quan"></div>' : ""}<div class="cuon" id="cuon-${k}">${dauTrang}<div id="${k}-than"></div></div><div class="neo"><div class="bao" id="bao-${k}" role="status"></div></div>${chan}<div class="phu" data-act="dongNgan"></div><div class="ngan" id="ngan-${k}" role="dialog" aria-modal="true" aria-labelledby="ngan-ten-${k}"></div>`;
 /* Mỗi điện thoại một bảng việc và một trạng thái ngăn riêng */
 function gan(k, st, bang) {
   const root = $("#may-" + k);
-  root.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (!b || b.disabled || !bang[b.dataset.act]) return; st.cham = true; bang[b.dataset.act]({ ...b.dataset }); ve(); });
+  root.addEventListener("click", (e) => { const c = e.target.closest(".bao"); if (c) return c.classList.remove("hien"); const b = e.target.closest("[data-act]"); if (!b || b.disabled || !bang[b.dataset.act]) return; st.cham = true; bang[b.dataset.act]({ ...b.dataset }); ve(); });
   /* Ô nhập: nhớ chữ vào ngăn, chỉ đổi nút và số còn lại, không vẽ lại cả ngăn để con trỏ đứng yên. */
   root.addEventListener("input", (e) => {
     const o = e.target.dataset.o, a = st.ngan; if (!o || !a) return;
@@ -986,7 +1040,8 @@ function gan(k, st, bang) {
     const p = phienSo(a.id), so = p ? tienRa(luotNhan(p)) : tienCa([luotSo(a.id)]), l = p ? null : luotSo(a.id), c = $("#con-lai", root); if (c) c.textContent = tien(Math.max(0, so - (a.mat || 0)));
     $(".ngan-chan .cam", root).disabled = thieuO(a, so) || !!(l && !bepXongHet(l));
   });
-  root.addEventListener("keydown", (e) => { if (e.key === "Escape" && st.ngan) { st.ngan = null; ve(); } });
+  /* Nghe ở cả trang: ngăn do nút Làm hộ mở thì focus không nằm trong điện thoại. */
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && st.ngan && !(document.activeElement.closest(".may") && !root.contains(document.activeElement))) { st.ngan = null; ve(); } });
 }
 /* ===== Dữ liệu mẫu và khởi động ===== */
 const DU_LIEU = {
@@ -1024,7 +1079,7 @@ const may = $("#may-quan");
 may.innerHTML = khungMay("quan", `<div class="dau"><div><h2>Vận hành</h2><p>Ngày bán 28/12/2026, <span class="song">đang nhận tín hiệu</span></p></div>${bt(I.tai, "taiLai", { lop: "vuong", nhan: "Đọc lại" })}</div><div id="thieu-quan"></div><p class="giu">Việc tiếp theo và Bếp cần làm: giữ như trang đang chạy, không vẽ lại ở đây.</p>`);
 ACT.taiLai = () => bao("Đã đọc lại.");
 function ve() {
-  veThanh(); thay($("#quan-than"), khoiTungBan()); veNganCua("quan", Q, NGAN); veCuon();
+  veThanh(); thay($("#noi-quan"), nutTron()); thay($("#quan-than"), khoiTungBan()); veNganCua("quan", Q, NGAN); veCuon();
 }
 function nap(k) { DU_LIEU[k](); Object.assign(Q, { ngan: null, loc: "tat" }); Q.mo.clear(); Q.ct.clear(); Q.thu.clear(); ve(); $("#cuon-quan").scrollTop = 0; }
 gan("quan", Q, ACT);

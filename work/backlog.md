@@ -297,6 +297,10 @@ Duyệt đơn, Ra món, Thu tiền, Dọn bàn (chép từ thanh bước trên t
 - A7 — *Cộng thử* có ở lượt chờ duyệt có bàn và ở bàn chưa ra món, hiểu theo nút cùng tên của trang đang chạy (ADR-174, ADR-176): thanh còn thiếu tăng đúng phần ấy, bấm lại
   thì về số cũ, không ghi gì vào đơn, đơn web không có nút.
 
+Vẫn ngày ấy, chủ repo bảo: *"riêng trang vận hành hãy làm floating button hình tròn để mở nhanh sơ đồ để tôi nhìn thấy tổng quan"*. Thêm một tiêu chí:
+- A8 — Trang Vận hành có một nút tròn nổi, kéo tới đâu cũng thấy; trang khách không có. Bấm một lần là hiện sơ đồ đủ 15 bàn, ở 390 × 844 không phải cuộn. Mỗi ô nói bàn đang ở
+  bước nào, trùng với thẻ. Số trên nút bằng số ô có dấu đang đợi. Chạm một ô thì tới đúng thẻ bàn ấy, đóng sơ đồ thì trang ở nguyên chỗ cũ. Nút và câu báo không che nhau.
+
 **Bằng chứng** (Claude, 2026-12-28; Chromium; nguồn, công cụ đo, số đo và ảnh ở `../lean_wt/_claude_logs/T-581/`; ba file ở `docs/product/4-fe/thiet_ke/styke/unname/`):
 - A1 — `vong-doi-ban.md` §3 (từng bước ai bấm, máy ghi gì), §4 (mười hai tình huống, phủ đủ các ca đã nêu), §8 (câu hỏi). Một phiên khác (subagent `duyet`) đối chiếu từng câu với
   `master_plan/shop-facts.md`, `docs/decisions.md`, `quality/invariants.md` và code: 18 chỗ sai hoặc nói quá, đã tra lại và sửa hết.
@@ -308,6 +312,8 @@ Duyệt đơn, Ra món, Thu tiền, Dọn bàn (chép từ thanh bước trên t
 - A5 — U-164…U-169 ở `docs/product/99-unknowns.md`; tên đề xuất `vong-doi-ban`; `./scripts/gate.sh --full` xanh.
 - A6, A7 — `kiem-thu.js` 66/66 trên ba bộ dữ liệu: trình tự nhóm, mỗi bàn một thẻ, ba dạng cùng thứ tự, lọc từng bước; cộng thử Bàn 05, 09, 10, 11 đúng từng ô, thẻ không nhảy khỏi
   ngón tay, dữ liệu trước và sau giống hệt.
+- A8 — `kiem-nut.js` đạt hết ở 390, 360 và 1360 px, sáng và tối, bốn bộ dữ liệu: nút thấy ở mọi chỗ kéo, 15 ô trùng bước với thẻ, số trên nút bằng số dấu !, chạm từng bàn đều tới
+  đúng thẻ, đóng về chỗ cũ, câu báo không che nút.
 
 Chưa thử trên iPhone thật. Không đổi `fe/`, `be/`. Còn lại: chủ repo trả lời U-164…U-169 và chọn tên thư mục; lúc dựng thật thì theo bảng §7 của `vong-doi-ban.md`, sửa ADR-176 điểm 2.
 
